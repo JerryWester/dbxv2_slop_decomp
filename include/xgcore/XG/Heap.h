@@ -18,6 +18,7 @@ XGCORE_API void operator delete[](void* p, const char* name, int line, const cha
 
 // render_pass routes plain delete[] straight to XG::HeapFree (inlined at the
 // call sites, with the noexcept terminate region MSVC adds around it).
+inline void operator delete(void* p) { XG::HeapFree(p); }
 inline void operator delete[](void* p) { XG::HeapFree(p); }
 
 #define XG_SAFE_DELETE_ARRAY(p) do { if (p) { delete[] (p); (p) = nullptr; } } while (0)

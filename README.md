@@ -36,7 +36,16 @@ gives a text diff and a match percentage.
 ## What we know about the toolchain (and what is guessed)
 
 - `render_pass_x64.dll`: 795 C++ objects from cl **19.00.24247** (VS2015 U3, v140),
-  linked by 14.16.27054 (VS2017 15.9). Best first target.
+  linked by 14.16.27054 (VS2017 15.9). Best first target. The Rich header also
+  lists **57 C++ objects from cl 19.16.27054** (VS2017 15.9). Newer cl writes
+  `mov eax,-1` where v140 writes `or eax,-1`, and schedules some code
+  differently. Functions showing those differences (in `LightingInterface`,
+  for example) probably come from those objects, and need the v141 (14.16)
+  toolset to match.
+- v140 cl cannot parse the UCRT headers in recent Windows SDKs
+  (`_mm_loadu_si64` in `wchar.h`). Build with the 10.0.10240.0 UCRT headers,
+  for example after `vcvars64.bat -vcvars_ver=14.0`:
+  `set "INCLUDE=%INCLUDE:10.0.26100.0\ucrt=10.0.10240.0\ucrt%"`.
 - `xgcore.dll`: 206 objects with Rich product id 0x108 build 24247, which
   in the usual comp_id table is a **LTCG** (/GL) object. If that holds,
   functions were code-generated at link time with cross-TU inlining, and
