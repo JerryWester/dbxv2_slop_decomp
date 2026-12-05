@@ -30,6 +30,9 @@ public:
     EmGeDeviceContext* GetGDC();
     void SetCommonMaterial(int index);
     void ApplyCommonMaterial(unsigned int flags);
+
+    unsigned char m_unk000[0x8e8];
+    unsigned int m_priority[4];  // 0x8e8  saved/restored by EmMaterial
 };
 
 }  // namespace Eva
@@ -49,9 +52,14 @@ public:
     void* GetWork();
 };
 
+class EmTechnique;
+
 class XGCORE_API EmTechniqueContainer {
 public:
     static EmTechniqueContainer* GetInstance();
+
+    void* m_unk00;
+    EmTechnique** m_techniques;  // 0x08
 };
 
 class XGCORE_API EmCanvasPortfolio {
