@@ -2,7 +2,7 @@
 #include "XG/Api.h"
 
 namespace XG {
-namespace GE { class DeviceWin32Dx11; }
+namespace GE { class DeviceWin32Dx11; class CommandList; }
 namespace Eva {
 
 enum EmPriorityScene { };
@@ -33,6 +33,9 @@ public:
 
     unsigned char m_unk000[0x8e8];
     unsigned int m_priority[4];  // 0x8e8  saved/restored by EmMaterial
+    unsigned char m_unk8f8[0xc28 - 0x8f8];
+    GE::CommandList* m_command_list;  // 0xc28
+    unsigned int m_flags;             // 0xc30
 };
 
 }  // namespace Eva
