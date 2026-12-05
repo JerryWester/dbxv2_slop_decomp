@@ -14,7 +14,6 @@ namespace Eva {
 enum EmPriorityScene { };
 enum EmPriorityPass { };
 enum EmPriorityUser { };
-enum EmVshConst { };
 
 enum EmCmpType { };
 enum EmStencilOp { };
@@ -120,12 +119,15 @@ public:
     GE::DeviceWin32Dx11 m_device;          // 0x408
 };
 
-class XGCORE_API EmShaderContext {
-public:
-    void ResetContext(unsigned int a, unsigned int b);
 
-    unsigned char m_data[0x800];
-};
+
+}  // namespace Eva
+}  // namespace XG
+
+#include "Eva/EmShaderContext.h"
+
+namespace XG {
+namespace Eva {
 
 class XGCORE_API EmDrawContext {
 public:

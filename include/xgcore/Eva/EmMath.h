@@ -26,6 +26,14 @@ struct EmColor {
     };
 };
 
+// Four values in one __m128 (elapsed time and the like).
+struct EmTuple {
+    union {
+        __m128 v;
+        struct { float x, y, z, w; };
+    };
+};
+
 struct EmMatrix {
     union {
         __m128 r[4];
@@ -41,6 +49,7 @@ inline EmVector operator/(const EmVector& a, const EmVector& b) { EmVector r; r.
 
 class XGCORE_API EmMathConst {
 public:
+    static const EmVector& vX;
     static const EmVector& vZ;
     static const EmVector& vOne;
     static const EmVector& vW;
