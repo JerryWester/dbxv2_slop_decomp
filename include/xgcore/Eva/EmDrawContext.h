@@ -18,11 +18,43 @@ public:
     void SetPrioritySubScene(unsigned int sub);
     void SetPriorityPass(EmPriorityPass pass);
     void ApplyPriority();
+    void ApplyRenderTarget();
+    void ResetRenderTarget();
 };
 
 class XGCORE_API EmDrawContext {
 public:
     EmGeDeviceContext* GetGeDeviceContext();
+    void SetCommonMaterial(int index);
+    void ApplyCommonMaterial(unsigned int flags);
+};
+
+}  // namespace Eva
+}  // namespace XG
+
+namespace XG {
+namespace Eva {
+
+class XGCORE_API EmDraw {
+public:
+    static EmDraw* GetInstance();
+    EmDrawContext* GetContext(unsigned int index);
+};
+
+class XGCORE_API EmTask {
+public:
+    void* GetWork();
+};
+
+class XGCORE_API EmTechniqueContainer {
+public:
+    static EmTechniqueContainer* GetInstance();
+};
+
+class XGCORE_API EmCanvasPortfolio {
+public:
+    static EmCanvasPortfolio* GetInstance();
+    void SetRenderTarget(EmDrawContext* context, unsigned int index, unsigned int handle) const;
 };
 
 }  // namespace Eva
