@@ -1,6 +1,7 @@
 #pragma once
 #include "XG/Api.h"
 #include <intrin.h>
+#include "XG/Singleton.h"
 
 namespace XG {
 namespace GE {
@@ -32,18 +33,42 @@ public:
 
 enum ShaderStage { };
 
+// Platform-side object of a resource.
+struct PlatformResource {
+    void* unk00;
+    void* resource;  // 0x08  e.g. ID3D11Texture2D
+};
+
+struct Texture2DDesc {
+    unsigned int width;       // 0x00
+    unsigned int height;      // 0x04
+    unsigned int format;      // 0x08
+    unsigned char unk0c[4];
+    int dimension;            // 0x10  6: cube map
+    unsigned char unk14[0x34];
+    PlatformResource* platform;  // 0x48
+};
+
 class XGCORE_API Texture2D : public Resource {
 public:
+    void* GetResource() override;
+    void* GetPlatformResource() override;
+    int IsCubeMap() const;
 #ifdef XGCORE_EXPORTS
-    unsigned int GetWidth() const { return m_desc[0]; }
-    unsigned int GetHeight() const { return m_desc[1]; }
+    unsigned int GetWidth() const { return m_desc->width; }
+    unsigned int GetHeight() const { return m_desc->height; }
 #else
     unsigned int GetWidth() const;
     unsigned int GetHeight() const;
 #endif
 
     unsigned char m_unk18[0x10];
-    const unsigned int* m_desc;  // 0x28  width, height, format, ...
+    Texture2DDesc* m_desc;  // 0x28
+};
+
+class XGCORE_API ResourceManager : public Singleton<ResourceManager> {
+public:
+    void Release(Resource* resource);
 };
 
 // Argument slot of a deferred GE command. GUESS: commands are built from

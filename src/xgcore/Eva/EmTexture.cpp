@@ -35,7 +35,7 @@ void* EmTexture::GetRawTexture() {
 
 EmTextureFormat EmTexture::GetFormat() const {
     if (!m_texture) return (EmTextureFormat)0;
-    return (EmTextureFormat)m_texture->m_desc[2];
+    return (EmTextureFormat)m_texture->m_desc->format;
 }
 
 void EmTexture::GetPixelSize(unsigned int* width, unsigned int* height) const {
