@@ -27,6 +27,7 @@ struct EmViewportRange {
 
 class EmIndexBuffer;
 class EmVertexBuffer;
+class EmGenericBuffer;
 
 // Pointer ring guarded by a critical section; every instantiation's Push folds
 // to sub_1800177d0.
@@ -49,7 +50,9 @@ struct EmResBuffer {
     unsigned char m_unk00[0x90];
     EmResQueue<EmVertexBuffer> m_vertex_buffers;  // 0x90
     EmResQueue<EmIndexBuffer> m_index_buffers;    // 0xd8
-    unsigned char m_unk120[0x240 - 0x120];
+    unsigned char m_unk120[0x48];
+    EmResQueue<EmGenericBuffer> m_generic_buffers;  // 0x168
+    unsigned char m_unk1b0[0x240 - 0x1b0];
 };
 
 union EmCommandPriority {

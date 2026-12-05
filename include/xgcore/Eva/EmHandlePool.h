@@ -26,13 +26,19 @@ private:
     CRITICAL_SECTION* m_cs;
 };
 
+// Handle magic of each pool type (the top byte of its handles).
+template <class T>
+struct EmHandleMagic {
+    enum { value = 0xf8 };
+};
+
 // Fixed-capacity object pool addressed by handles: magic << 24 | generation << 20 | slot.
-// Add/Remove/Clear do not depend on T beyond its size, so every 0x18-byte
+// Add/Remove/Clear do not touch the entries, so every
 // instantiation folds to the same code (sub_180010390, sub_180017410, sub_180010640).
 template <class T>
 class EmHandlePool {
 public:
-    explicit EmHandlePool(unsigned int shift) : m_magic(0xf8) {
+    explicit EmHandlePool(unsigned int shift) : m_magic(EmHandleMagic<T>::value) {
         m_capacity = 1 << shift;
         m_entries = XG_NEW_ALIGNED(16) T[m_capacity];
         m_free = XG_NEW_ALIGNED(16) unsigned int[m_capacity];

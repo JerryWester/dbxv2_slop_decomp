@@ -110,7 +110,8 @@ struct IndexBufferCreationDesc {
 
 // Platform side of a GE buffer (Resource +0x28).
 struct BufferDesc {
-    unsigned char unk00[0x18];
+    unsigned int size;  // 0x00 bytes (GUESS: read by EmGenericBuffer::GetByteSize)
+    unsigned char unk04[0x14];
     ID3D11Buffer* buffer;  // 0x18
 };
 
@@ -158,7 +159,11 @@ class XGCORE_API VertexShader : public Resource {};
 class XGCORE_API PixelShader : public Resource {};
 class XGCORE_API ComputeShader : public Resource {};
 class XGCORE_API ConstantBuffer : public Resource {};
-class XGCORE_API GenericBuffer : public Resource {};
+class XGCORE_API GenericBuffer : public Resource {
+public:
+    unsigned char m_unk18[0x10];
+    BufferDesc* m_desc;  // 0x28
+};
 
 XGCORE_API ErrorCode CreateVertexBuffer(const VertexBufferCreationDesc& desc, VertexBuffer** buffer, const char* name);
 XGCORE_API ErrorCode CreateGenericBuffer(const GenericBufferCreationDesc& desc, GenericBuffer** buffer, const char* name);
