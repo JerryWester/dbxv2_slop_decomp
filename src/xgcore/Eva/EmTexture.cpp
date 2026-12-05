@@ -13,7 +13,7 @@ enum {
 
 static inline void pushTextureCommand(EmDrawContext* context, unsigned int id, GE::ShaderStage stage, unsigned int slot,
                                       GE::Texture2D* texture) {
-    unsigned long long* cmd = context->m_command_list->Allocate(4, 8);
+    unsigned long long* cmd = context->m_ge_device_context.m_device.m_command_list->Allocate(4, 8);
     GE::CommandArg arg;
     arg.stage = stage;
     cmd[0] = (id << 16) | 4;
@@ -89,7 +89,7 @@ void EmTexture::ClearRWTextureUint(EmDrawContext* context, const unsigned int va
     GE::Texture2D* texture = m_texture;
     if (!texture) return;
     texture->AddRef();
-    unsigned long long* cmd = context->m_command_list->Allocate(6, 8);
+    unsigned long long* cmd = context->m_ge_device_context.m_device.m_command_list->Allocate(6, 8);
     cmd[0] = (CMD_CLEAR_RW_TEXTURE_UINT << 16) | 6;
     cmd[1] = reinterpret_cast<unsigned long long>(texture);
     *reinterpret_cast<ClearValue*>(&cmd[2]) = *reinterpret_cast<const ClearValue*>(values);
@@ -99,7 +99,7 @@ void EmTexture::ClearRWTextureFloat(EmDrawContext* context, const float values[4
     GE::Texture2D* texture = m_texture;
     if (!texture) return;
     texture->AddRef();
-    unsigned long long* cmd = context->m_command_list->Allocate(6, 8);
+    unsigned long long* cmd = context->m_ge_device_context.m_device.m_command_list->Allocate(6, 8);
     cmd[0] = (CMD_CLEAR_RW_TEXTURE_FLOAT << 16) | 6;
     cmd[1] = reinterpret_cast<unsigned long long>(texture);
     *reinterpret_cast<ClearValue*>(&cmd[2]) = *reinterpret_cast<const ClearValue*>(values);

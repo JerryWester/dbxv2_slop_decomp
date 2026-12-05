@@ -4,9 +4,23 @@
 namespace XG {
 namespace GE {
 
+class CommandList;
+
+struct Color {
+    unsigned int value;
+};
+
 class XGCORE_API DeviceBase {
 public:
     void* SetUserCommand(unsigned int id, unsigned int size);
+    void SetVertexShaderConstantFloat(unsigned int reg, const float* data, unsigned int count);
+    void SetVertexShaderConstantBool(unsigned int reg, const int* data, unsigned int count);
+    void SetPixelShaderConstantFloat(unsigned int reg, const float* data, unsigned int count);
+    void SetPixelShaderConstantBool(unsigned int reg, const int* data, unsigned int count);
+    void Clear(unsigned int flags, Color color, float depth, unsigned int stencil);
+
+    unsigned char m_unk00[0x10];
+    CommandList* m_command_list;  // 0x10
 };
 
 class XGCORE_API DeviceWin32Dx11 : public DeviceBase {

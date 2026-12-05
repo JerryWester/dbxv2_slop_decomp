@@ -8,9 +8,9 @@ const EmShaderContext* EmDrawContext::GetShaderContext() const { return &m_shade
 EmGeDeviceContext* EmDrawContext::GetGeDeviceContext() { return &m_ge_device_context; }
 const EmGeDeviceContext* EmDrawContext::GetGeDeviceContext() const { return &m_ge_device_context; }
 const GE::DeviceWin32Dx11* EmDrawContext::GetGeDevice() const {
-    return reinterpret_cast<const GE::DeviceWin32Dx11*>(m_ge_device);
+    return &m_ge_device_context.m_device;
 }
-const GE::CmdUnit* EmDrawContext::GetCommandUnit() const { return reinterpret_cast<const GE::CmdUnit*>(m_cmd_unit); }
+const GE::CmdUnit* EmDrawContext::GetCommandUnit() const { return reinterpret_cast<const GE::CmdUnit*>(m_ge_device_context.m_cmd_unit); }
 unsigned int EmDrawContext::GetContextId() const { return m_context_id; }
 
 void EmDrawContext::SetD3DDevice(ID3D11Device* device, ID3D11DeviceContext* device_context) {

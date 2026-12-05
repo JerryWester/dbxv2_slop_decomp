@@ -86,7 +86,8 @@ public:
     virtual void vf01() = 0;
     virtual void vf02() = 0;
     virtual void vf03() = 0;
-    virtual unsigned long long* Allocate(unsigned int qwords, unsigned int align) = 0;  // [4]
+    virtual unsigned long long* Allocate(unsigned __int64 qwords, unsigned int align) = 0;  // [4]
+    virtual void* AllocateBuffer(unsigned __int64 size, unsigned __int64 align) = 0;       // [5] GUESS
 };
 
 class XGCORE_API VertexBuffer : public Resource {

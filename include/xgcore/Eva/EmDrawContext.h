@@ -1,12 +1,14 @@
 #pragma once
 #include "XG/Api.h"
 #include "Eva/EmCamera.h"
+#include "GE/Device.h"
+#include "GE/Resource.h"
 
 struct ID3D11Device;
 struct ID3D11DeviceContext;
 
 namespace XG {
-namespace GE { class DeviceWin32Dx11; class CommandList; class CmdUnit; }
+namespace GE { class CmdUnit; struct Blend { unsigned int value; }; }
 namespace Eva {
 
 enum EmPriorityScene { };
@@ -14,23 +16,108 @@ enum EmPriorityPass { };
 enum EmPriorityUser { };
 enum EmVshConst { };
 
+enum EmCmpType { };
+enum EmStencilOp { };
+enum EmCullMode { };
+enum EmSystemPrioritySubSceneId { };
+
+struct EmViewportRange {
+    float x, y, width, height, min_z, max_z;
+};
+
+struct EmResBuffer {
+    void ReleaseDirectAll();  // GUESS name, sub_1800179a0
+    unsigned char m_data[0x240];
+};
+
+union EmCommandPriority {
+    EmCommandPriority() {}
+    unsigned int value;
+};
+
 class XGCORE_API EmGeDeviceContext {
 public:
     GE::DeviceWin32Dx11* GetGeDevice();
-    void PushPriority();
-    void PopPriority();
-    void SetPriorityScene(EmPriorityScene scene);
-    void SetPrioritySubScene(unsigned int sub);
-    void SetPriorityPass(EmPriorityPass pass);
-    void ApplyPriority();
-    void ApplyRenderTarget();
-    void ResetRenderTarget();
-    void SetVertexShaderConstantF(unsigned int reg, const float* data, unsigned int count);
+    const GE::DeviceWin32Dx11* GetGeDevice() const;
+    const GE::CmdUnit* GetCommandUnit() const;
+    EmResBuffer* GetResBuffer();
+    void ReleaseDirectAll();
+    void* AllocCommandBuffer(unsigned int size, unsigned int align);
     void ResetContextStateCommand();
 
-    unsigned char m_unk000[0xd8];
-    unsigned int m_priority[4];  // 0xd8  saved/restored by EmMaterial
-    unsigned char m_unk0e8[0x3f8 - 0xe8];
+    void GetZBufferState(int& enable, int& write) const;
+    void GetZTestFunc(EmCmpType& func) const;
+    void ApplyZTestFunc();
+    void GetStencilBufferState(int& enable) const;
+    void GetStencilTestFunc(int& ref, EmCmpType& func, unsigned int& read_mask, unsigned int& write_mask) const;
+    void GetStencilOperation(EmStencilOp& fail, EmStencilOp& zfail, EmStencilOp& pass) const;
+    void GetBlendState(unsigned int index, GE::Blend& blend) const;
+    void GetAlphaTestState(int& enable) const;
+    void GetAlphaTestFunc(EmCmpType& func, int& ref) const;
+    void SetAlphaToCoverage(int enable);
+    void GetColorBufferMask(unsigned int& mask) const;
+    void GetColorBufferMaskMrt(unsigned int& mask, unsigned int index) const;
+    void GetCullMode(EmCullMode& mode) const;
+    void ApplyCullMode();
+    void GetViewport(EmViewportRange& range) const;
+    void SetClipPlaneFlag(unsigned int flag);
+    void SetVertexDeclaration(const void* decl);
+    void SetDepthStencil(const void* depth_stencil);
+    void ApplyRenderTarget();
+    void ResetRenderTarget();
+    int IsMRT() const;
+    void ClearBuffer(unsigned int flags, unsigned int color, float depth, unsigned int stencil);
+
+    void SetVertexShaderConstantF(unsigned int reg, const float* data, unsigned int count);
+    void SetVertexShaderConstantB(unsigned int reg, const int* data, unsigned int count);
+    void SetPixelShaderConstantF(unsigned int reg, const float* data, unsigned int count);
+    void SetPixelShaderConstantB(unsigned int reg, const int* data, unsigned int count);
+
+    void PushPriority();
+    void PopPriority();
+    void ApplyPriority();
+    void SetPriorityScene(EmPriorityScene scene);
+    EmPriorityScene GetPriorityScene() const;
+    void SetPrioritySubScene(unsigned int sub);
+    unsigned int GetPrioritySubScene() const;
+    void SetPriorityPass(EmPriorityPass pass);
+    EmPriorityPass GetPriorityPass() const;
+    void SetPriorityUser(unsigned int user);
+    unsigned int GetPriorityUser() const;
+    void ApplyPrioritySet(EmPriorityScene scene, unsigned int sub, EmPriorityPass pass, EmPriorityUser user);
+    void ApplyPrioritySubScene(unsigned int sub);
+    void SetSystemPrioritySubScene(EmSystemPrioritySubSceneId id, unsigned int sub);
+    unsigned int GetSystemPrioritySubScene(EmSystemPrioritySubSceneId id) const;
+    void PushCommandPriority(EmCommandPriority priority);
+    EmCommandPriority PopCommandPriority();
+
+    int m_zbuffer_enable;                  // 0x000
+    int m_zwrite_enable;                   // 0x004
+    unsigned int m_ztest_func;             // 0x008
+    int m_stencil_enable;                  // 0x00c
+    unsigned int m_stencil_func;           // 0x010
+    int m_stencil_ref;                     // 0x014
+    unsigned int m_stencil_read_mask;      // 0x018
+    unsigned int m_stencil_write_mask;     // 0x01c
+    unsigned int m_stencil_fail;           // 0x020
+    unsigned int m_stencil_zfail;          // 0x024
+    unsigned int m_stencil_pass;           // 0x028
+    GE::Blend m_blend[8];                  // 0x02c
+    int m_alpha_test_enable;               // 0x04c
+    unsigned int m_alpha_test_func;        // 0x050
+    int m_alpha_test_ref;                  // 0x054
+    unsigned int m_color_mask[8];          // 0x058
+    unsigned int m_cull_mode;              // 0x078
+    EmViewportRange m_viewport;            // 0x07c
+    const void* m_render_target[8];        // 0x098
+    unsigned int m_priority[4];            // 0x0d8  scene, sub scene, pass, user
+    unsigned char m_unk0e8[0x10];
+    EmCommandPriority m_command_priority[32];  // 0x0f8
+    unsigned int m_command_priority_depth;     // 0x178
+    unsigned int m_system_sub_scene[15];       // 0x17c
+    EmResBuffer m_res_buffer;              // 0x1b8
+    unsigned char m_cmd_unit[0x10];        // 0x3f8  GE::CmdUnit
+    GE::DeviceWin32Dx11 m_device;          // 0x408
 };
 
 class XGCORE_API EmShaderContext {
@@ -109,9 +196,6 @@ public:
     ID3D11DeviceContext* m_device_context;        // 0x008
     EmShaderContext m_shader_context;             // 0x010
     EmGeDeviceContext m_ge_device_context;        // 0x810
-    unsigned char m_cmd_unit[0x10];               // 0xc08  GE::CmdUnit
-    unsigned char m_ge_device[0x10];              // 0xc18  GE::DeviceWin32Dx11
-    GE::CommandList* m_command_list;              // 0xc28
     unsigned int m_flags;                         // 0xc30
     EmTextureContainer* m_texture_container;      // 0xc38
     EmMaterialContainer* m_material_container;    // 0xc40
