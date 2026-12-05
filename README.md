@@ -56,7 +56,9 @@ gives a text diff and a match percentage.
   still match with plain `cl /c`; the ones that don't show LTCG effects
   (setters inlined into callers, volatile registers kept live across calls).
   xgcore is built with **`/fp:fast`**: float `==` has no parity (`jp`) check,
-  and `tanf` of a constant folds.
+  and `tanf` of a constant folds. xgcore also uses **`/Ob2`** here, which stands in
+  for LTCG inlining of out-of-line setters (EmLight::AssignMotion needs it);
+  render_pass keeps `/Ob1`.
 - `DBXV2.exe`: Rich header wiped. Linker 14.16. Compiler unknown; assumed the
   same as render_pass until codegen says otherwise.
 - Flags confirmed on render_pass `DisposableBufferManager` (23 functions,

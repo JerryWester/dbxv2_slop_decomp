@@ -19,6 +19,7 @@ struct EmVector {
 };
 
 struct EmColor {
+    void Set(float r_, float g_, float b_, float a_) { r = r_; g = g_; b = b_; a = a_; }
     union {
         __m128 v;
         struct { float r, g, b, a; };

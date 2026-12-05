@@ -36,12 +36,12 @@ def quote(arg):
 #   /MD  : every module imports VCRUNTIME140/MSVCP140 and the UCRT api sets.
 #   /O2 /Gy /GS : optimized, per-function COMDATs, security cookies present.
 #   no /guard:cf : load config has no CFG call sites.
-COMMON = "/nologo /c /O2 /Ob1 /Gy /GS /GF /EHsc /MD /fp:precise /Zc:inline /Zc:wchar_t /Zc:sizedDealloc- /W3 /DNDEBUG /D_WINDOWS"
+COMMON = "/nologo /c /O2 /Gy /GS /GF /EHsc /MD /fp:precise /Zc:inline /Zc:wchar_t /Zc:sizedDealloc- /W3 /DNDEBUG /D_WINDOWS"
 MODULES = {
     # module: (original file, needs SteamStub unpack, extra flags)
     "DBXV2": ("DBXV2.exe", True, ""),
-    "xgcore": ("xgcore.dll", False, "/fp:fast /D_USRDLL /D_WINDLL /DXGCORE_EXPORTS"),
-    "render_pass_x64": ("render_pass_x64.dll", False, "/D_USRDLL /D_WINDLL /DRENDERPASS_EXPORTS /Iinclude/xgcore"),
+    "xgcore": ("xgcore.dll", False, "/Ob2 /fp:fast /D_USRDLL /D_WINDLL /DXGCORE_EXPORTS"),
+    "render_pass_x64": ("render_pass_x64.dll", False, "/Ob1 /D_USRDLL /D_WINDLL /DRENDERPASS_EXPORTS /Iinclude/xgcore"),
 }
 
 

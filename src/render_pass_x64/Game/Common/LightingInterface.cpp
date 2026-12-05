@@ -12,7 +12,7 @@ namespace Common {
 
 void LightingInterface::DisableLight(Eva::EmLight* light, int group) {
     if (!light) return;
-    if (group < 4) light->m_group &= ~getLightAttribute(group);
+    if (group < 4) light->m_enable_mask &= ~getLightAttribute(group);
 }
 
 void LightingInterface::DisableSSPL(Eva::EmLight* light) {
@@ -27,7 +27,7 @@ void LightingInterface::DisableSSPL(Eva::EmLight* light) {
 
 void LightingInterface::EnableLight(Eva::EmLight* light, int group) {
     if (!light) return;
-    if (group < 4) light->m_group |= getLightAttribute(group);
+    if (group < 4) light->m_enable_mask |= getLightAttribute(group);
 }
 
 void LightingInterface::EnableSSPL(Eva::EmLight* light) {
@@ -67,7 +67,7 @@ int LightingInterface::IsInitCompleted() const {
 
 int LightingInterface::IsLightEnable(Eva::EmLight* light, int group) {
     if (!light || group >= 4) return 0;
-    return (light->m_group & (getLightAttribute(group) & ~light->m_group_masked)) != 0;
+    return (light->m_enable_mask & (getLightAttribute(group) & ~light->m_disable_mask)) != 0;
 }
 
 int LightingInterface::IsSSPLEnable(Eva::EmLight* light) {
