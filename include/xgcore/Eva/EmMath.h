@@ -57,6 +57,7 @@ public:
     static const EmVector& vZ;
     static const EmVector& vOne;
     static const EmVector& vW;
+    static const EmMatrix mIdentity;
 };
 
 class EmLight;

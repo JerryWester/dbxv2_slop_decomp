@@ -2,6 +2,7 @@
 #include "XG/Api.h"
 #include "Eva/Sfix.h"
 #include "Eva/EmMath.h"
+#include "Eva/EmDrawContext.h"
 
 namespace XG {
 namespace Eva {
@@ -141,6 +142,89 @@ public:
     float m_scale_y;          // 0x28
     EmColor32 m_fade;         // 0x2c
     EmColor m_color[4];       // 0x30
+};
+
+class EmTexture;
+
+enum EMS_BLEND { };
+enum EMS_FILTER { };
+enum EMS_CLAMP { };
+enum EmTextureAddress { };
+enum EmTextureFilter { };
+
+// Render state of a sprite: texture, blend, technique, sampler, alpha test
+// and a matrix. 0x80 bytes.
+class XGCORE_API EmSpriteContext {
+public:
+    EmSpriteContext();
+    ~EmSpriteContext();
+    void SetDefaultValue();
+    void SetInvalidValue();
+    int IsEqual(const EmSpriteContext* other) const;
+
+    void SetTexture(EmTexture* texture);
+    const EmTexture* GetTexture() const;
+    void SetBlend(EMS_BLEND blend);
+    GE::Blend GetBlend() const;
+    void SetTechnique(unsigned int technique);
+    unsigned int GetTechnique() const;
+    void SetFilter(EMS_FILTER filter);
+    void SetFilter(EmTextureFilter min, EmTextureFilter mag, EmTextureFilter mip);
+    EmTextureFilter GetFilterMin() const;
+    EmTextureFilter GetFilterMag() const;
+    EmTextureFilter GetFilterMip() const;
+    void SetAddress(EMS_CLAMP clamp);
+    void SetAddress(EmTextureAddress u, EmTextureAddress v);
+    EmTextureAddress GetAddressU() const;
+    EmTextureAddress GetAddressV() const;
+    void SetAlphaTest(int enable, int value);
+    int IsAlphaTestEnable() const;
+    EmCmpType GetAlphaTestFunc() const;
+    int GetAlphaTestValue() const;
+    void SetMatrix(const EmMatrix& matrix);
+
+    void Apply(EmDrawContext* context) const;
+    void Apply(EmDrawContext* context, const EmSpriteContext* prev) const;
+
+    static void Begin(EmDrawContext* context);
+    static void End(EmDrawContext* context);
+    static void DebugBegin(EmDrawContext* context);
+    static void DebugEnd(EmDrawContext* context);
+
+private:
+    void applySampler(EmDrawContext* context, const unsigned int& unused) const;
+    void createSampler();
+
+public:
+    EmTexture* m_texture;            // 0x00
+    GE::Blend m_blend;               // 0x08
+    GE::Blend m_blend_presets[4];    // 0x0c (indexed by EMS_BLEND)
+    union {
+        unsigned int m_state;        // 0x1c (compared as one)
+        struct {
+            unsigned short m_technique;  // 0x1c
+            union {
+                unsigned short m_address;  // 0x1e
+                struct {
+                    unsigned char m_address_u;  // 0x1e
+                    unsigned char m_address_v;  // 0x1f
+                };
+            };
+        };
+    };
+    union {
+        unsigned int m_filter;       // 0x20
+        struct {
+            unsigned char m_filter_min;  // 0x20
+            unsigned char m_filter_mag;  // 0x21
+            unsigned char m_filter_mip;  // 0x22
+            unsigned char m_unk23;
+        };
+    };
+    unsigned int m_alpha_test;       // 0x24 (0-255, or above 255 when off)
+    int m_matrix_enable;             // 0x28
+    EmMatrix m_matrix;               // 0x30
+    unsigned int m_sampler_id;       // 0x70
 };
 
 class XGCORE_API EmSpriteControl {

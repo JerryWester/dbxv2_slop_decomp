@@ -52,6 +52,9 @@ public:
     void GetBlendState(unsigned int index, GE::Blend& blend) const;
     void GetAlphaTestState(int& enable) const;
     void GetAlphaTestFunc(EmCmpType& func, int& ref) const;
+    void SetAlphaTestState(int enable);
+    void SetAlphaTestFunc(EmCmpType func, int ref);
+    void ApplyAlphaTestState();
     void SetAlphaToCoverage(int enable);
     void GetColorBufferMask(unsigned int& mask) const;
     void GetColorBufferMaskMrt(unsigned int& mask, unsigned int index) const;

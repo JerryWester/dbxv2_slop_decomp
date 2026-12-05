@@ -1,29 +1,11 @@
 #include <windows.h>
 #include <math.h>
 #include "Eva/EmSprite.h"
+#include "Eva/EmSpriteWork.h"
 
 namespace XG {
 namespace Eva {
 
-// GUESS: the per-thread sprite work area. Its accum stack lives at 0x110.
-template <class T>
-struct EmFixedStack {
-    void* m_unk00;
-    T* m_data;              // 0x08
-    unsigned int m_capacity; // 0x10
-    unsigned int m_count;    // 0x14
-
-    void Push(const T& value);
-};
-
-struct EmSpriteWork {
-    char m_unk000[0x110];
-    EmFixedStack<EmSpriteAccum> m_accum_stack;  // 0x110
-};
-
-EmSpriteWork* GetSpriteWork();
-EmSpriteAccum* GetDefaultSpriteAccum();
-extern CRITICAL_SECTION g_sprite_lock;
 
 static const float kDegToRad = 3.14159265f / 180.0f;
 
