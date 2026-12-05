@@ -8,18 +8,13 @@ struct Color {
     unsigned int value;
 };
 
+// Plain floats: copies of these use unaligned moves in the original.
 struct Vector4 {
-    union {
-        __m128 v;
-        struct { float x, y, z, w; };
-    };
+    float x, y, z, w;
 };
 
 struct Matrix4 {
-    union {
-        __m128 r[4];
-        float m[4][4];
-    };
+    float m[4][4];
 };
 
 }  // namespace XG
