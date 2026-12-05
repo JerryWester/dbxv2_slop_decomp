@@ -4,6 +4,7 @@
 #include "GE/Device.h"
 #include "GE/Resource.h"
 #include "Eva/EmTask.h"
+#include "Eva/EmArray.h"
 
 struct ID3D11Device;
 struct ID3D11DeviceContext;
@@ -232,12 +233,39 @@ public:
 
 class EmTechnique;
 
+class EmShaderDriverFlagSet;
+enum EmResult : int;
+
+// Techniques are named "name VS	PS	/params"; entries from m_user_start on were added by the game.
 class XGCORE_API EmTechniqueContainer {
 public:
-    static EmTechniqueContainer* GetInstance();
+    EmTechniqueContainer();
+    virtual void vf00();                 // [0] empty
+    virtual ~EmTechniqueContainer();     // [1]
+    virtual void Uninstantiate();        // [2]
 
-    void* m_unk00;
-    EmTechnique** m_techniques;  // 0x08
+    static EmTechniqueContainer* GetInstance();
+    static EmTechniqueContainer* Instantiate(const char* file, int line, const char* name);
+
+    void Initialize();
+    void Finalize();
+    EmResult CreateAddTechnique(const char* setting);
+    EmResult CreateAdd(const void* data, unsigned int size, int user);
+    EmResult Create(const void* data, unsigned int size, int user);
+    void CreateDefaultTechnique();
+    void Release();
+    void ReleaseUser();
+    EmResult GetTechniqueData(int& index, EmShaderDriverFlagSet& flags, const char* name) const;
+    int GetIndex(const char* name) const;
+    const char* GetName(int index) const;
+    void GetShaderIndex(int& vs, int& ps, int index) const;
+    void ApplyTechnique(EmDrawContext* context, int index);
+    void ApplyVertexShader(EmDrawContext* context, int index);
+    void ApplyPixelShader(EmDrawContext* context, int index);
+
+    EmPtrArray<EmTechnique> m_techniques;  // 0x08
+    int m_unk18;
+    unsigned int m_user_start;             // 0x1c
 };
 
 class XGCORE_API EmCanvasPortfolio {

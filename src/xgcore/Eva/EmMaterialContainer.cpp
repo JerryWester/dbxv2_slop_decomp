@@ -107,8 +107,8 @@ int EmMaterialContainer::IsValidVertexFormat() const {
         const EmMaterial* material = GetMaterial(i);
         unsigned int fvf = material->m_fvf_flag;
         unsigned int required = 0;
-        EmTechnique* technique = EmTechniqueContainer::GetInstance()->m_techniques[material->m_tech_index];
-        if (technique) required = technique->m_info->fvf_flag;
+        EmTechnique* technique = EmTechniqueContainer::GetInstance()->m_techniques.m_data[material->m_tech_index];
+        if (technique) required = technique->m_vertex_shader->m_fvf_flag;
         result = (required & ~(fvf & ~0x8000u)) == 0;
         if (!result) break;
     }
@@ -145,7 +145,7 @@ void EmMaterialContainer::CopyMaterial(const EmMaterial* material) {
 
 void EmMaterialContainer::ApplyMaterial(EmDrawContext* context, int index, unsigned int flags) {
     EmMaterial* material = m_impl->m_materials[index]->m_material;
-    EmTechniqueContainer::GetInstance()->m_techniques[material->m_tech_index]->ApplyTechnique(context);
+    EmTechniqueContainer::GetInstance()->m_techniques.m_data[material->m_tech_index]->ApplyTechnique(context);
     material->m_driver_chain.Apply(context, flags);
 }
 

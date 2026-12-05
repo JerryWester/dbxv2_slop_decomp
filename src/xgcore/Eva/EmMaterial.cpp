@@ -17,7 +17,7 @@ void EmMaterial::CopyMaterialInfo(const EMM_MATERIAL_INFO* info) {
         copyMaterialParam(&m_driver_chain, &m_context_param, &info->params[i]);
 }
 
-EmTechnique* EmMaterial::GetTechnique() { return EmTechniqueContainer::GetInstance()->m_techniques[m_tech_index]; }
+EmTechnique* EmMaterial::GetTechnique() { return EmTechniqueContainer::GetInstance()->m_techniques.m_data[m_tech_index]; }
 
 void EmMaterial::SavePriority(EmDrawContext* context) {
     m_priority[0] = context->m_ge_device_context.m_priority[0];
@@ -34,7 +34,7 @@ void EmMaterial::LoadPriority(EmDrawContext* context) {
 }
 
 void EmMaterial::ApplyMaterial(EmDrawContext* context, unsigned int flags) {
-    EmTechniqueContainer::GetInstance()->m_techniques[m_tech_index]->ApplyTechnique(context);
+    EmTechniqueContainer::GetInstance()->m_techniques.m_data[m_tech_index]->ApplyTechnique(context);
     m_driver_chain.Apply(context, flags);
 }
 

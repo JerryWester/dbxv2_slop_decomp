@@ -194,7 +194,7 @@ void EmSpriteContext::Apply(EmDrawContext* context) const {
     setSpriteTexture(m_texture, context);
     if (m_texture) applySampler(context, unused);
     gdcSetBlendState(gdc, 0, m_blend);
-    EmTechniqueContainer::GetInstance()->m_techniques[m_technique]->ApplyTechnique(context);
+    EmTechniqueContainer::GetInstance()->m_techniques.m_data[m_technique]->ApplyTechnique(context);
     gdc.SetAlphaTestState(IsAlphaTestEnable());
     gdc.SetAlphaTestFunc(GetAlphaTestFunc(), GetAlphaTestValue());
     gdc.ApplyAlphaTestState();
@@ -211,7 +211,7 @@ void EmSpriteContext::Apply(EmDrawContext* context, const EmSpriteContext* prev)
     if (m_texture && (m_address != prev->m_address || m_filter != prev->m_filter)) applySampler(context, unused);
     if (m_blend.value != prev->m_blend.value) gdcSetBlendState(gdc, 0, m_blend);
     if (m_technique != prev->m_technique)
-        EmTechniqueContainer::GetInstance()->m_techniques[m_technique]->ApplyTechnique(context);
+        EmTechniqueContainer::GetInstance()->m_techniques.m_data[m_technique]->ApplyTechnique(context);
     if (m_alpha_test != prev->m_alpha_test) {
         gdc.SetAlphaTestState(IsAlphaTestEnable());
         gdc.SetAlphaTestFunc(GetAlphaTestFunc(), GetAlphaTestValue());

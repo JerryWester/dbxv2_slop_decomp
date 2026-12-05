@@ -20,17 +20,48 @@ struct EMM_MATERIAL_INFO {
     EMM_MATERIAL_PARAMETER params[1];      // 0x44
 };
 
-struct EmTechniqueInfo {
-    unsigned char unk00[0x10];
-    unsigned int fvf_flag;  // 0x10  vertex attributes the technique reads
+class XGCORE_API EmShaderDriverFlagSet {
+public:
+    unsigned long long m_flags[3];
+};
+
+class XGCORE_API EmVertexShader {
+public:
+    void* m_unk00;
+    GE::VertexShader* m_shader;  // 0x08
+    unsigned int m_fvf_flag;     // 0x10  vertex attributes the shader reads
+};
+
+class XGCORE_API EmPixelShader {
+public:
+    void* m_unk00;
+    GE::PixelShader* m_shader;  // 0x08
 };
 
 class XGCORE_API EmTechnique {
 public:
-    void ApplyTechnique(EmDrawContext* context);
+    EmTechnique(void* allocator);
+    virtual void Uninstantiate();  // [0]
+    virtual ~EmTechnique();        // [1]
 
-    unsigned char m_unk00[0x38];
-    EmTechniqueInfo* m_info;  // 0x38
+    static EmTechnique* Instantiate(const char* file, int line, const char* name, void* allocator);
+    EmResult Create(const char* name, int vs, int ps, int user, EmShaderDriverFlagSet& flags);
+
+    const EmVertexShader* GetVertexShader() const;
+    const EmPixelShader* GetPixelShader() const;
+    void GetShaderDriverFlag(EmShaderDriverFlagSet& flags) const;
+    void GetShaderIndex(int& vs, int& ps) const;
+    void ApplyTechnique(EmDrawContext* context);
+    void ApplyVertexShader(EmDrawContext* context);
+    void ApplyPixelShader(EmDrawContext* context);
+
+    char m_name[0x20];                     // 0x08
+    int m_unk28;                           // 0x28
+    int m_vs_index;                        // 0x2c
+    int m_ps_index;                        // 0x30
+    EmVertexShader* m_vertex_shader;       // 0x38
+    EmPixelShader* m_pixel_shader;         // 0x40
+    EmShaderDriverFlagSet m_driver_flag;   // 0x48
 };
 
 // A node in EmShaderDriverChain's list.
@@ -53,10 +84,7 @@ public:
     IEmShaderDriver* m_head;  // 0x08
 };
 
-class XGCORE_API EmShaderDriverFlagSet {
-public:
-    unsigned long long m_flags[3];
-};
+
 
 // Per-material render switches. m_revision counts sampler edits.
 class XGCORE_API EmContextParameter {

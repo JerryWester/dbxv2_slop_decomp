@@ -2431,14 +2431,8 @@
 0x18005f060 0x12c ?CreateAdd@EmTechniqueContainer@Eva@XG@@QEAA?AW4EmResult@23@PEBXIH@Z kind=func  # exact
 0x18005f190 0x5 ?Create@EmTechniqueContainer@Eva@XG@@QEAA?AW4EmResult@23@PEBXIH@Z kind=leaf  # exact (export)
 0x18005f1a0 0x69 ?CreateDefaultTechnique@EmTechniqueContainer@Eva@XG@@QEAAXXZ kind=func  # exact
-0x18005f210 0x16 ?Release@EmTechniqueContainer@Eva@XG@@QEAAXXZ kind=func  # exact
-0x18005f226 0x48 frag_18005f226 kind=frag
-0x18005f26e 0x1b frag_18005f26e kind=frag
-0x18005f290 0x11 ?ReleaseUser@EmTechniqueContainer@Eva@XG@@QEAAXXZ kind=func  # exact
-0x18005f2a1 0xe frag_18005f2a1 kind=frag
-0x18005f2af 0x44 frag_18005f2af kind=frag
-0x18005f2f3 0x11 frag_18005f2f3 kind=frag
-0x18005f304 0x6 frag_18005f304 kind=frag
+0x18005f210 0x79 ?Release@EmTechniqueContainer@Eva@XG@@QEAAXXZ kind=func  # exact
+0x18005f290 0x7a ?ReleaseUser@EmTechniqueContainer@Eva@XG@@QEAAXXZ kind=func  # exact
 0x18005f310 0x68 ?GetTechniqueData@EmTechniqueContainer@Eva@XG@@QEBA?AW4EmResult@23@AEAHAEAVEmShaderDriverFlagSet@23@PEBD@Z kind=func  # exact
 0x18005f380 0x6d ?GetIndex@EmTechniqueContainer@Eva@XG@@QEBAHPEBD@Z kind=func  # exact
 0x18005f3f0 0xf ?GetName@EmTechniqueContainer@Eva@XG@@QEBAPEBDH@Z kind=leaf  # exact (export)
