@@ -199,12 +199,21 @@ def cut_function(img, cs, namer, va, size, name):
             lab = labels[off] = f"$L{off:x}@{name}"
         return lab
 
+    # Registers loaded with the image base (`lea reg, [rip + __ImageBase]`).
+    # Only [reg + idx*scale + disp] with such a base is image-relative;
+    # otherwise a large disp is just a struct offset.
+    base_regs = set()
+    for ins in cs.disasm(bytes(data), va):
+        if ins.id == X.X86_INS_LEA and ins.operands[1].mem.base == X.X86_REG_RIP \
+                and ins.address + ins.size + ins.operands[1].mem.disp == B:
+            base_regs.add(ins.operands[0].reg)
+
     # Pass 1: find the start of embedded data (jump tables at the tail).
     tables = {}   # offset -> scale
     code_end = size
     for ins in cs.disasm(bytes(data), va):
         for op in ins.operands:
-            if op.type == X.X86_OP_MEM and op.mem.base not in (0, X.X86_REG_RIP) \
+            if op.type == X.X86_OP_MEM and op.mem.base in base_regs \
                     and op.mem.index and va <= B + (op.mem.disp & 0xFFFFFFFF) < va + size:
                 tables[(op.mem.disp & 0xFFFFFFFF) + B - va] = op.mem.scale
     if tables:
@@ -232,7 +241,7 @@ def cut_function(img, cs, namer, va, size, name):
                     sym, add = namer(t)
                 struct.pack_into("<i", data, off + disp_off, add)
                 sec.relocs.append((off + disp_off, sym, IMAGE_REL_AMD64_REL32 + tail))
-            elif op.type == X.X86_OP_MEM and op.mem.index and op.mem.base not in (0, X.X86_REG_RIP) \
+            elif op.type == X.X86_OP_MEM and op.mem.index and op.mem.base in base_regs \
                     and img.text[0] <= (op.mem.disp & 0xFFFFFFFF) < img.size and op.mem.disp > 0x1000:
                 # [imagebase_reg + idx*scale + RVA]: jump tables, static arrays.
                 t = B + (op.mem.disp & 0xFFFFFFFF)

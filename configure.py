@@ -58,7 +58,7 @@ def main():
           f"  command = {py} tools/xv2split.py extract $image --symbols $symbols --units $units --out $outdir --unit $unit",
           "  description = SPLIT $unit", ""]
     if a.cl:
-        n += ["rule cc", f"  command = {a.cl} $cflags /Fo$out $in", "  description = CC $in", ""]
+        n += ["rule cc", f"  command = {a.cl} /showIncludes $cflags /Fo$out $in", "  deps = msvc", "  description = CC $in", ""]
     n += ["rule configure", f"  command = {py} configure.py --cl {quote(a.cl)} --python {py}",
           "  generator = 1", "", "build build.ninja objdiff.json: configure configure.py " +
           " ".join(f"config/{m}/units.toml" for m in MODULES if os.path.exists(f"{ROOT}/config/{m}/units.toml")), ""]

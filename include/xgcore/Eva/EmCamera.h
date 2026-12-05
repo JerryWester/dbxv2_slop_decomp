@@ -1,12 +1,30 @@
 #pragma once
+#include "XG/Api.h"
+#include "Eva/EmMath.h"
 // Layout is a guess from the three functions in src/xgcore/Eva/EmCamera.cpp.
 namespace XG {
 struct Matrix44 { float m[4][4]; };
 void MatrixPerspective(Matrix44* out, float a, float b, float c, float d);  // GUESS: sub_18000f810
 
 namespace Eva {
-class EmCamera {
+class XGCORE_API EmCamera {
 public:
+    const EmVector& GetPosition() const;
+    void SetPosition(const EmVector& position);
+    const EmVector& GetInterest() const;
+    void SetInterest(const EmVector& interest);
+    const EmVector& GetUpVector() const;
+    void SetUpVector(const EmVector& up);
+    float GetFovY() const;
+    void SetFovY(float fov_y);
+    float GetRoll() const;
+    void SetRoll(float roll);
+    float GetAspect() const;
+    void SetAspect(float aspect);
+    float GetNearClip() const;
+    void SetNearClip(float near_clip);
+    float GetFarClip() const;
+    void SetFarClip(float far_clip);
     explicit EmCamera(void* owner);
     void Interpolate(const EmCamera* a, const EmCamera* b, float t);
     void Calculate();

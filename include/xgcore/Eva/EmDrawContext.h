@@ -8,6 +8,7 @@ namespace Eva {
 enum EmPriorityScene { };
 enum EmPriorityPass { };
 enum EmPriorityUser { };
+enum EmVshConst { };
 
 class XGCORE_API EmGeDeviceContext {
 public:
@@ -20,11 +21,13 @@ public:
     void ApplyPriority();
     void ApplyRenderTarget();
     void ResetRenderTarget();
+    void SetVertexShaderConstantF(unsigned int reg, const float* data, unsigned int count);
 };
 
 class XGCORE_API EmDrawContext {
 public:
     EmGeDeviceContext* GetGeDeviceContext();
+    EmGeDeviceContext* GetGDC();
     void SetCommonMaterial(int index);
     void ApplyCommonMaterial(unsigned int flags);
 };

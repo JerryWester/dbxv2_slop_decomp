@@ -1156,7 +1156,7 @@
 0x18003f5f4 0x1 frag_18003f5f4 kind=frag
 0x18003f600 0x72 ?applyDfdAutoAdjustment@Scene@Common@Game@XG@@AEAAXPEAVEmDrawContext@Eva@4@AEBUDfdAaParam@234@@Z kind=func  # exact
 0x18003f680 0x79 ?applyShimmerDofParameter@Scene@Common@Game@XG@@AEAAXPEAVEmDrawContext@Eva@4@AEBUShimmerDOFParam@234@@Z kind=func  # exact
-0x18003f700 0xde sub_18003f700 kind=func
+0x18003f700 0xde ?copy@SceneCamera@Common@Game@XG@@QEAAXPEAVEmCamera@Eva@4@PEBV564@@Z kind=func  # guess (name; matching code)
 0x18003f7e0 0x44 ?getPostFxState@Scene@Common@Game@XG@@AEBAHAEAUPostFxState_Yebis@PostFx@4@I@Z kind=func  # exact
 0x18003f830 0x44 ?updatePostFxState@Scene@Common@Game@XG@@AEAAHAEBUPostFxState_Yebis@PostFx@4@I@Z kind=func  # exact
 0x18003f880 0x57 ??0SceneColorPaletteManager@Common@Game@XG@@QEAA@XZ kind=leaf  # exact
