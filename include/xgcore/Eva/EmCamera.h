@@ -1,47 +1,101 @@
 #pragma once
+#include <math.h>
 #include "XG/Api.h"
 #include "Eva/EmMath.h"
-// Layout is a guess from the three functions in src/xgcore/Eva/EmCamera.cpp.
-namespace XG {
-struct Matrix44 { float m[4][4]; };
-void MatrixPerspective(Matrix44* out, float a, float b, float c, float d);  // GUESS: sub_18000f810
 
+namespace XG {
 namespace Eva {
+
+class EmMotion;
+
+// Unexported matrix helpers in xgcore. Names and argument meaning are GUESSES.
+void MatrixPerspective(EmMatrix* out, float fov_y, float aspect, float near_clip, float far_clip);  // sub_18000f810
+void MatrixRotateZ(EmMatrix* out, const EmMatrix* in, float s, float c);                         // sub_18000fa00
+void MatrixLookAt(EmMatrix* out, const EmVector* eye, const EmVector* at, const EmVector* up);   // sub_18000fb00
+
+// View frustum. The camera keeps its clip planes, aspect and FOV in here.
+struct XGCORE_API EmFrustum {
+    float width;      // 0x00  at the near plane
+    float height;     // 0x04
+    float near_clip;  // 0x08
+    float far_clip;   // 0x0c
+    float unk10[4];
+    float aspect;     // 0x20
+    float fov_y;      // 0x24
+
+    void Update();  // sub_180028500, GUESS
+
+    void Setup(float fov, float asp, float n, float f) {
+        fov_y = fov;
+        aspect = asp;
+        near_clip = n;
+        far_clip = f;
+        height = tanf(fov_y * 0.5f) * (n + n);
+        width = height * asp;
+        Update();
+    }
+};
+
+class XGCORE_API EmMathConst {
+public:
+    static const EmVector& vZ;
+    static const EmVector& vOne;
+    static const EmVector& vW;
+};
+
 class XGCORE_API EmCamera {
 public:
+    // Dirty bits.
+    enum { kDirtyView = 1, kDirtyProjection = 2, kDirtyFrustum = 4 };
+
+    explicit EmCamera(void* owner);
+    virtual ~EmCamera() {}
+
+    static EmCamera* Instantiate(const char* name, int line, const char* file, void* owner);
+
+    int AssignMotion(const EmMotion* motion);
+    void Interpolate(const EmCamera* a, const EmCamera* b, float t);
+    void Interpolate(const EmCamera* b, float t);
+    void Calculate();
+
+    const EmMatrix& GetViewMatrix() const;
+    const EmMatrix& GetProjectionMatrix() const;
+    const EmFrustum& GetFrustum() const;
+
     const EmVector& GetPosition() const;
     void SetPosition(const EmVector& position);
     const EmVector& GetInterest() const;
     void SetInterest(const EmVector& interest);
     const EmVector& GetUpVector() const;
     void SetUpVector(const EmVector& up);
-    float GetFovY() const;
-    void SetFovY(float fov_y);
     float GetRoll() const;
     void SetRoll(float roll);
+    float GetFovY() const;
+    void SetFovY(float fov_y);
     float GetAspect() const;
     void SetAspect(float aspect);
     float GetNearClip() const;
     void SetNearClip(float near_clip);
     float GetFarClip() const;
     void SetFarClip(float far_clip);
-    explicit EmCamera(void* owner);
-    void Interpolate(const EmCamera* a, const EmCamera* b, float t);
-    void Calculate();
+    void GetClip(float& near_clip, float& far_clip) const;
+    void SetClip(float near_clip, float far_clip);
 
 protected:
     void calcViewMatrix() const;
+    void calcProjectionMatrix() const;
     void calcFrustum() const;
 
-    unsigned char m_unk00[0x50];
-    Matrix44 m_proj;              // 0x50
-    unsigned char m_unk90[0x3c];
-    float m_projC;                // 0xcc  (3rd arg)
-    float m_projD;                // 0xd0  (4th arg)
-    unsigned char m_unkD4[0x10];
-    float m_projB;                // 0xe4  (2nd arg)
-    float m_projA;                // 0xe8  (1st arg)
-    unsigned int m_dirty;         // 0xec  bit0 view, bit1 proj, bit2 frustum
+    mutable EmMatrix m_view;        // 0x10
+    mutable EmMatrix m_projection;  // 0x50
+    EmVector m_position;            // 0x90
+    EmVector m_interest;            // 0xa0
+    EmVector m_up;                  // 0xb0
+    float m_roll;                   // 0xc0
+    mutable EmFrustum m_frustum;    // 0xc4
+    mutable unsigned int m_dirty;   // 0xec
+    unsigned int m_flags;           // 0xf0  bit0: matrices are set from outside
 };
+
 }  // namespace Eva
 }  // namespace XG

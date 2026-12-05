@@ -8,6 +8,10 @@ namespace Eva {
 // The copies in render_pass (movaps load, movdqa store, even through an
 // indexed address) show these hold an __m128.
 struct EmVector {
+    EmVector() {}
+    EmVector(float x_, float y_, float z_, float w_) { v = _mm_setr_ps(x_, y_, z_, w_); }
+    void Set(float x_, float y_, float z_, float w_) { v = _mm_setr_ps(x_, y_, z_, w_); }
+
     union {
         __m128 v;
         struct { float x, y, z, w; };

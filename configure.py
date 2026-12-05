@@ -40,7 +40,7 @@ COMMON = "/nologo /c /O2 /Ob1 /Gy /GS /GF /EHsc /MD /fp:precise /Zc:inline /Zc:w
 MODULES = {
     # module: (original file, needs SteamStub unpack, extra flags)
     "DBXV2": ("DBXV2.exe", True, ""),
-    "xgcore": ("xgcore.dll", False, "/D_USRDLL /D_WINDLL /DXGCORE_EXPORTS"),
+    "xgcore": ("xgcore.dll", False, "/fp:fast /D_USRDLL /D_WINDLL /DXGCORE_EXPORTS"),
     "render_pass_x64": ("render_pass_x64.dll", False, "/D_USRDLL /D_WINDLL /DRENDERPASS_EXPORTS /Iinclude/xgcore"),
 }
 

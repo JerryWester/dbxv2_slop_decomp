@@ -52,7 +52,11 @@ gives a text diff and a match percentage.
 - `xgcore.dll`: 206 objects with Rich product id 0x108 build 24247, which
   in the usual comp_id table is a **LTCG** (/GL) object. If that holds,
   functions were code-generated at link time with cross-TU inlining, and
-  matching needs a `/GL` + link step, not just `cl /c`. Unverified.
+  matching needs a `/GL` + link step, not just `cl /c`. Most small functions
+  still match with plain `cl /c`; the ones that don't show LTCG effects
+  (setters inlined into callers, volatile registers kept live across calls).
+  xgcore is built with **`/fp:fast`**: float `==` has no parity (`jp`) check,
+  and `tanf` of a constant folds.
 - `DBXV2.exe`: Rich header wiped. Linker 14.16. Compiler unknown; assumed the
   same as render_pass until codegen says otherwise.
 - Flags confirmed on render_pass `DisposableBufferManager` (23 functions,
