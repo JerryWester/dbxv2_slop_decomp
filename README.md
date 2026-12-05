@@ -38,10 +38,13 @@ gives a text diff and a match percentage.
 - `render_pass_x64.dll`: 795 C++ objects from cl **19.00.24247** (VS2015 U3, v140),
   linked by 14.16.27054 (VS2017 15.9). Best first target. The Rich header also
   lists **57 C++ objects from cl 19.16.27054** (VS2017 15.9). Newer cl writes
-  `mov eax,-1` where v140 writes `or eax,-1`, and schedules some code
-  differently. Functions showing those differences (in `LightingInterface`,
-  for example) probably come from those objects, and need the v141 (14.16)
-  toolset to match.
+  `mov eax,-1` where v140 writes `or eax,-1`. Scanning every function for that
+  pattern splits the DLL cleanly: all game code (`XG::Game`, `XG::DynToon`,
+  `XG::MassPtcl`, `XG::PostFx`, `XG::RenderPass`, roughly 0x180017000 to
+  0x18007e000) uses `mov`, and the middleware after it uses `or`. So the game
+  TUs are the 19.16 objects and need the **v141 (14.16) toolset** to match
+  exactly; the v140 builds here match the simple functions only because both
+  compilers emit the same code for them.
 - v140 cl cannot parse the UCRT headers in recent Windows SDKs
   (`_mm_loadu_si64` in `wchar.h`). Build with the 10.0.10240.0 UCRT headers,
   for example after `vcvars64.bat -vcvars_ver=14.0`:
