@@ -1,0 +1,93 @@
+#pragma once
+#include "XG/Api.h"
+#include "Eva/EmArray.h"
+#include "Eva/EmMaterial.h"
+
+namespace XG {
+namespace Eva {
+
+enum EmResult : int;
+struct EMM_HEADER;
+class IEmFile;
+
+// Default priority is 0xfffff; a non-trivial constructor makes it return through memory.
+union XGCORE_API EmMaterialPriority {
+    EmMaterialPriority() : value(0xfffff) {}
+    unsigned int value;
+};
+
+// A material slot whose technique can be swapped; m_variants[0] is the material as loaded.
+class XGCORE_API EmEditMaterial {
+public:
+    virtual void Uninstantiate();  // [0]
+    virtual ~EmEditMaterial();     // [1]
+
+    void EditTechnique(int technique);
+    void EditTechniqueWithKey(unsigned int key_id, const void* key, unsigned int size);
+    void ResetTechnique() { m_material = m_variants[0]; }
+    void Release();
+
+    EmMaterial* m_material;              // 0x08
+    EmPtrArray<EmMaterial> m_variants;   // 0x10
+};
+
+class XGCORE_API EmMaterialContainer {
+public:
+    class XGCORE_API IOnCreateCallback {
+    public:
+        virtual void vf00();
+        virtual void OnCreate(EmMaterialContainer* container, const EMM_HEADER* header, const char* name);  // [1]
+    };
+
+    class XGCORE_API Impl {
+    public:
+        Impl();
+        virtual ~Impl();
+
+        static void Release(EmMaterialContainer* container);
+        int AddRef();
+        int SubRef();
+        void ReleaseResource();
+
+        static IOnCreateCallback* s_pCbOnCreate;
+
+        EmMaterial* GetMaterial(int index) const {
+            if (index < 0 || index >= (int)m_materials.m_count) return nullptr;
+            return m_materials[index]->m_material;
+        }
+
+        long m_ref;                             // 0x08
+        EmPtrArray<EmEditMaterial> m_materials; // 0x10
+        void* m_unk20;
+        void* m_unk28;
+        void* m_unk30;
+        unsigned int m_list_id;                 // 0x38
+        void* m_file_info;                      // 0x40
+    };
+
+    EmMaterialContainer(void* data);
+    virtual ~EmMaterialContainer();
+    virtual void Uninstantiate();
+
+    EmResult Create(const EMM_HEADER* header);
+    EmResult Create(const EMM_HEADER* header, const char* name);
+    EmResult Create(const IEmFile* file);
+    void Release();
+    void Reserve(unsigned int capacity);
+
+    int GetIndex(const char* name) const;
+    const EmMaterial* GetMaterial(int index) const;
+    int GetSize() const;
+    EmMaterialPriority GetPriorityUser(int index) const;
+    int IsValidVertexFormat() const;
+    void EditTechnique(int index, int technique);
+    void EditTechniqueWithKey(int index, unsigned int key_id, const void* key, unsigned int size);
+    void ResetTechnique(int index);
+    void CopyMaterial(const EmMaterial* material);
+    void ApplyMaterial(EmDrawContext* context, int index, unsigned int flags);
+
+    Impl* m_impl;  // 0x08
+};
+
+}  // namespace Eva
+}  // namespace XG

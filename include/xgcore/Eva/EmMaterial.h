@@ -20,9 +20,17 @@ struct EMM_MATERIAL_INFO {
     EMM_MATERIAL_PARAMETER params[1];      // 0x44
 };
 
+struct EmTechniqueInfo {
+    unsigned char unk00[0x10];
+    unsigned int fvf_flag;  // 0x10  vertex attributes the technique reads
+};
+
 class XGCORE_API EmTechnique {
 public:
     void ApplyTechnique(EmDrawContext* context);
+
+    unsigned char m_unk00[0x38];
+    EmTechniqueInfo* m_info;  // 0x38
 };
 
 // A node in EmShaderDriverChain's list.
@@ -147,7 +155,9 @@ public:
 };
 
 struct EmMaterialTechConfigInfo {
-    unsigned long long m_data[3];
+    unsigned int has_key;       // 0x00
+    unsigned int key_id;        // 0x04
+    unsigned char hash[0x10];   // 0x08
 };
 
 class XGCORE_API EmMaterial {
@@ -159,6 +169,7 @@ public:
     void SavePriority(EmDrawContext* context);
     void LoadPriority(EmDrawContext* context);
     void ApplyMaterial(EmDrawContext* context, unsigned int flags);
+    void CopyMaterial(const EmMaterial* other);
     int SetParameter(EmShaderParamId id, const float* values, int count);
     int GetParameter(EmShaderParamId id, float* values, int count) const;
 

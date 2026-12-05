@@ -1,21 +1,13 @@
 #pragma once
 #include "XG/Api.h"
 #include "Eva/EmTexture.h"
+#include "Eva/EmArray.h"
 
 namespace XG {
 namespace Eva {
 
 enum EmResult : int;
 struct EMB_HEADER;
-
-// Growable pointer array (grow routine sub_180030e70, shared with other containers).
-struct EmTexturePtrArray {
-    void Reserve(unsigned int capacity);  // sub_180030e70
-
-    EmTexture** m_data;      // 0x00
-    unsigned int m_capacity; // 0x08
-    unsigned int m_count;    // 0x0c
-};
 
 class XGCORE_API EmTextureContainer {
 public:
@@ -43,7 +35,7 @@ protected:
                                        unsigned int option);
 
 public:
-    EmTexturePtrArray m_textures;  // 0x08
+    EmPtrArray<EmTexture> m_textures;  // 0x08
     const void* m_data;            // 0x18
 };
 
