@@ -8,7 +8,6 @@ struct ID3D11Device;
 struct ID3D11DeviceContext;
 
 namespace XG {
-namespace GE { class CmdUnit; struct Blend { unsigned int value; }; }
 namespace Eva {
 
 enum EmPriorityScene { };

@@ -32,6 +32,8 @@ public:
 };
 
 enum ShaderStage { };
+enum GenericBufferType { };
+enum PrimitiveType { };
 
 // Platform-side object of a resource.
 struct PlatformResource {
@@ -77,21 +79,33 @@ union CommandArg {
     unsigned long long u64;
     void* ptr;
     ShaderStage stage;
+    GenericBufferType buffer_type;
+    float f;
 };
 
-// Deferred command list of a draw context (EmDrawContext +0xc28).
-class CommandList {
+// Deferred command list (DeviceBase +0x10). Commands are qword arrays:
+// cmd[0] = (id << 16) | qwords, then the arguments.
+class CmdUnit {
 public:
     virtual void vf00() = 0;
     virtual void vf01() = 0;
     virtual void vf02() = 0;
-    virtual void vf03() = 0;
+    virtual void SetPriority(unsigned int priority) = 0;                                     // [3] GUESS
     virtual unsigned long long* Allocate(unsigned __int64 qwords, unsigned int align) = 0;  // [4]
     virtual void* AllocateBuffer(unsigned __int64 size, unsigned __int64 align) = 0;       // [5] GUESS
 };
+typedef CmdUnit CommandList;
 
-class XGCORE_API VertexBuffer : public Resource {
-};
+class XGCORE_API VertexBuffer : public Resource {};
+class XGCORE_API IndexBuffer : public Resource {};
+class XGCORE_API InputLayout : public Resource {};
+class XGCORE_API VertexShader : public Resource {};
+class XGCORE_API PixelShader : public Resource {};
+class XGCORE_API ComputeShader : public Resource {};
+class XGCORE_API ConstantBuffer : public Resource {};
+class XGCORE_API GenericBuffer : public Resource {};
+class XGCORE_API Sampler : public Resource {};
+class XGCORE_API Surface : public Resource {};
 
 }  // namespace GE
 }  // namespace XG

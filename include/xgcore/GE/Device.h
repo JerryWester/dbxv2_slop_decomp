@@ -1,26 +1,132 @@
 #pragma once
 #include "XG/Api.h"
+#include "GE/Resource.h"
+#include "XG/ErrorCode.h"
 
 namespace XG {
 namespace GE {
-
-class CommandList;
 
 struct Color {
     unsigned int value;
 };
 
+struct Blend {
+    unsigned int value;
+};
+
+// Sort key of the commands a device records. GUESS: bitfields (the setters
+// use the xor/and/xor merge MSVC emits for them).
+union Priority {
+    unsigned int value;
+    struct {
+        unsigned int user : 20;
+        unsigned int pass : 4;
+        unsigned int buffer : 5;
+        unsigned int scene : 3;
+    };
+};
+
 class XGCORE_API DeviceBase {
 public:
+    ErrorCode Create();
+    void Release();
+    void AttachCmdUnit(const CmdUnit* unit);
+    void DetachCmdUnit();
+    ErrorCode Begin(unsigned int priority);
+    ErrorCode End();
+
+    void SetPriority(unsigned int priority);
+    void SetPriorityScene(unsigned int scene);
+    void SetPriorityBuffer(unsigned int buffer);
+    void SetPriorityPass(unsigned int pass);
+    void SetPriorityUser(unsigned int user);
+    void ApplyPriority();
+
+    void* AllocCommandBuffer(unsigned int size, unsigned int align);
     void* SetUserCommand(unsigned int id, unsigned int size);
+
+    void SetColorSurface(unsigned int index, Surface* surface);
+    void SetDepthStencilSurface(Surface* surface);
+    void ResetSurface(unsigned int flags);
+    void ApplySurface();
+    void Clear(unsigned int flags, Color color, float depth, unsigned int stencil);
+    void ClearRWTextureUint(Texture2D* texture, const unsigned int values[4]);
+    void ClearRWTextureFloat(Texture2D* texture, const float values[4]);
+    void ClearRWGenericBufferUint(GenericBuffer* buffer, GenericBufferType type, const unsigned int values[4]);
+    void ClearRWGenericBufferFloat(GenericBuffer* buffer, GenericBufferType type, const float values[4]);
+    void CopyStructureCount(GenericBuffer* dst, unsigned int offset, GenericBuffer* src);
+
+    void SetColorWrite(unsigned int index, unsigned int mask);
+    void SetDepthTest(int enable);
+    void SetDepthWrite(int enable);
+    void SetDepthFunc(unsigned int func);
+    void SetAlphaTest(int enable);
+    void SetAlphaFunc(unsigned int func, unsigned int ref);
+    void SetStencilTest(int enable);
+    void SetStencilFunc(unsigned int func, unsigned int ref, unsigned int mask);
+    void SetStencilMask(unsigned int mask);
+    void SetStencilOp(unsigned int fail, unsigned int zfail, unsigned int pass);
+    void SetFillMode(unsigned int mode);
+    void SetCullFace(unsigned int mode);
+    void SetDepthBias(float bias, float slope_bias);
+    void SetBlendState(unsigned int index, Blend blend);
+    void SetSampler(ShaderStage stage, unsigned int slot, Sampler* sampler);
+    void SetAlphaToCoverage(int enable);
+    void SetClipPlaneMode(unsigned int mode);
+
+    void Draw(PrimitiveType type, unsigned int start, unsigned int unused, unsigned int count);
+    void DrawInstancedIndirect(PrimitiveType type, GenericBuffer* args, unsigned int offset);
+    void DrawIndexed(PrimitiveType type, unsigned int a, unsigned int unused, int base_vertex, unsigned int d, unsigned int e);
+    void DrawIndexedInstanced(PrimitiveType type, unsigned int a, unsigned int instances, int base_vertex, unsigned int d, unsigned int e);
+    void DrawIndexedInstancedIndirect(PrimitiveType type, GenericBuffer* args, unsigned int offset);
+    void DrawDirect(PrimitiveType type, unsigned int count, unsigned int unused, const void* data, unsigned int stride);
+    void DrawIndexedDirect(PrimitiveType type, unsigned int count, unsigned int unused, const void* vertices,
+                           unsigned int a, unsigned int b, const void* indices);
+    void Dispatch(unsigned int x, unsigned int y, unsigned int z);
+    void DispatchIndirect(GenericBuffer* args, unsigned int offset);
+
+    void SetVertexBuffer(VertexBuffer* buffer, unsigned int stride, unsigned int offset);
+    void SetVertexBuffer(unsigned int slot, VertexBuffer* buffer, unsigned int stride, unsigned int offset);
+    void SetIndexBuffer(IndexBuffer* buffer);
+    void SetInputLayout(InputLayout* layout);
+    void SetVertexShader(VertexShader* shader);
+    void SetPixelShader(PixelShader* shader);
+    void SetComputeShader(ComputeShader* shader);
     void SetVertexShaderConstantFloat(unsigned int reg, const float* data, unsigned int count);
     void SetVertexShaderConstantBool(unsigned int reg, const int* data, unsigned int count);
     void SetPixelShaderConstantFloat(unsigned int reg, const float* data, unsigned int count);
     void SetPixelShaderConstantBool(unsigned int reg, const int* data, unsigned int count);
-    void Clear(unsigned int flags, Color color, float depth, unsigned int stencil);
+    void SetVertexShaderConstantFloatPointer(unsigned int reg, const float* data, unsigned int count);
+    void SetPixelShaderConstantFloatPointer(unsigned int reg, const float* data, unsigned int count);
+    void SetConstantBuffer(ShaderStage stage, unsigned int slot, ConstantBuffer* buffer);
+    void SetConstantBufferRawData(ShaderStage stage, unsigned int slot, const void* data, unsigned int size);
+    void SetTexture(unsigned int slot, Texture2D* texture);
+    void SetVertexTexture(unsigned int slot, Texture2D* texture);
+    void SetTexture(ShaderStage stage, unsigned int slot, Texture2D* texture);
+    void SetRWTexture(ShaderStage stage, unsigned int slot, Texture2D* texture);
+    void SetGenericBuffer(ShaderStage stage, unsigned int slot, GenericBufferType type, GenericBuffer* buffer);
 
-    unsigned char m_unk00[0x10];
-    CommandList* m_command_list;  // 0x10
+    void SetRawColorSurface(unsigned int index, const void* surface);
+    void SetRawDepthStencilSurface(const void* surface);
+    void SetRawSampler(ShaderStage stage, unsigned int slot, const void* sampler);
+    void SetRawVertexBuffer(const void* buffer, unsigned int stride, unsigned int offset);
+    void SetRawVertexBuffer(unsigned int slot, const void* buffer, unsigned int stride, unsigned int offset);
+    void SetRawIndexBuffer(const void* buffer, unsigned int format);
+    void SetRawVertexDeclaration(const void* decl);
+    void SetRawVertexShader(const void* shader, const void* layout);
+    void SetRawPixelShader(const void* shader, const void* unk);
+    void SetRawConstantBuffer(ShaderStage stage, unsigned int slot, const void* buffer);
+    void SetRawTexture(unsigned int slot, const void* texture);
+    void SetRawVertexTexture(unsigned int slot, const void* texture);
+    void SetRawTexture(ShaderStage stage, unsigned int slot, const void* texture);
+    void SetRawRWTexture(ShaderStage stage, unsigned int slot, const void* texture);
+    void SetRawGenericBuffer(ShaderStage stage, unsigned int slot, GenericBufferType type, const void* buffer);
+    void SetRawRWGenericBuffer(ShaderStage stage, unsigned int slot, GenericBufferType type, const void* buffer,
+                               unsigned int initial_count);
+
+    void* m_unk00;
+    Priority* m_priority;         // 0x08
+    CmdUnit* m_command_list;      // 0x10
 };
 
 class XGCORE_API DeviceWin32Dx11 : public DeviceBase {
