@@ -3,6 +3,7 @@
 #include "Eva/EmCamera.h"
 #include "GE/Device.h"
 #include "GE/Resource.h"
+#include "Eva/EmTask.h"
 
 struct ID3D11Device;
 struct ID3D11DeviceContext;
@@ -228,10 +229,6 @@ public:
     EmDrawContext** m_contexts;  // 0x18
 };
 
-class XGCORE_API EmTask {
-public:
-    void* GetWork();
-};
 
 class EmTechnique;
 
