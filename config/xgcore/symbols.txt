@@ -5524,9 +5524,7 @@
 0x1800d1f90 0xb2 sub_1800d1f90 kind=func
 0x1800d2060 0x3b sub_1800d2060 kind=func
 0x1800d20a0 0xf ?CreateSection@Job@XG@@YAPEAVISection@12@PEBD@Z kind=leaf  # exact (export)
-0x1800d20b0 0x21 ?DeleteSection@Job@XG@@YAXPEBD@Z kind=func  # exact
-0x1800d20d1 0x21 frag_1800d20d1 kind=frag
-0x1800d20f2 0x6 frag_1800d20f2 kind=frag
+0x1800d20b0 0x48 ?DeleteSection@Job@XG@@YAXPEBD@Z kind=func  # exact
 0x1800d2100 0xf ?FindSection@Job@XG@@YAPEAVISection@12@PEBD@Z kind=leaf  # exact (export)
 0x1800d2110 0xc ?CleanupSection@Job@XG@@YAXXZ kind=leaf  # exact (export)
 0x1800d2120 0x45 ?SetThreadCallback@Job@XG@@YAXP6AXW4ThreadEventType@12@I@Z@Z kind=func  # exact
@@ -5544,13 +5542,9 @@
 0x1800d2a70 0x43 ?Update@Scheduler@Job@XG@@QEAAXXZ kind=func  # exact
 0x1800d2ac0 0x4b ?ExecuteSection@Scheduler@Job@XG@@QEAAXAEAVSection@23@H@Z kind=leaf  # exact (export)
 0x1800d2b10 0xd8 ?CreateSection@Scheduler@Job@XG@@QEAAPEAVSection@23@PEBD@Z kind=func  # exact
-0x1800d2bf0 0x17 ?DeleteSection@Scheduler@Job@XG@@QEAAXPEBD@Z kind=func  # exact
-0x1800d2c07 0x21 frag_1800d2c07 kind=frag
-0x1800d2c28 0x6 frag_1800d2c28 kind=frag
+0x1800d2bf0 0x3e ?DeleteSection@Scheduler@Job@XG@@QEAAXPEBD@Z kind=func  # exact
 0x1800d2c30 0x77 ?FindSection@Scheduler@Job@XG@@QEAAPEAVSection@23@PEBD@Z kind=func  # exact
-0x1800d2cb0 0x19 ?CleanupSection@Scheduler@Job@XG@@QEAAXXZ kind=func  # exact
-0x1800d2cc9 0x5d frag_1800d2cc9 kind=frag
-0x1800d2d26 0xb frag_1800d2d26 kind=frag
+0x1800d2cb0 0x81 ?CleanupSection@Scheduler@Job@XG@@QEAAXXZ kind=func  # exact
 0x1800d2d40 0x20 ?SetWorkerDesc@Scheduler@Job@XG@@QEAAXAEBUWorkerDesc@123@@Z kind=leaf  # exact (export)
 0x1800d2d60 0x13 ?SetExecuter@Scheduler@Job@XG@@QEAAXPEAVExecuter@123@@Z kind=leaf  # exact (export)
 0x1800d2d80 0x13 ?SetInvoker@Scheduler@Job@XG@@QEAAXPEAVInvoker@123@@Z kind=leaf  # exact (export)
