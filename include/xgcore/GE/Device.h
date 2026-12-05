@@ -2,13 +2,13 @@
 #include "XG/Api.h"
 #include "GE/Resource.h"
 #include "XG/ErrorCode.h"
+#include "XG/Math.h"
 
 namespace XG {
 namespace GE {
 
-struct Color {
-    unsigned int value;
-};
+using XG::Color;
+using XG::Vector4;
 
 struct Blend {
     unsigned int value;
