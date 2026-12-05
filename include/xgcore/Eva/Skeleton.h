@@ -12,11 +12,11 @@ class Model;
 // GUESS: slot 4 rebuilds the node map after the base node changes.
 class NodeHead {
 public:
-    virtual void vf00() = 0;
-    virtual void vf01() = 0;
-    virtual void vf02() = 0;
-    virtual void vf03() = 0;
-    virtual void Rebuild() = 0;  // [4]
+    virtual unsigned int GetNodeNum() const = 0;                 // [0]
+    virtual const char* GetNodeName(unsigned int index) const = 0;  // [1]
+    virtual int FindNodeIndex(const char* name) const = 0;        // [2]
+    virtual int GetBaseNodeIndex() const = 0;                     // [3]
+    virtual void SetBaseNodeIndex(int index) = 0;                 // [4]
 };
 
 // Translation, rotation (quaternion) and scale of one node.

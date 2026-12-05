@@ -4398,11 +4398,7 @@
 0x1800a0f90 0x30 ?GetAnimationName@AnimationSequencer@Eva@XG@@QEBAPEBDI@Z kind=leaf  # exact (export)
 0x1800a0fc0 0x36 ?GetAnimationFrameNum@AnimationSequencer@Eva@XG@@QEBAII@Z kind=leaf  # exact (export)
 0x1800a1000 0x79 ?SetId@AnimationSequencer@Eva@XG@@QEAAXI@Z kind=leaf  # exact (export)
-0x1800a1080 0x12 ?SetFrame@AnimationSequencer@Eva@XG@@QEAAXM@Z kind=func  # exact
-0x1800a1092 0x4d frag_1800a1092 kind=frag
-0x1800a10df 0x1c frag_1800a10df kind=frag
-0x1800a10fb 0x14 frag_1800a10fb kind=frag
-0x1800a110f 0x6 frag_1800a110f kind=frag
+0x1800a1080 0x95 ?SetFrame@AnimationSequencer@Eva@XG@@QEAAXM@Z kind=func  # exact
 0x1800a1120 0x1c ?Calculate@AnimationSequencer@Eva@XG@@QEAAHXZ kind=func  # exact
 0x1800a113c 0x25 frag_1800a113c kind=frag
 0x1800a1161 0x61 frag_1800a1161 kind=frag

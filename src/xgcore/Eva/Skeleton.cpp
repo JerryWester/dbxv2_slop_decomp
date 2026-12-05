@@ -49,7 +49,7 @@ int Skeleton::FindNodeIndex(const char* name) const {
 
 void Skeleton::SetBaseNodeIndex(int index) {
     m_base_node_index = index;
-    m_node_map_manager->m_head->Rebuild();
+    m_node_map_manager->m_head->SetBaseNodeIndex(index);
 }
 
 const Transform& Skeleton::GetNodeLocalTransform(unsigned int index) const { return m_local_transforms[index]; }
