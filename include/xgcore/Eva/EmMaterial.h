@@ -1,5 +1,6 @@
 #pragma once
 #include "XG/Api.h"
+#include <string.h>
 #include "Eva/EmDrawContext.h"
 
 namespace XG {
@@ -20,9 +21,33 @@ struct EMM_MATERIAL_INFO {
     EMM_MATERIAL_PARAMETER params[1];      // 0x44
 };
 
+enum EmShaderDriverMatrixId { };
+enum EmShaderDriverGlobalId { };
+enum EmShaderDriverVsId { };
+enum EmShaderDriverPsId { };
+
+// Bit sets of the shader constants a technique uses.
 class XGCORE_API EmShaderDriverFlagSet {
 public:
-    unsigned long long m_flags[3];
+    void Clear() { memset(this, 0, sizeof(*this)); }
+
+    void SetEnableMatrixId(EmShaderDriverMatrixId id);
+    int GetEnableMatrixId(EmShaderDriverMatrixId id) const;
+    int IsExistMatrixId() const;
+    void SetEnableGlobalId(EmShaderDriverGlobalId id);
+    int GetEnableGlobalId(EmShaderDriverGlobalId id) const;
+    int IsExistGlobalId() const;
+    void SetEnableVsId(EmShaderDriverVsId id);
+    int GetEnableVsId(EmShaderDriverVsId id) const;
+    int IsExistVsId() const;
+    void SetEnablePsId(EmShaderDriverPsId id);
+    int GetEnablePsId(EmShaderDriverPsId id) const;
+    int IsExistPsId() const;
+
+    unsigned int m_matrix;   // 0x00
+    unsigned int m_global;   // 0x04
+    unsigned int m_vs[2];    // 0x08
+    unsigned int m_ps[2];    // 0x10
 };
 
 class XGCORE_API EmVertexShader {
@@ -220,6 +245,7 @@ public:
     char m_tech_name[0x20];                    // 0x38
     EmMaterialTechConfigInfo m_tech_config;    // 0x58
     unsigned int m_tech_index;                 // 0x70
+    unsigned int m_unk74;
     EmShaderDriverFlagSet m_driver_flag;       // 0x78
     EmContextParameter m_context_param;        // 0x90
     unsigned int m_fvf_flag;                   // 0xc0

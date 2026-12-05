@@ -30,9 +30,7 @@ EmTechnique::EmTechnique(void*) {
     m_unk28 = -1;
     m_vs_index = -1;
     m_ps_index = -1;
-    m_driver_flag.m_flags[0] = 0;
-    m_driver_flag.m_flags[1] = 0;
-    m_driver_flag.m_flags[2] = 0;
+    m_driver_flag.Clear();
 }
 
 EmTechnique::~EmTechnique() {}
@@ -60,6 +58,48 @@ void EmTechnique::ApplyVertexShader(EmDrawContext* context) {
 void EmTechnique::ApplyPixelShader(EmDrawContext* context) {
     pushShaderCommand(context, CMD_SET_PIXEL_SHADER, m_pixel_shader->m_shader);
 }
+
+// ---- EmShaderDriverFlagSet ----
+
+void EmShaderDriverFlagSet::SetEnableMatrixId(EmShaderDriverMatrixId id) { m_matrix |= 1 << id; }
+
+int EmShaderDriverFlagSet::GetEnableMatrixId(EmShaderDriverMatrixId id) const { return m_matrix & (1 << id); }
+
+int EmShaderDriverFlagSet::IsExistMatrixId() const { return m_matrix; }
+
+void EmShaderDriverFlagSet::SetEnableGlobalId(EmShaderDriverGlobalId id) { m_global |= 1 << id; }
+
+int EmShaderDriverFlagSet::GetEnableGlobalId(EmShaderDriverGlobalId id) const { return m_global & (1 << id); }
+
+int EmShaderDriverFlagSet::IsExistGlobalId() const { return m_global; }
+
+void EmShaderDriverFlagSet::SetEnableVsId(EmShaderDriverVsId id) {
+    int word = id >> 5;
+    int bit = id - (word << 5);
+    m_vs[word] |= 1 << (bit & 0xff);
+}
+
+int EmShaderDriverFlagSet::GetEnableVsId(EmShaderDriverVsId id) const {
+    int word = id >> 5;
+    int bit = id - (word << 5);
+    return m_vs[word] & (1 << (bit & 0xff));
+}
+
+int EmShaderDriverFlagSet::IsExistVsId() const { return m_vs[1] | m_vs[0]; }
+
+void EmShaderDriverFlagSet::SetEnablePsId(EmShaderDriverPsId id) {
+    int word = id >> 5;
+    int bit = id - (word << 5);
+    m_ps[word] |= 1 << (bit & 0xff);
+}
+
+int EmShaderDriverFlagSet::GetEnablePsId(EmShaderDriverPsId id) const {
+    int word = id >> 5;
+    int bit = id - (word << 5);
+    return m_ps[word] & (1 << (bit & 0xff));
+}
+
+int EmShaderDriverFlagSet::IsExistPsId() const { return m_ps[1] | m_ps[0]; }
 
 // ---- EmTechniqueContainer ----
 
