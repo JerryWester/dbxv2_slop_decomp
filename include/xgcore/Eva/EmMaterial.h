@@ -50,9 +50,100 @@ public:
     unsigned long long m_flags[3];
 };
 
+// Per-material render switches. m_revision counts sampler edits.
 class XGCORE_API EmContextParameter {
 public:
-    unsigned long long m_data[6];
+    enum {
+        FLAG_BACK_FACE = 0x1,
+        FLAG_TWO_SIDED = 0x2,
+        FLAG_ALPHA_TEST = 0x4,
+        FLAG_ALPHA_BLEND = 0x8,
+        FLAG_Z_TEST_MASK = 0x20,
+        FLAG_Z_WRITE_MASK = 0x40,
+        FLAG_GLARE = 0x80,
+        FLAG_NO_EDGE = 0x100,
+        FLAG_SHIMMER = 0x200,
+        FLAG_BLUR = 0x400,
+        FLAG_LOW_REZ = 0x800,
+        FLAG_LOW_REZ_SMOKE = 0x1000,
+        FLAG_ALPHA_SORT_MASK = 0x2000,
+        FLAG_BILLBOARD = 0x4000,
+        FLAG_HIDDEN = 0x10000,
+    };
+
+    EmContextParameter();
+    EmContextParameter(const EmContextParameter& other);
+    EmContextParameter& operator=(const EmContextParameter& other);
+
+    unsigned int IsBackFace() const;
+    void SetBackFaceEnable(int enable);
+    unsigned int IsTwoSidedRender() const;
+    void SetTwoSidedRenderEnable(int enable);
+    unsigned int IsAlphaTest() const;
+    void SetAlphaTestEnable(int enable);
+    unsigned char GetAlphaTestValue() const;
+    void SetAlphaTestValue(unsigned char value);
+    unsigned int IsAlphaBlend() const;
+    void SetAlphaBlendEnable(int enable);
+    unsigned char GetAlphaBlendType() const;
+    void SetAlphaBlendType(unsigned char type);
+    unsigned int IsZMask() const;
+    unsigned int IsZTestMask() const;
+    void SetZTestMaskEnable(int enable);
+    unsigned int IsZWriteMask() const;
+    void SetZWriteMaskEnable(int enable);
+    unsigned int IsGlare() const;
+    void SetGlareEnable(int enable);
+    unsigned int IsNoEdge() const;
+    void SetNoEdgeEnable(int enable);
+    unsigned int IsShimmer() const;
+    void SetShimmerEnable(int enable);
+    unsigned int IsBlur() const;
+    void SetBlurEnable(int enable);
+    unsigned int IsAnyLowRez() const;
+    unsigned int IsLowRez() const;
+    void SetLowRezEnable(int enable);
+    unsigned int IsLowRezSmoke() const;
+    void SetLowRezSmokeEnable(int enable);
+    unsigned int IsAlphaSortMask() const;
+    void SetAlphaSortMaskEnable(int enable);
+    unsigned int IsBillboard() const;
+    void SetBillboardEnable(int enable);
+    unsigned char GetBillboardType() const;
+    void SetBillboardType(unsigned char type);
+    int IsHidden() const;
+    void SetHidden(int hidden);
+    unsigned int IsSubSceneChagne() const;
+
+    unsigned int IsTextureFilterEnalble() const;
+    unsigned int IsTextureFilter(unsigned int sampler) const;
+    void SetTextureFilterEnable(unsigned int sampler, int enable);
+    unsigned int GetTextureFilter(unsigned int sampler) const;
+    void SetTextureFilter(unsigned int sampler, unsigned int filter);
+    unsigned int GetAnisotropy(unsigned int sampler) const;
+    unsigned int IsMipMapLod(unsigned int sampler) const;
+    void SetMipMapLodEnable(unsigned int sampler, int enable);
+    float GetMipMapLod(unsigned int sampler) const;
+    void SetMipMapLod(unsigned int sampler, float lod);
+    unsigned int IsAnimationChannel(unsigned int channel) const;
+    void SetAnimationChannelEnable(unsigned int channel, int enable);
+    int IsCustomFlag(unsigned int bit) const;
+    void SetCustomFlag(unsigned int flags);
+    void SetCustomFlagEnable(unsigned int bit, int enable);
+    unsigned int GetSamplerEditRevision() const;
+
+    unsigned int m_flags;                   // 0x00
+    unsigned char m_alpha_test_value;       // 0x04
+    unsigned char m_alpha_blend_type;       // 0x05
+    unsigned char m_billboard_type;         // 0x06
+    unsigned char m_unk07;
+    unsigned short m_texture_filter_mask;   // 0x08
+    unsigned char m_texture_filter[6];      // 0x0a  log2 of the anisotropy
+    unsigned int m_mip_map_lod_mask;        // 0x10
+    float m_mip_map_lod[4];                 // 0x14
+    unsigned int m_animation_channel;       // 0x24
+    unsigned int m_custom_flag;             // 0x28
+    unsigned int m_revision;                // 0x2c
 };
 
 struct EmMaterialTechConfigInfo {
