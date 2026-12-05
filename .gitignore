@@ -1,0 +1,6 @@
+/orig/
+/build/
+/build.ninja
+/.ninja_*
+/objdiff.json
+__pycache__/

@@ -1,0 +1,9 @@
+# Each unit is one translation unit (.cpp -> .obj). List functions by VA or
+# by their name in symbols.txt. src/<module>/<name>.cpp is the source.
+[[unit]]
+name = "Eva/EmCamera"
+functions = [
+  "??0EmCamera@Eva@XG@@QEAA@PEAX@Z",
+  "?Interpolate@EmCamera@Eva@XG@@QEAAXPEBV123@0M@Z",
+  "?Calculate@EmCamera@Eva@XG@@QEAAXXZ",
+]

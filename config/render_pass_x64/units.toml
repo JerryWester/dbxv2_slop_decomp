@@ -1,0 +1,4 @@
+# Example unit; rename and add functions as TUs are identified.
+[[unit]]
+name = "example"
+functions = ["??0DisposableBufferManager@Common@Game@XG@@QEAA@XZ"]

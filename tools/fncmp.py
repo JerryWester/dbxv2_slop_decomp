@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+"""Compare functions in two AMD64 COFF objects, without objdiff.
+
+  fncmp.py TARGET.obj BASE.obj [SYMBOL ...] [-v]
+
+For each function symbol in TARGET (or the ones named), finds the symbol of
+the same name in BASE and compares instruction by instruction. Relocated
+fields are compared by relocation type only; differing target names are
+reported but do not count as a mismatch, because the target objects name
+unknown functions sub_XXXX. Exit status 0 only when every function matches.
+Use it for CI and quick checks; objdiff remains the main matching UI.
+"""
+import argparse, struct, sys
+import capstone
+
+TEXT = 0x20
+
+
+def read_coff(path):
+    d = open(path, "rb").read()
+    machine, nsec, _, symoff, nsym, opt, _ = struct.unpack_from("<HHIIIHH", d, 0)
+    strtab = d[symoff + 18 * nsym:]
+
+    def sname(raw):
+        if raw[:4] == b"\0\0\0\0":
+            off = struct.unpack_from("<I", raw, 4)[0]
+            return strtab[off:strtab.index(b"\0", off)].decode()
+        return raw.rstrip(b"\0").decode()
+
+    secs = []
+    for i in range(nsec):
+        h = d[20 + opt + 40 * i: 60 + opt + 40 * i]
+        size, raw, rel, _, nrel, _, ch = struct.unpack_from("<IIIIHHI", h, 16)
+        secs.append(dict(data=d[raw:raw + size], relocs=[struct.unpack_from("<IIH", d, rel + 10 * j) for j in range(nrel)], ch=ch))
+    syms, i = [], 0
+    while i < nsym:
+        r = d[symoff + 18 * i: symoff + 18 * i + 18]
+        val, sec, typ, cls, naux = struct.unpack_from("<IhHBB", r, 8)
+        syms.append(dict(name=sname(r[:8]), value=val, sec=sec, typ=typ, cls=cls))
+        syms.extend([None] * naux)
+        i += 1 + naux
+    funcs = {}
+    for s in syms:
+        if s and s["sec"] > 0 and s["cls"] == 2 and secs[s["sec"] - 1]["ch"] & TEXT:
+            sec = secs[s["sec"] - 1]
+            ends = sorted(t["value"] for t in syms if t and t["sec"] == s["sec"] and t["cls"] == 2 and t["value"] > s["value"])
+            end = ends[0] if ends else len(sec["data"])
+            rel = {o - s["value"]: (syms[ix]["name"], ty) for o, ix, ty in sec["relocs"] if s["value"] <= o < end}
+            funcs[s["name"]] = (sec["data"][s["value"]:end], rel)
+    return funcs
+
+
+def norm(code, relocs):
+    b = bytearray(code)
+    for o in relocs:
+        b[o:o + 4] = b"\0\0\0\0"
+    return bytes(b)
+
+
+def compare(name, t, b, verbose):
+    (tc, tr), (bc, br) = t, b
+    cs = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+    ti = list(cs.disasm(norm(tc, tr), 0)); bi = list(cs.disasm(norm(bc, br), 0))
+    same = 0
+    lines = []
+    for k in range(max(len(ti), len(bi))):
+        a = ti[k] if k < len(ti) else None
+        c = bi[k] if k < len(bi) else None
+        ok = a is not None and c is not None and a.bytes == c.bytes
+        ra = [tr[o][1] for o in tr if a and a.address <= o < a.address + a.size]
+        rc = [br[o][1] for o in br if c and c.address <= o < c.address + c.size]
+        ok = ok and ra == rc
+        same += ok
+        names = [(tr[o][0]) for o in tr if a and a.address <= o < a.address + a.size]
+        bnames = [(br[o][0]) for o in br if c and c.address <= o < c.address + c.size]
+        mark = " " if ok else "!"
+        if ok and names != bnames:
+            mark = "~"
+        lines.append(f"{mark} {a.mnemonic + ' ' + a.op_str if a else '':44s} {' '.join(names):30.30s} | "
+                     f"{c.mnemonic + ' ' + c.op_str if c else '':44s} {' '.join(bnames)}")
+    total = max(len(ti), len(bi)) or 1
+    pct = 100.0 * same / total
+    print(f"{pct:6.2f}%  {name}  ({len(tc):#x} vs {len(bc):#x} bytes)")
+    if verbose and pct < 100:
+        print("\n".join(lines))
+    return pct == 100
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("target"); ap.add_argument("base"); ap.add_argument("symbols", nargs="*")
+    ap.add_argument("-v", "--verbose", action="store_true")
+    a = ap.parse_args()
+    T, Bf = read_coff(a.target), read_coff(a.base)
+    ok = True
+    for name in a.symbols or [n for n in T if not n.startswith("$")]:
+        if name not in Bf:
+            print(f"  ----   {name}  (missing from base)")
+            ok = False
+            continue
+        ok &= compare(name, T[name], Bf[name], a.verbose)
+    sys.exit(0 if ok else 1)
+
+
+if __name__ == "__main__":
+    main()

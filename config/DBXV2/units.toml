@@ -1,0 +1,5 @@
+# Each unit is one translation unit. List functions by VA or by name from symbols.txt.
+# Example only: the CRT entry point (not game code, but a known MSVC function).
+[[unit]]
+name = "crt/exe_main"
+functions = ["0x140ab6cf4"]
