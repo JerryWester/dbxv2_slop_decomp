@@ -3374,7 +3374,8 @@
 0x180081900 0xd ?IsAlphaTestEnable@EmSpriteContext@Eva@XG@@QEBAHXZ kind=leaf  # exact (export)
 0x180081910 0x5a ?SetTexture@EmTexture@Eva@XG@@QEBAXPEAVEmDrawContext@23@I@Z kind=func  # exact
 0x180081990 0x4 ?GetAdler32@SkeletonCore@Eva@XG@@QEBAIXZ kind=leaf  # exact (export)
-0x1800819a0 0x59 ?GetCRC32@SkeletonCore@Eva@XG@@QEBAIXZ kind=leaf  # exact (export)
+0x1800819a0 0x4 ?GetCRC32@SkeletonCore@Eva@XG@@QEBAIXZ kind=leaf  # exact (export)
+0x1800819b0 0x49 sub_1800819b0 kind=func
 0x180081a00 0xac sub_180081a00 kind=func
 0x180081ab0 0x3b ??_GIEmTaskSystem@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
 0x180081af0 0x6a sub_180081af0 kind=func
