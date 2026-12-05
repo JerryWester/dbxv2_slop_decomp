@@ -25,9 +25,29 @@ struct EmViewportRange {
     float x, y, width, height, min_z, max_z;
 };
 
+class EmIndexBuffer;
+
+// Pointer ring guarded by a critical section; every instantiation's Push folds
+// to sub_1800177d0.
+template <class T>
+struct EmResQueue {
+    void Push(T* item);  // sub_1800177d0
+
+    T** m_data;               // 0x00
+    unsigned int m_capacity;  // 0x08
+    unsigned int m_count;     // 0x0c
+    unsigned int m_head;      // 0x10
+    unsigned int m_tail;      // 0x14
+    int m_pow2;               // 0x18
+    unsigned char m_cs[0x28]; // 0x20 CRITICAL_SECTION
+};
+
+// Resources released by the game wait here until the GPU is done with them.
 struct EmResBuffer {
     void ReleaseDirectAll();  // GUESS name, sub_1800179a0
-    unsigned char m_data[0x240];
+    unsigned char m_unk00[0xd8];
+    EmResQueue<EmIndexBuffer> m_index_buffers;  // 0xd8
+    unsigned char m_unk120[0x240 - 0x120];
 };
 
 union EmCommandPriority {

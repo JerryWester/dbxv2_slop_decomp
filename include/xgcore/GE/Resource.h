@@ -2,6 +2,9 @@
 #include "XG/Api.h"
 #include <intrin.h>
 #include "XG/Singleton.h"
+#include "XG/ErrorCode.h"
+
+struct ID3D11Buffer;
 
 namespace XG {
 namespace GE {
@@ -96,8 +99,33 @@ public:
 };
 typedef CmdUnit CommandList;
 
+// Platform side of a GE buffer (Resource +0x28).
+struct BufferDesc {
+    unsigned char unk00[0x18];
+    ID3D11Buffer* buffer;  // 0x18
+};
+
+struct IndexBufferCreationDesc {
+    IndexBufferCreationDesc() : size(0), usage(0), format(0), data(nullptr) {}
+
+    unsigned int size;    // 0x00 bytes
+    unsigned int usage;   // 0x04 0x10000: dynamic
+    unsigned int format;  // 0x08 DXGI_FORMAT_R16_UINT / R32_UINT (0x16 / 0x17 here)
+    const void* data;     // 0x10
+};
+
 class XGCORE_API VertexBuffer : public Resource {};
-class XGCORE_API IndexBuffer : public Resource {};
+
+class XGCORE_API IndexBuffer : public Resource {
+public:
+    ErrorCode Map(void** data, unsigned int flags);
+    void Unmap();
+
+    unsigned char m_unk18[0x10];
+    BufferDesc* m_desc;  // 0x28
+};
+
+XGCORE_API ErrorCode CreateIndexBuffer(const IndexBufferCreationDesc& desc, IndexBuffer** buffer, const char* name);
 class XGCORE_API InputLayout : public Resource {};
 class XGCORE_API VertexShader : public Resource {};
 class XGCORE_API PixelShader : public Resource {};

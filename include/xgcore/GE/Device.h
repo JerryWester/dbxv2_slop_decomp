@@ -4,6 +4,8 @@
 #include "XG/ErrorCode.h"
 #include "XG/Math.h"
 
+struct ID3D11DeviceContext;
+
 namespace XG {
 namespace GE {
 
@@ -136,9 +138,21 @@ class XGCORE_API DeviceWin32Dx11 : public DeviceBase {
 // 16-byte header, see DisposableBufferManager).
 typedef unsigned int (*UserCommandFunc)(const unsigned __int64* cmd);
 
+// Immediate D3D context the engine hands out (Engine vtable slot 20).
+struct EngineContext {
+    void* unk00;
+    ID3D11DeviceContext* context;  // 0x08
+};
+
 class XGCORE_API Engine {
 public:
+#ifdef XGCORE_EXPORTS
+    // LTCG inlined this everywhere inside xgcore (dat_1805f8078).
+    static Engine* GetInstance() { return s_instance; }
+    static Engine* s_instance;
+#else
     static Engine* GetInstance();
+#endif
 
     virtual ~Engine();
     // Slots 1..23 are pure virtual and not named yet.
@@ -148,10 +162,21 @@ public:
     virtual void vf10() = 0; virtual void vf11() = 0; virtual void vf12() = 0;
     virtual void vf13() = 0; virtual void vf14() = 0; virtual void vf15() = 0;
     virtual void vf16() = 0; virtual void vf17() = 0; virtual void vf18() = 0;
-    virtual void vf19() = 0; virtual void vf20() = 0; virtual void vf21() = 0;
+    virtual void vf19() = 0;
+    virtual EngineContext* GetContext() = 0;  // [20] GUESS name
+    virtual void vf21() = 0;
     virtual void vf22() = 0; virtual void vf23() = 0;
     virtual unsigned int RegisterUserCommand(UserCommandFunc func) = 0;  // [24] GUESS name
     virtual void UnregisterUserCommand(unsigned int id) = 0;             // [25] GUESS name
+    virtual void vf26() = 0; virtual void vf27() = 0; virtual void vf28() = 0;
+    virtual void Lock() = 0;                                             // [29] GUESS name
+    virtual void Unlock() = 0;                                           // [30] GUESS name
+};
+
+// Holds the engine lock for a scope (the create/release paths of GPU resources).
+struct EngineLock {
+    EngineLock() { Engine::GetInstance()->Lock(); }
+    ~EngineLock() { Engine::GetInstance()->Unlock(); }
 };
 
 }  // namespace GE

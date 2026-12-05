@@ -16,9 +16,44 @@ XGCORE_API void operator delete[](void* p, const char* name, int line, const cha
 
 #define XG_NEW new (nullptr, -1, nullptr)
 
+#ifdef XGCORE_EXPORTS
+namespace XG {
+// The heap behind every allocation form (sub_1800d17f0 Alloc, sub_1800d1890 Free).
+// GUESS: a global instance; LTCG dropped the unused `this`, so the target's call
+// sites leave rcx unset where ours load the instance.
+class HeapManager {
+public:
+    void* Alloc(unsigned __int64 size, unsigned __int64 align, const char* name, int line, const char* file);
+    void Free(void* p);
+};
+extern HeapManager g_heap;
+}  // namespace XG
+
+__forceinline void* xgHeapAlloc(unsigned __int64 size, unsigned __int64 align) {
+    return XG::g_heap.Alloc(size, align, nullptr, -1, nullptr);
+}
+__forceinline void xgHeapFree(void* p) { XG::g_heap.Free(p); }
+
+// Aligned forms (exported as ??2@YAPEAX_K0PEBDH1@Z); inlined everywhere inside xgcore.
+struct XgAlignedTag {};
+__forceinline void* operator new(unsigned __int64 size, XgAlignedTag, unsigned __int64 align) {
+    return xgHeapAlloc(size, align);
+}
+__forceinline void* operator new[](unsigned __int64 size, XgAlignedTag, unsigned __int64 align) {
+    return xgHeapAlloc(size, align);
+}
+__forceinline void operator delete(void* p, XgAlignedTag, unsigned __int64) { xgHeapFree(p); }
+__forceinline void operator delete[](void* p, XgAlignedTag, unsigned __int64) { xgHeapFree(p); }
+#define XG_NEW_ALIGNED(align) new (XgAlignedTag(), align)
+
+#pragma warning(disable : 4595)
+inline void operator delete(void* p) { xgHeapFree(p); }
+inline void operator delete[](void* p) { xgHeapFree(p); }
+#else
 // render_pass routes plain delete[] straight to XG::HeapFree (inlined at the
 // call sites, with the noexcept terminate region MSVC adds around it).
 inline void operator delete(void* p) { XG::HeapFree(p); }
 inline void operator delete[](void* p) { XG::HeapFree(p); }
+#endif
 
 #define XG_SAFE_DELETE_ARRAY(p) do { if (p) { delete[] (p); (p) = nullptr; } } while (0)
