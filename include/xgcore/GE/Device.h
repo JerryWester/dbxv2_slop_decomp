@@ -107,6 +107,8 @@ public:
     void SetTexture(ShaderStage stage, unsigned int slot, Texture2D* texture);
     void SetRWTexture(ShaderStage stage, unsigned int slot, Texture2D* texture);
     void SetGenericBuffer(ShaderStage stage, unsigned int slot, GenericBufferType type, GenericBuffer* buffer);
+    void SetRWGenericBuffer(ShaderStage stage, unsigned int slot, GenericBufferType type, GenericBuffer* buffer,
+                            unsigned int initial_count);
 
     void SetRawColorSurface(unsigned int index, const void* surface);
     void SetRawDepthStencilSurface(const void* surface);

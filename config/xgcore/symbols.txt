@@ -4048,7 +4048,7 @@
 0x1800994d0 0x3c ?SetIntFrame@EmMotion@Eva@XG@@QEAAHG@Z kind=leaf  # exact (export)
 0x180099510 0x1a ??4EmObjectCompiled@Eva@XG@@QEAAAEAU012@AEBU012@@Z kind=leaf  # exact (export)
 0x180099530 0x44 ??4EmObjectCompiled@Eva@XG@@QEAAAEAU012@$$QEAU012@@Z kind=leaf  # exact (export)
-0x180099580 0x85 ??_GEmVertexBufferMemoryPool@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
+0x180099580 0x85 ??_EEmVertexBufferMemoryPool@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
 0x180099610 0x85 ??_EEmIndexBufferMemoryPool@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1800996a0 0x5 ?Instantiate@EmVertexBufferQueue@Eva@XG@@SAPEAV123@PEBDH0@Z kind=leaf  # exact (export)
 0x1800996b0 0x95 shared_vfunc_1800996B0 kind=func  # guess
@@ -4272,12 +4272,12 @@
 0x18009d740 0xa0 ?Push@?$EmRingQueue@UEmIndexBufferDesc@Eva@XG@@@Eva@XG@@QEAAXAEBUEmIndexBufferDesc@23@@Z kind=func
 0x18009d7e0 0x73 ?Pop@?$EmRingQueue@UEmIndexBufferDesc@Eva@XG@@@Eva@XG@@QEAAPEAUEmIndexBufferDesc@23@XZ kind=func
 0x18009d860 0xc1 ??0?$EmRingQueue@UEmIndexBufferDesc@Eva@XG@@@Eva@XG@@QEAA@XZ kind=func
-0x18009d930 0x9e sub_18009d930 kind=func
-0x18009d9d0 0xc3 sub_18009d9d0 kind=func
+0x18009d930 0x9e ?Push@?$EmRingQueue@UEmVertexBufferDesc@Eva@XG@@@Eva@XG@@QEAAXAEBUEmVertexBufferDesc@23@@Z kind=func
+0x18009d9d0 0xc3 ??0?$EmRingQueue@UEmVertexBufferDesc@Eva@XG@@@Eva@XG@@QEAA@XZ kind=func
 0x18009daa0 0x9c ??1?$EmHandlePool@VEmIndexBuffer@Eva@XG@@@Eva@XG@@QEAA@XZ kind=func
 0x18009db40 0x13d ??0?$EmHandlePool@VEmIndexBuffer@Eva@XG@@@Eva@XG@@QEAA@I@Z kind=func
-0x18009dc80 0x9c sub_18009dc80 kind=func
-0x18009dd20 0x13d sub_18009dd20 kind=func
+0x18009dc80 0x9c ??1?$EmHandlePool@VEmVertexBuffer@Eva@XG@@@Eva@XG@@QEAA@XZ kind=func
+0x18009dd20 0x13d ??0?$EmHandlePool@VEmVertexBuffer@Eva@XG@@@Eva@XG@@QEAA@I@Z kind=func
 0x18009de60 0x17 sub_18009de60 kind=func
 0x18009de80 0x14e sub_18009de80 kind=func
 0x18009dfd0 0x34 sub_18009dfd0 kind=func

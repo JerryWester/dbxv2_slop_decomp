@@ -26,6 +26,7 @@ struct EmViewportRange {
 };
 
 class EmIndexBuffer;
+class EmVertexBuffer;
 
 // Pointer ring guarded by a critical section; every instantiation's Push folds
 // to sub_1800177d0.
@@ -45,8 +46,9 @@ struct EmResQueue {
 // Resources released by the game wait here until the GPU is done with them.
 struct EmResBuffer {
     void ReleaseDirectAll();  // GUESS name, sub_1800179a0
-    unsigned char m_unk00[0xd8];
-    EmResQueue<EmIndexBuffer> m_index_buffers;  // 0xd8
+    unsigned char m_unk00[0x90];
+    EmResQueue<EmVertexBuffer> m_vertex_buffers;  // 0x90
+    EmResQueue<EmIndexBuffer> m_index_buffers;    // 0xd8
     unsigned char m_unk120[0x240 - 0x120];
 };
 

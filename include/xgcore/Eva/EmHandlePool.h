@@ -61,6 +61,22 @@ public:
     }
 
     unsigned int Add();                // sub_180010390
+    // Add as LTCG inlined it into some callers.
+    __forceinline unsigned int AddInline() {
+        m_cs.Enter();
+        if (m_count >= m_capacity) {
+            m_cs.Leave();
+            return (unsigned int)-1;
+        }
+        unsigned int slot = m_free[m_free_head];
+        unsigned char generation = m_generation[slot];
+        m_free_head = (m_free_head + 1) & (m_capacity - 1);
+        ++m_count;
+        m_used[slot] = 1;
+        unsigned int handle = (((m_magic << 4) | generation) << 20) | slot;
+        m_cs.Leave();
+        return handle;
+    }
     void Remove(unsigned int handle);  // sub_180017410
     void Clear();                      // sub_180010640
 

@@ -99,12 +99,6 @@ public:
 };
 typedef CmdUnit CommandList;
 
-// Platform side of a GE buffer (Resource +0x28).
-struct BufferDesc {
-    unsigned char unk00[0x18];
-    ID3D11Buffer* buffer;  // 0x18
-};
-
 struct IndexBufferCreationDesc {
     IndexBufferCreationDesc() : size(0), usage(0), format(0), data(nullptr) {}
 
@@ -114,7 +108,40 @@ struct IndexBufferCreationDesc {
     const void* data;     // 0x10
 };
 
-class XGCORE_API VertexBuffer : public Resource {};
+// Platform side of a GE buffer (Resource +0x28).
+struct BufferDesc {
+    unsigned char unk00[0x18];
+    ID3D11Buffer* buffer;  // 0x18
+};
+
+struct VertexBufferCreationDesc {
+    VertexBufferCreationDesc() : size(0), usage(0), stride(0), data(nullptr) {}
+
+    unsigned int size;    // 0x00 bytes
+    unsigned int usage;   // 0x04 0x10000: dynamic
+    unsigned int stride;  // 0x08
+    const void* data;     // 0x10
+};
+
+struct GenericBufferCreationDesc {
+    GenericBufferCreationDesc() : size(0), flags(0), unk08(0), data(nullptr), unk18(0), unk20(0) {}
+
+    unsigned int size;         // 0x00 bytes
+    unsigned int flags;        // 0x04 bind flags (0xa00: vertex buffer + UAV GUESS)
+    unsigned long long unk08;  // 0x08
+    const void* data;          // 0x10
+    unsigned long long unk18;  // 0x18
+    unsigned int unk20;        // 0x20
+};
+
+class XGCORE_API VertexBuffer : public Resource {
+public:
+    ErrorCode Map(void** data, unsigned int flags);  // folds with IndexBuffer::Map
+    void Unmap();
+
+    unsigned char m_unk18[0x10];
+    BufferDesc* m_desc;  // 0x28
+};
 
 class XGCORE_API IndexBuffer : public Resource {
 public:
@@ -132,6 +159,11 @@ class XGCORE_API PixelShader : public Resource {};
 class XGCORE_API ComputeShader : public Resource {};
 class XGCORE_API ConstantBuffer : public Resource {};
 class XGCORE_API GenericBuffer : public Resource {};
+
+XGCORE_API ErrorCode CreateVertexBuffer(const VertexBufferCreationDesc& desc, VertexBuffer** buffer, const char* name);
+XGCORE_API ErrorCode CreateGenericBuffer(const GenericBufferCreationDesc& desc, GenericBuffer** buffer, const char* name);
+XGCORE_API ErrorCode CreateVertexBufferFromGenericBuffer(GenericBuffer* generic, unsigned int stride,
+                                                         VertexBuffer** buffer, const char* name);
 class XGCORE_API Sampler : public Resource {};
 class XGCORE_API Surface : public Resource {};
 
