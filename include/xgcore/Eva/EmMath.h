@@ -39,6 +39,10 @@ struct EmMatrix {
         __m128 r[4];
         float m[4][4];
     };
+
+    // A row read as an EmVector (copies with movdqa stores).
+    const EmVector& Row(int i) const { return *reinterpret_cast<const EmVector*>(&r[i]); }
+    EmVector& Row(int i) { return *reinterpret_cast<EmVector*>(&r[i]); }
 };
 
 // GUESS: EmVector arithmetic is written with operators.

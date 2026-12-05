@@ -221,6 +221,9 @@ class XGCORE_API EmDraw {
 public:
     static EmDraw* GetInstance();
     EmDrawContext* GetContext(unsigned int index);
+
+    unsigned char m_unk00[0x18];
+    EmDrawContext** m_contexts;  // 0x18
 };
 
 class XGCORE_API EmTask {

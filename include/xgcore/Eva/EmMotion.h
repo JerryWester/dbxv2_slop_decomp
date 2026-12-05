@@ -8,11 +8,15 @@ namespace Eva {
 // Skeleton block of an EMO/EMA file. All names are GUESSES.
 struct EMO_NODE_HEAD {
     short node_count;            // 0x00
-    unsigned char unk02[6];
+    unsigned char unk02[2];
+    short solver_count;          // 0x04
+    unsigned char unk06[2];
     unsigned int node_offset;    // 0x08
     unsigned char unk0c[0xc];
     unsigned int name_offset;    // 0x18
-    unsigned char unk1c[0x1a];
+    unsigned char unk1c[4];
+    unsigned int solver_offset;  // 0x20  first EMO_SOLVER_HEAD
+    unsigned char unk24[0x12];
     short base_node_index;       // 0x36
 };
 
