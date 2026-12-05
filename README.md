@@ -30,6 +30,7 @@ gives a text diff and a match percentage.
 | Pick a TU | `config/<module>/units.toml` | One `[[unit]]` per .cpp with its functions. |
 | Cut targets | `tools/xv2split.py extract` | One COMDAT section per function. Calls, jumps, RIP-relative operands, jump tables and image-base RVAs become relocations. |
 | Compile | `cl.exe` via ninja | Flags in `configure.py` (guesses, see below). |
+| Read target | `tools/disasm.py MODULE NAME_OR_VA` | Disassembly with symbol names; `--grep REGEX` lists symbols. |
 | Compare | objdiff / `tools/fncmp.py` | Relocation target names are ignored (`functionRelocDiffs: none`), since unknown callees are `sub_XXXX`. |
 
 ## What we know about the toolchain (and what is guessed)
@@ -42,13 +43,24 @@ gives a text diff and a match percentage.
   matching needs a `/GL` + link step, not just `cl /c`. Unverified.
 - `DBXV2.exe`: Rich header wiped. Linker 14.16. Compiler unknown; assumed the
   same as render_pass until codegen says otherwise.
-- Flags (`/O2 /Gy /GS /EHsc /MD`, no `/guard:cf`) are guesses from imports and
-  load config. Tune them in `configure.py`.
+- Flags confirmed on render_pass `DisposableBufferManager` (23 functions,
+  EH included): `/O2 /Ob1 /Gy /GS /EHsc /MD /Zc:sizedDealloc-`.
+  - `/Ob1`: only functions marked inline (or defined in the class body) are
+    inlined. If the target calls a small function that cl inlines, the original
+    was out of line in the .cpp; if the target inlines it, put it in the header.
+  - `/Zc:sizedDealloc-`: `delete[]` calls unsized `operator delete[]`.
+  - Classes in the DLLs are `__declspec(dllexport)` (implicit `operator=` is
+    exported), and xgcore functions are called through `__imp_` (dllimport).
+    Use `RENDERPASS_API` / `XGCORE_API` from `include/xgcore/XG/Api.h`.
 
 ## Known gaps
 
 - Jump tables are cut with the function, so objdiff shows them as code bytes.
 - Data references get placeholder names `dat_XXXX`; no data splitting yet.
-- `frag_` symbols are chained-unwind pieces of a parent function, not functions.
+- `frag_` symbols are chained-unwind pieces of a parent function (MSVC
+  shrink-wrapping). The splitter now appends directly following frags to the
+  function, so sizes in symbols.txt are only the head.
+- Symbol names come from the project symbol map (`symbols/xv2split/`); exported
+  leaf functions and data that `.pdata` misses were added by `tools/add_exports.py`.
 - Not verified against a real cl.exe 19.00.24247 build yet: the end-to-end test
   used clang-cl as a stand-in compiler.

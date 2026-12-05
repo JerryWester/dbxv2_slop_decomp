@@ -1,4 +1,11 @@
-# Example unit; rename and add functions as TUs are identified.
+# Each unit is one translation unit (.cpp -> .obj). List functions by VA or
+# by their name in symbols.txt. src/<module>/<name>.cpp is the source.
 [[unit]]
-name = "example"
-functions = ["??0DisposableBufferManager@Common@Game@XG@@QEAA@XZ"]
+name = "Game/Common/DisposableBufferManager"
+functions = [
+  "0x180016b00", "0x180016b20", "0x180016b50", "0x180016bc0", "0x180016c30",
+  "0x180016c50", "0x180016ca0", "0x180016f20", "0x180016f80", "0x180016fc0",
+  "0x180016fd0", "0x180017070", "0x1800170c0", "0x180017270", "0x1800172d0",
+  "0x1800172f0", "0x180017350", "0x180017440", "0x1800174a0", "0x180017610",
+  "0x180017760", "0x1800177e0", "0x180017800",
+]
