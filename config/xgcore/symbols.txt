@@ -5758,7 +5758,8 @@
 0x1800d7e60 0x13 ?Deactivate@Keybd@Drv@XG@@YAXXZ kind=leaf  # exact (export)
 0x1800d7e80 0x11 ?IsAppActive@Keybd@Drv@XG@@YAHXZ kind=leaf  # exact (export)
 0x1800d7ea0 0x13 ?GetScanFromVirtual@Keybd@Drv@XG@@YAII@Z kind=leaf  # exact (export)
-0x1800d7ec0 0x2b ?GetVirtualFromScan@Keybd@Drv@XG@@YAII@Z kind=leaf  # exact (export)
+0x1800d7ec0 0x13 ?GetVirtualFromScan@Keybd@Drv@XG@@YAII@Z kind=leaf  # exact (export)
+0x1800d7ee0 0xb sub_1800d7ee0 kind=func
 0x1800d7ef0 0x33 sub_1800d7ef0 kind=func
 0x1800d7f30 0x39 sub_1800d7f30 kind=func
 0x1800d7fb0 0x25 ?SetCursorMode@Mouse@Drv@XG@@YAXIW4CursorMode@123@@Z kind=func  # exact
@@ -5887,7 +5888,10 @@
 0x1800dc360 0x3e sub_1800dc360 kind=func
 0x1800dc3a0 0x10 ?GetData@Touch@Drv@XG@@YAAEBUData@123@I@Z kind=leaf  # exact (export)
 0x1800dc3b0 0x10 ?GetMotionNum@Touch@Drv@XG@@YAHI@Z kind=leaf  # exact (export)
-0x1800dc3c0 0x4b ?GetMotion@Touch@Drv@XG@@YAAEBUMotion@123@IH@Z kind=leaf  # exact (export)
+0x1800dc3c0 0x17 ?GetMotion@Touch@Drv@XG@@YAAEBUMotion@123@IH@Z kind=leaf  # exact (export)
+0x1800dc3e0 0x8 sub_1800dc3e0 kind=func
+0x1800dc3f0 0x8 sub_1800dc3f0 kind=func
+0x1800dc400 0xb sub_1800dc400 kind=func
 0x1800dc410 0x33 sub_1800dc410 kind=func
 0x1800dc450 0x27 ?GetEventNum@DragGestureAccessor@Drv@XG@@QEBAHXZ kind=leaf  # exact (export)
 0x1800dc480 0x13 ?GetEvent@DragGestureAccessor@Drv@XG@@QEBAAEBUGestureDragEvent@23@H@Z kind=leaf  # exact (export)
