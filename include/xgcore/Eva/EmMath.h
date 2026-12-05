@@ -26,8 +26,11 @@ struct EmColor {
     };
 };
 
-struct __declspec(align(16)) EmMatrix {
-    float m[4][4];
+struct EmMatrix {
+    union {
+        __m128 r[4];
+        float m[4][4];
+    };
 };
 
 // GUESS: EmVector arithmetic is written with operators.
@@ -46,6 +49,7 @@ public:
 class EmLight;
 class EmCamera;
 class EmTextureContainer;
+class EmMaterialContainer;
 
 }  // namespace Eva
 }  // namespace XG

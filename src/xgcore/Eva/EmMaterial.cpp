@@ -20,17 +20,17 @@ void EmMaterial::CopyMaterialInfo(const EMM_MATERIAL_INFO* info) {
 EmTechnique* EmMaterial::GetTechnique() { return EmTechniqueContainer::GetInstance()->m_techniques[m_tech_index]; }
 
 void EmMaterial::SavePriority(EmDrawContext* context) {
-    m_priority[0] = context->m_priority[0];
-    m_priority[1] = context->m_priority[1];
-    m_priority[2] = context->m_priority[2];
-    m_priority[3] = context->m_priority[3];
+    m_priority[0] = context->m_ge_device_context.m_priority[0];
+    m_priority[1] = context->m_ge_device_context.m_priority[1];
+    m_priority[2] = context->m_ge_device_context.m_priority[2];
+    m_priority[3] = context->m_ge_device_context.m_priority[3];
 }
 
 void EmMaterial::LoadPriority(EmDrawContext* context) {
-    context->m_priority[0] = m_priority[0];
-    context->m_priority[1] = m_priority[1];
-    context->m_priority[2] = m_priority[2];
-    context->m_priority[3] = m_priority[3];
+    context->m_ge_device_context.m_priority[0] = m_priority[0];
+    context->m_ge_device_context.m_priority[1] = m_priority[1];
+    context->m_ge_device_context.m_priority[2] = m_priority[2];
+    context->m_ge_device_context.m_priority[3] = m_priority[3];
 }
 
 void EmMaterial::ApplyMaterial(EmDrawContext* context, unsigned int flags) {
