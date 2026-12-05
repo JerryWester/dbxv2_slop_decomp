@@ -36,13 +36,6 @@ struct XGCORE_API EmFrustum {
     }
 };
 
-class XGCORE_API EmMathConst {
-public:
-    static const EmVector& vZ;
-    static const EmVector& vOne;
-    static const EmVector& vW;
-};
-
 class XGCORE_API EmCamera {
 public:
     // Dirty bits.

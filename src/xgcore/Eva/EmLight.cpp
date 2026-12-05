@@ -23,8 +23,8 @@ EmLight::EmLight() : m_position(0.0f, 0.0f, 0.0f, 1.0f), m_direction(0.0f, -1.0f
 
 int EmLight::AssignMotion(const EmMotion* motion) {
     if (!motion || !motion->m_info || motion->m_info->kind != 2) return 0;
-    const EmMotionKey* key = *motion->m_keys;
-    m_type = motion->m_info->sub_type;
+    const EmMotionValue* key = motion->m_values->data;
+    m_type = motion->m_info->param;
     if (key->flags & 0x10001) SetPosition(key->v0);
     if (key->flags & 0x20002) m_direction = key->v1;
     if (key->flags & 0x40004) SetDiffuseColor(key->color);

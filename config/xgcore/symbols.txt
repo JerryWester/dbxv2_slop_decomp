@@ -1785,7 +1785,7 @@
 0x18003d300 0x9 ?AddRef@EmObjectShared@Eva@XG@@QEAAHXZ kind=leaf  # exact (export)
 0x18003d310 0x9 ?SubRef@EmObjectShared@Eva@XG@@QEAAHXZ kind=leaf  # exact (export)
 0x18003d320 0x4 ?GetCRC32@EmObjectShared@Eva@XG@@QEBAIXZ kind=leaf  # exact (export)
-0x18003d330 0x75 ?GetMethod@EmMotion@Eva@XG@@QEBAHXZ kind=leaf  # exact (export)
+0x18003d330 0x4 ?GetMethod@EmMotion@Eva@XG@@QEBAHXZ kind=leaf  # exact (export)
 0x18003d3b0 0x33 ??_GIEmParticleEngine@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
 0x18003d3f0 0x64 XG::Eva::IEmParticleEngine::vf34 kind=leaf  # guess
 0x18003d460 0xb ??1IEmParticleEngine@Eva@XG@@UEAA@XZ kind=leaf  # exact (export)

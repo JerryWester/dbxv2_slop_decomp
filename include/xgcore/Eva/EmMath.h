@@ -30,6 +30,19 @@ struct __declspec(align(16)) EmMatrix {
     float m[4][4];
 };
 
+// GUESS: EmVector arithmetic is written with operators.
+inline EmVector operator+(const EmVector& a, const EmVector& b) { EmVector r; r.v = _mm_add_ps(a.v, b.v); return r; }
+inline EmVector operator-(const EmVector& a, const EmVector& b) { EmVector r; r.v = _mm_sub_ps(a.v, b.v); return r; }
+inline EmVector operator*(const EmVector& a, const EmVector& b) { EmVector r; r.v = _mm_mul_ps(a.v, b.v); return r; }
+inline EmVector operator/(const EmVector& a, const EmVector& b) { EmVector r; r.v = _mm_div_ps(a.v, b.v); return r; }
+
+class XGCORE_API EmMathConst {
+public:
+    static const EmVector& vZ;
+    static const EmVector& vOne;
+    static const EmVector& vW;
+};
+
 class EmLight;
 class EmCamera;
 class EmTextureContainer;
