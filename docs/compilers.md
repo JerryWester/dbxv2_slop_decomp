@@ -1,20 +1,47 @@
 # Getting the compilers
 
-You need **cl.exe 19.00.24247** (MSVC v140, VS2015 Update 3 servicing). The
-Windows 10 SDK and the v140 headers/libs come with it.
+Each module was built by a different MSVC toolset, and only that toolset's
+output is evidence of a match:
+
+| Module | Toolset | `cl` version | Extra flags (see `configure.py`) |
+| --- | --- | --- | --- |
+| `xgcore.dll` | v140 (VS2015 Update 3) | 19.00.24247 | `/Ob2 /fp:fast` (LTCG stand-in) |
+| `render_pass_x64.dll` | v141 (VS2017 15.9) | 19.16.27054 | `/Ob1` |
+| `DBXV2.exe` (game code) | v141 (VS2017 15.9) | 19.16.27054 | `/Ob1` |
+
+xgcore's Rich header names 19.00.24247. render_pass's Rich header names
+19.16.27054 for its game objects. DBXV2 has no Rich header; its game code was
+confirmed by matching (`Game/Corn/Match/Manager` differs under v140, and its
+template members are called rather than inlined, which needs `/Ob1`).
 
 ## Windows
 
-1. Install **Visual Studio 2017 Build Tools** (or VS2019 Build Tools).
-2. In the installer, under Individual components, tick
-   **"VC++ 2015.3 v14.00 (v140) toolset for desktop"**
-   (component id `Microsoft.VisualStudio.Component.VC.140`).
-3. Open a prompt with `vcvarsall.bat x64 -vcvars_ver=14.0` and check
-   `cl` prints `19.00.24247`. If it prints another 19.00.242xx build, note it
-   in an issue: the Rich headers say 24247.
-4. `python configure.py --cl cl.exe`
+The VS 2017 Build Tools are no longer publicly downloadable, but the
+**Visual Studio 2022 Build Tools** installer still offers both old toolsets as
+components:
 
-Microsoft's note that Build Tools ship the VS2015 toolset:
+1. Install the **Visual Studio 2022 Build Tools**.
+2. In the installer, under Individual components, tick:
+   - **"MSVC v140 - VS 2015 C++ build tools (v14.00)"**
+     (component id `Microsoft.VisualStudio.Component.VC.140`)
+   - **"MSVC v141 - VS 2017 C++ x64/x86 build tools (v14.16)"**
+     (component id `Microsoft.VisualStudio.Component.VC.v141.x86.x64`)
+   - a Windows 10 or 11 SDK.
+3. Check the versions:
+   - v140: `C:\Program Files (x86)\Microsoft Visual Studio 14.0\VC\bin\amd64\cl.exe`
+     must print `19.00.24247`.
+   - v141: `C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.16.27023\bin\Hostx64\x64\cl.exe`
+     must print `19.16.27054`.
+   You can use `vcvarsall.bat x64 -vcvars_ver=14.0` or `-vcvars_ver=14.16`
+   from the 2022 Build Tools for a prompt with each toolset.
+4. Pass one command per toolset. A small `.cmd` wrapper that sets `INCLUDE`
+   (the toolset's `include` dir plus the SDK `ucrt`, `um` and `shared` dirs)
+   and then runs that `cl.exe` works well:
+   `python configure.py --cl cl140.cmd --cl141 cl141.cmd`
+
+A module whose compiler is not given builds only its target objects.
+
+Microsoft's note that Build Tools ship the older MSVC toolsets:
 https://devblogs.microsoft.com/cppblog/visual-studio-build-tools-now-include-the-vs2017-and-vs2015-msvc-toolsets/
 
 ## Linux / macOS (wine)
@@ -33,8 +60,10 @@ git clone https://github.com/mstorsjo/msvc-wine && cd msvc-wine
 python configure.py --cl "~/msvc/bin/x64/cl"   # check the v140 wrapper path msvc-wine creates
 ```
 
-The exact flag for selecting the v140 tools in msvc-wine's wrappers may differ
-by version; check `cl` reports 19.00.24247 before trusting any diff.
+For v141 add `Microsoft.VisualStudio.Component.VC.v141.x86.x64`. The exact
+flag for selecting each toolset in msvc-wine's wrappers may differ by version;
+check `cl` reports 19.00.24247 (v140) or 19.16.27054 (v141) before trusting
+any diff.
 
 ## Also useful
 
