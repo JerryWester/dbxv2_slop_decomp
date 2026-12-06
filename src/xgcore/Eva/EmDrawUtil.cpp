@@ -130,11 +130,23 @@ inline void setVertex(VertexPC& v, float x, float y, float z, unsigned int color
     v.color = color;
 }
 
-inline void setVertex(VertexPC& v, const EmVector& p, unsigned int color) {
-    v.x = p.x;
-    v.y = p.y;
-    v.z = p.z;
+inline void setVertex(VertexPC& v, const EmVector& p, unsigned int color) { setVertex(v, p.x, p.y, p.z, color); }
+
+inline void setVertex(VertexPT& v, float x, float y, float z, float tu, float tv) {
+    v.x = x;
+    v.y = y;
+    v.z = z;
+    v.u = tu;
+    v.v = tv;
+}
+
+inline void setVertex(VertexPCT& v, float x, float y, float z, unsigned int color, float tu, float tv) {
+    v.x = x;
+    v.y = y;
+    v.z = z;
     v.color = color;
+    v.u = tu;
+    v.v = tv;
 }
 
 }  // namespace
@@ -681,26 +693,10 @@ void EmDrawUtil::DrawFillRect2DBase(EmDrawContext* context, const EmRectFloat& r
                                     float z) {
     GE::DeviceBase* device = &context->m_ge_device_context.m_device;
     VertexPT* v = static_cast<VertexPT*>(allocBuffer(device, 4 * sizeof(VertexPT)));
-    v[0].x = rect.left;
-    v[0].y = rect.top;
-    v[0].z = z;
-    v[0].u = uv.left;
-    v[0].v = uv.top;
-    v[1].x = rect.right;
-    v[1].y = rect.top;
-    v[1].z = z;
-    v[1].u = uv.right;
-    v[1].v = uv.top;
-    v[2].x = rect.left;
-    v[2].y = rect.bottom;
-    v[2].z = z;
-    v[2].u = uv.left;
-    v[2].v = uv.bottom;
-    v[3].x = rect.right;
-    v[3].y = rect.bottom;
-    v[3].z = z;
-    v[3].u = uv.right;
-    v[3].v = uv.bottom;
+    setVertex(v[0], rect.left, rect.top, z, uv.left, uv.top);
+    setVertex(v[1], rect.right, rect.top, z, uv.right, uv.top);
+    setVertex(v[2], rect.left, rect.bottom, z, uv.left, uv.bottom);
+    setVertex(v[3], rect.right, rect.bottom, z, uv.right, uv.bottom);
     drawDirect(device, PRIM_TRIANGLE_STRIP, 2, v, sizeof(VertexPT));
 }
 
@@ -716,30 +712,10 @@ void EmDrawUtil::DrawFillRect2DBase(EmDrawContext* context, const EmRectFloat& r
                                     const EmRectColor& color, float z) {
     GE::DeviceBase* device = &context->m_ge_device_context.m_device;
     VertexPCT* v = static_cast<VertexPCT*>(allocBuffer(device, 4 * sizeof(VertexPCT)));
-    v[0].x = rect.left;
-    v[0].y = rect.top;
-    v[0].z = z;
-    v[0].color = color.left_top;
-    v[0].u = uv.left;
-    v[0].v = uv.top;
-    v[1].x = rect.right;
-    v[1].y = rect.top;
-    v[1].z = z;
-    v[1].color = color.right_top;
-    v[1].u = uv.right;
-    v[1].v = uv.top;
-    v[2].x = rect.left;
-    v[2].y = rect.bottom;
-    v[2].z = z;
-    v[2].color = color.left_bottom;
-    v[2].u = uv.left;
-    v[2].v = uv.bottom;
-    v[3].x = rect.right;
-    v[3].y = rect.bottom;
-    v[3].z = z;
-    v[3].color = color.right_bottom;
-    v[3].u = uv.right;
-    v[3].v = uv.bottom;
+    setVertex(v[0], rect.left, rect.top, z, color.left_top, uv.left, uv.top);
+    setVertex(v[1], rect.right, rect.top, z, color.right_top, uv.right, uv.top);
+    setVertex(v[2], rect.left, rect.bottom, z, color.left_bottom, uv.left, uv.bottom);
+    setVertex(v[3], rect.right, rect.bottom, z, color.right_bottom, uv.right, uv.bottom);
     drawDirect(device, PRIM_TRIANGLE_STRIP, 2, v, sizeof(VertexPCT));
 }
 
