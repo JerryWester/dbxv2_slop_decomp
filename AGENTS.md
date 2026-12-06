@@ -141,3 +141,6 @@ pick other work. Do not start decompiling until this check passes.
 6. Comment progress on the claim; push often.
 7. Open a PR: matching count (`N/M matching`) in the title or body, the
    functions that still differ and why, and `Closes #N` / `Part of #N`.
+8. Every PR that adds or changes matched functions also updates the progress
+   table in `README.md`: run `ninja`, then `python tools/progress.py --write`,
+   and commit the result with the PR. Do not edit the table by hand.
