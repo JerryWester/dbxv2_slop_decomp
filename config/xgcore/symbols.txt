@@ -6260,7 +6260,7 @@
 0x1800ed228 0x58 frag_1800ed228 kind=frag
 0x1800ed280 0x8 frag_1800ed280 kind=frag
 0x1800ed288 0x23 frag_1800ed288 kind=frag
-0x1800ed2b0 0x406 sub_1800ed2b0 kind=func
+0x1800ed2b0 0x406 ??DMatrix44@GE@XG@@QEBA?AU012@AEBU012@@Z kind=func
 0x1800ed6c0 0x93 ?PerspectiveLH@DrawUtil@GE@XG@@SAXAEAUMatrix4@3@MMMMMM@Z kind=func  # exact
 0x1800ed760 0xa9 ?PerspectiveFovLH@DrawUtil@GE@XG@@SAXAEAUMatrix4@3@MMMM@Z kind=func  # exact
 0x1800ed810 0x263 ?LookAtLH@DrawUtil@GE@XG@@SAXAEAUMatrix4@3@AEBUVector4@3@1AEAU53@@Z kind=func  # exact
@@ -6288,7 +6288,7 @@
 0x1800ef510 0x145 ?DrawDecalRect2D@DrawUtil@GE@XG@@SAXAEAVDeviceWin32Dx11@23@AEBUVector4@3@1M@Z kind=func  # exact
 0x1800ef660 0x28b ?DrawCube@DrawUtil@GE@XG@@SAXAEAVDeviceWin32Dx11@23@AEBUVector4@3@MUColor@3@@Z kind=func  # exact
 0x1800ef8f0 0x8be ?DrawMeshCube@DrawUtil@GE@XG@@SAXAEAVDeviceWin32Dx11@23@AEBUVector4@3@M@Z kind=func  # exact
-0x1800f01b0 0x170 sub_1800f01b0 kind=func
+0x1800f01b0 0x170 ?MakeSphereRotation@GE@XG@@YAXMMPEAUMatrix44@12@@Z kind=func
 0x1800f0320 0x2c ?DrawMeshSphere@DrawUtil@GE@XG@@SAXAEAVDeviceWin32Dx11@23@AEBUVector4@3@MI@Z kind=func  # exact
 0x1800f034c 0x52 frag_1800f034c kind=frag
 0x1800f039e 0x255 frag_1800f039e kind=frag
