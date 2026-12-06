@@ -3,3 +3,7 @@
 [[unit]]
 name = "crt/exe_main"
 functions = ["0x140ab6cf4"]
+
+[[unit]]
+name = "Game/Corn/Match/Manager"
+functions = ["0x140758240", "0x1407582c0", "0x140757db0", "0x140757a40", "0x140757c80", "0x140757cf0", "0x1407592e0", "0x140759320"]
