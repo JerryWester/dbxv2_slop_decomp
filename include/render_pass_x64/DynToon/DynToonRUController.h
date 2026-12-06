@@ -2,11 +2,10 @@
 // XG::DynToon::DynToonRUController and the rendering unit it drives.
 // Minimal declarations: only what other units call so far.
 #include "XG/Api.h"
+#include "DynToon/DynToonContainer.h"
 
 namespace XG {
 namespace DynToon {
-class DynToonContainer;
-
 class RENDERPASS_API IDynToonRenderingUnit {
 public:
     virtual ~IDynToonRenderingUnit();
@@ -35,18 +34,6 @@ public:
 private:
     IDynToonRenderingUnit* m_tru;  // 0x08
     void* m_color_customizer;      // 0x10 GUESS: TRUColorCustomizer*
-};
-
-class RENDERPASS_API DynToonContainer {
-public:
-    ~DynToonContainer();
-    static DynToonContainer* Instantiate(const char* name, int line, const char* file);
-    // GUESS: name. Called right after Instantiate with the dyt image; the
-    // shipped body is empty (folded with other empty functions).
-    void SetupFromDyt(const void* dyt, int size);
-
-private:
-    void* m_data[4];  // 0x00-0x20
 };
 
 
