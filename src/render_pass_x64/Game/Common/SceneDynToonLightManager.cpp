@@ -28,7 +28,7 @@ public:
     CreateNewDynTCFromDyt(const void* dyt, int size) : m_dyt(dyt), m_size(size) {}
     virtual DynToonContainer* Acquire() {
         DynToonContainer* container = DynToonContainer::Instantiate(nullptr, -1, nullptr);
-        container->SetupFromDyt(m_dyt, m_size);
+        DynToon::SetupDynToonContainerFromDyt(container, m_dyt, m_size);
         return container;
     }
 

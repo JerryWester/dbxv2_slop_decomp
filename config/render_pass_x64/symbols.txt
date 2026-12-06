@@ -1424,7 +1424,7 @@
 0x18004e610 0x60 ?Regulate@DynToonCluster@DynToon@XG@@QEAAHPEBUDynToonRegulationParam@23@@Z kind=func  # exact
 0x18004e670 0x17 ?GetDegeneratedVertexDataSize@DynToon@XG@@YAXPEAI0@Z kind=leaf  # exact
 0x18004e690 0x6 ?GetVertexSize@DynToon@XG@@YAIXZ kind=leaf  # exact
-0x18004e6a0 0x19f sub_18004e6a0 kind=func
+0x18004e6a0 0x19f ??$_Emplace_reallocate@U?$pair@IPEAVDynToonCluster@DynToon@XG@@@std@@@?$vector@U?$pair@IPEAVDynToonCluster@DynToon@XG@@@std@@V?$allocator@U?$pair@IPEAVDynToonCluster@DynToon@XG@@@std@@@2@@std@@QEAAPEAU?$pair@IPEAVDynToonCluster@DynToon@XG@@@1@QEAU21@$$QEAU21@@Z kind=func
 0x18004e840 0x14 ??0DynToonContainer@DynToon@XG@@QEAA@XZ kind=leaf  # exact (export)
 0x18004e860 0x27 ??1DynToonContainer@DynToon@XG@@QEAA@XZ kind=func  # exact
 0x18004e890 0xe8 ?CreateAddDynToonCluster@DynToonContainer@DynToon@XG@@QEAAII@Z kind=func  # exact
