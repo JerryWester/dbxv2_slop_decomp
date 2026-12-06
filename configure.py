@@ -42,6 +42,9 @@ MODULES = {
     # module: (original file, needs SteamStub unpack, compiler, extra flags)
     # Compiler "v140" is cl 19.00.24247 (--cl), "v141" is cl 19.16.27054 (--cl141).
     #   render_pass_x64: Rich header lists 57 C++ objects from 19.16.27054 (the game code).
+    #          /fp:fast: float != compiles without the parity (jp) check, and the
+    #          hash map's max_load_factor() < load_factor() test matches only with it
+    #          (SceneDynToonLightManager _Insert, DynToonLine::regulateRangeEnds).
     #   DBXV2: no Rich header; game code uses the v141 `mov reg,-1` idiom and matches with v141
     #          (Game/Corn/Match/Manager CreateSearcher/CreateSession differ under v140).
     #          /Ob1: out-of-class template members (CStateProc<T>::GetState/SetState) are
@@ -50,7 +53,7 @@ MODULES = {
     "DBXV2": ("DBXV2.exe", True, "v141", "/Ob1"),
     "xgcore": ("xgcore.dll", False, "v140", "/Ob2 /fp:fast /D_USRDLL /D_WINDLL /DXGCORE_EXPORTS"),
     "render_pass_x64": ("render_pass_x64.dll", False, "v141",
-                        "/Ob1 /D_USRDLL /D_WINDLL /DRENDERPASS_EXPORTS /Iinclude/xgcore"),
+                        "/Ob1 /fp:fast /D_USRDLL /D_WINDLL /DRENDERPASS_EXPORTS /Iinclude/xgcore"),
 }
 
 
