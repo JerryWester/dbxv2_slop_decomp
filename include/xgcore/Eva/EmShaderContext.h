@@ -122,6 +122,7 @@ public:
     int GetMrtDepthEnable() const;
     void SetMrtDepthEnable(int enable, const float* near_dist, const float* far_dist, int apply);
     void ApplyMrtDepth(int enable);
+    void SetScreenSize2D(unsigned int width, unsigned int height);
     void GetScreenSize2D(unsigned int& width, unsigned int& height) const;
 
     EmMatrix m_world;                    // 0x000
