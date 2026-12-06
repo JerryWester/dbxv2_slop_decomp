@@ -189,7 +189,7 @@ __declspec(noinline) void EmDrawUtil::ApplyMatrix(EmDrawContext* context, int us
 
 void EmDrawUtil::ApplyMatrix2D(EmDrawContext* context) {
     EmShaderContext& shader = context->m_shader_context;
-    EmMatrix m = shader.m_unk0c0[0];
+    EmMatrix m = shader.m_matrix_2d;
     shader.m_device->SetVertexShaderConstantFloat(0, m.m[0], 4);
 }
 
