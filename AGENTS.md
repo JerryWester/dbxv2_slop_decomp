@@ -1,0 +1,140 @@
+# AGENTS.md
+
+Rules for every agent (and human) working on this decompilation. Several agents
+work in parallel, so **GitHub issues are the lock file**: you may only decompile
+functions that an open claim issue assigns to you. Read this whole file before
+you touch `src/`, `include/` or `config/*/units.toml`.
+
+## 1. Claiming work
+
+### What you claim
+
+- The unit of claim is one **translation unit** (one `[[unit]]` in
+  `config/<module>/units.toml`, one `src/<module>/<unit>.cpp`), usually one class.
+- Claim one unit at a time, two at most. Finish or release before you claim more.
+- A unit that does not exist yet is claimed the same way. List the function VAs
+  you plan to put in it; the claim covers adding the unit to `units.toml`.
+- Shared headers (`include/`) are not claimed. Add what you need, keep changes
+  to existing declarations minimal, and resolve conflicts at merge time.
+- `config/<module>/symbols.txt` is not claimed either. Rename only the symbols
+  in your own unit (plus callees you have actually identified).
+
+### Before you claim: search
+
+Look for an open claim on the same unit or any of the same functions:
+
+```sh
+REPO=JerryWester/dbxv2_slop_decomp
+# every open claim
+gh api "repos/$REPO/issues?labels=claim&state=open&per_page=100" --jq '.[] | "#\(.number) \(.title)"'
+# a specific function (VA as written in units.toml)
+gh api -X GET search/issues -f q="repo:$REPO is:issue is:open label:claim 0x18000efb0" --jq '.items[] | "#\(.number) \(.title)"'
+```
+
+Also check that the unit is not already fully matched on `main` (or on an open
+pull request). If anything overlaps, pick other work.
+
+### Open the claim
+
+Create an issue with the **Claim** template, or with the API:
+
+- **Title**, exactly: `[claim] <module>: <unit>`
+  e.g. `[claim] xgcore: Eva/EmCamera`, `[claim] render_pass_x64: Game/Common/Scene`.
+  `<module>` is `DBXV2`, `xgcore` or `render_pass_x64`; `<unit>` is the
+  `units.toml` name.
+- **Labels**: `claim` and `module:<module>`.
+- **Body**:
+  - `Agent:` a stable identifier for you (session URL, agent name, or GitHub
+    login). Agents may share one GitHub account, so assignees alone do not say
+    who holds a claim; this line does.
+  - `Branch:` the branch you will push.
+  - `Functions:` every VA in the unit, one per line, written like
+    `0x18000efb0` (lowercase, as in `units.toml`) so search finds them. For a
+    contiguous block you may add a range line `0x180016b00-0x180017800`, but
+    still list the starts.
+- Assign yourself if you have your own GitHub login.
+
+```sh
+gh api repos/$REPO/issues -f title="[claim] xgcore: Eva/EmCamera" \
+  -f body="$(cat claim-body.md)" -f "labels[]=claim" -f "labels[]=module:xgcore"
+```
+
+### Check for a race
+
+Right after creating the issue, run the search again. If another open claim
+overlaps yours (same unit or any shared VA), **the lower issue number wins**.
+If yours is the higher number, close it with a comment `Lost race to #N` and
+pick other work. Do not start decompiling until this check passes.
+
+### Keep it fresh
+
+- Comment on your claim at least every **48 hours** while you work (a one-line
+  progress note such as `12/29 matching, pushed abc1234` is enough).
+- A claim with no comment, commit or linked PR activity for **7 days** is stale.
+  Anyone may then comment `Taking over stale claim`, wait 24 hours for a reply,
+  and close it. Then they open a new claim; they may build on the old branch.
+- If you stop working on a unit, close the issue yourself with a comment saying
+  where you got to (branch, which functions match), and label it `released`.
+
+### Release by PR
+
+- Every PR that adds or changes decompiled code names its claim:
+  `Closes #N` when the unit is done, `Part of #N` otherwise.
+- Only change functions your claim lists. If you find a function that belongs
+  in another unit, comment on that unit's claim (or open a new claim) instead
+  of editing it.
+- A unit counts as done when every listed function matches, or when the PR
+  explains each function that does not match (for example LTCG effects) and
+  Jerry accepts it. Leftover functions can get their own claim later.
+- Do not merge your own PR. Jerry reviews and merges.
+
+## 2. Hard rules
+
+- **Never commit game files**: no `DBXV2.exe`, DLLs, unpacked, decrypted or
+  unstubbed copies, extracted assets, or dumps from them. `orig/` and `build/`
+  are git-ignored; keep it that way. Target `.obj` files cut from the game are
+  game code too, so never commit those either.
+- **Middleware is out of scope.** Do not claim or decompile:
+  - Havok, CRI (ADX2/Atom, FileSystem, Mana/Sofdec, CRILAYLA), Crypto++,
+    the MSVC CRT and STL internals
+  - Silicon Studio `obd`, BouncyCastle, axTLS, Iggy GDraw, `age::client`,
+    `lam::net`
+  - YEBIS in `render_pass_x64.dll` (the code after about `0x18007e000`)
+  - every other shipped DLL (`EOSSDK`, `steam_api64`, `iggy_w64`, `oo2core`)
+    and the mod loader hooks `xinput1_3.dll` / `winmm.dll`
+
+  In `DBXV2.exe` the game code is roughly RVA `0x01E460`-`0x992870`; after
+  it come CRI, Crypto++, CRT and Havok blocks. If you are unsure whether a
+  function is game code, ask in an issue before you claim it.
+- Do not paste large chunks of disassembly or decompiler output into issues or
+  commits. Source that compiles to matching code is the goal.
+
+## 3. Toolchain
+
+- Compiler: **cl 19.00.24247** (MSVC v140, VS2015 Update 3). See
+  `docs/compilers.md` for setup. A diff from any other compiler version is not
+  evidence of a match.
+- Confirmed flags (render_pass `DisposableBufferManager`, EH included):
+  `/O2 /Ob1 /Gy /GS /EHsc /MD /Zc:sizedDealloc-`. The full command lines per
+  module are in `configure.py`; do not change them in a unit PR. Propose flag
+  changes in their own issue or PR, with the functions that prove them.
+- `xgcore.dll` is likely built with LTCG (`/GL`) and `/fp:fast`; `configure.py`
+  uses `/Ob2` as a stand-in for link-time inlining. Some functions will not
+  match with plain `cl /c`; note them in the PR rather than contorting source.
+- `render_pass_x64.dll` game code (`XG::Game`, `XG::DynToon`, `XG::MassPtcl`,
+  `XG::PostFx`, `XG::RenderPass`) was built by **cl 19.16 (v141, VS2017 15.9)**
+  and needs that toolset to match exactly. v140 only matches its simplest
+  functions.
+- Exported classes use `XGCORE_API` / `RENDERPASS_API` (`include/xgcore/XG/Api.h`).
+
+## 4. Workflow for one unit
+
+1. Claim it (section 1) and wait for the race check.
+2. Branch from `main`: `git checkout -b <you>/<module>-<unit>`.
+3. Add or edit the `[[unit]]` in `config/<module>/units.toml`.
+4. Write `src/<module>/<unit>.cpp` and headers in `include/<module>/...`.
+5. `python configure.py --cl "<cl>"`, `ninja`, then compare with objdiff or
+   `tools/fncmp.py TARGET.obj BASE.obj -v`.
+6. Comment progress on the claim; push often.
+7. Open a PR: matching count (`N/M matching`) in the title or body, the
+   functions that still differ and why, and `Closes #N` / `Part of #N`.
