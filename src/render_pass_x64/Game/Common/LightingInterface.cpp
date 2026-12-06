@@ -55,7 +55,7 @@ int LightingInterface::GetCharaLightSourceID(unsigned int index) const {
     if (index < m_chara_light_ids.size()) {
         DynToon::IDynToonLightSource* source =
             SceneDynToonLightManager::GetInstancePtr()->GetLightSource(m_chara_light_ids[index]);
-        if (source->GetIntensity() > 0.0f) return m_chara_light_ids[index];
+        if (source->GetBlendAlpha() > 0.0f) return m_chara_light_ids[index];
     }
     return -1;
 }
