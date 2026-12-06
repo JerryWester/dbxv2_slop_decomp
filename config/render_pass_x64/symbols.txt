@@ -1481,7 +1481,7 @@
 0x180050290 0x5 ?setEmLight@DynToonLightSourceEmLight@DynToon@XG@@IEAAXPEAVEmLight@Eva@3@@Z kind=leaf  # exact (export)
 0x1800502a0 0x328 ?setupLightSrcManagement@DynToonLightInterface@DynToon@XG@@IEAAXXZ kind=func  # exact
 0x1800505d0 0x229 ?shutdownLightSrcManagement@DynToonLightInterface@DynToon@XG@@IEAAXXZ kind=func  # exact
-0x180050800 0x8a sub_180050800 kind=func
+0x180050800 0x8a ??$_Assign_range@PEAUDynToonTone@DynToon@XG@@@?$vector@UDynToonTone@DynToon@XG@@V?$allocator@UDynToonTone@DynToon@XG@@@std@@@std@@AEAAXPEAUDynToonTone@DynToon@XG@@0Uforward_iterator_tag@1@@Z kind=func
 0x18005088a 0xbc frag_18005088a kind=frag
 0x180050946 0xc3 frag_180050946 kind=frag
 0x180050a09 0x6 frag_180050a09 kind=frag
