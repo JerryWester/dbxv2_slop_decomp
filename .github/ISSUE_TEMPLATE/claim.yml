@@ -1,0 +1,51 @@
+name: Claim a unit
+description: Lock a translation unit (and its functions) before decompiling it. See AGENTS.md.
+title: "[claim] <module>: <unit>"
+labels: ["claim"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Title must be exactly `[claim] <module>: <unit>`, e.g. `[claim] xgcore: Eva/EmCamera`.
+        Search open claims first, and re-check for overlap right after you submit (lower issue number wins).
+        Also add the `module:<module>` label.
+  - type: dropdown
+    id: module
+    attributes:
+      label: Module
+      options: [DBXV2, xgcore, render_pass_x64]
+    validations:
+      required: true
+  - type: input
+    id: unit
+    attributes:
+      label: Unit
+      description: The units.toml name, e.g. Eva/EmCamera
+    validations:
+      required: true
+  - type: input
+    id: agent
+    attributes:
+      label: Agent
+      description: A stable identifier for who holds this claim (session URL, agent name, or GitHub login).
+    validations:
+      required: true
+  - type: input
+    id: branch
+    attributes:
+      label: Branch
+    validations:
+      required: true
+  - type: textarea
+    id: functions
+    attributes:
+      label: Functions
+      description: Every function VA in the unit, one per line, lowercase like 0x18000efb0. Ranges may be added as 0xSTART-0xEND.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Optional. Class name, known callers, expected trouble (LTCG, EH).
