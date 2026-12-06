@@ -14,6 +14,7 @@ class EmNodeMapManager;
 struct EMO_HEADER;
 struct EmTRS;
 struct EmTRSNode;
+struct EMO_MODEL_GROUP;
 
 // One animated material value (0x90 bytes).
 struct EmMaterialValue {
@@ -26,7 +27,9 @@ struct EMO_NODE {
     short parent;          // 0x00
     short child;           // 0x02
     short sibling;         // 0x04
-    unsigned char unk06[4];
+    short unk06;           // 0x06
+    unsigned char unk08;   // 0x08
+    unsigned char unk09;   // 0x09
     unsigned short flags;  // 0x0a  0x8004: not calculated by calcLocalMatrixLinear
     float length;          // 0x0c  GUESS: bone length along local x, used by IK
     EmMatrix matrix;       // 0x10  rest pose relative to the parent
@@ -67,8 +70,13 @@ struct EMO_SOLVER_HEAD {
 // Model group names of an EMO file.
 struct EMO_MODEL_GROUP_HEAD {
     short count;                // 0x00
-    unsigned char unk02[2];
+    short material_count;       // 0x02  <= 0: 256
     unsigned int name_offset;   // 0x04  u32 name offsets, from this struct
+    unsigned int group_offset[1];  // 0x08  EMO_MODEL_GROUP of each group, from this struct
+
+    const EMO_MODEL_GROUP* GetGroup(int index) const {
+        return reinterpret_cast<const EMO_MODEL_GROUP*>(reinterpret_cast<const char*>(this) + group_offset[index]);
+    }
 
     const unsigned int* GetNameTable() const {
         return reinterpret_cast<const unsigned int*>(reinterpret_cast<const char*>(this) + name_offset);
@@ -89,32 +97,68 @@ struct EmTRS {
 
 // Rest pose of one node in the EMO file (0x30 bytes).
 struct EmTRSNode {
-    short parent;        // 0x00
-    unsigned char unk02[0xe];
+    short parent;          // 0x00  the header fields are copied from EMO_NODE
+    short child;           // 0x02
+    short sibling;         // 0x04
+    short unk06;           // 0x06
+    unsigned char unk08;   // 0x08
+    unsigned char unk09;   // 0x09
+    unsigned short flags;  // 0x0a
+    float length;          // 0x0c
     EmVector translate;  // 0x10
     EmVector rotate;     // 0x20  quaternion
 };
 
 class EmModelGroupShared;
 
-// The parts of an object shared by its instances.
-class EmObjectShared {
+// EMO file header. Names are GUESSES.
+struct EMO_HEADER {
+    char signature[4];                   // 0x00  "#EMO"
+    unsigned short endian;               // 0x04  0xfffe
+    unsigned char unk06[6];
+    unsigned int model_group_offset;     // 0x0c  EMO_MODEL_GROUP_HEAD
+    unsigned int skeleton_offset;        // 0x10  EMO_NODE_HEAD
+    unsigned int size;                   // 0x14  bytes to copy when the data is duplicated
+};
+
+class EmModelGroupShared;
+
+// The parts of an object shared by its instances (0x68 bytes, followed by
+// its TRS nodes, rest pose matrices and model groups).
+class XGCORE_API EmObjectShared {
 public:
+    // mode 1 copies the file data so the caller can release it.
+    static unsigned __int64 CalcHeapSize(const EMO_HEADER* header, unsigned int mode);
+    EmObjectShared(const EMO_HEADER* header, unsigned int mode);
+    ~EmObjectShared();
+
+    int AddRef() { return ++ref_count; }
+    int SubRef() { return --ref_count; }
+    unsigned int GetCRC32() const { return crc32; }
+    const EMO_NODE_HEAD* GetNodeHead() const { return node_head; }
+    void SetPrev(EmObjectShared* p) { prev = p; }
+    void SetNext(EmObjectShared* p) { next = p; }
+
     const EMO_HEADER* header;                       // 0x00
     const EMO_NODE_HEAD* node_head;                 // 0x08  also EMO_SOLVER_LIST
     const EMO_NODE* nodes;                          // 0x10
     const EmMatrix* palette;                        // 0x18  inverse bind matrices
     const EMO_MODEL_GROUP_HEAD* model_group_head;   // 0x20
-    const EmTRSNode* trs_nodes;                     // 0x28
-    const EmMatrix* local_matrices;                 // 0x30  rest pose
-    EmModelGroupShared* const* model_groups;        // 0x38
+    EmTRSNode* trs_nodes;                           // 0x28  index -1 is the root
+    EmMatrix* local_matrices;                       // 0x30  rest pose
+    EmModelGroupShared** model_groups;              // 0x38
     unsigned int node_count;                        // 0x40
     int model_group_count;                          // 0x44
     unsigned int material_count;                    // 0x48
+    int ref_count;                                  // 0x4c
+    EmObjectShared* prev;                           // 0x50
+    EmObjectShared* next;                           // 0x58
+    unsigned int crc32;                             // 0x60
+    unsigned int crc32_2;                           // 0x64  GUESS: second half of the key
 };
 
 // One set of results of EmObject::Compile. Lists are at offsets from this struct.
-struct XGCORE_API EmObjectCompiled {
+struct XGCORE_API __declspec(align(16)) EmObjectCompiled {
     static EmObjectCompiled* Instantiate(const char* file, int line, const char* name, unsigned int nodes,
                                          unsigned int groups, unsigned int materials, void* heap);
     static unsigned long long CalcHeapSize(unsigned int nodes, unsigned int groups, unsigned int materials);
@@ -143,9 +187,20 @@ struct XGCORE_API EmObjectCompiled {
     unsigned int palette_matrices;     // 0x0c
     unsigned int model_indices;        // 0x10
     unsigned int material_values;      // 0x14
-    unsigned char unk18[0xc];
+    unsigned int node_count;           // 0x18
+    unsigned int model_group_count;    // 0x1c
+    unsigned int material_count;       // 0x20
     int palette_enable;                // 0x24
-    int use_heap;                      // 0x28
+    int use_heap;                      // 0x28  allocated by Instantiate, freed by Uninstantiate
+
+protected:
+    static void* operator new(unsigned __int64 size, const char* file, int line, const char* name,
+                              unsigned int nodes, unsigned int groups, unsigned int materials);
+    static void operator delete(void* p, const char* file, int line, const char* name, unsigned int nodes,
+                                unsigned int groups, unsigned int materials);
+    static void* operator new(unsigned __int64, void* heap) { return heap; }
+    static void operator delete(void*, void*) {}
+    static void operator delete(void* p);
 
 private:
     EmObjectCompiled(unsigned int nodes, unsigned int groups, unsigned int materials, int use_heap);
@@ -346,6 +401,7 @@ public:
     void CalcBoundingBoxInfo(EmVector& min, EmVector& max) const;
 
 protected:
+    friend class EmObjectManager;
     void tryChangeBuffer(unsigned int flags);
     void calcLocalMatrixRecursive(int index);
     int clmMain(int index);
@@ -431,15 +487,7 @@ public:
     int m_motion_assigned;               // 0xe4
 };
 
-class XGCORE_API EmObjectManager {
-public:
-    static EmObjectManager* GetInstance();
-    EmObject* CreateObject(const EMO_HEADER* header, unsigned int a, unsigned int b);
-
-protected:
-    friend class EmObject;
-    void releaseShared(EmObjectShared* shared);
-};
+class EmObjectManager;
 
 }  // namespace Eva
 }  // namespace XG

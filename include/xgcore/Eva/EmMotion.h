@@ -14,10 +14,12 @@ struct EMO_NODE_HEAD {
     unsigned int node_offset;    // 0x08
     unsigned char unk0c[0xc];
     unsigned int name_offset;    // 0x18
-    unsigned char unk1c[4];
+    unsigned int palette_offset; // 0x1c  inverse bind matrices, 0 if none
     unsigned int solver_offset;  // 0x20  first EMO_SOLVER_HEAD
     unsigned char unk24[0x12];
     short base_node_index;       // 0x36
+    unsigned int crc32;          // 0x38
+    unsigned int crc32_2;        // 0x3c
 };
 
 // EMA file header. All names are GUESSES.

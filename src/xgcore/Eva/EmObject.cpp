@@ -1,6 +1,7 @@
 #include <math.h>
 #include <string.h>
 #include "Eva/EmObject.h"
+#include "Eva/EmObjectManager.h"
 #include "Eva/EmDrawContext.h"
 #include "Eva/EmCamera.h"
 #include "Eva/EmMaterial.h"
