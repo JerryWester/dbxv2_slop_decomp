@@ -2945,7 +2945,9 @@
 0x1800726b0 0xc ?GetElapsedTime@EmShaderContext@Eva@XG@@QEBAXAEAUEmTuple@23@@Z kind=leaf  # exact (export)
 0x1800726c0 0xa3 sub_1800726c0 kind=func
 0x180072770 0xd ?GetUserFlagVs@EmShaderContext@Eva@XG@@QEBAXAEAHH@Z kind=leaf  # exact (export)
-0x180072780 0xb4 ?GetLightSpecularColor@EmShaderContext@Eva@XG@@QEBAXAEAUEmVector@23@H@Z kind=leaf  # exact (export)
+0x180072780 0x24 ?GetLightSpecularColor@EmShaderContext@Eva@XG@@QEBAXAEAUEmVector@23@H@Z kind=leaf  # exact (export)
+0x1800727b0 0x33 sub_1800727b0 kind=leaf
+0x1800727f0 0x44 sub_1800727f0 kind=leaf
 0x180072840 0xc ?GetHemiSphereMiddleColor@EmShaderContext@Eva@XG@@QEBAXAEAUEmVector@23@@Z kind=leaf  # exact (export)
 0x180072850 0x24 ?GetLightDiffuseColor@EmShaderContext@Eva@XG@@QEBAXAEAUEmVector@23@H@Z kind=leaf  # exact (export)
 0x180072880 0x19 ?GetMaterialAnimationUvOffset@EmShaderContext@Eva@XG@@QEBAXAEAUEmVector@23@H@Z kind=leaf  # exact (export)
