@@ -34,6 +34,7 @@ class EmGenericBuffer;
 class EmConstantBuffer;
 class EmSampler;
 class EmCanvas;
+class EmObject;
 
 // Pointer ring guarded by a critical section; every instantiation's Push folds
 // to sub_1800177d0.
@@ -60,7 +61,7 @@ struct EmResBuffer {
     EmResQueue<EmConstantBuffer> m_constant_buffers;  // 0x120
     EmResQueue<EmGenericBuffer> m_generic_buffers;  // 0x168
     EmResQueue<EmCanvas> m_canvases;               // 0x1b0
-    unsigned char m_unk1f8[0x240 - 0x1f8];
+    EmResQueue<EmObject> m_objects;                // 0x1f8
 };
 
 // Packed form of EmGeDeviceContext::m_priority (the GE::Priority sort key).
@@ -320,6 +321,8 @@ public:
     EmDrawContext** m_contexts;  // 0x18
     unsigned int m_width;        // 0x20  GUESS: screen size
     unsigned int m_height;       // 0x24
+    unsigned char m_unk28[8];
+    unsigned int m_flags;        // 0x30  2: defer object releases to the GPU fence
 };
 
 
