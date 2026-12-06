@@ -79,7 +79,7 @@ public:
     static void ReleaseShape(ShapeData* shape);
 
 private:
-    static const unsigned int SEGMENT;
+    static const unsigned int SEGMENT;  // 32 (defined in DrawUtil.cpp)
     static DeviceWin32Dx11* m_device;
 };
 
