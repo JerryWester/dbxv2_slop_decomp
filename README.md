@@ -7,12 +7,26 @@ CRI, Crypto++, EOS, Steam, Iggy, Oodle) and the mod loaders (`xinput1_3.dll`,
 
 No game files are in this repository. Bring your own copy.
 
+## Progress
+
+Functions that match exactly, out of each module's game code (middleware and
+CRT are not counted). Regenerate with `python tools/progress.py --write` after
+`ninja`; every PR that adds or changes matched functions updates this table.
+
+<!-- progress:begin -->
+| Module | Functions matched | % functions | % code bytes |
+|---|---:|---:|---:|
+| `DBXV2` | 15 / 32720 | 0.05% | 0.01% |
+| `render_pass_x64` | 198 / 2100 | 9.43% | 3.19% |
+| `xgcore` | 1066 / 5045 | 21.13% | 5.94% |
+<!-- progress:end -->
+
 ## Setup
 
 ```sh
 pip install -r requirements.txt          # Python 3.11+
 mkdir orig && cp <game>/bin/{DBXV2.exe,xgcore.dll,render_pass_x64.dll} orig/
-python configure.py --cl "<cl.exe command>"   # see docs/compilers.md
+python configure.py --cl "<v140 cl>" --cl141 "<v141 cl>"   # see docs/compilers.md
 ninja                                    # unpacks the exe, cuts target objs, compiles src/
 ```
 
@@ -59,8 +73,8 @@ gives a text diff and a match percentage.
   and `tanf` of a constant folds. xgcore also uses **`/Ob2`** here, which stands in
   for LTCG inlining of out-of-line setters (EmLight::AssignMotion needs it);
   render_pass keeps `/Ob1`.
-- `DBXV2.exe`: Rich header wiped. Linker 14.16. Compiler unknown; assumed the
-  same as render_pass until codegen says otherwise.
+- `DBXV2.exe`: Rich header wiped. Linker 14.16. Game code matches with
+  **v141 (cl 19.16.27054) and `/Ob1`** (`Game/Corn/Match/Manager`).
 - Flags confirmed on render_pass `DisposableBufferManager` (23 functions,
   EH included): `/O2 /Ob1 /Gy /GS /EHsc /MD /Zc:sizedDealloc-`.
   - `/Ob1`: only functions marked inline (or defined in the class body) are
