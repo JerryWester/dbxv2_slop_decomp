@@ -1,0 +1,294 @@
+// XG::Game::Common::Scene: global render settings and two switchable
+// parameter sets. Only the small accessors are decompiled so far.
+#include "Game/Common/Scene.h"
+#include "Eva/EmCamera.h"
+
+namespace XG {
+namespace Game {
+namespace Common {
+
+void Scene::AssignCharaSubBufferDrawParam(unsigned int index, unsigned int param) {
+    if (index < 32 && param < 32) m_chara_sub_buffer_assignments[index] = param;
+}
+
+void Scene::AssignEffectEdge(unsigned int index, unsigned int param) {
+    if (index < 32 && param < 32) m_effect_edges[index].param = param;
+}
+
+void Scene::EnableCastReflectMap(int enable) { m_cast_reflect_map = enable; }
+void Scene::EnableCastRefractMap(int enable) { m_cast_refract_map = enable; }
+void Scene::EnableCastShadowMap(int enable) { m_cast_shadow_map = enable; }
+void Scene::EnableCastVelocityMap(int enable) { m_cast_velocity_map = enable; }
+void Scene::EnableDispLightDir(int index, int enable) { m_disp_light_dir[index] = enable; }
+
+void Scene::EnableEffectEdge(unsigned int index, int enable) {
+    if (index < 32) m_effect_edges[index].enabled = enable;
+}
+
+void Scene::EnableEnvToon(int enable) { m_env_toon_enabled = enable; }
+void Scene::EnableFrustumCulling(int enable) { m_frustum_culling = enable; }
+void Scene::EnableLargeSceneTexture(int enable) { m_large_scene_texture = enable; }
+void Scene::EnableNotDrawFog(int enable) { m_not_draw_fog = enable; }
+void Scene::EnablePrevCamera(int enable) { m_prev_camera_enabled = enable; }
+void Scene::EnablePrevCameraManaging(int enable) { m_prev_camera_managed = enable; }
+void Scene::EnableUpdateLightUI(int enable) { m_update_light_ui = enable; }
+
+Eva::EmLight* Scene::GetBGLight() { return getSceneParameter().lights[2]; }
+
+void Scene::GetBGLightRotDir(Eva::EmVector& dir) const {
+    dir = getSceneParameter().light_dirs[2].rot_dir;
+}
+
+unsigned int Scene::GetCharaSubBufferDrawAssignment(unsigned int index) const {
+    if (index >= 32) return 0xffffffff;
+    return m_chara_sub_buffer_assignments[index];
+}
+
+void Scene::GetCharaSubBufferDrawLegacy(CharaSubBufferDrawLegacyParam& param) const {
+    param = m_chara_sub_buffer_legacy;
+}
+
+const Eva::EmVector& Scene::GetClearColor() const { return m_clear_color; }
+const Eva::EmCamera* Scene::GetDevCamera() const { return getSceneParameter().dev_camera.camera; }
+const Eva::EmCamera* Scene::GetDevPrevCamera() const { return getSceneParameter().dev_camera.prev_camera; }
+
+void Scene::GetDfdAutoAdjustment(DfdAaParam& param) const {
+    param = getSceneParameter().dfd_auto_adjustment;
+}
+
+void Scene::GetDiffuseVFX(Eva::EmVector& color) const { color = getSceneParameter().diffuse_vfx; }
+
+void Scene::GetEffectEdgeCommonParam(EffectEdgeCommonParam& param) const {
+    param = m_effect_edge_common;
+}
+
+void Scene::GetEffectEdgeParam(unsigned int index, EffectEdgeParam& param) const {
+    if (index < 32) param = m_effect_edge_params[index];
+}
+
+const Eva::EmTextureContainer* Scene::GetEnvMap() const { return m_env_map; }
+void Scene::GetEnvToonTextureId(int& id) const { id = m_env_toon_texture_id; }
+void Scene::GetFarBg(FarBgParam& param) const { param = m_far_bg; }
+void Scene::GetFilter(FilterParam& param) const { param = getSceneParameter().filter; }
+void Scene::GetFog(FogParam& param) const { param = getSceneParameter().fog; }
+void Scene::GetGlare(GlareParam& param) const { param = getSceneParameter().glare; }
+void Scene::GetGlareChara(Eva::EmColor& color) const { color = getSceneParameter().glare_chara; }
+void Scene::GetGlareVFX(GlareParam& param) const { param = getSceneParameter().glare_vfx; }
+GrassActionManager& Scene::GetGrassActionManager() { return m_grass_action; }
+void Scene::GetHeightFog(HeightFogParam& param) const { param = getSceneParameter().height_fog; }
+Scene::LargeSceneType Scene::GetLargeSceneType() const { return m_large_scene_type; }
+Eva::EmLight* Scene::GetLight(int index) { return getSceneParameter().lights[index]; }
+
+Eva::EmVector Scene::GetLightDirection(int index) {
+    return getSceneParameter().light_dirs[index].direction;
+}
+
+Eva::EmVector Scene::GetLightRotDir(int index) {
+    return getSceneParameter().light_dirs[index].rot_dir;
+}
+
+const Eva::EmCamera* Scene::GetMainCamera() const { return getSceneParameter().main_camera.camera; }
+const Eva::EmCamera* Scene::GetMainPrevCamera() const { return getSceneParameter().main_camera.prev_camera; }
+
+void Scene::GetProjectionOffset(float& x, float& y) const {
+    x = m_projection_offset_x;
+    y = m_projection_offset_y;
+}
+
+unsigned int Scene::GetSceneParameterId() const { return m_scene_parameter_id; }
+void Scene::GetScreenDivision(ScreenDivisionParam& param) const { param = m_screen_division; }
+void Scene::GetShimmerDof(ShimmerDOFParam& param) const { param = getSceneParameter().shimmer_dof; }
+Scene::SmallSceneType Scene::GetSmallSceneType() const { return m_small_scene_type; }
+void Scene::GetSoftParticle(SoftParticleParam& param) const { param = getSceneParameter().soft_particle; }
+Eva::EmVector Scene::GetVFXLightDir() const { return getSceneParameter().vfx_light_dir; }
+Eva::EmVector Scene::GetVFXLightRotDir() const { return getSceneParameter().vfx_light_rot_dir; }
+
+void Scene::Initialize() {
+    InitConfig config;
+    config.flags = 0;
+    Initialize(config);
+}
+
+int Scene::IsBgFillEnabled() const { return getSceneParameter().bg_fill_enabled; }
+int Scene::IsBgTransparentEnabled() const { return m_bg_transparent; }
+int Scene::IsCastReflectMap() const { return m_cast_reflect_map; }
+int Scene::IsCastRefractMap() const { return m_cast_refract_map; }
+int Scene::IsCastShadowMap() const { return m_cast_shadow_map; }
+int Scene::IsCastVelocityMap() const { return m_cast_velocity_map; }
+int Scene::IsDispLightDir(int index) const { return m_disp_light_dir[index]; }
+
+int Scene::IsEffectEdgeEnabled(unsigned int index) {
+    if (index < 32) return m_effect_edges[index].enabled;
+    return 0;
+}
+
+int Scene::IsEffectEdgeEnabled() {
+    for (unsigned int i = 0; i < 32; ++i) {
+        if (m_effect_edges[i].enabled) return 1;
+    }
+    return 0;
+}
+
+int Scene::IsEnvToonEnabled() const { return m_env_toon_enabled; }
+int Scene::IsFarBgEnabled() const { return m_far_bg.enable; }
+int Scene::IsFrustumCulling() const { return m_frustum_culling; }
+int Scene::IsLargeSceneEnabled() const { return m_large_scene_type != 0; }
+int Scene::IsLargeSceneTextureEnabled() const { return m_large_scene_texture; }
+int Scene::IsPrevCameraEnabled() const { return m_prev_camera_enabled; }
+int Scene::IsPrevCameraManaged() const { return m_prev_camera_managed; }
+int Scene::IsSmallSceneEnabled() const { return m_small_scene_type != 0; }
+int Scene::IsUpdateLightUI() const { return m_update_light_ui; }
+int Scene::IsValidEnvToonTextureId(const int& id) const { return m_env_toon.IsValidId(id); }
+int Scene::IsValidNoiseTextureId(const int& id) const { return m_noise.IsValidId(id); }
+
+void Scene::OverrideDfdAutoAdjustment(Eva::EmDrawContext* context, const DfdAaParam& param) {
+    applyDfdAutoAdjustment(context, param);
+}
+
+void Scene::ReleaseResource() {
+    LightingInterface* lighting = LightingInterface::GetInstancePtr();
+    if (lighting) lighting->ReleaseResource();
+}
+
+void Scene::Render(Eva::EmDrawContext* context, unsigned int pass) {
+    if (m_rendering_functor) m_rendering_functor->Render(context, pass);
+}
+
+void Scene::ResetRenderingFunctor() {
+    if (m_rendering_functor) {
+        if (m_rendering_functor_owned) delete m_rendering_functor;
+        m_rendering_functor = nullptr;
+    }
+}
+
+void Scene::SetAmbOclColor(const Eva::EmVector& color) { getSceneParameter().amb_ocl_color = color; }
+void Scene::SetBgTransparent(int enable) { m_bg_transparent = enable; }
+
+void Scene::SetCharaSubBufferDrawLegacy(const CharaSubBufferDrawLegacyParam& param) {
+    m_chara_sub_buffer_legacy = param;
+}
+
+void Scene::SetDevCamera(const Eva::EmCamera* camera) {
+    if (camera) {
+        SceneCamera& cam = getSceneParameter().dev_camera;
+        cam.copy(cam.camera, camera);
+    }
+}
+
+void Scene::SetDevPrevCamera(const Eva::EmCamera* camera) {
+    if (camera && !m_prev_camera_managed) {
+        SceneCamera& cam = getSceneParameter().dev_camera;
+        cam.copy(cam.prev_camera, camera);
+    }
+}
+
+void Scene::SetDfdAutoAdjustment(const DfdAaParam& param) {
+    getSceneParameter().dfd_auto_adjustment = param;
+}
+
+void Scene::SetDiffuseVFX(const Eva::EmVector& color) { getSceneParameter().diffuse_vfx = color; }
+
+void Scene::SetEffectEdgeCommonParam(const EffectEdgeCommonParam& param) {
+    m_effect_edge_common = param;
+}
+
+void Scene::SetEffectEdgeParam(unsigned int index, const EffectEdgeParam& param) {
+    if (index < 32) m_effect_edge_params[index] = param;
+}
+
+void Scene::SetEnvMap(Eva::EmTextureContainer* env_map) { m_env_map = env_map; }
+
+int Scene::SetEnvToonTextureId(const int& id) {
+    int valid = m_env_toon.IsValidId(id);
+    if (valid) m_env_toon_texture_id = id;
+    return valid;
+}
+
+void Scene::SetFarBg(const FarBgParam& param) { m_far_bg = param; }
+void Scene::SetFilter(const FilterParam& param) { getSceneParameter().filter = param; }
+void Scene::SetFog(const FogParam& param) { getSceneParameter().fog = param; }
+void Scene::SetGlare(const GlareParam& param) { getSceneParameter().glare = param; }
+void Scene::SetGlareChara(const Eva::EmColor& color) { getSceneParameter().glare_chara = color; }
+void Scene::SetGlareVFX(const GlareParam& param) { getSceneParameter().glare_vfx = param; }
+void Scene::SetHeightFog(const HeightFogParam& param) { getSceneParameter().height_fog = param; }
+void Scene::SetLargeSceneType(LargeSceneType type) { m_large_scene_type = type; }
+void Scene::SetLightIndex(int index) { m_light_index = index; }
+
+void Scene::SetMainCamera(const Eva::EmCamera* camera) {
+    if (camera) {
+        SceneCamera& cam = getSceneParameter().main_camera;
+        cam.copy(cam.camera, camera);
+    }
+}
+
+void Scene::SetMainPrevCamera(const Eva::EmCamera* camera) {
+    if (camera && !m_prev_camera_managed) {
+        SceneCamera& cam = getSceneParameter().main_camera;
+        cam.copy(cam.prev_camera, camera);
+    }
+}
+
+void Scene::SetProjectionOffset(float x, float y) {
+    m_projection_offset_x = x;
+    m_projection_offset_y = y;
+}
+
+void Scene::SetRenderingFunctor(RenderPass::IRenderingFunctor* functor, int owned) {
+    m_rendering_functor = functor;
+    m_rendering_functor_owned = owned;
+}
+
+int Scene::SetResourceGrassAction(const void** resources, unsigned int num) {
+    GrassActionManager* grass = &m_grass_action;
+    if (grass) return grass->SetResource(resources, num);
+    return 0;
+}
+
+int Scene::SetResourceLighting(const void* resource, unsigned int size) {
+    LightingInterface* lighting = LightingInterface::GetInstancePtr();
+    if (lighting) return lighting->SetLightingResource(resource, size);
+    return 0;
+}
+
+void Scene::SetScreenDivision(const ScreenDivisionParam& param) {
+    for (unsigned int i = m_screen_division.x; i < param.x; ++i) {
+        m_scene_parameters[i].screen_division_dirty = 1;
+    }
+    m_screen_division = param;
+}
+
+void Scene::SetShimmerDof(const ShimmerDOFParam& param) { getSceneParameter().shimmer_dof = param; }
+void Scene::SetSmallSceneType(SmallSceneType type) { m_small_scene_type = type; }
+void Scene::SetSoftParticle(const SoftParticleParam& param) { getSceneParameter().soft_particle = param; }
+
+void Scene::SetUniqueCameraWorldPositionVS(Eva::EmDrawContext* context, Eva::EmVshConst reg,
+                                           const Eva::EmVector& position) const {
+    context->GetGDC()->SetVertexShaderConstantF(reg, &position.x, 1);
+}
+
+void Scene::Start() { LightingInterface::GetInstancePtr()->Start(); }
+
+void Scene::UpdateInteractionViewMatrix() { m_grass_action.UpdateMapProjectionMatrix(nullptr); }
+
+void Scene::UpdateSystemTime(float delta) {
+    m_system_time += delta;
+    if (m_system_time > 7200.0f) m_system_time = 0.0f;
+}
+
+void SceneCamera::copy(Eva::EmCamera* dst, const Eva::EmCamera* src) {
+    if (!src) return;
+    if (!dst) return;
+    dst->SetPosition(src->GetPosition());
+    dst->SetInterest(src->GetInterest());
+    dst->SetUpVector(src->GetUpVector());
+    dst->SetFovY(src->GetFovY());
+    dst->SetRoll(src->GetRoll());
+    dst->SetAspect(src->GetAspect());
+    dst->SetNearClip(src->GetNearClip());
+    dst->SetFarClip(src->GetFarClip());
+    dst->Calculate();
+}
+
+}  // namespace Common
+}  // namespace Game
+}  // namespace XG

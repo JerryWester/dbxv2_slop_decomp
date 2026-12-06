@@ -1,0 +1,19 @@
+#pragma once
+#include "XG/Api.h"
+
+namespace XG {
+namespace Eva {
+
+// Linear congruential generator (Numerical Recipes constants) with the
+// halves of the result swapped.
+class XGCORE_API EmRandom {
+public:
+    virtual void SetSeed(unsigned int seed);
+    virtual unsigned int GetInt() const;
+    virtual float GetFlt() const;
+
+    mutable unsigned int m_seed;  // 0x08
+};
+
+}  // namespace Eva
+}  // namespace XG

@@ -111,9 +111,12 @@ pick other work. Do not start decompiling until this check passes.
 
 ## 3. Toolchain
 
-- Compiler: **cl 19.00.24247** (MSVC v140, VS2015 Update 3). See
-  `docs/compilers.md` for setup. A diff from any other compiler version is not
-  evidence of a match.
+- Compilers, per module (validated by matching functions):
+  - `xgcore.dll`: **cl 19.00.24247** (MSVC v140, VS2015 Update 3).
+  - `render_pass_x64.dll` and `DBXV2.exe` game code: **cl 19.16.27054**
+    (MSVC v141, VS2017 15.9), with `/Ob1`.
+  See `docs/compilers.md` for setup. A diff from any other compiler version is
+  not evidence of a match.
 - Confirmed flags (render_pass `DisposableBufferManager`, EH included):
   `/O2 /Ob1 /Gy /GS /EHsc /MD /Zc:sizedDealloc-`. The full command lines per
   module are in `configure.py`; do not change them in a unit PR. Propose flag

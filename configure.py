@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Generate build.ninja and objdiff.json.
 
-  python configure.py [--cl "CL COMMAND"] [--python python3]
+  python configure.py [--cl "V140 CL"] [--cl141 "V141 CL"] [--python python3]
 
---cl is the whole command that runs MSVC 14.0 cl.exe, for example
-  Windows (from a "VS2015 x64 Native Tools" prompt):  --cl cl.exe
+--cl is the whole command that runs MSVC 14.0 cl.exe (19.00.24247, used for xgcore),
+--cl141 the one for MSVC 14.16 cl.exe (19.16.27054, used for render_pass_x64 and DBXV2), e.g.
+  Windows (from a matching x64 Native Tools prompt):  --cl cl.exe
   Linux/macOS with msvc-wine:                          --cl /opt/msvc140/bin/x64/cl
-See docs/compilers.md. Without --cl only the target objects can be built.
+See docs/compilers.md. A module whose compiler is not given builds only its target objects.
 
 Inputs:
   orig/DBXV2.exe, orig/xgcore.dll, orig/render_pass_x64.dll   (your own copy, not committed)
@@ -36,18 +37,27 @@ def quote(arg):
 #   /MD  : every module imports VCRUNTIME140/MSVCP140 and the UCRT api sets.
 #   /O2 /Gy /GS : optimized, per-function COMDATs, security cookies present.
 #   no /guard:cf : load config has no CFG call sites.
-COMMON = "/nologo /c /O2 /Gy /GS /GF /EHsc /MD /fp:precise /Zc:inline /Zc:wchar_t /W3 /DNDEBUG /D_WINDOWS"
+COMMON = "/nologo /c /O2 /Gy /GS /GF /EHsc /MD /fp:precise /Zc:inline /Zc:wchar_t /Zc:sizedDealloc- /W3 /DNDEBUG /D_WINDOWS"
 MODULES = {
-    # module: (original file, needs SteamStub unpack, extra flags)
-    "DBXV2": ("DBXV2.exe", True, ""),
-    "xgcore": ("xgcore.dll", False, "/D_USRDLL /D_WINDLL"),
-    "render_pass_x64": ("render_pass_x64.dll", False, "/D_USRDLL /D_WINDLL"),
+    # module: (original file, needs SteamStub unpack, compiler, extra flags)
+    # Compiler "v140" is cl 19.00.24247 (--cl), "v141" is cl 19.16.27054 (--cl141).
+    #   render_pass_x64: Rich header lists 57 C++ objects from 19.16.27054 (the game code).
+    #   DBXV2: no Rich header; game code uses the v141 `mov reg,-1` idiom and matches with v141
+    #          (Game/Corn/Match/Manager CreateSearcher/CreateSession differ under v140).
+    #          /Ob1: out-of-class template members (CStateProc<T>::GetState/SetState) are
+    #          called, not inlined, in the target; default /Ob2 inlines them.
+    #   xgcore: Rich header lists LTCG objects from 19.00.24247.
+    "DBXV2": ("DBXV2.exe", True, "v141", "/Ob1"),
+    "xgcore": ("xgcore.dll", False, "v140", "/Ob2 /fp:fast /D_USRDLL /D_WINDLL /DXGCORE_EXPORTS"),
+    "render_pass_x64": ("render_pass_x64.dll", False, "v141",
+                        "/Ob1 /D_USRDLL /D_WINDLL /DRENDERPASS_EXPORTS /Iinclude/xgcore"),
 }
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--cl", default=os.environ.get("XV2_CL", ""))
+    ap.add_argument("--cl", default=os.environ.get("XV2_CL", ""), help="MSVC v140 cl (19.00.24247)")
+    ap.add_argument("--cl141", default=os.environ.get("XV2_CL141", ""), help="MSVC v141 cl (19.16.27054)")
     ap.add_argument("--python", default=sys.executable or "python3")
     a = ap.parse_args()
 
@@ -57,14 +67,19 @@ def main():
     n += ["rule extract",
           f"  command = {py} tools/xv2split.py extract $image --symbols $symbols --units $units --out $outdir --unit $unit",
           "  description = SPLIT $unit", ""]
-    if a.cl:
-        n += ["rule cc", f"  command = {a.cl} $cflags /Fo$out $in", "  description = CC $in", ""]
-    n += ["rule configure", f"  command = {py} configure.py --cl {quote(a.cl)} --python {py}",
+    compilers = {"v140": a.cl, "v141": a.cl141}
+    for ver, cl in compilers.items():
+        if cl:
+            n += [f"rule cc_{ver}", f"  command = {cl} /showIncludes $cflags /Fo$out $in", "  deps = msvc",
+                  f"  description = CC({ver}) $in", ""]
+    n += ["rule configure",
+          f"  command = {py} configure.py --cl {quote(a.cl)} --cl141 {quote(a.cl141)} --python {py}",
           "  generator = 1", "", "build build.ninja objdiff.json: configure configure.py " +
           " ".join(f"config/{m}/units.toml" for m in MODULES if os.path.exists(f"{ROOT}/config/{m}/units.toml")), ""]
 
     units_json = []
-    for mod, (fname, packed, extra) in MODULES.items():
+    for mod, (fname, packed, compiler, extra) in MODULES.items():
+        cl = compilers[compiler]
         upath = f"config/{mod}/units.toml"
         if not os.path.exists(os.path.join(ROOT, upath)):
             continue
@@ -85,8 +100,8 @@ def main():
             src = f"src/{mod}/{name}.cpp"
             have_src = os.path.exists(os.path.join(ROOT, src))
             base = f"build/{mod}/base/{name}.obj"
-            if a.cl and have_src:
-                n += [f"build {base}: cc {src}", f"  cflags = {cflags}", ""]
+            if cl and have_src:
+                n += [f"build {base}: cc_{compiler} {src}", f"  cflags = {cflags}", ""]
             entry = {"name": f"{mod}/{name}", "target_path": target,
                      "metadata": {"complete": bool(u.get("complete", False)), "source_path": src}}
             if have_src:
@@ -98,7 +113,7 @@ def main():
         "$schema": "https://raw.githubusercontent.com/encounter/objdiff/main/config.schema.json",
         "custom_make": "ninja",
         "build_target": True,
-        "build_base": bool(a.cl),
+        "build_base": bool(a.cl or a.cl141),
         "watch_patterns": ["*.cpp", "*.h", "*.hpp", "*.toml", "*.txt"],
         "options": {
             # Target objects call unknown functions sub_XXXX while cl.exe
@@ -111,7 +126,7 @@ def main():
     }
     json.dump(objdiff, open(os.path.join(ROOT, "objdiff.json"), "w"), indent=2)
     print(f"wrote build.ninja and objdiff.json ({len(units_json)} units, "
-          f"{'with' if a.cl else 'WITHOUT'} a compiler)")
+          f"v140 {'set' if a.cl else 'MISSING'}, v141 {'set' if a.cl141 else 'MISSING'})")
 
 
 if __name__ == "__main__":

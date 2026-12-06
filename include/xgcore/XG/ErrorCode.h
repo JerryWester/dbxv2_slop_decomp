@@ -1,0 +1,8 @@
+#pragma once
+namespace XG {
+// Values seen in code; names are GUESSES.
+enum ErrorCode {
+    kErrorCode_Success = 0,
+    kErrorCode_Failed = -6,  // 0xfffffffa: returned on bad desc / allocation failure
+};
+}  // namespace XG

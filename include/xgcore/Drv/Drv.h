@@ -1,0 +1,187 @@
+#pragma once
+#include <string>
+#include <vector>
+#include <windows.h>
+#include "XG/Api.h"
+#include "XG/ErrorCode.h"
+
+namespace XG {
+namespace Drv {
+
+enum DeviceStatus { };
+enum ModuleType { MODULE_PAD, MODULE_KEYBD, MODULE_MOUSE, MODULE_TOUCH, MODULE_COUNT };
+enum ModuleStatus { };
+
+// Common part of the input modules (pad, keyboard, mouse, touch). GUESS:
+// names of the unused slots.
+class ModuleInterface {
+public:
+    virtual ~ModuleInterface();
+    virtual void vf01() = 0;
+    virtual void vf02() = 0;
+    virtual void vf03() = 0;
+    virtual void vf04() = 0;
+    virtual ModuleStatus GetModuleStatus() = 0;                                    // [5]
+    virtual int GetDeviceNum() = 0;                                                // [6]
+    virtual LRESULT HookWindowMessage(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) = 0;  // [7]
+};
+
+namespace Keybd {
+struct Event;
+struct ModifierKey;
+
+class ModuleBase : public ModuleInterface {
+public:
+    virtual int GetEventNum(unsigned int device) = 0;                     // [8]
+    virtual const Event& GetEvent(unsigned int device, int index) = 0;    // [9]
+    virtual int GetKeyState(int key) = 0;                                 // [10]
+    virtual int IsKeyDown(int key) = 0;                                   // [11]
+    virtual int IsKeyDownRepeat(int key) = 0;                             // [12]
+    virtual int IsKeyUp(int key) = 0;                                     // [13]
+    virtual const ModifierKey& GetModifier() = 0;                         // [14]
+    // GUESS: the trailing argument (the original passes an unset register
+    // before it, which LTCG allowed since the callee ignores it).
+    virtual std::string GetKeyLabel(unsigned int key, int unused, int flags) = 0;  // [15]
+    virtual DeviceStatus GetStatus(unsigned int device) = 0;              // [16]
+    virtual void ResetInput() = 0;                                        // [17]
+    virtual void JustActivated(bool activated) = 0;                       // [18]
+    virtual int IsJustActivated() = 0;                                    // [19]
+    virtual int IsAppActive() = 0;                                        // [20]
+    virtual void SetActive(bool active) = 0;                              // [21]
+    virtual unsigned int GetScanFromVirtual(unsigned int vk) = 0;         // [22]
+    virtual unsigned int GetVirtualFromScan(unsigned int scan) = 0;       // [23]
+};
+
+XGCORE_API int GetEventNum(unsigned int device);
+XGCORE_API const Event& GetEvent(unsigned int device, int index);
+XGCORE_API int GetKeyState(int key);
+XGCORE_API int IsKeyDown(int key);
+XGCORE_API int IsKeyDownRepeat(int key);
+XGCORE_API int IsKeyUp(int key);
+XGCORE_API const ModifierKey& GetModifier();
+XGCORE_API DeviceStatus GetStatus(unsigned int device);
+XGCORE_API std::string GetKeyLabel(unsigned int key);
+XGCORE_API void ResetInput();
+XGCORE_API int IsJustActivated();
+XGCORE_API void JustActivated(bool activated);
+XGCORE_API void Activate();
+XGCORE_API void Deactivate();
+XGCORE_API int IsAppActive();
+XGCORE_API unsigned int GetScanFromVirtual(unsigned int vk);
+XGCORE_API unsigned int GetVirtualFromScan(unsigned int scan);
+}  // namespace Keybd
+
+namespace Mouse {
+enum CursorMode { };
+
+// The empty Event and Input returned for a missing device are function
+// statics with a guard, so these have constructors (defined after their
+// users in Drv.cpp, so the guard is kept as in the original LTCG build).
+struct Event {
+    Event();
+    int x, y, z;
+    unsigned int button;
+    unsigned int type;
+};
+
+struct Input {
+    Input();
+    int x, y;
+    int wheel;
+    unsigned int buttons;
+    unsigned __int64 unk10;
+    unsigned __int64 unk18;
+};
+
+struct Device {
+    unsigned char unk00[0x20];
+    std::vector<Event> events;  // 0x20
+    Input input;                // 0x38
+    unsigned char unk58[0x20];
+    CursorMode cursor_mode;     // 0x78
+    float cursor_timeout;       // 0x7c
+};
+
+class ModuleBase : public ModuleInterface {
+public:
+    virtual void ResetInput() = 0;                       // [8]
+    virtual void vf09() = 0;
+    virtual void vf10() = 0;
+    virtual Device* GetDevice(unsigned int device) = 0;  // [11]
+    virtual void vf12() = 0;
+    virtual void vf13() = 0;
+    virtual const Input& GetWInput() = 0;                // [14]
+    virtual DeviceStatus GetStatus(unsigned int device) = 0;  // [15]
+};
+
+XGCORE_API void SetCursorMode(unsigned int device, CursorMode mode);
+XGCORE_API CursorMode GetCursorMode(unsigned int device);
+XGCORE_API void SetCursorTimeout(unsigned int device, float timeout);
+XGCORE_API int GetEventNum(unsigned int device);
+XGCORE_API const Event& GetEvent(unsigned int device, int index);
+XGCORE_API const Input& GetInput(unsigned int device);
+XGCORE_API void ResetInput();
+XGCORE_API const Input& GetWInput();
+XGCORE_API DeviceStatus GetStatus(unsigned int device);
+}  // namespace Mouse
+
+namespace Pad {
+struct Capabilities;
+struct Input;
+struct Vibration;
+
+class ModuleBase : public ModuleInterface {
+public:
+    virtual int GetConnectedDeviceCount() = 0;                          // [8]
+    virtual int GetMaxDeviceCount() = 0;                                // [9]
+    virtual DeviceStatus GetStatus(unsigned int device) = 0;            // [10]
+    virtual const Capabilities& GetCapabilities(unsigned int device) = 0;  // [11]
+    // GUESS: 1 is the remapped input, 2 the raw one.
+    virtual const Input& GetInput(unsigned int device, int kind) = 0;   // [12]
+    virtual void vf13() = 0;
+    virtual const Vibration& GetVibration(unsigned int device) = 0;     // [14]
+    virtual int IsEnableVibration(unsigned int device) = 0;             // [15]
+    virtual void EnableVibration(unsigned int device, int enable) = 0;  // [16]
+    virtual void SetVibration(unsigned int device, const Vibration& vibration) = 0;  // [17]
+};
+
+XGCORE_API int GetConnectedDeviceCount();
+XGCORE_API int GetMaxDeviceCount();
+XGCORE_API DeviceStatus GetStatus(unsigned int device);
+XGCORE_API const Capabilities& GetCapabilities(unsigned int device);
+XGCORE_API const Input& GetInput(unsigned int device);
+XGCORE_API const Input& GetRawInput(unsigned int device);
+XGCORE_API const Vibration& GetVibration(unsigned int device);
+XGCORE_API int IsEnableVibration(unsigned int device);
+XGCORE_API void EnableVibration(unsigned int device, int enable);
+XGCORE_API void SetVibration(unsigned int device, const Vibration& vibration);
+}  // namespace Pad
+
+namespace Touch {
+struct Data;
+struct Motion;
+
+class ModuleBase : public ModuleInterface {
+public:
+    virtual const Data& GetData(unsigned int device) = 0;                   // [8]
+    virtual int GetMotionNum(unsigned int device) = 0;                      // [9]
+    virtual const Motion& GetMotion(unsigned int device, int index) = 0;    // [10]
+};
+
+XGCORE_API const Data& GetData(unsigned int device);
+XGCORE_API int GetMotionNum(unsigned int device);
+XGCORE_API const Motion& GetMotion(unsigned int device, int index);
+}  // namespace Touch
+
+XGCORE_API Pad::ModuleBase& GetPad();
+XGCORE_API Keybd::ModuleBase& GetKeybd();
+XGCORE_API Mouse::ModuleBase& GetMouse();
+XGCORE_API Touch::ModuleBase& GetTouch();
+XGCORE_API ModuleStatus GetModuleStatus(ModuleType type);
+XGCORE_API int GetDeviceNum(ModuleType type);
+XGCORE_API void SetWindowHandle(unsigned int index, HWND hwnd);
+XGCORE_API HWND GetWindowHandle(unsigned int index);
+XGCORE_API LRESULT HookWindowMessage(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp);
+
+}  // namespace Drv
+}  // namespace XG

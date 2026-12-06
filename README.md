@@ -30,25 +30,55 @@ gives a text diff and a match percentage.
 | Pick a TU | `config/<module>/units.toml` | One `[[unit]]` per .cpp with its functions. |
 | Cut targets | `tools/xv2split.py extract` | One COMDAT section per function. Calls, jumps, RIP-relative operands, jump tables and image-base RVAs become relocations. |
 | Compile | `cl.exe` via ninja | Flags in `configure.py` (guesses, see below). |
+| Read target | `tools/disasm.py MODULE NAME_OR_VA` | Disassembly with symbol names; `--grep REGEX` lists symbols. |
 | Compare | objdiff / `tools/fncmp.py` | Relocation target names are ignored (`functionRelocDiffs: none`), since unknown callees are `sub_XXXX`. |
 
 ## What we know about the toolchain (and what is guessed)
 
 - `render_pass_x64.dll`: 795 C++ objects from cl **19.00.24247** (VS2015 U3, v140),
-  linked by 14.16.27054 (VS2017 15.9). Best first target.
+  linked by 14.16.27054 (VS2017 15.9). Best first target. The Rich header also
+  lists **57 C++ objects from cl 19.16.27054** (VS2017 15.9). Newer cl writes
+  `mov eax,-1` where v140 writes `or eax,-1`. Scanning every function for that
+  pattern splits the DLL cleanly: all game code (`XG::Game`, `XG::DynToon`,
+  `XG::MassPtcl`, `XG::PostFx`, `XG::RenderPass`, roughly 0x180017000 to
+  0x18007e000) uses `mov`, and the middleware after it uses `or`. So the game
+  TUs are the 19.16 objects and need the **v141 (14.16) toolset** to match
+  exactly; the v140 builds here match the simple functions only because both
+  compilers emit the same code for them.
+- v140 cl cannot parse the UCRT headers in recent Windows SDKs
+  (`_mm_loadu_si64` in `wchar.h`). Build with the 10.0.10240.0 UCRT headers,
+  for example after `vcvars64.bat -vcvars_ver=14.0`:
+  `set "INCLUDE=%INCLUDE:10.0.26100.0\ucrt=10.0.10240.0\ucrt%"`.
 - `xgcore.dll`: 206 objects with Rich product id 0x108 build 24247, which
   in the usual comp_id table is a **LTCG** (/GL) object. If that holds,
   functions were code-generated at link time with cross-TU inlining, and
-  matching needs a `/GL` + link step, not just `cl /c`. Unverified.
+  matching needs a `/GL` + link step, not just `cl /c`. Most small functions
+  still match with plain `cl /c`; the ones that don't show LTCG effects
+  (setters inlined into callers, volatile registers kept live across calls).
+  xgcore is built with **`/fp:fast`**: float `==` has no parity (`jp`) check,
+  and `tanf` of a constant folds. xgcore also uses **`/Ob2`** here, which stands in
+  for LTCG inlining of out-of-line setters (EmLight::AssignMotion needs it);
+  render_pass keeps `/Ob1`.
 - `DBXV2.exe`: Rich header wiped. Linker 14.16. Compiler unknown; assumed the
   same as render_pass until codegen says otherwise.
-- Flags (`/O2 /Gy /GS /EHsc /MD`, no `/guard:cf`) are guesses from imports and
-  load config. Tune them in `configure.py`.
+- Flags confirmed on render_pass `DisposableBufferManager` (23 functions,
+  EH included): `/O2 /Ob1 /Gy /GS /EHsc /MD /Zc:sizedDealloc-`.
+  - `/Ob1`: only functions marked inline (or defined in the class body) are
+    inlined. If the target calls a small function that cl inlines, the original
+    was out of line in the .cpp; if the target inlines it, put it in the header.
+  - `/Zc:sizedDealloc-`: `delete[]` calls unsized `operator delete[]`.
+  - Classes in the DLLs are `__declspec(dllexport)` (implicit `operator=` is
+    exported), and xgcore functions are called through `__imp_` (dllimport).
+    Use `RENDERPASS_API` / `XGCORE_API` from `include/xgcore/XG/Api.h`.
 
 ## Known gaps
 
 - Jump tables are cut with the function, so objdiff shows them as code bytes.
 - Data references get placeholder names `dat_XXXX`; no data splitting yet.
-- `frag_` symbols are chained-unwind pieces of a parent function, not functions.
+- `frag_` symbols are chained-unwind pieces of a parent function (MSVC
+  shrink-wrapping). The splitter now appends directly following frags to the
+  function, so sizes in symbols.txt are only the head.
+- Symbol names come from the project symbol map (`symbols/xv2split/`); exported
+  leaf functions and data that `.pdata` misses were added by `tools/add_exports.py`.
 - Not verified against a real cl.exe 19.00.24247 build yet: the end-to-end test
   used clang-cl as a stand-in compiler.
