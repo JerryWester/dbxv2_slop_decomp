@@ -29,6 +29,7 @@ public:
 
     void Initialize();
     void Finalize();
+    int IsInitialized() const { return m_initialized; }
 
     DynToonLightSourceBasic* CreateLightSourceBasic();
     DynToonLightSourceEmLight* CreateLightSourceEmLight(Eva::EmLight* light);

@@ -1,0 +1,17 @@
+#pragma once
+// XG::DynToon::DynToonRendererInterface (minimal: what other units call).
+#include "XG/Api.h"
+#include "XG/Singleton.h"
+
+namespace XG {
+namespace DynToon {
+class DynToonRUController;
+class DynToonContainer;
+
+class RENDERPASS_API DynToonRendererInterface : public Singleton<DynToonRendererInterface> {
+public:
+    int PrepareToonRenderingUnit(DynToonRUController* controller, DynToonContainer* container);
+};
+
+}  // namespace DynToon
+}  // namespace XG
