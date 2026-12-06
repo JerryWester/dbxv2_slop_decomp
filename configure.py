@@ -44,8 +44,10 @@ MODULES = {
     #   render_pass_x64: Rich header lists 57 C++ objects from 19.16.27054 (the game code).
     #   DBXV2: no Rich header; game code uses the v141 `mov reg,-1` idiom and matches with v141
     #          (Game/Corn/Match/Manager CreateSearcher/CreateSession differ under v140).
+    #          /Ob1: out-of-class template members (CStateProc<T>::GetState/SetState) are
+    #          called, not inlined, in the target; default /Ob2 inlines them.
     #   xgcore: Rich header lists LTCG objects from 19.00.24247.
-    "DBXV2": ("DBXV2.exe", True, "v141", ""),
+    "DBXV2": ("DBXV2.exe", True, "v141", "/Ob1"),
     "xgcore": ("xgcore.dll", False, "v140", "/Ob2 /fp:fast /D_USRDLL /D_WINDLL /DXGCORE_EXPORTS"),
     "render_pass_x64": ("render_pass_x64.dll", False, "v141",
                         "/Ob1 /D_USRDLL /D_WINDLL /DRENDERPASS_EXPORTS /Iinclude/xgcore"),
