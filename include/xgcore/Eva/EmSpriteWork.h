@@ -68,13 +68,28 @@ struct EmSpriteSamplerHandle {
     unsigned int index;
 };
 
+// Screen area sprites are laid out in.
+struct EmSpriteScreen {
+    float width;   // 0x00
+    float height;  // 0x04
+    float x;       // 0x08
+    float y;       // 0x0c
+};
+
 struct EmSpriteWork {
+    virtual void vf00();
+    virtual void vf01();
+    virtual void vf02();
+    virtual void vf03();
+    virtual void vf04();
+    virtual EmSpriteScreen GetScreen();  // [5] GUESS
+
     void Begin(EmDrawContext* context);
     void End(EmDrawContext* context);
     void DebugBegin(EmDrawContext* context);
     void DebugEnd(EmDrawContext* context);
 
-    char m_unk000[0x110];
+    char m_unk008[0x108];
     EmFixedStack<EmSpriteAccum> m_accum_stack;  // 0x110
     char m_unk128[0x28];
     unsigned int* m_sampler_ids;                // 0x150
@@ -89,6 +104,10 @@ extern CRITICAL_SECTION g_sprite_lock;
 // Out of line in the original (not exported).
 int IsEqualMatrix(const EmMatrix* a, const EmMatrix* b);
 void TransposeMatrix(EmMatrix* dst, const EmMatrix* src);
+// Matrix helpers, out of line in the original. GUESS: names.
+void TranslateMatrix(EmMatrix* dst, const EmMatrix* src, float x, float y, float z);  // sub_180081600
+void RotationAxisMatrix(EmMatrix* dst, const EmVector* axis, float s, float c);      // sub_18003c140
+void MultiplyMatrix(EmMatrix* dst, const EmMatrix* src);                             // sub_18000f8e0
 
 }  // namespace Eva
 }  // namespace XG

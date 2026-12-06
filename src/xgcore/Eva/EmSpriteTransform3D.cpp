@@ -1,5 +1,6 @@
 #include <math.h>
 #include "Eva/EmSprite.h"
+#include "Eva/EmSpriteWork.h"
 
 namespace XG {
 namespace Eva {
@@ -63,6 +64,59 @@ void EmSpriteTransform3D::SetEyePosition(const EmVector& eye) {
 float EmSpriteTransform3D::GetEyePositionY() const { return m_eye_y; }
 void EmSpriteTransform3D::SetFovy(float fovy) { m_fovy = fovy; }
 float EmSpriteTransform3D::GetFovy() const { return m_fovy; }
+
+
+static inline void flipY(EmMatrix& m) {
+    EmVector flip;
+    flip.v = _mm_setr_ps(1.0f, -1.0f, 1.0f, 1.0f);
+    m.Row(0) = m.Row(0) * flip;
+    m.Row(1) = m.Row(1) * flip;
+    m.Row(2) = m.Row(2) * flip;
+    m.Row(3) = m.Row(3) * flip;
+}
+
+void EmSpriteTransform3D::Calc() {
+    m_matrix.Row(0) = EmMathConst::mIdentity.Row(0);
+    m_matrix.Row(1) = EmMathConst::mIdentity.Row(1);
+    m_matrix.Row(2) = EmMathConst::mIdentity.Row(2);
+    m_matrix.Row(3) = EmMathConst::mIdentity.Row(3);
+    TranslateMatrix(&m_matrix, &m_matrix, m_translate_x, m_translate_y, 0.0f);
+    TranslateMatrix(&m_matrix, &m_matrix, -m_center_x, -m_center_y, 0.0f);
+    flipY(m_matrix);
+    float c = cosf(m_rotate);
+    float s = sinf(m_rotate);
+    EmMatrix work;
+    RotationAxisMatrix(&work, &m_axis_normalize, s, c);
+    MultiplyMatrix(&m_matrix, &work);
+    flipY(m_matrix);
+    TranslateMatrix(&m_matrix, &m_matrix, m_center_x, m_center_y, 0.0f);
+
+    EmSpriteScreen screen = GetSpriteWork()->GetScreen();
+    float half_height = screen.height * 0.5f;
+    float distance = half_height / tanf(m_fovy * 0.5f);
+    if (distance < 2.0f) distance = 2.0f;
+    float near_z = distance - screen.width;
+    if (near_z < 1.0f) near_z = 1.0f;
+    float scale = near_z / distance;
+    TranslateMatrix(&m_matrix, &m_matrix, -m_eye_x, -m_eye_y, distance);
+    flipY(m_matrix);
+
+    float far_z = screen.width + distance;
+    work = EmMathConst::mIdentity;
+    work.m[0][0] = (near_z + near_z) / (scale * screen.width);
+    work.m[1][1] = (near_z + near_z) / (scale * screen.height);
+    float q = 1.0f / (far_z - near_z);
+    work.m[2][2] = q * far_z;
+    work.m[2][3] = 1.0f;
+    work.m[3][2] = -(far_z * near_z * q);
+    work.m[3][3] = 0.0f;
+    MultiplyMatrix(&m_matrix, &work);
+
+    float x = (m_eye_x - screen.width * 0.5f + screen.x) * (2.0f / screen.width);
+    float y = (half_height - m_eye_y - screen.y) * (2.0f / screen.height);
+    TranslateMatrix(&m_matrix, &m_matrix, x, y, 0.0f);
+    _MM_TRANSPOSE4_PS(m_matrix.r[0], m_matrix.r[1], m_matrix.r[2], m_matrix.r[3]);
+}
 
 }  // namespace Eva
 }  // namespace XG
