@@ -158,7 +158,14 @@ class XGCORE_API InputLayout : public Resource {};
 class XGCORE_API VertexShader : public Resource {};
 class XGCORE_API PixelShader : public Resource {};
 class XGCORE_API ComputeShader : public Resource {};
-class XGCORE_API ConstantBuffer : public Resource {};
+class XGCORE_API ConstantBuffer : public Resource {
+public:
+    unsigned char m_unk18[0x10];
+    BufferDesc* m_desc;  // 0x28
+};
+struct ConstantBufferCreationDesc;
+XGCORE_API ErrorCode CreateConstantBuffer(const ConstantBufferCreationDesc& desc, ConstantBuffer** buffer,
+                                          const char* name);
 class XGCORE_API GenericBuffer : public Resource {
 public:
     unsigned char m_unk18[0x10];
@@ -170,6 +177,8 @@ XGCORE_API ErrorCode CreateGenericBuffer(const GenericBufferCreationDesc& desc, 
 XGCORE_API ErrorCode CreateVertexBufferFromGenericBuffer(GenericBuffer* generic, unsigned int stride,
                                                          VertexBuffer** buffer, const char* name);
 class XGCORE_API Sampler : public Resource {};
+struct SamplerCreationDesc;
+XGCORE_API ErrorCode CreateSampler(const SamplerCreationDesc& desc, Sampler** sampler, const char* name);
 class XGCORE_API Surface : public Resource {};
 
 }  // namespace GE
