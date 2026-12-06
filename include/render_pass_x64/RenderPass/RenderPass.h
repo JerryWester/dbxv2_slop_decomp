@@ -32,6 +32,10 @@ public:
     Game::Common::MainFrameCapture* m_main_frame_capture;  // 0x320
 };
 
+// Index of a render pass technique (see GetTechIndex). Values are not named yet.
+enum RenderTechniqueId { };
+
+RENDERPASS_API int GetTechIndex(RenderTechniqueId id);
 RENDERPASS_API State* GetTaskState(int index);
 RENDERPASS_API State* GetNextTaskState();
 RENDERPASS_API void BeginRender(Eva::EmDrawContext* context, RenderTaskWork* work);
