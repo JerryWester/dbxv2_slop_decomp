@@ -21,8 +21,11 @@ enum EmStencilOp { };
 enum EmCullMode { };
 enum EmSystemPrioritySubSceneId { };
 
+enum EmPrimitiveType { };
+
 struct EmViewportRange {
-    float x, y, width, height, min_z, max_z;
+    unsigned int x, y, width, height;
+    float min_z, max_z;
 };
 
 class EmIndexBuffer;
@@ -60,6 +63,7 @@ struct EmResBuffer {
     unsigned char m_unk1f8[0x240 - 0x1f8];
 };
 
+// Packed form of EmGeDeviceContext::m_priority (the GE::Priority sort key).
 union EmCommandPriority {
     EmCommandPriority() {}
     unsigned int value;
@@ -132,6 +136,54 @@ public:
     void PushCommandPriority(EmCommandPriority priority);
     EmCommandPriority PopCommandPriority();
 
+    void ApplyZBufferState();
+    void ApplyStencilBufferState();
+    void ApplyStencilTestFunc();
+    void ApplyStencilOperation();
+    void SetBlendState(unsigned int index, GE::Blend blend);
+    void ApplyBlendState(unsigned int index);
+    void ApplyAlphaTestFunc();
+    void ApplyColorBufferMaskMrt(unsigned int index);
+    void SetViewport(const EmViewportRange& range);
+    void SetClipPlane(unsigned int index, const EmVector& plane);
+    void SetDepthBias(float bias, float slope_bias);
+    void SetInputLayout(GE::InputLayout* layout);
+    void SetVertexShader(const void* shader);
+    void SetPixelShader(const void* shader);
+    void SetTexture(unsigned int slot, const void* texture);
+    void SetVertexTexture(unsigned int slot, const void* texture);
+    void SetRenderTarget(unsigned int index, const void* target);
+    void SetVertexShaderConstantDirectF(unsigned int reg, const float* data, unsigned int count);
+    void SetPixelShaderConstantDirectF(unsigned int reg, const float* data, unsigned int count);
+    void SetPriority(EmCommandPriority priority);
+    EmCommandPriority GetPriority() const;
+    void SavePriority();
+    void LoadPriority();
+    void SetPriorityUserDepth(float depth, float near_z, float far_z);
+    void ResetContextState(unsigned int width, unsigned int height);
+    void CopyContext(const EmGeDeviceContext& src);
+    void Create();
+    void Release();
+    void BeginCommandBuffer();
+    void EndCommandBuffer();
+    void SetAlphaBlendPriority(EmPriorityScene scene, unsigned int sub);
+    void SetLowRezAlphaBlendPriority(EmPriorityScene scene, unsigned int sub);
+    void DrawPrimitive(EmPrimitiveType type, unsigned int start, unsigned int count);
+    void DrawPrimitiveDirect(EmPrimitiveType type, unsigned int count, const void* data, unsigned int stride);
+    void DrawPrimitiveUP(EmPrimitiveType type, unsigned int count, const void* data, unsigned int stride);
+    void DrawIndexedPrimitive(EmPrimitiveType type, unsigned int a, unsigned int b, unsigned int base_vertex,
+                              unsigned int d);
+    void DrawIndexedInstancedPrimitive(EmPrimitiveType type, unsigned int a, unsigned int b, unsigned int instances,
+                                       unsigned int base_vertex, unsigned int e);
+    void DrawIndexedPrimitiveDirect(EmPrimitiveType type, unsigned int vertex_count, unsigned int count,
+                                    const unsigned short* indices, const void* vertices, unsigned int stride);
+    void DrawIndexedPrimitiveUP(EmPrimitiveType type, unsigned int vertex_count, unsigned int count,
+                                const unsigned short* indices, const void* vertices, unsigned int stride);
+    void DrawInstancedIndirectPrimitive(EmPrimitiveType type, GE::GenericBuffer* args, unsigned int offset);
+    void DrawIndexedInstancedIndirectPrimitive(EmPrimitiveType type, GE::GenericBuffer* args, unsigned int offset);
+    void SetVertexBuffer(GE::VertexBuffer* buffer, unsigned int slot, unsigned int stride, unsigned int offset);
+    void SetIndexBuffer(GE::IndexBuffer* buffer);
+
     int m_zbuffer_enable;                  // 0x000
     int m_zwrite_enable;                   // 0x004
     unsigned int m_ztest_func;             // 0x008
@@ -152,7 +204,7 @@ public:
     EmViewportRange m_viewport;            // 0x07c
     const void* m_render_target[8];        // 0x098
     unsigned int m_priority[4];            // 0x0d8  scene, sub scene, pass, user
-    unsigned char m_unk0e8[0x10];
+    unsigned int m_saved_priority[4];      // 0x0e8  SavePriority/LoadPriority
     EmCommandPriority m_command_priority[32];  // 0x0f8
     unsigned int m_command_priority_depth;     // 0x178
     unsigned int m_system_sub_scene[15];       // 0x17c
@@ -266,6 +318,8 @@ public:
 
     unsigned char m_unk00[0x18];
     EmDrawContext** m_contexts;  // 0x18
+    unsigned int m_width;        // 0x20  GUESS: screen size
+    unsigned int m_height;       // 0x24
 };
 
 

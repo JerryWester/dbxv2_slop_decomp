@@ -99,6 +99,15 @@ public:
 };
 typedef CmdUnit CommandList;
 
+// Command unit owned by a device context (EmGeDeviceContext +0x3f8).
+class SharedCmdUnit : public CmdUnit {
+public:
+    XGCORE_API ErrorCode Create();
+    XGCORE_API void Release();
+
+    CmdUnit* m_unit;  // 0x08  deleted through its virtual destructor
+};
+
 struct IndexBufferCreationDesc {
     IndexBufferCreationDesc() : size(0), usage(0), format(0), data(nullptr) {}
 
