@@ -45,6 +45,11 @@ struct EmMatrix {
     EmVector& Row(int i) { return *reinterpret_cast<EmVector*>(&r[i]); }
 };
 
+// A rotation quaternion. Copies of it are plain movaps.
+struct EmQuat {
+    __m128 v;
+};
+
 // GUESS: EmVector arithmetic is written with operators.
 inline EmVector operator+(const EmVector& a, const EmVector& b) { EmVector r; r.v = _mm_add_ps(a.v, b.v); return r; }
 inline EmVector operator-(const EmVector& a, const EmVector& b) { EmVector r; r.v = _mm_sub_ps(a.v, b.v); return r; }
@@ -53,10 +58,12 @@ inline EmVector operator/(const EmVector& a, const EmVector& b) { EmVector r; r.
 
 class XGCORE_API EmMathConst {
 public:
+    static const EmVector& vZero;
     static const EmVector& vX;
     static const EmVector& vZ;
     static const EmVector& vOne;
     static const EmVector& vW;
+    static const EmQuat& qIdentity;
     static const EmMatrix mIdentity;
 };
 

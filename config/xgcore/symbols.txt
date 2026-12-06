@@ -1023,7 +1023,12 @@
 0x1800261c0 0x4 ?GetType@EmLight@Eva@XG@@QEBAHXZ kind=leaf  # exact (export)
 0x1800261d0 0x4 ?IsMirrored@AnimationSequencer@Eva@XG@@QEBAHXZ kind=leaf  # exact (export)
 0x1800261e0 0x14 ?GetCreateMode@EmVertexBufferQueue@Eva@XG@@QEAA?AW4EmVertexBufferCreateMode@23@XZ kind=leaf  # exact (export)
-0x180026200 0x58 ?GetModelGroupCount@EmObject@Eva@XG@@QEBAHXZ kind=leaf  # exact (export)
+0x180026200 0x4 ?GetModelGroupCount@EmObject@Eva@XG@@QEBAHXZ kind=leaf  # exact (export)
+0x180026210 0x7 sub_180026210 kind=leaf
+0x180026220 0xc sub_180026220 kind=leaf
+0x180026230 0x7 sub_180026230 kind=leaf
+0x180026240 0xb sub_180026240 kind=leaf
+0x180026250 0x8 sub_180026250 kind=leaf
 0x180026260 0x8 ?GetInternal@EmMaterialContainerList@Eva@XG@@QEBAPEAVInternal@123@XZ kind=leaf  # exact (export)
 0x180026270 0x5 ?Instantiate@IEmFileSystem@Eva@XG@@SAPEAV123@PEBDH0@Z kind=leaf  # exact (export)
 0x180026280 0x1e ?Initialize@IEmFileSystem@Eva@XG@@SAXPEBUEmFileSystemCaps@23@@Z kind=func  # exact
@@ -1743,7 +1748,7 @@
 0x18003c690 0x12 ?getBaseInverseMatrix@EmObject@Eva@XG@@IEBAPEAUEmMatrix@23@H@Z kind=leaf  # exact (export)
 0x18003c6b0 0x11 ?getBaseMatrix@EmObject@Eva@XG@@IEBAPEAUEmMatrix@23@H@Z kind=leaf  # exact (export)
 0x18003c6d0 0x21 ?CheckAssignMotion@EmObject@Eva@XG@@UEBAHH@Z kind=leaf  # exact (export)
-0x18003c700 0x77 ??_GEmObject@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
+0x18003c700 0x77 ??_EEmObject@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
 0x18003c780 0x4 ?IsLooped@AnimationSequencer@Eva@XG@@QEBAHXZ kind=leaf  # exact (export)
 0x18003c790 0xe ?DrawCompiled@EmObject@Eva@XG@@QEBAXPEAVEmDrawContext@23@PEBUEmObjectCompiledPair@23@W4DrawMode@EmObjectConfig@23@@Z kind=leaf  # exact (export)
 0x18003c7a0 0xe ?DrawCompiled@EmObject@Eva@XG@@QEBAXPEBUEmObjectCompiledPair@23@W4DrawMode@EmObjectConfig@23@@Z kind=leaf  # exact (export)
