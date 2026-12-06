@@ -48,7 +48,7 @@ struct EmResQueue {
     unsigned int m_head;      // 0x10
     unsigned int m_tail;      // 0x14
     int m_pow2;               // 0x18
-    unsigned char m_cs[0x28]; // 0x20 CRITICAL_SECTION
+    unsigned __int64 m_cs[5];  // 0x20 CRITICAL_SECTION
 };
 
 // Resources released by the game wait here until the GPU is done with them.

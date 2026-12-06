@@ -1723,7 +1723,7 @@
 0x18003bd20 0x77 sub_18003bd20 kind=func
 0x18003bda0 0x28 ?Instantiate@EmObject@Eva@XG@@SAPEAV123@PEBDH0PEBUEMO_HEADER@23@II@Z kind=func  # exact
 0x18003bdd0 0x93 ?GetInstance@EmObjectManager@Eva@XG@@SAPEAV123@XZ kind=func  # exact
-0x18003be70 0x86 ??_GEmObjectManager@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
+0x18003be70 0x86 ??_EEmObjectManager@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
 0x18003bf00 0x5 ?SetPrev@EmObjectShared@Eva@XG@@QEAAXPEAV123@@Z kind=leaf  # exact (export)
 0x18003bf10 0x5 ?SetNext@EmObjectShared@Eva@XG@@QEAAXPEAV123@@Z kind=leaf  # exact (export)
 0x18003bf20 0xa ?IsInitialized@EmDraw@Eva@XG@@QEBAHXZ kind=leaf  # exact (export)
