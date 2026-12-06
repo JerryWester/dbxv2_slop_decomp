@@ -54,6 +54,9 @@ inline void operator delete[](void* p) { xgHeapFree(p); }
 // call sites, with the noexcept terminate region MSVC adds around it).
 inline void operator delete(void* p) { XG::HeapFree(p); }
 inline void operator delete[](void* p) { XG::HeapFree(p); }
+// The STL frees through the sized form (std::_Deallocate); it also lands in
+// XG::HeapFree (vector destructors call __imp_?HeapFree directly).
+inline void operator delete(void* p, unsigned __int64) { XG::HeapFree(p); }
 #endif
 
 #define XG_SAFE_DELETE_ARRAY(p) do { if (p) { delete[] (p); (p) = nullptr; } } while (0)

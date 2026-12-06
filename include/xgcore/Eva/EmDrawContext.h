@@ -74,6 +74,14 @@ public:
     void ResetContextStateCommand();
 
     void GetZBufferState(int& enable, int& write) const;
+    void SetZBufferState(int enable, int write);
+    void SetZTestFunc(EmCmpType func);
+    void SetStencilBufferState(int enable);
+    void SetStencilTestFunc(int ref, EmCmpType func, unsigned int read_mask, unsigned int write_mask);
+    void SetStencilOperation(EmStencilOp fail, EmStencilOp zfail, EmStencilOp pass);
+    void SetColorBufferMask(unsigned int mask);
+    void SetColorBufferMaskMrt(unsigned int mask, unsigned int index);
+    void SetCullMode(EmCullMode mode);
     void GetZTestFunc(EmCmpType& func) const;
     void ApplyZTestFunc();
     void GetStencilBufferState(int& enable) const;

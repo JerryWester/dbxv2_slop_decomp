@@ -4,7 +4,7 @@
 
 namespace XG {
 namespace Game { namespace Common { class MainFrameCapture; } }
-namespace Eva { class EmDrawContext; }
+namespace Eva { class EmDrawContext; class EmTask; }
 namespace RenderPass {
 
 struct RenderTaskWork {
@@ -17,9 +17,18 @@ struct PostParam {
 };
 
 // Per-task render state. Only the fields used so far are named.
+// A task the render pass runs: function, name for the profiler, argument. GUESS names.
+struct TaskEntry {
+    void (*func)(Eva::EmTask& task);
+    const char* name;
+    int arg;
+};
+
 class State {
 public:
-    unsigned char m_unk000[0x320];
+    unsigned char m_unk000[0x300];
+    TaskEntry m_decal_task;             // 0x300  DecalManager::MakeDecalRenderPassTaskState
+    unsigned char m_unk318[0x8];
     Game::Common::MainFrameCapture* m_main_frame_capture;  // 0x320
 };
 

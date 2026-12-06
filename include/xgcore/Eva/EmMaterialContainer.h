@@ -77,6 +77,7 @@ public:
 
     int GetIndex(const char* name) const;
     const EmMaterial* GetMaterial(int index) const;
+    EmMaterial* GetMaterial(int index);
     int GetSize() const;
     EmMaterialPriority GetPriorityUser(int index) const;
     int IsValidVertexFormat() const;

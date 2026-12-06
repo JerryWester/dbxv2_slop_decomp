@@ -213,9 +213,23 @@ struct EmMaterialTechConfigInfo {
     unsigned char hash[0x10];   // 0x08
 };
 
+class EmMaterial;
+
+// Called by EmMaterial at the points named by EmMaterialCallbackId. Not
+// exported: every module that derives from it carries its own copy.
+class IEmMaterialCallbackFunctor {
+public:
+    virtual ~IEmMaterialCallbackFunctor() {}
+    virtual int vf01() const { return 0; }  // GUESS; folds with other `return 0` functions
+    virtual void Call(EmDrawContext* context, EmMaterial* material) = 0;  // GUESS name
+};
+
 class XGCORE_API EmMaterial {
 public:
     void Release();
+    EmContextParameter* GetContextParameter();
+    int RegisterCallback(EmMaterialCallbackId id, IEmMaterialCallbackFunctor* functor);
+    int UnregisterCallback(EmMaterialCallbackId id, IEmMaterialCallbackFunctor* functor);
     void ClearContextParameter();
     void CopyMaterialInfo(const EMM_MATERIAL_INFO* info);
     EmTechnique* GetTechnique();

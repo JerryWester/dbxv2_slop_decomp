@@ -158,6 +158,7 @@ public:
     void Calculate();
     void ResetCompiled();
     unsigned int GetCompiledCount() const;
+    void Draw(EmDrawContext* context, EmObjectConfig::DrawMode mode);
     void DrawCompiled(const EmObjectCompiled* compiled, EmObjectConfig::DrawMode mode) const;
     void DrawCompiled(EmDrawContext* context, const EmObjectCompiled* compiled, EmObjectConfig::DrawMode mode) const;
     void DrawCompiled(const EmObjectCompiledPair* pair, EmObjectConfig::DrawMode mode) const;

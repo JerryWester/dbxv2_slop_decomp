@@ -24,6 +24,7 @@ struct XGCORE_API EmFrustum {
     float fov_y;      // 0x24
 
     void Update();  // sub_180028500, GUESS
+    void SetPerspectiveLH(const EmMatrix& projection);
 
     void Setup(float fov, float asp, float n, float f) {
         fov_y = fov;

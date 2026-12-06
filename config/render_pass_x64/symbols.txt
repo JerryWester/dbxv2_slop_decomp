@@ -674,7 +674,7 @@
 0x1800241a0 0x5e ??4RenderSettingDesc@System@Common@Game@XG@@QEAAAEAU01234@$$QEAU01234@@Z kind=leaf  # exact (export)
 0x180024200 0x2c ??4RenderSettingDesc@System@Common@Game@XG@@QEAAAEAU01234@AEBU01234@@Z kind=leaf  # exact (export)
 0x180024230 0x9f XG::Game::Common::SceneMaskStencilApplyingMCbFunctor::vf02 kind=func  # guess
-0x1800242d0 0x6b XG::Game::Common::SceneMaskStencilResetMCbFunctor::vf02 kind=func  # guess
+0x1800242d0 0x6b ?Call@SceneMaskStencilResetMCbFunctor@Common@Game@XG@@UEAAXPEAVEmDrawContext@Eva@4@PEAVEmMaterial@64@@Z kind=func  # guess
 0x180024340 0x95 ??_GCanvasHelperBase@RenderPass@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1800243e0 0x31 ??_GIEmMaterialCallbackFunctor@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
 0x180024420 0x97 ?Add@?$CanvasHelper@W4RenderColorBufferId@Common@Game@XG@@W4RenderDepthBufferId@234@@RenderPass@XG@@QEAA?AW4EmResult@Eva@3@W4RenderColorBufferId@Common@Game@3@PEBDAEBUEmCanvasDesc@53@@Z kind=func  # exact
@@ -1352,9 +1352,9 @@
 0x18004b2c0 0x106 sub_18004b2c0 kind=func
 0x18004b3d0 0x544 ??0DecalManager@Common@Game@XG@@QEAA@XZ kind=func  # exact
 0x18004b920 0x78 ??1DecalManager@Common@Game@XG@@UEAA@XZ kind=func  # exact
-0x18004b9b0 0x51 XG::Game::Common::DecalZTestFuncSettingMCbFunctor::vf02 kind=func  # guess
-0x18004ba10 0x71 XG::Game::Common::SceneMaskStencilTestMCbFunctor::vf02 kind=func  # guess
-0x18004ba90 0x87 ??_GDecalManager@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
+0x18004b9b0 0x51 ?Call@DecalZTestFuncSettingMCbFunctor@Common@Game@XG@@UEAAXPEAVEmDrawContext@Eva@4@PEAVEmMaterial@64@@Z kind=func  # guess
+0x18004ba10 0x71 ?Call@SceneMaskStencilTestMCbFunctor@Common@Game@XG@@UEAAXPEAVEmDrawContext@Eva@4@PEAVEmMaterial@64@@Z kind=func  # guess
+0x18004ba90 0x87 ??_EDecalManager@Common@Game@XG@@UEAAPEAXI@Z kind=func  # guess
 0x18004bb30 0x31 ??_GDecalManagerLayoutFixer@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x18004bb70 0x5b ?BeginDrawCarvingDecal@DecalManager@Common@Game@XG@@QEAAXPEAVEmDrawContext@Eva@4@H@Z kind=func  # exact
 0x18004bbd0 0x9f ?CreateAddDecalControlUnit@DecalManager@Common@Game@XG@@QEAAHAEBUDCUParam@1234@@Z kind=func  # exact
@@ -1381,9 +1381,9 @@
 0x18004c843 0x22c frag_18004c843 kind=frag
 0x18004ca6f 0xc frag_18004ca6f kind=frag
 0x18004ca7b 0x1e frag_18004ca7b kind=frag
-0x18004caa0 0x118 sub_18004caa0 kind=func
+0x18004caa0 0x118 ?Reset@DecalMaterialRevertInfo@DecalManager@Common@Game@XG@@QEAAXXZ kind=func  # guess
 0x18004cbc0 0xf ?discardDrawableDCUList@DecalManager@Common@Game@XG@@AEAAXXZ kind=leaf  # exact (export)
-0x18004cbd0 0x3dd sub_18004cbd0 kind=func
+0x18004cbd0 0x3dd ?drawCarvingStencil@Common@Game@XG@@YAXPEAVEmDrawContext@Eva@3@PEAVEmObject@53@PEBUEmObjectCompiled@53@@Z kind=func  # guess
 0x18004cfb0 0x90 ?freeDCU@DecalManager@Common@Game@XG@@AEAAXH@Z kind=func  # exact
 0x18004d040 0x57 ?getDCU@DecalManager@Common@Game@XG@@AEAAPEAUDecalControlUnit@1234@H@Z kind=func  # exact
 0x18004d0a0 0x2e ?isAllowedToDraw@DecalManager@Common@Game@XG@@AEBAHH@Z kind=leaf  # exact (export)
