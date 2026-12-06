@@ -2982,7 +2982,7 @@
 0x180075120 0x45 XG::Eva::EmShaderDriverMemoryPool::vf05 kind=func  # guess
 0x1800751a0 0x9e sub_1800751a0 kind=func
 0x180075240 0xa1 sub_180075240 kind=func
-0x180075310 0x59 ?GetRotateAxisNormalize@EmSpriteTransform3D@Eva@XG@@QEBAAEBUEmVector@23@XZ kind=leaf  # exact (export)
+0x180075310 0x5 ?GetRotateAxisNormalize@EmSpriteTransform3D@Eva@XG@@QEBAAEBUEmVector@23@XZ kind=leaf  # exact (export)
 0x180075370 0x4c XG::Eva::EmShaderDriverMemoryPool::vf26 kind=func  # guess
 0x1800753c0 0x96 XG::Eva::EmShaderDriverMemoryPool::vf25 kind=func  # guess
 0x180075470 0x33 XG::Eva::EmShaderDriverMemoryPool::vf29 kind=func  # guess

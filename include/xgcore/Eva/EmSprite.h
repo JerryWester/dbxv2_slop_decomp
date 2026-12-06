@@ -349,5 +349,42 @@ public:
     Fix m_sort_z;                // 0x78
 };
 
+
+// Perspective transform for 2D sprites: translation, a rotation about an
+// arbitrary axis through a centre, and an eye position and field of view.
+// Field names are GUESSES from the setters.
+class XGCORE_API EmSpriteTransform3D {
+public:
+    void SetTranslate(float x, float y);
+    void SetTranslate(const EmVector& translate);
+    float GetTranslateX() const;
+    float GetTranslateY() const;
+    void SetRotateCenter(const EmVector& center);
+    void SetRotateAxis(float x, float y, float z);
+    void SetRotateAxis(const EmVector& axis);
+    const EmVector& GetRotateAxisNormalize() const;
+    void SetRotate(float rotate);
+    float GetRotate() const;
+    void SetEyePosition(float x, float y);
+    void SetEyePosition(const EmVector& eye);
+    float GetEyePositionY() const;
+    void SetFovy(float fovy);
+    float GetFovy() const;
+    void Calc();
+
+    unsigned char m_unk00[0x10];
+    float m_translate_x;        // 0x10
+    float m_translate_y;        // 0x14
+    float m_center_x;           // 0x18
+    float m_center_y;           // 0x1c
+    EmVector m_axis;            // 0x20
+    EmVector m_axis_normalize;  // 0x30
+    float m_rotate;             // 0x40
+    float m_eye_x;              // 0x44
+    float m_eye_y;              // 0x48
+    float m_fovy;               // 0x4c
+    EmMatrix m_matrix;          // 0x50
+};
+
 }  // namespace Eva
 }  // namespace XG
