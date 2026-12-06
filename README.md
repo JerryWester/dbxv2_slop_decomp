@@ -1,9 +1,13 @@
 # Xenoverse 2 decompilation (scaffold)
 
-Matching decompilation of Dragon Ball Xenoverse 2 (Steam, 1.26.01.0, build 360157):
+Matching decompilation of Dragon Ball Xenoverse 2, game version **1.27.00** (Steam):
 `DBXV2.exe`, `xgcore.dll` and `render_pass_x64.dll`. Third-party code (Havok,
 CRI, Crypto++, EOS, Steam, Iggy, Oodle) and the mod loaders (`xinput1_3.dll`,
 `winmm.dll`) are out of scope.
+
+The exe's file version resource reads 1.26.1.0 (build 360157, PE timestamp
+`0x6AAA4CB1`), but that is a stale resource: the build is the 1.27.00 release.
+Use the PE timestamp to check that your copy matches.
 
 No game files are in this repository. Bring your own copy.
 
