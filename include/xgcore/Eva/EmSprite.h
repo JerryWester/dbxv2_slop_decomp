@@ -282,5 +282,72 @@ public:
     int m_loop;             // 0x30
 };
 
+
+// Rectangle given as edges. GUESS: field names.
+struct EMS_RECT {
+    float left, top, right, bottom;
+};
+
+// One vertex as the sprite shaders read it (0x1c bytes).
+struct EmSpriteVertex {
+    EmSpriteVertex() {}
+    EmSpriteVertex(float x_, float y_, float z_, unsigned int color_, unsigned int fade_, float u_, float v_)
+        : x(x_), y(y_), z(z_), u(u_), v(v_) {
+        color.value = color_;
+        fade.value = fade_;
+    }
+    float x, y, z;     // 0x00
+    EmColor32 color;   // 0x0c
+    EmColor32 fade;    // 0x10
+    float u, v;        // 0x14
+};
+
+// A free quad: four vertices (0 top left, 1 top right, 2 bottom left,
+// 3 bottom right), a pivot and a sort depth. 0x80 bytes.
+class XGCORE_API EmSpritePolygon {
+public:
+    typedef Sfix<SfixPolicy64> Fix;
+
+    void SetDefaultValue();
+    void SetPosition(const EMS_RECT& rect);
+    void SetZ(float z);
+    void SetUV(const EMS_RECT& rect);
+    void SetColor(const EmColor& color);
+    void SetColor(const EmColor& c0, const EmColor& c1, const EmColor& c2, const EmColor& c3);
+    void SetColor(const EmColor32& color);
+    void SetColor(const EmColor32& c0, const EmColor32& c1, const EmColor32& c2, const EmColor32& c3);
+    void SetFade(const EmColor& fade);
+    void SetFade(const EmColor32& fade);
+    void SetCenter();
+    void SetCenter(float x, float y);
+    float GetCenterX() const;
+    float GetCenterY() const;
+    void SetSortZ();
+    void SetSortZ(float z);
+    Fix GetSortZ() const;
+    int IsBackFace() const;
+
+    void TranslateX(float x);
+    void TranslateY(float y);
+    void TranslateZ(float z);
+    void Translate(float x, float y, float z);
+    void ScaleX(float x);
+    void ScaleY(float y);
+    void Scale(float x, float y);
+    void Rotate(float angle);
+    void SkewX(float angle);
+    void SkewY(float angle);
+
+    void Write(EmSpriteVertex* dst) const;
+    void Draw(EmDrawContext* context) const;
+    void DrawFrame(EmDrawContext* context) const;
+    void DrawCenter(EmDrawContext* context) const;
+
+    EmSpriteVertex m_vertex[4];  // 0x00
+    float m_center_x;            // 0x70
+    float m_center_y;            // 0x74
+    Fix m_sort_z;                // 0x78
+};
+
 }  // namespace Eva
 }  // namespace XG
