@@ -30,6 +30,7 @@ class EmVertexBuffer;
 class EmGenericBuffer;
 class EmConstantBuffer;
 class EmSampler;
+class EmCanvas;
 
 // Pointer ring guarded by a critical section; every instantiation's Push folds
 // to sub_1800177d0.
@@ -55,7 +56,8 @@ struct EmResBuffer {
     EmResQueue<EmIndexBuffer> m_index_buffers;    // 0xd8
     EmResQueue<EmConstantBuffer> m_constant_buffers;  // 0x120
     EmResQueue<EmGenericBuffer> m_generic_buffers;  // 0x168
-    unsigned char m_unk1b0[0x240 - 0x1b0];
+    EmResQueue<EmCanvas> m_canvases;               // 0x1b0
+    unsigned char m_unk1f8[0x240 - 0x1f8];
 };
 
 union EmCommandPriority {
@@ -304,11 +306,8 @@ public:
     unsigned int m_user_start;             // 0x1c
 };
 
-class XGCORE_API EmCanvasPortfolio {
-public:
-    static EmCanvasPortfolio* GetInstance();
-    void SetRenderTarget(EmDrawContext* context, unsigned int index, unsigned int handle) const;
-};
-
 }  // namespace Eva
 }  // namespace XG
+
+#include "Eva/EmCanvas.h"
+
