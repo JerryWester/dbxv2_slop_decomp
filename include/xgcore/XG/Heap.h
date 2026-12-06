@@ -3,6 +3,9 @@
 
 namespace XG {
 XGCORE_API void* HeapAlloc(unsigned __int64 size);
+// GUESS: (name, line, file, size, align); render_pass's operator new passes (0, 0, 0, size, 16).
+XGCORE_API void* HeapAlloc(const char* name, int line, const char* file, unsigned __int64 size,
+                           unsigned __int64 align);
 XGCORE_API void HeapFree(void* p);
 }  // namespace XG
 
@@ -50,6 +53,10 @@ __forceinline void operator delete[](void* p, XgAlignedTag, unsigned __int64) { 
 inline void operator delete(void* p) { xgHeapFree(p); }
 inline void operator delete[](void* p) { xgHeapFree(p); }
 #else
+// render_pass replaces the global operator new: std::_Allocate (sub_180017ff0)
+// calls XG::HeapAlloc(nullptr, 0, nullptr, size, 16) directly.
+#pragma warning(disable : 4595)
+inline void* operator new(unsigned __int64 size) { return XG::HeapAlloc(nullptr, 0, nullptr, size, 16); }
 // render_pass routes plain delete[] straight to XG::HeapFree (inlined at the
 // call sites, with the noexcept terminate region MSVC adds around it).
 inline void operator delete(void* p) { XG::HeapFree(p); }
