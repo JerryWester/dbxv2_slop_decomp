@@ -107,7 +107,7 @@ void TransposeMatrix(EmMatrix* dst, const EmMatrix* src);
 // Matrix helpers, out of line in the original. GUESS: names.
 void TranslateMatrix(EmMatrix* dst, const EmMatrix* src, float x, float y, float z);  // sub_180081600
 void RotationAxisMatrix(EmMatrix* dst, const EmVector* axis, float s, float c);      // sub_18003c140
-void MultiplyMatrix(EmMatrix* dst, const EmMatrix* src);                             // sub_18000f8e0
+EmMatrix* MultiplyMatrix(EmMatrix* dst, const EmMatrix* src);                          // sub_18000f8e0
 
 }  // namespace Eva
 }  // namespace XG
