@@ -6,32 +6,10 @@
 #include <utility>
 #include <vector>
 #include "XG/Api.h"
+#include "DynToon/DynToonCluster.h"
 
 namespace XG {
 namespace DynToon {
-
-// Minimal: DynToonBlock and DynToonCluster are their own units.
-class RENDERPASS_API DynToonBlock {
-public:
-    DynToonBlock();
-    ~DynToonBlock();
-    static void EstimateBlockSize(unsigned int* width, unsigned int* height, unsigned int a, unsigned int b);
-
-private:
-    unsigned char m_lines[0x60];  // DynToonLine[4]
-};
-
-class RENDERPASS_API DynToonCluster {
-public:
-    static const unsigned int NUM_OF_TOON_BLOCKS = 8;
-
-    DynToonCluster() {}
-    ~DynToonCluster() {}
-    static void EstimateClusterSize(unsigned int* width, unsigned int* height, unsigned int a, unsigned int b);
-
-private:
-    DynToonBlock m_blocks[NUM_OF_TOON_BLOCKS];
-};
 
 class RENDERPASS_API DynToonContainer {
 public:
