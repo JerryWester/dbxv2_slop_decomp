@@ -58,6 +58,9 @@ public:
     void ClearRWGenericBufferFloat(GenericBuffer* buffer, GenericBufferType type, const float values[4]);
     void CopyStructureCount(GenericBuffer* dst, unsigned int offset, GenericBuffer* src);
 
+    void SetViewport(unsigned int x, unsigned int y, unsigned int width, unsigned int height, float min_z,
+                     float max_z);
+    void SetClipPlane(unsigned int index, const Vector4* plane);
     void SetColorWrite(unsigned int index, unsigned int mask);
     void SetDepthTest(int enable);
     void SetDepthWrite(int enable);
