@@ -7,10 +7,15 @@ namespace XG {
 namespace DynToon {
 class DynToonRUController;
 class DynToonContainer;
+class DynToonCustomColor;
+class IDynToonRenderingUnit;
 
 class RENDERPASS_API DynToonRendererInterface : public Singleton<DynToonRendererInterface> {
 public:
     int PrepareToonRenderingUnit(DynToonRUController* controller, DynToonContainer* container);
+    void FreeTRU(IDynToonRenderingUnit* tru);
+    DynToonCustomColor* AllocCustomColor();
+    void FreeCustomColor(DynToonCustomColor* custom_color);
 };
 
 }  // namespace DynToon

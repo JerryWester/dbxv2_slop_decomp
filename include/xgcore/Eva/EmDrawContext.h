@@ -24,6 +24,9 @@ enum EmSystemPrioritySubSceneId { };
 enum EmPrimitiveType { };
 
 struct EmViewportRange {
+    // Not a POD: render_pass draws with a viewport on the stack and no /GS
+    // cookie, which cl adds for a POD struct whose address is taken.
+    EmViewportRange() {}
     unsigned int x, y, width, height;
     float min_z, max_z;
 };
