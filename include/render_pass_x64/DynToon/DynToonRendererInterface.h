@@ -44,6 +44,7 @@ public:
     void Initialize(const InitConfig& config);
     void Finalize();
     int IsInitialized() const { return m_initialized; }
+    void OnLostDevice();
     void OnResetDevice();
 
     void MakeDynToonCanvasDesc(int first, int last, std::vector<std::pair<int, Eva::EmCanvasDesc> >& descs);

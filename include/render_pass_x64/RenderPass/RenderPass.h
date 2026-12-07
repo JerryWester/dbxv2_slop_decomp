@@ -4,7 +4,7 @@
 
 namespace XG {
 namespace Game { namespace Common { class MainFrameCapture; class SceneColorPaletteManager; } }
-namespace Eva { class EmDrawContext; class EmTask; }
+namespace Eva { class EmDrawContext; class EmTask; class IEmTaskSystem; }
 namespace RenderPass {
 
 struct RenderTaskWork {
@@ -128,6 +128,94 @@ public:
 
 // GUESS: values are not named yet.
 enum SubScenePriority { };
+
+// A canvas the render pass created. GUESS: only the handle is known.
+class RENDERPASS_API CanvasInfo {
+public:
+    CanvasInfo();
+    unsigned char m_unk00[0x20];
+    unsigned int m_handle;              // 0x20 EmCanvasPortfolio handle
+};
+
+// The canvases of the render pass by color and depth buffer id.
+class RENDERPASS_API CanvasInfoList {
+public:
+    ~CanvasInfoList();
+    CanvasInfo* GetColorBufferInfo(unsigned int id);
+    CanvasInfo* GetDepthBufferInfo(unsigned int id);
+};
+
+class RENDERPASS_API CanvasHelperBase {
+public:
+    virtual ~CanvasHelperBase();
+    CanvasInfoList* GetCanvasInfoList();
+
+    CanvasInfoList m_list;              // 0x08
+};
+
+// GUESS: name. The render pass's canvas helper (a CanvasHelper of the game's
+// color and depth buffer ids).
+extern CanvasHelperBase g_canvas_helper;
+
+// GUESS: names. The handle of a canvas, -1 when it was not created.
+inline unsigned int GetColorBufferHandle(unsigned int id) {
+    CanvasInfo* info = g_canvas_helper.m_list.GetColorBufferInfo(id);
+    return info ? info->m_handle : 0xffffffff;
+}
+inline unsigned int GetDepthBufferHandle(unsigned int id) {
+    CanvasInfo* info = g_canvas_helper.m_list.GetDepthBufferInfo(id);
+    return info ? info->m_handle : 0xffffffff;
+}
+
+// Not exported. GUESS: names and what they do.
+void Initialize();                                                  // creates the task state pool
+void Finalize();
+void ClearTaskStates();
+void Start(Eva::IEmTaskSystem* task_system, unsigned int a, unsigned int b, unsigned int c);
+void Stop(Eva::IEmTaskSystem* task_system);
+void BeginFrame(Eva::EmDrawContext* context, unsigned int arg);
+void EndFrame(Eva::EmDrawContext* context);
+void DestroySamplers();
+CanvasHelperBase* GetCanvasHelper();
+void SetCanvasHelper(CanvasHelperBase* helper);
+void CreateCanvases(int config);
+void MakeCommonTaskStates();
+void MakeSceneTaskStates(unsigned int screen_num);
+void MakePostTaskStates(unsigned int screen_num);
+void MakeMenuTaskStates(unsigned int screen_num);
+
+// A sampler the render pass creates at Start. GUESS: names.
+struct SamplerSetting {
+    unsigned int address_u;
+    unsigned int address_v;
+    unsigned int filter_min;
+    unsigned int filter_mag;
+    unsigned int filter_mip;
+};
+extern SamplerSetting g_sampler_settings[4];
+
+// GUESS: names; the constructor is out of line. Its fields are not arrays:
+// callers keep it on the stack without a /GS cookie.
+struct SamplerDesc {
+    SamplerDesc(unsigned int address_u, unsigned int address_v, unsigned int filter_min, unsigned int filter_mag,
+                unsigned int filter_mip);
+    unsigned int unk00;
+    unsigned int unk04;
+    unsigned int unk08;
+    unsigned int unk0c;
+    unsigned int unk10;
+    unsigned int unk14;
+    unsigned int unk18;
+    unsigned int unk1c;
+    unsigned int unk20;
+    unsigned int unk24;
+    unsigned int unk28;
+    unsigned int unk2c;
+    unsigned int unk30;
+    unsigned int unk34;
+};
+void ClearSamplerSettings();
+void AddSampler(const SamplerDesc& desc);
 
 // Index of a render pass technique (see GetTechIndex). Values are not named yet.
 enum RenderTechniqueId { };

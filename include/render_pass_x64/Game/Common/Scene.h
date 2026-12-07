@@ -27,7 +27,11 @@ struct DfdAaParam {
     int enable;
     float v0, v1, v2, v3;  // GUESS: the depth-of-field auto adjustment values, not named yet
 };
-struct ScreenDivisionParam { unsigned int x, y; };
+// GUESS: names. GameRenderPass asks for it with num 1 and a vertical line.
+struct ScreenDivisionParam {
+    unsigned int num;  // screens
+    float angle;       // of the dividing line, in radians
+};
 struct CharaSubBufferDrawLegacyParam { int v[3]; };
 struct EffectEdgeCommonParam { float v[8]; };
 struct EffectEdgeParam { int type; float v[5]; };
@@ -167,6 +171,8 @@ public:
     void SetScreenDivision(const ScreenDivisionParam& param);
     void GetScreenDivision(ScreenDivisionParam& param) const;
     unsigned int GetSceneParameterId() const;
+    void ChangeSceneParameter(const unsigned int& id);
+    void ApplySystemTimeShaderConstant(Eva::EmDrawContext* context);
 
     void SetAmbOclColor(const Eva::EmVector& color);
     void GetBGLightRotDir(Eva::EmVector& dir) const;

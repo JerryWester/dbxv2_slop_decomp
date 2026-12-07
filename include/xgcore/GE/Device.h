@@ -150,6 +150,12 @@ struct EngineContext {
     ID3D11DeviceContext* context;  // 0x08
 };
 
+// GUESS: names. What the engine was created with (Engine vtable slot 10).
+struct EngineDesc {
+    unsigned char unk00[0x20];
+    int depth_texture;  // 0x20 1: the main depth buffer can be read as a texture
+};
+
 class XGCORE_API Engine {
 public:
 #ifdef XGCORE_EXPORTS
@@ -165,7 +171,8 @@ public:
     virtual void vf01() = 0; virtual void vf02() = 0; virtual void vf03() = 0;
     virtual void vf04() = 0; virtual void vf05() = 0; virtual void vf06() = 0;
     virtual void vf07() = 0; virtual void vf08() = 0; virtual void vf09() = 0;
-    virtual void vf10() = 0; virtual void vf11() = 0; virtual void vf12() = 0;
+    virtual const EngineDesc* GetDesc() = 0;  // [10] GUESS name
+    virtual void vf11() = 0; virtual void vf12() = 0;
     virtual void vf13() = 0; virtual void vf14() = 0; virtual void vf15() = 0;
     virtual void vf16() = 0; virtual void vf17() = 0; virtual void vf18() = 0;
     virtual void vf19() = 0;

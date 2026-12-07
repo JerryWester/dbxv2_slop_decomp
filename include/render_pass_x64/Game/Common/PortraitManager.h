@@ -222,6 +222,8 @@ public:
     void Initialize(const PortraitInitConfig& config);
     void Finalize();
     int IsInitialized() const { return m_initialized; }
+    void OnLostDevice();
+    void OnResetDevice();
     void MakePortraitCanvasDesc(std::vector<std::pair<int, Eva::EmCanvasDesc> >& descs, const PortraitCanvasDesc& desc);
 
     unsigned int CreatePortraitUnit(unsigned int type);

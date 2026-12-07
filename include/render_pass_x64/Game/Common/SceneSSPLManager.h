@@ -79,10 +79,7 @@ public:
 
     void Initialize();
     void Finalize();
-    int IsInitialized() const {
-        MonitorLock lock(m_monitor);
-        return m_initialized;
-    }
+    int IsInitialized() const;  // inline in SceneSSPLManager.cpp, called elsewhere
     void MakeSSPLRenderPassTaskState(const SSPLRenderPassDesc& desc);
 
     int CreateAddLightSource();

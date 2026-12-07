@@ -19,7 +19,7 @@ struct EmTaskData {
 class XGCORE_API IEmTaskSystem {
 public:
     virtual ~IEmTaskSystem();
-    virtual void vf01();
+    virtual void Uninstantiate();  // [1] GUESS name
     virtual void vf02();
     virtual void ReleaseTask(EmTask& task);                                // [3]
     virtual void vf04();
@@ -39,6 +39,11 @@ public:
     virtual void vf18();
     virtual void vf19();
     virtual void SetDelay(EmTask& task, short delay, int flag);            // [20]
+    virtual void vf21();
+    virtual void vf22();
+    virtual void Flush();  // [23] GUESS name: waits for the queued tasks
+
+    static IEmTaskSystem* Instantiate(const char* name, int line, const char* file, const void* desc);
 
     void CancelDelay(EmTask& task, int flag);
 
