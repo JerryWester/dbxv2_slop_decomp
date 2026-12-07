@@ -9,10 +9,14 @@ class DynToonRUController;
 class DynToonContainer;
 class DynToonCustomColor;
 class IDynToonRenderingUnit;
+}  // namespace DynToon
+namespace Eva { class EmTextureContainer; }
+namespace DynToon {
 
 class RENDERPASS_API DynToonRendererInterface : public Singleton<DynToonRendererInterface> {
 public:
     int PrepareToonRenderingUnit(DynToonRUController* controller, DynToonContainer* container);
+    int PrepareToonRenderingUnit(DynToonRUController* controller, Eva::EmTextureContainer* container, int simplified);
     void FreeTRU(IDynToonRenderingUnit* tru);
     unsigned int AllocToonCanvas();
     void FreeToonCanvas(unsigned int canvas);
