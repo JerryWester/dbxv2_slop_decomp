@@ -28,37 +28,31 @@ public:
         m_emission_seed = 0;
     }
 
-    const Vector4& GetBasePosition() const { return m_base_position; }
-    void SetBasePosition(const Vector4& position) { m_base_position = position; }
-    const Vector4& GetEmissionPosition() const { return m_emission_position; }
-    void SetEmissionPosition(const Vector4& position) { m_emission_position = position; }
-    float GetEmissionRadius() const { return m_emission_radius; }
-    void SetEmissionRadius(float radius) { m_emission_radius = radius; }
-    const Vector4& GetEmissionArea() const { return m_emission_area; }
-    void SetEmissionArea(const Vector4& area) { m_emission_area = area; }
-    float GetEmissionDirRange() const { return m_emission_dir_range; }
-    void SetEmissionDirRange(float range) { m_emission_dir_range = range; }
-    const Vector4& GetInitialVelocity() const { return m_initial_velocity; }
-    void SetInitialVelocity(const Vector4& velocity) { m_initial_velocity = velocity; }
-    float GetEmissionNumPerSec() const { return m_emission_num_per_sec; }
-    void SetEmissionNumPerSec(float num) {
-        m_emission_num_per_sec = num;
-        m_timer = 0.0f;
-    }
-    unsigned int GetEmissionNum() const { return m_emission_num; }
-    unsigned int GetEmissionRandomSeed() const { return m_emission_seed; }
-    float GetLifetimeSec() const { return m_lifetime_sec; }
-    void SetLifetimeSec(float sec) { m_lifetime_sec = sec; }
-    const Eva::EmColor32& GetColor() { return m_color; }
-    void SetColor(const Eva::EmColor32& color, float glare_coeff) {
-        m_color = color;
-        m_glare_color_coeff = glare_coeff;
-    }
-    float GetGlareColorCoeff() const { return m_glare_color_coeff; }
-    float GetSize() const { return m_size; }
-    void SetSize(float size) { m_size = size; }
-    float GetResistance() const { return m_resistance; }
-    void SetResistance(float resistance) { m_resistance = resistance; }
+    const Vector4& GetBasePosition() const;
+    void SetBasePosition(const Vector4& position);
+    const Vector4& GetEmissionPosition() const;
+    void SetEmissionPosition(const Vector4& position);
+    float GetEmissionRadius() const;
+    void SetEmissionRadius(float radius);
+    const Vector4& GetEmissionArea() const;
+    void SetEmissionArea(const Vector4& area);
+    float GetEmissionDirRange() const;
+    void SetEmissionDirRange(float range);
+    const Vector4& GetInitialVelocity() const;
+    void SetInitialVelocity(const Vector4& velocity);
+    float GetEmissionNumPerSec() const;
+    void SetEmissionNumPerSec(float num);
+    unsigned int GetEmissionNum() const;
+    unsigned int GetEmissionRandomSeed() const;
+    float GetLifetimeSec() const;
+    void SetLifetimeSec(float sec);
+    const Eva::EmColor32& GetColor();
+    void SetColor(const Eva::EmColor32& color, float glare_coeff);
+    float GetGlareColorCoeff() const;
+    float GetSize() const;
+    void SetSize(float size);
+    float GetResistance() const;
+    void SetResistance(float resistance);
 
 private:
     Eva::EmRandom m_random;           // 0x00
@@ -115,43 +109,25 @@ public:
 
     void Update(float elapsed);
     void ResetState();
-    void ClearParam() {
-        const Vector4 zero = {0.0f, 0.0f, 0.0f, 0.0f};
-        const Vector4 one = {1.0f, 1.0f, 1.0f, 0.0f};
-        SetFlowVelocity(0.0f);
-        SetFlowAttenuation(0.0f, 0.0f);
-        SetGravity(zero);
-        SetCurlParameter(one, zero, 0, 0, 0.0f);
-        SetRenderParamVS(0, zero);
-        SetRenderParamVS(1, zero);
-    }
+    void ClearParam();
 
-    float GetElapsedTime() const { return m_elapsed_time; }
-    float GetFlowVelocity() const { return m_flow_velocity; }
-    void SetFlowVelocity(float velocity) { m_flow_velocity = velocity; }
-    float GetFlowAttenuationStart() const { return m_flow_attenuation_start; }
-    float GetFlowAttenuationEnd() const { return m_flow_attenuation_end; }
-    void SetFlowAttenuation(float start, float end) {
-        m_flow_attenuation_start = start;
-        m_flow_attenuation_end = end;
-    }
-    const Vector4& GetGravity() const { return m_gravity; }
-    void SetGravity(const Vector4& gravity) { m_gravity = gravity; }
-    const Vector4& GetCurlScale() const { return m_curl_scale; }
-    const Vector4& GetCurlOffset() const { return m_curl_offset; }
-    unsigned short GetCurlOctaves() const { return m_curl_octaves; }
-    unsigned short GetCurlWavelength() const { return m_curl_wavelength; }
-    float GetCurlPersistence() const { return m_curl_persistence; }
+    float GetElapsedTime() const;
+    float GetFlowVelocity() const;
+    void SetFlowVelocity(float velocity);
+    float GetFlowAttenuationStart() const;
+    float GetFlowAttenuationEnd() const;
+    void SetFlowAttenuation(float start, float end);
+    const Vector4& GetGravity() const;
+    void SetGravity(const Vector4& gravity);
+    const Vector4& GetCurlScale() const;
+    const Vector4& GetCurlOffset() const;
+    unsigned short GetCurlOctaves() const;
+    unsigned short GetCurlWavelength() const;
+    float GetCurlPersistence() const;
     void SetCurlParameter(const Vector4& scale, const Vector4& offset, unsigned short octaves,
-                          unsigned short wavelength, float persistence) {
-        m_curl_scale = scale;
-        m_curl_offset = offset;
-        m_curl_persistence = persistence;
-        m_curl_octaves = octaves;
-        m_curl_wavelength = wavelength;
-    }
-    const Vector4& GetRenderParamVS(unsigned int index) const { return m_render_param_vs[index]; }
-    void SetRenderParamVS(unsigned int index, const Vector4& param) { m_render_param_vs[index] = param; }
+                          unsigned short wavelength, float persistence);
+    const Vector4& GetRenderParamVS(unsigned int index) const;
+    void SetRenderParamVS(unsigned int index, const Vector4& param);
 
 private:
     unsigned __int64 allocEmitterHandle() {
@@ -184,7 +160,7 @@ private:
     float m_flow_attenuation_start;                     // 0x024
     float m_flow_attenuation_end;                       // 0x028
     int m_pad2c;
-    Vector4 m_gravity;                                  // 0x030
+    __declspec(align(16)) Vector4 m_gravity;                       // 0x030
     Vector4 m_curl_scale;                               // 0x040
     Vector4 m_curl_offset;                              // 0x050
     unsigned short m_curl_octaves;                      // 0x060
