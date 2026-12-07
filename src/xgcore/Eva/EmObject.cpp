@@ -616,9 +616,9 @@ void EmObject::Draw(EmDrawContext* context, EmObjectConfig::DrawMode mode) {
 }
 
 void EmObject::drawContextNorm(EmDrawContext* context, const EmObjectCompiledPair* pair) const {
-    if (pair->first->palette_enable && (context->m_flags & 8)) {
-        EmFrustum frustum = context->m_culling_frustum;
-        EmMatrix view = context->m_culling_matrix;
+    if (pair->first->palette_enable && (context->m_state.m_flags & 8)) {
+        EmFrustum frustum = context->m_state.m_culling_frustum;
+        EmMatrix view = context->m_state.m_culling_matrix;
 
         EMG_BOUNDING bounding;
         bounding.box.type = 0;
@@ -653,11 +653,11 @@ void EmObject::drawContextNorm(EmDrawContext* context, const EmObjectCompiledPai
 void EmObject::drawContextSm20(EmDrawContext* context, const EmObjectCompiledPair* pair) const {
     EmTechniqueContainer* techniques = EmTechniqueContainer::GetInstance();
     techniques->m_techniques[techniques->GetIndex(kSm20Technique)]->ApplyTechnique(context);
-    unsigned int flags = context->m_flags;
+    unsigned int flags = context->m_state.m_flags;
     int blend = (flags >> 1) & 1;
-    if (blend) context->m_flags = flags & ~2u;
+    if (blend) context->m_state.m_flags = flags & ~2u;
     drawContextNorm(EmDraw::GetInstance()->m_contexts[0], pair);
-    if (blend) context->m_flags |= 2;
+    if (blend) context->m_state.m_flags |= 2;
 }
 
 // ---------------------------------------------------------------------------

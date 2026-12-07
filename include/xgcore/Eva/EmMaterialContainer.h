@@ -90,5 +90,20 @@ public:
     Impl* m_impl;  // 0x08
 };
 
+class EmTechniqueContainer;
+
+// The engine's shared material container (common materials by name).
+class XGCORE_API EmCommonMaterial {
+public:
+    static EmMaterialContainer* GetInstance();
+    static void Initialize();
+    static EmResult Create(EmTechniqueContainer* techniques);
+    static void Finalize();
+
+private:
+    friend class EmDrawContext;
+    static EmMaterialContainer* s_pMC;
+};
+
 }  // namespace Eva
 }  // namespace XG
