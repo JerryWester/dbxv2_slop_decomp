@@ -1,4 +1,6 @@
 #pragma once
+#pragma push_macro("max")
+#undef max
 #include <string.h>
 #include "XG/Api.h"
 #include "XG/ErrorCode.h"
@@ -102,3 +104,5 @@ private:
 }  // namespace Common
 }  // namespace Game
 }  // namespace XG
+
+#pragma pop_macro("max")

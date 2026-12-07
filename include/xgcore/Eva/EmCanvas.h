@@ -20,6 +20,7 @@ enum EmCanvasModeId {};
 
 // Creation parameters of a canvas (render target, depth buffer or RW texture).
 struct EmCanvasDesc {
+    EmCanvasDesc() {}
     EmCanvasUsageId usage;           // 0x00
     EmCanvasFormatId format;         // 0x04
     int size_mode;                   // 0x08  0: width/height, -1: screen times the portfolio scale, n: screen >> (n - 1)

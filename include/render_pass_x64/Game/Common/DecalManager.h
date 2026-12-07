@@ -95,6 +95,7 @@ void* user0;           // 0x10
 
     void Initialize(const InitConfig& config);
     void Finalize();
+    int IsInitialized() const { return m_initialized; }
     void MakeDecalRenderPassTaskState(const DecalRenderPassDesc& desc);
 
     int CreateAddDecalControlUnit(const DCUParam& param);

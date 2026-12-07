@@ -20,6 +20,11 @@ using namespace Eva;
 
 const int SceneSSPLManager::SSPLS_ID_NONE;
 const int SceneSSPLManager::SSPLS_ID_NUM;
+
+inline int SceneSSPLManager::IsInitialized() const {
+    MonitorLock lock(m_monitor);
+    return m_initialized;
+}
 const int SceneSSPLManager::SSPL_SOURCE_RENDER_NUM_MAX;
 
 // A unit cube, drawn once per light in the instanced attenuation mode.

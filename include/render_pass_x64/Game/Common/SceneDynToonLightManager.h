@@ -23,6 +23,7 @@ namespace Common {
 class RENDERPASS_API SceneDynToonLightManager : public Singleton<SceneDynToonLightManager> {
 public:
     struct InitParam {
+        InitParam() : num(8) {}
         int num;
     };
 
@@ -55,6 +56,7 @@ public:
 
     void Initialize(const InitParam& param);
     void Finalize();
+    int IsInitialized() const { return m_initialized; }
 
     int CreateAddLightSourceBasicFromDyt(const void* dyt, int size);
     int CreateAddLightSourceBasicFromDynTC(DynToon::DynToonContainer* container);
