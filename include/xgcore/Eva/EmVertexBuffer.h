@@ -84,6 +84,7 @@ public:
 
 private:
     friend class EmMeshGroup;
+    friend class EmDraw;
     static EmVertexBufferMemoryPool* m_pInstance;
 };
 

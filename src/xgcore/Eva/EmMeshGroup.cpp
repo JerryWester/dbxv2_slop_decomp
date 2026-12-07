@@ -179,10 +179,10 @@ void EmMeshGroup::AssignMaterial(EmMaterialContainer* container) {
 
 // No /GS cookie in the original (LTCG); safebuffers stands in for that.
 __declspec(safebuffers) void EmMeshGroup::Draw(EmDrawContext* context, const EmObjectCompiledPair* pair) {
-    if (!pair->first->GetPaletteMatrixEnable() && (context->m_flags & EmDrawContext::FLAG_FRUSTUM_CULLING)) {
+    if (!pair->first->GetPaletteMatrixEnable() && (context->m_state.m_flags & EmDrawContext::FLAG_FRUSTUM_CULLING)) {
         const EMG_BOUNDING* bounding = reinterpret_cast<const EMG_BOUNDING*>(m_shared->info);
-        EmFrustum frustum = context->m_culling_frustum;
-        EmMatrix view = context->m_culling_matrix;
+        EmFrustum frustum = context->m_state.m_culling_frustum;
+        EmMatrix view = context->m_state.m_culling_matrix;
         EmMatrix world = context->m_shader_context.m_world;
         EmVector out;
         if (!emCalcViewFrustumCulling(&out, &world, &view, &frustum, bounding)) return;
@@ -194,12 +194,12 @@ __declspec(safebuffers) void EmMeshGroup::Draw(EmDrawContext* context, const EmO
 void EmMeshGroup::DrawMesh(EmDrawContext* context, const EmObjectCompiledPair* pair, int index) {
     const EmObjectCompiled* current = pair->first;
     const EmObjectCompiled* previous = pair->second;
-    EmMaterialContainer* container = context->m_material_container;
-    EmTextureContainer* textures = context->m_texture_container;
+    EmMaterialContainer* container = context->m_state.m_material_container;
+    EmTextureContainer* textures = context->m_state.m_texture_container;
     const EMG_MESH* mesh = m_shared->GetMesh(index);
     EmMaterial* material = 0;
     unsigned int result = 0;
-    if (container && (context->m_flags & EmDrawContext::FLAG_MATERIAL)) {
+    if (container && (context->m_state.m_flags & EmDrawContext::FLAG_MATERIAL)) {
         int material_index = m_material_indices[index];
         material = getMaterial(container, material_index);
         if (material) {
@@ -223,7 +223,7 @@ void EmMeshGroup::DrawMesh(EmDrawContext* context, const EmObjectCompiledPair* p
                     shader.m_material_anim_uv[2] = value.flags & 0x40 ? value.uv_offset[2] : EmMathConst::vZero;
                     shader.m_material_anim_uv[3] = value.flags & 0x80 ? value.uv_offset[3] : EmMathConst::vZero;
                 } else {
-                    context->m_material_animation_channel = 0;
+                    context->m_state.m_material_animation_channel = 0;
                 }
             }
             material->ApplyMaterial(context, 3);
@@ -238,9 +238,9 @@ void EmMeshGroup::DrawMesh(EmDrawContext* context, const EmObjectCompiledPair* p
         context->ApplyCommonMaterial(3);
     }
 
-    if ((context->m_flags & EmDrawContext::FLAG_TEXTURE) && textures)
+    if ((context->m_state.m_flags & EmDrawContext::FLAG_TEXTURE) && textures)
         SetTexture(context, mesh->texture_index, material, m_samplers[index]);
-    if (context->m_flags & EmDrawContext::FLAG_SHADOW_MAP_TEXTURE) context->ApplyShadowMapTexture();
+    if (context->m_state.m_flags & EmDrawContext::FLAG_SHADOW_MAP_TEXTURE) context->ApplyShadowMapTexture();
 
     context->m_ge_device_context.SetInputLayout(
         EmVsDeclContainer::GetInstance()->m_decls[m_shared->m_vs_decl]->m_layout);
@@ -255,7 +255,7 @@ void EmMeshGroup::DrawMesh(EmDrawContext* context, const EmObjectCompiledPair* p
         if (bone_count > 24) return;
         GE::DeviceBase& device = context->m_ge_device_context.m_device;
         unsigned int i;
-        if (context->m_flags & EmDrawContext::FLAG_PREV_PALETTE_MATRIX) {
+        if (context->m_state.m_flags & EmDrawContext::FLAG_PREV_PALETTE_MATRIX) {
             const EmMatrix* palette_prev = previous->GetPaletteMatrixList();
             if (EmDraw::GetInstance()->m_flags & 2) {
                 for (i = 0; i < bone_count; ++i) {
@@ -303,7 +303,7 @@ void EmMeshGroup::DrawMesh(EmDrawContext* context, const EmObjectCompiledPair* p
         }
         break;
     }
-    if ((context->m_flags & EmDrawContext::FLAG_MATERIAL) && material) material->EndContext(context);
+    if ((context->m_state.m_flags & EmDrawContext::FLAG_MATERIAL) && material) material->EndContext(context);
 }
 
 void EmMeshGroup::SetTexture(EmDrawContext* context, int texture, EmMaterial* material, SamplerArray* samplers) {
@@ -314,7 +314,7 @@ void EmMeshGroup::SetTexture(EmDrawContext* context, int texture, EmMaterial* ma
     float* dst[8] = {&scale[0][0], &scale[0][1], &scale[0][2], &scale[0][3],
                      &scale[1][0], &scale[1][1], &scale[1][2], &scale[1][3]};
     EmSamplerMemoryPool* pool = SamplerArray::samplerPool();
-    EmTextureContainer* textures = context->m_texture_container;
+    EmTextureContainer* textures = context->m_state.m_texture_container;
     __int64 count = data->sampler_count;
     for (int i = 0; i < count; ++i) {
         const EMG_SAMPLER& sampler = data->samplers[i];
@@ -378,8 +378,8 @@ __declspec(noinline) __declspec(safebuffers) void EmMeshGroup::updateSamplers(in
 }
 
 void EmMeshGroup::checkAndKeepSamplersUpToDate(EmDrawContext* context) {
-    EmMaterialContainer* container = context->m_material_container;
-    if (!container || !(context->m_flags & EmDrawContext::FLAG_MATERIAL)) return;
+    EmMaterialContainer* container = context->m_state.m_material_container;
+    if (!container || !(context->m_state.m_flags & EmDrawContext::FLAG_MATERIAL)) return;
     if (SamplerArray::materialContainerList()->m_internal->m_count <= 0) return;
     for (int i = 0; i < m_mesh_count; ++i) {
         EmMaterial* material = getMaterial(container, m_material_indices[i]);
