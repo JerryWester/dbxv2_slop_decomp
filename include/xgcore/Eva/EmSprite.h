@@ -151,6 +151,7 @@ enum EMS_FILTER { };
 enum EMS_CLAMP { };
 enum EmTextureAddress { };
 enum EmTextureFilter { };
+enum EmTexCmpType { };
 
 // Render state of a sprite: texture, blend, technique, sampler, alpha test
 // and a matrix. 0x80 bytes.
