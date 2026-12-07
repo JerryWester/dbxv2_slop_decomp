@@ -36,13 +36,14 @@ DynamicResolutionMgr::DynamicResolutionMgr() {
 }
 
 void DynamicResolutionMgr::SetParameters(const Parameters& params) {
-    if (m_params.level_num == params.level_num && params.frame_rate == m_params.frame_rate &&
-        params.upper_load_ratio == m_params.upper_load_ratio && params.lower_load_ratio == m_params.lower_load_ratio &&
-        params.max_level_step == m_params.max_level_step && params.level_down_step == m_params.level_down_step &&
+    if (m_params.level_num == params.level_num && m_params.frame_rate == params.frame_rate &&
+        m_params.upper_load_ratio == params.upper_load_ratio && m_params.lower_load_ratio == params.lower_load_ratio &&
+        m_params.max_level_step == params.max_level_step && m_params.level_down_step == params.level_down_step &&
         m_params.min_level == params.min_level && m_params.max_level == params.max_level) {
-        unsigned int i;
-        for (i = 0; i < m_params.level_num; ++i) {
-            if (m_params.widths[i] != params.widths[i] || m_params.heights[i] != params.heights[i]) break;
+        unsigned int i = 0;
+        const unsigned int* w = params.widths;
+        for (; i < m_params.level_num; ++i, ++w) {
+            if (m_params.widths[i] != *w || m_params.heights[i] != w[LEVEL_NUM_MAX]) break;
         }
         if (i >= m_params.level_num) return;
     }
