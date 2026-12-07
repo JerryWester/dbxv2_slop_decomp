@@ -259,7 +259,7 @@
 0x180019e20 0x3fc ??0GameRenderPass@Common@Game@XG@@QEAA@XZ kind=func  # exact
 0x18001a220 0xe ??0IDynToonLightSource@DynToon@XG@@QEAA@XZ kind=leaf  # exact (export)
 0x18001a230 0x2c ??0IDynToonRenderingUnit@DynToon@XG@@QEAA@AEBV012@@Z kind=leaf  # exact (export)
-0x18001a260 0x652 sub_18001a260 kind=leaf
+0x18001a260 0x652 ??0Parameters@DynamicResolutionMgr@Common@Game@XG@@QEAA@XZ kind=leaf
 0x18001a8c0 0xb0 ??0ParticleEmitter@MassPtcl@XG@@QEAA@AEBV012@@Z kind=func  # exact
 0x18001a970 0x67c sub_18001a970 kind=leaf
 0x18001aff0 0x1c ??0SamplerManager@Common@Game@XG@@QEAA@AEBV0123@@Z kind=leaf  # exact (export)

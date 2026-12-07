@@ -177,6 +177,9 @@ public:
     virtual void vf26() = 0; virtual void vf27() = 0; virtual void vf28() = 0;
     virtual void Lock() = 0;                                             // [29] GUESS name
     virtual void Unlock() = 0;                                           // [30] GUESS name
+    // GUESS: the GPU time of the last frame; DynamicResolutionMgr compares it
+    // with a fraction of the frame time.
+    virtual float GetGpuFrameTime() = 0;                                 // [31]
 };
 
 // Holds the engine lock for a scope (the create/release paths of GPU resources).
