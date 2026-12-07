@@ -44,6 +44,8 @@ public:
 private:
     friend class EmMeshGroup;
     friend class EmDraw;
+    friend class EmComputeDispatcher;
+    friend class EmComputeBatchDispatcher;
     static EmSamplerMemoryPool* m_pInstance;
 };
 

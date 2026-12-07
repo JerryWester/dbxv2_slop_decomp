@@ -553,7 +553,7 @@
 0x180013bd0 0xa ??4TapGestureAccessor@Drv@XG@@QEAAAEAV012@AEBV012@@Z kind=leaf  # exact (export)
 0x180013be0 0x4 ?GetSamplerEditRevision@EmContextParameter@Eva@XG@@QEBAIXZ kind=leaf  # exact (export)
 0x180013bf0 0x4 ?GetVtxFlag@EmVertexDeclaration@Eva@XG@@QEBAIXZ kind=leaf  # exact (export)
-0x180013c00 0x1c1 sub_180013c00 kind=func
+0x180013c00 0x1c1 ?unbindComputeResources@Eva@XG@@YAXPEAVDeviceBase@GE@2@@Z kind=func
 0x180013dd0 0x3b ??0EmComputeDispatcher@Eva@XG@@QEAA@H@Z kind=func  # exact
 0x180013e10 0x40 ??0EmComputeDispatcher@Eva@XG@@QEAA@$$QEAV012@@Z kind=leaf  # exact (export)
 0x180013e50 0x49 ??1EmComputeDispatcher@Eva@XG@@QEAA@XZ kind=func  # exact
