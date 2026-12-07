@@ -650,7 +650,7 @@
 0x180017860 0x1b ?GetContext@EmDraw@Eva@XG@@QEBAPEBVEmDrawContext@23@I@Z kind=leaf  # exact (export)
 0x180017880 0x116 sub_180017880 kind=func
 0x1800179a0 0x66b sub_1800179a0 kind=func
-0x180018010 0xa0 sub_180018010 kind=func
+0x180018010 0xa0 ??0EmDrawContextState@Eva@XG@@QEAA@XZ kind=func
 0x1800180b0 0x1bb ??0EmGeDeviceContext@Eva@XG@@QEAA@XZ kind=func  # exact
 0x180018270 0x10a sub_180018270 kind=func
 0x180018380 0x81 ??1EmGeDeviceContext@Eva@XG@@QEAA@XZ kind=func  # exact

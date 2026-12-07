@@ -75,6 +75,8 @@ union EmCommandPriority {
 
 class XGCORE_API EmGeDeviceContext {
 public:
+    EmGeDeviceContext();
+    ~EmGeDeviceContext();
     GE::DeviceWin32Dx11* GetGeDevice();
     const GE::DeviceWin32Dx11* GetGeDevice() const;
     const GE::CmdUnit* GetCommandUnit() const;
@@ -227,6 +229,22 @@ public:
 namespace XG {
 namespace Eva {
 
+// The per-context draw settings (sub_180018010 constructs them).
+struct EmDrawContextState {
+    EmDrawContextState() throw();
+
+    unsigned int m_flags;                       // 0x00
+    EmTextureContainer* m_texture_container;    // 0x08
+    EmMaterialContainer* m_material_container;  // 0x10
+    unsigned int m_shadow_map_canvas;           // 0x18
+    unsigned int m_shadow_map_slot;             // 0x1c
+    EmFrustum m_culling_frustum;                // 0x20
+    EmMatrix m_culling_matrix;                  // 0x50
+    int m_common_material_index;                // 0x90
+    unsigned int m_material_animation_channel;  // 0x94
+    unsigned char m_unk98[8];
+};
+
 class XGCORE_API EmDrawContext {
 public:
     // Flags in m_flags.
@@ -243,7 +261,7 @@ public:
         FLAG_SHADOW_MAP_TEXTURE = 0x200,
     };
 
-    EmDrawContext();
+    EmDrawContext() throw();
     ~EmDrawContext();
     void Create(unsigned int id);
     void Release();
@@ -260,6 +278,8 @@ public:
     void ResetContext(unsigned int a, unsigned int b);
 
     void SetCommonMaterial(int index);
+    void SetCommonMaterial(const char* name);
+    void CopyContext(const EmDrawContext& src);
     int GetCommonMaterialIndex();
     void ApplyCommonMaterial(unsigned int flags);
     void ApplyShadowMapTexture();
@@ -302,16 +322,7 @@ public:
     ID3D11DeviceContext* m_device_context;        // 0x008
     EmShaderContext m_shader_context;             // 0x010
     EmGeDeviceContext m_ge_device_context;        // 0x810
-    unsigned int m_flags;                         // 0xc30
-    EmTextureContainer* m_texture_container;      // 0xc38
-    EmMaterialContainer* m_material_container;    // 0xc40
-    unsigned int m_shadow_map_canvas;             // 0xc48
-    unsigned int m_shadow_map_slot;               // 0xc4c
-    EmFrustum m_culling_frustum;                  // 0xc50
-    EmMatrix m_culling_matrix;                    // 0xc80
-    int m_common_material_index;                  // 0xcc0
-    unsigned int m_material_animation_channel;    // 0xcc4
-    unsigned char m_unkcc8[8];
+    EmDrawContextState m_state;                   // 0xc30  copied whole by CopyContext
     unsigned int m_context_id;                    // 0xcd0
 };
 
