@@ -23,6 +23,19 @@ DynamicResolutionMgr::Parameters::Parameters()
     }
 }
 
+inline void DynamicResolutionMgr::ResetLevel(unsigned int screen, int reset_to_top) {
+    unsigned int& level = m_screens[screen].level;
+    if (reset_to_top) {
+        m_screens[screen].previous_level = 0;
+        level = 0;
+    } else {
+        level = level < m_params.min_level ? m_params.min_level
+                : level > m_params.max_level ? m_params.max_level
+                : level;
+    }
+    m_screens[screen].level_f = (float)level;
+}
+
 DynamicResolutionMgr::DynamicResolutionMgr() {
     for (unsigned int i = 0; i < SCREEN_NUM; ++i) {
         m_screens[i].level_f = 0.0f;

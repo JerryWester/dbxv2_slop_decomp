@@ -1,4 +1,5 @@
 #pragma once
+#include <vector>
 #include "Eva/EmDrawContext.h"
 
 namespace XG {
@@ -57,9 +58,25 @@ public:
     int m_type;                 // 0x2c  GUESS: index of its vertex element list
 };
 
+// One element of an instanced vertex declaration. GUESS: names.
+struct EmInstancedVertexElement {
+    unsigned int usage;  // 0x00
+    unsigned int index;  // 0x04
+    bool instanced;      // 0x08
+};
+
+// GUESS: names. A vertex declaration to build with per-instance streams.
+class EmInstancedVertexDeclDesign {
+public:
+    std::vector<EmInstancedVertexElement> elements;  // 0x00
+    int unk18;                                        // 0x18
+};
+
 class XGCORE_API EmVsDeclContainer {
 public:
     static EmVsDeclContainer* GetInstance();
+    EmResult BuildInstancedVertexDeclarations(const std::vector<EmInstancedVertexDeclDesign>& designs);
+    void DestroyInstancedVertexDeclarations();
     void ApplyVertexDeclaration(EmDrawContext* context, int index, int stream);  // GUESS: param names
 
     unsigned char m_unk00[0x10];

@@ -251,7 +251,7 @@ int Scene::SetResourceLighting(const void* resource, unsigned int size) {
 }
 
 void Scene::SetScreenDivision(const ScreenDivisionParam& param) {
-    for (unsigned int i = m_screen_division.x; i < param.x; ++i) {
+    for (unsigned int i = m_screen_division.num; i < param.num; ++i) {
         m_scene_parameters[i].screen_division_dirty = 1;
     }
     m_screen_division = param;

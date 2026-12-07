@@ -400,6 +400,8 @@ public:
     GE::CmdUnit* GetLastCommandUnit();
     void GetResourceInfo(EmDrawResInfo& info) const;
     EmDrawContext* GetContext(unsigned int index);
+    unsigned int GetContextNum() const;
+    void SetFullScreenSize(unsigned int width, unsigned int height);
     const EmDrawContext* GetContext(unsigned int index) const;
     const EmGeDeviceContext* GetGeDeviceContext(unsigned int index) const;
     void GetFullScreenSize(unsigned int& width, unsigned int& height) const;

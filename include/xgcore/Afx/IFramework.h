@@ -7,6 +7,7 @@
 namespace XG {
 namespace Afx {
 
+class Profile;
 enum AspectMode { };
 enum ScalingMode { };
 
@@ -51,7 +52,7 @@ public:
     virtual void vf15() = 0;
     virtual void vf16() = 0;
     virtual void vf17() = 0;
-    virtual void vf18() = 0;
+    virtual Profile* DoGetProfile() = 0;  // [18]
     virtual Timer* DoGetTimer() = 0;  // [19]
     virtual void vf20() = 0;
     virtual void vf21() = 0;

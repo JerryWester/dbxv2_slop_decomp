@@ -499,7 +499,7 @@ int PortraitManager::renderEdgeFilterForPortrait(EmDrawContext* context, Portrai
     EmGeDeviceContext* device = context->GetGeDeviceContext();
     EmCanvasPortfolio* portfolio = EmCanvasPortfolio::GetInstance();
     const PortraitTypeParams& params = m_config.types[unit.type];
-    EmVector edge = GameRenderPass::GetInstancePtr()->m_portrait_edge;
+    EmVector edge = GameRenderPass::GetInstancePtr()->GetPortraitEdge();
     GE::Blend blend = {0x6250625};
     device->SetBlendState(0, blend);
     device->SetZBufferState(0, 0);

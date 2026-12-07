@@ -39,18 +39,7 @@ public:
     void AppendNextLoad(unsigned int load, unsigned int screen) {
         _InterlockedExchangeAdd(reinterpret_cast<volatile long*>(&m_screens[screen].next_load), load);
     }
-    void ResetLevel(unsigned int screen, int reset_to_top) {
-        unsigned int& level = m_screens[screen].level;
-        if (reset_to_top) {
-            m_screens[screen].previous_level = 0;
-            level = 0;
-        } else {
-            level = level < m_params.min_level ? m_params.min_level
-                    : level > m_params.max_level ? m_params.max_level
-                    : level;
-        }
-        m_screens[screen].level_f = (float)level;
-    }
+    void ResetLevel(unsigned int screen, int reset_to_top);
     void Update(unsigned int screen);
 
     unsigned int GetCurrentLevel(unsigned int screen) const { return m_screens[screen].level; }

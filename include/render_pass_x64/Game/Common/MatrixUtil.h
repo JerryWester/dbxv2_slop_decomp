@@ -13,6 +13,9 @@ Eva::EmMatrix& MultiplyMatrix(Eva::EmMatrix& m, const Eva::EmMatrix& rhs);
 // A view matrix at eye looking at at.
 Eva::EmMatrix& MakeLookAtMatrix(Eva::EmMatrix& m, Eva::EmVector eye, Eva::EmVector at, const Eva::EmVector& up);
 
+// out = the inverse of m (sub_18001f520, next to GameRenderPass's code).
+Eva::EmMatrix& InverseMatrix(Eva::EmMatrix& out, const Eva::EmMatrix& m);
+
 // Defined in PortraitManager.cpp. GUESS: names.
 // out = a + (b - a) * t, then rows 0 to 2 made orthonormal again.
 void LerpMatrix(Eva::EmMatrix& out, const Eva::EmMatrix& a, const Eva::EmMatrix& b, float t);
