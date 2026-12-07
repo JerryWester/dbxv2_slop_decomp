@@ -40,14 +40,14 @@ void EmMaterial::ApplyMaterial(EmDrawContext* context, unsigned int flags) {
 
 int EmMaterial::SetParameter(EmShaderParamId id, const float* values, int count) {
     int result = 0;
-    for (IEmShaderDriver* driver = m_driver_chain.m_head; driver; driver = driver->m_next)
+    for (IEmShaderDriverParam* driver = m_driver_chain.m_params; driver; driver = driver->m_next)
         if (driver->SetParameter(id, values, count) == 1) result = 1;
     return result;
 }
 
 int EmMaterial::GetParameter(EmShaderParamId id, float* values, int count) const {
     int result = 0;
-    for (IEmShaderDriver* driver = m_driver_chain.m_head; driver; driver = driver->m_next) {
+    for (IEmShaderDriverParam* driver = m_driver_chain.m_params; driver; driver = driver->m_next) {
         result = driver->GetParameter(id, values, count);
         if (result == 1) return 1;
     }

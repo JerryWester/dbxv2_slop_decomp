@@ -77,24 +77,92 @@ public:
     EmShaderDriverFlagSet m_driver_flag;   // 0x48
 };
 
-// A node in EmShaderDriverChain's list.
-class IEmShaderDriver {
+// Root of the shader drivers. Drivers live in the driver memory pools, so
+// deleting one only runs its destructor.
+class IEmShaderDriverBase {
 public:
-    virtual void vf00() = 0;
-    virtual int GetParameter(EmShaderParamId id, float* values, int count) = 0;
-    virtual int SetParameter(EmShaderParamId id, const float* values, int count) = 0;
+    virtual ~IEmShaderDriverBase() {}
+    static void operator delete(void*) {}
+};
 
-    void* m_unk08;
+// A matrix or global driver: sets constants shared by every material. Its
+// storage comes from EmGlobalDriverMemoryPool.
+class __declspec(novtable) IEmShaderDriver : public IEmShaderDriverBase {
+public:
+#ifdef XGCORE_EXPORTS
+    explicit IEmShaderDriver(unsigned int handle) : m_handle(handle) {}
+    ~IEmShaderDriver();
+#endif
+    virtual void Apply(EmDrawContext* context) = 0;  // [1]
+
+    unsigned int m_handle;    // 0x08
     IEmShaderDriver* m_next;  // 0x10
 };
 
+// A per-material parameter driver. Its storage comes from EmShaderDriverMemoryPool.
+class __declspec(novtable) IEmShaderDriverParam : public IEmShaderDriverBase {
+public:
+#ifdef XGCORE_EXPORTS
+    explicit IEmShaderDriverParam(unsigned int handle) : m_handle(handle) {}
+    ~IEmShaderDriverParam();
+#endif
+    virtual int GetParameter(EmShaderParamId id, float* values, int count) = 0;        // [1]
+    virtual int SetParameter(EmShaderParamId id, const float* values, int count) = 0;  // [2]
+    virtual int Save(void* data, int size) = 0;                                        // [3]
+    virtual void Apply(EmDrawContext* context) = 0;                                    // [4]
+
+    unsigned int m_handle;         // 0x08
+    IEmShaderDriverParam* m_next;  // 0x10
+};
+
+// Name and constant count of a driver (emGetShaderDriverVsInfo/PsInfo).
+struct EmShaderDriverInfo {
+    char name[0x20];     // 0x00
+    unsigned int count;  // 0x20  registers
+};
+
+struct EmShaderParamInfo {
+    char name[0x30];     // 0x00
+    unsigned int unk30;  // 0x30
+};
+
+XGCORE_API EmShaderParamId emGetShaderParameterID(const char* name);
+XGCORE_API EmShaderDriverMatrixId emGetShaderDriverMatrixID(const char* name);
+XGCORE_API EmShaderDriverGlobalId emGetShaderDriverGlobalID(const char* name);
+XGCORE_API EmShaderDriverVsId emGetShaderDriverVsID(const char* name);
+XGCORE_API EmShaderDriverPsId emGetShaderDriverPsID(const char* name);
+XGCORE_API void emGetShaderParameterNum(unsigned int& vs_num, unsigned int& ps_num, const EmShaderDriverFlagSet& flags);
+XGCORE_API const EmShaderDriverInfo* emGetShaderDriverVsInfo(EmShaderDriverVsId id);
+XGCORE_API const EmShaderDriverInfo* emGetShaderDriverPsInfo(EmShaderDriverPsId id);
+XGCORE_API const EmShaderParamInfo* emGetShaderPrameterInfo(EmShaderParamId id);
+
+// The drivers a material's technique needs, built from its EmShaderDriverFlagSet.
 class XGCORE_API EmShaderDriverChain {
 public:
+    EmShaderDriverChain();
+    ~EmShaderDriverChain();
+
+    void Create(const EmShaderDriverFlagSet& flags);
+    int Save(void* data, int size);
     void Release();
     void Apply(EmDrawContext* context, unsigned int flags);
+    int GetParameter(EmShaderParamId id, float* values, int count) const;
+    int SetParameter(EmShaderParamId id, const float* values, int count);
 
-    void* m_unk00;
-    IEmShaderDriver* m_head;  // 0x08
+protected:
+    EmResult createDriverListMatrix(EmShaderDriverMatrixId id, IEmShaderDriver** head, IEmShaderDriver** tail);
+    EmResult createDriverListGlobal(EmShaderDriverGlobalId id, IEmShaderDriver** head, IEmShaderDriver** tail);
+    EmResult createDriverListVsParam(EmShaderDriverVsId id, IEmShaderDriverParam** head, IEmShaderDriverParam** tail);
+    EmResult createDriverListPsParam(EmShaderDriverPsId id, IEmShaderDriverParam** head, IEmShaderDriverParam** tail);
+    IEmShaderDriver* createDriverMatrix(EmShaderDriverMatrixId id);
+    IEmShaderDriver* createDriverGlobal(EmShaderDriverGlobalId id);
+    IEmShaderDriverParam* createDriverVsParam(EmShaderDriverVsId id);
+    IEmShaderDriverParam* createDriverPsParam(EmShaderDriverPsId id);
+    void releaseDriverGlobal(IEmShaderDriver* driver);
+
+public:
+    IEmShaderDriver* m_drivers;      // 0x00  matrix and global drivers
+    IEmShaderDriverParam* m_params;  // 0x08  vertex and pixel shader parameters
 };
 
 
