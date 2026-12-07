@@ -243,6 +243,11 @@ public:
         FLAG_SHADOW_MAP_TEXTURE = 0x200,
     };
 
+    EmDrawContext();
+    ~EmDrawContext();
+    void Create(unsigned int id);
+    void Release();
+
     EmShaderContext* GetShaderContext();
     const EmShaderContext* GetShaderContext() const;
     EmGeDeviceContext* GetGeDeviceContext();
@@ -316,17 +321,90 @@ public:
 namespace XG {
 namespace Eva {
 
+// Settings for EmDraw::Initialize: context count and the shift (log2 capacity)
+// of every resource pool.
+struct EmDrawDesc {
+    unsigned int flags;                    // 0x00  copied to EmDraw::m_flags
+    unsigned int context_num;              // 0x04
+    unsigned int canvas_shift;             // 0x08
+    unsigned int texture_shift;            // 0x0c
+    unsigned int sampler_shift;            // 0x10
+    unsigned int vertex_buffer_shift;      // 0x14
+    unsigned int index_buffer_shift;       // 0x18
+    unsigned int constant_buffer_shift;    // 0x1c
+    unsigned int generic_buffer_shift;     // 0x20
+    unsigned int shader_driver_shift;      // 0x24
+    unsigned int global_driver_shift;      // 0x28
+    unsigned int material_container_num;   // 0x2c
+};
+
+// Memory use and pool fill of every resource kind (EmDraw::GetResourceInfo).
+struct EmDrawResInfo {
+    unsigned int canvas_bytes;            // 0x00
+    unsigned int texture_bytes;           // 0x04
+    unsigned int unk08;                   // 0x08  always 0
+    unsigned int vertex_buffer_bytes;     // 0x0c
+    unsigned int index_buffer_bytes;      // 0x10
+    unsigned int constant_buffer_bytes;   // 0x14
+    unsigned int generic_buffer_bytes;    // 0x18
+    unsigned int canvas_num;              // 0x1c
+    unsigned int texture_num;             // 0x20
+    unsigned int sampler_num;             // 0x24
+    unsigned int vertex_buffer_num;       // 0x28
+    unsigned int index_buffer_num;        // 0x2c
+    unsigned int constant_buffer_num;     // 0x30
+    unsigned int generic_buffer_num;      // 0x34
+    unsigned int canvas_max;              // 0x38
+    unsigned int texture_max;             // 0x3c
+    unsigned int sampler_max;             // 0x40
+    unsigned int vertex_buffer_max;       // 0x44
+    unsigned int index_buffer_max;        // 0x48
+    unsigned int constant_buffer_max;     // 0x4c
+    unsigned int generic_buffer_max;      // 0x50
+};
+
+XGCORE_API float emConvertToPlatformMipMapBias(float bias);
+
+// The draw contexts EmDraw owns (one heap block, new[]-constructed).
+struct EmDrawContextArray {
+    EmDrawContextArray(unsigned int count);
+    ~EmDrawContextArray() { delete[] m_data; }
+
+    EmDrawContext* m_data;  // 0x00
+    unsigned int m_count;   // 0x08
+};
+
 class XGCORE_API EmDraw {
 public:
-    static EmDraw* GetInstance();
-    EmDrawContext* GetContext(unsigned int index);
+    EmDraw();
+    virtual ~EmDraw();
 
-    unsigned char m_unk00[0x18];
-    EmDrawContext** m_contexts;  // 0x18
-    unsigned int m_width;        // 0x20  GUESS: screen size
+    static EmDraw* GetInstance();
+
+    void Initialize(const EmDrawDesc& desc);
+    void Finalize();
+    void CleanupResources();
+    void ResetDevice();
+    void LostDevice();
+    GE::CmdUnit* GetLastCommandUnit();
+    void GetResourceInfo(EmDrawResInfo& info) const;
+    EmDrawContext* GetContext(unsigned int index);
+    const EmDrawContext* GetContext(unsigned int index) const;
+    const EmGeDeviceContext* GetGeDeviceContext(unsigned int index) const;
+    void GetFullScreenSize(unsigned int& width, unsigned int& height) const;
+
+    EmDrawContextArray* contextArray() const { return reinterpret_cast<EmDrawContextArray*>(m_contexts); }
+
+    unsigned char m_unk08[0x10];
+    EmDrawContext** m_contexts;  // 0x18  really an EmDrawContextArray*: [0] is the first context
+    unsigned int m_width;        // 0x20  full screen size
     unsigned int m_height;       // 0x24
-    unsigned char m_unk28[8];
+    unsigned int m_reset_count;  // 0x28
+    unsigned int m_lost_count;   // 0x2c
     unsigned int m_flags;        // 0x30  2: defer object releases to the GPU fence
+    void (*m_lost_device_callback)();                 // 0x38
+    void (*m_reset_device_callback)(unsigned int);    // 0x40
+    unsigned int m_reset_device_arg;                  // 0x48
 };
 
 

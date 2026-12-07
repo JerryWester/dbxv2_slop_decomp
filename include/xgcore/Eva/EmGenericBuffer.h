@@ -53,9 +53,11 @@ public:
     void SetRWGenericBuffer(EmDrawContext* context, GE::ShaderStage stage, unsigned int slot,
                             GE::GenericBufferType type, unsigned int handle, unsigned int initial_count);
 
+    unsigned int GetByteSize();  // folds into EmConstantBufferMemoryPool::GetByteSize
     EmHandlePool<EmGenericBuffer> m_pool;  // 0x08
 
 private:
+    friend class EmDraw;
     static EmGenericBufferMemoryPool* m_pInstance;
 };
 

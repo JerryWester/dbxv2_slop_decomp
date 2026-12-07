@@ -765,7 +765,7 @@
 0x18001b7c0 0xa7 ?GetInstance@EmDraw@Eva@XG@@SAPEAV123@XZ kind=func  # exact
 0x18001b870 0x338 ?emCalcViewFrustumCulling@Eva@XG@@YAHPEAUEmVector@12@PEBUEmMatrix@12@1PEBUEmFrustum@12@PEBTEMG_BOUNDING@12@@Z kind=func  # exact
 0x18001bbb0 0x3a ?emConvertToPlatformMipMapBias@Eva@XG@@YAMM@Z kind=leaf  # exact (export)
-0x18001bbf0 0xab sub_18001bbf0 kind=func
+0x18001bbf0 0xab ??0EmDrawContextArray@Eva@XG@@QEAA@I@Z kind=func
 0x18001bca0 0x63 sub_18001bca0 kind=func
 0x18001bd10 0xb ?GetMaxNum@EmCanvasPortfolio@Eva@XG@@QEBAIXZ kind=leaf  # exact (export)
 0x18001bd20 0xb ?GetActiveNum@EmCanvasPortfolio@Eva@XG@@QEBAIXZ kind=leaf  # exact (export)

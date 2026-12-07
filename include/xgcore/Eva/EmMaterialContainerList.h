@@ -72,6 +72,7 @@ public:
 
 private:
     friend class EmMeshGroup;
+    friend class EmDraw;
     static EmMaterialContainerList* m_pInstance;
 };
 

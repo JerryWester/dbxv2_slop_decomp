@@ -75,6 +75,7 @@ public:
 
 private:
     friend class EmMeshGroup;
+    friend class EmDraw;
     static EmIndexBufferMemoryPool* m_pInstance;
 };
 

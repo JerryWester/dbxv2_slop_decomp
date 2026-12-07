@@ -43,6 +43,7 @@ public:
 
 private:
     friend class EmMeshGroup;
+    friend class EmDraw;
     static EmSamplerMemoryPool* m_pInstance;
 };
 
