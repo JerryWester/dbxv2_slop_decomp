@@ -142,3 +142,7 @@ functions = ["0x1800420b0", "0x180042180", "0x1800422d0", "0x180042460", "0x1800
 [[unit]]
 name = "Game/Common/SceneNoiseManager"
 functions = ["0x180045320", "0x1800453c0", "0x180045430", "0x1800455b0", "0x1800456e0", "0x1800457f0", "0x180045820", "0x1800458a0"]
+
+[[unit]]
+name = "Game/Common/SceneColorPaletteManager"
+functions = ["0x18003f880", "0x18003f8e0", "0x18003f930", "0x18003ff00", "0x18003ff40", "0x18003ff50", "0x180040020", "0x180040040", "0x180040110", "0x180040130", "0x180040160"]

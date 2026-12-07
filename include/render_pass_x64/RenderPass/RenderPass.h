@@ -3,7 +3,7 @@
 #include "XG/Api.h"
 
 namespace XG {
-namespace Game { namespace Common { class MainFrameCapture; } }
+namespace Game { namespace Common { class MainFrameCapture; class SceneColorPaletteManager; } }
 namespace Eva { class EmDrawContext; class EmTask; }
 namespace RenderPass {
 
@@ -87,6 +87,12 @@ struct DepthStencilDesc {
     int unk1c;
 };
 
+// The state of State render flag 1. GUESS: names; only zeroes are stored so far.
+struct RasterDesc {
+    int unk00;
+    int unk04;
+};
+
 // Per-task render state. Only the fields used so far are named.
 class State {
 public:
@@ -100,7 +106,10 @@ public:
     unsigned int m_samplers[8];         // 0x13c made from m_textures
     unsigned char m_unk15c[0x15c];
     unsigned int m_render_flags;        // 0x2b8 which of the states below are set
-    int m_unk2bc[2];                    // 0x2bc
+    union {
+        int m_unk2bc[2];                // 0x2bc
+        RasterDesc m_raster;            // 0x2bc
+    };
     DepthStencilDesc m_depth_stencil;   // 0x2c4
     unsigned int m_blend;               // 0x2e4
     int m_unk2e8;
@@ -109,6 +118,7 @@ public:
     TaskEntry m_task;                   // 0x300 (0x20 bytes) set by the Make*RenderPassTaskState functions
     union {
         Game::Common::MainFrameCapture* m_main_frame_capture;  // 0x320
+        Game::Common::SceneColorPaletteManager* m_color_palette;  // 0x320
         struct {
             PostParam m_post;           // 0x320
             int m_unk334;               // 0x334
