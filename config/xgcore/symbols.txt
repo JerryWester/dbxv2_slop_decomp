@@ -6723,7 +6723,7 @@
 0x180104300 0x1f3 sub_180104300 kind=func
 0x180104500 0x392 ?HashFunction@MD5Policy@XG@@SAXPEBU?$HashKeyFragment@PEBX@2@IAEAV?$array@E$0BA@@std@@@Z kind=func  # exact
 0x1801048a0 0x35 sub_1801048a0 kind=func
-0x180104a70 0x21 sub_180104a70 kind=func
+0x180104a70 0x21 __security_check_cookie kind=func
 0x180104a94 0x34 sub_180104a94 kind=func
 0x180104ac8 0xd1 sub_180104ac8 kind=func
 0x180104b9c 0x13 sub_180104b9c kind=func
