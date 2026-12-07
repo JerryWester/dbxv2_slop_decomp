@@ -41,7 +41,8 @@ public:
     void Dispatch(EmDrawContext* context, unsigned int x, unsigned int y, unsigned int z);
 
 private:
-    unsigned char m_unk00[0x28];
+    void* m_shader;        // 0x00 from EmCsContainer
+    void* m_bindings[3];   // 0x08 a vector of 0x40-byte bindings
 };
 
 // A list of dispatches run together.

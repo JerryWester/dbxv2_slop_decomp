@@ -175,8 +175,8 @@ void MassiveParticlesInterface::Initialize() {
         // Thread groups of the update shader, written by the setup shader.
         unsigned int args[3] = {0, 0, 0};
         GE::GenericBufferCreationDesc desc;
-        desc.size = sizeof(args);
         desc.flags = 0x1004200;
+        desc.size = sizeof(args);
         desc.data = args;
         m_dispatch_args = EmGenericBufferMemoryPool::GetInstance()->CreateAddGB(desc);
     }
@@ -184,8 +184,8 @@ void MassiveParticlesInterface::Initialize() {
         // Index count per instance, then the instance count the particles fill in.
         unsigned int args[5] = {4, 0, 0, 0, 0};
         GE::GenericBufferCreationDesc desc;
-        desc.size = sizeof(args);
         desc.flags = 0x4200;
+        desc.size = sizeof(args);
         desc.data = args;
         m_draw_args[0] = EmGenericBufferMemoryPool::GetInstance()->CreateAddGB(desc);
         m_draw_args[1] = EmGenericBufferMemoryPool::GetInstance()->CreateAddGB(desc);
@@ -339,14 +339,14 @@ void MassiveParticlesInterface::dispatchPtclUpdate() {
     unsigned int previous = (m_buffer_index - 1) % PARTICLE_BUFFER_NUM;
     unsigned int draw_args = m_draw_args[0];
     if (m_reset) draw_args = m_draw_args[1];
-    unsigned int previous_count = m_reset ? 0 : ~0u;
+    unsigned int previous_count = !m_reset ? ~0u : 0;
     int first = 1;
 
     EmComputeBatchDispatcher batch;
-    EmitterParam* params = XG_NEW EmitterParam[m_particle_manager->GetEmitterNum()];
+    std::unique_ptr<EmitterParam[]> params(XG_NEW EmitterParam[m_particle_manager->GetEmitterNum()]);
     unsigned int emitted = 0;
     if (m_activity > ACTIVITY_LOW) {
-        EmitterParam* param = params;
+        EmitterParam* param = params.get();
         std::pair<ParticleManager::EmitterMap::iterator, ParticleManager::EmitterMap::iterator> emitters =
             m_particle_manager->EnumerateEmitters();
         for (ParticleManager::EmitterMap::iterator it = emitters.first; it != emitters.second; ++it) {
@@ -382,71 +382,66 @@ void MassiveParticlesInterface::dispatchPtclUpdate() {
 
             unsigned int groups = (p->emission_num + 63) / 64;
             if (groups) {
-                EmComputeDispatcher dispatcher(m_emission_types[m_emission_type_index].first);
-                unsigned int initial_count = first ? 0 : ~0u;
-                first = 0;
-                batch.AppendDispatcher(std::move(dispatcher
-                                           .AddRWGenericBuffer(0, (GE::GenericBufferType)2,
-                                                               m_particle_buffers[current], initial_count)
-                                           .AddConstantBufferByCopy(0, p, sizeof(EmitterParam))),
+                batch.AppendDispatcher(std::move(EmComputeDispatcher(m_emission_types[m_emission_type_index].first)
+                                                     .AddRWGenericBuffer(0, (GE::GenericBufferType)2,
+                                                                         m_particle_buffers[current], first ? 0 : ~0u)
+                                                     .AddConstantBufferByCopy(0, p, sizeof(EmitterParam))),
                                        groups, 1, 1);
+                first = 0;
             }
         }
     }
 
-    {
-        const unsigned int args[4] = {4, 0, 0, 0};
-        EmComputeDispatcher dispatcher(m_setup_shader);
-        batch.AppendDispatcher(std::move(dispatcher.AddGenericBuffer(0, (GE::GenericBufferType)1, draw_args)
-                                             .AddRWGenericBuffer(0, (GE::GenericBufferType)1, m_dispatch_args, ~0u)
-                                             .AddConstantBufferByCopy(0, args, sizeof(args))),
-                               1, 1, 1);
-    }
+    UpdateParam param;
+    const unsigned int args[4] = {4, 0, 0, 0};
+    batch.AppendDispatcher(std::move(EmComputeDispatcher(m_setup_shader)
+                                         .AddGenericBuffer(0, (GE::GenericBufferType)1, draw_args)
+                                         .AddRWGenericBuffer(0, (GE::GenericBufferType)1, m_dispatch_args, ~0u)
+                                         .AddConstantBufferByCopy(0, args, sizeof(args))),
+                           1, 1, 1);
 
-    {
-        UpdateParam param;
-        ParticleManager* manager = m_particle_manager.get();
-        param.gravity[0] = m_particle_manager->GetGravity().x;
-        param.gravity[1] = m_particle_manager->GetGravity().y;
-        param.gravity[2] = m_particle_manager->GetGravity().z;
-        param.elapsed_time = m_particle_manager->GetElapsedTime();
-        param.free_particle_num = c_max_particle_num - emitted;
-        param.flow_velocity = m_particle_manager->GetFlowVelocity();
-        param.flow_attenuation_start = m_particle_manager->GetFlowAttenuationStart();
-        param.flow_attenuation_end = m_particle_manager->GetFlowAttenuationEnd();
-        param.curl_scale[0] = m_particle_manager->GetCurlScale().x;
-        param.curl_scale[1] = m_particle_manager->GetCurlScale().y;
-        param.curl_scale[2] = m_particle_manager->GetCurlScale().z;
-        manager = m_particle_manager.get();
-        param.curl_octaves = manager->GetCurlOctaves() << 16 | manager->GetCurlWavelength();
-        param.curl_offset[0] = m_particle_manager->GetCurlOffset().x;
-        param.curl_offset[1] = m_particle_manager->GetCurlOffset().y;
-        param.curl_offset[2] = m_particle_manager->GetCurlOffset().z;
-        param.curl_persistence = m_particle_manager->GetCurlPersistence();
-        param.unk40[0] = 4;
-        param.unk40[1] = 0;
-        param.unk40[2] = 0;
-        param.unk40[3] = 0;
+    param.gravity[0] = m_particle_manager->GetGravity().x;
+    param.gravity[1] = m_particle_manager->GetGravity().y;
+    param.gravity[2] = m_particle_manager->GetGravity().z;
+    param.elapsed_time = m_particle_manager->GetElapsedTime();
+    param.free_particle_num = c_max_particle_num - emitted;
+    param.flow_velocity = m_particle_manager->GetFlowVelocity();
+    param.flow_attenuation_start = m_particle_manager->GetFlowAttenuationStart();
+    param.flow_attenuation_end = m_particle_manager->GetFlowAttenuationEnd();
+    param.curl_scale[0] = m_particle_manager->GetCurlScale().x;
+    param.curl_scale[1] = m_particle_manager->GetCurlScale().y;
+    param.curl_scale[2] = m_particle_manager->GetCurlScale().z;
+    ParticleManager* manager = m_particle_manager.get();
+    param.curl_octaves = manager->GetCurlOctaves() << 16 | manager->GetCurlWavelength();
+    param.curl_offset[0] = m_particle_manager->GetCurlOffset().x;
+    param.curl_offset[1] = m_particle_manager->GetCurlOffset().y;
+    param.curl_offset[2] = m_particle_manager->GetCurlOffset().z;
+    param.curl_persistence = m_particle_manager->GetCurlPersistence();
+    param.unk40[0] = 4;
+    param.unk40[1] = 0;
+    param.unk40[2] = 0;
+    param.unk40[3] = 0;
 
-        EmComputeDispatcher dispatcher(m_update_shader);
-        unsigned int current_count = first ? 0 : ~0u;
-        batch.AppendIndirectDispatcher(
-            std::move(dispatcher.AddGenericBuffer(0, (GE::GenericBufferType)1, draw_args)
-                          .AddRWGenericBuffer(0, (GE::GenericBufferType)2, m_particle_buffers[previous], previous_count)
-                          .AddRWGenericBuffer(1, (GE::GenericBufferType)2, m_particle_buffers[current], current_count)
-                          .AddConstantBufferByCopy(0, &param, sizeof(param))),
-            m_dispatch_args, 0);
-    }
+    batch.AppendIndirectDispatcher(
+        std::move(EmComputeDispatcher(m_update_shader)
+                      .AddGenericBuffer(0, (GE::GenericBufferType)1, draw_args)
+                      .AddRWGenericBuffer(0, (GE::GenericBufferType)2, m_particle_buffers[previous], previous_count)
+                      .AddRWGenericBuffer(1, (GE::GenericBufferType)2, m_particle_buffers[current], first ? 0 : ~0u)
+                      .AddConstantBufferByCopy(0, &param, sizeof(param))),
+        m_dispatch_args, 0);
 
     batch.DispatchAll(context);
     EmGenericBufferMemoryPool::GetInstance()->CopyStructureCount(context, m_draw_args[0], 4,
                                                                  m_particle_buffers[current]);
-    delete[] params;
 }
 
 void MassiveParticlesInterface::preRender() {
     EmShaderContext* shader = EmDraw::GetInstance()->GetContext(0)->GetShaderContext();
-    EmMatrix world = EmMathConst::mIdentity;
+    EmMatrix world;
+    world.Row(0) = EmMathConst::mIdentity.Row(0);
+    world.Row(1) = EmMathConst::mIdentity.Row(1);
+    world.Row(2) = EmMathConst::mIdentity.Row(2);
+    world.Row(3) = EmMathConst::mIdentity.Row(3);
     world.m[3][0] = m_render_translation.x;
     world.m[3][1] = m_render_translation.y;
     world.m[3][2] = m_render_translation.z;
