@@ -1503,7 +1503,7 @@
 0x1800510a0 0x70 ?regulateRangeInterference@DynToonLine@DynToon@XG@@IEAAHAEAM000AEBUDynToonRegulationParam@23@@Z kind=leaf  # exact (export)
 0x180051110 0x35 sub_180051110 kind=func
 0x180051150 0x7e ??0DynToonMaterialBlockMapper@DynToon@XG@@QEAA@XZ kind=func  # exact
-0x1800511d0 0x65 sub_1800511d0 kind=func
+0x1800511d0 0x65 ?_Tidy_deallocate@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QEAAXXZ kind=func
 0x180051240 0x42 ??1DynToonMaterialBlockMapper@DynToon@XG@@QEAA@XZ kind=func  # exact
 0x180051290 0x5f ?AssignBlockIndexToMaterial@DynToonMaterialBlockMapper@DynToon@XG@@SAHPEAVEmMaterial@Eva@3@I@Z kind=func  # exact
 0x1800512f0 0x1e ?Build@DynToonMaterialBlockMapper@DynToon@XG@@QEAAXPEBVEmMaterialContainer@Eva@3@@Z kind=func  # exact
@@ -1533,8 +1533,8 @@
 0x180052c40 0x32 ?ResetAllMapping@DynToonMaterialBlockMapper@DynToon@XG@@QEAAHI@Z kind=leaf  # exact (export)
 0x180052c80 0xc1 ?Update@DynToonMaterialBlockMapper@DynToon@XG@@QEAAHHI@Z kind=func  # exact
 0x180052d50 0xe9 ?Update@DynToonMaterialBlockMapper@DynToon@XG@@QEAAHPEBDI@Z kind=func  # exact
-0x180052e40 0x11 sub_180052e40 kind=func
-0x180052e60 0x11 sub_180052e60 kind=func
+0x180052e40 0x11 ?_Xlen@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@SAXXZ kind=func
+0x180052e60 0x11 ?_Xran@?$_String_val@U?$_Simple_types@D@std@@@std@@SAXXZ kind=func
 0x180052e80 0x34 ?buildMatBlockTable@DynToonMaterialBlockMapper@DynToon@XG@@AEAAXPEBVEmMaterialContainer@Eva@3@@Z kind=func  # exact
 0x180052eb4 0x15f frag_180052eb4 kind=frag
 0x180053013 0xb frag_180053013 kind=frag
