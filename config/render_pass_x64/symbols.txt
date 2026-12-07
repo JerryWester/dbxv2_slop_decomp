@@ -1251,14 +1251,14 @@
 0x180042cd0 0x1b1 sub_180042cd0 kind=func
 0x180042e90 0xd6 sub_180042e90 kind=func
 0x180042f70 0x2b6 ??0SceneSSPLManager@Common@Game@XG@@QEAA@XZ kind=func  # exact
-0x180043230 0x1c sub_180043230 kind=func
+0x180043230 0x1c ??1MonitorLock@XG@@QEAA@XZ kind=func
 0x180043250 0x9e ??1SceneSSPLManager@Common@Game@XG@@UEAA@XZ kind=func  # exact
 0x180043300 0xc8 sub_180043300 kind=func
 0x1800433d0 0x87 ??_GSceneSSPLManager@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x180043470 0x31 ??_GSceneSSPLManagerLayoutFixer@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1800434b0 0x46 ?ChangeAttenuationMode@SceneSSPLManager@Common@Game@XG@@QEAAXW4SSPLSourceAttenuationMode@1234@@Z kind=func  # exact
 0x180043500 0x46 ?ChangeCullingMode@SceneSSPLManager@Common@Game@XG@@QEAAXW4SSPLSourceCullingMode@1234@@Z kind=func  # exact
-0x180043550 0xc4 sub_180043550 kind=func
+0x180043550 0xc4 ?Reset@SSPLSource@Common@Game@XG@@QEAAXXZ kind=func
 0x180043620 0x17c ?CreateAddLightSource@SceneSSPLManager@Common@Game@XG@@QEAAHXZ kind=func  # exact
 0x1800437a0 0x2b ?Finalize@SceneSSPLManager@Common@Game@XG@@QEAAXXZ kind=func  # exact
 0x1800437d0 0x3e ?GetAttenuationMode@SceneSSPLManager@Common@Game@XG@@QEBA?AW4SSPLSourceAttenuationMode@1234@XZ kind=func  # exact
