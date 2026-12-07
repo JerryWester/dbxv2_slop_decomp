@@ -45,6 +45,8 @@ public:
 
 private:
     friend class EmDraw;
+    friend class EmComputeDispatcher;
+    friend class EmComputeBatchDispatcher;
     static EmConstantBufferMemoryPool* m_pInstance;
 };
 

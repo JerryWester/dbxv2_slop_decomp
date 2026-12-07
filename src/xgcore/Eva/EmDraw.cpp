@@ -113,14 +113,14 @@ void EmDraw::GetResourceInfo(EmDrawResInfo& info) const {
     info.index_buffer_num = EmIndexBufferMemoryPool::m_pInstance->m_pool.m_count;
     info.constant_buffer_num = EmConstantBufferMemoryPool::m_pInstance->m_pool.m_count;
     info.generic_buffer_num = EmGenericBufferMemoryPool::m_pInstance->m_pool.m_count;
-    info.texture_num = EmTextureMemoryPool::m_pInstance->m_count;
+    info.texture_num = EmTextureMemoryPool::m_pInstance->m_pool.m_count;
     info.sampler_num = EmSamplerMemoryPool::m_pInstance->m_pool.m_count;
     info.canvas_max = EmCanvasPortfolio::GetInstance()->GetMaxNum();
     info.vertex_buffer_max = EmVertexBufferMemoryPool::m_pInstance->m_pool.m_capacity;
     info.index_buffer_max = EmIndexBufferMemoryPool::m_pInstance->m_pool.m_capacity;
     info.constant_buffer_max = EmConstantBufferMemoryPool::m_pInstance->m_pool.m_capacity;
     info.generic_buffer_max = EmGenericBufferMemoryPool::m_pInstance->m_pool.m_capacity;
-    info.texture_max = EmTextureMemoryPool::m_pInstance->m_capacity;
+    info.texture_max = EmTextureMemoryPool::m_pInstance->m_pool.m_capacity;
     info.sampler_max = EmSamplerMemoryPool::m_pInstance->m_pool.m_capacity;
 }
 
