@@ -8,7 +8,12 @@ namespace Eva {
 // halves of the result swapped.
 class XGCORE_API EmRandom {
 public:
+    EmRandom();
+    explicit EmRandom(unsigned int seed);
+    virtual ~EmRandom();
+
     virtual void SetSeed(unsigned int seed);
+    virtual unsigned int GetSeed() const;
     virtual unsigned int GetInt() const;
     virtual float GetFlt() const;
 
