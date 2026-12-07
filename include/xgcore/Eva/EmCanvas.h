@@ -39,6 +39,7 @@ public:
     void SetDepthTexture(EmDrawContext* context, unsigned int slot) const;
     void SetVertexTexture(EmDrawContext* context, unsigned int slot) const;
     void SetTexture(EmDrawContext* context, GE::ShaderStage stage, unsigned int slot) const;
+    void GetPixelSizeTex(unsigned int& width, unsigned int& height) const;
 
     unsigned int m_width;      // 0x00
     unsigned int m_height;     // 0x04
@@ -128,6 +129,7 @@ public:
     void LostDevice();
 
     const EmCanvas* GetCanvas(unsigned int handle) const;
+    EmCanvas* GetCanvas(unsigned int handle);
     unsigned int GetMaxNum() const { return EmCanvasMemoryPool::m_pInstance->m_pool.m_capacity; }
     unsigned int GetActiveNum() const { return EmCanvasMemoryPool::m_pInstance->m_pool.m_count; }
     unsigned int GetByteSizeTex();

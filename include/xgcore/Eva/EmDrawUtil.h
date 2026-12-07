@@ -49,6 +49,7 @@ public:
 class XGCORE_API EmVsDeclContainer {
 public:
     static EmVsDeclContainer* GetInstance();
+    void ApplyVertexDeclaration(EmDrawContext* context, int index, int stream);  // GUESS: param names
 
     unsigned char m_unk00[0x10];
     EmPtrArray<EmVsDecl> m_decls;  // 0x10
