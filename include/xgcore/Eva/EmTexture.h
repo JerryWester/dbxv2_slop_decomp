@@ -32,3 +32,29 @@ public:
 
 }  // namespace Eva
 }  // namespace XG
+
+namespace XG {
+namespace Eva {
+
+// Pool of EmTexture entries (0x70 bytes; only what EmDraw touches is spelled out).
+class XGCORE_API EmTextureMemoryPool {
+public:
+    EmTextureMemoryPool(unsigned int shift);
+    virtual ~EmTextureMemoryPool();
+    static EmTextureMemoryPool* GetInstance();
+    static void Initialize(unsigned int shift);
+    static void Finalize();
+    unsigned int GetByteSize();
+
+    unsigned char m_unk08[0x20];
+    unsigned int m_capacity;  // 0x28
+    unsigned int m_count;     // 0x2c
+    unsigned char m_unk30[0x40];
+
+private:
+    friend class EmDraw;
+    static EmTextureMemoryPool* m_pInstance;
+};
+
+}  // namespace Eva
+}  // namespace XG

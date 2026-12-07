@@ -44,6 +44,7 @@ public:
     EmHandlePool<EmConstantBuffer> m_pool;  // 0x08
 
 private:
+    friend class EmDraw;
     static EmConstantBufferMemoryPool* m_pInstance;
 };
 
