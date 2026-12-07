@@ -334,8 +334,8 @@
 0x18001c650 0x87 ??_EDynToonLightSourceEmLight@DynToon@XG@@UEAAPEAXI@Z kind=func  # medium
 0x18001c6e0 0x91 ??_EDynToonRUController@DynToon@XG@@UEAAPEAXI@Z kind=func  # medium
 0x18001c780 0x87 ??_EDynToonRenderingUnitDytc@DynToon@XG@@UEAAPEAXI@Z kind=func  # medium
-0x18001c820 0x87 ??_GDynToonRenderingUnitEmtc@DynToon@XG@@UEAAPEAXI@Z kind=func  # medium
-0x18001c8c0 0x87 ??_GDynToonRenderingUnitEmtcSimplified@DynToon@XG@@UEAAPEAXI@Z kind=func  # medium
+0x18001c820 0x87 ??_EDynToonRenderingUnitEmtc@DynToon@XG@@UEAAPEAXI@Z kind=func  # medium
+0x18001c8c0 0x87 ??_EDynToonRenderingUnitEmtcSimplified@DynToon@XG@@UEAAPEAXI@Z kind=func  # medium
 0x18001c960 0x87 ??_GGameRenderPass@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x18001ca00 0x88 ??_EIDynToonLightSource@DynToon@XG@@UEAAPEAXI@Z kind=func  # medium
 0x18001ca90 0x87 ??_EIDynToonRenderingUnit@DynToon@XG@@UEAAPEAXI@Z kind=func  # medium
@@ -1685,7 +1685,7 @@
 0x180058ac0 0x174 ?unregisterAllCanvasFromUnit@DynToonRenderingUnitDytc@DynToon@XG@@IEAAXH@Z kind=func  # exact
 0x180058c40 0x7a ??0DynToonRenderingUnitEmtc@DynToon@XG@@QEAA@XZ kind=func  # exact
 0x180058cc0 0x6b ??1DynToonRenderingUnitEmtc@DynToon@XG@@UEAA@XZ kind=func  # exact
-0x180058d30 0x58 XG::DynToon::EmtcTexSetter::vf01 kind=func  # guess
+0x180058d30 0x58 ?SetTexture@EmtcTexSetter@DynToon@XG@@UEBAXPEAVEmDrawContext@Eva@3@I@Z kind=func  # guess
 0x180058d90 0x4 ?GetBlendCluster@DynToonRenderingUnitEmtcSimplified@DynToon@XG@@UEAAHXZ kind=leaf  # exact (export)
 0x180058da0 0x13 ?GetClusterNum@DynToonRenderingUnitEmtc@DynToon@XG@@UEBAHXZ kind=leaf  # exact (export)
 0x180058dc0 0x4 ?GetMainCluster@DynToonRenderingUnitEmtcSimplified@DynToon@XG@@UEAAHXZ kind=leaf  # exact (export)
