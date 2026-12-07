@@ -1762,10 +1762,10 @@
 0x18005b810 0x81 ?setShaderConstantGrassAndWindParam@GrassActionManager@Common@Game@XG@@AEAAXPEAVEmGeDeviceContext@Eva@4@@Z kind=func  # exact
 0x18005b8a0 0xaa ?setShaderConstantPerformanceParam@GrassActionManager@Common@Game@XG@@AEAAXPEAVEmGeDeviceContext@Eva@4@@Z kind=func  # exact
 0x18005b950 0xc9 ?updateWindParameter@GrassActionManager@Common@Game@XG@@AEAAXXZ kind=func  # exact
-0x18005ba20 0xb sub_18005ba20 kind=leaf
-0x18005ba30 0x2d sub_18005ba30 kind=func
-0x18005ba60 0x23 sub_18005ba60 kind=func
-0x18005ba90 0x83 sub_18005ba90 kind=func
+0x18005ba20 0xb ??0GrassActionResource@Common@Game@XG@@QEAA@XZ kind=leaf
+0x18005ba30 0x2d ??1GrassActionResource@Common@Game@XG@@QEAA@XZ kind=func
+0x18005ba60 0x23 ?Release@GrassActionResource@Common@Game@XG@@QEAAXXZ kind=func
+0x18005ba90 0x83 ?SetResource@GrassActionResource@Common@Game@XG@@QEAAHPEAPEBXI@Z kind=func
 0x18005bb20 0x37 sub_18005bb20 kind=func
 0x18005bb60 0x129 ??0LightingInterface@Common@Game@XG@@QEAA@XZ kind=func  # exact
 0x18005bc90 0x62 ??1LightingInterface@Common@Game@XG@@UEAA@XZ kind=func  # exact
