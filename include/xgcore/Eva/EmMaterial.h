@@ -2,6 +2,7 @@
 #include "XG/Api.h"
 #include <string.h>
 #include "Eva/EmDrawContext.h"
+#include "Eva/EmShader.h"
 
 namespace XG {
 namespace Eva {
@@ -48,19 +49,6 @@ public:
     unsigned int m_global;   // 0x04
     unsigned int m_vs[2];    // 0x08
     unsigned int m_ps[2];    // 0x10
-};
-
-class XGCORE_API EmVertexShader {
-public:
-    void* m_unk00;
-    GE::VertexShader* m_shader;  // 0x08
-    unsigned int m_fvf_flag;     // 0x10  vertex attributes the shader reads
-};
-
-class XGCORE_API EmPixelShader {
-public:
-    void* m_unk00;
-    GE::PixelShader* m_shader;  // 0x08
 };
 
 class XGCORE_API EmTechnique {
