@@ -13,6 +13,16 @@ Eva::EmMatrix& MultiplyMatrix(Eva::EmMatrix& m, const Eva::EmMatrix& rhs);
 // A view matrix at eye looking at at.
 Eva::EmMatrix& MakeLookAtMatrix(Eva::EmMatrix& m, Eva::EmVector eye, Eva::EmVector at, const Eva::EmVector& up);
 
+// Defined in PortraitManager.cpp. GUESS: names.
+// out = a + (b - a) * t, then rows 0 to 2 made orthonormal again.
+void LerpMatrix(Eva::EmMatrix& out, const Eva::EmMatrix& a, const Eva::EmMatrix& b, float t);
+// m = m * translation(t).
+void TranslateMatrix(Eva::EmMatrix& m, const Eva::EmVector& t);
+// out = m * rotation about x, y or z by the angle with sine s and cosine c.
+void RotateMatrixX(Eva::EmMatrix& out, const Eva::EmMatrix& m, float s, float c);
+void RotateMatrixY(Eva::EmMatrix& out, const Eva::EmMatrix& m, float s, float c);
+void RotateMatrixZ(Eva::EmMatrix& out, const Eva::EmMatrix& m, float s, float c);
+
 }  // namespace Common
 }  // namespace Game
 }  // namespace XG

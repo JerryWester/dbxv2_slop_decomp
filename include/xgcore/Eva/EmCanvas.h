@@ -16,6 +16,7 @@ namespace Eva {
 enum EmCanvasUsageId {};
 enum EmCanvasFormatId {};
 enum EmMultiSampleType {};
+enum EmCanvasModeId {};
 
 // Creation parameters of a canvas (render target, depth buffer or RW texture).
 struct EmCanvasDesc {
@@ -63,6 +64,8 @@ public:
     void SetRenderTarget(EmDrawContext* context, unsigned int index) const;
     void SetDepthStencil(EmDrawContext* context) const;
     void GetPixelSizeTex(unsigned int& width, unsigned int& height) const;
+    void GetPixelSizeRT(unsigned int& width, unsigned int& height) const;
+    EmCanvasModeId GetCanvasMode() const;
 
 protected:
     EmResult createTextureAndSurface(unsigned int width, unsigned int height, EmCanvasUsageId usage,

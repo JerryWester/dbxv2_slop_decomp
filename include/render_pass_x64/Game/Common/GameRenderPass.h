@@ -4,6 +4,7 @@
 #include "XG/Api.h"
 #include <xmmintrin.h>
 #include "XG/Singleton.h"
+#include "Eva/EmMath.h"
 
 namespace XG { namespace Eva { class EmDrawContext; } }
 
@@ -45,6 +46,11 @@ private:
 
     unsigned char m_unk008[0x1018];
     SSPLConfig m_sspl_config;  // 0x1020
+    unsigned char m_unk1030[0x60];
+
+public:
+    // GUESS: name. x is the edge width the portrait edge filter uses.
+    Eva::EmVector m_portrait_edge;  // 0x1090
 };
 
 }  // namespace Common
