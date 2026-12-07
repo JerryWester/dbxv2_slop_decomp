@@ -3,7 +3,6 @@
 // EmTextureContainer as toon textures and draws their blend (or the custom
 // colour version) into a canvas of its own.
 #include "DynToon/DynToonRUController.h"
-#include "DynToon/DynToonRendererInterface.h"
 #include "Eva/EmTextureContainer.h"
 
 namespace XG {
@@ -62,8 +61,9 @@ protected:
         TEX_SOURCE_BLENDED,   // the blend canvas
     };
 
-    void setupBlendCanvas() { m_blend_canvas = DynToonRendererInterface::GetInstancePtr()->AllocToonCanvas(); }
-    void shutdownBlendCanvas() { DynToonRendererInterface::GetInstancePtr()->FreeToonCanvas(m_blend_canvas); }
+    // Defined in DynToonRendererInterface.h (they need the complete renderer).
+    inline void setupBlendCanvas();
+    inline void shutdownBlendCanvas();
     unsigned int getBlendedTex() const { return m_blend_canvas; }
     int getTextureId(int cluster) const {
         if (cluster >= 0 && m_container && cluster < m_container->GetSize()) return cluster;
@@ -99,3 +99,5 @@ protected:
 
 }  // namespace DynToon
 }  // namespace XG
+
+#include "DynToon/DynToonRendererInterface.h"

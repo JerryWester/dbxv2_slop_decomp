@@ -241,9 +241,9 @@ void DecalManager::Initialize(const InitConfig& config) {
 
 void DecalManager::MakeDecalRenderPassTaskState(const DecalRenderPassDesc& desc) {
     RenderPass::State* state = RenderPass::GetNextTaskState();
-    state->m_decal_task.func = updateDecalManagement;
-    state->m_decal_task.name = "Update Decal Management";
-    state->m_decal_task.arg = desc.arg;
+    state->m_task.func = updateDecalManagement;
+    state->m_task.name = "Update Decal Management";
+    state->m_task.arg = desc.arg;
 }
 
 inline int DecalManager::isDCUUsed(int handle) const {

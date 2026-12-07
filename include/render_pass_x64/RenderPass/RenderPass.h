@@ -19,18 +19,22 @@ struct PostParam {
 // Per-task render state. Only the fields used so far are named.
 // A task the render pass runs: function, name for the profiler, argument. GUESS names.
 struct TaskEntry {
-    void (*func)(Eva::EmTask& task);
-    const char* name;
-    int arg;
+    void (*func)(Eva::EmTask& task);    // 0x00
+    const char* name;                   // 0x08
+    int arg;                            // 0x10
+    int priority;                       // 0x14 GUESS: a SubScenePriority
+    int unk18;                          // 0x18
 };
 
 class State {
 public:
     unsigned char m_unk000[0x300];
-    TaskEntry m_decal_task;             // 0x300  DecalManager::MakeDecalRenderPassTaskState
-    unsigned char m_unk318[0x8];
+    TaskEntry m_task;                   // 0x300 (0x20 bytes) set by the Make*RenderPassTaskState functions
     Game::Common::MainFrameCapture* m_main_frame_capture;  // 0x320
 };
+
+// GUESS: values are not named yet.
+enum SubScenePriority { };
 
 // Index of a render pass technique (see GetTechIndex). Values are not named yet.
 enum RenderTechniqueId { };

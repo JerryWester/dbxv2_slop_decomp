@@ -35,6 +35,8 @@ public:
 
 private:
     DynToonLine m_lines[NUM_OF_TOON_LINES];  // 0x00
+
+    friend class DynToonCustomColor;
 };
 
 class RENDERPASS_API DynToonCluster {
@@ -57,6 +59,8 @@ public:
 
 private:
     DynToonBlock m_blocks[NUM_OF_TOON_BLOCKS];  // 0x00
+
+    friend class DynToonCustomColor;
 };
 
 }  // namespace DynToon

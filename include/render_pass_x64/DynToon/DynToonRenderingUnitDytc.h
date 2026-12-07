@@ -6,7 +6,6 @@
 #include <queue>
 #include <set>
 #include "DynToon/DynToonRUController.h"
-#include "DynToon/DynToonRendererInterface.h"
 
 namespace XG {
 namespace DynToon {
@@ -70,17 +69,8 @@ protected:
 
 
     void registerCanvasToUnit(unsigned int canvas) { m_free_canvases.push(canvas); }
-    void unregisterAllCanvasFromUnit(int free_canvas) {
-        if (free_canvas) {
-            while (m_free_canvases.size() > 0) {
-                DynToonRendererInterface::GetInstancePtr()->FreeToonCanvas(m_free_canvases.front());
-                m_free_canvases.pop();
-            }
-        } else {
-            std::queue<unsigned int> empty;
-            m_free_canvases.swap(empty);
-        }
-    }
+    // Defined in DynToonRendererInterface.h (it needs the complete renderer).
+    inline void unregisterAllCanvasFromUnit(int free_canvas);
     int assignCanvasToSlot(TexSlotState& slot);
     void resignCanvasFromSlot(TexSlotState& slot);
 
@@ -144,3 +134,5 @@ protected:
 
 }  // namespace DynToon
 }  // namespace XG
+
+#include "DynToon/DynToonRendererInterface.h"
