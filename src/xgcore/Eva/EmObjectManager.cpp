@@ -10,12 +10,6 @@ namespace Eva {
 EmMatrix* MultiplyMatrix(EmMatrix* dst, const EmMatrix* src);  // sub_18000f8e0, dst = dst * src
 void MatrixToQuat(EmQuat* out, const EmMatrix* m);             // sub_18003bf70
 
-class XGCORE_API EmModelGroupShared {
-public:
-    static unsigned __int64 CalcHeapSize(const EMO_MODEL_GROUP* group);
-    EmModelGroupShared(const EMO_MODEL_GROUP* group, const EMO_MODEL_GROUP* source);
-    ~EmModelGroupShared();
-};
 
 namespace {
 

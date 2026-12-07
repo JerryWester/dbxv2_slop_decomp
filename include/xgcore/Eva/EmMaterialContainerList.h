@@ -47,7 +47,10 @@ struct EmMaterialHandleTable {
 
 class XGCORE_API EmMaterialContainerList {
 public:
-    class Internal;
+    class Internal {
+    public:
+        int m_count;  // 0x00  GUESS: containers in the list
+    };
 
     EmMaterialContainerList(unsigned int capacity);
     virtual ~EmMaterialContainerList();
@@ -68,6 +71,7 @@ public:
     Internal* m_internal;           // 0x90
 
 private:
+    friend class EmMeshGroup;
     static EmMaterialContainerList* m_pInstance;
 };
 

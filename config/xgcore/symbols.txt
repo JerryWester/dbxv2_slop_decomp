@@ -1409,7 +1409,7 @@
 0x1800321f0 0x63 ??0BoundingVolume@Eva@XG@@QEAA@XZ kind=leaf  # exact (export)
 0x180032260 0xb ??1EmSpriteTransform3D@Eva@XG@@UEAA@XZ kind=leaf  # exact (export)
 0x180032270 0x7b shared_vfunc_180032270 kind=func  # guess
-0x1800322f0 0x13 sub_1800322f0 kind=func
+0x1800322f0 0x13 ??1SamplerArray@EmMeshGroup@Eva@XG@@QEAA@XZ kind=func
 0x180032303 0x67 frag_180032303 kind=frag
 0x18003236a 0xb frag_18003236a kind=frag
 0x180032380 0x2d ?CalcHeapSize@EmMeshGroup@Eva@XG@@SA_KPEBVEmMeshGroupShared@23@@Z kind=func  # exact
