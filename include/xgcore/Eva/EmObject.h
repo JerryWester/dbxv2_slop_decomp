@@ -2,6 +2,7 @@
 #include "XG/Api.h"
 #include "Eva/EmMath.h"
 #include "Eva/EmMotion.h"
+#include "Eva/EmModel.h"
 
 namespace XG {
 namespace Eva {
@@ -234,57 +235,6 @@ public:
 class IEmObjectTraverser;
 struct EmObjectCompiledPair;
 
-// Only what EmObject reads. Names are GUESSES.
-struct EMO_MESH_GROUP_INFO {
-    unsigned char unk00[0x10];
-    float min_x, min_y, min_z;  // 0x10
-    unsigned char unk1c[4];
-    float max_x, max_y, max_z;  // 0x20
-};
-
-struct EmMeshGroupShared {
-    unsigned char unk00[8];
-    const EMO_MESH_GROUP_INFO* info;  // 0x08
-};
-
-class EmMeshGroup {
-public:
-    const EmMeshGroupShared* m_shared;  // 0x00
-};
-
-struct EmModelShared {
-    unsigned char unk00[4];
-    short node_index;  // 0x04
-};
-
-class XGCORE_API EmModel {
-public:
-    ~EmModel();
-
-    const EmModelShared* const* m_shared;  // 0x00
-    EmMeshGroup** m_mesh_groups;           // 0x08
-    int m_mesh_group_count;                // 0x10
-};
-
-class XGCORE_API EmModelGroup {
-public:
-    EmModelGroup(const EmModelGroupShared* shared, int index);
-    ~EmModelGroup();
-    static unsigned long long CalcHeapSize(const EmModelGroupShared* shared);
-    void AssignMaterial(EmMaterialContainer* container);
-    void Draw(EmDrawContext* context, const EmObjectCompiledPair* pair);
-
-protected:
-    friend class EmObject;
-    void Accept(IEmObjectTraverser* traverser, const EmObjectCompiledPair* pair);
-
-public:
-    unsigned char unk00[8];
-    EmModel** m_models;  // 0x08
-    unsigned char unk10[4];
-    int m_model_count;   // 0x14
-};
-
 struct EmObjectCompiledPair {
     const EmObjectCompiled* first;
     const EmObjectCompiled* second;
@@ -307,9 +257,9 @@ class IEmObjectTraverser {
 public:
     virtual void vf00() = 0;
     virtual void vf01() = 0;
-    virtual void vf02() = 0;
-    virtual void vf03() = 0;
-    virtual void vf04() = 0;
+    virtual void VisitMeshGroup(EmMeshGroup* mesh_group, const EmObjectCompiledPair* pair) = 0;  // GUESS names
+    virtual void VisitModel(EmModel* model, const EmObjectCompiledPair* pair) = 0;
+    virtual void VisitModelGroup(EmModelGroup* model_group) = 0;
     virtual void VisitObject(class EmObject* object, const EmObjectCompiledPair* pair) = 0;  // GUESS name
 };
 
