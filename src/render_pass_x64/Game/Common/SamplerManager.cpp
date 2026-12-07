@@ -12,17 +12,6 @@ SamplerManager::SamplerManager() : m_samplers(nullptr), m_num(0) {}
 
 SamplerManager::~SamplerManager() { Finalize(); }
 
-int SamplerManager::CreateSampler(unsigned int id, const GE::SamplerCreationDesc& desc) {
-    if (m_samplers && id < m_num && m_samplers[id] == 0xffffffff) {
-        EmSamplerMemoryPool* pool = EmSamplerMemoryPool::GetInstance();
-        if (pool) {
-            m_samplers[id] = pool->CreateAddSampler(desc);
-            return m_samplers[id] != 0xffffffff;
-        }
-    }
-    return 0;
-}
-
 int SamplerManager::CreateSampler(unsigned int id, EmTextureAddress address_u, EmTextureAddress address_v,
                                   EmTextureFilter filter_min, EmTextureFilter filter_mag,
                                   EmTextureFilter filter_mip) {
@@ -62,7 +51,7 @@ int SamplerManager::CreateSampler(unsigned int id, EmTextureAddress address_u, E
     case 3: desc.filter_mip = 1; break;
     default: desc.filter_mip = 0; break;
     }
-    return createSampler(id, desc);
+    return CreateSampler(id, desc);
 }
 
 int SamplerManager::CreateSampler(unsigned int id, EmTextureAddress address_u, EmTextureAddress address_v,
@@ -115,17 +104,12 @@ int SamplerManager::CreateSampler(unsigned int id, EmTextureAddress address_u, E
     default: desc.comparison = 1; break;
     }
     desc.border_color = border_color.value;
-    return createSampler(id, desc);
+    return CreateSampler(id, desc);
 }
 
 void SamplerManager::Finalize() {
     if (!m_samplers) return;
-    for (unsigned int i = 0; i < m_num; ++i) {
-        if (m_samplers && i < m_num) {
-            EmSamplerMemoryPool* pool = EmSamplerMemoryPool::GetInstance();
-            if (pool) pool->SafeRemove(m_samplers[i]);
-        }
-    }
+    for (unsigned int i = 0; i < m_num; ++i) destroySampler(i);
     if (m_samplers) {
         delete[] m_samplers;
         m_samplers = nullptr;
@@ -148,13 +132,6 @@ void SamplerManager::SetSampler(EmDrawContext* context, unsigned int slot, unsig
     if (m_samplers && id < m_num && m_samplers[id] != 0xffffffff) {
         EmSamplerMemoryPool* pool = EmSamplerMemoryPool::GetInstance();
         if (pool) pool->SetSampler(context, stage, slot, m_samplers[id]);
-    }
-}
-
-void SamplerManager::destroySampler(unsigned int id) {
-    if (m_samplers && id < m_num) {
-        EmSamplerMemoryPool* pool = EmSamplerMemoryPool::GetInstance();
-        if (pool) pool->SafeRemove(m_samplers[id]);
     }
 }
 
