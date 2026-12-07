@@ -222,7 +222,6 @@ void MassiveParticlesInterface::Initialize() {
     m_presets.emplace_back(XG_NEW PresetExplosion, "Explosion");
     m_presets.emplace_back(XG_NEW PresetEnergyEmission, "EnergyEmission");
     m_presets.emplace_back(XG_NEW PresetFireball, "Fireball");
-    for (PresetEntry& preset : m_presets) preset.first->Initialize();
 
     m_emission_types.emplace_back(cs->GetIndex("GPUParticleEmitSphere_CS"), "Sphere");
     m_emission_types.emplace_back(cs->GetIndex("GPUParticleEmitCylinder_CS"), "Cylinder");
