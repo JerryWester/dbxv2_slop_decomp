@@ -14,6 +14,7 @@ public:
     EmTextureContainer(void* data);
     ~EmTextureContainer();
     virtual void Uninstantiate();
+    static EmTextureContainer* Instantiate(const char* name, int line, const char* file, void* owner);
 
     EmResult Create(const void* data, unsigned int flags, unsigned int option);
     EmResult CreateAdd(const void* data, unsigned int flags, unsigned int option);
