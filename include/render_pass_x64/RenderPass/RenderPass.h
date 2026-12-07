@@ -131,6 +131,11 @@ RENDERPASS_API void GetScreenSizeByMode(float& x, float& y, float& w, float& h, 
 // GUESS: name. A shared task procedure that blends a low resolution pass in.
 void TaskProcBlendLowRez(Eva::EmTask& task);
 RENDERPASS_API void DrawRectangleBase(Eva::EmDrawContext* context, float x, float y, float w, float h, float u, float v);
+// A quad given corner by corner: positions (scaled to the screen rectangle)
+// then texture coordinates. GUESS: argument names.
+RENDERPASS_API void DrawRectangleFine(Eva::EmDrawContext* context, float x, float y, float x0, float y0, float x1,
+                                      float y1, float x2, float y2, float x3, float y3, float u0, float v0, float u1,
+                                      float v1, float u2, float v2, float u3, float v3, float z, float w);
 
 }  // namespace RenderPass
 }  // namespace XG

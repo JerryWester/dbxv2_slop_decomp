@@ -22,7 +22,11 @@ namespace Common {
 struct FilterParam { float v[4]; };
 struct ShimmerDOFParam { int enable; float v; };  // an int: copied with mov rax
 struct SoftParticleParam { int enable; float v[2]; };
-struct DfdAaParam { float v[5]; };
+struct DfdAaParam {
+    DfdAaParam() : enable(0), v0(0.0f), v1(0.0f), v2(0.0f), v3(0.0f) {}
+    int enable;
+    float v0, v1, v2, v3;  // GUESS: the depth-of-field auto adjustment values, not named yet
+};
 struct ScreenDivisionParam { unsigned int x, y; };
 struct CharaSubBufferDrawLegacyParam { int v[3]; };
 struct EffectEdgeCommonParam { float v[8]; };
@@ -155,6 +159,7 @@ public:
     int SetResourceGrassAction(const void** resources, unsigned int num);
     int SetResourceLighting(const void* resource, unsigned int size);
     int IsValidEnvToonTextureId(const int& id) const;
+    int ApplyEnvToonTexture(Eva::EmDrawContext* context);
     int IsValidNoiseTextureId(const int& id) const;
     void EnableEnvToon(int enable);
     int IsEnvToonEnabled() const;
@@ -181,6 +186,7 @@ public:
     void SetDevCamera(const Eva::EmCamera* camera);
     void SetDevPrevCamera(const Eva::EmCamera* camera);
     void SetUniqueCameraWorldPositionVS(Eva::EmDrawContext* context, Eva::EmVshConst reg, const Eva::EmVector& position) const;
+    void SetUniqueCameraWorldPositionVS(Eva::EmDrawContext* context, Eva::EmVshConst reg, const Eva::EmMatrix& view) const;
     void OverrideDfdAutoAdjustment(Eva::EmDrawContext* context, const DfdAaParam& param);
     void ResetRenderingFunctor();
     int SetEnvToonTextureId(const int& id);
