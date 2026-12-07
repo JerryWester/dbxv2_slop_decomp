@@ -1,29 +1,8 @@
 #pragma once
-// Classes Scene holds by value. Only sizes and the methods Scene calls are
-// declared; their own .cpp files are not decompiled yet.
+// Classes Scene holds by value.
 #include "XG/Api.h"
 #include "XG/Singleton.h"
 #include "Game/Common/GrassActionManager.h"
 #include "Game/Common/LightingInterface.h"
-
-namespace XG {
-namespace Eva { class EmCamera; class EmDrawContext; class EmLight; }
-namespace Game {
-namespace Common {
-
-class RENDERPASS_API SceneEnvToonManager {
-public:
-    int IsValidId(const int& id) const;
-    unsigned char m_data[0x78];
-};
-
-class RENDERPASS_API SceneNoiseManager {
-public:
-    int IsValidId(const int& id) const;
-    int SetNoiseTexture(Eva::EmDrawContext* context, int id);
-    unsigned char m_data[0x70];
-};
-
-}  // namespace Common
-}  // namespace Game
-}  // namespace XG
+#include "Game/Common/SceneEnvToonManager.h"
+#include "Game/Common/SceneNoiseManager.h"
