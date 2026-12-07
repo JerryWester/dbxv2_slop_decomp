@@ -83,6 +83,7 @@ public:
     EmHandlePool<EmVertexBuffer> m_pool;  // 0x08
 
 private:
+    friend class EmMeshGroup;
     static EmVertexBufferMemoryPool* m_pInstance;
 };
 

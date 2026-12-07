@@ -74,6 +74,7 @@ public:
     EmHandlePool<EmIndexBuffer> m_pool;  // 0x08
 
 private:
+    friend class EmMeshGroup;
     static EmIndexBufferMemoryPool* m_pInstance;
 };
 

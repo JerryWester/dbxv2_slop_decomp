@@ -257,6 +257,7 @@ public:
     void SetCommonMaterial(int index);
     int GetCommonMaterialIndex();
     void ApplyCommonMaterial(unsigned int flags);
+    void ApplyShadowMapTexture();
 
     EmTextureContainer* GetTextureContainer();
     void SetTextureContainer(EmTextureContainer* container);
