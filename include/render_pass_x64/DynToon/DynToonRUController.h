@@ -47,7 +47,7 @@ public:
     virtual void SetBlendCluster(int cluster) = 0;
     virtual void SetBlendRatio(float ratio) = 0;
     virtual int GetClusterNum() const = 0;
-    virtual int IsExsistCluster(int cluster) = 0;
+    virtual int IsExsistCluster(int cluster) const = 0;
     virtual int GetMainCluster() = 0;
     virtual int GetBlendCluster() = 0;
     virtual float GetBlendRatio() const = 0;
@@ -66,11 +66,11 @@ protected:
     virtual void setUnchangeSamplerStateOption(int option) = 0;
     virtual void setSamplerHandle(unsigned int a, unsigned int b) = 0;  // GUESS: param names
 
-    int m_prepared;   // 0x08
-    TRUType m_type;   // 0x0c
+    int m_prepared;                     // 0x08
+    const TRUType m_type;               // 0x0c const: the units have no copy assignment
     int m_unk10;
-    int m_unk14;      // -1
-    int m_unk18;      // -1
+    unsigned int m_sampler_handle;      // 0x14 sampler of the rendered texture (setSamplerHandle a)
+    unsigned int m_src_sampler_handle;  // 0x18 sampler of the source textures (setSamplerHandle b)
 
     friend class DynToonRUController;
 };
@@ -109,6 +109,9 @@ protected:
     void markCustomColorUpToDate();
     void setupColorCustomize();
     void shutdownColorCustomize();
+    // GUESS: name. m_custom_color != nullptr; defined out of line (folded with
+    // DynToonLightSourceEmLight::IsApplicable).
+    int isColorCustomizeAvailable() const;
 
     int m_enable;                           // 0x08
     DynToonCustomColor* m_custom_color;     // 0x10
