@@ -63,6 +63,8 @@ void DynToonContainer::ReleaseDynToonClusterAll() {
     m_clusters.clear();
 }
 
+int DynToonContainer::GetDynToonClusterNum() const { return (int)std::bitset<32>(m_handles).count(); }
+
 DynToonCluster* DynToonContainer::GetToonCluster(unsigned int handle) {
     ClusterList::iterator it = std::find_if(m_clusters.begin(), m_clusters.end(),
                                             [handle](const ClusterEntry& entry) { return handle == entry.first; });

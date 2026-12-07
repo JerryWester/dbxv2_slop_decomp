@@ -47,7 +47,7 @@ const unsigned int kBlendOpaque = 0x1220122;  // GUESS: GE::Blend of plain overw
 // --- IDynToonRenderingUnit -------------------------------------------------
 
 IDynToonRenderingUnit::IDynToonRenderingUnit(TRUType type)
-    : m_prepared(0), m_type(type), m_unk10(0), m_unk14(-1), m_unk18(-1) {}
+    : m_prepared(0), m_type(type), m_unk10(0), m_sampler_handle(0xffffffff), m_src_sampler_handle(0xffffffff) {}
 
 IDynToonRenderingUnit::~IDynToonRenderingUnit() {}
 
