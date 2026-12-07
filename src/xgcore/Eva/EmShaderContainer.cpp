@@ -93,7 +93,7 @@ inline void uninstantiate(T*& shader) {
 }  // namespace
 
 template <class T>
-void EmShaderPtrArray<T>::ReleaseAll() {
+void EmOwnedPtrArray<T>::ReleaseAll() {
     unsigned int count = this->m_count;
     for (unsigned int i = 0; i < count; ++i) {
         this->m_data[i]->Release();
@@ -123,7 +123,7 @@ __declspec(noinline) EmResult createAddVertexShader(void* data, unsigned int siz
     std::string::size_type dot = base.find('.');
     if (dot != std::string::npos) base = base.substr(0, dot);
     shader->SetName(base.c_str());
-    static_cast<EmShaderPtrArray<EmVertexShader>*>(shaders)->Add(shader);
+    static_cast<EmOwnedPtrArray<EmVertexShader>*>(shaders)->Add(shader);
     return (EmResult)0;
 }
 
@@ -144,7 +144,7 @@ __declspec(noinline) EmResult createAddPixelShader(void* data, unsigned int size
         shader->Uninstantiate();
         return result;
     }
-    static_cast<EmShaderPtrArray<EmPixelShader>*>(shaders)->Add(shader);
+    static_cast<EmOwnedPtrArray<EmPixelShader>*>(shaders)->Add(shader);
     return (EmResult)0;
 }
 
@@ -165,7 +165,7 @@ __declspec(noinline) EmResult createAddComputeShader(void* data, unsigned int si
     std::string::size_type dot = base.find('.');
     if (dot != std::string::npos) base = base.substr(0, dot);
     shader->SetName(base.c_str());
-    static_cast<EmShaderPtrArray<EmComputeShader>*>(shaders)->Add(shader);
+    static_cast<EmOwnedPtrArray<EmComputeShader>*>(shaders)->Add(shader);
     return (EmResult)0;
 }
 

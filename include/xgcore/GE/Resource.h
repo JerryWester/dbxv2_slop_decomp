@@ -29,7 +29,13 @@ public:
     unsigned int GetRef() const;
     int IsShared() const;
 
-    unsigned char m_unk08[4];
+#ifdef XGCORE_EXPORTS
+protected:
+    explicit Resource(unsigned int type) : m_type(type), m_ref(1), m_shared(0) {}
+
+public:
+#endif
+    unsigned int m_type;    // 0x08  GUESS: 4 input layout
     unsigned int m_ref;     // 0x0c
     int m_shared;           // 0x10
 };
@@ -73,6 +79,7 @@ public:
 
 class XGCORE_API ResourceManager : public Singleton<ResourceManager> {
 public:
+    void Add(Resource* resource);
 #ifdef XGCORE_EXPORTS
     __declspec(nothrow) void Release(Resource* resource);  // LTCG knows it does not throw
 #else
@@ -181,7 +188,20 @@ public:
 };
 
 XGCORE_API ErrorCode CreateIndexBuffer(const IndexBufferCreationDesc& desc, IndexBuffer** buffer, const char* name);
-class XGCORE_API InputLayout : public Resource {};
+class XGCORE_API InputLayout : public Resource {
+#ifdef XGCORE_EXPORTS
+public:
+    InputLayout() : Resource(4) {
+        m_unk18 = nullptr;
+        m_unk20 = nullptr;
+        m_platform = nullptr;
+    }
+
+    void* m_unk18;
+    void* m_unk20;
+    void* m_platform;  // 0x28  built by CreatePlatformInputLayout
+#endif
+};
 class XGCORE_API VertexShader : public Resource {};
 class XGCORE_API PixelShader : public Resource {};
 class XGCORE_API ComputeShader : public Resource {};

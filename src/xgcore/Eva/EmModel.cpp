@@ -12,20 +12,6 @@ namespace Eva {
 
 EmMatrix* MultiplyMatrix(EmMatrix* dst, const EmMatrix* src);  // sub_18000f8e0, dst = dst * src
 
-// GUESS: the vertex element lists of each vertex declaration type, D3D9 style:
-// the last element is the end marker.
-struct EmVertexElement {
-    int usage;                // 0x00  1: blend indices
-    unsigned char unk04[0xc];
-    unsigned short offset;    // 0x10  0xffff: unused
-    unsigned char unk12[2];
-};
-struct EmVertexElementList {
-    unsigned char unk00[4];
-    unsigned int count;              // 0x04
-    const EmVertexElement* elements; // 0x08
-};
-extern const EmVertexElementList g_vertex_element_lists[];  // dat_180113df0
 
 namespace {
 

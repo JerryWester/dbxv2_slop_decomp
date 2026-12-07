@@ -1,6 +1,7 @@
 #pragma once
 #include <vector>
 #include "Eva/EmDrawContext.h"
+#include "Eva/EmVertexDeclaration.h"
 
 namespace XG {
 namespace Eva {
@@ -48,40 +49,6 @@ struct EmRectColor {
     unsigned int left_bottom;
 };
 
-// One vertex declaration (input layout).
-class EmVsDecl {
-public:
-    unsigned char m_unk00[8];
-    GE::InputLayout* m_layout;  // 0x08
-    unsigned char m_unk10[0x18];
-    unsigned int m_format;      // 0x28  EMG_MESH_GROUP::vertex_format
-    int m_type;                 // 0x2c  GUESS: index of its vertex element list
-};
-
-// One element of an instanced vertex declaration. GUESS: names.
-struct EmInstancedVertexElement {
-    unsigned int usage;  // 0x00
-    unsigned int index;  // 0x04
-    bool instanced;      // 0x08
-};
-
-// GUESS: names. A vertex declaration to build with per-instance streams.
-class EmInstancedVertexDeclDesign {
-public:
-    std::vector<EmInstancedVertexElement> elements;  // 0x00
-    int unk18;                                        // 0x18
-};
-
-class XGCORE_API EmVsDeclContainer {
-public:
-    static EmVsDeclContainer* GetInstance();
-    EmResult BuildInstancedVertexDeclarations(const std::vector<EmInstancedVertexDeclDesign>& designs);
-    void DestroyInstancedVertexDeclarations();
-    void ApplyVertexDeclaration(EmDrawContext* context, int index, int stream);  // GUESS: param names
-
-    unsigned char m_unk00[0x10];
-    EmPtrArray<EmVsDecl> m_decls;  // 0x10
-};
 
 // Immediate debug drawing (lines, grids, boxes, rings, 2D rectangles).
 // DrawX sets the shader, vertex declaration and matrix, then calls DrawXBase.

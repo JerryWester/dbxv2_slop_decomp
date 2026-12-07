@@ -114,27 +114,6 @@ public:
     char m_name[0x20];            // 0x10
 };
 
-#ifdef XGCORE_EXPORTS
-// The pointer arrays of the containers own their storage.
-template <class T>
-struct EmShaderPtrArray : EmPtrArray<T> {
-    EmShaderPtrArray() {
-        this->m_data = static_cast<T**>(xgHeapAlloc(sizeof(T*), 16));
-        this->m_capacity = 1;
-        this->m_count = 0;
-    }
-    ~EmShaderPtrArray() {
-        if (this->m_data) xgHeapFree(this->m_data);
-    }
-    void Add(T* item) {
-        if (this->m_count == this->m_capacity) this->Reserve(this->m_capacity * 2);
-        this->m_data[this->m_count] = item;
-        ++this->m_count;
-    }
-    // Releases and uninstantiates every shader (sub_1800b7880; folds for all three).
-    __declspec(noinline) void ReleaseAll();
-};
-#endif
 
 class XGCORE_API EmVsContainer {
 public:
@@ -155,8 +134,8 @@ public:
     void ApplyVertexShader(EmDrawContext* context, int index);
 
 #ifdef XGCORE_EXPORTS
-    EmShaderPtrArray<EmVertexShader> m_shaders;  // 0x08
-    EmShaderPtrArray<void> m_buffers;            // 0x18  copies of the loaded .emb files
+    EmOwnedPtrArray<EmVertexShader> m_shaders;  // 0x08
+    EmOwnedPtrArray<void> m_buffers;            // 0x18  copies of the loaded .emb files
     unsigned int m_user_start;                   // 0x28
 #endif
 };
@@ -180,8 +159,8 @@ public:
     void ApplyPixelShader(EmDrawContext* context, int index);
 
 #ifdef XGCORE_EXPORTS
-    EmShaderPtrArray<EmPixelShader> m_shaders;  // 0x08
-    EmShaderPtrArray<void> m_buffers;           // 0x18
+    EmOwnedPtrArray<EmPixelShader> m_shaders;  // 0x08
+    EmOwnedPtrArray<void> m_buffers;           // 0x18
     unsigned int m_user_start;                  // 0x28
 #endif
 };
@@ -204,8 +183,8 @@ public:
     void ReleaseUser();
     void ApplyComputeShader(EmDrawContext* context, int index);
 
-    EmShaderPtrArray<EmComputeShader> m_shaders;  // 0x08
-    EmShaderPtrArray<void> m_buffers;             // 0x18
+    EmOwnedPtrArray<EmComputeShader> m_shaders;  // 0x08
+    EmOwnedPtrArray<void> m_buffers;             // 0x18
     unsigned int m_user_start;                    // 0x28
 #endif
 };
