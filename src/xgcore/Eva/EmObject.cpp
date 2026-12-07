@@ -1,6 +1,7 @@
 #include <math.h>
 #include <string.h>
 #include "Eva/EmObject.h"
+#include "Eva/EmMaterialContainer.h"
 #include "Eva/EmObjectManager.h"
 #include "Eva/EmDrawContext.h"
 #include "Eva/EmCamera.h"
@@ -18,21 +19,6 @@ void MatrixToQuat(EmQuat* out, const EmMatrix* m);             // sub_18003bf70
 void QuatSlerp(EmQuat* out, const EmQuat* a, const EmQuat* b, float t);  // sub_180037e80
 void QuatToEuler(const EmQuat* q, float* x, float* y, float* z);         // sub_180037bf0, radians
 void MatrixRotationAxis(EmMatrix* out, const EmVector* axis, float s, float c);  // sub_18003c140
-
-// The bounding volume handed to the culling test. Names are GUESSES.
-union EMG_BOUNDING {
-    struct {
-        int type;       // 0x00
-        int unk04;
-        int unk08;
-        float radius;   // 0x0c
-        float min[4];   // 0x10  w: radius squared
-        float max[4];   // 0x20  w: diameter
-    } box;
-};
-
-XGCORE_API int emCalcViewFrustumCulling(EmVector* out, const EmMatrix* world, const EmMatrix* view,
-                                        const EmFrustum* frustum, const EMG_BOUNDING* bounding);
 
 namespace {
 
@@ -133,7 +119,7 @@ int EmObject::GetModelCount(int group) const {
 }
 
 void EmObject::AssignMaterial(EmMaterialContainer* container) {
-    if (m_material_count < container->m_impl->m_material_count) return;
+    if (m_material_count < (int)container->m_impl->m_materials.m_count) return;
     for (int i = 0; i < m_model_group_count; i++) m_model_groups[i]->AssignMaterial(container);
 }
 

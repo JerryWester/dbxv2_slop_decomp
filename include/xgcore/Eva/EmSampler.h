@@ -42,6 +42,7 @@ public:
     EmHandlePool<EmSampler> m_pool;  // 0x08
 
 private:
+    friend class EmMeshGroup;
     static EmSamplerMemoryPool* m_pInstance;
 };
 

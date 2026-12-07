@@ -21,7 +21,9 @@ struct EMO_MODEL_GROUP;
 struct EmMaterialValue {
     unsigned int flags;    // 0x00
     int assigned;          // 0x04
-    unsigned char unk08[0x88];
+    unsigned char unk08[8];
+    EmColor color[4];      // 0x10  bits 0-3 of flags
+    EmVector uv_offset[4]; // 0x50  bits 4-7 of flags
 };
 
 struct EMO_NODE {
@@ -218,19 +220,7 @@ struct EmObjectValue {
     EmVector scale;        // 0x30
 };
 
-class XGCORE_API EmMaterialContainer {
-public:
-    class Impl {
-    public:
-        virtual ~Impl();
-        unsigned char unk08[0x14];
-        int m_material_count;  // 0x1c
-    };
-
-    virtual ~EmMaterialContainer();
-
-    Impl* m_impl;  // 0x08
-};
+class EmMaterialContainer;
 
 class IEmObjectTraverser;
 struct EmObjectCompiledPair;

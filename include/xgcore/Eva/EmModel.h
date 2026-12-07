@@ -8,6 +8,7 @@ namespace Eva {
 class EmDrawContext;
 class EmMaterialContainer;
 class IEmObjectTraverser;
+struct EmFrustum;
 struct EmObjectCompiledPair;
 
 // EMG/EMO model data. All names are GUESSES from how the code reads them.
@@ -20,15 +21,49 @@ struct EMO_MESH_GROUP_INFO {
     float max_x, max_y, max_z;  // 0x20
 };
 
-struct EMG_TEXTURE;
+// The bounding volume handed to the culling test. Names are GUESSES.
+union EMG_BOUNDING {
+    struct {
+        int type;       // 0x00
+        int unk04;
+        int unk08;
+        float radius;   // 0x0c
+        float min[4];   // 0x10  w: radius squared
+        float max[4];   // 0x20  w: diameter
+    } box;
+};
 
-// One draw call: a list of 16-bit indices into the mesh group's vertices.
+XGCORE_API int emCalcViewFrustumCulling(EmVector* out, const EmMatrix* world, const EmMatrix* view,
+                                        const EmFrustum* frustum, const EMG_BOUNDING* bounding);
+
+// One texture slot of a mesh.
+struct EMG_SAMPLER {
+    unsigned char unk00;
+    unsigned char texture_index;  // 0x01  in the draw context's texture container
+    unsigned char address;        // 0x02  high nibble: u, low nibble: v
+    unsigned char filter;         // 0x03  low nibble: min, high nibble: mag
+    float scale_u;                // 0x04
+    float scale_v;                // 0x08
+};
+
+// The texture slots one or more meshes share.
+struct EMG_TEXTURE {
+    unsigned short sampler_count;  // 0x00
+    unsigned char unk02[2];
+    EMG_SAMPLER samplers[1];       // 0x04
+};
+
+// One draw call: a list of 16-bit indices into the mesh group's vertices,
+// followed by the palette entries they use.
 struct EMG_MESH {
-    unsigned char unk00[0x12];
-    unsigned short index_count;  // 0x12
-    unsigned short bone_count;   // 0x14  palette entries the indices use
-    unsigned char unk16[0x20];
-    unsigned short indices[1];   // 0x36
+    unsigned char unk00[0x10];      // GUESS: bounding sphere, handed to EmMaterial::BeginContext
+    unsigned short texture_index;   // 0x10  in EmMeshGroupShared::m_textures
+    unsigned short index_count;     // 0x12
+    unsigned short bone_count;      // 0x14  palette entries the indices use
+    char material_name[0x20];       // 0x16
+    unsigned short indices[1];      // 0x36
+
+    const unsigned short* GetBones() const { return indices + index_count; }
 };
 
 // Shares one vertex buffer between its meshes.
@@ -41,7 +76,7 @@ struct EMG_MESH_GROUP {
     unsigned short vertex_count;   // 0x10
     unsigned short vertex_size;    // 0x12
     unsigned int vertex_offset;    // 0x14
-    unsigned char unk18[2];
+    unsigned short primitive_type; // 0x18  0: triangle list, 1: triangle strip
     unsigned short mesh_count;     // 0x1a
     unsigned int mesh_offset;      // 0x1c  u32 offsets of each EMG_MESH
     EMO_MESH_GROUP_INFO info;      // 0x20
@@ -110,15 +145,32 @@ public:
     unsigned short m_texture_count;         // 0x3e
 };
 
+class EmMaterial;
+
 class XGCORE_API EmMeshGroup {
 public:
+    class SamplerArray;
+
     explicit EmMeshGroup(const EmMeshGroupShared* shared);
     ~EmMeshGroup();
     static unsigned __int64 CalcHeapSize(const EmMeshGroupShared* shared);
     void AssignMaterial(EmMaterialContainer* container);
     void Draw(EmDrawContext* context, const EmObjectCompiledPair* pair);
+    void DrawMesh(EmDrawContext* context, const EmObjectCompiledPair* pair, int index);
+    void SetTexture(EmDrawContext* context, int texture, EmMaterial* material, SamplerArray* samplers);
 
+protected:
+    friend class EmModel;
+    void Accept(IEmObjectTraverser* traverser, const EmObjectCompiledPair* pair);
+    void updateSamplers(int index, EmMaterial* material);
+    void checkAndKeepSamplersUpToDate(EmDrawContext* context);
+
+public:
     const EmMeshGroupShared* m_shared;  // 0x00
+    int* m_material_indices;            // 0x08  in the assigned EmMaterialContainer, -1 if none
+    SamplerArray** m_samplers;          // 0x10  one per mesh
+    int m_mesh_count;                   // 0x18
+    int m_texture_count;                // 0x1c
 };
 
 class XGCORE_API EmModelShared {

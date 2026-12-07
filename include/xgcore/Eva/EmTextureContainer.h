@@ -39,5 +39,12 @@ public:
     const void* m_data;            // 0x18
 };
 
+// The engine's built-in textures; index 0 stands in for a mesh without a texture container.
+class XGCORE_API EmCommonTexture {
+public:
+    static EmTextureContainer* GetInstance();
+    static void Finalize();
+};
+
 }  // namespace Eva
 }  // namespace XG

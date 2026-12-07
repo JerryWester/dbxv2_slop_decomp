@@ -64,6 +64,7 @@ public:
     static const EmVector& vOne;
     static const EmVector& vW;
     static const EmQuat& qIdentity;
+    static const EmColor& cZero;
     static const EmMatrix mIdentity;
 };
 

@@ -214,6 +214,8 @@ struct EmMaterialTechConfigInfo {
 };
 
 class EmMaterial;
+class EmMeshGroup;
+struct EmObjectCompiledPair;
 
 // Called by EmMaterial at the points named by EmMaterialCallbackId. Not
 // exported: every module that derives from it carries its own copy.
@@ -236,6 +238,10 @@ public:
     void SavePriority(EmDrawContext* context);
     void LoadPriority(EmDrawContext* context);
     void ApplyMaterial(EmDrawContext* context, unsigned int flags);
+    unsigned int BeginContext(EmDrawContext* context, const EmVector* sphere, const EmMeshGroup* mesh_group,
+                              int mesh, const EmObjectCompiledPair* pair);
+    void EndContext(EmDrawContext* context);
+    void ReflectMaterialOnSamplerDesc(GE::SamplerCreationDesc* desc, int sampler) const;
     void CopyMaterial(const EmMaterial* other);
     int SetParameter(EmShaderParamId id, const float* values, int count);
     int GetParameter(EmShaderParamId id, float* values, int count) const;

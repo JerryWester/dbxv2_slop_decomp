@@ -186,7 +186,21 @@ XGCORE_API ErrorCode CreateGenericBuffer(const GenericBufferCreationDesc& desc, 
 XGCORE_API ErrorCode CreateVertexBufferFromGenericBuffer(GenericBuffer* generic, unsigned int stride,
                                                          VertexBuffer** buffer, const char* name);
 class XGCORE_API Sampler : public Resource {};
-struct SamplerCreationDesc;
+struct SamplerCreationDesc {
+    unsigned int filter_min;      // 0x00
+    unsigned int filter_mag;      // 0x04
+    unsigned int filter_mip;      // 0x08
+    unsigned int unk0c;
+    unsigned int address_u;       // 0x10
+    unsigned int address_v;       // 0x14
+    unsigned int address_w;       // 0x18
+    float mip_lod_bias;           // 0x1c
+    unsigned int max_anisotropy;  // 0x20
+    unsigned int comparison;      // 0x24
+    unsigned int border_color;    // 0x28
+    float min_lod;                // 0x2c
+    float max_lod;                // 0x30
+};
 XGCORE_API ErrorCode CreateSampler(const SamplerCreationDesc& desc, Sampler** sampler, const char* name);
 class XGCORE_API Surface : public Resource {};
 
