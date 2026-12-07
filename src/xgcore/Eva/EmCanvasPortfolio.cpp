@@ -146,7 +146,7 @@ void EmCanvasPortfolio::SetRWTexture(EmDrawContext* context, GE::ShaderStage sta
     }
     const EmCanvas* canvas = canvasPool()->GetData(handle);
     if (canvas->m_usage != EmCanvas::USAGE_RW_TEXTURE) return;
-    void* texture = canvas->m_rw_texture;
+    void* texture = canvas->m_rw_texture.Get();
     unsigned long long* cmd = allocCommand(context, 4);
     GE::CommandArg arg;
     arg.stage = stage;
@@ -172,7 +172,7 @@ void EmCanvasPortfolio::SetRenderTarget(EmDrawContext* context, unsigned int ind
     const EmCanvas* canvas = canvasPool()->GetData(handle);
     unsigned int usage = canvas->m_usage;
     if (usage != 0 && usage != 1 && usage != EmCanvas::USAGE_RW_TEXTURE) return;
-    setRenderTarget(context, index, &canvas->m_surface);
+    setRenderTarget(context, index, canvas->m_surface.GetAddressOf());
 }
 
 void EmCanvasPortfolio::SetDepthStencil(EmDrawContext* context, unsigned int handle) const {
@@ -186,7 +186,7 @@ void EmCanvasPortfolio::SetDepthStencil(EmDrawContext* context, unsigned int han
     if (canvas->m_usage != EmCanvas::USAGE_DEPTH_STENCIL && canvas->m_usage != EmCanvas::USAGE_DEPTH_TEXTURE) return;
     unsigned long long* cmd = allocCommand(context, 2);
     cmd[0] = (CMD_SET_DEPTH_STENCIL << 16) | 2;
-    cmd[1] = reinterpret_cast<unsigned long long>(&canvas->m_surface);
+    cmd[1] = reinterpret_cast<unsigned long long>(canvas->m_surface.GetAddressOf());
 }
 
 unsigned int EmCanvasPortfolio::GetByteSizeTex() {

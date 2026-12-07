@@ -2,22 +2,40 @@
 #include "XG/Api.h"
 #include "Eva/EmDrawContext.h"
 #include "Eva/EmHandlePool.h"
+#include "XG/ComPtr.h"
+
+struct ID3D11Texture2D;
+struct ID3D11ShaderResourceView;
+struct ID3D11UnorderedAccessView;
+struct ID3D11RenderTargetView;
+struct ID3D11DepthStencilView;
 
 namespace XG {
 namespace Eva {
 
+enum EmCanvasUsageId {};
+enum EmCanvasFormatId {};
+enum EmMultiSampleType {};
+
 // Creation parameters of a canvas (render target, depth buffer or RW texture).
-// Only the fields used so far are named.
 struct EmCanvasDesc {
-    unsigned int m_unk00[3];
-    unsigned int width;   // 0x0c
-    unsigned int height;  // 0x10
+    EmCanvasUsageId usage;           // 0x00
+    EmCanvasFormatId format;         // 0x04
+    int size_mode;                   // 0x08  0: width/height, -1: screen times the portfolio scale, n: screen >> (n - 1)
+    unsigned int width;              // 0x0c
+    unsigned int height;             // 0x10
+    EmMultiSampleType sample_type;   // 0x14
+    unsigned int sample_quality;     // 0x18
+    unsigned int flags;              // 0x1c  1: typeless texture format (RW textures)
 };
 
 // A render target, depth stencil or plain texture owned by EmCanvasPortfolio.
-// 0x58 bytes. Field names are GUESSES from how the portfolio uses them.
+// 0x58 bytes. Field names are GUESSES.
 class XGCORE_API EmCanvas {
 public:
+    EmCanvas();
+    ~EmCanvas();
+
     enum {
         USAGE_DEPTH_STENCIL = 2,
         USAGE_DEPTH_TEXTURE = 3,
@@ -32,27 +50,50 @@ public:
     void ReleaseDirect();
     void ResetDevice();
     void LostDevice() {
-        if (m_unk14 && !m_no_resize) ReleaseDirect();
+        if (m_size_mode && !m_no_resize) ReleaseDirect();
     }
+    void* GetTargetBuffer();
+    void SetNoResize(int enable);
 
     void SetTexture(EmDrawContext* context, unsigned int slot) const;  // folded with SetDepthTexture
     void SetDepthTexture(EmDrawContext* context, unsigned int slot) const;
     void SetVertexTexture(EmDrawContext* context, unsigned int slot) const;
     void SetTexture(EmDrawContext* context, GE::ShaderStage stage, unsigned int slot) const;
+    void SetRWTexture(EmDrawContext* context, GE::ShaderStage stage, unsigned int slot) const;
+    void SetRenderTarget(EmDrawContext* context, unsigned int index) const;
+    void SetDepthStencil(EmDrawContext* context) const;
     void GetPixelSizeTex(unsigned int& width, unsigned int& height) const;
 
-    unsigned int m_width;      // 0x00
-    unsigned int m_height;     // 0x04
-    unsigned int m_usage;      // 0x08
-    unsigned int m_unk0c;
-    unsigned int m_byte_size;  // 0x10
-    int m_unk14;               // 0x14
-    unsigned char m_unk18[0x18];
-    void* m_rw_texture;        // 0x30
-    void* m_surface;           // 0x38 (its address is bound as render target / depth stencil)
-    unsigned char m_unk40[0x10];
-    int m_no_resize;           // 0x50
-    unsigned int m_unk54;
+protected:
+    EmResult createTextureAndSurface(unsigned int width, unsigned int height, EmCanvasUsageId usage,
+                                     EmCanvasFormatId format, unsigned int flags);
+    EmResult createRenderTarget(unsigned int width, unsigned int height, EmCanvasUsageId usage,
+                                EmCanvasFormatId format, EmMultiSampleType sample_type, unsigned int sample_quality);
+    EmResult createDepthStencilSurface(unsigned int width, unsigned int height, EmCanvasUsageId usage,
+                                       EmCanvasFormatId format, EmMultiSampleType sample_type,
+                                       unsigned int sample_quality);
+
+private:
+    EmResult getErrorCode(long hr);
+    EmCanvas(const EmCanvas&);
+    EmCanvas& operator=(const EmCanvas&);
+
+public:
+    unsigned int m_width;                              // 0x00
+    unsigned int m_height;                             // 0x04
+    unsigned int m_usage;                              // 0x08
+    EmCanvasFormatId m_format;                         // 0x0c
+    unsigned int m_byte_size;                          // 0x10
+    int m_size_mode;                                   // 0x14  EmCanvasDesc::size_mode
+    EmMultiSampleType m_sample_type;                   // 0x18
+    unsigned int m_sample_quality;                     // 0x1c
+    ComPtr<ID3D11Texture2D> m_texture;                 // 0x20
+    ComPtr<ID3D11ShaderResourceView> m_srv;            // 0x28
+    ComPtr<ID3D11UnorderedAccessView> m_rw_texture;    // 0x30
+    ComPtr<ID3D11RenderTargetView> m_surface;          // 0x38  its address (with m_depth_view after it) is bound
+    ComPtr<ID3D11DepthStencilView> m_depth_view;       // 0x40
+    ComPtr<ID3D11Texture2D> m_target_texture;          // 0x48
+    int m_no_resize;                                   // 0x50
 };
 
 // Pool entry: canvases are also kept on a list in creation order.

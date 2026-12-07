@@ -4,6 +4,7 @@
 #include "XG/ErrorCode.h"
 #include "XG/Math.h"
 
+struct ID3D11Device;
 struct ID3D11DeviceContext;
 
 namespace XG {
@@ -145,7 +146,7 @@ typedef unsigned int (*UserCommandFunc)(const unsigned __int64* cmd);
 
 // Immediate D3D context the engine hands out (Engine vtable slot 20).
 struct EngineContext {
-    void* unk00;
+    ID3D11Device* device;          // 0x00
     ID3D11DeviceContext* context;  // 0x08
 };
 
