@@ -73,7 +73,11 @@ public:
 
 class XGCORE_API ResourceManager : public Singleton<ResourceManager> {
 public:
+#ifdef XGCORE_EXPORTS
+    __declspec(nothrow) void Release(Resource* resource);  // LTCG knows it does not throw
+#else
     void Release(Resource* resource);
+#endif
 };
 
 // Argument slot of a deferred GE command. GUESS: commands are built from
@@ -181,6 +185,9 @@ class XGCORE_API InputLayout : public Resource {};
 class XGCORE_API VertexShader : public Resource {};
 class XGCORE_API PixelShader : public Resource {};
 class XGCORE_API ComputeShader : public Resource {};
+XGCORE_API ErrorCode CreateVertexShader(void* data, unsigned int size, VertexShader** shader, const char* name);
+XGCORE_API ErrorCode CreatePixelShader(void* data, unsigned int size, PixelShader** shader, const char* name);
+XGCORE_API ErrorCode CreateComputeShader(void* data, unsigned int size, ComputeShader** shader, const char* name);
 class XGCORE_API ConstantBuffer : public Resource {
 public:
     unsigned char m_unk18[0x10];

@@ -3,6 +3,7 @@
 // what it calls; inside xgcore the layouts are spelled out.
 #include "XG/Api.h"
 #include "GE/Resource.h"
+#include "Eva/EmShader.h"
 #ifdef XGCORE_EXPORTS
 #include <functional>
 #include <vector>
@@ -27,26 +28,6 @@ public:
     EmComputePooledResource(unsigned int handle) : m_handle(handle) {}
 
     unsigned int m_handle;  // 0x00
-};
-
-#ifdef XGCORE_EXPORTS
-// One compute shader of EmCsContainer.
-struct EmCsEntry {
-    void* m_unk00;
-    GE::ComputeShader* m_shader;  // 0x08
-};
-#endif
-
-// The compute shaders, looked up by name.
-class XGCORE_API EmCsContainer {
-public:
-    static EmCsContainer* GetInstance();
-    int GetIndex(const char* name) const;
-#ifdef XGCORE_EXPORTS
-    virtual ~EmCsContainer();
-
-    EmCsEntry** m_shaders;  // 0x08
-#endif
 };
 
 // One dispatch of a compute shader with its bound resources.
@@ -93,7 +74,7 @@ private:
     friend class EmComputeBatchDispatcher;
     __declspec(noinline) void bindResources(EmDrawContext* context);
 
-    EmCsEntry* m_shader;                // 0x00 from EmCsContainer
+    EmComputeShader* m_shader;          // 0x00 from EmCsContainer
     std::vector<Resource> m_resources;  // 0x08
 #else
 private:
