@@ -23,6 +23,12 @@ DynamicResolutionMgr::Parameters::Parameters()
     }
 }
 
+void DynamicResolutionMgr::GetParameters(Parameters& params) const { params = m_params; }
+
+void DynamicResolutionMgr::AppendNextLoad(unsigned int load, unsigned int screen) {
+    _InterlockedExchangeAdd(reinterpret_cast<volatile long*>(&m_screens[screen].next_load), load);
+}
+
 inline void DynamicResolutionMgr::ResetLevel(unsigned int screen, int reset_to_top) {
     unsigned int& level = m_screens[screen].level;
     if (reset_to_top) {
@@ -36,7 +42,7 @@ inline void DynamicResolutionMgr::ResetLevel(unsigned int screen, int reset_to_t
     m_screens[screen].level_f = (float)level;
 }
 
-DynamicResolutionMgr::DynamicResolutionMgr() {
+DynamicResolutionMgr::DynamicResolutionMgr() throw() {
     for (unsigned int i = 0; i < SCREEN_NUM; ++i) {
         m_screens[i].level_f = 0.0f;
         m_screens[i].level = 0;

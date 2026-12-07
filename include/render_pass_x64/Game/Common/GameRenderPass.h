@@ -3,6 +3,7 @@
 // render pass system's lifetime (Start/Stop/Restart), the per-frame state
 // handed over from the game thread, and the subsystems that render into it
 // (dyn toon, SSPL, post effects, portraits, decals, massive particles).
+#include <string.h>
 #include <functional>
 #include <memory>
 #include <xmmintrin.h>
@@ -67,10 +68,16 @@ enum RenderPassSubSceneId { };
 
 class RENDERPASS_API GameRenderPass : public Singleton<GameRenderPass>, public RenderPass::IRenderPass {
 public:
-    // GUESS: names. Finalize resets it to the defaults.
-    struct InitConfig {
-        InitConfig() : unk00(0), unk04(-1), canvas_config(1), unk0c(1) {}
+    // GUESS: the base. Something zeroes the first field apart from the rest:
+    // the zero is never merged with the other defaults.
+    struct InitConfigBase {
+        InitConfigBase() { memset(this, 0, sizeof(*this)); }
         int unk00;
+    };
+
+    // GUESS: names. Finalize resets it to the defaults.
+    struct InitConfig : InitConfigBase {
+        InitConfig() : unk04(-1), canvas_config(1), unk0c(1) {}
         int unk04;
         int canvas_config;  // 0x08 what createCanvas builds
         int unk0c;
@@ -79,15 +86,29 @@ public:
     // GUESS: names. The canvases of the menu loading screen, -1 when unused.
     struct MenuLoadVSConfig {
         MenuLoadVSConfig() {
-            for (int i = 14; i >= 0; --i) canvases[i] = 0xffffffff;
+            c00 = c01 = c02 = c03 = c04 = c05 = c06 = c07 = c08 = c09 = c10 = c11 = c12 = c13 = c14 = 0xffffffff;
         }
-        unsigned int canvases[15];
+        unsigned int c00;
+        unsigned int c01;
+        unsigned int c02;
+        unsigned int c03;
+        unsigned int c04;
+        unsigned int c05;
+        unsigned int c06;
+        unsigned int c07;
+        unsigned int c08;
+        unsigned int c09;
+        unsigned int c10;
+        unsigned int c11;
+        unsigned int c12;
+        unsigned int c13;
+        unsigned int c14;
     };
 
     // GUESS: names. Start fills in the defaults unless the game set them.
     struct NGGDesc {
         NGGDesc()
-            : enable(false), unk04(0), unk08(0), unk0c(0.0f), unk10(0), unk14(0), unk18(0), unk1c(0), unk20(0),
+            : enable(false), unk04(0), unk08(0), unk0c(0.0f), unk10(0), unk14(0), unk18(0), unk1c(0),
               unk24(0), unk28(0.0f), unk2c(0.0f), unk30(0.0f), unk34(0.0f), unk38(0.0f), unk3c(0.0f), unk40(0.0f),
               unk44(0.0f), unk48(0.0f) {}
         bool enable;   // 0x00

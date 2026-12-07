@@ -49,10 +49,13 @@ static const Eva::EmCamera* getMainPrevCamera() { return Scene::GetInstancePtr()
 // The frame argument RenderPass::BeginFrame gets. GUESS.
 static inline unsigned int getInitialFrameArg() {
     GameRenderPass* grp = GameRenderPass::GetInstancePtr();
-    if (!grp->HasInitialGameRenderPassState()) return 0;
-    GameRenderPassState state;
-    grp->GetInitialGameRenderPassState(state);
-    return state.unk48;
+    unsigned int arg = 0;
+    if (grp->HasInitialGameRenderPassState()) {
+        GameRenderPassState state;
+        grp->GetInitialGameRenderPassState(state);
+        arg = state.unk48;
+    }
+    return arg;
 }
 
 // The shadow map canvases follow the shadow map size of the render settings.
@@ -405,23 +408,33 @@ void GameRenderPass::FinalizePortrait() {
     m_portrait_config = PortraitInitConfig();
 }
 
+// GUESS: the menu loading screen looks its canvases up with its own helpers.
+static inline unsigned int menuColorBuffer(unsigned int id) {
+    RenderPass::CanvasInfo* info = RenderPass::g_canvas_helper.m_list.GetColorBufferInfo(id);
+    return !info ? 0xffffffff : info->m_handle;
+}
+static inline unsigned int menuDepthBuffer(unsigned int id) {
+    RenderPass::CanvasInfo* info = RenderPass::g_canvas_helper.m_list.GetDepthBufferInfo(id);
+    return !info ? 0xffffffff : info->m_handle;
+}
+
 void GameRenderPass::InitializeMenuLoadVS() {
-    unsigned int* canvases = m_menu_load_vs_config.canvases;
-    canvases[0] = GetColorBufferHandle(0xf6);
-    canvases[1] = GetColorBufferHandle(0xf6);
-    canvases[2] = GetColorBufferHandle(0xf6);
-    canvases[3] = canvases[0];
-    canvases[4] = canvases[1];
-    canvases[5] = canvases[2];
-    canvases[6] = GetColorBufferHandle(0xf7);
-    canvases[7] = GetColorBufferHandle(0xf7);
-    canvases[8] = GetColorBufferHandle(0xf7);
-    canvases[9] = canvases[6];
-    canvases[10] = canvases[7];
-    canvases[11] = canvases[8];
-    canvases[12] = GetDepthBufferHandle(0);
-    canvases[13] = GetColorBufferHandle(6);
-    canvases[14] = canvases[13];
+    MenuLoadVSConfig& canvases = m_menu_load_vs_config;
+    canvases.c00 = menuColorBuffer(0xf6);
+    canvases.c01 = menuColorBuffer(0xf6);
+    canvases.c02 = menuColorBuffer(0xf6);
+    canvases.c03 = canvases.c00;
+    canvases.c04 = canvases.c01;
+    canvases.c05 = canvases.c02;
+    canvases.c06 = menuColorBuffer(0xf7);
+    canvases.c07 = menuColorBuffer(0xf7);
+    canvases.c08 = menuColorBuffer(0xf7);
+    canvases.c09 = canvases.c06;
+    canvases.c10 = canvases.c07;
+    canvases.c11 = canvases.c08;
+    canvases.c12 = menuDepthBuffer(0);
+    canvases.c13 = menuColorBuffer(6);
+    canvases.c14 = canvases.c13;
     m_menu_load_vs_initialized = 1;
 }
 

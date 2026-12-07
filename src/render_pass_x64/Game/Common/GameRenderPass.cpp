@@ -44,13 +44,22 @@ struct TaskSystemDesc {
 
 }  // namespace
 
+// GUESS: a helper; the list is read before each object is created.
+template <class T>
+static inline void addSingleton(SingletonObjList* list) {
+    list->push_back(XG_NEW SingletonObj<T>(XG_NEW T));
+}
+
 // GUESS: what the first state value at Start means.
 static inline unsigned int getInitialFrameArg() {
     GameRenderPass* grp = GameRenderPass::GetInstancePtr();
-    if (!grp->HasInitialGameRenderPassState()) return 0;
-    GameRenderPassState state;
-    grp->GetInitialGameRenderPassState(state);
-    return state.unk48;
+    unsigned int arg = 0;
+    if (grp->HasInitialGameRenderPassState()) {
+        GameRenderPassState state;
+        grp->GetInitialGameRenderPassState(state);
+        arg = state.unk48;
+    }
+    return arg;
 }
 
 GameRenderPass::GameRenderPass()
@@ -98,13 +107,13 @@ ErrorCode GameRenderPass::Initialize(const InitConfig& config, const ElapsedTime
     m_state_mgr = GameRenderPassStateMgr::Instantiate(nullptr, -1, nullptr);
 
     m_singletons = XG_NEW SingletonObjList(32);
-    m_singletons->push_back(XG_NEW SingletonObj<DynToonRendererInterface>(XG_NEW DynToonRendererInterface));
-    m_singletons->push_back(XG_NEW SingletonObj<SceneDynToonLightManager>(XG_NEW SceneDynToonLightManager));
-    m_singletons->push_back(XG_NEW SingletonObj<SceneSSPLManager>(XG_NEW SceneSSPLManager));
-    m_singletons->push_back(XG_NEW SingletonObj<PostFxInterface>(XG_NEW PostFxInterface));
-    m_singletons->push_back(XG_NEW SingletonObj<PortraitManager>(XG_NEW PortraitManager));
-    m_singletons->push_back(XG_NEW SingletonObj<DecalManager>(XG_NEW DecalManager));
-    m_singletons->push_back(XG_NEW SingletonObj<MassiveParticlesInterface>(XG_NEW MassiveParticlesInterface));
+    addSingleton<DynToonRendererInterface>(m_singletons);
+    addSingleton<SceneDynToonLightManager>(m_singletons);
+    addSingleton<SceneSSPLManager>(m_singletons);
+    addSingleton<PostFxInterface>(m_singletons);
+    addSingleton<PortraitManager>(m_singletons);
+    addSingleton<DecalManager>(m_singletons);
+    addSingleton<MassiveParticlesInterface>(m_singletons);
 
     MassiveParticlesInterface::GetInstancePtr()->SetFileLoader(file_loader);
     m_color_palette_manager.Initialize();
@@ -118,8 +127,25 @@ ErrorCode GameRenderPass::Initialize(const InitConfig& config, const ElapsedTime
     return kErrorCode_Success;
 }
 
+inline void GameRenderPass::InitializeDynToonLight() {
+    SceneDynToonLightManager* manager = SceneDynToonLightManager::GetInstancePtr();
+    if (!manager) return;
+    SceneDynToonLightManager::InitParam param;
+    param.num = EmDraw::GetInstance()->GetContextNum() + 8;
+    manager->Initialize(param);
+    m_dyntoon_light_initialized = 1;
+}
+
+inline void GameRenderPass::InitializeMassiveParticles() {
+    if (MassiveParticlesInterface* massive = MassiveParticlesInterface::GetInstancePtr()) {
+        massive->Initialize();
+        m_massive_particles_initialized = 1;
+    }
+}
+
 ErrorCode GameRenderPass::Initialize() {
-    Initialize(InitConfig(), ElapsedTimeFunc(), FileLoaderFactory());
+    InitConfig config;
+    Initialize(config, ElapsedTimeFunc(), FileLoaderFactory());
     InitializeDynToonRenderer();
     InitializeDynToonLight();
 
@@ -146,8 +172,8 @@ void GameRenderPass::Finalize() {
     releaseCanvas(1);
 
     if (SingletonObjList* singletons = m_singletons) {
-        for (int i = (int)singletons->size() - 1; i >= 0; --i) {
-            delete singletons->at(i);
+        for (int i = static_cast<int>(singletons->size()) - 1; i >= 0; --i) {
+            if (singletons->at(i)) delete singletons->at(i);
             singletons->at(i) = nullptr;
         }
         delete singletons;
@@ -225,19 +251,20 @@ void GameRenderPass::Restart() {
 }
 
 int GameRenderPass::NeedsRestart() {
-    if (!m_started) return 0;
-    GameRenderPassState state;
-    m_state_mgr->GetCurrentState(state);
-    if (m_initial_state.unk00 != state.unk00 || m_initial_state.unk20 != state.unk20 ||
-        m_initial_state.unk04 != state.unk04 || m_initial_state.unk08 != state.unk08 ||
-        m_initial_state.unk0c != state.unk0c || m_initial_state.unk10 != state.unk10 ||
-        m_initial_state.unk14 != state.unk14 || m_initial_state.unk18 != state.unk18 ||
-        m_initial_state.unk28 != state.unk28 || m_initial_state.unk30 != state.unk30 ||
-        m_initial_state.divided != state.divided || m_initial_state.unk48 != state.unk48 ||
-        m_initial_state.unk4c != state.unk4c || m_initial_state.unk50 != state.unk50 ||
-        m_initial_state.unk54 != state.unk54 || m_initial_state.unk58 != state.unk58 ||
-        m_initial_state.unk5c != state.unk5c) {
-        return 1;
+    if (m_started) {
+        GameRenderPassState state;
+        m_state_mgr->GetCurrentState(state);
+        if (m_initial_state.unk00 != state.unk00 || m_initial_state.unk20 != state.unk20 ||
+            m_initial_state.unk04 != state.unk04 || m_initial_state.unk08 != state.unk08 ||
+            m_initial_state.unk0c != state.unk0c || m_initial_state.unk10 != state.unk10 ||
+            m_initial_state.unk14 != state.unk14 || m_initial_state.unk18 != state.unk18 ||
+            m_initial_state.unk28 != state.unk28 || m_initial_state.unk30 != state.unk30 ||
+            m_initial_state.divided != state.divided || m_initial_state.unk48 != state.unk48 ||
+            m_initial_state.unk4c != state.unk4c || m_initial_state.unk50 != state.unk50 ||
+            m_initial_state.unk54 != state.unk54 || m_initial_state.unk58 != state.unk58 ||
+            m_initial_state.unk5c != state.unk5c) {
+            return 1;
+        }
     }
     return 0;
 }
@@ -264,21 +291,14 @@ unsigned int GameRenderPass::FlipDividedScreenFrame() {
 
 int GameRenderPass::IsRenderingEnable() {
     GameRenderPass* grp = GetInstancePtr();
-    if (!grp || !grp->m_state_mgr) return 0;
+    if (!grp) return 0;
+    GameRenderPassStateMgr* state_mgr = grp->m_state_mgr;
+    if (!state_mgr) return 0;
     GameRenderPassState state;
-    grp->m_state_mgr->GetCurrentState(state);
+    state_mgr->GetCurrentState(state);
     return state.unk44 == 0;
 }
 
-void GameRenderPass::InitializeDynToonLight() {
-    SceneDynToonLightManager* manager = SceneDynToonLightManager::GetInstancePtr();
-    if (!manager) return;
-    SceneDynToonLightManager::InitParam param;
-    param.num = 8;
-    param.num += EmDraw::GetInstance()->GetContextNum();
-    manager->Initialize(param);
-    m_dyntoon_light_initialized = 1;
-}
 
 void GameRenderPass::InitializeSSPL() {
     if (SceneSSPLManager* manager = SceneSSPLManager::GetInstancePtr()) {
@@ -301,12 +321,6 @@ void GameRenderPass::FinalizeDecal() {
     if (manager && manager->IsInitialized()) manager->Finalize();
 }
 
-void GameRenderPass::InitializeMassiveParticles() {
-    if (MassiveParticlesInterface* massive = MassiveParticlesInterface::GetInstancePtr()) {
-        massive->Initialize();
-        m_massive_particles_initialized = 1;
-    }
-}
 
 int GameRenderPass::BuildInstancedVertexDeclarations() {
     std::vector<Eva::EmInstancedVertexDeclDesign> designs;

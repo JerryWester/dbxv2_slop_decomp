@@ -23,6 +23,7 @@ namespace Common {
 class RENDERPASS_API SceneDynToonLightManager : public Singleton<SceneDynToonLightManager> {
 public:
     struct InitParam {
+        InitParam() : num(8) {}
         int num;
     };
 

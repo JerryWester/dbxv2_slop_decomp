@@ -29,16 +29,14 @@ public:
         float appended_load_scale;             // 0x340 weight of AppendNextLoad units
     };
 
-    DynamicResolutionMgr();
+    DynamicResolutionMgr() throw();
 
     void SetParameters(const Parameters& params);
-    void GetParameters(Parameters& params) const { params = m_params; }
+    void GetParameters(Parameters& params) const;
 
     void SetUpdateEnable(int enable, unsigned int screen) { m_screens[screen].update_enable = enable; }
     int IsUpdateEnable(unsigned int screen) const { return m_screens[screen].update_enable; }
-    void AppendNextLoad(unsigned int load, unsigned int screen) {
-        _InterlockedExchangeAdd(reinterpret_cast<volatile long*>(&m_screens[screen].next_load), load);
-    }
+    void AppendNextLoad(unsigned int load, unsigned int screen);
     void ResetLevel(unsigned int screen, int reset_to_top);
     void Update(unsigned int screen);
 

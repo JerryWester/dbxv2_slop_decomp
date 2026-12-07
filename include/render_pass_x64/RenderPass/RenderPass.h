@@ -194,11 +194,25 @@ struct SamplerSetting {
 };
 extern SamplerSetting g_sampler_settings[4];
 
-// GUESS: names; the constructor is out of line.
+// GUESS: names; the constructor is out of line. Its fields are not arrays:
+// callers keep it on the stack without a /GS cookie.
 struct SamplerDesc {
     SamplerDesc(unsigned int address_u, unsigned int address_v, unsigned int filter_min, unsigned int filter_mag,
                 unsigned int filter_mip);
-    unsigned char m_data[0x38];
+    unsigned int unk00;
+    unsigned int unk04;
+    unsigned int unk08;
+    unsigned int unk0c;
+    unsigned int unk10;
+    unsigned int unk14;
+    unsigned int unk18;
+    unsigned int unk1c;
+    unsigned int unk20;
+    unsigned int unk24;
+    unsigned int unk28;
+    unsigned int unk2c;
+    unsigned int unk30;
+    unsigned int unk34;
 };
 void ClearSamplerSettings();
 void AddSampler(const SamplerDesc& desc);
