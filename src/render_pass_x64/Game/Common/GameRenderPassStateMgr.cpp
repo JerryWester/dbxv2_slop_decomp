@@ -12,26 +12,27 @@ using Eva::EmVector;
 
 namespace {
 
-int isInUnitRange(float value) { return value >= 0.0f && value <= 1.0f; }
+inline int isInUnitRange(float value) { return value >= 0.0f && value <= 1.0f; }
 
-// Centres the texture coordinates of one axis so the screen's longer edge
-// maps around 0.5 and the other edge keeps its offset.
-void calcTexcoord(DividedScreenRect& rect, int axis) {
-    DividedScreenRect::Vertex* v = rect.vertices;
-    float first = v[2].position[axis] - v[0].position[axis];
-    float second = v[3].position[axis] - v[1].position[axis];
+// Centres the texture coordinates along one axis: a and c are the ends of
+// one edge, b and d of the opposite edge. The longer edge maps around 0.5
+// and the other keeps its offset from it.
+__forceinline void calcTexcoord(DividedScreenRect::Vertex& a, DividedScreenRect::Vertex& b,
+                                DividedScreenRect::Vertex& c, DividedScreenRect::Vertex& d, int axis) {
+    float first = c.position[axis] - a.position[axis];
+    float second = d.position[axis] - b.position[axis];
     if (first > second) {
         float half = first * 0.5f;
-        v[0].texcoord[axis] = 0.5f - half;
-        v[2].texcoord[axis] = half + 0.5f;
-        v[1].texcoord[axis] = v[0].texcoord[axis] - (v[0].position[axis] - v[1].position[axis]);
-        v[3].texcoord[axis] = v[2].texcoord[axis] - (v[2].position[axis] - v[3].position[axis]);
+        a.texcoord[axis] = 0.5f - half;
+        c.texcoord[axis] = half + 0.5f;
+        b.texcoord[axis] = a.texcoord[axis] - (a.position[axis] - b.position[axis]);
+        d.texcoord[axis] = c.texcoord[axis] - (c.position[axis] - d.position[axis]);
     } else {
         float half = second * 0.5f;
-        v[1].texcoord[axis] = 0.5f - half;
-        v[3].texcoord[axis] = half + 0.5f;
-        v[0].texcoord[axis] = v[1].texcoord[axis] - (v[1].position[axis] - v[0].position[axis]);
-        v[2].texcoord[axis] = v[3].texcoord[axis] - (v[3].position[axis] - v[2].position[axis]);
+        b.texcoord[axis] = 0.5f - half;
+        d.texcoord[axis] = half + 0.5f;
+        a.texcoord[axis] = b.texcoord[axis] - (b.position[axis] - a.position[axis]);
+        c.texcoord[axis] = d.texcoord[axis] - (d.position[axis] - c.position[axis]);
     }
 }
 
@@ -112,8 +113,9 @@ void GameRenderPassStateMgr::UpdateScreenState(unsigned int screen_num, float an
         if (current == 0) {
             // Every screen rendered once: rotate the three buffers.
             for (unsigned int i = 0; i < rendering; ++i) {
-                m_buffer_indices[i].present = (m_buffer_indices[i].present - rendering + 4) % 3;
-                m_buffer_indices[i].render = (m_buffer_indices[i].render - rendering + 4) % 3;
+                BufferIndex& index = m_buffer_indices[i];
+                index.present = (index.present - rendering + 4) % 3;
+                index.render = (index.render - rendering + 4) % 3;
             }
             present = rendering;
         }
@@ -122,10 +124,11 @@ void GameRenderPassStateMgr::UpdateScreenState(unsigned int screen_num, float an
         m_divide_line_angle = angle;
         calcDividedScreenRect(present, angle);
     }
+    unsigned int render_target = m_buffer_indices[current].render;
     m_divide_line_angle = angle;
     m_current_screen_index = current;
     m_present_screen_num = present;
-    m_current_render_target_index = m_buffer_indices[current].render;
+    m_current_render_target_index = render_target;
     m_rendering_screen_num = rendering;
 }
 
@@ -188,10 +191,10 @@ void GameRenderPassStateMgr::calcDividedScreenRect(unsigned int screen_num, floa
         m_rects[1].vertices[2].position[1] = right.y;
     }
 
-    calcTexcoord(m_rects[0], 0);
-    calcTexcoord(m_rects[0], 1);
-    calcTexcoord(m_rects[1], 0);
-    calcTexcoord(m_rects[1], 1);
+    calcTexcoord(m_rects[0].vertices[0], m_rects[0].vertices[1], m_rects[0].vertices[2], m_rects[0].vertices[3], 0);
+    calcTexcoord(m_rects[0].vertices[0], m_rects[0].vertices[2], m_rects[0].vertices[1], m_rects[0].vertices[3], 1);
+    calcTexcoord(m_rects[1].vertices[0], m_rects[1].vertices[1], m_rects[1].vertices[2], m_rects[1].vertices[3], 0);
+    calcTexcoord(m_rects[1].vertices[0], m_rects[1].vertices[2], m_rects[1].vertices[1], m_rects[1].vertices[3], 1);
 }
 
 }  // namespace Common
