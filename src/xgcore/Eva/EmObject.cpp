@@ -741,7 +741,7 @@ __declspec(noinline) void EmObject::getBoundingBoxInfo(EmVector& max, EmVector& 
         for (long long i = 0; i < group->m_model_count; i++) {
             const EmModel* model = group->m_models[i];
             if (!model) continue;
-            const EmMatrix& m = m_local_matrices[(*model->m_shared)->node_index];
+            const EmMatrix& m = m_local_matrices[model->m_shared->m_header->node_index];
             for (long long k = 0; k < model->m_mesh_group_count; k++) {
                 const EMO_MESH_GROUP_INFO* info = model->m_mesh_groups[k]->m_shared->info;
                 EmVector a(info->min_x, info->min_y, info->min_z, 1.0f);

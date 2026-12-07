@@ -41,6 +41,9 @@ class EmVsDecl {
 public:
     unsigned char m_unk00[8];
     GE::InputLayout* m_layout;  // 0x08
+    unsigned char m_unk10[0x18];
+    unsigned int m_format;      // 0x28  EMG_MESH_GROUP::vertex_format
+    int m_type;                 // 0x2c  GUESS: index of its vertex element list
 };
 
 class XGCORE_API EmVsDeclContainer {
