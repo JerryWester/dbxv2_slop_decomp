@@ -68,7 +68,7 @@ protected:
 
     int m_prepared;                     // 0x08
     const TRUType m_type;               // 0x0c const: the units have no copy assignment
-    int m_unk10;
+    int m_unchange_sampler_state_option;  // 0x10
     unsigned int m_sampler_handle;      // 0x14 sampler of the rendered texture (setSamplerHandle a)
     unsigned int m_src_sampler_handle;  // 0x18 sampler of the source textures (setSamplerHandle b)
 

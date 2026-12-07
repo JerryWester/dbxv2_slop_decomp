@@ -22,6 +22,7 @@ public:
 
     const EmTexture* GetTexture(unsigned int index) const;
     unsigned int GetByteSize() const;
+    int GetSize() const;
     int IsCreated() const;
     unsigned int AddTexture(EmTexture* texture);
     void SetTexture(EmDrawContext* context, unsigned int slot, unsigned int index) const;
