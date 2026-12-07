@@ -73,6 +73,7 @@ protected:
     unsigned int m_src_sampler_handle;  // 0x18 sampler of the source textures (setSamplerHandle b)
 
     friend class DynToonRUController;
+    friend class DynToonRendererInterface;
 };
 
 class RENDERPASS_API TRUColorCustomizer {
