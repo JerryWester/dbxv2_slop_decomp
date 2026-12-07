@@ -99,9 +99,13 @@ float DynamicResolutionMgr::calcNextLevelDiff(float load, float upper_load, unsi
     if (level == m_params.level_num - 1) return 0.0f;
     if (!(load - upper_load > 0.0f)) return 0.0f;
     float ratio = load / (upper_load > 1e-7f ? upper_load : 1e-7f);
-    if (!(ratio > 1e-7f)) ratio = 1e-7f;
+    ratio = ratio > 1e-7f ? ratio : 1e-7f;
     for (unsigned int next = level + 1; next < m_params.level_num; ++next) {
-        float scale = calcLoadScale(level, next) * ratio;
+        unsigned int from_width, from_height, to_width, to_height;
+        GetResolution(from_width, from_height, level, 1);
+        GetResolution(to_width, to_height, next, 1);
+        float from_pixels = (float)(from_width * from_height);
+        float scale = (float)(to_height * to_width) / (from_pixels > 1.0f ? from_pixels : 1.0f) * ratio;
         diff = (float)(next - level);
         if (!(scale > 1.0f)) break;
         if (diff > m_params.max_level_step) break;
