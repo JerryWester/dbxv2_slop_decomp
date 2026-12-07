@@ -22,6 +22,8 @@ struct EmDUtilVertexPCU0 {
 
 // A screen rectangle (or a uv rectangle).
 struct EmRectFloat {
+    EmRectFloat() {}
+    EmRectFloat(float l, float t, float r, float b) : left(l), top(t), right(r), bottom(b) {}
     float left;
     float top;
     float right;
@@ -30,6 +32,9 @@ struct EmRectFloat {
 
 // Corner colours of a rectangle, clockwise from the top left.
 struct EmRectColor {
+    EmRectColor() {}
+    EmRectColor(unsigned int lt, unsigned int rt, unsigned int rb, unsigned int lb)
+        : left_top(lt), right_top(rt), right_bottom(rb), left_bottom(lb) {}
     unsigned int left_top;
     unsigned int right_top;
     unsigned int right_bottom;

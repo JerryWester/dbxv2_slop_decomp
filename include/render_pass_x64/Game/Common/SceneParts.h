@@ -3,19 +3,13 @@
 // declared; their own .cpp files are not decompiled yet.
 #include "XG/Api.h"
 #include "XG/Singleton.h"
+#include "Game/Common/GrassActionManager.h"
 #include "Game/Common/LightingInterface.h"
 
 namespace XG {
 namespace Eva { class EmCamera; class EmDrawContext; class EmLight; }
 namespace Game {
 namespace Common {
-
-class RENDERPASS_API GrassActionManager {
-public:
-    int SetResource(const void** resources, unsigned int num);
-    void UpdateMapProjectionMatrix(const Eva::EmCamera* camera);
-    unsigned char m_data[0x560];
-};
 
 class RENDERPASS_API SceneEnvToonManager {
 public:

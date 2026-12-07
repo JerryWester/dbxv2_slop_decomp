@@ -2,6 +2,7 @@
 #include "XG/Api.h"
 #include "XG/ErrorCode.h"
 #include "XG/Math.h"
+#include "XG/Timer.h"
 
 namespace XG {
 namespace Afx {
@@ -51,7 +52,7 @@ public:
     virtual void vf16() = 0;
     virtual void vf17() = 0;
     virtual void vf18() = 0;
-    virtual void vf19() = 0;
+    virtual Timer* DoGetTimer() = 0;  // [19]
     virtual void vf20() = 0;
     virtual void vf21() = 0;
     virtual void vf22() = 0;

@@ -35,6 +35,7 @@ struct EmTuple {
 };
 
 struct EmMatrix {
+    EmMatrix() {}
     union {
         __m128 r[4];
         float m[4][4];
