@@ -13,6 +13,12 @@ enum EmDUtilVertexType {
     EMDU_VERTEX_PCT = 3,   // position, colour, uv (24 bytes)
 };
 
+// A position, colour vertex (EMDU_VERTEX_PC, 16 bytes). GUESS: field names.
+struct EmDUtilVertexPC {
+    float x, y, z;       // 0x00
+    unsigned int color;  // 0x0c
+};
+
 // A position, colour, uv vertex (EMDU_VERTEX_PCT, 24 bytes). GUESS: field names.
 struct EmDUtilVertexPCU0 {
     float x, y, z;       // 0x00
