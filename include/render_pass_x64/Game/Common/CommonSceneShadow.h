@@ -1,0 +1,132 @@
+#pragma once
+// XG::Game::Common::CommonSceneShadow: fits the shadow map's view and
+// projection to the camera frustum and the scene bounds (optionally with
+// LiSPSM), and culls casters against the light frustum.
+#include <vector>
+#include "XG/Api.h"
+#include "XG/NonCopyable.h"
+#include "Eva/EmMath.h"
+
+namespace XG {
+namespace Eva { class EmCamera; }
+namespace Game {
+namespace Common {
+
+// GUESS: names of the fields no setter covers.
+struct ShadowParam {
+    int unk00[8];
+    int perspective;                     // 0x20
+    int lispsm;                          // 0x24
+    int moving_aabb;                     // 0x28
+    float shadow_far;                    // 0x2c
+    float shadow_near;                   // 0x30
+    float shadow_fade;                   // 0x34
+    float shadow_height;                 // 0x38
+    float shadow_height_offset;          // 0x3c
+    int unk40[3];
+    float ortho_proj_scale;              // 0x4c
+    float adjust_near_clip_coeff;        // 0x50
+    float adjust_near_clip_threshold;    // 0x54
+    int scene_aabb_enable;               // 0x58
+    int unk5c;
+    Eva::EmVector scene_aabb_min;        // 0x60
+    Eva::EmVector scene_aabb_max;        // 0x70
+    int force_scene_min_y;               // 0x80
+    float scene_min_y;                   // 0x84
+    float aabb_floor_height;             // 0x88
+    float aabb_ceiling_height;           // 0x8c
+};
+
+
+class RENDERPASS_API CommonSceneShadow : public NonCopyable<CommonSceneShadow> {
+public:
+    CommonSceneShadow();
+    ~CommonSceneShadow();
+
+    void setShadowParameter(const ShadowParam& param);
+    void setPerspective(int enable) { m_perspective = enable; }
+    void setOrthoProjScale(float scale) { m_ortho_proj_scale = scale; }
+    void setLiSPSM(int enable) { m_lispsm = enable; }
+    void setMovingAABB(int enable) { m_moving_aabb = enable; }
+    void setShadowFar(float near_, float far_, float fade) {
+        m_shadow_near = near_;
+        m_shadow_far_param = far_;
+        m_shadow_fade = fade;
+        m_shadow_far = far_;
+    }
+    void setShadowHeight(float height, float offset) {
+        m_shadow_height = height;
+        m_shadow_height_offset = offset;
+    }
+    void setAdjustNearClipCoeff(float coeff) { m_adjust_near_clip_coeff = coeff; }
+    void setAdjustNearClipThreshold(float threshold) { m_adjust_near_clip_threshold = threshold; }
+    void setSceneAABB(int enable, const Eva::EmVector& min, const Eva::EmVector& max) {
+        m_scene_aabb_enable = enable;
+        m_scene_aabb_min = min;
+        m_scene_aabb_max = max;
+    }
+    void setForce_sceneMin_Y(int enable, float y) {
+        m_scene_min_y = y;
+        m_force_scene_min_y = enable;
+    }
+    void setAABBFloorHeight(float height) { m_aabb_floor_height = height; }
+    void setAABBCeilingHeight(float height) { m_aabb_ceiling_height = height; }
+
+    void calcBegin(const Eva::EmCamera* camera, const Eva::EmVector& light_dir);
+    int isAvailable() const;
+    int isCullingShadow(const Eva::EmVector& position, const float& radius) const;
+
+    float getShadowFar() const { return m_shadow_far; }
+    const Eva::EmMatrix& getViewMatrix() const { return m_view; }
+    const Eva::EmMatrix& getProjectionMatrix() const { return m_projection; }
+    const Eva::EmVector& getFrustumCenter() const { return m_frustum_center; }
+    const float getFrustumRadius() const { return m_frustum_radius; }
+
+protected:
+    void calcFrustumConvex(Eva::EmVector* points, Eva::EmVector* convex, int& count);
+
+private:
+    float m_shadow_far_param;               // 0x000
+    float m_shadow_near;                    // 0x004
+    float m_shadow_fade;                    // 0x008
+    float m_shadow_far;                     // 0x00c
+    float m_shadow_height;                  // 0x010
+    float m_shadow_height_offset;           // 0x014
+    int m_perspective;                      // 0x018
+    float m_ortho_proj_scale;               // 0x01c
+    int m_lispsm;                           // 0x020
+    int m_moving_aabb;                      // 0x024
+    float m_unk28;                          // 0x028
+    float m_adjust_near_clip_coeff;         // 0x02c
+    float m_adjust_near_clip_threshold;     // 0x030
+    int m_unk34;                            // 0x034
+    char m_unk38[0x58];                     // 0x038
+    Eva::EmMatrix m_view;                   // 0x090
+    Eva::EmMatrix m_projection;             // 0x0d0
+    Eva::EmVector m_frustum_center;         // 0x110
+    float m_frustum_radius;                 // 0x120
+    Eva::EmVector m_light_center;           // 0x130 culling sphere centre
+    Eva::EmVector m_planes[6];              // 0x140 light frustum planes (xyz normal, w distance)
+    Eva::EmVector m_unk1a0[2];              // 0x1a0
+    Eva::EmVector m_corners[8];             // 0x1c0 camera frustum corners
+    int m_unk240;                           // 0x240
+    char m_unk244[0xac];                    // 0x244
+    int m_unk2f0;                           // 0x2f0
+    int m_unk2f4;                           // 0x2f4
+    float m_aabb_floor_height;              // 0x2f8
+    float m_aabb_ceiling_height;            // 0x2fc
+    Eva::EmVector m_scene_aabb_min;         // 0x300
+    Eva::EmVector m_scene_aabb_max;         // 0x310
+    int m_scene_aabb_enable;                // 0x320
+    int m_force_scene_min_y;                // 0x324
+    float m_scene_min_y;                    // 0x328
+    char m_unk32c[0x24];                    // 0x32c
+    int m_unk350;                           // 0x350
+    int m_unk354;                           // 0x354
+    std::vector<std::vector<Eva::EmVector> > m_unk358;  // 0x358
+    std::vector<Eva::EmVector> m_unk370;    // 0x370
+};
+
+}  // namespace Common
+}  // namespace Game
+}  // namespace XG

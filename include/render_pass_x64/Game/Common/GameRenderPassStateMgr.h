@@ -117,6 +117,9 @@ public:
     enum { SCREEN_NUM_MAX = 2 };
 
     GameRenderPassStateMgr();
+    // GUESS: empty and defined out of sight; Uninstantiate calls it, and the
+    // linker folded it into NonCopyable<CommonSceneShadow>::~NonCopyable.
+    ~GameRenderPassStateMgr();
 
     static GameRenderPassStateMgr* Instantiate(const char* name, int line, const char* file);
     void Uninstantiate();
