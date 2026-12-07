@@ -134,5 +134,193 @@ void ParticleManager::Update(float elapsed) {
     }
 }
 
+const Vector4& ParticleEmitter::GetBasePosition() const {
+    return m_base_position;
+}
+
+void ParticleEmitter::SetBasePosition(const Vector4& position) {
+    m_base_position = position;
+}
+
+const Vector4& ParticleEmitter::GetEmissionPosition() const {
+    return m_emission_position;
+}
+
+void ParticleEmitter::SetEmissionPosition(const Vector4& position) {
+    m_emission_position = position;
+}
+
+float ParticleEmitter::GetEmissionRadius() const {
+    return m_emission_radius;
+}
+
+void ParticleEmitter::SetEmissionRadius(float radius) {
+    m_emission_radius = radius;
+}
+
+const Vector4& ParticleEmitter::GetEmissionArea() const {
+    return m_emission_area;
+}
+
+void ParticleEmitter::SetEmissionArea(const Vector4& area) {
+    m_emission_area = area;
+}
+
+float ParticleEmitter::GetEmissionDirRange() const {
+    return m_emission_dir_range;
+}
+
+void ParticleEmitter::SetEmissionDirRange(float range) {
+    m_emission_dir_range = range;
+}
+
+const Vector4& ParticleEmitter::GetInitialVelocity() const {
+    return m_initial_velocity;
+}
+
+void ParticleEmitter::SetInitialVelocity(const Vector4& velocity) {
+    m_initial_velocity = velocity;
+}
+
+float ParticleEmitter::GetEmissionNumPerSec() const {
+    return m_emission_num_per_sec;
+}
+
+void ParticleEmitter::SetEmissionNumPerSec(float num) {
+    m_emission_num_per_sec = num;
+    m_timer = 0.0f;
+}
+
+float ParticleEmitter::GetLifetimeSec() const {
+    return m_lifetime_sec;
+}
+
+void ParticleEmitter::SetLifetimeSec(float sec) {
+    m_lifetime_sec = sec;
+}
+
+const Eva::EmColor32& ParticleEmitter::GetColor() {
+    return m_color;
+}
+
+void ParticleEmitter::SetColor(const Eva::EmColor32& color, float glare_coeff) {
+    m_color = color;
+    m_glare_color_coeff = glare_coeff;
+}
+
+float ParticleEmitter::GetGlareColorCoeff() const {
+    return m_glare_color_coeff;
+}
+
+float ParticleEmitter::GetSize() const {
+    return m_size;
+}
+
+void ParticleEmitter::SetSize(float size) {
+    m_size = size;
+}
+
+float ParticleEmitter::GetResistance() const {
+    return m_resistance;
+}
+
+void ParticleEmitter::SetResistance(float resistance) {
+    m_resistance = resistance;
+}
+
+void ParticleManager::ClearParam() {
+    const Vector4 zero = {0.0f, 0.0f, 0.0f, 0.0f};
+    const Vector4 one = {1.0f, 1.0f, 1.0f, 0.0f};
+    m_flow_velocity = 0.0f;
+    m_flow_attenuation_start = 0.0f;
+    m_flow_attenuation_end = 0.0f;
+    m_gravity = zero;
+    m_curl_scale = one;
+    m_curl_offset = zero;
+    m_curl_octaves = 0;
+    m_curl_wavelength = 0;
+    m_curl_persistence = 0.0f;
+    m_render_param_vs[0] = zero;
+    m_render_param_vs[1] = zero;
+}
+
+float ParticleManager::GetElapsedTime() const {
+    return m_elapsed_time;
+}
+
+float ParticleManager::GetFlowVelocity() const {
+    return m_flow_velocity;
+}
+
+void ParticleManager::SetFlowVelocity(float velocity) {
+    m_flow_velocity = velocity;
+}
+
+float ParticleManager::GetFlowAttenuationStart() const {
+    return m_flow_attenuation_start;
+}
+
+float ParticleManager::GetFlowAttenuationEnd() const {
+    return m_flow_attenuation_end;
+}
+
+void ParticleManager::SetFlowAttenuation(float start, float end) {
+    m_flow_attenuation_start = start;
+    m_flow_attenuation_end = end;
+}
+
+const Vector4& ParticleManager::GetGravity() const {
+    return m_gravity;
+}
+
+void ParticleManager::SetGravity(const Vector4& gravity) {
+    m_gravity = gravity;
+}
+
+const Vector4& ParticleManager::GetCurlScale() const {
+    return m_curl_scale;
+}
+
+const Vector4& ParticleManager::GetCurlOffset() const {
+    return m_curl_offset;
+}
+
+float ParticleManager::GetCurlPersistence() const {
+    return m_curl_persistence;
+}
+
+void ParticleManager::SetCurlParameter(const Vector4& scale, const Vector4& offset, unsigned short octaves,
+                          unsigned short wavelength, float persistence) {
+    m_curl_scale = scale;
+    m_curl_offset = offset;
+    m_curl_persistence = persistence;
+    m_curl_octaves = octaves;
+    m_curl_wavelength = wavelength;
+}
+
+const Vector4& ParticleManager::GetRenderParamVS(unsigned int index) const {
+    return m_render_param_vs[index];
+}
+
+void ParticleManager::SetRenderParamVS(unsigned int index, const Vector4& param) {
+    m_render_param_vs[index] = param;
+}
+
+unsigned int ParticleEmitter::GetEmissionNum() const {
+    return m_emission_num;
+}
+
+unsigned int ParticleEmitter::GetEmissionRandomSeed() const {
+    return m_emission_seed;
+}
+
+unsigned short ParticleManager::GetCurlOctaves() const {
+    return m_curl_octaves;
+}
+
+unsigned short ParticleManager::GetCurlWavelength() const {
+    return m_curl_wavelength;
+}
+
 }  // namespace MassPtcl
 }  // namespace XG

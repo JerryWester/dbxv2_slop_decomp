@@ -1828,7 +1828,7 @@
 0x18005dbf0 0x14 ?Initialize@MassiveParticlesClient@MassPtcl@XG@@QEAAXXZ kind=leaf  # exact (export)
 0x18005dc10 0x11f ??1MassiveParticlesInterface@MassPtcl@XG@@UEAA@XZ kind=func  # exact
 0x18005dd30 0x144 sub_18005dd30 kind=func
-0x18005de80 0x87 ??_GMassiveParticlesInterface@MassPtcl@XG@@UEAAPEAXI@Z kind=func  # medium
+0x18005de80 0x87 ??_EMassiveParticlesInterface@MassPtcl@XG@@UEAAPEAXI@Z kind=func  # medium
 0x18005df10 0x9 ?ClearSkipRenderRequest@MassiveParticlesInterface@MassPtcl@XG@@QEAAXXZ kind=leaf  # exact (export)
 0x18005df20 0x9 ?ClearUpdateRequest@MassiveParticlesInterface@MassPtcl@XG@@QEAAXXZ kind=leaf  # exact (export)
 0x18005df30 0xee ?CreateClient@MassiveParticlesInterface@MassPtcl@XG@@QEAA_KXZ kind=func  # exact

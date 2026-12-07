@@ -133,15 +133,29 @@ struct VertexBufferCreationDesc {
     const void* data;     // 0x10
 };
 
-struct GenericBufferCreationDesc {
-    GenericBufferCreationDesc() : size(0), flags(0), unk08(0), data(nullptr), unk18(0), unk20(0) {}
+// Pixel format of a resource. xgcore builds the empty one inline; render_pass
+// calls the exported constructor and destructor.
+class ResourceDataFormat {
+public:
+#ifdef XGCORE_EXPORTS
+    ResourceDataFormat() : m_raw(0) {}
+#else
+    XGCORE_API ResourceDataFormat();
+    XGCORE_API ~ResourceDataFormat();
+#endif
+    unsigned long long m_raw;  // 0x00 GUESS: packed RawResourceDataFormat
+};
 
-    unsigned int size;         // 0x00 bytes
-    unsigned int flags;        // 0x04 bind flags (0xa00: vertex buffer + UAV GUESS)
-    unsigned long long unk08;  // 0x08
-    const void* data;          // 0x10
-    unsigned long long unk18;  // 0x18
-    unsigned int unk20;        // 0x20
+struct GenericBufferCreationDesc {
+    GenericBufferCreationDesc() : size(0), flags(0), data(nullptr), unk18(0), stride(0), count(0) {}
+
+    unsigned int size;          // 0x00 bytes
+    unsigned int flags;         // 0x04 bind flags (0xa00: vertex buffer + UAV GUESS)
+    ResourceDataFormat format;  // 0x08
+    const void* data;           // 0x10
+    unsigned int unk18;         // 0x18
+    unsigned int stride;        // 0x1c structured buffer element size
+    unsigned int count;         // 0x20 GUESS: element count
 };
 
 class XGCORE_API VertexBuffer : public Resource {

@@ -21,6 +21,7 @@ public:
     void SetRWGenericBuffer(EmDrawContext* context, GE::ShaderStage stage, unsigned int slot,
                             GE::GenericBufferType type, unsigned int initial_count);
     unsigned int GetByteSize() const;
+    GE::GenericBuffer* GetBufferPointer();
 
     GE::GenericBuffer* m_buffer;  // 0x00
 };
@@ -43,6 +44,7 @@ public:
     void Remove(unsigned int handle);
     void SafeRemove(unsigned int& handle);
     void Release();
+    EmGenericBuffer* GetGenericBuffer(unsigned int handle);
     void ClearRWGenericBufferUint(EmDrawContext* context, unsigned int handle, GE::GenericBufferType type,
                                   const unsigned int values[4]);
     void ClearRWGenericBufferFloat(EmDrawContext* context, unsigned int handle, GE::GenericBufferType type,
