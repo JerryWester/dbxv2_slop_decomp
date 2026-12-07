@@ -16,6 +16,7 @@ struct EMS_KEY {
 // A packed 8-bit color (D3DCOLOR order).
 struct XGCORE_API EmColor32 {
     EmColor32() {}
+    explicit EmColor32(unsigned int v) : value(v) {}
     EmColor32(const EmColor32& other) : value(other.value) {}
     EmColor32& operator=(const EmColor32& other) { value = other.value; return *this; }
 
