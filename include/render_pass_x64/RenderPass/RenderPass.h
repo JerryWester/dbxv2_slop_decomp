@@ -16,7 +16,6 @@ struct PostParam {
     float params[4];                    // 0x04  GUESS
 };
 
-// Per-task render state. Only the fields used so far are named.
 // A task the render pass runs: function, name for the profiler, argument. GUESS names.
 struct TaskEntry {
     void (*func)(Eva::EmTask& task);    // 0x00
@@ -26,11 +25,95 @@ struct TaskEntry {
     int unk18;                          // 0x18
 };
 
+// What a task renders into (State flag 1). GUESS: names; the constructor
+// sets only the first three fields and unk10.
+struct TargetDesc {
+    TargetDesc() : unk00(0), unk04(0), unk08(0), unk10(0xffffffff) {}
+    int unk00;                          // 0x00
+    int unk04;                          // 0x04
+    int unk08;                          // 0x08
+    unsigned int color;                 // 0x0c canvas
+    unsigned int unk10;                 // 0x10
+    unsigned int depth;                 // 0x14 canvas
+};
+
+// The canvases a task reads as textures (State flag 4), with the sampler
+// state of each. GUESS: names.
+struct TextureDesc {
+    struct Entry {
+        Entry() : canvas(0xffffffff), unk04(0), address_u(1), address_v(1), filter_min(2), filter_mag(2),
+                  filter_mip(2) {}
+        explicit Entry(unsigned int canvas_)
+            : canvas(canvas_), unk04(0), address_u(1), address_v(1), filter_min(2), filter_mag(2), filter_mip(2) {}
+        unsigned int canvas;            // 0x00
+        int unk04;                      // 0x04
+        unsigned int address_u;         // 0x08
+        unsigned int address_v;         // 0x0c
+        unsigned int filter_min;        // 0x10
+        unsigned int filter_mag;        // 0x14
+        unsigned int filter_mip;        // 0x18
+    };
+
+    TextureDesc();                      // out of line in the DLL
+    void Add(const Entry& entry) { entries[num++] = entry; }
+
+    int unk00;                          // 0x00
+    int unk04;                          // 0x04
+    unsigned int num;                   // 0x08
+    Entry entries[8];                   // 0x0c
+};
+
+// How a task clears its target first (State flag 2). GUESS: names.
+struct ClearDesc {
+    ClearDesc(int unk00_, unsigned int color_, unsigned int flags_, float depth_)
+        : unk00(unk00_), color(color_), flags(flags_), depth(depth_) {}
+    int unk00;                          // 0x00
+    unsigned int color;                 // 0x04
+    unsigned int flags;                 // 0x08
+    float depth;                        // 0x0c
+};
+
+// Depth and stencil state of a task (State render flag 2). GUESS: names.
+struct DepthStencilDesc {
+    DepthStencilDesc(int a, int b, int c, int d, int e, int f, int g, int h)
+        : unk00(a), unk04(b), unk08(c), unk0c(d), unk10(e), unk14(f), unk18(g), unk1c(h) {}
+    int unk00;
+    int unk04;
+    int unk08;
+    int unk0c;
+    int unk10;
+    int unk14;
+    int unk18;
+    int unk1c;
+};
+
+// Per-task render state. Only the fields used so far are named.
 class State {
 public:
-    unsigned char m_unk000[0x300];
+    void CreateSamplers();              // GUESS: name; out of line in the DLL
+
+    unsigned int m_flags;               // 0x000 which of the descs below are set
+    TargetDesc m_target;                // 0x004
+    TextureDesc m_textures;             // 0x01c
+    ClearDesc m_clear;                  // 0x108
+    unsigned char m_unk118[0x24];
+    unsigned int m_samplers[8];         // 0x13c made from m_textures
+    unsigned char m_unk15c[0x15c];
+    unsigned int m_render_flags;        // 0x2b8 which of the states below are set
+    int m_unk2bc[2];                    // 0x2bc
+    DepthStencilDesc m_depth_stencil;   // 0x2c4
+    unsigned int m_blend;               // 0x2e4
+    int m_unk2e8;
+    int m_write_mask[2];                // 0x2ec
+    unsigned char m_unk2f4[0xc];
     TaskEntry m_task;                   // 0x300 (0x20 bytes) set by the Make*RenderPassTaskState functions
-    Game::Common::MainFrameCapture* m_main_frame_capture;  // 0x320
+    union {
+        Game::Common::MainFrameCapture* m_main_frame_capture;  // 0x320
+        struct {
+            PostParam m_post;           // 0x320
+            int m_unk334;               // 0x334
+        };
+    };
 };
 
 // GUESS: values are not named yet.
@@ -45,6 +128,8 @@ RENDERPASS_API State* GetNextTaskState();
 RENDERPASS_API void BeginRender(Eva::EmDrawContext* context, RenderTaskWork* work);
 RENDERPASS_API void EndRender(Eva::EmDrawContext* context, RenderTaskWork* work);
 RENDERPASS_API void GetScreenSizeByMode(float& x, float& y, float& w, float& h, PostParam* param);
+// GUESS: name. A shared task procedure that blends a low resolution pass in.
+void TaskProcBlendLowRez(Eva::EmTask& task);
 RENDERPASS_API void DrawRectangleBase(Eva::EmDrawContext* context, float x, float y, float w, float h, float u, float v);
 
 }  // namespace RenderPass
