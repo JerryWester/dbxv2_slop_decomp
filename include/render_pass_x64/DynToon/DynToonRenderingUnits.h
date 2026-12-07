@@ -1,18 +1,13 @@
 #pragma once
-// The concrete toon rendering units. Partial layouts: only the source
+// The concrete toon rendering units. Emtc and EmtcSimplified: partial layouts: only the source
 // container each attachTRU* call stores is known so far. RENDERPASS_API is
 // left off until the classes are complete (dllexport would emit their
 // implicit members here).
 #include "DynToon/DynToonRUController.h"
+#include "DynToon/DynToonRenderingUnitDytc.h"
 
 namespace XG {
 namespace DynToon {
-
-class DynToonRenderingUnitDytc : public IDynToonRenderingUnit, public TRUColorCustomizer {
-public:
-    unsigned char m_unk40[0x88];
-    DynToonContainer* m_container;          // 0xc8
-};
 
 class DynToonRenderingUnitEmtc : public IDynToonRenderingUnit, public TRUColorCustomizer {
 public:

@@ -35,7 +35,7 @@ public:
     void ReleaseDynToonClusterAll();
 
     DynToonCluster* GetToonCluster(unsigned int handle);
-    int GetDynToonClusterNum() const { return (int)std::bitset<32>(m_handles).count(); }
+    int GetDynToonClusterNum() const;
     unsigned int GetFirstDynToonClusterHandle() const {
         return GetDynToonClusterHandleAtIndex(0);
     }
