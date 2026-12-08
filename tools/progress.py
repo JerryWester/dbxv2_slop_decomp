@@ -68,7 +68,8 @@ def table():
     rows = ["| Module | Functions matched | % functions | % code bytes |", "|---|---:|---:|---:|"]
     for mod in RANGES:
         n, tn, b, tb = module_progress(mod)
-        rows.append(f"| `{mod}` | {n} / {tn} | {100.0 * n / tn:.2f}% | {100.0 * b / tb:.2f}% |")
+        rows.append(f"| `{mod}` | {n} / {tn} | {fncmp.format_percentage(n, tn)} | "
+                    f"{fncmp.format_percentage(b, tb)} |")
     return "\n".join(rows)
 
 

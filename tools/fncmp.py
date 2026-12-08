@@ -104,6 +104,14 @@ def matches(target, base):
     )
 
 
+def format_percentage(matched, total):
+    if not total:
+        return "0.00%"
+    if matched == total:
+        return "100.00%"
+    return f"{min(100.0 * matched / total, 99.99):.2f}%"
+
+
 def instruction_relocations(instruction, relocs):
     if instruction is None:
         return {}
@@ -138,9 +146,9 @@ def compare(name, t, b, verbose):
             lines.append(f"{mark} {a.mnemonic + ' ' + a.op_str if a else '':44s} {a_labels:30.30s} | "
                          f"{c.mnemonic + ' ' + c.op_str if c else '':44s} {c_labels}")
     total = max(len(ti), len(bi)) or 1
-    pct = 100.0 * same / total
-    print(f"{pct:6.2f}%  {name}  ({len(tc):#x} vs {len(bc):#x} bytes)")
-    if verbose and pct < 100:
+    pct = format_percentage(same, total)
+    print(f"{pct:>7}  {name}  ({len(tc):#x} vs {len(bc):#x} bytes)")
+    if verbose:
         print("\n".join(lines))
     return False
 

@@ -1,5 +1,7 @@
 """Comparator regression tests. Run with python -m unittest discover -s tests."""
 
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
 import subprocess
 import sys
@@ -10,7 +12,7 @@ TOOLS = Path(__file__).resolve().parents[1] / "tools"
 sys.path.insert(0, str(TOOLS))
 
 from coff import IMAGE_REL_AMD64_ADDR64, IMAGE_REL_AMD64_REL32, ObjectFile, Section
-from fncmp import IMAGE_REL_AMD64_SECTION, IMAGE_REL_AMD64_SECREL7, matches
+from fncmp import IMAGE_REL_AMD64_SECTION, IMAGE_REL_AMD64_SECREL7, compare, format_percentage, matches
 
 
 class FunctionComparisonTests(unittest.TestCase):
@@ -70,6 +72,17 @@ class FunctionComparisonTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1, result.stderr)
         self.assertIn("+0x2:symbol", result.stdout)
         self.assertIn("+0x6:symbol", result.stdout)
+
+    def test_incomplete_percentage_cannot_round_to_full_completion(self):
+        self.assertEqual(format_percentage(32726, 32727), "99.99%")
+        self.assertEqual(format_percentage(32727, 32727), "100.00%")
+        self.assertEqual(format_percentage(0, 0), "0.00%")
+
+        prefix = b"\x90" * 20000
+        with redirect_stdout(StringIO()) as output:
+            result = compare("one_difference", (prefix + b"\xc3", {}), (prefix + b"\xcc", {}), False)
+        self.assertFalse(result)
+        self.assertIn("99.99%  one_difference", output.getvalue())
 
     def test_cli_reports_missing_symbols_and_continues(self):
         with TemporaryDirectory() as directory:
