@@ -1,0 +1,49 @@
+#pragma once
+
+#include "XG/Api.h"
+
+namespace XG {
+namespace Eva {
+
+struct EMD_HEADER;
+class EmMaterialContainer;
+class EmTextureContainer;
+class MaterialManager;
+class Model;
+class ModelCore;
+class ModelGeometryGroup;
+
+XGCORE_API Model* CreateModel(const EMD_HEADER* header, unsigned int flags);
+XGCORE_API Model* DuplicateModel(Model* model);
+
+class XGCORE_API Model {
+public:
+    ~Model();
+
+    int FindGeometryGroupIndex(const char* name) const;
+    const EmMaterialContainer* GetMaterial() const;
+    const EmTextureContainer* GetTexture() const;
+    void AssignMaterial(EmMaterialContainer* container, int owned);
+    void UnassignMaterial();
+    void AssignTexture(EmTextureContainer* container, int owned);
+    void UnassignTexture();
+
+private:
+    friend Model* DuplicateModel(Model* model);
+    explicit Model(ModelCore* core);
+    Model(const Model&) = delete;
+    Model& operator=(const Model&) = delete;
+
+    ModelCore* m_core;
+    int m_unk08;
+    unsigned int m_group_count;
+    ModelGeometryGroup** m_groups;
+    MaterialManager* m_materials;
+    EmTextureContainer* m_textures;
+    int m_owns_textures;
+};
+
+static_assert(sizeof(Model) == 0x30, "Model size");
+
+}  // namespace Eva
+}  // namespace XG
