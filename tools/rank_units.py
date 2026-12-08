@@ -35,7 +35,7 @@ def class_scope(name):
     if not name.startswith("?") or "@@" not in name:
         return None
     head, signature = name.split("@@", 1)
-    if "?$" in head or not signature or signature[0] not in "ABEIMQSU":
+    if "?$" in head or not signature or not ("A" <= signature[0] <= "X"):
         return None
     parts = head.split("@")
     member, scopes = parts[0], parts[1:]

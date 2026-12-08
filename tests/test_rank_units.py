@@ -99,6 +99,17 @@ functions = ["0x2100"]
         self.assertEqual(ranking.class_scope("??_GAction@Drv@XG@@UEAAPEAXI@Z"), "Drv/Action")
         self.assertIsNone(ranking.class_scope("?Get@?$Generic@H@XG@@QEBAHXZ"))
 
+    def test_private_and_protected_static_helpers_are_grouped(self):
+        self.assertEqual(ranking.class_scope("?build@ResourceDataFormat@GE@XG@@CAHXZ"),
+                         "GE/ResourceDataFormat")
+        self.assertEqual(ranking.class_scope("?build@Helper@Eva@XG@@KAHXZ"), "Eva/Helper")
+        path = self.root / "config/fixture/symbols.txt"
+        path.write_text(path.read_text() + "0x1170 0x300 ?Build@NewClass@Eva@XG@@CAHXZ kind=func\n")
+        row = self.rows(kind="prospective")[0]
+        self.assertEqual(row["functions"], ["0x1100", "0x1120", "0x1170"])
+        self.assertEqual(row["largest_function"], 0x300)
+        self.assertEqual(row["band"], 3)
+
     def test_claims_lock_whole_unit_and_are_module_scoped(self):
         claims = [dict(number=1, module="other", unit="Simple", functions={"0x1010"}),
                   dict(number=2, module="fixture", unit="different name", functions={"0x1000"}),
