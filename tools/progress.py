@@ -12,7 +12,8 @@ Totals are the functions in config/<module>/symbols.txt (kind=func or
 kind=leaf) inside the module's game-code range below; middleware and CRT
 are out of scope (see AGENTS.md) and are not counted. Byte totals include
 chained fragments of those functions, as in the target objects. Matched
-functions must belong to a unit with source in the checkout.
+functions must belong to a unit with source in the checkout. A base object
+older than its source file is skipped until rebuilt.
 """
 import argparse, os, sys, tomllib
 
@@ -55,6 +56,8 @@ def module_progress(mod):
         t = os.path.join(ROOT, f"build/{mod}/target/{name}.obj")
         b = os.path.join(ROOT, f"build/{mod}/base/{name}.obj")
         if not all(os.path.isfile(path) for path in (source, t, b)):
+            continue
+        if os.stat(source).st_mtime_ns > os.stat(b).st_mtime_ns:
             continue
         T, B = fncmp.read_coff(t), fncmp.read_coff(b)
         for v in u["functions"]:

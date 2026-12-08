@@ -68,8 +68,23 @@ functions = ["orphan"]
         self.assertIn("| `fixture` | 1 / 3 | 33.33% | 75.00% |", progress.table())
 
         source = self.write("src/fixture/removed.cpp", "")
+        self.write_object("base", "removed", {"orphan": "c3"})
         self.assertEqual(progress.module_progress("fixture"), (2, 3, 7, 8))
         source.unlink()
+        self.assertEqual(progress.module_progress("fixture"), (1, 3, 6, 8))
+
+    def test_source_newer_than_base_object_is_excluded_until_rebuilt(self):
+        (self.root / "src/fixture/duplicate.cpp").unlink()
+        source = self.root / "src/fixture/primary.cpp"
+        base = self.root / "build/fixture/base/primary.obj"
+        timestamp = base.stat().st_mtime_ns
+
+        self.assertEqual(progress.module_progress("fixture"), (1, 3, 6, 8))
+        newer = timestamp + 2_000_000_000
+        os.utime(source, ns=(newer, newer))
+        self.assertEqual(progress.module_progress("fixture"), (0, 3, 0, 8))
+
+        os.utime(base, ns=(newer, newer))
         self.assertEqual(progress.module_progress("fixture"), (1, 3, 6, 8))
 
     def test_preserves_crlf_and_skips_an_identical_readme_write(self):
