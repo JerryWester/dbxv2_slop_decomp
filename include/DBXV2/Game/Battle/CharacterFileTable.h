@@ -10,14 +10,21 @@ namespace Battle {
 class CharacterFileHandle;
 
 struct CharacterFileEntry {
+    CharacterFileEntry() : path{}, loadFlags(0), handle(nullptr), requestFlags(0x80) {}
+
     char path[0x40];
-    unsigned char unknown40[8];
+    unsigned int loadFlags;
     CharacterFileHandle* handle;
-    unsigned char unknown50[8];
+    unsigned int requestFlags;
 };
 
 class CharacterFileTable {
 public:
+    CharacterFileTable() = default;
+    ~CharacterFileTable();
+    CharacterFileTable(const CharacterFileTable&) = delete;
+    CharacterFileTable& operator=(const CharacterFileTable&) = delete;
+
     unsigned char unknown00[8];
     std::vector<CharacterFileEntry> entries;
 };
@@ -29,6 +36,18 @@ std::size_t GetCharacterFileCount(const CharacterFileTable* table);
 const CharacterFileEntry* GetCharacterFileEntry(const CharacterFileTable* table, unsigned int index);
 unsigned int GetLoadedCharacterFileSize(const CharacterFileTable* table, unsigned int index);
 int FindCharacterFileIndex(const CharacterFileTable* table, const char* path);
+
+void ClearCharacterFiles(CharacterFileTable* table);
+int AreCharacterFilesReady(const CharacterFileTable* table);
+int AreCharacterFilesLoading(const CharacterFileTable* table);
+void RequestCharacterFiles(CharacterFileTable* table);
+void OpenCharacterFilesImmediate(CharacterFileTable* table);
+unsigned int SetCharacterFile(CharacterFileTable* table, unsigned int index, const char* path,
+                              unsigned int loadFlags, unsigned int requestFlags);
+int AppendCharacterFile(CharacterFileTable* table, const char* path,
+                        unsigned int loadFlags, unsigned int requestFlags);
+void ReleaseCharacterFiles(CharacterFileTable* table);
+void ResetCharacterFile(CharacterFileTable* table, int index);
 
 }  // namespace Battle
 }  // namespace Game

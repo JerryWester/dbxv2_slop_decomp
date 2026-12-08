@@ -30,4 +30,13 @@ functions = ["0x1400c07d0", "0x1400d99d0", "0x1400ee060", "0x1402a0630"]
 
 [[unit]]
 name = "Game/Battle/CharacterFileTable"
-functions = ["0x1402db830", "0x1402db870", "0x1402db8c0", "0x1402db930", "0x1402db960", "0x1402db9a0", "0x1402db9f0"]
+functions = [
+  "0x1402db6a0", "0x1402db770", "0x1402db830", "0x1402db870", "0x1402db8c0",
+  "0x1402db930", "0x1402db960", "0x1402db9a0", "0x1402db9f0", "0x1402dbaf0",
+  "0x1402dbba0", "0x1402dbc50", "0x1402dbd10", "0x1402dbdd0", "0x1402dbee0",
+  "0x1402dc010", "0x1402dc0c0",
+]
+
+[[unit]]
+name = "Game/Common/FileSystemAccess"
+functions = ["0x1402dc9f0", "0x1402dca30", "0x1402dca50", "0x1402dca80", "0x1402dcab0"]
