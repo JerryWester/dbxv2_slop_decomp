@@ -87,6 +87,22 @@ functions = ["orphan"]
         os.utime(base, ns=(newer, newer))
         self.assertEqual(progress.module_progress("fixture"), (1, 3, 6, 8))
 
+    def test_metadata_newer_than_target_is_excluded_until_reextracted(self):
+        (self.root / "src/fixture/duplicate.cpp").unlink()
+        target = self.root / "build/fixture/target/primary.obj"
+
+        for filename in ("units.toml", "symbols.txt"):
+            with self.subTest(filename=filename):
+                metadata = self.root / "config" / "fixture" / filename
+                self.assertEqual(progress.module_progress("fixture"), (1, 3, 6, 8))
+
+                newer = target.stat().st_mtime_ns + 2_000_000_000
+                os.utime(metadata, ns=(newer, newer))
+                self.assertEqual(progress.module_progress("fixture"), (0, 3, 0, 8))
+
+                os.utime(target, ns=(newer, newer))
+                self.assertEqual(progress.module_progress("fixture"), (1, 3, 6, 8))
+
     def test_preserves_crlf_and_skips_an_identical_readme_write(self):
         readme = self.root / "README.md"
         prefix = b"# Fixture\r\n\r\n<!-- progress:begin -->\r\n"

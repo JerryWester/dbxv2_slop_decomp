@@ -13,7 +13,8 @@ kind=leaf) inside the module's game-code range below; middleware and CRT
 are out of scope (see AGENTS.md) and are not counted. Byte totals include
 chained fragments of those functions, as in the target objects. Matched
 functions must belong to a unit with source in the checkout. A base object
-older than its source file is skipped until rebuilt.
+older than its source file is skipped until rebuilt, as is a target object
+older than its unit manifest or symbol map.
 """
 import argparse, os, sys, tomllib
 
@@ -37,19 +38,24 @@ BEGIN, END = "<!-- progress:begin -->", "<!-- progress:end -->"
 
 def module_progress(mod):
     lo, hi = RANGES[mod]
-    syms = load_symbols(os.path.join(ROOT, f"config/{mod}/symbols.txt"))
+    symbols_path = os.path.join(ROOT, f"config/{mod}/symbols.txt")
+    syms = load_symbols(symbols_path)
     by_name = {symbol[1]: va for va, symbol in syms.items()}
     game_sizes = {
         va: full_size(syms, va)
         for va, (_, _, kind) in syms.items()
         if lo <= va < hi and kind in ("func", "leaf")
     }
-    matched = set()
+    total_functions = len(game_sizes)
+    total_bytes = sum(game_sizes.values())
     upath = os.path.join(ROOT, f"config/{mod}/units.toml")
-    units = []
-    if os.path.exists(upath):
-        with open(upath, "rb") as manifest:
-            units = tomllib.load(manifest).get("unit", [])
+    if not os.path.exists(upath):
+        return 0, total_functions, 0, total_bytes
+    with open(upath, "rb") as manifest:
+        units = tomllib.load(manifest).get("unit", [])
+    target_inputs_mtime = max(os.stat(path).st_mtime_ns for path in (upath, symbols_path))
+
+    matched = set()
     for u in units:
         name = u["name"]
         source = os.path.join(ROOT, f"src/{mod}/{name}.cpp")
@@ -59,6 +65,8 @@ def module_progress(mod):
             continue
         if os.stat(source).st_mtime_ns > os.stat(b).st_mtime_ns:
             continue
+        if target_inputs_mtime > os.stat(t).st_mtime_ns:
+            continue
         T, B = fncmp.read_coff(t), fncmp.read_coff(b)
         for v in u["functions"]:
             va = int(v, 16) if v.startswith("0x") else by_name[v]
@@ -67,7 +75,7 @@ def module_progress(mod):
             _, name, _ = syms[va]
             if name in T and name in B and fncmp.matches(T[name], B[name]):
                 matched.add(va)
-    return len(matched), len(game_sizes), sum(game_sizes[va] for va in matched), sum(game_sizes.values())
+    return len(matched), total_functions, sum(game_sizes[va] for va in matched), total_bytes
 
 
 def table():
