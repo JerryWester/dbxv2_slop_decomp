@@ -153,8 +153,9 @@ def main():
     T, Bf = read_coff(a.target), read_coff(a.base)
     ok = True
     for name in a.symbols or [n for n in T if not n.startswith("$")]:
-        if name not in Bf:
-            print(f"  ----   {name}  (missing from base)")
+        missing = [side for side, functions in (("target", T), ("base", Bf)) if name not in functions]
+        if missing:
+            print(f"  ----   {name}  (missing from {' and '.join(missing)})")
             ok = False
             continue
         ok &= compare(name, T[name], Bf[name], a.verbose)

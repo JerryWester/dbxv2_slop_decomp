@@ -71,6 +71,30 @@ class FunctionComparisonTests(unittest.TestCase):
         self.assertIn("+0x2:symbol", result.stdout)
         self.assertIn("+0x6:symbol", result.stdout)
 
+    def test_cli_reports_missing_symbols_and_continues(self):
+        with TemporaryDirectory() as directory:
+            target = Path(directory) / "target.obj"
+            base = Path(directory) / "base.obj"
+            for path, exclusive in ((target, "target_only"), (base, "base_only")):
+                obj = ObjectFile()
+                for name in ("shared", exclusive):
+                    obj.add_section(Section(".text", b"\xc3", name))
+                obj.write(path)
+
+            result = subprocess.run(
+                [sys.executable, str(TOOLS / "fncmp.py"), str(target), str(base),
+                 "base_only", "target_only", "absent", "shared"],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stderr, "")
+        self.assertIn("base_only  (missing from target)", result.stdout)
+        self.assertIn("target_only  (missing from base)", result.stdout)
+        self.assertIn("absent  (missing from target and base)", result.stdout)
+        self.assertIn("100.00%  shared", result.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()
