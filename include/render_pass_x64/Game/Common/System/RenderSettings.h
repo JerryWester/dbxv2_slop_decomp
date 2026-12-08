@@ -1,6 +1,6 @@
 #pragma once
 // XG::Game::Common::System::RenderSettings: global switches of the renderer.
-// Only what the decompiled callers use is declared.
+// Descriptor defaults, assignments and quality queries are recovered in their own unit.
 #include "XG/Api.h"
 
 namespace XG {
@@ -10,7 +10,7 @@ namespace System {
 
 // GUESS: field names. The defaults are the ones callers construct it with
 // before RenderSettings::GetDesc overwrites it.
-struct RenderSettingDesc {
+struct RENDERPASS_API RenderSettingDesc {
     RenderSettingDesc()
         : unk00(1),
           unk04(1),
@@ -26,17 +26,18 @@ struct RenderSettingDesc {
           unk2c(1),
           unk30(1),
           unk34(1),
-          unk38(0),
-          unk3c(0),
-          unk40(0),
-          unk44(0) {}
+          extra() {}
+    int GetDoFQuality(int quality) const;
+    int GetGlareQuality() const;
+    float GetMapLODMul() const;
+
     unsigned int unk00;
-    unsigned int unk04;
+    unsigned int unk04;  // map LOD level
     unsigned int unk08;
     unsigned int unk0c;
     unsigned int unk10;
-    unsigned int unk14;
-    unsigned int unk18;
+    unsigned int unk14;  // glare level
+    unsigned int unk18;  // depth-of-field level
     unsigned int grass_action;  // 0x1c GrassActionManager::PreRenderMain does nothing without it
     unsigned int unk20;
     unsigned int unk24;
@@ -44,10 +45,16 @@ struct RenderSettingDesc {
     unsigned int unk2c;
     unsigned int unk30;
     unsigned int unk34;
-    unsigned int unk38;
-    unsigned int unk3c;
-    unsigned int unk40;
-    unsigned int unk44;
+    // Inferred nested member: construction initializes these words together,
+    // and generated move assignment copies the whole 16-byte block.
+    // Their individual meanings and original type name are not yet known.
+    struct ExtraSettings {
+        ExtraSettings() : unk00(0), unk04(0), unk08(0), unk0c(0) {}
+        unsigned int unk00;
+        unsigned int unk04;
+        unsigned int unk08;
+        unsigned int unk0c;
+    } extra;  // 0x38
 };
 
 class RENDERPASS_API RenderSettings {
