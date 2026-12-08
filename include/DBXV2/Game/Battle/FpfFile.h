@@ -6,6 +6,8 @@ namespace XG {
 namespace Game {
 namespace Battle {
 
+class BattleCharacterFiles;
+
 struct FpfHeader {
     char magic[4];
     std::uint16_t byteOrder;
@@ -35,6 +37,7 @@ struct FpfTransformList {
     // The count transform records follow this header.
 };
 
+const FpfHeader* GetLoadedFpf(const BattleCharacterFiles* files);
 void NormalizeFpfMagic(FpfHeader* header);
 char* FormatFpfPath(int character, int costume, int index, char* path, std::uint64_t capacity);
 
@@ -42,7 +45,7 @@ const FpfTransformList* GetFpfPrimary(const FpfOffsets* offsets, const unsigned 
 const unsigned char* GetFpfBasePose(const FpfOffsets* offsets, const unsigned char* file);
 const FpfTransform* GetFpfTransform(const FpfTransformList* list, unsigned int index);
 const FpfTransformList* GetFpfSecondary(const FpfOffsets* offsets, const unsigned char* file, int index);
-int MatchesFpf(const FpfHeader* header, int character, int costume, int variant);
+int MatchesFpf(const FpfHeader* header, int character, int costume, int variant, int reserved = 0);
 
 }  // namespace Battle
 }  // namespace Game

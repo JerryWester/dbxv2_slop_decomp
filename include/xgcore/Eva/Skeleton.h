@@ -202,6 +202,7 @@ public:
     void CalcNodeGlobalMatrices();
     void CalcNodeSkinMatrices(int all_nodes);
     int HasModel(unsigned int slot) const;
+    Model* GetModel(unsigned int slot);
     const Model* GetModel(unsigned int slot) const;
     int RegisterModel(Model* model, unsigned int slot, int owned);
     int UnregisterModel(unsigned int slot);

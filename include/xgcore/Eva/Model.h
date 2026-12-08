@@ -22,6 +22,7 @@ public:
     ~Model();
 
     int FindGeometryGroupIndex(const char* name) const;
+    EmMaterialContainer* GetMaterial();
     const EmMaterialContainer* GetMaterial() const;
     const EmTextureContainer* GetTexture() const;
     void AssignMaterial(EmMaterialContainer* container, int owned);

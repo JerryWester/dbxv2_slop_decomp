@@ -3309,7 +3309,7 @@
 0x1400c147f 0x12c frag_1400c147f kind=frag
 0x1400c15b0 0x4e8 XG::Game::Battle::Mob::vf59 kind=func  # guess
 0x1400c1aa0 0x34 sub_1400c1aa0 kind=func
-0x1400c1ae0 0xd5 XG::Game::Battle::FPF_Operator::FPF_Operator_ctor_or_dtor_1 kind=func  # guess
+0x1400c1ae0 0xd5 ?ApplyLoaded@FPF_Operator@Battle@Game@XG@@SAHPEBVMob@234@@Z kind=func  # inferred
 0x1400c1bc0 0xa6 sub_1400c1bc0 kind=func
 0x1400c1c66 0x5e frag_1400c1c66 kind=frag
 0x1400c1cc4 0x5c frag_1400c1cc4 kind=frag
@@ -4888,7 +4888,7 @@
 0x140113d80 0xc sub_140113d80 kind=leaf
 0x140113d90 0x14 sub_140113d90 kind=leaf
 0x140113db0 0xe sub_140113db0 kind=leaf
-0x140113dc0 0x23 sub_140113dc0 kind=func
+0x140113dc0 0x23 ?GetLoadedFpf@Battle@Game@XG@@YAPEBUFpfHeader@123@PEBVBattleCharacterFiles@123@@Z kind=func  # inferred
 0x140113df0 0xc sub_140113df0 kind=leaf
 0x140113e00 0xc90 nt_battle_styles_140113E00 kind=func  # guess
 0x140114a90 0x15 sub_140114a90 kind=func
@@ -14437,7 +14437,7 @@
 0x1402db7b7 0x57 frag_1402db7b7 kind=frag
 0x1402db80e 0x1a frag_1402db80e kind=frag
 0x1402db830 0x3b sub_1402db830 kind=leaf
-0x1402db870 0x46 sub_1402db870 kind=leaf
+0x1402db870 0x46 ?GetLoadedCharacterFile@Battle@Game@XG@@YAPEBXPEBVCharacterFileTable@123@I@Z kind=leaf  # inferred
 0x1402db8c0 0x62 sub_1402db8c0 kind=func
 0x1402db930 0x27 sub_1402db930 kind=leaf
 0x1402db960 0x39 sub_1402db960 kind=leaf
@@ -41665,12 +41665,12 @@
 0x1408a4fe0 0x19 ?GetFpfBasePose@Battle@Game@XG@@YAPEBEPEBUFpfOffsets@123@PEBE@Z kind=leaf  # inferred
 0x1408a5000 0x1a ?GetFpfTransform@Battle@Game@XG@@YAPEBUFpfTransform@123@PEBUFpfTransformList@123@I@Z kind=leaf  # inferred
 0x1408a5020 0x2c ?GetFpfSecondary@Battle@Game@XG@@YAPEBUFpfTransformList@123@PEBUFpfOffsets@123@PEBEH@Z kind=leaf  # inferred
-0x1408a5050 0x38 ?MatchesFpf@Battle@Game@XG@@YAHPEBUFpfHeader@123@HHH@Z kind=leaf  # inferred
-0x1408a5090 0xba sub_1408a5090 kind=func
+0x1408a5050 0x38 ?MatchesFpf@Battle@Game@XG@@YAHPEBUFpfHeader@123@HHHH@Z kind=leaf  # inferred
+0x1408a5090 0xba ?ApplyToTarget@FPF_Operator@Battle@Game@XG@@AEAAHPEAVMobFpfTarget@234@HHPEBUFpfHeader@234@HMAEBUEmVector@Eva@4@@Z kind=func  # inferred
 0x1408a514a 0x1621 frag_1408a514a kind=frag
 0x1408a676b 0x21 frag_1408a676b kind=frag
-0x1408a6790 0x4f sub_1408a6790 kind=func
-0x1408a67e0 0x2d sub_1408a67e0 kind=func
+0x1408a6790 0x4f ?Apply@FPF_Operator@Battle@Game@XG@@QEAAHPEBVMob@234@PEBUFpfHeader@234@HMAEBUEmVector@Eva@4@@Z kind=func  # inferred
+0x1408a67e0 0x2d ?ApplyFpfEyeParameters@Battle@Game@XG@@YAXPEAVSkeleton@Eva@3@AEBUEmVector@53@@Z kind=func  # inferred
 0x1408a680d 0x17 frag_1408a680d kind=frag
 0x1408a6824 0xf9 frag_1408a6824 kind=frag
 0x1408a691d 0x5 frag_1408a691d kind=frag

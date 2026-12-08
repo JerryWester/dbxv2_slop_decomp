@@ -10,9 +10,21 @@ int FormatString(char* destination, std::uint64_t capacity, const char* format, 
 
 namespace Battle {
 
+class CharacterFileTable;
+const void* GetLoadedCharacterFile(const CharacterFileTable* table, unsigned int slot);
+
 static_assert(offsetof(FpfHeader, variant) == 0x28, "FPF header layout");
 static_assert(offsetof(FpfOffsets, secondary) == 0x118, "FPF offset table layout");
 static_assert(sizeof(FpfTransformList) == 0x10, "FPF transform list layout");
+
+const FpfHeader* GetLoadedFpf(const BattleCharacterFiles* files) {
+    const auto* table = reinterpret_cast<const CharacterFileTable*>(
+        reinterpret_cast<const unsigned char*>(files) + 8);
+    const auto* header = static_cast<const FpfHeader*>(GetLoadedCharacterFile(table, 0x52));
+    if (header && header->magic[0] == '!')
+        return header;
+    return nullptr;
+}
 
 void NormalizeFpfMagic(FpfHeader* header) {
     if (header->magic[0] != '!' && std::strncmp(header->magic + 1, "FPF", 3) == 0 &&
@@ -71,7 +83,7 @@ const FpfTransformList* GetFpfSecondary(const FpfOffsets* offsets, const unsigne
     return reinterpret_cast<const FpfTransformList*>(offset ? file + offset : nullptr);
 }
 
-int MatchesFpf(const FpfHeader* header, int character, int costume, int variant) {
+int MatchesFpf(const FpfHeader* header, int character, int costume, int variant, int) {
     if (header->magic[0] == '!' && header->magic[1] == 'F' &&
         header->magic[2] == 'P' && header->magic[3] == 'F' &&
         header->version == 1 && header->character == character &&

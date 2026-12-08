@@ -8,7 +8,7 @@ namespace XG {
 namespace Eva {
 
 // All member names below are GUESSES from the accessors.
-enum EmShaderParamId { };
+enum EmShaderParamId : int { };
 enum EmMaterialCallbackId { };
 
 struct EMM_MATERIAL_PARAMETER {

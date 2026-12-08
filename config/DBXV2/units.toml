@@ -18,4 +18,8 @@ functions = ["0x1402a7050", "0x1402a7090", "0x1402a70a0", "0x1402a70b0", "0x1402
 
 [[unit]]
 name = "Game/Battle/FpfFile"
-functions = ["0x1408a4e70", "0x1408a4eb0", "0x1408a4fb0", "0x1408a4fe0", "0x1408a5000", "0x1408a5020", "0x1408a5050"]
+functions = ["0x1408a4e70", "0x1408a4eb0", "0x1408a4fb0", "0x1408a4fe0", "0x1408a5000", "0x1408a5020", "0x1408a5050", "0x140113dc0"]
+
+[[unit]]
+name = "Game/Battle/FpfOperator"
+functions = ["0x1400c0a40", "0x1400c1ae0", "0x1408a5090", "0x1408a6790", "0x1408a67e0"]
