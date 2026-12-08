@@ -129,11 +129,14 @@ public:
 // GUESS: values are not named yet.
 enum SubScenePriority { };
 
-// A canvas the render pass created. GUESS: only the handle is known.
+// A named canvas created by the render pass.
 class RENDERPASS_API CanvasInfo {
 public:
     CanvasInfo();
-    unsigned char m_unk00[0x20];
+    unsigned int GetHandle();
+    void SetName(const char* name);
+
+    char m_name[32];                    // 0x00
     unsigned int m_handle;              // 0x20 EmCanvasPortfolio handle
 };
 
