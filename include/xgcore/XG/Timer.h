@@ -1,6 +1,6 @@
 #pragma once
 // XG::Timer: frame timer of the application framework (IFramework::DoGetTimer).
-#include "Api.h"
+#include "XG/Api.h"
 #include <cstdint>
 
 namespace XG {
