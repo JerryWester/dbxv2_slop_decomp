@@ -4,6 +4,7 @@
 #include "Eva/ModelGeometryGroup.h"
 #include "Eva/ModelGeometryGroupCore.h"
 #include "Eva/MaterialManager.h"
+#include "Eva/NodeMapManager.h"
 #include "Eva/EmMaterialContainer.h"
 #include "Eva/EmTextureContainer.h"
 #include "XG/Heap.h"
@@ -30,7 +31,6 @@ namespace Eva {
 extern ModelCoreStore* dat_1805f7f08;
 ModelCore* sub_1800aa660(ModelCoreStore*, const EMD_HEADER*, unsigned int flags);
 void sub_1800aa780(ModelCoreStore*, ModelCore*);
-void sub_1800a0510(void*);
 int sub_1800aa520(ModelGeometryGroup*, EmMaterialContainer**);
 
 __declspec(noinline) unsigned long long CalcModelSize(const ModelCore* core) {

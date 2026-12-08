@@ -2,7 +2,7 @@
 #include "Eva/Animation.h"
 #include "Eva/EmMaterialContainer.h"
 #include "Eva/EmMotion.h"
-#include "Eva/EmNodeNameMap.h"
+#include "Eva/NodeMapManager.h"
 #include "XG/Heap.h"
 
 #include <cstdint>
@@ -24,11 +24,6 @@ inline void operator delete(void* address, MaterialManagerStorage) noexcept {
 namespace XG {
 namespace Eva {
 
-NodeMapManager* sub_1800ada50(void* storage, const NodeHead& head);
-const IEmNodeMap* sub_1800adbb0(NodeMapManager* manager, const NodeHead& head);
-unsigned long long sub_1800add10(const NodeHead& head);
-void sub_1800a0510(void* manager);
-
 class MaterialNodeHead : public NodeHead {
 public:
     explicit MaterialNodeHead(EmMaterialContainer* container) : m_container(container) {}
@@ -37,7 +32,7 @@ public:
     const char* GetNodeName(unsigned int index) const override;
     int GetBaseNodeIndex() const override { return -1; }
     void SetBaseNodeIndex(int) override {}
-    unsigned int GetNodeGroupNum() const override { return 0; }
+    const Transform* GetBindTransforms() const override { return nullptr; }
     unsigned int GetCRC32() const override { return 0; }
     unsigned int GetAdler32() const override { return 0; }
     unsigned long long GetAlignment() const override { return 8; }
@@ -56,7 +51,7 @@ public:
     const char* GetNodeName(unsigned int index) const override;
     int GetBaseNodeIndex() const override;
     void SetBaseNodeIndex(int) override {}
-    unsigned int GetNodeGroupNum() const override { return 0; }
+    const Transform* GetBindTransforms() const override { return nullptr; }
     unsigned int GetCRC32() const override;
     unsigned int GetAdler32() const override;
     unsigned long long GetAlignment() const override { return 8; }
