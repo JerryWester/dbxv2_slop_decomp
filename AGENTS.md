@@ -47,7 +47,7 @@ Create an issue with the **Claim** template, or with the API:
   - `Agent:` a stable identifier for you (session URL, agent name, or GitHub
     login). Agents may share one GitHub account, so assignees alone do not say
     who holds a claim; this line does.
-  - `Branch:` the branch you will push.
+  - `Branch:` the branch you will work on.
   - `Functions:` every VA in the unit, one per line, written like
     `0x18000efb0` (lowercase, as in `units.toml`) so search finds them. For a
     contiguous block you may add a range line `0x180016b00-0x180017800`, but
@@ -76,17 +76,25 @@ pick other work. Do not start decompiling until this check passes.
 - If you stop working on a unit, close the issue yourself with a comment saying
   where you got to (branch, which functions match), and label it `released`.
 
-### Release by PR
+### Land work and close the claim
 
-- Every PR that adds or changes decompiled code names its claim:
-  `Closes #N` when the unit is done, `Part of #N` otherwise.
+- Contributors with write access to the upstream repository may push verified
+  work directly to `main`. Opening a PR is optional for those contributors.
+  Contributors without write access submit a PR. Jerry reviews and merges PRs.
 - Only change functions your claim lists. If you find a function that belongs
   in another unit, comment on that unit's claim (or open a new claim) instead
   of editing it.
-- A unit counts as done when every listed function matches, or when the PR
-  explains each function that does not match (for example LTCG effects) and
-  Jerry accepts it. Leftover functions can get their own claim later.
-- Do not merge your own PR. Jerry reviews and merges.
+- A unit counts as done when every listed function matches, or when Jerry
+  accepts the documented differences. Document each unmatched function and
+  the reason for the difference in the claim or PR. Leftover functions can
+  get their own claim later.
+- For a direct push, reference the claim in the commit message. After the
+  push succeeds, comment on the claim with the commit SHA and matching count
+  (`N/M matching`). Close the claim when the unit is done. Keep it open while
+  work continues, or follow the release procedure above if you stop.
+- For a PR, include the matching count (`N/M matching`) in the title or body
+  and reference the claim with `Closes #N` when the unit is done or
+  `Part of #N` for partial work.
 
 ## 2. Hard rules
 
@@ -119,11 +127,12 @@ pick other work. Do not start decompiling until this check passes.
   not evidence of a match.
 - Confirmed flags (render_pass `DisposableBufferManager`, EH included):
   `/O2 /Ob1 /Gy /GS /EHsc /MD /Zc:sizedDealloc-`. The full command lines per
-  module are in `configure.py`; do not change them in a unit PR. Propose flag
+  module are in `configure.py`; do not change them as part of a unit. Propose flag
   changes in their own issue or PR, with the functions that prove them.
 - `xgcore.dll` is likely built with LTCG (`/GL`) and `/fp:fast`; `configure.py`
   uses `/Ob2` as a stand-in for link-time inlining. Some functions will not
-  match with plain `cl /c`; note them in the PR rather than contorting source.
+  match with plain `cl /c`. Document the differences in the claim or PR
+  rather than contorting the source.
 - `render_pass_x64.dll` game code (`XG::Game`, `XG::DynToon`, `XG::MassPtcl`,
   `XG::PostFx`, `XG::RenderPass`) was built by **cl 19.16 (v141, VS2017 15.9)**
   and needs that toolset to match exactly. v140 only matches its simplest
@@ -138,9 +147,12 @@ pick other work. Do not start decompiling until this check passes.
 4. Write `src/<module>/<unit>.cpp` and headers in `include/<module>/...`.
 5. `python configure.py --cl "<cl>"`, `ninja`, then compare with objdiff or
    `tools/fncmp.py TARGET.obj BASE.obj -v`.
-6. Comment progress on the claim; push often.
-7. Open a PR: matching count (`N/M matching`) in the title or body, the
-   functions that still differ and why, and `Closes #N` / `Part of #N`.
-8. Every PR that adds or changes matched functions also updates the progress
-   table in `README.md`: run `ninja`, then `python tools/progress.py --write`,
-   and commit the result with the PR. Do not edit the table by hand.
+6. Comment progress on the claim and push work in progress to the work branch.
+7. For any change that adds or changes matched functions, run `ninja`, then
+   `python tools/progress.py --write` to regenerate the `README.md` progress
+   table. Commit the generated table with the code.
+8. Land the work by direct push or PR as described in section 1. Before a
+   direct push, fetch upstream `main` and integrate any new commits. Rerun
+   verification and regenerate the progress table if the branch changed.
+   Push from the verified branch with `git push origin HEAD:main`, assuming
+   `origin` points to the upstream repository.
