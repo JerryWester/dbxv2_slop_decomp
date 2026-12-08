@@ -71,6 +71,7 @@ def main():
           f"  command = {py} tools/xv2split.py extract $image --symbols $symbols --units $units --out $outdir --unit $unit",
           "  description = SPLIT $unit", ""]
     compilers = {"v140": a.cl, "v141": a.cl141}
+    build_base = any(compilers.values())
     for ver, cl in compilers.items():
         if cl:
             n += [f"rule cc_{ver}", f"  command = {cl} /showIncludes $cflags /Fo$out $in", "  deps = msvc",
@@ -105,11 +106,12 @@ def main():
             src = f"src/{mod}/{name}.cpp"
             have_src = os.path.exists(os.path.join(ROOT, src))
             base = f"build/{mod}/base/{name}.obj"
-            if cl and have_src:
+            compile_source = bool(cl) and have_src
+            if compile_source:
                 n += [f"build {base}: cc_{compiler} {src}", f"  cflags = {cflags}", ""]
             entry = {"name": f"{mod}/{name}", "target_path": target,
                      "metadata": {"complete": bool(u.get("complete", False)), "source_path": src}}
-            if have_src:
+            if compile_source or (have_src and not build_base):
                 entry["base_path"] = base
             units_json.append(entry)
 
@@ -118,7 +120,7 @@ def main():
         "$schema": "https://raw.githubusercontent.com/encounter/objdiff/main/config.schema.json",
         "custom_make": "ninja",
         "build_target": True,
-        "build_base": bool(a.cl or a.cl141),
+        "build_base": build_base,
         "watch_patterns": ["*.cpp", "*.h", "*.hpp", "*.toml", "*.txt"],
         "options": {
             # Target objects call unknown functions sub_XXXX while cl.exe
