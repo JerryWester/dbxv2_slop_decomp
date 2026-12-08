@@ -2,6 +2,7 @@
 #include "XG/Api.h"
 #include "Eva/EmMath.h"
 #include <map>
+#include <vector>
 
 namespace XG {
 namespace Eva {
@@ -68,7 +69,33 @@ public:
     NodeHead* m_head;  // 0x00
 };
 
-class XGCORE_API SkeletonSocketManager {};
+class Skeleton;
+class SkeletonSocket;
+
+class XGCORE_API SkeletonSocketManager {
+public:
+    ~SkeletonSocketManager();
+
+    unsigned int GetSocketNum() const;
+    const SkeletonSocket* GetSocket(unsigned int index) const;
+    int AddSocket(SkeletonSocket* socket, int owned);
+    int RemoveSocket(unsigned int index);
+    int FindSocketIndex(const char* name) const;
+    void ResetSocketLocalTransforms();
+    void CalcSocketGlobalTransforms();
+    void CalcSocketGlobalMatrices();
+
+private:
+    explicit SkeletonSocketManager(const Skeleton* skeleton);
+
+    struct Entry {
+        SkeletonSocket* socket;
+        int owned;
+    };
+
+    const Skeleton* m_skeleton;
+    std::vector<Entry> m_sockets;
+};
 
 class XGCORE_API SkeletonSocket {
 public:
@@ -83,7 +110,8 @@ private:
     void SetSocketIndex(int index);
 
 public:
-    unsigned char m_unk00[0x10];
+    const char* m_node_name;       // 0x00
+    int m_node_index;              // 0x08
     const char* m_name;           // 0x10
     int m_index;                  // 0x18
     Transform m_bind;             // 0x20

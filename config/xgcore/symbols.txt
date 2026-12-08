@@ -452,7 +452,7 @@
 0x180010b10 0x8 ?GetUpVector@EmCamera@Eva@XG@@QEBAAEBUEmVector@23@XZ kind=leaf  # exact (export)
 0x180010b20 0x6c ?CalcSocketGlobalMatrix@SkeletonSocket@Eva@XG@@QEAAXXZ kind=func  # exact
 0x180010b90 0xd ?GetSocketNum@SkeletonSocketManager@Eva@XG@@QEBAIXZ kind=leaf  # exact (export)
-0x180010ba0 0x3b ?GetSocket@SkeletonSocketManager@Eva@XG@@QEBAPEBVSkeletonSocket@23@I@Z kind=leaf  # exact (export)
+0x180010ba0 0x23 ?GetSocket@SkeletonSocketManager@Eva@XG@@QEBAPEBVSkeletonSocket@23@I@Z kind=leaf  # exact (export)
 0x180010be0 0x33 ??_GIEmColorFadeEngine@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
 0x180010c60 0xb ??1IEmColorFadeEngine@Eva@XG@@UEAA@XZ kind=leaf  # exact (export)
 0x180010c70 0xe ??0IEmColorFadeEngine@Eva@XG@@QEAA@XZ kind=leaf  # exact (export)
