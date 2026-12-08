@@ -48,7 +48,10 @@ struct EmMatrix {
 
 // A rotation quaternion. Copies of it are plain movaps.
 struct EmQuat {
-    __m128 v;
+    union {
+        __m128 v;
+        struct { float x, y, z, w; };
+    };
 };
 
 // GUESS: EmVector arithmetic is written with operators.

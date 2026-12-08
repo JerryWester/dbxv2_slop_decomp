@@ -304,3 +304,7 @@ functions = [
   "0x180010ab0", "0x180010b20", "0x1800b2b20", "0x1800b2b30", "0x1800b2bf0",
   "0x1800b2df0",
 ]
+
+[[unit]]
+name = "Eva/TransformMath"
+functions = ["0x180010840", "0x1800115e0", "0x1800117c0"]

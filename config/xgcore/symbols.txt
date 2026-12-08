@@ -429,7 +429,7 @@
 0x180010810 0x4 ?GetSocketIndex@SkeletonSocket@Eva@XG@@QEBAHXZ kind=leaf  # exact (export)
 0x180010820 0x4 ?SetSocketIndex@SkeletonSocket@Eva@XG@@AEAAXH@Z kind=leaf  # exact (export)
 0x180010830 0x5 ?GetTexture@Model@Eva@XG@@QEBAPEBVEmTextureContainer@23@XZ kind=leaf  # exact (export)
-0x180010840 0x12c sub_180010840 kind=func
+0x180010840 0x12c ?ComposeTransform@Eva@XG@@YAPEAUTransform@12@PEAU312@PEBU312@@Z kind=func  # private math helper
 0x180010970 0x4 ?IsRelease@EmNodeNameMap@Eva@XG@@QEBAHXZ kind=leaf  # exact (export)
 0x180010980 0x1a ?GetNode@Skeleton@Eva@XG@@QEBAAEBUNode@23@I@Z kind=leaf  # exact (export)
 0x1800109a0 0xf ?GetNodeBindTransform@SkeletonCore@Eva@XG@@QEBAAEBUTransform@23@I@Z kind=leaf  # exact (export)
@@ -480,9 +480,9 @@
 0x180011490 0x2d sub_180011490 kind=func
 0x1800114c0 0x9c sub_1800114c0 kind=func
 0x180011560 0x7c sub_180011560 kind=func
-0x1800115e0 0x140 sub_1800115e0 kind=func
+0x1800115e0 0x140 ?QuatMultiply@Eva@XG@@YAPEAUEmQuat@12@PEAU312@PEBU312@@Z kind=func  # private math helper
 0x180011720 0x97 sub_180011720 kind=func
-0x1800117c0 0x14e sub_1800117c0 kind=func
+0x1800117c0 0x14e ?QuatToMatrix@Eva@XG@@YAXPEAUEmMatrix@12@PEBUEmQuat@12@@Z kind=func  # private math helper
 0x180011980 0xc5 XG::Eva::IEmColorFadeEngine::vf57 kind=func  # guess
 0x180011a50 0x33 shared_vfunc_180011A50 kind=func  # guess
 0x180011a90 0x64 ??_GIEmColorFadeEngine@Eva@XG@@UEAAPEAXI@Z_180011a90 kind=func  # medium
