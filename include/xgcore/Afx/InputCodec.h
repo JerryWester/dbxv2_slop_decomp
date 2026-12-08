@@ -34,23 +34,53 @@ protected:
 };
 
 template <int Mode>
-class ExtendedInputCodec : public InputCodecImpl<Mode> {
+class ExtendedInputCodec : public InputCodec {
 public:
-    ExtendedInputCodec() : m_unk30(0) {}
+    ExtendedInputCodec()
+        : m_buffer(nullptr), m_cursor(nullptr), m_capacity(0), m_last_input(0), m_repeats(0) {}
+
+    void Begin(void* buffer, unsigned __int64 capacity) override;
+    void End() override;
+    void Capture(unsigned int input) override;
+    unsigned int GetInput(unsigned __int64 index) const override;
+    int Load(void* buffer, unsigned __int64 size) override;
 
 private:
-    unsigned __int64 m_unk30;
+    unsigned char* m_buffer;
+    unsigned char* m_cursor;
+    unsigned __int64 m_capacity;
+    unsigned int m_last_input;
+    unsigned int m_repeats;
 };
 
 template <>
-class ExtendedInputCodec<3> : public InputCodecImpl<3> {
+class ExtendedInputCodec<3> : public InputCodec {
 public:
-    ExtendedInputCodec() : m_unk30(0), m_unk34(false) {}
+    ExtendedInputCodec()
+        : m_buffer(nullptr), m_cursor(nullptr), m_capacity(0), m_last_input(0), m_run_length(0) {}
+
+    void Begin(void* buffer, unsigned __int64 capacity) override;
+    void End() override;
+    void Capture(unsigned int input) override;
+    unsigned int GetInput(unsigned __int64 index) const override;
+    int Load(void* buffer, unsigned __int64 size) override;
 
 private:
-    unsigned int m_unk30;
-    bool m_unk34;
+    unsigned char* m_buffer;
+    unsigned char* m_cursor;
+    unsigned __int64 m_capacity;
+    unsigned int m_last_input;
+    unsigned char m_run_length;
 };
+
+template <> void ExtendedInputCodec<2>::End();
+template <> void ExtendedInputCodec<2>::Capture(unsigned int input);
+template <> unsigned int ExtendedInputCodec<2>::GetInput(unsigned __int64 index) const;
+template <> int ExtendedInputCodec<2>::Load(void* buffer, unsigned __int64 size);
+template <> void ExtendedInputCodec<4>::End();
+template <> void ExtendedInputCodec<4>::Capture(unsigned int input);
+template <> unsigned int ExtendedInputCodec<4>::GetInput(unsigned __int64 index) const;
+template <> int ExtendedInputCodec<4>::Load(void* buffer, unsigned __int64 size);
 
 template <> void InputCodecImpl<0>::Capture(unsigned int input);
 template <> void InputCodecImpl<1>::Capture(unsigned int input);
