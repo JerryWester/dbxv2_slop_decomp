@@ -13,7 +13,19 @@ Use it for CI and quick checks; objdiff remains the main matching UI.
 import argparse, struct, sys
 import capstone
 
+from coff import IMAGE_REL_AMD64_ADDR64
+
 TEXT = 0x20
+IMAGE_REL_AMD64_SECTION = 0xA
+IMAGE_REL_AMD64_SECREL7 = 0xC
+RELOCATION_WIDTHS = {
+    IMAGE_REL_AMD64_ADDR64: 8,
+    **dict.fromkeys(range(0x2, 0xA), 4),  # ADDR32, ADDR32NB and REL32 through REL32_5.
+    IMAGE_REL_AMD64_SECTION: 2,
+    0xB: 4,   # SECREL
+    0xE: 4,   # SREL32
+    0x10: 4,  # SSPAN32
+}
 
 
 def read_coff(path):
@@ -52,8 +64,12 @@ def read_coff(path):
 
 def norm(code, relocs):
     b = bytearray(code)
-    for o in relocs:
-        b[o:o + 4] = b"\0\0\0\0"
+    for offset, (_, kind) in relocs.items():
+        if kind == IMAGE_REL_AMD64_SECREL7:
+            b[offset] &= 0x80
+        elif kind in RELOCATION_WIDTHS:
+            end = min(offset + RELOCATION_WIDTHS[kind], len(b))
+            b[offset:end] = bytes(end - offset)
     return bytes(b)
 
 
