@@ -1,4 +1,5 @@
 #include "Game/Common/TtlCommonTimer.h"
+#include "Game/Common/FrameTiming.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -21,9 +22,6 @@ template class SingletonObj<Game::Common::TtlCommonTimer>;
 
 namespace Game {
 namespace Common {
-
-// Frame delta supplied by the game update loop.
-float GetFrameDelta();  // sub_1402a70b0
 
 extern SingletonObjList* g_singleton_objects;
 

@@ -1,13 +1,17 @@
 #pragma once
-#include "XG/Api.h"
-#include "XG/ErrorCode.h"
-#include "XG/Math.h"
-#include "XG/Timer.h"
+#include "../XG/Api.h"
+#include "../XG/ErrorCode.h"
+#include "../XG/Math.h"
+#include "../XG/Timer.h"
 
 namespace XG {
 namespace Afx {
 
 class Profile;
+struct FrameCounter {
+    int index;
+    int count;
+};
 enum AspectMode { };
 enum ScalingMode { };
 
@@ -49,18 +53,18 @@ public:
     virtual void vf12() = 0;
     virtual void vf13() = 0;
     virtual void vf14() = 0;
-    virtual void vf15() = 0;
+    virtual int vf15() = 0;
     virtual void vf16() = 0;
     virtual void vf17() = 0;
     virtual Profile* DoGetProfile() = 0;  // [18]
     virtual Timer* DoGetTimer() = 0;  // [19]
     virtual void vf20() = 0;
-    virtual void vf21() = 0;
+    virtual Timer* vf21() = 0;
     virtual void vf22() = 0;
     virtual void vf23() = 0;
     virtual void vf24() = 0;
     virtual const ScreenInfo* DoGetScreenInfo(int window) const = 0;  // [25]
-    virtual void vf26() = 0;
+    virtual const FrameCounter* vf26() = 0;
     virtual void vf27() = 0;
     virtual void vf28() = 0;
     virtual void vf29() = 0;
@@ -88,6 +92,13 @@ public:
     virtual void vf51() = 0;
     virtual void vf52() = 0;
     virtual int IsAppActive() = 0;  // [53]
+    virtual void vf54() = 0;
+    virtual void vf55() = 0;
+    virtual void vf56() = 0;
+    virtual void vf57() = 0;
+    virtual int vf58() = 0;
+    virtual int vf59() = 0;
+    virtual void vf60(bool enable) = 0;
 
     static IFramework* GetInstance();
 
