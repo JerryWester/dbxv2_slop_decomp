@@ -1,4 +1,5 @@
 #include "Eva/EmMaterialContainer.h"
+#include "Eva/EmTechniqueNameMap.h"
 #include <intrin.h>
 #include <string.h>
 #include <array>
@@ -7,13 +8,6 @@ namespace XG {
 namespace Eva {
 
 enum EmResult : int {};
-
-class EmTechniqueNameMap {
-public:
-    static EmTechniqueNameMap* GetInstance();
-    int QueryKeyData(const void** key, unsigned int* size, unsigned int key_id, const char* name,
-                     const std::array<unsigned char, 16>* hash) const;
-};
 
 struct EmMaterialContainerIdTable {
     void Remove(unsigned int id);  // sub_180030460
