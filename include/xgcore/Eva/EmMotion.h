@@ -12,7 +12,8 @@ struct EMO_NODE_HEAD {
     short solver_count;          // 0x04
     unsigned char unk06[2];
     unsigned int node_offset;    // 0x08
-    unsigned char unk0c[0xc];
+    unsigned int node_name_table_offset;  // 0x0c  node name offsets from this header
+    unsigned char unk10[8];
     unsigned int name_offset;    // 0x18
     unsigned int palette_offset; // 0x1c  inverse bind matrices, 0 if none
     unsigned int solver_offset;  // 0x20  first EMO_SOLVER_HEAD

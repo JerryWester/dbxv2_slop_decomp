@@ -3,6 +3,7 @@
 #include "Eva/EmMath.h"
 #include "Eva/EmMotion.h"
 #include "Eva/EmModel.h"
+#include "Eva/EmNodeNameMap.h"
 
 namespace XG {
 namespace Eva {
@@ -251,14 +252,6 @@ public:
     virtual void VisitModel(EmModel* model, const EmObjectCompiledPair* pair) = 0;
     virtual void VisitModelGroup(EmModelGroup* model_group) = 0;
     virtual void VisitObject(class EmObject* object, const EmObjectCompiledPair* pair) = 0;  // GUESS name
-};
-
-// Maps the nodes of a motion to the nodes of an object.
-class IEmNodeMap {
-public:
-    virtual void vf00() const = 0;
-    virtual int Map(int index) const = 0;  // GUESS: -1 when the motion lacks the node
-    virtual int IsThrough() const = 0;     // GUESS: identity map
 };
 
 class XGCORE_API EmNodeMapManager {
