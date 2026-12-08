@@ -416,7 +416,7 @@
 0x1800106f0 0x13 ?GetNodeIndex@ModelMesh@Eva@XG@@QEBAHI@Z kind=leaf  # exact (export)
 0x180010710 0x10 ?SetNodeIndex@ModelMesh@Eva@XG@@QEAAXIH@Z kind=leaf  # exact (export)
 0x180010720 0x4 ??_UEmLight@Eva@XG@@SAPEAX_KPEAX@Z kind=leaf  # exact (export)
-0x180010730 0x3 ??1?$NonCopyable@VAnimation@Eva@XG@@@XG@@IEAA@XZ kind=leaf  # exact
+0x180010730 0x3 ?End@?$InputCodecImpl@$0A@@Afx@XG@@UEAAXXZ kind=leaf  # folded with Animation NonCopyable destructor
 0x180010740 0x3 ?IsExistMatrixId@EmShaderDriverFlagSet@Eva@XG@@QEBAHXZ kind=leaf  # exact (export)
 0x180010750 0x15 ?GetMaterialSampler@ModelSamplerArray@Eva@XG@@QEBAII@Z kind=leaf  # exact (export)
 0x180010770 0x15 ?GetMeshSampler@ModelSamplerArray@Eva@XG@@QEBAII@Z kind=leaf  # exact (export)
@@ -5301,7 +5301,14 @@
 0x1800c5370 0xb ?Clear@InputRecorder@Afx@XG@@QEAAXXZ kind=leaf  # exact (export)
 0x1800c5380 0x71 ?CopyBuffer@InputRecorder@Afx@XG@@QEAAHPEBX_K@Z kind=func  # exact
 0x1800c5400 0x77 ??_EInputRecorder@Afx@XG@@UEAAPEAXI@Z kind=func  # vector deleting destructor
-0x1800c5480 0x33 ??_GInputRecorder@Afx@XG@@UEAAPEAXI@Z_1800c5480 kind=func  # medium
+0x1800c5480 0x33 ??_G?$InputCodecImpl@$0A@@Afx@XG@@UEAAPEAXI@Z kind=func  # shared codec deleting destructor
+0x1800c54c0 0x17 ?Begin@?$InputCodecImpl@$0A@@Afx@XG@@UEAAXPEAX_K@Z kind=leaf  # identified via InputRecorder codec vtable
+0x1800c54e0 0x43 ?Capture@?$InputCodecImpl@$00@Afx@XG@@UEAAXI@Z kind=leaf  # identified via InputRecorder codec vtable
+0x1800c5530 0x43 ?GetInput@?$InputCodecImpl@$00@Afx@XG@@UEBAI_K@Z kind=leaf  # identified via InputRecorder codec vtable
+0x1800c5580 0x34 ?Load@?$InputCodecImpl@$00@Afx@XG@@UEAAHPEAX_K@Z kind=leaf  # identified via InputRecorder codec vtable
+0x1800c55c0 0x51 ?Capture@?$InputCodecImpl@$0A@@Afx@XG@@UEAAXI@Z kind=leaf  # identified via InputRecorder codec vtable
+0x1800c5620 0x48 ?GetInput@?$InputCodecImpl@$0A@@Afx@XG@@UEBAI_K@Z kind=leaf  # identified via InputRecorder codec vtable
+0x1800c5670 0x25 ?Load@?$InputCodecImpl@$0A@@Afx@XG@@UEAAHPEAX_K@Z kind=leaf  # identified via InputRecorder codec vtable
 0x1800c5cb0 0x87 ??_GInputRecorder@Afx@XG@@UEAAPEAXI@Z_1800c5cb0 kind=func  # medium
 0x1800c5d40 0x5e sub_1800c5d40 kind=func
 0x1800c5db0 0x76 sub_1800c5db0 kind=func

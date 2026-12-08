@@ -1,58 +1,10 @@
 #include "Afx/InputRecorder.h"
+#include "Afx/InputCodec.h"
 #include "XG/Heap.h"
 #include <string.h>
 
 namespace XG {
 namespace Afx {
-
-class InputCodec {
-public:
-    virtual ~InputCodec() {}
-    virtual void Begin(void* buffer, unsigned __int64 capacity) = 0;
-    virtual void End() = 0;
-    virtual void Capture(unsigned int input) = 0;
-    virtual unsigned int GetInput(unsigned __int64 index) const = 0;
-    virtual void Load(void* buffer, unsigned __int64 size) = 0;
-
-    unsigned __int64 m_count;
-    unsigned __int64 m_size;
-};
-
-// The five backend vtables are distinct. Their methods are defined outside this recorder unit.
-template <int Mode>
-class InputCodecImpl : public InputCodec {
-public:
-    InputCodecImpl() : m_unk18(0), m_unk20(0), m_unk28(0) {}
-    void Begin(void* buffer, unsigned __int64 capacity) override;
-    void End() override;
-    void Capture(unsigned int input) override;
-    unsigned int GetInput(unsigned __int64 index) const override;
-    void Load(void* buffer, unsigned __int64 size) override;
-
-protected:
-    unsigned __int64 m_unk18;
-    unsigned __int64 m_unk20;
-    unsigned __int64 m_unk28;
-};
-
-template <int Mode>
-class ExtendedInputCodec : public InputCodecImpl<Mode> {
-public:
-    ExtendedInputCodec() : m_unk30(0) {}
-
-private:
-    unsigned __int64 m_unk30;
-};
-
-template <>
-class ExtendedInputCodec<3> : public InputCodecImpl<3> {
-public:
-    ExtendedInputCodec() : m_unk30(0), m_unk34(false) {}
-
-private:
-    unsigned int m_unk30;
-    bool m_unk34;
-};
 
 static_assert(sizeof(InputRecorder) == 0x38, "InputRecorder size");
 static_assert(sizeof(InputCodecImpl<0>) == 0x30, "Basic input codec size");
