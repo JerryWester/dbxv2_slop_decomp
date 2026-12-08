@@ -4559,8 +4559,8 @@
 0x1800a9f2f 0xc7 frag_1800a9f2f kind=frag
 0x1800a9ff6 0xa1 frag_1800a9ff6 kind=frag
 0x1800aa0a0 0xe ??1ModelMeshGroup@Eva@XG@@QEAA@XZ kind=leaf  # exact (export)
-0x1800aa0b0 0xaf sub_1800aa0b0 kind=func
-0x1800aa160 0x1e sub_1800aa160 kind=func
+0x1800aa0b0 0xaf ?sub_1800aa0b0@Eva@XG@@YA_KPEBVModelMeshGroupCore@12@@Z kind=func
+0x1800aa160 0x1e ?RefreshSamplers@ModelMeshGroup@Eva@XG@@AEAAXPEBVEmMaterial@23@@Z kind=func
 0x1800aa17e 0x33 frag_1800aa17e kind=frag
 0x1800aa1b1 0x1b6 frag_1800aa1b1 kind=frag
 0x1800aa367 0x12 frag_1800aa367 kind=frag

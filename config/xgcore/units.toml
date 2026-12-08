@@ -388,3 +388,10 @@ functions = ["0x1800a9a10", "0x1800a9b10", "0x1800a9ba0"]
 [[unit]]
 name = "Eva/ModelGeometry"
 functions = ["0x1800107e0", "0x1800a9c40", "0x1800a9d40", "0x1800a9d90"]
+
+[[unit]]
+name = "Eva/ModelMeshGroup"
+functions = [
+  "0x180010750", "0x180010770", "0x1800107b0", "0x1800a9ed0", "0x1800aa0a0",
+  "0x1800aa0b0", "0x1800aa160", "0x1800aa3b0", "0x1800aa430", "0x1800aa4d0",
+]

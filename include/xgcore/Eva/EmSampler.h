@@ -42,6 +42,8 @@ public:
     EmHandlePool<EmSampler> m_pool;  // 0x08
 
 private:
+    friend class ModelMeshGroup;
+    friend class ModelSamplerArray;
     friend class EmMeshGroup;
     friend class EmDraw;
     friend class EmComputeDispatcher;

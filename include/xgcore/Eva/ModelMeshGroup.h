@@ -1,26 +1,64 @@
 #pragma once
 
+#include "XG/Api.h"
+
 namespace XG {
 namespace Eva {
 
 class ModelGeometry;
+class EmMaterial;
+class ModelMeshCore;
 class ModelMeshGroupCore;
+class ModelMeshGroup;
 
-class ModelSamplerArray {
+class XGCORE_API ModelSamplerArray {
 public:
     ~ModelSamplerArray();
+    unsigned int GetMaterialSampler(unsigned int index) const;
+    unsigned int GetMeshSampler(unsigned int index) const;
+    static const unsigned int c_invalid_sampler_handle = ~0u;
+
+private:
+    friend class ModelMeshGroup;
+    explicit ModelSamplerArray(const ModelMeshGroupCore* core);
+
+    unsigned int m_count;
+    unsigned int* m_material_samplers;
+    unsigned int* m_mesh_samplers;
+    const EmMaterial* m_material;
+    unsigned int m_revision;
 };
 
-class ModelMeshGroup {
+class XGCORE_API ModelMesh {
 public:
-    char unk00[0x18];
+    ModelMeshCore* core;
+    unsigned int node_count;
+    int* node_indices;
+
+private:
+    friend class ModelMeshGroup;
+    explicit ModelMesh(ModelMeshCore* mesh);
+};
+
+class XGCORE_API ModelMeshGroup {
+public:
+    ~ModelMeshGroup() noexcept(false);
+    const ModelMesh* GetMesh(unsigned int index) const;
+
+    ModelMeshGroupCore* core;
+    int unk08;
+    unsigned int mesh_count;
+    ModelMesh** meshes;
     ModelSamplerArray* samplers;
 
 private:
     friend class ModelGeometry;
     ModelMeshGroup(ModelMeshGroupCore* core);
+    void RefreshSamplers(const EmMaterial* material);
 };
 
+static_assert(sizeof(ModelMesh) == 0x18, "Runtime mesh size");
+static_assert(sizeof(ModelSamplerArray) == 0x28, "Runtime sampler array size");
 static_assert(sizeof(ModelMeshGroup) == 0x20, "Runtime mesh group size");
 
 unsigned long long sub_1800aa0b0(const ModelMeshGroupCore* core);
