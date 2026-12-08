@@ -3,6 +3,7 @@
 from contextlib import redirect_stdout
 from io import StringIO
 from pathlib import Path
+import struct
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -124,6 +125,45 @@ class FunctionComparisonTests(unittest.TestCase):
                     )
                     self.assertEqual(result.returncode, 2)
                     self.assertIn(f"{target}: {message}", result.stderr)
+                    self.assertNotIn("Traceback", result.stderr)
+
+    def test_cli_rejects_truncated_object_contents(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "truncated.obj"
+            obj = ObjectFile()
+            section = obj.add_section(Section(".text", bytes.fromhex("e8 00 00 00 00 c3"), "long_fixture_name"))
+            section.relocs.append((1, "callee", IMAGE_REL_AMD64_REL32))
+            obj.write(path)
+            valid = path.read_bytes()
+            symoff, nsym = struct.unpack_from("<II", valid, 8)
+            strtab = symoff + 18 * nsym
+
+            def changed(offset, fmt, *values):
+                data = bytearray(valid)
+                struct.pack_into(fmt, data, offset, *values)
+                return bytes(data)
+
+            fixtures = (
+                (valid[:30], "truncated COFF section table"),
+                (changed(40, "<I", len(valid) - 1), "truncated COFF section 1 data"),
+                (changed(44, "<I", len(valid) - 1), "truncated COFF section 1 relocations"),
+                (valid[:symoff + 18 * nsym - 1], "truncated COFF symbol table"),
+                (valid[:strtab + 2], "truncated COFF string table header"),
+                (valid[:-1], "truncated COFF string table"),
+                (changed(strtab, "<I", 3), "invalid COFF string table size 3"),
+                (changed(symoff + 17, "<B", nsym), "truncated COFF auxiliary symbols"),
+            )
+            for data, message in fixtures:
+                with self.subTest(message=message):
+                    path.write_bytes(data)
+                    result = subprocess.run(
+                        [sys.executable, str(TOOLS / "fncmp.py"), str(path), str(path)],
+                        capture_output=True,
+                        text=True,
+                        check=False,
+                    )
+                    self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+                    self.assertIn(f"{path}: {message}", result.stderr)
                     self.assertNotIn("Traceback", result.stderr)
 
     def test_cli_reports_missing_symbols_and_continues(self):

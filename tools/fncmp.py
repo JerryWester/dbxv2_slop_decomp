@@ -7,7 +7,7 @@ For each function symbol in TARGET (or the ones named), finds the symbol of
 the same name in BASE and compares instructions and undecodable bytes.
 Relocations are compared by offset and type. Symbol names appear in verbose
 output and may differ between objects. Exit status 0 only when every function
-matches.
+matches. Truncated COFF sections and tables are rejected before comparison.
 Use it for CI and quick checks; objdiff remains the main matching UI.
 """
 import argparse, struct, sys
@@ -38,7 +38,12 @@ def read_coff(path):
     machine, nsec, _, symoff, nsym, opt, _ = struct.unpack_from(header_format, d)
     if machine != IMAGE_FILE_MACHINE_AMD64:
         raise ValueError(f"{path}: expected an AMD64 COFF object, found machine {machine:#06x}")
-    strtab = d[symoff + 18 * nsym:]
+
+    def require_range(offset, size, description):
+        if offset + size > len(d):
+            raise ValueError(f"{path}: truncated COFF {description}")
+
+    require_range(20, opt + 40 * nsec, "section table")
 
     def sname(raw):
         if raw[:4] == b"\0\0\0\0":
@@ -50,11 +55,26 @@ def read_coff(path):
     for i in range(nsec):
         h = d[20 + opt + 40 * i: 60 + opt + 40 * i]
         size, raw, rel, _, nrel, _, ch = struct.unpack_from("<IIIIHHI", h, 16)
-        secs.append(dict(data=d[raw:raw + size], relocs=[struct.unpack_from("<IIH", d, rel + 10 * j) for j in range(nrel)], ch=ch))
+        if raw:
+            require_range(raw, size, f"section {i + 1} data")
+        require_range(rel, 10 * nrel, f"section {i + 1} relocations")
+        secs.append(dict(data=d[raw:raw + size] if raw else b"", relocs=[struct.unpack_from("<IIH", d, rel + 10 * j) for j in range(nrel)], ch=ch))
+    require_range(symoff, 18 * nsym, "symbol table")
+    strtab = b""
+    if symoff:
+        string_offset = symoff + 18 * nsym
+        require_range(string_offset, 4, "string table header")
+        string_size = struct.unpack_from("<I", d, string_offset)[0]
+        if string_size < 4:
+            raise ValueError(f"{path}: invalid COFF string table size {string_size}")
+        require_range(string_offset, string_size, "string table")
+        strtab = d[string_offset:string_offset + string_size]
     syms, i = [], 0
     while i < nsym:
         r = d[symoff + 18 * i: symoff + 18 * i + 18]
         val, sec, typ, cls, naux = struct.unpack_from("<IhHBB", r, 8)
+        if i + 1 + naux > nsym:
+            raise ValueError(f"{path}: truncated COFF auxiliary symbols")
         syms.append(dict(name=sname(r[:8]), value=val, sec=sec, typ=typ, cls=cls))
         syms.extend([None] * naux)
         i += 1 + naux
