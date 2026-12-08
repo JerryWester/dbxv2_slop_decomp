@@ -14,7 +14,8 @@ struct FpfHeader {
     std::uint16_t version;
     std::int32_t character;
     std::int32_t costume;
-    unsigned char unknown10[0x18];
+    unsigned char unknown10[8];
+    float eyeParameters[4];
     std::int32_t variant;
 };
 

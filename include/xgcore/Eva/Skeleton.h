@@ -188,9 +188,14 @@ public:
     const char* GetNodeName(unsigned int index) const;
     int FindNodeIndex(const char* name) const;
     void SetBaseNodeIndex(int index);
+    Transform& GetNodeBindTransform(unsigned int index);
+    Transform& GetNodeLocalTransform(unsigned int index);
     const Transform& GetNodeLocalTransform(unsigned int index) const;
+    Transform& GetNodeGlobalTransform(unsigned int index);
     const Transform& GetNodeGlobalTransform(unsigned int index) const;
+    EmMatrix& GetNodeGlobalMatrix(unsigned int index);
     const EmMatrix& GetNodeGlobalMatrix(unsigned int index) const;
+    EmMatrix& GetNodeSkinMatrix(unsigned int index);
     const EmMatrix& GetNodeSkinMatrix(unsigned int index) const;
     const NodeMapManager& GetNodeMapManager() const;
     const SkeletonSocketManager& GetSocketManager() const;
@@ -198,6 +203,7 @@ public:
     void ResetNodeBindTransforms();
     void ResetNodeLocalTransforms();
     void CalcNodeGlobalTransforms();
+    void SolveNodeGlobalTransforms();
     void CalcNodeGlobalTransformsPartial(unsigned int index);
     void CalcNodeGlobalMatrices();
     void CalcNodeSkinMatrices(int all_nodes);

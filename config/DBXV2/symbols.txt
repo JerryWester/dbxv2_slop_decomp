@@ -3283,7 +3283,7 @@
 0x1400c0380 0x183 sub_1400c0380 kind=func
 0x1400c0510 0x20d sub_1400c0510 kind=func
 0x1400c0720 0xa8 sub_1400c0720 kind=func
-0x1400c07d0 0x11f sub_1400c07d0 kind=func
+0x1400c07d0 0x11f ?PostMultiplyMatrix@Battle@Game@XG@@YAPEAUEmMatrix@Eva@3@PEAU453@PEBU453@@Z kind=func  # inferred
 0x1400c0a40 0x31 ??_GFPF_Operator@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1400c0a80 0x31 ??_GIEmVfxOwner@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1400c0ac0 0x4b ??_GINetworkEvent@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
@@ -3762,7 +3762,7 @@
 0x1400d9910 0x1a sub_1400d9910 kind=leaf
 0x1400d9930 0x59 nt_training_qol_1400D9930 kind=func  # guess
 0x1400d9990 0x32 sub_1400d9990 kind=leaf
-0x1400d99d0 0x1c4 sub_1400d99d0 kind=leaf
+0x1400d99d0 0x1c4 ?SetRotationFromBasis@Battle@Game@XG@@YAXPEAUEmVector@Eva@3@PEBUEmMatrix@53@@Z kind=leaf  # inferred
 0x1400d9ba0 0x16d sub_1400d9ba0 kind=func
 0x1400d9d10 0x16 sub_1400d9d10 kind=leaf
 0x1400d9d30 0x16 sub_1400d9d30 kind=leaf
@@ -4037,7 +4037,7 @@
 0x1400edd20 0x65 sub_1400edd20 kind=func
 0x1400edd90 0x158 sub_1400edd90 kind=func
 0x1400edef0 0x16e sub_1400edef0 kind=func
-0x1400ee060 0x33 sub_1400ee060 kind=leaf
+0x1400ee060 0x33 ?VectorsDiffer@Battle@Game@XG@@YAHPEBUEmVector@Eva@3@0@Z kind=leaf  # inferred
 0x1400ee0a0 0x74 sub_1400ee0a0 kind=func
 0x1400ee120 0x104 std::_Node_class<char,_class_std::regex_traits<char>>::vf00 kind=func  # guess
 0x1400ee230 0x4b ??_G?$_Node_str@D@std@@UEAAPEAXI@Z kind=func  # medium
@@ -13115,7 +13115,7 @@
 0x1402a0595 0x44 frag_1402a0595 kind=frag
 0x1402a05d9 0x8 frag_1402a05d9 kind=frag
 0x1402a05f0 0x36 sub_1402a05f0 kind=func
-0x1402a0630 0x15e sub_1402a0630 kind=func
+0x1402a0630 0x15e ?SetTransformFromMatrix@Battle@Game@XG@@YAXPEAUTransform@Eva@3@PEBUEmMatrix@53@@Z kind=func  # inferred
 0x1402a0790 0x11 sub_1402a0790 kind=leaf
 0x1402a07b0 0x46 sub_1402a07b0 kind=func
 0x1402a0800 0xbd sub_1402a0800 kind=func
@@ -16330,7 +16330,7 @@
 0x140354bd6 0x92 frag_140354bd6 kind=frag
 0x140354c68 0x173 frag_140354c68 kind=frag
 0x140354ddb 0x18 frag_140354ddb kind=frag
-0x140354e00 0x20 sub_140354e00 kind=leaf
+0x140354e00 0x20 ?SetAttachmentMatrix@Battle@Game@XG@@YAXPEAUFpfAttachment@123@PEBUEmMatrix@Eva@3@@Z kind=leaf  # inferred
 0x140354e20 0x1e sub_140354e20 kind=func
 0x140354e3e 0x27 frag_140354e3e kind=frag
 0x140354e65 0x488 frag_140354e65 kind=frag
