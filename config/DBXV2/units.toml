@@ -40,3 +40,7 @@ functions = [
 [[unit]]
 name = "Game/Common/FileSystemAccess"
 functions = ["0x1402dc9f0", "0x1402dca30", "0x1402dca50", "0x1402dca80", "0x1402dcab0"]
+
+[[unit]]
+name = "Game/Common/FileRequest"
+functions = ["0x1402ddff0", "0x1402de010", "0x1402de030", "0x1402de060", "0x1402de2a0", "0x1402de2d0", "0x1402de310"]
