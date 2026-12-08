@@ -56,11 +56,48 @@ float averageFrameDelta(float sample) {
 
 }  // namespace
 
+// The retail UCOMISS branches treat unordered operands as equal. Keep that
+// behavior under the retail compiler and make it explicit in portable builds.
+#ifdef _MSC_VER
+#pragma float_control(precise, off, push)
+#endif
+static __forceinline bool equalOrUnordered(float left, float right) {
+#ifdef _MSC_VER
+    return left == right;
+#else
+    return !(left < right || left > right);
+#endif
+}
+
 float GetFrameRateRatio() {
-    const float delta = g_frame_delta;
-    const float fps = delta < 0.0f || delta > 0.0f ? 1.0f / delta : g_nominal_frame_rate;
+    float fps;
+    if (equalOrUnordered(g_frame_delta, 0.0f))
+        fps = g_nominal_frame_rate;
+    else
+        fps = 1.0f / g_frame_delta;
     return g_nominal_frame_rate / fps;
 }
+
+float GetEffectiveFrameRate() {
+    if (equalOrUnordered(g_frame_delta, 0.0f))
+        return g_nominal_frame_rate;
+    return 1.0f / g_frame_delta;
+}
+
+int IsRenderRate30() {
+    if (equalOrUnordered(g_render_frame_rate, 30.0f))
+        return 1;
+    return 0;
+}
+
+int IsRenderRate60() {
+    if (equalOrUnordered(g_render_frame_rate, 60.0f))
+        return 1;
+    return 0;
+}
+#ifdef _MSC_VER
+#pragma float_control(pop)
+#endif
 
 float GetNominalFrameRate() { return g_nominal_frame_rate; }
 float GetFrameDeltaScale() { return g_frame_delta_scale; }
@@ -75,13 +112,6 @@ float GetFrameDelta() {
         }
     }
     return 0.0f;
-}
-
-float GetEffectiveFrameRate() {
-    const float delta = g_frame_delta;
-    if (delta < 0.0f || delta > 0.0f)
-        return 1.0f / delta;
-    return g_nominal_frame_rate;
 }
 
 float GetNominalFrameDelta() { return g_nominal_frame_delta; }
@@ -107,8 +137,6 @@ float GetFrameRateMultiplier() {
 }
 
 int UsesScaledFrameDelta() { return g_use_scaled_frame_delta; }
-int IsRenderRate30() { return !(g_render_frame_rate < 30.0f || g_render_frame_rate > 30.0f); }
-int IsRenderRate60() { return !(g_render_frame_rate < 60.0f || g_render_frame_rate > 60.0f); }
 int IsDoubleRateEnabled() { return g_double_rate; }
 
 int IsLastFrameworkFrame() {

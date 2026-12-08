@@ -44,13 +44,13 @@ void Timer::Update() {
     QueryPerformanceFrequency(&count);
     const auto frequency = static_cast<std::uint64_t>(count.QuadPart);
     std::uint64_t now;
-    if (m_stopped) {
-        now = m_stop;
-    } else {
+    if (!m_stopped) {
         QueryPerformanceCounter(&count);
         now = count.QuadPart;
         m_elapsed = static_cast<float>(now - m_last_update) / static_cast<float>(frequency);
         m_last_update = now;
+    } else {
+        now = m_stop;
     }
     m_total = static_cast<float>(now - m_start) / static_cast<float>(frequency);
 }
