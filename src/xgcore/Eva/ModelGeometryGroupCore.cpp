@@ -1,12 +1,11 @@
 #include "Eva/ModelGeometryGroupCore.h"
+#include "Eva/ModelGeometryCore.h"
 
 #include <cstdint>
 #include <new>
 
 namespace XG {
 namespace Eva {
-
-unsigned long long sub_1800ab1b0(const EMD_GEOMETRY* geometry, const void* base);
 
 static __forceinline const EMD_GEOMETRY* geometryAt(const EMD_GEOMETRY_GROUP* group,
                                                    unsigned int index, unsigned int count,

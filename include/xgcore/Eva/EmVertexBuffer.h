@@ -83,6 +83,7 @@ public:
     EmHandlePool<EmVertexBuffer> m_pool;  // 0x08
 
 private:
+    friend class ModelGeometryCore;
     friend class EmMeshGroup;
     friend class EmDraw;
     friend class EmComputeDispatcher;

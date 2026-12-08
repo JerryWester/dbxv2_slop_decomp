@@ -1,4 +1,5 @@
 #include "Eva/ModelCore.h"
+#include "Eva/ModelGeometryCore.h"
 #include "Eva/ModelGeometryGroupCore.h"
 
 #include <cstdint>
