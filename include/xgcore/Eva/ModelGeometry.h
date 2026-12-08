@@ -1,5 +1,7 @@
 #pragma once
 
+#include "XG/Api.h"
+
 namespace XG {
 namespace Eva {
 
@@ -7,16 +9,22 @@ class ModelGeometryCore;
 class ModelGeometryGroup;
 class ModelMeshGroup;
 
-class ModelGeometry {
+class XGCORE_API ModelGeometry {
 public:
+    ~ModelGeometry();
+    const ModelMeshGroup* GetMeshGroup(unsigned int index) const;
+
     ModelGeometryCore* core;
     unsigned int mesh_group_count;
+    int unk0c;
     ModelMeshGroup** mesh_groups;
 
 private:
     friend class ModelGeometryGroup;
     ModelGeometry(ModelGeometryCore* core);
 };
+
+static_assert(sizeof(ModelGeometry) == 0x18, "Runtime geometry size");
 
 unsigned long long sub_1800a9d90(const ModelGeometryCore* core);
 

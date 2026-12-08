@@ -1,23 +1,13 @@
 #include "Eva/ModelGeometryGroup.h"
 #include "Eva/ModelGeometry.h"
 #include "Eva/ModelGeometryGroupCore.h"
+#include "Eva/ModelMeshGroup.h"
 
 #include <cstdint>
 #include <new>
 
 namespace XG {
 namespace Eva {
-
-class ModelSamplerArray {
-public:
-    ~ModelSamplerArray();
-};
-
-class ModelMeshGroup {
-public:
-    char unk00[0x18];
-    ModelSamplerArray* samplers;
-};
 
 ModelGeometryGroup::ModelGeometryGroup(ModelGeometryGroupCore* core, int index)
     : m_core(core), m_index(index), m_geometry_count(0), m_geometries(nullptr), unk18(0) {

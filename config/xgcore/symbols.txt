@@ -4550,7 +4550,7 @@
 0x1800a9d40 0x10 ??1ModelGeometry@Eva@XG@@QEAA@XZ kind=func  # exact
 0x1800a9d50 0x37 frag_1800a9d50 kind=frag
 0x1800a9d87 0x6 frag_1800a9d87 kind=frag
-0x1800a9d90 0x28 sub_1800a9d90 kind=func
+0x1800a9d90 0x28 ?sub_1800a9d90@Eva@XG@@YA_KPEBVModelGeometryCore@12@@Z kind=func
 0x1800a9db8 0x17 frag_1800a9db8 kind=frag
 0x1800a9dcf 0xe1 frag_1800a9dcf kind=frag
 0x1800a9eb0 0x5 frag_1800a9eb0 kind=frag

@@ -384,3 +384,7 @@ functions = [
 [[unit]]
 name = "Eva/ModelGeometryGroup"
 functions = ["0x1800a9a10", "0x1800a9b10", "0x1800a9ba0"]
+
+[[unit]]
+name = "Eva/ModelGeometry"
+functions = ["0x1800107e0", "0x1800a9c40", "0x1800a9d40", "0x1800a9d90"]

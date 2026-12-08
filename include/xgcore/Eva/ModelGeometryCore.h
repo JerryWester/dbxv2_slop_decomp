@@ -14,6 +14,7 @@ struct EMD_GEOMETRY {
 };
 
 struct EMD_MESH_GROUP;
+class ModelGeometry;
 class ModelGeometryGroupCore;
 class ModelMeshGroupCore;
 
@@ -23,7 +24,9 @@ public:
     const ModelMeshGroupCore* GetMeshGroup(unsigned int index) const;
 
 private:
+    friend class ModelGeometry;
     friend class ModelGeometryGroupCore;
+    friend unsigned long long sub_1800a9d90(const ModelGeometryCore* core);
     ModelGeometryCore(const EMD_GEOMETRY* geometry, const void* base);
 
     EmVector m_vectors[3];
