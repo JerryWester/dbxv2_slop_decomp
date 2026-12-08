@@ -64,6 +64,7 @@ class XGCORE_API EmMathConst {
 public:
     static const EmVector& vZero;
     static const EmVector& vX;
+    static const EmVector& vY;
     static const EmVector& vZ;
     static const EmVector& vOne;
     static const EmVector& vW;

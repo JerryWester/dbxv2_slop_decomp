@@ -2,6 +2,9 @@
 #include "Eva/EmLight.h"
 #include "Eva/EmMotion.h"
 
+#include <cfloat>
+#include <cmath>
+
 namespace XG {
 namespace Eva {
 
@@ -17,8 +20,8 @@ EmLight::EmLight() : m_position(0.0f, 0.0f, 0.0f, 1.0f), m_direction(0.0f, -1.0f
     m_attenuation_end = 0.0f;
     m_inner_cone_angle = 0.0f;
     m_outer_cone_angle = 0.0f;
-    m_unk68 = nullptr;
-    m_unk70 = nullptr;
+    m_previous = nullptr;
+    m_next = nullptr;
 }
 
 int EmLight::AssignMotion(const EmMotion* motion) {
@@ -37,6 +40,73 @@ int EmLight::AssignMotion(const EmMotion* motion) {
 
 int EmLight::IsEnable(unsigned int mask) const {
     return (mask & (m_enable_mask & ~m_disable_mask)) != 0;
+}
+
+namespace {
+
+float luminance(const EmColor& color) {
+    return ((color.r * 0.299f + color.g * 0.587f) + color.b * 0.114f) * color.a;
+}
+
+float distanceAttenuation(const EmLight& light, unsigned int mode, float distance) {
+    if (mode == 4) {
+        distance = _mm_cvtss_f32(_mm_max_ss(_mm_set_ss(distance), _mm_setzero_ps()));
+        const float quadratic = (distance * distance) * light.m_attenuation_end;
+        return 1.0f / (quadratic + (distance * light.m_attenuation_start + light.m_attenuation_c));
+    }
+    if (!(distance > light.m_attenuation_start))
+        return 1.0f;
+    if (distance >= light.m_attenuation_end)
+        return 0.0f;
+
+    const float width = light.m_attenuation_end - light.m_attenuation_start;
+    const float offset = distance - light.m_attenuation_start;
+    float ratio = fabsf(width) > FLT_EPSILON ? offset / width : (offset < FLT_EPSILON ? 1.0f : 0.0f);
+    if (mode & 2)
+        ratio *= ratio;
+    return 1.0f - ratio;
+}
+
+}  // namespace
+
+int EmLight::CalcLuminance(const EmLightTarget& target, float& intensity, float& attenuation) const {
+    if (m_type == 0) {
+        intensity = luminance(m_diffuse);
+        attenuation = 1.0f;
+        return 1;
+    }
+    if (m_type < 1 || m_type > 3)
+        return 0;
+
+    const unsigned int mode = m_flag & 7;
+    float cone = 1.0f;
+    float falloff = 1.0f;
+    if (m_type == 2 || mode) {
+        EmVector offset = target.sphere - m_position;
+        const float distance = sqrtf((offset.y * offset.y + offset.x * offset.x) + offset.z * offset.z);
+        if (m_type == 2) {
+            if (distance != 0.0f)
+                offset.v = _mm_mul_ps(offset.v, _mm_set1_ps(1.0f / distance));
+            const float dot = (offset.y * m_direction.y + offset.x * m_direction.x) + offset.z * m_direction.z;
+            const float outer = cosf(m_outer_cone_angle);
+            if (!(dot > outer))
+                return 0;
+            const float inner = cosf(m_inner_cone_angle);
+            const float width = inner - outer;
+            if (width > 0.0f && dot < inner)
+                cone = (dot - outer) / width;
+        }
+        if (mode)
+            falloff = distanceAttenuation(*this, mode, distance - target.sphere.w);
+    }
+    attenuation = falloff;
+    if (falloff <= 0.0f)
+        return 0;
+    attenuation = falloff * cone;
+    const auto diffuse = _mm_set_ss(luminance(m_diffuse));
+    const auto specular = _mm_set_ss(luminance(m_specular));
+    intensity = _mm_cvtss_f32(_mm_max_ss(specular, diffuse)) * attenuation;
+    return 1;
 }
 
 void EmLight::SetConeAngle(float inner, float outer) {

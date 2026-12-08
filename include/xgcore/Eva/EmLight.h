@@ -1,20 +1,24 @@
 #pragma once
 #include "XG/Api.h"
 #include "Eva/EmMath.h"
+#include <cstddef>
 
 namespace XG {
 namespace Eva {
 
 class EmMotion;
-union EmLightTarget;
+class EmDrawContext;
 
-// A light. Field names follow the exported accessors; the two pointers at
-// the end are unknown.
+union EmLightTarget {
+    EmVector sphere;  // xyz center, w radius
+};
+
+// A light. Field names follow the exported accessors.
 class XGCORE_API EmLight {
 public:
     EmLight();
 
-    static void* operator new[](unsigned __int64 size, void* where) { return where; }
+    static void* operator new[](std::size_t, void* where) { return where; }
 
     int AssignMotion(const EmMotion* motion);
     int CalcLuminance(const EmLightTarget& target, float& a, float& b) const;
@@ -69,14 +73,45 @@ public:
     float m_attenuation_end;       // 0x58  also the quadratic term
     float m_inner_cone_angle;      // 0x5c
     float m_outer_cone_angle;      // 0x60
-    void* m_unk68;
-    void* m_unk70;
+    EmLight* m_previous;           // 0x68
+    EmLight* m_next;               // 0x70
+};
+
+struct EmLightSystemDesc {
+    int assigned_lights;
+    int virtual_lights;
 };
 
 class XGCORE_API EmLightSystem {
 public:
     static EmLightSystem* Instantiate(const char* name, int line, const char* file, void* work);
-    virtual void Release() = 0;  // GUESS: slot 0, called by Finalize
+    explicit EmLightSystem(void* work);
+    EmLightSystem(const EmLightSystem& other);
+    EmLightSystem& operator=(const EmLightSystem& other);
+    virtual void Release();
+    virtual ~EmLightSystem();
+
+    EmLight* CreateLight();
+    void ReleaseLight(EmLight* light);
+    int GetVirtualLightMax() const;
+    const EmLight* GetVirtualLight(int index) const;
+
+    void AssignLight(const EmLightTarget& target, unsigned int mask);
+    void AssignLight(EmDrawContext* context, const EmLightTarget& target, unsigned int mask);
+    void AssignMergeLight(const EmLightTarget& target, unsigned int mask);
+    void AssignMergeLight(EmDrawContext* context, const EmLightTarget& target, unsigned int mask);
+
+private:
+    static const EmLightSystemDesc s_DefaultDesc;
+
+    void* m_storage;          // 0x08
+    int m_active_count;       // 0x10
+    int m_capacity;           // 0x14
+    int m_assigned_count;     // 0x18
+    EmLight* m_lights;        // 0x20
+    EmLight** m_free_lights;  // 0x28
+    EmLight* m_first;         // 0x30
+    EmLight* m_last;          // 0x38
 };
 
 }  // namespace Eva
