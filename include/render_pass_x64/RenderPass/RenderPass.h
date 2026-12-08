@@ -141,8 +141,19 @@ public:
 class RENDERPASS_API CanvasInfoList {
 public:
     ~CanvasInfoList();
+    void Create(int color_count, int depth_count);
+    void Release();
     CanvasInfo* GetColorBufferInfo(unsigned int id);
+    unsigned int GetColorBufferInfoNum();
     CanvasInfo* GetDepthBufferInfo(unsigned int id);
+    unsigned int GetDepthBufferInfoNum();
+    void SetColorBufferInfo(unsigned int id, const CanvasInfo& info);
+    void SetDepthBufferInfo(unsigned int id, const CanvasInfo& info);
+
+private:
+    struct BufferInfo;
+    BufferInfo* m_color = nullptr;
+    BufferInfo* m_depth = nullptr;
 };
 
 class RENDERPASS_API CanvasHelperBase {
