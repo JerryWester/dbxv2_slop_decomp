@@ -1,4 +1,5 @@
 #include "Eva/ModelGeometryCore.h"
+#include "Eva/ModelMeshCore.h"
 #include "Eva/ModelMeshGroupCore.h"
 #include "Eva/EmIndexBuffer.h"
 #include "Eva/EmVertexBuffer.h"

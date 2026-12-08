@@ -1,4 +1,5 @@
 #include "Eva/ModelMeshGroupCore.h"
+#include "Eva/ModelMeshCore.h"
 #include "Eva/ModelCore.h"
 #include "Eva/EmIndexBuffer.h"
 #include "Eva/EmVertexBuffer.h"
@@ -36,8 +37,6 @@ struct EMD_MESH_GROUP {
         Layout<unsigned int> extended;
     };
 };
-
-unsigned long long sub_1800aba70(const EMD_MESH* mesh, const void* base);
 
 static bool hasExtendedMeshGroupLayout(const EMD_HEADER* header) {
     return header->version_major > 1 || (header->version_major == 1 && header->version_minor == 1);

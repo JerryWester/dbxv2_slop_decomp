@@ -4627,7 +4627,7 @@
 0x1800ab8a4 0x191 frag_1800ab8a4 kind=frag
 0x1800aba35 0x1a frag_1800aba35 kind=frag
 0x1800aba50 0x15 ??1ModelMeshCore@Eva@XG@@QEAA@XZ kind=leaf  # exact (export)
-0x1800aba70 0xee sub_1800aba70 kind=func
+0x1800aba70 0xee ?sub_1800aba70@Eva@XG@@YA_KPEBUEMD_MESH@12@PEBX@Z kind=func
 0x1800abb60 0x1cd sub_1800abb60 kind=func
 0x1800abd2d 0x193 frag_1800abd2d kind=frag
 0x1800abec0 0x39 frag_1800abec0 kind=frag

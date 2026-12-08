@@ -5,23 +5,12 @@
 namespace XG {
 namespace Eva {
 
-struct EMD_MESH;
 struct EMD_MESH_GROUP;
 class ModelGeometryCore;
-class ModelMeshGroupCore;
+class ModelMeshCore;
 
 struct ModelTextureInfo {
     unsigned int words[3];
-};
-
-class ModelMeshCore {
-public:
-    char unk00[8];
-    unsigned int index_buffer;
-
-private:
-    friend class ModelMeshGroupCore;
-    ModelMeshCore(const EMD_MESH* mesh, const void* base);
 };
 
 class XGCORE_API ModelMeshGroupCore {

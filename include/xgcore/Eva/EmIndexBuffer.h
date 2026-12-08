@@ -75,6 +75,7 @@ public:
 
 private:
     friend class ModelGeometryCore;
+    friend class ModelMeshCore;
     friend class ModelMeshGroupCore;
     friend class EmMeshGroup;
     friend class EmDraw;
