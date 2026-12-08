@@ -89,6 +89,21 @@ def norm(code, relocs):
     return bytes(b)
 
 
+def relocation_types(relocs):
+    return {offset: kind for offset, (_, kind) in relocs.items()}
+
+
+def matches(target, base):
+    target_code, target_relocs = target
+    base_code, base_relocs = base
+    return (
+        bool(target_code)
+        and len(target_code) == len(base_code)
+        and relocation_types(target_relocs) == relocation_types(base_relocs)
+        and norm(target_code, target_relocs) == norm(base_code, base_relocs)
+    )
+
+
 def instruction_relocations(instruction, relocs):
     if instruction is None:
         return {}
@@ -99,6 +114,10 @@ def instruction_relocations(instruction, relocs):
 
 def compare(name, t, b, verbose):
     (tc, tr), (bc, br) = t, b
+    if matches(t, b):
+        print(f"100.00%  {name}  ({len(tc):#x} vs {len(bc):#x} bytes)")
+        return True
+
     cs = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     cs.skipdata = True  # Compare undecodable bytes instead of stopping at them.
     ti = list(cs.disasm(norm(tc, tr), 0)); bi = list(cs.disasm(norm(bc, br), 0))
@@ -110,10 +129,7 @@ def compare(name, t, b, verbose):
         ok = a is not None and c is not None and a.bytes == c.bytes
         a_relocs = instruction_relocations(a, tr)
         c_relocs = instruction_relocations(c, br)
-        ok = ok and (
-            {offset: kind for offset, (_, kind) in a_relocs.items()}
-            == {offset: kind for offset, (_, kind) in c_relocs.items()}
-        )
+        ok = ok and relocation_types(a_relocs) == relocation_types(c_relocs)
         same += ok
         if verbose:
             mark = (" " if a_relocs == c_relocs else "~") if ok else "!"
@@ -126,7 +142,7 @@ def compare(name, t, b, verbose):
     print(f"{pct:6.2f}%  {name}  ({len(tc):#x} vs {len(bc):#x} bytes)")
     if verbose and pct < 100:
         print("\n".join(lines))
-    return pct == 100
+    return False
 
 
 def main():

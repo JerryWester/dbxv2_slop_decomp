@@ -14,7 +14,7 @@ are out of scope (see AGENTS.md) and are not counted. Byte totals include
 chained fragments of those functions, as in the target objects. Matched
 functions must belong to a unit with source in the checkout.
 """
-import argparse, contextlib, io, os, sys, tomllib
+import argparse, os, sys, tomllib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
@@ -59,11 +59,8 @@ def module_progress(mod):
             if va not in game_sizes or va in matched:
                 continue
             _, name, _ = syms[va]
-            if name in T and name in B:
-                with contextlib.redirect_stdout(io.StringIO()):
-                    ok = fncmp.compare(name, T[name], B[name], False)
-                if ok:
-                    matched.add(va)
+            if name in T and name in B and fncmp.matches(T[name], B[name]):
+                matched.add(va)
     return len(matched), len(game_sizes), sum(game_sizes[va] for va in matched), sum(game_sizes.values())
 
 
