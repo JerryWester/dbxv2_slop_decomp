@@ -9,7 +9,13 @@ class SceneColorPaletteManager;
 enum RenderColorBufferId : int;
 enum RenderDepthBufferId : int;
 } }
-namespace Eva { class EmDrawContext; class EmTask; class IEmTaskSystem; }
+namespace Eva {
+struct EmCanvasDesc;
+class EmDrawContext;
+class EmTask;
+class IEmTaskSystem;
+enum EmResult : int;
+}
 namespace RenderPass {
 
 struct RenderTaskWork {
@@ -182,7 +188,17 @@ protected:
 template <class ColorBufferId, class DepthBufferId>
 class CanvasHelper : public CanvasHelperBase {
 public:
-    void Release(bool release_resources) override;
+    CanvasHelper();
+    CanvasHelper(const CanvasHelper& other);
+    ~CanvasHelper() override;
+
+    void Create(ColorBufferId color_count, DepthBufferId depth_count);
+    void Release(bool direct) override;
+    Eva::EmResult Add(ColorBufferId id, const char* name, const Eva::EmCanvasDesc& desc);
+    Eva::EmResult Add(DepthBufferId id, const char* name, const Eva::EmCanvasDesc& desc);
+    unsigned int GetHandleCB(ColorBufferId id);
+    unsigned int GetHandleDB(DepthBufferId id);
+    Eva::EmResult Swap(unsigned int handle, const Eva::EmCanvasDesc& desc);
 };
 
 // GUESS: name of the render pass's canvas helper global.
