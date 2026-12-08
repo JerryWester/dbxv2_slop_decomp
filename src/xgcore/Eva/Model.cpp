@@ -1,4 +1,5 @@
 #include "Eva/Model.h"
+#include "Eva/ModelCore.h"
 #include "Eva/EmMaterialContainer.h"
 #include "Eva/EmTextureContainer.h"
 #include "XG/Heap.h"
@@ -9,19 +10,6 @@
 
 namespace XG {
 namespace Eva {
-
-class ModelCoreStore;
-class ModelGeometryGroupCore;
-
-class ModelCore {
-public:
-    int FindGeometryGroupIndex(const char* name) const;
-
-    unsigned int unk00;
-    volatile long ref_count;
-    unsigned int group_count;
-    ModelGeometryGroupCore** groups;
-};
 
 class ModelGeometryGroup {
 public:

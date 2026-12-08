@@ -1,0 +1,38 @@
+#pragma once
+
+#include "XG/Api.h"
+
+namespace XG {
+namespace Eva {
+
+struct EMD_HEADER {
+    unsigned char unk00[0x12];
+    unsigned short group_count;
+    unsigned int group_table_offset;
+    unsigned int group_name_table_offset;
+};
+
+class ModelCoreStore;
+class ModelGeometryGroupCore;
+
+class XGCORE_API ModelCore {
+public:
+    ~ModelCore();
+    const char* GetGeometryGroupName(unsigned int index) const;
+    int FindGeometryGroupIndex(const char* name) const;
+
+    unsigned int flags;
+    long ref_count;
+    unsigned int group_count;
+    ModelGeometryGroupCore** groups;
+    char** group_names;
+
+private:
+    friend class ModelCoreStore;
+    ModelCore(const EMD_HEADER* header, unsigned int flags);
+};
+
+static_assert(sizeof(ModelCore) == 0x20, "Model core size");
+
+}  // namespace Eva
+}  // namespace XG
