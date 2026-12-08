@@ -153,6 +153,10 @@ public:
     unsigned int m_magic;              // 0x80
 
     static EmCanvasMemoryPool* m_pInstance;
+
+private:
+    __declspec(noinline) unsigned int allocCanvas();
+    __declspec(noinline) void freeCanvas(unsigned int handle);
 };
 
 class XGCORE_API EmCanvasPortfolio {

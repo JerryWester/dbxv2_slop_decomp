@@ -402,10 +402,10 @@
 0x180010130 0x1d ?BeginData@EmCanvasMemoryPool@Eva@XG@@QEAAPEAVEmCanvas@23@XZ kind=leaf  # exact (export)
 0x180010150 0x1e ?NextData@EmCanvasMemoryPool@Eva@XG@@QEAAPEAVEmCanvas@23@XZ kind=leaf  # exact (export)
 0x180010170 0x25 ?Clear@EmCanvasMemoryPool@Eva@XG@@QEAAXXZ kind=func  # exact
-0x1800101a0 0x32 sub_1800101a0 kind=func
+0x1800101a0 0x32 ?freeCanvas@EmCanvasMemoryPool@Eva@XG@@AEAAXI@Z kind=func  # inferred name
 0x1800101d2 0x101 frag_1800101d2 kind=frag
 0x1800102d3 0x10 frag_1800102d3 kind=frag
-0x1800102f0 0x9d sub_1800102f0 kind=func
+0x1800102f0 0x9d ?allocCanvas@EmCanvasMemoryPool@Eva@XG@@AEAAIXZ kind=func  # inferred name
 0x180010390 0x80 sub_180010390 kind=func
 0x180010410 0x9c sub_180010410 kind=func
 0x1800104b0 0x13d sub_1800104b0 kind=func
