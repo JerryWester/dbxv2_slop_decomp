@@ -82,6 +82,25 @@ void EmDrawContext::SetFrustumCullingEnable(int enable, const EmFrustum* frustum
 
 int EmDrawContext::GetShadowMapTextureEnable() const { return (m_state.m_flags >> 9) & 1; }
 
+void EmDrawContext::ApplyShadowMapTexture() {
+    const auto handle = m_state.m_shadow_map_canvas;
+    if (!handle)
+        return;
+
+    EmCanvasPortfolio::GetInstance();
+    const auto* canvas = EmCanvasMemoryPool::m_pInstance->m_pool.Find(handle);
+    const auto* view = canvas->data.m_srv.Get();
+    const auto slot = m_state.m_shadow_map_slot;
+    auto* command = m_ge_device_context.m_device.m_command_list->Allocate(4, 8);
+    constexpr unsigned int set_texture = 0x4a;
+    GE::CommandArg stage;
+    stage.stage = static_cast<GE::ShaderStage>(4);
+    command[0] = (set_texture << 16) | 4;
+    reinterpret_cast<GE::CommandArg*>(command)[1] = stage;
+    command[2] = slot;
+    command[3] = reinterpret_cast<unsigned long long>(view);
+}
+
 void EmDrawContext::SetShadowMapTextureEnable(int enable, unsigned int slot, unsigned int canvas) {
     if (enable) {
         m_state.m_flags |= FLAG_SHADOW_MAP_TEXTURE;
