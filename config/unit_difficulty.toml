@@ -14,3 +14,9 @@ name = "Eva/EmCriticalSection"
 band = 2
 reason = "Issue #175: selected at rank 1 (effort 0.41, low confidence); the 24-byte constructor matches exactly with v140, and a full shared-header rebuild lost no existing matches. actual_hours is elapsed wall time from claim creation through verification."
 actual_hours = 0.058
+
+[[unit]]
+module = "xgcore"
+name = "GE/DeviceWin32Dx11"
+band = 4
+reason = "Issue #176: the short constructor installs a vtable with a virtual destructor and unresolved pure-virtual slots. Device.h currently represents the vptr as an opaque field and embeds the wrapper as a concrete member elsewhere; recover the virtual interface/subobject layout before moving this constructor into a standalone unit."
