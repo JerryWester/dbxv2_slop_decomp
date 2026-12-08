@@ -3,14 +3,13 @@
 #include "Eva/EmMath.h"
 #include "Eva/EmMotion.h"
 #include "Eva/EmModel.h"
-#include "Eva/EmNodeNameMap.h"
+#include "Eva/EmNodeMapManager.h"
 
 namespace XG {
 namespace Eva {
 
 class EmDrawContext;
 class EmMotion;
-class EmNodeMapManager;
 
 // All names below are GUESSES from the accessors.
 struct EMO_HEADER;
@@ -252,14 +251,6 @@ public:
     virtual void VisitModel(EmModel* model, const EmObjectCompiledPair* pair) = 0;
     virtual void VisitModelGroup(EmModelGroup* model_group) = 0;
     virtual void VisitObject(class EmObject* object, const EmObjectCompiledPair* pair) = 0;  // GUESS name
-};
-
-class XGCORE_API EmNodeMapManager {
-public:
-    static EmNodeMapManager* Instantiate(const char* file, int line, const char* name, const EMO_NODE_HEAD* head,
-                                         void* heap);
-    static unsigned long long CalcHeapSize(const EMO_NODE_HEAD* head);
-    const IEmNodeMap* GetNodeMap(const EMO_NODE_HEAD* head);
 };
 
 // GUESS: inverse of a matrix. LTCG-private helper.
