@@ -41,3 +41,10 @@ name = "Drv/DragGestureAccessor"
 band = 2
 reason = "Issue #179: selected at rank 185 (band 2, effort 0.78, low confidence). Count and indexed event lookup exactly match a vector at offset 0x18 with 0x18-byte records; payload semantics remain opaque. actual_hours is claim-to-verification wall time."
 actual_hours = 0.017
+
+[[unit]]
+module = "xgcore"
+name = "Eva/EmSemaphore"
+band = 2
+reason = "Issue #180: selected at rank 199 (band 2, effort 0.84, low confidence). The CreateSemaphoreW constructor and both finite/infinite WaitForSingleObject wrappers exactly match 55 retail bytes; cleanup remains a declaration outside the listed functions. actual_hours is claim-to-verification wall time."
+actual_hours = 0.02
