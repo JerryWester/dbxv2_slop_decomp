@@ -373,7 +373,7 @@
 0x18000f730 0x85 ?calcFrustum@EmCamera@Eva@XG@@IEBAXXZ kind=func  # exact
 0x18000f7c0 0x4a ?Instantiate@EmCamera@Eva@XG@@SAPEAV123@PEBDH0PEAX@Z kind=func  # exact
 0x18000f810 0xc4 sub_18000f810 kind=func
-0x18000f8e0 0x11f sub_18000f8e0 kind=func
+0x18000f8e0 0x11f ?MultiplyMatrix@Eva@XG@@YAPEAUEmMatrix@12@PEAU312@PEBU312@@Z kind=func
 0x18000fa00 0xb0 sub_18000fa00 kind=func
 0x18000fab0 0x4b sub_18000fab0 kind=leaf
 0x18000fb00 0x2ed sub_18000fb00 kind=func
@@ -4712,6 +4712,12 @@
 0x1800ae1d7 0xf frag_1800ae1d7 kind=frag
 0x1800ae1e6 0x9 frag_1800ae1e6 kind=frag
 0x1800ae1f0 0x423 ?DuplicateSkeleton@Eva@XG@@YAPEAVSkeleton@12@PEAV312@I@Z kind=func  # exact
+0x1800ae620 0x8 ?GetNodeNum@SkeletonNodeHead@Eva@XG@@UEBAIXZ kind=leaf
+0x1800ae630 0x17 ?GetNodeName@SkeletonNodeHead@Eva@XG@@UEBAPEBDI@Z kind=leaf
+0x1800ae650 0x9 ?GetBindTransforms@SkeletonNodeHead@Eva@XG@@UEBAPEBUTransform@23@XZ kind=leaf
+0x1800ae660 0x8 ?GetCRC32@SkeletonNodeHead@Eva@XG@@UEBAIXZ kind=leaf
+0x1800ae670 0x8 ?GetAdler32@SkeletonNodeHead@Eva@XG@@UEBAIXZ kind=leaf
+0x1800ae680 0x24 ?Clone@SkeletonNodeHead@Eva@XG@@UEBAPEAVNodeHead@23@PEAX@Z kind=leaf
 0x1800ae6b0 0x2d0 ??0Skeleton@Eva@XG@@AEAA@PEAVSkeletonCore@12@@Z kind=func  # exact
 0x1800ae980 0x32 sub_1800ae980 kind=func
 0x1800ae9c0 0x145 ??1Skeleton@Eva@XG@@QEAA@XZ kind=func  # exact
@@ -4769,7 +4775,7 @@
 0x1800afec0 0x3c sub_1800afec0 kind=func
 0x1800aff00 0x59 sub_1800aff00 kind=func
 0x1800aff60 0xed sub_1800aff60 kind=func
-0x1800b0050 0x117 sub_1800b0050 kind=func
+0x1800b0050 0x117 ?MarkEffectiveNodes@Skeleton@Eva@XG@@CAHPEBVModelGeometryGroup@23@PEAPEAV?$vector@EV?$allocator@E@std@@@std@@@Z kind=func
 0x1800b0170 0x7a sub_1800b0170 kind=leaf
 0x1800b01f0 0x31 sub_1800b01f0 kind=func
 0x1800b0230 0x13e sub_1800b0230 kind=func
@@ -7346,6 +7352,7 @@
 0x180350330 0x0 ??_7NodeThruMap@Eva@XG@@6B@ kind=data
 0x180350350 0x0 ??_7INodeMap@Eva@XG@@6B@ kind=data
 0x180350370 0x0 ??_7NodeNameMap@Eva@XG@@6B@ kind=data
+0x1803503b0 0x0 ??_7SkeletonNodeHead@Eva@XG@@6B@ kind=data
 0x180350418 0x0 ??_7?$Singleton@VModelCoreStore@Eva@XG@@@XG@@6B@ kind=data
 0x180350420 0x0 ??_7?$Singleton@VSkeletonCoreStore@Eva@XG@@@XG@@6B@ kind=data
 0x180350428 0x0 ??_7SkeletonCoreStore@Eva@XG@@6B@ kind=data

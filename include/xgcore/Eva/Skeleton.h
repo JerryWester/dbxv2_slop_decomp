@@ -10,6 +10,7 @@ namespace Eva {
 
 class EmDrawContext;
 class Model;
+class ModelGeometryGroup;
 
 // Translation, rotation (quaternion) and scale of one node.
 struct Transform {
@@ -41,7 +42,8 @@ public:
     unsigned int GetCRC32() const;
     unsigned int GetAdler32() const;
 
-    unsigned char m_unk00[0xc];
+    unsigned char m_unk00[8];
+    int m_base_node_index;              // 0x08
     unsigned int m_node_count;          // 0x0c
     Node* m_nodes;                      // 0x10
     const char** m_node_names;          // 0x18
@@ -72,6 +74,7 @@ public:
     void CalcSocketGlobalMatrices();
 
 private:
+    friend class Skeleton;
     explicit SkeletonSocketManager(const Skeleton* skeleton);
 
     struct Entry {
@@ -133,12 +136,19 @@ public:
     const NodeHead& GetNodeHead() const;
     void ResetNodeBindTransforms();
     void ResetNodeLocalTransforms();
+    void CalcNodeGlobalTransforms();
+    void CalcNodeGlobalTransformsPartial(unsigned int index);
+    void CalcNodeGlobalMatrices();
+    void CalcNodeSkinMatrices(int all_nodes);
     int HasModel(unsigned int slot) const;
     const Model* GetModel(unsigned int slot) const;
 
 private:
+    explicit Skeleton(SkeletonCore* core);
     void SolveMerges();
     void SolveMerge(const ESK_SOLVER_MERGE& merge);
+    void UpdateEffectiveNodes();
+    static int MarkEffectiveNodes(const ModelGeometryGroup* group, std::vector<unsigned char>** nodes);
 
 public:
     SkeletonCore* m_core;                      // 0x00
@@ -157,8 +167,12 @@ public:
     EmMatrix* m_skin_matrices;                 // 0x40
     NodeMapManager* m_node_map_manager;        // 0x48
     SkeletonSocketManager* m_socket_manager;   // 0x50
-    unsigned char* m_effective_nodes;          // 0x58
+    std::vector<unsigned char> m_effective_nodes;  // 0x58
 };
+
+#ifdef _MSC_VER
+static_assert(sizeof(Skeleton) == 0x70, "Runtime skeleton size");
+#endif
 
 }  // namespace Eva
 }  // namespace XG

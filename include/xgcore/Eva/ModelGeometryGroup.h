@@ -9,6 +9,7 @@ class EmMaterialContainer;
 class Model;
 class ModelGeometry;
 class ModelGeometryGroupCore;
+class Skeleton;
 
 class XGCORE_API ModelGeometryGroup {
 public:
@@ -16,6 +17,7 @@ public:
 
 private:
     friend class Model;
+    friend class Skeleton;
     friend int sub_1800aa520(ModelGeometryGroup* group, EmMaterialContainer** container);
     ModelGeometryGroup(ModelGeometryGroupCore* core, int index);
 

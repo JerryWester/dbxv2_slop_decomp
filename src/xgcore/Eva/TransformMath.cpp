@@ -3,6 +3,21 @@
 namespace XG {
 namespace Eva {
 
+static __forceinline __m128 MultiplyRow(const float* lhs, __m128 x, __m128 y, __m128 z, __m128 w) {
+    const __m128 zw = _mm_add_ps(_mm_mul_ps(_mm_set1_ps(lhs[3]), w), _mm_mul_ps(_mm_set1_ps(lhs[2]), z));
+    const __m128 xy = _mm_add_ps(_mm_mul_ps(_mm_set1_ps(lhs[1]), y), _mm_mul_ps(_mm_set1_ps(lhs[0]), x));
+    return _mm_add_ps(zw, xy);
+}
+
+EmMatrix* MultiplyMatrix(EmMatrix* dst, const EmMatrix* src) {
+    const __m128 x = src->r[0], y = src->r[1], z = src->r[2], w = src->r[3];
+    dst->r[0] = MultiplyRow(dst->m[0], x, y, z, w);
+    dst->r[1] = MultiplyRow(dst->m[1], x, y, z, w);
+    dst->r[2] = MultiplyRow(dst->m[2], x, y, z, w);
+    dst->r[3] = MultiplyRow(dst->m[3], x, y, z, w);
+    return dst;
+}
+
 __declspec(noinline) EmQuat* QuatMultiply(EmQuat* lhs, const EmQuat* rhs) {
     const EmQuat& a = *lhs;
     const EmQuat& b = *rhs;

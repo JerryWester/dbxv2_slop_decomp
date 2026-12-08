@@ -12,6 +12,7 @@ class MaterialManager;
 class Model;
 class ModelCore;
 class ModelGeometryGroup;
+class Skeleton;
 
 XGCORE_API Model* CreateModel(const EMD_HEADER* header, unsigned int flags);
 XGCORE_API Model* DuplicateModel(Model* model);
@@ -29,6 +30,7 @@ public:
     void UnassignTexture();
 
 private:
+    friend class Skeleton;
     friend Model* DuplicateModel(Model* model);
     friend Model* sub_1800a99b0(ModelCore* core);
     explicit Model(ModelCore* core);
