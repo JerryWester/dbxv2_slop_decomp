@@ -22,7 +22,7 @@ functions = ["0x1408a4e70", "0x1408a4eb0", "0x1408a4fb0", "0x1408a4fe0", "0x1408
 
 [[unit]]
 name = "Game/Battle/FpfOperator"
-functions = ["0x1400c0a40", "0x1400c1ae0", "0x1408a5090", "0x1408a6790", "0x1408a67e0"]
+functions = ["0x1400c0a40", "0x1400c1ae0", "0x1408a5090", "0x1408a6790", "0x1408a67e0", "0x140354e00"]
 
 [[unit]]
 name = "Game/Battle/FpfMath"

@@ -269,7 +269,7 @@ Skeleton* DuplicateSkeleton(Skeleton* skeleton, unsigned int root) {
             duplicate->m_local_transforms[i] = skeleton->m_local_transforms[old];
         }
         duplicate->CalcNodeGlobalTransforms();
-        duplicate->SolveMerges();
+        duplicate->SolveNodeGlobalTransforms();
         duplicate->CalcNodeGlobalMatrices();
         duplicate->CalcNodeSkinMatrices(1);
     }
@@ -312,7 +312,7 @@ Skeleton::Skeleton(SkeletonCore* core)
         ResetNodeLocalTransforms();
         m_global_transforms[-1] = m_bind_transforms[-1];
         CalcNodeGlobalTransforms();
-        SolveMerges();
+        SolveNodeGlobalTransforms();
 
         m_global_matrices = placeArray<EmMatrix>(address, count) + 1;
         m_global_matrices[-1] = EmMathConst::mIdentity;
@@ -361,9 +361,15 @@ void Skeleton::SetBaseNodeIndex(int index) {
     m_node_map_manager->m_head->SetBaseNodeIndex(index);
 }
 
+Transform& Skeleton::GetNodeBindTransform(unsigned int index) { return m_bind_transforms[index]; }
+const Transform& Skeleton::GetNodeBindTransform(unsigned int index) const { return m_bind_transforms[index]; }
+Transform& Skeleton::GetNodeLocalTransform(unsigned int index) { return m_local_transforms[index]; }
 const Transform& Skeleton::GetNodeLocalTransform(unsigned int index) const { return m_local_transforms[index]; }
+Transform& Skeleton::GetNodeGlobalTransform(unsigned int index) { return m_global_transforms[index]; }
 const Transform& Skeleton::GetNodeGlobalTransform(unsigned int index) const { return m_global_transforms[index]; }
+EmMatrix& Skeleton::GetNodeGlobalMatrix(unsigned int index) { return m_global_matrices[index]; }
 const EmMatrix& Skeleton::GetNodeGlobalMatrix(unsigned int index) const { return m_global_matrices[index]; }
+EmMatrix& Skeleton::GetNodeSkinMatrix(unsigned int index) { return m_skin_matrices[index]; }
 const EmMatrix& Skeleton::GetNodeSkinMatrix(unsigned int index) const { return m_skin_matrices[index]; }
 const NodeMapManager& Skeleton::GetNodeMapManager() const { return *m_node_map_manager; }
 const SkeletonSocketManager& Skeleton::GetSocketManager() const { return *m_socket_manager; }
@@ -486,6 +492,10 @@ __declspec(noinline) void Skeleton::UpdateEffectiveNodes() {
 
 int Skeleton::HasModel(unsigned int slot) const { return m_models.count(slot) != 0; }
 
+Model* Skeleton::GetModel(unsigned int slot) {
+    return const_cast<Model*>(static_cast<const Skeleton*>(this)->GetModel(slot));
+}
+
 const Model* Skeleton::GetModel(unsigned int slot) const {
     std::map<unsigned int, ModelEntry>::const_iterator it = m_models.find(slot);
     return m_models.end() != it ? it->second.model : 0;
@@ -568,7 +578,7 @@ int Skeleton::UnregisterModel(unsigned int slot) {
     return 1;
 }
 
-void Skeleton::SolveMerges() {
+void Skeleton::SolveNodeGlobalTransforms() {
     if (!m_core) return;
     const ESK_SOLVER_MERGE* merges = m_core->m_merges;
     if (!merges) return;

@@ -4731,7 +4731,7 @@
 0x1800aebf9 0x90 frag_1800aebf9 kind=frag
 0x1800aec89 0x10 frag_1800aec89 kind=frag
 0x1800aeca0 0xb1 ?CalcNodeGlobalTransformsPartial@Skeleton@Eva@XG@@QEAAXI@Z kind=func  # exact
-0x1800aed60 0x11 ?SolveMerges@Skeleton@Eva@XG@@AEAAXXZ kind=func  # exact
+0x1800aed60 0x11 ?SolveNodeGlobalTransforms@Skeleton@Eva@XG@@QEAAXXZ kind=func  # exact (export)
 0x1800aed71 0x15 frag_1800aed71 kind=frag
 0x1800aed86 0x24 frag_1800aed86 kind=frag
 0x1800aedaa 0x5 frag_1800aedaa kind=frag

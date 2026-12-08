@@ -189,6 +189,7 @@ public:
     int FindNodeIndex(const char* name) const;
     void SetBaseNodeIndex(int index);
     Transform& GetNodeBindTransform(unsigned int index);
+    const Transform& GetNodeBindTransform(unsigned int index) const;
     Transform& GetNodeLocalTransform(unsigned int index);
     const Transform& GetNodeLocalTransform(unsigned int index) const;
     Transform& GetNodeGlobalTransform(unsigned int index);
@@ -217,7 +218,6 @@ private:
     friend Skeleton* DuplicateSkeleton(Skeleton* skeleton, unsigned int root);
     friend Skeleton* sub_1800af730(SkeletonCore* core);
     explicit Skeleton(SkeletonCore* core);
-    void SolveMerges();
     void SolveMerge(const ESK_SOLVER_MERGE& merge);
     void renderPost(EmDrawContext& context, const EmMatrix& matrix);
     void UpdateEffectiveNodes();

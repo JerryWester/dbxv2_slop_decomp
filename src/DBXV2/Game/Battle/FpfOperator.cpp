@@ -17,8 +17,15 @@ namespace Battle {
 struct FpfAttachment {
     unsigned char unknown00[8];
     Eva::Skeleton* skeleton;
+    unsigned char unknown10[0x20];
+    Eva::EmMatrix world;
 };
-void SetAttachmentMatrix(FpfAttachment* attachment, const Eva::EmMatrix* matrix);
+
+static_assert(offsetof(FpfAttachment, world) == 0x30, "FPF attachment world matrix offset");
+
+void SetAttachmentMatrix(FpfAttachment* attachment, const Eva::EmMatrix* matrix) {
+    attachment->world = *matrix;
+}
 
 namespace {
 
