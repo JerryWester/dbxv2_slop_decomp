@@ -467,7 +467,7 @@ void GameRenderPass::createCanvas(unsigned int, unsigned int) { RenderPass::Crea
 void GameRenderPass::releaseCanvas(int) {
     RenderPass::CanvasHelperBase* helper = RenderPass::GetCanvasHelper();
     if (helper == &RenderPass::g_canvas_helper) {
-        if (helper) helper->~CanvasHelperBase();
+        if (helper) helper->Release(false);
         RenderPass::SetCanvasHelper(nullptr);
     }
 }
