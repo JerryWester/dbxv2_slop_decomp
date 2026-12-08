@@ -48,3 +48,10 @@ name = "Eva/EmSemaphore"
 band = 2
 reason = "Issue #180: selected at rank 199 (band 2, effort 0.84, low confidence). The CreateSemaphoreW constructor and both finite/infinite WaitForSingleObject wrappers exactly match 55 retail bytes; cleanup remains a declaration outside the listed functions. actual_hours is claim-to-verification wall time."
 actual_hours = 0.02
+
+[[unit]]
+module = "xgcore"
+name = "Drv/TapGestureAccessor"
+band = 2
+reason = "Issue #181: selected at rank 202 (band 2, effort 0.93, low confidence). The generated pointer-copy assignment plus vector count and indexed lookup exactly match 67 bytes; the vector offset is 0x18 and the event stride is 0x0c. actual_hours is claim-to-verification wall time."
+actual_hours = 0.024

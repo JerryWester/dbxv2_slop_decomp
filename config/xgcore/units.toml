@@ -509,3 +509,8 @@ functions = ["0x1800dc450", "0x1800dc480"]
 name = "Eva/EmSemaphore"
 complete = true
 functions = ["0x1800bb830", "0x1800bb870", "0x1800bb880"]
+
+[[unit]]
+name = "Drv/TapGestureAccessor"
+complete = true
+functions = ["0x180013bd0", "0x1800dd600", "0x1800dd630"]
