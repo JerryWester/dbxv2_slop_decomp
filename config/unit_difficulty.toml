@@ -34,3 +34,10 @@ name = "Drv/PinchGestureAccessor"
 band = 2
 reason = "Issue #178: selected at rank 185 (band 2, effort 0.77, low confidence). Both count and indexed event access match exactly; the observed vector offset is 0x40 and event stride is 0x34, with opaque payload fields. actual_hours is claim-to-verification wall time."
 actual_hours = 0.028
+
+[[unit]]
+module = "xgcore"
+name = "Drv/DragGestureAccessor"
+band = 2
+reason = "Issue #179: selected at rank 185 (band 2, effort 0.78, low confidence). Count and indexed event lookup exactly match a vector at offset 0x18 with 0x18-byte records; payload semantics remain opaque. actual_hours is claim-to-verification wall time."
+actual_hours = 0.017

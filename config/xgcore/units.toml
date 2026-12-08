@@ -499,3 +499,8 @@ functions = ["0x1800bb8c0", "0x1800d6890"]
 name = "Drv/PinchGestureAccessor"
 complete = true
 functions = ["0x1800dcee0", "0x1800dcf10"]
+
+[[unit]]
+name = "Drv/DragGestureAccessor"
+complete = true
+functions = ["0x1800dc450", "0x1800dc480"]
