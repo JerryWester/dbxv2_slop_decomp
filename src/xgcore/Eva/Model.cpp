@@ -3,6 +3,7 @@
 #include "Eva/ModelGeometry.h"
 #include "Eva/ModelGeometryGroup.h"
 #include "Eva/ModelGeometryGroupCore.h"
+#include "Eva/MaterialManager.h"
 #include "Eva/EmMaterialContainer.h"
 #include "Eva/EmTextureContainer.h"
 #include "XG/Heap.h"
@@ -26,18 +27,9 @@ inline void operator delete(void* p, ModelStorageSize) noexcept {
 namespace XG {
 namespace Eva {
 
-class MaterialManager {
-public:
-    EmMaterialContainer* container;
-    int owns_container;
-    char unk0c[0xc];
-    void* material_data;
-};
-
 extern ModelCoreStore* dat_1805f7f08;
 ModelCore* sub_1800aa660(ModelCoreStore*, const EMD_HEADER*, unsigned int flags);
 void sub_1800aa780(ModelCoreStore*, ModelCore*);
-MaterialManager* sub_1800a90f0(EmMaterialContainer*, int owned);
 void sub_1800a0510(void*);
 int sub_1800aa520(ModelGeometryGroup*, EmMaterialContainer**);
 

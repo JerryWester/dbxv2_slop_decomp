@@ -15,9 +15,17 @@ class NodeHead {
 public:
     virtual unsigned int GetNodeNum() const = 0;                 // [0]
     virtual const char* GetNodeName(unsigned int index) const = 0;  // [1]
-    virtual int FindNodeIndex(const char* name) const = 0;        // [2]
+    virtual int FindNodeIndex(const char* name) const;            // [2]
     virtual int GetBaseNodeIndex() const = 0;                     // [3]
     virtual void SetBaseNodeIndex(int index) = 0;                 // [4]
+    virtual unsigned int GetNodeGroupNum() const = 0;             // [5]
+    virtual unsigned int GetCRC32() const = 0;                    // [6]
+    virtual unsigned int GetAdler32() const = 0;                   // [7]
+    virtual unsigned long long GetAlignment() const = 0;           // [8]
+    virtual unsigned long long GetSize() const = 0;                // [9]
+    virtual NodeHead* Clone(void* storage) const = 0;              // [10]
+    virtual void Release() { this->~NodeHead(); }                 // [11]
+    virtual ~NodeHead() = default;                               // [12]
 };
 
 // Translation, rotation (quaternion) and scale of one node.
