@@ -11,6 +11,7 @@ matches.
 Use it for CI and quick checks; objdiff remains the main matching UI.
 """
 import argparse, struct, sys
+from bisect import bisect_right
 import capstone
 
 from coff import IMAGE_REL_AMD64_ADDR64
@@ -51,14 +52,29 @@ def read_coff(path):
         syms.append(dict(name=sname(r[:8]), value=val, sec=sec, typ=typ, cls=cls))
         syms.extend([None] * naux)
         i += 1 + naux
+    code_symbols = [
+        s for s in syms
+        if s and s["sec"] > 0 and s["cls"] == 2 and secs[s["sec"] - 1]["ch"] & TEXT
+    ]
+    offsets_by_section = {}
+    for symbol in code_symbols:
+        offsets_by_section.setdefault(symbol["sec"], []).append(symbol["value"])
+    for offsets in offsets_by_section.values():
+        offsets.sort()
+
     funcs = {}
-    for s in syms:
-        if s and s["sec"] > 0 and s["cls"] == 2 and secs[s["sec"] - 1]["ch"] & TEXT:
-            sec = secs[s["sec"] - 1]
-            ends = sorted(t["value"] for t in syms if t and t["sec"] == s["sec"] and t["cls"] == 2 and t["value"] > s["value"])
-            end = ends[0] if ends else len(sec["data"])
-            rel = {o - s["value"]: (syms[ix]["name"], ty) for o, ix, ty in sec["relocs"] if s["value"] <= o < end}
-            funcs[s["name"]] = (sec["data"][s["value"]:end], rel)
+    for symbol in code_symbols:
+        section_number = symbol["sec"]
+        section = secs[section_number - 1]
+        start = symbol["value"]
+        offsets = offsets_by_section[section_number]
+        next_index = bisect_right(offsets, start)
+        end = offsets[next_index] if next_index < len(offsets) else len(section["data"])
+        relocs = {
+            offset - start: (syms[index]["name"], kind)
+            for offset, index, kind in section["relocs"] if start <= offset < end
+        }
+        funcs[symbol["name"]] = (section["data"][start:end], relocs)
     return funcs
 
 
