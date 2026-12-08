@@ -1,0 +1,34 @@
+#pragma once
+
+#include "XG/Api.h"
+
+namespace XG {
+namespace Eva {
+
+class Model;
+class ModelGeometry;
+class ModelGeometryGroupCore;
+
+class XGCORE_API ModelGeometryGroup {
+public:
+    ~ModelGeometryGroup();
+
+private:
+    friend class Model;
+    ModelGeometryGroup(ModelGeometryGroupCore* core, int index);
+
+    ModelGeometryGroupCore* m_core;
+    int m_index;
+    unsigned int m_geometry_count;
+    ModelGeometry** m_geometries;
+
+public:
+    unsigned int unk18;
+};
+
+static_assert(sizeof(ModelGeometryGroup) == 0x20, "Runtime geometry group size");
+
+unsigned long long sub_1800a9ba0(const ModelGeometryGroupCore* core);
+
+}  // namespace Eva
+}  // namespace XG
