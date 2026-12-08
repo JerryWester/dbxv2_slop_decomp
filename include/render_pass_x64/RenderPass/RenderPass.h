@@ -3,7 +3,12 @@
 #include "XG/Api.h"
 
 namespace XG {
-namespace Game { namespace Common { class MainFrameCapture; class SceneColorPaletteManager; } }
+namespace Game { namespace Common {
+class MainFrameCapture;
+class SceneColorPaletteManager;
+enum RenderColorBufferId : int;
+enum RenderDepthBufferId : int;
+} }
 namespace Eva { class EmDrawContext; class EmTask; class IEmTaskSystem; }
 namespace RenderPass {
 
@@ -161,15 +166,27 @@ private:
 
 class RENDERPASS_API CanvasHelperBase {
 public:
+    CanvasHelperBase(const CanvasHelperBase& other);
+    CanvasHelperBase& operator=(const CanvasHelperBase& other);
+
+    virtual void Release(bool release_resources) = 0;
     virtual ~CanvasHelperBase();
     CanvasInfoList* GetCanvasInfoList();
 
     CanvasInfoList m_list;              // 0x08
+
+protected:
+    CanvasHelperBase();
 };
 
-// GUESS: name. The render pass's canvas helper (a CanvasHelper of the game's
-// color and depth buffer ids).
-extern CanvasHelperBase g_canvas_helper;
+template <class ColorBufferId, class DepthBufferId>
+class CanvasHelper : public CanvasHelperBase {
+public:
+    void Release(bool release_resources) override;
+};
+
+// GUESS: name of the render pass's canvas helper global.
+extern CanvasHelper<Game::Common::RenderColorBufferId, Game::Common::RenderDepthBufferId> g_canvas_helper;
 
 // GUESS: names. The handle of a canvas, -1 when it was not created.
 inline unsigned int GetColorBufferHandle(unsigned int id) {

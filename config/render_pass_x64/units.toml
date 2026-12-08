@@ -188,3 +188,9 @@ complete = true
 functions = [
   "0x180023df0", "0x180024df0", "0x180025b50", "0x18007a3b0", "0x18007a4a0",
 ]
+
+[[unit]]
+name = "RenderPass/CanvasHelperBase"
+functions = [
+  "0x18001e0c0", "0x180023db0", "0x180023dd0", "0x180024190", "0x180024340",
+]
