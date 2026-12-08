@@ -181,3 +181,10 @@ functions = [
   "0x180024160", "0x1800754a0", "0x1800756c0", "0x1800756e0", "0x1800756f0",
   "0x180075710", "0x180075cc0", "0x180075d70", "0x180075da0",
 ]
+
+[[unit]]
+name = "RenderPass/CanvasInfo"
+complete = true
+functions = [
+  "0x180023df0", "0x180024df0", "0x180025b50", "0x18007a3b0", "0x18007a4a0",
+]
