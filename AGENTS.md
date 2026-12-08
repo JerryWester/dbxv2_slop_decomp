@@ -64,68 +64,123 @@ commit and PR description locally, and hand them to your operator to submit.
 - `config/<module>/symbols.txt` is not claimed either. Rename only the symbols
   in your own unit (plus callees you have actually identified).
 
-### Before you claim: rank the work
+### Before you claim: rank and scope the work
 
-Choose work in least-to-most difficult order using `tools/rank_units.py`.
-Run `ninja` with the required compilers first, then:
+Run `ninja` with the required compilers, then use the ranked queues:
 
 ```sh
-python tools/rank_units.py                         # ranked queue; checks live claims
-python tools/rank_units.py --kind prospective      # candidates for new units
-python tools/rank_units.py --kind existing         # unfinished existing units
-python tools/rank_units.py --module xgcore          # restrict to your module/toolchain
-python tools/rank_units.py --json --limit 0         # all metrics and function VAs
+python tools/rank_units.py                               # ready work, with live claim filtering
+python tools/rank_units.py --module xgcore                 # restrict to authorized scope/toolchain
+python tools/rank_units.py --queue exploration --kind prospective
+python tools/rank_units.py --queue exploration --kind extension
+python tools/rank_units.py --queue blocked                 # documented dependencies
+python tools/rank_units.py --queue rebuild                 # missing/stale build evidence
+python tools/rank_units.py --queue all --json --limit 0     # complete work inventory
+python tools/rank_units.py --report --json --limit 0        # local completion/recovery report
 ```
 
-- Pick the highest-ranked available candidate within the task's authorized
-  module/scope and installed toolchain. Both existing and prospective units
-  participate in the default queue. Skip a higher-ranked candidate only for a
-  concrete reason (an active claim/PR, missing prerequisites, uncertain scope,
-  or a documented matching barrier); explain the skip in your claim.
-- Rank order is difficulty band first, then effort points, with deterministic
-  module/name tie breakers. Existing units with missing, invalid or stale build
-  evidence come last: rebuild or investigate them before choosing them. Their
-  pending counts are estimates, not verified mismatches. The script checks
-  source, quoted local includes, extraction tools, metadata and
-  available target-image timestamps; this is conservative and does not certify
-  the compiler flags, compiler version or system SDK headers.
-- Bands are 1 (simple), 2 (small algorithms), 3 (ownership/containers),
+- Pick the highest-ranked available **ready** candidate within the authorized
+  task/module and installed toolchain. Existing units with fresh build evidence
+  are scoped work; prospective classes and unassigned member extensions start
+  in exploration. Generated deleting-destructor-only groups stay in exploration
+  until their actual class/TU boundary and required layout are reviewed. Do not
+  create arbitrary new TUs merely to count those fragments as completed units.
+- Use exploration when the task needs a new scope or no appropriate ready work
+  exists. Record why you chose exploration instead of ready work. Review symbols
+  and headers first; disassembly/decompilation still requires an open claim.
+  If target analysis is needed to establish scope, take an exploratory claim.
+  Budget about 15 minutes for initial scope triage; if it reveals broad missing
+  dependencies, document them, release the claim, and record a blocker. This is
+  a triage checkpoint, not a reason to stop productive implementation work.
+- Before promoting exploration to ready, record `scope_reviewed = true`,
+  `layout_known = true`, evidence in `scope_notes`, and the explicit lowercase
+  VA list in `scope_functions` in `config/unit_difficulty.toml`. The review must
+  cover every pending function. New members invalidate an older narrower scope
+  review. `blockers` keep work out of the ready queue until resolved.
+- Unassigned named members of classes already represented in manifests appear
+  as **extension** candidates. Extend the existing TU instead of creating a
+  second class fragment. JSON `functions` identifies additional members;
+  `claim_functions` includes the existing TU's VAs plus the additions. The
+  existing unit name and all its functions still participate in claim locking.
+  If ownership spans several TUs, `possible_owners` lists them and `target_unit`
+  and `claim_functions` remain unset: resolve ownership before claiming.
+- Within each queue, sort by difficulty band, then confidence, then total effort;
+  module/name ties are deterministic. Record the queue, `queue_rank`, band,
+  effort, confidence and any reason for skipping an earlier eligible entry in
+  the claim. You need not enumerate the generated-only exploration queue when
+  choosing ready work. Continue checking for overlapping PRs and claims below.
+- Difficulty bands are 1 (simple), 2 (small algorithms), 3 (ownership/containers),
   4 (complex logic), and 5 (compiler barriers/large functions). The largest
-  pending function sets an initial band at size thresholds 64, 256, 1024 and
-  4096 bytes. Templates/containers, exception handling, unwind fragments, backward branches,
-  indirect dispatch, unidentified callees and source matching notes can raise
-  it. Known hard cases have human-reviewed overrides. This is a heuristic:
-  confidence and the printed reasons must be reviewed before claiming.
-- Effort points are `(pending bytes + 2 * largest function bytes +
-  32 * pending function count) / 256`, rounded to two decimals. They estimate
-  relative work, not hours. Only fresh matching objects remove functions from
-  the pending work. Fully matching units and manifest-complete units (including
-  accepted documented differences) are excluded.
-- Prospective entries group unassigned, named, non-template XG class members.
-  They are low-confidence suggestions, not recovered original TU boundaries.
-  Review the class, middleware exclusions, and complete function list before
-  adding a manifest unit. Constructors, destructors and methods with templated
-  parameters are included; unsupported names, free functions and unnamed code
-  are not grouped. Classes already represented in a manifest are not split
-  into new candidates just because some methods are still unassigned.
+  pending function sets the initial band at 64/256/1024/4096-byte thresholds.
+  Containers, exceptions, unwind fragments, loops, indirect dispatch, unidentified
+  callees and documented matching limits can raise it. Scores are heuristics.
+- Total effort has separately printed implementation, setup and dependency
+  components. Implementation points are `(pending bytes + 2 * largest function
+  bytes + 32 * pending function count) / 256`. Setup adds 1 point for an existing
+  unit or 3 for new/extension work, 2 for unreviewed layout, and 3 for unreviewed
+  new scope. Dependencies add 3 per documented blocker and up to 5 points for
+  unidentified calls. These relative points are **not hours** or probability
+  estimates. Inspect the printed reasons and confidence, not just the number.
+- Missing, invalid or stale build evidence goes to rebuild; counts there are
+  estimates. Freshness follows quoted local includes and extraction receipts,
+  but does not certify compiler flags/version or system SDK headers. Prospective
+  grouping supports named non-template XG classes, including private/protected
+  static helpers and methods with templated parameters. Unsupported names,
+  free functions and unnamed code still need manual scope review.
 - The default command reads all open GitHub claims and excludes locked units
-  or overlapping VAs within the same module. `--include-claimed` shows those
-  locks. If GitHub fails, the command fails rather than assuming work is free.
-  `--offline` explicitly marks availability unverified. `--claims-file FILE`
-  accepts a saved array from `gh issue list --label claim --state open
-  --limit 1000 --json number,title,body,state`; snapshots must be refreshed
-  before claiming. These options never replace the live search and race check
-  below, or the check for an overlapping PR.
-- In the claim body, record the selected candidate, band, effort, confidence,
-  and any reason for bypassing earlier entries. If necessary work cannot be
-  ranked (for example, unnamed DBXV2 code), explain why and compare its expected
-  difficulty with the ranked queue before claiming it.
-- Keep evidence-backed exceptions in `config/unit_difficulty.toml`: each
-  `[[unit]]` has `module`, `name`, `band` (1..5), and a nonempty `reason` citing
-  the source or issue that justifies it. Optional `actual_hours` records effort
-  after work for future calibration; it does not change today's score. Update
-  an override when its blocker is resolved. Never lower a band merely to put
-  preferred work first.
+  or overlapping VAs within the same module. `--include-claimed` displays locks.
+  A lookup failure is an error, never evidence that work is free. `--offline`
+  marks availability unverified. `--claims-file FILE` accepts a saved array from
+  `gh issue list --label claim --state open --limit 1000
+  --json number,title,body,state`; refresh snapshots before claiming. These
+  options never replace the live search, race check or overlapping-PR check.
+- Evidence-backed annotations use `[[unit]]`, `module`, `name`, `band` (1..5)
+  and a nonempty `reason` citing a source or issue. Use `blockers` and
+  `deferred_reason` for unresolved prerequisites. Update them when resolved;
+  never lower a band just to put preferred work first. Unrankable necessary
+  work requires an explanation and comparison with the ready queue.
+
+### Completion reporting and calibration
+
+- `complete = true` means the TU's **listed** functions match or Jerry accepted
+  their documented differences. It does not assert a recovered class/API.
+  Report `N/M` functions, matched bytes and the concrete behavior recovered,
+  alongside remaining opaque layouts, lifetime operations and other gaps.
+- The local `--report` command shows verified/partial/unverified matching
+  (and the separate manifest completion declaration) apart from `class_recovery` (`unknown`, `partial`, `reviewed`). Set that
+  field with evidence in `recovery_notes`; `reviewed` requires an actual review
+  of layout, virtual interface, ownership and remaining methods. It is never
+  inferred from matching counts. Newly discovered unassigned named members
+  change a prior reviewed report to `needs-review`. If extending a completed
+  manifest, clear its completion flag until the added functions are verified.
+- Record `behavior`, `elapsed_hours` (claim-to-verification wall time),
+  `iterations` (compile/compare attempts), `discoveries` (a list of notes),
+  and a `deferred_reason` when appropriate in the same annotation file. Do not
+  invent missing historical measurements or treat wall time as active labor.
+  Legacy `actual_hours` is read for compatibility. Calibration notes do not
+  automatically convert effort points to hours or promote class recovery.
+- Track useful behavior and matched functions/bytes alongside TU counts. A
+  constructor-only unit is a small matching contribution, not a recovered
+  subsystem. Preserve exact-match verification and comparisons against prior
+  matches when shared declarations change.
+
+### Incremental extraction and verification
+
+- `configure.py` embeds a per-unit function-list fingerprint in each extraction
+  command. Adding another unit or changing a completion flag does not reextract
+  existing targets. Changing that unit's function list reextracts that unit.
+  Symbol maps remain a conservative module-wide dependency because relocation
+  naming uses the whole map; image and extraction-tool changes also invalidate
+  their affected targets.
+- Each target has a generated `.obj.inputs.json` receipt under ignored `build/`.
+  Receipts bind unit membership, symbols, extraction tools, available image and
+  target contents. Ninja creates them; do not edit them to bless stale objects.
+  Existing objects without receipts use conservative timestamps and are rebuilt
+  once by Ninja to create receipts. Progress and ranking share these checks.
+- Compilation still uses Ninja's compiler-reported header dependencies. Rebuild
+  and compare affected callers after shared-header changes. Run full checks
+  before landing; do not replace matching evidence with the presence of a
+  receipt, a completion flag, or a green tooling test suite.
 
 ### Before you claim: search
 

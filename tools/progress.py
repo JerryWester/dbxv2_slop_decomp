@@ -13,8 +13,9 @@ kind=leaf) inside the module's game-code range below; middleware and CRT
 are out of scope (see AGENTS.md) and are not counted. Byte totals include
 chained fragments of those functions, as in the target objects. Matched
 functions must belong to a unit with source in the checkout. A base object
-older than its source file is skipped until rebuilt, as is a target object
-older than its unit manifest or symbol map.
+older than its source or quoted local headers is skipped until rebuilt. Target
+receipts validate per-unit membership, symbol maps, extraction tools and the
+available image; old targets without receipts use conservative timestamps.
 """
 import argparse, os, sys, tomllib
 
@@ -22,6 +23,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import fncmp  # noqa: E402
 from xv2split import full_size, load_symbols  # noqa: E402
+from unit_inputs import target_issues, base_issues  # noqa: E402
 
 # Game-code VA ranges [start, end).
 RANGES = {
@@ -53,7 +55,7 @@ def module_progress(mod):
         return 0, total_functions, 0, total_bytes
     with open(upath, "rb") as manifest:
         units = tomllib.load(manifest).get("unit", [])
-    target_inputs_mtime = max(os.stat(path).st_mtime_ns for path in (upath, symbols_path))
+    fingerprint_cache = {}
 
     matched = set()
     for u in units:
@@ -63,9 +65,8 @@ def module_progress(mod):
         b = os.path.join(ROOT, f"build/{mod}/base/{name}.obj")
         if not all(os.path.isfile(path) for path in (source, t, b)):
             continue
-        if os.stat(source).st_mtime_ns > os.stat(b).st_mtime_ns:
-            continue
-        if target_inputs_mtime > os.stat(t).st_mtime_ns:
+        if base_issues(ROOT, mod, source, b) or target_issues(
+                ROOT, mod, u, t, symbols_path, upath, fingerprint_cache):
             continue
         T, B = fncmp.read_coff(t), fncmp.read_coff(b)
         for v in u["functions"]:

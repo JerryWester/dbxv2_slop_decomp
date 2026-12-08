@@ -4,10 +4,13 @@
 Run after ninja, using the required compilers. Live claims are read by default;
 --offline makes availability explicitly unknown. JSON contains symbols and
 metrics only, never object bytes or disassembly. Scores are heuristics, not hours.
+The default ready queue favors scoped work; --queue exploration exposes new
+class groups and extensions. --report separates matching from class recovery.
 """
 import argparse
 from datetime import datetime, timezone
 import json
+import math
 from pathlib import Path
 import re
 import struct
@@ -21,6 +24,7 @@ from capstone import x86_const as X
 import fncmp
 from progress import RANGES
 from xv2split import full_size, load_symbols
+import unit_inputs
 
 ROOT = Path(__file__).resolve().parents[1]
 REPO = "JerryWester/dbxv2_slop_decomp"
@@ -83,44 +87,28 @@ def read_claims(filename=None, offline=False):
 
 
 def local_inputs(path, module, seen=None):
-    """Follow quoted local includes; system headers are outside this estimate."""
-    seen = set() if seen is None else seen
-    path = path.resolve()
-    if path in seen or not path.is_file():
-        return seen
-    seen.add(path)
-    roots = (path.parent, ROOT / "include" / module, ROOT / "include/xgcore", ROOT / "include")
-    for include in INCLUDES.findall(path.read_text(encoding="utf-8", errors="replace")):
-        dependency = next((root / include for root in roots if (root / include).is_file()), None)
-        if dependency:
-            local_inputs(dependency, module, seen)
-    return seen
+    return unit_inputs.local_inputs(path, module, ROOT, seen)
 
 
-def build_evidence(module, unit, symbols_path, manifest_path):
+def build_evidence(module, unit, symbols_path, manifest_path, spec=None, cache=None):
     source = ROOT / "src" / module / (unit + ".cpp")
     target = ROOT / "build" / module / "target" / (unit + ".obj")
     base = ROOT / "build" / module / "base" / (unit + ".obj")
-    issues = [f"missing {label}" for label, path in
-              (("source", source), ("target", target), ("base", base)) if not path.is_file()]
-    target_inputs = [manifest_path, symbols_path, ROOT / "tools/xv2split.py", ROOT / "tools/coff.py"]
-    image = ROOT / ({"DBXV2": "build/DBXV2/DBXV2.exe", "xgcore": "orig/xgcore.dll",
-                     "render_pass_x64": "orig/render_pass_x64.dll"}.get(module, "orig/missing"))
-    target_inputs.append(image)
-    base_inputs = local_inputs(source, module)
-    for label, obj, inputs in (("target", target, target_inputs), ("base", base, base_inputs)):
-        if obj.is_file() and any(p.is_file() and p.stat().st_mtime_ns > obj.stat().st_mtime_ns for p in inputs):
-            issues.append(f"stale {label}")
+    if spec is None:
+        specs = tomllib.loads(Path(manifest_path).read_text()).get("unit", []) if Path(manifest_path).exists() else []
+        spec = next((u for u in specs if u["name"] == unit), {"name": unit, "functions": []})
+    issues = unit_inputs.base_issues(ROOT, module, source, base)
+    target_errors = unit_inputs.target_issues(ROOT, module, spec, target, symbols_path, manifest_path, cache)
+    issues += target_errors
     objects = {}
     for label, path in (("target", target), ("base", base)):
-        if not path.is_file() or f"stale {label}" in issues:
+        if not path.is_file() or (label == "target" and target_errors) or (label == "base" and "stale base" in issues):
             continue
         try:
             objects[label] = fncmp.read_coff(path)
         except (OSError, ValueError, struct.error, IndexError) as error:
             issues.append(f"invalid {label}: {error}")
-    verified = not issues
-    return source, objects.get("target", {}), objects.get("base", {}), verified, issues
+    return source, objects.get("target", {}), objects.get("base", {}), not issues, issues
 
 
 def instruction_metrics(functions):
@@ -187,20 +175,54 @@ def read_overrides(path):
         return {}
     result = {}
     for entry in tomllib.loads(path.read_text(encoding="utf-8")).get("unit", []):
+        if any(not isinstance(entry.get(f), str) or not entry[f].strip() for f in ("module", "name", "reason")):
+            raise ValueError("unit annotations require nonempty module, name and reason strings")
         key = (entry["module"], entry["name"])
+        for field in ("scope_notes", "recovery_notes", "behavior", "deferred_reason"):
+            if field in entry and (not isinstance(entry[field], str) or not entry[field].strip()):
+                raise ValueError(f"override {key}: {field} must be a nonempty string")
         if key in result:
             raise ValueError(f"duplicate difficulty override: {key}")
         if type(entry.get("band")) is not int or entry["band"] not in BANDS or not entry.get("reason", "").strip():
             raise ValueError(f"override {key} requires band 1..5 and a nonempty reason")
-        if "actual_hours" in entry and (not isinstance(entry["actual_hours"], (float, int)) or entry["actual_hours"] < 0):
-            raise ValueError(f"override {key}: actual_hours must be nonnegative")
+        for field in ("actual_hours", "elapsed_hours"):
+            value = entry.get(field)
+            if value is not None and (type(value) not in (float, int) or not math.isfinite(value) or value < 0):
+                raise ValueError(f"override {key}: {field} must be finite and nonnegative")
+        for field in ("scope_reviewed", "layout_known"):
+            if field in entry and type(entry[field]) is not bool:
+                raise ValueError(f"override {key}: {field} must be a boolean")
+        for field in ("blockers", "discoveries"):
+            value = entry.get(field, [])
+            if not isinstance(value, list) or any(not isinstance(v, str) or not v.strip() for v in value):
+                raise ValueError(f"override {key}: {field} must be a list of nonempty notes")
+        if entry.get("scope_reviewed") and (not entry.get("layout_known") or not entry.get("scope_notes", "").strip()):
+            raise ValueError(f"override {key}: reviewed scope needs layout_known=true and scope_notes")
+        if entry.get("scope_reviewed") and (not entry.get("scope_functions") or
+                not isinstance(entry["scope_functions"], list) or
+                any(not isinstance(v, str) or not re.fullmatch(r"0x[0-9a-f]+", v) for v in entry["scope_functions"])):
+            raise ValueError(f"override {key}: reviewed scope needs a lowercase scope_functions VA list")
+        if entry.get("class_recovery", "unknown") not in ("unknown", "partial", "reviewed"):
+            raise ValueError(f"override {key}: class_recovery must be unknown, partial or reviewed")
+        if entry.get("class_recovery", "unknown") != "unknown" and not entry.get("recovery_notes", "").strip():
+            raise ValueError(f"override {key}: class recovery requires recovery_notes")
+        if "iterations" in entry and (type(entry["iterations"]) is not int or entry["iterations"] < 0):
+            raise ValueError(f"override {key}: iterations must be a nonnegative integer")
+        if "deferred_reason" in entry and not entry["deferred_reason"].strip():
+            raise ValueError(f"override {key}: deferred_reason must be nonempty")
         result[key] = entry
     return result
 
 
-def rank_units(modules, claims, overrides=None, kind="all", include_claimed=False):
+QUEUES = ("ready", "exploration", "blocked", "rebuild")
+KINDS = ("all", "existing", "prospective", "extension")
+
+
+def analyze_modules(modules, claims, overrides=None, kind="all", include_claimed=False):
     overrides = {} if overrides is None else overrides
-    rows = []
+    rows, reports = [], []
+    unique_matches = {}
+    cache = {}
     for module in sorted(set(modules)):
         lo, hi = RANGES[module]
         symbols_path = ROOT / "config" / module / "symbols.txt"
@@ -208,74 +230,165 @@ def rank_units(modules, claims, overrides=None, kind="all", include_claimed=Fals
         syms = load_symbols(symbols_path)
         by_name = {s[1]: va for va, s in syms.items()}
         units = tomllib.loads(manifest_path.read_text(encoding="utf-8")).get("unit", []) if manifest_path.is_file() else []
-        owned, existing_classes = set(), set()
-        existing = []
-        for unit in units:
-            addresses = set(int(f, 16) if f.startswith("0x") else by_name[f] for f in unit["functions"])
-            owned.update(addresses)
-            existing_classes.update(class_scope(syms[va][1]) for va in addresses)
-            game = sorted(va for va in addresses if lo <= va < hi and syms[va][2] in ("func", "leaf"))
-            if game:
-                existing.append((unit["name"], game, "existing", unit.get("complete", False), addresses))
-        inferred = {}
+        specs = {u["name"]: u for u in units}
+        addresses, owners, owned = {}, {}, set()
+        for u in units:
+            vas = set(int(f, 16) if f.startswith("0x") else by_name[f] for f in u["functions"])
+            addresses[u["name"]] = vas
+            owned.update(vas)
+            for va in vas:
+                scope = class_scope(syms[va][1])
+                if scope:
+                    owners.setdefault(scope, set()).add(u["name"])
+        unassigned = {}
         for va, (_, name, symbol_kind) in syms.items():
-            if va in owned or not lo <= va < hi or symbol_kind not in ("func", "leaf"):
+            if va not in owned and lo <= va < hi and symbol_kind in ("func", "leaf"):
+                scope = class_scope(name)
+                if scope:
+                    unassigned.setdefault(scope, set()).add(va)
+        extensions, ambiguous, prospective = {}, [], []
+        owner_missing = {name: set() for name in specs}
+        for scope, vas in sorted(unassigned.items()):
+            possible = sorted(owners.get(scope, set()))
+            for owner in possible:
+                owner_missing[owner].update(vas)
+            if len(possible) == 1:
+                extensions.setdefault(possible[0], set()).update(vas)
+            elif possible:
+                ambiguous.append((scope, vas, possible))
+            else:
+                prospective.append((scope, vas))
+        evidence_by_unit = {}
+        candidates = []
+        for name, u in specs.items():
+            vas = sorted(v for v in addresses[name] if lo <= v < hi and syms[v][2] in ("func", "leaf"))
+            if not vas:
                 continue
-            scope = class_scope(name)
-            if scope and scope not in existing_classes:
-                inferred.setdefault(scope, []).append(va)
-        candidates = existing + [(name, sorted(vas), "prospective", False, set(vas)) for name, vas in inferred.items()]
-        for name, vas, category, complete, lock_addresses in candidates:
+            evidence = build_evidence(module, name, symbols_path, manifest_path, u, cache)
+            evidence_by_unit[name] = evidence
+            source, T, B, verified, issues = evidence
+            matched = [v for v in vas if verified and syms[v][1] in T and syms[v][1] in B
+                       and fncmp.matches(T[syms[v][1]], B[syms[v][1]])]
+            for v in matched:
+                unique_matches[(module, v)] = full_size(syms, v)
+            pending = [v for v in vas if v not in matched]
+            annotation = overrides.get((module, name), {})
+            recovery = annotation.get("class_recovery", "unknown")
+            if owner_missing[name] and recovery == "reviewed":
+                recovery = "needs-review"
+            status = "unverified" if not verified else "verified" if not pending else "partial"
+            reports.append(dict(module=module, name=name, matching=status,
+                                manifest_complete=bool(u.get("complete")), matched=len(matched) if verified else None,
+                                total_functions=len(vas), matched_bytes=sum(full_size(syms, v) for v in matched),
+                                listed_bytes=sum(full_size(syms, v) for v in vas),
+                                class_recovery=recovery, recovery_notes=annotation.get("recovery_notes", "Not reviewed"),
+                                behavior=annotation.get("behavior", "Not documented"), evidence=issues,
+                                unassigned_members=[hex(v) for v in sorted(owner_missing[name])],
+                                elapsed_hours=annotation.get("elapsed_hours", annotation.get("actual_hours")),
+                                iterations=annotation.get("iterations"), discoveries=annotation.get("discoveries", []),
+                                deferred_reason=annotation.get("deferred_reason")))
+            if pending and not u.get("complete"):
+                candidates.append((name, vas, "existing", [name], addresses[name], evidence))
+        for owner, vas in extensions.items():
+            evidence = evidence_by_unit.get(owner) or build_evidence(module, owner, symbols_path, manifest_path, specs[owner], cache)
+            candidates.append((owner, sorted(vas), "extension", [owner], addresses[owner] | vas, evidence))
+        for scope, vas, possible in ambiguous:
+            lock_vas = set(vas).union(*(addresses[n] for n in possible))
+            candidates.append((scope, sorted(vas), "extension", possible, lock_vas, None))
+        for scope, vas in prospective:
+            candidates.append((scope, sorted(vas), "prospective", [], set(vas), None))
+        for name, vas, category, possible, lock_addresses, evidence in candidates:
             if kind != "all" and category != kind:
                 continue
-            source, T, B, verified, evidence = build_evidence(module, name, symbols_path, manifest_path)
-            if category == "prospective":
-                verified, evidence = False, ["inferred from unassigned named class members; no TU boundary verified"]
-            matched = [va for va in vas if verified and syms[va][1] in T and syms[va][1] in B
-                       and fncmp.matches(T[syms[va][1]], B[syms[va][1]])]
-            pending = [va for va in vas if va not in matched]
-            if not pending:
-                continue
-            if complete:
-                # Accepted documented differences can be complete without byte equality.
-                # A manifest completion flag must not turn stale evidence into new work.
-                continue
+            if evidence:
+                source, T, B, verified, issues = evidence
+            else:
+                source, T, B, verified, issues = ROOT / "src" / module / (name + ".cpp"), {}, {}, False, []
             locks = sorted(c["number"] for c in (claims or []) if c["module"] == module and
-                           (c["unit"] == name or c["functions"].intersection(hex(va) for va in lock_addresses)))
+                           (c["unit"] in set(possible) | {name} or c["functions"].intersection(hex(v) for v in lock_addresses)))
             if locks and not include_claimed:
                 continue
-            sizes = [full_size(syms, va) for va in pending]
+            matched = [v for v in vas if category == "existing" and verified and syms[v][1] in T and syms[v][1] in B
+                       and fncmp.matches(T[syms[v][1]], B[syms[v][1]])]
+            pending = [v for v in vas if v not in matched]
+            sizes = [full_size(syms, v) for v in pending]
+            names = [syms[v][1] for v in pending]
             text = source.read_text(encoding="utf-8", errors="replace") if source.is_file() else ""
-            code = [T[syms[va][1]] for va in pending if syms[va][1] in T]
+            code = [T[n] for n in names if n in T]
             metrics = instruction_metrics(code)
-            band, effort, reasons = score(sizes, [syms[va][1] for va in pending], text, metrics,
-                                          any(syms[va][0] != size for va, size in zip(pending, sizes)), category == "prospective")
+            band, implementation, reasons = score(sizes, names, text, metrics,
+                                                  any(syms[v][0] != size for v, size in zip(pending, sizes)), category != "existing")
+            annotation = overrides.get((module, name), {})
+            reviewed = bool(annotation.get("scope_reviewed") and
+                            set(hex(v) for v in pending).issubset(annotation.get("scope_functions", [])))
+            if annotation.get("scope_reviewed") and not reviewed:
+                reasons.append("scope review does not cover the pending functions")
+            known_layout = annotation.get("layout_known", False)
+            generated_only = all(n.startswith(("??_G", "??_E")) for n in names)
+            blockers = annotation.get("blockers", [])
+            if blockers:
+                queue = "blocked"
+                reasons.extend("dependency: " + b for b in blockers)
+            elif evidence and issues:
+                queue = "rebuild"
+            elif category == "existing" or (reviewed and known_layout and len(possible) <= 1):
+                queue = "ready"
+            else:
+                queue = "exploration"
+            if category == "extension":
+                reasons.append("extend existing TU: " + ", ".join(possible))
+                if len(possible) > 1:
+                    reasons.append("ambiguous class ownership; resolve the target TU before claiming")
+            if generated_only and category != "existing":
+                reasons.append("generated deleting-destructor-only group; scope review required")
+            if not known_layout:
+                reasons.append("required type layout not explicitly reviewed")
             if len(code) < len(pending):
                 reasons.append("control flow unavailable for some functions; size-based estimate")
-            confidence = "medium" if verified and len(code) == len(pending) else "low"
-            override = overrides.get((module, name))
-            if override:
-                band = override["band"]
-                reasons.append("manual override: " + override["reason"])
-            rows.append(dict(module=module, name=name, kind=category, band=band, difficulty=BANDS[band],
-                             effort=effort, confidence=confidence, matched=len(matched) if verified else None,
+            if annotation:
+                band = annotation["band"]
+                reasons.append("manual override: " + annotation["reason"])
+            setup = (1 if category == "existing" else 3) + (0 if known_layout else 2) + (0 if category == "existing" or reviewed else 3)
+            dependency = 3 * len(blockers) + min(metrics["unknown_callees"], 5)
+            confidence = "high" if verified and reviewed and known_layout else "medium" if verified or reviewed else "low"
+            rows.append(dict(module=module, name=name, kind=category, queue=queue,
+                             target_unit=possible[0] if len(possible) == 1 else None, possible_owners=possible,
+                             band=band, difficulty=BANDS[band], implementation_effort=implementation,
+                             setup_effort=setup, dependency_effort=dependency, effort=round(implementation + setup + dependency, 2),
+                             confidence=confidence, scope_reviewed=reviewed, layout_known=known_layout,
+                             generated_only=generated_only, matched=len(matched) if category == "existing" and verified else None,
                              total_functions=len(vas), pending_functions=len(pending), pending_bytes=sum(sizes),
                              largest_function=max(sizes), availability="claimed" if locks else "unverified" if claims is None else "available",
-                             claims=locks, evidence=evidence, reasons=reasons, metrics=metrics,
-                             functions=[hex(va) for va in vas], pending=[hex(va) for va in pending],
-                             actual_hours=override.get("actual_hours") if override else None))
-    # Existing units with uncertain build evidence must be rebuilt before selection.
-    rows.sort(key=lambda r: (r["kind"] == "existing" and bool(r["evidence"]),
-                             r["band"], r["effort"], r["module"], r["name"], r["kind"]))
+                             claims=locks, evidence=issues, reasons=reasons, metrics=metrics,
+                             functions=[hex(v) for v in vas], pending=[hex(v) for v in pending],
+                             claim_functions=[hex(v) for v in sorted(lock_addresses)] if len(possible) <= 1 else None,
+                             actual_hours=annotation.get("actual_hours"),
+                             elapsed_hours=annotation.get("elapsed_hours", annotation.get("actual_hours")),
+                             iterations=annotation.get("iterations"), discoveries=annotation.get("discoveries", []),
+                             deferred_reason=annotation.get("deferred_reason")))
+    rows.sort(key=lambda r: (QUEUES.index(r["queue"]), r["band"],
+                             ("high", "medium", "low").index(r["confidence"]), r["effort"], r["module"], r["name"], r["kind"]))
+    counts = dict.fromkeys(QUEUES, 0)
     for index, row in enumerate(rows, 1):
-        row["rank"] = index
-    return rows
+        counts[row["queue"]] += 1
+        row.update(rank=index, queue_rank=counts[row["queue"]])
+    summary = dict(queues=counts, units_fully_matching=sum(r["matching"] == "verified" for r in reports),
+                   units_declared_complete=sum(r["manifest_complete"] for r in reports),
+                   units_with_reviewed_class_api=sum(r["class_recovery"] == "reviewed" for r in reports),
+                   listed_functions_matched=len(unique_matches), matched_bytes=sum(unique_matches.values()))
+    return dict(candidates=rows, units=reports, summary=summary)
+
+
+def rank_units(modules, claims, overrides=None, kind="all", include_claimed=False):
+    return analyze_modules(modules, claims, overrides, kind, include_claimed)["candidates"]
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--module", action="append", choices=sorted(RANGES), help="repeat to select modules")
-    ap.add_argument("--kind", choices=("all", "existing", "prospective"), default="all")
+    ap.add_argument("--kind", choices=KINDS, default="all")
+    ap.add_argument("--queue", choices=QUEUES + ("all",), default="ready")
+    ap.add_argument("--report", action="store_true", help="report listed-function matching and class/API recovery separately")
     group = ap.add_mutually_exclusive_group()
     group.add_argument("--offline", action="store_true", help="do not check claims; availability is unverified")
     group.add_argument("--claims-file", help="saved JSON array from gh issue list --json number,title,body,state")
@@ -287,27 +400,37 @@ def main():
     if args.limit < 0:
         ap.error("--limit must be nonnegative")
     try:
-        claims, origin = read_claims(args.claims_file, args.offline)
-        rows = rank_units(args.module or sorted(RANGES), claims, read_overrides(args.overrides), args.kind, args.include_claimed)
+        claims, origin = (None, "not consulted (completion report)") if args.report else read_claims(args.claims_file, args.offline)
+        analysis = analyze_modules(args.module or sorted(RANGES), claims, read_overrides(args.overrides), args.kind, args.include_claimed)
     except subprocess.SubprocessError as error:
         details = getattr(error, "stderr", None) or str(error)
         ap.error(f"GitHub claim lookup failed: {details.strip()}; use --offline explicitly to skip it")
     except (OSError, ValueError, KeyError) as error:
         ap.error(str(error))
+    rows = analysis["units"] if args.report else [r for r in analysis["candidates"] if args.queue == "all" or r["queue"] == args.queue]
     visible = rows[:args.limit] if args.limit else rows
     if args.json:
-        print(json.dumps({"claims_source": origin, "total_candidates": len(rows), "units": visible}, indent=2))
+        print(json.dumps(dict(claims_source=origin, total_candidates=len(rows), summary=analysis["summary"], units=visible), indent=2))
+    elif args.report:
+        print("Listed-function matching and class/API recovery are independent assessments.")
+        for row in visible:
+            matched = "?" if row["matched"] is None else str(row["matched"])
+            print(f"{row['module']}/{row['name']}: {matched}/{row['total_functions']} matching ({row['matching']}), "
+                  f"{row['matched_bytes']} bytes; declared complete={row['manifest_complete']}; "
+                  f"class/API={row['class_recovery']}; unassigned members={len(row['unassigned_members'])}")
+            print("    " + row["behavior"] + "; " + row["recovery_notes"])
+        print(json.dumps(analysis["summary"], sort_keys=True))
     else:
         print(f"Claims: {origin}")
-        print("Heuristic order: difficulty band, then effort points (not hours); units needing rebuild come last.")
-        print("Prospective classes require TU/scope review; missing/stale evidence lowers confidence.")
+        print("Queues: " + ", ".join(f"{q}={n}" for q, n in analysis["summary"]["queues"].items()))
+        print("Order within each queue: difficulty, confidence, total effort (implementation + setup + dependencies; not hours).")
         for row in visible:
-            print(f"{row['rank']:3}. [{row['band']}] {row['module']}/{row['name']} ({row['kind']})")
-            print(f"     effort={row['effort']:.2f}, confidence={row['confidence']}, {row['availability']}"
-                  f"{(' #' + ',#'.join(map(str, row['claims']))) if row['claims'] else ''}; "
-                  f"pending estimate={row['pending_functions']}/{row['total_functions']}, {row['pending_bytes']} bytes")
+            print(f"{row['queue_rank']:3}. [{row['band']}] {row['module']}/{row['name']} ({row['kind']}; {row['queue']})")
+            print(f"     effort={row['effort']:.2f} ({row['implementation_effort']:.2f}+{row['setup_effort']}+{row['dependency_effort']}), "
+                  f"confidence={row['confidence']}, {row['availability']}; pending={row['pending_functions']}/{row['total_functions']}, {row['pending_bytes']} bytes"
+                  f"{(' claims=' + ','.join(map(str, row['claims']))) if row['claims'] else ''}")
             print("     " + "; ".join(row["reasons"] + row["evidence"]))
-        print(f"Showing {len(visible)} of {len(rows)} candidates. Live claim search and race check are still required.")
+        print(f"Showing {len(visible)} of {len(rows)} candidates in queue {args.queue}. Live search and race checks remain required.")
 
 
 if __name__ == "__main__":

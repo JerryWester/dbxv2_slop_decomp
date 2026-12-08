@@ -23,6 +23,7 @@ from capstone import x86_const as X
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from coff import ObjectFile, Section, IMAGE_REL_AMD64_REL32, IMAGE_REL_AMD64_ADDR32NB
+from unit_inputs import unit_key, write_receipt
 
 UNW_FLAG_CHAININFO = 0x4
 
@@ -274,14 +275,18 @@ def cut_function(img, cs, namer, va, size, name):
 def cmd_extract(a):
     img = Image(a.image)
     syms = load_symbols(a.symbols)
-    units = tomllib.load(open(a.units, "rb"))["unit"]
+    with open(a.units, "rb") as manifest:
+        units = tomllib.load(manifest)["unit"]
     namer = Namer(img, syms)
     cs = new_cs()
     os.makedirs(a.out, exist_ok=True)
     by_name = {s[1]: va for va, s in syms.items()}
+    receipt_cache = {}
     for u in units:
         if a.unit and u["name"] not in a.unit:
             continue
+        if getattr(a, "unit_key", None) and unit_key(u) != a.unit_key:
+            raise ValueError("unit inputs changed after configure; rerun configure.py")
         obj = ObjectFile()
         for f in u["functions"]:
             va = int(f, 16) if f.startswith("0x") else by_name[f]
@@ -290,6 +295,7 @@ def cmd_extract(a):
         path = os.path.join(a.out, u["name"] + ".obj")
         os.makedirs(os.path.dirname(path), exist_ok=True)
         obj.write(path)
+        write_receipt(path, u, a.symbols, a.image, cache=receipt_cache)
         print(f"wrote {path} ({len(u['functions'])} functions)")
 
 
@@ -302,6 +308,7 @@ def main():
     p = sp.add_parser("extract"); p.add_argument("image"); p.add_argument("--symbols", required=True)
     p.add_argument("--units", required=True); p.add_argument("--out", required=True)
     p.add_argument("--unit", action="append")
+    p.add_argument("--unit-key", help="configured function-list fingerprint; rejects stale build rules")
     p.set_defaults(fn=cmd_extract)
     a = ap.parse_args()
     a.fn(a)

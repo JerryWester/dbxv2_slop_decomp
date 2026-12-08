@@ -1,5 +1,8 @@
 # Human-reviewed ranking overrides. Reasons must describe evidence, not preference.
-# Optional actual_hours records effort for later calibration; it does not affect scoring.
+# elapsed_hours records wall time, not active labor or a points-to-hours conversion.
+# Record comparison iterations, discoveries and deferral reasons when observed.
+# scope_reviewed requires layout_known, scope_notes and an explicit scope_functions VA list.
+# class_recovery is independent of listed-function matching: unknown, partial or reviewed.
 # Names are manifest names, or the prospective class path printed by rank_units.py.
 
 [[unit]]
@@ -7,51 +10,93 @@ module = "xgcore"
 name = "XG/FixedSizeAllocator"
 band = 5
 reason = "Issue #173: all three unmatched functions differ only by a heap-instance load omitted by retail LTCG; standalone /c cannot eliminate this unused receiver with the current shared heap declaration."
+class_recovery = "partial"
+recovery_notes = "Declared helper/API methods remain unrecovered; three listed functions retain LTCG differences."
+behavior = "Aligned backing buffers, free-list allocation and ownership checks."
+blockers = ["Cross-TU heap receiver optimization with the current compiler-only setup"]
+discoveries = ["Three remaining functions differ by the unused heap receiver load."]
+deferred_reason = "Requires a broader toolchain/interprocedural optimization investigation."
 
 [[unit]]
 module = "xgcore"
 name = "Eva/EmCriticalSection"
 band = 2
-reason = "Issue #175: selected at rank 1 (effort 0.41, low confidence); the 24-byte constructor matches exactly with v140, and a full shared-header rebuild lost no existing matches. actual_hours is elapsed wall time from claim creation through verification."
-actual_hours = 0.058
+reason = "Issue #175: selected at rank 1 (effort 0.41, low confidence); the 24-byte constructor matches exactly with v140, and a full shared-header rebuild lost no existing matches. elapsed_hours is elapsed wall time from claim creation through verification."
+elapsed_hours = 0.058
+class_recovery = "partial"
+recovery_notes = "Only the standalone constructor was assessed; no complete class/API review."
+behavior = "Default Windows critical-section initialization."
+iterations = 1
+discoveries = ["The standalone constructor uses InitializeCriticalSection rather than the previous inline spin-count helper."]
 
 [[unit]]
 module = "xgcore"
 name = "GE/DeviceWin32Dx11"
 band = 4
 reason = "Issue #176: the short constructor installs a vtable with a virtual destructor and unresolved pure-virtual slots. Device.h currently represents the vptr as an opaque field and embeds the wrapper as a concrete member elsewhere; recover the virtual interface/subobject layout before moving this constructor into a standalone unit."
+class_recovery = "unknown"
+recovery_notes = "Virtual interface and embedded subobject representation remain unresolved."
+blockers = ["Recover the virtual interface and embedded device subobject representation"]
+iterations = 0
+discoveries = ["The constructor installs a vtable with unresolved pure-virtual entries."]
+deferred_reason = "The short constructor depends on broader class and layout recovery."
 
 [[unit]]
 module = "xgcore"
 name = "XG/ManualEvent"
 band = 2
-reason = "Issue #177: selected at rank 1 (band 2, effort 0.41, low confidence). Pulse and Reset exactly match the 20-byte Windows event-handle wrappers; all baseline unit matches are preserved. actual_hours is claim-to-verification wall time."
-actual_hours = 0.024
+reason = "Issue #177: selected at rank 1 (band 2, effort 0.41, low confidence). Pulse and Reset exactly match the 20-byte Windows event-handle wrappers; all baseline unit matches are preserved. elapsed_hours is claim-to-verification wall time."
+elapsed_hours = 0.024
+class_recovery = "partial"
+recovery_notes = "Handle access only; construction and ownership are unrecovered."
+behavior = "Pulse and reset an existing Windows event handle."
+iterations = 1
+discoveries = ["Both named methods use the handle at offset zero."]
 
 [[unit]]
 module = "xgcore"
 name = "Drv/PinchGestureAccessor"
 band = 2
-reason = "Issue #178: selected at rank 185 (band 2, effort 0.77, low confidence). Both count and indexed event access match exactly; the observed vector offset is 0x40 and event stride is 0x34, with opaque payload fields. actual_hours is claim-to-verification wall time."
-actual_hours = 0.028
+reason = "Issue #178: selected at rank 185 (band 2, effort 0.77, low confidence). Both count and indexed event access match exactly; the observed vector offset is 0x40 and event stride is 0x34, with opaque payload fields. elapsed_hours is claim-to-verification wall time."
+elapsed_hours = 0.028
+class_recovery = "partial"
+recovery_notes = "Producer prefix and event payload fields remain opaque."
+behavior = "Count and index pinch events in the producer vector."
+iterations = 2
+discoveries = ["Vector offset 0x40; event stride 0x34.", "Decorated signature required a const reference return."]
 
 [[unit]]
 module = "xgcore"
 name = "Drv/DragGestureAccessor"
 band = 2
-reason = "Issue #179: selected at rank 185 (band 2, effort 0.78, low confidence). Count and indexed event lookup exactly match a vector at offset 0x18 with 0x18-byte records; payload semantics remain opaque. actual_hours is claim-to-verification wall time."
-actual_hours = 0.017
+reason = "Issue #179: selected at rank 185 (band 2, effort 0.78, low confidence). Count and indexed event lookup exactly match a vector at offset 0x18 with 0x18-byte records; payload semantics remain opaque. elapsed_hours is claim-to-verification wall time."
+elapsed_hours = 0.017
+class_recovery = "partial"
+recovery_notes = "Producer prefix and event payload fields remain opaque."
+behavior = "Count and index drag events in the producer vector."
+iterations = 1
+discoveries = ["Vector offset and event stride are both 0x18."]
 
 [[unit]]
 module = "xgcore"
 name = "Eva/EmSemaphore"
 band = 2
-reason = "Issue #180: selected at rank 199 (band 2, effort 0.84, low confidence). The CreateSemaphoreW constructor and both finite/infinite WaitForSingleObject wrappers exactly match 55 retail bytes; cleanup remains a declaration outside the listed functions. actual_hours is claim-to-verification wall time."
-actual_hours = 0.02
+reason = "Issue #180: selected at rank 199 (band 2, effort 0.84, low confidence). The CreateSemaphoreW constructor and both finite/infinite WaitForSingleObject wrappers exactly match 55 retail bytes; cleanup remains a declaration outside the listed functions. elapsed_hours is claim-to-verification wall time."
+elapsed_hours = 0.02
+class_recovery = "partial"
+recovery_notes = "Release and cleanup remain unrecovered; the destructor is declaration-only."
+behavior = "Create a Windows semaphore and wait with finite or infinite timeout."
+iterations = 1
+discoveries = ["The constructor and waits access the handle at offset zero."]
 
 [[unit]]
 module = "xgcore"
 name = "Drv/TapGestureAccessor"
 band = 2
-reason = "Issue #181: selected at rank 202 (band 2, effort 0.93, low confidence). The generated pointer-copy assignment plus vector count and indexed lookup exactly match 67 bytes; the vector offset is 0x18 and the event stride is 0x0c. actual_hours is claim-to-verification wall time."
-actual_hours = 0.024
+reason = "Issue #181: selected at rank 202 (band 2, effort 0.93, low confidence). The generated pointer-copy assignment plus vector count and indexed lookup exactly match 67 bytes; the vector offset is 0x18 and the event stride is 0x0c. elapsed_hours is claim-to-verification wall time."
+elapsed_hours = 0.024
+class_recovery = "partial"
+recovery_notes = "Producer prefix and event payload fields remain opaque."
+behavior = "Copy an accessor and count/index tap events."
+iterations = 1
+discoveries = ["Vector offset 0x18; event stride 0x0c."]

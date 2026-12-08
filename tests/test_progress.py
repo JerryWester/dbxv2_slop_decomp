@@ -5,6 +5,7 @@ from io import StringIO
 import os
 from pathlib import Path
 import sys
+import tomllib
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
@@ -14,6 +15,7 @@ sys.path.insert(0, str(TOOLS))
 
 from coff import ObjectFile, Section
 import progress
+import unit_inputs
 
 
 class ProgressTests(unittest.TestCase):
@@ -102,6 +104,34 @@ functions = ["orphan"]
 
                 os.utime(target, ns=(newer, newer))
                 self.assertEqual(progress.module_progress("fixture"), (1, 3, 6, 8))
+
+    def test_receipts_preserve_matches_after_unrelated_manifest_edits(self):
+        (self.root / "src/fixture/duplicate.cpp").unlink()
+        image = self.write("orig/missing", "synthetic image")
+        manifest = self.root / "config/fixture/units.toml"
+        units = tomllib.loads(manifest.read_text())["unit"]
+        for unit in units:
+            target = self.root / "build/fixture/target" / (unit["name"] + ".obj")
+            unit_inputs.write_receipt(target, unit, self.root / "config/fixture/symbols.txt", image, self.root)
+        self.assertEqual(progress.module_progress("fixture"), (1, 3, 6, 8))
+        manifest.write_text(manifest.read_text() + '\n[[unit]]\nname="unrelated"\nfunctions=["0x1010"]\n')
+        self.assertEqual(progress.module_progress("fixture"), (1, 3, 6, 8))
+        manifest.write_text(manifest.read_text().replace('["first", "0x1010", "outside_range"]',
+                                                        '["first", "0x1010", "outside_range", "orphan"]'))
+        self.assertEqual(progress.module_progress("fixture"), (0, 3, 0, 8))
+
+    def test_changed_local_header_excludes_base_until_rebuilt(self):
+        (self.root / "src/fixture/duplicate.cpp").unlink()
+        self.write("src/fixture/primary.cpp", '#include "Layout.h"\n')
+        header = self.write("src/fixture/Layout.h", "// known layout\n")
+        self.write_object("base", "primary", {"first": "90 90 90 90 90 c3"})
+        self.assertEqual(progress.module_progress("fixture"), (1, 3, 6, 8))
+        base = self.root / "build/fixture/base/primary.obj"
+        newer = base.stat().st_mtime_ns + 2_000_000_000
+        os.utime(header, ns=(newer, newer))
+        self.assertEqual(progress.module_progress("fixture"), (0, 3, 0, 8))
+        os.utime(base, ns=(newer, newer))
+        self.assertEqual(progress.module_progress("fixture"), (1, 3, 6, 8))
 
     def test_preserves_crlf_and_skips_an_identical_readme_write(self):
         readme = self.root / "README.md"

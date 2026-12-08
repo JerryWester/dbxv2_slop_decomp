@@ -81,9 +81,10 @@ functions = ["0x2100"]
         return ranking.rank_units(["fixture"], [], **kwargs)
 
     def test_remaining_work_and_completed_units(self):
-        rows = {r["name"]: r for r in self.rows()}
-        self.assertEqual(set(rows), {"Simple", "Other", "Eva/NewClass"})
-        simple = rows["Simple"]
+        rows = {(r["kind"], r["name"]): r for r in self.rows()}
+        self.assertEqual(set(rows), {("existing", "Simple"), ("existing", "Other"),
+                                     ("prospective", "Eva/NewClass"), ("extension", "Simple")})
+        simple = rows[("existing", "Simple")]
         self.assertEqual((simple["matched"], simple["pending_functions"], simple["pending_bytes"]), (1, 1, 1))
         self.assertEqual(simple["pending"], ["0x1010"])
         self.assertEqual(simple["confidence"], "medium")
@@ -140,7 +141,7 @@ functions = ["0x2100"]
             path = self.root / "config/fixture" / filename
             os.utime(path, ns=(3_000_000_000, 3_000_000_000))
             row = next(r for r in self.rows() if r["name"] == "Simple")
-            self.assertIn("stale target", row["evidence"])
+            self.assertTrue(any(e.startswith("stale target") for e in row["evidence"]))
             self.assertIsNone(row["matched"])
             os.utime(path, ns=(1_000_000_000, 1_000_000_000))
         target = self.root / "build/fixture/target/Simple.obj"
@@ -205,12 +206,110 @@ functions = ["0x2100"]
             with self.assertRaises(ValueError):
                 ranking.read_overrides(path)
 
+    def append_symbol(self, line):
+        path = self.root / "config/fixture/symbols.txt"
+        timestamp = path.stat().st_mtime_ns
+        path.write_text(path.read_text() + line + "\n")
+        # This fixture's selected leaf bodies have no relocations and are unchanged.
+        os.utime(path, ns=(timestamp, timestamp))
+
+    def test_ready_work_precedes_smaller_unscoped_and_generated_candidates(self):
+        self.append_symbol("0x1180 0x1 ??_GOnlyDtor@Eva@XG@@UEAAPEAXI@Z kind=leaf")
+        rows = self.rows()
+        self.assertEqual([r["queue"] for r in rows[:2]], ["ready", "ready"])
+        generated = next(r for r in rows if r["name"] == "Eva/OnlyDtor")
+        self.assertTrue(generated["generated_only"])
+        self.assertEqual(generated["queue"], "exploration")
+        self.assertGreater(generated["setup_effort"], rows[0]["setup_effort"])
+        self.assertGreater(generated["rank"], rows[0]["rank"])
+        overrides = {("fixture", "Eva/OnlyDtor"): dict(band=2, reason="inspected header", scope_reviewed=True,
+                                                      layout_known=True, scope_notes="known lifetime ABI", scope_functions=["0x1180"])}
+        reviewed = next(r for r in self.rows(overrides=overrides) if r["name"] == "Eva/OnlyDtor")
+        self.assertEqual(reviewed["queue"], "ready")
+
+    def test_new_members_invalidate_an_old_function_scope_review(self):
+        overrides = {("fixture", "Eva/NewClass"): dict(band=2, reason="old review", scope_reviewed=True,
+                                                      layout_known=True, scope_notes="old member layout",
+                                                      scope_functions=["0x1100"])}
+        row = next(r for r in self.rows(overrides=overrides) if r["name"] == "Eva/NewClass")
+        self.assertFalse(row["scope_reviewed"])
+        self.assertEqual(row["queue"], "exploration")
+        self.assertIn("scope review does not cover the pending functions", row["reasons"])
+
+    def test_completed_unit_still_gets_an_extension_for_unassigned_members(self):
+        self.append_symbol("0x1180 0x2 ?More@Done@XG@@QEAAHXZ kind=leaf")
+        manifest = self.root / "config/fixture/units.toml"
+        old = manifest.stat().st_mtime_ns
+        manifest.write_text(manifest.read_text().replace('name = "Done"', 'name = "Done"\ncomplete = true'))
+        os.utime(manifest, ns=(old, old))
+        extension = next(r for r in self.rows(kind="extension") if r["name"] == "Done")
+        self.assertEqual(extension["target_unit"], "Done")
+        self.assertEqual(extension["functions"], ["0x1180"])
+        self.assertEqual(extension["claim_functions"], ["0x1020", "0x1180"])
+        self.assertEqual(extension["queue"], "exploration")
+        claims = [dict(number=9, module="fixture", unit="alias", functions={"0x1020"})]
+        rows = ranking.rank_units(["fixture"], claims, include_claimed=True)
+        self.assertEqual(next(r for r in rows if r["name"] == "Done")["claims"], [9])
+
+    def test_ambiguous_extension_never_invents_a_target_unit(self):
+        manifest = self.root / "config/fixture/units.toml"
+        manifest.write_text(manifest.read_text() + '\n[[unit]]\nname="alias"\nfunctions=["0x1010"]\n')
+        rows = self.rows(kind="extension")
+        extension = next(r for r in rows if "alias" in r["possible_owners"])
+        self.assertIsNone(extension["target_unit"])
+        self.assertIsNone(extension["claim_functions"])
+        self.assertEqual(extension["possible_owners"], ["Simple", "alias"])
+        self.assertEqual(extension["queue"], "exploration")
+        claims = [dict(number=10, module="fixture", unit="alias", functions=set())]
+        self.assertFalse(ranking.rank_units(["fixture"], claims, kind="extension"))
+
+    def test_completion_and_class_recovery_are_independent(self):
+        overrides = {("fixture", "Simple"): dict(band=2, reason="reviewed old scope", class_recovery="reviewed",
+                                                  recovery_notes="old review"),
+                     ("fixture", "Done"): dict(band=1, reason="known partial header", class_recovery="partial",
+                                                recovery_notes="lifetime not recovered", behavior="read state")}
+        analysis = ranking.analyze_modules(["fixture"], [], overrides)
+        reports = {r["name"]: r for r in analysis["units"]}
+        self.assertEqual(reports["Done"]["matching"], "verified")
+        self.assertEqual(reports["Done"]["class_recovery"], "partial")
+        self.assertEqual(reports["Accepted"]["matching"], "partial")
+        self.assertTrue(reports["Accepted"]["manifest_complete"])
+        self.assertEqual(reports["Accepted"]["class_recovery"], "unknown")
+        self.assertEqual(reports["Simple"]["class_recovery"], "needs-review")
+        self.assertEqual(analysis["summary"]["listed_functions_matched"], 2)
+        self.assertEqual(analysis["summary"]["matched_bytes"], 2)
+
+    def test_blockers_cost_effort_and_require_an_explicit_review(self):
+        overrides = {("fixture", "Simple"): dict(band=5, reason="known dependency", blockers=["LTCG"],
+                                                  iterations=2, elapsed_hours=0.25,
+                                                  discoveries=["receiver remains live"], deferred_reason="needs toolchain work")}
+        row = next(r for r in self.rows(overrides=overrides) if r["kind"] == "existing" and r["name"] == "Simple")
+        self.assertEqual(row["queue"], "blocked")
+        self.assertEqual(row["dependency_effort"], 3)
+        self.assertEqual(row["elapsed_hours"], 0.25)
+        self.assertEqual(row["iterations"], 2)
+        for extra in ('scope_reviewed=true', 'iterations=-1', 'discoveries=[1]', 'elapsed_hours=inf',
+                      'class_recovery="reviewed"', 'deferred_reason=""', 'behavior=1', 'recovery_notes=1', 'scope_notes=[]'):
+            path = self.write("review.toml", '[[unit]]\nmodule="fixture"\nname="Simple"\nband=2\nreason="evidence"\n'+extra)
+            with self.assertRaises(ValueError):
+                ranking.read_overrides(path)
+
+    def test_report_is_local_and_never_uses_claim_availability_as_completion(self):
+        argv = ["rank_units.py", "--report", "--json", "--limit", "0", "--overrides", str(self.root / "none.toml")]
+        with patch.object(sys, "argv", argv), patch.object(ranking, "read_claims", side_effect=AssertionError("network")), redirect_stdout(StringIO()) as out:
+            ranking.main()
+        result = json.loads(out.getvalue())
+        done = next(r for r in result["units"] if r["name"] == "Done")
+        self.assertEqual(done["matching"], "verified")
+        self.assertEqual(done["class_recovery"], "unknown")
+
     def test_cli_json_offline_is_explicit_and_contains_no_bytes(self):
         argv = ["rank_units.py", "--offline", "--json", "--limit", "0", "--overrides", str(self.root / "none.toml")]
         with patch.object(sys, "argv", argv), redirect_stdout(StringIO()) as out:
             ranking.main()
         result = json.loads(out.getvalue())
-        self.assertEqual(result["total_candidates"], 3)
+        self.assertEqual(result["total_candidates"], 2)
+        self.assertEqual(result["summary"]["queues"]["exploration"], 2)
         self.assertIn("unchecked", result["claims_source"])
         self.assertTrue(all(r["availability"] == "unverified" for r in result["units"]))
         self.assertNotIn("disassembly", result)
