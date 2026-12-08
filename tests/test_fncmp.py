@@ -1,0 +1,76 @@
+"""Comparator regression tests. Run with python -m unittest discover -s tests."""
+
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+
+TOOLS = Path(__file__).resolve().parents[1] / "tools"
+sys.path.insert(0, str(TOOLS))
+
+from coff import IMAGE_REL_AMD64_ADDR64, IMAGE_REL_AMD64_REL32, ObjectFile, Section
+from fncmp import IMAGE_REL_AMD64_SECTION, IMAGE_REL_AMD64_SECREL7, matches
+
+
+class FunctionComparisonTests(unittest.TestCase):
+    def test_undecodable_trailing_bytes_are_compared(self):
+        target = (bytes.fromhex("c3 0f"), {})
+        self.assertTrue(matches(target, target))
+        self.assertFalse(matches(target, (bytes.fromhex("c3 62"), {})))
+        self.assertFalse(matches(target, (bytes.fromhex("c3"), {})))
+
+    def test_relocation_kind_matters_and_symbol_name_may_differ(self):
+        code = bytes.fromhex("e8 00 00 00 00 c3")
+        target = (code, {1: ("original_callee", IMAGE_REL_AMD64_REL32)})
+        equivalent = (code, {1: ("rebuilt_callee", IMAGE_REL_AMD64_REL32)})
+        different_kind = (code, {1: ("rebuilt_callee", IMAGE_REL_AMD64_REL32 + 1)})
+        self.assertTrue(matches(target, equivalent))
+        self.assertFalse(matches(target, different_kind))
+
+    def test_addr64_masks_the_full_operand(self):
+        relocation = {2: ("symbol", IMAGE_REL_AMD64_ADDR64)}
+        target = (bytes.fromhex("48 b8 00 00 00 00 00 00 00 00 c3"), relocation)
+        base = (bytes.fromhex("48 b8 00 00 00 00 12 34 56 78 c3"), relocation)
+        self.assertTrue(matches(target, base))
+
+    def test_section_relocation_preserves_adjacent_instruction(self):
+        relocation = {2: ("symbol", IMAGE_REL_AMD64_SECTION)}
+        target = (bytes.fromhex("66 b8 01 00 90 c3"), relocation)
+        equivalent = (bytes.fromhex("66 b8 02 00 90 c3"), relocation)
+        different_instruction = (bytes.fromhex("66 b8 02 00 cc c3"), relocation)
+        self.assertTrue(matches(target, equivalent))
+        self.assertFalse(matches(target, different_instruction))
+
+    def test_secrel7_preserves_high_bit(self):
+        relocation = {1: ("symbol", IMAGE_REL_AMD64_SECREL7)}
+        target = (bytes.fromhex("b0 ac c3"), relocation)
+        equivalent = (bytes.fromhex("b0 d9 c3"), relocation)
+        different_high_bit = (bytes.fromhex("b0 59 c3"), relocation)
+        self.assertTrue(matches(target, equivalent))
+        self.assertFalse(matches(target, different_high_bit))
+
+    def test_cli_reports_different_relocation_offsets_in_one_instruction(self):
+        code = bytes.fromhex("c7 05 00 00 00 00 00 00 00 00 c3")
+        with TemporaryDirectory() as directory:
+            target = Path(directory) / "target.obj"
+            base = Path(directory) / "base.obj"
+            for path, offset in ((target, 2), (base, 6)):
+                obj = ObjectFile()
+                section = obj.add_section(Section(".text", code, "fixture"))
+                section.relocs.append((offset, "symbol", IMAGE_REL_AMD64_REL32))
+                obj.write(path)
+
+            result = subprocess.run(
+                [sys.executable, str(TOOLS / "fncmp.py"), str(target), str(base), "-v"],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("+0x2:symbol", result.stdout)
+        self.assertIn("+0x6:symbol", result.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()
