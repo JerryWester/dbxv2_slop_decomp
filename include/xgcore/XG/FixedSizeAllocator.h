@@ -26,7 +26,9 @@ public:
     size_t GetSize() const;
 
 private:
-    int tryAlloc(const FixedSizeAllocatorDesc& desc);
+    friend class FixedSizeAllocator;
+
+    int tryAlloc(const FixedSizeAllocatorDesc& desc) noexcept;
     void tryRelease();
 
     int m_external;  // 0x00 set when the caller gave the buffer
