@@ -489,3 +489,8 @@ functions = [
 name = "Eva/EmCriticalSection"
 complete = true
 functions = ["0x1800bb7d0"]
+
+[[unit]]
+name = "XG/ManualEvent"
+complete = true
+functions = ["0x1800bb8c0", "0x1800d6890"]

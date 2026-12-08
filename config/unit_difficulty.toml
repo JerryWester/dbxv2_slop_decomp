@@ -20,3 +20,10 @@ module = "xgcore"
 name = "GE/DeviceWin32Dx11"
 band = 4
 reason = "Issue #176: the short constructor installs a vtable with a virtual destructor and unresolved pure-virtual slots. Device.h currently represents the vptr as an opaque field and embeds the wrapper as a concrete member elsewhere; recover the virtual interface/subobject layout before moving this constructor into a standalone unit."
+
+[[unit]]
+module = "xgcore"
+name = "XG/ManualEvent"
+band = 2
+reason = "Issue #177: selected at rank 1 (band 2, effort 0.41, low confidence). Pulse and Reset exactly match the 20-byte Windows event-handle wrappers; all baseline unit matches are preserved. actual_hours is claim-to-verification wall time."
+actual_hours = 0.024
