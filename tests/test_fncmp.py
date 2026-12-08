@@ -84,6 +84,30 @@ class FunctionComparisonTests(unittest.TestCase):
         self.assertFalse(result)
         self.assertIn("99.99%  one_difference", output.getvalue())
 
+    def test_cli_rejects_invalid_object_headers(self):
+        with TemporaryDirectory() as directory:
+            target = Path(directory) / "target.obj"
+            base = Path(directory) / "base.obj"
+            obj = ObjectFile()
+            obj.add_section(Section(".text", b"\xc3", "fixture"))
+            obj.write(base)
+            fixtures = (
+                (b"\x4c\x01" + base.read_bytes()[2:], "expected an AMD64 COFF object"),
+                (b"\x64\x86", "truncated COFF file header"),
+            )
+            for data, message in fixtures:
+                with self.subTest(message=message):
+                    target.write_bytes(data)
+                    result = subprocess.run(
+                        [sys.executable, str(TOOLS / "fncmp.py"), str(target), str(base)],
+                        capture_output=True,
+                        text=True,
+                        check=False,
+                    )
+                    self.assertEqual(result.returncode, 2)
+                    self.assertIn(f"{target}: {message}", result.stderr)
+                    self.assertNotIn("Traceback", result.stderr)
+
     def test_cli_reports_missing_symbols_and_continues(self):
         with TemporaryDirectory() as directory:
             target = Path(directory) / "target.obj"

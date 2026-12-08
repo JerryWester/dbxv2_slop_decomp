@@ -14,7 +14,7 @@ import argparse, struct, sys
 from bisect import bisect_right
 import capstone
 
-from coff import IMAGE_REL_AMD64_ADDR64
+from coff import IMAGE_FILE_MACHINE_AMD64, IMAGE_REL_AMD64_ADDR64
 
 TEXT = 0x20
 IMAGE_REL_AMD64_SECTION = 0xA
@@ -30,8 +30,14 @@ RELOCATION_WIDTHS = {
 
 
 def read_coff(path):
-    d = open(path, "rb").read()
-    machine, nsec, _, symoff, nsym, opt, _ = struct.unpack_from("<HHIIIHH", d, 0)
+    with open(path, "rb") as obj:
+        d = obj.read()
+    header_format = "<HHIIIHH"
+    if len(d) < struct.calcsize(header_format):
+        raise ValueError(f"{path}: truncated COFF file header")
+    machine, nsec, _, symoff, nsym, opt, _ = struct.unpack_from(header_format, d)
+    if machine != IMAGE_FILE_MACHINE_AMD64:
+        raise ValueError(f"{path}: expected an AMD64 COFF object, found machine {machine:#06x}")
     strtab = d[symoff + 18 * nsym:]
 
     def sname(raw):
@@ -158,7 +164,10 @@ def main():
     ap.add_argument("target"); ap.add_argument("base"); ap.add_argument("symbols", nargs="*")
     ap.add_argument("-v", "--verbose", action="store_true")
     a = ap.parse_args()
-    T, Bf = read_coff(a.target), read_coff(a.base)
+    try:
+        T, Bf = read_coff(a.target), read_coff(a.base)
+    except (OSError, ValueError) as error:
+        ap.error(str(error))
     ok = True
     for name in a.symbols or [n for n in T if not n.startswith("$")]:
         missing = [side for side, functions in (("target", T), ("base", Bf)) if name not in functions]
