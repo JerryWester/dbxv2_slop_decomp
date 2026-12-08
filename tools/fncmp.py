@@ -4,9 +4,9 @@
   fncmp.py TARGET.obj BASE.obj [SYMBOL ...] [-v]
 
 For each function symbol in TARGET (or the ones named), finds the symbol of
-the same name in BASE and compares instruction by instruction. Relocated
-fields are compared by relocation type only; differing target names are
-reported but do not count as a mismatch, because the target objects name
+the same name in BASE and compares instructions and undecodable bytes.
+Relocated fields are compared by relocation type only; differing target
+names are reported but do not count as a mismatch. Target objects may name
 unknown functions sub_XXXX. Exit status 0 only when every function matches.
 Use it for CI and quick checks; objdiff remains the main matching UI.
 """
@@ -60,6 +60,7 @@ def norm(code, relocs):
 def compare(name, t, b, verbose):
     (tc, tr), (bc, br) = t, b
     cs = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+    cs.skipdata = True  # Compare undecodable bytes instead of stopping at them.
     ti = list(cs.disasm(norm(tc, tr), 0)); bi = list(cs.disasm(norm(bc, br), 0))
     same = 0
     lines = []
