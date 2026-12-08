@@ -349,3 +349,7 @@ functions = [
 [[unit]]
 name = "Eva/ModelCore"
 functions = ["0x1800a86d0", "0x1800aa840", "0x1800aa9f0", "0x1800aaa80"]
+
+[[unit]]
+name = "Eva/ModelGeometryGroupCore"
+functions = ["0x1800a86f0", "0x1800aad60", "0x1800aae70", "0x1800aaec0"]

@@ -1,4 +1,5 @@
 #include "Eva/ModelCore.h"
+#include "Eva/ModelGeometryGroupCore.h"
 
 #include <cstdint>
 #include <cstring>
@@ -6,25 +7,6 @@
 
 namespace XG {
 namespace Eva {
-
-struct EMD_GEOMETRY_GROUP;
-
-class ModelGeometryCore {
-public:
-    ~ModelGeometryCore();
-};
-
-class ModelGeometryGroupCore {
-public:
-    unsigned int geometry_count;
-    ModelGeometryCore** geometries;
-
-private:
-    friend class ModelCore;
-    ModelGeometryGroupCore(const EMD_GEOMETRY_GROUP* group, const void* base);
-};
-
-unsigned long long sub_1800aaec0(const EMD_GEOMETRY_GROUP* group, const void* base);
 
 template <class T>
 static __forceinline const T* groupEntry(const EMD_HEADER* header, unsigned int index,
