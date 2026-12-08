@@ -5,6 +5,51 @@ work in parallel, so **GitHub issues are the lock file**: you may only decompile
 functions that an open claim issue assigns to you. Read this whole file before
 you touch `src/`, `include/` or `config/*/units.toml`.
 
+## 0. Scope and legal basis
+
+This is a matching decompilation of Dragon Ball Xenoverse 2 (Steam v1.27.00):
+hand-written C++ that, when compiled with the original toolchain, produces
+the same machine code as the shipped game. The goal is to document how the game
+works, so people can preserve, study and mod it and make it work with other
+software.
+
+- **The repository holds no game code or data.** Its only contents are
+  original source, headers, build scripts, symbol names and address maps.
+  Nobody can build or run the game from this repository alone.
+- **Every contributor supplies their own copy.** To build or compare, you need
+  your own legally purchased Steam copy of the game, placed in `orig/`
+  (git-ignored). The project never distributes, downloads or links to game
+  binaries, and agents must not fetch them from anywhere.
+- **Analysis happens on your own machine.** Disassembly, unpacked binaries
+  and target objects are working files on your machine. They never leave it
+  (see section 2).
+- **The project is not about piracy or cheating.** Do not add anything that
+  bypasses online checks, ownership checks or anti-cheat. Do not add anything
+  that unlocks paid content or helps redistribute the game.
+
+### About the DRM step
+
+`tools/unpack_steamstub.py` removes the SteamStub wrapper from the copy in
+`orig/`. SteamStub encrypts the executable's code section, so without this
+step the code cannot be disassembled or compared at all. The tool:
+
+- works only on a file the user already has on disk, and writes its output to
+  `build/` (git-ignored);
+- decrypts the code section only, so it can be analyzed offline. Its output is
+  never meant to be run, shared or committed;
+- uses the publicly documented method of the open-source Steamless tool, and
+  contains no keys, cracks or game data.
+
+Agents do not need to change this tool to decompile a unit. If a task calls
+for changes to it, raise them in their own issue first.
+
+### GitHub actions
+
+The claim workflow below has agents create and comment on issues, and push.
+Do these only if your operator (the person running you) has authorized GitHub
+write access for this repository. If they have not, prepare the claim body,
+commit and PR description locally, and hand them to your operator to submit.
+
 ## 1. Claiming work
 
 ### What you claim
