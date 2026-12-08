@@ -4570,7 +4570,7 @@
 0x1800aa445 0x73 frag_1800aa445 kind=frag
 0x1800aa4b8 0xb frag_1800aa4b8 kind=frag
 0x1800aa4d0 0x4c ??0ModelMesh@Eva@XG@@AEAA@PEAVModelMeshCore@12@@Z kind=leaf  # exact (export)
-0x1800aa520 0x25 sub_1800aa520 kind=func
+0x1800aa520 0x25 ?sub_1800aa520@Eva@XG@@YAHPEAVModelGeometryGroup@12@PEAPEAVEmMaterialContainer@12@@Z kind=func  # material assignment traversal
 0x1800aa545 0x106 frag_1800aa545 kind=frag
 0x1800aa64b 0x10 frag_1800aa64b kind=frag
 0x1800aa660 0x111 ?sub_1800aa660@Eva@XG@@YAPEAVModelCore@12@PEAVModelCoreStore@12@PEBUEMD_HEADER@12@I@Z kind=func

@@ -6,14 +6,17 @@ namespace XG {
 namespace Eva {
 
 class ModelGeometry;
+class ModelGeometryGroup;
 class EmMaterial;
+class EmMaterialContainer;
 class ModelMeshCore;
 class ModelMeshGroupCore;
 class ModelMeshGroup;
 
 class XGCORE_API ModelSamplerArray {
 public:
-    ~ModelSamplerArray();
+    // MSVC v140 treats this specification as a no-throw declaration without an EH frame.
+    ~ModelSamplerArray() throw();
     unsigned int GetMaterialSampler(unsigned int index) const;
     unsigned int GetMeshSampler(unsigned int index) const;
     static const unsigned int c_invalid_sampler_handle = ~0u;
@@ -31,6 +34,9 @@ private:
 
 class XGCORE_API ModelMesh {
 public:
+    int GetNodeIndex(unsigned int index) const;
+    void SetNodeIndex(unsigned int index, int node_index);
+
     ModelMeshCore* core;
     unsigned int node_count;
     int* node_indices;
@@ -46,13 +52,14 @@ public:
     const ModelMesh* GetMesh(unsigned int index) const;
 
     ModelMeshGroupCore* core;
-    int unk08;
+    int material_index;
     unsigned int mesh_count;
     ModelMesh** meshes;
     ModelSamplerArray* samplers;
 
 private:
     friend class ModelGeometry;
+    friend int sub_1800aa520(ModelGeometryGroup* group, EmMaterialContainer** container);
     ModelMeshGroup(ModelMeshGroupCore* core);
     void RefreshSamplers(const EmMaterial* material);
 };

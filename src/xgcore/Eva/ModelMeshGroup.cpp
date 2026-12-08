@@ -1,6 +1,9 @@
 #include "Eva/ModelMeshGroup.h"
 #include "Eva/EmMaterial.h"
+#include "Eva/EmMaterialContainer.h"
 #include "Eva/EmSampler.h"
+#include "Eva/ModelGeometry.h"
+#include "Eva/ModelGeometryGroup.h"
 #include "Eva/ModelMeshCore.h"
 #include "Eva/ModelMeshGroupCore.h"
 
@@ -24,6 +27,15 @@ __forceinline ModelMesh::ModelMesh(ModelMeshCore* mesh) : core(mesh), node_count
     }
 }
 
+int ModelMesh::GetNodeIndex(unsigned int index) const {
+    return index < node_count ? node_indices[index] : -1;
+}
+
+void ModelMesh::SetNodeIndex(unsigned int index, int node_index) {
+    if (index < node_count)
+        node_indices[index] = node_index;
+}
+
 __forceinline ModelSamplerArray::ModelSamplerArray(const ModelMeshGroupCore* core)
     : m_material(nullptr), m_revision(0) {
     if (!core)
@@ -42,10 +54,12 @@ __forceinline ModelSamplerArray::ModelSamplerArray(const ModelMeshGroupCore* cor
         m_mesh_samplers[i] = c_invalid_sampler_handle;
 }
 
-ModelSamplerArray::~ModelSamplerArray() {
+ModelSamplerArray::~ModelSamplerArray() throw() {
     for (unsigned int i = 0; i < m_count; ++i) {
-        auto* pool = EmSamplerMemoryPool::m_pInstance;
+        if (i >= m_count)
+            continue;
         auto* material = m_material_samplers;
+        auto* pool = EmSamplerMemoryPool::m_pInstance;
         if (material[i] != c_invalid_sampler_handle) {
             pool->Remove(material[i]);
             material[i] = c_invalid_sampler_handle;
@@ -71,7 +85,7 @@ unsigned int ModelSamplerArray::GetMeshSampler(unsigned int index) const {
 }
 
 ModelMeshGroup::ModelMeshGroup(ModelMeshGroupCore* data)
-    : core(data), unk08(-1), mesh_count(0), meshes(nullptr), samplers(nullptr) {
+    : core(data), material_index(-1), mesh_count(0), meshes(nullptr), samplers(nullptr) {
     if (!data)
         return;
 
@@ -167,6 +181,46 @@ __declspec(noinline) __declspec(safebuffers) void ModelMeshGroup::RefreshSampler
         samplers->m_material = material;
         samplers->m_revision = param ? param->m_revision : 0;
     }
+}
+
+int sub_1800aa520(ModelGeometryGroup* group, EmMaterialContainer** container) {
+    const std::size_t geometry_count = group->m_geometry_count;
+    for (std::size_t i = 0; i < geometry_count; ++i) {
+        const auto* geometry = group->m_geometries[i];
+        if (!geometry)
+            continue;
+
+        const std::size_t mesh_group_count = geometry->mesh_group_count;
+        for (std::size_t j = 0; j < mesh_group_count; ++j) {
+            auto* mesh_group = geometry->mesh_groups[j];
+            if (!mesh_group)
+                continue;
+            const auto* core = mesh_group->core;
+            if (!core)
+                continue;
+            const auto* name = core->name;
+            if (!name)
+                continue;
+
+            const int index = *container ? (*container)->GetIndex(name) : -1;
+            mesh_group->material_index = index;
+
+            // Apply the mesh format before rebuilding the material's samplers.
+            if (index >= 0) {
+                auto* material = (*container)->m_impl->GetMaterial(index);
+                if (material)
+                    material->m_fvf_flag = core->vertex_format;
+            }
+
+            const int sampler_index = mesh_group->material_index;
+            if (sampler_index >= 0) {
+                auto* material = (*container)->m_impl->GetMaterial(sampler_index);
+                if (material)
+                    mesh_group->RefreshSamplers(material);
+            }
+        }
+    }
+    return 1;
 }
 
 }  // namespace Eva

@@ -5,6 +5,7 @@
 namespace XG {
 namespace Eva {
 
+class EmMaterialContainer;
 class Model;
 class ModelGeometry;
 class ModelGeometryGroupCore;
@@ -15,6 +16,7 @@ public:
 
 private:
     friend class Model;
+    friend int sub_1800aa520(ModelGeometryGroup* group, EmMaterialContainer** container);
     ModelGeometryGroup(ModelGeometryGroupCore* core, int index);
 
     ModelGeometryGroupCore* m_core;
