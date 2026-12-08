@@ -4809,7 +4809,7 @@
 0x1800b2b20 0x5 ?CreateSkeletonSocket@Eva@XG@@YAPEAVSkeletonSocket@12@PEBD0AEBUTransform@12@@Z kind=leaf  # exact (export)
 0x1800b2b30 0xb3 ?DuplicateSkeletonSocket@Eva@XG@@YAPEAVSkeletonSocket@12@PEBV312@@Z kind=func  # exact
 0x1800b2bf0 0x1f1 ??0SkeletonSocket@Eva@XG@@AEAA@PEBD0AEBUTransform@12@@Z kind=func  # exact
-0x1800b2df0 0xae sub_1800b2df0 kind=func
+0x1800b2df0 0xae ?Allocate@SkeletonSocket@Eva@XG@@CAPEAV123@PEBD0AEBUTransform@23@@Z kind=func  # inferred name
 0x1800b2ea0 0x15 ??0SkeletonSocketManager@Eva@XG@@AEAA@PEBVSkeleton@12@@Z kind=leaf  # exact (export)
 0x1800b2ec0 0x8b ??1SkeletonSocketManager@Eva@XG@@QEAA@XZ kind=func  # exact
 0x1800b2f50 0x88 ?AddSocket@SkeletonSocketManager@Eva@XG@@QEAAHPEAVSkeletonSocket@23@H@Z kind=func  # exact

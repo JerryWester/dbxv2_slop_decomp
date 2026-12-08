@@ -97,6 +97,9 @@ private:
     std::vector<Entry> m_sockets;
 };
 
+XGCORE_API SkeletonSocket* CreateSkeletonSocket(const char* node_name, const char* name, const Transform& bind);
+XGCORE_API SkeletonSocket* DuplicateSkeletonSocket(const SkeletonSocket* socket);
+
 class XGCORE_API SkeletonSocket {
 public:
     const char* GetSocketName() const;
@@ -105,9 +108,17 @@ public:
     const Transform& GetSocketLocalTransform() const;
     void ResetSocketLocalTransform();
     const Transform& GetSocketGlobalTransform() const;
+    void CalcSocketGlobalTransform(const Transform& parent);
+    void CalcSocketGlobalMatrix();
 
 private:
+    SkeletonSocket(const char* node_name, const char* name, const Transform& bind);
+    static __declspec(noinline) SkeletonSocket* Allocate(const char* node_name, const char* name,
+                                                        const Transform& bind);
     void SetSocketIndex(int index);
+
+    friend SkeletonSocket* CreateSkeletonSocket(const char* node_name, const char* name, const Transform& bind);
+    friend SkeletonSocket* DuplicateSkeletonSocket(const SkeletonSocket* socket);
 
 public:
     const char* m_node_name;       // 0x00
