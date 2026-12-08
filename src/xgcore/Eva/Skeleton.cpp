@@ -1,5 +1,6 @@
 #include "XG/Heap.h"
 #include "Eva/Skeleton.h"
+#include "Eva/SkeletonCoreStore.h"
 #include "Eva/Model.h"
 #include "Eva/ModelGeometry.h"
 #include "Eva/ModelGeometryCore.h"
@@ -31,12 +32,6 @@ namespace Eva {
 Transform* ComposeTransform(Transform* parent, const Transform* local);
 void QuatToMatrix(EmMatrix* out, const EmQuat* rotation);
 EmMatrix* MultiplyMatrix(EmMatrix* dst, const EmMatrix* src);
-
-class SkeletonCoreStore;
-extern SkeletonCoreStore* dat_1805f7f10;
-SkeletonCore* sub_1800b0850(SkeletonCoreStore* store, const ESK_HEADER* header, unsigned int flags);
-void sub_1800b0970(SkeletonCoreStore* store, SkeletonCore* core);
-unsigned long long sub_1800b19f0(const SkeletonCore* core, const SkeletonNodeMap& map);
 
 class SkeletonNodeHead : public NodeHead {
 public:

@@ -4,6 +4,8 @@
 #include "Eva/NodeMapManager.h"
 #include <atomic>
 #include <map>
+#include <string>
+#include <unordered_map>
 #include <vector>
 
 namespace XG {
@@ -14,6 +16,7 @@ class Model;
 class ModelGeometry;
 class ModelGeometryGroup;
 class Skeleton;
+class SkeletonCoreStore;
 
 struct ESK_HEADER {
     unsigned char unk00[0x10];
@@ -57,8 +60,21 @@ private:
     void AddSubtree(int index);
 };
 
+struct ESK_SOLVER_IK {
+    unsigned char mode;
+    unsigned char flags;
+    short nodes[5];
+};
+
 struct ESK_SOLVER_MERGE {
-    unsigned char unk00[0x14];
+    unsigned char mode;
+    unsigned char flags;
+    short nodes[3];
+    float weights[3];
+};
+
+struct SkeletonNodeNameEqual {
+    bool operator()(const std::string& a, const std::string& b) const;
 };
 
 class XGCORE_API SkeletonCore {
@@ -81,7 +97,8 @@ public:
     const char** m_node_names;          // 0x18
     Transform* m_bind_transforms;       // 0x20
     EmMatrix* m_offset_matrices;        // 0x28
-    unsigned char m_unk30[0x10];
+    unsigned int m_ik_count;
+    ESK_SOLVER_IK* m_ik;
     unsigned int m_merge_count;         // 0x40
     ESK_SOLVER_MERGE* m_merges;         // 0x48
     void* m_mirror;                     // 0x50
@@ -89,9 +106,16 @@ public:
     unsigned int m_adler32;             // 0x5c
 
 private:
+    friend class SkeletonCoreStore;
     friend Skeleton* DuplicateSkeleton(Skeleton*, unsigned int);
+    SkeletonCore(const ESK_HEADER* header, unsigned int key);
     SkeletonCore(const SkeletonCore* core, const SkeletonNodeMap& map);
+    std::unordered_map<std::string, int, std::hash<std::string>, SkeletonNodeNameEqual> m_name_indices;
 };
+
+unsigned long long sub_1800b1870(const ESK_HEADER* header);
+unsigned long long sub_1800b19f0(const SkeletonCore* core, const SkeletonNodeMap& map);
+SkeletonCore* sub_1800b1c20(SkeletonCore* core);
 
 class Skeleton;
 class SkeletonSocket;

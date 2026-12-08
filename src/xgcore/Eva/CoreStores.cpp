@@ -1,26 +1,8 @@
 #include "Eva/CoreStores.h"
 #include "Eva/ModelCoreStore.h"
+#include "Eva/SkeletonCoreStore.h"
 
 namespace XG {
-namespace Eva {
-
-class SkeletonCore;
-
-class SkeletonCoreStore : public Singleton<SkeletonCoreStore> {
-private:
-    EmCriticalSection m_lock;
-    std::map<unsigned int, SkeletonCore*> m_cores;
-};
-
-SkeletonCoreStore* dat_1805f7f10;
-
-}  // namespace Eva
-
-template <>
-__forceinline Eva::SkeletonCoreStore*& Singleton<Eva::SkeletonCoreStore>::Instance() {
-    return Eva::dat_1805f7f10;
-}
-
 namespace Eva {
 
 ModelCoreStore::~ModelCoreStore() {}
@@ -33,7 +15,6 @@ struct CoreStores {
     SkeletonCoreStore skeletons;
 };
 
-static_assert(sizeof(SkeletonCoreStore) == 0x40, "Skeleton core store size");
 static_assert(sizeof(CoreStores) == 0x80, "Eva core stores size");
 
 __declspec(noinline) CoreStores::CoreStores() {}
