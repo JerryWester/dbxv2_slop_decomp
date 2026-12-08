@@ -4529,12 +4529,12 @@
 0x1800a9790 0x64 ?UnassignMaterial@Model@Eva@XG@@QEAAXXZ kind=func  # exact
 0x1800a9800 0x4b ?AssignTexture@Model@Eva@XG@@QEAAXPEAVEmTextureContainer@23@H@Z kind=func  # exact
 0x1800a9850 0x37 ?UnassignTexture@Model@Eva@XG@@QEAAXXZ kind=func  # exact
-0x1800a9890 0x32 sub_1800a9890 kind=func
+0x1800a9890 0x32 ?CalcModelSize@Eva@XG@@YA_KPEBVModelCore@12@@Z kind=func
 0x1800a98c2 0x18 frag_1800a98c2 kind=frag
 0x1800a98da 0xc1 frag_1800a98da kind=frag
 0x1800a999b 0x5 frag_1800a999b kind=frag
 0x1800a99a0 0xf frag_1800a99a0 kind=frag
-0x1800a99b0 0x5c sub_1800a99b0 kind=func
+0x1800a99b0 0x5c ?sub_1800a99b0@Eva@XG@@YAPEAVModel@12@PEAVModelCore@12@@Z kind=func
 0x1800a9a10 0xf3 ??0ModelGeometryGroup@Eva@XG@@AEAA@PEAVModelGeometryGroupCore@12@H@Z kind=func  # exact
 0x1800a9b10 0x10 ??1ModelGeometryGroup@Eva@XG@@QEAA@XZ kind=func  # exact
 0x1800a9b20 0xc frag_1800a9b20 kind=frag

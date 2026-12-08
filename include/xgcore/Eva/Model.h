@@ -30,6 +30,7 @@ public:
 
 private:
     friend Model* DuplicateModel(Model* model);
+    friend Model* sub_1800a99b0(ModelCore* core);
     explicit Model(ModelCore* core);
     Model(const Model&) = delete;
     Model& operator=(const Model&) = delete;

@@ -1,5 +1,6 @@
 #include "Eva/Model.h"
 #include "Eva/ModelCore.h"
+#include "Eva/ModelGeometryGroupCore.h"
 #include "Eva/EmMaterialContainer.h"
 #include "Eva/EmTextureContainer.h"
 #include "XG/Heap.h"
@@ -7,6 +8,18 @@
 #include <cstdint>
 #include <intrin.h>
 #include <new>
+
+struct ModelStorageSize {
+    std::size_t bytes;
+};
+
+inline void* operator new(std::size_t, ModelStorageSize size) noexcept {
+    return xgHeapAlloc(size.bytes, 16);
+}
+
+inline void operator delete(void* p, ModelStorageSize) noexcept {
+    xgHeapFree(p);
+}
 
 namespace XG {
 namespace Eva {
@@ -17,6 +30,7 @@ public:
 
     char unk00[0x18];
     unsigned int unk18;
+    unsigned int unk1c;
 
 private:
     friend class Model;
@@ -34,11 +48,39 @@ public:
 extern ModelCoreStore* dat_1805f7f08;
 ModelCore* sub_1800aa660(ModelCoreStore*, const EMD_HEADER*, unsigned int flags);
 void sub_1800aa780(ModelCoreStore*, ModelCore*);
-Model* sub_1800a99b0(ModelCore*);
 unsigned long long sub_1800a9ba0(const ModelGeometryGroupCore*);
+unsigned long long sub_1800a9d90(const ModelGeometryCore*);
 MaterialManager* sub_1800a90f0(EmMaterialContainer*, int owned);
 void sub_1800a0510(void*);
 int sub_1800aa520(ModelGeometryGroup*, EmMaterialContainer**);
+
+__declspec(noinline) unsigned long long CalcModelSize(const ModelCore* core) {
+    unsigned long long size = sizeof(Model);
+    if (!core)
+        return size;
+
+    const unsigned int count = core->group_count;
+    size += count * sizeof(ModelGeometryGroup*);
+    for (unsigned int i = 0; i < count; ++i) {
+        const auto* group = core->groups[i];
+        if (!group)
+            continue;
+
+        const unsigned int geometry_count = group->geometry_count;
+        unsigned long long group_size = sizeof(ModelGeometryGroup) + geometry_count * sizeof(void*);
+        for (unsigned int j = 0; j < geometry_count; ++j) {
+            const auto* geometry = group->geometries[j];
+            if (geometry)
+                group_size = ((group_size + 15) & ~15ULL) + sub_1800a9d90(geometry);
+        }
+        size = ((size + 15) & ~15ULL) + ((group_size + 15) & ~15ULL);
+    }
+    return (size + 15) & ~15ULL;
+}
+
+__declspec(noinline) Model* sub_1800a99b0(ModelCore* core) {
+    return new (ModelStorageSize{CalcModelSize(core)}) Model(core);
+}
 
 Model* CreateModel(const EMD_HEADER* header, unsigned int flags) {
     if (!header || !dat_1805f7f08)
