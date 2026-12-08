@@ -156,8 +156,8 @@ int AppendCharacterFile(CharacterFileTable* table, const char* path,
     if (path)
         std::strncpy(entry.path, path, sizeof(entry.path));
     entry.loadFlags = loadFlags;
-    entry.handle = nullptr;
     entry.requestFlags = requestFlags;
+    entry.handle = nullptr;
     table->entries.push_back(entry);
     return static_cast<int>(table->entries.size()) - 1;
 }

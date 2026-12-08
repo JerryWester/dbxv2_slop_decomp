@@ -8,28 +8,33 @@ using Battle::CharacterFileHandle;
 
 namespace {
 
-template <typename Method>
-__forceinline Method fileSystemMethod(IFileSystem* system, unsigned int slot) {
-    const auto* methods = *reinterpret_cast<const Method* const*>(system);
-    return methods[slot];
+struct FileSystemMethods {
+    void* earlierMethods[17];
+    CharacterFileHandle* (*request)(IFileSystem*, const char*, unsigned int, unsigned int, void*, void*);
+    CharacterFileHandle* (*openImmediate)(IFileSystem*, const char*, unsigned int, unsigned int);
+    void* (*release)(IFileSystem*, void**, CharacterFileHandle*);
+};
+
+__forceinline const FileSystemMethods* fileSystemMethods(IFileSystem* system) {
+    return *reinterpret_cast<const FileSystemMethods* const*>(system);
 }
 
 }  // namespace
 
 CharacterFileHandle* RequestFile(const char* path, unsigned int loadFlags, unsigned int requestFlags) {
-    using Method = CharacterFileHandle* (*)(IFileSystem*, const char*, unsigned int, unsigned int, void*, void*);
-    return fileSystemMethod<Method>(g_fileSystem, 17)(g_fileSystem, path, loadFlags, requestFlags, nullptr, nullptr);
+    auto* system = g_fileSystem;
+    return fileSystemMethods(system)->request(system, path, loadFlags, requestFlags, nullptr, nullptr);
 }
 
 CharacterFileHandle* OpenFileImmediate(const char* path) {
-    using Method = CharacterFileHandle* (*)(IFileSystem*, const char*, unsigned int, unsigned int);
-    return fileSystemMethod<Method>(g_fileSystem, 18)(g_fileSystem, path, 0, 0);
+    auto* system = g_fileSystem;
+    return fileSystemMethods(system)->openImmediate(system, path, 0, 0);
 }
 
 void ReleaseFile(CharacterFileHandle* handle) {
-    using Method = void* (*)(IFileSystem*, void**, CharacterFileHandle*);
+    auto* system = g_fileSystem;
     void* completion;
-    fileSystemMethod<Method>(g_fileSystem, 19)(g_fileSystem, &completion, handle);
+    fileSystemMethods(system)->release(system, &completion, handle);
 }
 
 IFileSystem* GetFileSystem() { return g_fileSystem; }

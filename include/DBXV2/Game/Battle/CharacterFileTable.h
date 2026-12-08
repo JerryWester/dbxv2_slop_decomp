@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstddef>
+#include <cstring>
 #include <vector>
 
 namespace XG {
@@ -10,7 +11,9 @@ namespace Battle {
 class CharacterFileHandle;
 
 struct CharacterFileEntry {
-    CharacterFileEntry() : path{}, loadFlags(0), handle(nullptr), requestFlags(0x80) {}
+    CharacterFileEntry() : loadFlags(0), handle(nullptr), requestFlags(0x80) {
+        std::memset(path, 0, sizeof(path));
+    }
 
     char path[0x40];
     unsigned int loadFlags;
