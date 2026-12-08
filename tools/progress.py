@@ -80,9 +80,15 @@ def main():
     print(t)
     if a.write:
         p = os.path.join(ROOT, "README.md")
-        s = open(p, encoding="utf-8").read()
-        i, j = s.index(BEGIN) + len(BEGIN), s.index(END)
-        open(p, "w", encoding="utf-8", newline="").write(s[:i] + "\n" + t + "\n" + s[j:])
+        with open(p, encoding="utf-8", newline="") as readme:
+            contents = readme.read()
+        start = contents.index(BEGIN) + len(BEGIN)
+        end = contents.index(END, start)
+        newline = "\r\n" if contents.startswith("\r\n", start) else "\n"
+        updated = contents[:start] + newline + t.replace("\n", newline) + newline + contents[end:]
+        if updated != contents:
+            with open(p, "w", encoding="utf-8", newline="") as readme:
+                readme.write(updated)
 
 
 if __name__ == "__main__":
