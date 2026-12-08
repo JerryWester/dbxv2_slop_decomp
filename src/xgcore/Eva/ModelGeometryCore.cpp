@@ -1,4 +1,5 @@
 #include "Eva/ModelGeometryCore.h"
+#include "Eva/ModelMeshGroupCore.h"
 #include "Eva/EmIndexBuffer.h"
 #include "Eva/EmVertexBuffer.h"
 
@@ -8,27 +9,6 @@
 
 namespace XG {
 namespace Eva {
-
-struct ModelMeshCore {
-    char unk00[8];
-    unsigned int index_buffer;
-};
-
-class ModelMeshGroupCore {
-public:
-    char unk00[0x44];
-    unsigned int mesh_count;
-    char unk48[4];
-    unsigned int vertex_buffer;
-    char unk50[0x10];
-    ModelMeshCore** meshes;
-
-private:
-    friend class ModelGeometryCore;
-    ModelMeshGroupCore(const EMD_MESH_GROUP* group, const void* base);
-};
-
-unsigned long long sub_1800ab6e0(const EMD_MESH_GROUP* group, const void* base);
 
 static __forceinline const EMD_MESH_GROUP* meshGroupAt(const EMD_GEOMETRY* geometry,
                                                       unsigned int index, unsigned int count,

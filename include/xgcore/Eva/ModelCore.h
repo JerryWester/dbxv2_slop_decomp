@@ -6,7 +6,10 @@ namespace XG {
 namespace Eva {
 
 struct EMD_HEADER {
-    unsigned char unk00[0x12];
+    unsigned char unk00[8];
+    unsigned short version_major;
+    unsigned short version_minor;
+    unsigned char unk0c[6];
     unsigned short group_count;
     unsigned int group_table_offset;
     unsigned int group_name_table_offset;
