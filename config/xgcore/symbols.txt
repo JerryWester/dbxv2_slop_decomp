@@ -3357,7 +3357,7 @@
 0x180080fc0 0x6 ?GetFovy@EmSpriteTransform3D@Eva@XG@@QEBAMXZ kind=leaf  # exact (export)
 0x180080fd0 0x414 ?Calc@EmSpriteTransform3D@Eva@XG@@QEAAXXZ kind=func  # exact
 0x1800813f0 0xc3 sub_1800813f0 kind=func
-0x180081600 0x1b8 sub_180081600 kind=func
+0x180081600 0x1b8 ?TranslateMatrix@Eva@XG@@YAXPEAUEmMatrix@12@PEBU312@MMM@Z kind=func
 0x1800817c0 0x110 sub_1800817c0 kind=func
 0x1800818d0 0x15 ?GetAlphaTestFunc@EmSpriteContext@Eva@XG@@QEBA?AW4EmCmpType@23@XZ kind=leaf  # exact (export)
 0x1800818f0 0xe ?GetAlphaTestValue@EmSpriteContext@Eva@XG@@QEBAHXZ kind=leaf  # exact (export)

@@ -458,3 +458,7 @@ name = "Eva/SkeletonMotioner"
 functions = [
   "0x180099760", "0x1800b0750", "0x1800b28e0", "0x1800b2910", "0x1800b2960", "0x1800b2a30",
 ]
+
+[[unit]]
+name = "Eva/BoundingVolume"
+functions = ["0x1800321b0", "0x1800321c0", "0x1800321d0", "0x1800321f0", "0x1800a8790", "0x1800a8830", "0x1800a8a90", "0x180081600"]
