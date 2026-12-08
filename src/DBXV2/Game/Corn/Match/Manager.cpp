@@ -1,3 +1,5 @@
+#include <cstring>
+
 __declspec(dllimport) void* operator new(unsigned __int64 size, const char* name, int line, const char* file);
 __declspec(dllimport) void operator delete(void* p, const char* name, int line, const char* file);
 #define XG_NEW new (nullptr, -1, nullptr)
@@ -99,7 +101,7 @@ void CManager::Cancel() {
 }
 void CManager::Start() {
     if (m_proc.GetState()) {
-        m_mode = 0;
+        std::memset(&m_mode, 0, sizeof(m_mode));
         OnStart();
     } else {
         m_proc.SetState(1);
