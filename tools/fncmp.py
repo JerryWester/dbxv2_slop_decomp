@@ -5,9 +5,9 @@
 
 For each function symbol in TARGET (or the ones named), finds the symbol of
 the same name in BASE and compares instructions and undecodable bytes.
-Relocated fields are compared by relocation type only; differing target
-names are reported but do not count as a mismatch. Target objects may name
-unknown functions sub_XXXX. Exit status 0 only when every function matches.
+Relocations are compared by offset and type. Symbol names appear in verbose
+output and may differ between objects. Exit status 0 only when every function
+matches.
 Use it for CI and quick checks; objdiff remains the main matching UI.
 """
 import argparse, struct, sys
@@ -57,6 +57,14 @@ def norm(code, relocs):
     return bytes(b)
 
 
+def instruction_relocations(instruction, relocs):
+    if instruction is None:
+        return {}
+    start = instruction.address
+    end = start + instruction.size
+    return {offset - start: item for offset, item in relocs.items() if start <= offset < end}
+
+
 def compare(name, t, b, verbose):
     (tc, tr), (bc, br) = t, b
     cs = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
@@ -68,17 +76,19 @@ def compare(name, t, b, verbose):
         a = ti[k] if k < len(ti) else None
         c = bi[k] if k < len(bi) else None
         ok = a is not None and c is not None and a.bytes == c.bytes
-        ra = [tr[o][1] for o in tr if a and a.address <= o < a.address + a.size]
-        rc = [br[o][1] for o in br if c and c.address <= o < c.address + c.size]
-        ok = ok and ra == rc
+        a_relocs = instruction_relocations(a, tr)
+        c_relocs = instruction_relocations(c, br)
+        ok = ok and (
+            {offset: kind for offset, (_, kind) in a_relocs.items()}
+            == {offset: kind for offset, (_, kind) in c_relocs.items()}
+        )
         same += ok
-        names = [(tr[o][0]) for o in tr if a and a.address <= o < a.address + a.size]
-        bnames = [(br[o][0]) for o in br if c and c.address <= o < c.address + c.size]
-        mark = " " if ok else "!"
-        if ok and names != bnames:
-            mark = "~"
-        lines.append(f"{mark} {a.mnemonic + ' ' + a.op_str if a else '':44s} {' '.join(names):30.30s} | "
-                     f"{c.mnemonic + ' ' + c.op_str if c else '':44s} {' '.join(bnames)}")
+        if verbose:
+            mark = (" " if a_relocs == c_relocs else "~") if ok else "!"
+            a_labels = " ".join(f"+{offset:#x}:{symbol}" for offset, (symbol, _) in sorted(a_relocs.items()))
+            c_labels = " ".join(f"+{offset:#x}:{symbol}" for offset, (symbol, _) in sorted(c_relocs.items()))
+            lines.append(f"{mark} {a.mnemonic + ' ' + a.op_str if a else '':44s} {a_labels:30.30s} | "
+                         f"{c.mnemonic + ' ' + c.op_str if c else '':44s} {c_labels}")
     total = max(len(ti), len(bi)) or 1
     pct = 100.0 * same / total
     print(f"{pct:6.2f}%  {name}  ({len(tc):#x} vs {len(bc):#x} bytes)")
