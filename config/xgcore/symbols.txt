@@ -4573,8 +4573,8 @@
 0x1800aa520 0x25 sub_1800aa520 kind=func
 0x1800aa545 0x106 frag_1800aa545 kind=frag
 0x1800aa64b 0x10 frag_1800aa64b kind=frag
-0x1800aa660 0x111 sub_1800aa660 kind=func
-0x1800aa780 0xb8 sub_1800aa780 kind=func
+0x1800aa660 0x111 ?sub_1800aa660@Eva@XG@@YAPEAVModelCore@12@PEAVModelCoreStore@12@PEBUEMD_HEADER@12@I@Z kind=func
+0x1800aa780 0xb8 ?sub_1800aa780@Eva@XG@@YAXPEAVModelCoreStore@12@PEAVModelCore@12@@Z kind=func
 0x1800aa840 0x1a1 ??0ModelCore@Eva@XG@@AEAA@PEBUEMD_HEADER@12@I@Z kind=func  # exact
 0x1800aa9f0 0x10 ??1ModelCore@Eva@XG@@QEAA@XZ kind=func  # exact
 0x1800aaa00 0xc frag_1800aaa00 kind=frag
@@ -4586,12 +4586,12 @@
 0x1800aaadc 0x16 frag_1800aaadc kind=frag
 0x1800aaaf2 0x4 frag_1800aaaf2 kind=frag
 0x1800aaaf6 0x5 frag_1800aaaf6 kind=frag
-0x1800aab00 0x32 sub_1800aab00 kind=func
+0x1800aab00 0x32 ?CalcModelCoreSize@Eva@XG@@YA_KPEBUEMD_HEADER@12@@Z kind=func
 0x1800aab32 0x2b frag_1800aab32 kind=frag
 0x1800aab5d 0x127 frag_1800aab5d kind=frag
 0x1800aac84 0x5c frag_1800aac84 kind=frag
 0x1800aace0 0xf frag_1800aace0 kind=frag
-0x1800aacf0 0x6b sub_1800aacf0 kind=func
+0x1800aacf0 0x6b ?Allocate@ModelCoreStore@Eva@XG@@CAPEAVModelCore@23@PEBUEMD_HEADER@23@I@Z kind=func
 0x1800aad60 0x106 ??0ModelGeometryGroupCore@Eva@XG@@AEAA@PEBUEMD_GEOMETRY_GROUP@12@PEBX@Z kind=func  # exact
 0x1800aae70 0x10 ??1ModelGeometryGroupCore@Eva@XG@@QEAA@XZ kind=func  # exact
 0x1800aae80 0x2d frag_1800aae80 kind=frag
@@ -7393,6 +7393,7 @@
 0x1805d2d98 0x0 ?m_resource@ShaderUtil@GE@XG@@0PEAVShaderResource@23@EA kind=data  # exact (export)
 0x1805d3508 0x0 ?kResDataFormatInvalid@FormatConst@GE@XG@@2VResourceDataFormat@23@B kind=data  # exact (export)
 0x1805d3d80 0x0 ?m_wvp2d@ShaderUtil@GE@XG@@0UMatrix4@3@A kind=data  # exact (export)
+0x1805f7f08 0x0 ?dat_1805f7f08@Eva@XG@@3PEAVModelCoreStore@12@EA kind=data
 0x1805f7f20 0x0 ?instance@?1??Instance@?$Singleton@VAppEvent@Afx@XG@@@XG@@CAAEAPEAVAppEvent@Afx@3@XZ@4PEAV453@EA kind=data  # exact (export)
 0x1805f7f28 0x0 ?instance@?1??Instance@?$Singleton@VScheduler@Job@XG@@@XG@@CAAEAPEAVScheduler@Job@3@XZ@4PEAV453@EA kind=data  # exact (export)
 0x1805f7f30 0x0 ?instance@?1??Instance@?$Singleton@VRemapManager@Pad@Drv@XG@@@XG@@CAAEAPEAVRemapManager@Pad@Drv@3@XZ@4PEAV4563@EA kind=data  # exact (export)

@@ -368,3 +368,7 @@ functions = [
 [[unit]]
 name = "Eva/ModelMeshCore"
 functions = ["0x1800106d0", "0x1800a8770", "0x1800ab860", "0x1800aba50", "0x1800aba70"]
+
+[[unit]]
+name = "Eva/ModelCoreStore"
+functions = ["0x1800aa660", "0x1800aa780", "0x1800aab00", "0x1800aacf0"]
