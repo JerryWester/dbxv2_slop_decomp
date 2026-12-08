@@ -7,3 +7,10 @@ module = "xgcore"
 name = "XG/FixedSizeAllocator"
 band = 5
 reason = "Issue #173: all three unmatched functions differ only by a heap-instance load omitted by retail LTCG; standalone /c cannot eliminate this unused receiver with the current shared heap declaration."
+
+[[unit]]
+module = "xgcore"
+name = "Eva/EmCriticalSection"
+band = 2
+reason = "Issue #175: selected at rank 1 (effort 0.41, low confidence); the 24-byte constructor matches exactly with v140, and a full shared-header rebuild lost no existing matches. actual_hours is elapsed wall time from claim creation through verification."
+actual_hours = 0.058

@@ -484,3 +484,8 @@ functions = [
   "0x1800d1f00",
   "0x1800d1f10",
 ]
+
+[[unit]]
+name = "Eva/EmCriticalSection"
+complete = true
+functions = ["0x1800bb7d0"]

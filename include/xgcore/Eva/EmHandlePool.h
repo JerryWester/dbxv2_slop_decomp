@@ -7,7 +7,7 @@ namespace Eva {
 
 class EmCriticalSection {
 public:
-    EmCriticalSection() { InitializeCriticalSectionAndSpinCount(&m_cs, 0); }
+    EmCriticalSection();
     ~EmCriticalSection() { DeleteCriticalSection(&m_cs); }
     void Enter() { EnterCriticalSection(&m_cs); }
     void Leave() { LeaveCriticalSection(&m_cs); }
