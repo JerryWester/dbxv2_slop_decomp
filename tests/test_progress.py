@@ -1,0 +1,98 @@
+"""Progress regression tests using synthetic object files."""
+
+from contextlib import redirect_stdout
+from io import StringIO
+import os
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+TOOLS = Path(__file__).resolve().parents[1] / "tools"
+sys.path.insert(0, str(TOOLS))
+
+from coff import ObjectFile, Section
+import progress
+
+
+class ProgressTests(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(TemporaryDirectory()))
+        self.enterContext(patch.object(progress, "ROOT", self.root))
+        self.enterContext(patch.object(progress, "RANGES", {"fixture": (0x1000, 0x2000)}))
+        self.write("config/fixture/symbols.txt", """0x1000 0x2 first kind=func
+0x1002 0x1 first_fragment kind=frag
+0x1003 0x3 first_other_fragment kind=frag
+0x1010 0x1 unmatched kind=leaf
+0x1020 0x1 orphan kind=leaf
+0x2000 0x1 outside_range kind=leaf
+""")
+        self.write("config/fixture/units.toml", """[[unit]]
+name = "primary"
+functions = ["first", "0x1010", "outside_range"]
+[[unit]]
+name = "duplicate"
+functions = ["0x1000"]
+[[unit]]
+name = "removed"
+functions = ["orphan"]
+""")
+        for unit in ("primary", "duplicate"):
+            self.write(f"src/fixture/{unit}.cpp", "")
+        for side in ("target", "base"):
+            self.write_object(side, "primary", {
+                "first": "90 90 90 90 90 c3",
+                "unmatched": "c3" if side == "target" else "cc",
+                "outside_range": "c3",
+            })
+            self.write_object(side, "duplicate", {"first": "90 90 90 90 90 c3"})
+            self.write_object(side, "removed", {"orphan": "c3"})
+
+    def write(self, relative_path, text):
+        path = self.root / relative_path
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+        return path
+
+    def write_object(self, side, unit, functions):
+        path = self.root / "build" / "fixture" / side / f"{unit}.obj"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        obj = ObjectFile()
+        for name, code in functions.items():
+            obj.add_section(Section(".text", bytes.fromhex(code), name))
+        obj.write(path)
+
+    def test_counts_complete_spans_once_and_excludes_orphaned_objects(self):
+        self.assertEqual(progress.module_progress("fixture"), (1, 3, 6, 8))
+        self.assertIn("| `fixture` | 1 / 3 | 33.33% | 75.00% |", progress.table())
+
+        source = self.write("src/fixture/removed.cpp", "")
+        self.assertEqual(progress.module_progress("fixture"), (2, 3, 7, 8))
+        source.unlink()
+        self.assertEqual(progress.module_progress("fixture"), (1, 3, 6, 8))
+
+    def test_preserves_crlf_and_skips_an_identical_readme_write(self):
+        readme = self.root / "README.md"
+        prefix = b"# Fixture\r\n\r\n<!-- progress:begin -->\r\n"
+        suffix = b"\r\n<!-- progress:end -->\r\n\r\nFooter\r\n"
+        readme.write_bytes(prefix + b"old" + suffix)
+        table = (
+            b"| Module | Functions matched | % functions | % code bytes |\r\n"
+            b"|---|---:|---:|---:|\r\n"
+            b"| `fixture` | 1 / 3 | 33.33% | 75.00% |"
+        )
+        expected = prefix + table + suffix
+        with patch.object(sys, "argv", ["progress.py", "--write"]), redirect_stdout(StringIO()):
+            progress.main()
+            self.assertEqual(readme.read_bytes(), expected)
+
+            os.utime(readme, (1_700_000_000, 1_700_000_000))
+            mtime = readme.stat().st_mtime_ns
+            progress.main()
+            self.assertEqual(readme.read_bytes(), expected)
+            self.assertEqual(readme.stat().st_mtime_ns, mtime)
+
+
+if __name__ == "__main__":
+    unittest.main()

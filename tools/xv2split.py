@@ -75,14 +75,15 @@ def new_cs():
 
 def load_symbols(path):
     syms = {}
-    for line in open(path):
-        line = line.split("#", 1)[0].strip()
-        if not line:
-            continue
-        parts = line.split()
-        va, size, name = int(parts[0], 16), int(parts[1], 16), parts[2]
-        kind = next((p[5:] for p in parts[3:] if p.startswith("kind=")), "func")
-        syms[va] = (size, name, kind)
+    with open(path, encoding="utf-8") as symbols:
+        for line in symbols:
+            line = line.split("#", 1)[0].strip()
+            if not line:
+                continue
+            parts = line.split()
+            va, size, name = int(parts[0], 16), int(parts[1], 16), parts[2]
+            kind = next((p[5:] for p in parts[3:] if p.startswith("kind=")), "func")
+            syms[va] = (size, name, kind)
     return syms
 
 

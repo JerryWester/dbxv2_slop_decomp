@@ -45,7 +45,10 @@ def module_progress(mod):
     }
     matched = set()
     upath = os.path.join(ROOT, f"config/{mod}/units.toml")
-    units = tomllib.load(open(upath, "rb")).get("unit", []) if os.path.exists(upath) else []
+    units = []
+    if os.path.exists(upath):
+        with open(upath, "rb") as manifest:
+            units = tomllib.load(manifest).get("unit", [])
     for u in units:
         name = u["name"]
         source = os.path.join(ROOT, f"src/{mod}/{name}.cpp")
