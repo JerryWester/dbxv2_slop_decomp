@@ -212,6 +212,7 @@ private:
     explicit Skeleton(SkeletonCore* core);
     void SolveMerges();
     void SolveMerge(const ESK_SOLVER_MERGE& merge);
+    void renderPost(EmDrawContext& context, const EmMatrix& matrix);
     void UpdateEffectiveNodes();
     static int MarkEffectiveNodes(const ModelGeometryGroup* group, std::vector<unsigned char>** nodes);
     struct ModelBinding {

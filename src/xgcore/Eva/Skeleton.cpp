@@ -1,6 +1,7 @@
 #include "XG/Heap.h"
 #include "Eva/Skeleton.h"
 #include "Eva/SkeletonCoreStore.h"
+#include "Eva/SkeletonRenderer.h"
 #include "Eva/Model.h"
 #include "Eva/ModelGeometry.h"
 #include "Eva/ModelGeometryCore.h"
@@ -31,6 +32,7 @@ namespace Eva {
 
 Transform* ComposeTransform(Transform* parent, const Transform* local);
 void QuatToMatrix(EmMatrix* out, const EmQuat* rotation);
+EmQuat* QuatMultiply(EmQuat* lhs, const EmQuat* rhs);
 EmMatrix* MultiplyMatrix(EmMatrix* dst, const EmMatrix* src);
 
 class SkeletonNodeHead : public NodeHead {
@@ -572,6 +574,61 @@ void Skeleton::SolveMerges() {
     if (!merges) return;
     unsigned int count = m_core->m_merge_count;
     for (unsigned int i = 0; i < count; i++) SolveMerge(merges[i]);
+}
+
+static __forceinline __m128 BlendMergeChannel(__m128 first, __m128 second, float weight) {
+    return _mm_add_ps(_mm_mul_ps(_mm_sub_ps(second, first), _mm_set1_ps(weight)), first);
+}
+
+__declspec(noinline) void Skeleton::SolveMerge(const ESK_SOLVER_MERGE& merge) {
+    const auto* nodes = GetNodes();
+    if (!nodes || !m_global_transforms)
+        return;
+
+    const int index = merge.nodes[0];
+    const auto* transforms = m_global_transforms;
+    auto& output = m_global_transforms[index];
+    const auto& parent = transforms[nodes[index].parent];
+    const auto& first = transforms[merge.nodes[1]];
+    const auto& second = transforms[merge.nodes[2]];
+    const auto& local = m_local_transforms[index];
+
+    if (merge.flags & 1) {
+        output.translate.v = BlendMergeChannel(first.translate.v, second.translate.v, merge.weights[0]);
+    } else {
+        const auto scaled = local.translate * parent.scale;
+        EmQuat translation{_mm_setr_ps(scaled.x, scaled.y, scaled.z, 0.0f)};
+        EmQuat rotation{parent.rotate.v};
+        const EmQuat conjugate{_mm_setr_ps(-parent.rotate.x, -parent.rotate.y, -parent.rotate.z, parent.rotate.w)};
+        translation = *QuatMultiply(&rotation, &translation);
+        output.translate.v = _mm_add_ps(parent.translate.v, QuatMultiply(&translation, &conjugate)->v);
+    }
+    if (merge.flags & 2) {
+        output.rotate.v = BlendMergeChannel(first.rotate.v, second.rotate.v, merge.weights[1]);
+    } else {
+        EmQuat rotation{parent.rotate.v};
+        const EmQuat local_rotation{local.rotate.v};
+        output.rotate.v = QuatMultiply(&rotation, &local_rotation)->v;
+    }
+    if (merge.flags & 4) {
+        output.scale.v = BlendMergeChannel(first.scale.v, second.scale.v, merge.weights[2]);
+    } else {
+        output.scale = parent.scale;
+    }
+
+    if (index >= 0) {
+        const int child = nodes[index].child;
+        if (child >= 0)
+            CalcNodeGlobalTransformsPartial(child);
+    }
+}
+
+void Skeleton::renderPost(EmDrawContext& context, const EmMatrix& matrix) {
+    auto* renderer = SkeletonRenderer::PostRenderProxy::s_renderer;
+    if (!renderer)
+        return;
+    for (auto model = m_models.cbegin(), end = m_models.cend(); end != model; ++model)
+        (*renderer)(context, matrix, this, model->second.model);
 }
 
 }  // namespace Eva
