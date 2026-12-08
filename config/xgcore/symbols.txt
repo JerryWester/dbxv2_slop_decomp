@@ -1096,7 +1096,7 @@
 0x180028330 0x91 ?SetPerspectiveLH@EmFrustum@Eva@XG@@QEAAXMMMM@Z kind=func  # exact
 0x1800283d0 0x6f ?SetPerspectiveFovLH@EmFrustum@Eva@XG@@QEAAXMMMM@Z kind=func  # exact
 0x180028440 0xbb ?SetPerspectiveLH@EmFrustum@Eva@XG@@QEAAXAEBUEmMatrix@23@@Z kind=func  # exact
-0x180028500 0xb2 sub_180028500 kind=func
+0x180028500 0xb2 ?Update@EmFrustum@Eva@XG@@QEAAXXZ kind=func  # inferred name
 0x1800285c0 0x6b ?Create@EmGenericBuffer@Eva@XG@@QEAA?AW4EmResult@23@AEBUGenericBufferCreationDesc@GE@3@@Z kind=func  # exact
 0x180028630 0x29 ?Release@EmGenericBuffer@Eva@XG@@QEAAXXZ kind=func  # exact
 0x180028660 0x66 ?ClearRWGenericBufferUint@EmGenericBuffer@Eva@XG@@QEAAXPEAVEmDrawContext@23@W4GenericBufferType@GE@3@QEBI@Z kind=func  # exact

@@ -308,3 +308,10 @@ functions = [
 [[unit]]
 name = "Eva/TransformMath"
 functions = ["0x180010840", "0x1800115e0", "0x1800117c0"]
+
+[[unit]]
+name = "Eva/EmFrustum"
+functions = [
+  "0x180028280", "0x1800282c0", "0x180028330", "0x1800283d0", "0x180028440",
+  "0x180028500", "0x180097070",
+]

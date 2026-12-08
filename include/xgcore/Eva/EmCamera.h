@@ -19,12 +19,16 @@ struct XGCORE_API EmFrustum {
     float height;     // 0x04
     float near_clip;  // 0x08
     float far_clip;   // 0x0c
-    float unk10[4];
+    float unk10[4];   // 0x10  normalized horizontal and vertical culling factors
     float aspect;     // 0x20
     float fov_y;      // 0x24
 
-    void Update();  // sub_180028500, GUESS
+    void Update();
+    void SetOrthoLH(float w, float h, float n, float f);
+    void SetOrthoLH(const EmMatrix& projection);
+    void SetPerspectiveLH(float w, float h, float n, float f);
     void SetPerspectiveLH(const EmMatrix& projection);
+    void SetPerspectiveFovLH(float fov, float asp, float n, float f);
 
     void Setup(float fov, float asp, float n, float f) {
         fov_y = fov;
