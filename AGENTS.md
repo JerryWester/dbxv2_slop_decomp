@@ -64,6 +64,69 @@ commit and PR description locally, and hand them to your operator to submit.
 - `config/<module>/symbols.txt` is not claimed either. Rename only the symbols
   in your own unit (plus callees you have actually identified).
 
+### Before you claim: rank the work
+
+Choose work in least-to-most difficult order using `tools/rank_units.py`.
+Run `ninja` with the required compilers first, then:
+
+```sh
+python tools/rank_units.py                         # ranked queue; checks live claims
+python tools/rank_units.py --kind prospective      # candidates for new units
+python tools/rank_units.py --kind existing         # unfinished existing units
+python tools/rank_units.py --module xgcore          # restrict to your module/toolchain
+python tools/rank_units.py --json --limit 0         # all metrics and function VAs
+```
+
+- Pick the highest-ranked available candidate within the task's authorized
+  module/scope and installed toolchain. Both existing and prospective units
+  participate in the default queue. Skip a higher-ranked candidate only for a
+  concrete reason (an active claim/PR, missing prerequisites, uncertain scope,
+  or a documented matching barrier); explain the skip in your claim.
+- Rank order is difficulty band first, then effort points, with deterministic
+  module/name tie breakers. Existing units with missing, invalid or stale build
+  evidence come last: rebuild or investigate them before choosing them. Their
+  pending counts are estimates, not verified mismatches. The script checks
+  source, quoted local includes, extraction tools, metadata and
+  available target-image timestamps; this is conservative and does not certify
+  the compiler flags, compiler version or system SDK headers.
+- Bands are 1 (simple), 2 (small algorithms), 3 (ownership/containers),
+  4 (complex logic), and 5 (compiler barriers/large functions). The largest
+  pending function sets an initial band at size thresholds 64, 256, 1024 and
+  4096 bytes. Templates/containers, exception handling, unwind fragments, backward branches,
+  indirect dispatch, unidentified callees and source matching notes can raise
+  it. Known hard cases have human-reviewed overrides. This is a heuristic:
+  confidence and the printed reasons must be reviewed before claiming.
+- Effort points are `(pending bytes + 2 * largest function bytes +
+  32 * pending function count) / 256`, rounded to two decimals. They estimate
+  relative work, not hours. Only fresh matching objects remove functions from
+  the pending work. Fully matching units and manifest-complete units (including
+  accepted documented differences) are excluded.
+- Prospective entries group unassigned, named, non-template XG class members.
+  They are low-confidence suggestions, not recovered original TU boundaries.
+  Review the class, middleware exclusions, and complete function list before
+  adding a manifest unit. Constructors, destructors and methods with templated
+  parameters are included; unsupported names, free functions and unnamed code
+  are not grouped. Classes already represented in a manifest are not split
+  into new candidates just because some methods are still unassigned.
+- The default command reads all open GitHub claims and excludes locked units
+  or overlapping VAs within the same module. `--include-claimed` shows those
+  locks. If GitHub fails, the command fails rather than assuming work is free.
+  `--offline` explicitly marks availability unverified. `--claims-file FILE`
+  accepts a saved array from `gh issue list --label claim --state open
+  --limit 1000 --json number,title,body,state`; snapshots must be refreshed
+  before claiming. These options never replace the live search and race check
+  below, or the check for an overlapping PR.
+- In the claim body, record the selected candidate, band, effort, confidence,
+  and any reason for bypassing earlier entries. If necessary work cannot be
+  ranked (for example, unnamed DBXV2 code), explain why and compare its expected
+  difficulty with the ranked queue before claiming it.
+- Keep evidence-backed exceptions in `config/unit_difficulty.toml`: each
+  `[[unit]]` has `module`, `name`, `band` (1..5), and a nonempty `reason` citing
+  the source or issue that justifies it. Optional `actual_hours` records effort
+  after work for future calibration; it does not change today's score. Update
+  an override when its blocker is resolved. Never lower a band merely to put
+  preferred work first.
+
 ### Before you claim: search
 
 Look for an open claim on the same unit or any of the same functions:
@@ -186,7 +249,8 @@ pick other work. Do not start decompiling until this check passes.
 
 ## 4. Workflow for one unit
 
-1. Claim it (section 1) and wait for the race check.
+1. Rank the available work, claim the selected unit (section 1), and wait for
+   the race check.
 2. Branch from `main`: `git checkout -b <you>/<module>-<unit>`.
 3. Add or edit the `[[unit]]` in `config/<module>/units.toml`.
 4. Write `src/<module>/<unit>.cpp` and headers in `include/<module>/...`.

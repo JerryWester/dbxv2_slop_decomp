@@ -1,0 +1,9 @@
+# Human-reviewed ranking overrides. Reasons must describe evidence, not preference.
+# Optional actual_hours records effort for later calibration; it does not affect scoring.
+# Names are manifest names, or the prospective class path printed by rank_units.py.
+
+[[unit]]
+module = "xgcore"
+name = "XG/FixedSizeAllocator"
+band = 5
+reason = "Issue #173: all three unmatched functions differ only by a heap-instance load omitted by retail LTCG; standalone /c cannot eliminate this unused receiver with the current shared heap declaration."
