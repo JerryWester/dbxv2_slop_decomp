@@ -27,3 +27,10 @@ name = "XG/ManualEvent"
 band = 2
 reason = "Issue #177: selected at rank 1 (band 2, effort 0.41, low confidence). Pulse and Reset exactly match the 20-byte Windows event-handle wrappers; all baseline unit matches are preserved. actual_hours is claim-to-verification wall time."
 actual_hours = 0.024
+
+[[unit]]
+module = "xgcore"
+name = "Drv/PinchGestureAccessor"
+band = 2
+reason = "Issue #178: selected at rank 185 (band 2, effort 0.77, low confidence). Both count and indexed event access match exactly; the observed vector offset is 0x40 and event stride is 0x34, with opaque payload fields. actual_hours is claim-to-verification wall time."
+actual_hours = 0.028

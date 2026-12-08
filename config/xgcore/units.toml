@@ -494,3 +494,8 @@ functions = ["0x1800bb7d0"]
 name = "XG/ManualEvent"
 complete = true
 functions = ["0x1800bb8c0", "0x1800d6890"]
+
+[[unit]]
+name = "Drv/PinchGestureAccessor"
+complete = true
+functions = ["0x1800dcee0", "0x1800dcf10"]
