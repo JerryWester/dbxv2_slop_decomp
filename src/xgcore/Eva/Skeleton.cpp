@@ -345,6 +345,10 @@ Skeleton::~Skeleton() {
         sub_1800b0970(dat_1805f7f10, m_core);
 }
 
+SkeletonCore* Skeleton::GetCore() { return m_core; }
+const SkeletonCore* Skeleton::GetCore() const { return m_core; }
+unsigned int Skeleton::GetNodeNum() const { return m_node_count; }
+
 const Node* Skeleton::GetNodes() const { return m_core ? m_core->m_nodes : 0; }
 const Node& Skeleton::GetNode(unsigned int index) const { return GetNodes()[index]; }
 
@@ -356,23 +360,38 @@ int Skeleton::FindNodeIndex(const char* name) const {
     return m_core ? m_core->FindNodeIndex(name) : -1;
 }
 
+int Skeleton::GetBaseNodeIndex() const { return m_base_node_index; }
+
 void Skeleton::SetBaseNodeIndex(int index) {
     m_base_node_index = index;
     m_node_map_manager->m_head->SetBaseNodeIndex(index);
 }
 
+Transform* Skeleton::GetNodeBindTransforms() { return m_bind_transforms; }
+const Transform* Skeleton::GetNodeBindTransforms() const { return m_bind_transforms; }
 Transform& Skeleton::GetNodeBindTransform(unsigned int index) { return m_bind_transforms[index]; }
 const Transform& Skeleton::GetNodeBindTransform(unsigned int index) const { return m_bind_transforms[index]; }
+Transform* Skeleton::GetNodeLocalTransforms() { return m_local_transforms; }
+const Transform* Skeleton::GetNodeLocalTransforms() const { return m_local_transforms; }
 Transform& Skeleton::GetNodeLocalTransform(unsigned int index) { return m_local_transforms[index]; }
 const Transform& Skeleton::GetNodeLocalTransform(unsigned int index) const { return m_local_transforms[index]; }
+Transform* Skeleton::GetNodeGlobalTransforms() { return m_global_transforms; }
+const Transform* Skeleton::GetNodeGlobalTransforms() const { return m_global_transforms; }
 Transform& Skeleton::GetNodeGlobalTransform(unsigned int index) { return m_global_transforms[index]; }
 const Transform& Skeleton::GetNodeGlobalTransform(unsigned int index) const { return m_global_transforms[index]; }
+EmMatrix* Skeleton::GetNodeGlobalMatrices() { return m_global_matrices; }
+const EmMatrix* Skeleton::GetNodeGlobalMatrices() const { return m_global_matrices; }
 EmMatrix& Skeleton::GetNodeGlobalMatrix(unsigned int index) { return m_global_matrices[index]; }
 const EmMatrix& Skeleton::GetNodeGlobalMatrix(unsigned int index) const { return m_global_matrices[index]; }
+EmMatrix* Skeleton::GetNodeSkinMatrices() { return m_skin_matrices; }
+const EmMatrix* Skeleton::GetNodeSkinMatrices() const { return m_skin_matrices; }
 EmMatrix& Skeleton::GetNodeSkinMatrix(unsigned int index) { return m_skin_matrices[index]; }
 const EmMatrix& Skeleton::GetNodeSkinMatrix(unsigned int index) const { return m_skin_matrices[index]; }
+NodeMapManager& Skeleton::GetNodeMapManager() { return *m_node_map_manager; }
 const NodeMapManager& Skeleton::GetNodeMapManager() const { return *m_node_map_manager; }
+SkeletonSocketManager& Skeleton::GetSocketManager() { return *m_socket_manager; }
 const SkeletonSocketManager& Skeleton::GetSocketManager() const { return *m_socket_manager; }
+NodeHead& Skeleton::GetNodeHead() { return *m_node_map_manager->m_head; }
 const NodeHead& Skeleton::GetNodeHead() const { return *m_node_map_manager->m_head; }
 
 void Skeleton::ResetNodeBindTransforms() {
@@ -490,6 +509,8 @@ __declspec(noinline) void Skeleton::UpdateEffectiveNodes() {
     }
 }
 
+unsigned int Skeleton::GetModelNum() const { return static_cast<unsigned int>(m_models.size()); }
+
 int Skeleton::HasModel(unsigned int slot) const { return m_models.count(slot) != 0; }
 
 Model* Skeleton::GetModel(unsigned int slot) {
@@ -578,13 +599,15 @@ int Skeleton::UnregisterModel(unsigned int slot) {
     return 1;
 }
 
-void Skeleton::SolveNodeGlobalTransforms() {
+__forceinline void Skeleton::SolveMerges() {
     if (!m_core) return;
     const ESK_SOLVER_MERGE* merges = m_core->m_merges;
     if (!merges) return;
     unsigned int count = m_core->m_merge_count;
     for (unsigned int i = 0; i < count; i++) SolveMerge(merges[i]);
 }
+
+void Skeleton::SolveNodeGlobalTransforms() { SolveMerges(); }
 
 static __forceinline __m128 BlendMergeChannel(__m128 first, __m128 second, float weight) {
     return _mm_add_ps(_mm_mul_ps(_mm_sub_ps(second, first), _mm_set1_ps(weight)), first);

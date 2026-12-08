@@ -183,23 +183,40 @@ public:
 class XGCORE_API Skeleton {
 public:
     ~Skeleton();
+    SkeletonCore* GetCore();
+    const SkeletonCore* GetCore() const;
+    unsigned int GetNodeNum() const;
     const Node* GetNodes() const;
     const Node& GetNode(unsigned int index) const;
     const char* GetNodeName(unsigned int index) const;
     int FindNodeIndex(const char* name) const;
+    int GetBaseNodeIndex() const;
     void SetBaseNodeIndex(int index);
+    Transform* GetNodeBindTransforms();
+    const Transform* GetNodeBindTransforms() const;
     Transform& GetNodeBindTransform(unsigned int index);
     const Transform& GetNodeBindTransform(unsigned int index) const;
+    Transform* GetNodeLocalTransforms();
+    const Transform* GetNodeLocalTransforms() const;
     Transform& GetNodeLocalTransform(unsigned int index);
     const Transform& GetNodeLocalTransform(unsigned int index) const;
+    Transform* GetNodeGlobalTransforms();
+    const Transform* GetNodeGlobalTransforms() const;
     Transform& GetNodeGlobalTransform(unsigned int index);
     const Transform& GetNodeGlobalTransform(unsigned int index) const;
+    EmMatrix* GetNodeGlobalMatrices();
+    const EmMatrix* GetNodeGlobalMatrices() const;
     EmMatrix& GetNodeGlobalMatrix(unsigned int index);
     const EmMatrix& GetNodeGlobalMatrix(unsigned int index) const;
+    EmMatrix* GetNodeSkinMatrices();
+    const EmMatrix* GetNodeSkinMatrices() const;
     EmMatrix& GetNodeSkinMatrix(unsigned int index);
     const EmMatrix& GetNodeSkinMatrix(unsigned int index) const;
+    NodeMapManager& GetNodeMapManager();
     const NodeMapManager& GetNodeMapManager() const;
+    SkeletonSocketManager& GetSocketManager();
     const SkeletonSocketManager& GetSocketManager() const;
+    NodeHead& GetNodeHead();
     const NodeHead& GetNodeHead() const;
     void ResetNodeBindTransforms();
     void ResetNodeLocalTransforms();
@@ -208,6 +225,7 @@ public:
     void CalcNodeGlobalTransformsPartial(unsigned int index);
     void CalcNodeGlobalMatrices();
     void CalcNodeSkinMatrices(int all_nodes);
+    unsigned int GetModelNum() const;
     int HasModel(unsigned int slot) const;
     Model* GetModel(unsigned int slot);
     const Model* GetModel(unsigned int slot) const;
@@ -218,6 +236,7 @@ private:
     friend Skeleton* DuplicateSkeleton(Skeleton* skeleton, unsigned int root);
     friend Skeleton* sub_1800af730(SkeletonCore* core);
     explicit Skeleton(SkeletonCore* core);
+    void SolveMerges();
     void SolveMerge(const ESK_SOLVER_MERGE& merge);
     void renderPost(EmDrawContext& context, const EmMatrix& matrix);
     void UpdateEffectiveNodes();
