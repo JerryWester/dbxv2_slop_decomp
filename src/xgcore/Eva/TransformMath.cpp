@@ -1,7 +1,30 @@
 #include "Eva/Skeleton.h"
+#include <cmath>
 
 namespace XG {
 namespace Eva {
+
+void QuatFromEuler(EmQuat* out, float x, float y, float z) {
+    x *= 0.5f;
+    const float sx = std::sin(x);
+    const float cx = std::cos(x);
+    y *= 0.5f;
+    const float sy = std::sin(y);
+    const float cy = std::cos(y);
+    z *= 0.5f;
+    const float sz = std::sin(z);
+    const float cz = std::cos(z);
+
+    const float sxsy = sy * sx;
+    const float cxsy = sy * cx;
+    const float cxcy = cy * cx;
+    const float sxcy = cy * sx;
+    const float qx = sxcy * cz - cxsy * sz;
+    const float qy = cxsy * cz + sxcy * sz;
+    const float qw = sxsy * sz + cxcy * cz;
+    const float qz = cxcy * sz - sxsy * cz;
+    out->v = _mm_setr_ps(qx, qy, qz, qw);
+}
 
 static __forceinline __m128 MultiplyRow(const float* lhs, __m128 x, __m128 y, __m128 z, __m128 w) {
     const __m128 zw = _mm_add_ps(_mm_mul_ps(_mm_set1_ps(lhs[3]), w), _mm_mul_ps(_mm_set1_ps(lhs[2]), z));

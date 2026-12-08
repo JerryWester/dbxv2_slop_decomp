@@ -320,7 +320,7 @@ functions = [
 
 [[unit]]
 name = "Eva/TransformMath"
-functions = ["0x18000f8e0", "0x180010840", "0x1800115e0", "0x1800117c0"]
+functions = ["0x18000f8e0", "0x180010840", "0x1800115e0", "0x1800117c0", "0x180038120"]
 
 [[unit]]
 name = "Eva/EmFrustum"
@@ -436,3 +436,9 @@ functions = [
 [[unit]]
 name = "Eva/SkeletonCoreStore"
 functions = ["0x1800b0850", "0x1800b0970", "0x1800b1bb0"]
+
+[[unit]]
+name = "Eva/SkeletonMotioner"
+functions = [
+  "0x180099760", "0x1800b0750", "0x1800b28e0", "0x1800b2910", "0x1800b2960", "0x1800b2a30",
+]

@@ -1606,7 +1606,7 @@
 0x18003806b 0x85 frag_18003806b kind=frag
 0x1800380f0 0xf frag_1800380f0 kind=frag
 0x1800380ff 0x1b frag_1800380ff kind=frag
-0x180038120 0x132 sub_180038120 kind=func
+0x180038120 0x132 ?QuatFromEuler@Eva@XG@@YAXPEAUEmQuat@12@MMM@Z kind=func
 0x180038260 0x11 ?GetFixFrameCount@EmMotion@Eva@XG@@QEBAIXZ kind=leaf  # exact (export)
 0x180038280 0x28 ?GetFltFrame@EmMotion@Eva@XG@@QEBAMXZ kind=leaf  # exact (export)
 0x1800382b0 0x5 ?GetIntFrame@EmMotion@Eva@XG@@QEBAGXZ kind=leaf  # exact (export)
@@ -6844,10 +6844,10 @@
 0x1801060c8 0x6 sub_1801060c8 kind=leaf
 0x1801060ce 0x6 sub_1801060ce kind=leaf
 0x1801060d4 0x6 sub_1801060d4 kind=leaf
-0x1801060da 0x6 sub_1801060da kind=leaf
+0x1801060da 0x6 cosf kind=leaf  # import thunk
 0x1801060e0 0x6 sub_1801060e0 kind=leaf
 0x1801060e6 0xc sub_1801060e6 kind=leaf
-0x1801060f2 0x6 sub_1801060f2 kind=leaf
+0x1801060f2 0x6 sinf kind=leaf  # import thunk
 0x1801060f8 0x6 sub_1801060f8 kind=leaf
 0x1801060fe 0x22 sub_1801060fe kind=leaf
 0x180106120 0x2 sub_180106120 kind=func
@@ -7384,7 +7384,9 @@
 0x1803573e8 0x0 ??_7VertexShader@GE@XG@@6B@ kind=data  # exact (export)
 0x180357420 0x0 ??_7Surface@GE@XG@@6B@ kind=data  # exact (export)
 0x180357458 0x0 ??_7Texture2D@GE@XG@@6B@ kind=data  # exact (export)
+0x180357944 0x0 __real@3f000000 kind=data
 0x180357964 0x0 __real@3f800000 kind=data
+0x180357b70 0x0 __xmm@3c8efa353c8efa353c8efa353c8efa35 kind=data
 0x1803bd8f0 0x0 ?vZ@EmMathConst@Eva@XG@@2AEBUEmVector@23@EB kind=data  # exact (export)
 0x1803bd8f8 0x0 ?vUp@EmMathConst@Eva@XG@@2AEBUEmVector@23@EB kind=data  # exact (export)
 0x1803bd900 0x0 ?vOne@EmMathConst@Eva@XG@@2AEBUEmVector@23@EB kind=data  # exact (export)
