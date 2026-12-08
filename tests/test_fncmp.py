@@ -84,6 +84,24 @@ class FunctionComparisonTests(unittest.TestCase):
         self.assertFalse(result)
         self.assertIn("99.99%  one_difference", output.getvalue())
 
+    def test_cli_rejects_target_without_functions(self):
+        with TemporaryDirectory() as directory:
+            target = Path(directory) / "target.obj"
+            base = Path(directory) / "base.obj"
+            obj = ObjectFile()
+            obj.write(target)
+            obj.add_section(Section(".text", b"\xc3", "fixture"))
+            obj.write(base)
+
+            result = subprocess.run(
+                [sys.executable, str(TOOLS / "fncmp.py"), str(target), str(base)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+        self.assertEqual(result.returncode, 2)
+        self.assertIn(f"{target}: no function symbols to compare", result.stderr)
+
     def test_cli_rejects_invalid_object_headers(self):
         with TemporaryDirectory() as directory:
             target = Path(directory) / "target.obj"

@@ -168,8 +168,12 @@ def main():
         T, Bf = read_coff(a.target), read_coff(a.base)
     except (OSError, ValueError) as error:
         ap.error(str(error))
+    symbols = a.symbols or [name for name in T if not name.startswith("$")]
+    if not symbols:
+        ap.error(f"{a.target}: no function symbols to compare")
+
     ok = True
-    for name in a.symbols or [n for n in T if not n.startswith("$")]:
+    for name in symbols:
         missing = [side for side, functions in (("target", T), ("base", Bf)) if name not in functions]
         if missing:
             print(f"  ----   {name}  (missing from {' and '.join(missing)})")
