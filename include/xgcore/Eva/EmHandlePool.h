@@ -13,6 +13,7 @@ public:
     void Leave() { LeaveCriticalSection(&m_cs); }
 
 private:
+    friend class EmScopedLock;
     CRITICAL_SECTION m_cs;
 };
 
@@ -20,6 +21,7 @@ private:
 class EmScopedLock {
 public:
     explicit EmScopedLock(CRITICAL_SECTION& cs) : m_cs(&cs) { EnterCriticalSection(m_cs); }
+    explicit EmScopedLock(EmCriticalSection& cs) : EmScopedLock(cs.m_cs) {}
     ~EmScopedLock() { LeaveCriticalSection(m_cs); }
 
 private:

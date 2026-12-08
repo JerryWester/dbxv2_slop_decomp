@@ -372,3 +372,10 @@ functions = ["0x1800106d0", "0x1800a8770", "0x1800ab860", "0x1800aba50", "0x1800
 [[unit]]
 name = "Eva/ModelCoreStore"
 functions = ["0x1800aa660", "0x1800aa780", "0x1800aab00", "0x1800aacf0"]
+
+[[unit]]
+name = "Eva/CoreStores"
+functions = [
+  "0x1800b3410", "0x1800b34a0", "0x1800b3510", "0x1800b35a0", "0x1800b3640",
+  "0x1800b36f0", "0x1800b3760", "0x1800b37e0", "0x1800b3820",
+]
