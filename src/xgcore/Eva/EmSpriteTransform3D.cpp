@@ -5,6 +5,21 @@
 namespace XG {
 namespace Eva {
 
+EmSpriteTransform3D::EmSpriteTransform3D()
+    : m_translate_x(0.0f), m_translate_y(0.0f), m_center_x(0.0f), m_center_y(0.0f),
+      m_rotate(0.0f), m_eye_x(0.0f), m_eye_y(0.0f) {
+    m_axis.Set(0.0f, 1.0f, 0.0f, 1.0f);
+    m_axis_normalize.Set(0.0f, 1.0f, 0.0f, 1.0f);
+    m_fovy = 0.52359879f;
+    m_matrix = EmMathConst::mIdentity;
+}
+
+EmSpriteTransform3D::EmSpriteTransform3D(const EmSpriteTransform3D& other) {
+    *this = other;
+}
+EmSpriteTransform3D& EmSpriteTransform3D::operator=(const EmSpriteTransform3D& other) = default;
+EmSpriteTransform3D::~EmSpriteTransform3D() {}
+
 const EmVector& EmSpriteTransform3D::GetRotateAxisNormalize() const { return m_axis_normalize; }
 
 void EmSpriteTransform3D::SetRotate(float rotate) { m_rotate = rotate; }

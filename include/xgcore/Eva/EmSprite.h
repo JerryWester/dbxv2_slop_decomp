@@ -355,8 +355,13 @@ public:
 // Perspective transform for 2D sprites: translation, a rotation about an
 // arbitrary axis through a centre, and an eye position and field of view.
 // Field names are GUESSES from the setters.
-class XGCORE_API EmSpriteTransform3D {
+class __declspec(align(16)) XGCORE_API EmSpriteTransform3D {
 public:
+    EmSpriteTransform3D();
+    EmSpriteTransform3D(const EmSpriteTransform3D& other);
+    EmSpriteTransform3D& operator=(const EmSpriteTransform3D& other);
+    virtual ~EmSpriteTransform3D();
+
     void SetTranslate(float x, float y);
     void SetTranslate(const EmVector& translate);
     float GetTranslateX() const;
@@ -374,7 +379,6 @@ public:
     float GetFovy() const;
     void Calc();
 
-    unsigned char m_unk00[0x10];
     float m_translate_x;        // 0x10
     float m_translate_y;        // 0x14
     float m_center_x;           // 0x18
@@ -386,6 +390,42 @@ public:
     float m_eye_y;              // 0x48
     float m_fovy;               // 0x4c
     EmMatrix m_matrix;          // 0x50
+};
+
+class XGCORE_API EmSpriteCollision {
+public:
+    enum Type : unsigned int { NONE = 0, RECT = 1, CIRCLE = 2 };
+
+    EmSpriteCollision();
+    EmSpriteCollision(const EmSpriteCollision& other);
+    EmSpriteCollision& operator=(const EmSpriteCollision& other);
+
+    void SetDefaultValue();
+    void SetType(unsigned int type);
+    void SetRect(const EmVector& rect);
+    void SetCircle(float x, float y);
+    void SetRadius(float radius);
+    void SetTranslate(float x, float y);
+    void SetScale(float x, float y);
+    void SetColor(EmColor32& color);
+    int HitTest(float x, float y) const;
+    void Draw(EmDrawContext* context) const;
+
+protected:
+    void drawRect(EmGeDeviceContext* context) const;
+    void drawCircle(EmGeDeviceContext* context) const;
+
+public:
+    EmColor32 m_color;       // 0x00
+    unsigned int m_type;     // 0x04
+    unsigned int m_unk08;    // 0x08
+    EmVector m_rect;         // 0x10, left, top, right, bottom
+    EmVector m_circle;       // 0x20, center x, center y, radius
+    float m_translate_x;     // 0x30
+    float m_translate_y;     // 0x34
+    float m_scale_x;         // 0x38
+    float m_scale_y;         // 0x3c
+    float m_rotate;          // 0x40, degrees
 };
 
 }  // namespace Eva
