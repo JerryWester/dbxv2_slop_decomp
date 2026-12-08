@@ -18,7 +18,8 @@ struct FileRequest {
     const void* methods;
     char pathBuffer[0x100];
     const char* path;
-    unsigned char unknown110[0x8];
+    unsigned char unknown110[0x4];
+    unsigned int priority;
     const void* data;
     unsigned int size;
     unsigned char unknown124[0x4];
@@ -26,7 +27,9 @@ struct FileRequest {
     unsigned char unknown130[0x10];
     int result;
     unsigned int active;
-    unsigned char unknown148[0x20];
+    unsigned char unknown148[0x10];
+    FileRequest* next;
+    FileRequest* previous;
 };
 
 }  // namespace Common
