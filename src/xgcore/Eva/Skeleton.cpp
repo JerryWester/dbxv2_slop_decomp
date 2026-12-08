@@ -2,12 +2,28 @@
 #include "Eva/Skeleton.h"
 #include "Eva/Model.h"
 #include "Eva/ModelGeometry.h"
+#include "Eva/ModelGeometryCore.h"
 #include "Eva/ModelGeometryGroup.h"
+#include "Eva/ModelMeshCore.h"
 #include "Eva/ModelMeshGroup.h"
 
+#include <algorithm>
 #include <cstdint>
 #include <cstring>
+#include <memory>
 #include <new>
+
+struct SkeletonStorage {
+    std::size_t size;
+};
+
+inline void* operator new(std::size_t, SkeletonStorage storage) noexcept {
+    return xgHeapAlloc(storage.size, 16);
+}
+
+inline void operator delete(void* address, SkeletonStorage) noexcept {
+    xgHeapFree(address);
+}
 
 namespace XG {
 namespace Eva {
@@ -15,6 +31,12 @@ namespace Eva {
 Transform* ComposeTransform(Transform* parent, const Transform* local);
 void QuatToMatrix(EmMatrix* out, const EmQuat* rotation);
 EmMatrix* MultiplyMatrix(EmMatrix* dst, const EmMatrix* src);
+
+class SkeletonCoreStore;
+extern SkeletonCoreStore* dat_1805f7f10;
+SkeletonCore* sub_1800b0850(SkeletonCoreStore* store, const ESK_HEADER* header, unsigned int flags);
+void sub_1800b0970(SkeletonCoreStore* store, SkeletonCore* core);
+unsigned long long sub_1800b19f0(const SkeletonCore* core, const SkeletonNodeMap& map);
 
 class SkeletonNodeHead : public NodeHead {
 public:
@@ -48,6 +70,36 @@ unsigned int SkeletonNodeHead::GetAdler32() const { return m_core->m_adler32; }
 
 NodeHead* SkeletonNodeHead::Clone(void* storage) const {
     return storage ? ::new (storage) SkeletonNodeHead(m_core) : nullptr;
+}
+
+SkeletonNodeMap::SkeletonNodeMap(const Node* nodes, unsigned int count, unsigned int root)
+    : m_nodes(nodes), m_count(0), m_storage(nullptr), m_old_to_new(nullptr), m_new_to_old(nullptr) {
+    if (root >= count)
+        return;
+
+    const auto stride = static_cast<std::size_t>(count) + 1;
+    m_storage = static_cast<short*>(xgHeapAlloc(2 * stride * sizeof(short), 16));
+    if (!m_storage)
+        return;
+
+    std::fill_n(m_storage, 2 * stride, static_cast<short>(-1));
+    m_old_to_new = m_storage + 1;
+    m_new_to_old = m_storage + stride + 1;
+    AddSubtree(root);
+}
+
+SkeletonNodeMap::~SkeletonNodeMap() {
+    if (m_storage) {
+        xgHeapFree(m_storage);
+        m_storage = nullptr;
+    }
+}
+
+__declspec(noinline) void SkeletonNodeMap::AddSubtree(int index) {
+    m_old_to_new[index] = static_cast<short>(m_count);
+    m_new_to_old[m_count++] = static_cast<short>(index);
+    for (int child = m_nodes[index].child; child >= 0; child = m_nodes[child].sibling)
+        AddSubtree(child);
 }
 
 // SkeletonSocket
@@ -88,7 +140,155 @@ T* placeArray(std::uintptr_t& address, std::size_t count) {
     address += count * sizeof(T);
     return array;
 }
+
+template<class T, class Base>
+const T* relativeOffset(const Base* base, unsigned int offset) {
+    return offset ? reinterpret_cast<const T*>(reinterpret_cast<const char*>(base) + offset) : nullptr;
+}
+
+struct ESK_SOCKET {
+    Transform bind;
+    unsigned int node_name_offset;
+    unsigned int name_offset;
+};
+
+struct ESK_SOCKET_LIST {
+    unsigned char unk00[0x10];
+    unsigned int count;
+    unsigned int table_offset;
+};
 }  // namespace
+
+__declspec(noinline) unsigned long long sub_1800af670(const SkeletonCore* core) {
+    unsigned long long size = sizeof(Skeleton);
+    if (!core)
+        return size;
+    const auto node_count = core->m_node_count;
+    if (node_count) {
+        const auto transform_bytes = (node_count + 1) * sizeof(Transform);
+        size = ((size + 15) & ~15ULL) + transform_bytes;
+        size = ((size + 15) & ~15ULL) + transform_bytes;
+        size = ((size + 15) & ~15ULL) + transform_bytes;
+        size += (node_count + 1) * sizeof(EmMatrix);
+        if (core->m_offset_matrices)
+            size = ((size + 15) & ~15ULL) + node_count * sizeof(EmMatrix);
+    }
+    size = (size + 15) & ~15ULL;
+    const SkeletonNodeHead head(core);
+    size += sub_1800add10(head);
+    return ((size + 15) & ~15ULL) + sizeof(SkeletonSocketManager);
+}
+
+__declspec(noinline) Skeleton* sub_1800af730(SkeletonCore* core) {
+    return new (SkeletonStorage{static_cast<std::size_t>(sub_1800af670(core))}) Skeleton(core);
+}
+
+Skeleton* CreateSkeleton(const ESK_HEADER* header, unsigned int flags) {
+    if (!header || !dat_1805f7f10)
+        return nullptr;
+    auto* core = sub_1800b0850(dat_1805f7f10, header, flags);
+    if (!core)
+        return nullptr;
+    Skeleton* storage = nullptr;
+    try {
+        storage = sub_1800af730(core);
+    } catch (...) {
+        sub_1800b0970(dat_1805f7f10, core);
+        throw;
+    }
+    if (!storage) {
+        sub_1800b0970(dat_1805f7f10, core);
+        return nullptr;
+    }
+    std::unique_ptr<Skeleton> skeleton(storage);
+
+    if (const auto* extension = relativeOffset<EMD_HEADER>(header, header->model_offset)) {
+        std::unique_ptr<Model> model(CreateModel(extension, flags));
+        if (model && skeleton->RegisterModel(model.get(), 0, 1))
+            model.release();
+    }
+    if (const auto* list = relativeOffset<ESK_SOCKET_LIST>(header, header->sockets_offset)) {
+        const auto* table = relativeOffset<unsigned int>(list, list->table_offset);
+        if (table) {
+            for (unsigned int i = 0; i < list->count; ++i) {
+                const auto* entry = relativeOffset<ESK_SOCKET>(list, table[i]);
+                if (!entry)
+                    continue;
+                const auto* node = relativeOffset<char>(entry, entry->node_name_offset);
+                const auto* name = relativeOffset<char>(entry, entry->name_offset);
+                std::unique_ptr<SkeletonSocket> socket(CreateSkeletonSocket(node, name, entry->bind));
+                if (socket && skeleton->m_socket_manager->AddSocket(socket.get(), 1) >= 0)
+                    socket.release();
+            }
+        }
+    }
+    return skeleton.release();
+}
+
+Skeleton* DuplicateSkeleton(Skeleton* skeleton, unsigned int root) {
+    if (!skeleton || !skeleton->m_core)
+        return nullptr;
+
+    auto* core = skeleton->m_core;
+    std::unique_ptr<Skeleton> duplicate;
+    if (root == 0) {
+        duplicate.reset(sub_1800af730(core));
+        if (!duplicate)
+            return nullptr;
+        ++core->m_ref_count;
+        const auto count = duplicate->m_node_count;
+        if (count) {
+            const auto transform_bytes = count * sizeof(Transform);
+            const auto matrix_bytes = count * sizeof(EmMatrix);
+            std::memcpy(duplicate->m_bind_transforms, skeleton->m_bind_transforms, transform_bytes);
+            std::memcpy(duplicate->m_local_transforms, skeleton->m_local_transforms, transform_bytes);
+            std::memcpy(duplicate->m_global_transforms, skeleton->m_global_transforms, transform_bytes);
+            std::memcpy(duplicate->m_global_matrices, skeleton->m_global_matrices, matrix_bytes);
+            if (duplicate->m_skin_matrices)
+                std::memcpy(duplicate->m_skin_matrices, skeleton->m_skin_matrices, matrix_bytes);
+        }
+    }
+
+    SkeletonNodeMap map(core->m_nodes, core->m_node_count, root ? root : core->m_node_count);
+    if (root != 0) {
+        if (!map.m_new_to_old)
+            return nullptr;
+        const auto bytes = static_cast<std::size_t>(sub_1800b19f0(core, map));
+        std::unique_ptr<SkeletonCore> clone(new (SkeletonStorage{bytes}) SkeletonCore(core, map));
+        if (!clone)
+            return nullptr;
+        duplicate.reset(sub_1800af730(clone.get()));
+        if (!duplicate)
+            return nullptr;
+        clone.release();
+
+        duplicate->m_bind_transforms[0].translate = EmMathConst::vW;
+        duplicate->m_bind_transforms[0].rotate = EmMathConst::vW;
+        duplicate->m_local_transforms[0].translate = EmMathConst::vW;
+        duplicate->m_local_transforms[0].rotate = EmMathConst::vW;
+        for (unsigned int i = 1; i < duplicate->m_node_count; ++i) {
+            const auto old = map.m_new_to_old[i];
+            duplicate->m_bind_transforms[i] = skeleton->m_bind_transforms[old];
+            duplicate->m_local_transforms[i] = skeleton->m_local_transforms[old];
+        }
+        duplicate->CalcNodeGlobalTransforms();
+        duplicate->SolveMerges();
+        duplicate->CalcNodeGlobalMatrices();
+        duplicate->CalcNodeSkinMatrices(1);
+    }
+
+    const auto* sockets = skeleton->m_socket_manager;
+    const auto count = sockets->GetSocketNum();
+    for (unsigned int i = 0; i < count; ++i) {
+        const auto* original = sockets->GetSocket(i);
+        if (root && (!original || map.m_old_to_new[original->m_node_index] < 0))
+            continue;
+        std::unique_ptr<SkeletonSocket> socket(DuplicateSkeletonSocket(original));
+        if (socket && duplicate->m_socket_manager->AddSocket(socket.get(), 1) >= 0)
+            socket.release();
+    }
+    return duplicate.release();
+}
 
 Skeleton::Skeleton(SkeletonCore* core)
     : m_core(core), m_base_node_index(-1), m_node_count(0), m_bind_transforms(nullptr),
@@ -133,6 +333,19 @@ Skeleton::Skeleton(SkeletonCore* core)
     address += sub_1800add10(head);
     address = (address + 15) & ~std::uintptr_t(15);
     m_socket_manager = ::new (reinterpret_cast<void*>(address)) SkeletonSocketManager(this);
+}
+
+Skeleton::~Skeleton() {
+    if (m_socket_manager)
+        m_socket_manager->~SkeletonSocketManager();
+    if (m_node_map_manager)
+        sub_1800a0510(m_node_map_manager);
+    for (const auto& entry : m_models) {
+        if (entry.second.owned)
+            delete entry.second.model;
+    }
+    if (m_core && dat_1805f7f10)
+        sub_1800b0970(dat_1805f7f10, m_core);
 }
 
 const Node* Skeleton::GetNodes() const { return m_core ? m_core->m_nodes : 0; }
@@ -279,6 +492,83 @@ int Skeleton::HasModel(unsigned int slot) const { return m_models.count(slot) !=
 const Model* Skeleton::GetModel(unsigned int slot) const {
     std::map<unsigned int, ModelEntry>::const_iterator it = m_models.find(slot);
     return m_models.end() != it ? it->second.model : 0;
+}
+
+__declspec(noinline) int Skeleton::BindMeshNodes(ModelGeometry* geometry, const ModelBinding& binding) {
+    const std::size_t group_count = geometry->mesh_group_count;
+    for (std::size_t i = 0; i < group_count; ++i) {
+        const auto* group = geometry->mesh_groups[i];
+        if (!group)
+            continue;
+        const std::size_t mesh_count = group->mesh_count;
+        for (std::size_t j = 0; j < mesh_count; ++j) {
+            auto* mesh = group->meshes[j];
+            if (!mesh || !mesh->core)
+                continue;
+            const auto* core = mesh->core;
+            const unsigned int count = core->node_count;
+            for (unsigned int k = 0; k < count; ++k) {
+                const char* name = k < core->node_count ? core->node_names[k] : nullptr;
+                if (name) {
+                    const auto index = binding.core->FindNodeIndex(name);
+                    if (k < mesh->node_count)
+                        mesh->node_indices[k] = index;
+                }
+            }
+        }
+    }
+    return 1;
+}
+
+__declspec(noinline) int Skeleton::BindModel(Model* model, const ModelBinding& binding) {
+    model->m_unk08 = binding.slot;
+    const std::size_t group_count = model->m_group_count;
+    for (std::size_t i = 0; i < group_count; ++i) {
+        const auto* group = model->m_groups[i];
+        if (!group)
+            continue;
+        const std::size_t geometry_count = group->m_geometry_count;
+        for (std::size_t j = 0; j < geometry_count; ++j) {
+            auto* geometry = group->m_geometries[j];
+            if (!geometry)
+                continue;
+            if (geometry->core && geometry->core->m_name)
+                geometry->unk0c = binding.core->FindNodeIndex(geometry->core->m_name);
+            if (!BindMeshNodes(geometry, binding))
+                return 0;
+        }
+    }
+    return 1;
+}
+
+int Skeleton::RegisterModel(Model* model, unsigned int slot, int owned) {
+    if (!model)
+        return 0;
+    for (const auto& entry : m_models) {
+        if (entry.second.model == model)
+            return static_cast<unsigned int>(model->m_unk08) == slot;
+    }
+    UnregisterModel(slot);
+    const auto entry = m_models.emplace(slot, ModelEntry{model, owned}).first;
+    try {
+        BindModel(model, ModelBinding{m_core, slot});
+        UpdateEffectiveNodes();
+    } catch (...) {
+        m_models.erase(entry);
+        throw;
+    }
+    return 1;
+}
+
+int Skeleton::UnregisterModel(unsigned int slot) {
+    const auto entry = m_models.find(slot);
+    if (entry == m_models.end())
+        return 0;
+    if (entry->second.owned)
+        delete entry->second.model;
+    m_models.erase(entry);
+    UpdateEffectiveNodes();
+    return 1;
 }
 
 void Skeleton::SolveMerges() {

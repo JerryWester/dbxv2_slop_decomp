@@ -227,7 +227,8 @@ def cut_function(img, cs, namer, va, size, name):
         for op in ins.operands:
             if op.type == X.X86_OP_IMM and ins.group(X.X86_GRP_BRANCH_RELATIVE) and ins.imm_size == 4:
                 t = op.imm
-                if va <= t < va + size:
+                calls_self = ins.id == X.X86_INS_CALL and t == va
+                if va <= t < va + size and not calls_self:
                     continue          # intra-function branch: keep as bytes
                 sym, add = namer(t)
                 struct.pack_into("<i", data, off + imm_off, add)

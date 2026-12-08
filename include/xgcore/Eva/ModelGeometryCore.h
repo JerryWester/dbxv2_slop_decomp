@@ -17,6 +17,7 @@ struct EMD_MESH_GROUP;
 class ModelGeometry;
 class ModelGeometryGroupCore;
 class ModelMeshGroupCore;
+class Skeleton;
 
 class XGCORE_API ModelGeometryCore {
 public:
@@ -26,6 +27,7 @@ public:
 private:
     friend class ModelGeometry;
     friend class ModelGeometryGroupCore;
+    friend class Skeleton;
     friend unsigned long long sub_1800a9d90(const ModelGeometryCore* core);
     ModelGeometryCore(const EMD_GEOMETRY* geometry, const void* base);
 

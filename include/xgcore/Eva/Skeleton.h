@@ -2,6 +2,7 @@
 #include "XG/Api.h"
 #include "Eva/EmMath.h"
 #include "Eva/NodeMapManager.h"
+#include <atomic>
 #include <map>
 #include <vector>
 
@@ -10,7 +11,19 @@ namespace Eva {
 
 class EmDrawContext;
 class Model;
+class ModelGeometry;
 class ModelGeometryGroup;
+class Skeleton;
+
+struct ESK_HEADER {
+    unsigned char unk00[0x10];
+    unsigned int skeleton_offset;
+    unsigned int model_offset;
+    unsigned int sockets_offset;
+};
+
+XGCORE_API Skeleton* CreateSkeleton(const ESK_HEADER* header, unsigned int flags);
+XGCORE_API Skeleton* DuplicateSkeleton(Skeleton* skeleton, unsigned int root);
 
 // Translation, rotation (quaternion) and scale of one node.
 struct Transform {
@@ -27,12 +40,30 @@ struct Node {
     short unk6;
 };
 
+class SkeletonNodeMap {
+public:
+    SkeletonNodeMap(const Node* nodes, unsigned int count, unsigned int root);
+    ~SkeletonNodeMap();
+    SkeletonNodeMap(const SkeletonNodeMap&) = delete;
+    SkeletonNodeMap& operator=(const SkeletonNodeMap&) = delete;
+
+    const Node* m_nodes;
+    unsigned int m_count;
+    short* m_storage;
+    short* m_old_to_new;
+    short* m_new_to_old;
+
+private:
+    void AddSubtree(int index);
+};
+
 struct ESK_SOLVER_MERGE {
     unsigned char unk00[0x14];
 };
 
 class XGCORE_API SkeletonCore {
 public:
+    ~SkeletonCore();
     const Node& GetNode(unsigned int index) const;
     const char* GetNodeName(unsigned int index) const;
     int FindNodeIndex(const char* name) const;
@@ -42,7 +73,8 @@ public:
     unsigned int GetCRC32() const;
     unsigned int GetAdler32() const;
 
-    unsigned char m_unk00[8];
+    unsigned int m_flags;
+    std::atomic<int> m_ref_count;
     int m_base_node_index;              // 0x08
     unsigned int m_node_count;          // 0x0c
     Node* m_nodes;                      // 0x10
@@ -55,6 +87,10 @@ public:
     void* m_mirror;                     // 0x50
     unsigned int m_crc32;               // 0x58
     unsigned int m_adler32;             // 0x5c
+
+private:
+    friend Skeleton* DuplicateSkeleton(Skeleton*, unsigned int);
+    SkeletonCore(const SkeletonCore* core, const SkeletonNodeMap& map);
 };
 
 class Skeleton;
@@ -122,6 +158,7 @@ public:
 
 class XGCORE_API Skeleton {
 public:
+    ~Skeleton();
     const Node* GetNodes() const;
     const Node& GetNode(unsigned int index) const;
     const char* GetNodeName(unsigned int index) const;
@@ -142,17 +179,27 @@ public:
     void CalcNodeSkinMatrices(int all_nodes);
     int HasModel(unsigned int slot) const;
     const Model* GetModel(unsigned int slot) const;
+    int RegisterModel(Model* model, unsigned int slot, int owned);
+    int UnregisterModel(unsigned int slot);
 
 private:
+    friend Skeleton* DuplicateSkeleton(Skeleton* skeleton, unsigned int root);
+    friend Skeleton* sub_1800af730(SkeletonCore* core);
     explicit Skeleton(SkeletonCore* core);
     void SolveMerges();
     void SolveMerge(const ESK_SOLVER_MERGE& merge);
     void UpdateEffectiveNodes();
     static int MarkEffectiveNodes(const ModelGeometryGroup* group, std::vector<unsigned char>** nodes);
+    struct ModelBinding {
+        const SkeletonCore* core;
+        unsigned int slot;
+    };
+    static int BindModel(Model* model, const ModelBinding& binding);
+    static int BindMeshNodes(ModelGeometry* geometry, const ModelBinding& binding);
 
 public:
     SkeletonCore* m_core;                      // 0x00
-    // Models attached by slot. GUESS: owned says whether the skeleton deletes it.
+    // Models attached by slot.
     struct ModelEntry {
         Model* model;
         int owned;
