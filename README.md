@@ -22,7 +22,7 @@ CRT are not counted). Regenerate with `python tools/progress.py --write` after
 |---|---:|---:|---:|
 | `DBXV2` | 86 / 32727 | 0.26% | 0.06% |
 | `render_pass_x64` | 1001 / 2102 | 47.62% | 23.46% |
-| `xgcore` | 1633 / 5096 | 32.04% | 9.11% |
+| `xgcore` | 1634 / 5097 | 32.06% | 9.13% |
 <!-- progress:end -->
 
 ## Setup

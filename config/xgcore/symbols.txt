@@ -4377,6 +4377,7 @@
 0x1800a0ba0 0x5 ?CreateAnimationSequencer@Eva@XG@@YAPEAVAnimationSequencer@12@PEBUEAN_HEADER@12@@Z kind=leaf  # exact (export)
 0x1800a0bb0 0x161 sub_1800a0bb0 kind=func
 0x1800a0d20 0xbb sub_1800a0d20 kind=func
+0x1800a0de0 0xb ??1NodeHead@Eva@XG@@QEAA@XZ kind=leaf  # resets NodeHead vtable; cleanup callee in MaterialManager/Motioner (#258)
 0x1800a0ef0 0x9c ??0AnimationSequencer@Eva@XG@@IEAA@PEBUEAN_HEADER@12@@Z kind=func  # exact
 0x1800a0f90 0x30 ?GetAnimationName@AnimationSequencer@Eva@XG@@QEBAPEBDI@Z kind=leaf  # exact (export)
 0x1800a0fc0 0x36 ?GetAnimationFrameNum@AnimationSequencer@Eva@XG@@QEBAII@Z kind=leaf  # exact (export)
@@ -7346,6 +7347,7 @@
 0x180350068 0x0 ??_7IEmZip@Eva@XG@@6B@ kind=data  # exact (export)
 0x180350180 0x0 ??_7Animation@Eva@XG@@6B@ kind=data  # exact (export)
 0x180350188 0x0 ?k_invalid_id@AnimationSequencer@Eva@XG@@2IB kind=data  # exact (export)
+0x1803501f8 0x0 ??_7NodeHead@Eva@XG@@6B@ kind=data  # identified by destructor and node-head virtual interface (#258)
 0x180350258 0x0 ??_7AnimationSequencer@Eva@XG@@6B@ kind=data  # exact (export)
 0x180350260 0x0 ??_7MaterialNodeHead@Eva@XG@@6B@ kind=data
 0x1803502c8 0x0 ??_7MaterialMotionNodeHead@Eva@XG@@6B@ kind=data

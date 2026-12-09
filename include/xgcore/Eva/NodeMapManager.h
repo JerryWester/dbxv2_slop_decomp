@@ -22,7 +22,7 @@ public:
     virtual unsigned long long GetSize() const = 0;
     virtual NodeHead* Clone(void* storage) const = 0;
     virtual void Release() { this->~NodeHead(); }
-    virtual ~NodeHead() = default;
+    virtual ~NodeHead() {}
 };
 
 class INodeMap {
