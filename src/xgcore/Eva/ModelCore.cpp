@@ -36,10 +36,10 @@ ModelCore::ModelCore(const EMD_HEADER* header, unsigned int options)
     for (unsigned int i = 0; i < group_count; ++i) {
         const auto* group = groupEntry<EMD_GEOMETRY_GROUP>(header, i, header->group_table_offset);
         if (group) {
-            storage = reinterpret_cast<char*>((reinterpret_cast<std::uintptr_t>(storage) + 15)
+            auto* aligned = reinterpret_cast<char*>((reinterpret_cast<std::uintptr_t>(storage) + 15)
                                                & ~std::uintptr_t(15));
-            groups[i] = ::new (storage) ModelGeometryGroupCore(group, header);
-            storage += sub_1800aaec0(group, header);
+            groups[i] = ::new (aligned) ModelGeometryGroupCore(group, header);
+            storage = aligned + sub_1800aaec0(group, header);
         } else {
             groups[i] = nullptr;
         }
