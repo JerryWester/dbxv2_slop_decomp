@@ -1627,9 +1627,9 @@
 0x180038780 0x4b ??2EmNodeMapManager@Eva@XG@@KAPEAX_KPEBDH1PEBUEMO_NODE_HEAD@12@@Z kind=func  # exact
 0x1800387d0 0x19 ?CalcHeapSize@EmNodeMapManager@Eva@XG@@SA_KPEBUEMO_NODE_HEAD@23@@Z kind=leaf  # exact (export)
 0x1800387f0 0x81 ?Instantiate@EmNodeMapManager@Eva@XG@@SAPEAV123@PEBDH0PEBUEMO_NODE_HEAD@23@PEAX@Z kind=func  # exact
-0x180038880 0xbd ??_GEmNodeMapManager@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
+0x180038880 0xbd ??_EEmNodeMapManager@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
 0x180038940 0x1b ?IsFit@EmNodeNameMap@Eva@XG@@QEBAHPEBUEMO_NODE_HEAD@23@@Z kind=leaf  # exact (export)
-0x180038960 0x7b ??_GEmNodeThruMap@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
+0x180038960 0x7b ??_EEmNodeThruMap@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1800389e0 0x3 ?Map@EmNodeThruMap@Eva@XG@@UEBAHH@Z kind=leaf  # exact (export)
 0x1800389f0 0x6 ?GetPlayerNum@IEmMovie@Eva@XG@@UEBAIXZ kind=leaf  # exact
 0x180038a00 0xe ??0EmNodeThruMap@Eva@XG@@QEAA@XZ kind=leaf  # exact (export)

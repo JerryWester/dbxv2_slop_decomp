@@ -11,7 +11,7 @@ namespace Eva {
 EmNodeThruMap EmNodeMapManager::s_ThruMap;
 
 EmNodeThruMap::EmNodeThruMap() {}
-EmNodeThruMap::~EmNodeThruMap() {}
+inline EmNodeThruMap::~EmNodeThruMap() {}
 int EmNodeThruMap::Map(int index) const { return index; }
 
 EmNodeMapManager::EmNodeMapManager(const EMO_NODE_HEAD* head, int use_heap)
@@ -25,7 +25,7 @@ EmNodeMapManager::EmNodeMapManager(const EMO_NODE_HEAD* head, int use_heap)
     }
 }
 
-EmNodeMapManager::~EmNodeMapManager() {
+inline EmNodeMapManager::~EmNodeMapManager() {
     for (int i = 0; i < SlotCount; ++i) {
         auto& map = m_maps[i];
         if (map) {
