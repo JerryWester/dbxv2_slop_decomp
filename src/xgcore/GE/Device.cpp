@@ -452,7 +452,7 @@ void DeviceBase::SetConstantBuffer(ShaderStage stage, unsigned int slot, Constan
 }
 
 void DeviceBase::SetConstantBufferRawData(ShaderStage stage, unsigned int slot, const void* data, unsigned int size) {
-    if (stage != STAGE_COMPUTE || slot >= 14 || !data || size == 0) return;
+    if (stage != STAGE_COMPUTE || slot >= 14 || !data || size <= 0) return;
     unsigned long long* cmd = m_command_list->Allocate(5, 8);
     cmd[0] = (CMD_CONSTANT_BUFFER_RAW_DATA << 16) | 5;
     cmd[1] = stageArg(stage);

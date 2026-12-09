@@ -178,3 +178,19 @@ behavior = "Start, reset, pause-aware update, elapsed and bounded remaining-fram
 elapsed_hours = 0.045
 iterations = 4
 discoveries = ["GetRemaining tests duration again on the not-started path; IsFinished combines the started check with zero remaining time.", "Two remaining query functions now exactly match 67 target bytes.", "A rebuilt local harness agrees with 16,384 controlled retail steps per timer and singleton registration/release; behavioral agreement does not certify registration's code match."]
+
+[[unit]]
+module = "xgcore"
+name = "GE/Device"
+band = 3
+reason = "Issue #187: ready queue rank 1, effort 4.39, medium confidence. The unsigned size <= 0 guard reproduces the sole remaining branch difference in SetConstantBufferRawData with v140; all 79 listed functions match."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Reviewed the pending raw constant-buffer encoder: compute stage 5, slots below 14, nonnull data and positive size, command-list pointer at 0x10, virtual Allocate slot 4 with five qwords aligned to eight bytes, and command id 0x37. Exact comparison preserves the other 78 listed functions and their existing layouts."
+scope_functions = ["0x180095840", "0x1800958b0", "0x1800e58f0", "0x1800e5900", "0x1800e5910", "0x1800e5950", "0x1800e5990", "0x1800e59a0", "0x1800e59c0", "0x1800e59e0", "0x1800e5a00", "0x1800e5a20", "0x1800e5a60", "0x1800e5a80", "0x1800e5ae0", "0x1800e5b30", "0x1800e5b70", "0x1800e5ba0", "0x1800e5da0", "0x1800e5df0", "0x1800e5e40", "0x1800e5eb0", "0x1800e5f20", "0x1800e6020", "0x1800e6060", "0x1800e6090", "0x1800e60c0", "0x1800e60f0", "0x1800e6120", "0x1800e6160", "0x1800e6190", "0x1800e61e0", "0x1800e6210", "0x1800e6260", "0x1800e6290", "0x1800e62c0", "0x1800e6320", "0x1800e6360", "0x1800e63d0", "0x1800e6400", "0x1800e6450", "0x1800e64b0", "0x1800e6510", "0x1800e6580", "0x1800e65e0", "0x1800e6640", "0x1800e66b0", "0x1800e6700", "0x1800e6750", "0x1800e67c0", "0x1800e6800", "0x1800e6840", "0x1800e6880", "0x1800e68c0", "0x1800e69a0", "0x1800e6b30", "0x1800e6c20", "0x1800e6c90", "0x1800e6d00", "0x1800e6d60", "0x1800e6dc0", "0x1800e6e20", "0x1800e6e80", "0x1800e6f90", "0x1800e7050", "0x1800e7090", "0x1800e70c0", "0x1800e7130", "0x1800e71a0", "0x1800e71e0", "0x1800e7210", "0x1800e7250", "0x1800e7290", "0x1800e72f0", "0x1800e7340", "0x1800e7390", "0x1800e73f0", "0x1800e7450", "0x1800e74c0"]
+class_recovery = "partial"
+recovery_notes = "Completion covers only the listed command-encoding methods. Device creation/release and additional named encoders remain outside this manifest; raw platform objects, command execution and broader resource lifetime are not fully recovered."
+behavior = "Record render/compute state, draw/dispatch and resource-binding commands; reject raw constant-buffer data outside compute stage, valid slots, nonnull data and positive sizes."
+elapsed_hours = 0.015
+iterations = 1
+discoveries = ["For this v140 build, spelling the unsigned size check as <= 0 retains the target's jbe branch; == 0 emits je despite equivalent input behavior.", "The final 108-byte encoder match preserves all 78 earlier matches."]
