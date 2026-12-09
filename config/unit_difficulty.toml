@@ -403,3 +403,17 @@ behavior = "Maintain registered application listeners, gate registration with a 
 elapsed_hours = 0.024
 iterations = 0
 discoveries = ["AddEvent's allocator-helper call receives an unadjusted object pointer in the target; the baseline passes the embedded-list pointer. An unused-receiver/LTCG explanation needs further evidence.", "RemoveAllEvent agrees through listener destruction and list unlinking, then differs at the shared node-deallocation call boundary already documented in #193.", "No STL internals, source declarations, calling conventions or compiler flags were changed; all existing object hashes are preserved."]
+
+[[unit]]
+module = "xgcore"
+name = "Eva/EmMaterialContainer"
+band = 3
+reason = "Issue #204: ready queue rank 1, effort 7.47, medium confidence. Separating the technique-name-map lookup recovers CopyMaterial's target query setup and register saves, but neither pending function is yet an exact match. All sixteen prior matches are preserved."
+blockers = ["IsValidVertexFormat needs the target signed 32-bit bound and separate 64-bit lookup cursor; current v140 loop lowering differs (issue #204).", "CopyMaterial needs the target redundant signed bounds check after technique editing; the baseline removes it even after the query setup is recovered (issue #204)."]
+deferred_reason = "Released with a source-order improvement in CopyMaterial and 16/18 full matches. Loop-counter and checked-lookup forms did not resolve the remaining differences; no compiler or ABI cause is established."
+class_recovery = "partial"
+recovery_notes = "Listed resource/refcount and access/edit wrappers mostly match. Vertex-format validation and bulk copying remain unmatched, while container construction/loading, callback ownership and opaque Impl state remain outside the listed scope."
+behavior = "Manage material references/resources, find and edit material techniques, validate required vertex flags and copy materials with optional technique-key lookup."
+elapsed_hours = 0.097
+iterations = 4
+discoveries = ["Fetching the name-map singleton before building query arguments removes extra saved registers and reproduces the target query setup; CopyMaterial moves from 310 to 290 bytes against a 294-byte target.", "All call identities in CopyMaterial agree with the target; the final copy call is still four bytes earlier because a redundant signed bounds check is omitted.", "The sixteen previously matched functions retain identical raw bytes and relocation identities; only the two pending functions are assessed as incomplete.", "Unsigned/wide loop counters and ordinary checked-lookup helpers did not reproduce the target validation loop or retained bounds check; those experiments were discarded."]

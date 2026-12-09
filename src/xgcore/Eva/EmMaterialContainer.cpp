@@ -125,7 +125,8 @@ void EmMaterialContainer::CopyMaterial(const EmMaterial* material) {
     if (material->m_tech_config.has_key) {
         const void* key = nullptr;
         unsigned int size = 0;
-        if (!EmTechniqueNameMap::GetInstance()->QueryKeyData(
+        const auto* name_map = EmTechniqueNameMap::GetInstance();
+        if (!name_map->QueryKeyData(
                 &key, &size, material->m_tech_config.key_id, material->m_tech_name,
                 reinterpret_cast<const std::array<unsigned char, 16>*>(material->m_tech_config.hash)))
             return;
