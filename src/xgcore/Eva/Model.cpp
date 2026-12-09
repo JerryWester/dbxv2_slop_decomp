@@ -145,7 +145,7 @@ __declspec(noinline) void Model::UnassignMaterial() {
             EmMaterialContainer::Impl::Release(materials->container);
             materials->container = nullptr;
         }
-        xgHeapFree(materials);
+        ::operator delete(materials);
         m_materials = nullptr;
     }
 }
@@ -170,25 +170,25 @@ void Model::UnassignTexture() {
 }
 
 Model* DuplicateModel(Model* model) {
-    if (!model)
-        return nullptr;
-    ModelCore* core = model->m_core;
-    if (!core)
-        return nullptr;
-    Model* copy = sub_1800a99b0(core);
-    if (!copy)
-        return nullptr;
-
-    _InterlockedIncrement(&core->ref_count);
-    const unsigned int group_count = copy->m_group_count;
-    for (unsigned int i = 0; i < group_count; ++i) {
-        auto* target = i < copy->m_group_count ? copy->m_groups[i] : nullptr;
-        const auto* source = i < model->m_group_count ? model->m_groups[i] : nullptr;
-        if (target && source)
-            target->unk18 = source->unk18;
+    Model* copy = nullptr;
+    if (model) {
+        ModelCore* core = model->m_core;
+        if (core) {
+            copy = sub_1800a99b0(core);
+            if (copy) {
+                _InterlockedIncrement(&core->ref_count);
+                const unsigned int group_count = copy->m_group_count;
+                for (unsigned int i = 0; i < group_count; ++i) {
+                    auto* target = i < copy->m_group_count ? copy->m_groups[i] : nullptr;
+                    const auto* source = i < model->m_group_count ? model->m_groups[i] : nullptr;
+                    if (target && source)
+                        target->unk18 = source->unk18;
+                }
+                copy->AssignMaterial(model->m_materials ? model->m_materials->container : nullptr, 0);
+                copy->AssignTexture(model->m_textures, 0);
+            }
+        }
     }
-    copy->AssignMaterial(model->m_materials ? model->m_materials->container : nullptr, 0);
-    copy->AssignTexture(model->m_textures, 0);
     return copy;
 }
 
