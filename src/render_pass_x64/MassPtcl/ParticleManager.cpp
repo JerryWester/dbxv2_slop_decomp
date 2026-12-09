@@ -1,6 +1,7 @@
 // XG::MassPtcl::ParticleManager and ParticleEmitter.
 #include "MassPtcl/ParticleManager.h"
 #include "XG/Heap.h"
+#include <xmmintrin.h>
 
 namespace XG {
 namespace MassPtcl {
@@ -17,14 +18,12 @@ ParticleEmitter::ParticleEmitter(unsigned int seed)
       m_emission_num(0),
       m_emission_seed(0),
       m_emission_num_per_sec(0.0f) {
-    const Vector4 origin = {0.0f, 0.0f, 0.0f, 1.0f};
-    const Vector4 zero = {0.0f, 0.0f, 0.0f, 0.0f};
-    m_base_position = origin;
-    m_emission_position = origin;
+    _mm_storeu_ps(&m_base_position.x, _mm_set_ps(1.0f, 0.0f, 0.0f, 0.0f));
+    _mm_storeu_ps(&m_emission_position.x, _mm_set_ps(1.0f, 0.0f, 0.0f, 0.0f));
     m_emission_radius = 0.0f;
-    m_emission_area = zero;
+    _mm_storeu_ps(&m_emission_area.x, _mm_setzero_ps());
     m_emission_dir_range = 0.0f;
-    m_initial_velocity = zero;
+    _mm_storeu_ps(&m_initial_velocity.x, _mm_setzero_ps());
     m_lifetime_sec = 0.0f;
     m_color = Eva::EmColor32(0xffffffff);
     m_glare_color_coeff = 0.0f;
@@ -234,14 +233,14 @@ void ParticleManager::ClearParam() {
     m_flow_velocity = 0.0f;
     m_flow_attenuation_start = 0.0f;
     m_flow_attenuation_end = 0.0f;
-    m_gravity = zero;
-    m_curl_scale = one;
-    m_curl_offset = zero;
+    _mm_storeu_ps(&m_gravity.x, _mm_loadu_ps(&zero.x));
+    _mm_storeu_ps(&m_curl_scale.x, _mm_loadu_ps(&one.x));
+    _mm_storeu_ps(&m_curl_offset.x, _mm_loadu_ps(&zero.x));
     m_curl_octaves = 0;
     m_curl_wavelength = 0;
     m_curl_persistence = 0.0f;
-    m_render_param_vs[0] = zero;
-    m_render_param_vs[1] = zero;
+    _mm_storeu_ps(&m_render_param_vs[0].x, _mm_loadu_ps(&zero.x));
+    _mm_storeu_ps(&m_render_param_vs[1].x, _mm_loadu_ps(&zero.x));
 }
 
 float ParticleManager::GetElapsedTime() const {
