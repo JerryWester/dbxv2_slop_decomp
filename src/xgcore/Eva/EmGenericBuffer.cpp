@@ -26,6 +26,8 @@ static inline void pushClearCommand(EmDrawContext* context, unsigned int id, GE:
     memcpy(&cmd[3], values, 16);
 }
 
+GE::GenericBuffer* EmGenericBuffer::GetBufferPointer() { return m_buffer; }
+
 unsigned int EmGenericBuffer::GetByteSize() const {
     if (!m_buffer) return 0;
     return m_buffer->m_desc->size;
@@ -126,6 +128,10 @@ void EmGenericBufferMemoryPool::Release() {
     m_pool.Clear();
 }
 
+EmGenericBuffer* EmGenericBufferMemoryPool::GetGenericBuffer(unsigned int handle) {
+    return m_pool.Find(handle);
+}
+
 void EmGenericBufferMemoryPool::ClearRWGenericBufferUint(EmDrawContext* context, unsigned int handle,
                                                          GE::GenericBufferType type, const unsigned int values[4]) {
     m_pool.Find(handle)->ClearRWGenericBufferUint(context, type, values);
@@ -151,6 +157,13 @@ void EmGenericBufferMemoryPool::SetRWGenericBuffer(EmDrawContext* context, GE::S
                                                    GE::GenericBufferType type, unsigned int handle,
                                                    unsigned int initial_count) {
     m_pool.Find(handle)->SetRWGenericBuffer(context, stage, slot, type, initial_count);
+}
+
+unsigned int EmGenericBufferMemoryPool::GetByteSize() {
+    unsigned int size = 0;
+    for (EmGenericBuffer* buffer = m_pool.GetFirst(); buffer; buffer = m_pool.GetNext())
+        size += buffer->GetByteSize();
+    return size;
 }
 
 }  // namespace Eva
