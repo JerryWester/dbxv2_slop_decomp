@@ -31,11 +31,10 @@ int SkeletonAnimator::Visit(Skeleton* skeleton) {
             const auto mask = flags[node];
             const auto* value = &values[node];
             const auto* fallback = &bind[i];
-            local->translate = (mask & 1 ? value : fallback)->translate;
-            local->rotate = (mask & 2 ? value : fallback)->rotate;
-            local->scale = (mask & 4 ? value : fallback)->scale;
+            local[i].translate = (mask & 1 ? value : fallback)->translate;
+            local[i].rotate = (mask & 2 ? value : fallback)->rotate;
+            local[i].scale = (mask & 4 ? value : fallback)->scale;
         }
-        ++local;
     }
     return 0;
 }
@@ -87,8 +86,8 @@ int SkeletonMotioner::Visit(Skeleton* skeleton) {
 }
 
 __declspec(noinline) void SkeletonMotioner::CalcNodeTransform(int index) {
-    const SkeletonMotionValue* value = nullptr;
     unsigned int flags = 0;
+    const SkeletonMotionValue* value = nullptr;
     if (m_values) {
         const int node = m_node_map->Map(index);
         if (node >= 0) {
@@ -100,7 +99,8 @@ __declspec(noinline) void SkeletonMotioner::CalcNodeTransform(int index) {
 
     const auto& bind = m_bind[index];
     auto& local = m_local[index];
-    local.translate = flags & 0x10001 ? value->transform.translate : bind.translate;
+    if (flags & 0x10001) local.translate = value->transform.translate;
+    else local.translate = bind.translate;
     if (flags & 0x20002) {
         constexpr float radians_per_degree = 3.14159265358979323846f / 180.0f;
         const auto radians = _mm_mul_ps(_mm_set1_ps(radians_per_degree), value->transform.rotate.v);
@@ -111,7 +111,8 @@ __declspec(noinline) void SkeletonMotioner::CalcNodeTransform(int index) {
     } else {
         local.rotate = bind.rotate;
     }
-    local.scale = flags & 0x40004 ? value->transform.scale : bind.scale;
+    if (flags & 0x40004) local.scale = value->transform.scale;
+    else local.scale = bind.scale;
 }
 
 }  // namespace Eva
