@@ -210,3 +210,17 @@ behavior = "Forward filesystem initialization/finalization, info queries and Loa
 elapsed_hours = 0.017
 iterations = 1
 discoveries = ["An inline helper taking capabilities before the implementation pointer reproduces the final argument-move order without changing the ABI or compiler flags.", "The remaining thirty-byte wrapper now matches, preserving all seventeen previous matches."]
+
+[[unit]]
+module = "xgcore"
+name = "Afx/InputCodecBasic"
+band = 5
+reason = "Issue #189: selected at ready queue rank 1, band 3, effort 4.72, medium confidence. The remaining shared deleting destructor has the heap-receiver load limitation already documented in include/xgcore/XG/Heap.h and issue #113; raised to the compiler-barrier band after inspection."
+blockers = ["The shared deleting destructor requires heap/LTCG calling-context work: standalone v140 emits a seven-byte g_heap receiver load absent from the target (include/xgcore/XG/Heap.h; issues #113 and #189)."]
+deferred_reason = "Released after confirming the existing documented matching limit. Preserve the conventional heap call and compiler flags until the shared optimization/calling context is recovered."
+class_recovery = "partial"
+recovery_notes = "The two basic record formats' listed capture, lookup and load methods match. The shared deleting destructor does not; broader recorder integration and lifetime are not fully recovered."
+behavior = "Record and retrieve fixed-width four-byte and three-byte input samples, and initialize/load the caller-provided buffers. No additional function matched in this attempt."
+elapsed_hours = 0.012
+iterations = 0
+discoveries = ["Eight of nine listed functions already match (402 bytes); the sole remaining destructor differs by the g_heap receiver load.", "The same source/toolchain limitation was documented by claim #113 but had not been reflected in the blocked queue; no source experiment was needed to reconfirm it."]
