@@ -8,6 +8,13 @@ namespace Eva {
 Transform* ComposeTransform(Transform* parent, const Transform* local);  // sub_180010840
 void QuatToMatrix(EmMatrix* out, const EmQuat* rotation);                  // sub_1800117c0
 
+namespace {
+template <class Vector>
+__declspec(noinline) void AppendSocketEntry(Vector& entries, const typename Vector::value_type& entry) {
+    entries.push_back(entry);
+}
+}  // namespace
+
 SkeletonSocketManager::SkeletonSocketManager(const Skeleton* skeleton) : m_skeleton(skeleton) {}
 
 SkeletonSocketManager::~SkeletonSocketManager() {
@@ -36,7 +43,7 @@ int SkeletonSocketManager::AddSocket(SkeletonSocket* socket, int owned) {
     int index = static_cast<int>(m_sockets.size());
     socket->m_index = index;
     const Entry entry{socket, owned};
-    m_sockets.push_back(entry);
+    AppendSocketEntry(m_sockets, entry);
     return index;
 }
 
