@@ -389,3 +389,17 @@ behavior = "Manage character-file paths and requests, inspect loaded handles, re
 elapsed_hours = 0.122
 iterations = 5
 discoveries = ["An extern-template declaration for the vector destructor preserves the target's tail call and all fifteen earlier functions' raw bytes and relocations.", "Defining the explicit instantiation later in this same TU allows v141 to inline it again; the target uses the separate instantiation boundary.", "A rebuilt local harness agrees with 1,024 accessor/FPF configurations and 128 mocked retail lifecycle/filesystem scenarios; its compiler-owned vector instantiation is supplied separately.", "Reset's sole remaining difference exchanges equivalent base/index fields in one handle-clear addressing byte; the source is unchanged."]
+
+[[unit]]
+module = "xgcore"
+name = "Afx/AppEvent"
+band = 5
+reason = "Issue #203: selected at ready queue rank 1, band 3, effort 7.44, medium confidence. The two remaining STL call-context differences require compiler/inlining investigation, so this is now in the compiler-barrier band."
+blockers = ["AddEvent needs the target allocator-helper receiver context: the target retains the AppEvent pointer while standalone v140 adjusts to the embedded list before _Buynode (issue #203).", "RemoveAllEvent retains an out-of-line node-deallocation helper in the target, while v140 folds it to plain operator delete; this is the same boundary seen in #193 (issue #203)."]
+deferred_reason = "Released after identifying existing call-context limits; no source experiment or workaround was introduced. Resolve unused-receiver/inlining evidence through a separate investigation, preserving the actual STL implementation and compiler flags."
+class_recovery = "partial"
+recovery_notes = "Listed event dispatchers and lock/removal wrappers mostly match. Addition and bulk removal remain unmatched; listener ownership, AppEvent construction/destruction and broader application lifecycle remain outside the listed scope."
+behavior = "Maintain registered application listeners, gate registration with a lock, dispatch forward/reverse lifecycle events, stop error-returning dispatch at the first failure and remove owned listeners. No additional function matched in this inspection."
+elapsed_hours = 0.024
+iterations = 0
+discoveries = ["AddEvent's allocator-helper call receives an unadjusted object pointer in the target; the baseline passes the embedded-list pointer. An unused-receiver/LTCG explanation needs further evidence.", "RemoveAllEvent agrees through listener destruction and list unlinking, then differs at the shared node-deallocation call boundary already documented in #193.", "No STL internals, source declarations, calling conventions or compiler flags were changed; all existing object hashes are preserved."]
