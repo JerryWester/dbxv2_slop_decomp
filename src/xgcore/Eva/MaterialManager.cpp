@@ -28,6 +28,10 @@ namespace Eva {
 class MaterialNodeHead : public NodeHead {
 public:
     explicit MaterialNodeHead(EmMaterialContainer* container) : m_container(container) {}
+    virtual ~MaterialNodeHead() = default;
+    // The caller owns this placement storage.
+    static void operator delete(void*) {}
+    void Release() override { delete this; }
 
     unsigned int GetNodeNum() const override;
     const char* GetNodeName(unsigned int index) const override;

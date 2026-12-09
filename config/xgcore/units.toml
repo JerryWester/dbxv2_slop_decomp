@@ -436,6 +436,7 @@ functions = [
 [[unit]]
 name = "Eva/MaterialManager"
 functions = [
+  "0x1800a0eb0", "0x1800a0ee0",
   "0x1800a8ca0", "0x1800a8cc0", "0x1800a8cf0", "0x1800a8df0", "0x1800a8e00",
   "0x1800a8e40", "0x1800a8e50", "0x1800a8e70", "0x1800a90b0", "0x1800a90f0",
   "0x1800a91b0", "0x1800a91c0", "0x1800a91e0", "0x1800a91f0", "0x1800a9200",

@@ -10,6 +10,10 @@ struct EMO_NODE_HEAD;
 class MaterialMotionNodeHead : public NodeHead {
 public:
     explicit MaterialMotionNodeHead(const EMO_NODE_HEAD* head) : m_head(head) {}
+    virtual ~MaterialMotionNodeHead() = default;
+    // The caller owns this placement storage.
+    static void operator delete(void*) {}
+    void Release() override { delete this; }
 
     unsigned int GetNodeNum() const override;
     const char* GetNodeName(unsigned int index) const override;

@@ -4378,6 +4378,8 @@
 0x1800a0bb0 0x161 sub_1800a0bb0 kind=func
 0x1800a0d20 0xbb sub_1800a0d20 kind=func
 0x1800a0de0 0xb ??1NodeHead@Eva@XG@@QEAA@XZ kind=leaf  # resets NodeHead vtable; cleanup callee in MaterialManager/Motioner (#258)
+0x1800a0eb0 0x12 ?Release@MaterialNodeHead@Eva@XG@@UEAAXXZ kind=leaf  # folded material/motion head release: delete without freeing storage (#259)
+0x1800a0ee0 0xe ??_GMaterialNodeHead@Eva@XG@@UEAAPEAXI@Z kind=leaf  # folded material/motion head deleting destructor; class delete is a no-op (#259)
 0x1800a0ef0 0x9c ??0AnimationSequencer@Eva@XG@@IEAA@PEBUEAN_HEADER@12@@Z kind=func  # exact
 0x1800a0f90 0x30 ?GetAnimationName@AnimationSequencer@Eva@XG@@QEBAPEBDI@Z kind=leaf  # exact (export)
 0x1800a0fc0 0x36 ?GetAnimationFrameNum@AnimationSequencer@Eva@XG@@QEBAII@Z kind=leaf  # exact (export)
