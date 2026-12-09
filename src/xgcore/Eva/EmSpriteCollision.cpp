@@ -61,32 +61,32 @@ void EmSpriteCollision::SetScale(float x, float y) {
 
 int EmSpriteCollision::HitTest(float x, float y) const {
     const auto type = m_type;
-    if (type == NONE)
-        return 0;
-
-    x -= m_translate_x;
-    y -= m_translate_y;
-    const float angle = m_rotate * -radians_per_degree;
-    const float sine = sinf(angle);
-    const float cosine = cosf(angle);
-    const float local_x = (x * cosine - y * sine) / m_scale_x;
-    const float local_y = (x * sine + y * cosine) / m_scale_y;
-    switch (type) {
-    case RECT:
-        if (!(local_x >= m_rect.x) || local_x > m_rect.z ||
-            !(local_y >= m_rect.y) || local_y > m_rect.w)
-            return 0;
-        return 1;
-    case CIRCLE: {
-        const float dx = local_x - m_circle.x;
-        const float dy = local_y - m_circle.y;
-        if (dy * dy + dx * dx > m_circle.z * m_circle.z)
-            return 0;
-        return 1;
+    if (type != NONE) {
+        x -= m_translate_x;
+        y -= m_translate_y;
+        const float angle = m_rotate * -radians_per_degree;
+        const float sine = sinf(angle);
+        const float cosine = cosf(angle);
+        const float local_y = (sine * x + cosine * y) / m_scale_y;
+        const float local_x = (cosine * x - sine * y) / m_scale_x;
+        switch (type) {
+        case RECT:
+            if (!(local_x >= m_rect.x) || local_x > m_rect.z ||
+                !(local_y >= m_rect.y) || local_y > m_rect.w)
+                break;
+            return 1;
+        case CIRCLE: {
+            const float dx = local_x - m_circle.x;
+            const float dy = local_y - m_circle.y;
+            if (dy * dy + dx * dx > m_circle.z * m_circle.z)
+                break;
+            return 1;
+        }
+        default:
+            break;
+        }
     }
-    default:
-        return 0;
-    }
+    return 0;
 }
 
 void EmSpriteCollision::Draw(EmDrawContext* context) const {
