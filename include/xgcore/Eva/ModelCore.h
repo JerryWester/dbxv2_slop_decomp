@@ -20,7 +20,8 @@ class ModelGeometryGroupCore;
 
 class XGCORE_API ModelCore {
 public:
-    ~ModelCore();
+    // The target has no termination handler around child cleanup.
+    ~ModelCore() noexcept(false);
     const char* GetGeometryGroupName(unsigned int index) const;
     int FindGeometryGroupIndex(const char* name) const;
 

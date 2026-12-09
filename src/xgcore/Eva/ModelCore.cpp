@@ -60,7 +60,7 @@ ModelCore::ModelCore(const EMD_HEADER* header, unsigned int options)
     }
 }
 
-ModelCore::~ModelCore() {
+ModelCore::~ModelCore() noexcept(false) {
     if (!groups)
         return;
     for (unsigned int i = 0; i < group_count; ++i) {
