@@ -357,3 +357,17 @@ behavior = "Own separate color/depth canvas-info buffers, expose indexed entries
 elapsed_hours = 0.12
 iterations = 4
 discoveries = ["Moving the already recovered destructor body into the class preserves its standalone bytes and relocation target.", "Nineteen affected objects were rebuilt; no prior matched instruction bytes or relocation targets changed.", "Allocation-only declarations remove Create's extra failure-cleanup handler but not its other differences; the existing allocation code was restored.", "Investigation #199 records the placement-delete declaration/export discrepancy without changing shared heap interfaces."]
+
+[[unit]]
+module = "xgcore"
+name = "Eva/ModelGeometryGroupCore"
+band = 3
+reason = "Issue #201: ready queue rank 1, effort 7.06, medium confidence. Both prior matches are preserved; constructor cursor/register allocation and size-helper table-offset scheduling remain unresolved with v140."
+blockers = ["The constructor needs target lifetimes for this/index/cursor; a small placement-cursor helper reproduces its instruction shape but rotates three registers (issues #125 and #201).", "The size helper needs table-offset capture after the loop entry check while retaining it across child-size calls; ordinary scope variants do not reproduce this schedule (issue #201)."]
+deferred_reason = "Released after placement-cursor, aggregate-lifetime, explicit null/nonzero-count and lookup-scope forms failed to match. Original implementation restored; no compiler or ABI cause established."
+class_recovery = "partial"
+recovery_notes = "Listed checked access and destruction match. Placement construction and required-size calculation remain unmatched; child geometry/core ownership and surrounding model loading remain outside this scope."
+behavior = "Read checked relative geometry offsets, lay out aligned child cores in placement storage, calculate required size and destroy populated child cores. No additional function matched in this attempt."
+elapsed_hours = 0.059
+iterations = 4
+discoveries = ["A local placement-cursor helper reproduces the constructor's instruction structure but not its this/cursor/index register assignment.", "Separate header/base guards and a nonzero-count scope recover the size helper's entry paths and accumulator register; table-offset capture still differs.", "Moving the table-offset read inside the loop changes cached-value lifetimes and does not match; the established source and #125 behavior evidence are preserved."]
