@@ -38,6 +38,10 @@ EmMatrix* MultiplyMatrix(EmMatrix* dst, const EmMatrix* src);
 class SkeletonNodeHead : public NodeHead {
 public:
     explicit SkeletonNodeHead(const SkeletonCore* core) : m_core(core), m_base_node_index(core->m_base_node_index) {}
+    virtual ~SkeletonNodeHead() = default;
+    // The caller owns this placement storage.
+    static void operator delete(void*) {}
+    void Release() override { delete this; }
 
     unsigned int GetNodeNum() const override;
     const char* GetNodeName(unsigned int index) const override;
