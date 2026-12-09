@@ -16,7 +16,7 @@ private:
     friend void sub_1800b0970(SkeletonCoreStore*, SkeletonCore*);
     static SkeletonCore* Allocate(const ESK_HEADER* header, unsigned int key);
 
-    EmCriticalSection m_lock;
+    EmCriticalSection m_lock{0};
     std::map<unsigned int, SkeletonCore*> m_cores;
 };
 

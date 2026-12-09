@@ -8,6 +8,9 @@ namespace Eva {
 class EmCriticalSection {
 public:
     EmCriticalSection();
+    explicit EmCriticalSection(unsigned int spin_count) {
+        InitializeCriticalSectionAndSpinCount(&m_cs, spin_count);
+    }
     ~EmCriticalSection() { DeleteCriticalSection(&m_cs); }
     void Enter() { EnterCriticalSection(&m_cs); }
     void Leave() { LeaveCriticalSection(&m_cs); }

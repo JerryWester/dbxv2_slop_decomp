@@ -19,7 +19,7 @@ private:
     friend void sub_1800aa780(ModelCoreStore*, ModelCore*);
     static ModelCore* Allocate(const EMD_HEADER* header, unsigned int key);
 
-    EmCriticalSection m_lock;
+    EmCriticalSection m_lock{0};
     std::map<unsigned int, ModelCore*> m_cores;
 };
 
