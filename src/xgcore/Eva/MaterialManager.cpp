@@ -99,6 +99,7 @@ MaterialManager::MaterialManager(EmMaterialContainer* source, int owned)
     const MaterialNodeHead head(source);
     if (address)
         material_data = sub_1800ada50(reinterpret_cast<void*>(address), head);
+    address += sub_1800add10(head);
 }
 
 MaterialManager::~MaterialManager() throw() {
@@ -173,11 +174,16 @@ int MaterialMotioner::Visit(MaterialManager* manager) {
             material->animation_flags = 0;
             continue;
         }
-        material->animation_flags = value->flags;
-        for (unsigned int channel = 0; channel < 8; ++channel) {
-            if (value->flags & (1u << channel))
-                material->animation_values[channel] = value->values[channel];
-        }
+        const auto flags = value->flags;
+        material->animation_flags = flags;
+        if (flags & 0x01) material->animation_values[0] = value->values[0];
+        if (flags & 0x02) material->animation_values[1] = value->values[1];
+        if (flags & 0x04) material->animation_values[2] = value->values[2];
+        if (flags & 0x08) material->animation_values[3] = value->values[3];
+        if (flags & 0x10) material->animation_values[4] = value->values[4];
+        if (flags & 0x20) material->animation_values[5] = value->values[5];
+        if (flags & 0x40) material->animation_values[6] = value->values[6];
+        if (flags & 0x80) material->animation_values[7] = value->values[7];
     }
     return 0;
 }
