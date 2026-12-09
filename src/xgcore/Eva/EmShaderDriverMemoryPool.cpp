@@ -15,7 +15,7 @@ EmShaderDriverMemoryPool::~EmShaderDriverMemoryPool() {}
 EmShaderDriverMemoryPool* EmShaderDriverMemoryPool::GetInstance() { return m_pInstance; }
 
 void EmShaderDriverMemoryPool::Initialize(unsigned int shift) {
-    if (!m_pInstance) m_pInstance = XG_NEW_ALIGNED(16) EmShaderDriverMemoryPool(shift);
+    if (!m_pInstance) m_pInstance = XG_NEW EmShaderDriverMemoryPool(shift);
     m_pInstance->m_pool.Clear();
 }
 
@@ -58,7 +58,7 @@ EmGlobalDriverMemoryPool::~EmGlobalDriverMemoryPool() {}
 EmGlobalDriverMemoryPool* EmGlobalDriverMemoryPool::GetInstance() { return m_pInstance; }
 
 void EmGlobalDriverMemoryPool::Initialize(unsigned int shift) {
-    if (!m_pInstance) m_pInstance = XG_NEW_ALIGNED(16) EmGlobalDriverMemoryPool(shift);
+    if (!m_pInstance) m_pInstance = XG_NEW EmGlobalDriverMemoryPool(shift);
     m_pInstance->m_pool.Clear();
 }
 
