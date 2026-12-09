@@ -220,6 +220,22 @@ public:
 };
 
 
+#ifdef XGCORE_EXPORTS
+// Internal callers inline this packet; clients call the exported entry point.
+inline void EmGeDeviceContext::DrawPrimitiveDirect(EmPrimitiveType type, unsigned int count, const void* data,
+                                            unsigned int stride) {
+    unsigned long long* cmd = m_device.m_command_list->Allocate(6, 8);
+    cmd[0] = (0x24ULL << 16) | 6;
+    cmd[1] = type;
+    cmd[2] = count;
+    cmd[3] = 0;
+    cmd[4] = stride;
+    cmd[5] = reinterpret_cast<unsigned long long>(data);
+}
+
+#endif
+
+
 
 }  // namespace Eva
 }  // namespace XG

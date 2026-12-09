@@ -786,17 +786,6 @@ void EmGeDeviceContext::DrawPrimitive(EmPrimitiveType type, unsigned int start, 
     cmd[4] = count;
 }
 
-void EmGeDeviceContext::DrawPrimitiveDirect(EmPrimitiveType type, unsigned int count, const void* data,
-                                            unsigned int stride) {
-    unsigned long long* cmd = m_device.m_command_list->Allocate(6, 8);
-    cmd[0] = (CMD_DRAW_DIRECT << 16) | 6;
-    cmd[1] = type;
-    cmd[2] = count;
-    cmd[3] = 0;
-    cmd[4] = stride;
-    cmd[5] = reinterpret_cast<unsigned long long>(data);
-}
-
 // Copies the vertices into the command buffer, then draws them from there.
 void EmGeDeviceContext::DrawPrimitiveUP(EmPrimitiveType type, unsigned int count, const void* data,
                                         unsigned int stride) {
