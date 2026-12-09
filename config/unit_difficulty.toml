@@ -130,3 +130,19 @@ behavior = "Existing node access, blend dispatch and animation sequencing; no ad
 elapsed_hours = 0.169
 iterations = 5
 discoveries = ["SetId has equal-length target and baseline code with register-allocation differences.", "Widening the retained index reproduces the initial copy but introduces other differences; helper and branch variations did not yield an exact match."]
+
+[[unit]]
+module = "xgcore"
+name = "XG/Timer"
+band = 2
+reason = "Issue #184: ready queue rank 1, effort 5.23, medium confidence. Separating the two performance-counter query helpers reproduces v140 register allocation in Update; all seven listed functions match."
+scope_reviewed = true
+layout_known = true
+scope_notes = "The seven listed functions verify stopped state at offset 0, unsigned tick fields at 8/0x10/0x18 and total/elapsed floats at 0x20/0x24. Reviewed Update's running and stopped paths, unsigned conversions and helper lifetimes."
+scope_functions = ["0x180095520", "0x18009b470", "0x1800d5890", "0x1800d58b0", "0x1800d58d0", "0x1800d5910", "0x1800d5950"]
+class_recovery = "partial"
+recovery_notes = "All seven listed functions are verified. The empty destructor and elapsed-time accessor are implemented but have no separately assigned target functions; their emitted code is not independently verified."
+behavior = "Initialize/reset a frame timer, pause and resume without counting stopped time, and update elapsed and total seconds using Windows performance counters."
+elapsed_hours = 0.018
+iterations = 1
+discoveries = ["Separate inline query helpers give the output temporaries the lifetimes needed to reproduce the target register allocation.", "Unsigned 64-bit tick differences and frequency require the compiler's high-bit float-conversion correction paths; the stopped update preserves elapsed time."]
