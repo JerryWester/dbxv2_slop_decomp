@@ -256,3 +256,17 @@ behavior = "Allocate and associate material-container handles, validate magic/ge
 elapsed_hours = 0.023
 iterations = 2
 discoveries = ["A helper taking the enclosing list rather than its embedded table reproduces target pointer retention and register allocation.", "The list-scoped lookup preserves the existing magic/generation logic and exact GetMaterial code while recovering the 108-byte add wrapper."]
+
+[[unit]]
+module = "render_pass_x64"
+name = "Game/Common/SceneColorPaletteManager"
+band = 3
+reason = "Issue #192: ready queue rank 1, effort 5.55, medium confidence. Ten prior matches are preserved; the task-state setup still differs solely in the final ordering of the target-descriptor tail store and palette-manager store with v141."
+blockers = ["MakeColorPaletteRenderPassTaskState needs further source/scheduling context: two independent final stores remain reversed with v141 (issue #192)."]
+deferred_reason = "Released after inline target-helper, descriptor memcpy and local-scope variations retained the same ordering difference. Existing source restored; no compiler/ABI cause has been established."
+class_recovery = "partial"
+recovery_notes = "Palette initialization, mutation, drawing and callback behavior are implemented. Task-state setup remains unmatched, and broader canvas/render-pass ownership and integration are outside this unit."
+behavior = "Maintain a 16x16 color palette, schedule its canvas render, draw dirty palette cells and track when the canvas is current. No additional function matched in this attempt."
+elapsed_hours = 0.039
+iterations = 4
+discoveries = ["The remaining 207-byte function agrees in all instructions except the ordering of its final descriptor-tail and palette-manager stores.", "Ordinary helper, copy and scope variations did not resolve that scheduling difference; the ten existing matches remain intact."]
