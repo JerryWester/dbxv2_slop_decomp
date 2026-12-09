@@ -30,6 +30,7 @@ Eva::EmResult CanvasHelper<ColorBufferId, DepthBufferId>::Add(
     if (!result) {
         info.m_handle = handle;
         m_list.SetColorBufferInfo(id, info);
+        return Eva::EmResult{};
     }
     return result;
 }
@@ -45,6 +46,7 @@ Eva::EmResult CanvasHelper<ColorBufferId, DepthBufferId>::Add(
     if (!result) {
         info.m_handle = handle;
         m_list.SetDepthBufferInfo(id, info);
+        return Eva::EmResult{};
     }
     return result;
 }
