@@ -65,11 +65,11 @@ float NodeNameMap::GetScale(int index) const { return m_scales[index]; }
 
 __forceinline NodeNameMap::NodeNameMap(const NodeHead& head)
     : m_scales(nullptr), m_crc32(0), m_adler32(0), m_through(0), m_initialized(0) {
-    const auto end = reinterpret_cast<std::uintptr_t>(this + 1);
-    const auto indices = Align(end, alignof(int));
-    m_indices = reinterpret_cast<int*>(indices);
-    const auto scales = Align(indices + head.GetNodeNum() * sizeof(int), alignof(float));
-    m_scales = reinterpret_cast<float*>(scales);
+    auto address = Align(reinterpret_cast<std::uintptr_t>(this + 1), alignof(int));
+    m_indices = reinterpret_cast<int*>(address);
+    address = Align(address + head.GetNodeNum() * sizeof(int), alignof(float));
+    m_scales = reinterpret_cast<float*>(address);
+    address += head.GetNodeNum() * sizeof(float);
 }
 
 static __forceinline float GetTranslationLength(const Transform& transform) {
@@ -113,8 +113,8 @@ void NodeNameMap::Create(const NodeHead& object, const NodeHead& motion) {
     m_initialized = 1;
 }
 
-NodeMapManager* sub_1800ada50(void* storage, const NodeHead& head) {
-    auto* manager = ::new (storage) NodeMapManager;
+NodeMapManager::NodeMapManager(const NodeHead& head) {
+    auto* manager = this;
     manager->m_head = nullptr;
     manager->m_oldest = 0;
     manager->m_next = 0;
@@ -124,12 +124,19 @@ NodeMapManager* sub_1800ada50(void* storage, const NodeHead& head) {
     manager->m_head = head.Clone(reinterpret_cast<void*>(address));
     address += head.GetSize();
     const auto slot_size = NodeMapSize(head);
-    for (auto& map : manager->m_maps) {
+    auto** map = manager->m_maps;
+    std::size_t remaining = SlotCount;
+    do {
         address = Align(address, alignof(NodeNameMap));
-        map = ::new (reinterpret_cast<void*>(address)) NodeNameMap(head);
+        *map = ::new (reinterpret_cast<void*>(address)) NodeNameMap(head);
         address += slot_size;
-    }
-    return manager;
+        ++map;
+    } while (--remaining);
+}
+
+// Retained until callers migrate to placement construction under their own claims.
+NodeMapManager* sub_1800ada50(void* storage, const NodeHead& head) {
+    return ::new (storage) NodeMapManager(head);
 }
 
 const INodeMap* sub_1800adbb0(NodeMapManager* manager, const NodeHead& head) {

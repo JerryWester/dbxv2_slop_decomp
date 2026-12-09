@@ -446,7 +446,7 @@ functions = [
 [[unit]]
 name = "Eva/NodeMapManager"
 functions = [
-  "0x1800a0510", "0x1800a0960", "0x1800a0de0", "0x1800ad590", "0x1800ad5d0", "0x1800ad5e0",
+  "0x1800a0510", "0x1800a0960", "0x1800ad590", "0x1800ad5d0", "0x1800ad5e0",
   "0x1800ad5f0", "0x1800ad600", "0x1800ada50", "0x1800adbb0", "0x1800add10",
 ]
 

@@ -4370,6 +4370,7 @@
 0x1800a0810 0x7c ?Add@Animation@Eva@XG@@QEAAHAEBUMergeSpec@123@@Z kind=func  # exact
 0x1800a0890 0xc8 sub_1800a0890 kind=func
 0x1800a0960 0x72 ?FindNodeIndex@NodeHead@Eva@XG@@UEBAHPEBD@Z kind=func
+0x1800a09e0 0x4 ?GetBaseNodeIndex@MaterialNodeHead@Eva@XG@@UEBAHXZ kind=leaf  # folded with NodeHead default base-index getter (#261)
 0x1800a09f0 0x4 ?GetVertexSize@ModelMeshGroupCore@Eva@XG@@QEBAIXZ kind=leaf  # exact (export)
 0x1800a0a00 0xa ?AddFrame@AnimationSequencer@Eva@XG@@QEAAXM@Z kind=leaf  # exact (export)
 0x1800a0a10 0x8a ??_GAnimationSequencer@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
@@ -4377,7 +4378,7 @@
 0x1800a0ba0 0x5 ?CreateAnimationSequencer@Eva@XG@@YAPEAVAnimationSequencer@12@PEBUEAN_HEADER@12@@Z kind=leaf  # exact (export)
 0x1800a0bb0 0x161 sub_1800a0bb0 kind=func
 0x1800a0d20 0xbb sub_1800a0d20 kind=func
-0x1800a0de0 0xb ??1NodeHead@Eva@XG@@QEAA@XZ kind=leaf  # resets NodeHead vtable; cleanup callee in MaterialManager/Motioner (#258)
+0x1800a0de0 0xb ??1MaterialNodeHead@Eva@XG@@UEAA@XZ kind=leaf  # folded material/motion/skeleton destructor; base cleanup inlined (#261)
 0x1800a0eb0 0x12 ?Release@MaterialNodeHead@Eva@XG@@UEAAXXZ kind=leaf  # folded material/motion head release: delete without freeing storage (#259)
 0x1800a0ee0 0xe ??_GMaterialNodeHead@Eva@XG@@UEAAPEAXI@Z kind=leaf  # folded material/motion head deleting destructor; class delete is a no-op (#259)
 0x1800a0ef0 0x9c ??0AnimationSequencer@Eva@XG@@IEAA@PEBUEAN_HEADER@12@@Z kind=func  # exact
@@ -4690,7 +4691,7 @@
 0x1800ad657 0x85 frag_1800ad657 kind=frag
 0x1800ad6dc 0x1b frag_1800ad6dc kind=frag
 0x1800ad6f7 0x358 frag_1800ad6f7 kind=frag
-0x1800ada50 0x154 ?sub_1800ada50@Eva@XG@@YAPEAVNodeMapManager@12@PEAXAEBVNodeHead@12@@Z kind=func
+0x1800ada50 0x154 ??0NodeMapManager@Eva@XG@@QEAA@AEBVNodeHead@12@@Z kind=func
 0x1800adbb0 0x99 ?sub_1800adbb0@Eva@XG@@YAPEBVINodeMap@12@PEAVNodeMapManager@12@AEBVNodeHead@12@@Z kind=func
 0x1800adc49 0x72 frag_1800adc49 kind=frag
 0x1800adcbb 0x4a frag_1800adcbb kind=frag

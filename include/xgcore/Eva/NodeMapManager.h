@@ -10,19 +10,19 @@ class NodeNameMap;
 
 class NodeHead {
 public:
-    virtual unsigned int GetNodeNum() const = 0;
-    virtual const char* GetNodeName(unsigned int index) const = 0;
+    virtual unsigned int GetNodeNum() const { return 0; }
+    virtual const char* GetNodeName(unsigned int) const { return nullptr; }
     virtual int FindNodeIndex(const char* name) const;
-    virtual int GetBaseNodeIndex() const = 0;
-    virtual void SetBaseNodeIndex(int index) = 0;
-    virtual const Transform* GetBindTransforms() const = 0;
-    virtual unsigned int GetCRC32() const = 0;
-    virtual unsigned int GetAdler32() const = 0;
+    virtual int GetBaseNodeIndex() const { return -1; }
+    virtual void SetBaseNodeIndex(int) {}
+    virtual const Transform* GetBindTransforms() const { return nullptr; }
+    virtual unsigned int GetCRC32() const { return 0; }
+    virtual unsigned int GetAdler32() const { return 0; }
     virtual unsigned long long GetAlignment() const = 0;
     virtual unsigned long long GetSize() const = 0;
     virtual NodeHead* Clone(void* storage) const = 0;
-    virtual void Release() { this->~NodeHead(); }
-    virtual ~NodeHead() {}
+    virtual void Release() = 0;
+    ~NodeHead() {}
 };
 
 class INodeMap {
@@ -33,9 +33,10 @@ public:
     virtual int IsThrough() const = 0;
 };
 
-class XGCORE_API NodeMapManager {
+class NodeMapManager {
 public:
     enum { SlotCount = 16 };
+    explicit NodeMapManager(const NodeHead& head);
 
     NodeHead* m_head;
     NodeNameMap* m_maps[SlotCount];
