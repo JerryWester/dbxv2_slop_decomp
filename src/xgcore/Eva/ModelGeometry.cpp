@@ -54,26 +54,40 @@ unsigned long long sub_1800a9d90(const ModelGeometryCore* core) {
         return (size + 15) & ~15ULL;
 
     const unsigned int count = core->m_mesh_group_count;
-    size += count * sizeof(ModelMeshGroup*);
-    for (unsigned int i = 0; i < count; ++i) {
-        const auto* group = core->m_mesh_groups[i];
-        if (!group)
-            continue;
+    if (count) {
+        size += count * sizeof(ModelMeshGroup*);
+        for (unsigned int i = 0; i < count; ++i) {
+            const auto* group = i < count ? core->m_mesh_groups[i] : nullptr;
+            if (!group)
+                continue;
 
-        unsigned long long group_size = sizeof(ModelMeshGroup) + group->mesh_count * sizeof(void*);
-        for (unsigned int j = 0; j < group->mesh_count; ++j) {
-            const auto* mesh = group->meshes[j];
-            if (mesh) {
-                // The runtime mesh has a 0x18-byte header, followed by its node indices.
-                const auto mesh_size = (0x18 + mesh->node_count * sizeof(unsigned int) + 15) & ~15ULL;
-                group_size = ((group_size + 15) & ~15ULL) + mesh_size;
+            size = (size + 15) & ~15ULL;
+            unsigned long long group_size = sizeof(ModelMeshGroup);
+            const unsigned int mesh_count = group->mesh_count;
+            if (mesh_count) {
+                group_size += mesh_count * sizeof(ModelMesh*);
+                for (unsigned int j = 0; j < mesh_count; ++j) {
+                    const auto* mesh = j < mesh_count ? group->meshes[j] : nullptr;
+                    if (mesh) {
+                        group_size = (group_size + 15) & ~15ULL;
+                        unsigned long long mesh_size = sizeof(ModelMesh);
+                        if (mesh->node_count) {
+                            mesh_size += mesh->node_count * sizeof(int);
+                            mesh_size = (mesh_size + 15) & ~15ULL;
+                        }
+                        group_size += mesh_size;
+                    }
+                }
             }
-        }
 
-        // The sampler array has a 0x28-byte header and two 4-byte entries per texture.
-        const auto sampler_size = (0x28 + group->texture_count * 2 * sizeof(unsigned int) + 15) & ~15ULL;
-        group_size = (((group_size + 7) & ~7ULL) + sampler_size + 15) & ~15ULL;
-        size = ((size + 15) & ~15ULL) + group_size;
+            // The two sampler tables are separate aligned allocations.
+            const unsigned long long table_bytes = group->texture_count * sizeof(unsigned int);
+            unsigned long long sampler_size = sizeof(ModelSamplerArray) + table_bytes;
+            sampler_size = (sampler_size + 3) & ~3ULL;
+            sampler_size = (sampler_size + table_bytes + 15) & ~15ULL;
+            group_size = (((group_size + 7) & ~7ULL) + sampler_size + 15) & ~15ULL;
+            size += group_size;
+        }
     }
     return (size + 15) & ~15ULL;
 }
