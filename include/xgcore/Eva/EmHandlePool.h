@@ -140,7 +140,7 @@ public:
     unsigned int m_iter_count;   // 0x30
     unsigned int m_free_head;    // 0x34
     unsigned int m_free_tail;    // 0x38
-    EmCriticalSection m_cs;      // 0x40
+    EmCriticalSection m_cs{0};   // 0x40
 
 private:
     EmHandlePool(const EmHandlePool&);

@@ -15,7 +15,10 @@ public:
     void Release();
     void ReleaseDirect();
     void SetConstantBuffer(EmDrawContext* context, GE::ShaderStage stage, unsigned int slot);
-    unsigned int GetByteSize() const { return m_buffer ? m_buffer->m_desc->size : 0; }
+    unsigned int GetByteSize() const {
+        if (!m_buffer) return 0;
+        return m_buffer->m_desc->size;
+    }
 
     GE::ConstantBuffer* m_buffer;  // 0x00
 };
