@@ -141,12 +141,13 @@ void MD5Policy::HashFunction(const HashKeyFragment<const void*>* fragments, unsi
             [&b, &c, &d] { return c ^ (b | ~d); },
         };
         for (unsigned int i = 0; i < 64; ++i) {
+            const std::uint32_t mix = rounds[i / 16]();
             const unsigned char* word_bytes = block + word_indices[i] * 4;
             std::uint32_t word = word_bytes[3];
             word = (word << 8) | word_bytes[2];
             word = (word << 8) | word_bytes[1];
             word = (word << 8) | word_bytes[0];
-            const std::uint32_t value = a + rounds[i / 16]() + word + constants[i];
+            const std::uint32_t value = a + mix + word + constants[i];
             const unsigned int shift = rotations[i];
             a = d;
             d = c;
