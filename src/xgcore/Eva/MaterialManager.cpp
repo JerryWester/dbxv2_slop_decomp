@@ -99,7 +99,7 @@ MaterialManager::MaterialManager(EmMaterialContainer* source, int owned)
     const MaterialNodeHead head(source);
     if (address)
         material_data = sub_1800ada50(reinterpret_cast<void*>(address), head);
-    address += sub_1800add10(head);
+    address += NodeMapDetail::ManagerSize(head);
 }
 
 MaterialManager::~MaterialManager() throw() {
@@ -163,8 +163,8 @@ int MaterialMotioner::Visit(MaterialManager* manager) {
         return 0;
 
     const auto* values = reinterpret_cast<const MaterialMotionValue*>(m_motion->m_values->data);
-    const MaterialMotionNodeHead head(m_motion->m_node_head);
-    const auto* map = sub_1800adbb0(manager->material_data, head);
+    const auto* map = sub_1800adbb0(manager->material_data,
+                                    MaterialMotionNodeHead(m_motion->m_node_head));
     const auto count = manager->material_count;
     for (unsigned int i = 0; i < count; ++i) {
         auto* material = const_cast<Material*>(manager->GetMaterial(i));
