@@ -523,3 +523,10 @@ functions = ["0x1800bb830", "0x1800bb870", "0x1800bb880"]
 name = "Drv/TapGestureAccessor"
 complete = true
 functions = ["0x180013bd0", "0x1800dd600", "0x1800dd630"]
+
+[[unit]]
+name = "XG/HeapAllocation"
+functions = [
+  "0x18000fee0", "0x1800d07e0", "0x1800d0810", "0x1800d0840",
+  "0x1800d4a60", "0x1800d4a90", "0x1800d4ac0", "0x1800d4af0",
+]

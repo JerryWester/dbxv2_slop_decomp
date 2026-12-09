@@ -12,10 +12,10 @@ XGCORE_API void HeapFree(void* p);
 // xgcore exports these allocation forms (see config/xgcore/symbols.txt).
 // GUESS: parameter meaning (name, line, file). render_pass passes
 // (nullptr, -1, nullptr), so the game probably wraps them in a macro.
-XGCORE_API void* operator new(unsigned __int64 size, const char* name, int line, const char* file);
-XGCORE_API void* operator new[](unsigned __int64 size, const char* name, int line, const char* file);
-XGCORE_API void operator delete(void* p, const char* name, int line, const char* file);
-XGCORE_API void operator delete[](void* p, const char* name, int line, const char* file);
+XGCORE_API void* operator new(unsigned __int64 size, const char* name, int line, const char* file) noexcept;
+XGCORE_API void* operator new[](unsigned __int64 size, const char* name, int line, const char* file) noexcept;
+XGCORE_API void operator delete(void* p, const char* name, int line, const char* file) noexcept;
+XGCORE_API void operator delete[](void* p, const char* name, int line, const char* file) noexcept;
 
 #define XG_NEW new (nullptr, -1, nullptr)
 
@@ -39,14 +39,14 @@ __forceinline void xgHeapFree(void* p) { XG::g_heap.Free(p); }
 
 // Aligned forms (exported as ??2@YAPEAX_K0PEBDH1@Z); inlined everywhere inside xgcore.
 struct XgAlignedTag {};
-__forceinline void* operator new(unsigned __int64 size, XgAlignedTag, unsigned __int64 align) {
+__forceinline void* operator new(unsigned __int64 size, XgAlignedTag, unsigned __int64 align) noexcept {
     return xgHeapAlloc(size, align);
 }
-__forceinline void* operator new[](unsigned __int64 size, XgAlignedTag, unsigned __int64 align) {
+__forceinline void* operator new[](unsigned __int64 size, XgAlignedTag, unsigned __int64 align) noexcept {
     return xgHeapAlloc(size, align);
 }
-__forceinline void operator delete(void* p, XgAlignedTag, unsigned __int64) { xgHeapFree(p); }
-__forceinline void operator delete[](void* p, XgAlignedTag, unsigned __int64) { xgHeapFree(p); }
+__forceinline void operator delete(void* p, XgAlignedTag, unsigned __int64) noexcept { xgHeapFree(p); }
+__forceinline void operator delete[](void* p, XgAlignedTag, unsigned __int64) noexcept { xgHeapFree(p); }
 #define XG_NEW_ALIGNED(align) new (XgAlignedTag(), align)
 
 #pragma warning(disable : 4595)
