@@ -2854,10 +2854,10 @@
 0x180071590 0x31 ?Apply@EmShaderDriverGlobalElapsed_PS@Eva@XG@@UEAAXPEAVEmDrawContext@23@@Z kind=func
 0x1800715d0 0x78 ??1EmShaderDriverGlobalElapsed_VS@Eva@XG@@UEAA@XZ kind=func
 0x180071650 0x31 ?Apply@EmShaderDriverGlobalElapsed_VS@Eva@XG@@UEAAXPEAVEmDrawContext@23@@Z kind=func
-0x180071690 0x9c sub_180071690 kind=func
-0x180071730 0x13d sub_180071730 kind=func
-0x180071870 0x9c sub_180071870 kind=func
-0x180071910 0x13d sub_180071910 kind=func
+0x180071690 0x9c ??1?$EmHandlePool@UEmGlobalDriverBuffer@Eva@XG@@@Eva@XG@@QEAA@XZ kind=func
+0x180071730 0x13d ??0?$EmHandlePool@UEmGlobalDriverBuffer@Eva@XG@@@Eva@XG@@QEAA@I@Z kind=func
+0x180071870 0x9c ??1?$EmHandlePool@UEmShaderDriverBuffer@Eva@XG@@@Eva@XG@@QEAA@XZ kind=func
+0x180071910 0x13d ??0?$EmHandlePool@UEmShaderDriverBuffer@Eva@XG@@@Eva@XG@@QEAA@I@Z kind=func
 0x180071a50 0x17 sub_180071a50 kind=func
 0x180071a70 0x17 sub_180071a70 kind=func
 0x180071a90 0x17 sub_180071a90 kind=func
@@ -2948,8 +2948,8 @@
 0x180072530 0x17 ??_GEmShaderDriverGlobalLightVec0_VS@Eva@XG@@UEAAPEAXI@Z kind=func
 0x180072550 0x17 ??_GEmShaderDriverGlobalElapsed_PS@Eva@XG@@UEAAPEAXI@Z kind=func
 0x180072570 0x17 ??_GEmShaderDriverGlobalElapsed_VS@Eva@XG@@UEAAPEAXI@Z kind=func
-0x180072590 0x85 ??_GEmGlobalDriverMemoryPool@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
-0x180072620 0x85 ??_GEmShaderDriverMemoryPool@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
+0x180072590 0x85 ??_EEmGlobalDriverMemoryPool@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
+0x180072620 0x85 ??_EEmShaderDriverMemoryPool@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1800726b0 0xc ?GetElapsedTime@EmShaderContext@Eva@XG@@QEBAXAEAUEmTuple@23@@Z kind=leaf  # exact (export)
 0x1800726c0 0xa3 sub_1800726c0 kind=func
 0x180072770 0xd ?GetUserFlagVs@EmShaderContext@Eva@XG@@QEBAXAEAHH@Z kind=leaf  # exact (export)
@@ -2985,7 +2985,7 @@
 0x180073610 0x807 sub_180073610 kind=func
 0x180073e20 0x1f XG::Eva::EmShaderDriverMemoryPool::vf01 kind=func  # guess
 0x180073e40 0x247 sub_180073e40 kind=func
-0x180074090 0x3b ??_GEmShaderDriverMemoryPool@Eva@XG@@UEAAPEAXI@Z_180074090 kind=func  # medium
+0x180074090 0x3b ??_EEmShaderDriverMemoryPool@Eva@XG@@UEAAPEAXI@Z_180074090 kind=func  # medium
 0x1800740d0 0x79 sub_1800740d0 kind=func
 0x180074150 0x4ad XG::Eva::EmShaderDriverMemoryPool::vf02 kind=func  # guess
 0x180074600 0x8e4 XG::Eva::EmShaderDriverMemoryPool::vf03 kind=func  # guess
@@ -7440,3 +7440,5 @@
 0x1805f7f38 0x0 ?instance@?1??Instance@?$Singleton@VResourceManager@GE@XG@@@XG@@CAAEAPEAVResourceManager@GE@3@XZ@4PEAV453@EA kind=data  # exact (export)
 0x1805f7f40 0x0 ?instance@?1??Instance@?$Singleton@VCmdPool@GE@XG@@@XG@@CAAEAPEAVCmdPool@GE@3@XZ@4PEAV453@EA kind=data  # exact (export)
 0x1805f7fd0 0x0 ?instance@?1??Instance@?$Singleton@VManager@Log@XG@@@XG@@CAAEAPEAVManager@Log@3@XZ@4PEAV453@EA kind=data  # exact (export)
+
+0x1805f8078 0x0 ?s_instance@Engine@GE@XG@@2PEAV123@EA kind=data  # Engine GetInstance export and pool lock callbacks (#266)

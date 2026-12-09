@@ -39,9 +39,16 @@ unsigned int EmGlobalDriverMemoryPool::Alloc() {
     return m_pool.AddInline();
 }
 
+// The original protects Unlock itself with terminate-on-unwind, but does not
+// register an unlock cleanup around the pool operation.
+static __forceinline void UnlockDriverPoolEngine() noexcept {
+    GE::Engine::GetInstance()->Unlock();
+}
+
 void EmGlobalDriverMemoryPool::Free(unsigned int handle) {
-    GE::EngineLock lock;
+    GE::Engine::GetInstance()->Lock();
     m_pool.Remove(handle);
+    UnlockDriverPoolEngine();
 }
 
 EmGlobalDriverMemoryPool::EmGlobalDriverMemoryPool(unsigned int shift) : m_pool(shift) {}
