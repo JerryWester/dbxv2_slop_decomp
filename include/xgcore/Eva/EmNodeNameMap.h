@@ -19,6 +19,7 @@ class XGCORE_API EmNodeNameMap : public IEmNodeMap {
 public:
     // Construct in a block of CalcHeapSize() bytes for the trailing indices.
     explicit EmNodeNameMap(const EMO_NODE_HEAD* object);
+    ~EmNodeNameMap() override;
 
     // The owner of the block releases its storage.
     static void operator delete(void*) {}

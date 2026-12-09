@@ -1,5 +1,6 @@
 #include "Eva/EmNodeNameMap.h"
 #include "Eva/EmMotion.h"
+#include "XG/Heap.h"
 
 #include <cstring>
 
@@ -15,29 +16,41 @@ EmNodeNameMap::EmNodeNameMap(const EMO_NODE_HEAD* object) {
     m_through = 0;
 }
 
+inline EmNodeNameMap::~EmNodeNameMap() = default;
+
 unsigned long long EmNodeNameMap::CalcHeapSize(const EMO_NODE_HEAD* object) {
     return (sizeof(EmNodeNameMap) + sizeof(int) * object->node_count + 15) & ~15ULL;
 }
 
+static inline const char* nodeName(const EMO_NODE_HEAD* head, int index,
+                                   const unsigned int* names) {
+    const char* base = reinterpret_cast<const char*>(head);
+    if (!names)
+        names = reinterpret_cast<const unsigned int*>(base + head->node_name_table_offset);
+    return base + names[index];
+}
+
+static inline int findNodeIndex(const EMO_NODE_HEAD* head, const char* name) {
+    const char* base = reinterpret_cast<const char*>(head);
+    const auto* names = reinterpret_cast<const unsigned int*>(base + head->node_name_table_offset);
+    for (int i = 0; i < head->node_count; ++i) {
+        if (_stricmp(nodeName(head, i, names), name) == 0)
+            return i;
+    }
+    return -1;
+}
+
 void EmNodeNameMap::Create(const EMO_NODE_HEAD* object, const EMO_NODE_HEAD* motion) {
     const char* object_base = reinterpret_cast<const char*>(object);
-    const char* motion_base = reinterpret_cast<const char*>(motion);
     const auto* object_names = reinterpret_cast<const unsigned int*>(object_base + object->node_name_table_offset);
     m_motion_crc32 = motion->crc32;
     m_motion_crc32_2 = motion->crc32_2;
     m_through = 1;
     for (int i = 0; i < object->node_count; ++i) {
-        const char* name = object_base + object_names[i];
-        const auto* motion_names = reinterpret_cast<const unsigned int*>(motion_base + motion->node_name_table_offset);
-        int index = -1;
-        for (int j = 0; j < motion->node_count; ++j) {
-            if (_stricmp(motion_base + motion_names[j], name) == 0) {
-                index = j;
-                break;
-            }
-        }
+        const char* name = nodeName(object, i, object_names);
+        int index = findNodeIndex(motion, name);
         m_indices[i] = index;
-        if (m_indices[i] != i)
+        if (i != m_indices[i])
             m_through = 0;
     }
     m_released = 0;

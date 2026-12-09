@@ -1633,7 +1633,7 @@
 0x1800389e0 0x3 ?Map@EmNodeThruMap@Eva@XG@@UEBAHH@Z kind=leaf  # exact (export)
 0x1800389f0 0x6 ?GetPlayerNum@IEmMovie@Eva@XG@@UEBAIXZ kind=leaf  # exact
 0x180038a00 0xe ??0EmNodeThruMap@Eva@XG@@QEAA@XZ kind=leaf  # exact (export)
-0x180038a10 0x60 ??_GEmNodeNameMap@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
+0x180038a10 0x60 ??_EEmNodeNameMap@Eva@XG@@UEAAPEAXI@Z kind=func  # vector deleting wrapper: array flag/cookie/stride verified in #219
 0x180038a70 0xb ?Map@EmNodeNameMap@Eva@XG@@UEBAHH@Z kind=leaf  # exact (export)
 0x180038a80 0x7 ?IsUseHeap@EmNodeMapManager@Eva@XG@@QEBAHXZ kind=leaf  # exact (export)
 0x180038a90 0x4e ?Uninstantiate@EmObject@Eva@XG@@UEAAXXZ kind=func  # exact
