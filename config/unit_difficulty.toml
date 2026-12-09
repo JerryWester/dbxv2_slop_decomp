@@ -312,3 +312,17 @@ behavior = "Configure shadow distance, height and scene bounds; maintain shadow 
 elapsed_hours = 0.065
 iterations = 6
 discoveries = ["Culling's target delays saving xmm6 until the plane tests and retains a separate position pointer; the configured baseline saves earlier.", "Bulk copying differs around scene_min_y/force_scene_min_y; scalar SSE copying also changes aligned AABB copy selection, so that experiment was discarded.", "The existing unordered-comparison behavior in plane rejection was preserved throughout; no new matching or behavior claim is made."]
+
+[[unit]]
+module = "xgcore"
+name = "Eva/EmSpriteControl"
+band = 3
+reason = "Issue #196: ready queue rank 1, effort 6.64, medium confidence. Twenty-six prior matches are preserved; three equal-length functions still differ in v140 register allocation and scheduling."
+blockers = ["GetInterpolationRate needs the target fixed-point temporary/register lifetimes; ordinary ratio-helper and evaluation-order forms do not reproduce them (issue #196).", "Initialize needs the target zero-value register and store schedule without an artificial register constraint (issue #196).", "Prev needs the target split fixed-point multiply operand/register lifetimes; operand order, local copies and ordinary helpers do not resolve it (issue #196)."]
+deferred_reason = "Released after source variations and a local batch of ordinary fixed-point/initialization forms failed to match. Source restored and probes removed; no compiler or ABI cause is established."
+class_recovery = "partial"
+recovery_notes = "Listed frame/step accessors, key lookup and current-key calculation are mostly matched. Initialization, previous-frame stepping and interpolation remain unmatched; full update/wrapping integration and sprite rendering are outside this listed scope."
+behavior = "Maintain 32.32 fixed-point animation frames and steps, navigate sprite keys, and calculate interpolation across key intervals. No additional function matched in this attempt."
+elapsed_hours = 0.062
+iterations = 4
+discoveries = ["All three pending functions have the target length but differ in register allocation or scheduling.", "An interpolation ratio helper and temporary evaluation order did not reproduce the target registers; equivalent split-multiply forms and zero-initialization forms also failed.", "No shared fixed-point policy, compiler flags or calling conventions were changed."]
