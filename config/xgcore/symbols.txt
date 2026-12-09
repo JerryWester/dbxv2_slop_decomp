@@ -7408,6 +7408,7 @@
 0x1803c1dd0 0x0 ?cZero@EmMathConst@Eva@XG@@2AEBUEmColor@23@EB kind=data  # exact (export)
 0x1803c1dd8 0x0 ?qIdentity@EmMathConst@Eva@XG@@2AEBUEmQuat@23@EB kind=data  # exact (export)
 0x1803c1de0 0x0 ?s_ThruMap@EmNodeMapManager@Eva@XG@@0VEmNodeThruMap@23@A kind=data  # exact (export)
+0x1803c1de8 0x0 ?s_thru_map@Eva@XG@@3VNodeThruMap@12@A kind=data  # private four-slot INodeMap thru instance, distinct from adjacent exported EmNodeThruMap (#261)
 0x1803c1e10 0x0 ?s_color_map@BoundingVolume@Eva@XG@@0PAUEmColor32@23@A kind=data  # exact (export)
 0x1803c2bc0 0x0 ?m_pInstance@EmCanvasMemoryPool@Eva@XG@@0PEAV123@EA kind=data  # exact (export)
 0x1803c2bc8 0x0 ?m_pInstance@EmConstantBufferMemoryPool@Eva@XG@@0PEAV123@EA kind=data  # exact (export)

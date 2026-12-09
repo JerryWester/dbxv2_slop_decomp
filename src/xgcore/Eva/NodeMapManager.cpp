@@ -140,32 +140,42 @@ NodeMapManager* sub_1800ada50(void* storage, const NodeHead& head) {
 }
 
 const INodeMap* sub_1800adbb0(NodeMapManager* manager, const NodeHead& head) {
-    if (head.GetCRC32() && head.GetAdler32()
-        && manager->m_head->GetCRC32() && manager->m_head->GetAdler32()
-        && manager->m_head->GetCRC32() == head.GetCRC32()
-        && manager->m_head->GetAdler32() == head.GetAdler32())
-        return &s_thru_map;
+    if (head.GetCRC32() && head.GetAdler32()) {
+        // Getters may replace m_head; validate the captured root first.
+        const auto* object = manager->m_head;
+        if (object->GetCRC32() && object->GetAdler32()
+            && head.GetCRC32() == manager->m_head->GetCRC32()
+            && head.GetAdler32() == manager->m_head->GetAdler32())
+            return &s_thru_map;
+    }
 
     constexpr unsigned int slot_mask = NodeMapManager::SlotCount - 1;
     unsigned int slot = manager->m_oldest;
+    NodeNameMap** selected;
     for (; slot != manager->m_next; slot = (slot + 1) & slot_mask) {
-        const auto* map = manager->m_maps[slot];
+        selected = &manager->m_maps[slot];
+        const auto* map = *selected;
+        // A hit stays selected even if a getter changes the insertion cursor.
         if (head.GetCRC32() == map->m_crc32 && head.GetAdler32() == map->m_adler32)
-            break;
+            goto selected_map;
     }
 
-    auto* map = manager->m_maps[slot];
-    if (slot == manager->m_next) {
-        map->m_crc32 = 0;
-        map->m_adler32 = 0;
+    selected = &manager->m_maps[slot];
+    {
+        auto* map = *selected;
         map->m_through = 0;
         map->m_initialized = 0;
+        map->m_crc32 = 0;
+        map->m_adler32 = 0;
     }
+selected_map:
+    // Creation may replace the pointer stored in this slot.
+    auto*& map = *selected;
     if (!map->m_initialized) {
         map->Create(*manager->m_head, head);
         // Equal cursors denote an empty cache, so leave one slot free.
         manager->m_next = (manager->m_next + 1) & slot_mask;
-        if (manager->m_next == manager->m_oldest)
+        if (manager->m_oldest == manager->m_next)
             manager->m_oldest = (manager->m_oldest + 1) & slot_mask;
     }
     return map;
