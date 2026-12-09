@@ -290,14 +290,14 @@ module = "render_pass_x64"
 name = "RenderPass/CanvasHelperBase"
 band = 3
 reason = "Issue #194: ready queue rank 1, effort 5.87, medium confidence. Four prior matches are preserved; the vector deleting destructor needs visibility of CanvasInfoList cleanup across TU boundaries."
-blockers = ["Expose the existing CanvasInfoList destructor's Release cleanup for legitimate inlining under a separate claim on RenderPass/CanvasInfoList, then reverify the base destructor and affected callers (issue #194)."]
-deferred_reason = "An inline base destructor reproduces the target instruction structure, but calls CanvasInfoList::~CanvasInfoList where the target calls Release. Restored the source rather than accepting relocation-name tolerance as an exact match. The required list-destructor change belongs to another TU."
+blockers = []
+deferred_reason = "The list cleanup visibility prerequisite was resolved by issue #198. Ready for a fresh base-unit claim to inline its destructor and verify callback/cleanup relocation identities."
 class_recovery = "partial"
-recovery_notes = "Listed constructors, assignment and list access match. The shared vector deleting destructor does not; list cleanup inlining and its callback/relocation identities require review, alongside derived helpers and resource ownership."
+recovery_notes = "Listed constructors, assignment and list access match. List cleanup is now visible inline via #198, but the shared vector deleting destructor still needs its own inlining and callback/relocation review; derived helpers and resource ownership remain partial."
 behavior = "Construct/copy a canvas-helper base, expose its embedded canvas-info list, and delegate cleanup to that list. No additional function matched in this attempt."
 elapsed_hours = 0.028
 iterations = 2
-discoveries = ["Inlining the base destructor yields equal instruction structure, but a named cleanup relocation remains different: Release versus CanvasInfoList destructor.", "fncmp deliberately tolerates relocation-name differences; inspect named call targets before declaring an exact match.", "CanvasInfoList's existing out-of-line destructor is defined in another TU, which needs its own claim before moving or changing that function."]
+discoveries = ["Inlining the base destructor yields equal instruction structure, but a named cleanup relocation remains different: Release versus CanvasInfoList destructor.", "fncmp deliberately tolerates relocation-name differences; inspect named call targets before declaring an exact match.", "CanvasInfoList's existing out-of-line destructor is defined in another TU, which needs its own claim before moving or changing that function.", "Issue #198 exposed the existing CanvasInfoList cleanup inline and preserved every prior matched caller byte and relocation, resolving this prerequisite."]
 
 [[unit]]
 module = "render_pass_x64"
@@ -340,3 +340,17 @@ behavior = "Lay out aligned child geometry in caller-provided storage, calculate
 elapsed_hours = 0.051
 iterations = 4
 discoveries = ["An explicit nonzero-count branch with checked traversal reproduces the size helper's instruction structure, leaving a saved-register exchange.", "Changing cursor mutation and temporary scopes affects constructor spills/register choice but did not produce an exact match.", "Existing source and behavior evidence from claim #132 are preserved; no shared geometry declaration or compiler flag was changed."]
+
+[[unit]]
+module = "render_pass_x64"
+name = "RenderPass/CanvasInfoList"
+band = 3
+reason = "Issue #198: ready queue rank 1, effort 6.96, medium confidence. Exposed the existing destructor cleanup inline to resolve #194's visibility prerequisite, preserving all eight listed matches and all previously matched callers. Create remains unmatched."
+blockers = ["Create requires allocator/deallocator declaration and BufferInfo constructor exception-context evidence; Heap.h's matching placement-delete prototype differs from mapped exports (investigation #199, claim #198)."]
+deferred_reason = "Released with 8/9 listed functions matching and the cleanup visibility dependency resolved. An allocation-only declaration experiment removed an extra handler but did not match the complete Create function; original allocation source restored."
+class_recovery = "partial"
+recovery_notes = "Lookup, counts, entry copies, release and destruction match. Create is unmatched, and BufferInfo construction, allocation-failure behavior and broader canvas ownership remain partially recovered."
+behavior = "Own separate color/depth canvas-info buffers, expose indexed entries/counts, copy entries and release buffers; make the same cleanup body available for legitimate caller inlining."
+elapsed_hours = 0.12
+iterations = 4
+discoveries = ["Moving the already recovered destructor body into the class preserves its standalone bytes and relocation target.", "Nineteen affected objects were rebuilt; no prior matched instruction bytes or relocation targets changed.", "Allocation-only declarations remove Create's extra failure-cleanup handler but not its other differences; the existing allocation code was restored.", "Investigation #199 records the placement-delete declaration/export discrepancy without changing shared heap interfaces."]

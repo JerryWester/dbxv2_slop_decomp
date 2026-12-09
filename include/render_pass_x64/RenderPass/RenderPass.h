@@ -154,7 +154,7 @@ public:
 // The canvases of the render pass by color and depth buffer id.
 class RENDERPASS_API CanvasInfoList {
 public:
-    ~CanvasInfoList();
+    ~CanvasInfoList() { Release(); }
     void Create(int color_count, int depth_count);
     void Release();
     CanvasInfo* GetColorBufferInfo(unsigned int id);

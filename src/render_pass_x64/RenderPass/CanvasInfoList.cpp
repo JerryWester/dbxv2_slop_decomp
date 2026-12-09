@@ -17,10 +17,6 @@ struct CanvasInfoList::BufferInfo {
     unsigned int count;
 };
 
-CanvasInfoList::~CanvasInfoList() {
-    Release();
-}
-
 void CanvasInfoList::Create(int color_count, int depth_count) {
     Release();
     m_color = color_count > 0 ? XG_NEW BufferInfo(color_count) : nullptr;
