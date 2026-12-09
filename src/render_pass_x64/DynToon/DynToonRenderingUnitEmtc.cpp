@@ -21,7 +21,9 @@ public:
 
     virtual void SetTexture(EmDrawContext* context, unsigned int slot) const {
         m_container->SetTexture(context, slot, m_id);
-        EmSamplerMemoryPool::GetInstance()->SetSampler(context, (GE::ShaderStage)4, slot, m_sampler);
+        EmSamplerMemoryPool* samplers = EmSamplerMemoryPool::GetInstance();
+        unsigned int sampler = m_sampler;
+        samplers->SetSampler(context, (GE::ShaderStage)4, slot, sampler);
     }
 
 private:
