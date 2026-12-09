@@ -68,7 +68,7 @@ ModelGeometryCore::ModelGeometryCore(const EMD_GEOMETRY* geometry, const void* b
     }
 }
 
-ModelGeometryCore::~ModelGeometryCore() {
+ModelGeometryCore::~ModelGeometryCore() noexcept(false) {
     if (!m_mesh_groups)
         return;
     for (unsigned int i = 0; i < m_mesh_group_count; ++i) {

@@ -21,7 +21,8 @@ class Skeleton;
 
 class XGCORE_API ModelGeometryCore {
 public:
-    ~ModelGeometryCore();
+    // Buffer-release exceptions propagate in the target (no termination handler).
+    ~ModelGeometryCore() noexcept(false);
     const ModelMeshGroupCore* GetMeshGroup(unsigned int index) const;
 
 private:
