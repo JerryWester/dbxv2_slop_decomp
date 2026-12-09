@@ -18,23 +18,25 @@ __forceinline unsigned int Read32(const unsigned char* entry) {
     return (static_cast<unsigned int>(entry[3]) << 24) | Read24(entry);
 }
 
-__forceinline void Write24(unsigned char*& cursor, unsigned int value) {
-    cursor[0] = static_cast<unsigned char>(value);
+// Snapshot the first write position; later stores reread the member cursor
+// because byte-buffer stores can alias the codec object.
+__forceinline void Write24(unsigned char* entry, unsigned char*& cursor, unsigned int value) {
+    entry[0] = static_cast<unsigned char>(value);
     cursor[1] = static_cast<unsigned char>(value >> 8);
     cursor[2] = static_cast<unsigned char>(value >> 16);
     cursor += 3;
 }
 
-__forceinline void Write32(unsigned char*& cursor, unsigned int value) {
-    cursor[0] = static_cast<unsigned char>(value);
+__forceinline void Write32(unsigned char* entry, unsigned char*& cursor, unsigned int value) {
+    entry[0] = static_cast<unsigned char>(value);
     cursor[1] = static_cast<unsigned char>(value >> 8);
     cursor[2] = static_cast<unsigned char>(value >> 16);
     cursor[3] = static_cast<unsigned char>(value >> 24);
     cursor += 4;
 }
 
-__forceinline void WriteRun(unsigned char*& cursor, unsigned char count, unsigned int input) {
-    cursor[0] = count;
+__forceinline void WriteRun(unsigned char* entry, unsigned char*& cursor, unsigned char count, unsigned int input) {
+    entry[0] = count;
     cursor[1] = static_cast<unsigned char>(input);
     cursor[2] = static_cast<unsigned char>(input >> 8);
     cursor[3] = static_cast<unsigned char>(input >> 16);
@@ -58,24 +60,26 @@ template <>
 void ExtendedInputCodec<2>::End() {
     if (m_buffer) {
         if (m_repeats)
-            Write32(m_cursor, (m_repeats << 2) | 1);
+            Write32(m_cursor, m_cursor, (m_repeats << 2) | 1);
         m_size = m_cursor - m_buffer;
     }
 }
 
 template <>
 void ExtendedInputCodec<2>::Capture(unsigned int input) {
-    if (m_cursor >= m_buffer + m_capacity)
+    unsigned char* entry = m_cursor;
+    if (entry >= m_buffer + m_capacity)
         return;
 
     if (input == m_last_input) {
         ++m_repeats;
     } else {
         if (m_repeats)
-            Write32(m_cursor, (m_repeats << 2) | 1);
+            Write32(entry, m_cursor, (m_repeats << 2) | 1);
+        entry = m_cursor;
         m_repeats = 0;
         m_last_input = input;
-        Write32(m_cursor, input << 2);
+        Write32(entry, m_cursor, input << 2);
     }
     ++m_count;
     m_size = m_cursor - m_buffer;
@@ -142,12 +146,13 @@ void ExtendedInputCodec<3>::End() {
 }
 
 void ExtendedInputCodec<3>::Capture(unsigned int input) {
-    if (m_cursor >= m_buffer + m_capacity)
+    unsigned char* entry = m_cursor;
+    if (entry >= m_buffer + m_capacity)
         return;
 
     if (input == m_last_input) {
         if (++m_run_length == 0xff) {
-            WriteRun(m_cursor, 0xff, m_last_input);
+            WriteRun(entry, m_cursor, 0xff, m_last_input);
             ++m_count;
             m_size = m_cursor - m_buffer;
             m_run_length = 0;
@@ -155,7 +160,7 @@ void ExtendedInputCodec<3>::Capture(unsigned int input) {
         }
     } else {
         if (m_run_length)
-            WriteRun(m_cursor, m_run_length, m_last_input);
+            WriteRun(entry, m_cursor, m_run_length, m_last_input);
         m_run_length = 1;
         m_last_input = input;
     }
@@ -195,24 +200,26 @@ template <>
 void ExtendedInputCodec<4>::End() {
     if (m_buffer) {
         if (m_repeats)
-            Write24(m_cursor, (m_repeats & kInputMask) | kRepeatBit);
+            Write24(m_cursor, m_cursor, (m_repeats & kInputMask) | kRepeatBit);
         m_size = m_cursor - m_buffer;
     }
 }
 
 template <>
 void ExtendedInputCodec<4>::Capture(unsigned int input) {
-    if (m_cursor >= m_buffer + m_capacity)
+    unsigned char* entry = m_cursor;
+    if (entry >= m_buffer + m_capacity)
         return;
 
     if (input == m_last_input) {
         ++m_repeats;
     } else {
         if (m_repeats)
-            Write24(m_cursor, (m_repeats & kInputMask) | kRepeatBit);
+            Write24(entry, m_cursor, (m_repeats & kInputMask) | kRepeatBit);
+        entry = m_cursor;
         m_last_input = input;
         m_repeats = 0;
-        Write24(m_cursor, input & kInputMask);
+        Write24(entry, m_cursor, input & kInputMask);
     }
     ++m_count;
     m_size = m_cursor - m_buffer;
