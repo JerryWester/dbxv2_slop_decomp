@@ -24,7 +24,22 @@ void EmSpriteAccum::SetDefaultValue() {
     m_scale_x = 1.0f;
     m_scale_y = 1.0f;
     m_fade.value = 0;
-    for (int i = 0; i < 4; i++) m_color[i].Set(1.0f, 1.0f, 1.0f, 1.0f);
+    _mm_store_ss(&m_color[0].r, _mm_set_ss(1.0f));
+    m_color[0].g = 1.0f;
+    m_color[0].b = 1.0f;
+    m_color[0].a = 1.0f;
+    _mm_store_ss(&m_color[1].r, _mm_set_ss(1.0f));
+    m_color[1].g = 1.0f;
+    m_color[1].b = 1.0f;
+    m_color[1].a = 1.0f;
+    _mm_store_ss(&m_color[2].r, _mm_set_ss(1.0f));
+    m_color[2].g = 1.0f;
+    m_color[2].b = 1.0f;
+    m_color[2].a = 1.0f;
+    _mm_store_ss(&m_color[3].r, _mm_set_ss(1.0f));
+    m_color[3].g = 1.0f;
+    m_color[3].b = 1.0f;
+    m_color[3].a = 1.0f;
 }
 
 void EmSpriteAccum::SetFlag(unsigned int flag, int on) {
