@@ -89,14 +89,36 @@ __declspec(noinline) void BoundingVolume::drawBounding(EmDrawContext& context) {
     }
 }
 
+static inline void setMatrixElements(EmMatrix* dst,
+                                     float m00, float m01, float m02, float m03,
+                                     float m10, float m11, float m12, float m13,
+                                     float m20, float m21, float m22, float m23,
+                                     float m30, float m31, float m32, float m33) {
+    dst->m[0][0] = m00;
+    dst->m[0][1] = m01;
+    dst->m[0][2] = m02;
+    dst->m[0][3] = m03;
+    dst->m[1][0] = m10;
+    dst->m[1][1] = m11;
+    dst->m[1][2] = m12;
+    dst->m[1][3] = m13;
+    dst->m[2][0] = m20;
+    dst->m[2][1] = m21;
+    dst->m[2][2] = m22;
+    dst->m[2][3] = m23;
+    dst->m[3][0] = m30;
+    dst->m[3][1] = m31;
+    dst->m[3][2] = m32;
+    dst->m[3][3] = m33;
+}
+
 void TranslateMatrix(EmMatrix* dst, const EmMatrix* src, float x, float y, float z) {
-    for (int row = 0; row < 4; ++row) {
-        const float w = src->m[row][3];
-        dst->m[row][0] = w * x + src->m[row][0];
-        dst->m[row][1] = w * y + src->m[row][1];
-        dst->m[row][2] = w * z + src->m[row][2];
-        dst->m[row][3] = w;
-    }
+    // Evaluate every source element before writing overlapping destination storage.
+    setMatrixElements(dst,
+        src->m[0][3] * x + src->m[0][0], src->m[0][3] * y + src->m[0][1], src->m[0][3] * z + src->m[0][2], src->m[0][3],
+        src->m[1][3] * x + src->m[1][0], src->m[1][3] * y + src->m[1][1], src->m[1][3] * z + src->m[1][2], src->m[1][3],
+        src->m[2][3] * x + src->m[2][0], src->m[2][3] * y + src->m[2][1], src->m[2][3] * z + src->m[2][2], src->m[2][3],
+        src->m[3][3] * x + src->m[3][0], src->m[3][3] * y + src->m[3][1], src->m[3][3] * z + src->m[3][2], src->m[3][3]);
 }
 
 }  // namespace Eva
