@@ -42,23 +42,27 @@ void TtlCommonTimer::Reset() {
         m_running = 0;
 }
 
-unsigned int TtlCommonTimer::GetRemaining() const {
-    if (m_duration != 0) {
-        if (m_started) {
-            const auto elapsed = static_cast<unsigned int>(static_cast<std::int64_t>(m_elapsed));
-            if (elapsed < m_duration)
-                return m_duration - elapsed;
-        } else {
-            return m_duration;
-        }
+static inline int timerStarted(const TtlCommonTimer* timer) {
+    return timer->m_duration > 0 && timer->m_started;
+}
+
+static inline unsigned int timerRemaining(const TtlCommonTimer* timer) {
+    if (timerStarted(timer)) {
+        const auto elapsed = static_cast<unsigned int>(static_cast<std::int64_t>(timer->m_elapsed));
+        if (elapsed < timer->m_duration)
+            return timer->m_duration - elapsed;
+    } else if (timer->m_duration) {
+        return timer->m_duration;
     }
     return 0;
 }
 
+unsigned int TtlCommonTimer::GetRemaining() const {
+    return timerRemaining(this);
+}
+
 int TtlCommonTimer::IsFinished() const {
-    if (!m_duration || !m_started)
-        return 0;
-    if (static_cast<unsigned int>(static_cast<std::int64_t>(m_elapsed)) >= m_duration)
+    if (timerStarted(this) && timerRemaining(this) == 0)
         return 1;
     return 0;
 }

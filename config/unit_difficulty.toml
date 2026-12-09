@@ -160,3 +160,21 @@ behavior = "Priority-ordered insertion and prefix/suffix transfers into the fron
 elapsed_hours = 0.04
 iterations = 3
 discoveries = ["An explicit count > 1 guard reproduces the target range-traversal branch structure.", "The remaining transfer difference is the destination pointer staying in r8 instead of moving to r10; no compiler or ABI cause was established."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Common/TtlCommonTimer"
+band = 2
+reason = "Issue #186: ready queue rank 1, effort 5.65, medium confidence. Shared started/remaining-time helpers exactly recover both query branches with v141, preserving eight prior matches. Registration remains unmatched."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Reviewed all eleven listed functions: singleton base/vtable, flags at 8/0x10/0x14, unsigned duration at 0x0c, elapsed float at 0x18, and registration's nested allocation and vector insertion. Only registration lacks exact matching evidence."
+scope_functions = ["0x14003e6f0", "0x14003fe10", "0x1408a4c60", "0x1408a4c90", "0x1408a4cd0", "0x1408a4cf0", "0x1408a4d20", "0x1408a4d50", "0x1408a4d70", "0x1408a4da0", "0x1408a4e00"]
+blockers = ["RegisterCommonTimer still differs in nested-allocation exception handling and stack lifetimes with v141; ordinary factory-helper and constructor-definition-order changes do not resolve it (issue #186)."]
+deferred_reason = "Released with 10/11 listed functions matching. Registration needs further allocation/exception-context evidence; the manifest remains incomplete."
+class_recovery = "partial"
+recovery_notes = "Countdown state and singleton lifetime operations are implemented and behavior checked. Registration is not an exact match; external duration/pause configuration and broader game lifecycle are not recovered here."
+behavior = "Start, reset, pause-aware update, elapsed and bounded remaining-frame queries, completion status, and singleton registration/cleanup."
+elapsed_hours = 0.045
+iterations = 4
+discoveries = ["GetRemaining tests duration again on the not-started path; IsFinished combines the started check with zero remaining time.", "Two remaining query functions now exactly match 67 target bytes.", "A rebuilt local harness agrees with 16,384 controlled retail steps per timer and singleton registration/release; behavioral agreement does not certify registration's code match."]
