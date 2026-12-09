@@ -19,12 +19,8 @@ XGCORE_API void* operator new(unsigned __int64 size, unsigned __int64 align) noe
 XGCORE_API void* operator new[](unsigned __int64 size, unsigned __int64 align) noexcept {
     return XG::g_heap.Alloc(size, align, nullptr, 0, nullptr);
 }
-XGCORE_API void* operator new(unsigned __int64 size, const char* name, int line, const char* file) noexcept {
-    return XG::g_heap.Alloc(size, 16, name, line, file);
-}
-XGCORE_API void* operator new[](unsigned __int64 size, const char* name, int line, const char* file) noexcept {
-    return XG::g_heap.Alloc(size, 16, name, line, file);
-}
+
+
 XGCORE_API void* operator new(unsigned __int64 size, const char* name, int line, const char* file,
                    unsigned __int64 align) noexcept {
     return XG::g_heap.Alloc(size, align, name, line, file);

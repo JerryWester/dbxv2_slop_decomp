@@ -37,6 +37,14 @@ __forceinline void* xgHeapAlloc(unsigned __int64 size, unsigned __int64 align) {
 }
 __forceinline void xgHeapFree(void* p) { XG::g_heap.Free(p); }
 
+// Visible inside xgcore where the original inlined debug allocation wrappers.
+inline void* operator new(unsigned __int64 size, const char* name, int line, const char* file) noexcept {
+    return XG::g_heap.Alloc(size, 16, name, line, file);
+}
+inline void* operator new[](unsigned __int64 size, const char* name, int line, const char* file) noexcept {
+    return XG::g_heap.Alloc(size, 16, name, line, file);
+}
+
 // Aligned forms (exported as ??2@YAPEAX_K0PEBDH1@Z); inlined everywhere inside xgcore.
 struct XgAlignedTag {};
 __forceinline void* operator new(unsigned __int64 size, XgAlignedTag, unsigned __int64 align) noexcept {
