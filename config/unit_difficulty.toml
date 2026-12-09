@@ -116,3 +116,17 @@ behavior = "Configure glyph metrics, texture, scale and color; measure bounded o
 elapsed_hours = 0.086
 iterations = 4
 discoveries = ["Unsigned-byte traversal avoids the signed-character caching pattern and matches the 112-byte width routine.", "The length guard remains an explicit break; negative lengths still use strlen."]
+
+[[unit]]
+module = "xgcore"
+name = "Eva/Animation"
+band = 2
+reason = "Issue #183: ready queue rank 1, effort 4.54, medium confidence. All 22 prior matches are preserved; SetId still differs in v140 register allocation. No semantic defect was established."
+blockers = ["SetId requires further source/optimization-context investigation: equivalent checked table lookups retain different registers with the configured v140 compiler (issue #183)."]
+deferred_reason = "Released after ordinary helper, index-width and branch variations failed to match SetId; preserve the existing source until the missing code-generation context is understood. LTCG is a possibility, not an established cause."
+class_recovery = "partial"
+recovery_notes = "The listed sequencer accessors, frame handling and blend wrappers are mostly matched; Copy, other blend operations and broader animation ownership remain outside this scope."
+behavior = "Existing node access, blend dispatch and animation sequencing; no additional function matched in this attempt."
+elapsed_hours = 0.169
+iterations = 5
+discoveries = ["SetId has equal-length target and baseline code with register-allocation differences.", "Widening the retained index reproduces the initial copy but introduces other differences; helper and branch variations did not yield an exact match."]
