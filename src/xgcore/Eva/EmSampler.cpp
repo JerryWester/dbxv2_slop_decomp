@@ -22,17 +22,21 @@ __declspec(noinline) EmResult EmSampler::Create(const GE::SamplerCreationDesc& d
 
 void EmSampler::Release() { resBuffer().m_samplers.Push(this); }
 
-void EmSampler::SetSampler(EmDrawContext* context, GE::ShaderStage stage, unsigned int slot) {
+static inline void samplerPacket(GE::DeviceBase* device, GE::ShaderStage stage,
+                                unsigned int slot, GE::Sampler* sampler) {
     if (slot >= kMaxSamplerSlots) return;
-    GE::Sampler* sampler = m_sampler;
     if (sampler) sampler->AddRef();
-    unsigned long long* cmd = context->m_ge_device_context.m_device.m_command_list->Allocate(4, 8);
+    unsigned long long* cmd = device->m_command_list->Allocate(4, 8);
     GE::CommandArg arg;
     arg.stage = stage;
     cmd[0] = (CMD_SET_SAMPLER << 16) | 4;
-    reinterpret_cast<GE::CommandArg*>(cmd)[1] = arg;
+    cmd[1] = arg.u64;
     cmd[2] = slot;
     cmd[3] = reinterpret_cast<unsigned long long>(sampler);
+}
+
+void EmSampler::SetSampler(EmDrawContext* context, GE::ShaderStage stage, unsigned int slot) {
+    samplerPacket(&context->m_ge_device_context.m_device, stage, slot, m_sampler);
 }
 
 EmSamplerMemoryPool* EmSamplerMemoryPool::m_pInstance;
