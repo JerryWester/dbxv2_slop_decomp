@@ -142,7 +142,7 @@ functions = ["0x180010740", "0x180031870", "0x180065a10", "0x180065a20", "0x1800
 
 [[unit]]
 name = "XG/MD5Policy"
-functions = ["0x180104500"]
+functions = ["0x180104210", "0x180104300", "0x180104500", "0x1801048a0"]
 
 [[unit]]
 name = "Eva/EmMaterialContainerList"
