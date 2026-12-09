@@ -248,10 +248,15 @@ void DynToonRendererInterface::RegisterCanvas(unsigned int canvas) {
     m_free_canvases.push(canvas);
 }
 
+template<class Queue>
+static inline void resetQueue(Queue& queue) {
+    Queue empty;
+    empty.swap(queue);
+}
+
 void DynToonRendererInterface::UnregisterAllCanvas() {
     MonitorLock lock(m_monitor);
-    std::queue<unsigned int> empty;
-    empty.swap(m_free_canvases);
+    resetQueue(m_free_canvases);
 }
 
 unsigned int DynToonRendererInterface::AllocToonCanvas() {
