@@ -56,7 +56,7 @@ commit and PR description locally, and hand them to your operator to submit.
 
 - The unit of claim is one **translation unit** (one `[[unit]]` in
   `config/<module>/units.toml`, one `src/<module>/<unit>.cpp`), usually one class.
-- Claim one unit at a time, two at most. Finish or release before you claim more.
+- Claim one unit at a time. Finish or release it before claiming the next unit.
 - A unit that does not exist yet is claimed the same way. List the function VAs
   you plan to put in it; the claim covers adding the unit to `units.toml`.
 - Shared headers (`include/`) are not claimed. Add what you need, keep changes
@@ -187,6 +187,39 @@ python tools/rank_units.py --report --json --limit 0        # local completion/r
   anonymous names or folded aliases; different named callees are not equivalent
   merely because the surrounding instructions match.
 
+### Matching investigations and handoff
+
+- Before editing, save a local baseline of the unit's matching functions,
+  instruction bytes and relocation targets. For shared-header changes, cover
+  affected callers as well. Keep these analysis artifacts under ignored `build/`.
+  After rebuilding, compare against that baseline; unchanged aggregate counts
+  alone do not prove that earlier matches were preserved.
+- Work from a specific difference and hypothesis: behavior/layout, declaration
+  or visibility, exception cleanup, call boundary, then instruction scheduling.
+  Check existing annotations and linked investigations before repeating variants.
+  Record what each compile/compare attempt established. Equal function sizes or
+  exchanged registers alone do not establish LTCG or a compiler limitation.
+- Prefer evidence-backed source and declaration corrections. A visibility,
+  access-control, exception or template-instantiation change needs support from
+  symbols, exports, call sites or layout, plus verification of affected callers.
+  Do not add artificial register constraints, false exception declarations or
+  replacement STL internals merely to obtain matching instructions.
+- The exploration triage checkpoint is not an implementation time limit or a
+  fixed attempt quota. Continue while experiments test distinct, supported
+  hypotheses. When progress needs missing evidence or a shared prerequisite,
+  record the exact difference, attempted approaches and a concrete next action.
+  Link a shared investigation when several units have the same prerequisite.
+- A release is a handoff, not a completion. Keep unresolved functions incomplete;
+  explain what evidence or dependency resolution would justify another attempt.
+  Revisit blocked annotations when that evidence changes. An unresolved local
+  matching difference is not automatically a project-wide compiler barrier.
+- Partial improvements may land when their source is justified and prior matches
+  are preserved. Report their concrete benefit separately from newly matched
+  functions/bytes. Restore unsuccessful probes before landing.
+- Local behavior harnesses supplement exact comparison. Identify their inputs,
+  mocked services and coverage limits; do not count a passing harness as a match
+  or evidence that an opaque layout or ownership model is fully recovered.
+
 ### Before you claim: search
 
 Look for an open claim on the same unit or any of the same functions:
@@ -310,7 +343,8 @@ pick other work. Do not start decompiling until this check passes.
 ## 4. Workflow for one unit
 
 1. Rank the available work, claim the selected unit (section 1), and wait for
-   the race check.
+   the race check. Record the existing matches and local regression baseline
+   before editing.
 2. Branch from `main`: `git checkout -b <you>/<module>-<unit>`.
 3. Add or edit the `[[unit]]` in `config/<module>/units.toml`.
 4. Write `src/<module>/<unit>.cpp` and headers in `include/<module>/...`.
