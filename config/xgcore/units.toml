@@ -156,6 +156,7 @@ functions = ["0x1800beea0", "0x1800beeb0", "0x1800c3890", "0x1800c38a0", "0x1800
 
 [[unit]]
 name = "GE/BitmapFont"
+complete = true
 functions = ["0x1800966c0", "0x1800ecde0", "0x1800ece30", "0x1800ece40", "0x1800ece80", "0x1800ece90", "0x1800ecec0", "0x1800ecf30", "0x1800ecf50", "0x1800ecf60"]
 
 [[unit]]

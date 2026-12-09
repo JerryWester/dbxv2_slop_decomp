@@ -100,3 +100,19 @@ recovery_notes = "Producer prefix and event payload fields remain opaque."
 behavior = "Copy an accessor and count/index tap events."
 iterations = 1
 discoveries = ["Vector offset 0x18; event stride 0x0c."]
+
+[[unit]]
+module = "xgcore"
+name = "GE/BitmapFont"
+band = 2
+reason = "Issue #182: ready queue rank 1, effort 4.44, medium confidence. An unsigned-byte cursor and explicit length break recover the remaining text-width loop; all ten listed functions match with v140."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Verified the existing cell stride, advance/scale offsets and listed API layouts against all ten matching functions. The review covers the listed function scope only."
+scope_functions = ["0x1800966c0", "0x1800ecde0", "0x1800ece30", "0x1800ece40", "0x1800ece80", "0x1800ece90", "0x1800ecec0", "0x1800ecf30", "0x1800ecf50", "0x1800ecf60"]
+class_recovery = "partial"
+recovery_notes = "DrawTextW drawing behavior remains unassigned/outside the listed unit; the font descriptor still has an unidentified field."
+behavior = "Configure glyph metrics, texture, scale and color; measure bounded or NUL-terminated text width and scaled line height."
+elapsed_hours = 0.086
+iterations = 4
+discoveries = ["Unsigned-byte traversal avoids the signed-character caching pattern and matches the 112-byte width routine.", "The length guard remains an explicit break; negative lengths still use strlen."]

@@ -32,9 +32,11 @@ int BitmapFont::GetTextWidth(const char* text, int length) const {
     if (!text) return 0;
     if (length < 0) length = (int)strlen(text);
     float width = 0.0f;
-    for (; *text && length; ++text) {
+    const unsigned char* cursor = reinterpret_cast<const unsigned char*>(text);
+    while (*cursor) {
+        if (!length) break;
         --length;
-        width += m_cells[(unsigned char)*text].advance * m_scale;
+        width += m_cells[*cursor++].advance * m_scale;
     }
     return (int)(width + 0.5f);
 }
