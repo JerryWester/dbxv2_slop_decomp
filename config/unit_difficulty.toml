@@ -146,3 +146,17 @@ behavior = "Initialize/reset a frame timer, pause and resume without counting st
 elapsed_hours = 0.018
 iterations = 1
 discoveries = ["Separate inline query helpers give the output temporaries the lifetimes needed to reproduce the target register allocation.", "Unsigned 64-bit tick differences and frequency require the compiler's high-bit float-conversion correction paths; the stopped update preserves elapsed time."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Common/FileRequestList"
+band = 2
+reason = "Issue #185: ready queue rank 1, effort 5.53, medium confidence. Priority insertion remains matched; explicit range-loop guards reproduce the transfer branch structure, but the destination-pointer register allocation remains unresolved with v141."
+blockers = ["Both range transfers require further source/code-generation context to reproduce the destination-pointer register lifetime (issues #171 and #185)."]
+deferred_reason = "Ordinary loop, inline helper, parameter-order and reference variations did not produce exact transfer matches. Restored the established implementation; do not repeatedly select this unit until new matching evidence is available."
+class_recovery = "partial"
+recovery_notes = "Intrusive list offsets and the three list operations are implemented. The generated deleting destructor and ownership of request payloads remain outside the listed scope."
+behavior = "Priority-ordered insertion and prefix/suffix transfers into the front of a separate intrusive list. No additional function matched in this attempt."
+elapsed_hours = 0.04
+iterations = 3
+discoveries = ["An explicit count > 1 guard reproduces the target range-traversal branch structure.", "The remaining transfer difference is the destination pointer staying in r8 instead of moving to r10; no compiler or ABI cause was established."]
