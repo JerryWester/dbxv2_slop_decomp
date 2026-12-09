@@ -499,3 +499,17 @@ behavior = "Under the monitor lock, replace the available-canvas queue with an e
 elapsed_hours = 0.067
 iterations = 6
 discoveries = ["A temporary queue fixes the main frame but leaves swap out of line; an extended temporary reference, std::swap and a by-value helper do not recover the whole function.", "Putting the named empty queue and swap in a TU-local static inline reset helper recovers the target frame, inlined swap and cleanup without the extra proxy-pointer clear. Plain inline suffices; no forced-inline directive, flags or STL internals are changed.", "Anonymous allocator 0x180017ff0 has the same canonical _Allocate relocation in this TU's already-matched constructor and queue push. Anonymous cleanup 0x180021bb0 has the same deque<unsigned int>::_Tidy relocation in its already-matched destructor. New call offsets/types and named Lock/HeapFree/Unlock imports agree.", "All sixty prior matches preserve raw bytes and relocation identities; 288 other target/base object hashes unchanged. New matching contribution: one function, 270 bytes; total listed matching: 61/61, 9808 bytes.", "Required v141 Ninja build, full function comparison and all 46 tooling tests pass. Completion manifest and README progress updated; class recovery remains partial."]
+
+[[unit]]
+module = "render_pass_x64"
+name = "RenderPass/CanvasHelper"
+band = 3
+reason = "Issue #211: ready queue rank 1, effort 8.35, medium confidence. All five pending functions need already-recovered helpers visible for inlining; target constructors/destructor inline CanvasHelperBase and Add overloads inline CanvasInfo construction/name copy."
+blockers = ["CanvasHelperBase constructors and protected destructor need their existing definitions exposed in the shared header under a separate base-TU claim; related visibility precedent #198/#200 (issue #211).", "CanvasInfo constructor and SetName need their existing definitions exposed under a separate CanvasInfo claim before the two Add overloads can inline them (issue #211)."]
+deferred_reason = "Released unchanged at 5/10 to handle the prerequisite TUs one at a time. First expose the existing base constructors/destructor with byte/relocation regression checks, then CanvasInfo initialization/name copy; reclaim this TU after those dependencies land."
+class_recovery = "partial"
+recovery_notes = "Listed Create, handle lookup, resource Release and Swap match. Construction/destruction and Add remain unmatched due to helper visibility; shallow-copy ownership and complete canvas/resource lifecycle need review."
+behavior = "Create named color/depth canvases, store successful handles, look up handles, release resources and recreate canvases. No new function or behavior was recovered in this dependency inspection."
+elapsed_hours = 0.026
+iterations = 0
+discoveries = ["Target constructors contain base initialization and pointer copying while source calls out-of-line base constructors; the destructor target directly calls list Release through the already-verified protected-base cleanup.", "Both Add targets initialize a CanvasInfo record and call strncpy directly; source calls the existing out-of-line CanvasInfo constructor and SetName.", "These implementation moves require the owning TUs' claims, so no source/header, ABI or exception declaration was changed. Listed matching remains 360/756 bytes.", "The next step is prerequisite visibility work rather than speculative scheduling variants. Local baseline captures all 2694 previously matched functions for later shared-header regression checks."]
