@@ -45,8 +45,8 @@ void EmFrustum::SetPerspectiveLH(float w, float h, float n, float f) {
     const float y_scale = (n + n) * inverse_height;
     // Retail uses the reciprocal of tan here.
     const float half_fov = 1.0f / tanf(1.0f / y_scale);
-    aspect = inverse_height * w;
     fov_y = half_fov + half_fov;
+    aspect = inverse_height * w;
     Update();
 }
 
