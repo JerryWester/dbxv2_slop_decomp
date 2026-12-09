@@ -7,20 +7,7 @@
 namespace XG {
 namespace Eva {
 
-EmNodeNameMap::EmNodeNameMap(const EMO_NODE_HEAD* object) {
-    m_node_count = object->node_count;
-    m_indices = reinterpret_cast<int*>(this + 1);
-    m_motion_crc32 = 0;
-    m_motion_crc32_2 = 0;
-    m_released = 1;
-    m_through = 0;
-}
-
 inline EmNodeNameMap::~EmNodeNameMap() = default;
-
-unsigned long long EmNodeNameMap::CalcHeapSize(const EMO_NODE_HEAD* object) {
-    return (sizeof(EmNodeNameMap) + sizeof(int) * object->node_count + 15) & ~15ULL;
-}
 
 static inline const char* nodeName(const EMO_NODE_HEAD* head, int index,
                                    const unsigned int* names) {
@@ -54,19 +41,6 @@ void EmNodeNameMap::Create(const EMO_NODE_HEAD* object, const EMO_NODE_HEAD* mot
             m_through = 0;
     }
     m_released = 0;
-}
-
-void EmNodeNameMap::Release() {
-    m_released = 1;
-    m_through = 0;
-}
-
-int EmNodeNameMap::IsRelease() const { return m_released; }
-
-int EmNodeNameMap::IsFit(const EMO_NODE_HEAD* motion) const {
-    if (m_motion_crc32 != motion->crc32)
-        return 0;
-    return m_motion_crc32_2 == motion->crc32_2;
 }
 
 int EmNodeNameMap::Map(int index) const { return m_indices[index]; }

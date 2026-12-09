@@ -1,6 +1,9 @@
 #pragma once
 
 #include "XG/Api.h"
+#ifdef XGCORE_EXPORTS
+#include "Eva/EmMotion.h"
+#endif
 
 namespace XG {
 namespace Eva {
@@ -41,6 +44,35 @@ private:
     int m_released;
     int m_through;
 };
+
+#ifdef XGCORE_EXPORTS
+// Internal callers inline these operations; clients retain exported entry points.
+inline EmNodeNameMap::EmNodeNameMap(const EMO_NODE_HEAD* object) {
+    m_node_count = object->node_count;
+    m_indices = reinterpret_cast<int*>(this + 1);
+    m_motion_crc32 = 0;
+    m_motion_crc32_2 = 0;
+    m_released = 1;
+    m_through = 0;
+}
+
+inline unsigned long long EmNodeNameMap::CalcHeapSize(const EMO_NODE_HEAD* object) {
+    return (sizeof(EmNodeNameMap) + sizeof(int) * object->node_count + 15) & ~15ULL;
+}
+
+inline void EmNodeNameMap::Release() {
+    m_released = 1;
+    m_through = 0;
+}
+
+inline int EmNodeNameMap::IsRelease() const { return m_released; }
+
+inline int EmNodeNameMap::IsFit(const EMO_NODE_HEAD* motion) const {
+    if (m_motion_crc32 != motion->crc32)
+        return 0;
+    return m_motion_crc32_2 == motion->crc32_2;
+}
+#endif
 
 static_assert(sizeof(EmNodeNameMap) == 0x28, "Node name map size");
 
