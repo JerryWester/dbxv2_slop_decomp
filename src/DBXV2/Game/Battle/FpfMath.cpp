@@ -30,9 +30,13 @@ void SetRotationFromBasis(Eva::EmVector* rotation, const Eva::EmMatrix* basis) {
     const auto& x = basis->Row(0);
     const auto& y = basis->Row(1);
     const auto& z = basis->Row(2);
-    const float xx = x.x;
-    const float yy = y.y;
-    const float zz = z.z;
+    // Reuse scalar SSE diagonal values for the trace and maximum tests.
+    const __m128 xxValue = _mm_load_ss(&x.x);
+    const __m128 yyValue = _mm_load_ss(&y.y);
+    const __m128 zzValue = _mm_load_ss(&z.z);
+    const float xx = _mm_cvtss_f32(xxValue);
+    const float yy = _mm_cvtss_f32(yyValue);
+    const float zz = _mm_cvtss_f32(zzValue);
     const float xy = xx + yy;
     const float trace = xy + zz;
     if (trace >= 0.0f) {
@@ -45,9 +49,7 @@ void SetRotationFromBasis(Eva::EmVector* rotation, const Eva::EmMatrix* basis) {
         return;
     }
 
-    const __m128 xxValue = _mm_set_ss(xx);
-    const __m128 yyValue = _mm_set_ss(yy);
-    const __m128 maximum = _mm_max_ss(_mm_max_ss(xxValue, yyValue), _mm_set_ss(zz));
+    const __m128 maximum = _mm_max_ss(_mm_max_ss(xxValue, yyValue), zzValue);
     const float diagonal = _mm_cvtss_f32(maximum);
     if (!orderedDifferent(diagonal, xx)) {
         const float root = squareRoot((xx - (zz + yy)) + 1.0f);
