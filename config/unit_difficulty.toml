@@ -240,3 +240,19 @@ behavior = "Dispatch container creation by file magic, query texture size/readin
 elapsed_hours = 0.02
 iterations = 1
 discoveries = ["A separate inline append helper reproduces the extra saved register in the 79-byte AddTexture target without changing compiler flags or shared headers.", "An unused saved register alone is insufficient evidence of an LTCG barrier: ordinary helper scope reproduced it here."]
+
+[[unit]]
+module = "xgcore"
+name = "Eva/EmMaterialContainerList"
+band = 3
+reason = "Issue #191: ready queue rank 1, effort 5.39, medium confidence. A list-scoped inline lookup helper preserves the list pointer across handle allocation and exactly matches AddMaterialContainer with v140; all nine listed functions match."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Reviewed handle allocation followed by magic/generation validation, slot masking, 0x20-byte entry indexing, container/handle stores at entry offsets 8/0x10 and returned handle. The table begins at list offset 8. All eight prior listed matches, including GetMaterial, remain exact."
+scope_functions = ["0x180026260", "0x18002a3e0", "0x18002f9a0", "0x18002fa20", "0x18002fa50", "0x18002fac0", "0x180098fb0", "0x180098ff0", "0x180099010"]
+class_recovery = "partial"
+recovery_notes = "Listed handle wrappers, iteration and singleton finalization are verified. Construction, destruction, initialization and underlying handle-table allocation/removal implementations remain outside the listed scope; the internal object and capacity/magic lifecycle are not fully recovered."
+behavior = "Allocate and associate material-container handles, validate magic/generation on lookup, remove handles, iterate live entries, and expose/finalize the singleton list."
+elapsed_hours = 0.023
+iterations = 2
+discoveries = ["A helper taking the enclosing list rather than its embedded table reproduces target pointer retention and register allocation.", "The list-scoped lookup preserves the existing magic/generation logic and exact GetMaterial code while recovering the 108-byte add wrapper."]

@@ -16,6 +16,15 @@ void EmMaterialContainerList::Finalize() {
     }
 }
 
+static inline EmMaterialHandleTable::Entry* findMaterialEntry(const EmMaterialContainerList* list,
+                                                              unsigned int handle) {
+    if ((handle >> 24) != list->m_table.m_magic) return nullptr;
+    unsigned int slot = handle & 0xfffff;
+    unsigned int generation = (handle >> 20) & 0xf;
+    if (list->m_table.m_generation[slot] != generation) return nullptr;
+    return &list->m_table.m_entries[slot];
+}
+
 unsigned int EmMaterialContainerList::AddMaterialContainer(EmMaterialContainer* container) {
     unsigned int handle = m_table.Add();
     EmMaterialContainerData* data = GetMaterial(handle);
@@ -27,7 +36,7 @@ unsigned int EmMaterialContainerList::AddMaterialContainer(EmMaterialContainer* 
 void EmMaterialContainerList::Remove(unsigned int handle) { m_table.Remove(handle); }
 
 EmMaterialContainerData* EmMaterialContainerList::GetMaterial(unsigned int handle) {
-    return &m_table.Find(handle)->data;
+    return &findMaterialEntry(this, handle)->data;
 }
 
 EmMaterialContainerData* EmMaterialContainerList::GetFirst() {
