@@ -326,3 +326,17 @@ behavior = "Maintain 32.32 fixed-point animation frames and steps, navigate spri
 elapsed_hours = 0.062
 iterations = 4
 discoveries = ["All three pending functions have the target length but differ in register allocation or scheduling.", "An interpolation ratio helper and temporary evaluation order did not reproduce the target registers; equivalent split-multiply forms and zero-initialization forms also failed.", "No shared fixed-point policy, compiler flags or calling conventions were changed."]
+
+[[unit]]
+module = "xgcore"
+name = "Eva/ModelGeometryGroup"
+band = 3
+reason = "Issue #197: ready queue rank 1, effort 6.70, medium confidence. The destructor match is preserved; placement-cursor and size-helper register/lifetime differences remain unresolved with v140."
+blockers = ["The constructor needs the target loop-carried placement-cursor lifetime and count/register allocation without additional escaped cursor spills (issues #132 and #197).", "The size helper's target empty-count/checked-loop structure can be reproduced, but saved count/cursor registers remain exchanged (issue #197)."]
+deferred_reason = "Released after in-place/separate alignment cursors, an integer address cursor, explicit empty-count scope and a checked lookup helper failed to match. Original source restored; no compiler or ABI cause established."
+class_recovery = "partial"
+recovery_notes = "Runtime geometry-group construction, size calculation and guarded sampler cleanup are implemented; only the listed destructor matches. Child geometry/sampler allocation and broader model/material ownership remain outside this scope."
+behavior = "Lay out aligned child geometry in caller-provided storage, calculate the required size, and destroy child sampler arrays without freeing the placement block. No additional function matched in this attempt."
+elapsed_hours = 0.051
+iterations = 4
+discoveries = ["An explicit nonzero-count branch with checked traversal reproduces the size helper's instruction structure, leaving a saved-register exchange.", "Changing cursor mutation and temporary scopes affects constructor spills/register choice but did not produce an exact match.", "Existing source and behavior evidence from claim #132 are preserved; no shared geometry declaration or compiler flag was changed."]
