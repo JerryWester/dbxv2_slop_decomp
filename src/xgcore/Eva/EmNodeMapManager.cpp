@@ -59,7 +59,7 @@ unsigned long long EmNodeMapManager::CalcHeapSize(const EMO_NODE_HEAD* head) {
 EmNodeMapManager* EmNodeMapManager::Instantiate(const char* file, int line, const char* name,
                                                const EMO_NODE_HEAD* head, void* heap) {
     if (heap)
-        return ::new (heap) EmNodeMapManager(head, 0);
+        return new (heap) EmNodeMapManager(head, 0);
     return new (file, line, name, head) EmNodeMapManager(head, 1);
 }
 

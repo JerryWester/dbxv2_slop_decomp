@@ -28,6 +28,7 @@ public:
     int IsUseHeap() const;
 
 protected:
+    static void* operator new(std::size_t, void* heap) { return heap; }
     static void* operator new(std::size_t, const char* file, int line, const char* name,
                               const EMO_NODE_HEAD* head) noexcept;
     static void operator delete(void* p, const char*, int, const char*, const EMO_NODE_HEAD*);
