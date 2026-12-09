@@ -33,7 +33,13 @@ extern IEmFilePathList* g_path_list;       // dat_1805c2cd0
 
 IEmFileSystem* IEmFileSystem::Instantiate(const char*, int, const char*) { return EmFileSystemImpl::GetInstance(); }
 
-void IEmFileSystem::Initialize(const EmFileSystemCaps* caps) { EmFileSystemImpl::GetInstance()->Initialize(caps); }
+static inline void initializeFileSystem(const EmFileSystemCaps* caps, EmFileSystemImpl* filesystem) {
+    filesystem->Initialize(caps);
+}
+
+void IEmFileSystem::Initialize(const EmFileSystemCaps* caps) {
+    initializeFileSystem(caps, EmFileSystemImpl::GetInstance());
+}
 
 void IEmFileSystem::Finalize() { EmFileSystemImpl::GetInstance()->Finalize(); }
 
