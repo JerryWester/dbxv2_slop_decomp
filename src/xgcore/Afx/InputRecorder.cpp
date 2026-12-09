@@ -24,7 +24,7 @@ ErrorCode InputRecorder::Create(unsigned __int64 capacity, InputCompressMode mod
         return static_cast<ErrorCode>(-3);
 
     unsigned __int64 bytes = capacity * sizeof(unsigned int);
-    m_buffer = xgHeapAlloc(bytes, 16);
+    m_buffer = ::operator new[](bytes, XgAlignedTag(), 16);
     if (!m_buffer)
         return kErrorCode_Failed;
 
@@ -47,7 +47,7 @@ ErrorCode InputRecorder::Create(unsigned __int64 capacity, InputCompressMode mod
     }
 
     if (!m_codec) {
-        xgHeapFree(m_buffer);
+        ::operator delete[](m_buffer);
         m_buffer = nullptr;
         return kErrorCode_Failed;
     }
