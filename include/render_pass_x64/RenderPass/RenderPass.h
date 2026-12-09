@@ -176,13 +176,13 @@ public:
     CanvasHelperBase& operator=(const CanvasHelperBase& other);
 
     virtual void Release(bool release_resources) = 0;
-    virtual ~CanvasHelperBase();
     CanvasInfoList* GetCanvasInfoList();
 
     CanvasInfoList m_list;              // 0x08
 
 protected:
     CanvasHelperBase();
+    virtual ~CanvasHelperBase();
 };
 
 template <class ColorBufferId, class DepthBufferId>

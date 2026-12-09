@@ -676,7 +676,7 @@
 0x180024200 0x2c ??4RenderSettingDesc@System@Common@Game@XG@@QEAAAEAU01234@AEBU01234@@Z kind=leaf  # exact (export)
 0x180024230 0x9f XG::Game::Common::SceneMaskStencilApplyingMCbFunctor::vf02 kind=func  # guess
 0x1800242d0 0x6b ?Call@SceneMaskStencilResetMCbFunctor@Common@Game@XG@@UEAAXPEAVEmDrawContext@Eva@4@PEAVEmMaterial@64@@Z kind=func  # guess
-0x180024340 0x95 ??_ECanvasHelperBase@RenderPass@XG@@UEAAPEAXI@Z kind=func  # vector deleting destructor shared with CanvasHelper
+0x180024340 0x95 ??_ECanvasHelperBase@RenderPass@XG@@MEAAPEAXI@Z kind=func  # vector deleting destructor shared with CanvasHelper
 0x1800243e0 0x31 ??_GIEmMaterialCallbackFunctor@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
 0x180024420 0x97 ?Add@?$CanvasHelper@W4RenderColorBufferId@Common@Game@XG@@W4RenderDepthBufferId@234@@RenderPass@XG@@QEAA?AW4EmResult@Eva@3@W4RenderColorBufferId@Common@Game@3@PEBDAEBUEmCanvasDesc@53@@Z kind=func  # exact
 0x1800244c0 0x97 ?Add@?$CanvasHelper@W4RenderColorBufferId@Common@Game@XG@@W4RenderDepthBufferId@234@@RenderPass@XG@@QEAA?AW4EmResult@Eva@3@W4RenderDepthBufferId@Common@Game@3@PEBDAEBUEmCanvasDesc@53@@Z kind=func  # exact

@@ -289,15 +289,18 @@ discoveries = ["The target cleanup call supplies node count 1 and node size 24 t
 module = "render_pass_x64"
 name = "RenderPass/CanvasHelperBase"
 band = 3
-reason = "Issue #194: ready queue rank 1, effort 5.87, medium confidence. Four prior matches are preserved; the vector deleting destructor needs visibility of CanvasInfoList cleanup across TU boundaries."
+reason = "Issue #200: ready queue rank 1, effort 5.87, medium confidence. After #198 exposed list cleanup, inlining the protected base destructor exactly recovers the remaining 149-byte deleting wrapper; callback export alias/body and cleanup relocation are verified."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All five listed functions verify the 0x18-byte base layout, vtable plus two list pointers, shallow copy/assignment, scalar cleanup and array-cookie/stride cleanup with optional HeapFree. Export metadata places protected base and public derived destructors at 0x180024040; their callback body is byte/relocation identical."
+scope_functions = ["0x18001e0c0", "0x180023db0", "0x180023dd0", "0x180024190", "0x180024340"]
 blockers = []
-deferred_reason = "The list cleanup visibility prerequisite was resolved by issue #198. Ready for a fresh base-unit claim to inline its destructor and verify callback/cleanup relocation identities."
 class_recovery = "partial"
-recovery_notes = "Listed constructors, assignment and list access match. List cleanup is now visible inline via #198, but the shared vector deleting destructor still needs its own inlining and callback/relocation review; derived helpers and resource ownership remain partial."
-behavior = "Construct/copy a canvas-helper base, expose its embedded canvas-info list, and delegate cleanup to that list. No additional function matched in this attempt."
-elapsed_hours = 0.028
-iterations = 2
-discoveries = ["Inlining the base destructor yields equal instruction structure, but a named cleanup relocation remains different: Release versus CanvasInfoList destructor.", "fncmp deliberately tolerates relocation-name differences; inspect named call targets before declaring an exact match.", "CanvasInfoList's existing out-of-line destructor is defined in another TU, which needs its own claim before moving or changing that function.", "Issue #198 exposed the existing CanvasInfoList cleanup inline and preserved every prior matched caller byte and relocation, resolving this prerequisite."]
+recovery_notes = "The base layout and exposed interface are verified. Copied-list ownership and derived Release/resource lifetimes require broader review; completion covers the five listed functions."
+behavior = "Construct/copy a canvas-helper base, expose its canvas-info list, and run scalar or array destruction with optional heap release."
+elapsed_hours = 0.082
+iterations = 3
+discoveries = ["Inlining the base destructor yields equal instruction structure, but a named cleanup relocation remains different: Release versus CanvasInfoList destructor.", "fncmp deliberately tolerates relocation-name differences; inspect named call targets before declaring an exact match.", "CanvasInfoList's existing out-of-line destructor is defined in another TU, which needs its own claim before moving or changing that function.", "Issue #198 exposed the existing CanvasInfoList cleanup inline and preserved every prior matched caller byte and relocation, resolving this prerequisite.", "Issue #200: the base destructor is protected in the DLL exports; corrected its declaration and the inferred deleting-destructor symbol name.", "Base and derived destructor exports alias address 0x180024040; the compiled 38-byte callback body and its relocations match that target exactly.", "The cleanup call now names CanvasInfoList::Release. The anonymous runtime call is identified by the standard MSVC vector-destruction iterator ABI; no CRT implementation was recovered."]
 
 [[unit]]
 module = "render_pass_x64"

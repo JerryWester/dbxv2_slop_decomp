@@ -10,7 +10,7 @@ CanvasHelperBase::CanvasHelperBase(const CanvasHelperBase& other) = default;
 
 CanvasHelperBase& CanvasHelperBase::operator=(const CanvasHelperBase& other) = default;
 
-CanvasHelperBase::~CanvasHelperBase() = default;
+inline CanvasHelperBase::~CanvasHelperBase() = default;
 
 CanvasInfoList* CanvasHelperBase::GetCanvasInfoList() {
     return &m_list;

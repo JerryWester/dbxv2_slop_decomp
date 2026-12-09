@@ -191,6 +191,7 @@ functions = [
 
 [[unit]]
 name = "RenderPass/CanvasHelperBase"
+complete = true
 functions = [
   "0x18001e0c0", "0x180023db0", "0x180023dd0", "0x180024190", "0x180024340",
 ]
