@@ -270,3 +270,17 @@ behavior = "Maintain a 16x16 color palette, schedule its canvas render, draw dir
 elapsed_hours = 0.039
 iterations = 4
 discoveries = ["The remaining 207-byte function agrees in all instructions except the ordering of its final descriptor-tail and palette-manager stores.", "Ordinary helper, copy and scope variations did not resolve that scheduling difference; the ten existing matches remain intact."]
+
+[[unit]]
+module = "xgcore"
+name = "Job/Scheduler"
+band = 5
+reason = "Issue #193: selected at ready queue rank 1, band 3, effort 5.64, medium confidence. CleanupSection's remaining difference is node-deallocation inlining: the target retains an out-of-line helper with the v140 STL _Deallocate argument pattern, while the configured build folds it to plain operator delete. Raised to compiler-barrier band after review."
+blockers = ["CleanupSection needs node-deallocation/inlining-context evidence: retain the original out-of-line helper call instead of the configured v140 build's inlined delete (issue #193)."]
+deferred_reason = "Released after standard remove_if and inline deletion-helper forms failed to match; original loop restored. Do not change STL internals or compiler flags as part of this unit."
+class_recovery = "partial"
+recovery_notes = "Listed scheduler facades, descriptor updates, section lookup and execution wrappers are mostly matched. CleanupSection is unmatched; construction/finalization and worker/section lifetime implementations remain outside the listed scope."
+behavior = "Manage pending worker descriptions, dispatch sections, find/mark/clean up named sections and expose scheduler/profiling state. No additional function matched in this attempt."
+elapsed_hours = 0.034
+iterations = 3
+discoveries = ["The target cleanup call supplies node count 1 and node size 24 to an out-of-line deallocation helper; the baseline folds that path to operator delete.", "Standard list remove_if stayed out of line as a whole; an inline section-deletion predicate also failed to recover the target call boundary."]
