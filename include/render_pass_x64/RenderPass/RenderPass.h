@@ -185,6 +185,10 @@ protected:
     virtual ~CanvasHelperBase();
 };
 
+inline CanvasHelperBase::CanvasHelperBase() = default;
+inline CanvasHelperBase::CanvasHelperBase(const CanvasHelperBase& other) = default;
+inline CanvasHelperBase::~CanvasHelperBase() = default;
+
 template <class ColorBufferId, class DepthBufferId>
 class CanvasHelper : public CanvasHelperBase {
 public:
