@@ -1,6 +1,7 @@
 #include "Eva/EmSprite.h"
 
 #include <cmath>
+#include <cstring>
 
 namespace XG {
 namespace Eva {
@@ -16,6 +17,13 @@ struct CollisionVertex {
     float z;
     unsigned int color;
 };
+
+static inline CollisionVertex* allocateVertices(EmGeDeviceContext* context, unsigned int bytes) {
+    auto* list = context->m_device.m_command_list;
+    if (!list)
+        return nullptr;
+    return static_cast<CollisionVertex*>(list->AllocateBuffer(bytes, 8));
+}
 
 }  // namespace
 
@@ -99,9 +107,7 @@ void EmSpriteCollision::Draw(EmDrawContext* context) const {
 
 __declspec(noinline) void EmSpriteCollision::drawRect(EmGeDeviceContext* context) const {
     constexpr unsigned int count = 4;
-    auto* list = context->m_device.m_command_list;
-    auto* vertices = list ? static_cast<CollisionVertex*>(list->AllocateBuffer((count + 1) * sizeof(CollisionVertex), 8))
-                          : nullptr;
+    auto* vertices = allocateVertices(context, (count + 1) * sizeof(CollisionVertex));
     vertices[0].x = vertices[1].x = m_rect.x * m_scale_x;
     vertices[2].x = vertices[3].x = m_rect.z * m_scale_x;
     vertices[0].y = vertices[3].y = m_rect.y * m_scale_y;
@@ -119,16 +125,17 @@ __declspec(noinline) void EmSpriteCollision::drawRect(EmGeDeviceContext* context
         v.z = 0.0f;
         v.color = m_color.value;
     }
-    vertices[count] = vertices[0];
+    std::memcpy(&vertices[count].x, &vertices[0].x, sizeof(float));
+    std::memcpy(&vertices[count].y, &vertices[0].y, sizeof(float));
+    std::memcpy(&vertices[count].z, &vertices[0].z, sizeof(float));
+    std::memcpy(&vertices[count].color, &vertices[0].color, sizeof(unsigned int));
     context->DrawPrimitiveDirect(line_strip, count, vertices, sizeof(CollisionVertex));
 }
 
 __declspec(noinline) void EmSpriteCollision::drawCircle(EmGeDeviceContext* context) const {
     constexpr int count = 12;
     constexpr float radians_per_segment = 0.52359879f;
-    auto* list = context->m_device.m_command_list;
-    auto* vertices = list ? static_cast<CollisionVertex*>(list->AllocateBuffer((count + 1) * sizeof(CollisionVertex), 8))
-                          : nullptr;
+    auto* vertices = allocateVertices(context, (count + 1) * sizeof(CollisionVertex));
     const float angle = m_rotate * radians_per_degree;
     const float sine = sinf(angle);
     const float cosine = cosf(angle);
@@ -146,7 +153,10 @@ __declspec(noinline) void EmSpriteCollision::drawCircle(EmGeDeviceContext* conte
         v.z = 0.0f;
         v.color = m_color.value;
     }
-    vertices[count] = vertices[0];
+    std::memcpy(&vertices[count].x, &vertices[0].x, sizeof(float));
+    std::memcpy(&vertices[count].y, &vertices[0].y, sizeof(float));
+    std::memcpy(&vertices[count].z, &vertices[0].z, sizeof(float));
+    std::memcpy(&vertices[count].color, &vertices[0].color, sizeof(unsigned int));
     context->DrawPrimitiveDirect(line_strip, count, vertices, sizeof(CollisionVertex));
 }
 
