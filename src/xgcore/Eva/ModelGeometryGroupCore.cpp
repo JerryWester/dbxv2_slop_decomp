@@ -44,7 +44,7 @@ ModelGeometryGroupCore::ModelGeometryGroupCore(const EMD_GEOMETRY_GROUP* group, 
     }
 }
 
-ModelGeometryGroupCore::~ModelGeometryGroupCore() {
+ModelGeometryGroupCore::~ModelGeometryGroupCore() noexcept(false) {
     if (!geometries)
         return;
     for (unsigned int i = 0; i < geometry_count; ++i) {

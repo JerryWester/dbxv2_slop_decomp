@@ -16,7 +16,8 @@ class ModelGeometryCore;
 
 class XGCORE_API ModelGeometryGroupCore {
 public:
-    ~ModelGeometryGroupCore();
+    // The target permits child cleanup to unwind without a termination handler.
+    ~ModelGeometryGroupCore() noexcept(false);
     const ModelGeometryCore* GetGeometry(unsigned int index) const;
 
     unsigned int geometry_count;
