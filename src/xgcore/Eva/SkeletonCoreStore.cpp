@@ -25,34 +25,37 @@ __declspec(noinline) SkeletonCore* SkeletonCoreStore::Allocate(const ESK_HEADER*
 }
 
 SkeletonCore* sub_1800b0850(SkeletonCoreStore* store, const ESK_HEADER* header, unsigned int key) {
-    if (!key)
-        return SkeletonCoreStore::Allocate(header, 0);
+    if (key) {
+        EmScopedLock lock(store->m_lock);
+        const auto found = store->m_cores.find(key);
+        if (found != store->m_cores.end()) {
+            auto* core = found->second;
+            ++core->m_ref_count;
+            return core;
+        }
 
-    EmScopedLock lock(store->m_lock);
-    const auto found = store->m_cores.find(key);
-    if (found != store->m_cores.end()) {
-        auto* core = found->second;
-        ++core->m_ref_count;
+        auto* core = SkeletonCoreStore::Allocate(header, key);
+        if (core) {
+            try {
+                const std::map<unsigned int, SkeletonCore*>::value_type entry(key, core);
+                store->m_cores.emplace(entry);
+            } catch (...) {
+                core->~SkeletonCore();
+                xgHeapFree(core);
+                throw;
+            }
+        }
         return core;
     }
-
-    auto* core = SkeletonCoreStore::Allocate(header, key);
-    if (core) {
-        try {
-            store->m_cores.emplace(key, core);
-        } catch (...) {
-            core->~SkeletonCore();
-            xgHeapFree(core);
-            throw;
-        }
-    }
-    return core;
+    return SkeletonCoreStore::Allocate(header, 0);
 }
 
 void sub_1800b0970(SkeletonCoreStore* store, SkeletonCore* core) {
     {
         EmScopedLock lock(store->m_lock);
-        if (--core->m_ref_count > 0)
+        --core->m_ref_count;
+        // The target rechecks the shared count after the decrement.
+        if (core->m_ref_count.load() > 0)
             return;
         if (core->m_flags) {
             const auto found = store->m_cores.find(core->m_flags);
