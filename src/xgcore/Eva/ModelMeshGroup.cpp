@@ -141,14 +141,18 @@ unsigned long long sub_1800aa0b0(const ModelMeshGroupCore* core) {
     return (((size + 7) & ~7ULL) + sampler_size + 15) & ~15ULL;
 }
 
-__declspec(noinline) __declspec(safebuffers) void ModelMeshGroup::RefreshSamplers(const EmMaterial* material) {
+void ModelMeshGroup::RefreshSamplers(const EmMaterial* material) {
     static const unsigned int addresses[] = {1, 2, 3};
     static const unsigned int filters[] = {1, 1, 2};
 
+    // Keep the entry-time array across material and pool callbacks.
+    auto* const sampler_array = samplers;
+    unsigned int texture_bit = 1;
     const auto* param = material ? &material->m_context_param : nullptr;
     const auto* textures = core->textures;
     const unsigned int count = core->texture_count;
-    for (unsigned int i = 0; i < count; ++i) {
+    for (unsigned int i = 0; i < count;
+         ++i, texture_bit = (texture_bit << 1) | (texture_bit >> 31)) {
         const auto* bytes = reinterpret_cast<const unsigned char*>(&textures[i]);
         GE::SamplerCreationDesc desc;
         desc.filter_min = 1;
@@ -157,29 +161,35 @@ __declspec(noinline) __declspec(safebuffers) void ModelMeshGroup::RefreshSampler
         const unsigned int address_v = (bytes[2] >> 4) & 3;
         desc.address_u = addresses[address_u > 2 ? 2 : address_u];
         desc.address_v = addresses[address_v > 2 ? 2 : address_v];
-        if (!param || !(param->m_texture_filter_mask & (1u << (i & 31)))) {
+        if (!param || !(param->m_texture_filter_mask & texture_bit)) {
             const unsigned int filter_min = bytes[3] & 3;
             const unsigned int filter_mag = (bytes[3] >> 4) & 3;
             desc.filter_min = filters[filter_min > 2 ? 2 : filter_min];
             desc.filter_mag = filters[filter_mag > 2 ? 2 : filter_mag];
             desc.filter_mip = 2;
         }
-        if (material)
+        unsigned int* handles;
+        if (material) {
             material->ReflectMaterialOnSamplerDesc(&desc, i);
-
-        if (samplers && i < samplers->m_count) {
-            auto* pool = EmSamplerMemoryPool::m_pInstance;
-            auto* handles = material ? samplers->m_material_samplers : samplers->m_mesh_samplers;
-            if (handles[i] != ModelSamplerArray::c_invalid_sampler_handle) {
-                pool->Remove(handles[i]);
-                handles[i] = ModelSamplerArray::c_invalid_sampler_handle;
-            }
-            handles[i] = pool->CreateAddSampler(desc);
+            if (!sampler_array || i >= sampler_array->m_count)
+                continue;
+            handles = sampler_array->m_material_samplers;
+        } else {
+            if (!sampler_array || i >= sampler_array->m_count)
+                continue;
+            handles = sampler_array->m_mesh_samplers;
         }
+        const unsigned int handle = handles[i];
+        auto* pool = EmSamplerMemoryPool::m_pInstance;
+        if (handle != ModelSamplerArray::c_invalid_sampler_handle) {
+            pool->Remove(handle);
+            handles[i] = ModelSamplerArray::c_invalid_sampler_handle;
+        }
+        handles[i] = pool->CreateAddSampler(desc);
     }
-    if (samplers) {
-        samplers->m_material = material;
-        samplers->m_revision = param ? param->m_revision : 0;
+    if (sampler_array) {
+        sampler_array->m_material = material;
+        sampler_array->m_revision = param ? param->m_revision : 0;
     }
 }
 
