@@ -69,10 +69,15 @@ int EmTextureContainer::IsCreated() const {
     return 1;
 }
 
+template <class T>
+static inline void appendTexturePointer(EmPtrArray<T>& textures, T* texture) {
+    if (textures.m_count == textures.m_capacity) textures.Reserve(textures.m_capacity * 2);
+    textures.m_data[textures.m_count] = texture;
+    ++textures.m_count;
+}
+
 unsigned int EmTextureContainer::AddTexture(EmTexture* texture) {
-    if (m_textures.m_count == m_textures.m_capacity) m_textures.Reserve(m_textures.m_capacity * 2);
-    m_textures.m_data[m_textures.m_count] = texture;
-    ++m_textures.m_count;
+    appendTexturePointer(m_textures, texture);
     ++texture->m_ref_count;
     return m_textures.m_count - 1;
 }
