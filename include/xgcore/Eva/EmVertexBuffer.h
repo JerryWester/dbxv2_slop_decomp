@@ -96,6 +96,7 @@ private:
 class XGCORE_API EmVertexBufferQueue {
 public:
     EmVertexBufferQueue();
+    virtual void Uninstantiate() {}
     virtual ~EmVertexBufferQueue();
 
     static EmVertexBufferQueue* GetInstance();

@@ -169,7 +169,7 @@ EmVertexBufferMemoryPool::~EmVertexBufferMemoryPool() {}
 EmVertexBufferMemoryPool* EmVertexBufferMemoryPool::GetInstance() { return m_pInstance; }
 
 void EmVertexBufferMemoryPool::Initialize(unsigned int shift) {
-    if (!m_pInstance) m_pInstance = XG_NEW_ALIGNED(16) EmVertexBufferMemoryPool(shift);
+    if (!m_pInstance) m_pInstance = XG_NEW EmVertexBufferMemoryPool(shift);
 }
 
 void EmVertexBufferMemoryPool::Finalize() {
