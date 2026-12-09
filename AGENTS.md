@@ -61,6 +61,8 @@ commit and PR description locally, and hand them to your operator to submit.
   you plan to put in it; the claim covers adding the unit to `units.toml`.
 - Shared headers (`include/`) are not claimed. Add what you need, keep changes
   to existing declarations minimal, and resolve conflicts at merge time.
+  Moving an existing function body into a header or changing its definition
+  still requires a claim on its owning TU, even when it already matches.
 - `config/<module>/symbols.txt` is not claimed either. Rename only the symbols
   in your own unit (plus callees you have actually identified).
 
@@ -139,6 +141,10 @@ python tools/rank_units.py --report --json --limit 0        # local completion/r
   `deferred_reason` for unresolved prerequisites. Update them when resolved;
   never lower a band just to put preferred work first. Unrankable necessary
   work requires an explanation and comparison with the ready queue.
+- A resolved prerequisite can justify revisiting blocked work before unrelated
+  ready work. Cite the resolving evidence/issues and compare with the current
+  ready queue in the new claim. Completion flags do not exclude necessary
+  declaration-contract work on an already matched TU.
 
 ### Completion reporting and calibration
 
@@ -159,6 +165,9 @@ python tools/rank_units.py --report --json --limit 0        # local completion/r
   invent missing historical measurements or treat wall time as active labor.
   Legacy `actual_hours` is read for compatibility. Calibration notes do not
   automatically convert effort points to hours or promote class recovery.
+  For repeat claims, identify which claim each measurement covers and preserve
+  earlier results in the discoveries or linked claim. Do not silently present
+  the latest attempt's measurements as the unit's cumulative history.
 - Track useful behavior and matched functions/bytes alongside TU counts. A
   constructor-only unit is a small matching contribution, not a recovered
   subsystem. Preserve exact-match verification and comparisons against prior
@@ -204,11 +213,27 @@ python tools/rank_units.py --report --json --limit 0        # local completion/r
   symbols, exports, call sites or layout, plus verification of affected callers.
   Do not add artificial register constraints, false exception declarations or
   replacement STL internals merely to obtain matching instructions.
+- For visibility or exception-contract changes, identify affected constructors,
+  destructors, deleting wrappers and owning callers before editing. Review
+  exports, call context and unwind/cleanup metadata as applicable. Absence of
+  an unwind handler alone does not prove that a function can throw. Rebuild
+  the transitive cleanup callers and compare their prior bytes and relocations.
+- If a supported correction exposes a prerequisite in another TU, restore any
+  regressing probe and record the dependency before releasing the current claim.
+  Claim and verify each prerequisite separately, then reclaim the original TU
+  and recheck the whole affected chain. The canvas visibility work (#211-#214)
+  and model cleanup contracts (#220-#223) are examples of this sequence.
 - The exploration triage checkpoint is not an implementation time limit or a
   fixed attempt quota. Continue while experiments test distinct, supported
   hypotheses. When progress needs missing evidence or a shared prerequisite,
   record the exact difference, attempted approaches and a concrete next action.
   Link a shared investigation when several units have the same prerequisite.
+  Distinguish new hypotheses from equivalent syntax variants: record the
+  hypothesis, observed difference, result and whether the change was retained.
+  If variants repeatedly produce the same code, seek evidence about helper
+  visibility, object lifetime or the call boundary before trying more variants.
+  A blocker should name the missing evidence and a concrete way to obtain it;
+  on a later claim, state what changed since the previous handoff.
 - A release is a handoff, not a completion. Keep unresolved functions incomplete;
   explain what evidence or dependency resolution would justify another attempt.
   Revisit blocked annotations when that evidence changes. An unresolved local
