@@ -29,19 +29,24 @@ ModelGeometryCore::ModelGeometryCore(const EMD_GEOMETRY* geometry, const void* b
     m_mesh_group_count = 0;
     m_name = nullptr;
     m_mesh_groups = nullptr;
-    if (!geometry || !base)
+    if (!geometry)
+        return;
+    if (!base)
         return;
 
-    for (int i = 0; i < 3; ++i)
-        _mm_store_ps(&m_vectors[i].x, geometry->vectors[i].v);
-    m_mesh_group_count = geometry->mesh_group_count;
     auto* storage = reinterpret_cast<char*>(this + 1);
+    _mm_store_ps(&m_vectors[0].x, geometry->vectors[0].v);
+    _mm_store_ps(&m_vectors[1].x, geometry->vectors[1].v);
+    _mm_store_ps(&m_vectors[2].x, geometry->vectors[2].v);
+    m_mesh_group_count = geometry->mesh_group_count;
     if (geometry->name_offset) {
         const auto* name = reinterpret_cast<const char*>(geometry) + geometry->name_offset;
         if (name) {
-            m_name = storage;
-            storage += std::strlen(name) + 1;
-            std::strcpy(m_name, name);
+            const auto name_size = std::strlen(name) + 1;
+            char* output = storage;
+            m_name = output;
+            storage += name_size;
+            std::strcpy(output, name);
         }
     }
     if (!m_mesh_group_count)
@@ -91,7 +96,9 @@ const ModelMeshGroupCore* ModelGeometryCore::GetMeshGroup(unsigned int index) co
 
 unsigned long long sub_1800ab1b0(const EMD_GEOMETRY* geometry, const void* base) {
     unsigned long long size = sizeof(ModelGeometryCore);
-    if (!geometry || !base)
+    if (!geometry)
+        return size;
+    if (!base)
         return size;
 
     if (geometry->name_offset) {
