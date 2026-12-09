@@ -417,3 +417,17 @@ behavior = "Manage material references/resources, find and edit material techniq
 elapsed_hours = 0.097
 iterations = 4
 discoveries = ["Fetching the name-map singleton before building query arguments removes extra saved registers and reproduces the target query setup; CopyMaterial moves from 310 to 290 bytes against a 294-byte target.", "All call identities in CopyMaterial agree with the target; the final copy call is still four bytes earlier because a redundant signed bounds check is omitted.", "The sixteen previously matched functions retain identical raw bytes and relocation identities; only the two pending functions are assessed as incomplete.", "Unsigned/wide loop counters and ordinary checked-lookup helpers did not reproduce the target validation loop or retained bounds check; those experiments were discarded."]
+
+[[unit]]
+module = "render_pass_x64"
+name = "DynToon/DynToonRenderingUnitDytc"
+band = 3
+reason = "Issue #205: ready queue rank 1, effort 7.55, medium confidence. Separating sampler lookup and handle capture exactly matches the 99-byte canvas texture setter, preserving all 36 previous matches. Three cluster/initialization functions remain unmatched."
+blockers = ["SetMainCluster and SetBlendCluster need the target default-cluster temporary lifetime and rendered-store scheduling; conditional input mutation, store-then-override and direct indexed forms do not reproduce both (issue #205).", "initialize needs the target final slot-reset and register-restore schedule; explicit store order and a local reset helper do not match. Review original inline helper boundaries before further variants (issue #205)."]
+deferred_reason = "Released at 37/40. Retained the exact texture-setter recovery and restored unsuccessful cluster/initialization probes. Next investigate helper boundaries and default-value lifetime against other recovered slot-update call sites; no compiler or ABI limitation is established."
+class_recovery = "partial"
+recovery_notes = "Listed canvas allocation, cluster selection, blending and texture/customization wrappers mostly match. Cluster setters and initialization remain unmatched; guessed virtual/interface details and broader controller/container ownership still need review."
+behavior = "Bind a canvas texture and capture its sampler handle after obtaining the sampler pool; manage toon cluster slots, blend state and canvas resources."
+elapsed_hours = 0.044
+iterations = 5
+discoveries = ["Separating the sampler-pool lookup from handle capture reproduces the target fifth-argument load/store ordering; all 99 instruction bytes and call relocation identities agree.", "All 36 earlier matches preserve raw bytes and relocation identities; 288 other target/base object hashes are unchanged.", "Store-then-override preserves the requested cluster register but not the target default-value register/schedule; direct indexed mutation rereads the slot index and grows both setters.", "Explicit initialization store order and a shared local reset helper change scheduling without matching; these probes were removed. No shared declarations or compiler flags changed."]
