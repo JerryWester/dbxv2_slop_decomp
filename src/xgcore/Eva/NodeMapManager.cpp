@@ -39,21 +39,13 @@ public:
     int m_initialized;
 };
 
-static_assert(sizeof(NodeNameMap) == 0x28, "Node name map size");
+static_assert(sizeof(NodeNameMap) == NodeMapDetail::SlotHeaderSize, "Node name map size");
+static_assert(alignof(NodeNameMap) == NodeMapDetail::SlotAlignment, "Node name map alignment");
 
 static NodeThruMap s_thru_map;
 
-static __forceinline unsigned long long Align(unsigned long long address, unsigned long long alignment) {
-    return (address + alignment - 1) & ~(alignment - 1);
-}
-
-static __forceinline unsigned long long NodeMapSize(const NodeHead& head) {
-    auto size = sizeof(NodeNameMap);
-    size = Align(size, alignof(int)) + sizeof(int) * head.GetNodeNum();
-    size = Align(size, alignof(float));
-    size += sizeof(float) * head.GetNodeNum();
-    return Align(size, 16);
-}
+using NodeMapDetail::Align;
+using NodeMapDetail::NodeMapSize;
 
 int NodeHead::FindNodeIndex(const char* name) const {
     unsigned int i = 0;
@@ -173,13 +165,7 @@ const INodeMap* sub_1800adbb0(NodeMapManager* manager, const NodeHead& head) {
 }
 
 unsigned long long sub_1800add10(const NodeHead& head) {
-    const auto alignment = head.GetAlignment();
-    const auto head_size = head.GetSize();
-    auto size = Align(sizeof(NodeMapManager), alignment) + head_size;
-    const auto slot_size = NodeMapSize(head);
-    for (unsigned int i = 0; i < NodeMapManager::SlotCount; ++i)
-        size = Align(size, alignof(NodeNameMap)) + slot_size;
-    return Align(size, 16);
+    return NodeMapDetail::ManagerSize(head);
 }
 
 NodeMapManager* sub_1800a0510(void* storage) noexcept {

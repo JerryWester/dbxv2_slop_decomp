@@ -50,5 +50,37 @@ const INodeMap* sub_1800adbb0(NodeMapManager* manager, const NodeHead& head);
 unsigned long long sub_1800add10(const NodeHead& head);
 NodeMapManager* sub_1800a0510(void* manager) noexcept;
 
+#ifdef XGCORE_EXPORTS
+namespace NodeMapDetail {
+// Private NodeNameMap layout, checked against its definition in the owning TU.
+constexpr unsigned long long SlotHeaderSize = 0x28;
+constexpr unsigned long long SlotAlignment = 8;
+
+inline unsigned long long Align(unsigned long long address, unsigned long long alignment) {
+    return (address + alignment - 1) & ~(alignment - 1);
+}
+
+inline unsigned long long NodeMapSize(const NodeHead& head) {
+    auto size = SlotHeaderSize;
+    size = Align(size, alignof(int)) + sizeof(int) * head.GetNodeNum();
+    size = Align(size, alignof(float));
+    size += sizeof(float) * head.GetNodeNum();
+    return Align(size, 16);
+}
+
+// Original internal callers embed the sizing queries in their construction cursor.
+__forceinline unsigned long long ManagerSize(const NodeHead& head) {
+    const auto alignment = head.GetAlignment();
+    const auto head_size = head.GetSize();
+    auto size = Align(sizeof(NodeMapManager), alignment) + head_size;
+    const auto slot_size = NodeMapSize(head);
+    for (unsigned int i = 0; i < NodeMapManager::SlotCount; ++i)
+        size = Align(size, SlotAlignment) + slot_size;
+    return Align(size, 16);
+}
+
+}  // namespace NodeMapDetail
+#endif
+
 }  // namespace Eva
 }  // namespace XG
