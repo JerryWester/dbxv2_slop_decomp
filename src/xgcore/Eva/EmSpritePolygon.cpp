@@ -13,10 +13,14 @@ static inline unsigned int toColorByte(float f) {
 }
 
 static inline void setColor32(EmColor32& dst, const EmColor& src) {
-    dst.SetR(toColorByte(src.r));
-    dst.SetG(toColorByte(src.g));
-    dst.SetB(toColorByte(src.b));
-    dst.SetA(toColorByte(src.a));
+    const unsigned int r = toColorByte(src.r);
+    const unsigned int g = toColorByte(src.g);
+    const unsigned int b = toColorByte(src.b);
+    const unsigned int a = toColorByte(src.a);
+    dst.SetR(r);
+    dst.SetG(g);
+    dst.SetB(b);
+    dst.SetA(a);
 }
 
 // Vertex for the debug line drawings (DrawFrame, DrawCenter).
@@ -26,13 +30,16 @@ struct EmSpriteLineVertex {
 };
 
 void EmSpritePolygon::SetDefaultValue() {
-    static const EmSpriteVertex s_default[4] = {
-        EmSpriteVertex(0.0f, 0.0f, 0.0f, 0xffffffff, 0x00ffffff, 0.0f, 0.0f),
-        EmSpriteVertex(0.0f, 0.0f, 0.0f, 0xffffffff, 0x00ffffff, 1.0f, 0.0f),
-        EmSpriteVertex(0.0f, 0.0f, 0.0f, 0xffffffff, 0x00ffffff, 0.0f, 1.0f),
-        EmSpriteVertex(0.0f, 0.0f, 0.0f, 0xffffffff, 0x00ffffff, 1.0f, 1.0f),
-    };
-    memcpy(m_vertex, s_default, sizeof(m_vertex));
+    struct DefaultVertices { EmSpriteVertex vertex[4]; };
+    static const DefaultVertices s_default = [] {
+        DefaultVertices result;
+        result.vertex[0] = EmSpriteVertex(0.0f, 0.0f, 0.0f, 0xffffffff, 0x00ffffff, 0.0f, 0.0f);
+        result.vertex[1] = EmSpriteVertex(0.0f, 0.0f, 0.0f, 0xffffffff, 0x00ffffff, 1.0f, 0.0f);
+        result.vertex[2] = EmSpriteVertex(0.0f, 0.0f, 0.0f, 0xffffffff, 0x00ffffff, 0.0f, 1.0f);
+        result.vertex[3] = EmSpriteVertex(0.0f, 0.0f, 0.0f, 0xffffffff, 0x00ffffff, 1.0f, 1.0f);
+        return result;
+    }();
+    memcpy(m_vertex, s_default.vertex, sizeof(m_vertex));
     m_center_x = 0.0f;
     m_center_y = 0.0f;
     m_sort_z.value = 0;
