@@ -1,6 +1,7 @@
 #pragma once
 
 #include "XG/Api.h"
+#include <cstddef>
 #ifdef XGCORE_EXPORTS
 #include "Eva/EmMotion.h"
 #endif
@@ -23,6 +24,8 @@ public:
     // Construct in a block of CalcHeapSize() bytes for the trailing indices.
     explicit EmNodeNameMap(const EMO_NODE_HEAD* object);
     ~EmNodeNameMap() override;
+
+    static void* operator new(std::size_t, void* heap) { return heap; }
 
     // The owner of the block releases its storage.
     static void operator delete(void*) {}
