@@ -50,8 +50,9 @@ public:
 
     int GetClusterRegisteredIndex(unsigned int handle) {
         ClusterList::iterator it = GetClusterRegisteredPosition(handle);
-        if (it == m_clusters.end()) return -1;
-        return GetClusterRegisteredIndex(it);
+        int index = -1;
+        if (it != m_clusters.end()) index = GetClusterRegisteredIndex(it);
+        return index;
     }
     int GetClusterRegisteredIndex(ClusterList::iterator position) { return (int)(position - m_clusters.begin()); }
     ClusterList::iterator GetClusterRegisteredPosition(unsigned int handle) {
