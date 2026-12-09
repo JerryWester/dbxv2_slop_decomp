@@ -181,6 +181,11 @@ python tools/rank_units.py --report --json --limit 0        # local completion/r
   and compare affected callers after shared-header changes. Run full checks
   before landing; do not replace matching evidence with the presence of a
   receipt, a completion flag, or a green tooling test suite.
+- `fncmp.py` normalizes relocation values and checks their offsets/types, but
+  deliberately tolerates different symbol names. Before declaring an exact
+  match, review the call and data relocation targets too. Record evidence for
+  anonymous names or folded aliases; different named callees are not equivalent
+  merely because the surrounding instructions match.
 
 ### Before you claim: search
 
