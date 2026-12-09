@@ -1,6 +1,7 @@
 #pragma once
 // Free functions of namespace XG::RenderPass (render_pass_x64.dll exports).
 #include "XG/Api.h"
+#include <cstring>
 
 namespace XG {
 namespace Game { namespace Common {
@@ -150,6 +151,18 @@ public:
     char m_name[32];                    // 0x00
     unsigned int m_handle;              // 0x20 EmCanvasPortfolio handle
 };
+
+inline CanvasInfo::CanvasInfo() {
+    m_name[0] = '\0';
+    m_handle = 0xffffffff;
+}
+
+#pragma warning(push)
+#pragma warning(disable : 4996)
+inline void CanvasInfo::SetName(const char* name) {
+    std::strncpy(m_name, name, sizeof(m_name));
+}
+#pragma warning(pop)
 
 // The canvases of the render pass by color and depth buffer id.
 class RENDERPASS_API CanvasInfoList {
