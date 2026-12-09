@@ -4,6 +4,9 @@
 
 #include <cstring>
 
+// The target delegates cleanup to a separate standard-library instantiation.
+extern template std::vector<XG::Game::Battle::CharacterFileEntry>::~vector();
+
 namespace XG {
 namespace Game {
 namespace Battle {

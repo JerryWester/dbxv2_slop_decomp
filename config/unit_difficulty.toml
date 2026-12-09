@@ -371,3 +371,21 @@ behavior = "Read checked relative geometry offsets, lay out aligned child cores 
 elapsed_hours = 0.059
 iterations = 4
 discoveries = ["A local placement-cursor helper reproduces the constructor's instruction structure but not its this/cursor/index register assignment.", "Separate header/base guards and a nonzero-count scope recover the size helper's entry paths and accumulator register; table-offset capture still differs.", "Moving the table-offset read inside the loop changes cached-value lifetimes and does not match; the established source and #125 behavior evidence are preserved."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/CharacterFileTable"
+band = 3
+reason = "Issue #202: ready queue rank 1, effort 7.13, medium confidence. A standard extern-template declaration models the target's out-of-line vector destructor call and exactly recovers the 201-byte table destructor with v141; ResetCharacterFile remains unmatched."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Reviewed both pending functions: vector at table offset 8, entry stride 0x58, handle at 0x48, release loop, member-vector destructor tail call, signed reset bounds and entry reinitialization. The anonymous cleanup callee at 0x1402db620 is identified from that member layout/call ABI and prior #168; the file-release relocation agrees directly."
+scope_functions = ["0x1402db6a0", "0x1402db770", "0x1402db830", "0x1402db870", "0x1402db8c0", "0x1402db930", "0x1402db960", "0x1402db9a0", "0x1402db9f0", "0x1402dbaf0", "0x1402dbba0", "0x1402dbc50", "0x1402dbd10", "0x1402dbdd0", "0x1402dbee0", "0x1402dc010", "0x1402dc0c0"]
+blockers = ["ResetCharacterFile needs the target base/index ordering for the handle-clear store; direct data access and an inline field-clear helper retain the opposite SIB encoding (issue #202)."]
+deferred_reason = "Released at 16/17 with only the handle-clear address encoding unresolved. Reset's original implementation is preserved; no compiler/ABI cause or register workaround is asserted."
+class_recovery = "partial"
+recovery_notes = "Most table operations and lifecycle are verified. Reset has one encoding difference; the leading table bytes and entry padding remain opaque. Vector cleanup is a separate compiler-owned standard-library instantiation, not an STL implementation recovered here."
+behavior = "Manage character-file paths and requests, inspect loaded handles, release files and destroy the table's vector storage through its original out-of-line cleanup boundary."
+elapsed_hours = 0.122
+iterations = 5
+discoveries = ["An extern-template declaration for the vector destructor preserves the target's tail call and all fifteen earlier functions' raw bytes and relocations.", "Defining the explicit instantiation later in this same TU allows v141 to inline it again; the target uses the separate instantiation boundary.", "A rebuilt local harness agrees with 1,024 accessor/FPF configurations and 128 mocked retail lifecycle/filesystem scenarios; its compiler-owned vector instantiation is supplied separately.", "Reset's sole remaining difference exchanges equivalent base/index fields in one handle-clear addressing byte; the source is unchanged."]
