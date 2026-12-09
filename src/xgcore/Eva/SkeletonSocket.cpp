@@ -15,9 +15,9 @@ void QuatToMatrix(EmMatrix* out, const EmQuat* rotation);                  // su
 namespace {
 
 inline void SetIdentity(Transform& transform) {
-    transform.translate = EmMathConst::vW;
-    transform.rotate.v = EmMathConst::qIdentity.v;
-    transform.scale = EmMathConst::vOne;
+    _mm_storeu_ps(&transform.translate.x, EmMathConst::vW.v);
+    _mm_storeu_ps(&transform.rotate.x, EmMathConst::qIdentity.v);
+    _mm_storeu_ps(&transform.scale.x, EmMathConst::vOne.v);
 }
 
 inline void MakeSocketMatrix(EmMatrix& matrix, const Transform& transform) {
@@ -41,9 +41,9 @@ SkeletonSocket::SkeletonSocket(const char* node_name, const char* name, const Tr
     char* names = reinterpret_cast<char*>(this + 1);
     if (node_name) {
         m_node_name = names;
-        size_t length = strlen(node_name) + 1;
+        size_t length = strlen(node_name);
         strcpy(names, node_name);
-        names += length;
+        names += length + 1;
     }
     if (name) {
         m_name = names;
