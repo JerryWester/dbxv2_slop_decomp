@@ -194,3 +194,7 @@ functions = ["0x1407b3f40", "0x1407b3ff0", "0x1407b4150"]
 [[unit]]
 name = "Game/Menu/MenuOption"
 functions = ["0x140583b10", "0x140583c80", "0x140583d40"]
+
+[[unit]]
+name = "Game/Quest/QuestBattleTalk"
+functions = ["0x1407b5250", "0x1407b53d0", "0x1407b5770"]

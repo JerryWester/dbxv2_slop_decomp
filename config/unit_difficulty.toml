@@ -2778,3 +2778,20 @@ elapsed_hours = 0.05
 iterations = 2
 deferred_reason = "Land 2/3 exact (226/580 bytes) and release #385. Revisit ~MenuOption (0x140583b10) by extending the TU with MenuOption::MenuOption() (0x1405837c0) so std::vector<int>::_Tidy is emitted out-of-line."
 discoveries = ["Claim #385 matched 2/3 functions (226/580 bytes) with v141: ??_GMenuOption (60) and vf11 (166). Identified sub_1401b9fe0 as std::wstring::_Tidy_deallocate and sub_1400602e0 as std::vector<int>::_Tidy, aligning ~MenuOption byte-for-byte through offset 0x143. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Quest/QuestBattleTalk"
+band = 3
+reason = "Issue #386: DBXV2 prospective exploration rank 1 (non-generated; ready=0; band 3, effort 12.98). 2/3 functions (194/578 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1): ??_GQuestBattleTalk (60) and vf11 (134). ~QuestBattleTalk (0x180 vs 0x1cd) is functionally exact (OggyBase::vf04, panel delete, slot->vf05 + std::list::remove, 3 vector clears, Monitor + vector dtors), differing only because this 3-fn TU lacks a second std::vector<void*>::_Tidy call site so /Ob1 inlines _Tidy instead of calling sub_14003e8b0."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All 3 listed XG::Game::Quest::QuestBattleTalk functions reviewed (0x1407b5250 dtor, 0x1407b53d0 deleting-dtor, 0x1407b5770 vf11). QuestBattleTalk inherits Menu::OggyBaseSe (0x230 bytes; Common::OggyBase holds std::list<void*> m_list08 at +0x08; OggyBaseSe holds BattleTalkSlotObj* at +0x1f0 and BattleTalkPanel* at +0x210) and adds std::vector<int> m_vec248 (+0x248), std::vector<void*> m_vec260 (+0x260), std::vector<int> m_vec278 (+0x278), and XG::Monitor m_monitor (+0x298). Multi-fragment vf02 (0x1407b7c70) and other virtuals remain outside this TU."
+scope_functions = ["0x1407b5250", "0x1407b53d0", "0x1407b5770"]
+class_recovery = "partial"
+recovery_notes = "2/3 listed functions (194/578 bytes) match 100% exact with verified 1-to-1 relocation identities (Menu::OggyBase::vf11, sub_140790710, EmDrawContext::GetGeDevice, sub_1407be9a0, ??1QuestBattleTalk, __imp_?HeapFree): ??_GQuestBattleTalk (60) and vf11 (134). ~QuestBattleTalk is functionally reconstructed and differs only on inlining std::vector<void*>::_Tidy (sub_14003e8b0)."
+behavior = "Quest battle-talk UI controller: vf11 calls Menu::OggyBase::vf11(ctx), begins overlay via sub_140790710()->vf36(ctx->GetGeDevice()), renders BattleTalkPanel via sub_1407be9a0, and tail-calls sub_140790710()->vf37(ctx->GetGeDevice()); ~QuestBattleTalk runs OggyBase::vf04, deletes BattleTalkPanel, calls slot->vf05 and removes it from Common::OggyBase::m_list08, clears the 3 vectors, and destroys Monitor, vectors, and OggyBaseSe."
+elapsed_hours = 0.05
+iterations = 1
+deferred_reason = "Land 2/3 exact (194/578 bytes) and release #386. Revisit ~QuestBattleTalk (0x1407b5250) by extending the TU with ctor/other methods that use m_vec260 so std::vector<void*>::_Tidy is emitted out-of-line."
+discoveries = ["Claim #386 matched 2/3 functions (194/578 bytes) on attempt 1 with v141: ??_GQuestBattleTalk (60) and vf11 (134). Recovered Common::OggyBase::m_list08 (std::list<void*> at +0x08) and identified sub_1400577f0 as std::vector<int>::_Tidy and sub_14003e8b0 as std::vector<void*>::_Tidy. Elapsed is claim-to-verification wall time, not active labor."]

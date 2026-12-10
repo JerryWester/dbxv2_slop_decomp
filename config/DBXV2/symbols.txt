@@ -35851,7 +35851,7 @@
 0x1407b56d0 0x63 frag_1407b56d0 kind=frag
 0x1407b5733 0x15 frag_1407b5733 kind=frag
 0x1407b5748 0x21 frag_1407b5748 kind=frag
-0x1407b5770 0x86 XG::Game::Quest::QuestBattleTalk::vf11 kind=func  # guess
+0x1407b5770 0x86 ?vf11@QuestBattleTalk@Quest@Game@XG@@UEAAXPEAVEmDrawContext@Eva@4@@Z kind=func  # exact
 0x1407b5800 0x139 sub_1407b5800 kind=func
 0x1407b5940 0x134 XG::Game::Quest::QuestBattleTalk::vf04 kind=func  # guess
 0x1407b5a80 0x3a2 sub_1407b5a80 kind=func
