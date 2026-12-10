@@ -1942,6 +1942,22 @@ iterations = 1
 discoveries = ["Claim #336 matched all 9/9 functions (313/313 bytes) of DBXV2: ao/CProcBase on attempt 1 with MSVC v141.", "Confirmed 0x1400433d0..0x140043410 (previously mislabeled shared_vfunc/CLobbyNetworkMatchingListener::vf01) are CProcBase::GetState, GetTime, ResetCount, ResetTime, and SetState in strict ASCII mangled-name order.", "Verified float constant dat_140f64708 = 1000.0f (__real@447a0000) and all 6 xgcore XG::Timer / XG::HeapFree imports."]
 
 [[unit]]
+module = "DBXV2"
+name = "ao/Account"
+band = 2
+reason = "Issue #338: full 17-function TU (0x140043030..0x140043287, 448 bytes) of XG::ao::Account and XG::ao::CAccount directly preceding ao/CProcBase. All 17/17 functions match 100% exact on attempt 2 with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All 17 contiguous functions of XG::ao::Account and XG::ao::CAccount (0x140043030..0x140043287, in strict ASCII mangled-name order) reviewed: Account deleting-dtor (0x140043030, ICF-folded with CAccount deleting-dtor), CAccount::ClearUser (0x140043070), CAccount::ClearPad (0x140043080), Account::Create (0x140043090), Account::Destroy (0x140043110), CAccount::GetUserId (0x140043140), Account::GetInstance (0x140043150), CAccount::GetActivePadIndex (0x140043160), CAccount::GetPadIndex (0x1400431a0), CAccount::Initialize (0x1400431b0), CAccount::IsFlag14 (0x1400431e0), Account::IsOnline (0x1400431f0), CAccount::IsSignedIn (0x140043200), Account::IsValid (0x140043240), CAccount::ResetPad (0x140043250), CAccount::SetUserId (0x140043260), CAccount::SetPadIndex (0x140043280). Split merged leaf ranges 0x1400431e0 (0x17 -> 0x4 + 0x7 at 0x1400431f0) and 0x140043240 (0x47 -> 0xd + 0xf + 0x12 + 0x7) and added vtable-only leaf entries 0x140043070/0x140043080 in symbols.txt. CAccount is 0x18 bytes (vptr +0x00, m_user_id +0x08, m_pad_index +0x0c, m_active_pad +0x10, m_flag14 +0x14)."
+scope_functions = ["0x140043030", "0x140043070", "0x140043080", "0x140043090", "0x140043110", "0x140043140", "0x140043150", "0x140043160", "0x1400431a0", "0x1400431b0", "0x1400431e0", "0x1400431f0", "0x140043200", "0x140043240", "0x140043250", "0x140043260", "0x140043280"]
+class_recovery = "reviewed"
+recovery_notes = "17/17 listed functions (448/448 bytes) match 100% exact on attempt 2 with all 14 relocation targets verified 1-to-1 against build/DBXV2/DBXV2.exe (including xgcore XG::Drv::Pad::GetStatus, Account::s_instance at dat_141568250, both 22/23-slot vtables, and platform helpers sub_14096aed0 / ret_0_14001F590)."
+behavior = "Singleton platform-account and active-pad wrapper for XG::ao: manages Account::s_instance (Create/Destroy/GetInstance/IsValid), tracks user ID, pad index, active pad (validated via xgcore XG::Drv::Pad::GetStatus != 2), and sign-in state."
+elapsed_hours = 0.06
+iterations = 2
+discoveries = ["Claim #338 matched all 17/17 functions (448/448 bytes) of DBXV2: ao/Account on attempt 2 with MSVC v141.", "Confirmed Account vtable 0x140f64558 has 22 slots and CAccount vtable 0x140f64610 has 23 slots, exposing 6 previously unsplit/unlisted vtable leaf methods (0x140043070, 0x140043080, 0x1400431f0, 0x140043250, 0x140043260, 0x140043280).", "Declaring sub_14096aed0 with C++ linkage (rather than extern \"C\") enables /EHsc unwind-state emission inside Account::Create's XG_NEW CAccount(), matching all 0x75 bytes exact."]
+
+[[unit]]
 module = "xgcore"
 name = "Drv/Action"
 band = 3
