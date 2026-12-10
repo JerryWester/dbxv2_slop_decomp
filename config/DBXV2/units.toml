@@ -230,3 +230,8 @@ functions = ["0x1404974b0", "0x140497910"]
 name = "Game/Common/CharaMaterialController"
 complete = true
 functions = ["0x140291500", "0x1402919b0"]
+
+[[unit]]
+name = "Game/Battle/Core/MainSystem"
+complete = true
+functions = ["0x140152860", "0x140153580"]

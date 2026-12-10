@@ -3107,3 +3107,19 @@ behavior = "Character material controller destructor: unregisters m_callback (ca
 elapsed_hours = 0.05
 iterations = 4
 discoveries = ["Claim #407 matched 2/2 functions (472/472 bytes) on attempt 4 with v141: ~CharaMaterialController (412) and ??_GCharaMaterialController (60), with all 19 relocations verified 1-to-1.", "Binding EmMaterial* mat = mc->GetMaterial(i) before calling mat->UnregisterCallback(..., m_callback) prevents MSVC's right-to-left argument evaluation from loading m_callback before GetMaterial; using 32-bit unsigned comparison (index >= 0 && (unsigned)index < 8u) preserves std::bitset<8>::reset's _Xran bounds check (sub_140048b80). Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/Core/MainSystem"
+band = 3
+reason = "Issue #408: DBXV2 prospective exploration rank 1174 (band 3, effort 13.34, low confidence; ready=0, rebuild=0; skipped Game/Menu/{LoginBonus,PhotoShop,ShopPopup} ranks 1168/1171/1172 while #403 Game/Menu/OggyBase is open). Both functions (~MainSystem 414B, ??_GMainSystem 60B; 474/474 bytes) match 100% exact on attempt 3 with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::Battle::Core::MainSystem functions reviewed (0x140152860 dtor, 0x140153580 scalar deleting-dtor). MainSystem multiply inherits a non-virtual listener base (at +0x08, calling sub_140153b80 and sub_140046b10) and XG::Singleton<MainSystem> (placed at +0x00 by MSVC polymorphic-first layout, destroyed before the non-virtual base in reverse declaration order). Holds m_flags24 (+0x24), owned m_owned28 (+0x28, dtor sub_140152a00), XG::Monitor (+0x30), 14-element array m_slots[14] (+0x3978, stride 0x10, dtor sub_1400edaa0), CharacterFileTable (+0x3bd8, dtor 0x1402db6a0), two HeapFree buffers (+0x4a38, +0x4a48), std::map (+0xd118, erase sub_1400e1350), and 12 out-of-line sub-object destructors. Singleton<MainSystem> deleting-dtor (0x140152e30) and remaining MainSystem methods remain outside this TU."
+scope_functions = ["0x140152860", "0x140153580"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions (474/474 bytes) match 100% exact with all 30 relocations verified 1-to-1 (dat_140f7f670=??_7MainSystem, dat_141580ca4, sub_140154140, sub_140152a00, __imp_?HeapFree, __imp_??1Monitor, sub_1400e1350=std::map::erase, ??1CharacterFileTable, sub_140ab6164=??_M, dat_140f7f660=??_7?$Singleton<MainSystem>, dat_1415681c0=Singleton::instance, sub_140153b80, sub_140046b10, all 12 sub-object dtors, ??1MainSystem). Inner sub-object layouts and other MainSystem methods remain outside this TU."
+behavior = "Battle core MainSystem singleton destructor: clears global dat_141580ca4, clears bit 1 of m_flags24, runs sub_140154140(this), deletes and nulls m_owned28, and tears down all embedded battle subsystems, CharacterFileTable, std::map at +0xd118, Monitor, Singleton<MainSystem>, and the listener list base at +0x08."
+elapsed_hours = 0.05
+iterations = 3
+discoveries = ["Claim #408 matched 2/2 functions (474/474 bytes) on attempt 3 with v141: ~MainSystem (414) and ??_GMainSystem (60), with all 30 relocations verified 1-to-1.", "Confirmed MSVC polymorphic-first multiple-inheritance layout: MainSystem : public MainSystemListenerBase, public XG::Singleton<MainSystem> places Singleton at +0x00 and ListenerBase at +0x08 while destroying Singleton first and ListenerBase second. Confirmed +0xd118 is a std::map (calling _Tree::erase(begin(), end()) + HeapFree(_Myhead)). Elapsed is claim-to-verification wall time, not active labor."]
