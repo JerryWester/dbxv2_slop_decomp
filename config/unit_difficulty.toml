@@ -2761,3 +2761,20 @@ behavior = "Quest auto-talk state machine: ctor reserves/sizes m_vec08(30) and m
 elapsed_hours = 0.04
 iterations = 1
 discoveries = ["Claim #384 matched 3/3 functions (546/546 bytes) on attempt 1 with v141: QuestAutoTalk() (144), ~QuestAutoTalk() (342), and ??_GQuestAutoTalk (60). Identifying the two vector element sizes (0x34 and 0x14 bytes) from _Deallocate's magic-multiplier division and the std::vector<T>().swap(v) idiom matched the entire 342-byte destructor on the first build. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Menu/MenuOption"
+band = 3
+reason = "Issue #385: DBXV2 prospective exploration rank 1 (non-generated; ready=0; band 3, effort 12.63). 2/3 functions (226/580 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1): ??_GMenuOption (60) and vf11 (166). ~MenuOption (0x162 vs 0x1b6) is 100% identical from 0x00..0x143 (all 9 child deletes + std::wstring::_Tidy_deallocate), differing only because this 3-fn TU lacks a second std::vector<int>::_Tidy call site so /Ob1 inlines _Tidy instead of calling sub_1400602e0."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All 3 listed XG::Game::Menu::MenuOption functions reviewed (0x140583b10 dtor, 0x140583c80 deleting-dtor, 0x140583d40 vf11). MenuOption inherits OggyBaseSe (0x230 bytes, inheriting Menu::OggyBase) and holds std::vector<int> m_unk230 (+0x230), 9 owned MenuOptionChild* pointers (+0x290, +0x2a8, +0x2b0, +0x2b8, +0x2c0, +0x308, +0x310, +0x318, +0x330), void* m_unk2a0 (+0x2a0), and std::wstring m_unk2e0 (+0x2e0). Ctor (0x1405837c0) and additional virtuals (vf09, vf18) remain outside this TU."
+scope_functions = ["0x140583b10", "0x140583c80", "0x140583d40"]
+class_recovery = "partial"
+recovery_notes = "2/3 listed functions (226/580 bytes) match 100% exact with verified relocation targets (__imp_?HeapFree@XG@@YAXPEAX@Z, ??1MenuOption): ??_GMenuOption (60) and vf11 (166). ~MenuOption (75.68%) matches byte-for-byte through std::wstring::_Tidy_deallocate (sub_1401b9fe0) and differs only on inlining std::vector<int>::_Tidy (sub_1400602e0); adding MenuOption::MenuOption() (0x1405837c0) to the TU should cause /Ob1 to emit _Tidy out-of-line."
+behavior = "Options menu UI controller: ~MenuOption deletes and nulls 9 child UI panels in fixed order, clears m_unk2a0, and destroys std::wstring m_unk2e0, std::vector<int> m_unk230, and OggyBaseSe; vf11 forwards vf11(arg) to 7 child panels (m_unk290 unconditionally, others null-checked)."
+elapsed_hours = 0.05
+iterations = 2
+deferred_reason = "Land 2/3 exact (226/580 bytes) and release #385. Revisit ~MenuOption (0x140583b10) by extending the TU with MenuOption::MenuOption() (0x1405837c0) so std::vector<int>::_Tidy is emitted out-of-line."
+discoveries = ["Claim #385 matched 2/3 functions (226/580 bytes) with v141: ??_GMenuOption (60) and vf11 (166). Identified sub_1401b9fe0 as std::wstring::_Tidy_deallocate and sub_1400602e0 as std::vector<int>::_Tidy, aligning ~MenuOption byte-for-byte through offset 0x143. Elapsed is claim-to-verification wall time, not active labor."]

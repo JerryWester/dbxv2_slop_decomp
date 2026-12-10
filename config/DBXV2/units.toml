@@ -190,3 +190,7 @@ functions = ["0x14066cc30", "0x14066cd20", "0x14066cdd0"]
 name = "Game/Quest/QuestAutoTalk"
 complete = true
 functions = ["0x1407b3f40", "0x1407b3ff0", "0x1407b4150"]
+
+[[unit]]
+name = "Game/Menu/MenuOption"
+functions = ["0x140583b10", "0x140583c80", "0x140583d40"]
