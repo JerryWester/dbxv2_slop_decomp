@@ -362,7 +362,44 @@ XGCORE_API ErrorCode CreateVertexBuffer(const VertexBufferCreationDesc& desc, Ve
 XGCORE_API ErrorCode CreateGenericBuffer(const GenericBufferCreationDesc& desc, GenericBuffer** buffer, const char* name);
 XGCORE_API ErrorCode CreateVertexBufferFromGenericBuffer(GenericBuffer* generic, unsigned int stride,
                                                          VertexBuffer** buffer, const char* name);
-class XGCORE_API Sampler : public Resource {};
+struct SamplerCreationDesc;
+class XGCORE_API Sampler : public Resource {
+public:
+    Sampler();
+    virtual ~Sampler();
+
+    ErrorCode Create(const SamplerCreationDesc& desc);
+    virtual void* GetPlatformResource() override;
+    virtual void ReleaseResource() override;
+
+#ifdef XGCORE_EXPORTS
+    struct PlatformSampler {
+        void* state;  // 0x00  ID3D11SamplerState*
+    };
+    struct Impl {
+        unsigned int filter_min;      // 0x00
+        unsigned int filter_mag;      // 0x04
+        unsigned int filter_mip;      // 0x08
+        unsigned int unk0c;           // 0x0c
+        unsigned int address_u;       // 0x10
+        unsigned int address_v;       // 0x14
+        unsigned int address_w;       // 0x18
+        float mip_lod_bias;           // 0x1c
+        unsigned int max_anisotropy;  // 0x20
+        unsigned int comparison;      // 0x24
+        unsigned int border_color;    // 0x28
+        float min_lod;                // 0x2c
+        float max_lod;                // 0x30
+        PlatformSampler* platform;    // 0x38
+
+        Impl()
+            : filter_min(1), filter_mag(1), filter_mip(0), unk0c(0), address_u(1), address_v(1), address_w(1),
+              mip_lod_bias(0.0f), max_anisotropy(1), comparison(1), border_color(0xffffffff),
+              min_lod(-3.402823466e+38f), max_lod(3.402823466e+38f), platform(nullptr) {}
+    };
+    Impl* m_impl;  // 0x28
+#endif
+};
 // The defaults are what render_pass and EmSpriteContext::createSampler leave
 // alone; the constructor is why render_pass builds one without a /GS cookie.
 struct SamplerCreationDesc {

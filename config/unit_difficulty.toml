@@ -2536,3 +2536,21 @@ elapsed_hours = 0.03
 iterations = 1
 deferred_reason = "Land 1/4 exact (32/321 bytes) and release #371. Remaining 3 functions (ctor, dtor, ReleaseResource) depend on #267 (XG::g_heap.Alloc/Free dropped-this ABI)."
 discoveries = ["Claim #371 matched 1/4 functions (32/321 bytes) on attempt 1 with v140: Create (32). Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "xgcore"
+name = "GE/Sampler"
+band = 2
+reason = "Issue #372: xgcore prospective exploration candidate (band 2, effort 12.73, 6 functions, 631 bytes). 1/6 functions (9/631 bytes) matches 100% exact on attempt 1 with v140: GetPlatformResource (9). All 5 remaining functions (ctor, dtor, Create, ReleaseResource, deleting-dtor) are functionally exact and differ only on #267 (XG::g_heap.Alloc/Free dropped-this ABI)."
+blockers = ["#267"]
+scope_reviewed = true
+layout_known = true
+scope_notes = "All 6 XG::GE::Sampler functions reviewed (0x180101e40..0x180102070). Sampler inherits Resource (type 0xf) and is 0x30 bytes: Resource base (+0x00..+0x27) and Sampler::Impl* m_impl (+0x28). Sampler::Impl is 0x40 bytes: SamplerCreationDesc fields (+0x00..+0x33, initialized with filter_min=1, filter_mag=1, address=1, border=0xffffffff, min/max_lod=-/+FLT_MAX) and PlatformSampler* platform (+0x38, holding ID3D11SamplerState* at +0x00)."
+scope_functions = ["0x180101e40", "0x180101f10", "0x180101fa0", "0x180102010", "0x180102020", "0x180102070"]
+class_recovery = "reviewed"
+recovery_notes = "1/6 listed functions (9/631 bytes, no relocations) matches 100% exact: GetPlatformResource (9). Create (0x6c vs 0x73) and ReleaseResource (0x43 vs 0x4a) are exact +7 bytes for the single #267 g_heap.Free rcx load; ctor, dtor, and deleting-dtor likewise depend on #267. Full class layout (0x30 bytes) and vtable are recovered."
+behavior = "D3D11 sampler state resource: ctor initializes Resource(15) and allocates 0x40-byte Impl with default sampler state; Create delegates to sub_180101b40 and swaps the owned PlatformSampler; GetPlatformResource returns m_impl->platform; ReleaseResource and dtor release ID3D11SamplerState* and delete PlatformSampler."
+elapsed_hours = 0.03
+iterations = 1
+deferred_reason = "Land 1/6 exact (9/631 bytes) and release #372. Remaining 5 functions (ctor, dtor, Create, ReleaseResource, deleting-dtor) depend on #267 (XG::g_heap.Alloc/Free dropped-this ABI)."
+discoveries = ["Claim #372 matched 1/6 functions (9/631 bytes) on attempt 1 with v140: GetPlatformResource (9), with Create and ReleaseResource matching within the single 7-byte #267 g_heap.Free receiver load. Elapsed is claim-to-verification wall time, not active labor."]
