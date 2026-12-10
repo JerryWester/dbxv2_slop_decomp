@@ -216,3 +216,8 @@ functions = [
   "0x180076170",
   "0x180076180",
 ]
+
+[[unit]]
+name = "Game/Common/SceneMaskStencilResetMCbFunctor"
+complete = true
+functions = ["0x1800242d0"]
