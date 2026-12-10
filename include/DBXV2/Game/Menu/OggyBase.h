@@ -21,7 +21,7 @@ public:
     virtual int vf06();
     virtual int vf07();
     virtual void vf08(int first, int second, int third);
-    virtual void vf09();
+    virtual void vf09(float elapsed);
     virtual void vf10();
     virtual void vf11(Eva::EmDrawContext* ctx);
 
@@ -43,7 +43,7 @@ public:
     void vf05() override;
     int vf07() override;
     void vf08(int first, int second, int third) override;
-    void vf09() override;
+    void vf09(float elapsed) override;
     void vf11(Eva::EmDrawContext* ctx) override;
     virtual void vf12();
     virtual void vf13();

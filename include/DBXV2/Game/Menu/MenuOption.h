@@ -26,7 +26,7 @@ public:
 class MenuOption : public OggyBaseSe {
 public:
     virtual ~MenuOption();
-    void vf09() override;
+    void vf09(float elapsed) override;
     virtual void vf11(Eva::EmDrawContext* arg) override;
     void vf12() override;
     virtual void vf18(int first, int second);

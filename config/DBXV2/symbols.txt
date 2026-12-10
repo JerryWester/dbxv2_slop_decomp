@@ -14024,7 +14024,7 @@
 0x1402c8420 0x14 sub_1402c8420 kind=leaf
 0x1402c8440 0x67 XG::Game::Common::OggyBase::vf05 kind=func  # guess
 0x1402c84b0 0x55 sub_1402c84b0 kind=func
-0x1402c8510 0x4a XG::Game::Common::OggyBase::vf09 kind=func  # guess
+0x1402c8510 0x4a ?vf09@OggyBase@Common@Game@XG@@UEAAXM@Z kind=func  # guess
 0x1402c8560 0x2b ?vf10@OggyBase@Common@Game@XG@@UEAAXXZ kind=func   # inferred ABI/table binding; #403
 0x1402c8590 0x30 ?vf02@OggyBase@Common@Game@XG@@UEAAXPEAX@Z kind=func   # inferred ABI/table binding; #403
 0x1402c85c0 0xa6 frag_1402c85c0 kind=frag
@@ -25710,15 +25710,15 @@
 0x14057d730 0xa sub_14057d730 kind=leaf
 0x14057d740 0x164 XG::Game::Menu::LobbyMenuHud::vf09 kind=func  # guess
 0x14057d8b0 0x5e sub_14057d8b0 kind=func
-0x14057d910 0xf4 XG::Game::Menu::LoginBonus::LoginBonus_ctor_or_dtor_1 kind=func  # guess
+0x14057d910 0xf4 ??0LoginBonus@Menu@Game@XG@@QEAA@AEBULoginBonusParameters@123@@Z kind=func  # guess
 0x14057da10 0x2b sub_14057da10 kind=func
 0x14057da40 0x191 ??1LoginBonus@Menu@Game@XG@@UEAA@XZ kind=func  # medium
 0x14057dbe0 0x3c ??_GLoginBonus@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x14057dc20 0x42 XG::Game::Menu::LoginBonus::vf11 kind=func  # guess
-0x14057dc70 0x15d XG::Game::Menu::LoginBonus::vf09 kind=func  # guess
+0x14057dc20 0x42 ?vf11@LoginBonus@Menu@Game@XG@@UEAAXPEAVEmDrawContext@Eva@4@@Z kind=func  # guess
+0x14057dc70 0x15d ?vf09@LoginBonus@Menu@Game@XG@@UEAAXM@Z kind=func  # guess
 0x14057ddd0 0x5f sub_14057ddd0 kind=func
-0x14057de30 0x1cd sub_14057de30 kind=func
-0x14057e000 0x5e4 sub_14057e000 kind=func
+0x14057de30 0x1cd ?sub_14057de30@LoginBonus@Menu@Game@XG@@AEAAHXZ kind=func  # inferred LoginBonus member callee; #417
+0x14057e000 0x5e4 ?sub_14057e000@LoginBonus@Menu@Game@XG@@AEAAXXZ kind=func  # inferred LoginBonus member callee; #417
 0x14057e5f0 0x205 XG::Game::Menu::LoginSelectHud::LoginSelectHud_ctor_or_dtor_1 kind=func  # guess
 0x14057e800 0xc6 ??_GLoginSelectHud@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x14057e8d0 0x45 XG::Game::Menu::LoginSelectHud::vf15 kind=func  # guess
@@ -25819,7 +25819,7 @@
 0x140584d90 0x747 sub_140584d90 kind=func
 0x1405854e0 0x18 sub_1405854e0 kind=leaf
 0x140585500 0x49 sub_140585500 kind=func
-0x140585550 0x5e4 ?vf09@MenuOption@Menu@Game@XG@@UEAAXXZ kind=func   # inferred ABI/table binding; #403
+0x140585550 0x5e4 ?vf09@MenuOption@Menu@Game@XG@@UEAAXM@Z kind=func   # inferred ABI/table binding; #403
 0x140585b40 0x132c sub_140585b40 kind=func
 0x140586e70 0x114 sub_140586e70 kind=func
 0x140586f90 0x49 sub_140586f90 kind=func
@@ -29449,7 +29449,7 @@
 0x14066dbd0 0x23 sub_14066dbd0 kind=func
 0x14066dbf3 0x3e frag_14066dbf3 kind=frag
 0x14066dc31 0x6 frag_14066dc31 kind=frag
-0x14066dc40 0xe ?vf09@OggyBase@Menu@Game@XG@@UEAAXXZ kind=leaf   # inferred ABI/table binding; #403
+0x14066dc40 0xe ?vf09@OggyBase@Menu@Game@XG@@UEAAXM@Z kind=leaf   # inferred ABI/table binding; #403
 0x14066dc50 0x174 sub_14066dc50 kind=func
 0x14066ddd0 0x8 sub_14066ddd0 kind=leaf
 0x14066dde0 0x8 sub_14066dde0 kind=leaf
@@ -35897,7 +35897,7 @@
 0x1407b7090 0x4b9 sub_1407b7090 kind=func
 0x1407b7550 0x3ed sub_1407b7550 kind=func
 0x1407b7940 0x11 sub_1407b7940 kind=leaf
-0x1407b7960 0x310 ?vf09@QuestBattleTalk@Quest@Game@XG@@UEAAXXZ kind=func   # inferred ABI/table binding; #403
+0x1407b7960 0x310 ?vf09@QuestBattleTalk@Quest@Game@XG@@UEAAXM@Z kind=func   # inferred ABI/table binding; #403
 0x1407b7c70 0x30 ?vf02@QuestBattleTalk@Quest@Game@XG@@UEAAXPEAX@Z kind=func   # inferred ABI/table binding; #403
 0x1407b7ca0 0x90 frag_1407b7ca0 kind=frag
 0x1407b7d30 0x10 frag_1407b7d30 kind=frag

@@ -32,7 +32,7 @@ public:
     void vf02(void* job) override;
     void vf03() override;
     void vf04() override;
-    void vf09() override;
+    void vf09(float elapsed) override;
     virtual void vf11(Eva::EmDrawContext* ctx) override;
 
 private:
