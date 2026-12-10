@@ -13965,7 +13965,7 @@
 0x1402c6c10 0xd7 XG::Job::Functor<class_XG::Game::Common::OggyBase>::OggyBase>_ctor_or_dtor_1 kind=func  # guess
 0x1402c6cf0 0x1af sub_1402c6cf0 kind=func
 0x1402c6ea0 0x95 sub_1402c6ea0 kind=func
-0x1402c6f40 0x17d XG::Game::Common::OggyBase::OggyBase_ctor_or_dtor_1 kind=func  # guess
+0x1402c6f40 0x17d ??0OggyBase@Common@Game@XG@@QEAA@HH@Z kind=func  # inferred two-int constructor contract; #400 entry consumes EDX/R8D
 0x1402c70c0 0x5e XG::Game::Common::OggyLibraryBase::OggyLibraryBase_ctor_or_dtor_1 kind=func  # guess
 0x1402c7120 0x1a5 ??1OggyBase@Common@Game@XG@@UEAA@XZ kind=func  # medium
 0x1402c72f0 0x3c ??_GOggyBase@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
@@ -29411,7 +29411,7 @@
 0x14066ca53 0x1b9 frag_14066ca53 kind=frag
 0x14066cc0c 0x8 frag_14066cc0c kind=frag
 0x14066cc14 0x1b frag_14066cc14 kind=frag
-0x14066cc30 0x5f ??0OggyBase@Menu@Game@XG@@QEAA@XZ kind=func  # exact
+0x14066cc30 0x5f ??0OggyBase@Menu@Game@XG@@QEAA@HH@Z kind=func  # inferred two-int constructor contract; #400/#401
 0x14066cc90 0x84 XG::Game::Menu::OggyBaseSe::OggyBaseSe_ctor_or_dtor_1 kind=func  # guess
 0x14066cd20 0x6c ??1OggyBase@Menu@Game@XG@@UEAA@XZ kind=func  # medium
 0x14066cd90 0x36 XG::Game::Menu::OggyBaseSe::OggyBaseSe_ctor_or_dtor_2 kind=func  # guess

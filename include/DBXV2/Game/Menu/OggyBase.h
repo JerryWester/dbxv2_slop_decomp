@@ -13,7 +13,8 @@ namespace Common {
 
 class OggyBase {
 public:
-    OggyBase();
+    // Both counts are forwarded by menu constructors; names are inferred.
+    OggyBase(int file_count, int slot_count);
     virtual ~OggyBase();
     void vf04();
 
@@ -28,7 +29,8 @@ namespace Menu {
 
 class OggyBase : public Common::OggyBase {
 public:
-    OggyBase();
+    // Both counts are forwarded by menu constructors; names are inferred.
+    OggyBase(int file_count, int slot_count);
     virtual ~OggyBase();
     void vf11(Eva::EmDrawContext* ctx);
 

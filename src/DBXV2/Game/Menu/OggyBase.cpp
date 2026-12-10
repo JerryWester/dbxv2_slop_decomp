@@ -10,7 +10,9 @@ void sub_1402f40e0(void* mgr);
 void sub_1402f36d0(void* mgr);
 void sub_14066dbd0(OggyBase* self);
 
-OggyBase::OggyBase() : m_unk1b0(true), m_unk1b4(0), m_char_files(1) {
+OggyBase::OggyBase(int file_count, int slot_count)
+    : Common::OggyBase(file_count, slot_count),
+      m_unk1b0(true), m_unk1b4(0), m_char_files(1) {
     sub_1402f40e0(g_menu_singleton_141568158);
 }
 
