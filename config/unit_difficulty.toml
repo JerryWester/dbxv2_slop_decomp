@@ -3630,3 +3630,19 @@ behavior = "Menu system singleton destructor: deletes m_sub5e0 (+0x5e0), removes
 elapsed_hours = 0.05
 iterations = 4
 discoveries = ["Claim #442 matched 2/2 functions (603/603 bytes) in 4 compiles with v141: ~Main (543) and ??_GMain (60), with all 23 relocations verified 1-to-1. Using real std::vector<MenuSub5B0*> with extern template _Tidy() (same pattern as IkCharacter #365) and m_vec5b0.size() > i hit 100.00%. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Menu/RoomControl"
+band = 3
+reason = "Issue #443: DBXV2 prospective exploration rank 1186 (band 3, effort 15.62, low confidence; independent of OggyBaseSe/#423). Both functions (~RoomControl 609B, ??_GRoomControl 60B; 669/669 bytes) match 100% exact in 2 compiles with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::Menu::RoomControl functions reviewed (0x1405cffa0 dtor, 0x1405d02c0 scalar deleting-dtor). Independent of OggyBaseSe: inherits RoomControlBase1 (+0x00, 0x48B, vtable 0x1410cae60, deriving RoomControlBase0 with out-of-line dtor sub_1402a8f90). Own vtable 0x1410cae78. Holds MenuListenerList (+0x048), RoomUI (+0x060, dtor 0x1405dd7b0), CRoomUI (+0x3e0, dtor 0x140462530), sub-objects/arrays (+0x690, +0x6d0, +0x7a0[6], +0x8d8, +0x8f0, +0x910, +0x988), XG::Monitor (+0x960), 6 owned polymorphic pointers (+0x780, +0x788, +0x958, +0x9d0, +0x9f0, +0x9f8), and state fields through +0xa28. Remaining RoomControl methods remain outside this TU."
+scope_functions = ["0x1405cffa0", "0x1405d02c0"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions (669/669 bytes) match 100% exact in 2 compiles with all 26 relocations verified 1-to-1 (RoomUI/CRoomUI dtors, MenuListenerList Clear/dtor, Monitor dtor, eh_vector_destructor_iterator, Finalize sub_1405d07c0, sub_140363bf0, sub_140364350, sub_140656490, sub_140668700, base dtor sub_1402a8f90, vtables, HeapFree). Remaining RoomControl methods remain outside this TU."
+behavior = "Menu room control destructor: clears MenuListenerList (+0x048), zeros +0xa18..+0xa28, resets +0x9c4..+0x9cc and notifies m_obj788 if m_flag9c0 is set, calls Finalize (sub_1405d07c0), deletes m_obj958 and notifies g_1415681d0, deletes m_obj9d0 and resets +0x9d8..+0x9ec, releases +0xa08 via sub_140363bf0, notifies g_1415681f0(0x20) if m_flag_a00 is set, deletes +0x780/+0x788/+0x9f0/+0x9f8, and destroys embedded sub-objects, Monitor, RoomUI, CRoomUI, MenuListenerList, and base class."
+elapsed_hours = 0.04
+iterations = 2
+discoveries = ["Claim #443 matched 2/2 functions (669/669 bytes) in 2 compiles with v141: ~RoomControl (609) and ??_GRoomControl (60), with all 26 relocations verified 1-to-1. Attempt 1 hit 98.63% (2-line rax vs rsi diff on m_unk9c4); replacing memset with 3 int assignments hit 100.00%. Elapsed is claim-to-verification wall time, not active labor."]

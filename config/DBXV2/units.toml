@@ -370,3 +370,8 @@ functions = ["0x1403f29b0", "0x1403f31d0"]
 name = "Game/Menu/Main"
 complete = true
 functions = ["0x140668000", "0x1406683b0"]
+
+[[unit]]
+name = "Game/Menu/RoomControl"
+complete = true
+functions = ["0x1405cffa0", "0x1405d02c0"]
