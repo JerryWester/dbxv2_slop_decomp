@@ -48,6 +48,10 @@ private:
     // Its body remains unresolved; this declaration records the observed call ABI.
     int CastRay(void* context, const Eva::EmVector& start, const Eva::EmVector& end,
                 float fraction, unsigned int mode, Eva::EmVector& hit);
+    // GUESS: name/constness, from the character's direct call at 0x14030db33.
+    // The game bone-application body at 0x14030bf60 remains outside this TU.
+    void ApplyTarget(Eva::Skeleton* skeleton, const Eva::EmMatrix& matrix,
+                     const Eva::EmVector& target);
 
     int m_kind;                       // +0x08
     int m_root_node;                  // +0x0c
@@ -61,15 +65,36 @@ private:
     unsigned int m_cached;            // +0x2c
     Eva::EmVector m_axis;             // +0x30
     unsigned char m_unknown40[0x10];
-    int m_target_mode;       // +0x50
+    int m_target_mode;                // +0x50
     Eva::EmVector m_target;           // +0x60
     float m_weight;                   // +0x70
 
     friend class IkBoneArm;
+    // The character's observed construction/update/query paths directly use
+    // this prefix. Original source access declarations are not recovered.
+    friend class IkCharacter;
 };
 
 class IkBoneArm : public IkBone {
 public:
     IkBoneArm();
+};
+
+// Declaration only, from the RTTI and construction reviewed in #364. Its
+// constructor and specialized virtual bodies are not reconstructed here.
+class IkBoneLeg : public IkBone {
+public:
+    IkBoneLeg();
+    float vf01(void* context, unsigned int mode, unsigned int lower,
+               unsigned int upper, const Eva::Skeleton* skeleton,
+               const Eva::EmMatrix& matrix, unsigned int* hit, float weight) override;
+    void vf02(void* context, unsigned int mode, unsigned int lower,
+              unsigned int upper, const Eva::Skeleton* skeleton,
+              const Eva::EmMatrix& matrix, Eva::EmVector& target,
+              unsigned int* hit, float weight) override;
+private:
+    int m_auxiliary_node;             // +0x80
+    unsigned int m_unknown84;
+    friend class IkCharacter;
 };
 }  // namespace XG
