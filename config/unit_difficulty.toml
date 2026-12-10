@@ -3646,3 +3646,19 @@ behavior = "Menu room control destructor: clears MenuListenerList (+0x048), zero
 elapsed_hours = 0.04
 iterations = 2
 discoveries = ["Claim #443 matched 2/2 functions (669/669 bytes) in 2 compiles with v141: ~RoomControl (609) and ??_GRoomControl (60), with all 26 relocations verified 1-to-1. Attempt 1 hit 98.63% (2-line rax vs rsi diff on m_unk9c4); replacing memset with 3 int assignments hit 100.00%. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Menu/StaffRoll"
+band = 3
+reason = "Issue #444: DBXV2 prospective exploration rank 1175 (band 3, effort 14.21, low confidence; independent of OggyBaseSe/#423). Both functions (~StaffRoll 489B, ??_GStaffRoll 60B; 549/549 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::Menu::StaffRoll functions reviewed (0x140686920 dtor, 0x140686b10 scalar deleting-dtor). Root class (own vtable 0x1410e60e0, independent of OggyBaseSe). Holds MenuListenerList (+0x0010), CharacterFileTable (+0x0040), StaffRollItemD0[30] (+0x0070..+0x18d0, 0xd0B each, dtor sub_140686900), ref-counted/owned pointers (+0x1928/+0x1930/+0x1b58..+0x1b80), StaffSub1960 (+0x1960, dtor sub_1402ca640), and XG::Game::Common::SamplerManager (+0x1b88). Remaining StaffRoll methods remain outside this TU."
+scope_functions = ["0x140686920", "0x140686b10"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions (549/549 bytes) match 100% exact on attempt 1 with all 20 relocations verified 1-to-1 (SamplerManager Finalize/dtor, CharacterFileTable ReleaseCharacterFiles/dtor, MenuListenerList Clear/dtor, eh_vector_destructor_iterator, sub_1402ca640/2cb4b0/2cc1a0/2cc2d0/2ccd60/364060/364350/686900, vtable 0x1410e60e0, HeapFree). Remaining StaffRoll methods remain outside this TU."
+behavior = "Credits staff roll destructor: notifies g_1415681f0(0x281), finalizes SamplerManager (+0x1b88), clears MenuListenerList (+0x0010), releases CharacterFileTable (+0x0040), releases/deletes 8 interface/object pointers (+0x1928..+0x1b80), shuts down StaffSub1960 (+0x1960) and global staff services, and destroys SamplerManager, StaffSub1960, 30-item array, CharacterFileTable, and MenuListenerList."
+elapsed_hours = 0.03
+iterations = 1
+discoveries = ["Claim #444 matched 2/2 functions (549/549 bytes) on attempt 1 with v141: ~StaffRoll (489) and ??_GStaffRoll (60), with all 20 relocations verified 1-to-1. Elapsed is claim-to-verification wall time, not active labor."]
