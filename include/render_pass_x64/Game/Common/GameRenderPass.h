@@ -224,7 +224,7 @@ public:
     void ResetResolution();
     static float GetScreenBias(unsigned int size, unsigned int screen_size);
     unsigned int GetDevidedScreenIndex();
-    GameRenderPassStateMgr* GetGRPStateMgr();
+    GameRenderPassStateMgr* GetGRPStateMgr() { return m_state_mgr; }
     void ResetGameRenderPassState();
     int HasInitialGameRenderPassState() const { return m_has_initial_state; }
     void GetInitialGameRenderPassState(GameRenderPassState& state) const { state = m_initial_state; }

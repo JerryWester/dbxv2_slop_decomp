@@ -368,7 +368,6 @@ float GameRenderPass::GetScreenBias(unsigned int size, unsigned int screen_size)
 
 unsigned int GameRenderPass::GetDevidedScreenIndex() { return m_state_mgr->GetScreenCurrentScreenIndex(); }
 
-GameRenderPassStateMgr* GameRenderPass::GetGRPStateMgr() { return m_state_mgr; }
 
 void GameRenderPass::ResetGameRenderPassState() {
     if (GameRenderPassStateMgr* state_mgr = m_state_mgr) {
