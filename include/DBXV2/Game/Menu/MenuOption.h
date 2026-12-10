@@ -20,7 +20,7 @@ public:
     virtual void vf08();
     virtual void vf09();
     virtual void vf10();
-    virtual void vf11(void* arg);
+    virtual void vf11(Eva::EmDrawContext* arg);
 
 protected:
     unsigned char m_se_pad[0x58];  // 0x1d8..0x22f (total size 0x230)
@@ -45,7 +45,7 @@ public:
 class MenuOption : public OggyBaseSe {
 public:
     virtual ~MenuOption();
-    virtual void vf11(void* arg) override;
+    virtual void vf11(Eva::EmDrawContext* arg) override;
 
 private:
     std::vector<int> m_unk230;     // 0x230..0x247

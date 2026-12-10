@@ -45,7 +45,7 @@ MenuOption::~MenuOption() {
     m_unk2a0 = nullptr;
 }
 
-void MenuOption::vf11(void* arg) {
+void MenuOption::vf11(Eva::EmDrawContext* arg) {
     if (m_unk318) {
         m_unk318->vf11(arg);
     }

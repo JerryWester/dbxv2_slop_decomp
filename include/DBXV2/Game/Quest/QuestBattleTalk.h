@@ -29,7 +29,7 @@ public:
 class QuestBattleTalk : public Menu::OggyBaseSe {
 public:
     virtual ~QuestBattleTalk();
-    virtual void vf11(Eva::EmDrawContext* ctx);
+    virtual void vf11(Eva::EmDrawContext* ctx) override;
 
 private:
     unsigned char m_pad230[0x18];    // 0x230..0x247

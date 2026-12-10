@@ -25809,7 +25809,7 @@
 0x140583b10 0x162 ??1MenuOption@Menu@Game@XG@@UEAA@XZ kind=func  # medium
 0x140583c80 0x3c ??_GMenuOption@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x140583cc0 0x77 sub_140583cc0 kind=func
-0x140583d40 0xa6 ?vf11@MenuOption@Menu@Game@XG@@UEAAXPEAX@Z kind=func  # exact
+0x140583d40 0xa6 ?vf11@MenuOption@Menu@Game@XG@@UEAAXPEAVEmDrawContext@Eva@4@@Z kind=func  # exact; #402 inferred context prototype/verified slot11
 0x140583e00 0x7 sub_140583e00 kind=leaf
 0x140583e10 0xc60 sub_140583e10 kind=func
 0x140584a70 0x28c XG::Game::Menu::MenuOption::vf18 kind=func  # guess
