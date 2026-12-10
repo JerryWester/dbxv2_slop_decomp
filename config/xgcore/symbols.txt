@@ -5090,7 +5090,7 @@
 0x1800bb8c0 0xa ?Pulse@ManualEvent@XG@@QEAAXXZ kind=leaf  # exact (export)
 0x1800bb8d0 0x2e ?Wait@EmSyncPoint@Eva@XG@@QEAAXXZ kind=func  # exact
 0x1800bb900 0x2b ?Wait@EmSyncPoint@Eva@XG@@QEAAXI@Z kind=func  # exact
-0x1800bb930 0x33 ??_GProfileStream@Afx@XG@@UEAAPEAXI@Z kind=func  # medium
+0x1800bb930 0x33 sub_1800bb930 kind=func  # unrelated class deleting dtor (vtable 0x180353178)
 0x1800bb970 0x71 ??0AppEvent@Afx@XG@@QEAA@XZ kind=func  # exact
 0x1800bb9f0 0x4d ??1AppEvent@Afx@XG@@UEAA@XZ kind=func  # exact
 0x1800bba40 0x8 ?LockEvent@AppEvent@Afx@XG@@QEAAXXZ kind=leaf  # exact (export)
@@ -5128,11 +5128,11 @@
 0x1800bc05b 0x3e frag_1800bc05b kind=frag
 0x1800bc099 0x16 frag_1800bc099 kind=frag
 0x1800bc0b0 0x48 ?OnChangeInputDevice@AppEvent@Afx@XG@@UEAAX_N@Z kind=func  # exact
-0x1800bc100 0xb0 ??_GProfileStream@Afx@XG@@UEAAPEAXI@Z_1800bc100 kind=func  # medium
+0x1800bc100 0xb0 sub_1800bc100 kind=func  # unrelated 0x28-byte class deleting dtor
 0x1800bc1b0 0x12 ??0ProfileStream@Afx@XG@@QEAA@AEAVProfile@12@@Z kind=leaf  # exact (export)
 0x1800bc1d0 0xb ??1ProfileStream@Afx@XG@@UEAA@XZ kind=leaf  # exact (export)
 0x1800bc1e0 0x16 ??0ProfileStream@Afx@XG@@QEAA@AEBV012@@Z kind=leaf  # exact (export)
-0x1800bc200 0x7b ??_GProfileStream@Afx@XG@@UEAAPEAXI@Z_1800bc200 kind=func  # medium
+0x1800bc200 0x7b ??_GProfileStream@Afx@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1800bc280 0x65 ?LoadEvaCoreModule@XG@@YAXXZ kind=func  # exact
 0x1800bc2f0 0x28c XG::Afx::ProfileStream::vf03 kind=func  # guess
 0x1800bc580 0x41a XG::Afx::ProfileStream::vf04 kind=func  # guess

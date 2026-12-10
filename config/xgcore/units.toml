@@ -791,3 +791,11 @@ functions = [
     "0x1800d4490", "0x1800d44b0", "0x1800d44d0", "0x1800d45b0",
     "0x1800d4790", "0x1800d4950",
 ]
+
+[[unit]]
+name = "Afx/ProfileStream"
+functions = [
+    "0x1800bc1b0", "0x1800bc1d0", "0x1800bc1e0", "0x1800bc200",
+    "0x1800cf0b0", "0x1800cf830", "0x1800cfc10", "0x1800cfd80",
+    "0x1800cfec0",
+]

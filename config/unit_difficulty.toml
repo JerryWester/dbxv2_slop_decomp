@@ -2644,3 +2644,21 @@ elapsed_hours = 0.04
 iterations = 1
 deferred_reason = "Land 4/10 exact (59/1482 bytes) and release #377. Remaining functions depend on #267, LTCG std::string out-of-line calls, and the embedded +0x18 dual-vtable Singleton member."
 discoveries = ["Claim #377 matched 4/10 functions (59/1482 bytes) on attempt 1 with v140: Singleton<Log::Manager>::Instance, GetInstancePtr, ~Singleton, and Singleton. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "xgcore"
+name = "Afx/ProfileStream"
+band = 4
+reason = "Issue #378: xgcore prospective exploration candidate (band 4, effort 41.15; 9 ProfileStream functions after relabeling 2 misclassified deleting-dtors 0x1800bb930 and 0x1800bc100). 3/9 functions (51/4072 bytes) match 100% exact with v140: ProfileStream(Profile&) (18), ~ProfileStream() (11), and ProfileStream(const ProfileStream&) (22). GetBootDir, GetCurrentDir, and GetAppLocalDir are 100% functionally reconstructed (Win32 GetModuleFileNameW/_wsplitpath/_wmakepath, GetCurrentDirectoryW, SHGetFolderPathW(CSIDL_LOCAL_APPDATA) + sub_1800cedf0 UTF-16->UTF-8) but diverge on LTCG std::string move-assign EH/dead-store elimination; Read/Write are large XML serializers."
+blockers = ["#267", "LTCG std::string::operator=(std::string&&) noexcept/dead-store difference in GetBootDir (0x1800cfc10), GetCurrentDir (0x1800cfd80), and GetAppLocalDir (0x1800cfec0); Read (0x1800cf0b0, 1918B) and Write (0x1800cf830, 984B) require XML parser/writer helper recovery."]
+scope_reviewed = true
+layout_known = true
+scope_notes = "All 9 XG::Afx::ProfileStream functions reviewed (0x1800bc1b0..0x1800cfec0). ProfileStream is a 0x10-byte class: vptr (+0x00, 1 virtual slot: ~ProfileStream) and Profile* m_profile (+0x08). Relabeled two misclassified deleting-dtors (0x1800bb930 installing vtable 0x180353178, and 0x1800bc100 for a 0x28-byte class) to sub_1800bb930/sub_1800bc100, and renamed true ProfileStream deleting-dtor 0x1800bc200 to ??_GProfileStream@Afx@XG@@UEAAPEAXI@Z."
+scope_functions = ["0x1800bc1b0", "0x1800bc1d0", "0x1800bc1e0", "0x1800bc200", "0x1800cf0b0", "0x1800cf830", "0x1800cfc10", "0x1800cfd80", "0x1800cfec0"]
+class_recovery = "partial"
+recovery_notes = "3/9 listed functions (51/4072 bytes) match 100% exact with verified relocation targets (??_7ProfileStream@Afx@XG@@6B@): ProfileStream(Profile&) (18), ~ProfileStream() (11), ProfileStream(const ProfileStream&) (22). GetBootDir, GetCurrentDir, and GetAppLocalDir are completely reconstructed; Read and Write remain stubbed."
+behavior = "Profile persistence stream bound to a Profile&: static directory helpers query executable directory (GetModuleFileNameW + _wsplitpath/_wmakepath), current working directory (GetCurrentDirectoryW + '\\'), and CSIDL_LOCAL_APPDATA (SHGetFolderPathW + '\\'), converting UTF-16 to narrow string via sub_1800cedf0; Read/Write serialize the Profile tree."
+elapsed_hours = 0.06
+iterations = 2
+deferred_reason = "Land 3/9 exact (51/4072 bytes) plus full directory-helper reconstructions and release #378. Remaining: deleting-dtor (#267), LTCG std::string move-assign EH diff in the 3 dir helpers, and Read/Write XML serialization."
+discoveries = ["Claim #378 matched 3/9 functions (51/4072 bytes) with v140: ProfileStream(Profile&), ~ProfileStream(), and ProfileStream(const ProfileStream&). Reconstructed GetBootDir, GetCurrentDir, and GetAppLocalDir (Win32 APIs + sub_1800cedf0 UTF-16->UTF-8) where every Win32 call and stack layout agrees, differing only on LTCG noexcept/dead-store elimination of std::string::_Tidy after move-assignment (sub_1800255a0). Elapsed is claim-to-verification wall time, not active labor."]
