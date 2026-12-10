@@ -3237,3 +3237,19 @@ behavior = "Character-creation event destructor: deletes 8 owned sub-objects, st
 elapsed_hours = 0.04
 iterations = 1
 discoveries = ["Claim #416 matched 2/2 functions (580/580 bytes) on attempt 1 with v141: ~EditCharacter (520) and ??_GEditCharacter (60), with all 25 relocations verified 1-to-1, directly reusing Battle/CharacterFileTable and Common/Message/File (#342). Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Quest/QuestStats"
+band = 3
+reason = "Issue #418: DBXV2 prospective exploration rank 1185 (band 3, effort 14.58, low confidence; ready=0, rebuild=0; skipped Game/Menu/* and Game/Battle/TtlBtlHudResult while OggyBaseSe extent is being finalized alongside #417). Both functions (~QuestStats 520B, ??_GQuestStats 60B; 580/580 bytes) match 100% exact on attempt 4 with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::Quest::QuestStats functions reviewed (0x1407f92d0 dtor, 0x1407f9520 scalar deleting-dtor). QuestStats inherits XG::Singleton<QuestStats> (+0x00) and holds XG::Monitor m_monitor (+0x08..+0x2f), int m_unk30 (+0x30), std::vector<QuestStatsElem40> m_vec38 (+0x38..+0x4f, 0x40B stride), int m_unk50 (+0x50), std::vector<QuestStatsElem44> m_vec58 (+0x58..+0x6f, 0x44B stride), uint64 m_unk70 (+0x70), std::vector<QuestStatsElemB4> m_vec78 (+0x78..+0x8f, 0xb4B stride), and std::array<QuestStatsSlot0C, 14> m_slots (+0x9c..+0x143, 0x0cB stride). Constructor (0x1407f9000) and Singleton<QuestStats> deleting-dtor (0x1407f94e0) remain outside this TU."
+scope_functions = ["0x1407f92d0", "0x1407f9520"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions (580/580 bytes) match 100% exact with all 15 relocations verified 1-to-1 (dat_141111908=??_7QuestStats, __imp_?HeapFree, sub_1407fbb00/fba80/331b40=3 vector dtors, __imp_??1Monitor, dat_1411118f8=??_7?$Singleton<QuestStats>, dat_14157f958=Singleton::instance, __imp__invalid_parameter_noinfo_noreturn, ??1QuestStats). Inner fields of the 0x40/0x44/0xb4B element structs and constructor remain outside this TU."
+behavior = "Quest statistics singleton destructor: clears m_unk30, m_vec38, m_unk50, m_vec58, m_unk70, m_vec78, zeroes all 14 12-byte slots via range-for over std::array, shrinks all 3 vectors via swap-with-empty, and destroys the 3 vectors, XG::Monitor, and XG::Singleton<QuestStats>."
+elapsed_hours = 0.05
+iterations = 4
+discoveries = ["Claim #418 matched 2/2 functions (580/580 bytes) on attempt 4 with v141: ~QuestStats (520) and ??_GQuestStats (60), with all 15 relocations verified 1-to-1.", "Confirmed range-based for (auto& slot : m_slots) over std::array<QuestStatsSlot0C, 14> emits the exact lea rax, [rcx+0x9c]; lea rcx, [rax+0xa8] loop (whereas indexed for unrolled and begin()/end() emitted add rcx, 0x144). Elapsed is claim-to-verification wall time, not active labor."]

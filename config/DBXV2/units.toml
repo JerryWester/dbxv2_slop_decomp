@@ -269,3 +269,8 @@ functions = ["0x14086b920", "0x14086ba50", "0x14086ba70"]
 name = "Game/Event/EditCharacter"
 complete = true
 functions = ["0x1403977d0", "0x1403979f0"]
+
+[[unit]]
+name = "Game/Quest/QuestStats"
+complete = true
+functions = ["0x1407f92d0", "0x1407f9520"]
