@@ -3475,7 +3475,7 @@
 0x180084bf0 0x5 ?Instantiate@IEmTraceEngine@Eva@XG@@SAPEAV123@PEBDH0@Z kind=leaf  # exact (export)
 0x180084c00 0xe ??0IEmTraceEngine@Eva@XG@@QEAA@AEBV012@@Z kind=leaf  # exact (export)
 0x180084c10 0xb ??1IEmTraceEngine@Eva@XG@@MEAA@XZ kind=leaf  # exact (export)
-0x180084c20 0x7b ??_GIEmTraceEngine@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
+0x180084c20 0x7b ??_EIEmTraceEngine@Eva@XG@@MEAAPEAXI@Z kind=func  # vector branch/stride8; protected access inferred from exported destructor; #393
 0x180084da0 0x65 ?GetInstance@IEmTraceEngine@Eva@XG@@SAPEAV123@XZ kind=func  # exact
 0x180084e10 0xe2 sub_180084e10 kind=func
 0x180084f00 0x3b ??_GEmTextureMemoryPool@Eva@XG@@UEAAPEAXI@Z_180084f00 kind=func  # medium
