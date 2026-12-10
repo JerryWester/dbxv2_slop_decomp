@@ -72,6 +72,7 @@ public:
     EmResult Create(const EMM_HEADER* header);
     EmResult Create(const EMM_HEADER* header, const char* name);
     EmResult Create(const IEmFile* file);
+    EmResult CreateAddMaterial(const char* name, const char* technique_name);
     void Release();
     void Reserve(unsigned int capacity);
 

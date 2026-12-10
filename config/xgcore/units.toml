@@ -579,3 +579,7 @@ functions = ["0x1800ea1e0", "0x1800ea280", "0x1800ea2d0", "0x1800ea2e0"]
 [[unit]]
 name = "Afx/Profile"
 functions = ["0x1800c6660", "0x1800c6710", "0x1800c6730", "0x1800c6770", "0x1800c67b0", "0x1800c67f0", "0x1800c6800", "0x1800c6810"]
+
+[[unit]]
+name = "Eva/EmCommonMaterial"
+functions = ["0x18002fad0", "0x18002fb30", "0x18002fb90", "0x18002fc80"]
