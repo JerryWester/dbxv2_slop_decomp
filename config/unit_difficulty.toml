@@ -3287,3 +3287,19 @@ elapsed_hours = 0.06
 iterations = 4
 deferred_reason = "Land 1/2 exact (60/612 bytes) plus functionally complete ~CLobbyScript and release #420. Revisit ~CLobbyScript once additional CLobbyScript TU methods or exact LobbyScriptRefEntry type prevent /Ob1 from inlining std::unordered_map::erase."
 discoveries = ["Claim #420 matched ??_GCLobbyScript (60/60 bytes) 100% exact and recovered the complete ~CLobbyScript body and layout across 4 attempts with v141. Confirmed CLobbyScript accesses CLobbyScriptDataManager's XG::Monitor at +0x200 (#389) and decrements an 8-byte-aligned entry's ref_count at node+0x18 before calling out-of-line _Hash::erase (sub_140090680). Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/TrainingEvent"
+band = 3
+reason = "Issue #421: DBXV2 prospective exploration rank 1192 (band 3, effort 15.01, low confidence; ready=0, rebuild=0; skipped Game/Menu/* and Game/Battle/TtlBtlHudResult while OggyBaseSe extent is being finalized alongside #417). Both functions (~TrainingEvent 557B, ??_GTrainingEvent 60B; 617/617 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::Battle::TrainingEvent functions reviewed (0x140191c10 dtor, 0x140191e40 scalar deleting-dtor). TrainingEvent holds ao::CSysMsgListenerList m_listeners (+0x08..+0x1f), m_unk20 (+0x20), m_unk28 (+0x28), ao::SysMsgListener* m_objs88[2] (+0x88..+0x97), CharacterFileTable* m_char_files (+0xc0), m_unkc8 (+0xc8), owned polymorphic TrainingOwnedObj* m_unkf0 (+0xf0), std::vector<int> m_vecf8 (+0xf8..+0x10f), sound handle m_sound118 (+0x118), and XG::Monitor m_monitor (+0x130..+0x157). Constructor (0x140191a90) remains outside this TU."
+scope_functions = ["0x140191c10", "0x140191e40"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions (617/617 bytes) match 100% exact on attempt 1 with all 17 relocations verified 1-to-1 (dat_140f83570=??_7TrainingEvent, ClearCharacterFiles, ??1CharacterFileTable, __imp_?HeapFree, sub_140361d00/3bf0/4350, dat_1415681f0, __imp_??1Monitor, vector<int>::~vector, ??1CSysMsgListenerList, __imp__invalid_parameter_noinfo_noreturn, ??1TrainingEvent). Constructor (0x140191a90) and opaque fields remain outside this TU."
+behavior = "Battle training-event destructor: deletes m_unkf0, clears pointers, clears and deletes m_char_files (CharacterFileTable), detaches and removes up to 2 SysMsgListener entries from m_listeners.m_list via OnDetach() + std::list::remove(), clears and shrinks m_vecf8 via swap-with-empty, stops/releases m_sound118 (500 ms fade) and notifies g_1415681f0(0x147), and destroys Monitor, m_vecf8, and CSysMsgListenerList."
+elapsed_hours = 0.04
+iterations = 1
+discoveries = ["Claim #421 matched 2/2 functions (617/617 bytes) on attempt 1 with v141: ~TrainingEvent (557) and ??_GTrainingEvent (60), with all 17 relocations verified 1-to-1, directly reusing ao::CSysMsgListenerList / SysMsgListener::OnDetach (#340) and Battle::CharacterFileTable. Elapsed is claim-to-verification wall time, not active labor."]

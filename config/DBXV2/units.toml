@@ -282,3 +282,8 @@ functions = ["0x14080b6a0", "0x14080bae0"]
 [[unit]]
 name = "Game/Lobby/CLobbyScript"
 functions = ["0x140419a20", "0x140419c60"]
+
+[[unit]]
+name = "Game/Battle/TrainingEvent"
+complete = true
+functions = ["0x140191c10", "0x140191e40"]
