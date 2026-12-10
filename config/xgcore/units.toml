@@ -556,3 +556,8 @@ functions = ["0x1800bb890", "0x1800bb8d0", "0x1800bb900"]
 name = "GE/HeapBlock"
 complete = true
 functions = ["0x180095550", "0x180095560", "0x180095580", "0x1800e9f10"]
+
+[[unit]]
+name = "Eva/CameraAnimator"
+complete = true
+functions = ["0x1800a8ba0"]
