@@ -3123,3 +3123,19 @@ behavior = "Battle core MainSystem singleton destructor: clears global dat_14158
 elapsed_hours = 0.05
 iterations = 3
 discoveries = ["Claim #408 matched 2/2 functions (474/474 bytes) on attempt 3 with v141: ~MainSystem (414) and ??_GMainSystem (60), with all 30 relocations verified 1-to-1.", "Confirmed MSVC polymorphic-first multiple-inheritance layout: MainSystem : public MainSystemListenerBase, public XG::Singleton<MainSystem> places Singleton at +0x00 and ListenerBase at +0x08 while destroying Singleton first and ListenerBase second. Confirmed +0xd118 is a std::map (calling _Tree::erase(begin(), end()) + HeapFree(_Myhead)). Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Quest/EventTable"
+band = 3
+reason = "Issue #410: DBXV2 prospective exploration rank 1176 (band 3, effort 13.35, low confidence; ready=0, rebuild=0; skipped Game/Menu/* and Game/Battle/TtlBtlHudResult while #403 Game/Menu/OggyBase is open). Both functions (??_GEventTable 60B, ~EventTable 415B; 475/475 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::Quest::EventTable functions reviewed (0x1407f6580 scalar deleting-dtor, 0x1407f79c0 dtor). EventTable holds int m_unk0c (+0x0c), int m_unk10 (+0x10), std::vector<EventTableEntry> m_entries (+0x18..+0x2f, 0xa8-byte element with Finalize sub_1407f70d0 and dtor sub_1407f7050), EventTableSub30 m_unk30 (+0x30, Clear sub_14001f580), std::vector<int> m_vec38 (+0x38..+0x4f), and int m_unk50 (+0x50). Constructor (0x1407f7950) and EventTableEntry inner fields remain outside this TU."
+scope_functions = ["0x1407f6580", "0x1407f79c0"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions (475/475 bytes) match 100% exact on attempt 1 with all 11 relocations verified 1-to-1 (dat_141110d10=??_7EventTable, sub_1407f70d0, sub_1407f7050, sub_14001f580, sub_1407f6340=vector<EventTableEntry>::~vector, __imp_?HeapFree, sub_1400602e0=vector<int>::~vector, __imp__invalid_parameter_noinfo_noreturn, ??1EventTable). EventTableEntry inner fields and constructor remain outside this TU."
+behavior = "Quest event table destructor: calls Finalize() on every 0xa8-byte EventTableEntry, clears m_entries, zeroes m_unk50, calls m_unk30.Clear(), clears m_vec38, resets m_unk0c and m_unk10 to -1, shrinks both vectors via swap-with-empty, and destroys m_vec38 and m_entries."
+elapsed_hours = 0.03
+iterations = 1
+discoveries = ["Claim #410 matched 2/2 functions (475/475 bytes) on attempt 1 with v141: ??_GEventTable (60) and ~EventTable (415), with all 11 relocations verified 1-to-1. Confirmed 0xa8-byte EventTableEntry element stride from magic-multiply 0xc30c30c30c30c30d and shrink-to-fit via std::vector<T>().swap(...) on both m_entries and m_vec38. Elapsed is claim-to-verification wall time, not active labor."]

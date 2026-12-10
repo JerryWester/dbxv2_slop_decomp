@@ -235,3 +235,8 @@ functions = ["0x140291500", "0x1402919b0"]
 name = "Game/Battle/Core/MainSystem"
 complete = true
 functions = ["0x140152860", "0x140153580"]
+
+[[unit]]
+name = "Game/Quest/EventTable"
+complete = true
+functions = ["0x1407f6580", "0x1407f79c0"]
