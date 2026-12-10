@@ -176,3 +176,7 @@ functions = ["0x1404a8e90", "0x1404a8f40", "0x1404a9020", "0x1404a9060"]
 name = "Game/Lobby/CharaShareStateBoostDash"
 complete = true
 functions = ["0x1404a21c0", "0x1404b5980", "0x1404b5a20", "0x1404b5a90"]
+
+[[unit]]
+name = "Game/Battle/TtlBtlHudMiniGamePanel"
+functions = ["0x140889430", "0x140889670", "0x140889810"]

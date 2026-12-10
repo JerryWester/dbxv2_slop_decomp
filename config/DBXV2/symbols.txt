@@ -40936,7 +40936,7 @@
 0x14088928e 0x5 frag_14088928e kind=frag
 0x140889293 0xc frag_140889293 kind=frag
 0x1408892c0 0x167 XG::Game::Battle::TtlBtlHudMiniGame::TtlBtlHudMiniGame_ctor_or_dtor_1 kind=func  # guess
-0x140889430 0x182 XG::Game::Battle::TtlBtlHudMiniGamePanel::TtlBtlHudMiniGamePanel_ctor_or_dtor_1 kind=func  # guess
+0x140889430 0x182 ??0TtlBtlHudMiniGamePanel@Battle@Game@XG@@QEAA@XZ kind=func  # exact
 0x1408895c0 0xb0 XG::Game::Battle::TtlBtlHudMiniGame::TtlBtlHudMiniGame_ctor_or_dtor_2 kind=func  # guess
 0x140889670 0xc0 ??1TtlBtlHudMiniGamePanel@Battle@Game@XG@@UEAA@XZ kind=func  # medium
 0x140889730 0xd9 ??_GTtlBtlHudMiniGame@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
