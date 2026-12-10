@@ -3334,3 +3334,19 @@ behavior = "Online room control event destructor: clears listener list, zero-mem
 elapsed_hours = 0.05
 iterations = 3
 discoveries = ["Claim #422 matched 2/2 functions (617/617 bytes) on attempt 3 with v141: ~TtlRoomControl (557) and ??_GTtlRoomControl (60), with all 23 relocations verified 1-to-1. Confirmed memset(&m_unk5d8, 0, 0x10) emits xor eax, eax; mov qword [rbx+0x5d8], rax; mov qword [rbx+0x5e0], rax before xor esi, esi. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/MatchingLobby/CMap"
+band = 3
+reason = "Issue #424: DBXV2 prospective exploration rank 1187 (band 3, effort 15.05, low confidence; ready=0, rebuild=0; skipping Game/Menu/* and Game/Battle/TtlBtlHudResult while Menu work continues in #423). Both functions (~CMap 560B, ??_GCMap 60B; 620/620 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::MatchingLobby::CMap functions reviewed (0x140457820 dtor, 0x140457e20 scalar deleting-dtor). CMap inherits Lobby::CSingleton<CMap> (+0x00, vtable 0x141098c10) and holds ao::CSysMsgListenerList m_listeners (+0x08..+0x1f), 4 SysMsgListener* (+0x2c0..+0x2d8), 5 owned polymorphic pointers (+0x2f8..+0x318), XG::Monitor (+0x320..+0x347), and 13 embedded container/sub-object members (+0x48, +0x60/+0x78/+0x90/+0xb0/+0xc8, +0xf0, +0x218 list, +0x228, +0x258/+0x280, +0x2e0, +0x358). Constructor (0x1404575c0) and CSingleton<CMap> deleting-dtor (0x140457de0) remain outside this TU."
+scope_functions = ["0x140457820", "0x140457e20"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions (620/620 bytes) match 100% exact on attempt 1 with all 24 relocations verified 1-to-1 (dat_141098c20=??_7CMap, dat_141568168, sub_1402c8d60, sub_140457e60, sub_140326340, sub_1403fe2e0, __imp_??1Monitor, sub_14003e8b0, sub_140041a50, sub_1403fa270, __imp_?HeapFree, sub_140070770, ??1CSysMsgListenerList, dat_141098c10=??_7?$CSingleton<CMap>, ??1CMap). Constructor and inner container element types remain outside this TU."
+behavior = "Matching-lobby map singleton destructor: detaches 4 SysMsgListeners (+0x2c0..+0x2d8 via virtual slot 5 OnDetach), clears 25 slots (0..24) on g_141568168 via sub_1402c8d60, deletes 5 owned sub-objects (+0x2f8..+0x318), calls Finalize (sub_140457e60) and sub_140326340(), and tears down Monitor, embedded containers, CSysMsgListenerList, and Lobby::CSingleton<CMap>."
+elapsed_hours = 0.04
+iterations = 1
+discoveries = ["Claim #424 matched 2/2 functions (620/620 bytes) on attempt 1 with v141: ~CMap (560) and ??_GCMap (60), with all 24 relocations verified 1-to-1. Elapsed is claim-to-verification wall time, not active labor."]
