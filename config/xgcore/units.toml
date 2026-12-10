@@ -588,3 +588,8 @@ functions = ["0x18002fad0", "0x18002fb30", "0x18002fb90", "0x18002fc80"]
 name = "GE/CaptureUtil"
 complete = true
 functions = ["0x180103e00", "0x180103e70"]
+
+[[unit]]
+name = "GE/ResourceDataFormat"
+complete = true
+functions = ["0x180100940", "0x180100950", "0x180100970"]

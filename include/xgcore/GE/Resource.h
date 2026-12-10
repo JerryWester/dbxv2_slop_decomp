@@ -144,17 +144,39 @@ struct VertexBufferCreationDesc {
     const void* data;     // 0x10
 };
 
+enum DataChannelLayout : unsigned short {};
+enum DataChannelType : unsigned short {};
+enum DepthChannelLayout : int {};
+enum StencilChannelLayout : int {};
+
+struct RawResourceDataFormat {
+    RawResourceDataFormat() : dxgi_format(0), unk04(0) {}
+    unsigned int dxgi_format;  // 0x00
+    unsigned int unk04;        // 0x04
+};
+
 // Pixel format of a resource. xgcore builds the empty one inline; render_pass
 // calls the exported constructor and destructor.
 class ResourceDataFormat {
 public:
 #ifdef XGCORE_EXPORTS
-    ResourceDataFormat() : m_raw(0) {}
+    XGCORE_API ResourceDataFormat() : m_raw() {}
+    XGCORE_API ResourceDataFormat(DataChannelLayout layout, DataChannelType type);
+    XGCORE_API ResourceDataFormat(DepthChannelLayout depth_layout, DataChannelType depth_type,
+                                  StencilChannelLayout stencil_layout, DataChannelType stencil_type);
 #else
     XGCORE_API ResourceDataFormat();
     XGCORE_API ~ResourceDataFormat();
+    XGCORE_API ResourceDataFormat(DataChannelLayout layout, DataChannelType type);
+    XGCORE_API ResourceDataFormat(DepthChannelLayout depth_layout, DataChannelType depth_type,
+                                  StencilChannelLayout stencil_layout, DataChannelType stencil_type);
 #endif
-    unsigned long long m_raw;  // 0x00 GUESS: packed RawResourceDataFormat
+    RawResourceDataFormat m_raw;  // 0x00
+
+private:
+    XGCORE_API static RawResourceDataFormat build(DataChannelLayout layout, DataChannelType type);
+    XGCORE_API static RawResourceDataFormat build(DepthChannelLayout depth_layout, DataChannelType depth_type,
+                                                  StencilChannelLayout stencil_layout, DataChannelType stencil_type);
 };
 
 struct GenericBufferCreationDesc {
