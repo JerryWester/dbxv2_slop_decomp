@@ -561,3 +561,8 @@ functions = ["0x180095550", "0x180095560", "0x180095580", "0x1800e9f10"]
 name = "Eva/CameraAnimator"
 complete = true
 functions = ["0x1800a8ba0"]
+
+[[unit]]
+name = "Eva/LightAnimator"
+complete = true
+functions = ["0x1800a8c20"]
