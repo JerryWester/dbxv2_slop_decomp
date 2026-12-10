@@ -1841,3 +1841,19 @@ behavior = "Tracks an integer game/system progress stage in [0..5]: constructor 
 elapsed_hours = 0.08
 iterations = 2
 discoveries = ["Claim #327 recovered the full 11-function TU of XG::Game::SystemProgressData in DBXV2.exe (11/11 matching, 181/181 bytes) on attempt 2 with v141.", "Marking SystemProgressData::~SystemProgressData inline in the .cpp allows /Ob1 to inline it into the scalar deleting destructor (0x31 bytes) while still emitting the out-of-line destructor (0x0b bytes) called by the parent owner.", "Identified callee 0x140871e60 as XG::Game::System::UserLog::Send(unsigned short, unsigned short, unsigned int, __int64) and verified all 5 relocations across the TU."]
+
+[[unit]]
+module = "xgcore"
+name = "XG/Thread"
+band = 2
+reason = "Issue #329: opened because DBXV2 XG::ao::CThreadBase directly imports XG::ThreadCreate, XG::ThreadWait, XG::ThreadRelease, and XG::core_thread_main from xgcore.dll. Full 9-function TU (0x1800d6940..0x1800d6b40, 493 bytes) matches 100% exact with MSVC v140 on attempt 2."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All 9 contiguous exported functions in XG/Thread (0x1800d6940..0x1800d6b40) reviewed, bounded by XG::Semaphore::Wait (0x1800d6910) above and XG::GetTimeBaseCount (0x1800d6b60) below: core_thread_main (0x1800d6940), ThreadCreate (0x1800d6980), ThreadRelease (0x1800d6a60), ThreadWait (0x1800d6a70), ThreadExit (0x1800d6ac0), ThreadGetHandle (0x1800d6ad0), ThreadGetID (0x1800d6af0), ThreadGetPriority (0x1800d6b10), ThreadSetPriority (0x1800d6b40). Confirmed ThreadDesc layout (0x20 bytes: name at +0x00, stack_size at +0x08, priority at +0x10, affinity at +0x18) and 5-int priority lookup table at dat_18033d7b0 = {2, 1, 0, -1, -2}."
+scope_functions = ["0x1800d6940", "0x1800d6980", "0x1800d6a60", "0x1800d6a70", "0x1800d6ac0", "0x1800d6ad0", "0x1800d6af0", "0x1800d6b10", "0x1800d6b40"]
+class_recovery = "reviewed"
+recovery_notes = "9/9 listed functions (493/493 bytes) match 100% exact with all 15 relocation targets verified 1-to-1 against orig/xgcore.dll."
+behavior = "Win32 threading layer for xgcore: core_thread_main runs an IThreadFunctor, deletes it, and calls _endthreadex; ThreadCreate validates priority [0..4], starts a suspended thread via _beginthreadex, sets the MSVC debugger thread name via SEH RaiseException(0x406D1388), applies Win32 priority, and resumes; ThreadRelease/Wait/Exit/GetHandle/GetID/GetPriority/SetPriority wrap the corresponding Win32/CRT thread APIs."
+elapsed_hours = 0.06
+iterations = 2
+discoveries = ["Claim #329 recovered the complete 9-function xgcore: XG/Thread TU (9/9 matching, 493/493 bytes) on attempt 2 with v140, providing include/xgcore/XG/Thread.h for DBXV2 callers such as XG::ao::CThreadBase.", "ThreadCreate validates desc.priority via two separate signed checks (< 0 and > 4) rather than a single combined condition, uses SEH __try/__except around RaiseException(0x406D1388) for debugger thread naming, and inlines ThreadSetPriority.", "Verified priority lookup table dat_18033d7b0 = {2, 1, 0, -1, -2} (THREAD_PRIORITY_HIGHEST through THREAD_PRIORITY_LOWEST) and all 15 relocations."]
