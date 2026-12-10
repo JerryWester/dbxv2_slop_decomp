@@ -35172,7 +35172,7 @@
 0x1407905d0 0x85 sub_1407905d0 kind=func
 0x140790660 0x75 sub_140790660 kind=func
 0x1407906e0 0x2e sub_1407906e0 kind=func
-0x140790710 0x4c XG::OggyRotate3D::OggyRotate3D_ctor_or_dtor_1 kind=func  # guess
+0x140790710 0x4c sub_140790710 kind=func  # lazy manager instance accessor; prior ctor/dtor guess rejected
 0x140790760 0xd sub_140790760 kind=leaf
 0x140790770 0x8c sub_140790770 kind=leaf
 0x140790800 0xb sub_140790800 kind=leaf

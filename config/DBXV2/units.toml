@@ -117,3 +117,8 @@ functions = [
   "0x140046f40", "0x140046f50", "0x140046f60", "0x140046f80",
   "0x140047000", "0x1400470a0", "0x1400470c0",
 ]
+
+[[unit]]
+name = "Game/Common/Chat/LogOggy"
+complete = true
+functions = ["0x1402a23e0", "0x1402a24c0"]
