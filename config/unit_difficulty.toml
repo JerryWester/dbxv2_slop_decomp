@@ -3680,3 +3680,21 @@ behavior = "Future Saga credits staff roll destructor: identical teardown sequen
 elapsed_hours = 0.03
 iterations = 1
 discoveries = ["Claim #445 matched 2/2 functions (562/562 bytes) on attempt 1 with v141: ~StaffRoll_FS (502) and ??_GStaffRoll_FS (60), with all 21 relocations verified 1-to-1, directly reusing StaffRoll (#444) types. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Menu/ShopPopup"
+band = 3
+reason = "Issue #448: untouched prospective exploration queue_rank1167/band3/effort13.21/low (destructor403+wrapper60, 463 bytes). Destructor destroys derived-owned nontrivial members at +0x1f8 before tail-calling ~OggyBaseSe, overlapping the current BaseSe legacy window through 0x230; same prerequisite as PhotoShop #423. No source emitted."
+scope_reviewed = false
+layout_known = false
+scope_functions = ["0x1405ef850", "0x1405ef9f0"]
+scope_notes = "Destructor 0x1405ef850 stores vtable 0x1410ce188, calls sub_1402c8420(this,0,4); if int +0x290 and pointer +0x280 are set, inline-destroys a 0xd00 state (six sub_1401b9fe0 0x20 members at +0xc40..+0xce0, then sub_140049330 0x20 arrays [12]@+0xac0,[3]@+0xa60,[8]@+0x960,[6]@+0x8a0,[69]@+0) and HeapFrees it, nulls +0x280; releases +0x288 via sub_140363bf0 and nulls it; destroys sub_1401b9fe0 member +0x298 and sub_140049330 array[4]@+0x1f8 (eh vector destructor iterator), then jmp ~OggyBaseSe. Layout matches PhotoShop #423 (+0x280 state, +0x288 handle, +0x290 ownership, +0x298, strings at +0x1f8). Guessed-name members 0x1405ef6a0 (ctor candidate), vf19 0x1405eff20, vf20 0x1405effd0 not reviewed."
+blockers = ["#423/#399/#400: correct BaseSe legacy opaque storage window through 0x230; ShopPopup destroys derived-owned array[4] of 0x20 objects at +0x1f8 before ~OggyBaseSe, so current source base storage overlaps derived members", "#447: CmnDialog/LoginBonus/SysMsg declaration consolidation precedes the BaseSe extent correction (pipeline recorded on #439)"]
+class_recovery = "unknown"
+recovery_notes = "0/2 functions implemented or matched, 0/463 bytes; zero compiles. Read-only destructor triage only."
+behavior = "Destructor invokes common helper(this,0,4), deletes owned 0xd00 text state only when ownership flag and pointer are set, releases optional service handle, destroys member +0x298 and four 0x20 members at +0x1f8, then runs ~OggyBaseSe."
+elapsed_hours = 0.1
+iterations = 0
+deferred_reason = "Reclaim after the BaseSe extent correction (#423 pipeline) lands with prior bytes verified; PhotoShop #423 is the direct twin and should share the resulting declarations."
+discoveries = ["Highest-ranked non-generated untouched prospective candidate at claim time; ready queue holds only started units. Triage of the 33 non-generated prospective DBXV2 candidates found most destructors tail-call ~OggyBaseSe and touch +0x1d8..+0x230; MenuTitleDLCList, DArtMovieViewer, DArtIllustViewer use the sub_1402a8f90 base family instead."]
