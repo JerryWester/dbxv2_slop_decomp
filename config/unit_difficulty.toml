@@ -3466,3 +3466,21 @@ elapsed_hours = 0.03
 iterations = 0
 deferred_reason = "Release #432 on triage: blocked on external Havok SDK declarations (hknpWorld, hkReferencedObject operator delete, hkMemoryRouter TLS). Revisit only when compatible Havok public declarations are available."
 discoveries = ["Claim #432 read-only triage (0 compiles): confirmed XG::HavokWorld derives from hknpWorld (0xa50B, total 0xb90B) with custom Havok TLS operator delete in ??_GHavokWorld. Recorded blocker alongside #360/#364 without touching middleware."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/TtlLoadVsCore"
+band = 3
+reason = "Issue #433: DBXV2 prospective exploration rank 1202 (band 3, effort 17.27, low confidence; skipping Game/Menu/* and TtlBtlHudResult pending #423). Scope triage shows TtlLoadVsCore inherits OggyBaseSe (tail-calls sub_140667930) with its first derived member CharacterFileTable at +0x1f0, overlapping the current 0x230 OggyBaseSe declaration in include/DBXV2/Game/Menu/OggyBaseSe.h. Blocked on #423/#400 OggyBaseSe extent migration."
+scope_reviewed = false
+layout_known = false
+scope_notes = "Reviewed 0x140881360 (~TtlLoadVsCore, 750B) and 0x140881850 (??_GTtlLoadVsCore, 60B). Tail-calls sub_140667930 (~OggyBaseSe) with first derived member XG::Game::Battle::CharacterFileTable at +0x1f0 (confirming sizeof(OggyBaseSe) <= 0x1f0), followed by buffers at +0x210/+0x218, arrays at +0x308/+0x3c8/+0x488/+0x548 (6x 0x20B), sub-objects at +0x608/+0x628, array at +0x648 (6x 0xd0B), array at +0xb28 (18x 0x20B), pointers at +0x10c0/+0x10c8/+0x10d8, flag +0x10d0, and XG::Game::Common::SamplerManager at +0x10e0. Also uses GameRenderPass::FinalizeMenuLoadVS and ReleaseCharacterFiles."
+scope_functions = ["0x140881360", "0x140881850"]
+blockers = ["#423/#400: OggyBaseSe in include/DBXV2/Game/Menu/OggyBaseSe.h is currently 0x230 bytes, overlapping TtlLoadVsCore's first derived member CharacterFileTable at +0x1f0. Migrate QuestBattleTalk/LoginBonus and shrink OggyBaseSe first, then reclaim TtlLoadVsCore."]
+class_recovery = "partial"
+recovery_notes = "Scope triage only (0/2 functions implemented, 0 compiles). Confirmed OggyBaseSe inheritance with CharacterFileTable at +0x1f0 (upper-bounding sizeof(OggyBaseSe) <= 0x1f0) and full derived destructor member layout through SamplerManager at +0x10e0."
+behavior = "Observed reference behavior only: clears g_1415681c0 state, finalizes SamplerManager (+0x10e0), releases CharacterFileTable (+0x1f0), calls sub_140883c00, frees buffers +0x210/+0x218, notifies g_1415681d0 and g_141587a58, deletes +0x10c8/+0x10c0, calls GameRenderPass::FinalizeMenuLoadVS, releases +0x10d8, destroys SamplerManager and derived arrays/sub-objects/CharacterFileTable, and tail-calls ~OggyBaseSe."
+elapsed_hours = 0.02
+iterations = 0
+deferred_reason = "Release #433 on triage: blocked on #423/#400 OggyBaseSe extent migration (CharacterFileTable begins at +0x1f0 vs current 0x230 OggyBaseSe). Reclaim once OggyBaseSe is shrunk."
+discoveries = ["Claim #433 read-only triage (0 compiles): TtlLoadVsCore derives from OggyBaseSe (sub_140667930) with CharacterFileTable at +0x1f0, providing an even tighter upper bound (sizeof(OggyBaseSe) <= 0x1f0) for #423."]
