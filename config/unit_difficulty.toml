@@ -2131,3 +2131,21 @@ elapsed_hours = 0.08
 iterations = 6
 deferred_reason = "Land 7/9 exact (1685/2059 bytes) and release #343. ??_GBasicShader depends on #267; ~BasicShader differs only on loop induction pointer centering (+0x08 vs +0x70) and save-slot offset."
 discoveries = ["Claim #343 matched 7/9 functions (1685/2059 bytes) across 6 attempts with v140, including the 1096-byte default constructor BasicShader::BasicShader() (0x448 vs 0x448 bytes). Elapsed is claim-to-verification wall time, not active labor.", "Matching BasicShader() required signed int i against sizeof(table)/sizeof(table[0]) (emitting unsigned jb with movsxd index) in the first three shader loops, and size_t i in the fourth InputLayout loop (emitting countdown sub r14, 1)."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Vfx/IVfxOwner"
+band = 3
+reason = "Issue #345: untouched exploration rank 994, initial band 2/effort 9.95/low confidence. RTTI confirms IEmVfxOwner inheritance and a 22-slot abstract interface (deleting destructor in slot 5), not a standalone one-slot lifetime class. Missing virtual declaration contracts and service boundaries require scope recovery before implementation."
+scope_reviewed = false
+layout_known = false
+scope_functions = ["0x1400bfd60", "0x1400c0b10"]
+scope_notes = "Original own vtable 0x140f6be50 has 22 entries before the next RTTI locator, including 17 pure entries, deleting destructor at slot 5, an unreviewed method at slot 12 and three shared no-op entries at slots 19..21. RTTI confirms single IEmVfxOwner base at offset zero; its vtable 0x140f6bda0 has six slots with five pure entries before the destructor. Destructor snapshots two globals, conditionally calls service cleanup, then installs the base vptr. No source declarations introduced."
+blockers = ["Recover the six-slot Eva/IEmVfxOwner declaration and IVfxOwner's additional virtual method signatures from separately claimed derived implementations/callers; a destructor-only class or dummy virtual slots would invent the interface.", "Identify the two service owners and receiver/argument contracts for 0x14019b3e0, 0x140964270 and 0x14079c360, including the conditional delegated cleanup boundaries, before source declarations."]
+class_recovery = "partial"
+recovery_notes = "Claim #345 confirms RTTI inheritance, virtual slot positions and destructor call order. Full method signatures, object size/member layout and service ownership remain unreviewed. Zero of two listed functions implemented; no completed TU or recovered VFX API claimed."
+behavior = "Destruction installs its own vptr, snapshots two service globals before callbacks, queries the first service through 0x14019b3e0 when nonnull and forwards this through 0x140964270 only for a nonzero result. It forwards this through 0x14079c360 when the second captured service is nonnull, then installs IEmVfxOwner's vptr. Deleting wrapper uses flags bit 0. Actual service operation semantics remain unknown."
+elapsed_hours = 0.026
+iterations = 0
+discoveries = ["Claim #345 initial scope triage only: approximately 1.6 minutes wall time to interface finding, zero compile/compare attempts. Revalidated 2930 pre-edit raw exact bodies/full relocation identities. No source/header/manifest/symbol changes or build probes.", "Exploratory boundary review: 0x14019b3e0 tests the receiver's +8 delegate then tail-calls its virtual slot 1, or returns zero. 0x140964270 snapshots pointer-array begin/end at +0x28/+0x30 and forwards the owner to each entry through 0x140969040; deeper helper is not analyzed. 0x14079c360 conditionally forwards through a +0x10 delegate to 0x14079cd70; deeper helper is not analyzed. No manager ownership semantics or false nothrow contract inferred.", "Original hierarchy and vtable position require recovering the base interface before defining the derived destructor. Do not add five or more invented virtual methods just to place the deleting wrapper. Keep image/RTTI/disassembly artifacts ignored under build/; record a concrete declaration prerequisite instead of counting a destructor fragment as completion."]
+deferred_reason = "Release #345; revisit when real base/derived virtual signatures and service receiver contracts are recovered. No compiler barrier or impossible match inferred."
