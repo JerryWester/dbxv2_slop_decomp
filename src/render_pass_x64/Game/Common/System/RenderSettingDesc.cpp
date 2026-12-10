@@ -19,7 +19,8 @@ reduced:
 int RenderSettingDesc::GetGlareQuality() const { return unk14 * 3; }
 
 float RenderSettingDesc::GetMapLODMul() const {
-    static const float multipliers[] = {0.5f, 1.0f, 2.0f};
+    // RenderSettings accepts LOD values 0..3; the last value is the original lookup result.
+    static const float multipliers[] = {0.5f, 1.0f, 2.0f, 1000.0f};
     return multipliers[unk04];
 }
 
