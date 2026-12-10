@@ -1857,3 +1857,21 @@ behavior = "Win32 threading layer for xgcore: core_thread_main runs an IThreadFu
 elapsed_hours = 0.06
 iterations = 2
 discoveries = ["Claim #329 recovered the complete 9-function xgcore: XG/Thread TU (9/9 matching, 493/493 bytes) on attempt 2 with v140, providing include/xgcore/XG/Thread.h for DBXV2 callers such as XG::ao::CThreadBase.", "ThreadCreate validates desc.priority via two separate signed checks (< 0 and > 4) rather than a single combined condition, uses SEH __try/__except around RaiseException(0x406D1388) for debugger thread naming, and inlines ThreadSetPriority.", "Verified priority lookup table dat_18033d7b0 = {2, 1, 0, -1, -2} (THREAD_PRIORITY_HIGHEST through THREAD_PRIORITY_LOWEST) and all 15 relocations."]
+
+[[unit]]
+module = "xgcore"
+name = "Eva/EmEditMaterial"
+band = 3
+reason = "Issue #328: untouched prospective exploration rank 1296 (band 3, effort 19.75, low confidence), skipping AllocationPolicyXGNew (#267/#268), GE shader/resource/engine classes (#303-#306), EmShadowUtil (#326), IEm* deleting-dtor interfaces, and DBXV2 dtor-only pairs. 8/16 functions (437/1792 bytes) match 100% exact with v140 and identical relocation symbol names, offsets, and types: Create(info, int), EditTechnique, ResetTechnique, Release, CopyMaterial, ApplyMaterial, copy ctor, and copy assignment."
+blockers = ["#267"]
+scope_reviewed = true
+layout_known = true
+scope_notes = "All 16 XG::Eva::EmEditMaterial functions reviewed (0x18002d730..0x180098f90). Layout is 0x20 bytes: vptr (+0x00, Uninstantiate + virtual ~EmEditMaterial), EmMaterial* m_material (+0x08), and EmPtrArray<EmMaterial> m_variants (+0x10..+0x1f). Constructor, destructor, 3 Create overloads, Instantiate, and deleting destructor allocate/free via shared g_heap (sub_1800d17f0/sub_1800d1890, #267/#268)."
+scope_functions = ["0x18002d730", "0x18002d790", "0x18002d7c0", "0x18002d890", "0x18002d970", "0x18002d980", "0x18002da40", "0x18002dac0", "0x18002dc20", "0x18002dc30", "0x18002dcd0", "0x18002dce0", "0x18002fd20", "0x1800310b0", "0x180098f70", "0x180098f90"]
+class_recovery = "partial"
+recovery_notes = "8/16 listed functions (437/1792 bytes) match 100% exact with verified identical relocation dictionaries. Ctor, dtor, Instantiate, deleting dtor, and 3 Create overloads depend on shared g_heap dropped-this ABI (#267/#268); EditTechniqueWithKey differs because /Ob2 inlines EditTechnique into it."
+behavior = "Manages per-material technique variants: EditTechnique switches to an existing non-keyed variant matching technique index or creates a new one; EditTechniqueWithKey queries EmTechniqueNameMap (falling back to 'White' via EditTechnique) and switches to or creates a keyed variant; ResetTechnique restores m_variants[0]; Release clears tech config, releases shader driver chains, uninstantiates all variants, and zeroes count; CopyMaterial and ApplyMaterial delegate to the active EmMaterial."
+elapsed_hours = 0.08
+iterations = 2
+deferred_reason = "Land 8/16 exact (437/1792 bytes) and release #328. Remaining ctor/dtor/Create/Instantiate/deleting-dtor functions depend on #267/#268; EditTechniqueWithKey depends on EditTechnique non-inlining under /Ob2."
+discoveries = ["Claim #328 matched 8/16 functions (437/1792 bytes) with 100% identical relocation symbol names/offsets/types on attempt 2 with v140. Elapsed is claim-to-verification wall time, not active labor.", "Attempt 1 matched 7/16 exact; attempt 2 bound EmTechniqueContainer::GetInstance() to a local before indexing m_techniques.m_data[mat->m_tech_index] in ApplyMaterial, matching ApplyMaterial 100% exact (80/80 bytes).", "Added non-virtual EmEditMaterial declarations to include/xgcore/Eva/EmMaterialContainer.h; full rebuild preserves all prior matches."]

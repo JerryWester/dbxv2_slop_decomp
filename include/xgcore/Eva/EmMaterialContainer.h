@@ -8,6 +8,7 @@ namespace Eva {
 
 enum EmResult : int;
 struct EMM_HEADER;
+struct EMM_TECHNIQUE_CONFIG_HEAD;
 class IEmFile;
 
 // Default priority is 0xfffff; a non-trivial constructor makes it return through memory.
@@ -19,13 +20,23 @@ union XGCORE_API EmMaterialPriority {
 // A material slot whose technique can be swapped; m_variants[0] is the material as loaded.
 class XGCORE_API EmEditMaterial {
 public:
+    EmEditMaterial(void* allocator);
     virtual void Uninstantiate();  // [0]
     virtual ~EmEditMaterial();     // [1]
+
+    static EmEditMaterial* Instantiate(const char* file, int line, const char* name, void* allocator);
+
+    EmResult Create(const char* name, const char* tech_name, int unk);
+    EmResult Create(const char* name, unsigned int key_id, const void* key, unsigned int key_size, int unk);
+    EmResult Create(const EMM_MATERIAL_INFO* info, int unk);
+    EmResult Create(const EMM_MATERIAL_INFO* info, const EMM_TECHNIQUE_CONFIG_HEAD* tech_config, int unk);
 
     void EditTechnique(int technique);
     void EditTechniqueWithKey(unsigned int key_id, const void* key, unsigned int size);
     void ResetTechnique() { m_material = m_variants[0]; }
     void Release();
+    void CopyMaterial(const EmMaterial* material);
+    void ApplyMaterial(EmDrawContext* context, unsigned int flags);
 
     EmMaterial* m_material;              // 0x08
     EmPtrArray<EmMaterial> m_variants;   // 0x10
