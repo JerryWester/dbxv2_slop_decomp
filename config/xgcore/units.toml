@@ -551,3 +551,8 @@ functions = ["0x1800bb850", "0x1800bb860", "0x1800d6910"]
 name = "Eva/EmSyncPoint"
 complete = true
 functions = ["0x1800bb890", "0x1800bb8d0", "0x1800bb900"]
+
+[[unit]]
+name = "GE/HeapBlock"
+complete = true
+functions = ["0x180095550", "0x180095560", "0x180095580", "0x1800e9f10"]
