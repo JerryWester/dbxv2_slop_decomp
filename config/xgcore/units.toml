@@ -566,3 +566,7 @@ functions = ["0x1800a8ba0"]
 name = "Eva/LightAnimator"
 complete = true
 functions = ["0x1800a8c20"]
+
+[[unit]]
+name = "Eva/EmLockFreeSync"
+functions = ["0x1800969e0", "0x1800969f0", "0x1800bb750", "0x1800bb7b0"]

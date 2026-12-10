@@ -3874,7 +3874,7 @@
 0x180096950 0xe ??0IFramework@Afx@XG@@QEAA@XZ kind=leaf  # exact (export)
 0x180096960 0x7b ??_GIFramework@Afx@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1800969e0 0xc ??0EmLockFreeSync@Eva@XG@@QEAA@H@Z kind=leaf  # exact (export)
-0x1800969f0 0x20 ??_FEmLockFreeSync@Eva@XG@@QEAAXXZ kind=leaf  # exact (export)
+0x1800969f0 0x9 ??_FEmLockFreeSync@Eva@XG@@QEAAXXZ kind=leaf  # exact (export)
 0x180096a10 0xc1 ?Load@IEmFileSystem@Eva@XG@@QEAAPEAVIEmFile@23@PEBDIPEAX_JP6AXPEAV423@@Z@Z kind=func  # exact
 0x180096ae0 0x1d ?Load@IEmFileSystem@Eva@XG@@QEAAPEAVIEmFile@23@PEBDI@Z kind=func  # exact
 0x180096b00 0x1f ?Load@IEmFileSystem@Eva@XG@@QEAAPEAVIEmFile@23@PEBDIP6AXPEAV423@@Z@Z kind=func  # exact
