@@ -14,10 +14,12 @@ ModelCoreStore* dat_1805f7f08;
 
 template <class T>
 static const T* tableEntry(const EMD_HEADER* header, unsigned int table_offset, unsigned int index) {
-    if (!table_offset || index >= header->group_count)
+    if (index >= header->group_count || !table_offset)
         return nullptr;
     const char* base = reinterpret_cast<const char*>(header);
     const auto* table = reinterpret_cast<const unsigned int*>(base + table_offset);
+    if (!table)
+        return nullptr;
     const unsigned int offset = table[index];
     return offset ? reinterpret_cast<const T*>(base + offset) : nullptr;
 }
@@ -32,7 +34,7 @@ __declspec(noinline) unsigned long long CalcModelCoreSize(const EMD_HEADER* head
     for (unsigned int i = 0; i < header->group_count; ++i) {
         const auto* group = tableEntry<EMD_GEOMETRY_GROUP>(header, header->group_table_offset, i);
         if (group)
-            size = ((size + 15) & ~15ULL) + sub_1800aaec0(group, header);
+            size = ((size + 15) & ~15ULL) + detail::modelGeometryGroupSize(group, header);
     }
 
     size = ((size + 7) & ~7ULL) + table_size;
