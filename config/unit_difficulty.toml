@@ -3614,3 +3614,19 @@ behavior = "Conton City lobby main controller destructor: if m_initialized (+0x4
 elapsed_hours = 0.03
 iterations = 1
 discoveries = ["Claim #441 matched 2/2 functions (2036/2036 bytes) on attempt 1 with v141: ~CMain (1976) and ??_GCMain (60), with all 137 relocations verified 1-to-1, directly reusing MatchingLobby/CMain (#440) base and GrassActionResourceLoader declarations. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Menu/Main"
+band = 3
+reason = "Issue #442: DBXV2 prospective exploration rank 1181 (band 3, effort 14.85, low confidence; independent of OggyBaseSe/#423). Both functions (~Main 543B, ??_GMain 60B; 603/603 bytes) match 100% exact with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::Menu::Main functions reviewed (0x140668000 dtor, 0x1406683b0 scalar deleting-dtor). Independent of OggyBaseSe: polymorphic-first MI inheriting MenuListenerList (+0x008, Remove sub_140153c00, Clear sub_140153b80, list dtor sub_140046b10) and XG::Singleton<Main> (+0x000, vtable 0x1410e1718, static instance 0x1415681d0). Own vtable 0x1410e1728. Holds m_unk2c (+0x02c), CharacterFileTable (+0x188, +0x638), SceneResourceManager (+0x1a8, dtor 0x1402a9c10), std::vector<MenuSub5B0*> (+0x5b0, extern template _Tidy -> 0x14003e8b0), owned pointers (+0x5e0, +0x5e8, +0x630), listener pointers (+0x5f0, +0x5f8), ref-counted interfaces (+0x658, +0x660), and XG::Monitor (+0x670). Remaining Main methods remain outside this TU."
+scope_functions = ["0x140668000", "0x1406683b0"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions (603/603 bytes) match 100% exact with all 23 relocations verified 1-to-1 (2x CharacterFileTable dtor, ReleaseCharacterFiles, SceneResourceManager dtor, std::vector::_Tidy 0x14003e8b0, Singleton::instance + vtable, MenuListenerList Remove/Clear/dtor, CleanupBootAndCamera, Monitor dtor, sub-object dtors, HeapFree). Remaining Main methods remain outside this TU."
+behavior = "Menu system singleton destructor: deletes m_sub5e0 (+0x5e0), removes listeners +0x5f0/+0x5f8 from MenuListenerList, finalizes/clears m_unk2c/deletes m_obj5e8 (+0x5e8), deletes all elements in m_vec5b0 (+0x5b0) and clears it, calls CleanupBootAndCamera (0x140668790), releases +0x660/+0x658, releases CharacterFileTable (+0x638), deletes m_sub630 (+0x630), and destroys Monitor, CharacterFileTable (+0x638), m_vec5b0, SceneResourceManager, CharacterFileTable (+0x188), XG::Singleton<Main>, and MenuListenerList."
+elapsed_hours = 0.05
+iterations = 4
+discoveries = ["Claim #442 matched 2/2 functions (603/603 bytes) in 4 compiles with v141: ~Main (543) and ??_GMain (60), with all 23 relocations verified 1-to-1. Using real std::vector<MenuSub5B0*> with extern template _Tidy() (same pattern as IkCharacter #365) and m_vec5b0.size() > i hit 100.00%. Elapsed is claim-to-verification wall time, not active labor."]
