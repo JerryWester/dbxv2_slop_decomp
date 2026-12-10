@@ -360,3 +360,8 @@ functions = ["0x140209410", "0x1402099c0"]
 name = "Game/MatchingLobby/CMain"
 complete = true
 functions = ["0x140455c80", "0x140456380"]
+
+[[unit]]
+name = "Game/Lobby/CMain"
+complete = true
+functions = ["0x1403f29b0", "0x1403f31d0"]

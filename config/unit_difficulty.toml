@@ -3598,3 +3598,19 @@ behavior = "Matching lobby main controller destructor: if m_initialized (+0x48) 
 elapsed_hours = 0.05
 iterations = 2
 discoveries = ["Claim #440 matched 2/2 functions (1747/1747 bytes) in 2 compiles with v141: ~CMain (1687) and ??_GCMain (60), with all 120 relocations verified 1-to-1. Attempt 1 hit 97.77% (2B diff on CMainBase1 tail-call); splitting CMainBase0 with out-of-line dtor hit 100.00%. Added exported Scene::Finalize() to Scene.h with zero regressions. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Lobby/CMain"
+band = 4
+reason = "Issue #441: DBXV2 prospective exploration rank 1219 (band 4, effort 31.64, low confidence; skipping Game/Menu/*, TtlBtlHudResult, TtlLoadVsCore, and Game/Common/OggyBase pending #423). Both functions (~CMain 1976B, ??_GCMain 60B; 2036/2036 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::Lobby::CMain functions reviewed (0x1403f29b0 dtor, 0x1403f31d0 scalar deleting-dtor). Direct twin of MatchingLobby::CMain (#440): multiple inheritance LobbyMainBase1 (+0x00, 0x40B, vtable 0x1410892c0, deriving CMainBase0 with out-of-line dtor sub_1404115c0) and LobbyMainBase2 (+0x40, vtable 0x1410892f8, dtor sub_1403c2a20). Own vtables 0x1410892d8 (+0x00) and 0x1410892f8 (+0x40). Holds m_initialized (+0x48), m_unk50 (+0x50), owned polymorphic pointer m_obj58 (+0x58), and GrassActionResourceLoader (+0x60). Remaining CMain methods and individual lobby singleton types remain outside this TU."
+scope_functions = ["0x1403f29b0", "0x1403f31d0"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions (2036/2036 bytes) match 100% exact on attempt 1 with all 137 relocations (65 unique symbol pairs) verified 1-to-1 (Scene::GetInstancePtr()->Finalize(), 56 singleton delete+null sequences, LobbyService::vf03(m_unk50), GrassActionResourceLoader Finalize/dtor, base dtors sub_1403c2a20/sub_1404115c0, vtables, HeapFree). Remaining CMain methods remain outside this TU."
+behavior = "Conton City lobby main controller destructor: if m_initialized (+0x48) is nonzero, finalizes lobby managers (creating lazily if null), deletes 10 singletons, finalizes g_14157f5b8 and XG::Game::Common::Scene, and clears m_initialized; then unconditionally deletes and nulls 46 global lobby singletons, calls sub_1403c73c0, finalizes g_141588778 if non-null, finalizes GrassActionResourceLoader (+0x60), calls GetLobbyService()->vf03(m_unk50), deletes m_obj58 (+0x58), and destroys GrassActionResourceLoader, LobbyMainBase2, and LobbyMainBase1/CMainBase0."
+elapsed_hours = 0.03
+iterations = 1
+discoveries = ["Claim #441 matched 2/2 functions (2036/2036 bytes) on attempt 1 with v141: ~CMain (1976) and ??_GCMain (60), with all 137 relocations verified 1-to-1, directly reusing MatchingLobby/CMain (#440) base and GrassActionResourceLoader declarations. Elapsed is claim-to-verification wall time, not active labor."]
