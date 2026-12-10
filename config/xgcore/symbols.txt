@@ -1779,11 +1779,11 @@
 0x18003d310 0x9 ?SubRef@EmObjectShared@Eva@XG@@QEAAHXZ kind=leaf  # exact (export)
 0x18003d320 0x4 ?GetCRC32@EmObjectShared@Eva@XG@@QEBAIXZ kind=leaf  # exact (export)
 0x18003d330 0x4 ?GetMethod@EmMotion@Eva@XG@@QEBAHXZ kind=leaf  # exact (export)
-0x18003d3b0 0x33 ??_GIEmParticleEngine@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
-0x18003d3f0 0x64 XG::Eva::IEmParticleEngine::vf34 kind=leaf  # guess
+0x18003d3b0 0x33 sub_18003d3b0 kind=func  # adjacent iterator lifetime; installs 0x180341218, not particle root; #394
+0x18003d3f0 0x3d sub_18003d3f0 kind=leaf  # adjacent iterator step; reachable CFG ends at 0x18003d42c; excludes following leaves; #394
 0x18003d460 0xb ??1IEmParticleEngine@Eva@XG@@UEAA@XZ kind=leaf  # exact (export)
 0x18003d470 0xe ??0IEmParticleEngine@Eva@XG@@QEAA@XZ kind=leaf  # exact (export)
-0x18003d480 0x7b ??_GIEmParticleEngine@Eva@XG@@UEAAPEAXI@Z_18003d480 kind=func  # medium
+0x18003d480 0x7b ??_EIEmParticleEngine@Eva@XG@@UEAAPEAXI@Z kind=func  # array flag2/stride8; exported public virtual destructor; #394
 0x18003d500 0x5 ?Instantiate@IEmParticleEngineHolder@Eva@XG@@SAPEAV123@PEBDH0@Z kind=leaf  # exact (export)
 0x18003d510 0x10b sub_18003d510 kind=leaf
 0x18003d620 0x84 ??_GEmObject@Eva@XG@@UEAAPEAXI@Z_18003d620 kind=func  # medium
