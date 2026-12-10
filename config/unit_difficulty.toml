@@ -3415,3 +3415,20 @@ behavior = "Quest cast conductor destructor: calls Finalize (sub_1407e2b50), shr
 elapsed_hours = 0.05
 iterations = 3
 discoveries = ["Claim #429 matched 2/2 functions (751/751 bytes) in 3 compiles with v141: ~CastConductor (691) and ??_GCastConductor (60), with all 41 relocations verified 1-to-1. Attempt 1 lacked XG/Heap.h; attempt 2 matched 79.70% (only std::list dtor inlined); attempt 3 matched 100.00%. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Common/Chara"
+band = 3
+reason = "Issue #430: DBXV2 prospective exploration rank 1195 (band 3, effort 16.73, low confidence; skipping Game/Menu/* and TtlBtlHudResult pending #423, PhotoArtEvent claimed in #428). Partial match 1/2 (60/764 bytes): ??_GChara (60B) matches 100% exact; ~Chara (704/704B, 90.48%) is functionally complete with all 22 relocations identical, differing only in a single 2-element loop where v141 converts the counter to countdown (sub rbp, 1) instead of up-count (inc ebp; cmp ebp, 2; jb)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::Common::Chara functions reviewed (0x14027ca50 dtor, 0x14027cd30 scalar deleting-dtor). Inherits IChara (+0x00, vtable 0x140f9b580), own vtable 0x140f9bb00, holds XG::Monitor (+0x008), CharaUnk30* (+0x030), 2 polymorphic pointers (+0x048/+0x050), polymorphic arrays [99] (+0x058) and [34] (+0x3c0), 3 std::list<CharaListEntry570> (+0x570..+0x590), 2 heap buffers (+0x658/+0x660), sub-objects at +0x738/+0x758/+0x7d8/+0x800, CharaWorld778* (+0x778, Monitor at +0xa50), color-fade engine pointer (+0x788), and non-virtual pointer array [2] (+0x798). Remaining Chara methods and concrete member types remain outside this TU."
+scope_functions = ["0x14027ca50", "0x14027cd30"]
+class_recovery = "partial"
+recovery_notes = "1/2 listed functions exact (??_GChara 60B, 2/2 relocations verified); ~Chara (704/704B, 90.48%, all 22 relocations matching) is functionally complete with one local loop-counter lowering difference (countdown vs up-count on the 2-element m_arr798 loop). Manifest left incomplete."
+behavior = "Common character destructor: detaches/destroys color-fade engine (+0x788) via m_unk30 and IEmColorFadeEngineHolder::GetInstance(), deletes +0x48/+0x50, 99-element +0x58 array, 34-element +0x3c0 array, and 2-element +0x798 array, locks m_world778's Monitor (+0xa50) while unregistering valid 24-bit body IDs in m_list570 (+0x570) and clearing m_list570, frees buffers +0x658/+0x660, releases m_unk30, and destroys embedded sub-objects, 3 lists, Monitor, and IChara base."
+elapsed_hours = 0.08
+iterations = 6
+deferred_reason = "Release #430 with 1/2 exact (??_GChara 60B) and functionally complete ~Chara (90.48%, 704/704B, all 22 relocations matching). Remaining diff is solely the 2-element m_arr798 loop lowering (countdown sub rbp, 1 vs up-count inc ebp; cmp ebp, 2; jb); do not add artificial loop constraints. Revisit if Chara constructor/helper context reveals the original loop construct."
+discoveries = ["Claim #430 matched 1/2 functions exact (??_GChara 60B) and reached 90.48% (704/704B) on ~Chara in 6 compiles with v141. Key recoveries: making all three lists (+0x570/+0x580/+0x590) share element type CharaListEntry570 kept std::list::~list() out-of-line (sub_140046b10); caching m_list570.end() matched the iterator loop; wrapping the 24-bit body ID in CharaBodyId matched the 24-bit mask+reload sequence. Elapsed is claim-to-verification wall time, not active labor."]

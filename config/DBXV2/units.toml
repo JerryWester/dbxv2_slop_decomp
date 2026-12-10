@@ -317,3 +317,7 @@ functions = ["0x1406b1f10", "0x1406b25d0"]
 name = "Game/Quest/CastConductor"
 complete = true
 functions = ["0x1407e25b0", "0x1407e2870"]
+
+[[unit]]
+name = "Game/Common/Chara"
+functions = ["0x14027ca50", "0x14027cd30"]
