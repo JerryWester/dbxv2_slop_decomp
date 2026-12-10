@@ -1926,6 +1926,22 @@ iterations = 1
 discoveries = ["Claim #335 matched all 8/8 functions (850/850 bytes) of DBXV2: Game/System/UserLog/Broker on attempt 1 with MSVC v141.", "Confirmed UserLog::Send constructs an 8-byte header Key{category, action, label} before testing Broker::GetInstancePtr() and copies it into Record alongside value before calling Broker::Push.", "Confirmed Detail::TrophyServer and Detail::RichPresenceServer multiply inherit Singleton<T> and Subscriber (+0x08), matching the +8 pointer adjustments in Broker::Initialize."]
 
 [[unit]]
+module = "DBXV2"
+name = "ao/CProcBase"
+band = 2
+reason = "Issue #336: full 9-function TU (0x140043290..0x140043410, 313 bytes) of XG::ao::CProcBase, the state-machine base class paired with ao/CThreadBase across XG::ao and Game::* subsystems. All 9/9 functions match 100% exact on attempt 1 with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All 9 contiguous functions of XG::ao::CProcBase (0x140043290..0x140043410, in strict ASCII mangled-name order) reviewed: ctor (0x140043290), dtor (0x1400432d0), scalar deleting-dtor (0x1400432f0), Exec (0x140043340), GetState (0x1400433d0), GetTime (0x1400433e0), ResetCount (0x1400433f0), ResetTime (0x140043400), SetState (0x140043410). Object size is 0x48 bytes: vptr (+0x00, 2 slots: deleting-dtor and pure-virtual Proc(int)), uint32 m_prev_count (+0x08), uint32 m_count (+0x0c), int m_state (+0x10), XG::Timer m_timer (+0x18, size 0x28), int m_reset_timer (+0x40), uint32 m_elapsed_ms (+0x44)."
+scope_functions = ["0x140043290", "0x1400432d0", "0x1400432f0", "0x140043340", "0x1400433d0", "0x1400433e0", "0x1400433f0", "0x140043400", "0x140043410"]
+class_recovery = "reviewed"
+recovery_notes = "9/9 listed functions (313/313 bytes) match 100% exact on attempt 1 with all 12 relocation targets verified 1-to-1 against build/DBXV2/DBXV2.exe."
+behavior = "Base state-machine step driver wrapping XG::Timer: Exec advances a saturating uint32 step counter, resets/starts or updates m_timer, caches total elapsed milliseconds (GetTotalTime() * 1000.0f), and tail-dispatches to virtual Proc(int); provides state/time accessors and counter/timer reset helpers."
+elapsed_hours = 0.05
+iterations = 1
+discoveries = ["Claim #336 matched all 9/9 functions (313/313 bytes) of DBXV2: ao/CProcBase on attempt 1 with MSVC v141.", "Confirmed 0x1400433d0..0x140043410 (previously mislabeled shared_vfunc/CLobbyNetworkMatchingListener::vf01) are CProcBase::GetState, GetTime, ResetCount, ResetTime, and SetState in strict ASCII mangled-name order.", "Verified float constant dat_140f64708 = 1000.0f (__real@447a0000) and all 6 xgcore XG::Timer / XG::HeapFree imports."]
+
+[[unit]]
 module = "xgcore"
 name = "Drv/Action"
 band = 3
