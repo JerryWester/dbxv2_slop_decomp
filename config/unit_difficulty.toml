@@ -3699,3 +3699,19 @@ elapsed_hours = 0.1
 iterations = 0
 deferred_reason = "Reclaim after the BaseSe extent correction (#423 pipeline) lands with prior bytes verified; PhotoShop #423 is the direct twin and should share the resulting declarations."
 discoveries = ["Highest-ranked non-generated untouched prospective candidate at claim time; ready queue holds only started units. Triage of the 33 non-generated prospective DBXV2 candidates found most destructors tail-call ~OggyBaseSe and touch +0x1d8..+0x230; MenuTitleDLCList, DArtMovieViewer, DArtIllustViewer use the sub_1402a8f90 base family instead."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Menu/MenuTitleDLCList"
+band = 3
+reason = "Issue #449: DBXV2 prospective exploration queue_rank1169 (band 3, effort 13.37, low confidence), chosen after ShopPopup #448/TtlBtlHudResult were found to share the BaseSe legacy-window blocker. RTTI places it under Procedure::Single<T>/SingleBase instead. All three functions (~MenuTitleDLCList 417B, ??_GMenuTitleDLCList 60B, ??_G Single<MenuTitleDLCList> 70B; 547/547 bytes) match 100% exact with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All listed functions reviewed: 0x1405fc6e0 dtor, 0x1405fc8e0 scalar deleting-dtor, 0x1405fc890 Single<MenuTitleDLCList> scalar deleting-dtor (emitted with the inline Single<T> vtable). RTTI: MenuTitleDLCList (vtable 0x1410d2728) : Procedure::Single<MenuTitleDLCList> (0x1410d2710) : Procedure::SingleBase (0x140f9f600, dtor 0x1402a8f90). Member layout from dtor plus read-only constructor 0x1405fc4f0: Message::File[1] +0x68, CharacterFileTable +0x78, two 0x18 objects +0x98/+0xb0, Slot20[4] +0xd0, Monitor +0x150, 0x28 values object +0x178, pointer[4] +0x1a8, unique_ptr children +0x1c8/+0x1d0/+0x1d8/+0x1f0, shared_ptr +0x1f8. Constructor (guessed name, inlines SingleBase construction details) stays outside this TU."
+scope_functions = ["0x1405fc6e0", "0x1405fc8e0", "0x1405fc890"]
+class_recovery = "partial"
+recovery_notes = "3/3 listed functions (547/547 bytes) match 100% exact with all 19 relocations reviewed 1-to-1 (vtables confirmed by RTTI; ??_M is the CRT eh vector destructor iterator). Constructor 0x1405fc4f0, the split of the +0x08..+0x48 bytes between SingleBase and Single<T>, member types behind the opaque 0x18/0x20/0x28 objects, and the unique_ptr/shared_ptr pointee types remain unrecovered."
+behavior = "DLC list title menu destructor: clears int +0x1e4 and the four cached pointers at +0x1a8, releases loaded character files, clears the message file's data pointer, then destroys the shared_ptr, four owned polymorphic children, values object, monitor, slot array, sequences, file table and message file before Single<T>/SingleBase teardown."
+elapsed_hours = 0.35
+iterations = 3
+discoveries = ["Claim #449 matched 3/3 functions (547/547 bytes) on attempt 3 with v141. std::fill(begin, end) reused this+0x1c8 as the end pointer (0x19b bytes) and std::fill_n differed further; a range-based for over the 4-pointer array reproduced the target's begin+0x20 end computation exactly.", "sub_1402a8f90 identified as ~SingleBase from its RTTI vtable store and renamed in symbols.txt; RoomControl's RoomControlBase0/RoomControlBase1 appear to be the same SingleBase/Single<RoomControl> pair (RTTI 0x1410cae60) and could adopt Procedure/Single.h under a RoomControl claim.", "Elapsed is claim-to-verification wall time, not active labor."]
