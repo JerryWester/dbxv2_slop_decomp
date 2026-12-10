@@ -3,10 +3,10 @@
 
 namespace XG {
 
-// A lock exported by xgcore. Size is a GUESS.
+// Owns the Windows critical section used by the exported locking methods.
 class XGCORE_API Monitor {
 public:
-    explicit Monitor(unsigned int spin_count);
+    explicit Monitor(unsigned int spin_count = 0);
     ~Monitor();
 
     void Lock();
@@ -14,7 +14,7 @@ public:
     void Unlock();
 
 private:
-    unsigned char m_data[0x28];  // CRITICAL_SECTION
+    alignas(8) unsigned char m_data[0x28];  // CRITICAL_SECTION
 };
 
 // Holds a Monitor for a scope. GUESS name; render_pass keeps the Monitor

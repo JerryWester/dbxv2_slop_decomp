@@ -536,3 +536,8 @@ functions = [
 name = "XG/Event"
 complete = true
 functions = ["0x1800954d0", "0x1800d68a0", "0x1800d68c0"]
+
+[[unit]]
+name = "XG/Monitor"
+complete = true
+functions = ["0x1800954c0", "0x1800bb7f0", "0x1800bb800", "0x1800bb810", "0x1800bb820", "0x1800d68f0"]
