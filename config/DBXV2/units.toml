@@ -410,3 +410,8 @@ functions = ["0x140502aa0", "0x140502cc0", "0x140502e60"]
 name = "Game/Menu/ShopPopup"
 complete = true
 functions = ["0x1405ef6a0", "0x1405ef850", "0x1405ef9f0"]
+
+[[unit]]
+name = "Game/Battle/TtlBtlHudResult"
+complete = true
+functions = ["0x14088e7b0", "0x14088e950"]

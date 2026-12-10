@@ -41083,14 +41083,14 @@
 0x14088e2e0 0x4c5 XG::Game::Battle::TtlBtlHudResult::TtlBtlHudResult_ctor_or_dtor_1 kind=func  # guess
 0x14088e7b0 0x19f ??1TtlBtlHudResult@Battle@Game@XG@@UEAA@XZ kind=func  # medium
 0x14088e950 0x3c ??_GTtlBtlHudResult@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x14088e990 0x2f9 XG::Game::Battle::TtlBtlHudResult::vf17 kind=func  # guess
-0x14088ec90 0xdd XG::Game::Battle::TtlBtlHudResult::vf11 kind=func  # guess
+0x14088e990 0x2f9 ?vf17@TtlBtlHudResult@Battle@Game@XG@@UEAAXPEBUOggyEventPrefix@Menu@34@@Z kind=func  # guess
+0x14088ec90 0xdd ?vf11@TtlBtlHudResult@Battle@Game@XG@@UEAAXPEAVEmDrawContext@Eva@4@@Z kind=func  # guess
 0x14088ed70 0xe sub_14088ed70 kind=leaf
 0x14088ed80 0x42 sub_14088ed80 kind=func
 0x14088edd0 0xc sub_14088edd0 kind=leaf
 0x14088ede0 0x7 sub_14088ede0 kind=leaf
 0x14088edf0 0xd0 sub_14088edf0 kind=func
-0x14088eec0 0x2d3 XG::Game::Battle::TtlBtlHudResult::vf09 kind=func  # guess
+0x14088eec0 0x2d3 ?vf09@TtlBtlHudResult@Battle@Game@XG@@UEAAXM@Z kind=func  # guess
 0x14088f193 0x530 frag_14088f193 kind=frag
 0x14088f6c3 0x35 frag_14088f6c3 kind=frag
 0x14088f700 0xf4 sub_14088f700 kind=func
