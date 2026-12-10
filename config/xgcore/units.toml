@@ -805,3 +805,9 @@ name = "Eva/IEmFileHandle"
 functions = [
     "0x1800215b0", "0x180021630", "0x1800243b0", "0x1800260f0",
 ]
+
+[[unit]]
+name = "Eva/IEmSpriteBatch"
+functions = [
+    "0x180079b70", "0x18007ac70", "0x18007ac80", "0x18007ad00",
+]

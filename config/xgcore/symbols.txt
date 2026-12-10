@@ -3175,7 +3175,7 @@
 0x18007aa30 0x11c sub_18007aa30 kind=func
 0x18007ab50 0x11a sub_18007ab50 kind=func
 0x18007ac70 0xb ??1IEmSpriteBatch@Eva@XG@@MEAA@XZ kind=leaf  # exact (export)
-0x18007ac80 0x7b ??_GIEmSpriteBatch@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
+0x18007ac80 0x7b ??_EIEmSpriteBatch@Eva@XG@@MEAAPEAXI@Z kind=func  # medium
 0x18007ad00 0xe ??0IEmSpriteBatch@Eva@XG@@QEAA@AEBV012@@Z kind=leaf  # exact (export)
 0x18007ad10 0xcd sub_18007ad10 kind=func
 0x18007ade0 0x110 sub_18007ade0 kind=func
@@ -3234,7 +3234,7 @@
 0x18007c9d1 0x45 frag_18007c9d1 kind=frag
 0x18007ca20 0x9a sub_18007ca20 kind=func
 0x18007cac0 0x2d XG::Eva::IEmSpriteBatch::vf26 kind=func  # guess
-0x18007caf0 0x33 ??_GIEmSpriteBatch@Eva@XG@@UEAAPEAXI@Z_18007caf0 kind=func  # medium
+0x18007caf0 0x33 sub_18007caf0 kind=func  # sets ??_7IEmSpriteContainer@Eva@XG@@6B@
 0x18007cb30 0x4e XG::Eva::IEmSpriteBatch::vf27 kind=func  # guess
 0x18007cb80 0x30 XG::Eva::IEmSpriteBatch::vf28 kind=func  # guess
 0x18007cbc0 0x4b XG::Eva::IEmSpriteBatch::vf36 kind=func  # guess

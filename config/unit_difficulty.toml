@@ -2845,3 +2845,21 @@ elapsed_hours = 0.04
 iterations = 1
 deferred_reason = "Land 2/3 exact (109/503 bytes) and release #389. Revisit ~CLobbyScriptDataManager once exact key/value types of the 10 associative containers are recovered from constructor 0x14042c790."
 discoveries = ["Claim #389 matched 2/3 functions (109/503 bytes) on attempt 1 with v141: ??_G?$CSingleton<CLobbyScriptDataManager> (49) and ??_GCLobbyScriptDataManager (60). Identified all 10 associative containers (3 std::map at +0x10/+0x20/+0x30, 7 std::unordered_map at +0x40..+0x1c0) and XG::Monitor at +0x200. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "xgcore"
+name = "Eva/IEmSpriteBatch"
+band = 2
+reason = "Issue #390: xgcore prospective exploration rank 1090 (#1 non-generated prospective; ready=0, rebuild=0; band 2, effort 10.38). 3/4 functions (30/153 bytes) match 100% exact with MSVC v140: Instantiate (5), ~IEmSpriteBatch (11), and copy ctor (14). Vector deleting destructor ??_EIEmSpriteBatch@Eva@XG@@MEAAPEAXI@Z (0x18007ac80, 123B) is instruction-for-instruction identical except for the two 7-byte g_heap receiver loads (#267)."
+blockers = ["#267"]
+scope_reviewed = true
+layout_known = true
+scope_notes = "All 4 true IEmSpriteBatch functions reviewed (0x180079b70 Instantiate, 0x18007ac70 protected dtor, 0x18007ac80 protected vector deleting-dtor, 0x18007ad00 copy ctor). Relabeled misattributed 0x18007caf0 (sets ??_7IEmSpriteContainer@Eva@XG@@6B@) to sub_18007caf0 and corrected 0x18007ac80 from public ??_G to protected ??_E."
+scope_functions = ["0x180079b70", "0x18007ac70", "0x18007ac80", "0x18007ad00"]
+class_recovery = "partial"
+recovery_notes = "3/4 listed functions (30/153 bytes) match 100% exact with verified 1-to-1 relocation identities (sub_180079490, ??_7IEmSpriteBatch@Eva@XG@@6B@). Virtual interface slots beyond protected ~IEmSpriteBatch remain outside this TU."
+behavior = "Abstract sprite-batch interface base class: Instantiate tail-calls sub_180079490(name, line, file, allocator); protected destructor and copy constructor set ??_7IEmSpriteBatch@Eva@XG@@6B@."
+elapsed_hours = 0.04
+iterations = 2
+deferred_reason = "Land 3/4 exact (30/153 bytes) and release #390; ??_EIEmSpriteBatch (0x18007ac80) is blocked solely by #267 (retail LTCG g_heap receiver omission)."
+discoveries = ["Claim #390 matched 3/4 functions (30/153 bytes) with v140: Instantiate (5), ~IEmSpriteBatch (11), copy ctor (14). Relabeled 0x18007caf0 (which sets ??_7IEmSpriteContainer@Eva@XG@@6B@) to sub_18007caf0 and fixed 0x18007ac80 symbol from ??_G (public) to ??_E (protected). Elapsed is claim-to-verification wall time, not active labor."]
