@@ -226,15 +226,21 @@ __forceinline void EmMotion::efcCalcCurveByHermite() {
     EmVector t;
     t.x = t.y = t.z = t.w = curve->frame;
     do {
-        EmVector dt = curve->t1 - curve->t0;
-        EmVector d = t - curve->t0;
-        EmVector s = d / dt;
-        EmVector dp = curve->p0 - curve->p1;
-        EmVector s1 = s - EmMathConst::vOne;
-        EmVector ss = s * s;
-        EmVector sds1 = s * d * s1;
-        EmVector s1d = s1 * d;
-        efcStore(curve, (curve->p0 + (s1 + s1 - EmMathConst::vOne) * ss * dp + (sds1 - s1d) * curve->m0 + curve->m1 * sds1).v);
+        EmVector* rec = efcValue(curve);
+        __m128 dt = _mm_sub_ps(curve->t1.v, curve->t0.v);
+        __m128 d = _mm_sub_ps(t.v, curve->t0.v);
+        __m128 s = _mm_div_ps(d, dt);
+        __m128 dp = _mm_sub_ps(curve->p0.v, curve->p1.v);
+        __m128 s1 = _mm_sub_ps(s, EmMathConst::vOne.v);
+        __m128 ss = _mm_mul_ps(s, s);
+        __m128 sds1 = _mm_mul_ps(_mm_mul_ps(s, d), s1);
+        __m128 s1d = _mm_mul_ps(s1, d);
+        __m128 coefficient = _mm_sub_ps(_mm_add_ps(s1, s1), EmMathConst::vOne.v);
+        __m128 value = _mm_add_ps(curve->p0.v,
+                                  _mm_mul_ps(_mm_mul_ps(coefficient, ss), dp));
+        value = _mm_add_ps(value, _mm_mul_ps(_mm_sub_ps(sds1, s1d), curve->m0.v));
+        rec[curve->component + 1].v = _mm_add_ps(value, _mm_mul_ps(curve->m1.v, sds1));
+        efcMark(rec, curve);
         ++curve;
     } while (--n > 0);
 }

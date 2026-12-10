@@ -127,9 +127,10 @@ class XGCORE_API EmMotion {
 public:
     int GetIdCount() const;
     const EmMotionInfo* GetMotionInfo(int index) const {
+        const EMA_HEADER* header = m_header;
         const unsigned int* table = m_motion_table ? m_motion_table
-            : reinterpret_cast<const unsigned int*>(reinterpret_cast<const char*>(m_header) + m_header->motion_table_offset);
-        return reinterpret_cast<const EmMotionInfo*>(reinterpret_cast<const char*>(m_header) + table[index]);
+            : reinterpret_cast<const unsigned int*>(reinterpret_cast<const char*>(header) + header->motion_table_offset);
+        return reinterpret_cast<const EmMotionInfo*>(reinterpret_cast<const char*>(header) + table[index]);
     }
     int SearchMotionId(const char* name) const;
     int SearchNodeIndex(const char* name) const;
