@@ -2253,3 +2253,21 @@ elapsed_hours = 0.08
 iterations = 3
 deferred_reason = "Land 10/14 exact (386/774 bytes) and release #351. Create/Release/??_GStaticCmdUnit depend on #267; GetContext differs only on +0x18/+0x10 zeroing order."
 discoveries = ["Claim #351 matched 10/14 functions (386/774 bytes) across 3 attempts with v140, including the 93-byte alignment logic in ReserveBuffer. Elapsed is claim-to-verification wall time, not active labor.", "Recovered all 6 virtual slots of GE::CmdUnit (~CmdUnit, Reset, GetStats, AddNewTag, ReserveCommand, ReserveBuffer) behind XG_GE_CMDUNIT_EXPORT_NAMES so existing callers keep direct virtual Allocate/SetPriority/AllocateBuffer calls with zero regressions (verified EmGeDeviceContext::ResetContextStateCommand preserved), and corrected GetStats (0x180016270) size from 0x55 to 0x5 in symbols.txt."]
+
+[[unit]]
+module = "xgcore"
+name = "GE/SharedCmdUnit"
+band = 2
+reason = "Issue #354: untouched prospective exploration candidate in xgcore GE (11 functions, 613 bytes) paired with GE/StaticCmdUnit (#351) and GE/CmdPool (#346). 7/11 functions (151/613 bytes) match 100% exact with v140 on attempt 1: ~SharedCmdUnit, Release, Reset, GetStats, AddNewTag, ReserveCommand, and ReserveBuffer."
+blockers = ["#267"]
+scope_reviewed = true
+layout_known = true
+scope_notes = "All 11 XG::GE::SharedCmdUnit functions reviewed (0x1800e50f0..0x1800e5530). SharedCmdUnit inherits CmdUnit and is 0x10 bytes: vptr (+0x00) and CmdUnit* m_unit (+0x08). Create allocates a 0x40-byte SharedCmdUnitImpl backed by CmdPool::GetInstancePtr() via XG::g_heap.Alloc. Note 0x1800e50f0 is the deleting destructor of the internal 0x40-byte impl (vtable dat_1803564a0), while 0x1800e5530 is SharedCmdUnit's own deleting destructor."
+scope_functions = ["0x1800e50f0", "0x1800e53a0", "0x1800e53c0", "0x1800e5400", "0x1800e54b0", "0x1800e54e0", "0x1800e54f0", "0x1800e5500", "0x1800e5510", "0x1800e5520", "0x1800e5530"]
+class_recovery = "partial"
+recovery_notes = "7/11 listed functions (151/613 bytes) match 100% exact with verified relocation targets (??_7SharedCmdUnit, ??_7CmdUnit): ~SharedCmdUnit (54), Release (42), Reset (11), GetStats (11), AddNewTag (11), ReserveCommand (11), and ReserveBuffer (11). SharedCmdUnit() (0x16 vs 0x16) differs only in instruction scheduling between vptr and m_unit stores; Create and both deleting destructors depend on #267 (XG::g_heap.Alloc/Free ABI)."
+behavior = "Pimpl wrapper implementing CmdUnit by forwarding all 5 operations (Reset, GetStats, AddNewTag, ReserveCommand, ReserveBuffer) to an owned heap-allocated SharedCmdUnitImpl backed by CmdPool::GetInstancePtr(); Release and ~SharedCmdUnit delete m_unit."
+elapsed_hours = 0.05
+iterations = 2
+deferred_reason = "Land 7/11 exact (151/613 bytes) and release #354. Create and deleting destructors depend on #267; default ctor differs only on 2-instruction store scheduling."
+discoveries = ["Claim #354 matched 7/11 functions (151/613 bytes) on attempt 1 with v140: ~SharedCmdUnit (54), Release (42), Reset (11), GetStats (11), AddNewTag (11), ReserveCommand (11), and ReserveBuffer (11). Elapsed is claim-to-verification wall time, not active labor."]

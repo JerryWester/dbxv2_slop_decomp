@@ -147,8 +147,19 @@ typedef CmdUnit CommandList;
 // Command unit owned by a device context (EmGeDeviceContext +0x3f8).
 class SharedCmdUnit : public CmdUnit {
 public:
+    XGCORE_API SharedCmdUnit();
+    XGCORE_API virtual ~SharedCmdUnit();
+
     XGCORE_API ErrorCode Create();
     XGCORE_API void Release();
+
+#ifdef XG_GE_CMDUNIT_EXPORT_NAMES
+    XGCORE_API virtual void Reset() override;
+    XGCORE_API virtual const Stats& GetStats() const override;
+    XGCORE_API virtual void AddNewTag(unsigned int priority) override;
+    XGCORE_API virtual unsigned long long* ReserveCommand(unsigned __int64 qwords, unsigned __int64 align) override;
+    XGCORE_API virtual unsigned long long* ReserveBuffer(unsigned __int64 size, unsigned __int64 align) override;
+#endif
 
     CmdUnit* m_unit;  // 0x08  deleted through its virtual destructor
 };
