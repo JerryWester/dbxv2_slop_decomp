@@ -25260,7 +25260,7 @@
 0x14055f760 0x74 XG::Game::Menu::LimitedLoginBonus::vf09 kind=func  # guess
 0x14055f7e0 0x3d sub_14055f7e0 kind=func
 0x14055f820 0x9a sub_14055f820 kind=func
-0x14055f8c0 0x1f2 XG::Game::Menu::LimitedLoginBonusUI::LimitedLoginBonusUI_ctor_or_dtor_1 kind=func  # guess
+0x14055f8c0 0x1f2 ??0LimitedLoginBonusUI@Menu@Game@XG@@QEAA@AEBULimitedBonusInfo@123@H@Z kind=func # guess
 0x14055fac0 0x205 ??1LimitedLoginBonusUI@Menu@Game@XG@@UEAA@XZ kind=func  # medium
 0x14055fcd0 0x3c ??_GLimitedLoginBonusUI@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x14055fd10 0x34 sub_14055fd10 kind=func
@@ -25276,7 +25276,7 @@
 0x140560090 0x7 XG::Game::Network::CNetworkUniverseArtsFestival::vf47 kind=leaf  # guess
 0x1405600a0 0x8 sub_1405600a0 kind=leaf
 0x1405600b0 0x7 sub_1405600b0 kind=leaf
-0x1405600c0 0x622 XG::Game::Menu::LimitedLoginBonusUI::vf03 kind=func  # guess
+0x1405600c0 0x622 ?vf03@LimitedLoginBonusUI@Menu@Game@XG@@UEAAXXZ kind=func # guess
 0x1405606f0 0x10f sub_1405606f0 kind=func
 0x140560800 0x10f sub_140560800 kind=func
 0x140560910 0xa3 sub_140560910 kind=func
@@ -25285,7 +25285,7 @@
 0x140560b60 0x9a sub_140560b60 kind=func
 0x140560c00 0x99 sub_140560c00 kind=func
 0x140560ca0 0x99 sub_140560ca0 kind=func
-0x140560d40 0x72 XG::Game::Menu::LimitedLoginBonusUI::vf09 kind=func  # guess
+0x140560d40 0x72 ?vf09@LimitedLoginBonusUI@Menu@Game@XG@@UEAAXM@Z kind=func # guess
 0x140560db2 0xd0 frag_140560db2 kind=frag
 0x140560e82 0x16 frag_140560e82 kind=frag
 0x140560ea0 0x5f1 sub_140560ea0 kind=func

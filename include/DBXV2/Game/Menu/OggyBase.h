@@ -2,6 +2,7 @@
 #include "Game/Battle/CharacterFileTable.h"
 #include <list>
 #include <cstddef>
+#include <cstdint>
 
 namespace XG {
 namespace Eva { class EmDrawContext; }
@@ -19,9 +20,12 @@ struct OggyUiValuePrefix {
 };
 struct OggyUiPrefix {
     struct Interface {
-        void* unknown_slots00[37];
+        void* unknown_slots00[36];
+        std::uintptr_t (*lookup)(OggyUiPrefix* self, const char* name);
         void (*invoke)(OggyUiPrefix* self, const char* method, void* result,
                        int count, const OggyUiValuePrefix* arguments);
+        void (*set_member)(OggyUiPrefix* self, std::uintptr_t member,
+                           void* result, int count, const void* arguments);
     };
     const Interface* interface;
 };
@@ -29,6 +33,8 @@ struct OggyUiPrefix {
 static_assert(offsetof(OggyUiValuePrefix, string) == 0x10, "borrowed string offset");
 static_assert(offsetof(OggyUiValuePrefix, length) == 0x18, "borrowed length offset");
 static_assert(offsetof(OggyUiPrefix::Interface, invoke) == 0x128, "observed UI slot37");
+static_assert(offsetof(OggyUiPrefix::Interface, lookup) == 0x120, "observed UI slot36");
+static_assert(offsetof(OggyUiPrefix::Interface, set_member) == 0x130, "observed UI slot38");
 
 // GUESS: method names and opaque job argument type. Slot order and the
 // observed pointer/integer/return ABIs follow the original 12-entry table.
