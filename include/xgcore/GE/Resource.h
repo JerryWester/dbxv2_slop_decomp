@@ -246,8 +246,15 @@ public:
 
 class XGCORE_API IndexBuffer : public Resource {
 public:
+    IndexBuffer();
+    virtual ~IndexBuffer();
+
+    ErrorCode Create(const IndexBufferCreationDesc& desc);
     ErrorCode Map(void** data, unsigned int flags);
     void Unmap();
+
+    virtual unsigned int QuerySize() const override;
+    virtual void ReleaseResource() override;
 
     BufferDesc* m_desc;  // 0x28
 };

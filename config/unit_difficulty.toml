@@ -2446,3 +2446,21 @@ elapsed_hours = 0.04
 iterations = 1
 deferred_reason = "Land 3/9 exact (187/991 bytes) and release #366. Remaining 5 heap functions depend on #267; Map differs only on 16-byte D3D11_MAPPED_SUBRESOURCE zeroing idiom."
 discoveries = ["Claim #366 matched 3/9 functions (187/991 bytes) on attempt 1 with v140: Unmap (85), GetPlatformResource (9), and QuerySize (93). Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "xgcore"
+name = "GE/IndexBuffer"
+band = 3
+reason = "Issue #367: untouched prospective exploration candidate in xgcore GE (7 functions, 712 bytes), paired with GE/ConstantBuffer (#357) and GE/GenericBuffer (#366). 4/7 functions (269/712 bytes) match 100% exact with v140: Unmap (69), QuerySize (85), ReleaseResource (46), and Create (69)."
+blockers = ["#267"]
+scope_reviewed = true
+layout_known = true
+scope_notes = "All 7 XG::GE::IndexBuffer functions reviewed (0x1800f4110..0x1800f4520). IndexBuffer inherits Resource (type 6) and is 0x30 bytes: Resource base (+0x00..+0x27) and IndexBufferImpl* m_desc (+0x28). IndexBufferImpl is 0x28 bytes: IndexBufferCreationDesc desc (+0x00..+0x17: size, usage, format, data), ID3D11Buffer* buffer (+0x18), and void* unk20 (+0x20). Note ??_7VertexBuffer is ICF-folded with IndexBuffer's vtable in xgcore.dll."
+scope_functions = ["0x1800f4110", "0x1800f42c0", "0x1800f43a0", "0x1800f4400", "0x1800f4460", "0x1800f4490", "0x1800f4520"]
+class_recovery = "partial"
+recovery_notes = "4/7 listed functions (269/712 bytes) match 100% exact with verified relocation targets (Engine::s_instance, __security_cookie, __security_check_cookie, sub_1800f3710): Unmap (69), QuerySize (85), ReleaseResource (46), and Create (69). Map (0xd2 vs 0xd1) differs only on 16-byte D3D11_MAPPED_SUBRESOURCE zeroing idiom; ctor and dtor depend on #267 (XG::g_heap.Alloc/Free ABI)."
+behavior = "D3D11 index buffer resource: ctor allocates 0x28-byte impl; Create delegates to sub_1800f3710 and saves desc on success; Map checks (usage & 0x10001) == 0x10000 and maps with D3D11_MAP_WRITE_DISCARD through Engine::s_instance->GetEngineDevice()->context (+0xa0); Unmap unmaps; QuerySize returns ID3D11Buffer::GetDesc().ByteWidth; ReleaseResource calls ID3D11Buffer::Release() and nulls buffer."
+elapsed_hours = 0.05
+iterations = 2
+deferred_reason = "Land 4/7 exact (269/712 bytes) and release #367. Ctor/dtor depend on #267; Map differs only on 16-byte D3D11_MAPPED_SUBRESOURCE zeroing idiom."
+discoveries = ["Claim #367 matched 4/7 functions (269/712 bytes) across 2 attempts with v140: Unmap (69), QuerySize (85), ReleaseResource (46), and Create (69). Elapsed is claim-to-verification wall time, not active labor."]
