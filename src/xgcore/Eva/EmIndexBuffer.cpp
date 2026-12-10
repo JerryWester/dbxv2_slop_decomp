@@ -35,7 +35,8 @@ EmIndexBuffer::~EmIndexBuffer() {
 
 EmResult EmIndexBuffer::Create(const void* data, unsigned int count, EmIndexBufferElementType type,
                                unsigned int flags) {
-    if (!count || !data) return (EmResult)-1;
+    if (!count) return (EmResult)-1;
+    if (!data) return (EmResult)-1;
     GE::IndexBufferCreationDesc desc;
     switch (type) {
     case EM_INDEX_BUFFER_ELEMENT_16:
@@ -58,7 +59,8 @@ EmResult EmIndexBuffer::Create(const void* data, unsigned int count, EmIndexBuff
 // Create(data, count, flags); LTCG inlined it into EmIndexBufferQueue::Execute.
 static __forceinline EmResult createAuto(EmIndexBuffer* buffer, const void* data, unsigned int count,
                                          unsigned int flags) {
-    if (!count || !data) return (EmResult)-1;
+    if (!count) return (EmResult)-1;
+    if (!data) return (EmResult)-1;
     GE::IndexBufferCreationDesc desc;
     if (count <= 0xffff) {
         desc.format = 0x16;
@@ -127,7 +129,7 @@ EmIndexBufferMemoryPool::~EmIndexBufferMemoryPool() {}
 EmIndexBufferMemoryPool* EmIndexBufferMemoryPool::GetInstance() { return m_pInstance; }
 
 void EmIndexBufferMemoryPool::Initialize(unsigned int shift) {
-    if (!m_pInstance) m_pInstance = XG_NEW_ALIGNED(16) EmIndexBufferMemoryPool(shift);
+    if (!m_pInstance) m_pInstance = XG_NEW EmIndexBufferMemoryPool(shift);
 }
 
 void EmIndexBufferMemoryPool::Finalize() {

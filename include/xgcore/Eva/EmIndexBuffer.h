@@ -86,6 +86,7 @@ private:
 class XGCORE_API EmIndexBufferQueue {
 public:
     EmIndexBufferQueue();
+    virtual void Uninstantiate() {}
     virtual ~EmIndexBufferQueue();
 
     static EmIndexBufferQueue* GetInstance();
