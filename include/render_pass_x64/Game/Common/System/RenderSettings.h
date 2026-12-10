@@ -4,6 +4,7 @@
 #include "XG/Api.h"
 
 namespace XG {
+namespace Afx { class Profile; }
 namespace Game {
 namespace Common {
 namespace System {
@@ -33,16 +34,16 @@ struct RENDERPASS_API RenderSettingDesc {
 
     unsigned int unk00;
     unsigned int unk04;  // map LOD level
-    unsigned int unk08;
+    int unk08;  // Signed profile value: HDRish.
     unsigned int unk0c;
-    unsigned int unk10;
+    int unk10;  // Signed profile value: motion blur.
     unsigned int unk14;  // glare level
     unsigned int unk18;  // depth-of-field level
-    unsigned int grass_action;  // 0x1c GrassActionManager::PreRenderMain does nothing without it
+    int grass_action;  // Signed profile value: grass action.  // 0x1c GrassActionManager::PreRenderMain does nothing without it
     unsigned int unk20;
-    unsigned int unk24;
-    unsigned int unk28;
-    unsigned int unk2c;
+    int unk24;  // Signed profile value: massive particles.
+    int unk28;  // Signed profile value: light shafts.
+    int unk2c;  // Signed profile value: enhanced graphics.
     unsigned int unk30;
     unsigned int unk34;
     // Inferred nested member: construction initializes these words together,
@@ -52,7 +53,7 @@ struct RENDERPASS_API RenderSettingDesc {
         ExtraSettings() : unk00(0), unk04(0), unk08(0), unk0c(0) {}
         unsigned int unk00;
         unsigned int unk04;
-        unsigned int unk08;
+        int unk08;  // Signed profile value: HDRish.
         unsigned int unk0c;
     } extra;  // 0x38
 };
@@ -60,6 +61,14 @@ struct RENDERPASS_API RenderSettingDesc {
 class RENDERPASS_API RenderSettings {
 public:
     static void GetDesc(RenderSettingDesc& desc);
+    static void SetDesc(const RenderSettingDesc& desc);
+    static void ValidateDesc(RenderSettingDesc& desc);
+    static void InitProfile(Afx::Profile& profile);
+    static void LoadProfile(const Afx::Profile& profile);
+    static void SaveProfile(Afx::Profile& profile);
+
+private:
+    static RenderSettingDesc s_desc;
 };
 
 }  // namespace System

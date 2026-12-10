@@ -173,7 +173,9 @@ public:
     virtual void vf07() = 0; virtual void vf08() = 0; virtual void vf09() = 0;
     virtual const EngineDesc* GetDesc() = 0;  // [10] GUESS name
     virtual void vf11() = 0; virtual void vf12() = 0;
-    virtual void vf13() = 0; virtual void vf14() = 0; virtual void vf15() = 0;
+    virtual void vf13() = 0;
+    virtual const void* vf14() = 0;  // Returns at least 16 bytes used by RenderSettings.
+    virtual void vf15() = 0;
     virtual void vf16() = 0; virtual void vf17() = 0; virtual void vf18() = 0;
     virtual void vf19() = 0;
     virtual EngineContext* GetContext() = 0;  // [20] GUESS name

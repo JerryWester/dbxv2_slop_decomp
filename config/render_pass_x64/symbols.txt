@@ -2363,7 +2363,7 @@
 0x180076390 0x1a5 ?LoadProfile@RenderSettings@System@Common@Game@XG@@SAXAEBVProfile@Afx@5@@Z kind=func  # exact
 0x180076540 0x191 ?SaveProfile@RenderSettings@System@Common@Game@XG@@SAXAEAVProfile@Afx@5@@Z kind=func  # exact
 0x1800766e0 0x39 ?SetDesc@RenderSettings@System@Common@Game@XG@@SAXAEBURenderSettingDesc@2345@@Z kind=leaf  # exact (export)
-0x180076720 0x48 ?ValidateDesc@RenderSettings@System@Common@Game@XG@@SAXAEAURenderSettingDesc@2345@@Z kind=leaf  # exact (export)
+0x180076720 0x3c ?ValidateDesc@RenderSettings@System@Common@Game@XG@@SAXAEAURenderSettingDesc@2345@@Z kind=leaf  # exact (export)
 0x180076770 0xe6 hknpGroupCollisionFilterBase<struct_hknpGroupCollisionFilterTypes::Config<6,_5,_5,_16>>::vf03 kind=func  # guess
 0x180076860 0x106 ret_true_180076860 kind=leaf  # guess
 0x180076970 0x95 ??_G?$hknpGroupCollisionFilterBase@U?$Config@$05$04$04$0BA@@hknpGroupCollisionFilterTypes@@@@UEAAPEAXI@Z kind=func  # medium
