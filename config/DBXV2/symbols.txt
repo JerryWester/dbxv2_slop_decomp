@@ -23423,11 +23423,12 @@
 0x1404e62c0 0x25 sub_1404e62c0 kind=func
 0x1404e62f0 0x42 sub_1404e62f0 kind=func
 0x1404e6340 0xb3 XG::Game::Menu::MenuCheFriendshipGaugeUI::vf09 kind=func  # guess
-0x1404e6400 0x379 XG::Game::Menu::CheFriendshipMain::CheFriendshipMain_ctor_or_dtor_1 kind=func  # guess
+0x1404e6400 0x379 ??0CheFriendshipMain@Menu@Game@XG@@QEAA@XZ kind=func # guess
 0x1404e6790 0x228 ??1CheFriendshipMain@Menu@Game@XG@@UEAA@XZ kind=func  # medium
+0x1404e69b8 0xc ??_ECheFriendshipMain@Menu@Game@XG@@WBPA@EAAPEAXI@Z kind=func # medium
 0x1404e69d0 0x46 ??_G?$Single@VCheFriendshipMain@Menu@Game@XG@@@Procedure@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1404e6a20 0x3c ??_GCheFriendshipMain@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1404e6a60 0x9f XG::Game::Menu::CheFriendshipMain::vf11 kind=func  # guess
+0x1404e6a60 0x9f ?vf11@CheFriendshipMain@Menu@Game@XG@@UEAAXPEAVEmDrawContext@Eva@4@@Z kind=func # guess
 0x1404e6b00 0xc0 sub_1404e6b00 kind=func
 0x1404e6bc0 0xa2 sub_1404e6bc0 kind=func
 0x1404e6c62 0xb5 frag_1404e6c62 kind=frag
@@ -23443,7 +23444,7 @@
 0x1404e773a 0x44 frag_1404e773a kind=frag
 0x1404e777e 0x11e frag_1404e777e kind=frag
 0x1404e789c 0xb frag_1404e789c kind=frag
-0x1404e78b0 0xb4 XG::Game::Menu::CheFriendshipMain::vf09 kind=func  # guess
+0x1404e78b0 0xb4 ?vf09@CheFriendshipMain@Menu@Game@XG@@UEAAXM@Z kind=func # guess
 0x1404e7970 0x51a sub_1404e7970 kind=func
 0x1404e7e90 0x58 sub_1404e7e90 kind=func
 0x1404e7ef0 0x69 sub_1404e7ef0 kind=func
