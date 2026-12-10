@@ -3041,3 +3041,21 @@ elapsed_hours = 0.03
 iterations = 1
 deferred_reason = "Land 3/4 exact (30/153 bytes) and release #392; ??_EIEmSpriteSystem (0x18007f0f0) is blocked solely by #267."
 discoveries = ["Claim #392 matched 3/4 functions (30/153 bytes) on attempt 1 with v140: Instantiate (5), ~IEmSpriteSystem (11), copy ctor (14). Relabeled derived deleting-dtor 0x180081df0 to sub_180081df0 and fixed 0x18007f0f0 symbol to ??_E (protected). Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "xgcore"
+name = "Eva/IEmSpriteNode"
+band = 2
+reason = "Issue #404: xgcore prospective exploration rank 1164 (#1 non-generated prospective; last non-generated prospective TU in xgcore; ready=0, rebuild=0; band 2, effort 10.95). 4/5 functions (226/349 bytes) match 100% exact on attempt 1 with MSVC v140: Instantiate(int) (95), Instantiate(const char*) (106), ~IEmSpriteNode (11), and copy ctor (14). Protected vector deleting destructor ??_EIEmSpriteNode@Eva@XG@@MEAAPEAXI@Z (0x18007d120, 123B) is blocked solely by #267 (g_heap receiver omission)."
+blockers = ["#267"]
+scope_reviewed = true
+layout_known = true
+scope_notes = "All 5 IEmSpriteNode functions reviewed (0x18007b8d0 Instantiate by index, 0x18007ce50 Instantiate by name, 0x18007d110 protected dtor, 0x18007d120 protected vector deleting-dtor, 0x18007d1a0 copy ctor). Fixed 0x18007d120 symbol from public ??_G to protected ??_E. Both Instantiate overloads acquire the sprite system via sub_18007d7d0, allocate a node from sys+0x60 via sub_18007cf50, resolve name via FindSpriteNodeIndex (0x18007d080) in the string overload, initialize via sub_18007c820, and call virtual Uninstantiate() (slot 0) on failure."
+scope_functions = ["0x18007b8d0", "0x18007ce50", "0x18007d110", "0x18007d120", "0x18007d1a0"]
+class_recovery = "partial"
+recovery_notes = "4/5 listed functions (226/349 bytes) match 100% exact on attempt 1 with all 9 relocations verified 1-to-1 (sub_18007d7d0, sub_18007cf50, FindSpriteNodeIndex, sub_18007c820, ??_7IEmSpriteNode@Eva@XG@@6B@). Pure-virtual interface slots beyond Uninstantiate() and protected ~IEmSpriteNode() remain outside this TU."
+behavior = "Abstract sprite-node interface base class: provides two static Instantiate factory overloads (by integer node index or by EMS_HEADER node name via FindSpriteNodeIndex) that allocate from the sprite-system node pool, initialize the node, and uninstantiate on failure."
+elapsed_hours = 0.04
+iterations = 1
+deferred_reason = "Land 4/5 exact (226/349 bytes) and release #404; ??_EIEmSpriteNode (0x18007d120) is blocked solely by #267."
+discoveries = ["Claim #404 matched 4/5 functions (226/349 bytes) on attempt 1 with v140: Instantiate(int) (95), Instantiate(const char*) (106), ~IEmSpriteNode (11), copy ctor (14), with all 9 relocations verified 1-to-1 including FindSpriteNodeIndex (0x18007d080). Fixed 0x18007d120 symbol from ??_G (public) to ??_E (protected). Elapsed is claim-to-verification wall time, not active labor."]

@@ -828,3 +828,9 @@ name = "Eva/IEmSpriteSystem"
 functions = [
     "0x18007ecd0", "0x18007f0e0", "0x18007f0f0", "0x18007f170",
 ]
+
+[[unit]]
+name = "Eva/IEmSpriteNode"
+functions = [
+    "0x18007b8d0", "0x18007ce50", "0x18007d110", "0x18007d120", "0x18007d1a0",
+]

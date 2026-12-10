@@ -3261,7 +3261,7 @@
 0x18007d080 0x73 ?FindSpriteNodeIndex@Eva@XG@@YAHPEBUEMS_HEADER@12@PEBD@Z kind=func  # inferred name; #396 bounded name lookup
 0x18007d100 0xb ?SetTranslate@EmSpriteTransform3D@Eva@XG@@QEAAXMM@Z kind=leaf  # exact (export)
 0x18007d110 0xb ??1IEmSpriteNode@Eva@XG@@MEAA@XZ kind=leaf  # exact (export)
-0x18007d120 0x7b ??_GIEmSpriteNode@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
+0x18007d120 0x7b ??_EIEmSpriteNode@Eva@XG@@MEAAPEAXI@Z kind=func  # medium
 0x18007d1a0 0xe ??0IEmSpriteNode@Eva@XG@@QEAA@AEBV012@@Z kind=leaf  # exact (export)
 0x18007d1b0 0x142 sub_18007d1b0 kind=func
 0x18007d300 0x190 sub_18007d300 kind=func
