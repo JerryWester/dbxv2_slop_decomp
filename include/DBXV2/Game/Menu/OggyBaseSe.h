@@ -10,7 +10,9 @@ namespace Menu {
 struct OggyEventPrefix {
     unsigned char opaque00[0x10];
     int value_count;
-    unsigned char opaque14[0x14];
+    unsigned char opaque14[4];
+    int value_type;  // Observed numeric tag checked by LobbyMenu slot14.
+    unsigned char opaque1c[0x0c];
     double first_number;
 };
 static_assert(offsetof(OggyEventPrefix, value_count) == 0x10, "event count");
