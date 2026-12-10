@@ -2044,3 +2044,21 @@ elapsed_hours = 0.08
 iterations = 4
 deferred_reason = "Land 7/12 exact (827/1370 bytes) and release #339. Remaining 5 functions depend on #267 (XG::g_heap.Alloc/Free ABI)."
 discoveries = ["Claim #339 matched 7/12 functions (827/1370 bytes) across 4 attempts with v140: Finalize (115), Collect (184), LostDevice (123), ResetDevice (133), Add (99), Release (158), and GetNext (15). Elapsed is claim-to-verification wall time, not active labor.", "Recovered GE::Resource intrusive doubly-linked list pointers m_next (+0x18) and m_prev (+0x20), replacing the 16-byte m_unk18 padding across Texture2D/VertexBuffer/IndexBuffer/ConstantBuffer/GenericBuffer/InputLayout, plus virtual slots [5] OnLostDevice and [6] OnResetDevice."]
+
+[[unit]]
+module = "xgcore"
+name = "Eva/IEmFile"
+band = 2
+reason = "Issue #341: untouched prospective exploration candidate in xgcore Eva (9 functions, 733 bytes). 6/9 functions (180/733 bytes) match 100% exact with v140 on attempt 1: TryOpen, IsError, Uninstantiate, ~IEmFile, IEmFile, and IsComplete."
+blockers = ["#267"]
+scope_reviewed = true
+layout_known = true
+scope_notes = "All 9 XG::Eva::IEmFile functions reviewed (0x18001fd50..0x1800281c0). IEmFile is a pure interface (8 bytes, vptr only) with 11 virtual slots confirmed from vtable at 0x180340a58: [0] Uninstantiate (+0x00), [1..7] pure virtuals, [8] GetStatus (+0x40), [9] GetError (+0x48), and [10] ~IEmFile (+0x50). Instantiate allocates a 0x150-byte concrete EmFile subclass via XG::g_heap.Alloc."
+scope_functions = ["0x18001fd50", "0x18001fdb0", "0x18001fdf0", "0x1800214b0", "0x1800214f0", "0x180021510", "0x180021520", "0x1800215a0", "0x1800281c0"]
+class_recovery = "partial"
+recovery_notes = "6/9 listed functions (180/733 bytes) match 100% exact with verified relocation targets (__security_cookie, SearchFile, __security_check_cookie, ??_7IEmFile): TryOpen (62), IsError (50), Uninstantiate (18), ~IEmFile (11), IEmFile (14), and IsComplete (25). Instantiate and ??_GIEmFile depend on #267 (XG::g_heap.Alloc/Free ABI); SearchFile (0x15b vs 0x163) hits #267 (non-noexcept std::_Deallocate) and LTCG dead-argument elimination on std::_Transform_unchecked's empty functor parameter."
+behavior = "Eva file interface and static file-lookup helpers: TryOpen calls SearchFile with a 256-byte stack path buffer; SearchFile normalizes path separators via std::transform and probes existence with IEmFileHandle::Open/GetError/Close; IsError checks GetStatus() == -1 || GetError() != 0; IsComplete checks GetStatus() == 6; Uninstantiate deletes this via slot 10; Instantiate allocates and constructs the 0x150-byte concrete EmFile."
+elapsed_hours = 0.05
+iterations = 1
+deferred_reason = "Land 6/9 exact (180/733 bytes) and release #341. Remaining 3 functions (Instantiate, ??_GIEmFile, SearchFile) depend on #267 and LTCG dead-arg elimination."
+discoveries = ["Claim #341 matched 6/9 functions (180/733 bytes) on attempt 1 with v140: TryOpen (62), IsError (50), Uninstantiate (18), ~IEmFile (11), IEmFile (14), and IsComplete (25). Elapsed is claim-to-verification wall time, not active labor.", "IEmFile vtable at 0x180340a58 places Uninstantiate at slot 0, GetStatus/GetError at slots 8/9, and ~IEmFile at slot 10."]
