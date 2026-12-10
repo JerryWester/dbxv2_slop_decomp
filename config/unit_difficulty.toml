@@ -2696,3 +2696,19 @@ behavior = "Lobby NPC base class: ctor constructs ILobbyChara, initializes state
 elapsed_hours = 0.05
 iterations = 2
 discoveries = ["Claim #380 matched 4/4 functions (455/455 bytes) across 2 attempts with v141: ILobbyNpc() (163), ~ILobbyNpc() (144), ??_GILobbyNpc (60), and vf02() (88). Attempt 2 wrote cleanup inline in ~ILobbyNpc() since /Ob1 does not inline non-inline vf02(). Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Lobby/CharaShareStateBoostDash"
+band = 2
+reason = "Issue #381: DBXV2 prospective exploration rank 1 (non-generated; ready=0; band 2, effort 10.28). All 4 listed functions (deleting-dtor, dtor, vf02, vf01; 571/571 bytes) match 100% exact across 2 attempts with MSVC v141 (19.16.27054, /Ob1). vf03 (0x1404b5b90, multi-fragment state update) left unassigned for a follow-up."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All 4 listed XG::Game::Lobby::CharaShareStateBoostDash functions reviewed (0x1404a21c0 deleting-dtor, 0x1404b5980 dtor, 0x1404b5a20 vf02, 0x1404b5a90 vf01). CharaShareStateBoostDash inherits CharaStateShareBase (0x40 bytes, inheriting ICharaState) and adds 16-byte aligned Eva::EmVector m_vec40 (+0x40), state counters (+0x50..+0x64), 36 effect pointers m_effects[36] (+0x68..+0x187, 0x120 bytes), and m_unk188 (+0x188). Multi-fragment vf03 (0x1404b5b90) remains outside this TU."
+scope_functions = ["0x1404a21c0", "0x1404b5980", "0x1404b5a20", "0x1404b5a90"]
+class_recovery = "partial"
+recovery_notes = "4/4 listed functions (571/571 bytes) match 100% exact with verified 1-to-1 relocation identities (sub_140495c10, sub_140361d00, sub_140363bf0, sub_1404a36b0, CharaStateShareBase::vf01, memset, __real@bf800000=-1.0f, sub_140488fe0, sub_14048f820, sub_1404899e0, sub_140486c90, sub_1401a69a0, sub_140489080, sub_1404a4d70, sub_14048bf70, __imp_?HeapFree@XG@@YAXPEAX@Z). CharaStateShareBase fields (+0x18..+0x3f), external callee names, and vf03 update logic remain unrecovered."
+behavior = "Lobby character boost-dash state: vf01 enters boost dash (saves prior state info +0x50, calls CharaStateShareBase::vf01, clears 36 effect slots and counters, resets velocity if sub_140488fe0(-1.0f), sets action 10, computes dash direction vector m_vec40, and applies dash via sub_14048bf70); vf02 and ~CharaShareStateBoostDash stop audio/state at ctx+0x5f8 and terminate/release all 36 active effects."
+elapsed_hours = 0.05
+iterations = 2
+discoveries = ["Claim #381 matched 4/4 functions (571/571 bytes) across 2 attempts with v141: ??_GCharaShareStateBoostDash (60), ~CharaShareStateBoostDash (153), vf02 (110), and vf01 (248). Attempt 2 used 16-byte aligned Eva::EmVector for m_vec40 (matching movaps/movdqa in vf01) and C++ linkage for the three cleanup helpers (matching the noexcept EH frame in ~CharaShareStateBoostDash). Elapsed is claim-to-verification wall time, not active labor."]
