@@ -2271,3 +2271,21 @@ elapsed_hours = 0.05
 iterations = 2
 deferred_reason = "Land 7/11 exact (151/613 bytes) and release #354. Create and deleting destructors depend on #267; default ctor differs only on 2-instruction store scheduling."
 discoveries = ["Claim #354 matched 7/11 functions (151/613 bytes) on attempt 1 with v140: ~SharedCmdUnit (54), Release (42), Reset (11), GetStats (11), AddNewTag (11), ReserveCommand (11), and ReserveBuffer (11). Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "xgcore"
+name = "GE/InputLayout"
+band = 2
+reason = "Issue #356: untouched prospective exploration candidate in xgcore GE (6 functions, 362 bytes). 4/6 functions (192/362 bytes) match 100% exact with v140 on attempt 1: default ctor, copy ctor, copy assign, and Create."
+blockers = ["#267"]
+scope_reviewed = true
+layout_known = true
+scope_notes = "All 6 XG::GE::InputLayout functions reviewed (0x1800956a0..0x180101b10). InputLayout inherits Resource (type 4) and is 0x30 bytes: Resource base (+0x00..+0x27) and void* m_platform (+0x28)."
+scope_functions = ["0x1800956a0", "0x1800956f0", "0x180095720", "0x180101ab0", "0x180101ae0", "0x180101b10"]
+class_recovery = "partial"
+recovery_notes = "4/6 listed functions (192/362 bytes) match 100% exact with verified relocation targets (??_7Resource, ??_7InputLayout, CreatePlatformInputLayout): copy ctor (66), copy assign (46), default ctor (43), and Create (37). Remaining 2 functions (ReleaseResource and ??_GInputLayout) depend on #267 (XG::g_heap.Free LTCG dropped-this ABI)."
+behavior = "GE input-layout resource wrapping a platform layout blob: default ctor sets resource type 4 and nulls m_platform; Create clears m_platform and calls CreatePlatformInputLayout(desc.elements, desc.element_count, &m_platform); ReleaseResource frees m_platform via XG::g_heap.Free."
+elapsed_hours = 0.04
+iterations = 1
+deferred_reason = "Land 4/6 exact (192/362 bytes) and release #356. ReleaseResource and ??_GInputLayout depend on #267."
+discoveries = ["Claim #356 matched 4/6 functions (192/362 bytes) on attempt 1 with v140: copy ctor (66), copy assign (46), default ctor (43), and Create (37). Elapsed is claim-to-verification wall time, not active labor."]

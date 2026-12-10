@@ -252,14 +252,21 @@ public:
     BufferDesc* m_desc;  // 0x28
 };
 
+struct InputLayoutCreationDesc;
 XGCORE_API ErrorCode CreateIndexBuffer(const IndexBufferCreationDesc& desc, IndexBuffer** buffer, const char* name);
 class XGCORE_API InputLayout : public Resource {
-#ifdef XGCORE_EXPORTS
 public:
+#ifdef XGCORE_EXPORTS
     InputLayout() : Resource(4) {
         m_platform = nullptr;
     }
+#else
+    InputLayout();
+#endif
+    virtual void ReleaseResource() override;
+    ErrorCode Create(const InputLayoutCreationDesc& desc);
 
+#ifdef XGCORE_EXPORTS
     void* m_platform;  // 0x28  built by CreatePlatformInputLayout
 #endif
 };
