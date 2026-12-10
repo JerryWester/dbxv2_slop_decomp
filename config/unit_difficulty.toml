@@ -3534,3 +3534,19 @@ elapsed_hours = 0.05
 iterations = 3
 deferred_reason = "Release #435 with 1/2 exact (??_GNonRealTimeObserver 60B) and functionally complete ~NonRealTimeObserver (91.50%, 841/841B, 44/44 relocations at exact offsets/types, pure edi/rbp/rsi coloring). Do not add artificial register constraints."
 discoveries = ["Claim #435 matched 1/2 functions exact (??_GNonRealTimeObserver 60B) and reached 91.50% (841/841B, 44/44 relocations at exact offsets/types) on ~NonRealTimeObserver in 3 compiles with v141. Inline Clear/Reset helpers on +0x37a0/+0x4110/+0x4130 eliminated the 9-byte size diff, leaving only edi/rbp/rsi register coloring. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/Mob"
+band = 3
+reason = "Issue #436: DBXV2 prospective exploration rank 1210 (band 3, effort 19.86, low confidence; skipping Game/Menu/*, TtlBtlHudResult, TtlLoadVsCore, and Game/Common/OggyBase pending #423). Both actual lifetime functions (~Mob 465B, ??_GMob 60B; 525/525 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1); mislabeled 0x1400c6120 (3-arg combat method) relabeled to sub_1400c6120."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::Battle::Mob lifetime functions reviewed (0x1400bfde0 dtor, 0x1400c0b50 scalar deleting-dtor). 0x1400c6120 was mislabeled as ??_GMob_1400c6120 in symbols.txt (actually a 3-arg combat/hit-check method) and relabeled to sub_1400c6120. Mob inherits MobBase (+0x00 vtable 0x140f6bdd8, XG::Monitor at +0x008), own vtable 0x140f6c078, and owns two XG::Eva::EmRandom (+0x0090/+0x00a0), MobVfxOwner (+0x09e0, deriving IVfxOwner, vtable 0x140f6bf08), and 19 embedded sub-objects/arrays/lists through +0x6678 (including 2x [9] 0x18B arrays at +0x18a0/+0x1978, 2x [14] 0x20B arrays at +0x2358/+0x2518, [3] 0x13b0B array at +0x28d0, and two list members at +0x2840/+0x6678). vf15 (0x1400c7ac0) and remaining Mob methods remain outside this TU."
+scope_functions = ["0x1400bfde0", "0x1400c0b50"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions (525/525 bytes) match 100% exact on attempt 1 with all 35 relocations verified 1-to-1 (vf15 0x1400c7ac0, 2x EmRandom dtor, IVfxOwner dtor, Monitor dtor, 5x eh_vector_destructor_iterator, sub-object dtors, vtables 0x140f6c078/0x140f6bdd8/0x140f6bf08, HeapFree). Remaining Mob methods and sub-object internals remain outside this TU."
+behavior = "Battle Mob destructor: invokes vf15 (0x1400c7ac0) then destroys all embedded sub-objects, arrays, lists, MobVfxOwner, two EmRandom instances, and base MobBase (tail-calling XG::Monitor::~Monitor)."
+elapsed_hours = 0.04
+iterations = 1
+discoveries = ["Claim #436 matched 2/2 functions (525/525 bytes) on attempt 1 with v141: ~Mob (465) and ??_GMob (60), with all 35 relocations verified 1-to-1. Relabeled mislabeled 0x1400c6120 (3-arg method) from ??_GMob_1400c6120 to sub_1400c6120. Elapsed is claim-to-verification wall time, not active labor."]
