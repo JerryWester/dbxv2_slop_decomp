@@ -3383,3 +3383,19 @@ behavior = "Conton City lobby map singleton destructor: detaches 4 SysMsgListene
 elapsed_hours = 0.03
 iterations = 1
 discoveries = ["Claim #425 matched 2/2 functions (629/629 bytes) on attempt 1 with v141: ~CMap (569) and ??_GCMap (60), with all 24 relocations verified 1-to-1, directly reusing MatchingLobby/CMap (#424) member types. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Agent/Client/InformationListenerContainer"
+band = 3
+reason = "Issue #426: DBXV2 prospective exploration rank 1191 (band 3, effort 15.79, low confidence; ready=0, rebuild=0; skipping Game/Menu/* and Game/Battle/TtlBtlHudResult while Menu work continues in #423). Both functions (~InformationListenerContainer 623B, ??_GInformationListenerContainer 60B; 683/683 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::Agent::Client::InformationListenerContainer functions reviewed (0x1406b1f10 dtor, 0x1406b25d0 scalar deleting-dtor). Inherits IInformationListener (+0x00, vtable 0x1410baa78), has own vtable 0x1410eb4e8, and owns 50 contiguous 0x20-byte ListenerSlot20 members (+0x008..+0x628, total 0x648 bytes), each wrapping a std::vector<void*> (sub_14006f480 dtor) with 8-byte trailing storage. Remaining listener dispatch/registration methods and exact event-slot element types remain outside this TU."
+scope_functions = ["0x1406b1f10", "0x1406b25d0"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions (683/683 bytes) match 100% exact on attempt 1 with all 54 relocations verified 1-to-1 (own vtable 0x1410eb4e8, base vtable 0x1410baa78, 50x ListenerSlot20 dtor sub_14006f480, HeapFree). Remaining listener dispatch methods and concrete listener callback types remain outside this TU."
+behavior = "Agent client information listener container destructor: tears down 50 listener slot vectors in reverse order (+0x628 down to +0x008) and restores the IInformationListener base vtable."
+elapsed_hours = 0.04
+iterations = 1
+discoveries = ["Claim #426 matched 2/2 functions (683/683 bytes) on attempt 1 with v141: ~InformationListenerContainer (623) and ??_GInformationListenerContainer (60), with all 54 relocations verified 1-to-1. Elapsed is claim-to-verification wall time, not active labor."]

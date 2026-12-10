@@ -307,3 +307,8 @@ functions = ["0x140457820", "0x140457e20"]
 name = "Game/Lobby/CMap"
 complete = true
 functions = ["0x1403f4c40", "0x1403f5390"]
+
+[[unit]]
+name = "Game/Agent/Client/InformationListenerContainer"
+complete = true
+functions = ["0x1406b1f10", "0x1406b25d0"]
