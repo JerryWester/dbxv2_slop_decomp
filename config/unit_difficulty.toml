@@ -3171,3 +3171,19 @@ behavior = "Game account system controller destructor: if initialized, clears st
 elapsed_hours = 0.03
 iterations = 1
 discoveries = ["Claim #412 matched 2/2 functions (489/489 bytes) on attempt 1 with v141: ~CAccount (429) and ??_GCAccount (60), with all 11 relocations verified 1-to-1. Confirmed ao::CProc<T> uses a 24-byte unknown-inheritance CRTP PMF (matching ao::CThread<T>) and added it to include/DBXV2/ao/CProcBase.h with zero regressions. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Corn/Match/CSession"
+band = 3
+reason = "Issue #413: DBXV2 prospective exploration rank 1185 (band 3, effort 13.98, low confidence; ready=0, rebuild=0; skipped Game/Menu/* and Game/Battle/TtlBtlHudResult while #403 Game/Menu/OggyBase is open). Both functions (~CSession 469B, ??_GCSession 60B; 529/529 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::Corn::Match::CSession functions reviewed (0x14075bda0 dtor, 0x14075c1e0 scalar deleting-dtor). CSession multiply inherits Session (+0x00, vtable 0x1410fe6d0) and ao::CProc<CSession> (+0x08..+0x67, vtable 0x1410fe880). Holds 7 sub-objects (+0x70..+0x1f7, stride 0x38, dtor sub_140764f70), two list containers (+0x230, +0x250), sub-objects at +0x240/+0x268/+0x280, embedded CVoiceChat (+0x2d8..+0x487, containing two CTransBuffer members + sub_140764850), CSocketUDPP2P (+0x488), two sub_140751320 (+0x4c0/+0x528), sub_14075b3b0 (+0x570), two CTransBuffer (+0x668/+0x6c8), CManager* m_manager728 (+0x728), and CSessionSub738 (+0x738, sets +0x748 = 4 in inline dtor). CProc<CSession> deleting-dtor (0x14075c110) and remaining CSession methods remain outside this TU."
+scope_functions = ["0x14075bda0", "0x14075c1e0"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions (529/529 bytes) match 100% exact on attempt 1 with all 35 relocations verified 1-to-1 (both CSession vtables, sub_140761020, CManager::RemoveSession at 0x140758390, CSessionSub738/CVoiceChat/CSessionSub280/CProc<CSession>/Session vtables, CTransBuffer/CSocketUDPP2P/list/sub-object dtors, __imp_?HeapFree, ??1CProcBase, ??1CSession). Remaining CSession methods and inner member layouts remain outside this TU."
+behavior = "Matchmaking session destructor: runs sub_140761020(this), unregisters itself from m_manager728 via CManager::RemoveSession(this), and destroys all embedded matchmaking, voice-chat, P2P socket, and transfer-buffer members followed by ao::CProc<CSession> and Session."
+elapsed_hours = 0.03
+iterations = 1
+discoveries = ["Claim #413 matched 2/2 functions (529/529 bytes) on attempt 1 with v141: ~CSession (469) and ??_GCSession (60), with all 35 relocations verified 1-to-1, directly reusing ao::CProc<T> added in #412. Elapsed is claim-to-verification wall time, not active labor."]

@@ -250,3 +250,8 @@ functions = ["0x1402e3270", "0x1402e3420"]
 name = "Game/Common/System/CAccount"
 complete = true
 functions = ["0x1402d61f0", "0x1402d6440"]
+
+[[unit]]
+name = "Game/Corn/Match/CSession"
+complete = true
+functions = ["0x14075bda0", "0x14075c1e0"]
