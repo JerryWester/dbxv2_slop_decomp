@@ -3432,3 +3432,19 @@ elapsed_hours = 0.08
 iterations = 6
 deferred_reason = "Release #430 with 1/2 exact (??_GChara 60B) and functionally complete ~Chara (90.48%, 704/704B, all 22 relocations matching). Remaining diff is solely the 2-element m_arr798 loop lowering (countdown sub rbp, 1 vs up-count inc ebp; cmp ebp, 2; jb); do not add artificial loop constraints. Revisit if Chara constructor/helper context reveals the original loop construct."
 discoveries = ["Claim #430 matched 1/2 functions exact (??_GChara 60B) and reached 90.48% (704/704B) on ~Chara in 6 compiles with v141. Key recoveries: making all three lists (+0x570/+0x580/+0x590) share element type CharaListEntry570 kept std::list::~list() out-of-line (sub_140046b10); caching m_list570.end() matched the iterator loop; wrapping the 24-bit body ID in CharaBodyId matched the 24-bit mask+reload sequence. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Lobby/CharaPet"
+band = 3
+reason = "Issue #431: DBXV2 prospective exploration rank 1198 (band 3, effort 17.05, low confidence; skipping Game/Menu/* and TtlBtlHudResult pending #423, PhotoArtEvent claimed in #428). Both functions (~CharaPet 731B, ??_GCharaPet 60B; 791/791 bytes) match 100% exact in 2 compiles with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::Lobby::CharaPet functions reviewed (0x14049a5b0 dtor, 0x14049a930 scalar deleting-dtor). Inherits ICharaPetBase (+0x00, vtable 0x14109ebe0), own vtable 0x14109edc8, holds owner pointer (+0x010), sound indices m_idx24/m_idx28 (+0x024/+0x028), two std::function<void()> (+0x120/+0x160), four std::vector<PetSlot*> (+0x288..+0x2d0), and four embedded XG::Game::Vfx::IVfxOwner sub-objects (+0x330/+0x3e0/+0x470 size 0x90 vtable 0x14109ebf8; +0x3c0 size 0x20 vtable 0x14109ecb0). Remaining CharaPet methods and CLobbyNetControl/IVfxOwner full APIs remain outside this TU."
+scope_functions = ["0x14049a5b0", "0x14049a930"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions (791/791 bytes) match 100% exact in 2 compiles with all 33 relocations verified 1-to-1 (4x IVfxOwner dtor, 4x vector dtor 0x14003e8b0, XG_NEW + CLobbyNetControl ctor, 3x sub_14006f480, 4x release helpers + Finalize, 2x sound stop, vtables 0x14109edc8/0x14109ebe0/0x14109ebf8/0x14109ecb0, HeapFree). Remaining CharaPet methods remain outside this TU."
+behavior = "Lobby pet character destructor: calls 4 part-release helpers with arg 1, stops active pet sounds via g_141568368 if m_idx28/m_idx24 != -1 (resetting m_idx28 inside if and m_idx24 unconditionally), notifies lazy-singleton CLobbyNetControl (0x790B via XG_NEW) with arg 0 when m_owner10->m_unk39c == 0, clears 4 slot vectors, calls Finalize (sub_14049ddb0), and destroys the 4 IVfxOwner members, 4 vectors, 2 std::function members, and base class."
+elapsed_hours = 0.04
+iterations = 2
+discoveries = ["Claim #431 matched 2/2 functions (791/791 bytes) in 2 compiles with v141: ~CharaPet (731) and ??_GCharaPet (60), with all 33 relocations verified 1-to-1. Attempt 1 hit 99.45% (1-branch diff: m_idx24 = -1 is outside the if block); attempt 2 hit 100.00%. Elapsed is claim-to-verification wall time, not active labor."]

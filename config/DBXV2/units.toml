@@ -321,3 +321,8 @@ functions = ["0x1407e25b0", "0x1407e2870"]
 [[unit]]
 name = "Game/Common/Chara"
 functions = ["0x14027ca50", "0x14027cd30"]
+
+[[unit]]
+name = "Game/Lobby/CharaPet"
+complete = true
+functions = ["0x14049a5b0", "0x14049a930"]
