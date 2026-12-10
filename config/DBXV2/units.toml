@@ -500,3 +500,8 @@ functions = ["0x1405b8dd0", "0x1405b90a0"]
 name = "Game/Menu/OdekakeResult"
 complete = true
 functions = ["0x1405806d0", "0x140580a10"]
+
+[[unit]]
+name = "Game/Menu/Result"
+complete = true
+functions = ["0x1405c8fc0", "0x1405c9510", "0x1405c8f80"]

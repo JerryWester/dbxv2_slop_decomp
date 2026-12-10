@@ -26726,7 +26726,7 @@
 0x1405c8846 0x7 frag_1405c8846 kind=frag
 0x1405c8850 0x7b sub_1405c8850 kind=func
 0x1405c88d0 0x6aa XG::Game::Menu::Result::Result_ctor_or_dtor_1 kind=func  # guess
-0x1405c8f80 0x35 sub_1405c8f80 kind=func
+0x1405c8f80 0x35 ??1ResultSlot60@Menu@Game@XG@@QEAA@XZ kind=func  # implicit element dtor emitted with ~Result; #478
 0x1405c8fc0 0x2b1 ??1Result@Menu@Game@XG@@UEAA@XZ kind=func  # medium
 0x1405c9280 0x28d sub_1405c9280 kind=func
 0x1405c9510 0x3c ??_GResult@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium

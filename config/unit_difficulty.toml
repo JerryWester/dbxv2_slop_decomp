@@ -4155,3 +4155,19 @@ behavior = "Deletes and nulls polymorphic pointers +0x200/+0x878/+0x880, deletes
 elapsed_hours = 0.03
 iterations = 1
 discoveries = ["Claim #482 (1 compile): 2/2 exact on attempt 1 (787/787 bytes, 46/46 relocations verified at exact offsets, types, and targets)."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Menu/Result"
+band = 3
+reason = "Issue #478: untouched DBXV2 prospective exploration queue_rank1165 (band 3, low confidence) from a fresh 7717cba rebuild, after the BaseSe extent was bounded at +0x1f0 (#452/#453). All three functions (~Result 689B, ??_GResult 60B, implicit ResultSlot60 element dtor 53B; 802/802 bytes) match 100% exact with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All listed functions reviewed: 0x1405c8fc0 dtor, 0x1405c9510 scalar deleting-dtor, 0x1405c8f80 implicit dtor of the 0x60 element (three std::wstring) emitted for ~Result's eh vector destructor call. RTTI 0x1410ca020: Result : OggyBaseSe : Menu::OggyBase : Common::OggyBase (single inheritance, no Procedure::Single base). Destructor deletes and nulls 16 owned polymorphic children at +0x1500..+0x1578 in a fixed non-declaration order, then destroys wstring[6] +0x1410, wstring[6] +0x1350, 0x58 pairs[3] +0x1248/+0x1140 (sub_1402ad040), 0x60 slots[36] +0x3c0, and a 0x1a8 state at +0x218 (sub_140231260) before ~OggyBaseSe. +0x1f0..+0x218 and +0x14d0..+0x1500 are untouched by the dtor. Guessed-name ctor 0x1405c88d0 and vf17/vf11/vf09 stay outside this TU."
+scope_functions = ["0x1405c8fc0", "0x1405c9510", "0x1405c8f80"]
+class_recovery = "partial"
+recovery_notes = "3/3 listed functions (802/802 bytes) match 100% exact with all 18 relocations reviewed 1-to-1 (vtable confirmed by RTTI; ??_M is the CRT eh vector destructor iterator; sub_140049330 = std::wstring::~basic_string, sub_1401b9fe0 = basic_string::_Tidy_deallocate). Constructor, virtual overrides, child types, the 0x1a8 state and 0x58 pair types, and bytes +0x1f0..+0x218/+0x14d0..+0x1500 remain unrecovered."
+behavior = "Result menu destructor: deletes and clears sixteen owned UI child objects, then destroys its wstring tables, paired string entries, 36 three-string slots and a large state object before OggyBaseSe teardown."
+elapsed_hours = 0.3
+iterations = 2
+discoveries = ["Claim #478 matched 3/3 functions (802/802 bytes) on attempt 2. Opaque 0x20 members with declared destructors made the implicit ResultSlot60 dtor tail-call (0x28 vs 0x35 bytes); real std::wstring members, as in PhotoShop, reproduce the target's EH-state frame exactly.", "The byte-identical 0x68-byte helpers sub_140049330 and sub_1401b9fe0 are distinct functions: base relocations pair them with std::wstring::~basic_string and basic_string::_Tidy_deallocate respectively.", "Elapsed is claim-to-verification wall time, not active labor."]
