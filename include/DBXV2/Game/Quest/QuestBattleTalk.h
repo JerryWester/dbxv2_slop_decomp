@@ -29,6 +29,10 @@ public:
 class QuestBattleTalk : public Menu::OggyBaseSe {
 public:
     virtual ~QuestBattleTalk();
+    void vf02(void* job) override;
+    void vf03() override;
+    void vf04() override;
+    void vf09() override;
     virtual void vf11(Eva::EmDrawContext* ctx) override;
 
 private:

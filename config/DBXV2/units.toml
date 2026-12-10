@@ -183,8 +183,7 @@ functions = ["0x140889430", "0x140889670", "0x140889810"]
 
 [[unit]]
 name = "Game/Menu/OggyBase"
-complete = true
-functions = ["0x14066cc30", "0x14066cd20", "0x14066cdd0"]
+functions = ["0x14066cc30", "0x14066cd20", "0x14066cdd0", "0x14066cc90", "0x14066cd90", "0x14066ce10", "0x14066cfc0"]
 
 [[unit]]
 name = "Game/Quest/QuestAutoTalk"

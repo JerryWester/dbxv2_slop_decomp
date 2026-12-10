@@ -3,43 +3,60 @@
 #include <list>
 
 namespace XG {
-namespace Eva {
-class EmDrawContext;
-}
-
+namespace Eva { class EmDrawContext; }
 namespace Game {
-
 namespace Common {
 
+// GUESS: method names and opaque job argument type. Slot order and the
+// observed pointer/integer/return ABIs follow the original 12-entry table.
 class OggyBase {
 public:
-    // Both counts are forwarded by menu constructors; names are inferred.
     OggyBase(int file_count, int slot_count);
     virtual ~OggyBase();
-    void vf04();
+    virtual void vf01(void* job);
+    virtual void vf02(void* job);
+    virtual void vf03();
+    virtual void vf04();
+    virtual void vf05();
+    virtual int vf06();
+    virtual int vf07();
+    virtual void vf08(int first, int second, int third);
+    virtual void vf09();
+    virtual void vf10();
+    virtual void vf11(Eva::EmDrawContext* ctx);
 
 protected:
-    std::list<void*> m_list08;               // 0x008..0x017
-    unsigned char m_common_oggy_pad[0x198];  // 0x018..0x1af (total base size 0x1b0)
+    std::list<void*> m_list08;               // +0x008
+    unsigned char m_common_oggy_pad[0x198];  // Required opaque access prefix.
 };
-
 }  // namespace Common
 
 namespace Menu {
+struct OggyEventPrefix;
 
+// Adds slots 12..17 to the inherited common interface. Names and event type
+// remain inferred; the rest of the object and original API are not recovered.
 class OggyBase : public Common::OggyBase {
 public:
-    // Both counts are forwarded by menu constructors; names are inferred.
     OggyBase(int file_count, int slot_count);
-    virtual ~OggyBase();
-    void vf11(Eva::EmDrawContext* ctx);
+    ~OggyBase() override;
+    void vf05() override;
+    int vf07() override;
+    void vf08(int first, int second, int third) override;
+    void vf09() override;
+    void vf11(Eva::EmDrawContext* ctx) override;
+    virtual void vf12();
+    virtual void vf13();
+    virtual void vf14(const OggyEventPrefix* event);
+    virtual void vf15();
+    virtual void vf16(const OggyEventPrefix* event);
+    virtual void vf17(const OggyEventPrefix* event);
 
 protected:
-    bool m_unk1b0;                              // 0x1b0
-    int m_unk1b4;                               // 0x1b4
-    Battle::CharacterFileTable m_char_files;    // 0x1b8
+    bool m_unk1b0;                           // +0x1b0
+    int m_unk1b4;                            // +0x1b4
+    Battle::CharacterFileTable m_char_files; // +0x1b8
 };
-
 }  // namespace Menu
 }  // namespace Game
 }  // namespace XG

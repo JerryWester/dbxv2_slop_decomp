@@ -1,30 +1,11 @@
 #pragma once
-#include "Game/Menu/OggyBase.h"
+#include "Game/Menu/OggyBaseSe.h"
 #include <string>
 #include <vector>
 
 namespace XG {
 namespace Game {
 namespace Menu {
-
-class OggyBaseSe : public OggyBase {
-public:
-    virtual ~OggyBaseSe();
-    virtual void vf01();
-    virtual void vf02();
-    virtual void vf03();
-    virtual void vf04();
-    virtual void vf05();
-    virtual void vf06();
-    virtual void vf07();
-    virtual void vf08();
-    virtual void vf09();
-    virtual void vf10();
-    virtual void vf11(Eva::EmDrawContext* arg);
-
-protected:
-    unsigned char m_se_pad[0x58];  // 0x1d8..0x22f (total size 0x230)
-};
 
 class MenuOptionChild {
 public:
@@ -45,7 +26,10 @@ public:
 class MenuOption : public OggyBaseSe {
 public:
     virtual ~MenuOption();
+    void vf09() override;
     virtual void vf11(Eva::EmDrawContext* arg) override;
+    void vf12() override;
+    virtual void vf18(int first, int second);
 
 private:
     std::vector<int> m_unk230;     // 0x230..0x247
