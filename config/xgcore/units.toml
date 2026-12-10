@@ -583,3 +583,8 @@ functions = ["0x1800c6660", "0x1800c6710", "0x1800c6730", "0x1800c6770", "0x1800
 [[unit]]
 name = "Eva/EmCommonMaterial"
 functions = ["0x18002fad0", "0x18002fb30", "0x18002fb90", "0x18002fc80"]
+
+[[unit]]
+name = "GE/CaptureUtil"
+complete = true
+functions = ["0x180103e00", "0x180103e70"]

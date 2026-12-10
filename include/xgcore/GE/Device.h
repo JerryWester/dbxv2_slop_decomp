@@ -6,9 +6,12 @@
 
 struct ID3D11Device;
 struct ID3D11DeviceContext;
+struct ID3D11Resource;
 
 namespace XG {
 namespace GE {
+
+struct RawSurface;
 
 using XG::Color;
 using XG::Vector4;
@@ -179,7 +182,7 @@ public:
     virtual void vf16() = 0; virtual void vf17() = 0; virtual void vf18() = 0;
     virtual void vf19() = 0;
     virtual EngineContext* GetContext() = 0;  // [20] GUESS name
-    virtual void vf21() = 0;
+    virtual RawSurface* GetBackBuffer(unsigned int index) = 0;  // [21] GUESS name
     virtual void vf22() = 0; virtual void vf23() = 0;
     virtual unsigned int RegisterUserCommand(UserCommandFunc func) = 0;  // [24] GUESS name
     virtual void UnregisterUserCommand(unsigned int id) = 0;             // [25] GUESS name
