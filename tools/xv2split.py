@@ -202,21 +202,50 @@ def cut_function(img, cs, namer, va, size, name):
         return lab
 
     # Registers loaded with the image base (`lea reg, [rip + __ImageBase]`).
-    # Only [reg + idx*scale + disp] with such a base is image-relative;
-    # otherwise a large disp is just a struct offset.
+    # A static address may omit the dynamic index. For scale-one SIB forms,
+    # x64 can also encode the image base as the index and the dynamic register
+    # as the base. Other large displacements can still be object offsets.
     base_regs = set()
+    bases_at = {}
+    roots = {}
+    groups = ["RAX EAX AX AL AH", "RBX EBX BX BL BH", "RCX ECX CX CL CH",
+              "RDX EDX DX DL DH", "RSI ESI SI SIL", "RDI EDI DI DIL",
+              "RBP EBP BP BPL", "RSP ESP SP SPL"]
+    groups += [f"R{i} R{i}D R{i}W R{i}B" for i in range(8, 16)]
+    for group in groups:
+        registers = [getattr(X, "X86_REG_" + part) for part in group.split()]
+        roots.update((reg, registers[0]) for reg in registers)
+    volatile = {getattr(X, "X86_REG_" + reg)
+                for reg in ("RAX", "RCX", "RDX", "R8", "R9", "R10", "R11")}
     for ins in cs.disasm(bytes(data), va):
+        bases_at[ins.address] = base_regs.copy()
+        # Include subregister writes: writing EAX also destroys an image base
+        # held in RAX. Calls preserve only the x64 nonvolatile registers.
+        base_regs.difference_update(roots.get(reg, reg) for reg in ins.regs_access()[1])
+        if ins.id == X.X86_INS_CALL:
+            base_regs.difference_update(volatile)
         if ins.id == X.X86_INS_LEA and ins.operands[1].mem.base == X.X86_REG_RIP \
+                and ins.operands[0].size == 8 \
                 and ins.address + ins.size + ins.operands[1].mem.disp == B:
             base_regs.add(ins.operands[0].reg)
+
+    def image_relative_memory(mem, address):
+        bases = bases_at[address]
+        if mem.base in bases:
+            return mem.index not in bases
+        return mem.index in bases and mem.scale == 1
+
+    def has_dynamic_index(mem, address):
+        return bool(mem.index if mem.base in bases_at[address] else mem.base)
 
     # Pass 1: find the start of embedded data (jump tables at the tail).
     tables = {}   # offset -> scale
     code_end = size
     for ins in cs.disasm(bytes(data), va):
         for op in ins.operands:
-            if op.type == X.X86_OP_MEM and op.mem.base in base_regs \
-                    and op.mem.index and va <= B + (op.mem.disp & 0xFFFFFFFF) < va + size:
+            if op.type == X.X86_OP_MEM and image_relative_memory(op.mem, ins.address) \
+                    and has_dynamic_index(op.mem, ins.address) \
+                    and va <= B + (op.mem.disp & 0xFFFFFFFF) < va + size:
                 tables[(op.mem.disp & 0xFFFFFFFF) + B - va] = op.mem.scale
     if tables:
         code_end = min(tables)
@@ -244,9 +273,9 @@ def cut_function(img, cs, namer, va, size, name):
                     sym, add = namer(t)
                 struct.pack_into("<i", data, off + disp_off, add)
                 sec.relocs.append((off + disp_off, sym, IMAGE_REL_AMD64_REL32 + tail))
-            elif op.type == X.X86_OP_MEM and op.mem.index and op.mem.base in base_regs \
+            elif op.type == X.X86_OP_MEM and image_relative_memory(op.mem, ins.address) \
                     and img.text[0] <= (op.mem.disp & 0xFFFFFFFF) < img.size and op.mem.disp > 0x1000:
-                # [imagebase_reg + idx*scale + RVA]: jump tables, static arrays.
+                # Image-base-relative jump tables, static arrays and addresses.
                 t = B + (op.mem.disp & 0xFFFFFFFF)
                 if va <= t < va + size:
                     sym, add = label(t - va), 0
