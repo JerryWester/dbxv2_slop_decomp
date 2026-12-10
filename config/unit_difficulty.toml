@@ -1942,3 +1942,21 @@ elapsed_hours = 0.08
 iterations = 2
 deferred_reason = "Land 8/13 exact (400/1770 bytes) and release #331. Revisit ~Action/??_GAction once #267 resolves operator delete noexcept/ABI, and Update once Drv input manager globals dat_1805d3780/dat_1805d3788 are declared."
 discoveries = ["Claim #331 matched 8/13 functions (400/1770 bytes) on attempt 1 with v140: Action(const char*) (162), GetState (5), GetDown (5), GetUp (5), GetRepeat (5), GetName (15), Count (38), UnbindKey (165). Elapsed is claim-to-verification wall time, not active labor.", "Action vtable at 0x180354788 confirms all 10 IAction virtual slots, with GetDigital/GetAnalog/GetHoldTime ICF-folded with EmLight::GetType, AnimationSequencer::GetFrame, and EmSpriteTransform3D::GetFovy.", "Defaulting ~Action() eliminated the redundant ??_7Action store (0xbd -> 0xb3 vs 0xa7); remaining 12 bytes are the EH cookie caused by XG/Heap.h's non-noexcept operator delete (#267)."]
+
+[[unit]]
+module = "xgcore"
+name = "Drv/ActionMap"
+band = 3
+reason = "Issue #334: untouched prospective exploration candidate in xgcore Drv (12 functions, 2114 bytes) immediately paired with Drv/Action (#331). 4/12 functions (251/2114 bytes) match 100% exact with v140: SetInputLevel, GetName, SetRepeat, and Update."
+blockers = ["#267"]
+scope_reviewed = true
+layout_known = true
+scope_notes = "All 12 XG::Drv::ActionMap functions reviewed (0x1800bf380..0x1800d7960). ActionMap inherits IActionMap (5 virtual slots: ~IActionMap, Create, Delete, Get, SetRepeat) and is 0x48 bytes: vptr (+0x00), std::map<std::string, Action*> m_actions (+0x08..+0x17), std::string m_name (+0x18..+0x37), int m_input_level (+0x38), float m_repeat_delay (+0x3c, default 0.5f), and float m_repeat_interval (+0x40, default 1.0f/12.0f)."
+scope_functions = ["0x1800bf380", "0x1800bf440", "0x1800bf450", "0x1800bf460", "0x1800c4f20", "0x1800d72d0", "0x1800d73f0", "0x1800d75d0", "0x1800d7680", "0x1800d7870", "0x1800d78a0", "0x1800d7960"]
+class_recovery = "partial"
+recovery_notes = "4/12 listed functions (251/2114 bytes) match 100% exact with verified relocation targets (dat_1803578f8 = 0x3a83126f = 0.001f in SetRepeat, XG::Drv::Action::Update in Update). Constructor (0xbe vs 0xbe) differs only because LTCG omits mov rcx, rbx before _Buyheadnode; ~ActionMap, ??_GActionMap, Delete, Create, and Get hit #267 / LTCG std::map + XG::g_heap ABI and whole-program nothrow analysis; Collect differs on std::vector::push_back inlining under standalone /Ob2 vs LTCG."
+behavior = "Named map of Action* instances with shared input level and key-repeat timing: constructor sets name, input level, and default repeat delay/interval (0.5s, 1/12s); SetInputLevel/GetName/SetRepeat configure parameters; Update iterates m_actions calling Action::Update on each entry; Collect exports IAction* entries into a vector; Create/Get/Delete manage named entries."
+elapsed_hours = 0.15
+iterations = 2
+deferred_reason = "Land 4/12 exact (251/2114 bytes) and release #334. Remaining 8 functions depend on #267 (g_heap/operator delete ABI) and xgcore LTCG std::map/std::vector inlining and nothrow analysis."
+discoveries = ["Claim #334 matched 4/12 functions (251/2114 bytes) across 2 attempts with v140: SetInputLevel (4), GetName (15), SetRepeat (48), and Update (184). Caching end = m_actions.end() before the loop matched Update 100.00% exact (0xb8 vs 0xb8 bytes). Elapsed is claim-to-verification wall time, not active labor.", "ActionMap::Get (0x1800d7680) uses a function-local static fallback Action object (thread-safe static init via _Init_thread_header/_Init_thread_footer + atexit) when the requested action name is not found."]
