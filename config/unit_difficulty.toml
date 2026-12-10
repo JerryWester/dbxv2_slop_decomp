@@ -1910,6 +1910,22 @@ iterations = 1
 discoveries = ["Claim #333 matched all 8/8 functions (971/971 bytes) of DBXV2: Game/System/UserLog/Subscriber on attempt 1 with MSVC v141.", "Confirmed XG::ao::CThread<T> uses CRTP with a 24-byte unknown-inheritance member function pointer (void (T::*)()) at +0x50, matching the exact constructor PMF initialization and vtable 0x14111b750.", "Corrected mislabeled frag_140872615 (previously guessed as TtlBattleAICombo) as the 6-byte epilogue fragment of Subscriber::threadMain (0x140872560)."]
 
 [[unit]]
+module = "DBXV2"
+name = "Game/System/UserLog/Broker"
+band = 2
+reason = "Issue #335: full 8-function TU (0x140871e60..0x1408721a0, 850 bytes) of XG::Game::System::UserLog::Broker and UserLog::Send, building directly on Game/System/UserLog/Subscriber (#333) and ao/CThreadBase (#330/#332). All 8/8 functions match 100% exact on attempt 1 with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All 8 contiguous functions of XG::Game::System::UserLog::Broker + UserLog::Send (0x140871e60..0x1408721a0) reviewed: UserLog::Send (0x140871e60), Singleton<Broker> deleting-dtor (0x140871ec0), Broker deleting-dtor (0x140871f00), Broker::BeginFlush (0x140871f80), Broker::Finalize (0x140871fc0), Broker::Initialize (0x140871ff0), Broker::Push (0x140872140), Broker::Update (0x1408721a0). Object size is 0x68 bytes: Singleton<Broker> vptr (+0x00), std::vector<Record> m_records (+0x08, reserved 0x100 in ctor), ao::CMutex m_mutex (+0x20), std::vector<Subscriber*> m_subscribers (+0x50)."
+scope_functions = ["0x140871e60", "0x140871ec0", "0x140871f00", "0x140871f80", "0x140871fc0", "0x140871ff0", "0x140872140", "0x1408721a0"]
+class_recovery = "reviewed"
+recovery_notes = "8/8 listed functions (850/850 bytes) match 100% exact on attempt 1 with all 35 relocation targets verified 1-to-1 against build/DBXV2/DBXV2.exe; Game/System/UserLog/Subscriber stays 8/8 exact after sharing Broker layout in Subscriber.h."
+behavior = "Singleton event-log broker for DBXV2 UserLog: Send constructs a 16-byte Record and pushes it if the Broker singleton exists; Initialize allocates Broker (reserving 256 records) and creates/registers Detail::TrophyServer and Detail::RichPresenceServer subscribers; BeginFlush notifies all subscribers; Push appends records under m_mutex; Update flushes all subscribers and clears m_records under m_mutex; Finalize destroys both servers and the Broker singleton."
+elapsed_hours = 0.06
+iterations = 1
+discoveries = ["Claim #335 matched all 8/8 functions (850/850 bytes) of DBXV2: Game/System/UserLog/Broker on attempt 1 with MSVC v141.", "Confirmed UserLog::Send constructs an 8-byte header Key{category, action, label} before testing Broker::GetInstancePtr() and copies it into Record alongside value before calling Broker::Push.", "Confirmed Detail::TrophyServer and Detail::RichPresenceServer multiply inherit Singleton<T> and Subscriber (+0x08), matching the +8 pointer adjustments in Broker::Initialize."]
+
+[[unit]]
 module = "xgcore"
 name = "Drv/Action"
 band = 3
