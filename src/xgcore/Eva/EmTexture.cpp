@@ -22,6 +22,18 @@ static inline void pushTextureCommand(EmDrawContext* context, unsigned int id, G
     cmd[3] = reinterpret_cast<unsigned long long>(texture);
 }
 
+EmTexture::~EmTexture() {
+    GE::Engine::GetInstance()->Lock();
+    GE::Texture2D* texture = m_texture;
+    if (texture) {
+        if (_InterlockedExchangeAdd(reinterpret_cast<volatile long*>(&texture->m_ref), -1) == 1)
+            GE::ResourceManager::GetInstancePtr()->Release(texture);
+        m_texture = nullptr;
+    }
+    GE::Engine::GetInstance()->Unlock();
+    EmTextureMemoryPool::m_pInstance->m_pool.Remove(m_handle);
+}
+
 void EmTexture::AddReference() { ++m_ref_count; }
 
 void* EmTexture::GetRawTexture() {
