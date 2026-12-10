@@ -240,3 +240,8 @@ functions = ["0x140152860", "0x140153580"]
 name = "Game/Quest/EventTable"
 complete = true
 functions = ["0x1407f6580", "0x1407f79c0"]
+
+[[unit]]
+name = "Game/Common/System/CFontManager"
+complete = true
+functions = ["0x1402e3270", "0x1402e3420"]

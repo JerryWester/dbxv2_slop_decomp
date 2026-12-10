@@ -3139,3 +3139,19 @@ behavior = "Quest event table destructor: calls Finalize() on every 0xa8-byte Ev
 elapsed_hours = 0.03
 iterations = 1
 discoveries = ["Claim #410 matched 2/2 functions (475/475 bytes) on attempt 1 with v141: ??_GEventTable (60) and ~EventTable (415), with all 11 relocations verified 1-to-1. Confirmed 0xa8-byte EventTableEntry element stride from magic-multiply 0xc30c30c30c30c30d and shrink-to-fit via std::vector<T>().swap(...) on both m_entries and m_vec38. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Common/System/CFontManager"
+band = 3
+reason = "Issue #411: DBXV2 prospective exploration rank 1178 (band 3, effort 13.42, low confidence; ready=0, rebuild=0; skipped Game/Menu/* and Game/Battle/TtlBtlHudResult while #403 Game/Menu/OggyBase is open). Both functions (~CFontManager 421B, ??_GCFontManager 60B; 481/481 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::Common::System::CFontManager functions reviewed (0x1402e3270 dtor, 0x1402e3420 scalar deleting-dtor). CFontManager inherits FontManager (+0x00, vtable 0x140fc6d68) and holds unsigned int m_ref_count[2] (+0x08..+0x0f), two 3-pointer file handle triples m_files[2] (+0x10..+0x3f), void* m_fonts[2] (+0x40..+0x4f), void* m_common_file (+0x50), void* m_common_font (+0x58), m_unk60 (+0x60), and bool m_common_loaded (+0x68). Constructor, vf01..vf06, and FontManager deleting-dtor (0x1402e3460) remain outside this TU."
+scope_functions = ["0x1402e3270", "0x1402e3420"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions (481/481 bytes) match 100% exact on attempt 1 with all 14 relocations verified 1-to-1 (dat_140fc6dc0=??_7CFontManager, vf03, sub_140790710, Game::Common::ReleaseFile at 0x1402dca50, dat_140fc6d68=??_7FontManager, ??1CFontManager, __imp_?HeapFree). Constructor and remaining virtual methods remain outside this TU."
+behavior = "Font manager destructor: for each of the 2 font slots, loops while vf03(i) is nonzero decrementing its refcount and, upon reaching 0, unregisters the font via sub_140790710()->vf20 (+0x100) and releases its 3 file handles via ReleaseFile (0x1402dca50); whenever no fonts remain loaded (and once unconditionally at exit), clears m_common_loaded and unregisters/releases the common font and file."
+elapsed_hours = 0.03
+iterations = 1
+discoveries = ["Claim #411 matched 2/2 functions (481/481 bytes) on attempt 1 with v141: ~CFontManager (421) and ??_GCFontManager (60), with all 14 relocations verified 1-to-1. Elapsed is claim-to-verification wall time, not active labor."]
