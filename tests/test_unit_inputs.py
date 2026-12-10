@@ -168,9 +168,13 @@ with Path('compiles.log').open('a') as log:log.write(source.stem+'\\n')
     def configure(self, compiler=False):
         args = [sys.executable, "configure.py", "--python", sys.executable]
         if compiler:
-            # Ninja uses a shell on POSIX. Test paths contain no shell metacharacters.
-            import shlex
-            args += ["--cl", shlex.quote(sys.executable) + " compiler.py"]
+            # Ninja uses CreateProcess on Windows (double quotes) and /bin/sh on POSIX.
+            if os.name == "nt":
+                cl = subprocess.list2cmdline([sys.executable, "compiler.py"])
+            else:
+                import shlex
+                cl = shlex.quote(sys.executable) + " compiler.py"
+            args += ["--cl", cl]
         self.run_command(*args)
 
     def log(self, filename):
