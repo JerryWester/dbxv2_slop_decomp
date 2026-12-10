@@ -2464,3 +2464,21 @@ elapsed_hours = 0.05
 iterations = 2
 deferred_reason = "Land 4/7 exact (269/712 bytes) and release #367. Ctor/dtor depend on #267; Map differs only on 16-byte D3D11_MAPPED_SUBRESOURCE zeroing idiom."
 discoveries = ["Claim #367 matched 4/7 functions (269/712 bytes) across 2 attempts with v140: Unmap (69), QuerySize (85), ReleaseResource (46), and Create (69). Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "xgcore"
+name = "XG/AllocationPolicyXGNew"
+band = 2
+reason = "Issue #368: xgcore prospective exploration rank 1 (non-generated; ready=0; 2 functions, 77 bytes). Triage confirms both static methods (AltAllocate 0x1800d1f30, AltDeallocate 0x1800d1f70) immediately follow XG/FixedSizeAllocator (0x1800d1f10), belong to the same FixedSizeAllocator TU boundary, and both call XG::g_heap.Alloc (0x1800d17f0) / XG::g_heap.Free (0x1800d1890) with LTCG-omitted rcx receiver (#267)."
+blockers = ["#267"]
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both exported static methods reviewed (AltAllocate 0x1800d1f30, 50 bytes; AltDeallocate 0x1800d1f70, 27 bytes). AllocationPolicyXGNew is a stateless policy struct already declared in include/xgcore/XG/FixedSizeAllocator.h. Its two methods immediately follow XG/FixedSizeAllocator's last function (0x1800d1f10) in xgcore.dll and belong in XG/FixedSizeAllocator once #267 is resolved."
+scope_functions = ["0x1800d1f30", "0x1800d1f70"]
+class_recovery = "reviewed"
+recovery_notes = "Analysis only (0 compile/compare iterations): AltAllocate calls XG_NEW_ALIGNED(align) unsigned char[size] (sub_1800d17f0 with rcx omitted by LTCG) and AltDeallocate calls delete[] (sub_1800d1890 with rcx omitted by LTCG). Both are 100% blocked by #267; no separate TU created."
+behavior = "Fallback heap allocation policy for FixedSizeSTLAllocator: AltAllocate allocates size bytes with the requested alignment via XG::g_heap.Alloc(size, align, nullptr, -1, nullptr); AltDeallocate frees via XG::g_heap.Free(p)."
+elapsed_hours = 0.02
+iterations = 0
+deferred_reason = "Triage only: both methods are blocked by #267 (XG::g_heap.Alloc/Free dropped-this ABI) and belong to the XG/FixedSizeAllocator TU boundary (0x1800d1f10..0x1800d1f8a). Revisit by extending XG/FixedSizeAllocator once #267 is resolved."
+discoveries = ["Claim #368 triaged XG/AllocationPolicyXGNew (2 functions, 77 bytes): both AltAllocate (0x1800d1f30) and AltDeallocate (0x1800d1f70) immediately follow XG/FixedSizeAllocator (0x1800d1f10) and are blocked by the same #267 LTCG g_heap rcx omission as FixedSizeAllocatorPoolBuf::tryAlloc/tryRelease."]
