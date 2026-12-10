@@ -761,3 +761,11 @@ name = "GE/VertexBuffer"
 functions = [
     "0x1800f4080", "0x1800f4180", "0x1800f41e0", "0x1800f43f0",
 ]
+
+[[unit]]
+name = "Eva/IEmZipSystem"
+functions = [
+    "0x18009e610", "0x18009e620", "0x18009e630", "0x18009e640",
+    "0x18009e780", "0x18009e790", "0x18009e7b0", "0x18009e7d0",
+    "0x18009e7f0", "0x18009e810",
+]

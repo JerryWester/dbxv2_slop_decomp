@@ -2572,3 +2572,21 @@ elapsed_hours = 0.04
 iterations = 2
 deferred_reason = "Land 3/4 exact (311/445 bytes) and release #373. Remaining constructor depends on #267 (XG::g_heap.Alloc dropped-this ABI)."
 discoveries = ["Claim #373 matched 3/4 functions (311/445 bytes) across 2 attempts with v140: Create(desc) (81), Create(GenericBuffer*, uint) (221), and GetResource (9). Attempt 2 ordered dst->desc.usage |= before dst->desc.stride = stride to match Create(GenericBuffer*, uint) 100%. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "xgcore"
+name = "Eva/IEmZipSystem"
+band = 2
+reason = "Issue #374: xgcore prospective exploration rank 11 (non-generated; ready=0; band 2, effort 11.77). 9/10 IEmZipSystem functions (149/272 bytes) match 100% exact across 2 attempts with v140: ResetProgress, ~IEmZipSystem, IEmZipSystem, Initialize, CreateJob, ReleaseJob, Execute, GetProcessSize, GetProgressSize. Remaining deleting destructor (0x18009e640) depends on #267 (g_heap.Free). Relabeled misclassified derived deleting-dtor 0x18009f330 (vtable 0x180350058) to sub_18009f330."
+blockers = ["#267"]
+scope_reviewed = true
+layout_known = true
+scope_notes = "All 10 XG::Eva::IEmZipSystem functions reviewed (0x18009e610..0x18009e810). IEmZipSystem is an 8-byte interface base class (vptr only, protected virtual ~IEmZipSystem). All static methods delegate to the EmZipSystemImpl singleton returned by sub_18009f280 (process_size at +0x28, progress_size at +0x2c). 0x18009f330 (previously suffixed ??_GIEmZipSystem_18009f330) installs derived vtable 0x180350058 and destroys two members at +0x58 and +0x30, so it belongs to the derived implementation rather than IEmZipSystem and was relabeled sub_18009f330."
+scope_functions = ["0x18009e610", "0x18009e620", "0x18009e630", "0x18009e640", "0x18009e780", "0x18009e790", "0x18009e7b0", "0x18009e7d0", "0x18009e7f0", "0x18009e810"]
+class_recovery = "reviewed"
+recovery_notes = "9/10 listed functions (149/272 bytes) match 100% exact with verified relocation targets (sub_18009f280, sub_18009f110, sub_18009f400 aliased as EmZipSystemImpl::ReleaseJob, sub_18009f4d0, ??_7IEmZipSystem@Eva@XG@@6B@). Only deleting destructor 0x18009e640 remains (blocked by #267 g_heap.Free)."
+behavior = "Static facade for the Eva async zip decompression system: Initialize ensures singleton creation and returns EM_OK; CreateJob/ReleaseJob/Execute forward to singleton helpers (sub_18009f110/sub_18009f400/sub_18009f4d0); GetProcessSize and GetProgressSize read int fields at +0x28/+0x2c; ResetProgress ensures singleton creation."
+elapsed_hours = 0.04
+iterations = 2
+deferred_reason = "Land 9/10 exact (149/272 bytes) and release #374. Only remaining function is vector deleting destructor 0x18009e640 (blocked by #267)."
+discoveries = ["Claim #374 matched 9/10 functions (149/272 bytes) across 2 attempts with v140. Attempt 2 declared EmZipSystemImpl::ReleaseJob as a member function (evaluating rcx before rdx) to match ReleaseJob (0x1e/0x1e) 100% exact. Elapsed is claim-to-verification wall time, not active labor."]

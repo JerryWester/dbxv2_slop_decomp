@@ -4332,7 +4332,7 @@
 0x18009f200 0x35 XG::Eva::IEmZip::vf25 kind=func  # guess
 0x18009f240 0x35 XG::Eva::IEmZip::vf26 kind=func  # guess
 0x18009f280 0xae sub_18009f280 kind=func
-0x18009f330 0x5f ??_GIEmZipSystem@Eva@XG@@UEAAPEAXI@Z_18009f330 kind=func  # medium
+0x18009f330 0x5f sub_18009f330 kind=func  # derived EmZipSystemImpl deleting dtor (vtable 0x180350058)
 0x18009f390 0x69 sub_18009f390 kind=func
 0x18009f400 0xc8 sub_18009f400 kind=func
 0x18009f4d0 0x1ab sub_18009f4d0 kind=func
