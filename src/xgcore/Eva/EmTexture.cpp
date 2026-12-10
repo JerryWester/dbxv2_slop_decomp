@@ -22,10 +22,6 @@ static inline void pushTextureCommand(EmDrawContext* context, unsigned int id, G
     cmd[3] = reinterpret_cast<unsigned long long>(texture);
 }
 
-void EmTexture::Uninstantiate() {
-    if (this) this->~EmTexture();
-}
-
 void EmTexture::AddReference() { ++m_ref_count; }
 
 void* EmTexture::GetRawTexture() {

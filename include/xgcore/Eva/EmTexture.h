@@ -48,7 +48,13 @@ public:
     EmResult Create(const EmTextureDesc& desc);
     EmResult Create(const EmTextureExplicitDesc& desc);
     void Release();
+#ifdef XGCORE_EXPORTS
+    void Uninstantiate() {
+        if (this) this->~EmTexture();
+    }
+#else
     void Uninstantiate();
+#endif
     void AddReference();
 
     void* GetRawTexture();
