@@ -26,12 +26,12 @@ extern "C" void sub_1407be9a0(BattleTalkPanel* panel, Eva::EmDrawContext* ctx);
 
 QuestBattleTalk::~QuestBattleTalk() {
     Common::OggyBase::vf04();
-    BattleTalkPanel*& panel = *reinterpret_cast<BattleTalkPanel**>(m_se_pad + 0x38);
+    BattleTalkPanel*& panel = AccessFields().panel;
     if (panel) {
         delete panel;
         panel = nullptr;
     }
-    BattleTalkSlotObj*& slot = *reinterpret_cast<BattleTalkSlotObj**>(m_se_pad + 0x18);
+    BattleTalkSlotObj*& slot = AccessFields().slot;
     if (slot) {
         slot->vf05();
         m_list08.remove(slot);
@@ -45,7 +45,7 @@ QuestBattleTalk::~QuestBattleTalk() {
 void QuestBattleTalk::vf11(Eva::EmDrawContext* ctx) {
     Menu::OggyBase::vf11(ctx);
     sub_140790710()->BeginOverlay(ctx->GetGeDevice());
-    BattleTalkPanel* panel = *reinterpret_cast<BattleTalkPanel**>(m_se_pad + 0x38);
+    BattleTalkPanel* panel = AccessFields().panel;
     sub_1407be9a0(panel, ctx);
     sub_140790710()->EndOverlay(ctx->GetGeDevice());
 }

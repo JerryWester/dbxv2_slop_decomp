@@ -1,5 +1,6 @@
 #pragma once
-#include "Game/Menu/MenuOption.h"
+#include "Game/Menu/OggyBaseSe.h"
+#include <cstddef>
 #include "XG/Monitor.h"
 #include <vector>
 
@@ -36,6 +37,21 @@ public:
     virtual void vf11(Eva::EmDrawContext* ctx) override;
 
 private:
+    // Access view for the two evidenced fields used by this TU. It adds no
+    // storage and does not depend on the legacy BaseSe byte-array extent.
+    // Complete inherited layout and remaining field ownership stay unresolved.
+    struct AccessView {
+        BattleTalkSlotObj* slot;
+        unsigned char unknown08[0x18];
+        BattleTalkPanel* panel;
+    };
+    static_assert(offsetof(AccessView, panel) == 0x20, "panel at +0x210");
+    static_assert(sizeof(AccessView) == 0x28, "bounded field access view");
+    AccessView& AccessFields() {
+        return *reinterpret_cast<AccessView*>(
+            reinterpret_cast<unsigned char*>(this) + 0x1f0);
+    }
+
     unsigned char m_pad230[0x18];    // 0x230..0x247
     std::vector<int> m_vec248;       // 0x248..0x25f
     std::vector<void*> m_vec260;     // 0x260..0x277
