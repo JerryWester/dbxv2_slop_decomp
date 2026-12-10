@@ -285,7 +285,34 @@ struct SamplerCreationDesc {
     float max_lod;                // 0x30
 };
 XGCORE_API ErrorCode CreateSampler(const SamplerCreationDesc& desc, Sampler** sampler, const char* name);
-class XGCORE_API Surface : public Resource {};
+struct SampleDesc {
+    unsigned int count;
+    unsigned int quality;
+};
+
+struct SurfaceCreationDesc {
+    unsigned int width;          // 0x00
+    unsigned int height;         // 0x04
+    ResourceDataFormat format;   // 0x08
+    float screen_scale;          // 0x10
+    SampleDesc msaa;             // 0x14
+};
+
+struct SurfaceImpl;
+
+class XGCORE_API Surface : public Resource {
+public:
+    Surface();
+    virtual ~Surface();
+    virtual void* GetResource() override;
+    virtual void ReleaseResource() override;
+
+    ErrorCode Create(const SurfaceCreationDesc& desc);
+    ErrorCode Create(Resource* resource, int mip_level, int array_slice);
+
+private:
+    SurfaceImpl* m_impl;  // 0x28
+};
 
 }  // namespace GE
 }  // namespace XG

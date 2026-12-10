@@ -2185,3 +2185,21 @@ elapsed_hours = 0.027
 iterations = 0
 discoveries = ["Claim #348 initial untouched scope review only: approximately 1.6 minutes wall time to full-boundary finding, zero compile/compare attempts. Saved 2946 prior raw exact instruction bodies/full relocation identities and all 181 source objects locally before analysis. No C++/header/manifest/symbol changes.", "Initial ranker's supported mangled grouping exposes only deleting wrapper/destructor (186 bytes). The map's four guessed vf names belong to real table slots; two further class-local starts 0x1404b8410 (29 bytes before padding) and 0x1404b8650 (5-byte tail call before padding) were added to the exploratory claim and race checked. Table slots 7..10 are inherited helpers and not silently owned by this TU.", "Original update 0x1404b8660 has root range to 0x1404b8739 and chained ranges to 0x1404b877f, 0x1404b87b3, 0x1404b8850 and final 0x1404b889e, 574 bytes total. Existing first-fragment size 217 is not a stale full extent and was not rewritten. Chained ranges are the same claimed function, not new arbitrary units. No neighboring state 0x1404b88a0 analyzed.", "Base hierarchy cleanup and virtual slot positions prevent a justified destructor-only class definition. Next work can claim the base declarations/lifetime and recover real character/resource ABI before revisiting. No compiler barrier inferred, no dummy virtual methods or custom runtime implementation added; image/RTTI/disassembly/baselines stay ignored under build/."]
 deferred_reason = "Release #348 after mapping complete local scope; revisit when base virtual/character and pointed-resource declaration contracts have new evidence. Do not repeat the smaller two-symbol-only attempt or count the wrapper pair as full state recovery."
+
+[[unit]]
+module = "xgcore"
+name = "GE/Surface"
+band = 3
+reason = "Issue #349: untouched prospective exploration candidate in xgcore GE (7 functions, 1469 bytes). 2/7 functions (54/1469 bytes) match 100% exact with v140: GetResource (9) and ReleaseResource (45); Create(const SurfaceCreationDesc&) reaches 95.71% (0x110 vs 0x110 bytes)."
+blockers = ["#267", "Declare GE::Engine (s_instance, virtual slot +0x60 GetDeviceConfig) and D3D11 render-target/depth-stencil view creation helpers for Create(Resource*, int, int)."]
+scope_reviewed = true
+layout_known = true
+scope_notes = "All 7 XG::GE::Surface functions reviewed (0x180102950..0x180102f10). Surface inherits Resource (type 3) and is 0x30 bytes: Resource base (+0x00..+0x27) and SurfaceImpl* m_impl (+0x28). SurfaceImpl is 0x38 bytes: SurfaceCreationDesc desc (+0x00..+0x1b: width, height, ResourceDataFormat, screen_scale, SampleDesc msaa), PlatformSurface* platform (+0x20), Resource* owner (+0x28), int mip_level (+0x30), int array_slice (+0x34)."
+scope_functions = ["0x180102950", "0x1801029f0", "0x180102a40", "0x180102b50", "0x180102ed0", "0x180102ee0", "0x180102f10"]
+class_recovery = "partial"
+recovery_notes = "2/7 listed functions (54/1469 bytes) match 100% exact with verified relocation targets (sub_180102e60 in ReleaseResource): GetResource (9) and ReleaseResource (45). Create(const SurfaceCreationDesc&) is 0x110 vs 0x110 bytes (95.71%), differing only on 3 reordered load/store instructions in the final 0x1c-byte m_impl->desc copy; ctor/dtor/deleting-dtor depend on #267; Create(Resource*, int, int) (778 bytes) awaits D3D11 view/texture wrapper declarations."
+behavior = "Render-target / depth-stencil surface resource: constructor allocates 0x38-byte SurfaceImpl; Create(desc) scales width/height from Engine::s_instance->GetDeviceConfig() when screen_scale > 0 and calls CreatePlatformSurface (sub_1801026b0); GetResource returns m_impl->platform; ReleaseResource destroys m_impl->platform via sub_180102e60 and clears it."
+elapsed_hours = 0.08
+iterations = 3
+deferred_reason = "Land 2/7 exact (54/1469 bytes) plus 95.71% Create(desc) and release #349. Remaining functions depend on #267 and D3D11 resource-view helpers."
+discoveries = ["Claim #349 matched 2/7 functions (54/1469 bytes) across 3 attempts with v140: GetResource (9) and ReleaseResource (45), plus Create(const SurfaceCreationDesc&) at 95.71% (0x110 vs 0x110 bytes, identical through 0xf5). Elapsed is claim-to-verification wall time, not active labor."]
