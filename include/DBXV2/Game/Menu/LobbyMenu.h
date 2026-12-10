@@ -1,5 +1,6 @@
 #pragma once
 #include "Game/Menu/OggyBaseSe.h"
+#include "Game/Menu/LobbyMenuBg.h"
 #include "Job/Helper.h"
 #include <string>
 
@@ -7,13 +8,6 @@ namespace XG { namespace Game { namespace Menu {
 class ButtonGuide;
 // External allocation views. RTTI establishes the actual primary bases;
 // opaque storage bounds come from the owning constructor's allocations.
-class LobbyMenuBg : public OggyBase {
-public:
-    LobbyMenuBg();
-    ~LobbyMenuBg() override;
-private:
-    unsigned char m_unknown1d8[0x18];
-};
 class LobbyMenuHud : public OggyBaseSe {
 public:
     LobbyMenuHud();
@@ -33,7 +27,6 @@ public:
 private:
     unsigned char m_unknown1d8[0xc8];
 };
-static_assert(sizeof(LobbyMenuBg) == 0x1f0, "observed background allocation");
 static_assert(sizeof(LobbyMenuHud) == 0x1f0, "observed HUD allocation");
 static_assert(sizeof(CmnGuideWindow) == 0x250, "observed guide allocation");
 static_assert(sizeof(RecordStatus) == 0x2a0, "observed record allocation");

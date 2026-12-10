@@ -435,3 +435,8 @@ functions = ["0x140651780", "0x1406519b0", "0x140651960", "0x140651948"]
 name = "Game/Menu/LobbyMenu"
 complete = false
 functions = ["0x14057ae00", "0x14057b140", "0x14057b320", "0x14057b360", "0x14057b4f0", "0x140227a70", "0x14057b3c0", "0x14057b3a0"]
+
+[[unit]]
+name = "Game/Menu/LobbyMenuBg"
+complete = true
+functions = ["0x14057d3e0", "0x14057d490", "0x14057d4f0", "0x14057d4e0", "0x14057d570"]

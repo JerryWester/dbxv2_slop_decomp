@@ -25705,9 +25705,9 @@
 0x14057cf00 0x4dc sub_14057cf00 kind=func
 0x14057d3e0 0xa1 ??0LobbyMenuBg@Menu@Game@XG@@QEAA@XZ kind=func  # guess
 0x14057d490 0x46 ??_GLobbyMenuBg@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x14057d4e0 0xc sub_14057d4e0 kind=leaf
-0x14057d4f0 0x76 XG::Game::Menu::LobbyMenuBg::vf09 kind=func  # guess
-0x14057d570 0x9d sub_14057d570 kind=func
+0x14057d4e0 0xc ?PlayEnd@LobbyMenuBg@Menu@Game@XG@@QEAAXXZ kind=leaf
+0x14057d4f0 0x76 ?vf09@LobbyMenuBg@Menu@Game@XG@@UEAAXM@Z kind=func  # guess
+0x14057d570 0x9d ?PlayLabel@LobbyMenuBg@Menu@Game@XG@@QEAAXPEBD@Z kind=func
 0x14057d610 0xa1 ??0LobbyMenuHud@Menu@Game@XG@@QEAA@XZ kind=func  # guess
 0x14057d6c0 0x4f ??_GLobbyMenuHud@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x14057d710 0x13 sub_14057d710 kind=leaf

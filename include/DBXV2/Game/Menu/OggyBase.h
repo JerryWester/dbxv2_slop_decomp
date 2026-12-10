@@ -1,11 +1,34 @@
 #pragma once
 #include "Game/Battle/CharacterFileTable.h"
 #include <list>
+#include <cstddef>
 
 namespace XG {
 namespace Eva { class EmDrawContext; }
 namespace Game {
 namespace Common {
+
+// GUESS: borrowed UI ABI view names. Only the observed string argument and
+// slot37 call are exposed; no complete middleware type or ownership model.
+// Only one argument is observed; no argument-array stride is established.
+struct OggyUiValuePrefix {
+    int type;
+    unsigned char opaque04[0x0c];
+    const char* string;
+    int length;
+};
+struct OggyUiPrefix {
+    struct Interface {
+        void* unknown_slots00[37];
+        void (*invoke)(OggyUiPrefix* self, const char* method, void* result,
+                       int count, const OggyUiValuePrefix* arguments);
+    };
+    const Interface* interface;
+};
+
+static_assert(offsetof(OggyUiValuePrefix, string) == 0x10, "borrowed string offset");
+static_assert(offsetof(OggyUiValuePrefix, length) == 0x18, "borrowed length offset");
+static_assert(offsetof(OggyUiPrefix::Interface, invoke) == 0x128, "observed UI slot37");
 
 // GUESS: method names and opaque job argument type. Slot order and the
 // observed pointer/integer/return ABIs follow the original 12-entry table.
@@ -27,7 +50,9 @@ public:
 
 protected:
     std::list<void*> m_list08;               // +0x008
-    unsigned char m_common_oggy_pad[0x198];  // Required opaque access prefix.
+    unsigned char m_common_oggy_pad18[0x28];
+    OggyUiPrefix* m_ui40;                   // Borrowed dispatch view, +0x040.
+    unsigned char m_common_oggy_pad48[0x168]; // Rest of required prefix.
 };
 }  // namespace Common
 
