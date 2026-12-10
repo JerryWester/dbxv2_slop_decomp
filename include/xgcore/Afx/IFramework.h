@@ -41,7 +41,7 @@ public:
     virtual ~IFramework();
     virtual void vf01() = 0;
     virtual void vf02() = 0;
-    virtual void vf03() = 0;
+    virtual void vf03(void* listener) = 0;
     virtual void vf04() = 0;
     virtual void DoUpdate() = 0;  // [5]
     virtual void vf06() = 0;

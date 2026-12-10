@@ -3536,3 +3536,147 @@ elapsed_hours = 0.05
 iterations = 3
 deferred_reason = "Release #435 with 1/2 exact (??_GNonRealTimeObserver 60B) and functionally complete ~NonRealTimeObserver (91.50%, 841/841B, 44/44 relocations at exact offsets/types, pure edi/rbp/rsi coloring). Do not add artificial register constraints."
 discoveries = ["Claim #435 matched 1/2 functions exact (??_GNonRealTimeObserver 60B) and reached 91.50% (841/841B, 44/44 relocations at exact offsets/types) on ~NonRealTimeObserver in 3 compiles with v141. Inline Clear/Reset helpers on +0x37a0/+0x4110/+0x4130 eliminated the 9-byte size diff, leaving only edi/rbp/rsi register coloring. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/Mob"
+band = 3
+reason = "Issue #436: DBXV2 prospective exploration rank 1210 (band 3, effort 19.86, low confidence; skipping Game/Menu/*, TtlBtlHudResult, TtlLoadVsCore, and Game/Common/OggyBase pending #423). Both actual lifetime functions (~Mob 465B, ??_GMob 60B; 525/525 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1); mislabeled 0x1400c6120 (3-arg combat method) relabeled to sub_1400c6120."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::Battle::Mob lifetime functions reviewed (0x1400bfde0 dtor, 0x1400c0b50 scalar deleting-dtor). 0x1400c6120 was mislabeled as ??_GMob_1400c6120 in symbols.txt (actually a 3-arg combat/hit-check method) and relabeled to sub_1400c6120. Mob inherits MobBase (+0x00 vtable 0x140f6bdd8, XG::Monitor at +0x008), own vtable 0x140f6c078, and owns two XG::Eva::EmRandom (+0x0090/+0x00a0), MobVfxOwner (+0x09e0, deriving IVfxOwner, vtable 0x140f6bf08), and 19 embedded sub-objects/arrays/lists through +0x6678 (including 2x [9] 0x18B arrays at +0x18a0/+0x1978, 2x [14] 0x20B arrays at +0x2358/+0x2518, [3] 0x13b0B array at +0x28d0, and two list members at +0x2840/+0x6678). vf15 (0x1400c7ac0) and remaining Mob methods remain outside this TU."
+scope_functions = ["0x1400bfde0", "0x1400c0b50"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions (525/525 bytes) match 100% exact on attempt 1 with all 35 relocations verified 1-to-1 (vf15 0x1400c7ac0, 2x EmRandom dtor, IVfxOwner dtor, Monitor dtor, 5x eh_vector_destructor_iterator, sub-object dtors, vtables 0x140f6c078/0x140f6bdd8/0x140f6bf08, HeapFree). Remaining Mob methods and sub-object internals remain outside this TU."
+behavior = "Battle Mob destructor: invokes vf15 (0x1400c7ac0) then destroys all embedded sub-objects, arrays, lists, MobVfxOwner, two EmRandom instances, and base MobBase (tail-calling XG::Monitor::~Monitor)."
+elapsed_hours = 0.04
+iterations = 1
+discoveries = ["Claim #436 matched 2/2 functions (525/525 bytes) on attempt 1 with v141: ~Mob (465) and ??_GMob (60), with all 35 relocations verified 1-to-1. Relabeled mislabeled 0x1400c6120 (3-arg method) from ??_GMob_1400c6120 to sub_1400c6120. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/HudCockpit"
+band = 4
+reason = "Issue #437: DBXV2 prospective exploration rank 1215 (band 4, effort 22.08, low confidence; skipping Game/Menu/*, TtlBtlHudResult, TtlLoadVsCore, and Game/Common/OggyBase pending #423). Both functions (~HudCockpit 1160B, ??_GHudCockpit 60B; 1220/1220 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::Battle::HudCockpit functions reviewed (0x1401b3b00 dtor, 0x1401b4090 scalar deleting-dtor). Inherits IHudCockpitBase (+0x00, vtable 0x140f63998), own vtable 0x140f861e8, holds CharacterFileTable (+0x00008) and 71 embedded HUD widget/array sub-objects through +0x27ce0 (total ~0x27d00 bytes, including 9 array members destroyed via eh_vector_destructor_iterator). Updated IFramework::vf03(void* listener) signature in include/xgcore/Afx/IFramework.h based on direct call-site evidence (0 regressions across xgcore/render_pass_x64/DBXV2). Finalize (sub_1401bb160) and remaining HUD methods remain outside this TU."
+scope_functions = ["0x1401b3b00", "0x1401b4090"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions (1220/1220 bytes) match 100% exact on attempt 1 with all 87 relocations (74 unique symbol pairs) verified 1-to-1 (Finalize sub_1401bb160, IFramework::GetInstance + vf03, CharacterFileTable dtor, 68 HUD sub-object dtors, 9x eh_vector_destructor_iterator, vtables 0x140f861e8/0x140f63998, HeapFree). Remaining HUD methods and inner widget layouts remain outside this TU."
+behavior = "Battle HUD cockpit destructor: calls Finalize (sub_1401bb160), unregisters itself from XG::Afx::IFramework::GetInstance() via virtual slot 3, then destroys all 72 embedded HUD sub-objects/arrays in reverse order down to CharacterFileTable (+0x00008) and restores base vtable 0x140f63998."
+elapsed_hours = 0.04
+iterations = 1
+discoveries = ["Claim #437 matched 2/2 functions (1220/1220 bytes) on attempt 1 with v141: ~HudCockpit (1160) and ??_GHudCockpit (60), with all 87 relocations verified 1-to-1. Updated IFramework::vf03(void* listener) in include/xgcore/Afx/IFramework.h with zero regressions. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/NeQuestCast"
+band = 4
+reason = "Issue #438: DBXV2 prospective exploration rank 1216 (band 4, effort 23.55, low confidence; skipping Game/Menu/*, TtlBtlHudResult, TtlLoadVsCore, and Game/Common/OggyBase pending #423). Both functions (~NeQuestCast 1286B, ??_GNeQuestCast 60B; 1346/1346 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::Battle::NeQuestCast functions reviewed (0x140209410 dtor, 0x1402099c0 scalar deleting-dtor). Multiple inheritance: NeQuestCastBase (+0x00, vtable 0x140f6bdd8, XG::Monitor at +0x08, 0x40B) and XG::Singleton<NeQuestCast> (+0x40, vtable 0x140f8c6f8, static instance 0x1415819f8). Own vtables 0x140f8c708 (+0x00) and 0x140f8c780 (+0x40). Holds 9 std::vector members (+0x048..+0x108 with element sizes 0x88, 0x30x2, 0x38x3, 0x34, 0x3c, 0x34) and 8 0x38-byte sub-objects (+0x120..+0x2a8, dtor sub_140209920). Remaining methods and concrete vector element types remain outside this TU."
+scope_functions = ["0x140209410", "0x1402099c0"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions (1346/1346 bytes) match 100% exact on attempt 1 with all 41 relocations verified 1-to-1 (4 vtables, Singleton::instance, 9 std::vector dtors sub_140209180/200/280/310/390, 8x sub_140209920, 8x HeapFree + invalid_parameter, Monitor dtor). Remaining NeQuestCast methods and element fields remain outside this TU."
+behavior = "Battle quest cast singleton destructor: swaps the first 8 std::vector members (+0x048..+0x0f0) with empty temporaries to release their heap capacity, destroys the 8 sub-objects (+0x2a8 down to +0x120) and all 9 vectors, clears XG::Singleton<NeQuestCast> static instance pointer, and tail-calls XG::Monitor::~Monitor on the base class."
+elapsed_hours = 0.03
+iterations = 1
+discoveries = ["Claim #438 matched 2/2 functions (1346/1346 bytes) on attempt 1 with v141: ~NeQuestCast (1286) and ??_GNeQuestCast (60), with all 41 relocations verified 1-to-1. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/MatchingLobby/CMain"
+band = 4
+reason = "Issue #440: DBXV2 prospective exploration rank 1218 (band 4, effort 28.25, low confidence; skipping Game/Menu/*, TtlBtlHudResult, TtlLoadVsCore, and Game/Common/OggyBase pending #423). Both functions (~CMain 1687B, ??_GCMain 60B; 1747/1747 bytes) match 100% exact in 2 compiles with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::MatchingLobby::CMain functions reviewed (0x140455c80 dtor, 0x140456380 scalar deleting-dtor). Multiple inheritance: CMainBase1 (+0x00, 0x40B, vtable 0x141098618, deriving CMainBase0 with out-of-line dtor sub_1404115c0) and CMainBase2 (+0x40, vtable 0x141098650, dtor sub_140447f90). Own vtables 0x141098630 (+0x00) and 0x141098650 (+0x40). Holds m_initialized (+0x48), owned polymorphic pointer m_obj50 (+0x50), and GrassActionResourceLoader (+0x58, Finalize sub_1402c6b00, dtor 0x1402c6910). Added exported non-virtual Scene::Finalize() declaration to include/render_pass_x64/Game/Common/Scene.h (0 regressions). Remaining CMain methods and individual lobby singleton types remain outside this TU."
+scope_functions = ["0x140455c80", "0x140456380"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions (1747/1747 bytes) match 100% exact in 2 compiles with all 120 relocations (58 unique symbol pairs) verified 1-to-1 (Scene::GetInstancePtr()->Finalize(), 46 singleton delete+null sequences, GrassActionResourceLoader Finalize/dtor, base dtors sub_140447f90/sub_1404115c0, vtables, HeapFree). Remaining CMain methods remain outside this TU."
+behavior = "Matching lobby main controller destructor: if m_initialized (+0x48) is nonzero, finalizes lobby managers (creating lazily if null), deletes 8 singletons, finalizes g_14157f5b8 and XG::Game::Common::Scene, and clears m_initialized; then unconditionally deletes and nulls 38 global lobby singletons, calls sub_1403c73c0, finalizes g_14158b2d8 if non-null, finalizes GrassActionResourceLoader (+0x58), deletes m_obj50 (+0x50), and destroys GrassActionResourceLoader, CMainBase2, and CMainBase1/CMainBase0."
+elapsed_hours = 0.05
+iterations = 2
+discoveries = ["Claim #440 matched 2/2 functions (1747/1747 bytes) in 2 compiles with v141: ~CMain (1687) and ??_GCMain (60), with all 120 relocations verified 1-to-1. Attempt 1 hit 97.77% (2B diff on CMainBase1 tail-call); splitting CMainBase0 with out-of-line dtor hit 100.00%. Added exported Scene::Finalize() to Scene.h with zero regressions. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Lobby/CMain"
+band = 4
+reason = "Issue #441: DBXV2 prospective exploration rank 1219 (band 4, effort 31.64, low confidence; skipping Game/Menu/*, TtlBtlHudResult, TtlLoadVsCore, and Game/Common/OggyBase pending #423). Both functions (~CMain 1976B, ??_GCMain 60B; 2036/2036 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::Lobby::CMain functions reviewed (0x1403f29b0 dtor, 0x1403f31d0 scalar deleting-dtor). Direct twin of MatchingLobby::CMain (#440): multiple inheritance LobbyMainBase1 (+0x00, 0x40B, vtable 0x1410892c0, deriving CMainBase0 with out-of-line dtor sub_1404115c0) and LobbyMainBase2 (+0x40, vtable 0x1410892f8, dtor sub_1403c2a20). Own vtables 0x1410892d8 (+0x00) and 0x1410892f8 (+0x40). Holds m_initialized (+0x48), m_unk50 (+0x50), owned polymorphic pointer m_obj58 (+0x58), and GrassActionResourceLoader (+0x60). Remaining CMain methods and individual lobby singleton types remain outside this TU."
+scope_functions = ["0x1403f29b0", "0x1403f31d0"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions (2036/2036 bytes) match 100% exact on attempt 1 with all 137 relocations (65 unique symbol pairs) verified 1-to-1 (Scene::GetInstancePtr()->Finalize(), 56 singleton delete+null sequences, LobbyService::vf03(m_unk50), GrassActionResourceLoader Finalize/dtor, base dtors sub_1403c2a20/sub_1404115c0, vtables, HeapFree). Remaining CMain methods remain outside this TU."
+behavior = "Conton City lobby main controller destructor: if m_initialized (+0x48) is nonzero, finalizes lobby managers (creating lazily if null), deletes 10 singletons, finalizes g_14157f5b8 and XG::Game::Common::Scene, and clears m_initialized; then unconditionally deletes and nulls 46 global lobby singletons, calls sub_1403c73c0, finalizes g_141588778 if non-null, finalizes GrassActionResourceLoader (+0x60), calls GetLobbyService()->vf03(m_unk50), deletes m_obj58 (+0x58), and destroys GrassActionResourceLoader, LobbyMainBase2, and LobbyMainBase1/CMainBase0."
+elapsed_hours = 0.03
+iterations = 1
+discoveries = ["Claim #441 matched 2/2 functions (2036/2036 bytes) on attempt 1 with v141: ~CMain (1976) and ??_GCMain (60), with all 137 relocations verified 1-to-1, directly reusing MatchingLobby/CMain (#440) base and GrassActionResourceLoader declarations. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Menu/Main"
+band = 3
+reason = "Issue #442: DBXV2 prospective exploration rank 1181 (band 3, effort 14.85, low confidence; independent of OggyBaseSe/#423). Both functions (~Main 543B, ??_GMain 60B; 603/603 bytes) match 100% exact with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::Menu::Main functions reviewed (0x140668000 dtor, 0x1406683b0 scalar deleting-dtor). Independent of OggyBaseSe: polymorphic-first MI inheriting MenuListenerList (+0x008, Remove sub_140153c00, Clear sub_140153b80, list dtor sub_140046b10) and XG::Singleton<Main> (+0x000, vtable 0x1410e1718, static instance 0x1415681d0). Own vtable 0x1410e1728. Holds m_unk2c (+0x02c), CharacterFileTable (+0x188, +0x638), SceneResourceManager (+0x1a8, dtor 0x1402a9c10), std::vector<MenuSub5B0*> (+0x5b0, extern template _Tidy -> 0x14003e8b0), owned pointers (+0x5e0, +0x5e8, +0x630), listener pointers (+0x5f0, +0x5f8), ref-counted interfaces (+0x658, +0x660), and XG::Monitor (+0x670). Remaining Main methods remain outside this TU."
+scope_functions = ["0x140668000", "0x1406683b0"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions (603/603 bytes) match 100% exact with all 23 relocations verified 1-to-1 (2x CharacterFileTable dtor, ReleaseCharacterFiles, SceneResourceManager dtor, std::vector::_Tidy 0x14003e8b0, Singleton::instance + vtable, MenuListenerList Remove/Clear/dtor, CleanupBootAndCamera, Monitor dtor, sub-object dtors, HeapFree). Remaining Main methods remain outside this TU."
+behavior = "Menu system singleton destructor: deletes m_sub5e0 (+0x5e0), removes listeners +0x5f0/+0x5f8 from MenuListenerList, finalizes/clears m_unk2c/deletes m_obj5e8 (+0x5e8), deletes all elements in m_vec5b0 (+0x5b0) and clears it, calls CleanupBootAndCamera (0x140668790), releases +0x660/+0x658, releases CharacterFileTable (+0x638), deletes m_sub630 (+0x630), and destroys Monitor, CharacterFileTable (+0x638), m_vec5b0, SceneResourceManager, CharacterFileTable (+0x188), XG::Singleton<Main>, and MenuListenerList."
+elapsed_hours = 0.05
+iterations = 4
+discoveries = ["Claim #442 matched 2/2 functions (603/603 bytes) in 4 compiles with v141: ~Main (543) and ??_GMain (60), with all 23 relocations verified 1-to-1. Using real std::vector<MenuSub5B0*> with extern template _Tidy() (same pattern as IkCharacter #365) and m_vec5b0.size() > i hit 100.00%. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Menu/RoomControl"
+band = 3
+reason = "Issue #443: DBXV2 prospective exploration rank 1186 (band 3, effort 15.62, low confidence; independent of OggyBaseSe/#423). Both functions (~RoomControl 609B, ??_GRoomControl 60B; 669/669 bytes) match 100% exact in 2 compiles with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::Menu::RoomControl functions reviewed (0x1405cffa0 dtor, 0x1405d02c0 scalar deleting-dtor). Independent of OggyBaseSe: inherits RoomControlBase1 (+0x00, 0x48B, vtable 0x1410cae60, deriving RoomControlBase0 with out-of-line dtor sub_1402a8f90). Own vtable 0x1410cae78. Holds MenuListenerList (+0x048), RoomUI (+0x060, dtor 0x1405dd7b0), CRoomUI (+0x3e0, dtor 0x140462530), sub-objects/arrays (+0x690, +0x6d0, +0x7a0[6], +0x8d8, +0x8f0, +0x910, +0x988), XG::Monitor (+0x960), 6 owned polymorphic pointers (+0x780, +0x788, +0x958, +0x9d0, +0x9f0, +0x9f8), and state fields through +0xa28. Remaining RoomControl methods remain outside this TU."
+scope_functions = ["0x1405cffa0", "0x1405d02c0"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions (669/669 bytes) match 100% exact in 2 compiles with all 26 relocations verified 1-to-1 (RoomUI/CRoomUI dtors, MenuListenerList Clear/dtor, Monitor dtor, eh_vector_destructor_iterator, Finalize sub_1405d07c0, sub_140363bf0, sub_140364350, sub_140656490, sub_140668700, base dtor sub_1402a8f90, vtables, HeapFree). Remaining RoomControl methods remain outside this TU."
+behavior = "Menu room control destructor: clears MenuListenerList (+0x048), zeros +0xa18..+0xa28, resets +0x9c4..+0x9cc and notifies m_obj788 if m_flag9c0 is set, calls Finalize (sub_1405d07c0), deletes m_obj958 and notifies g_1415681d0, deletes m_obj9d0 and resets +0x9d8..+0x9ec, releases +0xa08 via sub_140363bf0, notifies g_1415681f0(0x20) if m_flag_a00 is set, deletes +0x780/+0x788/+0x9f0/+0x9f8, and destroys embedded sub-objects, Monitor, RoomUI, CRoomUI, MenuListenerList, and base class."
+elapsed_hours = 0.04
+iterations = 2
+discoveries = ["Claim #443 matched 2/2 functions (669/669 bytes) in 2 compiles with v141: ~RoomControl (609) and ??_GRoomControl (60), with all 26 relocations verified 1-to-1. Attempt 1 hit 98.63% (2-line rax vs rsi diff on m_unk9c4); replacing memset with 3 int assignments hit 100.00%. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Menu/StaffRoll"
+band = 3
+reason = "Issue #444: DBXV2 prospective exploration rank 1175 (band 3, effort 14.21, low confidence; independent of OggyBaseSe/#423). Both functions (~StaffRoll 489B, ??_GStaffRoll 60B; 549/549 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::Menu::StaffRoll functions reviewed (0x140686920 dtor, 0x140686b10 scalar deleting-dtor). Root class (own vtable 0x1410e60e0, independent of OggyBaseSe). Holds MenuListenerList (+0x0010), CharacterFileTable (+0x0040), StaffRollItemD0[30] (+0x0070..+0x18d0, 0xd0B each, dtor sub_140686900), ref-counted/owned pointers (+0x1928/+0x1930/+0x1b58..+0x1b80), StaffSub1960 (+0x1960, dtor sub_1402ca640), and XG::Game::Common::SamplerManager (+0x1b88). Remaining StaffRoll methods remain outside this TU."
+scope_functions = ["0x140686920", "0x140686b10"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions (549/549 bytes) match 100% exact on attempt 1 with all 20 relocations verified 1-to-1 (SamplerManager Finalize/dtor, CharacterFileTable ReleaseCharacterFiles/dtor, MenuListenerList Clear/dtor, eh_vector_destructor_iterator, sub_1402ca640/2cb4b0/2cc1a0/2cc2d0/2ccd60/364060/364350/686900, vtable 0x1410e60e0, HeapFree). Remaining StaffRoll methods remain outside this TU."
+behavior = "Credits staff roll destructor: notifies g_1415681f0(0x281), finalizes SamplerManager (+0x1b88), clears MenuListenerList (+0x0010), releases CharacterFileTable (+0x0040), releases/deletes 8 interface/object pointers (+0x1928..+0x1b80), shuts down StaffSub1960 (+0x1960) and global staff services, and destroys SamplerManager, StaffSub1960, 30-item array, CharacterFileTable, and MenuListenerList."
+elapsed_hours = 0.03
+iterations = 1
+discoveries = ["Claim #444 matched 2/2 functions (549/549 bytes) on attempt 1 with v141: ~StaffRoll (489) and ??_GStaffRoll (60), with all 20 relocations verified 1-to-1. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Menu/StaffRoll_FS"
+band = 3
+reason = "Issue #445: DBXV2 prospective exploration rank 1178 (band 3, effort 14.37, low confidence; direct twin of StaffRoll #444, independent of OggyBaseSe/#423). Both functions (~StaffRoll_FS 502B, ??_GStaffRoll_FS 60B; 562/562 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::Menu::StaffRoll_FS functions reviewed (0x140689920 dtor, 0x140689b20 scalar deleting-dtor). Direct twin of StaffRoll (#444): root class (own vtable 0x1410e62b0, independent of OggyBaseSe) with identical member layout through SamplerManager (+0x1b88), differing only in using ID 0x289 instead of 0x281 and an extra StaffCleanup364060(0x289, 0) call. Remaining StaffRoll_FS methods remain outside this TU."
+scope_functions = ["0x140689920", "0x140689b20"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions (562/562 bytes) match 100% exact on attempt 1 with all 21 relocations verified 1-to-1 (identical to StaffRoll #444 plus second sub_140364060 call and vtable 0x1410e62b0). Remaining StaffRoll_FS methods remain outside this TU."
+behavior = "Future Saga credits staff roll destructor: identical teardown sequence to StaffRoll (#444) using ID 0x289 instead of 0x281 and an additional StaffCleanup364060(0x289, 0) call."
+elapsed_hours = 0.03
+iterations = 1
+discoveries = ["Claim #445 matched 2/2 functions (562/562 bytes) on attempt 1 with v141: ~StaffRoll_FS (502) and ??_GStaffRoll_FS (60), with all 21 relocations verified 1-to-1, directly reusing StaffRoll (#444) types. Elapsed is claim-to-verification wall time, not active labor."]

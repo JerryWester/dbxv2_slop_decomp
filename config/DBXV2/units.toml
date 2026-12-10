@@ -340,3 +340,48 @@ functions = ["0x14018c0d0", "0x14018c3d0"]
 [[unit]]
 name = "Game/Agent/Client/NonRealTimeObserver"
 functions = ["0x1406fc9d0", "0x1406fcd70"]
+
+[[unit]]
+name = "Game/Battle/Mob"
+complete = true
+functions = ["0x1400bfde0", "0x1400c0b50"]
+
+[[unit]]
+name = "Game/Battle/HudCockpit"
+complete = true
+functions = ["0x1401b3b00", "0x1401b4090"]
+
+[[unit]]
+name = "Game/Battle/NeQuestCast"
+complete = true
+functions = ["0x140209410", "0x1402099c0"]
+
+[[unit]]
+name = "Game/MatchingLobby/CMain"
+complete = true
+functions = ["0x140455c80", "0x140456380"]
+
+[[unit]]
+name = "Game/Lobby/CMain"
+complete = true
+functions = ["0x1403f29b0", "0x1403f31d0"]
+
+[[unit]]
+name = "Game/Menu/Main"
+complete = true
+functions = ["0x140668000", "0x1406683b0"]
+
+[[unit]]
+name = "Game/Menu/RoomControl"
+complete = true
+functions = ["0x1405cffa0", "0x1405d02c0"]
+
+[[unit]]
+name = "Game/Menu/StaffRoll"
+complete = true
+functions = ["0x140686920", "0x140686b10"]
+
+[[unit]]
+name = "Game/Menu/StaffRoll_FS"
+complete = true
+functions = ["0x140689920", "0x140689b20"]

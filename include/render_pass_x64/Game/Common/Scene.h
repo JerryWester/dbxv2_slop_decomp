@@ -97,6 +97,7 @@ public:
 
     void Initialize(const InitConfig& config);
     void Initialize();
+    void Finalize();
     void Start();
     void ReleaseResource();
     void Render(Eva::EmDrawContext* context, unsigned int pass);

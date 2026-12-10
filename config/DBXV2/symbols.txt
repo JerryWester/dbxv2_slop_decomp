@@ -3369,7 +3369,7 @@
 0x1400c4b5f 0x3a frag_1400c4b5f kind=frag
 0x1400c4ba0 0x46 sub_1400c4ba0 kind=func
 0x1400c4bf0 0x1528 XG::Game::Battle::Mob::vf57 kind=func  # guess
-0x1400c6120 0x325 ??_GMob@Battle@Game@XG@@UEAAPEAXI@Z_1400c6120 kind=func  # medium
+0x1400c6120 0x325 sub_1400c6120 kind=func  # relabeled from mislabeled ??_GMob_1400c6120 (#436; 3-arg method)
 0x1400c6480 0x25 sub_1400c6480 kind=func
 0x1400c64a5 0x134 frag_1400c64a5 kind=frag
 0x1400c65d9 0x10 frag_1400c65d9 kind=frag
