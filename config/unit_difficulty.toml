@@ -2608,3 +2608,21 @@ elapsed_hours = 0.03
 iterations = 1
 deferred_reason = "Land 5/7 exact (92/335 bytes) and release #375. Remaining 2 functions (deleting-dtor and Instantiate) depend on #267 (XG::g_heap.Alloc/Free dropped-this ABI)."
 discoveries = ["Claim #375 matched 5/7 functions (92/335 bytes) on attempt 1 with v140: Uninstantiate (18), ~IEmZip (11), IEmZip (14), IsComplete (25), and IsError (24). Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "xgcore"
+name = "Eva/IEmMovie"
+band = 2
+reason = "Issue #376: xgcore prospective exploration candidate (band 2, effort 11.55, 6 functions, 346 bytes). 4/6 functions (37/346 bytes) match 100% exact on attempt 1 with v140: GetPlayerNum (6), ~IEmMovie (11), Create (6), and IEmMovie (14). Deleting destructor (0x180096be0) depends on #267; GetInstance (0x1800ba020) constructs a magic-static derived EmMovieImpl (TLS SECREL gap + opaque derived layout)."
+blockers = ["#267", "Opaque derived EmMovieImpl layout and TLS _Init_thread_epoch SECREL relocation for GetInstance (0x1800ba020)."]
+scope_reviewed = true
+layout_known = true
+scope_notes = "All 6 XG::Eva::IEmMovie functions reviewed (0x1800389f0 GetPlayerNum, 0x180096bb0 ~IEmMovie, 0x180096bc0 Create, 0x180096bd0 IEmMovie, 0x180096be0 deleting-dtor, 0x1800ba020 GetInstance). IEmMovie is an 8-byte abstract interface base class (vptr only, 6 virtual slots: [0] ~IEmMovie, [1..2] pure virtual, [3] returns nullptr, [4] GetPlayerNum returning 1, [5] Create returning ErrorCode(-2))."
+scope_functions = ["0x1800389f0", "0x180096bb0", "0x180096bc0", "0x180096bd0", "0x180096be0", "0x1800ba020"]
+class_recovery = "partial"
+recovery_notes = "4/6 listed functions (37/346 bytes) match 100% exact with verified relocation targets (??_7IEmMovie@Eva@XG@@6B@): GetPlayerNum (6), ~IEmMovie (11), Create (6), IEmMovie (14). Deleting destructor depends on #267; GetInstance constructs a magic-static derived EmMovieImpl with unrecovered member layout. Virtual slots 1..3 remain unnamed."
+behavior = "Abstract movie playback interface: default GetPlayerNum returns 1, default Create returns ErrorCode(-2), and GetInstance returns a magic-static concrete movie singleton."
+elapsed_hours = 0.03
+iterations = 1
+deferred_reason = "Land 4/6 exact (37/346 bytes) and release #376. Remaining 2 functions: deleting-dtor (#267) and magic-static GetInstance (TLS SECREL + opaque derived EmMovieImpl layout)."
+discoveries = ["Claim #376 matched 4/6 functions (37/346 bytes) on attempt 1 with v140: GetPlayerNum (6), ~IEmMovie (11), Create (6), and IEmMovie (14). Elapsed is claim-to-verification wall time, not active labor."]
