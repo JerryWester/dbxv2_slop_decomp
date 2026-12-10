@@ -23813,9 +23813,10 @@
 0x1404ff840 0x1c4 ??1EditComment@Menu@Game@XG@@UEAA@XZ kind=func  # medium
 0x1404ffa10 0x26 sub_1404ffa10 kind=func
 0x1404ffa40 0x3c ??_GEditComment@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1404ffaa0 0x4a XG::Game::Menu::EditComment::vf11 kind=func  # guess
+0x1404ffa80 0x17 ?vf17@EditComment@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=leaf  # EditComment table slot17; #459
+0x1404ffaa0 0x4a ?vf11@EditComment@Menu@Game@XG@@UEAAXPEAVEmDrawContext@Eva@4@@Z kind=func  # guess
 0x1404ffaf0 0x2d0 sub_1404ffaf0 kind=func
-0x1404ffdc0 0x63 XG::Game::Menu::EditComment::vf09 kind=func  # guess
+0x1404ffdc0 0x63 ?vf09@EditComment@Menu@Game@XG@@UEAAXM@Z kind=func  # guess
 0x1404ffe23 0x46 frag_1404ffe23 kind=frag
 0x1404ffe69 0x203 frag_1404ffe69 kind=frag
 0x14050006c 0x2c6 frag_14050006c kind=frag

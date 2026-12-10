@@ -420,3 +420,8 @@ functions = ["0x14088e7b0", "0x14088e950"]
 name = "Game/Menu/DArtBookMenu"
 complete = true
 functions = ["0x1404eae50", "0x1404eb060", "0x1404eb010", "0x1404eb004"]
+
+[[unit]]
+name = "Game/Menu/EditComment"
+complete = true
+functions = ["0x1404ff840", "0x1404ffa40"]
