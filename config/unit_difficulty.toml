@@ -3662,3 +3662,19 @@ behavior = "Credits staff roll destructor: notifies g_1415681f0(0x281), finalize
 elapsed_hours = 0.03
 iterations = 1
 discoveries = ["Claim #444 matched 2/2 functions (549/549 bytes) on attempt 1 with v141: ~StaffRoll (489) and ??_GStaffRoll (60), with all 20 relocations verified 1-to-1. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Menu/StaffRoll_FS"
+band = 3
+reason = "Issue #445: DBXV2 prospective exploration rank 1178 (band 3, effort 14.37, low confidence; direct twin of StaffRoll #444, independent of OggyBaseSe/#423). Both functions (~StaffRoll_FS 502B, ??_GStaffRoll_FS 60B; 562/562 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::Menu::StaffRoll_FS functions reviewed (0x140689920 dtor, 0x140689b20 scalar deleting-dtor). Direct twin of StaffRoll (#444): root class (own vtable 0x1410e62b0, independent of OggyBaseSe) with identical member layout through SamplerManager (+0x1b88), differing only in using ID 0x289 instead of 0x281 and an extra StaffCleanup364060(0x289, 0) call. Remaining StaffRoll_FS methods remain outside this TU."
+scope_functions = ["0x140689920", "0x140689b20"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions (562/562 bytes) match 100% exact on attempt 1 with all 21 relocations verified 1-to-1 (identical to StaffRoll #444 plus second sub_140364060 call and vtable 0x1410e62b0). Remaining StaffRoll_FS methods remain outside this TU."
+behavior = "Future Saga credits staff roll destructor: identical teardown sequence to StaffRoll (#444) using ID 0x289 instead of 0x281 and an additional StaffCleanup364060(0x289, 0) call."
+elapsed_hours = 0.03
+iterations = 1
+discoveries = ["Claim #445 matched 2/2 functions (562/562 bytes) on attempt 1 with v141: ~StaffRoll_FS (502) and ??_GStaffRoll_FS (60), with all 21 relocations verified 1-to-1, directly reusing StaffRoll (#444) types. Elapsed is claim-to-verification wall time, not active labor."]
