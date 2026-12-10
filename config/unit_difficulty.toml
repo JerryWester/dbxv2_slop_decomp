@@ -4057,3 +4057,19 @@ elapsed_hours = 0.03
 iterations = 0
 deferred_reason = "Release #446 on triage: blocked on active #475 (Game/Menu/Load) parent declaration. Reclaim once Menu::Load lands."
 discoveries = ["Claim #446 read-only triage (0 compiles): confirmed LoadVs shares the Menu::Load parent (sub_140667930) currently being implemented in #475. Recorded blocker and released cleanly."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Menu/PartnerCustomize"
+band = 3
+reason = "Issue #476: DBXV2 prospective exploration rank 1165 (band 3, effort 16.57, low confidence). Both listed destructor functions match 100% exact (2/2, 731/731 bytes, 20/20 relocations verified) in 4 compiles."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Reviewed 0x140646b90 (~PartnerCustomize, 671B) and 0x140646e90 (??_GPartnerCustomize, 60B). Inherits OggyBaseSe (+0x00..+0x1f0) and Common::Procedure::Single<PartnerCustomize> (+0x1f0..+0x238). Derived members: heap buffers at +0x240/+0x248/+0x260/+0x268, polymorphic pointers at +0x278/+0x298..+0x2d8/+0x2f0, embedded sub-object PartnerSub280 at +0x280 (0x18B, dtor 0x1400577f0), PartnerSub2F8* at +0x2f8 (Finalize sub_1408614a0 + dtor sub_14085f750), and int m_unk308 at +0x308."
+scope_functions = ["0x140646b90", "0x140646e90"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions exact (731/731 bytes, 20/20 relocations verified). Full constructor, virtual methods, and exact types of the polymorphic sub-objects remain outside this TU's scope."
+behavior = "Frees four heap buffers (+0x268/+0x260/+0x248/+0x240), finalizes and deletes m_sub2f8 (+0x2f8) in two sequential null-checked statements, deletes 11 polymorphic pointers (+0x2d8..+0x298, +0x278, +0x2f0), calls Finalize() (sub_14064b280), invokes g_partner_sys_8230->Func17AB80(m_unk308) and Func7D760(0), calls Common::OggyBase::vf04(), destroys m_sub280, SingleBase, and tail-calls ~OggyBaseSe."
+elapsed_hours = 0.08
+iterations = 4
+discoveries = ["Claim #476 (4 compiles): 2/2 exact (731/731 bytes, 20/20 relocations verified at exact offsets, types, and targets).", "Using two sequential null-checks for m_sub2f8 (if (m_sub2f8) m_sub2f8->Finalize(); if (m_sub2f8) { delete m_sub2f8; m_sub2f8 = nullptr; }) reproduced the exact mov rbx, [rdi+0x2f8] / test rbx, rbx / mov rcx, rbx register allocation before Finalize(), closing the final 3-byte diff (0x29c -> 0x29f)."]
