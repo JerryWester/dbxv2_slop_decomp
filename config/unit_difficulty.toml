@@ -2113,3 +2113,21 @@ elapsed_hours = 0.024
 iterations = 0
 discoveries = ["Claim #344 covers initial untouched scope triage only, approximately 1.4 minutes of claim-to-handoff wall time and zero compile/compare attempts; not cumulative labor. Saved 2930 exact source bodies/full relocation identities and 179 source objects locally before analysis.", "Boundary classification identifies 0x140041a50 as string cleanup and 0x14053e5d0/0x1400b7880 as vector cleanup with 40-/12-byte allocation strides. They are runtime/container internals: no replacement bodies, new symbols or field types were introduced. 0x140770fc0 only installs MatchConditions vptr; RTTI, not the anonymous symbol name, identifies its owning class.", "The 698-byte reset-like routine writes numerous state fields and invokes additional unknown game boundaries plus standard-library cleanup. A plausible padding/opaque-element representation is not sufficient evidence for the complete source member and lifetime contracts. Record the concrete prerequisites rather than fabricate a matching class or repeat syntax probes. All image/disassembly/baseline artifacts remain ignored under build/."]
 deferred_reason = "Release #344 after scope triage; reclaim when element declarations and MatchConditions/reset contracts have new evidence. No compiler limitation inferred and no source work landed."
+
+[[unit]]
+module = "xgcore"
+name = "GE/BasicShader"
+band = 3
+reason = "Issue #343: untouched prospective exploration candidate in xgcore GE (9 functions, 2059 bytes). 7/9 functions (1685/2059 bytes) match 100% exact with v140: GetInputLayout, GetVertexShader, GetPixelShader, GetComputeShader, copy ctor, copy assign, and default ctor (1096 bytes)."
+blockers = ["#267"]
+scope_reviewed = true
+layout_known = true
+scope_notes = "All 9 XG::GE::BasicShader functions reviewed (0x180095ee0..0x1800f3500). BasicShader inherits ShaderResource (4 virtual slots: ~ShaderResource, GetInputLayout, GetVertexShader, GetPixelShader) and is 0x1a8 bytes: vptr (+0x00), InputLayout* m_input_layouts[13] (+0x08), VertexShader* m_vertex_shaders[13] (+0x70), PixelShader* m_pixel_shaders[13] (+0xd8), and ComputeShader* m_compute_shaders[13] (+0x140). InputElement is 0x14 bytes and InputLayoutCreationDesc is 0x20 bytes."
+scope_functions = ["0x180095ee0", "0x180095f00", "0x180095f20", "0x180095f40", "0x180095f60", "0x1800960d0", "0x180096170", "0x1800f30b0", "0x1800f3500"]
+class_recovery = "partial"
+recovery_notes = "7/9 listed functions (1685/2059 bytes) match 100% exact with all 19 constructor relocations and copy-ctor vtable relocation verified: GetInputLayout (17), GetVertexShader (17), GetPixelShader (20), GetComputeShader (20), copy ctor (366), copy assign (149), and default ctor (1096). ??_GBasicShader depends on #267; ~BasicShader (0xff vs 0xf9, 69.84%) matches all 4 release loops with only induction-pointer centering (+0x08 vs +0x70) and home-space save-slot offset differing."
+behavior = "Built-in GE shader table holding 13 indexed slots of InputLayout*, VertexShader*, PixelShader*, and ComputeShader*: default constructor creates vertex/pixel/compute shaders from static bytecode tables and builds 9 input layouts from 5 element templates; getters perform bounds-checked [0..12] lookup; destructor decrements refcounts and releases all non-null resources via ResourceManager."
+elapsed_hours = 0.08
+iterations = 6
+deferred_reason = "Land 7/9 exact (1685/2059 bytes) and release #343. ??_GBasicShader depends on #267; ~BasicShader differs only on loop induction pointer centering (+0x08 vs +0x70) and save-slot offset."
+discoveries = ["Claim #343 matched 7/9 functions (1685/2059 bytes) across 6 attempts with v140, including the 1096-byte default constructor BasicShader::BasicShader() (0x448 vs 0x448 bytes). Elapsed is claim-to-verification wall time, not active labor.", "Matching BasicShader() required signed int i against sizeof(table)/sizeof(table[0]) (emitting unsigned jb with movsxd index) in the first three shader loops, and size_t i in the fourth InputLayout loop (emitting countdown sub r14, 1)."]
