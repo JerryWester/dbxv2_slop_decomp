@@ -2662,3 +2662,21 @@ elapsed_hours = 0.06
 iterations = 2
 deferred_reason = "Land 3/9 exact (51/4072 bytes) plus full directory-helper reconstructions and release #378. Remaining: deleting-dtor (#267), LTCG std::string move-assign EH diff in the 3 dir helpers, and Read/Write XML serialization."
 discoveries = ["Claim #378 matched 3/9 functions (51/4072 bytes) with v140: ProfileStream(Profile&), ~ProfileStream(), and ProfileStream(const ProfileStream&). Reconstructed GetBootDir, GetCurrentDir, and GetAppLocalDir (Win32 APIs + sub_1800cedf0 UTF-16->UTF-8) where every Win32 call and stack layout agrees, differing only on LTCG noexcept/dead-store elimination of std::string::_Tidy after move-assignment (sub_1800255a0). Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "xgcore"
+name = "Eva/IEmFileHandle"
+band = 4
+reason = "Issue #379: xgcore prospective exploration candidate (band 4, effort 26.10, 4 functions), companion to Eva/IEmFile (#341). Fixed ??1IEmFileHandle size in config/xgcore/symbols.txt from 0x22 to 0xb (0x22 ran past int3 padding into a separate function at 0x180021640). 2/4 functions (25/1593 bytes) match 100% exact on attempt 1 with v140: ~IEmFileHandle (11) and IEmFileHandle (14). Remaining deleting-dtor (0x1800215b0) and Open factory (0x1800243b0, 1445B) depend on #267."
+blockers = ["#267", "Open (0x1800243b0, 1445B) allocates derived Win32/pack file handles via XG_NEW (#267) and requires concrete derived handle types."]
+scope_reviewed = true
+layout_known = true
+scope_notes = "All 4 XG::Eva::IEmFileHandle functions reviewed (0x1800215b0 deleting-dtor, 0x180021630 ~IEmFileHandle, 0x1800243b0 Open, 0x1800260f0 IEmFileHandle). IEmFileHandle is an 8-byte abstract interface base class (vptr only) already declared in include/xgcore/Eva/IEmFile.h. Corrected 0x180021630 size in symbols.txt from 0x22 to 0xb."
+scope_functions = ["0x1800215b0", "0x180021630", "0x1800243b0", "0x1800260f0"]
+class_recovery = "partial"
+recovery_notes = "2/4 listed functions (25/1593 bytes) match 100% exact with verified relocation targets (??_7IEmFileHandle@Eva@XG@@6B@): ~IEmFileHandle (11) and IEmFileHandle (14). Deleting destructor and Open (0x5a5 bytes) remain incomplete pending #267 and concrete file-handle subtypes."
+behavior = "Abstract file handle interface with static Open(path, mode, flags, out_path) factory."
+elapsed_hours = 0.03
+iterations = 1
+deferred_reason = "Land 2/4 exact (25/1593 bytes) + symbols.txt size fix and release #379. Remaining deleting-dtor and Open factory depend on #267."
+discoveries = ["Claim #379 matched 2/4 functions (25/1593 bytes) on attempt 1 with v140: ~IEmFileHandle (11) and IEmFileHandle (14), and fixed ??1IEmFileHandle size 0x22 -> 0xb in symbols.txt. Elapsed is claim-to-verification wall time, not active labor."]

@@ -799,3 +799,9 @@ functions = [
     "0x1800cf0b0", "0x1800cf830", "0x1800cfc10", "0x1800cfd80",
     "0x1800cfec0",
 ]
+
+[[unit]]
+name = "Eva/IEmFileHandle"
+functions = [
+    "0x1800215b0", "0x180021630", "0x1800243b0", "0x1800260f0",
+]

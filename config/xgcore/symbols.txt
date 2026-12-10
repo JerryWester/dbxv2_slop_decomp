@@ -919,7 +919,7 @@
 0x180021520 0x7b ??_GIEmFile@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1800215a0 0xe ??0IEmFile@Eva@XG@@QEAA@XZ kind=leaf  # exact (export)
 0x1800215b0 0x7b ??_GIEmFileHandle@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
-0x180021630 0x22 ??1IEmFileHandle@Eva@XG@@UEAA@XZ kind=leaf  # exact (export)
+0x180021630 0xb ??1IEmFileHandle@Eva@XG@@UEAA@XZ kind=leaf  # exact (export)
 0x180021660 0x4 ?IsLoop@EmSpriteControl@Eva@XG@@QEBAHXZ kind=leaf  # exact (export)
 0x180021670 0x22 sub_180021670 kind=func
 0x1800216a0 0x1c9 sub_1800216a0 kind=func
