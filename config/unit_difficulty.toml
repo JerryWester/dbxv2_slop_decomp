@@ -3253,3 +3253,20 @@ behavior = "Quest statistics singleton destructor: clears m_unk30, m_vec38, m_un
 elapsed_hours = 0.05
 iterations = 4
 discoveries = ["Claim #418 matched 2/2 functions (580/580 bytes) on attempt 4 with v141: ~QuestStats (520) and ??_GQuestStats (60), with all 15 relocations verified 1-to-1.", "Confirmed range-based for (auto& slot : m_slots) over std::array<QuestStatsSlot0C, 14> emits the exact lea rax, [rcx+0x9c]; lea rcx, [rax+0xa8] loop (whereas indexed for unrolled and begin()/end() emitted add rcx, 0x144). Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Quest/QuestManager"
+band = 3
+reason = "Issue #419: DBXV2 prospective exploration rank 1187 (band 3, effort 14.89, low confidence; ready=0, rebuild=0; skipped Game/Menu/* and Game/Battle/TtlBtlHudResult while OggyBaseSe extent is being finalized alongside #417). 1/2 functions (??_GQuestManager 60/607 bytes) matches 100% exact with MSVC v141; ~QuestManager (68.79%, 0x223 vs 0x226 bytes) emits the exact instruction sequence and all 25 relocations, differing only by a 3-register coloring permutation (r14/rsi/rbp)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::Quest::QuestManager functions reviewed (0x14080b6a0 dtor, 0x14080bae0 scalar deleting-dtor). QuestManager multiply inherits QuestListenerBase08 (at +0x08, calling sub_140153b80 + sub_140046b10) and XG::Singleton<QuestManager> (placed at +0x00 by MSVC polymorphic-first layout, destroyed first). Holds 3 QuestSlotEntry arrays (+0x498[7], +0x540[2], +0x570[20], stride 0x18), Eva::EmRandom (+0x750), XG::Monitor (+0xb78), sound handle m_sound_ba0 (+0xba0), and 12 out-of-line container/sub-object destructors. Constructor (0x14080ad00) and Singleton<QuestManager> deleting-dtor (0x14080b8d0) remain outside this TU."
+scope_functions = ["0x14080b6a0", "0x14080bae0"]
+class_recovery = "partial"
+recovery_notes = "1/2 listed functions (??_GQuestManager, 60/607 bytes) matches 100% exact with verified relocations (??1QuestManager, __imp_?HeapFree). ~QuestManager (0x223 vs 0x226 bytes, 68.79%) has identical instruction order and call targets, differing only by MSVC register coloring (r14/rsi/rbp permutation adding 3 REX bytes)."
+behavior = "Quest manager singleton destructor: clears and deletes owned slot objects across three slot arrays (7, 2, and 20 entries), calls Finalize() (sub_14080d4d0), stops active quest sound handle m_sound_ba0 via sub_140363290/1260/3f80, and tears down Monitor, containers, EmRandom, Singleton<QuestManager>, and QuestListenerBase08."
+elapsed_hours = 0.06
+iterations = 5
+deferred_reason = "Land 1/2 exact (60/607 bytes) plus functionally exact ~QuestManager (0x223 vs 0x226, pure r14/rsi/rbp register coloring) and release #419."
+discoveries = ["Claim #419 matched ??_GQuestManager (60/60 bytes) 100% exact and reconstructed ~QuestManager to identical instruction order (68.79%, 0x223 vs 0x226 bytes, differing only in r14/rsi/rbp register coloring) across 5 attempts with v141. Confirmed member-call syntax GetObj()->Stop(0, 0) matches mov rcx, rax; xor r8d, r8d; xor edx, edx; call sub_140363f80. Elapsed is claim-to-verification wall time, not active labor."]

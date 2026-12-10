@@ -274,3 +274,7 @@ functions = ["0x1403977d0", "0x1403979f0"]
 name = "Game/Quest/QuestStats"
 complete = true
 functions = ["0x1407f92d0", "0x1407f9520"]
+
+[[unit]]
+name = "Game/Quest/QuestManager"
+functions = ["0x14080b6a0", "0x14080bae0"]
