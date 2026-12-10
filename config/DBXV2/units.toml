@@ -312,3 +312,8 @@ functions = ["0x1403f4c40", "0x1403f5390"]
 name = "Game/Agent/Client/InformationListenerContainer"
 complete = true
 functions = ["0x1406b1f10", "0x1406b25d0"]
+
+[[unit]]
+name = "Game/Quest/CastConductor"
+complete = true
+functions = ["0x1407e25b0", "0x1407e2870"]

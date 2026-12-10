@@ -3399,3 +3399,19 @@ behavior = "Agent client information listener container destructor: tears down 5
 elapsed_hours = 0.04
 iterations = 1
 discoveries = ["Claim #426 matched 2/2 functions (683/683 bytes) on attempt 1 with v141: ~InformationListenerContainer (623) and ??_GInformationListenerContainer (60), with all 54 relocations verified 1-to-1. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Quest/CastConductor"
+band = 3
+reason = "Issue #429: DBXV2 prospective exploration rank 1192 (band 3, effort 16.58, low confidence; skipping Game/Menu/* and TtlBtlHudResult pending #423, PhotoArtEvent claimed in #428). Both functions (~CastConductor 691B, ??_GCastConductor 60B; 751/751 bytes) match 100% exact with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::Quest::CastConductor functions reviewed (0x1407e25b0 dtor, 0x1407e2870 scalar deleting-dtor). Root class (vtable 0x14110fb68) holding listener list at +0x008 (Clear sub_140153b80 + list dtor sub_140046b10), 12 std::vector<void*> (+0x028, +0x070, +0x088, +0x0a0, +0x0c0..+0x138, +0x1c0, +0x1d8), 2 std::vector<16B> (+0x040, +0x058), 1+5 std::vector<CastSub208*> (+0x208, +0x220[5]), and XG::Monitor (+0x310). Finalize (sub_1407e2b50), remaining conductor methods, and inner element types remain outside this TU."
+scope_functions = ["0x1407e25b0", "0x1407e2870"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions (751/751 bytes) match 100% exact with all 41 relocations verified 1-to-1 (vtable 0x14110fb68, Finalize sub_1407e2b50, ClearVec8/16 sub_1404bbeb0/sub_14006eb90, std::vector dtors sub_140070770/sub_1400f3920/0x14003e8b0, eh_vector_destructor_iterator sub_140ab6164, Monitor dtor, listener list Clear/dtor, HeapFree). Remaining methods and vector element semantics remain outside this TU."
+behavior = "Quest cast conductor destructor: calls Finalize (sub_1407e2b50), shrinks/frees capacity of 15 internal vectors via ClearVec8/ClearVec16 and inlined swap-with-empty (+0x70, +0x208), then destroys XG::Monitor, the 5-element vector array (+0x220), all 15 vectors, and the listener list (+0x008)."
+elapsed_hours = 0.05
+iterations = 3
+discoveries = ["Claim #429 matched 2/2 functions (751/751 bytes) in 3 compiles with v141: ~CastConductor (691) and ??_GCastConductor (60), with all 41 relocations verified 1-to-1. Attempt 1 lacked XG/Heap.h; attempt 2 matched 79.70% (only std::list dtor inlined); attempt 3 matched 100.00%. Elapsed is claim-to-verification wall time, not active labor."]
