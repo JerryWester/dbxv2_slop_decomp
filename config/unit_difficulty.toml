@@ -3368,6 +3368,122 @@ elapsed_hours = 0.054
 iterations = 0
 deferred_reason = "Release #423 with actual new lifetime evidence. Required next action is a QuestBattleTalk legacy-window access migration under its own claim, followed by BaseSe/dependent-header prefix correction and full regression/allocation audit; only then reclaim PhotoShop. Four constructed/destroyed derived strings prove current byte-array storage window is unsuitable, but do not infer exact base size or16-byte alignment from gaps. No constructor inlining/SDK syntax retry justified here."
 discoveries = ["Highest-ranked available non-generated untouched prospective candidate after #417. Ready/earlier extensions refer to attempted existing units; generated-only groups not arbitrarily promoted. No PhotoShop source/header/annotation or overlapping PR/claim. Initial2/463 scope expanded to actual constructor375,destructor403,wrapper60 under live/race-checked #423.", "RTTI confirms actual class/base identity. Unlike earlier CSEditItem pointer-slot evidence (could have been inherited fields), PhotoShop explicitly constructs four std::wstring objects at+0x1f8 and explicitly destroys the same array. They are derived-owned nontrivial members, proving current BaseSe actual opaque array through0x230 cannot model their storage. Exact base extent/alignment is still unproven; no shrink or synthetic alignment probe made.", "Legacy QuestBattleTalk destructor/draw source accesses BaseSe m_se_pad at0x18/0x38 (actual1f0/210). Removing or moving that window changes existing function definitions/access contracts and requires a separate owner claim before BaseSe correction; MenuOption/Quest field offsets and opaque CmnDialog0x3a0 allocation view must be preserved too. This is a concrete migration prerequisite, not a broad compiler barrier.", "Text input pointer is captured from incoming RDX and stored+0x280. Ownership+0x290 starts0; only null input path creates0xd00 state with known shared constructor(32,4,1.0f,0), stores pointer and sets ownership1 even on null allocation. Destructor checks both ownership and pointer before deleting, avoiding deletion of borrowed state. Optional handle+0x288 is independently guarded/released; full service semantics remain external.", "Zero source/header/manifest/compiler changes and zero compile attempts. Existing3145 exact functions/239 source-object full runtime code/data/unwind/relocation inventories unchanged. Wall time covers this read-only claim/verification, not active labor. No new TU/function matching count claimed; all artifacts ignored under build/claims/photo-shop/.", "The CmnDialog0x3a0 opaque allocation declaration currently lives inside src/DBXV2/Game/Menu/LoginBonus.cpp (#417). Before a BaseSe extent change, separately claim LoginBonus to move that declaration to an appropriate shared header or otherwise prepare its allocation contract under its owner claim; do not edit its constructor/update definitions from the BaseSe claim. Then dependent header padding may be corrected with full allocation-size and prior-byte checks."]
+[[unit]]
+module = "DBXV2"
+name = "Game/Lobby/CMap"
+band = 3
+reason = "Issue #425: DBXV2 prospective exploration rank 1189 (band 3, effort 15.15, low confidence; ready=0, rebuild=0; skipping Game/Menu/* and Game/Battle/TtlBtlHudResult while Menu work continues in #423). Both functions (~CMap 569B, ??_GCMap 60B; 629/629 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::Lobby::CMap functions reviewed (0x1403f4c40 dtor, 0x1403f5390 scalar deleting-dtor). Direct twin of MatchingLobby::CMap (#424) with all members after CSysMsgListenerList (+0x08) shifted by +0xf8: inherits Lobby::CSingleton<CMap> (+0x00, vtable 0x141089bb8), holds CSysMsgListenerList (+0x08), 4 SysMsgListener* (+0x3b8..+0x3d0), 5 owned polymorphic pointers (+0x3f0..+0x410), XG::Monitor (+0x418..+0x43f), and 13 embedded container/sub-object members (+0x140..+0x450). CSingleton<CMap> deleting-dtor (0x1403f5350) and remaining CMap methods remain outside this TU."
+scope_functions = ["0x1403f4c40", "0x1403f5390"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions (629/629 bytes) match 100% exact on attempt 1 with all 24 relocations verified 1-to-1 (identical structure to MatchingLobby::CMap #424, with Finalize at sub_1403f57a0 and vtables 0x141089bc8/0x141089bb8). Remaining CMap methods and inner container element types remain outside this TU."
+behavior = "Conton City lobby map singleton destructor: detaches 4 SysMsgListeners (+0x3b8..+0x3d0 via virtual slot 5 OnDetach), clears 25 slots (0..24) on g_141568168 via sub_1402c8d60, deletes 5 owned sub-objects (+0x3f0..+0x410), calls Finalize (sub_1403f57a0) and sub_140326340(), and tears down Monitor, embedded containers, CSysMsgListenerList, and Lobby::CSingleton<CMap>."
+elapsed_hours = 0.03
+iterations = 1
+discoveries = ["Claim #425 matched 2/2 functions (629/629 bytes) on attempt 1 with v141: ~CMap (569) and ??_GCMap (60), with all 24 relocations verified 1-to-1, directly reusing MatchingLobby/CMap (#424) member types. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Agent/Client/InformationListenerContainer"
+band = 3
+reason = "Issue #426: DBXV2 prospective exploration rank 1191 (band 3, effort 15.79, low confidence; ready=0, rebuild=0; skipping Game/Menu/* and Game/Battle/TtlBtlHudResult while Menu work continues in #423). Both functions (~InformationListenerContainer 623B, ??_GInformationListenerContainer 60B; 683/683 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::Agent::Client::InformationListenerContainer functions reviewed (0x1406b1f10 dtor, 0x1406b25d0 scalar deleting-dtor). Inherits IInformationListener (+0x00, vtable 0x1410baa78), has own vtable 0x1410eb4e8, and owns 50 contiguous 0x20-byte ListenerSlot20 members (+0x008..+0x628, total 0x648 bytes), each wrapping a std::vector<void*> (sub_14006f480 dtor) with 8-byte trailing storage. Remaining listener dispatch/registration methods and exact event-slot element types remain outside this TU."
+scope_functions = ["0x1406b1f10", "0x1406b25d0"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions (683/683 bytes) match 100% exact on attempt 1 with all 54 relocations verified 1-to-1 (own vtable 0x1410eb4e8, base vtable 0x1410baa78, 50x ListenerSlot20 dtor sub_14006f480, HeapFree). Remaining listener dispatch methods and concrete listener callback types remain outside this TU."
+behavior = "Agent client information listener container destructor: tears down 50 listener slot vectors in reverse order (+0x628 down to +0x008) and restores the IInformationListener base vtable."
+elapsed_hours = 0.04
+iterations = 1
+discoveries = ["Claim #426 matched 2/2 functions (683/683 bytes) on attempt 1 with v141: ~InformationListenerContainer (623) and ??_GInformationListenerContainer (60), with all 54 relocations verified 1-to-1. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Quest/CastConductor"
+band = 3
+reason = "Issue #429: DBXV2 prospective exploration rank 1192 (band 3, effort 16.58, low confidence; skipping Game/Menu/* and TtlBtlHudResult pending #423, PhotoArtEvent claimed in #428). Both functions (~CastConductor 691B, ??_GCastConductor 60B; 751/751 bytes) match 100% exact with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::Quest::CastConductor functions reviewed (0x1407e25b0 dtor, 0x1407e2870 scalar deleting-dtor). Root class (vtable 0x14110fb68) holding listener list at +0x008 (Clear sub_140153b80 + list dtor sub_140046b10), 12 std::vector<void*> (+0x028, +0x070, +0x088, +0x0a0, +0x0c0..+0x138, +0x1c0, +0x1d8), 2 std::vector<16B> (+0x040, +0x058), 1+5 std::vector<CastSub208*> (+0x208, +0x220[5]), and XG::Monitor (+0x310). Finalize (sub_1407e2b50), remaining conductor methods, and inner element types remain outside this TU."
+scope_functions = ["0x1407e25b0", "0x1407e2870"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions (751/751 bytes) match 100% exact with all 41 relocations verified 1-to-1 (vtable 0x14110fb68, Finalize sub_1407e2b50, ClearVec8/16 sub_1404bbeb0/sub_14006eb90, std::vector dtors sub_140070770/sub_1400f3920/0x14003e8b0, eh_vector_destructor_iterator sub_140ab6164, Monitor dtor, listener list Clear/dtor, HeapFree). Remaining methods and vector element semantics remain outside this TU."
+behavior = "Quest cast conductor destructor: calls Finalize (sub_1407e2b50), shrinks/frees capacity of 15 internal vectors via ClearVec8/ClearVec16 and inlined swap-with-empty (+0x70, +0x208), then destroys XG::Monitor, the 5-element vector array (+0x220), all 15 vectors, and the listener list (+0x008)."
+elapsed_hours = 0.05
+iterations = 3
+discoveries = ["Claim #429 matched 2/2 functions (751/751 bytes) in 3 compiles with v141: ~CastConductor (691) and ??_GCastConductor (60), with all 41 relocations verified 1-to-1. Attempt 1 lacked XG/Heap.h; attempt 2 matched 79.70% (only std::list dtor inlined); attempt 3 matched 100.00%. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Common/Chara"
+band = 3
+reason = "Issue #430: DBXV2 prospective exploration rank 1195 (band 3, effort 16.73, low confidence; skipping Game/Menu/* and TtlBtlHudResult pending #423, PhotoArtEvent claimed in #428). Partial match 1/2 (60/764 bytes): ??_GChara (60B) matches 100% exact; ~Chara (704/704B, 90.48%) is functionally complete with all 22 relocations identical, differing only in a single 2-element loop where v141 converts the counter to countdown (sub rbp, 1) instead of up-count (inc ebp; cmp ebp, 2; jb)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::Common::Chara functions reviewed (0x14027ca50 dtor, 0x14027cd30 scalar deleting-dtor). Inherits IChara (+0x00, vtable 0x140f9b580), own vtable 0x140f9bb00, holds XG::Monitor (+0x008), CharaUnk30* (+0x030), 2 polymorphic pointers (+0x048/+0x050), polymorphic arrays [99] (+0x058) and [34] (+0x3c0), 3 std::list<CharaListEntry570> (+0x570..+0x590), 2 heap buffers (+0x658/+0x660), sub-objects at +0x738/+0x758/+0x7d8/+0x800, CharaWorld778* (+0x778, Monitor at +0xa50), color-fade engine pointer (+0x788), and non-virtual pointer array [2] (+0x798). Remaining Chara methods and concrete member types remain outside this TU."
+scope_functions = ["0x14027ca50", "0x14027cd30"]
+class_recovery = "partial"
+recovery_notes = "1/2 listed functions exact (??_GChara 60B, 2/2 relocations verified); ~Chara (704/704B, 90.48%, all 22 relocations matching) is functionally complete with one local loop-counter lowering difference (countdown vs up-count on the 2-element m_arr798 loop). Manifest left incomplete."
+behavior = "Common character destructor: detaches/destroys color-fade engine (+0x788) via m_unk30 and IEmColorFadeEngineHolder::GetInstance(), deletes +0x48/+0x50, 99-element +0x58 array, 34-element +0x3c0 array, and 2-element +0x798 array, locks m_world778's Monitor (+0xa50) while unregistering valid 24-bit body IDs in m_list570 (+0x570) and clearing m_list570, frees buffers +0x658/+0x660, releases m_unk30, and destroys embedded sub-objects, 3 lists, Monitor, and IChara base."
+elapsed_hours = 0.08
+iterations = 6
+deferred_reason = "Release #430 with 1/2 exact (??_GChara 60B) and functionally complete ~Chara (90.48%, 704/704B, all 22 relocations matching). Remaining diff is solely the 2-element m_arr798 loop lowering (countdown sub rbp, 1 vs up-count inc ebp; cmp ebp, 2; jb); do not add artificial loop constraints. Revisit if Chara constructor/helper context reveals the original loop construct."
+discoveries = ["Claim #430 matched 1/2 functions exact (??_GChara 60B) and reached 90.48% (704/704B) on ~Chara in 6 compiles with v141. Key recoveries: making all three lists (+0x570/+0x580/+0x590) share element type CharaListEntry570 kept std::list::~list() out-of-line (sub_140046b10); caching m_list570.end() matched the iterator loop; wrapping the 24-bit body ID in CharaBodyId matched the 24-bit mask+reload sequence. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Lobby/CharaPet"
+band = 3
+reason = "Issue #431: DBXV2 prospective exploration rank 1198 (band 3, effort 17.05, low confidence; skipping Game/Menu/* and TtlBtlHudResult pending #423, PhotoArtEvent claimed in #428). Both functions (~CharaPet 731B, ??_GCharaPet 60B; 791/791 bytes) match 100% exact in 2 compiles with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::Lobby::CharaPet functions reviewed (0x14049a5b0 dtor, 0x14049a930 scalar deleting-dtor). Inherits ICharaPetBase (+0x00, vtable 0x14109ebe0), own vtable 0x14109edc8, holds owner pointer (+0x010), sound indices m_idx24/m_idx28 (+0x024/+0x028), two std::function<void()> (+0x120/+0x160), four std::vector<PetSlot*> (+0x288..+0x2d0), and four embedded XG::Game::Vfx::IVfxOwner sub-objects (+0x330/+0x3e0/+0x470 size 0x90 vtable 0x14109ebf8; +0x3c0 size 0x20 vtable 0x14109ecb0). Remaining CharaPet methods and CLobbyNetControl/IVfxOwner full APIs remain outside this TU."
+scope_functions = ["0x14049a5b0", "0x14049a930"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions (791/791 bytes) match 100% exact in 2 compiles with all 33 relocations verified 1-to-1 (4x IVfxOwner dtor, 4x vector dtor 0x14003e8b0, XG_NEW + CLobbyNetControl ctor, 3x sub_14006f480, 4x release helpers + Finalize, 2x sound stop, vtables 0x14109edc8/0x14109ebe0/0x14109ebf8/0x14109ecb0, HeapFree). Remaining CharaPet methods remain outside this TU."
+behavior = "Lobby pet character destructor: calls 4 part-release helpers with arg 1, stops active pet sounds via g_141568368 if m_idx28/m_idx24 != -1 (resetting m_idx28 inside if and m_idx24 unconditionally), notifies lazy-singleton CLobbyNetControl (0x790B via XG_NEW) with arg 0 when m_owner10->m_unk39c == 0, clears 4 slot vectors, calls Finalize (sub_14049ddb0), and destroys the 4 IVfxOwner members, 4 vectors, 2 std::function members, and base class."
+elapsed_hours = 0.04
+iterations = 2
+discoveries = ["Claim #431 matched 2/2 functions (791/791 bytes) in 2 compiles with v141: ~CharaPet (731) and ??_GCharaPet (60), with all 33 relocations verified 1-to-1. Attempt 1 hit 99.45% (1-branch diff: m_idx24 = -1 is outside the if block); attempt 2 hit 100.00%. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "XG/HavokWorld"
+band = 3
+reason = "Issue #432: DBXV2 prospective exploration rank 1199 (band 3, effort 17.08, low confidence; skipping Game/Menu/* and TtlBtlHudResult pending #423, PhotoArtEvent claimed in #428). Scope triage confirms XG::HavokWorld inherits Havok hknpWorld (0xa50 bytes; total sizeof 0xb90) and uses hkReferencedObject/hkMemoryRouter TLS custom operator delete and Havok visual debugger/world shutdown APIs. Blocked on external Havok SDK declarations (same prerequisite family as #360 and #364)."
+scope_reviewed = false
+layout_known = false
+scope_notes = "Reviewed 0x140302110 (~HavokWorld, 707B) and 0x140302980 (??_GHavokWorld, 139B). Inherits hknpWorld (tail-calls ??1hknpWorld@@UEAA@XZ at 0x140c7f850; first derived member is XG::Monitor at +0xa50, followed by sub-objects/vectors at +0xab8/+0xac8/+0xaf8/+0xb08, heap pointer +0xb30, XG::Monitor +0xb40, std::deque<void*> +0xb68; total sizeof 0xb90). Deleting destructor uses Havok hkReferencedObject::operator delete via TlsGetValue(dat_1418873e4)->m_heap->blockFree with m_memSizeAndFlags (+0x08). Destructor also invokes Havok middleware shutdown calls (0x140ad98d0, 0x140ad3680). Middleware bodies were not disassembled."
+scope_functions = ["0x140302110", "0x140302980"]
+blockers = ["Obtain compatible external Havok public/SDK declarations for hknpWorld, hkReferencedObject (including custom operator delete / m_memSizeAndFlags / hkMemoryRouter TLS), and Havok visual debugger/shutdown types (same prerequisite family as #360 and #364). Do not decompile or recreate Havok middleware implementations."]
+class_recovery = "partial"
+recovery_notes = "Scope triage only (0/2 functions implemented, 0 compiles). Established hknpWorld base (0xa50B), total sizeof 0xb90, derived member layout (+0xa50..+0xb90), and Havok TLS allocator/VDB shutdown dependencies."
+behavior = "Observed reference behavior only: calls sub_1403085b0, frees +0xb30 and elements of std::deque at +0xb68, locks +0xa50 Monitor while decrementing global Havok VDB refcount and tearing down Havok VDB/world singletons, unlocks Monitor, destroys deque, +0xb40 Monitor, vectors/sub-objects, +0xa50 Monitor, and tail-calls ~hknpWorld."
+elapsed_hours = 0.03
+iterations = 0
+deferred_reason = "Release #432 on triage: blocked on external Havok SDK declarations (hknpWorld, hkReferencedObject operator delete, hkMemoryRouter TLS). Revisit only when compatible Havok public declarations are available."
+discoveries = ["Claim #432 read-only triage (0 compiles): confirmed XG::HavokWorld derives from hknpWorld (0xa50B, total 0xb90B) with custom Havok TLS operator delete in ??_GHavokWorld. Recorded blocker alongside #360/#364 without touching middleware."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/TtlLoadVsCore"
+band = 3
+reason = "Issue #433: DBXV2 prospective exploration rank 1202 (band 3, effort 17.27, low confidence; skipping Game/Menu/* and TtlBtlHudResult pending #423). Scope triage shows TtlLoadVsCore inherits OggyBaseSe (tail-calls sub_140667930) with its first derived member CharacterFileTable at +0x1f0, overlapping the current 0x230 OggyBaseSe declaration in include/DBXV2/Game/Menu/OggyBaseSe.h. Blocked on #423/#400 OggyBaseSe extent migration."
+scope_reviewed = false
+layout_known = false
+scope_notes = "Reviewed 0x140881360 (~TtlLoadVsCore, 750B) and 0x140881850 (??_GTtlLoadVsCore, 60B). Tail-calls sub_140667930 (~OggyBaseSe) with first derived member XG::Game::Battle::CharacterFileTable at +0x1f0 (confirming sizeof(OggyBaseSe) <= 0x1f0), followed by buffers at +0x210/+0x218, arrays at +0x308/+0x3c8/+0x488/+0x548 (6x 0x20B), sub-objects at +0x608/+0x628, array at +0x648 (6x 0xd0B), array at +0xb28 (18x 0x20B), pointers at +0x10c0/+0x10c8/+0x10d8, flag +0x10d0, and XG::Game::Common::SamplerManager at +0x10e0. Also uses GameRenderPass::FinalizeMenuLoadVS and ReleaseCharacterFiles."
+scope_functions = ["0x140881360", "0x140881850"]
+blockers = ["#423/#400: OggyBaseSe in include/DBXV2/Game/Menu/OggyBaseSe.h is currently 0x230 bytes, overlapping TtlLoadVsCore's first derived member CharacterFileTable at +0x1f0. Migrate QuestBattleTalk/LoginBonus and shrink OggyBaseSe first, then reclaim TtlLoadVsCore."]
+class_recovery = "partial"
+recovery_notes = "Scope triage only (0/2 functions implemented, 0 compiles). Confirmed OggyBaseSe inheritance with CharacterFileTable at +0x1f0 (upper-bounding sizeof(OggyBaseSe) <= 0x1f0) and full derived destructor member layout through SamplerManager at +0x10e0."
+behavior = "Observed reference behavior only: clears g_1415681c0 state, finalizes SamplerManager (+0x10e0), releases CharacterFileTable (+0x1f0), calls sub_140883c00, frees buffers +0x210/+0x218, notifies g_1415681d0 and g_141587a58, deletes +0x10c8/+0x10c0, calls GameRenderPass::FinalizeMenuLoadVS, releases +0x10d8, destroys SamplerManager and derived arrays/sub-objects/CharacterFileTable, and tail-calls ~OggyBaseSe."
+elapsed_hours = 0.02
+iterations = 0
+deferred_reason = "Release #433 on triage: blocked on #423/#400 OggyBaseSe extent migration (CharacterFileTable begins at +0x1f0 vs current 0x230 OggyBaseSe). Reclaim once OggyBaseSe is shrunk."
+discoveries = ["Claim #433 read-only triage (0 compiles): TtlLoadVsCore derives from OggyBaseSe (sub_140667930) with CharacterFileTable at +0x1f0, providing an even tighter upper bound (sizeof(OggyBaseSe) <= 0x1f0) for #423."]
 
 [[unit]]
 module = "DBXV2"

@@ -304,6 +304,30 @@ complete = true
 functions = ["0x140457820", "0x140457e20"]
 
 [[unit]]
+name = "Game/Lobby/CMap"
+complete = true
+functions = ["0x1403f4c40", "0x1403f5390"]
+
+[[unit]]
+name = "Game/Agent/Client/InformationListenerContainer"
+complete = true
+functions = ["0x1406b1f10", "0x1406b25d0"]
+
+[[unit]]
+name = "Game/Quest/CastConductor"
+complete = true
+functions = ["0x1407e25b0", "0x1407e2870"]
+
+[[unit]]
+name = "Game/Common/Chara"
+functions = ["0x14027ca50", "0x14027cd30"]
+
+[[unit]]
+name = "Game/Lobby/CharaPet"
+complete = true
+functions = ["0x14049a5b0", "0x14049a930"]
+
+[[unit]]
 name = "Game/Battle/PhotoArtEvent"
 complete = true
 functions = ["0x14018c0d0", "0x14018c3d0"]
