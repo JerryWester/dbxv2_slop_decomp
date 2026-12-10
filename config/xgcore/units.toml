@@ -570,3 +570,8 @@ functions = ["0x1800a8c20"]
 [[unit]]
 name = "Eva/EmLockFreeSync"
 functions = ["0x1800969e0", "0x1800969f0", "0x1800bb750", "0x1800bb7b0"]
+
+[[unit]]
+name = "GE/DefaultHeap"
+complete = true
+functions = ["0x1800ea1e0", "0x1800ea280", "0x1800ea2d0", "0x1800ea2e0"]
