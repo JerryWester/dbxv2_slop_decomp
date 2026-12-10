@@ -137,8 +137,8 @@ void CSysMsg::Update() {
     if (!m_dialog) {
         return;
     }
-    if (m_dialog->IsReady() && !m_dialog_opened) {
-        m_dialog->m_unk178 = 0;
+    if (m_dialog->vf07() && !m_dialog_opened) {
+        m_dialog->Unk178() = 0;
         m_dialog->SetLayer(0x17, 0xfffff);
         int mode = (m_type >= 1 && m_type <= 3) ? 2 : 1;
         m_dialog->Open(mode, m_text, 0, nullptr, nullptr, 0, -1, -1);
@@ -160,7 +160,7 @@ void CSysMsg::Update() {
         m_text = nullptr;
         Afx::IFramework::GetInstance()->vf16(0);
     } else {
-        m_dialog->Update(Game::Common::GetFrameDelta());
+        m_dialog->vf09(Game::Common::GetFrameDelta());
     }
 }
 

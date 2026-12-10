@@ -11,6 +11,17 @@ class CmnDialog : public OggyBaseSe {
 public:
     CmnDialog();
     ~CmnDialog() override;
+
+    void SetLayer(int layer, unsigned int flags);
+    void Close();
+    void Open(int mode, const char* text, int p3, void* p4, void* p5, int p6, int p7, int p8);
+    int IsOk();
+    int IsDone();
+
+    // SysMsg clears this observed common-prefix word; ownership/meaning unknown.
+    int& Unk178() {
+        return *reinterpret_cast<int*>(reinterpret_cast<unsigned char*>(this) + 0x178);
+    }
 private:
     unsigned char m_unknown230[0x170];
 };

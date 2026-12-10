@@ -1,38 +1,8 @@
 #pragma once
+#include "Game/Menu/CmnDialog.h"
 #include <list>
 
 namespace XG {
-namespace Game {
-namespace Menu {
-
-class CmnDialog {
-public:
-    CmnDialog();
-    virtual ~CmnDialog() {}
-    virtual void vf01() {}
-    virtual void vf02() {}
-    virtual void vf03() {}
-    virtual void vf04() {}
-    virtual void vf05() {}
-    virtual void vf06() {}
-    virtual int IsReady() { return 0; }             // [7] +0x38
-    virtual void vf08() {}
-    virtual void Update(float dt) { (void)dt; }     // [9] +0x48
-
-    void SetLayer(int layer, unsigned int flags);
-    void Close();
-    void Open(int mode, const char* text, int p3, void* p4, void* p5, int p6, int p7, int p8);
-    int IsOk();
-    int IsDone();
-
-    unsigned char m_pad08[0x170];
-    int m_unk178;                   // +0x178
-    unsigned char m_pad17c[0x224];  // total 0x3a0
-};
-
-}  // namespace Menu
-}  // namespace Game
-
 namespace ao {
 
 class SysMsgData {
