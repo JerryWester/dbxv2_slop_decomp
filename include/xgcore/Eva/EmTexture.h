@@ -92,6 +92,9 @@ struct EmHandleMagic<EmTextureEntry> {
     enum { value = 0xfb };
 };
 
+template <>
+EmHandlePool<EmTextureEntry>::EmHandlePool(unsigned int shift);
+
 class XGCORE_API EmTextureMemoryPool {
 public:
     EmTextureMemoryPool(unsigned int shift);
@@ -118,6 +121,7 @@ private:
 class XGCORE_API EmTextureQueue {
 public:
     EmTextureQueue();
+    virtual void Uninstantiate() {}
     virtual ~EmTextureQueue();
 
     static EmTextureQueue* GetInstance();

@@ -3467,8 +3467,8 @@
 0x180084620 0x182 ?Grow@?$EmRingQueue@UEmTextureDesc@Eva@XG@@@Eva@XG@@QEAAXI@Z kind=func
 0x1800847b0 0x127 ?instantiate@EmTexture@Eva@XG@@CAPEAV123@AEBUEmTextureDesc@23@@Z kind=func
 0x1800848e0 0x127 ?instantiate@EmTexture@Eva@XG@@CAPEAV123@AEBUEmTextureExplicitDesc@23@@Z kind=func
-0x180084a10 0xaf ??_GEmTextureQueue@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
-0x180084ac0 0x85 ??_GEmTextureMemoryPool@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
+0x180084a10 0xaf ??_EEmTextureQueue@Eva@XG@@UEAAPEAXI@Z kind=func  # exact vector deleting wrapper (array flag 2 and original stride)
+0x180084ac0 0x85 ??_EEmTextureMemoryPool@Eva@XG@@UEAAPEAXI@Z kind=func  # exact vector deleting wrapper (array flag 2 and original stride)
 0x180084b50 0x39 ?SetTexture@EmTextureMemoryPool@Eva@XG@@QEAAXIPEAVEmTexture@23@@Z kind=leaf  # exact (export)
 0x180084b90 0x34 ?GetBuffer@EmTextureMemoryPool@Eva@XG@@QEAAPEAEI@Z kind=leaf  # exact (export)
 0x180084bd0 0x12 ?GetByteSize@EmTexture@Eva@XG@@QEBAIXZ kind=leaf  # exact (export)

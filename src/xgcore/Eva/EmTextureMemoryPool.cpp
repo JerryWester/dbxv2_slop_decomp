@@ -104,6 +104,26 @@ EmTexture* EmTexture::Instantiate(const void* data, unsigned int size, int unk, 
     return instantiate(desc);
 }
 
+// This instantiation clears the handle arrays directly in its constructor.
+// Other pool instantiations keep their separate Clear call.
+template <>
+EmHandlePool<EmTextureEntry>::EmHandlePool(unsigned int shift)
+    : m_magic(EmHandleMagic<EmTextureEntry>::value) {
+    m_capacity = 1 << shift;
+    m_entries = XG_NEW_ALIGNED(16) EmTextureEntry[m_capacity];
+    m_free = XG_NEW_ALIGNED(16) unsigned int[m_capacity];
+    m_generation = XG_NEW_ALIGNED(16) unsigned char[m_capacity];
+    m_used = XG_NEW_ALIGNED(16) unsigned char[m_capacity];
+    m_count = 0;
+    m_free_head = 0;
+    m_free_tail = 0;
+    m_iter_index = (unsigned int)-1;
+    m_iter_count = 0;
+    memset(m_generation, 0, m_capacity);
+    memset(m_used, 0, m_capacity);
+    for (unsigned int i = 0; i < m_capacity; ++i) m_free[i] = i;
+}
+
 // EmTextureMemoryPool --------------------------------------------------------
 
 EmTextureMemoryPool* EmTextureMemoryPool::m_pInstance;
