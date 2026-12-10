@@ -3203,3 +3203,19 @@ behavior = "Lobby event controller destructor: releases +0x670 and +0x678 via vi
 elapsed_hours = 0.03
 iterations = 1
 discoveries = ["Claim #414 matched 2/2 functions (546/546 bytes) on attempt 1 with v141: ~CEventControl (486) and ??_GCEventControl (60), with all 15 relocations verified 1-to-1. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/System/UserLog/Detail/RichPresenceServer"
+band = 3
+reason = "Issue #415: DBXV2 prospective exploration rank 1183 (band 3, effort 14.55, low confidence; ready=0, rebuild=0; skipped Game/Menu/* and Game/Battle/TtlBtlHudResult while #403 Game/Menu/OggyBase is open). All 3 functions (??_GRichPresenceServer 188B, Destroy 24B, Create 456B; 668/668 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All 3 listed XG::Game::System::UserLog::Detail::RichPresenceServer functions reviewed (0x14086b920 scalar deleting-dtor, 0x14086ba50 Destroy, 0x14086ba70 Create). Detail::RichPresenceServer (size 0xf8) inherits UserLog::RichPresenceServer (which multiply inherits XG::Singleton<UserLog::RichPresenceServer> at +0x00 and UserLog::Subscriber at +0x08..+0xb7) and adds Battle::CharacterFileTable m_file_table (+0xb8..+0xd7), int m_unkd8 (+0xd8), and std::vector<std::string> m_messages (+0xe0..+0xf7). OnLog override (0x14086bed0) and UserLog::RichPresenceServer deleting-dtor (0x14086b9e0) remain outside this TU."
+scope_functions = ["0x14086b920", "0x14086ba50", "0x14086ba70"]
+class_recovery = "partial"
+recovery_notes = "3/3 listed functions (668/668 bytes) match 100% exact on attempt 1 with all 33 relocations verified 1-to-1 (both Detail::RichPresenceServer vtables, both UserLog::RichPresenceServer vtables, Singleton vtable and instance, Subscriber ctor/dtor, CharacterFileTable ctor/dtor/ReleaseCharacterFiles/SetCharacterFile, std::vector<std::string>::_Resize and dtor, std::string assign/append, strings \"data/msg/system_message_\" and \".msg\", sub_1402b9940 language code getter, XG::HeapFree/operator new, security cookies). OnLog (0x14086bed0) remains outside this TU."
+behavior = "UserLog Rich Presence singleton server: Create allocates Detail::RichPresenceServer (if not yet instantiated), resizes m_messages to 29 entries, builds \"data/msg/system_message_<lang>.msg\", and loads it into m_file_table via SetCharacterFile(..., 0, path, 1, 0x80); Destroy deletes the singleton; destructor releases m_file_table files and tears down m_messages, m_file_table, Subscriber, and Singleton."
+elapsed_hours = 0.04
+iterations = 1
+discoveries = ["Claim #415 matched 3/3 functions (668/668 bytes) on attempt 1 with v141: ??_GRichPresenceServer (188), Destroy (24), and Create (456), with all 33 relocations verified 1-to-1, building directly on UserLog/Subscriber (#333), UserLog/Broker (#335), and Battle/CharacterFileTable. Elapsed is claim-to-verification wall time, not active labor."]
