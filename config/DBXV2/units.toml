@@ -180,3 +180,8 @@ functions = ["0x1404a21c0", "0x1404b5980", "0x1404b5a20", "0x1404b5a90"]
 [[unit]]
 name = "Game/Battle/TtlBtlHudMiniGamePanel"
 functions = ["0x140889430", "0x140889670", "0x140889810"]
+
+[[unit]]
+name = "Game/Menu/OggyBase"
+complete = true
+functions = ["0x14066cc30", "0x14066cd20", "0x14066cdd0"]

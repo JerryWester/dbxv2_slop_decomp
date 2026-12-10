@@ -24,6 +24,7 @@ struct CharacterFileEntry {
 class CharacterFileTable {
 public:
     CharacterFileTable() = default;
+    explicit CharacterFileTable(int unk);
     ~CharacterFileTable();
     CharacterFileTable(const CharacterFileTable&) = delete;
     CharacterFileTable& operator=(const CharacterFileTable&) = delete;

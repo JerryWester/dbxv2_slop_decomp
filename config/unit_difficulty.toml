@@ -2729,3 +2729,19 @@ elapsed_hours = 0.08
 iterations = 7
 deferred_reason = "Land 2/3 exact (252/638 bytes) and release #382. Constructor (0x140889430, 0x182 vs 0x17e) differs only on MSVC CSE'ing &m_unk68 with m_unk50+6 into r15; revisit once exact member type of m_unk68/+0x50 is identified from other methods in the class."
 discoveries = ["Claim #382 matched 2/3 functions (252/638 bytes) with v141: ~TtlBtlHudMiniGamePanel (192) and ??_GTtlBtlHudMiniGamePanel (60). Identifying m_unk70 as std::vector<unsigned char> (1-byte element -> no scale/mask in _Deallocate, allowing /Ob1 to inline ~vector into ~TtlBtlHudMiniGamePanel) matched the 192-byte destructor 100% exact. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Menu/OggyBase"
+band = 2
+reason = "Issue #383: DBXV2 prospective exploration rank 1 (non-generated; ready=0; band 2, effort 11.36). All 3 true OggyBase lifetime functions (ctor, dtor, deleting-dtor; 263/263 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1). Relabeled misclassified 4-arg method 0x14066d020 (was ??_GOggyBase_14066d020) to sub_14066d020."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All 3 listed XG::Game::Menu::OggyBase functions reviewed (0x14066cc30 ctor, 0x14066cd20 dtor, 0x14066cdd0 deleting-dtor). Menu::OggyBase inherits Common::OggyBase (0x1b0 bytes) and adds bool m_unk1b0=true (+0x1b0), int m_unk1b4=0 (+0x1b4), and Battle::CharacterFileTable m_char_files(1) (+0x1b8). Relabeled 0x14066d020 (a 4-arg non-destructor method) from ??_GOggyBase_14066d020 to sub_14066d020."
+scope_functions = ["0x14066cc30", "0x14066cd20", "0x14066cdd0"]
+class_recovery = "partial"
+recovery_notes = "3/3 listed functions (263/263 bytes) match 100% exact on attempt 1 with verified 1-to-1 relocation identities (Common::OggyBase::OggyBase/dtor, dat_1410e19d8=??_7Menu::OggyBase, sub_1402db5c0=CharacterFileTable(int), dat_141568158, sub_1402f40e0, sub_1402f36d0, sub_14066dbd0, ReleaseCharacterFiles, ~CharacterFileTable, __imp_?HeapFree@XG@@YAXPEAX@Z). Common::OggyBase internals (0x1b0 bytes) and additional Menu::OggyBase methods remain outside this TU."
+behavior = "Menu UI base class: ctor initializes Common::OggyBase, sets m_unk1b0=true, m_unk1b4=0, constructs Battle::CharacterFileTable(1), and registers with g_menu_singleton_141568158 via sub_1402f40e0; dtor unregisters via sub_1402f36d0 if !m_unk1b0, runs sub_14066dbd0(this), calls ReleaseCharacterFiles(&m_char_files), and destroys m_char_files and Common::OggyBase."
+elapsed_hours = 0.04
+iterations = 1
+discoveries = ["Claim #383 matched 3/3 functions (263/263 bytes) on attempt 1 with v141: OggyBase() (95), ~OggyBase() (108), and ??_GOggyBase (60). Added explicit CharacterFileTable(int) overload declaration to include/DBXV2/Game/Battle/CharacterFileTable.h (zero regressions). Elapsed is claim-to-verification wall time, not active labor."]

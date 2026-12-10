@@ -29411,7 +29411,7 @@
 0x14066ca53 0x1b9 frag_14066ca53 kind=frag
 0x14066cc0c 0x8 frag_14066cc0c kind=frag
 0x14066cc14 0x1b frag_14066cc14 kind=frag
-0x14066cc30 0x5f XG::Game::Menu::OggyBase::OggyBase_ctor_or_dtor_1 kind=func  # guess
+0x14066cc30 0x5f ??0OggyBase@Menu@Game@XG@@QEAA@XZ kind=func  # exact
 0x14066cc90 0x84 XG::Game::Menu::OggyBaseSe::OggyBaseSe_ctor_or_dtor_1 kind=func  # guess
 0x14066cd20 0x6c ??1OggyBase@Menu@Game@XG@@UEAA@XZ kind=func  # medium
 0x14066cd90 0x36 XG::Game::Menu::OggyBaseSe::OggyBaseSe_ctor_or_dtor_2 kind=func  # guess
@@ -29422,7 +29422,7 @@
 0x14066cf90 0x14 XG::Game::Menu::OggyBase::vf14 kind=leaf  # guess
 0x14066cfb0 0x8 XG::Game::Menu::OggyBase::vf13 kind=leaf  # guess
 0x14066cfc0 0x54 XG::Game::Menu::OggyBaseSe::vf16 kind=func  # guess
-0x14066d020 0xc7 ??_GOggyBase@Menu@Game@XG@@UEAAPEAXI@Z_14066d020 kind=func  # medium
+0x14066d020 0xc7 sub_14066d020 kind=func  # non-dtor 4-arg method (was misclassified ??_GOggyBase)
 0x14066d0f0 0xe XG::Game::Menu::OggyBase::vf11 kind=leaf  # guess
 0x14066d100 0x2a XG::Game::Menu::OggyBase::vf12 kind=func  # guess
 0x14066d130 0x8 sub_14066d130 kind=leaf
