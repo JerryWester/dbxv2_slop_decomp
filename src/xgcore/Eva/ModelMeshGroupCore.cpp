@@ -42,10 +42,6 @@ static bool hasExtendedMeshGroupLayout(const EMD_HEADER* header) {
     return 1 < header->version_major || (1 == header->version_major && 1 == header->version_minor);
 }
 
-static const EMD_MESH_GROUP::Tables& tablesAt(const EMD_MESH_GROUP* group, const EMD_HEADER* header) {
-    return hasExtendedMeshGroupLayout(header) ? group->extended.tables : group->legacy.tables;
-}
-
 static unsigned char primitiveType(const EMD_MESH_GROUP* group, const EMD_HEADER* header) {
     if (hasExtendedMeshGroupLayout(header))
         return group->extended.tables.primitive_type;
@@ -64,13 +60,21 @@ static unsigned short meshCount(const EMD_MESH_GROUP* group, const EMD_HEADER* h
     return group->legacy.tables.mesh_count;
 }
 
-static const ModelTextureInfo* textureAt(const EMD_MESH_GROUP* group, const EMD_HEADER* header,
-                                        unsigned int index) {
-    const auto& tables = tablesAt(group, header);
-    if (index >= tables.texture_count || !tables.texture_offset)
+static const ModelTextureInfo* textureAtLayout(const EMD_MESH_GROUP* group, unsigned int index,
+                                              unsigned int count, unsigned int table_offset) {
+    if (index >= count || !table_offset)
         return nullptr;
     return reinterpret_cast<const ModelTextureInfo*>(
-        reinterpret_cast<const char*>(group) + tables.texture_offset) + index;
+        reinterpret_cast<const char*>(group) + table_offset) + index;
+}
+
+static const ModelTextureInfo* textureAt(const EMD_MESH_GROUP* group, const EMD_HEADER* header,
+                                        unsigned int index) {
+    if (hasExtendedMeshGroupLayout(header))
+        return textureAtLayout(group, index, group->extended.tables.texture_count,
+                               group->extended.tables.texture_offset);
+    return textureAtLayout(group, index, group->legacy.tables.texture_count,
+                           group->legacy.tables.texture_offset);
 }
 
 static const EMD_MESH* meshAtLayout(const EMD_MESH_GROUP* group, unsigned int index,
