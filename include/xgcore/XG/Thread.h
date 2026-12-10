@@ -24,17 +24,17 @@ struct ThreadDesc {
 class IThreadFunctor {
 public:
     virtual ~IThreadFunctor() {}
-    virtual unsigned int Run() = 0;
+    virtual unsigned int operator()() = 0;
 };
 
 template <class T>
 class ThreadFunctor : public IThreadFunctor {
 public:
-    typedef unsigned int (*EntryFunc)(void*, T*);
+    typedef unsigned int (T::*EntryFunc)(void*);
 
     ThreadFunctor(T* obj, EntryFunc func, void* arg) : m_obj(obj), m_func(func), m_arg(arg) {}
     virtual ~ThreadFunctor() {}
-    virtual unsigned int Run() { return m_func(m_arg, m_obj); }
+    virtual unsigned int operator()() { return (m_obj->*m_func)(m_arg); }
 
 private:
     T* m_obj;          // +0x08

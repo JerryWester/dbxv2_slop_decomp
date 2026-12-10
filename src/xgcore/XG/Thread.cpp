@@ -23,7 +23,7 @@ struct ThreadNameInfo {
 
 unsigned int __stdcall core_thread_main(void* arg) {
     IThreadFunctor* functor = static_cast<IThreadFunctor*>(arg);
-    unsigned int ret = functor->Run();
+    unsigned int ret = (*functor)();
     if (functor) {
         delete functor;
     }
