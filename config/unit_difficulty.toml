@@ -2795,3 +2795,20 @@ elapsed_hours = 0.05
 iterations = 1
 deferred_reason = "Land 2/3 exact (194/578 bytes) and release #386. Revisit ~QuestBattleTalk (0x1407b5250) by extending the TU with ctor/other methods that use m_vec260 so std::vector<void*>::_Tidy is emitted out-of-line."
 discoveries = ["Claim #386 matched 2/3 functions (194/578 bytes) on attempt 1 with v141: ??_GQuestBattleTalk (60) and vf11 (134). Recovered Common::OggyBase::m_list08 (std::list<void*> at +0x08) and identified sub_1400577f0 as std::vector<int>::_Tidy and sub_14003e8b0 as std::vector<void*>::_Tidy. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Event/BattleNormal"
+band = 3
+reason = "Issue #387: DBXV2 prospective exploration rank 1 (non-generated; ready=0; band 3, effort 13.00). 4/5 listed functions (230/615 bytes) match 100% exact with MSVC v141 (19.16.27054, /Ob1): ??_GBattleNormal (60), vf12 (61), vf10 (61), and vf36 (48). ~BattleNormal (385B, 96.43%, 0x181 vs 0x182) differs by 1 single byte in the argument setup order of UserLog::Send(0xe, 0x21, label, 0)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All 5 listed XG::Game::Event::BattleNormal functions reviewed (0x14038f290 dtor, 0x14038f430 deleting-dtor, 0x1403958b0 vf12, 0x1403958f0 vf10, 0x140396580 vf36). BattleNormal inherits BattleEventBase (m_unk08/0c/10 at +0x08..+0x13, inline empty dtor) and holds 8 owned polymorphic pointers (+0x18..+0x40, +0xe0, +0xe8), int m_unk6c (+0x6c), and non-polymorphic owned pointer m_unk90 (+0x90, dtor sub_140194070). Multi-fragment virtuals and ctor remain outside this TU."
+scope_functions = ["0x14038f290", "0x14038f430", "0x1403958b0", "0x1403958f0", "0x140396580"]
+class_recovery = "partial"
+recovery_notes = "4/5 listed functions (230/615 bytes) match 100% exact with verified 1-to-1 relocation identities (??1BattleNormal, __imp_?HeapFree, dat_14157f2b8, dat_1415681b8, sub_14080f110, sub_140813160, dat_141568230, sub_1402c50e0). ~BattleNormal (96.43%, 0x181 vs 0x182) matches all 9 deletes, UserLog::Send, and SetFrameDeltaScale(1.0f), differing only by 1 byte on Send argument setup order (mov edx, 0x21 vs lea edx, [r9+0x21])."
+behavior = "Normal battle event controller: ~BattleNormal logs battle end via UserLog::Send(0xe, 0x21, label, 0), resets frame delta scale to 1.0f via SetFrameDeltaScale, and deletes 9 owned child objects; vf12/vf10 switch on g_14157f2b8->mode (gating case 1 via sub_14080f110/sub_140813160) before tail-calling vf13/vf11; vf36 clears bit 0 of m_unk08 and sets m_unk10=1 when !m_unk6c or sub_1402c50e0(g_141568230)."
+elapsed_hours = 0.06
+iterations = 4
+deferred_reason = "Land 4/5 exact (230/615 bytes) and release #387. Only remaining diff in ~BattleNormal is 1 byte in UserLog::Send(0xe, 0x21, label, 0) argument register scheduling."
+discoveries = ["Claim #387 matched 4/5 functions (230/615 bytes) with v141: ??_GBattleNormal (60), vf12 (61), vf10 (61), and vf36 (48). Using switch (g_14157f2b8->mode) { case 1: ... } matched both vf12 and vf10 100% exact. Elapsed is claim-to-verification wall time, not active labor."]

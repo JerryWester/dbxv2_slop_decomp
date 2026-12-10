@@ -17667,8 +17667,8 @@
 0x14039588d 0x5 frag_14039588d kind=frag
 0x140395892 0xb frag_140395892 kind=frag
 0x14039589d 0xa frag_14039589d kind=frag
-0x1403958b0 0x3d XG::Game::Event::BattleNormal::vf12 kind=func  # guess
-0x1403958f0 0x3d XG::Game::Event::BattleNormal::vf10 kind=func  # guess
+0x1403958b0 0x3d ?vf12@BattleNormal@Event@Game@XG@@UEAAXXZ kind=func  # exact
+0x1403958f0 0x3d ?vf10@BattleNormal@Event@Game@XG@@UEAAXXZ kind=func  # exact
 0x140395930 0xad XG::Game::Event::BattleNormal::vf28 kind=func  # guess
 0x1403959e0 0xa80 XG::Game::Event::BattleNormal::vf26 kind=func  # guess
 0x140396460 0x45 XG::Game::Event::BattleNormal::vf24 kind=func  # guess
@@ -17678,7 +17678,7 @@
 0x140396520 0x1a sub_140396520 kind=func
 0x14039653a 0x30 frag_14039653a kind=frag
 0x14039656a 0xa frag_14039656a kind=frag
-0x140396580 0x30 XG::Game::Event::BattleNormal::vf36 kind=func  # guess
+0x140396580 0x30 ?vf36@BattleNormal@Event@Game@XG@@UEAAXXZ kind=func  # exact
 0x1403965b0 0x1b sub_1403965b0 kind=func
 0x1403965cb 0x1c frag_1403965cb kind=frag
 0x1403965e7 0xad frag_1403965e7 kind=frag

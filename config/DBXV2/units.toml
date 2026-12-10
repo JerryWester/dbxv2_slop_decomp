@@ -198,3 +198,7 @@ functions = ["0x140583b10", "0x140583c80", "0x140583d40"]
 [[unit]]
 name = "Game/Quest/QuestBattleTalk"
 functions = ["0x1407b5250", "0x1407b53d0", "0x1407b5770"]
+
+[[unit]]
+name = "Game/Event/BattleNormal"
+functions = ["0x14038f290", "0x14038f430", "0x1403958b0", "0x1403958f0", "0x140396580"]
