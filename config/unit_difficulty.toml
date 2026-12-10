@@ -2812,3 +2812,19 @@ elapsed_hours = 0.06
 iterations = 4
 deferred_reason = "Land 4/5 exact (230/615 bytes) and release #387. Only remaining diff in ~BattleNormal is 1 byte in UserLog::Send(0xe, 0x21, label, 0) argument register scheduling."
 discoveries = ["Claim #387 matched 4/5 functions (230/615 bytes) with v141: ??_GBattleNormal (60), vf12 (61), vf10 (61), and vf36 (48). Using switch (g_14157f2b8->mode) { case 1: ... } matched both vf12 and vf10 100% exact. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/StageTalkEvent"
+band = 3
+reason = "Issue #388: DBXV2 prospective exploration rank 1 (non-generated; ready=0; band 3, effort 13.10). Both functions (~StageTalkEvent 394B, ??_GStageTalkEvent 60B; 454/454 bytes) match 100% exact across 2 attempts with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::Battle::StageTalkEvent functions reviewed (0x140190380 dtor, 0x140190530 deleting-dtor). StageTalkEvent holds ao::CSysMsgListenerList m_listeners (+0x08..+0x1f), CharacterFileTable* m_char_files (+0x30), void* m_effect (+0x38), Eva::EmRandom m_random (+0x40..+0x4f), 6 StageTalkSlot68 elements m_slots[6] (+0x68..+0xf7, stride 0x18, dtor sub_1401902c0), std::vector<Entry12> m_vec110 (+0x110..+0x127, 12-byte element), StageTalkOwned128* m_unk128 (+0x128), and XG::Monitor m_monitor (+0x148..+0x16f). Constructor (0x14018fdb0) remains outside this TU."
+scope_functions = ["0x140190380", "0x140190530"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions (454/454 bytes) match 100% exact with all 19 relocations verified 1-to-1 (dat_140f83428=??_7StageTalkEvent, ClearCharacterFiles, ~CharacterFileTable, __imp_?HeapFree, dat_1415681f0, sub_140361d00/3bf0/4350, sub_1401915a0, __imp_??1Monitor, sub_140190e80=vector<Entry12>::~vector, sub_1401902c0, sub_140ab6164=eh_vector_destructor_iterator, __imp_??1EmRandom, ??1CSysMsgListenerList, __imp__invalid_parameter_noinfo_noreturn). Constructor (0x14018fdb0) and StageTalkSlot68/Entry12 inner fields remain outside this TU."
+behavior = "Battle stage-talk event handler: destructor deletes owned polymorphic m_unk128, clears and deletes m_char_files (CharacterFileTable), stops/releases active m_effect and notifies g_1415681f0(0x1aa), clears and shrinks m_vec110 via swap-with-empty, runs sub_1401915a0(this), and destroys Monitor, m_vec110, m_slots[6], EmRandom, and CSysMsgListenerList."
+elapsed_hours = 0.05
+iterations = 2
+discoveries = ["Claim #388 matched 2/2 functions (454/454 bytes) across 2 attempts with v141: ~StageTalkEvent (394) and ??_GStageTalkEvent (60). Attempt 2 cached void* mgr = g_1415681f0 in a local variable (eliminating the redundant global reload after sub_140363bf0) to match all 394 bytes 100% exact. Elapsed is claim-to-verification wall time, not active labor."]
