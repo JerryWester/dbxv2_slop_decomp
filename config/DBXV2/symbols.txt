@@ -35725,7 +35725,7 @@
 0x1407ae4c6 0x191 frag_1407ae4c6 kind=frag
 0x1407ae657 0xb frag_1407ae657 kind=frag
 0x1407ae670 0x222 sub_1407ae670 kind=func
-0x1407ae8a0 0x177 XG::Game::Menu::PhotoShop::PhotoShop_ctor_or_dtor_1 kind=func  # guess
+0x1407ae8a0 0x177 ??0PhotoShop@Menu@Game@XG@@QEAA@PEAULoginBonusTextState@123@@Z kind=func  # guess
 0x1407aea20 0x193 ??1PhotoShop@Menu@Game@XG@@UEAA@XZ kind=func  # medium
 0x1407aebc0 0x3c ??_GPhotoShop@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1407aec00 0x95 sub_1407aec00 kind=func

@@ -395,3 +395,8 @@ functions = ["0x1405fc6e0", "0x1405fc8e0", "0x1405fc890"]
 name = "Game/Common/Procedure/SingleBase"
 complete = false
 functions = ["0x1402a8f90", "0x1402a90c0"]
+
+[[unit]]
+name = "Game/Menu/PhotoShop"
+complete = true
+functions = ["0x1407ae8a0", "0x1407aea20", "0x1407aebc0"]
