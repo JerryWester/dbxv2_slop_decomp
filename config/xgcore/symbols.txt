@@ -599,7 +599,7 @@
 0x180016161 0xcc frag_180016161 kind=frag
 0x18001622d 0x1 frag_18001622d kind=frag
 0x180016230 0x32 sub_180016230 kind=func
-0x180016270 0x55 ?GetStats@StaticCmdUnit@GE@XG@@UEBAAEBUStats@CmdUnit@23@XZ kind=leaf  # exact (export)
+0x180016270 0x5 ?GetStats@StaticCmdUnit@GE@XG@@UEBAAEBUStats@CmdUnit@23@XZ kind=leaf  # exact (export)
 0x1800162d0 0x32 sub_1800162d0 kind=func
 0x180016320 0x51 sub_180016320 kind=func
 0x1800163a0 0x32 sub_1800163a0 kind=func

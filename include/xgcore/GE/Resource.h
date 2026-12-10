@@ -123,12 +123,24 @@ union CommandArg {
 // cmd[0] = (id << 16) | qwords, then the arguments.
 class CmdUnit {
 public:
-    virtual void vf00() = 0;
-    virtual void vf01() = 0;
-    virtual void vf02() = 0;
-    virtual void SetPriority(unsigned int priority) = 0;                                     // [3] GUESS
-    virtual unsigned long long* Allocate(unsigned __int64 qwords, unsigned int align) = 0;  // [4]
-    virtual void* AllocateBuffer(unsigned __int64 size, unsigned __int64 align) = 0;       // [5] GUESS
+    struct Stats {
+        unsigned __int64 cmd_qwords;
+        unsigned __int64 buf_qwords;
+        unsigned __int64 tag_count;
+    };
+
+    virtual ~CmdUnit() {}
+    virtual void Reset() = 0;                                                                        // [1]
+    virtual const Stats& GetStats() const = 0;                                                       // [2]
+#ifdef XG_GE_CMDUNIT_EXPORT_NAMES
+    virtual void AddNewTag(unsigned int priority) = 0;                                               // [3]
+    virtual unsigned long long* ReserveCommand(unsigned __int64 qwords, unsigned __int64 align) = 0; // [4]
+    virtual unsigned long long* ReserveBuffer(unsigned __int64 size, unsigned __int64 align) = 0;    // [5]
+#else
+    virtual void SetPriority(unsigned int priority) = 0;                                             // [3] GUESS -> AddNewTag
+    virtual unsigned long long* Allocate(unsigned __int64 qwords, unsigned int align) = 0;           // [4] GUESS -> ReserveCommand
+    virtual void* AllocateBuffer(unsigned __int64 size, unsigned __int64 align) = 0;                 // [5] GUESS -> ReserveBuffer
+#endif
 };
 typedef CmdUnit CommandList;
 
