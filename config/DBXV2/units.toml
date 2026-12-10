@@ -425,3 +425,8 @@ functions = ["0x1404eae50", "0x1404eb060", "0x1404eb010", "0x1404eb004"]
 name = "Game/Menu/EditComment"
 complete = true
 functions = ["0x1404ff840", "0x1404ffa40"]
+
+[[unit]]
+name = "Game/Menu/PartnerCustomizeStatus"
+complete = true
+functions = ["0x140651780", "0x1406519b0", "0x140651960", "0x140651948"]

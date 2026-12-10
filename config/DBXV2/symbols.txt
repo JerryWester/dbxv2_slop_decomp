@@ -28923,6 +28923,7 @@
 0x1406515a6 0x17 frag_1406515a6 kind=frag
 0x1406515c0 0x1a1 XG::Game::Menu::PartnerCustomizeStatus::PartnerCustomizeStatus_ctor_or_dtor_1 kind=func  # guess
 0x140651780 0x1c7 ??1PartnerCustomizeStatus@Menu@Game@XG@@UEAA@XZ kind=func  # medium
+0x140651948 0xc ??_EPartnerCustomizeStatus@Menu@Game@XG@@WBPA@EAAPEAXI@Z kind=leaf  # secondary deleting adjustor; #460
 0x140651960 0x46 ??_G?$Single@VPartnerCustomizeStatus@Menu@Game@XG@@@Procedure@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1406519b0 0x3c ??_GPartnerCustomizeStatus@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1406519f0 0x13 sub_1406519f0 kind=leaf
