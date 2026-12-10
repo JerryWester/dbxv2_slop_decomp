@@ -23504,11 +23504,12 @@
 0x1404eab57 0xba frag_1404eab57 kind=frag
 0x1404eac20 0x213 XG::Game::Menu::DArtBookMenu::DArtBookMenu_ctor_or_dtor_1 kind=func  # guess
 0x1404eae50 0x1b4 ??1DArtBookMenu@Menu@Game@XG@@UEAA@XZ kind=func  # medium
+0x1404eb004 0xc ??_EDArtBookMenu@Menu@Game@XG@@WBPA@EAAPEAXI@Z kind=leaf  # DArtBookMenu secondary deleting adjustor; #458
 0x1404eb010 0x46 ??_G?$Single@VDArtBookMenu@Menu@Game@XG@@@Procedure@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1404eb060 0x3c ??_GDArtBookMenu@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1404eb0a0 0xe6 sub_1404eb0a0 kind=func
-0x1404eb190 0x96 XG::Game::Menu::DArtBookMenu::vf11 kind=func  # guess
-0x1404eb230 0x47 XG::Game::Menu::DArtBookMenu::vf07 kind=func  # guess
+0x1404eb190 0x96 ?vf11@DArtBookMenu@Menu@Game@XG@@UEAAXPEAVEmDrawContext@Eva@4@@Z kind=func  # guess
+0x1404eb230 0x47 ?vf07@DArtBookMenu@Menu@Game@XG@@UEAAHXZ kind=func  # guess
 0x1404eb280 0x1fa sub_1404eb280 kind=func
 0x1404eb480 0xd sub_1404eb480 kind=func
 0x1404eb48d 0x21 frag_1404eb48d kind=frag
@@ -23547,7 +23548,7 @@
 0x1404ec3fd 0x5 frag_1404ec3fd kind=frag
 0x1404ec402 0x6 frag_1404ec402 kind=frag
 0x1404ec410 0x11 sub_1404ec410 kind=leaf
-0x1404ec430 0xa6 XG::Game::Menu::DArtBookMenu::vf09 kind=func  # guess
+0x1404ec430 0xa6 ?vf09@DArtBookMenu@Menu@Game@XG@@UEAAXM@Z kind=func  # guess
 0x1404ec4e0 0x126 XG::Game::Menu::DailyMission::DailyMission_ctor_or_dtor_1 kind=func  # guess
 0x1404ec630 0x46 ??_G?$Single@VDailyMission@Menu@Game@XG@@@Procedure@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1404ec680 0xf9 XG::Game::Menu::DailyMission::vf00 kind=func  # guess

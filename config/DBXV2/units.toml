@@ -415,3 +415,8 @@ functions = ["0x1405ef6a0", "0x1405ef850", "0x1405ef9f0"]
 name = "Game/Battle/TtlBtlHudResult"
 complete = true
 functions = ["0x14088e7b0", "0x14088e950"]
+
+[[unit]]
+name = "Game/Menu/DArtBookMenu"
+complete = true
+functions = ["0x1404eae50", "0x1404eb060", "0x1404eb010", "0x1404eb004"]

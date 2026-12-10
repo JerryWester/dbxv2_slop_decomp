@@ -1,0 +1,61 @@
+#pragma once
+#include "Game/Menu/OggyBaseSe.h"
+#include "Game/Common/Procedure/Single.h"
+
+namespace XG { namespace Game { namespace Menu {
+// GUESS: nominal layout-view names. Actual out-of-line cleanup boundaries
+// remain external; complete search/sequence element types are unrecovered.
+class DArtBookSearchData {
+public:
+    virtual ~DArtBookSearchData();
+private:
+    unsigned char m_unknown08[0xf8];
+};
+struct DArtBookSequence {
+    ~DArtBookSequence();
+    void* storage00;
+    void* storage08;
+    void* storage10;
+    int value18;
+};
+struct DArtBookStateA {
+    ~DArtBookStateA();
+    unsigned char unknown00[12];
+};
+struct DArtBookStateB {
+    ~DArtBookStateB();
+    unsigned char unknown00[8];
+};
+static_assert(sizeof(DArtBookSearchData) == 0x100, "required search-data extent");
+static_assert(sizeof(DArtBookSequence) == 0x20, "observed sequence stride");
+
+// Primary virtual-deletion view; concrete child classes remain external.
+class DArtBookOwned {
+public:
+    virtual ~DArtBookOwned();
+};
+
+// RTTI establishes both bases and the secondary procedure prefix at +0x1f0.
+// Construction/full API, nominal member types and original alignment unknown.
+class DArtBookMenu : public OggyBaseSe,
+                     public Common::Procedure::Single<DArtBookMenu> {
+public:
+    ~DArtBookMenu() override;
+    int vf07() override;
+    void vf09(float elapsed) override;
+    void vf11(Eva::EmDrawContext* context) override;
+private:
+    DArtBookOwned* m_child238;
+    DArtBookOwned* m_child240;
+    DArtBookOwned* m_child248;
+    DArtBookOwned* m_child250;
+    DArtBookOwned* m_child258;
+    DArtBookOwned* m_child260;
+    int m_value268;
+    DArtBookSearchData m_search270;
+    DArtBookSequence m_sequence370;
+    DArtBookSequence m_sequence390;
+    DArtBookStateA m_state3b0;
+    DArtBookStateB m_state3bc;
+};
+}}}  // namespace XG::Game::Menu
