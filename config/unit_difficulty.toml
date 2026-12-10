@@ -4073,3 +4073,19 @@ behavior = "Frees four heap buffers (+0x268/+0x260/+0x248/+0x240), finalizes and
 elapsed_hours = 0.08
 iterations = 4
 discoveries = ["Claim #476 (4 compiles): 2/2 exact (731/731 bytes, 20/20 relocations verified at exact offsets, types, and targets).", "Using two sequential null-checks for m_sub2f8 (if (m_sub2f8) m_sub2f8->Finalize(); if (m_sub2f8) { delete m_sub2f8; m_sub2f8 = nullptr; }) reproduced the exact mov rbx, [rdi+0x2f8] / test rbx, rbx / mov rcx, rbx register allocation before Finalize(), closing the final 3-byte diff (0x29c -> 0x29f)."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Menu/ItemList"
+band = 3
+reason = "Issue #479: DBXV2 prospective exploration rank 1165 (band 3, effort 16.64, low confidence). Both listed destructor functions match 100% exact (2/2, 756/756 bytes, 34/34 relocations verified) on attempt 1."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Reviewed 0x140540d10 (~ItemList, 696B) and 0x140540fd0 (??_GItemList, 60B). Inherits OggyBaseSe (+0x00..+0x1f0). Derived members: two 0x18B sub-objects at +0x1f8/+0x210 (dtor sub_140203f80), owned ItemListSub278* at +0x278 (containing 5 arrays of 0x20B strings: 69+6+8+3+12 plus six 0x20B sub-objects at +0xc40..+0xce0), embedded 0x20B sub-object at +0x280 (sub_1401b9fe0), 7 polymorphic pointers at +0x300..+0x330, sub-object at +0x338 (0x1400577f0), 11-element 0x20B array at +0x368 (sub_140049330), and three 0x20B sub-objects at +0x4c8/+0x4e8/+0x508 (sub_1401b9fe0)."
+scope_functions = ["0x140540d10", "0x140540fd0"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions exact (756/756 bytes, 34/34 relocations verified). Full constructor, virtual methods, and exact types of the polymorphic sub-objects remain outside this TU's scope."
+behavior = "Checks Func66D5E0(4) to call Func2C8420(1, 4) and Func66DBD0() or else Func2C8420(0, 4), deletes and nulls polymorphic pointers +0x300/+0x308/+0x310, deletes and nulls owned ItemListSub278 (+0x278) with its 5 string arrays and 6 sub-objects, deletes and nulls polymorphic pointers +0x318..+0x330, destroys all embedded sub-objects and 11-element string array in reverse order, and tail-calls ~OggyBaseSe."
+elapsed_hours = 0.03
+iterations = 1
+discoveries = ["Claim #479 (1 compile): 2/2 exact on attempt 1 (756/756 bytes, 34/34 relocations verified at exact offsets, types, and targets)."]

@@ -475,3 +475,8 @@ functions = ["0x1408cc8a0", "0x1408cd010", "0x1408cd240", "0x1408cd280", "0x1408
 name = "Game/Menu/PartnerCustomize"
 complete = true
 functions = ["0x140646b90", "0x140646e90"]
+
+[[unit]]
+name = "Game/Menu/ItemList"
+complete = true
+functions = ["0x140540d10", "0x140540fd0"]
