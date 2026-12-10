@@ -1,0 +1,64 @@
+#pragma once
+
+namespace XG {
+namespace Game {
+namespace Common {
+namespace Message {
+
+struct MsgNameEntry {
+    unsigned int offset;
+    unsigned int length;
+    unsigned int unk08;
+    unsigned int unk0c;
+};
+
+struct MsgTextEntry {
+    unsigned int offset;
+    unsigned int unk04;
+    unsigned int unk08;
+    unsigned int unk0c;
+};
+
+struct MsgTextList {
+    unsigned int count;
+    unsigned int offset;
+};
+
+struct MsgData {
+    unsigned short magic;              // +0x00
+    unsigned short version;            // +0x02
+    unsigned short header_size;        // +0x04
+    unsigned char is_utf16;            // +0x06
+    unsigned char pad07;               // +0x07
+    unsigned int count;                // +0x08
+    unsigned int name_table_offset;    // +0x0c
+    unsigned int unk10;                // +0x10
+    unsigned int text_table_offset;    // +0x14
+
+    const void* GetName(unsigned int index) const;
+    int IsUtf16() const;
+    const wchar_t* GetTextW(const wchar_t* name, unsigned int sub_index) const;
+    const void* GetText(unsigned int index, unsigned int sub_index) const;
+    const char* GetTextA(const char* name, unsigned int sub_index) const;
+    unsigned int GetTextCount(unsigned int index) const;
+    unsigned int GetTextCountW(const wchar_t* name) const;
+    const char* ResolveTextA(const char* name, unsigned int sub_index) const;
+    const wchar_t* ResolveTextW(const wchar_t* name, unsigned int sub_index) const;
+    unsigned int FindPrefixA(const char* prefix) const;
+    unsigned int FindEntryA(const char* name) const;
+    unsigned int FindEntryW(const wchar_t* name) const;
+};
+
+class File {
+public:
+    File();
+    virtual ~File();
+
+private:
+    const MsgData* m_data;  // +0x08
+};
+
+}  // namespace Message
+}  // namespace Common
+}  // namespace Game
+}  // namespace XG
