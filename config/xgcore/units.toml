@@ -811,3 +811,7 @@ name = "Eva/IEmSpriteBatch"
 functions = [
     "0x180079b70", "0x18007ac70", "0x18007ac80", "0x18007ad00",
 ]
+
+[[unit]]
+name = "Eva/IEmParticleEngineHolder"
+functions = ["0x180010d10", "0x180010d20", "0x180010d30", "0x18003d500", "0x180040410", "0x18003e940", "0x180109090", "0x180012930"]

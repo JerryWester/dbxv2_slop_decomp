@@ -460,7 +460,7 @@
 0x180010d00 0x5 ?Instantiate@IEmColorFadeEngineHolder@Eva@XG@@SAPEAV123@PEBDH0@Z kind=leaf  # exact (export)
 0x180010d10 0xb ??1IEmParticleEngineHolder@Eva@XG@@UEAA@XZ kind=leaf  # exact (export)
 0x180010d20 0xe ??0IEmParticleEngineHolder@Eva@XG@@QEAA@XZ kind=leaf  # exact (export)
-0x180010d30 0x7b shared_vfunc_180010D30 kind=func  # guess
+0x180010d30 0x7b ??_EIEmParticleEngineHolder@Eva@XG@@UEAAPEAXI@Z kind=func  # folded ColorFade/Particle holder vector lifetime; array flag2/stride8; #395
 0x180010db0 0x53 sub_180010db0 kind=func
 0x180010e10 0x142 sub_180010e10 kind=func
 0x1800110c0 0x27 sub_1800110c0 kind=func
@@ -514,9 +514,10 @@
 0x180012553 0x7 frag_180012553 kind=frag
 0x18001255a 0xc frag_18001255a kind=frag
 0x180012570 0x116 XG::Eva::IEmColorFadeEngine::vf49 kind=func  # guess
-0x180012690 0xb8 shared_vfunc_180012690 kind=func  # guess
-0x180012750 0x86 shared_vfunc_180012750 kind=func  # guess
+0x180012690 0xb8 ?RemoveEngine@ParticleEngineHolder@Eva@XG@@UEAAXPEAVIEmParticleEngine@23@@Z kind=func  # inferred holder role/ABI from vtable and scoped method review; #395
+0x180012750 0x86 ?ClearEngines@ParticleEngineHolder@Eva@XG@@UEAAXXZ kind=func  # inferred holder role/ABI from vtable and scoped method review; #395
 0x1800127e0 0x143 XG::Eva::IEmColorFadeEngine::vf54 kind=func  # guess
+0x180012930 0x28 ?GetEngine@ParticleEngineHolder@Eva@XG@@UEAAPEAVIEmParticleEngine@23@I@Z kind=leaf  # complete index lookup CFG; inferred holder ABI; #395
 0x180012960 0x53 ?Instantiate@IEmColorFadeEngine@Eva@XG@@SAPEAV123@PEBDH0PEAX@Z kind=func  # exact
 0x1800129c0 0xad ?GetInstance@IEmColorFadeEngineHolder@Eva@XG@@SAPEAV123@XZ kind=func  # exact
 0x180012a70 0x85 sub_180012a70 kind=func
@@ -1818,7 +1819,7 @@
 0x18003e7a0 0x13 ?GetInt@EmRandom@Eva@XG@@UEBAIXZ kind=leaf  # exact (export)
 0x18003e7c0 0x2d ?GetFlt@EmRandom@Eva@XG@@UEBAMXZ kind=leaf  # exact (export)
 0x18003e7f0 0x148 ??0EmRandom@Eva@XG@@QEAA@I@Z kind=leaf  # exact (export)
-0x18003e940 0x64 ??_GEmRandom@Eva@XG@@UEAAPEAXI@Z_18003e940 kind=func  # medium
+0x18003e940 0x64 ??_GParticleEngineHolder@Eva@XG@@UEAAPEAXI@Z kind=func  # inferred holder role/ABI from vtable and scoped method review; #395
 0x18003e9b0 0x1b3 sub_18003e9b0 kind=func
 0x18003eb70 0x3b ??_GEmRandom@Eva@XG@@UEAAPEAXI@Z_18003eb70 kind=func  # medium
 0x18003ebb0 0x13b sub_18003ebb0 kind=func
@@ -1845,8 +1846,8 @@
 0x18003fca0 0x1cf sub_18003fca0 kind=func
 0x18003fe70 0x1d2 sub_18003fe70 kind=func
 0x180040050 0x100 sub_180040050 kind=func
-0x180040150 0x116 XG::Eva::EmRandom::vf40 kind=func  # guess
-0x180040270 0x143 XG::Eva::EmRandom::vf45 kind=func  # guess
+0x180040150 0x116 ?CreateEngine@ParticleEngineHolder@Eva@XG@@UEAAPEAVIEmParticleEngine@23@PEBDPEAX1@Z kind=func  # inferred holder role/ABI from vtable and scoped method review; #395
+0x180040270 0x143 ?FindEngine@ParticleEngineHolder@Eva@XG@@UEAAPEAVIEmParticleEngine@23@PEBD@Z kind=func  # inferred holder role/ABI from vtable and scoped method review; #395
 0x1800403c0 0x44 ?Instantiate@IEmParticleEngine@Eva@XG@@SAPEAV123@PEBDH0PEAX@Z kind=func  # exact
 0x180040410 0xad ?GetInstance@IEmParticleEngineHolder@Eva@XG@@SAPEAV123@XZ kind=func  # exact
 0x1800404c0 0x1e sub_1800404c0 kind=func
@@ -6998,7 +6999,7 @@
 0x180108ee0 0x53 sub_180108ee0 kind=func
 0x180108f70 0x73 sub_180108f70 kind=func
 0x180108ff0 0x55 sub_180108ff0 kind=func
-0x180109090 0x53 sub_180109090 kind=func
+0x180109090 0x53 ??__Finstance@?1??GetInstance@IEmParticleEngineHolder@Eva@XG@@SAPEAV123@XZ@YAXXZ kind=func  # inferred holder role/ABI from vtable and scoped method review; #395
 0x1801090f0 0x3e sub_1801090f0 kind=func
 0x180109130 0x64 sub_180109130 kind=func
 0x1801091d0 0x67 sub_1801091d0 kind=func
