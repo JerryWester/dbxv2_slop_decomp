@@ -120,13 +120,13 @@ namespace XG {
 namespace Eva {
 
 EmDrawContextState::EmDrawContextState() throw()
-    : m_flags(0x87),
-      m_texture_container(nullptr),
+    : m_texture_container(nullptr),
       m_material_container(nullptr),
       m_shadow_map_canvas(0),
       m_shadow_map_slot(7) {
     m_culling_frustum.Setup(0.785398185f, 1.77777779f, 0.1f, 1000.0f);
     m_culling_matrix = EmMathConst::mIdentity;
+    m_flags = 0x87;
     m_common_material_index = 4;
     m_material_animation_channel = 0;
 }
@@ -188,7 +188,8 @@ void EmDrawContext::ApplyCommonMaterial(unsigned int flags) {
     EmMaterialContainer* container = EmCommonMaterial::s_pMC;
     if (!container) container = EmCommonMaterial::s_pMC = XG_NEW_ALIGNED(16) EmMaterialContainer(nullptr);
     EmMaterial* material = container->m_impl->m_materials[m_state.m_common_material_index]->m_material;
-    EmTechniqueContainer::GetInstance()->m_techniques[material->m_tech_index]->ApplyTechnique(this);
+    EmTechniqueContainer* techniques = EmTechniqueContainer::GetInstance();
+    techniques->m_techniques[material->m_tech_index]->ApplyTechnique(this);
     material->m_driver_chain.Apply(this, flags);
 }
 
