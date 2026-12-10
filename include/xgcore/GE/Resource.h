@@ -276,11 +276,27 @@ class XGCORE_API ComputeShader : public Resource {};
 XGCORE_API ErrorCode CreateVertexShader(void* data, unsigned int size, VertexShader** shader, const char* name);
 XGCORE_API ErrorCode CreatePixelShader(void* data, unsigned int size, PixelShader** shader, const char* name);
 XGCORE_API ErrorCode CreateComputeShader(void* data, unsigned int size, ComputeShader** shader, const char* name);
+struct ConstantBufferCreationDesc {
+    unsigned int size;   // 0x00
+    unsigned int usage;  // 0x04
+    const void* data;    // 0x08
+};
+
 class XGCORE_API ConstantBuffer : public Resource {
 public:
+    ConstantBuffer();
+    virtual ~ConstantBuffer();
+
+    ErrorCode Create(const ConstantBufferCreationDesc& desc);
+    ErrorCode Map(void** data, unsigned int flags);
+    void Unmap();
+
+    virtual void* GetPlatformResource() override;
+    virtual unsigned int QuerySize() const override;
+    virtual void ReleaseResource() override;
+
     BufferDesc* m_desc;  // 0x28
 };
-struct ConstantBufferCreationDesc;
 XGCORE_API ErrorCode CreateConstantBuffer(const ConstantBufferCreationDesc& desc, ConstantBuffer** buffer,
                                           const char* name);
 class XGCORE_API GenericBuffer : public Resource {
