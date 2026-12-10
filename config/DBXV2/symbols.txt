@@ -13361,7 +13361,7 @@
 0x1402a8f00 0x27 sub_1402a8f00 kind=leaf
 0x1402a8f30 0x1f sub_1402a8f30 kind=leaf
 0x1402a8f50 0x39 sub_1402a8f50 kind=func
-0x1402a8f90 0xb sub_1402a8f90 kind=leaf
+0x1402a8f90 0xb ??1SingleBase@Procedure@Common@Game@XG@@UEAA@XZ kind=leaf  # RTTI vtable 0x140f9f600; #449
 0x1402a8fa0 0x81 XG::Game::Common::Procedure::ThreadSingle::ThreadSingle_ctor_or_dtor_1 kind=func  # guess
 0x1402a9030 0x88 sub_1402a9030 kind=func
 0x1402a90c0 0x31 ??_GSingleBase@Procedure@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
