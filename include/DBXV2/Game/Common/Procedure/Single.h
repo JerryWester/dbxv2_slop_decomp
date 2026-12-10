@@ -13,6 +13,11 @@ namespace Procedure {
 class SingleBase {
 public:
     virtual ~SingleBase();  // sub_1402a8f90
+    // Original root table has a pure callback slot after the deleting entry.
+    // GUESS: name; the update provider dispatches it with only this.
+    virtual void vf01() = 0;
+    // GUESS: name. External counter/timer update dispatching vf01().
+    void Update();
 
 private:
     unsigned char m_opaque08[0x40];  // +0x08..+0x48
@@ -25,6 +30,9 @@ template <class T>
 class Single : public SingleBase {
 public:
     virtual ~Single() {}
+    // External, type-specific callback. Construction/state split and callback
+    // implementation remain unrecovered; this declares the observed slot1.
+    void vf01() override;
 };
 
 }  // namespace Procedure

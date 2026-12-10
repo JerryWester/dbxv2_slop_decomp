@@ -13363,7 +13363,7 @@
 0x1402a8f50 0x39 sub_1402a8f50 kind=func
 0x1402a8f90 0xb ??1SingleBase@Procedure@Common@Game@XG@@UEAA@XZ kind=leaf  # RTTI vtable 0x140f9f600; #449
 0x1402a8fa0 0x81 XG::Game::Common::Procedure::ThreadSingle::ThreadSingle_ctor_or_dtor_1 kind=func  # guess
-0x1402a9030 0x88 sub_1402a9030 kind=func
+0x1402a9030 0x88 ?Update@SingleBase@Procedure@Common@Game@XG@@QEAAXXZ kind=func # observed counter/timer update; #465
 0x1402a90c0 0x31 ??_GSingleBase@Procedure@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1402a9100 0xa1 ??_GThreadSingle@Procedure@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1402a91b0 0x8 XG::Game::Quest::QuestInfomationWindow::vf01 kind=leaf  # guess
@@ -24128,10 +24128,11 @@
 0x140512b60 0x24e sub_140512b60 kind=leaf
 0x140512db0 0x302 XG::Game::Menu::FesGeneralReception::FesGeneralReception_ctor_or_dtor_1 kind=func  # guess
 0x1405130d0 0x1f4 ??1FesGeneralReception@Menu@Game@XG@@UEAA@XZ kind=func  # medium
+0x1405132c4 0xc ??_EFesGeneralReception@Menu@Game@XG@@WBPA@EAAPEAXI@Z kind=leaf # secondary deleting adjustor; #465
 0x1405132d0 0x46 ??_G?$Single@VFesGeneralReception@Menu@Game@XG@@@Procedure@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x140513320 0x3c ??_GFesGeneralReception@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x140513360 0x24 sub_140513360 kind=leaf
-0x140513390 0xb4 XG::Game::Menu::FesGeneralReception::vf11 kind=func  # guess
+0x140513390 0xb4 ?vf11@FesGeneralReception@Menu@Game@XG@@UEAAXPEAVEmDrawContext@Eva@4@@Z kind=func # guess
 0x140513450 0x17a sub_140513450 kind=func
 0x1405135d0 0x8a sub_1405135d0 kind=func
 0x140513660 0xdc sub_140513660 kind=func
@@ -24152,7 +24153,7 @@
 0x140514700 0x4a sub_140514700 kind=func
 0x14051474a 0x83 frag_14051474a kind=frag
 0x1405147cd 0x6 frag_1405147cd kind=frag
-0x1405147e0 0xbb XG::Game::Menu::FesGeneralReception::vf09 kind=func  # guess
+0x1405147e0 0xbb ?vf09@FesGeneralReception@Menu@Game@XG@@UEAAXM@Z kind=func # guess
 0x1405148a0 0x401 sub_1405148a0 kind=func
 0x140514cb0 0x2e sub_140514cb0 kind=func
 0x140514cde 0xd0 frag_140514cde kind=frag
@@ -29870,7 +29871,7 @@
 0x14068c3d0 0x275 sub_14068c3d0 kind=func
 0x14068c650 0xcb sub_14068c650 kind=func
 0x14068c720 0xad sub_14068c720 kind=func
-0x14068c7d0 0x148 sub_14068c7d0 kind=func
+0x14068c7d0 0x148 ??1FesReceptionState@Menu@Game@XG@@QEAA@XZ kind=func
 0x14068c920 0x3d ??_GTexture2D@GE@XG@@UEAAPEAXI@Z kind=func  # medium
 0x14068c960 0x57b sub_14068c960 kind=func
 0x14068cee0 0x120 sub_14068cee0 kind=func
