@@ -3139,11 +3139,11 @@
 0x180079210 0x44 ??4EmSpriteCollision@Eva@XG@@QEAAAEAV012@AEBV012@@Z kind=leaf  # exact (export)
 0x180079260 0xf2 ??4EmSpritePolygon@Eva@XG@@QEAAAEAV012@AEBV012@@Z kind=leaf  # exact
 0x180079360 0xb ??1IEmSpriteAction@Eva@XG@@MEAA@XZ kind=leaf  # exact (export)
-0x180079370 0x7b ??_GIEmSpriteAction@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
+0x180079370 0x7b ??_EIEmSpriteAction@Eva@XG@@MEAAPEAXI@Z kind=func  # #398 protected vector wrapper, flags2/stride8
 0x1800793f0 0xe ??0IEmSpriteAction@Eva@XG@@QEAA@AEBV012@@Z kind=leaf  # exact (export)
 0x180079400 0x88 sub_180079400 kind=func
 0x180079490 0x98 sub_180079490 kind=func
-0x180079550 0x85 ??_GIEmSpriteAction@Eva@XG@@UEAAPEAXI@Z_180079550 kind=func  # medium
+0x180079550 0x85 sub_180079550 kind=func  # #398 concrete batch deleting wrapper; installs0x18034efb0/??_7IEmSpriteBatch@Eva@XG@@6B@
 0x1800795e0 0xa9 XG::Eva::IEmSpriteAction::vf62 kind=func  # guess
 0x1800796a0 0x1d XG::Eva::IEmSpriteAction::vf64 kind=func  # guess
 0x1800796bd 0x2c frag_1800796bd kind=frag
