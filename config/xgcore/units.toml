@@ -546,3 +546,8 @@ functions = ["0x1800954c0", "0x1800bb7f0", "0x1800bb800", "0x1800bb810", "0x1800
 name = "XG/Semaphore"
 complete = true
 functions = ["0x1800bb850", "0x1800bb860", "0x1800d6910"]
+
+[[unit]]
+name = "Eva/EmSyncPoint"
+complete = true
+functions = ["0x1800bb890", "0x1800bb8d0", "0x1800bb900"]
