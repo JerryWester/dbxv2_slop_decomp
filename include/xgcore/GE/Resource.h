@@ -236,10 +236,19 @@ struct GenericBufferCreationDesc {
     unsigned int count;         // 0x20 GUESS: element count
 };
 
+class GenericBuffer;
+
 class XGCORE_API VertexBuffer : public Resource {
 public:
+    VertexBuffer();
+    virtual ~VertexBuffer();
+
+    ErrorCode Create(const VertexBufferCreationDesc& desc);
+    ErrorCode Create(GenericBuffer* generic, unsigned int stride);
     ErrorCode Map(void** data, unsigned int flags);  // folds with IndexBuffer::Map
     void Unmap();
+
+    virtual void* GetResource() override;
 
     BufferDesc* m_desc;  // 0x28
 };

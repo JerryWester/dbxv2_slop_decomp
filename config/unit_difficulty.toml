@@ -2554,3 +2554,21 @@ elapsed_hours = 0.03
 iterations = 1
 deferred_reason = "Land 1/6 exact (9/631 bytes) and release #372. Remaining 5 functions (ctor, dtor, Create, ReleaseResource, deleting-dtor) depend on #267 (XG::g_heap.Alloc/Free dropped-this ABI)."
 discoveries = ["Claim #372 matched 1/6 functions (9/631 bytes) on attempt 1 with v140: GetPlatformResource (9), with Create and ReleaseResource matching within the single 7-byte #267 g_heap.Free receiver load. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "xgcore"
+name = "GE/VertexBuffer"
+band = 3
+reason = "Issue #373: xgcore prospective exploration candidate (band 3, effort 11.96, 4 functions, 445 bytes). 3/4 functions (311/445 bytes) match 100% exact across 2 attempts with v140: Create(desc) (81), Create(GenericBuffer*, uint) (221), and GetResource (9). Constructor (0x1800f4080) is identical except for #267 (XG::g_heap.Alloc dropped-this ABI)."
+blockers = ["#267"]
+scope_reviewed = true
+layout_known = true
+scope_notes = "All 4 XG::GE::VertexBuffer functions reviewed (0x1800f4080 ctor, 0x1800f4180 Create(desc), 0x1800f41e0 Create(GenericBuffer*, uint) including chained unwind fragments, 0x1800f43f0 GetResource). VertexBuffer inherits Resource (type 5) and is 0x30 bytes: Resource base (+0x00..+0x27) and VertexBufferImpl* m_desc (+0x28, 0x28 bytes: VertexBufferCreationDesc at +0x00..+0x17, ID3D11Buffer* at +0x18, void* unk20 at +0x20). Note dtor, Map, Unmap, QuerySize, and ReleaseResource are ICF-folded with IndexBuffer."
+scope_functions = ["0x1800f4080", "0x1800f4180", "0x1800f41e0", "0x1800f43f0"]
+class_recovery = "reviewed"
+recovery_notes = "3/4 listed functions (311/445 bytes) match 100% exact with verified relocation target (sub_1800f3600): Create(desc) (81), Create(GenericBuffer*, uint) (221), and GetResource (9). Constructor (134 bytes) differs only on the #267 g_heap.Alloc rcx receiver load. Full class layout (0x30 bytes) and vtable are recovered."
+behavior = "D3D11 vertex buffer resource: ctor initializes Resource(5) and allocates 0x28-byte impl; Create(desc) delegates to sub_1800f3600 and saves desc with data nulled; Create(GenericBuffer*, stride) validates generic!=null and bind flag 0x800, AddRefs the shared ID3D11Buffer*, copies size and masked usage flags (0x3010000 | 1), sets stride and m_shared=1; GetResource returns ID3D11Buffer*."
+elapsed_hours = 0.04
+iterations = 2
+deferred_reason = "Land 3/4 exact (311/445 bytes) and release #373. Remaining constructor depends on #267 (XG::g_heap.Alloc dropped-this ABI)."
+discoveries = ["Claim #373 matched 3/4 functions (311/445 bytes) across 2 attempts with v140: Create(desc) (81), Create(GenericBuffer*, uint) (221), and GetResource (9). Attempt 2 ordered dst->desc.usage |= before dst->desc.stride = stride to match Create(GenericBuffer*, uint) 100%. Elapsed is claim-to-verification wall time, not active labor."]
