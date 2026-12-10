@@ -141,3 +141,8 @@ functions = [
   "0x140871890", "0x1408718b0", "0x1408719d0", "0x140871a30",
   "0x140871ad0", "0x140871b60", "0x140871bb0",
 ]
+
+[[unit]]
+name = "Game/Common/Message/TextDrawCache"
+complete = true
+functions = ["0x1402ca5a0", "0x1402ca880"]
