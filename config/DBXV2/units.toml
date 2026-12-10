@@ -302,3 +302,8 @@ functions = ["0x1408d9310", "0x1408d95d0"]
 name = "Game/MatchingLobby/CMap"
 complete = true
 functions = ["0x140457820", "0x140457e20"]
+
+[[unit]]
+name = "Game/Battle/PhotoArtEvent"
+complete = true
+functions = ["0x14018c0d0", "0x14018c3d0"]

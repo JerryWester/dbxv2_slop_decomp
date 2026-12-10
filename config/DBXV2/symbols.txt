@@ -7127,7 +7127,7 @@
 0x14018bc3a 0x81 frag_14018bc3a kind=frag
 0x14018bcc0 0xd7 XG::Job::Functor<class_XG::Game::Battle::PhotoArtEvent>::PhotoArtEvent>_ctor_or_dtor_1 kind=func  # guess
 0x14018bda0 0x72 sub_14018bda0 kind=func
-0x14018be20 0x2ad sub_14018be20 kind=func
+0x14018be20 0x2ad ??0PhotoArtEvent@Battle@Game@XG@@QEAA@XZ kind=func  # inferred constructor; #428
 0x14018c0d0 0x28b ??1PhotoArtEvent@Battle@Game@XG@@UEAA@XZ kind=func  # medium
 0x14018c360 0x67 ??_G?$SingletonObj@VPhotoData@Game@XG@@@XG@@UEAAPEAXI@Z kind=func  # medium
 0x14018c3d0 0x3c ??_GPhotoArtEvent@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
@@ -7141,7 +7141,7 @@
 0x14018c930 0x28 sub_14018c930 kind=func
 0x14018c958 0x103 frag_14018c958 kind=frag
 0x14018ca5b 0xb frag_14018ca5b kind=frag
-0x14018ca70 0x1bc sub_14018ca70 kind=func
+0x14018ca70 0x1bc ?sub_14018ca70@PhotoArtEvent@Battle@Game@XG@@AEAAXXZ kind=func  # inferred member cleanup; #428
 0x14018cc30 0xaa sub_14018cc30 kind=leaf
 0x14018cce0 0x887 sub_14018cce0 kind=func
 0x14018d570 0xf8 sub_14018d570 kind=func
