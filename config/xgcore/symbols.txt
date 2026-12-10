@@ -4308,7 +4308,7 @@
 0x18009e7d0 0x15 ?Execute@IEmZipSystem@Eva@XG@@SAXXZ kind=func  # exact
 0x18009e7f0 0x11 ?GetProcessSize@IEmZipSystem@Eva@XG@@SAHXZ kind=func  # exact
 0x18009e810 0x11 ?GetProgressSize@IEmZipSystem@Eva@XG@@SAHXZ kind=func  # exact
-0x18009e830 0x3b ??_GIEmZip@Eva@XG@@UEAAPEAXI@Z_18009e830 kind=func  # medium
+0x18009e830 0x3b sub_18009e830 kind=func  # derived EmZipImpl deleting dtor
 0x18009e870 0x66 sub_18009e870 kind=func
 0x18009e8e0 0x29 XG::Eva::IEmZip::vf13 kind=func  # guess
 0x18009e910 0x29 XG::Eva::IEmZip::vf14 kind=func  # guess
@@ -4328,7 +4328,7 @@
 0x18009f0c5 0x6 frag_18009f0c5 kind=frag
 0x18009f0d0 0x34 sub_18009f0d0 kind=func
 0x18009f110 0x97 sub_18009f110 kind=func
-0x18009f1b0 0x45 ??_GIEmZip@Eva@XG@@UEAAPEAXI@Z_18009f1b0 kind=func  # medium
+0x18009f1b0 0x45 sub_18009f1b0 kind=func  # derived EmZipImpl deleting dtor (vtable 0x180350120)
 0x18009f200 0x35 XG::Eva::IEmZip::vf25 kind=func  # guess
 0x18009f240 0x35 XG::Eva::IEmZip::vf26 kind=func  # guess
 0x18009f280 0xae sub_18009f280 kind=func

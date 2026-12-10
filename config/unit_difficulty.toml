@@ -2590,3 +2590,21 @@ elapsed_hours = 0.04
 iterations = 2
 deferred_reason = "Land 9/10 exact (149/272 bytes) and release #374. Only remaining function is vector deleting destructor 0x18009e640 (blocked by #267)."
 discoveries = ["Claim #374 matched 9/10 functions (149/272 bytes) across 2 attempts with v140. Attempt 2 declared EmZipSystemImpl::ReleaseJob as a member function (evaluating rcx before rdx) to match ReleaseJob (0x1e/0x1e) 100% exact. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "xgcore"
+name = "Eva/IEmZip"
+band = 2
+reason = "Issue #375: xgcore prospective exploration candidate (band 2, effort 11.89), direct companion to Eva/IEmZipSystem (#374). 5/7 IEmZip functions (92/335 bytes) match 100% exact on attempt 1 with v140: Uninstantiate (18), ~IEmZip (11), IEmZip (14), IsComplete (25), and IsError (24). Remaining 2 functions (deleting-dtor 0x18009e550, Instantiate 0x18009e700) depend on #267 (XG::g_heap.Alloc/Free). Relabeled two misclassified derived deleting-dtors (0x18009e830, 0x18009f1b0) to sub_18009e830/sub_18009f1b0."
+blockers = ["#267"]
+scope_reviewed = true
+layout_known = true
+scope_notes = "All 7 XG::Eva::IEmZip functions reviewed (0x18000feb0 Uninstantiate, 0x18009e530 ~IEmZip, 0x18009e540 IEmZip, 0x18009e550 deleting-dtor, 0x18009e5d0 IsComplete, 0x18009e5f0 IsError, 0x18009e700 Instantiate). IEmZip is an 8-byte abstract interface base class (vptr only, 11 virtual slots: [0] Uninstantiate, [1] ~IEmZip, [4] GetStatus). Derived deleting destructors 0x18009e830 and 0x18009f1b0 (calling sub_18009e870) were relabeled to sub_18009e830/sub_18009f1b0."
+scope_functions = ["0x18000feb0", "0x18009e530", "0x18009e540", "0x18009e550", "0x18009e5d0", "0x18009e5f0", "0x18009e700"]
+class_recovery = "partial"
+recovery_notes = "5/7 listed functions (92/335 bytes) match 100% exact with verified relocation targets (??_7IEmZip@Eva@XG@@6B@): Uninstantiate (18), ~IEmZip (11), IEmZip (14), IsComplete (25), IsError (24). Deleting destructor and Instantiate depend on #267. Pure virtual slots 2..3 and 5..10 remain unnamed."
+behavior = "Abstract async zip job interface: Uninstantiate performs delete this; IsComplete checks GetStatus()==3; IsError checks GetStatus()<0; Instantiate allocates and zero-initializes the 0x98-byte derived EmZipImpl."
+elapsed_hours = 0.03
+iterations = 1
+deferred_reason = "Land 5/7 exact (92/335 bytes) and release #375. Remaining 2 functions (deleting-dtor and Instantiate) depend on #267 (XG::g_heap.Alloc/Free dropped-this ABI)."
+discoveries = ["Claim #375 matched 5/7 functions (92/335 bytes) on attempt 1 with v140: Uninstantiate (18), ~IEmZip (11), IEmZip (14), IsComplete (25), and IsError (24). Elapsed is claim-to-verification wall time, not active labor."]
