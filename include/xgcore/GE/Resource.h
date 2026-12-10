@@ -17,6 +17,8 @@ public:
     virtual void* GetPlatformResource();        // [2]
     virtual unsigned int QuerySize() const;     // [3]
     virtual void ReleaseResource();             // [4]
+    virtual void OnLostDevice();                // [5]
+    virtual ErrorCode OnResetDevice();          // [6]
 
     unsigned int Release();                     // returns the count before release (GUESS)
 
@@ -31,13 +33,15 @@ public:
 
 #ifdef XGCORE_EXPORTS
 protected:
-    explicit Resource(unsigned int type) : m_type(type), m_ref(1), m_shared(0) {}
+    explicit Resource(unsigned int type) : m_type(type), m_ref(1), m_shared(0), m_next(nullptr), m_prev(nullptr) {}
 
 public:
 #endif
     unsigned int m_type;    // 0x08  GUESS: 4 input layout
     unsigned int m_ref;     // 0x0c
     int m_shared;           // 0x10
+    Resource* m_next;       // 0x18
+    Resource* m_prev;       // 0x20
 };
 
 enum ShaderStage { };
@@ -73,18 +77,36 @@ public:
     unsigned int GetHeight() const;
 #endif
 
-    unsigned char m_unk18[0x10];
     Texture2DDesc* m_desc;  // 0x28
 };
 
+struct PlatformResourceManager;
+
 class XGCORE_API ResourceManager : public Singleton<ResourceManager> {
 public:
+    ResourceManager();
+    virtual ~ResourceManager();
+
+    ErrorCode Initialize();
+    void Finalize();
+    void Collect();
+    void LostDevice();
+    ErrorCode ResetDevice();
     void Add(Resource* resource);
 #ifdef XGCORE_EXPORTS
     __declspec(nothrow) void Release(Resource* resource);  // LTCG knows it does not throw
 #else
     void Release(Resource* resource);
 #endif
+    Resource* GetNext(const Resource* resource) const;
+
+private:
+    alignas(8) unsigned char m_cs[0x28];  // 0x08  Monitor (CRITICAL_SECTION)
+    Resource* m_head;                     // 0x30
+    Resource* m_tail;                     // 0x38
+    Resource* m_released;                 // 0x40
+    int m_count;                          // 0x48
+    PlatformResourceManager* m_platform;  // 0x50
 };
 
 // Argument slot of a deferred GE command. GUESS: commands are built from
@@ -196,7 +218,6 @@ public:
     ErrorCode Map(void** data, unsigned int flags);  // folds with IndexBuffer::Map
     void Unmap();
 
-    unsigned char m_unk18[0x10];
     BufferDesc* m_desc;  // 0x28
 };
 
@@ -205,7 +226,6 @@ public:
     ErrorCode Map(void** data, unsigned int flags);
     void Unmap();
 
-    unsigned char m_unk18[0x10];
     BufferDesc* m_desc;  // 0x28
 };
 
@@ -214,13 +234,9 @@ class XGCORE_API InputLayout : public Resource {
 #ifdef XGCORE_EXPORTS
 public:
     InputLayout() : Resource(4) {
-        m_unk18 = nullptr;
-        m_unk20 = nullptr;
         m_platform = nullptr;
     }
 
-    void* m_unk18;
-    void* m_unk20;
     void* m_platform;  // 0x28  built by CreatePlatformInputLayout
 #endif
 };
@@ -232,7 +248,6 @@ XGCORE_API ErrorCode CreatePixelShader(void* data, unsigned int size, PixelShade
 XGCORE_API ErrorCode CreateComputeShader(void* data, unsigned int size, ComputeShader** shader, const char* name);
 class XGCORE_API ConstantBuffer : public Resource {
 public:
-    unsigned char m_unk18[0x10];
     BufferDesc* m_desc;  // 0x28
 };
 struct ConstantBufferCreationDesc;
@@ -240,7 +255,6 @@ XGCORE_API ErrorCode CreateConstantBuffer(const ConstantBufferCreationDesc& desc
                                           const char* name);
 class XGCORE_API GenericBuffer : public Resource {
 public:
-    unsigned char m_unk18[0x10];
     BufferDesc* m_desc;  // 0x28
 };
 

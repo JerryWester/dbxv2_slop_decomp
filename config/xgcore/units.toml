@@ -644,3 +644,11 @@ functions = [
     "0x1800dffb0", "0x1800e0000", "0x1800e0090", "0x1800e0150",
     "0x1800e0280",
 ]
+
+[[unit]]
+name = "GE/ResourceManager"
+functions = [
+    "0x1800ebc00", "0x1800ebc80", "0x1800ebd20", "0x1800ebd90",
+    "0x1800ebe00", "0x1800ebe80", "0x1800ebf40", "0x1800ebfc0",
+    "0x1800ec050", "0x1800ec0c0", "0x1800ec160", "0x1800f0840",
+]
