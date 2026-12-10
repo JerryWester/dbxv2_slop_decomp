@@ -2500,3 +2500,21 @@ elapsed_hours = 0.03
 iterations = 1
 deferred_reason = "Land 2/3 exact (40/159 bytes) and release #369. Remaining constructor depends on #267 (XG::g_heap.Alloc dropped-this ABI)."
 discoveries = ["Claim #369 matched 2/3 functions (40/159 bytes) on attempt 1 with v140: Create (32) and GetResource (8). Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "xgcore"
+name = "GE/Engine"
+band = 2
+reason = "Issue #370: xgcore prospective exploration rank 1 (non-generated; ready=0; 4 functions, 156 bytes). 3/4 functions (33/156 bytes) match 100% exact on attempt 1 with v140: ~Engine (11), Engine (14), and GetInstance (8). Deleting destructor (0x1800959d0, 123 bytes) is a vector deleting destructor calling sub_1800d1890 (g_heap.Free, #267)."
+blockers = ["#267"]
+scope_reviewed = true
+layout_known = true
+scope_notes = "All 4 XG::GE::Engine functions reviewed (0x1800959b0 ~Engine, 0x1800959c0 Engine, 0x1800959d0 deleting-dtor, 0x1800e7830 GetInstance). Engine is an abstract 8-byte interface base class (vptr only) with static singleton pointer s_instance (0x1805f8078)."
+scope_functions = ["0x1800959b0", "0x1800959c0", "0x1800959d0", "0x1800e7830"]
+class_recovery = "partial"
+recovery_notes = "3/4 listed functions (33/156 bytes) match 100% exact with verified relocation targets (??_7Engine@GE@XG@@6B@ and Engine::s_instance): ~Engine (11), Engine (14), and GetInstance (8). Deleting destructor (0x1800959d0) is blocked by #267 (g_heap.Free rcx omission). Several Engine virtual slots (1..9, 11..13, 15..19, 22..23, 26..28) remain unnamed pure virtuals in GE/Device.h."
+behavior = "Abstract graphics engine interface base class with singleton accessor Engine::GetInstance() returning Engine::s_instance."
+elapsed_hours = 0.03
+iterations = 1
+deferred_reason = "Land 3/4 exact (33/156 bytes) and release #370. Remaining vector deleting destructor depends on #267 (XG::g_heap.Free dropped-this ABI)."
+discoveries = ["Claim #370 matched 3/4 functions (33/156 bytes) on attempt 1 with v140: ~Engine (11), Engine (14), and GetInstance (8). Elapsed is claim-to-verification wall time, not active labor."]

@@ -169,6 +169,7 @@ public:
     static Engine* GetInstance();
 #endif
 
+    Engine();
     virtual ~Engine();
     // Slots 1..23 are pure virtual and not named yet.
     virtual void vf01() = 0; virtual void vf02() = 0; virtual void vf03() = 0;

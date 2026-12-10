@@ -736,3 +736,9 @@ name = "GE/VertexShader"
 functions = [
     "0x180102360", "0x180102430", "0x180102450",
 ]
+
+[[unit]]
+name = "GE/Engine"
+functions = [
+    "0x1800959b0", "0x1800959c0", "0x1800959d0", "0x1800e7830",
+]
