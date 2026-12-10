@@ -2680,3 +2680,19 @@ elapsed_hours = 0.03
 iterations = 1
 deferred_reason = "Land 2/4 exact (25/1593 bytes) + symbols.txt size fix and release #379. Remaining deleting-dtor and Open factory depend on #267."
 discoveries = ["Claim #379 matched 2/4 functions (25/1593 bytes) on attempt 1 with v140: ~IEmFileHandle (11) and IEmFileHandle (14), and fixed ??1IEmFileHandle size 0x22 -> 0xb in symbols.txt. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Lobby/ILobbyNpc"
+band = 2
+reason = "Issue #380: DBXV2 prospective exploration rank 1 (non-generated; ready=0; band 2, effort 10.17). All 4 functions (ctor, dtor, deleting-dtor, vf02; 455/455 bytes) match 100% exact across 2 attempts with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All 4 listed XG::Game::Lobby::ILobbyNpc functions reviewed (0x1404a8e90 ctor, 0x1404a8f40 dtor, 0x1404a9020 deleting-dtor, 0x1404a9060 vf02). ILobbyNpc inherits ILobbyChara (0xbe0 bytes) and adds 0x60 bytes (total 0xc40): int m_unkbe0=6 (+0xbe0), int m_unkbe4=10 (+0xbe4), two owned polymorphic pointers m_unkbe8/m_unkbf0 (+0xbe8/+0xbf0), int m_unkbf8=-1 (+0xbf8), and two std::string members m_unkc00 (+0xc00) and m_unkc20 (+0xc20). Additional ILobbyNpc virtual methods (e.g. vf03 at 0x1404a9800) remain outside this TU."
+scope_functions = ["0x1404a8e90", "0x1404a8f40", "0x1404a9020", "0x1404a9060"]
+class_recovery = "partial"
+recovery_notes = "4/4 listed functions (455/455 bytes) match 100% exact with verified 1-to-1 relocation identities (sub_140485800=ILobbyChara::ILobbyChara, dat_1410a1050=??_7ILobbyNpc, XG::Game::Lobby::ILobbyChara::vf19, sub_140041a50=std::string::_Tidy_deallocate, sub_140485cf0=ILobbyChara::~ILobbyChara, __imp_?HeapFree@XG@@YAXPEAX@Z). Base ILobbyChara layout (0xbe0 bytes), owned pointer concrete types at +0xbe8/+0xbf0, and additional virtual methods remain unrecovered."
+behavior = "Lobby NPC base class: ctor constructs ILobbyChara, initializes state integers (6, 10, -1), nulls two owned polymorphic pointers, and clears m_unkc00; vf02 and ~ILobbyNpc delete and null m_unkbf0 then m_unkbe8 and call ILobbyChara::vf19(); deleting destructor frees via XG::HeapFree."
+elapsed_hours = 0.05
+iterations = 2
+discoveries = ["Claim #380 matched 4/4 functions (455/455 bytes) across 2 attempts with v141: ILobbyNpc() (163), ~ILobbyNpc() (144), ??_GILobbyNpc (60), and vf02() (88). Attempt 2 wrote cleanup inline in ~ILobbyNpc() since /Ob1 does not inline non-inline vf02(). Elapsed is claim-to-verification wall time, not active labor."]

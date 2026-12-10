@@ -22041,11 +22041,11 @@
 0x1404a8b20 0x1eb sub_1404a8b20 kind=func
 0x1404a8d10 0xd7 XG::Job::Functor<class_XG::Game::Lobby::CLobbyNpc>::CLobbyNpc>_ctor_or_dtor_1 kind=func  # guess
 0x1404a8df0 0x9d XG::Game::Lobby::CLobbyNpc::CLobbyNpc_ctor_or_dtor_1 kind=func  # guess
-0x1404a8e90 0xa3 XG::Game::Lobby::ILobbyNpc::ILobbyNpc_ctor_or_dtor_1 kind=func  # guess
+0x1404a8e90 0xa3 ??0ILobbyNpc@Lobby@Game@XG@@QEAA@XZ kind=func  # exact
 0x1404a8f40 0x90 ??1ILobbyNpc@Lobby@Game@XG@@UEAA@XZ kind=func  # medium
 0x1404a8fd0 0x46 ??_GCLobbyNpc@Lobby@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1404a9020 0x3c ??_GILobbyNpc@Lobby@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1404a9060 0x58 XG::Game::Lobby::ILobbyNpc::vf02 kind=func  # guess
+0x1404a9060 0x58 ?vf02@ILobbyNpc@Lobby@Game@XG@@UEAAXXZ kind=func  # exact
 0x1404a90c0 0x7 sub_1404a90c0 kind=leaf
 0x1404a90d0 0x7 sub_1404a90d0 kind=leaf
 0x1404a90e0 0x8 sub_1404a90e0 kind=leaf
