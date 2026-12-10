@@ -1,9 +1,13 @@
 #include <d3d11shader.h>
-#include <d3dcompiler.h>
 #include <string.h>
 #include <string>
 #include "Eva/EmShader.h"
 #include "Eva/EmDrawContext.h"
+
+// The original calls the compiler DLL import directly; this SDK declares only
+// the import-library entry point.
+extern "C" __declspec(dllimport) HRESULT WINAPI D3DReflect(
+    LPCVOID data, SIZE_T size, REFIID iid, void** reflection);
 
 namespace XG {
 namespace Eva {
@@ -28,6 +32,12 @@ extern const EmShaderTableEntry g_default_vertex_shaders[220];  // dat_180115c70
 extern const EmShaderTableEntry g_default_pixel_shaders[305];   // dat_180117110
 
 namespace {
+
+// Reflection interface IID for the D3DCOMPILER_43.dll import.
+const GUID kShaderReflection43IID = {
+    0x0a233719, 0x3960, 0x4578, {0x9d, 0x7c, 0x20, 0x3b, 0x8b, 0x1d, 0x9c, 0xc1},
+};
+
 
 // Input semantics a vertex shader may read (dat_18033fff0).
 const char* const kSemantics[10] = {
@@ -83,10 +93,10 @@ inline T* newShader() {
 }
 
 template <class T>
-inline void uninstantiate(T*& shader) {
-    if (shader) {
-        shader->Uninstantiate();
-        shader = nullptr;
+inline void uninstantiate(EmPtrArray<T>& shaders, unsigned int index) {
+    if (shaders[index]) {
+        shaders[index]->Uninstantiate();
+        shaders[index] = nullptr;
     }
 }
 
@@ -97,7 +107,7 @@ void EmOwnedPtrArray<T>::ReleaseAll() {
     unsigned int count = this->m_count;
     for (unsigned int i = 0; i < count; ++i) {
         this->m_data[i]->Release();
-        uninstantiate(this->m_data[i]);
+        uninstantiate(*this, i);
     }
     this->m_count = 0;
     this->Reserve(1);
@@ -183,7 +193,7 @@ EmResult EmVertexShader::Create(const EmVertexShaderDesc& desc) {
     EmResult result = (EmResult)GE::CreateVertexShader(desc.data, desc.size, &m_shader, nullptr);
     if (result) return result;
     ComPtr<ID3D11ShaderReflection> reflection;
-    if (SUCCEEDED(D3DReflect(desc.data, desc.size, IID_ID3D11ShaderReflection,
+    if (SUCCEEDED(D3DReflect(desc.data, desc.size, kShaderReflection43IID,
                              reinterpret_cast<void**>(reflection.GetAddressOf())))) {
         D3D11_SHADER_DESC shader_desc;
         reflection->GetDesc(&shader_desc);
@@ -360,7 +370,7 @@ void EmVsContainer::ReleaseUser() {
     if (m_user_start == (unsigned int)-1) return;
     for (unsigned int i = m_shaders.m_count - 1; i >= m_user_start; --i) {
         m_shaders[i]->Release();
-        uninstantiate(m_shaders[i]);
+        uninstantiate(m_shaders, i);
     }
     m_shaders.Reserve(m_user_start);
     unsigned int count = m_buffers.m_count;
@@ -439,7 +449,7 @@ void EmPsContainer::ReleaseUser() {
     if (m_user_start == (unsigned int)-1) return;
     for (unsigned int i = m_shaders.m_count - 1; i >= m_user_start; --i) {
         m_shaders[i]->Release();
-        uninstantiate(m_shaders[i]);
+        uninstantiate(m_shaders, i);
     }
     m_shaders.Reserve(m_user_start);
     unsigned int count = m_buffers.m_count;
@@ -503,7 +513,7 @@ void EmCsContainer::ReleaseUser() {
     if (m_user_start == (unsigned int)-1) return;
     for (unsigned int i = m_shaders.m_count - 1; i >= m_user_start; --i) {
         m_shaders[i]->Release();
-        uninstantiate(m_shaders[i]);
+        uninstantiate(m_shaders, i);
     }
     m_shaders.Reserve(m_user_start);
     unsigned int count = m_buffers.m_count;
