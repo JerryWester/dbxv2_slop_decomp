@@ -52,3 +52,12 @@ functions = ["0x1402de1f0", "0x1402de430", "0x1402de4d0"]
 [[unit]]
 name = "Game/Corn/CTransDataBuffer"
 functions = ["0x140766440", "0x140766500"]
+
+[[unit]]
+name = "Game/SystemProgressData"
+complete = true
+functions = [
+  "0x14084fc10", "0x14084fc30", "0x14084fc40", "0x14084fc80",
+  "0x14084fc90", "0x14084fca0", "0x14084fcb0", "0x14084fcc0",
+  "0x14084fcd0", "0x14084fce0", "0x14084fd00",
+]

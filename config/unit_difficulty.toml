@@ -1825,3 +1825,19 @@ elapsed_hours = 0.08
 iterations = 2
 deferred_reason = "Release #326 after 2 compile/compare probes without landing unmatched source. Revisit once xgcore's /fp:fast vs /fp:precise or inlined EmMatrix helper boundary is clarified."
 discoveries = ["Claim #326 analyzed both CalcOrtho and CalcLspsm in 2 local probes (CalcLspsm 0x21c vs 0x21d bytes). Elapsed is claim-to-release wall time, not active labor.", "Confirmed EmMathConst::vUp (?vUp@EmMathConst@Eva@XG@@2AEBUEmVector@23@EB) usage, 0.99f up-vector fallback threshold (dat_18035795c), (0,0,1,0)/(0,1,0,0) fallback vectors (dat_18034de00/dat_18034de30), and -1.0f constant (dat_180357a34)."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/SystemProgressData"
+band = 2
+reason = "Issue #327: prospective exploration candidate DBXV2/Game/SystemProgressData (originally only the 49-byte deleting destructor was grouped). Full TU boundary review recovered all 11 contiguous methods (0x14084fc10..0x14084fd00, 181 bytes); all 11/11 match 100% exact with MSVC v141 on attempt 2."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All 11 contiguous methods of XG::Game::SystemProgressData (0x14084fc10..0x14084fd00) reviewed: ctor (0x14084fc10), dtor (0x14084fc30), scalar deleting dtor (0x14084fc40), ResetStep1 (0x14084fc80), GetProgress (0x14084fc90), IsStep4 (0x14084fca0), IsAtLeastStep3 (0x14084fcb0), IsAtLeastStep2 (0x14084fcc0), IsAtLeastStep4 (0x14084fcd0), SetProgress (0x14084fce0), SetProgressRaw (0x14084fd00). Single-slot vtable at 0x141116820 contains only ??_GSystemProgressData. Object size is 0x10 bytes (vptr at +0x00, int m_progress at +0x08, embedded at +0x33d0 in parent save-data class). Preceding 0x14084fb40..0x14084fbe0 belong to the parent save-data class."
+scope_functions = ["0x14084fc10", "0x14084fc30", "0x14084fc40", "0x14084fc80", "0x14084fc90", "0x14084fca0", "0x14084fcb0", "0x14084fcc0", "0x14084fcd0", "0x14084fce0", "0x14084fd00"]
+class_recovery = "reviewed"
+recovery_notes = "11/11 listed functions (181/181 bytes) match 100% exact with identical relocation targets (vtable 0x141116820, __imp_?HeapFree@XG@@YAXPEAX@Z, and ?Send@UserLog@System@Game@XG@@YAXGGI_J@Z at 0x140871e60). Non-RTTI method names are inferred from behavior."
+behavior = "Tracks an integer game/system progress stage in [0..5]: constructor initializes to 0, ResetStep1 resets stage 1 back to 0, GetProgress returns 0 when < 2 else m_progress, predicates test == 4 and >= 2/3/4, SetProgress validates (unsigned)progress < 6 and emits UserLog::Send(9, 0, 0, progress), and SetProgressRaw validates and stores without logging."
+elapsed_hours = 0.08
+iterations = 2
+discoveries = ["Claim #327 recovered the full 11-function TU of XG::Game::SystemProgressData in DBXV2.exe (11/11 matching, 181/181 bytes) on attempt 2 with v141.", "Marking SystemProgressData::~SystemProgressData inline in the .cpp allows /Ob1 to inline it into the scalar deleting destructor (0x31 bytes) while still emitting the out-of-line destructor (0x0b bytes) called by the parent owner.", "Identified callee 0x140871e60 as XG::Game::System::UserLog::Send(unsigned short, unsigned short, unsigned int, __int64) and verified all 5 relocations across the TU."]
