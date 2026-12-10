@@ -54,7 +54,7 @@ public:
     virtual void vf13() = 0;
     virtual void vf14() = 0;
     virtual int vf15() = 0;
-    virtual void vf16() = 0;
+    virtual void vf16(int) = 0;
     virtual void vf17() = 0;
     virtual Profile* DoGetProfile() = 0;  // [18]
     virtual Timer* DoGetTimer() = 0;  // [19]

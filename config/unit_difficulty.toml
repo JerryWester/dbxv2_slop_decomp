@@ -1958,6 +1958,22 @@ iterations = 2
 discoveries = ["Claim #338 matched all 17/17 functions (448/448 bytes) of DBXV2: ao/Account on attempt 2 with MSVC v141.", "Confirmed Account vtable 0x140f64558 has 22 slots and CAccount vtable 0x140f64610 has 23 slots, exposing 6 previously unsplit/unlisted vtable leaf methods (0x140043070, 0x140043080, 0x1400431f0, 0x140043250, 0x140043260, 0x140043280).", "Declaring sub_14096aed0 with C++ linkage (rather than extern \"C\") enables /EHsc unwind-state emission inside Account::Create's XG_NEW CAccount(), matching all 0x75 bytes exact."]
 
 [[unit]]
+module = "DBXV2"
+name = "ao/SysMsg"
+band = 3
+reason = "Issue #340: full 19-function TU (0x140046b80..0x1400471f6, 1457 bytes) of XG::ao::SysMsg and XG::ao::CSysMsg. All 19/19 functions match 100% exact with MSVC v141 on attempt 5."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All 19 contiguous functions of XG::ao::SysMsg / XG::ao::CSysMsg (0x140046b80..0x1400471fc) reviewed: CSysMsgListenerList dtor (0x140046b80), CSysMsg deleting-dtor (0x140046c10), SysMsg deleting-dtor (0x140046c90), Close (0x140046cd0), Create (0x140046d50), Destroy (0x140046e40), GetInstance (0x140046e70), GetMessage (0x140046e80), GetResult (0x140046ee0), IsClosed (0x140046ef0), IsShowing (0x140046f00), IsValid (0x140046f30), SetMsgData (0x140046f40), SetCallback (0x140046f50), ShowById (0x140046f60), ShowFromData (0x140046f80), ShowText (0x140047000), ShowPreset (0x1400470a0), Update (0x1400470c0). Split merged leaf ranges 0x140046ee0 (0x19 -> 0x4 + 0x9) and 0x140046f40 (0x31 -> 0x5 + 0x5 + 0x11) and added vtable-only leaf 0x1400470a0 in symbols.txt. CSysMsg (0x58 bytes) multiply inherits SysMsg (+0x00, 16-slot vtable) and CSysMsgListenerList (+0x08, std::list<SysMsgListener*> + int)."
+scope_functions = ["0x140046b80", "0x140046c10", "0x140046c90", "0x140046cd0", "0x140046d50", "0x140046e40", "0x140046e70", "0x140046e80", "0x140046ee0", "0x140046ef0", "0x140046f00", "0x140046f30", "0x140046f40", "0x140046f50", "0x140046f60", "0x140046f80", "0x140047000", "0x1400470a0", "0x1400470c0"]
+class_recovery = "reviewed"
+recovery_notes = "19/19 listed functions (1457/1457 bytes) match 100% exact with all 41 relocation targets verified 1-to-1 against build/DBXV2/DBXV2.exe (including xgcore IFramework::GetInstance/vf16(int), Game::Common::GetFrameDelta, CmnDialog/SysMsgData helpers, std::list helpers, and both 16-slot vtables)."
+behavior = "Singleton system-message dialog controller for XG::ao: owns a CmnDialog instance, resolves message text from SysMsgData, notifies XG::Afx::IFramework::vf16(1/0) when dialogs open/close, drives CmnDialog::Update with Game::Common::GetFrameDelta(), maps dialog OK/cancel results by message type, and detaches listeners on destruction."
+elapsed_hours = 0.08
+iterations = 5
+discoveries = ["Claim #340 matched all 19/19 functions (1457/1457 bytes) of DBXV2: ao/SysMsg with MSVC v141.", "Confirmed CSysMsg multiply inherits SysMsg and a non-virtual CSysMsgListenerList base at +0x08, explaining the exact SysMsg vtable -> list construction -> CSysMsg vtable sequence in Create (0xe9 bytes).", "Updated XG::Afx::IFramework::vf16 in include/xgcore/Afx/IFramework.h to accept int (0/1 dialog pause flag) with zero regressions across xgcore/render_pass_x64/DBXV2."]
+
+[[unit]]
 module = "xgcore"
 name = "Drv/Action"
 band = 3
