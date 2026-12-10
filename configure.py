@@ -97,7 +97,7 @@ def main():
         symbols = f"config/{mod}/symbols.txt"
         cflags = f"{COMMON} {extra} /Iinclude/{mod} /Iinclude"
         if mod == "DBXV2":
-            cflags += " /Iinclude/xgcore"
+            cflags += " /Iinclude/xgcore /Iinclude/render_pass_x64"
         units = tomllib.load(open(os.path.join(ROOT, upath), "rb")).get("unit", [])
         for u in units:
             name = u["name"]
