@@ -3202,7 +3202,7 @@
 0x18007b8d0 0x5f ?Instantiate@IEmSpriteNode@Eva@XG@@SAPEAV123@PEBDH0PEBUEMS_HEADER@23@HPEAVEmTextureContainer@23@@Z kind=func  # exact
 0x18007b930 0x1f XG::Eva::IEmSpriteContainer::vf12 kind=func  # guess
 0x18007b950 0xf1 sub_18007b950 kind=leaf
-0x18007ba50 0x86 ??_GIEmSpriteContainer@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
+0x18007ba50 0x86 sub_18007ba50 kind=func  # #396 concrete node deleting wrapper; not IEmSpriteContainer
 0x18007bae0 0xfb XG::Eva::IEmSpriteContainer::vf13 kind=func  # guess
 0x18007bbdb 0x48 frag_18007bbdb kind=frag
 0x18007bc23 0x2d frag_18007bc23 kind=frag
@@ -3235,7 +3235,7 @@
 0x18007c9d1 0x45 frag_18007c9d1 kind=frag
 0x18007ca20 0x9a sub_18007ca20 kind=func
 0x18007cac0 0x2d XG::Eva::IEmSpriteBatch::vf26 kind=func  # guess
-0x18007caf0 0x33 sub_18007caf0 kind=func  # sets ??_7IEmSpriteContainer@Eva@XG@@6B@
+0x18007caf0 0x33 ??_GIEmSpriteContainer@Eva@XG@@MEAAPEAXI@Z kind=func  # inferred protected scalar wrapper; #396 root table identity
 0x18007cb30 0x4e XG::Eva::IEmSpriteBatch::vf27 kind=func  # guess
 0x18007cb80 0x30 XG::Eva::IEmSpriteBatch::vf28 kind=func  # guess
 0x18007cbc0 0x4b XG::Eva::IEmSpriteBatch::vf36 kind=func  # guess
@@ -3249,9 +3249,9 @@
 0x18007cf4c 0x1 frag_18007cf4c kind=frag
 0x18007cf50 0x8f sub_18007cf50 kind=func
 0x18007cfe0 0xb ??1IEmSpriteContainer@Eva@XG@@MEAA@XZ kind=leaf  # exact (export)
-0x18007cff0 0x7b ??_GIEmSpriteContainer@Eva@XG@@UEAAPEAXI@Z_18007cff0 kind=func  # medium
+0x18007cff0 0x7b ??_EIEmSpriteContainer@Eva@XG@@MEAAPEAXI@Z kind=func  # inferred protected vector wrapper; #396 flags2/stride8
 0x18007d070 0xe ??0IEmSpriteContainer@Eva@XG@@QEAA@AEBV012@@Z kind=leaf  # exact (export)
-0x18007d080 0x73 sub_18007d080 kind=func
+0x18007d080 0x73 ?FindSpriteNodeIndex@Eva@XG@@YAHPEBUEMS_HEADER@12@PEBD@Z kind=func  # inferred name; #396 bounded name lookup
 0x18007d100 0xb ?SetTranslate@EmSpriteTransform3D@Eva@XG@@QEAAXMM@Z kind=leaf  # exact (export)
 0x18007d110 0xb ??1IEmSpriteNode@Eva@XG@@MEAA@XZ kind=leaf  # exact (export)
 0x18007d120 0x7b ??_GIEmSpriteNode@Eva@XG@@UEAAPEAXI@Z kind=func  # medium

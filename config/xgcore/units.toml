@@ -815,3 +815,7 @@ functions = [
 [[unit]]
 name = "Eva/IEmParticleEngineHolder"
 functions = ["0x180010d10", "0x180010d20", "0x180010d30", "0x18003d500", "0x180040410", "0x18003e940", "0x180109090", "0x180012930"]
+
+[[unit]]
+name = "Eva/IEmSpriteContainer"
+functions = ["0x18007cec0", "0x18007cfe0", "0x18007cff0", "0x18007d070", "0x18007caf0", "0x18007d080"]
