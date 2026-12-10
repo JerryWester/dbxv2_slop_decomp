@@ -3224,6 +3224,88 @@ discoveries = ["Claim #415 matched 3/3 functions (668/668 bytes) on attempt 1 wi
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Event/EditCharacter"
+band = 3
+reason = "Issue #416: DBXV2 prospective exploration rank 1184 (band 3, effort 14.58, low confidence; ready=0, rebuild=0; skipped Game/Menu/* and Game/Battle/TtlBtlHudResult while #403 Game/Menu/OggyBase is open). Both functions (~EditCharacter 520B, ??_GEditCharacter 60B; 580/580 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::Event::EditCharacter functions reviewed (0x1403977d0 dtor, 0x1403979f0 scalar deleting-dtor). EditCharacter multiply inherits EventBase (+0x00, vtable 0x140fd8268) and a secondary base at +0x08..+0x37 (dtor 0x1407750d0). Holds 8 owned polymorphic pointers (+0x38/+0x40/+0x48/+0x50/+0x58/+0x68/+0x78/+0x80), 2 sound handles (+0x90/+0x98), int m_unka8 (+0xa8), two Game::Common::Message::File members (+0xd8, +0xe8), and Battle::CharacterFileTable (+0xf8). Constructor (0x140397410) remains outside this TU."
+scope_functions = ["0x1403977d0", "0x1403979f0"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions (580/580 bytes) match 100% exact on attempt 1 with all 25 relocations verified 1-to-1 (both EditCharacter vtables, sub_140363bf0, dat_1415681d0 + sub_140668640/69700/68700/68790, ReleaseCharacterFiles, sub_1402c9b80, sub_1404fe860, dat_141568230 + sub_140043140/sub_14017ab20, dat_1415681f0 + sub_140364350, ??1CharacterFileTable, ??1Message::File, secondary base dtor 0x1407750d0, EventBase vtable, ??1EditCharacter, __imp_?HeapFree). Constructor (0x140397410) and owned child types remain outside this TU."
+behavior = "Character-creation event destructor: deletes 8 owned sub-objects, stops/releases 2 sound handles, resets camera/stage manager g_1415681d0 (clearing +0x38 and zeroing transform), releases CharacterFileTable and both Message::File instances, calls sub_1404fe860(), restores state on g_141568230 if active, notifies g_1415681f0(0x20), and destroys CharacterFileTable, both Message::File members, and both base classes."
+elapsed_hours = 0.04
+iterations = 1
+discoveries = ["Claim #416 matched 2/2 functions (580/580 bytes) on attempt 1 with v141: ~EditCharacter (520) and ??_GEditCharacter (60), with all 25 relocations verified 1-to-1, directly reusing Battle/CharacterFileTable and Common/Message/File (#342). Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Quest/QuestStats"
+band = 3
+reason = "Issue #418: DBXV2 prospective exploration rank 1185 (band 3, effort 14.58, low confidence; ready=0, rebuild=0; skipped Game/Menu/* and Game/Battle/TtlBtlHudResult while OggyBaseSe extent is being finalized alongside #417). Both functions (~QuestStats 520B, ??_GQuestStats 60B; 580/580 bytes) match 100% exact on attempt 4 with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::Quest::QuestStats functions reviewed (0x1407f92d0 dtor, 0x1407f9520 scalar deleting-dtor). QuestStats inherits XG::Singleton<QuestStats> (+0x00) and holds XG::Monitor m_monitor (+0x08..+0x2f), int m_unk30 (+0x30), std::vector<QuestStatsElem40> m_vec38 (+0x38..+0x4f, 0x40B stride), int m_unk50 (+0x50), std::vector<QuestStatsElem44> m_vec58 (+0x58..+0x6f, 0x44B stride), uint64 m_unk70 (+0x70), std::vector<QuestStatsElemB4> m_vec78 (+0x78..+0x8f, 0xb4B stride), and std::array<QuestStatsSlot0C, 14> m_slots (+0x9c..+0x143, 0x0cB stride). Constructor (0x1407f9000) and Singleton<QuestStats> deleting-dtor (0x1407f94e0) remain outside this TU."
+scope_functions = ["0x1407f92d0", "0x1407f9520"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions (580/580 bytes) match 100% exact with all 15 relocations verified 1-to-1 (dat_141111908=??_7QuestStats, __imp_?HeapFree, sub_1407fbb00/fba80/331b40=3 vector dtors, __imp_??1Monitor, dat_1411118f8=??_7?$Singleton<QuestStats>, dat_14157f958=Singleton::instance, __imp__invalid_parameter_noinfo_noreturn, ??1QuestStats). Inner fields of the 0x40/0x44/0xb4B element structs and constructor remain outside this TU."
+behavior = "Quest statistics singleton destructor: clears m_unk30, m_vec38, m_unk50, m_vec58, m_unk70, m_vec78, zeroes all 14 12-byte slots via range-for over std::array, shrinks all 3 vectors via swap-with-empty, and destroys the 3 vectors, XG::Monitor, and XG::Singleton<QuestStats>."
+elapsed_hours = 0.05
+iterations = 4
+discoveries = ["Claim #418 matched 2/2 functions (580/580 bytes) on attempt 4 with v141: ~QuestStats (520) and ??_GQuestStats (60), with all 15 relocations verified 1-to-1.", "Confirmed range-based for (auto& slot : m_slots) over std::array<QuestStatsSlot0C, 14> emits the exact lea rax, [rcx+0x9c]; lea rcx, [rax+0xa8] loop (whereas indexed for unrolled and begin()/end() emitted add rcx, 0x144). Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Quest/QuestManager"
+band = 3
+reason = "Issue #419: DBXV2 prospective exploration rank 1187 (band 3, effort 14.89, low confidence; ready=0, rebuild=0; skipped Game/Menu/* and Game/Battle/TtlBtlHudResult while OggyBaseSe extent is being finalized alongside #417). 1/2 functions (??_GQuestManager 60/607 bytes) matches 100% exact with MSVC v141; ~QuestManager (68.79%, 0x223 vs 0x226 bytes) emits the exact instruction sequence and all 25 relocations, differing only by a 3-register coloring permutation (r14/rsi/rbp)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::Quest::QuestManager functions reviewed (0x14080b6a0 dtor, 0x14080bae0 scalar deleting-dtor). QuestManager multiply inherits QuestListenerBase08 (at +0x08, calling sub_140153b80 + sub_140046b10) and XG::Singleton<QuestManager> (placed at +0x00 by MSVC polymorphic-first layout, destroyed first). Holds 3 QuestSlotEntry arrays (+0x498[7], +0x540[2], +0x570[20], stride 0x18), Eva::EmRandom (+0x750), XG::Monitor (+0xb78), sound handle m_sound_ba0 (+0xba0), and 12 out-of-line container/sub-object destructors. Constructor (0x14080ad00) and Singleton<QuestManager> deleting-dtor (0x14080b8d0) remain outside this TU."
+scope_functions = ["0x14080b6a0", "0x14080bae0"]
+class_recovery = "partial"
+recovery_notes = "1/2 listed functions (??_GQuestManager, 60/607 bytes) matches 100% exact with verified relocations (??1QuestManager, __imp_?HeapFree). ~QuestManager (0x223 vs 0x226 bytes, 68.79%) has identical instruction order and call targets, differing only by MSVC register coloring (r14/rsi/rbp permutation adding 3 REX bytes)."
+behavior = "Quest manager singleton destructor: clears and deletes owned slot objects across three slot arrays (7, 2, and 20 entries), calls Finalize() (sub_14080d4d0), stops active quest sound handle m_sound_ba0 via sub_140363290/1260/3f80, and tears down Monitor, containers, EmRandom, Singleton<QuestManager>, and QuestListenerBase08."
+elapsed_hours = 0.06
+iterations = 5
+deferred_reason = "Land 1/2 exact (60/607 bytes) plus functionally exact ~QuestManager (0x223 vs 0x226, pure r14/rsi/rbp register coloring) and release #419."
+discoveries = ["Claim #419 matched ??_GQuestManager (60/60 bytes) 100% exact and reconstructed ~QuestManager to identical instruction order (68.79%, 0x223 vs 0x226 bytes, differing only in r14/rsi/rbp register coloring) across 5 attempts with v141. Confirmed member-call syntax GetObj()->Stop(0, 0) matches mov rcx, rax; xor r8d, r8d; xor edx, edx; call sub_140363f80. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Lobby/CLobbyScript"
+band = 3
+reason = "Issue #420: DBXV2 prospective exploration rank 1188 (band 3, effort 14.95, low confidence; ready=0, rebuild=0; skipped Game/Menu/* and Game/Battle/TtlBtlHudResult while OggyBaseSe extent is being finalized alongside #417). 1/2 functions (??_GCLobbyScript 60/612 bytes) matches 100% exact with MSVC v141; ~CLobbyScript (0x228 vs 0x2c2 bytes) matches the entire FNV-1a std::unordered_map::find, refcount decrement, Finalize, and all 14 member destructors, differing only because /Ob1 inlines std::unordered_map::erase(it) into this 1-function TU instead of calling out-of-line sub_140090680."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::Lobby::CLobbyScript functions reviewed (0x140419a20 dtor, 0x140419c60 scalar deleting-dtor). CLobbyScript holds 14 embedded containers/sub-objects (+0x08, +0x30 CUniValue, +0x50 list, +0x60, +0xa0/+0xb8/+0xe8/+0x100/+0x118, +0x140, +0x160[3] stride 0x20, +0x1c8[30] stride 0x30, +0x7a8, +0x7b8, +0x7f0), CLobbyScriptDataManager* m_data_mgr (+0x768, with XG::Monitor at +0x200), and int m_script_id (+0x7e8). Remaining CLobbyScript methods remain outside this TU."
+scope_functions = ["0x140419a20", "0x140419c60"]
+class_recovery = "partial"
+recovery_notes = "1/2 listed functions (??_GCLobbyScript, 60/612 bytes) matches 100% exact with verified relocations (??1CLobbyScript, __imp_?HeapFree). ~CLobbyScript reproduces the exact unordered_map::find FNV-1a lookup, [r8+0x18] ref_count decrement (proving 8-byte aligned value type), Finalize (sub_140419da0), and all 14 member destructors, but /Ob1 inlines _Hash::erase(it) instead of calling out-of-line sub_140090680."
+behavior = "Lobby script destructor: if m_script_id >= 0 and m_data_mgr is non-null, locks m_data_mgr->m_monitor (+0x200), looks up m_script_id in the ref-count unordered_map (sub_14042dcd0), decrements ref_count (+0x18) and erases the entry when <= 0, unlocks the monitor, calls Finalize() (sub_140419da0), and destroys all 14 embedded containers and slot arrays."
+elapsed_hours = 0.06
+iterations = 4
+deferred_reason = "Land 1/2 exact (60/612 bytes) plus functionally complete ~CLobbyScript and release #420. Revisit ~CLobbyScript once additional CLobbyScript TU methods or exact LobbyScriptRefEntry type prevent /Ob1 from inlining std::unordered_map::erase."
+discoveries = ["Claim #420 matched ??_GCLobbyScript (60/60 bytes) 100% exact and recovered the complete ~CLobbyScript body and layout across 4 attempts with v141. Confirmed CLobbyScript accesses CLobbyScriptDataManager's XG::Monitor at +0x200 (#389) and decrements an 8-byte-aligned entry's ref_count at node+0x18 before calling out-of-line _Hash::erase (sub_140090680). Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/TrainingEvent"
+band = 3
+reason = "Issue #421: DBXV2 prospective exploration rank 1192 (band 3, effort 15.01, low confidence; ready=0, rebuild=0; skipped Game/Menu/* and Game/Battle/TtlBtlHudResult while OggyBaseSe extent is being finalized alongside #417). Both functions (~TrainingEvent 557B, ??_GTrainingEvent 60B; 617/617 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::Battle::TrainingEvent functions reviewed (0x140191c10 dtor, 0x140191e40 scalar deleting-dtor). TrainingEvent holds ao::CSysMsgListenerList m_listeners (+0x08..+0x1f), m_unk20 (+0x20), m_unk28 (+0x28), ao::SysMsgListener* m_objs88[2] (+0x88..+0x97), CharacterFileTable* m_char_files (+0xc0), m_unkc8 (+0xc8), owned polymorphic TrainingOwnedObj* m_unkf0 (+0xf0), std::vector<int> m_vecf8 (+0xf8..+0x10f), sound handle m_sound118 (+0x118), and XG::Monitor m_monitor (+0x130..+0x157). Constructor (0x140191a90) remains outside this TU."
+scope_functions = ["0x140191c10", "0x140191e40"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions (617/617 bytes) match 100% exact on attempt 1 with all 17 relocations verified 1-to-1 (dat_140f83570=??_7TrainingEvent, ClearCharacterFiles, ??1CharacterFileTable, __imp_?HeapFree, sub_140361d00/3bf0/4350, dat_1415681f0, __imp_??1Monitor, vector<int>::~vector, ??1CSysMsgListenerList, __imp__invalid_parameter_noinfo_noreturn, ??1TrainingEvent). Constructor (0x140191a90) and opaque fields remain outside this TU."
+behavior = "Battle training-event destructor: deletes m_unkf0, clears pointers, clears and deletes m_char_files (CharacterFileTable), detaches and removes up to 2 SysMsgListener entries from m_listeners.m_list via OnDetach() + std::list::remove(), clears and shrinks m_vecf8 via swap-with-empty, stops/releases m_sound118 (500 ms fade) and notifies g_1415681f0(0x147), and destroys Monitor, m_vecf8, and CSysMsgListenerList."
+elapsed_hours = 0.04
+iterations = 1
+discoveries = ["Claim #421 matched 2/2 functions (617/617 bytes) on attempt 1 with v141: ~TrainingEvent (557) and ??_GTrainingEvent (60), with all 17 relocations verified 1-to-1, directly reusing ao::CSysMsgListenerList / SysMsgListener::OnDetach (#340) and Battle::CharacterFileTable. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/LoginBonus"
 band = 3
 reason = "Issue #417: highest-ranked available non-generated untouched prospective class, exploration queue_rank1185/band3/effort13.18/low (initial destructor2/461 estimate). Expanded to actual five-function1120-byte constructor/lifetime/update/draw scope; all5/5 exact with v141 on second owner compilation."

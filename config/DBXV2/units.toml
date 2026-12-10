@@ -266,6 +266,29 @@ complete = true
 functions = ["0x14086b920", "0x14086ba50", "0x14086ba70"]
 
 [[unit]]
+name = "Game/Event/EditCharacter"
+complete = true
+functions = ["0x1403977d0", "0x1403979f0"]
+
+[[unit]]
+name = "Game/Quest/QuestStats"
+complete = true
+functions = ["0x1407f92d0", "0x1407f9520"]
+
+[[unit]]
+name = "Game/Quest/QuestManager"
+functions = ["0x14080b6a0", "0x14080bae0"]
+
+[[unit]]
+name = "Game/Lobby/CLobbyScript"
+functions = ["0x140419a20", "0x140419c60"]
+
+[[unit]]
+name = "Game/Battle/TrainingEvent"
+complete = true
+functions = ["0x140191c10", "0x140191e40"]
+
+[[unit]]
 name = "Game/Menu/LoginBonus"
 complete = true
 functions = ["0x14057d910", "0x14057da40", "0x14057dbe0", "0x14057dc20", "0x14057dc70"]
