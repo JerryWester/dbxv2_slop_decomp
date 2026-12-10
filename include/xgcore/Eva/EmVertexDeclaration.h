@@ -93,5 +93,13 @@ public:
 #endif
 };
 
+#ifdef XGCORE_EXPORTS
+inline int EmVsDeclContainer::GetIndex(unsigned int vtx_flag) const {
+    for (unsigned int i = 0; i < m_decls.m_count; ++i)
+        if (m_decls[i]->m_format == vtx_flag) return (int)i;
+    return -3;
+}
+#endif
+
 }  // namespace Eva
 }  // namespace XG

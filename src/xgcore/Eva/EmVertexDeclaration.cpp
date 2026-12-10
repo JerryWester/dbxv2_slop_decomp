@@ -253,11 +253,6 @@ const EmVertexDeclaration* EmVsDeclContainer::GetVertexDeclaration(int index) co
     return m_decls[(unsigned int)index];
 }
 
-int EmVsDeclContainer::GetIndex(unsigned int vtx_flag) const {
-    for (unsigned int i = 0; i < m_decls.m_count; ++i)
-        if (m_decls[i]->m_format == vtx_flag) return (int)i;
-    return -3;
-}
 
 unsigned int EmVsDeclContainer::GetVtxFlag(int index) const { return m_decls[(unsigned int)index]->m_format; }
 
