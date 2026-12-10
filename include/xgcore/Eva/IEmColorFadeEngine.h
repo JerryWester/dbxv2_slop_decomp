@@ -1,0 +1,48 @@
+#pragma once
+#include "XG/Api.h"
+
+namespace XG {
+namespace Eva {
+class EmMaterialContainer;
+class ColorFadeEffect;
+struct ColorFadeEffectDescription;
+struct ColorFadeTarget;
+
+// GUESS: type/field names. The interface passes two 32-bit pool counts.
+struct ColorFadeCounts {
+    unsigned int first;
+    unsigned int second;
+};
+
+// GUESS: service names, opaque pointee types and const qualifiers. The complete
+// 19-slot order/argument ABIs follow the concrete table and bodies in #397.
+// Effect, pool and material-callback implementations are still external.
+class XGCORE_API IEmColorFadeEngine {
+public:
+    IEmColorFadeEngine();
+    IEmColorFadeEngine(const IEmColorFadeEngine&);
+    virtual void Uninstantiate();
+    virtual ~IEmColorFadeEngine();
+    virtual int Initialize(const ColorFadeCounts* counts) = 0;
+    virtual void Finalize() = 0;
+    virtual ColorFadeEffect* CreateEffect(const ColorFadeEffectDescription* description) = 0;
+    virtual void RemoveEffect(ColorFadeEffect* effect) = 0;
+    virtual void ResetEffects() = 0;
+    virtual void UpdateEffects() = 0;
+    virtual void ResetActiveEffects() = 0;
+    virtual void ApplyFirstActiveEffect(ColorFadeTarget* target) = 0;
+    virtual void RegisterMaterialCallbacks(EmMaterialContainer* container, int flags) = 0;
+    virtual void UnregisterMaterialCallbacks(EmMaterialContainer* container) = 0;
+    virtual unsigned int GetStorageSize(const ColorFadeCounts* counts) const = 0;
+    virtual int IsInitialized() const = 0;
+    virtual void GetUsedCounts(ColorFadeCounts* counts) const = 0;
+    virtual void GetPeakCounts(ColorFadeCounts* counts) const = 0;
+    virtual void GetCapacities(ColorFadeCounts* counts) const = 0;
+    virtual void SetName(const char* name) = 0;
+    virtual const char* GetName() const = 0;
+
+    static IEmColorFadeEngine* Instantiate(const char* name, int line,
+                                         const char* file, void* unused);
+};
+}  // namespace Eva
+}  // namespace XG
