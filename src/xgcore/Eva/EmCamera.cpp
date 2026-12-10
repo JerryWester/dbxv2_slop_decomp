@@ -60,25 +60,9 @@ void EmCamera::SetUpVector(const EmVector& up) {
     m_dirty |= kDirtyView;
 }
 
-void EmCamera::SetFovY(float fov_y) {
-    m_frustum.fov_y = fov_y;
-    m_dirty |= kDirtyProjection | kDirtyFrustum;
-}
 
-void EmCamera::SetRoll(float roll) {
-    m_roll = roll;
-    m_dirty |= kDirtyView;
-}
 
-void EmCamera::SetInterest(const EmVector& interest) {
-    m_interest = interest;
-    m_dirty |= kDirtyView;
-}
 
-void EmCamera::SetPosition(const EmVector& position) {
-    m_position = position;
-    m_dirty |= kDirtyView;
-}
 
 const EmMatrix& EmCamera::GetViewMatrix() const {
     if ((m_dirty & kDirtyView) && !(m_flags & 1)) {

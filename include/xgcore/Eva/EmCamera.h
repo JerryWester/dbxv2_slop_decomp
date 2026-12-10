@@ -95,5 +95,28 @@ protected:
     unsigned int m_flags;           // 0xf0  bit0: matrices are set from outside
 };
 
+// Keep exported canonical setters while allowing ordinary inlining in xgcore.
+#ifdef XGCORE_EXPORTS
+inline void EmCamera::SetPosition(const EmVector& position) {
+    m_position = position;
+    m_dirty |= kDirtyView;
+}
+
+inline void EmCamera::SetInterest(const EmVector& interest) {
+    m_interest = interest;
+    m_dirty |= kDirtyView;
+}
+
+inline void EmCamera::SetRoll(float roll) {
+    m_roll = roll;
+    m_dirty |= kDirtyView;
+}
+
+inline void EmCamera::SetFovY(float fov_y) {
+    m_frustum.fov_y = fov_y;
+    m_dirty |= kDirtyProjection | kDirtyFrustum;
+}
+#endif
+
 }  // namespace Eva
 }  // namespace XG
