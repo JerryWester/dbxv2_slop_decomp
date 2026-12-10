@@ -1,18 +1,10 @@
 #pragma once
 #include "Game/Menu/OggyBaseSe.h"
 #include "Game/Common/Procedure/Single.h"
+#include "Game/Menu/FesReceptionState.h"
 #include <vector>
 
 namespace XG { namespace Game { namespace Menu {
-// GUESS: nominal name. External game-side lifetime boundary; the constructor
-// and following child bound this required storage, not its complete API.
-struct FesReceptionState {
-    ~FesReceptionState();
-    // The external lifetime provider accesses pointer/list storage, including
-    // an eight-byte-aligned list at +0x68. No nominal member types recovered.
-    unsigned __int64 opaque00[0x14];
-};
-
 // RTTI identifies BaseSe primary and Single<T> secondary at +0x1f0.
 // Required access prefix only; construction and original alignment unknown.
 class FesGeneralReception
