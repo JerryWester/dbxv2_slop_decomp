@@ -54,7 +54,14 @@ public:
     void* GetRawTexture();
     EmTextureFormat GetFormat() const;
     void GetPixelSize(unsigned int* width, unsigned int* height) const;
+#ifdef XGCORE_EXPORTS
+    unsigned int GetByteSize() const {
+        if (!m_texture) return 0;
+        return m_texture->QuerySize();
+    }
+#else
     unsigned int GetByteSize() const;
+#endif
 
     void SetTexture(EmDrawContext* context, unsigned int slot) const;
     void SetVertexTexture(EmDrawContext* context, unsigned int slot) const;

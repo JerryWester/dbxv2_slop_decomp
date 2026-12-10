@@ -48,11 +48,6 @@ void EmTexture::GetPixelSize(unsigned int* width, unsigned int* height) const {
     }
 }
 
-unsigned int EmTexture::GetByteSize() const {
-    if (!m_texture) return 0;
-    return m_texture->QuerySize();
-}
-
 void EmTexture::SetTexture(EmDrawContext* context, unsigned int slot) const {
     GE::Texture2D* texture = m_texture;
     if (!texture) return;
