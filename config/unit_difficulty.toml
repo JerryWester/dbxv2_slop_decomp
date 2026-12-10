@@ -3270,3 +3270,20 @@ elapsed_hours = 0.06
 iterations = 5
 deferred_reason = "Land 1/2 exact (60/607 bytes) plus functionally exact ~QuestManager (0x223 vs 0x226, pure r14/rsi/rbp register coloring) and release #419."
 discoveries = ["Claim #419 matched ??_GQuestManager (60/60 bytes) 100% exact and reconstructed ~QuestManager to identical instruction order (68.79%, 0x223 vs 0x226 bytes, differing only in r14/rsi/rbp register coloring) across 5 attempts with v141. Confirmed member-call syntax GetObj()->Stop(0, 0) matches mov rcx, rax; xor r8d, r8d; xor edx, edx; call sub_140363f80. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Lobby/CLobbyScript"
+band = 3
+reason = "Issue #420: DBXV2 prospective exploration rank 1188 (band 3, effort 14.95, low confidence; ready=0, rebuild=0; skipped Game/Menu/* and Game/Battle/TtlBtlHudResult while OggyBaseSe extent is being finalized alongside #417). 1/2 functions (??_GCLobbyScript 60/612 bytes) matches 100% exact with MSVC v141; ~CLobbyScript (0x228 vs 0x2c2 bytes) matches the entire FNV-1a std::unordered_map::find, refcount decrement, Finalize, and all 14 member destructors, differing only because /Ob1 inlines std::unordered_map::erase(it) into this 1-function TU instead of calling out-of-line sub_140090680."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::Lobby::CLobbyScript functions reviewed (0x140419a20 dtor, 0x140419c60 scalar deleting-dtor). CLobbyScript holds 14 embedded containers/sub-objects (+0x08, +0x30 CUniValue, +0x50 list, +0x60, +0xa0/+0xb8/+0xe8/+0x100/+0x118, +0x140, +0x160[3] stride 0x20, +0x1c8[30] stride 0x30, +0x7a8, +0x7b8, +0x7f0), CLobbyScriptDataManager* m_data_mgr (+0x768, with XG::Monitor at +0x200), and int m_script_id (+0x7e8). Remaining CLobbyScript methods remain outside this TU."
+scope_functions = ["0x140419a20", "0x140419c60"]
+class_recovery = "partial"
+recovery_notes = "1/2 listed functions (??_GCLobbyScript, 60/612 bytes) matches 100% exact with verified relocations (??1CLobbyScript, __imp_?HeapFree). ~CLobbyScript reproduces the exact unordered_map::find FNV-1a lookup, [r8+0x18] ref_count decrement (proving 8-byte aligned value type), Finalize (sub_140419da0), and all 14 member destructors, but /Ob1 inlines _Hash::erase(it) instead of calling out-of-line sub_140090680."
+behavior = "Lobby script destructor: if m_script_id >= 0 and m_data_mgr is non-null, locks m_data_mgr->m_monitor (+0x200), looks up m_script_id in the ref-count unordered_map (sub_14042dcd0), decrements ref_count (+0x18) and erases the entry when <= 0, unlocks the monitor, calls Finalize() (sub_140419da0), and destroys all 14 embedded containers and slot arrays."
+elapsed_hours = 0.06
+iterations = 4
+deferred_reason = "Land 1/2 exact (60/612 bytes) plus functionally complete ~CLobbyScript and release #420. Revisit ~CLobbyScript once additional CLobbyScript TU methods or exact LobbyScriptRefEntry type prevent /Ob1 from inlining std::unordered_map::erase."
+discoveries = ["Claim #420 matched ??_GCLobbyScript (60/60 bytes) 100% exact and recovered the complete ~CLobbyScript body and layout across 4 attempts with v141. Confirmed CLobbyScript accesses CLobbyScriptDataManager's XG::Monitor at +0x200 (#389) and decrements an 8-byte-aligned entry's ref_count at node+0x18 before calling out-of-line _Hash::erase (sub_140090680). Elapsed is claim-to-verification wall time, not active labor."]
