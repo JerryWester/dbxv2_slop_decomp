@@ -1789,3 +1789,21 @@ elapsed_hours = 0.08
 iterations = 1
 deferred_reason = "Land 1/3 exact (204/759 bytes) and release #324. Revisit ChangeConstantBufferLayoutProfile and GetConstantBufferLayoutProfile once Afx/Profile exposes xgcore-internal inline visibility for Profile::operator[] (or LTCG context is evaluated)."
 discoveries = ["Claim #324 covers all three exported static methods of XG::Eva::EmShaderUtil (1/3 matching, 204/759 bytes) on attempt 1 with v140. Elapsed is claim-to-verification wall time, not active labor.", "InitializeConstantBufferLayoutProfileToDefault (0x18005fed0) matches 204/204 bytes exact with identical relocation targets (__security_cookie, ChangeConstantBufferLayoutProfile, __security_check_cookie).", "Extracted all 32 profile key strings from .rdata tables 0x180110430 (PSCB0..7) and 0x1801104b0 (VSCB0..7) and confirmed ConstantBufferLayoutDesc layout (0x44 bytes) with per-slot default ctor producing the two 8-iteration dword-zeroing loops."]
+
+[[unit]]
+module = "xgcore"
+name = "XG/TextBuffer"
+band = 3
+reason = "Issue #325: untouched prospective exploration rank 1274 (non-generated rank 89, band 3, effort 15.07, low confidence), skipping AllocationPolicyXGNew (#267/#268), GE shader/resource/engine classes (#303-#306), IEm* deleting-dtor interfaces, and DBXV2 dtor-only pairs. Includes exported default-constructor closure ??_FTextBuffer@XG@@QEAAXXZ (0x180095540) omitted by prospective grouping. 2/7 functions (64/895 bytes: ??_FTextBuffer and GetLineNum) match 100% exact with v140; GetLine is exact byte size (131/131, 88.89%) differing only on LTCG hoisting mov r8d, edi above call begin()."
+blockers = ["#267"]
+scope_reviewed = true
+layout_known = true
+scope_notes = "All seven unique exported XG::TextBuffer functions reviewed (default-ctor closure 0x180095540, ctor 0x1800d4ee0, dtor 0x1800d4f90, Clear 0x1800d4ff0, GetLineNum 0x1800d5040, GetLine 0x1800d5080, WriteString 0x1800d5110). TextBuffer inherits NonCopyable<TextBuffer> and is 0x30 bytes: Impl* m_impl (+0x00) and a 0x28-byte CRITICAL_SECTION / Monitor (+0x08). TextBuffer::Impl is 0x30 bytes: std::deque<std::string> (+0x00..+0x27) and unsigned int max_lines (+0x28, default 80)."
+scope_functions = ["0x180095540", "0x1800d4ee0", "0x1800d4f90", "0x1800d4ff0", "0x1800d5040", "0x1800d5080", "0x1800d5110"]
+class_recovery = "partial"
+recovery_notes = "2/7 listed functions (64/895 bytes: ??_FTextBuffer 10/10, GetLineNum 54/54) match 100% exact with identical relocation targets. All seven methods are functionally recovered. Remaining five functions differ due to shared g_heap.Alloc/Free dropped-this ABI (#267/#268 in ctor/dtor), LTCG register hoisting across std::deque::begin() (GetLine 131/131 bytes), LTCG inlining of std::deque::push_back(const std::string&) (WriteString), and EH lock-guard spill layout (Clear)."
+behavior = "Thread-safe bounded ring-buffer of text lines: initializes a critical section and allocates Impl with max_lines (default 80), Clear clears the deque under lock, GetLineNum returns the current line count under lock, GetLine returns lines[index].c_str() under lock, and WriteString pops the oldest line if size >= max_lines before appending a std::string copy of text."
+elapsed_hours = 0.08
+iterations = 2
+deferred_reason = "Land 2/7 exact (64/895 bytes) and release #325. Ctor and dtor depend on #267/#268 (shared g_heap dropped-this ABI); GetLine (exact size, LTCG hoisting), WriteString (LTCG push_back inlining), and Clear (EH spill layout) need LTCG/EH context."
+discoveries = ["Claim #325 covers all seven unique XG::TextBuffer functions (2/7 matching, 64/895 bytes) with v140. Elapsed is claim-to-verification wall time, not active labor.", "Default-constructor closure ??_FTextBuffer@XG@@QEAAXXZ (0x180095540) establishes default max_lines = 80 (0x50) and matches 10/10 bytes exact; GetLineNum matches 54/54 bytes exact with identical __imp_EnterCriticalSection and __imp_LeaveCriticalSection relocations.", "GetLine (131/131 bytes, 88.89%) matches every instruction except LTCG hoisting mov r8d, edi before call std::deque::begin(). Attempt 2 switched WriteString to lvalue push_back(str), raising WriteString from 23.40% to 38.30% (matching the original copy-assign path rather than move)."]
