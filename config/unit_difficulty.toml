@@ -3155,3 +3155,19 @@ behavior = "Font manager destructor: for each of the 2 font slots, loops while v
 elapsed_hours = 0.03
 iterations = 1
 discoveries = ["Claim #411 matched 2/2 functions (481/481 bytes) on attempt 1 with v141: ~CFontManager (421) and ??_GCFontManager (60), with all 14 relocations verified 1-to-1. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Common/System/CAccount"
+band = 3
+reason = "Issue #412: DBXV2 prospective exploration rank 1179 (band 3, effort 13.51, low confidence; ready=0, rebuild=0; skipped Game/Menu/* and Game/Battle/TtlBtlHudResult while #403 Game/Menu/OggyBase is open). Both functions (~CAccount 429B, ??_GCAccount 60B; 489/489 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::Common::System::CAccount functions reviewed (0x1402d61f0 dtor, 0x1402d6440 scalar deleting-dtor). CAccount multiply inherits Account (+0x00, vtable 0x140fa86b0) and ao::CProc<CAccount> (+0x08..+0x67, inheriting CProcBase + 24-byte unknown-inheritance CRTP PMF m_func at +0x50). Holds m_initialized (+0x68), m_unk6c (+0x6c), m_unk70 (+0x70), m_unk74 (+0x74), 7 owned polymorphic pointers (+0x78, +0x80, +0x88, +0xc0, +0xc8, +0xd8, +0xe8), XG::Monitor (+0x98..+0xbf), file handle m_unkd0 (+0xd0, released via Game::Common::ReleaseFile 0x1402dca50), and m_unkf4/m_unkf8 (+0xf4/+0xf8). CProc<CAccount>/Account deleting-dtors (0x1402d63b0/0x1402d6400) and remaining virtual methods remain outside this TU."
+scope_functions = ["0x1402d61f0", "0x1402d6440"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions (489/489 bytes) match 100% exact on attempt 1 with all 11 relocations verified 1-to-1 (both CAccount vtables 0x140fa8778/0x140fa8828, CProcBase::ResetCount/ResetTime/~CProcBase, Game::Common::ReleaseFile at 0x1402dca50, __imp_??1Monitor, ??_7?$CProc<CAccount> 0x140fa8760, ??_7Account 0x140fa86b0, ??1CAccount, __imp_?HeapFree). Added reusable ao::CProc<T> template to include/DBXV2/ao/CProcBase.h with zero regressions in ao/CProcBase (9/9 exact)."
+behavior = "Game account system controller destructor: if initialized, clears state, resets the CProc<CAccount> state machine (m_func = nullptr, ResetCount, ResetTime), deletes 3 owned sub-objects (+0x78/+0x80/+0x88), and marks uninitialized; then deletes 4 additional owned sub-objects (+0xc8/+0xe8/+0xc0/+0xd8), releases file handle +0xd0 via ReleaseFile, clears +0xf4/+0xf8, and tears down XG::Monitor, ao::CProc<CAccount>, and Account."
+elapsed_hours = 0.03
+iterations = 1
+discoveries = ["Claim #412 matched 2/2 functions (489/489 bytes) on attempt 1 with v141: ~CAccount (429) and ??_GCAccount (60), with all 11 relocations verified 1-to-1. Confirmed ao::CProc<T> uses a 24-byte unknown-inheritance CRTP PMF (matching ao::CThread<T>) and added it to include/DBXV2/ao/CProcBase.h with zero regressions. Elapsed is claim-to-verification wall time, not active labor."]

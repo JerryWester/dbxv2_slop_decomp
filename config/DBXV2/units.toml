@@ -245,3 +245,8 @@ functions = ["0x1407f6580", "0x1407f79c0"]
 name = "Game/Common/System/CFontManager"
 complete = true
 functions = ["0x1402e3270", "0x1402e3420"]
+
+[[unit]]
+name = "Game/Common/System/CAccount"
+complete = true
+functions = ["0x1402d61f0", "0x1402d6440"]
