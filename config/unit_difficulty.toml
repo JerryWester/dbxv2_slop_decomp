@@ -3091,3 +3091,19 @@ behavior = "Lobby character manager destructor: zeroes m_unk470/m_unk478/m_unk48
 elapsed_hours = 0.04
 iterations = 1
 discoveries = ["Claim #406 matched 2/2 functions (463/463 bytes) on attempt 1 with v141: ~ILobbyCharaManager (403) and ??_GILobbyCharaManager (60), with all 29 relocations verified 1-to-1. Confirmed Utility::CDataManager<ILobbyChara> is embedded at +0x08 with an inline virtual destructor that frees +0x20 and +0x18 via XG::HeapFree. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Common/CharaMaterialController"
+band = 3
+reason = "Issue #407: DBXV2 prospective exploration rank 1173 (band 3, effort 13.31, low confidence; ready=0, rebuild=0; skipped Game/Menu/{LoginBonus,PhotoShop,ShopPopup} ranks 1168/1171/1172 while #403 Game/Menu/OggyBase is open). Both functions (~CharaMaterialController 412B, ??_GCharaMaterialController 60B; 472/472 bytes) match 100% exact on attempt 4 with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::Common::CharaMaterialController functions reviewed (0x140291500 dtor, 0x1402919b0 scalar deleting-dtor). CharaMaterialController holds std::bitset<8> m_bits08 (+0x08), 8 0x28-byte slots m_slots[8] (+0x10..+0x14f, 8-byte aligned, dtor sub_1400ed9f0, reset sub_140291b40), Eva::EmMaterialContainer* m_container150 (+0x150), holder m_holder158 (+0x158, getter sub_140098f00, dtor sub_1402c8e20), void* m_unk168 (+0x168), owned Eva::IEmMaterialCallbackFunctor* m_callback (+0x178), and containers at +0x188 (dtor sub_1402913f0) and +0x198 (dtor sub_14003e8b0). Nested callback subclasses and other controller methods remain outside this TU."
+scope_functions = ["0x140291500", "0x1402919b0"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions (472/472 bytes) match 100% exact with all 19 relocations verified 1-to-1 (dat_140f9d280=??_7CharaMaterialController, sub_140098f00, __imp_?GetSize, __imp_?GetMaterial, __imp_?UnregisterCallback, sub_140291b40, sub_14003e8b0, sub_1402913f0, sub_1402c8e20, sub_1400ed9f0, sub_140ab6164=??_M, sub_140048b80=std::bitset<8>::_Xran, ??1CharaMaterialController, __imp_?HeapFree). Inner fields of CharaMatSlot/CharaMatHolder158 and remaining controller methods remain outside this TU."
+behavior = "Character material controller destructor: unregisters m_callback (callback id 1) from every EmMaterial in m_holder158's container and (if m_unk168 is set) m_container150, deletes and nulls m_callback, resets all 8 slots and clears their bits in m_bits08, and destroys member containers and m_slots[8]."
+elapsed_hours = 0.05
+iterations = 4
+discoveries = ["Claim #407 matched 2/2 functions (472/472 bytes) on attempt 4 with v141: ~CharaMaterialController (412) and ??_GCharaMaterialController (60), with all 19 relocations verified 1-to-1.", "Binding EmMaterial* mat = mc->GetMaterial(i) before calling mat->UnregisterCallback(..., m_callback) prevents MSVC's right-to-left argument evaluation from loading m_callback before GetMaterial; using 32-bit unsigned comparison (index >= 0 && (unsigned)index < 8u) preserves std::bitset<8>::reset's _Xran bounds check (sub_140048b80). Elapsed is claim-to-verification wall time, not active labor."]
