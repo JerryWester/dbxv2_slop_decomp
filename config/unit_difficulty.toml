@@ -2994,8 +2994,8 @@ discoveries = ["Claim #398 is the first action attempt. Chose untouched explorat
 [[unit]]
 module = "DBXV2"
 name = "Game/Menu/CSEditItem"
-band = 3
-reason = "#455 implements previously untouched source after #399 triage and #453 prefix correction. All3 listed lifetime functions match1002/1002 bytes: constructor541, destructor401, deleting wrapper60. Five canonical-v141 matching attempts recover actual callback-pointer versus data-pointer distinction; no flags/SDK/register constraints changed."
+band = 4
+reason = "#455 implements previously untouched source after #399 triage and #453 prefix correction. All3 listed lifetime functions match1002/1002 bytes: constructor541, destructor401, deleting wrapper60. Five canonical-v141 matching attempts recover actual callback-pointer versus data-pointer distinction; no flags/SDK/register constraints changed. Band4 now covers the newly named pending extension:2910-byte update,95-byte draw,296-byte fragmented event handler; do not apply the old lifetime band3 to that expanded scope."
 blockers = []
 scope_reviewed = true
 layout_known = true
