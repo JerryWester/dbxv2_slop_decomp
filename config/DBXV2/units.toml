@@ -326,3 +326,8 @@ functions = ["0x14027ca50", "0x14027cd30"]
 name = "Game/Lobby/CharaPet"
 complete = true
 functions = ["0x14049a5b0", "0x14049a930"]
+
+[[unit]]
+name = "Game/Lobby/VfxManager"
+complete = true
+functions = ["0x1404bc0c0", "0x1404bc440"]
