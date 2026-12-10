@@ -5600,7 +5600,7 @@
 0x1800d40c6 0xb frag_1800d40c6 kind=frag
 0x1800d40e0 0x81 ??0Manager@Log@XG@@QEAA@XZ kind=func  # exact
 0x1800d4170 0x77 ??_GManager@Log@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1800d41f0 0x49 ??_GManager@Log@XG@@UEAAPEAXI@Z_1800d41f0 kind=func  # medium
+0x1800d41f0 0x49 sub_1800d41f0 kind=func  # embedded +0x18 dual-vtable Singleton member deleting dtor
 0x1800d4250 0xd5 ?OutputString@Log@XG@@YAXPEBD0ZZ kind=func  # exact
 0x1800d4330 0x5c ?ClearBuffer@Log@XG@@YAXPEBD@Z kind=func  # exact
 0x1800d4390 0xdd ?ClearAllBuffers@Log@XG@@YAXXZ kind=func  # exact
