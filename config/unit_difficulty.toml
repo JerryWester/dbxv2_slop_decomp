@@ -2149,3 +2149,21 @@ elapsed_hours = 0.026
 iterations = 0
 discoveries = ["Claim #345 initial scope triage only: approximately 1.6 minutes wall time to interface finding, zero compile/compare attempts. Revalidated 2930 pre-edit raw exact bodies/full relocation identities. No source/header/manifest/symbol changes or build probes.", "Exploratory boundary review: 0x14019b3e0 tests the receiver's +8 delegate then tail-calls its virtual slot 1, or returns zero. 0x140964270 snapshots pointer-array begin/end at +0x28/+0x30 and forwards the owner to each entry through 0x140969040; deeper helper is not analyzed. 0x14079c360 conditionally forwards through a +0x10 delegate to 0x14079cd70; deeper helper is not analyzed. No manager ownership semantics or false nothrow contract inferred.", "Original hierarchy and vtable position require recovering the base interface before defining the derived destructor. Do not add five or more invented virtual methods just to place the deleting wrapper. Keep image/RTTI/disassembly artifacts ignored under build/; record a concrete declaration prerequisite instead of counting a destructor fragment as completion."]
 deferred_reason = "Release #345; revisit when real base/derived virtual signatures and service receiver contracts are recovered. No compiler barrier or impossible match inferred."
+
+[[unit]]
+module = "xgcore"
+name = "GE/CmdPool"
+band = 3
+reason = "Issue #346: untouched prospective exploration candidate in xgcore GE (9 functions, 1816 bytes). 2/9 functions (159/1816 bytes) match 100% exact with v140: GetStats (24) and AllocCmdSegment (135)."
+blockers = ["#267", "Identify CmdPoolAllocator (dat_1805d2d80) Alloc/Free calling convention (sub_1800e9e50, sub_1800e9ad0) and StaticCmdUnit layout for MergeTag."]
+scope_reviewed = true
+layout_known = true
+scope_notes = "All 9 XG::GE::CmdPool functions reviewed (0x1800e46d0..0x1800e4b60). CmdPool inherits XG::Singleton<CmdPool> and is 0x68 bytes: vptr (+0x00), Monitor/CRITICAL_SECTION m_cs (+0x08..+0x2f), std::list<TagSegment> m_tag_segments (+0x30..+0x3f), CmdPoolMemory* m_memory (+0x40), size_t m_buffer_count (+0x48), size_t m_buffer_index (+0x50), size_t m_segments_per_buffer (+0x58), and size_t m_used_segments (+0x60). TagSegment is 0x18 bytes (begin, end, count), CmdSegment is 0x10 bytes (begin, end), and Stats is 0x18 bytes."
+scope_functions = ["0x1800e46d0", "0x1800e4780", "0x1800e4810", "0x1800e4860", "0x1800e48f0", "0x1800e49d0", "0x1800e49f0", "0x1800e4ad0", "0x1800e4b60"]
+class_recovery = "partial"
+recovery_notes = "2/9 listed functions (159/1816 bytes) match 100% exact with verified relocation targets (__imp_EnterCriticalSection, __imp_LeaveCriticalSection): GetStats (24) and AllocCmdSegment (135). Initialize (0x8f vs 0x8f, 61.54%) matches size and logic, differing only on stack frame size (0x30 vs 0x20) and store scheduling; ctor/dtor/deleting-dtor/Finalize/CreateTagSegment/MergeTag depend on #267 (XG::g_heap.Alloc/Free + std::list allocator) and StaticCmdUnit."
+behavior = "Singleton GPU command-buffer pool: Initialize validates >=64KB buffer size and >=1 buffer count and allocates aligned memory from g_cmd_pool_allocator (dat_1805d2d80); GetStats reports tag segment count, segments per buffer, and used segments; AllocCmdSegment reserves 64KB-aligned slices under m_cs; CreateTagSegment allocates 2KB tag buffers into m_tag_segments; MergeTag sorts and merges tag segments into a StaticCmdUnit; Finalize frees tag segments and returns pool memory."
+elapsed_hours = 0.08
+iterations = 3
+deferred_reason = "Land 2/9 exact (159/1816 bytes) and release #346. Remaining 7 functions depend on #267 (XG::g_heap / std::list), CmdPoolAllocator ABI, and StaticCmdUnit."
+discoveries = ["Claim #346 matched 2/9 functions (159/1816 bytes) across 3 attempts with v140: GetStats (24) and AllocCmdSegment (135). Computing the base address in unsigned __int64 arithmetic before casting to void* prevented MSVC from distributing << 16 across the addition in AllocCmdSegment. Elapsed is claim-to-verification wall time, not active labor."]
