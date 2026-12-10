@@ -1,6 +1,6 @@
 #include "XG/Heap.h"
 #include "Game/Menu/LoginBonus.h"
-#include "Game/Menu/OggyBaseSe.h"
+#include "Game/Menu/CmnDialog.h"
 
 namespace XG {
 namespace Game {
@@ -11,16 +11,6 @@ void sub_14066d620(OggyBase* self, const char* name, int flags);
 int sub_14066d5a0(OggyBase* self);
 int sub_14066d580(OggyBase* self);
 void sub_14066d830(OggyBase* self, int mask, int enabled);
-
-// Opaque allocation view for the externally implemented dialog constructor.
-// Its 0x3a0 allocation is observed at this caller, not full field recovery.
-class CmnDialog : public OggyBaseSe {
-public:
-    CmnDialog();
-private:
-    unsigned char m_unknown230[0x170];
-};
-static_assert(sizeof(CmnDialog) == 0x3a0, "observed dialog allocation");
 
 LoginBonus::LoginBonus(const LoginBonusParameters& parameters)
     : OggyBase(0, 0), m_parameters(parameters),
