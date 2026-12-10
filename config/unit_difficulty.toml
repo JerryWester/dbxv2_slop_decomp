@@ -1807,3 +1807,21 @@ elapsed_hours = 0.08
 iterations = 2
 deferred_reason = "Land 2/7 exact (64/895 bytes) and release #325. Ctor and dtor depend on #267/#268 (shared g_heap dropped-this ABI); GetLine (exact size, LTCG hoisting), WriteString (LTCG push_back inlining), and Clear (EH spill layout) need LTCG/EH context."
 discoveries = ["Claim #325 covers all seven unique XG::TextBuffer functions (2/7 matching, 64/895 bytes) with v140. Elapsed is claim-to-verification wall time, not active labor.", "Default-constructor closure ??_FTextBuffer@XG@@QEAAXXZ (0x180095540) establishes default max_lines = 80 (0x50) and matches 10/10 bytes exact; GetLineNum matches 54/54 bytes exact with identical __imp_EnterCriticalSection and __imp_LeaveCriticalSection relocations.", "GetLine (131/131 bytes, 88.89%) matches every instruction except LTCG hoisting mov r8d, edi before call std::deque::begin(). Attempt 2 switched WriteString to lvalue push_back(str), raising WriteString from 23.40% to 38.30% (matching the original copy-assign path rather than move)."]
+
+[[unit]]
+module = "xgcore"
+name = "Eva/EmShadowUtil"
+band = 4
+reason = "Issue #326: untouched prospective exploration rank 1274 (band 3, effort 16.46, low confidence). Both CalcOrtho (0x180072dd0, 479 bytes) and CalcLspsm (0x180072fb0, 541 bytes) were analyzed and prototyped (CalcLspsm reached 0x21c vs 0x21d bytes), exposing a concrete /fp:fast division-factoring mismatch: original keeps two separate divss by (far_z - near_z) (including -1.0f / (far_z - near_z)), whereas xgcore's configured /fp:fast unconditionally factors 1.0f / (far_z - near_z) and negates with xorps."
+blockers = ["Evaluate /fp:fast vs /fp:precise (or LTCG math helper inlining boundary) for EmMatrix ortho/perspective helpers in xgcore: both CalcOrtho and CalcLspsm keep separate divss by (far_z - near_z) using dat_180357a34 (-1.0f) instead of factoring 1.0f / (far_z - near_z) under /fp:fast."]
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both exported static methods reviewed: CalcOrtho (0x180072dd0, 479 bytes) and CalcLspsm (0x180072fb0, 541 bytes). ParamOrtho (+0x00 light_dir, +0x10 target, +0x20 width, +0x24 height, +0x28 distance, +0x2c near_z, +0x30 far_z) builds OrthoLH + LookAtLH using EmMathConst::vUp and threshold 0.99f (dat_18035795c) choosing (0,0,1,0) vs (0,1,0,0). ParamLspsm (+0x00 light_dir, +0x10 eye, +0x20 target, +0x30 fov_y, +0x34 near_z, +0x38 far_z, +0x3c unk3c, +0x40 unk40, +0x44 aspect) builds LookAtLH + PerspectiveFovLH and calls sub_180073610."
+scope_functions = ["0x180072dd0", "0x180072fb0"]
+class_recovery = "partial"
+recovery_notes = "Full parameter layouts, constants, and math formulas recovered for both CalcOrtho and CalcLspsm; no source/manifest landed because /fp:fast division factoring prevents exact instruction matching."
+behavior = "Analysis only: CalcOrtho computes an orthographic light projection (2/width, 2/height, 1/(far-near), -near/(far-near)) and look-at view matrix from target - light_dir * distance. CalcLspsm computes camera look-at and perspective projection matrices and delegates LSPSM light-matrix calculation to sub_180073610."
+elapsed_hours = 0.08
+iterations = 2
+deferred_reason = "Release #326 after 2 compile/compare probes without landing unmatched source. Revisit once xgcore's /fp:fast vs /fp:precise or inlined EmMatrix helper boundary is clarified."
+discoveries = ["Claim #326 analyzed both CalcOrtho and CalcLspsm in 2 local probes (CalcLspsm 0x21c vs 0x21d bytes). Elapsed is claim-to-release wall time, not active labor.", "Confirmed EmMathConst::vUp (?vUp@EmMathConst@Eva@XG@@2AEBUEmVector@23@EB) usage, 0.99f up-vector fallback threshold (dat_18035795c), (0,0,1,0)/(0,1,0,0) fallback vectors (dat_18034de00/dat_18034de30), and -1.0f constant (dat_180357a34)."]
