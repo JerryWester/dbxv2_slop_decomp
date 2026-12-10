@@ -1894,6 +1894,22 @@ deferred_reason = "CThreadBase::CThreadBase() (0x140047c20, 77 bytes) differs on
 discoveries = ["Claim #330 recovered DBXV2: ao/CThreadBase (15/16 matching, 1149/1226 bytes) with MSVC v141, consuming the newly opened xgcore: XG/Thread TU (#329).", "Discovered 0x140047d20 (0xf bytes) from vtable 0x140f65108[1] as XG::ThreadFunctor<CThreadBase>::operator()() (??R, positioned alphabetically between ??1 and ??_G) and updated IThreadFunctor/ThreadFunctor in include/xgcore/XG/Thread.h without changing xgcore: XG/Thread's 9/9 match.", "Strict ASCII mangled-name interleaving across 0x140047bf0..0x1400480e0 proves CMutex and CThreadBase share one TU and that retail DBXV2 inlined non-inline same-TU functions (/Ob2) while emitting out-of-line definitions for cross-TU callers."]
 
 [[unit]]
+module = "DBXV2"
+name = "Game/System/UserLog/Subscriber"
+band = 2
+reason = "Issue #333: full 8-function TU (0x140872200..0x140872560, 971 bytes) of XG::Game::System::UserLog::Subscriber building directly on XG::ao::CThread<T> and XG::ao::CMutex (#330/#332). All 8/8 functions match 100% exact on attempt 1 with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All 8 contiguous functions of XG::Game::System::UserLog::Subscriber (0x140872200..0x14087261b) reviewed: ctor (0x140872200), dtor (0x1408722d0), CThread<Subscriber> deleting-dtor (0x140872340), Subscriber deleting-dtor (0x140872390), BeginFlush (0x140872420), AttachBroker (0x140872480), EndFlush (0x1408724c0, including frag_1408724e5 + frag_140872540), threadMain (0x140872560, including frag_140872576 + frag_140872615). Object size is 0xb0 bytes: CThread<Subscriber> base (+0x00..+0x67, 24-byte unknown-inheritance CRTP PMF at +0x50), Broker* m_broker (+0x68), int m_state (+0x70), uint64 m_cursor (+0x78), ao::CMutex m_mutex (+0x80..+0xaf). Vtable 0x14111b768 has 5 slots (deleting-dtor, CThread::Run, OnLog, OnBeginFlush, OnEndFlush)."
+scope_functions = ["0x140872200", "0x1408722d0", "0x140872340", "0x140872390", "0x140872420", "0x140872480", "0x1408724c0", "0x140872560"]
+class_recovery = "reviewed"
+recovery_notes = "8/8 listed functions (971/971 bytes) match 100% exact on attempt 1 with all 34 relocation targets verified 1-to-1 against build/DBXV2/DBXV2.exe."
+behavior = "Background worker thread subclassing XG::ao::CThread<Subscriber> that consumes 16-byte UserLog::Record entries from an attached Broker: spawns a below-normal thread (0x4000 stack) polling every 1 ms while in state 1, drains remaining records synchronously under m_mutex in EndFlush, and dispatches virtual OnBeginFlush/OnLog/OnEndFlush hooks."
+elapsed_hours = 0.06
+iterations = 1
+discoveries = ["Claim #333 matched all 8/8 functions (971/971 bytes) of DBXV2: Game/System/UserLog/Subscriber on attempt 1 with MSVC v141.", "Confirmed XG::ao::CThread<T> uses CRTP with a 24-byte unknown-inheritance member function pointer (void (T::*)()) at +0x50, matching the exact constructor PMF initialization and vtable 0x14111b750.", "Corrected mislabeled frag_140872615 (previously guessed as TtlBattleAICombo) as the 6-byte epilogue fragment of Subscriber::threadMain (0x140872560)."]
+
+[[unit]]
 module = "xgcore"
 name = "Drv/Action"
 band = 3
