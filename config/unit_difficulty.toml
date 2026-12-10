@@ -1976,3 +1976,21 @@ elapsed_hours = 0.15
 iterations = 2
 deferred_reason = "Land 4/12 exact (251/2114 bytes) and release #334. Remaining 8 functions depend on #267 (g_heap/operator delete ABI) and xgcore LTCG std::map/std::vector inlining and nothrow analysis."
 discoveries = ["Claim #334 matched 4/12 functions (251/2114 bytes) across 2 attempts with v140: SetInputLevel (4), GetName (15), SetRepeat (48), and Update (184). Caching end = m_actions.end() before the loop matched Update 100.00% exact (0xb8 vs 0xb8 bytes). Elapsed is claim-to-verification wall time, not active labor.", "ActionMap::Get (0x1800d7680) uses a function-local static fallback Action object (thread-safe static init via _Init_thread_header/_Init_thread_footer + atexit) when the requested action name is not found."]
+
+[[unit]]
+module = "xgcore"
+name = "Drv/Pad/RemapManager"
+band = 3
+reason = "Issue #337: untouched prospective exploration candidate in xgcore Drv/Pad (9 functions, 1490 bytes). 1/9 functions (Finalize, 75/1490 bytes) matches 100% exact with v140 on attempt 1."
+blockers = ["#267", "xgcore LTCG (/GL) interprocedural register liveness across std::string::c_str in GetDefaultRemap and std::map::_Lbound / operator[] inlining boundaries in GetRemap, fix_deadzones, RegisterRemap, and Initialize."]
+scope_reviewed = true
+layout_known = true
+scope_notes = "All 9 XG::Drv::Pad::RemapManager functions reviewed (0x1800befd0..0x1800e0280). RemapManager inherits XG::Singleton<RemapManager> and is 0x18 bytes: vptr (+0x00) and std::map<std::string, Remap> m_remaps (+0x08..+0x17). Remap is 0x84 bytes: Axis axes[6] (+0x00..+0x5f, each 16 bytes: index, center, scale, deadzone), unsigned char buttons[32] (+0x60..+0x7f), and int flags (+0x80). Product is 0x90 bytes (const char* name + Remap remap), with 22 static entries in s_product_table."
+scope_functions = ["0x1800befd0", "0x1800bf030", "0x1800bf0a0", "0x1800dfe50", "0x1800dffb0", "0x1800e0000", "0x1800e0090", "0x1800e0150", "0x1800e0280"]
+class_recovery = "partial"
+recovery_notes = "1/9 listed functions (Finalize, 75/1490 bytes) matches 100% exact with verified relocation targets (std::_Tree::_Erase at +0x1e, RemapManager::is_remap_inited at +0x40). Constructor (0x54 vs 0x57) differs only by LTCG omitting mov rcx, rbx before _Buyheadnode; ~RemapManager/??_GRemapManager hit #267; Initialize/RegisterRemap/GetRemap/fix_deadzones differ on standalone /Ob2 vs LTCG inlining of std::map helpers; GetDefaultRemap differs because LTCG preserves volatile r9d/r10/r11 across std::string::c_str."
+behavior = "Singleton registry of gamepad axis/button remappings keyed by device product name: Initialize populates m_remaps from the 22-entry s_product_table and sets is_remap_inited; Finalize clears m_remaps and resets is_remap_inited; RegisterRemap inserts/overwrites a remap and calls fix_deadzones when initialized; GetDefaultRemap searches s_product_table or returns a lazily initialized fallback Remap; GetRemap looks up a registered remap; fix_deadzones copies default deadzone/center (with an original loop bug writing axes[0] six times)."
+elapsed_hours = 0.08
+iterations = 1
+deferred_reason = "Land 1/9 exact (Finalize, 75/1490 bytes) and release #337. Remaining 8 functions hit #267 and xgcore LTCG interprocedural register-liveness/inlining differences."
+discoveries = ["Claim #337 matched 1/9 functions (Finalize, 75/1490 bytes) on attempt 1 with v140. Elapsed is claim-to-verification wall time, not active labor.", "fix_deadzones (0x1800e0000) unrolls a 6-iteration loop that repeatedly copies axes[0].deadzone (+0x0c) and axes[0].center (+0x04) rather than indexing axes[i].", "GetDefaultRemap (0x1800e0150) preserves volatile r9d/r10/r11 across call sub_180012b60 (std::string::c_str), direct evidence of xgcore LTCG interprocedural register-liveness optimization."]
