@@ -2482,3 +2482,21 @@ elapsed_hours = 0.02
 iterations = 0
 deferred_reason = "Triage only: both methods are blocked by #267 (XG::g_heap.Alloc/Free dropped-this ABI) and belong to the XG/FixedSizeAllocator TU boundary (0x1800d1f10..0x1800d1f8a). Revisit by extending XG/FixedSizeAllocator once #267 is resolved."
 discoveries = ["Claim #368 triaged XG/AllocationPolicyXGNew (2 functions, 77 bytes): both AltAllocate (0x1800d1f30) and AltDeallocate (0x1800d1f70) immediately follow XG/FixedSizeAllocator (0x1800d1f10) and are blocked by the same #267 LTCG g_heap rcx omission as FixedSizeAllocatorPoolBuf::tryAlloc/tryRelease."]
+
+[[unit]]
+module = "xgcore"
+name = "GE/VertexShader"
+band = 2
+reason = "Issue #369: xgcore prospective exploration rank 1 (non-generated; ready=0; 3 functions, 159 bytes). 2/3 functions (40/159 bytes) match 100% exact on attempt 1 with v140: Create (32) and GetResource (8). Constructor (0x180102360) is identical except for #267 (XG::g_heap.Alloc dropped-this ABI)."
+blockers = ["#267"]
+scope_reviewed = true
+layout_known = true
+scope_notes = "All 3 XG::GE::VertexShader functions reviewed (0x180102360 ctor, 0x180102430 Create, 0x180102450 GetResource). VertexShader inherits Resource (type 9) and is 0x30 bytes: Resource base (+0x00..+0x27) and VertexShader::Impl* m_impl (+0x28, 8-byte wrapper holding ID3D11VertexShader* at +0x00). Note ~VertexShader and ReleaseResource are ICF-folded with ComputeShader (0x1801023e0, 0x180102460), and deleting-dtor is shared_vfunc_180102610."
+scope_functions = ["0x180102360", "0x180102430", "0x180102450"]
+class_recovery = "reviewed"
+recovery_notes = "2/3 listed functions (40/159 bytes) match 100% exact with verified relocation targets (sub_1801020f0): Create (32) and GetResource (8). Constructor (119 bytes) differs only on the #267 g_heap.Alloc rcx receiver load. Full class layout (0x30 bytes) and vtable (slots 0..6) are completely recovered."
+behavior = "D3D11 vertex shader resource: ctor initializes Resource(9) and allocates 8-byte Impl holding ID3D11VertexShader*; Create resets shader to null and delegates to sub_1801020f0(data, size, &m_impl->shader); GetResource returns m_impl->shader; ReleaseResource releases the COM interface."
+elapsed_hours = 0.03
+iterations = 1
+deferred_reason = "Land 2/3 exact (40/159 bytes) and release #369. Remaining constructor depends on #267 (XG::g_heap.Alloc dropped-this ABI)."
+discoveries = ["Claim #369 matched 2/3 functions (40/159 bytes) on attempt 1 with v140: Create (32) and GetResource (8). Elapsed is claim-to-verification wall time, not active labor."]

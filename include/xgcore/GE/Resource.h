@@ -277,7 +277,23 @@ public:
     void* m_platform;  // 0x28  built by CreatePlatformInputLayout
 #endif
 };
-class XGCORE_API VertexShader : public Resource {};
+class XGCORE_API VertexShader : public Resource {
+public:
+    VertexShader();
+    virtual ~VertexShader();
+
+    ErrorCode Create(void* data, unsigned int size);
+    virtual void* GetResource() override;
+    virtual void ReleaseResource() override;
+
+#ifdef XGCORE_EXPORTS
+    struct Impl {
+        void* shader;  // 0x00  ID3D11VertexShader*
+        Impl() : shader(nullptr) {}
+    };
+    Impl* m_impl;  // 0x28
+#endif
+};
 class XGCORE_API PixelShader : public Resource {};
 class XGCORE_API ComputeShader : public Resource {};
 XGCORE_API ErrorCode CreateVertexShader(void* data, unsigned int size, VertexShader** shader, const char* name);
