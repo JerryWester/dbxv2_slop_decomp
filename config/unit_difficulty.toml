@@ -3075,3 +3075,19 @@ behavior = "CRI AtomEx sound handle destructor: if playing (status not 0/3/4), u
 elapsed_hours = 0.04
 iterations = 2
 discoveries = ["Claim #405 matched 2/2 functions (461/461 bytes) on attempt 2 with v141: ~Handle (401) and ??_GHandle (60). Declaring the CRI AtomEx C API calls (0x14099587c..0x14099baa4) as extern \"C\" while keeping Handle's C++ helper sub_140361620 with C++ linkage reproduces both the /EHsc noexcept frame and the final tail-call jmp sub_14099ab58 (criAtomEx3dListener_Destroy). Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Lobby/ILobbyCharaManager"
+band = 3
+reason = "Issue #406: DBXV2 prospective exploration rank 1170 (band 3, effort 13.21, low confidence; ready=0, rebuild=0; skipped Game/Menu/LoginBonus rank 1168 while #403 Game/Menu/OggyBase is open). Both functions (~ILobbyCharaManager 403B, ??_GILobbyCharaManager 60B; 463/463 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::Lobby::ILobbyCharaManager functions reviewed (0x1404974b0 dtor, 0x140497910 scalar deleting-dtor). ILobbyCharaManager embeds Utility::CDataManager<ILobbyChara> at +0x08..+0x27 (inlined virtual dtor freeing m_buf20/m_buf18 via XG::HeapFree and zeroing m_unk10), 4 distinct out-of-line container types at +0x28/+0x40/+0x60..+0x14f/+0x3b0..+0x46f/+0x4a0[4]/+0x500, fields m_unk470/m_unk478/m_unk480, and XG::Monitor at +0x520. Virtual methods (vf01..vf15) and CDataManager<ILobbyChara> deleting-dtor (0x140497890) remain outside this TU."
+scope_functions = ["0x1404974b0", "0x140497910"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions (463/463 bytes) match 100% exact on attempt 1 with all 29 relocations verified 1-to-1 (dat_14109e868=??_7ILobbyCharaManager, vf03, __imp_??1Monitor, sub_14003e8b0, sub_140046b10, sub_1400577f0, sub_14006f480, sub_140ab6164=??_M, dat_14109e858=??_7?$CDataManager<ILobbyChara>, __imp_?HeapFree, ??1ILobbyCharaManager). Concrete STL element types of the 4 out-of-line containers and remaining virtual methods remain outside this TU."
+behavior = "Lobby character manager destructor: zeroes m_unk470/m_unk478/m_unk480, calls virtual vf03(), then destroys XG::Monitor, 20 container members (including a 4-element array via eh_vector_destructor_iterator), and the embedded Utility::CDataManager<ILobbyChara>."
+elapsed_hours = 0.04
+iterations = 1
+discoveries = ["Claim #406 matched 2/2 functions (463/463 bytes) on attempt 1 with v141: ~ILobbyCharaManager (403) and ??_GILobbyCharaManager (60), with all 29 relocations verified 1-to-1. Confirmed Utility::CDataManager<ILobbyChara> is embedded at +0x08 with an inline virtual destructor that frees +0x20 and +0x18 via XG::HeapFree. Elapsed is claim-to-verification wall time, not active labor."]
