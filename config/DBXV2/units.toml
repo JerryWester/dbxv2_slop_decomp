@@ -355,3 +355,8 @@ functions = ["0x1401b3b00", "0x1401b4090"]
 name = "Game/Battle/NeQuestCast"
 complete = true
 functions = ["0x140209410", "0x1402099c0"]
+
+[[unit]]
+name = "Game/MatchingLobby/CMain"
+complete = true
+functions = ["0x140455c80", "0x140456380"]
