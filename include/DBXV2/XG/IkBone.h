@@ -70,6 +70,7 @@ private:
     float m_weight;                   // +0x70
 
     friend class IkBoneArm;
+    friend class IkBoneLeg;
     // The character's observed construction/update/query paths directly use
     // this prefix. Original source access declarations are not recovered.
     friend class IkCharacter;
@@ -80,8 +81,8 @@ public:
     IkBoneArm();
 };
 
-// Declaration only, from the RTTI and construction reviewed in #364. Its
-// constructor and specialized virtual bodies are not reconstructed here.
+// RTTI and construction establish this leg specialization. Field names are
+// inferred from the two-node height-query behavior reviewed in #391.
 class IkBoneLeg : public IkBone {
 public:
     IkBoneLeg();
@@ -94,7 +95,7 @@ public:
               unsigned int* hit, float weight) override;
 private:
     int m_auxiliary_node;             // +0x80
-    unsigned int m_unknown84;
+    float m_auxiliary_offset;         // +0x84, captured before callbacks
     friend class IkCharacter;
 };
 }  // namespace XG

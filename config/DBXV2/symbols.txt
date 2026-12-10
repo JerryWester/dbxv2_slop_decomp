@@ -15347,10 +15347,10 @@
 0x14030cc74 0x68 frag_14030cc74 kind=frag
 0x14030cce0 0xa6 ?vf01@IkBone@XG@@UEAAMPEAXIIIPEBVSkeleton@Eva@2@AEBUEmMatrix@42@PEAIM@Z kind=func  # inferred ABI; #364
 0x14030cd90 0xb5 ?vf02@IkBone@XG@@UEAAXPEAXIIIPEBVSkeleton@Eva@2@AEBUEmMatrix@42@AEAUEmVector@42@PEAIM@Z kind=func  # inferred ABI; #364
-0x14030ce50 0x3a XG::IkBoneLeg::vf01 kind=func  # guess
+0x14030ce50 0x3a ?vf01@IkBoneLeg@XG@@UEAAMPEAXIIIPEBVSkeleton@Eva@2@AEBUEmMatrix@42@PEAIM@Z kind=func  # inferred ABI; #391
 0x14030ce8a 0xd6 frag_14030ce8a kind=frag
 0x14030cf60 0x8c frag_14030cf60 kind=frag
-0x14030cff0 0x42 XG::IkBoneLeg::vf02 kind=func  # guess
+0x14030cff0 0x42 ?vf02@IkBoneLeg@XG@@UEAAXPEAXIIIPEBVSkeleton@Eva@2@AEBUEmMatrix@42@AEAUEmVector@42@PEAIM@Z kind=func  # inferred ABI; #391
 0x14030d032 0xc3 frag_14030d032 kind=frag
 0x14030d0f5 0x92 frag_14030d0f5 kind=frag
 0x14030d190 0x249 ?CastRay@IkBone@XG@@AEAAHPEAXAEBUEmVector@Eva@2@1MIAEAU342@@Z kind=func  # inferred ABI; #364
