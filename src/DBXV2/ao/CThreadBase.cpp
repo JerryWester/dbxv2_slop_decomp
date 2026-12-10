@@ -40,11 +40,13 @@ __forceinline void CThreadBase::waitInline() {
     }
 }
 
-void CThreadBase::RequestStop() {
+void CThreadBase::RequestStop(int id) {
+    (void)id;
     requestStopInline();
 }
 
-void CThreadBase::Wait() {
+void CThreadBase::Wait(int id) {
+    (void)id;
     waitInline();
 }
 
@@ -53,7 +55,8 @@ inline CThreadBase::~CThreadBase() {
     waitInline();
 }
 
-int CThreadBase::IsFinished() {
+int CThreadBase::IsFinished(int id) {
+    (void)id;
     if (!m_work.running) {
         return 1;
     }
