@@ -3487,6 +3487,22 @@ discoveries = ["Claim #433 read-only triage (0 compiles): TtlLoadVsCore derives 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/VfxManager"
+band = 3
+reason = "Issue #434: DBXV2 prospective exploration rank 1203 (band 3, effort 17.30, low confidence; skipping Game/Menu/*, TtlBtlHudResult, and TtlLoadVsCore pending #423; PhotoArtEvent claimed in #428). Both functions (~VfxManager 752B, ??_GVfxManager 60B; 812/812 bytes) match 100% exact with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::Lobby::VfxManager functions reviewed (0x1404bc0c0 dtor, 0x1404bc440 scalar deleting-dtor). Inherits Lobby::CSingleton<VfxManager> (+0x00, vtable 0x1410a31f0), own vtable 0x1410a3200, holds ao::CMutex (+0x008, 0x30B), four std::vector<unsigned char*> (+0x038..+0x080), and std::vector<VfxEntry*> (+0x098). VfxEntry splits VfxEntryBase (vptr +0x00 with virtual dtor at slot 5 +0x28, scalars +0x08..+0x10) and EmMatrix +0x20/m_unk60 +0x60 so 16-byte EmMatrix alignment does not shift +0x08. Remaining VfxManager methods and global VFX system full APIs remain outside this TU."
+scope_functions = ["0x1404bc0c0", "0x1404bc440"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions (812/812 bytes) match 100% exact with all 33 relocations verified 1-to-1 (CMutex Lock/Unlock/dtor, 5x std::vector dtor 0x14003e8b0, 2x ClearVec8 sub_1404bbeb0, 2x memmove sub_140eb0df0, EmMathConst::mIdentity, global VFX system calls/deletes, vtables 0x1410a3200/0x1410a31f0, HeapFree). Remaining VfxManager methods remain outside this TU."
+behavior = "Lobby VFX manager singleton destructor: iterates m_vec98 unregistering each VfxEntry from g_141568368 and resetting its state/transform to EmMathConst::mIdentity; locks CMutex while freeing and erasing all entries in m_vec38 and m_vec50 and freeing vector capacity; deletes every VfxEntry in m_vec98 (via virtual slot 5) and swaps m_vec98 with an empty vector; shuts down and deletes global VFX systems g_141568368 and g_14157f980; then destroys all 5 vectors, CMutex, and CSingleton<VfxManager>."
+elapsed_hours = 0.06
+iterations = 7
+discoveries = ["Claim #434 matched 2/2 functions (812/812 bytes) in 7 compiles with v141: ~VfxManager (752) and ??_GVfxManager (60), with all 33 relocations verified 1-to-1. Key recoveries: splitting VfxEntryBase kept +0x08..+0x10 unshifted by EmMatrix's 16-byte alignment; copying EmMatrix via cached mIdentity.Row(0..3) reproduced movaps+movdqa; caching begin() before end() in the first loop matched 100.00%. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/PhotoArtEvent"
 band = 3
 reason = "Issue #428: untouched independent Battle/event scope, prospective queue_rank1208/band3/effort16.11/low. Listed destructor651/deleting wrapper60 match2/2,711/711 bytes with required v141 on second owner compilation. Earlier Agent/Client selection lost race to lower #426; preceding menu/UI scope deferred while #423 layout migration remains unresolved."

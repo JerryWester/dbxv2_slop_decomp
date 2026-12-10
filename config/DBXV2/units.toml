@@ -328,6 +328,11 @@ complete = true
 functions = ["0x14049a5b0", "0x14049a930"]
 
 [[unit]]
+name = "Game/Lobby/VfxManager"
+complete = true
+functions = ["0x1404bc0c0", "0x1404bc440"]
+
+[[unit]]
 name = "Game/Battle/PhotoArtEvent"
 complete = true
 functions = ["0x14018c0d0", "0x14018c3d0"]
