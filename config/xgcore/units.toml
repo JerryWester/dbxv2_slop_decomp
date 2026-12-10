@@ -593,3 +593,7 @@ functions = ["0x180103e00", "0x180103e70"]
 name = "GE/ResourceDataFormat"
 complete = true
 functions = ["0x180100940", "0x180100950", "0x180100970"]
+
+[[unit]]
+name = "Eva/EmShaderUtil"
+functions = ["0x18005fed0", "0x18005ffa0", "0x180060080"]
