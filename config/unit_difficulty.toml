@@ -2828,3 +2828,20 @@ behavior = "Battle stage-talk event handler: destructor deletes owned polymorphi
 elapsed_hours = 0.05
 iterations = 2
 discoveries = ["Claim #388 matched 2/2 functions (454/454 bytes) across 2 attempts with v141: ~StageTalkEvent (394) and ??_GStageTalkEvent (60). Attempt 2 cached void* mgr = g_1415681f0 in a local variable (eliminating the redundant global reload after sub_140363bf0) to match all 394 bytes 100% exact. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Lobby/CLobbyScriptDataManager"
+band = 3
+reason = "Issue #389: DBXV2 prospective exploration rank 1 (non-generated; ready=0; band 3, effort 13.10). 2/3 functions (109/503 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1): ??_G?$CSingleton<CLobbyScriptDataManager> (49) and ??_GCLobbyScriptDataManager (60). ~CLobbyScriptDataManager (394B) container layout is fully identified (3 std::map + 7 std::unordered_map + XG::Monitor), but exact inner value types are needed so /Ob1 emits each map/list _Clear out-of-line."
+scope_reviewed = false
+layout_known = false
+scope_notes = "All 3 listed functions reviewed (0x14042ccd0 dtor, 0x14042cea0 CSingleton deleting-dtor, 0x14042cee0 deleting-dtor). CLobbyScriptDataManager inherits CSingleton<CLobbyScriptDataManager> (+0x00) and holds 3 std::maps (+0x10, +0x20, +0x30), 7 std::unordered_maps (+0x40, +0x80, +0xc0, +0x100, +0x140, +0x180, +0x1c0; +0xc0/+0x100 hold CUniValue), and XG::Monitor (+0x200). Constructor (0x14042c790) and map value types remain outside this TU."
+scope_functions = ["0x14042ccd0", "0x14042cea0", "0x14042cee0"]
+class_recovery = "partial"
+recovery_notes = "2/3 listed functions (109/503 bytes) match 100% exact with verified 1-to-1 relocation identities (dat_141094398=??_7?$CSingleton<CLobbyScriptDataManager>, ??1CLobbyScriptDataManager, __imp_?HeapFree@XG@@YAXPEAX@Z). ~CLobbyScriptDataManager awaits recovery of the exact key/value types of its 3 std::maps and 7 std::unordered_maps from constructor 0x14042c790 and accessors."
+behavior = "Lobby script data singleton manager: destructor calls sub_14042cf90(this), then destroys XG::Monitor, 7 std::unordered_maps, 3 std::maps, and CSingleton base."
+elapsed_hours = 0.04
+iterations = 1
+deferred_reason = "Land 2/3 exact (109/503 bytes) and release #389. Revisit ~CLobbyScriptDataManager once exact key/value types of the 10 associative containers are recovered from constructor 0x14042c790."
+discoveries = ["Claim #389 matched 2/3 functions (109/503 bytes) on attempt 1 with v141: ??_G?$CSingleton<CLobbyScriptDataManager> (49) and ??_GCLobbyScriptDataManager (60). Identified all 10 associative containers (3 std::map at +0x10/+0x20/+0x30, 7 std::unordered_map at +0x40..+0x1c0) and XG::Monitor at +0x200. Elapsed is claim-to-verification wall time, not active labor."]
