@@ -52,7 +52,7 @@ private:
             reinterpret_cast<unsigned char*>(this) + 0x1f0);
     }
 
-    unsigned char m_pad230[0x18];    // 0x230..0x247
+    unsigned char m_unknown1f0[0x58]; // 0x1f0..0x247, includes accessed slot/panel
     std::vector<int> m_vec248;       // 0x248..0x25f
     std::vector<void*> m_vec260;     // 0x260..0x277
     std::vector<int> m_vec278;       // 0x278..0x28f

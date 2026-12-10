@@ -23,7 +23,7 @@ public:
         return *reinterpret_cast<int*>(reinterpret_cast<unsigned char*>(this) + 0x178);
     }
 private:
-    unsigned char m_unknown230[0x170];
+    unsigned char m_unknown1f0[0x1b0];
 };
 static_assert(sizeof(CmnDialog) == 0x3a0, "observed dialog allocation");
 }  // namespace Menu

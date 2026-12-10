@@ -32,6 +32,7 @@ public:
     virtual void vf18(int first, int second);
 
 private:
+    unsigned char m_unknown1f0[0x40];  // Derived opaque prefix; ownership unknown.
     std::vector<int> m_unk230;     // 0x230..0x247
     unsigned char m_pad248[0x48];  // 0x248..0x28f
     MenuOptionChild* m_unk290;     // 0x290

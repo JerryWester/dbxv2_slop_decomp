@@ -23,20 +23,19 @@ public:
     void vf16(const OggyEventPrefix* event) override;
 
 protected:
-    // Preserve the legacy access window used by existing descendants. Only
-    // the opaque service handle at +0x1e0 is typed here. Complete base extent,
-    // remaining field ownership and alignment are still unresolved (#400).
+    // Required access prefix, not a recovered complete base layout. The
+    // service handle occupies +0x1e0..+0x1e7. DArtBookMenu's RTTI places a
+    // separate nonempty procedure base at +0x1f0 (#452), bounding this view.
+    // Exact original extent/alignment and the remaining bytes are unknown.
     struct FieldView {
         unsigned char opaque00[8];
         void* service_handle;
-        unsigned char opaque10[0x48];
+        unsigned char opaque10[8];
     };
-    union {
-        unsigned char m_se_pad[0x58];
-        FieldView m_se_fields;
-    };
-    static_assert(sizeof(FieldView) == 0x58, "unchanged access window");
+    FieldView m_se_fields;
+    static_assert(sizeof(FieldView) == 0x18, "bounded sound-menu prefix");
 };
+static_assert(sizeof(OggyBaseSe) <= 0x1f0, "separate procedure base at +0x1f0");
 }  // namespace Menu
 }  // namespace Game
 }  // namespace XG
