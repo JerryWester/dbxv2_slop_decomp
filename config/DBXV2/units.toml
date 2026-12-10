@@ -255,3 +255,8 @@ functions = ["0x1402d61f0", "0x1402d6440"]
 name = "Game/Corn/Match/CSession"
 complete = true
 functions = ["0x14075bda0", "0x14075c1e0"]
+
+[[unit]]
+name = "Game/Lobby/CEventControl"
+complete = true
+functions = ["0x1403bb7c0", "0x1403bbb20"]

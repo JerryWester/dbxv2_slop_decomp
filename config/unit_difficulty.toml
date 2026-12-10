@@ -3187,3 +3187,19 @@ behavior = "Matchmaking session destructor: runs sub_140761020(this), unregister
 elapsed_hours = 0.03
 iterations = 1
 discoveries = ["Claim #413 matched 2/2 functions (529/529 bytes) on attempt 1 with v141: ~CSession (469) and ??_GCSession (60), with all 35 relocations verified 1-to-1, directly reusing ao::CProc<T> added in #412. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Lobby/CEventControl"
+band = 3
+reason = "Issue #414: DBXV2 prospective exploration rank 1186 (band 3, effort 14.18, low confidence; ready=0, rebuild=0; skipped Game/Menu/* and Game/Battle/TtlBtlHudResult while #403 Game/Menu/OggyBase is open). Both functions (~CEventControl 486B, ??_GCEventControl 60B; 546/546 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::Lobby::CEventControl functions reviewed (0x1403bb7c0 dtor, 0x1403bbb20 scalar deleting-dtor). CEventControl multiply inherits Lobby::CProc<CEventControl> (+0x00..+0x3f, base Lobby::CProcBase dtor 0x1404115c0) and a secondary base at +0x40..+0x4f (vtable 0x1410837f0). Holds ao::CSysMsgListenerList m_listeners (+0x50..+0x67), std::vector<EventVecElem16> m_vec70 (+0x70..+0x87, 16-byte elements), 30-element EventSlot30 array m_slots[30] (+0x98..+0x637, stride 0x30, dtor sub_1403bb9f0), 6 owned polymorphic pointers (+0x68, +0x638 guarded by m_unk640==0, +0x650, +0x658, +0x668, +0x680), and 2 polymorphic pointers (+0x670, +0x678) released via virtual slot 5 (+0x28). CProc<CEventControl> deleting-dtor (0x1403bba90) and virtual methods remain outside this TU."
+scope_functions = ["0x1403bb7c0", "0x1403bbb20"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions (546/546 bytes) match 100% exact on attempt 1 with all 15 relocations verified 1-to-1 (both CEventControl vtables, dat_141568168, sub_1402c8d60, __imp_?HeapFree, sub_1403bb9f0, sub_140ab6164=??_M, sub_14006f480=vector<16B>::~vector, ??1CSysMsgListenerList, secondary base and CProc<CEventControl> vtables, Lobby::CProcBase::~CProcBase at 0x1404115c0, __imp__invalid_parameter_noinfo_noreturn, ??1CEventControl). Remaining virtual methods and inner slot fields remain outside this TU."
+behavior = "Lobby event controller destructor: releases +0x670 and +0x678 via virtual slot 5, deletes +0x668, notifies g_141568168 via sub_1402c8d60(0, 0), deletes +0x680, shrinks m_vec70 via swap-with-empty, deletes +0x68/+0x650/+0x658 and (when m_unk640 == 0) +0x638, and tears down m_slots[30], m_vec70, CSysMsgListenerList, secondary base, and Lobby::CProc<CEventControl>."
+elapsed_hours = 0.03
+iterations = 1
+discoveries = ["Claim #414 matched 2/2 functions (546/546 bytes) on attempt 1 with v141: ~CEventControl (486) and ??_GCEventControl (60), with all 15 relocations verified 1-to-1. Elapsed is claim-to-verification wall time, not active labor."]
