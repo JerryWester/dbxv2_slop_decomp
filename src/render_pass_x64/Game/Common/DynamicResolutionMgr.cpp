@@ -30,16 +30,15 @@ void DynamicResolutionMgr::AppendNextLoad(unsigned int load, unsigned int screen
 }
 
 inline void DynamicResolutionMgr::ResetLevel(unsigned int screen, int reset_to_top) {
-    unsigned int& level = m_screens[screen].level;
     if (reset_to_top) {
+        m_screens[screen].level = 0;
         m_screens[screen].previous_level = 0;
-        level = 0;
     } else {
-        level = level < m_params.min_level ? m_params.min_level
-                : level > m_params.max_level ? m_params.max_level
-                : level;
+        m_screens[screen].level = m_screens[screen].level < m_params.min_level ? m_params.min_level
+                                : m_screens[screen].level > m_params.max_level ? m_params.max_level
+                                : m_screens[screen].level;
     }
-    m_screens[screen].level_f = (float)level;
+    m_screens[screen].level_f = (float)m_screens[screen].level;
 }
 
 DynamicResolutionMgr::DynamicResolutionMgr() throw() {
@@ -55,17 +54,7 @@ DynamicResolutionMgr::DynamicResolutionMgr() throw() {
 }
 
 void DynamicResolutionMgr::SetParameters(const Parameters& params) {
-    if (m_params.level_num == params.level_num && m_params.frame_rate == params.frame_rate &&
-        m_params.upper_load_ratio == params.upper_load_ratio && m_params.lower_load_ratio == params.lower_load_ratio &&
-        m_params.max_level_step == params.max_level_step && m_params.level_down_step == params.level_down_step &&
-        m_params.min_level == params.min_level && m_params.max_level == params.max_level) {
-        unsigned int i = 0;
-        const unsigned int* w = params.widths;
-        for (; i < m_params.level_num; ++i, ++w) {
-            if (m_params.widths[i] != *w || m_params.heights[i] != w[LEVEL_NUM_MAX]) break;
-        }
-        if (i >= m_params.level_num) return;
-    }
+    if (m_params == params) return;
 
     m_params = params;
     m_params.level_num = m_params.level_num > 1 ? m_params.level_num : 1;
@@ -83,7 +72,8 @@ void DynamicResolutionMgr::Update(unsigned int screen) {
     Screen& s = m_screens[screen];
     if (!s.update_enable) return;
 
-    float load = GE::Engine::GetInstance()->GetGpuFrameTime() + (float)s.next_load * m_params.appended_load_scale;
+    float load = GE::Engine::GetInstance()->GetGpuFrameTime();
+    load += (float)s.next_load * m_params.appended_load_scale;
     _InterlockedExchange(reinterpret_cast<volatile long*>(&s.next_load), 0);
     float frame_time = 60.0f / m_params.frame_rate;
     float upper_load = frame_time * m_params.upper_load_ratio;
@@ -124,7 +114,7 @@ float DynamicResolutionMgr::calcNextLevelDiff(float load, float upper_load, unsi
         GetResolution(from_width, from_height, level, 1);
         GetResolution(to_width, to_height, next, 1);
         float from_pixels = (float)(from_width * from_height);
-        float scale = (float)(to_height * to_width) / (from_pixels > 1.0f ? from_pixels : 1.0f) * ratio;
+        float scale = (float)(to_width * to_height) / (from_pixels > 1.0f ? from_pixels : 1.0f) * ratio;
         diff = (float)(next - level);
         if (!(scale > 1.0f)) break;
         if (diff > m_params.max_level_step) break;

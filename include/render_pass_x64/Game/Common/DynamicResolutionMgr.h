@@ -2,6 +2,7 @@
 // XG::Game::Common::DynamicResolutionMgr: picks a render resolution level per
 // screen from the measured GPU load. Level 0 is the full resolution; each
 // level above it is smaller.
+#include <algorithm>
 #include <intrin.h>
 #include "XG/Api.h"
 
@@ -27,6 +28,19 @@ public:
         unsigned int min_level;                // 0x338
         unsigned int max_level;                // 0x33c
         float appended_load_scale;             // 0x340 weight of AppendNextLoad units
+
+        bool operator==(const Parameters& other) const {
+            if (level_num != other.level_num || frame_rate != other.frame_rate ||
+                upper_load_ratio != other.upper_load_ratio || lower_load_ratio != other.lower_load_ratio ||
+                max_level_step != other.max_level_step || level_down_step != other.level_down_step ||
+                min_level != other.min_level || max_level != other.max_level) {
+                return false;
+            }
+            for (unsigned int i = 0; i < level_num; ++i) {
+                if (widths[i] != other.widths[i] || heights[i] != other.heights[i]) return false;
+            }
+            return true;
+        }
     };
 
     DynamicResolutionMgr() throw();
@@ -50,8 +64,8 @@ public:
     void GetResolution(unsigned int& width, unsigned int& height, unsigned int level, unsigned int divisor) const {
         if (divisor) {
             unsigned int index = level < m_params.level_num - 1 ? level : m_params.level_num - 1;
-            width = maxOne(m_params.widths[index] / divisor);
-            height = maxOne(m_params.heights[index] / divisor);
+            width = (std::max)(1u, m_params.widths[index] / divisor);
+            height = (std::max)(1u, m_params.heights[index] / divisor);
             width = roundUpEven(width);
             height = roundUpEven(height);
         }
@@ -68,7 +82,6 @@ private:
         int update_enable;            // 0x18
     };
 
-    static unsigned int maxOne(unsigned int value) { return value > 1 ? value : 1; }
     static unsigned int roundUpEven(unsigned int value) { return value & 1 ? value + 1 : value; }
 
     // Pixels of level `to` over pixels of level `from`.
@@ -78,7 +91,7 @@ private:
         GetResolution(from_width, from_height, from, 1);
         GetResolution(to_width, to_height, to, 1);
         float from_pixels = (float)(from_width * from_height);
-        return (float)(to_height * to_width) / (from_pixels > 1.0f ? from_pixels : 1.0f);
+        return (float)(to_width * to_height) / (from_pixels > 1.0f ? from_pixels : 1.0f);
     }
     float calcNextLevelDiff(float load, float upper_load, unsigned int level) const;
 
