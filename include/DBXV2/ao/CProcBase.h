@@ -27,5 +27,29 @@ protected:
     unsigned int m_elapsed_ms;  // +0x44
 };
 
+template <class T>
+class CProc : public CProcBase {
+public:
+    typedef void (T::*ProcFunc)(int);
+
+    CProc() : m_func(nullptr) {}
+    virtual ~CProc() {}
+
+    virtual void Proc(int arg) {
+        if (m_func) {
+            (static_cast<T*>(this)->*m_func)(arg);
+        }
+    }
+
+    void SetProc(ProcFunc func) {
+        m_func = func;
+        ResetCount();
+        ResetTime();
+    }
+
+private:
+    ProcFunc m_func;  // +0x48 (24-byte unknown-inheritance PMF under CRTP)
+};
+
 }  // namespace ao
 }  // namespace XG

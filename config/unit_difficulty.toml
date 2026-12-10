@@ -3026,3 +3026,182 @@ deferred_reason = "#403 resolves full primary table/known override and game-serv
 elapsed_hours = 0.161
 iterations = 0
 discoveries = ["Claim #400 follows released #399 as a necessary independent prerequisite. Ranked generated-only exploration queue_rank537,band2,effort9.13,low covered only86-byte wrapper; expanded to actual constructor132/destructor54 explicitly, not a wrapper fragment. Compared with attempted ready CThreadBase2.03/TtlBtlHudMiniGamePanel6.65/EmLockFreeSync2.18; specific caller evidence justifies prerequisite work. No existing BaseSe source/manifest. Live API race check confirmed only#400; inherited/read-only ABI closure separately expanded and checked.", "The shared existing BaseSe declaration exposes12 slots, actual table0x1410e1a70 has18. Inherited slots1/2 consume a job/context object pointer,3/4 cleanup have no observed explicit arguments,5/6/7 file lifecycle,8 consumes three32-bit integers,11 accepts drawing context,14/16/17 event-record pointers. Own slot16 reads event count+0x10/double+0x28; CSEditItem override17 reads same record+0x48 and updates state+0x1f0/+0x1f4. Service bodies were read-only contract evidence, not implemented under this claim. No placeholders added.", "BaseSe forwards CSEditItem's2/12 arguments: Common::OggyBase constructor0x1402c6f40 immediately saves EDX and sign-extends R8D, uses first for CharacterFileTable and second for its16-byte-record vector. Existing default/no-arg declarations in Common/Menu bases are semantically incomplete despite #383 raw95-byte constructor matching. Initial idea that incoming args were unused was rejected after reviewing the callee; no ignored-argument assertion retained. Correct Menu::OggyBase function definition only in a new owner claim.", "Existing BaseSe/MenuOption vf11(void*) and Menu::OggyBase/QuestBattleTalk vf11(EmDrawContext*) disagree. Quest source currently adds a virtual overload instead of overriding intended slot11, despite raw method matching. Any correction of MenuOption definition requires its own claim. Actual table bindings and call/return widths must be reviewed before full inherited header changes. Constructor body contains no aligned memory operation proving16-byte base alignment; exact complete extent is still unresolved, no speculative alignment/padding fix made.", "No production edits/compiles, iterations0. Original272-byte lifetime scope remains pending, class recovery partial and no completion flag. Measurements cover #400 wall time rather than active labor. Prior3102 exact functions and221 complete source-object dictionaries unchanged. Record/release before implementing different owner prerequisite, then return with concrete new evidence.", "Prerequisite #401 corrects Common/Menu constructor declarations and Menu source to explicitly forward both integer counts; RootMenuBase remains3/3 exact263 bytes with all prior bodies/relocations preserved. This resolves only that constructor contract. Full18-slot declarations, MenuOption slot11 and BaseSe extent/opaque handle contracts remain pending; preserve this #400 measurement separately.", "Prerequisite #402 aligns BaseSe/MenuOption context prototype with existing Menu/Quest EmDrawContext* and enforces Quest override. Original/source own handlers now bind slot11; old extra Quest slot12 removed. All3102 prior code matches and other runtime sections preserved, with the specific Quest table correction audited. This resolves only that signature/derived binding prerequisite, not full18-slot declarations, parent ownership, class extent or handle contracts. Preserve #400 measurements separately.", "#403: BaseSe source now lives in existing Game/Menu/OggyBase TU, including actual event handler. Four reviewed primary tables match actual slot ownership; parent3/3 exact retained plus own destructor54/handler84. Full object size/alignment remains unknown, no shrink/padding/alignment invention. Preserve #400 elapsed_hours0.161/iterations0 as that historical triage; #403 calibration and experiments are on parent TU."]
+[[unit]]
+module = "xgcore"
+name = "Eva/IEmSpriteSystem"
+band = 2
+reason = "Issue #392: xgcore prospective exploration rank 1111 (top non-generated prospective after Eva/IEmSpriteBatch; ready=0, rebuild=0; band 2, effort 10.49). 3/4 functions (30/153 bytes) match 100% exact on attempt 1 with MSVC v140: Instantiate (5), ~IEmSpriteSystem (11), and copy ctor (14). Vector deleting destructor ??_EIEmSpriteSystem@Eva@XG@@MEAAPEAXI@Z (0x18007f0f0, 123B) is blocked solely by #267 (g_heap receiver omission)."
+blockers = ["#267"]
+scope_reviewed = true
+layout_known = true
+scope_notes = "All 4 true IEmSpriteSystem functions reviewed (0x18007ecd0 Instantiate, 0x18007f0e0 protected dtor, 0x18007f0f0 protected vector deleting-dtor, 0x18007f170 copy ctor). Relabeled derived deleting-dtor 0x180081df0 to sub_180081df0 and corrected 0x18007f0f0 from public ??_G to protected ??_E."
+scope_functions = ["0x18007ecd0", "0x18007f0e0", "0x18007f0f0", "0x18007f170"]
+class_recovery = "partial"
+recovery_notes = "3/4 listed functions (30/153 bytes) match 100% exact with verified 1-to-1 relocation identities (sub_18007d7d0, ??_7IEmSpriteSystem@Eva@XG@@6B@). Virtual interface slots beyond protected ~IEmSpriteSystem remain outside this TU."
+behavior = "Abstract sprite-system interface base class: Instantiate tail-calls sub_18007d7d0(name, line, file); protected destructor and copy constructor set ??_7IEmSpriteSystem@Eva@XG@@6B@."
+elapsed_hours = 0.03
+iterations = 1
+deferred_reason = "Land 3/4 exact (30/153 bytes) and release #392; ??_EIEmSpriteSystem (0x18007f0f0) is blocked solely by #267."
+discoveries = ["Claim #392 matched 3/4 functions (30/153 bytes) on attempt 1 with v140: Instantiate (5), ~IEmSpriteSystem (11), copy ctor (14). Relabeled derived deleting-dtor 0x180081df0 to sub_180081df0 and fixed 0x18007f0f0 symbol to ??_E (protected). Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "xgcore"
+name = "Eva/IEmSpriteNode"
+band = 2
+reason = "Issue #404: xgcore prospective exploration rank 1164 (#1 non-generated prospective; last non-generated prospective TU in xgcore; ready=0, rebuild=0; band 2, effort 10.95). 4/5 functions (226/349 bytes) match 100% exact on attempt 1 with MSVC v140: Instantiate(int) (95), Instantiate(const char*) (106), ~IEmSpriteNode (11), and copy ctor (14). Protected vector deleting destructor ??_EIEmSpriteNode@Eva@XG@@MEAAPEAXI@Z (0x18007d120, 123B) is blocked solely by #267 (g_heap receiver omission)."
+blockers = ["#267"]
+scope_reviewed = true
+layout_known = true
+scope_notes = "All 5 IEmSpriteNode functions reviewed (0x18007b8d0 Instantiate by index, 0x18007ce50 Instantiate by name, 0x18007d110 protected dtor, 0x18007d120 protected vector deleting-dtor, 0x18007d1a0 copy ctor). Fixed 0x18007d120 symbol from public ??_G to protected ??_E. Both Instantiate overloads acquire the sprite system via sub_18007d7d0, allocate a node from sys+0x60 via sub_18007cf50, resolve name via FindSpriteNodeIndex (0x18007d080) in the string overload, initialize via sub_18007c820, and call virtual Uninstantiate() (slot 0) on failure."
+scope_functions = ["0x18007b8d0", "0x18007ce50", "0x18007d110", "0x18007d120", "0x18007d1a0"]
+class_recovery = "partial"
+recovery_notes = "4/5 listed functions (226/349 bytes) match 100% exact on attempt 1 with all 9 relocations verified 1-to-1 (sub_18007d7d0, sub_18007cf50, FindSpriteNodeIndex, sub_18007c820, ??_7IEmSpriteNode@Eva@XG@@6B@). Pure-virtual interface slots beyond Uninstantiate() and protected ~IEmSpriteNode() remain outside this TU."
+behavior = "Abstract sprite-node interface base class: provides two static Instantiate factory overloads (by integer node index or by EMS_HEADER node name via FindSpriteNodeIndex) that allocate from the sprite-system node pool, initialize the node, and uninstantiate on failure."
+elapsed_hours = 0.04
+iterations = 1
+deferred_reason = "Land 4/5 exact (226/349 bytes) and release #404; ??_EIEmSpriteNode (0x18007d120) is blocked solely by #267."
+discoveries = ["Claim #404 matched 4/5 functions (226/349 bytes) on attempt 1 with v140: Instantiate(int) (95), Instantiate(const char*) (106), ~IEmSpriteNode (11), copy ctor (14), with all 9 relocations verified 1-to-1 including FindSpriteNodeIndex (0x18007d080). Fixed 0x18007d120 symbol from ??_G (public) to ??_E (protected). Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Sound/Handle"
+band = 3
+reason = "Issue #405: DBXV2 prospective exploration rank 1169 (band 3, effort 13.18, low confidence; ready=0, rebuild=0; skipped Game/Menu/LoginBonus rank 1168 with identical effort while #403 Game/Menu/OggyBase is open). Both functions (~Handle 401B, ??_GHandle 60B; 461/461 bytes) match 100% exact on attempt 2 with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::Sound::Handle functions reviewed (0x140360fe0 dtor, 0x140361180 scalar deleting-dtor). Handle wraps a CRI AtomEx player handle m_player (+0x18), int m_release_time (+0x38), int m_stop_time (+0x40), CriAtomEx3dSourceHn m_3d_source (+0x60), and CriAtomEx3dListenerHn m_3d_listener (+0x68). Other Handle methods (including sub_140361620 and adjacent leaf getters 0x1403611c0/0x1403611d0) remain outside this TU."
+scope_functions = ["0x140360fe0", "0x140361180"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions (461/461 bytes) match 100% exact with all 21 relocations verified 1-to-1 (dat_140fd3888=??_7Handle, sub_140361620, 10 CRI AtomEx C API functions sub_14099587c/5900/5c94/5ff4/6018/6af8/70c0/a370/ab58/baa4, ??1Handle, __imp_?HeapFree@XG@@YAXPEAX@Z). Constructor, playback methods, and opaque fields at +0x08..+0x17, +0x20..+0x37, +0x44..+0x5f remain outside this TU."
+behavior = "CRI AtomEx sound handle destructor: if playing (status not 0/3/4), unpauses and initiates a 500 ms release stop; if a 3D source or 3D listener is attached, stops with 500 ms release, busy-waits until playback stops, detaches and destroys the 3D source, and detaches and tail-destroys the 3D listener."
+elapsed_hours = 0.04
+iterations = 2
+discoveries = ["Claim #405 matched 2/2 functions (461/461 bytes) on attempt 2 with v141: ~Handle (401) and ??_GHandle (60). Declaring the CRI AtomEx C API calls (0x14099587c..0x14099baa4) as extern \"C\" while keeping Handle's C++ helper sub_140361620 with C++ linkage reproduces both the /EHsc noexcept frame and the final tail-call jmp sub_14099ab58 (criAtomEx3dListener_Destroy). Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Lobby/ILobbyCharaManager"
+band = 3
+reason = "Issue #406: DBXV2 prospective exploration rank 1170 (band 3, effort 13.21, low confidence; ready=0, rebuild=0; skipped Game/Menu/LoginBonus rank 1168 while #403 Game/Menu/OggyBase is open). Both functions (~ILobbyCharaManager 403B, ??_GILobbyCharaManager 60B; 463/463 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::Lobby::ILobbyCharaManager functions reviewed (0x1404974b0 dtor, 0x140497910 scalar deleting-dtor). ILobbyCharaManager embeds Utility::CDataManager<ILobbyChara> at +0x08..+0x27 (inlined virtual dtor freeing m_buf20/m_buf18 via XG::HeapFree and zeroing m_unk10), 4 distinct out-of-line container types at +0x28/+0x40/+0x60..+0x14f/+0x3b0..+0x46f/+0x4a0[4]/+0x500, fields m_unk470/m_unk478/m_unk480, and XG::Monitor at +0x520. Virtual methods (vf01..vf15) and CDataManager<ILobbyChara> deleting-dtor (0x140497890) remain outside this TU."
+scope_functions = ["0x1404974b0", "0x140497910"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions (463/463 bytes) match 100% exact on attempt 1 with all 29 relocations verified 1-to-1 (dat_14109e868=??_7ILobbyCharaManager, vf03, __imp_??1Monitor, sub_14003e8b0, sub_140046b10, sub_1400577f0, sub_14006f480, sub_140ab6164=??_M, dat_14109e858=??_7?$CDataManager<ILobbyChara>, __imp_?HeapFree, ??1ILobbyCharaManager). Concrete STL element types of the 4 out-of-line containers and remaining virtual methods remain outside this TU."
+behavior = "Lobby character manager destructor: zeroes m_unk470/m_unk478/m_unk480, calls virtual vf03(), then destroys XG::Monitor, 20 container members (including a 4-element array via eh_vector_destructor_iterator), and the embedded Utility::CDataManager<ILobbyChara>."
+elapsed_hours = 0.04
+iterations = 1
+discoveries = ["Claim #406 matched 2/2 functions (463/463 bytes) on attempt 1 with v141: ~ILobbyCharaManager (403) and ??_GILobbyCharaManager (60), with all 29 relocations verified 1-to-1. Confirmed Utility::CDataManager<ILobbyChara> is embedded at +0x08 with an inline virtual destructor that frees +0x20 and +0x18 via XG::HeapFree. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Common/CharaMaterialController"
+band = 3
+reason = "Issue #407: DBXV2 prospective exploration rank 1173 (band 3, effort 13.31, low confidence; ready=0, rebuild=0; skipped Game/Menu/{LoginBonus,PhotoShop,ShopPopup} ranks 1168/1171/1172 while #403 Game/Menu/OggyBase is open). Both functions (~CharaMaterialController 412B, ??_GCharaMaterialController 60B; 472/472 bytes) match 100% exact on attempt 4 with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::Common::CharaMaterialController functions reviewed (0x140291500 dtor, 0x1402919b0 scalar deleting-dtor). CharaMaterialController holds std::bitset<8> m_bits08 (+0x08), 8 0x28-byte slots m_slots[8] (+0x10..+0x14f, 8-byte aligned, dtor sub_1400ed9f0, reset sub_140291b40), Eva::EmMaterialContainer* m_container150 (+0x150), holder m_holder158 (+0x158, getter sub_140098f00, dtor sub_1402c8e20), void* m_unk168 (+0x168), owned Eva::IEmMaterialCallbackFunctor* m_callback (+0x178), and containers at +0x188 (dtor sub_1402913f0) and +0x198 (dtor sub_14003e8b0). Nested callback subclasses and other controller methods remain outside this TU."
+scope_functions = ["0x140291500", "0x1402919b0"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions (472/472 bytes) match 100% exact with all 19 relocations verified 1-to-1 (dat_140f9d280=??_7CharaMaterialController, sub_140098f00, __imp_?GetSize, __imp_?GetMaterial, __imp_?UnregisterCallback, sub_140291b40, sub_14003e8b0, sub_1402913f0, sub_1402c8e20, sub_1400ed9f0, sub_140ab6164=??_M, sub_140048b80=std::bitset<8>::_Xran, ??1CharaMaterialController, __imp_?HeapFree). Inner fields of CharaMatSlot/CharaMatHolder158 and remaining controller methods remain outside this TU."
+behavior = "Character material controller destructor: unregisters m_callback (callback id 1) from every EmMaterial in m_holder158's container and (if m_unk168 is set) m_container150, deletes and nulls m_callback, resets all 8 slots and clears their bits in m_bits08, and destroys member containers and m_slots[8]."
+elapsed_hours = 0.05
+iterations = 4
+discoveries = ["Claim #407 matched 2/2 functions (472/472 bytes) on attempt 4 with v141: ~CharaMaterialController (412) and ??_GCharaMaterialController (60), with all 19 relocations verified 1-to-1.", "Binding EmMaterial* mat = mc->GetMaterial(i) before calling mat->UnregisterCallback(..., m_callback) prevents MSVC's right-to-left argument evaluation from loading m_callback before GetMaterial; using 32-bit unsigned comparison (index >= 0 && (unsigned)index < 8u) preserves std::bitset<8>::reset's _Xran bounds check (sub_140048b80). Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/Core/MainSystem"
+band = 3
+reason = "Issue #408: DBXV2 prospective exploration rank 1174 (band 3, effort 13.34, low confidence; ready=0, rebuild=0; skipped Game/Menu/{LoginBonus,PhotoShop,ShopPopup} ranks 1168/1171/1172 while #403 Game/Menu/OggyBase is open). Both functions (~MainSystem 414B, ??_GMainSystem 60B; 474/474 bytes) match 100% exact on attempt 3 with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::Battle::Core::MainSystem functions reviewed (0x140152860 dtor, 0x140153580 scalar deleting-dtor). MainSystem multiply inherits a non-virtual listener base (at +0x08, calling sub_140153b80 and sub_140046b10) and XG::Singleton<MainSystem> (placed at +0x00 by MSVC polymorphic-first layout, destroyed before the non-virtual base in reverse declaration order). Holds m_flags24 (+0x24), owned m_owned28 (+0x28, dtor sub_140152a00), XG::Monitor (+0x30), 14-element array m_slots[14] (+0x3978, stride 0x10, dtor sub_1400edaa0), CharacterFileTable (+0x3bd8, dtor 0x1402db6a0), two HeapFree buffers (+0x4a38, +0x4a48), std::map (+0xd118, erase sub_1400e1350), and 12 out-of-line sub-object destructors. Singleton<MainSystem> deleting-dtor (0x140152e30) and remaining MainSystem methods remain outside this TU."
+scope_functions = ["0x140152860", "0x140153580"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions (474/474 bytes) match 100% exact with all 30 relocations verified 1-to-1 (dat_140f7f670=??_7MainSystem, dat_141580ca4, sub_140154140, sub_140152a00, __imp_?HeapFree, __imp_??1Monitor, sub_1400e1350=std::map::erase, ??1CharacterFileTable, sub_140ab6164=??_M, dat_140f7f660=??_7?$Singleton<MainSystem>, dat_1415681c0=Singleton::instance, sub_140153b80, sub_140046b10, all 12 sub-object dtors, ??1MainSystem). Inner sub-object layouts and other MainSystem methods remain outside this TU."
+behavior = "Battle core MainSystem singleton destructor: clears global dat_141580ca4, clears bit 1 of m_flags24, runs sub_140154140(this), deletes and nulls m_owned28, and tears down all embedded battle subsystems, CharacterFileTable, std::map at +0xd118, Monitor, Singleton<MainSystem>, and the listener list base at +0x08."
+elapsed_hours = 0.05
+iterations = 3
+discoveries = ["Claim #408 matched 2/2 functions (474/474 bytes) on attempt 3 with v141: ~MainSystem (414) and ??_GMainSystem (60), with all 30 relocations verified 1-to-1.", "Confirmed MSVC polymorphic-first multiple-inheritance layout: MainSystem : public MainSystemListenerBase, public XG::Singleton<MainSystem> places Singleton at +0x00 and ListenerBase at +0x08 while destroying Singleton first and ListenerBase second. Confirmed +0xd118 is a std::map (calling _Tree::erase(begin(), end()) + HeapFree(_Myhead)). Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Quest/EventTable"
+band = 3
+reason = "Issue #410: DBXV2 prospective exploration rank 1176 (band 3, effort 13.35, low confidence; ready=0, rebuild=0; skipped Game/Menu/* and Game/Battle/TtlBtlHudResult while #403 Game/Menu/OggyBase is open). Both functions (??_GEventTable 60B, ~EventTable 415B; 475/475 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::Quest::EventTable functions reviewed (0x1407f6580 scalar deleting-dtor, 0x1407f79c0 dtor). EventTable holds int m_unk0c (+0x0c), int m_unk10 (+0x10), std::vector<EventTableEntry> m_entries (+0x18..+0x2f, 0xa8-byte element with Finalize sub_1407f70d0 and dtor sub_1407f7050), EventTableSub30 m_unk30 (+0x30, Clear sub_14001f580), std::vector<int> m_vec38 (+0x38..+0x4f), and int m_unk50 (+0x50). Constructor (0x1407f7950) and EventTableEntry inner fields remain outside this TU."
+scope_functions = ["0x1407f6580", "0x1407f79c0"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions (475/475 bytes) match 100% exact on attempt 1 with all 11 relocations verified 1-to-1 (dat_141110d10=??_7EventTable, sub_1407f70d0, sub_1407f7050, sub_14001f580, sub_1407f6340=vector<EventTableEntry>::~vector, __imp_?HeapFree, sub_1400602e0=vector<int>::~vector, __imp__invalid_parameter_noinfo_noreturn, ??1EventTable). EventTableEntry inner fields and constructor remain outside this TU."
+behavior = "Quest event table destructor: calls Finalize() on every 0xa8-byte EventTableEntry, clears m_entries, zeroes m_unk50, calls m_unk30.Clear(), clears m_vec38, resets m_unk0c and m_unk10 to -1, shrinks both vectors via swap-with-empty, and destroys m_vec38 and m_entries."
+elapsed_hours = 0.03
+iterations = 1
+discoveries = ["Claim #410 matched 2/2 functions (475/475 bytes) on attempt 1 with v141: ??_GEventTable (60) and ~EventTable (415), with all 11 relocations verified 1-to-1. Confirmed 0xa8-byte EventTableEntry element stride from magic-multiply 0xc30c30c30c30c30d and shrink-to-fit via std::vector<T>().swap(...) on both m_entries and m_vec38. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Common/System/CFontManager"
+band = 3
+reason = "Issue #411: DBXV2 prospective exploration rank 1178 (band 3, effort 13.42, low confidence; ready=0, rebuild=0; skipped Game/Menu/* and Game/Battle/TtlBtlHudResult while #403 Game/Menu/OggyBase is open). Both functions (~CFontManager 421B, ??_GCFontManager 60B; 481/481 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::Common::System::CFontManager functions reviewed (0x1402e3270 dtor, 0x1402e3420 scalar deleting-dtor). CFontManager inherits FontManager (+0x00, vtable 0x140fc6d68) and holds unsigned int m_ref_count[2] (+0x08..+0x0f), two 3-pointer file handle triples m_files[2] (+0x10..+0x3f), void* m_fonts[2] (+0x40..+0x4f), void* m_common_file (+0x50), void* m_common_font (+0x58), m_unk60 (+0x60), and bool m_common_loaded (+0x68). Constructor, vf01..vf06, and FontManager deleting-dtor (0x1402e3460) remain outside this TU."
+scope_functions = ["0x1402e3270", "0x1402e3420"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions (481/481 bytes) match 100% exact on attempt 1 with all 14 relocations verified 1-to-1 (dat_140fc6dc0=??_7CFontManager, vf03, sub_140790710, Game::Common::ReleaseFile at 0x1402dca50, dat_140fc6d68=??_7FontManager, ??1CFontManager, __imp_?HeapFree). Constructor and remaining virtual methods remain outside this TU."
+behavior = "Font manager destructor: for each of the 2 font slots, loops while vf03(i) is nonzero decrementing its refcount and, upon reaching 0, unregisters the font via sub_140790710()->vf20 (+0x100) and releases its 3 file handles via ReleaseFile (0x1402dca50); whenever no fonts remain loaded (and once unconditionally at exit), clears m_common_loaded and unregisters/releases the common font and file."
+elapsed_hours = 0.03
+iterations = 1
+discoveries = ["Claim #411 matched 2/2 functions (481/481 bytes) on attempt 1 with v141: ~CFontManager (421) and ??_GCFontManager (60), with all 14 relocations verified 1-to-1. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Common/System/CAccount"
+band = 3
+reason = "Issue #412: DBXV2 prospective exploration rank 1179 (band 3, effort 13.51, low confidence; ready=0, rebuild=0; skipped Game/Menu/* and Game/Battle/TtlBtlHudResult while #403 Game/Menu/OggyBase is open). Both functions (~CAccount 429B, ??_GCAccount 60B; 489/489 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::Common::System::CAccount functions reviewed (0x1402d61f0 dtor, 0x1402d6440 scalar deleting-dtor). CAccount multiply inherits Account (+0x00, vtable 0x140fa86b0) and ao::CProc<CAccount> (+0x08..+0x67, inheriting CProcBase + 24-byte unknown-inheritance CRTP PMF m_func at +0x50). Holds m_initialized (+0x68), m_unk6c (+0x6c), m_unk70 (+0x70), m_unk74 (+0x74), 7 owned polymorphic pointers (+0x78, +0x80, +0x88, +0xc0, +0xc8, +0xd8, +0xe8), XG::Monitor (+0x98..+0xbf), file handle m_unkd0 (+0xd0, released via Game::Common::ReleaseFile 0x1402dca50), and m_unkf4/m_unkf8 (+0xf4/+0xf8). CProc<CAccount>/Account deleting-dtors (0x1402d63b0/0x1402d6400) and remaining virtual methods remain outside this TU."
+scope_functions = ["0x1402d61f0", "0x1402d6440"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions (489/489 bytes) match 100% exact on attempt 1 with all 11 relocations verified 1-to-1 (both CAccount vtables 0x140fa8778/0x140fa8828, CProcBase::ResetCount/ResetTime/~CProcBase, Game::Common::ReleaseFile at 0x1402dca50, __imp_??1Monitor, ??_7?$CProc<CAccount> 0x140fa8760, ??_7Account 0x140fa86b0, ??1CAccount, __imp_?HeapFree). Added reusable ao::CProc<T> template to include/DBXV2/ao/CProcBase.h with zero regressions in ao/CProcBase (9/9 exact)."
+behavior = "Game account system controller destructor: if initialized, clears state, resets the CProc<CAccount> state machine (m_func = nullptr, ResetCount, ResetTime), deletes 3 owned sub-objects (+0x78/+0x80/+0x88), and marks uninitialized; then deletes 4 additional owned sub-objects (+0xc8/+0xe8/+0xc0/+0xd8), releases file handle +0xd0 via ReleaseFile, clears +0xf4/+0xf8, and tears down XG::Monitor, ao::CProc<CAccount>, and Account."
+elapsed_hours = 0.03
+iterations = 1
+discoveries = ["Claim #412 matched 2/2 functions (489/489 bytes) on attempt 1 with v141: ~CAccount (429) and ??_GCAccount (60), with all 11 relocations verified 1-to-1. Confirmed ao::CProc<T> uses a 24-byte unknown-inheritance CRTP PMF (matching ao::CThread<T>) and added it to include/DBXV2/ao/CProcBase.h with zero regressions. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Corn/Match/CSession"
+band = 3
+reason = "Issue #413: DBXV2 prospective exploration rank 1185 (band 3, effort 13.98, low confidence; ready=0, rebuild=0; skipped Game/Menu/* and Game/Battle/TtlBtlHudResult while #403 Game/Menu/OggyBase is open). Both functions (~CSession 469B, ??_GCSession 60B; 529/529 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::Corn::Match::CSession functions reviewed (0x14075bda0 dtor, 0x14075c1e0 scalar deleting-dtor). CSession multiply inherits Session (+0x00, vtable 0x1410fe6d0) and ao::CProc<CSession> (+0x08..+0x67, vtable 0x1410fe880). Holds 7 sub-objects (+0x70..+0x1f7, stride 0x38, dtor sub_140764f70), two list containers (+0x230, +0x250), sub-objects at +0x240/+0x268/+0x280, embedded CVoiceChat (+0x2d8..+0x487, containing two CTransBuffer members + sub_140764850), CSocketUDPP2P (+0x488), two sub_140751320 (+0x4c0/+0x528), sub_14075b3b0 (+0x570), two CTransBuffer (+0x668/+0x6c8), CManager* m_manager728 (+0x728), and CSessionSub738 (+0x738, sets +0x748 = 4 in inline dtor). CProc<CSession> deleting-dtor (0x14075c110) and remaining CSession methods remain outside this TU."
+scope_functions = ["0x14075bda0", "0x14075c1e0"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions (529/529 bytes) match 100% exact on attempt 1 with all 35 relocations verified 1-to-1 (both CSession vtables, sub_140761020, CManager::RemoveSession at 0x140758390, CSessionSub738/CVoiceChat/CSessionSub280/CProc<CSession>/Session vtables, CTransBuffer/CSocketUDPP2P/list/sub-object dtors, __imp_?HeapFree, ??1CProcBase, ??1CSession). Remaining CSession methods and inner member layouts remain outside this TU."
+behavior = "Matchmaking session destructor: runs sub_140761020(this), unregisters itself from m_manager728 via CManager::RemoveSession(this), and destroys all embedded matchmaking, voice-chat, P2P socket, and transfer-buffer members followed by ao::CProc<CSession> and Session."
+elapsed_hours = 0.03
+iterations = 1
+discoveries = ["Claim #413 matched 2/2 functions (529/529 bytes) on attempt 1 with v141: ~CSession (469) and ??_GCSession (60), with all 35 relocations verified 1-to-1, directly reusing ao::CProc<T> added in #412. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Lobby/CEventControl"
+band = 3
+reason = "Issue #414: DBXV2 prospective exploration rank 1186 (band 3, effort 14.18, low confidence; ready=0, rebuild=0; skipped Game/Menu/* and Game/Battle/TtlBtlHudResult while #403 Game/Menu/OggyBase is open). Both functions (~CEventControl 486B, ??_GCEventControl 60B; 546/546 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::Lobby::CEventControl functions reviewed (0x1403bb7c0 dtor, 0x1403bbb20 scalar deleting-dtor). CEventControl multiply inherits Lobby::CProc<CEventControl> (+0x00..+0x3f, base Lobby::CProcBase dtor 0x1404115c0) and a secondary base at +0x40..+0x4f (vtable 0x1410837f0). Holds ao::CSysMsgListenerList m_listeners (+0x50..+0x67), std::vector<EventVecElem16> m_vec70 (+0x70..+0x87, 16-byte elements), 30-element EventSlot30 array m_slots[30] (+0x98..+0x637, stride 0x30, dtor sub_1403bb9f0), 6 owned polymorphic pointers (+0x68, +0x638 guarded by m_unk640==0, +0x650, +0x658, +0x668, +0x680), and 2 polymorphic pointers (+0x670, +0x678) released via virtual slot 5 (+0x28). CProc<CEventControl> deleting-dtor (0x1403bba90) and virtual methods remain outside this TU."
+scope_functions = ["0x1403bb7c0", "0x1403bbb20"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions (546/546 bytes) match 100% exact on attempt 1 with all 15 relocations verified 1-to-1 (both CEventControl vtables, dat_141568168, sub_1402c8d60, __imp_?HeapFree, sub_1403bb9f0, sub_140ab6164=??_M, sub_14006f480=vector<16B>::~vector, ??1CSysMsgListenerList, secondary base and CProc<CEventControl> vtables, Lobby::CProcBase::~CProcBase at 0x1404115c0, __imp__invalid_parameter_noinfo_noreturn, ??1CEventControl). Remaining virtual methods and inner slot fields remain outside this TU."
+behavior = "Lobby event controller destructor: releases +0x670 and +0x678 via virtual slot 5, deletes +0x668, notifies g_141568168 via sub_1402c8d60(0, 0), deletes +0x680, shrinks m_vec70 via swap-with-empty, deletes +0x68/+0x650/+0x658 and (when m_unk640 == 0) +0x638, and tears down m_slots[30], m_vec70, CSysMsgListenerList, secondary base, and Lobby::CProc<CEventControl>."
+elapsed_hours = 0.03
+iterations = 1
+discoveries = ["Claim #414 matched 2/2 functions (546/546 bytes) on attempt 1 with v141: ~CEventControl (486) and ??_GCEventControl (60), with all 15 relocations verified 1-to-1. Elapsed is claim-to-verification wall time, not active labor."]

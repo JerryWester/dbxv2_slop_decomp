@@ -1,0 +1,139 @@
+#pragma once
+#include <map>
+#include "XG/Heap.h"
+#include "XG/Monitor.h"
+#include "XG/Singleton.h"
+
+namespace XG {
+namespace Game {
+namespace Battle {
+namespace Core {
+
+struct MainSystemList08 {
+    ~MainSystemList08();  // sub_140046b10 (0x10B)
+    void Clear();         // sub_140153b80
+    unsigned char m_data[0x10];
+};
+
+class MainSystemListenerBase {
+public:
+    ~MainSystemListenerBase() { m_list.Clear(); }
+    MainSystemList08 m_list;  // +0x00 (MainSystem +0x08)
+};
+
+struct MainSystemOwned28 {
+    ~MainSystemOwned28();  // sub_140152a00
+};
+
+struct MainSystemSub58 {
+    ~MainSystemSub58();  // sub_14001f580
+    unsigned char m_data[0x08];
+};
+
+struct MainSystemSub37B8 {
+    ~MainSystemSub37B8();  // sub_140170a10
+    unsigned char m_data[0x08];
+};
+
+struct MainSystemSlot3978 {
+    ~MainSystemSlot3978();  // sub_1400edaa0 (0x10B)
+    unsigned __int64 m_data[2];
+};
+
+struct MainSystemSub3BD8 {
+    ~MainSystemSub3BD8();  // sub_1402db6a0
+    unsigned char m_data[0x08];
+};
+
+struct MainSystemHeapBuf {
+    ~MainSystemHeapBuf() {
+        if (m_ptr) XG::HeapFree(m_ptr);
+    }
+    void* m_ptr;
+};
+
+struct MainSystemSub4B40 {
+    ~MainSystemSub4B40();  // sub_1400bfc10
+    unsigned char m_data[0x08];
+};
+
+struct MainSystemSub4C80 {
+    ~MainSystemSub4C80();  // sub_14017abf0
+    unsigned char m_data[0x08];
+};
+
+struct MainSystemSub4D78 {
+    ~MainSystemSub4D78();  // sub_14014fb40
+    unsigned char m_data[0x08];
+};
+
+struct MainSystemSub4DC8 {
+    ~MainSystemSub4DC8();  // sub_14014bb60
+    unsigned char m_data[0x08];
+};
+
+struct MainSystemSubCBA0 {
+    ~MainSystemSubCBA0();  // sub_1400edbd0
+    unsigned char m_data[0x08];
+};
+
+struct MainSystemSubCBD8 {
+    ~MainSystemSubCBD8();  // sub_140171450
+    unsigned char m_data[0x08];
+};
+
+struct MainSystemSubD5E0 {
+    ~MainSystemSubD5E0();  // sub_1401a09d0
+    unsigned char m_data[0x08];
+};
+
+struct MainSystemSubF3B8 {
+    ~MainSystemSubF3B8();  // sub_14019e500
+    unsigned char m_data[0x08];
+};
+
+class MainSystem : public MainSystemListenerBase, public XG::Singleton<MainSystem> {
+public:
+    virtual ~MainSystem();
+
+    unsigned char m_pad18[0x0c];       // +0x18..+0x23
+    unsigned int m_flags24;            // +0x24
+    MainSystemOwned28* m_owned28;      // +0x28
+    XG::Monitor m_monitor;             // +0x30..+0x57
+    MainSystemSub58 m_sub58;           // +0x58
+    unsigned char m_pad60[0x3758];     // +0x60..+0x37b7
+    MainSystemSub37B8 m_sub37b8;       // +0x37b8
+    unsigned char m_pad37c0[0x1b8];    // +0x37c0..+0x3977
+    MainSystemSlot3978 m_slots[14];    // +0x3978..+0x3a57
+    unsigned char m_pad3a58[0x180];    // +0x3a58..+0x3bd7
+    MainSystemSub3BD8 m_sub3bd8;       // +0x3bd8
+    unsigned char m_pad3be0[0xe58];    // +0x3be0..+0x4a37
+    MainSystemHeapBuf m_buf4a38;       // +0x4a38
+    unsigned char m_pad4a40[0x08];     // +0x4a40
+    MainSystemHeapBuf m_buf4a48;       // +0x4a48
+    unsigned char m_pad4a50[0xf0];     // +0x4a50..+0x4b3f
+    MainSystemSub4B40 m_sub4b40;       // +0x4b40
+    unsigned char m_pad4b48[0x138];    // +0x4b48..+0x4c7f
+    MainSystemSub4C80 m_sub4c80;       // +0x4c80
+    unsigned char m_pad4c88[0xf0];     // +0x4c88..+0x4d77
+    MainSystemSub4D78 m_sub4d78;       // +0x4d78
+    unsigned char m_pad4d80[0x48];     // +0x4d80..+0x4dc7
+    MainSystemSub4DC8 m_sub4dc8;       // +0x4dc8
+    unsigned char m_pad4dd0[0x2168];   // +0x4dd0..+0x6f37
+    MainSystemSub58 m_sub6f38;         // +0x6f38
+    unsigned char m_pad6f40[0x5c60];   // +0x6f40..+0xcb9f
+    MainSystemSubCBA0 m_subcba0;       // +0xcba0
+    unsigned char m_padcba8[0x30];     // +0xcba8..+0xcbd7
+    MainSystemSubCBD8 m_subcbd8;       // +0xcbd8
+    unsigned char m_padcbe0[0x538];    // +0xcbe0..+0xd117
+    std::map<int, int> m_mapd118;              // +0xd118..+0xd127
+    unsigned char m_padd128[0x4b8];    // +0xd128..+0xd5df
+    MainSystemSubD5E0 m_subd5e0;       // +0xd5e0
+    unsigned char m_padd5e8[0x1dd0];   // +0xd5e8..+0xf3b7
+    MainSystemSubF3B8 m_subf3b8;       // +0xf3b8
+};
+
+}  // namespace Core
+}  // namespace Battle
+}  // namespace Game
+}  // namespace XG

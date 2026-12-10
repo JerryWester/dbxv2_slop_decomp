@@ -3261,7 +3261,7 @@
 0x18007d080 0x73 ?FindSpriteNodeIndex@Eva@XG@@YAHPEBUEMS_HEADER@12@PEBD@Z kind=func  # inferred name; #396 bounded name lookup
 0x18007d100 0xb ?SetTranslate@EmSpriteTransform3D@Eva@XG@@QEAAXMM@Z kind=leaf  # exact (export)
 0x18007d110 0xb ??1IEmSpriteNode@Eva@XG@@MEAA@XZ kind=leaf  # exact (export)
-0x18007d120 0x7b ??_GIEmSpriteNode@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
+0x18007d120 0x7b ??_EIEmSpriteNode@Eva@XG@@MEAAPEAXI@Z kind=func  # medium
 0x18007d1a0 0xe ??0IEmSpriteNode@Eva@XG@@QEAA@AEBV012@@Z kind=leaf  # exact (export)
 0x18007d1b0 0x142 sub_18007d1b0 kind=func
 0x18007d300 0x190 sub_18007d300 kind=func
@@ -3291,7 +3291,7 @@
 0x18007ef30 0xc6 sub_18007ef30 kind=func
 0x18007f000 0xd3 sub_18007f000 kind=func
 0x18007f0e0 0xb ??1IEmSpriteSystem@Eva@XG@@MEAA@XZ kind=leaf  # exact (export)
-0x18007f0f0 0x7b ??_GIEmSpriteSystem@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
+0x18007f0f0 0x7b ??_EIEmSpriteSystem@Eva@XG@@MEAAPEAXI@Z kind=func  # medium
 0x18007f170 0xe ??0IEmSpriteSystem@Eva@XG@@QEAA@AEBV012@@Z kind=leaf  # exact (export)
 0x18007f180 0x1f ??0EmSpritePolygon@Eva@XG@@QEAA@XZ kind=func  # exact
 0x18007f1a0 0x161 ?SetDefaultValue@EmSpritePolygon@Eva@XG@@QEAAXXZ kind=func  # exact
@@ -3382,7 +3382,7 @@
 0x180081bfe 0x50 frag_180081bfe kind=frag
 0x180081c4e 0x55 frag_180081c4e kind=frag
 0x180081cb0 0xbf sub_180081cb0 kind=func
-0x180081df0 0x4f ??_GIEmSpriteSystem@Eva@XG@@UEAAPEAXI@Z_180081df0 kind=func  # medium
+0x180081df0 0x4f sub_180081df0 kind=func  # derived deleting dtor
 0x180081e40 0x32 sub_180081e40 kind=func
 0x180081e80 0x1b XG::Eva::IEmSpriteSystem::vf28 kind=func  # guess
 0x180081ea0 0x445 sub_180081ea0 kind=func

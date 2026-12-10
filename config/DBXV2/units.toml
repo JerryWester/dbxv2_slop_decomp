@@ -214,3 +214,48 @@ functions = ["0x14042ccd0", "0x14042cea0", "0x14042cee0"]
 [[unit]]
 name = "XG/IkBoneLeg"
 functions = ["0x14030af30", "0x14030ce50", "0x14030cff0"]
+
+[[unit]]
+name = "Game/Sound/Handle"
+complete = true
+functions = ["0x140360fe0", "0x140361180"]
+
+[[unit]]
+name = "Game/Lobby/ILobbyCharaManager"
+complete = true
+functions = ["0x1404974b0", "0x140497910"]
+
+[[unit]]
+name = "Game/Common/CharaMaterialController"
+complete = true
+functions = ["0x140291500", "0x1402919b0"]
+
+[[unit]]
+name = "Game/Battle/Core/MainSystem"
+complete = true
+functions = ["0x140152860", "0x140153580"]
+
+[[unit]]
+name = "Game/Quest/EventTable"
+complete = true
+functions = ["0x1407f6580", "0x1407f79c0"]
+
+[[unit]]
+name = "Game/Common/System/CFontManager"
+complete = true
+functions = ["0x1402e3270", "0x1402e3420"]
+
+[[unit]]
+name = "Game/Common/System/CAccount"
+complete = true
+functions = ["0x1402d61f0", "0x1402d6440"]
+
+[[unit]]
+name = "Game/Corn/Match/CSession"
+complete = true
+functions = ["0x14075bda0", "0x14075c1e0"]
+
+[[unit]]
+name = "Game/Lobby/CEventControl"
+complete = true
+functions = ["0x1403bb7c0", "0x1403bbb20"]
