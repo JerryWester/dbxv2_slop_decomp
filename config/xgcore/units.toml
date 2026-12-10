@@ -531,3 +531,8 @@ functions = [
   "0x18000fee0", "0x1800d07e0", "0x1800d0810", "0x1800d0840",
   "0x1800d4a60", "0x1800d4a90", "0x1800d4ac0", "0x1800d4af0",
 ]
+
+[[unit]]
+name = "XG/Event"
+complete = true
+functions = ["0x1800954d0", "0x1800d68a0", "0x1800d68c0"]
