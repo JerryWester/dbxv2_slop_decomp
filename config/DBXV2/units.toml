@@ -161,3 +161,8 @@ functions = ["0x1404a2200", "0x1400bd300", "0x1400bd2c0", "0x14001f580", "0x1400
 name = "XG/IkCharacter"
 complete = false
 functions = ["0x14029f530", "0x14029f610", "0x14030d700", "0x14030d990", "0x14030da70", "0x14030db70", "0x14030dc20", "0x14030dc80", "0x14030dd10"]
+
+[[unit]]
+name = "XG/IkBone"
+complete = false
+functions = ["0x14030b350", "0x14030aea0", "0x14030cce0", "0x14030cd90", "0x14030c750", "0x14030ca20", "0x14030c580", "0x14030d190"]

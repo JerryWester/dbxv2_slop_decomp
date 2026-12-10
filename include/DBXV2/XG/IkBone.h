@@ -1,0 +1,75 @@
+#pragma once
+#include "Eva/EmMath.h"
+
+namespace XG {
+namespace Eva { class Skeleton; }
+
+class IkBoneLayoutFixer {
+public:
+    virtual ~IkBoneLayoutFixer() {}
+};
+
+// GUESS: field/method names and opaque query-context type. RTTI establishes
+// the base and the two virtual slots; actual arm/leg construction establishes
+// the common initialized prefix. Padding/unknown storage is not an API recovery.
+class IkBone : public IkBoneLayoutFixer {
+public:
+    IkBone() {
+        m_kind = m_root_node = m_middle_node = m_end_node = -1;
+        m_offset = 0.0f;
+        m_height = 0.0f;
+        m_cached = 0;
+        m_cast_up = 0.5f;
+        m_cast_down = 0.5f;
+        m_step_limit = 0.2f;
+        m_axis = Eva::EmMathConst::vX;
+        m_target_mode = 0;
+        m_target = Eva::EmMathConst::vZero;
+        m_weight = 1.0f;
+    }
+
+    virtual float vf01(void* context, unsigned int mode, unsigned int lower,
+                       unsigned int upper, const Eva::Skeleton* skeleton,
+                       const Eva::EmMatrix& matrix, unsigned int* hit, float weight);
+    virtual void vf02(void* context, unsigned int mode, unsigned int lower,
+                      unsigned int upper, const Eva::Skeleton* skeleton,
+                      const Eva::EmMatrix& matrix, Eva::EmVector& target,
+                      unsigned int* hit, float weight);
+
+private:
+    void BuildTarget(const Eva::Skeleton* skeleton, const Eva::EmMatrix& matrix,
+                     Eva::EmVector& target, float weight);
+    float ResolveHeight(void* context, unsigned int mode, unsigned int lower,
+                        unsigned int upper, const Eva::EmVector& target,
+                        unsigned int* hit, const Eva::EmVector* second, float second_offset);
+    void FixTarget(const Eva::Skeleton* skeleton, const Eva::EmMatrix& matrix,
+                   Eva::EmVector& target);
+    // The game query adapter requires external Havok declaration contracts.
+    // Its body remains unresolved; this declaration records the observed call ABI.
+    int CastRay(void* context, const Eva::EmVector& start, const Eva::EmVector& end,
+                float fraction, unsigned int mode, Eva::EmVector& hit);
+
+    int m_kind;                       // +0x08
+    int m_root_node;                  // +0x0c
+    int m_middle_node;                // +0x10
+    int m_end_node;                   // +0x14
+    float m_offset;                   // +0x18
+    float m_cast_up;                  // +0x1c
+    float m_cast_down;                // +0x20
+    float m_step_limit;               // +0x24
+    float m_height;                   // +0x28
+    unsigned int m_cached;            // +0x2c
+    Eva::EmVector m_axis;             // +0x30
+    unsigned char m_unknown40[0x10];
+    int m_target_mode;       // +0x50
+    Eva::EmVector m_target;           // +0x60
+    float m_weight;                   // +0x70
+
+    friend class IkBoneArm;
+};
+
+class IkBoneArm : public IkBone {
+public:
+    IkBoneArm();
+};
+}  // namespace XG
