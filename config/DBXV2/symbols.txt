@@ -27233,7 +27233,7 @@
 0x1405ef560 0x1d sub_1405ef560 kind=func
 0x1405ef57d 0x5e frag_1405ef57d kind=frag
 0x1405ef5db 0xbd frag_1405ef5db kind=frag
-0x1405ef6a0 0x177 XG::Game::Menu::ShopPopup::ShopPopup_ctor_or_dtor_1 kind=func  # guess
+0x1405ef6a0 0x177 ??0ShopPopup@Menu@Game@XG@@QEAA@PEAULoginBonusTextState@123@@Z kind=func  # guess
 0x1405ef820 0x28 sub_1405ef820 kind=func
 0x1405ef850 0x193 ??1ShopPopup@Menu@Game@XG@@UEAA@XZ kind=func  # medium
 0x1405ef9f0 0x3c ??_GShopPopup@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
@@ -27249,8 +27249,8 @@
 0x1405efe30 0x2c sub_1405efe30 kind=func
 0x1405efe60 0x71 shared_vfunc_1405EFE60 kind=func  # guess
 0x1405efee0 0x3d shared_vfunc_1405EFEE0 kind=func  # guess
-0x1405eff20 0xa1 XG::Game::Menu::ShopPopup::vf19 kind=func  # guess
-0x1405effd0 0x70 XG::Game::Menu::ShopPopup::vf20 kind=func  # guess
+0x1405eff20 0xa1 ?vf19@ShopPopup@Menu@Game@XG@@UEAAPEB_WHH@Z kind=func  # guess
+0x1405effd0 0x70 ?vf20@ShopPopup@Menu@Game@XG@@UEAAHHHH@Z kind=func  # guess
 0x1405f0040 0x1ee sub_1405f0040 kind=func
 0x1405f0230 0x24f sub_1405f0230 kind=func
 0x1405f0480 0xd6 sub_1405f0480 kind=func

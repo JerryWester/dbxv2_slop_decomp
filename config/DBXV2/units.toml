@@ -405,3 +405,8 @@ functions = ["0x1407ae8a0", "0x1407aea20", "0x1407aebc0"]
 name = "Game/Menu/CSEditItem"
 complete = true
 functions = ["0x140502aa0", "0x140502cc0", "0x140502e60"]
+
+[[unit]]
+name = "Game/Menu/ShopPopup"
+complete = true
+functions = ["0x1405ef6a0", "0x1405ef850", "0x1405ef9f0"]
