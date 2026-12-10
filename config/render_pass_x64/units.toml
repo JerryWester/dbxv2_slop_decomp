@@ -221,3 +221,8 @@ functions = [
 name = "Game/Common/SceneMaskStencilResetMCbFunctor"
 complete = true
 functions = ["0x1800242d0"]
+
+[[unit]]
+name = "Game/Common/PB_LISPSM/StLV"
+complete = true
+functions = ["0x180017920", "0x18001b140", "0x18001b160", "0x18001b180", "0x18001bdd0", "0x18001be10", "0x180020430"]
