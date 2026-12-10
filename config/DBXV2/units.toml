@@ -151,3 +151,8 @@ functions = ["0x1402ca5a0", "0x1402ca880"]
 name = "Game/Battle/PhotoModeSwitcher"
 complete = true
 functions = ["0x14079d820", "0x14079d950"]
+
+[[unit]]
+name = "Game/Lobby/ICharaState"
+complete = true
+functions = ["0x1404a2200", "0x1400bd300", "0x1400bd2c0", "0x14001f580", "0x1400bd2f0", "0x1400ba9f0", "0x14001f590"]

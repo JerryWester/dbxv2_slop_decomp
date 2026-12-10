@@ -157,8 +157,8 @@
 0x14001f550 0x9 sub_14001f550 kind=leaf
 0x14001f560 0xa sub_14001f560 kind=leaf
 0x14001f570 0xf sub_14001f570 kind=leaf
-0x14001f580 0x3 nullsub_14001F580 kind=leaf  # guess
-0x14001f590 0x16 ret_0_14001F590 kind=leaf  # guess
+0x14001f580 0x3 ?vf04@ICharaState@Lobby@Game@XG@@UEAAXM@Z kind=leaf # inferred ICharaState slot; shared/folded aliases possible
+0x14001f590 0x3 ?vf03@CharaStateNull@Lobby@Game@XG@@UEAAHM@Z kind=leaf # inferred null-state slot; folded constant-zero aliases
 0x14001f5b0 0x8f ??_GSSLSocketWrapper@obd@siliconstudio@@UEAAPEAXI@Z kind=func  # medium
 0x14001f640 0x84 siliconstudio::obd::SSLSocketWrapper::vf01 kind=func  # guess
 0x14001f6d0 0xd4 siliconstudio::obd::SSLSocketWrapper::vf03 kind=func  # guess
@@ -3165,6 +3165,7 @@
 0x1400ba910 0x46 ??_GBlackHoleMob@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1400ba960 0x7c sub_1400ba960 kind=leaf
 0x1400ba9e0 0x14 sub_1400ba9e0 kind=leaf
+0x1400ba9f0 0x4 ?vf06@ICharaState@Lobby@Game@XG@@UEAAMXZ kind=leaf # inferred ICharaState slot; shared/folded aliases possible
 0x1400baa00 0x2d sub_1400baa00 kind=func
 0x1400baa30 0x2d sub_1400baa30 kind=func
 0x1400baa60 0x2d sub_1400baa60 kind=func
@@ -3239,6 +3240,9 @@
 0x1400bcf20 0x8b XG::Game::Battle::IMobState::IMobState_ctor_or_dtor_1 kind=func  # guess
 0x1400bcfc0 0x31 ??_GIMobState@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1400bd000 0x2b7 sub_1400bd000 kind=func
+0x1400bd2c0 0x8 ?vf02@ICharaState@Lobby@Game@XG@@UEAAXXZ kind=leaf # inferred ICharaState slot; shared/folded aliases possible
+0x1400bd2f0 0x9 ?vf05@ICharaState@Lobby@Game@XG@@UEAAMXZ kind=leaf # inferred ICharaState slot; shared/folded aliases possible
+0x1400bd300 0x9 ?vf01@ICharaState@Lobby@Game@XG@@UEAAXXZ kind=leaf # inferred ICharaState slot; shared/folded aliases possible
 0x1400bd310 0x30 shared_vfunc_1400BD310 kind=func  # guess
 0x1400bd340 0xb1 XG::Game::Battle::CellMaxStateBoostDash::vf03 kind=func  # guess
 0x1400bd400 0x64 XG::Game::Battle::CellMaxStateDown::vf01 kind=func  # guess
