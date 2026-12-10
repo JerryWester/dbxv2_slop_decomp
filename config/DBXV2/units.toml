@@ -264,3 +264,8 @@ functions = ["0x1403bb7c0", "0x1403bbb20"]
 name = "Game/System/UserLog/Detail/RichPresenceServer"
 complete = true
 functions = ["0x14086b920", "0x14086ba50", "0x14086ba70"]
+
+[[unit]]
+name = "Game/Event/EditCharacter"
+complete = true
+functions = ["0x1403977d0", "0x1403979f0"]
