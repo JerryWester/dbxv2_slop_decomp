@@ -400,3 +400,8 @@ functions = ["0x1402a8f90", "0x1402a90c0"]
 name = "Game/Menu/PhotoShop"
 complete = true
 functions = ["0x1407ae8a0", "0x1407aea20", "0x1407aebc0"]
+
+[[unit]]
+name = "Game/Menu/CSEditItem"
+complete = true
+functions = ["0x140502aa0", "0x140502cc0", "0x140502e60"]
