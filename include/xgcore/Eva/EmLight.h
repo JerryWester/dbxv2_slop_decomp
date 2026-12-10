@@ -77,6 +77,19 @@ public:
     EmLight* m_next;               // 0x70
 };
 
+// Retain canonical exports while allowing ordinary pair-setter inlining in xgcore.
+#ifdef XGCORE_EXPORTS
+inline void EmLight::SetAttenuationRange(float start, float end) {
+    m_attenuation_start = start;
+    m_attenuation_end = end;
+}
+
+inline void EmLight::SetConeAngle(float inner, float outer) {
+    m_inner_cone_angle = inner;
+    m_outer_cone_angle = outer;
+}
+#endif
+
 struct EmLightSystemDesc {
     int assigned_lights;
     int virtual_lights;

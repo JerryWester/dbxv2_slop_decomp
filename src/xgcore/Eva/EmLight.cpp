@@ -109,15 +109,7 @@ int EmLight::CalcLuminance(const EmLightTarget& target, float& intensity, float&
     return 1;
 }
 
-void EmLight::SetConeAngle(float inner, float outer) {
-    m_inner_cone_angle = inner;
-    m_outer_cone_angle = outer;
-}
 
-void EmLight::SetAttenuationRange(float start, float end) {
-    m_attenuation_start = start;
-    m_attenuation_end = end;
-}
 
 void EmLight::SetDiffuseColor(const EmColor& color) { m_diffuse = color; }
 void EmLight::SetPosition(const EmVector& position) { m_position = position; }
