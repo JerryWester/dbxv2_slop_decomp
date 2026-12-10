@@ -35810,7 +35810,7 @@
 0x1407b3d60 0x4a XG::Game::Quest::QuestDBObject::vf04 kind=func  # guess
 0x1407b3db0 0xc7 sub_1407b3db0 kind=func
 0x1407b3e80 0xbf sub_1407b3e80 kind=func
-0x1407b3f40 0x90 XG::Game::Quest::QuestAutoTalk::QuestAutoTalk_ctor_or_dtor_1 kind=func  # guess
+0x1407b3f40 0x90 ??0QuestAutoTalk@Quest@Game@XG@@QEAA@XZ kind=func  # exact
 0x1407b3fd0 0x18 sub_1407b3fd0 kind=func
 0x1407b3ff0 0x156 ??1QuestAutoTalk@Quest@Game@XG@@UEAA@XZ kind=func  # medium
 0x1407b4150 0x3c ??_GQuestAutoTalk@Quest@Game@XG@@UEAAPEAXI@Z kind=func  # medium

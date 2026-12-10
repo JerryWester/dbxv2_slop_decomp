@@ -2745,3 +2745,19 @@ behavior = "Menu UI base class: ctor initializes Common::OggyBase, sets m_unk1b0
 elapsed_hours = 0.04
 iterations = 1
 discoveries = ["Claim #383 matched 3/3 functions (263/263 bytes) on attempt 1 with v141: OggyBase() (95), ~OggyBase() (108), and ??_GOggyBase (60). Added explicit CharacterFileTable(int) overload declaration to include/DBXV2/Game/Battle/CharacterFileTable.h (zero regressions). Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Quest/QuestAutoTalk"
+band = 3
+reason = "Issue #384: DBXV2 prospective exploration rank 1 (non-generated; ready=0; band 3, effort 12.49). All 3 functions (ctor, dtor, deleting-dtor; 546/546 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All 3 listed XG::Game::Quest::QuestAutoTalk functions reviewed (0x1407b3f40 ctor, 0x1407b3ff0 dtor, 0x1407b4150 deleting-dtor). QuestAutoTalk is 0x88 bytes: vptr (+0x00), std::vector<Entry52> m_vec08 (+0x08..+0x1f, 0x34-byte element), std::vector<Entry20> m_vec20 (+0x20..+0x37, 0x14-byte element), 4 member-function state pointers m_funcs[4] (+0x38..+0x57 -> 0x1407b47a0, 0x1407b4bc0, 0x1407b4fd0, 0x1407b47b0), int m_unk58=-1 (+0x58), and XG::Monitor m_monitor(0) (+0x60..+0x87)."
+scope_functions = ["0x1407b3f40", "0x1407b3ff0", "0x1407b4150"]
+class_recovery = "partial"
+recovery_notes = "3/3 listed functions (546/546 bytes) match 100% exact on attempt 1 with verified 1-to-1 relocation identities (dat_1411093a8=??_7QuestAutoTalk, sub_1407b3db0=vector<Entry52>(30), sub_1407b3e80=vector<Entry20>(30), __imp_??0Monitor/__imp_??1Monitor, loc_1407b47a0/4bc0/4fd0/47b0, sub_140819910, __imp_?HeapFree, __imp__invalid_parameter_noinfo_noreturn, sub_140390da0=vector<Entry20>::_Tidy, sub_1407b4720=vector<Entry52>::_Tidy). Inner fields of Entry52 (0x34B) and Entry20 (0x14B) and the 4 state-handler method bodies remain outside this TU."
+behavior = "Quest auto-talk state machine: ctor reserves/sizes m_vec08(30) and m_vec20(30), sets m_unk58=-1, initializes Monitor(0), and registers 4 state-handler member function pointers; dtor clears m_vec20, calls sub_140819910(), shrinks both vectors via swap-with-empty idiom, and destroys Monitor and both vectors."
+elapsed_hours = 0.04
+iterations = 1
+discoveries = ["Claim #384 matched 3/3 functions (546/546 bytes) on attempt 1 with v141: QuestAutoTalk() (144), ~QuestAutoTalk() (342), and ??_GQuestAutoTalk (60). Identifying the two vector element sizes (0x34 and 0x14 bytes) from _Deallocate's magic-multiplier division and the std::vector<T>().swap(v) idiom matched the entire 342-byte destructor on the first build. Elapsed is claim-to-verification wall time, not active labor."]
