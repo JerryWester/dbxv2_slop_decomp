@@ -301,6 +301,17 @@ XGCORE_API ErrorCode CreateConstantBuffer(const ConstantBufferCreationDesc& desc
                                           const char* name);
 class XGCORE_API GenericBuffer : public Resource {
 public:
+    GenericBuffer();
+    virtual ~GenericBuffer();
+
+    ErrorCode Create(const GenericBufferCreationDesc& desc);
+    ErrorCode Map(void** data, unsigned int flags);
+    void Unmap();
+
+    virtual void* GetPlatformResource() override;
+    virtual unsigned int QuerySize() const override;
+    virtual void ReleaseResource() override;
+
     BufferDesc* m_desc;  // 0x28
 };
 
