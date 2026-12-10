@@ -3550,3 +3550,19 @@ behavior = "Battle Mob destructor: invokes vf15 (0x1400c7ac0) then destroys all 
 elapsed_hours = 0.04
 iterations = 1
 discoveries = ["Claim #436 matched 2/2 functions (525/525 bytes) on attempt 1 with v141: ~Mob (465) and ??_GMob (60), with all 35 relocations verified 1-to-1. Relabeled mislabeled 0x1400c6120 (3-arg method) from ??_GMob_1400c6120 to sub_1400c6120. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/HudCockpit"
+band = 4
+reason = "Issue #437: DBXV2 prospective exploration rank 1215 (band 4, effort 22.08, low confidence; skipping Game/Menu/*, TtlBtlHudResult, TtlLoadVsCore, and Game/Common/OggyBase pending #423). Both functions (~HudCockpit 1160B, ??_GHudCockpit 60B; 1220/1220 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::Battle::HudCockpit functions reviewed (0x1401b3b00 dtor, 0x1401b4090 scalar deleting-dtor). Inherits IHudCockpitBase (+0x00, vtable 0x140f63998), own vtable 0x140f861e8, holds CharacterFileTable (+0x00008) and 71 embedded HUD widget/array sub-objects through +0x27ce0 (total ~0x27d00 bytes, including 9 array members destroyed via eh_vector_destructor_iterator). Updated IFramework::vf03(void* listener) signature in include/xgcore/Afx/IFramework.h based on direct call-site evidence (0 regressions across xgcore/render_pass_x64/DBXV2). Finalize (sub_1401bb160) and remaining HUD methods remain outside this TU."
+scope_functions = ["0x1401b3b00", "0x1401b4090"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions (1220/1220 bytes) match 100% exact on attempt 1 with all 87 relocations (74 unique symbol pairs) verified 1-to-1 (Finalize sub_1401bb160, IFramework::GetInstance + vf03, CharacterFileTable dtor, 68 HUD sub-object dtors, 9x eh_vector_destructor_iterator, vtables 0x140f861e8/0x140f63998, HeapFree). Remaining HUD methods and inner widget layouts remain outside this TU."
+behavior = "Battle HUD cockpit destructor: calls Finalize (sub_1401bb160), unregisters itself from XG::Afx::IFramework::GetInstance() via virtual slot 3, then destroys all 72 embedded HUD sub-objects/arrays in reverse order down to CharacterFileTable (+0x00008) and restores base vtable 0x140f63998."
+elapsed_hours = 0.04
+iterations = 1
+discoveries = ["Claim #437 matched 2/2 functions (1220/1220 bytes) on attempt 1 with v141: ~HudCockpit (1160) and ??_GHudCockpit (60), with all 87 relocations verified 1-to-1. Updated IFramework::vf03(void* listener) in include/xgcore/Afx/IFramework.h with zero regressions. Elapsed is claim-to-verification wall time, not active labor."]
