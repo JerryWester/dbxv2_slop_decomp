@@ -3448,3 +3448,21 @@ behavior = "Lobby pet character destructor: calls 4 part-release helpers with ar
 elapsed_hours = 0.04
 iterations = 2
 discoveries = ["Claim #431 matched 2/2 functions (791/791 bytes) in 2 compiles with v141: ~CharaPet (731) and ??_GCharaPet (60), with all 33 relocations verified 1-to-1. Attempt 1 hit 99.45% (1-branch diff: m_idx24 = -1 is outside the if block); attempt 2 hit 100.00%. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "XG/HavokWorld"
+band = 3
+reason = "Issue #432: DBXV2 prospective exploration rank 1199 (band 3, effort 17.08, low confidence; skipping Game/Menu/* and TtlBtlHudResult pending #423, PhotoArtEvent claimed in #428). Scope triage confirms XG::HavokWorld inherits Havok hknpWorld (0xa50 bytes; total sizeof 0xb90) and uses hkReferencedObject/hkMemoryRouter TLS custom operator delete and Havok visual debugger/world shutdown APIs. Blocked on external Havok SDK declarations (same prerequisite family as #360 and #364)."
+scope_reviewed = false
+layout_known = false
+scope_notes = "Reviewed 0x140302110 (~HavokWorld, 707B) and 0x140302980 (??_GHavokWorld, 139B). Inherits hknpWorld (tail-calls ??1hknpWorld@@UEAA@XZ at 0x140c7f850; first derived member is XG::Monitor at +0xa50, followed by sub-objects/vectors at +0xab8/+0xac8/+0xaf8/+0xb08, heap pointer +0xb30, XG::Monitor +0xb40, std::deque<void*> +0xb68; total sizeof 0xb90). Deleting destructor uses Havok hkReferencedObject::operator delete via TlsGetValue(dat_1418873e4)->m_heap->blockFree with m_memSizeAndFlags (+0x08). Destructor also invokes Havok middleware shutdown calls (0x140ad98d0, 0x140ad3680). Middleware bodies were not disassembled."
+scope_functions = ["0x140302110", "0x140302980"]
+blockers = ["Obtain compatible external Havok public/SDK declarations for hknpWorld, hkReferencedObject (including custom operator delete / m_memSizeAndFlags / hkMemoryRouter TLS), and Havok visual debugger/shutdown types (same prerequisite family as #360 and #364). Do not decompile or recreate Havok middleware implementations."]
+class_recovery = "partial"
+recovery_notes = "Scope triage only (0/2 functions implemented, 0 compiles). Established hknpWorld base (0xa50B), total sizeof 0xb90, derived member layout (+0xa50..+0xb90), and Havok TLS allocator/VDB shutdown dependencies."
+behavior = "Observed reference behavior only: calls sub_1403085b0, frees +0xb30 and elements of std::deque at +0xb68, locks +0xa50 Monitor while decrementing global Havok VDB refcount and tearing down Havok VDB/world singletons, unlocks Monitor, destroys deque, +0xb40 Monitor, vectors/sub-objects, +0xa50 Monitor, and tail-calls ~hknpWorld."
+elapsed_hours = 0.03
+iterations = 0
+deferred_reason = "Release #432 on triage: blocked on external Havok SDK declarations (hknpWorld, hkReferencedObject operator delete, hkMemoryRouter TLS). Revisit only when compatible Havok public declarations are available."
+discoveries = ["Claim #432 read-only triage (0 compiles): confirmed XG::HavokWorld derives from hknpWorld (0xa50B, total 0xb90B) with custom Havok TLS operator delete in ??_GHavokWorld. Recorded blocker alongside #360/#364 without touching middleware."]
