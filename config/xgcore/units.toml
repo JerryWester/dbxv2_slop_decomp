@@ -742,3 +742,9 @@ name = "GE/Engine"
 functions = [
     "0x1800959b0", "0x1800959c0", "0x1800959d0", "0x1800e7830",
 ]
+
+[[unit]]
+name = "GE/ComputeShader"
+functions = [
+    "0x1801023e0", "0x180102460", "0x180102570", "0x1801025f0",
+]

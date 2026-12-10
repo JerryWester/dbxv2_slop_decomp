@@ -295,7 +295,27 @@ public:
 #endif
 };
 class XGCORE_API PixelShader : public Resource {};
-class XGCORE_API ComputeShader : public Resource {};
+class XGCORE_API ComputeShader : public Resource {
+public:
+    ComputeShader();
+    virtual ~ComputeShader();
+
+    ErrorCode Create(void* data, unsigned int size);
+    virtual void* GetResource() override;
+    virtual void ReleaseResource() override;
+
+#ifdef XGCORE_EXPORTS
+    struct PlatformShader {
+        unsigned char unk00[0x10];
+        void* d3d_shader;  // 0x10  ID3D11ComputeShader*
+    };
+    struct Impl {
+        PlatformShader* shader;  // 0x00
+        Impl() : shader(nullptr) {}
+    };
+    Impl* m_impl;  // 0x28
+#endif
+};
 XGCORE_API ErrorCode CreateVertexShader(void* data, unsigned int size, VertexShader** shader, const char* name);
 XGCORE_API ErrorCode CreatePixelShader(void* data, unsigned int size, PixelShader** shader, const char* name);
 XGCORE_API ErrorCode CreateComputeShader(void* data, unsigned int size, ComputeShader** shader, const char* name);

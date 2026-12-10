@@ -2518,3 +2518,21 @@ elapsed_hours = 0.03
 iterations = 1
 deferred_reason = "Land 3/4 exact (33/156 bytes) and release #370. Remaining vector deleting destructor depends on #267 (XG::g_heap.Free dropped-this ABI)."
 discoveries = ["Claim #370 matched 3/4 functions (33/156 bytes) on attempt 1 with v140: ~Engine (11), Engine (14), and GetInstance (8). Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "xgcore"
+name = "GE/ComputeShader"
+band = 2
+reason = "Issue #371: xgcore prospective exploration candidate (band 2, effort 10.68, 4 functions, 321 bytes), paired with GE/VertexShader (#369). 1/4 functions (32/321 bytes) matches 100% exact on attempt 1 with v140: Create (32). Ctor, dtor, and ReleaseResource all depend on #267 (XG::g_heap.Alloc/Free dropped-this ABI)."
+blockers = ["#267"]
+scope_reviewed = true
+layout_known = true
+scope_notes = "All 4 XG::GE::ComputeShader functions reviewed (0x1801023e0 ~ComputeShader, 0x180102460 ReleaseResource, 0x180102570 ComputeShader, 0x1801025f0 Create). ComputeShader inherits Resource (type 0xe) and is 0x30 bytes: Resource base (+0x00..+0x27) and ComputeShader::Impl* m_impl (+0x28, 8-byte wrapper holding PlatformShader*, which holds ID3D11ComputeShader* at +0x10). Note GetResource is ICF-folded with VertexShader::GetResource (0x180102450), and vtable is ICF-folded with ??_7VertexShader."
+scope_functions = ["0x1801023e0", "0x180102460", "0x180102570", "0x1801025f0"]
+class_recovery = "reviewed"
+recovery_notes = "1/4 listed functions (32/321 bytes) matches 100% exact with verified relocation target (sub_180102290): Create (32). Ctor (119), dtor (71), and ReleaseResource (99) are functionally reconstructed and blocked by #267 (g_heap.Alloc/Free rcx omission). Full class layout (0x30 bytes) and vtable are recovered."
+behavior = "D3D11 compute shader resource: ctor initializes Resource(14) and allocates 8-byte Impl; Create resets shader to null and delegates to sub_180102290(data, size, &m_impl->shader); ReleaseResource releases ID3D11ComputeShader* at +0x10 and deletes the PlatformShader wrapper; dtor deletes m_impl."
+elapsed_hours = 0.03
+iterations = 1
+deferred_reason = "Land 1/4 exact (32/321 bytes) and release #371. Remaining 3 functions (ctor, dtor, ReleaseResource) depend on #267 (XG::g_heap.Alloc/Free dropped-this ABI)."
+discoveries = ["Claim #371 matched 1/4 functions (32/321 bytes) on attempt 1 with v140: Create (32). Elapsed is claim-to-verification wall time, not active labor."]
