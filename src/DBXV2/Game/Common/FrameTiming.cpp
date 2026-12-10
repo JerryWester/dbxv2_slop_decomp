@@ -2,7 +2,8 @@
 #include "xgcore/Afx/IFramework.h"
 
 #include <cmath>
-#include <cstring>
+#include <numeric>
+#include <vector>
 
 namespace XG {
 namespace Game {
@@ -26,8 +27,6 @@ float g_measured_frame_rate;
 namespace {
 
 constexpr int sample_count = 25;
-constexpr float measured_delta_minimum = 1.0e-7f;
-constexpr float measured_rate_default = 150.0f;
 constexpr int fixed_point_scale = 65536;
 float frame_delta_samples[sample_count];
 int frame_delta_sample_index;
@@ -35,23 +34,7 @@ int frame_delta_sample_index;
 __forceinline float scaledFrameDelta() {
     if (Afx::IFramework::GetInstance()->vf15())
         return 0.0f;
-    return g_frame_delta_scale * g_nominal_frame_delta;
-}
-
-// Sum the four SIMD lanes in the same order as the frame-delta filter.
-float averageFrameDelta(float sample) {
-    frame_delta_samples[frame_delta_sample_index] = sample;
-    frame_delta_sample_index = (frame_delta_sample_index + 1) % sample_count;
-    __m128 even = _mm_setzero_ps();
-    __m128 odd = _mm_setzero_ps();
-    for (int i = 0; i < sample_count - 1; i += 8) {
-        even = _mm_add_ps(even, _mm_loadu_ps(frame_delta_samples + i));
-        odd = _mm_add_ps(odd, _mm_loadu_ps(frame_delta_samples + i + 4));
-    }
-    const auto partial = _mm_add_ps(even, odd);
-    const auto pairs = _mm_add_ps(_mm_movehl_ps(partial, partial), partial);
-    const auto total = _mm_add_ss(pairs, _mm_shuffle_ps(pairs, pairs, 0xf5));
-    return (_mm_cvtss_f32(total) + frame_delta_samples[sample_count - 1]) * (1.0f / sample_count);
+    return g_nominal_frame_delta * g_frame_delta_scale;
 }
 
 }  // namespace
@@ -106,7 +89,7 @@ float GetFrameDelta() {
     if (!g_suspend_frame_delta) {
         if (g_use_scaled_frame_delta) {
             if (!Afx::IFramework::GetInstance()->vf15())
-                return g_frame_delta_scale * g_nominal_frame_delta;
+                return g_nominal_frame_delta * g_frame_delta_scale;
         } else {
             return g_frame_delta;
         }
@@ -121,9 +104,7 @@ float GetMeasuredFrameRate() { return g_measured_frame_rate; }
 float GetScaledFrameDelta() {
     if (g_use_scaled_frame_delta) {
         const float delta = g_suspend_frame_delta ? 0.0f : scaledFrameDelta();
-        if (g_double_rate)
-            return 2.0f * delta;
-        return delta;
+        return (g_double_rate ? 2.0f : 1.0f) * delta;
     }
     if (g_suspend_frame_delta)
         return 0.0f;
@@ -131,9 +112,7 @@ float GetScaledFrameDelta() {
 }
 
 float GetFrameRateMultiplier() {
-    if (g_double_rate)
-        return 0.5f * g_render_frame_rate;
-    return 1.0f * g_render_frame_rate;
+    return (g_double_rate ? 0.5f : 1.0f) * g_render_frame_rate;
 }
 
 int UsesScaledFrameDelta() { return g_use_scaled_frame_delta; }
@@ -174,12 +153,14 @@ void SetFrameworkTimingEnabled(bool enable) {
         framework->vf60(enable);
 }
 
+#ifdef _MSC_VER
+#pragma float_control(precise, off, push)
+#endif
 void UpdateFrameDelta() {
     if (g_reset_frame_delta) {
         g_frame_delta = g_nominal_frame_delta;
-        // The history is seeded with the nominal value's raw float bits.
-        for (float& sample : frame_delta_samples)
-            std::memcpy(&sample, &g_nominal_frame_delta, sizeof(sample));
+        for (int i = 0; i < sample_count; ++i)
+            frame_delta_samples[i] = g_nominal_frame_delta;
         g_reset_frame_delta = 0;
         return;
     }
@@ -190,41 +171,43 @@ void UpdateFrameDelta() {
     if (!timing_enabled)
         maximum *= 2.0f;
 
-    float delta = 0.0f;
+    float delta;
     if (framework->DoGetTimer()->GetElapsedTime() > 0.0f) {
         const float elapsed = framework->vf21()->GetElapsedTime();
         delta = elapsed / static_cast<float>(framework->vf58());
+    } else {
+        delta = 0.0f;
     }
-    if (g_average_frame_delta && delta > 0.0f)
-        delta = averageFrameDelta(delta);
+    if (g_average_frame_delta && delta > 0.0f) {
+        frame_delta_samples[frame_delta_sample_index] = delta;
+        frame_delta_sample_index = (frame_delta_sample_index + 1) % sample_count;
+        float sum = 0.0f;
+        for (int i = 0; i < sample_count; ++i)
+            sum += frame_delta_samples[i];
+        delta = sum / static_cast<float>(sample_count);
+    }
     if (g_clamp_frame_delta && delta > maximum)
         delta = maximum;
-    if (std::fabs(delta - g_nominal_frame_delta) / g_nominal_frame_delta < 0.01f)
+    if (fabsf(delta - g_nominal_frame_delta) / g_nominal_frame_delta < 0.01f)
         delta = g_nominal_frame_delta;
 
-    const int fixed = _mm_cvtt_ss2si(_mm_set_ss((g_render_frame_rate * delta) * fixed_point_scale));
-    const auto fractional = static_cast<unsigned int>(fixed) & (fixed_point_scale - 1);
+    const int fixed = static_cast<int>((g_render_frame_rate * delta) * fixed_point_scale);
+    const int fractional = fixed & (fixed_point_scale - 1);
     const float frames = static_cast<float>(fractional) / fixed_point_scale + static_cast<float>(fixed >> 16);
     g_frame_delta = frames * g_nominal_frame_delta;
 }
 
 void UpdateMeasuredFrameRate() {
     if (g_average_measured_frame_rate && !g_average_frame_delta) {
-        if (g_measured_frame_rate < measured_delta_minimum)
-            g_measured_frame_rate = measured_rate_default;
-        static float samples[sample_count] = {
-            150, 150, 150, 150, 150, 150, 150, 150, 150, 150,
-            150, 150, 150, 150, 150, 150, 150, 150, 150, 150,
-            150, 150, 150, 150, 150,
-        };
+        if (g_measured_frame_rate < 1.0e-7f)
+            g_measured_frame_rate = 150.0f;
+        static std::vector<float> samples(25, 150.0f);
         static int index;
         const float delta = GetFrameDelta();
-        if (delta > measured_delta_minimum) {
+        if (delta > 1.0e-7f) {
             samples[index] = 1.0f / delta;
             index = (index + 1) % sample_count;
-            float sum = 0.0f;
-            for (float sample : samples)
-                sum += sample;
+            const float sum = std::accumulate(samples.begin(), samples.end(), 0.0f);
             g_measured_frame_rate = sum * (1.0f / sample_count);
             if (g_measured_frame_rate < 30.0f)
                 g_measured_frame_rate = 30.0f;
@@ -234,9 +217,27 @@ void UpdateMeasuredFrameRate() {
         return;
     }
 
-    const float delta = GetFrameDelta();
-    g_measured_frame_rate = delta > measured_delta_minimum ? 1.0f / delta : measured_rate_default;
+    if (!g_suspend_frame_delta) {
+        float delta;
+        if (g_use_scaled_frame_delta) {
+            if (Afx::IFramework::GetInstance()->vf15()) {
+                g_measured_frame_rate = 150.0f;
+                return;
+            }
+            delta = g_nominal_frame_delta * g_frame_delta_scale;
+        } else {
+            delta = g_frame_delta;
+        }
+        if (delta > 1.0e-7f) {
+            g_measured_frame_rate = 1.0f / delta;
+            return;
+        }
+    }
+    g_measured_frame_rate = 150.0f;
 }
+#ifdef _MSC_VER
+#pragma float_control(pop)
+#endif
 
 }  // namespace Common
 }  // namespace Game

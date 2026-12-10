@@ -98,7 +98,7 @@ public:
     virtual void vf57() = 0;
     virtual int vf58() = 0;
     virtual int vf59() = 0;
-    virtual void vf60(bool enable) = 0;
+    virtual void vf60(int enable) = 0;
 
     static IFramework* GetInstance();
 
