@@ -149,5 +149,5 @@ functions = ["0x1402ca5a0", "0x1402ca880"]
 
 [[unit]]
 name = "Game/Battle/PhotoModeSwitcher"
-complete = false
+complete = true
 functions = ["0x14079d820", "0x14079d950"]
