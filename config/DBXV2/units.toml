@@ -350,3 +350,8 @@ functions = ["0x1400bfde0", "0x1400c0b50"]
 name = "Game/Battle/HudCockpit"
 complete = true
 functions = ["0x1401b3b00", "0x1401b4090"]
+
+[[unit]]
+name = "Game/Battle/NeQuestCast"
+complete = true
+functions = ["0x140209410", "0x1402099c0"]

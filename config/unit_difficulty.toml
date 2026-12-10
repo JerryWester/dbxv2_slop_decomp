@@ -3566,3 +3566,19 @@ behavior = "Battle HUD cockpit destructor: calls Finalize (sub_1401bb160), unreg
 elapsed_hours = 0.04
 iterations = 1
 discoveries = ["Claim #437 matched 2/2 functions (1220/1220 bytes) on attempt 1 with v141: ~HudCockpit (1160) and ??_GHudCockpit (60), with all 87 relocations verified 1-to-1. Updated IFramework::vf03(void* listener) in include/xgcore/Afx/IFramework.h with zero regressions. Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/NeQuestCast"
+band = 4
+reason = "Issue #438: DBXV2 prospective exploration rank 1216 (band 4, effort 23.55, low confidence; skipping Game/Menu/*, TtlBtlHudResult, TtlLoadVsCore, and Game/Common/OggyBase pending #423). Both functions (~NeQuestCast 1286B, ??_GNeQuestCast 60B; 1346/1346 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::Battle::NeQuestCast functions reviewed (0x140209410 dtor, 0x1402099c0 scalar deleting-dtor). Multiple inheritance: NeQuestCastBase (+0x00, vtable 0x140f6bdd8, XG::Monitor at +0x08, 0x40B) and XG::Singleton<NeQuestCast> (+0x40, vtable 0x140f8c6f8, static instance 0x1415819f8). Own vtables 0x140f8c708 (+0x00) and 0x140f8c780 (+0x40). Holds 9 std::vector members (+0x048..+0x108 with element sizes 0x88, 0x30x2, 0x38x3, 0x34, 0x3c, 0x34) and 8 0x38-byte sub-objects (+0x120..+0x2a8, dtor sub_140209920). Remaining methods and concrete vector element types remain outside this TU."
+scope_functions = ["0x140209410", "0x1402099c0"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions (1346/1346 bytes) match 100% exact on attempt 1 with all 41 relocations verified 1-to-1 (4 vtables, Singleton::instance, 9 std::vector dtors sub_140209180/200/280/310/390, 8x sub_140209920, 8x HeapFree + invalid_parameter, Monitor dtor). Remaining NeQuestCast methods and element fields remain outside this TU."
+behavior = "Battle quest cast singleton destructor: swaps the first 8 std::vector members (+0x048..+0x0f0) with empty temporaries to release their heap capacity, destroys the 8 sub-objects (+0x2a8 down to +0x120) and all 9 vectors, clears XG::Singleton<NeQuestCast> static instance pointer, and tail-calls XG::Monitor::~Monitor on the base class."
+elapsed_hours = 0.03
+iterations = 1
+discoveries = ["Claim #438 matched 2/2 functions (1346/1346 bytes) on attempt 1 with v141: ~NeQuestCast (1286) and ??_GNeQuestCast (60), with all 41 relocations verified 1-to-1. Elapsed is claim-to-verification wall time, not active labor."]
