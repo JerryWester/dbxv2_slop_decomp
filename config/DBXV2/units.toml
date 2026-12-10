@@ -470,3 +470,8 @@ functions = ["0x1404e6400", "0x1404e6790", "0x1404e69d0", "0x1404e69b8", "0x1404
 name = "Game/Menu/TtlMenuTopMenu"
 complete = false
 functions = ["0x1408cc8a0", "0x1408cd010", "0x1408cd240", "0x1408cd280", "0x1408cd380", "0x1408cd3f0", "0x1408cd410", "0x1408cda40"]
+
+[[unit]]
+name = "Game/Menu/Load"
+complete = false
+functions = ["0x140667900", "0x140667930", "0x140667940", "0x140667990", "0x140667a80", "0x140667a90", "0x140667aa0", "0x140667ab0", "0x140667ad0", "0x140667b00"]

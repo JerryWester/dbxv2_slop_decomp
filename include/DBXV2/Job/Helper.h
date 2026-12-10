@@ -3,14 +3,17 @@
 
 namespace XG {
 namespace Job {
-// GUESS: view name. Only slot five's detach call is used by this source;
-// no declarations are invented for the unknown methods or complete object.
+// GUESS: view names. Reviewed calls use context id slot2 and detach slot5;
+// the other slots and complete object remain unknown.
 struct HandlePrefix {
     struct Interface {
-        void* unknown_slots00[5];
+        void* unknown_slots00[2];
+        unsigned int (*context_id)(HandlePrefix* self);
+        void* unknown_slots03[2];
         void (*detach)(HandlePrefix* self);
     };
     const Interface* interface;
+    unsigned int GetContextId() { return interface->context_id(this); }
     void Detach() { interface->detach(this); }
 };
 

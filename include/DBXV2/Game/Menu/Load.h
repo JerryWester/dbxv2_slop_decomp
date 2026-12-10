@@ -1,0 +1,34 @@
+#pragma once
+#include "Game/Menu/OggyBase.h"
+#include "Job/Helper.h"
+
+namespace XG { namespace Game { namespace Menu {
+// RTTI identifies Menu::OggyBase directly. Derived LoadVsGBB places its first
+// member at1f0, bounding this working view. Full allocation/alignment and the
+// omitted common Helper/LayoutFixer inheritance remain unrecovered.
+class Load : public OggyBase {
+public:
+    Load(int file_count, int slot_count);
+    ~Load() override {}
+    void vf11(Eva::EmDrawContext* context) override; // Shared external entry.
+    void vf13() override; // Shared external entry; nominal contract partial.
+    void vf16(const OggyEventPrefix* event) override; // Folded external no-op.
+    void vf17(const OggyEventPrefix* event) override; // Folded external no-op.
+    virtual void vf18(); // External no-op, called once by vf21.
+    virtual void vf19(Job::HandlePrefix* job);
+    virtual void vf20(Eva::EmDrawContext* context);
+    virtual void vf21();
+    virtual int vf22();
+
+    int TestFlags(int mask) const; // GUESS: name.
+    void SetFlags(int mask, int enabled); // GUESS: name.
+    // GUESS: name/queue view. Pending actual Job::Functor creation/dispatch ABI.
+    void SubmitDraw(void* queue);
+private:
+    struct FieldView {
+        unsigned char unknown00[8];
+        int flags;
+        unsigned char unknown0c[0x0c];
+    } m_load_fields;
+};
+}}}
