@@ -4105,3 +4105,19 @@ behavior = "Deletes and nulls polymorphic pointers +0x250/+0x230/+0x258/+0x260, 
 elapsed_hours = 0.04
 iterations = 2
 discoveries = ["Claim #480 (2 compiles): 2/2 exact (757/757 bytes, 32/32 relocations verified at exact offsets, types, and targets).", "Using extern template void std::list<TitleSub3A0Elem>::clear() noexcept; kept std::list::clear() out-of-line (matching sub_140606920 + HeapFree(_Myhead)) and dropped the prologue/body from 0x304 to exact 0x2b9."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Menu/RecordEmotion"
+band = 3
+reason = "Issue #481: DBXV2 prospective exploration rank 1165 (band 3, effort 16.75, low confidence). Both listed destructor functions match 100% exact (2/2, 765/765 bytes, 37/37 relocations verified) in 2 compiles."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Reviewed 0x1405b8dd0 (~RecordEmotion, 705B) and 0x1405b90a0 (??_GRecordEmotion, 60B). Inherits OggyBaseSe (+0x00..+0x1f0). Derived members: two std::vector<RecordEmotionEntry> (16B elements) at +0x1f8 and +0x210, two 10-element 0x20B string arrays at +0x228 and +0x368 (sub_140049330), Battle::CharacterFileTable at +0x4b8, owned RecordEmotionSub4D8* at +0x4d8 (5 string arrays 69+6+8+3+12 plus 6 sub-objects at +0xc40..+0xce0), and std::vector at +0x518 (_Tidy sub_1401ff8b0)."
+scope_functions = ["0x1405b8dd0", "0x1405b90a0"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions exact (765/765 bytes, 37/37 relocations verified). Full constructor, virtual methods, and exact semantics of RecordSaveData methods remain outside this TU's scope."
+behavior = "Calls g_record_sys_8310->Func828C70() and GetSaveData(), syncs unlocked/unseen emotion flags from m_vec1f8 (+0x1f8) via Func8375D0 and from m_vec210 (+0x210) via Func837530, clears m_vec1f8/m_vec210/m_vec518, calls Func66DBD0(), deletes and nulls m_sub4d8 (+0x4d8), releases CharacterFileTable (+0x4b8), destroys all embedded vectors/arrays/tables, and tail-calls ~OggyBaseSe."
+elapsed_hours = 0.03
+iterations = 2
+discoveries = ["Claim #481 (2 compiles): 2/2 exact (765/765 bytes, 37/37 relocations verified at exact offsets, types, and targets).", "Passing the second argument of Func8375D0/Func837530 as int (instead of bool) reproduced the exact xor r8d, r8d / cmp [rdi+rdx+0xc], r8d / sete r8b zero-extension sequence in both loops."]
