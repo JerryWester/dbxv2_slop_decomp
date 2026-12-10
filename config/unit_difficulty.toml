@@ -2203,3 +2203,19 @@ elapsed_hours = 0.08
 iterations = 3
 deferred_reason = "Land 2/7 exact (54/1469 bytes) plus 95.71% Create(desc) and release #349. Remaining functions depend on #267 and D3D11 resource-view helpers."
 discoveries = ["Claim #349 matched 2/7 functions (54/1469 bytes) across 3 attempts with v140: GetResource (9) and ReleaseResource (45), plus Create(const SurfaceCreationDesc&) at 95.71% (0x110 vs 0x110 bytes, identical through 0xf5). Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/System/UserLog/TrophyServer"
+band = 2
+reason = "Issue #347: DBXV2 UserLog TrophyServer (15 functions, 2370 bytes) built directly on UserLog/Subscriber and UserLog/Broker. 15/15 functions (100%, 2370/2370 bytes) match exact with MSVC v141 on attempt 4."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All 15 XG::Game::System::UserLog::TrophyServer / Detail::TrophyServer / TrophyFilter functions reviewed (0x1408714a0..0x140871bb0, including chained fragments 0x140871c4f..0x140871e46 and split adjustor thunks 0x1408716b8 and 0x1408716c4). UserLog::TrophyServer multiply inherits XG::Singleton<TrophyServer> (+0x00) and UserLog::Subscriber (+0x08); Detail::TrophyServer (0xd0 bytes) adds std::vector<TrophyMonitor*> m_monitors (+0xb8). TrophyMonitor has 7 virtual slots, TrophyFilter m_filter (+0x08, three Range{min,max} pairs), and std::bitset<3> m_flags (+0x20: bit 0 active, bit 1 triggered, bit 2 unlocked)."
+scope_functions = ["0x1408714a0", "0x1408715e0", "0x140871650", "0x1408716b8", "0x1408716c4", "0x1408716d0", "0x140871710", "0x140871820", "0x140871890", "0x1408718b0", "0x1408719d0", "0x140871a30", "0x140871ad0", "0x140871b60", "0x140871bb0"]
+class_recovery = "complete"
+recovery_notes = "15/15 listed functions (2370/2370 bytes) match 100% exact with all 58 relocations audited 1-to-1 (vtable pointers, Singleton instance, Subscriber ctor/dtor, HeapFree, XG_NEW, g_monitor_factories[60], kTrophyGroups[26], and save-progress unlock helpers)."
+behavior = "Singleton UserLog subscriber managing 60 TrophyMonitor instances: Initialize allocates Detail::TrophyServer and populates m_monitors from g_monitor_factories[60]; Finalize deletes the singleton; Reset clears m_flags, calls virtual Reset(), and sets bit 0 on all 60 monitors; OnLog filters and dispatches incoming Record events to active non-unlocked monitors, and on category 13 evaluates the action's trophy group table, unlocks ready monitors, updates pending save flags, and runs fallback group 25."
+elapsed_hours = 0.12
+iterations = 4
+discoveries = ["Claim #347 matched all 15/15 functions (2370/2370 bytes) of DBXV2: Game/System/UserLog/TrophyServer on attempt 4 with MSVC v141.", "TrophyMonitor::m_flags (+0x20) is std::bitset<3> (4-byte unsigned long storage), which simultaneously matched Reset() (m_flags.reset() before virtual Reset()) and the full 0x2a1-byte OnLog() including shr+and bit tests and or-before-vptr ordering.", "Split the two 9-byte multiple-inheritance deleting-destructor adjustor thunks at 0x1408716b8 and 0x1408716c4 out of the merged 0x140871650 leaf entry in symbols.txt."]
