@@ -11755,7 +11755,7 @@
 0x14025e020 0x157 sub_14025e020 kind=func
 0x14025e180 0x15f sub_14025e180 kind=func
 0x14025e2e0 0xf sub_14025e2e0 kind=leaf
-0x14025e2f0 0x38e XG::Game::Common::TextureResource::TextureResource_ctor_or_dtor_1 kind=func  # guess
+0x14025e2f0 0x38e sub_14025e2f0 kind=func  # rejected class ctor/dtor guess; container helper, out of scope
 0x14025e680 0x49 sub_14025e680 kind=leaf
 0x14025e6d0 0x40 sub_14025e6d0 kind=func
 0x14025e710 0xbc sub_14025e710 kind=func
@@ -14186,7 +14186,7 @@
 0x1402cf790 0x54 sub_1402cf790 kind=func
 0x1402cf7f0 0x1c9 sub_1402cf7f0 kind=func
 0x1402cf9c0 0x1fc sub_1402cf9c0 kind=func
-0x1402cfbc0 0x10a XG::Game::Common::TextureResource::TextureResource_ctor_or_dtor_2 kind=func  # guess
+0x1402cfbc0 0x10a sub_1402cfbc0 kind=func  # rejected class ctor/dtor guess; container helper, out of scope
 0x1402cfcd0 0x2d sub_1402cfcd0 kind=leaf
 0x1402cfd00 0x79 sub_1402cfd00 kind=func
 0x1402cfd80 0x20 sub_1402cfd80 kind=func
@@ -44640,7 +44640,7 @@
 0x140965220 0xc4 nt_ki_blast_type_140965220 kind=func  # guess
 0x1409652f0 0xb0 nt_effects_and_vfx_1409652F0 kind=func  # guess
 0x1409653a0 0x22e sub_1409653a0 kind=func
-0x1409655d0 0x335 XG::Game::Common::TextureResource::TextureResource_ctor_or_dtor_3 kind=func  # guess
+0x1409655d0 0x335 sub_1409655d0 kind=func  # rejected class ctor/dtor guess; container helper, out of scope
 0x140965910 0x23d sub_140965910 kind=func
 0x140965b50 0x23d sub_140965b50 kind=func
 0x140965d90 0x22e sub_140965d90 kind=func
