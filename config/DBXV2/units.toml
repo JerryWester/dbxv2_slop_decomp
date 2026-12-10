@@ -215,3 +215,8 @@ functions = ["0x14042ccd0", "0x14042cea0", "0x14042cee0"]
 [[unit]]
 name = "XG/IkBoneLeg"
 functions = ["0x14030af30", "0x14030ce50", "0x14030cff0"]
+
+[[unit]]
+name = "Game/Sound/Handle"
+complete = true
+functions = ["0x140360fe0", "0x140361180"]

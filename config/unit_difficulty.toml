@@ -3059,3 +3059,19 @@ elapsed_hours = 0.04
 iterations = 1
 deferred_reason = "Land 4/5 exact (226/349 bytes) and release #404; ??_EIEmSpriteNode (0x18007d120) is blocked solely by #267."
 discoveries = ["Claim #404 matched 4/5 functions (226/349 bytes) on attempt 1 with v140: Instantiate(int) (95), Instantiate(const char*) (106), ~IEmSpriteNode (11), copy ctor (14), with all 9 relocations verified 1-to-1 including FindSpriteNodeIndex (0x18007d080). Fixed 0x18007d120 symbol from ??_G (public) to ??_E (protected). Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Sound/Handle"
+band = 3
+reason = "Issue #405: DBXV2 prospective exploration rank 1169 (band 3, effort 13.18, low confidence; ready=0, rebuild=0; skipped Game/Menu/LoginBonus rank 1168 with identical effort while #403 Game/Menu/OggyBase is open). Both functions (~Handle 401B, ??_GHandle 60B; 461/461 bytes) match 100% exact on attempt 2 with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed XG::Game::Sound::Handle functions reviewed (0x140360fe0 dtor, 0x140361180 scalar deleting-dtor). Handle wraps a CRI AtomEx player handle m_player (+0x18), int m_release_time (+0x38), int m_stop_time (+0x40), CriAtomEx3dSourceHn m_3d_source (+0x60), and CriAtomEx3dListenerHn m_3d_listener (+0x68). Other Handle methods (including sub_140361620 and adjacent leaf getters 0x1403611c0/0x1403611d0) remain outside this TU."
+scope_functions = ["0x140360fe0", "0x140361180"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions (461/461 bytes) match 100% exact with all 21 relocations verified 1-to-1 (dat_140fd3888=??_7Handle, sub_140361620, 10 CRI AtomEx C API functions sub_14099587c/5900/5c94/5ff4/6018/6af8/70c0/a370/ab58/baa4, ??1Handle, __imp_?HeapFree@XG@@YAXPEAX@Z). Constructor, playback methods, and opaque fields at +0x08..+0x17, +0x20..+0x37, +0x44..+0x5f remain outside this TU."
+behavior = "CRI AtomEx sound handle destructor: if playing (status not 0/3/4), unpauses and initiates a 500 ms release stop; if a 3D source or 3D listener is attached, stops with 500 ms release, busy-waits until playback stops, detaches and destroys the 3D source, and detaches and tail-destroys the 3D listener."
+elapsed_hours = 0.04
+iterations = 2
+discoveries = ["Claim #405 matched 2/2 functions (461/461 bytes) on attempt 2 with v141: ~Handle (401) and ??_GHandle (60). Declaring the CRI AtomEx C API calls (0x14099587c..0x14099baa4) as extern \"C\" while keeping Handle's C++ helper sub_140361620 with C++ linkage reproduces both the /EHsc noexcept frame and the final tail-call jmp sub_14099ab58 (criAtomEx3dListener_Destroy). Elapsed is claim-to-verification wall time, not active labor."]
