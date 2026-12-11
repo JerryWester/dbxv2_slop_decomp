@@ -1826,6 +1826,17 @@
 0x18003e7a0 0x13 ?GetInt@EmRandom@Eva@XG@@UEBAIXZ kind=leaf  # exact (export)
 0x18003e7c0 0x2d ?GetFlt@EmRandom@Eva@XG@@UEBAMXZ kind=leaf  # exact (export)
 0x18003e7f0 0x11 ??0EmRandom@Eva@XG@@QEAA@I@Z kind=leaf  # exact (export); #524: size was 0x148, function ends at 0x11
+0x18003e810 0x7 ?SetMode@EmParticleEngine@Eva@XG@@UEAAXH@Z kind=leaf  # inferred name; slot16
+0x18003e820 0x15 ?SetFrameRate@EmParticleEngine@Eva@XG@@UEAAXM@Z kind=leaf  # inferred name; slot17
+0x18003e840 0xe ?SetRandomSeed@EmParticleEngine@Eva@XG@@UEAAXI@Z kind=leaf  # inferred name; slot18
+0x18003e850 0xe ?GetRandomSeed@EmParticleEngine@Eva@XG@@UEBAIXZ kind=leaf  # inferred name; slot19
+0x18003e860 0x7 ?IsInitialized@EmParticleEngine@Eva@XG@@UEBAHXZ kind=leaf  # inferred name; slot20
+0x18003e870 0x30 ?SetDebugConfig@EmParticleEngine@Eva@XG@@UEAAXPEBUParticleDebugConfig@23@@Z kind=leaf  # inferred name; slot24
+0x18003e8a0 0x8 ?GetDebugConfig@EmParticleEngine@Eva@XG@@UEBAPEBUParticleDebugConfig@23@XZ kind=leaf  # inferred name; slot28
+0x18003e8b0 0x36 ?SetName@EmParticleEngine@Eva@XG@@UEAAXPEBD@Z kind=leaf  # inferred name; slot29
+0x18003e8f0 0x12 ?GetName@EmParticleEngine@Eva@XG@@UEBAPEBDXZ kind=leaf  # inferred name; slot30
+0x18003e910 0x11 ?ResetStats@EmParticleEngine@Eva@XG@@UEAAXXZ kind=leaf  # inferred name; slot31
+0x18003e930 0x8 ?GetStats@EmParticleEngine@Eva@XG@@UEBAPEBUParticleStats@23@XZ kind=leaf  # inferred name; slot32
 0x18003e940 0x64 ??_GParticleEngineHolder@Eva@XG@@UEAAPEAXI@Z kind=func  # inferred holder role/ABI from vtable and scoped method review; #395
 0x18003e9b0 0x1b3 sub_18003e9b0 kind=func
 0x18003eb70 0x3b ??_GEmRandom@Eva@XG@@UEAAPEAXI@Z_18003eb70 kind=func  # medium
@@ -1839,6 +1850,7 @@
 0x18003f550 0x9 XG::Eva::EmRandom::vf14 kind=func  # guess
 0x18003f559 0x39 frag_18003f559 kind=frag
 0x18003f592 0x5 frag_18003f592 kind=frag
+0x18003f5b0 0x16 ?UpdateParticle@EmParticleEngine@Eva@XG@@UEAAXPEAVParticleObject@23@@Z kind=leaf  # inferred name; slot11
 0x18003f5e0 0x13b XG::Eva::EmRandom::vf18 kind=func  # guess
 0x18003f720 0x1e XG::Eva::EmRandom::vf19 kind=func  # guess
 0x18003f73e 0xb frag_18003f73e kind=frag
@@ -1850,6 +1862,9 @@
 0x18003fad0 0xa8 XG::Eva::EmRandom::vf28 kind=func  # guess
 0x18003fb78 0x4e frag_18003fb78 kind=frag
 0x18003fbc6 0x11 frag_18003fbc6 kind=frag
+0x18003fbe0 0x36 ?GetUsedCounts@EmParticleEngine@Eva@XG@@UEBAXPEAUParticleCounts@23@@Z kind=leaf  # inferred name; slot25
+0x18003fc20 0x36 ?GetPeakCounts@EmParticleEngine@Eva@XG@@UEBAXPEAUParticleCounts@23@@Z kind=leaf  # inferred name; slot26
+0x18003fc60 0x36 ?GetCapacities@EmParticleEngine@Eva@XG@@UEBAXPEAUParticleCounts@23@@Z kind=leaf  # inferred name; slot27
 0x18003fca0 0x1cf sub_18003fca0 kind=func
 0x18003fe70 0x1d2 sub_18003fe70 kind=func
 0x180040050 0x100 sub_180040050 kind=func
