@@ -1,6 +1,7 @@
 #pragma once
 #include "Game/Menu/OggyBaseSe.h"
 #include "Game/Menu/Result.h"
+#include "Game/Menu/TtlMenuCommonTitle.h"
 #include <string>
 #include <vector>
 
@@ -74,13 +75,6 @@ public:
 // allocation sizes their extents. They are stored through HudResultOwned.
 }  // namespace Battle
 namespace Menu {
-class TtlMenuCommonTitle : public OggyBase {
-public:
-    TtlMenuCommonTitle();  // sub_1408a6e80
-    ~TtlMenuCommonTitle() override;
-private:
-    unsigned char m_unknown1d8[0x08];
-};
 class ResultPopup : public OggyBaseSe {
 public:
     ResultPopup();  // sub_1405ce960
@@ -95,7 +89,6 @@ public:
 private:
     unsigned char m_unknown1f0[0x20];
 };
-static_assert(sizeof(TtlMenuCommonTitle) == 0x1e0, "observed title allocation");
 static_assert(sizeof(ResultPopup) == 0x210, "observed popup allocation");
 static_assert(sizeof(PopupGetItem) == 0x210, "observed item popup allocation");
 }  // namespace Menu

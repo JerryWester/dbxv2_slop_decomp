@@ -5087,6 +5087,22 @@ discoveries = ["Claim #494 (2 compiles): 2/2 exact (1139/1139 bytes, 42/42 reloc
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/TtlMenuCommonTitle"
+band = 2
+reason = "Issue #665: class expansion of the generated deleting-destructor-only group Game/Menu/TtlMenuCommonTitle (exploration, band 2, low confidence; DBXV2 prospective/extension queues exhausted). RTTI/vtable/caller review found a 0x1e0-byte Menu::OggyBase subclass with 7 functions; 7/7 (800/800 bytes) match exact with MSVC v141 on the first compile."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: XG::Game::Menu::TtlMenuCommonTitle : Menu::OggyBase. Vtable 0x1411211d8 has 18 slots; only [0] ??_G 0x1408a6f40 and [9] vf09 0x1408a7030 are its own. Vtable xrefs: constructor 0x1408a6e80 (called from TtlBtlHudResult's constructor, 0x1e0-byte allocation) and ??_G. Adjacent members: SetTitleEnd 0x1408a6f90 (SearchList, TtlBtlHudResult), SetValueAndTitle by record 0x1408a6fb0 (SearchList) and by value 0x1408a6ff0 (CSTutorialList, TtlBtlHudResult), and the out-of-line GetTitleText 0x1408a7090 they share. 0x1408a7100 starts TtlDeckSelect. Layout: Menu::OggyBase prefix to +0x1d8 plus 8 opaque bytes; no own fields are accessed. Data: dat_1414c3ed0 (CMNTITLE_TTL iggy pair), dat_1414c3ee0 (0x20 wide keys, L\"TTL_MUN_HED_09_000\"...), dat_1414c3fe0/fe8/ff0 (L\"End\"/L\"Hide\"/L\"Invalid\")."
+scope_functions = ["0x1408a6e80", "0x1408a6f40", "0x1408a6f90", "0x1408a6fb0", "0x1408a6ff0", "0x1408a7030", "0x1408a7090"]
+class_recovery = "reviewed"
+recovery_notes = "7/7 listed functions exact. Every relocation was checked one-to-one: the vtable dat_1411211d8 = ??_7TtlMenuCommonTitle, the Menu::OggyBase ctor/dtor/vf05/vf08/vf09, __imp_?HeapFree, dat_1410ce6d0 = \"data/msg/menu_title_text\", dat_140f68388 = L\"\", the five TU data objects (dat_1414c3f80 is keys[0x14]), dat_1415681d0 with sub_140668d10, and the OggyBase helpers sub_1402c7560/8040/82a0/8340/83e0 and sub_14066d170/d620. The placeholder TtlMenuCommonTitle declaration moved from TtlBtlHudResult.h into its own header; TtlBtlHudResult.obj code and relocations are byte-identical before and after. The 8 bytes at +0x1d8 stay opaque."
+behavior = "TTL menu title bar. The constructor builds a Menu::OggyBase(2, 2), requests the CMNTITLE_TTL iggy pair, loads menu_title_text, starts the movie and calls sub_1402c7560(this, 0x17, 0xfff9b). vf09 opens the title (vf08(1, -1, -1)) once the base reports ready and no UI exists yet; otherwise it updates the base. GetTitleText maps -1/-2/-3 to L\"End\"/L\"Hide\"/L\"Invalid\", key 0x14 through sub_140668d10 on dat_1415681d0, keys 0..0x1f through the menu text table and everything else to L\"\". The SetValueAndTitle forms write UI slot 0 and the title text (slot 1)."
+elapsed_hours = 0.1
+iterations = 1
+discoveries = ["Claim #665: the TitleCmn (#661) patterns transferred directly: a size_t table-count bound gives the separate sign/unsigned range tests, and the record overload copies title_id into a local before the UI call. Here the title lookup is a real out-of-line member, so no __forceinline is needed."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/TtlMenuFigureSelect"
 band = 4
 reason = "Issue #495: DBXV2 prospective exploration rank 1165 (band 4, effort 21.48, low confidence). Both listed destructor functions match 100% exact (2/2, 1169/1169 bytes, 38/38 relocations verified) in 3 compiles."
