@@ -4858,6 +4858,22 @@ discoveries = ["Claim #479 (1 compile): 2/2 exact on attempt 1 (756/756 bytes, 3
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/TitleCmn"
+band = 2
+reason = "Issue #661: class expansion of the generated deleting-destructor-only group Game/Menu/TitleCmn (exploration, band 2, low confidence; DBXV2 prospective/extension queues exhausted, #660 released). RTTI/vtable/caller review found a 0x1f0-byte Menu::OggyBase subclass with 10 functions; 10/10 (1292/1292 bytes) match exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: XG::Game::Menu::TitleCmn : Menu::OggyBase (-> Common::OggyBase, Job::Helper, OggyBaseLayoutFixer). Vtable 0x1410e9080 has 18 slots; only [0] ??_G 0x140696ec0 and [9] vf09 0x140697280 are its own, the rest are already-owned Menu::OggyBase entries. Vtable xrefs: constructor 0x140696e40 and ??_G. Owners (LoadBGCustom::vf03, MenuOption::vf18) allocate 0x1f0 bytes, call TitleCmn(int, int) and then Load 0x140696f70. The adjacent functions 0x140696f20 (Open), 0x140697030 (SetTitle), 0x1406970e0/0x140697100 (set the L\"End\"/L\"Hide\" title), 0x140697120 and 0x1406971d0 (SetValueAndTitle by record or by value) all operate on TitleCmn fields and are called from many menu TUs. Layout: Menu::OggyBase prefix to +0x1d8, 8 opaque bytes, m_loaded1e0, m_manual1e4, m_battle1e8; sizeof 0x1f0. Data: dat_1414c0590/05a0 (CMNTITLE iggy file pairs, normal and battle), dat_1414c05b0/b8/c0 (L\"End\"/L\"Hide\"/L\"Invalid\"), dat_1414c05d0 (0xa6 wide message keys, L\"HED_TTL_00_001\"...)."
+scope_functions = ["0x140696e40", "0x140696ec0", "0x140696f20", "0x140696f70", "0x140697030", "0x1406970e0", "0x140697100", "0x140697120", "0x1406971d0", "0x140697280"]
+class_recovery = "reviewed"
+recovery_notes = "10/10 listed functions exact. Every relocation was checked one-to-one: the vtable dat_1410e9080 = ??_7TitleCmn, the Menu::OggyBase ctor/dtor/vf05/vf07/vf08/vf09, __imp_?HeapFree, the literals dat_1410ce6d0 = \"data/msg/menu_title_text\" and dat_140f68388 = L\"\", the six TU data tables above, dat_141568158 and the external OggyBase helpers sub_1402c8040/82a0/8340/83e0, sub_1402f40e0, sub_14066d170/d620/d890/dbd0. Layout, virtual interface, ownership (no owned members beyond the base) and the remaining methods were reviewed. The 8 bytes at +0x1d8 and the trailing padding are not accessed by this class and stay opaque. The globals stay extern: the 0xa6-entry key table is not transcribed."
+behavior = "Common menu title bar. The constructor builds a Menu::OggyBase(2, 2) and records the manual-open and battle flags. Load (also run lazily by vf09) requests the CMNTITLE iggy pair (battle variant on flag), loads menu_title_text and starts the movie. vf09 auto-opens the title once loaded unless the owner opens it manually. SetTitle hides the title for ids -1/-2 or opens it otherwise, then shows L\"End\"/L\"Hide\"/L\"Invalid\" for ids -1/-2/-3, the localized text of key 0..0xa5, or an empty string. SetValueAndTitle also writes UI slot 0 and reopens the title."
+elapsed_hours = 0.17
+iterations = 7
+discoveries = ["Claim #661: the Load body that vf09 inlines and the title-text selection shared by SetTitle and both SetValueAndTitle overloads are only inlined at /Ob1 with __forceinline; plain `inline` helpers stay out of line (65/64-byte callers).", "The id range check reproduces retail (0xa7, then sign, then unsigned 0xa6) only when 0xa7 has its own branch to L\"\" and the bound is the table's element count (size_t). With a signed 0xa6 bound the two range tests merge into one unsigned compare.", "The file-pair choice matches when written as `battle ? battle_files[i] : files[i]`; selecting the array first swaps the registers and the address operand order.", "SetValueAndTitle(const TitleCmnParam*) loads title_id before the UI call, so the source copies it into a local first."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/TitleMenu"
 band = 3
 reason = "Issue #480: DBXV2 prospective exploration rank 1165 (band 3, effort 16.65, low confidence). Both listed destructor functions match 100% exact (2/2, 757/757 bytes, 32/32 relocations verified) in 2 compiles."

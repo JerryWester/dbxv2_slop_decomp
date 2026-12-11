@@ -705,6 +705,15 @@ complete = false
 functions = ["0x140540d10", "0x140540fd0", "0x140541710", "0x1405422d0"]
 
 [[unit]]
+name = "Game/Menu/TitleCmn"
+complete = true
+functions = [
+  "0x140696e40", "0x140696ec0", "0x140696f20", "0x140696f70",
+  "0x140697030", "0x1406970e0", "0x140697100", "0x140697120",
+  "0x1406971d0", "0x140697280",
+]
+
+[[unit]]
 name = "Game/Menu/TitleMenu"
 functions = [
   "0x140601ce0", "0x140602034", "0x140602080", "0x140602260",
