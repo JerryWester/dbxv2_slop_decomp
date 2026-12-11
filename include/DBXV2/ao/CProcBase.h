@@ -52,6 +52,8 @@ public:
         ResetTime();
     }
 
+    void ClearProc();
+
 private:
     ProcFunc m_func;  // +0x48 (24-byte unknown-inheritance PMF under CRTP)
 };

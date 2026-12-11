@@ -2392,6 +2392,30 @@ discoveries = ["Claim #338 matched all 17/17 functions (448/448 bytes) of DBXV2:
 
 [[unit]]
 module = "DBXV2"
+name = "ao/Storage"
+band = 2
+reason = "Claim #562: 38-function core of XG::ao::Storage and XG::ao::CStorage (0x140043420..0x140044720, 0x140045410, 0x140045a50). 32/38 functions match 100% exact on attempt 2 (77/77 relocations audited 1-to-1), including full lifecycle, Create/Destroy, Finalize, Check/CheckAlt/Load/LoadWithSub/Save/SaveAlt, ScopeGuard::Finish, SetBaseName, InitSteamUser, CProc/CThread helpers."
+scope_reviewed = true
+layout_known = true
+scope_notes = "38 core functions of ao/Storage; background thread I/O workers (0x140044750..0x140046a00) remain for a follow-up claim. Split merged leaves 0x140044070 (IsValid 0xd + UnsupportedOp14 0x24) and 0x140044390 (GetLoadedSize 0x7 + IsCheckComplete 0xc), and added unlisted leaves 0x140043910, 0x140044060, 0x1400444d0, 0x140045410. Added xgcore XG/File.h header for DirCreate/FileOpen/FileWrite/FileClose."
+scope_functions = ["0x140043420", "0x140043530", "0x1400435a0", "0x140043680", "0x1400436d0", "0x140043720", "0x140043850", "0x140043890", "0x140043910", "0x140043920", "0x140043b10", "0x140043cf0", "0x140043f10", "0x140043f40", "0x140043fe0", "0x140044010", "0x140044020", "0x140044030", "0x140044060", "0x140044070", "0x140044080", "0x1400440b0", "0x1400441b0", "0x1400442a0", "0x140044390", "0x1400443a0", "0x1400443b0", "0x1400443c0", "0x1400443d0", "0x1400444d0", "0x1400444f0", "0x140044590", "0x1400445a0", "0x140044640", "0x140044690", "0x140044720", "0x140045410", "0x140045a50"]
+blockers = [
+    "std::vector<unsigned char>::_Tidy (0x5e vs 0x5e, 96.43%): 1-byte CRT difference (nop vs int3 after _invalid_parameter_noinfo_noreturn).",
+    "std::vector<unsigned char>(size_t) (0xf4 vs 0xea): VS2017 15.9 vector ctor allocator/zero-fill differences.",
+    "CProc<CStorage>::Proc (0x18 vs 0x18, 62.50%): CProcBase.h currently uses void (T::*)(int) for ao/TrophyManager compatibility, whereas retail CProc<CStorage>::Proc uses rdx instead of r8 (0-arg PMF).",
+    "CheckSaveFileExists (0x7e vs 0x7e): scalar stack stores vs movdqu zero-init.",
+    "WriteCollaboFile (0x1d4 vs 0x1d6, 85.59%) and WriteSaveFile (0x217 vs 0x22a): minor register/loop scheduling around dir separator scan."
+]
+deferred_reason = "Released at 32/38 exact (+32 new exact DBXV2 functions, 77/77 relocations audited 1-to-1); remaining 6 functions are structurally complete."
+class_recovery = "complete"
+recovery_notes = "Full 0x208-byte CStorage layout recovered (Storage + CProc<CStorage> at +0x08 + CThread<CStorage> at +0x68 + state/filenames/CheckWork/IoWork). Directly references xgcore.dll XG::DirCreate, XG::FileOpen, XG::FileWrite, XG::FileClose."
+behavior = "Singleton Steam/local save-data storage manager with asynchronous worker thread (priority 3, 16KB stack) for Check, Load, LoadWithSub, Save, SaveAlt, plus collabo.DAT and DBXV2.sav AppData mirror writers."
+elapsed_hours = 0.14
+iterations = 4
+discoveries = ["Claim #562 matched 32/38 core functions of DBXV2: ao/Storage (77/77 relocations audited 1-to-1) and added include/xgcore/XG/File.h for XG::DirCreate/FileOpen/FileWrite/FileClose."]
+
+[[unit]]
+module = "DBXV2"
 name = "ao/SysMsg"
 band = 3
 reason = "Issue #340: full 19-function TU (0x140046b80..0x1400471f6, 1457 bytes) of XG::ao::SysMsg and XG::ao::CSysMsg. All 19/19 functions match 100% exact with MSVC v141 on attempt 5."
