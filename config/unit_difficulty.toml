@@ -2269,6 +2269,22 @@ discoveries = ["RTTI for ColorFade confirms EffectBase (IEffect) inherits nonpol
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Vfx/ColorFadeContainer"
+band = 3
+reason = "Claim #657: recovered full XG::Game::Vfx::ColorFadeContainer + IContainer dtor + ColorFadeResource TU (0x140954cd0..0x14095642c, 30 functions, zero gaps). 28/30 exact; only vf05 (97.47%, 0x108 vs 0x108, imul operand order) and vf18 (0xe7 vs 0xfd, /fp:fast jp-elision) differ."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x140954cd0", "0x140954f50", "0x140954f90", "0x140955020", "0x140955140", "0x1409551a0", "0x140955400", "0x140955490", "0x140955520", "0x140955600", "0x140955710", "0x1409557d0", "0x140955860", "0x140955910", "0x140955a00", "0x140955c00", "0x140955cb0", "0x140955da0", "0x140955e50", "0x140955eb0", "0x140955f40", "0x140956090", "0x140956140", "0x1409561f0", "0x140956230", "0x140956340", "0x140956380", "0x1409563b0", "0x1409563d0", "0x140956400"]
+scope_notes = "All 30 functions from 0x140954cd0 to 0x14095642c (zero gaps): ColorFadeContainer ctor/deleting dtor/vf00/vf01/vf03..vf05/vf07..vf12/vf17..vf22/RemoveByOwner/JobCleanup, IContainer::~IContainer and ??_GIContainer, ??_EColorFade, Job::Helper::SetActive COMDAT, and ColorFadeResource (~dtor/Init/IsReady/Request/Release)."
+class_recovery = "reviewed"
+recovery_notes = "28/30 exact (95/95 relocations audited 1-to-1). vf05 (0x140955600, 97.47%, 0x108 vs 0x108) differs only in imul operand order (mov ecx,r10d; imul ecx,[rdi+0x28] vs mov ecx,[rdi+0x28]; imul ecx,r10d); vf18 (0x140955cb0, 0xe7 vs 0xfd) is source-exact and differs solely by /fp:fast jp-elision after ucomiss."
+behavior = "Chunk-pooled VFX container for ColorFade instances backed by XG::Eva::IEmColorFadeEngine, XG::MonitorLock synchronization, Job::Helper cleanup job, and ColorFadeResource file loading."
+elapsed_hours = 0.08
+iterations = 4
+discoveries = ["0x140954f50 is IContainer::~IContainer() (called by EH unwind of derived container ctors), not a constructor.", "0x140955520 is a non-virtual ColorFadeContainer::RemoveByOwner(void*) called directly from 0x140968dcb.", "0x140955e50 is Job::Helper::SetActive(int) emitted as a COMDAT (not inlined into the large EH vf00, inlined into JobCleanup).", "ColorFadeContainer::vf19 inlines Job::Helper::RegisterJob because it is the sole call site in the TU (only JobCleanup is registered; each ColorFade registers its own update/draw job)."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Vfx/Light"
 band = 3
 reason = "Issue #550: recovered all 10 functions of XG::Game::Vfx::Light (0x140956430..0x1409569d6). 8/10 match 100% exact under standard DBXV2 flags (/fp:precise), and DebugDraw (0x140956620, 0x13aB) matches 100% exact under /fp:fast (proving DBXV2 uses /fp:fast like xgcore/render_pass_x64)."

@@ -9,6 +9,10 @@
 #include "XG/Monitor.h"
 
 namespace XG {
+namespace Eva {
+struct ColorFadeEffectDescription;
+}  // namespace Eva
+
 namespace Game {
 namespace Vfx {
 
@@ -45,13 +49,25 @@ struct LightMotionResource {
     Battle::CharacterFileHandle* m_file;   // 0x08
 };
 
+struct ColorFadeResource {
+    ~ColorFadeResource();
+    void Init(const Eva::ColorFadeEffectDescription* data);
+    int IsReady() const;
+    void Request(const char* path);
+    void Release();
+
+    const Eva::ColorFadeEffectDescription* m_data;  // 0x00
+    Battle::CharacterFileHandle* m_file;            // 0x08
+};
+
 class ResourceContainer {
 public:
     unsigned int GetPoolSize(unsigned char type);  // sub_1409668d0
 
     unsigned char m_pad00[0x90];
     std::vector<LightMotionResource> m_light_motions;  // 0x90..0xa8
-    unsigned char m_padA8[0x60];
+    std::vector<ColorFadeResource> m_color_fades;      // 0xa8..0xc0
+    unsigned char m_padC0[0x48];
     int m_pool_count_a;                                // 0x108
     int m_pool_count_b;                                // 0x10c
 };
