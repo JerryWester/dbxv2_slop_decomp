@@ -24,6 +24,13 @@ public:
     virtual const wchar_t* vf19(int category, int item);
     virtual int vf20(int category, int item, int argument);
 
+protected:
+    // sub_1405efb60 (body unrecovered): opens the popup. TtlShopPopup::Show
+    // passes 0, its four arguments, 1, 1 and nine -1 values.
+    void Func5EFB60(int mode, int first, int second, int third, int fourth,
+                    int fifth, int sixth, int a7, int a8, int a9, int a10,
+                    int a11, int a12, int a13, int a14, int a15);
+
 private:
     int m_value1f0;
     // Grouped construction/cleanup boundary is evidenced by original EH maps.

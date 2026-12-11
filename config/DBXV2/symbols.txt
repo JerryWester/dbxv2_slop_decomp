@@ -42208,12 +42208,12 @@
 0x1408bf68a 0x5 frag_1408bf68a kind=frag
 0x1408bf68f 0x5 frag_1408bf68f kind=frag
 0x1408bf694 0x7 frag_1408bf694 kind=frag
-0x1408bf6a0 0x36 XG::Game::Menu::TtlShopPopup::TtlShopPopup_ctor_or_dtor_1 kind=func  # guess
+0x1408bf6a0 0x36 ??0TtlShopPopup@Menu@Game@XG@@QEAA@PEAX@Z kind=func  # TtlShopPopup (GUESS name); #776
 0x1408bf6e0 0x46 ??_GTtlShopPopup@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1408bf730 0x7c sub_1408bf730 kind=func
-0x1408bf7b0 0x185 XG::Game::Menu::TtlShopPopup::vf18 kind=func  # guess
-0x1408bf940 0x42 XG::Game::Menu::TtlShopPopup::vf19 kind=func  # guess
-0x1408bf990 0x65 XG::Game::Menu::TtlShopPopup::vf20 kind=func  # guess
+0x1408bf730 0x7c ?Show@TtlShopPopup@Menu@Game@XG@@QEAAXHHHH@Z kind=func  # TtlShopPopup (GUESS name); #776
+0x1408bf7b0 0x185 ?vf18@TtlShopPopup@Menu@Game@XG@@UEAA?AV?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@std@@H@Z kind=func  # TtlShopPopup (GUESS name); #776
+0x1408bf940 0x42 ?vf19@TtlShopPopup@Menu@Game@XG@@UEAAPEB_WHH@Z kind=func  # TtlShopPopup (GUESS name); #776
+0x1408bf990 0x65 ?vf20@TtlShopPopup@Menu@Game@XG@@UEAAHHHH@Z kind=func  # TtlShopPopup (GUESS name); #776
 0x1408bfa00 0xe6 ??0TtlTrendGauge@Menu@Game@XG@@QEAA@XZ kind=func  # TtlTrendGauge (GUESS name); #752
 0x1408bfaf0 0x61 ??_GTtlTrendGauge@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1408bfb60 0x3c ?vf13@TtlTrendGauge@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=func  # TtlTrendGauge (GUESS name); #752

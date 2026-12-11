@@ -1085,6 +1085,11 @@ complete = false
 functions = ["0x1408c0180", "0x1408c0280", "0x1408c02f0"]
 
 [[unit]]
+name = "Game/Menu/TtlShopPopup"
+complete = false
+functions = ["0x1408bf6a0", "0x1408bf6e0", "0x1408bf730", "0x1408bf7b0", "0x1408bf940", "0x1408bf990"]
+
+[[unit]]
 name = "Game/Menu/TtlTrendGauge"
 complete = true
 functions = ["0x1408bfa00", "0x1408bfaf0", "0x1408bfb60", "0x1408bfba0", "0x1408bfcb0", "0x1408bff30"]

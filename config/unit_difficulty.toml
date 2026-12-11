@@ -5907,6 +5907,23 @@ discoveries = ["Claim #679: the wstring members need the LobbyMenu/TtlBtlHudResu
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/TtlShopPopup"
+band = 2
+reason = "Issue #776: class expansion of the generated deleting-destructor-only group Game/Menu/TtlShopPopup (prospective exploration rank 337, band 2; no DBXV2 ready work). RTTI/vtable review found a Menu::ShopPopup subclass with 6 own functions. 5/6 match exactly with MSVC v141. vf18 differs only because retail inlines the wide C-string assign."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: XG::Game::Menu::TtlShopPopup : Menu::ShopPopup (-> OggyBaseSe, Menu::OggyBase, Common::OggyBase, Job::Helper, OggyBaseLayoutFixer). Vtable dat_141123c38 (21 slots): own entries are [0] ??_G 0x1408bf6e0 and [18..20] vf18 0x1408bf7b0, vf19 0x1408bf940 and vf20 0x1408bf990. Slots 1..17 are inherited from ShopPopup and its bases. The constructor 0x1408bf6a0 (only vtable writer besides ??_G) calls ShopPopup(nullptr) and stores its argument at +0x2c0. ShopPopup ends at +0x2c0 (last member int +0x2b8), so the subclass adds one pointer. 0x1408bf730 (Show) is called twice by sub_1408be520 on the owner's +0x2b0 popup pointer and forwards to the unassigned ShopPopup helper sub_1405efb60 (declared as protected Func5EFB60 with 16 int parameters). Externals: sub_140618680 (item name from the source pointer), sub_140668cb0/dat_1415681d0 with sub_140678010/sub_140679040 (text table), dat_141568310 -> sub_140828cf0 -> sub_1408522c0 (by-value guarded save reference; byte flags at +0x29b0 and +0x2dd0)."
+scope_functions = ["0x1408bf6a0", "0x1408bf6e0", "0x1408bf730", "0x1408bf7b0", "0x1408bf940", "0x1408bf990"]
+class_recovery = "partial"
+recovery_notes = "5/6 listed functions exact (ctor 0x36, ??_G 0x46, Show 0x7c, vf19 0x42, vf20 0x65 = 0x1e7 of 0x36c bytes). Relocations checked one-to-one: vtable dat_141123c38, ShopPopup ctor/dtor, __imp_XG::HeapFree, sub_1405efb60, dat_1415681d0, sub_140668cb0, sub_140678010, sub_140679040, dat_141568310, sub_140828cf0 and sub_1408522c0. vf18 0x1408bf7b0 (0x185 bytes) does not match: retail inlines basic_string::assign(const wchar_t*, size_t), including the reallocation path through sub_14003de60/sub_140041ac0, while the v141 /Ob1 build keeps assign out of line (0x4e bytes). The source pointer type and the full save-data layout remain opaque."
+behavior = "Shop popup of the TTL figure menus. It reuses Menu::ShopPopup without a text state. Show(a, b, c, d) opens the popup through ShopPopup's helper with mode 0, the four arguments, 1, 1 and nine -1 values. vf18 returns the item name from the owner-supplied source as a wstring. vf19 returns item text from the global menu text table: category 0 uses sub_140678010, others sub_140679040. vf20 returns an owned-count byte from the save data (category 0: +0x29b0[item], else +0x2dd0[item]), or 0 without save data."
+elapsed_hours = 0.6
+iterations = 7
+discoveries = ["Claim #776: vf20 matches only when each branch calls GetRef() itself (the compiler merges the calls). Hoisting the returned data pointer into a local swaps the base and index registers of the byte loads.", "The deleting destructor needs XG/Heap.h (XG::HeapFree with an EH frame) and an empty inline override destructor.", "vf18: std::wstring(ptr) and default-construct-then-assign both keep assign out of line under v141 /Ob1. The assign-then-return form is larger (0x70) and adds EH. No other matched DBXV2 function references the inlined-reallocation callee sub_140041ac0, so there is no precedent for this inline depth yet."]
+deferred_reason = "vf18 needs evidence of how the original TU got basic_string::assign(const wchar_t*, size_t) and _Reallocate_for inlined, such as a per-TU inline setting or a project string helper. It should be retried once another matched function shows the same fully inlined C-string assign."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/TtlTrendGauge"
 band = 2
 reason = "Issue #752: class expansion of the generated deleting-destructor-only group Game/Menu/TtlTrendGauge (DBXV2 non-generated prospective/extension queues exhausted). RTTI/vtable/ctor review found a 0x200-byte Menu::OggyBase subclass with 6 own functions; 5/6 (1241/1301 bytes) match exact with MSVC v141. Issue #771 (after shared prerequisite #761 gave Menu::OggyBase slot 13 its event parameter): vf13 now matches, 6/6 (1301/1301 bytes)."
