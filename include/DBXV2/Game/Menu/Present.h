@@ -150,6 +150,10 @@ private:
     void Func66DBD0();  // sub_14066dbd0
     void Func2C7810();  // sub_1402c7810
     void ShowMessage(int id, int flag, const wchar_t* text);  // sub_140593580
+    void UnregisterListener() {
+        PresentLockGuard lock;
+        g_present_mgr_d110->m_list7620.Remove(this);
+    }
     void Func66D830(int first, int second);   // sub_14066d830
     void Func593790(int mode, int sel);       // sub_140593790
     void Func5936F0(int mode, int sel);       // sub_1405936f0

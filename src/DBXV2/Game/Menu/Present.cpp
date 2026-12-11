@@ -230,8 +230,7 @@ void Present::OnCount(unsigned short received, unsigned short total) {
     m_received = total;
     if (m_received > 100) m_received = 100;
     m_total = received;
-    PresentLockGuard lock;
-    g_present_mgr_d110->m_list7620.Remove(static_cast<PresentListener1*>(this));
+    UnregisterListener();
 }
 
 void Present::OnReceive(int result) {
@@ -243,8 +242,7 @@ void Present::OnReceive(int result) {
     }
     m_busy = 0;
     m_result = result;
-    PresentLockGuard lock;
-    g_present_mgr_d110->m_list7620.Remove(static_cast<PresentListener1*>(this));
+    UnregisterListener();
 }
 
 void Present::OnList(int result, const PresentList* list) {
@@ -255,8 +253,7 @@ void Present::OnList(int result, const PresentList* list) {
         m_busy = 0;
         ShowMessage(7, 1, sub_14066d170(this, L"PLE_DLG_02_002", 0, 0));
     }
-    PresentLockGuard lock;
-    g_present_mgr_d110->m_list7620.Remove(static_cast<PresentListener1*>(this));
+    UnregisterListener();
 }
 
 void Present::OnCancel() {
