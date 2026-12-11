@@ -8038,7 +8038,7 @@
 0x1401b2d47 0x131 frag_1401b2d47 kind=frag
 0x1401b2e78 0xf frag_1401b2e78 kind=frag
 0x1401b2e90 0x175 sub_1401b2e90 kind=func
-0x1401b3010 0x868 XG::Game::Battle::HudCockpit::HudCockpit_ctor_or_dtor_1 kind=func  # guess
+0x1401b3010 0x868 ??0HudCockpit@Battle@Game@XG@@QEAA@XZ kind=func
 0x1401b3880 0x49 sub_1401b3880 kind=func
 0x1401b38d0 0x20a sub_1401b38d0 kind=func
 0x1401b3b00 0x488 ??1HudCockpit@Battle@Game@XG@@UEAA@XZ kind=func  # medium
