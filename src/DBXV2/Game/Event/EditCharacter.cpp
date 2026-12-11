@@ -84,6 +84,9 @@ EditCharacter::~EditCharacter() {
 // GUESS: the global edit/customize system (g_141568310); GetSub is the folded `this + 8` getter.
 struct EditSystemSub {
     void Reset(int index);  // sub_140835160
+    // Inline accessor boundary (same object and call shape as TitleMenu::OnList):
+    // retail sets up the argument before moving the receiver.
+    void ResetTo(int index) { Reset(index); }  // GUESS name
 };
 struct EditSystem {
     EditSystemSub* GetSub();  // ICF 0x14004b9b0
@@ -127,7 +130,7 @@ public:
 namespace Event {
 
 void EditCharacter::Start() {
-    g_141568310->GetSub()->Reset(-1);
+    g_141568310->GetSub()->ResetTo(-1);
     m_state = &EditCharacter::StateStart;
     System::UserLog::Send(0xe, 0, 0, 0);
     g_141568338->Refresh();
@@ -169,7 +172,7 @@ extern "C" void sub_14046e4b0(Lobby::CLobbyNetControl* controller);
 void EditCharacter::SetMenu(int menu, int arg) {
     m_menu = menu;
     m_menu_arg = arg;
-    g_141568310->GetSub()->Reset(0);
+    g_141568310->GetSub()->ResetTo(0);
     m_next_state = &EditCharacter::StateMenuNext;
     m_state = &EditCharacter::StateMenu;
     sub_14046e4b0(Lobby::CLobbyNetControl::GetInstance());
