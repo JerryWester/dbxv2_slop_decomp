@@ -599,6 +599,10 @@ complete = true
 functions = ["0x180100940", "0x180100950", "0x180100970"]
 
 [[unit]]
+name = "GE/ResourceDataFormatDX11"
+functions = ["0x1801009a0", "0x1801009f0", "0x180100b50"]
+
+[[unit]]
 name = "Eva/EmShaderUtil"
 functions = ["0x18005fed0", "0x18005ffa0", "0x180060080"]
 

@@ -76,6 +76,13 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/System/SysMsg"
+functions = [
+  "0x14086b440", "0x14086b480", "0x14086b510", "0x14086b560",
+  "0x14086b620", "0x14086b650", "0x14086b660", "0x14086b760",
+]
+
+[[unit]]
 name = "Game/System/UserLog/Subscriber"
 complete = true
 functions = [
@@ -160,6 +167,12 @@ functions = [
   "0x1402c9b80", "0x1402c9b90", "0x1402c9ba0", "0x1402c9bb0",
   "0x1402c9bd0", "0x1402c9c30", "0x1402c9c60", "0x1402c9e20",
   "0x1402c9eb0", "0x1402c9ec0", "0x1402c9ed0",
+]
+
+[[unit]]
+name = "Game/Common/Message/OverrideMgr"
+functions = [
+  "0x1402c9ee0", "0x1402c9f20", "0x1402c9fa0", "0x1402ca030",
 ]
 
 [[unit]]
@@ -289,7 +302,7 @@ functions = ["0x14075bda0", "0x14075c1e0"]
 [[unit]]
 name = "Game/Lobby/CEventControl"
 complete = true
-functions = ["0x1403bb7c0", "0x1403bbb20"]
+functions = ["0x1403bb7c0", "0x1403bba74", "0x1403bbb20", "0x1403bc0f0", "0x1403bc140", "0x1403bc4b0", "0x1403bc560", "0x1403bc570"]
 
 [[unit]]
 name = "Game/System/UserLog/Detail/RichPresenceServer"
@@ -594,4 +607,4 @@ functions = ["0x1408b41c0", "0x1408b4620"]
 [[unit]]
 name = "Game/Common/OggyBase"
 complete = false
-functions = ["0x1402c6f40", "0x1402c7120", "0x1402c72f0", "0x1402c7af0", "0x1402c7cf0", "0x1402c7e10", "0x1402c8510", "0x1402c8560", "0x1402c8590", "0x1402c8680"]
+functions = ["0x1402c6f40", "0x1402c7120", "0x1402c72f0", "0x1402c7630", "0x1402c7930", "0x1402c7af0", "0x1402c7cf0", "0x1402c7da0", "0x1402c7e10", "0x1402c8440", "0x1402c8510", "0x1402c8560", "0x1402c8590", "0x1402c8680"]

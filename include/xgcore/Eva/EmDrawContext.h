@@ -288,6 +288,7 @@ public:
     EmGeDeviceContext* GetGeDeviceContext();
     const EmGeDeviceContext* GetGeDeviceContext() const;
     EmGeDeviceContext* GetGDC();
+    GE::DeviceWin32Dx11* GetGeDevice();
     const GE::DeviceWin32Dx11* GetGeDevice() const;
     const GE::CmdUnit* GetCommandUnit() const;
     unsigned int GetContextId() const;

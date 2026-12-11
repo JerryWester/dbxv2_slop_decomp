@@ -13,6 +13,15 @@ public:
     const char* ResolveText(const char* text, int lang);
 };
 
+class ISysMsgExternal {
+public:
+    virtual ~ISysMsgExternal() {}
+    virtual void Open(const wchar_t* text, unsigned int type) = 0;
+    virtual void Close() = 0;
+    virtual int IsClosed() const = 0;
+    virtual int GetResult() const = 0;
+};
+
 class SysMsgCallback {
 public:
     virtual ~SysMsgCallback() {}

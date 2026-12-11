@@ -70,6 +70,7 @@ public:
     static const EmVector& vW;
     static const EmQuat& qIdentity;
     static const EmColor& cZero;
+    static const EmColor& cOne;
     static const EmMatrix mIdentity;
 };
 

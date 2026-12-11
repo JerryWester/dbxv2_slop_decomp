@@ -3,14 +3,31 @@
 #include "Eva/EmDrawContext.h"
 #include "Game/Common/FileSystemAccess.h"
 #include "Game/Common/FrameTiming.h"
+#include "Game/Common/GameRenderPass.h"
+#include "Eva/EmCanvas.h"
 #include <cstring>
 
+// The original client imports this explicit render-pass specialization's data.
+namespace XG {
+extern template class RENDERPASS_API Singleton<Game::Common::GameRenderPass>;
+}
+
 namespace {
-// Non-owning ABI view: only the observed slot-25 release call is known.
+// Non-owning ABI view: the observed movie creation (slots 23/24), release
+// (slot 25) and device begin/end (slots 36/37) calls.
 struct OggyManagerABI;
 struct OggyManagerVTableABI {
-    void* unreviewed_slots[25];
+    void* unreviewed_slots[23];
+    XG::Game::Common::OggyUiPrefix* (*create)(OggyManagerABI* manager, const void* file0, unsigned int size0,
+                                              const void* file1, unsigned int size1, void* data,
+                                              unsigned int data_size);
+    XG::Game::Common::OggyUiPrefix* (*create_ex)(OggyManagerABI* manager, const void* file0,
+                                                 unsigned int size0, const void* file1, unsigned int size1,
+                                                 void* data, unsigned int data_size, int second, int third);
     void (*release)(OggyManagerABI* manager, void* handle);
+    void* unreviewed_slots26[10];
+    void (*begin)(OggyManagerABI* manager, XG::GE::DeviceWin32Dx11* device);
+    void (*end)(OggyManagerABI* manager, XG::GE::DeviceWin32Dx11* device);
 };
 struct OggyManagerABI {
     const OggyManagerVTableABI* table;
@@ -20,6 +37,11 @@ struct OggyManagerABI {
 struct FileHandleABI {
     struct Interface {
         int (*is_busy)(FileHandleABI* self);
+        int (*is_ready)(FileHandleABI* self);
+        void* unreviewed_slots02[2];
+        void* (*data)(FileHandleABI* self);
+        void* unreviewed_slots05[2];
+        unsigned int (*size)(FileHandleABI* self);
     };
     const Interface* table;
 };
@@ -27,6 +49,10 @@ struct FileHandleABI {
 
 // Lazy instance accessor; concrete manager implementation is outside this TU.
 extern "C" void* sub_140790710();
+// GUESS: draws the movie into a canvas; implementation external.
+extern "C" void sub_1407914b0(XG::Eva::EmDrawContext* ctx, XG::Game::Common::OggyUiPrefix* ui,
+                              XG::Eva::EmCanvas* canvas, const int* rect, int unknown,
+                              XG::Game::Common::OggyView80* view);
 
 namespace XG {
 namespace Game {
@@ -74,7 +100,7 @@ OggyBase::OggyBase(int file_count, int slot_count)
     // The body clears these with a fresh zero register, the memset expansion
     // signature; individual assignments reuse the initializer-list zero.
     std::memset(&m_unk130, 0, sizeof(m_unk130));
-    std::memset(&m_unk138, 0, sizeof(m_unk138) + sizeof(m_unk140));
+    std::memset(m_rect138, 0, sizeof(m_rect138));
     std::memset(m_jobs58, 0, sizeof(m_jobs58));
     m_slots160.resize(slot_count);
     vf03();
@@ -130,6 +156,100 @@ void OggyBase::vf04() {
     m_unk150 = nullptr;
 }
 
+
+void OggyBase::vf05() {
+    Battle::RequestCharacterFiles(&m_files20);
+    if (m_file1a8) {
+        ReleaseFile(m_file1a8);
+        m_file1a8 = nullptr;
+    }
+    if (m_name180.size() > 0) {
+        m_file1a8 = RequestFile(m_name180.c_str(), m_unk1a0, 0x80);
+    }
+}
+
+int OggyBase::vf07() {
+    auto* file = reinterpret_cast<FileHandleABI*>(m_file1a8);
+    if (file && !file->table->is_ready(file)) {
+        return 0;
+    }
+    return Battle::AreCharacterFilesReady(&m_files20);
+}
+
+void OggyBase::vf08(int first, int second, int third) {
+    if (m_ui40) {
+        return;
+    }
+    int index = m_unk4c;
+    if (index < 0) {
+        return;
+    }
+    const void* file0 = Battle::GetLoadedCharacterFile(&m_files20, index);
+    if (!file0) {
+        return;
+    }
+    unsigned int size0 = Battle::GetLoadedCharacterFileSize(&m_files20, index);
+    int index1 = m_unk50;
+    const void* file1 = nullptr;
+    unsigned int size1 = 0;
+    if (index1 >= 0) {
+        file1 = Battle::GetLoadedCharacterFile(&m_files20, index1);
+        if (file1) {
+            size1 = Battle::GetLoadedCharacterFileSize(&m_files20, index1);
+        }
+    }
+    auto* file = reinterpret_cast<FileHandleABI*>(m_file1a8);
+    void* data = nullptr;
+    unsigned int data_size = 0;
+    if (file) {
+        data = file->table->data(file);
+        if (data) {
+            data_size = reinterpret_cast<FileHandleABI*>(m_file1a8)->table->size(
+                reinterpret_cast<FileHandleABI*>(m_file1a8));
+        }
+    }
+    auto* manager = static_cast<OggyManagerABI*>(sub_140790710());
+    if (second == -1 && third == -1) {
+        m_ui40 = manager->table->create(manager, file0, size0, file1, size1, data, data_size);
+    } else {
+        m_ui40 = manager->table->create_ex(manager, file0, size0, file1, size1, data, data_size, second, third);
+    }
+    if (first) {
+        sub_1402c8200();
+    }
+}
+
+void OggyBase::vf11(Eva::EmDrawContext* ctx) {
+    if (!m_ui40) {
+        return;
+    }
+    if (m_unk70) {
+        int rect[4];
+        if (m_unk134) {
+            std::memcpy(rect, m_rect138, sizeof(rect));
+        } else {
+            rect[0] = 0;
+            rect[1] = 0;
+            rect[2] = m_ui40->Width();
+            rect[3] = m_ui40->Height();
+        }
+        sub_1407914b0(ctx, m_ui40,
+                      Eva::EmCanvasPortfolio::GetInstance()->GetCanvas(
+                          GameRenderPass::GetInstancePtr()->GetTextureHandle(static_cast<CanvasId>(14))),
+                      rect, m_unk130, &m_view80);
+    } else {
+        auto* manager = static_cast<OggyManagerABI*>(sub_140790710());
+        manager->table->begin(manager, ctx->GetGeDevice());
+        if (m_unk134) {
+            m_ui40->DrawRegion(ctx, 0, 0, m_unk148, m_unk150, 0, 0, m_rect138);
+        } else if (!m_unk148 && !m_unk150) {
+            m_ui40->Draw(ctx);
+        } else {
+            m_ui40->DrawRegion(ctx, 0, 0, m_unk148, m_unk150, 0, 0, nullptr);
+        }
+        manager->table->end(manager, ctx->GetGeDevice());
+    }
+}
 
 int OggyBase::vf06() {
     auto* file = reinterpret_cast<FileHandleABI*>(m_file1a8);

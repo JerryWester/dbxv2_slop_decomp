@@ -6698,7 +6698,7 @@
 0x180100970 0x21 ??0ResourceDataFormat@GE@XG@@QEAA@W4DepthChannelLayout@12@W4DataChannelType@12@W4StencilChannelLayout@12@1@Z kind=func  # exact
 0x1801009a0 0x4f ?build@ResourceDataFormat@GE@XG@@CA?AURawResourceDataFormat@23@W4DataChannelLayout@23@W4DataChannelType@23@@Z kind=func  # exact
 0x1801009f0 0x158 ?build@ResourceDataFormat@GE@XG@@CA?AURawResourceDataFormat@23@W4DepthChannelLayout@23@W4DataChannelType@23@W4StencilChannelLayout@23@1@Z kind=func  # exact
-0x180100b50 0x47c sub_180100b50 kind=leaf
+0x180100b50 0x47c ?ToDxgiFormat@GE@XG@@YAIW4DataChannelLayout@12@W4DataChannelType@12@@Z kind=leaf  # #553: DXGI format of a color layout/type pair
 0x180100fd0 0x43 sub_180100fd0 kind=func
 0x180101020 0x1fd sub_180101020 kind=func
 0x180101220 0x6b sub_180101220 kind=func

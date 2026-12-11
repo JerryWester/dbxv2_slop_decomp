@@ -27,7 +27,15 @@ struct OggyUiPrefix {
         void (*advance)(OggyUiPrefix* self);   // slot1, Common::OggyBase::vf09
         void* unknown_slot02;
         void (*display)(OggyUiPrefix* self);   // slot3, Common::OggyBase::vf10
-        void* unknown_slots04[32];
+        // slot4/slot5: Common::OggyBase::vf11 draws with the full view, or
+        // with a region pair and optional rect.
+        void (*draw)(OggyUiPrefix* self, Eva::EmDrawContext* ctx);
+        void (*draw_region)(OggyUiPrefix* self, Eva::EmDrawContext* ctx, int unknown2, int unknown3,
+                            void* region_a, void* region_b, int unknown6, int unknown7, const int* rect);
+        void* unknown_slots06[3];
+        int (*width)(OggyUiPrefix* self);      // slot9
+        int (*height)(OggyUiPrefix* self);     // slot10
+        void* unknown_slots11[25];
         std::uintptr_t (*lookup)(OggyUiPrefix* self, const char* name);
         void (*invoke)(OggyUiPrefix* self, const char* method, void* result,
                        int count, const OggyUiValuePrefix* arguments);
@@ -37,12 +45,21 @@ struct OggyUiPrefix {
     const Interface* interface;
     void Advance() { interface->advance(this); }
     void Display() { interface->display(this); }
+    void Draw(Eva::EmDrawContext* ctx) { interface->draw(this, ctx); }
+    void DrawRegion(Eva::EmDrawContext* ctx, int unknown2, int unknown3, void* region_a, void* region_b,
+                    int unknown6, int unknown7, const int* rect) {
+        interface->draw_region(this, ctx, unknown2, unknown3, region_a, region_b, unknown6, unknown7, rect);
+    }
+    int Width() { return interface->width(this); }
+    int Height() { return interface->height(this); }
 };
 
 static_assert(offsetof(OggyUiValuePrefix, string) == 0x10, "borrowed string offset");
 static_assert(offsetof(OggyUiValuePrefix, length) == 0x18, "borrowed length offset");
 static_assert(offsetof(OggyUiPrefix::Interface, advance) == 0x08, "observed UI slot1");
 static_assert(offsetof(OggyUiPrefix::Interface, display) == 0x18, "observed UI slot3");
+static_assert(offsetof(OggyUiPrefix::Interface, draw_region) == 0x28, "observed UI slot5");
+static_assert(offsetof(OggyUiPrefix::Interface, width) == 0x48, "observed UI slot9");
 static_assert(offsetof(OggyUiPrefix::Interface, invoke) == 0x128, "observed UI slot37");
 static_assert(offsetof(OggyUiPrefix::Interface, lookup) == 0x120, "observed UI slot36");
 static_assert(offsetof(OggyUiPrefix::Interface, set_member) == 0x130, "observed UI slot38");
@@ -114,6 +131,9 @@ protected:
     // GUESS: submits the update job (m_jobs58[0]) to job queue `queue` when
     // none is pending; implementation external.
     void sub_1402c75d0(int queue);
+    // GUESS: post-creation setup run by vf08 when its first argument is set;
+    // implementation external (sub_1402c8200).
+    void sub_1402c8200();
 
     Battle::CharacterFileTable m_files20;    // +0x020
     OggyUiPrefix* m_ui40;                    // Borrowed dispatch view, +0x040.
@@ -128,9 +148,8 @@ protected:
     unsigned char m_pad74[0x0c];
     OggyView80 m_view80;                     // +0x080
     int m_unk130;                            // +0x130
-    int m_unk134;                            // +0x134
-    void* m_unk138;                          // +0x138
-    void* m_unk140;                          // +0x140
+    int m_unk134;                            // +0x134, use m_rect138
+    int m_rect138[4];                        // +0x138, x, y, width, height
     void* m_unk148;                          // +0x148
     void* m_unk150;                          // +0x150
     unsigned char m_pad158[0x08];

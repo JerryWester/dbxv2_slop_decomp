@@ -13989,7 +13989,7 @@
 0x1402c754c 0x8 frag_1402c754c kind=frag
 0x1402c7560 0x6d sub_1402c7560 kind=func
 0x1402c75d0 0x5e sub_1402c75d0 kind=func
-0x1402c7630 0x21 XG::Game::Common::OggyBase::vf08 kind=func  # guess
+0x1402c7630 0x21 ?vf08@OggyBase@Common@Game@XG@@UEAAXHHH@Z kind=func  # #556 vtable slot 8
 0x1402c7651 0x10 frag_1402c7651 kind=frag
 0x1402c7661 0x21 frag_1402c7661 kind=frag
 0x1402c7682 0x6a frag_1402c7682 kind=frag
@@ -14000,7 +14000,7 @@
 0x1402c77b0 0x29 sub_1402c77b0 kind=func
 0x1402c77e0 0x29 sub_1402c77e0 kind=func
 0x1402c7810 0x113 sub_1402c7810 kind=func
-0x1402c7930 0x2d XG::Game::Common::OggyBase::vf11 kind=func  # guess
+0x1402c7930 0x2d ?vf11@OggyBase@Common@Game@XG@@UEAAXPEAVEmDrawContext@Eva@4@@Z kind=func  # #556 vtable slot 11
 0x1402c795d 0x176 frag_1402c795d kind=frag
 0x1402c7ad3 0x14 frag_1402c7ad3 kind=frag
 0x1402c7af0 0x159 ?vf04@OggyBase@Common@Game@XG@@UEAAXXZ kind=func   # inferred ABI/table binding; #403
@@ -14009,7 +14009,7 @@
 0x1402c7cd0 0xc sub_1402c7cd0 kind=leaf
 0x1402c7ce0 0x8 shared_vfunc_1402C7CE0 kind=leaf  # guess
 0x1402c7cf0 0x92 ?vf03@OggyBase@Common@Game@XG@@UEAAXXZ kind=func   # inferred ABI/table binding; #403
-0x1402c7da0 0x33 XG::Game::Common::OggyBase::vf07 kind=func  # guess
+0x1402c7da0 0x33 ?vf07@OggyBase@Common@Game@XG@@UEAAHXZ kind=func  # #556 vtable slot 7
 0x1402c7de0 0x30 sub_1402c7de0 kind=func
 0x1402c7e10 0x37 ?vf06@OggyBase@Common@Game@XG@@UEAAHXZ kind=func   # inferred ABI/table binding; #403
 0x1402c7e50 0x10f sub_1402c7e50 kind=func
@@ -14031,7 +14031,7 @@
 0x1402c83f0 0x16 sub_1402c83f0 kind=leaf
 0x1402c8410 0x9 sub_1402c8410 kind=leaf
 0x1402c8420 0x14 sub_1402c8420 kind=leaf
-0x1402c8440 0x67 XG::Game::Common::OggyBase::vf05 kind=func  # guess
+0x1402c8440 0x67 ?vf05@OggyBase@Common@Game@XG@@UEAAXXZ kind=func  # #556 vtable slot 5
 0x1402c84b0 0x55 sub_1402c84b0 kind=func
 0x1402c8510 0x4a ?vf09@OggyBase@Common@Game@XG@@UEAAXM@Z kind=func  # guess
 0x1402c8560 0x2b ?vf10@OggyBase@Common@Game@XG@@UEAAXXZ kind=func   # inferred ABI/table binding; #403
@@ -14090,10 +14090,10 @@
 0x1402c9eb0 0xa ?Load@File@Message@Common@Game@XG@@QEAAHPEBX@Z kind=leaf  # inferred
 0x1402c9ec0 0x9 ?FindEntryA@File@Message@Common@Game@XG@@QEBAIPEBD@Z kind=leaf  # inferred
 0x1402c9ed0 0x9 ?FindEntryW@File@Message@Common@Game@XG@@QEBAIPEB_W@Z kind=leaf  # inferred
-0x1402c9ee0 0x37 sub_1402c9ee0 kind=func
-0x1402c9f20 0x7b sub_1402c9f20 kind=func
-0x1402c9fa0 0x8c sub_1402c9fa0 kind=func
-0x1402ca030 0x206 sub_1402ca030 kind=func
+0x1402c9ee0 0x37 ?_Buyheadnode@?$_Tree_comp_alloc@V?$_Tmap_traits@V?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@std@@V12@U?$less@V?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@std@@V12@@std@@@2@$0A@@std@@@std@@QEAAPEAU?$_Tree_node@U?$pair@$$CBV?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@std@@V12@@std@@PEAX@2@XZ kind=func  # inferred
+0x1402c9f20 0x7b ?_Erase@?$_Tree@V?$_Tmap_traits@V?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@std@@V12@U?$less@V?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@std@@V12@@std@@@2@$0A@@std@@@std@@IEAAXPEAU?$_Tree_node@U?$pair@$$CBV?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@std@@V12@@std@@PEAX@2@@Z kind=func  # inferred
+0x1402c9fa0 0x8c ?GetInstance@OverrideMgr@Message@Common@Game@XG@@SAPEAV12345@XZ kind=func  # inferred
+0x1402ca030 0x206 ?Find@OverrideMgr@Message@Common@Game@XG@@QEAAPEB_WPEB_W@Z kind=func  # inferred
 0x1402ca240 0x7e sub_1402ca240 kind=leaf
 0x1402ca2c0 0x173 sub_1402ca2c0 kind=func
 0x1402ca4c0 0x66 sub_1402ca4c0 kind=leaf
@@ -18335,6 +18335,7 @@
 0x1403bb9b0 0x3f sub_1403bb9b0 kind=func
 0x1403bb9f0 0x3e sub_1403bb9f0 kind=func
 0x1403bba40 0x31 XG::Game::Lobby::JobCallbackPreUpdateSys::vf01 kind=func  # guess
+0x1403bba74 0x9 ??_ECEventControl@Lobby@Game@XG@@WEA@EAAPEAXI@Z kind=leaf  # #559 IEvent this-adjusting deleting-dtor thunk
 0x1403bba90 0x46 ??_G?$CProc@VCEventControl@Lobby@Game@XG@@@Lobby@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1403bbae0 0x31 ??_G?$CSingleton@VCLobbyCharaManager@Lobby@Game@XG@@@Lobby@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1403bbb20 0x3c ??_GCEventControl@Lobby@Game@XG@@UEAAPEAXI@Z kind=func  # medium
@@ -18345,8 +18346,8 @@
 0x1403bbca0 0x9d XG::Game::Lobby::JobCallbackPreUpdateSys::JobCallbackPreUpdateSys_ctor_or_dtor_1 kind=func  # guess
 0x1403bbd40 0x2ec sub_1403bbd40 kind=func
 0x1403bc050 0x9f XG::Game::Lobby::CLobbyCharaManager::CLobbyCharaManager_ctor_or_dtor_1 kind=func  # guess
-0x1403bc0f0 0x48 XG::Game::Lobby::CEventControl::vf02_at40 kind=func  # guess
-0x1403bc140 0xf6 XG::Game::Lobby::CEventControl::vf02 kind=func  # guess
+0x1403bc0f0 0x48 ?vf02@CEventControl@Lobby@Game@XG@@UEAAXPEAX@Z kind=func  # #559 IEvent slot 2 (this = IEvent subobject)
+0x1403bc140 0xf6 ?vf02@CEventControl@Lobby@Game@XG@@UEAAXXZ kind=func  # #559 primary slot 2
 0x1403bc240 0x80 XG::Game::Lobby::CLobbyCharaManager::CLobbyCharaManager_ctor_or_dtor_2 kind=func  # guess
 0x1403bc2c0 0x4c sub_1403bc2c0 kind=func
 0x1403bc310 0x4a sub_1403bc310 kind=func
@@ -18356,9 +18357,11 @@
 0x1403bc450 0x31 sub_1403bc450 kind=leaf
 0x1403bc490 0xf sub_1403bc490 kind=leaf
 0x1403bc4a0 0x9 sub_1403bc4a0 kind=leaf
-0x1403bc4b0 0x7 XG::Game::Lobby::CEventControl::vf03 kind=leaf  # guess
+0x1403bc4b0 0x7 ?vf03@CEventControl@Lobby@Game@XG@@UEAAXH@Z kind=leaf  # #559 primary slot 3
 0x1403bc4c0 0x7 sub_1403bc4c0 kind=leaf
 0x1403bc4d0 0x84 sub_1403bc4d0 kind=func
+0x1403bc560 0x8 ?vf03@CEventControl@Lobby@Game@XG@@UEAAXXZ kind=leaf  # #559 IEvent slot 3
+0x1403bc570 0xe ?vf01@CEventControl@Lobby@Game@XG@@UEAAXM@Z kind=leaf  # #559 IEvent slot 1
 0x1403bc580 0x18f XG::Game::Lobby::CUniValue::CUniValue_ctor_or_dtor_1 kind=func  # guess
 0x1403bc710 0x31 sub_1403bc710 kind=func
 0x1403bc750 0x4d sub_1403bc750 kind=func
@@ -40198,12 +40201,12 @@
 0x14086b350 0xda XG::ao::ISysMsgExternal::ISysMsgExternal_ctor_or_dtor_1 kind=func  # guess
 0x14086b440 0x31 ??_GISysMsgExternal@ao@XG@@UEAAPEAXI@Z kind=func  # medium
 0x14086b480 0x84 ??_GSysMsg@System@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x14086b510 0x4e XG::Game::System::SysMsg::vf02 kind=func  # guess
-0x14086b560 0xba XG::Game::System::SysMsg::SysMsg_ctor_or_dtor_1 kind=func  # guess
-0x14086b620 0x2a sub_14086b620 kind=func
-0x14086b650 0x8 sub_14086b650 kind=leaf
-0x14086b660 0xff XG::Game::System::SysMsg::vf01 kind=func  # guess
-0x14086b760 0x17 sub_14086b760 kind=func
+0x14086b510 0x4e ?Close@SysMsg@System@Game@XG@@UEAAXXZ kind=func  # inferred
+0x14086b560 0xba ?Create@SysMsg@System@Game@XG@@SAXXZ kind=func  # inferred
+0x14086b620 0x2a ?Destroy@SysMsg@System@Game@XG@@SAXXZ kind=func  # inferred
+0x14086b650 0x8 ?GetInstance@SysMsg@System@Game@XG@@SAPEAV1234@XZ kind=leaf  # inferred
+0x14086b660 0xff ?Open@SysMsg@System@Game@XG@@UEAAXPEB_WI@Z kind=func  # inferred
+0x14086b760 0x17 ?Update@SysMsg@System@Game@XG@@QEAAXXZ kind=func  # inferred
 0x14086b777 0xaf frag_14086b777 kind=frag
 0x14086b826 0x2c frag_14086b826 kind=frag
 0x14086b852 0x6 XG::Singleton<class_XG::Game::System::UserLog::RichPresenceServer>::RichPresenceServer>_ctor_or_dtor_1 kind=frag  # guess
