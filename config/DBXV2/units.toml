@@ -413,8 +413,18 @@ functions = ["0x1403f4900", "0x1403f4c40", "0x1403f5390"]
 
 [[unit]]
 name = "Game/Agent/Client/InformationListenerContainer"
-complete = true
-functions = ["0x1406b1f10", "0x1406b25d0"]
+functions = [
+  "0x1406b0db0", "0x1406b1f10", "0x1406b25d0", "0x1406b2a60",
+  "0x1406b2b50", "0x1406b2c70", "0x1406b2cd0", "0x1406b2d30",
+  "0x1406b2d90", "0x1406b2df0", "0x1406b2e50", "0x1406b2eb0",
+  "0x1406b2f10", "0x1406b2f70", "0x1406b2fd0", "0x1406b3030",
+  "0x1406b3090", "0x1406b30f0", "0x1406b3210", "0x1406b3270",
+  "0x1406b32d0", "0x1406b3330", "0x1406b3390", "0x1406b33f0",
+  "0x1406b3550", "0x1406b3670", "0x1406b36d0", "0x1406b3730",
+  "0x1406b3790", "0x1406b37f0", "0x1406b3850", "0x1406b38b0",
+  "0x1406b3910", "0x1406b3970", "0x1406b39d0", "0x1406b3a30",
+  "0x1406b3a90",
+]
 
 [[unit]]
 name = "Game/Quest/CastConductor"

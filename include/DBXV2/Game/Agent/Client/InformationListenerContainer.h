@@ -1,4 +1,5 @@
 #pragma once
+#include <string>
 #include <vector>
 
 namespace XG {
@@ -6,19 +7,137 @@ namespace Game {
 namespace Agent {
 namespace Client {
 
+// GUESS: slot names. The 50 notification slots precede the destructor
+// (vtable 0x1410eb4e8); each container slot k forwards to m_slot<k>.
 class IInformationListener {
 public:
+    virtual void vf00(const void* arg) = 0;
+    virtual void vf01(const void* arg) = 0;
+    virtual void vf02(const void* arg) = 0;
+    virtual void vf03(const void* arg) = 0;
+    virtual void vf04(const void* arg) = 0;
+    virtual void vf05(const void* arg) = 0;
+    virtual void vf06(const void* arg) = 0;
+    virtual void vf07(const void* arg) = 0;
+    virtual void vf08(const void* arg) = 0;
+    virtual void vf09(const std::string& text) = 0;
+    virtual void vf10(const void* arg) = 0;
+    virtual void vf11(const void* arg) = 0;
+    virtual void vf12(const void* arg) = 0;
+    virtual void vf13(const void* arg) = 0;
+    virtual void vf14(const void* arg) = 0;
+    virtual void vf15(const void* arg) = 0;
+    virtual void vf16(const void* arg) = 0;
+    virtual void vf17(const void* arg) = 0;
+    virtual void vf18(const void* arg) = 0;
+    virtual void vf19(const void* arg) = 0;
+    virtual void vf20(const void* arg) = 0;
+    virtual void vf21(const void* arg) = 0;
+    virtual void vf22(const void* arg) = 0;
+    virtual void vf23(const void* arg) = 0;
+    virtual void vf24(const void* arg) = 0;
+    virtual void vf25(const void* arg) = 0;
+    virtual void vf26(const void* arg) = 0;
+    virtual void vf27(const void* arg) = 0;
+    virtual void vf28(const void* arg) = 0;
+    virtual void vf29(const void* arg) = 0;
+    virtual void vf30(const void* arg) = 0;
+    virtual void vf31(const void* arg) = 0;
+    virtual void vf32(const void* arg) = 0;
+    virtual void vf33(const void* arg) = 0;
+    virtual void vf34(const void* arg) = 0;
+    virtual void vf35(const void* arg) = 0;
+    virtual void vf36(const void* arg) = 0;
+    virtual void vf37(const void* arg) = 0;
+    virtual void vf38(const void* arg) = 0;
+    virtual void vf39(const void* arg) = 0;
+    virtual void vf40(const void* arg) = 0;
+    virtual void vf41(const void* arg) = 0;
+    virtual void vf42(const void* arg) = 0;
+    virtual void vf43(const void* arg) = 0;
+    virtual void vf44(const void* arg) = 0;
+    virtual void vf45(const void* arg) = 0;
+    virtual void vf46(const void* arg, const std::string& text) = 0;
+    virtual void vf47(const void* arg) = 0;
+    virtual void vf48(const void* arg) = 0;
+    virtual void vf49(const void* arg) = 0;
     virtual ~IInformationListener() {}
 };
 
+// A registered callback: an opaque receiver and the function invoked with it.
+struct ListenerEntry {
+    void* m_receiver;
+    void* m_func;
+};
+
+// Registered callbacks for one notification. m_cursor is a member so that
+// callbacks may unregister entries while a notification is being delivered.
 struct ListenerSlot20 {
-    std::vector<void*> m_listeners;  // +0x00..+0x17 (noexcept dtor sub_14006f480)
-    unsigned __int64 m_unk18;        // +0x18..+0x1f
+    typedef void (*Func1)(void* receiver, const void* arg);
+    typedef void (*Func2)(void* receiver, const void* arg, const void* extra);
+
+    ListenerSlot20() : m_listeners(), m_cursor() {
+        m_listeners.reserve(4);
+        m_cursor = m_listeners.end();
+    }
+
+    void Notify(const void* arg) {
+        for (m_cursor = m_listeners.begin(); m_listeners.end() != m_cursor;) {
+            reinterpret_cast<Func1>(m_cursor->m_func)(m_cursor->m_receiver, arg);
+            if (m_listeners.end() == m_cursor) break;
+            ++m_cursor;
+        }
+    }
+    void Notify(const void* arg, const void* extra) {
+        for (m_cursor = m_listeners.begin(); m_listeners.end() != m_cursor;) {
+            reinterpret_cast<Func2>(m_cursor->m_func)(m_cursor->m_receiver, arg, extra);
+            if (m_listeners.end() == m_cursor) break;
+            ++m_cursor;
+        }
+    }
+
+    std::vector<ListenerEntry> m_listeners;            // +0x00..+0x17 (noexcept dtor sub_14006f480)
+    std::vector<ListenerEntry>::iterator m_cursor;     // +0x18..+0x1f
 };
 
 class InformationListenerContainer : public IInformationListener {
 public:
+    InformationListenerContainer();
     virtual ~InformationListenerContainer();
+    void vf09(const std::string& text) override;
+    void vf17(const void* arg) override;
+    void vf18(const void* arg) override;
+    void vf19(const void* arg) override;
+    void vf20(const void* arg) override;
+    void vf21(const void* arg) override;
+    void vf22(const void* arg) override;
+    void vf23(const void* arg) override;
+    void vf24(const void* arg) override;
+    void vf25(const void* arg) override;
+    void vf26(const void* arg) override;
+    void vf27(const void* arg) override;
+    void vf28(const void* arg) override;
+    void vf29(const void* arg) override;
+    void vf30(const void* arg) override;
+    void vf31(const void* arg) override;
+    void vf32(const void* arg) override;
+    void vf33(const void* arg) override;
+    void vf34(const void* arg) override;
+    void vf35(const void* arg) override;
+    void vf36(const void* arg) override;
+    void vf37(const void* arg) override;
+    void vf38(const void* arg) override;
+    void vf39(const void* arg) override;
+    void vf40(const void* arg) override;
+    void vf41(const void* arg) override;
+    void vf42(const void* arg) override;
+    void vf43(const void* arg) override;
+    void vf44(const void* arg) override;
+    void vf45(const void* arg) override;
+    void vf46(const void* arg, const std::string& text) override;
+    void vf47(const void* arg) override;
+    void vf48(const void* arg) override;
+    void vf49(const void* arg) override;
 
 private:
     ListenerSlot20 m_slot00;  // +0x008
