@@ -2262,7 +2262,7 @@
 0x18007140e 0x2da frag_18007140e kind=frag
 0x1800716e8 0xf4 frag_1800716e8 kind=frag
 0x1800717dc 0xd frag_1800717dc kind=frag
-0x1800717f0 0x3b sub_1800717f0 kind=func
+0x1800717f0 0x3b ?CreateSamplers@State@RenderPass@XG@@QEAAXXZ kind=func  # guess: retained existing caller declaration
 0x18007182b 0x43 frag_18007182b kind=frag
 0x18007186e 0xbe frag_18007186e kind=frag
 0x180071930 0x3b sub_180071930 kind=func
@@ -2312,7 +2312,7 @@
 0x180074e8e 0x40 frag_180074e8e kind=frag
 0x180074ece 0x1 frag_180074ece kind=frag
 0x180074ed0 0x7d sub_180074ed0 kind=func
-0x180074f50 0x27e sub_180074f50 kind=func
+0x180074f50 0x27e ??0StateBlock@RenderPass@XG@@QEAA@XZ kind=func  # guess: original type name unknown
 0x1800751d0 0x1f6 sub_1800751d0 kind=func
 0x1800753d0 0x1f ?BeginRender@RenderPass@XG@@YAXPEAVEmDrawContext@Eva@2@PEAURenderTaskWork@12@@Z kind=leaf  # exact
 0x1800753f0 0x1a sub_1800753f0 kind=func

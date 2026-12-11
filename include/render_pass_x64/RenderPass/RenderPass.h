@@ -38,10 +38,10 @@ struct TaskEntry {
     int unk1c;                          // 0x1c, cleared by GetNextTaskState
 };
 
-// What a task renders into (State flag 1). GUESS: names; the constructor
-// sets only the first three fields and unk10.
+// What a task renders into (State flag 1). GUESS: field names.
+// StateBlock construction establishes invalid defaults for all three handles.
 struct TargetDesc {
-    TargetDesc() : unk00(0), unk04(0), unk08(0), unk10(0xffffffff) {}
+    TargetDesc() : unk00(0), unk04(0), unk08(0), color(0xffffffff), unk10(0xffffffff), depth(0xffffffff) {}
     int unk00;                          // 0x00
     int unk04;                          // 0x04
     int unk08;                          // 0x08
@@ -68,7 +68,7 @@ struct TextureDesc {
     };
 
     // MakeTask (0x180017a80) initializes the eight entries inline.
-    TextureDesc() : unk00(0), unk04(0), num(0) {}
+    TextureDesc() { unk00 = 0; unk04 = 0; num = 0; }
     void Add(const Entry& entry) { entries[num++] = entry; }
 
     int unk00;                          // 0x00
@@ -107,17 +107,32 @@ struct RasterDesc {
     int unk04;
 };
 
-// Per-task render state. Only the fields used so far are named.
-class State {
+// GUESS: original block type name. Two 0x15c-byte blocks occupy each State.
+class StateBlock {
 public:
-    void CreateSamplers();              // GUESS: name; out of line in the DLL
+    StateBlock();                      // sub_180074f50
 
     unsigned int m_flags;               // 0x000 which of the descs below are set
     TargetDesc m_target;                // 0x004
     TextureDesc m_textures;             // 0x01c
     ClearDesc m_clear;                  // 0x108
-    unsigned char m_unk118[0x24];
+    struct ViewportDefaults {
+        ViewportDefaults() : x(0), y(0), width(1280), height(720), min_depth(0.0f), max_depth(1.0f) {}
+        int x, y;
+        unsigned int width, height;
+        float min_depth, max_depth;
+    } m_viewport;                      // 0x118
+    unsigned int m_unk130;              // left uninitialized by the constructor
+    unsigned int m_unk134;
+    unsigned int m_unk138;
     unsigned int m_samplers[8];         // 0x13c made from m_textures
+};
+
+// Per-task render state. Only the fields used so far are named.
+class State : public StateBlock {
+public:
+    void CreateSamplers();              // sub_1800717f0; existing caller ABI retained
+
     unsigned int m_secondary_flags;     // 0x15c, reset before sub_180071930
     unsigned char m_unk160[0x158];
     unsigned int m_render_flags;        // 0x2b8 which of the states below are set

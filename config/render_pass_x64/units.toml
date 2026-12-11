@@ -257,6 +257,10 @@ name = "RenderPass/ScreenSize"
 functions = ["0x180075840", "0x180075870", "0x1800758d0"]
 
 [[unit]]
+name = "RenderPass/StateBlock"
+functions = ["0x1800717f0", "0x180074f50"]
+
+[[unit]]
 name = "RenderPass/TaskState"
 complete = true
 functions = ["0x180071930", "0x1800753f0", "0x180075790", "0x180075a20"]
