@@ -125,12 +125,13 @@ reason = "Issue #182: ready queue rank 1, effort 4.44, medium confidence. An uns
 scope_reviewed = true
 layout_known = true
 scope_notes = "Verified the existing cell stride, advance/scale offsets and listed API layouts against all ten matching functions. The review covers the listed function scope only."
-scope_functions = ["0x1800966c0", "0x1800ecde0", "0x1800ece30", "0x1800ece40", "0x1800ece80", "0x1800ece90", "0x1800ecec0", "0x1800ecf30", "0x1800ecf50", "0x1800ecf60"]
+scope_functions = ["0x1800966c0", "0x1800ecde0", "0x1800ece30", "0x1800ece40", "0x1800ece80", "0x1800ece90", "0x1800ecec0", "0x1800ecf30", "0x1800ecf50", "0x1800ecf60", "0x1800ecf70"]
 class_recovery = "partial"
-recovery_notes = "DrawTextW drawing behavior remains unassigned/outside the listed unit; the font descriptor still has an unidentified field."
+recovery_notes = "#517 extension: DrawTextW 0x1800ecf70 (827B) recovered behaviorally; 10/11 exact. Per glyph it writes two triangles (6 FontVertex {x,y,z,color,u,v}) from the cell offsets/size scaled by m_scale and UVs normalized by the cell grid, then submits CMD_DRAW_DIRECT (triangle list, length*2, stride 0x18). Prologue, early-outs, SetTexture, buffer allocation and the draw record match; relocations match. Earlier: DrawTextW drawing behavior remains unassigned/outside the listed unit; the font descriptor still has an unidentified field."
 behavior = "Configure glyph metrics, texture, scale and color; measure bounded or NUL-terminated text width and scaled line height."
 elapsed_hours = 0.086
 iterations = 4
+deferred_reason = "DrawTextW 20.79% (0x31c vs 0x33b): the loop body differs only in XMM allocation and store scheduling. The original keeps one more value live (saves xmm6-xmm13, copies inv_w/inv_h before multiplying) and biases the vertex pointer by 0x20 instead of 8. Tried: statement order, inv*size operand order, float width/height locals, inline vertex setter, pointer-bump writes, cell reuse for the advance (kept). Likely LTCG register allocation; the next attempt needs evidence from a sibling LTCG loop with the same pattern."
 discoveries = ["Unsigned-byte traversal avoids the signed-character caching pattern and matches the 112-byte width routine.", "The length guard remains an explicit break; negative lengths still use strlen."]
 
 [[unit]]
