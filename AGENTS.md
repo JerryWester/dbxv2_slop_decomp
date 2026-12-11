@@ -57,6 +57,12 @@ commit and PR description locally, and hand them to your operator to submit.
 - The unit of claim is one **translation unit** (one `[[unit]]` in
   `config/<module>/units.toml`, one `src/<module>/<unit>.cpp`), usually one class.
 - Claim one unit at a time. Finish or release it before claiming the next unit.
+  **Batching exception during the 10-minute `main` push cooldown:** once your
+  current unit is verified and pushed to its work branch, you may comment
+  `verified on <branch> (<sha>), queued for next main batch` on its claim and
+  immediately claim and work on the next unit on a stacked branch. Keep the
+  queued claim open until the batched `main` push succeeds, then comment the
+  landed SHA and close all completed claims in the batch together.
 - A unit that does not exist yet is claimed the same way. List the function VAs
   you plan to put in it; the claim covers adding the unit to `units.toml`.
 - Shared headers (`include/`) are not claimed. Add what you need, keep changes
@@ -94,6 +100,17 @@ python tools/rank_units.py --report --json --limit 0        # local completion/r
   Budget about 15 minutes for initial scope triage; if it reveals broad missing
   dependencies, document them, release the claim, and record a blocker. This is
   a triage checkpoint, not a reason to stop productive implementation work.
+- When non-generated **prospective** exploration is exhausted, prioritize:
+  1. **Shared prerequisites** that unblock multiple downstream units (e.g.,
+     shared base-class contracts or heap/allocator ABIs).
+  2. **Extension** candidates (`--queue exploration --kind extension`) that add
+     unassigned named members to existing TUs.
+  3. **Class expansion** of existing partial/dtor-only TUs via RTTI, vtables,
+     and adjacent constructors/virtual methods.
+- To avoid append-only merge conflicts between parallel agents, insert new
+  `[[unit]]` blocks in `config/<module>/units.toml` and
+  `config/unit_difficulty.toml` in **alphabetical order by `name`** (within the
+  module) rather than always appending at EOF.
 - Before promoting exploration to ready, record `scope_reviewed = true`,
   `layout_known = true`, evidence in `scope_notes`, and the explicit lowercase
   VA list in `scope_functions` in `config/unit_difficulty.toml`. The review must
@@ -240,7 +257,12 @@ python tools/rank_units.py --report --json --limit 0        # local completion/r
   matching difference is not automatically a project-wide compiler barrier.
 - Partial improvements may land when their source is justified and prior matches
   are preserved. Report their concrete benefit separately from newly matched
-  functions/bytes. Restore unsuccessful probes before landing.
+  functions/bytes. Restore unsuccessful probes before landing. Once all distinct
+  structural hypotheses (layout, types, calling convention, inline/visibility
+  boundary) are exhausted and a function matches exact size and relocation
+  identities with only a local register-coloring or instruction-scheduling
+  difference, prefer landing the clean partial (`complete = false`) and moving
+  on rather than grinding equivalent syntax variants.
 - Local behavior harnesses supplement exact comparison. Identify their inputs,
   mocked services and coverage limits; do not count a passing harness as a match
   or evidence that an opaque layout or ownership model is fully recovered.
@@ -381,6 +403,10 @@ pick other work. Do not start decompiling until this check passes.
   and needs that toolset to match exactly. v140 only matches its simplest
   functions.
 - Exported classes use `XGCORE_API` / `RENDERPASS_API` (`include/xgcore/XG/Api.h`).
+- See `docs/matching_idioms.md` for verified MSVC v140/v141 codegen patterns.
+  Reuse shared types in `include/` (such as `std::wstring` or common menu
+  sub-structs) once identified rather than duplicating local placeholder structs
+  per TU.
 
 ## 4. Workflow for one unit
 

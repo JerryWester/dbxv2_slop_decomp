@@ -1,0 +1,85 @@
+# Verified MSVC Matching Idioms
+
+Evidence-backed codegen patterns observed with the confirmed compilers
+(`cl 19.00.24247` / v140 for `xgcore.dll`; `cl 19.16.27054` / v141 with `/Ob1`
+for `render_pass_x64.dll` and `DBXV2.exe`). Prefer natural C++ supported by
+layout, symbols, and call sites; never add artificial register constraints,
+false `noexcept`, or replacement STL internals.
+
+## STL Containers & Allocators (`DBXV2`, MSVC v141)
+
+- **Always `#include "XG/Heap.h"` when using `std::vector` or `new`/`delete`.**
+  Without `XG/Heap.h`, global `operator delete` resolves to CRT `??3`, which
+  shrinks `std::vector::_Tidy()` below MSVC's inline threshold and causes
+  `~vector()` to inline everywhere. With `XG/Heap.h`, `operator delete` calls
+  `__imp_?HeapFree@XG@@YAXPEAX@Z`, keeping `_Tidy()` out-of-line naturally.
+- **Keeping single-use `_Tidy()` / `clear()` out-of-line:**
+  When a TU instantiates only one `std::vector<T>` or `std::list<T>` and the
+  original calls an out-of-line `_Tidy()` or `clear()`, declare an explicit
+  extern template instantiation in the `.cpp`:
+  ```cpp
+  extern template void std::vector<MyElem>::_Tidy();
+  extern template void std::list<MyElem>::clear() noexcept;
+  ```
+- **Swap-to-clear idiom (`std::vector`):**
+  Named local empty vectors swapped with member vectors (`std::vector<T> tmp;
+  m_vec.swap(tmp);`) before later destructor statements produce the exact
+  inlined `>= 0x1000` over-aligned `HeapFree` + `_invalid_parameter_noinfo_noreturn`
+  sequence at scope exit (seen in `Kokuzouko`, `XV1Kokuzouko`).
+- **`std::list` destructor out-of-line:**
+  Using the same element type across multiple `std::list` members causes MSVC to
+  keep `std::list::~list()` out-of-line instead of inlining each one.
+- **`std::map` / `std::set` (`_Tree::_Tidy`):**
+  With a trivially-destructible value type (`std::map<int, int>`), `~_Tree()`
+  calls out-of-line `_Tree::erase(begin(), end())`. With a non-trivially-destructible
+  value type (`std::map<int, std::wstring>`), MSVC inlines `_Tidy()` directly into
+  `_Tree::_Erase(_Root())` + header reset + `HeapFree(_Myhead)` (seen in `MenuOptionHud`).
+- **`std::wstring` vs. opaque `0x20` structs:**
+  In `DBXV2`, `sub_140049330` is `std::wstring::~basic_string` and `sub_1401b9fe0`
+  is `std::wstring::_Tidy_deallocate`. When an element struct's implicit destructor
+  needs the full EH-state frame (e.g., `Result`), use real `std::wstring` members
+  rather than opaque `0x20` byte arrays with declared destructors.
+
+## Loops, Comparisons & Call Boundaries
+
+- **Unsigned vs. signed vector size comparison:**
+  - `m_vec.size() > i` emits `cmp rax, rsi; ja`
+  - `i < m_vec.size()` emits `cmp rdx, rax; jb`
+  - `for (int i = 0; i < 32u; ++i)` emits `movsxd rcx, edi` for array indexing
+    and unsigned `cmp edi, 0x20; jb` for the loop bound (seen in `TtlDeckSelect`).
+- **Iterator load order:**
+  Caching `auto it = v.begin(); auto end = v.end();` before a loop reproduces
+  `[rcx+0]` before `[rcx+8]` load ordering (seen in `VfxManager`).
+- **Sequential null-checks before `Finalize()` + `delete`:**
+  Writing two sequential guards (`if (p) { p->Finalize(); } if (p) { delete p; p = nullptr; }`)
+  reproduces loading `p` into a nonvolatile register before `Finalize()` and
+  reloading `[this+off]` before `delete` (seen in `PartnerCustomize`).
+- **By-value vs. `const T&` temporaries:**
+  Passing a signed `int` to `const unsigned int&` creates a stack temporary while
+  keeping the loop counter in a register (seen in `RecordEmblem`). Passing an
+  `int` instead of `bool` for a 0/1 flag emits `xor r8d, r8d; cmp ...; sete r8b`
+  zero-extension (seen in `RecordEmotion`).
+- **`std::memset` vs. scalar zeroing:**
+  `std::memset(&field, 0, 8)` emits `xor eax, eax; mov [rbx+off], rax`, whereas
+  direct field assignment reuses an already-zeroed callee-saved register like
+  `rsi` (seen in `RoomControl`, `TtlMenuFigureSelect`).
+
+## Inheritance, Alignment & Cross-DLL Imports
+
+- **Imported `XG::Singleton<T>` from `render_pass_x64`:**
+  Declare `extern template class RENDERPASS_API Singleton<Game::Common::Scene>;`
+  (or `GameRenderPass`) so `GetInstancePtr()` emits the exact `__imp_?instance@?1??Instance@...`
+  data relocation.
+- **Base class tail-call destructors:**
+  When a derived destructor writes an intermediate base's vtable and tail-calls
+  a grandparent destructor (`mov [rdi], Base1_vtable; jmp ~Base0`), split `Base0`
+  (out-of-line `virtual ~Base0()`) from `Base1 : public Base0` (inline `~Base1() {}`).
+- **16-byte aligned `EmMatrix` in a derived struct:**
+  Split vptr + scalars before `+0x20` into a base struct so `alignof(EmMatrix) == 16`
+  does not shift `+0x08` fields to `+0x10`. Copy identity matrices via a cached
+  `const EmMatrix& id = EmMathConst::mIdentity; dst.Row(0..3) = id.Row(0..3);`
+  to match `movaps` + `movdqa` (seen in `VfxManager`).
+- **Include order with `<windows.h>` / DirectX headers:**
+  Include `Game/Menu/*.h` and `Job/Helper.h` before `Eva/EmCanvas.h` (or any
+  header pulling in `<d3d11.h>` / `<windows.h>`), because `<objbase.h>` defines
+  `#define interface struct`.
