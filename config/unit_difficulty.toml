@@ -5440,6 +5440,22 @@ discoveries = ["Claim #486 (1 compile): 2/2 exact on attempt 1 (833/833 bytes, 4
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/PrivateSpaceDialog"
+band = 2
+reason = "Issue #742: class expansion of the generated deleting-destructor-only group Game/Menu/PrivateSpaceDialog (DBXV2 non-generated prospective/extension queues exhausted). RTTI/vtable/ctor/xref review found a 0x1f0-byte Menu::OggyBase subclass with 3 own functions, the same shape as LogoutDialog (#739); 3/3 (543/543 bytes) match exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: XG::Game::Menu::PrivateSpaceDialog : Menu::OggyBase (-> Common::OggyBase, Job::Helper, OggyBaseLayoutFixer). Vtable dat_1410c47e0 has 18 slots; own entries are [0] ??_G 0x140596360 and [9] vf09 0x1405963d0. Slot 11 is 0x14057f760, the identical dialog-forwarding vf11 that ICF folded into LogoutDialog's copy (inside LogoutDialog's address block; assigned to that unit by #739), so it is overridden inline here and left out of this unit. The rest are inherited Menu/Common::OggyBase entries. Vtable xrefs: constructor 0x1405962f0 and ??_G only. Lobby owners 0x1403dde40 and 0x14044f220 allocate 0x1f0 bytes and call PrivateSpaceDialog(int type). 0x140596230 (before the constructor; owner +0x230/+0xcba8, RecordMain construction) belongs to another class and is excluded; 0x140596550 starts QTheme. Layout: Menu::OggyBase to +0x1d8, 8 opaque bytes, m_type +0x1e0, CmnDialog* m_dialog +0x1e8; sizeof 0x1f0. Data: dat_1410b8e98 (data/msg/private_space_text literal), dat_1414bc9b0 (2 message keys KAM_STR_00_003/00_004), dat_1410c4870 (2 dialog modes 1,1)."
+scope_functions = ["0x1405962f0", "0x140596360", "0x1405963d0"]
+class_recovery = "reviewed"
+recovery_notes = "3/3 listed functions exact. Every relocation was checked one-to-one: vtable dat_1410c47e0 = ??_7PrivateSpaceDialog, Menu::OggyBase ctor/dtor/vf05/vf07, __imp_HeapFree, __imp_??2 (XG_NEW), CmnDialog ctor 0x1404e9010, CmnDialog::Open(wchar) sub_1404e9640, IsDone sub_14066d5a0 (also called on this), IsOk sub_14066d580, sub_14066d620, sub_14066d170, sub_14066d830, __ImageBase and the data above. Layout, virtual interface (including the ICF-folded slot 11), ownership (owns m_dialog, deleted in the destructor) and adjacent code were reviewed. The 8 bytes at +0x1d8 are not accessed and stay opaque."
+behavior = "Private-space confirmation popup. The constructor builds a Menu::OggyBase(0, 0) with no movie files, stores the message type, loads data/msg/private_space_text and starts. vf09 does nothing while suspended; once ready it creates a CmnDialog and opens it with the type's mode and resolved KAM_STR text. While the dialog is open it updates it; when it finishes it records the dialog's OK result in input mask 4 and sets mask 1. vf11 draws only the dialog. The destructor deletes the dialog."
+elapsed_hours = 0.15
+iterations = 1
+discoveries = ["Claim #742: source identical in shape to LogoutDialog (#739) matched on the first compile. Its slot-11 vf11 body is ICF-folded into LogoutDialog's 0x14057f760."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/EditChara"
 band = 3
 reason = "Issue #488: DBXV2 prospective exploration rank 1166 (band 3, effort 17.87, low confidence). Both listed destructor functions match 100% exact (2/2, 861/861 bytes, 36/36 relocations verified) on attempt 1."

@@ -26150,9 +26150,9 @@
 0x140596110 0x72 sub_140596110 kind=func
 0x140596190 0x9e sub_140596190 kind=func
 0x140596230 0xbc sub_140596230 kind=func
-0x1405962f0 0x6f XG::Game::Menu::PrivateSpaceDialog::PrivateSpaceDialog_ctor_or_dtor_1 kind=func  # guess
+0x1405962f0 0x6f ??0PrivateSpaceDialog@Menu@Game@XG@@QEAA@H@Z kind=func  # PrivateSpaceDialog (GUESS name); #742
 0x140596360 0x6c ??_GPrivateSpaceDialog@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1405963d0 0x172 XG::Game::Menu::PrivateSpaceDialog::vf09 kind=func  # guess
+0x1405963d0 0x172 ?vf09@PrivateSpaceDialog@Menu@Game@XG@@UEAAXM@Z kind=func  # PrivateSpaceDialog (GUESS name); #742
 0x140596550 0x131 XG::Game::Menu::QTheme::QTheme_ctor_or_dtor_1 kind=func  # guess
 0x140596690 0x6c ??_GQTheme@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x140596730 0x6e XG::Game::Menu::QTheme::vf11 kind=func  # guess

@@ -919,6 +919,11 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Menu/PrivateSpaceDialog"
+complete = true
+functions = ["0x1405962f0", "0x140596360", "0x1405963d0"]
+
+[[unit]]
 name = "Game/Menu/EditChara"
 complete = true
 functions = [
