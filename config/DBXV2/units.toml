@@ -353,8 +353,10 @@ functions = [
 
 [[unit]]
 name = "Game/Event/EditCharacter"
-complete = true
-functions = ["0x1403977d0", "0x1403979f0"]
+functions = [
+  "0x1403977d0", "0x1403979d8", "0x1403979f0", "0x140397b00",
+  "0x140397fb0", "0x140397fe0", "0x140398110", "0x1403981f0",
+]
 
 [[unit]]
 name = "Game/Quest/QuestStats"
