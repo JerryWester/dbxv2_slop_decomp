@@ -1,4 +1,7 @@
 #include "Eva/IEmFileSystem.h"
+#include "XG/HeapManager.h"
+
+#include <string.h>
 #include <windows.h>
 
 extern "C" unsigned long crc32(unsigned long crc, const unsigned char* buf, unsigned int len);  // sub_180008f20
@@ -82,7 +85,26 @@ void IEmFileSystem::GetArchiveInfo(std::vector<EmArchiveInfo>& info) {
     reinterpret_cast<EmFileSystemImplLayout*>(EmFileSystemImpl::GetInstance())->m_archives->GetArchiveInfo(info);
 }
 
+void IEmFileSystem::GetBaseFileName(const char* path, char* out, unsigned int size) {
+    if (!path || !out) return;
+    memset(out, 0, size);
+    std::string name(path);
+    std::string::size_type pos = name.rfind('\\');
+    if (pos != std::string::npos && pos < name.length()) {
+        strncpy(out, name.substr(pos + 1).c_str(), size);
+    }
+}
+
 IEmFileSystem::~IEmFileSystem() {}
+
+IEmFile* IEmFileSystem::Load(const char* name, unsigned int flags, void* buffer, __int64 size,
+                             EmFileCallback callback) {
+    EmFileCallbackObj* obj = XG_NEW EmFileCallbackObj(callback);
+    if (!obj) return nullptr;
+    IEmFile* file = LoadFile(name, flags, buffer, size, obj);
+    if (!file) delete obj;
+    return file;
+}
 
 IEmFile* IEmFileSystem::Load(const char* name, unsigned int flags) { return Load(name, flags, nullptr, 0, nullptr); }
 

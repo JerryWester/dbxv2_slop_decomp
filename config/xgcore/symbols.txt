@@ -1097,7 +1097,7 @@
 0x1800280d0 0xee sub_1800280d0 kind=leaf
 0x1800281c0 0x19 ?IsComplete@IEmFile@Eva@XG@@QEBAHXZ kind=func  # exact
 0x1800281e0 0xb ??1IEmFileSystem@Eva@XG@@MEAA@XZ kind=leaf  # exact (export)
-0x1800281f0 0x7b ??_GIEmFileSystem@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
+0x1800281f0 0x7b ??_EIEmFileSystem@Eva@XG@@MEAAPEAXI@Z kind=func  # #521: vector deleting dtor of the protected virtual dtor (slot 28)
 0x180028270 0xe ??0IEmFileSystem@Eva@XG@@QEAA@AEBV012@@Z kind=leaf  # exact (export)
 0x180028280 0x3a ?SetOrthoLH@EmFrustum@Eva@XG@@QEAAXMMMM@Z kind=leaf  # exact (export)
 0x1800282c0 0x6d ?SetOrthoLH@EmFrustum@Eva@XG@@QEAAXAEBUEmMatrix@23@@Z kind=leaf  # exact (export)
