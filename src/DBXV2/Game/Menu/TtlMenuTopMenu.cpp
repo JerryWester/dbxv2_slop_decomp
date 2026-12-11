@@ -13,12 +13,6 @@ namespace XG { namespace Game { namespace Menu {
 namespace {
 // Borrowed access prefixes only, not complete object or middleware layouts.
 struct ChildDrawPrefix { unsigned char unknown00[0x228]; int state228; };
-struct EventNumbersPrefix {
-    OggyEventPrefix first;
-    unsigned char unknown30[0x18];
-    double second_number;
-};
-static_assert(offsetof(EventNumbersPrefix, second_number) == 0x48, "second event number");
 }
 struct TopMenuManagerPrefix { unsigned char unknown00[0x630]; void* controller630; };
 extern TopMenuManagerPrefix* g_top_menu_manager;

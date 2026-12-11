@@ -13,7 +13,8 @@ struct EditCommentEntry {
 };
 struct EditCommentTextValue {
     std::wstring text;
-    unsigned char unknown20[8];
+    int selected20;  // 1 while not the current choice (cleared on selection)
+    int id24;        // text id passed to the lookup services
 };
 struct EditCommentGroup {
     int value00;
@@ -23,10 +24,22 @@ static_assert(sizeof(EditCommentEntry) == 0x28, "observed entry stride");
 static_assert(sizeof(EditCommentTextValue) == 0x28, "observed vector stride");
 static_assert(sizeof(EditCommentGroup) == 0x20, "observed group stride");
 
-// Only the primary virtual-deletion interface is used by this lifetime scope.
+// Owned children: deleted virtually, updated through slot 9 and drawn through
+// slot 11 (the common Oggy interface order).
 class EditCommentOwned {
 public:
     virtual ~EditCommentOwned();
+    virtual void vf01();
+    virtual void vf02();
+    virtual void vf03();
+    virtual void vf04();
+    virtual void vf05();
+    virtual void vf06();
+    virtual int vf07();
+    virtual void vf08();
+    virtual void vf09(float elapsed);
+    virtual void vf10();
+    virtual void vf11(Eva::EmDrawContext* context);
 };
 
 // Required lifetime prefix only; construction, complete allocation/alignment,
@@ -38,7 +51,12 @@ public:
     void vf11(Eva::EmDrawContext* context) override;
     void vf17(const OggyEventPrefix* event) override;
 private:
-    unsigned char m_unknown1f0[0x98];
+    int m_state1f0;              // vf09 state 0..5
+    int m_column1f4;             // selected slot within a group
+    int m_row1f8;                // selected group (0/1)
+    unsigned char m_unknown1fc[0x40];
+    int m_selection23c[2][8];    // value index per group slot, -1: none
+    unsigned char m_unknown27c[0x0c];
     EditCommentOwned* m_list288;
     EditCommentOwned* m_guide290;
     EditCommentEntry m_entries298[8];
@@ -46,7 +64,7 @@ private:
     std::wstring m_text418;
     Battle::CharacterFileTable* m_files438;
     Common::Message::File m_message440;
-    int m_value450;
+    float m_timer450;
     int m_value454;
 };
 }}}  // namespace XG::Game::Menu
