@@ -1,6 +1,7 @@
 #include "Game/Common/FileRequest.h"
 
 #include <cstddef>
+#include <cstring>
 
 namespace XG {
 namespace Game {
@@ -11,29 +12,29 @@ static_assert(offsetof(FileRequest, data) == 0x118, "FileRequest data offset");
 static_assert(offsetof(FileRequest, delegate) == 0x128, "FileRequest delegate offset");
 static_assert(offsetof(FileRequest, active) == 0x144, "FileRequest state offset");
 
-namespace {
-
-struct FileHandleMethods {
-    int (*isLoading)(const IFileHandle*);
-    int (*isReady)(const IFileHandle*);
-    int (*getResult)(const IFileHandle*);
-    const void* reserved;
-    const void* (*getData)(const IFileHandle*);
-    const char* (*getPathBuffer)(const IFileHandle*);
-    const char* (*getPath)(const IFileHandle*);
-    unsigned int (*getSize)(const IFileHandle*);
-};
-
-__forceinline const FileHandleMethods* fileHandleMethods(const IFileHandle* handle) {
-    return *reinterpret_cast<const FileHandleMethods* const*>(handle);
+FileRequest::FileRequest() {
+    std::memset(pathBuffer, 0, sizeof(pathBuffer));
+    path = pathBuffer;
+    unknown110 = 0;
+    priority = 0;
+    data = nullptr;
+    size = 0;
+    unknown124 = 0;
+    delegate = nullptr;
+    unknown130 = 0;
+    unknown138 = 0;
+    result = 0;
+    active = 0;
+    unknown148 = 0;
+    unknown150 = 0;
+    next = nullptr;
+    previous = nullptr;
 }
-
-}  // namespace
 
 int FileRequest::IsLoading() const {
     if (active) {
         if (delegate)
-            return fileHandleMethods(delegate)->isLoading(delegate);
+            return delegate->IsLoading();
         if (data || result)
             return 0;
     }
@@ -43,7 +44,7 @@ int FileRequest::IsLoading() const {
 int FileRequest::IsReady() const {
     if (active) {
         if (delegate)
-            return fileHandleMethods(delegate)->isReady(delegate);
+            return delegate->IsReady();
         if (data && !result)
             return 1;
     }
@@ -53,7 +54,7 @@ int FileRequest::IsReady() const {
 int FileRequest::GetResult() const {
     if (active) {
         if (delegate)
-            return fileHandleMethods(delegate)->getResult(delegate);
+            return delegate->GetResult();
         return result;
     }
     return 0;
@@ -61,25 +62,25 @@ int FileRequest::GetResult() const {
 
 const void* FileRequest::GetData() const {
     if (delegate)
-        return fileHandleMethods(delegate)->getData(delegate);
+        return delegate->GetData();
     return data;
 }
 
 const char* FileRequest::GetPathBuffer() const {
     if (delegate)
-        return fileHandleMethods(delegate)->getPathBuffer(delegate);
+        return delegate->GetPathBuffer();
     return pathBuffer;
 }
 
 const char* FileRequest::GetPath() const {
     if (delegate)
-        return fileHandleMethods(delegate)->getPath(delegate);
+        return delegate->GetPath();
     return path;
 }
 
 unsigned int FileRequest::GetSize() const {
     if (delegate)
-        return fileHandleMethods(delegate)->getSize(delegate);
+        return delegate->GetSize();
     return size;
 }
 
