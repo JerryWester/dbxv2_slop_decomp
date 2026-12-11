@@ -5186,6 +5186,22 @@ deferred_reason = "Refresh 0x1408cc580 (0x213 bytes) depends on about ten uniden
 discoveries = ["Claim #673: the TTL OggyBaseSe panel pattern (#661/#665/#670) transferred directly. The base slot count is the constructor's `compact ? 8 : 12`, and vf09's readiness check is an unqualified (virtual) vf07 call, unlike TtlFigureCustomStatus."]
 
 [[unit]]
+module = "DBXV2"
+name = "Game/Menu/TtlMenuPopup"
+band = 2
+reason = "Issue #679: class expansion of the generated deleting-destructor-only group Game/Menu/TtlMenuPopup (prospective exploration rank 652, band 2; DBXV2 non-generated prospective/extension queues exhausted). RTTI/vtable/ctor review found a 0x238-byte Menu::OggyBaseSe subclass with 3 own functions. Constructor and vf09 are exact; ??_G is byte-exact with one callee-identity difference."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: XG::Game::Menu::TtlMenuPopup : Menu::OggyBaseSe. Vtable dat_141124088 has 18 slots; only [0] ??_G 0x1408c0280 and [9] vf09 0x1408c02f0 are own (slot 17 is the inherited empty Menu::OggyBase::vf17, folded to 0x14001f580). Vtable xrefs: constructor 0x1408c0180 (OggyBaseSe(2, 11), two int arguments) and ??_G. vf09 spans 0x1408c02f0..0x1408c05ad including frags 0x1408c032d/0345/04ea/058f. Adjacent sub_1408c05b0 is a std::vector<wchar_t> fill constructor (STL, not a member) and 0x1408c0670 starts TtlMenuPopupGasha; 0x1408c0130 precedes the ctor and belongs to TtlMenuBg. Layout: OggyBaseSe to +0x1f0, ints +0x1f0/+0x1f4, std::wstring +0x1f8 and +0x218 (SSO capacity 7 stores in the ctor, sub_140049330 destruction). Data: dat_1414c4208 (POPUP_TTL iggy pair), literal L\"TTL_MNU_FCUS_*\"/L\"TTL_MUN_HED_26_000\"/L\"GNL_BTN_00_00x\" keys, \"data/msg/dialog\"."
+scope_functions = ["0x1408c0180", "0x1408c0280", "0x1408c02f0"]
+class_recovery = "reviewed"
+recovery_notes = "2/3 listed functions exact (ctor 0xf6, vf09 0x2bd); ??_G (0x69) is byte-identical but retail calls sub_140049330 (~basic_string<wchar_t>, out of line) for both text members where v141 inlines ~basic_string and calls _Tidy_deallocate (sub_1401b9fe0, byte-identical body). Every other relocation was checked one-to-one: vtable dat_141124088, OggyBaseSe ctor/dtor, Menu::OggyBase vf05/vf08/vf09, sub_1402c7810/8040/82a0/8340/83e0, sub_14066d170/d620, sub_140668d10 on dat_1415681d0, sub_140920a30/0c80, sub_1402ab5d0, memset (sub_140eb0dd2), wstring::assign(const wchar_t*) (sub_14019d500), __security_cookie/__security_check_cookie, __imp_HeapFree, dat_1414c4208 and the literals. The layout and the only own virtual are covered; no other own members exist."
+behavior = "TTL figure popup (POPUP_TTL.iggy, dialog messages). The constructor stores two ints (+0x1f0 and +0x1f4), requests the iggy pair, loads data/msg/dialog and starts the movie. vf09 updates the base once a UI exists; before that, when the base is ready, it opens the movie and fills 11 UI slots: a singular/plural heading chosen by +0x1f4 > 1, two message labels, both ints, a formatted line from sub_140920a30(+0x1f4) (kept in +0x1f8), a formatted line from sub_140920c80(+0x1f0, +0x1f4) (kept in +0x218), the sub_140920a30 value again, a third label and the two GNL_BTN button labels. The destructor calls sub_1402c7810 and destroys both strings."
+elapsed_hours = 0.25
+iterations = 9
+discoveries = ["Claim #679: the wstring members need the LobbyMenu/TtlBtlHudResult `extern template basic_string<wchar_t>::assign(const wchar_t*)` idiom to call sub_14019d500 out of line. The second format call needs the message service read into a local before the sub_140920c80 call. The singular/plural heading is two separate lookup calls in an if/else, which the compiler merges (a ternary key gives cmovg).", "??_G destructor callee identity: tried an inline destructor in the .cpp, an in-class destructor, std::array<std::wstring, 2> (adds ??_M) and a wrapper struct around both strings (inlines differently). None makes v141 call the out-of-line ~basic_string. SysMsg's matched ??_G has the same unresolved sub_140049330 vs _Tidy_deallocate identity difference, so this is a shared pattern; next step: find an inline-destructor context where /Ob1 keeps ~basic_string out of line."]
+
+[[unit]]
 module = "render_pass_x64"
 name = "PostFx/PostFxInterface"
 band = 3

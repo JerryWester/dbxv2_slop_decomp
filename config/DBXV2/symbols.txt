@@ -42200,9 +42200,9 @@
 0x1408bffa0 0xe8 XG::Game::Menu::TtlMenuBg::TtlMenuBg_ctor_or_dtor_1 kind=func  # guess
 0x1408c0090 0x4f ??_GTtlMenuBg@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1408c0130 0x39 sub_1408c0130 kind=func
-0x1408c0180 0xf6 XG::Game::Menu::TtlMenuPopup::TtlMenuPopup_ctor_or_dtor_1 kind=func  # guess
+0x1408c0180 0xf6 ??0TtlMenuPopup@Menu@Game@XG@@QEAA@HH@Z kind=func  # TtlMenuPopup (GUESS name); #679
 0x1408c0280 0x69 ??_GTtlMenuPopup@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1408c02f0 0x3d XG::Game::Menu::TtlMenuPopup::vf09 kind=func  # guess
+0x1408c02f0 0x3d ?vf09@TtlMenuPopup@Menu@Game@XG@@UEAAXM@Z kind=func  # TtlMenuPopup (GUESS name); #679
 0x1408c032d 0x18 frag_1408c032d kind=frag
 0x1408c0345 0x1a5 frag_1408c0345 kind=frag
 0x1408c04ea 0xa5 frag_1408c04ea kind=frag
