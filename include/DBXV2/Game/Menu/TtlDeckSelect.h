@@ -61,7 +61,10 @@ public:
         int m_id10;
         int m_unk14;
         int m_unk18;
-        int m_unk1c;
+        bool m_unk1c;
+        bool m_unk1d;
+        bool m_unk1e;
+        bool m_unk1f;
     };
     explicit TtlMenuDetailWindow(int mode);  // 0x1408ab750 (0x2f0 bytes)
     void Open(const Request* request, int arg1, int arg2);  // sub_1408abac0

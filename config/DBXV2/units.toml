@@ -857,7 +857,7 @@ functions = ["0x1408cbee0", "0x1408cc020", "0x1408cc090", "0x1408cc120", "0x1408
 
 [[unit]]
 name = "Game/Menu/TtlDeckSelect"
-complete = false
+complete = true
 functions = ["0x1408a7100", "0x1408a7660", "0x1408a7aa0", "0x1408a7b00", "0x1408a8510"]
 
 [[unit]]

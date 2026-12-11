@@ -60,8 +60,10 @@ TtlDeckSelect::TtlDeckSelect(int mode, OggyBase* guide)
     request.m_id04 = -1;
     request.m_unk14 = 0;
     request.m_unk18 = 0;
-    request.m_unk1c = 0;
     request.m_unk1c = false;
+    request.m_unk1d = false;
+    request.m_unk1e = false;
+    request.m_unk1f = false;
     request.m_id08 = -1;
     request.m_id0c = -1;
     request.m_id10 = -1;
