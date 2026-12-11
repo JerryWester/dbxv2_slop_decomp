@@ -42,7 +42,7 @@ public:
     Eva::TraceObject* m_trace;                // 0x198
     Eva::EmMaterialContainer* m_material;     // 0x1a0
     Eva::EmTextureContainer* m_texture;       // 0x1a8
-    int m_elapsed;                            // 0x1b0
+    EffectSfix32 m_elapsed;                   // 0x1b0
 };
 
 }  // namespace Vfx

@@ -2434,11 +2434,11 @@ layout_known = true
 scope_functions = ["0x14095f8e0", "0x14095f9c0", "0x14095fa10", "0x14095fa60", "0x14095fb40", "0x14095fb80", "0x14095fbc0", "0x14095fbf0", "0x14095fe00", "0x14095fe90", "0x14095feb0", "0x14095ff80", "0x1409600f0"]
 scope_notes = "All 13 functions of XG::Game::Vfx::Trace (vtable 0x14112d810, size 0x1c0, zero gaps): Job::Helper::RegisterJob<Trace>, ctor/dtor/Create/Release/vf25/IsActive/vf02/DebugDraw/vf21(leaf 0x14095fe90)/vf20/Update/JobDraw."
 class_recovery = "reviewed"
-recovery_notes = "11/13 exact (52/52 relocations audited 1-to-1). Update (0x14095ff80) is source-exact and differs only by the same 1-instruction mov edx,eax sfix32 conversion diff seen in ColorFade::Update; RegisterJob<Trace> (0x14095f8e0, 0xd7 vs 0xd9) has the standard 2-byte PMF regalloc diff."
+recovery_notes = "#662: 11/13 exact (52/52 relocations audited 1-to-1). #681: 12/13 exact. Update (0x14095ff80) now matches: as in ColorFade (#680), m_elapsed (+0x1b0) is an EffectSfix32 advanced with EffectSfix32::operator+=(const EffectSfix32&), which gives retail's mov edx,eax split. vf02 reads it as m_elapsed.value and stays exact. Only RegisterJob<Trace> (0x14095f8e0, 0xd7 vs 0xd9) keeps the standard 2-byte PMF regalloc diff."
 behavior = "VFX ribbon/trace effect wrapper driving XG::Eva::IEmTraceEngine / TraceObject with Scene::SetMrtGlare, LightingInterface::Apply, EmGeDeviceContext priority depth sorting, and dual update/draw job registration."
 elapsed_hours = 0.07
 iterations = 2
-discoveries = ["Effect::m_draw_queue (+0x78) holds the draw job queue and Effect::m_depth15c (+0x15c) holds the priority user depth.", "Added Scene::GlareTarget and Scene::SetMrtGlare declaration to Scene.h and created include/xgcore/Eva/IEmTraceEngine.h."]
+discoveries = ["Effect::m_draw_queue (+0x78) holds the draw job queue and Effect::m_depth15c (+0x15c) holds the priority user depth.", "Added Scene::GlareTarget and Scene::SetMrtGlare declaration to Scene.h and created include/xgcore/Eva/IEmTraceEngine.h.", "#681 (repeat claim, about 0.1 h claim-to-verification wall time, 1 compile/compare iteration; earlier fields cover #662): applied the ColorFade #680 EffectSfix32 elapsed-counter fix; it matched on the first compile, and the full DBXV2 per-function compare changed only Trace::Update."]
 
 [[unit]]
 module = "DBXV2"

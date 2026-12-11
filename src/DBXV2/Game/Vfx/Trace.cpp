@@ -54,7 +54,7 @@ void Trace::Create(const TraceDesc* desc) {
     m_material = desc->m_material;
     m_texture = desc->m_texture;
     InitFromDesc(reinterpret_cast<const LightDesc*>(desc));
-    m_elapsed = 0;
+    m_elapsed.value = 0;
     RegisterJob(m_queue, this, reinterpret_cast<void (Trace::*)(Job::HandlePrefix*)>(&Trace::Update), nullptr);
     RegisterJob(m_draw_queue, this, &Trace::JobDraw, nullptr);
 }
@@ -108,7 +108,7 @@ void Trace::vf02(void* arg) {
     Eva::EmTuple elapsed;
     elapsed.v = _mm_setzero_ps();
     if (m_trace->GetDuration() != 0) {
-        int raw = m_elapsed;
+        int raw = m_elapsed.value;
         float t = static_cast<float>(raw & 0xffff) * (1.0f / 65536.0f) + static_cast<float>(raw >> 16);
         elapsed.x = t / static_cast<float>(m_trace->GetDuration());
     }
@@ -163,7 +163,7 @@ void Trace::Update() {
         (dat_1415886c8 != nullptr && dat_1415886c8->GetFlag20() != 0)) {
         m_trace->SetDelta(0.0f);
     } else {
-        m_elapsed += m_speed;
+        m_elapsed += EffectSfix32(m_speed);
         int v = m_speed;
         m_trace->SetDelta(static_cast<float>(v & 0xffff) * (1.0f / 65536.0f) + static_cast<float>(v >> 16));
     }
