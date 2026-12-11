@@ -12,6 +12,7 @@ namespace System {
 // GUESS: field names. The defaults are the ones callers construct it with
 // before RenderSettings::GetDesc overwrites it.
 struct RENDERPASS_API RenderSettingDesc {
+#ifdef RENDERPASS_EXPORTS
     RenderSettingDesc()
         : unk00(1),
           unk04(1),
@@ -28,6 +29,9 @@ struct RENDERPASS_API RenderSettingDesc {
           unk30(1),
           unk34(1),
           extra() {}
+#else
+    RenderSettingDesc();
+#endif
     int GetDoFQuality(int quality) const;
     int GetGlareQuality() const;
     float GetMapLODMul() const;

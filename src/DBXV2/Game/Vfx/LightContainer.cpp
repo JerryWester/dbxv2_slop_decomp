@@ -89,7 +89,7 @@ void LightContainer::vf00(const SpawnEntry* entry, const SpawnParams* params, in
     }
 }
 
-void LightContainer::vf01(Job::HandlePrefix*) {
+void LightContainer::vf01() {
     for (std::list<Light*>::iterator it = m_active_list.begin(), end = m_active_list.end(); it != end; ++it) {
         (*it)->Update();
     }
@@ -190,7 +190,7 @@ void LightContainer::vf10(void* owner, int value) {
 
 void LightContainer::vf19(Job::QueuePrefix* q1, Job::QueuePrefix* q2, void* arg) {
     Clear();
-    RegisterJob(q1, this, &LightContainer::vf01, nullptr);
+    RegisterJob(q1, this, reinterpret_cast<void (LightContainer::*)(Job::HandlePrefix*)>(&LightContainer::vf01), nullptr);
     RegisterJob(q2, this, &LightContainer::JobCleanup, nullptr);
     for (std::list<Light*>::iterator it = m_chunks.begin(), end = m_chunks.end(); it != end; ++it) {
         Light* p = *it;

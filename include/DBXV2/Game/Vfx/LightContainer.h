@@ -59,7 +59,7 @@ public:
 class IContainer : public Job::Helper {
 public:
     virtual void vf00(const SpawnEntry* entry, const SpawnParams* params, int unk = 0) = 0;  // [0] +0x00
-    virtual void vf01(Job::HandlePrefix* job) = 0;                              // [1] +0x08
+    virtual void vf01() = 0;                                                    // [1] +0x08
     virtual void vf02(void* arg) = 0;                                           // [2] +0x10
     virtual void vf03(void* a, int b, int c) = 0;                               // [3] +0x18
     virtual void vf04(void* owner, int id) = 0;                                 // [4] +0x20
@@ -75,8 +75,8 @@ public:
     virtual int vf14() = 0;                                                     // [14] +0x70
     virtual int vf15() = 0;                                                     // [15] +0x78
     virtual void vf16() {}                                                      // [16] +0x80
-    virtual int vf17() = 0;                                                     // [17] +0x88
-    virtual int vf18(void* a) = 0;                                              // [18] +0x90
+    virtual int vf17(void* owner, int id) = 0;                                  // [17] +0x88
+    virtual int vf18() = 0;                                                     // [18] +0x90
     virtual void vf19(Job::QueuePrefix* q1, Job::QueuePrefix* q2, void* arg) = 0;  // [19] +0x98
     virtual void vf20(ResourceContainer* resource) = 0;                         // [20] +0xa0
     virtual void vf21(int value) = 0;                                           // [21] +0xa8
@@ -99,7 +99,7 @@ public:
     }
 
     void vf00(const SpawnEntry* entry, const SpawnParams* params, int unk = 0) override;
-    void vf01(Job::HandlePrefix* job) override;
+    void vf01() override;
     void vf02(void* arg) override;
     void vf03(void* a, int b, int c) override;
     void vf04(void* owner, int id) override;
@@ -114,8 +114,8 @@ public:
     int vf13() override;
     int vf14() override;
     int vf15() override;
-    int vf17() override;
-    int vf18(void* a) override;
+    int vf17(void* owner, int id) override;
+    int vf18() override;
     void vf19(Job::QueuePrefix* q1, Job::QueuePrefix* q2, void* arg) override;
     void vf20(ResourceContainer* resource) override;
     void vf21(int value) override;

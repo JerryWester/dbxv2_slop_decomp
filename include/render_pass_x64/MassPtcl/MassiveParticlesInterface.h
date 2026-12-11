@@ -79,7 +79,11 @@ public:
     void RequestUpdate();
 #endif
     void ClearUpdateRequest() { _InterlockedExchange(reinterpret_cast<volatile long*>(&m_update_request), 0); }
+#ifdef RENDERPASS_EXPORTS
     void RequestSkipRender() { _InterlockedIncrement(reinterpret_cast<volatile long*>(&m_skip_render_request)); }
+#else
+    void RequestSkipRender();
+#endif
     void ClearSkipRenderRequest() { _InterlockedExchange(reinterpret_cast<volatile long*>(&m_skip_render_request), 0); }
 
     void MakeMassiveParticleRenderPassTaskState(int update_arg, int render_arg,

@@ -2301,6 +2301,23 @@ iterations = 3
 discoveries = ["MassPtcl::PresetControlParam is a 16-byte __m128/float4 union (avoiding /GS security cookie in vf21).", "Guarding MassiveParticlesInterface::GetClient and RequestUpdate inline bodies with #ifdef RENDERPASS_EXPORTS lets DBXV2 emit the exact DLL imports while preserving render_pass_x64 matches."]
 
 [[unit]]
+module = "DBXV2"
+name = "Game/Vfx/MassiveParticlesContainer"
+band = 2
+reason = "Claim #649: full 24-function TU of XG::Game::Vfx::MassiveParticlesContainer + MassiveParticles vector deleting dtor (0x140958220..0x14095949e). 22/24 functions match 100.00% exact (68/68 relocations audited 1-to-1); vf18 differs solely by /fp:fast (jp after ucomiss under /fp:precise), and RegisterJob<MassiveParticlesContainer> differs by 2 bytes (0xd7 vs 0xd9)."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x140958220", "0x140958300", "0x140958460", "0x1409584f0", "0x1409585c0", "0x1409587c0", "0x140958850", "0x1409588e0", "0x1409589d0", "0x140958a90", "0x140958b20", "0x140958bd0", "0x140958cd0", "0x140958d70", "0x140958dc0", "0x140958e70", "0x140958f60", "0x140959010", "0x140959080", "0x140959180", "0x140959230", "0x1409592e0", "0x140959320", "0x140959430"]
+scope_notes = "All 24 functions from 0x140958220 to 0x14095949e (zero gaps). Fixed 8-element MassiveParticles[] pool, free-stack vector, active list protected by XG::MonitorLock, Job::Helper job registration, RenderSettings::GetDesc massive-particles enable check, and RequestSkipRender hook."
+class_recovery = "reviewed"
+recovery_notes = "22/24 exact (ctor, deleting dtor, MassiveParticles vector deleting dtor, vf00..vf12, vf17, vf19, vf21, vf22, JobCleanup, JobUpdate; 68/68 relocations audited 1-to-1). vf18 (0xe7 vs 0xfd) is source-exact and differs only by /fp:fast jp-elision; RegisterJob (0xd7 vs 0xd9) differs by 2 bytes in PMF register allocation."
+behavior = "Pooled VFX container for 8 MassiveParticles instances with XG::MonitorLock synchronization, RenderSettings massive-particle toggle check, and battle flag-13 skip-render request."
+elapsed_hours = 0.12
+iterations = 4
+discoveries = ["IContainer::vf01 takes 0 arguments (confirmed by JobUpdate calling [rax+8] without rdx).", "IContainer::vf00 4th parameter (r9d) is stored in MassiveParticlesContainer::m_unk58 (+0x58) and checked against 1 or 11 in JobUpdate.", "GlobalBattle1415681C0+0x24 bit 13 is tested via an int-returning negated getter (!IsDrawMassiveParticles -> shr 13; not eax; test al, 1)."]
+deferred_reason = "Released at 22/24 exact (+22 new exact DBXV2 functions); vf18 requires /fp:fast and RegisterJob differs by 2 bytes."
+
+[[unit]]
 module = "xgcore"
 name = "XG/Thread"
 band = 2

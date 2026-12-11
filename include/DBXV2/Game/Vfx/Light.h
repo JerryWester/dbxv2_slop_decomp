@@ -74,7 +74,7 @@ public:
     virtual void vf06(int value);                                        // [6] +0x30
     virtual void vf07(int value);                                        // [7] +0x38
     virtual void vf08(int value);                                        // [8] +0x40
-    virtual void vf09();                                                 // [9] +0x48
+    virtual void vf09(int a, unsigned short b, int c);                   // [9] +0x48
     virtual void vf10();                                                 // [10] +0x50
     virtual void vf11();                                                 // [11] +0x58
     virtual void vf12();                                                 // [12] +0x60
@@ -82,7 +82,7 @@ public:
     virtual int vf14();                                                  // [14] +0x70
     virtual void vf15();                                                 // [15] +0x78
     virtual ~EffectBase();                                               // [16] +0x80
-    virtual void vf17();                                                 // [17] +0x88
+    virtual void vf17(int value);                                        // [17] +0x88
     virtual void vf18(int a, int b);                                     // [18] +0x90
     virtual void vf19();                                                 // [19] +0x98
     virtual int vf20(void* a, void* b);                                  // [20] +0xa0
@@ -123,7 +123,11 @@ public:
     unsigned char m_pad70[0x10];         // 0x070
     EffectUpdateCallback* m_callback;    // 0x080
     int m_id88;                          // 0x088
-    unsigned char m_pad8c[0x104];        // 0x08c..0x190
+    unsigned char m_pad8c[0x24];         // 0x08c..0x0b0
+    Eva::EmVector m_vecB0;               // 0x0b0
+    unsigned char m_padC0[0x80];         // 0x0c0..0x140
+    Eva::EmVector m_vec140;              // 0x140
+    unsigned char m_pad150[0x40];        // 0x150..0x190
 };
 
 class Light : public Effect {
