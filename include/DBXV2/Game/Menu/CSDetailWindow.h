@@ -10,7 +10,13 @@ public:
     CSDetailWindow(LoginBonusTextState* text, int mode);
     ~CSDetailWindow() override;
 private:
-    unsigned char m_unknown1f0[0xd0];
+    unsigned char m_unknown1f0[0x0c];
+public:
+    // ItemList::vf09 reads these: kind 5 with state 2 keeps the window busy.
+    int m_kind1fc;                   // +0x1fc
+    int m_state200;                  // +0x200
+private:
+    unsigned char m_unknown204[0xbc];
 };
 static_assert(sizeof(CSDetailWindow) == 0x2c0, "observed detail allocation");
 }}}  // namespace XG::Game::Menu

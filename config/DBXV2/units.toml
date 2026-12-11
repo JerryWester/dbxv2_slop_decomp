@@ -530,8 +530,8 @@ functions = ["0x140646b90", "0x140646e90"]
 
 [[unit]]
 name = "Game/Menu/ItemList"
-complete = true
-functions = ["0x140540d10", "0x140540fd0"]
+complete = false
+functions = ["0x140540d10", "0x140540fd0", "0x140541710", "0x1405422d0"]
 
 [[unit]]
 name = "Game/Menu/TitleMenu"

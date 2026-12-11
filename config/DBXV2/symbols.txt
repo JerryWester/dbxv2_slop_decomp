@@ -24867,7 +24867,7 @@
 0x140541470 0x13c sub_140541470 kind=func
 0x1405415b0 0xad sub_1405415b0 kind=func
 0x140541660 0xa1 sub_140541660 kind=func
-0x140541710 0x5b XG::Game::Menu::ItemList::vf13 kind=func  # guess
+0x140541710 0x5b ?vf13@ItemList@Menu@Game@XG@@UEAAXXZ kind=func
 0x140541790 0x32 sub_140541790 kind=leaf
 0x1405417d0 0x35 sub_1405417d0 kind=leaf
 0x140541810 0x2c sub_140541810 kind=leaf
@@ -24902,7 +24902,7 @@
 0x140542080 0x91 sub_140542080 kind=func
 0x140542120 0x130 sub_140542120 kind=func
 0x140542250 0x74 sub_140542250 kind=func
-0x1405422d0 0x1e XG::Game::Menu::ItemList::vf09 kind=func  # guess
+0x1405422d0 0x1e ?vf09@ItemList@Menu@Game@XG@@UEAAXM@Z kind=func
 0x1405422ee 0x22c frag_1405422ee kind=frag
 0x14054251a 0x52 frag_14054251a kind=frag
 0x14054256c 0x12a frag_14054256c kind=frag
