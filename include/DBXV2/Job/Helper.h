@@ -3,17 +3,19 @@
 
 namespace XG {
 namespace Job {
-// GUESS: view names. Reviewed calls use context id slot2 and detach slot5;
-// the other slots and complete object remain unknown.
+// GUESS: view names. Reviewed calls use context id slot2, target slot3 and
+// detach slot5; the other slots and complete object remain unknown.
 struct HandlePrefix {
     struct Interface {
         void* unknown_slots00[2];
         unsigned int (*context_id)(HandlePrefix* self);
-        void* unknown_slots03[2];
+        void* (*target)(HandlePrefix* self);
+        void* unknown_slot04;
         void (*detach)(HandlePrefix* self);
     };
     const Interface* interface;
     unsigned int GetContextId() { return interface->context_id(this); }
+    void* GetTarget() { return interface->target(this); }
     void Detach() { interface->detach(this); }
 };
 
