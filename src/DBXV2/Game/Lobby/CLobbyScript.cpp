@@ -17,9 +17,30 @@ struct LobbyResManagerABI {
 
 extern "C" void* sub_140790710();
 
+// Strings are released through the shared out-of-line destructors
+// (sub_140041a50, sub_140049330).
+namespace std {
+extern template basic_string<char>::~basic_string();
+extern template basic_string<wchar_t>::~basic_string();
+extern template void list<pair<const string, int>>::clear() noexcept;  // sub_1402472c0
+}
+
 namespace XG {
 namespace Game {
 namespace Lobby {
+
+CLobbyScript::CLobbyScript() {
+    m_unk130 = nullptr;
+    m_drawable_d0 = nullptr;
+    m_ui_d8 = nullptr;
+    m_data_mgr = nullptr;
+    m_unk1c0 = nullptr;
+    for (int i = 0; i < 6; ++i) {
+        m_unk770[i] = nullptr;
+    }
+    m_unk7e0 = nullptr;
+    Finalize();
+}
 
 CLobbyScript::~CLobbyScript() {
     if (m_script_id >= 0) {

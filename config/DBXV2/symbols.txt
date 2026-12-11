@@ -19665,7 +19665,7 @@
 0x1404193b0 0xb9 XG::Game::Lobby::CUniValue::CUniValue_ctor_or_dtor_29 kind=func  # guess
 0x140419470 0x117 sub_140419470 kind=func
 0x140419590 0xb0 sub_140419590 kind=func
-0x140419640 0x235 XG::Game::Lobby::CLobbyScript::CLobbyScript_ctor_or_dtor_1 kind=func  # guess
+0x140419640 0x235 ??0CLobbyScript@Lobby@Game@XG@@QEAA@XZ kind=func  # vtable dat_14108e9a0, ends with Finalize
 0x140419880 0x3e sub_140419880 kind=func
 0x1404198c0 0x152 sub_1404198c0 kind=func
 0x140419a20 0x228 ??1CLobbyScript@Lobby@Game@XG@@UEAA@XZ kind=func  # medium
