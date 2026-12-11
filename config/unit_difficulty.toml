@@ -259,6 +259,22 @@ discoveries = ["A helper taking the enclosing list rather than its embedded tabl
 
 [[unit]]
 module = "render_pass_x64"
+name = "Game/Common/SamplerManager"
+band = 2
+reason = "Issue #499: extension queue_rank 1 (band 2, effort 10.14, medium confidence), chosen after non-generated prospective work was exhausted (AGENTS.md priority 2). The three added exported implicit members match 100% exact with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Added the dllexport-generated copy constructor 0x18001aff0 (28B), copy assignment 0x18001bcc0 (18B) and vector-deleting destructor 0x18001cb20 (135B). The symbol map named the last one ??_G, but its array-delete branch (??_M with element size 0x18) makes it ??_E, which dllexport vtables reference; renamed to match sibling ??_E entries. The existing SamplerManager.cpp already emits all three. Layout: vptr, m_samplers +0x08, m_num +0x10 (copied members). The two pre-existing CreateSampler overloads remain partial."
+scope_functions = ["0x18001aff0", "0x18001bcc0", "0x18001cb20", "0x1800379d0", "0x1800379f0", "0x180037a20", "0x180037aa0", "0x180037c90", "0x180037ec0", "0x180037f50", "0x180037fe0", "0x180038070"]
+class_recovery = "partial"
+recovery_notes = "10/12 listed functions exact after this extension (3 added, 181/181 bytes; relocations reviewed: vtable, ??1, ??_M, HeapFree). The enum-argument CreateSampler overloads (0x180037aa0 91.45%, 0x180037c90 72.90%) are unchanged by this claim."
+behavior = "Exported value semantics of the sampler table manager: member-wise copy of the sampler array pointer and count, and the vector-deleting destructor used by the exported vtable."
+elapsed_hours = 0.15
+iterations = 2
+discoveries = ["Claim #499: dllexport classes put ??_E (vector deleting destructor) in the vtable; symbols.txt can label it ??_G, which fncmp then reports as a 0x87-vs-0x3c mismatch against the scalar ??_G the TU also emits. Check for the ??_M call before treating such a pair as a mismatch.", "Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "render_pass_x64"
 name = "Game/Common/SceneColorPaletteManager"
 band = 3
 reason = "Issue #192: ready queue rank 1, effort 5.55, medium confidence. Ten prior matches are preserved; the task-state setup still differs solely in the final ordering of the target-descriptor tail store and palette-manager store with v141."
