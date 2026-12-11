@@ -77,13 +77,13 @@ struct MenuSub630 {
     ~MenuSub630();  // sub_1408d44b0
 };
 
-// GUESS: element shape (four zero-initialized words); five sit at Main+0xe0.
-struct MenuSlot20 {
-    MenuSlot20() : m_unk00(nullptr), m_unk08(nullptr), m_unk10(nullptr), m_unk18(nullptr) {}
-    void* m_unk00;
-    void* m_unk08;
-    void* m_unk10;
-    void* m_unk18;
+// GUESS: names. Twenty words at Main+0xe0, cleared by a loop in their
+// constructor (retail: an 8x-unrolled loop of two iterations plus four).
+struct MenuSlotTable {
+    MenuSlotTable() {
+        for (int i = 0; i < 20; ++i) m_ptrs[i] = nullptr;
+    }
+    void* m_ptrs[20];
 };
 
 class Main : public MenuListenerList, public XG::Singleton<Main> {
@@ -123,7 +123,7 @@ private:
     void* m_unkc0;                               // +0x0c0
     int m_unkc8;                                 // +0x0c8
     unsigned char m_padcc[0x14];                 // +0x0cc
-    MenuSlot20 m_slotse0[5];                   // +0x0e0
+    MenuSlotTable m_slotse0;                     // +0x0e0
     void* m_unk180;                              // +0x180
     Battle::CharacterFileTable m_chara_files188; // +0x188 (0x20B)
     Common::SceneResourceManager m_scene_res;    // +0x1a8 (0x408B)

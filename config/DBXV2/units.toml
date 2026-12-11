@@ -525,7 +525,7 @@ functions = [
 
 [[unit]]
 name = "Game/Menu/Main"
-complete = false
+complete = true
 functions = ["0x140667d80", "0x140668000", "0x1406683b0"]
 
 [[unit]]
