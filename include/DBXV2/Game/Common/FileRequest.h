@@ -41,7 +41,7 @@ public:
     int result;
     unsigned int active;
     unsigned int unknown148;  // Deferred-release publication flag.
-    void* unknown150;  // Deferred-release argument, published by sub_1402de860.
+    unsigned long long unknown150;  // Release stamp; legacy producer transports its bits as void*.
     FileRequest* next;
     FileRequest* previous;
 };

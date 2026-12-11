@@ -57,6 +57,7 @@ static_assert(sizeof(FileRequest) == 0x168, "FileRequest size");
 static_assert(offsetof(FileRequest, data) == 0x118, "FileRequest data offset");
 static_assert(offsetof(FileRequest, delegate) == 0x128, "FileRequest delegate offset");
 static_assert(offsetof(FileRequest, active) == 0x144, "FileRequest state offset");
+static_assert(offsetof(FileRequest, unknown150) == 0x150, "FileRequest release stamp offset");
 
 FileRequest::FileRequest() {
     std::memset(pathBuffer, 0, sizeof(pathBuffer));
@@ -483,7 +484,7 @@ void sub_1402de770(FileRequestManager* manager, unsigned int count, FileRequest*
 }
 
 void sub_1402de860(FileRequest* request, void* argument) {
-    request->unknown150 = argument;
+    request->unknown150 = reinterpret_cast<unsigned long long>(argument);
     _InterlockedExchange(reinterpret_cast<volatile long*>(&request->unknown148), 1);
 }
 
@@ -510,6 +511,71 @@ void sub_1402dee00(FileRequestManager* manager, unsigned int count, FileRequest*
         } while (--remaining);
     }
 }
+
+// Resolve flagged requests against existing queues, avoiding delegation cycles.
+// The original operation name and member/free-function scope are unknown.
+void sub_1402dd760(FileRequestManager* manager) {
+    MonitorLock lock(manager->monitor140);
+    FileRequestList* lists[] = {&manager->listA0, &manager->listC0,
+                               &manager->listE0, &manager->list100,
+                               &manager->list120};
+    for (FileRequest* request = manager->list60.tail; request;) {
+        FileRequest* previous = request->previous;
+        if (request->unknown110) {
+            for (unsigned int i = 0; i < 5; ++i) {
+                for (FileRequest* candidate = lists[i]->tail; candidate;
+                     candidate = candidate->previous) {
+                    if ((candidate->delegate || candidate->unknown124 > 0) &&
+                        candidate->unknown110 && candidate->pathBuffer[0] &&
+                        std::strcmp(candidate->path, request->path) == 0 &&
+                        std::strcmp(candidate->pathBuffer, request->pathBuffer) == 0 &&
+                        candidate != request) {
+                        FileRequest* delegate = candidate->delegate;
+                        while (delegate) {
+                            if (delegate == request)
+                                break;
+                            delegate = delegate->delegate;
+                        }
+                        if (!delegate) {
+                            sub_1402de6d0(request, candidate);
+                            detachRequest(manager->list60, request);
+                            prependRequest(manager->listC0, request);
+                            goto nextRequest;
+                        }
+                    }
+                }
+            }
+        }
+        detachRequest(manager->list60, request);
+        manager->list80.InsertByPriority(request);
+    nextRequest:
+        request = previous;
+    }
+}
+
+// Publish completed batches before moving them into their active queues.
+void sub_1402ddc10(FileRequestManager* manager) {
+    MonitorLock lock(manager->monitor140);
+    for (FileRequest* request = manager->listC0.tail; request;
+         request = request->previous)
+        request->active = 1;
+    manager->listC0.MoveFrontTo(manager->listC0.size, &manager->listE0);
+    for (FileRequest* request = manager->list120.tail; request;
+         request = request->previous)
+        request->active = 1;
+    manager->list120.MoveFrontTo(manager->list120.size, &manager->list100);
+}
+
+std::list<FileRequest*>* sub_1402de050(FileRequestManager* manager) {
+    return &manager->pending;
+}
+
+unsigned long long sub_1402de080(const FileRequest* request) {
+    // Historical release producers still transport these opaque bits as void*.
+    // FileSystem's arithmetic establishes a 64-bit stamp, not pointer ownership.
+    return request->unknown150;
+}
+
 }  // namespace Common
 }  // namespace Game
 }  // namespace XG

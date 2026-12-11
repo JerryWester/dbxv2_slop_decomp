@@ -37,6 +37,12 @@ public:
     Monitor monitor178;
 };
 
+// Observed receiver ABIs; original names and declaration scope are unknown.
+void sub_1402dd760(FileRequestManager* manager);
+void sub_1402ddc10(FileRequestManager* manager);
+std::list<FileRequest*>* sub_1402de050(FileRequestManager* manager);
+unsigned long long sub_1402de080(const FileRequest* request);
+
 }  // namespace Common
 }  // namespace Game
 }  // namespace XG
