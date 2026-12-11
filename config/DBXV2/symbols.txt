@@ -14513,9 +14513,9 @@
 0x1402dcda0 0x50 sub_1402dcda0 kind=func
 0x1402dcdf0 0x5d sub_1402dcdf0 kind=func
 0x1402dce50 0x8e ??0FileRequest@Common@Game@XG@@QEAA@XZ kind=func  # guess
-0x1402dcee0 0x165 sub_1402dcee0 kind=func
+0x1402dcee0 0x165 ??0FileRequestManager@Common@Game@XG@@QEAA@XZ kind=func
 0x1402dd050 0x49 ??1FileRequest@Common@Game@XG@@UEAA@XZ kind=func
-0x1402dd0b0 0x8e sub_1402dd0b0 kind=func
+0x1402dd0b0 0x8e ??1FileRequestManager@Common@Game@XG@@UEAA@XZ kind=func
 0x1402dd140 0xb2 ??_EFileRequest@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1402dd200 0x31 ??_GFileRequestList@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1402dd240 0xac ??_GFileRequestManager@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
@@ -14529,7 +14529,7 @@
 0x1402ddc10 0xb9 sub_1402ddc10 kind=func
 0x1402ddcd0 0xbf sub_1402ddcd0 kind=func
 0x1402ddd90 0xeb sub_1402ddd90 kind=func
-0x1402dde80 0x16a sub_1402dde80 kind=func
+0x1402dde80 0x16a ?Cleanup@FileRequestManager@Common@Game@XG@@QEAAXXZ kind=func
 0x1402ddff0 0x1e ?GetData@FileRequest@Common@Game@XG@@UEBAPEBXXZ kind=leaf  # inferred
 0x1402de010 0x1e ?GetPath@FileRequest@Common@Game@XG@@UEBAPEBDXZ kind=leaf  # inferred
 0x1402de030 0x1b ?GetPathBuffer@FileRequest@Common@Game@XG@@UEBAPEBDXZ kind=leaf  # inferred
