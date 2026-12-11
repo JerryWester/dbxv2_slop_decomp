@@ -35,7 +35,7 @@ struct OptionHudSub460 {
 };
 
 struct OptionHudSub708 {
-    ~OptionHudSub708();  // sub_14066fec0
+    ~OptionHudSub708();  // sub_14066fec0, external container cleanup ABI only
     unsigned char m_data[0x18];
 };
 
@@ -71,6 +71,7 @@ struct OptionSys8160 {
     void Func2EE750(int arg1, int arg2);  // sub_1402ee750
 };
 
+extern int g_menu_opt_state_cf0c;          // dat_14158cf0c
 extern int g_menu_opt_state_cf08;          // dat_14158cf08
 extern OptionSaveSys* g_option_sys_8310;   // dat_141568310
 extern OptionSoundSys* g_option_sound_81f0;// dat_1415681f0
@@ -90,11 +91,20 @@ public:
     // Inferred constructor ABI from MenuOption allocation; source spelling unknown.
     explicit MenuOptionHud(MenuOption* owner);  // 0x14066e630
     virtual ~MenuOptionHud();
+    void vf04() override;
+    void vf12() override;
+    void vf13() override;
+    void vf14(const OggyEventPrefix* event) override;
+    void vf15() override;
+    void vf17(const OggyEventPrefix* event) override;
 
 private:
     void Func66D830(int arg1, int arg2);  // sub_14066d830
 
-    std::map<int, OptionHudStr> m_map1f0;    // +0x1f0
+    // Observed string key at node+0x20 and 16-byte adjusted callback at +0x40.
+    typedef void (MenuOptionHud::*EventCallback)(const OggyEventPrefix*);
+    static_assert(sizeof(EventCallback) == 16, "observed callback ABI");
+    std::map<std::string, EventCallback> m_map1f0; // +0x1f0
     OptionHudStr m_arr200[15];      // +0x200
     unsigned char m_pad3e0[0x78];   // +0x3e0
     OptionHudSub458 m_sub458;       // +0x458
@@ -106,7 +116,11 @@ private:
     OptionHudStr m_arr5d0[2];       // +0x5d0
     void* m_unk610;                 // +0x610
     void* m_snd618;                 // +0x618
-    unsigned char m_pad620[0xc8];   // +0x620
+    unsigned char m_pad620[0xa0];   // +0x620
+    std::uintptr_t m_ui_member6c0;  // +0x6c0, borrowed UI lookup handle
+    unsigned char m_pad6c8[0x10];   // +0x6c8
+    std::uintptr_t m_ui_member6d8;  // +0x6d8, borrowed UI lookup handle
+    unsigned char m_pad6e0[0x08];   // +0x6e0
     OptionHudPoly* m_obj6e8;        // +0x6e8
     OptionHudPoly* m_obj6f0;        // +0x6f0
     unsigned char m_pad6f8[0x10];   // +0x6f8
