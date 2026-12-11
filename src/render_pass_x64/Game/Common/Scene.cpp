@@ -1,7 +1,9 @@
 // XG::Game::Common::Scene: global render settings and two switchable
-// parameter sets. Only the small accessors are decompiled so far.
+// parameter sets, including directional-light controls. Class recovery remains partial.
 #include "Game/Common/Scene.h"
 #include "Eva/EmCamera.h"
+#include "Eva/EmLight.h"
+#include <cmath>
 
 namespace XG {
 namespace Game {
@@ -158,6 +160,89 @@ void Scene::ResetRenderingFunctor() {
     if (m_rendering_functor) {
         if (m_rendering_functor_owned) delete m_rendering_functor;
         m_rendering_functor = nullptr;
+    }
+}
+
+// Working game-helper declaration; original name/scope and unused return type are unknown.
+void sub_18003e920(Eva::EmMatrix* matrix, float pitch, float yaw, float roll) {
+    const Eva::EmMatrix& identity = Eva::EmMathConst::mIdentity;
+    matrix->Row(0) = identity.Row(0);
+    matrix->Row(1) = identity.Row(1);
+    matrix->Row(2) = identity.Row(2);
+    matrix->Row(3) = identity.Row(3);
+    float sp = std::sin(pitch), cp = std::cos(pitch);
+    float sy = std::sin(yaw), cy = std::cos(yaw);
+    float sr = std::sin(roll), cr = std::cos(roll);
+    matrix->m[0][0] = sy * sp * sr + cr * cy;
+    matrix->m[0][1] = sr * cp;
+    matrix->m[0][2] = sr * sp * cy - cr * sy;
+    matrix->m[1][0] = cr * sp * sy - sr * cy;
+    matrix->m[1][1] = cr * cp;
+    matrix->m[1][2] = cy * sp * cr + sr * sy;
+    matrix->m[2][0] = sy * cp;
+    matrix->m[2][1] = -sp;
+    matrix->m[2][2] = cy * cp;
+}
+
+namespace {
+inline Eva::EmVector normalizedSceneDirection(float x, float y, float z) {
+    Eva::EmVector direction(x, y, z, 0.0f);
+    __m128 xx = _mm_mul_ss(direction.v, direction.v);
+    __m128 yy = _mm_shuffle_ps(direction.v, direction.v, _MM_SHUFFLE(1, 1, 1, 1));
+    yy = _mm_mul_ss(yy, yy);
+    __m128 zz = _mm_shuffle_ps(direction.v, direction.v, _MM_SHUFFLE(2, 2, 2, 2));
+    zz = _mm_mul_ss(zz, zz);
+    __m128 length = _mm_sqrt_ss(_mm_add_ss(_mm_add_ss(xx, yy), zz));
+    if (_mm_ucomigt_ss(length, _mm_setzero_ps())) {
+        __m128 scale = _mm_div_ss(_mm_set_ss(1.0f), length);
+        direction.v = _mm_mul_ps(direction.v, _mm_shuffle_ps(scale, scale, 0));
+    }
+    return direction;
+}
+}  // namespace
+
+void Scene::SetLightDir(int index, float x, float y, float z) {
+    if (static_cast<unsigned int>(index) <= 1)
+        getSceneParameter().light_dirs[index].direction = normalizedSceneDirection(x, y, z);
+}
+
+void Scene::SetBGLightDir(float x, float y, float z) {
+    Eva::EmLight* light = getSceneParameter().lights[2];
+    if (light)
+        light->m_direction = normalizedSceneDirection(x, y, z);
+}
+
+namespace {
+inline Eva::EmVector rotatedSceneLightDirection(const Eva::EmMatrix& rotation) {
+    const Eva::EmVector axis(0.0f, -1.0f, 0.0f, 0.0f);
+    Eva::EmVector result;
+    __m128 x = _mm_mul_ps(_mm_shuffle_ps(axis.v, axis.v, _MM_SHUFFLE(0, 0, 0, 0)), rotation.r[0]);
+    __m128 y = _mm_mul_ps(_mm_shuffle_ps(axis.v, axis.v, _MM_SHUFFLE(1, 1, 1, 1)), rotation.r[1]);
+    __m128 z = _mm_mul_ps(_mm_shuffle_ps(axis.v, axis.v, _MM_SHUFFLE(2, 2, 2, 2)), rotation.r[2]);
+    result.v = _mm_add_ps(_mm_add_ps(x, y), z);
+    return result;
+}
+}  // namespace
+
+void Scene::SetLightRotDir(int index, float pitch, float yaw) {
+    if (static_cast<unsigned int>(index) > 1)
+        return;
+    Eva::EmLight* light = getSceneParameter().lights[index];
+    if (light) {
+        Eva::EmMatrix rotation;
+        sub_18003e920(&rotation, pitch * 0.017453292f, yaw * 0.017453292f, 0.0f);
+        light->m_direction = rotatedSceneLightDirection(rotation);
+        getSceneParameter().light_dirs[index].rot_dir.Set(pitch, yaw, 0.0f, 0.0f);
+    }
+}
+
+void Scene::SetBGLightRotDir(float pitch, float yaw) {
+    Eva::EmLight* light = getSceneParameter().lights[2];
+    if (light) {
+        Eva::EmMatrix rotation;
+        sub_18003e920(&rotation, pitch * 0.017453292f, yaw * 0.017453292f, 0.0f);
+        light->m_direction = rotatedSceneLightDirection(rotation);
+        getSceneParameter().light_dirs[2].rot_dir.Set(pitch, yaw, 0.0f, 0.0f);
     }
 }
 

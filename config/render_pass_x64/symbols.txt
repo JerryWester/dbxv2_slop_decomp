@@ -1134,7 +1134,7 @@
 0x18003e830 0x13 ?SetResourceLighting@Scene@Common@Game@XG@@QEAAHPEBXI@Z kind=leaf  # exact (export)
 0x18003e850 0x5a ?SetResourceOffEnvToon@Scene@Common@Game@XG@@QEAAHPEBXI@Z kind=func  # exact
 0x18003e8b0 0x68 ?SetResrouceNoise@Scene@Common@Game@XG@@QEAAHAEAHPEBXI@Z kind=func  # exact
-0x18003e920 0x16d sub_18003e920 kind=func
+0x18003e920 0x16d ?sub_18003e920@Common@Game@XG@@YAXPEAUEmMatrix@Eva@3@MMM@Z kind=func
 0x18003ea90 0x39 ?SetScreenDivision@Scene@Common@Game@XG@@QEAAXAEBUScreenDivisionParam@234@@Z kind=leaf  # exact (export)
 0x18003ead0 0x85 ?SetShadowParam@Scene@Common@Game@XG@@QEAAXAEBUShadowParam@234@@Z kind=leaf  # exact (export)
 0x18003eb60 0x48 ?SetShadowParameter@Scene@Common@Game@XG@@QEAAXH@Z kind=leaf  # exact (export)

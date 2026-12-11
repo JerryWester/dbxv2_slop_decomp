@@ -200,6 +200,10 @@ public:
     Eva::EmVector GetVFXLightDir() const;
     void SetDiffuseVFX(const Eva::EmVector& color);
     void GetDiffuseVFX(Eva::EmVector& color) const;
+    void SetLightDir(int index, float x, float y, float z);
+    void SetBGLightDir(float x, float y, float z);
+    void SetLightRotDir(int index, float pitch, float yaw);
+    void SetBGLightRotDir(float pitch, float yaw);
     Eva::EmLight* GetLight(int index);
     Eva::EmLight* GetBGLight();
     const Eva::EmCamera* GetMainCamera() const;
