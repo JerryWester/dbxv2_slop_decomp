@@ -9177,6 +9177,7 @@
 0x1401f17f4 0x1a7 frag_1401f17f4 kind=frag
 0x1401f199b 0x8 frag_1401f199b kind=frag
 0x1401f19d0 0x30 sub_1401f19d0 kind=func
+0x1401f1a00 0xc sub_1401f1a00 kind=leaf  # QTEBtlHud +0x728 forward (tail call target of QTERepeatedAction::vf03); #723
 0x1401f1a10 0xc sub_1401f1a10 kind=leaf
 0x1401f1a20 0x17 sub_1401f1a20 kind=leaf
 0x1401f1a40 0x312 sub_1401f1a40 kind=func
@@ -10664,10 +10665,10 @@
 0x140230490 0x28 ??0QTEReleaseActionDesc@Battle@Game@XG@@QEAA@AEBUQTEActionParam@123@@Z kind=func  # QTEReleaseActionDesc (GUESS param type); #721
 0x1402304c0 0x46 ??_GQTEReleaseAction@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x140230510 0x46 ?vf03@QTEReleaseAction@Battle@Game@XG@@UEAAXM@Z kind=func  # QTEReleaseAction (GUESS name); #721
-0x140230560 0x3a XG::Game::Battle::QTERepeatedAction::QTERepeatedAction_ctor_or_dtor_1 kind=func  # guess
-0x1402305a0 0x33 XG::Game::Battle::QTERepeatedActionDesc::QTERepeatedActionDesc_ctor_or_dtor_1 kind=func  # guess
+0x140230560 0x3a ??0QTERepeatedAction@Battle@Game@XG@@QEAA@AEBUQTERepeatedActionDesc@123@@Z kind=func  # QTERepeatedAction (GUESS param type); #723
+0x1402305a0 0x33 ??0QTERepeatedActionDesc@Battle@Game@XG@@QEAA@AEBUQTEActionParam@123@@Z kind=func  # QTERepeatedActionDesc (GUESS param type); #723
 0x1402305e0 0x46 ??_GQTERepeatedAction@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x140230630 0x4e XG::Game::Battle::QTERepeatedAction::vf03 kind=func  # guess
+0x140230630 0x4e ?vf03@QTERepeatedAction@Battle@Game@XG@@UEAAXM@Z kind=func  # QTERepeatedAction (GUESS name); #723
 0x140230680 0x4a sub_140230680 kind=leaf
 0x1402306d0 0x14 sub_1402306d0 kind=leaf
 0x1402306f0 0x22 sub_1402306f0 kind=leaf

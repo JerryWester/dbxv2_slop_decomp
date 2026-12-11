@@ -4435,6 +4435,22 @@ discoveries = ["Claim #721: the QTE action family (QTEActionBase/QTEInputActionB
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/QTERepeatedAction"
+band = 1
+reason = "Issue #723: class expansion of the generated deleting-destructor-only group Game/Battle/QTERepeatedAction (DBXV2 non-generated prospective/extension queues exhausted; sibling of QTEReleaseAction #721, outside the concurrent Menu expansion work). RTTI/vtable/factory review found a 0x28-byte QTEInputActionBase subclass plus its descriptor; 4/4 (271/271 bytes) match exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: QTERepeatedAction : QTEInputActionBase : QTEActionBase (vtable dat_140f950d8, 11 slots) and QTERepeatedActionDesc : QTEInputActionDescBase : QTEActionDescBase (vtable dat_140f950c8, one slot). Own entries: [0] ??_G 0x1402305e0 and [3] vf03 0x140230630. Slot 4 (0x14022f630) is shared with QTECommandAction/QTEReleaseAction and slot 9 is ret_1_14001FA10; both stay unassigned, as does the Desc deleting destructor (shared_vfunc_14022F5F0). The only caller of both constructors is the factory 0x140230d00, which builds the Desc in a 0x20-byte stack slot and allocates 0x28 bytes for the action. Layout: QTEInputActionBase to +0x1c, then m_required20 (desc +0x18, from parameter record +0x30) and m_count24 (initially 0). vf03 tail-calls QTEBtlHud 0x1401f1a00 (+0x728 forward), which was missing from symbols.txt and was added as sub_1401f1a00 (0xc bytes)."
+scope_functions = ["0x140230560", "0x1402305a0", "0x1402305e0", "0x140230630"]
+class_recovery = "reviewed"
+recovery_notes = "4/4 listed functions exact (271/271 bytes). Relocations checked one-to-one: base constructors 0x14022f8a0/0x14022f8e0, vtables dat_140f950d8/dat_140f950c8, base destructor sub_14022f9d0, __imp_?HeapFree, the base vf03 (ICF empty 0x14001f580), QTEInputActionBase::CheckRepeat sub_14022fcb0, the HUD lookup sub_1402306f0 and QTEBtlHud sub_1401f1a00. Layout, virtual interface and ownership (no owned members) were reviewed. The QTE parameter record (QTEActionParam) is now a partial view with the fields the descriptors read (+0x04, +0x0c, +0x30, +0x40)."
+behavior = "Battle QTE 'mash the button' action. The descriptor copies the required press count from the QTE parameter record (+0x30). Each update (vf03) calls the base update; on every press reported by CheckRepeat(-1) it increments the counter, marks the action cleared (state 1) once the counter reaches the required count, and pulses the QTE HUD. GetType returns 1."
+elapsed_hours = 0.2
+iterations = 2
+discoveries = ["Claim #723: the constructor needs the count copy in the body and only the zero in the initializer list: retail stores the constant zero before the vtable pointer and the copied count after it. With both in the initializer list, v141 stores the zero last."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/MatchingLobby/CMain"
 band = 4
 reason = "Issue #440: DBXV2 prospective exploration rank 1218 (band 4, effort 28.25, low confidence; skipping Game/Menu/*, TtlBtlHudResult, TtlLoadVsCore, and Game/Common/OggyBase pending #423). Both functions (~CMain 1687B, ??_GCMain 60B; 1747/1747 bytes) match 100% exact in 2 compiles with MSVC v141 (19.16.27054, /Ob1)."

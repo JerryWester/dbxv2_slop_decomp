@@ -3,13 +3,6 @@
 
 namespace XG { namespace Game { namespace Battle {
 
-// GUESS: names. QTE battle HUD view; SetGauge forwards to +0x700.
-class QTEBtlHud {
-public:
-    void SetGauge(float value);  // sub_1401f1a10
-};
-QTEBtlHud* sub_1402306f0();  // battle system (dat_1415681c0) +0x4a58, then +0x22dc0
-
 QTEReleaseAction::QTEReleaseAction(const QTEReleaseActionDesc& desc) : QTEInputActionBase(desc) {
 }
 

@@ -615,6 +615,11 @@ complete = true
 functions = ["0x140230460", "0x140230490", "0x1402304c0", "0x140230510"]
 
 [[unit]]
+name = "Game/Battle/QTERepeatedAction"
+complete = true
+functions = ["0x140230560", "0x1402305a0", "0x1402305e0", "0x140230630"]
+
+[[unit]]
 name = "Game/MatchingLobby/CMain"
 complete = false
 functions = [
