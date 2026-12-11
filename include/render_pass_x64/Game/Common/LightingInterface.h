@@ -37,6 +37,10 @@ public:
 
     // Upper/middle/lower ambient colours of one light group.
     struct HemiSphere {
+        HemiSphere()
+            : upper(0.8f, 0.8f, 0.8f, 1.0f),
+              middle(0.5f, 0.5f, 0.5f, 1.0f),
+              lower(0.2f, 0.2f, 0.2f, 1.0f) {}
         Eva::EmVector upper;
         Eva::EmVector middle;
         Eva::EmVector lower;
@@ -66,6 +70,8 @@ public:
 
     Eva::EmLight* AddLight(int group, unsigned int enable_mask, unsigned int param);
     void RemoveLight(Eva::EmLight* light);
+    void Apply(Eva::EmDrawContext* context, int group, const Eva::EmVector& target,
+               unsigned int id, unsigned int filter);
 
     void EnableLight(Eva::EmLight* light, int group);
     void DisableLight(Eva::EmLight* light, int group);
@@ -103,6 +109,10 @@ public:
 
 private:
     unsigned int getLightAttribute(int group);
+    void assignLightChara(Eva::EmDrawContext* context, const Eva::EmVector& target,
+                          unsigned int id, unsigned int filter);
+    void assignLightCharaForVFX(Eva::EmDrawContext* context);
+    int calcLuminance(float& lum, float& atten, const Eva::EmLight* light, const Eva::EmVector& target);
 
     int m_config;                                   // 0x008
     Eva::EmLightSystem* m_light_system;             // 0x010

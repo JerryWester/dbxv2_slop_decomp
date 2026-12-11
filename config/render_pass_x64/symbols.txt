@@ -323,7 +323,7 @@
 0x18001bf80 0x93 ??_E?$Singleton@VDynToonLightInterface@DynToon@XG@@@XG@@UEAAPEAXI@Z kind=func  # medium
 0x18001c020 0x93 ??_E?$Singleton@VDynToonRendererInterface@DynToon@XG@@@XG@@UEAAPEAXI@Z kind=func  # medium
 0x18001c0c0 0x93 ??_G?$Singleton@VGameRenderPass@Common@Game@XG@@@XG@@UEAAPEAXI@Z kind=func  # medium
-0x18001c160 0x93 ??_G?$Singleton@VLightingInterface@Common@Game@XG@@@XG@@UEAAPEAXI@Z kind=func  # medium
+0x18001c160 0x93 ??_E?$Singleton@VLightingInterface@Common@Game@XG@@@XG@@UEAAPEAXI@Z kind=func  # medium
 0x18001c200 0x93 ??_G?$Singleton@VMassiveParticlesInterface@MassPtcl@XG@@@XG@@UEAAPEAXI@Z kind=func  # medium
 0x18001c2a0 0x93 ??_G?$Singleton@VPortraitManager@Common@Game@XG@@@XG@@UEAAPEAXI@Z kind=func  # medium
 0x18001c340 0x93 ??_E?$Singleton@VPostFxInterface@PostFx@XG@@@XG@@UEAAPEAXI@Z kind=func  # medium
@@ -1766,10 +1766,10 @@
 0x18005ba30 0x2d ??1GrassActionResource@Common@Game@XG@@QEAA@XZ kind=func
 0x18005ba60 0x23 ?Release@GrassActionResource@Common@Game@XG@@QEAAXXZ kind=func
 0x18005ba90 0x83 ?SetResource@GrassActionResource@Common@Game@XG@@QEAAHPEAPEBXI@Z kind=func
-0x18005bb20 0x37 sub_18005bb20 kind=func
+0x18005bb20 0x37 ??$_Buynode@AEBUSSPLEntry@LightingInterface@Common@Game@XG@@@?$_List_buy@USSPLEntry@LightingInterface@Common@Game@XG@@V?$allocator@USSPLEntry@LightingInterface@Common@Game@XG@@@std@@@std@@QEAAPEAU?$_List_node@USSPLEntry@LightingInterface@Common@Game@XG@@PEAX@1@PEAU21@0AEBUSSPLEntry@LightingInterface@Common@Game@XG@@@Z kind=func
 0x18005bb60 0x129 ??0LightingInterface@Common@Game@XG@@QEAA@XZ kind=func  # exact
 0x18005bc90 0x62 ??1LightingInterface@Common@Game@XG@@UEAA@XZ kind=func  # exact
-0x18005bd00 0x87 ??_GLightingInterface@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
+0x18005bd00 0x87 ??_ELightingInterface@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x18005bd90 0x166 ?AddLight@LightingInterface@Common@Game@XG@@QEAAPEAVEmLight@Eva@4@HII@Z kind=func  # exact
 0x18005bf00 0x106 ?Apply@LightingInterface@Common@Game@XG@@QEAAXPEAVEmDrawContext@Eva@4@HAEBUEmVector@64@II@Z kind=func  # exact
 0x18005c010 0x51 ?DisableLight@LightingInterface@Common@Game@XG@@QEAAXPEAVEmLight@Eva@4@H@Z kind=func  # exact

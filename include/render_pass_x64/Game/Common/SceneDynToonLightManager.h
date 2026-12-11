@@ -75,6 +75,7 @@ public:
     DynToon::DynToonRUController* GetDynToonRUController(int id);
 
     int CreateUnlitLightSource(DynToon::DynToonRUController* controller);
+#ifndef XG_NO_INLINE_RELEASE_UNLIT
     void ReleaseUnlitLightSource() {
         DynToon::DynToonLightInterface* light_interface = Singleton<DynToon::DynToonLightInterface>::GetInstancePtr();
         if (light_interface && m_unlit) {
@@ -82,6 +83,9 @@ public:
             m_unlit = nullptr;
         }
     }
+#else
+    void ReleaseUnlitLightSource();
+#endif
     const DynToon::IDynToonLightSource* GetUnlitLightSource() { return m_unlit; }
 
 protected:
