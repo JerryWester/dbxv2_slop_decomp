@@ -17,7 +17,8 @@ public:
     void Initialize(FileRequestManager* owner);
     FileRequest* Request(const char* path, unsigned int flags,
                          unsigned int request_flags, void* argument, void* callback);
-    void Release(FileRequest* request, void* argument);
+    // Numeric release epoch supplied by FileSystem; original API name inferred.
+    void Release(FileRequest* request, unsigned long long release_stamp);
 
     struct Entry {
         unsigned long threadID;

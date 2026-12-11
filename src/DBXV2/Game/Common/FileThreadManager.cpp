@@ -122,18 +122,18 @@ FileRequest* FileThreadManager::Request(const char* path, unsigned int flags,
     return fallback.Request(path, flags, request_flags, argument, callback);
 }
 
-void FileThreadManager::Release(FileRequest* request, void* argument) {
+void FileThreadManager::Release(FileRequest* request, unsigned long long release_stamp) {
     unsigned long thread_id = ThreadGetID();
     for (unsigned int i = 0; i < count; ++i) {
         if (thread_id == entries[i].threadID) {
             FileThreadContext* context = entries[i].context;
-            sub_1402de860(request, argument);
+            sub_1402de860(request, reinterpret_cast<void*>(release_stamp));
             context->releases[context->releaseCount++] = request;
             return;
         }
     }
     MonitorLock lock(monitor80);
-    sub_1402de860(request, argument);
+    sub_1402de860(request, reinterpret_cast<void*>(release_stamp));
     fallback.releases[fallback.releaseCount++] = request;
 }
 
