@@ -1,4 +1,5 @@
 #include "Game/Battle/NeGbbItemStateNotice.h"
+#include "Game/Battle/NeGbbSelectableSkillChange.h"
 #include <cstring>
 
 namespace XG {
@@ -17,17 +18,6 @@ struct GbbItemNoticeBattleSystem {
     GbbItemNoticeHandler m_item_statef150;  // +0xf150
 };
 extern GbbItemNoticeBattleSystem* g_1415681c0;
-
-// The packet of NeGbbSelectableSkillChange (vtable dat_140f8f7b8, payload
-// size 0x18). Its constructor 0x140216f00 and destructor 0x140216f60 belong
-// to that class; Request below wraps its 20-byte type 0x71 payload in it.
-struct GbbSelectableSkillChangeData;
-class CPacketGbbSelectableSkillChange : public NetPacketBase {
-public:
-    explicit CPacketGbbSelectableSkillChange(const GbbSelectableSkillChangeData* data);
-    ~CPacketGbbSelectableSkillChange() override;
-    int vf01() override;
-};
 
 NeGbbItemStateNotice::NeGbbItemStateNotice() {
     vf01();
