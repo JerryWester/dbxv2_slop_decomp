@@ -42,6 +42,7 @@ struct MMapSub41A50 {
 };
 
 struct MMapSub3FE2E0 {
+    MMapSub3FE2E0();   // sub_1403fe2c0
     ~MMapSub3FE2E0();  // sub_1403fe2e0
     unsigned char m_data[0x08];
 };
