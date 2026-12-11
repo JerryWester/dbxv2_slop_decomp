@@ -4468,6 +4468,22 @@ discoveries = ["Claim #729: the two global maps at dat_1415823f0 and dat_1415824
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/QTELongPushAction"
+band = 2
+reason = "Issue #732: coordinator-assigned class expansion of the generated deleting-destructor-only groups Game/Battle/QTELongPushAction and Game/Battle/QTETakeOverLongPushParam (one TU block), following the QTE family #721-#729. 8/8 (552/552 bytes) match exact with MSVC v141 on the first compile."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Block 0x1402301f0..0x14023045f. RTTI: QTELongPushAction : QTEInputActionBase : QTEActionBase (vtable dat_140f94fa8), QTELongPushActionDesc : QTEInputActionDescBase (dat_140f94f80, slot 0 the shared Desc ??_G 0x14022f5f0), and QTETakeOverLongPushParam : QTETakeOverInputParamBase (dat_140f94f90: [0] ??_G 0x1402302c0, [1] GetType ICF 0x140088800 = 2). Own action slots: [0] ??_G 0x140230270, [3] vf03 0x1402303e0, [4] vf04 0x1402303b0, [5] CreateTakeOverParam 0x140230300 (the base slot is the ICF null return 0x14001f590, so the base declaration was corrected from int(float) to QTETakeOverParamBase*()), [8] vf08 0x140230370. Slot 9 (shared 0x140088800, returns 2) stays unassigned. The only caller of both constructors is the factory 0x140230c40. Layout: QTEInputActionBase to +0x1c, float m_required20 (desc +0x18, param +0x34), float m_held24; QTETakeOverLongPushParam is 0x10 bytes (vptr + float m_held08, XG_NEW(0x10) in CreateTakeOverParam). The take-over param has no user-declared destructor, so its ??_G calls ~QTETakeOverInputParamBase without its own vtable store."
+scope_functions = ["0x1402301f0", "0x140230230", "0x140230270", "0x1402302c0", "0x140230300", "0x140230370", "0x1402303b0", "0x1402303e0"]
+class_recovery = "reviewed"
+recovery_notes = "8/8 listed functions exact (552/552 bytes). Relocations checked one-to-one: QTEInputActionBase/QTEInputActionDescBase/QTETakeOverInputParamBase constructors and destructors, vtables dat_140f94fa8/f80/f90, __imp_??2 (XG_NEW) and __imp_?HeapFree, QTEActionBase::CanTakeOver, QTEInputActionBase::CheckHold, the base vf03 (ICF empty 0x14001f580), the HUD lookup sub_1402306f0 and QTEBtlHud::SetGauge sub_1401f1a10. Layout, virtual interface and ownership were reviewed. CreateTakeOverParam hands a new heap object to its caller."
+behavior = "Battle QTE 'hold the button' action. Each update (vf03) calls the base update, then adds the elapsed time to the held time while CheckHold(-1) succeeds (marking the action cleared once the required time is reached) and resets it to 0 otherwise. It then sets the QTE HUD gauge to min(held, required) / required. vf08 reports 1 while running if (required - held) >= the time limit. CreateTakeOverParam returns a new QTETakeOverLongPushParam carrying the held time, and vf04 restores it from a matching take-over parameter. GetType returns 2."
+elapsed_hours = 0.3
+iterations = 1
+discoveries = ["Claim #732: the constructor zeroes +0x20..+0x27 with one 8-byte store before copying the required time, which matches zero-initializing both floats in the initializer list and assigning the required time in the body. CreateTakeOverParam writes the held time without a null check after XG_NEW (retail does the same), and the EH frame comes from the inlined QTETakeOverLongPushParam constructor."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/QTEReleaseAction"
 band = 1
 reason = "Issue #721: class expansion of the generated deleting-destructor-only group Game/Battle/QTEReleaseAction (DBXV2 non-generated prospective/extension queues exhausted; Battle namespace chosen to avoid the concurrent Menu expansion worker). RTTI/vtable/factory review found a 0x20-byte QTEInputActionBase subclass plus its descriptor; 4/4 (215/215 bytes) match exact with MSVC v141 on the first compile."

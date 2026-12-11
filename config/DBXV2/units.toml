@@ -634,6 +634,14 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/QTELongPushAction"
+complete = true
+functions = [
+  "0x1402301f0", "0x140230230", "0x140230270", "0x1402302c0",
+  "0x140230300", "0x140230370", "0x1402303b0", "0x1402303e0",
+]
+
+[[unit]]
 name = "Game/Battle/QTEReleaseAction"
 complete = true
 functions = ["0x140230460", "0x140230490", "0x1402304c0", "0x140230510"]

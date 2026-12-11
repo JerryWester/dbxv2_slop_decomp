@@ -4,7 +4,7 @@ namespace XG { namespace Game { namespace Battle {
 
 // GUESS: names. Source record copied by the QTE action descriptors
 // (QTEActionDescBase reads +0x40, QTEInputActionDescBase +0x04/+0x0c,
-// QTERepeatedActionDesc +0x30). Other bytes stay opaque.
+// QTERepeatedActionDesc +0x30, QTELongPushActionDesc +0x34). Other bytes stay opaque.
 struct QTEActionParam {
     unsigned char m_unknown00[0x04];
     int m_value04;
@@ -12,7 +12,8 @@ struct QTEActionParam {
     int m_value0c;
     unsigned char m_unknown10[0x20];
     int m_repeat30;
-    unsigned char m_unknown34[0x0c];
+    float m_hold34;
+    unsigned char m_unknown38[0x08];
     float m_time40;
 };
 
@@ -45,7 +46,7 @@ public:
     virtual void vf02(float elapsed);                       // ICF 0x14001f580
     virtual void vf03(float elapsed);                       // ICF 0x14001f580
     virtual void vf04(const QTETakeOverParamBase* param);   // ICF 0x14001f580
-    virtual int vf05(float elapsed);                        // ICF 0x14001f590: 0
+    virtual QTETakeOverParamBase* CreateTakeOverParam();    // ICF 0x14001f590: nullptr
     virtual int GetState() const;                           // ICF 0x14001fa10: 1
     virtual int IsTimeOver();                               // 0x14022f490
     virtual int vf08();                                     // 0x14022f4c0: IsTimeOver()
