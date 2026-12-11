@@ -248,6 +248,11 @@ public:
     void SetCustomFlag(unsigned int flags);
     void SetCustomFlagEnable(unsigned int bit, int enable);
     unsigned int GetSamplerEditRevision() const;
+    // Number of records Save writes.
+    unsigned int GetEnableNum();
+    // Writes one record per enabled setting to a file HANDLE; swap selects
+    // big-endian output. Returns the record count.
+    int Save(void* file, int swap);
 
     unsigned int m_flags;                   // 0x00
     unsigned char m_alpha_test_value;       // 0x04

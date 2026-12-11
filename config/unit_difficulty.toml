@@ -108,6 +108,24 @@ discoveries = ["#539: tail merging in the target shares identical default-store 
 
 [[unit]]
 module = "xgcore"
+name = "Eva/EmContextParameter"
+band = 4
+reason = "Issue #547: extension of the existing accessor TU with GetEnableNum (0x179) and Save (0xf96). Save is a fully inlined record serializer, which sets band 4."
+blockers = []
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x180013be0", "0x18002a670", "0x18002a7f0", "0x180031140", "0x180031150", "0x180031160", "0x180031190", "0x1800311b0", "0x1800311d0", "0x1800311f0", "0x180031210", "0x180031230", "0x180031250", "0x180031270", "0x180031280", "0x180031290", "0x1800312a0", "0x1800312b0", "0x1800312c0", "0x1800312d0", "0x1800312e0", "0x1800312f0", "0x180031310", "0x180031340", "0x180031360", "0x180031410", "0x180031430", "0x180031530", "0x1800315a0", "0x1800315c0", "0x1800315d0", "0x1800315e0", "0x180031610", "0x180031800", "0x180031850", "0x180032040", "0x180032050", "0x180032060", "0x180032070", "0x180032090", "0x1800320b0", "0x1800320c0", "0x1800320d0", "0x1800320e0", "0x1800320f0", "0x180032100", "0x180032110", "0x180032120", "0x180032130", "0x180032140", "0x180032150", "0x180032160", "0x180032170", "0x180032180", "0x1800321a0", "0x180098ad0", "0x180098b00", "0x180098b20", "0x180098b30", "0x180098b50"]
+scope_notes = "#547 reviews the two added members against the existing EmContextParameter layout (flags +0, alpha test +4, blend type +5, billboard type +6, texture filter mask +8 and bytes +0xa, mip-LOD mask +0x10 and floats +0x14, animation +0x24, custom +0x28). Save writes, for each enabled setting, a 32-byte name from the table at dat_18010ffa0 (26 names: BackFace..CustomFlag), a u16 type (1 integer, 0 float), a u16 count (1) and a 4-byte value through WriteFile, byte-swapping when swap is set, and returns the record count. Order: texture filters, mip LODs, alpha test, alpha blend (+ blend type), the 11 remaining flags, custom flags (if any bit 0..7), animation channels (if any bit 0..19), billboard (+ billboard type). GetEnableNum returns the same count."
+class_recovery = "partial"
+recovery_notes = "#547: listed functions not all exact. GetEnableNum is the same size at 97.3%: only the operand order of three mip-LOD mask tests differs. Save is structurally complete (all 30 record paths, swap forms and order match; 0xfca vs 0xf96); the remaining differences are allocation-level: the target keeps a dedicated zero register (r12), recomputes the name index each loop iteration instead of strength-reducing it, and assigns the WriteFile 'written' slots differently. The record helpers are __forceinline as the LTCG inlining stand-in."
+behavior = "Serializes the enabled context parameters as (name[32], u16 type, u16 count, value) records to a file HANDLE, optionally big-endian, and reports how many records that produces."
+elapsed_hours = 0.5
+iterations = 9
+discoveries = ["#547: exploration extension queue_rank 4, band 4, effort 56.48 (ranked with a local overrides copy because ao/TrophyManager's class_recovery value on main is invalid; reported on #543). AlphaBlendType and BillboardType records are counted by repeating the flag test, which GetEnableNum mirrors. The name table is declared extern (g_context_parameter_names) since its owner is not identified."]
+deferred_reason = "#547: partial landed; Save and GetEnableNum differ only by allocation-level choices consistent with LTCG. Revisit if a later toolchain finding explains the zero-register and loop-index forms."
+
+[[unit]]
+module = "xgcore"
 name = "XG/FixedSizeAllocator"
 band = 5
 reason = "Issue #173: all three unmatched functions differ only by a heap-instance load omitted by retail LTCG; standalone /c cannot eliminate this unused receiver with the current shared heap declaration."
