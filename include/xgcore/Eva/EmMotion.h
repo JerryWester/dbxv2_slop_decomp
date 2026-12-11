@@ -13,7 +13,7 @@ struct EMO_NODE_HEAD {
     unsigned char unk06[2];
     unsigned int node_offset;    // 0x08
     unsigned int node_name_table_offset;  // 0x0c  node name offsets from this header
-    unsigned char unk10[4];
+    unsigned int node_group_offset;       // 0x10  EmNodeGroup table
     unsigned int node_group_name_table_offset;  // 0x14
     unsigned int name_offset;    // 0x18
     unsigned int palette_offset; // 0x1c  inverse bind matrices, 0 if none
@@ -27,11 +27,20 @@ struct EMO_NODE_HEAD {
 // EMA file header. All names are GUESSES.
 struct EMA_HEADER {
     char signature[4];                   // 0x00  "#EMA"
-    unsigned char unk04[2];
+    unsigned short byte_order;           // 0x04  0xfffe
     unsigned short motion_table_offset;  // 0x06  u32 offsets of each EmMotionInfo
     unsigned char unk08[4];
     int skeleton_offset;                 // 0x0c  EMO_NODE_HEAD, 0 if none
     unsigned short motion_count;         // 0x10
+    unsigned short value_count;          // 0x12  components per value (motion buffer stride - 1)
+};
+
+enum EmResult : int;
+
+enum EMA_MOTIONTYPE {
+    EMA_MOTIONTYPE_NODE = 0,
+    EMA_MOTIONTYPE_CAMERA = 1,
+    EMA_MOTIONTYPE_LIGHT = 2,
 };
 
 // Length-prefixed name in the EMA string block.
@@ -102,9 +111,67 @@ struct EmFunctionCurve {
 
 template <class T>
 struct EmMotionValueContainer {
-    T* data;      // 0x00
+    T* data;      // 0x00  16-byte aligned, follows the header
     int count;    // 0x08
     int stride;   // 0x0c  in 16-byte units
+    int use_heap; // 0x10  0: placed in caller storage
+
+    // sub_180036d50 for EmMotionValue. LTCG dropped the unused name/line/file
+    // arguments at the target's call sites.
+    static EmMotionValueContainer* Instantiate(const char* name, int line, const char* file, int count,
+                                               int stride, void* heap);
+};
+
+// Per-node mirror rule (the table at m_node_names). Each 5-bit field picks
+// how one component mirrors; mirror is the partner node, or -1 for none.
+struct EmMirrorEntry {
+    unsigned int bits;       // 0x00  rotation x/y/z modes in bits 0/5/10, position x/y/z flips in 16/21/26
+    short mirror;            // 0x04
+    unsigned char unk06[2];
+};
+
+// Node group entry of an EMO skeleton: count node indices at offset.
+struct EmNodeGroup {
+    short count;             // 0x00
+    unsigned char unk02[2];
+    unsigned int offset;     // 0x04  short node indices, from this entry
+};
+
+// Per-group merge weight.
+struct EmMergeGroupWeight {
+    int group;               // 0x00
+    float weight;            // 0x04
+};
+
+// Merge parameters. GUESS: names; Merge(src, weight, flags) fills the rest
+// with defaults.
+struct EmMergeDesc {
+    EmVector offset;         // 0x00  added to the source base translation; defaults to vW
+    EmVector v10;            // 0x10  defaults to EmMathConst::vW
+    const EmMergeGroupWeight* groups;  // 0x20  used with flags & 2
+    int group_count;         // 0x28
+    float weight;            // 0x2c  0..1, weight of the source
+    unsigned int flags;      // 0x30  2: per group, 4/8/0x10: keep own x/y/z, 0x20: see setup
+};
+
+class IEmNodeMap;
+
+// Built by Merge for merge(). GUESS: names.
+struct EmMergeSetup {
+    EmVector v00;                                    // 0x00  desc->v10
+    EmVector base;                                   // 0x10  blended base translation
+    EmVector dst_base;                               // 0x20
+    EmVector src_base;                               // 0x30
+    EmMotionValueContainer<struct EmMotionValue>* dst;  // 0x40
+    EmMotionValueContainer<struct EmMotionValue>* src;  // 0x48
+    const void* src_nodes;                           // 0x50
+    const IEmNodeMap* node_map;                      // 0x58
+    const short* nodes;                              // 0x60  group node list, or null for all
+    int node_count;                                  // 0x68
+    float weight;                                    // 0x6c  weight of the destination
+    int base_node;                                   // 0x70
+    int src_base_node;                               // 0x74
+    int unk78;                                       // 0x78  !(desc->flags & 0x20)
 };
 
 struct EmMotionConfig {
@@ -125,6 +192,19 @@ public:
 
 class XGCORE_API EmMotion {
 public:
+    EmMotion(EMA_MOTIONTYPE type);
+    ~EmMotion();
+    static EmMotion* Instantiate(const char* name, int line, const char* file, EMA_MOTIONTYPE type);
+    static EmMotion* Instantiate(const char* name, int line, const char* file, const EmMotion* src);
+    void Uninstantiate();
+    EmResult Create(const EMA_HEADER* header);
+    void Release();
+    void GetTailTranslation(EmVector& out) const;
+    void GetNodeTranslation(EmVector& out, int node) const;
+    int Mirroring();
+    int Merge(const EmMotion* src, float weight, unsigned int flags);
+    int Merge(const EmMotion* src, const EmMergeDesc* desc);
+
     int GetIdCount() const;
     const EmMotionInfo* GetMotionInfo(int index) const {
         const EMA_HEADER* header = m_header;
@@ -161,6 +241,9 @@ public:
     void Copy(const EmMotion* src);
 
 protected:
+    void createMotionBuffer(int value_count, int node_count);
+    void releaseMotionBuffer();
+    void merge(const EmMergeSetup* setup);
     void setResource(const EMA_HEADER* header);
     void extractFunctionCurve();
     void efcSetupDirect();   // GUESS: sub_180037730
@@ -198,11 +281,11 @@ public:
     const EmMotionInfo* m_info;            // 0x10
     const EMO_NODE_HEAD* m_node_head;      // 0x18
     const void* m_nodes;                   // 0x20
-    const void* m_node_names;              // 0x28
-    void* m_buffer;                        // 0x30  backs m_buffers
+    const void* m_node_names;              // 0x28  EmMirrorEntry per node (Mirroring)
+    unsigned char* m_buffer;               // 0x30  backs m_buffers, curves and node map
     EmMotionValueContainer<EmMotionValue>* m_buffers[2];  // 0x38
     EmFunctionCurve* m_curves;             // 0x48
-    void* m_unk50;
+    class EmNodeMapManager* m_node_map;   // 0x50  placed after the curves
     EmMotionValueContainer<EmMotionValue>* m_values;  // 0x58  m_buffers[m_buffer_index]
     int m_type;                            // 0x60  EMA_MOTIONTYPE; 1: camera, 2: light
     int m_method;                          // 0x64
