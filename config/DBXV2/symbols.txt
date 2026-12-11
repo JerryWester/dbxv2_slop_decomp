@@ -8082,7 +8082,7 @@
 0x1401b5d10 0xe29 sub_1401b5d10 kind=func
 0x1401b6b40 0xe5 sub_1401b6b40 kind=func
 0x1401b6c30 0x350 sub_1401b6c30 kind=func
-0x1401b6f80 0x81 XG::Game::Battle::HudCockpit::vf11 kind=func  # guess
+0x1401b6f80 0x81 ?vf11@HudCockpit@Battle@Game@XG@@UEAAHXZ kind=func
 0x1401b7010 0x18 sub_1401b7010 kind=leaf
 0x1401b7030 0x1c sub_1401b7030 kind=func
 0x1401b704c 0x11d frag_1401b704c kind=frag

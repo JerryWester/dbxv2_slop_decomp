@@ -396,7 +396,7 @@ functions = ["0x1400bfde0", "0x1400c0b50"]
 [[unit]]
 name = "Game/Battle/HudCockpit"
 complete = true
-functions = ["0x1401b3b00", "0x1401b4090"]
+functions = ["0x1401b3b00", "0x1401b4090", "0x1401b6f80"]
 
 [[unit]]
 name = "Game/Battle/NeQuestCast"
