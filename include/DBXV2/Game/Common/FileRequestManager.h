@@ -16,6 +16,7 @@ public:
     void Cleanup();  // GUESS name, sub_1402dde80
     void InitializeRequests(unsigned int count);  // GUESS name, sub_1402de0e0
     void ConsolidateRequests();  // GUESS name, sub_1402dd330
+    void ReconcileRequests(FileRequest* target);  // GUESS name, sub_1402dd460
     void RecycleIdleRequests();  // GUESS name, sub_1402dd650
 
     unsigned int unknown08;

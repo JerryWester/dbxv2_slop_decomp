@@ -14529,7 +14529,7 @@
 0x1402dd240 0xac ??_GFileRequestManager@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1402dd2f0 0x31 ??_GIFileHandle@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1402dd330 0x121 ?ConsolidateRequests@FileRequestManager@Common@Game@XG@@QEAAXXZ kind=func
-0x1402dd460 0x1f0 sub_1402dd460 kind=func
+0x1402dd460 0x1f0 ?ReconcileRequests@FileRequestManager@Common@Game@XG@@QEAAXPEAVFileRequest@234@@Z kind=func
 0x1402dd650 0x10f ?RecycleIdleRequests@FileRequestManager@Common@Game@XG@@QEAAXXZ kind=func
 0x1402dd760 0x2b6 sub_1402dd760 kind=func
 0x1402dda20 0xff sub_1402dda20 kind=func

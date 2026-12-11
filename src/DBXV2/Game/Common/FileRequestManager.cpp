@@ -289,6 +289,39 @@ void FileRequestManager::ConsolidateRequests() {
     }
 }
 
+void FileRequestManager::ReconcileRequests(FileRequest* target) {
+    if (!target->unknown110)
+        return;
+    MonitorLock lock(monitor140);
+    FileRequestList* lists[] = {&list60, &list80};
+    FileRequestList** current = lists;
+    for (std::size_t remaining = 2; remaining; --remaining, ++current) {
+        FileRequestList* list = *current;
+        for (FileRequest* request = list->tail; request;) {
+            FileRequest* previous = request->previous;
+            if (request->unknown110 && request->pathBuffer[0] &&
+                std::strcmp(request->path, target->path) == 0 &&
+                std::strcmp(request->pathBuffer, target->pathBuffer) == 0 &&
+                request != target) {
+                sub_1402de6d0(request, target);
+                if (request->next)
+                    request->next->previous = request->previous;
+                else
+                    list->tail = request->previous;
+                if (request->previous)
+                    request->previous->next = request->next;
+                else
+                    list->head = request->next;
+                request->next = nullptr;
+                request->previous = nullptr;
+                --list->size;
+                prependRequest(listC0, request);
+            }
+            request = previous;
+        }
+    }
+}
+
 void FileRequestManager::RecycleIdleRequests() {
     MonitorLock lock(monitor140);
     for (FileRequest* request = list100.tail; request;) {
