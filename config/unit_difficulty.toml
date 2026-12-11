@@ -3425,6 +3425,22 @@ discoveries = ["Claim #515: the destructor only matched once the constructor joi
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Demo/MainSystem"
+band = 1
+reason = "Issue #651: DBXV2 prospective exploration rank 960 (band 2, effort 9.95, low confidence), chosen by the coordinator as the smallest prospective MainSystem class (the only one the prospective queue lists). Both functions (ctor 42 B, ??_GMainSystem 156 B; 198/198 bytes) match 100% on the first build with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Scope review #651: the vtable 0x140fd7690 has one slot (the deleting destructor 0x140379220), and its only other code reference is the constructor 0x1403791b0, called once from the game-system setup sub_140041c90. XG::Singleton<MainSystem> base (instance dat_1415681e0, vtable 0x140fd7680); fields: three ints +0x08/+0x0c/+0x10, an owned object +0x18 (destructor sub_14037cac0), two pointers +0x20/+0x28; size 0x30. No ??1 exists in the image, so the destructor is inline. 0x140378d20, previously labelled as a MainSystem constructor, is a file-request method of another class (it keeps a file handle pointer at +0x10, where MainSystem has an int) and was relabelled sub_140378d20. The Singleton<Demo::MainSystem> deleting destructor 0x1403791e0 is a template COMDAT and is left outside the TU, as with Battle/Core/MainSystem."
+scope_functions = ["0x1403791b0", "0x140379220"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions match exactly with verified relocations (Singleton instance and vtables, ~MainSystemOwned18 = sub_14037cac0, HeapFree) and an identical EH state map. The field meanings and the +0x18 owned object type are not recovered; the methods that use them are not identified yet."
+behavior = "Constructor registers the demo system singleton and clears its state. The destructor releases the owned +0x18 object and clears the state when the active flag at +0x08 is set, then unregisters the singleton."
+elapsed_hours = 0.3
+iterations = 1
+discoveries = ["Claim #651: the symbols.txt constructor guess for this class was wrong; the real constructor was found through the only code reference to the vtable besides the deleting destructor. Matched on the first build: separate int field initializers reproduce the merged qword store at +0x08, and an inline destructor gives the single ??_G with the destructor body expanded."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Event/BattleNormal"
 band = 3
 reason = "Issue #387 originally matched 4/5 functions (230/615 bytes). Claim #634 extended the TU to 27 functions (18 exact, 1481/4307 bytes) with MSVC v141 (19.16.27054, /Ob1). The largest listed function is vf19 (474 bytes), and the remaining partials are dominated by the shared UserLog::Send argument-order difference and loop codegen."
