@@ -534,3 +534,8 @@ functions = ["0x1405b3e00", "0x1405b4150"]
 [[unit]]
 name = "Game/Menu/LoadVs"
 functions = ["0x140563df0", "0x1405640f0", "0x1405640a0"]
+
+[[unit]]
+name = "Game/Menu/SelectCharacter"
+complete = false
+functions = ["0x1405e1c60", "0x1405e2120"]

@@ -4235,3 +4235,20 @@ behavior = "Fetches save sync tables via g_emblem_sys_8310->Func828C70() (GetTab
 elapsed_hours = 0.05
 iterations = 3
 discoveries = ["Claim #489 (3 compiles): 2/2 exact (893/893 bytes, 36/36 relocations verified at exact offsets, types, and targets).", "Passing int loop counters to const unsigned int& parameters (creating stack temporaries while keeping idx/i in registers) and leaving int flag uninitialized before the if/else reproduced the exact instruction sequence and register allocation."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Menu/SelectCharacter"
+band = 3
+reason = "Issue #490: DBXV2 prospective exploration rank 1166 (band 3, effort 18.76, low confidence). 1/2 exact (??_GSelectCharacter 60/60B); ~SelectCharacter is exact size (877/877B) with all 41 relocations matching, differing only in a 1-byte constant-argument load order on UserLog::Send(14, 3, 0, 0) and the resulting 1-byte loop-alignment nop at +0x15f."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Reviewed 0x1405e1c60 (~SelectCharacter, 877B) and 0x1405e2120 (??_GSelectCharacter, 60B). Inherits OggyBaseSe (+0x00..+0x1f0). Derived members: 8-element 0x30B slot array at +0x1f0 (sub_140263260, ptr at +0x28), sub-objects at +0x370 (sub_140209310), +0x388 (sub_1400f3920), +0x3a0 (0x1400577f0), four 0x20B sub-objects at +0x460..+0x4c0 (sub_1401b9fe0), string arrays at +0x4e0 (8), +0x5e0 (256), +0x25e0 (2), +0x2620 (14) (sub_140049330), ints at +0x27e0/+0x27ec/+0x2800, 0x20B sub-object at +0x2810, FesReceptionState at +0x2830 (0xa0B), and 5 polymorphic pointers at +0x28d0..+0x28f0."
+scope_functions = ["0x1405e1c60", "0x1405e2120"]
+class_recovery = "partial"
+recovery_notes = "1/2 exact (??_GSelectCharacter 60/60B). ~SelectCharacter is 877/877 bytes with every instruction and all 41 relocations matching except the 4-instruction constant-argument load order for UserLog::Send(14, 3, 0, 0) (+0x4a) and the compensating 1-byte alignment nop (+0x15f)."
+behavior = "Clears global flag dat_14158c768, conditionally clears pad and sends UserLog(14, 3, 0, 0) and notifies g_141568300(0/1), calls sub_1402c7810, deletes and nulls 5 polymorphic pointers (+0x28d8/+0x28d0/+0x28e0/+0x28e8/+0x28f0), resets camera/accessory slots via g_1415681d0/g_141568240, resets global flags g_141568160/g_141568150, triggers 1.0s black fade via g_141568230 when m_unk27e0 == 11, stops sound 0x19c, destroys all embedded members, and tail-calls ~OggyBaseSe."
+elapsed_hours = 0.06
+iterations = 4
+deferred_reason = "Release #490 as clean 1/2 partial: ~SelectCharacter (877/877B) differs only in MSVC constant-argument scheduling on UserLog::Send(14, 3, 0, 0) (xor r9d; xor r8d; lea edx, [r9+3]; lea ecx, [rdx+0xb] vs mov edx, 3; lea ecx, [rdx+0xb]; xor r9d; xor r8d) and compensating 1-byte alignment nop at +0x15f."
+discoveries = ["Claim #490 (4 compiles): 1/2 exact (??_GSelectCharacter 60/60B); ~SelectCharacter matches 877/877 bytes with all 41 relocations verified. Non-trivially-copyable SelectColor union passed by value with out-of-order byte stores (g, b, r, a) reproduced the exact EmColor32 stack copy sequence at +0x1f9..+0x219. Attempt 4 tested an inline wrapper for UserLog::Send(14, 3) with identical scheduling and was restored."]
