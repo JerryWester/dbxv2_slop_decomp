@@ -44,7 +44,12 @@ struct MobList2840 {
 };
 
 struct MobSub13B0 { ~MobSub13B0(); unsigned char m_data[0x13b0]; };  // 0x14001f580
-struct MobSub6430 { ~MobSub6430(); unsigned char m_data[0x248]; };   // sub_140274930
+struct MobSub6430 {
+    ~MobSub6430();  // sub_140274930
+    unsigned char m_pad000[0xd8];
+    unsigned int m_layer_mask;  // +0xd8 (Mob +0x6508), last mask applied by Mob::vf45
+    unsigned char m_pad0dc[0x16c];
+};
 
 struct MobList6678 {
     ~MobList6678() {
@@ -56,17 +61,217 @@ struct MobList6678 {
     unsigned __int64 m_size;
 };
 
+// Polymorphic body object at Mob +0x4d8. Only the called slots have
+// recovered signatures; the rest are placeholders that keep the slot order.
+class MobBody {
+public:
+    virtual void vf00();
+    virtual void vf01();
+    virtual void vf02();
+    virtual void vf03();
+    virtual void vf04();
+    virtual void vf05();
+    virtual void vf06();
+    virtual void vf07();
+    virtual void vf08();
+    virtual void vf09(void* arg);
+    virtual void vf10();
+    virtual void vf11(void* arg);
+    virtual void vf12();
+    virtual void vf13(void* arg);
+    virtual void vf14(void* arg);
+    virtual void vf15(void* arg);
+    virtual void vf16(void* arg);
+    virtual void vf17(void* arg);
+    virtual void vf18(void* arg);
+    virtual void vf19();
+    virtual void vf20();
+    virtual void vf21();
+    virtual void vf22();
+    virtual void vf23();
+    virtual void vf24();
+    virtual void vf25();
+    virtual void vf26();
+    virtual void vf27();
+    virtual void vf28();
+    virtual void vf29();
+    virtual void vf30();
+    virtual void vf31();
+    virtual void vf32();
+    virtual void vf33();
+    virtual void vf34();
+    virtual void vf35();
+    virtual void vf36();
+    virtual void vf37();
+    virtual void vf38();
+    virtual void vf39();
+    virtual void vf40();
+    virtual void vf41();
+    virtual void vf42();
+    virtual void vf43();
+    virtual void vf44();
+    virtual void vf45();
+    virtual void vf46();
+    virtual void vf47();
+    virtual void vf48();
+    virtual void vf49();
+    virtual void vf50();
+    virtual void vf51();
+    virtual void vf52();
+    virtual void vf53();
+    virtual void vf54();
+    virtual void vf55();
+    virtual void vf56();
+    virtual void vf57();
+    virtual void vf58();
+    virtual void vf59();
+    virtual void vf60();
+    virtual void vf61();
+    virtual void vf62();
+    virtual void vf63();
+    virtual void vf64();
+    virtual void vf65();
+    virtual void vf66();
+    virtual void vf67();
+    virtual void vf68();
+    virtual void vf69();
+    virtual void vf70();
+    virtual void vf71();
+    virtual void vf72();
+    virtual void vf73();
+    virtual void vf74();
+    virtual void vf75();
+    virtual void vf76();
+    virtual void vf77();
+    virtual void vf78();
+    virtual void vf79();
+    virtual void vf80();
+    virtual void vf81();
+    virtual void vf82();
+    virtual void vf83();
+    virtual void vf84();
+    virtual void vf85();
+    virtual void vf86();
+    virtual void vf87();
+    virtual void vf88();
+    virtual void vf89();
+    virtual void vf90();
+    virtual void SetLayerWeight(unsigned int index, float weight, unsigned int mask);  // GUESS: name
+};
+
+// Object at Mob +0x4e0, owned and deleted through its virtual destructor.
+class MobOwned4E0 {
+public:
+    virtual ~MobOwned4E0();
+};
+
+struct MobState4E8 {
+    unsigned char m_pad00[0x18];
+    int m_value18;  // +0x18
+};
+
 class Mob : public MobBase {
 public:
     virtual ~Mob();
+    // Mob vtable 0x140f6c078 has 85 slots; unrecovered slots are placeholders.
+    virtual void vf01();
+    virtual void vf02();
+    virtual void vf03();
+    virtual void vf04();
+    virtual void vf05();
+    virtual void vf06();
+    virtual void vf07();
+    virtual void vf08();
+    virtual void vf09();
+    virtual void vf10();
+    virtual void vf11();
+    virtual void vf12();
+    virtual void vf13();
+    virtual void vf14();
+    virtual void vf15();  // 0x1400c7ac0
+    virtual void vf16();
+    virtual void vf17();
+    virtual void vf18();
+    virtual void vf19();
+    virtual void vf20();
+    virtual void vf21();
+    virtual void vf22();
+    virtual void vf23();
+    virtual void vf24();
+    virtual void vf25();
+    virtual void vf26();
+    virtual void vf27();
+    virtual void vf28();
+    virtual void vf29();
+    virtual void vf30();
+    virtual void vf31();
+    virtual void vf32();
+    virtual void vf33();
+    virtual void vf34();
+    virtual void vf35();  // 0x1400c75d0
+    virtual void vf36();
+    virtual void vf37();
+    virtual void vf38();
+    virtual void vf39();
+    virtual void vf40();
+    virtual void vf41();
+    virtual void vf42();
+    virtual int vf43(int arg);  // 0x1400cfbd0
+    virtual void vf44();
+    virtual void vf45(void* arg);  // 0x1400c7600
+    virtual void vf46(void* arg);  // 0x1400c7900
+    virtual void vf47(void* arg);  // 0x1400c7740
+    virtual void vf48(void* arg);  // 0x1400c76f0
+    virtual void vf49(void* arg);  // 0x1400c7a70
+    virtual void vf50();
+    virtual void vf51(void* arg);  // 0x1400c7980
+    virtual void vf52(void* arg);  // 0x1400c7a20
+    virtual void vf53(void* arg);  // 0x1400c79d0
+    virtual int vf54();  // 0x1400c8420
+    virtual void vf55();
+    virtual void vf56();
+    virtual void vf57();
+    virtual void vf58();
+    virtual void vf59();
+    virtual void vf60();
+    virtual void vf61();
+    virtual void vf62();
+    virtual void vf63();
+    virtual void vf64();
+    virtual void vf65();
+    virtual void vf66();
+    virtual void vf67();
+    virtual void vf68();
+    virtual void vf69();
+    virtual void vf70();
+    virtual void vf71();
+    virtual void vf72();
+    virtual void vf73();
+    virtual void vf74();
+    virtual void vf75();
+    virtual void vf76();
+    virtual void vf77();
+    virtual void vf78();
+    virtual void vf79();
+    virtual void vf80();
+    virtual void vf81();
+    virtual void vf82();
+    virtual void vf83();
+    virtual void vf84();
 
 private:
-    void vf15();  // 0x1400c7ac0
+    int GetBattleMode();  // sub_1400c9340 (GUESS: name)
 
-    unsigned char m_pad0030[0x60];      // +0x0030
+    unsigned char m_pad0030[0x44];      // +0x0030
+    unsigned int m_flags74;             // +0x0074
+    unsigned char m_pad0078[0x18];      // +0x0078
     XG::Eva::EmRandom m_rand090;        // +0x0090 (0x10B)
     XG::Eva::EmRandom m_rand0a0;        // +0x00a0 (0x10B)
-    unsigned char m_pad00b0[0x930];     // +0x00b0
+    unsigned char m_pad00b0[0x428];     // +0x00b0
+    MobBody* m_body4d8;                 // +0x04d8
+    MobOwned4E0* m_owned4e0;            // +0x04e0
+    MobState4E8* m_state4e8;            // +0x04e8
+    unsigned char m_pad04f0[0x4f0];     // +0x04f0
     MobVfxOwner m_vfx9e0;               // +0x09e0 (0x30B)
     MobSubA10 m_sub_a10;                // +0x0a10 (0x100B)
     MobSubB10 m_sub_b10;                // +0x0b10 (0x4a0B)

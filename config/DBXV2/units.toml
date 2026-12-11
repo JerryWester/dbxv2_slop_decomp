@@ -493,8 +493,11 @@ functions = ["0x1406fc4a0", "0x1406fc9d0", "0x1406fcd70"]
 
 [[unit]]
 name = "Game/Battle/Mob"
-complete = true
-functions = ["0x1400bfde0", "0x1400c0b50"]
+functions = [
+  "0x1400bfde0", "0x1400c0b50", "0x1400c75d0", "0x1400c7600",
+  "0x1400c76f0", "0x1400c7740", "0x1400c7900", "0x1400c7980",
+  "0x1400c79d0", "0x1400c7a20", "0x1400c7a70", "0x1400c8420",
+]
 
 [[unit]]
 name = "Game/Battle/HudCockpit"
