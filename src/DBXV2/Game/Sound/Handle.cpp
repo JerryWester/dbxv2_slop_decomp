@@ -74,7 +74,14 @@ Handle::Handle(int cue_id, int category, int keep_playing, void* player, void* o
     }
     int muted = g_sound_sys_81f0->IsMuted();
     if (m_category == 0) {
-        m_mute_scale = muted ? 0.0f : 1.0f;
+        // Separate stores per arm (not a ?: select): retail keeps the merged
+        // store ahead of the m_player test and reloads m_category afterwards,
+        // exactly as in the out-of-line copy of this block at 0x140361aa0.
+        if (muted) {
+            m_mute_scale = 0.0f;
+        } else {
+            m_mute_scale = 1.0f;
+        }
         SetVolume(m_volume);
     }
     if (m_player != nullptr) {
