@@ -10624,11 +10624,11 @@
 0x14022f470 0x1d XG::Game::Battle::QTEActionBase::vf10 kind=func  # guess
 0x14022f490 0x2f XG::Game::Battle::QTEActionBase::vf07 kind=func  # guess
 0x14022f4d0 0x55 sub_14022f4d0 kind=func
-0x14022f530 0x28 XG::Game::Battle::QTECommandAction::QTECommandAction_ctor_or_dtor_1 kind=func  # guess
-0x14022f560 0x21 XG::Game::Battle::QTECommandActionDesc::QTECommandActionDesc_ctor_or_dtor_1 kind=func  # guess
+0x14022f530 0x28 ??0QTECommandAction@Battle@Game@XG@@QEAA@AEBUQTECommandActionDesc@123@@Z kind=func  # QTECommandAction (GUESS param type); #725
+0x14022f560 0x21 ??0QTECommandActionDesc@Battle@Game@XG@@QEAA@AEBUQTEActionParam@123@@Z kind=func  # QTECommandActionDesc (GUESS param type); #725
 0x14022f5a0 0x46 ??_GQTECommandAction@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x14022f5f0 0x3c shared_vfunc_14022F5F0 kind=func  # guess
-0x14022f640 0x5a XG::Game::Battle::QTECommandAction::vf03 kind=func  # guess
+0x14022f640 0x5a ?vf03@QTECommandAction@Battle@Game@XG@@UEAAXM@Z kind=func  # QTECommandAction (GUESS name); #725
 0x14022f6a0 0xd6 sub_14022f6a0 kind=func
 0x14022f780 0x116 sub_14022f780 kind=func
 0x14022f8a0 0x40 XG::Game::Battle::QTEInputActionBase::QTEInputActionBase_ctor_or_dtor_1 kind=func  # guess

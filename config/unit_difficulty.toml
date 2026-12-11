@@ -4419,6 +4419,22 @@ discoveries = ["Claim #691: the constructor's flag zeroing and Setup's mask copy
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/QTECommandAction"
+band = 1
+reason = "Issue #725: class expansion of the generated deleting-destructor-only group Game/Battle/QTECommandAction (DBXV2 non-generated prospective/extension queues exhausted; sibling of QTEReleaseAction #721 and QTERepeatedAction #723, outside the concurrent Menu expansion work). RTTI/vtable/factory review found a 0x28-byte QTEInputActionBase subclass plus its descriptor; 4/4 (233/233 bytes) match exact with MSVC v141 on the first compile."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: QTECommandAction : QTEInputActionBase : QTEActionBase (vtable dat_140f94b40, 11 slots) and QTECommandActionDesc : QTEInputActionDescBase : QTEActionDescBase (vtable dat_140f94b30, one slot). Own entries: [0] ??_G 0x14022f5a0 and [3] vf03 0x14022f640. Slot 4 (0x14022f630) is shared with QTEReleaseAction/QTERepeatedAction and slot 9 is the ICF zero-return 0x14001f590; both stay unassigned, as does the Desc deleting destructor (shared_vfunc_14022F5F0). The only caller of both constructors is the factory 0x140230be0, which builds the Desc in a 0x18-byte stack slot (no own descriptor fields) and allocates 0x28 bytes for the action. Layout: QTEInputActionBase to +0x1c, m_started20 (initially 0), 4 unaccessed bytes at +0x24. 0x14022f6a0/0x14022f780 are std::function helpers used by the QTEInputActionBase input checks and are excluded."
+scope_functions = ["0x14022f530", "0x14022f560", "0x14022f5a0", "0x14022f640"]
+class_recovery = "reviewed"
+recovery_notes = "4/4 listed functions exact (233/233 bytes). Relocations checked one-to-one: base constructors 0x14022f8a0/0x14022f8e0, vtables dat_140f94b40/dat_140f94b30, base destructor sub_14022f9d0, __imp_?HeapFree, the base vf03 (ICF empty 0x14001f580), QTEInputActionBase::CheckInput sub_14022fe10 and CheckRepeat sub_14022fcb0. Layout, virtual interface and ownership (no owned members) were reviewed; +0x24 stays opaque."
+behavior = "Battle QTE command action. Until the first CheckInput(-1) success the update (vf03) does nothing; after it, it latches +0x20, then each update calls the base update and marks the action cleared (state 1) once CheckRepeat(-1) succeeds. GetType returns 0."
+elapsed_hours = 0.15
+iterations = 1
+discoveries = ["Claim #725: vf03 keeps the float argument in xmm6 across the latch check and passes it to the base update only after the first input, so the base call follows the early return in the source."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/QTEReleaseAction"
 band = 1
 reason = "Issue #721: class expansion of the generated deleting-destructor-only group Game/Battle/QTEReleaseAction (DBXV2 non-generated prospective/extension queues exhausted; Battle namespace chosen to avoid the concurrent Menu expansion worker). RTTI/vtable/factory review found a 0x20-byte QTEInputActionBase subclass plus its descriptor; 4/4 (215/215 bytes) match exact with MSVC v141 on the first compile."
