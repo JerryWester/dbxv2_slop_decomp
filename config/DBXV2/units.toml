@@ -936,6 +936,11 @@ name = "Game/Menu/LoadVs"
 functions = ["0x140563df0", "0x1405640a0", "0x1405640f0", "0x140564190", "0x140564b80", "0x140564fd0", "0x140566210"]
 
 [[unit]]
+name = "Game/Menu/LogoutDialog"
+complete = true
+functions = ["0x14057f660", "0x14057f6d0", "0x14057f740", "0x14057f760", "0x14057f780"]
+
+[[unit]]
 name = "Game/Menu/SelectCharacter"
 complete = false
 functions = ["0x1405e1c60", "0x1405e2120", "0x1405e2160", "0x1405e2460", "0x1405e4f40"]

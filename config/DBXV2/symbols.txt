@@ -25849,10 +25849,11 @@
 0x14057f3f9 0x29 frag_14057f3f9 kind=frag
 0x14057f422 0x4c frag_14057f422 kind=frag
 0x14057f470 0x1ed sub_14057f470 kind=func
-0x14057f660 0x6f XG::Game::Menu::LogoutDialog::LogoutDialog_ctor_or_dtor_1 kind=func  # guess
+0x14057f660 0x6f ??0LogoutDialog@Menu@Game@XG@@QEAA@H@Z kind=func  # LogoutDialog (GUESS name); #739
 0x14057f6d0 0x6c ??_GLogoutDialog@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x14057f740 0x34 sub_14057f740 kind=leaf
-0x14057f780 0x172 XG::Game::Menu::LogoutDialog::vf09 kind=func  # guess
+0x14057f740 0x11 ?CallQuitMenu@LogoutDialog@Menu@Game@XG@@QEAAXXZ kind=leaf  # LogoutDialog (GUESS name); #739
+0x14057f760 0x14 ?vf11@LogoutDialog@Menu@Game@XG@@UEAAXPEAVEmDrawContext@Eva@4@@Z kind=leaf  # LogoutDialog (GUESS name); #739
+0x14057f780 0x172 ?vf09@LogoutDialog@Menu@Game@XG@@UEAAXM@Z kind=func  # LogoutDialog (GUESS name); #739
 0x14057f900 0x9c sub_14057f900 kind=func
 0x14057f9a0 0x7a XG::Game::Menu::MatchingDialog::MatchingDialog_ctor_or_dtor_1 kind=func  # guess
 0x14057fa20 0x56 ??_GMatchingDialog@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium

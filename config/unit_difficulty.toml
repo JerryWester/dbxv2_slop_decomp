@@ -5242,6 +5242,22 @@ discoveries = ["Claim #446 read-only triage (0 compiles): confirmed LoadVs share
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/LogoutDialog"
+band = 2
+reason = "Issue #739: class expansion of the generated deleting-destructor-only group Game/Menu/LogoutDialog (DBXV2 non-generated prospective/extension queues exhausted). RTTI/vtable/ctor/xref review found a 0x1f0-byte Menu::OggyBase subclass with 5 own functions; 5/5 (624/624 bytes) match exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: XG::Game::Menu::LogoutDialog : Menu::OggyBase (-> Common::OggyBase, Job::Helper, OggyBaseLayoutFixer). Vtable dat_1410bfa60 has 18 slots; own entries are [0] ??_G 0x14057f6d0, [9] vf09 0x14057f780 and [11] vf11 0x14057f760 (split out of the former 0x34-byte sub_14057f740 symbol and added to symbols.txt, 0x14 bytes); the rest are inherited Menu/Common::OggyBase entries (slots 16/17 the shared empty stub 0x14001f580). Vtable xrefs: constructor 0x14057f660 and ??_G only. Lobby owners 0x1403db830, 0x1403dde40, 0x14044cef0 and 0x14044f220 allocate 0x1f0 bytes and call LogoutDialog(int type); 0x14044cef0/0x14044f220 also call CallQuitMenu 0x14057f740 (0x11 bytes). 0x14057f900 starts unrelated code and is excluded. Layout: Menu::OggyBase to +0x1d8, 8 opaque bytes, m_type +0x1e0, CmnDialog* m_dialog +0x1e8; sizeof 0x1f0. Data: dat_1410bfaf0 (data/msg/logout_text literal), dat_1414bc460 (4 message keys GNL_DLG_00_000/00_004/99_000/31_000), dat_1410bfb08 (4 dialog modes 2,1,1,2)."
+scope_functions = ["0x14057f660", "0x14057f6d0", "0x14057f740", "0x14057f760", "0x14057f780"]
+class_recovery = "reviewed"
+recovery_notes = "5/5 listed functions exact. Every relocation was checked one-to-one: vtable dat_1410bfa60 = ??_7LogoutDialog, Menu::OggyBase ctor/dtor/vf05/vf07, __imp_HeapFree, __imp_??2 (XG_NEW), CmnDialog ctor 0x1404e9010, CmnDialog::Open(wchar) sub_1404e9640, IsDone sub_14066d5a0 (also called on this), IsOk sub_14066d580, sub_14066d620, sub_14066d170, sub_14066d830, sub_1404e9480 (CmnDialog CallQuitMenu invoke), __ImageBase and the data above. Layout, virtual interface, ownership (owns m_dialog, deleted in the destructor) and adjacent methods were reviewed. The 8 bytes at +0x1d8 are not accessed by this class and stay opaque."
+behavior = "Logout/disconnect confirmation popup. The constructor builds a Menu::OggyBase(0, 0) with no movie files, stores the message type, loads data/msg/logout_text and starts. vf09 does nothing while suspended; once ready it creates a CmnDialog and opens it with the type's mode and resolved key text. While the dialog is open it updates it; when it finishes it records the dialog's OK result in input mask 4 and sets mask 1. vf11 draws only the dialog. CallQuitMenu forwards the movie's CallQuitMenu to the dialog. The destructor deletes the dialog."
+elapsed_hours = 0.4
+iterations = 3
+discoveries = ["Claim #739: the symbol sub_14057f740 (0x34) actually covered two functions: CallQuitMenu (0x11) and the slot-11 vf11 at 0x14057f760; symbols.txt is split accordingly.", "The destructor must be header-inline so ??_G inlines it (as in CmnMenuFade). vf09 needs the resolved text in a local before CmnDialog::Open; passing the call directly as an argument reorders the mode-table load (rax vs rcx index)."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/PartnerCustomize"
 band = 3
 reason = "Issue #476: DBXV2 prospective exploration rank 1165 (band 3, effort 16.57, low confidence). Both listed destructor functions match 100% exact (2/2, 731/731 bytes, 20/20 relocations verified) in 4 compiles."
