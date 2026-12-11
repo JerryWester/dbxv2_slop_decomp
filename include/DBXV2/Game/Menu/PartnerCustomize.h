@@ -33,6 +33,7 @@ class PartnerCustomize
       public Common::Procedure::Single<PartnerCustomize> {
 public:
     virtual ~PartnerCustomize();
+    void vf09(float elapsed) override;
 
 private:
     void Finalize();  // sub_14064b280
@@ -44,17 +45,17 @@ private:
     unsigned char* m_buf260;       // +0x260
     unsigned char* m_buf268;       // +0x268
     unsigned char m_pad270[0x08];  // +0x270
-    PartnerPoly* m_obj278;         // +0x278
+    OggyBase* m_obj278;           // +0x278
     PartnerSub280 m_sub280;        // +0x280 (0x18B)
-    PartnerPoly* m_obj298;         // +0x298
-    PartnerPoly* m_obj2a0;         // +0x2a0
-    PartnerPoly* m_obj2a8;         // +0x2a8
-    PartnerPoly* m_obj2b0;         // +0x2b0
-    PartnerPoly* m_obj2b8;         // +0x2b8
-    PartnerPoly* m_obj2c0;         // +0x2c0
-    PartnerPoly* m_obj2c8;         // +0x2c8
-    PartnerPoly* m_obj2d0;         // +0x2d0
-    PartnerPoly* m_obj2d8;         // +0x2d8
+    OggyBase* m_obj298;           // +0x298
+    OggyBase* m_obj2a0;           // +0x2a0
+    OggyBase* m_obj2a8;           // +0x2a8
+    OggyBase* m_obj2b0;           // +0x2b0
+    OggyBase* m_obj2b8;           // +0x2b8
+    OggyBase* m_obj2c0;           // +0x2c0
+    OggyBase* m_obj2c8;           // +0x2c8
+    OggyBase* m_obj2d0;           // +0x2d0
+    OggyBase* m_obj2d8;           // +0x2d8
     unsigned char m_pad2e0[0x10];  // +0x2e0
     PartnerPoly* m_obj2f0;         // +0x2f0
     PartnerSub2F8* m_sub2f8;       // +0x2f8

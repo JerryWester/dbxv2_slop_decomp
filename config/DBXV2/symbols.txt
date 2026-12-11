@@ -28811,7 +28811,7 @@
 0x14064ab00 0x22 sub_14064ab00 kind=func
 0x14064ab22 0x71 frag_14064ab22 kind=frag
 0x14064ab93 0x6 frag_14064ab93 kind=frag
-0x14064aba0 0x13a XG::Game::Menu::PartnerCustomize::vf09 kind=func  # guess
+0x14064aba0 0x13a ?vf09@PartnerCustomize@Menu@Game@XG@@UEAAXM@Z kind=func
 0x14064ace0 0x1e sub_14064ace0 kind=func
 0x14064acfe 0x16 frag_14064acfe kind=frag
 0x14064ad14 0x7 frag_14064ad14 kind=frag
