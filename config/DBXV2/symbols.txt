@@ -13989,7 +13989,7 @@
 0x1402c754c 0x8 frag_1402c754c kind=frag
 0x1402c7560 0x6d sub_1402c7560 kind=func
 0x1402c75d0 0x5e sub_1402c75d0 kind=func
-0x1402c7630 0x21 XG::Game::Common::OggyBase::vf08 kind=func  # guess
+0x1402c7630 0x21 ?vf08@OggyBase@Common@Game@XG@@UEAAXHHH@Z kind=func  # #556 vtable slot 8
 0x1402c7651 0x10 frag_1402c7651 kind=frag
 0x1402c7661 0x21 frag_1402c7661 kind=frag
 0x1402c7682 0x6a frag_1402c7682 kind=frag
@@ -14000,7 +14000,7 @@
 0x1402c77b0 0x29 sub_1402c77b0 kind=func
 0x1402c77e0 0x29 sub_1402c77e0 kind=func
 0x1402c7810 0x113 sub_1402c7810 kind=func
-0x1402c7930 0x2d XG::Game::Common::OggyBase::vf11 kind=func  # guess
+0x1402c7930 0x2d ?vf11@OggyBase@Common@Game@XG@@UEAAXPEAVEmDrawContext@Eva@4@@Z kind=func  # #556 vtable slot 11
 0x1402c795d 0x176 frag_1402c795d kind=frag
 0x1402c7ad3 0x14 frag_1402c7ad3 kind=frag
 0x1402c7af0 0x159 ?vf04@OggyBase@Common@Game@XG@@UEAAXXZ kind=func   # inferred ABI/table binding; #403
@@ -14009,7 +14009,7 @@
 0x1402c7cd0 0xc sub_1402c7cd0 kind=leaf
 0x1402c7ce0 0x8 shared_vfunc_1402C7CE0 kind=leaf  # guess
 0x1402c7cf0 0x92 ?vf03@OggyBase@Common@Game@XG@@UEAAXXZ kind=func   # inferred ABI/table binding; #403
-0x1402c7da0 0x33 XG::Game::Common::OggyBase::vf07 kind=func  # guess
+0x1402c7da0 0x33 ?vf07@OggyBase@Common@Game@XG@@UEAAHXZ kind=func  # #556 vtable slot 7
 0x1402c7de0 0x30 sub_1402c7de0 kind=func
 0x1402c7e10 0x37 ?vf06@OggyBase@Common@Game@XG@@UEAAHXZ kind=func   # inferred ABI/table binding; #403
 0x1402c7e50 0x10f sub_1402c7e50 kind=func
@@ -14031,7 +14031,7 @@
 0x1402c83f0 0x16 sub_1402c83f0 kind=leaf
 0x1402c8410 0x9 sub_1402c8410 kind=leaf
 0x1402c8420 0x14 sub_1402c8420 kind=leaf
-0x1402c8440 0x67 XG::Game::Common::OggyBase::vf05 kind=func  # guess
+0x1402c8440 0x67 ?vf05@OggyBase@Common@Game@XG@@UEAAXXZ kind=func  # #556 vtable slot 5
 0x1402c84b0 0x55 sub_1402c84b0 kind=func
 0x1402c8510 0x4a ?vf09@OggyBase@Common@Game@XG@@UEAAXM@Z kind=func  # guess
 0x1402c8560 0x2b ?vf10@OggyBase@Common@Game@XG@@UEAAXXZ kind=func   # inferred ABI/table binding; #403
