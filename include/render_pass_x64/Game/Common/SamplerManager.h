@@ -23,10 +23,9 @@ public:
     int CreateSampler(unsigned int id, const GE::SamplerCreationDesc& desc) {
         if (m_samplers && id < m_num && m_samplers[id] == 0xffffffff) {
             Eva::EmSamplerMemoryPool* pool = Eva::EmSamplerMemoryPool::GetInstance();
-            if (pool) {
-                m_samplers[id] = pool->CreateAddSampler(desc);
-                return m_samplers[id] != 0xffffffff;
-            }
+            if (!pool) return 0;
+            m_samplers[id] = pool->CreateAddSampler(desc);
+            return m_samplers[id] != 0xffffffff;
         }
         return 0;
     }
