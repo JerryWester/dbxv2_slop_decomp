@@ -16506,7 +16506,7 @@
 0x140360e00 0x2d sub_140360e00 kind=leaf
 0x140360e30 0xa sub_140360e30 kind=leaf
 0x140360e40 0x42 sub_140360e40 kind=leaf
-0x140360e90 0xb0 XG::Game::Sound::Handle::Handle_ctor_or_dtor_1 kind=func  # guess
+0x140360e90 0xb0 ??0Handle@Sound@Game@XG@@QEAA@HHHPEAX0@Z kind=func  # medium
 0x140360f40 0x73 frag_140360f40 kind=frag
 0x140360fb3 0x26 frag_140360fb3 kind=frag
 0x140360fe0 0x191 ??1Handle@Sound@Game@XG@@UEAA@XZ kind=func  # medium
