@@ -21,7 +21,7 @@ public:
     explicit QTEReleaseAction(const QTEReleaseActionDesc& desc);  // 0x140230460
     ~QTEReleaseAction() override {}                               // inlined in ??_G 0x1402304c0
     void vf03(float elapsed) override;                            // 0x140230510
-    void vf04(const QTETakeOverInputParamBase* param) override;   // ICF 0x14022f630
+    void vf04(const QTETakeOverParamBase* param) override;        // ICF 0x14022f630
     int GetType() const override;                                 // ICF 0x140088f10: 3
 };
 static_assert(sizeof(QTEReleaseAction) == 0x20, "factory allocation");

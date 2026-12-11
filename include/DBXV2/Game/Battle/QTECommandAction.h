@@ -20,7 +20,7 @@ public:
     explicit QTECommandAction(const QTECommandActionDesc& desc);  // 0x14022f530
     ~QTECommandAction() override {}                               // inlined in ??_G 0x14022f5a0
     void vf03(float elapsed) override;                            // 0x14022f640
-    void vf04(const QTETakeOverInputParamBase* param) override;   // ICF 0x14022f630
+    void vf04(const QTETakeOverParamBase* param) override;        // ICF 0x14022f630
     int GetType() const override;                                 // ICF 0x14001f590: 0
 
 private:

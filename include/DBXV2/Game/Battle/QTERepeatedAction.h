@@ -21,7 +21,7 @@ public:
     explicit QTERepeatedAction(const QTERepeatedActionDesc& desc);  // 0x140230560
     ~QTERepeatedAction() override {}                                // inlined in ??_G 0x1402305e0
     void vf03(float elapsed) override;                              // 0x140230630
-    void vf04(const QTETakeOverInputParamBase* param) override;     // ICF 0x14022f630
+    void vf04(const QTETakeOverParamBase* param) override;          // ICF 0x14022f630
     int GetType() const override;                                   // ICF 0x14001fa10: 1
 
 private:

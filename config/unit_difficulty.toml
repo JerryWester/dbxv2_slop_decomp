@@ -4419,6 +4419,22 @@ discoveries = ["Claim #691: the constructor's flag zeroing and Setup's mask copy
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/QTEActionBase"
+band = 1
+reason = "Issue #727: coordinator-assigned class expansion of the QTE action root (generated deleting-destructor-only group Game/Battle/QTEActionBase), following #721/#723/#725. RTTI/vtable/xref review found QTEActionBase plus the abstract QTEActionDescBase and QTETakeOverParamBase roots in one contiguous block; 11/11 (391/391 bytes) match exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "The QTE TUs are laid out alphabetically (QTEActionBase 0x14022f3b0, QTECommandAction 0x14022f530, QTEInputActionBase 0x14022f8a0, QTELongPushAction 0x1402301f0, QTEReleaseAction 0x140230460, QTERepeatedAction 0x140230560). This block, 0x14022f3b0..0x14022f52f, holds: constructors of QTEActionBase 0x14022f3b0 (called from the QTEInputActionBase ctor), QTEActionDescBase 0x14022f3d0 and QTETakeOverParamBase 0x14022f3f0; destructors 0x14022f400/0x14022f410/0x14022f420 (one 0x2b symbol in symbols.txt, split into three 0xb leaves); ??_GQTEActionBase 0x14022f430; IsType 0x14022f470 (slot 10); IsTimeOver 0x14022f490 (slot 7); vf08 0x14022f4c0 (slot 8, a 7-byte tail dispatch to slot 7, missing from symbols.txt and added); and CanTakeOver 0x14022f4d0 (called by the shared slot-4 thunk 0x14022f630 and QTELongPushAction::vf04). RTTI: QTEActionDescBase (vtable dat_140f94a58) and QTETakeOverParamBase (dat_140f94a68) have _purecall in slot 0, so their destructors are pure virtual with bodies, and neither has a ??_G. QTEActionBase vtable dat_140f94a80: slots 1-4 ICF empty 0x14001f580, slot 5 0x14001f590 (0), slot 6 ret_1, slot 9 GetType shared 0x140087040 (returns 4); all left unassigned. Layout: QTEActionBase vptr + float m_time08 (from desc +0x08, param +0x40); QTEActionDescBase vptr + float +0x08; QTETakeOverParamBase vptr only."
+scope_functions = ["0x14022f3b0", "0x14022f3d0", "0x14022f3f0", "0x14022f400", "0x14022f410", "0x14022f420", "0x14022f430", "0x14022f470", "0x14022f490", "0x14022f4c0", "0x14022f4d0"]
+class_recovery = "reviewed"
+recovery_notes = "11/11 listed functions exact (391/391 bytes). Relocations checked one-to-one: vtables dat_140f94a80 (??_7QTEActionBase), dat_140f94a58 (??_7QTEActionDescBase) and dat_140f94a68 (??_7QTETakeOverParamBase), and __imp_?HeapFree in ??_G. The other calls are virtual dispatches through slots 6/7/9 and the parameter's slot 1. The layout, virtual interface (own vs. ICF-shared slots), ownership (none) and adjacent members were reviewed. Header: QTEActionParam, QTEActionDescBase, QTETakeOverParamBase and QTEActionBase moved into Game/Battle/QTEActionBase.h; slot 4 now takes a const QTETakeOverParamBase*."
+behavior = "Root of the battle QTE actions. The descriptor takes its time limit from QTE parameter record +0x40, and the action copies it. IsTimeOver reports 1 when the action is still running (GetState 0) and the time limit is <= 0. vf08 forwards to IsTimeOver. IsType compares GetType with its argument. CanTakeOver accepts a take-over parameter only when the action has a type (not 4) and the parameter's GetType matches."
+elapsed_hours = 0.5
+iterations = 3
+discoveries = ["Claim #727: ??_GQTEActionBase inlines the destructor body while QTEInputActionBase's destructors call 0x14022f400 out of line. Defining the destructor as `inline` in the .cpp reproduces both: ??_G inlines it and the out-of-line copy is still emitted in this TU. A plain out-of-line definition makes ??_G call it (0x3c bytes).", "Retail encodes the slot-8 dispatch as rex.W jmp [rax+0x38] (7 bytes), so the added symbol needs size 0x7."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/QTECommandAction"
 band = 1
 reason = "Issue #725: class expansion of the generated deleting-destructor-only group Game/Battle/QTECommandAction (DBXV2 non-generated prospective/extension queues exhausted; sibling of QTEReleaseAction #721 and QTERepeatedAction #723, outside the concurrent Menu expansion work). RTTI/vtable/factory review found a 0x28-byte QTEInputActionBase subclass plus its descriptor; 4/4 (233/233 bytes) match exact with MSVC v141 on the first compile."
