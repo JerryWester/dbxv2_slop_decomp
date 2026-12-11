@@ -4178,14 +4178,14 @@ band = 3
 reason = "Issue #445: DBXV2 prospective exploration rank 1178 (band 3, effort 14.37, low confidence; direct twin of StaffRoll #444, independent of OggyBaseSe/#423). Both functions (~StaffRoll_FS 502B, ??_GStaffRoll_FS 60B; 562/562 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."
 scope_reviewed = true
 layout_known = true
-scope_notes = "Both listed XG::Game::Menu::StaffRoll_FS functions reviewed (0x140689920 dtor, 0x140689b20 scalar deleting-dtor). Direct twin of StaffRoll (#444): root class (own vtable 0x1410e62b0, independent of OggyBaseSe) with identical member layout through SamplerManager (+0x1b88), differing only in using ID 0x289 instead of 0x281 and an extra StaffCleanup364060(0x289, 0) call. Remaining StaffRoll_FS methods remain outside this TU."
-scope_functions = ["0x140689920", "0x140689b20"]
+scope_notes = "Both listed XG::Game::Menu::StaffRoll_FS functions reviewed (0x140689920 dtor, 0x140689b20 scalar deleting-dtor). Direct twin of StaffRoll (#444): root class (own vtable 0x1410e62b0, independent of OggyBaseSe) with identical member layout through SamplerManager (+0x1b88), differing only in using ID 0x289 instead of 0x281 and an extra StaffCleanup364060(0x289, 0) call. Remaining StaffRoll_FS methods remain outside this TU. #604 added the constructor 0x140689710 (called from 0x1407f2c60). RTTI for vtable 0x1410e62b0 shows the same Job::Helper base at +0x10 as StaffRoll; StaffRoll_FS now derives from MenuListenerList and reuses StaffRoll's field layout, except that +0x38 is an int and three ints follow the sampler manager (+0x1ba0 = 100, +0x1ba4/+0x1ba8 = -1)."
+scope_functions = ["0x140689710", "0x140689920", "0x140689b20"]
 class_recovery = "partial"
-recovery_notes = "2/2 listed functions (562/562 bytes) match 100% exact on attempt 1 with all 21 relocations verified 1-to-1 (identical to StaffRoll #444 plus second sub_140364060 call and vtable 0x1410e62b0). Remaining StaffRoll_FS methods remain outside this TU."
-behavior = "Future Saga credits staff roll destructor: identical teardown sequence to StaffRoll (#444) using ID 0x289 instead of 0x281 and an additional StaffCleanup364060(0x289, 0) call."
+recovery_notes = "2/2 listed functions (562/562 bytes) match 100% exact on attempt 1 with all 21 relocations verified 1-to-1 (identical to StaffRoll #444 plus second sub_140364060 call and vtable 0x1410e62b0). Remaining StaffRoll_FS methods remain outside this TU. #604: constructor exact (521/521 bytes) with corresponding relocations and a 5-state EH table matching retail; destructor stays exact. 3/3 listed functions exact."
+behavior = "Future Saga credits staff roll destructor: identical teardown sequence to StaffRoll (#444) using ID 0x289 instead of 0x281 and an additional StaffCleanup364060(0x289, 0) call. Constructor (#604): same initialization as StaffRoll (job-helper base, character files, 30 credit items, helper, sampler, 640 x viewport-height size) plus the trailing 100/-1/-1 values."
 elapsed_hours = 0.03
 iterations = 1
-discoveries = ["Claim #445 matched 2/2 functions (562/562 bytes) on attempt 1 with v141: ~StaffRoll_FS (502) and ??_GStaffRoll_FS (60), with all 21 relocations verified 1-to-1, directly reusing StaffRoll (#444) types. Elapsed is claim-to-verification wall time, not active labor."]
+discoveries = ["Claim #445 matched 2/2 functions (562/562 bytes) on attempt 1 with v141: ~StaffRoll_FS (502) and ??_GStaffRoll_FS (60), with all 21 relocations verified 1-to-1, directly reusing StaffRoll (#444) types. Elapsed is claim-to-verification wall time, not active labor.", "Claim #604 (about 0.15 h, 1 compile/compare iteration, stacked on #602): 0x140689710 is StaffRoll_FS::StaffRoll_FS(); exact on the first build by reusing the StaffRoll constructor recovery from #602."]
 
 [[unit]]
 module = "DBXV2"

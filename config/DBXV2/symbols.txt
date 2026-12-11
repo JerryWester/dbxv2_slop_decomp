@@ -29880,7 +29880,7 @@
 0x1406895e9 0x2b frag_1406895e9 kind=frag
 0x140689614 0x24 frag_140689614 kind=frag
 0x140689638 0xca frag_140689638 kind=frag
-0x140689710 0x209 XG::Game::Menu::StaffRoll_FS::StaffRoll_FS_ctor_or_dtor_1 kind=func  # guess
+0x140689710 0x209 ??0StaffRoll_FS@Menu@Game@XG@@QEAA@XZ kind=func  # medium
 0x140689920 0x1f6 ??1StaffRoll_FS@Menu@Game@XG@@UEAA@XZ kind=func  # medium
 0x140689b20 0x3c ??_GStaffRoll_FS@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x140689b60 0x97 sub_140689b60 kind=func

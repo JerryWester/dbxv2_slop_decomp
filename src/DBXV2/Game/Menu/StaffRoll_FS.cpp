@@ -1,13 +1,62 @@
 #include "Game/Menu/StaffRoll_FS.h"
+#include "Afx/IFramework.h"
 
 namespace XG {
 namespace Game {
 namespace Menu {
 
+StaffRoll_FS::StaffRoll_FS()
+    : m_unk0028(nullptr),
+      m_unk0030(nullptr),
+      m_unk0038(0),
+      m_chara_files(7),
+      m_unk0060(nullptr),
+      m_unk0068(nullptr),
+      m_unk18d0(-1),
+      m_unk18d4(-1),
+      m_unk18ec(-1),
+      m_unk18f0(nullptr),
+      m_unk18f8(nullptr),
+      m_unk1900(nullptr),
+      m_width1908(0.0f),
+      m_height190c(0.0f),
+      m_unk1910(30.0f),
+      m_unk1914(10.0f),
+      m_unk1918(1),
+      m_unk191c(20.0f),
+      m_unk1920(0),
+      m_ref1928(nullptr),
+      m_obj1930(nullptr),
+      m_unk1938(nullptr),
+      m_unk1940(nullptr),
+      m_unk1948(0),
+      m_unk194c(0.0f),
+      m_unk1954(-1),
+      m_unk1958(-1.0f),
+      m_obj1b58(nullptr),
+      m_ref1b60(nullptr),
+      m_ref1b68(nullptr),
+      m_obj1b70(nullptr),
+      m_ref1b78(nullptr),
+      m_ref1b80(nullptr),
+      m_unk1ba0(100),
+      m_unk1ba4(-1),
+      m_unk1ba8(-1) {
+    Afx::ScreenInfo info = *Afx::IFramework::GetInstance()->DoGetScreenInfo(0);
+    m_width1908 = 640.0f;
+    m_height190c = static_cast<float>(info.viewport_height);
+    m_unk18d8 = nullptr;
+    m_unk18e0 = nullptr;
+    m_unk18e8 = 1;
+    m_unk194c = 1.0f;
+    m_unk1950 = 0;
+    m_unk1954 = 1;
+}
+
 StaffRoll_FS::~StaffRoll_FS() {
     g_room_sys_81f0->Func364350(0x289);
     m_sampler.Finalize();
-    m_listener_list.Clear();
+    Clear();
     Battle::ReleaseCharacterFiles(&m_chara_files);
 
     if (m_ref1928 != nullptr) {
