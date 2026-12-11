@@ -472,15 +472,19 @@ deferred_reason = "#726: both enum CreateSampler overloads are exact size with m
 module = "render_pass_x64"
 name = "Game/Common/SceneColorPaletteManager"
 band = 3
-reason = "Issue #192: ready queue rank 1, effort 5.55, medium confidence. Ten prior matches are preserved; the task-state setup still differs solely in the final ordering of the target-descriptor tail store and palette-manager store with v141."
+reason = "Issue #192: ready queue rank 1, effort 5.55, medium confidence. Ten prior matches are preserved; the task-state setup still differs solely in the final ordering of the target-descriptor tail store and palette-manager store with v141. Extension #758 (blocked-queue extension, band 3; ready queue holds only previously ground partial units, prospective groups covered by #747 or YEBIS-blocked) adds the exported implicit copy constructor/assignment and the vector deleting destructor."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#758 review: class is {vptr, m_initialized 0x08, m_drawn 0x0c, 256 PaletteParam 0x10, m_canvas 0x410}, 0x418 bytes (array-path element size in the vector deleting destructor). Exported implicit copy constructor 0x18001b010 stores the vtable then copies the 0x410-byte member block; copy assignment 0x18001bce0 copies the same block without the vptr. 0x18001cbb0 is the vector deleting destructor (flag-2 path through the CRT eh vector destructor iterator sub_18012caa8 with size 0x418), so its symbol is renamed ??_G -> ??_E; it calls the out-of-line ??1. No other unassigned named members."
+scope_functions = ["0x18003f880", "0x18003f8e0", "0x18003f930", "0x18003ff00", "0x18003ff40", "0x18003ff50", "0x180040020", "0x180040040", "0x180040110", "0x180040130", "0x180040160", "0x18001b010", "0x18001bce0", "0x18001cbb0"]
 blockers = ["MakeColorPaletteRenderPassTaskState needs further source/scheduling context: two independent final stores remain reversed with v141 (issue #192)."]
 deferred_reason = "Released after inline target-helper, descriptor memcpy and local-scope variations retained the same ordering difference. Existing source restored; no compiler/ABI cause has been established."
 class_recovery = "partial"
-recovery_notes = "Palette initialization, mutation, drawing and callback behavior are implemented. Task-state setup remains unmatched, and broader canvas/render-pass ownership and integration are outside this unit."
-behavior = "Maintain a 16x16 color palette, schedule its canvas render, draw dirty palette cells and track when the canvas is current. No additional function matched in this attempt."
-elapsed_hours = 0.039
-iterations = 4
-discoveries = ["The remaining 207-byte function agrees in all instructions except the ordering of its final descriptor-tail and palette-manager stores.", "Ordinary helper, copy and scope variations did not resolve that scheduling difference; the ten existing matches remain intact."]
+recovery_notes = "13/14 listed functions match, 2425/2632 bytes. Palette initialization, mutation, drawing, callback, copy and deleting-destructor behavior are implemented; task-state setup (#192 final-store ordering) remains unmatched, and broader canvas/render-pass ownership and integration are outside this unit."
+behavior = "Maintain a 16x16 color palette, schedule its canvas render, draw dirty palette cells and track when the canvas is current. No additional function matched in this attempt. #758: copying a manager copies the init/drawn flags, all 256 palette entries and the canvas id; deleting supports both scalar and array delete through the out-of-line destructor."
+elapsed_hours = 0.03
+iterations = 2
+discoveries = ["The remaining 207-byte function agrees in all instructions except the ordering of its final descriptor-tail and palette-manager stores.", "Ordinary helper, copy and scope variations did not resolve that scheduling difference; the ten existing matches remain intact.", "#758 extension: elapsed_hours/iterations now cover #758 only (claim to verification about 0.03 h, 2 compile/compare runs); the #192 measurements were 0.039 h and 4 iterations. The implicit copy operations matched on the first build. The deleting destructor first compared against the compiler ??_G (0x3c vs 0x87); retail is the ??_E vector deleting destructor, and the symbol rename alone makes it exact with no source change. Relocations reviewed one-to-one (vtable, ??1, HeapFree import, ??_M = sub_18012caa8)."]
 
 [[unit]]
 module = "xgcore"
