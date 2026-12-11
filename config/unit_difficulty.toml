@@ -53,6 +53,33 @@ deferred_reason = "Create differs by one register (rdx vs rcx). analyseSettingSt
 
 [[unit]]
 module = "xgcore"
+name = "Eva/EmMeshGroup"
+band = 4
+reason = "#530: extension with four exported accessors (GetBounding, implicit operator=, GetMeshList, GetMesh), all exact. The nine older functions keep their prior scores; band 4 reflects the unmatched DrawMesh/updateSamplers bodies."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#530 review: EmMeshGroup is {m_shared, m_material_indices, m_samplers, m_mesh_count, m_texture_count} (0x20). GetBounding returns m_shared->info (+0x08) viewed as EMG_BOUNDING; GetMeshList and GetMesh read m_shared->m_meshes (+0x10). operator= is the implicit trivial copy, which the dllexport class emits on its own; an out-of-line '= default' gives a member-wise copy instead of the target's two movups."
+scope_functions = ["0x1800322f0", "0x180032380", "0x180032420", "0x180032430", "0x1800325f0", "0x180032650", "0x180032790", "0x1800328c0", "0x180033100", "0x180033320", "0x1800335f0", "0x18003c370", "0x180099790", "0x1800997b0", "0x1800997c0"]
+class_recovery = "partial"
+recovery_notes = "#530: 6/15 listed functions exact (+4 accessors, 43 bytes). Layout and the public accessors are recovered; ctor/dtor/CalcHeapSize/AssignMaterial/Draw/DrawMesh/SetTexture/updateSamplers/checkAndKeepSamplersUpToDate keep earlier differences that were not reattempted here."
+behavior = "Accessors expose the shared mesh-group data: bounds, mesh list and indexed mesh."
+iterations = 2
+discoveries = ["Exported implicit special members of dllexport classes need only the manifest entry, not a declaration; declaring operator= out of line changes its codegen."]
+deferred_reason = "The pre-existing unmatched members were out of scope for this accessor extension and were not reattempted."
+
+[[unit]]
+module = "xgcore"
+name = "Eva/EmObject"
+band = 4
+reason = "#532: exploratory review of three generated ??_GEmObject...@Z_<va> extension candidates. They are not EmObject members, so they were left out of the TU; no source change."
+scope_notes = "#532 review: EmObject's vtable (0x180341030) has four slots; none of the candidates writes it. 0x18003e670 is the deleting dtor of an unnamed class D (two-slot vtable 0x180341050) that owns a B-vtable (0x180340598, deleting dtor sub_180013650) subobject at +8. 0x18003d620 is the deleting dtor of an unnamed class E (vtable 0x180341060; its dtor omits its own vptr store). E derives from an abstract interface whose folded vtable 0x1803410b0 ({dtor, _purecall...}) is also written by Drv::Action/ActionMap. E owns a B at +8, an EmRandom at +0xa8 and Ds at +0xc0/+0xe8, and is built by sub_18003d510, called from sub_180046b10/sub_180046c00. 0x18003e6d0 is that interface's deleting dtor. The same B/D family appears in the ??_GEmRandom...@Z_<va> symbols excluded in #524."
+class_recovery = "unknown"
+recovery_notes = "#532 did not review the EmObject class itself; it only established that the three candidates belong to other classes."
+blockers = ["Unnamed B/D/E class family (vtables 0x180340598, 0x180341050, 0x180341060) needs a shared class/TU-boundary review across the 0x18003d500 and 0x180046000-0x180048c00 regions before its dtors can be assigned"]
+deferred_reason = "Assign 0x18003d620/0x18003e670/0x18003e6d0 to their real classes once the B/D/E family is recovered (start from sub_18003d510 and its callers sub_180046b10/sub_180046c00)."
+
+[[unit]]
+module = "xgcore"
 name = "XG/FixedSizeAllocator"
 band = 5
 reason = "Issue #173: all three unmatched functions differ only by a heap-instance load omitted by retail LTCG; standalone /c cannot eliminate this unused receiver with the current shared heap declaration."
@@ -1573,14 +1600,18 @@ discoveries = ["Latest measurements cover reclaim #298 only: one implementation 
 module = "xgcore"
 name = "Eva/EmLight"
 band = 4
-reason = "Issue #300: necessary two-setter definition-visibility prerequisite for fresh LightAnimator #299. This is not another CalcLuminance attempt; its old ready rank 1/band 4/effort 16.91/medium does not justify revisiting that algorithm without new evidence. Original visitor pair load/store pattern supports ordinary inlining of existing float-by-value setters."
+reason = "Issues #300/#531: #531 added the exported implicit move assignment (exact) after modeling the attenuation start/linear and end/quadratic aliases as anonymous unions. CalcLuminance stays the only unmatched function and was not reattempted."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#531 review: the move assignment copies 0x54 and 0x58 twice, which is MSVC's member-by-member implicit copy of an anonymous union. That confirms the two attenuation aliases are union members, not separate fields."
+scope_functions = ["0x180010720", "0x1800261c0", "0x180028fb0", "0x180029020", "0x1800290b0", "0x18002a3f0", "0x18002a4a0", "0x18002a4b0", "0x18002a4c0", "0x18002a4e0", "0x18002a500", "0x18009a410", "0x18009a530", "0x18009a540", "0x18009a550", "0x18009a560", "0x18009a570", "0x18009a580", "0x18009a590", "0x18009a5a0", "0x18009a5b0", "0x18009a5c0", "0x18009a5d0", "0x18009a5f0", "0x18009a600", "0x18009a610", "0x18009a620", "0x18009a630", "0x18009a640", "0x18009a650", "0x18009a660", "0x18009a670", "0x18009a680", "0x18009a690", "0x18009a6a0", "0x18009a6b0", "0x18009a6c0", "0x18009a6d0"]
 class_recovery = "partial"
 recovery_notes = "Only SetAttenuationRange/SetConeAngle definition availability reviewed here. Light ownership, complete parameter contract, CalcLuminance and broader subsystem recovery remain outside scope."
 behavior = "Expose unchanged SetAttenuationRange(float,float) and SetConeAngle(float,float) bodies for ordinary inlining within xgcore, retain canonical exports and external import declarations. No behavior, field/access, exception or compiler flag change."
 elapsed_hours = 0.0157
 iterations = 1
-deferred_reason = "Release narrow prerequisite #300 after landing; owner stays 36/37 matching, 503/1679 bytes. CalcLuminance remains unmatched and was not probed. Reclaim fresh LightAnimator and verify the public pair-setter call-boundary hypothesis."
-discoveries = ["Measurements cover #300's one compile/rebuild attempt only, not historical EmLight attempts. Elapsed is claim-to-verification wall time, not active labor. No new matching functions/bytes in the owner; 36/37 exact, 503/1679 bytes.", "Fresh #299 source matches all visitor operations except scalar pair copies: source direct fields use sequential integer moves (110-byte body); original 118-byte visitor loads both pair arguments before storing, consistent with existing float-by-value SetAttenuationRange/SetConeAngle. Move those existing definitions unchanged to ordinary inline definitions under XGCORE_EXPORTS. Do not add bespoke register constraints, duplicate stores, private access or force-inline.", "All 2753 prior raw exact bodies/full relocation identities and every preexisting emitted function across all 151 source objects remain identical. Canonical EmLight's full dictionary, including unmatched CalcLuminance, is unchanged. One xgcore caller additionally emits identical exported setter clones, each checked against its canonical body; external-module dictionaries are identical. Full Ninja and all 46 tooling tests pass; progress table unchanged.", "Release this declaration prerequisite rather than claiming all light methods complete. Reclaim LightAnimator to call the existing public pair setters and verify the resulting leaf body. No real lighting/rendering behavior, CalcLuminance matching progress or full ownership/lifetime recovery is claimed. Images, extracted objects and analysis remain ignored under build/."]
+deferred_reason = "#531: owner is now 37/38 exact. CalcLuminance (0x498 vs 0x299) remains unmatched and unprobed; revisit it only with new evidence about its algorithm."
+discoveries = ["Measurements cover #300's one compile/rebuild attempt only, not historical EmLight attempts. Elapsed is claim-to-verification wall time, not active labor. No new matching functions/bytes in the owner; 36/37 exact, 503/1679 bytes.", "Fresh #299 source matches all visitor operations except scalar pair copies: source direct fields use sequential integer moves (110-byte body); original 118-byte visitor loads both pair arguments before storing, consistent with existing float-by-value SetAttenuationRange/SetConeAngle. Move those existing definitions unchanged to ordinary inline definitions under XGCORE_EXPORTS. Do not add bespoke register constraints, duplicate stores, private access or force-inline.", "All 2753 prior raw exact bodies/full relocation identities and every preexisting emitted function across all 151 source objects remain identical. Canonical EmLight's full dictionary, including unmatched CalcLuminance, is unchanged. One xgcore caller additionally emits identical exported setter clones, each checked against its canonical body; external-module dictionaries are identical. Full Ninja and all 46 tooling tests pass; progress table unchanged.", "Release this declaration prerequisite rather than claiming all light methods complete. Reclaim LightAnimator to call the existing public pair setters and verify the resulting leaf body. No real lighting/rendering behavior, CalcLuminance matching progress or full ownership/lifetime recovery is claimed. Images, extracted objects and analysis remain ignored under build/.", "#531 (separate claim; one rebuild beyond the first probe): ??4EmLight(EmLight&&) matched once m_attenuation_start/m_attenuation_linear and m_attenuation_end/m_attenuation_quadratic became anonymous unions; every other xgcore/DBXV2/render_pass match was preserved."]
 
 [[unit]]
 module = "xgcore"
