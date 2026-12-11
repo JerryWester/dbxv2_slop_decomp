@@ -25313,9 +25313,11 @@
 0x14055c9d0 0x46 sub_14055c9d0 kind=func
 0x14055ca20 0x36 sub_14055ca20 kind=func
 0x14055ca60 0xaa sub_14055ca60 kind=func
-0x14055cb10 0xe9 XG::Game::Menu::LevelUp::LevelUp_ctor_or_dtor_1 kind=func  # guess
+0x14055cb10 0xe9 ??0LevelUp@Menu@Game@XG@@QEAA@XZ kind=func  # LevelUp (GUESS name); #755
 0x14055cc00 0x6d ??_GLevelUp@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x14055ccc0 0x1e sub_14055ccc0 kind=func
+0x14055cc70 0x11 ?vf17@LevelUp@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=leaf  # #755 vtable slot 17
+0x14055cc90 0x26 ?vf03@LevelUp@Menu@Game@XG@@UEAAXXZ kind=leaf  # #755 vtable slot 3
+0x14055ccc0 0x1e ?SetLevels@LevelUp@Menu@Game@XG@@QEAAXHH@Z kind=func  # LevelUp (GUESS name); #755
 0x14055ccde 0x85 frag_14055ccde kind=frag
 0x14055cd63 0x3b frag_14055cd63 kind=frag
 0x14055cd9e 0x27 frag_14055cd9e kind=frag

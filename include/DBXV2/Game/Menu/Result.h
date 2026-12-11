@@ -1,4 +1,5 @@
 #pragma once
+#include "Game/Menu/LevelUp.h"
 #include "Game/Menu/OggyBaseSe.h"
 #include "XG/Heap.h"
 #include <string>
@@ -71,15 +72,7 @@ struct ResultState1A8 {
 static_assert(sizeof(ResultState1A8) == 0x1a8, "required state extent");
 
 // RTTI: OggyBaseSe-derived children (allocation sizes 0x220 and 0x200).
-class LevelUp : public OggyBaseSe {
-public:
-    LevelUp();  // sub_14055cb10
-    ~LevelUp() override;
-private:
-    unsigned char m_unknown1f0[0x30];
-};
-static_assert(sizeof(LevelUp) == 0x220, "observed level-up allocation");
-
+// LevelUp is declared in Game/Menu/LevelUp.h.
 class PopupEventScore : public OggyBaseSe {
 public:
     PopupEventScore();  // sub_140675380

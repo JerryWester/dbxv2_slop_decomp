@@ -5136,6 +5136,23 @@ discoveries = ["Highest-ranked available non-generated untouched prospective1187
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/LevelUp"
+band = 2
+reason = "Issue #755: class expansion of the generated deleting-destructor-only group Game/Menu/LevelUp (DBXV2 non-generated prospective/extension queues exhausted). RTTI/vtable/ctor review found a 0x220-byte Menu::OggyBaseSe subclass with 5 own functions; 4/5 (397/716 bytes) match exact with MSVC v141. SetLevels needs an inlined std::wstring assign(ptr, count) that this toolchain does not inline."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: XG::Game::Menu::LevelUp : Menu::OggyBaseSe. Vtable dat_1410bb150 (18 slots): own entries are [0] ??_G 0x14055cc00, [3] vf03 0x14055cc90 and [17] vf17 0x14055cc70 (both added to symbols.txt, 0x26 and 0x11 bytes). Slot 9 is the ICF-shared shared_vfunc_14055CE00 and stays unassigned; the rest are inherited Menu/Common::OggyBase(Se) entries. Vtable xrefs: constructor 0x14055cb10 and ??_G only. Result's constructor (0x1405c88d0) and OdekakeResult's constructor allocate 0x220 bytes and call LevelUp(); Result::vf09, sub_140582400 and OdekakeResult::vf14 call SetLevels 0x14055ccc0 (with chained fragments) with two levels. 0x14055ce00 starts the shared slot body and 0x14055ce50 starts LevelUpDialog. Layout: OggyBaseSe to +0x1f0, std::wstring text +0x1f0, done flag +0x210, 12 unaccessed bytes; sizeof 0x220. The old opaque LevelUp view in Result.h moved to Game/Menu/LevelUp.h. Data: dat_1414bbdd8 (RESULT_LVUP.iggy pair), data/msg/result_text, key RES_STR_10_000."
+scope_functions = ["0x14055cb10", "0x14055cc00", "0x14055cc70", "0x14055cc90", "0x14055ccc0"]
+class_recovery = "partial"
+recovery_notes = "4/5 listed functions exact (397 of 716 bytes): constructor, ??_G, vf17 and vf03. Relocations were checked one-to-one: vtable dat_1410bb150 = ??_7LevelUp, OggyBaseSe ctor/dtor, Menu::OggyBase::vf05, dat_1414bbdd8, data/msg/result_text literal, sub_1402c8040, sub_1402c83e0, sub_14066d620, wstring dtor sub_140049330 (extern template, as in RoomControl/Kokuzouko) and __imp_HeapFree. SetLevels 0x14055ccc0 (0x13f bytes) is not matching: retail inlines the whole std::wstring assign(ptr, count) (length loop, in-place memmove sub_140eb0df0, else _Reallocate_for sub_14019cac0), but cl 19.16 with the 14.16.27023 headers keeps assign(ptr, count) out of line here, even at /Ob2 and when it is called directly. Its other calls (memset, sub_14066d170, sub_1402ab5d0, sub_1402c8340, sub_1402c82a0, cookie) and its behavior are reproduced."
+behavior = "Level-up banner of the result screens (RESULT_LVUP.iggy). The constructor builds an OggyBaseSe(2, 2), sets the done flag, requests the iggy pair with resolve = 1, loads data/msg/result_text, starts the movie and clears the text. SetLevels(from, to) clears the done flag, formats RES_STR_10_000 with both levels into a 0x80-wchar buffer, stores it, writes UI slot 0 = text and slot 1 = 1. vf17 sets the done flag on any movie event with a value; vf03 and the destructor clear the text."
+elapsed_hours = 0.3
+iterations = 6
+discoveries = ["Claim #755: the out-of-line wstring destructor sub_140049330 matches with or without the extern template declaration; the declaration is kept so the relocation names ~basic_string as the other Menu units do (without it the call names _Tidy_deallocate, the ICF-folded body).", "SetLevels: only three original call sites use sub_14019cac0 (the reallocation path of wstring assign(ptr, count)) besides the out-of-line assign(const wchar_t*) sub_14019d500, so inlining assign(ptr, count) is rare in retail. Tried operator=, assign(ptr), assign(ptr, char_traits::length) and a /Ob2 probe; all keep the assign(ptr, count) call. Next step: find which header or toolset difference lets assign(ptr, count) inline (for example by matching sub_14019d500, sub_14050f790 or the Infomation caller at 0x14053b809)."]
+deferred_reason = "SetLevels needs evidence on why retail inlines std::wstring assign(ptr, count); see discoveries."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/LimitedLoginBonusUI"
 band = 4
 reason = "#469 untouched prospective rank1187/band3/effort14.54/low expanded after scope review to five functions2989 bytes; reset1570 raises scope to band4. Three lifecycle functions1075 bytes match instructions, physical calls/data and exception metadata; reset/update remain unmatched."
