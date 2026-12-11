@@ -1,5 +1,6 @@
 #include "ao/CProcBase.h"
 #include "XG/Heap.h"
+#include "Afx/IFramework.h"
 #include <string.h>
 
 // GUESS: network-library entry points (game code outside the Corn classes).
@@ -143,6 +144,7 @@ class CManager : public Manager, public NetworkCallback, public ao::CProc<CManag
 public:
     CManager() {
         m_unk78 = 0;
+        m_unk7c = 0;
         m_unk80 = 0;
         m_unk84 = 0;
         m_connected = 0;
@@ -190,20 +192,22 @@ public:
 private:
     void Shutdown();          // sub_140758f80
     void StateInit(int arg);  // sub_140758900
+    void StateNext(int arg);  // GUESS name; proc pointer at0x140758990
     void SetResult(unsigned int phase, int error) {
         m_phase = phase;
         m_error = error;
     }
 
 public:
-    unsigned __int64 m_unk78;             // 0x78
+    int m_unk78;                          // 0x78
+    int m_unk7c;                          // 0x7c
     unsigned short m_unk80;               // 0x80
     int m_unk84;                          // 0x84
     int m_connected;                      // 0x88
     int m_closed;                         // 0x8c
     int m_unk90;                          // 0x90
     int m_unk94;                          // 0x94
-    unsigned __int64 m_unk98;             // 0x98
+    void* m_unk98;                        // 0x98, freed by Shutdown
     CPointerTable<CSession> m_sessions;   // 0xa0
     CPointerTable<CSearcher> m_searchers; // 0xb8
     NetworkServer m_server;               // 0xd0
@@ -212,6 +216,60 @@ public:
     int m_error;                          // 0x204
     int m_unk208;                         // 0x208
 };
+// GUESS: backend argument names; these declarations describe observed call ABIs.
+extern "C" void sub_1407660c0(NetworkWorld* world);
+extern "C" void sub_140765ce0(NetworkServer* server);
+extern "C" void sub_1409726b0(unsigned short id);
+extern "C" void sub_140972850(unsigned short id);
+// ICF zero-return entry0x14001f590 has both argument-less and id call sites.
+// Its existing CharaStateNull::vf03 name describes another folded owner.
+extern "C" int sub_14001f590(...);
+
+void CManager::StateInit(int) {
+    if (GetState() == 0) return;
+    if (GetState() == 1) {
+        SetProc(&CManager::StateNext);
+    } else {
+        SetState(0);
+        m_phase = 0;
+        m_error = 0;
+    }
+}
+
+void CManager::Shutdown() {
+    int state = Afx::IFramework::GetInstance()->DoGetState();
+    int exiting = state == 4 || state == 5;
+    sub_1407660c0(&m_world);
+    sub_140765ce0(&m_server);
+    if (exiting) {
+        m_unk84 = 0;
+        m_connected = 0;
+        m_closed = 1;
+        m_unk90 = 0;
+        m_unk78 = 0;
+        return;
+    }
+    if (m_unk90) {
+        sub_14001f590();
+        ::operator delete(m_unk98);
+        m_unk98 = nullptr;
+        m_unk90 = 0;
+    }
+    if (m_unk84) {
+        if (!m_connected) sub_14001f590(m_unk80);
+        sub_1409726b0(m_unk80);
+        m_unk84 = 0;
+    }
+    m_connected = 0;
+    m_closed = 1;
+    if (m_unk7c) {
+        sub_140972850(m_unk80);
+        m_unk80 = 0;
+        m_unk7c = 0;
+    }
+    if (m_unk78) m_unk78 = 0;
+}
+
 int CManager::IsReady() { return GetState() == 2; }
 int CManager::IsSearching() { return GetState() == 1; }
 int CManager::IsIdle() { return GetState() == 0; }
