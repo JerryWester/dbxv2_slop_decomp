@@ -9,9 +9,9 @@ namespace Common {
 // the provider's implementation and complete allocation contract are external.
 void ReleaseRequestData(const void* data);
 
-// Keep the existing struct tag for declaration compatibility with list callers.
-// Original RTTI spells this with a class tag; nominal recovery remains partial.
-struct FileRequest : public IFileHandle {
+// Class tag follows the original RTTI and the request-list declaration.
+class FileRequest : public IFileHandle {
+public:
     FileRequest();
     int IsLoading() const override;
     int IsReady() const override;
