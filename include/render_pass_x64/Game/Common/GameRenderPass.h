@@ -239,6 +239,12 @@ public:
     unsigned int GetTextureHandle(CanvasId id);
 
     SSPLConfig GetSSPLConfig() const { return *reinterpret_cast<const SSPLConfig*>(&m_current_state); }  // GUESS: name
+    // GUESS: names. The sub scene procedures copy these 16 bytes of the
+    // current (target) state and check one word of them.
+    SSPLConfig GetCurrentState10() const { return *reinterpret_cast<const SSPLConfig*>(&m_current_state.unk10); }
+    SSPLConfig GetCurrentTargetState10() const {
+        return *reinterpret_cast<const SSPLConfig*>(&m_current_target_state.unk10);
+    }
     // GUESS: name. x is the edge width the portrait edge filter uses.
     const Eva::EmVector& GetPortraitEdge() const {
         return *reinterpret_cast<const Eva::EmVector*>(&m_current_target_state);

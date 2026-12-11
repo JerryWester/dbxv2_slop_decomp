@@ -29,7 +29,17 @@ struct HudSub_13 { ~HudSub_13(); unsigned char m_data[0x368]; };  // sub_1401d9a
 struct HudSub_14 { ~HudSub_14(); unsigned char m_data[0x220]; };  // sub_1401cabb0
 struct HudSub_15 { ~HudSub_15(); unsigned char m_data[0x28]; };  // sub_1401b3fe0
 struct HudSub_16 { ~HudSub_16(); unsigned char m_data[0x80]; };  // XG::Game::Battle::HudCutinSspEnemyManager::HudCutinSspEnemyManager_ctor_or_dtor_1
-struct HudSub_17 { ~HudSub_17(); unsigned char m_data[0x328]; };  // XG::Game::Battle::HudCutinKo::HudCutinKo_ctor_or_dtor_2
+// HudCutinKo (GUESS from the destructor's symbol): polymorphic, vf11 drives
+// its slots 3 and 4. The two words after it belong to the cockpit.
+struct HudSub_17 {
+    ~HudSub_17();
+    virtual void vf00();
+    virtual void vf01();
+    virtual void vf02();
+    virtual void vf03();
+    virtual void vf04();
+    unsigned char m_data[0x318];
+};  // XG::Game::Battle::HudCutinKo::HudCutinKo_ctor_or_dtor_2
 struct HudSub_18 { ~HudSub_18(); unsigned char m_data[0x20]; };  // sub_140041a50
 struct HudSub_19 { ~HudSub_19(); unsigned char m_data[0x148]; };  // sub_1401ad510
 struct HudSub_20 { ~HudSub_20(); unsigned char m_data[0x250]; };  // sub_1401c95c0
@@ -84,6 +94,7 @@ struct HudSub_67 { ~HudSub_67(); unsigned char m_data[0x20]; };  // XG::Game::Ba
 class HudCockpit : public IHudCockpitBase {
 public:
     virtual ~HudCockpit();
+    virtual int vf11();
 
 private:
     void Finalize();  // sub_1401bb160
@@ -113,6 +124,8 @@ private:
     unsigned char m_pad_1b0d8[0x8];
     HudSub_16 m_sub_1b0e0;  // +0x1b0e0
     HudSub_17 m_sub_1b160;  // +0x1b160
+    int m_unk1b480;         // +0x1b480 cleared by vf11
+    int m_unk1b484;         // +0x1b484 set by vf11
     HudSub_18 m_sub_1b488;  // +0x1b488
     HudSub_19 m_sub_1b4a8;  // +0x1b4a8
     HudSub_20 m_sub_1b5f0;  // +0x1b5f0

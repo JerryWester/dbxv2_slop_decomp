@@ -8082,7 +8082,7 @@
 0x1401b5d10 0xe29 sub_1401b5d10 kind=func
 0x1401b6b40 0xe5 sub_1401b6b40 kind=func
 0x1401b6c30 0x350 sub_1401b6c30 kind=func
-0x1401b6f80 0x81 XG::Game::Battle::HudCockpit::vf11 kind=func  # guess
+0x1401b6f80 0x81 ?vf11@HudCockpit@Battle@Game@XG@@UEAAHXZ kind=func
 0x1401b7010 0x18 sub_1401b7010 kind=leaf
 0x1401b7030 0x1c sub_1401b7030 kind=func
 0x1401b704c 0x11d frag_1401b704c kind=frag
@@ -22342,7 +22342,7 @@
 0x1404b5980 0x99 ??1CharaShareStateBoostDash@Lobby@Game@XG@@UEAA@XZ kind=func  # medium
 0x1404b5a20 0x6e ?vf02@CharaShareStateBoostDash@Lobby@Game@XG@@UEAAXXZ kind=func  # exact
 0x1404b5a90 0xf8 ?vf01@CharaShareStateBoostDash@Lobby@Game@XG@@UEAAXXZ kind=func  # exact
-0x1404b5b90 0x42 XG::Game::Lobby::CharaShareStateBoostDash::vf03 kind=func  # guess
+0x1404b5b90 0x42 ?vf03@CharaShareStateBoostDash@Lobby@Game@XG@@UEAAHM@Z kind=func
 0x1404b5bd2 0x2e frag_1404b5bd2 kind=frag
 0x1404b5c00 0x5d frag_1404b5c00 kind=frag
 0x1404b5c5d 0x186 frag_1404b5c5d kind=frag
