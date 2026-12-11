@@ -30,19 +30,27 @@ public:
     int m_unk60;                     // +0x60
 };
 
+// Size 0xa0; its constructor (0x1409637b0) publishes itself in g_vfx_sys1.
 class VfxSystem1 {
 public:
+    VfxSystem1();  // sub_1409637b0
     virtual ~VfxSystem1() {}
     void Unregister(VfxEntry* entry);  // sub_140964270
     void Func39D0(int arg);            // sub_1409639d0
     void Func49A0();                   // sub_1409649a0
+
+    unsigned char m_pad08[0x98];
 };
 
+// Size 0x38; its constructor (0x14079c1f0) publishes itself in g_vfx_sys2.
 class VfxSystem2 {
 public:
+    VfxSystem2();  // sub_14079c1f0
     virtual ~VfxSystem2() {}
     void FuncC2F0();  // sub_14079c2f0
     void FuncC3F0();  // sub_14079c3f0
+
+    unsigned char m_pad08[0x30];
 };
 
 extern VfxSystem1* g_vfx_sys1;  // dat_141568368
@@ -50,6 +58,7 @@ extern VfxSystem2* g_vfx_sys2;  // dat_14157f980
 
 class VfxManager : public CSingleton<VfxManager> {
 public:
+    VfxManager();
     virtual ~VfxManager();
 
 private:

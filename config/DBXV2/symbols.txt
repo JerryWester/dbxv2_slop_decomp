@@ -22484,7 +22484,7 @@
 0x1404bbad0 0x353 sub_1404bbad0 kind=func
 0x1404bbe30 0x7d sub_1404bbe30 kind=func
 0x1404bbeb0 0x72 sub_1404bbeb0 kind=func
-0x1404bbf30 0xdf XG::Game::Lobby::VfxManager::VfxManager_ctor_or_dtor_1 kind=func  # guess
+0x1404bbf30 0xdf ??0VfxManager@Lobby@Game@XG@@QEAA@XZ kind=func  # medium
 0x1404bc010 0xab sub_1404bc010 kind=leaf
 0x1404bc0c0 0x2f0 ??1VfxManager@Lobby@Game@XG@@UEAA@XZ kind=func  # medium
 0x1404bc3b0 0x31 ??_G?$CSingleton@VVfxManager@Lobby@Game@XG@@@Lobby@Game@XG@@UEAAPEAXI@Z kind=func  # medium

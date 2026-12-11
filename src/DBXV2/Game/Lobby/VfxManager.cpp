@@ -4,6 +4,14 @@ namespace XG {
 namespace Game {
 namespace Lobby {
 
+VfxManager::VfxManager() {
+    // Both subsystems register themselves in their globals from their constructors.
+    XG_NEW VfxSystem1();
+    m_vec38.clear();
+    m_vec50.clear();
+    XG_NEW VfxSystem2();
+}
+
 VfxManager::~VfxManager() {
     std::vector<VfxEntry*>::iterator it = m_vec98.begin();
     std::vector<VfxEntry*>::iterator end = m_vec98.end();

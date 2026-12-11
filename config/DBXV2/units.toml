@@ -378,7 +378,7 @@ functions = ["0x14049a5b0", "0x14049a930"]
 [[unit]]
 name = "Game/Lobby/VfxManager"
 complete = true
-functions = ["0x1404bc0c0", "0x1404bc440"]
+functions = ["0x1404bbf30", "0x1404bc0c0", "0x1404bc440"]
 
 [[unit]]
 name = "Game/Battle/PhotoArtEvent"
