@@ -42,33 +42,42 @@ void TtlFigReleaseFes(FesReceptionState* fes);  // sub_14068cee0
 class TtlMenuFigureSelect : public OggyBaseSe {
 public:
     ~TtlMenuFigureSelect() override;
+    void vf09(float elapsed) override;
+    void vf11(Eva::EmDrawContext* context) override;
+    void vf14(const OggyEventPrefix* event) override;
 
 private:
+    typedef int (TtlMenuFigureSelect::*StateProc)(float elapsed);
+    void Func8BA360();  // sub_1408ba360
+
     int m_unk1f0;                   // +0x1f0
     int m_unk1f4;                   // +0x1f4
-    unsigned char m_pad1f8[0x18];   // +0x1f8
-    TtlFigPoly* m_obj210;           // +0x210
+    int m_state1f8;                 // +0x1f8 index into m_procs350
+    int m_figure1fc;                // +0x1fc set by vf14
+    unsigned char m_pad200[0x10];   // +0x200
+    OggyBase* m_obj210;           // +0x210
     int m_flag218;                  // +0x218
     unsigned char m_pad21c[0x04];   // +0x21c
-    TtlFigPoly* m_obj220;           // +0x220
+    OggyBase* m_obj220;           // +0x220
     int m_flag228;                  // +0x228
     unsigned char m_pad22c[0x04];   // +0x22c
-    TtlFigPoly* m_obj230;           // +0x230
+    OggyBase* m_obj230;           // +0x230
     int m_flag238;                  // +0x238
     unsigned char m_pad23c[0x04];   // +0x23c
-    TtlFigPoly* m_obj240;           // +0x240
-    TtlFigPoly* m_obj248;           // +0x248
-    TtlFigPoly* m_obj250;           // +0x250
-    TtlFigPoly* m_obj258;           // +0x258
-    TtlFigPoly* m_obj260;           // +0x260
-    TtlFigPoly* m_obj268;           // +0x268
-    TtlFigPoly* m_obj270;           // +0x270
-    TtlFigPoly* m_obj278;           // +0x278
-    TtlFigPoly* m_obj280;           // +0x280
-    TtlFigPoly* m_obj288;           // +0x288
-    unsigned char m_pad290[0x10];   // +0x290
+    OggyBase* m_obj240;           // +0x240
+    OggyBase* m_obj248;           // +0x248
+    OggyBase* m_obj250;           // +0x250
+    OggyBase* m_obj258;           // +0x258
+    OggyBase* m_obj260;           // +0x260
+    OggyBase* m_obj268;           // +0x268
+    OggyBase* m_obj270;           // +0x270
+    OggyBase* m_obj278;           // +0x278
+    OggyBase* m_obj280;           // +0x280
+    OggyBase* m_obj288;           // +0x288
+    unsigned char m_pad290[0x08];   // +0x290
+    OggyBase* m_obj298;             // +0x298
     TtlFigSub2A0 m_sub2a0;          // +0x2a0
-    TtlFigPoly* m_obj2c0;           // +0x2c0
+    OggyBase* m_obj2c0;           // +0x2c0
     FesReceptionState* m_fes2c8;    // +0x2c8
     unsigned char m_pad2d0[0x08];   // +0x2d0
     int m_unk2d8;                   // +0x2d8
@@ -78,6 +87,11 @@ private:
     KokuzoukoStr m_str308;          // +0x308
     unsigned char m_pad328[0x08];   // +0x328
     TtlFigSub330* m_sub330;         // +0x330
+    unsigned char m_pad338[0x0c];   // +0x338
+    int m_unk344;                   // +0x344 cleared by vf14
+    unsigned char m_pad348[0x04];   // +0x348
+    int m_value34c;                 // +0x34c read from the UI by vf09
+    StateProc m_procs350[4];        // +0x350 GUESS: count (state 3 seen)
 };
 
 }  // namespace Menu

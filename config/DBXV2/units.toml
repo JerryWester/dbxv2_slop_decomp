@@ -605,7 +605,7 @@ functions = ["0x1408a7660", "0x1408a7aa0", "0x1408a7b00", "0x1408a8510"]
 [[unit]]
 name = "Game/Menu/TtlMenuFigureSelect"
 complete = true
-functions = ["0x1408b41c0", "0x1408b4620"]
+functions = ["0x1408b41c0", "0x1408b4620", "0x1408b4660", "0x1408b46d0", "0x1408b5420"]
 
 [[unit]]
 name = "Game/Common/OggyBase"

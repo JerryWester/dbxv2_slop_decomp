@@ -41942,12 +41942,12 @@
 0x1408b3a90 0x72c XG::Game::Menu::TtlMenuFigureSelect::TtlMenuFigureSelect_ctor_or_dtor_1 kind=func  # guess
 0x1408b41c0 0x455 ??1TtlMenuFigureSelect@Menu@Game@XG@@UEAA@XZ kind=func  # medium
 0x1408b4620 0x3c ??_GTtlMenuFigureSelect@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1408b4660 0x50 XG::Game::Menu::TtlMenuFigureSelect::vf14 kind=func  # guess
-0x1408b46d0 0x23f XG::Game::Menu::TtlMenuFigureSelect::vf11 kind=func  # guess
+0x1408b4660 0x50 ?vf14@TtlMenuFigureSelect@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=func
+0x1408b46d0 0x23f ?vf11@TtlMenuFigureSelect@Menu@Game@XG@@UEAAXPEAVEmDrawContext@Eva@4@@Z kind=func
 0x1408b4910 0x1a sub_1408b4910 kind=leaf
 0x1408b4930 0xa5c nt_ki_blast_type_1408B4930 kind=func  # guess
 0x1408b5390 0x8d sub_1408b5390 kind=func
-0x1408b5420 0x38 XG::Game::Menu::TtlMenuFigureSelect::vf09 kind=func  # guess
+0x1408b5420 0x38 ?vf09@TtlMenuFigureSelect@Menu@Game@XG@@UEAAXM@Z kind=func
 0x1408b5458 0xb frag_1408b5458 kind=frag
 0x1408b5463 0x38 frag_1408b5463 kind=frag
 0x1408b549b 0x1af frag_1408b549b kind=frag
