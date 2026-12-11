@@ -2401,6 +2401,22 @@ discoveries = ["Claim #667 matched 12/13 functions (including Update 0x14eB) 100
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Vfx/ParticleContainer"
+band = 3
+reason = "Claim #671: recovered full XG::Game::Vfx::ParticleContainer + ParticleResource TU (0x14095dc60..0x14095f8d7, 29 functions, zero gaps). 23/29 match 100.00% exact (82/82 relocations audited 1-to-1, including ctor 0x2c6B, vf02 0x16dB, vf19 0xf8B, JobCleanup 0x106B, ??_EParticle, ??_GParticleContainer, and ParticleResource ~dtor/IsReady/Request/Release). Remaining 6: vf00 (/fp:fast comiss/maxss), vf18 (/fp:fast jp-elision), RegisterJob<ParticleContainer> (2B PMF regalloc), vf22 (96.55%, 0x136 vs 0x136, 1-register ecx/eax diff), JobDraw (94.37%, 0xfb vs 0xfb, 1-instruction jump-threading diff), and ParticleResource::Init (0x62 vs 0x4c, epilogue tail-duplication)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Full TU 0x14095dc60..0x14095f8d7 (29 functions, zero gaps). Layout is 0xa8 bytes: IContainer (0x20) + ResourceContainer* (+0x20) + IEmParticleEngine* (+0x28) + Particle* m_pool (+0x30) + vector<Particle*> m_free_pool (+0x38) + uint16_t m_used_count (+0x50) + list<Particle*> m_active_list (+0x58) + EmRandom (+0x68) + int m_last_group (+0x78) + Monitor (+0x80)."
+scope_functions = ["0x14095dc60", "0x14095dd40", "0x14095e010", "0x14095e0a0", "0x14095e1a0", "0x14095e850", "0x14095e8e0", "0x14095ea20", "0x14095eb10", "0x14095ebd0", "0x14095ec60", "0x14095ed10", "0x14095ee10", "0x14095eeb0", "0x14095f020", "0x14095f0d0", "0x14095f1c0", "0x14095f270", "0x14095f2e0", "0x14095f3e0", "0x14095f490", "0x14095f540", "0x14095f580", "0x14095f690", "0x14095f790", "0x14095f7e0", "0x14095f850", "0x14095f870", "0x14095f8a0"]
+class_recovery = "reviewed"
+recovery_notes = "23/29 exact (82/82 relocations audited 1-to-1). Extended xgcore Eva/IEmParticleEngine.h with CreateParticle, DrawAll, RegisterResource, SetDebugConfig, GetDebugConfig, and ParticleDebugConfig (0x38B)."
+behavior = "Manages pooled Particle effects via Eva::IEmParticleEngine: allocates particle engine and pool from ResourceContainer::GetParticlePoolConfig, applies owner/bone/battle scale (including 2020_FOD_CFL exception), handles proximity fade and per-ID max active count eviction, and registers cleanup and draw jobs."
+elapsed_hours = 0.25
+iterations = 5
+discoveries = ["Adding a default constructor to ParticleEngineCreateDesc disables MSVC /GS stack cookie in ParticleContainer::ctor, snapping the 0x2c6-byte constructor to 100.00% exact.", "ParticleDebugConfig has a 9-element trailing array (or non-trivial memberwise copy) that triggers /GS and per-dword copy in vf22 (0x136 vs 0x136, 96.55%)."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Vfx/Trace"
 band = 3
 reason = "Claim #662: recovered full XG::Game::Vfx::Trace TU (0x14095f8e0..0x1409601b6, 13 functions, zero gaps). 11/13 exact (including vf02 0x202B and JobDraw 0xc6B); only Update (0x16b vs 0x169, same 1-instruction mov edx,eax sfix32 regalloc diff as ColorFade::Update) and RegisterJob<Trace> (0xd7 vs 0xd9, 2B PMF regalloc) differ."

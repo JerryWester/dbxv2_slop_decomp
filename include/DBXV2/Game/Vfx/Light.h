@@ -35,9 +35,12 @@ struct EffectUpdateCallback {
 
 struct SpawnEntry {
     unsigned short m_motion_index;  // 0x00
-    unsigned char m_pad02[0x1e];    // 0x02..0x20
+    unsigned char m_pad02;          // 0x02
+    unsigned char m_attach_type;    // 0x03
+    unsigned char m_pad04[0x1c];    // 0x04..0x20
     unsigned int m_flags20;         // 0x20
-    unsigned char m_pad24[0x10];    // 0x24..0x34
+    unsigned int m_flags24;         // 0x24
+    unsigned char m_pad28[0x0c];    // 0x28..0x34
     float m_rot_x_min;              // 0x34
     float m_rot_x_max;              // 0x38
     float m_rot_y_min;              // 0x3c
@@ -46,6 +49,14 @@ struct SpawnEntry {
     float m_rot_z_max;              // 0x48
     float m_scale_min;              // 0x4c
     float m_scale_max;              // 0x50
+    unsigned char m_pad54[0x0c];    // 0x54..0x60
+    unsigned int m_bone_name_offset;  // 0x60
+
+    const char* GetBoneName() const {
+        return m_bone_name_offset != 0
+                   ? reinterpret_cast<const char*>(this) + m_bone_name_offset
+                   : nullptr;
+    }
 };
 
 // Creation descriptor passed to Light::Create (0x1409564c0), 0x88 bytes.
@@ -99,7 +110,7 @@ public:
     virtual int vf19(unsigned int mask);                                 // [19] +0x98
     virtual void vf20(void* a, void* b);                                 // [20] +0xa0
     virtual void vf21(const Eva::EmMatrix& matrix, int flag);            // [21] +0xa8
-    virtual void vf22();                                                 // [22] +0xb0
+    virtual const Eva::EmMatrix* vf22();                                 // [22] +0xb0
     virtual void* vf23();                                                // [23] +0xb8
     virtual void Release();                                              // [24] +0xc0
     virtual void vf25();                                                 // [25] +0xc8
@@ -158,12 +169,15 @@ public:
     unsigned char m_padC0[0x80];         // 0x0c0..0x140
     Eva::EmVector m_vec140;              // 0x140
     unsigned short m_flags150;           // 0x150
-    unsigned char m_pad152[0x0a];        // 0x152..0x15c
+    unsigned short m_flags152;           // 0x152
+    unsigned char m_pad154[0x08];        // 0x154..0x15c
     float m_depth15c;                    // 0x15c
     unsigned char m_pad160[0x10];        // 0x160..0x170
     int m_unk170;                        // 0x170
     unsigned int m_flags174;             // 0x174
-    unsigned char m_pad178[0x18];        // 0x178..0x190
+    float m_fade_timer;                  // 0x178
+    float m_fade_duration;               // 0x17c
+    unsigned char m_pad180[0x10];        // 0x180..0x190
 };
 
 class Light : public Effect {

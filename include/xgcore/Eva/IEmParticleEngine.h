@@ -5,6 +5,29 @@ namespace XG {
 namespace Eva {
 
 class EmDrawContext;
+class EmMaterialContainer;
+
+// GUESS: 0x38-byte debug config returned/set by IEmParticleEngine slots 24/28.
+struct ParticleDebugConfig {
+    ParticleDebugConfig() {}
+    ParticleDebugConfig(const ParticleDebugConfig& o)
+        : m_flags(o.m_flags),
+          m_f04(o.m_f04),
+          m_f08(o.m_f08),
+          m_f0c(o.m_f0c),
+          m_f10(o.m_f10) {
+        for (int i = 0; i < 9; ++i) {
+            m_arr[i] = o.m_arr[i];
+        }
+    }
+
+    unsigned int m_flags;   // 0x00
+    unsigned int m_f04;     // 0x04
+    unsigned int m_f08;     // 0x08
+    unsigned int m_f0c;     // 0x0c
+    unsigned int m_f10;     // 0x10
+    unsigned int m_arr[9];  // 0x14..0x38
+};
 
 // GUESS: particle instance interface (observed from DBXV2 Game/Vfx/Particle).
 class ParticleObject {
@@ -19,7 +42,7 @@ public:
     virtual int IsFinished() const = 0;               // [7] +0x38
 };
 
-// GUESS: particle engine interface (31 slots; calls observed from DBXV2 Game/Vfx/Particle).
+// GUESS: particle engine interface (31 slots; calls observed from DBXV2 Game/Vfx/Particle + ParticleContainer).
 class XGCORE_API IEmParticleEngine {
 public:
     IEmParticleEngine();
@@ -31,7 +54,8 @@ public:
     virtual void vf03() = 0;                                                       // [3]  +0x18
     virtual void vf04() = 0;                                                       // [4]  +0x20
     virtual void vf05() = 0;                                                       // [5]  +0x28
-    virtual void vf06() = 0;                                                       // [6]  +0x30
+    virtual ParticleObject* CreateParticle(const void* data, EmMaterialContainer* mat,
+                                           void* unk, float scale) = 0;            // [6]  +0x30
     virtual void RemoveParticle(ParticleObject* particle) = 0;                     // [7]  +0x38
     virtual void vf08() = 0;                                                       // [8]  +0x40
     virtual void StopParticle(ParticleObject* particle) = 0;                       // [9]  +0x48
@@ -39,16 +63,22 @@ public:
     virtual void UpdateParticle(ParticleObject* particle) = 0;                     // [11] +0x58
     virtual void vf12() = 0;                                                       // [12] +0x60
     virtual void DrawParticle(ParticleObject* particle, EmDrawContext* ctx) = 0;   // [13] +0x68
-    virtual void vf14() = 0;                                                       // [14] +0x70
+    virtual void DrawAll(EmDrawContext* ctx, int a, int b) = 0;                    // [14] +0x70
     virtual void vf15() = 0;                                                       // [15] +0x78
     virtual void vf16() = 0;                                                       // [16] +0x80
     virtual void vf17() = 0;                                                       // [17] +0x88
     virtual void vf18() = 0;                                                       // [18] +0x90
     virtual void vf19() = 0;                                                       // [19] +0x98
     virtual void vf20() = 0;                                                       // [20] +0xa0
-    virtual void vf21() = 0;                                                       // [21] +0xa8
+    virtual void RegisterResource(int flag, EmMaterialContainer* mat,
+                                  const void* data) = 0;                           // [21] +0xa8
     virtual void vf22() = 0;                                                       // [22] +0xb0
     virtual void DebugDrawParticle(ParticleObject* particle, EmDrawContext* ctx) = 0;  // [23] +0xb8
+    virtual void SetDebugConfig(const ParticleDebugConfig* config) = 0;            // [24] +0xc0
+    virtual void vf25() = 0;                                                       // [25] +0xc8
+    virtual void vf26() = 0;                                                       // [26] +0xd0
+    virtual void vf27() = 0;                                                       // [27] +0xd8
+    virtual const ParticleDebugConfig* GetDebugConfig() const = 0;                 // [28] +0xe0
 };
 
 }  // namespace Eva

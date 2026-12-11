@@ -1,5 +1,6 @@
 #pragma once
 #include <list>
+#include <string>
 #include <vector>
 #include "Eva/EmMotion.h"
 #include "Game/Common/FileSystemAccess.h"
@@ -35,7 +36,8 @@ struct alignas(16) SpawnParams {
     unsigned int m_pad50;                       // 0x50
     float m_unk54;                              // 0x54
     unsigned short m_flags;                     // 0x58
-    unsigned char m_pad5a[0x0e];                // 0x5a
+    unsigned char m_pad5a[0x0a];                // 0x5a
+    int m_max_count;                            // 0x64
     unsigned int m_param68;                     // 0x68
     unsigned int m_pad6c;                       // 0x6c
     void* m_unk70;                              // 0x70
@@ -49,6 +51,26 @@ struct LightMotionResource {
 
     Eva::EmMotion* m_motion;               // 0x00
     Battle::CharacterFileHandle* m_file;   // 0x08
+};
+
+struct ParticleResource {
+    ~ParticleResource();
+    void Init(Eva::EmMaterialContainer* material, Eva::EmTextureContainer* texture, const void* data);
+    int IsReady() const;
+    void Request(const char* path);
+    void Release();
+
+    const void* m_data;                     // 0x00
+    Eva::EmMaterialContainer* m_material;   // 0x08
+    Eva::EmTextureContainer* m_texture;     // 0x10
+    Battle::CharacterFileHandle* m_file;    // 0x18
+};
+
+struct ParticlePoolConfig {
+    int m_count0;  // 0x00
+    int m_count1;  // 0x04
+    int m_count2;  // 0x08
+    int m_count3;  // 0x0c
 };
 
 struct TraceResource {
@@ -75,13 +97,20 @@ struct ColorFadeResource {
 
 class ResourceContainer {
 public:
-    unsigned int GetPoolSize(unsigned char type);  // sub_1409668d0
+    const ParticlePoolConfig* GetParticlePoolConfig(bool flag);  // sub_140966850
+    unsigned int GetPoolSize(unsigned char type);                // sub_1409668d0
 
-    unsigned char m_pad00[0x78];
+    unsigned char m_pad00[0x20];
+    std::string m_name;                                // 0x20..0x40
+    unsigned char m_pad40[0x20];
+    std::vector<ParticleResource> m_particles;         // 0x60..0x78
     std::vector<TraceResource> m_traces;               // 0x78..0x90
     std::vector<LightMotionResource> m_light_motions;  // 0x90..0xa8
     std::vector<ColorFadeResource> m_color_fades;      // 0xa8..0xc0
-    unsigned char m_padC0[0x48];
+    unsigned char m_padC0[0x20];
+    Eva::EmMaterialContainer* m_material;              // 0xe0
+    Eva::EmTextureContainer* m_texture;                // 0xe8
+    unsigned char m_padF0[0x18];
     int m_pool_count_a;                                // 0x108
     int m_pool_count_b;                                // 0x10c
 };
