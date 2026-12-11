@@ -17,6 +17,13 @@ struct OggyEventPrefix {
 };
 static_assert(offsetof(OggyEventPrefix, value_count) == 0x10, "event count");
 static_assert(offsetof(OggyEventPrefix, first_number) == 0x28, "event number");
+// Two-number event view (TtlMenuTopMenu and EditComment slot17).
+struct EventNumbersPrefix {
+    OggyEventPrefix first;
+    unsigned char unknown30[0x18];
+    double second_number;
+};
+static_assert(offsetof(EventNumbersPrefix, second_number) == 0x48, "second event number");
 
 class OggyBaseSe : public OggyBase {
 public:
