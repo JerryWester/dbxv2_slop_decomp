@@ -210,11 +210,12 @@ void ColorFadeContainer::RemoveByOwner(void* owner) {
 
 void ColorFadeContainer::vf05() {
     MonitorLock lock(m_monitor);
-    for (std::list<ColorFade*>::iterator it = m_active_list.begin(); it != m_active_list.end(); ++it) {
+    std::list<ColorFade*>::iterator it;
+    for (it = m_active_list.begin(); it != m_active_list.end(); ++it) {
         (*it)->vf00();
     }
     m_active_list.clear();
-    std::list<ColorFade*>::iterator it = m_chunks.begin();
+    it = m_chunks.begin();
     for (int chunk_idx = 0; it != m_chunks.end(); ++it, ++chunk_idx) {
         ColorFade* chunk = *it;
         for (int j = 0; j < m_chunk_size; ++j) {
