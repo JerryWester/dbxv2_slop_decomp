@@ -7238,7 +7238,7 @@
 0x140191996 0x8 frag_140191996 kind=frag
 0x14019199e 0x9 frag_14019199e kind=frag
 0x1401919b0 0xd7 XG::Job::Functor<class_XG::Game::Battle::TrainingEvent>::TrainingEvent>_ctor_or_dtor_1 kind=func  # guess
-0x140191a90 0x174 XG::Game::Battle::TrainingEvent::TrainingEvent_ctor_or_dtor_1 kind=func  # guess
+0x140191a90 0x174 ??0TrainingEvent@Battle@Game@XG@@QEAA@XZ kind=func  # medium
 0x140191c10 0x22d ??1TrainingEvent@Battle@Game@XG@@UEAA@XZ kind=func  # medium
 0x140191e40 0x3c ??_GTrainingEvent@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x140191e80 0x79 sub_140191e80 kind=func

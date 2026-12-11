@@ -348,7 +348,7 @@ functions = ["0x140419a20", "0x140419c60", "0x14041a3d0"]
 [[unit]]
 name = "Game/Battle/TrainingEvent"
 complete = true
-functions = ["0x140191c10", "0x140191e40"]
+functions = ["0x140191a90", "0x140191c10", "0x140191e40"]
 
 [[unit]]
 name = "Game/Menu/LoginBonus"
