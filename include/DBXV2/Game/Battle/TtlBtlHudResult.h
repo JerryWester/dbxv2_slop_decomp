@@ -1,5 +1,6 @@
 #pragma once
 #include "Game/Menu/OggyBaseSe.h"
+#include "Game/Menu/Result.h"
 #include <string>
 #include <vector>
 
@@ -14,27 +15,41 @@ struct HudResultEntry0c {
 struct HudResultEntry14 {
     unsigned char unknown00[0x14];
 };
-struct HudResultState {
-    ~HudResultState();
-    unsigned char unknown00[0xa0];
-    std::vector<HudResultEntry0c> pages;       // +0x0a0 (owner +0x2c0), 12-byte entries
-    unsigned char unknownb8[0x18];
-    std::vector<HudResultEntry14> rewards;     // +0x0d0 (owner +0x2f0), 20-byte entries
-    unsigned char unknowne8[0xc0];
+// Pointer-triple container whose cleanup belongs to ~HudResultState.
+struct HudResultSeq {
+    HudResultSeq() : m_begin(nullptr), m_end(nullptr), m_cap(nullptr) {}
+    void* m_begin;
+    void* m_end;
+    void* m_cap;
 };
-struct HudResultTextRow {
-    ~HudResultTextRow();  // External cleanup of the three observed strings.
-    std::wstring text00;
-    std::wstring text20;
-    std::wstring text40;
+struct HudResultState {
+    // Inline in the owner's constructor (0x14088e2e0). The owner's EH map keeps
+    // the Reset call in the pre-member state, so Reset is a non-throwing call.
+    HudResultState() { Reset(); }
+    ~HudResultState();
+    void Reset() noexcept;                     // sub_1402314d0
+    unsigned char unknown00[0x70];
+    HudResultSeq seq70;
+    HudResultSeq seq88;
+    std::vector<HudResultEntry0c> pages;       // +0x0a0 (owner +0x2c0), 12-byte entries
+    HudResultSeq seqb8;
+    std::vector<HudResultEntry14> rewards;     // +0x0d0 (owner +0x2f0), 20-byte entries
+    HudResultSeq seqe8;
+    HudResultSeq seq100;
+    HudResultSeq seq118;
+    HudResultSeq seq130;
+    HudResultSeq seq148;
+    HudResultSeq seq160;
+    HudResultSeq seq178;
+    HudResultSeq seq190;
 };
 struct HudResultSummary {
+    HudResultSummary();  // sub_14088e270: both texts L"", value 0
     std::wstring text00;
     std::wstring text20;
     int value40;
 };
 static_assert(sizeof(HudResultState) == 0x1a8, "required state extent");
-static_assert(sizeof(HudResultTextRow) == 0x60, "observed row stride");
 static_assert(sizeof(HudResultSummary) == 0x48, "observed summary stride");
 
 // Primary virtual-deletion interface view. Only actual slot0 is represented;
@@ -55,10 +70,50 @@ public:
     virtual void vf11(Eva::EmDrawContext* context);
 };
 
-// Lifetime/layout view, with constructor and update/event/draw code external.
+// Children created by the constructor; RTTI gives their primary bases and the
+// allocation sizes their extents. They are stored through HudResultOwned.
+}  // namespace Battle
+namespace Menu {
+class TtlMenuCommonTitle : public OggyBase {
+public:
+    TtlMenuCommonTitle();  // sub_1408a6e80
+    ~TtlMenuCommonTitle() override;
+private:
+    unsigned char m_unknown1d8[0x08];
+};
+class ResultPopup : public OggyBaseSe {
+public:
+    ResultPopup();  // sub_1405ce960
+    ~ResultPopup() override;
+private:
+    unsigned char m_unknown1f0[0x20];
+};
+class PopupGetItem : public OggyBaseSe {
+public:
+    PopupGetItem();  // sub_1406755d0
+    ~PopupGetItem() override;
+private:
+    unsigned char m_unknown1f0[0x20];
+};
+static_assert(sizeof(TtlMenuCommonTitle) == 0x1e0, "observed title allocation");
+static_assert(sizeof(ResultPopup) == 0x210, "observed popup allocation");
+static_assert(sizeof(PopupGetItem) == 0x210, "observed item popup allocation");
+}  // namespace Menu
+namespace Battle {
+class TtlBtlHudLevelUp : public Menu::OggyBaseSe {
+public:
+    TtlBtlHudLevelUp();  // sub_1408805a0
+    ~TtlBtlHudLevelUp() override;
+private:
+    unsigned char m_unknown1f0[0x10];
+};
+static_assert(sizeof(TtlBtlHudLevelUp) == 0x200, "observed level-up allocation");
+
+// Lifetime/layout view, with update/event/draw code external.
 // The source prefix does not certify full allocation size or original alignment.
 class TtlBtlHudResult : public Menu::OggyBaseSe {
 public:
+    TtlBtlHudResult(void* owner, void* context);
     ~TtlBtlHudResult() override;
     void vf09(float elapsed) override;
     void vf11(Eva::EmDrawContext* context) override;
@@ -77,11 +132,12 @@ private:
     int m_pending218;
     unsigned char m_unknown21c[4];
     HudResultState m_state220;
-    HudResultTextRow m_rows3c8[20];
+    Menu::ResultSlot60 m_rows3c8[20];
     HudResultSummary m_summaryb48;
     HudResultSummary m_summaryb90;
     unsigned int m_framesbd8;  // dialog wait in frames
-    unsigned char m_unknownbdc[0x0c];
+    int m_unknownbdc;
+    void* m_unknownbe0;
     HudResultOwned* m_childbe8;
     HudResultOwned* m_childbf0;
     HudResultOwned* m_childbf8;
@@ -91,6 +147,7 @@ private:
     HudResultOwned* m_childc18;
     HudResultOwned* m_childc20;
     HudResultOwned* m_childc28;
-    unsigned char m_unknownc30[0x10];  // Constructor copies two incoming words.
+    void* m_ownerc30;          // constructor arguments
+    void* m_contextc38;
 };
 }}}  // namespace XG::Game::Battle

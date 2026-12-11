@@ -507,7 +507,7 @@ functions = ["0x1405ef6a0", "0x1405ef850", "0x1405ef9f0", "0x1405eff20", "0x1405
 [[unit]]
 name = "Game/Battle/TtlBtlHudResult"
 complete = false
-functions = ["0x14088e7b0", "0x14088e950", "0x14088e990", "0x14088ec90", "0x14088eec0"]
+functions = ["0x14088e2e0", "0x14088e7b0", "0x14088e950", "0x14088e990", "0x14088ec90", "0x14088eec0"]
 
 [[unit]]
 name = "Game/Menu/DArtBookMenu"

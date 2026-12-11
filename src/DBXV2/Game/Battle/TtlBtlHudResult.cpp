@@ -1,5 +1,8 @@
 #include "XG/Heap.h"
 #include "Game/Battle/TtlBtlHudResult.h"
+#include "Game/Menu/ButtonGuide.h"
+#include "Game/Menu/CmnDialog.h"
+#include "Game/Menu/LobbyMenu.h"
 #include "Game/Common/FrameTiming.h"
 #include <cstdint>
 
@@ -13,6 +16,11 @@ namespace Menu {
 int sub_1403613f0(void* handle, int cue, int priority, int mode, int unused, int flags);
 }
 namespace Battle {
+void sub_1402c8040(Menu::OggyBase* self, int index, const char* path, int flags, int resolve);
+void sub_1402c83e0(Menu::OggyBase* self, int first, int second);
+void sub_14066d620(Menu::OggyBase* self, const char* path, int flags);
+// dat_1414c3e00: "data/ui/iggy/ttl/RESULT.iggy", "data/ui/iggy/ttl/RESULT.iggytex".
+extern const char* const g_ttl_btl_hud_result_resources[2];
 void sub_14065f710(HudResultOwned* text, const std::wstring& value);
 void sub_1405cec50(HudResultOwned* list, std::vector<HudResultEntry14>* rewards);
 void sub_140890a30(TtlBtlHudResult* self);
@@ -153,6 +161,49 @@ struct HudChildStatePrefix {
     int state1f0;
 };
 
+TtlBtlHudResult::TtlBtlHudResult(void* owner, void* context)
+    : Menu::OggyBaseSe(2, 0xa4),
+      m_time1f0(0.0f),
+      m_kind1f4(0),
+      m_mode1f8(0),
+      m_page1fc(0),
+      m_previous_page200(-1),
+      m_row204(0),
+      m_result208(-1),
+      m_flag20c(0),
+      m_flag210(0),
+      m_pending214(0),
+      m_pending218(0),
+      m_framesbd8(0),
+      m_unknownbdc(0),
+      m_unknownbe0(nullptr),
+      m_childbe8(nullptr),
+      m_childbf0(nullptr),
+      m_childbf8(nullptr),
+      m_childc00(nullptr),
+      m_childc08(nullptr),
+      m_childc10(nullptr),
+      m_childc18(nullptr),
+      m_childc28(nullptr),
+      m_ownerc30(owner),
+      m_contextc38(context) {
+    for (int i = 0; i < 2; ++i) {
+        sub_1402c8040(this, i, g_ttl_btl_hud_result_resources[i], 1, 1);
+    }
+    sub_1402c83e0(this, 0, 1);
+    sub_14066d620(this, "data/msg/ttl_menu_result", 1);
+    OggyBase::vf05();
+    m_childbe8 = reinterpret_cast<HudResultOwned*>(new (nullptr, -1, nullptr) Menu::TtlMenuCommonTitle());
+    m_childbf8 = reinterpret_cast<HudResultOwned*>(new (nullptr, -1, nullptr) Menu::ButtonGuide());
+    sub_140656490(m_childbf8, 0, 0, 0);
+    m_childc00 = reinterpret_cast<HudResultOwned*>(new (nullptr, -1, nullptr) Menu::ResultPopup());
+    m_childbf0 = reinterpret_cast<HudResultOwned*>(new (nullptr, -1, nullptr) TtlBtlHudLevelUp());
+    m_childc10 = reinterpret_cast<HudResultOwned*>(new (nullptr, -1, nullptr) Menu::CmnGuideWindow(0, L""));
+    m_childc20 = reinterpret_cast<HudResultOwned*>(new (nullptr, -1, nullptr) Menu::PopupGetItem());
+    m_childc28 = reinterpret_cast<HudResultOwned*>(new (nullptr, -1, nullptr) Menu::CmnDialog());
+    m_state220.Reset();
+}
+
 TtlBtlHudResult::~TtlBtlHudResult() {
     if (m_childbe8 != nullptr) {
         delete m_childbe8;
@@ -228,7 +279,7 @@ void TtlBtlHudResult::vf17(const Menu::OggyEventPrefix* event) {
         case 3:
             m_row204 = value;
             if (static_cast<unsigned int>(value) > 19) break;
-            if (m_childc10 != nullptr) sub_14065f710(m_childc10, std::wstring(m_rows3c8[value].text20.c_str()));
+            if (m_childc10 != nullptr) sub_14065f710(m_childc10, std::wstring(m_rows3c8[value].m_str20.c_str()));
             break;
         case 4:
             m_flag20c = 1;

@@ -41118,7 +41118,7 @@
 0x14088e116 0xc frag_14088e116 kind=frag
 0x14088e130 0x13b sub_14088e130 kind=func
 0x14088e270 0x69 sub_14088e270 kind=func
-0x14088e2e0 0x4c5 XG::Game::Battle::TtlBtlHudResult::TtlBtlHudResult_ctor_or_dtor_1 kind=func  # guess
+0x14088e2e0 0x4c5 ??0TtlBtlHudResult@Battle@Game@XG@@QEAA@PEAX0@Z kind=func  # medium
 0x14088e7b0 0x19f ??1TtlBtlHudResult@Battle@Game@XG@@UEAA@XZ kind=func  # medium
 0x14088e950 0x3c ??_GTtlBtlHudResult@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x14088e990 0x2f9 ?vf17@TtlBtlHudResult@Battle@Game@XG@@UEAAXPEBUOggyEventPrefix@Menu@34@@Z kind=func  # guess
