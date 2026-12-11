@@ -600,7 +600,7 @@ functions = ["0x140550770", "0x140550b90"]
 [[unit]]
 name = "Game/Menu/TtlDeckSelect"
 complete = true
-functions = ["0x1408a7660", "0x1408a7aa0"]
+functions = ["0x1408a7660", "0x1408a7aa0", "0x1408a7b00", "0x1408a8510"]
 
 [[unit]]
 name = "Game/Menu/TtlMenuFigureSelect"

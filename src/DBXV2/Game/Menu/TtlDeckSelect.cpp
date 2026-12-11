@@ -1,8 +1,15 @@
 #include "Game/Menu/TtlDeckSelect.h"
+#include "XG/OggyDataValues.h"
 
 namespace XG {
 namespace Game {
 namespace Menu {
+
+extern void* g_menu_singleton_141568158;
+int sub_1402f32e0(void* menu);
+int sub_14066d5a0(OggyBase* self);
+void* sub_140698980();
+void sub_140698b90(void* manager, void* ui, int* out);
 
 TtlDeckSelect::~TtlDeckSelect() {
     if (m_unk288 == 0) {
@@ -53,6 +60,49 @@ TtlDeckSelect::~TtlDeckSelect() {
     }
 
     Func2C7810();
+}
+
+void TtlDeckSelect::vf09(float elapsed) {
+    if (m_ui40 != nullptr) {
+        OggyDataValues values(1);
+        values.SetInt(0, sub_1402f32e0(g_menu_singleton_141568158));
+        auto* interface = m_ui40->interface;
+        interface->set_member(m_ui40, m_member210, nullptr, values.GetCount(), values.GetData());
+    }
+    if ((this->*m_procs400[m_state218])(elapsed)) return;
+    OggyBase::vf09(elapsed);
+    if (m_unk2a8 > 0 && m_unk298) {
+        int value = Func8A8460();
+        Func8A8740(value, value < 10);
+    }
+    if (Common::OggyUiPrefix* ui = m_ui40) sub_140698b90(sub_140698980(), ui, &m_value3f8);
+    if (m_obj268) m_obj268->vf09(elapsed);
+    if (m_obj240) m_obj240->vf09(elapsed);
+    if (m_obj238 && !sub_14066d5a0(m_obj238)) m_obj238->vf09(elapsed);
+    if (m_obj228 && !m_unk230) m_obj228->vf09(elapsed);
+    if (m_obj248 && !sub_14066d5a0(m_obj248)) m_obj248->vf09(elapsed);
+    if (m_obj250 && !sub_14066d5a0(m_obj250)) m_obj250->vf09(elapsed);
+    if (m_obj270) {
+        if (sub_14066d5a0(m_obj270)) {
+            if (m_obj270) {
+                delete m_obj270;
+                m_obj270 = nullptr;
+            }
+        } else {
+            m_obj270->vf09(elapsed);
+        }
+    }
+}
+
+void TtlDeckSelect::vf11(Eva::EmDrawContext* ctx) {
+    if (m_obj248 && !sub_14066d5a0(m_obj248) && m_state218 != 2) m_obj248->vf11(ctx);
+    OggyBase::vf11(ctx);
+    if (m_obj238 && !sub_14066d5a0(m_obj238) && (m_state218 == 1 || m_state218 == 5)) m_obj238->vf11(ctx);
+    if (m_obj250 && !sub_14066d5a0(m_obj250)) m_obj250->vf11(ctx);
+    if (m_obj268 && !sub_14066d5a0(m_obj268)) m_obj268->vf11(ctx);
+    if (m_obj270 && !sub_14066d5a0(m_obj270)) m_obj270->vf11(ctx);
+    if (m_obj240) m_obj240->vf11(ctx);
+    if (m_obj228 && !m_unk230) m_obj228->vf11(ctx);
 }
 
 }  // namespace Menu

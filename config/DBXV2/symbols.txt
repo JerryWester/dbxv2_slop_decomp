@@ -41747,13 +41747,13 @@
 0x1408a7100 0x553 XG::Game::Menu::TtlDeckSelect::TtlDeckSelect_ctor_or_dtor_1 kind=func  # guess
 0x1408a7660 0x437 ??1TtlDeckSelect@Menu@Game@XG@@UEAA@XZ kind=func  # medium
 0x1408a7aa0 0x3c ??_GTtlDeckSelect@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1408a7b00 0x12a XG::Game::Menu::TtlDeckSelect::vf11 kind=func  # guess
+0x1408a7b00 0x12a ?vf11@TtlDeckSelect@Menu@Game@XG@@UEAAXPEAVEmDrawContext@Eva@4@@Z kind=func
 0x1408a7c30 0xd sub_1408a7c30 kind=leaf
 0x1408a7c40 0x820 sub_1408a7c40 kind=func
 0x1408a8460 0x23 sub_1408a8460 kind=func
 0x1408a8483 0x37 frag_1408a8483 kind=frag
 0x1408a84ba 0x51 frag_1408a84ba kind=frag
-0x1408a8510 0x22a XG::Game::Menu::TtlDeckSelect::vf09 kind=func  # guess
+0x1408a8510 0x22a ?vf09@TtlDeckSelect@Menu@Game@XG@@UEAAXM@Z kind=func
 0x1408a8740 0xaf sub_1408a8740 kind=func
 0x1408a87f0 0x161 sub_1408a87f0 kind=func
 0x1408a8960 0x8e sub_1408a8960 kind=func

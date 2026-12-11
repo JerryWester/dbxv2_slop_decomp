@@ -13,7 +13,9 @@ public:
     int GetCount() const;
     const void* GetData() const;
 private:
-    unsigned char m_unknown08[0x20];
+    // Opaque words, not a byte buffer: retail callers carry no /GS cookie
+    // for this local (TtlDeckSelect::vf09, #568).
+    void* m_unknown08[4];
 };
 static_assert(sizeof(OggyDataValues) == 0x28, "observed local storage extent");
 }  // namespace XG
