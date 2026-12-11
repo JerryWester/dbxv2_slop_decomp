@@ -15,7 +15,7 @@ void Load::SubmitDraw(void* queue) {
     if (Common::IsLastFrameworkFrame()) {
         Job::Functor<Load>::Callback callback = &Load::vf19;
         Job::IFunctor* functor = XG_NEW Job::Functor<Load>(this, callback);
-        void* job = static_cast<Job::QueuePrefix*>(queue)->Submit(functor, 0);
+        void* job = static_cast<Job::QueuePrefix*>(queue)->Submit(functor, nullptr);
         if (job) m_list08.push_back(job);
     }
 }
