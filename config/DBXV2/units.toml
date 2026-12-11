@@ -62,6 +62,7 @@ complete = false
 
 [[unit]]
 name = "Game/Corn/CTransDataBuffer"
+complete = true
 functions = ["0x140766440", "0x140766500"]
 
 [[unit]]
