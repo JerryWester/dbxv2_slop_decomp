@@ -580,8 +580,11 @@ functions = ["0x140540d10", "0x140540fd0", "0x140541710", "0x1405422d0"]
 
 [[unit]]
 name = "Game/Menu/TitleMenu"
-complete = true
-functions = ["0x140601ce0", "0x140602080"]
+functions = [
+  "0x140601ce0", "0x140602034", "0x140602080", "0x140602260",
+  "0x1406022e0", "0x140602600", "0x140603240", "0x140604040",
+  "0x140604180", "0x1406065a0",
+]
 
 [[unit]]
 name = "Game/Menu/RecordEmotion"
