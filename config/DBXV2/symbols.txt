@@ -25824,7 +25824,7 @@
 0x1405832a0 0x44f sub_1405832a0 kind=func
 0x1405836f0 0x47 sub_1405836f0 kind=func
 0x140583740 0x7a sub_140583740 kind=func
-0x1405837c0 0x347 XG::Game::Menu::MenuOption::MenuOption_ctor_or_dtor_1 kind=func  # guess
+0x1405837c0 0x347 ??0MenuOption@Menu@Game@XG@@QEAA@HH@Z kind=func  # guess
 0x140583b10 0x162 ??1MenuOption@Menu@Game@XG@@UEAA@XZ kind=func  # medium
 0x140583c80 0x3c ??_GMenuOption@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x140583cc0 0x77 sub_140583cc0 kind=func
@@ -27069,7 +27069,7 @@
 0x1405e1c60 0x36d ??1SelectCharacter@Menu@Game@XG@@UEAA@XZ kind=func  # medium
 0x1405e1fd0 0x14b sub_1405e1fd0 kind=func
 0x1405e2120 0x3c ??_GSelectCharacter@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1405e2160 0xf XG::Game::Menu::SelectCharacter::vf17 kind=func  # guess
+0x1405e2160 0xf ?vf17@SelectCharacter@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=func
 0x1405e216f 0x30 frag_1405e216f kind=frag
 0x1405e219f 0x6 frag_1405e219f kind=frag
 0x1405e21b0 0x11 sub_1405e21b0 kind=leaf
@@ -27083,7 +27083,7 @@
 0x1405e231d 0x60 frag_1405e231d kind=frag
 0x1405e237d 0xa frag_1405e237d kind=frag
 0x1405e2390 0xd0 sub_1405e2390 kind=func
-0x1405e2460 0x5d8 XG::Game::Menu::SelectCharacter::vf09 kind=func  # guess
+0x1405e2460 0x5d8 ?vf09@SelectCharacter@Menu@Game@XG@@UEAAXM@Z kind=func
 0x1405e2a40 0x625 sub_1405e2a40 kind=func
 0x1405e3070 0x14 sub_1405e3070 kind=leaf
 0x1405e3090 0x6b1 nt_battle_styles_roster_1405E3090 kind=func  # guess
@@ -27093,7 +27093,7 @@
 0x1405e47f0 0x2ac nt_battle_styles_roster_1405E47F0 kind=func  # guess
 0x1405e4aa0 0x1ca nt_battle_styles_roster_1405E4AA0 kind=func  # guess
 0x1405e4c70 0x2c3 nt_battle_styles_roster_1405E4C70 kind=func  # guess
-0x1405e4f40 0x30 XG::Game::Menu::SelectCharacter::vf02 kind=func  # guess
+0x1405e4f40 0x30 ?vf02@SelectCharacter@Menu@Game@XG@@UEAAXPEAX@Z kind=func
 0x1405e4f70 0x12e frag_1405e4f70 kind=frag
 0x1405e509e 0x10 frag_1405e509e kind=frag
 0x1405e50b0 0x149 sub_1405e50b0 kind=func

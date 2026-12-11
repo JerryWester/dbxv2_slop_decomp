@@ -79,6 +79,7 @@ static_assert(sizeof(TitleCmn) == 0x1f0, "MenuOption::vf18 allocation size");
 
 class MenuOption : public OggyBaseSe {
 public:
+    MenuOption(int kind, int mode);  // 0x1405837c0
     virtual ~MenuOption();
     void vf09(float elapsed) override;
     virtual void vf11(Eva::EmDrawContext* arg) override;
@@ -114,7 +115,9 @@ private:
     int m_unk320;                  // 0x320
     unsigned char m_pad324[0x0c];  // 0x324..0x32f
     MenuOptionChild* m_unk330;     // 0x330
+    unsigned char m_pad338[0x08];  // 0x338..0x33f
 };
+static_assert(sizeof(MenuOption) == 0x340, "SelectCharacter::vf09 allocation size");
 
 }  // namespace Menu
 }  // namespace Game
