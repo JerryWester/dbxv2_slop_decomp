@@ -2285,6 +2285,22 @@ discoveries = ["Hoisting end = list.end() in std::list loops matches every Light
 deferred_reason = "Released at 21/22 exact (+21 new exact DBXV2 functions); only RegisterJob<LightContainer> (0xd7 vs 0xd9) differs by 2 bytes in PMF register allocation."
 
 [[unit]]
+module = "DBXV2"
+name = "Game/Vfx/MassiveParticles"
+band = 2
+reason = "Claim #647: full 9-function TU of XG::Game::Vfx::MassiveParticles (0x140957d00..0x140958213). All 9/9 functions match 100.00% exact (59/59 relocations audited 1-to-1, complete = true)."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x140957d00", "0x140957d40", "0x140957dc0", "0x140957e90", "0x140957f00", "0x140957f60", "0x140957fd0", "0x1409580b0", "0x140958110"]
+scope_notes = "All 9 functions of XG::Game::Vfx::MassiveParticles (size 0x1a0, inherits Effect 0x190 + m_client_handle at +0x190 + m_preset_index at +0x198). Vector deleting dtor 0x140958460 lives in MassiveParticlesContainer."
+class_recovery = "reviewed"
+recovery_notes = "9/9 exact (ctor, dtor, Create, Release, vf00, IsActive, DebugDraw, vf21, Update; 59/59 relocations audited 1-to-1)."
+behavior = "VFX GPU-particle effect deriving from Game::Vfx::Effect: creates/releases a render_pass_x64 XG::MassPtcl::MassiveParticlesClient handle, starts/resets presets, updates preset control position from matrix row 3, requests updates when unpaused, and draws a magenta 0.1m debug sphere."
+elapsed_hours = 0.08
+iterations = 3
+discoveries = ["MassPtcl::PresetControlParam is a 16-byte __m128/float4 union (avoiding /GS security cookie in vf21).", "Guarding MassiveParticlesInterface::GetClient and RequestUpdate inline bodies with #ifdef RENDERPASS_EXPORTS lets DBXV2 emit the exact DLL imports while preserving render_pass_x64 matches."]
+
+[[unit]]
 module = "xgcore"
 name = "XG/Thread"
 band = 2

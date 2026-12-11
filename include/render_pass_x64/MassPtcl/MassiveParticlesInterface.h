@@ -55,12 +55,16 @@ public:
         MonitorLock lock(m_monitor);
         releaseAllClientHandles();
     }
+#ifdef RENDERPASS_EXPORTS
     MassiveParticlesClient* GetClient(unsigned __int64 handle) {
         MonitorLock lock(m_monitor);
         if (handle == INVALID_HANDLE) return nullptr;
         if (handle != m_client_handle) return nullptr;
         return m_client.get();
     }
+#else
+    MassiveParticlesClient* GetClient(unsigned __int64 handle);
+#endif
 
     unsigned __int64 GetPresetNum() const { return m_presets.size(); }
     const char* GetPresetName(unsigned int index) const {
@@ -69,7 +73,11 @@ public:
     }
     int IsPresetDisableOption(const char* name) const;
 
+#ifdef RENDERPASS_EXPORTS
     void RequestUpdate() { _InterlockedIncrement(reinterpret_cast<volatile long*>(&m_update_request)); }
+#else
+    void RequestUpdate();
+#endif
     void ClearUpdateRequest() { _InterlockedExchange(reinterpret_cast<volatile long*>(&m_update_request), 0); }
     void RequestSkipRender() { _InterlockedIncrement(reinterpret_cast<volatile long*>(&m_skip_render_request)); }
     void ClearSkipRenderRequest() { _InterlockedExchange(reinterpret_cast<volatile long*>(&m_skip_render_request), 0); }

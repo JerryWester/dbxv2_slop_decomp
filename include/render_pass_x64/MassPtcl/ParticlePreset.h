@@ -3,15 +3,23 @@
 // offers. GUESS: method names, from how the interface uses them. Only the
 // sizes of the presets are known here.
 
+#include <xmmintrin.h>
+
 namespace XG {
 namespace MassPtcl {
 
 class ParticleManager;
 
-// GUESS: contents.
 struct PresetControlParam {
-    unsigned __int64 unk00;
-    unsigned __int64 unk08;
+    union {
+        __m128 v;
+        struct {
+            float x;
+            float y;
+            float z;
+            float w;
+        };
+    };
 };
 
 class ParticlePresetBase {

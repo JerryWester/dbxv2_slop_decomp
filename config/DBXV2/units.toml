@@ -90,6 +90,14 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Vfx/MassiveParticles"
+complete = true
+functions = [
+  "0x140957d00", "0x140957d40", "0x140957dc0", "0x140957e90", "0x140957f00",
+  "0x140957f60", "0x140957fd0", "0x1409580b0", "0x140958110",
+]
+
+[[unit]]
 name = "ao/CThreadBase"
 functions = [
   "0x140047bf0", "0x140047c20", "0x140047c70", "0x140047c90",
