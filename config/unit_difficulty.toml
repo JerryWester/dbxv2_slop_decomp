@@ -97,6 +97,17 @@ deferred_reason = "Remaining differences are LTCG boundaries (dropped first argu
 
 [[unit]]
 module = "xgcore"
+name = "Eva/EmShaderDriverChain"
+band = 4
+reason = "Issue #539: exploration extension queue_rank 5 (band 4, effort 33.55, medium confidence) reviewed the two pending factories, createDriverVsParam (0x180067e50, 0x658) and createDriverPsParam (0x1800684b0, 0x644)."
+class_recovery = "partial"
+recovery_notes = "#539 triage only, no source change. Both factories follow createDriverMatrix/createDriverGlobal: allocate a handle from EmShaderDriverMemoryPool (Alloc plus the inlined Find), then a 37-case (VS) / ~36-case (PS) switch placement-constructs one param class per id. Each param class sets its own defaults (float 1.0/0.5/8.0 constants, index ints, a table-scaled float for one VS id) after the IEmShaderDriverParam handle at +0x08."
+blockers = ["73 distinct unnamed param vtables (dat_18034df60..dat_18034eac0 and the PS range) have no RTTI/symbol names. Their slots point to unnamed or unlisted functions (sub_18006b...-sub_180072...; shared slots 0x18006d8b0/0x18006d980 are not in symbols.txt). The param classes and their owning TU must be identified and given layouts before these factories can be written without inventing ~70 class identities."]
+deferred_reason = "Needs the shader-driver param class family to be recovered first. Next step: claim the owner of sub_18006b000-sub_180072400 (likely an EmShaderDriverParam TU), name classes from the VS/PS info tables (emGetShaderDriverVsInfo/PsInfo name strings), then return to these factories."
+discoveries = ["#539: tail merging in the target shares identical default-store sequences between cases (jmp L120/L226/L2c6), which is consistent with inline param constructors that have identical bodies.", "VS id 9 reads a 0x34-stride table near image+0x111330 to scale a float default."]
+
+[[unit]]
+module = "xgcore"
 name = "XG/FixedSizeAllocator"
 band = 5
 reason = "Issue #173: all three unmatched functions differ only by a heap-instance load omitted by retail LTCG; standalone /c cannot eliminate this unused receiver with the current shared heap declaration."
