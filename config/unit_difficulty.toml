@@ -3611,7 +3611,7 @@ name = "Eva/IEmTraceEngine"
 band = 3
 reason = "Issue #666 (triggered by DBXV2 Game/Vfx/Trace + TraceContainer callers): implemented IEmTraceEngine interface + EmTraceEngine singleton lifecycle/getters/setters/StopTrace. 13/17 listed functions match 100% exact with MSVC v140 (13/13 relocations audited 1-to-1). Remaining 4 are pure xgcore LTCG this-elision: ??_EIEmTraceEngine (0x7b vs 0x89, #267 g_heap), ??_GEmTraceEngine (0x3b vs 0x42, #267 g_heap), GetInstance (0x65 vs 0x7b, LTCG zero-arg singleton ctor), and EmTraceEngine::EmTraceEngine (0x180084e10, LTCG zero-arg singleton ctor)."
 blockers = ["#267: xgcore LTCG drops lea rcx,g_heap in HeapManager::Free calls inside ??_EIEmTraceEngine and ??_GEmTraceEngine", "LTCG specializes EmTraceEngine::EmTraceEngine() to zero-arg direct writes to s_instance in GetInstance"]
-scope_reviewed = true
+scope_reviewed = false
 layout_known = false
 scope_functions = ["0x180084bf0", "0x180084c00", "0x180084c10", "0x180084c20", "0x180084ca0", "0x180084cc0", "0x180084cd0", "0x180084ce0", "0x180084d00", "0x180084d30", "0x180084d60", "0x180084d90", "0x180084da0", "0x180084e10", "0x180084f00", "0x180084f40", "0x180085860"]
 scope_notes = "17 functions covering IEmTraceEngine exports (Instantiate, copy ctor, ~IEmTraceEngine, ??_EIEmTraceEngine, GetInstance) plus EmTraceEngine lifecycle (~EmTraceEngine, ??_GEmTraceEngine, ctor), all 8 leaf getters/setters (0x180084ca0..0x180084d90), and StopTrace (0x180085860). Heavy concrete methods (Initialize/Finalize/CreateTrace/RemoveTrace/UpdateTrace/DrawTrace/RegisterResource/UnregisterResource/DebugDrawTrace) remain outside this TU."
@@ -3620,7 +3620,7 @@ recovery_notes = "13/17 exact (13/13 relocations audited 1-to-1). Confirmed 20-s
 behavior = "Singleton trace effect engine interface and lightweight state accessors/lifecycle; StopTrace zeroes active state on all emitter items of a TraceObject."
 elapsed_hours = 0.25
 iterations = 3
-discoveries = ["Claim #666: DBXV2 Game/Vfx/Trace and TraceContainer callers resolved IEmTraceEngine slots 2, 3, 4, 5, 6, 9, 10, 17, and concrete vtable 0x18034f8b0 confirmed slot 18 (ICF stub) and slot 19 (protected virtual dtor).", "Marking TracePool::~TracePool() and EmTraceEngine::Finalize() throw() eliminates the EH frame in ~EmTraceEngine (0x180084f40) for a 100.00% exact match (0x6e bytes, 9/9 relocations audited)."]
+discoveries = ["Claim #666: DBXV2 Game/Vfx/Trace and TraceContainer callers resolved IEmTraceEngine slots 2, 3, 4, 5, 6, 9, 10, 17, and concrete vtable 0x18034f8b0 confirmed slot 18 (ICF stub) and slot 19 (protected virtual dtor).", "Marking TracePool::~TracePool() and EmTraceEngine::Finalize() throw() eliminates the EH frame in ~EmTraceEngine (0x180084f40) for a 100.00% exact match (0x6e bytes, 9/9 relocations audited).", "#675 annotation repair: retain layout_known=false and clear contradictory scope_reviewed=true until an explicit pending-scope/layout review supports promotion. Existing blockers, matching counts and prior evidence unchanged; #666 already identified this validation failure. No target analysis or implementation changes."]
 
 [[unit]]
 module = "xgcore"
