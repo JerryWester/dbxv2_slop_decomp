@@ -9,7 +9,8 @@ namespace XG {
 namespace Game {
 namespace Menu {
 
-struct StaffRollItemD0 {
+struct alignas(16) StaffRollItemD0 {
+    StaffRollItemD0();   // sub_140686680
     ~StaffRollItemD0();  // sub_140686900
     unsigned char m_data[0xd0];
 };
@@ -17,8 +18,9 @@ struct StaffRollItemD0 {
 struct StaffSub1960 {
     void Func2CCD60();  // sub_1402ccd60
     void Func2CB4B0();  // sub_1402cb4b0
+    StaffSub1960();     // sub_1402ca2c0
     ~StaffSub1960();    // sub_1402ca640
-    unsigned char m_data[0x1f8];
+    unsigned __int64 m_data[0x3f];  // vtable 0x140fa6a90 at +0x00 (0x1f8B)
 };
 
 struct StaffGlobal2CC2D0 {
@@ -27,21 +29,48 @@ struct StaffGlobal2CC2D0 {
 StaffGlobal2CC2D0* GetStaffGlobal2CC2D0();  // sub_1402cc2d0
 void StaffCleanup364060(int a, int b);      // sub_140364060
 
-class StaffRoll {
+// RTTI (vtable 0x1410e60e0) lists the nonpolymorphic Job::Helper base at
+// +0x10; MenuListenerList is the shared stand-in for that prefix (list +
+// state 1). A base at +0x10 behind the vfptr means the class is 16-byte
+// aligned; the member that requires it is not identified yet.
+class StaffRoll : public MenuListenerList {
 public:
+    StaffRoll();
     virtual ~StaffRoll();
 
 private:
-    unsigned char m_pad0008[0x08];                 // +0x0008
-    MenuListenerList m_listener_list;              // +0x0010 (0x18B)
-    unsigned char m_pad0028[0x18];                 // +0x0028
+    void* m_unk0028;                               // +0x0028
+    void* m_unk0030;                               // +0x0030
+    void* m_unk0038;                               // +0x0038
     Battle::CharacterFileTable m_chara_files;      // +0x0040 (0x20B)
-    unsigned char m_pad0060[0x10];                 // +0x0060
+    void* m_unk0060;                               // +0x0060
+    void* m_unk0068;                               // +0x0068
     StaffRollItemD0 m_items[0x1e];                 // +0x0070..+0x18d0 (0x1860B)
-    unsigned char m_pad18d0[0x58];                 // +0x18d0
+    int m_unk18d0;                                 // +0x18d0
+    int m_unk18d4;                                 // +0x18d4
+    void* m_unk18d8;                               // +0x18d8
+    void* m_unk18e0;                               // +0x18e0
+    int m_unk18e8;                                 // +0x18e8
+    int m_unk18ec;                                 // +0x18ec
+    void* m_unk18f0;                               // +0x18f0
+    void* m_unk18f8;                               // +0x18f8
+    void* m_unk1900;                               // +0x1900
+    float m_width1908;                             // +0x1908 (640.0)
+    float m_height190c;                            // +0x190c (viewport height)
+    float m_unk1910;                               // +0x1910 (30.0)
+    float m_unk1914;                               // +0x1914 (10.0)
+    int m_unk1918;                                 // +0x1918
+    float m_unk191c;                               // +0x191c (20.0)
+    int m_unk1920;                                 // +0x1920
     MenuRefObj* m_ref1928;                         // +0x1928
     RoomPoly* m_obj1930;                           // +0x1930
-    unsigned char m_pad1938[0x28];                 // +0x1938
+    void* m_unk1938;                               // +0x1938
+    void* m_unk1940;                               // +0x1940
+    int m_unk1948;                                 // +0x1948
+    float m_unk194c;                               // +0x194c
+    int m_unk1950;                                 // +0x1950
+    int m_unk1954;                                 // +0x1954
+    float m_unk1958;                               // +0x1958
     StaffSub1960 m_sub1960;                        // +0x1960 (0x1f8B)
     RoomPoly* m_obj1b58;                           // +0x1b58
     MenuRefObj* m_ref1b60;                         // +0x1b60

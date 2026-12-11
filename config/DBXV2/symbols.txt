@@ -29859,7 +29859,7 @@
 0x140686420 0x201 sub_140686420 kind=func
 0x140686630 0x43 sub_140686630 kind=func
 0x140686680 0x56 sub_140686680 kind=func
-0x1406866e0 0x1f5 XG::Game::Menu::StaffRoll::StaffRoll_ctor_or_dtor_1 kind=func  # guess
+0x1406866e0 0x1f5 ??0StaffRoll@Menu@Game@XG@@QEAA@XZ kind=func  # medium
 0x1406868e0 0x20 sub_1406868e0 kind=func
 0x140686900 0x20 sub_140686900 kind=func
 0x140686920 0x1e9 ??1StaffRoll@Menu@Game@XG@@UEAA@XZ kind=func  # medium

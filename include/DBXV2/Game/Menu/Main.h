@@ -20,7 +20,11 @@ struct SceneResourceManager {
 namespace Menu {
 
 struct MenuListStorage {
+    // std::list head construction: the head-node allocation (sub_140047200)
+    // is out of line, as in StaffRoll's constructor (0x1406866e0).
+    MenuListStorage() : m_head(nullptr), m_size(0) { m_head = BuyHeadNode(nullptr, nullptr); }
     ~MenuListStorage();  // sub_140046b10
+    void* BuyHeadNode(void* next, void* prev);  // sub_140047200
     void* m_head;
     unsigned __int64 m_size;
 };
@@ -29,6 +33,7 @@ class MenuListenerList {
 public:
     void Remove(void* listener);  // sub_140153c00
     void Clear();                 // sub_140153b80
+    MenuListenerList() : m_flag(1) {}
     ~MenuListenerList() { Clear(); }
 
 protected:
