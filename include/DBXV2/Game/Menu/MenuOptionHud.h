@@ -24,6 +24,8 @@ struct OptionHudSub20 {
 
 struct OptionHudSub458 {
     ~OptionHudSub458();  // sub_1406a0400
+    std::wstring GetText() const;  // observed callback0x1406a0ea0
+    void Reset();                 // observed callback0x1406a1230
     unsigned char m_data[0x08];
 };
 
