@@ -636,8 +636,8 @@ functions = [
 
 [[unit]]
 name = "Game/Menu/Result"
-complete = true
-functions = ["0x1405c8fc0", "0x1405c9510", "0x1405c8f80"]
+complete = false
+functions = ["0x1405c8850", "0x1405c88d0", "0x1405c8f80", "0x1405c8fc0", "0x1405c9510", "0x1405c9550", "0x1405c9760"]
 
 [[unit]]
 name = "Game/Menu/MenuOptionHud"
