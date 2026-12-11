@@ -3066,6 +3066,18 @@ deferred_reason = "Land 21/25 new exact. Next steps for the remaining four: iden
 discoveries = ["#564: GameRenderPassSystem has no earlier annotation block; measurements cover this claim only.", "The vectorized constructor loop zeroing HUDCharaEdgeParam::flags reproduces retail's eight alternating xmm0/xmm1 stores (value-init produced memset).", "drawShadowSubScene compares RenderSettingDesc::unk0c unsigned (jbe); `<= 0` matches.", "Added declarations Scene::IsCharaSubBufferDraw, Scene::GetHUDCharaEdge, PostFxInterface::UsesVelocity and two inline GameRenderPass state getters (GUESS names)."]
 
 [[unit]]
+module = "render_pass_x64"
+name = "Game/Common/GameRenderPassStateMgr"
+band = 4
+reason = "#744: ready queue rank 8 (render_pass_x64), band 4, effort 24.47, medium confidence. Chosen for two same-size near misses (ctor 0x2ae, UpdateScreenState 0x157)."
+class_recovery = "partial"
+recovery_notes = "#744 notes-only: 17/20 unchanged. Constructor and UpdateScreenState are exact size with store/zero-register scheduling differences; calcDividedScreenRect (0x55c vs 0x617) is unprobed."
+elapsed_hours = 0.08
+iterations = 7
+discoveries = ["#744 ctor (686 vs 686 bytes): retail hoists the zero stores of m_state and m_target_states[0] to the start but emits m_target_states[1] and m_rects[1] zeros in field order; the rebuild also hoists zeros within element 1. Default array construction gives a loop (485 bytes); {GameRenderPassTargetState()} and {{}, {}} initializers give the same 686-byte body. Restored.", "#744 UpdateScreenState (343 vs 343 bytes): retail computes divided as lea eax,[rdx-2]/test/sete into a pre-zeroed ecx; the rebuild uses cmp edx,2/sete. Tested !(n-2), n-2==0, (int)n-2==0, SCREEN_NUM_MAX comparison, a switch and swapping the buffer-index stores; none changed the body. Restored."]
+deferred_reason = "#744 notes-only at 17/20: ctor and UpdateScreenState differ only by zero-store/compare scheduling after the listed source forms; calcDividedScreenRect is about 190 bytes larger in retail and needs a control-flow review. Revisit with evidence of how the target-state array and divided flag were written (other callers or matching sibling constructors)."
+
+[[unit]]
 module = "DBXV2"
 name = "XG/MapAllHitCollector"
 band = 3
