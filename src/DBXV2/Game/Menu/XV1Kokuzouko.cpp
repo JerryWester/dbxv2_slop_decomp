@@ -17,8 +17,8 @@ const wchar_t* sub_14066d170(OggyBase* self, const wchar_t* key, int first, int 
 void sub_1402c82a0(OggyBase* self, int index, int value);
 int sub_1402baa00(int arg);
 unsigned int sub_140619700();
-int sub_140858470(int table, unsigned short id, int which);
-int sub_140859850(int table, unsigned short id, int which);
+int sub_140858470(unsigned short table, unsigned short id, int which);
+int sub_140859850(unsigned short table, unsigned short id, int which);
 void sub_14085b750(unsigned char value);
 extern int g_14158c1c8;  // dat_14158c1c8
 extern void* g_141568310;  // dat_141568310
