@@ -4585,6 +4585,22 @@ discoveries = ["Claim #510: all three child-forwarding overrides matched on the 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/DBStpExpend"
+band = 3
+reason = "#697: Procedure::Single procedure with a std::vector/std::string request local, a new/delete StpDialog and member-function-pointer state transitions; largest function 0x1cb bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#697 RTTI 0x1410ad358: DBStpExpend : Single<DBStpExpend> : SingleBase (shared slot1 0x1402fa670). Own members m_dialog48 (StpDialog*, 0x3c0-byte CmnDialog derivative) and m_result50. Constructor 0x1404f3cc0 (inlined Single ctor plus SetState(nullptr)), both deleting destructors, Start 0x1404f3f50 (called from 0x1404f2e40/0x1404f3790), Update(float) 0x1404f4120 (from 0x1404ee72c), states StateResult 0x1404f4160 and StateWait 0x1404f42a0, and the request-local destructor 0x1404f3e60. 0x1404f3da0 is the ICF-shared vector destructor (6 callers) and stays unassigned."
+scope_functions = ["0x1404f3cc0", "0x1404f3e60", "0x1404f3e90", "0x1404f3ee0", "0x1404f3f50", "0x1404f4120", "0x1404f4160", "0x1404f42a0"]
+class_recovery = "reviewed"
+recovery_notes = "8/8 exact (1,091 bytes); call and data relocations reviewed one-to-one. Layout (0x48/0x50 own fields), the two-slot virtual interface, StpDialog ownership (deleted in the destructor and before each new dialog) and every own method are recovered. The store service (sub_140788630), the request record filled by sub_140789510 and StpDialog remain local views with GUESS names."
+behavior = "Runs one store-consumption request (kind 0x69, item argument): Start submits it and opens a waiting StpDialog (message 2), or goes straight to the result state. StateWait polls the service until the request completes (result 2, then clears the state) or fails; StateResult shows message 0x12 on success or 0x15 otherwise and, once the dialog closes, records result 3."
+elapsed_hours = 0.35
+iterations = 5
+discoveries = ["Retail calls out-of-line std::string and std::vector<StpRequestItem> destructors (ICF-folded with string _Tidy_deallocate 0x140020520 and vector _Tidy 0x1404f3da0) with no EH states; the existing `extern template ...::~basic_string();` idiom reproduces this, while `extern template _Tidy()` leaves EH nops.", "The deleting destructor needs StpDialog complete at its definition: an inline header destructor on an incomplete type silently emits a bare HeapFree.", "StateWait's shared SetState(StateResult) block comes from two separate early-return ifs that the compiler tail-merges; the combined || form is 6 bytes shorter.", "The wait state's clearing call is an ICF-shared out-of-line Single<T>::Finish (0x1404c3460), declared as a non-inline template member in Single.h; SingleBase GetPrevCount() is ICF-shared with 0x140043140."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/TtlBtlHudResult"
 band = 4
 reason = "#457 implements previously untouched lifetime scope after #409 triage and #453 BaseSe correction. Ordinary destructor415/deleting wrapper60 match475/475 bytes. Band4 covers named pending update2104/draw221/event761; unassigned constructor1221 needs separate manual band4 scope/argument review, not inferred completion."

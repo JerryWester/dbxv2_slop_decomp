@@ -672,6 +672,11 @@ complete = true
 functions = ["0x1404eac20", "0x1404eae50", "0x1404eb060", "0x1404eb010", "0x1404eb004", "0x1404eb190", "0x1404eb230", "0x1404ec430"]
 
 [[unit]]
+name = "Game/Menu/DBStpExpend"
+complete = true
+functions = ["0x1404f3cc0", "0x1404f3e60", "0x1404f3e90", "0x1404f3ee0", "0x1404f3f50", "0x1404f4120", "0x1404f4160", "0x1404f42a0"]
+
+[[unit]]
 name = "Game/Menu/EditComment"
 complete = false
 functions = ["0x1404ff430", "0x1404ff840", "0x1404ffa40", "0x1404ffa80", "0x1404ffaa0", "0x1404ffdc0"]

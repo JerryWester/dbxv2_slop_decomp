@@ -27,6 +27,9 @@ protected:
     // restarting the clock when m_restart20 is set.
     void ResetCount();    // 0x1402a91b0: m_count14 = 0
     void RestartTimer();  // 0x1402a91c0: m_restart20 = 1
+    // GUESS: name. Out of line (ICF 0x140043140, returns +0x08); called by
+    // DBStpExpend::StateResult to detect the first update of a state.
+    int GetPrevCount() const;
 
 private:
     int m_prev_count08;            // +0x08
@@ -67,11 +70,19 @@ protected:
         RestartTimer();
         m_state_set40 = 1;
     }
+    // GUESS: name. Not inline: DBStpExpend's wait state tail-calls an
+    // ICF-shared out-of-line copy (0x1404c3460) that clears the state.
+    void Finish();
 
 private:
     State m_state28;     // +0x28
     int m_state_set40;   // +0x40
 };
+
+template <class T>
+void Single<T>::Finish() {
+    SetState(nullptr);
+}
 
 }  // namespace Procedure
 }  // namespace Common
