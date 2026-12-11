@@ -267,8 +267,12 @@ functions = ["0x140360e90", "0x140360fe0", "0x140361180"]
 
 [[unit]]
 name = "Game/Lobby/ILobbyCharaManager"
-complete = true
-functions = ["0x1404974b0", "0x140497910"]
+functions = [
+  "0x1404974b0", "0x140497910", "0x140498830", "0x140498b00",
+  "0x140498bf0", "0x140498cc0", "0x140498d60", "0x1404990e0",
+  "0x140499390", "0x1404994c0", "0x140499550", "0x140499720",
+  "0x1404997a0", "0x140499940",
+]
 
 [[unit]]
 name = "Game/Common/CharaMaterialController"
