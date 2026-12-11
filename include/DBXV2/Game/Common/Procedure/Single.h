@@ -7,9 +7,9 @@ namespace Procedure {
 
 // RTTI: SingleBase (vtable 0x140f9f600) is the root of every
 // Procedure::Single<T> menu procedure. Its destructor (sub_1402a8f90) only
-// restores the vtable. MenuTitleDLCList's constructor shows that the
-// SingleBase/Single<T> part ends at +0x48. Which of those bytes belong to
-// SingleBase and which to Single<T> is not recovered yet.
+// restores the vtable. The observed root fields end at +0x23; Single<T>
+// places its state callback at +0x28 and its state-change flag at +0x40.
+// The field at +0x10 and broader procedure API remain unrecovered.
 class SingleBase {
 public:
     // Out of line (0x1402a8f30): stores the vtable and zeroes +0x08..+0x23.
@@ -18,7 +18,7 @@ public:
     // Original root table has a pure callback slot after the deleting entry.
     // GUESS: name; the update provider dispatches it with only this.
     virtual void vf01() = 0;
-    // GUESS: name. External counter/timer update dispatching vf01().
+    // GUESS: name. Saturating counter/millisecond update dispatching vf01().
     void Update();
 
 protected:

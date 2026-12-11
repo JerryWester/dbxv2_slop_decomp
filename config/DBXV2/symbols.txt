@@ -13453,7 +13453,7 @@
 0x1402a9030 0x88 ?Update@SingleBase@Procedure@Common@Game@XG@@QEAAXXZ kind=func # observed counter/timer update; #465
 0x1402a90c0 0x31 ??_GSingleBase@Procedure@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1402a9100 0xa1 ??_GThreadSingle@Procedure@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1402a91b0 0x8 XG::Game::Quest::QuestInfomationWindow::vf01 kind=leaf  # guess
+0x1402a91b0 0x8 ?ResetCount@SingleBase@Procedure@Common@Game@XG@@IEAAXXZ kind=leaf  # inferred protected name; #596/#686
 0x1402a91c0 0x8 ?RestartTimer@SingleBase@Procedure@Common@Game@XG@@IEAAXXZ kind=leaf  # guess name; sets +0x20 (#596)
 0x1402a91d0 0xf sub_1402a91d0 kind=func
 0x1402a91df 0x2f frag_1402a91df kind=frag
