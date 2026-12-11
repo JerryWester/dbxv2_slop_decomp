@@ -389,6 +389,7 @@ functions = [
 
 [[unit]]
 name = "Game/Common/System/CAccount"
+complete = true
 functions = [
   "0x1402d61f0", "0x1402d6440", "0x1402d6480", "0x1402d65d0",
   "0x1402d6760", "0x1402d6790", "0x1402d6fd0", "0x1402d7000",
