@@ -29,8 +29,17 @@ struct DateTime {
     unsigned short reserved;     // 0x0e
 };
 
+// Wall-clock helpers over the Win32 FILETIME/SYSTEMTIME APIs (XG/Time.cpp).
+XGCORE_API void GetTickTimeUTC(_FILETIME& time);                // 0x1800d6ba0
 XGCORE_API void GetTickTimeLocal(_FILETIME& time);              // 0x1800d6bb0
+XGCORE_API void UTCToLocal(_FILETIME utc, _FILETIME& local);    // 0x1800d6be0
+XGCORE_API void LocalToUTC(_FILETIME local, _FILETIME& utc);    // 0x1800d6c00
+// DateTime -> FILETIME through a SYSTEMTIME whose day of week is zero.
+XGCORE_API void ConvertTickTime(const DateTime& date, _FILETIME& time);  // 0x1800d6c20
 XGCORE_API void ConvertDateTime(_FILETIME time, DateTime& out);  // 0x1800d6ca0
+// time is a __time64_t; a failed _localtime64 clears the whole DateTime.
 XGCORE_API void ConvertDateTime(unsigned __int64 time, DateTime& out);  // 0x1800d6d20
+// Absolute difference of two FILETIMEs in whole seconds (100ns ticks / 1e7).
+XGCORE_API unsigned __int64 AbsDiffTime(_FILETIME a, _FILETIME b);  // 0x1800d6da0
 
 }  // namespace XG

@@ -267,6 +267,23 @@ discoveries = ["SetId has equal-length target and baseline code with register-al
 
 [[unit]]
 module = "xgcore"
+name = "XG/Time"
+band = 1
+reason = "Issue #775: manual exploration scope (rank_units.py does not group free functions; xgcore ready=0 and the two ranked extension candidates are generated deleting-destructor-only groups). Ten exported XG:: wall-clock helpers over Win32 time APIs, largest 0x7e bytes, no loops or unidentified callees."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Contiguous exported block 0x1800d6b60-0x1800d6dc6 between XG/Thread and Drv/Action; every function is an XG:: export with a demangled signature. Only external callees are kernel32 QueryPerformanceCounter/Frequency, GetSystemTimeAsFileTime, FileTimeToLocalFileTime, LocalFileTimeToFileTime, SystemTimeToFileTime, FileTimeToSystemTime and the CRT _localtime64. DateTime layout (eight u16 fields) was already established by StageTalkEvent/File; ConvertTickTime confirms the SYSTEMTIME mapping with zero day-of-week, ConvertDateTime(u64) confirms the tm mapping and zero millisecond."
+scope_functions = ["0x1800d6b60", "0x1800d6b80", "0x1800d6ba0", "0x1800d6bb0", "0x1800d6be0", "0x1800d6c00", "0x1800d6c20", "0x1800d6ca0", "0x1800d6d20", "0x1800d6da0"]
+class_recovery = "reviewed"
+recovery_notes = "Free-function TU, no class state. All ten exported time helpers are implemented; nine are exact. The two stack-protected converters reference the unnamed image symbol dat_1803bd858, which is the /GS __security_cookie (xor with rsp, checked by __security_check_cookie)."
+behavior = "Read the performance counter and frequency, read UTC/local FILETIME clocks, convert between UTC and local FILETIMEs, convert DateTime to and from FILETIME through SYSTEMTIME, convert a __time64_t to a local DateTime (clearing it when _localtime64 fails), and return the absolute FILETIME difference in whole seconds."
+elapsed_hours = 0.1
+iterations = 20
+discoveries = ["ConvertDateTime(u64) clears the whole 16-byte DateTime on failure with memset; the compiler reuses the known-null _localtime64 result register for the two qword stores.", "AbsDiffTime is 0x26/0x26 bytes with no relocations; the only difference is register allocation (target keeps the earlier time in rax and the later in rcx). Swap-based, ternary, ULARGE_INTEGER, pointer and cmov-shaped variants were tried; std::swap on the FILETIME arguments is closest (45%). Left as a register-only residual."]
+deferred_reason = "AbsDiffTime (0x1800d6da0) differs only in register allocation at identical size with no relocations; no structural hypothesis remains."
+
+[[unit]]
+module = "xgcore"
 name = "XG/Timer"
 band = 2
 reason = "Issue #184: ready queue rank 1, effort 5.23, medium confidence. Separating the two performance-counter query helpers reproduces v140 register allocation in Update; all seven listed functions match."
