@@ -136,17 +136,10 @@ int CSystem::IsSystemUiActive() const {
     return 0;
 }
 
-static inline bool IsSteamBroadcasting() {
-    ISteamVideo* video = SteamVideo();
-    if (video != nullptr) {
-        int viewers;
-        return video->IsBroadcasting(&viewers);
-    }
-    return false;
-}
-
 int CSystem::IsBroadcasting() const {
-    return IsSteamBroadcasting();
+    ISteamVideo* video = SteamVideo();
+    int viewers;
+    return video != nullptr ? video->IsBroadcasting(&viewers) : false;
 }
 
 void CSystem::ClearInviteData() {
