@@ -1,8 +1,250 @@
 #include "Eva/EmMotion.h"
+#include "Eva/EmNodeMapManager.h"
+#include "XG/Heap.h"
 #include <string.h>
 
 namespace XG {
 namespace Eva {
+
+EmMotion::EmMotion(EMA_MOTIONTYPE type) {
+    m_header = nullptr;
+    m_motion_table = nullptr;
+    m_info = nullptr;
+    m_node_head = nullptr;
+    m_nodes = nullptr;
+    m_node_names = nullptr;
+    m_buffer = nullptr;
+    m_buffers[0] = nullptr;
+    m_buffers[1] = nullptr;
+    m_curves = nullptr;
+    m_node_map = nullptr;
+    m_values = nullptr;
+    m_method = 0;
+    m_id = -1;
+    m_fix_frame = 0;
+    m_base_node_index = -1;
+    m_node_count = 0;
+    m_curve_count = -1;
+    m_buffer_index = 0;
+    m_calculated = 0;
+    m_unk84 = 0;
+    switch (type) {
+    case EMA_MOTIONTYPE_CAMERA:
+        createMotionBuffer(3, 1);
+        m_type = EMA_MOTIONTYPE_CAMERA;
+        break;
+    case EMA_MOTIONTYPE_LIGHT:
+        createMotionBuffer(4, 1);
+        m_type = EMA_MOTIONTYPE_LIGHT;
+        break;
+    default:
+        m_type = -1;
+        break;
+    }
+}
+
+EmMotion::~EmMotion() { Release(); }
+
+EmResult EmMotion::Create(const EMA_HEADER* header) {
+    if (m_header != header) {
+        Release();
+        if (header) {
+            char signature[4] = {'#', 'E', 'M', 'A'};
+            if (*reinterpret_cast<const int*>(header->signature) != *reinterpret_cast<int*>(signature))
+                return static_cast<EmResult>(-4);
+            if (0xfffe != header->byte_order) return static_cast<EmResult>(-4);
+            setResource(header);
+            createMotionBuffer(header->value_count, m_node_count);
+        }
+    }
+    SetId(0);
+    SetFixFrame(0);
+    return static_cast<EmResult>(0);
+}
+
+void EmMotion::Release() {
+    releaseMotionBuffer();
+    m_header = nullptr;
+    m_motion_table = nullptr;
+    m_info = nullptr;
+    m_node_head = nullptr;
+    m_nodes = nullptr;
+    m_node_names = nullptr;
+}
+
+// Flips a float's sign through its bits rather than with a float negate.
+static inline void FlipSign(float& value) {
+    float copy = value;
+    reinterpret_cast<unsigned int&>(value) = reinterpret_cast<unsigned int&>(copy) ^ 0x80000000u;
+}
+
+static inline void MirrorAngle(float& value, unsigned int mode) {
+    switch (mode) {
+    case 1:
+        FlipSign(value);
+        break;
+    case 2:
+        value = 180.0f - value;
+        break;
+    case 3:
+        value = -180.0f - value;
+        break;
+    }
+}
+
+int EmMotion::Mirroring() {
+    const EmMirrorEntry* entry = static_cast<const EmMirrorEntry*>(m_node_names);
+    if (!entry) return 0;
+    if (!m_unk84) {
+        EmMotionValueContainer<EmMotionValue>* src = m_buffers[m_buffer_index];
+        EmMotionValueContainer<EmMotionValue>* dst = m_buffers[1 - m_buffer_index];
+        for (int i = 0; i < m_node_count; ++i, ++entry) {
+            EmMotionValue* out =
+                reinterpret_cast<EmMotionValue*>(reinterpret_cast<EmVector*>(dst->data) + i * dst->stride);
+            int from = entry->mirror >= 0 ? entry->mirror : i;
+            memcpy(out, reinterpret_cast<EmVector*>(src->data) + src->stride * from, 0x40);
+            if (entry->mirror < 0) continue;
+            unsigned int flags = out->flags;
+            if (flags & 0x10000) {
+                FlipSign(out->v0.x);
+            } else if (flags & 1) {
+                if (entry->bits & 0x1f0000) FlipSign(out->v0.x);
+                if (entry->bits & 0x3e00000) FlipSign(out->v0.y);
+                if (entry->bits & 0x7c000000) FlipSign(out->v0.z);
+            }
+            if (flags & 0x20000) {
+                out->v1.y = -out->v1.y;
+                out->v1.z = -out->v1.z;
+            } else if (flags & 2) {
+                MirrorAngle(out->v1.x, entry->bits & 0x1f);
+                MirrorAngle(out->v1.y, entry->bits >> 5 & 0x1f);
+                MirrorAngle(out->v1.z, entry->bits >> 10 & 0x1f);
+            }
+        }
+        m_buffer_index = 1 - m_buffer_index;
+        m_values = m_buffers[m_buffer_index];
+        m_unk84 = 1;
+    }
+    return 1;
+}
+
+int EmMotion::Merge(const EmMotion* src, float weight, unsigned int flags) {
+    EmMergeDesc desc;
+    desc.offset = EmMathConst::vW;
+    desc.v10.v = EmMathConst::vW.v;
+    desc.groups = nullptr;
+    desc.group_count = 0;
+    desc.weight = weight;
+    desc.flags = flags;
+    return Merge(src, &desc);
+}
+
+int EmMotion::Merge(const EmMotion* src, const EmMergeDesc* desc) {
+    if (!src || !desc) return 0;
+    if (GetType() != EMA_MOTIONTYPE_NODE || src->GetType() != EMA_MOTIONTYPE_NODE) return 0;
+    float weight = desc->weight < 0.0f ? 0.0f : (desc->weight < 1.0f ? desc->weight : 1.0f);
+    float own = 1.0f - weight;
+    EmMotionValueContainer<EmMotionValue>* dst = m_values;
+    EmMotionValueContainer<EmMotionValue>* src_values = src->m_values;
+    EmMergeSetup setup;
+    setup.dst = dst;
+    setup.src = src_values;
+    setup.src_nodes = src->m_nodes;
+    setup.node_map = m_node_map->GetNodeMap(src->m_node_head);
+    int base = m_base_node_index;
+    setup.base_node = base;
+    int src_base;
+    if (base >= 0) {
+        src_base = setup.node_map->Map(base);
+        setup.src_base_node = src_base;
+    } else {
+        src_base = -1;
+        setup.src_base_node = src_base;
+    }
+    if (base >= 0)
+        setup.dst_base.v = reinterpret_cast<EmVector*>(dst->data)[(long long)(dst->stride * base) + 1].v;
+    else
+        setup.dst_base.v = EmMathConst::vW.v;
+    if (src_base >= 0)
+        setup.src_base = reinterpret_cast<EmVector*>(src_values->data)[(long long)(src_values->stride * src_base) + 1];
+    else
+        setup.src_base = EmMathConst::vW;
+    unsigned int flags = desc->flags;
+    setup.base.x = flags & 4 ? setup.dst_base.x : setup.src_base.x + desc->offset.x;
+    setup.base.y = flags & 8 ? setup.dst_base.y : setup.src_base.y + desc->offset.y;
+    setup.base.z = flags & 0x10 ? setup.dst_base.z : setup.src_base.z + desc->offset.z;
+    setup.base.v = _mm_add_ps(setup.base.v, _mm_mul_ps(_mm_sub_ps(setup.dst_base.v, setup.base.v), _mm_set1_ps(own)));
+    setup.unk78 = (flags & 0x20) == 0;
+    setup.v00 = desc->v10;
+    setup.base.w = 1.0f;
+    if (flags & 2) {
+        const char* groups = reinterpret_cast<const char*>(m_node_head) + m_node_head->node_group_offset;
+        for (int i = 0; i < desc->group_count; ++i) {
+            const EmMergeGroupWeight& entry = desc->groups[i];
+            const EmNodeGroup* group = reinterpret_cast<const EmNodeGroup*>(groups) + entry.group;
+            setup.nodes = reinterpret_cast<const short*>(reinterpret_cast<const char*>(group) + group->offset);
+            setup.node_count = group->count;
+            float group_weight = entry.weight < 0.0f ? 0.0f : (entry.weight < 1.0f ? entry.weight : 1.0f);
+            setup.weight = 1.0f - group_weight;
+            merge(&setup);
+        }
+    } else {
+        setup.node_count = m_node_count;
+        setup.weight = own;
+        setup.nodes = nullptr;
+        merge(&setup);
+    }
+    m_calculated = 0;
+    m_unk84 = 0;
+    return 1;
+}
+
+void EmMotion::createMotionBuffer(int value_count, int node_count) {
+    int components = value_count > 1 ? value_count : 1;
+    int stride = components + 1;
+    unsigned long long value_size = (static_cast<long long>(stride) * node_count + 2) * 16;
+    unsigned long long curve_size = static_cast<long long>(components) * node_count * sizeof(EmFunctionCurve);
+    unsigned long long map_size = m_node_head ? EmNodeMapManager::CalcHeapSize(m_node_head) : 0;
+    int buffer_count = (m_node_names != nullptr) + 1;
+    unsigned long long size = (buffer_count * value_size + map_size + curve_size + 15) & ~15ULL;
+    m_buffer = XG_NEW unsigned char[size];
+    if (!m_buffer) return;
+    memset(m_buffer, 0, size);
+    unsigned char* p = m_buffer;
+    for (int i = 0; i < buffer_count; ++i) {
+        m_buffers[i] = EmMotionValueContainer<EmMotionValue>::Instantiate(nullptr, -1, nullptr, node_count, stride, p);
+        p += value_size;
+    }
+    m_curves = reinterpret_cast<EmFunctionCurve*>(p);
+    p += curve_size;
+    if (m_node_head) m_node_map = EmNodeMapManager::Instantiate(nullptr, -1, nullptr, m_node_head, p);
+    m_buffer_index = 0;
+    m_values = m_buffers[0];
+}
+
+void EmMotion::releaseMotionBuffer() {
+    m_values = nullptr;
+    if (m_buffer) {
+        delete[] m_buffer;
+        m_buffer = nullptr;
+    }
+    m_buffers[0] = nullptr;
+    m_buffers[1] = nullptr;
+    m_curves = nullptr;
+    m_node_map = nullptr;
+}
+
+EmMotion* EmMotion::Instantiate(const char* name, int line, const char* file, EMA_MOTIONTYPE type) {
+    return new (name, line, file) EmMotion(type);
+}
+
+EmMotion* EmMotion::Instantiate(const char* name, int line, const char* file, const EmMotion* src) {
+    EmMotion* motion = new (name, line, file) EmMotion(static_cast<EMA_MOTIONTYPE>(src->GetType()));
+    if (motion) motion->Create(src->m_header);
+    return motion;
+}
+
+void EmMotion::Uninstantiate() { delete this; }
 
 int EmMotion::GetIdCount() const {
     if (m_header) return m_header->motion_count;
