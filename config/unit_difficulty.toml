@@ -4187,3 +4187,19 @@ behavior = "If g_menu_opt_state_cf08 == 3 and save data is present, restores BGM
 elapsed_hours = 0.04
 iterations = 2
 discoveries = ["Claim #483 (2 compiles): 2/2 exact (809/809 bytes, 43/43 relocations verified at exact offsets, types, and targets).", "Using a non-trivially-destructible value type in std::map<int, OptionHudStr> caused MSVC v141 to inline _Tree::_Tidy() into direct _Erase(_Root()) + header reset + HeapFree (matching sub_1402f4bd0) instead of calling out-of-line _Tree::erase(begin, end), and caching OptionVoiceSys* before save->GetByte(14) closed the remaining 3-byte diff."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Menu/Present"
+band = 3
+reason = "Issue #486: DBXV2 prospective exploration rank 1166 (band 3, effort 17.54, low confidence). Both listed destructor functions match 100% exact (2/2, 833/833 bytes, 47/47 relocations verified) on attempt 1."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Reviewed 0x140590ea0 (~Present, 773B) and 0x140591280 (??_GPresent, 60B). Inherits OggyBaseSe (+0x00..+0x1f0), PresentListener1 (+0x1f0, inline empty virtual dtor), and PresentListener2 (+0x1f8, inline empty virtual dtor). Derived members: polymorphic pointers at +0x218/+0x220/+0x228/+0x230, owned PresentSub238* at +0x238 (5 string arrays 69+6+8+3+12 plus 6 sub-objects at +0xc40..+0xce0), four 0x20B sub-objects at +0x400..+0x460 (sub_1401b9fe0), 20-element and 100-element 0x148B arrays at +0x480 and +0x1e20 (sub_1405911d0), 50-element 0xe8B array at +0x9e40 (sub_1405911b0), and 0x20B sub-object at +0xcbb0 (sub_1401b9fe0)."
+scope_functions = ["0x140590ea0", "0x140591280"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions exact (833/833 bytes, 47/47 relocations verified). Full constructor, virtual methods, and exact listener interface names remain outside this TU's scope."
+behavior = "Unregisters PresentListener2 from g_present_mgr_d110+0x72f0 under lock (sub_1406a3b90/sub_1406a3f20), calls Present::vf03(), unregisters PresentListener1 from g_present_mgr_d110+0x7620 under lock, calls Func66DBD0() and Func2C7810(), deletes and nulls polymorphic pointers +0x220/+0x228/+0x218/+0x230 and owned PresentSub238 (+0x238), destroys all embedded arrays and sub-objects, restores listener vtables, and tail-calls ~OggyBaseSe."
+elapsed_hours = 0.03
+iterations = 1
+discoveries = ["Claim #486 (1 compile): 2/2 exact on attempt 1 (833/833 bytes, 47/47 relocations verified at exact offsets, types, and targets)."]
