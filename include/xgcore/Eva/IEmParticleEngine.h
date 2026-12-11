@@ -8,25 +8,20 @@ class EmDrawContext;
 class EmMaterialContainer;
 
 // GUESS: 0x38-byte debug config returned/set by IEmParticleEngine slots 24/28.
+// Only m_flags bit 0 is reviewed (ParticleContainer::vf22). The 0x38-byte copy
+// is a member-wise copy of one scalar plus a 13-dword array: the retail copy
+// switches its source register after the first array dword, and that matches
+// only this split (1+13). GUESS: the remaining 13 dwords are unnamed.
 struct ParticleDebugConfig {
     ParticleDebugConfig() {}
-    ParticleDebugConfig(const ParticleDebugConfig& o)
-        : m_flags(o.m_flags),
-          m_f04(o.m_f04),
-          m_f08(o.m_f08),
-          m_f0c(o.m_f0c),
-          m_f10(o.m_f10) {
-        for (int i = 0; i < 9; ++i) {
-            m_arr[i] = o.m_arr[i];
+    ParticleDebugConfig(const ParticleDebugConfig& o) : m_flags(o.m_flags) {
+        for (int i = 0; i < 13; ++i) {
+            m_data[i] = o.m_data[i];
         }
     }
 
-    unsigned int m_flags;   // 0x00
-    unsigned int m_f04;     // 0x04
-    unsigned int m_f08;     // 0x08
-    unsigned int m_f0c;     // 0x0c
-    unsigned int m_f10;     // 0x10
-    unsigned int m_arr[9];  // 0x14..0x38
+    unsigned int m_flags;    // 0x00
+    unsigned int m_data[13]; // 0x04..0x38
 };
 
 // GUESS: particle instance interface (observed from DBXV2 Game/Vfx/Particle).
