@@ -517,7 +517,7 @@ functions = ["0x1404eac20", "0x1404eae50", "0x1404eb060", "0x1404eb010", "0x1404
 [[unit]]
 name = "Game/Menu/EditComment"
 complete = false
-functions = ["0x1404ff840", "0x1404ffa40", "0x1404ffa80", "0x1404ffaa0", "0x1404ffdc0"]
+functions = ["0x1404ff430", "0x1404ff840", "0x1404ffa40", "0x1404ffa80", "0x1404ffaa0", "0x1404ffdc0"]
 
 [[unit]]
 name = "Game/Menu/PartnerCustomizeStatus"

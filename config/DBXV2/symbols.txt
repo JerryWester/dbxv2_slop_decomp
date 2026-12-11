@@ -23832,7 +23832,7 @@
 0x1404ff2c3 0x3f frag_1404ff2c3 kind=frag
 0x1404ff302 0x4b frag_1404ff302 kind=frag
 0x1404ff350 0xd1 sub_1404ff350 kind=func
-0x1404ff430 0x3ef XG::Game::Menu::EditComment::EditComment_ctor_or_dtor_1 kind=func  # guess
+0x1404ff430 0x3ef ??0EditComment@Menu@Game@XG@@QEAA@HH@Z kind=func  # medium
 0x1404ff840 0x1c4 ??1EditComment@Menu@Game@XG@@UEAA@XZ kind=func  # medium
 0x1404ffa10 0x26 sub_1404ffa10 kind=func
 0x1404ffa40 0x3c ??_GEditComment@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium

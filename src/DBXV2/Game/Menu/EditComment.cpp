@@ -1,5 +1,7 @@
 #include "XG/Heap.h"
 #include "Game/Menu/EditComment.h"
+#include "Game/Menu/ButtonGuide.h"
+#include "Game/Battle/CharacterFileTable.h"
 #include <cstdint>
 
 namespace XG { namespace Game { namespace Menu {
@@ -23,6 +25,13 @@ int sub_14066d590(EditCommentOwned* list);
 int sub_14066d580(EditCommentOwned* list);
 void sub_140656490(EditCommentOwned* guide, int index, int first, int second);
 extern void* dat_1415681d0;
+extern void* g_141568310;  // dat_141568310
+void* sub_140828ca0(void* saves, int index);
+CommentSaveData* sub_140020b50(void* slot);
+void sub_1402c8040(OggyBase* self, int index, const char* path, int flags, int resolve);
+void sub_1402c83e0(OggyBase* self, int first, int second);
+void sub_14066d620(OggyBase* self, const char* path, int flags);
+const char* sub_1402b9940();
 void* sub_140668cb0(void* service);
 void* sub_140668cc0(void* service);
 const wchar_t* sub_140678830(void* texts, int id);
@@ -45,6 +54,45 @@ static inline int textKind(int row) {
 
 // dat_1414bb088: header captions.
 static const wchar_t* s_caption_keys[2] = {L"CMC_STR_00_000", L"CMC_STR_00_001"};
+
+// dat_1414bb048..dat_1414bb060: "data/ui/iggy/AVATAR_COMMENT.iggy",
+// "data/ui/iggy/AVATAR_COMMENT.iggytex", "data/msg/chat_text_teacher" and
+// "data/msg/chat_custom".
+extern const char* const g_edit_comment_files[4];
+
+EditComment::EditComment(int row, int column)
+    : OggyBaseSe(4, 0x22),
+      m_state1f0(0),
+      m_column1f4(column),
+      m_row1f8(row),
+      m_unknown27c(-1),
+      m_unknown280(-1),
+      m_list288(nullptr),
+      m_guide290(nullptr),
+      m_files438(nullptr),
+      m_timer450(0.0f),
+      m_value454(-1) {
+    CommentSaveData save = *sub_140020b50(sub_140828ca0(g_141568310, -1));
+    for (unsigned int group = 0; group < 2; ++group) {
+        for (unsigned int slot = 0; slot < 8; ++slot) {
+            m_saved1fc[group][slot] = m_selection23c[group][slot] = save.GetCommentId(group, slot);
+        }
+    }
+    sub_1402c8040(this, 0, g_edit_comment_files[0], 1, 0);
+    sub_1402c8040(this, 1, g_edit_comment_files[1], 1, 0);
+    sub_1402c83e0(this, 0, 1);
+    sub_14066d620(this, g_edit_comment_files[3], 1);
+    OggyBase::vf05();
+    m_files438 = new (nullptr, -1, nullptr) Battle::CharacterFileTable(2);
+    std::string path(g_edit_comment_files[2]);
+    path += "_";
+    path += sub_1402b9940();
+    path += ".msg";
+    Battle::SetCharacterFile(m_files438, 1, path.c_str(), 1, 0x80);
+    Battle::RequestCharacterFiles(m_files438);
+    m_list288 = reinterpret_cast<EditCommentOwned*>(new (nullptr, -1, nullptr) EditList());
+    m_guide290 = reinterpret_cast<EditCommentOwned*>(new (nullptr, -1, nullptr) ButtonGuide());
+}
 
 EditComment::~EditComment() {
     if (m_list288 != nullptr) {
