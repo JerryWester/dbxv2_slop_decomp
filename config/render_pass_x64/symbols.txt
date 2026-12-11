@@ -24902,6 +24902,7 @@
 0x1805a56d8 0x0 ??_7PortraitManager@Common@Game@XG@@6BPortraitManagerLayoutFixer@123@@ kind=data  # exact (export)
 0x1805a5a08 0x0 ??_7PostFxInterface@PostFx@XG@@6B?$Singleton@VPostFxInterface@PostFx@XG@@@2@@ kind=data  # exact (export)
 0x1805a5a18 0x0 ??_7PostFxInterface@PostFx@XG@@6BPostFxInterfaceLayoutFixer@12@@ kind=data  # exact (export)
+0x1815daca4 0x4 _Init_thread_epoch kind=data  # CRT tlssup: TLS template +4, SECREL target (#579)
 0x181663000 0x0 ?m_max_buffer_num@DisposableBufferManager@Common@Game@XG@@0IA kind=data  # exact (export)
 0x181663b20 0x0 ?s_desc@RenderSettings@System@Common@Game@XG@@0URenderSettingDesc@2345@A kind=data  # exact (export)
 0x1816c88f0 0x0 ?m_disposable_buffer_index@DisposableBufferManager@Common@Game@XG@@0IA kind=data  # exact (export)

@@ -74058,5 +74058,6 @@
 0x140f5cd00 0x8 __imp_?Visit@?$ModelRenderer@URendererInstancedTraits@Eva@XG@@@Eva@XG@@AEAAXPEBVModelMeshGroup@23@@Z kind=import  # exact
 0x140f5cd08 0x8 __imp_?GetResource@EmMotion@Eva@XG@@QEBAPEBUEMA_HEADER@23@XZ kind=import  # exact
 0x140f5cd10 0x8 __imp_?GetGeometryGroupNum@Model@Eva@XG@@QEBAIXZ kind=import  # exact
+0x1412d0414 0x4 _Init_thread_epoch kind=data  # CRT tlssup: TLS template +4, SECREL target (#579)
 0x1414b96ac 0x0 NvOptimusEnablement kind=data  # exact (export)
 0x1414b96b0 0x0 AmdPowerXpressRequestHighPerformance kind=data  # exact (export)

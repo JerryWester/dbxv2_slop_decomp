@@ -7450,3 +7450,4 @@
 0x1805f7fd0 0x0 ?instance@?1??Instance@?$Singleton@VManager@Log@XG@@@XG@@CAAEAPEAVManager@Log@3@XZ@4PEAV453@EA kind=data  # exact (export)
 
 0x1805f8078 0x0 ?s_instance@Engine@GE@XG@@2PEAV123@EA kind=data  # Engine GetInstance export and pool lock callbacks (#266)
+0x180614004 0x4 _Init_thread_epoch kind=data  # CRT tlssup: TLS template +4, SECREL target (#579)

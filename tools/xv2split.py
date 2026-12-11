@@ -11,7 +11,9 @@
       For each unit in units.toml, write DIR/<unit>.obj with one COMDAT
       section per function. rel32 branches/calls, RIP-relative operands,
       jump-table RVAs and image-base-relative operands become relocations,
-      so objdiff can compare them against cl.exe output.
+      so objdiff can compare them against cl.exe output. Offsets into the
+      TLS template (e.g. `_Init_thread_epoch` in thread-safe statics) become
+      SECREL relocations.
 
 symbols.txt format, one per line ('#' comments allowed):
     0x140001000 0x1c sub_140001000 [kind=func|leaf|frag|export|import]
@@ -22,7 +24,8 @@ import capstone
 from capstone import x86_const as X
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from coff import ObjectFile, Section, IMAGE_REL_AMD64_REL32, IMAGE_REL_AMD64_ADDR32NB
+from coff import (ObjectFile, Section, IMAGE_REL_AMD64_REL32, IMAGE_REL_AMD64_ADDR32NB,
+                  IMAGE_REL_AMD64_SECREL)
 from unit_inputs import unit_key, write_receipt
 
 UNW_FLAG_CHAININFO = 0x4
@@ -31,8 +34,16 @@ UNW_FLAG_CHAININFO = 0x4
 class Image:
     def __init__(self, path):
         self.pe = pefile.PE(path, fast_load=True)
-        self.pe.parse_data_directories(directories=[0, 1, 3])
+        self.pe.parse_data_directories(directories=[0, 1, 3, 9])
         self.base = self.pe.OPTIONAL_HEADER.ImageBase
+        # (template VA, size): a SECREL to a TLS variable resolves to its
+        # offset from the start of the TLS template.
+        tls = getattr(self.pe, "DIRECTORY_ENTRY_TLS", None)
+        self.tls = None
+        if tls:
+            t = tls.struct
+            size = t.EndAddressOfRawData - t.StartAddressOfRawData + t.SizeOfZeroFill
+            self.tls = (t.StartAddressOfRawData, size)
         self.size = self.pe.OPTIONAL_HEADER.SizeOfImage
         self.mem = self.pe.get_memory_mapped_image()
         text = next(s for s in self.pe.sections if s.Name.rstrip(b"\0") == b".text")
@@ -189,6 +200,92 @@ class Namer:
         return f"{prefix}_{va:x}", 0
 
 
+def tls_offset_fields(cs, code, va, roots, volatile, limit):
+    """Map field offset -> value for imm32/disp32 fields that hold TLS
+    template offsets (link-time SECREL fixups).
+
+    x64 TLS access reads the TEB's TLS array (gs:[0x58]), indexes it with
+    _tls_index to get this module's TLS block, and adds the variable's
+    offset in the template: `mov edx, SECREL var` combined in an address
+    with the block register, or `[block + SECREL var]` as a disp32. A
+    linear forward pass follows the registers that hold the TLS array, a
+    slot pointer into it, the block, and in-range 32-bit constants. A field
+    counts only when the constant or displacement is actually combined
+    with a block register in an address.
+    """
+    teb, slot, block = set(), set(), set()
+    const = {}        # root register -> (field offset, value)
+    found = {}
+
+    def root(reg):
+        return roots.get(reg, reg)
+
+    def use(reg):
+        field = const.get(reg)
+        if field:
+            found[field[0]] = field[1]
+
+    for ins in cs.disasm(code, va):
+        off = ins.address - va
+        ops = ins.operands
+        for op in ops:
+            if op.type != X.X86_OP_MEM or op.mem.segment != X.X86_REG_INVALID:
+                continue
+            base, index = root(op.mem.base), root(op.mem.index)
+            if base in block and index and op.mem.scale == 1:
+                use(index)
+            if index in block and base and op.mem.scale == 1:
+                use(base)
+            if base in block and not index and ins.disp_size == 4 \
+                    and 0 <= op.mem.disp < limit:
+                found[off + ins.disp_offset] = op.mem.disp
+        if ins.id == X.X86_INS_ADD and len(ops) == 2 and ops[0].type == ops[1].type == X.X86_OP_REG \
+                and root(ops[0].reg) in block:
+            use(root(ops[1].reg))
+
+        # The facts this instruction establishes, applied after its writes.
+        fact = None
+        if len(ops) == 2 and ops[0].type == X.X86_OP_REG:
+            dst, src = root(ops[0].reg), ops[1]
+            wide = ops[0].size == 8
+            mem = src.mem if src.type == X.X86_OP_MEM else None
+            if ins.id == X.X86_INS_MOV and mem and wide:
+                if mem.segment == X.X86_REG_GS and not mem.base and not mem.index \
+                        and mem.disp == 0x58:
+                    fact = (teb, dst)
+                elif mem.segment == X.X86_REG_INVALID and root(mem.base) in teb \
+                        and mem.index and mem.scale == 8 and not mem.disp:
+                    fact = (block, dst)
+                elif mem.segment == X.X86_REG_INVALID and root(mem.base) in slot \
+                        and not mem.index and not mem.disp:
+                    fact = (block, dst)
+            elif ins.id == X.X86_INS_LEA and wide and root(mem.base) in teb \
+                    and mem.index and mem.scale == 8 and not mem.disp:
+                fact = (slot, dst)
+            elif ins.id == X.X86_INS_MOV and src.type == X.X86_OP_IMM \
+                    and ops[0].size == 4 and ins.imm_size == 4 and 0 <= src.imm < limit:
+                fact = (const, dst, (off + ins.imm_offset, src.imm))
+            elif ins.id == X.X86_INS_MOV and src.type == X.X86_OP_REG:
+                if ops[0].size in (4, 8) and root(src.reg) in const:
+                    fact = (const, dst, const[root(src.reg)])
+                elif wide:
+                    fact = next(((regs, dst) for regs in (teb, slot, block)
+                                 if root(src.reg) in regs), None)
+
+        written = {root(reg) for reg in ins.regs_access()[1]}
+        if ins.id == X.X86_INS_CALL:
+            written |= volatile
+        for regs in (teb, slot, block):
+            regs.difference_update(written)
+        for reg in written:
+            const.pop(reg, None)
+        if fact and fact[0] is const:
+            const[fact[1]] = fact[2]
+        elif fact:
+            fact[0].add(fact[1])
+    return found
+
+
 def cut_function(img, cs, namer, va, size, name):
     B = img.base
     data = bytearray(img.mem[va - B: va - B + size])
@@ -283,6 +380,18 @@ def cut_function(img, cs, namer, va, size, name):
                     sym, add = namer(t)
                 struct.pack_into("<i", data, off + disp_off, add)
                 sec.relocs.append((off + disp_off, sym, IMAGE_REL_AMD64_ADDR32NB))
+
+    # TLS template offsets resolved by the linker (SECREL).
+    tls = getattr(img, "tls", None)
+    if tls:
+        taken = {offset for offset, _, _ in sec.relocs}
+        fields = tls_offset_fields(cs, bytes(data[:code_end]), va, roots, volatile, tls[1])
+        for field, value in sorted(fields.items()):
+            if field in taken:
+                continue
+            sym, add = namer(tls[0] + value)
+            struct.pack_into("<i", data, field, add)
+            sec.relocs.append((field, sym, IMAGE_REL_AMD64_SECREL))
 
     # Pass 3: dword jump tables hold RVAs of case labels in this function.
     for toff in sorted(t for t, sc in tables.items() if sc == 4):
