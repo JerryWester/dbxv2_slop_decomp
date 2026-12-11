@@ -4,8 +4,12 @@
 #include "XG/Heap.h"
 #include "XG/Monitor.h"
 #include <string>
+#include <vector>
 
 namespace XG {
+namespace Netlite {
+class RoomUserInfo;
+}
 namespace Game {
 namespace Menu {
 
@@ -125,8 +129,18 @@ struct RoomPlayer {
     const char* GetName();          // 0x140411670: this + 0x18
 };
 struct RoomPlayerList {
+    unsigned int GetCount() const;  // ICF 0x140043140: +0x08
+    int GetIndex48() const;         // ICF shared_vfunc_1400927D0: +0x48
     int GetLocalIndex() const;      // 0x140092950: +0x4c
+    int GetIndex50() const;         // ICF shared_vfunc_1400B9190: +0x50
     RoomPlayer* GetPlayer(int index);  // sub_140771ea0
+    Netlite::RoomUserInfo* GetUser(unsigned int index);  // sub_140771ce0: +0x68 array, 0x150 stride
+    // GUESS: element view. Used by NetworkErrorManager::Check.
+    struct LeftUser {
+        int flag;           // +0x00: selects BHD_MSG_03_000 over BHD_MSG_01_000
+        std::string name;   // +0x08
+    };
+    std::vector<LeftUser>* GetLeftUsers();  // ICF XG::MapShadow::vf11 0x140341080: +0x100
 };
 class RoomOnlineService {
 public:
@@ -141,7 +155,7 @@ public:
     virtual void vf08() = 0;
     virtual void vf09() = 0;
     virtual int vf10() = 0;  // +0x50
-    virtual void vf11() = 0;
+    virtual int vf11() = 0;  // +0x58
     virtual void vf12() = 0;
     virtual void vf13() = 0;
     virtual void vf14() = 0;
@@ -157,7 +171,7 @@ public:
     virtual void vf24() = 0;
     virtual void vf25() = 0;
     virtual void vf26() = 0;
-    virtual void vf27() = 0;
+    virtual int vf27() = 0;  // +0xd8
     virtual void vf28() = 0;
     virtual void vf29() = 0;
     virtual void vf30() = 0;
@@ -172,6 +186,18 @@ public:
     virtual int vf39() = 0;  // +0x138
     virtual void vf40() = 0;
     virtual RoomPlayerList* vf41() = 0;  // +0x148
+    virtual void vf42() = 0;
+    virtual void vf43() = 0;
+    virtual void vf44() = 0;
+    virtual void vf45() = 0;
+    virtual void vf46() = 0;
+    virtual void vf47() = 0;
+    virtual void vf48() = 0;
+    virtual void vf49() = 0;
+    virtual void vf50() = 0;
+    virtual void vf51() = 0;
+    virtual void vf52() = 0;
+    virtual void vf53(int value) = 0;  // +0x1a8
 };
 int sub_14076b3f0();
 RoomOnlineService* sub_14076ac50();
