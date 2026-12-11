@@ -1,6 +1,233 @@
-#include "Game/Common/FileRequestManager.h"
+// Request ownership and list definitions share a TU so callers retain
+// body-based throwing knowledge. The original source filename is unknown.
 #include "Game/Common/FileRequest.h"
 #include <cstddef>
+#include <cstring>
+#include "Game/Common/FileRequestList.h"
+#include "Game/Common/FileRequestManager.h"
+
+namespace XG {
+namespace Game {
+namespace Common {
+
+void sub_1402de6d0(FileRequest* request, FileRequest* target) {
+    while (target->delegate)
+        target = target->delegate;
+    std::memset(request->pathBuffer, 0, sizeof(request->pathBuffer));
+    request->path = request->pathBuffer;
+    request->data = nullptr;
+    request->size = 0;
+    target->unknown124 += request->unknown124;
+    request->unknown124 = 0;
+    request->delegate = target;
+    request->unknown130 = 0;
+    request->unknown138 = 0;
+    request->result = 0;
+}
+
+void sub_1402deaa0(FileRequest* request) {
+    if (request->delegate) {
+        sub_1402deaa0(request->delegate);
+    } else if (request->unknown124 > 1) {
+        --request->unknown124;
+        return;
+    }
+    request->pathBuffer[0] = '\0';
+    request->path = request->pathBuffer;
+    request->unknown110 = 0;
+    request->priority = 0;
+    if (request->data) {
+        ReleaseRequestData(request->data);
+        request->data = nullptr;
+    }
+    request->size = 0;
+    request->unknown124 = 0;
+    request->delegate = nullptr;
+    request->unknown130 = 0;
+    request->unknown138 = 0;
+    request->result = 0;
+    request->active = 0;
+    request->unknown148 = 0;
+    request->unknown150 = 0;
+}
+
+static_assert(sizeof(FileRequest) == 0x168, "FileRequest size");
+static_assert(offsetof(FileRequest, data) == 0x118, "FileRequest data offset");
+static_assert(offsetof(FileRequest, delegate) == 0x128, "FileRequest delegate offset");
+static_assert(offsetof(FileRequest, active) == 0x144, "FileRequest state offset");
+
+FileRequest::FileRequest() {
+    std::memset(pathBuffer, 0, sizeof(pathBuffer));
+    path = pathBuffer;
+    unknown110 = 0;
+    priority = 0;
+    data = nullptr;
+    size = 0;
+    unknown124 = 0;
+    delegate = nullptr;
+    unknown130 = 0;
+    unknown138 = 0;
+    result = 0;
+    active = 0;
+    unknown148 = 0;
+    unknown150 = 0;
+    next = nullptr;
+    previous = nullptr;
+}
+
+int FileRequest::IsLoading() const {
+    if (active) {
+        if (delegate)
+            return delegate->IsLoading();
+        if (data || result)
+            return 0;
+    }
+    return 1;
+}
+
+int FileRequest::IsReady() const {
+    if (active) {
+        if (delegate)
+            return delegate->IsReady();
+        if (data && !result)
+            return 1;
+    }
+    return 0;
+}
+
+int FileRequest::GetResult() const {
+    if (active) {
+        if (delegate)
+            return delegate->GetResult();
+        return result;
+    }
+    return 0;
+}
+
+const void* FileRequest::GetData() const {
+    if (delegate)
+        return delegate->GetData();
+    return data;
+}
+
+const char* FileRequest::GetPathBuffer() const {
+    if (delegate)
+        return delegate->GetPathBuffer();
+    return pathBuffer;
+}
+
+const char* FileRequest::GetPath() const {
+    if (delegate)
+        return delegate->GetPath();
+    return path;
+}
+
+unsigned int FileRequest::GetSize() const {
+    if (delegate)
+        return delegate->GetSize();
+    return size;
+}
+
+}  // namespace Common
+}  // namespace Game
+}  // namespace XG
+
+namespace XG {
+namespace Game {
+namespace Common {
+
+static_assert(sizeof(FileRequestList) == 0x20, "FileRequestList size");
+static_assert(offsetof(FileRequestList, head) == 0x18, "FileRequestList head offset");
+static_assert(offsetof(FileRequest, priority) == 0x114, "FileRequest priority offset");
+static_assert(offsetof(FileRequest, next) == 0x158, "FileRequest next offset");
+static_assert(offsetof(FileRequest, previous) == 0x160, "FileRequest previous offset");
+
+namespace {
+
+__forceinline void prependRange(FileRequestList* destination, FileRequest* first,
+                                FileRequest* last, unsigned int count) {
+    if (destination->head) {
+        destination->head->previous = last;
+        last->next = destination->head;
+    } else {
+        destination->tail = last;
+        last->next = nullptr;
+    }
+    destination->size += count;
+    destination->head = first;
+}
+
+}  // namespace
+
+void FileRequestList::InsertByPriority(FileRequest* request) {
+    for (auto* current = head; current; current = current->next) {
+        if (current->priority >= request->priority) {
+            request->next = current;
+            request->previous = current->previous;
+            if (current->previous)
+                current->previous->next = request;
+            else
+                head = request;
+            current->previous = request;
+            ++size;
+            return;
+        }
+    }
+
+    request->next = nullptr;
+    request->previous = tail;
+    if (tail) {
+        tail->next = request;
+        ++size;
+        tail = request;
+    } else {
+        ++size;
+        head = request;
+        tail = request;
+    }
+}
+
+void FileRequestList::MoveFrontTo(unsigned int count, FileRequestList* destination) {
+    if (count == 0)
+        return;
+
+    auto* first = head;
+    auto* last = first;
+    for (std::size_t remaining = count - 1; remaining != 0; --remaining)
+        last = last->next;
+
+    head = last->next;
+    last->next = nullptr;
+    if (head)
+        head->previous = nullptr;
+    else
+        tail = nullptr;
+    size -= count;
+    prependRange(destination, first, last, count);
+}
+
+void FileRequestList::MoveBackTo(unsigned int count, FileRequestList* destination) {
+    if (count == 0)
+        return;
+
+    auto* last = tail;
+    auto* first = last;
+    for (std::size_t remaining = count - 1; remaining != 0; --remaining)
+        first = first->previous;
+
+    tail = first->previous;
+    first->previous = nullptr;
+    if (tail)
+        tail->next = nullptr;
+    else
+        head = nullptr;
+    size -= count;
+    prependRange(destination, first, last, count);
+}
+
+}  // namespace Common
+}  // namespace Game
+}  // namespace XG
 
 namespace XG {
 namespace Game {

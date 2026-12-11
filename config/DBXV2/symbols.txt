@@ -14515,6 +14515,7 @@
 0x1402dce50 0x8e ??0FileRequest@Common@Game@XG@@QEAA@XZ kind=func  # guess
 0x1402dcee0 0x165 ??0FileRequestManager@Common@Game@XG@@QEAA@XZ kind=func
 0x1402dd050 0x49 ??1FileRequest@Common@Game@XG@@UEAA@XZ kind=func
+0x1402dd0a0 0xb ??1FileRequestList@Common@Game@XG@@UEAA@XZ kind=leaf  # constructor cleanup and class table verified (#542)
 0x1402dd0b0 0x8e ??1FileRequestManager@Common@Game@XG@@UEAA@XZ kind=func
 0x1402dd140 0xb2 ??_EFileRequest@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1402dd200 0x31 ??_GFileRequestList@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
