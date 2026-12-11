@@ -4908,6 +4908,22 @@ discoveries = ["Highest-ranked available non-generated untouched prospective1185
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/GaugeSatiety"
+band = 1
+reason = "Issue #724: class expansion of the generated deleting-destructor-only group Game/Menu/GaugeSatiety (DBXV2 non-generated prospective/extension queues exhausted). RTTI/vtable/ctor review found a 0x200-byte Menu::OggyBaseSe subclass with 6 own functions; 6/6 (515/515 bytes) match exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: XG::Game::Menu::GaugeSatiety : Menu::OggyBaseSe. Vtable dat_1410b5f88 (18 slots): own entries are [0] ??_G 0x14052f500 and [17] vf17 0x14052f550 (added to symbols.txt, 0x26 bytes). Slot 9 is the ICF-shared body shared_vfunc_14052F610 and slot 11 the shared Menu::OggyBase::vf11 forward 0x140196d00; both stay unassigned, the rest are inherited Menu/Common::OggyBase(Se) entries. Vtable xrefs: constructor 0x14052f420 and ??_G only. FoodSelect's constructor 0x14052e9c0 allocates 0x200 bytes and calls GaugeSatiety(); FoodSelect methods sub_14052eed0/sub_14052f140/sub_14052f220 call Reset 0x14052f5f0, PlayOut 0x14052f580 and SetValue 0x14052f5a0. 0x14052f670 starts GbbOnline. Layout: OggyBaseSe to +0x1f0, value +0x1f0, in-done flag +0x1f4, playing-out flag +0x1f8, out-done flag +0x1fc; sizeof 0x200. Data: dat_1414bb910 (GAUGE_MA.iggy/.iggytex), menu_shop_text message file, ITM_STR_07_000 key."
+scope_functions = ["0x14052f420", "0x14052f500", "0x14052f550", "0x14052f580", "0x14052f5a0", "0x14052f5f0"]
+class_recovery = "reviewed"
+recovery_notes = "6/6 listed functions exact. Every relocation was checked one-to-one: vtable dat_1410b5f88 = ??_7GaugeSatiety, OggyBaseSe ctor/dtor, Menu::OggyBase::vf05, __imp_?HeapFree, dat_1414bb910, string literals dat_1410ad620 (data/msg/menu_shop_text) and dat_1410b6018 (L\"ITM_STR_07_000\"), sub_1402c8040, sub_1402c83e0, sub_14066d620, sub_1402c82a0, sub_1402c8340 and sub_14066d170. Layout, virtual interface, ownership (no owned members beyond the base) and the adjacent methods were reviewed; method/member names are guesses from FoodSelect's usage."
+behavior = "Satiety gauge on the food-select menu (GAUGE_MA.iggy). The constructor builds an OggyBaseSe(2, 4), requests the iggy pair, loads data/msg/menu_shop_text and starts the movie. Reset(value) stores the value, clears both movie-done flags and writes UI slot 1 = value + 1; SetValue(value) stores it, writes slot 0 = value + 1, sets slot 3 to the ITM_STR_07_000 message and clears the playing-out flag; PlayOut sets that flag and writes slot 2 = 0. vf17 records movie events 0 (+0x1f4) and 1 (+0x1fc), which FoodSelect polls."
+elapsed_hours = 0.2
+iterations = 2
+discoveries = ["Claim #724: vf17 needs a switch on the event number (case 1 stores the switched register); an if/else-if chain reorders the branches. The constructor's two file requests are a pointer-increment loop over dat_1414bb910 in retail, so the source loop matches at /Ob1 here (unlike CmnMenuFade).", "Slot 9 is the shared OggyBaseSe-family update body (busy check, vf07 then vf08(0, -1, -1), else vf09), already named shared_vfunc_14052F610; the class does not override it in source, as with TtlCmnList."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/DArtMovieViewer"
 band = 3
 reason = "#468 untouched prospective exploration rank1187/band3/effort14.41/low. Read-only six-function1429-byte scope plus constructor550 confirms a shared declaration/ABI prerequisite; no original function implemented or matching compile attempted."

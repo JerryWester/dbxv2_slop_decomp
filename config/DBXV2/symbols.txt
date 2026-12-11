@@ -24669,11 +24669,12 @@
 0x14052f050 0xef sub_14052f050 kind=func
 0x14052f140 0xd7 sub_14052f140 kind=func
 0x14052f220 0x1f5 sub_14052f220 kind=func
-0x14052f420 0xd6 XG::Game::Menu::GaugeSatiety::GaugeSatiety_ctor_or_dtor_1 kind=func  # guess
+0x14052f420 0xd6 ??0GaugeSatiety@Menu@Game@XG@@QEAA@XZ kind=func
 0x14052f500 0x46 ??_GGaugeSatiety@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x14052f580 0x16 sub_14052f580 kind=leaf
-0x14052f5a0 0x4f sub_14052f5a0 kind=func
-0x14052f5f0 0x20 sub_14052f5f0 kind=leaf
+0x14052f550 0x26 ?vf17@GaugeSatiety@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=func
+0x14052f580 0x16 ?PlayOut@GaugeSatiety@Menu@Game@XG@@QEAAXXZ kind=leaf
+0x14052f5a0 0x4f ?SetValue@GaugeSatiety@Menu@Game@XG@@QEAAXH@Z kind=func
+0x14052f5f0 0x20 ?Reset@GaugeSatiety@Menu@Game@XG@@QEAAXH@Z kind=leaf
 0x14052f610 0x5d shared_vfunc_14052F610 kind=func  # guess
 0x14052f670 0x13f XG::Game::Menu::GbbOnline::GbbOnline_ctor_or_dtor_1 kind=func  # guess
 0x14052f7e0 0x46 ??_G?$Single@VGbbOnline@Menu@Game@XG@@@Procedure@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium

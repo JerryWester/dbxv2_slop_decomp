@@ -767,6 +767,11 @@ complete = false
 functions = ["0x14068c7d0", "0x14068c720", "0x14068f040"]
 
 [[unit]]
+name = "Game/Menu/GaugeSatiety"
+complete = true
+functions = ["0x14052f420", "0x14052f500", "0x14052f550", "0x14052f580", "0x14052f5a0", "0x14052f5f0"]
+
+[[unit]]
 name = "Game/Menu/LimitedLoginBonusUI"
 complete = false
 functions = ["0x14055f8c0", "0x14055fac0", "0x14055fcd0", "0x1405600c0", "0x140560d40"]
