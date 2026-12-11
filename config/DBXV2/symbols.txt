@@ -25763,10 +25763,12 @@
 0x14057a9d0 0x4b sub_14057a9d0 kind=func
 0x14057aa20 0x3e sub_14057aa20 kind=func
 0x14057aa60 0x137 sub_14057aa60 kind=func
-0x14057aba0 0xd1 XG::Game::Menu::LobbyHudChapter::LobbyHudChapter_ctor_or_dtor_1 kind=func  # guess
+0x14057aba0 0xd1 ??0LobbyHudChapter@Menu@Game@XG@@QEAA@XZ kind=func
 0x14057ac80 0x56 ??_GLobbyHudChapter@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x14057ad00 0x5f sub_14057ad00 kind=leaf
-0x14057ad60 0x33 XG::Game::Menu::LobbyHudChapter::vf09 kind=func  # guess
+0x14057ace0 0x5 shared_vfunc_14057ACE0 kind=func  # ICF: Menu::OggyBase::vf15 tail-call forward
+0x14057acf0 0x5 shared_vfunc_14057ACF0 kind=func  # ICF: Menu::OggyBase::vf14 tail-call forward
+0x14057ad00 0x5f ?SetChapter@LobbyHudChapter@Menu@Game@XG@@QEAAXHPEB_W@Z kind=leaf
+0x14057ad60 0x33 ?vf09@LobbyHudChapter@Menu@Game@XG@@UEAAXM@Z kind=func
 0x14057ad93 0x53 frag_14057ad93 kind=frag
 0x14057ade6 0x13 frag_14057ade6 kind=frag
 0x14057ae00 0x33b ??0LobbyMenu@Menu@Game@XG@@QEAA@HH@Z kind=func  # guess
