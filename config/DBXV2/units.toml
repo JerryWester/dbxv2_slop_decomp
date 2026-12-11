@@ -632,6 +632,11 @@ complete = false
 functions = ["0x1402a8f30", "0x1402a8f90", "0x1402a9030", "0x1402a90c0", "0x1402a91b0", "0x1402a91c0"]
 
 [[unit]]
+name = "Game/Common/Procedure/ThreadSingle"
+complete = true
+functions = ["0x1402a8f50", "0x1402a8fa0", "0x1402a9100", "0x1402a91d0", "0x1402a9230", "0x1402a9270", "0x1402a9370", "0x1402a93d0"]
+
+[[unit]]
 name = "Game/Menu/PhotoShop"
 complete = true
 functions = ["0x1407ae8a0", "0x1407aea20", "0x1407aebc0"]
