@@ -1,9 +1,16 @@
 #pragma once
 // XG::MassPtcl::ParticlePresetBase and the presets MassiveParticlesInterface
-// offers. GUESS: method names, from how the interface uses them. Only the
-// sizes of the presets are known here.
+// offers. A preset is a list of phases: each phase is a callback that drives
+// the ParticleManager every frame and returns nonzero when it is done, so
+// Update moves on to the next phase. An optional start callback sets the
+// emitters up; Start and Restart run it.
+// GUESS: method and member names, from how the interface and the presets'
+// Initialize overrides use them.
 
 #include <xmmintrin.h>
+#include <functional>
+#include <string>
+#include <vector>
 
 namespace XG {
 namespace MassPtcl {
@@ -22,16 +29,86 @@ struct PresetControlParam {
     };
 };
 
-class ParticlePresetBase {
+class ParticlePresetBaseLayoutFixer {
+public:
+    virtual ~ParticlePresetBaseLayoutFixer() {}
+};
+
+// The phase list a preset runs, at ParticlePresetBase+0x08. The presets'
+// Initialize overrides call AddPhase and SetStartFunc on it directly.
+// GUESS: the class name; it is not exported.
+class ParticlePresetSequence {
+public:
+    // Returns nonzero once the phase is finished.
+    typedef std::function<int(ParticleManager*, float)> PhaseFunc;
+    typedef std::function<void(ParticleManager*)> StartFunc;
+
+    // Phase flags.
+    enum {
+        PHASE_CONTINUE = 1,  // run the next phase in the same frame
+        PHASE_RESTART = 2,   // run the start callback when the phase ends
+    };
+
+    struct Phase {
+        Phase(const PhaseFunc& func, int flags) : m_func(func), m_flags(flags) {}
+
+        PhaseFunc m_func;  // 0x00
+        int m_flags;       // 0x40
+    };
+
+    ParticlePresetSequence() : m_index(0) {}
+
+    void AddPhase(PhaseFunc func, int flags);
+    void SetStartFunc(StartFunc func);
+
+    int IsEnd() const { return m_index >= m_phases.size(); }
+
+    void Start(ParticleManager* manager) {
+        if (m_start_func) {
+            m_start_func(manager);
+        }
+    }
+
+    void Restart(ParticleManager* manager) {
+        Start(manager);
+        m_index = 0;
+    }
+
+    void Update(ParticleManager* manager, float elapsed, int repeat) {
+        if (repeat && IsEnd()) {
+            m_index = 0;
+        }
+        while (m_index < m_phases.size()) {
+            Phase& phase = m_phases[m_index];
+            if (!phase.m_func(manager, elapsed)) {
+                return;
+            }
+            ++m_index;
+            if ((phase.m_flags & PHASE_RESTART) && m_start_func) {
+                m_start_func(manager);
+            }
+            if (!(phase.m_flags & PHASE_CONTINUE)) {
+                return;
+            }
+        }
+    }
+
+    std::vector<Phase> m_phases;  // 0x00
+    unsigned int m_index;         // 0x18
+    StartFunc m_start_func;       // 0x20
+};
+
+class ParticlePresetBase : public ParticlePresetBaseLayoutFixer {
 public:
     ParticlePresetBase();
-    virtual ~ParticlePresetBase();
+    virtual ~ParticlePresetBase() {}
     virtual void Initialize();  // [1]
+    virtual void Finalize();    // [2]
 
-    const PresetControlParam& GetControlParam() const;
+    const PresetControlParam& GetControlParam();
     void SetControlParam(const PresetControlParam& param);
-    const char* GetEmissionTypeName() const;
-    const char* GetRenderTypeName() const;
+    const char* GetEmissionTypeName();
+    const char* GetRenderTypeName();
     int IsEnd() const;
     int IsRepeat() const;
     void Start(ParticleManager* manager);
@@ -39,29 +116,109 @@ public:
     void Update(ParticleManager* manager, float elapsed);
 
 protected:
-    unsigned char m_unk08[0xc0];
+    ParticlePresetSequence m_sequence;        // 0x08
+    PresetControlParam m_control_param;       // 0x70
+    std::string m_emission_type_name;         // 0x80
+    std::string m_render_type_name;           // 0xa0
+    int m_repeat;                             // 0xc0
 };
 
-#define XG_MASSPTCL_PRESET(name, size)                       \
-    class name : public ParticlePresetBase {                 \
-    public:                                                  \
-        name();                                              \
-                                                             \
-    private:                                                 \
-        unsigned char m_unkc8[(size) - 0xc8];                \
-    };
+// The presets keep the handle of the emitter they deployed (-1 until then).
+class PresetEmberParticles : public ParticlePresetBase {
+public:
+    PresetEmberParticles();
+    virtual ~PresetEmberParticles() {}
+    virtual void Initialize();
 
-XG_MASSPTCL_PRESET(PresetEmberParticles, 0xe0)
-XG_MASSPTCL_PRESET(PresetWelding, 0xe0)
-XG_MASSPTCL_PRESET(PresetFriction, 0xe0)
-XG_MASSPTCL_PRESET(PresetSnowfall, 0xe0)
-XG_MASSPTCL_PRESET(PresetConfettiFall, 0xe0)
-XG_MASSPTCL_PRESET(PresetGrassFlow, 0x110)
-XG_MASSPTCL_PRESET(PresetExplosion, 0xe0)
-XG_MASSPTCL_PRESET(PresetEnergyEmission, 0xe0)
-XG_MASSPTCL_PRESET(PresetFireball, 0xe0)
+private:
+    unsigned __int64 m_emitter;  // 0xd0
+};
 
-#undef XG_MASSPTCL_PRESET
+class PresetWelding : public ParticlePresetBase {
+public:
+    PresetWelding();
+    virtual ~PresetWelding() {}
+    virtual void Initialize();
+
+private:
+    float m_angle;               // 0xd0
+    unsigned __int64 m_emitter;  // 0xd8
+};
+
+class PresetFriction : public ParticlePresetBase {
+public:
+    PresetFriction();
+    virtual ~PresetFriction() {}
+    virtual void Initialize();
+
+private:
+    float m_angle;               // 0xd0
+    unsigned __int64 m_emitter;  // 0xd8
+};
+
+class PresetSnowfall : public ParticlePresetBase {
+public:
+    PresetSnowfall();
+    virtual ~PresetSnowfall() {}
+    virtual void Initialize();
+
+private:
+    unsigned __int64 m_emitter;  // 0xd0
+};
+
+class PresetConfettiFall : public ParticlePresetBase {
+public:
+    PresetConfettiFall();
+    virtual ~PresetConfettiFall() {}
+    virtual void Initialize();
+
+private:
+    unsigned __int64 m_emitter;  // 0xd0
+};
+
+class PresetGrassFlow : public ParticlePresetBase {
+public:
+    PresetGrassFlow();
+    virtual ~PresetGrassFlow() {}
+    virtual void Initialize();
+
+private:
+    unsigned __int64 m_emitter;      // 0xd0
+    unsigned char m_unkd8[0x110 - 0xd8];
+};
+
+class PresetExplosion : public ParticlePresetBase {
+public:
+    PresetExplosion();
+    virtual ~PresetExplosion() {}
+    virtual void Initialize();
+
+private:
+    float m_angle;               // 0xd0
+    unsigned __int64 m_emitter;  // 0xd8
+};
+
+class PresetEnergyEmission : public ParticlePresetBase {
+public:
+    PresetEnergyEmission();
+    virtual ~PresetEnergyEmission() {}
+    virtual void Initialize();
+
+private:
+    float m_angle;               // 0xd0
+    unsigned __int64 m_emitter;  // 0xd8
+};
+
+class PresetFireball : public ParticlePresetBase {
+public:
+    PresetFireball();
+    virtual ~PresetFireball() {}
+    virtual void Initialize();
+
+private:
+    float m_angle;               // 0xd0
+    unsigned __int64 m_emitter;  // 0xd8
+};
 
 }  // namespace MassPtcl
 }  // namespace XG
