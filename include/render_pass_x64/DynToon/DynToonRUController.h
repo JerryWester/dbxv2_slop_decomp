@@ -119,10 +119,15 @@ protected:
     TRUColorCustomizeMethod m_method;       // 0x18
 };
 
+// Inline in render_pass's own build (its callers inline them and the class
+// export emits them next to the other header-inline exports), but DBXV2
+// calls the members below through their __imp_ entries, so clients see plain
+// imported declarations. GetTRUType, GetClusterNum, GetTexture,
+// GetColorCustomizer and the constructor have no DBXV2 import and stay inline.
 class RENDERPASS_API DynToonRUController {
 public:
     DynToonRUController() : m_tru(nullptr), m_color_customizer(nullptr) {}
-    virtual ~DynToonRUController() { DetachTRU(); }
+    virtual ~DynToonRUController();
 
     void attachTRUDytc(DynToonRenderingUnitDytc* tru, DynToonContainer* container);
     void attachTRUEmtc(DynToonRenderingUnitEmtc* tru, Eva::EmTextureContainer* container);
@@ -130,53 +135,29 @@ public:
     int IsTRUAttached() const;
     void DetachTRU();
 
-    int IsPrepared() const { return IsTRUAttached() && m_tru->IsPrepared(); }
+    int IsPrepared() const;
     TRUType GetTRUType() const {
         if (IsTRUAttached()) return m_tru->GetTRUType();
         return TRU_TYPE_NONE;
     }
-    void SetMainCluster(int cluster) {
-        if (IsTRUAttached()) m_tru->SetMainCluster(cluster);
-    }
-    void SetBlendCluster(int cluster) {
-        if (IsTRUAttached()) m_tru->SetBlendCluster(cluster);
-    }
-    void SetBlendRatio(float ratio) {
-        if (IsTRUAttached()) m_tru->SetBlendRatio(ratio);
-    }
+    void SetMainCluster(int cluster);
+    void SetBlendCluster(int cluster);
+    void SetBlendRatio(float ratio);
     int GetClusterNum() const {
         if (IsTRUAttached()) return m_tru->GetClusterNum();
         return 0;
     }
-    int IsExsistCluster(int cluster) {
-        if (IsTRUAttached()) return m_tru->IsExsistCluster(cluster);
-        return 0;
-    }
-    int GetMainCluster() {
-        if (IsTRUAttached()) return m_tru->GetMainCluster();
-        return -1;
-    }
-    int GetBlendCluster() {
-        if (IsTRUAttached()) return m_tru->GetBlendCluster();
-        return -1;
-    }
-    float GetBlendRatio() const {
-        if (IsTRUAttached()) return m_tru->GetBlendRatio();
-        return 0.0f;
-    }
-    void SetTexture(Eva::EmDrawContext* context, unsigned int slot) const {
-        if (IsTRUAttached()) m_tru->SetTexture(context, slot);
-    }
-    void SetTexture(Eva::EmDrawContext* context) const {
-        if (IsTRUAttached()) m_tru->SetTexture(context);
-    }
+    int IsExsistCluster(int cluster);
+    int GetMainCluster();
+    int GetBlendCluster();
+    float GetBlendRatio() const;
+    void SetTexture(Eva::EmDrawContext* context, unsigned int slot) const;
+    void SetTexture(Eva::EmDrawContext* context) const;
     unsigned int GetTexture() {
         if (IsTRUAttached()) return m_tru->GetTexture();
         return 0xffffffff;
     }
-    void SetShaderParameter(Eva::EmDrawContext* context, unsigned int slot) const {
-        if (IsTRUAttached()) m_tru->SetShaderParameter(context, slot);
-    }
+    void SetShaderParameter(Eva::EmDrawContext* context, unsigned int slot) const;
     TRUColorCustomizer* GetColorCustomizer() const { return m_color_customizer; }
 
     void setUnchangeSamplerStateOption(int option);
@@ -185,6 +166,56 @@ private:
     IDynToonRenderingUnit* m_tru;               // 0x08
     TRUColorCustomizer* m_color_customizer;     // 0x10 the same unit, as its colour customizer
 };
+
+#ifdef RENDERPASS_EXPORTS
+inline DynToonRUController::~DynToonRUController() { DetachTRU(); }
+
+inline int DynToonRUController::IsPrepared() const { return IsTRUAttached() && m_tru->IsPrepared(); }
+
+inline void DynToonRUController::SetMainCluster(int cluster) {
+    if (IsTRUAttached()) m_tru->SetMainCluster(cluster);
+}
+
+inline void DynToonRUController::SetBlendCluster(int cluster) {
+    if (IsTRUAttached()) m_tru->SetBlendCluster(cluster);
+}
+
+inline void DynToonRUController::SetBlendRatio(float ratio) {
+    if (IsTRUAttached()) m_tru->SetBlendRatio(ratio);
+}
+
+inline int DynToonRUController::IsExsistCluster(int cluster) {
+    if (IsTRUAttached()) return m_tru->IsExsistCluster(cluster);
+    return 0;
+}
+
+inline int DynToonRUController::GetMainCluster() {
+    if (IsTRUAttached()) return m_tru->GetMainCluster();
+    return -1;
+}
+
+inline int DynToonRUController::GetBlendCluster() {
+    if (IsTRUAttached()) return m_tru->GetBlendCluster();
+    return -1;
+}
+
+inline float DynToonRUController::GetBlendRatio() const {
+    if (IsTRUAttached()) return m_tru->GetBlendRatio();
+    return 0.0f;
+}
+
+inline void DynToonRUController::SetTexture(Eva::EmDrawContext* context, unsigned int slot) const {
+    if (IsTRUAttached()) m_tru->SetTexture(context, slot);
+}
+
+inline void DynToonRUController::SetTexture(Eva::EmDrawContext* context) const {
+    if (IsTRUAttached()) m_tru->SetTexture(context);
+}
+
+inline void DynToonRUController::SetShaderParameter(Eva::EmDrawContext* context, unsigned int slot) const {
+    if (IsTRUAttached()) m_tru->SetShaderParameter(context, slot);
+}
+#endif
 
 // Draws a texture source of a rendering unit (the shader texture slot it
 // binds). The concrete setters live with the rendering units.

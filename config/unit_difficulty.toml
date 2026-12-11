@@ -629,6 +629,15 @@ discoveries = ["Fetching the name-map singleton before building query arguments 
 
 [[unit]]
 module = "render_pass_x64"
+name = "DynToon/DynToonRUController"
+band = 3
+reason = "Issue #683: shared declaration prerequisite for DBXV2 Game/Common/Chara vf39-vf43 (#668), not a matching sweep. Unit matching is unchanged at 59/63; only the client-visible declarations of existing listed members changed."
+elapsed_hours = 0.5
+iterations = 2
+discoveries = ["Claim #683. DBXV2 imports 13 DynToonRUController members (symbols.txt __imp_ entries at 0x140f5b8d8-0x140f5b980): SetMainCluster, SetBlendCluster, SetBlendRatio, IsExsistCluster, GetMainCluster, GetBlendCluster, GetBlendRatio, IsPrepared, DetachTRU, the destructor, both SetTexture overloads and SetShaderParameter, plus the vftable. It does not import the constructor (DBXV2 inlines it through the imported vftable), GetTRUType, GetClusterNum, GetTexture or GetColorCustomizer.", "The render_pass build defines these members inline in the header. Their exported bodies (0x18001b690, 0x18001e050-0x180020900) sit with the other header-inline COMDAT exports, such as the constructors and DynToonPropertyBundle accessors, not with the .cpp-defined DetachTRU and IsTRUAttached at 0x1800565b0/0x1800575a0. No render_pass target function references any of the setters: the DynToonUtil, LightingInterface and SceneDynToonLightManager callers call IsTRUAttached and the unit's virtual slot directly. DynToonPropertyBundle's destructor calls DetachTRU rather than the controller destructor. So render_pass inlines them internally.", "The header now declares the 12 imported inline members (destructor, IsPrepared and the 10 accessors listed above, apart from DetachTRU, which is already out of line) without bodies in the class. It defines them inline after the class under #ifdef RENDERPASS_EXPORTS, following the xgcore DrawPrimitiveDirect pattern from #242. A cl141 probe built with the DBXV2 flags now emits __imp_ calls for SetMainCluster/SetBlendCluster/SetBlendRatio/IsPrepared/GetMainCluster/IsExsistCluster.", "Rebuilt all 21 dependent objects (13 render_pass, 8 DBXV2). A per-function baseline of all 5202 target/base function pairs in every module (4179 exact) is unchanged afterwards: no exact match was lost or gained, and no base function's bytes or relocation identities changed."]
+
+[[unit]]
+module = "render_pass_x64"
 name = "DynToon/DynToonRenderingUnitDytc"
 band = 3
 reason = "Issue #205: ready queue rank 1, effort 7.55, medium confidence. Separating sampler lookup and handle capture exactly matches the 99-byte canvas texture setter, preserving all 36 previous matches. Three cluster/initialization functions remain unmatched."
