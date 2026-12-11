@@ -13368,7 +13368,7 @@
 0x1402a8ea0 0x31 sub_1402a8ea0 kind=leaf
 0x1402a8ee0 0x1b sub_1402a8ee0 kind=leaf
 0x1402a8f00 0x27 sub_1402a8f00 kind=leaf
-0x1402a8f30 0x1f sub_1402a8f30 kind=leaf
+0x1402a8f30 0x1f ??0SingleBase@Procedure@Common@Game@XG@@QEAA@XZ kind=leaf  # medium; called by PartnerCustomizeStatus ctor (#596)
 0x1402a8f50 0x39 sub_1402a8f50 kind=func
 0x1402a8f90 0xb ??1SingleBase@Procedure@Common@Game@XG@@UEAA@XZ kind=leaf  # RTTI vtable 0x140f9f600; #449
 0x1402a8fa0 0x81 XG::Game::Common::Procedure::ThreadSingle::ThreadSingle_ctor_or_dtor_1 kind=func  # guess
@@ -13376,7 +13376,7 @@
 0x1402a90c0 0x31 ??_GSingleBase@Procedure@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1402a9100 0xa1 ??_GThreadSingle@Procedure@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1402a91b0 0x8 XG::Game::Quest::QuestInfomationWindow::vf01 kind=leaf  # guess
-0x1402a91c0 0x8 sub_1402a91c0 kind=leaf
+0x1402a91c0 0x8 ?RestartTimer@SingleBase@Procedure@Common@Game@XG@@IEAAXXZ kind=leaf  # guess name; sets +0x20 (#596)
 0x1402a91d0 0xf sub_1402a91d0 kind=func
 0x1402a91df 0x2f frag_1402a91df kind=frag
 0x1402a920e 0x1b frag_1402a920e kind=frag
@@ -28948,7 +28948,7 @@
 0x1406511f0 0x2c sub_1406511f0 kind=func
 0x14065121c 0x38a frag_14065121c kind=frag
 0x1406515a6 0x17 frag_1406515a6 kind=frag
-0x1406515c0 0x1a1 XG::Game::Menu::PartnerCustomizeStatus::PartnerCustomizeStatus_ctor_or_dtor_1 kind=func  # guess
+0x1406515c0 0x1a1 ??0PartnerCustomizeStatus@Menu@Game@XG@@QEAA@HPEAXH@Z kind=func  # medium
 0x140651780 0x1c7 ??1PartnerCustomizeStatus@Menu@Game@XG@@UEAA@XZ kind=func  # medium
 0x140651948 0xc ??_EPartnerCustomizeStatus@Menu@Game@XG@@WBPA@EAAPEAXI@Z kind=leaf  # secondary deleting adjustor; #460
 0x140651960 0x46 ??_G?$Single@VPartnerCustomizeStatus@Menu@Game@XG@@@Procedure@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium

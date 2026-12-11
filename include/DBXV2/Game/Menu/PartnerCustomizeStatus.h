@@ -16,9 +16,14 @@ class PartnerCustomizeStatus
     : public OggyBaseSe,
       public Common::Procedure::Single<PartnerCustomizeStatus> {
 public:
+    PartnerCustomizeStatus(int value, void* borrowed, int option);
     ~PartnerCustomizeStatus() override;
     void vf09(float elapsed) override;
 private:
+    // GUESS: name. Initial procedure state; its body is the shared empty
+    // function (identical-code-folded with Lobby::ICharaState::vf04).
+    void StateIdle();
+
     PartnerCustomizeStatusOwned* m_child238;
     PartnerCustomizeStatusOwned* m_child240;
     PartnerCustomizeStatusOwned* m_child248;

@@ -495,7 +495,7 @@ functions = ["0x1404ff840", "0x1404ffa40", "0x1404ffa80", "0x1404ffaa0", "0x1404
 [[unit]]
 name = "Game/Menu/PartnerCustomizeStatus"
 complete = true
-functions = ["0x140651780", "0x1406519b0", "0x140651960", "0x140651948"]
+functions = ["0x1406515c0", "0x140651780", "0x1406519b0", "0x140651960", "0x140651948"]
 
 [[unit]]
 name = "Game/Menu/LobbyMenu"
