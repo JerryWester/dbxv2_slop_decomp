@@ -20,9 +20,9 @@ CRT are not counted). Regenerate with `python tools/progress.py --write` after
 <!-- progress:begin -->
 | Module | Functions matched | % functions | % code bytes |
 |---|---:|---:|---:|
-| `DBXV2` | 542 / 32766 | 1.65% | 0.90% |
-| `render_pass_x64` | 1077 / 2102 | 51.24% | 24.92% |
-| `xgcore` | 1881 / 5108 | 36.82% | 10.66% |
+| `DBXV2` | 561 / 32769 | 1.71% | 0.93% |
+| `render_pass_x64` | 1089 / 2102 | 51.81% | 25.45% |
+| `xgcore` | 1882 / 5108 | 36.84% | 10.77% |
 <!-- progress:end -->
 
 ## Setup
