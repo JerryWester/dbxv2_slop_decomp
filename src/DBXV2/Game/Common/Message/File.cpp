@@ -164,6 +164,87 @@ unsigned int MsgData::FindEntryW(const wchar_t* name) const {
     return 0xffffffffu;
 }
 
+void File::Finalize() {
+    m_data = nullptr;
+}
+
+unsigned int File::GetCount() const {
+    return m_data->count;
+}
+
+unsigned int File::GetTextCount(unsigned int index) const {
+    return getTextTable(m_data)[index].count;
+}
+
+unsigned int File::GetTextUnk0c(unsigned int index, unsigned int sub_index) const {
+    const char* base = reinterpret_cast<const char*>(m_data);
+    const MsgTextList* lists = getTextTable(m_data);
+    const MsgTextEntry* entries = reinterpret_cast<const MsgTextEntry*>(base + lists[index].offset);
+    return entries[sub_index].unk0c;
+}
+
+unsigned int File::GetTextUnk0cA(const char* name, unsigned int sub_index) const {
+    unsigned int idx = m_data->FindEntryA(name);
+    if (idx >= m_data->count) {
+        return 0;
+    }
+    const char* base = reinterpret_cast<const char*>(m_data);
+    const MsgTextList* lists = getTextTable(m_data);
+    const MsgTextEntry* entries = reinterpret_cast<const MsgTextEntry*>(base + lists[idx].offset);
+    return entries[sub_index].unk0c;
+}
+
+const void* File::GetText(unsigned int index, unsigned int sub_index) const {
+    const char* base = reinterpret_cast<const char*>(m_data);
+    const MsgTextList* lists = getTextTable(m_data);
+    const MsgTextEntry* entries = reinterpret_cast<const MsgTextEntry*>(base + lists[index].offset);
+    return base + entries[sub_index].offset;
+}
+
+const char* File::ResolveTextA(const char* name, unsigned int sub_index) const {
+    std::string s(name);
+    const char* result = reinterpret_cast<const char*>(OverrideMgr::GetInstance()->Find(std::wstring(s.begin(), s.end()).c_str()));
+    if (!result) {
+        unsigned int idx = m_data->FindEntryA(name);
+        if (idx >= m_data->count) {
+            return nullptr;
+        }
+        const char* base = reinterpret_cast<const char*>(m_data);
+        const MsgTextList* lists = getTextTable(m_data);
+        const MsgTextEntry* entries = reinterpret_cast<const MsgTextEntry*>(base + lists[idx].offset);
+        result = base + entries[sub_index].offset;
+    }
+    return result;
+}
+
+const wchar_t* File::ResolveTextW(const wchar_t* name, unsigned int sub_index) const {
+    const wchar_t* result = OverrideMgr::GetInstance()->Find(name);
+    if (result) {
+        return result;
+    }
+    unsigned int idx = m_data->FindEntryW(name);
+    if (idx >= m_data->count) {
+        return name;
+    }
+    const char* base = reinterpret_cast<const char*>(m_data);
+    const MsgTextList* lists = getTextTable(m_data);
+    const MsgTextEntry* entries = reinterpret_cast<const MsgTextEntry*>(base + lists[idx].offset);
+    return reinterpret_cast<const wchar_t*>(base + entries[sub_index].offset);
+}
+
+int File::Load(const void* data) {
+    m_data = static_cast<const MsgData*>(data);
+    return 1;
+}
+
+unsigned int File::FindEntryA(const char* name) const {
+    return m_data->FindEntryA(name);
+}
+
+unsigned int File::FindEntryW(const wchar_t* name) const {
+    return m_data->FindEntryW(name);
+}
+
 }  // namespace Message
 }  // namespace Common
 }  // namespace Game
