@@ -3424,7 +3424,7 @@
 0x1400c76d9 0x15 frag_1400c76d9 kind=frag
 0x1400c76f0 0x42 ?vf48@Mob@Battle@Game@XG@@UEAAXPEAX@Z kind=func  # medium
 0x1400c7740 0x42 ?vf47@Mob@Battle@Game@XG@@UEAAXPEAX@Z kind=func  # medium
-0x1400c7790 0x161 XG::Game::Battle::Mob::vf50 kind=func  # guess
+0x1400c7790 0x161 ?vf50@Mob@Battle@Game@XG@@UEAAXPEAVEmDrawContext@Eva@4@@Z kind=func  # guess
 0x1400c77ea 0xc6 frag_1400c77ea kind=frag
 0x1400c78b0 0x41 frag_1400c78b0 kind=frag
 0x1400c7900 0x75 ?vf46@Mob@Battle@Game@XG@@UEAAXPEAX@Z kind=func  # medium
@@ -3498,7 +3498,7 @@
 0x1400c8bb0 0x7 sub_1400c8bb0 kind=leaf
 0x1400c8bc0 0x15 sub_1400c8bc0 kind=leaf
 0x1400c8be0 0x9 sub_1400c8be0 kind=leaf
-0x1400c8bf0 0x1cc XG::Game::Battle::Mob::vf74 kind=func  # guess
+0x1400c8bf0 0x1cc ?vf74@Mob@Battle@Game@XG@@UEAAHPEBXHHH@Z kind=func  # guess
 0x1400c8dc0 0x2e4 XG::Game::Battle::Mob::vf77 kind=func  # guess
 0x1400c90b0 0x7 sub_1400c90b0 kind=leaf
 0x1400c90c0 0x7 sub_1400c90c0 kind=leaf
@@ -3531,7 +3531,7 @@
 0x1400c97e0 0xeb sub_1400c97e0 kind=leaf
 0x1400c98d0 0x7 sub_1400c98d0 kind=leaf
 0x1400c98e0 0x30 sub_1400c98e0 kind=leaf
-0x1400c9910 0x100 XG::Game::Battle::Mob::vf79 kind=func  # guess
+0x1400c9910 0x100 ?vf79@Mob@Battle@Game@XG@@UEAAHM@Z kind=func  # guess
 0x1400c9936 0x2b frag_1400c9936 kind=frag
 0x1400c9961 0x9f frag_1400c9961 kind=frag
 0x1400c9a00 0x10 frag_1400c9a00 kind=frag
@@ -3573,7 +3573,7 @@
 0x1400cfb70 0x13 sub_1400cfb70 kind=func
 0x1400cfb83 0x37 frag_1400cfb83 kind=frag
 0x1400cfbba 0x13 frag_1400cfbba kind=frag
-0x1400cfbd0 0x1e9 XG::Game::Battle::Mob::vf43 kind=func  # guess
+0x1400cfbd0 0x1e9 ?vf43@Mob@Battle@Game@XG@@UEAAHH@Z kind=func  # guess
 0x1400cfdc0 0xb7 sub_1400cfdc0 kind=func
 0x1400cfeb0 0x3b sub_1400cfeb0 kind=leaf
 0x1400cfef0 0x38 sub_1400cfef0 kind=leaf
@@ -3704,7 +3704,7 @@
 0x1400d5790 0x5a sub_1400d5790 kind=func
 0x1400d57f0 0x19 sub_1400d57f0 kind=leaf
 0x1400d5810 0x2f4 XG::Game::Battle::Mob::vf19 kind=func  # guess
-0x1400d5b10 0x176 XG::Game::Battle::Mob::vf03 kind=func  # guess
+0x1400d5b10 0x176 ?vf03@Mob@Battle@Game@XG@@UEAAXPEAV1234@@Z kind=func  # guess
 0x1400d5b23 0xa3 frag_1400d5b23 kind=frag
 0x1400d5bc6 0x52 frag_1400d5bc6 kind=frag
 0x1400d5c18 0x6d frag_1400d5c18 kind=frag
@@ -3714,9 +3714,9 @@
 0x1400d5f40 0x224 XG::Game::Battle::Mob::vf21 kind=func  # guess
 0x1400d6170 0x202 XG::Game::Battle::Mob::vf20 kind=func  # guess
 0x1400d6380 0x2a sub_1400d6380 kind=func
-0x1400d63b0 0x1e3 XG::Game::Battle::Mob::vf23 kind=func  # guess
+0x1400d63b0 0x1e3 ?vf23@Mob@Battle@Game@XG@@UEAAXXZ kind=func  # guess
 0x1400d65a0 0x3d2 XG::Game::Battle::Mob::vf22 kind=func  # guess
-0x1400d6980 0x323 XG::Game::Battle::Mob::vf24 kind=func  # guess
+0x1400d6980 0x323 ?vf24@Mob@Battle@Game@XG@@UEAAXXZ kind=func  # guess
 0x1400d69a7 0x1c frag_1400d69a7 kind=frag
 0x1400d69c3 0x33 frag_1400d69c3 kind=frag
 0x1400d69f6 0x28c frag_1400d69f6 kind=frag

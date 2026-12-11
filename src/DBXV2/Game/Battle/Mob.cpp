@@ -1,4 +1,6 @@
 #include "Game/Battle/Mob.h"
+#include "Game/Common/GameRenderPass.h"
+#include "Game/Common/PortraitManager.h"
 #include "Game/Common/System/RenderSettings.h"
 #include <vector>
 
@@ -7,8 +9,15 @@ namespace Game {
 namespace Battle {
 
 
+class Mob;
 struct MobModeGate {
-    int IsBlocked();  // sub_1400b9180
+    int IsBlocked();                    // sub_1400b9180
+    float Func0B9160();                 // sub_1400b9160
+    int Func0B9260(int arg);            // sub_1400b9260
+    int Func0B9230();                   // sub_1400b9230
+    void* Func0B90A0(unsigned int screen);  // sub_1400b90a0
+    int Func0B9400();                   // sub_1400b9400
+    Mob* GetScreenMob(unsigned int screen);  // sub_1400b9120 (GUESS: name)
 };
 }  // namespace Battle
 }  // namespace Game
@@ -26,6 +35,53 @@ struct MobGlobalRateHolder {
     const MobGlobalRates* Get();  // sub_1402f5220 (GUESS: name)
 };
 extern MobGlobalRateHolder* g_mob_rate_holder;  // dat_141568320
+
+// Battle system at dat_1415681c0; only the fields used by Mob are named.
+struct MobBattlePlayer {
+    unsigned char m_pad000[0x194];
+    int m_chara194;  // +0x194; 0x340 disables the vf79 damage boost
+    unsigned char m_pad198[0x58];
+};
+struct MobBattleObj4A80 {
+    int Func182870();  // sub_140182870
+};
+struct MobBattleSys {
+    // Per-player records (0x1f0 bytes each), indexed by Mob::m_index44.
+    MobBattlePlayer* GetPlayer(unsigned int index) {
+        return reinterpret_cast<MobBattlePlayer*>(this) + index;
+    }
+    void Unlink(int index1, int index2);  // sub_140153970 (GUESS: name)
+    unsigned char m_pad0000[0x4a80];
+    MobBattleObj4A80* m_obj4a80;  // +0x4a80
+};
+extern MobBattleSys* g_mob_battle_sys;  // dat_1415681c0
+extern XG::Game::Battle::MobRelation g_mob_default_relation;  // dat_141487b38
+
+struct MobVfxSystem {
+    void Func963930(XG::Game::Vfx::IVfxOwner* owner, unsigned int mask, int arg3);  // sub_140963930 (mask is a bit set)
+};
+extern MobVfxSystem* g_mob_vfx_system;  // dat_141568368
+void MobSetValueInRange(int first, int last, int value);  // sub_1403641e0 (GUESS: name)
+
+// State predicates shared with other battle code (GUESS: names).
+int MobIsAwokenState(const XG::Game::Battle::Mob* mob);  // sub_140121020 (+0x15c0 is 0x12/0x33)
+int MobStateFunc120B90(int state);                       // sub_140120b90
+int MobStateFunc120BB0(int state);                       // sub_140120bb0
+
+// States 0x27..0x2d other than 0x29 (GUESS). The separate early returns keep
+// the two bounds unfused (a single && chain becomes one range check).
+inline int MobIsState27To2D(int state) {
+    if (state == 0x29 || state <= 0x26) {
+        return 0;
+    }
+    return state < 0x2e;
+}
+
+// Stack object built by vf74 with 0x80 before each query (GUESS: name).
+struct MobRangeQuery {
+    int Check(XG::Game::Battle::Mob* mob, const void* pos);  // sub_14011fb50; null pos uses mob +0x1d70
+    int m_mask;
+};
 
 class MobEventCast {
 public:
@@ -341,6 +397,346 @@ float Mob::vf29() {
         value *= g_mob_rate_holder->Get()->m_rateac;
     }
     return value * m_sub2328.m_scale24;
+}
+
+// [79] 0x1400c9910
+int Mob::vf79(float damage) {
+    switch (GetBattleMode()) {
+    case 2:
+    case 3:
+        return 1;
+    }
+    if (IsGuarded()) {
+        return 1;
+    }
+    if (!(damage > 0.0f)) {
+        damage = 0.0f;
+    }
+    if ((m_flags58 & 0x40) != 0 && g_mob_battle_sys != nullptr &&
+        g_mob_battle_sys->GetPlayer(m_index44)->m_chara194 != 0x340) {
+        damage *= 1.25f;
+    }
+    if (m_sub1fd0.m_track300 == 1) {
+        m_sub1fd0.m_damage304 += damage;
+    }
+    m_stats0b0.m_hp0bc -= damage;
+    if (!(m_stats0b0.m_hp0bc >= 0.0f)) {
+        m_stats0b0.m_hp0bc = 0.0f;
+    }
+    return 1;
+}
+
+// [03] 0x1400d5b10: drop every reference to |mob| (GUESS: called when a mob leaves).
+void Mob::vf03(Mob* mob) {
+    if (mob == nullptr) {
+        return;
+    }
+    if (mob == this) {
+        m_list6678.Clear();
+        if (m_bad_status.m_obj210 != nullptr) {
+            m_bad_status.m_obj210->Reset();
+        }
+        m_sub6430.m_flag164 = 0;
+    }
+    if (m_link1e20[0] == mob) {
+        m_link1e20[0] = nullptr;
+    }
+    if (m_link1e20[1] == mob) {
+        m_link1e20[1] = nullptr;
+    }
+    if (m_link1e20[2] == mob) {
+        m_link1e20[2] = nullptr;
+    }
+    for (MobLink* link = m_sub1d40.m_begin; link != m_sub1d40.m_end; ++link) {
+        if (link->m_mob == mob) {
+            link->m_id = -1;
+            link->m_mob = nullptr;
+        }
+    }
+    int index = mob->m_index44;
+    if (static_cast<unsigned int>(index) <= 13) {
+        m_arr2358[index].Forget(mob);
+        m_arr2518[index].Forget(mob);
+        m_count26d8[index] = 0;
+        m_count1e54[index] = 0;
+    }
+    m_sub1fd0.Forget(mob);
+    MobRelation* relation = m_bad_status.m_relation1e8;
+    if (relation == nullptr) {
+        relation = &g_mob_default_relation;
+    }
+    relation->Forget(this, mob);
+    m_sub_a10.Forget(mob);
+    m_sub_b10.Forget(mob);
+    m_sub11d0.Forget(static_cast<unsigned short>(mob->m_index44));
+}
+
+// [23] 0x1400d63b0 (GUESS: reset to the initial battle state)
+void Mob::vf23() {
+    int id;
+    if (vf62()) {
+        id = 0xf;
+    } else {
+        id = 1;
+    }
+    Func0C4570(id);
+    m_obj9d8->Func17440();
+    m_obj9d8->Func17480();
+    m_obj9d8->Func17710();
+    m_obj9d8->Func17540();
+    m_obj9d8->Func176C0();
+    m_obj9d8->Func17610();
+    m_obj9d8->Func17380();
+    MobSetValueInRange(0x24, 0xaf, 10);
+    m_flags78 &= ~0x300u;
+    if (m_owned4e0 != nullptr) {
+        m_flags78 &= ~1u;
+        m_owned4e0->Deactivate();
+    }
+    g_mob_vfx_system->Func963930(&m_vfx9e0, 0xffffffff, -1);
+    if ((m_stats0b0.m_flags00 & 0x10) != 0 || m_vfx9e0.m_obj20->m_value0c >= 0) {
+        m_vfx9e0.m_obj20->Func102950();
+        m_vfx9e0.m_obj20->Func102810();
+    }
+    m_value1cec = 0;
+    m_sub1cf0.Reset();
+    m_sub1d04.Reset();
+    if (m_sub1fd0.m_slot_count2e8 != 0) {
+        for (MobSub1FD0::Slot& slot : m_sub1fd0.m_slots240) {
+            slot.m_lo = 0;
+            slot.m_hi = 0;
+            slot.m_id = -1;
+        }
+        m_sub1fd0.m_slot_count2e8 = 0;
+        m_sub1fd0.m_id2ec = -1;
+    }
+    m_sub1fd0.m_value230 = 0;
+    m_sub1fd0.m_id234 = -1;
+    m_sub1fd0.m_ptr238 = nullptr;
+    m_sub1fd0.Func10F740();
+    m_flags64 &= ~3u;
+    m_sub1fd0.m_id2f0 = -1;
+    m_sub1fd0.m_value2f4 = 0;
+    m_sub1fd0.m_value308 = 0;
+    m_sub1fd0.m_id30c = -1;
+    m_state4e8->Func1F63B0();
+    if (m_bad_status.m_obj208 != nullptr) {
+        m_bad_status.m_obj208->Func2A08C0();
+    }
+    if (m_bad_status.m_obj210 != nullptr) {
+        m_bad_status.m_obj210->Reset();
+    }
+}
+
+// [74] 0x1400c8bf0
+int Mob::vf74(const void* pos, int frame, int arg3, int arg4) {
+    if (vf77(-1) == 13) {
+        return 5;
+    }
+    if (frame == 0) {
+        if ((vf77(frame - 1) == 5 || vf77(frame - 1) == 0x15) && arg3 == 0) {
+            return 5;
+        }
+    }
+    switch (m_sub11d0.m_state3f0) {
+    case 9:
+    case 11:
+    case 12:
+    case 21:
+        if (arg4 == 0) {
+            MobRangeQuery query = {0x80};
+            if (query.Check(this, pos)) {
+                return 3;
+            }
+        }
+        return 5;
+    case 14:
+        return 4;
+    case 15:
+        return 9;
+    }
+    if (MobIsAwokenState(this)) {
+        MobRangeQuery query = {0x80};
+        if (query.Check(this, pos)) {
+            return 7;
+        }
+        return 1;
+    }
+    if (MobStateFunc120B90(m_sub11d0.m_state3f0)) {
+        return 6;
+    }
+    int state = m_sub11d0.m_state3f0;
+    if (MobIsState27To2D(state)) {
+        return 6;
+    }
+    if (MobStateFunc120BB0(state)) {
+        if (m_kind1d94 == 6 || m_kind1d94 == 0x15) {
+            return 8;
+        }
+        return 2;
+    }
+    MobRangeQuery query = {0x80};
+    if (query.Check(this, pos)) {
+        return 3;
+    }
+    return 0;
+}
+
+// [50] 0x1400c7790: render the pending portraits (GUESS: purpose).
+void Mob::vf50(Eva::EmDrawContext* context) {
+    int was_drawn = m_portrait_drawn9d4;
+    m_portrait_drawn9d4 = 0;
+    int all_rendered = 1;
+    Common::PortraitManager* manager = Common::PortraitManager::GetInstancePtr();
+    if (manager != nullptr && manager->IsInitialized()) {
+        for (int i = 0; i < 4; ++i) {
+            unsigned int ids[3] = {m_portrait9a4[i], m_portrait9b4[i], m_portrait9c4[i]};
+            for (unsigned int id : ids) {
+                if (id != Common::PortraitManager::PORTRAIT_UNIT_HANDLE_INVALID &&
+                    !manager->IsPortraitRendered(id)) {
+                    all_rendered = 0;
+                    if (manager->RenderPortrait(context, id)) {
+                        m_portrait_drawn9d4 = 1;
+                        manager->ClearPortraitRendering(id);
+                    }
+                }
+            }
+        }
+        if (all_rendered != 1) {
+            return;
+        }
+    }
+    if (was_drawn == 1 && m_portrait_drawn9d4 == 0) {
+        m_body4d8->Func146(0.0f, 1);
+    }
+}
+
+// [43] 0x1400cfbd0: whether the body may be updated/drawn now (GUESS: purpose).
+int Mob::vf43(int check_view) {
+    MobBody* body = m_body4d8;
+    if (body == nullptr) {
+        return 0;
+    }
+    unsigned int flags = m_flags74;
+    if ((flags & 0x1) != 0) {
+        return 0;
+    }
+    if ((flags & 0x4) != 0) {
+        return 0;
+    }
+    if ((flags & 0x10) != 0) {
+        return 0;
+    }
+    if ((flags & 0x20) != 0) {
+        return 0;
+    }
+    if ((flags & 0x80) != 0) {
+        return 0;
+    }
+    if ((flags & 0x40) != 0) {
+        return 0;
+    }
+    if ((flags & 0x800) != 0) {
+        return 0;
+    }
+    if ((flags & 0x1000) != 0) {
+        return 0;
+    }
+    if ((flags & 0x8) != 0) {
+        return 0;
+    }
+    if ((m_flags68 & 0x1) != 0) {
+        return 0;
+    }
+    if ((flags & 0x2000) != 0) {
+        return 0;
+    }
+    MobModeGate* gate = g_mob_mode_gate;
+    if (m_sub1fd0.m_value334 != 0) {
+        if (!(gate->Func0B9160() >= 0.5f)) {
+            return 0;
+        }
+    } else if (gate->Func0B9260(0) == 0 && gate->Func0B9230() == 1 &&
+               gate->Func0B9160() > 0.5f) {
+        return 0;
+    }
+    if (check_view != 0) {
+        MobBattleObj4A80* obj = g_mob_battle_sys->m_obj4a80;
+        if (Func0C87A0() != 1 && (obj == nullptr || obj->Func182870() == 0)) {
+            unsigned int screen = Common::GameRenderPass::GetInstancePtr()->GetDevidedScreenIndex();
+            if (body->vf108(gate->Func0B90A0(screen), 1.0f, 1, 0)) {
+                return 0;
+            }
+        }
+    }
+    MobModeGate* gate2 = g_mob_mode_gate;
+    if (gate2 == nullptr) {
+        return 0;
+    }
+    if (gate2->Func0B9400() == 0) {
+        return 1;
+    }
+    Common::GameRenderPass* render_pass = Common::GameRenderPass::GetInstancePtr();
+    if (render_pass == nullptr) {
+        return 0;
+    }
+    Mob* mob = gate2->GetScreenMob(render_pass->GetDevidedScreenIndex());
+    if (mob == nullptr) {
+        return 0;
+    }
+    if (mob == this) {
+        return 1;
+    }
+    Mob* target = mob->m_sub1fd0.GetTarget();
+    if (target != this) {
+        return 0;
+    }
+    MobSubB10* sub = &mob->m_sub_b10;
+    if (sub == nullptr) {
+        return 0;
+    }
+    Mob* other = sub->Func107470();
+    if (other == nullptr) {
+        return 0;
+    }
+    if (other->Func0C8770() != 0x1875) {
+        return 0;
+    }
+    return 1;
+}
+
+// [24] 0x1400d6980: unlink a mutual partner pair (GUESS: purpose).
+void Mob::vf24() {
+    MobBattleSys* sys = g_mob_battle_sys;
+    if (sys == nullptr) {
+        return;
+    }
+    if (!m_stats0b0.HasPartner()) {
+        return;
+    }
+    Mob* partner = m_stats0b0.GetPartner();
+    if (partner == nullptr) {
+        return;
+    }
+    if (!partner->m_stats0b0.HasPartner()) {
+        return;
+    }
+    Mob* back = partner->m_stats0b0.GetPartner();
+    if (back == nullptr) {
+        return;
+    }
+    if (m_index44 != back->m_index44) {
+        return;
+    }
+    sys->Unlink(back->m_index44, partner->m_index44);
+    MobStatsB0 back_stats = back->m_stats0b0;
+    MobStatsB0 partner_stats = partner->m_stats0b0;
+    back_stats.m_partner300 = -1;
+    partner_stats.m_partner300 = -1;
+    back->m_stats0b0 = back_stats;
+    partner->m_stats0b0 = partner_stats;
+    back->m_body4d8->Func173(-1);
+    partner->m_body4d8->Func173(-1);
 }
 
 }  // namespace Battle
