@@ -2223,12 +2223,12 @@ scope_reviewed = true
 layout_known = true
 scope_notes = "All 18 contiguous functions of XG::ao::TrophyManager / CTrophyManager (0x14004814c..0x140048b91) reviewed, including split deleting-destructor adjustor thunks 0x14004814c (W7) and 0x140048158 (WGI), chained fragments of procMain/Finalize/Unlock, and std::bitset<60>::_Xran (0x140048b80). CTrophyManager (0x118 bytes) multiply inherits TrophyManager (+0x00, 6-slot vtable 0x140f651f8), CProc<CTrophyManager> (+0x08), and CThread<CTrophyManager> (+0x68), adding m_setup_ok (+0xd0), m_ready (+0xd4), m_context (+0xd8), std::bitset<60> m_pending_trophies (+0xe0), and CMutex m_mutex (+0xe8)."
 scope_functions = ["0x14004814c", "0x140048158", "0x140048170", "0x1400481c0", "0x140048210", "0x140048340", "0x140048380", "0x1400484f0", "0x140048520", "0x140048530", "0x1400485b0", "0x1400485e0", "0x1400486d0", "0x1400487a0", "0x140048820", "0x1400488c0", "0x140048b00", "0x140048b80"]
-class_recovery = "complete"
+class_recovery = "partial"
 recovery_notes = "18/18 listed functions (2475/2475 bytes) match 100% exact with all 108 relocations audited 1-to-1 (all vtables, CProcBase/CThreadBase/CMutex/Account calls, 16 XMM constants for trophy IDs 1..60, std::bitset<60>::_Xran, and platform trophy library helpers)."
 behavior = "Singleton asynchronous trophy manager for XG::ao: initializes trophy context on a worker thread (procSetup -> threadSetup), queues trophy unlock bits 0..59 in a mutex-protected std::bitset<60> via Unlock(int), and drains pending bits one at a time on a worker thread (procMain -> threadUnlock) mapping bit index i to trophy ID i+1."
 elapsed_hours = 0.10
 iterations = 2
-discoveries = ["Claim #543 matched all 18/18 functions (2475/2475 bytes) of DBXV2: ao/TrophyManager on attempt 2 with MSVC v141.", "Confirmed CProc<T>::CProc() calls ResetCount(), ResetTime(), ResetCount() and CProcBase::GetCount() is ICF-folded with CAccount::GetUserId (0x140043140).", "Confirmed CTrophyManager::m_pending_trophies (+0xe0) is std::bitset<60> matching any(), test(), set(), reset(), and _Xran() (0x140048b80) byte-for-byte."]
+discoveries = ["Claim #543 matched all 18/18 functions (2475/2475 bytes) of DBXV2: ao/TrophyManager on attempt 2 with MSVC v141.", "Confirmed CProc<T>::CProc() calls ResetCount(), ResetTime(), ResetCount() and CProcBase::GetCount() is ICF-folded with CAccount::GetUserId (0x140043140).", "Confirmed CTrophyManager::m_pending_trophies (+0xe0) is std::bitset<60> matching any(), test(), set(), reset(), and _Xran() (0x140048b80) byte-for-byte.", "#542 reporting repair: unsupported class_recovery=complete changed to partial. Matching18/18 is separate from class/API review; original layout/matching notes retained and no game-function change."]
 
 [[unit]]
 module = "DBXV2"
