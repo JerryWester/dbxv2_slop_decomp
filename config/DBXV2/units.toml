@@ -296,8 +296,14 @@ functions = ["0x1402e3270", "0x1402e3420"]
 
 [[unit]]
 name = "Game/Common/System/CAccount"
-complete = true
-functions = ["0x1402d61f0", "0x1402d6440"]
+functions = [
+  "0x1402d61f0", "0x1402d6440", "0x1402d6480", "0x1402d65d0",
+  "0x1402d6760", "0x1402d6790", "0x1402d6fd0", "0x1402d7000",
+  "0x1402d7040", "0x1402d70d0", "0x1402d7140", "0x1402d9300",
+  "0x1402d9480", "0x1402d9570", "0x1402d9580", "0x1402d9590",
+  "0x1402d95a0", "0x1402d95e0", "0x1402d9660", "0x1402d9670",
+  "0x1402d9700",
+]
 
 [[unit]]
 name = "Game/Corn/Match/CSession"
