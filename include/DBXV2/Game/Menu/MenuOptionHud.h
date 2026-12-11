@@ -81,8 +81,12 @@ void sub_140361d00(void* handle, int fade_ms);
 void sub_140363bf0(void* handle);
 void OptionFunc2EE140(int arg);  // sub_1402ee140
 
+class MenuOption;
+
 class MenuOptionHud : public OggyBaseSe {
 public:
+    // Inferred constructor ABI from MenuOption allocation; source spelling unknown.
+    explicit MenuOptionHud(MenuOption* owner);  // 0x14066e630
     virtual ~MenuOptionHud();
 
 private:
@@ -107,9 +111,15 @@ private:
     OptionHudSub708 m_sub708;       // +0x708
     OptionHudPoly* m_obj720;        // +0x720
     OptionHudPoly* m_obj728;        // +0x728
-    unsigned char m_pad730[0x10];   // +0x730
+    MenuOption* m_owner730;         // +0x730, constructor stores its second argument
+    int m_unknown738;              // +0x738, initialized to -1
+    int m_unknown73c;              // +0x73c, initialized to 0
     OptionHudSub740 m_sub740;       // +0x740
+    // Complete allocation view only. This may continue the preceding subobject;
+    // original member boundaries, ownership and alignment remain unrecovered.
+    unsigned char m_unrecovered750[0x110];
 };
+static_assert(sizeof(MenuOptionHud) == 0x860, "observed HUD allocation");
 
 }  // namespace Menu
 }  // namespace Game
