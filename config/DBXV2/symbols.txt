@@ -42128,9 +42128,9 @@
 0x1408bb720 0x76 sub_1408bb720 kind=func
 0x1408bb7a0 0x21c sub_1408bb7a0 kind=func
 0x1408bb9c0 0x4b sub_1408bb9c0 kind=func
-0x1408bba10 0x18a XG::Game::Menu::TtlMenuGashaHud::TtlMenuGashaHud_ctor_or_dtor_1 kind=func  # guess
+0x1408bba10 0x18a ??0TtlMenuGashaHud@Menu@Game@XG@@QEAA@E@Z kind=func  # TtlMenuGashaHud (GUESS name); #750
 0x1408bbba0 0x5c ??_GTtlMenuGashaHud@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1408bbc00 0x86 XG::Game::Menu::TtlMenuGashaHud::vf09 kind=func  # guess
+0x1408bbc00 0x86 ?vf09@TtlMenuGashaHud@Menu@Game@XG@@UEAAXM@Z kind=func  # TtlMenuGashaHud (GUESS name); #750
 0x1408bbc90 0xae ??0CSGashaKeyWindow@Menu@Game@XG@@QEAA@H@Z kind=func  # guess
 0x1408bbd40 0x46 ??_GCSGashaKeyWindow@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1408bbd90 0xb ?vf12@CSGashaKeyWindow@Menu@Game@XG@@UEAAXXZ kind=leaf  # #719 vtable slot 12

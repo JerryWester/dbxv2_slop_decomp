@@ -5737,6 +5737,22 @@ discoveries = ["Claim #495 (3 compiles): 2/2 exact (1169/1169 bytes, 38/38 reloc
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/TtlMenuGashaHud"
+band = 1
+reason = "Issue #750: class expansion of the generated deleting-destructor-only group Game/Menu/TtlMenuGashaHud (DBXV2 non-generated prospective/extension queues exhausted). RTTI/vtable/ctor review found a 0x200-byte Menu::OggyBase subclass with 3 own functions; 3/3 (526/526 bytes) match exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: XG::Game::Menu::TtlMenuGashaHud : Menu::OggyBase (-> Common::OggyBase, Job::Helper, OggyBaseLayoutFixer). Vtable dat_141123468 (18 slots): own entries are [0] ??_G 0x1408bbba0 and [9] vf09 0x1408bbc00; slots 16/17 are the shared empty 0x14001f580 body and the rest are inherited Menu/Common::OggyBase entries. Vtable xrefs: constructor 0x1408bba10 and ??_G only. Six title-shop setup functions (sub_1408cdfb0, sub_1408d07b0, sub_1408d0fa0, sub_1408d1550, sub_1408d1ba0, sub_1408d2e30) allocate 0x200 bytes and call the constructor with the byte returned by sub_140852260 (a 0..30 counter). 0x1408bbc90 starts CSGashaKeyWindow. Layout: Menu::OggyBase to +0x1d8, 8 unaccessed bytes, std::wstring text +0x1e0; sizeof 0x200. Data: dat_1414c4160 (ttl/GASHA_HUD.iggy pair), keys TTL_SHP_00_034/031/029."
+scope_functions = ["0x1408bba10", "0x1408bbba0", "0x1408bbc00"]
+class_recovery = "reviewed"
+recovery_notes = "3/3 listed functions exact (526 bytes). Every relocation was checked one-to-one: vtable dat_141123468 = ??_7TtlMenuGashaHud, Menu::OggyBase ctor/dtor/vf05/vf08/vf09, __security_cookie/__security_check_cookie, memset (sub_140eb0dd2), wstring assign sub_14019d500 and dtor sub_140049330 (extern template), dat_1414c4160, dat_1415681d0, sub_140668d10, sub_1402ab5d0, sub_1402c8040, sub_1402c83e0, sub_1402c82a0, sub_1402c8340, sub_1402c7810, __imp_HeapFree and the three TTL_SHP literals. Layout, virtual interface, ownership (one owned wstring) and adjacent functions were reviewed; method/member names are guesses."
+behavior = "Gasha count HUD of the title shop (GASHA_HUD.iggy). The constructor builds an OggyBase(2, 4), requests the iggy pair and starts the movie; with count 30 it stores the TTL_SHP_00_034 message and sets UI slot 2 = 1, otherwise it formats TTL_SHP_00_031 with 30 - count into a 0x80-wchar buffer, sets slot 2 = 0 and stores the text. vf09 defers to OggyBase::vf09 once the UI exists; before that, when vf07 reports ready, it runs vf08(1, -1, -1) and writes slot 0 = TTL_SHP_00_029 and slot 1 = the stored text. The destructor runs sub_1402c7810 before the members are destroyed."
+elapsed_hours = 0.15
+iterations = 1
+discoveries = ["Claim #750: the constructor parameter is an unsigned char (movzx of dl; owners pass sub_140852260's byte). The class follows the TtlMenuPopup pattern: out-of-line wstring assign/dtor via extern template, inline destructor calling sub_1402c7810, and vf09 testing m_ui40 inline before the virtual vf07 call. All three functions matched on the first compile."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/TtlMenuProf"
 band = 2
 reason = "Issue #673: class expansion of the generated deleting-destructor-only group Game/Menu/TtlMenuProf (exploration, band 2, low confidence; DBXV2 prospective/extension queues exhausted). RTTI/vtable/caller review found a 0x200-byte Menu::OggyBaseSe subclass; 4/4 listed functions (639/639 bytes) match exact with MSVC v141 on the first compile. The 0x213-byte Refresh 0x1408cc580 is deferred."
