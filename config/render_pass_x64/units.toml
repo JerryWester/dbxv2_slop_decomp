@@ -259,6 +259,7 @@ functions = ["0x180075720", "0x180075760", "0x180075780", "0x180075820", "0x1800
 
 [[unit]]
 name = "RenderPass/ScreenSize"
+complete = true
 functions = ["0x180075840", "0x180075870", "0x1800758d0"]
 
 [[unit]]
