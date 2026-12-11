@@ -6,6 +6,7 @@ namespace Eva {
 
 class EmCamera;
 class EmDrawContext;
+class EmMaterialContainer;
 struct EmMatrix;
 
 // GUESS: concrete trace instance interface (observed from DBXV2 Game/Vfx/Trace).
@@ -31,15 +32,16 @@ public:
 
     virtual void vf00() = 0;                                                                   // [0]  +0x00
     virtual void vf01() = 0;                                                                   // [1]  +0x08
-    virtual TraceObject* CreateTrace(const TraceCreateDesc* desc) = 0;                         // [2]  +0x10
+    virtual TraceObject* CreateTrace(const void* data, EmMaterialContainer* material,
+                                     void* owner, float scale, int flags) = 0;                 // [2]  +0x10
     virtual void RemoveTrace(TraceObject* trace) = 0;                                          // [3]  +0x18
     virtual void StopTrace(TraceObject* trace) = 0;                                            // [4]  +0x20
     virtual void UpdateTrace(TraceObject* trace, const EmCamera* camera) = 0;                  // [5]  +0x28
     virtual void DrawTrace(TraceObject* trace, EmDrawContext* context) = 0;                    // [6]  +0x30
     virtual void vf07() = 0;                                                                   // [7]  +0x38
     virtual void vf08() = 0;                                                                   // [8]  +0x40
-    virtual void vf09() = 0;                                                                   // [9]  +0x48
-    virtual void vf10() = 0;                                                                   // [10] +0x50
+    virtual void RegisterResource(int flag, EmMaterialContainer* material, const void* data) = 0;  // [9]  +0x48
+    virtual void UnregisterResource(EmMaterialContainer* material, const void* data) = 0;          // [10] +0x50
     virtual void vf11() = 0;                                                                   // [11] +0x58
     virtual void vf12() = 0;                                                                   // [12] +0x60
     virtual void vf13() = 0;                                                                   // [13] +0x68

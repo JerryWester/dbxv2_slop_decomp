@@ -2401,6 +2401,22 @@ discoveries = ["Effect::m_draw_queue (+0x78) holds the draw job queue and Effect
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Vfx/TraceContainer"
+band = 3
+reason = "Claim #663: recovered full XG::Game::Vfx::TraceContainer + TraceResource TU (0x1409601c0..0x140961958, 26 functions, zero gaps). 25/26 exact (every /fp:precise-matchable function, including ctor 0x2a0B and vf00 0x301B); only vf18 (0xea vs 0x10b, /fp:fast jp-elision) differs."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x1409601c0", "0x140960460", "0x1409604f0", "0x140960620", "0x140960930", "0x1409609c0", "0x140960a50", "0x140960b50", "0x140960c10", "0x140960ca0", "0x140960d50", "0x140960e50", "0x140960ef0", "0x140960f40", "0x140961140", "0x1409611f0", "0x1409612e0", "0x140961390", "0x140961420", "0x140961560", "0x140961610", "0x1409616c0", "0x140961700", "0x140961810", "0x140961880", "0x140961900"]
+scope_notes = "All 26 functions from 0x1409601c0 to 0x140961958 (zero gaps): TraceContainer ctor/deleting dtor/vf00..vf12/vf17..vf22/JobCleanup, ??_ETrace, and TraceResource (~dtor/Init/Release)."
+class_recovery = "reviewed"
+recovery_notes = "25/26 exact (95/95 relocations audited 1-to-1). vf18 (0x1409611f0, 0xea vs 0x10b) is source-exact and differs solely by /fp:fast jp-elision after ucomiss."
+behavior = "Chunk-pooled VFX container for Trace instances backed by XG::Eva::IEmTraceEngine, XG::Eva::EmRandom rotation/scale randomization, XG::MonitorLock synchronization, Job::Helper cleanup job, and TraceResource engine registration."
+elapsed_hours = 0.08
+iterations = 4
+discoveries = ["ResourceContainer::m_traces (+0x78) is std::vector<TraceResource> (stride 0x20), holding data/material/texture/file handle.", "TraceContainer::vf00 uses _mm_mul_ps(EmMathConst::vOne.v, _mm_set1_ps(s)) to fold the aligned vOne load directly into mulps xmm1, xmmword ptr [rcx].", "References xgcore IEmTraceEngine::GetInstance (0x180084da0); follow-up claim for xgcore: Eva/IEmTraceEngine planned next."]
+
+[[unit]]
+module = "DBXV2"
 name = "ao/CThreadBase"
 band = 2
 reason = "Issue #330: full 16-function TU (0x140047bf0..0x1400480e0, 1226 bytes) containing XG::ao::CMutex, XG::ao::CThreadBase, XG::IThreadFunctor, and XG::ThreadFunctor<CThreadBase>. 15/16 functions (1149/1226 bytes) match 100% exact with MSVC v141 (/Ob1); CThreadBase::CThreadBase() (77 bytes) also matches 100% exact when CMutex::CMutex() is marked inline, demonstrating that retail DBXV2 inlined non-inline same-TU CMutex::CMutex() (/Ob2) while still emitting its out-of-line definition for external callers."

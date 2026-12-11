@@ -35,6 +35,17 @@ struct EffectUpdateCallback {
 
 struct SpawnEntry {
     unsigned short m_motion_index;  // 0x00
+    unsigned char m_pad02[0x1e];    // 0x02..0x20
+    unsigned int m_flags20;         // 0x20
+    unsigned char m_pad24[0x10];    // 0x24..0x34
+    float m_rot_x_min;              // 0x34
+    float m_rot_x_max;              // 0x38
+    float m_rot_y_min;              // 0x3c
+    float m_rot_y_max;              // 0x40
+    float m_rot_z_min;              // 0x44
+    float m_rot_z_max;              // 0x48
+    float m_scale_min;              // 0x4c
+    float m_scale_max;              // 0x50
 };
 
 // Creation descriptor passed to Light::Create (0x1409564c0), 0x88 bytes.

@@ -10,6 +10,8 @@
 
 namespace XG {
 namespace Eva {
+class EmMaterialContainer;
+class EmTextureContainer;
 struct ColorFadeEffectDescription;
 }  // namespace Eva
 
@@ -49,6 +51,17 @@ struct LightMotionResource {
     Battle::CharacterFileHandle* m_file;   // 0x08
 };
 
+struct TraceResource {
+    ~TraceResource();
+    void Init(Eva::EmMaterialContainer* material, Eva::EmTextureContainer* texture, const void* data);
+    void Release();
+
+    const void* m_data;                     // 0x00
+    Eva::EmMaterialContainer* m_material;   // 0x08
+    Eva::EmTextureContainer* m_texture;     // 0x10
+    Battle::CharacterFileHandle* m_file;    // 0x18
+};
+
 struct ColorFadeResource {
     ~ColorFadeResource();
     void Init(const Eva::ColorFadeEffectDescription* data);
@@ -64,7 +77,8 @@ class ResourceContainer {
 public:
     unsigned int GetPoolSize(unsigned char type);  // sub_1409668d0
 
-    unsigned char m_pad00[0x90];
+    unsigned char m_pad00[0x78];
+    std::vector<TraceResource> m_traces;               // 0x78..0x90
     std::vector<LightMotionResource> m_light_motions;  // 0x90..0xa8
     std::vector<ColorFadeResource> m_color_fades;      // 0xa8..0xc0
     unsigned char m_padC0[0x48];
