@@ -3,6 +3,28 @@
 #include "Job/Helper.h"
 
 namespace XG { namespace Game { namespace Menu {
+void sub_14066d830(OggyBase* self, int first, int second);
+void sub_1402c8390(OggyBase* self);
+
+DArtBookMenu::DArtBookMenu()
+    : OggyBaseSe(0, 0),
+      m_child238(nullptr),
+      m_child240(nullptr),
+      m_child248(nullptr),
+      m_child250(nullptr),
+      m_child258(nullptr),
+      m_child260(nullptr),
+      m_value268(0) {
+    Common::OggyBase::vf03();
+    OggyBase::vf05();
+    sub_14066d830(this, 4, 0);
+    sub_14066d830(this, 2, 0);
+    sub_1402c8390(this);
+    m_child240 = new (nullptr, -1, nullptr) ArtBookBg();
+    m_child248 = new (nullptr, -1, nullptr) DArtBookMainUI(0);
+    SetState(&DArtBookMenu::StateStart);
+}
+
 DArtBookMenu::~DArtBookMenu() {
     OggyBase::vf12();
     for (auto it = m_list08.begin(); it != m_list08.end();) {
