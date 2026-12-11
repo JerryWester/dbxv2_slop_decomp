@@ -4580,6 +4580,23 @@ discoveries = ["Claim #706: UI slot 38 (set_member) returns an int success flag;
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/TrainingGauge"
+band = 2
+reason = "Issue #722: class expansion of the generated deleting-destructor-only group Game/Menu/TrainingGauge (DBXV2 non-generated prospective/extension queues exhausted). Small Menu::OggyBaseSe panel: constructor 0xb5, deleting destructor 0x4f, SetLevel 0xd5 (threshold table and percent clamp) and vf09 0x6f."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#722 RTTI 0x141272f70 (.?AVTrainingGauge@Menu@Game@XG@@), vtable 0x1410d4530: Menu::OggyBaseSe is the only parent; own slots are 0 (??_G 0x14060db60) and 9 (vf09 0x14060dca0). Slot 11 is ICF shared_vfunc_140196D00 and stays unassigned, as does 0x14060dbb0 (UI slot 3 = 0 wrapper, called from seven sites in record and TTL menus, so ICF-shared). SetLevel 0x14060dbc0 uses +0x1f0 and is called by the two owners that construct the gauge (0x14059e78a/0x14059d11c and RecordMaster 0x1405bfe01/0x1405bfb1d). Owners allocate 0x200 bytes. Layout: OggyBaseSe prefix, gauge kind +0x1f0 (constructor argument, UI slot 0), 12 opaque bytes. Resources dat_1414be3b8 = CMN_SYUREN.iggy/.iggytex, messages data/msg/record_text."
+scope_functions = ["0x14060daa0", "0x14060db60", "0x14060dbc0", "0x14060dca0"]
+class_recovery = "partial"
+recovery_notes = "#722: 3/4 listed functions exact (372/585 bytes): constructor 0xb5, deleting destructor 0x4f (inline ~TrainingGauge calls sub_14066dbd0 before ~OggyBaseSe) and vf09 0x6f, with call and data relocations reviewed one-to-one. SetLevel is 0xd2 vs 0xd5 bytes (52.6%): every call/data identity (sub_1402c82a0 x3, the threshold vector dat_1410d45c0, 100.0f dat_140f6652c, security cookie) corresponds, and the table, index and float math are identical; only the 0..100 clamp differs (retail branches, the base emits cmovg) plus the this/experience register swap (rbx/edi vs rdi/ebx). Layout, the virtual interface and ownership (nothing beyond the OggyBaseSe base) are reviewed."
+behavior = "Training level gauge used by the record menus. The constructor stores the gauge kind, registers and loads CMN_SYUREN.iggy/.iggytex and the record_text messages. vf09 (skipped while suspended) waits for the files, creates the movie (vf08(0, -1, -1)) and runs sub_14066d890(4, 0, 0), then forwards to OggyBase::vf09. SetLevel writes the kind to UI slot 0 and the level to slot 1, and the progress percent to slot 2: 100 at level 1, otherwise (experience - T[6 - level]) / (T[7 - level] - T[6 - level]) * 100 clamped to 0..100 with thresholds T = {0, 100, 250, 450, 700, 1000, 1350}."
+elapsed_hours = 0.18
+iterations = 12
+deferred_reason = "SetLevel's percent clamp: nine source forms (nested if, else-if chains, early-return inline helpers with and without a level check, a reference-returning Clamp template, std::min/std::max, ternary) all produce cmov or larger code instead of retail's branchy clamp. Next attempt needs new evidence about the original helper (for example a matched function elsewhere with the same clamp shape) rather than more syntax variants."
+discoveries = ["Like TitleCmn, the inline destructor calls the external sub_14066dbd0 cleanup before the base destructor; it is declared again in TrainingGauge.h with the same prototype.", "The seven-entry threshold table is a local array: retail builds it on the stack from one 16-byte constant plus three immediate stores."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/ShopPopup"
 band = 2
 reason = "#456 matches all3 listed lifetime functions838/838 bytes on first canonical-v141 compile after #448/#453. Old band3 ownership-heavy lifetime scope is now complete; band2 covers newly named pending own vf19(161-byte borrowed string lookup) and vf20(112-byte bounded integer quantity logic), with no owning cleanup in those two methods. Shared/folded handlers remain external and need physical ownership review."

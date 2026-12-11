@@ -27893,11 +27893,11 @@
 0x14060d4cf 0xd0 frag_14060d4cf kind=frag
 0x14060d59f 0x2d frag_14060d59f kind=frag
 0x14060d5d0 0x4cb sub_14060d5d0 kind=func
-0x14060daa0 0xb5 XG::Game::Menu::TrainingGauge::TrainingGauge_ctor_or_dtor_1 kind=func  # guess
+0x14060daa0 0xb5 ??0TrainingGauge@Menu@Game@XG@@QEAA@H@Z kind=func  # guess
 0x14060db60 0x4f ??_GTrainingGauge@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x14060dbb0 0xc sub_14060dbb0 kind=leaf
-0x14060dbc0 0xd5 sub_14060dbc0 kind=func
-0x14060dca0 0x6f XG::Game::Menu::TrainingGauge::vf09 kind=func  # guess
+0x14060dbc0 0xd5 ?SetLevel@TrainingGauge@Menu@Game@XG@@QEAAXHH@Z kind=func  # guess
+0x14060dca0 0x6f ?vf09@TrainingGauge@Menu@Game@XG@@UEAAXM@Z kind=func  # guess
 0x14060dd10 0x4d9 XG::Game::Menu::CSTribeSelect::CSTribeSelect_ctor_or_dtor_1 kind=func  # guess
 0x14060e1f0 0x140 XG::Game::Menu::CSTribeSelect::vf00 kind=func  # guess
 0x14060e370 0xca sub_14060e370 kind=func
