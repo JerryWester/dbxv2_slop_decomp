@@ -137,6 +137,17 @@ functions = [
 ]
 
 [[unit]]
+name = "ao/TrophyManager"
+complete = true
+functions = [
+  "0x14004814c", "0x140048158", "0x140048170", "0x1400481c0",
+  "0x140048210", "0x140048340", "0x140048380", "0x1400484f0",
+  "0x140048520", "0x140048530", "0x1400485b0", "0x1400485e0",
+  "0x1400486d0", "0x1400487a0", "0x140048820", "0x1400488c0",
+  "0x140048b00", "0x140048b80",
+]
+
+[[unit]]
 name = "Game/Common/Chat/LogOggy"
 complete = true
 functions = ["0x1402a23e0", "0x1402a24c0"]

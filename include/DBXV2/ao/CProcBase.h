@@ -12,6 +12,7 @@ public:
     virtual void Proc(int arg) = 0;
 
     void Exec(int arg);
+    unsigned int GetCount() const;
     int GetState() const;
     unsigned int GetTime() const;
     void ResetCount();
@@ -32,7 +33,11 @@ class CProc : public CProcBase {
 public:
     typedef void (T::*ProcFunc)(int);
 
-    CProc() : m_func(nullptr) {}
+    CProc() : m_func(nullptr) {
+        ResetCount();
+        ResetTime();
+        ResetCount();
+    }
     virtual ~CProc() {}
 
     virtual void Proc(int arg) {
