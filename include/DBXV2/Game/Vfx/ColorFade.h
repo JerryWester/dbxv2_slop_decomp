@@ -35,7 +35,7 @@ public:
 
     Eva::IEmColorFadeEngine* m_engine;  // 0x190
     Eva::ColorFadeEffect* m_effect;     // 0x198
-    int m_elapsed;                      // 0x1a0
+    EffectSfix32 m_elapsed;             // 0x1a0
 };
 
 }  // namespace Vfx

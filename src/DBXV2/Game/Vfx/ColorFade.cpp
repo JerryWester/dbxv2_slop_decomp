@@ -40,7 +40,7 @@ void ColorFade::Create(const ColorFadeDesc* desc) {
     m_engine = desc->m_engine;
     m_effect = desc->m_effect;
     InitFromDesc(reinterpret_cast<const LightDesc*>(desc));
-    m_elapsed = 0;
+    m_elapsed.value = 0;
     RegisterJob(m_queue, this, &ColorFade::JobUpdate, nullptr);
 }
 
@@ -93,7 +93,7 @@ void ColorFade::Update() {
         (dat_1415886c8 != nullptr && dat_1415886c8->GetFlag20() != 0)) {
         m_effect->SetDelta(0.0f);
     } else {
-        m_elapsed += m_speed;
+        m_elapsed += EffectSfix32(m_speed);
         int v = m_speed;
         m_effect->SetDelta(static_cast<float>(v & 0xffff) * (1.0f / 65536.0f) + static_cast<float>(v >> 16));
     }

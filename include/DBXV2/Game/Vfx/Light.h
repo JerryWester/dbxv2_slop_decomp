@@ -20,6 +20,10 @@ struct EffectSfix32 {
         value = other.value;
         return *this;
     }
+    EffectSfix32& operator+=(const EffectSfix32& other) {
+        value += other.value;
+        return *this;
+    }
     int value;
 };
 
