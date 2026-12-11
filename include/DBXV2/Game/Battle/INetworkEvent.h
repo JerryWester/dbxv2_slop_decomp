@@ -1,0 +1,89 @@
+#pragma once
+#include "XG/Monitor.h"
+
+namespace XG {
+namespace Game {
+namespace Battle {
+
+// RTTI 0x140f8abb0: abstract packet interface (vtable 0x140f8abb0, six slots,
+// slots 1..5 pure).
+class INetPacket {
+public:
+    virtual ~INetPacket() {}
+    virtual int vf01() = 0;
+    virtual int GetType() = 0;           // first payload byte
+    virtual int GetSubType() = 0;        // second payload byte
+    virtual const void* GetData() = 0;   // payload pointer
+    virtual int GetSize() = 0;           // payload size
+};
+
+// RTTI 0x140f8abe8: a packet wrapping a payload it does not own. The
+// constructor 0x1401ff500 and destructor 0x1401ff520 are out of line.
+class NetPacketBase : public INetPacket {
+public:
+    NetPacketBase(const void* data, int size);
+    virtual ~NetPacketBase();
+    int vf01() override;                 // 0x1401ff590
+    int GetType() override;              // 0x1401ff580
+    int GetSubType() override;           // 0x1401ff570
+    const void* GetData() override;      // ICF 0x140098f00 (+0x08)
+    int GetSize() override;              // ICF 0x1400433d0 (+0x10)
+
+    const void* m_data08;  // +0x08
+    int m_size10;          // +0x10
+};
+
+// RTTI 0x140f6bdd8: base of the battle network events. The constructor
+// 0x1401fd170 is out of line (vptr, Monitor(0), zeroes +0x30..+0x3b); the
+// destructor is inline. Slots 4..10 are pure.
+class INetworkEvent {
+public:
+    INetworkEvent();
+    virtual ~INetworkEvent() {}
+    virtual void vf01();                 // ICF empty 0x14001f580
+    virtual void vf02();                 // 0x1401fd1b0: clears +0x30..+0x37
+    virtual void vf03();                 // ICF empty 0x14001f580
+    virtual void vf04() = 0;             // per-frame update
+    virtual int vf05() = 0;
+    virtual int vf06(NetPacketBase* packet) = 0;  // received packet
+    virtual int vf07() = 0;
+    virtual int GetPacketType() = 0;     // slot 8
+    virtual int vf09() = 0;
+    virtual int vf10() = 0;
+    virtual int vf11();                  // ICF 0x14001f590 (returns 0)
+    virtual int vf12(int value);         // ICF 0x1400bade0 (value == 0)
+    virtual int vf13() const;            // ICF 0x140047790 (+0x38)
+
+protected:
+    int SetReceivedSequence(int sequence);  // sub_1401fd1d0: +0x34, returns 1
+    int NextSequence();                     // sub_1401fd1e0: ++m_sequence30
+
+    XG::Monitor m_monitor08;  // +0x08 (0x28 bytes)
+    int m_sequence30;         // +0x30
+    int m_received34;         // +0x34
+    int m_unknown38;          // +0x38
+};
+
+// RTTI: INetworkBroadcast : INetworkEvent. No vtable of its own survives in
+// the image; it fills slots 5, 7, 9, 10 and 11 with ICF zero-returns, which
+// subclasses keep or override.
+class INetworkBroadcast : public INetworkEvent {
+public:
+    int vf05() override;
+    int vf07() override;
+    int vf09() override;
+    int vf10() override;
+};
+
+// dat_14157f0b0: the battle network manager (view).
+struct NeNetworkManager {
+    int IsConnected();                                          // sub_1401fda40
+    void Send(INetPacket* packet, int target, int finished_id);  // sub_1401fdee0
+    void SendTo(INetPacket* packet, int target, int reliable);   // sub_1401fdf00
+    unsigned char m_unknown00[0x50];
+    int m_session50;
+};
+
+}  // namespace Battle
+}  // namespace Game
+}  // namespace XG

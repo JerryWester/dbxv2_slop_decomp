@@ -600,6 +600,15 @@ complete = false
 functions = ["0x1401b3010", "0x1401b3b00", "0x1401b4090", "0x1401b6f80"]
 
 [[unit]]
+name = "Game/Battle/NeAreaLock"
+complete = false
+functions = [
+  "0x140203890", "0x140203980", "0x1402039c0", "0x140203a40",
+  "0x140203a50", "0x140203b40", "0x140203c10", "0x140203d60",
+  "0x140203d90", "0x140203da0", "0x140203df0",
+]
+
+[[unit]]
 name = "Game/Battle/NeQuestCast"
 complete = false
 functions = ["0x140208de0", "0x140209410", "0x1402099c0", "0x14020a810", "0x14020ac70"]
