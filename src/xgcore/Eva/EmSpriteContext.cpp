@@ -261,12 +261,12 @@ __declspec(safebuffers) void EmSpriteContext::createSampler() {
         m_sampler_id = 0xffffffff;
     }
     GE::SamplerCreationDesc desc;
+    desc.address_u = m_address_u;
+    desc.address_v = m_address_v;
     desc.filter_min = m_filter_min;
     desc.filter_mag = m_filter_mag;
     desc.filter_mip = m_filter_mip;
     desc.unk0c = 0;
-    desc.address_u = m_address_u;
-    desc.address_v = m_address_v;
     desc.address_w = 1;
     desc.mip_lod_bias = 0.0f;
     desc.max_anisotropy = 1;

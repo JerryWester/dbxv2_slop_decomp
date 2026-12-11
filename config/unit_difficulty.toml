@@ -1181,6 +1181,19 @@ discoveries = ["Earlier #148 / 8d79463 established 12/15 matches and mapped-code
 
 [[unit]]
 module = "xgcore"
+name = "Eva/EmSpriteContext"
+band = 4
+reason = "#738: ready queue rank 19 (xgcore), band 4, effort 19.96, medium confidence. Ranks 1-18 skipped because their documented residuals are the g_heap/XG_NEW LTCG boundary or register allocation only; this unit's createSampler had a concrete untried source-order hypothesis."
+class_recovery = "partial"
+recovery_notes = "#738: 26/34 exact (was 25/34 from 57c408d), +196 bytes for createSampler. Sampler creation, accessors, setters and state comparison match; layout, matrix defaults and per-frame apply sequence are understood, but the class's ownership of the shared sprite work and its sampler-cache contract are not fully recovered."
+behavior = "Holds sprite texture, blend, technique, sampler address/filter, alpha test and an identity transform; creates/replaces one pooled sampler from its address/filter bytes and applies texture, sampler, blend, technique, alpha test and transposed matrix to a draw context (full or as a delta against a previous context)."
+elapsed_hours = 0.08
+iterations = 5
+discoveries = ["#738 attempt1: createSampler (196 vs 196 bytes) read the context bytes in a different order. Assigning SamplerCreationDesc address_u/address_v before filter_min/mag/mip and unk0c matches the target exactly; relocations Remove, CreateAddSampler, m_pInstance and two anonymous literals (0x180357a18 = FLT_MAX, 0x180357a58 = -FLT_MAX) audited.", "#738 attempts2-4: ctor/SetDefaultValue/SetInvalidValue differ only because retail stores identity rows 1 and 3 with movdqa and rows 0 and 2 with movaps (the same unresolved EmSpriteTransform3D ctor pattern, #149). Plain struct assignment gives all movaps; the documented cached-reference Row(0..3) idiom gives all movdqa under v140; Row and r[] copy loops give the same two forms. Restored struct assignment. SetInvalidValue also uses edx instead of eax as its zero register.", "#738 review: the destructor reloads m_sampler_id after the pool test where the rebuild CSEs it, DebugEnd omits the GetSpriteWork result as the callee receiver, and applySampler/both Apply overloads differ in callee-saved register choice and constant hoisting (r12 = 8); these match the documented LTCG boundary pattern and were not probed further."]
+deferred_reason = "#738 partial at 26/34: identity-matrix movaps/movdqa store domain (ctor, SetDefaultValue, SetInvalidValue) needs evidence of the original EmMatrix copy form under LTCG; destructor reload, DebugEnd receiver omission and applySampler/Apply register allocation look like LTCG inlining/argument boundaries. Revisit with an LTCG build or new EmMatrix copy evidence."
+
+[[unit]]
+module = "xgcore"
 name = "Eva/EmGeDeviceContext"
 band = 4
 reason = "Issue #242: scoped prerequisite for collision drawings (#241), selected ahead of unrelated ready work. Owning existing TU was ready rank 42, band 4, effort 31.16, medium confidence; leading unrelated BoundingVolume was band 3, effort 13.86. DrawPrimitiveDirect definition is now visible inside xgcore while clients retain imported calls. Owning TU stays 97/103 matching; six unrelated pending functions were outside this focused claim."
