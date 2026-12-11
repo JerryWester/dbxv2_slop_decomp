@@ -4,6 +4,7 @@
 #include "Eva/Model.h"
 #include "Eva/EmMaterial.h"
 #include "Eva/EmMaterialContainer.h"
+#include "DynToon/DynToonRUController.h"
 #include <cstring>
 
 __declspec(dllimport) void* operator new(unsigned __int64 size, const char* name, int line, const char* file);
@@ -1260,6 +1261,125 @@ XG::Eva::EmVector Chara::vf170() {
         }
     }
     return result;
+}
+
+// ---- #668 DynToon cluster members ----
+
+// [39] 0x14027e5b0 Selects the main toon cluster of every body and part.
+void Chara::vf39(int cluster) {
+    for (int i = 0; i < 10; ++i) {
+        if (m_arr370[i] != nullptr) {
+            m_arr370[i]->GetController()->SetMainCluster(cluster);
+        }
+    }
+    for (int i = 0; i < 30; ++i) {
+        if (m_arr3c0[i] != nullptr && m_arr3c0[i]->m_unk12c) {
+            m_arr3c0[i]->FuncCB70(cluster);
+        }
+    }
+}
+
+// [40] 0x14027e6d0 Selects `cluster` as the main cluster, or `fallback` where
+// a controller does not have it.
+void Chara::vf40(int cluster, int fallback) {
+    for (int i = 0; i < 10; ++i) {
+        if (m_arr370[i] != nullptr) {
+            XG::DynToon::DynToonRUController* controller = m_arr370[i]->GetController();
+            if (controller->IsExsistCluster(cluster)) {
+                controller->SetMainCluster(cluster);
+            } else if (controller->IsExsistCluster(fallback)) {
+                controller->SetMainCluster(fallback);
+            }
+        }
+    }
+    for (int i = 0; i < 30; ++i) {
+        if (m_arr3c0[i] != nullptr && m_arr3c0[i]->m_unk12c) {
+            m_arr3c0[i]->FuncCBF0(cluster, fallback);
+        }
+    }
+}
+
+// [41] 0x14027e640 Selects the blend cluster of every body and part.
+void Chara::vf41(int cluster) {
+    for (int i = 0; i < 10; ++i) {
+        if (m_arr370[i] != nullptr) {
+            m_arr370[i]->GetController()->SetBlendCluster(cluster);
+        }
+    }
+    for (int i = 0; i < 30; ++i) {
+        if (m_arr3c0[i] != nullptr && m_arr3c0[i]->m_unk12c) {
+            m_arr3c0[i]->FuncCBB0(cluster);
+        }
+    }
+}
+
+// [42] 0x140283ef0 Sets the cluster blend ratio of every body and part.
+void Chara::vf42(float ratio) {
+    for (int i = 0; i < 10; ++i) {
+        if (m_arr370[i] != nullptr) {
+            m_arr370[i]->GetController()->SetBlendRatio(ratio);
+        }
+    }
+    for (int i = 0; i < 30; ++i) {
+        if (m_arr3c0[i] != nullptr && m_arr3c0[i]->m_unk12c) {
+            m_arr3c0[i]->FuncDF60(ratio);
+        }
+    }
+}
+
+// [43] 0x140282db0 Resets every body and part to its default cluster, unblended.
+void Chara::vf43() {
+    for (int i = 0; i < 10; ++i) {
+        CharaSub370* body = m_arr370[i];
+        if (body != nullptr) {
+            XG::DynToon::DynToonRUController* controller = body->GetController();
+            controller->SetMainCluster(body->FuncE010());
+            controller->SetBlendCluster(body->FuncE010());
+            controller->SetBlendRatio(0.0f);
+        }
+    }
+    for (int i = 0; i < 30; ++i) {
+        if (m_arr3c0[i] != nullptr && m_arr3c0[i]->m_unk12c) {
+            m_arr3c0[i]->FuncDBD0();
+        }
+    }
+}
+
+// [24] 0x14027f310 Replaces animation `index` with one built from `resource`;
+// the first suitable one also creates the two sequencers.
+void Chara::vf24(short index, void* resource) {
+    if (resource == nullptr) {
+        return;
+    }
+    if (static_cast<unsigned short>(index) <= 0x62) {
+        delete m_arr58[index];
+        m_arr58[index] = new (nullptr, -1, nullptr) CharaAnimation(resource);
+        if (m_obj48 == nullptr && vf105(index)) {
+            const XG::Eva::EAN_HEADER* ean = static_cast<const XG::Eva::EAN_HEADER*>(resource);
+            m_obj48 = XG::Eva::CreateAnimationSequencer(ean);
+            m_obj50 = XG::Eva::CreateAnimationSequencer(ean);
+            m_sequencer_index5ac = index;
+        }
+    }
+}
+
+// [118] 0x140284c90
+void Chara::vf118() {
+    for (int i = 0; i < 10; ++i) {
+        Func9400(i);
+    }
+    Func8930();
+    Func9AE0();
+    FuncAB50();
+    for (int i = 0; i < 0x22; ++i) {
+        if (m_arr3c0[i] != nullptr) {
+            m_arr3c0[i]->FuncE780();
+        }
+    }
+    vf130(1, 0);
+    vf131(1, 0);
+    Func99F0();
+    Func87D0();
 }
 
 }  // namespace Common

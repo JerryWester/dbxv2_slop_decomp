@@ -12420,9 +12420,9 @@
 0x14027e569 0x5 frag_14027e569 kind=frag
 0x14027e56e 0x5 frag_14027e56e kind=frag
 0x14027e580 0x2a ?vf110@Chara@Common@Game@XG@@UEAAXHH@Z kind=leaf  # vtable slot 110 (0x140f9bb00)
-0x14027e5b0 0x8b XG::Game::Common::Chara::vf39 kind=func  # guess
-0x14027e640 0x8b XG::Game::Common::Chara::vf41 kind=func  # guess
-0x14027e6d0 0xc3 XG::Game::Common::Chara::vf40 kind=func  # guess
+0x14027e5b0 0x8b ?vf39@Chara@Common@Game@XG@@UEAAXH@Z kind=func  # guess
+0x14027e640 0x8b ?vf41@Chara@Common@Game@XG@@UEAAXH@Z kind=func  # guess
+0x14027e6d0 0xc3 ?vf40@Chara@Common@Game@XG@@UEAAXHH@Z kind=func  # guess
 0x14027e7a0 0x2fc XG::Game::Common::Chara::vf26 kind=func  # guess
 0x14027eaa0 0x31e XG::Game::Common::Chara::vf109 kind=func  # guess
 0x14027edc0 0x1e5 XG::Game::Common::Chara::vf27 kind=func  # guess
@@ -12434,7 +12434,7 @@
 0x14027f0a0 0x28 XG::Game::Common::Chara::vf141 kind=func  # guess
 0x14027f0c8 0x231 frag_14027f0c8 kind=frag
 0x14027f2f9 0xc frag_14027f2f9 kind=frag
-0x14027f310 0xd4 XG::Game::Common::Chara::vf24 kind=func  # guess
+0x14027f310 0xd4 ?vf24@Chara@Common@Game@XG@@UEAAXFPEAX@Z kind=func  # guess
 0x14027f3f0 0x10b XG::Game::Common::Chara::vf123 kind=func  # guess
 0x14027f500 0xf3 XG::Game::Common::Chara::vf148 kind=func  # guess
 0x14027f600 0x101 XG::Game::Common::Chara::vf149 kind=func  # guess
@@ -12573,7 +12573,7 @@
 0x140282c20 0x70 ?vf116@Chara@Common@Game@XG@@UEAAXXZ kind=func  # vtable slot
 0x140282c90 0xc1 ?vf55@Chara@Common@Game@XG@@UEAAXH@Z kind=func  # guess
 0x140282d60 0x42 ?vf19@Chara@Common@Game@XG@@UEAAXXZ kind=func  # vtable slot
-0x140282db0 0xcb XG::Game::Common::Chara::vf43 kind=func  # guess
+0x140282db0 0xcb ?vf43@Chara@Common@Game@XG@@UEAAXXZ kind=func  # guess
 0x140282e80 0x16 XG::Game::Common::Chara::vf46 kind=func  # guess
 0x140282e96 0xd6 frag_140282e96 kind=frag
 0x140282f6c 0x7 frag_140282f6c kind=frag
@@ -12619,7 +12619,7 @@
 0x140283e48 0xa frag_140283e48 kind=frag
 0x140283e60 0x5b ?vf154@Chara@Common@Game@XG@@UEAAXPEBDAEBUEmVector@Eva@4@@Z kind=func  # vtable slot
 0x140283ec0 0x22 ?vf77@Chara@Common@Game@XG@@UEAAXAEBUEmVector@Eva@4@@Z kind=leaf  # vtable slot 77 (0x140f9bb00)
-0x140283ef0 0x8e XG::Game::Common::Chara::vf42 kind=func  # guess
+0x140283ef0 0x8e ?vf42@Chara@Common@Game@XG@@UEAAXM@Z kind=func  # guess
 0x140283f80 0x9 ?vf171@Chara@Common@Game@XG@@UEAAXM@Z kind=leaf  # vtable slot 171 (0x140f9bb00)
 0x140283f90 0x86 ?vf50@Chara@Common@Game@XG@@UEAAXPEAXMH@Z kind=func  # guess
 0x140284020 0x76 ?vf34@Chara@Common@Game@XG@@UEAAXPEAUCharaWorld778@234@@Z kind=func  # guess
@@ -12649,7 +12649,7 @@
 0x1402847a0 0x1b6 XG::Game::Common::Chara::vf132 kind=func  # guess
 0x140284960 0x31e XG::Game::Common::Chara::vf130 kind=func  # guess
 0x140284c80 0x7 ?vf86@Chara@Common@Game@XG@@UEAAXH@Z kind=leaf  # vtable slot 86 (0x140f9bb00)
-0x140284c90 0xaa XG::Game::Common::Chara::vf118 kind=func  # guess
+0x140284c90 0xaa ?vf118@Chara@Common@Game@XG@@UEAAXXZ kind=func  # guess
 0x140284d40 0x1d4 ApplyCacMats kind=func  # medium
 0x140284f20 0x10 ?vf169@Chara@Common@Game@XG@@UEAAXXZ kind=func  # guess
 0x140284f30 0x66 frag_140284f30 kind=frag

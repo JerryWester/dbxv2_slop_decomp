@@ -99,7 +99,7 @@ public:
     virtual void vf21() = 0;  // [21] +0xa8
     virtual void vf22(short index) = 0;  // [22] +0xb0
     virtual void vf23() = 0;  // [23] +0xb8
-    virtual void vf24() = 0;  // [24] +0xc0
+    virtual void vf24(short index, void* resource) = 0;  // [24] +0xc0
     virtual void vf25(short index) = 0;  // [25] +0xc8
     virtual void vf26(int value) = 0;  // [26] +0xd0
     virtual void vf27() = 0;  // [27] +0xd8
@@ -114,10 +114,10 @@ public:
     virtual void vf36(int value) = 0;  // [36] +0x120
     virtual void vf37() = 0;  // [37] +0x128
     virtual void vf38(int value) = 0;  // [38] +0x130
-    virtual void vf39() = 0;  // [39] +0x138
-    virtual void vf40() = 0;  // [40] +0x140
-    virtual void vf41() = 0;  // [41] +0x148
-    virtual void vf42() = 0;  // [42] +0x150
+    virtual void vf39(int cluster) = 0;  // [39] +0x138
+    virtual void vf40(int cluster, int fallback) = 0;  // [40] +0x140
+    virtual void vf41(int cluster) = 0;  // [41] +0x148
+    virtual void vf42(float ratio) = 0;  // [42] +0x150
     virtual void vf43() = 0;  // [43] +0x158
     virtual void vf44() = 0;  // [44] +0x160
     virtual void vf45() = 0;  // [45] +0x168
@@ -205,8 +205,8 @@ public:
     virtual void vf127(int index) = 0;  // [127] +0x3f8
     virtual CharaRange7a8* vf128(int index) = 0;  // [128] +0x400
     virtual float vf129(int index) = 0;  // [129] +0x408
-    virtual void vf130() = 0;  // [130] +0x410
-    virtual void vf131() = 0;  // [131] +0x418
+    virtual void vf130(int a, int b) = 0;  // [130] +0x410 (vf118 passes 1, 0)
+    virtual void vf131(int a, int b) = 0;  // [131] +0x418 (vf118 passes 1, 0)
     virtual void vf132() = 0;  // [132] +0x420
     virtual void vf133() = 0;  // [133] +0x428
     virtual void vf134() = 0;  // [134] +0x430
@@ -357,6 +357,12 @@ public:
     void FuncE650(int value);                            // sub_14028e650 (vf52)
     void FuncE670(int value);                            // sub_14028e670 (vf54)
     void FuncDE00();                                     // sub_14028de00 (vf55)
+    void FuncCB70(int cluster);                          // sub_14028cb70 (vf39)
+    void FuncCBB0(int cluster);                          // sub_14028cbb0 (vf41)
+    void FuncCBF0(int cluster, int fallback);            // sub_14028cbf0 (vf40)
+    void FuncDF60(float ratio);                          // sub_14028df60 (vf42)
+    void FuncDBD0();                                     // sub_14028dbd0 (vf43)
+    void FuncE780();                                     // sub_14028e780 (vf118)
     unsigned char m_pad008[0x124];
     int m_unk12c;                                        // +0x12c (nonzero = active)
     unsigned char m_pad130[0x80];
@@ -384,6 +390,7 @@ class CharaSub370 {
 public:
     XG::Eva::Model* GetModel();  // sub_14029aee0 (vf111)
     float FuncC0C0(int index);   // sub_14029c0c0 (vf170)
+    int FuncE010();              // sub_14029e010 (vf43; returns +0x104, GUESS: default cluster)
     virtual void vf00() = 0;
     virtual void vf01() = 0;
     virtual void vf02() = 0;
@@ -634,12 +641,25 @@ public:
     virtual void vf169();  // [169]
     virtual XG::Eva::EmVector vf170();  // [170]
     virtual void vf142(unsigned int id, int material, int param, const float* values, int count);  // [142]
+    // #668 DynToon cluster members (#683 imports)
+    virtual void vf39(int cluster);  // [39]
+    virtual void vf40(int cluster, int fallback);  // [40]
+    virtual void vf41(int cluster);  // [41]
+    virtual void vf42(float ratio);  // [42]
+    virtual void vf43();  // [43]
+    virtual void vf24(short index, void* resource);  // [24]
+    virtual void vf118();  // [118]
     virtual ~Chara();
 
 private:
     void FuncHavok8A40(void* arg);  // sub_140288a40
     void Func99F0();                // sub_1402899f0
     void Func96B0();                // sub_1402896b0
+    void Func9400(int index);       // sub_140289400 (vf118)
+    void Func8930();                // sub_140288930 (vf118)
+    void Func9AE0();                // sub_140289ae0 (vf118)
+    void FuncAB50();                // sub_14028ab50 (vf118)
+    void Func87D0();                // sub_1402887d0 (vf118)
 
     XG::Monitor m_monitor;                    // +0x008 (0x28B)
     CharaUnk30* m_unk30;                      // +0x030
