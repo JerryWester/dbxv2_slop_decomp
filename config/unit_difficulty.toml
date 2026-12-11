@@ -5128,6 +5128,22 @@ discoveries = ["Claim #665: the TitleCmn (#661) patterns transferred directly: a
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/TtlFigureCustomStatus"
+band = 2
+reason = "Issue #670: class expansion of the generated deleting-destructor-only group Game/Menu/TtlFigureCustomStatus (exploration, band 2, low confidence; DBXV2 prospective/extension queues exhausted). RTTI/vtable/caller review found a 0x240-byte Menu::OggyBaseSe subclass with 7 functions; 7/7 (884/884 bytes) match exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: XG::Game::Menu::TtlFigureCustomStatus : Menu::OggyBaseSe. Vtable 0x141122708 has 18 slots; only [0] ??_G 0x1408b1e60 and [9] vf09 0x1408b2010 are its own. Constructor 0x1408b1d40 is the only other vtable xref; TtlFigureCustomLevel and TtlFigureCustomMix allocate 0x240 bytes and call it, and they also call SetStatus 0x1408b1f20 and SetValues 0x1408b1eb0. vf09 dispatches a four-entry table of 16-byte member-function pointers at +0x1f8, indexed by m_state1f0: [0] StateOpen 0x1408b2070, [1] the folded return-0 body 0x14001f590, [2] StateClose 0x1408b2060 (0xd bytes, missing from the generated split; symbol added), [3] the folded return-1 body 0x14001fa10. Layout: OggyBaseSe prefix to +0x1f0, m_state1f0, 4 pad bytes, state table +0x1f8..+0x237, 8 opaque bytes; sizeof 0x240. 0x1408b20c0 starts TtlMenuFigureInfo."
+scope_functions = ["0x1408b1d40", "0x1408b1e60", "0x1408b1eb0", "0x1408b1f20", "0x1408b2010", "0x1408b2060", "0x1408b2070"]
+class_recovery = "reviewed"
+recovery_notes = "7/7 listed functions exact. Every relocation was checked one-to-one: the vtable dat_141122708 = ??_7TtlFigureCustomStatus, the OggyBaseSe ctor/dtor, Common::OggyBase::vf04 (the destructor's statically bound virtual call), Menu::OggyBase vf05/vf07/vf08/vf09, __imp_?HeapFree, dat_1414c40f8 (CUSTOM_STATUS iggy pair), the literals dat_141122798/7c0/7e8 = L\"TTL_MNU_FCUS_06_002\"/L\"TTL_MNU_FCUS_06_003\"/L\"TTL_MNU_FCUS_09_018\", dat_1415681d0 with sub_140668d10, the OggyBase helpers sub_1402c8040/82a0/8340/83e0, and the folded state bodies (CharaStateNull::vf03 = xor/ret, ret_1_14001FA10 = mov eax,1/ret). The 8 trailing bytes stay opaque."
+behavior = "Status panel of the TTL figure customize menus. The constructor builds OggyBaseSe(2, 14), requests CUSTOM_STATUS.iggy/.iggytex, starts the movie and installs the state table. StateOpen waits for the base to be ready, then opens the movie and moves to the idle state. StateClose moves to the done state. vf09 runs the current state and updates the base unless the state returned nonzero. SetValues writes UI slots 1 and 9..12. SetStatus writes the slot 3 caption, the slot 8 caption (FCUS_09_018 when alt is set, FCUS_06_003 otherwise), slot 2 and slots 0 and 4..7. The destructor calls vf04 before ~OggyBaseSe."
+elapsed_hours = 0.12
+iterations = 3
+discoveries = ["Claim #670: the slot 8 caption matches only as an if/else of two complete calls (alt == 0 first); a ternary or a pre-assigned key pointer compiles to cmovne.", "The destructor's direct call to Common::OggyBase::vf04 is a virtual call made inside ~TtlFigureCustomStatus, which binds statically."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/TtlMenuFigureSelect"
 band = 4
 reason = "Issue #495: DBXV2 prospective exploration rank 1165 (band 4, effort 21.48, low confidence). Both listed destructor functions match 100% exact (2/2, 1169/1169 bytes, 38/38 relocations verified) in 3 compiles."
