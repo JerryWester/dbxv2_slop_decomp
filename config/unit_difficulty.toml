@@ -80,6 +80,23 @@ deferred_reason = "Assign 0x18003d620/0x18003e670/0x18003e6d0 to their real clas
 
 [[unit]]
 module = "xgcore"
+name = "GE/Resource"
+band = 4
+reason = "Issue #535: exploration extension queue_rank 4 (band 4, effort 21.99, medium confidence); ranks 1-3 skipped with documented reasons (#524, #502, #322). Adds Resource/Texture2D lifetime, creation, mapping and size members."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#535 reviewed all 25 listed functions. Texture2D (0x30) owns a 0x50 Texture2DDesc: TextureCreationDesc copy (0x00-0x1f), D3D11-like PlatformTextureDesc (0x20-0x47, misc flags left uninitialised by the ctor) and the PlatformResource at 0x48 (three COM interfaces freed by sub_180101220). Create(TextureImageDesc) walks the loader list at dat_1805f8080+8; Map/Unmap use the Engine device context with D3D11_MAP_WRITE_DISCARD."
+scope_functions = ["0x1800107a0", "0x180010a50", "0x18001fbc0", "0x1800955c0", "0x1800955f0", "0x180095620", "0x1800eaa50", "0x1800eaa80", "0x1800eaa90", "0x1800eaaa0", "0x180103590", "0x180103640", "0x1801036b0", "0x180103850", "0x180103950", "0x1801039c0", "0x1801039d0", "0x1801039e0", "0x1801039f0", "0x180103b10", "0x180103b80", "0x180103ba0", "0x180103bb0", "0x180103d60", "0x180103d80"]
+class_recovery = "partial"
+recovery_notes = "14/25 exact. Resource copy/assign/dtor and Texture2D Unmap newly exact. Texture2D ctor/dtor/Create x3/Map/QuerySize/ReleaseResource and both ??_E are structurally complete; loader registry, platform helpers (sub_180101220/180102fb0/180103230/180103500/180103f00) and the format table remain unnamed."
+behavior = "Texture2D defaults to a 1-mip 2D shader-resource texture; Create(desc) maps flags to usage (immutable/dynamic/default), bind (SRV|RT, UAV) and CPU write access, optionally scales to the back buffer, builds the platform texture and copies the desc back from it. Create(image) asks registered loaders to decode; Create(resource) wraps an existing native texture and marks it shared/immutable. Map only allows dynamic non-immutable textures. QuerySize returns bpp*w/8*h, times mips*6 for cube maps (mips not scaled down)."
+elapsed_hours = 0.35
+iterations = 3
+discoveries = ["Symbols 0x180095620 and 0x180103d80 renamed ??_G -> ??_E (array branch).", "The protected Resource(Type) ctor at 0x1800eaa50 is still missing from base: the header ctor takes unsigned int while the export mangles W4Type@Resource; changing it needs the derived-ctor callers in other TUs (Sampler, ConstantBuffer, VertexShader, ComputeShader, VertexBuffer, IndexBuffer, Surface, GenericBuffer) to pass Resource::Type.", "LTCG evidence: sub_180101220 is called with the platform in rdx and no rcx setup (first argument eliminated); sub_180103230 gets its out pointer in r8; QuerySize keeps m_desc in r8 across the leaf sub_180103f00 (interprocedural register allocation). Map differs only in scheduling around the zeroed D3D11_MAPPED_SUBRESOURCE (ZeroMemory and = {} give the same code). These are what is left of the ReleaseResource/Create/dtor/QuerySize differences.", "Texture2D ctor and both ??_E differ only by the g_heap boundary (lea rcx,g_heap before Alloc/Free)."]
+deferred_reason = "Remaining differences are LTCG boundaries (dropped first arguments, cross-call register use, g_heap) plus the Resource(Type) declaration change across derived TUs, which needs its own claims."
+
+[[unit]]
+module = "xgcore"
 name = "XG/FixedSizeAllocator"
 band = 5
 reason = "Issue #173: all three unmatched functions differ only by a heap-instance load omitted by retail LTCG; standalone /c cannot eliminate this unused receiver with the current shared heap declaration."

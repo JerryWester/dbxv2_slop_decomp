@@ -4,6 +4,7 @@ namespace XG {
 enum ErrorCode {
     kErrorCode_Success = 0,
     kErrorCode_Error = -1,
+    kErrorCode_NotFound = -2,  // GUESS: no texture loader accepted the image
     kErrorCode_InvalidArg = -3,
     kErrorCode_Failed = -6,  // 0xfffffffa: returned on bad desc / allocation failure
 };

@@ -48,24 +48,74 @@ enum ShaderStage { };
 enum GenericBufferType { };
 enum PrimitiveType { };
 
-// Platform-side object of a resource.
+// Platform-side object of a texture: three COM interfaces released (and the
+// block freed) by sub_180101220.
 struct PlatformResource {
-    void* unk00;
-    void* resource;  // 0x08  e.g. ID3D11Texture2D
+    void* texture;                   // 0x00  ID3D11Texture2D (mapped)
+    void* resource;                  // 0x08  e.g. the shader resource view
+    void* unk10;                     // 0x10
 };
 
-struct Texture2DDesc {
+// Creation parameters of a Texture2D; copied whole into Texture2DDesc.
+struct TextureCreationDesc {
     unsigned int width;       // 0x00
     unsigned int height;      // 0x04
-    unsigned int format;      // 0x08
-    unsigned char unk0c[4];
-    int dimension;            // 0x10  6: cube map
-    unsigned char unk14[0x34];
-    PlatformResource* platform;  // 0x48
+    unsigned int format;      // 0x08  low byte indexes the DXGI format table dat_18033ff90
+    unsigned int mip_levels;  // 0x0c
+    int dimension;            // 0x10  1: 2D, 6: cube map (array size)
+    unsigned int flags;       // 0x14  1 immutable, 2 render target, 0x10000 dynamic (CPU write),
+                              //       0x1000000 unordered access, 0x2000000 immutable
+    float scale;              // 0x18  > 0: size relative to the back buffer
+    unsigned int unk1c;       // 0x1c
+};
+
+// Image to decode through the registered texture loaders.
+struct TextureImageDesc {
+    const void* data;  // 0x00
+};
+
+// D3D11-like platform description (GUESS field names), passed to sub_180102fb0.
+struct PlatformTextureDesc {
+    unsigned int width;       // 0x20
+    unsigned int height;      // 0x24
+    unsigned int mip_levels;  // 0x28
+    unsigned int array_size;  // 0x2c
+    unsigned int unk30;       // 0x30
+    unsigned int usage;       // 0x34  D3D11_USAGE
+    unsigned int format;      // 0x38  DXGI_FORMAT
+    unsigned int bind_flags;  // 0x3c  D3D11_BIND_FLAG
+    unsigned int cpu_access;  // 0x40  D3D11_CPU_ACCESS_FLAG
+    unsigned int misc_flags;  // 0x44  not initialised by the constructor
+};
+
+struct Texture2DDesc : TextureCreationDesc {
+    PlatformTextureDesc platform_desc;  // 0x20
+    PlatformResource* platform;         // 0x48
+};
+
+// Subresource to map: D3D11CalcSubresource(mip, slice, mip_levels).
+struct TextureMapIndex {
+    unsigned int mip;         // 0x00
+    unsigned int slice;       // 0x04
+    unsigned int mip_levels;  // 0x08
+};
+
+struct TextureMap {
+    unsigned int pitch;  // 0x00  row pitch
+    void* data;          // 0x08
 };
 
 class XGCORE_API Texture2D : public Resource {
 public:
+    Texture2D();
+    virtual ~Texture2D();
+    unsigned int QuerySize() const override;
+    void ReleaseResource() override;
+    ErrorCode Create(const TextureCreationDesc& desc);
+    ErrorCode Create(const TextureImageDesc& desc);
+    ErrorCode Create(void* resource);
+    ErrorCode Map(const TextureMapIndex& index, TextureMap& map);
+    void Unmap(const TextureMapIndex& index);
     void* GetResource() override;
     void* GetPlatformResource() override;
     int IsCubeMap() const;
