@@ -7206,7 +7206,7 @@
 0x14018fa20 0x225 sub_14018fa20 kind=func
 0x14018fc50 0x77 sub_14018fc50 kind=func
 0x14018fcd0 0xd8 sub_14018fcd0 kind=func
-0x14018fdb0 0x4ee XG::Game::Battle::StageTalkEvent::StageTalkEvent_ctor_or_dtor_1 kind=func  # guess
+0x14018fdb0 0x4ee ??0StageTalkEvent@Battle@Game@XG@@QEAA@H@Z kind=func  # medium
 0x1401902a0 0x18 sub_1401902a0 kind=func
 0x1401902c0 0xb9 sub_1401902c0 kind=func
 0x140190380 0x18a ??1StageTalkEvent@Battle@Game@XG@@UEAA@XZ kind=func  # medium

@@ -263,7 +263,7 @@ functions = ["0x14038f290", "0x14038f430", "0x1403958b0", "0x1403958f0", "0x1403
 [[unit]]
 name = "Game/Battle/StageTalkEvent"
 complete = true
-functions = ["0x140190380", "0x140190530"]
+functions = ["0x14018fdb0", "0x140190380", "0x140190530"]
 
 [[unit]]
 name = "Game/Lobby/CLobbyScriptDataManager"
