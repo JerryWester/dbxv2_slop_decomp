@@ -35,7 +35,13 @@ struct OggyUiPrefix {
         void* unknown_slots06[3];
         int (*width)(OggyUiPrefix* self);      // slot9
         int (*height)(OggyUiPrefix* self);     // slot10
-        void* unknown_slots11[25];
+        void* unknown_slots11[16];
+        // slots 27..29 and 35: configured by Menu::OggyBase::vf08 after creation.
+        void (*set_slot27)(OggyUiPrefix* self, void* value);
+        void (*set_slot28)(OggyUiPrefix* self, void* value);
+        void (*set_slot29)(OggyUiPrefix* self, int enable);
+        void* unknown_slots30[5];
+        void (*set_callback)(OggyUiPrefix* self, void (*callback)(void* context), void* context);
         std::uintptr_t (*lookup)(OggyUiPrefix* self, const char* name);
         void (*invoke)(OggyUiPrefix* self, const char* method, void* result,
                        int count, const OggyUiValuePrefix* arguments);
@@ -60,6 +66,8 @@ static_assert(offsetof(OggyUiPrefix::Interface, advance) == 0x08, "observed UI s
 static_assert(offsetof(OggyUiPrefix::Interface, display) == 0x18, "observed UI slot3");
 static_assert(offsetof(OggyUiPrefix::Interface, draw_region) == 0x28, "observed UI slot5");
 static_assert(offsetof(OggyUiPrefix::Interface, width) == 0x48, "observed UI slot9");
+static_assert(offsetof(OggyUiPrefix::Interface, set_slot27) == 0xd8, "observed UI slot27");
+static_assert(offsetof(OggyUiPrefix::Interface, set_callback) == 0x118, "observed UI slot35");
 static_assert(offsetof(OggyUiPrefix::Interface, invoke) == 0x128, "observed UI slot37");
 static_assert(offsetof(OggyUiPrefix::Interface, lookup) == 0x120, "observed UI slot36");
 static_assert(offsetof(OggyUiPrefix::Interface, set_member) == 0x130, "observed UI slot38");
@@ -185,7 +193,17 @@ public:
 
 protected:
     bool m_unk1b0;                           // +0x1b0
-    int m_unk1b4;                            // +0x1b4
+    union {
+        int m_unk1b4;                        // +0x1b4
+        struct {
+            unsigned int suspended : 1;      // skips vf09/vf11
+            unsigned int bit1 : 1;
+            unsigned int bit2 : 1;
+            unsigned int bit3 : 1;
+            unsigned int bit4 : 1;
+            unsigned int bit5 : 1;           // disables UI slot 29 when set
+        } m_flags1b4;
+    };
     Battle::CharacterFileTable m_char_files; // +0x1b8
 };
 }  // namespace Menu
