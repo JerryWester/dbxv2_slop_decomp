@@ -1,0 +1,31 @@
+#pragma once
+#include "Job/IFunctor.h"
+
+namespace XG { namespace Job {
+// Concrete receiver/member callback storage reviewed in Menu::Load.
+template<class T> class Functor : public IFunctor {
+public:
+    typedef void (T::*Callback)(HandlePrefix*);
+    Functor(T* receiver, const Callback& callback)
+        : m_receiver(receiver), m_callback(callback) {}
+    void Invoke(HandlePrefix* job) override {
+        (m_receiver->*m_callback)(job);
+    }
+private:
+    T* m_receiver;
+    Callback m_callback;
+};
+
+// Borrowed queue view: only submission slot2 is reviewed. The queue accepts
+// the allocated functor and returns a separately tracked job handle.
+struct QueuePrefix {
+    struct Dispatch {
+        void* unknown_slots00[2];
+        HandlePrefix* (*submit)(QueuePrefix*, IFunctor*, int);
+    };
+    const Dispatch* dispatch;
+    HandlePrefix* Submit(IFunctor* functor, int flags) {
+        return dispatch->submit(this, functor, flags);
+    }
+};
+}}

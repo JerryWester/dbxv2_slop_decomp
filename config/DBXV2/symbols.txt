@@ -3299,6 +3299,7 @@
 0x1400c0510 0x20d sub_1400c0510 kind=func
 0x1400c0720 0xa8 sub_1400c0720 kind=func
 0x1400c07d0 0x11f ?PostMultiplyMatrix@Battle@Game@XG@@YAPEAUEmMatrix@Eva@3@PEAU453@PEBU453@@Z kind=func  # inferred
+0x1400c09bc 0x9 ??_9Load@Menu@Game@XG@@$BJI@AA kind=leaf # #497 observed callback/helper, name inferred
 0x1400c0a40 0x31 ??_GFPF_Operator@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1400c0a80 0x31 ??_GIEmVfxOwner@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1400c0ac0 0x4b ??_GINetworkEvent@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
@@ -6119,6 +6120,7 @@
 0x140152a00 0x98 sub_140152a00 kind=func
 0x140152aa0 0x29 hkReferencedObject::hkReferencedObject_ctor_or_dtor_1 kind=func  # guess
 0x140152ad0 0x1d0 sub_140152ad0 kind=func
+0x140152ca0 0xf ?Invoke@?$Functor@VLoad@Menu@Game@XG@@@Job@XG@@UEAAXPEAUHandlePrefix@23@@Z kind=leaf # #497 observed callback/helper, name inferred
 0x140152cb0 0x6a XG::Game::Battle::Core::`anonymous_namespace'::JobCallbackUpdatePhys::vf01 kind=func  # guess
 0x140152d20 0x16 XG::Game::Battle::Core::`anonymous_namespace'::JobCallbackUpdateSys::vf01 kind=func  # guess
 0x140152d36 0x3d frag_140152d36 kind=frag

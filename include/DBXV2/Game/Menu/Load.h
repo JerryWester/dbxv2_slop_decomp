@@ -4,8 +4,9 @@
 
 namespace XG { namespace Game { namespace Menu {
 // RTTI identifies Menu::OggyBase directly. Derived LoadVsGBB places its first
-// member at1f0, bounding this working view. Full allocation/alignment and the
-// omitted common Helper/LayoutFixer inheritance remain unrecovered.
+// member at1f0, bounding this working view. The common parent supplies the
+// reviewed multiple-inheritance shape; its Helper mirror and the full original
+// allocation/alignment and nominal APIs remain partial.
 class Load : public OggyBase {
 public:
     Load(int file_count, int slot_count);
@@ -22,7 +23,7 @@ public:
 
     int TestFlags(int mask) const; // GUESS: name.
     void SetFlags(int mask, int enabled); // GUESS: name.
-    // GUESS: name/queue view. Pending actual Job::Functor creation/dispatch ABI.
+    // GUESS: name. Borrowed Job::QueuePrefix; the full queue API is unknown.
     void SubmitDraw(void* queue);
 private:
     struct FieldView {

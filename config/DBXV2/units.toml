@@ -473,8 +473,8 @@ functions = ["0x1408cc8a0", "0x1408cd010", "0x1408cd240", "0x1408cd280", "0x1408
 
 [[unit]]
 name = "Game/Menu/Load"
-complete = false
-functions = ["0x140667900", "0x140667930", "0x140667940", "0x140667990", "0x140667a80", "0x140667a90", "0x140667aa0", "0x140667ab0", "0x140667ad0", "0x140667b00"]
+complete = true
+functions = ["0x140667900", "0x140667930", "0x140667940", "0x140667990", "0x140667a80", "0x140667a90", "0x140667aa0", "0x140667ab0", "0x140667ad0", "0x140667b00", "0x140152ca0", "0x140152df0", "0x1400c09bc"]
 
 [[unit]]
 name = "Game/Menu/PartnerCustomize"

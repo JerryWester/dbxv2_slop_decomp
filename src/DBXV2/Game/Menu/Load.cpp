@@ -1,6 +1,8 @@
 #include "XG/Heap.h"
 #include "Game/Menu/Load.h"
 #include "Eva/EmDrawContext.h"
+#include "Game/Common/FrameTiming.h"
+#include "Job/Functor.h"
 
 namespace XG { namespace Game { namespace Menu {
 int sub_14066d5a0(OggyBase* self);
@@ -8,6 +10,18 @@ int sub_14066d5a0(OggyBase* self);
 Load::Load(int file_count, int slot_count) : OggyBase(file_count, slot_count) {
     m_load_fields.flags = 0;
 }
+
+void Load::SubmitDraw(void* queue) {
+    if (Common::IsLastFrameworkFrame()) {
+        Job::Functor<Load>::Callback callback = &Load::vf19;
+        Job::IFunctor* functor = XG_NEW Job::Functor<Load>(this, callback);
+        void* job = static_cast<Job::QueuePrefix*>(queue)->Submit(functor, 0);
+        if (job) m_list08.push_back(job);
+    }
+}
+
+static_assert(sizeof(Job::Functor<Load>::Callback) == 16, "observed callback storage");
+static_assert(sizeof(Job::Functor<Load>) == 32, "observed allocation size");
 
 int Load::TestFlags(int mask) const {
     return (m_load_fields.flags & mask) != 0;
