@@ -275,6 +275,22 @@ discoveries = ["A helper taking the enclosing list rather than its embedded tabl
 
 [[unit]]
 module = "render_pass_x64"
+name = "Game/Common/PortraitManager"
+band = 3
+reason = "Issue #511: exploration extension rank 5 (band 3, effort 8.17, medium confidence), stacked during main push cooldown. Added the 1 unassigned exported member IsInitialized() const (0x18001ff10, 4 bytes), which was already defined inline in PortraitManager.h and matches 100% exact (0 relocs) with v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Added PortraitManager::IsInitialized() const (0x18001ff10, 4 bytes) to manifest. Existing 27/39 matches preserved; total 28/40 exact. Remaining 12 preexisting functions (PortraitRenderingSetupParam ctor, PortraitManager deleting dtor, matrix helpers, Render, MakePortraitCanvasDesc, edge/normal/union/canvas/UV helpers) remain partial."
+scope_functions = ["0x18001ff10", "0x180066e30", "0x1800671f0", "0x1800672f0", "0x180067360", "0x180067430", "0x180067470", "0x180067570", "0x180067580", "0x180067f50", "0x180067f80", "0x180068010", "0x180068510", "0x180068750", "0x180068820", "0x1800688a0", "0x180068a00", "0x180068a10", "0x180069070", "0x1800690f0", "0x1800692f0", "0x1800694d0", "0x1800696c0", "0x180069750", "0x180069860", "0x180069960", "0x1800699d0", "0x180069a90", "0x180069bc0", "0x180069cf0", "0x180069de0", "0x180069e10", "0x180069e80", "0x180069ee0", "0x18006a2b0", "0x18006a440", "0x18006a630", "0x18006aa70", "0x18006aae0", "0x18006ac00"]
+class_recovery = "partial"
+recovery_notes = "28/40 listed functions match 100% exact (+1 function / +4 bytes: IsInitialized). 12 preexisting functions remain partial."
+behavior = "Manifest extension adding PortraitManager::IsInitialized() const (returns m_initialized)."
+elapsed_hours = 0.02
+iterations = 1
+discoveries = ["Claim #511 added 0x18001ff10 (PortraitManager::IsInitialized, 4 bytes, 0 relocs) to Game/Common/PortraitManager: 100% exact on attempt 1, bringing the unit to 28/40 exact."]
+
+[[unit]]
+module = "render_pass_x64"
 name = "Game/Common/SamplerManager"
 band = 2
 reason = "Issue #499: extension queue_rank 1 (band 2, effort 10.14, medium confidence), chosen after non-generated prospective work was exhausted (AGENTS.md priority 2). The three added exported implicit members match 100% exact with MSVC v141 (19.16.27054, /Ob1)."
