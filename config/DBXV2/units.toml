@@ -425,8 +425,12 @@ functions = ["0x140455c80", "0x140456380"]
 
 [[unit]]
 name = "Game/Lobby/CMain"
-complete = true
-functions = ["0x1403f29b0", "0x1403f31d0"]
+complete = false
+functions = [
+  "0x1403f29b0", "0x1403f31d0", "0x1403f3300", "0x1403f33d0",
+  "0x1403f34a0", "0x1403f34f0", "0x1403f3560", "0x1403f3e90",
+  "0x1403f4020", "0x1403f41c0",
+]
 
 [[unit]]
 name = "Game/Menu/Main"

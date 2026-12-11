@@ -1,26 +1,11 @@
 #pragma once
 #include <vector>
 #include "ao/SysMsg.h"
+#include "Game/Lobby/CProc.h"
 
 namespace XG {
 namespace Game {
 namespace Lobby {
-
-class CProcBase {
-public:
-    virtual ~CProcBase();  // 0x1404115c0
-    void sub_1404115d0();  // GUESS: implementation external
-    unsigned char m_pad08[0x20];
-};
-
-template <class T>
-class CProc : public CProcBase {
-public:
-    virtual ~CProc() {}
-    // 0x1403bc430: calls the member function pointer stored at +0x28/+0x30.
-    virtual void vf01();
-    unsigned char m_pad28[0x18];  // total 0x40
-};
 
 // RTTI: Lobby::IEvent. Its own vtable leaves slots 1..3 pure.
 class IEvent {

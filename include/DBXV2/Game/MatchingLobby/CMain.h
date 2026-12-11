@@ -7,6 +7,8 @@ namespace Game {
 namespace Common {
 
 struct GrassActionResourceLoader {
+    int IsLoaded();   // sub_1402c6a00
+    void Load();      // sub_1402c6a50
     void Finalize();  // sub_1402c6b00
     ~GrassActionResourceLoader();  // 0x1402c6910
     unsigned char m_data[0x18];
