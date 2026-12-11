@@ -5339,6 +5339,23 @@ discoveries = ["Claim #480 (2 compiles): 2/2 exact (757/757 bytes, 32/32 relocat
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/QTheme"
+band = 2
+reason = "Issue #746: class expansion of the generated deleting-destructor-only group Game/Menu/QTheme (DBXV2 non-generated prospective/extension queues exhausted). RTTI/vtable/ctor/xref review found a 0x200-byte Menu::OggyBase subclass with 7 own functions; 6/7 (684/1123 bytes) exact with MSVC v141, Refresh differs only in switch lowering."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: XG::Game::Menu::QTheme : Menu::OggyBase (-> Common::OggyBase, Job::Helper, OggyBaseLayoutFixer). Vtable dat_1410c4958: own entries are [0] ??_G 0x140596690, [9] vf09 0x1405967c0 and [11] vf11 0x140596730; the rest are inherited. Vtable xrefs: constructor 0x140596550 and ??_G only. Owners 0x140394d70 and 0x1407f2910 allocate 0x200 bytes, call QTheme(int with_guide, int slot7, int show_mode) and then ShowSlot8 0x1405967a0; 0x140390340 calls ShowSlot9 0x1405967b0. Refresh 0x140596850 (0x1b7 including its two-level jump table) is tail-called only from vf09. 0x1405962f0..0x140596542 is PrivateSpaceDialog (#742); code after Refresh belongs to other classes. Layout: Menu::OggyBase to +0x1d8, 8 opaque bytes, show mode +0x1e0, slot-7 value +0x1e4, quest type/id +0x1e8/+0x1ec (copied from dat_14157f2b8 +0x24/+0x28), ButtonGuide* +0x1f0 (0x210-byte allocation), draw delay +0x1f8 (starts at 5), 4 unaccessed bytes; sizeof 0x200. Data: dat_1414bc9c0 (QTHEME.iggy/.iggytex), dat_1414bc9d8[3] (fallback L\"\\xff1f\\xff1f\\xff1f\"), dat_1415681b8 (+0x928 quest text table), empty literal dat_140f68388."
+scope_functions = ["0x140596550", "0x140596690", "0x140596730", "0x1405967a0", "0x1405967b0", "0x1405967c0", "0x140596850"]
+class_recovery = "reviewed"
+recovery_notes = "6/7 listed functions exact; relocations checked one-to-one: vtable dat_1410c4958 = ??_7QTheme, Menu::OggyBase ctor/dtor/vf05/vf08/vf09/vf11, __imp_HeapFree, __imp_??2 (XG_NEW), ButtonGuide ctor 0x1406562d0, sub_140656490, sub_1402c8040/83e0/82a0, dat_1414bc9c0 and dat_14157f2b8. vf07 calls in vf09/vf11 are virtual (slot 7) in retail. Refresh has the same callee sequence (sub_1402c82a0, sub_1408092d0, sub_1402c8340, sub_1402b9ad0, g_1415681b8, fallback table, empty literal) but retail lowers the quest-type switch (0 -> 0; 1..16 and 18 -> 1; else -1) to a two-level jump table (19-byte index, 3 targets), while v141 here emits a range-compare tree for grouped labels or a 19-entry one-level table for separate case bodies. Layout, virtual interface, ownership (owns m_guide, deleted in the destructor) and adjacent methods were reviewed; +0x1d8 and +0x1fc stay opaque."
+behavior = "Quest theme banner (QTHEME.iggy) with an optional button guide. The constructor builds a Menu::OggyBase(2, 11), requests the iggy pair, starts the movie, copies the current quest type/id and optionally creates a ButtonGuide. vf09 opens the movie (vf08(1, -1, -1)) once it and the guide are ready, then fills it via Refresh; afterwards it updates the movie and the guide. vf11 skips drawing for five frames after both are ready, then draws the movie and the guide. Refresh writes slot 0 = banner kind from the quest type (only when show mode is set), slot 1 = quest id, slots 2..4 = three quest text lines (fallback fullwidth question marks), slot 5 = empty text, slot 6 = guide present, slot 7 = the constructor value and slot 10 = -4 when sub_1402b9ad0() returns 3, else 0. ShowSlot8/ShowSlot9 set UI slots 8/9 to 1."
+elapsed_hours = 0.6
+iterations = 10
+deferred_reason = "Refresh 0x140596850: only the switch lowering differs. Next step: find another retail v141 switch that uses a two-level (byte index) table and compare its source shape; tried grouped labels (direct and in an inline helper, with and without an explicit case 17 or default), and separate per-case bodies (direct and as returns)."
+discoveries = ["Claim #746: the constructor must read dat_14157f2b8 into a local before the two member copies; otherwise the store to the first member forces a reload of the global.", "Refresh's slot-10 value needs `!= 3 ? 0 : -4` for the retail mov -4 / cmovne order; the three text lines are written out (separate fallback element loads).", "Switch lowering hypotheses tried (all different from retail's two-level table): grouped labels give a compare tree; separate bodies give a one-level 19-entry table."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/RecordEmotion"
 band = 3
 reason = "Issue #481: DBXV2 prospective exploration rank 1165 (band 3, effort 16.75, low confidence). Both listed destructor functions match 100% exact (2/2, 765/765 bytes, 37/37 relocations verified) in 2 compiles."

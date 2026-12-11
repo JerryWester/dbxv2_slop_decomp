@@ -884,6 +884,11 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Menu/QTheme"
+complete = false
+functions = ["0x140596550", "0x140596690", "0x140596730", "0x1405967a0", "0x1405967b0", "0x1405967c0", "0x140596850"]
+
+[[unit]]
 name = "Game/Menu/RecordEmotion"
 complete = false
 functions = ["0x1405b8dd0", "0x1405b90a0", "0x1405b90e0", "0x1405b9170", "0x1405b9270"]
