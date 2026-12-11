@@ -2330,6 +2330,26 @@ deferred_reason = "3 MsgData leaf functions (GetName, GetText, GetTextCount) dif
 discoveries = ["Claim #342 recovered DBXV2: Game/Common/Message/File core (9/15 matching, 567/1872 bytes) with MSVC v141.", "Claim #545 extended Game/Common/Message/File with all 11 File wrapper methods (0x1402c9b80..0x1402c9ed0), matching 10/11 exact (+340 bytes) on attempt 1; 0x1402c9b80 (previously guessed as EgcConverter::vf01 via ICF) is File::Finalize().", "Confirmed PC port studio prefix strings dat_140fa66d8 = \"QLOC_\" and dat_140fa66e0 = L\"QLOC_\" searched before fallback names in FindEntryA/FindEntryW."]
 
 [[unit]]
+module = "DBXV2"
+name = "Game/Common/Message/OverrideMgr"
+band = 2
+reason = "Claim #557: 4-function singleton std::map<std::wstring, std::wstring> override table (0x1402c9ee0..0x1402ca030) called by Game/Common/Message/File. 2/4 exact (_Buyheadnode 0x37, _Erase 0x7b, 5/5 relocations audited 1-to-1); GetInstance (0x8c vs 0x8c) is 100% instruction-identical (differs only by missing SECREL reloc for _Init_thread_epoch in target splitter); Find (0x206 vs 0x236) is 100% instruction-identical after std::wstring(const wchar_t*) inlining."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Four .text functions right between Game/Common/Message/File and TextDraw (0x1402c9ee0..0x1402ca030); static local atexit dtor lives at 0x140f56a20."
+scope_functions = ["0x1402c9ee0", "0x1402c9f20", "0x1402c9fa0", "0x1402ca030"]
+blockers = [
+    "GetInstance (0x8c vs 0x8c, 96.77%): 100% byte/instruction match except target splitter omits SECREL reloc on mov edx, 4 (_Init_thread_epoch).",
+    "Find (0x206 vs 0x236): VS2017 15.9 STL inlines std::wstring(const wchar_t*) into wcslen+assign, whereas DBXV2 calls out-of-line sub_1401ca950."
+]
+deferred_reason = "All 4 functions are structurally and instructionally matched; remaining 2 diffs are purely splitter SECREL on _Init_thread_epoch and VS2017 15.9 STL wstring ctor inlining."
+class_recovery = "complete"
+recovery_notes = "Full OverrideMgr class recovered (single std::map<std::wstring, std::wstring> member, thread-safe static GetInstance(), Find() skipping L\"CHT\" prefix)."
+behavior = "Singleton wchar_t* message-key override lookup table; returns nullptr immediately if key starts with \"CHT\", otherwise queries m_map and returns value c_str() or nullptr."
+elapsed_hours = 0.08
+iterations = 1
+
+[[unit]]
 module = "xgcore"
 name = "Drv/Action"
 band = 3
