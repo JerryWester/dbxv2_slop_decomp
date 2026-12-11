@@ -134,7 +134,7 @@ functions = ["0x180066e30", "0x1800671f0", "0x1800672f0", "0x180067360", "0x1800
 
 [[unit]]
 name = "Game/Common/SamplerManager"
-functions = ["0x1800379d0", "0x1800379f0", "0x180037a20", "0x180037aa0", "0x180037c90", "0x180037ec0", "0x180037f50", "0x180037fe0", "0x180038070"]
+functions = ["0x18001aff0", "0x18001bcc0", "0x18001cb20", "0x1800379d0", "0x1800379f0", "0x180037a20", "0x180037aa0", "0x180037c90", "0x180037ec0", "0x180037f50", "0x180037fe0", "0x180038070"]
 
 [[unit]]
 name = "Game/Common/SceneEnvToonManager"
