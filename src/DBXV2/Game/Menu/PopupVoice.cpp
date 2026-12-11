@@ -44,7 +44,7 @@ PopupVoice::PopupVoice() : OggyBaseSe(2, 5), m_current1f0(-1), m_selected1f4(-1)
     sub_14066d830(this, 2, 0);
 }
 
-void PopupVoice::vf13() {
+void PopupVoice::vf13(const OggyEventPrefix*) {
     sub_14066d830(this, 2, 1);
     sub_14066d830(this, 1, 1);
     if (m_selected1f4 < 0) {

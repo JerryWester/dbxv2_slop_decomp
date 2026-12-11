@@ -12,7 +12,7 @@ public:
     Load(int file_count, int slot_count);
     ~Load() override {}
     void vf11(Eva::EmDrawContext* context) override; // Shared external entry.
-    void vf13() override; // Shared external entry; nominal contract partial.
+    void vf13(const OggyEventPrefix* event) override; // Shared external entry; nominal contract partial.
     void vf16(const OggyEventPrefix* event) override; // Folded external no-op.
     void vf17(const OggyEventPrefix* event) override; // Folded external no-op.
     virtual void vf18(); // External no-op, called once by vf21.

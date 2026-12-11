@@ -252,7 +252,7 @@ void ItemList::vf09(float elapsed) {
     }
 }
 
-void ItemList::vf13() {
+void ItemList::vf13(const OggyEventPrefix*) {
     m_state26c = 0;
     if (m_obj310 != nullptr) sub_140656490(m_obj310, 0, 0, 0);
     switch (m_mode1f0) {

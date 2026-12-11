@@ -93,7 +93,7 @@ public:
     virtual ~MenuOptionHud();
     void vf04() override;
     void vf12() override;
-    void vf13() override;
+    void vf13(const OggyEventPrefix* event) override;
     void vf14(const OggyEventPrefix* event) override;
     void vf15() override;
     void vf17(const OggyEventPrefix* event) override;

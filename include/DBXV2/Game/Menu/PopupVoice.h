@@ -15,7 +15,7 @@ public:
         Common::OggyBase::vf04();
     }
     void vf09(float elapsed) override;  // 0x14058ecf0
-    void vf13() override;               // 0x14058ec10
+    void vf13(const OggyEventPrefix* event) override;               // 0x14058ec10
     void vf17(const OggyEventPrefix* event) override;  // 0x14058ec90
 
     int HasSelection();  // 0x14058ecc0

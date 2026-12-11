@@ -35,7 +35,7 @@ public:
     ~LobbyMenu() override;
     void vf09(float elapsed) override;
     void vf11(Eva::EmDrawContext* context) override;
-    void vf13() override;
+    void vf13(const OggyEventPrefix* event) override;
     void vf14(const OggyEventPrefix* event) override;
     void vf15() override;
     void vf17(const OggyEventPrefix* event) override;

@@ -199,7 +199,7 @@ public:
     void vf09(float elapsed) override;
     void vf11(Eva::EmDrawContext* ctx) override;
     virtual void vf12();
-    virtual void vf13();
+    virtual void vf13(const OggyEventPrefix* event);
     virtual void vf14(const OggyEventPrefix* event);
     virtual void vf15();
     virtual void vf16(const OggyEventPrefix* event);

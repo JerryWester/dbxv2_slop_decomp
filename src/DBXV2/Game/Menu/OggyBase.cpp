@@ -87,7 +87,7 @@ void OggyBase::vf12() {
     sub_1402c7810(this);
 }
 
-void OggyBase::vf13() {
+void OggyBase::vf13(const OggyEventPrefix*) {
     m_flags1b4.suspended = 1;
 }
 

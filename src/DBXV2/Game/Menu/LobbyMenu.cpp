@@ -133,7 +133,7 @@ LobbyMenu::~LobbyMenu() {
     if (m_child240 != nullptr) { delete m_child240; m_child240 = nullptr; }
 }
 
-void LobbyMenu::vf13() {
+void LobbyMenu::vf13(const OggyEventPrefix*) {
     m_value1f0 = m_value1f4;
 }
 

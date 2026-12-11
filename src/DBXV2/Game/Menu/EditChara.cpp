@@ -43,7 +43,7 @@ void EditChara::vf11(Eva::EmDrawContext* ctx) {
     if (m_obj6f0 != nullptr) m_obj6f0->Draw(ctx);
 }
 
-void EditChara::vf13() {
+void EditChara::vf13(const OggyEventPrefix*) {
     sub_1402c83f0(this, 4, 1);
     m_obj6b8->Func56490(0, 0, 0);
 }

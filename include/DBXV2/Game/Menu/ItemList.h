@@ -68,7 +68,7 @@ public:
     ItemList(int first, int second, const ItemListArguments& arguments);
     ~ItemList() override;
     void vf09(float elapsed) override;
-    void vf13() override;
+    void vf13(const OggyEventPrefix* event) override;
 
 private:
     int Func66D5E0(int arg);             // sub_14066d5e0

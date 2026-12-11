@@ -59,7 +59,7 @@ class EditChara : public OggyBaseSe {
 public:
     ~EditChara() override;
     void vf11(Eva::EmDrawContext* ctx) override;
-    void vf13() override;
+    void vf13(const OggyEventPrefix* event) override;
     void vf17(const OggyEventPrefix* event) override;
 
 private:

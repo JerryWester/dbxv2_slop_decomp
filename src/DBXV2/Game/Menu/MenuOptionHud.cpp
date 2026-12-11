@@ -5,7 +5,7 @@ namespace XG {
 namespace Game {
 namespace Menu {
 
-void MenuOptionHud::vf13() {
+void MenuOptionHud::vf13(const OggyEventPrefix*) {
     if (m_obj728 == nullptr) {
         g_menu_opt_state_cf0c = 3;
         if (m_unk474 == 0) Func66D830(1, 1);

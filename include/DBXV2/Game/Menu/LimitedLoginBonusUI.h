@@ -50,7 +50,7 @@ public:
     void vf03() override;
     void vf09(float elapsed) override;
     void vf11(Eva::EmDrawContext* context) override; // Shared external entry.
-    void vf13() override; // Shared external entry.
+    void vf13(const OggyEventPrefix* event) override; // Shared external entry.
 
 private:
     std::uintptr_t m_members1f0[20];

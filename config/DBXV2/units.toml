@@ -1086,7 +1086,7 @@ functions = ["0x1408c0180", "0x1408c0280", "0x1408c02f0"]
 
 [[unit]]
 name = "Game/Menu/TtlTrendGauge"
-complete = false
+complete = true
 functions = ["0x1408bfa00", "0x1408bfaf0", "0x1408bfb60", "0x1408bfba0", "0x1408bfcb0", "0x1408bff30"]
 
 [[unit]]

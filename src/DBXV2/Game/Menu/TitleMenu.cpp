@@ -164,7 +164,7 @@ void TitleMenu::vf11(Eva::EmDrawContext* ctx) {
     if (m_obj680 != nullptr) m_obj680->Draw(ctx);
 }
 
-void TitleMenu::vf13() {
+void TitleMenu::vf13(const OggyEventPrefix*) {
     if (m_scene) m_scene->Func5FC920();
 }
 

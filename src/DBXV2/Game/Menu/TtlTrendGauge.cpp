@@ -47,13 +47,12 @@ inline TtlTrendGauge::~TtlTrendGauge() {
     m_sound1f0 = nullptr;
 }
 
-// Not matching (#752): retail keeps rdx live across the release call and passes
-// it on to Menu::OggyBase::vf13, so slot 13 most likely takes an argument that
-// the shared declaration does not have yet (a shared-header prerequisite).
-void TtlTrendGauge::vf13() {
+// Slot 13 receives the event record from the Menu::OggyBase dispatcher (#761);
+// the release keeps it live and forwards it to the base handler.
+void TtlTrendGauge::vf13(const OggyEventPrefix* event) {
     sub_140363bf0(m_sound1f0);
     m_sound1f0 = nullptr;
-    OggyBase::vf13();
+    OggyBase::vf13(event);
 }
 
 void TtlTrendGauge::vf17(const OggyEventPrefix* event) {

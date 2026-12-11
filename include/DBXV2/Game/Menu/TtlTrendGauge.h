@@ -12,7 +12,7 @@ public:
     TtlTrendGauge();                                   // 0x1408bfa00
     ~TtlTrendGauge() override;                         // inlined in ??_G 0x1408bfaf0
     void vf09(float elapsed) override;                 // 0x1408bfcb0
-    void vf13() override;                              // 0x1408bfb60
+    void vf13(const OggyEventPrefix* event) override;                              // 0x1408bfb60
     void vf17(const OggyEventPrefix* event) override;  // 0x1408bfba0
 
     // Writes UI slot 7 = message "TTL_EPI_LV_%02d" for level.

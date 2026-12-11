@@ -23824,7 +23824,7 @@
 0x1404f7280 0x76b XG::Game::Menu::EditChara::EditChara_ctor_or_dtor_1 kind=func  # guess
 0x1404f79f0 0x321 ??1EditChara@Menu@Game@XG@@UEAA@XZ kind=func  # medium
 0x1404f7d30 0x3c ??_GEditChara@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1404f7d70 0x30 ?vf13@EditChara@Menu@Game@XG@@UEAAXXZ kind=func  # guess
+0x1404f7d70 0x30 ?vf13@EditChara@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=func  # guess
 0x1404f7da0 0x17 ?vf17@EditChara@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=func  # guess
 0x1404f7dc0 0x3b sub_1404f7dc0 kind=func
 0x1404f7e00 0xd8 ?vf11@EditChara@Menu@Game@XG@@UEAAXPEAVEmDrawContext@Eva@4@@Z kind=func  # guess
@@ -24963,7 +24963,7 @@
 0x140541470 0x13c sub_140541470 kind=func
 0x1405415b0 0xad sub_1405415b0 kind=func
 0x140541660 0xa1 sub_140541660 kind=func
-0x140541710 0x5b ?vf13@ItemList@Menu@Game@XG@@UEAAXXZ kind=func
+0x140541710 0x5b ?vf13@ItemList@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=func
 0x140541790 0x32 sub_140541790 kind=leaf
 0x1405417d0 0x35 sub_1405417d0 kind=leaf
 0x140541810 0x2c sub_140541810 kind=leaf
@@ -25790,7 +25790,7 @@
 0x14057b320 0x3c ??_GLobbyMenu@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x14057b360 0x36 ?vf15@LobbyMenu@Menu@Game@XG@@UEAAXXZ kind=func  # guess
 0x14057b3a0 0x1d ?vf14@LobbyMenu@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=leaf  # actual slot14; #461
-0x14057b3c0 0xd ?vf13@LobbyMenu@Menu@Game@XG@@UEAAXXZ kind=leaf  # actual slot13; #461
+0x14057b3c0 0xd ?vf13@LobbyMenu@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=leaf  # actual slot13; #461
 0x14057b3d0 0x11d ?vf17@LobbyMenu@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=func  # guess
 0x14057b4f0 0x9d ?vf11@LobbyMenu@Menu@Game@XG@@UEAAXPEAVEmDrawContext@Eva@4@@Z kind=func  # guess
 0x14057b590 0xa4 sub_14057b590 kind=func
@@ -26051,7 +26051,7 @@
 0x14058ea10 0xc0 XG::Game::Menu::PopupSort::vf09 kind=func  # guess
 0x14058ead0 0xe4 ??0PopupVoice@Menu@Game@XG@@QEAA@XZ kind=func
 0x14058ebc0 0x4f ??_GPopupVoice@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x14058ec10 0x7d ?vf13@PopupVoice@Menu@Game@XG@@UEAAXXZ kind=func
+0x14058ec10 0x7d ?vf13@PopupVoice@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=func
 0x14058ec90 0x29 ?vf17@PopupVoice@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=func
 0x14058ecc0 0xc ?HasSelection@PopupVoice@Menu@Game@XG@@QEAAHXZ kind=leaf
 0x14058ecd0 0x17 ?IsBusy@PopupVoice@Menu@Game@XG@@QEAAHXZ kind=func
@@ -27725,7 +27725,7 @@
 0x1406020c0 0x198 sub_1406020c0 kind=func
 0x140602260 0x7e ?vf15@TitleMenu@Menu@Game@XG@@UEAAXXZ kind=func  # guess
 0x1406022e0 0x311 ?vf14@TitleMenu@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=func  # guess
-0x140602600 0x11 ?vf13@TitleMenu@Menu@Game@XG@@UEAAXXZ kind=func  # guess
+0x140602600 0x11 ?vf13@TitleMenu@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=func  # guess
 0x140602620 0x291 XG::Game::Menu::TitleMenu::vf17 kind=func  # guess
 0x1406028c0 0xbe sub_1406028c0 kind=func
 0x140602980 0x3c9 sub_140602980 kind=func
@@ -29535,7 +29535,7 @@
 0x14066ce70 0xf3 sub_14066ce70 kind=func
 0x14066cf70 0x13 ?vf15@OggyBase@Menu@Game@XG@@UEAAXXZ kind=leaf   # inferred ABI/table binding; #403
 0x14066cf90 0x14 ?vf14@OggyBase@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=leaf   # inferred ABI/table binding; #403
-0x14066cfb0 0x8 ?vf13@OggyBase@Menu@Game@XG@@UEAAXXZ kind=leaf   # inferred ABI/table binding; #403
+0x14066cfb0 0x8 ?vf13@OggyBase@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=leaf   # inferred ABI/table binding; #403; event arg from dispatcher sub_14066ce70 #761
 0x14066cfc0 0x54 ?vf16@OggyBaseSe@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=func   # inferred ABI/table binding; #403
 0x14066d020 0xc7 ?vf08@OggyBase@Menu@Game@XG@@UEAAXHII@Z kind=func   # inferred ABI/table binding; #403
 0x14066d0f0 0xe ?vf11@OggyBase@Menu@Game@XG@@UEAAXPEAVEmDrawContext@Eva@4@@Z kind=leaf   # inferred ABI/table binding; #403
@@ -29582,7 +29582,7 @@
 0x140670280 0x3c ??_GMenuOptionHud@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1406702c0 0x1d ?vf15@MenuOptionHud@Menu@Game@XG@@UEAAXXZ kind=leaf  # inferred slot #676
 0x1406702e0 0xb ?vf14@MenuOptionHud@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=leaf  # inferred slot #676
-0x1406702f0 0x2b ?vf13@MenuOptionHud@Menu@Game@XG@@UEAAXXZ kind=func  # inferred slot #676
+0x1406702f0 0x2b ?vf13@MenuOptionHud@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=func  # inferred slot #676
 0x140670320 0x1e4 ?vf17@MenuOptionHud@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=func  # inferred event ABI #676
 0x140670510 0x7 sub_140670510 kind=leaf
 0x140670520 0x236 sub_140670520 kind=func
@@ -42216,7 +42216,7 @@
 0x1408bf990 0x65 XG::Game::Menu::TtlShopPopup::vf20 kind=func  # guess
 0x1408bfa00 0xe6 ??0TtlTrendGauge@Menu@Game@XG@@QEAA@XZ kind=func  # TtlTrendGauge (GUESS name); #752
 0x1408bfaf0 0x61 ??_GTtlTrendGauge@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1408bfb60 0x3c ?vf13@TtlTrendGauge@Menu@Game@XG@@UEAAXXZ kind=func  # TtlTrendGauge (GUESS name); #752
+0x1408bfb60 0x3c ?vf13@TtlTrendGauge@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=func  # TtlTrendGauge (GUESS name); #752
 0x1408bfba0 0xb0 ?vf17@TtlTrendGauge@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=func  # TtlTrendGauge (GUESS name); #752
 0x1408bfc60 0xb sub_1408bfc60 kind=leaf
 0x1408bfc70 0x39 sub_1408bfc70 kind=func
