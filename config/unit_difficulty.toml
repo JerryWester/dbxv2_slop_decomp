@@ -4155,3 +4155,35 @@ behavior = "Deletes and nulls polymorphic pointers +0x200/+0x878/+0x880, deletes
 elapsed_hours = 0.03
 iterations = 1
 discoveries = ["Claim #482 (1 compile): 2/2 exact on attempt 1 (787/787 bytes, 46/46 relocations verified at exact offsets, types, and targets)."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Menu/Result"
+band = 3
+reason = "Issue #478: untouched DBXV2 prospective exploration queue_rank1165 (band 3, low confidence) from a fresh 7717cba rebuild, after the BaseSe extent was bounded at +0x1f0 (#452/#453). All three functions (~Result 689B, ??_GResult 60B, implicit ResultSlot60 element dtor 53B; 802/802 bytes) match 100% exact with MSVC v141 (19.16.27054, /Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All listed functions reviewed: 0x1405c8fc0 dtor, 0x1405c9510 scalar deleting-dtor, 0x1405c8f80 implicit dtor of the 0x60 element (three std::wstring) emitted for ~Result's eh vector destructor call. RTTI 0x1410ca020: Result : OggyBaseSe : Menu::OggyBase : Common::OggyBase (single inheritance, no Procedure::Single base). Destructor deletes and nulls 16 owned polymorphic children at +0x1500..+0x1578 in a fixed non-declaration order, then destroys wstring[6] +0x1410, wstring[6] +0x1350, 0x58 pairs[3] +0x1248/+0x1140 (sub_1402ad040), 0x60 slots[36] +0x3c0, and a 0x1a8 state at +0x218 (sub_140231260) before ~OggyBaseSe. +0x1f0..+0x218 and +0x14d0..+0x1500 are untouched by the dtor. Guessed-name ctor 0x1405c88d0 and vf17/vf11/vf09 stay outside this TU."
+scope_functions = ["0x1405c8fc0", "0x1405c9510", "0x1405c8f80"]
+class_recovery = "partial"
+recovery_notes = "3/3 listed functions (802/802 bytes) match 100% exact with all 18 relocations reviewed 1-to-1 (vtable confirmed by RTTI; ??_M is the CRT eh vector destructor iterator; sub_140049330 = std::wstring::~basic_string, sub_1401b9fe0 = basic_string::_Tidy_deallocate). Constructor, virtual overrides, child types, the 0x1a8 state and 0x58 pair types, and bytes +0x1f0..+0x218/+0x14d0..+0x1500 remain unrecovered."
+behavior = "Result menu destructor: deletes and clears sixteen owned UI child objects, then destroys its wstring tables, paired string entries, 36 three-string slots and a large state object before OggyBaseSe teardown."
+elapsed_hours = 0.3
+iterations = 2
+discoveries = ["Claim #478 matched 3/3 functions (802/802 bytes) on attempt 2. Opaque 0x20 members with declared destructors made the implicit ResultSlot60 dtor tail-call (0x28 vs 0x35 bytes); real std::wstring members, as in PhotoShop, reproduce the target's EH-state frame exactly.", "The byte-identical 0x68-byte helpers sub_140049330 and sub_1401b9fe0 are distinct functions: base relocations pair them with std::wstring::~basic_string and basic_string::_Tidy_deallocate respectively.", "Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Menu/MenuOptionHud"
+band = 3
+reason = "Issue #483: DBXV2 prospective exploration rank 1166 (band 3, effort 17.26, low confidence). Both listed destructor functions match 100% exact (2/2, 809/809 bytes, 43/43 relocations verified) in 2 compiles."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Reviewed 0x14066ff90 (~MenuOptionHud, 749B) and 0x140670280 (??_GMenuOptionHud, 60B). Inherits OggyBaseSe (+0x00..+0x1f0). Derived members: std::map<int, OptionHudStr> at +0x1f0 (_Erase sub_1402f4bd0), 15-element 0x20B string array at +0x200 (sub_140049330), sub-objects at +0x458 (sub_1406a0400) and +0x460 (sub_14069c160), int m_unk474 at +0x474, 0x20B sub-object at +0x590 (sub_1401b9fe0), 2-element 0x20B string array at +0x5d0, m_unk610/m_snd618 pointers at +0x610/+0x618, polymorphic pointers at +0x6e8/+0x6f0/+0x720/+0x728, and sub-objects at +0x708 (sub_14066fec0) and +0x740 (sub_14066fde0)."
+scope_functions = ["0x14066ff90", "0x140670280"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions exact (809/809 bytes, 43/43 relocations verified). Full constructor, virtual methods, and exact key/value types of the map at +0x1f0 remain outside this TU's scope."
+behavior = "If g_menu_opt_state_cf08 == 3 and save data is present, restores BGM/SE/Voice volumes (channels 0/2/1 from save bytes 3/4/5) and optional voice chat volume (byte 14) via float lookup table dat_1410e1c38; resets state to 0; stops preview sounds 0x19c/0x19d when m_unk474 != 3; calls Func66D830(1, 1); deletes polymorphic pointers +0x6e8/+0x6f0/+0x720; clears m_unk610 and fades/releases m_snd618; resets global flags via sub_1402ee140, dat_141568150+0x10=1, sub_1402ee750; deletes +0x728; destroys embedded sub-objects, arrays, std::map, and tail-calls ~OggyBaseSe."
+elapsed_hours = 0.04
+iterations = 2
+discoveries = ["Claim #483 (2 compiles): 2/2 exact (809/809 bytes, 43/43 relocations verified at exact offsets, types, and targets).", "Using a non-trivially-destructible value type in std::map<int, OptionHudStr> caused MSVC v141 to inline _Tree::_Tidy() into direct _Erase(_Root()) + header reset + HeapFree (matching sub_1402f4bd0) instead of calling out-of-line _Tree::erase(begin, end), and caching OptionVoiceSys* before save->GetByte(14) closed the remaining 3-byte diff."]
