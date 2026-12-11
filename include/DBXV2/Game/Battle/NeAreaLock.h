@@ -8,20 +8,17 @@ namespace XG {
 namespace Game {
 namespace Battle {
 
-// Packet type 0x46 payload (12 bytes). The head matches the other battle
-// broadcast packets: type byte, session byte (+0x02) and sequence (+0x04).
+// Packet type 0x46 payload (12 bytes). The empty user constructor matters:
+// vf04 copies the payload into locals whose address reaches the packet
+// constructor, and MSVC /GS only skips such pointer-free locals when their
+// type has a constructor (retail vf04 has no security cookie). Request
+// clears it with memset.
 struct AreaLockData {
-    unsigned char m_type00;      // 0x46
-    unsigned char m_unknown01;
-    unsigned char m_session02;   // network manager +0x50 (0xff when queued)
-    unsigned char m_unknown03;
-    int m_sequence04;            // INetworkEvent::NextSequence()
-    short m_area08;
-    short m_mode0a;              // 2 unlocks, anything else locks
+    AreaLockData() {}
 
-    // An int parameter keeps the retail dword load of the session before the
-    // byte store.
-    void SetSession(int session) { m_session02 = static_cast<unsigned char>(session); }
+    NetPacketHead m_head;  // type 0x46
+    short m_area08;
+    short m_mode0a;        // 2 unlocks, anything else locks
 };
 static_assert(sizeof(AreaLockData) == 0x0c, "observed payload size");
 
@@ -64,22 +61,6 @@ public:
     void Request(short area, short mode);  // 0x140203b40
 
 private:
-    // Inlined into vf04. The payload is a by-value parameter: a local copy
-    // whose address reaches the packet constructor gets a /GS cookie, which
-    // retail vf04 does not have.
-    void Broadcast(AreaLockData data) {
-        data.SetSession(g_14157f0b0->m_session50);
-        data.m_sequence04 = NextSequence();
-        CPacketAreaLock packet(&data);
-        g_14157f0b0->Send(&packet, 3, 1);
-    }
-    void SendTo(int target, AreaLockData data) {
-        data.SetSession(g_14157f0b0->m_session50);
-        data.m_sequence04 = NextSequence();
-        CPacketAreaLock packet(&data);
-        g_14157f0b0->SendTo(&packet, target, 1);
-    }
-
     // Inlined into Request; the early return duplicates the unlock as in retail.
     void Queue(int target, const AreaLockData& data) {
         MonitorLock lock(m_monitor08);

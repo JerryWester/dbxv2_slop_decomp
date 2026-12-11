@@ -5,6 +5,21 @@ namespace XG {
 namespace Game {
 namespace Battle {
 
+// Common head of the battle broadcast payloads: packet type byte (also
+// returned by the event's GetPacketType), session slot of the sender and the
+// sender's event sequence.
+struct NetPacketHead {
+    unsigned char m_type00;
+    unsigned char m_unknown01;
+    char m_session02;            // network manager +0x50 (-1 while queued)
+    unsigned char m_unknown03;
+    int m_sequence04;            // INetworkEvent::NextSequence()
+
+    // An int parameter keeps the retail dword load of the session before the
+    // byte store.
+    void SetSession(int session) { m_session02 = static_cast<char>(session); }
+};
+
 // RTTI 0x140f8abb0: abstract packet interface (vtable 0x140f8abb0, six slots,
 // slots 1..5 pure).
 class INetPacket {
@@ -78,8 +93,9 @@ public:
 // dat_14157f0b0: the battle network manager (view).
 struct NeNetworkManager {
     int IsConnected();                                          // sub_1401fda40
-    void Send(INetPacket* packet, int target, int finished_id);  // sub_1401fdee0
-    void SendTo(INetPacket* packet, int target, int reliable);   // sub_1401fdf00
+    // GUESS: meaning of the last arguments.
+    void Send(INetPacket* packet, int target, int flag);    // sub_1401fdee0
+    void SendTo(INetPacket* packet, int target, int flag);  // sub_1401fdf00
     unsigned char m_unknown00[0x50];
     int m_session50;
 };
