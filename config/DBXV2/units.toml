@@ -590,8 +590,10 @@ functions = ["0x1405b8dd0", "0x1405b90a0", "0x1405b90e0", "0x1405b9170", "0x1405
 
 [[unit]]
 name = "Game/Menu/OdekakeResult"
-complete = true
-functions = ["0x1405806d0", "0x140580a10"]
+functions = [
+  "0x1405806d0", "0x140580a10", "0x140580a50", "0x140580be0",
+  "0x140581ee0",
+]
 
 [[unit]]
 name = "Game/Menu/Result"
