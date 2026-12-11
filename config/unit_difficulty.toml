@@ -4352,6 +4352,9 @@ elapsed_hours = 0.02
 iterations = 0
 deferred_reason = "Released #496 at initial scope triage checkpoint due to broad unrepresented PostFx subsystem types and direct YEBIS middleware interface coupling. Revisit after PostFx state/controller headers and PPFX::IPfxContext_Dx11 boundary declarations are established."
 discoveries = ["Claim #496 read-only triage (0 compiles): confirmed PostFxInterface (82 functions, 22129B) is the final non-generated prospective TU in the repository and requires PostFx state/controller type recovery plus a PPFX::IPfxContext_Dx11 YEBIS middleware boundary declaration before implementation."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Common/OggyBase"
 band = 3
 reason = "Issue #491: untouched DBXV2 prospective exploration queue_rank 1165 (band 3, 10 functions / 1807 bytes, low confidence). 9/10 functions match 100% exact with MSVC v141 (19.16.27054, /Ob1); vf03 is 91.43% (same size, three-instruction scheduling difference)."
