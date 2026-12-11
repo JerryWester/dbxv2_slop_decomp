@@ -2206,6 +2206,24 @@ discoveries = ["Claim #326 analyzed both CalcOrtho and CalcLspsm in 2 local prob
 
 [[unit]]
 module = "DBXV2"
+name = "Game/ILobby"
+band = 2
+reason = "#622 untouched prospective exploration queue_rank182, band2, effort8.87 (implementation0.87+setup8), low initial confidence. Sole non-generated candidate in refreshed1149 untouched prospective groups after upstream bc6370c identified the actual ILobby abstract interface; earlier queue entries generated-only. Two lifetime functions60 bytes,11 destructor bytes exact;49-byte deleting wrapper remains partial."
+blockers = ["Deleting wrapper0x1403c2a30 needs evidence for the original destructor inline/emission boundary. Out-of-line empty/defaulted destructor emits exact11-byte body but wrapper calls it (60 vs49 bytes); local inline definition emits neither standalone lifetime function because this abstract-only TU has no owning use. Determine original concrete owning/emission context without artificial exports, forced references or shared-caller regressions."]
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both listed lifetime bodies reviewed. Reuse existing ILobby declaration from Game/Lobby/CMain.h: RTTI identifies8-byte abstract interface, nine pure virtual slots then destructor slot9. Destructor restores vtable0x141084370, wrapper tests deletion flag bit0 and conditionally calls imported XG::HeapFree. No fields or member ownership recovered; no generated-only arbitrary class boundary. Anonymous nearby fragment1403c2996 is unreviewed and outside claim, not assumed to be a standalone constructor."
+scope_functions = ["0x1403c2a20", "0x1403c2a30"]
+class_recovery = "partial"
+recovery_notes = "#622:1/2 exact,11/60 target bytes; scalar deleting wrapper source60 vs49 remains unmatched at destructor call boundary. Existing abstract interface and size reused without shared-header changes. Constructor/nearby fragment ownership, full lifetime emission context and concrete lobby behavior remain outside this small contribution."
+behavior = "Restore the abstract lobby interface vtable during destruction and express conditional freeing through the shared XG heap delete contract."
+elapsed_hours = 0.0419
+iterations = 3
+deferred_reason = "Recover original destructor inline/emission context under the actual owning TU before another wrapper-matching attempt. Preserve exact destructor and existing lobby caller bodies; no compiler limitation asserted."
+discoveries = ["Attempt1 empty out-of-line destructor11 exact; generated scalar-delete wrapper60 vs49 because it calls the destructor instead of inlining the vtable store. HeapFree import is already correct through shared XG/Heap.h.", "Attempt2 local inline definition tests supported target call boundary but suppresses both standalone emitted lifetime functions; not retained. Attempt3 out-of-line defaulted destructor is clean equivalent lifetime source and restores1/2 exact with same60-byte wrapper. No shared declaration, visibility/export, exception or toolchain changes.", "Vtable target dat_141084370 is the known ILobby vtable from upstream RTTI/declaration/symbol evidence, resolving source ??_7ILobby@Game@XG@@6B@; destructor relocation offset3/type4/addend0 reviewed. Wrapper HeapFree identity reviewed even though its instruction body is partial. No runtime ownership or full virtual API recovery claimed.", "Final batch integration: full Ninja passes; all3724 saved prior normalized instruction bodies preserved. Two upstream-only destructor relocation updates (Kokuzouko2c4176d and XV1Kokuzouko93cdb80) reviewed and still exact; remaining3722 full identities unchanged. All previous Framework bodies, including its old partial wrapper, and all four TaskState prior bodies/relocations remain identical. Regenerated progress includes independent upstream gains without crediting them here."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/SystemProgressData"
 band = 2
 reason = "Issue #327: prospective exploration candidate DBXV2/Game/SystemProgressData (originally only the 49-byte deleting destructor was grouped). Full TU boundary review recovered all 11 contiguous methods (0x14084fc10..0x14084fd00, 181 bytes); all 11/11 match 100% exact with MSVC v141 on attempt 2."

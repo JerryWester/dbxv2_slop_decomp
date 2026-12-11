@@ -60,6 +60,10 @@ name = "Game/Corn/CTransDataBuffer"
 functions = ["0x140766440", "0x140766500"]
 
 [[unit]]
+name = "Game/ILobby"
+functions = ["0x1403c2a20", "0x1403c2a30"]
+
+[[unit]]
 name = "Game/SystemProgressData"
 complete = true
 functions = [
