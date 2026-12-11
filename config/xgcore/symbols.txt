@@ -1822,10 +1822,10 @@
 0x18003e6c0 0xa ??4EmRandom@Eva@XG@@QEAAAEAV012@AEBV012@@Z kind=leaf  # exact (export)
 0x18003e6d0 0x33 ??_GEmObject@Eva@XG@@UEAAPEAXI@Z_18003e6d0 kind=func  # medium
 0x18003e710 0xb ??1EmRandom@Eva@XG@@UEAA@XZ kind=leaf  # exact (export)
-0x18003e720 0x7b ??_GEmRandom@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
+0x18003e720 0x7b ??_EEmRandom@Eva@XG@@UEAAPEAXI@Z kind=func  # #524: vector deleting dtor (array branch)
 0x18003e7a0 0x13 ?GetInt@EmRandom@Eva@XG@@UEBAIXZ kind=leaf  # exact (export)
 0x18003e7c0 0x2d ?GetFlt@EmRandom@Eva@XG@@UEBAMXZ kind=leaf  # exact (export)
-0x18003e7f0 0x148 ??0EmRandom@Eva@XG@@QEAA@I@Z kind=leaf  # exact (export)
+0x18003e7f0 0x11 ??0EmRandom@Eva@XG@@QEAA@I@Z kind=leaf  # exact (export); #524: size was 0x148, function ends at 0x11
 0x18003e940 0x64 ??_GParticleEngineHolder@Eva@XG@@UEAAPEAXI@Z kind=func  # inferred holder role/ABI from vtable and scoped method review; #395
 0x18003e9b0 0x1b3 sub_18003e9b0 kind=func
 0x18003eb70 0x3b ??_GEmRandom@Eva@XG@@UEAAPEAXI@Z_18003eb70 kind=func  # medium
