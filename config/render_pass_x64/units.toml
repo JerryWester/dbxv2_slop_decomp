@@ -255,3 +255,8 @@ functions = ["0x180076100", "0x180076190", "0x180076390", "0x180076540", "0x1800
 [[unit]]
 name = "RenderPass/ScreenSize"
 functions = ["0x180075840", "0x180075870", "0x1800758d0"]
+
+[[unit]]
+name = "RenderPass/TaskState"
+complete = true
+functions = ["0x180071930", "0x1800753f0", "0x180075790", "0x180075a20"]

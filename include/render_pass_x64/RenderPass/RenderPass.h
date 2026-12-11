@@ -35,6 +35,7 @@ struct TaskEntry {
     int arg;                            // 0x10
     int priority;                       // 0x14 GUESS: a SubScenePriority
     int unk18;                          // 0x18
+    int unk1c;                          // 0x1c, cleared by GetNextTaskState
 };
 
 // What a task renders into (State flag 1). GUESS: names; the constructor
@@ -117,7 +118,8 @@ public:
     ClearDesc m_clear;                  // 0x108
     unsigned char m_unk118[0x24];
     unsigned int m_samplers[8];         // 0x13c made from m_textures
-    unsigned char m_unk15c[0x15c];
+    unsigned int m_secondary_flags;     // 0x15c, reset before sub_180071930
+    unsigned char m_unk160[0x158];
     unsigned int m_render_flags;        // 0x2b8 which of the states below are set
     union {
         int m_unk2bc[2];                // 0x2bc
@@ -127,7 +129,9 @@ public:
     unsigned int m_blend;               // 0x2e4
     int m_unk2e8;
     int m_write_mask[2];                // 0x2ec
-    unsigned char m_unk2f4[0xc];
+    unsigned int m_unk2f4;
+    int m_state_index;                  // 0x2f8, assigned by GetNextTaskState
+    unsigned int m_unk2fc;
     TaskEntry m_task;                   // 0x300 (0x20 bytes) set by the Make*RenderPassTaskState functions
     union {
         Game::Common::MainFrameCapture* m_main_frame_capture;  // 0x320
@@ -137,6 +141,7 @@ public:
             int m_unk334;               // 0x334
         };
     };
+    unsigned char m_unk338[0x68];        // 0x338..0x3a0, pool stride
 };
 
 // GUESS: values are not named yet.
