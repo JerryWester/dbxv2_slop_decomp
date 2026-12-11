@@ -6,6 +6,9 @@ namespace Eva {
 
 class XGCORE_API IEmThread {
 public:
+    IEmThread();
+    virtual ~IEmThread();
+
     static void Sleep(unsigned int ms);
     static unsigned int AtomicAdd(unsigned int* p, unsigned int value);
     static unsigned int AtomicIncrement(unsigned int* p);

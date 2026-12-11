@@ -119,7 +119,12 @@ functions = ["0x180010790", "0x18003e6c0", "0x18003e710", "0x18003e720", "0x1800
 
 [[unit]]
 name = "Eva/IEmThread"
-functions = ["0x1800bb6d0", "0x1800bb6e0", "0x1800bb6f0", "0x1800bb700", "0x1800bb710", "0x1800bb720", "0x1800bb730", "0x1800bb740"]
+complete = true
+functions = [
+  "0x18001faf0", "0x18001fb00",
+  "0x1800bb6d0", "0x1800bb6e0", "0x1800bb6f0", "0x1800bb700",
+  "0x1800bb710", "0x1800bb720", "0x1800bb730", "0x1800bb740",
+]
 
 [[unit]]
 name = "Eva/EmTextureContainer"

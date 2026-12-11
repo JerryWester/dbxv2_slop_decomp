@@ -3150,6 +3150,22 @@ discoveries = ["Claim #391 is the first Leg implementation attempt; prior #364/#
 
 [[unit]]
 module = "xgcore"
+name = "Eva/IEmThread"
+band = 2
+reason = "Issue #512: exploration extension rank 3 (band 2, effort 12.06, medium confidence). Extended Eva/IEmThread with ctor (0x18001fb00, 14B) and virtual dtor (0x18001faf0, 11B): all 10/10 listed functions match 100% exact with v140."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Added IEmThread::IEmThread() (0x18001fb00, 14B) and IEmThread::~IEmThread() (0x18001faf0, 11B), both referencing ??_7IEmThread@Eva@XG@@6B@. Triaged remaining 5 symbols: 0x18001fb10 (??_EIEmThread) and 0x1800bb650 (IEmThread::Instantiate) call sub_1800d1890/sub_1800d17f0 with omitted g_heap rcx (#267); 0x180021870, 0x1800218b0, and 0x180024300 are mislabeled deleting destructors of derived classes (vtables 0x180340b48, 0x180340b90, etc.), not IEmThread."
+scope_functions = ["0x18001faf0", "0x18001fb00", "0x1800bb6d0", "0x1800bb6e0", "0x1800bb6f0", "0x1800bb700", "0x1800bb710", "0x1800bb720", "0x1800bb730", "0x1800bb740"]
+class_recovery = "partial"
+recovery_notes = "10/10 listed functions match 100% exact (8 static atomic/sleep utilities plus ctor/dtor with verified ??_7IEmThread@Eva@XG@@6B@ relocs). Virtual interface methods beyond ~IEmThread, vector deleting dtor (0x18001fb10), and Instantiate (0x1800bb650, blocked on #267) remain outside this manifest."
+behavior = "Added IEmThread constructor and virtual destructor alongside existing static Sleep and atomic operations."
+elapsed_hours = 0.03
+iterations = 1
+discoveries = ["Claim #512 extended Eva/IEmThread with ??0IEmThread (14B) and ??1IEmThread (11B): 10/10 exact on attempt 1 with verified ??_7IEmThread relocs. Confirmed 0x18001fb10 and 0x1800bb650 are blocked on #267, and 0x180021870/0x1800218b0/0x180024300 belong to derived classes."]
+
+[[unit]]
+module = "xgcore"
 name = "Eva/IEmTraceEngine"
 band = 3
 reason = "Issue #393 exploratory triage: five named root factory/singleton/lifetime functions254 bytes depend on an18-pure-slot interface and concrete singleton with five opaque0xb0-spaced members, critical section and six callbacks. Generated-only lifetime fragments are not a recovered service. No source TU or new matches; correct declaration/ownership contracts needed before implementation."
