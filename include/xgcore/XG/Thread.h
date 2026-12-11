@@ -50,6 +50,8 @@ XGCORE_API int ThreadWait(void* handle);
 XGCORE_API void ThreadExit(int code);
 XGCORE_API void ThreadGetHandle(void*& out_handle);
 XGCORE_API void ThreadGetID(unsigned long& out_id);
+// Distinct exported overload used by per-thread file-request routing.
+XGCORE_API unsigned long ThreadGetID();
 XGCORE_API ThreadPriority ThreadGetPriority(void* handle);
 XGCORE_API void ThreadSetPriority(void* handle, ThreadPriority priority);
 
