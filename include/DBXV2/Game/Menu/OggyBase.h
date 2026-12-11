@@ -111,6 +111,9 @@ public:
 
 protected:
     void FlushSlots();        // sub_1402c86c0, implementation external.
+    // GUESS: submits the update job (m_jobs58[0]) to job queue `queue` when
+    // none is pending; implementation external.
+    void sub_1402c75d0(int queue);
 
     Battle::CharacterFileTable m_files20;    // +0x020
     OggyUiPrefix* m_ui40;                    // Borrowed dispatch view, +0x040.

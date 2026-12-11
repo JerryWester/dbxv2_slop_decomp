@@ -35852,7 +35852,7 @@
 0x1407b4f3d 0x5 frag_1407b4f3d kind=frag
 0x1407b4f42 0xd frag_1407b4f42 kind=frag
 0x1407b4f4f 0x79 frag_1407b4f4f kind=frag
-0x1407b4fe0 0x269 sub_1407b4fe0 kind=func
+0x1407b4fe0 0x269 ??0QuestBattleTalk@Quest@Game@XG@@QEAA@XZ kind=func  # #515: stores the QuestBattleTalk vtable, inlines vf03
 0x1407b5250 0x180 ??1QuestBattleTalk@Quest@Game@XG@@UEAA@XZ kind=func  # medium
 0x1407b53d0 0x3c ??_GQuestBattleTalk@Quest@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1407b5410 0x170 sub_1407b5410 kind=func

@@ -197,7 +197,8 @@ functions = ["0x140583b10", "0x140583c80", "0x140583d40"]
 
 [[unit]]
 name = "Game/Quest/QuestBattleTalk"
-functions = ["0x1407b5250", "0x1407b53d0", "0x1407b5770"]
+complete = true
+functions = ["0x1407b4fe0", "0x1407b5250", "0x1407b53d0", "0x1407b5770", "0x1407b5940", "0x1407b6300", "0x1407b7960", "0x1407b7c70"]
 
 [[unit]]
 name = "Game/Event/BattleNormal"
@@ -291,8 +292,8 @@ functions = ["0x140191c10", "0x140191e40"]
 
 [[unit]]
 name = "Game/Menu/LoginBonus"
-complete = true
-functions = ["0x14057d910", "0x14057da40", "0x14057dbe0", "0x14057dc20", "0x14057dc70"]
+complete = false
+functions = ["0x14057d910", "0x14057da40", "0x14057dbe0", "0x14057dc20", "0x14057dc70", "0x14057de30", "0x14057e000"]
 
 [[unit]]
 name = "Game/Event/TtlRoomControl"
