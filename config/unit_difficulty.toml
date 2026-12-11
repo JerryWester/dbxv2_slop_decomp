@@ -2040,6 +2040,24 @@ discoveries = ["Claim #322 initially scoped all 5 ResourceDataFormat VAs (3 ctor
 
 [[unit]]
 module = "xgcore"
+name = "GE/ResourceDataFormatDX11"
+band = 4
+reason = "Issue #553: new DX11 platform TU split out per #322/#507 for the two ResourceDataFormat::build overloads and their 0x47c switch helper (largest function 1148 bytes, band 4)."
+blockers = []
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x1801009a0", "0x1801009f0", "0x180100b50"]
+scope_notes = "#553: build(DataChannelLayout, DataChannelType) returns an empty format for (0, 0), otherwise ToDxgiFormat (0x180100b50), a 69-case switch on (type << 16) | layout returning a DXGI_FORMAT (extracted by emulating the retail jump tables). build(depth layout, depth type, stencil layout, stencil type) indexes a 4-entry function-local static table {u16 stencil type, int stencil layout, u16 depth type, u32 format} by depth layout and returns its format when all three fields match: entries 1 and 2 give DXGI 20 (D32_FLOAT_S8X24_UINT) and 45 (D24_UNORM_S8_UINT). The TU must stay separate from GE/ResourceDataFormat.cpp so the constructors keep calling build out of line."
+class_recovery = "partial"
+recovery_notes = "#553: 1/3 exact (ToDxgiFormat, 0x47c bytes, jump tables included). build (color) 0x4f vs 0x3e: retail LTCG keeps the sret pointer in r9 across the helper call and builds the result in a home slot (#507). build (depth-stencil) 0x158 vs 0x38: retail initializes the table under a thread-safe static guard (_Init_thread_header/footer, TLS epoch), but plain cl /c folds the constant stores into static data; this held with a const or non-const table and with an inline or out-of-line entry constructor. Field names follow the parameter each entry field is compared against."
+behavior = "Translates the platform-independent color and depth-stencil channel descriptions into DXGI_FORMAT values for the D3D11 backend."
+elapsed_hours = 0.5
+iterations = 5
+discoveries = ["#553: exploration extension queue_rank 4 (GE/ResourceDataFormat, band 2, effort 10.59), ranked with a local overrides copy because ao/TrophyManager's class_recovery on main is invalid (#543); ranks 1-3 were already-triaged leftovers. Created the separate DX11 TU that #322/#507 identified. Renamed sub_180100b50 to ToDxgiFormat (free function in XG::GE; real name unknown)."]
+deferred_reason = "#553: both build overloads depend on LTCG code generation (r9 sret preservation; no guard-to-static folding); revisit with an LTCG build."
+
+[[unit]]
+module = "xgcore"
 name = "Eva/EmShaderUtil"
 band = 3
 reason = "Issue #324: untouched prospective exploration rank 1253 (non-generated rank 69, band 3, effort 13.98, low confidence), skipping AllocationPolicyXGNew (#267/#268), GE shader/resource/engine classes (#303-#306), IEm* deleting-dtor interfaces, and DBXV2 dtor-only pairs. InitializeConstantBufferLayoutProfileToDefault (0x18005fed0, 204/204 bytes) matches 100% exact with v140 on attempt 1; ChangeConstantBufferLayoutProfile and GetConstantBufferLayoutProfile remain unmatched because orig inlines Afx::Profile::operator[] (out-of-line in Afx/Profile.cpp) into sub_1800c6360 calls."
