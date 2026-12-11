@@ -628,8 +628,8 @@ functions = ["0x1405e1c60", "0x1405e2120", "0x1405e2160", "0x1405e2460", "0x1405
 
 [[unit]]
 name = "Game/Menu/Kokuzouko"
-complete = true
-functions = ["0x14054aca0", "0x14054b0c0"]
+complete = false
+functions = ["0x14054a930", "0x14054aca0", "0x14054b0c0", "0x14054b900", "0x14054b950", "0x14054b9f0", "0x14054be80", "0x14054bf10", "0x14054c320"]
 
 [[unit]]
 name = "Game/Menu/XV1Kokuzouko"
