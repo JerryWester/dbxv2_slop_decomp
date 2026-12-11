@@ -35,18 +35,21 @@ struct MsgData {
     unsigned int unk10;                // +0x10
     unsigned int text_table_offset;    // +0x14
 
-    const void* GetName(unsigned int index) const;
-    int IsUtf16() const;
-    const wchar_t* GetTextW(const wchar_t* name, unsigned int sub_index) const;
-    const void* GetText(unsigned int index, unsigned int sub_index) const;
-    const char* GetTextA(const char* name, unsigned int sub_index) const;
-    unsigned int GetTextCount(unsigned int index) const;
-    unsigned int GetTextCountW(const wchar_t* name) const;
-    const char* ResolveTextA(const char* name, unsigned int sub_index) const;
-    const wchar_t* ResolveTextW(const wchar_t* name, unsigned int sub_index) const;
-    unsigned int FindPrefixA(const char* prefix) const;
-    unsigned int FindEntryA(const char* name) const;
-    unsigned int FindEntryW(const wchar_t* name) const;
+    // Static accessors taking the table explicitly: the leaf bodies zero-extend
+    // the index in place (mov edx, edx), which v141 only emits when the table
+    // pointer is an ordinary parameter rather than an implicit `this`.
+    static const void* GetName(const MsgData* data, unsigned int index);
+    static int IsUtf16(const MsgData* data);
+    static const wchar_t* GetTextW(const MsgData* data, const wchar_t* name, unsigned int sub_index);
+    static const void* GetText(const MsgData* data, unsigned int index, unsigned int sub_index);
+    static const char* GetTextA(const MsgData* data, const char* name, unsigned int sub_index);
+    static unsigned int GetTextCount(const MsgData* data, unsigned int index);
+    static unsigned int GetTextCountW(const MsgData* data, const wchar_t* name);
+    static const char* ResolveTextA(const MsgData* data, const char* name, unsigned int sub_index);
+    static const wchar_t* ResolveTextW(const MsgData* data, const wchar_t* name, unsigned int sub_index);
+    static unsigned int FindPrefixA(const MsgData* data, const char* prefix);
+    static unsigned int FindEntryA(const MsgData* data, const char* name);
+    static unsigned int FindEntryW(const MsgData* data, const wchar_t* name);
 };
 
 class File {

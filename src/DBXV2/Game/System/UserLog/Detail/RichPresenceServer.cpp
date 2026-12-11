@@ -163,7 +163,7 @@ void RichPresenceServer::Create() {
 
 void RichPresenceServer::LoadMessages(const Common::Message::MsgData* msg) {
     for (std::size_t i = 0; i < m_messages.size(); ++i) {
-        const wchar_t* text = msg->ResolveTextW(kPresenceKeys[i], 0);
+        const wchar_t* text = Common::Message::MsgData::ResolveTextW(msg, kPresenceKeys[i], 0);
         std::wstring wstr(text);
         m_messages[i] = ConvertUtf16ToUtf8(wstr);
     }
