@@ -54,6 +54,18 @@ public:
     File();
     virtual ~File();
 
+    void Finalize();
+    unsigned int GetCount() const;
+    unsigned int GetTextCount(unsigned int index) const;
+    unsigned int GetTextUnk0c(unsigned int index, unsigned int sub_index) const;
+    unsigned int GetTextUnk0cA(const char* name, unsigned int sub_index) const;
+    const void* GetText(unsigned int index, unsigned int sub_index) const;
+    const char* ResolveTextA(const char* name, unsigned int sub_index) const;
+    const wchar_t* ResolveTextW(const wchar_t* name, unsigned int sub_index) const;
+    int Load(const void* data);
+    unsigned int FindEntryA(const char* name) const;
+    unsigned int FindEntryW(const wchar_t* name) const;
+
 private:
     const MsgData* m_data;  // +0x08
 };
