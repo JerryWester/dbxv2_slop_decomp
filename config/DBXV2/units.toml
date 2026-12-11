@@ -632,6 +632,11 @@ complete = true
 functions = ["0x1404c1f60", "0x1404c2010", "0x1404c20b0"]
 
 [[unit]]
+name = "Game/Menu/CSGashaKeyWindow"
+complete = true
+functions = ["0x1408bbc90", "0x1408bbd40", "0x1408bbd90", "0x1408bbda0", "0x1408bbe90"]
+
+[[unit]]
 name = "Game/Menu/Main"
 complete = true
 functions = ["0x140667d80", "0x140668000", "0x1406683b0"]

@@ -42118,10 +42118,11 @@
 0x1408bba10 0x18a XG::Game::Menu::TtlMenuGashaHud::TtlMenuGashaHud_ctor_or_dtor_1 kind=func  # guess
 0x1408bbba0 0x5c ??_GTtlMenuGashaHud@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1408bbc00 0x86 XG::Game::Menu::TtlMenuGashaHud::vf09 kind=func  # guess
-0x1408bbc90 0xae XG::Game::Menu::CSGashaKeyWindow::CSGashaKeyWindow_ctor_or_dtor_1 kind=func  # guess
+0x1408bbc90 0xae ??0CSGashaKeyWindow@Menu@Game@XG@@QEAA@H@Z kind=func  # guess
 0x1408bbd40 0x46 ??_GCSGashaKeyWindow@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1408bbda0 0xf0 XG::Game::Menu::CSGashaKeyWindow::vf09 kind=func  # guess
-0x1408bbe90 0x36 sub_1408bbe90 kind=func
+0x1408bbd90 0xb ?vf12@CSGashaKeyWindow@Menu@Game@XG@@UEAAXXZ kind=leaf  # #719 vtable slot 12
+0x1408bbda0 0xf0 ?vf09@CSGashaKeyWindow@Menu@Game@XG@@UEAAXM@Z kind=func  # guess
+0x1408bbe90 0x36 ?Refresh@CSGashaKeyWindow@Menu@Game@XG@@QEAAHXZ kind=func  # guess
 0x1408bbed0 0x1b4 sub_1408bbed0 kind=func
 0x1408bc090 0xf4 XG::Game::Menu::CSTtlItemGetDialog::CSTtlItemGetDialog_ctor_or_dtor_1 kind=func  # guess
 0x1408bc190 0xca ??_GCSTtlItemGetDialog@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium

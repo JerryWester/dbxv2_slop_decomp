@@ -4468,6 +4468,22 @@ discoveries = ["The class is a near copy of LobbyMenuBg: slot 11 and the close/s
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/CSGashaKeyWindow"
+band = 2
+reason = "Issue #719: class expansion of the generated deleting-destructor-only group Game/Menu/CSGashaKeyWindow (DBXV2 non-generated prospective/extension queues exhausted). Small Menu::OggyBase panel: constructor 0xae, deleting destructor 0x46, vf12 0xb, a four-state vf09 0xf0 and Refresh 0x36."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#719 RTTI 0x141298308 (.?AVCSGashaKeyWindow@Menu@Game@XG@@), vtable 0x141123608: Menu::OggyBase is the only parent; own slots are 0 (??_G 0x1408bbd40), 9 (vf09 0x1408bbda0) and 12 (vf12 0x1408bbd90, missing from symbols.txt, referenced only by this vtable). Slot 13 0x14062c400 is ICF-shared with vtable 0x1410d9970 and stays unassigned. Refresh 0x1408bbe90 is called by TtlMenuTopMenu (0x1408cdb62, m_child238), whose functions also construct the window (0x1408ce7ec, 0x1408d23df, 0x1408d31f9, 0x1408d3481, 0x1408d3640); vf09 inlines the same body. 0x1408bbed0 is a std::vector<32-byte element> reallocation instance used by 0x1408bd0c0 and stays unassigned. Layout: Menu::OggyBase (0x1d8), opaque 8 bytes, state +0x1e0, open request +0x1e4 (constructor argument), close request +0x1e8, 4 opaque bytes; sizeof 0x1f0. Resources dat_1414c4170 = ttl/GASHA_ITEM.iggy/.iggytex."
+scope_functions = ["0x1408bbc90", "0x1408bbd40", "0x1408bbd90", "0x1408bbda0", "0x1408bbe90"]
+class_recovery = "reviewed"
+recovery_notes = "#719: 5/5 listed functions exact (563/563 bytes) on the first compile, with call and data relocations reviewed one-to-one (OggyBase ctor/dtor, vtable dat_141123608, resources dat_1414c4170/dat_1414c4178, sub_1402c8040, sub_1402c83e0, sub_14066d5a0, sub_1402c82a0, Menu::OggyBase vf05/vf07/vf08/vf09, dat_141568310, shared_vfunc_14004B9B0, sub_140924d00, HeapFree). Layout, the virtual interface (own slots 0, 9, 12; shared slot 13) and ownership (nothing beyond the OggyBase base) are reviewed. The save-data query sub_140924d00 and the dat_141568310 service remain local views with GUESS names."
+behavior = "Gasha item/key window of the title menu. The constructor registers and loads ttl/GASHA_ITEM.iggy/.iggytex and stores whether to open immediately. vf09 (skipped while suspended) runs a state machine: 0 waits for the files and creates the movie (vf08(1, -1, -1)); 1 waits for an open request, then sets UI slot 2 to 99, refreshes UI slot 1 and enters state 2 (clearing the request); 2 waits for vf12's close request, clears UI slot 0 and enters state 3; then it forwards to OggyBase::vf09. Refresh sets UI slot 1 to a boolean save-data query and returns 1."
+elapsed_hours = 0.15
+iterations = 1
+discoveries = ["The save-data query is reached as a static member through the shared accessor: retail calls shared_vfunc_14004B9B0 on dat_141568310 and discards the result before calling sub_140924d00, which reads its own globals.", "The open path writes state 2 and clears the open request with one 64-bit store; two adjacent int stores in an inline Open() helper reproduce it, and the helper's state == 1 test survives even though vf09 only reaches it in state 1.", "Refresh is a non-inline wrapper around a __forceinline body that vf09 also inlines (same pattern as TitleCmn::Load)."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/Main"
 band = 3
 reason = "Issue #442: DBXV2 prospective exploration rank 1181 (band 3, effort 14.85, low confidence; independent of OggyBaseSe/#423). Both functions (~Main 543B, ??_GMain 60B; 603/603 bytes) match 100% exact with MSVC v141 (19.16.27054, /Ob1)."
