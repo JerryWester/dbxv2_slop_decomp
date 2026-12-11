@@ -7,7 +7,19 @@ namespace Eva {
 class XGCORE_API IEmThread {
 public:
     IEmThread();
+    // vtable (??_7IEmThread): Uninstantiate, deleting dtor, then seven pure
+    // slots implemented by the Windows thread class (#551).
+    virtual void Uninstantiate();
     virtual ~IEmThread();
+    virtual void vf10() = 0;
+    virtual void vf18() = 0;
+    virtual void vf20() = 0;
+    virtual void vf28() = 0;
+    virtual void vf30() = 0;
+    virtual void vf38() = 0;
+    virtual void vf40() = 0;
+
+    static IEmThread* Instantiate(const char* name, int line, const char* file, void* allocator);
 
     static void Sleep(unsigned int ms);
     static unsigned int AtomicAdd(unsigned int* p, unsigned int value);

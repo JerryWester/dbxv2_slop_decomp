@@ -882,7 +882,7 @@
 0x18001fa40 0xb0 ?SetScreenSize2D@EmShaderContext@Eva@XG@@QEAAXII@Z kind=leaf  # exact
 0x18001faf0 0xb ??1IEmThread@Eva@XG@@UEAA@XZ kind=leaf  # exact (export)
 0x18001fb00 0xe ??0IEmThread@Eva@XG@@QEAA@XZ kind=leaf  # exact (export)
-0x18001fb10 0x7b ??_GIEmThread@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
+0x18001fb10 0x7b ??_EIEmThread@Eva@XG@@UEAAPEAXI@Z kind=func  # #551: vector deleting dtor (array flag2/stride8, ??1IEmThread iterator)
 0x18001fbc0 0x3 ?GetPlatformResource@Resource@GE@XG@@UEAAPEAXXZ kind=leaf  # exact
 0x18001fbd0 0x32 sub_18001fbd0 kind=func
 0x18001fc10 0x69 sub_18001fc10 kind=func
