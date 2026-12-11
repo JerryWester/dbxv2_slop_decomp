@@ -5283,6 +5283,23 @@ discoveries = ["Untouched real base scope established by #475 before selecting i
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/PopupVoice"
+band = 2
+reason = "Issue #735: class expansion of the generated deleting-destructor-only group Game/Menu/PopupVoice (DBXV2 non-generated prospective/extension queues exhausted). RTTI/vtable/ctor review found a 0x200-byte Menu::OggyBaseSe subclass with 7 own functions; 6/7 exact (690/815 bytes), vf13 same size with a two-instruction argument-setup order difference."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: XG::Game::Menu::PopupVoice : Menu::OggyBaseSe. Vtable dat_1410c3958 (18 slots): own entries are [0] ??_G 0x14058ebc0, [9] vf09 0x14058ecf0, [13] vf13 0x14058ec10 and [17] vf17 0x14058ec90 (added to symbols.txt, 0x29 bytes). Slot 11 is the ICF-shared body shared_vfunc_140462950 (left unassigned); the rest are inherited Menu/Common::OggyBase(Se) entries. Vtable xrefs: constructor 0x14058ead0 and ??_G only. The friendship-menu owner sub_1404e6e70 allocates 0x200 bytes, constructs it and polls IsBusy 0x14058ecd0 and HasSelection 0x14058ecc0. 0x14058ee30 starts PrbOnline. Layout: OggyBaseSe to +0x1f0, current choice +0x1f0, selected choice +0x1f4 (both -1 initially), 8 unaccessed bytes; sizeof 0x200. Data: dat_1414bc970 (POPUP_VOICE.iggy/.iggytex), dat_1414bc980 (CBF_TXT_MENU_10..12), data/msg/cb_friendship_text, CBF_TXT_MENU_09; save chain dat_141568310 -> sub_140828ca0(-1) -> ret_this_140020B50 -> sub_14084e5a0 (+0x3388) with the voice byte read by sub_1402510e0 and written by sub_14082a4a0."
+scope_functions = ["0x14058ead0", "0x14058ebc0", "0x14058ec10", "0x14058ec90", "0x14058ecc0", "0x14058ecd0", "0x14058ecf0"]
+class_recovery = "reviewed"
+recovery_notes = "6/7 listed functions exact. vf13 (0x7d) has the same size, instructions and relocations; only the final call's argument setup is ordered rcx-before-edx here versus edx-before-rcx in retail. Every relocation was checked one-to-one: vtable dat_1410c3958, OggyBaseSe ctor/dtor, Common::OggyBase vf03/vf04 (called non-virtually in the constructor/destructor), Menu::OggyBase vf05/vf07/vf08/vf09, __imp_?HeapFree, dat_1414bc970, dat_1414bc980/dat_1414bc998 (choice table and end), literals dat_1410abe30 and dat_1410c39e8, sub_1402c8040/83e0/82a0/8340, sub_14066d620/d830/d5a0/d170, dat_141568310, sub_140828ca0, sub_140020b50, sub_14084e5a0, sub_14082a4a0 and sub_1402510e0. Layout, own virtual interface and ownership (nothing owned beyond the base) are covered; the save-data view (VoiceSetting) is a guessed name for the +0x3388 record."
+behavior = "Voice-type popup of the friendship menu. The constructor builds an OggyBaseSe(2, 5), runs Common::OggyBase::vf03, requests the iggy pair and cb_friendship_text, starts the movie and disables input masks 4 and 2; the destructor runs vf04. vf09 waits for vf07 before the movie exists, then opens it (vf08(1, -1, -1)), writes the heading and the three choice texts to slots 0..3, reads the saved voice setting (1 -> choice 0, 2 -> choice 1, else 2), records it as the current choice and writes it to slot 4; the base update always runs afterwards. vf17 (event 0) records the picked choice, or -1 when it equals the current one. vf13 re-enables masks 2 and 1 and, when a choice was picked, stores voice 1, 2 or 0 back to the save data. HasSelection reports a picked choice and IsBusy forwards sub_14066d5a0."
+elapsed_hours = 0.35
+iterations = 8
+discoveries = ["Claim #735: the save-record accessors are int-typed in the caller's view even though the callees work on a byte: sub_1402510e0 zero-extends and retail uses the full eax without a movzx, and with an unsigned char setter parameter v141 narrows the choice to a byte register and turns the call into a tail jump; an int parameter reproduces retail's non-tail call and edi reuse of the constant 2.", "vf13's remaining difference is the order of mov edx, edi / mov rcx, rax before the setter call; a free-function setter, a member setter, an inline SetVoice(int) wrapper and an inline choice-mapping helper all give the same order. Kept as a local scheduling difference.", "The choice-text loop matches as an indexed loop (v141 rewrites it to the retail pointer/end compare against dat_1414bc998)."]
+deferred_reason = "vf13 differs only in the order of two independent argument moves; revisit only with new evidence about the save-record setter's call boundary."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/Present"
 band = 3
 reason = "Issue #486: DBXV2 prospective exploration rank 1166 (band 3, effort 17.54, low confidence). Both listed destructor functions match 100% exact (2/2, 833/833 bytes, 47/47 relocations verified) on attempt 1."
