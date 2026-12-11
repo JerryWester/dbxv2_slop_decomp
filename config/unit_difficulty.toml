@@ -2091,6 +2091,22 @@ iterations = 2
 discoveries = ["Claim #327 recovered the full 11-function TU of XG::Game::SystemProgressData in DBXV2.exe (11/11 matching, 181/181 bytes) on attempt 2 with v141.", "Marking SystemProgressData::~SystemProgressData inline in the .cpp allows /Ob1 to inline it into the scalar deleting destructor (0x31 bytes) while still emitting the out-of-line destructor (0x0b bytes) called by the parent owner.", "Identified callee 0x140871e60 as XG::Game::System::UserLog::Send(unsigned short, unsigned short, unsigned int, __int64) and verified all 5 relocations across the TU."]
 
 [[unit]]
+module = "DBXV2"
+name = "Game/Vfx/Light"
+band = 3
+reason = "Issue #550: recovered all 10 functions of XG::Game::Vfx::Light (0x140956430..0x1409569d6). 8/10 match 100% exact under standard DBXV2 flags (/fp:precise), and DebugDraw (0x140956620, 0x13aB) matches 100% exact under /fp:fast (proving DBXV2 uses /fp:fast like xgcore/render_pass_x64)."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x140956430", "0x140956470", "0x1409564c0", "0x1409565d0", "0x140956610", "0x140956620", "0x140956760", "0x1409567c0", "0x1409567e0", "0x140956830"]
+scope_notes = "All 10 functions of XG::Game::Vfx::Light (vtable 0x14112c260, size 0x1b0, 16-byte aligned; Effect base 0x190 via non-aligned EffectBase 0x20 + 16-byte-aligned EmMatrix at +0x20). Added previously unlisted leaf virtuals 0x140956610 (IsActive, 0xdB) and 0x1409567c0 (vf21 SetMatrix, 0x15B) to symbols.txt. Vector deleting dtor 0x140956d40 lives in LightContainer."
+class_recovery = "partial"
+recovery_notes = "8/10 exact (635/1371 bytes under /fp:precise; 17/17 relocations audited 1-to-1). DebugDraw (0x140956620, 314B, 10/10 relocs) matches 100% exact with /fp:fast (maxss operand order in toColorByte); Update (0x140956830, 422B vs 424B) differs only in PRE of dat_1415681c0 across dat_1415886c8 and cold-block layout of the non-looping branch."
+behavior = "VFX point-light effect deriving from Game::Vfx::Effect: allocates/removes an Eva::EmLight via render_pass_x64 LightingInterface::AddLight/RemoveLight, animates it with Eva::EmMotion (16.16 fixed-point frames), updates light position from matrix row 3, and draws a debug sphere via Eva::EmDrawUtil::DrawSphere."
+elapsed_hours = 0.18
+iterations = 4
+discoveries = ["Claim #550: 8/10 exact under current DBXV2 flags + DebugDraw (0x140956620) hits 100.00% (0x13a vs 0x13a) with /fp:fast, confirming DBXV2.exe uses /fp:fast just like xgcore and render_pass_x64.", "Effect splits into non-16-byte-aligned EffectBase (vptr + 0x18B child list) and Effect (16-byte-aligned EmMatrix at +0x20, total 0x190); Light::~Light calls an inline Effect::Destroy() helper so Release() stays a virtual call inside ~Light.", "Added LightingInterface::AddLight and RemoveLight declarations to include/render_pass_x64/Game/Common/LightingInterface.h (note both are still uncovered in render_pass_x64/Game/Common/LightingInterface)."]
+
+[[unit]]
 module = "xgcore"
 name = "XG/Thread"
 band = 2

@@ -64,6 +64,9 @@ public:
     void ReleaseResource();
     int SetLightingResource(const void* resource, unsigned int size);
 
+    Eva::EmLight* AddLight(int group, unsigned int enable_mask, unsigned int param);
+    void RemoveLight(Eva::EmLight* light);
+
     void EnableLight(Eva::EmLight* light, int group);
     void DisableLight(Eva::EmLight* light, int group);
     int IsLightEnable(Eva::EmLight* light, int group);
