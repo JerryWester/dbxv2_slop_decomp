@@ -641,17 +641,13 @@ ParticleResource::~ParticleResource() {
 }
 
 void ParticleResource::Init(Eva::EmMaterialContainer* material, Eva::EmTextureContainer* texture, const void* data) {
-    if (data == nullptr) {
-        if (m_file != nullptr) {
-            m_data = callHandle<const void*, 4>(m_file);
-        }
-        m_material = material;
-        m_texture = texture;
-    } else {
+    if (data != nullptr) {
         m_data = data;
-        m_material = material;
-        m_texture = texture;
+    } else if (m_file != nullptr) {
+        m_data = callHandle<const void*, 4>(m_file);
     }
+    m_material = material;
+    m_texture = texture;
 }
 
 int ParticleResource::IsReady() const {
