@@ -298,6 +298,20 @@ behavior = "Read the performance counter and frequency, read UTC/local FILETIME 
 elapsed_hours = 5.6
 iterations = 23
 discoveries = ["ConvertDateTime(u64) clears the whole 16-byte DateTime on failure with memset; the compiler reuses the known-null _localtime64 result register for the two qword stores.", "AbsDiffTime depends on the operand order of its swap: saving the earlier value (b) as the temporary reproduces the target, while saving the later value keeps the size but changes registers. The inlined copy in CountDay (0x1800d5770) has the same shape.", "elapsed_hours is claim-to-verification wall time and includes session interruptions."]
+name = "XG/Path"
+band = 2
+reason = "Issue #778: manual exploration scope (rank_units.py does not group free functions; xgcore ready=0 and the ranked extension candidates are generated deleting-destructor-only groups). Seven exported XG:: path-string helpers; SplitPath (0x172 bytes, three copy loops) sets the band."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Contiguous exported block 0x1800d4b20-0x1800d4e4b between the XG/HeapAllocation operator new overloads and XG::Profiler; frag_1800d4b39/4b43/4bf2/4c42 are interior entry points of SplitPath, not separate functions. Only callees are the CRT imports strchr/strrchr; strlen/wcslen/strcat/wcscat are inlined intrinsics. No class state."
+scope_functions = ["0x1800d4b20", "0x1800d4ca0", "0x1800d4d10", "0x1800d4d80", "0x1800d4dc0", "0x1800d4df0", "0x1800d4e20"]
+class_recovery = "reviewed"
+recovery_notes = "Free-function TU, no class state. All seven exported helpers are implemented; six are exact with identical relocations. AppendPath/AppendPathW inline AddDelimiter/AddDelimiterW followed by an inlined strcat/wcscat."
+behavior = "Split a path into drive, directory, file name and extension (the file name is only written when a '.' follows the last '\\\\'); append a trailing backslash; append a subpath while dropping its leading backslash (narrow and wide); rewrite '/' as '\\\\'; remove one trailing backslash."
+elapsed_hours = 0.22
+iterations = 9
+discoveries = ["SplitPath's clamped trip counts (cmova to zero when path > separator) come from compiler-generated pointer loops: while (path <= sep) / while (path < dot). Explicit size_t counters become down-counters and int counters add movsxd.", "SplitPath is 0x172/0x172 bytes with the same relocations; the only difference is the drive loop's induction variable (target derives it from the path pointer, the build keeps a counter in rcx). Pointer, for-loop and comparison-spelling variants either reproduce this or regress the whole function."]
+deferred_reason = "SplitPath (0x1800d4b20) differs only in the first copy loop's induction-variable choice at identical size; no structural hypothesis remains."
 
 [[unit]]
 module = "xgcore"
