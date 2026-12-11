@@ -15,6 +15,10 @@ public:
     ~EmTextureContainer();
     virtual void Uninstantiate();
     static EmTextureContainer* Instantiate(const char* name, int line, const char* file, void* owner);
+    // Allocates (ignoring name/line/file), then Creates from data; on failure
+    // releases the textures and returns null. result receives Create's result.
+    static EmTextureContainer* Instantiate(const char* name, int line, const char* file, const void* data,
+                                           unsigned int flags, unsigned int option, EmResult* result);
 
     EmResult Create(const void* data, unsigned int flags, unsigned int option);
     EmResult CreateAdd(const void* data, unsigned int flags, unsigned int option);
@@ -30,10 +34,12 @@ public:
     void SetVertexTexture(EmDrawContext* context, unsigned int slot, unsigned int index) const;
 
 protected:
-    EmResult createContainerFromEmb(const EMB_HEADER* header, unsigned int flags, unsigned int option);
-    EmResult createAddContainerFromEmb(const EMB_HEADER* header, unsigned int flags, unsigned int option);
-    EmResult createContainerFromDds(const void* data, unsigned int size, unsigned int flags, unsigned int option);
-    EmResult createAddContainerFromDds(const void* data, unsigned int size, unsigned int flags,
+    // The target keeps these out of line (CreateAdd/CreateAddDds and the add
+    // variants call or tail-jump to them), as with EmTexture::instantiate.
+    __declspec(noinline) EmResult createContainerFromEmb(const EMB_HEADER* header, unsigned int flags, unsigned int option);
+    __declspec(noinline) EmResult createAddContainerFromEmb(const EMB_HEADER* header, unsigned int flags, unsigned int option);
+    __declspec(noinline) EmResult createContainerFromDds(const void* data, unsigned int size, unsigned int flags, unsigned int option);
+    __declspec(noinline) EmResult createAddContainerFromDds(const void* data, unsigned int size, unsigned int flags,
                                        unsigned int option);
 
 public:

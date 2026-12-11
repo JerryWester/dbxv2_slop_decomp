@@ -81,6 +81,8 @@ public:
     unsigned int m_handle;     // 0x0c  slot in EmTextureMemoryPool
 
 private:
+    // The container's create helpers call the shared body directly.
+    friend class EmTextureContainer;
     // Instantiate's shared body (sub_1800847b0 / sub_1800848e0). GUESS name.
     static __declspec(noinline) EmTexture* instantiate(const EmTextureDesc& desc);
     static __declspec(noinline) EmTexture* instantiate(const EmTextureExplicitDesc& desc);
