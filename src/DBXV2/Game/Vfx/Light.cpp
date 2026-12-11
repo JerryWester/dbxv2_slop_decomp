@@ -142,7 +142,8 @@ static inline int isBattleFreeze() {
 }
 
 static inline int isBattleActive() {
-    if (dat_1415681c0 != nullptr && dat_1415681c0->IsActive() != 0) {
+    GlobalBattle1415681C0* sys = dat_1415681c0;
+    if (sys != nullptr && sys->IsActive() != 0) {
         return 1;
     }
     return 0;
