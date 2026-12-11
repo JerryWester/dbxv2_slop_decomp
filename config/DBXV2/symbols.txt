@@ -17222,7 +17222,7 @@
 0x14037c4cb 0x1b frag_14037c4cb kind=frag
 0x14037c4f0 0xd6 XG::Job::Functor<class_XG::Game::Demo::Player>::Player>_ctor_or_dtor_1 kind=func  # guess
 0x14037c5d0 0x4e9 XG::Game::Demo::Player::CallbackUpdatePhys::CallbackUpdatePhys_ctor_or_dtor_1 kind=func  # guess
-0x14037cac0 0x67f ??1MainSystemOwned18@Demo@Game@XG@@QEAA@XZ kind=func  # guess
+0x14037cac0 0x67f sub_14037cac0 kind=func
 0x14037d140 0x56 XG::Game::Demo::Player::CallbackUpdatePhys::vf01 kind=func  # guess
 0x14037d1d0 0x86 sub_14037d1d0 kind=func
 0x14037d260 0x48 sub_14037d260 kind=func
