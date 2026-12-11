@@ -30,7 +30,7 @@ void sub_14057be90(LobbyMenu* self);
 void sub_1406a3b90();
 void sub_1406a3f20();
 int sub_140730d10(void* save);
-const wchar_t* sub_14066d170(OggyBase* self, const wchar_t* key, int first, std::uintptr_t second);
+const wchar_t* sub_14066d170(OggyBase* self, const wchar_t* key, int first, int second);
 void sub_14066d890(OggyBase* self, int first, int second, int third);
 void sub_1406971d0(void* menu, int category, int cue);
 void sub_14065f710(CmnGuideWindow* guide, const std::wstring& text);
