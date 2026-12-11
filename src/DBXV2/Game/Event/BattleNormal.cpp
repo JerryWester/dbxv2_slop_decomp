@@ -152,6 +152,7 @@ public:
 struct BnSaveRoot {
     unsigned char unk00[0x6530];
     void* data6530;  // 0x6530
+    void* GetData() const { return data6530; }
 };
 
 // Scoped save-data reference (sub_1406a3b90 / sub_1406a3f20).
@@ -233,8 +234,17 @@ void sub_1402c5340(void* fade);
 int sub_140092050(BnSlotSelect* select);
 void sub_140850460(void* obj);
 void sub_140153e00(BnBattleSystem* sys);
-void* shared_vfunc_14004B9B0(void* mgr);
-void sub_140834f50(void* obj, unsigned int stage);
+// GUESS: the global edit/customize system (g_141568310); GetSaveData is the
+// folded `this + 8` getter shared with EditCharacter/TitleMenu.
+struct BnSaveData {
+    void Func834F50(unsigned int stage);  // sub_140834f50
+    // Inline accessor boundary (same object and call shape as
+    // EditCharacter::Start): retail sets up the argument before the receiver.
+    void SetStage(unsigned int stage) { Func834F50(stage); }  // GUESS name
+};
+struct BnGameSystem {
+    BnSaveData* GetSaveData();  // shared_vfunc_14004B9B0
+};
 int sub_1401fdb60();
 int sub_1401fdb30(void* obj);
 int sub_140155dd0(BnBattleSystem* sys);
@@ -521,7 +531,7 @@ void BattleNormal::vf21() {
         sub_140153e00(g_1415681c0);
     }
     unsigned int stage = g_1415681c0->stage4a68->stage928;
-    sub_140834f50(shared_vfunc_14004B9B0(g_141568310), stage);
+    static_cast<BnGameSystem*>(g_141568310)->GetSaveData()->SetStage(stage);
     System::UserLog::Send(10, 6, stage, 1);
     if (sub_1401fda40(g_14157f0b0)) {
         System::UserLog::Send(0xe, 0x20, shared_vfunc_1402DA3A0(sub_140828ce0(g_141568310)), 0);
@@ -537,7 +547,7 @@ void BattleNormal::vf23() {
         if (sub_1401fda40(g_14157f0b0)) {
             if (sub_14078cc40() && sub_14078c720()->vf05()) {
                 BnSaveReference ref;
-                sub_140224240(g_141581a78, g_14158d110->data6530);
+                sub_140224240(g_141581a78, g_14158d110->GetData());
             }
             if (sub_14076b3f0()) {
                 if (!sub_14076ac50()->vf00() && !sub_14076ac50()->vf52()) {
