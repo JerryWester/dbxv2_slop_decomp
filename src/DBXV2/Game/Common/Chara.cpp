@@ -657,6 +657,276 @@ void Chara::vf173(int value) {
     m_unk5c8 = value;
 }
 
+// ---- #668 leaf slots ----
+
+// [22] 0x14027e490
+void Chara::vf22(short index) {
+    if (static_cast<unsigned short>(index) <= 0x62 && m_arr58[index] != nullptr) {
+        m_arr58[index]->Func8B690();
+    }
+}
+
+// [32] 0x140280ce0
+int Chara::vf32() {
+    if (m_unk30 == nullptr || m_unk30->m_data == nullptr) {
+        return -1;
+    }
+    int code = m_unk30->m_chara_code;
+    return code == 0x66 || code == 0x67 ? 1 : m_unk30->m_data->unk2c;
+}
+
+// [45] 0x14027f010
+void Chara::vf45() {
+    m_sub818.m_unk0 = 0;
+}
+
+// [60] 0x140283af0
+void Chara::vf60(const XG::Eva::EmMatrix& rotation) {
+    m_world_matrix.Row(0) = rotation.Row(0);
+    m_world_matrix.Row(1) = rotation.Row(1);
+    m_world_matrix.Row(2) = rotation.Row(2);
+}
+
+// [65] 0x140280f20
+int Chara::vf65(int slot) {
+    if (m_skeleton == nullptr || static_cast<unsigned int>(slot) > 0x22) {
+        return 0;
+    }
+    return m_node_slot4e0[slot];
+}
+
+// [68] 0x140281420
+void Chara::vf68(XG::Eva::EmQuat& out, int slot) {
+    if (static_cast<unsigned int>(slot) <= 0x22) {
+        vf69(out, m_node_slot4e0[slot]);
+    }
+}
+
+// [70] 0x140281530
+void Chara::vf70(XG::Eva::EmVector& out, int slot) {
+    if (static_cast<unsigned int>(slot) <= 0x22) {
+        vf71(out, m_node_slot4e0[slot]);
+    }
+}
+
+// [72] 0x140280fc0
+void Chara::vf72(XG::Eva::EmMatrix& out, int slot) {
+    if (static_cast<unsigned int>(slot) <= 0x22) {
+        vf73(out, m_node_slot4e0[slot]);
+    }
+}
+
+// [74] 0x1402816b0
+void Chara::vf74(XG::Eva::EmMatrix& out) {
+    out = m_world_matrix;
+    out.Row(3) = out.Row(3) + (m_vec670[2] + (m_vec670[1] + m_vec670[0]));
+    out.m[3][1] += m_unk724;
+}
+
+// [75] 0x140283950
+void Chara::vf75(const XG::Eva::EmVector& value) {
+    m_vec670[0].Set(value.x, value.y, value.z, 0.0f);
+}
+
+// [77] 0x140283ec0
+void Chara::vf77(const XG::Eva::EmVector& value) {
+    m_vec670[1].Set(value.x, value.y, value.z, 0.0f);
+}
+
+// [79] 0x140284360
+void Chara::vf79(const XG::Eva::EmVector& value) {
+    m_vec670[2].Set(value.x, value.y, value.z, 0.0f);
+}
+
+// [83] 0x140284690
+void Chara::vf83(float speed) {
+    if (m_anim_index5a8 == -1) {
+        return;
+    }
+    CharaAnimation* anim = m_arr58[m_anim_index5a8];
+    if (anim == nullptr) {
+        return;
+    }
+    anim->m_speed84 = speed;
+    if (m_arr58[9] != nullptr) {
+        m_arr58[9]->m_speed84 = speed;
+    }
+    if (m_arr58[10] != nullptr) {
+        m_arr58[10]->m_speed84 = speed;
+    }
+}
+
+// [84] 0x140281650
+float Chara::vf84() {
+    return m_anim_index5a8 != -1 && m_arr58[m_anim_index5a8] != nullptr ? m_arr58[m_anim_index5a8]->m_speed84 : 1.0f;
+}
+
+// [85] 0x140281680
+float Chara::vf85() {
+    return m_anim_index5a8 != -1 && m_arr58[m_anim_index5a8] != nullptr ? m_arr58[m_anim_index5a8]->m_unk134 : 1.0f;
+}
+
+// [104] 0x140280940
+CharaAnimation* Chara::vf104(short index) {
+    if (index < 0) {
+        if (m_anim_index5a8 < 0) {
+            return nullptr;
+        }
+        return m_arr58[m_anim_index5a8];
+    }
+    return m_arr58[index];
+}
+
+// [105] 0x140281880
+int Chara::vf105(short index) {
+    if (index < 0) {
+        index = m_anim_index5a8;
+    }
+    switch (index) {
+    case 9:
+    case 10:
+    case 11:
+    case 21:
+    case 22:
+        return 0;
+    }
+    return 1;
+}
+
+// [106] 0x140281980
+int Chara::vf106(short index) {
+    if (index < 0) {
+        index = m_anim_index5a8;
+    }
+    int result = 0;
+    switch (index) {
+    case 0: case 1: case 2: case 3:
+    case 12: case 13: case 14: case 15: case 16: case 17: case 18: case 19: case 20:
+    case 40: case 41: case 42: case 43:
+    case 66: case 67: case 68: case 69: case 70: case 71: case 72: case 73: case 74:
+    case 75: case 76: case 77: case 78: case 79: case 80: case 81: case 82: case 83:
+    case 84: case 85: case 86: case 87: case 88: case 89: case 90: case 91: case 92:
+    case 93: case 94: case 96: case 97: case 98:
+        result = 1;
+        break;
+    }
+    return result;
+}
+
+// [107] 0x140280cc0
+float Chara::vf107() {
+    if (m_unk30 == nullptr || m_unk30->m_data == nullptr) {
+        return 0.0f;
+    }
+    return m_unk30->m_data->unk40;
+}
+
+// [110] 0x14027e580
+void Chara::vf110(int slot, int group) {
+    if (static_cast<unsigned int>(group) <= 3) {
+        CharaPolyObj* part = m_arr3c0[group + 30];
+        if (part != nullptr) {
+            part->FuncCC70(m_node_slot4e0[slot]);
+        }
+    }
+}
+
+// [115] 0x1402838f0
+void Chara::vf115(int group, int id) {
+    if (static_cast<unsigned int>(group) <= 3 && id < 10) {
+        CharaPolyObj* part = m_arr3c0[group + 30];
+        if (part != nullptr && part->m_unk12c != 0) {
+            m_group_id4d0[group] = id;
+        }
+    }
+}
+
+// [126] 0x140284290
+void Chara::vf126(float value) {
+    if (!(value >= 0.0f)) {
+        m_unk7d0 = 0.0f;
+    } else {
+        m_unk7d0 = value < 0.99f ? value : 0.99f;
+    }
+}
+
+// [128] 0x140280e80
+CharaRange7a8* Chara::vf128(int index) {
+    if (index >= 2) {
+        return nullptr;
+    }
+    // The constructor clears this block as five pointers, but vf128 indexes it
+    // in 0x14-byte steps; the real element type is not recovered.
+    return reinterpret_cast<CharaRange7a8*>(m_unk7a8) + index;
+}
+
+// [129] 0x140280ec0
+float Chara::vf129(int index) {
+    if (static_cast<unsigned int>(index) >= 2) {
+        return 0.0f;
+    }
+    return m_arr798[index]->Func0220();
+}
+
+// [136] 0x140281a70
+int Chara::vf136(int which) {
+    switch (which) {
+    case 0:
+        return 1;
+    case 1:
+        return m_sub738.m_unk18;
+    case 2:
+        return m_sub738.m_unk1c;
+    }
+    return 0;
+}
+
+// [137] 0x140282af0
+void Chara::vf137() {
+    m_sub7d8.m_unk1c = 1;
+}
+
+// [139] 0x140283920
+void Chara::vf139(const XG::Eva::EmMatrix& world) {
+    m_world_matrix = world;
+}
+
+// [156] 0x140280980
+CharaPolyObj* Chara::vf156(int group, int index) {
+    int base = group >= 0 ? group * 3 : 30;
+    int i = base + index;
+    if (i >= 0x22) {
+        return nullptr;
+    }
+    CharaPolyObj* part = m_arr3c0[i];
+    if (part == nullptr || part->m_unk12c == 0) {
+        return nullptr;
+    }
+    return part;
+}
+
+// [158] 0x1402809c0
+void* Chara::vf158(int group, int index) {
+    int base = group >= 0 ? group * 3 : 30;
+    int i = base + index;
+    if (i >= 0x22) {
+        return nullptr;
+    }
+    CharaPolyObj* part = m_arr3c0[i];
+    if (part == nullptr || part->m_unk12c == 0) {
+        return nullptr;
+    }
+    return part->FuncD990();
+}
+
+// [168] 0x140280de0
+int Chara::vf168(int index) {
+    if (static_cast<unsigned int>(index) <= 9 && m_arr370[index] != nullptr) {
+        return m_arr370[index]->vf06();
+    }
+    return 0;
+}
+
 }  // namespace Common
 }  // namespace Game
 }  // namespace XG

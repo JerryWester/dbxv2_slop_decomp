@@ -59,6 +59,9 @@ namespace Common {
 struct CharaWorld778;
 struct CharaDataFile;
 struct CharaSub798;
+struct CharaRange7a8;
+class CharaAnimation;
+class CharaPolyObj;
 
 // Pure interface: 174 virtuals (all purecall in the IChara vtable 0x140f9b580)
 // followed by the virtual destructor in slot 174. Unrecovered slots keep
@@ -87,7 +90,7 @@ public:
     virtual void vf19() = 0;  // [19] +0x98
     virtual void vf20() = 0;  // [20] +0xa0
     virtual void vf21() = 0;  // [21] +0xa8
-    virtual void vf22() = 0;  // [22] +0xb0
+    virtual void vf22(short index) = 0;  // [22] +0xb0
     virtual void vf23() = 0;  // [23] +0xb8
     virtual void vf24() = 0;  // [24] +0xc0
     virtual void vf25() = 0;  // [25] +0xc8
@@ -97,7 +100,7 @@ public:
     virtual int vf29() = 0;  // [29] +0xe8
     virtual int vf30() = 0;  // [30] +0xf0
     virtual int vf31() = 0;  // [31] +0xf8
-    virtual void vf32() = 0;  // [32] +0x100
+    virtual int vf32() = 0;  // [32] +0x100
     virtual int vf33() = 0;  // [33] +0x108
     virtual void vf34() = 0;  // [34] +0x110
     virtual void vf35(CharaWorld778* world) = 0;  // [35] +0x118
@@ -125,32 +128,32 @@ public:
     virtual void vf57() = 0;  // [57] +0x1c8
     virtual void vf58() = 0;  // [58] +0x1d0
     virtual void vf59() = 0;  // [59] +0x1d8
-    virtual void vf60() = 0;  // [60] +0x1e0
+    virtual void vf60(const XG::Eva::EmMatrix& rotation) = 0;  // [60] +0x1e0
     virtual void vf61(XG::Eva::EmVector& out) = 0;  // [61] +0x1e8
     virtual void vf62(XG::Eva::EmMatrix& out) = 0;  // [62] +0x1f0
     virtual void vf63() = 0;  // [63] +0x1f8
     virtual void vf64() = 0;  // [64] +0x200
-    virtual void vf65() = 0;  // [65] +0x208
+    virtual int vf65(int slot) = 0;  // [65] +0x208
     virtual void vf66(XG::Eva::EmVector& out, int slot) = 0;  // [66] +0x210
     virtual void vf67(XG::Eva::EmVector& out, int node) = 0;  // [67] +0x218
-    virtual void vf68() = 0;  // [68] +0x220
-    virtual void vf69() = 0;  // [69] +0x228
-    virtual void vf70() = 0;  // [70] +0x230
-    virtual void vf71() = 0;  // [71] +0x238
+    virtual void vf68(XG::Eva::EmQuat& out, int slot) = 0;  // [68] +0x220
+    virtual void vf69(XG::Eva::EmQuat& out, int node) = 0;  // [69] +0x228
+    virtual void vf70(XG::Eva::EmVector& out, int slot) = 0;  // [70] +0x230
+    virtual void vf71(XG::Eva::EmVector& out, int node) = 0;  // [71] +0x238
     virtual void vf72(XG::Eva::EmMatrix& out, int slot) = 0;  // [72] +0x240
     virtual void vf73(XG::Eva::EmMatrix& out, int node) = 0;  // [73] +0x248
-    virtual void vf74() = 0;  // [74] +0x250
-    virtual void vf75() = 0;  // [75] +0x258
+    virtual void vf74(XG::Eva::EmMatrix& out) = 0;  // [74] +0x250
+    virtual void vf75(const XG::Eva::EmVector& value) = 0;  // [75] +0x258
     virtual XG::Eva::EmVector& vf76() = 0;  // [76] +0x260
-    virtual void vf77() = 0;  // [77] +0x268
+    virtual void vf77(const XG::Eva::EmVector& value) = 0;  // [77] +0x268
     virtual void vf78() = 0;  // [78] +0x270
-    virtual void vf79() = 0;  // [79] +0x278
+    virtual void vf79(const XG::Eva::EmVector& value) = 0;  // [79] +0x278
     virtual void vf80(int value) = 0;  // [80] +0x280
     virtual int vf81() = 0;  // [81] +0x288
     virtual XG::Eva::EmVector& vf82() = 0;  // [82] +0x290
-    virtual void vf83() = 0;  // [83] +0x298
-    virtual void vf84() = 0;  // [84] +0x2a0
-    virtual void vf85() = 0;  // [85] +0x2a8
+    virtual void vf83(float speed) = 0;  // [83] +0x298
+    virtual float vf84() = 0;  // [84] +0x2a0
+    virtual float vf85() = 0;  // [85] +0x2a8
     virtual void vf86(int value) = 0;  // [86] +0x2b0
     virtual int vf87() = 0;  // [87] +0x2b8
     virtual void vf88(int a, int b) = 0;  // [88] +0x2c0
@@ -169,18 +172,18 @@ public:
     virtual float vf101() = 0;  // [101] +0x328
     virtual void vf102(int value) = 0;  // [102] +0x330
     virtual int vf103() = 0;  // [103] +0x338
-    virtual void vf104() = 0;  // [104] +0x340
-    virtual void vf105() = 0;  // [105] +0x348
-    virtual void vf106() = 0;  // [106] +0x350
-    virtual void vf107() = 0;  // [107] +0x358
+    virtual CharaAnimation* vf104(short index) = 0;  // [104] +0x340
+    virtual int vf105(short index) = 0;  // [105] +0x348
+    virtual int vf106(short index) = 0;  // [106] +0x350
+    virtual float vf107() = 0;  // [107] +0x358
     virtual void vf108() = 0;  // [108] +0x360
     virtual void vf109() = 0;  // [109] +0x368
-    virtual void vf110() = 0;  // [110] +0x370
+    virtual void vf110(int slot, int group) = 0;  // [110] +0x370
     virtual void vf111() = 0;  // [111] +0x378
     virtual void* vf112() = 0;  // [112] +0x380
     virtual int vf113() = 0;  // [113] +0x388
     virtual void vf114(int index, void* arg) = 0;  // [114] +0x390
-    virtual void vf115() = 0;  // [115] +0x398
+    virtual void vf115(int group, int id) = 0;  // [115] +0x398
     virtual void vf116() = 0;  // [116] +0x3a0
     virtual void vf117(int id) = 0;  // [117] +0x3a8
     virtual void vf118() = 0;  // [118] +0x3b0
@@ -191,20 +194,20 @@ public:
     virtual void vf123() = 0;  // [123] +0x3d8
     virtual void vf124() = 0;  // [124] +0x3e0
     virtual CharaSub798* vf125(int index) = 0;  // [125] +0x3e8
-    virtual void vf126() = 0;  // [126] +0x3f0
+    virtual void vf126(float value) = 0;  // [126] +0x3f0
     virtual void vf127(int index) = 0;  // [127] +0x3f8
-    virtual void vf128() = 0;  // [128] +0x400
-    virtual void vf129() = 0;  // [129] +0x408
+    virtual CharaRange7a8* vf128(int index) = 0;  // [128] +0x400
+    virtual float vf129(int index) = 0;  // [129] +0x408
     virtual void vf130() = 0;  // [130] +0x410
     virtual void vf131() = 0;  // [131] +0x418
     virtual void vf132() = 0;  // [132] +0x420
     virtual void vf133() = 0;  // [133] +0x428
     virtual void vf134() = 0;  // [134] +0x430
     virtual void vf135() = 0;  // [135] +0x438
-    virtual void vf136() = 0;  // [136] +0x440
+    virtual int vf136(int which) = 0;  // [136] +0x440
     virtual void vf137() = 0;  // [137] +0x448
     virtual int vf138() = 0;  // [138] +0x450
-    virtual void vf139() = 0;  // [139] +0x458
+    virtual void vf139(const XG::Eva::EmMatrix& world) = 0;  // [139] +0x458
     virtual XG::Eva::EmMatrix& vf140() = 0;  // [140] +0x460
     virtual void vf141() = 0;  // [141] +0x468
     virtual void vf142() = 0;  // [142] +0x470
@@ -221,9 +224,9 @@ public:
     virtual void vf153() = 0;  // [153] +0x4c8
     virtual void vf154(const char* node_name, const XG::Eva::EmVector& offset) = 0;  // [154] +0x4d0
     virtual unsigned int vf155() = 0;  // [155] +0x4d8
-    virtual void vf156() = 0;  // [156] +0x4e0
+    virtual CharaPolyObj* vf156(int group, int index) = 0;  // [156] +0x4e0
     virtual void vf157() = 0;  // [157] +0x4e8
-    virtual void vf158() = 0;  // [158] +0x4f0
+    virtual void* vf158(int group, int index) = 0;  // [158] +0x4f0
     virtual void vf159() = 0;  // [159] +0x4f8
     virtual void vf160(float value) = 0;  // [160] +0x500
     virtual void vf161(float value) = 0;  // [161] +0x508
@@ -233,7 +236,7 @@ public:
     virtual void vf165() = 0;  // [165] +0x528
     virtual XG::Eva::Skeleton* vf166() = 0;  // [166] +0x530
     virtual XG::Eva::Skeleton* vf167() = 0;  // [167] +0x538
-    virtual void vf168() = 0;  // [168] +0x540
+    virtual int vf168(int index) = 0;  // [168] +0x540
     virtual void vf169() = 0;  // [169] +0x548
     virtual void vf170() = 0;  // [170] +0x550
     virtual void vf171(float value) = 0;  // [171] +0x558
@@ -301,9 +304,12 @@ struct CharaDataFile {
     unsigned int body_shape_offset;   // +0x20
     unsigned char m_pad24[0x04];
     unsigned int attach_offset;       // +0x28
-    unsigned char m_pad2c[0x04];
+    signed char unk2c;                // +0x2c (vf32)
+    unsigned char m_pad2d[0x03];
     float unk30;                      // +0x30
     float unk34;                      // +0x34
+    unsigned char m_pad38[0x08];
+    float unk40;                      // +0x40 (vf107)
 };
 
 // Element type of the +0x58 array (0x138 bytes, constructor 0x14028b4c0).
@@ -311,7 +317,11 @@ class CharaAnimation {
 public:
     explicit CharaAnimation(void* resource);  // 0x14028b4c0
     virtual ~CharaAnimation() {}
-    unsigned char m_pad008[0x130];
+    void Func8B690();  // sub_14028b690 (vf22)
+    unsigned char m_pad008[0x7c];
+    float m_speed84;   // +0x084 (vf83/vf84; default 1.0f)
+    unsigned char m_pad088[0xac];
+    float m_unk134;    // +0x134 (vf85; default 1.0f)
 };
 
 // Element type of the +0x3c0 part array (0x1b0 bytes; the last four entries,
@@ -328,11 +338,34 @@ public:
     void FuncC440();                                     // sub_14028c440
     void FuncD9A0();                                     // sub_14028d9a0
     void FuncDD50();                                     // sub_14028dd50
-    unsigned char m_pad008[0x1a8];
+    void FuncCC70(int node);                             // sub_14028cc70 (vf110)
+    void* FuncD990();                                    // sub_14028d990 (vf158; returns +0xe8)
+    unsigned char m_pad008[0x124];
+    int m_unk12c;                                        // +0x12c (nonzero = active)
+    unsigned char m_pad130[0x80];
 };
 
 struct CharaSub798 {
     ~CharaSub798();  // sub_1402901d0
+    float Func0220();  // sub_140290220 (vf129)
+};
+
+// The +0x7a8 block as vf128 indexes it (0x14-byte elements; the constructor
+// clears it as five pointers, so the real element type is unknown).
+struct CharaRange7a8 {
+    int m_data[5];
+};
+
+// Element of the ten-entry +0x370 array: only slot 6 is called (vf168).
+class CharaSub370 {
+public:
+    virtual void vf00() = 0;
+    virtual void vf01() = 0;
+    virtual void vf02() = 0;
+    virtual void vf03() = 0;
+    virtual void vf04() = 0;
+    virtual void vf05() = 0;
+    virtual int vf06() = 0;  // [6] +0x30
 };
 
 struct CharaBodyId {
@@ -369,13 +402,16 @@ struct CharaNodeOffset {
     XG::Eva::EmVector offset;
 };
 
+// A vector-like triple of pointers plus two ints (vf136 reads +0x18/+0x1c of
+// the +0x738 instance; slot 137 writes +0x1c of the +0x7d8 one).
 struct CharaSub738 {
-    CharaSub738() : m_p0(nullptr), m_p1(nullptr), m_p2(nullptr), m_p3(nullptr) {}
+    CharaSub738() : m_p0(nullptr), m_p1(nullptr), m_p2(nullptr), m_unk18(0), m_unk1c(0) {}
     ~CharaSub738();  // 0x1400577f0
     void* m_p0;
     void* m_p1;
     void* m_p2;
-    void* m_p3;
+    int m_unk18;
+    int m_unk1c;
 };
 
 struct CharaSub758 {
@@ -401,7 +437,8 @@ struct CharaNodeMatrix {
 
 struct CharaSub818 {
     CharaSub818();  // sub_14027c710
-    unsigned char m_data[0x1e4];
+    int m_unk0;     // +0x000 (cleared by vf45)
+    unsigned char m_data[0x1e0];
 };
 
 // Havok command record written after a 4-byte type tag (0x80000008).
@@ -506,6 +543,37 @@ public:
     virtual void vf171(float value);  // [171] +0x558
     virtual void vf173(int value);  // [173] +0x568
     virtual void vf58(int costume, int arg, float blend);  // [58] +0x1d0 apply_body_shape_log
+    // #668 leaf slots
+    virtual void vf22(short index);  // [22]
+    virtual int vf32();  // [32]
+    virtual void vf60(const XG::Eva::EmMatrix& rotation);  // [60]
+    virtual int vf65(int slot);  // [65]
+    virtual void vf68(XG::Eva::EmQuat& out, int slot);  // [68]
+    virtual void vf70(XG::Eva::EmVector& out, int slot);  // [70]
+    virtual void vf74(XG::Eva::EmMatrix& out);  // [74]
+    virtual void vf75(const XG::Eva::EmVector& value);  // [75]
+    virtual void vf77(const XG::Eva::EmVector& value);  // [77]
+    virtual void vf79(const XG::Eva::EmVector& value);  // [79]
+    virtual void vf83(float speed);  // [83]
+    virtual float vf84();  // [84]
+    virtual float vf85();  // [85]
+    virtual CharaAnimation* vf104(short index);  // [104]
+    virtual int vf105(short index);  // [105]
+    virtual int vf106(short index);  // [106]
+    virtual float vf107();  // [107]
+    virtual void vf110(int slot, int group);  // [110]
+    virtual void vf115(int group, int id);  // [115]
+    virtual void vf126(float value);  // [126]
+    virtual CharaRange7a8* vf128(int index);  // [128]
+    virtual float vf129(int index);  // [129]
+    virtual int vf136(int which);  // [136]
+    virtual void vf139(const XG::Eva::EmMatrix& world);  // [139]
+    virtual CharaPolyObj* vf156(int group, int index);  // [156]
+    virtual void* vf158(int group, int index);  // [158]
+    virtual int vf168(int index);  // [168]
+    virtual void vf72(XG::Eva::EmMatrix& out, int slot);  // [72]
+    virtual void vf45();  // [45]
+    virtual void vf137();  // [137]
     virtual ~Chara();
 
 private:
@@ -520,7 +588,7 @@ private:
     XG::Eva::AnimationSequencer* m_obj48;     // +0x048
     XG::Eva::AnimationSequencer* m_obj50;     // +0x050
     CharaAnimation* m_arr58[0x63];            // +0x058..+0x370 (99 * 8 = 0x318)
-    void* m_arr370[10];                       // +0x370
+    CharaSub370* m_arr370[10];                // +0x370
     CharaPolyObj* m_arr3c0[0x22];             // +0x3c0..+0x4d0 (34 * 8 = 0x110)
     int m_group_id4d0[4];                     // +0x4d0 (ids of m_arr3c0[30..33])
     int m_node_slot4e0[0x23];                 // +0x4e0 (node or socket index per slot)
@@ -567,7 +635,7 @@ private:
     int m_unk790;                             // +0x790
     int m_unk794;                             // +0x794
     CharaSub798* m_arr798[2];                 // +0x798..+0x7a8
-    void* m_unk7a8[5];                        // +0x7a8
+    void* m_unk7a8[5];                        // +0x7a8 (vf128 reads it as 2 * CharaRange7a8)
     float m_unk7d0;                           // +0x7d0
     CharaSub738 m_sub7d8;                     // +0x7d8 (0x20B)
     int m_attach7f8;                          // +0x7f8
