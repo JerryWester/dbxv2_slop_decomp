@@ -617,6 +617,11 @@ complete = true
 functions = ["0x1405cf770", "0x1405cf860", "0x1405cffa0", "0x1405d0270", "0x1405d02c0"]
 
 [[unit]]
+name = "Game/Menu/RoomSearchBg"
+complete = true
+functions = ["0x14067fc60", "0x14067fd10", "0x14067fda0", "0x14067ff30", "0x14067ff40", "0x14067ffe0", "0x140680080", "0x1406800d0", "0x140680140", "0x1406801b0", "0x140680220", "0x140680290", "0x140680300", "0x1406803e0", "0x140680530"]
+
+[[unit]]
 name = "Game/Menu/StaffRoll"
 complete = true
 functions = ["0x1406866e0", "0x140686920", "0x140686b10"]

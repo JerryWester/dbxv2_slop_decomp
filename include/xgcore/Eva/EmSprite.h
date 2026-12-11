@@ -77,6 +77,7 @@ public:
     };
 
     EmSpriteAccum();
+    ~EmSpriteAccum();  // exported; ICF to the shared empty body 0x180010730
     void SetDefaultValue();
 
     void SetFlag(unsigned int flag, int on);
