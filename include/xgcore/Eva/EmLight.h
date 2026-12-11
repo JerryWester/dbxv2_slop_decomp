@@ -69,8 +69,14 @@ public:
     unsigned int m_enable_mask;    // 0x48  light groups the light belongs to
     unsigned int m_disable_mask;   // 0x4c  groups where it is switched off
     float m_attenuation_c;         // 0x50
-    float m_attenuation_start;     // 0x54  also the linear term
-    float m_attenuation_end;       // 0x58  also the quadratic term
+    union {
+        float m_attenuation_start;   // 0x54
+        float m_attenuation_linear;  // 0x54
+    };
+    union {
+        float m_attenuation_end;        // 0x58
+        float m_attenuation_quadratic;  // 0x58
+    };
     float m_inner_cone_angle;      // 0x5c
     float m_outer_cone_angle;      // 0x60
     EmLight* m_previous;           // 0x68
