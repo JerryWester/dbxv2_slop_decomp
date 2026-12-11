@@ -1,4 +1,7 @@
 #include "GE/Device.h"
+#include "XG/Heap.h"
+#include <string.h>
+#include <xmmintrin.h>
 
 namespace XG {
 namespace GE {
@@ -34,6 +37,27 @@ inline unsigned long long floatArg(float f) {
     return arg.u64;
 }
 
+// Reciprocal estimate refined by two Newton-Raphson steps.
+inline __m128 reciprocal(__m128 d) {
+    __m128 r = _mm_rcp_ps(d);
+    r = _mm_sub_ps(_mm_add_ps(r, r), _mm_mul_ps(_mm_mul_ps(r, r), d));
+    r = _mm_sub_ps(_mm_add_ps(r, r), _mm_mul_ps(_mm_mul_ps(r, r), d));
+    return r;
+}
+
+// Packed A8R8G8B8 to (r, g, b, a) in [0, 1].
+inline __m128 colorToVector(Color color) {
+    __m128 scale = reciprocal(_mm_set1_ps(255.0f));
+    unsigned int c = color.value;
+    return _mm_mul_ps(scale, _mm_set_ps((float)(int)(c >> 24), (float)(int)(c & 0xff), (float)(int)((c >> 8) & 0xff),
+                                        (float)(int)((c >> 16) & 0xff)));
+}
+
+union Vector4Bits {
+    __m128 v;
+    Vector4 f;
+};
+
 }  // namespace
 
 // Command ids. GUESSES from the function names.
@@ -44,11 +68,13 @@ enum {
     CMD_DEPTH_STENCIL_SURFACE = 0x05,
     CMD_APPLY_SURFACE = 0x06,
     CMD_RESET_SURFACE = 0x07,
+    CMD_CLEAR = 0x08,
     CMD_CLEAR_RW_TEXTURE_UINT = 0x09,
     CMD_CLEAR_RW_TEXTURE_FLOAT = 0x0a,
     CMD_CLEAR_RW_GENERIC_BUFFER_UINT = 0x0b,
     CMD_CLEAR_RW_GENERIC_BUFFER_FLOAT = 0x0c,
     CMD_COPY_STRUCTURE_COUNT = 0x0d,
+    CMD_VIEWPORT = 0x0e,
     CMD_COLOR_WRITE = 0x0f,
     CMD_DEPTH_TEST = 0x10,
     CMD_DEPTH_WRITE = 0x11,
@@ -80,14 +106,22 @@ enum {
     CMD_VERTEX_SHADER = 0x2b,
     CMD_PIXEL_SHADER = 0x2c,
     CMD_COMPUTE_SHADER = 0x2d,
+    CMD_VS_CONSTANT_FLOAT = 0x2e,
+    CMD_VS_CONSTANT_FLOAT1 = 0x2f,  // a single register
     CMD_VS_CONSTANT_FLOAT_POINTER = 0x30,
+    CMD_VS_CONSTANT_BOOL = 0x31,
+    CMD_PS_CONSTANT_FLOAT = 0x32,
+    CMD_PS_CONSTANT_FLOAT1 = 0x33,
     CMD_PS_CONSTANT_FLOAT_POINTER = 0x34,
+    CMD_PS_CONSTANT_BOOL = 0x35,
     CMD_CONSTANT_BUFFER = 0x36,
     CMD_CONSTANT_BUFFER_RAW_DATA = 0x37,
     CMD_TEXTURE = 0x38,
     CMD_RW_TEXTURE = 0x39,
     CMD_GENERIC_BUFFER = 0x3a,
+    CMD_RW_GENERIC_BUFFER = 0x3b,
     CMD_CLIP_PLANE_MODE = 0x3c,
+    CMD_CLIP_PLANE = 0x3d,
     CMD_RAW_COLOR_SURFACE = 0x41,
     CMD_RAW_DEPTH_STENCIL_SURFACE = 0x42,
     CMD_RAW_SAMPLER = 0x43,
@@ -107,6 +141,24 @@ enum {
 static const ShaderStage STAGE_VERTEX = static_cast<ShaderStage>(0);
 static const ShaderStage STAGE_PIXEL = static_cast<ShaderStage>(4);
 static const ShaderStage STAGE_COMPUTE = static_cast<ShaderStage>(5);
+
+DeviceBase::DeviceBase() : m_priority(nullptr), m_command_list(nullptr) {}
+
+DeviceBase::~DeviceBase() { Release(); }
+
+ErrorCode DeviceBase::Create() {
+    ErrorCode result = static_cast<ErrorCode>(0);
+    m_priority = XG_NEW Priority();
+    if (!m_priority) result = static_cast<ErrorCode>(-6);
+    return result;
+}
+
+void DeviceBase::Release() {
+    if (m_priority) {
+        delete m_priority;
+        m_priority = nullptr;
+    }
+}
 
 void DeviceBase::AttachCmdUnit(const CmdUnit* unit) { m_command_list = const_cast<CmdUnit*>(unit); }
 void DeviceBase::DetachCmdUnit() { m_command_list = 0; }
@@ -185,6 +237,24 @@ void DeviceBase::ClearRWTextureUint(Texture2D* texture, const unsigned int value
     *reinterpret_cast<Value4*>(&cmd[2]) = *reinterpret_cast<const Value4*>(values);
 }
 
+void DeviceBase::Clear(unsigned int flags, const Vector4& color, float depth, unsigned int stencil) {
+    unsigned long long* cmd = m_command_list->Allocate(0x11, 8);
+    cmd[0] = (CMD_CLEAR << 16) | 0x11;
+    cmd[1] = flags;
+    cmd[2] = floatArg(color.x);
+    cmd[3] = floatArg(color.y);
+    cmd[4] = floatArg(color.z);
+    cmd[5] = floatArg(color.w);
+    cmd[6] = floatArg(depth);
+    cmd[7] = stencil;
+}
+
+void DeviceBase::Clear(unsigned int flags, Color color, float depth, unsigned int stencil) {
+    Vector4Bits value;
+    value.v = colorToVector(color);
+    Clear(flags, value.f, depth, stencil);
+}
+
 void DeviceBase::ClearRWTextureFloat(Texture2D* texture, const float values[4]) {
     if (!texture) return;
     texture->AddRef();
@@ -257,6 +327,26 @@ STATE_UINT(SetFillMode, CMD_FILL_MODE)
 STATE_UINT(SetCullFace, CMD_CULL_FACE)
 STATE_INT(SetAlphaToCoverage, CMD_ALPHA_TO_COVERAGE)
 STATE_UINT(SetClipPlaneMode, CMD_CLIP_PLANE_MODE)
+
+void DeviceBase::SetClipPlane(unsigned int index, const Vector4* plane) {
+    unsigned long long* cmd = m_command_list->Allocate(6, 8);
+    cmd[0] = (CMD_CLIP_PLANE << 16) | 6;
+    cmd[1] = index;
+    cmd[2] = floatArg(plane->x);
+    cmd[3] = floatArg(plane->y);
+    cmd[4] = floatArg(plane->z);
+    cmd[5] = floatArg(plane->w);
+}
+
+void DeviceBase::SetViewport(unsigned int x, unsigned int y, unsigned int width, unsigned int height, float min_z,
+                             float max_z) {
+    unsigned long long* cmd = m_command_list->Allocate(5, 8);
+    cmd[0] = (CMD_VIEWPORT << 16) | 5;
+    cmd[1] = (x << 16) | static_cast<unsigned long long>(y);
+    cmd[2] = (width << 16) | static_cast<unsigned long long>(height);
+    cmd[3] = floatArg(min_z);
+    cmd[4] = floatArg(max_z);
+}
 
 void DeviceBase::SetAlphaFunc(unsigned int func, unsigned int ref) {
     unsigned long long* cmd = m_command_list->Allocate(3, 8);
@@ -427,6 +517,52 @@ SET_RESOURCE(SetVertexShader, VertexShader, CMD_VERTEX_SHADER)
 SET_RESOURCE(SetPixelShader, PixelShader, CMD_PIXEL_SHADER)
 SET_RESOURCE(SetComputeShader, ComputeShader, CMD_COMPUTE_SHADER)
 
+void DeviceBase::SetVertexShaderConstantFloat(unsigned int reg, const float* data, unsigned int count) {
+    unsigned __int64 size = static_cast<unsigned __int64>(count) * 16;
+    unsigned __int64 qwords = ((size + 7) >> 3) + 4;
+    unsigned long long* cmd = m_command_list->Allocate(qwords, 16);
+    if (count == 1) {
+        cmd[0] = (CMD_VS_CONSTANT_FLOAT1 << 16) | qwords;
+        cmd[1] = reg;
+    } else {
+        cmd[0] = (CMD_VS_CONSTANT_FLOAT << 16) | qwords;
+        cmd[1] = (reg << 16) | static_cast<unsigned long long>(count);
+    }
+    memcpy(&cmd[4], data, size);
+}
+
+void DeviceBase::SetVertexShaderConstantBool(unsigned int reg, const int* data, unsigned int count) {
+    unsigned __int64 size = static_cast<unsigned __int64>(count) * 4;
+    unsigned __int64 qwords = ((size + 7) >> 3) + 3;
+    unsigned long long* cmd = m_command_list->Allocate(qwords, 16);
+    cmd[0] = (CMD_VS_CONSTANT_BOOL << 16) | qwords;
+    cmd[1] = (reg << 16) | static_cast<unsigned long long>(count);
+    memcpy(&cmd[3], data, size);
+}
+
+void DeviceBase::SetPixelShaderConstantFloat(unsigned int reg, const float* data, unsigned int count) {
+    unsigned __int64 size = static_cast<unsigned __int64>(count) * 16;
+    unsigned __int64 qwords = ((size + 7) >> 3) + 4;
+    unsigned long long* cmd = m_command_list->Allocate(qwords, 16);
+    if (count == 1) {
+        cmd[0] = (CMD_PS_CONSTANT_FLOAT1 << 16) | qwords;
+        cmd[1] = reg;
+    } else {
+        cmd[0] = (CMD_PS_CONSTANT_FLOAT << 16) | qwords;
+        cmd[1] = (reg << 16) | static_cast<unsigned long long>(count);
+    }
+    memcpy(&cmd[4], data, size);
+}
+
+void DeviceBase::SetPixelShaderConstantBool(unsigned int reg, const int* data, unsigned int count) {
+    unsigned __int64 size = static_cast<unsigned __int64>(count) * 4;
+    unsigned __int64 qwords = ((size + 7) >> 3) + 3;
+    unsigned long long* cmd = m_command_list->Allocate(qwords, 8);
+    cmd[0] = (CMD_PS_CONSTANT_BOOL << 16) | qwords;
+    cmd[1] = (reg << 16) | static_cast<unsigned long long>(count);
+    memcpy(&cmd[3], data, size);
+}
+
 void DeviceBase::SetVertexShaderConstantFloatPointer(unsigned int reg, const float* data, unsigned int count) {
     unsigned long long* cmd = m_command_list->Allocate(3, 8);
     cmd[0] = (CMD_VS_CONSTANT_FLOAT_POINTER << 16) | 3;
@@ -490,6 +626,18 @@ void DeviceBase::SetGenericBuffer(ShaderStage stage, unsigned int slot, GenericB
     cmd[2] = slot;
     cmd[3] = typeArg(type);
     cmd[4] = reinterpret_cast<unsigned long long>(buffer);
+}
+
+void DeviceBase::SetRWGenericBuffer(ShaderStage stage, unsigned int slot, GenericBufferType type,
+                                    GenericBuffer* buffer, unsigned int initial_count) {
+    if (buffer) buffer->AddRef();
+    unsigned long long* cmd = m_command_list->Allocate(6, 8);
+    cmd[0] = (CMD_RW_GENERIC_BUFFER << 16) | 6;
+    cmd[1] = stageArg(stage);
+    cmd[2] = slot;
+    cmd[3] = typeArg(type);
+    cmd[4] = reinterpret_cast<unsigned long long>(buffer);
+    cmd[5] = initial_count;
 }
 
 // Raw (platform) objects -----------------------------------------------------------
