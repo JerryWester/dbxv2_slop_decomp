@@ -2201,6 +2201,25 @@ discoveries = ["Claim #330 recovered DBXV2: ao/CThreadBase (15/16 matching, 1149
 
 [[unit]]
 module = "DBXV2"
+name = "Game/System/SysMsg"
+band = 2
+reason = "Claim #558: full 8-function TU (0x14086b440..0x14086b760, 1138 bytes) implementing XG::Game::System::SysMsg (deriving from XG::ao::ISysMsgExternal). 7/8 functions (883/1138 bytes, 24/24 relocations audited 1-to-1) match 100% exact on attempt 2, including full shrink-wrapped 0xf8-byte Update(); Open (0xff vs 0x111) is 100% instruction-identical except VS2017 15.9 STL inlining std::wstring::assign(const wchar_t*)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All 8 functions of Game/System/SysMsg (0x14086b440..0x14086b760; 0x14086b760 chains three .pdata shrink-wrap fragments through 0x14086b858). Virtual getters IsClosed/GetResult fold via ICF to 0x1402a44e0/0x1402a4550."
+scope_functions = ["0x14086b440", "0x14086b480", "0x14086b510", "0x14086b560", "0x14086b620", "0x14086b650", "0x14086b660", "0x14086b760"]
+blockers = [
+    "SysMsg::Open (0xff vs 0x111): VS2017 15.9 STL inlines std::wstring::operator=(const wchar_t*) into wcslen + assign(ptr, len), whereas DBXV2 calls out-of-line sub_140158980."
+]
+deferred_reason = "7/8 exact (883/1138 bytes); only Open differs due to VS2017 15.9 STL wstring assign inlining."
+class_recovery = "complete"
+recovery_notes = "Complete 0x40-byte Game::System::SysMsg layout recovered (ISysMsgExternal vptr, std::wstring m_text at +0x08, m_type at +0x28, m_result at +0x2c, m_is_closed at +0x30, Menu::CmnDialog* m_dialog at +0x38). Added ISysMsgExternal to ao/SysMsg.h and wide Open + SetInputTarget to Menu/CmnDialog.h without regressing ao/SysMsg."
+behavior = "Singleton Game::System::SysMsg registering itself as XG::ao::SysMsg's external dialog handler; creates/updates/closes Menu::CmnDialog with layer 0x17 and maps IsDone/IsOk + m_type to result codes 0..4."
+elapsed_hours = 0.08
+iterations = 2
+
+[[unit]]
+module = "DBXV2"
 name = "Game/System/UserLog/Subscriber"
 band = 2
 reason = "Issue #333: full 8-function TU (0x140872200..0x140872560, 971 bytes) of XG::Game::System::UserLog::Subscriber building directly on XG::ao::CThread<T> and XG::ao::CMutex (#330/#332). All 8/8 functions match 100% exact on attempt 1 with MSVC v141."

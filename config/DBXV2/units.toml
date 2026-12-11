@@ -76,6 +76,13 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/System/SysMsg"
+functions = [
+  "0x14086b440", "0x14086b480", "0x14086b510", "0x14086b560",
+  "0x14086b620", "0x14086b650", "0x14086b660", "0x14086b760",
+]
+
+[[unit]]
 name = "Game/System/UserLog/Subscriber"
 complete = true
 functions = [

@@ -14,7 +14,9 @@ public:
 
     void SetLayer(int layer, unsigned int flags);
     void Close();
+    void SetInputTarget(int player);
     void Open(int mode, const char* text, int p3, void* p4, void* p5, int p6, int p7, int p8);
+    void Open(int mode, const wchar_t* text, int p3, const wchar_t* p4, const wchar_t* p5, int p6, int p7, int p8);
     int IsOk();
     int IsDone();
 
