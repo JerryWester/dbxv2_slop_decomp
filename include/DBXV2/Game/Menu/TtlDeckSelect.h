@@ -19,9 +19,12 @@ struct TtlDeckElem0A {
 };
 
 struct TtlDeckSub2B0 {
+    TtlDeckSub2B0();  // sub_14091f6f0 (zeroes all 0x38 bytes)
+    void Load();      // sub_140921ff0
     void Finalize();  // sub_140928150
     std::vector<int> m_vec00;           // +0x00
     std::vector<TtlDeckElem0A> m_vec18; // +0x18
+    int m_unk30;                        // +0x30
 };
 
 struct TtlDeckSave {
@@ -47,12 +50,39 @@ struct TtlDeckSys81D0 {
     TtlDeckObj630* m_obj630;   // +0x630
 };
 
+// RTTI: OggyBaseSe-derived child views created by the constructor.
+class TtlMenuDetailWindow : public OggyBaseSe {
+public:
+    struct Request {
+        int m_id00;
+        int m_id04;
+        int m_id08;
+        int m_id0c;
+        int m_id10;
+        int m_unk14;
+        int m_unk18;
+        int m_unk1c;
+    };
+    explicit TtlMenuDetailWindow(int mode);  // 0x1408ab750 (0x2f0 bytes)
+    void Open(const Request* request, int arg1, int arg2);  // sub_1408abac0
+private:
+    unsigned char m_unknown1f0[0x2f0 - 0x1f0];
+};
+
+class TtlMenuFigureInfo : public OggyBaseSe {
+public:
+    explicit TtlMenuFigureInfo(OggyBase* guide);  // 0x1408b20c0 (0x280 bytes)
+private:
+    unsigned char m_unknown1f0[0x280 - 0x1f0];
+};
+
 extern TtlDeckSys8310* g_ttl_deck_sys_8310;  // dat_141568310
 extern TtlDeckSys81D0* g_ttl_deck_sys_81d0;  // dat_1415681d0
 void TtlDeckFunc8CDA30(int arg);             // sub_1408cda30
 
 class TtlDeckSelect : public OggyBaseSe {
 public:
+    TtlDeckSelect(int mode, OggyBase* guide);
     ~TtlDeckSelect() override;
     void vf09(float elapsed) override;
     void vf11(Eva::EmDrawContext* ctx) override;
@@ -70,8 +100,25 @@ private:
     // base's multiple inheritance makes these 16-byte member pointers.
     typedef int (TtlDeckSelect::*StateProc)(float elapsed);
 
-    unsigned char m_pad1f0[0x20];           // +0x1f0
-    std::uintptr_t m_member210;             // +0x210 UI member vf09 sets
+    // State procedures the constructor installs (bodies outside this TU).
+    int Proc8A93B0(float elapsed);  // sub_1408a93b0
+    int Proc8A8960(float elapsed);  // sub_1408a8960
+    int Proc8A9000(float elapsed);  // sub_1408a9000
+    int Proc8A89F0(float elapsed);  // sub_1408a89f0
+    int Proc8A8BF0(float elapsed);  // sub_1408a8bf0
+    int Proc8A8B10(float elapsed);  // sub_1408a8b10
+    int Proc8A96E0(float elapsed);  // sub_1408a96e0
+    int Proc8A8C60(float elapsed);  // sub_1408a8c60
+    int Proc8A87F0(float elapsed);  // sub_1408a87f0
+    // Separate method whose body the linker folded into sub_1408a8bf0: the
+    // constructor reloads the address instead of reusing [4]'s.
+    int Proc8A8BF0Folded(float elapsed);
+    int Proc8A9130(float elapsed);  // sub_1408a9130
+    int Proc8A91E0(float elapsed);  // sub_1408a91e0
+    int Proc8A8BE0(float elapsed);  // 0x1408a8be0
+    int ProcIdle(float elapsed);    // 0x14001fa10 (shared "return 1" body)
+
+    std::uintptr_t m_members1f0[5];         // +0x1f0 UI members; [4] is set by vf09
     int m_state218;                         // +0x218 index into m_procs400
     unsigned char m_pad21c[0x04];           // +0x21c
     FesReceptionState* m_fes220;            // +0x220
@@ -82,21 +129,27 @@ private:
     OggyBase* m_obj240;                     // +0x240
     OggyBase* m_obj248;                     // +0x248
     OggyBase* m_obj250;                     // +0x250
-    unsigned char m_pad258[0x08];           // +0x258
+    bool m_flag258;                         // +0x258
+    unsigned char m_pad259[0x07];           // +0x259
     KokuzoukoSub260* m_sub260;              // +0x260
     OggyBase* m_obj268;                     // +0x268
     OggyBase* m_obj270;                     // +0x270
-    unsigned char m_pad278[0x10];           // +0x278
-    int m_unk288;                           // +0x288
-    unsigned char m_pad28c[0x0c];           // +0x28c
+    void* m_unk278;                         // +0x278
+    void* m_unk280;                         // +0x280
+    int m_unk288;                           // +0x288 constructor mode
+    int m_unk28c;                           // +0x28c
+    int m_unk290;                           // +0x290
+    int m_unk294;                           // +0x294
     int m_unk298;                           // +0x298
-    unsigned char m_pad29c[0x0c];           // +0x29c
+    unsigned char m_pad29c[0x04];           // +0x29c
+    void* m_unk2a0;                         // +0x2a0
     unsigned int m_unk2a8;                  // +0x2a8
-    unsigned char m_pad2ac[0x04];           // +0x2ac
+    int m_unk2ac;                           // +0x2ac
     TtlDeckSub2B0* m_sub2b0;                // +0x2b0
     unsigned short m_deck_snapshot[32][5];  // +0x2b8
     int m_value3f8;                         // +0x3f8 filled from the UI by vf09
-    StateProc m_procs400[6];                // +0x400 GUESS: count (states 0..5 seen)
+    unsigned char m_pad3fc[0x04];           // +0x3fc
+    StateProc m_procs400[15];               // +0x400 (allocation size 0x4f0)
 };
 
 }  // namespace Menu
