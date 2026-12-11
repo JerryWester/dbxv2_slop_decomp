@@ -4268,3 +4268,19 @@ behavior = "Calls Kokuzouko::vf03(), Func66DBD0(), Func2C7810(); deletes and nul
 elapsed_hours = 0.04
 iterations = 1
 discoveries = ["Claim #492 (1 compile): 2/2 exact on attempt 1 (1110/1110 bytes, 42/42 relocations verified at exact offsets, types, and targets). Naming the two swap-to-clear local vectors (std::vector<int> tmp_int; std::vector<KokuzoukoElem90> tmp_90;) before ReleaseCharacterFiles reproduced the exact 1050-byte body including both inlined >=0x1000 HeapFree checks and _invalid_parameter_noinfo_noreturn calls."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Menu/XV1Kokuzouko"
+band = 4
+reason = "Issue #493: DBXV2 prospective exploration rank 1165 (band 4, effort 20.79, low confidence). Twin of Game/Menu/Kokuzouko (#492); both listed destructor functions match 100% exact (2/2, 1110/1110 bytes, 42/42 relocations verified) in 3 compiles."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Reviewed 0x140550770 (~XV1Kokuzouko, 1050B) and 0x140550b90 (??_GXV1Kokuzouko, 60B). Inherits OggyBaseSe (+0x00..+0x1f0); structurally identical to Kokuzouko (#492) with members shifted -0x08 (+0x210..+0x500) and -0x10 (+0x510..+0x590)."
+scope_functions = ["0x140550770", "0x140550b90"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions exact (1110/1110 bytes, 42/42 relocations verified). Full constructor, virtual methods, and exact fields of KokuzoukoElem90 remain outside this TU's scope."
+behavior = "Identical destructor behavior to Kokuzouko: calls XV1Kokuzouko::vf03(), Func66DBD0(), Func2C7810(); deletes and nulls owned KokuzoukoSub260 (+0x258) and 7 polymorphic pointers (+0x558/+0x550/+0x560/+0x570/+0x578/+0x588/+0x590); calls sub_1402e3550()->vf04(1); swaps m_vec210/m_vec228 and m_vec240 into local vectors; releases CharacterFileTable (+0x260); destroys local swap vectors and all embedded members; and tail-calls ~OggyBaseSe."
+elapsed_hours = 0.03
+iterations = 3
+discoveries = ["Claim #493 (3 compiles): 2/2 exact (1110/1110 bytes, 42/42 relocations verified at exact offsets, types, and targets), reusing Kokuzouko (#492) types with adjusted padding at +0x1f0 (0x20B) and +0x500 (0x10B)."]
