@@ -4452,6 +4452,23 @@ discoveries = ["Claim #441 matched 2/2 functions (2036/2036 bytes) on attempt 1 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/ArtBookBg"
+band = 2
+reason = "Issue #709: class expansion of the generated deleting-destructor-only group Game/Menu/ArtBookBg (DBXV2 non-generated prospective/extension queues exhausted). Small Menu::OggyBase panel: constructor 0xa1, deleting destructor 0x46, vf09 0x110 with an inlined GotoAndPlayLabel call."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#709 RTTI 0x141267928 (.?AVArtBookBg@Menu@Game@XG@@), vtable 0x1410a6c58: Menu::OggyBase is the only parent; own slots are 0 (??_G 0x1404c2010) and 9 (vf09 0x1404c20b0). Slot 11 0x1404c2060 (draw only while +0x1e0 is set) is ICF-shared by three vtables (0x1410a6cb0, 0x1410bf2d8, 0x141123fb0) and stays unassigned, as do the adjacent helpers 0x1404c2070 (close: sub_1402c7810 if suspended, then sub_14066d830(1, 0)) and 0x1404c20a0 (store +0x1e0), which are called both from DArtBookMenu (0x1404ebb62, 0x1404ec371) and from LobbyMenu (0x14057ba56, 0x14057d0fb) and so are folded with LobbyMenuBg members. The constructor 0x1404c1f60 is called only from DArtBookMenu's constructor (0x1404ead9b), which allocates 0x1f0 bytes. Layout: Menu::OggyBase (0x1d8), opaque 8 bytes, shown flag +0x1e0, opaque 0x0c bytes; resources dat_1414ba740 = ARTBOOK_BG.iggy/.iggytex."
+scope_functions = ["0x1404c1f60", "0x1404c2010", "0x1404c20b0"]
+blockers = ["vf09 0x1404c20b0 needs the Game/Menu/OggyBase (and Common::OggyBase) vf08 declaration contract corrected: a local probe declaring the second and third parameters unsigned makes vf09 exact (the int -1 constants are otherwise CSE'd with strlen's 64-bit -1). Changing that declaration changes the owning Game/Menu/OggyBase definition and 48 call sites, so it needs its own claim and a full caller comparison."]
+class_recovery = "partial"
+recovery_notes = "#709: 2/3 listed functions exact (231/503 bytes): constructor 0xa1 and deleting destructor 0x46, with call and data relocations reviewed one-to-one (OggyBase ctor/dtor, vtable dat_1410a6c58, resources dat_1414ba740, sub_1402c8040, sub_1402c83e0, Menu::OggyBase::vf05, HeapFree). vf09 is 0x121 vs 0x110 bytes (26.6%): the source structure and every call/data identity correspond, but with int vf08 parameters the compiler shares the -1 constant (and derives 0x10) through rbx; with unsigned parameters the function is exact. Layout, the virtual interface and ownership (no owned resources beyond the OggyBase base) are reviewed; the shared slot 11 and the two shared helpers stay external."
+behavior = "Digital art book background panel. The constructor registers the two ARTBOOK_BG iggy files and loads them. vf09 does nothing while the menu is suspended; until the movie exists it waits for the files, creates the movie (vf08(0, -1, -1)), clears UI slot 0, marks itself shown and plays the \"start\" label through the movie's GotoAndPlayLabel; afterwards it forwards to OggyBase::vf09."
+elapsed_hours = 0.22
+iterations = 5
+discoveries = ["The class is a near copy of LobbyMenuBg: slot 11 and the close/show helpers are ICF-folded with LobbyMenuBg's, so only the constructor, deleting destructor and vf09 are distinct ArtBookBg code.", "vf09 inlines the GotoAndPlayLabel helper (LobbyMenuBg keeps it out of line). Restructuring the branches and __forceinline did not change the -1/0x10 constant sharing; declaring Menu::OggyBase::vf08's second and third parameters unsigned in a local probe produced an exact match, which is evidence for an unsigned (or otherwise non-int) declaration in the original."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/Main"
 band = 3
 reason = "Issue #442: DBXV2 prospective exploration rank 1181 (band 3, effort 14.85, low confidence; independent of OggyBaseSe/#423). Both functions (~Main 543B, ??_GMain 60B; 603/603 bytes) match 100% exact with MSVC v141 (19.16.27054, /Ob1)."

@@ -1,4 +1,5 @@
 #pragma once
+#include "Game/Menu/ArtBookBg.h"
 #include "Game/Menu/OggyBaseSe.h"
 #include "Game/Common/Procedure/Single.h"
 
@@ -35,16 +36,8 @@ static_assert(sizeof(DArtBookSearchData) == 0x100, "required search-data extent"
 static_assert(sizeof(DArtBookSequence) == 0x20, "observed sequence stride");
 
 // Children created by DArtBookMenu's constructor. RTTI gives their bases;
-// allocation sizes are 0x1f0 and 0x200. Only construction is represented.
-class ArtBookBg : public OggyBase {
-public:
-    ArtBookBg();  // sub_1404c1f60
-    ~ArtBookBg() override;
-private:
-    unsigned char m_unknown1d8[0x18];
-};
-static_assert(sizeof(ArtBookBg) == 0x1f0, "observed ArtBookBg allocation");
-
+// allocation sizes are 0x1f0 (ArtBookBg.h) and 0x200. Only construction of
+// DArtBookMainUI is represented.
 class DArtBookMainUI : public OggyBaseSe {
 public:
     explicit DArtBookMainUI(int mode);  // sub_1404c39a0

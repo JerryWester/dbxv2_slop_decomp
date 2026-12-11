@@ -22668,12 +22668,12 @@
 0x1404c1c10 0x1ae sub_1404c1c10 kind=func
 0x1404c1dc0 0xaa sub_1404c1dc0 kind=func
 0x1404c1e70 0xe4 sub_1404c1e70 kind=func
-0x1404c1f60 0xa1 XG::Game::Menu::ArtBookBg::ArtBookBg_ctor_or_dtor_1 kind=func  # guess
+0x1404c1f60 0xa1 ??0ArtBookBg@Menu@Game@XG@@QEAA@XZ kind=func  # guess
 0x1404c2010 0x46 ??_GArtBookBg@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1404c2060 0xe shared_vfunc_1404C2060 kind=leaf  # guess; ICF if (+0x1e0) Menu::OggyBase::vf11 (TtlMenuBg slot 11, #702)
 0x1404c2070 0x2e sub_1404c2070 kind=func
 0x1404c20a0 0x7 sub_1404c20a0 kind=leaf
-0x1404c20b0 0x110 XG::Game::Menu::ArtBookBg::vf09 kind=func  # guess
+0x1404c20b0 0x110 ?vf09@ArtBookBg@Menu@Game@XG@@UEAAXM@Z kind=func  # guess
 0x1404c21c0 0x277 XG::Game::Menu::DArtImageList::DArtImageList_ctor_or_dtor_1 kind=func  # guess
 0x1404c2450 0x77 XG::Game::Menu::DArtImageList::DArtImageList_ctor_or_dtor_2 kind=func  # guess
 0x1404c24e0 0x46 ??_G?$Single@VDArtImageList@Menu@Game@XG@@@Procedure@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
