@@ -257,6 +257,10 @@ name = "Game/Common/System/RenderSettings"
 complete = true
 functions = ["0x180076100", "0x180076190", "0x180076390", "0x180076540", "0x1800766e0", "0x180076720"]
 [[unit]]
+name = "RenderPass/DrawRectangle"
+functions = ["0x180071b80", "0x180071bd0", "0x180071e80", "0x180073e40"]
+
+[[unit]]
 name = "RenderPass/RenderLod"
 complete = true
 functions = ["0x180075720", "0x180075760", "0x180075780", "0x180075820", "0x180075830"]

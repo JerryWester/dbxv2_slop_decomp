@@ -12,6 +12,7 @@ enum RenderDepthBufferId : int;
 } }
 namespace Eva {
 struct EmCanvasDesc;
+struct EmViewportRange;
 class EmDrawContext;
 class EmTask;
 class IEmTaskSystem;
@@ -325,7 +326,18 @@ RENDERPASS_API void GetScreenSize(float& width, float& height);
 RENDERPASS_API void GetScreenSizeByMode(float& x, float& y, float& w, float& h, PostParam* param);
 // GUESS: name. A shared task procedure that blends a low resolution pass in.
 void TaskProcBlendLowRez(Eva::EmTask& task);
-RENDERPASS_API void DrawRectangleBase(Eva::EmDrawContext* context, float x, float y, float w, float h, float u, float v);
+// Rectangle helpers (DrawRectangle.cpp): a width x height quad at (x, y) in
+// pixels of a screen_width x screen_height target, drawn as a triangle strip
+// with an orthographic pixel projection.
+RENDERPASS_API void DrawRectangleBase(Eva::EmDrawContext* context, float screen_width, float screen_height,
+                                      float width, float height, float x, float y);
+RENDERPASS_API void DrawRectangleBaseDebug(Eva::EmDrawContext* context, float screen_width, float screen_height,
+                                           float width, float height, float x, float y);
+RENDERPASS_API void DrawRectangleBaseDepthControl(Eva::EmDrawContext* context, float screen_width,
+                                                  float screen_height, float width, float height, float x, float y,
+                                                  int z_enable, int z_write);
+RENDERPASS_API void MakeDefaultViewport(Eva::EmViewportRange& viewport, unsigned int x, unsigned int y,
+                                        unsigned int width, unsigned int height);
 // A quad given corner by corner: positions (scaled to the screen rectangle)
 // then texture coordinates. GUESS: argument names.
 RENDERPASS_API void DrawRectangleFine(Eva::EmDrawContext* context, float x, float y, float x0, float y0, float x1,

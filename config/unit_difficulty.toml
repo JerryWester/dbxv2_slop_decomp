@@ -751,6 +751,24 @@ discoveries = ["Existing constructor and SetName bodies moved unchanged in behav
 
 [[unit]]
 module = "render_pass_x64"
+name = "RenderPass/DrawRectangle"
+band = 3
+reason = "Issue #751: unassigned exported XG::RenderPass rectangle helpers (game code below 0x18007e000). The render_pass_x64 ready, extension and non-generated prospective queues were empty; the remaining prospective entries are dtor-only interface/layout-fixer groups owned by other TUs."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Exported free functions at 0x180071b80-0x180073e60 (DrawRectangle.cpp). Reviewed DrawRectangleBase (forwards to DrawRectangleBaseDepthControl with z disabled), DrawRectangleBaseDebug, DrawRectangleBaseDepthControl and MakeDefaultViewport. Arguments are (context, screen_width, screen_height, width, height, x, y): a 4-vertex triangle strip of 20-byte position/uv vertices allocated from the command buffer, an identity-based orthographic pixel projection (m00 = 2/sw, m11 = -2/sh, m30 = -1, m31 = 1, m32 = -0) transposed into vertex constants 0-3, vertex declaration 2, then z/cull state restored. DepthControl scales the far uv by GetLodViewportScale when the LOD viewport texture is enabled. The other twelve exported variants (UV2Scale1/2/2LowRez, ZTest/ZTestWrite/ZWrite, Color, Fine, OffsetUV/OffsetUVEdge, Position/PositionDepth) share the same body and are not in this unit yet."
+scope_functions = ["0x180071b80", "0x180071bd0", "0x180071e80", "0x180073e40"]
+blockers = ["DrawRectangleBaseDebug/DepthControl: retail loads the -1.0 projection constant before the vertex stores and keeps it in xmm4 (ours xmm5 after the stores), which swaps xmm4-xmm7 through the transpose; Debug also orders its constant vertex stores differently. Computing the reciprocals before the vertex writes makes both much worse (issue #751)."]
+deferred_reason = "2/4 exact. DepthControl (83%) and Debug (65%) have exact calls, relocations and size (Debug +2 bytes) with register and store scheduling differences around the projection constants. A per-vertex __forceinline setter brought DepthControl from 69% to 83%; the row-copy identity idiom matched the movdqa copies."
+class_recovery = "partial"
+recovery_notes = "Issue #751: 2/4 listed functions exact (101/1517 bytes). Recovered the rectangle draw contract and argument meaning (screen size, rectangle size, position) used by GrassActionManager, PortraitManager and MainFrameCapture, and MakeDefaultViewport."
+behavior = "Draw a width x height textured quad at (x, y) in pixels of a screen_width x screen_height target with depth test/write as requested (off for DrawRectangleBase), culling off and a pixel-to-clip orthographic projection; the uv runs 0..1, or 0..the LOD viewport scale when the LOD viewport texture is enabled. MakeDefaultViewport fills an x/y/width/height viewport with depth range 0..1."
+elapsed_hours = 0.2
+iterations = 6
+discoveries = ["The existing DrawRectangleBase declaration named its arguments (x, y, w, h, u, v); the vertex code shows (screen_width, screen_height, width, height, x, y), consistent with GrassActionManager drawing a 256x256 quad into a 256x256 target at the origin.", "Vertices written through a __forceinline SetVertex(vertex, x, y, u, v) helper reproduce retail's per-vertex store grouping far better than field-by-field stores."]
+
+[[unit]]
+module = "render_pass_x64"
 name = "RenderPass/RenderLod"
 band = 1
 reason = "#584: necessary unranked untouched free-function query scope; class inference does not group these five named exports. Untouched ready=0, prospective1149 generated-only groups; ordinary ready leaders are previously attempted residuals. Total97 bytes, largest51; initial band1, low confidence, implementation1.40 + setup8 before scope review."
