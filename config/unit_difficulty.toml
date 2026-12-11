@@ -3474,19 +3474,19 @@ discoveries = ["Claim #432 read-only triage (0 compiles): confirmed XG::HavokWor
 module = "DBXV2"
 name = "Game/Battle/TtlLoadVsCore"
 band = 3
-reason = "Issue #433: DBXV2 prospective exploration rank 1202 (band 3, effort 17.27, low confidence; skipping Game/Menu/* and TtlBtlHudResult pending #423). Scope triage shows TtlLoadVsCore inherits OggyBaseSe (tail-calls sub_140667930) with its first derived member CharacterFileTable at +0x1f0, overlapping the current 0x230 OggyBaseSe declaration in include/DBXV2/Game/Menu/OggyBaseSe.h. Blocked on #423/#400 OggyBaseSe extent migration."
-scope_reviewed = false
-layout_known = false
-scope_notes = "Reviewed 0x140881360 (~TtlLoadVsCore, 750B) and 0x140881850 (??_GTtlLoadVsCore, 60B). Tail-calls sub_140667930 (~OggyBaseSe) with first derived member XG::Game::Battle::CharacterFileTable at +0x1f0 (confirming sizeof(OggyBaseSe) <= 0x1f0), followed by buffers at +0x210/+0x218, arrays at +0x308/+0x3c8/+0x488/+0x548 (6x 0x20B), sub-objects at +0x608/+0x628, array at +0x648 (6x 0xd0B), array at +0xb28 (18x 0x20B), pointers at +0x10c0/+0x10c8/+0x10d8, flag +0x10d0, and XG::Game::Common::SamplerManager at +0x10e0. Also uses GameRenderPass::FinalizeMenuLoadVS and ReleaseCharacterFiles."
+reason = "Issue #485 (reclaim after #475 landed Game/Menu/Load.h resolving #433): 1/2 exact (??_GTtlLoadVsCore 60/60B); ~TtlLoadVsCore (750B) matches every body operation and embedded member destructor except ~Menu::Load() is currently inline in Load.h (owned by open #475) instead of out-of-line (0x140667930), plus minor 18-texture loop up-count vs countdown."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Reviewed 0x140881360 (~TtlLoadVsCore, 750B) and 0x140881850 (??_GTtlLoadVsCore, 60B). Inherits Menu::Load (+0x00..+0x1f0, tail-calls ??1Load 0x140667930) with first derived member XG::Game::Battle::CharacterFileTable at +0x1f0, followed by buffers at +0x210/+0x218, 6 canvas IDs at +0x2f0, arrays at +0x308/+0x3c8/+0x488/+0x548 (6x 0x20B), sub-objects at +0x608/+0x628, array at +0x648 (6x 0xd0B), array at +0xb28 (18x 0x20B), 18 EmTexture* at +0xd68, pointers at +0x10c0/+0x10c8/+0x10d8, flag +0x10d0, and XG::Game::Common::SamplerManager at +0x10e0."
 scope_functions = ["0x140881360", "0x140881850"]
-blockers = []
+blockers = ["#475: Menu::Load::~Load() is currently defined inline (~Load() override {}) in include/DBXV2/Game/Menu/Load.h, causing TtlLoadVsCore::~TtlLoadVsCore() to inline ~Load() and tail-call ~Menu::OggyBase() instead of tail-calling out-of-line ??1Load@Menu@Game@XG@@UEAA@XZ (0x140667930). Move ~Load() out-of-line under #475, then revisit TtlLoadVsCore."]
 class_recovery = "partial"
-recovery_notes = "Scope triage only (0/2 functions implemented, 0 compiles). Confirmed OggyBaseSe inheritance with CharacterFileTable at +0x1f0 (upper-bounding sizeof(OggyBaseSe) <= 0x1f0) and full derived destructor member layout through SamplerManager at +0x10e0."
-behavior = "Observed reference behavior only: clears g_1415681c0 state, finalizes SamplerManager (+0x10e0), releases CharacterFileTable (+0x1f0), calls sub_140883c00, frees buffers +0x210/+0x218, notifies g_1415681d0 and g_141587a58, deletes +0x10c8/+0x10c0, calls GameRenderPass::FinalizeMenuLoadVS, releases +0x10d8, destroys SamplerManager and derived arrays/sub-objects/CharacterFileTable, and tail-calls ~OggyBaseSe."
-elapsed_hours = 0.02
-iterations = 0
-deferred_reason = "#453 corrects overlapping BaseSe storage using #452 second-base RTTI evidence; #439/#447/#450 preparation is complete and all prior code/relocations/derived footprints verified. Available for reclaim and its own remaining member/lifetime/API recovery. Exact original BaseSe extent/alignment still not asserted; no matching result inferred from dependency resolution."
-discoveries = ["Claim #433 read-only triage (0 compiles): TtlLoadVsCore derives from OggyBaseSe (sub_140667930) with CharacterFileTable at +0x1f0, providing an even tighter upper bound (sizeof(OggyBaseSe) <= 0x1f0) for #423.", "#439 prepares QuestBattleTalk slot+0x1f0/panel+0x210 accesses independently of inherited m_se_pad, preserving all3163 prior matches/full runtime inventories. This resolves the Quest access prerequisite from #423; CmnDialog declaration/allocation preparation and final BaseSe/dependent prefix correction remain. Historical measurements on this annotation unchanged.", "#447 prepares shared CmnDialog allocation/lifetime declaration from LoginBonus.cpp with all3181 prior matches/full runtime inventories preserved. Quest access migration #439 already complete. SysMsg old declaration/call/field consolidation and final BaseSe/dependent prefix correction still required; no base-layout/derived completion claim. Historical calibration unchanged."]
+recovery_notes = "1/2 exact (??_GTtlLoadVsCore 60/60B). ~TtlLoadVsCore compiles and matches all member offsets/destructors and external calls; blocked on out-of-line ~Menu::Load() in #475 plus 18-texture loop up-count vs countdown."
+behavior = "Clears g_1415681c0 state, finalizes SamplerManager (+0x10e0), releases CharacterFileTable (+0x1f0), calls sub_140883c00, frees buffers +0x210/+0x218, notifies g_1415681d0 and g_141587a58, deletes +0x10c8/+0x10c0, calls GameRenderPass::FinalizeMenuLoadVS, resets 6 canvases via EmCanvasPortfolio, uninstantiates 18 EmTexture*, releases +0x10d8, destroys SamplerManager and derived arrays/sub-objects/CharacterFileTable, and tail-calls ~Menu::Load."
+elapsed_hours = 0.05
+iterations = 1
+deferred_reason = "Release #485 as 1/2 partial after landing working TtlLoadVsCore source/header: cannot edit Load.h's inline ~Load() while #475 owns Game/Menu/Load. Reclaim once ~Load() is out-of-line."
+discoveries = ["Claim #433 read-only triage (0 compiles): TtlLoadVsCore derives from Menu::Load (0x140667930) with CharacterFileTable at +0x1f0.", "Claim #485 (1 compile, wall time 0.05h): 1/2 exact (??_GTtlLoadVsCore 60/60B); ~TtlLoadVsCore hit 0x2f7 vs 0x2ee solely due to inline ~Load() in Load.h (+9B, owned by open #475) and 18-texture loop countdown vs up-count (-1B) + Singleton rax/rcx register choice."]
 
 [[unit]]
 module = "DBXV2"
@@ -4062,19 +4062,19 @@ discoveries = ["#474 established real parent/TU boundary before selection; initi
 module = "DBXV2"
 name = "Game/Menu/LoadVs"
 band = 3
-reason = "Issue #446: DBXV2 prospective exploration rank 1190 (band 3, effort 16.49, low confidence). Scope triage shows LoadVs tail-calls sub_140667930 (~Game::Menu::Load, 0x1f0B, currently claimed in #475) with first derived member CharacterFileTable at +0x1f0, matching the same Menu::Load parent prerequisite recorded for LoadVsGBB in #474."
-scope_reviewed = false
-layout_known = false
-scope_functions = ["0x140563df0", "0x1405640f0"]
-scope_notes = "Reviewed 0x140563df0 (~LoadVs, 683B) and 0x1405640f0 (??_GLoadVs, 60B). Tail-calls sub_140667930 (~Menu::Load, 0x1f0B) with CharacterFileTable at +0x1f0, heap buffers +0x210/+0x218, 6 canvas IDs at +0x2f0, four 6-element 0x20B arrays (+0x308/+0x3c8/+0x488/+0x548, dtor sub_140049330), sub-object +0x608 (sub_1401b9fe0), 6-element 0xd0B array at +0x628 (dtor sub_1405640a0), 18-element 0x20B array at +0xb08 (sub_140049330), 18 EmTexture* at +0xd48, owned pointers +0x10a0/+0x10a8, flag +0x10b0, and SamplerManager at +0x10b8."
-blockers = []
+reason = "Issue #484: fresh claim of untouched DBXV2 prospective queue_rank1165 after the #446 Menu::Load parent prerequisite was resolved by #475. 2/3 functions exact (??_GLoadVs 60B, implicit LoadVsEntryD0 element dtor 77B; 137/820 bytes) with MSVC v141 (19.16.27054, /Ob1); ~LoadVs (683B) is structurally complete but differs."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All listed functions reviewed: 0x140563df0 dtor, 0x1405640f0 scalar deleting-dtor, 0x1405640a0 implicit dtor of the 0xd0 table entry (five std::wstring at +0x10..+0x90) emitted for ~LoadVs's eh vector destructor call. Destructor: SamplerManager +0x10b8 Finalize, ReleaseCharacterFiles(+0x1f0), member sub_140566ca0, HeapFree+null of +0x210/+0x218, dat_1415681d0->sub_140668700, sub_140348520(30,0) gated by global pointer vector dat_141587a58 size>30, entry 30 nonnull and int +0x10b0, delete+null of children +0x10a8/+0x10a0, GameRenderPass::FinalizeMenuLoadVS, texture service (sub_140790710) lookup(4)->release(0), SetNoResize(0) for the six canvas ids at +0x2f0 that are not -1, Uninstantiate for 18 EmTexture* at +0xd48, then members (SamplerManager, wstring[18] +0xb08, entry[6] +0x628, wstring +0x608, wstring[6] at +0x548/+0x488/+0x3c8/+0x308, CharacterFileTable +0x1f0) and tail call ~Load. vf17/vf20/vf22/vf21/vf09 stay outside this TU."
+scope_functions = ["0x140563df0", "0x1405640f0", "0x1405640a0"]
+blockers = ["#475: target ~LoadVs tail-calls out-of-line ~Menu::Load (0x140667930); current Load.h declares ~Load() override {} inline, so v141 inlines it here and tail-calls ~OggyBase instead. A local probe declaring ~Load non-inline restores the target tail call. The Load.h/Load.cpp definition change belongs to the Load TU's claim."]
 class_recovery = "partial"
-recovery_notes = "Scope triage only (0/2 functions implemented, 0 compiles). Established Menu::Load base inheritance (+0x00..+0x1f0) and full derived destructor member layout through SamplerManager (+0x10b8)."
-behavior = "Observed reference behavior only: finalizes SamplerManager (+0x10b8), releases CharacterFileTable (+0x1f0), calls sub_140566ca0, frees +0x210/+0x218, notifies g_1415681d0 and g_141587a58, deletes +0x10a8/+0x10a0, calls GameRenderPass::FinalizeMenuLoadVS, resets 6 canvases via EmCanvasPortfolio::GetCanvas/SetNoResize, uninstantiates 18 EmTexture* (+0xd48), destroys SamplerManager, arrays, sub-object, CharacterFileTable, and tail-calls ~Menu::Load."
-elapsed_hours = 0.03
-iterations = 0
-deferred_reason = "Parent-header prerequisite resolved by #475: Menu::Load declaration, bounded parent1f0/23-slot interface and9 exact core functions637 bytes now available. Reclaim LoadVs on a fresh claim and review full pending member/record scope before implementation; prior lifetime-only triage is not complete class/layout recovery. Historical #446 measurements unchanged."
-discoveries = ["Claim #446 read-only triage (0 compiles): confirmed LoadVs shares the Menu::Load parent (sub_140667930) currently being implemented in #475. Recorded blocker and released cleanly.", "#475 follow-up integrates this concurrent #446 handoff, preserves its historical measurements, and resolves the sole recorded missing-parent declaration/destructor prerequisite. Parent9/10/637 code/call-data/EH and23-slot/prefix/caller ABI verified; job-submission233 remains pending IFunctor. No LoadVs source or complete API recovery asserted."]
+recovery_notes = "2/3 listed functions (137/820 bytes) exact with relocations reviewed 1-to-1. ~LoadVs 0x2ab target vs 0x2a7 source (25%): with the ~Load boundary probe it is 0x29d; the remaining difference is the 18-texture Uninstantiate loop, which the target keeps as an up-counting 32-bit index (inc ebx; cmp ebx,0x12; jb) seeded from the destructor's zero register, while v141 turns every tried index loop into a down-counter, shifting register allocation (this in rbx vs rdi) and zero-compare encodings throughout."
+behavior = "Versus loading screen destructor: finalizes samplers, releases character files and parts, frees two heap buffers, notifies the menu service, conditionally releases global entry 30, deletes two children, finalizes the render pass's versus-load state, releases texture-service entry 4, clears no-resize on its canvases, uninstantiates 18 textures, then destroys its string tables before Menu::Load teardown."
+elapsed_hours = 0.75
+iterations = 14
+deferred_reason = "#484 measurements (elapsed 0.75 h, 14 iterations) cover this claim only; #446 triage (0.03 h, 0 compiles) is preserved in discoveries. Revisit after the Load TU makes ~Load out-of-line (#475) and then retest the texture loop with that boundary. Tried and not retained: unsigned/int/size_t/char/short/long index types, sizeof bound, while loop, shared function-scope index, inline helper taking the count (all identical down-counter output); range-based for (begin/end trip count, 0x2c1). Next evidence to seek: whether the loop is an inlined call from another TU's helper or a different container type (e.g. a fixed-capacity array class whose size() is not folded before loop optimization)."
+discoveries = ["Claim #446 read-only triage (0 compiles): confirmed LoadVs shares the Menu::Load parent (sub_140667930) currently being implemented in #475. Recorded blocker and released cleanly.", "#475 follow-up integrates this concurrent #446 handoff, preserves its historical measurements, and resolves the sole recorded missing-parent declaration/destructor prerequisite. Parent9/10/637 code/call-data/EH and23-slot/prefix/caller ABI verified; job-submission233 remains pending IFunctor. No LoadVs source or complete API recovery asserted.", "Under #484: the header-inline ~Menu::Load is inlined into derived destructors by v141, but the target calls the out-of-line copy, which is evidence that ~Load is defined out-of-line in the original.", "LoadVs.h must include Load.h before render_pass headers: the Windows SDK 'interface' macro otherwise breaks OggyBase.h/Job/Helper.h members named interface.", "Elapsed is claim-to-verification wall time, not active labor."]
 
 [[unit]]
 module = "DBXV2"
@@ -4205,3 +4205,132 @@ iterations = 3
 blockers = ["Header-only interface code must be instantiated by a real game consumer before assigning game-build function evidence/progress. Do not create an empty synthetic IFunctor.cpp merely to emit/count a generated deleting wrapper. Review actual Functor<T>/Load ownership and queue submission context, then place associated emitted functions with a justified owning TU and avoid duplicate physical-VA counts.", "#487 header establishes minimum observed Load-path invocation ABI, not complete scheduler/queue ownership or nominal job-handle type. Shared14-byte invocation152ca0 belongs to Functor<T>; constructor32/member-pointer representation and queue submit/cleanup/list boundaries still require separate owner review before implementing #475 SubmitDraw."]
 deferred_reason = "Release #487 with verified header contract and no new matching counts. #475 IFunctor base declaration/deletion prerequisite now resolved; its actual functor/queue/job-submission and reported derived-parent-destructor visibility investigations remain separate. No ordinary11-byte helper or shared template invocation counted as root recovery."
 discoveries = ["Untouched real base scope established by #475 before selecting initial generated-only queue144/band2/8.70/low. Compared previously attempted ready CThreadBase2.03/MiniGamePanel6.65/EmLockFreeSync2.18 and unrelated untouched Present17.54/EditChara17.87/RecordEmblem18.25. Live claim/PR/race checks passed;3270 prior exact functions/283 source objects snapshotted before edits.", "Measurements cover #487 wall time to header verification, not active labor.3 compile/compare probes: one standalone include-only emission probe, one authored derived consumer, one consumer without caller-supplied Heap include after making header self-contained. No historical attempt measurements invented.", "Standalone interface-only cpp emits no root methods, establishing that concrete users supply code emission. Removed cpp and temporary manifest probe; no synthetic anchor, extra method, export/inline-forcing attribute or fake constructor introduced. Ordinary candidate152de0 was claimed before review, rejected as data/padding and excluded without source/symbol changes.", "An authored derived consumer naturally emits root deleting49, matching all instructions, root vtable reference and actual HeapFree import. Header2-slot/COL0/RTTI1 and actual purecall import verified; complete source49 runtime/unwind/CXX maps/actions/physical cleanup targets exact. Authored virtual invocation dispatches slot1; derived working receiver8/callback16/delta24/size32 assertions compile with canonical v141. These diagnostics are not manifest progress or Windows runtime execution.", "Header includes existing XG/Heap.h before Helper/STL, so the actual game deletion context is self-contained; probe without a caller Heap include retains49-byte code/EH. No SDK body, false exception/visibility/register constraint or compiler flag changed.", "Shared Functor<T> invocation14 claimed for initial ownership/ABI review only and left undefined here. Ordinary11-byte source helper has no identified original VA and is uncounted. Root header contract is distinct from full scheduler semantics and concrete template ownership.", "All3270 previous matches and283 old source full code/data/unwind/relocation inventories preserved. Header/probe changes add no game-build match count. Main push cadence documentation corrected per explicit operator clarification:10 minutes per agent, other agents do not reset its timer, no repository-wide lease."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Menu/Present"
+band = 3
+reason = "Issue #486: DBXV2 prospective exploration rank 1166 (band 3, effort 17.54, low confidence). Both listed destructor functions match 100% exact (2/2, 833/833 bytes, 47/47 relocations verified) on attempt 1."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Reviewed 0x140590ea0 (~Present, 773B) and 0x140591280 (??_GPresent, 60B). Inherits OggyBaseSe (+0x00..+0x1f0), PresentListener1 (+0x1f0, inline empty virtual dtor), and PresentListener2 (+0x1f8, inline empty virtual dtor). Derived members: polymorphic pointers at +0x218/+0x220/+0x228/+0x230, owned PresentSub238* at +0x238 (5 string arrays 69+6+8+3+12 plus 6 sub-objects at +0xc40..+0xce0), four 0x20B sub-objects at +0x400..+0x460 (sub_1401b9fe0), 20-element and 100-element 0x148B arrays at +0x480 and +0x1e20 (sub_1405911d0), 50-element 0xe8B array at +0x9e40 (sub_1405911b0), and 0x20B sub-object at +0xcbb0 (sub_1401b9fe0)."
+scope_functions = ["0x140590ea0", "0x140591280"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions exact (833/833 bytes, 47/47 relocations verified). Full constructor, virtual methods, and exact listener interface names remain outside this TU's scope."
+behavior = "Unregisters PresentListener2 from g_present_mgr_d110+0x72f0 under lock (sub_1406a3b90/sub_1406a3f20), calls Present::vf03(), unregisters PresentListener1 from g_present_mgr_d110+0x7620 under lock, calls Func66DBD0() and Func2C7810(), deletes and nulls polymorphic pointers +0x220/+0x228/+0x218/+0x230 and owned PresentSub238 (+0x238), destroys all embedded arrays and sub-objects, restores listener vtables, and tail-calls ~OggyBaseSe."
+elapsed_hours = 0.03
+iterations = 1
+discoveries = ["Claim #486 (1 compile): 2/2 exact on attempt 1 (833/833 bytes, 47/47 relocations verified at exact offsets, types, and targets)."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Menu/EditChara"
+band = 3
+reason = "Issue #488: DBXV2 prospective exploration rank 1166 (band 3, effort 17.87, low confidence). Both listed destructor functions match 100% exact (2/2, 861/861 bytes, 36/36 relocations verified) on attempt 1."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Reviewed 0x1404f79f0 (~EditChara, 801B) and 0x1404f7d30 (??_GEditChara, 60B). Inherits OggyBaseSe (+0x00..+0x1f0). Derived members: two 0x20B sub-objects at +0x208 and +0x308 (sub_140041a50), 9-element 0x20B string array at +0x328 (sub_140049330), three 0x18B arrays at +0x458 (10 elems), +0x548 (7 elems), and +0x5f0 (8 elems) (sub_14004cc40), 9 polymorphic pointers at +0x6b8..+0x6f0 and +0xb70, sound handle at +0x708, owned EditCharaSub718* at +0x718 (5 string arrays 69+6+8+3+12 plus 6 sub-objects at +0xc40..+0xce0), and owned Battle::CharacterFileTable* at +0xb78."
+scope_functions = ["0x1404f79f0", "0x1404f7d30"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions exact (861/861 bytes, 36/36 relocations verified). Full constructor, virtual methods, and exact types of the polymorphic sub-objects remain outside this TU's scope."
+behavior = "Deletes and nulls polymorphic pointers +0x6b8..+0x6e8, owned EditCharaSub718 (+0x718), polymorphic pointers +0x6f0/+0xb70, and owned CharacterFileTable (+0xb78); calls Func66DBD0() and Func4FDED0(); releases and nulls sound handle m_snd708 (+0x708) via sub_140363bf0; destroys all embedded arrays and sub-objects in reverse order; and tail-calls ~OggyBaseSe."
+elapsed_hours = 0.03
+iterations = 1
+discoveries = ["Claim #488 (1 compile): 2/2 exact on attempt 1 (861/861 bytes, 36/36 relocations verified at exact offsets, types, and targets)."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Menu/RecordEmblem"
+band = 3
+reason = "Issue #489: DBXV2 prospective exploration rank 1166 (band 3, effort 18.25, low confidence). Both listed destructor functions match 100% exact (2/2, 893/893 bytes, 36/36 relocations verified) in 3 compiles."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Reviewed 0x1405b3e00 (~RecordEmblem, 833B) and 0x1405b4150 (??_GRecordEmblem, 60B). Inherits OggyBaseSe (+0x00..+0x1f0). Derived members: array of 3 std::vector<EmblemEntry> (20B elements) at +0x1f8..+0x240, two more std::vector<EmblemEntry> at +0x240 and +0x258, 10-element 0x20B string array at +0x270 (sub_140049330), Battle::CharacterFileTable at +0x3b8, and owned EmblemSub3E0* at +0x3e0 (5 string arrays 69+6+8+3+12 plus 6 sub-objects at +0xc40..+0xce0)."
+scope_functions = ["0x1405b3e00", "0x1405b4150"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions exact (893/893 bytes, 36/36 relocations verified). Full constructor, virtual methods, and exact field names of EmblemEntry remain outside this TU's scope."
+behavior = "Fetches save sync tables via g_emblem_sys_8310->Func828C70() (GetTable1/GetTable2), syncs emblem seen/unlock flags from m_vecs1f8[0]/m_vecs1f8[1] to tbl1 via Func84DC20(const unsigned int&, const int&) and from m_vec240 to tbl2 via Func84DC60(const unsigned int&, const unsigned int&), clears m_vecs1f8[0..1] and m_vec240, calls Func66DBD0(), deletes and nulls m_sub3e0 (+0x3e0), releases CharacterFileTable (+0x3b8), destroys all embedded tables/arrays/vectors, and tail-calls ~OggyBaseSe."
+elapsed_hours = 0.05
+iterations = 3
+discoveries = ["Claim #489 (3 compiles): 2/2 exact (893/893 bytes, 36/36 relocations verified at exact offsets, types, and targets).", "Passing int loop counters to const unsigned int& parameters (creating stack temporaries while keeping idx/i in registers) and leaving int flag uninitialized before the if/else reproduced the exact instruction sequence and register allocation."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Menu/SelectCharacter"
+band = 3
+reason = "Issue #490: DBXV2 prospective exploration rank 1166 (band 3, effort 18.76, low confidence). 1/2 exact (??_GSelectCharacter 60/60B); ~SelectCharacter is exact size (877/877B) with all 41 relocations matching, differing only in a 1-byte constant-argument load order on UserLog::Send(14, 3, 0, 0) and the resulting 1-byte loop-alignment nop at +0x15f."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Reviewed 0x1405e1c60 (~SelectCharacter, 877B) and 0x1405e2120 (??_GSelectCharacter, 60B). Inherits OggyBaseSe (+0x00..+0x1f0). Derived members: 8-element 0x30B slot array at +0x1f0 (sub_140263260, ptr at +0x28), sub-objects at +0x370 (sub_140209310), +0x388 (sub_1400f3920), +0x3a0 (0x1400577f0), four 0x20B sub-objects at +0x460..+0x4c0 (sub_1401b9fe0), string arrays at +0x4e0 (8), +0x5e0 (256), +0x25e0 (2), +0x2620 (14) (sub_140049330), ints at +0x27e0/+0x27ec/+0x2800, 0x20B sub-object at +0x2810, FesReceptionState at +0x2830 (0xa0B), and 5 polymorphic pointers at +0x28d0..+0x28f0."
+scope_functions = ["0x1405e1c60", "0x1405e2120"]
+class_recovery = "partial"
+recovery_notes = "1/2 exact (??_GSelectCharacter 60/60B). ~SelectCharacter is 877/877 bytes with every instruction and all 41 relocations matching except the 4-instruction constant-argument load order for UserLog::Send(14, 3, 0, 0) (+0x4a) and the compensating 1-byte alignment nop (+0x15f)."
+behavior = "Clears global flag dat_14158c768, conditionally clears pad and sends UserLog(14, 3, 0, 0) and notifies g_141568300(0/1), calls sub_1402c7810, deletes and nulls 5 polymorphic pointers (+0x28d8/+0x28d0/+0x28e0/+0x28e8/+0x28f0), resets camera/accessory slots via g_1415681d0/g_141568240, resets global flags g_141568160/g_141568150, triggers 1.0s black fade via g_141568230 when m_unk27e0 == 11, stops sound 0x19c, destroys all embedded members, and tail-calls ~OggyBaseSe."
+elapsed_hours = 0.06
+iterations = 4
+deferred_reason = "Release #490 as clean 1/2 partial: ~SelectCharacter (877/877B) differs only in MSVC constant-argument scheduling on UserLog::Send(14, 3, 0, 0) (xor r9d; xor r8d; lea edx, [r9+3]; lea ecx, [rdx+0xb] vs mov edx, 3; lea ecx, [rdx+0xb]; xor r9d; xor r8d) and compensating 1-byte alignment nop at +0x15f."
+discoveries = ["Claim #490 (4 compiles): 1/2 exact (??_GSelectCharacter 60/60B); ~SelectCharacter matches 877/877 bytes with all 41 relocations verified. Non-trivially-copyable SelectColor union passed by value with out-of-order byte stores (g, b, r, a) reproduced the exact EmColor32 stack copy sequence at +0x1f9..+0x219. Attempt 4 tested an inline wrapper for UserLog::Send(14, 3) with identical scheduling and was restored."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Menu/Kokuzouko"
+band = 4
+reason = "Issue #492: DBXV2 prospective exploration rank 1165 (band 4, effort 20.79, low confidence). Both listed destructor functions match 100% exact (2/2, 1110/1110 bytes, 42/42 relocations verified) on attempt 1."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Reviewed 0x14054aca0 (~Kokuzouko, 1050B) and 0x14054b0c0 (??_GKokuzouko, 60B). Inherits OggyBaseSe (+0x00..+0x1f0). Derived members: two std::vector<int> at +0x218 and +0x230, std::vector<KokuzoukoElem90> (0x90B elements) at +0x248, owned KokuzoukoSub260* at +0x260 (5 string arrays 69+6+8+3+12 plus 6 strings at +0xc40..+0xce0), Battle::CharacterFileTable at +0x268, 0x20B string at +0x288, two 7-element 0x20B string arrays at +0x2a8 and +0x388, FesReceptionState at +0x468 (0xa0B), two 0x20B strings at +0x520/+0x540, and 7 polymorphic pointers at +0x560/+0x568/+0x570/+0x580/+0x588/+0x598/+0x5a0."
+scope_functions = ["0x14054aca0", "0x14054b0c0"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions exact (1110/1110 bytes, 42/42 relocations verified). Full constructor, virtual methods, and exact fields of KokuzoukoElem90 remain outside this TU's scope."
+behavior = "Calls Kokuzouko::vf03(), Func66DBD0(), Func2C7810(); deletes and nulls owned KokuzoukoSub260 (+0x260) and 7 polymorphic pointers (+0x568/+0x560/+0x570/+0x580/+0x588/+0x598/+0x5a0); calls sub_1402e3550()->vf04(1); swaps m_vec218 and m_vec230 into a local std::vector<int> and m_vec248 into a local std::vector<KokuzoukoElem90>; releases CharacterFileTable (+0x268); destroys the two local swap vectors, all embedded strings/FesReceptionState/CharacterFileTable/vectors; and tail-calls ~OggyBaseSe."
+elapsed_hours = 0.04
+iterations = 1
+discoveries = ["Claim #492 (1 compile): 2/2 exact on attempt 1 (1110/1110 bytes, 42/42 relocations verified at exact offsets, types, and targets). Naming the two swap-to-clear local vectors (std::vector<int> tmp_int; std::vector<KokuzoukoElem90> tmp_90;) before ReleaseCharacterFiles reproduced the exact 1050-byte body including both inlined >=0x1000 HeapFree checks and _invalid_parameter_noinfo_noreturn calls."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Menu/XV1Kokuzouko"
+band = 4
+reason = "Issue #493: DBXV2 prospective exploration rank 1165 (band 4, effort 20.79, low confidence). Twin of Game/Menu/Kokuzouko (#492); both listed destructor functions match 100% exact (2/2, 1110/1110 bytes, 42/42 relocations verified) in 3 compiles."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Reviewed 0x140550770 (~XV1Kokuzouko, 1050B) and 0x140550b90 (??_GXV1Kokuzouko, 60B). Inherits OggyBaseSe (+0x00..+0x1f0); structurally identical to Kokuzouko (#492) with members shifted -0x08 (+0x210..+0x500) and -0x10 (+0x510..+0x590)."
+scope_functions = ["0x140550770", "0x140550b90"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions exact (1110/1110 bytes, 42/42 relocations verified). Full constructor, virtual methods, and exact fields of KokuzoukoElem90 remain outside this TU's scope."
+behavior = "Identical destructor behavior to Kokuzouko: calls XV1Kokuzouko::vf03(), Func66DBD0(), Func2C7810(); deletes and nulls owned KokuzoukoSub260 (+0x258) and 7 polymorphic pointers (+0x558/+0x550/+0x560/+0x570/+0x578/+0x588/+0x590); calls sub_1402e3550()->vf04(1); swaps m_vec210/m_vec228 and m_vec240 into local vectors; releases CharacterFileTable (+0x260); destroys local swap vectors and all embedded members; and tail-calls ~OggyBaseSe."
+elapsed_hours = 0.03
+iterations = 3
+discoveries = ["Claim #493 (3 compiles): 2/2 exact (1110/1110 bytes, 42/42 relocations verified at exact offsets, types, and targets), reusing Kokuzouko (#492) types with adjusted padding at +0x1f0 (0x20B) and +0x500 (0x10B)."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Menu/TtlDeckSelect"
+band = 4
+reason = "Issue #494: DBXV2 prospective exploration rank 1165 (band 4, effort 21.13, low confidence). Both listed destructor functions match 100% exact (2/2, 1139/1139 bytes, 42/42 relocations verified) in 2 compiles."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Reviewed 0x1408a7660 (~TtlDeckSelect, 1079B) and 0x1408a7aa0 (??_GTtlDeckSelect, 60B). Inherits OggyBaseSe (+0x00..+0x1f0). Derived members: owned FesReceptionState* at +0x220, polymorphic pointers at +0x228/+0x238/+0x240/+0x248/+0x250/+0x268/+0x270, int flags at +0x230 and +0x288, owned KokuzoukoSub260* at +0x260, owned TtlDeckSub2B0* at +0x2b0 (containing std::vector<int> at +0x00 and std::vector<TtlDeckElem0A> (10B elements) at +0x18), and unsigned short m_deck_snapshot[32][5] at +0x2b8."
+scope_functions = ["0x1408a7660", "0x1408a7aa0"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions exact (1139/1139 bytes, 42/42 relocations verified). Full constructor, virtual methods, and exact types of the polymorphic sub-objects remain outside this TU's scope."
+behavior = "When m_unk288 == 0, compares all 32 saved Hero Colosseum 5-card decks against m_deck_snapshot (+0x2b8) and invokes sub_1408cda30(1) on first difference; finalizes m_sub2b0 (+0x2b0) if Func66D5A0() == 0; deletes and nulls FesReceptionState (+0x220), KokuzoukoSub260 (+0x260), polymorphic children (+0x240/+0x238/+0x268, conditional +0x228 when m_unk230 == 0, +0x248), m_sub2b0 (+0x2b0, inlining both vector frees), and +0x270/+0x250; when m_unk288 != 0 && Func66D580() != 0, resets g_1415681d0->m_obj630 and Func668CD0(); calls Func2C7810(); and tail-calls ~OggyBaseSe."
+elapsed_hours = 0.04
+iterations = 2
+discoveries = ["Claim #494 (2 compiles): 2/2 exact (1139/1139 bytes, 42/42 relocations verified at exact offsets, types, and targets). Attempt 1 hit 99.28% (0x437/0x437B) with only movsxd rcx, edi vs mov ecx, edi; changing the outer deck loop to for (int i = 0; i < 32u; ++i) hit 100.00%."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Menu/TtlMenuFigureSelect"
+band = 4
+reason = "Issue #495: DBXV2 prospective exploration rank 1165 (band 4, effort 21.48, low confidence). Both listed destructor functions match 100% exact (2/2, 1169/1169 bytes, 38/38 relocations verified) in 3 compiles."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Reviewed 0x1408b41c0 (~TtlMenuFigureSelect, 1109B) and 0x1408b4620 (??_GTtlMenuFigureSelect, 60B). Inherits OggyBaseSe (+0x00..+0x1f0). Derived members: 8-byte state at +0x1f0 (zeroed via memset), 14 polymorphic pointers at +0x210/+0x220/+0x230/+0x240..+0x288/+0x2c0 with guard flags at +0x218/+0x228/+0x238, sub-object at +0x2a0 (sub_1400602e0), owned FesReceptionState* at +0x2c8 guarded by m_unk2d8 != 2, owned KokuzoukoSub260* at +0x2e0, two 0x20B strings at +0x2e8/+0x308 (sub_140049330), and owned TtlFigSub330* at +0x330 (containing std::vector<TtlFigElem10> (16B) at +0x00 and std::vector<void*> (8B) at +0x18)."
+scope_functions = ["0x1408b41c0", "0x1408b4620"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions exact (1169/1169 bytes, 38/38 relocations verified). Full constructor, virtual methods, and exact types of the polymorphic sub-objects remain outside this TU's scope."
+behavior = "Calls g_1415681d0->Func668CC0()->Func6970E0() if non-null; conditionally deletes +0x210/+0x220/+0x230 when their guard flags are 0; deletes +0x260; when m_unk2d8 != 2, releases and deletes FesReceptionState (+0x2c8); deletes +0x240, KokuzoukoSub260 (+0x2e0), +0x270/+0x278, TtlFigSub330 (+0x330, inlining both vector frees), and +0x280/+0x250/+0x258/+0x268/+0x2c0/+0x288/+0x248; calls Common::OggyBase::vf04(); zeroes 8 bytes at +0x1f0 via memset; destroys embedded strings and +0x2a0; and tail-calls ~OggyBaseSe."
+elapsed_hours = 0.04
+iterations = 3
+discoveries = ["Claim #495 (3 compiles): 2/2 exact (1169/1169 bytes, 38/38 relocations verified at exact offsets, types, and targets). Attempt 1 matched all 1024 bytes before +0x400; using std::memset(&m_unk1f0, 0, 8) reproduced xor eax, eax / mov [rbx+0x1f0], rax instead of reusing rsi, hitting 100.00%."]

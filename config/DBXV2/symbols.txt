@@ -25324,7 +25324,7 @@
 0x1405633a0 0x17e sub_1405633a0 kind=func
 0x140563520 0x85c sub_140563520 kind=func
 0x140563df0 0x2ab ??1LoadVs@Menu@Game@XG@@UEAA@XZ kind=func  # medium
-0x1405640a0 0x4d sub_1405640a0 kind=func
+0x1405640a0 0x4d ??1LoadVsEntryD0@Menu@Game@XG@@QEAA@XZ kind=func  # implicit element dtor emitted with ~LoadVs; #484
 0x1405640f0 0x3c ??_GLoadVs@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x140564130 0x54 ??_GMapFile@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x140564190 0x31 XG::Game::Menu::LoadVs::vf17 kind=func  # guess

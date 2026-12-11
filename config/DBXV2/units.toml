@@ -510,3 +510,52 @@ functions = ["0x1405c8fc0", "0x1405c9510", "0x1405c8f80"]
 name = "Game/Menu/MenuOptionHud"
 complete = true
 functions = ["0x14066ff90", "0x140670280"]
+
+[[unit]]
+name = "Game/Battle/TtlLoadVsCore"
+complete = false
+functions = ["0x140881360", "0x140881850"]
+
+[[unit]]
+name = "Game/Menu/Present"
+complete = true
+functions = ["0x140590ea0", "0x140591280"]
+
+[[unit]]
+name = "Game/Menu/EditChara"
+complete = true
+functions = ["0x1404f79f0", "0x1404f7d30"]
+
+[[unit]]
+name = "Game/Menu/RecordEmblem"
+complete = true
+functions = ["0x1405b3e00", "0x1405b4150"]
+
+[[unit]]
+name = "Game/Menu/LoadVs"
+functions = ["0x140563df0", "0x1405640f0", "0x1405640a0"]
+
+[[unit]]
+name = "Game/Menu/SelectCharacter"
+complete = false
+functions = ["0x1405e1c60", "0x1405e2120"]
+
+[[unit]]
+name = "Game/Menu/Kokuzouko"
+complete = true
+functions = ["0x14054aca0", "0x14054b0c0"]
+
+[[unit]]
+name = "Game/Menu/XV1Kokuzouko"
+complete = true
+functions = ["0x140550770", "0x140550b90"]
+
+[[unit]]
+name = "Game/Menu/TtlDeckSelect"
+complete = true
+functions = ["0x1408a7660", "0x1408a7aa0"]
+
+[[unit]]
+name = "Game/Menu/TtlMenuFigureSelect"
+complete = true
+functions = ["0x1408b41c0", "0x1408b4620"]
