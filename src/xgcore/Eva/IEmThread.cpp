@@ -4,6 +4,9 @@
 namespace XG {
 namespace Eva {
 
+IEmThread::IEmThread() {}
+IEmThread::~IEmThread() {}
+
 void IEmThread::Sleep(unsigned int ms) { ::Sleep(ms); }
 
 // Each returns the value before the operation, except Increment and

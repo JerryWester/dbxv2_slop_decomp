@@ -3150,6 +3150,22 @@ discoveries = ["Claim #391 is the first Leg implementation attempt; prior #364/#
 
 [[unit]]
 module = "xgcore"
+name = "Eva/IEmThread"
+band = 2
+reason = "Issue #512: exploration extension rank 3 (band 2, effort 12.06, medium confidence). Extended Eva/IEmThread with ctor (0x18001fb00, 14B) and virtual dtor (0x18001faf0, 11B): all 10/10 listed functions match 100% exact with v140."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Added IEmThread::IEmThread() (0x18001fb00, 14B) and IEmThread::~IEmThread() (0x18001faf0, 11B), both referencing ??_7IEmThread@Eva@XG@@6B@. Triaged remaining 5 symbols: 0x18001fb10 (??_EIEmThread) and 0x1800bb650 (IEmThread::Instantiate) call sub_1800d1890/sub_1800d17f0 with omitted g_heap rcx (#267); 0x180021870, 0x1800218b0, and 0x180024300 are mislabeled deleting destructors of derived classes (vtables 0x180340b48, 0x180340b90, etc.), not IEmThread."
+scope_functions = ["0x18001faf0", "0x18001fb00", "0x1800bb6d0", "0x1800bb6e0", "0x1800bb6f0", "0x1800bb700", "0x1800bb710", "0x1800bb720", "0x1800bb730", "0x1800bb740"]
+class_recovery = "partial"
+recovery_notes = "10/10 listed functions match 100% exact (8 static atomic/sleep utilities plus ctor/dtor with verified ??_7IEmThread@Eva@XG@@6B@ relocs). Virtual interface methods beyond ~IEmThread, vector deleting dtor (0x18001fb10), and Instantiate (0x1800bb650, blocked on #267) remain outside this manifest."
+behavior = "Added IEmThread constructor and virtual destructor alongside existing static Sleep and atomic operations."
+elapsed_hours = 0.03
+iterations = 1
+discoveries = ["Claim #512 extended Eva/IEmThread with ??0IEmThread (14B) and ??1IEmThread (11B): 10/10 exact on attempt 1 with verified ??_7IEmThread relocs. Confirmed 0x18001fb10 and 0x1800bb650 are blocked on #267, and 0x180021870/0x1800218b0/0x180024300 belong to derived classes."]
+
+[[unit]]
+module = "xgcore"
 name = "Eva/IEmTraceEngine"
 band = 3
 reason = "Issue #393 exploratory triage: five named root factory/singleton/lifetime functions254 bytes depend on an18-pure-slot interface and concrete singleton with five opaque0xb0-spaced members, critical section and six callbacks. Generated-only lifetime fragments are not a recovered service. No source TU or new matches; correct declaration/ownership contracts needed before implementation."
@@ -4602,20 +4618,19 @@ discoveries = ["Claim #495 (3 compiles): 2/2 exact (1169/1169 bytes, 38/38 reloc
 [[unit]]
 module = "render_pass_x64"
 name = "PostFx/PostFxInterface"
-band = 4
-reason = "Issue #496: render_pass_x64 prospective exploration rank 1167 (band 4, effort 127.31, low confidence; 82 functions, 22129 bytes). Initial scope triage confirms broad unrepresented PostFx subsystem dependencies plus direct Silicon Studio YEBIS 3 middleware interface coupling (PPFX::IPfxContext_Dx11, out-of-scope middleware after ~0x18007e000)."
-scope_reviewed = false
-layout_known = false
-scope_functions = ["0x18001dad0", "0x18001e1e0", "0x18001e290", "0x18001e840", "0x18001e8b0", "0x18001e960", "0x18001eb70", "0x18001eb80", "0x18001eb90", "0x18001ff00", "0x1800207c0", "0x1800207d0", "0x180020b70", "0x1800223d0", "0x180022470", "0x18006b520", "0x18006b6f0", "0x18006b7d0", "0x18006ba60", "0x18006baf0", "0x18006bb00", "0x18006bb20", "0x18006bb40", "0x18006bb60", "0x18006bb80", "0x18006bbb0", "0x18006bbf0", "0x18006bc20", "0x18006bc60", "0x18006bc90", "0x18006bcd0", "0x18006c710", "0x18006c740", "0x18006c750", "0x18006c770", "0x18006c780", "0x18006c970", "0x18006cab0", "0x18006cb10", "0x18006ccb0", "0x18006ce00", "0x18006ce20", "0x18006ce30", "0x18006ce40", "0x18006ce90", "0x18006ceb0", "0x18006cf20", "0x18006cfa0", "0x18006cfb0", "0x18006d000", "0x18006d190", "0x18006d290", "0x18006d380", "0x18006ded0", "0x18006df20", "0x18006e040", "0x18006e0a0", "0x18006e350", "0x18006e6e0", "0x18006e740", "0x18006e7e0", "0x18006e850", "0x18006e870", "0x18006e8a0", "0x18006e8b0", "0x18006eac0", "0x18006ead0", "0x18006eb00", "0x18006eb20", "0x18006ecf0", "0x18006eec0", "0x18006f1d0", "0x18006f4c0", "0x18006f510", "0x18006f520", "0x18006f570", "0x18006fe50", "0x180070190", "0x180070230", "0x180070240", "0x1800704c0", "0x180070960"]
-scope_notes = "Read-only symbol/header triage of 82 functions (22129 bytes). Existing include/render_pass_x64/PostFx/PostFxInterface.h only declares PostFxInitConfig (0xc0B) and caller-facing stubs of PostFxInterface (0x1000B opaque view). Exported symbols show direct dependence on PPFX::IPfxContext_Dx11 (YEBIS 3 middleware), PostFxMemoryAllocator, PostFxState_Yebis, PostFxColorFilterState_Yebis, PostFxDataCtrlr_Yebis, PostFxNullDataCtrlr_Yebis, PostFxStateMgr<...>, PostFxCameraState, PostFxRuntimeState_Yebis, PostFxDepthFactorShaderConstant, PostFxContextInitDescAligned, PostFxStateBufferAligned, and PostFxInterfaceLayoutFixer."
-blockers = ["#496: Requires reviewed headers/layouts for the unrepresented PostFx subsystem types (PostFxState_Yebis, PostFxColorFilterState_Yebis, PostFxDataCtrlr_Yebis, PostFxNullDataCtrlr_Yebis, PostFxStateMgr<...>, PostFxCameraState, PostFxRuntimeState_Yebis, PostFxMemoryAllocator, PostFxContextInitDescAligned, PostFxStateBufferAligned) and a clean boundary declaration for the YEBIS 3 PPFX::IPfxContext_Dx11 middleware interface (YEBIS itself is out-of-scope middleware after ~0x18007e000 per AGENTS.md)."]
-class_recovery = "unknown"
-recovery_notes = "Read-only scope triage only (0/82 functions implemented, 0 compiles). No source or manifest changes made."
+band = 3
+reason = "Issue #546: implemented and matched 46/46 claimed PostFxInterface + Singleton<PostFxInterface> functions (100% exact, 1,297 bytes, all 33 relocations audited) using v141. Remaining 42 functions depend on full PostFxState_Yebis / PPFX::IPfxContext_Dx11 YEBIS 3 interface layouts."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x1800195b0", "0x18001b2a0", "0x18001c340", "0x18001e690", "0x18001eb70", "0x18001eb80", "0x18001eb90", "0x18001f4e0", "0x18001ff00", "0x1800207c0", "0x1800207d0", "0x1800223d0", "0x18006ba60", "0x18006baf0", "0x18006bb00", "0x18006bb20", "0x18006bb40", "0x18006bb60", "0x18006bb80", "0x18006bbb0", "0x18006bbf0", "0x18006bc20", "0x18006bc60", "0x18006bc90", "0x18006c710", "0x18006c740", "0x18006c750", "0x18006c770", "0x18006ce00", "0x18006ce20", "0x18006ce30", "0x18006ce40", "0x18006ce90", "0x18006ceb0", "0x18006cf20", "0x18006cfa0", "0x18006cfb0", "0x18006e040", "0x18006e8a0", "0x18006eac0", "0x18006ead0", "0x18006eb00", "0x18006f4c0", "0x18006f510", "0x18006f520", "0x180070230"]
+scope_notes = "46/46 claimed functions (Singleton<PostFxInterface>, inline accessors, screen/buffer/texture queries & setters, Finalize, InitializeYebisAllocator, SetDepthMapDepthFactorShaderConstant, Monitor-locked phase/finalize helpers) match 100% exact. Remaining ~42 functions (ctor/dtor, Initialize, OnRenderFirst, OnSyncRender, SaveStates/RestoreStates, applyYebisPfxState, ge_cmd_* tasks) left for future extension once YEBIS/PostFxStateMgr headers are fleshed out."
+blockers = ["#546: Remaining ~42 functions require PPFX::IPfxContext_Dx11 YEBIS 3 vtable/struct declarations and PostFxState_Yebis / PostFxStateMgr layouts."]
+class_recovery = "partial"
+recovery_notes = "46/46 listed functions match 100% exact (1,297 bytes, 33/33 relocations verified) in 4 iterations."
 behavior = "Post-effect render-pass interface wrapping Silicon Studio YEBIS 3 (PPFX::IPfxContext_Dx11): manages YEBIS memory allocator, context initialization/teardown, per-screen output buffers, camera/depth-factor/velocity shader constants, post-fx state managers, and GPU command-buffer callbacks."
-elapsed_hours = 0.02
-iterations = 0
-deferred_reason = "Released #496 at initial scope triage checkpoint due to broad unrepresented PostFx subsystem types and direct YEBIS middleware interface coupling. Revisit after PostFx state/controller headers and PPFX::IPfxContext_Dx11 boundary declarations are established."
-discoveries = ["Claim #496 read-only triage (0 compiles): confirmed PostFxInterface (82 functions, 22129B) is the final non-generated prospective TU in the repository and requires PostFx state/controller type recovery plus a PPFX::IPfxContext_Dx11 YEBIS middleware boundary declaration before implementation."]
+elapsed_hours = 0.15
+iterations = 4
+discoveries = ["Claim #546 matched 46/46 PostFxInterface + Singleton<PostFxInterface> functions (100% exact, 33/33 relocs). Renamed 0x18001c340 from ??_G to ??_E (vector deleting dtor). Confirmed sub_18007a550 is PPFX::SetMemoryAllocator, Monitor at +0x10, PfxContextInitPhase at +0x3c, screen state at +0xfc0..+0xff4."]
 
 [[unit]]
 module = "DBXV2"

@@ -326,7 +326,7 @@
 0x18001c160 0x93 ??_G?$Singleton@VLightingInterface@Common@Game@XG@@@XG@@UEAAPEAXI@Z kind=func  # medium
 0x18001c200 0x93 ??_G?$Singleton@VMassiveParticlesInterface@MassPtcl@XG@@@XG@@UEAAPEAXI@Z kind=func  # medium
 0x18001c2a0 0x93 ??_G?$Singleton@VPortraitManager@Common@Game@XG@@@XG@@UEAAPEAXI@Z kind=func  # medium
-0x18001c340 0x93 ??_G?$Singleton@VPostFxInterface@PostFx@XG@@@XG@@UEAAPEAXI@Z kind=func  # medium
+0x18001c340 0x93 ??_E?$Singleton@VPostFxInterface@PostFx@XG@@@XG@@UEAAPEAXI@Z kind=func  # medium
 0x18001c3e0 0x93 ??_G?$Singleton@VScene@Common@Game@XG@@@XG@@UEAAPEAXI@Z kind=func  # medium
 0x18001c480 0x93 ??_E?$Singleton@VSceneDynToonLightManager@Common@Game@XG@@@XG@@UEAAPEAXI@Z kind=func  # medium
 0x18001c520 0x93 ??_G?$Singleton@VSceneSSPLManager@Common@Game@XG@@@XG@@UEAAPEAXI@Z kind=func  # medium
