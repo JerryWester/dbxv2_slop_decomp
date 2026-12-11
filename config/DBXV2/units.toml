@@ -624,6 +624,16 @@ complete = true
 functions = ["0x14022f530", "0x14022f560", "0x14022f5a0", "0x14022f640"]
 
 [[unit]]
+name = "Game/Battle/QTEInputActionBase"
+complete = false
+functions = [
+  "0x14022f8a0", "0x14022f8e0", "0x14022f920", "0x14022f9d0",
+  "0x14022f9e0", "0x14022f9f0", "0x14022fa00", "0x14022fa50",
+  "0x14022fb10", "0x14022fbd0", "0x14022fcb0", "0x14022fd90",
+  "0x14022fe10", "0x14022fef0",
+]
+
+[[unit]]
 name = "Game/Battle/QTEReleaseAction"
 complete = true
 functions = ["0x140230460", "0x140230490", "0x1402304c0", "0x140230510"]
