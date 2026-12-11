@@ -34,6 +34,10 @@ union Priority {
 
 class XGCORE_API DeviceBase {
 public:
+    DeviceBase();
+    // Its vtable folds with DeviceWin32Dx11's (identical contents).
+    virtual ~DeviceBase();
+
     ErrorCode Create();
     void Release();
     void AttachCmdUnit(const CmdUnit* unit);
@@ -55,6 +59,7 @@ public:
     void SetDepthStencilSurface(Surface* surface);
     void ResetSurface(unsigned int flags);
     void ApplySurface();
+    void Clear(unsigned int flags, const Vector4& color, float depth, unsigned int stencil);
     void Clear(unsigned int flags, Color color, float depth, unsigned int stencil);
     void ClearRWTextureUint(Texture2D* texture, const unsigned int values[4]);
     void ClearRWTextureFloat(Texture2D* texture, const float values[4]);
@@ -135,7 +140,6 @@ public:
     void SetRawRWGenericBuffer(ShaderStage stage, unsigned int slot, GenericBufferType type, const void* buffer,
                                unsigned int initial_count);
 
-    void* m_unk00;
     Priority* m_priority;         // 0x08
     CmdUnit* m_command_list;      // 0x10
 };
