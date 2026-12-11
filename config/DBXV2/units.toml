@@ -485,3 +485,8 @@ functions = ["0x140646b90", "0x140646e90"]
 name = "Game/Menu/ItemList"
 complete = true
 functions = ["0x140540d10", "0x140540fd0"]
+
+[[unit]]
+name = "Game/Menu/TitleMenu"
+complete = true
+functions = ["0x140601ce0", "0x140602080"]
