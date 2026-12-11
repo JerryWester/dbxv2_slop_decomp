@@ -29,12 +29,6 @@ struct DArtBookStateB {
 static_assert(sizeof(DArtBookSearchData) == 0x100, "required search-data extent");
 static_assert(sizeof(DArtBookSequence) == 0x20, "observed sequence stride");
 
-// Primary virtual-deletion view; concrete child classes remain external.
-class DArtBookOwned {
-public:
-    virtual ~DArtBookOwned();
-};
-
 // RTTI establishes both bases and the secondary procedure prefix at +0x1f0.
 // Construction/full API, nominal member types and original alignment unknown.
 class DArtBookMenu : public OggyBaseSe,
@@ -45,12 +39,14 @@ public:
     void vf09(float elapsed) override;
     void vf11(Eva::EmDrawContext* context) override;
 private:
-    DArtBookOwned* m_child238;
-    DArtBookOwned* m_child240;
-    DArtBookOwned* m_child248;
-    DArtBookOwned* m_child250;
-    DArtBookOwned* m_child258;
-    DArtBookOwned* m_child260;
+    // Owned UI children; vf07/vf09/vf11 drive them through Common::OggyBase
+    // slots 7/9/11 and the destructor deletes them virtually.
+    Common::OggyBase* m_child238;
+    Common::OggyBase* m_child240;
+    Common::OggyBase* m_child248;
+    Common::OggyBase* m_child250;
+    Common::OggyBase* m_child258;
+    Common::OggyBase* m_child260;
     int m_value268;
     DArtBookSearchData m_search270;
     DArtBookSequence m_sequence370;
