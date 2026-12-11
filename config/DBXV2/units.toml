@@ -226,7 +226,7 @@ functions = ["0x140889430", "0x140889670", "0x140889810"]
 
 [[unit]]
 name = "Game/Menu/OggyBase"
-functions = ["0x14066cc30", "0x14066cd20", "0x14066cdd0", "0x14066cc90", "0x14066cd90", "0x14066ce10", "0x14066cfc0"]
+functions = ["0x14066cc30", "0x14066cd20", "0x14066cdd0", "0x14066cc90", "0x14066cd90", "0x14066ce10", "0x14066cfc0", "0x14066dbb0", "0x14066d540", "0x14066d020", "0x14066dc40", "0x14066d0f0", "0x14066d100", "0x14066cfb0", "0x14066cf90", "0x14066cf70"]
 
 [[unit]]
 name = "Game/Quest/QuestAutoTalk"
@@ -306,8 +306,11 @@ functions = ["0x1403bb7c0", "0x1403bba74", "0x1403bbb20", "0x1403bc0f0", "0x1403
 
 [[unit]]
 name = "Game/System/UserLog/Detail/RichPresenceServer"
-complete = true
-functions = ["0x14086b920", "0x14086ba50", "0x14086ba70"]
+functions = [
+  "0x14086b880", "0x14086b8e0", "0x14086b920", "0x14086b9e0",
+  "0x14086ba50", "0x14086ba70", "0x14086bc60", "0x14086bed0",
+  "0x14086c5d0", "0x14086c860",
+]
 
 [[unit]]
 name = "Game/Event/EditCharacter"
@@ -325,7 +328,7 @@ functions = ["0x14080b6a0", "0x14080bae0"]
 
 [[unit]]
 name = "Game/Lobby/CLobbyScript"
-functions = ["0x140419a20", "0x140419c60"]
+functions = ["0x140419a20", "0x140419c60", "0x14041a3d0"]
 
 [[unit]]
 name = "Game/Battle/TrainingEvent"

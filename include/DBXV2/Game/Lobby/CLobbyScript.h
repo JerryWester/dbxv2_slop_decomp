@@ -4,8 +4,19 @@
 #include "XG/Monitor.h"
 
 namespace XG {
+namespace Eva { class EmDrawContext; }
 namespace Game {
 namespace Lobby {
+
+// GUESS: ABI views of the two drawn members; only the observed calls exist.
+struct LobbyScriptDrawableD0 {
+    struct Interface {
+        void* unknown_slots00[11];
+        void (*draw)(LobbyScriptDrawableD0* self, Eva::EmDrawContext* ctx);  // slot 11
+    };
+    const Interface* table;
+};
+struct LobbyScriptUiD8;  // drawn through sub_1405f7010 / sub_1405f6ff0
 
 struct LobbyScriptRefEntry {
     int ref_count;
@@ -66,6 +77,7 @@ struct LobbyScriptSub46B10 {
 class CLobbyScript {
 public:
     virtual ~CLobbyScript();
+    virtual void vf01(Eva::EmDrawContext* ctx);  // slot 1: draws m_ui_d8 and m_drawable_d0
 
 private:
     void Finalize();  // sub_140419da0
@@ -78,7 +90,9 @@ private:
     unsigned char m_pad78[0x28];           // +0x78..+0x9f
     LobbyScriptSub3E8B0 m_suba0;           // +0xa0..+0xb7
     LobbyScriptSub3E8B0 m_subb8;           // +0xb8..+0xcf
-    unsigned char m_padd0[0x18];           // +0xd0..+0xe7
+    LobbyScriptDrawableD0* m_drawable_d0;  // +0xd0
+    LobbyScriptUiD8* m_ui_d8;              // +0xd8
+    unsigned char m_pade0[0x08];           // +0xe0..+0xe7
     LobbyScriptSub3E8B0 m_sube8;           // +0xe8..+0xff
     LobbyScriptSub3E8B0 m_sub100;          // +0x100..+0x117
     LobbyScriptSub3E8B0 m_sub118;          // +0x118..+0x12f

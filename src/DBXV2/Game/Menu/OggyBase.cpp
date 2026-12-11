@@ -32,6 +32,77 @@ int sub_1403613f0(void* handle, int cue, int priority, int mode,
                                int unused, int flags);
 void sub_140361d00(void* handle, int fade_time);
 
+// GUESS: names. Helpers taking the object (as declared by the derived TUs),
+// accessors of two game-side globals and the UI callback.
+void sub_14066d890(OggyBase* self, int first, int second, int third);
+void sub_1402c77b0(Common::OggyBase* self);
+void sub_1402c77e0(Common::OggyBase* self);
+void sub_1402c7810(Common::OggyBase* self);
+void* sub_1402edf90();
+void* sub_1402ed5d0();
+void sub_14066ce70(void* context);
+
+void OggyBase::vf05() {
+    Common::OggyBase::vf05();
+    Battle::RequestCharacterFiles(&m_char_files);
+}
+
+int OggyBase::vf07() {
+    if (!Common::OggyBase::vf07()) {
+        return 0;
+    }
+    return Battle::AreCharacterFilesReady(&m_char_files);
+}
+
+void OggyBase::vf08(int first, int second, int third) {
+    if (second != -1) {
+        sub_14066d890(this, second, 0, 0);
+    }
+    Common::OggyBase::vf08(first, second, third);
+    if (m_ui40) {
+        m_ui40->interface->set_slot27(m_ui40, sub_1402edf90());
+        m_ui40->interface->set_slot28(m_ui40, sub_1402ed5d0());
+        m_ui40->interface->set_slot29(m_ui40, !m_flags1b4.bit5);
+        m_ui40->interface->set_callback(m_ui40, sub_14066ce70, this);
+        m_flags1b4.suspended = 0;
+    }
+}
+
+void OggyBase::vf09(float elapsed) {
+    if (!m_flags1b4.suspended) {
+        Common::OggyBase::vf09(elapsed);
+    }
+}
+
+void OggyBase::vf11(Eva::EmDrawContext* ctx) {
+    if (!m_flags1b4.suspended) {
+        Common::OggyBase::vf11(ctx);
+    }
+}
+
+void OggyBase::vf12() {
+    m_flags1b4.suspended = 1;
+    sub_1402c77e0(this);
+    sub_1402c77b0(this);
+    sub_1402c7810(this);
+}
+
+void OggyBase::vf13() {
+    m_flags1b4.suspended = 1;
+}
+
+void OggyBase::vf14(const OggyEventPrefix* event) {
+    if (event->value_count >= 1 && event->value_type == 4) {
+        m_flags1b4.bit1 = 1;
+        m_flags1b4.bit2 = 1;
+    }
+}
+
+void OggyBase::vf15() {
+    m_flags1b4.bit1 = 1;
+    m_flags1b4.bit2 = 0;
+}
+
 // Both default event hooks fold into the existing shared empty function.
 void OggyBase::vf16(const OggyEventPrefix*) {}
 void OggyBase::vf17(const OggyEventPrefix*) {}

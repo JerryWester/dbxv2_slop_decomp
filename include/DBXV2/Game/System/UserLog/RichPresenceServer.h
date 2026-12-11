@@ -6,6 +6,11 @@
 
 namespace XG {
 namespace Game {
+namespace Common {
+namespace Message {
+struct MsgData;
+}
+}
 namespace System {
 namespace UserLog {
 
@@ -23,10 +28,16 @@ public:
         Battle::ReleaseCharacterFiles(&m_file_table);
     }
 
+    virtual void OnLog(const Record& record);
+
     static void Create();
     static void Destroy();
 
 private:
+    void LoadMessages(const Common::Message::MsgData* msg);
+    void SetLevelPresence(unsigned int level);
+    void SetPresence(int id);
+
     Battle::CharacterFileTable m_file_table;  // +0xb8..+0xd7
     int m_unkd8;                              // +0xd8
     std::vector<std::string> m_messages;      // +0xe0..+0xf7
