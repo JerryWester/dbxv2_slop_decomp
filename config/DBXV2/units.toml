@@ -628,7 +628,7 @@ functions = [
 
 [[unit]]
 name = "Game/Menu/ArtBookBg"
-complete = false
+complete = true
 functions = ["0x1404c1f60", "0x1404c2010", "0x1404c20b0"]
 
 [[unit]]

@@ -134,7 +134,9 @@ public:
     virtual void vf05();
     virtual int vf06();
     virtual int vf07();
-    virtual void vf08(int first, int second, int third);
+    // second/third are unsigned (-1 = none): with int parameters, callers that
+    // also run an inline strlen share the 64-bit -1 constant (#709, #714).
+    virtual void vf08(int first, unsigned int second, unsigned int third);
     virtual void vf09(float elapsed);
     virtual void vf10();
     virtual void vf11(Eva::EmDrawContext* ctx);
@@ -193,7 +195,7 @@ public:
     ~OggyBase() override;
     void vf05() override;
     int vf07() override;
-    void vf08(int first, int second, int third) override;
+    void vf08(int first, unsigned int second, unsigned int third) override;
     void vf09(float elapsed) override;
     void vf11(Eva::EmDrawContext* ctx) override;
     virtual void vf12();

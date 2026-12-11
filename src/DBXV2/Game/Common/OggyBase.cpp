@@ -175,7 +175,7 @@ int OggyBase::vf07() {
     return Battle::AreCharacterFilesReady(&m_files20);
 }
 
-void OggyBase::vf08(int first, int second, int third) {
+void OggyBase::vf08(int first, unsigned int second, unsigned int third) {
     if (m_ui40) {
         return;
     }

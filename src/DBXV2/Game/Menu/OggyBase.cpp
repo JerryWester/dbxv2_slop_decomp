@@ -54,7 +54,7 @@ int OggyBase::vf07() {
     return Battle::AreCharacterFilesReady(&m_char_files);
 }
 
-void OggyBase::vf08(int first, int second, int third) {
+void OggyBase::vf08(int first, unsigned int second, unsigned int third) {
     if (second != -1) {
         sub_14066d890(this, second, 0, 0);
     }

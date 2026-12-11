@@ -14069,7 +14069,7 @@
 0x1402c754c 0x8 frag_1402c754c kind=frag
 0x1402c7560 0x6d sub_1402c7560 kind=func
 0x1402c75d0 0x5e sub_1402c75d0 kind=func
-0x1402c7630 0x21 ?vf08@OggyBase@Common@Game@XG@@UEAAXHHH@Z kind=func  # #556 vtable slot 8
+0x1402c7630 0x21 ?vf08@OggyBase@Common@Game@XG@@UEAAXHII@Z kind=func  # #556 vtable slot 8
 0x1402c7651 0x10 frag_1402c7651 kind=frag
 0x1402c7661 0x21 frag_1402c7661 kind=frag
 0x1402c7682 0x6a frag_1402c7682 kind=frag
@@ -29517,7 +29517,7 @@
 0x14066cf90 0x14 ?vf14@OggyBase@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=leaf   # inferred ABI/table binding; #403
 0x14066cfb0 0x8 ?vf13@OggyBase@Menu@Game@XG@@UEAAXXZ kind=leaf   # inferred ABI/table binding; #403
 0x14066cfc0 0x54 ?vf16@OggyBaseSe@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=func   # inferred ABI/table binding; #403
-0x14066d020 0xc7 ?vf08@OggyBase@Menu@Game@XG@@UEAAXHHH@Z kind=func   # inferred ABI/table binding; #403
+0x14066d020 0xc7 ?vf08@OggyBase@Menu@Game@XG@@UEAAXHII@Z kind=func   # inferred ABI/table binding; #403
 0x14066d0f0 0xe ?vf11@OggyBase@Menu@Game@XG@@UEAAXPEAVEmDrawContext@Eva@4@@Z kind=leaf   # inferred ABI/table binding; #403
 0x14066d100 0x2a ?vf12@OggyBase@Menu@Game@XG@@UEAAXXZ kind=func   # inferred ABI/table binding; #403
 0x14066d130 0x8 sub_14066d130 kind=leaf
