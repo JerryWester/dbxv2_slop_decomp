@@ -2070,7 +2070,7 @@
 0x180066e30 0x3b5 ??0PortraitManager@Common@Game@XG@@QEAA@XZ kind=func  # exact
 0x1800671f0 0xfd ??0PortraitRenderingSetupParam@Common@Game@XG@@QEAA@XZ kind=leaf
 0x1800672f0 0x51 ??1PortraitManager@Common@Game@XG@@UEAA@XZ kind=func  # exact
-0x180067360 0xc4 ??_GPortraitManager@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
+0x180067360 0xc4 ??_EPortraitManager@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x180067430 0x31 ??_GPortraitManagerLayoutFixer@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x180067470 0x25 ?ClearPortraitRendering@PortraitManager@Common@Game@XG@@QEAAXI@Z kind=func  # exact
 0x180067495 0xbe frag_180067495 kind=frag

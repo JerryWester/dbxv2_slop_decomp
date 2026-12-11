@@ -114,9 +114,6 @@ PortraitManager::PortraitManager() : m_initialized(0), m_render_lock(0xffffffff)
 PortraitRenderingSetupParam::PortraitRenderingSetupParam()
     : unk00(0),
       unk04(0),
-      unk10(0.0f, 0.0f, 0.0f, 0.0f),
-      unk20(0.0f, 0.0f, 0.0f, 0.0f),
-      unk30(0.0f, 0.0f, 0.0f, 0.0f),
       type(0),
       edge_unk(0.0f),
       edge_r(0.0f),
@@ -136,11 +133,24 @@ PortraitRenderingSetupParam::PortraitRenderingSetupParam()
       set_light(nullptr),
       get_light_user(nullptr),
       get_light(nullptr) {
-    view = EmMathConst::mIdentity;
-    view_target = EmMathConst::mIdentity;
+    unk10.Set(0.0f, 0.0f, 0.0f, 0.0f);
+    unk20.Set(0.0f, 0.0f, 0.0f, 0.0f);
+    unk30.Set(0.0f, 0.0f, 0.0f, 0.0f);
+    // Retail reloads the imported identity for each matrix and copies it by row.
+    const EmMatrix& identity = EmMathConst::mIdentity;
+    view.Row(0) = identity.Row(0);
+    view.Row(1) = identity.Row(1);
+    view.Row(2) = identity.Row(2);
+    view.Row(3) = identity.Row(3);
+    const EmMatrix& identity2 = EmMathConst::mIdentity;
+    view_target.Row(0) = identity2.Row(0);
+    view_target.Row(1) = identity2.Row(1);
+    view_target.Row(2) = identity2.Row(2);
+    view_target.Row(3) = identity2.Row(3);
 }
 
-PortraitManager::~PortraitManager() {}
+// Inline: the vector deleting destructor (0x180067360) expands this body.
+inline PortraitManager::~PortraitManager() {}
 
 void PortraitManager::ClearPortraitRendering(unsigned int id) {
     PortraitUnit* unit = findPortraitUnit(*this, id);
@@ -242,13 +252,13 @@ void PortraitManager::MakePortraitCanvasDesc(std::vector<std::pair<int, EmCanvas
         const PortraitCanvasDesc::Entry& entry = desc.entries[i];
         for (unsigned int j = 0; j < entry.num; ++j) {
             EmCanvasDesc canvas;
-            canvas.usage = (EmCanvasUsageId)0;
-            canvas.format = (EmCanvasFormatId)0;
             canvas.size_mode = entry.size_mode;
             canvas.width = entry.width;
             canvas.height = entry.height;
             canvas.sample_type = (EmMultiSampleType)0;
             canvas.sample_quality = 0;
+            canvas.usage = (EmCanvasUsageId)0;
+            canvas.format = (EmCanvasFormatId)0;
             descs.push_back(std::make_pair(desc.base_id + n, canvas));
             ++n;
         }
@@ -709,8 +719,8 @@ int PortraitManager::renderUnionTextureForPortrait(EmDrawContext* context, Portr
 void PortraitManager::setupPortraitUnitCanvas(const PortraitTypeParams& params, unsigned int type) {
     unsigned int num = params.unit_num;
     if (!num) return;
+    if (!params.canvases) return;
     const std::vector<unsigned int>* canvases = params.canvases;
-    if (!canvases) return;
     if (num > canvases->size() * params.division_x * params.division_y) return;
     unsigned int per_canvas = params.division_x * params.division_y;
     TypeState state = m_types[type];
