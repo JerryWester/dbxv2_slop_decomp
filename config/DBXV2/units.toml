@@ -505,3 +505,8 @@ functions = ["0x1405806d0", "0x140580a10"]
 name = "Game/Menu/Result"
 complete = true
 functions = ["0x1405c8fc0", "0x1405c9510", "0x1405c8f80"]
+
+[[unit]]
+name = "Game/Menu/MenuOptionHud"
+complete = true
+functions = ["0x14066ff90", "0x140670280"]
