@@ -477,8 +477,8 @@ functions = ["0x1401b3010", "0x1401b3b00", "0x1401b4090", "0x1401b6f80"]
 
 [[unit]]
 name = "Game/Battle/NeQuestCast"
-complete = true
-functions = ["0x140209410", "0x1402099c0"]
+complete = false
+functions = ["0x140208de0", "0x140209410", "0x1402099c0", "0x14020a810", "0x14020ac70"]
 
 [[unit]]
 name = "Game/MatchingLobby/CMain"

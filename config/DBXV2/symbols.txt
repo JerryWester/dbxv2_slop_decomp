@@ -9705,7 +9705,7 @@
 0x140208840 0x2a4 sub_140208840 kind=func
 0x140208af0 0x266 sub_140208af0 kind=func
 0x140208d60 0x7e sub_140208d60 kind=leaf
-0x140208de0 0x374 XG::Game::Battle::NeQuestCast::NeQuestCast_ctor_or_dtor_1 kind=func  # guess
+0x140208de0 0x374 ??0NeQuestCast@Battle@Game@XG@@QEAA@XZ kind=func  # medium
 0x140209180 0x80 sub_140209180 kind=func
 0x140209200 0x7d sub_140209200 kind=func
 0x140209280 0x81 sub_140209280 kind=func
@@ -9718,8 +9718,8 @@
 0x140209a10 0x27 sub_140209a10 kind=func
 0x140209a50 0xc70 sub_140209a50 kind=func
 0x14020a6c0 0x142 sub_14020a6c0 kind=func
-0x14020a810 0x459 XG::Game::Battle::NeQuestCast::vf01 kind=func  # guess
-0x14020ac70 0x80d XG::Game::Battle::NeQuestCast::vf04 kind=func  # guess
+0x14020a810 0x459 ?vf01@NeQuestCast@Battle@Game@XG@@UEAAXXZ kind=func  # medium
+0x14020ac70 0x80d ?vf04@NeQuestCast@Battle@Game@XG@@UEAAXXZ kind=func  # medium
 0x14020b480 0x46 sub_14020b480 kind=func
 0x14020b4d0 0x43 sub_14020b4d0 kind=func
 0x14020b520 0x43 sub_14020b520 kind=func
