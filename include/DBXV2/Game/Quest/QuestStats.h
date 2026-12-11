@@ -1,5 +1,6 @@
 #pragma once
 #include <array>
+#include <cstring>
 #include <vector>
 #include "XG/Monitor.h"
 #include "XG/Singleton.h"
@@ -21,10 +22,28 @@ struct QuestStatsElemB4 {
 };
 
 struct QuestStatsSlot0C {
-    QuestStatsSlot0C() : a(0), b(0), c(0) {}
     int a;
     int b;
     int c;
+};
+
+// GUESS: the slots at +0x9c are cleared word by word by their own
+// constructor. Retail keeps a rolled loop (8 qword stores per iteration,
+// two iterations plus five). Only a counted loop over the 42 words inside
+// a separate constructor reproduces it: element constructors, value
+// initialization (memset call) and loops in the table constructor all
+// differ.
+struct QuestStatsSlotArray {
+    QuestStatsSlotArray() {
+        for (int i = 0; i < 42; ++i) m_words[i] = 0;
+    }
+    QuestStatsSlot0C* begin() { return m_slots; }
+    QuestStatsSlot0C* end() { return m_slots + 14; }
+
+    union {
+        QuestStatsSlot0C m_slots[14];
+        int m_words[42];
+    };
 };
 
 // GUESS: slot table at QuestStats+0x90; the constructor clears the slots
@@ -48,7 +67,7 @@ struct QuestStatsSlotTable {
     int m_unk90;                             // +0x90
     int m_unk94;                             // +0x94
     int m_unk98;                             // +0x98
-    std::array<QuestStatsSlot0C, 14> m_slots;  // +0x9c..+0x143
+    QuestStatsSlotArray m_slots;             // +0x9c..+0x143
 };
 
 // GUESS: record block at QuestStats+0x144; the constructor sets the
@@ -56,93 +75,17 @@ struct QuestStatsSlotTable {
 struct QuestStatsRecord {
     QuestStatsRecord() : m_unk1a4(-1), m_unk1e4(0), m_unk1e8(0) { Reset(); }
     void Reset() {
-        m_unk144[0] = 0;
-        m_unk144[1] = 0;
-        m_unk144[2] = 0;
-        m_unk144[3] = 0;
-        m_unk144[4] = 0;
-        m_unk144[5] = 0;
-        m_unk144[6] = 0;
-        m_unk144[7] = 0;
-        m_unk144[8] = 0;
-        m_unk144[9] = 0;
-        m_unk144[10] = 0;
-        m_unk144[11] = 0;
-        m_unk144[12] = 0;
-        m_unk144[13] = 0;
-        m_unk144[14] = 0;
+        for (int i = 0; i < 15; ++i) m_unk144[i] = 0;
         m_unk180 = 0;
-        m_unk184[0] = 0;
-        m_unk184[1] = 0;
-        m_unk184[2] = 0;
-        m_unk184[3] = 0;
-        m_unk184[4] = 0;
-        m_unk184[5] = 0;
-        m_unk184[6] = 0;
-        m_unk184[7] = 0;
+        for (int i = 0; i < 8; ++i) m_unk184[i] = 0;
         m_unk1a4 = -1;
-        m_unk1a8[0] = 0;
-        m_unk1a8[1] = 0;
-        m_unk1a8[2] = 0;
-        m_unk1a8[3] = 0;
-        m_unk1a8[4] = 0;
-        m_unk1a8[5] = 0;
-        m_unk1a8[6] = 0;
-        m_unk1a8[7] = 0;
-        m_unk1a8[8] = 0;
-        m_unk1a8[9] = 0;
-        m_unk1a8[10] = 0;
-        m_unk1a8[11] = 0;
-        m_unk1a8[12] = 0;
-        m_unk1a8[13] = 0;
-        m_unk1a8[14] = 0;
+        for (int i = 0; i < 15; ++i) m_unk1a8[i] = 0;
         m_unk1e8 = 0;
-        m_unk1ec[0] = 0;
-        m_unk1ec[1] = 0;
-        m_unk1ec[2] = 0;
-        m_unk1ec[3] = 0;
-        m_unk1ec[4] = 0;
-        m_unk1ec[5] = 0;
-        m_unk1ec[6] = 0;
-        m_unk1ec[7] = 0;
-        m_unk1ec[8] = 0;
-        m_unk1ec[9] = 0;
-        m_unk1ec[10] = 0;
-        m_unk1ec[11] = 0;
-        m_unk1ec[12] = 0;
-        m_unk1ec[13] = 0;
-        m_unk1ec[14] = 0;
-        m_unk1ec[15] = 0;
-        m_unk1ec[16] = 0;
-        m_unk1ec[17] = 0;
-        m_unk1ec[18] = 0;
-        m_unk1ec[19] = 0;
-        m_unk1ec[20] = 0;
+        for (int i = 0; i < 21; ++i) m_unk1ec[i] = 0;
         m_unk240 = 0;
-        m_unk244 = 0;
-        m_unk246 = 0;
-        m_unk248[0] = 0;
-        m_unk248[1] = 0;
-        m_unk248[2] = 0;
-        m_unk248[3] = 0;
-        m_unk248[4] = 0;
-        m_unk248[5] = 0;
-        m_unk248[6] = 0;
-        m_unk248[7] = 0;
-        m_unk248[8] = 0;
-        m_unk248[9] = 0;
-        m_unk248[10] = 0;
-        m_unk248[11] = 0;
-        m_unk248[12] = 0;
-        m_unk248[13] = 0;
-        m_unk248[14] = 0;
-        m_unk248[15] = 0;
-        m_unk248[16] = 0;
-        m_unk248[17] = 0;
-        m_unk248[18] = 0;
-        m_unk248[19] = 0;
-        m_unk298 = 0;
-        m_unk29a = 0;
+        for (int i = 0; i < 3; ++i) m_unk244[i] = 0;
+        for (int i = 0; i < 20; ++i) m_unk248[i] = 0;
+        for (int i = 0; i < 3; ++i) m_unk298[i] = 0;
     }
 
     int m_unk144[15];  // +0x144
@@ -155,12 +98,10 @@ struct QuestStatsRecord {
     int m_unk1e8;      // +0x1e8
     int m_unk1ec[21];  // +0x1ec
     int m_unk240;      // +0x240
-    short m_unk244;    // +0x244
-    char m_unk246;     // +0x246
+    char m_unk244[3];  // +0x244 (cleared as word+byte immediates)
     char m_pad247;     // +0x247
     int m_unk248[20];  // +0x248
-    short m_unk298;    // +0x298
-    char m_unk29a;     // +0x29a
+    char m_unk298[3];  // +0x298
     char m_pad29b;     // +0x29b
 };
 
