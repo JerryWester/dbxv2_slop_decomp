@@ -4203,3 +4203,19 @@ behavior = "Unregisters PresentListener2 from g_present_mgr_d110+0x72f0 under lo
 elapsed_hours = 0.03
 iterations = 1
 discoveries = ["Claim #486 (1 compile): 2/2 exact on attempt 1 (833/833 bytes, 47/47 relocations verified at exact offsets, types, and targets)."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Menu/EditChara"
+band = 3
+reason = "Issue #488: DBXV2 prospective exploration rank 1166 (band 3, effort 17.87, low confidence). Both listed destructor functions match 100% exact (2/2, 861/861 bytes, 36/36 relocations verified) on attempt 1."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Reviewed 0x1404f79f0 (~EditChara, 801B) and 0x1404f7d30 (??_GEditChara, 60B). Inherits OggyBaseSe (+0x00..+0x1f0). Derived members: two 0x20B sub-objects at +0x208 and +0x308 (sub_140041a50), 9-element 0x20B string array at +0x328 (sub_140049330), three 0x18B arrays at +0x458 (10 elems), +0x548 (7 elems), and +0x5f0 (8 elems) (sub_14004cc40), 9 polymorphic pointers at +0x6b8..+0x6f0 and +0xb70, sound handle at +0x708, owned EditCharaSub718* at +0x718 (5 string arrays 69+6+8+3+12 plus 6 sub-objects at +0xc40..+0xce0), and owned Battle::CharacterFileTable* at +0xb78."
+scope_functions = ["0x1404f79f0", "0x1404f7d30"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions exact (861/861 bytes, 36/36 relocations verified). Full constructor, virtual methods, and exact types of the polymorphic sub-objects remain outside this TU's scope."
+behavior = "Deletes and nulls polymorphic pointers +0x6b8..+0x6e8, owned EditCharaSub718 (+0x718), polymorphic pointers +0x6f0/+0xb70, and owned CharacterFileTable (+0xb78); calls Func66DBD0() and Func4FDED0(); releases and nulls sound handle m_snd708 (+0x708) via sub_140363bf0; destroys all embedded arrays and sub-objects in reverse order; and tail-calls ~OggyBaseSe."
+elapsed_hours = 0.03
+iterations = 1
+discoveries = ["Claim #488 (1 compile): 2/2 exact on attempt 1 (861/861 bytes, 36/36 relocations verified at exact offsets, types, and targets)."]
