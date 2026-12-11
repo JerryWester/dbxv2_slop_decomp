@@ -398,8 +398,8 @@ functions = ["0x14057d910", "0x14057da40", "0x14057dbe0", "0x14057dc20", "0x1405
 
 [[unit]]
 name = "Game/Event/TtlRoomControl"
-complete = true
-functions = ["0x1408d9310", "0x1408d95d0"]
+complete = false
+functions = ["0x1408d8c10", "0x1408d8d00", "0x1408d9310", "0x1408d9580", "0x1408d95d0"]
 
 [[unit]]
 name = "Game/MatchingLobby/CMap"

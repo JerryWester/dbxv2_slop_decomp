@@ -1,5 +1,5 @@
 #include "Game/Menu/RoomControl.h"
-#include "Job/Functor.h"
+#include "Game/Menu/MenuListenerJob.h"
 #include <cstring>
 
 // The slot array uses the shared out-of-line string constructor and destructor.
@@ -10,16 +10,6 @@ extern template basic_string<wchar_t>::~basic_string();
 namespace XG {
 namespace Game {
 namespace Menu {
-
-template <class T>
-Job::HandlePrefix* MenuListenerList::AddJob(Job::QueuePrefix* queue, T* owner,
-                                            void (T::*callback)(Job::HandlePrefix*), void* arg) {
-    typename Job::Functor<T>::Callback local = callback;
-    Job::IFunctor* functor = XG_NEW Job::Functor<T>(owner, local);
-    Job::HandlePrefix* job = queue->Submit(functor, arg);
-    if (job) m_list.push_back(job);
-    return job;
-}
 
 RoomControl::RoomControl() {
     m_ptrs6a8[0] = nullptr;

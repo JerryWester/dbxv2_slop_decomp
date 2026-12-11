@@ -42440,8 +42440,8 @@
 0x1408d8b70 0x22 sub_1408d8b70 kind=func
 0x1408d8b92 0x25 frag_1408d8b92 kind=frag
 0x1408d8bb7 0x4c frag_1408d8bb7 kind=frag
-0x1408d8c10 0xee XG::Job::Functor<class_XG::Game::Event::TtlRoomControl>::TtlRoomControl>_ctor_or_dtor_1 kind=func  # guess
-0x1408d8d00 0x5fa XG::Game::Event::TtlRoomControl::TtlRoomControl_ctor_or_dtor_1 kind=func  # guess
+0x1408d8c10 0xee ??$AddJob@VTtlRoomControl@Event@Game@XG@@@MenuListenerList@Menu@Game@XG@@QEAAPEAUHandlePrefix@Job@3@PEAUQueuePrefix@53@PEAVTtlRoomControl@Event@23@P87823@EAAXPEAU453@@ZPEAX@Z kind=func
+0x1408d8d00 0x5fa ??0TtlRoomControl@Event@Game@XG@@QEAA@XZ kind=func
 0x1408d9310 0x22d ??1TtlRoomControl@Event@Game@XG@@UEAA@XZ kind=func  # medium
 0x1408d9540 0x3c sub_1408d9540 kind=func
 0x1408d9580 0x46 ??_G?$Single@VTtlRoomControl@Event@Game@XG@@@Procedure@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
