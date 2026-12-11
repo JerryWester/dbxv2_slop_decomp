@@ -7,6 +7,47 @@ namespace XG {
 namespace Game {
 namespace Common {
 
+void sub_1402de6d0(FileRequest* request, FileRequest* target) {
+    while (target->delegate)
+        target = target->delegate;
+    std::memset(request->pathBuffer, 0, sizeof(request->pathBuffer));
+    request->path = request->pathBuffer;
+    request->data = nullptr;
+    request->size = 0;
+    target->unknown124 += request->unknown124;
+    request->unknown124 = 0;
+    request->delegate = target;
+    request->unknown130 = 0;
+    request->unknown138 = 0;
+    request->result = 0;
+}
+
+void sub_1402deaa0(FileRequest* request) {
+    if (request->delegate) {
+        sub_1402deaa0(request->delegate);
+    } else if (request->unknown124 > 1) {
+        --request->unknown124;
+        return;
+    }
+    request->pathBuffer[0] = '\0';
+    request->path = request->pathBuffer;
+    request->unknown110 = 0;
+    request->priority = 0;
+    if (request->data) {
+        ReleaseRequestData(request->data);
+        request->data = nullptr;
+    }
+    request->size = 0;
+    request->unknown124 = 0;
+    request->delegate = nullptr;
+    request->unknown130 = 0;
+    request->unknown138 = 0;
+    request->result = 0;
+    request->active = 0;
+    request->unknown148 = 0;
+    request->unknown150 = 0;
+}
+
 static_assert(sizeof(FileRequest) == 0x168, "FileRequest size");
 static_assert(offsetof(FileRequest, data) == 0x118, "FileRequest data offset");
 static_assert(offsetof(FileRequest, delegate) == 0x128, "FileRequest delegate offset");

@@ -34,8 +34,8 @@ public:
     unsigned int priority;
     const void* data;
     unsigned int size;
-    unsigned int unknown124;
-    const IFileHandle* delegate;
+    unsigned int unknown124;  // Root reference count; transferred when delegating.
+    FileRequest* delegate;
     unsigned __int64 unknown130;
     unsigned __int64 unknown138;
     int result;
@@ -45,6 +45,11 @@ public:
     FileRequest* next;
     FileRequest* previous;
 };
+
+// Observed receiver ABIs; the original names and member/free-function scope
+// are unknown. These operations require an acyclic delegate chain.
+void sub_1402de6d0(FileRequest* request, FileRequest* target);
+void sub_1402deaa0(FileRequest* request);
 
 }  // namespace Common
 }  // namespace Game
