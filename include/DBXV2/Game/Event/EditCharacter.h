@@ -53,6 +53,8 @@ private:
     void StateIdle() {}                  // folds into the shared empty stub 0x14001f580
     void StateStart();                   // sub_14039a450
     void StateNetwork();                 // sub_14039aa20
+    void StateMenu();      // GUESS name; PMF target0x140398cf0, body unrecovered
+    void StateMenuNext();  // GUESS name; PMF target0x1403995f0, body unrecovered
     void SetMenu(int menu, int arg);     // sub_140398330
 
     EditCharaOwnedObj* m_unk38;            // +0x38

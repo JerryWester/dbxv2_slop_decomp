@@ -1,5 +1,6 @@
 #include "Game/Event/EditCharacter.h"
 #include "XG/Heap.h"
+#include "Game/Lobby/CharaPet.h"
 #include "Game/Common/FrameTiming.h"
 #include "Game/System/UserLog.h"
 
@@ -160,6 +161,18 @@ void EditCharacter::Finish() {
         sub_140828650(0);
         sub_14007d6e0(sub_140828270(), 0);
     }
+}
+
+// GUESS: controller hook name is unknown; retain the observed call ABI.
+extern "C" void sub_14046e4b0(Lobby::CLobbyNetControl* controller);
+
+void EditCharacter::SetMenu(int menu, int arg) {
+    m_menu = menu;
+    m_menu_arg = arg;
+    g_141568310->GetSub()->Reset(0);
+    m_next_state = &EditCharacter::StateMenuNext;
+    m_state = &EditCharacter::StateMenu;
+    sub_14046e4b0(Lobby::CLobbyNetControl::GetInstance());
 }
 
 void EditCharacter::OnSelect(int index) {
