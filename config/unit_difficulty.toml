@@ -10,6 +10,7 @@ module = "xgcore"
 name = "Afx/Framework"
 band = 2
 reason = "Issue #502: extension queue_rank 3 (band 2, effort 10.47, medium confidence), chosen after non-generated prospective work was exhausted (AGENTS.md priority 2). Rank 2 (FileRequest) was skipped because its ??_E lies outside that TU's range and needs a polymorphic redeclaration. The exported IFramework ctor and dtor match 100% exact with v140; ??_E carries the documented xgcore LTCG HeapManager this-drop."
+blockers = ["GetInstance extension0x1800c9950 belongs to the concrete framework singleton boundary, not the8-byte interface. #502/#621 identify ctor0x1800c99c0, cleanup0x180109580 and storage0x1805fc380. Determine concrete class/RTTI, object extent and lifetime ownership under a separate provider-scope claim before adding it; do not fake storage or manually reproduce CRT guard internals."]
 scope_reviewed = true
 layout_known = true
 scope_notes = "Added the exported IFramework ctor 0x180096950 (14B), dtor 0x180096740 (11B) and vector-deleting destructor 0x180096960 (123B), all inside Framework.cpp's address range (0x180096740-0x180096940). Renamed 0x180096960 from ??_G to ??_E because it has the ??_M array branch with element size 8. Excluded the ranker's IFramework::GetInstance 0x1800c9950: it is a thread-safe local static of a concrete framework object (ctor sub_1800c99c0, atexit sub_180109580, storage 0x1805fc380) in another TU. The interface has only a vptr."
@@ -19,7 +20,7 @@ recovery_notes = "18/19 listed functions exact; the added ctor and dtor are exac
 behavior = "Exported lifetime of the abstract application framework interface: vtable install/restore and array-aware deletion through the xgcore heap."
 elapsed_hours = 0.15
 iterations = 3
-discoveries = ["Claim #502: xgcore ??_E functions free through XG/Heap.h global delete (g_heap.Free). Without that include they call CRT ??3 instead (64.71% here); with it, only the LTCG-dropped lea rcx,g_heap differs.", "Elapsed is claim-to-verification wall time, not active labor."]
+discoveries = ["Claim #502: xgcore ??_E functions free through XG/Heap.h global delete (g_heap.Free). Without that include they call CRT ??3 instead (64.71% here); with it, only the LTCG-dropped lea rcx,g_heap differs.", "Elapsed is claim-to-verification wall time, not active labor.", "Claim #621 extension triage: target111-byte GetInstance returns address of thread-safe concrete static, calls ctor0x1800c99c0 and registers cleanup0x180109580. Existing #502 scope notes already exclude this ownership. No source/manifest/shared-header changes or compiler probes; preserved baseline19 owner bodies and3724 prior matches. Added explicit blocker to prevent repeated automatic interface-extension selection; historical #502 elapsed_hours0.15/iterations3 remain unchanged. #621 triage wall time is recorded on its claim, not substituted for prior implementation measurements."]
 
 [[unit]]
 module = "xgcore"
