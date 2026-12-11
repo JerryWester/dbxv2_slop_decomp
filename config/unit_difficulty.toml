@@ -5254,7 +5254,7 @@ recovery_notes = "5/5 listed functions exact. Every relocation was checked one-t
 behavior = "Logout/disconnect confirmation popup. The constructor builds a Menu::OggyBase(0, 0) with no movie files, stores the message type, loads data/msg/logout_text and starts. vf09 does nothing while suspended; once ready it creates a CmnDialog and opens it with the type's mode and resolved key text. While the dialog is open it updates it; when it finishes it records the dialog's OK result in input mask 4 and sets mask 1. vf11 draws only the dialog. CallQuitMenu forwards the movie's CallQuitMenu to the dialog. The destructor deletes the dialog."
 elapsed_hours = 0.4
 iterations = 3
-discoveries = ["Claim #739: the symbol sub_14057f740 (0x34) actually covered two functions: CallQuitMenu (0x11) and the slot-11 vf11 at 0x14057f760; symbols.txt is split accordingly.", "The destructor must be header-inline so ??_G inlines it (as in CmnMenuFade). vf09 needs the resolved text in a local before CmnDialog::Open; passing the call directly as an argument reorders the mode-table load (rax vs rcx index)."]
+discoveries = ["Claim #739: the symbol sub_14057f740 (0x34) actually covered two functions: CallQuitMenu (0x11) and the slot-11 vf11 at 0x14057f760; symbols.txt is split accordingly. PrivateSpaceDialog (#742) has an identical slot-11 body that ICF folded into this copy; it lies inside LogoutDialog's contiguous block (between CallQuitMenu and vf09), so it is assigned here.", "The destructor must be header-inline so ??_G inlines it (as in CmnMenuFade). vf09 needs the resolved text in a local before CmnDialog::Open; passing the call directly as an argument reorders the mode-table load (rax vs rcx index)."]
 
 [[unit]]
 module = "DBXV2"
