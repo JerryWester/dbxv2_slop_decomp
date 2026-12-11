@@ -163,6 +163,14 @@ EmMeshGroup::~EmMeshGroup() {
     }
 }
 
+const EMG_BOUNDING* EmMeshGroup::GetBounding() const {
+    return reinterpret_cast<const EMG_BOUNDING*>(m_shared->info);
+}
+
+const EMG_MESH** EmMeshGroup::GetMeshList() const { return m_shared->m_meshes; }
+
+const EMG_MESH* EmMeshGroup::GetMesh(int index) const { return m_shared->GetMesh(index); }
+
 void EmMeshGroup::AssignMaterial(EmMaterialContainer* container) {
     unsigned int format = m_shared->m_header->vertex_format;
     for (int i = 0; i < m_mesh_count; ++i) {

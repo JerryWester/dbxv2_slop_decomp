@@ -53,6 +53,22 @@ deferred_reason = "Create differs by one register (rdx vs rcx). analyseSettingSt
 
 [[unit]]
 module = "xgcore"
+name = "Eva/EmMeshGroup"
+band = 4
+reason = "#530: extension with four exported accessors (GetBounding, implicit operator=, GetMeshList, GetMesh), all exact. The nine older functions keep their prior scores; band 4 reflects the unmatched DrawMesh/updateSamplers bodies."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#530 review: EmMeshGroup is {m_shared, m_material_indices, m_samplers, m_mesh_count, m_texture_count} (0x20). GetBounding returns m_shared->info (+0x08) viewed as EMG_BOUNDING; GetMeshList and GetMesh read m_shared->m_meshes (+0x10). operator= is the implicit trivial copy, which the dllexport class emits on its own; an out-of-line '= default' gives a member-wise copy instead of the target's two movups."
+scope_functions = ["0x1800322f0", "0x180032380", "0x180032420", "0x180032430", "0x1800325f0", "0x180032650", "0x180032790", "0x1800328c0", "0x180033100", "0x180033320", "0x1800335f0", "0x18003c370", "0x180099790", "0x1800997b0", "0x1800997c0"]
+class_recovery = "partial"
+recovery_notes = "#530: 6/15 listed functions exact (+4 accessors, 43 bytes). Layout and the public accessors are recovered; ctor/dtor/CalcHeapSize/AssignMaterial/Draw/DrawMesh/SetTexture/updateSamplers/checkAndKeepSamplersUpToDate keep earlier differences that were not reattempted here."
+behavior = "Accessors expose the shared mesh-group data: bounds, mesh list and indexed mesh."
+iterations = 2
+discoveries = ["Exported implicit special members of dllexport classes need only the manifest entry, not a declaration; declaring operator= out of line changes its codegen."]
+deferred_reason = "The pre-existing unmatched members were out of scope for this accessor extension and were not reattempted."
+
+[[unit]]
+module = "xgcore"
 name = "XG/FixedSizeAllocator"
 band = 5
 reason = "Issue #173: all three unmatched functions differ only by a heap-instance load omitted by retail LTCG; standalone /c cannot eliminate this unused receiver with the current shared heap declaration."

@@ -153,6 +153,10 @@ public:
 
     explicit EmMeshGroup(const EmMeshGroupShared* shared);
     ~EmMeshGroup();
+    // The group's bounds; EMO_MESH_GROUP_INFO is read through the culling view.
+    const EMG_BOUNDING* GetBounding() const;
+    const EMG_MESH** GetMeshList() const;
+    const EMG_MESH* GetMesh(int index) const;
     static unsigned __int64 CalcHeapSize(const EmMeshGroupShared* shared);
     void AssignMaterial(EmMaterialContainer* container);
     void Draw(EmDrawContext* context, const EmObjectCompiledPair* pair);
