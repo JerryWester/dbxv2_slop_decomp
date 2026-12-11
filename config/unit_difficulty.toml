@@ -405,6 +405,23 @@ deferred_reason = "All four #519 functions differ only by the documented XG::Hea
 
 [[unit]]
 module = "render_pass_x64"
+name = "Game/Common/MainFrameCapture"
+band = 3
+reason = "#576: untouched ready queue rank 1, band 3, effort 17.09, medium confidence. Seven of ten listed functions match (231 bytes); recovered previously missing MakeTask (699 target bytes) with texture/sampler task ownership. Remaining initialization and cleanup contracts require evidence."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#576 reviewed all ten listed functions. Nonpolymorphic 16-byte owner: CanvasInfo pointer at 0, uint capacity at 8, uint count at 12; 12-byte entries hold handle/capture/exist. MakeTask registers RenderMainFrameCapture and literal Main Frame Capture, arg 0x6850000, priority 0x3d, task flag 1; reads canvas index with clamp address modes 3, linear filters 2 and mip filter 1, creates samplers and stores this at State+0x320. TextureDesc default initialization is inline, not an unidentified external constructor: two zero header words, count zero and eight default Entry objects."
+scope_functions = ["0x1800178a0", "0x1800178f0", "0x180017930", "0x180017a30", "0x180017a50", "0x180017a60", "0x180017a80", "0x180017d40", "0x180017d60", "0x180017ef0"]
+class_recovery = "partial"
+recovery_notes = "#576: 7/10 exact, 231/1575 bytes. Missing MakeTask behavior is now implemented; full rendering/parameter and allocation exception contracts remain partial. Complete flag stays unset."
+behavior = "Owns and grows capture-canvas entries, marks capture requests, registers the capture render task with texture/sampler state, draws requested targets and clears request flags."
+elapsed_hours = 0.1121
+iterations = 3
+discoveries = ["#576 attempt 1: missing MakeTask compiled to 401 bytes with external TextureDesc ctor; original inlines all eight default entries. Attempt 2 supplies the inferred inline ctor: MakeTask 716 vs 699 target bytes, scalar vs grouped constant initialization plus scheduling. Retained source-backed task behavior and shared inline initialization; no artificial SIMD constraints.", "#576 attempt 3: removing CanvasInfo throw() declarations makes AddCanvasInfo exact at 251 bytes but regresses the owning constructor from 69 to 74 bytes. Restored the declarations; do not trade away a prior match. Next evidence: distinguish constant-one allocation cleanup knowledge from variable-length allocation, reviewing allocator contracts and EH metadata before any further exception change.", "#576 callback remains 428 vs 394 bytes. Guessed PostParam float[4] induces a GS cookie absent from retail; original rectangle output stack slots also differ. Review the rectangle/parameter layout with its two PortraitManager callers under an owning claim before changing that shared contract.", "#576 regression audit retained all 3569 earlier instruction matches. ItemList destructor has identical normalized bytes and only upstream #572's two ItemListSub18-to-vector destructor symbol identities changed; unrelated upstream integration recorded separately. All seven MainFrameCapture prior bodies and relocations are unchanged."]
+deferred_reason = "#576 partial: MakeTask initialization constants/scheduling, AddCanvasInfo variable-array EH cleanup and RenderMainFrameCapture parameter layout remain unmatched. No compiler flags changed. Preserve supported partial source rather than manufacture exception or SIMD contracts."
+
+[[unit]]
+module = "render_pass_x64"
 name = "Game/Common/PortraitManager"
 band = 3
 reason = "Issue #511: exploration extension rank 5 (band 3, effort 8.17, medium confidence), stacked during main push cooldown. Added the 1 unassigned exported member IsInitialized() const (0x18001ff10, 4 bytes), which was already defined inline in PortraitManager.h and matches 100% exact (0 relocs) with v141."

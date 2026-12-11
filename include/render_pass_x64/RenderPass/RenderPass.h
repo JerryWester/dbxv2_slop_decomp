@@ -66,7 +66,8 @@ struct TextureDesc {
         unsigned int filter_mip;        // 0x18
     };
 
-    TextureDesc();                      // out of line in the DLL
+    // MakeTask (0x180017a80) initializes the eight entries inline.
+    TextureDesc() : unk00(0), unk04(0), num(0) {}
     void Add(const Entry& entry) { entries[num++] = entry; }
 
     int unk00;                          // 0x00

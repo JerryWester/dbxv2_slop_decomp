@@ -52,6 +52,25 @@ void MainFrameCapture::OnCapture(MainFrameCanvasTag tag) {
     }
 }
 
+void MainFrameCapture::MakeTask(unsigned int index) {
+    RenderPass::State* state = RenderPass::GetNextTaskState();
+    state->m_task.func = RenderMainFrameCapture;
+    state->m_task.name = "Main Frame Capture";
+    state->m_task.arg = 0x6850000;
+    state->m_task.priority = 0x3d;
+    state->m_task.unk18 = 1;
+    RenderPass::TextureDesc textures;
+    RenderPass::TextureDesc::Entry entry(index);
+    entry.address_u = 3;
+    entry.address_v = 3;
+    entry.filter_mip = 1;
+    textures.Add(entry);
+    state->m_flags |= 4;
+    state->m_textures = textures;
+    state->CreateSamplers();
+    state->m_main_frame_capture = this;
+}
+
 void MainFrameCapture::RenderMainFrameCapture(Eva::EmTask& task) {
     Eva::EmDrawContext* context = Eva::EmDraw::GetInstance()->GetContext(0);
     Eva::EmGeDeviceContext* gedc = context->GetGeDeviceContext();
