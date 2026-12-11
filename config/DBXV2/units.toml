@@ -302,7 +302,7 @@ functions = ["0x14075bda0", "0x14075c1e0"]
 [[unit]]
 name = "Game/Lobby/CEventControl"
 complete = true
-functions = ["0x1403bb7c0", "0x1403bbb20"]
+functions = ["0x1403bb7c0", "0x1403bba74", "0x1403bbb20", "0x1403bc0f0", "0x1403bc140", "0x1403bc4b0", "0x1403bc560", "0x1403bc570"]
 
 [[unit]]
 name = "Game/System/UserLog/Detail/RichPresenceServer"

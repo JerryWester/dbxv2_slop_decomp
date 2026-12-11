@@ -18335,6 +18335,7 @@
 0x1403bb9b0 0x3f sub_1403bb9b0 kind=func
 0x1403bb9f0 0x3e sub_1403bb9f0 kind=func
 0x1403bba40 0x31 XG::Game::Lobby::JobCallbackPreUpdateSys::vf01 kind=func  # guess
+0x1403bba74 0x9 ??_ECEventControl@Lobby@Game@XG@@WEA@EAAPEAXI@Z kind=leaf  # #559 IEvent this-adjusting deleting-dtor thunk
 0x1403bba90 0x46 ??_G?$CProc@VCEventControl@Lobby@Game@XG@@@Lobby@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1403bbae0 0x31 ??_G?$CSingleton@VCLobbyCharaManager@Lobby@Game@XG@@@Lobby@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1403bbb20 0x3c ??_GCEventControl@Lobby@Game@XG@@UEAAPEAXI@Z kind=func  # medium
@@ -18345,8 +18346,8 @@
 0x1403bbca0 0x9d XG::Game::Lobby::JobCallbackPreUpdateSys::JobCallbackPreUpdateSys_ctor_or_dtor_1 kind=func  # guess
 0x1403bbd40 0x2ec sub_1403bbd40 kind=func
 0x1403bc050 0x9f XG::Game::Lobby::CLobbyCharaManager::CLobbyCharaManager_ctor_or_dtor_1 kind=func  # guess
-0x1403bc0f0 0x48 XG::Game::Lobby::CEventControl::vf02_at40 kind=func  # guess
-0x1403bc140 0xf6 XG::Game::Lobby::CEventControl::vf02 kind=func  # guess
+0x1403bc0f0 0x48 ?vf02@CEventControl@Lobby@Game@XG@@UEAAXPEAX@Z kind=func  # #559 IEvent slot 2 (this = IEvent subobject)
+0x1403bc140 0xf6 ?vf02@CEventControl@Lobby@Game@XG@@UEAAXXZ kind=func  # #559 primary slot 2
 0x1403bc240 0x80 XG::Game::Lobby::CLobbyCharaManager::CLobbyCharaManager_ctor_or_dtor_2 kind=func  # guess
 0x1403bc2c0 0x4c sub_1403bc2c0 kind=func
 0x1403bc310 0x4a sub_1403bc310 kind=func
@@ -18356,9 +18357,11 @@
 0x1403bc450 0x31 sub_1403bc450 kind=leaf
 0x1403bc490 0xf sub_1403bc490 kind=leaf
 0x1403bc4a0 0x9 sub_1403bc4a0 kind=leaf
-0x1403bc4b0 0x7 XG::Game::Lobby::CEventControl::vf03 kind=leaf  # guess
+0x1403bc4b0 0x7 ?vf03@CEventControl@Lobby@Game@XG@@UEAAXH@Z kind=leaf  # #559 primary slot 3
 0x1403bc4c0 0x7 sub_1403bc4c0 kind=leaf
 0x1403bc4d0 0x84 sub_1403bc4d0 kind=func
+0x1403bc560 0x8 ?vf03@CEventControl@Lobby@Game@XG@@UEAAXXZ kind=leaf  # #559 IEvent slot 3
+0x1403bc570 0xe ?vf01@CEventControl@Lobby@Game@XG@@UEAAXM@Z kind=leaf  # #559 IEvent slot 1
 0x1403bc580 0x18f XG::Game::Lobby::CUniValue::CUniValue_ctor_or_dtor_1 kind=func  # guess
 0x1403bc710 0x31 sub_1403bc710 kind=func
 0x1403bc750 0x4d sub_1403bc750 kind=func
