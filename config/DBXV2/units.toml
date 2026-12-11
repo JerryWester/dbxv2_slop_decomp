@@ -540,8 +540,8 @@ functions = ["0x140601ce0", "0x140602080"]
 
 [[unit]]
 name = "Game/Menu/RecordEmotion"
-complete = true
-functions = ["0x1405b8dd0", "0x1405b90a0"]
+complete = false
+functions = ["0x1405b8dd0", "0x1405b90a0", "0x1405b90e0", "0x1405b9170", "0x1405b9270"]
 
 [[unit]]
 name = "Game/Menu/OdekakeResult"

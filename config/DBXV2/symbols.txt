@@ -26515,12 +26515,12 @@
 0x1405b8a10 0x3b8 XG::Game::Menu::RecordEmotion::RecordEmotion_ctor_or_dtor_1 kind=func  # guess
 0x1405b8dd0 0x2c1 ??1RecordEmotion@Menu@Game@XG@@UEAA@XZ kind=func  # medium
 0x1405b90a0 0x3c ??_GRecordEmotion@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1405b90e0 0x81 XG::Game::Menu::RecordEmotion::vf15 kind=func  # guess
-0x1405b9170 0x43 XG::Game::Menu::RecordEmotion::vf14 kind=func  # guess
+0x1405b90e0 0x81 ?vf15@RecordEmotion@Menu@Game@XG@@UEAAXXZ kind=func
+0x1405b9170 0x43 ?vf14@RecordEmotion@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=func
 0x1405b91e0 0x6a sub_1405b91e0 kind=func
 0x1405b9250 0x10 sub_1405b9250 kind=leaf
 0x1405b9260 0x10 sub_1405b9260 kind=leaf
-0x1405b9270 0x3b1 XG::Game::Menu::RecordEmotion::vf09 kind=func  # guess
+0x1405b9270 0x3b1 ?vf09@RecordEmotion@Menu@Game@XG@@UEAAXM@Z kind=func
 0x1405b9630 0xdc sub_1405b9630 kind=func
 0x1405b9710 0x75 sub_1405b9710 kind=leaf
 0x1405b9790 0x9c sub_1405b9790 kind=leaf
