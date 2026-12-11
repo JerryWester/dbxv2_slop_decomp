@@ -116,8 +116,6 @@ void CharaShareStateBoostDash::vf01() {
 // GUESS: the three states (10..12) BoostDash keeps running in.
 static inline bool isDashState(int state) { return state >= 10 && state <= 12; }
 
-// NON_MATCHING: same calls and control flow; retail keeps 0 in edi earlier
-// and updates m_unk58 in memory, where this build loads it into ecx (#566).
 int CharaShareStateBoostDash::vf03(float elapsed) {
     sub_1404b5ff0(this, elapsed);
     CharaContext* ctx = static_cast<CharaContext*>(m_unknown08);
@@ -135,7 +133,6 @@ int CharaShareStateBoostDash::vf03(float elapsed) {
         return sub_1404a3d30(this, 0, 0);
     }
 
-    int done = 0;
     if (sub_1404a36b0(this)->unk50 == 10 && sub_1404a36b0(this)->unk50 == 10 &&
         sub_140491590(sub_1404a36b0(this))) {
         sub_14048c4a0(m_unknown08);
@@ -143,13 +140,14 @@ int CharaShareStateBoostDash::vf03(float elapsed) {
         m_unk50 = 0;
     }
     if (m_unk50 != 0) {
-        if (m_unk58 <= 0) {
+        if (m_unk58.Expired()) {
             sub_14048bf70(m_unknown08, &m_vec40, 1);
             m_unk50 = 0;
         }
-        m_unk58 -= static_cast<__int64>(elapsed * 3932160.0f);
+        m_unk58.Advance(elapsed);
     }
 
+    int done = 0;
     if (sub_140489080(m_unknown08) || static_cast<CharaContext*>(m_unknown08)->unk608) {
         if (sub_1404a36b0(this)->unk50 == 11 && !sub_1404a28a0(this, 0.6f)) {
             done = 1;

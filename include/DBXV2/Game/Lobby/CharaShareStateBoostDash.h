@@ -31,7 +31,14 @@ private:
     Eva::EmVector m_vec40;   // 0x40..0x4f
     unsigned int m_unk50;    // 0x50
     unsigned int m_unk54;    // 0x54
-    int m_unk58;             // 0x58 dash time left, in 1/0x3c0000 s
+    // GUESS: names. 16.16 fixed-point frame countdown (0x3c0000 = 60 << 16
+    // per second). Accessing it through its own inline members keeps retail's
+    // in-memory compare and subtract (claim 650).
+    struct FrameTimer {
+        bool Expired() const { return m_value <= 0; }
+        void Advance(float elapsed) { m_value -= static_cast<__int64>(elapsed * 3932160.0f); }
+        int m_value;
+    } m_unk58;               // 0x58 dash time left, in 1/0x3c0000 s
     unsigned int m_unk5c;    // 0x5c
     int m_unk60;             // 0x60
     int m_unk64;             // 0x64
