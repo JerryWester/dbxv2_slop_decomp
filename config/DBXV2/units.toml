@@ -398,7 +398,7 @@ functions = ["0x1406b1f10", "0x1406b25d0"]
 [[unit]]
 name = "Game/Quest/CastConductor"
 complete = true
-functions = ["0x1407e25b0", "0x1407e2870"]
+functions = ["0x1407e22f0", "0x1407e25b0", "0x1407e2870"]
 
 [[unit]]
 name = "Game/Common/Chara"

@@ -37067,7 +37067,7 @@
 0x1407e2146 0xf frag_1407e2146 kind=frag
 0x1407e2160 0xd7 XG::Job::Functor<class_XG::Game::Quest::CastConductor>::CastConductor>_ctor_or_dtor_1 kind=func  # guess
 0x1407e2240 0xa5 sub_1407e2240 kind=func
-0x1407e22f0 0x2c0 XG::Game::Quest::CastConductor::CastConductor_ctor_or_dtor_1 kind=func  # guess
+0x1407e22f0 0x2c0 ??0CastConductor@Quest@Game@XG@@QEAA@XZ kind=func  # vtable dat_14110fb68, ends with Finalize
 0x1407e25b0 0x2b3 ??1CastConductor@Quest@Game@XG@@UEAA@XZ kind=func  # medium
 0x1407e2870 0x3c ??_GCastConductor@Quest@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1407e28b0 0x48 sub_1407e28b0 kind=func
