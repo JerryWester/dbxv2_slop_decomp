@@ -37,6 +37,22 @@ deferred_reason = "The vector deleting dtor 0x18003e720 (renamed from ??_G) matc
 
 [[unit]]
 module = "xgcore"
+name = "Eva/EmTechnique"
+band = 3
+reason = "#527: extension of the technique container (setting-string parser, text/binary list loader, singleton, ctor/dtor). Most remaining differences are the documented g_heap/XG_NEW LTCG boundary."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#527 review: EmTechniqueContainer is {vtable, EmPtrArray<EmTechnique> at 0x08, m_unk18 = 4, m_user_start at 0x1c}; the ctor reserves 61 slots. analyseSettingString is 0x392 bytes (its symbol says 0x49; the splitter merges its chained frag_ entries). The target's GetIndex@EmCsContainer call from analyseSettingString is EmPsContainer::GetIndex folded with the identical Cs body. Both deleting dtors take the array branch and were renamed ??_G -> ??_E. The text loader's s_setting buffer is target dat_1805f8410."
+scope_functions = ["0x18005ec80", "0x18005ee10", "0x18005ee90", "0x18005eef0", "0x18005f060", "0x18005f400", "0x1800601e0", "0x180060260", "0x180061240", "0x1800612d0"]
+class_recovery = "partial"
+recovery_notes = "#527: 45/64 listed functions match (the 21 unmatched include 12 pre-existing EmTechniqueNameMap STL functions). Container lifetime, parser and loaders are recovered; EmTechniqueNameMap's map layout is still unverified."
+behavior = "Settings are 'name vs ps [/MtxP|/GblP|/VsP|/PsP ids...]'; vs/ps resolve through EmVs/EmPsContainer::GetIndex and driver ids through the shader-driver name tables into an EmShaderDriverFlagSet. CreateAdd reads either a binary offset table (user != 0) or CR/LF-separated text lines of at most 511 chars."
+iterations = 12
+discoveries = ["CreateAdd matched once the text position became a signed int, the offset table was walked by pointer, and the reader's locals were initialized in target order.", "Defining CreateAddTechnique in this TU inlines it into CreateDefaultTechnique; __declspec(noinline) keeps the target's out-of-line call.", "The ctor's unfolded overflow-checked 61*8 multiply comes from an unsigned capacity local."]
+deferred_reason = "Create differs by one register (rdx vs rcx). analyseSettingString matches structurally but differs in register allocation (the target keeps 0 in rbp and 3 in r12) and early-return tail merging. ctor/dtor/Instantiate/CreateAddTechnique/??_E dtors differ by the g_heap rcx load and XG_NEW spill. GetInstance differs by the link-resolved TLS epoch offset and an explicit vptr store."
+
+[[unit]]
+module = "xgcore"
 name = "XG/FixedSizeAllocator"
 band = 5
 reason = "Issue #173: all three unmatched functions differ only by a heap-instance load omitted by retail LTCG; standalone /c cannot eliminate this unused receiver with the current shared heap declaration."

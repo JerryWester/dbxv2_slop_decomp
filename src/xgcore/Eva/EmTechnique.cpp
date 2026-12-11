@@ -1,5 +1,7 @@
 #include "Eva/EmMaterial.h"
 #include "Eva/EmTechniqueNameMap.h"
+#include "Eva/EmShader.h"
+#include "XG/Heap.h"
 #include "XG/MD5Policy.h"
 #include <cstdint>
 #include <memory>
@@ -30,15 +32,30 @@ static inline void pushShaderCommand(EmDrawContext* context, unsigned int id, T*
 
 EmTechnique::EmTechnique(void*) {
     memset(m_name, 0, sizeof(m_name));
-    m_vertex_shader = nullptr;
-    m_pixel_shader = nullptr;
     m_unk28 = -1;
     m_vs_index = -1;
     m_ps_index = -1;
+    m_vertex_shader = nullptr;
+    m_pixel_shader = nullptr;
     m_driver_flag.Clear();
 }
 
 EmTechnique::~EmTechnique() {}
+
+EmTechnique* EmTechnique::Instantiate(const char* name, int line, const char* file, void* allocator) {
+    return new (name, line, file) EmTechnique(allocator);
+}
+
+EmResult EmTechnique::Create(const char* name, int user, int vs, int ps, EmShaderDriverFlagSet& flags) {
+    strncpy(m_name, name, sizeof(m_name) - 1);
+    m_unk28 = user;
+    m_ps_index = ps;
+    m_vs_index = vs;
+    m_vertex_shader = EmVsContainer::GetInstance()->m_shaders[vs];
+    m_pixel_shader = EmPsContainer::GetInstance()->m_shaders[ps];
+    m_driver_flag = flags;
+    return (EmResult)0;
+}
 
 const EmVertexShader* EmTechnique::GetVertexShader() const { return m_vertex_shader; }
 
@@ -109,6 +126,176 @@ int EmShaderDriverFlagSet::IsExistPsId() const { return m_ps[1] | m_ps[0]; }
 // ---- EmTechniqueContainer ----
 
 extern const char* const g_default_techniques[420];  // dat_180110530
+
+EmTechniqueContainer::EmTechniqueContainer() {
+    unsigned int capacity = 61;
+    m_techniques.m_data = XG_NEW EmTechnique*[capacity];
+    m_techniques.m_capacity = capacity;
+    m_techniques.m_count = 0;
+    m_unk18 = 4;
+    m_user_start = (unsigned int)-1;
+}
+
+EmTechniqueContainer::~EmTechniqueContainer() {
+    Release();
+    if (m_techniques.m_data) delete[] m_techniques.m_data;
+}
+
+EmTechniqueContainer* EmTechniqueContainer::GetInstance() {
+    static EmTechniqueContainer instance;
+    return &instance;
+}
+
+template <class T>
+static inline void appendTechnique(EmPtrArray<T>& techniques, T* technique) {
+    if (techniques.m_count == techniques.m_capacity) techniques.Reserve(techniques.m_capacity * 2);
+    techniques.m_data[techniques.m_count] = technique;
+    ++techniques.m_count;
+}
+
+__declspec(noinline) EmResult EmTechniqueContainer::CreateAddTechnique(const char* setting) {
+    EmShaderDriverFlagSet flags;
+    flags.Clear();
+    int vs;
+    int ps;
+    char name[0x20];
+    EmResult result = analyseSettingString(name, vs, ps, flags, setting);
+    if (result != 0) return result;
+    EmTechnique* technique = XG_NEW EmTechnique(nullptr);
+    technique->Create(name, m_techniques.m_count, vs, ps, flags);
+    appendTechnique(m_techniques, technique);
+    return (EmResult)0;
+}
+
+// One line of a text technique list, without its line break.
+static char* readSettingLine(char* buffer, const char* data, int& pos, unsigned int size) {
+    int left = 0x200;
+    char* p = buffer;
+    int length = 0;
+    for (; left > 1; --left) {
+        if (pos >= size) break;
+        char c = data[pos++];
+        if (!c) break;
+        if (length > 0) {
+            if (c == '\r') {
+                ++pos;
+                break;
+            }
+            if (c == '\n') break;
+        }
+        *p++ = c;
+        ++length;
+        if (c == '\r') {
+            ++pos;
+            break;
+        }
+        if (c == '\n') break;
+    }
+    if (p != buffer) *p = '\0';
+    return p != buffer ? buffer : nullptr;
+}
+
+// Header of a binary technique list: a table of offsets to setting strings.
+struct EmTechniqueListHeader {
+    unsigned int unk00[3];
+    unsigned int count;    // 0x0c
+    unsigned int offsets;  // 0x10
+};
+
+EmResult EmTechniqueContainer::CreateAdd(const void* data, unsigned int size, int user) {
+    static char s_setting[0x200];
+    const char* bytes = static_cast<const char*>(data);
+    int pos = 0;
+    if (user) {
+        const EmTechniqueListHeader* header = static_cast<const EmTechniqueListHeader*>(data);
+        const unsigned int* offset = reinterpret_cast<const unsigned int*>(bytes + header->offsets);
+        for (int i = 0; i < header->count; ++i) {
+            const char* setting = bytes + *offset++;
+            strncpy(s_setting, setting, sizeof(s_setting) - 1);
+            EmResult result = CreateAddTechnique(s_setting);
+            if (result != 0) return result;
+        }
+    } else {
+        while (readSettingLine(s_setting, bytes, pos, size)) {
+            EmResult result = CreateAddTechnique(s_setting);
+            if (result != 0) return result;
+        }
+    }
+    return (EmResult)0;
+}
+
+static const char SETTING_DELIMITERS[] = " \t\r\n";
+
+extern const EmShaderDriverInfo g_shader_driver_matrix_info[10];    // dat_180112b40
+extern const EmShaderDriverInfo g_shader_driver_global_info[0x16];  // dat_180112810
+extern const EmShaderDriverInfo g_shader_driver_vs_info[0x25];      // dat_1801131d0
+extern const EmShaderDriverInfo g_shader_driver_ps_info[0x24];      // dat_180112cc0
+
+static inline int findDriver(const EmShaderDriverInfo* table, int count, const char* name) {
+    for (int i = 0; i < count; ++i)
+        if (_stricmp(name, table[i].name) == 0) return i;
+    return -1;
+}
+
+EmResult EmTechniqueContainer::analyseSettingString(char* name, int& vs, int& ps, EmShaderDriverFlagSet& flags,
+                                                   const char* setting) {
+    if (!setting) return (EmResult)-3;
+    char buffer[0x200];
+    memset(buffer, 0, sizeof(buffer));
+    strncpy(buffer, setting, sizeof(buffer) - 1);
+    flags.Clear();
+    char* token = strtok(buffer, SETTING_DELIMITERS);
+    if (!token) return (EmResult)-3;
+    strncpy(name, token, 0x20);
+    token = strtok(nullptr, SETTING_DELIMITERS);
+    if (!token) return (EmResult)-3;
+    vs = EmVsContainer::GetInstance()->GetIndex(token);
+    if (vs < 0) return (EmResult)vs;
+    token = strtok(nullptr, SETTING_DELIMITERS);
+    if (!token) return (EmResult)-3;
+    ps = EmPsContainer::GetInstance()->GetIndex(token);
+    if (ps < 0) return (EmResult)ps;
+    token = strtok(nullptr, SETTING_DELIMITERS);
+    if (!token) return (EmResult)0;
+    int category = -1;
+    do {
+        if (*token == '/') {
+            ++token;
+            if (strncmp(token, "MtxP", 4) == 0)
+                category = 0;
+            else if (strncmp(token, "GblP", 4) == 0)
+                category = 1;
+            else if (strncmp(token, "VsP", 4) == 0)
+                category = 2;
+            else if (strncmp(token, "PsP", 4) == 0)
+                category = 3;
+            token = strtok(nullptr, SETTING_DELIMITERS);
+            if (!token) return (EmResult)-4;
+        }
+        int id;
+        if (category == 0) {
+            id = findDriver(g_shader_driver_matrix_info, 10, token);
+            if (id < 0) return (EmResult)-4;
+            flags.SetEnableMatrixId((EmShaderDriverMatrixId)id);
+        } else if (category == 1) {
+            id = findDriver(g_shader_driver_global_info, 0x16, token);
+            if (id < 0) return (EmResult)-4;
+            flags.SetEnableGlobalId((EmShaderDriverGlobalId)id);
+        } else if (category == 2) {
+            id = findDriver(g_shader_driver_vs_info, 0x25, token);
+            if (id < 0) return (EmResult)-4;
+            flags.SetEnableVsId((EmShaderDriverVsId)id);
+        } else if (category == 3) {
+            id = findDriver(g_shader_driver_ps_info, 0x24, token);
+            if (id < 0) return (EmResult)-4;
+            flags.SetEnablePsId((EmShaderDriverPsId)id);
+        } else {
+            return (EmResult)-4;
+        }
+        token = strtok(nullptr, SETTING_DELIMITERS);
+    } while (token);
+    return (EmResult)0;
+}
 
 void EmTechniqueContainer::ApplyTechnique(EmDrawContext* context, int index) {
     m_techniques[index]->ApplyTechnique(context);

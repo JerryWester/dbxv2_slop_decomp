@@ -477,6 +477,11 @@ public:
     void ApplyVertexShader(EmDrawContext* context, int index);
     void ApplyPixelShader(EmDrawContext* context, int index);
 
+protected:
+    // Parses "name vs ps [/MtxP ids] [/GblP ids] [/VsP ids] [/PsP ids]".
+    EmResult analyseSettingString(char* name, int& vs, int& ps, EmShaderDriverFlagSet& flags, const char* setting);
+
+public:
     EmPtrArray<EmTechnique> m_techniques;  // 0x08
     int m_unk18;
     unsigned int m_user_start;             // 0x1c
