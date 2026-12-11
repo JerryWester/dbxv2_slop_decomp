@@ -4404,6 +4404,22 @@ iterations = 2
 discoveries = ["Claim #501 (2 compiles): 11/11 exact (+3 functions, +294 bytes, 9/9 new relocations verified). Relabeled 0x18001ccd0 from ??_G to ??_E (vector deleting dtor) and added extern template declarations for std::unordered_map<int, EmTextureContainer*> copy ctor/assign to match out-of-line sub_180019630/sub_18001b7f0."]
 
 [[unit]]
+module = "render_pass_x64"
+name = "Game/Common/SceneEnvToonManager"
+band = 2
+reason = "Issue #503: render_pass_x64 extension rank 2 (band 2, effort 10.64, low confidence). Extended existing 12/12 TU with copy constructor (0x18001b070), copy assignment (0x18001bd30), and vector deleting destructor (0x18001cc40); all 15/15 functions match 100% exact on attempt 1."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All 15 functions reviewed: 12 existing methods (0x1800420b0..0x180042a60) plus 3 RENDERPASS_API compiler-generated members: copy ctor 0x18001b070 (98B), copy assignment 0x18001bd30 (77B), and vector deleting dtor 0x18001cc40 (135B, relabeled from ??_G to ??_E in symbols.txt). Layout (0x78B) is fully recovered."
+scope_functions = ["0x18001b070", "0x18001bd30", "0x18001cc40", "0x1800420b0", "0x180042180", "0x1800422d0", "0x180042460", "0x1800424e0", "0x180042610", "0x180042720", "0x180042750", "0x1800427a0", "0x180042830", "0x180042940", "0x180042a60"]
+class_recovery = "reviewed"
+recovery_notes = "15/15 functions exact (including copy ctor, copy assign, vector deleting dtor, and all 12 methods; 9/9 new relocations verified 1-to-1). Complete layout, virtual destructor interface, and texture/sampler ownership are recovered."
+behavior = "Manages up to 16 scene env-toon textures plus an unlit fallback texture and owned SamplerManager; exported copy ctor/assign copy map, unlit pointer, bitset, and sampler fields, and vector deleting dtor destroys scalar or cookie-counted arrays."
+elapsed_hours = 0.02
+iterations = 1
+discoveries = ["Claim #503 (1 compile): 15/15 exact on attempt 1 (+3 functions, +310 bytes, 9/9 new relocations verified), applying the same ??_E relabel and extern template unordered_map copy/assign pattern as SceneNoiseManager (#501)."]
+
+[[unit]]
 module = "DBXV2"
 name = "Game/Common/OggyBase"
 band = 3
