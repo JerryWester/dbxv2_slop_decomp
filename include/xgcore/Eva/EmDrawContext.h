@@ -36,6 +36,7 @@ class EmVertexBuffer;
 class EmGenericBuffer;
 class EmConstantBuffer;
 class EmSampler;
+class EmTexture;
 class EmCanvas;
 class EmObject;
 
@@ -57,7 +58,7 @@ struct EmResQueue {
 // Resources released by the game wait here until the GPU is done with them.
 struct EmResBuffer {
     void ReleaseDirectAll();  // GUESS name, sub_1800179a0
-    unsigned char m_unk00[0x48];
+    EmResQueue<EmTexture> m_textures;             // 0x00 (EmTextureContainer::Release)
     EmResQueue<EmSampler> m_samplers;             // 0x48
     EmResQueue<EmVertexBuffer> m_vertex_buffers;  // 0x90
     EmResQueue<EmIndexBuffer> m_index_buffers;    // 0xd8
