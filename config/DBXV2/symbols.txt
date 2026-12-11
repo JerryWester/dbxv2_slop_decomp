@@ -40853,13 +40853,13 @@
 0x140881704 0xf5 frag_140881704 kind=frag
 0x1408817f9 0x57 frag_1408817f9 kind=frag
 0x140881850 0x3c ??_GTtlLoadVsCore@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x140881890 0x2a XG::Game::Battle::TtlLoadVsCore::vf17 kind=func  # guess
+0x140881890 0x2a ?vf17@TtlLoadVsCore@Battle@Game@XG@@UEAAXPEBUOggyEventPrefix@Menu@34@@Z kind=func
 0x1408818ba 0x57 frag_1408818ba kind=frag
 0x140881911 0x37 frag_140881911 kind=frag
 0x140881950 0x4c5 sub_140881950 kind=func
 0x140881e20 0x19c sub_140881e20 kind=func
 0x140881fbc 0x200 XG::Job::Functor<class_XG::Game::Battle::TtlLoadVsCore>::TtlLoadVsCore>_ctor_or_dtor_2 kind=frag  # guess
-0x1408821c0 0xa3 XG::Game::Battle::TtlLoadVsCore::vf20 kind=func  # guess
+0x1408821c0 0xa3 ?vf20@TtlLoadVsCore@Battle@Game@XG@@UEAAXPEAVEmDrawContext@Eva@4@@Z kind=func
 0x140882270 0x1f sub_140882270 kind=func
 0x14088228f 0x8e frag_14088228f kind=frag
 0x14088231d 0x9b frag_14088231d kind=frag

@@ -1,4 +1,7 @@
 #include "Game/Battle/TtlLoadVsCore.h"
+#include "Game/Menu/LoadVs.h"
+#include "Eva/EmDrawContext.h"
+#include "Game/Menu/OggyBaseSe.h"
 
 namespace XG {
 namespace Game {
@@ -65,6 +68,35 @@ TtlLoadVsCore::~TtlLoadVsCore() {
         m_res10d8->Release();
     }
     m_res10d8 = nullptr;
+}
+
+void TtlLoadVsCore::vf17(const Menu::OggyEventPrefix* event) {
+    if (event->value_count >= 1 && event->value_type == 4 && static_cast<int>(event->first_number) == 0) {
+        for (int i = 0; i < 6; ++i) {
+            if (m_players[i] != nullptr) m_players[i]->vf34(0);
+        }
+        if (static_cast<int>(g_ttl_load_vec_7a58.size()) > 30 && g_ttl_load_vec_7a58[30] != nullptr &&
+            m_flag10d0 != 0) {
+            TtlLoadFunc348520(30, 0);
+            m_flag10d0 = 0;
+        }
+        m_statef20 = 10;
+    }
+}
+
+void TtlLoadVsCore::vf20(Eva::EmDrawContext* context) {
+    DrawPlayers(context);
+    Eva::EmGeDeviceContext* device = context->GetGeDeviceContext();
+    device->PushPriority();
+    device->SetPriorityScene(static_cast<Eva::EmPriorityScene>(3));
+    device->SetPrioritySubScene(43);
+    device->SetPriorityPass(static_cast<Eva::EmPriorityPass>(13));
+    device->ApplyPriority();
+    if (m_obj10c0 != nullptr) {
+        device->SetPriorityPass(static_cast<Eva::EmPriorityPass>(13));
+        m_obj10c0->vf11(context);
+    }
+    device->PopPriority();
 }
 
 }  // namespace Battle

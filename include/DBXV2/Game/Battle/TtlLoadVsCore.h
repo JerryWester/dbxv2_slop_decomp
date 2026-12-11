@@ -13,6 +13,9 @@ namespace XG {
 extern template class RENDERPASS_API Singleton<Game::Common::GameRenderPass>;
 
 namespace Game {
+namespace Menu {
+class LoadVsPlayerObj;  // Game/Menu/LoadVs.h
+}
 namespace Battle {
 
 class TtlLoadPoly {
@@ -90,9 +93,12 @@ TtlLoadResMgr* TtlLoadGetResMgr();           // sub_140790710
 class TtlLoadVsCore : public Menu::Load {
 public:
     ~TtlLoadVsCore() override;
+    void vf17(const Menu::OggyEventPrefix* event) override;
+    void vf20(Eva::EmDrawContext* context) override;
 
 private:
     void Func883C00();  // sub_140883c00
+    void DrawPlayers(Eva::EmDrawContext* context);  // GUESS: name. sub_140882270
 
     CharacterFileTable m_char_files;        // +0x1f0
     unsigned char* m_buf210;                // +0x210
@@ -108,8 +114,11 @@ private:
     TtlLoadSubD0 m_arr648[6];               // +0x648
     TtlLoadStr m_arrb28[18];                // +0xb28
     Eva::EmTexture* m_textures[18];         // +0xd68
-    unsigned char m_paddf8[0x2c8];          // +0xdf8
-    TtlLoadPoly* m_obj10c0;                 // +0x10c0
+    Menu::LoadVsPlayerObj* m_players[6];    // +0xdf8
+    unsigned char m_pade28[0xf8];           // +0xe28
+    int m_statef20;                         // +0xf20
+    unsigned char m_padf24[0x19c];          // +0xf24
+    Menu::Load* m_obj10c0;                  // +0x10c0 (child loader)
     TtlLoadPoly* m_obj10c8;                 // +0x10c8
     int m_flag10d0;                         // +0x10d0
     TtlLoadRefObj* m_res10d8;               // +0x10d8
