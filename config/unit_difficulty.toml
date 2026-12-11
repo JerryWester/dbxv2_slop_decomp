@@ -4371,6 +4371,24 @@ discoveries = ["Claim #496 read-only triage (0 compiles): confirmed PostFxInterf
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Common/FileRequest"
+band = 2
+reason = "Issue #500: DBXV2 extension rank 1 (band 2, effort 10.21, low confidence) for unassigned 0x1402dd140 (178B). Triage shows 0x1402dd140 is a vector deleting destructor (??_EFileRequest, checks dl & 2 and calls ??_M with sub_1402dd050 = ??1FileRequest 0x49B and stride 0x168), which MSVC emits only when a caller in the same TU performs delete[] on a FileRequest array (e.g., FileRequestManager at 0x1402dd240)."
+scope_reviewed = false
+layout_known = true
+scope_functions = ["0x1402dd140", "0x1402ddff0", "0x1402de010", "0x1402de030", "0x1402de060", "0x1402de2a0", "0x1402de2d0", "0x1402de310"]
+scope_notes = "Existing 7 FileRequest getters (0x1402ddff0..0x1402de310) match 7/7 exact. Unassigned 0x1402dd140 (currently labeled ??_GFileRequest in symbols.txt) is a vector deleting destructor (??_EFileRequest) whose scalar path inlines ~FileRequest() (frees +0x118 via sub_1402df480, nulls +0x118, restores IFileHandle vtable dat_140fa92a0) and whose vector path invokes ??_M(this, 0x168, count, sub_1402dd050) + HeapFree(this - 8)."
+blockers = ["#500: 0x1402dd140 is a vector deleting destructor (??_EFileRequest) paired with unclaimed scalar destructor 0x1402dd050 (sub_1402dd050, 0x49B). Emitting ??_EFileRequest naturally without a synthetic helper requires either claiming 0x1402dd050 + the real delete[] owner (FileRequestManager) in the same TU, or reviewing the FileRequest/FileRequestManager TU boundary first."]
+class_recovery = "partial"
+recovery_notes = "7/7 existing getters remain 100% exact. Triage identified IFileHandle base (vtable dat_140fa92a0), FileRequest vtable (dat_140fa92f0), scalar dtor 0x1402dd050, and vector deleting dtor 0x1402dd140 without adding synthetic functions."
+behavior = "Observed reference behavior of 0x1402dd140: if (flags & 2), runs ??_M over the cookie-counted 0x168B FileRequest array using sub_1402dd050 and optionally HeapFrees (this - 8); otherwise runs ~FileRequest() (frees non-null data at +0x118 via sub_1402df480 and resets vptr to IFileHandle) and optionally HeapFrees this."
+elapsed_hours = 0.04
+iterations = 1
+deferred_reason = "Released #500 cleanly without adding a synthetic delete[] helper. Revisit when claiming 0x1402dd050 and the real FileRequestManager delete[] caller."
+discoveries = ["Claim #500 triage: confirmed 0x1402dd140 is ??_EFileRequest (vector deleting dtor) and 0x1402dd050 is ??1FileRequest (73/73B exact size). Restored FileRequest.h/cpp/units.toml/symbols.txt to avoid adding a synthetic delete[] function."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Common/OggyBase"
 band = 3
 reason = "Issue #491: untouched DBXV2 prospective exploration queue_rank 1165 (band 3, 10 functions / 1807 bytes, low confidence). 9/10 functions match 100% exact with MSVC v141 (19.16.27054, /Ob1); vf03 is 91.43% (same size, three-instruction scheduling difference)."
