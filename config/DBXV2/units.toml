@@ -510,3 +510,8 @@ functions = ["0x1405c8fc0", "0x1405c9510", "0x1405c8f80"]
 name = "Game/Menu/MenuOptionHud"
 complete = true
 functions = ["0x14066ff90", "0x140670280"]
+
+[[unit]]
+name = "Game/Battle/TtlLoadVsCore"
+complete = false
+functions = ["0x140881360", "0x140881850"]

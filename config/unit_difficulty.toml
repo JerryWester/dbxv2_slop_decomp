@@ -3474,19 +3474,19 @@ discoveries = ["Claim #432 read-only triage (0 compiles): confirmed XG::HavokWor
 module = "DBXV2"
 name = "Game/Battle/TtlLoadVsCore"
 band = 3
-reason = "Issue #433: DBXV2 prospective exploration rank 1202 (band 3, effort 17.27, low confidence; skipping Game/Menu/* and TtlBtlHudResult pending #423). Scope triage shows TtlLoadVsCore inherits OggyBaseSe (tail-calls sub_140667930) with its first derived member CharacterFileTable at +0x1f0, overlapping the current 0x230 OggyBaseSe declaration in include/DBXV2/Game/Menu/OggyBaseSe.h. Blocked on #423/#400 OggyBaseSe extent migration."
-scope_reviewed = false
-layout_known = false
-scope_notes = "Reviewed 0x140881360 (~TtlLoadVsCore, 750B) and 0x140881850 (??_GTtlLoadVsCore, 60B). Tail-calls sub_140667930 (~OggyBaseSe) with first derived member XG::Game::Battle::CharacterFileTable at +0x1f0 (confirming sizeof(OggyBaseSe) <= 0x1f0), followed by buffers at +0x210/+0x218, arrays at +0x308/+0x3c8/+0x488/+0x548 (6x 0x20B), sub-objects at +0x608/+0x628, array at +0x648 (6x 0xd0B), array at +0xb28 (18x 0x20B), pointers at +0x10c0/+0x10c8/+0x10d8, flag +0x10d0, and XG::Game::Common::SamplerManager at +0x10e0. Also uses GameRenderPass::FinalizeMenuLoadVS and ReleaseCharacterFiles."
+reason = "Issue #485 (reclaim after #475 landed Game/Menu/Load.h resolving #433): 1/2 exact (??_GTtlLoadVsCore 60/60B); ~TtlLoadVsCore (750B) matches every body operation and embedded member destructor except ~Menu::Load() is currently inline in Load.h (owned by open #475) instead of out-of-line (0x140667930), plus minor 18-texture loop up-count vs countdown."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Reviewed 0x140881360 (~TtlLoadVsCore, 750B) and 0x140881850 (??_GTtlLoadVsCore, 60B). Inherits Menu::Load (+0x00..+0x1f0, tail-calls ??1Load 0x140667930) with first derived member XG::Game::Battle::CharacterFileTable at +0x1f0, followed by buffers at +0x210/+0x218, 6 canvas IDs at +0x2f0, arrays at +0x308/+0x3c8/+0x488/+0x548 (6x 0x20B), sub-objects at +0x608/+0x628, array at +0x648 (6x 0xd0B), array at +0xb28 (18x 0x20B), 18 EmTexture* at +0xd68, pointers at +0x10c0/+0x10c8/+0x10d8, flag +0x10d0, and XG::Game::Common::SamplerManager at +0x10e0."
 scope_functions = ["0x140881360", "0x140881850"]
-blockers = []
+blockers = ["#475: Menu::Load::~Load() is currently defined inline (~Load() override {}) in include/DBXV2/Game/Menu/Load.h, causing TtlLoadVsCore::~TtlLoadVsCore() to inline ~Load() and tail-call ~Menu::OggyBase() instead of tail-calling out-of-line ??1Load@Menu@Game@XG@@UEAA@XZ (0x140667930). Move ~Load() out-of-line under #475, then revisit TtlLoadVsCore."]
 class_recovery = "partial"
-recovery_notes = "Scope triage only (0/2 functions implemented, 0 compiles). Confirmed OggyBaseSe inheritance with CharacterFileTable at +0x1f0 (upper-bounding sizeof(OggyBaseSe) <= 0x1f0) and full derived destructor member layout through SamplerManager at +0x10e0."
-behavior = "Observed reference behavior only: clears g_1415681c0 state, finalizes SamplerManager (+0x10e0), releases CharacterFileTable (+0x1f0), calls sub_140883c00, frees buffers +0x210/+0x218, notifies g_1415681d0 and g_141587a58, deletes +0x10c8/+0x10c0, calls GameRenderPass::FinalizeMenuLoadVS, releases +0x10d8, destroys SamplerManager and derived arrays/sub-objects/CharacterFileTable, and tail-calls ~OggyBaseSe."
-elapsed_hours = 0.02
-iterations = 0
-deferred_reason = "#453 corrects overlapping BaseSe storage using #452 second-base RTTI evidence; #439/#447/#450 preparation is complete and all prior code/relocations/derived footprints verified. Available for reclaim and its own remaining member/lifetime/API recovery. Exact original BaseSe extent/alignment still not asserted; no matching result inferred from dependency resolution."
-discoveries = ["Claim #433 read-only triage (0 compiles): TtlLoadVsCore derives from OggyBaseSe (sub_140667930) with CharacterFileTable at +0x1f0, providing an even tighter upper bound (sizeof(OggyBaseSe) <= 0x1f0) for #423.", "#439 prepares QuestBattleTalk slot+0x1f0/panel+0x210 accesses independently of inherited m_se_pad, preserving all3163 prior matches/full runtime inventories. This resolves the Quest access prerequisite from #423; CmnDialog declaration/allocation preparation and final BaseSe/dependent prefix correction remain. Historical measurements on this annotation unchanged.", "#447 prepares shared CmnDialog allocation/lifetime declaration from LoginBonus.cpp with all3181 prior matches/full runtime inventories preserved. Quest access migration #439 already complete. SysMsg old declaration/call/field consolidation and final BaseSe/dependent prefix correction still required; no base-layout/derived completion claim. Historical calibration unchanged."]
+recovery_notes = "1/2 exact (??_GTtlLoadVsCore 60/60B). ~TtlLoadVsCore compiles and matches all member offsets/destructors and external calls; blocked on out-of-line ~Menu::Load() in #475 plus 18-texture loop up-count vs countdown."
+behavior = "Clears g_1415681c0 state, finalizes SamplerManager (+0x10e0), releases CharacterFileTable (+0x1f0), calls sub_140883c00, frees buffers +0x210/+0x218, notifies g_1415681d0 and g_141587a58, deletes +0x10c8/+0x10c0, calls GameRenderPass::FinalizeMenuLoadVS, resets 6 canvases via EmCanvasPortfolio, uninstantiates 18 EmTexture*, releases +0x10d8, destroys SamplerManager and derived arrays/sub-objects/CharacterFileTable, and tail-calls ~Menu::Load."
+elapsed_hours = 0.05
+iterations = 1
+deferred_reason = "Release #485 as 1/2 partial after landing working TtlLoadVsCore source/header: cannot edit Load.h's inline ~Load() while #475 owns Game/Menu/Load. Reclaim once ~Load() is out-of-line."
+discoveries = ["Claim #433 read-only triage (0 compiles): TtlLoadVsCore derives from Menu::Load (0x140667930) with CharacterFileTable at +0x1f0.", "Claim #485 (1 compile, wall time 0.05h): 1/2 exact (??_GTtlLoadVsCore 60/60B); ~TtlLoadVsCore hit 0x2f7 vs 0x2ee solely due to inline ~Load() in Load.h (+9B, owned by open #475) and 18-texture loop countdown vs up-count (-1B) + Singleton rax/rcx register choice."]
 
 [[unit]]
 module = "DBXV2"
