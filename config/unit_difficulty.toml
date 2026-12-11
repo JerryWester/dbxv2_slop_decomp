@@ -4121,3 +4121,19 @@ behavior = "Calls g_record_sys_8310->Func828C70() and GetSaveData(), syncs unloc
 elapsed_hours = 0.03
 iterations = 2
 discoveries = ["Claim #481 (2 compiles): 2/2 exact (765/765 bytes, 37/37 relocations verified at exact offsets, types, and targets).", "Passing the second argument of Func8375D0/Func837530 as int (instead of bool) reproduced the exact xor r8d, r8d / cmp [rdi+rdx+0xc], r8d / sete r8b zero-extension sequence in both loops."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Menu/OdekakeResult"
+band = 3
+reason = "Issue #482: DBXV2 prospective exploration rank 1165 (band 3, effort 17.00, low confidence). Both listed destructor functions match 100% exact (2/2, 787/787 bytes, 46/46 relocations verified) on attempt 1."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Reviewed 0x1405806d0 (~OdekakeResult, 727B) and 0x140580a10 (??_GOdekakeResult, 60B). Inherits OggyBaseSe (+0x00..+0x1f0). Derived members: polymorphic pointers at +0x200/+0x878/+0x880, three 0x18B sub-objects at +0x220/+0x238/+0x250 (sub_140070770), ten individual 0x20B strings at +0x268..+0x388, nine individual 0x20B strings at +0x3b0..+0x4b0 (sub_140049330), 8-element 0x70B array at +0x4d0 (sub_1405809e0), and owned OdekakeSub870* at +0x870 (5 string arrays 69+6+8+3+12 plus 6 strings at +0xc40..+0xce0)."
+scope_functions = ["0x1405806d0", "0x140580a10"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions exact (787/787 bytes, 46/46 relocations verified). Full constructor, virtual methods, and exact types of the polymorphic sub-objects remain outside this TU's scope."
+behavior = "Deletes and nulls polymorphic pointers +0x200/+0x878/+0x880, deletes and nulls owned OdekakeSub870 (+0x870), calls OdekakeResult::vf03(), destroys all embedded arrays, strings, and sub-objects in reverse order, and tail-calls ~OggyBaseSe."
+elapsed_hours = 0.03
+iterations = 1
+discoveries = ["Claim #482 (1 compile): 2/2 exact on attempt 1 (787/787 bytes, 46/46 relocations verified at exact offsets, types, and targets)."]
