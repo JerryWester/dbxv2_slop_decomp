@@ -147,8 +147,8 @@ functions = ["0x180104210", "0x180104300", "0x180104500", "0x1801048a0"]
 
 [[unit]]
 name = "Eva/EmMaterialContainerList"
-complete = true
-functions = ["0x180026260", "0x18002a3e0", "0x18002f9a0", "0x18002fa20", "0x18002fa50", "0x18002fac0", "0x180098fb0", "0x180098ff0", "0x180099010"]
+complete = false
+functions = ["0x180026260", "0x18002a3e0", "0x18002f8c0", "0x18002f950", "0x18002f9a0", "0x18002f9b0", "0x18002fa20", "0x18002fa50", "0x18002fac0", "0x180030cf0", "0x180098fb0", "0x180098ff0", "0x180099010"]
 
 [[unit]]
 name = "Eva/IEmFileSystem"
