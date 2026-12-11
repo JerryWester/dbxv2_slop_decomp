@@ -1,11 +1,32 @@
 #include "Eva/EmMaterialContainerList.h"
+#include "XG/Heap.h"
 
 namespace XG {
 namespace Eva {
 
+EmMaterialContainerList::EmMaterialContainerList(unsigned int capacity) : m_table(capacity) {
+    m_table.m_next_magic = 0xfe;
+    m_table.m_head = nullptr;
+    m_table.m_tail = nullptr;
+    m_table.m_iterator = nullptr;
+    m_internal = XG_NEW Internal();
+}
+
+EmMaterialContainerList::~EmMaterialContainerList() {
+    if (m_internal) {
+        delete m_internal;
+    }
+}
+
+void EmMaterialContainerList::Initialize(unsigned int capacity) {
+    if (!m_pInstance) {
+        m_pInstance = XG_NEW EmMaterialContainerList(capacity);
+    }
+}
+
 EmMaterialContainerList::Internal* EmMaterialContainerList::GetInternal() const { return m_internal; }
 
-unsigned int EmMaterialContainerList::GetNum() { return m_table.m_count; }
+unsigned int EmMaterialContainerList::GetNum() { return m_table.m_pool.m_count; }
 
 EmMaterialContainerList* EmMaterialContainerList::GetInstance() { return m_pInstance; }
 
@@ -18,11 +39,11 @@ void EmMaterialContainerList::Finalize() {
 
 static inline EmMaterialHandleTable::Entry* findMaterialEntry(const EmMaterialContainerList* list,
                                                               unsigned int handle) {
-    if ((handle >> 24) != list->m_table.m_magic) return nullptr;
+    if ((handle >> 24) != list->m_table.m_pool.m_magic) return nullptr;
     unsigned int slot = handle & 0xfffff;
     unsigned int generation = (handle >> 20) & 0xf;
-    if (list->m_table.m_generation[slot] != generation) return nullptr;
-    return &list->m_table.m_entries[slot];
+    if (list->m_table.m_pool.m_generation[slot] != generation) return nullptr;
+    return &list->m_table.m_pool.m_entries[slot];
 }
 
 unsigned int EmMaterialContainerList::AddMaterialContainer(EmMaterialContainer* container) {
@@ -40,7 +61,7 @@ EmMaterialContainerData* EmMaterialContainerList::GetMaterial(unsigned int handl
 }
 
 EmMaterialContainerData* EmMaterialContainerList::GetFirst() {
-    if (m_table.m_count == 0) {
+    if (m_table.m_pool.m_count == 0) {
         m_table.m_iterator = nullptr;
         return nullptr;
     }

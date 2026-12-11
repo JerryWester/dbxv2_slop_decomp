@@ -125,12 +125,13 @@ reason = "Issue #182: ready queue rank 1, effort 4.44, medium confidence. An uns
 scope_reviewed = true
 layout_known = true
 scope_notes = "Verified the existing cell stride, advance/scale offsets and listed API layouts against all ten matching functions. The review covers the listed function scope only."
-scope_functions = ["0x1800966c0", "0x1800ecde0", "0x1800ece30", "0x1800ece40", "0x1800ece80", "0x1800ece90", "0x1800ecec0", "0x1800ecf30", "0x1800ecf50", "0x1800ecf60"]
+scope_functions = ["0x1800966c0", "0x1800ecde0", "0x1800ece30", "0x1800ece40", "0x1800ece80", "0x1800ece90", "0x1800ecec0", "0x1800ecf30", "0x1800ecf50", "0x1800ecf60", "0x1800ecf70"]
 class_recovery = "partial"
-recovery_notes = "DrawTextW drawing behavior remains unassigned/outside the listed unit; the font descriptor still has an unidentified field."
+recovery_notes = "#517 extension: DrawTextW 0x1800ecf70 (827B) recovered behaviorally; 10/11 exact. Per glyph it writes two triangles (6 FontVertex {x,y,z,color,u,v}) from the cell offsets/size scaled by m_scale and UVs normalized by the cell grid, then submits CMD_DRAW_DIRECT (triangle list, length*2, stride 0x18). Prologue, early-outs, SetTexture, buffer allocation and the draw record match; relocations match. Earlier: DrawTextW drawing behavior remains unassigned/outside the listed unit; the font descriptor still has an unidentified field."
 behavior = "Configure glyph metrics, texture, scale and color; measure bounded or NUL-terminated text width and scaled line height."
 elapsed_hours = 0.086
 iterations = 4
+deferred_reason = "DrawTextW 20.79% (0x31c vs 0x33b): the loop body differs only in XMM allocation and store scheduling. The original keeps one more value live (saves xmm6-xmm13, copies inv_w/inv_h before multiplying) and biases the vertex pointer by 0x20 instead of 8. Tried: statement order, inv*size operand order, float width/height locals, inline vertex setter, pointer-bump writes, cell reuse for the advance (kept). Likely LTCG register allocation; the next attempt needs evidence from a sibling LTCG loop with the same pattern."
 discoveries = ["Unsigned-byte traversal avoids the signed-character caching pattern and matches the 112-byte width routine.", "The length guard remains an explicit break; negative lengths still use strlen."]
 
 [[unit]]
@@ -265,13 +266,14 @@ reason = "Issue #191: ready queue rank 1, effort 5.39, medium confidence. A list
 scope_reviewed = true
 layout_known = true
 scope_notes = "Reviewed handle allocation followed by magic/generation validation, slot masking, 0x20-byte entry indexing, container/handle stores at entry offsets 8/0x10 and returned handle. The table begins at list offset 8. All eight prior listed matches, including GetMaterial, remain exact."
-scope_functions = ["0x180026260", "0x18002a3e0", "0x18002f9a0", "0x18002fa20", "0x18002fa50", "0x18002fac0", "0x180098fb0", "0x180098ff0", "0x180099010"]
+scope_functions = ["0x180026260", "0x18002a3e0", "0x18002f8c0", "0x18002f950", "0x18002f9a0", "0x18002f9b0", "0x18002fa20", "0x18002fa50", "0x18002fac0", "0x180030cf0", "0x180098fb0", "0x180098ff0", "0x180099010"]
 class_recovery = "partial"
-recovery_notes = "Listed handle wrappers, iteration and singleton finalization are verified. Construction, destruction, initialization and underlying handle-table allocation/removal implementations remain outside the listed scope; the internal object and capacity/magic lifecycle are not fully recovered."
+recovery_notes = "#519 extension: ctor 0x18002f8c0, dtor 0x18002f950, Initialize 0x18002f9b0 and vector deleting dtor 0x180030cf0 recovered; 9/13 exact. Table +0x18..+0x80 is a slot Pool with out-of-line ctor/dtor (sub_180030770/sub_1800306f0, kept anonymous as shared-template members). The list ctor stores next_magic 0xfe and nulls head/tail/iterator after the pool ctor, then allocates Internal {count, pending} (8B, align 16). The dtor folds pending into count before freeing it. Listed handle wrappers, iteration and singleton finalization are verified. Construction, destruction, initialization and underlying handle-table allocation/removal implementations remain outside the listed scope; the internal object and capacity/magic lifecycle are not fully recovered."
 behavior = "Allocate and associate material-container handles, validate magic/generation on lookup, remove handles, iterate live entries, and expose/finalize the singleton list."
 elapsed_hours = 0.023
 iterations = 2
 discoveries = ["A helper taking the enclosing list rather than its embedded table reproduces target pointer retention and register allocation.", "The list-scoped lookup preserves the existing magic/generation logic and exact GetMaterial code while recovering the 108-byte add wrapper."]
+deferred_reason = "All four #519 functions differ only by the documented XG::HeapManager LTCG boundary (XG/Heap.h): our heap Alloc/Free calls load rcx=&g_heap, which the target dropped. Ctor (0x85 vs 0x9a) and Initialize (0x65 vs 0x70) also keep one more callee-saved register as a consequence; dtor (0x48 vs 0x4f) and vector deleting dtor (0xa3 vs 0xb8) are otherwise instruction-identical. Relocations match. The fix belongs to a shared heap prerequisite, not to this TU."
 
 [[unit]]
 module = "render_pass_x64"

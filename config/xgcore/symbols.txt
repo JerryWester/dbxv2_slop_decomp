@@ -1313,7 +1313,7 @@
 0x1800309c0 0x2c7 sub_1800309c0 kind=func
 0x180030c90 0x29 sub_180030c90 kind=func
 0x180030cc0 0x2b sub_180030cc0 kind=leaf
-0x180030cf0 0xa3 ??_GEmMaterialContainerList@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
+0x180030cf0 0xa3 ??_EEmMaterialContainerList@Eva@XG@@UEAAPEAXI@Z kind=func  # #519: vector deleting dtor (array branch via eh vector destructor iterator)
 0x180030da0 0x8f ??_GEmMaterialContainer@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
 0x180030e30 0x3c sub_180030e30 kind=func
 0x180030e70 0x8d sub_180030e70 kind=func
