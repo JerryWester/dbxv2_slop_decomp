@@ -41692,7 +41692,7 @@
 0x1408a4b50 0x46 sub_1408a4b50 kind=func
 0x1408a4ba0 0x39 sub_1408a4ba0 kind=func
 0x1408a4be0 0x27 sub_1408a4be0 kind=func
-0x1408a4c10 0x23 XG::Game::Common::TtlCommonTimer::TtlCommonTimer_ctor_or_dtor_1 kind=func  # guess
+0x1408a4c10 0x23 ?PlayCommonTimerCue@Common@Game@XG@@YAXXZ kind=func  # guess
 0x1408a4c40 0x1c sub_1408a4c40 kind=leaf
 0x1408a4c60 0x22 ??0TtlCommonTimer@Common@Game@XG@@QEAA@XZ kind=leaf
 0x1408a4c90 0x3c ??_G?$Singleton@VTtlCommonTimer@Common@Game@XG@@@XG@@UEAAPEAXI@Z kind=func  # medium

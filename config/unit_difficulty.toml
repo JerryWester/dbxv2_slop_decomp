@@ -293,7 +293,7 @@ reason = "Issue #186: ready queue rank 1, effort 5.65, medium confidence. Shared
 scope_reviewed = true
 layout_known = true
 scope_notes = "Reviewed all eleven listed functions: singleton base/vtable, flags at 8/0x10/0x14, unsigned duration at 0x0c, elapsed float at 0x18, and registration's nested allocation and vector insertion. Only registration lacks exact matching evidence."
-scope_functions = ["0x14003e6f0", "0x14003fe10", "0x1408a4c60", "0x1408a4c90", "0x1408a4cd0", "0x1408a4cf0", "0x1408a4d20", "0x1408a4d50", "0x1408a4d70", "0x1408a4da0", "0x1408a4e00"]
+scope_functions = ["0x1408a4c10", "0x14003e6f0", "0x14003fe10", "0x1408a4c60", "0x1408a4c90", "0x1408a4cd0", "0x1408a4cf0", "0x1408a4d20", "0x1408a4d50", "0x1408a4d70", "0x1408a4da0", "0x1408a4e00"]
 blockers = ["RegisterCommonTimer still differs in nested-allocation exception handling and stack lifetimes with v141; ordinary factory-helper and constructor-definition-order changes do not resolve it (issue #186)."]
 deferred_reason = "Released with 10/11 listed functions matching. Registration needs further allocation/exception-context evidence; the manifest remains incomplete."
 class_recovery = "partial"
@@ -301,7 +301,7 @@ recovery_notes = "Countdown state and singleton lifetime operations are implemen
 behavior = "Start, reset, pause-aware update, elapsed and bounded remaining-frame queries, completion status, and singleton registration/cleanup."
 elapsed_hours = 0.045
 iterations = 4
-discoveries = ["GetRemaining tests duration again on the not-started path; IsFinished combines the started check with zero remaining time.", "Two remaining query functions now exactly match 67 target bytes.", "A rebuilt local harness agrees with 16,384 controlled retail steps per timer and singleton registration/release; behavioral agreement does not certify registration's code match."]
+discoveries = ["GetRemaining tests duration again on the not-started path; IsFinished combines the started check with zero remaining time.", "Two remaining query functions now exactly match 67 target bytes.", "A rebuilt local harness agrees with 16,384 controlled retail steps per timer and singleton registration/release; behavioral agreement does not certify registration's code match.", "#585: 0x1408a4c10 (35 bytes, symbol guessed as a TtlCommonTimer ctor/dtor) is actually a free helper placed just before the timer methods. It calls sub_140364060(2, 0), then tail-calls sub_140363840(1, 0x19a, 0) (sound channel and cue, by analogy with SelectSoundSys). Added as PlayCommonTimerCue (name GUESS); exact on the first build, about 0.1 h."]
 
 [[unit]]
 module = "xgcore"

@@ -25,6 +25,16 @@ namespace Common {
 
 extern SingletonObjList* g_singleton_objects;
 
+void sub_140364060(int channel, int value);
+void sub_140363840(int channel, int cue, int value);
+
+// GUESS: name. Sits directly before the timer methods; stops sound channel 2
+// and starts cue 0x19a on channel 1.
+void PlayCommonTimerCue() {
+    sub_140364060(2, 0);
+    sub_140363840(1, 0x19a, 0);
+}
+
 __declspec(noinline) TtlCommonTimer::TtlCommonTimer()
     : m_started(0), m_duration(0), m_running(0), m_paused(0), m_elapsed(0.0f) {}
 
