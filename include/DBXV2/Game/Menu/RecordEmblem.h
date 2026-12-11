@@ -46,6 +46,15 @@ struct EmblemTable1 {
 
 struct EmblemTable2 {
     void Func84DC60(const unsigned int& index, const unsigned int& value);  // sub_14084dc60
+    int Func84DB30(const unsigned int& index);                          // sub_14084db30
+    int Func84DB70(const unsigned int& index);                          // sub_14084db70
+    void Func84DBE0(const unsigned int& index, const int& value);       // sub_14084dbe0
+};
+
+// GUESS: the save-data object shared_vfunc_14004B9B0 returns. Its flag
+// getter folds into CLobbyVfxOwner::vf18 (+0x60 != 0).
+struct EmblemSaveData {
+    int Func4BD4F0();  // XG::Game::Lobby::CLobbyVfxOwner::vf18
 };
 
 struct EmblemSaveSync {
@@ -55,24 +64,39 @@ struct EmblemSaveSync {
 
 struct EmblemSaveSystem {
     EmblemSaveSync* Func828C70();  // nt_savesync_140828C70
+    EmblemSaveData* GetSaveData(); // shared_vfunc_14004B9B0
 };
 extern EmblemSaveSystem* g_emblem_sys_8310;  // dat_141568310
 
 class RecordEmblem : public OggyBaseSe {
 public:
     ~RecordEmblem() override;
+    void vf09(float elapsed) override;
+    void vf14(const OggyEventPrefix* event) override;
+    void vf15() override;
+    void vf17(const OggyEventPrefix* event) override;
 
 private:
     void Func66DBD0();  // sub_14066dbd0
+    void Func5B4DD0(std::vector<EmblemEntry>* lists);  // sub_1405b4dd0
+    void Func5B5180();                    // sub_1405b5180
+    int Func5B68D0(int index);            // sub_1405b68d0
+    int Func5B5E50(int index);            // sub_1405b5e50
+    int Func5B5540(int index);            // sub_1405b5540
+    void Func5B85F0(int value);           // sub_1405b85f0
+    void Func5B8180(int value);           // sub_1405b8180
+    void Func5B5430(int value);           // sub_1405b5430
 
-    unsigned char m_pad1f0[0x08];           // +0x1f0
+    int m_index1f0;                         // +0x1f0
+    int m_tab1f4;                           // +0x1f4
     std::vector<EmblemEntry> m_vecs1f8[3];  // +0x1f8
     std::vector<EmblemEntry> m_vec240;      // +0x240
     std::vector<EmblemEntry> m_vec258;      // +0x258
     EmblemStr m_arr270[10];                 // +0x270
-    unsigned char m_pad3b0[0x08];           // +0x3b0
+    int m_event3b0;                         // +0x3b0 set by vf14
+    int m_built3b4;                         // +0x3b4 vf09 built the lists
     Battle::CharacterFileTable m_char_files;// +0x3b8
-    unsigned char m_pad3d8[0x08];           // +0x3d8
+    const void* m_street_names3d8;          // +0x3d8 StreetNameParam.snp
     EmblemSub3E0* m_sub3e0;                 // +0x3e0
 };
 

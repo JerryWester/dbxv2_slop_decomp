@@ -575,8 +575,8 @@ functions = ["0x1404f79f0", "0x1404f7d30"]
 
 [[unit]]
 name = "Game/Menu/RecordEmblem"
-complete = true
-functions = ["0x1405b3e00", "0x1405b4150"]
+complete = false
+functions = ["0x1405b3e00", "0x1405b4150", "0x1405b4190", "0x1405b41c0", "0x1405b41e0", "0x1405b4a30"]
 
 [[unit]]
 name = "Game/Menu/LoadVs"

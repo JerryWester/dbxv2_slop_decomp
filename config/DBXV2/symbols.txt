@@ -26466,9 +26466,9 @@
 0x1405b3aa0 0x356 XG::Game::Menu::RecordEmblem::RecordEmblem_ctor_or_dtor_1 kind=func  # guess
 0x1405b3e00 0x341 ??1RecordEmblem@Menu@Game@XG@@UEAA@XZ kind=func  # medium
 0x1405b4150 0x3c ??_GRecordEmblem@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1405b4190 0x24 XG::Game::Menu::RecordEmblem::vf15 kind=func  # guess
-0x1405b41c0 0x1e XG::Game::Menu::RecordEmblem::vf14 kind=func  # guess
-0x1405b41e0 0xa1 XG::Game::Menu::RecordEmblem::vf17 kind=func  # guess
+0x1405b4190 0x24 ?vf15@RecordEmblem@Menu@Game@XG@@UEAAXXZ 
+0x1405b41c0 0x1e ?vf14@RecordEmblem@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z 
+0x1405b41e0 0xa1 ?vf17@RecordEmblem@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z 
 0x1405b42a0 0x22 sub_1405b42a0 kind=func
 0x1405b42d0 0x25 sub_1405b42d0 kind=func
 0x1405b4300 0x25 sub_1405b4300 kind=func
@@ -26493,7 +26493,7 @@
 0x1405b4990 0xe sub_1405b4990 kind=leaf
 0x1405b49a0 0x72 sub_1405b49a0 kind=func
 0x1405b4a20 0x10 sub_1405b4a20 kind=leaf
-0x1405b4a30 0x392 XG::Game::Menu::RecordEmblem::vf09 kind=func  # guess
+0x1405b4a30 0x392 ?vf09@RecordEmblem@Menu@Game@XG@@UEAAXM@Z 
 0x1405b4dd0 0x51 sub_1405b4dd0 kind=func
 0x1405b4e21 0x32c frag_1405b4e21 kind=frag
 0x1405b514d 0x2c frag_1405b514d kind=frag
