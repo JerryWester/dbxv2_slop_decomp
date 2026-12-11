@@ -4388,6 +4388,22 @@ deferred_reason = "Released #500 cleanly without adding a synthetic delete[] hel
 discoveries = ["Claim #500 triage: confirmed 0x1402dd140 is ??_EFileRequest (vector deleting dtor) and 0x1402dd050 is ??1FileRequest (73/73B exact size). Restored FileRequest.h/cpp/units.toml/symbols.txt to avoid adding a synthetic delete[] function."]
 
 [[unit]]
+module = "render_pass_x64"
+name = "Game/Common/SceneNoiseManager"
+band = 2
+reason = "Issue #501: render_pass_x64 extension rank 1 (overall rank 3, band 2, effort 10.58, low confidence). Extended existing 8/8 TU with copy constructor (0x18001b0e0), copy assignment (0x18001bd80), and vector deleting destructor (0x18001ccd0); all 11/11 functions match 100% exact."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All 11 functions reviewed: 8 existing methods (0x180045320..0x1800458a0) plus 3 RENDERPASS_API compiler-generated members: copy ctor 0x18001b0e0 (90B), copy assignment 0x18001bd80 (69B), and vector deleting dtor 0x18001ccd0 (135B, relabeled from ??_G to ??_E in symbols.txt). Layout (0x70B) is fully recovered: vptr (+0x00), m_initialized (+0x08), std::unordered_map<int, EmTextureContainer*> (+0x10), std::bitset<16> (+0x50), SamplerManager (+0x58)."
+scope_functions = ["0x18001b0e0", "0x18001bd80", "0x18001ccd0", "0x180045320", "0x1800453c0", "0x180045430", "0x1800455b0", "0x1800456e0", "0x1800457f0", "0x180045820", "0x1800458a0"]
+class_recovery = "reviewed"
+recovery_notes = "11/11 functions exact (including copy ctor, copy assign, vector deleting dtor, and all 8 methods; 9/9 new relocations verified 1-to-1). Complete 0x70B layout, virtual destructor interface, and texture/sampler ownership are recovered."
+behavior = "Manages up to 16 scene noise textures in an unordered_map keyed by bitset-allocated IDs, with an owned SamplerManager; exported copy ctor/assign copy map, bitset, and sampler fields, and vector deleting dtor destroys scalar or cookie-counted arrays."
+elapsed_hours = 0.04
+iterations = 2
+discoveries = ["Claim #501 (2 compiles): 11/11 exact (+3 functions, +294 bytes, 9/9 new relocations verified). Relabeled 0x18001ccd0 from ??_G to ??_E (vector deleting dtor) and added extern template declarations for std::unordered_map<int, EmTextureContainer*> copy ctor/assign to match out-of-line sub_180019630/sub_18001b7f0."]
+
+[[unit]]
 module = "DBXV2"
 name = "Game/Common/OggyBase"
 band = 3

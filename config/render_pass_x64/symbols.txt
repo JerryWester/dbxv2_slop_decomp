@@ -342,7 +342,7 @@
 0x18001cb20 0x87 ??_ESamplerManager@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x18001cbb0 0x87 ??_GSceneColorPaletteManager@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x18001cc40 0x87 ??_GSceneEnvToonManager@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x18001ccd0 0x87 ??_GSceneNoiseManager@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
+0x18001ccd0 0x87 ??_ESceneNoiseManager@Common@Game@XG@@UEAAPEAXI@Z kind=func  # exact
 0x18001cd60 0x87 ??_ETRUColorCustomizer@DynToon@XG@@UEAAPEAXI@Z kind=func  # medium
 0x18001cdf0 0x67 ??_G?$SingletonObj@VDecalManager@Common@Game@XG@@@XG@@UEAAPEAXI@Z kind=func  # medium
 0x18001ce60 0x67 ??_G?$SingletonObj@VDynToonRendererInterface@DynToon@XG@@@XG@@UEAAPEAXI@Z kind=func  # medium
