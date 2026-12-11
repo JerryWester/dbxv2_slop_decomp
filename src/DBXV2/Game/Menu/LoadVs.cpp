@@ -2,6 +2,8 @@
 #include "Game/Common/GameRenderPass.h"
 #include "Eva/EmCanvas.h"
 #include "Eva/EmTexture.h"
+#include "Eva/EmDrawContext.h"
+#include "Game/Menu/OggyBaseSe.h"
 #include <vector>
 
 // The original client imports this explicit render-pass specialization's data.
@@ -41,6 +43,8 @@ extern LoadVsMenuMain* g_1415681d0;
 // sub_140348520(30, 0) call.
 extern std::vector<void*> g_141587a58;
 void sub_140348520(int index, int value);
+
+extern LoadVsSystem* g_1415681c0;  // dat_1415681c0
 
 LoadVs::~LoadVs() {
     m_sampler.Finalize();
@@ -92,6 +96,47 @@ LoadVs::~LoadVs() {
             m_textures[i]->Uninstantiate();
         }
     }
+}
+
+void LoadVs::vf17(const OggyEventPrefix* event) {
+    if (event->value_count >= 1 && event->value_type == 4 && static_cast<int>(event->first_number) == 0) {
+        g_1415681c0->m_flags24 |= 0x800;
+        for (int i = 0; i < 6; ++i) {
+            if (m_players[i] != nullptr) m_players[i]->vf34(0);
+        }
+        if (static_cast<int>(g_141587a58.size()) > 30 && g_141587a58[30] != nullptr && m_flag10b0 != 0) {
+            sub_140348520(30, 0);
+            m_flag10b0 = 0;
+        }
+        m_statef00 = 10;
+    }
+}
+
+void LoadVs::vf20(Eva::EmDrawContext* context) {
+    DrawPlayers(context);
+    Eva::EmGeDeviceContext* device = context->GetGeDeviceContext();
+    device->PushPriority();
+    device->SetPriorityScene(static_cast<Eva::EmPriorityScene>(3));
+    device->SetPrioritySubScene(43);
+    device->SetPriorityPass(static_cast<Eva::EmPriorityPass>(13));
+    device->ApplyPriority();
+    if (m_child10a0 != nullptr) {
+        device->SetPriorityPass(static_cast<Eva::EmPriorityPass>(13));
+        m_child10a0->vf11(context);
+    }
+    device->PopPriority();
+}
+
+void LoadVs::vf21() {
+    Load::vf21();
+    if (m_child10a0 != nullptr) m_child10a0->vf21();
+}
+
+int LoadVs::vf22() {
+    if (Load::vf22()) {
+        if (m_child10a0 == nullptr || m_child10a0->vf22()) return 1;
+    }
+    return 0;
 }
 
 }  // namespace Menu

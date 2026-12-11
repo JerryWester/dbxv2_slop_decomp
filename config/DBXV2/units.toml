@@ -627,7 +627,7 @@ functions = ["0x1405b3e00", "0x1405b4150", "0x1405b4190", "0x1405b41c0", "0x1405
 
 [[unit]]
 name = "Game/Menu/LoadVs"
-functions = ["0x140563df0", "0x1405640f0", "0x1405640a0"]
+functions = ["0x140563df0", "0x1405640a0", "0x1405640f0", "0x140564190", "0x140564b80", "0x140564fd0", "0x140566210"]
 
 [[unit]]
 name = "Game/Menu/SelectCharacter"
