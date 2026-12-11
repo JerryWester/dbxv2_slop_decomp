@@ -22668,6 +22668,7 @@
 0x1404c1e70 0xe4 sub_1404c1e70 kind=func
 0x1404c1f60 0xa1 XG::Game::Menu::ArtBookBg::ArtBookBg_ctor_or_dtor_1 kind=func  # guess
 0x1404c2010 0x46 ??_GArtBookBg@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
+0x1404c2060 0xe shared_vfunc_1404C2060 kind=leaf  # guess; ICF if (+0x1e0) Menu::OggyBase::vf11 (TtlMenuBg slot 11, #702)
 0x1404c2070 0x2e sub_1404c2070 kind=func
 0x1404c20a0 0x7 sub_1404c20a0 kind=leaf
 0x1404c20b0 0x110 XG::Game::Menu::ArtBookBg::vf09 kind=func  # guess
@@ -42200,9 +42201,11 @@
 0x1408bfcfe 0x20d frag_1408bfcfe kind=frag
 0x1408bff0b 0x20 frag_1408bff0b kind=frag
 0x1408bff30 0x67 sub_1408bff30 kind=func
-0x1408bffa0 0xe8 XG::Game::Menu::TtlMenuBg::TtlMenuBg_ctor_or_dtor_1 kind=func  # guess
+0x1408bffa0 0xe8 ??0TtlMenuBg@Menu@Game@XG@@QEAA@XZ kind=func  # TtlMenuBg (GUESS name); #702
 0x1408c0090 0x4f ??_GTtlMenuBg@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1408c0130 0x39 sub_1408c0130 kind=func
+0x1408c0100 0x26 ?vf09@TtlMenuBg@Menu@Game@XG@@UEAAXM@Z kind=leaf  # TtlMenuBg (GUESS name); #702
+0x1408c0130 0x39 ?StateLoad@TtlMenuBg@Menu@Game@XG@@AEAAXM@Z kind=func  # TtlMenuBg (GUESS name); #702
+0x1408c0170 0xe ?StateRun@TtlMenuBg@Menu@Game@XG@@AEAAXM@Z kind=leaf  # TtlMenuBg (GUESS name); #702
 0x1408c0180 0xf6 ??0TtlMenuPopup@Menu@Game@XG@@QEAA@HH@Z kind=func  # TtlMenuPopup (GUESS name); #679
 0x1408c0280 0x69 ??_GTtlMenuPopup@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1408c02f0 0x3d ?vf09@TtlMenuPopup@Menu@Game@XG@@UEAAXM@Z kind=func  # TtlMenuPopup (GUESS name); #679

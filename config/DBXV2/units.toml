@@ -853,6 +853,11 @@ complete = false
 functions = ["0x1408a7100", "0x1408a7660", "0x1408a7aa0", "0x1408a7b00", "0x1408a8510"]
 
 [[unit]]
+name = "Game/Menu/TtlMenuBg"
+complete = true
+functions = ["0x1408bffa0", "0x1408c0090", "0x1408c0100", "0x1408c0130", "0x1408c0170"]
+
+[[unit]]
 name = "Game/Menu/TtlMenuCommonTitle"
 complete = true
 functions = ["0x1408a6e80", "0x1408a6f40", "0x1408a6f90", "0x1408a6fb0", "0x1408a6ff0", "0x1408a7030", "0x1408a7090"]

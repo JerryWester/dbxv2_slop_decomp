@@ -5252,6 +5252,22 @@ discoveries = ["Claim #494 (2 compiles): 2/2 exact (1139/1139 bytes, 42/42 reloc
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/TtlMenuBg"
+band = 1
+reason = "Issue #702: class expansion of the generated deleting-destructor-only group Game/Menu/TtlMenuBg (DBXV2 non-generated prospective/extension queues exhausted; earlier rejected only because vtable slots 9/11 and the state functions were missing from symbols.txt). RTTI/vtable/ctor review found a 0x210-byte Menu::OggyBase subclass with 5 own functions; 5/5 (420/420 bytes) match exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: XG::Game::Menu::TtlMenuBg : Menu::OggyBase (-> Common::OggyBase, Job::Helper, OggyBaseLayoutFixer). Vtable dat_141123f58 has 18 slots; own entries are [0] ??_G 0x1408c0090 and [9] vf09 0x1408c0100 (added, 0x26 bytes). Slot 11 is 0x1404c2060, an ICF body 'if (+0x1e0) Menu::OggyBase::vf11' inside the ArtBookBg range (added as shared_vfunc_1404C2060, left unassigned); the rest are inherited Menu/Common::OggyBase entries. Vtable xrefs: constructor 0x1408bffa0 and ??_G only. The constructor stores the 16-byte member-function pointers StateLoad 0x1408c0130 and StateRun 0x1408c0170 (added, 0xe bytes; referenced only by this constructor) into the state table vf09 dispatches. Owner sub_1408d4860 allocates 0x210 bytes and calls TtlMenuBg(). 0x1408bff30 is reached from TtlTrendGauge::vf17 and is excluded. Layout: Menu::OggyBase to +0x1d8, 8 opaque bytes, m_visible1e0, m_state1e4, State m_states1e8[2], 8 unaccessed bytes; sizeof 0x210. Data: dat_1414c41f8 (ttl/BG_MENU.iggy pair)."
+scope_functions = ["0x1408bffa0", "0x1408c0090", "0x1408c0100", "0x1408c0130", "0x1408c0170"]
+class_recovery = "reviewed"
+recovery_notes = "5/5 listed functions exact. Every relocation was checked one-to-one: vtable dat_141123f58 = ??_7TtlMenuBg, Menu::OggyBase ctor/dtor/vf05/vf08/vf09, __imp_?HeapFree, dat_1414c41f8, sub_1402c8040, sub_1402c83e0, sub_1402c7560, sub_1402c7810 and the two own state functions. vf09 has no relocations (indexed member-function-pointer jump). Layout, virtual interface, ownership (no owned members beyond the base) and adjacent methods were reviewed. Nothing in this class writes m_visible1e0 after construction; the writer (presumably the owner) is not identified. The bytes at +0x1d8 and +0x208 stay opaque."
+behavior = "Title menu background movie (ttl/BG_MENU.iggy). The constructor builds a Menu::OggyBase(2, 2), requests the iggy pair, starts the movie, installs the two-state table and calls sub_1402c7560(this, 0x17, 0). vf09 dispatches the current state: StateLoad waits for vf07 (load finished), opens the movie with vf08(1, -1, -1) and moves to StateRun, which updates the base only while m_visible1e0 is set; slot 11 likewise draws only while visible. The destructor runs sub_1402c7810 before ~Menu::OggyBase."
+elapsed_hours = 0.15
+iterations = 1
+discoveries = ["Claim #702: the state table is an array of 16-byte member-function pointers (Menu::OggyBase has multiple inheritance), assigned in the constructor body through a stack temporary; vf09 compiles to the indexed jump with the adjustor load. Unlike CmnMenuFade, the file-request loop stays a loop here.", "StateLoad calls vf07 virtually but vf08 as a qualified Menu::OggyBase call."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/TtlMenuCommonTitle"
 band = 2
 reason = "Issue #665: class expansion of the generated deleting-destructor-only group Game/Menu/TtlMenuCommonTitle (exploration, band 2, low confidence; DBXV2 prospective/extension queues exhausted). RTTI/vtable/caller review found a 0x1e0-byte Menu::OggyBase subclass with 7 functions; 7/7 (800/800 bytes) match exact with MSVC v141 on the first compile."
