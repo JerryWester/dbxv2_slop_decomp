@@ -4252,3 +4252,19 @@ elapsed_hours = 0.06
 iterations = 4
 deferred_reason = "Release #490 as clean 1/2 partial: ~SelectCharacter (877/877B) differs only in MSVC constant-argument scheduling on UserLog::Send(14, 3, 0, 0) (xor r9d; xor r8d; lea edx, [r9+3]; lea ecx, [rdx+0xb] vs mov edx, 3; lea ecx, [rdx+0xb]; xor r9d; xor r8d) and compensating 1-byte alignment nop at +0x15f."
 discoveries = ["Claim #490 (4 compiles): 1/2 exact (??_GSelectCharacter 60/60B); ~SelectCharacter matches 877/877 bytes with all 41 relocations verified. Non-trivially-copyable SelectColor union passed by value with out-of-order byte stores (g, b, r, a) reproduced the exact EmColor32 stack copy sequence at +0x1f9..+0x219. Attempt 4 tested an inline wrapper for UserLog::Send(14, 3) with identical scheduling and was restored."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Menu/Kokuzouko"
+band = 4
+reason = "Issue #492: DBXV2 prospective exploration rank 1165 (band 4, effort 20.79, low confidence). Both listed destructor functions match 100% exact (2/2, 1110/1110 bytes, 42/42 relocations verified) on attempt 1."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Reviewed 0x14054aca0 (~Kokuzouko, 1050B) and 0x14054b0c0 (??_GKokuzouko, 60B). Inherits OggyBaseSe (+0x00..+0x1f0). Derived members: two std::vector<int> at +0x218 and +0x230, std::vector<KokuzoukoElem90> (0x90B elements) at +0x248, owned KokuzoukoSub260* at +0x260 (5 string arrays 69+6+8+3+12 plus 6 strings at +0xc40..+0xce0), Battle::CharacterFileTable at +0x268, 0x20B string at +0x288, two 7-element 0x20B string arrays at +0x2a8 and +0x388, FesReceptionState at +0x468 (0xa0B), two 0x20B strings at +0x520/+0x540, and 7 polymorphic pointers at +0x560/+0x568/+0x570/+0x580/+0x588/+0x598/+0x5a0."
+scope_functions = ["0x14054aca0", "0x14054b0c0"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions exact (1110/1110 bytes, 42/42 relocations verified). Full constructor, virtual methods, and exact fields of KokuzoukoElem90 remain outside this TU's scope."
+behavior = "Calls Kokuzouko::vf03(), Func66DBD0(), Func2C7810(); deletes and nulls owned KokuzoukoSub260 (+0x260) and 7 polymorphic pointers (+0x568/+0x560/+0x570/+0x580/+0x588/+0x598/+0x5a0); calls sub_1402e3550()->vf04(1); swaps m_vec218 and m_vec230 into a local std::vector<int> and m_vec248 into a local std::vector<KokuzoukoElem90>; releases CharacterFileTable (+0x268); destroys the two local swap vectors, all embedded strings/FesReceptionState/CharacterFileTable/vectors; and tail-calls ~OggyBaseSe."
+elapsed_hours = 0.04
+iterations = 1
+discoveries = ["Claim #492 (1 compile): 2/2 exact on attempt 1 (1110/1110 bytes, 42/42 relocations verified at exact offsets, types, and targets). Naming the two swap-to-clear local vectors (std::vector<int> tmp_int; std::vector<KokuzoukoElem90> tmp_90;) before ReleaseCharacterFiles reproduced the exact 1050-byte body including both inlined >=0x1000 HeapFree checks and _invalid_parameter_noinfo_noreturn calls."]

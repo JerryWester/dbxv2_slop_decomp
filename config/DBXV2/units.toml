@@ -539,3 +539,8 @@ functions = ["0x140563df0", "0x1405640f0", "0x1405640a0"]
 name = "Game/Menu/SelectCharacter"
 complete = false
 functions = ["0x1405e1c60", "0x1405e2120"]
+
+[[unit]]
+name = "Game/Menu/Kokuzouko"
+complete = true
+functions = ["0x14054aca0", "0x14054b0c0"]
