@@ -18,8 +18,8 @@ const wchar_t* sub_14066d170(OggyBase* self, const wchar_t* key, int first, int 
 void sub_1402c82a0(OggyBase* self, int index, int value);
 int sub_1402baa00(int arg);
 unsigned int sub_140619700();
-int sub_140858470(int table, unsigned short id, int which);
-int sub_140859850(int table, unsigned short id, int which);
+int sub_140858470(unsigned short table, unsigned short id, int which);
+int sub_140859850(unsigned short table, unsigned short id, int which);
 void sub_14085b750(unsigned char value);
 extern int g_14158c198;  // dat_14158c198
 
@@ -103,10 +103,8 @@ void Kokuzouko::vf14(const OggyEventPrefix* event) {
         if (m_mode1f0 == 3 && value < 0) value = 0;
         m_value1f4 = value;
         m_values508[m_mode1f0] = value;
-        if (sub_1402baa00(0) && m_mode1f0 == 1) {
-            g_14158c198 = 1;
-            sub_14066d830(this, 4, 1);
-        }
+        g_14158c198 = (sub_1402baa00(0) && m_mode1f0 == 1) ? 1 : 0;
+        sub_14066d830(this, 4, 1);
     }
 }
 
