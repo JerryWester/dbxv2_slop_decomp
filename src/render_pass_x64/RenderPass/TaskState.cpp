@@ -88,5 +88,22 @@ State* GetNextTaskState() {
     return state;
 }
 
+void BeginRender(Eva::EmDrawContext* context, RenderTaskWork* work) {
+    GetTaskState(work->state_index)->Begin(context);
+}
+
+void EndRender(Eva::EmDrawContext* context, RenderTaskWork* work) {
+    GetTaskState(work->state_index)->End(context);
+}
+
+// Render pass globals next to the submission inputs above (RenderLod reads
+// the same block). GUESS: the table maps RenderTechniqueId to technique slots.
+extern "C" int dat_1816e5cc0[];
+extern "C" unsigned int dat_1816e5ffc;
+
+int GetTechIndex(RenderTechniqueId id) { return dat_1816e5cc0[id]; }
+
+int IsRenderFlag(unsigned int flag) { return dat_1816e5ffc & flag; }
+
 }  // namespace RenderPass
 }  // namespace XG

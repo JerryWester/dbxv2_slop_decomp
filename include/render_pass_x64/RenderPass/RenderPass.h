@@ -138,6 +138,10 @@ public:
 class State : public StateBlock {
 public:
     void CreateSamplers();              // sub_1800717f0; existing caller ABI retained
+    // GUESS: names. Apply and restore this state around a task's drawing
+    // (BeginRender/EndRender forward to them).
+    void Begin(Eva::EmDrawContext* context);  // sub_180074590
+    void End(Eva::EmDrawContext* context);    // sub_1800749c0
 
     unsigned int m_secondary_flags;     // 0x15c, reset before sub_180071930
     unsigned char m_unk160[0x158];
@@ -321,6 +325,7 @@ RENDERPASS_API State* GetTaskState(int index);
 RENDERPASS_API State* GetNextTaskState();
 RENDERPASS_API void BeginRender(Eva::EmDrawContext* context, RenderTaskWork* work);
 RENDERPASS_API void EndRender(Eva::EmDrawContext* context, RenderTaskWork* work);
+RENDERPASS_API int IsRenderFlag(unsigned int flag);
 RENDERPASS_API void GetScreenSize(unsigned int& width, unsigned int& height);
 RENDERPASS_API void GetScreenSize(float& width, float& height);
 RENDERPASS_API void GetScreenSizeByMode(float& x, float& y, float& w, float& h, PostParam* param);
