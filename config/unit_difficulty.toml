@@ -5106,6 +5106,22 @@ discoveries = ["Claim #493 (3 compiles): 2/2 exact (1110/1110 bytes, 42/42 reloc
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/TtlCmnList"
+band = 2
+reason = "Issue #684: class expansion of the generated deleting-destructor-only group Game/Menu/TtlCmnList (prospective exploration rank 616, band 2; DBXV2 non-generated prospective/extension queues exhausted). RTTI/vtable/ctor review found a 0x228-byte Menu::OggyBaseSe subclass with 7 functions; 7/7 (1264/1264 bytes) match exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: XG::Game::Menu::TtlCmnList : Menu::OggyBaseSe. Vtable dat_141125848 has 18 slots; only [0] ??_G 0x1408cc020 and [17] vf17 0x1408cc120 are own (slot 9 is the ICF body shared_vfunc_14055CE00). Vtable xrefs: constructor 0x1408cbee0 (OggyBaseSe(2, 20), int capacity) and ??_G. The range 0x1408cbee0..0x1408cc420 holds only this class: AddItem 0x1408cc090 (push_back into both vectors), vf17 with frags to 0x1408cc259, PlayInAnim 0x1408cc260 / PlayOutAnim 0x1408cc2b0 (UI lookup + set_member of \"InAnim\"/\"OutAnim\") and Refresh 0x1408cc300; 0x1408cc420 starts TtlMenuProf. Layout: OggyBaseSe to +0x1f0, std::vector<std::wstring> +0x1f0, std::vector<int> +0x208, ints +0x220/+0x224 initialized to -1. Data: dat_1414c4478 (COMMON_TTL_MENU iggy pair)."
+scope_functions = ["0x1408cbee0", "0x1408cc020", "0x1408cc090", "0x1408cc120", "0x1408cc260", "0x1408cc2b0", "0x1408cc300"]
+class_recovery = "reviewed"
+recovery_notes = "7/7 listed functions exact. Every relocation was checked one-to-one: vtable dat_141125848, OggyBaseSe ctor/dtor, Menu::OggyBase::vf05, __imp_HeapFree, _Reallocate_exactly for vector<wstring>/vector<int> (sub_140506cc0/sub_140091d50), the shared ICF _Xlength sub_140041ae0 (both vector types), ~vector<int> sub_14004cc40, ~vector<wstring> sub_1402f5e10, allocator construct<wstring> sub_14065fb50, _Emplace_reallocate for wstring/int (sub_140526310/sub_14004bce0), sub_1402c8040/82a0/8340/83e0, sub_1408a4a70, L\"\" dat_140f68388, \"InAnim\"/\"OutAnim\" and dat_1414c4478. Layout, own virtual interface and every adjacent member are covered."
+behavior = "Seven-row text/value list (COMMON_TTL_MENU.iggy). The constructor reserves both vectors to the given capacity, requests the iggy pair and starts the movie. AddItem appends a text and a value. vf17 handles UI events with at least one value: event 0 fills rows 3..9 with texts from the given top index (L\"\" past the end) and values 10..16 with m_values[i] (not top+i; 1 past the end); events 1 and 2 store the top/cursor rows; event 3 forwards the index to sub_1408a4a70. Refresh writes the flag to slot 0x13 and the item count to slot 0. For top >= 0 it derives a missing cursor as min(count, 7) - min(count - top, 7), writes and stores top/cursor, then sets the scroll marker slot 0x12 (mode 0: count > 7, 1: on, 2: off)."
+elapsed_hours = 0.15
+iterations = 6
+discoveries = ["Claim #684: the UI lookup result must be a separate statement before set_member, or the interface pointer is loaded once for both calls. Refresh's mode switch has a separate UI call per case, which the compiler merges. The missing-cursor formula must call size() inside the size_t ternary; a local count or std::min narrows the 64-bit cmovb.", "The implicit member destructors stay out of line in ??_G here (~vector<int>, ~vector<wstring>) with v141 at /Ob1, unlike TtlMenuPopup (#679), whose inlined ~basic_string retail keeps out of line."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/TtlDeckSelect"
 band = 4
 reason = "Issue #494: DBXV2 prospective exploration rank 1165 (band 4, effort 21.13, low confidence). Both listed destructor functions match 100% exact (2/2, 1139/1139 bytes, 42/42 relocations verified) in 2 compiles."
