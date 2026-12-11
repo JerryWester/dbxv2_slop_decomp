@@ -453,6 +453,22 @@ deferred_reason = "#741 partial at 30/40: remaining functions are scheduling-onl
 
 [[unit]]
 module = "render_pass_x64"
+name = "Game/Common/RenderPassInstance"
+band = 1
+reason = "Issue #760: manual exploration scope (free exported C functions are not grouped by rank_units.py). The render_pass_x64 ready queue holds only previously ground partial units, prospective groups are covered by #747 or YEBIS-layout blocked, and the remaining blocked extensions are ICF-shared getters. Three small unassigned exports with no owning TU."
+scope_reviewed = true
+layout_known = true
+scope_notes = "The DLL's three extern C exports, CreateInstance 0x180022640, CreateInstanceBIRD 0x180022690 and ReleaseInstance 0x1800226e0, share one file-static GameRenderPass pointer (0x1816c8900) that is distinct from the Singleton<GameRenderPass> instance slot (0x1816c8928). Creation uses XG_NEW (imported operator new(size, name, line, file)) with the full 0x1940-byte GameRenderPass and its exported constructor; CreateInstance returns the IRenderPass base (this + 8, null-checked), CreateInstanceBIRD returns the object pointer, ReleaseInstance deletes through the virtual destructor and clears the pointer. Neighbouring code is CommonSceneShadow inline setters and GameRenderPassStateMgr, so these form a TU of their own rather than GameRenderPass members."
+scope_functions = ["0x180022640", "0x180022690", "0x1800226e0"]
+class_recovery = "reviewed"
+recovery_notes = "3/3 listed functions match, 190 bytes. The whole DLL entry interface is recovered: lazy single-instance creation, the two return views, and release. The static's name and CreateInstanceBIRD's declared return type are guesses (extern C names carry no type)."
+behavior = "CreateInstance creates the one GameRenderPass on first call and returns it as a RenderPass::IRenderPass; CreateInstanceBIRD does the same but returns the GameRenderPass pointer itself; ReleaseInstance deletes the instance, if any, and forgets it."
+elapsed_hours = 0.04
+iterations = 1
+discoveries = ["All three functions matched on the first compile with the natural source (if (!p) p = XG_NEW T; return p;), including the duplicated store in CreateInstanceBIRD's null branch and the null-checked base adjustment in CreateInstance.", "Relocations reviewed one-to-one: dat_1816c8900 maps to the file-static pointer at every use (5 in creation, 2 in release), plus the imported operator new(size, const char*, int, const char*) and GameRenderPass::GameRenderPass()."]
+
+[[unit]]
+module = "render_pass_x64"
 name = "Game/Common/SamplerManager"
 band = 2
 reason = "Issue #499: extension queue_rank 1 (band 2, effort 10.14, medium confidence), chosen after non-generated prospective work was exhausted (AGENTS.md priority 2). The three added exported implicit members match 100% exact with MSVC v141 (19.16.27054, /Ob1)."
