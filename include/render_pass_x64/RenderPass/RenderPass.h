@@ -290,6 +290,8 @@ RENDERPASS_API State* GetTaskState(int index);
 RENDERPASS_API State* GetNextTaskState();
 RENDERPASS_API void BeginRender(Eva::EmDrawContext* context, RenderTaskWork* work);
 RENDERPASS_API void EndRender(Eva::EmDrawContext* context, RenderTaskWork* work);
+RENDERPASS_API void GetScreenSize(unsigned int& width, unsigned int& height);
+RENDERPASS_API void GetScreenSize(float& width, float& height);
 RENDERPASS_API void GetScreenSizeByMode(float& x, float& y, float& w, float& h, PostParam* param);
 // GUESS: name. A shared task procedure that blends a low resolution pass in.
 void TaskProcBlendLowRez(Eva::EmTask& task);

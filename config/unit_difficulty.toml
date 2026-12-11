@@ -725,6 +725,23 @@ iterations = 1
 discoveries = ["Existing constructor and SetName bodies moved unchanged in behavior to out-of-class inline definitions in the shared header; the name copy still calls strncpy with width 32.", "The former TU-local CRT warning suppression is now scoped around the inline name-copy definition; no global warning policy, API or compiler flags changed.", "All 2697 prior matches retain raw bytes and relocation identities after rebuilding shared-header callers. No new whole-function match claimed; CanvasInfo remains 5/5, 287 bytes.", "Both CanvasHelper Add overloads now inline record initialization/name copy and differ only at the success-result return; prerequisite resolved without editing their implementations under this claim.", "Required v141 Ninja build and all 46 tooling tests pass; progress regenerated unchanged."]
 
 [[unit]]
+module = "render_pass_x64"
+name = "RenderPass/ScreenSize"
+band = 3
+reason = "#578: necessary unranked free-function utility exploration after untouched ready queue exhausted; prospective untouched class candidates are generated-only. Three adjacent exported screen-sizing helpers (464 bytes), implementation 4.78 + setup 8 points before scope review; initial low confidence. Shared provider used by #576 MainFrameCapture, PortraitManager and SceneSSPLManager."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#578 reviewed all three exported function bodies/imports. Both GetScreenSize overloads read EmDraw full-screen dimensions; float overload converts unsigned dimensions to float. GetScreenSizeByMode reads PostParam mode at 0 and four float words at 4/8/12/16: mode 0 copies the explicit dimension pairs; -1 multiplies screen dimensions by unsigned 10-bit fixed-point portfolio scale; other modes right-shift by mode-1 then clamp each dimension to [1,8192]. Non-explicit modes copy the first dimension pair to the second. Does not establish whether the original four floats were an array or scalar fields; PostParam layout remains unchanged."
+scope_functions = ["0x180075840", "0x180075870", "0x1800758d0"]
+class_recovery = "partial"
+recovery_notes = "#578 initial compile: two GetScreenSize overloads exact (132 bytes), with all four import relocations matching names/offsets/types. GetScreenSizeByMode remains partial; no owning class or allocation/lifetime state. Original PostParam source field types remain uncertain despite known offsets."
+behavior = "Queries full-screen dimensions as unsigned integers or floats and resolves explicit, scaled or power-of-two screen dimension pairs for render tasks."
+elapsed_hours = 0.1131
+iterations = 3
+discoveries = ["#578 initial required-v141 compile: both GetScreenSize overloads exact at48/84 bytes, all four import relocations identical. GetScreenSizeByMode298 vs332 bytes: compiler merges scaled/default conversion tails and redirects explicit-mode output references into the common tail. No evidence yet of a compiler-wide limitation.", "#578 second experiment tests mode dispatch as a switch with branch-local output-copy control flow, supported by original mode0/-1/default structure; produces304 vs332 bytes and retains merged conversion tails, so restored the simpler first source (298 bytes). No flags, exception or alias annotations changed."]
+deferred_reason = "#578 partial: GetScreenSizeByMode still needs source-level aliasing/helper/control-flow evidence explaining why retail retains separate scaled/default conversions and explicit-mode output stores. Initial if/return and switch probes produce298/304 vs332 bytes. Inspect original helper contracts or additional callers before more equivalent syntax variants; no demonstrated project-wide compiler barrier. Existing PostParam array-vs-scalar question remains unresolved. Full Ninja passes and all3579 saved prior instruction bytes and relocation targets are unchanged; progress adds only the two exact provider functions/132 bytes."
+
+[[unit]]
 module = "xgcore"
 name = "Eva/ModelCore"
 band = 3

@@ -252,3 +252,6 @@ functions = ["0x180017920", "0x18001b140", "0x18001b160", "0x18001b180", "0x1800
 name = "Game/Common/System/RenderSettings"
 complete = true
 functions = ["0x180076100", "0x180076190", "0x180076390", "0x180076540", "0x1800766e0", "0x180076720"]
+[[unit]]
+name = "RenderPass/ScreenSize"
+functions = ["0x180075840", "0x180075870", "0x1800758d0"]
