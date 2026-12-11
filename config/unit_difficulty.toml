@@ -4419,6 +4419,22 @@ discoveries = ["Claim #691: the constructor's flag zeroing and Setup's mask copy
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/QTEReleaseAction"
+band = 1
+reason = "Issue #721: class expansion of the generated deleting-destructor-only group Game/Battle/QTEReleaseAction (DBXV2 non-generated prospective/extension queues exhausted; Battle namespace chosen to avoid the concurrent Menu expansion worker). RTTI/vtable/factory review found a 0x20-byte QTEInputActionBase subclass plus its descriptor; 4/4 (215/215 bytes) match exact with MSVC v141 on the first compile."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: QTEReleaseAction : QTEInputActionBase : QTEActionBase (vtable dat_140f95040, 11 slots) and QTEReleaseActionDesc : QTEInputActionDescBase : QTEActionDescBase (vtable dat_140f95030, one slot). Own entries: [0] ??_G 0x1402304c0 and [3] vf03 0x140230510. Slot 4 (0x14022f630, a tail call to QTEInputActionBase helper 0x14022f4d0) is shared with QTECommandAction/QTERepeatedAction and slot 9 (0x140088f10, returns 3) is a widely shared ICF body; both stay unassigned, as does the Desc deleting destructor (shared_vfunc_14022F5F0). Inherited: slots 1/2 (ICF empty 0x14001f580), 5 (0x14001f590), 6 GetState (ICF 0x1400433d0, +0x10), 7 QTEActionBase::vf07, 8 0x14022f4c0, 10 QTEInputActionBase::vf10 0x14022fef0. The only caller of both constructors is the factory 0x140230ca0, which builds the Desc in a 0x20-byte stack slot from its parameter record and allocates 0x20 bytes for the action. Layout: QTEActionBase vptr + float +0x08; QTEInputActionBase m_state10, +0x14, +0x18 (from desc +0x10/+0x14); no own members (sizeof 0x20). Desc: base +0x08 (param +0x40), +0x10 (param +0x04), +0x14 (param +0x0c), own +0x18 = 0."
+scope_functions = ["0x140230460", "0x140230490", "0x1402304c0", "0x140230510"]
+class_recovery = "reviewed"
+recovery_notes = "4/4 listed functions exact (215/215 bytes). Relocations checked one-to-one: base constructors 0x14022f8a0 (QTEInputActionBase) and 0x14022f8e0 (QTEInputActionDescBase), vtables dat_140f95040/dat_140f95030, base destructor sub_14022f9d0, __imp_?HeapFree, the base vf03 (ICF empty 0x14001f580), sub_1402306f0 (QTE HUD lookup through dat_1415681c0 +0x4a58, +0x22dc0), the 1.0f constant dat_140f62c5c, QTEBtlHud sub_1401f1a10 (+0x700 forward) and QTEInputActionBase::CheckInput sub_14022fe10. The layout, virtual interface (own vs. shared/inherited slots) and ownership (no owned members) were reviewed. The base classes in Game/Battle/QTEInputActionBase.h are declaration views: their constructors, destructors and helpers stay unassigned for later QTEActionBase/QTEInputActionBase units."
+behavior = "Battle QTE 'release the button' action. The descriptor copies the shared input fields from the QTE parameter record and clears its own +0x18. Each update (vf03) calls the base update, sets the QTE HUD gauge to 1.0 when the HUD exists, and marks the action cleared (state 1) once the base input check (CheckInput(-1)) reports success. GetType returns 3."
+elapsed_hours = 0.4
+iterations = 1
+discoveries = ["Claim #721: the QTE action family (QTEActionBase/QTEInputActionBase with Command/LongPush/Release/Repeated actions and matching Desc structs) lives at 0x14022f3b0..0x140230d80 with the factory 0x140230ca0. Its vtable slots 1-4 take a float (or a take-over parameter in slot 4) and default to the ICF empty body 0x14001f580. A user-declared empty destructor gives the retail own-vtable store in ??_G."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/MatchingLobby/CMain"
 band = 4
 reason = "Issue #440: DBXV2 prospective exploration rank 1218 (band 4, effort 28.25, low confidence; skipping Game/Menu/*, TtlBtlHudResult, TtlLoadVsCore, and Game/Common/OggyBase pending #423). Both functions (~CMain 1687B, ??_GCMain 60B; 1747/1747 bytes) match 100% exact in 2 compiles with MSVC v141 (19.16.27054, /Ob1)."

@@ -10660,10 +10660,10 @@
 0x140230370 0x36 XG::Game::Battle::QTELongPushAction::vf08 kind=func  # guess
 0x1402303b0 0x2a XG::Game::Battle::QTELongPushAction::vf04 kind=func  # guess
 0x1402303e0 0x73 XG::Game::Battle::QTELongPushAction::vf03 kind=func  # guess
-0x140230460 0x21 XG::Game::Battle::QTEReleaseAction::QTEReleaseAction_ctor_or_dtor_1 kind=func  # guess
-0x140230490 0x28 XG::Game::Battle::QTEReleaseActionDesc::QTEReleaseActionDesc_ctor_or_dtor_1 kind=func  # guess
+0x140230460 0x21 ??0QTEReleaseAction@Battle@Game@XG@@QEAA@AEBUQTEReleaseActionDesc@123@@Z kind=func  # QTEReleaseAction (GUESS param type); #721
+0x140230490 0x28 ??0QTEReleaseActionDesc@Battle@Game@XG@@QEAA@AEBUQTEActionParam@123@@Z kind=func  # QTEReleaseActionDesc (GUESS param type); #721
 0x1402304c0 0x46 ??_GQTEReleaseAction@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x140230510 0x46 XG::Game::Battle::QTEReleaseAction::vf03 kind=func  # guess
+0x140230510 0x46 ?vf03@QTEReleaseAction@Battle@Game@XG@@UEAAXM@Z kind=func  # QTEReleaseAction (GUESS name); #721
 0x140230560 0x3a XG::Game::Battle::QTERepeatedAction::QTERepeatedAction_ctor_or_dtor_1 kind=func  # guess
 0x1402305a0 0x33 XG::Game::Battle::QTERepeatedActionDesc::QTERepeatedActionDesc_ctor_or_dtor_1 kind=func  # guess
 0x1402305e0 0x46 ??_GQTERepeatedAction@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
