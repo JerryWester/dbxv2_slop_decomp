@@ -2268,6 +2268,23 @@ iterations = 4
 discoveries = ["Claim #550: 8/10 exact under current DBXV2 flags + DebugDraw (0x140956620) hits 100.00% (0x13a vs 0x13a) with /fp:fast, confirming DBXV2.exe uses /fp:fast just like xgcore and render_pass_x64.", "Effect splits into non-16-byte-aligned EffectBase (vptr + 0x18B child list) and Effect (16-byte-aligned EmMatrix at +0x20, total 0x190); Light::~Light calls an inline Effect::Destroy() helper so Release() stays a virtual call inside ~Light.", "Added LightingInterface::AddLight and RemoveLight declarations to include/render_pass_x64/Game/Common/LightingInterface.h (note both are still uncovered in render_pass_x64/Game/Common/LightingInterface)."]
 
 [[unit]]
+module = "DBXV2"
+name = "Game/Vfx/LightContainer"
+band = 2
+reason = "Claim #641: full 22-function TU of XG::Game::Vfx::LightContainer + LightMotionResource + Light vector deleting dtor (0x1409569e0..0x140957cfa). 21/22 functions match 100.00% exact (81/81 relocations audited 1-to-1); only Job::Helper::RegisterJob<LightContainer> (0x1409569e0, 0xd7 vs 0xd9) differs by 2 bytes in PMF spill/register allocation around operator new."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x1409569e0", "0x140956ac0", "0x140956d40", "0x140956dd0", "0x140956ef0", "0x1409570e0", "0x140957170", "0x140957200", "0x140957300", "0x1409573b0", "0x1409574b0", "0x140957550", "0x1409575a0", "0x1409577a0", "0x140957850", "0x140957960", "0x140957a10", "0x140957ac0", "0x140957b00", "0x140957c10", "0x140957c60", "0x140957cc0"]
+scope_notes = "All 22 functions from 0x1409569e0 to 0x140957cfa (zero gaps). LightContainer inherits IContainer (vtable 0x14112c068 -> derived 0x14112c580) which inherits nonpolymorphic XG::Job::Helper at +0x08. Includes Light vector deleting dtor 0x140956d40 and LightMotionResource (~dtor/Create/Release)."
+class_recovery = "reviewed"
+recovery_notes = "21/22 exact (all 17 LightContainer methods/ctor/deleting dtor, Light vector deleting dtor, and all 3 LightMotionResource methods 100.00% exact; 81/81 relocations audited 1-to-1). RegisterJob<LightContainer> (0x1409569e0) is structurally identical (0xd7 vs 0xd9)."
+behavior = "Pooled VFX light container managing Light[] chunks, a free-stack vector, active list protected by XG::MonitorLock, Job::Helper job registration/activation, and EmMotion/CharacterFileHandle LightMotionResource entries."
+elapsed_hours = 0.25
+iterations = 5
+discoveries = ["Hoisting end = list.end() in std::list loops matches every LightContainer method 100.00% exact.", "LightContainer::vf00 takes a 4th parameter (occupying r9's home slot so MonitorLock sits at [rbp-0x61], matching 0x1eb/0x1eb 100%).", "Job::HandlePrefix slot 4 (+0x20) is SetActive(int); LightContainer::vf19 passes &LightContainer::vf01 via vcall thunk 0x140047860."]
+deferred_reason = "Released at 21/22 exact (+21 new exact DBXV2 functions); only RegisterJob<LightContainer> (0xd7 vs 0xd9) differs by 2 bytes in PMF register allocation."
+
+[[unit]]
 module = "xgcore"
 name = "XG/Thread"
 band = 2

@@ -30,4 +30,13 @@ struct QueuePrefix {
         return dispatch->submit(this, functor, owner);
     }
 };
+
+template <class T>
+HandlePrefix* Helper::RegisterJob(QueuePrefix* queue, T* receiver, void (T::*callback)(HandlePrefix*), void* owner) {
+    HandlePrefix* job = queue->Submit(XG_NEW Functor<T>(receiver, callback), owner);
+    if (job) {
+        m_jobs.push_back(job);
+    }
+    return job;
+}
 }}

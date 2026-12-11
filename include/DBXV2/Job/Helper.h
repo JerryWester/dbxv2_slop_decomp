@@ -3,6 +3,7 @@
 
 namespace XG {
 namespace Job {
+struct QueuePrefix;
 // GUESS: view names. Reviewed calls use context id slot2, target slot3 and
 // detach slot5; the other slots and complete object remain unknown.
 struct HandlePrefix {
@@ -10,12 +11,13 @@ struct HandlePrefix {
         void* unknown_slots00[2];
         unsigned int (*context_id)(HandlePrefix* self);
         void* (*target)(HandlePrefix* self);
-        void* unknown_slot04;
+        void (*set_active)(HandlePrefix* self, int active);
         void (*detach)(HandlePrefix* self);
     };
     const Interface* interface;
     unsigned int GetContextId() { return interface->context_id(this); }
     void* GetTarget() { return interface->target(this); }
+    void SetActive(int active) { interface->set_active(this, active); }
     void Detach() { interface->detach(this); }
 };
 
@@ -27,6 +29,17 @@ public:
     // (PhotoArtEvent 0x14018be20) inline the list construction and state store.
     Helper() : m_state(1) {}
     ~Helper();
+    void Clear();
+    template <class T>
+    HandlePrefix* RegisterJob(QueuePrefix* queue, T* receiver, void (T::*callback)(HandlePrefix*), void* owner);
+    void SetActive(int active) {
+        if (m_state != active) {
+            m_state = active;
+            for (std::list<HandlePrefix*>::iterator it = m_jobs.begin(); it != m_jobs.end(); ++it) {
+                (*it)->SetActive(active);
+            }
+        }
+    }
 protected:
     std::list<HandlePrefix*> m_jobs;
     int m_state;

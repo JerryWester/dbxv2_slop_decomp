@@ -32,16 +32,33 @@ struct EffectUpdateCallback {
     virtual void OnUpdate(void* effect, void* owner);
 };
 
-// GUESS: layout of the creation descriptor passed to Light::Create (0x1409564c0).
-struct LightDesc {
-    unsigned char m_pad00[0x20];
-    Eva::EmVector m_position;     // 0x20
-    unsigned char m_pad30[0x30];
-    unsigned int m_flags;         // 0x60 (bit 0x10 selects m_param6c)
-    unsigned char m_pad64[0x08];
-    unsigned int m_param6c;       // 0x6c
-    unsigned char m_pad70[0x10];
-    Eva::EmMotion* m_motion;      // 0x80
+struct SpawnEntry {
+    unsigned short m_motion_index;  // 0x00
+};
+
+// Creation descriptor passed to Light::Create (0x1409564c0), 0x88 bytes.
+struct alignas(16) LightDesc {
+    LightDesc()
+        : m_unk64(0), m_unk68(-1), m_param6c(0), m_unk70(nullptr), m_motion(nullptr) {}
+
+    unsigned int m_unk00;           // 0x00
+    unsigned int m_pad04;           // 0x04
+    const SpawnEntry* m_entry;      // 0x08
+    void* m_unk10;                  // 0x10
+    float m_unk18;                  // 0x18
+    unsigned int m_pad1c;           // 0x1c
+    Eva::EmVector m_position;       // 0x20
+    Eva::EmVector m_vec30;          // 0x30
+    Eva::EmVector m_vec40;          // 0x40
+    Eva::EmVector m_vec50;          // 0x50
+    unsigned short m_flags;         // 0x60 (bit 0x10 selects m_param6c)
+    unsigned short m_pad62;         // 0x62
+    unsigned int m_unk64;           // 0x64
+    int m_unk68;                    // 0x68
+    unsigned int m_param6c;         // 0x6c
+    void* m_unk70;                  // 0x70
+    void* m_pad78;                  // 0x78
+    Eva::EmMotion* m_motion;        // 0x80
 };
 
 // Non-16-byte-aligned base holding vptr (+0x00) and child list (+0x08..+0x20)
@@ -50,13 +67,13 @@ class EffectBase {
 public:
     virtual void vf00();
     virtual void Update();                                               // [1] +0x08
-    virtual void vf02();                                                 // [2] +0x10
+    virtual void vf02(void* arg);                                        // [2] +0x10
     virtual void DebugDraw(Eva::EmDrawContext* context);                 // [3] +0x18
-    virtual void vf04();                                                 // [4] +0x20
-    virtual void vf05();                                                 // [5] +0x28
-    virtual void vf06();                                                 // [6] +0x30
-    virtual void vf07();                                                 // [7] +0x38
-    virtual void vf08();                                                 // [8] +0x40
+    virtual void vf04(void* a, int b, int c);                            // [4] +0x20
+    virtual void vf05(int value);                                        // [5] +0x28
+    virtual void vf06(int value);                                        // [6] +0x30
+    virtual void vf07(int value);                                        // [7] +0x38
+    virtual void vf08(int value);                                        // [8] +0x40
     virtual void vf09();                                                 // [9] +0x48
     virtual void vf10();                                                 // [10] +0x50
     virtual void vf11();                                                 // [11] +0x58
@@ -66,12 +83,12 @@ public:
     virtual void vf15();                                                 // [15] +0x78
     virtual ~EffectBase();                                               // [16] +0x80
     virtual void vf17();                                                 // [17] +0x88
-    virtual void vf18();                                                 // [18] +0x90
+    virtual void vf18(int a, int b);                                     // [18] +0x90
     virtual void vf19();                                                 // [19] +0x98
     virtual int vf20(void* a, void* b);                                  // [20] +0xa0
     virtual void vf21(const Eva::EmMatrix& matrix, int flag);            // [21] +0xa8
     virtual void vf22();                                                 // [22] +0xb0
-    virtual void vf23();                                                 // [23] +0xb8
+    virtual void* vf23();                                                // [23] +0xb8
     virtual void Release();                                              // [24] +0xc0
     virtual void vf25();                                                 // [25] +0xc8
     virtual void vf26();                                                 // [26] +0xd0
@@ -105,7 +122,8 @@ public:
     unsigned int m_flags;                // 0x06c
     unsigned char m_pad70[0x10];         // 0x070
     EffectUpdateCallback* m_callback;    // 0x080
-    unsigned char m_pad88[0x108];        // 0x088..0x190
+    int m_id88;                          // 0x088
+    unsigned char m_pad8c[0x104];        // 0x08c..0x190
 };
 
 class Light : public Effect {
