@@ -14520,9 +14520,9 @@
 0x1402dd200 0x31 ??_GFileRequestList@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1402dd240 0xac ??_GFileRequestManager@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1402dd2f0 0x31 ??_GIFileHandle@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1402dd330 0x121 sub_1402dd330 kind=func
+0x1402dd330 0x121 ?ConsolidateRequests@FileRequestManager@Common@Game@XG@@QEAAXXZ kind=func
 0x1402dd460 0x1f0 sub_1402dd460 kind=func
-0x1402dd650 0x10f sub_1402dd650 kind=func
+0x1402dd650 0x10f ?RecycleIdleRequests@FileRequestManager@Common@Game@XG@@QEAAXXZ kind=func
 0x1402dd760 0x2b6 sub_1402dd760 kind=func
 0x1402dda20 0xff sub_1402dda20 kind=func
 0x1402ddb20 0xeb sub_1402ddb20 kind=func
@@ -14537,7 +14537,7 @@
 0x1402de060 0x1d ?GetSize@FileRequest@Common@Game@XG@@UEBAIXZ kind=leaf  # inferred
 0x1402de080 0x8 sub_1402de080 kind=leaf
 0x1402de090 0x46 sub_1402de090 kind=func
-0x1402de0e0 0x102 sub_1402de0e0 kind=func
+0x1402de0e0 0x102 ?InitializeRequests@FileRequestManager@Common@Game@XG@@QEAAXI@Z kind=func
 0x1402de1f0 0xa1 ?InsertByPriority@FileRequestList@Common@Game@XG@@QEAAXPEAVFileRequest@234@@Z kind=leaf  # inferred
 0x1402de2a0 0x29 ?GetResult@FileRequest@Common@Game@XG@@UEBAHXZ kind=leaf  # inferred
 0x1402de2d0 0x3b ?IsReady@FileRequest@Common@Game@XG@@UEBAHXZ kind=leaf  # inferred
