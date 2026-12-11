@@ -388,7 +388,7 @@
 0x18000feb0 0x12 ?Uninstantiate@IEmZip@Eva@XG@@UEAAXXZ kind=leaf  # exact (export)
 0x18000fed0 0xb ??1EmCamera@Eva@XG@@UEAA@XZ kind=leaf  # exact (export)
 0x18000fee0 0x1b ??3@YAXPEAXHPEBDH1@Z kind=func  # exact
-0x18000ff00 0x7b ??_GEmCamera@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
+0x18000ff00 0x7b ??_EEmCamera@Eva@XG@@UEAAPEAXI@Z kind=func  # #533: vector deleting dtor (array branch)
 0x18000ff80 0x32 ??0EmCanvasMemoryPool@Eva@XG@@QEAA@I@Z kind=func  # exact
 0x18000ffc0 0x9 ??1EmCanvasMemoryPool@Eva@XG@@QEAA@XZ kind=leaf  # exact (export)
 0x18000ffd0 0x8 ?GetInstance@EmCanvasMemoryPool@Eva@XG@@SAPEAV123@XZ kind=leaf  # exact (export)

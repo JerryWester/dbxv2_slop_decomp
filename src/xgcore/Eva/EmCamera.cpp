@@ -1,6 +1,9 @@
 // XG::Eva::EmCamera: look-at camera with lazily rebuilt view/projection
 // matrices and frustum.
 #include "Eva/EmCamera.h"
+#include "Eva/EmMotion.h"
+#include "XG/Heap.h"
+#include <new>
 
 namespace XG {
 namespace Eva {
@@ -23,6 +26,25 @@ EmCamera::EmCamera(void* owner) {
     m_dirty = 0;
     m_flags = 0;
     if (owner) m_flags = *static_cast<const unsigned int*>(owner);
+}
+
+EmCamera* EmCamera::Instantiate(const char* name, int line, const char* file, void* owner) {
+    return new (XG::g_heap.Alloc(sizeof(EmCamera), 16, name, line, file)) EmCamera(owner);
+}
+
+static const float kDegToRad = 0.017453292f;
+
+int EmCamera::AssignMotion(const EmMotion* motion) {
+    if (!motion || !motion->m_info || motion->m_info->kind != 1) return 0;
+    const EmMotionValue* key = motion->m_values->data;
+    if (key->flags & 0x10001) SetPosition(key->v0);
+    if (key->flags & 0x20002) SetInterest(key->v1);
+    if (key->flags & 0x40004) {
+        SetRoll(key->roll * kDegToRad);
+        SetFovY(key->fov_y * kDegToRad);
+    }
+    m_up.Set(0.0f, 1.0f, 0.0f, 0.0f);
+    return 1;
 }
 
 void EmCamera::Interpolate(const EmCamera* b, float t) { Interpolate(this, b, t); }
