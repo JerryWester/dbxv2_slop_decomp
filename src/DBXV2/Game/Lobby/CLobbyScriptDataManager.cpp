@@ -7,6 +7,11 @@ namespace Lobby {
 
 void sub_14042cf90(CLobbyScriptDataManager* self);
 
+CLobbyScriptDataManager::CLobbyScriptDataManager() {
+    m_unk08 = nullptr;
+    sub_14042cf90(this);
+}
+
 CLobbyScriptDataManager::~CLobbyScriptDataManager() {
     sub_14042cf90(this);
 }

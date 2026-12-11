@@ -254,7 +254,7 @@ functions = ["0x140190380", "0x140190530"]
 
 [[unit]]
 name = "Game/Lobby/CLobbyScriptDataManager"
-functions = ["0x14042ccd0", "0x14042cea0", "0x14042cee0"]
+functions = ["0x14042c790", "0x14042ccd0", "0x14042cea0", "0x14042cee0"]
 
 [[unit]]
 name = "XG/IkBoneLeg"

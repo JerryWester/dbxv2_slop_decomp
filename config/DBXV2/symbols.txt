@@ -19811,7 +19811,7 @@
 0x14042c5d0 0x75 sub_14042c5d0 kind=func
 0x14042c650 0x75 sub_14042c650 kind=func
 0x14042c6d0 0xb4 sub_14042c6d0 kind=func
-0x14042c790 0x1bc XG::Game::Lobby::CLobbyScriptDataManager::CLobbyScriptDataManager_ctor_or_dtor_1 kind=func  # guess
+0x14042c790 0x1bc ??0CLobbyScriptDataManager@Lobby@Game@XG@@QEAA@XZ kind=func  # medium
 0x14042c950 0x215 sub_14042c950 kind=func
 0x14042cb80 0x28 sub_14042cb80 kind=func
 0x14042cbb0 0x28 sub_14042cbb0 kind=func

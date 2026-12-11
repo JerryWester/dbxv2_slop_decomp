@@ -16,6 +16,7 @@ public:
 
 class CLobbyScriptDataManager : public CSingleton<CLobbyScriptDataManager> {
 public:
+    CLobbyScriptDataManager();
     virtual ~CLobbyScriptDataManager();
 
 private:
@@ -26,7 +27,7 @@ private:
     struct UMapVal3 { std::string s; int x; int y; };
     struct UMapVal4 { std::string s; int x; int y; int z; };
 
-    unsigned char m_pad08[0x08];               // 0x008..0x00f
+    void* m_unk08;                             // 0x008
     std::map<int, MapVal1> m_map10;            // 0x010..0x01f
     std::map<int, MapVal1> m_map20;            // 0x020..0x02f
     std::map<int, MapVal2> m_map30;            // 0x030..0x03f
