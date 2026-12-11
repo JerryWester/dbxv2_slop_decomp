@@ -37497,7 +37497,7 @@
 0x1407f8d00 0xc2 sub_1407f8d00 kind=func
 0x1407f8dd0 0xd6 sub_1407f8dd0 kind=func
 0x1407f8eb0 0x142 sub_1407f8eb0 kind=func
-0x1407f9000 0x283 XG::Game::Quest::QuestStats::QuestStats_ctor_or_dtor_1 kind=func  # guess
+0x1407f9000 0x283 ??0QuestStats@Quest@Game@XG@@QEAA@XZ kind=func  # sets Singleton<QuestStats> instance dat_14157f958
 0x1407f92b0 0x18 sub_1407f92b0 kind=func
 0x1407f92d0 0x208 ??1QuestStats@Quest@Game@XG@@UEAA@XZ kind=func  # medium
 0x1407f94e0 0x3c ??_G?$Singleton@VQuestStats@Quest@Game@XG@@@XG@@UEAAPEAXI@Z kind=func  # medium
