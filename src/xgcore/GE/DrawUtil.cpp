@@ -3,6 +3,8 @@
 #include <string.h>
 #include <xmmintrin.h>
 #include "Eva/EmMath.h"
+#include "GE/Resource.h"
+#include "XG/Heap.h"
 
 
 
@@ -106,17 +108,37 @@ const unsigned short s_cube_index[24] = {0, 1, 1, 3, 3, 2, 2, 0, 4, 5, 5, 7, 7, 
 const unsigned short s_mesh_cube_index[36] = {0,  1,  2,  1,  3,  2,  4,  5,  6,  5,  7,  6,  8,  9,  10, 9,  11, 10,
                                               12, 13, 14, 13, 15, 14, 16, 17, 18, 17, 19, 18, 20, 21, 22, 21, 23, 22};
 
-// Shape built by CreateTeapot.
+// Shape built by CreateTeapot (0x68; ctor sub_1800f1180, Generate sub_1800f1340).
 struct TeapotMesh {
+    TeapotMesh();
+    int Generate(unsigned int slices, float size);
+
     unsigned char m_unk00[8];
     unsigned long long* m_vertices_begin;  // 0x08
     unsigned long long* m_vertices_end;    // 0x10
     unsigned char m_unk18[0x20];
     unsigned short* m_indices_begin;       // 0x38
     unsigned short* m_indices_end;         // 0x40
+    unsigned char m_unk48[0x20];
+};
+
+struct __declspec(align(16)) Float4 {
+    float x, y, z, w;
+};
+
+// Arrays CreateTeapot fills from the mesh (TeapotShape + 0x20).
+struct TeapotArrays {
+    Float4* positions;        // 0x00
+    Float4* normals;          // 0x08
+    unsigned short* indices;  // 0x10
 };
 
 struct TeapotBuilder {
+    __forceinline TeapotBuilder() : m_mesh(XG_NEW_ALIGNED(16) TeapotMesh) {}
+    virtual ~TeapotBuilder();
+
+    void Extract(TeapotArrays* out);  // sub_1800f1e50
+
     int GetVertexCount() const {
         int count = 0;
         if (m_mesh) count = static_cast<int>(m_mesh->m_vertices_end - m_mesh->m_vertices_begin);
@@ -128,7 +150,6 @@ struct TeapotBuilder {
         return count;
     }
 
-    void* m_vftable;
     TeapotMesh* m_mesh;  // 0x08
 };
 
@@ -137,6 +158,14 @@ public:
     VertexBuffer* m_vertex_buffer;  // 0x08
     IndexBuffer* m_index_buffer;    // 0x10
     TeapotBuilder* m_builder;       // 0x18
+    TeapotArrays m_arrays;          // 0x20
+
+    TeapotShape()
+        : m_vertex_buffer(nullptr), m_index_buffer(nullptr), m_builder(nullptr) {
+        m_arrays.positions = nullptr;
+        m_arrays.normals = nullptr;
+        m_arrays.indices = nullptr;
+    }
 };
 
 // GE::DeviceBase bodies, inlined here by LTCG.
@@ -368,6 +397,78 @@ void DrawUtil::DrawLine(DeviceWin32Dx11& device, const Vector4& a, const Vector4
 // does) and goes through the global device with z 0.
 void DrawUtil::DrawLine2D(DeviceWin32Dx11&, const Vector4& a, const Vector4& b, Color color, float) {
     DrawLine2D(a, b, color, color, 0.0f);
+}
+
+ErrorCode DrawUtil::CreateTeapot(ShapeData*& out, float size, unsigned int slices) {
+    TeapotShape* shape = XG_NEW_ALIGNED(16) TeapotShape;
+    if (!shape) return kErrorCode_Failed;
+    TeapotBuilder* builder = XG_NEW_ALIGNED(16) TeapotBuilder;
+    shape->m_builder = builder;
+    if (!builder) {
+        delete shape;
+        return kErrorCode_Failed;
+    }
+    if (!builder->m_mesh || builder->m_mesh->Generate(slices, size) != 1) {
+        delete shape;
+        return kErrorCode_InvalidArg;
+    }
+    int vertex_count = builder->GetVertexCount();
+    shape->m_arrays.positions = XG_NEW_ALIGNED(16) Float4[vertex_count];
+    if (!shape->m_arrays.positions) {
+        delete shape;
+        return kErrorCode_Failed;
+    }
+    shape->m_arrays.normals = XG_NEW_ALIGNED(16) Float4[vertex_count];
+    if (!shape->m_arrays.normals) {
+        delete shape;
+        return kErrorCode_Failed;
+    }
+    int index_count = builder->GetIndexCount();
+    shape->m_arrays.indices = XG_NEW_ALIGNED(16) unsigned short[index_count];
+    if (!shape->m_arrays.indices) {
+        delete shape;
+        return kErrorCode_Failed;
+    }
+    builder->Extract(&shape->m_arrays);
+    VertexPN* vertices = XG_NEW_ALIGNED(16) VertexPN[vertex_count];
+    if (!vertices) {
+        delete shape;
+        return kErrorCode_Failed;
+    }
+    for (int i = 0; i < vertex_count; ++i) {
+        vertices[i].x = shape->m_arrays.positions[i].x;
+        vertices[i].y = shape->m_arrays.positions[i].y;
+        vertices[i].z = shape->m_arrays.positions[i].z;
+        vertices[i].nx = shape->m_arrays.normals[i].x;
+        vertices[i].ny = shape->m_arrays.normals[i].y;
+        vertices[i].nz = shape->m_arrays.normals[i].z;
+    }
+    ErrorCode result;
+    {
+        VertexBufferCreationDesc desc;
+        desc.size = vertex_count * sizeof(VertexPN);
+        desc.stride = sizeof(VertexPN);
+        desc.data = vertices;
+        result = CreateVertexBuffer(desc, &shape->m_vertex_buffer, "Teapot Vertex");
+    }
+    if (result != kErrorCode_Success) {
+        delete shape;
+        return result;
+    }
+    {
+        IndexBufferCreationDesc desc;
+        desc.size = index_count * sizeof(unsigned short);
+        desc.format = 0x16;
+        desc.data = shape->m_arrays.indices;
+        result = CreateIndexBuffer(desc, &shape->m_index_buffer, "Teapot Index");
+    }
+    if (result != kErrorCode_Success) {
+        delete shape;
+        return result;
+    }
+    out = shape;
+    delete[] vertices;
+    return kErrorCode_Success;
 }
 
 void DrawUtil::DrawMeshTeapot(DeviceWin32Dx11& device, float size, unsigned int slices) {
