@@ -7,6 +7,22 @@
 
 [[unit]]
 module = "xgcore"
+name = "Afx/Framework"
+band = 2
+reason = "Issue #502: extension queue_rank 3 (band 2, effort 10.47, medium confidence), chosen after non-generated prospective work was exhausted (AGENTS.md priority 2). Rank 2 (FileRequest) was skipped because its ??_E lies outside that TU's range and needs a polymorphic redeclaration. The exported IFramework ctor and dtor match 100% exact with v140; ??_E carries the documented xgcore LTCG HeapManager this-drop."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Added the exported IFramework ctor 0x180096950 (14B), dtor 0x180096740 (11B) and vector-deleting destructor 0x180096960 (123B), all inside Framework.cpp's address range (0x180096740-0x180096940). Renamed 0x180096960 from ??_G to ??_E because it has the ??_M array branch with element size 8. Excluded the ranker's IFramework::GetInstance 0x1800c9950: it is a thread-safe local static of a concrete framework object (ctor sub_1800c99c0, atexit sub_180109580, storage 0x1805fc380) in another TU. The interface has only a vptr."
+scope_functions = ["0x180096740", "0x180096950", "0x180096960", "0x180096750", "0x180096790", "0x1800967b0", "0x1800967c0", "0x1800967d0", "0x1800967f0", "0x180096810", "0x180096830", "0x180096850", "0x180096870", "0x180096890", "0x1800968b0", "0x1800968d0", "0x1800968f0", "0x180096910", "0x180096930"]
+class_recovery = "partial"
+recovery_notes = "18/19 listed functions exact; the added ctor and dtor are exact with the vtable relocation reviewed. ??_E is 41.67% (0x7b vs 0x89): target calls the heap free (sub_1800d1890 = HeapManager::Free) with rcx unset, while plain cl /c loads g_heap. This is the same LTCG this-drop documented in XG/Heap.h, with identical scores on IEmColorFadeEngine/IEmParticleEngineHolder/InputRecorder ??_E. The concrete framework implementation and GetInstance remain outside this TU."
+behavior = "Exported lifetime of the abstract application framework interface: vtable install/restore and array-aware deletion through the xgcore heap."
+elapsed_hours = 0.15
+iterations = 3
+discoveries = ["Claim #502: xgcore ??_E functions free through XG/Heap.h global delete (g_heap.Free). Without that include they call CRT ??3 instead (64.71% here); with it, only the LTCG-dropped lea rcx,g_heap differs.", "Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "xgcore"
 name = "XG/FixedSizeAllocator"
 band = 5
 reason = "Issue #173: all three unmatched functions differ only by a heap-instance load omitted by retail LTCG; standalone /c cannot eliminate this unused receiver with the current shared heap declaration."
