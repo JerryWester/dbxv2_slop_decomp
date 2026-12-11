@@ -455,7 +455,7 @@ functions = ["0x140689920", "0x140689b20"]
 [[unit]]
 name = "Game/Menu/MenuTitleDLCList"
 complete = true
-functions = ["0x1405fc6e0", "0x1405fc8e0", "0x1405fc890"]
+functions = ["0x1405fc4f0", "0x1405fc6e0", "0x1405fc8e0", "0x1405fc890"]
 
 [[unit]]
 name = "Game/Common/Procedure/SingleBase"

@@ -27555,7 +27555,7 @@
 0x1405fc1fe 0x1e frag_1405fc1fe kind=frag
 0x1405fc220 0x239 sub_1405fc220 kind=func
 0x1405fc460 0x90 sub_1405fc460 kind=func
-0x1405fc4f0 0x1d6 XG::Game::Menu::MenuTitleDLCList::MenuTitleDLCList_ctor_or_dtor_1 kind=func  # guess
+0x1405fc4f0 0x1d6 ??0MenuTitleDLCList@Menu@Game@XG@@QEAA@PEAX00AEBV?$shared_ptr@UDLCListShared@Menu@Game@XG@@@std@@@Z kind=func  # medium
 0x1405fc6e0 0x1a1 ??1MenuTitleDLCList@Menu@Game@XG@@UEAA@XZ kind=func  # medium
 0x1405fc890 0x46 ??_G?$Single@VMenuTitleDLCList@Menu@Game@XG@@@Procedure@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1405fc8e0 0x3c ??_GMenuTitleDLCList@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
