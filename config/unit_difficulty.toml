@@ -1311,6 +1311,29 @@ discoveries = ["Claim #281 measurements cover this claim only: three compile/com
 
 [[unit]]
 module = "xgcore"
+name = "Eva/EmDraw"
+band = 3
+reason = "Issue #508: exploration extension rank 2 (band 2, effort 11.12, medium confidence; skipped rank 1 GE/ResourceDataFormat released in #507 because its DX11 build methods live in a separate platform TU). Extended Eva/EmDraw with 10 unassigned exported leaf methods: 9/10 new functions (+295 bytes) match 100% exact with v140, bringing the unit to 18/27 exact."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Reviewed all 10 newly added EmDraw exports (0x180034010, 0x18003bf20, 0x180098110, 0x180098120, 0x180098130, 0x180098160, 0x180098180, 0x1800981a0, 0x1800981b0, 0x180098210). Replaced EmDraw::m_unk08[0x10] with ID3D11Device* m_device (+0x08) and ID3D11DeviceContext* m_device_context (+0x10), matching SetD3DDevice and the implicit copy ctor/assignment."
+scope_functions = [
+  "0x180017860", "0x18001ae80", "0x18001aec0", "0x18001aed0", "0x18001b2e0", "0x18001b510",
+  "0x18001b530", "0x18001b5e0", "0x18001b640", "0x18001b650", "0x18001b7c0", "0x18001b870",
+  "0x18001bbb0", "0x18001bbf0", "0x18001bd40", "0x18001bd70", "0x18001be90",
+  "0x180034010", "0x18003bf20", "0x180098110", "0x180098120", "0x180098130",
+  "0x180098160", "0x180098180", "0x1800981a0", "0x1800981b0", "0x180098210",
+]
+class_recovery = "partial"
+recovery_notes = "18/27 listed functions match 100% exact (all 9 prior exact matches preserved plus 9/10 new exports: IsOptimizeMatrixPalette, IsInitialized, GetContextNum, GetShaderContext, SetD3DDevice, SetFullScreenSize, SetDeviceEventProc, implicit copy ctor with verified ??_7EmDraw reloc, and implicit copy assign). Instantiate (0x180098110) inlines GetInstance while GetInstance itself remains unmatched (0x62 vs 0xa7 bytes); 8 preexisting larger methods (Initialize, Finalize, ResetDevice, GetResourceInfo, GetInstance, emCalcViewFrustumCulling, EmDrawContextArray::ctor, deleting dtor) remain unmatched."
+behavior = "Added D3D device/context storage on EmDraw, context/shader-context accessors, full-screen size clamping (>= 640x360), device event callback registration, initialization/flag queries, and implicit copy operations."
+elapsed_hours = 0.08
+iterations = 2
+discoveries = ["Claim #508 extended Eva/EmDraw with 10 unassigned exported leaf methods: 9/10 (+295 bytes, 1 reloc ??_7EmDraw@Eva@XG@@6B@) matched 100% exact in 2 attempts with v140 (unit 9/17 -> 18/27 exact). Replacing m_unk08[0x10] with ID3D11Device*/ID3D11DeviceContext* matched both SetD3DDevice and implicit copy ctor/assign. Instantiate remains 0xac vs 0x5 bytes because GetInstance is currently 0x62 vs 0xa7 bytes and inlines into Instantiate."]
+
+
+[[unit]]
+module = "xgcore"
 name = "Eva/EmDrawContext"
 band = 4
 reason = "Issue #282: ready rank 1, band 4, effort 16.29, medium confidence; no earlier eligible candidate skipped. Restore original flag initialization timing and post-GetInstance technique-index read. Remains 42/49, 1028/2224 bytes; source fidelity improvements are separate from exact counts."
