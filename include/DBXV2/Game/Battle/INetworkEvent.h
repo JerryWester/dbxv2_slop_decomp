@@ -98,6 +98,7 @@ struct NeNetworkManager {
     void SendTo(INetPacket* packet, int target, int flag);  // sub_1401fdf00
     unsigned char m_unknown00[0x50];
     int m_session50;
+    int m_host54;  // GUESS: nonzero applies requests locally (NeGbbItemStateConfirm)
 };
 
 }  // namespace Battle

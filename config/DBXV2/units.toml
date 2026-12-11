@@ -609,6 +609,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/NeGbbItemStateConfirm"
+complete = false
+functions = [
+  "0x1402153c0", "0x140215440", "0x140215480", "0x1402154f0",
+  "0x140215500", "0x140215560", "0x1402156a0", "0x1402156d0",
+  "0x1402156e0", "0x140215730",
+]
+
+[[unit]]
 name = "Game/Battle/NeQuestCast"
 complete = false
 functions = ["0x140208de0", "0x140209410", "0x1402099c0", "0x14020a810", "0x14020ac70"]
