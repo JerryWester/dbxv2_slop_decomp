@@ -74,6 +74,7 @@ functions = [
 
 [[unit]]
 name = "Game/Vfx/ColorFade"
+complete = true
 functions = [
   "0x140954750", "0x140954830", "0x140954870", "0x1409548c0", "0x140954930",
   "0x140954950", "0x140954990", "0x1409549a0", "0x1409549d0", "0x1409549f0",
@@ -150,6 +151,7 @@ functions = [
 
 [[unit]]
 name = "Game/Vfx/Trace"
+complete = true
 functions = [
   "0x14095f8e0", "0x14095f9c0", "0x14095fa10", "0x14095fa60", "0x14095fb40",
   "0x14095fb80", "0x14095fbc0", "0x14095fbf0", "0x14095fe00", "0x14095fe90",
