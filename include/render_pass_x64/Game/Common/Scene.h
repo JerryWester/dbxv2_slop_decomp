@@ -107,6 +107,13 @@ struct SceneParameters {
     unsigned char unk424[0xc];
 };
 
+// A callback the game installs to add an object to the shadow casters.
+// GUESS: what the argument is (an opaque object pointer).
+RENDERPASS_API void SetProcAddShadowObject(void (*proc)(void*));
+RENDERPASS_API void* GetProcAddShadowObject();
+RENDERPASS_API void ResetProcAddShadowObject();
+RENDERPASS_API void CallProcAddShadowObject(void* object);
+
 class RENDERPASS_API Scene : public Singleton<Scene> {
 public:
     enum SmallSceneType { };

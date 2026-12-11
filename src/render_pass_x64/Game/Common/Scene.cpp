@@ -374,6 +374,45 @@ void SceneCamera::copy(Eva::EmCamera* dst, const Eva::EmCamera* src) {
     dst->Calculate();
 }
 
+// GUESS: name.
+static void (*s_proc_add_shadow_object)(void*);
+
+void SetProcAddShadowObject(void (*proc)(void*)) { s_proc_add_shadow_object = proc; }
+
+void* GetProcAddShadowObject() { return s_proc_add_shadow_object; }
+
+void ResetProcAddShadowObject() { s_proc_add_shadow_object = nullptr; }
+
+void CallProcAddShadowObject(void* object) {
+    if (s_proc_add_shadow_object) s_proc_add_shadow_object(object);
+}
+
+int Scene::ApplyEnvToonTexture(Eva::EmDrawContext* context) {
+    SceneEnvToonManager& env_toon = m_env_toon;
+    if (m_env_toon_enabled) {
+        const int& id = m_env_toon_texture_id;
+        if (env_toon.IsValidId(id)) return env_toon.SetEnvToonTexture(context, id);
+        return env_toon.SetUnlitEnvToonTexture(context);
+    }
+    return env_toon.SetUnlitEnvToonTexture(context);
+}
+
+// Switches to scene parameter set id: every set's lights go off, then the
+// chosen set's lights come on and its first light becomes the main one.
+void Scene::ChangeSceneParameter(const unsigned int& id) {
+    if (id >= 2) return;
+    LightingInterface* lighting = LightingInterface::GetInstancePtr();
+    if (!lighting) return;
+    m_scene_parameter_id = id;
+    for (unsigned int i = 0; i < 2; ++i) {
+        for (unsigned int j = 0; j < 2; ++j) lighting->DisableLight(m_scene_parameters[i].lights[j], 0);
+        lighting->DisableLight(m_scene_parameters[i].lights[2], 1);
+    }
+    for (unsigned int j = 0; j < 2; ++j) lighting->EnableLight(getSceneParameter().lights[j], 0);
+    lighting->EnableLight(getSceneParameter().lights[2], 1);
+    lighting->SetMainCharaLight(getSceneParameter().lights[0]);
+}
+
 }  // namespace Common
 }  // namespace Game
 }  // namespace XG
