@@ -820,6 +820,11 @@ complete = true
 functions = ["0x1408b41c0", "0x1408b4620", "0x1408b4660", "0x1408b46d0", "0x1408b5420"]
 
 [[unit]]
+name = "Game/Menu/TtlMenuProf"
+complete = true
+functions = ["0x1408cc420", "0x1408cc510", "0x1408cc560", "0x1408cc7a0"]
+
+[[unit]]
 name = "Game/Common/OggyBase"
 complete = true
 functions = ["0x1402c6f40", "0x1402c7120", "0x1402c72f0", "0x1402c7630", "0x1402c7930", "0x1402c7af0", "0x1402c7cf0", "0x1402c7da0", "0x1402c7e10", "0x1402c8440", "0x1402c8510", "0x1402c8560", "0x1402c8590", "0x1402c8680"]

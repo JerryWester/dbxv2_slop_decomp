@@ -42373,11 +42373,11 @@
 0x1408cc260 0x43 sub_1408cc260 kind=func
 0x1408cc2b0 0x43 sub_1408cc2b0 kind=func
 0x1408cc300 0x118 sub_1408cc300 kind=func
-0x1408cc420 0xef XG::Game::Menu::TtlMenuProf::TtlMenuProf_ctor_or_dtor_1 kind=func  # guess
+0x1408cc420 0xef ??0TtlMenuProf@Menu@Game@XG@@QEAA@H@Z kind=func  # TtlMenuProf (GUESS name); #673
 0x1408cc510 0x46 ??_GTtlMenuProf@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1408cc560 0x13 sub_1408cc560 kind=leaf
-0x1408cc580 0x213 sub_1408cc580 kind=func
-0x1408cc7a0 0xfb XG::Game::Menu::TtlMenuProf::vf09 kind=func  # guess
+0x1408cc560 0x13 ?SetFlag@TtlMenuProf@Menu@Game@XG@@QEAAXH@Z kind=leaf  # TtlMenuProf (GUESS name); #673
+0x1408cc580 0x213 ?Refresh@TtlMenuProf@Menu@Game@XG@@QEAAXHH@Z kind=func  # TtlMenuProf (GUESS name); #673
+0x1408cc7a0 0xfb ?vf09@TtlMenuProf@Menu@Game@XG@@UEAAXM@Z kind=func  # TtlMenuProf (GUESS name); #673
 0x1408cc8a0 0x76b ??0TtlMenuTopMenu@Menu@Game@XG@@QEAA@XZ kind=func # guess
 0x1408cd010 0x22b ??1TtlMenuTopMenu@Menu@Game@XG@@UEAA@XZ kind=func  # medium
 0x1408cd240 0x3c ??_GTtlMenuTopMenu@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
