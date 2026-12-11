@@ -335,7 +335,7 @@ functions = ["0x1404bc0c0", "0x1404bc440"]
 [[unit]]
 name = "Game/Battle/PhotoArtEvent"
 complete = true
-functions = ["0x14018c0d0", "0x14018c3d0"]
+functions = ["0x14018be20", "0x14018c0d0", "0x14018c3d0", "0x14018ca70"]
 
 [[unit]]
 name = "Game/Agent/Client/NonRealTimeObserver"
