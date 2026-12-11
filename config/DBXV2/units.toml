@@ -481,7 +481,7 @@ functions = ["0x140651780", "0x1406519b0", "0x140651960", "0x140651948"]
 [[unit]]
 name = "Game/Menu/LobbyMenu"
 complete = false
-functions = ["0x14057ae00", "0x14057b140", "0x14057b320", "0x14057b360", "0x14057b4f0", "0x140227a70", "0x14057b3c0", "0x14057b3a0"]
+functions = ["0x14057ae00", "0x14057b140", "0x14057b320", "0x14057b360", "0x14057b4f0", "0x140227a70", "0x14057b3c0", "0x14057b3a0", "0x14057b3d0", "0x14057b830"]
 
 [[unit]]
 name = "Game/Menu/LobbyMenuBg"
