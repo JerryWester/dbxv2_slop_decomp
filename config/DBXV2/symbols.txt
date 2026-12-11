@@ -20428,10 +20428,10 @@
 0x1404563c0 0x71 sub_1404563c0 kind=func
 0x140456440 0x6f sub_140456440 kind=func
 0x1404564b0 0x71 sub_1404564b0 kind=func
-0x140456530 0xad XG::Game::MatchingLobby::CMain::vf02_at40 kind=func  # guess
-0x1404565e0 0xb2 XG::Game::MatchingLobby::CMain::vf00_at40 kind=func  # guess
-0x1404566a0 0x42 XG::Game::MatchingLobby::CMain::vf01_at40 kind=func  # guess
-0x1404566f0 0x28 XG::Game::MatchingLobby::CMain::vf03_at40 kind=func  # guess
+0x140456530 0xad ?IsLoaded@CMain@MatchingLobby@Game@XG@@UEAAHXZ kind=func  # guess
+0x1404565e0 0xb2 ?Load@CMain@MatchingLobby@Game@XG@@UEAAXXZ kind=func  # guess
+0x1404566a0 0x42 ?Release@CMain@MatchingLobby@Game@XG@@UEAAXXZ kind=func  # guess
+0x1404566f0 0x28 ?Unload@CMain@MatchingLobby@Game@XG@@UEAAXXZ kind=func  # guess
 0x140456720 0x21 sub_140456720 kind=func
 0x140456750 0x4 sub_140456750 kind=func
 0x140456754 0x29 frag_140456754 kind=frag
@@ -20445,8 +20445,8 @@
 0x140456c55 0xcd frag_140456c55 kind=frag
 0x140456d22 0x43 frag_140456d22 kind=frag
 0x140456d70 0x2ba sub_140456d70 kind=func
-0x140457030 0x2a0 XG::Game::MatchingLobby::CMain::vf04_at40 kind=func  # guess
-0x1404572d0 0x1a XG::Game::MatchingLobby::CMain::vf02 kind=func  # guess
+0x140457030 0x2a0 ?Initialize@CMain@MatchingLobby@Game@XG@@UEAAXXZ kind=func  # guess
+0x1404572d0 0x181 ?Finalize@CMain@MatchingLobby@Game@XG@@UEAAXXZ kind=func  # guess
 0x1404572ea 0x161 frag_1404572ea kind=frag
 0x14045744b 0x6 frag_14045744b kind=frag
 0x140457460 0xd7 XG::Job::Functor<class_XG::Game::MatchingLobby::CMap>::CMap>_ctor_or_dtor_1 kind=func  # guess

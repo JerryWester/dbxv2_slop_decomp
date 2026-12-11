@@ -1,4 +1,5 @@
 #pragma once
+#include "Game/Lobby/CProc.h"
 #include "XG/Heap.h"
 
 namespace XG {
@@ -16,36 +17,49 @@ struct GrassActionResourceLoader {
 
 }  // namespace Common
 
+// RTTI: XG::Game::IMatchingLobby (vtable 0x141097a48: nine _purecall slots,
+// then the virtual destructor in slot 9). The same shape as ILobby.
+class IMatchingLobby {
+public:
+    virtual void Load() = 0;            // [0]
+    virtual void Release() = 0;         // [1]
+    virtual int IsLoaded() = 0;         // [2]
+    virtual void Unload() = 0;          // [3]
+    virtual void Initialize() = 0;      // [4]
+    virtual void Update() = 0;          // [5]
+    virtual void vf06() = 0;            // [6]
+    virtual int IsFinalized() = 0;      // [7]
+    virtual int vf08() = 0;             // [8]
+    virtual ~IMatchingLobby();          // [9] sub_140447f90 (non-deleting body)
+};
+
 namespace MatchingLobby {
-
-class CMainBase0 {
-public:
-    virtual ~CMainBase0();  // sub_1404115c0
-};
-
-class CMainBase1 : public CMainBase0 {
-public:
-    virtual ~CMainBase1() {}
-
-private:
-    unsigned char m_pad08[0x38];  // total 0x40
-};
-
-class CMainBase2 {
-public:
-    virtual ~CMainBase2();  // sub_140447f90
-};
 
 class CMainPoly {
 public:
     virtual ~CMainPoly() {}
 };
 
-class CMain : public CMainBase1, public CMainBase2 {
+// Matching-lobby counterpart of Lobby::CMain (same bases and interface).
+class CMain : public Lobby::CProc<CMain>, public IMatchingLobby {
 public:
     virtual ~CMain();
+    virtual void Finalize();  // primary slot 2 (0x1404572d0)
+
+    // IMatchingLobby (adjusted this = CMain + 0x40)
+    virtual void Load();          // 0x1404565e0
+    virtual void Release();       // 0x1404566a0
+    virtual int IsLoaded();       // 0x140456530
+    virtual void Unload();        // 0x1404566f0
+    virtual void Initialize();    // 0x140457030
+    virtual void Update();        // ICF-shared with Lobby::CMain::Update (0x1403f41c0)
+    virtual void vf06();          // ICF-folded shared_vfunc_1403F3570
+    virtual int IsFinalized();    // ICF-shared with Lobby::CMain::IsFinalized (0x1403f3560)
+    virtual int vf08();           // ICF-folded shared_vfunc_1403F3530
 
 private:
+    void Proc456AB0();  // sub_140456ab0: state function installed by Initialize
+
     int m_initialized;                             // +0x48
     int m_pad4c;                                   // +0x4c
     CMainPoly* m_obj50;                            // +0x50

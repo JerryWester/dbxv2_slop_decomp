@@ -601,8 +601,11 @@ functions = ["0x1401fc9a0", "0x1401fca30", "0x1401fca70", "0x1401fcae0", "0x1401
 
 [[unit]]
 name = "Game/MatchingLobby/CMain"
-complete = true
-functions = ["0x140455c80", "0x140456380"]
+complete = false
+functions = [
+  "0x140455c80", "0x140456380", "0x1404572d0", "0x1404565e0",
+  "0x1404566a0", "0x140456530", "0x1404566f0", "0x140457030",
+]
 
 [[unit]]
 name = "Game/Lobby/CMain"
