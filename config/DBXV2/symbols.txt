@@ -32042,7 +32042,7 @@
 0x1406fc0c0 0x2fd sub_1406fc0c0 kind=func
 0x1406fc3c0 0x6b sub_1406fc3c0 kind=func
 0x1406fc430 0x6f sub_1406fc430 kind=func
-0x1406fc4a0 0x3f6 XG::Game::Agent::Client::NonRealTimeObserver::NonRealTimeObserver_ctor_or_dtor_1 kind=func  # guess
+0x1406fc4a0 0x3f6 ??0NonRealTimeObserver@Client@Agent@Game@XG@@QEAA@PEAX0@Z kind=func  # medium
 0x1406fc8a0 0x80 sub_1406fc8a0 kind=func
 0x1406fc920 0x80 sub_1406fc920 kind=func
 0x1406fc9a0 0x2c XG::Game::Agent::Client::CommandParameter::CommandParameter_ctor_or_dtor_21 kind=func  # guess

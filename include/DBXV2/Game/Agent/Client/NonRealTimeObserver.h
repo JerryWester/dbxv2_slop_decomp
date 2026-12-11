@@ -1,6 +1,10 @@
 #pragma once
 #include "XG/Heap.h"
 
+#include <cstdint>
+#include <string>
+#include <vector>
+
 namespace XG {
 namespace Game {
 namespace Agent {
@@ -13,29 +17,49 @@ public:
     virtual void Stop() = 0;  // [2] +0x10
 };
 
+// Member boundaries follow the constructor (0x1406fc4a0): each out-of-line
+// member constructor call and each EH unwind state marks one member. Member
+// types whose unwind action differs from the cleanup the destructor inlines
+// are modelled as composites (NrtBox*) or as containers whose inline
+// destructor calls an out-of-line release (NrtVec*). Contents are opaque.
+
 struct NrtSub0008 {
+    NrtSub0008();  // sub_14071cf40
     void Reset();  // sub_140722ef0
     unsigned char m_data[0x2d0];
 };
 
 struct NrtSub02D8 {
+    NrtSub02D8();  // sub_14071cae0
     void Reset();  // sub_140722ea0
-    unsigned char m_data[0x1508];
+    unsigned char m_data[0x568];
+};
+
+// Three instances; Finalize reinitializes the order table and flag inline.
+struct NrtSlotTable {
+    NrtSlotTable();  // sub_1406fc430
+    unsigned char m_data[0xfa0];
+    unsigned char m_order[0x14];  // +0xfa0
+    unsigned char m_flag;         // +0xfb4
+    unsigned char m_pad[3];
 };
 
 struct NrtSub3768 {
+    NrtSub3768();       // sub_1406e4ee0
     void Reset();       // sub_1406f2ac0
     ~NrtSub3768();      // sub_1406e5350
     unsigned char m_data[0x18];
 };
 
 struct NrtSub3780 {
+    NrtSub3780();       // sub_14071b630
     void Reset();       // sub_140722b70
     ~NrtSub3780();      // sub_1406c0550
     unsigned char m_data[0x20];
 };
 
 struct NrtSub37A0 {
+    NrtSub37A0() : m_begin(nullptr), m_end(nullptr), m_cap(nullptr) {}
     ~NrtSub37A0();      // sub_1403c7000
     void Clear() { m_end = m_begin; }
     void* m_begin;
@@ -43,33 +67,178 @@ struct NrtSub37A0 {
     void* m_cap;
 };
 
-struct NrtSub3E8B0 { ~NrtSub3E8B0(); unsigned char m_data[0x18]; };  // 0x14003e8b0
-struct NrtSub6CE580 { ~NrtSub6CE580(); unsigned char m_data[0x20]; };  // sub_1406ce580
-struct NrtSub6BD060 { ~NrtSub6BD060(); unsigned char m_data[0x28]; };  // sub_1406bd060
-struct NrtSub6C0890 { ~NrtSub6C0890(); unsigned char m_data[0x28]; };  // sub_1406c0890
-struct NrtSub41A50 { ~NrtSub41A50(); unsigned char m_data[0x20]; };    // sub_140041a50
-struct NrtSub6C06E0 { ~NrtSub6C06E0(); unsigned char m_data[0x20]; };  // sub_1406c06e0
-struct NrtSubF3920 { ~NrtSubF3920(); unsigned char m_data[0x18]; };    // sub_1400f3920
-struct NrtSub6CE4C0 { ~NrtSub6CE4C0(); unsigned char m_data[0x20]; };  // sub_1406ce4c0
-struct NrtSub577F0 { ~NrtSub577F0(); unsigned char m_data[0x18]; };    // 0x1400577f0
-struct NrtSub6CE830 { ~NrtSub6CE830(); unsigned char m_data[0x28]; };  // sub_1406ce830
-struct NrtSub51CCB0 { ~NrtSub51CCB0(); unsigned char m_data[0x58]; };  // sub_14051ccb0
-struct NrtSub390DA0 { ~NrtSub390DA0(); unsigned char m_data[0x60]; };  // sub_140390da0
-struct NrtSub6CE600 { ~NrtSub6CE600(); unsigned char m_data[0x40]; };  // sub_1406ce600
-struct NrtSub6CE720 { ~NrtSub6CE720(); unsigned char m_data[0x18]; };  // sub_1406ce720
-struct NrtSub5EAFC0 { ~NrtSub5EAFC0(); unsigned char m_data[0x78]; };  // sub_1405eafc0
-struct NrtSub6CE7A0 { ~NrtSub6CE7A0(); unsigned char m_data[0x40]; };  // sub_1406ce7a0
-struct NrtSub6C0860 { ~NrtSub6C0860(); unsigned char m_data[0x68]; };  // sub_1406c0860
+// Containers whose destructor is inline around an out-of-line release.
+#define XG_NRT_VEC(Name, release)                                          \
+    struct Name {                                                          \
+        Name() : m_begin(nullptr), m_end(nullptr), m_cap(nullptr) {}       \
+        ~Name() { Release(); }                                             \
+        void Release(); /* release */                                      \
+        void* m_begin;                                                     \
+        void* m_end;                                                       \
+        void* m_cap;                                                       \
+    };
+XG_NRT_VEC(NrtVec6CE580, sub_1406ce580)
+XG_NRT_VEC(NrtVecF3920, sub_1400f3920)
+XG_NRT_VEC(NrtVec6CE600, sub_1406ce600)
+XG_NRT_VEC(NrtVec6CE720, sub_1406ce720)
+#undef XG_NRT_VEC
 
-struct NrtSub4110 {
-    ~NrtSub4110();      // sub_1406fc8a0
-    void Clear() { m_end = m_begin; }
-    void* m_begin;
-    void* m_end;
-    void* m_cap;
+struct NrtSub3E8B0 {
+    NrtSub3E8B0();   // sub_14071b360
+    ~NrtSub3E8B0();  // 0x14003e8b0
+    unsigned char m_data[0x70];
+};
+struct NrtSub6BD060 {
+    ~NrtSub6BD060() { Release(); }
+    void Release();  // sub_1406bd060
+    unsigned char m_data[0x28];
+};
+struct NrtSub6C0890 {
+    NrtSub6C0890();   // sub_14071ec50
+    ~NrtSub6C0890();  // sub_1406c0890
+    unsigned char m_data[0x28];
+};
+struct NrtSub6C06E0 {
+    NrtSub6C06E0();   // sub_14071c410
+    ~NrtSub6C06E0();  // sub_1406c06e0
+    unsigned char m_data[0x20];
+};
+struct NrtSub6CE4C0 {
+    ~NrtSub6CE4C0() { Release(); }
+    void Release();  // sub_1406ce4c0
+    unsigned char m_data[0x20];
+};
+struct NrtSub577F0 {
+    ~NrtSub577F0() { Release(); }
+    void Release();  // 0x1400577f0
+    unsigned char m_data[0x18];
+};
+struct NrtSub6CE830 {
+    ~NrtSub6CE830() { Release(); }
+    void Release();  // sub_1406ce830
+    unsigned char m_data[0x20];
+};
+struct NrtSub51CCB0 {
+    ~NrtSub51CCB0() { Release(); }
+    void Release();  // sub_14051ccb0
+    unsigned char m_data[0x58];
+};
+struct NrtSub390DA0 {
+    ~NrtSub390DA0() { Release(); }
+    void Release();  // sub_140390da0
+    unsigned char m_data[0x60];
+};
+struct NrtSub6CE7A0 {
+    ~NrtSub6CE7A0() { Release(); }
+    void Release();  // sub_1406ce7a0
+    unsigned char m_data[0x18];
+};
+struct NrtSub5EAFC0 {
+    NrtSub5EAFC0();   // sub_14071b800
+    ~NrtSub5EAFC0();  // sub_1405eafc0
+    unsigned char m_data[0x78];
+};
+struct NrtSub6C0860 {
+    NrtSub6C0860();   // sub_14071e490
+    ~NrtSub6C0860();  // sub_1406c0860
+    unsigned __int64 m_data[0x68 / 8];
+};
+
+// Trivially destructible members with out-of-line constructors.
+struct NrtPod3858 { NrtPod3858(); unsigned char m_data[0x28]; };  // sub_14071f040
+struct NrtPod3C6C { NrtPod3C6C(); unsigned char m_data[0x14]; };  // sub_14071bd80
+struct NrtPod3E60 { NrtPod3E60(); unsigned char m_data[0x28]; };  // sub_14071b730
+struct NrtPod3FE8 { NrtPod3FE8(); unsigned char m_data[0x10]; };  // sub_14071bec0
+struct NrtPod4018 { NrtPod4018(); unsigned char m_data[0x20]; };  // sub_14071dfb0
+struct NrtPod4128 { NrtPod4128(); unsigned char m_data[0x08]; };  // sub_14071df60
+
+struct NrtBox3828 {  // unwind 0x1406c0120
+    NrtBox3828();  // sub_14071aa10
+    NrtVec6CE580 m_vec;
+    unsigned char m_data18[0x18];
+};
+struct NrtBox38D0 {  // unwind 0x1406c0a30
+    NrtBox38D0();  // sub_14071f110
+    void* m_unk00;
+    NrtSub6BD060 m_sub08;
+};
+struct NrtBox3928 {  // unwind 0x14062cd40
+    NrtBox3928();  // sub_14071eb00
+    std::string m_text00;
+    std::string m_text20;
+    std::string m_text40;
+    unsigned char m_data60[0x80];
+};
+struct NrtBox3A08 {  // unwind 0x140401b20
+    NrtBox3A08();  // sub_14071aa90
+    void* m_unk00;
+    std::string m_text08;
+    std::string m_text28;
+    unsigned char m_data48[0x10];
+};
+struct NrtBox3AF8 {  // unwind 0x1406c0510
+    NrtBox3AF8();  // sub_14071b590
+    unsigned char m_data00[0x10];
+    NrtVecF3920 m_vec10;
+    unsigned char m_data28[0x18];
+    std::string m_text40;
+    unsigned char m_data60[0x50];
+    NrtSub6CE4C0 m_subb0;
+    unsigned char m_datad0[0x18];
+};
+struct NrtTaggedText {  // unwind 0x140263260
+    NrtTaggedText() {
+        m_kind = 3;
+        m_text.clear();
+    }
+    int m_kind;
+    std::string m_text;
+};
+struct NrtText {  // unwind 0x140049450
+    NrtText() { m_text.clear(); }
+    std::string m_text;
+};
+struct NrtBox3C80 {  // unwind 0x1406c05d0
+    NrtBox3C80();  // sub_14071b9c0
+    unsigned char m_data00[0x68];
+    NrtSub577F0 m_sub68;
+    NrtSub6CE830 m_sub80;
+};
+struct NrtBox3D40 {  // unwind 0x1400ed930
+    NrtBox3D40();  // sub_14071baa0
+    void* m_unk00;
+    NrtSub577F0 m_sub08;
+    unsigned char m_data20[0x18];
+};
+struct NrtBox3D90 {  // unwind 0x1406c0600
+    NrtBox3D90();  // sub_14071bb50
+    NrtSub51CCB0 m_sub;
+};
+struct NrtBox3DE8 {  // unwind 0x1406c0620
+    NrtBox3DE8();  // sub_14071bc70
+    NrtSub390DA0 m_sub;
+};
+struct NrtBox3FF8 {  // unwind 0x1406c06b0
+    NrtBox3FF8();  // sub_14071b630 (identical-code folded with NrtSub3780's)
+    void* m_unk00;
+    NrtSub6CE7A0 m_sub08;
+};
+struct NrtTextPair {  // unwind 0x1402ad010
+    std::string m_first;
+    std::string m_second;
+};
+
+// An int pair seeded from its own address and a value.
+struct NrtSeededInt {
+    explicit NrtSeededInt(int value) {
+        m_value = m_check = static_cast<int>(reinterpret_cast<std::intptr_t>(this)) ^ value;
+    }
+    int m_value;
+    int m_check;
 };
 
 struct NrtListNode {
+    NrtListNode() { Reset(); }
     void Reset() {
         m_prev = this;
         m_next = this;
@@ -78,83 +247,78 @@ struct NrtListNode {
     NrtListNode* m_prev;
 };
 
+struct NrtRecord84 {
+    unsigned char m_data[0x84];
+};
+
 class NonRealTimeObserver {
 public:
+    NonRealTimeObserver(void* owner, void* context);
     virtual ~NonRealTimeObserver();
     void Finalize();
 
 private:
-    NrtSub0008 m_sub0008;                 // +0x0008 (0x2d0)
-    NrtSub02D8 m_sub02d8;                 // +0x02d8 (0x1508)
-    unsigned char m_arr17e0[0x14];        // +0x17e0
-    unsigned char m_flag17f4;             // +0x17f4
-    unsigned char m_pad17f5[0xfa3];       // +0x17f5
-    unsigned char m_arr2798[0x14];        // +0x2798
-    unsigned char m_flag27ac;             // +0x27ac
-    unsigned char m_pad27ad[0xfa3];       // +0x27ad
-    unsigned char m_arr3750[0x14];        // +0x3750
-    unsigned char m_flag3764;             // +0x3764
-    unsigned char m_pad3765[0x03];        // +0x3765
+    NrtSub0008 m_sub0008;                 // +0x0008
+    NrtSub02D8 m_sub02d8;                 // +0x02d8
+    NrtSlotTable m_slots0840;             // +0x0840
+    NrtSlotTable m_slots17f8;             // +0x17f8
+    NrtSlotTable m_slots27b0;             // +0x27b0
     NrtSub3768 m_sub3768;                 // +0x3768
     NrtSub3780 m_sub3780;                 // +0x3780
     NrtSub37A0 m_sub37a0;                 // +0x37a0
     NrtSub3E8B0 m_sub37b8;                // +0x37b8
-    unsigned char m_pad37d0[0x58];        // +0x37d0
-    NrtSub6CE580 m_sub3828;               // +0x3828
-    unsigned char m_pad3848[0x90];        // +0x3848
-    NrtSub6BD060 m_sub38d8;               // +0x38d8
+    NrtBox3828 m_box3828;                 // +0x3828
+    NrtPod3858 m_pod3858;                 // +0x3858
+    NrtPod3858 m_pod3880;                 // +0x3880
+    NrtPod3858 m_pod38a8;                 // +0x38a8
+    NrtBox38D0 m_box38d0;                 // +0x38d0
     NrtSub6C0890 m_sub3900;               // +0x3900
-    NrtSub41A50 m_sub3928;                // +0x3928
-    NrtSub41A50 m_sub3948;                // +0x3948
-    NrtSub41A50 m_sub3968;                // +0x3968
-    unsigned char m_pad3988[0x88];        // +0x3988
-    NrtSub41A50 m_sub3a10;                // +0x3a10
-    NrtSub41A50 m_sub3a30;                // +0x3a30
-    unsigned char m_pad3a50[0x18];        // +0x3a50
-    NrtSub41A50 m_sub3a68;                // +0x3a68
-    NrtSub41A50 m_sub3a88;                // +0x3a88
-    unsigned char m_pad3aa8[0x10];        // +0x3aa8
+    NrtBox3928 m_box3928;                 // +0x3928
+    NrtBox3A08 m_box3a08;                 // +0x3a08
+    NrtBox3A08 m_box3a60;                 // +0x3a60
     NrtSub6C06E0 m_sub3ab8;               // +0x3ab8
     NrtSub6C06E0 m_sub3ad8;               // +0x3ad8
-    unsigned char m_pad3af8[0x10];        // +0x3af8
-    NrtSubF3920 m_sub3b08;                // +0x3b08
-    unsigned char m_pad3b20[0x18];        // +0x3b20
-    NrtSub41A50 m_sub3b38;                // +0x3b38
-    unsigned char m_pad3b58[0x50];        // +0x3b58
-    NrtSub6CE4C0 m_sub3ba8;               // +0x3ba8
-    unsigned char m_pad3bc8[0x30];        // +0x3bc8
-    NrtSub41A50 m_sub3bf8;                // +0x3bf8
-    NrtSub41A50 m_sub3c18;                // +0x3c18
-    unsigned char m_pad3c38[0x08];        // +0x3c38
-    NrtSub41A50 m_sub3c40;                // +0x3c40
-    unsigned char m_pad3c60[0x88];        // +0x3c60
-    NrtSub577F0 m_sub3ce8;                // +0x3ce8
-    NrtSub6CE830 m_sub3d00;               // +0x3d00
-    NrtSub6CE580 m_sub3d28;               // +0x3d28
-    NrtSub577F0 m_sub3d48;                // +0x3d48
-    unsigned char m_pad3d60[0x18];        // +0x3d60
-    NrtSubF3920 m_sub3d78;                // +0x3d78
-    NrtSub51CCB0 m_sub3d90;               // +0x3d90
-    NrtSub390DA0 m_sub3de8;               // +0x3de8
-    NrtSub6CE600 m_sub3e48;               // +0x3e48
-    NrtSub6CE720 m_sub3e88;               // +0x3e88
-    NrtSub51CCB0 m_sub3ea0;               // +0x3ea0
+    NrtBox3AF8 m_box3af8;                 // +0x3af8
+    void* m_unk3be0;                      // +0x3be0
+    int m_unk3be8;                        // +0x3be8
+    NrtTaggedText m_tagged3bf0;           // +0x3bf0
+    NrtText m_text3c18;                   // +0x3c18
+    void* m_ref3c38;                      // +0x3c38
+    NrtText m_text3c40;                   // +0x3c40
+    void* m_ref3c60;                      // +0x3c60
+    int m_unk3c68;                        // +0x3c68
+    NrtPod3C6C m_pod3c6c;                 // +0x3c6c
+    NrtBox3C80 m_box3c80;                 // +0x3c80
+    int m_unk3d20;                        // +0x3d20
+    NrtVec6CE580 m_vec3d28;               // +0x3d28
+    NrtBox3D40 m_box3d40;                 // +0x3d40
+    NrtVecF3920 m_vec3d78;                // +0x3d78
+    NrtBox3D90 m_box3d90;                 // +0x3d90
+    NrtBox3DE8 m_box3de8;                 // +0x3de8
+    NrtVec6CE600 m_vec3e48;               // +0x3e48
+    NrtPod3E60 m_pod3e60;                 // +0x3e60
+    NrtVec6CE720 m_vec3e88;               // +0x3e88
+    NrtBox3D90 m_box3ea0;                 // +0x3ea0
     NrtSub5EAFC0 m_sub3ef8;               // +0x3ef8
     NrtSub5EAFC0 m_sub3f70;               // +0x3f70
-    unsigned char m_pad3fe8[0x18];        // +0x3fe8
-    NrtSub6CE7A0 m_sub4000;               // +0x4000
+    NrtPod3FE8 m_pod3fe8;                 // +0x3fe8
+    NrtBox3FF8 m_box3ff8;                 // +0x3ff8
+    NrtPod4018 m_pod4018;                 // +0x4018
+    int m_unk4038;                        // +0x4038
     NrtSub6C0860 m_sub4040;               // +0x4040
-    NrtSub41A50 m_sub40a8;                // +0x40a8
-    NrtSub41A50 m_sub40c8;                // +0x40c8
-    unsigned char m_pad40e8[0x10];        // +0x40e8
+    NrtTextPair m_texts40a8;              // +0x40a8
+    void* m_owner40e8;                    // +0x40e8
+    void* m_context40f0;                  // +0x40f0
     NrtClient* m_client40f8;              // +0x40f8
-    unsigned char m_pad4100[0x08];        // +0x4100
+    NrtSeededInt m_seed4100;              // +0x4100
     int m_unk4108;                        // +0x4108
-    int m_pad410c;                        // +0x410c
-    NrtSub4110 m_sub4110;                 // +0x4110
-    unsigned char m_pad4128[0x08];        // +0x4128
+    int m_unk410c;                        // +0x410c
+    std::vector<NrtRecord84> m_records4110;  // +0x4110
+    NrtPod4128 m_pod4128;                 // +0x4128
     NrtListNode m_list4130;               // +0x4130
-    unsigned char m_pad4140[0x20];        // +0x4140
+    NrtListNode m_list4140;               // +0x4140
+    void* m_unk4150;                      // +0x4150
+    NrtSeededInt m_seed4158;              // +0x4158
     void* m_unk4160;                      // +0x4160
     int m_unk4168;                        // +0x4168
 };

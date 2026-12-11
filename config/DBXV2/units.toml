@@ -427,7 +427,8 @@ functions = ["0x14018be20", "0x14018c0d0", "0x14018c3d0", "0x14018ca70"]
 
 [[unit]]
 name = "Game/Agent/Client/NonRealTimeObserver"
-functions = ["0x1406fc9d0", "0x1406fcd70"]
+complete = true
+functions = ["0x1406fc4a0", "0x1406fc9d0", "0x1406fcd70"]
 
 [[unit]]
 name = "Game/Battle/Mob"
