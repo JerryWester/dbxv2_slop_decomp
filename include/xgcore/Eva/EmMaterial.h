@@ -58,7 +58,7 @@ public:
     virtual ~EmTechnique();        // [1]
 
     static EmTechnique* Instantiate(const char* file, int line, const char* name, void* allocator);
-    EmResult Create(const char* name, int vs, int ps, int user, EmShaderDriverFlagSet& flags);
+    EmResult Create(const char* name, int user, int vs, int ps, EmShaderDriverFlagSet& flags);
 
     const EmVertexShader* GetVertexShader() const;
     const EmPixelShader* GetPixelShader() const;

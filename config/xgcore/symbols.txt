@@ -2479,8 +2479,8 @@
 0x180061140 0x23 ?SetName@EmVertexShader@Eva@XG@@QEAAXPEBD@Z kind=func  # exact
 0x180061170 0xad ??_GEmTechniqueNameMap@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
 0x180061220 0x12 ?GetShaderDriverFlag@EmTechnique@Eva@XG@@QEBAXAEAVEmShaderDriverFlagSet@23@@Z kind=leaf  # exact (export)
-0x180061240 0x90 ??_GEmTechniqueContainer@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1800612d0 0x7b ??_GEmTechnique@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
+0x180061240 0x90 ??_EEmTechniqueContainer@Eva@XG@@UEAAPEAXI@Z kind=func  # #527: vector deleting dtor (array branch)
+0x1800612d0 0x7b ??_EEmTechnique@Eva@XG@@UEAAPEAXI@Z kind=func  # #527: vector deleting dtor (array branch)
 0x180061350 0x86 ??0EmShaderContext@Eva@XG@@QEAA@XZ kind=func  # exact
 0x1800613e0 0x33 ??1EmShaderContext@Eva@XG@@QEAA@XZ kind=func  # exact
 0x180061420 0x8f1 ?ResetContext@EmShaderContext@Eva@XG@@QEAAXII@Z kind=func  # exact
