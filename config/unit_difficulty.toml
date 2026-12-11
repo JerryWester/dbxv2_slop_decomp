@@ -2385,6 +2385,22 @@ discoveries = ["Claim #328 matched 8/16 functions (437/1792 bytes) with 100% ide
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Vfx/Trace"
+band = 3
+reason = "Claim #662: recovered full XG::Game::Vfx::Trace TU (0x14095f8e0..0x1409601b6, 13 functions, zero gaps). 11/13 exact (including vf02 0x202B and JobDraw 0xc6B); only Update (0x16b vs 0x169, same 1-instruction mov edx,eax sfix32 regalloc diff as ColorFade::Update) and RegisterJob<Trace> (0xd7 vs 0xd9, 2B PMF regalloc) differ."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x14095f8e0", "0x14095f9c0", "0x14095fa10", "0x14095fa60", "0x14095fb40", "0x14095fb80", "0x14095fbc0", "0x14095fbf0", "0x14095fe00", "0x14095fe90", "0x14095feb0", "0x14095ff80", "0x1409600f0"]
+scope_notes = "All 13 functions of XG::Game::Vfx::Trace (vtable 0x14112d810, size 0x1c0, zero gaps): Job::Helper::RegisterJob<Trace>, ctor/dtor/Create/Release/vf25/IsActive/vf02/DebugDraw/vf21(leaf 0x14095fe90)/vf20/Update/JobDraw."
+class_recovery = "reviewed"
+recovery_notes = "11/13 exact (52/52 relocations audited 1-to-1). Update (0x14095ff80) is source-exact and differs only by the same 1-instruction mov edx,eax sfix32 conversion diff seen in ColorFade::Update; RegisterJob<Trace> (0x14095f8e0, 0xd7 vs 0xd9) has the standard 2-byte PMF regalloc diff."
+behavior = "VFX ribbon/trace effect wrapper driving XG::Eva::IEmTraceEngine / TraceObject with Scene::SetMrtGlare, LightingInterface::Apply, EmGeDeviceContext priority depth sorting, and dual update/draw job registration."
+elapsed_hours = 0.07
+iterations = 2
+discoveries = ["Effect::m_draw_queue (+0x78) holds the draw job queue and Effect::m_depth15c (+0x15c) holds the priority user depth.", "Added Scene::GlareTarget and Scene::SetMrtGlare declaration to Scene.h and created include/xgcore/Eva/IEmTraceEngine.h."]
+
+[[unit]]
+module = "DBXV2"
 name = "ao/CThreadBase"
 band = 2
 reason = "Issue #330: full 16-function TU (0x140047bf0..0x1400480e0, 1226 bytes) containing XG::ao::CMutex, XG::ao::CThreadBase, XG::IThreadFunctor, and XG::ThreadFunctor<CThreadBase>. 15/16 functions (1149/1226 bytes) match 100% exact with MSVC v141 (/Ob1); CThreadBase::CThreadBase() (77 bytes) also matches 100% exact when CMutex::CMutex() is marked inline, demonstrating that retail DBXV2 inlined non-inline same-TU CMutex::CMutex() (/Ob2) while still emitting its out-of-line definition for external callers."

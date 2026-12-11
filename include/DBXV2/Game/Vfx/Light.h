@@ -139,7 +139,7 @@ public:
     int m_speed;                         // 0x068
     unsigned int m_flags;                // 0x06c
     Job::QueuePrefix* m_queue;           // 0x070
-    void* m_unk78;                       // 0x078
+    Job::QueuePrefix* m_draw_queue;      // 0x078
     EffectUpdateCallback* m_callback;    // 0x080
     int m_id88;                          // 0x088
     unsigned char m_pad8c[0x24];         // 0x08c..0x0b0
@@ -147,7 +147,9 @@ public:
     unsigned char m_padC0[0x80];         // 0x0c0..0x140
     Eva::EmVector m_vec140;              // 0x140
     unsigned short m_flags150;           // 0x150
-    unsigned char m_pad152[0x1e];        // 0x152..0x170
+    unsigned char m_pad152[0x0a];        // 0x152..0x15c
+    float m_depth15c;                    // 0x15c
+    unsigned char m_pad160[0x10];        // 0x160..0x170
     int m_unk170;                        // 0x170
     unsigned int m_flags174;             // 0x174
     unsigned char m_pad178[0x18];        // 0x178..0x190

@@ -111,6 +111,10 @@ class RENDERPASS_API Scene : public Singleton<Scene> {
 public:
     enum SmallSceneType { };
     enum LargeSceneType { };
+    enum GlareTarget {
+        GLARE_TARGET_NONE = 0,
+        GLARE_TARGET_VFX = 1,
+    };
     struct InitConfig { int flags; };
 
     void Initialize(const InitConfig& config);
@@ -241,6 +245,7 @@ public:
     void GetFilter(FilterParam& param) const;
     void SetSoftParticle(const SoftParticleParam& param);
     void GetSoftParticle(SoftParticleParam& param) const;
+    void SetMrtGlare(Eva::EmDrawContext* context, GlareTarget target);
 
 private:
     void applyDfdAutoAdjustment(Eva::EmDrawContext* context, const DfdAaParam& param);

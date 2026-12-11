@@ -128,6 +128,14 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Vfx/Trace"
+functions = [
+  "0x14095f8e0", "0x14095f9c0", "0x14095fa10", "0x14095fa60", "0x14095fb40",
+  "0x14095fb80", "0x14095fbc0", "0x14095fbf0", "0x14095fe00", "0x14095fe90",
+  "0x14095feb0", "0x14095ff80", "0x1409600f0",
+]
+
+[[unit]]
 name = "ao/CThreadBase"
 functions = [
   "0x140047bf0", "0x140047c20", "0x140047c70", "0x140047c90",
