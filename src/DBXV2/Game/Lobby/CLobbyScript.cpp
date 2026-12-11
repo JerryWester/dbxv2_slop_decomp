@@ -1,4 +1,21 @@
 #include "Game/Lobby/CLobbyScript.h"
+#include "Eva/EmDrawContext.h"
+
+namespace {
+// Non-owning ABI view of the lazily created resource manager: only the
+// device begin/end slots (36/37) are observed here.
+struct LobbyResManagerABI;
+struct LobbyResManagerVTableABI {
+    void* unreviewed_slots[36];
+    void (*begin)(LobbyResManagerABI* manager, XG::GE::DeviceWin32Dx11* device);
+    void (*end)(LobbyResManagerABI* manager, XG::GE::DeviceWin32Dx11* device);
+};
+struct LobbyResManagerABI {
+    const LobbyResManagerVTableABI* table;
+};
+}  // namespace
+
+extern "C" void* sub_140790710();
 
 namespace XG {
 namespace Game {
@@ -22,6 +39,30 @@ CLobbyScript::~CLobbyScript() {
         }
     }
     Finalize();
+}
+
+// GUESS: names; implementations external.
+void sub_1405f7010(LobbyScriptUiD8* ui);
+void sub_1405f6ff0(LobbyScriptUiD8* ui, Eva::EmDrawContext* ctx);
+
+// NON_MATCHING: same structure and calls; retail keeps ctx in rbp and the UI
+// pointer in r14 where this build swaps them (#563).
+void CLobbyScript::vf01(Eva::EmDrawContext* ctx) {
+    if (LobbyScriptUiD8* ui = m_ui_d8) {
+        sub_1405f7010(ui);
+        auto* manager = static_cast<LobbyResManagerABI*>(sub_140790710());
+        manager->table->begin(manager, ctx->GetGeDevice());
+        sub_1405f6ff0(ui, ctx);
+        manager = static_cast<LobbyResManagerABI*>(sub_140790710());
+        manager->table->end(manager, ctx->GetGeDevice());
+    }
+    if (LobbyScriptDrawableD0* drawable = m_drawable_d0) {
+        auto* manager = static_cast<LobbyResManagerABI*>(sub_140790710());
+        manager->table->begin(manager, ctx->GetGeDevice());
+        drawable->table->draw(drawable, ctx);
+        manager = static_cast<LobbyResManagerABI*>(sub_140790710());
+        manager->table->end(manager, ctx->GetGeDevice());
+    }
 }
 
 }  // namespace Lobby

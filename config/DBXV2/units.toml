@@ -328,7 +328,7 @@ functions = ["0x14080b6a0", "0x14080bae0"]
 
 [[unit]]
 name = "Game/Lobby/CLobbyScript"
-functions = ["0x140419a20", "0x140419c60"]
+functions = ["0x140419a20", "0x140419c60", "0x14041a3d0"]
 
 [[unit]]
 name = "Game/Battle/TrainingEvent"
