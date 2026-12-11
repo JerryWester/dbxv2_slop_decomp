@@ -44332,7 +44332,7 @@
 0x1409569bf 0x17 frag_1409569bf kind=frag
 0x1409569e0 0xd7 XG::Job::Functor<class_XG::Game::Vfx::LightContainer>::LightContainer>_ctor_or_dtor_1 kind=func  # guess
 0x140956ac0 0x27f XG::Game::Vfx::LightContainer::LightContainer_ctor_or_dtor_1 kind=func  # guess
-0x140956d40 0x87 ??_GLight@Vfx@Game@XG@@UEAAPEAXI@Z kind=func  # medium
+0x140956d40 0x87 ??_ELight@Vfx@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x140956dd0 0x120 XG::Game::Vfx::LightContainer::vf23 kind=func  # guess
 0x140956ef0 0x1eb XG::Game::Vfx::LightContainer::vf00 kind=func  # guess
 0x1409570e0 0x8e XG::Game::Vfx::LightContainer::vf03 kind=func  # guess
