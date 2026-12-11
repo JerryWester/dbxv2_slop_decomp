@@ -3798,7 +3798,7 @@
 0x180095580 0x38 ??4HeapBlock@GE@XG@@QEAAAEAU012@$$QEAU012@@Z kind=leaf  # exact (export)
 0x1800955c0 0x30 ??0Resource@GE@XG@@QEAA@AEBV012@@Z kind=leaf  # exact (export)
 0x1800955f0 0x26 ??4Resource@GE@XG@@QEAAAEAV012@AEBV012@@Z kind=leaf  # exact (export)
-0x180095620 0x7b ??_GResource@GE@XG@@UEAAPEAXI@Z kind=func  # medium
+0x180095620 0x7b ??_EResource@GE@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1800956a0 0x42 ??0InputLayout@GE@XG@@QEAA@AEBV012@@Z kind=leaf  # exact (export)
 0x1800956f0 0x2e ??4InputLayout@GE@XG@@QEAAAEAV012@AEBV012@@Z kind=leaf  # exact (export)
 0x180095720 0x7b ??_GInputLayout@GE@XG@@UEAAPEAXI@Z kind=func  # medium
@@ -6767,7 +6767,7 @@
 0x180103c34 0x11c frag_180103c34 kind=frag
 0x180103d50 0xb frag_180103d50 kind=frag
 0x180103d60 0x1a ?ReleaseResource@Texture2D@GE@XG@@UEAAXXZ kind=leaf  # exact (export)
-0x180103d80 0x77 ??_GTexture2D@GE@XG@@UEAAPEAXI@Z kind=func  # medium
+0x180103d80 0x77 ??_ETexture2D@GE@XG@@UEAAPEAXI@Z kind=func  # medium
 0x180103e00 0x70 ?Capture@CaptureUtil@GE@XG@@SAXPEAURawSurface@23@PEBDPEBU?$Rect@H@3@W4Format@123@@Z kind=func  # exact
 0x180103e70 0x27 ?Capture@CaptureUtil@GE@XG@@SAXPEBDPEBU?$Rect@H@3@W4Format@123@@Z kind=func  # exact
 0x180103e97 0x59 frag_180103e97 kind=frag
