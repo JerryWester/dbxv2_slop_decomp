@@ -3,22 +3,52 @@
 namespace XG {
 namespace Eva {
 
-// The task systems, indexed by the id stored in each task.
+EmTask::EmTask() : m_data(nullptr) {}
+
+EmTask& EmTask::operator=(EmTaskHandle_t* const handle) {
+    m_data = reinterpret_cast<EmTaskData*>(handle);
+    return *this;
+}
+
+EmTask& EmTask::operator=(const EmTask& other) {
+    if (this != &other) m_data = other.m_data;
+    return *this;
+}
+
+// Borrowed manager-slot view. The interface is 8 bytes; slots are 0xb8 bytes.
+struct EmTaskSystemSlot {
+    void* vptr;
+    unsigned char unknown08[0x78];
+    int id;                            // 0x80
+    unsigned char unknown84[8];
+    int active;                        // 0x8c
+    unsigned char unknown90[0x20];
+    EmTaskSystemSlot* next;             // 0xb0
+};
+static_assert(sizeof(IEmTaskSystem) == 8, "task interface stride");
+static_assert(sizeof(EmTaskSystemSlot) == 0xb8, "task manager slot stride");
+
 struct EmTaskSystemTable {
     int GetSystemId(const EmTask& task) const { return task.m_data->flags >> 22; }
     IEmTaskSystem* GetSystem(int id) {
         unsigned int index = id >> 4;
-        IEmTaskSystem* system = &m_systems[index];
-        if (system->m_active && system->m_id == id) return system;
+        EmTaskSystemSlot* slot = &m_systems[index];
+        if (slot->active && slot->id == id) return reinterpret_cast<IEmTaskSystem*>(slot);
         return 0;
     }
 
-    void* m_unk00;
-    IEmTaskSystem m_systems[1];
+    void* unknown00;
+    EmTaskSystemSlot m_systems[64];      // explicit bound in GetTaskSystemInfo/GetTaskInfo
 };
 
 // Function-static instance (sub_180081b60).
 EmTaskSystemTable& GetTaskSystemTable();
+extern "C" IEmTaskSystem* sub_180081bd0(const void* desc);
+
+IEmTaskSystem* IEmTaskSystem::Instantiate(const char*, int, const char*, const void* desc) {
+    GetTaskSystemTable();
+    return sub_180081bd0(desc);
+}
 
 IEmTaskSystem* EmTask::getTaskSystem() {
     if (!m_data) return 0;
