@@ -131,6 +131,7 @@ functions = [
 
 [[unit]]
 name = "ao/System"
+complete = true
 functions = [
   "0x1400472d0", "0x140047320", "0x140047430", "0x140047470",
   "0x140047480", "0x1400474b0", "0x1400474c0", "0x1400475d0",
