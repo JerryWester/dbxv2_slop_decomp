@@ -93,6 +93,9 @@ public:
 // dat_14157f0b0: the battle network manager (view).
 struct NeNetworkManager {
     int IsConnected();                                          // sub_1401fda40
+    // GUESS: name. Session player count (0 when offline); NeGbbItemStateNotice
+    // sends to each slot below it.
+    static unsigned int GetPlayerCount();                       // sub_1401fd890
     // GUESS: meaning of the last arguments.
     void Send(INetPacket* packet, int target, int flag);    // sub_1401fdee0
     void SendTo(INetPacket* packet, int target, int flag);  // sub_1401fdf00

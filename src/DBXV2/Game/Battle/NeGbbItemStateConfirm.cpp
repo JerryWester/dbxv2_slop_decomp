@@ -25,9 +25,6 @@ struct GbbItemBattleSystem {
 };
 extern GbbItemBattleSystem* g_1415681c0;
 
-// GUESS: name. sub_1401fd890 (result unused here).
-int NetworkPrepareSend();
-
 NeGbbItemStateConfirm::NeGbbItemStateConfirm() {
     vf01();
 }
@@ -69,7 +66,7 @@ void NeGbbItemStateConfirm::Request(short slot, int value0a, int value0c, short 
         return;
     }
     int session = g_14157f0b0->m_session50;
-    NetworkPrepareSend();
+    NeNetworkManager::GetPlayerCount();  // result unused
     GbbItemStateConfirmData data;
     std::memset(&data, 0, sizeof(data));
     data.m_head.m_type00 = 0x70;

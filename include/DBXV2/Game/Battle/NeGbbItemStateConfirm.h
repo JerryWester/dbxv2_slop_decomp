@@ -29,6 +29,7 @@ public:
     CPacketGbbItemStateConfirm(const void* data, int size) : NetPacketBase(data, size) {}
     explicit CPacketGbbItemStateConfirm(const GbbItemStateConfirmData* data);
     ~CPacketGbbItemStateConfirm() override;
+    int vf01() override;  // ICF shared_vfunc_14020EF10 (Gbb packets)
     static CPacketGbbItemStateConfirm* Create(const void* data, int size);
 };
 
