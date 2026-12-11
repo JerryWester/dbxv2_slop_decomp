@@ -4753,6 +4753,22 @@ discoveries = ["Selected untouched exploration1165/band3/effort14.95/low after #
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/CmnSetting"
+band = 2
+reason = "Issue #688: class expansion of the generated deleting-destructor-only group Game/Menu/CmnSetting (prospective exploration rank 489, band 2; DBXV2 non-generated prospective/extension queues exhausted). RTTI/vtable/ctor/xref review found a 0x210-byte Menu::OggyBaseSe subclass with 11 functions; 10/11 exact, UpdateRow differs only in register coloring."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: XG::Game::Menu::CmnSetting : Menu::OggyBaseSe. Vtable dat_1410e0770: own slots are [0] ??_G 0x1406605b0, [9] vf09 0x140660900, [14] vf14 0x140660710, [15] vf15 0x1406606e0 and [17] vf17 0x140660740. Constructor 0x140660400 (OggyBaseSe(2, 41), optional message file) is called from PartySetting and sub_14052fcf0-family owners, which also call AddEntry 0x140660610, Close 0x1406607c0, Refresh 0x1406607d0 and SetLinkCallback 0x1406608f0. UpdateRow 0x1406609c0 is called from vf17 and Refresh. Excluded STL instances: 0x1406604e0 ~vector<CmnSettingEntry> (also called from sub_140801920), 0x140660980 (vector _Destroy range, no xrefs), and 0x140660060/0180/01c0 before the constructor (_Emplace_reallocate etc.). 0x140660ad0 starts CmnBg. Layout: OggyBaseSe to +0x1f0, std::vector<CmnSettingEntry> +0x1f0 (0x28-byte elements: label, std::vector<const wchar_t*>, selection), link callback +0x208. Data: dat_1414bf958 (iggy pair)."
+scope_functions = ["0x140660400", "0x1406605b0", "0x140660610", "0x1406606e0", "0x140660710", "0x140660740", "0x1406607c0", "0x1406607d0", "0x1406608f0", "0x140660900", "0x1406609c0"]
+class_recovery = "reviewed"
+recovery_notes = "10/11 listed functions exact. UpdateRow (0x106) has the same size, instructions and relocations, with different callee-saved register assignment only (retail this=rbp, zero=rdi, row copy=rsi; v141 here this=rsi, zero=rbp, row copy=rdi). Every relocation was checked one-to-one: vtable dat_1410e0770, OggyBaseSe ctor/dtor, Menu::OggyBase vf05/vf07/vf08/vf09/vf14/vf15, __imp_HeapFree, ~vector<CmnSettingEntry> sub_1406604e0, vector<const wchar_t*> copy ctor sub_140318340 and the ICF vector<T*>::_Tidy sub_140070770, _Emplace_reallocate sub_1406601c0, sub_1402c7cd0/8040/82a0/8340/83e0/83f0, sub_14066d5a0/d620/d890 and dat_1414bf958. Layout, own virtual interface and the adjacent members are covered."
+behavior = "Settings list of up to ten option rows. The constructor requests the iggy pair, loads an optional message file and starts the movie. AddEntry rejects entries with no label, no options or a null option, clamps a negative selection to 0 and appends a copy. vf09 opens the movie (vf08 then sub_14066d890(3, 0, 0)) once ready and updates it afterwards, skipping both while sub_14066d5a0 reports busy. vf14/vf15 call the base and then sub_1402c83f0(1, 1). vf17 stores the selection for rows 0..9, refreshes the row and then the row returned by the link callback (if any, unless -1). Refresh writes each label (slot 1 + row), refreshes each row and writes the row count to slot 0. UpdateRow writes the option count (slot 11 + row), the selected text (slot 21 + row) and the selection (slot 31 + row). Close calls sub_1402c7cd0(this, 1)."
+elapsed_hours = 0.4
+iterations = 7
+discoveries = ["Claim #688: vf09 calls Menu::OggyBase::vf07 non-virtually. The bounds-checked row lookups are inline accessors with early returns (`row >= 0 && size > row`); the AddEntry temporary is an aggregate copy with a clamped selection, whose vector cleanup is the shared vector<T*>::_Tidy.", "UpdateRow register coloring: tried result-variable accessors (no change, or worse for the count) and an entry reference for the final selection read (no change). The source structure is otherwise exact; kept as a clean partial per AGENTS.md."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/DArtIllustViewer"
 band = 3
 reason = "#471 untouched prospective exploration1165/band3/effort14.96/low. Eight-function1982-byte read-only scope confirms shared secondary-base construction/ABI and embedded-controller prerequisites; no original function implemented or matching compile attempted."

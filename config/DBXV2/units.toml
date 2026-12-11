@@ -696,6 +696,11 @@ complete = false
 functions = ["0x1404e6400", "0x1404e6790", "0x1404e69d0", "0x1404e69b8", "0x1404e6a20", "0x1404e6a60", "0x1404e78b0"]
 
 [[unit]]
+name = "Game/Menu/CmnSetting"
+complete = false
+functions = ["0x140660400", "0x1406605b0", "0x140660610", "0x1406606e0", "0x140660710", "0x140660740", "0x1406607c0", "0x1406607d0", "0x1406608f0", "0x140660900", "0x1406609c0"]
+
+[[unit]]
 name = "Game/Menu/TtlMenuTopMenu"
 complete = false
 functions = ["0x1408cc8a0", "0x1408cd010", "0x1408cd240", "0x1408cd280", "0x1408cd380", "0x1408cd3f0", "0x1408cd410", "0x1408cda40"]
