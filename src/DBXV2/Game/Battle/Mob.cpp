@@ -1,4 +1,5 @@
 #include "Game/Battle/Mob.h"
+#include "Game/Common/FrameTiming.h"
 #include "Game/Common/GameRenderPass.h"
 #include "Game/Common/PortraitManager.h"
 #include "Game/Common/System/RenderSettings.h"
@@ -45,6 +46,11 @@ struct MobBattlePlayer {
 struct MobBattleObj4A80 {
     int Func182870();  // sub_140182870
 };
+// Battle subsystem at dat_1415681c0 +0xd5e0 (GUESS: names).
+struct MobBattleSubD5E0 {
+    void Func1A2DA0(int index, int mob_index, int kind);    // sub_1401a2da0
+    void Func1A0FC0(int mob_index, int index, int* values);  // sub_1401a0fc0
+};
 struct MobBattleSys {
     // Per-player records (0x1f0 bytes each), indexed by Mob::m_index44.
     MobBattlePlayer* GetPlayer(unsigned int index) {
@@ -53,20 +59,76 @@ struct MobBattleSys {
     void Unlink(int index1, int index2);  // sub_140153970 (GUESS: name)
     unsigned char m_pad0000[0x4a80];
     MobBattleObj4A80* m_obj4a80;  // +0x4a80
+    unsigned char m_pad4a88[0x24a0];
+    int m_value6f28;  // +0x6f28; vf19 resets the body only while it is 0
+    unsigned char m_pad6f2c[0x66b4];
+    MobBattleSubD5E0 m_subd5e0;  // +0xd5e0
+    void Func153AC0(int index);  // sub_140153ac0
+    int Func155F70();            // sub_140155f70
+    int Func156190();            // sub_140156190
+    int Func156360();            // sub_140156360
+    int Func156500();            // sub_140156500
+    void Func157D70(int index);  // sub_140157d70
 };
 extern MobBattleSys* g_mob_battle_sys;  // dat_1415681c0
 extern XG::Game::Battle::MobRelation g_mob_default_relation;  // dat_141487b38
+
+// Object returned by sub_140064940 (battle system +0x4ab8, or null).
+struct MobBattleObj4AB8 {
+    int Func66A20(XG::Game::Battle::Mob* mob);   // sub_140066a20
+    void Func66270(XG::Game::Battle::Mob* mob);  // sub_140066270
+    void Func65910(XG::Game::Battle::Mob* mob);  // sub_140065910
+};
+MobBattleObj4AB8* MobGetBattleObj4AB8();  // sub_140064940
+
+// Quest-side record of a mob (sub_1408147f0; GUESS: names).
+struct MobQuestChara {
+    int Func7DE420();  // sub_1407de420 (+0x2d4)
+    unsigned char m_pad000[0x358];
+    int m_value358;  // +0x358
+    unsigned char m_pad35c[0x98];
+    int m_value3f4;  // +0x3f4
+};
+MobQuestChara* MobFindQuestChara(XG::Game::Battle::Mob* mob);  // sub_1408147f0
+int MobQuestFunc818A20(int id);  // sub_140818a20
+int MobQuestFunc814DA0(int kind);  // sub_140814da0
+
+struct MobBattleStats {
+    void Report(int mob_index, int kind, int index);  // sub_140177fd0 (GUESS: name)
+};
+extern MobBattleStats* g_mob_battle_stats;  // dat_14157f0b8
+
+struct MobTraining {
+    int Func278550(int index);  // sub_140278550
+};
+extern MobTraining* g_mob_training;  // dat_141568188
 
 struct MobVfxSystem {
     void Func963930(XG::Game::Vfx::IVfxOwner* owner, unsigned int mask, int arg3);  // sub_140963930 (mask is a bit set)
 };
 extern MobVfxSystem* g_mob_vfx_system;  // dat_141568368
+struct MobVfxSystem2 {
+    void Func79C2E0(XG::Game::Vfx::IVfxOwner* owner);  // sub_14079c2e0
+};
+extern MobVfxSystem2* g_mob_vfx_system2;  // dat_14157f980 (Lobby::VfxSystem2)
 void MobSetValueInRange(int first, int last, int value);  // sub_1403641e0 (GUESS: name)
+void MobFunc364130(int arg1, int arg2);  // sub_140364130
+
+struct MobLinkSystem {
+    // Forwards to sub_140260060 on the record found for (id1, id2).
+    void Release(int id1, int id2, XG::Game::Battle::Mob* mob, float value, float arg5);  // sub_14025d760 (GUESS: name)
+};
+extern MobLinkSystem* g_mob_link_system;  // dat_14157f960
 
 // State predicates shared with other battle code (GUESS: names).
 int MobIsAwokenState(const XG::Game::Battle::Mob* mob);  // sub_140121020 (+0x15c0 is 0x12/0x33)
 int MobStateFunc120B90(int state);                       // sub_140120b90
 int MobStateFunc120BB0(int state);                       // sub_140120bb0
+int MobStateFunc120650(int state);                       // sub_140120650
+int MobFunc120BD0(XG::Game::Battle::Mob* mob);           // sub_140120bd0
+int MobFunc120520(XG::Game::Battle::Mob* mob);           // sub_140120520
+int MobFunc10BB20(XG::Game::Battle::Mob* mob, XG::Game::Battle::MobHitRecord* record);  // sub_14010bb20
+int MobIsKind1(int kind);                                // sub_140279ac0
 
 // States 0x27..0x2d other than 0x29 (GUESS). The separate early returns keep
 // the two bounds unfused (a single && chain becomes one range check).
@@ -471,6 +533,127 @@ void Mob::vf03(Mob* mob) {
     m_sub11d0.Forget(static_cast<unsigned short>(mob->m_index44));
 }
 
+// [22] 0x1400d65a0
+void Mob::vf22() {
+    MobObj11A8* obj = m_bad_status.m_obj1f8;
+    if (obj != nullptr) {
+        for (int i = 0; i < 13; ++i) {
+            int value = 0;
+            obj->Func11CD40(i, 0, &value, -1);
+        }
+        obj->Func11CCB0();
+    }
+    int id;
+    if (vf62()) {
+        id = 0xf;
+    } else {
+        id = 1;
+    }
+    Func0C4570(id);
+    Func0C3BE0(0);
+    MobBodyAnim* anim = m_body4d8->vf104(-1);
+    if (anim != nullptr) {
+        anim->m_value7c = 1.0f;
+    }
+    m_obj9d8->Func17440();
+    m_obj9d8->Func17480();
+    m_obj9d8->Func17710();
+    m_obj9d8->Func17540();
+    m_obj9d8->Func176C0();
+    m_obj9d8->Func17610();
+    m_obj9d8->Func17380();
+    MobSetValueInRange(0x24, 0xaf, 10);
+    MobFunc364130(2, 0);
+    m_flags78 &= ~0x300u;
+    if (m_owned4e0 != nullptr) {
+        m_flags78 &= ~1u;
+        m_owned4e0->Deactivate();
+    }
+    g_mob_vfx_system->Func963930(&m_vfx9e0, 0xffffffff, -1);
+    g_mob_vfx_system2->Func79C2E0(&m_vfx9e0);
+    if ((m_stats0b0.m_flags00 & 0x10) != 0 || m_vfx9e0.m_obj20->m_value0c >= 0) {
+        m_vfx9e0.m_obj20->Func102950();
+        m_vfx9e0.m_obj20->Func102810();
+    }
+    if (!vf62()) {
+        Func0E56A0();
+        MobBody* body = m_body4d8;
+        for (int i = 0; i < 7; ++i) {
+            m_motion1cb0[i] = 0.0f;
+        }
+        m_dir1cd0.Set(Eva::EmVector(0.0f, 0.0f, -1.0f, 0.0f));
+        m_value1ce0 = 0.5f;
+        m_value1ce4 = 0.0f;
+        m_value1ce8 = 0;
+        if (body != nullptr) {
+            body->SetRotation(Eva::EmMathConst::qIdentity);
+        }
+    }
+    m_value1cec = 0;
+    m_sub1cf0.Reset();
+    m_sub1d04.Reset();
+    if (m_sub1fd0.m_slot_count2e8 != 0) {
+        for (MobSub1FD0::Slot& slot : m_sub1fd0.m_slots240) {
+            slot.m_lo = 0;
+            slot.m_hi = 0;
+            slot.m_id = -1;
+        }
+        m_sub1fd0.m_slot_count2e8 = 0;
+        m_sub1fd0.m_id2ec = -1;
+    }
+    m_sub1fd0.m_value230 = 0;
+    m_sub1fd0.m_id234 = -1;
+    m_sub1fd0.m_ptr238 = nullptr;
+    m_sub1fd0.Func10F740();
+    m_flags64 &= ~3u;
+    m_sub1fd0.m_id2f0 = -1;
+    m_sub1fd0.m_value2f4 = 0;
+    m_sub1fd0.m_value308 = 0;
+    m_sub1fd0.m_id30c = -1;
+    m_state4e8->Func1F63B0();
+    if (m_bad_status.m_obj208 != nullptr) {
+        m_bad_status.m_obj208->Func2A08C0();
+    }
+    if ((m_flags68 & 4) != 0) {
+        m_flags68 &= ~4u;
+    }
+    if ((m_flags68 & 0x10) != 0) {
+        m_flags68 &= ~0x10u;
+    }
+    if ((m_flags68 & 8) != 0) {
+        m_flags68 &= ~8u;
+    }
+    if ((m_flags68 & 2) != 0) {
+        m_flags68 &= ~2u;
+    }
+    if ((m_flags68 & 1) != 0) {
+        m_flags68 &= ~1u;
+    }
+    if ((m_flags68 & 0x20) != 0) {
+        m_flags68 &= ~0x20u;
+    }
+    if (m_bad_status.m_obj210 != nullptr) {
+        m_bad_status.m_obj210->Reset();
+    }
+    m_sub6430.m_flag164 = 0;
+    if ((m_flags60 & 4) != 0) {
+        g_mob_link_system->Release(m_sub6430.m_id218, m_sub6430.m_id21c, this,
+                                   m_sub6430.m_value220, 0.0f);
+    }
+    m_flags60 &= ~4u;
+    m_sub6430.m_id218 = -1;
+    m_sub6430.m_id21c = -1;
+    m_sub6430.m_value220 = 0.0f;
+    m_sub6430.m_value224 = 0;
+    m_sub6430.m_ptr228 = nullptr;
+    switch (GetBattleMode()) {
+    case 1:
+    case 3:
+        m_state4e8->Func40(0.0f, 0.0f);
+        break;
+    }
+}
+
 // [23] 0x1400d63b0 (GUESS: reset to the initial battle state)
 void Mob::vf23() {
     int id;
@@ -525,6 +708,466 @@ void Mob::vf23() {
     }
     if (m_bad_status.m_obj210 != nullptr) {
         m_bad_status.m_obj210->Reset();
+    }
+}
+
+// GUESS: name. The early returns keep the two flag tests separate (a single
+// && chain becomes one masked compare).
+inline int MobCanResetBody(unsigned int flags) {
+    if ((flags & 0x10) == 0) {
+        return 0;
+    }
+    if ((flags & 1) == 0) {
+        return 0;
+    }
+    return g_mob_battle_sys != nullptr && g_mob_battle_sys->m_value6f28 == 0;
+}
+
+// [19] 0x1400d5810
+void Mob::vf19() {
+    m_flags78 |= 0x10;
+    m_state4e8->Reset(0);
+    m_obj9d8->Func17440();
+    m_obj9d8->Func17480();
+    m_obj9d8->Func17710();
+    m_obj9d8->Func17540();
+    m_obj9d8->Func176C0();
+    m_obj9d8->Func17610();
+    m_obj9d8->Func17380();
+    MobSetValueInRange(0x24, 0xaf, 10);
+    Func0D0ED0();
+    Func0C4570(0);
+    Func0C3BE0(0);
+    m_flags78 |= 0x300;
+    m_vfx9e0.m_obj20->Func102800();
+    m_sub1d04.m_value1c = 0x39;
+    m_sub1d28.Clear();
+    Func0E5510();
+    if (m_owned4e0 != nullptr) {
+        m_flags78 |= 1;
+        m_owned4e0->vf09();
+        m_owned4e0->vf05();
+    }
+    if (!vf62()) {
+        Func0E56A0();
+        Func0E6090();
+    }
+    m_value1cec = 0;
+    Func0E5260();
+    m_sub1fd0.Func10F740();
+    m_flags64 &= ~3u;
+    m_sub1fd0.m_id2f0 = -1;
+    m_sub1fd0.m_value2f4 = 0;
+    m_sub1fd0.m_value308 = 0;
+    m_sub1fd0.m_id30c = -1;
+    if (m_sub1fd0.m_count314 > 0) {
+        m_sub1fd0.m_count314 = 0;
+        m_body4d8->vf43();
+    }
+    if (MobCanResetBody(m_stats0b0.m_flags00)) {
+        switch (m_sub1fd0.m_kind31c) {
+        case 7:
+        case 8:
+        case 9:
+        case 15:
+        case 16:
+        case 17:
+        case 18:
+        case 19:
+        case 32:
+        case 33:
+        case 34:
+        case 38:
+            break;
+        default:
+            Func0C9A20(1, 0);
+            SetDefaultBody(0);
+            break;
+        }
+    }
+    g_mob_vfx_system->Func963930(&m_vfx9e0, 5, -1);
+    g_mob_vfx_system2->Func79C2E0(&m_vfx9e0);
+    m_state4e8->Func1F63B0();
+    m_flags54 &= ~4u;
+    m_flags70 &= 0xff557ff8;
+    m_value273c = 0;
+    m_value2810 = 0;
+    m_value2814 = 1.0f;
+    m_value2830 = 1.0f;
+    m_value2834 = 0;
+    if (m_bad_status.m_obj210 != nullptr) {
+        m_bad_status.m_obj210->Func114F70();
+    }
+    if ((m_flags60 & 4) != 0) {
+        g_mob_link_system->Release(m_sub6430.m_id218, m_sub6430.m_id21c, this,
+                                   m_sub6430.m_value220, 0.0f);
+    }
+    m_flags60 &= ~4u;
+    m_sub6430.m_id218 = -1;
+    m_sub6430.m_id21c = -1;
+    m_sub6430.m_value220 = 0.0f;
+    m_sub6430.m_value224 = 0;
+    m_sub6430.m_ptr228 = nullptr;
+}
+
+// [20] 0x1400d6170
+void Mob::vf20() {
+    m_flags78 &= ~0x10u;
+    m_state4e8->Reset(1);
+    int id;
+    if (vf62() && (m_flags60 & 0x400) != 0) {
+        id = 0x54;
+    } else if (vf62()) {
+        id = 0xf;
+    } else {
+        id = 1;
+    }
+    Func0C4570(id);
+    m_flags78 &= ~0x300u;
+    if (m_owned4e0 != nullptr) {
+        m_flags78 &= ~1u;
+        m_owned4e0->Deactivate();
+    }
+    if (m_bad_status.m_hook1f0 != nullptr) {
+        m_bad_status.m_hook1f0->vf01();
+    }
+    if ((m_stats0b0.m_flags00 & 0x10) != 0 || m_vfx9e0.m_obj20->m_value0c >= 0) {
+        m_vfx9e0.m_obj20->Func102950();
+        m_vfx9e0.m_obj20->Func102810();
+    }
+    if (!vf62()) {
+        Func0E56A0();
+        Func0E6090();
+    }
+    m_value1cec = 0;
+    m_sub1cf0.Reset();
+    m_sub1d04.Reset();
+    Func0E5260();
+    m_sub1fd0.Func10F740();
+    m_flags64 &= ~3u;
+    m_sub1fd0.m_id2f0 = -1;
+    m_sub1fd0.m_value2f4 = 0;
+    m_sub1fd0.m_value308 = 0;
+    m_sub1fd0.m_id30c = -1;
+    m_state4e8->Func1F63B0();
+    if (m_bad_status.m_obj208 != nullptr) {
+        m_bad_status.m_obj208->Func2A08C0();
+    }
+    if (m_bad_status.m_obj1f8 != nullptr) {
+        m_bad_status.m_obj1f8->Func11CCB0();
+    }
+    m_flags54 &= ~4u;
+    m_flags70 &= 0xff557ff8;
+    m_value273c = 0;
+    m_value2834 = 0;
+    if (m_bad_status.m_obj210 != nullptr) {
+        m_bad_status.m_obj210->Func115040();
+    }
+    if ((m_flags60 & 4) != 0) {
+        g_mob_link_system->Release(m_sub6430.m_id218, m_sub6430.m_id21c, this,
+                                   m_sub6430.m_value220, 0.0f);
+    }
+    m_flags60 &= ~4u;
+    m_sub6430.m_id218 = -1;
+    m_sub6430.m_id21c = -1;
+    m_sub6430.m_value220 = 0.0f;
+    m_sub6430.m_value224 = 0;
+    m_sub6430.m_ptr228 = nullptr;
+}
+
+// [21] 0x1400d5f40
+void Mob::vf21() {
+    m_flags78 |= 0x10;
+    m_state4e8->Reset(0);
+    Func0D0ED0();
+    Func0C4570(0);
+    Func0C3BE0(0);
+    MobBodyAnim* anim = m_body4d8->vf104(-1);
+    if (anim != nullptr) {
+        anim->m_value7c = 1.0f;
+    }
+    m_flags78 |= 0x300;
+    m_vfx9e0.m_obj20->Func102800();
+    if ((m_stats0b0.m_flags00 & 0x10) != 0 || m_vfx9e0.m_obj20->m_value0c >= 0) {
+        m_vfx9e0.m_obj20->Func102950();
+        m_vfx9e0.m_obj20->Func102810();
+    }
+    m_sub1d04.m_value1c = 0x39;
+    m_sub1d28.Clear();
+    Func0E5510();
+    if (m_owned4e0 != nullptr) {
+        m_owned4e0->vf05();
+    }
+    Func0E56A0();
+    MobBody* body = m_body4d8;
+    for (int i = 0; i < 7; ++i) {
+        m_motion1cb0[i] = 0.0f;
+    }
+    m_dir1cd0.Set(Eva::EmVector(0.0f, 0.0f, -1.0f, 0.0f));
+    m_value1ce0 = 0.5f;
+    m_value1ce4 = 0.0f;
+    m_value1ce8 = 0;
+    if (body != nullptr) {
+        body->SetRotation(Eva::EmMathConst::qIdentity);
+    }
+    m_value1cec = 0;
+    m_sub1fd0.Func10F740();
+    m_flags64 &= ~3u;
+    m_sub1fd0.m_id2f0 = -1;
+    m_sub1fd0.m_value2f4 = 0;
+    m_sub1fd0.m_value308 = 0;
+    m_sub1fd0.m_id30c = -1;
+    if (m_sub1fd0.m_count314 > 0) {
+        m_sub1fd0.m_count314 = 0;
+        m_body4d8->vf43();
+    }
+    m_stats0b0.m_flags00 |= 0x20;
+    m_state4e8->Func1F63B0();
+    m_flags54 &= ~4u;
+    m_flags70 &= 0xff557ff8;
+    m_value273c = 0;
+    m_value2834 = 0;
+    m_sub6430.m_flag164 = 0;
+    if ((m_flags60 & 4) != 0) {
+        g_mob_link_system->Release(m_sub6430.m_id218, m_sub6430.m_id21c, this,
+                                   m_sub6430.m_value220, 0.0f);
+    }
+    m_flags60 &= ~4u;
+    m_sub6430.m_id218 = -1;
+    m_sub6430.m_id21c = -1;
+    m_sub6430.m_value220 = 0.0f;
+    m_sub6430.m_value224 = 0;
+    m_sub6430.m_ptr228 = nullptr;
+}
+
+// [61] 0x1400c7000
+void Mob::vf61() {
+    MobBattleObj4AB8* obj = MobGetBattleObj4AB8();
+    if (obj != nullptr && obj->Func66A20(this)) {
+        obj->Func66270(this);
+        return;
+    }
+    if (!vf62()) {
+        int index = GetLinkIndex();
+        if (index < 0 && m_sub_a10.m_mob10 != nullptr) {
+            index = m_sub_a10.m_mob10->m_index44;
+        }
+        Mob* mob = m_sub_b10.Func107520();
+        if (mob != nullptr) {
+            index = mob->m_index44;
+        }
+        int kind = 0;
+        MobQuestChara* chara = MobFindQuestChara(this);
+        if (chara != nullptr) {
+            if (chara->m_value358 == 0) {
+                kind = 1;
+            } else if (MobQuestFunc818A20(chara->Func7DE420())) {
+                kind = 2;
+            }
+        }
+        g_mob_battle_stats->Report(m_index44, kind, index);
+        MobBattleSys* sys = g_mob_battle_sys;
+        if (sys != nullptr && xv2p_ProtectIsGbbMode() && sys->Func155F70()) {
+            sys->m_subd5e0.Func1A2DA0(index, m_index44, kind);
+        }
+    }
+    if (!vf62()) {
+        ++m_sub6430.m_flag164;
+        if (m_sub6430.m_flag164 >= 100) {
+            m_sub6430.m_flag164 = 100;
+        }
+    }
+    if (!vf62() && g_mob_battle_sys != nullptr) {
+        g_mob_battle_sys->Func157D70(m_index44);
+    }
+    if (!vf62() && xv2p_ProtectIsGbbMode()) {
+        MobBattleSys* sys = g_mob_battle_sys;
+        if (sys != nullptr && sys->Func155F70()) {
+            int index = GetLinkIndex();
+            sys->m_subd5e0.Func1A0FC0(m_index44, index, m_stats0b0.m_values314);
+            for (int i = 0; i < 7; ++i) {
+                m_stats0b0.m_values314[i] = 0;
+            }
+            m_value66a8 = 0;
+        }
+    }
+    m_flags54 |= 8;
+    if (m_bad_status.m_obj200 != nullptr) {
+        m_bad_status.m_obj200->Func101A30(this);
+    }
+    if (xv2p_ProtectIsGbbMode()) {
+        MobQuestChara* chara = MobFindQuestChara(this);
+        if (chara != nullptr) {
+            chara->m_value3f4 = MobQuestFunc814DA0(m_sub1fd0.m_kind31c);
+        }
+    }
+    MobBattleSys* sys = g_mob_battle_sys;
+    if (sys != nullptr && !sys->Func156360()) {
+        if ((!sys->Func156500() && !sys->Func156190()) || g_mob_training == nullptr ||
+            !g_mob_training->Func278550(m_index44)) {
+            float value = m_stats0b0.m_value50;
+            Func0C9A20(1, 0);
+            m_stats0b0.m_value50 = value;
+        }
+    }
+    m_flags64 &= ~0x20u;
+    m_flags78 |= 0x10;
+    m_state4e8->Reset(0);
+    m_flags68_lo = 0;
+    if (obj != nullptr) {
+        obj->Func65910(this);
+    }
+    m_sub1fd0.Func10F740();
+    if (g_mob_battle_sys != nullptr) {
+        g_mob_battle_sys->Func153AC0(m_index44);
+    }
+    if (xv2p_ProtectIsGbbMode()) {
+        MobEventCast* cast = QmlIdToEventCast(m_sub1fd0.m_event_id330);
+        if (cast != nullptr) {
+            cast->vf47();
+        }
+    }
+}
+
+// [39] 0x1400d4730
+void Mob::vf39(float seconds) {
+    if (Common::IsRenderRate30()) {
+        seconds = m_seconds7c;
+    }
+    int frames = static_cast<int>(Common::GetNominalFrameRate() * seconds * 65536.0f);
+    m_sub11d0.Invoke(&MobSub11D0::vf08);
+    m_sub11d0.Invoke(&MobSub11D0::vf27);
+    m_sub11d0.Invoke(&MobSub11D0::vf34);
+    if ((m_flags54 & 0x2000) != 0) {
+        if (m_owned4e0 != nullptr) {
+            Func0E04D0();
+            int step = frames;
+            m_owned4e0->vf06(&step);
+        }
+    } else {
+        if (m_owned4e0 != nullptr) {
+            if ((m_flags78 & 1) != 0 || vf65()) {
+                m_owned4e0->vf09();
+            } else {
+                m_owned4e0->Deactivate();
+            }
+        }
+        m_sub11d0.Invoke(&MobSub11D0::vf21);
+        m_sub11d0.Invoke(&MobSub11D0::vf23);
+        m_sub11d0.Invoke(&MobSub11D0::vf06);
+        m_sub11d0.Invoke(&MobSub11D0::vf32);
+        m_sub11d0.Invoke(&MobSub11D0::vf18);
+        m_sub11d0.Invoke(&MobSub11D0::vf19);
+        m_sub11d0.Invoke(&MobSub11D0::vf28);
+        m_sub11d0.Invoke(&MobSub11D0::vf31);
+        m_sub11d0.Invoke(&MobSub11D0::vf33);
+        m_sub11d0.Invoke(&MobSub11D0::vf40);
+        if (m_owned4e0 != nullptr && m_body4d8 != nullptr) {
+            MobBody* body = m_body4d8;
+            if ((m_flags78 & 1) == 0) {
+                unsigned int on = m_flags58 & 0x40000000;
+                if (m_owned4e0->m_valueF0 != 0) {
+                    if (on == 0) {
+                        body->vf53(1, 0);
+                        m_flags58 |= 0x40000000;
+                    }
+                } else if (on != 0) {
+                    body->vf53(0, 0);
+                    m_flags58 &= ~0x40000000u;
+                }
+            } else {
+                body->vf53(0, 0);
+                m_flags58 &= ~0x40000000u;
+            }
+        }
+        if (m_owned4e0 != nullptr) {
+            Func0E04D0();
+            int step = frames;
+            m_owned4e0->vf06(&step);
+        }
+    }
+}
+
+// [73] 0x1400d0f70
+void Mob::vf73(MobHitList* list, MobHitResult* result) {
+    if (Func0E2D50()) {
+        return;
+    }
+    if (!MobStateFunc120650(m_sub11d0.m_state3f0) && (m_flags58 & 0x2000000) != 0 &&
+        !MobStateFunc120650(m_sub11d0.m_state3f0)) {
+        return;
+    }
+    if ((m_flags5c & 0x1000) != 0) {
+        return;
+    }
+    if (static_cast<unsigned int>(m_mode40 - 1) <= 1) {
+        return;
+    }
+    int count = list->m_count18068;
+    if (count > 0) {
+        int id = Func1473B0();
+        Func11F880(0);
+        for (int i = 0; i < count; ++i) {
+            MobHitRecord* record = &list->m_records[i];
+            if (record->m_mob40 != this || record->m_id34 != id) {
+                continue;
+            }
+            result->m_value2b0 = record->m_valuec4;
+            if (record->m_table70 == nullptr || MobFunc10BB20(this, record)) {
+                continue;
+            }
+            if (record->m_mob40 != nullptr && MobFunc120BD0(record->m_mob40)) {
+                continue;
+            }
+            if (record->m_other48 != nullptr && MobFunc120BD0(record->m_other48)) {
+                continue;
+            }
+            if (record->m_other48 != nullptr &&
+                (record->m_other48->m_sub11d0.m_state3f0 == 0x41 ||
+                 MobFunc120520(record->m_other48))) {
+                continue;
+            }
+            Mob* other = record->m_other48;
+            if (other == nullptr || other->m_sub1fd0.GetTarget() != this ||
+                (other->m_flags5c & 0x10) == 0) {
+                continue;
+            }
+            int flag = (record->m_table70->m_entries[0].m_flags64 >> 27) & 1;
+            int index = vf74(record->m_pos10, 0, flag, MobIsKind1(record->m_kindd8));
+            if (id != 0) {
+                if ((m_flags58 & 0x10) != 0) {
+                    index = 5;
+                } else if (index != 3) {
+                    index = 5;
+                }
+            }
+            MobHitEntry* entry = &record->m_table70->m_entries[index];
+            int code = entry->m_code00;
+            if ((m_flags54 & 0x30) == 0 && vf62() && static_cast<unsigned int>(code) <= 3) {
+                continue;
+            }
+            if ((record->m_flags90 & 0x10000) == 0 && !(0.0f >= m_time1ea0)) {
+                if (m_code1e9c == code) {
+                    continue;
+                }
+                m_code1e9c = -1;
+                m_time1ea0 = 0.0f;
+            }
+            int out1;
+            int out2;
+            int out4;
+            int out5;
+            Func0DF7B0(entry, list, record, index, &out1, &out2, &code, &out4, &out5);
+            int other_index = record->m_other48->m_index44;
+            result->m_mob00 = this;
+            result->m_others08[other_index] = record->m_other48;
+            MobHitLink& link = result->m_links80[other_index];
+            link.m_data = record->m_data78;
+            link.m_record = record;
+            link.m_entry = entry;
+            link.m_entries = record->m_table70->m_entries;
+            Func0E6AA0(entry, record->m_data78);
+        }
     }
 }
 
