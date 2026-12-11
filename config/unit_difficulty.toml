@@ -4219,3 +4219,19 @@ behavior = "Deletes and nulls polymorphic pointers +0x6b8..+0x6e8, owned EditCha
 elapsed_hours = 0.03
 iterations = 1
 discoveries = ["Claim #488 (1 compile): 2/2 exact on attempt 1 (861/861 bytes, 36/36 relocations verified at exact offsets, types, and targets)."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Menu/RecordEmblem"
+band = 3
+reason = "Issue #489: DBXV2 prospective exploration rank 1166 (band 3, effort 18.25, low confidence). Both listed destructor functions match 100% exact (2/2, 893/893 bytes, 36/36 relocations verified) in 3 compiles."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Reviewed 0x1405b3e00 (~RecordEmblem, 833B) and 0x1405b4150 (??_GRecordEmblem, 60B). Inherits OggyBaseSe (+0x00..+0x1f0). Derived members: array of 3 std::vector<EmblemEntry> (20B elements) at +0x1f8..+0x240, two more std::vector<EmblemEntry> at +0x240 and +0x258, 10-element 0x20B string array at +0x270 (sub_140049330), Battle::CharacterFileTable at +0x3b8, and owned EmblemSub3E0* at +0x3e0 (5 string arrays 69+6+8+3+12 plus 6 sub-objects at +0xc40..+0xce0)."
+scope_functions = ["0x1405b3e00", "0x1405b4150"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions exact (893/893 bytes, 36/36 relocations verified). Full constructor, virtual methods, and exact field names of EmblemEntry remain outside this TU's scope."
+behavior = "Fetches save sync tables via g_emblem_sys_8310->Func828C70() (GetTable1/GetTable2), syncs emblem seen/unlock flags from m_vecs1f8[0]/m_vecs1f8[1] to tbl1 via Func84DC20(const unsigned int&, const int&) and from m_vec240 to tbl2 via Func84DC60(const unsigned int&, const unsigned int&), clears m_vecs1f8[0..1] and m_vec240, calls Func66DBD0(), deletes and nulls m_sub3e0 (+0x3e0), releases CharacterFileTable (+0x3b8), destroys all embedded tables/arrays/vectors, and tail-calls ~OggyBaseSe."
+elapsed_hours = 0.05
+iterations = 3
+discoveries = ["Claim #489 (3 compiles): 2/2 exact (893/893 bytes, 36/36 relocations verified at exact offsets, types, and targets).", "Passing int loop counters to const unsigned int& parameters (creating stack temporaries while keeping idx/i in registers) and leaving int flag uninitialized before the if/else reproduced the exact instruction sequence and register allocation."]

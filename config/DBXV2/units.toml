@@ -525,3 +525,8 @@ functions = ["0x140590ea0", "0x140591280"]
 name = "Game/Menu/EditChara"
 complete = true
 functions = ["0x1404f79f0", "0x1404f7d30"]
+
+[[unit]]
+name = "Game/Menu/RecordEmblem"
+complete = true
+functions = ["0x1405b3e00", "0x1405b4150"]
