@@ -122,7 +122,7 @@ functions = ["0x180083240", "0x1800832c0", "0x180083330", "0x1800833a0", "0x1800
 
 [[unit]]
 name = "Eva/EmRandom"
-functions = ["0x180010790", "0x18003e7a0", "0x18003e7c0"]
+functions = ["0x180010790", "0x18003e6c0", "0x18003e710", "0x18003e720", "0x18003e7a0", "0x18003e7c0", "0x18003e7f0", "0x1800422b0", "0x180045ef0"]
 
 [[unit]]
 name = "Eva/IEmThread"
