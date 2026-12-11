@@ -12,6 +12,7 @@
 #include "Eva/EmTask.h"
 #include "GE/Device.h"
 #include "Game/Common/Scene.h"
+#include "Game/Common/LightingInterface.h"
 #include "Game/Common/System/RenderSettings.h"
 
 namespace XG {
@@ -480,6 +481,323 @@ void GameRenderPass::createSampler() {
                                                       setting.filter_mag, setting.filter_mip));
     }
 }
+
+// The sub scene procedures. Each one sets the draw priority (sub scene and
+// pass) and the state the sub scene needs, then runs the callback. GUESS:
+// names; they are data in g_sub_scene_procedures only.
+typedef void (*SubSceneCallback)(EmDrawContext* context, void* user);
+
+// Builds the model matrix the sky is drawn with. GUESS: role (sub_180025b60).
+extern "C" void sub_180025b60(Eva::EmMatrix& out, const Eva::EmVector& up);
+
+void subSceneProc20(EmDrawContext* context, SubSceneCallback proc, void* user) {
+    EmGeDeviceContext* device = context->GetGeDeviceContext();
+    device->PushPriority();
+    device->SetPrioritySubScene(0xd);
+    device->SetPriorityPass((Eva::EmPriorityPass)2);
+    device->ApplyPriority();
+    proc(context, user);
+    device->PopPriority();
+}
+
+#define CHARA_SUB_BUFFER_PROC(name, pass, tech)                                                  \
+    void name(EmDrawContext* context, SubSceneCallback proc, void* user) {                       \
+        EmGeDeviceContext* device = context->GetGeDeviceContext();                               \
+        if (!Scene::GetInstancePtr()->IsCharaSubBufferDraw()) return;                            \
+        device->PushPriority();                                                                  \
+        device->SetPrioritySubScene(0xc);                                                        \
+        device->SetPriorityPass((Eva::EmPriorityPass)pass);                                      \
+        device->ApplyPriority();                                                                 \
+        context->SetCommonMaterial(RenderPass::GetTechIndex((RenderPass::RenderTechniqueId)tech)); \
+        EmShaderContext* shader = context->GetShaderContext();                                   \
+        unsigned int width, height;                                                              \
+        EmDraw::GetInstance()->GetFullScreenSize(width, height);                                 \
+        float near_clip, far_clip;                                                               \
+        shader->GetNearFar(near_clip, far_clip);                                                 \
+        float constant[4] = {(float)width, (float)height, near_clip, far_clip};                  \
+        context->GetGeDeviceContext()->SetVertexShaderConstantF(0x2b, constant, 1);              \
+        proc(context, user);                                                                     \
+        device->PopPriority();                                                                   \
+    }
+
+CHARA_SUB_BUFFER_PROC(subSceneProc22, 3, 0x46)
+CHARA_SUB_BUFFER_PROC(subSceneProc21, 2, 0x3a)
+
+#undef CHARA_SUB_BUFFER_PROC
+
+static inline bool hasHUDCharaEdge(const HUDCharaEdgeParam& param) {
+    switch (param.mode) {
+    case 0:
+        return param.enable != 0;
+    case 1:
+        for (int flag : param.flags) {
+            if (flag) return true;
+        }
+        break;
+    }
+    return false;
+}
+
+#define HUD_CHARA_EDGE_PROC(name, pass, edge_on, edge_off, plain_on, plain_off)                 \
+    void name(EmDrawContext* context, SubSceneCallback proc, void* user) {                       \
+        EmGeDeviceContext* device = context->GetGeDeviceContext();                               \
+        device->PushPriority();                                                                  \
+        device->SetPrioritySubScene(0x15);                                                       \
+        device->SetPriorityPass((Eva::EmPriorityPass)pass);                                      \
+        device->ApplyPriority();                                                                 \
+        GameRenderPass::SSPLConfig config = GameRenderPass::GetInstancePtr()->GetCurrentTargetState10(); \
+        HUDCharaEdgeParam param;                                                                 \
+        Scene::GetInstancePtr()->GetHUDCharaEdge(param);                                         \
+        Eva::EmTechniqueContainer::GetInstance();                                                \
+        int tech;                                                                                \
+        if (hasHUDCharaEdge(param)) {                                                            \
+            tech = edge_on;                                                                      \
+            if (!config.enable) tech = edge_off;                                                 \
+        } else {                                                                                 \
+            tech = plain_on;                                                                     \
+            if (!config.enable) tech = plain_off;                                                \
+        }                                                                                        \
+        context->SetCommonMaterial(RenderPass::GetTechIndex((RenderPass::RenderTechniqueId)tech)); \
+        proc(context, user);                                                                     \
+        device->PopPriority();                                                                   \
+    }
+
+HUD_CHARA_EDGE_PROC(subSceneProc02, 3, 0x47, 0x48, 0x49, 0x4a)
+HUD_CHARA_EDGE_PROC(subSceneProc00, 1, 0x3b, 0x3c, 0x3d, 0x3e)
+HUD_CHARA_EDGE_PROC(subSceneProc01, 1, 0x3f, 0x40, 0x41, 0x42)
+
+#undef HUD_CHARA_EDGE_PROC
+
+static inline __m128 splatX(__m128 v) { return _mm_set1_ps(_mm_cvtss_f32(v)); }
+static inline __m128 splatY(__m128 v) { return _mm_set1_ps(_mm_cvtss_f32(_mm_shuffle_ps(v, v, 0x55))); }
+static inline __m128 splatZ(__m128 v) { return _mm_set1_ps(_mm_cvtss_f32(_mm_shuffle_ps(v, v, 0xaa))); }
+static inline __m128 splatW(__m128 v) { return _mm_set1_ps(_mm_cvtss_f32(_mm_shuffle_ps(v, v, 0xff))); }
+
+static inline __m128 mulRow(__m128 row, const Eva::EmMatrix& m) {
+    return _mm_add_ps(_mm_add_ps(_mm_mul_ps(splatX(row), m.r[0]), _mm_mul_ps(splatY(row), m.r[1])),
+                      _mm_add_ps(_mm_mul_ps(splatZ(row), m.r[2]), _mm_mul_ps(splatW(row), m.r[3])));
+}
+
+static inline Eva::EmMatrix operator*(const Eva::EmMatrix& a, const Eva::EmMatrix& b) {
+    __m128 r0 = a.r[0];
+    __m128 r1 = a.r[1];
+    __m128 r2 = a.r[2];
+    __m128 r3 = a.r[3];
+    Eva::EmMatrix r;
+    r.r[0] = mulRow(r0, b);
+    r.r[1] = mulRow(r1, b);
+    r.r[2] = mulRow(r2, b);
+    r.r[3] = mulRow(r3, b);
+    return r;
+}
+
+// Draws the sky: no fog, the view matrix without translation, no culling.
+void drawSky(EmDrawContext* context, SubSceneCallback proc, void* user) {
+    EmGeDeviceContext* device = context->GetGeDeviceContext();
+    EmShaderContext* shader = context->GetShaderContext();
+    Scene* scene = Scene::GetInstancePtr();
+    Eva::EmMatrix view;
+    shader->GetViewMatrix(view);
+    float sky_near = 1000.0f;
+    float sky_far = 2000.0f;
+    int fog_enable;
+    shader->GetFogEnable(fog_enable);
+    float fog_near, fog_far;
+    Eva::EmVector fog_color, fog_param;
+    shader->GetFogInfo(fog_near, fog_far, fog_color, fog_param);
+    float height_a, height_b, height_c, height_d;
+    shader->GetHeightFogInfo(height_a, height_b, height_c, height_d);
+    int material_enable = context->GetMaterialEnable();
+    int texture_enable = context->GetTextureEnable();
+    int prev_palette = context->GetPrevPaletteMatrixEnable();
+    shader->SetFogEnable(0, &sky_near, &sky_far, &Eva::EmMathConst::vOne, &Eva::EmMathConst::vZero, 0);
+    shader->SetHeightFog(-900.0f, -1000.0f, 0.0f, 10000000.0f);
+    shader->ApplyFogParameter();
+    GameRenderPass::SSPLConfig config = GameRenderPass::GetInstancePtr()->GetCurrentState10();
+    if (!config.unk0c) {
+        Eva::EmVector up(0.0f, 1.0f, 0.0f, 0.0f);
+        Eva::EmMatrix model;
+        sub_180025b60(model, up);
+        model = model * view;
+        shader->SetViewMatrix(model);
+    }
+    scene->ApplySystemTimeShaderConstant(context);
+    device->SetCullMode((Eva::EmCullMode)1);
+    device->ApplyCullMode();
+    device->SetZBufferState(1, 1);
+    device->ApplyZBufferState();
+    proc(context, user);
+    device->SetCullMode((Eva::EmCullMode)2);
+    device->ApplyCullMode();
+    shader->SetViewMatrix(view);
+    shader->SetFogEnable(fog_enable, &fog_near, &fog_far, &fog_color, &fog_param, 0);
+    shader->SetHeightFog(height_a, height_b, height_c, height_d);
+    shader->ApplyFogParameter();
+    context->SetMaterialEnable(material_enable);
+    context->SetTextureEnable(texture_enable);
+    device->SetClipPlaneFlag(0);
+    context->SetPrevPaletteMatrixEnable(prev_palette);
+}
+
+void subSceneProc16(EmDrawContext* context, SubSceneCallback proc, void* user) {
+    EmGeDeviceContext* device = context->GetGeDeviceContext();
+    context->GetShaderContext();
+    device->PushPriority();
+    device->SetPrioritySubScene(9);
+    device->SetPriorityPass((Eva::EmPriorityPass)1);
+    device->ApplyPriority();
+    drawSky(context, proc, user);
+    device->PopPriority();
+}
+
+void subSceneProc17(EmDrawContext* context, SubSceneCallback proc, void* user) {
+    EmGeDeviceContext* device = context->GetGeDeviceContext();
+    context->GetShaderContext();
+    device->PushPriority();
+    device->SetPrioritySubScene(8);
+    device->SetPriorityPass((Eva::EmPriorityPass)2);
+    device->ApplyPriority();
+    device->SetStencilBufferState(1);
+    context->SetMaterialEnable(0);
+    context->SetCommonMaterial(5);
+    device->SetColorBufferMaskMrt(0, 0);
+    device->SetColorBufferMaskMrt(0, 1);
+    proc(context, user);
+    device->SetColorBufferMaskMrt(0xf, 0);
+    device->SetColorBufferMaskMrt(0xf, 1);
+    context->SetMaterialEnable(1);
+    device->SetStencilBufferState(0);
+    device->PopPriority();
+}
+
+// What a shadow map sub scene draws with. GUESS: names.
+struct ShadowSubSceneParam {
+    int alpha_test;
+    RenderPass::RenderTechniqueId tech;
+    int unk08;
+    unsigned int sub_scene;
+    int pass;
+};
+
+void drawShadowSubScene(EmDrawContext* context, SubSceneCallback proc, void* user,
+                               const ShadowSubSceneParam& param) {
+    System::RenderSettingDesc settings;
+    System::RenderSettings::GetDesc(settings);
+    if (settings.unk0c <= 0 || !Scene::GetInstancePtr()->IsCastShadowMap()) return;
+    EmGeDeviceContext* device = context->GetGeDeviceContext();
+    device->PushPriority();
+    device->SetPrioritySubScene(param.sub_scene);
+    device->SetPriorityPass((Eva::EmPriorityPass)param.pass);
+    device->ApplyPriority();
+    if (param.alpha_test) {
+        device->SetAlphaTestFunc((Eva::EmCmpType)7, 0x80);
+        device->SetAlphaTestState(1);
+    }
+    context->SetCommonMaterial(RenderPass::GetTechIndex(param.tech));
+    int material_enable = context->GetMaterialEnable();
+    int texture_enable = context->GetTextureEnable();
+    context->SetMaterialEnable(0);
+    if (!param.alpha_test) context->SetTextureEnable(0);
+    proc(context, user);
+    context->SetMaterialEnable(material_enable);
+    if (!param.alpha_test) context->SetTextureEnable(texture_enable);
+    if (param.alpha_test) {
+        device->SetAlphaTestFunc((Eva::EmCmpType)8, 0);
+        device->SetAlphaTestState(0);
+    }
+    device->PopPriority();
+}
+
+#define SHADOW_SUB_SCENE_PROC(name, alpha_test, tech, sub_scene, pass)                          \
+    void name(EmDrawContext* context, SubSceneCallback proc, void* user) {               \
+        ShadowSubSceneParam param = {alpha_test, (RenderPass::RenderTechniqueId)tech, 0, sub_scene, pass}; \
+        drawShadowSubScene(context, proc, user, param);                                         \
+    }
+
+SHADOW_SUB_SCENE_PROC(subSceneProc14, 1, 0xc7, 0x1e, 1)
+SHADOW_SUB_SCENE_PROC(subSceneProc15, 1, 0xc8, 0x1e, 1)
+SHADOW_SUB_SCENE_PROC(subSceneProc08, 1, 0x26, 0xa, 5)
+SHADOW_SUB_SCENE_PROC(subSceneProc13, 1, 0x2b, 0xa, 0xa)
+SHADOW_SUB_SCENE_PROC(subSceneProc06, 0, 0x22, 0xa, 3)
+SHADOW_SUB_SCENE_PROC(subSceneProc04, 1, 0x7e, 0xa, 1)
+SHADOW_SUB_SCENE_PROC(subSceneProc09, 1, 0x7f, 0xa, 6)
+SHADOW_SUB_SCENE_PROC(subSceneProc11, 0, 0x27, 0xa, 8)
+SHADOW_SUB_SCENE_PROC(subSceneProc07, 0, 0x23, 0xa, 4)
+SHADOW_SUB_SCENE_PROC(subSceneProc05, 1, 0x25, 0xa, 2)
+SHADOW_SUB_SCENE_PROC(subSceneProc10, 1, 0x2a, 0xa, 7)
+SHADOW_SUB_SCENE_PROC(subSceneProc12, 0, 0x28, 0xa, 9)
+
+#undef SHADOW_SUB_SCENE_PROC
+
+// The velocity pass: only when the post effects use velocity.
+void subSceneProc03(EmDrawContext* context, SubSceneCallback proc, void* user) {
+    PostFxInterface* postfx = PostFxInterface::GetInstancePtr();
+    if (!postfx || !postfx->IsInitialized() || !postfx->UsesVelocity()) return;
+    EmGeDeviceContext* device = context->GetGeDeviceContext();
+    device->PushPriority();
+    device->SetPrioritySubScene(0x16);
+    device->SetPriorityPass((Eva::EmPriorityPass)1);
+    device->ApplyPriority();
+    Eva::EmTechniqueContainer::GetInstance();
+    context->SetCommonMaterial(RenderPass::GetTechIndex((RenderPass::RenderTechniqueId)0x4b));
+    int prev_palette = context->GetPrevPaletteMatrixEnable();
+    context->SetPrevPaletteMatrixEnable(1);
+    proc(context, user);
+    context->SetPrevPaletteMatrixEnable(prev_palette);
+    device->PopPriority();
+}
+
+void subSceneProc19(EmDrawContext* context, SubSceneCallback proc, void* user) {
+    EmGeDeviceContext* device = context->GetGeDeviceContext();
+    device->PushPriority();
+    device->SetPrioritySubScene(0x2f);
+    device->SetPriorityPass((Eva::EmPriorityPass)2);
+    device->ApplyPriority();
+    proc(context, user);
+    device->PopPriority();
+}
+
+void subSceneProc18(EmDrawContext* context, SubSceneCallback proc, void* user) {
+    EmDraw* draw = EmDraw::GetInstance();
+    EmGeDeviceContext* device = context->GetGeDeviceContext();
+    EmShaderContext* shader = context->GetShaderContext();
+    device->PushPriority();
+    device->SetPrioritySubScene(0x26);
+    device->SetPriorityPass((Eva::EmPriorityPass)1);
+    device->ApplyPriority();
+    device->SetZBufferState(1, 1);
+    device->ApplyZBufferState();
+    unsigned int width, height;
+    draw->GetFullScreenSize(width, height);
+    float near_clip, far_clip;
+    shader->GetNearFar(near_clip, far_clip);
+    float constant[4] = {0.5f, 0.5f, near_clip, far_clip};
+    device->SetVertexShaderConstantF(0x2b, constant, 1);
+    device->SetPixelShaderConstantF(0x6f, constant, 1);
+    PostFxInterface* postfx = PostFxInterface::GetInstancePtr();
+    if (postfx && postfx->IsInitialized() && postfx->UsesOptimizedDepthFactor()) {
+        postfx->SetDepthMapDepthFactorShaderConstant(context, (Eva::EmPshConst)0x6e);
+    }
+    Eva::EmCullMode cull;
+    device->GetCullMode(cull);
+    device->SetCullMode((Eva::EmCullMode)2);
+    device->ApplyCullMode();
+    int glare = shader->GetMrtGlareEnable();
+    shader->SetMrtGlareEnable(1, nullptr, nullptr, nullptr, 0);
+    LightingInterface::GetInstancePtr()->Apply(context, 1, Eva::EmMathConst::vW, 0, 0);
+    proc(context, user);
+    shader->SetMrtGlareEnable(glare, nullptr, nullptr, nullptr, 0);
+    device->SetCullMode(cull);
+    device->ApplyCullMode();
+    device->PopPriority();
+}
+
+const SubSceneProcedure g_sub_scene_procedures[23] = {
+    subSceneProc00, subSceneProc01, subSceneProc02, subSceneProc03, subSceneProc04, subSceneProc05,
+    subSceneProc06, subSceneProc07, subSceneProc08, subSceneProc09, subSceneProc10, subSceneProc11,
+    subSceneProc12, subSceneProc13, subSceneProc14, subSceneProc15, subSceneProc16, subSceneProc17,
+    subSceneProc18, subSceneProc19, subSceneProc20, subSceneProc21, subSceneProc22,
+};
 
 }  // namespace Common
 }  // namespace Game

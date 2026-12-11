@@ -36,7 +36,25 @@ struct CharaSubBufferDrawLegacyParam { int v[3]; };
 struct EffectEdgeCommonParam { float v[8]; };
 struct EffectEdgeParam { int type; float v[5]; };
 struct FarBgParam { int enable; float v[9]; };
-struct HUDCharaEdgeParam { unsigned char data[0x40]; };
+// The edge drawn around characters on the HUD. GUESS: field names. The
+// defaults are the ones the sub scene procedures construct it with before
+// Scene::GetHUDCharaEdge overwrites it. 0xb0 bytes, as in the scene parameters.
+struct HUDCharaEdgeParam {
+    HUDCharaEdgeParam()
+        : enable(0), mode(0), unk08(3.0f), unk0c(6.0f), unk10(5.0f), unk14(50.0f),
+          color(0.698f, 1.0f, 0.292f, 1.0f) {
+        for (int i = 0; i < 32; ++i) flags[i] = 0;
+    }
+
+    int enable;           // 0x00 mode 0: draw the edge when set
+    int mode;             // 0x04
+    float unk08;
+    float unk0c;
+    float unk10;
+    float unk14;
+    Eva::EmVector color;  // 0x20
+    int flags[32];        // 0x30 mode 1: draw the edge when any is set
+};
 
 struct FogParam { Eva::EmVector v[4]; };
 struct HeightFogParam { Eva::EmVector v[4]; };
@@ -148,6 +166,8 @@ public:
     int IsLargeSceneTextureEnabled() const;
     void EnableCastShadowMap(int enable);
     int IsCastShadowMap() const;
+    int IsCharaSubBufferDraw() const;
+    void GetHUDCharaEdge(HUDCharaEdgeParam& param) const;
     void EnableCastReflectMap(int enable);
     int IsCastReflectMap() const;
     void EnableCastRefractMap(int enable);

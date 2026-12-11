@@ -2707,6 +2707,22 @@ discoveries = ["Measurements cover narrow #358 declaration work only, one compil
 deferred_reason = "Release #358 after completing the narrow declaration prerequisite. Owner's five preexisting unmatched functions need their own scoped investigations; no compiler limitation inferred. Reclaim PhotoModeSwitcher separately to finalize its now-exact listed lifetime functions."
 
 [[unit]]
+module = "render_pass_x64"
+name = "Game/Common/GameRenderPassSystem"
+band = 4
+reason = "Issue #564: class-expansion extension. Adds the 23 sub-scene procedures in g_sub_scene_procedures (dat_1805a0630, dispatched by CallRenderPassSubSceneProcedure) and their two out-of-line helpers. The largest new function is drawSky (0x479), which includes an inline SSE matrix multiply."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#564 reviewed the 25 new functions (0x1800363f0-0x1800377b0). Each table entry pushes a priority (sub scene/pass), sets material/technique state, runs the callback and pops. They are file-local in retail; here they get external GUESS names (subSceneProcNN = table index) so fncmp can compare them. HUDCharaEdgeParam is now typed as 0xb0 bytes (enable, mode, four floats, color, int flags[32]), matching Scene's per-set storage and the sub_180039570 copy. The existing functions' scope was not re-reviewed by this claim."
+scope_functions = ["0x1800363f0", "0x180036470", "0x1800365c0", "0x180036710", "0x180036870", "0x1800369d0", "0x180036b30", "0x180036bc0", "0x180037040", "0x180037150", "0x180037340", "0x180037380", "0x1800373c0", "0x180037400", "0x180037440", "0x180037480", "0x1800374c0", "0x180037500", "0x180037540", "0x180037580", "0x1800375c0", "0x180037600", "0x180037640", "0x180037730", "0x1800377b0"]
+class_recovery = "partial"
+recovery_notes = "#564: 21/25 new functions exact (12 shadow-map wrappers plus drawShadowSubScene, procs 03/16-22). Not exact: subSceneProc00/01/02 (HUD chara edge; same calls and mode/flag control flow, but retail uses an rbp frame of 0x160, aligned movaps for the target-state copy, and branchy technique selection where this build emits cmov) and drawSky (22%; same calls/order, differs in frame size, xmm11 save, a dead 16-byte load of current state +0x50, and register allocation of the matrix multiply). Seven older non-matching functions are unchanged from before."
+elapsed_hours = 1.6
+iterations = 9
+deferred_reason = "Land 21/25 new exact. Next steps for the remaining four: identify the GameRenderPass getter that copies current state +0x10/+0x50 (it explains the dead load and likely the larger frames), and HUD chara edge technique selection written as a switch or table."
+discoveries = ["#564: GameRenderPassSystem has no earlier annotation block; measurements cover this claim only.", "The vectorized constructor loop zeroing HUDCharaEdgeParam::flags reproduces retail's eight alternating xmm0/xmm1 stores (value-init produced memset).", "drawShadowSubScene compares RenderSettingDesc::unk0c unsigned (jbe); `<= 0` matches.", "Added declarations Scene::IsCharaSubBufferDraw, Scene::GetHUDCharaEdge, PostFxInterface::UsesVelocity and two inline GameRenderPass state getters (GUESS names)."]
+
+[[unit]]
 module = "DBXV2"
 name = "XG/MapAllHitCollector"
 band = 3

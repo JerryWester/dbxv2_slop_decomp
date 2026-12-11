@@ -158,6 +158,7 @@ public:
     void SetPostFxPrevCameraGetterCallback(const Eva::EmCamera* (*cb)()) { m_prev_camera_getter = cb; }
 
     int UsesOptimizedDepthFactor() const;
+    int UsesVelocity() const;
     void SetDepthMapDepthFactorShaderConstant(Eva::EmDrawContext* context, Eva::EmPshConst reg);
 
 protected:
