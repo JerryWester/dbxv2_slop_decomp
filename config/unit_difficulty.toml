@@ -4070,6 +4070,22 @@ discoveries = ["Claim #422 matched 2/2 functions (617/617 bytes) on attempt 3 wi
 
 [[unit]]
 module = "DBXV2"
+name = "Game/FileLoaderAdapter"
+band = 1
+reason = "Issue #659: class expansion of the generated deleting-destructor-only group Game/FileLoaderAdapter (exploration, band 2, low confidence; DBXV2 prospective/extension queues exhausted). RTTI/vtable review showed a 0x28-byte class with one constructor and a single own non-thunk virtual; 3/3 listed functions (139/139 bytes) match exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: XG::Game::FileLoaderAdapter derives only from XG::Game::Common::FileLoaderInterface (render_pass interface, include/render_pass_x64/Game/Common/FileLoaderInterface.h). Vtable 0x140fa6c60 has 6 slots: [0] scalar deleting dtor 0x1402cf530, [1] Request 0x1402cf570, [2]-[5] Execute/IsCompleted/GetData/ReleaseData = `add rcx, 8; jmp` thunks into the Battle::CharacterFileTable free functions, linker-folded with identical copies at 0x14029ab40, 0x14029ab30, 0x140113d60 and 0x140114cb0 that sit inside other TUs and are not listed here. The only vtable xref is the constructor 0x1402cf500 (FileLoaderAdapter(int count) forwards count to CharacterFileTable(int), 0x1402db5c0). Layout: vptr +0x00, Battle::CharacterFileTable m_files +0x08 (0x20); sizeof 0x28. Adjacent sub_1402cf590 frees static buffers (dat_141582dd0/de0) and does not touch the class."
+scope_functions = ["0x1402cf500", "0x1402cf530", "0x1402cf570"]
+class_recovery = "reviewed"
+recovery_notes = "Layout (vptr + CharacterFileTable), full virtual interface (6 slots), ownership (embedded file table destroyed by the implicit destructor) and constructor reviewed. 3/3 listed functions exact; relocations checked: vtable dat_140fa6c60 = ??_7FileLoaderAdapter, sub_1402db5c0 = CharacterFileTable(int) (the same callee as the new CharacterFileTable(n) sites in StageTalkEvent and EditComment), ??1CharacterFileTable 0x1402db6a0, __imp_?HeapFree, ?SetCharacterFile 0x1402dbdd0. The four folded thunks are defined in source but owned by the TUs whose copies survived folding."
+behavior = "Adapter that lets render_pass load files through the game's file table: Request(index, path, enable) calls SetCharacterFile(table, index, path, enable, 0x80); Execute, IsCompleted, GetData and ReleaseData forward to RequestCharacterFiles, AreCharacterFilesReady, GetLoadedCharacterFile and ResetCharacterFile."
+elapsed_hours = 0.1
+iterations = 4
+discoveries = ["Claim #659: the constructor has no EH state for the FileLoaderInterface base only when the interface destructor is `virtual ~FileLoaderInterface() = default;` (a user-provided empty body adds an unwind state and a 0x33-byte frame). All render_pass and DBXV2 exact functions were preserved after the change.", "The deleting destructor inlines the class destructor without a vptr store, which requires a defaulted (not empty-bodied) inline ~FileLoaderAdapter.", "sub_1402db5c0 renamed to ??0CharacterFileTable@Battle@Game@XG@@QEAA@H@Z: the vector is sized by count, and every `new CharacterFileTable(n)` site calls it."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/MatchingLobby/CMap"
 band = 3
 reason = "Issue #424: DBXV2 prospective exploration rank 1187 (band 3, effort 15.05, low confidence; ready=0, rebuild=0; skipping Game/Menu/* and Game/Battle/TtlBtlHudResult while Menu work continues in #423). Both functions (~CMap 560B, ??_GCMap 60B; 620/620 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."

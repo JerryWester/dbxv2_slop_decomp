@@ -9,7 +9,7 @@ namespace Common {
 
 class FileLoaderInterface {
 public:
-    virtual ~FileLoaderInterface() {}
+    virtual ~FileLoaderInterface() = default;
     virtual void Request(int index, const char* path, int enable) = 0;  // [1]
     virtual void Execute() = 0;                                         // [2]
     virtual int IsCompleted() = 0;                                      // [3]

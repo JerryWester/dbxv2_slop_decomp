@@ -14245,9 +14245,9 @@
 0x1402ceb36 0xa8 frag_1402ceb36 kind=frag
 0x1402cebe0 0x18e sub_1402cebe0 kind=func
 0x1402ced70 0x786 XG::Game::Common::Message::TextParam::TextParam_ctor_or_dtor_1 kind=func  # guess
-0x1402cf500 0x25 XG::Game::FileLoaderAdapter::FileLoaderAdapter_ctor_or_dtor_1 kind=func  # guess
+0x1402cf500 0x25 ??0FileLoaderAdapter@Game@XG@@QEAA@H@Z kind=func  # ctor; #659
 0x1402cf530 0x40 ??_GFileLoaderAdapter@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1402cf570 0x1a XG::Game::FileLoaderAdapter::vf01 kind=func  # guess
+0x1402cf570 0x1a ?Request@FileLoaderAdapter@Game@XG@@UEAAXHPEBDH@Z kind=func  # FileLoaderInterface slot 1; #659
 0x1402cf590 0x4c sub_1402cf590 kind=func
 0x1402cf5e0 0x8 sub_1402cf5e0 kind=leaf
 0x1402cf5f0 0x8 sub_1402cf5f0 kind=leaf
@@ -14504,7 +14504,7 @@
 0x1402db309 0x34 frag_1402db309 kind=frag
 0x1402db33d 0x20 frag_1402db33d kind=frag
 0x1402db360 0x25e sub_1402db360 kind=func
-0x1402db5c0 0x56 sub_1402db5c0 kind=func
+0x1402db5c0 0x56 ??0CharacterFileTable@Battle@Game@XG@@QEAA@H@Z kind=func  # CharacterFileTable(int count); called by new CharacterFileTable(n) sites and FileLoaderAdapter ctor, #659
 0x1402db620 0x7d sub_1402db620 kind=func
 0x1402db6a0 0xc9 ??1CharacterFileTable@Battle@Game@XG@@QEAA@XZ kind=func  # inferred
 0x1402db770 0x47 ?ClearCharacterFiles@Battle@Game@XG@@YAXPEAVCharacterFileTable@123@@Z kind=func  # inferred
