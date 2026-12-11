@@ -127,6 +127,19 @@ deferred_reason = "#547: partial landed; Save and GetEnableNum differ only by al
 
 [[unit]]
 module = "xgcore"
+name = "XG/File"
+band = 3
+reason = "Claim #637: triggered by DBXV2 ao/Storage (#562) referencing XG::DirCreate, FileOpen, FileWrite, FileClose. 11/18 functions match 100.00% exact (32/32 relocations audited 1-to-1). All 7 remaining functions differ solely from xgcore LTCG (/GL) STL inlining (std::allocator<wchar_t>::deallocate into std::_Deallocate, std::wstring::assign constant-propagated L'\\0', and std::wstring::rfind inlining in DirCreate)."
+class_recovery = "partial"
+recovery_notes = "11/18 exact (SetDirEntry, FileOpen(wchar_t), FileRead, FileWrite, FileSeek, FileGetSize, DirClose, DirRead, DirDelete(wchar_t), FindPath, IsDirectory). 7 std::wstring functions (DirOpen(wchar_t/char), DirCreate(wchar_t/char), AnsiToWide, FileOpen(char), DirDelete(char)) are source-exact but differ under plain cl /c due to LTCG STL inlining."
+behavior = "Win32 file and directory wrappers (FileOpen/Read/Write/Seek/GetSize, DirOpen/Close/Read/Create/Delete, FindPath, IsDirectory) with ANSI-to-UTF-16 conversion and DirEntry population."
+elapsed_hours = 0.25
+iterations = 4
+discoveries = ["SetDirEntry (0x1800d5e50) computes entry.size via 32-bit (DWORD)(nFileSizeHigh * MAXDWORD + nFileSizeLow), matching sub eax, [rdi+0x1c].", "Including XG/Heap.h inlines std::allocator<wchar_t>::deallocate into std::_Deallocate (sub_180011560), but adds a 1-byte EH nop / unwind frame under plain cl /c because HeapManager::Free is not noexcept."]
+deferred_reason = "Remaining 7 std::wstring functions require LTCG (/GL) STL inlining."
+
+[[unit]]
+module = "xgcore"
 name = "XG/FixedSizeAllocator"
 band = 5
 reason = "Issue #173: all three unmatched functions differ only by a heap-instance load omitted by retail LTCG; standalone /c cannot eliminate this unused receiver with the current shared heap declaration."
@@ -2407,7 +2420,7 @@ blockers = [
     "WriteCollaboFile (0x1d4 vs 0x1d6, 85.59%) and WriteSaveFile (0x217 vs 0x22a): minor register/loop scheduling around dir separator scan."
 ]
 deferred_reason = "Released at 32/38 exact (+32 new exact DBXV2 functions, 77/77 relocations audited 1-to-1); remaining 6 functions are structurally complete."
-class_recovery = "complete"
+class_recovery = "partial"
 recovery_notes = "Full 0x208-byte CStorage layout recovered (Storage + CProc<CStorage> at +0x08 + CThread<CStorage> at +0x68 + state/filenames/CheckWork/IoWork). Directly references xgcore.dll XG::DirCreate, XG::FileOpen, XG::FileWrite, XG::FileClose."
 behavior = "Singleton Steam/local save-data storage manager with asynchronous worker thread (priority 3, 16KB stack) for Check, Load, LoadWithSub, Save, SaveAlt, plus collabo.DAT and DBXV2.sav AppData mirror writers."
 elapsed_hours = 0.14

@@ -5673,7 +5673,7 @@
 0x1800d5cf0 0x46 XG::Log::Manager::vf07 kind=func  # guess
 0x1800d5d36 0xdf frag_1800d5d36 kind=frag
 0x1800d5e15 0x2c frag_1800d5e15 kind=frag
-0x1800d5e50 0xed sub_1800d5e50 kind=func
+0x1800d5e50 0xed ?SetDirEntry@XG@@YAXAEAUDirEntry@1@AEBU_WIN32_FIND_DATAW@@@Z kind=func  # guess
 0x1800d5f40 0x76 ?FileOpen@XG@@YAPEAXPEB_WW4FileMode@1@@Z kind=func  # exact
 0x1800d5fc0 0x1e ?FileRead@XG@@YA?AW4ErrorCode@1@PEAX0_JPEA_J@Z kind=func  # exact
 0x1800d5fde 0x2e frag_1800d5fde kind=frag
@@ -5688,7 +5688,7 @@
 0x1800d6200 0x80 ?DirRead@XG@@YAHPEAXAEAUDirEntry@1@@Z kind=func  # exact
 0x1800d6280 0x1d8 ?DirCreate@XG@@YA?AW4ErrorCode@1@PEB_W@Z kind=func  # exact
 0x1800d6460 0x1d ?DirDelete@XG@@YA?AW4ErrorCode@1@PEB_W@Z kind=func  # exact
-0x1800d6480 0x98 sub_1800d6480 kind=func
+0x1800d6480 0x98 ?AnsiToWide@XG@@YA?AV?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@std@@PEBD@Z kind=func  # guess
 0x1800d6520 0x6f ?FileOpen@XG@@YAPEAXPEBDW4FileMode@1@@Z kind=func  # exact
 0x1800d6590 0x7b ?DirOpen@XG@@YAPEAXPEBDAEAUDirEntry@1@@Z kind=func  # exact
 0x1800d6610 0x73 ?DirCreate@XG@@YA?AW4ErrorCode@1@PEBD@Z kind=func  # exact
