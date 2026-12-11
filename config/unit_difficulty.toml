@@ -3691,6 +3691,22 @@ discoveries = ["Claim #413 matched 2/2 functions (529/529 bytes) on attempt 1 wi
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Corn/Match/Manager"
+band = 3
+reason = "Issue #607: class expansion of an existing TU (the ready queue held only previously attempted residuals; exploration held only generated dtor-only groups). Largest new function is ~CManager's deleting dtor (0x120) with inline CPointerTable/CProc teardown; Initialize/Terminate (0x141/0x144) and CreateInstance (0x18d) are EH-framed."
+scope_reviewed = true
+layout_known = true
+scope_notes = "CManager : Manager (+0x00, pure interface vtable 0x1410fd910 with 22 _purecall slots), NetworkCallback (+0x08, RTTI name, vtable 0x1410feca0, out-of-line ctor/dtor sub_140764a00/sub_140764a20), ao::CProc<CManager> (+0x18..+0x77). Fields: +0x78..+0x98 scalars set in the ctor body (m_connected +0x88, m_closed +0x8c), CPointerTable<CSession> +0xa0 and CPointerTable<CSearcher> +0xb8 (vtables 0x1410fd9e8/0x1410fd9f8), NetworkServer +0xd0, NetworkWorld +0x148, m_phase +0x200, m_error +0x204, +0x208. Primary vtable 0x1410fda08 has 23 slots; slots 16 and 20 (0x140155d90/0x140155e70) are count getters placed in another TU's range by ICF and stay out; slots 17/18 and 21/22 are const/non-const GetSearcher/GetSession folded to 0x1407580c0/0x1407580d0. NetworkCallback slots 1/3/4/7 are CManager's OnEvent/OnData/OnStatus/OnPacket (frag_ symbols merged into the three loop handlers); slots 2/5/6 are NetworkCallback's empty defaults (0x14001f580). 0x14075777c/0x140757788 are the deleting-dtor adjustor thunks. CreateInstance (0x140757af0) holds the inline constructor. Unnamed non-vtable helpers sub_140758f80 (Shutdown), sub_140758900 (proc state), sub_140757f40 and sub_1407591d0 remain outside this TU."
+scope_functions = ["0x14075777c", "0x140757788", "0x1407578d0", "0x140757a30", "0x140757a40", "0x140757a90", "0x140757af0", "0x140757c80", "0x140757cf0", "0x140757d80", "0x140757db0", "0x140757df0", "0x1407580c0", "0x1407580d0", "0x1407580f0", "0x140758240", "0x140758260", "0x140758280", "0x1407582a0", "0x1407582c0", "0x1407582e0", "0x140758300", "0x140758310", "0x140758390", "0x140759090", "0x140759130", "0x140759240", "0x1407592e0", "0x140759320"]
+class_recovery = "partial"
+recovery_notes = "#607: 28/29 listed functions match exactly (2656/2980 bytes); relocations reviewed 1-to-1 (thunks reference ??_ECManager, a weak alias of ??_GCManager as in #559; the CSession OnStatus call lands on the ICF empty stub 0x14001f580). The 16 earlier matches stayed exact; their state calls now name ao::CProcBase::GetState/SetState/Exec instead of a placeholder CStateProc template. Terminate is 66% with only a this-register swap (rdi vs rbx), and the same instructions otherwise. NetworkServer/NetworkWorld/CSearcher layouts, the CSession event handlers and the Shutdown/state helpers are not recovered."
+behavior = "Matchmaking manager singleton: CreateInstance replaces the instance and constructs it (calls Terminate); Initialize queries the network library, sizes the session/searcher tables to 8 and sets the proc state function; Terminate shuts down, releases every searcher and session, clears the tables, resets state 5 and the phase to 4; OnEvent tracks connect (0x18), failure (0x17/0x18 error) and close (0x19) with the error code; OnData/OnStatus/OnPacket forward network callbacks to the connected session whose key matches."
+elapsed_hours = 0.25
+iterations = 14
+discoveries = ["#607: base classes recovered from vtable stores in the deleting dtor and CreateInstance's inline constructor. The MSVC overload-slot order (reverse declaration) put the non-const GetSearcher/GetSession at slots 18/22. Table zeroing matched only as memset (a loop or value-initialized new[] reused a saved zero register), OnEvent needed an inline SetResult helper for the store order, and the forwarders needed an inline Get(i) accessor. About 0.25 h claim-to-verification and roughly 14 compile/compare iterations."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Lobby/CEventControl"
 band = 3
 reason = "Issue #414: DBXV2 prospective exploration rank 1186 (band 3, effort 14.18, low confidence; ready=0, rebuild=0; skipped Game/Menu/* and Game/Battle/TtlBtlHudResult while #403 Game/Menu/OggyBase is open). Both functions (~CEventControl 486B, ??_GCEventControl 60B; 546/546 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."
