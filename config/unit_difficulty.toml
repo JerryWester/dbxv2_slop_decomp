@@ -3817,6 +3817,17 @@ discoveries = ["Claim #407 matched 2/2 functions (472/472 bytes) on attempt 4 wi
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Common/MaterialCallbackCaller"
+band = 3
+reason = "Issue #660 (released): class review shows MaterialCallbackCaller is an inline helper of Game::Common::ModelResourceBase, whose TU emits its constructor/destructor through the eh vector iterators of a 4-element member array."
+scope_reviewed = false
+layout_known = true
+scope_notes = "RTTI: XG::Game::Common::MaterialCallbackCaller : XG::Eva::IEmMaterialCallbackFunctor; vtable 0x140f9e280 (3 slots: ??_G 0x14029dd30, shared return-0 slot 1, Call 0x14029dc90). Layout: vptr +0x00, std::vector of 16-byte entries {IEmMaterialCallbackFunctor* functor; 8 unknown bytes} at +0x08 (dtor sub_14006f480); sizeof 0x20. Constructor 0x14029d990 (0x1c bytes, missing from symbols.txt) and complete destructor 0x14029dad0 are referenced only as the ctor/dtor arguments of `eh vector constructor iterator` (sub_140ab60f4) in ModelResourceBase's constructor 0x14029d9b0 (MaterialCallbackCaller m_callers[4] at +0x118, one per EmMaterialCallbackId) and the matching vector destructor iterator in 0x14029db00. Call forwards (context, material, id) to every registered functor's slot 2. Evidence that slot 2 has a third argument: xgcore EmMaterial::callMaterialCallback 0x18002d670 passes the callback id in r9d; the shared include/xgcore/Eva/EmMaterial.h declares only two parameters."
+blockers = ["The inline ctor/dtor (0x14029d990, 0x14029dad0) are only emitted by ModelResourceBase's constructor/destructor (array iterators), so this class belongs in a Game/Common/ModelResourceBase TU (vtable 0x140f9e2c0, 10 slots, ctor 0x14029d9b0, dtor 0x14029db00, members include CharacterFileTable, DynToonRUController, two sub_1402cfcd0 objects and a tree at +0x1b8). Claim and review that class, then add 0x14029d990 to symbols.txt and correct IEmMaterialCallbackFunctor::Call to take EmMaterialCallbackId (rename the three render_pass ?Call@ symbols and reverify them)."]
+deferred_reason = "Released in #660 during triage: a standalone MaterialCallbackCaller TU would need ModelResourceBase's constructor to emit the inline constructor/destructor."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/Core/MainSystem"
 band = 3
 reason = "Issue #408: DBXV2 prospective exploration rank 1174 (band 3, effort 13.34, low confidence; ready=0, rebuild=0; skipped Game/Menu/{LoginBonus,PhotoShop,ShopPopup} ranks 1168/1171/1172 while #403 Game/Menu/OggyBase is open). Both functions (~MainSystem 414B, ??_GMainSystem 60B; 474/474 bytes) match 100% exact on attempt 3 with MSVC v141 (19.16.27054, /Ob1)."
