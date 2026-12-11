@@ -63,6 +63,15 @@ false `noexcept`, or replacement STL internals.
   `std::memset(&field, 0, 8)` emits `xor eax, eax; mov [rbx+off], rax`, whereas
   direct field assignment reuses an already-zeroed callee-saved register like
   `rsi` (seen in `RoomControl`, `TtlMenuFigureSelect`).
+  Inline memset of an odd size (e.g. `0x5f`) is not expanded; it calls `memset`.
+- **Rolled zeroing loops (8 qword stores per iteration, `sub rdx, 1; jne`, then
+  tail stores):** this comes from a counted loop (`for (int i = 0; i < N; ++i)
+  m_words[i] = 0;`) inside a *separate small inline constructor* of the
+  sub-object. v141 fully unrolls the same loop when it sits in the larger owning
+  constructor, and it also fully unrolls arrays of elements with zeroing
+  constructors. Value-init (`m_arr()`) calls `memset`. Dword loops are merged
+  into qword stores, so 42 ints give 2 iterations plus 5 qwords. Seen in `Main`
+  (20 pointers at +0xe0) and `QuestStats` (14 three-int slots at +0x9c).
 
 ## Inheritance, Alignment & Cross-DLL Imports
 
