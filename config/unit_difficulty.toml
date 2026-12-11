@@ -4284,3 +4284,19 @@ behavior = "Identical destructor behavior to Kokuzouko: calls XV1Kokuzouko::vf03
 elapsed_hours = 0.03
 iterations = 3
 discoveries = ["Claim #493 (3 compiles): 2/2 exact (1110/1110 bytes, 42/42 relocations verified at exact offsets, types, and targets), reusing Kokuzouko (#492) types with adjusted padding at +0x1f0 (0x20B) and +0x500 (0x10B)."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Menu/TtlDeckSelect"
+band = 4
+reason = "Issue #494: DBXV2 prospective exploration rank 1165 (band 4, effort 21.13, low confidence). Both listed destructor functions match 100% exact (2/2, 1139/1139 bytes, 42/42 relocations verified) in 2 compiles."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Reviewed 0x1408a7660 (~TtlDeckSelect, 1079B) and 0x1408a7aa0 (??_GTtlDeckSelect, 60B). Inherits OggyBaseSe (+0x00..+0x1f0). Derived members: owned FesReceptionState* at +0x220, polymorphic pointers at +0x228/+0x238/+0x240/+0x248/+0x250/+0x268/+0x270, int flags at +0x230 and +0x288, owned KokuzoukoSub260* at +0x260, owned TtlDeckSub2B0* at +0x2b0 (containing std::vector<int> at +0x00 and std::vector<TtlDeckElem0A> (10B elements) at +0x18), and unsigned short m_deck_snapshot[32][5] at +0x2b8."
+scope_functions = ["0x1408a7660", "0x1408a7aa0"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions exact (1139/1139 bytes, 42/42 relocations verified). Full constructor, virtual methods, and exact types of the polymorphic sub-objects remain outside this TU's scope."
+behavior = "When m_unk288 == 0, compares all 32 saved Hero Colosseum 5-card decks against m_deck_snapshot (+0x2b8) and invokes sub_1408cda30(1) on first difference; finalizes m_sub2b0 (+0x2b0) if Func66D5A0() == 0; deletes and nulls FesReceptionState (+0x220), KokuzoukoSub260 (+0x260), polymorphic children (+0x240/+0x238/+0x268, conditional +0x228 when m_unk230 == 0, +0x248), m_sub2b0 (+0x2b0, inlining both vector frees), and +0x270/+0x250; when m_unk288 != 0 && Func66D580() != 0, resets g_1415681d0->m_obj630 and Func668CD0(); calls Func2C7810(); and tail-calls ~OggyBaseSe."
+elapsed_hours = 0.04
+iterations = 2
+discoveries = ["Claim #494 (2 compiles): 2/2 exact (1139/1139 bytes, 42/42 relocations verified at exact offsets, types, and targets). Attempt 1 hit 99.28% (0x437/0x437B) with only movsxd rcx, edi vs mov ecx, edi; changing the outer deck loop to for (int i = 0; i < 32u; ++i) hit 100.00%."]

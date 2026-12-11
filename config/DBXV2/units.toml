@@ -549,3 +549,8 @@ functions = ["0x14054aca0", "0x14054b0c0"]
 name = "Game/Menu/XV1Kokuzouko"
 complete = true
 functions = ["0x140550770", "0x140550b90"]
+
+[[unit]]
+name = "Game/Menu/TtlDeckSelect"
+complete = true
+functions = ["0x1408a7660", "0x1408a7aa0"]
