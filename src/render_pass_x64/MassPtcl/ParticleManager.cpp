@@ -18,8 +18,8 @@ ParticleEmitter::ParticleEmitter(unsigned int seed)
       m_emission_num(0),
       m_emission_seed(0),
       m_emission_num_per_sec(0.0f) {
-    _mm_storeu_ps(&m_base_position.x, _mm_set_ps(1.0f, 0.0f, 0.0f, 0.0f));
-    _mm_storeu_ps(&m_emission_position.x, _mm_set_ps(1.0f, 0.0f, 0.0f, 0.0f));
+    _mm_storeu_ps(&m_position.base.x, _mm_set_ps(1.0f, 0.0f, 0.0f, 0.0f));
+    _mm_storeu_ps(&m_position.emission.x, _mm_set_ps(1.0f, 0.0f, 0.0f, 0.0f));
     m_emission_radius = 0.0f;
     _mm_storeu_ps(&m_emission_area.x, _mm_setzero_ps());
     m_emission_dir_range = 0.0f;
@@ -134,19 +134,19 @@ void ParticleManager::Update(float elapsed) {
 }
 
 const Vector4& ParticleEmitter::GetBasePosition() const {
-    return m_base_position;
+    return m_position.base;
 }
 
 void ParticleEmitter::SetBasePosition(const Vector4& position) {
-    m_base_position = position;
+    m_position.base = position;
 }
 
 const Vector4& ParticleEmitter::GetEmissionPosition() const {
-    return m_emission_position;
+    return m_position.emission;
 }
 
 void ParticleEmitter::SetEmissionPosition(const Vector4& position) {
-    m_emission_position = position;
+    m_position.emission = position;
 }
 
 float ParticleEmitter::GetEmissionRadius() const {

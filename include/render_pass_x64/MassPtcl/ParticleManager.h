@@ -61,22 +61,21 @@ private:
     unsigned int m_emission_num;      // 0x18 particles to emit this frame
     unsigned int m_emission_seed;     // 0x1c
     float m_emission_num_per_sec;     // 0x20
-    int m_pad24[3];
-    Vector4 m_base_position;          // 0x30
-    Vector4 m_emission_position;      // 0x40
+    // The vector members are 16-byte aligned: the exported implicit copy
+    // operations copy only the members, never the alignment gaps. Both copy
+    // the two positions as one 32-byte block (xmm0 then xmm1), so they are
+    // one trivially copyable aggregate rather than two members or an array.
+    __declspec(align(16)) struct { Vector4 base, emission; } m_position;  // 0x30
     float m_emission_radius;          // 0x50
-    int m_pad54[3];
-    Vector4 m_emission_area;          // 0x60
+    __declspec(align(16)) Vector4 m_emission_area;  // 0x60
     float m_emission_dir_range;       // 0x70
-    int m_pad74[3];
-    Vector4 m_initial_velocity;       // 0x80
+    __declspec(align(16)) Vector4 m_initial_velocity;  // 0x80
     float m_lifetime_sec;             // 0x90
     Eva::EmColor32 m_color;           // 0x94
     float m_glare_color_coeff;        // 0x98
     float m_size;                     // 0x9c
     float m_resistance;               // 0xa0
-    int m_pada4[3];
-};
+};  // 0xb0 with tail padding
 
 class RENDERPASS_API ParticleManager {
 public:
