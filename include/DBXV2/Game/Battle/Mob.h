@@ -38,7 +38,32 @@ struct MobBadStatus {
     MobStatusHook* m_hook1f0;  // +0x1f0 (Mob +0x11a0)
     unsigned char m_pad1f8[0x28];
 };
-struct MobSub11D0 { ~MobSub11D0(); unsigned char m_data[0x6b8]; };   // sub_1400edbe0
+// Record returned by MobSub11D0::FindAwokenSkill (only +0x36 is read).
+struct MobAwokenSkill {
+    unsigned char m_pad00[0x36];
+    short m_level36;  // +0x36 (vf28/vf29 treat 1 and 10 alike)
+};
+struct MobSub11D0 {
+    ~MobSub11D0();  // sub_1400edbe0
+    MobAwokenSkill* FindAwokenSkill();  // nt_awoken_skills_1400EEA10 (GUESS: name)
+    unsigned char m_pad000[0xb8];
+    int m_level0b8;   // +0x0b8 (Mob +0x1288), compared with the level thresholds
+    unsigned char m_pad0bc[0x334];
+    int m_state3f0;   // +0x3f0 (Mob +0x15c0); 0x12 and 0x33 enable the awoken rates
+    unsigned char m_pad3f4[0x2c4];
+};
+// Stat block at Mob +0x0b0; the rate getters take the mob index (+0x44).
+struct MobStatsB0 {
+    float Func17E80(int index);  // sub_140117e80 (vf28)
+    float Func18010(int index);  // sub_140118010 (vf29)
+    float Func181B0(int index);  // sub_1401181b0 (vf28/vf29, other awoken levels)
+    float Func18350(int index);  // sub_140118350 (vf28/vf29, awoken level 1 or 10)
+    unsigned char m_pad00[0x78];
+    int m_base78;     // +0x078 (Mob +0x128) vf28 base value
+    int m_base7c;     // +0x07c (Mob +0x12c) vf29 base value
+    int m_awoken80;   // +0x080 (Mob +0x130)
+    int m_awoken84;   // +0x084 (Mob +0x134) awoken level 1 or 10
+};
 struct MobSub602E0 { ~MobSub602E0(); unsigned char m_data[0x18]; };  // sub_1400602e0
 struct MobVec18 { ~MobVec18(); unsigned char m_data[0x18]; };        // 0x14003e8b0
 struct MobSub6F480 { ~MobSub6F480(); unsigned char m_data[0x20]; };  // sub_14006f480
@@ -48,7 +73,12 @@ struct MobSub1FD0 {
     int m_event_id330;  // +0x330 (Mob +0x2300), passed to QmlIdToEventCast
     unsigned char m_pad334[0x24];
 };
-struct MobSub577F0 { ~MobSub577F0(); unsigned char m_data[0x30]; };  // 0x1400577f0
+struct MobSub577F0 {
+    ~MobSub577F0();  // 0x1400577f0
+    unsigned char m_pad00[0x24];
+    float m_scale24;  // +0x24 (Mob +0x234c), final factor of vf28/vf29
+    unsigned char m_pad28[0x08];
+};
 struct MobSubC0050 { ~MobSubC0050(); unsigned char m_data[0x20]; };  // loc_1400c0050
 
 struct MobList2840 {
@@ -248,8 +278,8 @@ public:
     virtual void vf25();  // 0x1400d5ef0
     virtual void vf26();
     virtual void vf27();  // 0x1400d5650
-    virtual void vf28();
-    virtual void vf29();
+    virtual float vf28();  // 0x1400c7fe0
+    virtual float vf29();  // 0x1400c8130
     virtual void vf30();
     virtual void vf31();
     virtual void vf32();
@@ -318,13 +348,16 @@ private:
     int m_index44;                      // +0x0044
     unsigned char m_pad0048[0x0c];      // +0x0048
     unsigned int m_flags54;             // +0x0054
-    unsigned char m_pad0058[0x1c];      // +0x0058
+    unsigned char m_pad0058[0x0c];      // +0x0058
+    unsigned int m_flags64;             // +0x0064 (bit 4: vf28/vf29 apply the global rate)
+    unsigned char m_pad0068[0x0c];      // +0x0068
     unsigned int m_flags74;             // +0x0074
     unsigned int m_flags78;             // +0x0078
     unsigned char m_pad007c[0x14];      // +0x007c
     XG::Eva::EmRandom m_rand090;        // +0x0090 (0x10B)
     XG::Eva::EmRandom m_rand0a0;        // +0x00a0 (0x10B)
-    unsigned char m_pad00b0[0x428];     // +0x00b0
+    MobStatsB0 m_stats0b0;              // +0x00b0 (0x88B)
+    unsigned char m_pad0138[0x3a0];     // +0x0138
     MobBody* m_body4d8;                 // +0x04d8
     PhysVarChar* m_owned4e0;            // +0x04e0
     MobState4E8* m_state4e8;            // +0x04e8

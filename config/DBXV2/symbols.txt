@@ -3439,12 +3439,12 @@
 0x1400c7f90 0x2a sub_1400c7f90 kind=leaf
 0x1400c7fc0 0xc sub_1400c7fc0 kind=leaf
 0x1400c7fd0 0x9 sub_1400c7fd0 kind=leaf
-0x1400c7fe0 0x140 XG::Game::Battle::Mob::vf28 kind=func  # guess
+0x1400c7fe0 0x140 ?vf28@Mob@Battle@Game@XG@@UEAAMXZ kind=func  # guess
 0x1400c7ffc 0x30 frag_1400c7ffc kind=frag
 0x1400c802c 0xba frag_1400c802c kind=frag
 0x1400c80e6 0x10 frag_1400c80e6 kind=frag
 0x1400c80f6 0x2a frag_1400c80f6 kind=frag
-0x1400c8130 0x147 XG::Game::Battle::Mob::vf29 kind=func  # guess
+0x1400c8130 0x147 ?vf29@Mob@Battle@Game@XG@@UEAAMXZ kind=func  # guess
 0x1400c814c 0x30 frag_1400c814c kind=frag
 0x1400c817c 0xc1 frag_1400c817c kind=frag
 0x1400c823d 0x10 frag_1400c823d kind=frag

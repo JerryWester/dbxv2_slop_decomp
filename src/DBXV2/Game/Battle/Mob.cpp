@@ -16,6 +16,16 @@ struct MobModeGate {
 
 extern XG::Game::Battle::MobModeGate* g_mob_mode_gate;  // dat_14157f168
 extern std::vector<XG::Game::Battle::PhysWorldEntry*> g_phys_worlds;  // dat_141587a58
+extern int g_mob_level_thresholds[9];  // dat_14157f99c
+
+struct MobGlobalRates {
+    unsigned char m_pad00[0xac];
+    float m_rateac;  // +0xac (vf28/vf29)
+};
+struct MobGlobalRateHolder {
+    const MobGlobalRates* Get();  // sub_1402f5220 (GUESS: name)
+};
+extern MobGlobalRateHolder* g_mob_rate_holder;  // dat_141568320
 
 class MobEventCast {
 public:
@@ -222,6 +232,115 @@ void Mob::vf84(int enable, void*, void*, void*, void*, void*, void*, int* out8, 
         *out8 = 0;
         *out9 = 0x3a;
     }
+}
+
+// Per-level awoken-skill classes (dat_140f6c340); vf29 skips class 4.
+static const int s_level_class[9] = {0, 0, 0, 0, 1, 1, 2, 4, 5};
+
+// [28] 0x1400c7fe0
+float Mob::vf28() {
+    float value = static_cast<float>(m_stats0b0.m_base78);
+    int state = m_sub11d0.m_state3f0;
+    int awoken = 0;
+    int level = -1;
+    if (state == 0x12 || state == 0x33) {
+        int index = -1;
+        int skill_level = m_sub11d0.m_level0b8;
+        if (skill_level >= g_mob_level_thresholds[0]) {
+            for (int i = 0; i < 9; ++i) {
+                if (skill_level < g_mob_level_thresholds[i]) {
+                    break;
+                }
+                index = i;
+            }
+        }
+        if (static_cast<unsigned int>(index) <= 8 && s_level_class[index] >= 0) {
+            awoken = 1;
+            MobAwokenSkill* skill = m_sub11d0.FindAwokenSkill();
+            if (skill != nullptr) {
+                level = skill->m_level36;
+            }
+            switch (level) {
+            case 1:
+            case 10:
+                value = static_cast<float>(m_stats0b0.m_awoken84);
+                break;
+            default:
+                value = static_cast<float>(m_stats0b0.m_awoken80);
+                break;
+            }
+        }
+        float rate = m_stats0b0.Func17E80(m_index44);
+        if (awoken) {
+            switch (level) {
+            case 1:
+            case 10:
+                rate = m_stats0b0.Func18350(m_index44);
+                break;
+            default:
+                rate = m_stats0b0.Func181B0(m_index44);
+                break;
+            }
+        }
+        value *= rate;
+    }
+    if (m_flags64 & 0x10) {
+        value *= g_mob_rate_holder->Get()->m_rateac;
+    }
+    return value * m_sub2328.m_scale24;
+}
+
+// [29] 0x1400c8130
+float Mob::vf29() {
+    float value = static_cast<float>(m_stats0b0.m_base7c);
+    int state = m_sub11d0.m_state3f0;
+    int awoken = 0;
+    int level = -1;
+    if (state == 0x12 || state == 0x33) {
+        int index = -1;
+        int skill_level = m_sub11d0.m_level0b8;
+        if (skill_level >= g_mob_level_thresholds[0]) {
+            for (int i = 0; i < 9; ++i) {
+                if (skill_level < g_mob_level_thresholds[i]) {
+                    break;
+                }
+                index = i;
+            }
+        }
+        if (static_cast<unsigned int>(index) <= 8 && s_level_class[index] >= 0 && s_level_class[index] != 4) {
+            awoken = 1;
+            MobAwokenSkill* skill = m_sub11d0.FindAwokenSkill();
+            if (skill != nullptr) {
+                level = skill->m_level36;
+            }
+            switch (level) {
+            case 1:
+            case 10:
+                value = static_cast<float>(m_stats0b0.m_awoken84);
+                break;
+            default:
+                value = static_cast<float>(m_stats0b0.m_awoken80);
+                break;
+            }
+        }
+        float rate = m_stats0b0.Func18010(m_index44);
+        if (awoken) {
+            switch (level) {
+            case 1:
+            case 10:
+                rate = m_stats0b0.Func18350(m_index44);
+                break;
+            default:
+                rate = m_stats0b0.Func181B0(m_index44);
+                break;
+            }
+        }
+        value *= rate;
+    }
+    if (m_flags64 & 0x10) {
+        value *= g_mob_rate_holder->Get()->m_rateac;
+    }
+    return value * m_sub2328.m_scale24;
 }
 
 }  // namespace Battle
