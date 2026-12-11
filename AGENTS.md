@@ -78,6 +78,7 @@ Run `ninja` with the required compilers, then use the ranked queues:
 
 ```sh
 python tools/rank_units.py                               # ready work, with live claim filtering
+python tools/rank_units.py --untouched                   # exclude TUs with open or closed claims
 python tools/rank_units.py --module xgcore                 # restrict to authorized scope/toolchain
 python tools/rank_units.py --queue exploration --kind prospective
 python tools/rank_units.py --queue exploration --kind extension
@@ -146,6 +147,10 @@ python tools/rank_units.py --report --json --limit 0        # local completion/r
   grouping supports named non-template XG classes, including private/protected
   static helpers and methods with templated parameters. Unsupported names,
   free functions and unnamed code still need manual scope review.
+- To prioritize untouched work, add `--untouched` to the selected queue.
+  It excludes candidates with an open or closed claim on the same TU or
+  overlapping VAs in the same module. This checks recorded claims only.
+  It requires live claim history and keeps the usual ranking within the queue.
 - The default command reads all open GitHub claims and excludes locked units
   or overlapping VAs within the same module. `--include-claimed` displays locks.
   A lookup failure is an error, never evidence that work is free. `--offline`

@@ -121,6 +121,16 @@ functions = ["0x2100"]
         self.assertEqual({r["name"]: r["claims"] for r in rows},
                          {"Simple": [2], "Other": [3], "Eva/NewClass": [4]})
 
+    def test_untouched_excludes_closed_claims_by_tu_or_address(self):
+        claims = [
+            dict(number=1, module="fixture", unit="old name", functions={"0x1000"}, state="closed"),
+            dict(number=2, module="fixture", unit="Eva/NewClass", functions=set(), state="closed"),
+            dict(number=3, module="other", unit="Other", functions=set(), state="closed"),
+        ]
+        self.assertEqual(len(ranking.rank_units(["fixture"], claims)), 4)
+        rows = ranking.analyze_modules(["fixture"], claims, untouched=True)["candidates"]
+        self.assertEqual([row["name"] for row in rows], ["Other"])
+
     def test_missing_and_stale_builds_are_unverified_and_sorted_last(self):
         self.write("src/fixture/Simple.cpp", '#include "Local.h"\n')
         self.write("src/fixture/Local.h", '#include "Nested.h"\n')
@@ -199,6 +209,14 @@ functions = ["0x2100"]
         self.write("claims.json", json.dumps([issue, dict(issue, state="closed"), dict(issue, pull_request={})]))
         claims, _ = ranking.read_claims(self.root / "claims.json")
         self.assertEqual(len(claims), 1)
+
+    def test_untouched_fetches_open_and_closed_issues(self):
+        issue = dict(number=7, title="[claim] fixture: Simple", body="0x1000", state="closed")
+        result = subprocess.CompletedProcess([], 0, json.dumps(issue) + "\n", "")
+        with patch.object(ranking.subprocess, "run", return_value=result) as run:
+            claims, _ = ranking.read_claims(include_closed=True)
+        self.assertEqual(claims[0]["state"], "closed")
+        self.assertIn("state=all", run.call_args.args[0][-1])
 
     def test_overrides_need_reason_and_valid_band(self):
         for body in ('band = 0\nreason = "why"', 'band = 2\nreason = ""', 'band = 2\nreason = "why"\nactual_hours = -1'):

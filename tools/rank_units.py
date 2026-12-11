@@ -58,16 +58,17 @@ def class_scope(name):
     return "XG/" + scopes[0] if len(scopes) == 2 else "/".join(reversed(scopes[:-1]))
 
 
-def read_claims(filename=None, offline=False):
+def read_claims(filename=None, offline=False, *, include_closed=False):
     if offline:
         return None, "unchecked (--offline)"
     if filename:
         issues = json.loads(Path(filename).read_text(encoding="utf-8"))
         origin = f"snapshot: {filename} (refresh before claiming)"
     else:
+        state = "all" if include_closed else "open"
         result = subprocess.run(
             ["gh", "api", "--paginate", "--jq", ".[] | @json",
-             f"repos/{REPO}/issues?labels=claim&state=open&per_page=100"],
+             f"repos/{REPO}/issues?labels=claim&state={state}&per_page=100"],
             capture_output=True, text=True, check=True, timeout=60,
         )
         issues = [json.loads(line) for line in result.stdout.splitlines() if line.strip()]
@@ -76,11 +77,12 @@ def read_claims(filename=None, offline=False):
         raise ValueError("claims snapshot must be a JSON array of issues")
     claims = []
     for issue in issues:
-        if issue.get("state", "open").lower() != "open" or "pull_request" in issue:
+        state = issue.get("state", "open").lower()
+        if (state != "open" and not include_closed) or "pull_request" in issue:
             continue
         title = re.fullmatch(r"\[claim\]\s+([^:]+):\s*(.+)", issue.get("title", ""))
         if title:
-            claims.append({"number": issue["number"], "module": title[1].strip(),
+            claims.append({"number": issue["number"], "module": title[1].strip(), "state": state,
                            "unit": title[2].strip(),
                            "functions": set(re.findall(r"0x[0-9a-f]+", issue.get("body") or ""))})
     return claims, origin
@@ -218,7 +220,7 @@ QUEUES = ("ready", "exploration", "blocked", "rebuild")
 KINDS = ("all", "existing", "prospective", "extension")
 
 
-def analyze_modules(modules, claims, overrides=None, kind="all", include_claimed=False):
+def analyze_modules(modules, claims, overrides=None, kind="all", include_claimed=False, *, untouched=False):
     overrides = {} if overrides is None else overrides
     rows, reports = [], []
     unique_matches = {}
@@ -304,8 +306,13 @@ def analyze_modules(modules, claims, overrides=None, kind="all", include_claimed
                 source, T, B, verified, issues = evidence
             else:
                 source, T, B, verified, issues = ROOT / "src" / module / (name + ".cpp"), {}, {}, False, []
-            locks = sorted(c["number"] for c in (claims or []) if c["module"] == module and
-                           (c["unit"] in set(possible) | {name} or c["functions"].intersection(hex(v) for v in lock_addresses)))
+            claim_units = set(possible) | {name}
+            claim_addresses = {hex(v) for v in lock_addresses}
+            overlapping = [c for c in (claims or []) if c["module"] == module and
+                           (c["unit"] in claim_units or c["functions"] & claim_addresses)]
+            if untouched and overlapping:
+                continue
+            locks = sorted(c["number"] for c in overlapping if c.get("state", "open") == "open")
             if locks and not include_claimed:
                 continue
             matched = [v for v in vas if category == "existing" and verified and syms[v][1] in T and syms[v][1] in B
@@ -393,15 +400,19 @@ def main():
     group.add_argument("--offline", action="store_true", help="do not check claims; availability is unverified")
     group.add_argument("--claims-file", help="saved JSON array from gh issue list --json number,title,body,state")
     ap.add_argument("--include-claimed", action="store_true")
+    ap.add_argument("--untouched", action="store_true",
+                    help="exclude TUs overlapping any open or closed GitHub claim")
     ap.add_argument("--overrides", type=Path, default=ROOT / "config/unit_difficulty.toml")
     ap.add_argument("--limit", type=int, default=25, help="0 lists all results")
     ap.add_argument("--json", action="store_true", help="machine-readable metrics, reasons and function addresses")
     args = ap.parse_args()
     if args.limit < 0:
         ap.error("--limit must be nonnegative")
+    if args.untouched and (args.offline or args.claims_file or args.include_claimed or args.report):
+        ap.error("--untouched requires live claim history and cannot be combined with --include-claimed or --report")
     try:
-        claims, origin = (None, "not consulted (completion report)") if args.report else read_claims(args.claims_file, args.offline)
-        analysis = analyze_modules(args.module or sorted(RANGES), claims, read_overrides(args.overrides), args.kind, args.include_claimed)
+        claims, origin = (None, "not consulted (completion report)") if args.report else read_claims(args.claims_file, args.offline, include_closed=args.untouched)
+        analysis = analyze_modules(args.module or sorted(RANGES), claims, read_overrides(args.overrides), args.kind, args.include_claimed, untouched=args.untouched)
     except subprocess.SubprocessError as error:
         details = getattr(error, "stderr", None) or str(error)
         ap.error(f"GitHub claim lookup failed: {details.strip()}; use --offline explicitly to skip it")
