@@ -22342,7 +22342,7 @@
 0x1404b5980 0x99 ??1CharaShareStateBoostDash@Lobby@Game@XG@@UEAA@XZ kind=func  # medium
 0x1404b5a20 0x6e ?vf02@CharaShareStateBoostDash@Lobby@Game@XG@@UEAAXXZ kind=func  # exact
 0x1404b5a90 0xf8 ?vf01@CharaShareStateBoostDash@Lobby@Game@XG@@UEAAXXZ kind=func  # exact
-0x1404b5b90 0x42 XG::Game::Lobby::CharaShareStateBoostDash::vf03 kind=func  # guess
+0x1404b5b90 0x42 ?vf03@CharaShareStateBoostDash@Lobby@Game@XG@@UEAAHM@Z kind=func
 0x1404b5bd2 0x2e frag_1404b5bd2 kind=frag
 0x1404b5c00 0x5d frag_1404b5c00 kind=frag
 0x1404b5c5d 0x186 frag_1404b5c5d kind=frag
