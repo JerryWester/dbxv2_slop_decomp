@@ -23,7 +23,7 @@ public:
 
 }  // namespace Detail
 
-void Send(unsigned short category, unsigned short action, unsigned int label, __int64 value) {
+void Send(int category, int action, unsigned int label, __int64 value) {
     struct Key {
         unsigned short category;
         unsigned short action;

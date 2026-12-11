@@ -5,7 +5,7 @@ namespace Game {
 namespace System {
 namespace UserLog {
 
-void Send(unsigned short category, unsigned short action, unsigned int label, __int64 value);
+void Send(int category, int action, unsigned int label, __int64 value);
 
 }  // namespace UserLog
 }  // namespace System

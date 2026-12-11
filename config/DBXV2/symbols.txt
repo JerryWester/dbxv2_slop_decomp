@@ -40445,7 +40445,7 @@
 0x140871c81 0xac frag_140871c81 kind=frag
 0x140871d2d 0x119 frag_140871d2d kind=frag
 0x140871e46 0xb frag_140871e46 kind=frag
-0x140871e60 0x3d ?Send@UserLog@System@Game@XG@@YAXGGI_J@Z kind=func  # inferred
+0x140871e60 0x3d ?Send@UserLog@System@Game@XG@@YAXHHI_J@Z kind=func  # inferred
 0x140871ec0 0x3c ??_G?$Singleton@VBroker@UserLog@System@Game@XG@@@XG@@UEAAPEAXI@Z kind=func  # medium
 0x140871f00 0x73 ??_GBroker@UserLog@System@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x140871f80 0x39 ?BeginFlush@Broker@UserLog@System@Game@XG@@QEAAXXZ kind=func  # inferred
