@@ -283,7 +283,7 @@ functions = ["0x140152860", "0x140153580"]
 [[unit]]
 name = "Game/Quest/EventTable"
 complete = true
-functions = ["0x1407f6580", "0x1407f79c0"]
+functions = ["0x1407f6250", "0x1407f6580", "0x1407f7950", "0x1407f79c0"]
 
 [[unit]]
 name = "Game/Common/System/CFontManager"

@@ -37397,7 +37397,7 @@
 0x1407f5f50 0xd6 sub_1407f5f50 kind=func
 0x1407f6030 0x178 sub_1407f6030 kind=func
 0x1407f61b0 0x99 XG::Game::Quest::EventRuntimeData::EventRuntimeData_ctor_or_dtor_1 kind=func  # guess
-0x1407f6250 0x69 XG::Game::Quest::EventTable::EventTable_ctor_or_dtor_1 kind=func  # guess
+0x1407f6250 0x69 ??0EventTable@Quest@Game@XG@@QEAA@AEBV0123@@Z kind=func  # medium
 0x1407f62c0 0x40 sub_1407f62c0 kind=func
 0x1407f6300 0x34 sub_1407f6300 kind=func
 0x1407f6340 0x18 sub_1407f6340 kind=func
@@ -37434,7 +37434,7 @@
 0x1407f7601 0x21 frag_1407f7601 kind=frag
 0x1407f7630 0x269 sub_1407f7630 kind=func
 0x1407f78a0 0xad sub_1407f78a0 kind=func
-0x1407f7950 0x64 XG::Game::Quest::EventTable::EventTable_ctor_or_dtor_2 kind=func  # guess
+0x1407f7950 0x64 ??0EventTable@Quest@Game@XG@@QEAA@H@Z kind=func  # medium
 0x1407f79c0 0x19f ??1EventTable@Quest@Game@XG@@UEAA@XZ kind=func  # medium
 0x1407f7b60 0x3a sub_1407f7b60 kind=func
 0x1407f7b9a 0xf frag_1407f7b9a kind=frag
