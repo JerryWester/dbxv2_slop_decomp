@@ -37913,7 +37913,7 @@
 0x14080ac97 0x31 frag_14080ac97 kind=frag
 0x14080acc8 0x5 frag_14080acc8 kind=frag
 0x14080accd 0x2a frag_14080accd kind=frag
-0x14080ad00 0x8d0 XG::Game::Quest::QuestManager::QuestManager_ctor_or_dtor_1 kind=func  # guess
+0x14080ad00 0x8d0 ??0QuestManager@Quest@Game@XG@@QEAA@XZ kind=func  # medium
 0x14080b5f0 0x18 XG::Game::AddQuestInfo::AddQuestInfo_ctor_or_dtor_1 kind=func  # guess
 0x14080b620 0x5c sub_14080b620 kind=func
 0x14080b6a0 0x223 ??1QuestManager@Quest@Game@XG@@UEAA@XZ kind=func  # medium

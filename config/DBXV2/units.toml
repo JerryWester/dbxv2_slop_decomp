@@ -390,7 +390,7 @@ functions = ["0x1407f9000", "0x1407f92d0", "0x1407f9520"]
 
 [[unit]]
 name = "Game/Quest/QuestManager"
-functions = ["0x14080b6a0", "0x14080bae0"]
+functions = ["0x14080ad00", "0x14080b6a0", "0x14080bae0"]
 
 [[unit]]
 name = "Game/Lobby/CLobbyScript"

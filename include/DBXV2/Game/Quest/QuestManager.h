@@ -3,84 +3,153 @@
 #include "XG/Heap.h"
 #include "XG/Monitor.h"
 #include "XG/Singleton.h"
+#include <list>
+#include <memory>
+#include <string>
 
 namespace XG {
 namespace Game {
 namespace Quest {
 
+// A pointer list; the inline constructor allocates the head node through
+// the shared pointer-list _Buynode0 (sub_140047200).
 struct QuestMgrList08 {
     ~QuestMgrList08();  // sub_140046b10 (0x10B)
     void Clear();       // sub_140153b80
-    unsigned char m_data[0x10];
+    std::list<void*> m_list;
 };
 
 class QuestListenerBase08 {
 public:
+    QuestListenerBase08() : m_flag(1) {}
     ~QuestListenerBase08() { m_list.Clear(); }
     QuestMgrList08 m_list;  // +0x00 (QuestManager +0x08)
+    int m_flag;             // +0x10 (QuestManager +0x18)
 };
 
 struct QuestMgrSub41A50 {
-    ~QuestMgrSub41A50();  // sub_140041a50
-    unsigned char m_data[0x30];
+    QuestMgrSub41A50() {
+        m_size = 0;
+        m_capacity = 0xf;
+        m_buffer[0] = '\0';
+    }
+    ~QuestMgrSub41A50();  // sub_140041a50 (std::string storage release)
+    char m_buffer[0x10];
+    unsigned __int64 m_size;
+    unsigned __int64 m_capacity;
+    unsigned char m_unknown20[0x10];
 };
 
+// 0xe0-byte quest slot record. The inline constructor clears a few fields
+// and its string; Reset (sub_1402040f0) sets the rest.
 struct QuestSlotObj {
-    unsigned char m_pad00[0xb0];
+    QuestSlotObj() : m_unknown7c(0), m_unknown80(0), m_unknown84(0) { Reset(); }
+    void Reset() noexcept;  // sub_1402040f0
+    unsigned char m_pad00[0x7c];
+    int m_unknown7c;            // +0x7c
+    int m_unknown80;            // +0x80
+    int m_unknown84;            // +0x84
+    unsigned char m_pad88[0x28];
     QuestMgrSub41A50 m_sub_b0;  // +0xb0
 };
+static_assert(sizeof(QuestSlotObj) == 0xe0, "observed slot allocation");
 
 struct QuestSlotEntry {
+    QuestSlotEntry() : ptr(nullptr), unk08(-1), unk10(0) {}
     QuestSlotObj* ptr;
     __int64 unk08;
     int unk10;
 };
 
+// std::vector<void*> storage with out-of-line fill constructor and
+// destructor instantiations.
 struct QuestMgrSub70770 {
+    QuestMgrSub70770() : m_begin(nullptr), m_end(nullptr), m_capacity(nullptr) {}
+    QuestMgrSub70770(unsigned __int64 count, void* const& value,
+                     const std::allocator<void*>& allocator = std::allocator<void*>());  // 0x140774fe0
     ~QuestMgrSub70770();  // sub_140070770 (0x18B)
-    unsigned char m_data[0x18];
+    void** m_begin;
+    void** m_end;
+    void** m_capacity;
 };
 
 struct QuestMgrSub6BCFE0 {
+    QuestMgrSub6BCFE0() : m_ptr(nullptr) {}
     ~QuestMgrSub6BCFE0();  // sub_1406bcfe0
-    unsigned char m_data[0x08];
+    void* m_ptr;
 };
 
 struct QuestMgrSub577F0 {
+    QuestMgrSub577F0() : m_begin(nullptr), m_end(nullptr), m_capacity(nullptr) {}
     ~QuestMgrSub577F0();  // sub_1400577f0 (0x18B)
-    unsigned char m_data[0x18];
+    void* m_begin;
+    void* m_end;
+    void* m_capacity;
+};
+
+struct QuestZero8 {
+    QuestZero8() : m_value(nullptr) {}
+    void* m_value;
 };
 
 class QuestManager : public QuestListenerBase08, public Singleton<QuestManager> {
 public:
+    QuestManager();
     virtual ~QuestManager();
     void Finalize();  // sub_14080d4d0
+    void SetMode(int mode);  // sub_14080be60
 
 private:
-    unsigned char m_pad18[0x08];       // +0x18..+0x1f
-    QuestMgrSub70770 m_sub20;          // +0x20..+0x37
-    QuestMgrSub70770 m_sub38;          // +0x38..+0x4f
-    QuestMgrSub70770 m_sub50;          // +0x50..+0x67
-    QuestMgrSub70770 m_sub68;          // +0x68..+0x7f
+    QuestMgrSub70770 m_sub20;          // +0x20..+0x37 (19 entries)
+    QuestMgrSub70770 m_sub38;          // +0x38..+0x4f (2 entries)
+    QuestMgrSub70770 m_sub50;          // +0x50..+0x67 (4 entries)
+    QuestMgrSub70770 m_sub68;          // +0x68..+0x7f (3 entries)
     QuestMgrSub6BCFE0 m_sub80;         // +0x80
-    unsigned char m_pad88[0x3a0];      // +0x88..+0x427
+    void* m_unk88;                     // +0x88
+    void* m_unk90;                     // +0x90
+    void* m_unk98;                     // +0x98
+    void* m_unka0;                     // +0xa0
+    __int64 m_unka8;                   // +0xa8
+    void* m_unkb0;                     // +0xb0
+    void* m_unkb8;                     // +0xb8
+    short m_unkc0;                     // +0xc0
+    void* m_unkc8;                     // +0xc8
+    void* m_unkd0;                     // +0xd0
+    unsigned char m_padd8[0x300];      // +0xd8..+0x3d7
+    void* m_unk3d8;                    // +0x3d8
+    int m_unk3e0;                      // +0x3e0
+    int m_unk3e4;                      // +0x3e4
+    int m_unk3e8;                      // +0x3e8
+    unsigned char m_pad3ec[0x3c];      // +0x3ec..+0x427
     QuestMgrSub577F0 m_sub428;         // +0x428..+0x43f
-    unsigned char m_pad440[0x38];      // +0x440..+0x477
+    void* m_unk440;                    // +0x440
+    int m_unk448;                      // +0x448
+    int m_ids44c[3];                   // +0x44c..+0x457
+    int m_ids458[4];                   // +0x458..+0x467 (three used)
+    void* m_unk468;                    // +0x468
+    __int64 m_unk470;                  // +0x470
     QuestMgrSub577F0 m_sub478;         // +0x478..+0x48f
-    unsigned char m_pad490[0x08];      // +0x490..+0x497
+    int m_unk490;                      // +0x490
     QuestSlotEntry m_slots498[7];      // +0x498..+0x53f
     QuestSlotEntry m_slots540[2];      // +0x540..+0x56f
     QuestSlotEntry m_slots570[20];     // +0x570..+0x74f
     Eva::EmRandom m_random;            // +0x750..+0x75f
-    unsigned char m_pad760[0x380];     // +0x760..+0xadf
-    QuestMgrSub41A50 m_subae0;         // +0xae0..+0xb0f
+    void* m_ptrs760[50];               // +0x760..+0x8ef (cleared in the body)
+    int m_unk8f0;                      // +0x8f0
+    QuestZero8 m_zero8f8[21];          // +0x8f8..+0x99f
+    unsigned char m_pad9a0[0x08];      // +0x9a0
+    QuestZero8 m_zero9a8[6];           // +0x9a8..+0x9d7
+    unsigned char m_pad9d8[0x18];      // +0x9d8
+    QuestZero8 m_zero9f0[8];           // +0x9f0..+0xa2f
+    QuestSlotObj m_slota30;            // +0xa30..+0xb0f
     QuestMgrSub70770 m_subb10;         // +0xb10..+0xb27
     QuestMgrSub70770 m_subb28;         // +0xb28..+0xb3f
     QuestMgrSub70770 m_subb40;         // +0xb40..+0xb57
     QuestMgrSub70770 m_subb58;         // +0xb58..+0xb6f
-    unsigned char m_padb70[0x08];      // +0xb70..+0xb77
+    void* m_unkb70;                    // +0xb70
     XG::Monitor m_monitor;             // +0xb78..+0xb9f
     void* m_sound_ba0;                 // +0xba0
+    short m_unkba8;                    // +0xba8
 };
 
 }  // namespace Quest
