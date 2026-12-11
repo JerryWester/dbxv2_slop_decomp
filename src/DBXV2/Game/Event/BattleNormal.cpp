@@ -245,7 +245,7 @@ void sub_1400d9990(BnPlayerSlot* player, int arg);
 void sub_1401e0a00(BnSceneCamera* camera);
 void sub_1400d6f70(BnPlayerSlot* player);
 int sub_1400b9500(void* obj);
-void sub_1402d1040(void* obj, int enable, unsigned int mask, int arg);
+void sub_1402d1040(void* obj, int enable, int mask, int arg);
 int sub_140817920();
 BattleNormalOwnedPoly* sub_14017c590();
 void sub_140667ad0(BattleNormalOwnedPoly* load);
@@ -700,9 +700,9 @@ void BattleNormal::vf37() {
         sub_1400d6f70(player);
         void* hud = g_14157f5b8;
         if (sub_1400b9500(g_14157f168)) {
-            sub_1402d1040(hud, 1, 0xfffdffff, 0);
+            sub_1402d1040(hud, 1, ~0x20000, 0);
         } else {
-            sub_1402d1040(hud, 0, 0xffffffff, 0);
+            sub_1402d1040(hud, 0, -1, 0);
         }
     }
     System::UserLog::Send(0xe, 0x21, shared_vfunc_1402DA3A0(sub_140828ce0(g_141568310)), 0);
