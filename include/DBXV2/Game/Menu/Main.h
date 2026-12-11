@@ -14,6 +14,10 @@ extern template list<void*>::~list();
 }
 
 namespace XG {
+namespace Job {
+struct QueuePrefix;
+struct HandlePrefix;
+}
 namespace Game {
 
 namespace Common {
@@ -34,6 +38,13 @@ public:
     void Remove(void* listener);  // sub_140153c00
     void Clear();                 // sub_140153b80
     ~MenuListenerList() { Clear(); }
+
+    // Allocates a Functor<T> for owner/callback, submits it to the queue and
+    // tracks the returned job. It is out of line per receiver type
+    // (RoomControl: 0x1405cf770) and defined next to its users.
+    template <class T>
+    Job::HandlePrefix* AddJob(Job::QueuePrefix* queue, T* owner,
+                              void (T::*callback)(Job::HandlePrefix*), void* arg);
 
 protected:
     std::list<void*> m_list;  // +0x00 (0x10B; _Buynode0 sub_140047200, ~list sub_140046b10)

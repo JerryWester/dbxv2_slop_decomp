@@ -491,8 +491,8 @@ functions = ["0x140667d80", "0x140668000", "0x1406683b0"]
 
 [[unit]]
 name = "Game/Menu/RoomControl"
-complete = true
-functions = ["0x1405cffa0", "0x1405d02c0"]
+complete = false
+functions = ["0x1405cf770", "0x1405cf860", "0x1405cffa0", "0x1405d0270", "0x1405d02c0"]
 
 [[unit]]
 name = "Game/Menu/StaffRoll"
