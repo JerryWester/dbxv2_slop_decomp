@@ -29,13 +29,14 @@ public:
 // GUESS: the tutorial window allocated by vf17_at1F0 (0x510 bytes).
 struct TitleTutorialParam {
     explicit TitleTutorialParam(int id_)
-        : id(id_), unk04(0), unk08(nullptr), unk10(0), unk18(nullptr), unk20(nullptr), unk28(0) {}
+        : id(id_), unk04(0), unk08(nullptr), unk10(0), unk18(nullptr), unk20(0), unk24(0), unk28(0) {}
     int id;
     int unk04;
     void* unk08;
     int unk10;
     void* unk18;
-    void* unk20;
+    int unk20;
+    int unk24;
     int unk28;
 };
 class TitleTutorial : public TitlePoly {
@@ -44,6 +45,9 @@ public:
     virtual void vf12(); virtual void vf13(); virtual void vf14();
     virtual void vf15(); virtual void vf16(); virtual void vf17();
     virtual void Update(float elapsed, int arg);  // [18]
+
+private:
+    unsigned char m_opaque008[0x508];  // OnList allocates 0x510 bytes
 };
 
 // GUESS: the title scene object owned through +0x4d0.

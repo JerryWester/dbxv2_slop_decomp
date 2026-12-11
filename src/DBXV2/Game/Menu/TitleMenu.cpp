@@ -59,7 +59,10 @@ struct TitleFade {
 };
 struct TitleSaveData {
     int Func8326F0();             // sub_1408326f0
-    int Func834BE0(int index);    // sub_140834be0
+    int Func834BE0(int index);    // sub_140834be0: tests bit `index` of the flag words at +0xcc
+    // Inline accessor boundary: retail sets up the index argument before the
+    // receiver here, which v141 only does through an inline member worker.
+    int TestFlag(int index) { return Func834BE0(index); }
 };
 struct TitleRecord {
     unsigned char type;
@@ -69,7 +72,8 @@ struct TitleRecord {
     unsigned short unk06;
     void* unk08;
     void* unk10;
-    void* unk18;
+    unsigned int unk18;
+    unsigned int unk1c;
 };
 struct TitleRecordSink {
     void Add(TitleRecord* record);  // sub_14083f4f0
@@ -217,7 +221,8 @@ void TitleMenu::vf14(const OggyEventPrefix* event) {
         record.type = 3;
         record.unk08 = sub_140736540();
         record.unk10 = nullptr;
-        record.unk18 = nullptr;
+        record.unk18 = 0;
+        record.unk1c = 0;
         record.unk02 = 0;
         record.unk04 = 0;
         record.unk06 = 0;
@@ -287,7 +292,7 @@ void TitleMenu::OnList(const void* list) {
     if (m_sub488.size() <= 1) {
         m_unk4ac = 0;
         m_proc = &TitleMenu::Proc606EB0;
-    } else if (g_title_sys_8310->GetSaveData()->Func834BE0(0x17) == 0) {
+    } else if (!g_title_sys_8310->GetSaveData()->TestFlag(0x17)) {
         TitleTutorialParam param(0x20b);
         m_tutorial = XG_NEW TitleTutorial(param);
         m_proc = &TitleMenu::Proc60B5D0;
