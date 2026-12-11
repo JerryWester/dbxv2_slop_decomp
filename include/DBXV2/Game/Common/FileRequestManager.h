@@ -7,7 +7,8 @@ namespace XG {
 namespace Game {
 namespace Common {
 
-// Observed lifecycle layout; queue meanings and the SDK list payload are unknown.
+// Observed lifecycle layout. Several intrusive-queue roles remain unnamed;
+// the deferred-release list owns nodes, while requests owns the request objects.
 class FileRequestManager {
 public:
     FileRequestManager();
@@ -21,7 +22,7 @@ public:
 
     unsigned int unknown08;
     FileRequest* requests;
-    unsigned int unknown18;
+    unsigned int unknown18;  // Lowest free-list count since initialization.
     FileRequestList list20;
     FileRequestList list40;
     FileRequestList list60;
@@ -32,7 +33,7 @@ public:
     FileRequestList list100;
     FileRequestList list120;
     Monitor monitor140;
-    std::list<void*> pending;  // Working view of opaque eight-byte payload; only nodes owned here.
+    std::list<FileRequest*> pending;  // Deferred-release queue, populated by sub_1402de770.
     Monitor monitor178;
 };
 

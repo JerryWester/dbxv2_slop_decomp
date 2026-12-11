@@ -3,6 +3,8 @@
 #include "Game/Common/FileRequest.h"
 #include <cstddef>
 #include <cstring>
+#include <intrin.h>
+#include <vector>
 #include "Game/Common/FileRequestList.h"
 #include "Game/Common/FileRequestManager.h"
 
@@ -376,11 +378,138 @@ void FileRequestManager::Cleanup() {
     list120.size = 0;
     list120.tail = nullptr;
     list120.head = nullptr;
-    std::list<void*>().swap(pending);
+    std::list<FileRequest*>().swap(pending);
     unknown08 = 0;
     unknown18 = 0;
 }
 
+// Receiver ABIs are shared with FileThreadContext. Names remain address-based
+// because the original member/free-function declarations are not recovered.
+// Path-buffer and request-processing helpers remain external game providers.
+void sub_1402ab2e0(char* destination, unsigned int capacity, const char* source);
+// Canonicalize separators and resolve dot components without keeping a root
+// prefix. Leading parent components are discarded, matching the original.
+void sub_1402de880(FileRequest* request) {
+    char buffer[0x100];
+    sub_1402ab2e0(buffer, sizeof(buffer), request->pathBuffer);
+    std::vector<char*> components;
+    char* context = nullptr;
+    char* token = strtok_s(buffer, "/\\", &context);
+    while (token) {
+        if (std::strcmp(token, ".") == 0) {
+        } else if (std::strcmp(token, "..") == 0) {
+            if (components.size() >= 1)
+                components.resize(components.size() - 1);
+        } else {
+            components.push_back(token);
+        }
+        token = strtok_s(nullptr, "/\\", &context);
+    }
+    request->pathBuffer[0] = '\0';
+    for (std::size_t i = 0; i < components.size(); ++i) {
+        strcat_s(request->pathBuffer, sizeof(request->pathBuffer), components[i]);
+        if (i < components.size() - 1)
+            strcat_s(request->pathBuffer, sizeof(request->pathBuffer), "\\");
+    }
+}
+
+namespace {
+inline void detachRequest(FileRequestList& list, FileRequest* request) {
+    if (request->next)
+        request->next->previous = request->previous;
+    else
+        list.tail = request->previous;
+    if (request->previous)
+        request->previous->next = request->next;
+    else
+        list.head = request->next;
+    request->next = nullptr;
+    request->previous = nullptr;
+    --list.size;
+}
+}
+
+// Return unused reservations from list40 to the free list.
+void sub_1402dda20(FileRequestManager* manager, unsigned int count, FileRequest** input) {
+    MonitorLock lock(manager->monitor140);
+    if (count) {
+        for (std::size_t remaining = count; remaining; --remaining, ++input) {
+            detachRequest(manager->list40, *input);
+            prependRequest(manager->list20, *input);
+        }
+    }
+}
+
+void sub_1402de370(FileRequest* request, const char* path, unsigned int flags,
+                   unsigned int priority, void* argument, void* callback) {
+    sub_1402ab2e0(request->pathBuffer, 0x100, path);
+    sub_1402de880(request);
+    char character = request->pathBuffer[0];
+    request->path = request->pathBuffer;
+    if (character) {
+        const char* current = request->pathBuffer + 1;
+        while ((character = *current) != 0) {
+            if (character == '/' || character == '\\')
+                request->path = current + 1;
+            ++current;
+        }
+    }
+    request->unknown110 = flags;
+    request->priority = priority;
+    request->unknown130 = argument;
+    request->unknown138 = callback;
+    request->unknown124 = 1;
+}
+
+// Reserve from the free list and return the new reservation range in reverse
+// traversal order. unknown18 tracks the minimum remaining free count.
+void sub_1402de590(FileRequestManager* manager, unsigned int count, FileRequest** output) {
+    MonitorLock lock(manager->monitor140);
+    manager->list20.MoveFrontTo(count, &manager->list40);
+    FileRequest* current = manager->list40.head;
+    for (unsigned int i = 0; i < count; ++i) {
+        output[count - i - 1] = current;
+        current = current->next;
+    }
+    if (manager->unknown18 > manager->list20.size)
+        manager->unknown18 = manager->list20.size;
+}
+
+// Queue deferred releases at the back of the separately locked SDK list.
+void sub_1402de770(FileRequestManager* manager, unsigned int count, FileRequest** input) {
+    MonitorLock lock(manager->monitor178);
+    for (unsigned int i = 0; i < count; ++i)
+        manager->pending.push_back(input[i]);
+}
+
+void sub_1402de860(FileRequest* request, void* argument) {
+    request->unknown150 = argument;
+    _InterlockedExchange(reinterpret_cast<volatile long*>(&request->unknown148), 1);
+}
+
+// Submit initialized reservations, routing flagged requests to list60 and
+// ordinary requests through list80's priority insertion. The native zero-ref,
+// nondelegating branch prepends to list20 without detaching from list40.
+void sub_1402dee00(FileRequestManager* manager, unsigned int count, FileRequest** input) {
+    MonitorLock lock(manager->monitor140);
+    if (count) {
+        std::size_t remaining = count;
+        do {
+            FileRequest* request = *input;
+            if (!request->delegate && !(request->unknown124 > 0)) {
+                prependRequest(manager->list20, request);
+            } else {
+                detachRequest(manager->list40, request);
+                request = *input;
+                if (request->unknown110)
+                    prependRequest(manager->list60, request);
+                else
+                    manager->list80.InsertByPriority(request);
+            }
+            ++input;
+        } while (--remaining);
+    }
+}
 }  // namespace Common
 }  // namespace Game
 }  // namespace XG

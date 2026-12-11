@@ -36,12 +36,12 @@ public:
     unsigned int size;
     unsigned int unknown124;  // Root reference count; transferred when delegating.
     FileRequest* delegate;
-    unsigned __int64 unknown130;
-    unsigned __int64 unknown138;
+    void* unknown130;  // Opaque request argument, stored by sub_1402de370.
+    void* unknown138;  // Opaque request callback/context argument.
     int result;
     unsigned int active;
-    unsigned int unknown148;
-    unsigned __int64 unknown150;
+    unsigned int unknown148;  // Deferred-release publication flag.
+    void* unknown150;  // Deferred-release argument, published by sub_1402de860.
     FileRequest* next;
     FileRequest* previous;
 };
