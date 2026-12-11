@@ -29348,7 +29348,7 @@
 0x140667ad0 0x28 ?vf21@Load@Menu@Game@XG@@UEAAXXZ kind=func # guess
 0x140667b00 0x19b ?vf19@Load@Menu@Game@XG@@UEAAXPEAUHandlePrefix@Job@4@@Z kind=func # guess
 0x140667ca0 0xd7 XG::Job::Functor<class_XG::Game::Menu::Main>::Main>_ctor_or_dtor_1 kind=func  # guess
-0x140667d80 0x25f XG::Game::Menu::Main::Main_ctor_or_dtor_1 kind=func  # guess
+0x140667d80 0x25f ??0Main@Menu@Game@XG@@QEAA@XZ kind=func  # sets Singleton<Main> instance dat_1415681d0
 0x140668000 0x21f ??1Main@Menu@Game@XG@@UEAA@XZ kind=func  # medium
 0x140668220 0x18 XG::Game::Menu::`anonymous_namespace'::JobCallbackPreUpdatePhys::vf01 kind=func  # guess
 0x140668238 0x42 frag_140668238 kind=frag
