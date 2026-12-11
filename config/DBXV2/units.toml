@@ -291,8 +291,8 @@ functions = ["0x140191c10", "0x140191e40"]
 
 [[unit]]
 name = "Game/Menu/LoginBonus"
-complete = true
-functions = ["0x14057d910", "0x14057da40", "0x14057dbe0", "0x14057dc20", "0x14057dc70"]
+complete = false
+functions = ["0x14057d910", "0x14057da40", "0x14057dbe0", "0x14057dc20", "0x14057dc70", "0x14057de30", "0x14057e000"]
 
 [[unit]]
 name = "Game/Event/TtlRoomControl"
