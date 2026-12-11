@@ -124,15 +124,57 @@ void EmDraw::GetResourceInfo(EmDrawResInfo& info) const {
     info.sampler_max = EmSamplerMemoryPool::m_pInstance->m_pool.m_capacity;
 }
 
+EmDraw* EmDraw::Instantiate(const char* file, int line, const char* name) {
+    (void)file;
+    (void)line;
+    (void)name;
+    return GetInstance();
+}
+
 EmDraw* EmDraw::GetInstance() {
     static EmDraw s_instance;
     return &s_instance;
+}
+
+int EmDraw::IsInitialized() const {
+    return m_contexts != nullptr;
+}
+
+unsigned int EmDraw::IsOptimizeMatrixPalette() const {
+    return m_flags & 2;
+}
+
+unsigned int EmDraw::GetContextNum() const {
+    return contextArray()->m_count;
+}
+
+void EmDraw::SetD3DDevice(ID3D11Device* device, ID3D11DeviceContext* device_context) {
+    m_device = device;
+    m_device_context = device_context;
+    EmDrawContext* ctx = contextArray()->m_data;
+    ctx->m_device = device;
+    ctx->m_device_context = device_context;
+}
+
+void EmDraw::SetFullScreenSize(unsigned int width, unsigned int height) {
+    m_width = (width > 640u) ? width : 640u;
+    m_height = (height > 360u) ? height : 360u;
+}
+
+void EmDraw::SetDeviceEventProc(void (*lost_cb)(), void (*reset_cb)(unsigned int), unsigned int arg) {
+    m_lost_device_callback = lost_cb;
+    m_reset_device_callback = reset_cb;
+    m_reset_device_arg = arg;
 }
 
 const EmDrawContext* EmDraw::GetContext(unsigned int index) const {
     EmDrawContextArray* contexts = contextArray();
     if (index < contexts->m_count) return &contexts->m_data[index];
     return contexts->m_data;
+}
+
+const EmShaderContext* EmDraw::GetShaderContext(unsigned int index) const {
+    return &GetContext(index)->m_shader_context;
 }
 
 const EmGeDeviceContext* EmDraw::GetGeDeviceContext(unsigned int index) const {

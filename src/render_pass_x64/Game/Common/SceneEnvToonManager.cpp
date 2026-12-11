@@ -1,5 +1,11 @@
 #include "Game/Common/SceneEnvToonManager.h"
 
+extern template std::unordered_map<int, XG::Eva::EmTextureContainer*>::unordered_map(
+    const std::unordered_map<int, XG::Eva::EmTextureContainer*>&);
+extern template std::unordered_map<int, XG::Eva::EmTextureContainer*>&
+std::unordered_map<int, XG::Eva::EmTextureContainer*>::operator=(
+    const std::unordered_map<int, XG::Eva::EmTextureContainer*>&);
+
 namespace XG {
 namespace Game {
 namespace Common {

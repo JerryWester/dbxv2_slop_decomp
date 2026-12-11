@@ -1,7 +1,11 @@
 #include "Afx/IFramework.h"
+#include "XG/Heap.h"
 
 namespace XG {
 namespace Afx {
+
+IFramework::IFramework() {}
+IFramework::~IFramework() {}
 
 // GUESS: states 4 and up are shutdown; 5 ends the loop.
 void IFramework::Run() {

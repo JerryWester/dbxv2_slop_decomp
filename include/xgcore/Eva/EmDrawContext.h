@@ -407,9 +407,12 @@ public:
     virtual ~EmDraw();
 
     static EmDraw* GetInstance();
+    static EmDraw* Instantiate(const char* file, int line, const char* name);
 
     void Initialize(const EmDrawDesc& desc);
     void Finalize();
+    int IsInitialized() const;
+    unsigned int IsOptimizeMatrixPalette() const;
     void CleanupResources();
     void ResetDevice();
     void LostDevice();
@@ -417,14 +420,18 @@ public:
     void GetResourceInfo(EmDrawResInfo& info) const;
     EmDrawContext* GetContext(unsigned int index);
     unsigned int GetContextNum() const;
+    void SetD3DDevice(ID3D11Device* device, ID3D11DeviceContext* device_context);
     void SetFullScreenSize(unsigned int width, unsigned int height);
+    void SetDeviceEventProc(void (*lost_cb)(), void (*reset_cb)(unsigned int), unsigned int arg);
     const EmDrawContext* GetContext(unsigned int index) const;
+    const EmShaderContext* GetShaderContext(unsigned int index) const;
     const EmGeDeviceContext* GetGeDeviceContext(unsigned int index) const;
     void GetFullScreenSize(unsigned int& width, unsigned int& height) const;
 
     EmDrawContextArray* contextArray() const { return reinterpret_cast<EmDrawContextArray*>(m_contexts); }
 
-    unsigned char m_unk08[0x10];
+    ID3D11Device* m_device;                           // 0x08
+    ID3D11DeviceContext* m_device_context;            // 0x10
     EmDrawContext** m_contexts;  // 0x18  really an EmDrawContextArray*: [0] is the first context
     unsigned int m_width;        // 0x20  full screen size
     unsigned int m_height;       // 0x24
