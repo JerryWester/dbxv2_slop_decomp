@@ -47,8 +47,10 @@ struct OggyUiPrefix {
         std::uintptr_t (*lookup)(OggyUiPrefix* self, const char* name);
         void (*invoke)(OggyUiPrefix* self, const char* method, void* result,
                        int count, const OggyUiValuePrefix* arguments);
-        void (*set_member)(OggyUiPrefix* self, std::uintptr_t member,
-                           void* result, int count, const void* arguments);
+        // Nonzero on success: StoreTitle::IsEnded (0x1405f21a0) tests it
+        // before reading the result value.
+        int (*set_member)(OggyUiPrefix* self, std::uintptr_t member,
+                          void* result, int count, const void* arguments);
     };
     const Interface* interface;
     void Advance() { interface->advance(this); }

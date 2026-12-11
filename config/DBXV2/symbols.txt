@@ -20604,6 +20604,7 @@
 0x1404627c0 0xaf sub_1404627c0 kind=func
 0x140462870 0x34 sub_140462870 kind=func
 0x1404628b0 0x93 sub_1404628b0 kind=func
+0x140462950 0xc shared_vfunc_140462950 kind=leaf  # guess; ICF if (m_ui40) Menu::OggyBase::vf11 (StoreTitle slot 11, #706)
 0x140462960 0x92 sub_140462960 kind=func
 0x140462a00 0xd sub_140462a00 kind=leaf
 0x140462a10 0x10 sub_140462a10 kind=leaf
@@ -20616,6 +20617,7 @@
 0x140462bf0 0xd sub_140462bf0 kind=leaf
 0x140462c00 0x34 sub_140462c00 kind=func
 0x140462c40 0x34 sub_140462c40 kind=func
+0x140462c80 0xc shared_vfunc_140462C80 kind=leaf  # guess; ICF if (m_ui40) Menu::OggyBase::vf09 (StoreTitle slot 9, #706)
 0x140462c90 0x281 sub_140462c90 kind=func
 0x140462f20 0x65 sub_140462f20 kind=func
 0x140462f90 0x1b sub_140462f90 kind=func
@@ -27370,12 +27372,12 @@
 0x1405f1d80 0x91 XG::Game::Menu::Store::vf09 kind=func  # guess
 0x1405f1e20 0x56 sub_1405f1e20 kind=func
 0x1405f1e80 0xcb sub_1405f1e80 kind=func
-0x1405f1f50 0xe3 XG::Game::Menu::StoreTitle::StoreTitle_ctor_or_dtor_1 kind=func  # guess
+0x1405f1f50 0xe3 ??0StoreTitle@Menu@Game@XG@@QEAA@H@Z kind=func  # StoreTitle (GUESS name); #706
 0x1405f2040 0x4f ??_GStoreTitle@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1405f2090 0xb3 sub_1405f2090 kind=func
-0x1405f2150 0x45 sub_1405f2150 kind=func
-0x1405f21a0 0xb6 sub_1405f21a0 kind=func
-0x1405f2260 0xee sub_1405f2260 kind=func
+0x1405f2090 0xb3 ?Open@StoreTitle@Menu@Game@XG@@QEAAXXZ kind=func  # StoreTitle (GUESS name); #706
+0x1405f2150 0x45 ?Close@StoreTitle@Menu@Game@XG@@QEAAXXZ kind=func  # StoreTitle (GUESS name); #706
+0x1405f21a0 0xb6 ?IsEnded@StoreTitle@Menu@Game@XG@@QEAAHXZ kind=func  # StoreTitle (GUESS name); #706
+0x1405f2260 0xee ?Start@StoreTitle@Menu@Game@XG@@QEAAXXZ kind=func  # StoreTitle (GUESS name); #706
 0x1405f2350 0x8d sub_1405f2350 kind=func
 0x1405f23dd 0xae frag_1405f23dd kind=frag
 0x1405f248b 0x74 frag_1405f248b kind=frag

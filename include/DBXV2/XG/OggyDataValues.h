@@ -10,6 +10,12 @@ public:
     virtual ~OggyDataValues();
     void SetInt(int index, int value);
     void SetWideString(int index, const wchar_t* value);
+    // GUESS: names (StoreTitle, #706). sub_140797a30 stores the value as a
+    // number (type 4, converted to double); sub_140797b80 copies a 32-byte UI
+    // value of type 3 or 4; sub_140797770 tests the number at +0x10.
+    void SetInt64(int index, long long value);
+    void SetValue(int index, const void* value);
+    int IsNonzero(int index) const;
     int GetCount() const;
     const void* GetData() const;
 private:
