@@ -31,12 +31,23 @@ struct QueuePrefix {
     }
 };
 
+// The out-of-line RegisterJob<T> instantiations (e.g. LightContainer
+// 0x1409569e0) copy the 16-byte callback into an aligned compiler temporary
+// before operator new, the by-value argument copy of an inlined call. The
+// same worker is inlined after a queue lookup in the 0xe6 wrappers
+// (e.g. 0x1402b0130). GUESS: worker name; only its by-value boundary is
+// evidenced.
 template <class T>
-HandlePrefix* Helper::RegisterJob(QueuePrefix* queue, T* receiver, void (T::*callback)(HandlePrefix*), void* owner) {
+inline HandlePrefix* Helper::RegisterJobImpl(QueuePrefix* queue, T* receiver, void (T::*callback)(HandlePrefix*), void* owner) {
     HandlePrefix* job = queue->Submit(XG_NEW Functor<T>(receiver, callback), owner);
     if (job) {
         m_jobs.push_back(job);
     }
     return job;
+}
+
+template <class T>
+HandlePrefix* Helper::RegisterJob(QueuePrefix* queue, T* receiver, void (T::*callback)(HandlePrefix*), void* owner) {
+    return RegisterJobImpl(queue, receiver, callback, owner);
 }
 }}

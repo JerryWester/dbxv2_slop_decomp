@@ -32,6 +32,8 @@ public:
     void Clear();
     template <class T>
     HandlePrefix* RegisterJob(QueuePrefix* queue, T* receiver, void (T::*callback)(HandlePrefix*), void* owner);
+    template <class T>
+    inline HandlePrefix* RegisterJobImpl(QueuePrefix* queue, T* receiver, void (T::*callback)(HandlePrefix*), void* owner);
     void SetActive(int active) {
         if (m_state != active) {
             m_state = active;

@@ -45,9 +45,15 @@ public:
     template <class T>
     Job::HandlePrefix* AddJob(Job::QueuePrefix* queue, T* owner,
                               void (T::*callback)(Job::HandlePrefix*), void* arg);
+    template <class T>
+    inline Job::HandlePrefix* AddJobImpl(Job::QueuePrefix* queue, T* owner,
+                                         void (T::*callback)(Job::HandlePrefix*), void* arg);
 
 protected:
-    std::list<void*> m_list;  // +0x00 (0x10B; _Buynode0 sub_140047200, ~list sub_140046b10)
+    // +0x00 (0x10B; _Buynode0 sub_140047200, ~list sub_140046b10). Job handles:
+    // AddJob<T> passes the job by address straight to push_back (no void*
+    // conversion temp), and Clear sub_140153b80 is also Job::Helper::Clear.
+    std::list<Job::HandlePrefix*> m_list;
     int m_flag;              // +0x10
     int m_pad14;             // +0x14
 };

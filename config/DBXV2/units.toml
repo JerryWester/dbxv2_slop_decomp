@@ -101,6 +101,7 @@ functions = [
 
 [[unit]]
 name = "Game/Vfx/LightContainer"
+complete = true
 functions = [
   "0x1409569e0", "0x140956ac0", "0x140956d40", "0x140956dd0", "0x140956ef0",
   "0x1409570e0", "0x140957170", "0x140957200", "0x140957300", "0x1409573b0",
@@ -129,6 +130,7 @@ functions = [
 
 [[unit]]
 name = "Game/Vfx/Particle"
+complete = true
 functions = [
   "0x14095d540", "0x14095d620", "0x14095d660", "0x14095d6b0", "0x14095d740",
   "0x14095d780", "0x14095d7c0", "0x14095d7f0", "0x14095d940", "0x14095d9f0",
@@ -498,7 +500,7 @@ functions = ["0x14057d910", "0x14057da40", "0x14057dbe0", "0x14057dc20", "0x1405
 
 [[unit]]
 name = "Game/Event/TtlRoomControl"
-complete = false
+complete = true
 functions = ["0x1408d8c10", "0x1408d8d00", "0x1408d9310", "0x1408d9580", "0x1408d95d0"]
 
 [[unit]]
@@ -602,7 +604,7 @@ functions = ["0x140667d80", "0x140668000", "0x1406683b0"]
 
 [[unit]]
 name = "Game/Menu/RoomControl"
-complete = false
+complete = true
 functions = ["0x1405cf770", "0x1405cf860", "0x1405cffa0", "0x1405d0270", "0x1405d02c0"]
 
 [[unit]]
