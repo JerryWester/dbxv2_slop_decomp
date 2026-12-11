@@ -2253,6 +2253,22 @@ discoveries = ["Claim #327 recovered the full 11-function TU of XG::Game::System
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Vfx/ColorFade"
+band = 3
+reason = "Claim #656: recovered full XG::Game::Vfx::ColorFade TU (0x140954750..0x140954ccc, 18 functions including 8 previously unlisted Effect/ColorFade leaf virtuals). 16/18 exact; only Update (0x15f vs 0x15d, 1 extra mov edx,eax in retail) and RegisterJob<ColorFade> (0xd7 vs 0xd9, 2B PMF regalloc) differ."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x140954750", "0x140954830", "0x140954870", "0x1409548c0", "0x140954930", "0x140954950", "0x140954990", "0x1409549a0", "0x1409549d0", "0x1409549f0", "0x140954a20", "0x140954a30", "0x140954a40", "0x140954a60", "0x140954a80", "0x140954a90", "0x140954b20", "0x140954c80"]
+scope_notes = "All 18 functions of Game/Vfx/ColorFade (zero gaps): Job::Helper::RegisterJob<ColorFade>, ColorFade ctor/dtor/Create/Release/vf00/vf02/IsActive/vf20/Update/vf25/JobUpdate, plus 6 inline Effect virtual COMDATs (vf11, vf14, vf15, vf17, vf18, vf19). RTTI confirmed EffectBase (IEffect) inherits nonpolymorphic XG::Job::Helper at +0x08 (giving 16-byte MI PMFs)."
+class_recovery = "reviewed"
+recovery_notes = "16/18 exact (17/17 relocations audited 1-to-1). Update (0x140954b20, 0x15f vs 0x15d) is source-exact and differs only by 1 redundant mov edx,eax in retail vs fused movzx eax,dx; RegisterJob<ColorFade> (0x140954750, 0xd7 vs 0xd9) has the same 2-byte PMF regalloc diff as LightContainer/MassiveParticlesContainer."
+behavior = "VFX ColorFade effect wrapper driving XG::Eva::ColorFadeEffect via IEmColorFadeEngine and a Job::Helper update/draw callback."
+elapsed_hours = 0.08
+iterations = 4
+discoveries = ["RTTI for ColorFade confirms EffectBase (IEffect) inherits nonpolymorphic XG::Job::Helper at +0x08, matching IContainer.", "EffectBase::vf20 returns void (Light::vf20 remains 100% exact as void tail-calling IsActive).", "6 Effect leaf virtuals (vf11/vf12 returning EffectSfix32(-1), vf14, vf15, vf17, vf18, vf19) are inline on Effect and emit as COMDATs in ColorFade.obj."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Vfx/Light"
 band = 3
 reason = "Issue #550: recovered all 10 functions of XG::Game::Vfx::Light (0x140956430..0x1409569d6). 8/10 match 100% exact under standard DBXV2 flags (/fp:precise), and DebugDraw (0x140956620, 0x13aB) matches 100% exact under /fp:fast (proving DBXV2 uses /fp:fast like xgcore/render_pass_x64)."

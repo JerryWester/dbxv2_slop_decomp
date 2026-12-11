@@ -127,10 +127,10 @@ void Light::vf21(const Eva::EmMatrix& matrix, int) {
     }
 }
 
-int Light::vf20(void* a, void* b) {
-    m_children.Clear();
+void Light::vf20(void* a, void* b) {
+    Clear();
     Effect::vf20(a, b);
-    return IsActive();
+    IsActive();
 }
 
 static inline int isBattleFreeze() {

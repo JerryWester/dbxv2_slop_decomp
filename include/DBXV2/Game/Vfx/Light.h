@@ -1,5 +1,6 @@
 #pragma once
 #include "Eva/EmMath.h"
+#include "Job/Helper.h"
 
 namespace XG {
 namespace Eva {
@@ -61,9 +62,9 @@ struct alignas(16) LightDesc {
     Eva::EmMotion* m_motion;        // 0x80
 };
 
-// Non-16-byte-aligned base holding vptr (+0x00) and child list (+0x08..+0x20)
-// so derived Effect starts its 16-byte-aligned EmMatrix right at +0x20.
-class EffectBase {
+// Non-16-byte-aligned base (IEffect) inheriting nonpolymorphic Job::Helper at
+// +0x08 so derived Effect starts its 16-byte-aligned EmMatrix right at +0x20.
+class EffectBase : public Job::Helper {
 public:
     virtual void vf00();
     virtual void Update();                                               // [1] +0x08
@@ -76,16 +77,16 @@ public:
     virtual void vf08(int value);                                        // [8] +0x40
     virtual void vf09(int a, unsigned short b, int c);                   // [9] +0x48
     virtual void vf10();                                                 // [10] +0x50
-    virtual void vf11();                                                 // [11] +0x58
-    virtual void vf12();                                                 // [12] +0x60
+    virtual EffectSfix32 vf11();                                         // [11] +0x58
+    virtual EffectSfix32 vf12();                                         // [12] +0x60
     virtual int IsActive() const;                                        // [13] +0x68
     virtual int vf14();                                                  // [14] +0x70
-    virtual void vf15();                                                 // [15] +0x78
+    virtual int vf15();                                                  // [15] +0x78
     virtual ~EffectBase();                                               // [16] +0x80
     virtual void vf17(int value);                                        // [17] +0x88
-    virtual void vf18(int a, int b);                                     // [18] +0x90
-    virtual void vf19();                                                 // [19] +0x98
-    virtual int vf20(void* a, void* b);                                  // [20] +0xa0
+    virtual void vf18(unsigned int mask, int enable);                    // [18] +0x90
+    virtual int vf19(unsigned int mask);                                 // [19] +0x98
+    virtual void vf20(void* a, void* b);                                 // [20] +0xa0
     virtual void vf21(const Eva::EmMatrix& matrix, int flag);            // [21] +0xa8
     virtual void vf22();                                                 // [22] +0xb0
     virtual void* vf23();                                                // [23] +0xb8
@@ -94,8 +95,6 @@ public:
     virtual void vf26();                                                 // [26] +0xd0
     virtual void vf27();                                                 // [27] +0xd8
     virtual void SetMotion(unsigned int id, const EffectSfix32& frame);  // [28] +0xe0
-
-    EffectChildList m_children;  // 0x008..0x020
 };
 
 // Base class for VFX instances (0x190 bytes, 16-byte aligned via EmVector/EmMatrix).
@@ -103,6 +102,25 @@ class Effect : public EffectBase {
 public:
     Effect();
     virtual ~Effect();
+
+    EffectSfix32 vf11() override { return EffectSfix32(-1); }
+    EffectSfix32 vf12() override { return EffectSfix32(-1); }
+    int vf14() override { return (m_flags150 >> 3) & 1; }
+    int vf15() override {
+        if (m_unk170 != 0) {
+            return 0;
+        }
+        return (m_flags150 & 2) == 0;
+    }
+    void vf17(int value) override { m_unk170 = value; }
+    void vf18(unsigned int mask, int enable) override {
+        if (enable != 0) {
+            m_flags174 |= mask;
+        } else {
+            m_flags174 &= ~mask;
+        }
+    }
+    int vf19(unsigned int mask) override { return (m_flags174 & mask) != 0; }
 
     void InitFromDesc(const LightDesc* desc);  // sub_140961b70
     EffectSfix32 GetLoopEnd() const;           // sub_140961e60
@@ -113,21 +131,26 @@ public:
     void Destroy() {
         Cleanup();
         Release();
-        m_children.Clear();
+        Clear();
     }
 
     Eva::EmMatrix m_matrix;              // 0x020
     void* m_owner;                       // 0x060
     int m_speed;                         // 0x068
     unsigned int m_flags;                // 0x06c
-    unsigned char m_pad70[0x10];         // 0x070
+    Job::QueuePrefix* m_queue;           // 0x070
+    void* m_unk78;                       // 0x078
     EffectUpdateCallback* m_callback;    // 0x080
     int m_id88;                          // 0x088
     unsigned char m_pad8c[0x24];         // 0x08c..0x0b0
     Eva::EmVector m_vecB0;               // 0x0b0
     unsigned char m_padC0[0x80];         // 0x0c0..0x140
     Eva::EmVector m_vec140;              // 0x140
-    unsigned char m_pad150[0x40];        // 0x150..0x190
+    unsigned short m_flags150;           // 0x150
+    unsigned char m_pad152[0x1e];        // 0x152..0x170
+    int m_unk170;                        // 0x170
+    unsigned int m_flags174;             // 0x174
+    unsigned char m_pad178[0x18];        // 0x178..0x190
 };
 
 class Light : public Effect {
@@ -137,7 +160,7 @@ public:
     virtual void DebugDraw(Eva::EmDrawContext* context);
     virtual int IsActive() const;
     virtual ~Light();
-    virtual int vf20(void* a, void* b);
+    virtual void vf20(void* a, void* b);
     virtual void vf21(const Eva::EmMatrix& matrix, int flag);
     virtual void Release();
     virtual void SetMotion(unsigned int id, const EffectSfix32& frame);

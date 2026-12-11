@@ -3,8 +3,18 @@
 
 namespace XG {
 namespace Eva {
+class EmDrawContext;
 class EmMaterialContainer;
-class ColorFadeEffect;
+class ColorFadeEffect {
+public:
+    virtual void Update() = 0;
+    virtual void Draw(EmDrawContext* context) = 0;
+    virtual void Stop() = 0;
+    virtual void SetDelta(float delta) = 0;
+    virtual void vf04() = 0;
+    virtual void vf05() = 0;
+    virtual int IsFinished() const = 0;
+};
 struct ColorFadeEffectDescription;
 struct ColorFadeTarget;
 
