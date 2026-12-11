@@ -4551,6 +4551,23 @@ deferred_reason = "??_GCPacketGbbSelectableSkillChange and ??_GCPacketGbbSelecta
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/NeGbbSelectableSkillSync"
+band = 2
+reason = "Issue #777: class expansion of the generated deleting-destructor-only groups NeGbbSelectableSkillSync / Singleton<NeGbbSelectableSkillSync> / CPacketGbbSelectableSkillSync (DBXV2 non-generated prospective/extension queues exhausted; next Gbb network event after NeGbbSelectableSkillChange #774). 8/10 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Vtable dat_140f8f8d8: NeGbbSelectableSkillSync : INetworkBroadcast : INetworkEvent plus Singleton<NeGbbSelectableSkillSync> at +0x40 (dat_140f8f950 in the constructor, dat_140f8f8c8 in the destructors; instance dat_141581200). Own slots: ??_G 0x140217200, vf06 0x140217280, GetPacketType 0x140217270 (returns 0x6c; missing from symbols.txt, added). Slot 1 ICF shared_vfunc_1401DAE10, slot 4 ICF empty 0x14001f580 and slot 9 ICF ret_1_14001FA10 stay unassigned. Members 0x140217140..0x140217522: constructor, Singleton ??_G 0x1402171c0, ??_G, GetPacketType, vf06, Request 0x1402172e0, and CPacketGbbSelectableSkillSync : NetPacketBase (vtable dat_140f8f9b0): payload constructor 0x140217410 (size 0x20), destructor 0x140217440, ??_G 0x140217450 and Create 0x1402174a0. Payload: NetPacketHead (type 0x6c) + six int skill ids (0x18 bytes, -1 empty), preset by an inline constructor. 0x140217530 starts NeGbbStats."
+scope_functions = ["0x140217140", "0x1402171c0", "0x140217200", "0x140217270", "0x140217280", "0x1402172e0", "0x140217410", "0x140217440", "0x140217450", "0x1402174a0"]
+class_recovery = "partial"
+recovery_notes = "8/10 listed functions exact (507/871 bytes). Relocations checked one-to-one (Request has the same targets at offsets shifted by one byte): INetworkEvent constructor sub_1401fd170, empty vf01 0x14001f580, the event/singleton/packet vtables in scope_notes, instance dat_141581200, Monitor/HeapFree/operator new imports, SetReceivedSequence sub_1401fd1d0, NextSequence sub_1401fd1e0, security cookie dat_1414c68f8 and check sub_140ab5d00, the all-0xff constant dat_140f66810, the battle system dat_1415681c0 (sub_140155f70, skill handler +0xd5e0 with sub_1401a3020), the network manager dat_14157f0b0 (IsConnected sub_1401fda40, +0x50 session, GetPlayerCount sub_1401fd890, SendTo sub_1401fdf00 with flag 1) and NetPacketBase sub_1401ff500/sub_1401ff520. Partials: Request (86.1%, see deferred_reason) and ??_GCPacketGbbSelectableSkillSync (30%, destructor inlining trade-off of #754). Skill-set element meaning and battle-system types are GUESS-named."
+behavior = "Gbb selectable-skill set sync. Request(skills), while connected and in the Gbb mode (sub_140155f70), builds a type 0x6c payload (preset empty set, session byte, next sequence, then the six skill ids copied from the argument) and sends one CPacketGbbSelectableSkillSync to every other session slot below GetPlayerCount(). On receive (vf06) it records the sequence and passes the payload to the battle system's skill handler at +0xd5e0 (sub_1401a3020)."
+elapsed_hours = 0.4
+iterations = 5
+discoveries = ["Claim #777: the payload preset stores the head (type word, then byte 3 and the zero sequence merged into a dword at +3 plus a byte at +7) before the 0xff skill set (xmm constant + qword); NeGbbItemLayoutSync's out-of-line payload constructor shows the same head store pattern, so both probably share a head-preset idiom.", "Claim #777: tried a -1 loop in the payload constructor body (sequence merged into the skill-set xmm store, 37%), memset in the body (head order kept but three qword stores and no byte-3 merge, 55%), assigning a constructed temporary (extra stack copy, 32%) and a skill-set default constructor (skill set stored before the head, 86%, kept)."]
+deferred_reason = "Request (86.1%): the payload preset order and store merging differ (see discoveries). Next step: identify the head-preset idiom shared with NeGbbItemLayoutSync's payload constructor 0x140214f30 (likely a helper or constructor on a head type that writes type, byte 1, byte 3 and the sequence but not the session). ??_GCPacketGbbSelectableSkillSync shares the CPacket destructor trade-off of #754."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/NeQuestCast"
 band = 4
 reason = "Issue #438: DBXV2 prospective exploration rank 1216 (band 4, effort 23.55, low confidence; skipping Game/Menu/*, TtlBtlHudResult, TtlLoadVsCore, and Game/Common/OggyBase pending #423). Both functions (~NeQuestCast 1286B, ??_GNeQuestCast 60B; 1346/1346 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."

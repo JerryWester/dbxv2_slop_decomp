@@ -646,6 +646,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/NeGbbSelectableSkillSync"
+complete = false
+functions = [
+  "0x140217140", "0x1402171c0", "0x140217200", "0x140217270",
+  "0x140217280", "0x1402172e0", "0x140217410", "0x140217440",
+  "0x140217450", "0x1402174a0",
+]
+
+[[unit]]
 name = "Game/Battle/NeQuestCast"
 complete = false
 functions = ["0x140208de0", "0x140209410", "0x1402099c0", "0x14020a810", "0x14020ac70"]
