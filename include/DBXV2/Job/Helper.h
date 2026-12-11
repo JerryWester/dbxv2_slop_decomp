@@ -23,7 +23,9 @@ struct HandlePrefix {
 // SDK list plus a 32-bit state initialized to one; wider API remains external.
 class Helper {
 public:
-    Helper();
+    // No out-of-line constructor exists in the binary; derived constructors
+    // (PhotoArtEvent 0x14018be20) inline the list construction and state store.
+    Helper() : m_state(1) {}
     ~Helper();
 protected:
     std::list<HandlePrefix*> m_jobs;
