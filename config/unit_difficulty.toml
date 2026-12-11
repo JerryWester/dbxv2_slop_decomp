@@ -726,6 +726,22 @@ discoveries = ["Existing constructor and SetName bodies moved unchanged in behav
 
 [[unit]]
 module = "render_pass_x64"
+name = "RenderPass/RenderLod"
+band = 1
+reason = "#584: necessary unranked untouched free-function query scope; class inference does not group these five named exports. Untouched ready=0, prospective1149 generated-only groups; ordinary ready leaders are previously attempted residuals. Total97 bytes, largest51; initial band1, low confidence, implementation1.40 + setup8 before scope review."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#584 reviewed all five function bodies. GetLodViewportEnable returns0 below unsigned screen height720, otherwise raw int dat_1816e5ff4 after EmDraw full-screen query. Scale getter snapshots floats dat_181663310/314 before writing both reference outputs; preserve output/global alias behavior. Remaining getters return raw int texture flag1816e5ff8, unsigned LOD level1816e5cb8 and raw int low-resolution flag1816e5cbc. No boolean normalization, bounds/ownership logic or setting mutation inferred. All named import/data relocation identities must match, not only instructions."
+scope_functions = ["0x180075720", "0x180075760", "0x180075780", "0x180075820", "0x180075830"]
+class_recovery = "partial"
+recovery_notes = "#584: five listed read-only query functions exact,97 bytes. This is a small free-function API contribution, not a recovered rendering subsystem; setting producers/reset lifetime and full LOD policy remain outside this scope. Shared EmDraw types reused and only query declarations added."
+behavior = "Gate viewport LOD enable at full-screen height720, snapshot the viewport scale pair, and expose stored viewport-texture enable, render LOD level and low-resolution enable values."
+elapsed_hours = 0.3566
+iterations = 2
+discoveries = ["#584 attempt1: four getters exact46 bytes; enable query53 vs51 bytes because negative early return loads the flag then conditionally selects zero. Output scale values explicitly snapshotted before stores, matching original alias/order behavior.", "#584 attempt2: default-zero result followed by positive height>=720 assignment reproduces original xor/cmov-from-memory; all5/5 exact97 bytes. No constraints, flag changes, opaque layouts or fake ABI attributes introduced.", "Full Ninja passes; all3590 saved earlier instruction/relocation matches preserved. All8 import/data relocation names, offsets, types and addends identical for the five new functions. Added5 functions/97 bytes; producers/reset lifetime not changed. Elapsed includes shared-header rebuild waiting, not active labor.", "Final integration onto43fd79a includes upstream TLS SECREL extraction correction#579 (+3 DBXV2 matches) and timer cue helper#585 (+1), counted separately from our5 queries/97 bytes. Re-extracted all targets and repeated full Ninja, unit relocation audit and all3590 old instruction/relocation comparisons with zero regressions. Elapsed is claim-to-final integrated verification including rebuild waiting, not active labor; two source experiments remain the iteration count."]
+
+[[unit]]
+module = "render_pass_x64"
 name = "RenderPass/ScreenSize"
 band = 3
 reason = "#578: necessary unranked free-function utility exploration after untouched ready queue exhausted; prospective untouched class candidates are generated-only. Three adjacent exported screen-sizing helpers (464 bytes), implementation 4.78 + setup 8 points before scope review; initial low confidence. Shared provider used by #576 MainFrameCapture, PortraitManager and SceneSSPLManager."

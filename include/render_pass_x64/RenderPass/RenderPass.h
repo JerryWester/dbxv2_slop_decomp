@@ -305,6 +305,11 @@ void AddSampler(const SamplerDesc& desc);
 // Index of a render pass technique (see GetTechIndex). Values are not named yet.
 enum RenderTechniqueId { };
 
+RENDERPASS_API int GetLodViewportEnable();
+RENDERPASS_API void GetLodViewportScale(float& x, float& y);
+RENDERPASS_API int GetLodViewportTextureEnable();
+RENDERPASS_API unsigned int GetRenderLodLevel();
+RENDERPASS_API int GetRenderLodLowRezEnable();
 RENDERPASS_API int GetTechIndex(RenderTechniqueId id);
 RENDERPASS_API State* GetTaskState(int index);
 RENDERPASS_API State* GetNextTaskState();
