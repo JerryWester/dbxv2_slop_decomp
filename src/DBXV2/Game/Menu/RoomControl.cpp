@@ -35,9 +35,7 @@ RoomControl::RoomControl() {
     m_obj788 = nullptr;
     m_slots.Reset();
     m_unk930 = 0;
-    m_unk938[0] = nullptr;
-    m_unk938[1] = nullptr;
-    m_unk938[2] = nullptr;
+    std::memset(m_unk938, 0, sizeof(m_unk938));
     m_unk950 = nullptr;
     m_obj958 = nullptr;
     m_unk9b8 = nullptr;
@@ -59,7 +57,7 @@ RoomControl::RoomControl() {
     m_unk_a40 = -1;
     m_unk_a4c = 0;
     m_unk_a50 = 1;
-    for (int i = 0; i < 4; ++i) m_unk_a54[i] = 0;
+    std::memset(m_unk_a54, 0, sizeof(m_unk_a54));
 
     if (g_141568310->GetSession()->GetMode() == 0x1c && g_141568310->GetSession()->TestFlag(2)) {
         SetState(&RoomControl::StateHost);
