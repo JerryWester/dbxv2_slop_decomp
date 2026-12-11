@@ -457,7 +457,7 @@ void sub_1402de370(FileRequest* request, const char* path, unsigned int flags,
     }
     request->unknown110 = flags;
     request->priority = priority;
-    request->unknown130 = argument;
+    request->unknown130 = reinterpret_cast<FileRequest::CompletionCallback>(argument);
     request->unknown138 = callback;
     request->unknown124 = 1;
 }
@@ -574,6 +574,46 @@ unsigned long long sub_1402de080(const FileRequest* request) {
     // Historical release producers still transport these opaque bits as void*.
     // FileSystem's arithmetic establishes a 64-bit stamp, not pointer ownership.
     return request->unknown150;
+}
+
+// Take one free request directly into the active E0 queue. The free list
+// must be nonempty; its former head already has a null previous link.
+void sub_1402ddcd0(FileRequestManager* manager, FileRequest** output) {
+    MonitorLock lock(manager->monitor140);
+    FileRequest* request = manager->list20.head;
+    manager->list20.head = request->next;
+    request->next = nullptr;
+    if (manager->list20.head)
+        manager->list20.head->previous = nullptr;
+    else
+        manager->list20.tail = nullptr;
+    --manager->list20.size;
+    if (manager->listE0.head)
+        manager->listE0.head->previous = request;
+    else
+        manager->listE0.tail = request;
+    request->next = manager->listE0.head;
+    manager->listE0.head = request;
+    ++manager->listE0.size;
+    *output = request;
+    request->active = 1;
+}
+
+// Worker-side lock; the caller performs the corresponding unlock.
+void sub_1402de570(FileRequestManager* manager) {
+    manager->monitor178.Lock();
+}
+
+// Notify before publishing data, then clear delegation/error/callback state.
+void sub_1402de660(FileRequest* request, const void* data, unsigned int size) {
+    if (request->unknown130)
+        request->unknown130(request, data, size, request->unknown138);
+    request->data = data;
+    request->delegate = nullptr;
+    request->result = 0;
+    request->unknown130 = nullptr;
+    request->unknown138 = nullptr;
+    request->size = size;
 }
 
 }  // namespace Common

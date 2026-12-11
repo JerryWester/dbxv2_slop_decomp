@@ -42,6 +42,9 @@ void sub_1402dd760(FileRequestManager* manager);
 void sub_1402ddc10(FileRequestManager* manager);
 std::list<FileRequest*>* sub_1402de050(FileRequestManager* manager);
 unsigned long long sub_1402de080(const FileRequest* request);
+void sub_1402ddcd0(FileRequestManager* manager, FileRequest** output);
+void sub_1402de570(FileRequestManager* manager);
+void sub_1402de660(FileRequest* request, const void* data, unsigned int size);
 
 }  // namespace Common
 }  // namespace Game

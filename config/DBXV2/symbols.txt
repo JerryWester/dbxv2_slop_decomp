@@ -14624,7 +14624,7 @@
 0x1402dda20 0xff ?sub_1402dda20@Common@Game@XG@@YAXPEAVFileRequestManager@123@IPEAPEAVFileRequest@123@@Z kind=func
 0x1402ddb20 0xeb sub_1402ddb20 kind=func
 0x1402ddc10 0xb9 ?sub_1402ddc10@Common@Game@XG@@YAXPEAVFileRequestManager@123@@Z kind=func
-0x1402ddcd0 0xbf sub_1402ddcd0 kind=func
+0x1402ddcd0 0xbf ?sub_1402ddcd0@Common@Game@XG@@YAXPEAVFileRequestManager@123@PEAPEAVFileRequest@123@@Z kind=func
 0x1402ddd90 0xeb sub_1402ddd90 kind=func
 0x1402dde80 0x16a ?Cleanup@FileRequestManager@Common@Game@XG@@QEAAXXZ kind=func
 0x1402ddff0 0x1e ?GetData@FileRequest@Common@Game@XG@@UEBAPEBXXZ kind=leaf  # inferred
@@ -14644,11 +14644,11 @@
 0x1402de370 0xb4 ?sub_1402de370@Common@Game@XG@@YAXPEAVFileRequest@123@PEBDIIPEAX2@Z kind=func
 0x1402de430 0x92 ?MoveFrontTo@FileRequestList@Common@Game@XG@@QEAAXIPEAV1234@@Z kind=leaf  # inferred
 0x1402de4d0 0x92 ?MoveBackTo@FileRequestList@Common@Game@XG@@QEAAXIPEAV1234@@Z kind=leaf  # inferred
-0x1402de570 0xe sub_1402de570 kind=leaf
+0x1402de570 0xe ?sub_1402de570@Common@Game@XG@@YAXPEAVFileRequestManager@123@@Z kind=leaf
 0x1402de580 0xe sub_1402de580 kind=leaf
 0x1402de590 0x96 ?sub_1402de590@Common@Game@XG@@YAXPEAVFileRequestManager@123@IPEAPEAVFileRequest@123@@Z kind=func
 0x1402de630 0x21 sub_1402de630 kind=leaf
-0x1402de660 0x67 sub_1402de660 kind=func
+0x1402de660 0x67 ?sub_1402de660@Common@Game@XG@@YAXPEAVFileRequest@123@PEBXI@Z kind=func
 0x1402de6d0 0x97 ?sub_1402de6d0@Common@Game@XG@@YAXPEAVFileRequest@123@0@Z kind=func
 0x1402de770 0xe1 ?sub_1402de770@Common@Game@XG@@YAXPEAVFileRequestManager@123@IPEAPEAVFileRequest@123@@Z kind=func
 0x1402de860 0x13 ?sub_1402de860@Common@Game@XG@@YAXPEAVFileRequest@123@PEAX@Z kind=leaf

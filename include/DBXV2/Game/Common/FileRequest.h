@@ -12,6 +12,9 @@ void ReleaseRequestData(const void* data);
 // Class tag follows the original RTTI and the request-list declaration.
 class FileRequest : public IFileHandle {
 public:
+    // Observed completion receiver ABI; original typedef/name is unknown.
+    using CompletionCallback = void (*)(FileRequest*, const void*, unsigned int, void*);
+
     FileRequest();
     int IsLoading() const override;
     int IsReady() const override;
@@ -36,8 +39,8 @@ public:
     unsigned int size;
     unsigned int unknown124;  // Root reference count; transferred when delegating.
     FileRequest* delegate;
-    void* unknown130;  // Opaque request argument, stored by sub_1402de370.
-    void* unknown138;  // Opaque request callback/context argument.
+    CompletionCallback unknown130;  // Called before data publication by sub_1402de660.
+    void* unknown138;  // Completion callback context.
     int result;
     unsigned int active;
     unsigned int unknown148;  // Deferred-release publication flag.
