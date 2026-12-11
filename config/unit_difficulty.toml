@@ -4833,6 +4833,22 @@ discoveries = ["Selected untouched exploration1165/band3/effort14.95/low after #
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/CmnMenuFade"
+band = 1
+reason = "Issue #700: class expansion of the generated deleting-destructor-only group Game/Menu/CmnMenuFade (DBXV2 non-generated prospective/extension queues exhausted; earlier rejected only because vtable slots 11/17 were missing from symbols.txt). RTTI/vtable/ctor review found a 0x1f0-byte Menu::OggyBase subclass with 6 own functions; 6/6 (409/409 bytes) match exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: XG::Game::Menu::CmnMenuFade : Menu::OggyBase (-> Common::OggyBase, Job::Helper, OggyBaseLayoutFixer). Vtable dat_1410e0fb8 has 18 slots; own entries are [0] ??_G 0x140662fb0, [9] vf09 0x140663090 and [17] vf17 0x140663000 (added to symbols.txt, 0x1d bytes). Slot 11 is 0x140196d00, a 5-byte ICF tail call to Menu::OggyBase::vf11 (added as shared_vfunc_140196D00, left unassigned); the rest are inherited Menu/Common::OggyBase entries. Vtable xrefs: constructor 0x140662f10 and ??_G only. Owners MenuOption::vf18, LoadBGCustom::vf03, sub_140630af0 and sub_14089c2d0 allocate 0x1f0 bytes and call CmnMenuFade(); Hide 0x140663020 and Start 0x140663050 are called from LoadBGCustom::vf05/vf06 and several menu owners. 0x1406630e0 and 0x140663110 belong to another Common::OggyBase-derived class and are excluded. Layout: Menu::OggyBase to +0x1d8, 8 opaque bytes, m_state1e0, 12 unaccessed bytes; sizeof 0x1f0. Data: dat_1414bfab0/b8 (BGFADE.iggy/.iggytex)."
+scope_functions = ["0x140662f10", "0x140662fb0", "0x140663000", "0x140663020", "0x140663050", "0x140663090"]
+class_recovery = "reviewed"
+recovery_notes = "6/6 listed functions exact. Every relocation was checked one-to-one: vtable dat_1410e0fb8 = ??_7CmnMenuFade, Menu::OggyBase ctor/dtor/vf05/vf07/vf08/vf09, __imp_?HeapFree, dat_1414bfab0 and dat_1414bfab8 (array element +8 addend), sub_1402c8040, sub_1402c83e0, sub_1402c82a0 and sub_14066d830. Layout, virtual interface, ownership (no owned members beyond the base) and the remaining adjacent methods were reviewed. The bytes at +0x1d8 and +0x1e4..0x1ef are not accessed by this class and stay opaque. MenuOption.h keeps its own placeholder view of the class (MenuOptionChild), as with TitleCmn."
+behavior = "Menu background fade overlay (BGFADE.iggy). The constructor builds a Menu::OggyBase(2, 2), requests the iggy pair and starts the movie. vf09 opens the movie (vf08(1, -1, -1)) once loading finishes and records state 1. Start writes UI slot 0 = 0, records state 2 and disables input mask 1; the movie's completion event (vf17, number 0) re-enables it. Hide writes UI slot 1 = 0 and records state 3."
+elapsed_hours = 0.12
+iterations = 2
+discoveries = ["Claim #700: the two file requests in the constructor are separate element loads in retail (dat_1414bfab0 / +8), so a source loop does not match at /Ob1; two explicit calls do. ??_G stores the own vtable before ~Menu::OggyBase, which needs a user-declared (empty) destructor; the implicit one omits the store.", "Slot 11 must be overridden with a plain Menu::OggyBase::vf11 forward, which the linker folded into the shared tail-call thunk 0x140196d00."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/CmnSetting"
 band = 2
 reason = "Issue #688: class expansion of the generated deleting-destructor-only group Game/Menu/CmnSetting (prospective exploration rank 489, band 2; DBXV2 non-generated prospective/extension queues exhausted). RTTI/vtable/ctor/xref review found a 0x210-byte Menu::OggyBaseSe subclass with 11 functions; 10/11 exact, UpdateRow differs only in register coloring."

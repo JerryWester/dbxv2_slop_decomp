@@ -7382,6 +7382,7 @@
 0x1401969d0 0x17e sub_1401969d0 kind=func
 0x140196b50 0x159 XG::Game::Battle::GBBItemHud::vf00 kind=func  # guess
 0x140196cb0 0x46 ??_GGBBItemVfxOwner@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
+0x140196d00 0x5 shared_vfunc_140196D00 kind=leaf  # guess; ICF tail call to Menu::OggyBase::vf11 (CmnMenuFade slot 11, #700)
 0x140196d10 0x10a XG::Game::Battle::GBBItemHud::vf04 kind=func  # guess
 0x140196e40 0xbc XG::Game::Battle::GBBItemHud::vf03 kind=func  # guess
 0x140196f00 0x2f XG::Game::Battle::GBBItemHud::vf09 kind=func  # guess
@@ -29307,11 +29308,12 @@
 0x140662e80 0x27 sub_140662e80 kind=func
 0x140662eb0 0x43 sub_140662eb0 kind=func
 0x140662f00 0x7 sub_140662f00 kind=leaf
-0x140662f10 0x97 XG::Game::Menu::CmnMenuFade::CmnMenuFade_ctor_or_dtor_1 kind=func  # guess
+0x140662f10 0x97 ??0CmnMenuFade@Menu@Game@XG@@QEAA@XZ kind=func  # CmnMenuFade (GUESS name); #700
 0x140662fb0 0x46 ??_GCmnMenuFade@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x140663020 0x25 sub_140663020 kind=func
-0x140663050 0x31 sub_140663050 kind=func
-0x140663090 0x49 XG::Game::Menu::CmnMenuFade::vf09 kind=func  # guess
+0x140663000 0x1d ?vf17@CmnMenuFade@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=leaf  # CmnMenuFade (GUESS name); #700
+0x140663020 0x25 ?Hide@CmnMenuFade@Menu@Game@XG@@QEAAXXZ kind=func  # CmnMenuFade (GUESS name); #700
+0x140663050 0x31 ?Start@CmnMenuFade@Menu@Game@XG@@QEAAXXZ kind=func  # CmnMenuFade (GUESS name); #700
+0x140663090 0x49 ?vf09@CmnMenuFade@Menu@Game@XG@@UEAAXM@Z kind=func  # CmnMenuFade (GUESS name); #700
 0x1406630e0 0x28 sub_1406630e0 kind=func
 0x140663110 0x32 sub_140663110 kind=func
 0x140663150 0x165 sub_140663150 kind=func
