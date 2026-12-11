@@ -2385,6 +2385,22 @@ discoveries = ["Claim #328 matched 8/16 functions (437/1792 bytes) with 100% ide
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Vfx/Particle"
+band = 2
+reason = "Claim #667: recovered full XG::Game::Vfx::Particle TU (0x14095d540..0x14095dc60, 13 functions, zero gaps). 12/13 match 100.00% exact on attempt 1 (49/49 relocations audited 1-to-1, including Update 0x14eB, vf02 0x144B, DebugDraw 0xa3B, vf20 0x8dB, vf26 0x56B, JobUpdate 0x30B); only RegisterJob<Particle> (0xd7 vs 0xd9, 2B PMF regalloc) differs."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Full TU 0x14095d540..0x14095dc60 (13 functions, zero gaps). Layout is 0x1b0 bytes: Effect (0x190) + IEmParticleEngine* m_engine (+0x190) + ParticleObject* m_particle (+0x198) + EmMaterialContainer* m_material (+0x1a0) + EmTextureContainer* m_texture (+0x1a8)."
+scope_functions = ["0x14095d540", "0x14095d620", "0x14095d660", "0x14095d6b0", "0x14095d740", "0x14095d780", "0x14095d7c0", "0x14095d7f0", "0x14095d940", "0x14095d9f0", "0x14095da80", "0x14095dbd0", "0x14095dc30"]
+class_recovery = "reviewed"
+recovery_notes = "12/13 exact (49/49 relocations audited 1-to-1). Added xgcore Eva/IEmParticleEngine.h with ParticleObject and IEmParticleEngine slots observed from DBXV2 callers."
+behavior = "Vfx particle effect wrapper driving Eva::IEmParticleEngine: registers a double-rate-gated update job, updates particle delta/state, toggles particle visibility flag bit 0 in vf26, renders with LightingInterface::Apply(group=2), and forwards debug draw when vf19(4) is set."
+elapsed_hours = 0.12
+iterations = 1
+discoveries = ["Claim #667 matched 12/13 functions (including Update 0x14eB) 100.00% exact on attempt 1, pushing DBXV2 past 1,000 exact functions."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Vfx/Trace"
 band = 3
 reason = "Claim #662: recovered full XG::Game::Vfx::Trace TU (0x14095f8e0..0x1409601b6, 13 functions, zero gaps). 11/13 exact (including vf02 0x202B and JobDraw 0xc6B); only Update (0x16b vs 0x169, same 1-instruction mov edx,eax sfix32 regalloc diff as ColorFade::Update) and RegisterJob<Trace> (0xd7 vs 0xd9, 2B PMF regalloc) differ."

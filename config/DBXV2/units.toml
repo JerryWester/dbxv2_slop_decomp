@@ -128,6 +128,14 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Vfx/Particle"
+functions = [
+  "0x14095d540", "0x14095d620", "0x14095d660", "0x14095d6b0", "0x14095d740",
+  "0x14095d780", "0x14095d7c0", "0x14095d7f0", "0x14095d940", "0x14095d9f0",
+  "0x14095da80", "0x14095dbd0", "0x14095dc30",
+]
+
+[[unit]]
 name = "Game/Vfx/Trace"
 functions = [
   "0x14095f8e0", "0x14095f9c0", "0x14095fa10", "0x14095fa60", "0x14095fb40",
