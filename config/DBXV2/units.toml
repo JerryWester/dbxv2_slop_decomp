@@ -650,7 +650,10 @@ functions = [
 [[unit]]
 name = "Game/Menu/EditChara"
 complete = true
-functions = ["0x1404f79f0", "0x1404f7d30"]
+functions = [
+  "0x1404f79f0", "0x1404f7d30", "0x1404f7d70", "0x1404f7da0",
+  "0x1404f7e00",
+]
 
 [[unit]]
 name = "Game/Menu/RecordEmblem"

@@ -7,9 +7,16 @@ namespace XG {
 namespace Game {
 namespace Menu {
 
+// GUESS: owned menu parts; only the slots EditChara calls are named.
 class EditCharaPoly {
 public:
     virtual ~EditCharaPoly() {}
+    virtual void vf01(); virtual void vf02(); virtual void vf03();
+    virtual void vf04(); virtual void vf05(); virtual void vf06();
+    virtual void vf07(); virtual void vf08(); virtual void vf09();
+    virtual void vf10();
+    virtual void Draw(Eva::EmDrawContext* ctx);  // [11]
+    void Func56490(int a, int b, int c);        // sub_140656490
 };
 
 struct EditCharaStr {
@@ -51,8 +58,12 @@ void sub_140363bf0(void* handle);
 class EditChara : public OggyBaseSe {
 public:
     ~EditChara() override;
+    void vf11(Eva::EmDrawContext* ctx) override;
+    void vf13() override;
+    void vf17(const OggyEventPrefix* event) override;
 
 private:
+    void OnEvent(int id, int value);  // sub_1404fb170
     void Func66DBD0();  // sub_14066dbd0
     void Func4FDED0();  // sub_1404fded0
 

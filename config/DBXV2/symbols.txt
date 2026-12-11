@@ -23746,9 +23746,10 @@
 0x1404f7280 0x76b XG::Game::Menu::EditChara::EditChara_ctor_or_dtor_1 kind=func  # guess
 0x1404f79f0 0x321 ??1EditChara@Menu@Game@XG@@UEAA@XZ kind=func  # medium
 0x1404f7d30 0x3c ??_GEditChara@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1404f7d70 0x30 XG::Game::Menu::EditChara::vf13 kind=func  # guess
+0x1404f7d70 0x30 ?vf13@EditChara@Menu@Game@XG@@UEAAXXZ kind=func  # guess
+0x1404f7da0 0x17 ?vf17@EditChara@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=func  # guess
 0x1404f7dc0 0x3b sub_1404f7dc0 kind=func
-0x1404f7e00 0xd8 XG::Game::Menu::EditChara::vf11 kind=func  # guess
+0x1404f7e00 0xd8 ?vf11@EditChara@Menu@Game@XG@@UEAAXPEAVEmDrawContext@Eva@4@@Z kind=func  # guess
 0x1404f7ee0 0x7ab sub_1404f7ee0 kind=func
 0x1404f8690 0x880 XG::Game::Menu::EditChara::vf09 kind=func  # guess
 0x1404f8f10 0xe1 sub_1404f8f10 kind=func
