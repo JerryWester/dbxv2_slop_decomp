@@ -69,8 +69,7 @@ void ClearString(std::string& value);
 inline void OggyBase::vf03() {
     vf04();
     m_unk48 = 0;
-    m_unk4c = -1;
-    m_unk50 = -1;
+    m_index4c.Reset();
     for (unsigned int i = 0; m_slots160.size() > i; ++i) {
         m_slots160[i].pending = 0;
         m_slots160[i].type = 0;
@@ -180,7 +179,7 @@ void OggyBase::vf08(int first, int second, int third) {
     if (m_ui40) {
         return;
     }
-    int index = m_unk4c;
+    int index = m_index4c.first;
     if (index < 0) {
         return;
     }
@@ -189,7 +188,7 @@ void OggyBase::vf08(int first, int second, int third) {
         return;
     }
     unsigned int size0 = Battle::GetLoadedCharacterFileSize(&m_files20, index);
-    int index1 = m_unk50;
+    int index1 = m_index4c.second;
     const void* file1 = nullptr;
     unsigned int size1 = 0;
     if (index1 >= 0) {

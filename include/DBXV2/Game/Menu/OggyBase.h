@@ -149,8 +149,15 @@ protected:
     Battle::CharacterFileTable m_files20;    // +0x020
     OggyUiPrefix* m_ui40;                    // Borrowed dispatch view, +0x040.
     int m_unk48;                             // +0x048
-    int m_unk4c;                             // +0x04c
-    int m_unk50;                             // +0x050
+    // GUESS: names. The two character-file indices vf08 loads (-1 = none).
+    struct FileIndexPair {
+        void Reset() {
+            first = -1;
+            second = -1;
+        }
+        int first;
+        int second;
+    } m_index4c;                             // +0x04c
     unsigned int m_flags54;                  // +0x054
     Job::HandlePrefix* m_jobs58[2];          // +0x058
     int m_unk68;                             // +0x068
