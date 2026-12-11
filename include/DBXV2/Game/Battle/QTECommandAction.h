@@ -8,7 +8,6 @@ namespace XG { namespace Game { namespace Battle {
 // it in a 0x18-byte stack slot.
 struct QTECommandActionDesc : QTEInputActionDescBase {
     explicit QTECommandActionDesc(const QTEActionParam& param);  // 0x14022f560
-    ~QTECommandActionDesc() override {}
 };
 
 // RTTI .?AVQTECommandAction : QTEInputActionBase : QTEActionBase; vtable

@@ -8,7 +8,6 @@ namespace XG { namespace Game { namespace Battle {
 // 0x20-byte stack slot.
 struct QTERepeatedActionDesc : QTEInputActionDescBase {
     explicit QTERepeatedActionDesc(const QTEActionParam& param);  // 0x1402305a0
-    ~QTERepeatedActionDesc() override {}
     int m_count18;  // from param +0x30
 };
 

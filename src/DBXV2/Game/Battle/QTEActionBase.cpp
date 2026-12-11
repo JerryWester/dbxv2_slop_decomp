@@ -36,6 +36,11 @@ int QTEActionBase::vf08() {
     return IsTimeOver();
 }
 
+// Identical-code folded into 0x14017aaf0 by the linker; no own address.
+void QTEActionBase::SetTime(float time) {
+    m_time08 = time;
+}
+
 int QTEActionBase::CanTakeOver(const QTETakeOverParamBase* param) {
     if (GetType() == 4 || !param) {
         return 0;

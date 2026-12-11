@@ -8,7 +8,6 @@ namespace XG { namespace Game { namespace Battle {
 // slot.
 struct QTELongPushActionDesc : QTEInputActionDescBase {
     explicit QTELongPushActionDesc(const QTEActionParam& param);  // 0x140230230
-    ~QTELongPushActionDesc() override {}
     float m_hold18;  // from param +0x34
 };
 

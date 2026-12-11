@@ -6,15 +6,18 @@ namespace XG { namespace Game { namespace Battle {
 // (QTEActionDescBase reads +0x40, QTEInputActionDescBase +0x04/+0x0c,
 // QTERepeatedActionDesc +0x30, QTELongPushActionDesc +0x34). Other bytes stay opaque.
 struct QTEActionParam {
-    unsigned char m_unknown00[0x04];
+    int m_type00;     // factory index: 0 command, 1 repeated, 2 long push, 3 release
     int m_value04;
-    unsigned char m_unknown08[0x04];
-    int m_value0c;
+    unsigned int m_flags08;  // copied to QTEControl +0x04
+    int m_value0c;    // raw buttons; QTEControl::Start converts them in place
     unsigned char m_unknown10[0x20];
     int m_repeat30;
     float m_hold34;
-    unsigned char m_unknown38[0x08];
+    int m_hud38;      // HUD flags (bit 3: show the extra prompt)
+    int m_hud3c;      // HUD layout index
     float m_time40;
+    float m_time44;
+    int m_value48;
 };
 
 // RTTI .?AUQTEActionDescBase: vtable dat_140f94a58, whose only slot is
@@ -42,8 +45,8 @@ class QTEActionBase {
 public:
     explicit QTEActionBase(const QTEActionDescBase& desc);  // 0x14022f3b0
     virtual ~QTEActionBase();                               // 0x14022f400
-    virtual void vf01(float elapsed);                       // ICF 0x14001f580
-    virtual void vf02(float elapsed);                       // ICF 0x14001f580
+    virtual void vf01();                                    // ICF 0x14001f580: start
+    virtual void vf02();                                    // ICF 0x14001f580: finish
     virtual void vf03(float elapsed);                       // ICF 0x14001f580
     virtual void vf04(const QTETakeOverParamBase* param);   // ICF 0x14001f580
     virtual QTETakeOverParamBase* CreateTakeOverParam();    // ICF 0x14001f590: nullptr
@@ -52,6 +55,8 @@ public:
     virtual int vf08();                                     // 0x14022f4c0: IsTimeOver()
     virtual int GetType() const;                            // ICF 0x140087040: 4 (none)
     virtual int IsType(int type);                           // 0x14022f470
+
+    void SetTime(float time);  // ICF 0x14017aaf0 (folded copy of a +0x08 float setter)
 
 protected:
     int CanTakeOver(const QTETakeOverParamBase* param);     // 0x14022f4d0

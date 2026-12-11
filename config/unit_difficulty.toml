@@ -4435,6 +4435,22 @@ discoveries = ["Claim #727: ??_GQTEActionBase inlines the destructor body while 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/QTEActionFactory"
+band = 2
+reason = "Issue #734: coordinator-assigned expansion of the QTE action factory (generated deleting-destructor-only group Game/Battle/QTEActionFactory) and the products near 0x140230be0..0x140230d00, following #721-#732. 8/8 (589/589 bytes) match exact with MSVC v141. The controller block 0x140230680..0x140230bdf is a separate TU (Game/Battle/QTEControl): it calls the factory constructor and destructor out of line, while ??_G inlines the destructor."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Block 0x140230be0..0x140230e62. Static create functions CreateCommand 0x140230be0, CreateLongPush 0x140230c40, CreateRelease 0x140230ca0 and CreateRepeated 0x140230d00 (each builds the type's descriptor on the stack, XG_NEWs the action, and calls ~QTEInputActionDescBase directly, so the derived descriptors have implicit destructors); constructor 0x140230d60; destructor 0x140230d70; ??_G 0x140230d80; Create 0x140230dc0 (a stack table of the four create functions indexed by QTEActionParam type 0..3, GS-protected). The class is 8 bytes (vtable only, dat_140f95250)."
+scope_functions = ["0x140230be0", "0x140230c40", "0x140230ca0", "0x140230d00", "0x140230d60", "0x140230d70", "0x140230d80", "0x140230dc0"]
+class_recovery = "reviewed"
+recovery_notes = "8/8 listed functions exact (589/589 bytes). Relocations checked one-to-one: vtable dat_140f95250, the four descriptor constructors and action constructors (#721/#723/#725/#732), ~QTEInputActionDescBase (#729), __imp_??2 (XG_NEW) and __imp_?HeapFree, the GS cookie and sub_140ab5d00 (__security_check_cookie), and the four create functions in Create's table. The layout, virtual interface (destructor only) and ownership (the caller owns the returned action) were reviewed."
+behavior = "Factory for battle QTE actions. Create maps QTEActionParam type 0..3 to Command, Repeated, LongPush and Release; other types return null. Each create function builds the type's descriptor from the parameter record and allocates the action on the XG heap."
+elapsed_hours = 1.2
+iterations = 6
+discoveries = ["Claim #734: the factory and QTEControl are separate TUs. Putting them in one TU makes v141 inline the factory destructor into QTEControl::Start; retail Start calls 0x140230d70 out of line, while ??_G (in the factory TU) inlines it via an `inline` definition in the .cpp.", "Create reads the type with a sign-extending load and compares it unsigned (int type, `(unsigned)type <= 3`).", "The derived QTE descriptors (Command/LongPush/Release/Repeated) have implicit destructors: the create functions call ~QTEInputActionDescBase directly."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/QTECommandAction"
 band = 1
 reason = "Issue #725: class expansion of the generated deleting-destructor-only group Game/Battle/QTECommandAction (DBXV2 non-generated prospective/extension queues exhausted; sibling of QTEReleaseAction #721 and QTERepeatedAction #723, outside the concurrent Menu expansion work). RTTI/vtable/factory review found a 0x28-byte QTEInputActionBase subclass plus its descriptor; 4/4 (233/233 bytes) match exact with MSVC v141 on the first compile."
@@ -4448,6 +4464,23 @@ behavior = "Battle QTE command action. Until the first CheckInput(-1) success th
 elapsed_hours = 0.15
 iterations = 1
 discoveries = ["Claim #725: vf03 keeps the float argument in xmm6 across the latch check and passes it to the base update only after the first input, so the base call follows the early return in the source."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/QTEControl"
+band = 2
+reason = "Issue #734: the controller block next to the QTE action factory (0x140230680..0x140230bdf). It is a separate TU from the factory (see Game/Battle/QTEActionFactory). No RTTI, so QTEControl is a GUESS name for this 0x28-byte owner of the active action. 15/16 match exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Free helpers: 0x140230680 (raw QTE buttons to action bits), 0x1402306d0 (frames to seconds x2), 0x1402306f0 (QTE HUD lookup through dat_1415681c0 +0x4a58, +0x22dc0), 0x140230720 (HUD mode via sub_140173ac0/dat_14157fa70; 1 or 2), 0x140230770 (hide HUD), 0x1402307a0 (HUD result), 0x1402307d0 (show HUD with a 0x18-byte info record by reference). QTEControl: constructor 0x140230800, destructor 0x140230820, End 0x140230890, IsTimeOver 0x140230990, HasFlags 0x1402309b0, GetState 0x1402309c0, vf08 forwarder 0x1402309e0, Start 0x140230a00, Update 0x140230b70. Layout: m_id00 (-1 when idle), m_flags04 (param +0x08), m_active08, m_action10 (owned QTEActionBase*), m_takeover18 (owned QTETakeOverParamBase*), float m_time20. symbols.txt: 0x140230890 was split into three fragments and is now one 0xfb function; added the HUD entries 0x1401f19b0 (0x11) and 0x1401f1a30 (0x7), and shrank 0x1401f1a20 to 0xc."
+scope_functions = ["0x140230680", "0x1402306d0", "0x1402306f0", "0x140230720", "0x140230770", "0x1402307a0", "0x1402307d0", "0x140230800", "0x140230820", "0x140230890", "0x140230990", "0x1402309b0", "0x1402309c0", "0x1402309e0", "0x140230a00", "0x140230b70"]
+class_recovery = "partial"
+recovery_notes = "15/16 listed functions exact (994 of 1,245 bytes); End (0xfb) has the same size and relocation identities. Relocations checked one-to-one: dat_1415681c0 (battle system view), sub_140173ac0/dat_14157fa70, the 1/60 constant dat_140f66f70, the QTEBtlHud methods sub_1401f17b0/19b0/19d0/1a20/1a30/1fe0 and its mode getter (ICF IsFlag14@CAccount 0x1400431e0), QTEActionBase::SetTime (ICF 0x14017aaf0), the factory constructor/Create/destructor, and the helpers above. Class recovery is partial: the name is a guess, the owner of QTEControl is not reviewed, and the HUD/battle-system types are views."
+behavior = "Runs one battle QTE. Start resets the controller, converts the parameter's buttons, takes over or stores the time limit (flag 0x20), recreates the action through QTEActionFactory and hands it the pending take-over parameter, then shows the HUD prompt (mode 2 sets layout and optionally a prompt). Update counts the action time down and drives it. End shows the result unless flags 4/8 suppress it, hides the HUD, and keeps a take-over parameter from the action when flag 2 is set before deleting it."
+elapsed_hours = 1.2
+iterations = 14
+deferred_reason = "End (79.49%) differs only in block order for the show/hide flag tests: retail places the `!(flags & 4)` branch after the second GetState call. Tried: separate int flags, if-chains with an inline ActionState helper, a single combined condition (worse), and negated forms. Retry with evidence on how v141 orders these || / && blocks."
+discoveries = ["Claim #734: Start passes a 0x18-byte HUD info record by const reference; built with aggregate init it gets a GS cookie and different stores, a user constructor reproduces retail.", "Start must load the created action into a local before storing it, so the vtable call uses rax."]
 
 [[unit]]
 module = "DBXV2"

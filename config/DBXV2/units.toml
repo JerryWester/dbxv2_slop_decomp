@@ -619,9 +619,27 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/QTEActionFactory"
+complete = true
+functions = [
+  "0x140230be0", "0x140230c40", "0x140230ca0", "0x140230d00",
+  "0x140230d60", "0x140230d70", "0x140230d80", "0x140230dc0",
+]
+
+[[unit]]
 name = "Game/Battle/QTECommandAction"
 complete = true
 functions = ["0x14022f530", "0x14022f560", "0x14022f5a0", "0x14022f640"]
+
+[[unit]]
+name = "Game/Battle/QTEControl"
+complete = false
+functions = [
+  "0x140230680", "0x1402306d0", "0x1402306f0", "0x140230720",
+  "0x140230770", "0x1402307a0", "0x1402307d0", "0x140230800",
+  "0x140230820", "0x140230890", "0x140230990", "0x1402309b0",
+  "0x1402309c0", "0x1402309e0", "0x140230a00", "0x140230b70",
+]
 
 [[unit]]
 name = "Game/Battle/QTEInputActionBase"

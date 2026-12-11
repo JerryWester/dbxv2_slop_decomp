@@ -5,12 +5,20 @@
 
 namespace XG { namespace Game { namespace Battle {
 
-// GUESS: names. QTE battle HUD view (forwarders into its +0x700/+0x728
-// sub-objects).
+// GUESS: names. QTE battle HUD view (QTEBtlHud methods and forwarders into
+// its sub-objects).
+struct QTEHudInfo;
 class QTEBtlHud {
 public:
-    void Pulse();                // sub_1401f1a00: +0x728
-    void SetGauge(float value);  // sub_1401f1a10: +0x700
+    void SetLayout(int layout);           // sub_1401f17b0
+    void Hide();                          // sub_1401f19b0
+    void ShowPrompt();                    // sub_1401f19d0
+    void Pulse();                         // sub_1401f1a00: +0x728
+    void SetGauge(float value);           // sub_1401f1a10: +0x700
+    void SetTime(float time);             // sub_1401f1a20: +0x698
+    void SetResult(int result);           // sub_1401f1a30: +0x7e0
+    void Show(const QTEHudInfo& info);    // sub_1401f1fe0
+    int GetMode() const;                  // ICF 0x1400431e0: +0x14
 };
 // Battle system (dat_1415681c0) +0x4a58, then +0x22dc0; null when absent.
 QTEBtlHud* sub_1402306f0();
