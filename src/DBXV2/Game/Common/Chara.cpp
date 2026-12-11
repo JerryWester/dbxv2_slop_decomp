@@ -1,6 +1,9 @@
 #include "Game/Common/Chara.h"
 #include "Eva/Skeleton.h"
 #include "Eva/Animation.h"
+#include "Eva/Model.h"
+#include "Eva/EmMaterial.h"
+#include "Eva/EmMaterialContainer.h"
 #include <cstring>
 
 __declspec(dllimport) void* operator new(unsigned __int64 size, const char* name, int line, const char* file);
@@ -906,7 +909,7 @@ CharaPolyObj* Chara::vf156(int group, int index) {
 }
 
 // [158] 0x1402809c0
-void* Chara::vf158(int group, int index) {
+CharaPartModel* Chara::vf158(int group, int index) {
     int base = group >= 0 ? group * 3 : 30;
     int i = base + index;
     if (i >= 0x22) {
@@ -920,11 +923,343 @@ void* Chara::vf158(int group, int index) {
 }
 
 // [168] 0x140280de0
-int Chara::vf168(int index) {
+XG::DynToon::DynToonRUController* Chara::vf168(int index) {
     if (static_cast<unsigned int>(index) <= 9 && m_arr370[index] != nullptr) {
-        return m_arr370[index]->vf06();
+        return m_arr370[index]->GetController();
     }
-    return 0;
+    return nullptr;
+}
+
+// ---- #668 named members ----
+
+// [5] 0x140285af0 Forwards a scaled rate to the flagged animations.
+void Chara::vf05(float rate) {
+    if (m_skeleton == nullptr || m_anim_index5a8 == -1) {
+        return;
+    }
+    rate *= 60.0f;
+    for (int i = 0; i < 0x63; ++i) {
+        CharaAnimation* anim = m_arr58[i];
+        if (anim != nullptr && (anim->m_flagsa4 & 1) != 0) {
+            anim->FuncBA70(rate);
+        }
+    }
+}
+
+// [6] 0x1402860f0 Copies the main skeleton's global transforms into the
+// secondary skeleton and recomputes its matrices.
+void Chara::vf06() {
+    if (m_skeleton == nullptr || m_unk40 == nullptr) {
+        return;
+    }
+    XG::Eva::Transform* transforms = m_unk40->GetNodeGlobalTransforms();
+    unsigned int count = m_unk40->GetNodeNum();
+    for (unsigned int i = 0; i < count; ++i) {
+        transforms[i] = m_skeleton->GetNodeGlobalTransform(i);
+    }
+    m_unk40->SolveNodeGlobalTransforms();
+    m_unk40->CalcNodeGlobalMatrices();
+    m_unk40->CalcNodeSkinMatrices(0);
+}
+
+// [25] 0x1402826e0 Deletes one animation.
+void Chara::vf25(short index) {
+    if (static_cast<unsigned short>(index) <= 0x62) {
+        if (m_arr58[index] != nullptr) {
+            delete m_arr58[index];
+            m_arr58[index] = nullptr;
+        }
+        if (m_anim_index5a8 == index) {
+            m_anim_index5a8 = -1;
+        }
+        if (m_unk5aa == index) {
+            m_unk5aa = -1;
+        }
+    }
+}
+
+// [28] 0x1402831c0
+void Chara::vf28() {
+    if (m_unk30 == nullptr) {
+        return;
+    }
+    for (int i = 0; i < 10; ++i) {
+        if (m_skeleton != nullptr) {
+            m_skeleton->UnregisterModel(i);
+        }
+        if (m_arr370[i] != nullptr) {
+            m_arr370[i]->vf04();
+        }
+    }
+    std::memset(m_arr370, 0, sizeof(m_arr370));
+    vf26(m_unk30->m_unkd4);
+}
+
+// [34] 0x140284020 Moves every part to another world.
+void Chara::vf34(CharaWorld778* world) {
+    vf149();
+    for (int i = 0; i < 0x22; ++i) {
+        if (m_arr3c0[i] != nullptr) {
+            m_arr3c0[i]->FuncDA20();
+        }
+    }
+    m_world778 = world;
+    if (world != nullptr) {
+        vf150(0);
+    }
+}
+
+// [49] 0x14027e4b0
+void Chara::vf49(int group_mask) {
+    unsigned int mask = group_mask != 0 ? group_mask : 0xffffffff;
+    for (int i = 0; i < 30; ++i) {
+        CharaPolyObj* part = m_arr3c0[i];
+        if (part != nullptr && part->m_unk12c != 0 && (mask & (1u << (i / 3))) != 0) {
+            part->FuncCB60();
+        }
+    }
+}
+
+// [50] 0x140283f90
+void Chara::vf50(void* arg, float value, int group_mask) {
+    unsigned int mask = group_mask != 0 ? group_mask : 0xffffffff;
+    for (int i = 0; i < 30; ++i) {
+        CharaPolyObj* part = m_arr3c0[i];
+        if (part != nullptr && part->m_unk12c != 0 && (mask & (1u << (i / 3))) != 0) {
+            part->FuncDFA0(arg, value);
+        }
+    }
+}
+
+// [51] 0x140283260
+void Chara::vf51(int group_mask, float value) {
+    unsigned int mask = group_mask != 0 ? group_mask : 0xffffffff;
+    for (int i = 0; i < 30; ++i) {
+        CharaPolyObj* part = m_arr3c0[i];
+        if (part != nullptr && part->m_unk12c != 0 && (mask & (1u << (i / 3))) != 0) {
+            part->FuncDDE0(value);
+        }
+    }
+}
+
+// [52] 0x1402844d0
+void Chara::vf52(int value, int group_mask) {
+    unsigned int mask = group_mask != 0 ? group_mask : 0xffffffff;
+    for (int i = 0; i < 30; ++i) {
+        CharaPolyObj* part = m_arr3c0[i];
+        if (part != nullptr && part->m_unk12c != 0 && (mask & (1u << (i / 3))) != 0) {
+            part->FuncE650(value);
+        }
+    }
+    for (int i = 0; i < 4; ++i) {
+        CharaPolyObj* part = m_arr3c0[30 + i];
+        if (part != nullptr && part->m_unk12c != 0 && (mask & (1u << m_group_id4d0[i])) != 0) {
+            part->FuncE650(value);
+        }
+    }
+}
+
+// [54] 0x140283b60
+void Chara::vf54(int value, int group_mask) {
+    std::list<CharaListEntry570>::iterator end = m_list570.end();
+    for (std::list<CharaListEntry570>::iterator it = m_list570.begin(); it != end; ++it) {
+        if (it->id.IsValid() && m_world778 != nullptr) {
+            m_world778->Func8870(it->id, value);
+        }
+    }
+    unsigned int mask = group_mask != 0 ? group_mask : 0xffffffff;
+    for (int i = 0; i < 30; ++i) {
+        CharaPolyObj* part = m_arr3c0[i];
+        if (part != nullptr && part->m_unk12c != 0 && (mask & (1u << (i / 3))) != 0) {
+            part->FuncE670(value);
+        }
+    }
+}
+
+// [55] 0x140282c90
+void Chara::vf55(int group_mask) {
+    std::list<CharaListEntry570>::iterator end = m_list570.end();
+    for (std::list<CharaListEntry570>::iterator it = m_list570.begin(); it != end; ++it) {
+        if (it->id.IsValid() && m_world778 != nullptr) {
+            m_world778->Func8870(it->id, it->m_unk54);
+        }
+    }
+    unsigned int mask = group_mask != 0 ? group_mask : 0xffffffff;
+    for (int i = 0; i < 30; ++i) {
+        CharaPolyObj* part = m_arr3c0[i];
+        if (part != nullptr && part->m_unk12c != 0 && (mask & (1u << (i / 3))) != 0) {
+            part->FuncDE00();
+        }
+    }
+}
+
+// [63] 0x14027cf60 Transforms a local point by the world matrix (slot 59).
+void Chara::vf63(const XG::Eva::EmVector& local) {
+    XG::Eva::EmVector l = local;
+    XG::Eva::EmVector pos;
+    pos.v = _mm_add_ps(m_world_matrix.r[3],
+                       _mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_set1_ps(l.x), m_world_matrix.r[0]),
+                                             _mm_mul_ps(_mm_set1_ps(l.y), m_world_matrix.r[1])),
+                                  _mm_mul_ps(_mm_set1_ps(l.z), m_world_matrix.r[2])));
+    vf59(pos);
+}
+
+// [64] 0x140280f40 Node or socket index (sockets follow the nodes).
+int Chara::vf64(const char* node_name) {
+    if (node_name == nullptr || m_skeleton == nullptr) {
+        return 0;
+    }
+    int index = m_skeleton->FindNodeIndex(node_name);
+    if (index < 0) {
+        index = m_skeleton->GetSocketManager().FindSocketIndex(node_name);
+        if (index >= 0) {
+            index += m_skeleton->GetNodeNum();
+        }
+    }
+    return index;
+}
+
+// [111] 0x1402840a0 Hides or shows every material of an attached model.
+void Chara::vf111(int index, int hidden) {
+    if (static_cast<unsigned int>(index) > 9) {
+        return;
+    }
+    CharaSub370* sub = m_arr370[index];
+    if (sub == nullptr) {
+        return;
+    }
+    XG::Eva::Model* model = sub->GetModel();
+    if (model == nullptr) {
+        return;
+    }
+    XG::Eva::EmMaterialContainer* materials = model->GetMaterial();
+    if (materials == nullptr) {
+        return;
+    }
+    for (int i = 0; i < materials->GetSize(); ++i) {
+        XG::Eva::EmMaterial* material = materials->GetMaterial(i);
+        if (material != nullptr) {
+            XG::Eva::EmContextParameter* context = material->GetContextParameter();
+            if (context != nullptr) {
+                context->SetHidden(hidden);
+            }
+        }
+    }
+}
+
+// [142] 0x1402842c0 Sets a shader parameter on one material of a model. Ids
+// below 10 name a model slot of the main skeleton; larger ids encode a part
+// (bits 11-14: group + 1, bits 4-11: index) and its model slot (bits 0-3).
+void Chara::vf142(unsigned int id, int material, int param, const float* values, int count) {
+    XG::Eva::Model* model;
+    if (id < 10) {
+        model = m_skeleton->GetModel(id);
+    } else {
+        CharaPartModel* part = vf158(((id >> 11) & 0xf) - 1, static_cast<unsigned char>(id >> 4));
+        if (part == nullptr || part->m_skeleton == nullptr) {
+            return;
+        }
+        model = part->m_skeleton->GetModel(id & 0xf);
+    }
+    if (model == nullptr) {
+        return;
+    }
+    XG::Eva::EmMaterialContainer* materials = model->GetMaterial();
+    if (materials == nullptr) {
+        return;
+    }
+    XG::Eva::EmMaterial* target = materials->GetMaterial(material);
+    if (target == nullptr) {
+        return;
+    }
+    target->SetParameter(static_cast<XG::Eva::EmShaderParamId>(param), values, count);
+}
+
+// [71] 0x140281550 Global scale of a node or socket (sockets follow the nodes).
+void Chara::vf71(XG::Eva::EmVector& out, int node) {
+    if (m_skeleton == nullptr) {
+        return;
+    }
+    unsigned int nodes = m_skeleton->GetNodeNum();
+    XG::Eva::SkeletonSocketManager& sockets = m_skeleton->GetSocketManager();
+    unsigned int count = sockets.GetSocketNum();
+    if (node < 0 || node >= static_cast<int>(count + nodes)) {
+        return;
+    }
+    const XG::Eva::EmVector* scale;
+    if (node < static_cast<int>(nodes)) {
+        scale = &m_skeleton->GetNodeGlobalTransform(node).scale;
+    } else {
+        scale = &sockets.GetSocket(node - nodes)->m_global.scale;
+    }
+    out = *scale;
+}
+
+// [145] 0x140282f90 Applies the queued material parameters, newest first.
+void Chara::vf145() {
+    typedef std::reverse_iterator<CharaMaterialParam*> Iterator;
+    for (Iterator it(m_sub800.m_end); it != Iterator(m_sub800.m_begin); ++it) {
+        CharaMaterialParam& entry = *it;
+        XG::Eva::Model* model = m_skeleton->GetModel(entry.slot);
+        if (model == nullptr) {
+            continue;
+        }
+        XG::Eva::EmMaterialContainer* materials = model->GetMaterial();
+        if (materials == nullptr) {
+            continue;
+        }
+        XG::Eva::EmMaterial* material = materials->GetMaterial(entry.material);
+        if (material == nullptr) {
+            continue;
+        }
+        material->SetParameter(static_cast<XG::Eva::EmShaderParamId>(entry.param), entry.values.data(),
+                               static_cast<int>(entry.values.size()));
+    }
+}
+
+// [147] 0x14027cdb0 Queues a havok attach command for a skeleton node.
+void Chara::vf147(const char* node_name, const CharaDataAttach* data, int index) {
+    if (m_world778 == nullptr) {
+        return;
+    }
+    if (m_skeleton->FindNodeIndex(node_name) < 0) {
+        return;
+    }
+    CharaWorld778* chara_world = m_world778;
+    CharaAttachCommand command(chara_world, index,
+                               new (nullptr, -1, nullptr) HavokCommandCallbackFunctor<Chara>(this, &Chara::FuncHavok8A40),
+                               data);
+    CharaTaggedCommand* slot = static_cast<CharaTaggedCommand*>(chara_world->AllocCommand(9));
+    if (slot != nullptr) {
+        slot->tag = 0x80000008;
+        slot->body = command;
+    }
+}
+
+// [169] 0x140284f20 Unregisters and releases the attached models.
+void Chara::vf169() {
+    if (m_unk30 == nullptr) {
+        return;
+    }
+    for (int i = 0; i < 10; ++i) {
+        m_skeleton->UnregisterModel(i);
+        if (m_arr370[i] != nullptr) {
+            m_arr370[i]->vf04();
+        }
+    }
+    std::memset(m_arr370, 0, sizeof(m_arr370));
+}
+
+// [170] 0x140280e00
+XG::Eva::EmVector Chara::vf170() {
+    XG::Eva::EmVector result = XG::Eva::EmMathConst::vZero;
+    CharaSub370* sub = m_arr370[2];
+    if (sub != nullptr) {
+        for (int i = 0; i < 2; ++i) {
+            result.v.m128_f32[i] = sub->FuncC0C0(i);
+        }
+    }
+    return result;
 }
 
 }  // namespace Common
