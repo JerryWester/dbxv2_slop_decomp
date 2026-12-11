@@ -264,6 +264,7 @@ functions = ["0x180075840", "0x180075870", "0x1800758d0"]
 
 [[unit]]
 name = "RenderPass/StateBlock"
+complete = true
 functions = ["0x1800717f0", "0x180074f50"]
 
 [[unit]]

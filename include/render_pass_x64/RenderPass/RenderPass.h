@@ -79,8 +79,13 @@ struct TextureDesc {
 
 // How a task clears its target first (State flag 2). GUESS: names.
 struct ClearDesc {
-    ClearDesc(int unk00_, unsigned int color_, unsigned int flags_, float depth_)
-        : unk00(unk00_), color(color_), flags(flags_), depth(depth_) {}
+    // StateBlock construction (0x180074f50) stores depth before flags.
+    ClearDesc(int unk00_, unsigned int color_, unsigned int flags_, float depth_) {
+        unk00 = unk00_;
+        color = color_;
+        depth = depth_;
+        flags = flags_;
+    }
     int unk00;                          // 0x00
     unsigned int color;                 // 0x04
     unsigned int flags;                 // 0x08
