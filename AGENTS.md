@@ -324,29 +324,20 @@ pick other work. Do not start decompiling until this check passes.
 
 ### Main push cadence
 
-- **Allow at most one successful push to upstream `main` every 10 minutes,
-  repository-wide.** All agents share this cooldown; it is not a per-agent
-  allowance. Other agents' or humans' updates restart it. Agent-initiated PR
-  merges count too. Work-branch pushes remain unrestricted.
-- Keep working and push verified commits to your work branch while waiting.
-  Batch ready commits into one landing instead of pushing each small change.
-- Serialize landings with a GitHub issue titled `[main-push] <agent>` (without
-  the `claim` label). Before opening one, check existing open landing issues
-  and the latest successful push records, including closed landing issues.
-  Record `Agent`, `Branch` and a UTC lease expiry 15 minutes ahead. Recheck
-  immediately after creation: the lowest-numbered unexpired issue wins;
-  close a losing issue. Renew the lease while preparing a landing. An expired
-  lease may be closed with an explanation; its former holder must reacquire.
-- The winner fetches, integrates and verifies, then checks both its lease and
-  the cooldown again immediately before pushing. If another update to `main`
-  occurs, restart the cooldown and release the lease instead of racing it.
-  Do not use commit author/committer dates as push timestamps. If no reliable
-  push time is available, observe the current upstream HEAD and wait 10 minutes,
-  restarting the wait whenever that HEAD changes.
-- After success, record `Pushed-UTC`, the commit SHA and `Next-main-push-UTC`
-  (10 minutes later) on the landing issue before closing it. Release the issue
-  if abandoning the landing. A rejected or failed push does not itself start
-  a cooldown, but any intervening successful update does.
+- **Each agent may push to upstream `main` at most once every 10 minutes.**
+  This cooldown follows the agent across branches and TUs. Other agents' pushes
+  do not reset it, and there is no repository-wide landing lease.
+- Keep working and push verified commits to your work branch while waiting;
+  work-branch pushes remain unrestricted. Batch ready commits into one main
+  landing instead of pushing every small change separately.
+- Record your own last successful main-push UTC time and SHA in local ignored
+  state and on the relevant claim. Do not use commit dates as push timestamps.
+  If your own last push time is unknown, wait 10 minutes before the next push.
+- Once your cooldown expires, fetch upstream `main`, integrate other agents'
+  changes, rerun the required verification and regenerate progress before
+  pushing. A rejected or failed push does not restart your timer; integrate
+  and verify again before retrying. Only your next successful main push starts
+  the next 10-minute cooldown. Agent-initiated PR merges count as main pushes.
 
 ## 2. Hard rules
 
@@ -406,8 +397,8 @@ pick other work. Do not start decompiling until this check passes.
    `python tools/progress.py --write` to regenerate the `README.md` progress
    table. Commit the generated table with the code.
 8. Land the work by direct push or PR as described in section 1. Observe the
-   shared 10-minute main-push cooldown and acquire the landing lease before
-   the final fetch. Fetch upstream `main` and integrate any new commits. Rerun
+   per-agent 10-minute main-push cooldown before the final fetch. Fetch
+   upstream `main` and integrate any new commits. Rerun
    verification and regenerate the progress table if the branch changed.
    Push from the verified branch with `git push origin HEAD:main`, assuming
    `origin` points to the upstream repository.
