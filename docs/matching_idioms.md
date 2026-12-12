@@ -95,6 +95,18 @@ false `noexcept`, or replacement STL internals.
   matters: its copy operator makes `vertices[n] = vertices[0]` copy member by
   member with integer moves (seen in `EmSpriteCollision::drawRect`).
 
+- **Inline the whole container method, not its member access (xgcore):**
+  `container->m_techniques[i]->ApplyTechnique(ctx)` written in place and the same
+  statement inside a small inline function have equal size but use other scratch
+  registers, also in code that follows. When a same-size difference is only a
+  scratch register, check whether retail inlined an exported method there. The
+  exported signature counts too: unused branches fold away but still matter
+  (seen in 22 `EmDrawUtil` wrappers).
+- **Reference parameters in inline float helpers (`/fp:fast`):** constants passed
+  by value fold early, so `* 2.0f` becomes `x + x`. With `const float&`
+  parameters the multiplication stays (seen in `EmDrawUtil::DrawPlaneGridBase`,
+  which uses `lerp(-1.0f, 1.0f, t)`).
+
 ## Inheritance, Alignment & Cross-DLL Imports
 
 - **Imported `XG::Singleton<T>` from `render_pass_x64`:**

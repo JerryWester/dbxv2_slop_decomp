@@ -57,6 +57,23 @@ discoveries = ["Claim #502: xgcore ??_E functions free through XG/Heap.h global 
 
 [[unit]]
 module = "xgcore"
+name = "Eva/EmDrawUtil"
+band = 4
+reason = "#950: existing partial from #15 with about 20 wrappers sharing one small same-size difference; one supported correction pays for all of them."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All 51 functions were written in #15; #950 compared every pending one. Vertex records are position/color, position/uv and position/color/uv; command packets go through GE::CmdUnit."
+scope_functions = ["0x18001bff0", "0x18001c000", "0x18001c020", "0x18001c070", "0x18001c0d0", "0x18001c210", "0x18001c270", "0x18001c320", "0x18001c420", "0x18001c4f0", "0x18001c660", "0x18001c720", "0x18001c960", "0x18001ca20", "0x18001cdf0", "0x18001cea0", "0x18001cfb0", "0x18001d1a0", "0x18001d260", "0x18001d350", "0x18001d410", "0x18001d6f0", "0x18001d7b0", "0x18001da10", "0x18001dad0", "0x18001dc80", "0x18001dd40", "0x18001de30", "0x18001def0", "0x18001e320", "0x18001e400", "0x18001e4c0", "0x18001e5f0", "0x18001e6b0", "0x18001ea90", "0x18001ec20", "0x18001ed20", "0x18001ee10", "0x18001ee40", "0x18001ef40", "0x18001f070", "0x18001f190", "0x18001f290", "0x18001f3b0", "0x18001f4b0", "0x18001f600", "0x18001f700", "0x18001f870", "0x18001f8d0", "0x18001f920", "0x18001f970"]
+deferred_reason = "Ring: the original evaluates the sine term before the cosine term; about 35 statement forms did not. DrawCube: identity copy alternates movaps and movdqa rows, the same open question as Eva/EmSpriteContext. ApplyMatrix keeps the saved world matrix in registers. DrawLine2D differs in one saved register. The vector builders still need the original normalize and cross helpers."
+class_recovery = "partial"
+recovery_notes = "42/51 listed functions exact. ApplyMatrix, DrawCube from position and scale, DrawLine2D and the pyramid, ray, ring, cone and bone builders are complete but not exact."
+behavior = "Immediate-mode debug drawing: sets technique and vertex declaration, uploads a WVP or 2D matrix and emits direct or indexed line/strip packets for axes, grids, boxes, cubes, rings, spheres, cones, bones, lines and screen rectangles."
+elapsed_hours = 0.9
+iterations = 6
+discoveries = ["#950: the wrappers inline EmTechniqueContainer::ApplyTechnique and EmVsDeclContainer::ApplyVertexDeclaration(context, index, -1). The unused instance branch folds away, but the extra inlined calls decide which scratch registers hold the array and the declaration. Direct member access gave the same size with three other registers in 22 functions.", "#950: DrawPlaneGridBase interpolates from -1 to 1. The inline lerp takes references; with value parameters the factor 2 becomes an addition and the loop shortens.", "#950: DrawGridBase keeps four separate start values and creates the vertex cursor after them. DrawBoxBase computes each corner directly from the half extent.", "elapsed_hours and iterations are for #950 only (about 130 draft variants)."]
+
+[[unit]]
+module = "xgcore"
 name = "Eva/EmMaterialUtil"
 band = 2
 reason = "#820: small exported free functions; one allocates through g_heap"

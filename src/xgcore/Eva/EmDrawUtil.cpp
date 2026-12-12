@@ -86,10 +86,34 @@ inline void setInputLayout(EmDrawContext* context, GE::InputLayout* layout) {
     cmd[1] = reinterpret_cast<unsigned long long>(layout);
 }
 
+// Bodies of EmTechniqueContainer::ApplyTechnique and EmVsDeclContainer::
+// ApplyVertexDeclaration. instance selects an instanced variant of the
+// declaration, -1 the plain one.
+inline void applyTechnique(EmTechniqueContainer* container, EmDrawContext* context, int index) {
+    container->m_techniques[index]->ApplyTechnique(context);
+}
+
+inline void applyVertexDeclaration(EmVsDeclContainer* container, EmDrawContext* context, int index, int instance) {
+    const EmVertexDeclaration* declaration = container->m_decls[static_cast<unsigned int>(index)];
+    GE::InputLayout* layout;
+    if (instance == -1) {
+        layout = declaration->m_layout;
+    } else {
+        if (instance < 0 || static_cast<unsigned long long>(instance) >= declaration->m_instanced.size()) return;
+        layout = declaration->m_instanced[instance];
+    }
+    setInputLayout(context, layout);
+}
+
 inline void setWorldMatrix(EmShaderContext& shader, const EmMatrix& m) {
     shader.m_matrix_dirty |= EmShaderContext::DIRTY_WORLD_VIEW | EmShaderContext::DIRTY_WVP;
     shader.m_world = m;
 }
+
+inline void addTo(EmVector& p, const EmVector& v) { p.v = _mm_add_ps(p.v, v.v); }
+
+// By reference: with value parameters the factor 2 folds into an addition.
+inline float lerp(const float& a, const float& b, const float& t) { return a + (b - a) * t; }
 
 inline EmVector scale(const EmVector& v, float s) {
     EmVector r;
@@ -97,7 +121,7 @@ inline EmVector scale(const EmVector& v, float s) {
     return r;
 }
 
-inline float length(const EmVector& v) { return sqrtf(v.x * v.x + v.y * v.y + v.z * v.z); }
+inline float length(const EmVector& v) { return sqrtf(v.y * v.y + v.x * v.x + v.z * v.z); }
 
 inline void normalize(EmVector& v) {
     float len = length(v);
@@ -107,14 +131,14 @@ inline void normalize(EmVector& v) {
 // A vector perpendicular to the unit vector n.
 inline EmVector perpendicular(const EmVector& n) {
     EmVector p;
-    p.x = 0.0f;
     if (n.y == 0.0f && n.z == 0.0f) {
         p.y = 1.0f;
         p.z = 0.0f;
     } else {
-        p.y = n.z;
         p.z = -n.y;
+        p.y = n.z;
     }
+    p.x = 0.0f;
     p.w = 0.0f;
     return p;
 }
@@ -162,11 +186,11 @@ void EmDrawUtil::GetScreenSize(EmDrawContext* context, unsigned int& width, unsi
 
 void EmDrawUtil::SetShader(EmDrawContext* context, EmDUtilVertexType type) {
     context->m_shader_context.ApplyFixProjXEnable();
-    EmTechniqueContainer::GetInstance()->m_techniques[s_technique[type]]->ApplyTechnique(context);
+    applyTechnique(EmTechniqueContainer::GetInstance(), context, s_technique[type]);
 }
 
 void EmDrawUtil::SetVertexDeclaration(EmDrawContext* context, EmDUtilVertexType type) {
-    setInputLayout(context, EmVsDeclContainer::GetInstance()->m_decls[s_vertex_decl[type]]->m_layout);
+    applyVertexDeclaration(EmVsDeclContainer::GetInstance(), context, s_vertex_decl[type], -1);
 }
 
 __declspec(noinline) void EmDrawUtil::ApplyMatrix(EmDrawContext* context, int use_world, const EmMatrix* matrix) {
@@ -231,20 +255,19 @@ void EmDrawUtil::DrawGridBase(EmDrawContext* context, unsigned int count, float 
     unsigned int vertices = count * 8 + 4;
     if (vertices > 0xffff) return;
     VertexPC* buffer = static_cast<VertexPC*>(allocBuffer(device, vertices * sizeof(VertexPC)));
+    float size = count * step;
+    float z = -size;
+    float x = -size;
+    float min_z = -size;
+    float min_x = -size;
+    float end = -z;
     VertexPC* v = buffer;
-    float start = -(count * step);
-    float end = -start;
-    float x = start;
-    float z = start;
-    float min_x = start;
-    float min_z = start;
     for (int i = -static_cast<int>(count); i < static_cast<int>(count + 1); i++) {
         unsigned int c = i ? color : axis_color;
-        setVertex(v[0], x, 0.0f, min_z, c);
-        setVertex(v[1], x, 0.0f, end, c);
-        setVertex(v[2], min_x, 0.0f, z, c);
-        setVertex(v[3], end, 0.0f, z, c);
-        v += 4;
+        setVertex(*v++, x, 0.0f, min_z, c);
+        setVertex(*v++, x, 0.0f, end, c);
+        setVertex(*v++, min_x, 0.0f, z, c);
+        setVertex(*v++, end, 0.0f, z, c);
         x += step;
         z += step;
     }
@@ -275,17 +298,17 @@ void EmDrawUtil::DrawPlaneGridBase(EmDrawContext* context, const EmVector& axis_
     unsigned int lines = count_a + count_b + 2;
     VertexPC* v = static_cast<VertexPC*>(allocBuffer(device, lines * 2 * sizeof(VertexPC)));
     for (int i = 0; i <= count_a; i++) {
-        float t = i * (1.0f / count_a) * 2.0f - 1.0f;
-        EmVector p = center + scale(axis_a, t);
+        EmVector p = center;
+        addTo(p, scale(axis_a, lerp(-1.0f, 1.0f, i * (1.0f / count_a))));
         setVertex(v[i * 2], p - axis_b, color);
         setVertex(v[i * 2 + 1], axis_b + p, color);
     }
-    VertexPC* w = v + (count_a * 2 + 2);
+    const int base = count_a * 2 + 2;
     for (int i = 0; i <= count_b; i++) {
-        float t = i * (1.0f / count_b) * 2.0f - 1.0f;
-        EmVector p = center + scale(axis_b, t);
-        setVertex(w[i * 2], p - axis_a, color);
-        setVertex(w[i * 2 + 1], axis_a + p, color);
+        EmVector p = center;
+        addTo(p, scale(axis_b, lerp(-1.0f, 1.0f, i * (1.0f / count_b))));
+        setVertex(v[base + i * 2], p - axis_a, color);
+        setVertex(v[base + i * 2 + 1], axis_a + p, color);
     }
     drawDirect(device, PRIM_LINE_LIST, lines, v, sizeof(VertexPC));
 }
@@ -302,11 +325,8 @@ void EmDrawUtil::DrawBoxBase(EmDrawContext* context, const EmVector& center, flo
                              unsigned int color) {
     GE::DeviceBase* device = &context->m_ge_device_context.m_device;
     if (!device) return;
-    float hx = sx * 0.5f;
-    float hy = sy * 0.5f;
-    float hz = sz * 0.5f;
-    float x0 = center.x - hx, y0 = center.y - hy, z0 = center.z - hz;
-    float x1 = center.x + hx, y1 = center.y + hy, z1 = center.z + hz;
+    float x0 = center.x - sx * 0.5f, y0 = center.y - sy * 0.5f, z0 = center.z - sz * 0.5f;
+    float x1 = center.x + sx * 0.5f, y1 = center.y + sy * 0.5f, z1 = center.z + sz * 0.5f;
     VertexPC* v = static_cast<VertexPC*>(allocBuffer(device, 24 * sizeof(VertexPC)));
     // Vertical edges.
     setVertex(v[0], x0, y0, z1, color);
@@ -439,7 +459,7 @@ void EmDrawUtil::DrawRayBase(EmDrawContext* context, const EmVector& origin, con
     setVertex(v[0], origin, color);
     EmVector n = dir;
     ::XG::Eva::normalize(n);
-    const EmVector& d = normalize ? n : dir;
+    EmVector d = normalize ? n : dir;
     EmVector p = perpendicular(n);
     ::XG::Eva::normalize(p);
     setVertex(v[1], d + origin, color);
