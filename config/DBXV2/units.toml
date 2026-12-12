@@ -1358,6 +1358,11 @@ complete = true
 functions = ["0x14054a930", "0x14054aca0", "0x14054b0c0", "0x14054b900", "0x14054b950", "0x14054b9f0", "0x14054be80", "0x14054bf10", "0x14054c320"]
 
 [[unit]]
+name = "Game/Menu/VoteSelectUI"
+complete = true
+functions = ["0x14061f800", "0x14061f990", "0x14061fa30", "0x14061fb50", "0x14061fcb0", "0x14061fed0"]
+
+[[unit]]
 name = "Game/Menu/XV1Kokuzouko"
 complete = false
 functions = ["0x140550470", "0x140550770", "0x140550b90", "0x140550bd0", "0x140550c20", "0x140550ca0", "0x140551120", "0x1405511b0", "0x1405515c0"]

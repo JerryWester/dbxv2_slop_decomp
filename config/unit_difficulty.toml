@@ -6573,6 +6573,22 @@ discoveries = ["Claim #492 (1 compile): 2/2 exact on attempt 1 (1110/1110 bytes,
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/VoteSelectUI"
+band = 3
+reason = "Issue #878: class expansion of a generated deleting-destructor-only group. RTTI/vtable review found an OggyBaseSe subclass with a constructor, three own virtuals and one own member. All match exactly with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: VoteSelectUI : OggyBaseSe. Vtable dat_1410d8318: own entries are [0] ??_G 0x14061f990, [9] 0x14061fcb0, [14] 0x14061fa30 and [17] 0x14061fb50. Slot 11 (0x1405ea910) is folded with ServerSelectUI and listed there; slot 13 (0x1404c3ac0) is a folded body of another class and stays unassigned. The claim also listed 0x14061f930 and 0x14061fe00: they destroy a range and tidy a vector of the 0x90-byte entry type, so they are STL instances and were dropped, as is the vector copy constructor 0x14061f6c0. Members: a copied list record +0x1f0 (integer and entry vector), cursor +0x210, decided entry +0x214, owned CmnDialog +0x218, a flag +0x220 that these functions only clear, and the formatted period string +0x228."
+scope_functions = ["0x14061f800", "0x14061f990", "0x14061fa30", "0x14061fb50", "0x14061fcb0", "0x14061fed0"]
+class_recovery = "partial"
+recovery_notes = "6/6 listed functions exact. Relocation and callee targets were checked one-to-one. The folded slots, the list integer, the flag at +0x220, two entry strings and the original member names are not established."
+behavior = "Ballot selection of the vote menu. The constructor copies the list and requests the movie and its texts. Once the movie is ready the update sends the entry count and the list integer. A scroll event fills seven visible rows with title and selectable state; a cursor event shows the details of one ballot: the begin and end dates (with question marks when unknown), two texts and its state. A choice is accepted when the entry is selectable or its state is nonzero; otherwise the message VOT_DLG_06_006 is opened. The update ends that message or reports the accepted choice to the owner and the movie."
+elapsed_hours = 0.2
+iterations = 5
+discoveries = ["Claim #878: in one function retail expands wstring::append(const wchar_t*) for the first string and calls the 0x31-byte body 0x1401b4000 for the second. Spelling them as append and operator+= with only operator+= external reproduces both; v141 does inline append(ptr, count) here.", "The two accept conditions in slot 14 are separate statements with early returns; an else-if chain or a logical or gives other branch layouts.", "The slot 17 event kinds are a switch, not an if chain."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/XV1Kokuzouko"
 band = 4
 reason = "Issue #493: DBXV2 prospective exploration rank 1165 (band 4, effort 20.79, low confidence). Twin of Game/Menu/Kokuzouko (#492); both listed destructor functions match 100% exact (2/2, 1110/1110 bytes, 42/42 relocations verified) in 3 compiles."
