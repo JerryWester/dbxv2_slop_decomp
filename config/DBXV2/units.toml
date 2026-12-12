@@ -201,6 +201,12 @@ inline_level = 2  # #848/#907: packet lifetime boundary
 functions = ["0x14021bd60", "0x14021bd90", "0x14021bda0", "0x14021bdf0"]
 
 [[unit]]
+name = "Game/Battle/CPacketSystemCamera"
+complete = true
+inline_level = 2  # #848/#920: packet lifetime boundary
+functions = ["0x1402072a0", "0x1402072d0", "0x1402072e0", "0x140207330"]
+
+[[unit]]
 name = "Game/Battle/CPacketSystemFlag"
 complete = true
 inline_level = 2  # #848/#908: packet lifetime boundary
@@ -1005,11 +1011,7 @@ functions = ["0x140208de0", "0x140209410", "0x1402099c0", "0x14020a810", "0x1402
 [[unit]]
 name = "Game/Battle/NeSystemCamera"
 complete = false
-functions = [
-  "0x140206c60", "0x140206d70", "0x140206db0", "0x140206e30",
-  "0x140206e40", "0x140207040", "0x140207130", "0x1402072a0",
-  "0x1402072d0", "0x1402072e0", "0x140207330",
-]
+functions = ["0x140206c60", "0x140206d70", "0x140206db0", "0x140206e30", "0x140206e40", "0x140207040", "0x140207130"]
 
 [[unit]]
 name = "Game/Battle/NeSystemFlag"

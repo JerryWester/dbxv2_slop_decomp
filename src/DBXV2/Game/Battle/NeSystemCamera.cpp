@@ -132,22 +132,6 @@ void NeSystemCamera::vf04(Job::HandlePrefix* job) {
     m_queue48.clear();
 }
 
-CPacketSystemCamera::CPacketSystemCamera(const SystemCameraData* data)
-    : NetPacketBase(data, sizeof(SystemCameraData)) {
-}
-
-// Out of line: vf04 calls 0x1402072d0. PARTIAL: the retail deleting
-// destructor 0x1402072e0 inlines it (see CPacketAreaLock).
-CPacketSystemCamera::~CPacketSystemCamera() {
-}
-
-CPacketSystemCamera* CPacketSystemCamera::Create(const void* data, int size) {
-    if (data == nullptr) {
-        return nullptr;
-    }
-    return XG_NEW CPacketSystemCamera(data, size);
-}
-
 }  // namespace Battle
 }  // namespace Game
 }  // namespace XG
