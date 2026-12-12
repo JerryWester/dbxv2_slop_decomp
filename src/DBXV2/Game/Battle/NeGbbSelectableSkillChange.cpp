@@ -136,37 +136,6 @@ void NeGbbSelectableSkillChangeSynced::Request(short slot, int value0a, int valu
     g_14157f0b0->SendTo(&packet, slot, 1);
 }
 
-CPacketGbbSelectableSkillChange::CPacketGbbSelectableSkillChange(const GbbSelectableSkillChangeData* data)
-    : NetPacketBase(data, sizeof(GbbSelectableSkillChangeData)) {
-}
-
-CPacketGbbSelectableSkillChangeSynced::CPacketGbbSelectableSkillChangeSynced(
-    const GbbSelectableSkillChangeSyncedData* data)
-    : NetPacketBase(data, sizeof(GbbSelectableSkillChangeSyncedData)) {
-}
-
-// Out of line: the Requests (and NeGbbItemStateNotice) call these copies.
-CPacketGbbSelectableSkillChange::~CPacketGbbSelectableSkillChange() {
-}
-
-CPacketGbbSelectableSkillChangeSynced::~CPacketGbbSelectableSkillChangeSynced() {
-}
-
-CPacketGbbSelectableSkillChange* CPacketGbbSelectableSkillChange::Create(const void* data, int size) {
-    if (data == nullptr) {
-        return nullptr;
-    }
-    return XG_NEW CPacketGbbSelectableSkillChange(data, size);
-}
-
-CPacketGbbSelectableSkillChangeSynced* CPacketGbbSelectableSkillChangeSynced::Create(const void* data,
-                                                                                     int size) {
-    if (data == nullptr) {
-        return nullptr;
-    }
-    return XG_NEW CPacketGbbSelectableSkillChangeSynced(data, size);
-}
-
 }  // namespace Battle
 }  // namespace Game
 }  // namespace XG
