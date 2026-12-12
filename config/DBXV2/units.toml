@@ -286,6 +286,8 @@ functions = [
 
 [[unit]]
 name = "ao/CThreadBase"
+complete = true
+inline_level = 2  # #330/#864: inline CMutex ctor and retain its out-of-line definition
 functions = [
   "0x140047bf0", "0x140047c20", "0x140047c70", "0x140047c90",
   "0x140047d20", "0x140047d30", "0x140047d70", "0x140047dc0",
