@@ -1587,6 +1587,11 @@ complete = true
 functions = ["0x1406766e0", "0x1406767d0", "0x140676840", "0x140676870", "0x1406768b0", "0x140676d70"]
 
 [[unit]]
+name = "Game/Menu/PopupPhotoUI"
+complete = true
+functions = ["0x1407af090", "0x1407af260", "0x1407af2c0", "0x1407af380", "0x1407af3a0", "0x1407af4d0"]
+
+[[unit]]
 name = "Game/Menu/PopupVoice"
 complete = false
 functions = ["0x14058ead0", "0x14058ebc0", "0x14058ec10", "0x14058ec90", "0x14058ecc0", "0x14058ecd0", "0x14058ecf0"]

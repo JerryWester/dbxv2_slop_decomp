@@ -6449,6 +6449,22 @@ discoveries = ["Claim #794: 5/6 exact on the first compile by reusing PopupPause
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/PopupPhotoUI"
+band = 2
+reason = "#960: exploration rank 430, band 2; class expansion of the deleting-destructor-only group. 6/6 functions exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Menu::OggyBaseSe subclass. Vtable dat_1411088a0: own slots are [0] ??_G 0x1407af260, [9] 0x1407af3a0 and [17] 0x1407af2c0. Slot 13 is the body folded with DArtBookMainUI::vf13 (#958), slots 11 and 14 are folded too. The run goes from the constructor 0x1407af090 to the StampList constructor 0x1407af800. Layout: borrowed setup +0x1f0, nine values +0x1f8, changed flag +0x21c, six movie function handles +0x220..+0x24f."
+scope_functions = ["0x1407af090", "0x1407af260", "0x1407af2c0", "0x1407af380", "0x1407af3a0", "0x1407af4d0"]
+class_recovery = "partial"
+recovery_notes = "6/6 listed functions exact, relocations and callees checked one-to-one. PopupPhotoSetup is recovered from its reads here only; its owner was not analyzed. TakeValue, SetupMovie and the setup member names are inferred from use. The original extent and possible readers of the changed flag outside this run are not established."
+behavior = "Photo setting popup: copies nine selected values from the owner's setup, loads POPUP_PHOTO_LOBBY, fills title, buttons, spin texts and selections from message keys, and stores the nine numbers the movie sends with send_setting."
+elapsed_hours = 0.1
+iterations = 3
+discoveries = ["The movie arguments are written field by field with the type first. A Set helper that takes the text as a parameter moves the type store after the text lookup.", "v141 fully unrolls the nine-iteration copy loops in the constructor and in vf17."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/RoomControl"
 band = 3
 reason = "Issue #443: DBXV2 prospective exploration rank 1186 (band 3, effort 15.62, low confidence; independent of OggyBaseSe/#423). Both functions (~RoomControl 609B, ??_GRoomControl 60B; 669/669 bytes) match 100% exact in 2 compiles with MSVC v141 (19.16.27054, /Ob1)."
