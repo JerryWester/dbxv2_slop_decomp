@@ -81,14 +81,13 @@ void ConvertDateTime(unsigned __int64 time, DateTime& out) {
     out.millisecond = 0;
 }
 
-// Register-allocation residual only (same size, no relocations): the target
-// keeps the earlier time in rax and the later one in rcx across the swap.
 unsigned __int64 AbsDiffTime(FILETIME a, FILETIME b) {
-    if (*reinterpret_cast<const unsigned __int64*>(&b) > *reinterpret_cast<const unsigned __int64*>(&a)) {
-        std::swap(a, b);
+    unsigned __int64 later = *reinterpret_cast<const unsigned __int64*>(&a);
+    unsigned __int64 earlier = *reinterpret_cast<const unsigned __int64*>(&b);
+    if (earlier > later) {
+        std::swap(earlier, later);
     }
-    return (*reinterpret_cast<const unsigned __int64*>(&a) - *reinterpret_cast<const unsigned __int64*>(&b)) /
-           10000000;
+    return (later - earlier) / 10000000;
 }
 
 }  // namespace XG
