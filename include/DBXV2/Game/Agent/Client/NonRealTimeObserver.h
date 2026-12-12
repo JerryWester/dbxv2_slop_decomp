@@ -263,8 +263,8 @@ struct NrtPod4128 { NrtPod4128(); unsigned char m_data[0x08]; };  // sub_14071df
 
 struct NrtBox3828 {  // unwind 0x1406c0120
     NrtBox3828();  // sub_14071aa10
-    NrtVec6CE580 m_vec;
-    unsigned char m_data18[0x10];
+    std::vector<NrtChoiceRecord> m_vec;
+    NrtSeeded64 m_key18;
     NrtSeededInt m_selected28;
     void Replace(const void* source);  // sub_14071fde0, opaque input contract
     void SetSelected(int index);      // sub_140727f60
@@ -438,3 +438,12 @@ private:
 }  // namespace Agent
 }  // namespace Game
 }  // namespace XG
+
+#ifdef _MSC_VER
+// The observed SDK providers stay out of line. Their implementations remain
+// external; this does not recover the record's implicit-copy API.
+extern template void std::vector<XG::Game::Agent::Client::NrtChoiceRecord>::_Tidy();
+extern template void std::vector<XG::Game::Agent::Client::NrtChoiceRecord>::_Reallocate_exactly(std::size_t);
+extern template void std::vector<XG::Game::Agent::Client::NrtChoiceRecord>::_Assign_range<XG::Game::Agent::Client::NrtChoiceRecord*>(
+    XG::Game::Agent::Client::NrtChoiceRecord*, XG::Game::Agent::Client::NrtChoiceRecord*, std::forward_iterator_tag);
+#endif

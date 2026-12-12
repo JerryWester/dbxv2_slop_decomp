@@ -102,8 +102,8 @@ NonRealTimeObserver::~NonRealTimeObserver() {
 void NonRealTimeObserver::ReplaceChoices(const void* source, int shuffle) {
     NrtChoiceRecord previous;
     int selected = m_box3828.m_selected28.Get();
-    NrtChoiceRecord* begin = static_cast<NrtChoiceRecord*>(m_box3828.m_vec.m_begin);
-    NrtChoiceRecord* end = static_cast<NrtChoiceRecord*>(m_box3828.m_vec.m_end);
+    std::vector<NrtChoiceRecord>::iterator begin = m_box3828.m_vec.begin();
+    std::vector<NrtChoiceRecord>::iterator end = m_box3828.m_vec.end();
     if (selected != -1 && selected < static_cast<int>(end - begin)) {
         previous.Assign(begin[selected]);
     }
@@ -113,17 +113,17 @@ void NonRealTimeObserver::ReplaceChoices(const void* source, int shuffle) {
         return;
     }
     std::vector<int> candidates;
-    begin = static_cast<NrtChoiceRecord*>(m_box3828.m_vec.m_begin);
-    end = static_cast<NrtChoiceRecord*>(m_box3828.m_vec.m_end);
+    begin = m_box3828.m_vec.begin();
+    end = m_box3828.m_vec.end();
     candidates.reserve(end - begin);
     int index = 0;
-    for (NrtChoiceRecord* row = begin; row != static_cast<NrtChoiceRecord*>(m_box3828.m_vec.m_end); ++row, ++index) {
+    for (std::vector<NrtChoiceRecord>::iterator row = begin; row != m_box3828.m_vec.end(); ++row, ++index) {
         if (!row->IsUnavailableA() && !row->IsUnavailableB() && row->m_ida8 != previous.m_ida8) candidates.push_back(index);
     }
     if (candidates.empty()) {
         index = 0;
-        for (NrtChoiceRecord* row = static_cast<NrtChoiceRecord*>(m_box3828.m_vec.m_begin);
-             row != static_cast<NrtChoiceRecord*>(m_box3828.m_vec.m_end); ++row, ++index) {
+        for (std::vector<NrtChoiceRecord>::iterator row = m_box3828.m_vec.begin();
+             row != m_box3828.m_vec.end(); ++row, ++index) {
             if (row->m_ida8 != previous.m_ida8) candidates.push_back(index);
         }
     }
