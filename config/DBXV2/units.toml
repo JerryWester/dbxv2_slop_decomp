@@ -201,6 +201,12 @@ inline_level = 2  # #848/#907: packet lifetime boundary
 functions = ["0x14021bd60", "0x14021bd90", "0x14021bda0", "0x14021bdf0"]
 
 [[unit]]
+name = "Game/Battle/CPacketMasterExit"
+complete = true
+inline_level = 2  # #848/#925: packet group lifetime boundary
+functions = ["0x14021c980", "0x14021c9b0", "0x14021c9e0", "0x14021ca10", "0x14021ca20", "0x14021ca30", "0x14021ca40", "0x14021ca90", "0x14021cae0", "0x14021cb30", "0x14021cbc0", "0x14021cc50", "0x14021cce0", "0x14021cd50"]
+
+[[unit]]
 name = "Game/Battle/CPacketSystemCamera"
 complete = true
 inline_level = 2  # #848/#920: packet lifetime boundary
@@ -1002,18 +1008,8 @@ functions = ["0x14021ba30", "0x14021bb40", "0x14021bb80", "0x14021bc00", "0x1402
 
 [[unit]]
 name = "Game/Battle/NeMasterExit"
-complete = false
-functions = [
-  "0x14021be80", "0x14021bf50", "0x14021c080", "0x14021c120",
-  "0x14021c160", "0x14021c1d0", "0x14021c260", "0x14021c270",
-  "0x14021c2c0", "0x14021c390", "0x14021c3c0", "0x14021c480",
-  "0x14021c560", "0x14021c630", "0x14021c6c0", "0x14021c700",
-  "0x14021c770", "0x14021c810", "0x14021c830", "0x14021c980",
-  "0x14021c9b0", "0x14021c9e0", "0x14021ca10", "0x14021ca20",
-  "0x14021ca30", "0x14021ca40", "0x14021ca90", "0x14021cae0",
-  "0x14021cb30", "0x14021cbc0", "0x14021cc50", "0x14021cce0",
-  "0x14021cd50",
-]
+complete = true
+functions = ["0x14021be80", "0x14021bf50", "0x14021c080", "0x14021c120", "0x14021c160", "0x14021c1d0", "0x14021c260", "0x14021c270", "0x14021c2c0", "0x14021c390", "0x14021c3c0", "0x14021c480", "0x14021c560", "0x14021c630", "0x14021c6c0", "0x14021c700", "0x14021c770", "0x14021c810", "0x14021c830"]
 
 [[unit]]
 name = "Game/Battle/NeQuestCast"
