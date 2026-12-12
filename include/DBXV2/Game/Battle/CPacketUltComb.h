@@ -13,15 +13,32 @@ namespace Battle {
 
 // Payload of packet type 0x18, 0x0c bytes.
 struct UltCombStandbyReqData {
+    UltCombStandbyReqData() {
+        m_head.m_unknown03 = 0;
+        m_head.m_type00 = 0x18;
+        m_head.m_unknown01 = 0;
+        m_head.m_session02 = -1;
+        m_head.m_sequence04 = 0;
+        m_value08 = 0.0f;
+    }
+
     NetPacketHead m_head;
     float m_value08;  // 0..300
 };
 static_assert(sizeof(UltCombStandbyReqData) == 0x0c, "observed payload size");
 
-// Payload of the standby notice, 0x0c bytes.
+// Payload of packet type 0x19, 0x0c bytes.
 struct UltCombStandbyNtcData {
+    // Not a constructor: retail's sender has a /GS cookie for this struct.
+    void Reset() {
+        std::memset(this, 0, sizeof(*this));
+        m_head.m_type00 = 0x19;
+        m_head.m_session02 = -1;
+        m_player08 = -1;
+    }
+
     NetPacketHead m_head;
-    signed char m_player08;  // battle slot, -1 for none
+    signed char m_player08;  // battle slot that may go ahead, -1 when refused
 };
 static_assert(sizeof(UltCombStandbyNtcData) == 0x0c, "observed payload size");
 
@@ -109,9 +126,11 @@ public:
     ~CPacketUltCombStandbyReq() override;
     int vf01() override;  // 0x14022afe0
     static CPacketUltCombStandbyReq* Create(const void* data, int size);
+    // ICF 0x14020ef00 (GUESS: name).
+    static const UltCombStandbyReqData* GetBody(NetPacketBase* packet);
 };
 
-// CPacketUltCombStandbyNtc : NetPacketBase (vtable dat_140f94370).
+// CPacketUltCombStandbyNtc : NetPacketBase (vtable dat_140f94370, type 0x19).
 class CPacketUltCombStandbyNtc : public NetPacketBase {
 public:
     CPacketUltCombStandbyNtc(const void* data, int size) : NetPacketBase(data, size) {}

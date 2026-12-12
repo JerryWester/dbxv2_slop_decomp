@@ -6255,6 +6255,22 @@ deferred_reason = "Constructor 0x14022b150: only the inlined UltCombResultReqDat
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/NeUltCombStandby"
+band = 3
+reason = "Claim #971: class expansion of a generated deleting-destructor-only group (coordinator-assigned Battle Ne* network events), after its siblings NeUltCombJoin (#965) and NeUltCombResult (#967). 10/10 exact with MSVC v141; packets in Game/Battle/CPacketUltComb."
+scope_reviewed = true
+layout_known = true
+scope_notes = "NeUltCombStandby : INetworkBroadcast : INetworkEvent (vtable dat_140f94708, 14 slots) plus Singleton<NeUltCombStandby> at +0x40 (dat_140f94780; instance dat_141581a40). 14 requests of 0x0c bytes at +0x48, one per battle slot. Own slots: ??_G, vf01, vf03..vf06, vf07 0x14022be50 (0x18) and GetPacketType 0x14022be40 (0x19); the last two were missing from symbols.txt and were added."
+scope_functions = ["0x14022bb70", "0x14022bd90", "0x14022bdd0", "0x14022be40", "0x14022be50", "0x14022be60", "0x14022bed0", "0x14022bf40", "0x14022bf90", "0x14022c070"]
+class_recovery = "partial"
+recovery_notes = "All 10 listed functions are exact; relocations checked one-to-one. The controller at battle system +0x4c80 and the source of the slot order (sub_140155060) are declared only. GUESS: field names and the names of the controller and its methods; dat_1415681e0 is only known through one ICF getter."
+behavior = "Decides which player may start an ultimate combination. The host keeps the latest type 0x18 request per sender slot when its sequence is newer (vf05). Each update (vf04) goes through the slots in the battle system's order: the first waiting request is let through, broadcast as type 0x19 with the slot number, and its float value (0 to a limit) is given to the controller; every other request, or all of them while a combination is already running, gets a private answer with slot -1. A handled entry is cleared but keeps its sequence number. On receipt (vf06) a slot number starts the standby and a negative one cancels it. vf03 drops one player's request."
+elapsed_hours = 0.12
+iterations = 11
+discoveries = ["Claim #971: the type 0x19 payload is filled by a member function, not a constructor. With a constructor the compiler leaves out the /GS cookie that retail's vf04 has.", "Claim #971: in vf06 the slot number is read before the controller reference is formed; the other order picks a different register."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/NetworkErrorManager"
 band = 4
 reason = "Issue #691: class expansion of the generated deleting-destructor-only group Game/Battle/NetworkErrorManager (DBXV2 non-generated prospective/extension queues exhausted; coordinator-assigned Job::Helper-derived candidate). RTTI/vtable/caller review found a 0x68-byte Job::Helper + Singleton<NetworkErrorManager> class with eleven adjacent members; 9/11 match exact with MSVC v141. Band 4 for the 0x2ec-byte Check with an inlined std::string copy loop."
