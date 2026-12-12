@@ -3123,6 +3123,23 @@ discoveries = ["Claim #356 matched 4/6 functions (192/362 bytes) on attempt 1 wi
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/NeGbbStats"
+band = 2
+reason = "Issue #780: class expansion of the generated deleting-destructor-only groups NeGbbStats / Singleton<NeGbbStats> / CPacketGbbStats (DBXV2 non-generated prospective/extension queues exhausted; next Gbb network event after NeGbbSelectableSkillSync #777). 10/11 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Vtable dat_140f8fac0 (14 slots): NeGbbStats : INetworkBroadcast : INetworkEvent plus Singleton<NeGbbStats> at +0x40 (dat_140f8fb38 in the constructor, dat_140f8fab0 in the destructors; instance dat_1415811e0) and a std::vector of 16-byte entries at +0x48. Own slots: ??_G 0x140217600, vf04 0x1402177c0, vf06 0x140217690, GetPacketType 0x140217680 (returns 0x74; missing from symbols.txt, added). Slot 1 is ICF shared_vfunc_140214500 (base vf01 + queue clear, inlined into the constructor) and slot 10 ICF ret_1_14001FA10. Members 0x140217530..0x140217a12: constructor, Singleton ??_G 0x1402175c0, ??_G, GetPacketType, vf06, Request 0x1402176f0, vf04, and CPacketGbbStats : NetPacketBase (vtable dat_140f8fb98): payload constructor 0x140217900 (size 0x18), destructor 0x140217930, ??_G 0x140217940 and Create 0x140217990. Payload: NetPacketHead (type 0x74) + four ints. 0x140217a20 starts NeGbbMsCommonCommand."
+scope_functions = ["0x140217530", "0x1402175c0", "0x140217600", "0x140217680", "0x140217690", "0x1402176f0", "0x1402177c0", "0x140217900", "0x140217930", "0x140217940", "0x140217990"]
+class_recovery = "partial"
+recovery_notes = "10/11 listed functions exact (830/1147 bytes). Relocations checked one-to-one: INetworkEvent constructor sub_1401fd170, empty vf01 0x14001f580, the vtables in scope_notes, instance dat_1415811e0, Monitor/HeapFree/operator new imports, vector destructor sub_14006f480 and _Emplace_reallocate sub_1400be1f0 (ICF copies shared with other 16-byte element types), SetReceivedSequence sub_1401fd1d0, the battle system dat_1415681c0 (sub_140155f70, handler +0xd5e0 with sub_1401a2fe0), the network manager dat_14157f0b0 (IsConnected sub_1401fda40) and NetPacketBase sub_1401ff500/sub_1401ff520. Partial: vf04, see deferred_reason. The meaning of the four entry values is unidentified; battle-system types are GUESS-named declaration views."
+behavior = "Gbb statistics broadcast. Request(four ints), while connected and in the Gbb mode (sub_140155f70), queues an entry under the event's monitor. The per-frame vf04 sends each queued entry as a type 0x74 payload (zeroed, session byte, next sequence, the four values) with Send(packet, 7, 1), then empties the queue. On receive (vf06) it records the sequence and passes the payload to the battle system's handler at +0xd5e0 (sub_1401a2fe0), which forwards the four values to sub_1407f9fd0."
+elapsed_hours = 0.7
+iterations = 40
+discoveries = ["Claim #780: the /GS cookie exemption for pointer-free payload locals needs an empty user constructor on every nested struct over 8 bytes too, not only on the payload itself: without one on the 16-byte GbbStatsEntry member vf04 gets a cookie whatever form the payload preset takes.", "Claim #780: under /Ob1 an implicit or defaulted packet destructor is not inlined into ??_G either; compiling this unit with /Ob2 makes ??_GCPacketGbbStats exact with an out-of-line-defined destructor but then also inlines the packet constructor and destructor into vf04."]
+deferred_reason = "vf04: ours inlines ~CPacketGbbStats, which the retail ??_G also does but vf04 does not (trade-off of #754; inline kept because only then is ??_G exact). With an out-of-line destructor vf04 is 85.5% and only prologue/epilogue slots differ: retail homes rbp at +0x10 and the lock at +0x18 and restores registers from rsp, ours swaps the two homes and restores through r11. Loop forms (iterator, range-for, for_each, index), lock scope, clear/erase, entry copy helpers and packet temporaries were tried without effect. Next step: find what reserves the second home slot, e.g. from an exact sibling with the same queue loop (NeGbbBattleStats, NeGbbCauseDamageStats)."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/PhotoModeSwitcher"
 band = 2
 reason = "Issue #359 finalizes untouched #353 scope (initial exploration rank 1119, band 2/effort 10.44/low confidence) after verified getter prerequisite #358 / 1166fee. Both listed lifetime functions now match, 227/227 bytes. Finalization uses zero additional MSVC compile attempts and adds no new matching bytes beyond the 60-byte wrapper from #353 and 167-byte destructor made exact by #358."

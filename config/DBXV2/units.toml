@@ -325,6 +325,15 @@ complete = true
 functions = ["0x1402ca5a0", "0x1402ca880"]
 
 [[unit]]
+name = "Game/Battle/NeGbbStats"
+complete = false
+functions = [
+  "0x140217530", "0x1402175c0", "0x140217600", "0x140217680",
+  "0x140217690", "0x1402176f0", "0x1402177c0", "0x140217900",
+  "0x140217930", "0x140217940", "0x140217990",
+]
+
+[[unit]]
 name = "Game/Battle/PhotoModeSwitcher"
 complete = true
 functions = ["0x14079d820", "0x14079d950"]
