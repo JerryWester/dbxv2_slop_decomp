@@ -1,4 +1,6 @@
 #pragma once
+#include <algorithm>
+#include <cstddef>
 #include "XG/Heap.h"
 #include "XG/Singleton.h"
 #include "Game/Battle/INetworkEvent.h"
@@ -9,7 +11,8 @@ namespace Battle {
 
 // GUESS: a player's selectable skill set, six ids (-1: none).
 struct GbbSelectableSkillSet {
-    GbbSelectableSkillSet() {
+    // Not a constructor: the payload presets its head first.
+    void Reset() {
         for (int i = 0; i < 6; ++i) {
             m_ids[i] = -1;
         }
@@ -18,20 +21,17 @@ struct GbbSelectableSkillSet {
 };
 static_assert(sizeof(GbbSelectableSkillSet) == 0x18, "observed copy size");
 
-// Packet type 0x6c payload (0x20 bytes). The inline constructors preset the
-// head (session left as is) and an empty skill set. PARTIAL (Request 86%):
-// retail stores the head first, merging byte 3 and the zero sequence into a
-// dword at +3 plus a byte at +7, then the 0xff skill set (xmm + qword). Here
-// the member constructor stores the skill set first; a -1 loop in the body
-// merges the sequence into the skill-set xmm store, memset in the body keeps
-// the order but uses three qword stores and no byte-3 merge, and assigning a
-// constructed temporary adds a stack copy.
+// Packet type 0x6c payload (0x20 bytes). The constructor presets the head, then
+// an empty skill set. GUESS: form of the clear over head bytes +3..+7; a plain
+// loop, memset or separate member stores do not give the retail stores.
 struct GbbSelectableSkillSyncData {
     GbbSelectableSkillSyncData() {
         m_head.m_type00 = 0x6c;
         m_head.m_unknown01 = 0;
-        m_head.m_unknown03 = 0;
-        m_head.m_sequence04 = 0;
+        m_head.m_session02 = -1;
+        std::fill_n(reinterpret_cast<unsigned char*>(&m_head) + offsetof(NetPacketHead, m_unknown03),
+                    sizeof(NetPacketHead) - offsetof(NetPacketHead, m_unknown03), 0);
+        m_skills08.Reset();
     }
 
     NetPacketHead m_head;            // type 0x6c
