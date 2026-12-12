@@ -40,8 +40,8 @@ void CmnSetting::AddEntry(const CmnSettingEntry& entry) {
     m_entries1f0.push_back(item);
 }
 
-void CmnSetting::vf15() {
-    OggyBase::vf15();
+void CmnSetting::vf15(const OggyEventPrefix* event) {
+    OggyBase::vf15(event);
     sub_1402c83f0(this, 1, 1);
 }
 

@@ -37,7 +37,7 @@ public:
     void vf11(Eva::EmDrawContext* context) override;
     void vf13(const OggyEventPrefix* event) override;
     void vf14(const OggyEventPrefix* event) override;
-    void vf15() override;
+    void vf15(const OggyEventPrefix* event) override;
     void vf17(const OggyEventPrefix* event) override;
 private:
     int m_value1f0;

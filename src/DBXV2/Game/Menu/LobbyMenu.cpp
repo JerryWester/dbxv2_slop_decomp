@@ -144,7 +144,7 @@ void LobbyMenu::vf14(const OggyEventPrefix* event) {
     }
 }
 
-void LobbyMenu::vf15() {
+void LobbyMenu::vf15(const OggyEventPrefix*) {
     m_value1f4 = -2;
     sub_1406970e0(sub_140668cc0(g_1415681d0));
     sub_14057c9d0(this, 0);

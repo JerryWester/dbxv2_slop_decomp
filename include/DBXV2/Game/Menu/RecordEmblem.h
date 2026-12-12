@@ -73,7 +73,7 @@ public:
     ~RecordEmblem() override;
     void vf09(float elapsed) override;
     void vf14(const OggyEventPrefix* event) override;
-    void vf15() override;
+    void vf15(const OggyEventPrefix* event) override;
     void vf17(const OggyEventPrefix* event) override;
 
 private:

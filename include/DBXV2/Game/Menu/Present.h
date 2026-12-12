@@ -139,7 +139,7 @@ public:
     void vf03() override;
     void vf11(Eva::EmDrawContext* ctx) override;
     void vf14(const OggyEventPrefix* event) override;
-    void vf15() override;
+    void vf15(const OggyEventPrefix* event) override;
     void vf17(const OggyEventPrefix* event) override;
     void OnCount(unsigned short received, unsigned short total) override;
     void OnReceive(int result) override;

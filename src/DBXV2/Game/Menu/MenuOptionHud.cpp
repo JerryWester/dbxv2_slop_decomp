@@ -16,7 +16,7 @@ void MenuOptionHud::vf14(const OggyEventPrefix*) {
     g_menu_opt_state_cf0c = 1;
 }
 
-void MenuOptionHud::vf15() {
+void MenuOptionHud::vf15(const OggyEventPrefix*) {
     int state = g_menu_opt_state_cf0c;
     if (m_obj728 == nullptr) state = 2;
     g_menu_opt_state_cf0c = state;

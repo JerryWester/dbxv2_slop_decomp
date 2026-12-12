@@ -108,7 +108,7 @@ void Present::vf14(const OggyEventPrefix* event) {
     }
 }
 
-void Present::vf15() {
+void Present::vf15(const OggyEventPrefix*) {
     switch (m_mode) {
     case 0:
         m_state = 0x22;

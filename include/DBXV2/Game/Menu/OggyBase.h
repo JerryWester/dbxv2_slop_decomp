@@ -201,7 +201,7 @@ public:
     virtual void vf12();
     virtual void vf13(const OggyEventPrefix* event);
     virtual void vf14(const OggyEventPrefix* event);
-    virtual void vf15();
+    virtual void vf15(const OggyEventPrefix* event);
     virtual void vf16(const OggyEventPrefix* event);
     virtual void vf17(const OggyEventPrefix* event);
 

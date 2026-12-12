@@ -89,7 +89,7 @@ Kokuzouko::~Kokuzouko() {
     Battle::ReleaseCharacterFiles(&m_char_files);
 }
 
-void Kokuzouko::vf15() {
+void Kokuzouko::vf15(const OggyEventPrefix*) {
     sub_14066d830(this, 4, 0);
     if (m_mode1f0 == 0 || m_mode1f0 == 3) {
         sub_14066d830(this, 2, 1);

@@ -24,7 +24,7 @@ public:
     ~CmnSetting() override {}                        // inlined in ??_G 0x1406605b0
     void vf09(float elapsed) override;               // 0x140660900
     void vf14(const OggyEventPrefix* event) override;  // 0x140660710
-    void vf15() override;                              // 0x1406606e0
+    void vf15(const OggyEventPrefix* event) override;  // 0x1406606e0
     void vf17(const OggyEventPrefix* event) override;  // 0x140660740
 
     void AddEntry(const CmnSettingEntry& entry);  // 0x140660610

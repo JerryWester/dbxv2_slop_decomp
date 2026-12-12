@@ -90,7 +90,7 @@ TtlMenuTopMenu::~TtlMenuTopMenu() {
     Battle::ReleaseCharacterFiles(&m_files2b8);
 }
 
-void TtlMenuTopMenu::vf15() {
+void TtlMenuTopMenu::vf15(const OggyEventPrefix*) {
     if (m_state1f0 == 21) return;
     sub_14066d830(this, 2, 1);
     sub_14066d830(this, 4, 0);

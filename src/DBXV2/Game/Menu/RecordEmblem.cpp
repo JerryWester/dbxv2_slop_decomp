@@ -141,8 +141,8 @@ void RecordEmblem::vf14(const OggyEventPrefix* event) {
     m_event3b0 = 1;
 }
 
-void RecordEmblem::vf15() {
-    OggyBase::vf15();
+void RecordEmblem::vf15(const OggyEventPrefix* event) {
+    OggyBase::vf15(event);
     sub_1402c82a0(this, 0x2a, -1);
 }
 

@@ -95,7 +95,7 @@ XV1Kokuzouko::~XV1Kokuzouko() {
     Battle::ReleaseCharacterFiles(&m_char_files);
 }
 
-void XV1Kokuzouko::vf15() {
+void XV1Kokuzouko::vf15(const OggyEventPrefix*) {
     sub_14066d830(this, 4, 0);
     if (m_mode1f0 == 0) {
         sub_14066d830(this, 2, 1);

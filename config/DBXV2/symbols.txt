@@ -25123,7 +25123,7 @@
 0x14054aca0 0x41a ??1Kokuzouko@Menu@Game@XG@@UEAA@XZ kind=func  # medium
 0x14054b0c0 0x3c ??_GKokuzouko@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x14054b100 0x7f8 sub_14054b100 kind=func
-0x14054b900 0x4a ?vf15@Kokuzouko@Menu@Game@XG@@UEAAXXZ kind=func
+0x14054b900 0x4a ?vf15@Kokuzouko@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=func
 0x14054b950 0x85 ?vf14@Kokuzouko@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=func
 0x14054b9f0 0x484 ?vf17@Kokuzouko@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=func
 0x14054be80 0x89 ?vf11@Kokuzouko@Menu@Game@XG@@UEAAXPEAVEmDrawContext@Eva@4@@Z kind=func
@@ -25172,7 +25172,7 @@
 0x140550470 0x2f3 ??0XV1Kokuzouko@Menu@Game@XG@@QEAA@HHHH@Z kind=func  # vtable dat_1410b9b60, OggyBaseSe(2, 0x4c)
 0x140550770 0x41a ??1XV1Kokuzouko@Menu@Game@XG@@UEAA@XZ kind=func  # medium
 0x140550b90 0x3c ??_GXV1Kokuzouko@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x140550bd0 0x44 ?vf15@XV1Kokuzouko@Menu@Game@XG@@UEAAXXZ kind=func
+0x140550bd0 0x44 ?vf15@XV1Kokuzouko@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=func
 0x140550c20 0x7d ?vf14@XV1Kokuzouko@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=func
 0x140550ca0 0x47c ?vf17@XV1Kokuzouko@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=func
 0x140551120 0x89 ?vf11@XV1Kokuzouko@Menu@Game@XG@@UEAAXPEAVEmDrawContext@Eva@4@@Z kind=func
@@ -25788,7 +25788,7 @@
 0x14057ae00 0x33b ??0LobbyMenu@Menu@Game@XG@@QEAA@HH@Z kind=func  # guess
 0x14057b140 0x1d4 ??1LobbyMenu@Menu@Game@XG@@UEAA@XZ kind=func  # medium
 0x14057b320 0x3c ??_GLobbyMenu@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x14057b360 0x36 ?vf15@LobbyMenu@Menu@Game@XG@@UEAAXXZ kind=func  # guess
+0x14057b360 0x36 ?vf15@LobbyMenu@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=func  # guess
 0x14057b3a0 0x1d ?vf14@LobbyMenu@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=leaf  # actual slot14; #461
 0x14057b3c0 0xd ?vf13@LobbyMenu@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=leaf  # actual slot13; #461
 0x14057b3d0 0x11d ?vf17@LobbyMenu@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=func  # guess
@@ -26087,7 +26087,7 @@
 0x14059125c 0xc ??_EPresent@Menu@Game@XG@@WBPA@EAAPEAXI@Z kind=func  # guess
 0x140591268 0xc ??_EPresent@Menu@Game@XG@@WBPI@EAAPEAXI@Z kind=func  # guess
 0x140591280 0x3c ??_GPresent@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1405912c0 0x68 ?vf15@Present@Menu@Game@XG@@UEAAXXZ kind=func  # guess
+0x1405912c0 0x68 ?vf15@Present@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=func  # guess
 0x140591330 0x1c0 ?vf14@Present@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=func  # guess
 0x1405914f0 0x33c ?vf17@Present@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=func  # guess
 0x140591830 0x76 ?vf11@Present@Menu@Game@XG@@UEAAXPEAVEmDrawContext@Eva@4@@Z kind=func  # guess
@@ -26558,7 +26558,7 @@
 0x1405b3aa0 0x356 XG::Game::Menu::RecordEmblem::RecordEmblem_ctor_or_dtor_1 kind=func  # guess
 0x1405b3e00 0x341 ??1RecordEmblem@Menu@Game@XG@@UEAA@XZ kind=func  # medium
 0x1405b4150 0x3c ??_GRecordEmblem@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1405b4190 0x24 ?vf15@RecordEmblem@Menu@Game@XG@@UEAAXXZ 
+0x1405b4190 0x24 ?vf15@RecordEmblem@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z 
 0x1405b41c0 0x1e ?vf14@RecordEmblem@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z 
 0x1405b41e0 0xa1 ?vf17@RecordEmblem@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z 
 0x1405b42a0 0x22 sub_1405b42a0 kind=func
@@ -26607,7 +26607,7 @@
 0x1405b8a10 0x3b8 XG::Game::Menu::RecordEmotion::RecordEmotion_ctor_or_dtor_1 kind=func  # guess
 0x1405b8dd0 0x2c1 ??1RecordEmotion@Menu@Game@XG@@UEAA@XZ kind=func  # medium
 0x1405b90a0 0x3c ??_GRecordEmotion@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1405b90e0 0x81 ?vf15@RecordEmotion@Menu@Game@XG@@UEAAXXZ kind=func
+0x1405b90e0 0x81 ?vf15@RecordEmotion@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=func
 0x1405b9170 0x43 ?vf14@RecordEmotion@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=func
 0x1405b91e0 0x6a sub_1405b91e0 kind=func
 0x1405b9250 0x10 sub_1405b9250 kind=leaf
@@ -27723,7 +27723,7 @@
 0x140602040 0x3c sub_140602040 kind=func
 0x140602080 0x3c ??_GTitleMenu@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1406020c0 0x198 sub_1406020c0 kind=func
-0x140602260 0x7e ?vf15@TitleMenu@Menu@Game@XG@@UEAAXXZ kind=func  # guess
+0x140602260 0x7e ?vf15@TitleMenu@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=func  # guess
 0x1406022e0 0x311 ?vf14@TitleMenu@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=func  # guess
 0x140602600 0x11 ?vf13@TitleMenu@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=func  # guess
 0x140602620 0x291 XG::Game::Menu::TitleMenu::vf17 kind=func  # guess
@@ -29243,7 +29243,7 @@
 0x1406604e0 0xba sub_1406604e0 kind=func
 0x1406605b0 0x56 ??_GCmnSetting@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x140660610 0xc6 ?AddEntry@CmnSetting@Menu@Game@XG@@QEAAXAEBUCmnSettingEntry@234@@Z kind=func  # CmnSetting (GUESS name); #688
-0x1406606e0 0x23 ?vf15@CmnSetting@Menu@Game@XG@@UEAAXXZ kind=func  # CmnSetting (GUESS name); #688
+0x1406606e0 0x23 ?vf15@CmnSetting@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=func  # CmnSetting (GUESS name); #688
 0x140660710 0x23 ?vf14@CmnSetting@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=func  # CmnSetting (GUESS name); #688
 0x140660740 0xf ?vf17@CmnSetting@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=func  # CmnSetting (GUESS name); #688
 0x14066074f 0x1a frag_14066074f kind=frag
@@ -29533,7 +29533,7 @@
 0x14066cdd0 0x3c ??_GOggyBase@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x14066ce10 0x56 ??_GOggyBaseSe@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x14066ce70 0xf3 sub_14066ce70 kind=func
-0x14066cf70 0x13 ?vf15@OggyBase@Menu@Game@XG@@UEAAXXZ kind=leaf   # inferred ABI/table binding; #403
+0x14066cf70 0x13 ?vf15@OggyBase@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=leaf   # inferred ABI/table binding; #403
 0x14066cf90 0x14 ?vf14@OggyBase@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=leaf   # inferred ABI/table binding; #403
 0x14066cfb0 0x8 ?vf13@OggyBase@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=leaf   # inferred ABI/table binding; #403; event arg from dispatcher sub_14066ce70 #761
 0x14066cfc0 0x54 ?vf16@OggyBaseSe@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=func   # inferred ABI/table binding; #403
@@ -29580,7 +29580,7 @@
 0x14066fec0 0xb9 sub_14066fec0 kind=func
 0x14066ff90 0x2ed ??1MenuOptionHud@Menu@Game@XG@@UEAA@XZ kind=func  # medium
 0x140670280 0x3c ??_GMenuOptionHud@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1406702c0 0x1d ?vf15@MenuOptionHud@Menu@Game@XG@@UEAAXXZ kind=leaf  # inferred slot #676
+0x1406702c0 0x1d ?vf15@MenuOptionHud@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=leaf  # inferred slot #676
 0x1406702e0 0xb ?vf14@MenuOptionHud@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=leaf  # inferred slot #676
 0x1406702f0 0x2b ?vf13@MenuOptionHud@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=func  # inferred slot #676
 0x140670320 0x1e4 ?vf17@MenuOptionHud@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=func  # inferred event ABI #676
@@ -42413,7 +42413,7 @@
 0x1408cc8a0 0x76b ??0TtlMenuTopMenu@Menu@Game@XG@@QEAA@XZ kind=func # guess
 0x1408cd010 0x22b ??1TtlMenuTopMenu@Menu@Game@XG@@UEAA@XZ kind=func  # medium
 0x1408cd240 0x3c ??_GTtlMenuTopMenu@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1408cd280 0xfa ?vf15@TtlMenuTopMenu@Menu@Game@XG@@UEAAXXZ kind=func # guess
+0x1408cd280 0xfa ?vf15@TtlMenuTopMenu@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=func # guess
 0x1408cd380 0x6a ?vf14@TtlMenuTopMenu@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=func # guess
 0x1408cd3f0 0x17 ?vf17@TtlMenuTopMenu@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=func # guess
 0x1408cd410 0x196 ?vf11@TtlMenuTopMenu@Menu@Game@XG@@UEAAXPEAVEmDrawContext@Eva@4@@Z kind=func # guess

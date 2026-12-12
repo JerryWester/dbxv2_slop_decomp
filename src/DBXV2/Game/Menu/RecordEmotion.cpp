@@ -16,7 +16,7 @@ void sub_140698b90(void* manager, void* ui, int* out);
 void sub_14066d890(OggyBase* self, int first, int second, int third);
 const wchar_t* sub_14066d170(OggyBase* self, const wchar_t* key, std::uintptr_t first, std::uintptr_t second);
 void sub_1402c8340(OggyBase* self, int index, const wchar_t* text);
-void sub_1402c82a0(OggyBase* self, int index, unsigned int value);
+void sub_1402c82a0(OggyBase* self, int index, int value);
 
 RecordEmotion::~RecordEmotion() {
     g_record_sys_8310->Func828C70();
@@ -133,17 +133,14 @@ void RecordEmotion::vf14(const OggyEventPrefix* event) {
     m_bits4ac |= 1u << bit;
 }
 
-// NON_MATCHING: retail forwards its second argument to Menu::OggyBase::vf15,
-// so slot 15 takes a parameter there; changing that shared signature needs a
-// claim on Game/Menu/OggyBase and its overrides (#569).
-void RecordEmotion::vf15() {
+void RecordEmotion::vf15(const OggyEventPrefix* event) {
     if (m_tab1f4 == 1) {
         RecordAccessory* accessory = g_record_sys_8310->Func828B40(-1)->Get();
         Func5B9630(m_index1f0, accessory->Func829130(m_index1f0));
     }
     Func5BA2E0(0);
-    OggyBase::vf15();
-    sub_1402c82a0(this, 0x2a, 0xffffffff);
+    OggyBase::vf15(event);
+    sub_1402c82a0(this, 0x2a, -1);
 }
 
 }  // namespace Menu

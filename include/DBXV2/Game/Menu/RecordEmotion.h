@@ -74,7 +74,7 @@ public:
     virtual ~RecordEmotion();
     void vf09(float elapsed) override;
     void vf14(const OggyEventPrefix* event) override;
-    void vf15() override;
+    void vf15(const OggyEventPrefix* event) override;
 
 private:
     void Func66DBD0();  // sub_14066dbd0

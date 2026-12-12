@@ -237,7 +237,7 @@ void TitleMenu::vf14(const OggyEventPrefix* event) {
     }
 }
 
-void TitleMenu::vf15() {
+void TitleMenu::vf15(const OggyEventPrefix*) {
     if (m_scene) {
         m_scene->Func5FC920();
         return;

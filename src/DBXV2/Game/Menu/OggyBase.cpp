@@ -98,7 +98,7 @@ void OggyBase::vf14(const OggyEventPrefix* event) {
     }
 }
 
-void OggyBase::vf15() {
+void OggyBase::vf15(const OggyEventPrefix*) {
     m_flags1b4.bit1 = 1;
     m_flags1b4.bit2 = 0;
 }

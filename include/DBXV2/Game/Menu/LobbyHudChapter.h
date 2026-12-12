@@ -14,7 +14,7 @@ public:
     ~LobbyHudChapter() override {}        // inlined in ??_G 0x14057ac80
     void vf09(float elapsed) override;    // 0x14057ad60
     void vf14(const OggyEventPrefix* event) override { OggyBase::vf14(event); }
-    void vf15() override { OggyBase::vf15(); }
+    void vf15(const OggyEventPrefix* event) override { OggyBase::vf15(event); }
     void vf17(const OggyEventPrefix* event) override {}
 
     // Kinds 0..4 select chapter frames 1..5; other kinds fall back to 1.
