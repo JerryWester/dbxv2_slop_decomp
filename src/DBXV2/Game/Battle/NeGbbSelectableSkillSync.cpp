@@ -63,21 +63,6 @@ void NeGbbSelectableSkillSync::Request(const GbbSelectableSkillSet* skills) {
     }
 }
 
-CPacketGbbSelectableSkillSync::CPacketGbbSelectableSkillSync(const GbbSelectableSkillSyncData* data)
-    : NetPacketBase(data, sizeof(GbbSelectableSkillSyncData)) {
-}
-
-// Out of line: Request calls 0x140217440.
-CPacketGbbSelectableSkillSync::~CPacketGbbSelectableSkillSync() {
-}
-
-CPacketGbbSelectableSkillSync* CPacketGbbSelectableSkillSync::Create(const void* data, int size) {
-    if (data == nullptr) {
-        return nullptr;
-    }
-    return XG_NEW CPacketGbbSelectableSkillSync(data, size);
-}
-
 }  // namespace Battle
 }  // namespace Game
 }  // namespace XG

@@ -165,6 +165,12 @@ inline_level = 2  # #848/#905: packet lifetime boundary
 functions = ["0x140219ae0", "0x140219b10", "0x140219b20", "0x140219b70"]
 
 [[unit]]
+name = "Game/Battle/CPacketGbbSelectableSkillSync"
+complete = true
+inline_level = 2  # #848/#906: packet lifetime boundary
+functions = ["0x140217410", "0x140217440", "0x140217450", "0x1402174a0"]
+
+[[unit]]
 name = "Game/Battle/CharacterFileTable"
 functions = [
   "0x1402db6a0", "0x1402db770", "0x1402db830", "0x1402db870", "0x1402db8c0",
@@ -922,12 +928,8 @@ functions = [
 
 [[unit]]
 name = "Game/Battle/NeGbbSelectableSkillSync"
-complete = false
-functions = [
-  "0x140217140", "0x1402171c0", "0x140217200", "0x140217270",
-  "0x140217280", "0x1402172e0", "0x140217410", "0x140217440",
-  "0x140217450", "0x1402174a0",
-]
+complete = true
+functions = ["0x140217140", "0x1402171c0", "0x140217200", "0x140217270", "0x140217280", "0x1402172e0"]
 
 [[unit]]
 name = "Game/Battle/NeGbbStats"
