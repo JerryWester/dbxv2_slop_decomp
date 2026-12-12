@@ -178,6 +178,19 @@ deferred_reason = "Remaining differences are LTCG boundaries (dropped first argu
 
 [[unit]]
 module = "xgcore"
+name = "Eva/EmShaderContext"
+band = 4
+reason = "#964: continues #24. 114/125 exact; the rest are std::deque lifetimes, the two large initialisers and register/scheduling differences."
+class_recovery = "partial"
+recovery_notes = "Layout and all listed methods are written. The sampled fields that only other classes use keep neutral names; EmMatrixInverse (0x180041aa0) is still declared only."
+behavior = "Keeps the world, view, projection and light matrices plus fog, hemisphere, shadow and screen parameters of an Eva draw, and uploads each group as vertex or pixel shader constants."
+elapsed_hours = 0.2
+iterations = 100
+deferred_reason = "Constructor, destructor, copy constructor and PopMatrix inline std::deque with different unwind state. ResetContext is 0x8f1 against 0x853 bytes and was not revisited. ApplyLightVectorParameter (96.79%) differs in the row-copy order after the world*view product and in an unaligned load of the camera row. ApplyFogParameter (91.86%) differs in scheduling. GetHemiSphereCoeffA/B/C differ in the destination register of the alpha multiply. SetScreenSize2D differs in alternating movaps/movdqa row copies."
+discoveries = ["#964: matrix products written through the shared operator* with MultiplyMatrix as an internal-linkage function give the original register use in the getters that multiply; this replaces the earlier link-time-codegen explanation.", "#964: with fp:fast, fog-like factors written as repeated 1.0f / range expressions match ApplyMrtDepth; ApplyFogParameter is closest with the reciprocal stored in the output slot and negated at the end.", "#964: ApplyLightColorParameter needs an unsigned loop counter. A signed one unrolls into a different induction variable.", "#964: ApplyInitialShaderParameter calls ApplyAmbOclEnable, ApplyMrtGlare and ApplyMrtDepth instead of inlining them, and refills one float[4] for each constant."]
+
+[[unit]]
+module = "xgcore"
 name = "Eva/EmShaderDriverChain"
 band = 4
 reason = "Issue #539: exploration extension queue_rank 5 (band 4, effort 33.55, medium confidence) reviewed the two pending factories, createDriverVsParam (0x180067e50, 0x658) and createDriverPsParam (0x1800684b0, 0x644)."
@@ -185,7 +198,11 @@ class_recovery = "partial"
 recovery_notes = "#539 triage only, no source change. Both factories follow createDriverMatrix/createDriverGlobal: allocate a handle from EmShaderDriverMemoryPool (Alloc plus the inlined Find), then a 37-case (VS) / ~36-case (PS) switch placement-constructs one param class per id. Each param class sets its own defaults (float 1.0/0.5/8.0 constants, index ints, a table-scaled float for one VS id) after the IEmShaderDriverParam handle at +0x08."
 blockers = ["73 distinct unnamed param vtables (dat_18034df60..dat_18034eac0 and the PS range) have no RTTI/symbol names. Their slots point to unnamed or unlisted functions (sub_18006b...-sub_180072...; shared slots 0x18006d8b0/0x18006d980 are not in symbols.txt). The param classes and their owning TU must be identified and given layouts before these factories can be written without inventing ~70 class identities."]
 deferred_reason = "Needs the shader-driver param class family to be recovered first. Next step: claim the owner of sub_18006b000-sub_180072400 (likely an EmShaderDriverParam TU), name classes from the VS/PS info tables (emGetShaderDriverVsInfo/PsInfo name strings), then return to these factories."
-discoveries = ["#539: tail merging in the target shares identical default-store sequences between cases (jmp L120/L226/L2c6), which is consistent with inline param constructors that have identical bodies.", "VS id 9 reads a 0x34-stride table near image+0x111330 to scale a float default."]
+discoveries = ["#961: 17 more functions exact (VP, WVP_Prev, W, the eight LightVec and two RimLight Apply bodies, Create, Release, releaseDriverGlobal, createDriverMatrix). The elapsed_hours and iterations fields cover #961 only.", "#961: callers of the matrix helpers keep pointers in r8-r10 across the calls. cl 19.00 does this in a plain cl /c build when the callee is defined in the same TU with internal linkage (static), but not for an external definition. The helpers moved to Eva/EmMatrixMath.h; GetRimLightParameter is static for the same reason, so fncmp lists it as missing (it was and is unmatched; the written body is close, 352 of 375 bytes).", "#961: matrix products are a by-value operator* (copy a, multiply in place, return the result). Only this form gives the interleaved row copies of the target; the transposed upload is a separate inline helper whose local shares the stack slot of the operator's copy.", "#961 remaining: WLPB_SM/PM place light_vp in its own stack slot (target shares it with the second product), EyePos reads the row with an unaligned load through xmm2, createDriverGlobal swaps the two stores of its last case, WIT needs the body of sub_180041aa0 (0x80b bytes, no owner) with internal linkage. The VS/PS parameter factories stay blocked as described below.", "#539: tail merging in the target shares identical default-store sequences between cases (jmp L120/L226/L2c6), which is consistent with inline param constructors that have identical bodies.", "VS id 9 reads a 0x34-stride table near image+0x111330 to scale a float default."]
+elapsed_hours = 0.5
+iterations = 60
+behavior = "Shader-driver chain: builds lists of matrix, global and parameter drivers from a flag set, applies them by writing constant registers, and releases them. The matrix drivers upload transposed products, the light drivers the normalized light direction in object space, the rim drivers a colour scaled by how far the camera faces away from light 0."
+
 
 [[unit]]
 module = "xgcore"
@@ -1066,6 +1083,38 @@ discoveries = ["Claim #925: 0.029 hours claim-to-verification wall time, one com
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/CPacketQEnd"
+band = 2
+reason = "Claim #959: packet pair CPacketQEndClient/CPacketQEndHost of NeQEnd, in its own unit with inline_level = 2 from the start (#806). 8/8 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "CPacketQEndClient (vtable dat_140f92098, type 0x41, subtype 0x42, 0x20-byte payload) and CPacketQEndHost (vtable dat_140f920d0, type 0x41, subtype 0x43, 0x48-byte payload) : NetPacketBase, no added fields; slots 1..5 are the base's. Four functions per class form the block 0x140220510..0x140220742, between the other quest packets."
+scope_functions = ["0x140220510", "0x140220540", "0x140220570", "0x140220580", "0x140220590", "0x1402205e0", "0x140220630", "0x1402206c0"]
+class_recovery = "partial"
+recovery_notes = "8/8 listed functions exact; relocations checked one-to-one. Payload meanings are described with NeQEnd."
+behavior = "Quest end packets for a client's state and the host's state: typed construction over a payload they do not own, null-checked factories and conditional deletion."
+elapsed_hours = 0.105
+iterations = 1
+discoveries = ["Claim #959: time is shared with NeQEnd, not additional."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/CPacketQStart"
+band = 2
+reason = "Claim #963: packet pair CPacketQStartClient/CPacketQStartHost of NeQStart, in its own unit with inline_level = 2 from the start (#806). 8/8 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "CPacketQStartClient (vtable dat_140f921a8, type 0x3e, subtype 0x3f, 0x10-byte payload) and CPacketQStartHost (vtable dat_140f921e0, type 0x3e, subtype 0x40, 0x40-byte payload) : NetPacketBase, no added fields; slots 1..5 are the base's. Four functions per class form the block 0x140220750..0x140220982, directly after CPacketQEnd's."
+scope_functions = ["0x140220750", "0x140220780", "0x1402207b0", "0x1402207c0", "0x1402207d0", "0x140220820", "0x140220870", "0x140220900"]
+class_recovery = "partial"
+recovery_notes = "8/8 listed functions exact; relocations checked one-to-one. Payload meanings are described with NeQStart."
+behavior = "Quest start packets for a client's value and the host's state: typed construction over a payload they do not own, null-checked factories and conditional deletion."
+elapsed_hours = 0.07
+iterations = 1
+discoveries = ["Claim #963: time is shared with NeQStart, not additional."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/CPacketQuestAreaLeader"
 band = 2
 reason = "Claim #956: packet class CPacketQuestAreaLeader of NeAreaLeader, in its own unit with inline_level = 2 from the start (#806). 4/4 exact with MSVC v141."
@@ -1242,6 +1291,22 @@ discoveries = ["Claim #924: 0.0121 hours claim-to-verification wall time, one co
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/CPacketUltComb"
+band = 2
+reason = "Claim #965: the eight packet classes of the four NeUltComb* events in one unit with inline_level = 2 from the start (#806). 36/36 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "One contiguous block 0x14022a510..0x14022b147 between the NeUltCombJoin and NeUltCombResult event blocks, grouped by function kind across all classes (constructors, destructors, ??_G, Create, vf01), so it is one translation unit. Classes : NetPacketBase, no added fields: StandbyReq (vtable dat_140f94338, type 0x18), StandbyNtc (dat_140f94370), JoinReq (dat_140f943a8, 0x1a), JoinNtc (dat_140f943e0, 0x1b), StandbyResultReq (dat_140f94418, 0x1c), StandbyResultNtc (dat_140f94450), ResultReq (dat_140f94488), ResultNtc (dat_140f944c0). JoinReq and ResultReq have no payload constructor or out-of-line destructor in retail because nothing in the image sends them that way. StandbyResultReq uses the base's vf01. 0x14022b0f0 is a value check shared by two of the vf01 and not called from elsewhere."
+scope_functions = ["0x14022a510", "0x14022a540", "0x14022a570", "0x14022a5a0", "0x14022a5d0", "0x14022a600", "0x14022a630", "0x14022a640", "0x14022a650", "0x14022a660", "0x14022a670", "0x14022a680", "0x14022a690", "0x14022a6e0", "0x14022a730", "0x14022a780", "0x14022a7d0", "0x14022a820", "0x14022a870", "0x14022a8c0", "0x14022a910", "0x14022a9a0", "0x14022aa30", "0x14022aac0", "0x14022ab50", "0x14022abe0", "0x14022ac70", "0x14022ad00", "0x14022ad90", "0x14022ae00", "0x14022ae80", "0x14022af00", "0x14022af70", "0x14022afe0", "0x14022b050", "0x14022b0f0"]
+class_recovery = "partial"
+recovery_notes = "36/36 listed functions exact; relocations checked one-to-one. Field ranges come from the checks; their meaning is not recovered. The sizes come from the payload constructors; the full size of the ResultReq payload is not known from this unit. GUESS: field names, IsUltCombValueValid and IsFinite (sub_14020fdb0, shared with other packet classes)."
+behavior = "Packets of the ultimate combination exchange: standby, join, standby result and result, each as a request to the host and a notice from it. Besides construction, factories and deletion, vf01 validates a received payload: the head types, flags of 0 or 1, battle slots -1..13, a joined mask of at most six bits, per-slot result codes below 4, and finite values within 0..300 or 0..900."
+elapsed_hours = 0.085
+iterations = 2
+discoveries = ["Claim #965: time is shared with NeUltCombJoin, not additional. The NaN test here works on a copy of the bits, unlike CPacketMasterExit's reference form. The value check stays out of line at inline_level = 2 without help."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/CharacterFileTable"
 band = 3
 reason = "Issue #202: ready queue rank 1, effort 7.13, medium confidence. A standard extern-template declaration models the target's out-of-line vector destructor call and exactly recovers the 201-byte table destructor with v141; ResetCharacterFile remains unmatched."
@@ -1359,19 +1424,19 @@ discoveries = ["Initializing an index result to -1 and assigning it only for a f
 module = "xgcore"
 name = "Eva/ModelRenderer"
 band = 4
-reason = "Claim #890: new unit for the ModelRenderer template, 20 named members. Band 4 reflects the unmatched SetMaterial, SetTexture and DrawMeshGroup bodies."
+reason = "Claim #890: new unit for the ModelRenderer template, 20 named members. #968 added the free helper 0x1800abff0. Band 4 reflects the unmatched SetMaterial, SetTexture and DrawMeshGroup bodies."
 scope_reviewed = true
 layout_known = true
 scope_notes = "#890 review: all 20 members were read. The object is 0x150 bytes: three context references, world matrix at 0x20, node count/matrices/palette at 0x60, current world 0x80, culling view 0xc0, frustum 0x100, switches 0x128-0x134, material manager 0x138 and instancing parameters 0x140. The base and instanced instantiations share most bodies through ICF, so symbols.txt names one of the two for each address."
-scope_functions = ["0x1800ac070", "0x1800ac0b0", "0x1800ac200", "0x1800ac350", "0x1800ac3a0", "0x1800ac4a0", "0x1800ac670", "0x1800ac750", "0x1800ac790", "0x1800ac9c0", "0x1800acb60", "0x1800acbc0", "0x1800acc50", "0x1800ace70", "0x1800aceb0", "0x1800ad060", "0x1800ad1a0", "0x1800ad310", "0x1800ad320", "0x1800ad540"]
+scope_functions = ["0x1800abff0", "0x1800ac070", "0x1800ac0b0", "0x1800ac200", "0x1800ac350", "0x1800ac3a0", "0x1800ac4a0", "0x1800ac670", "0x1800ac750", "0x1800ac790", "0x1800ac9c0", "0x1800acb60", "0x1800acbc0", "0x1800acc50", "0x1800ace70", "0x1800aceb0", "0x1800ad060", "0x1800ad1a0", "0x1800ad310", "0x1800ad320", "0x1800ad540"]
 class_recovery = "partial"
-recovery_notes = "The layout and all 20 members are written. The private names and the InstancedRenderingParam fields are guesses. The helper at 0x1800abff0, called before each mesh group, is not recovered."
+recovery_notes = "The layout, all 20 members and the sampler-refresh helper at 0x1800abff0 are written. The private names and the InstancedRenderingParam fields are guesses."
 behavior = "Draws a model: saves and restores the material and texture switches, culls mesh groups against the view frustum, sets the world matrix per node or the skinning palette, applies animated materials, textures and samplers, and issues indexed draws (instanced with a second vertex stream). Two-sided materials draw back faces first."
-elapsed_hours = 0.3
-iterations = 45
-blockers = ["Visit(ModelGeometry) keeps r8 live across MultiplyMatrix and SetMaterial omits an argument of BeginContext. Both rely on the body of a function in another unit, which is consistent with LTCG and is not reproduced by cl /c.", "Base DrawMeshGroup calls DrawMeshImpl while cl inlines that body (target 535 bytes, source 671). The instanced variant has the same size as the target but swaps registers in the index-buffer lookup.", "SetTexture (414 bytes, same size) differs only in where two of the four zero stores of the uv-scale array are placed. SetVertexDeclarationImpl for the instanced tag differs by one byte in how the constants 2 and 8 are formed."]
-deferred_reason = "#890 stopped on request while SetTexture, SetVertexDeclarationImpl and DrawMeshGroup were still being tried."
-discoveries = ["Binding gdc.m_device to a reference before AddRef fixes the register assignment of the instanced DrawMeshImpl.", "A float array initialized with eight explicit 0.0f values shares the zero register of the integer loop counter; = {} and memset use a separate zero.", "GE::BufferDesc has the vertex stride at 0x08, read here for the instance stream.", "SetMaterial matches the target animation loops when the index is unsigned and the setter takes an int and checks <= 3 unsigned."]
+elapsed_hours = 0.1
+iterations = 71
+blockers = ["SetMaterial: the original does not set the second argument of EmMaterial::BeginContext, because the compiler knew that BeginContext ignores it; cl /c cannot know that across units. The rest has the original instruction sequence with rsi and rdi exchanged."]
+deferred_reason = "DrawMeshGroup (both variants, 90.30%) swaps r8 and rdx between the index-buffer pool and the slot. SetTexture (92.37%) places two of the four zero stores of the uv-scale array earlier; 20 declaration orders and a per-texture u/v struct did not match. SetVertexDeclarationImpl for the instanced tag materializes 8 before 2 in the Allocate arguments, as both EmVertexDeclaration::ApplyVertexDeclaration functions do."
+discoveries = ["#968: 16/21 exact. Visit(ModelGeometry) matches with the shared matrix operator*, so it was not a link-time-codegen limit. elapsed_hours and iterations (variants and rebuilds compiled) are for #968 only; #890 recorded 0.3 h and 45 iterations.", "#968: DrawMeshImpl is marked noinline because the original base DrawMeshGroup calls it; this gives both DrawMeshGroup variants the original size.", "#968: reading node_indices before node_count fixes the rsi/rdi assignment in DrawMeshGroup.", "Binding gdc.m_device to a reference before AddRef fixes the register assignment of the instanced DrawMeshImpl.", "A float array initialized with eight explicit 0.0f values shares the zero register of the integer loop counter; = {} and memset use a separate zero.", "GE::BufferDesc has the vertex stride at 0x08, read here for the instance stream.", "SetMaterial matches the target animation loops when the index is unsigned and the setter takes an int and checks <= 3 unsigned."]
 
 [[unit]]
 module = "xgcore"
@@ -5925,6 +5990,38 @@ discoveries = ["Claim #879: MasterExitCompareData has no constructor: the functi
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/NeQEnd"
+band = 3
+reason = "Claim #959: class expansion of a generated deleting-destructor-only group (coordinator-assigned Battle Ne* network events). 9/9 exact with MSVC v141; packets in Game/Battle/CPacketQEnd."
+scope_reviewed = true
+layout_known = true
+scope_notes = "NeQEnd : INetworkBroadcast : INetworkEvent (vtable dat_140f92528, 14 slots) plus Singleton<NeQEnd> at +0x40 (dat_140f925a0 in the constructor; instance dat_141581a30). Vectors of 0x24-byte client entries at +0x48 and 0x4c-byte host entries at +0x60 (payload and Send flag). Own slots: ??_G, vf01, vf04, vf06 and GetPacketType 0x140221330 (0x41), which was missing from symbols.txt and was added; slot 10 is ret_1. RequestClient 0x1402216c0 is called from 0x140806f25 and 0x140807691, RequestHost 0x1402217d0 from 0x140806f70 and 0x1408076e4. Ownership settled: 0x140220e60 is the _Emplace_reallocate instantiation for 0x24-byte elements, shared with sub_140807720 and sub_1408f86b0; 0x140221c00 is an allocator deallocate body and 0x140221c50 the _Emplace_reallocate for 0x48-byte elements of NeQStart. All three stay unassigned."
+scope_functions = ["0x1402210c0", "0x140221260", "0x1402212a0", "0x140221330", "0x140221340", "0x1402215b0", "0x1402216c0", "0x1402217d0", "0x1402219c0"]
+class_recovery = "partial"
+recovery_notes = "9/9 listed functions exact; relocations checked one-to-one. QuestEndClientState and QuestEndHostState (constructors 0x14080a860 and 0x14080a880, outside this unit and declared only) take their layout from the copies in this unit; the half-float format comes from the receivers sub_1408102b0 and sub_1408105a0. What each half float, count and value measures is not recovered. GUESS: the state, field and Request names."
+behavior = "Exchanges the players' state when a quest ends. RequestClient queues a type 0x41/0x42 packet with one player's slot, six half floats, two counts and a value; RequestHost queues a type 0x41/0x43 packet with a time and the same values (without counts) for four players. Both run under the monitor and keep a Send flag. Every update (vf04) broadcasts both queues with Send(packet, 8, flag), stamped with the own session and the next event sequence, and empties them. A received packet (vf06) is unpacked by subtype and given to the quest battle system when there is one, the client state together with the sender's session."
+elapsed_hours = 0.105
+iterations = 10
+discoveries = ["Claim #959: vf06 copies the payload into a local state struct with loads moved across stores. v141 does that only when the state is declared inside nested positive checks (if received, if data != nullptr) in vf06 itself; with early returns the same copy keeps every load and store in source order. A first version used __restrict on the payload pointer instead; that also matched but was not needed and is gone (#963).", "Claim #959: two queues cleared through temporaries that share one stack slot: each swap sits in its own block. The host payload constructor clears head bytes +3..+7 before it writes type, subtype and session."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/NeQStart"
+band = 3
+reason = "Claim #963: class expansion of a generated deleting-destructor-only group (coordinator-assigned Battle Ne* network events), after its sibling NeQEnd (#959). 9/9 exact with MSVC v141; packets in Game/Battle/CPacketQStart."
+scope_reviewed = true
+layout_known = true
+scope_notes = "NeQStart : INetworkBroadcast : INetworkEvent (vtable dat_140f92758, 14 slots) plus Singleton<NeQStart> at +0x40 (dat_140f927d0 in the constructor; instance dat_141581a38). Vectors of 0x18-byte client entries at +0x48 and 0x48-byte host entries at +0x60 (payload and Send flag). Own slots: ??_G, vf01, vf04, vf06 and GetPacketType 0x140222200 (0x3e), which was missing from symbols.txt and was added. Unlike NeQEnd, slot 10 is the zero-return. RequestClient 0x1402224b0 is called from 0x1408070b9 and 0x1408075f0, RequestHost 0x140222570 from 0x140807112 and 0x14080763f. STL instantiations left unassigned: 0x1402220a0 (~vector, 0x48-byte elements), 0x140221c50 (_Emplace_reallocate, same elements) and 0x1402228c0 (allocator deallocate by its place and size; not disassembled)."
+scope_functions = ["0x140221f10", "0x140222130", "0x140222170", "0x140222200", "0x140222210", "0x140222390", "0x1402224b0", "0x140222570", "0x140222690"]
+class_recovery = "partial"
+recovery_notes = "9/9 listed functions exact; relocations checked one-to-one. QuestStartClientState (folded constructor 0x14029f090) and QuestStartHostState (constructor 0x14080a8b0) are constructed elsewhere and declared only. The host state has a third group at +0x38 that its receiver sub_1408109c0 uses but the packet does not carry. The meaning of the values is not recovered. GUESS: the state, field and Request names."
+behavior = "Exchanges start values when a quest begins. RequestClient queues a type 0x3e/0x3f packet with one 64-bit value for the sender's player; RequestHost queues a type 0x3e/0x40 packet with two words and two groups of two 64-bit values, a count and a flag. Both run under the monitor and keep a Send flag. Every update (vf04) sends client packets with target 8 and host packets with target 7, stamped with the own session and the next event sequence, and empties both queues. A received packet (vf06) is unpacked by subtype and given to the quest battle system when there is one; the sequence is recorded twice."
+elapsed_hours = 0.07
+iterations = 6
+discoveries = ["Claim #963: vf06 checks the sequence and the payload once for both subtypes and again inside each case. Writing the cases directly in vf06 with nested positive checks matches without any aliasing qualifier; the same cases in inline helpers keep loads and stores in source order. This also replaced the __restrict first used in NeQEnd."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/NeQuestCast"
 band = 4
 reason = "Issue #438: DBXV2 prospective exploration rank 1216 (band 4, effort 23.55, low confidence; skipping Game/Menu/*, TtlBtlHudResult, TtlLoadVsCore, and Game/Common/OggyBase pending #423). Both functions (~NeQuestCast 1286B, ??_GNeQuestCast 60B; 1346/1346 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."
@@ -6122,6 +6219,22 @@ elapsed_hours = 0.0121
 iterations = 1
 discoveries = ["Claim #889: the request payload is cleared as a whole before the head is filled, the notice payload clears its body after the head, so they are two types of the same size. Loading the network manager once per send loop, separately from the timeout branch, matches with one inline send helper per queue.", "Claim #924: 0.0121 hours claim-to-verification wall time, one compile/compare iteration jointly for event/packet pair. Prior #889 calibration 0.2 hours/two iterations retained separately. All 5540 prior exact bodies/full physical relocation identities preserved; 456 other existing objects byte-identical. All event bodies and 8 vf04 code/cleanup/EH metadata items unchanged. Both packet RTTI/six-slot vtables/weak deleting aliases/code call-data/unwind/FuncInfo/IP-state/factory cleanup audited independently. Both native slot-1 pointers inherit NetPacketBase::vf01 at 0x1401ff590, matching unchanged headers. Only two 70-byte wrappers add credit. Existing 12-byte vector helper aliases retain earlier call-context/layout evidence; no new helper-byte comparison is asserted."]
 
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/NeUltCombJoin"
+band = 3
+reason = "Claim #965: class expansion of a generated deleting-destructor-only group (coordinator-assigned Battle Ne* network events). 11/11 exact with MSVC v141; packets in Game/Battle/CPacketUltComb."
+scope_reviewed = true
+layout_known = true
+scope_notes = "NeUltCombJoin : INetworkBroadcast : INetworkEvent (vtable dat_140f94030, 14 slots) plus Singleton<NeUltCombJoin> at +0x40 (dat_140f940a8 in the constructor; instance dat_141580ea8). 14 requests of 0x10 bytes at +0x48, one per battle slot, and the waiting notice at +0x128. Own slots: ??_G, vf01, vf03..vf06, vf07 0x140229f80 (0x1a) and GetPacketType 0x140229f70 (0x1b); the last two were missing from symbols.txt and were added. Slot 9 is ret_1. Notify 0x14022a240 has one caller, 0x14017c3bf in the ultimate combination controller's code. The event's address block is 0x140229ce0..0x14022a508; the packet block of all four UltComb events follows."
+scope_functions = ["0x140229ce0", "0x140229ec0", "0x140229f00", "0x140229f70", "0x140229f80", "0x140229f90", "0x140229fe0", "0x14022a060", "0x14022a0a0", "0x14022a240", "0x14022a260"]
+class_recovery = "partial"
+recovery_notes = "11/11 listed functions exact; relocations checked one-to-one. The controller at battle system +0x4c80 (sub_14017af20, sub_14017b1e0) is declared only. What the 0..300 value of a request measures is not recovered; the controller adds the values up. GUESS: field names, Notify and the controller names."
+behavior = "Collects who joins an ultimate combination. The host keeps the latest type 0x1a request per sender slot when its sequence is newer (vf05) and passes slot, join flag and value to the controller. Notify stores a mask of joined players; the next update (vf04) broadcasts it as type 0x1b with Send(packet, 4, 1), stamped with the local player and the next event sequence, and clears all requests but keeps their sequence numbers. A received notice (vf06) hands the mask to the controller. vf03 drops one player's request."
+elapsed_hours = 0.085
+iterations = 4
+discoveries = ["Claim #965: clearing the notice with memset gives retail's fresh zero register in vf04; assigning a value-initialized struct reuses the loop's zero and is two bytes shorter. The per-slot request array follows NeSystemLock."]
 
 [[unit]]
 module = "DBXV2"
@@ -6382,6 +6495,22 @@ behavior = "Scrolling language popup. vf09 opens the movie once the files are re
 elapsed_hours = 0.2
 iterations = 4
 discoveries = ["Claim #794: 5/6 exact on the first compile by reusing PopupPause. GetSelectedItem matches when mode and choice are read into locals and a switch assigns a result that starts at -1; returning from each case, if chains and ternaries order the blocks differently."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Menu/PopupPhotoUI"
+band = 2
+reason = "#960: exploration rank 430, band 2; class expansion of the deleting-destructor-only group. 6/6 functions exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Menu::OggyBaseSe subclass. Vtable dat_1411088a0: own slots are [0] ??_G 0x1407af260, [9] 0x1407af3a0 and [17] 0x1407af2c0. Slot 13 is the body folded with DArtBookMainUI::vf13 (#958), slots 11 and 14 are folded too. The run goes from the constructor 0x1407af090 to the StampList constructor 0x1407af800. Layout: borrowed setup +0x1f0, nine values +0x1f8, changed flag +0x21c, six movie function handles +0x220..+0x24f."
+scope_functions = ["0x1407af090", "0x1407af260", "0x1407af2c0", "0x1407af380", "0x1407af3a0", "0x1407af4d0"]
+class_recovery = "partial"
+recovery_notes = "6/6 listed functions exact, relocations and callees checked one-to-one. PopupPhotoSetup is recovered from its reads here only; its owner was not analyzed. TakeValue, SetupMovie and the setup member names are inferred from use. The original extent and possible readers of the changed flag outside this run are not established."
+behavior = "Photo setting popup: copies nine selected values from the owner's setup, loads POPUP_PHOTO_LOBBY, fills title, buttons, spin texts and selections from message keys, and stores the nine numbers the movie sends with send_setting."
+elapsed_hours = 0.1
+iterations = 3
+discoveries = ["The movie arguments are written field by field with the type first. A Set helper that takes the text as a parameter moves the type store after the text lookup.", "v141 fully unrolls the nine-iteration copy loops in the constructor and in vf17."]
 
 [[unit]]
 module = "DBXV2"
@@ -6700,6 +6829,22 @@ iterations = 2
 blockers = []
 deferred_reason = "Listed lifetime scope complete. Constructor0x1406515c0(417) remains guessed/manual work dependent on unrecovered SingleBase/Single<T> construction/state split and callback ABI. Shared slot9 provider1404ecb90 remains external and physically shared; do not rename it as uniquely owned or infer extension coverage of other unnamed helpers. Complete inherited RTTI, concrete child APIs and retained-field roles need separate evidence/owner review."
 discoveries = ["#460 exploration prospective queue_rank1189/band3/effort13.82/low selected as highest-ranked available non-generated untouched scope after #459. No prior PartnerCustomizeStatus issue/source/header/manifest found. Ready CThreadBase2.03/MiniGamePanel6.65/EmLockFreeSync2.18 previously attempted without changed evidence; user prefers untouched work. Both toolchains installed and Ninja current. Fresh REST resolves initial new-claim cache lag; live claim/PR/race checks passed. Actual12-byte secondary entry651948 added/race checked before implementation.", "Current elapsed_hours measures #460 claim-to-lifetime-EH-verification wall time, not active labor. iterations2 counts two owner compilation/comparison attempts; symbol-only extraction and authored diagnostic compilation excluded. Initial extraction failed because new adjustor lacked symbol entry; added observed12-byte symbol and reran extraction without recompiling owner. No hidden historical measurements.", "Attempt1 reproduces all597 normal bytes but emits an extra24-byte SDK wide-string destructor wrapper: original shared array callback049330 is a104-byte full string release/reset destructor with FuncInfo1-state/flags5, not this wrapper. Attempt2 standard extern template declaration for basic_string<wchar_t> destructor retains actual external instantiation; all scalar calls and array callbacks now bind same original104-byte provider with no emitted wrapper/Tidy body. This changes only own TU template emission, not shared SDK definitions, exception declarations or compiler flags. No new provider/helper match counted.", "Actual constructor417 stores caller values250/258/260, clears three children and text pointer, initializes secondary procedure at1f0, allocates shared textd00 via same615940 constructor used by LoginBonus/PhotoShop/ShopPopup/CSEditItem, and installs procedure state. Kept read-only: shared base/template construction ownership and callback ABI are still unrecovered; lifetime view alone is insufficient to expose constructor.", "All scoped call/data identities and20 table slots, COL offsets0/1f0 and weak deleting fallback resolve actual physical targets. Three framed lifetime FuncInfo fields, complete IP/state maps, transitions and __std_terminate import actions match; secondary adjustor has no runtime-unwind entry. Generated15-byte Single<T> helper is not independently identified as a new physical function and is excluded from counts.", "Canonical-v141 authored diagnostic proves required member offsets238/248/250/258/260/268, source prefix270 and null-preserving plus/minus1f0 base conversions and slot0/flag1 deletion through both interfaces. No Windows EH/UI/services/allocator runtime execution or complete class/ownership/API recovery claimed.", "All3202 prior exact functions and266 old source runtime code/data/unwind/full relocation inventories preserved. Inherited RTTI graph debt remains explicit (source6/original8 descriptors), with actual Helper/LayoutFixer bases omitted by existing opaque parent. Do not manufacture empty inheritance tags or infer full data parity from matching dispatch. Shared vf09 and other unnamed helpers remain external/unassigned rather than artificially creating completed class fragments.", "Final full Ninja, all46 tooling tests, complete prior-inventory comparison, lifetime EH checks and progress regeneration pass. Live report independently shows verified4/4/597 bytes and partial class recovery, with no named unassigned members. Constructor/shared/unnamed work is manually documented rather than silently inferred complete from empty extension inventory. README reports3206 exact functions across modules. Local images/objects/analysis remain ignored under build/.", "#465 declaration-only correction adds original procedure slot1: pure in SingleBase, external override in Single<T>. Root original table140f9f600 has purecall after deleting entry; DArtBookMenu/PartnerCustomizeStatus template and secondary tables bind slot1 to actual shared4dca80, MenuTitleDLCList/template to actual2fa670. Exactly7 old tables gain one entry, all old first entries/COL pointers preserved and no other runtime data/code/EH/relocation changes across270 objects. No existing function body changed. Prior one-entry table checks covered only lifetime slot0; full constructor/state/API still unrecovered. Historical measurements above are unchanged.", "Claim #596 (about 0.5 h, 1 compile/compare iteration): 0x1406515c0, guessed as a PartnerCustomizeStatus ctor/dtor, is PartnerCustomizeStatus::PartnerCustomizeStatus(int, void*, int); exact on the first build after recovering Single<T>: inline Single() { SetState(nullptr); m_state_set40 = 0; } and SetState(fn) { m_state28 = fn; ResetCount(); RestartTimer(); m_state_set40 = 1; } reproduce both 0x18-byte stack-temporary PMF copies (-1 marks the null value). This shared contract should also serve MenuTitleDLCList, DArtBookMenu, PartnerCustomize, CheFriendshipMain and FesGeneralReception constructors; all their existing matches are unchanged."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Menu/PartyDialog"
+band = 3
+reason = "#962: exploration, class expansion of the deleting-destructor-only group, same address run as OptionForStandAlone (#957). 13/13 functions exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Menu::OggyBase subclass. Vtable dat_1410c1fc8: own slots are [0] ??_G 0x140589830, [9] 0x140589aa0 and [11] 0x1405898d0; slots 16 and 17 are the folded empty bodies inherited from Menu::OggyBase. The run goes from the first constructor 0x140589360 to the PartyMenuPrivate constructor 0x14058a410. Layout: message index +0x1e0, CmnDialog +0x1e8, CSZenyWindow +0x1f0, name and match info +0x1f8, fee +0x228, state +0x22c, two timers +0x230, packet flag +0x238, packet +0x23c (0x92 bytes). The allocation size was not checked at the owner 0x14040ba80."
+scope_functions = ["0x140589360", "0x140589550", "0x140589830", "0x1405898d0", "0x140589920", "0x140589980", "0x1405899c0", "0x140589a50", "0x140589aa0", "0x140589ea0", "0x140589f60", "0x140589fc0", "0x14058a030"]
+class_recovery = "partial"
+recovery_notes = "13/13 listed functions exact, relocations and callees checked one-to-one. All method names are inferred from behavior. DuelOpponent and DuelPacket are reused from DuelDialog because the same functions are called on them. The two level bytes of the session (+0x65e6, +0x6cee), the meaning of the individual message numbers and the original class names are not established."
+behavior = "Message box of the party flow: picks the text and dialog mode by message, fills in the partner name and match rule, charges a fee from a level-difference table and opens the currency window for it, reports a lack of money, plays the message sound, and replaces a waiting message after it was shown for one second."
+elapsed_hours = 0.3
+iterations = 40
+discoveries = ["Open needs a wstring clear() after the default construction: without it v141 merges the capacity and size stores into one 16-byte store.", "UsesName written as separate if statements gives a compare chain when inlined in Open and a bit test in its own body. One || expression or a switch matches only one of the two.", "The fee table is a flat int array: a struct array or a two-dimensional array uses 64-bit index arithmetic.", "The session pointer is held in a local for the two level reads; otherwise v141 reuses the loaded global in the later null check.", "basic_string<wchar_t>::operator+= is shared out of line (0x1401b4000), declared as in VoteSelectUI.", "The second constructor computes the record name for message 28 and discards it."]
 
 [[unit]]
 module = "DBXV2"

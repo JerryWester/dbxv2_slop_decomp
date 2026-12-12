@@ -1,0 +1,96 @@
+#pragma once
+#include "Eva/EmMath.h"
+
+// Matrix helpers with internal linkage. Retail has one copy of each, and its
+// callers keep pointers in volatile registers (r8-r10) across the calls, so the
+// compiler saw the bodies when it built the callers. An internal definition in
+// each translation unit gives cl /c the same knowledge; identical copies fold
+// when linking. Whether the original had this header or relied on /GL is not
+// known.
+
+namespace XG {
+namespace Eva {
+
+static __forceinline __m128 MultiplyMatrixRow(const float* lhs, __m128 x, __m128 y, __m128 z, __m128 w) {
+    const __m128 zw = _mm_add_ps(_mm_mul_ps(_mm_set1_ps(lhs[3]), w), _mm_mul_ps(_mm_set1_ps(lhs[2]), z));
+    const __m128 xy = _mm_add_ps(_mm_mul_ps(_mm_set1_ps(lhs[1]), y), _mm_mul_ps(_mm_set1_ps(lhs[0]), x));
+    return _mm_add_ps(zw, xy);
+}
+
+// dst = dst * src (sub_18000f8e0, the external definition is in Eva/TransformMath).
+static __declspec(noinline) EmMatrix* MultiplyMatrix(EmMatrix* dst, const EmMatrix* src) {
+    const __m128 x = src->r[0], y = src->r[1], z = src->r[2], w = src->r[3];
+    dst->r[0] = MultiplyMatrixRow(dst->m[0], x, y, z, w);
+    dst->r[1] = MultiplyMatrixRow(dst->m[1], x, y, z, w);
+    dst->r[2] = MultiplyMatrixRow(dst->m[2], x, y, z, w);
+    dst->r[3] = MultiplyMatrixRow(dst->m[3], x, y, z, w);
+    return dst;
+}
+
+inline EmMatrix operator*(const EmMatrix& a, const EmMatrix& b) {
+    EmMatrix r = a;
+    return *MultiplyMatrix(&r, &b);
+}
+
+inline void Transpose(EmMatrix& out, const EmMatrix& in) {
+    __m128 r0 = in.r[0];
+    __m128 r1 = in.r[1];
+    __m128 r2 = in.r[2];
+    __m128 r3 = in.r[3];
+    _MM_TRANSPOSE4_PS(r0, r1, r2, r3);
+    out.r[0] = r0;
+    out.r[1] = r1;
+    out.r[2] = r2;
+    out.r[3] = r3;
+}
+
+// The same, but shuffling the source rows in memory.
+inline void TransposeDirect(EmMatrix& out, const EmMatrix& in) {
+    __m128 xy01 = _mm_shuffle_ps(in.r[0], in.r[1], 0x44);
+    __m128 zw01 = _mm_shuffle_ps(in.r[0], in.r[1], 0xee);
+    __m128 xy23 = _mm_shuffle_ps(in.r[2], in.r[3], 0x44);
+    __m128 zw23 = _mm_shuffle_ps(in.r[2], in.r[3], 0xee);
+    out.r[0] = _mm_shuffle_ps(xy01, xy23, 0x88);
+    out.r[1] = _mm_shuffle_ps(xy01, xy23, 0xdd);
+    out.r[2] = _mm_shuffle_ps(zw01, zw23, 0x88);
+    out.r[3] = _mm_shuffle_ps(zw01, zw23, 0xdd);
+}
+
+// Transposes the rotation part; the last row and column are copied (sub_180031440).
+static __declspec(noinline) void TransposeRotation(EmMatrix* out, const EmMatrix* in) {
+    float m00 = in->m[0][0], m01 = in->m[1][0], m02 = in->m[2][0], m03 = in->m[0][3];
+    float m10 = in->m[0][1], m11 = in->m[1][1], m12 = in->m[2][1], m13 = in->m[1][3];
+    float m20 = in->m[0][2], m21 = in->m[1][2], m22 = in->m[2][2], m23 = in->m[2][3];
+    float m30 = in->m[3][0], m31 = in->m[3][1], m32 = in->m[3][2], m33 = in->m[3][3];
+    out->m[0][0] = m00;
+    out->m[0][1] = m01;
+    out->m[0][2] = m02;
+    out->m[0][3] = m03;
+    out->m[1][0] = m10;
+    out->m[1][1] = m11;
+    out->m[1][2] = m12;
+    out->m[1][3] = m13;
+    out->m[2][0] = m20;
+    out->m[2][1] = m21;
+    out->m[2][2] = m22;
+    out->m[2][3] = m23;
+    out->m[3][0] = m30;
+    out->m[3][1] = m31;
+    out->m[3][2] = m32;
+    out->m[3][3] = m33;
+}
+
+// Inverts a matrix that holds only a rotation and a translation (sub_1800726c0).
+static __declspec(noinline) void InverseRigid(EmMatrix* m) {
+    TransposeRotation(m, m);
+    EmVector t = m->Row(3);
+    float x = -(t.x * m->m[0][0] + t.y * m->m[1][0] + t.z * m->m[2][0]);
+    float y = -(t.x * m->m[0][1] + t.y * m->m[1][1] + t.z * m->m[2][1]);
+    float z = -(t.x * m->m[0][2] + t.y * m->m[1][2] + t.z * m->m[2][2]);
+    m->m[3][0] = x;
+    m->m[3][1] = y;
+    m->m[3][2] = z;
+}
+
+}  // namespace Eva
+}  // namespace XG

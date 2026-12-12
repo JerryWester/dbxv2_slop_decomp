@@ -88,6 +88,11 @@ false `noexcept`, or replacement STL internals.
   with out-references (`EmSinCos(s, c, angle)`). Two local `sinf`/`cosf` results
   give the same size but another operand order in the rotated sums (seen in
   `EmSpritePolygon::Rotate` and `EmSpriteAccum::ApplyTrans`).
+- **Loads moved across stores when copying into a local struct (v141):**
+  Declare the local inside nested positive checks (`if (received) { data = ...;
+  if (data != nullptr) { State state; ... } }`). With early returns, or with the
+  copy in an inline helper, v141 keeps the loads and stores in source order
+  (seen in `NeQEnd::vf06` and `NeQStart::vf06`).
 
 - **Element access in unrolled vertex loops (xgcore):** `vertices[i].x = ...` and a
   reference (`auto& v = vertices[i]; v.x = ...`) schedule the stores differently
@@ -106,6 +111,31 @@ false `noexcept`, or replacement STL internals.
   by value fold early, so `* 2.0f` becomes `x + x`. With `const float&`
   parameters the multiplication stays (seen in `EmDrawUtil::DrawPlaneGridBase`,
   which uses `lerp(-1.0f, 1.0f, t)`).
+
+- **Volatile registers live across a call to a private helper (xgcore, v140):**
+  when the target keeps `this` or a pointer in `r8`-`r11` across a call, the
+  compiler knew which registers the callee uses. Plain `cl /c` does the same if
+  the callee is defined earlier in the TU with internal linkage
+  (`static __declspec(noinline)`); an external definition in the same TU does
+  not work. Write the helper's real body: its register use decides the result.
+  `fncmp.py` skips static functions, so keep the manifest entry in the owning
+  unit. See `Eva/EmMatrixMath.h` (`MultiplyMatrix`, `TransposeRotation`).
+- **Matrix products (xgcore):** `EmMatrix operator*(const EmMatrix& a, const
+  EmMatrix& b) { EmMatrix r = a; return *MultiplyMatrix(&r, &b); }` gives the
+  interleaved `load, load, store` row copies. Copying `*MultiplyMatrix(&t, &b)`
+  into a named local or taking `a` by value gives `load, store` pairs.
+- **Stack slot shared by two matrices:** put the second one in its own inline
+  helper (`setVsMatrix(device, reg, m)` with a local transposed copy).
+- **`1 << i` in a loop** becomes an induction variable updated with `rol r, 1`;
+  `_rotl(1, i)` does not.
+- **List release loops:** `p = cur; cur = cur->next; delete p;` and `next =
+  cur->next; delete cur; cur = next;` compile differently. Try both.
+- **Range factors under `/fp:fast`:** repeated `1.0f / range` expressions with
+  locals for near and far give the original `mulss` operand order; a named
+  reciprocal does not.
+- **`unsigned int` loop counters:** a constant-count loop that indexes a table
+  and a member array can count down in the original. Try an unsigned counter
+  before rewriting the loop.
 
 ## Inheritance, Alignment & Cross-DLL Imports
 

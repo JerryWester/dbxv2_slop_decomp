@@ -90,7 +90,7 @@ public:
 class __declspec(novtable) IEmShaderDriver : public IEmShaderDriverBase {
 public:
 #ifdef XGCORE_EXPORTS
-    explicit IEmShaderDriver(unsigned int handle) : m_handle(handle) {}
+    IEmShaderDriver() {}
     ~IEmShaderDriver();
 #endif
     virtual void Apply(EmDrawContext* context) = 0;  // [1]
