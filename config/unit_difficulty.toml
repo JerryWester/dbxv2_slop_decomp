@@ -6160,6 +6160,23 @@ discoveries = ["Claim #483 (2 compiles): 2/2 exact (809/809 bytes, 43/43 relocat
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/MenuPhotoSettingsHud"
+band = 3
+reason = "Issue #834: class expansion of the generated deleting-destructor-only group Game/Menu/MenuPhotoSettingsHud. RTTI/vtable/caller review found a 0x240-byte Menu::OggyBaseSe subclass with 11 own functions, the sibling of MenuTrainingHud (#828); 10/11 (1462/2008 bytes) match exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: XG::Game::Menu::MenuPhotoSettingsHud : Menu::OggyBaseSe. Vtable dat_1411085f8 has 18 slots; own entries are [0] ??_G 0x1407ae160, [9] vf09 0x1407ae480, [13]/[14] 0x1407ae1f0 (two identical overrides folded), [15] 0x1407ae1e0 and [17] 0x1407ae210; the last three were missing from the generated split and were added to symbols.txt. Slots 4 (empty), 11 (Menu::OggyBase::vf11 forwarder), 12 (0x140698290, folded with MenuTrainingHud) and 16 (0x1404f46a0, OggyBaseSe::vf16 forwarder) are folded bodies, defined here and left unassigned. MenuPhotoSettings' constructor 0x1407ad8c0 allocates 0x240 bytes; MenuPhotoSettings also calls 0x1407ae240, 0x1407ae2b0, 0x1407ae2f0 and 0x1407ae300. The UI slot 27 setter is folded into MenuTrainingHud's 0x140698530 and is not repeated here. 0x1407ae670 is only called from 0x1407ae2b0 and vf09."
+scope_functions = ["0x1407ae070", "0x1407ae160", "0x1407ae1e0", "0x1407ae1f0", "0x1407ae210", "0x1407ae240", "0x1407ae2b0", "0x1407ae2f0", "0x1407ae300", "0x1407ae480", "0x1407ae670"]
+class_recovery = "reviewed"
+recovery_notes = "10/11 listed functions exact. Every relocation of the exact functions was checked one-to-one: vtable dat_1411085f8 = ??_7MenuPhotoSettingsHud, OggyBaseSe ctor/dtor, Menu::OggyBase vf05/vf07/vf08/vf09, ReleaseCharacterFiles, std::wstring dtor sub_140049330, __imp_?HeapFree, the cookie pair, the helpers sub_1402b9ad0, sub_1402c8040/8340/83e0 and sub_14066d170/d5a0/d620/d830, the file/key tables dat_1414c15b0/5c0/5e0/5f0/630 (entries read from the image) and the literals. The bytes at +0x200 are not accessed by the listed functions. Method and member names are inferred."
+behavior = "Photo option popup driven by MenuPhotoSettings. The constructor builds OggyBaseSe(2, 256), requests POPUP_PHOTO.iggy/.iggytex and data/msg/photo_text and starts the movie. vf09, until the movie exists, waits for the base, opens it, fills the caption slots 3..46 and invokes Start. SetConfig passes eight option values to the movie's SetConfigData. GetConfig invokes GetConfigData and copies out the eight cached values, which slot 17 events store by row. GetHelpText reports the row and returns the text for OPT_TXT_00_<row>. Slot 12 invokes Exit and RequestData; slot 15 sets state 2, slots 13 and 14 set state 3 and input mask 1; ClearState resets it. The destructor releases the menu's character files and sets input mask 1."
+elapsed_hours = 0.15
+iterations = 1
+discoveries = ["Claim #834 matched 10/11 on the first compile by adapting MenuTrainingHud (#828): eight option values, no message table, texts through sub_14066d170, and a destructor that also releases the +0x1b8 character files."]
+deferred_reason = "MakeTextKey (0x1407ae670) needs evidence of how the original TU got basic_string::assign(const wchar_t*, size_t) and _Reallocate_for inlined; v141 /Ob1 calls assign out of line (0x222 vs 0x117 bytes). Same body and limit as MenuTrainingHud::MakeTextKey."
+
+[[unit]]
+module = "DBXV2"
 name = "Job/IFunctor"
 band = 2
 reason = "#487 necessary untouched header-only base for #475 job submission. Initial generated-only exploration144/band2/effort8.70/low reviewed as a real abstract8-byte interface with2 slots, not an arbitrary deleting-wrapper TU. Header reproduces original49-byte deleting code/call-data/EH in an authored derived consumer; no new manifest function/byte counts."

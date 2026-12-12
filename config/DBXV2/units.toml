@@ -1186,6 +1186,10 @@ complete = false
 functions = ["0x14066e630", "0x14066fde0", "0x14066ff90", "0x140670280", "0x1406702c0", "0x1406702e0", "0x1406702f0", "0x140670320", "0x1406707e0", "0x140670910", "0x140670970", "0x140671150"]
 
 [[unit]]
+name = "Game/Menu/MenuPhotoSettingsHud"
+functions = ["0x1407ae070", "0x1407ae160", "0x1407ae1e0", "0x1407ae1f0", "0x1407ae210", "0x1407ae240", "0x1407ae2b0", "0x1407ae2f0", "0x1407ae300", "0x1407ae480", "0x1407ae670"]
+
+[[unit]]
 name = "Game/Battle/TtlLoadVsCore"
 complete = false
 functions = ["0x140881360", "0x140881850", "0x140881890", "0x1408821c0"]
