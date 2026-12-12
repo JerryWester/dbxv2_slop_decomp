@@ -3,9 +3,16 @@
 
 namespace XG {
 namespace Game {
+namespace Menu {
+// Existing opaque cue-routing ABI, also used by Menu::OggyBase.
+int sub_1403613f0(void* handle, int cue, int priority, int mode, int unused, int flags);
+}
 namespace Sound {
 
-extern void sub_140361620(Handle* self);
+extern void sub_140361ec0(Handle* self);
+
+// Twelve-byte vectors passed to the opaque spatial audio interface.
+struct AudioVector3 { float x, y, z; };
 
 // Sound system singleton (dat_1415681f0).
 struct SoundSys81F0 {
@@ -16,6 +23,18 @@ struct SoundSys81F0 {
 extern SoundSys81F0* g_sound_sys_81f0;  // dat_1415681f0
 
 extern "C" {
+void sub_14099bd40(void* source, float minimum, float maximum);
+void sub_14099be10(void* source);
+void sub_14099ae84(void* listener, const AudioVector3* position);
+void sub_14099ad0c(void* listener, const AudioVector3* forward, const AudioVector3* up);
+void sub_14099af1c(void* listener);
+void sub_14099bd70(void* source, const AudioVector3* position);
+void sub_14099bcf4(void* source, const AudioVector3* velocity);
+void sub_1409968fc(void* player, int enabled);
+void sub_1409961b8(void* player, float value);
+void sub_140995bfc(void* player, int mode);
+int sub_140994224(int playback);
+void sub_14099475c(int playback, int flag);
 int sub_14099587c(void* player);
 int sub_140992bb4(void* owner, void* output);
 int sub_140992d8c(void* owner);
@@ -30,6 +49,7 @@ void sub_140996af8(void* player, int ms);
 void sub_140996c24(void* player, float volume);
 void sub_1409974a8(void* player);
 void sub_14099a350(void* player, int ms);
+void sub_14099a330(void* player, int value);
 void sub_1409970c0(void* player);
 void sub_14099a370(void* player, int ms);
 void sub_14099ab58(void* listener);
@@ -74,7 +94,7 @@ Handle::Handle(int cue_id, int category, int keep_playing, void* player, void* o
       m_unk74(1.0f),
       m_unk78(-1) {
     if (!keep_playing && m_player != nullptr) {
-        sub_140361620(this);
+        ResetFade();
         sub_140995c94(m_player, 0);
     }
     int muted = g_sound_sys_81f0->IsMuted();
@@ -104,7 +124,7 @@ inline bool Handle::IsPlaying() const {
 
 inline void Handle::StopWithRelease(int release_ms) {
     if (m_player != nullptr) {
-        sub_140361620(this);
+        ResetFade();
         if (m_release_time != release_ms) {
             sub_14099a370(m_player, release_ms);
             m_release_time = release_ms;
@@ -122,7 +142,7 @@ inline void Handle::StopWithRelease(int release_ms) {
 Handle::~Handle() {
     if (IsPlaying()) {
         if (m_player != nullptr) {
-            sub_140361620(this);
+            ResetFade();
             sub_140995c94(m_player, 0);
         }
         StopWithRelease(500);
@@ -188,7 +208,7 @@ int Handle::IsPastStatusOne() {
 void Handle::SetPaused(int paused, int fade_ms) {
     if (m_player != nullptr) {
         if (fade_ms == 0) {
-            if (paused == 0) sub_140361620(this);
+            if (paused == 0) ResetFade();
             sub_140995c94(m_player, paused);
         } else {
             float duration = static_cast<float>(fade_ms);
@@ -213,6 +233,103 @@ void Handle::SetMuted(int muted) {
         SetVolume(m_volume);
     }
 }
+#pragma float_control(pop)
+
+int Handle::ResolveAndPlay(void* cue, int priority, int mode, int unused, int flags) {
+    if (m_player != nullptr && m_owner != nullptr && cue != nullptr) {
+        int id = sub_140992bb4(m_owner, cue);
+        if (id != -1) return Menu::sub_1403613f0(this, id, priority, mode, unused, flags);
+    }
+    return 0;
+}
+int Handle::PlayWithParameters(int cue, int priority, int release_ms, int temporary_value, int mode, int unused, int flags) {
+    if (m_player != nullptr && m_owner != nullptr) {
+        sub_14099a370(m_player, release_ms);
+        sub_14099a330(m_player, temporary_value);
+        int result = Menu::sub_1403613f0(this, cue, priority, mode, unused, flags);
+        sub_14099a330(m_player, 0);
+        return result;
+    }
+    return 0;
+}
+void Handle::ResetFade() {
+    if (m_player != nullptr) {
+        m_unk44 = 0;
+        m_unk48 = 0;
+        m_fade_scale = 1.0f;
+        float category = g_sound_sys_81f0->GetCategoryVolume(m_category);
+        sub_140996c24(m_player, category * m_volume * m_fade_scale * m_mute_scale);
+        sub_1409974a8(m_player);
+    }
+}
+void Handle::SetSourceRange(float minimum, float maximum) {
+    sub_140361ec0(this);
+    if (m_3d_source != nullptr) {
+        sub_14099bd40(m_3d_source, minimum, maximum);
+        sub_14099be10(m_3d_source);
+    }
+}
+void Handle::SetListenerTransform(const Eva::EmVector* position, const Eva::EmVector* forward) {
+    if (m_player != nullptr) {
+        sub_140361ec0(this);
+        if (position != nullptr) {
+            AudioVector3 p = {position->x, position->y, position->z};
+            sub_14099ae84(m_3d_listener, &p);
+        }
+        if (forward != nullptr) {
+            AudioVector3 f = {forward->x, forward->y, forward->z};
+            AudioVector3 up = {0.0f, 1.0f, 0.0f};
+            sub_14099ad0c(m_3d_listener, &f, &up);
+        }
+        sub_14099af1c(m_3d_listener);
+    }
+}
+void Handle::SetSourceTransform(const Eva::EmVector* position, const Eva::EmVector* velocity) {
+    if (m_player != nullptr) {
+        sub_140361ec0(this);
+        if (position != nullptr) {
+            AudioVector3 p = {position->x, position->y, position->z};
+            sub_14099bd70(m_3d_source, &p);
+        }
+        if (velocity != nullptr) {
+            AudioVector3 v = {velocity->x, velocity->y, velocity->z};
+            sub_14099bcf4(m_3d_source, &v);
+        }
+        sub_14099be10(m_3d_source);
+    }
+}
+void Handle::SetSpatialEnabled(int enabled) {
+    if (m_player != nullptr) {
+        if (enabled) {
+            sub_1409968fc(m_player, 1);
+            sub_140361ec0(this);
+            if (m_3d_source != nullptr) {
+                sub_14099bd40(m_3d_source, 0.0f, 100.0f);
+                sub_14099be10(m_3d_source);
+            }
+        } else sub_1409968fc(m_player, 0);
+    }
+}
+void Handle::SetPlayerValue(float value) {
+    if (m_player != nullptr) {
+        sub_1409961b8(m_player, value);
+        sub_1409974a8(m_player);
+    }
+}
+void Handle::SetFadeScale(float scale) { m_fade_scale = scale; }
+void Handle::SetPlayerMode(int mode) {
+    if (m_player != nullptr) {
+        if (mode == -1) sub_140995bfc(m_player, -1);
+        else if (mode == 0) sub_140995bfc(m_player, -2);
+        else sub_140995bfc(m_player, mode);
+    }
+}
+void Handle::SetPlaybackFlag(int flag) {
+    if (sub_140994224(m_playback.id) != -1) sub_14099475c(m_playback.id, flag);
+}
+void Handle::SetTag(int tag) { m_unk78 = tag; }
+#pragma float_control(precise, off, push)
+void Handle::ApplyVolume(float volume) { SetVolume(volume); }
 #pragma float_control(pop)
 
 }  // namespace Sound

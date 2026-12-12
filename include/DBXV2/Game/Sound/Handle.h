@@ -1,4 +1,5 @@
 #pragma once
+#include "Eva/EmMath.h"
 
 namespace XG {
 namespace Game {
@@ -27,6 +28,20 @@ public:
     int IsPastStatusOne();  // 0x140361330
     void SetPaused(int paused, int fade_ms);  // 0x140361360
     void SetMuted(int muted);  // 0x140361aa0
+
+    int ResolveAndPlay(void* cue, int priority, int mode, int unused, int flags);  // 0x140361520
+    int PlayWithParameters(int cue, int priority, int release_ms, int temporary_value, int mode, int unused, int flags);  // 0x140361590
+    void ResetFade();  // 0x140361620
+    void SetSourceRange(float minimum, float maximum);  // 0x140361680
+    void SetListenerTransform(const Eva::EmVector* position, const Eva::EmVector* forward);  // 0x1403616d0
+    void SetSourceTransform(const Eva::EmVector* position, const Eva::EmVector* velocity);  // 0x1403617b0
+    void SetSpatialEnabled(int enabled);  // 0x140361860
+    void SetPlayerValue(float value);  // 0x140361b30
+    void SetFadeScale(float scale);  // 0x140361c00
+    void SetPlayerMode(int mode);  // 0x140361c10
+    void SetPlaybackFlag(int flag);  // 0x140361c40
+    void SetTag(int tag);  // 0x140361c80
+    void ApplyVolume(float volume);  // 0x140361c90
 
 private:
     bool IsPlaying() const;
