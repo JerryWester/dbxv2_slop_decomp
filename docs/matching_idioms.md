@@ -64,6 +64,8 @@ false `noexcept`, or replacement STL internals.
   direct field assignment reuses an already-zeroed callee-saved register like
   `rsi` (seen in `RoomControl`, `TtlMenuFigureSelect`).
   Inline memset of an odd size (e.g. `0x5f`) is not expanded; it calls `memset`.
+  In an inline sub-object constructor, `memset` of a pointer array also keeps a zero
+  register of its own next to the null member initializers (seen in `CmnBg`).
 - **Rolled zeroing loops (8 qword stores per iteration, `sub rdx, 1; jne`, then
   tail stores):** this comes from a counted loop (`for (int i = 0; i < N; ++i)
   m_words[i] = 0;`) inside a *separate small inline constructor* of the

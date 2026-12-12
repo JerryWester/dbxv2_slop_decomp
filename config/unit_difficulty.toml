@@ -7285,6 +7285,22 @@ discoveries = ["Selected untouched exploration1165/band3/effort14.95/low after #
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/CmnBg"
+band = 3
+reason = "#986: exploration, class expansion of the deleting-destructor-only group. 15/15 functions exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI shows no base class. Vtable dat_1410e0b18 has only ??_G 0x140660b60. The run goes from the constructor 0x140660ad0 to 0x1406612f0 and shares its callers (Menu::Main, LoadVs, LoadVsGBB, TtlLoadVsCore, SelectStage, SelectCharacter); 0x140661380 has other callers and was not claimed. Layout: file table +0x08, kind +0x28, two 0x50-byte layers +0x30 (sprite container, texture container, five sprites +0x10, five node indices +0x38, enabled flag +0x4c). File names come from the 9x4 table dat_1414bf970."
+scope_functions = ["0x140660ad0", "0x140660b60", "0x140660bb0", "0x140660d00", "0x140660d20", "0x140660d80", "0x140660db0", "0x140660de0", "0x140660fb0", "0x140661080", "0x140661100", "0x140661190", "0x1406611b0", "0x140661250", "0x1406612f0"]
+class_recovery = "reviewed"
+recovery_notes = "15/15 listed functions exact; calls, data relocations and the 36 file name entries checked one-to-one. Layout, virtual interface, owned resources and all adjacent methods were reviewed. Method, member and enumerator names are inferred. Not checked: the allocation size at Menu::Main (0x140668d30), and what position points to at the Draw callers. Menu/Main.h still has its own view of this class (MenuObj5E8); unifying them changes Main.cpp and needs that unit in a claim."
+behavior = "Animated menu background with two layers of up to five sprites. Load(kind) releases the old background and requests the two .ems and two .emb files of one of nine kinds; Setup creates texture and sprite containers once the files are ready and one paused, hidden sprite per node. Layers can be enabled, given a frame and have the drawn node of each sprite changed; Play restarts enabled layers, Update advances and Draw draws sprites with a node."
+elapsed_hours = 0.2
+iterations = 24
+discoveries = ["GetFrame checks the sprite index but always reads the first sprite of the layer. This is retail behavior, not a source artifact.", "The nodes of the second layer stay -1 after Setup, so its sprites are drawn only after SetNode.", "Constructor: memset of the sprite pointers keeps a zero register of its own, separate from the null member initializers; a loop or value initialization shares or moves it.", "Draw, Update, Finalize, SetLayerEnabled and SetFrame need a Layer reference; indexing m_layers[i] each time computes other base addresses."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/CmnGuideWindow"
 band = 2
 reason = "Issue #807: class expansion of a generated deleting-destructor-only group (prospective exploration rank 492, band 2). RTTI/vtable review found a shared Menu::OggyBaseSe help window with ten own functions. 9/10 match exactly with MSVC v141. SetText differs only because retail inlines the wide string assignment."
