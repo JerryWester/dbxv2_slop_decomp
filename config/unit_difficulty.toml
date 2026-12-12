@@ -5185,6 +5185,23 @@ discoveries = ["Claim #425 matched 2/2 functions (629/629 bytes) on attempt 1 wi
 
 [[unit]]
 module = "DBXV2"
+name = "Afx/IEvent"
+band = 2
+reason = "#933: untouched prospective exploration rank 1, band 2, effort 8.70, low confidence. Generated wrapper is a real IEvent vptr/HeapFree boundary, but no independent non-generated implementation scope was found. Do not promote a wrapper-only TU."
+blockers = ["#933: resolve default-method/instantiating-TU ownership and the three-pointer suffix beyond the header known slots before assigning this wrapper a standalone scope."]
+scope_reviewed = false
+layout_known = false
+scope_functions = ["0x14003ff30"]
+scope_notes = "Metadata-only exploratory review plus owned 49-byte wrapper. RTTI type descriptor 0x1415165c0, COL 0x141235310, vtable start 0x140f63998; wrapper restores that vptr and conditionally calls imported XG::HeapFree. Twenty contiguous code pointers follow, and slots 1..19 use only the shared empty/zero bodies 0x14001f580/0x14001f590. Existing include/xgcore/Afx/AppEvent.h declares seventeen known slots; ownership/semantics of the contiguous suffix are not inferred from pointer adjacency. No shared default bodies were decompiled or claimed. A non-generated implementation/TU boundary and independent DBXV2 size evidence remain missing."
+class_recovery = "unknown"
+recovery_notes = "No source TU added and no new matches/bytes. The existing shared header is a source view, not a new certification of DBXV2 interface size or complete virtual API. Wrapper-only matching would not recover application dispatch behavior."
+behavior = "Scope review of the application-event listener teardown boundary; actual event dispatch/default ownership remains outside this proposed fragment."
+elapsed_hours = 0.0714
+iterations = 0
+discoveries = ["Claim #933: 0.0714 hours claim-to-scope-verification wall time, zero compiler invocations. Reviewed existing header/symbols, RTTI/vtable metadata and only the claimed wrapper. No game/source/header/manifest edits, no new functions/bytes. All 459 saved compiler-object hashes unchanged; no target extraction changed. No arbitrary wrapper-only TU created. New non-generated members require an expanded claim/race check before analysis."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Agent/Client/InformationListenerContainer"
 band = 3
 reason = "Issue #426: DBXV2 prospective exploration rank 1191 (band 3, effort 15.79, low confidence; ready=0, rebuild=0; skipping Game/Menu/* and Game/Battle/TtlBtlHudResult while Menu work continues in #423). Both functions (~InformationListenerContainer 623B, ??_GInformationListenerContainer 60B; 683/683 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."
