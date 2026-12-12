@@ -889,6 +889,22 @@ discoveries = ["Claim #902: event+packet jointly verified in 0.0143 hours claim-
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/CPacketGbbMsCommonSyncReply"
+band = 2
+reason = "#903: split the actual packet class from NeGbbMsCommonSyncReply; packet-only /Ob2 preserves external event lifetime calls and verifies 4/4 functions (255 bytes). Only the 70-byte deleting wrapper is newly exact."
+scope_reviewed = true
+layout_known = true
+scope_notes = "CPacketGbbMsCommonSyncReply : NetPacketBase, no added fields (0x18-byte allocation). Native RTTI and six-slot vtable 0x140f90128 reviewed. Owned payload constructor, ordinary destructor, deleting wrapper and factory are listed explicitly. Native slot 1 is the supported shared override at 0x14020ef10, retained. Other slots are inherited and the source vtable targets are audited. Event sender retains its external packet constructor/destructor calls."
+scope_functions = ["0x140218c20", "0x140218c50", "0x140218c60", "0x140218cb0"]
+class_recovery = "partial"
+recovery_notes = "4/4 exact (255 bytes). Native RTTI, all six vtable targets, vector-to-scalar weak fallback mode 1, code call/data relocation identities, unwind header/codes, FuncInfo scalar fields, IP/state tables and cleanup targets verified. Native factory cleanup code/relocations agree and preserve baseline source cleanup. External shared/inherited methods and broader payload/game-service contracts remain partial."
+behavior = "Type 0x75 packet wraps a 0x14-byte mission synchronization reply with mission key and replying session. Constructor forwards the payload; factory accepts data/size; lifetime restores the packet vtable, tears down NetPacketBase and conditionally frees the packet. Unnamed mission-key fields remain partial."
+elapsed_hours = 0.0123
+iterations = 1
+discoveries = ["Claim #903: event+packet jointly verified in 0.0123 hours claim-to-verification wall time, one compile/compare iteration (not additive across annotations). Prior claim #829 measurements retained separately: {\"elapsed_hours\": 0.35, \"iterations\": 4}. Preserved all 5520 prior exact bodies/full relocation identities; 441 other existing compiled objects byte-identical. Native RTTI, six vtable targets, weak scalar alias, code relocations, unwind header/codes, FuncInfo/IP-state tables, termination import and factory cleanup verified. Native slot 1: supported shared override at 0x14020ef10, retained. Three already-exact moved packet bodies are not new matching credit. Function bodies unchanged."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/CharacterFileTable"
 band = 3
 reason = "Issue #202: ready queue rank 1, effort 7.13, medium confidence. A standard extern-template declaration models the target's out-of-line vector destructor call and exactly recovers the 201-byte table destructor with v141; ResetCharacterFile remains unmatched."
@@ -5273,18 +5289,18 @@ discoveries = ["Claim #862: Pack is an inline function: Broadcast inlines it (th
 module = "DBXV2"
 name = "Game/Battle/NeGbbMsCommonSyncReply"
 band = 2
-reason = "Issue #829: class expansion of the generated deleting-destructor-only groups NeGbbMsCommonSyncReply / Singleton<NeGbbMsCommonSyncReply> / CPacketGbbMsCommonSyncReply (DBXV2 non-generated prospective/extension queues exhausted; Gbb network event sibling of NeGbbMsCommonCommand #824). 9/10 exact with MSVC v141."
+reason = "#903: ready queue rank 3, band 2, effort 2.95, high confidence. Actual packet TU split with packet-only /Ob2 applies #848/#867/#895/#897/#898 evidence. Event 6/6 exact (628 bytes), packet 4/4 exact (255 bytes); only the 70-byte packet deleting wrapper adds a match."
 scope_reviewed = true
 layout_known = true
-scope_notes = "NeGbbMsCommonSyncReply : INetworkBroadcast : INetworkEvent (vtable dat_140f90050, 14 slots) plus Singleton<NeGbbMsCommonSyncReply> at +0x40 (dat_140f900c8 in the constructor; instance dat_141581998), no own data. Own slots: ??_G 0x140218a00, vf06 0x140218a80, GetPacketType 0x140218a70 (returns 0x75; missing from symbols.txt, added). Slot 1 (shared_vfunc_1401DAE10), slot 4 (empty 0x14001f580) and the zero-return slots are ICF bodies and stay unassigned. Members 0x140218940..0x140218d32: constructor, Singleton ??_G 0x1402189c0, Request 0x140218b00 (called by the vf06 of NeGbbMsObjectBreakSync and NeGbbMsPointRallySync), and CPacketGbbMsCommonSyncReply : NetPacketBase (vtable dat_140f90128): payload constructor 0x140218c20 (size 0x14), destructor 0x140218c50, ??_G 0x140218c60 and Create 0x140218cb0. 0x140218d40 starts NeGbbMsObjectBreakSync."
-scope_functions = ["0x140218940", "0x1402189c0", "0x140218a00", "0x140218a70", "0x140218a80", "0x140218b00", "0x140218c20", "0x140218c50", "0x140218c60", "0x140218cb0"]
+scope_notes = "#903: event TU now owns only the event/singleton functions in scope_functions; four packet lifetime/factory functions move to CPacketGbbMsCommonSyncReply. Event layout, virtual declarations and function bodies are unchanged. Historical combined ownership/layout review: NeGbbMsCommonSyncReply : INetworkBroadcast : INetworkEvent (vtable dat_140f90050, 14 slots) plus Singleton<NeGbbMsCommonSyncReply> at +0x40 (dat_140f900c8 in the constructor; instance dat_141581998), no own data. Own slots: ??_G 0x140218a00, vf06 0x140218a80, GetPacketType 0x140218a70 (returns 0x75; missing from symbols.txt, added). Slot 1 (shared_vfunc_1401DAE10), slot 4 (empty 0x14001f580) and the zero-return slots are ICF bodies and stay unassigned. Members 0x140218940..0x140218d32: constructor, Singleton ??_G 0x1402189c0, Request 0x140218b00 (called by the vf06 of NeGbbMsObjectBreakSync and NeGbbMsPointRallySync), and CPacketGbbMsCommonSyncReply : NetPacketBase (vtable dat_140f90128): payload constructor 0x140218c20 (size 0x14), destructor 0x140218c50, ??_G 0x140218c60 and Create 0x140218cb0. 0x140218d40 starts NeGbbMsObjectBreakSync."
+scope_functions = ["0x140218940", "0x1402189c0", "0x140218a00", "0x140218a70", "0x140218a80", "0x140218b00"]
 class_recovery = "partial"
-recovery_notes = "9/10 listed functions exact. Relocations checked one-to-one: INetworkEvent constructor sub_1401fd170, empty vf01 0x14001f580, the vtables in scope_notes, instance dat_141581998, HeapFree/operator new imports, SetReceivedSequence sub_1401fd1d0, NextSequence sub_1401fd1e0, the battle system dat_1415681c0 (sub_140155f70) and its mission table +0xf2b0 (sub_1401a4fd0), GBBMissionCommon's reply handler sub_1401a3dc0, the network manager dat_14157f0b0 (+0x50 session, +0x54 host, GetLocalPlayer 0x1401fd680, Send sub_1401fdee0) and NetPacketBase sub_1401ff500/sub_1401ff520. Partial: ??_GCPacketGbbMsCommonSyncReply. Mission types are the declaration views in GBBMissionCommon.h."
+recovery_notes = "6/6 listed functions exact (628 bytes). All earlier instruction bytes and physical relocation identities preserved. The owning sender has 7 unchanged code/cleanup/exception-metadata items, retaining its external packet constructor/destructor boundary. Existing guessed payload meanings and external game-service contracts remain incomplete; the prior class-recovery classification is retained."
 behavior = "Reply to a Gbb mission sync (packet type 0x75). Request, not used by the host, sends the mission key bytes and the replying machine's session slot with Send(packet, 2, 1), or runs the packet locally through vf06 when the session and local player slots agree. On receive (vf06) the mission object is looked up by its one-byte key and, when its +0x0c value agrees, is told which session slot replied."
-elapsed_hours = 0.35
-iterations = 4
-discoveries = ["Claim #829: an array of three chars in the mission key brings a /GS cookie into Request even though the payload has a constructor; three separate fields do not.", "Claim #829: the payload constructor and Request run the same reset; storing the command byte last in it keeps that store out of the merged -1 stores, as in retail."]
-deferred_reason = "??_GCPacketGbbMsCommonSyncReply (30%): retail inlines the packet destructor while Request calls the out-of-line copy. Resolved by a separate packet translation unit built with /Ob2, which needs the per-unit flag decision in issue #806."
+elapsed_hours = 0.0123
+iterations = 1
+discoveries = ["Claim #829: an array of three chars in the mission key brings a /GS cookie into Request even though the payload has a constructor; three separate fields do not.", "Claim #829: the payload constructor and Request run the same reset; storing the command byte last in it keeps that store out of the merged -1 stores, as in retail.", "Claim #903: event+packet jointly verified in 0.0123 hours claim-to-verification wall time, one compile/compare iteration (not additive across annotations). Prior claim #829 measurements retained separately: {\"elapsed_hours\": 0.35, \"iterations\": 4}. Preserved all 5520 prior exact bodies/full relocation identities; 441 other existing compiled objects byte-identical. Native RTTI, six vtable targets, weak scalar alias, code relocations, unwind header/codes, FuncInfo/IP-state tables, termination import and factory cleanup verified. Native slot 1: supported shared override at 0x14020ef10, retained. Three already-exact moved packet bodies are not new matching credit. Function bodies unchanged."]
+
 
 [[unit]]
 module = "DBXV2"

@@ -57,22 +57,6 @@ void NeGbbMsCommonSyncReply::Request(unsigned char mission, unsigned char unknow
     }
 }
 
-CPacketGbbMsCommonSyncReply::CPacketGbbMsCommonSyncReply(const GbbMsCommonSyncReplyData* data)
-    : NetPacketBase(data, sizeof(GbbMsCommonSyncReplyData)) {
-}
-
-// Out of line: Request calls 0x140218c50. PARTIAL: the retail deleting
-// destructor 0x140218c60 inlines it (see CPacketGbbBattleStats).
-CPacketGbbMsCommonSyncReply::~CPacketGbbMsCommonSyncReply() {
-}
-
-CPacketGbbMsCommonSyncReply* CPacketGbbMsCommonSyncReply::Create(const void* data, int size) {
-    if (data == nullptr) {
-        return nullptr;
-    }
-    return XG_NEW CPacketGbbMsCommonSyncReply(data, size);
-}
-
 }  // namespace Battle
 }  // namespace Game
 }  // namespace XG
