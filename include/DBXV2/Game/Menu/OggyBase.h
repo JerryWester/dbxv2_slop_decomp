@@ -35,7 +35,11 @@ struct OggyUiPrefix {
         void* unknown_slots06[3];
         int (*width)(OggyUiPrefix* self);      // slot9
         int (*height)(OggyUiPrefix* self);     // slot10
-        void* unknown_slots11[16];
+        void* unknown_slots11[3];
+        void (*set_slot14)(OggyUiPrefix* self, float first, float second);
+        void* unknown_slots15[2];
+        void (*set_slot17)(OggyUiPrefix* self, float first, float second, float third, float fourth);
+        void* unknown_slots18[9];
         // slots 27..29 and 35: configured by Menu::OggyBase::vf08 after creation.
         void (*set_slot27)(OggyUiPrefix* self, void* value);
         void (*set_slot28)(OggyUiPrefix* self, void* value);
@@ -70,6 +74,8 @@ static_assert(offsetof(OggyUiPrefix::Interface, advance) == 0x08, "observed UI s
 static_assert(offsetof(OggyUiPrefix::Interface, display) == 0x18, "observed UI slot3");
 static_assert(offsetof(OggyUiPrefix::Interface, draw_region) == 0x28, "observed UI slot5");
 static_assert(offsetof(OggyUiPrefix::Interface, width) == 0x48, "observed UI slot9");
+static_assert(offsetof(OggyUiPrefix::Interface, set_slot14) == 0x70, "observed UI slot14");
+static_assert(offsetof(OggyUiPrefix::Interface, set_slot17) == 0x88, "observed UI slot17");
 static_assert(offsetof(OggyUiPrefix::Interface, set_slot27) == 0xd8, "observed UI slot27");
 static_assert(offsetof(OggyUiPrefix::Interface, refresh_slot31) == 0xf8, "observed UI slot31");
 static_assert(offsetof(OggyUiPrefix::Interface, set_callback) == 0x118, "observed UI slot35");

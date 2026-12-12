@@ -1,4 +1,5 @@
 #pragma once
+#include <cstdarg>
 
 namespace XG {
 // Game-side value-array wrapper, called externally. RTTI and constructor give
@@ -6,6 +7,7 @@ namespace XG {
 // array stride and remaining API/ownership details are not recovered here.
 class OggyDataValues {
 public:
+    OggyDataValues();  // 0x1407973d0, empty until SetFormat
     explicit OggyDataValues(int count);
     virtual ~OggyDataValues();
     void SetInt(int index, int value);
@@ -16,6 +18,9 @@ public:
     void SetInt64(int index, long long value);
     void SetValue(int index, const void* value);
     int IsNonzero(int index) const;
+    // GUESS: name (OsqArchiveUI2, #844). sub_140797470 builds one value per
+    // format letter: i integer, b boolean, w wide string. Zero on failure.
+    int SetFormat(const char* format, va_list arguments);
     int GetCount() const;
     const void* GetData() const;
 private:

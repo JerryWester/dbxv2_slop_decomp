@@ -6035,6 +6035,22 @@ discoveries = ["Claim #739: the symbol sub_14057f740 (0x34) actually covered two
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/OsqArchiveUI2"
+band = 2
+reason = "Issue #844: class expansion of a generated deleting-destructor-only group. RTTI/vtable review found an OggyBaseSe subclass with three lifetime functions, one own virtual and a run of movie method wrappers. All match exactly with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: OsqArchiveUI2 : OggyBaseSe. Vtable dat_1410dac90 (18 slots): own entries are [0] ??_G 0x140635dd0 and [11] 0x140636000. Slot 9 (0x140462c80) is a folded body and stays unassigned. The only owner is OsqArchive (members constructed at 0x140631650, released at 0x140631760), and every nonvirtual function here is called from OsqArchive code or from a wrapper of this class. The wrappers pass an index into the 23-entry method table dat_1414bf120 and a format string; the table names identify each one. Two call helpers are folded with sibling classes and stay external: 0x1406359c0 (void call, placed in OsqArchiveUI1) and 0x1405a9180 (call without arguments). Members: loading flag +0x1f0 and 23 method handles +0x1f8."
+scope_functions = ["0x140635d10", "0x140635d70", "0x140635dd0", "0x140635e50", "0x140635f60", "0x140636000", "0x140636160", "0x140636200", "0x140636240", "0x140636260", "0x140636280", "0x1406362b0", "0x1406362e0", "0x140636310", "0x140636350", "0x1406363b0", "0x1406363d0", "0x1406363f0", "0x140636460", "0x140636490", "0x1406364c0", "0x1406364f0", "0x140636520", "0x140636550", "0x140636580", "0x1406365b0"]
+class_recovery = "partial"
+recovery_notes = "26/26 listed functions exact. Relocation and callee targets were checked one-to-one. The folded slot 9 body, the meaning of the wrapper arguments and the original member names are not established."
+behavior = "Quest map movie of the story quest archive (OSQ_ARCHIVE_2.iggy). Load releases the old movie and requests the two files; Create starts the loaded movie and resolves its 23 methods by name; Unload drops both. The draw function sets up a tilted 3D view with a 1280x650 drawing rectangle before the normal draw. The remaining functions each call one movie method (scrolling, quest titles, routes, lines, stage change) with arguments packed from a format string: i integer, b boolean, w wide string. The query wrappers return whether the movie's numeric result is nonzero."
+elapsed_hours = 0.2
+iterations = 3
+discoveries = ["Claim #844: sub_1407973d0 is the default constructor of OggyDataValues and sub_140797470 its printf-style builder (format, va_list).", "In CallResult va_start comes before the argument array is constructed.", "The method lookup loop walks separate name and handle pointers with a counter, as in StoreTitle; indexing both arrays makes the compiler drop the counter.", "OggyUiPrefix slots 14 (two floats) and 17 (four floats) are set before the 3D view; their meaning is unknown."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/PartnerCustomize"
 band = 3
 reason = "Issue #476: DBXV2 prospective exploration rank 1165 (band 3, effort 16.57, low confidence). Both listed destructor functions match 100% exact (2/2, 731/731 bytes, 20/20 relocations verified) in 4 compiles."
