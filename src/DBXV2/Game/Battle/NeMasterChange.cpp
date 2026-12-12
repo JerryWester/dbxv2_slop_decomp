@@ -37,22 +37,6 @@ void NeMasterChange::vf04(Job::HandlePrefix* job) {
     m_queue48.clear();
 }
 
-CPacketMasterChange::CPacketMasterChange(const MasterChangeData* data)
-    : NetPacketBase(data, sizeof(MasterChangeData)) {
-}
-
-// Out of line: vf04 calls 0x14021bd90. PARTIAL: the retail deleting
-// destructor 0x14021bda0 inlines it (see CPacketGbbBattleStats).
-CPacketMasterChange::~CPacketMasterChange() {
-}
-
-CPacketMasterChange* CPacketMasterChange::Create(const void* data, int size) {
-    if (data == nullptr) {
-        return nullptr;
-    }
-    return XG_NEW CPacketMasterChange(data, size);
-}
-
 }  // namespace Battle
 }  // namespace Game
 }  // namespace XG
