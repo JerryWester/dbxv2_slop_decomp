@@ -1261,7 +1261,7 @@ functions = [
 
 [[unit]]
 name = "Game/Battle/NeUltCombResult"
-complete = false
+complete = true
 functions = [
   "0x14022b150", "0x14022b320", "0x14022b360", "0x14022b3d0",
   "0x14022b3e0", "0x14022b3f0", "0x14022b400", "0x14022b480",
