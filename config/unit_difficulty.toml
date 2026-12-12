@@ -267,6 +267,24 @@ discoveries = ["SetId has equal-length target and baseline code with register-al
 
 [[unit]]
 module = "xgcore"
+name = "XG/DateTime"
+band = 2
+reason = "Issue #779: manual exploration scope (rank_units.py does not group free functions; xgcore ready=0 and the ranked extension candidates are generated deleting-destructor-only groups). Four exported XG:: calendar helpers, largest 0xed bytes, no loops."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Contiguous exported block 0x1800d5670-0x1800d5889 immediately before XG/Timer. Uses the DateTime layout verified by XG/Time (#775). The only external call in the block is kernel32 SystemTimeToFileTime, reached through the inlined ConvertTickTime."
+scope_functions = ["0x1800d5670", "0x1800d56b0", "0x1800d5770", "0x1800d5860"]
+class_recovery = "reviewed"
+recovery_notes = "Free-function TU, no class state. All four exported helpers are implemented; FormatDateTime, GetWorkDay and CountMonth are exact. CountDay is complete in behavior but not exact in this build."
+behavior = "Pack a DateTime as decimal YYYYMMDDhhmmss; split a duration in seconds into days (capped at 0xffff), hours, minutes and seconds; return the signed difference of two dates in days, ignoring time of day, and in months."
+elapsed_hours = 5.5
+iterations = 3
+discoveries = ["CountDay inlines ConvertTickTime and AbsDiffTime from XG/Time. A diagnostic compile that includes Time.cpp and DateTime.cpp in one unit makes the same CountDay source match 0xed/0xed bytes (100%), so its logic is verified and only cross-TU inline visibility differs.", "elapsed_hours is claim-to-verification wall time and includes session interruptions."]
+blockers = ["CountDay (0x1800d5770) needs ConvertTickTime and AbsDiffTime visible for inlining. Retail is consistent with LTCG across TUs; evidence for shared header definitions or one common TU is needed before relocating those bodies (#775/#779)."]
+deferred_reason = "CountDay differs only by out-of-line calls to the two XG/Time helpers; moving them solely to obtain the match is not supported by current evidence."
+
+[[unit]]
+module = "xgcore"
 name = "XG/Time"
 band = 1
 reason = "Issue #775: manual exploration scope (rank_units.py does not group free functions; xgcore ready=0 and the two ranked extension candidates are generated deleting-destructor-only groups). Ten exported XG:: wall-clock helpers over Win32 time APIs, largest 0x7e bytes, no loops or unidentified callees."

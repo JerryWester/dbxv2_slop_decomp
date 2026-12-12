@@ -42,4 +42,14 @@ XGCORE_API void ConvertDateTime(unsigned __int64 time, DateTime& out);  // 0x180
 // Absolute difference of two FILETIMEs in whole seconds (100ns ticks / 1e7).
 XGCORE_API unsigned __int64 AbsDiffTime(_FILETIME a, _FILETIME b);  // 0x1800d6da0
 
+// Calendar arithmetic (XG/DateTime.cpp).
+// Packs the date as the decimal number YYYYMMDDhhmmss.
+XGCORE_API unsigned __int64 FormatDateTime(const DateTime& date);  // 0x1800d5670
+// Splits a duration in seconds into day (capped at 0xffff) through second;
+// year, month and millisecond are cleared.
+XGCORE_API void GetWorkDay(DateTime& out, unsigned __int64 seconds);  // 0x1800d56b0
+// Signed differences a - b; CountDay ignores the time of day.
+XGCORE_API int CountDay(const DateTime& a, const DateTime& b);    // 0x1800d5770
+XGCORE_API int CountMonth(const DateTime& a, const DateTime& b);  // 0x1800d5860
+
 }  // namespace XG
