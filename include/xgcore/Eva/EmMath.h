@@ -36,6 +36,7 @@ struct EmTuple {
 
 struct EmMatrix {
     EmMatrix() {}
+    EmMatrix& operator*=(const EmMatrix& rhs);  // this = this * rhs (sub_18000f8e0)
     union {
         __m128 r[4];
         float m[4][4];
@@ -52,6 +53,11 @@ struct EmQuat {
         __m128 v;
         struct { float x, y, z, w; };
     };
+
+    // Defined in Eva/TransformMath. The target code only matches as members
+    // (the compiler treats this differently from a pointer argument).
+    EmQuat& operator*=(const EmQuat& rhs);       // this = this * rhs (sub_1800115e0)
+    void FromEuler(float x, float y, float z);   // radians (sub_180038120); GUESS: name
 };
 
 // GUESS: EmVector arithmetic is written with operators.

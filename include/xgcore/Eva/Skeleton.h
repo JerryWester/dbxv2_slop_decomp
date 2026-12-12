@@ -34,6 +34,8 @@ struct Transform {
     EmVector translate;  // 0x00
     EmVector rotate;     // 0x10
     EmVector scale;      // 0x20
+
+    Transform& operator*=(const Transform& local);  // this = this * local (sub_180010840)
 };
 
 // Hierarchy links of one node (indices, -1/0 for none). GUESS: field names.
