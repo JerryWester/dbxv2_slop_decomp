@@ -237,6 +237,12 @@ inline_level = 2  # #848/#910: packet lifetime boundary
 functions = ["0x1408981d0", "0x140898200", "0x140898210", "0x140898260"]
 
 [[unit]]
+name = "Game/Battle/CPacketTTLHeartBeatNtc"
+complete = true
+inline_level = 2  # #848/#924: paired packet lifetime boundary
+functions = ["0x140899e80", "0x140899eb0", "0x140899ee0", "0x140899ef0", "0x140899f00", "0x140899f50", "0x140899fa0", "0x14089a030"]
+
+[[unit]]
 name = "Game/Battle/CharacterFileTable"
 functions = [
   "0x1402db6a0", "0x1402db770", "0x1402db830", "0x1402db870", "0x1402db8c0",
@@ -1057,14 +1063,8 @@ functions = ["0x140897db0", "0x140897eb0", "0x140897ef0", "0x140897f70", "0x1408
 
 [[unit]]
 name = "Game/Battle/NeTTLHeartBeat"
-complete = false
-functions = [
-  "0x1408997f0", "0x140899890", "0x1408998d0", "0x140899960",
-  "0x140899970", "0x140899980", "0x1408999e0", "0x140899aa0",
-  "0x140899c50", "0x140899e80", "0x140899eb0", "0x140899ee0",
-  "0x140899ef0", "0x140899f00", "0x140899f50", "0x140899fa0",
-  "0x14089a030",
-]
+complete = true
+functions = ["0x1408997f0", "0x140899890", "0x1408998d0", "0x140899960", "0x140899970", "0x140899980", "0x1408999e0", "0x140899aa0", "0x140899c50"]
 
 [[unit]]
 name = "Game/Battle/NetworkErrorManager"

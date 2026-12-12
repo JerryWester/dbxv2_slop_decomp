@@ -72,37 +72,6 @@ void NeTTLHeartBeat::vf04(Job::HandlePrefix* job) {
     SendNotices();
 }
 
-CPacketTTLHeartBeatNtc::CPacketTTLHeartBeatNtc(const TTLHeartBeatNtcData* data)
-    : NetPacketBase(data, sizeof(TTLHeartBeatNtcData)) {
-}
-
-CPacketTTLHeartBeatReq::CPacketTTLHeartBeatReq(const TTLHeartBeatReqData* data)
-    : NetPacketBase(data, sizeof(TTLHeartBeatReqData)) {
-}
-
-// Out of line: vf04 calls 0x140899ee0 and 0x140899ef0. PARTIAL: the retail
-// deleting destructors 0x140899f00 and 0x140899f50 inline them (see
-// CPacketGbbBattleStats).
-CPacketTTLHeartBeatNtc::~CPacketTTLHeartBeatNtc() {
-}
-
-CPacketTTLHeartBeatReq::~CPacketTTLHeartBeatReq() {
-}
-
-CPacketTTLHeartBeatNtc* CPacketTTLHeartBeatNtc::Create(const void* data, int size) {
-    if (data == nullptr) {
-        return nullptr;
-    }
-    return XG_NEW CPacketTTLHeartBeatNtc(data, size);
-}
-
-CPacketTTLHeartBeatReq* CPacketTTLHeartBeatReq::Create(const void* data, int size) {
-    if (data == nullptr) {
-        return nullptr;
-    }
-    return XG_NEW CPacketTTLHeartBeatReq(data, size);
-}
-
 }  // namespace Battle
 }  // namespace Game
 }  // namespace XG

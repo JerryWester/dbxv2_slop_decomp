@@ -1129,6 +1129,22 @@ discoveries = ["Claim #910: event+packet jointly verified in 0.0129 hours claim-
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/CPacketTTLHeartBeatNtc"
+band = 2
+reason = "#924: actual paired notice/request packet TU; /Ob2 verifies 8/8 functions (510 bytes), adding two 70-byte deleting wrappers."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x140899e80", "0x140899eb0", "0x140899ee0", "0x140899ef0", "0x140899f00", "0x140899f50", "0x140899fa0", "0x14089a030"]
+scope_notes = "CPacketTTLHeartBeatNtc/Req : NetPacketBase, no added fields, 0x18-byte allocations. Typed constructors copy distinct 0x0c-byte payload types, notice 0x5c and request 0x5b. Native RTTI/six-slot vtables 0x14111fc28/0x14111fbf0 independently reviewed; both slot-1 entries inherit NetPacketBase::vf01 at 0x1401ff590. Four explicit lifetime/factory functions per class, original paired ownership retained."
+class_recovery = "partial"
+recovery_notes = "8/8 exact (510 bytes). Native RTTI, all vtable targets, vector-to-scalar weak aliases mode 1, code call/data, unwind/FuncInfo/IP-state/factory cleanup verified. Shared base APIs remain external; network side effects and wider payload meaning remain partial."
+behavior = "Owns copied TTL heartbeat request/notice payloads through NetPacketBase; notice carries requester/session bytes. Typed construction, null-checked heap factories and conditional deletion. Event send loops retain external packet lifetime calls."
+elapsed_hours = 0.0121
+iterations = 1
+discoveries = ["Claim #924: 0.0121 hours claim-to-verification wall time, one compile/compare iteration jointly for event/packet pair. Prior #889 calibration 0.2 hours/two iterations retained separately. All 5540 prior exact bodies/full physical relocation identities preserved; 456 other existing objects byte-identical. All event bodies and 8 vf04 code/cleanup/EH metadata items unchanged. Both packet RTTI/six-slot vtables/weak deleting aliases/code call-data/unwind/FuncInfo/IP-state/factory cleanup audited independently. Both native slot-1 pointers inherit NetPacketBase::vf01 at 0x1401ff590, matching unchanged headers. Only two 70-byte wrappers add credit. Existing 12-byte vector helper aliases retain earlier call-context/layout evidence; no new helper-byte comparison is asserted."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/CharacterFileTable"
 band = 3
 reason = "Issue #202: ready queue rank 1, effort 7.13, medium confidence. A standard extern-template declaration models the target's out-of-line vector destructor call and exactly recovers the 201-byte table destructor with v141; ResetCharacterFile remains unmatched."
@@ -5788,18 +5804,18 @@ discoveries = ["Claim #886: the payload constructor clears the 8-byte head, fill
 module = "DBXV2"
 name = "Game/Battle/NeTTLHeartBeat"
 band = 3
-reason = "Issue #889: class expansion of the generated deleting-destructor-only groups NeTTLHeartBeat / CPacketTTLHeartBeatReq / CPacketTTLHeartBeatNtc (DBXV2 non-generated prospective/extension queues exhausted; sibling of NeTTLEmotion #886). Band 3 for the two packet queues. 15/17 exact with MSVC v141."
+reason = "#924: ready rank 30, band 3, effort 4.34, high confidence. Resolved paired packet lifetime prerequisite #848/#923: event 9/9 exact (1555 bytes), packet pair 8/8 exact (510 bytes), adding two wrappers/140 bytes."
 scope_reviewed = true
 layout_known = true
-scope_notes = "NeTTLHeartBeat : INetworkBroadcast : INetworkEvent (vtable dat_14111fac8, 14 slots) plus Singleton<NeTTLHeartBeat> at +0x40 (dat_14111fb40 in the constructor; instance dat_1415819a8), vectors of 0x0c-byte payloads at +0x48 (requests) and +0x60 (notices), and two ints at +0x78 and +0x7c. Own slots: ??_G 0x1408998d0, vf01 0x140899aa0, vf04 0x140899c50, vf05 0x1408999e0, vf06 0x140899980, vf07 0x140899970 (returns the request type 0x5b) and GetPacketType 0x140899960 (returns 0x5c); the last two were missing from symbols.txt and were added. Slot 10 is the ICF body ret_1_14001FA10; it and the INetworkEvent slots stay unassigned. Packets: CPacketTTLHeartBeatReq (vtable dat_14111fbf0, type 0x5b) and CPacketTTLHeartBeatNtc (vtable dat_14111fc28, type 0x5c), both : NetPacketBase, size 0x0c. The block is contiguous, 0x1408997f0..0x14089a0b2; 0x14089a0c0 starts NdSyncUnitTTLPursuit."
-scope_functions = ["0x1408997f0", "0x140899890", "0x1408998d0", "0x140899960", "0x140899970", "0x140899980", "0x1408999e0", "0x140899aa0", "0x140899c50", "0x140899e80", "0x140899eb0", "0x140899ee0", "0x140899ef0", "0x140899f00", "0x140899f50", "0x140899fa0", "0x14089a030"]
+scope_notes = "Current event TU owns event/singleton members only; eight packet members move to the paired CPacketTTLHeartBeatNtc TU. Historical ownership/layout review: NeTTLHeartBeat : INetworkBroadcast : INetworkEvent (vtable dat_14111fac8, 14 slots) plus Singleton<NeTTLHeartBeat> at +0x40 (dat_14111fb40 in the constructor; instance dat_1415819a8), vectors of 0x0c-byte payloads at +0x48 (requests) and +0x60 (notices), and two ints at +0x78 and +0x7c. Own slots: ??_G 0x1408998d0, vf01 0x140899aa0, vf04 0x140899c50, vf05 0x1408999e0, vf06 0x140899980, vf07 0x140899970 (returns the request type 0x5b) and GetPacketType 0x140899960 (returns 0x5c); the last two were missing from symbols.txt and were added. Slot 10 is the ICF body ret_1_14001FA10; it and the INetworkEvent slots stay unassigned. Packets: CPacketTTLHeartBeatReq (vtable dat_14111fbf0, type 0x5b) and CPacketTTLHeartBeatNtc (vtable dat_14111fc28, type 0x5c), both : NetPacketBase, size 0x0c. The block is contiguous, 0x1408997f0..0x14089a0b2; 0x14089a0c0 starts NdSyncUnitTTLPursuit."
+scope_functions = ["0x1408997f0", "0x140899890", "0x1408998d0", "0x140899960", "0x140899970", "0x140899980", "0x1408999e0", "0x140899aa0", "0x140899c50"]
 class_recovery = "partial"
-recovery_notes = "15/17 listed functions exact. Relocations checked one-to-one: INetworkEvent constructor sub_1401fd170, empty vf01 0x14001f580, the vtables and instance in scope_notes, HeapFree/operator new imports, SetReceivedSequence sub_1401fd1d0, the +0x38 setter sub_1401fd1c0, GetRenderFrameRate 0x1402a7150 and the constant 60.0f, the network manager dat_14157f0b0 (GetOwnSession sub_1401fd6d0, sub_1401fdb70, Send sub_1401fdee0, SendTo sub_1401fdf00), NetPacketBase sub_1401ff500/sub_1401ff520, and the ICF copies that both vectors share: destructor sub_1400b7880 and reallocation sub_14018f7e0. Partials: the two packet deleting destructors. The meaning of INetworkEvent +0x38 and of sub_1401fdb70 is unidentified."
+recovery_notes = "9/9 listed event functions exact (1555 bytes). All prior bytes/relocations and vf04 cleanup metadata unchanged. Paired packets independently 8/8 exact. Original 12-byte vector helper identifications remain context/layout based, not newly byte-audited. INetworkEvent +0x38 and network sub_1401fdb70 semantics remain unidentified; class recovery stays partial."
 behavior = "Connection check of the figure battle (TTL) mode. Every update (vf04) counts a frame since the last answer. Below 60 seconds' worth of frames it queues a request (packet type 0x5b) every 100 frames; from then on it calls the network manager's sub_1401fdb70 on every update instead. It then sends all queued requests with Send(packet, 3, 0) and all queued notices with SendTo(packet, requester, 0), and empties both queues. A received request (vf05) queues a notice (type 0x5c) addressed to the sender's slot; a received notice (vf06) restarts the count. The reset (vf01) empties both queues, restarts the count, computes the limit from the render frame rate and sets INetworkEvent +0x38 to 1."
-elapsed_hours = 0.2
-iterations = 2
-discoveries = ["Claim #889: the request payload is cleared as a whole before the head is filled, the notice payload clears its body after the head, so they are two types of the same size. Loading the network manager once per send loop, separately from the timeout branch, matches with one inline send helper per queue."]
-deferred_reason = "??_GCPacketTTLHeartBeatNtc and ??_GCPacketTTLHeartBeatReq (30%): retail inlines the packet destructors while vf04 calls the out-of-line copies; needs the packet-class split of issue #806. The out-of-line choice keeps vf04 and both destructors exact."
+elapsed_hours = 0.0121
+iterations = 1
+discoveries = ["Claim #889: the request payload is cleared as a whole before the head is filled, the notice payload clears its body after the head, so they are two types of the same size. Loading the network manager once per send loop, separately from the timeout branch, matches with one inline send helper per queue.", "Claim #924: 0.0121 hours claim-to-verification wall time, one compile/compare iteration jointly for event/packet pair. Prior #889 calibration 0.2 hours/two iterations retained separately. All 5540 prior exact bodies/full physical relocation identities preserved; 456 other existing objects byte-identical. All event bodies and 8 vf04 code/cleanup/EH metadata items unchanged. Both packet RTTI/six-slot vtables/weak deleting aliases/code call-data/unwind/FuncInfo/IP-state/factory cleanup audited independently. Both native slot-1 pointers inherit NetPacketBase::vf01 at 0x1401ff590, matching unchanged headers. Only two 70-byte wrappers add credit. Existing 12-byte vector helper aliases retain earlier call-context/layout evidence; no new helper-byte comparison is asserted."]
+
 
 [[unit]]
 module = "DBXV2"
