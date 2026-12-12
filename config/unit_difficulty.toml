@@ -1066,6 +1066,22 @@ discoveries = ["Claim #925: 0.029 hours claim-to-verification wall time, one com
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/CPacketQEnd"
+band = 2
+reason = "Claim #959: packet pair CPacketQEndClient/CPacketQEndHost of NeQEnd, in its own unit with inline_level = 2 from the start (#806). 8/8 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "CPacketQEndClient (vtable dat_140f92098, type 0x41, subtype 0x42, 0x20-byte payload) and CPacketQEndHost (vtable dat_140f920d0, type 0x41, subtype 0x43, 0x48-byte payload) : NetPacketBase, no added fields; slots 1..5 are the base's. Four functions per class form the block 0x140220510..0x140220742, between the other quest packets."
+scope_functions = ["0x140220510", "0x140220540", "0x140220570", "0x140220580", "0x140220590", "0x1402205e0", "0x140220630", "0x1402206c0"]
+class_recovery = "partial"
+recovery_notes = "8/8 listed functions exact; relocations checked one-to-one. Payload meanings are described with NeQEnd."
+behavior = "Quest end packets for a client's state and the host's state: typed construction over a payload they do not own, null-checked factories and conditional deletion."
+elapsed_hours = 0.105
+iterations = 1
+discoveries = ["Claim #959: time is shared with NeQEnd, not additional."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/CPacketQuestAreaLeader"
 band = 2
 reason = "Claim #956: packet class CPacketQuestAreaLeader of NeAreaLeader, in its own unit with inline_level = 2 from the start (#806). 4/4 exact with MSVC v141."
@@ -5922,6 +5938,22 @@ elapsed_hours = 0.029
 iterations = 1
 discoveries = ["Claim #879: MasterExitCompareData has no constructor: the functions that hold one have a /GS cookie, unlike those with MasterExitData and MasterInfoData, which do have one.", "Claim #879: the NaN test matches only when the float's bits are read through a const reference to the by-value parameter; a copied unsigned value, memcpy, a union and bit-fields all load the bits twice or reorder the two tests.", "Claim #879: int type = head->m_type00 as a local before the virtual GetType() call gives the retail order of the packet head check (NetPacketBase::vf01 is inlined there).", "Claim #879: NeMasterInfo writes +0x48 only after the first update was sent, so the second update is measured from time 0.", "Claim #925: 0.029 hours claim-to-verification wall time, one compile/compare iteration jointly for event/packet group. Prior #879 calibration 0.2 hours/40 iterations retained separately. All 5542 prior exact instruction bodies/full physical relocation identities preserved; 457 other existing objects byte-identical. All nineteen event bodies and 133 named event code/data/exception/RTTI items unchanged, including every sender cleanup graph. Each of three packets independently passes RTTI/six-slot vtable/weak deleting alias/code call-data/unwind/FuncInfo/IP-state/factory cleanup audit. Both existing validation bodies stay byte/relocation-identical; Exit/Compare native slot 1 folds to 0x14021cce0, Info has 0x14021cd50. Existing Compare folded declaration/source vtable inventory retained. Only three 70-byte wrappers add credit; eleven other moved packet functions were already exact. Shared headers and function bodies unchanged."]
 
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/NeQEnd"
+band = 3
+reason = "Claim #959: class expansion of a generated deleting-destructor-only group (coordinator-assigned Battle Ne* network events). 9/9 exact with MSVC v141; packets in Game/Battle/CPacketQEnd."
+scope_reviewed = true
+layout_known = true
+scope_notes = "NeQEnd : INetworkBroadcast : INetworkEvent (vtable dat_140f92528, 14 slots) plus Singleton<NeQEnd> at +0x40 (dat_140f925a0 in the constructor; instance dat_141581a30). Vectors of 0x24-byte client entries at +0x48 and 0x4c-byte host entries at +0x60 (payload and Send flag). Own slots: ??_G, vf01, vf04, vf06 and GetPacketType 0x140221330 (0x41), which was missing from symbols.txt and was added; slot 10 is ret_1. RequestClient 0x1402216c0 is called from 0x140806f25 and 0x140807691, RequestHost 0x1402217d0 from 0x140806f70 and 0x1408076e4. Ownership settled: 0x140220e60 is the _Emplace_reallocate instantiation for 0x24-byte elements, shared with sub_140807720 and sub_1408f86b0; 0x140221c00 is an allocator deallocate body and 0x140221c50 the _Emplace_reallocate for 0x48-byte elements of NeQStart. All three stay unassigned."
+scope_functions = ["0x1402210c0", "0x140221260", "0x1402212a0", "0x140221330", "0x140221340", "0x1402215b0", "0x1402216c0", "0x1402217d0", "0x1402219c0"]
+class_recovery = "partial"
+recovery_notes = "9/9 listed functions exact; relocations checked one-to-one. QuestEndClientState and QuestEndHostState (constructors 0x14080a860 and 0x14080a880, outside this unit and declared only) take their layout from the copies in this unit; the half-float format comes from the receivers sub_1408102b0 and sub_1408105a0. What each half float, count and value measures is not recovered. GUESS: the state, field and Request names."
+behavior = "Exchanges the players' state when a quest ends. RequestClient queues a type 0x41/0x42 packet with one player's slot, six half floats, two counts and a value; RequestHost queues a type 0x41/0x43 packet with a time and the same values (without counts) for four players. Both run under the monitor and keep a Send flag. Every update (vf04) broadcasts both queues with Send(packet, 8, flag), stamped with the own session and the next event sequence, and empties them. A received packet (vf06) is unpacked by subtype and given to the quest battle system when there is one, the client state together with the sender's session."
+elapsed_hours = 0.105
+iterations = 9
+discoveries = ["Claim #959: vf06 copies the payload into a local state struct with loads moved across stores. v141 only does that when the payload pointer is __restrict; nothing else tried (copy helpers, references, inline state constructors, case order) changed the order. With it the function is exact for both packet kinds.", "Claim #959: two queues cleared through temporaries that share one stack slot: each swap sits in its own block. The host payload constructor clears head bytes +3..+7 before it writes type, subtype and session."]
 
 [[unit]]
 module = "DBXV2"
