@@ -133,6 +133,127 @@ class ImageRelativeTests(unittest.TestCase):
         self.assertEqual(len(section.relocs), 3)
 
 
+    def indexed_lea(self, displacement=0x3500):
+        # lea rsi, [rcx*4 + RVA]
+        return bytes.fromhex("488d348d") + struct.pack("<I", displacement)
+
+    def indexed_relocations(self, code):
+        return [(offset, symbol) for offset, symbol, kind in self.extract(code).relocs
+                if kind == IMAGE_REL_AMD64_ADDR32NB]
+
+    def test_indexed_rva_lea_used_in_swapped_image_address(self):
+        # mov eax, [rsi + r13]
+        code = self.image_base_load() + self.indexed_lea() + bytes.fromhex("428b042ec3")
+        section = self.extract(code)
+        self.assertEqual(self.indexed_relocations(code), [(11, "symbol_140003500")])
+        self.assertEqual(section.data[11:15], bytes(4))
+
+    def test_indexed_rva_lea_used_as_image_address_index(self):
+        # mov eax, [r13 + rsi]
+        code = self.image_base_load() + self.indexed_lea() + bytes.fromhex("418b443500c3")
+        self.assertEqual(self.indexed_relocations(code), [(11, "symbol_140003500")])
+
+    def test_indexed_rva_and_image_base_register_copies(self):
+        # mov rdi, rsi; mov r14, r13; mov eax, [rdi + r14]
+        code = (self.image_base_load() + self.indexed_lea()
+                + bytes.fromhex("4889f74d89ee428b0437c3"))
+        self.assertEqual(self.indexed_relocations(code), [(11, "symbol_140003500")])
+
+    def test_indexed_rva_32bit_materialization(self):
+        # lea esi,[rcx*4+RVA]; mov eax,[rsi+r13]
+        code = (self.image_base_load() + bytes.fromhex("8d348d")
+                + struct.pack("<I", 0x3500) + bytes.fromhex("428b042ec3"))
+        self.assertEqual(self.indexed_relocations(code), [(10, "symbol_140003500")])
+
+    def test_indexed_rva_requires_image_base_on_every_incoming_path(self):
+        # RVA is known on both paths, image base only on one.
+        load = bytes.fromhex("4c8d2d") + struct.pack("<i", -self.rva - 12 - 7)
+        code = self.indexed_lea() + bytes.fromhex("85d27407") + load + bytes.fromhex("428b042ec3")
+        self.assertEqual(self.indexed_relocations(code), [])
+        # A subregister overwrite of the established image base also kills it.
+        overwrite = (self.image_base_load() + self.indexed_lea()
+                     + bytes.fromhex("85d2740641bd00000000428b042ec3"))
+        self.assertEqual(self.indexed_relocations(overwrite), [])
+
+    def test_indexed_numeric_lea_without_image_address_use(self):
+        # add esi, 1; ret. The displacement merely resembles an RVA.
+        code = self.image_base_load() + self.indexed_lea() + bytes.fromhex("83c601c3")
+        self.assertEqual(self.indexed_relocations(code), [])
+
+    def test_indexed_rva_overwritten_by_subregister_write(self):
+        # mov esi, 0; mov eax, [rsi + r13]
+        code = self.image_base_load() + self.indexed_lea() + bytes.fromhex("be00000000428b042ec3")
+        self.assertEqual(self.indexed_relocations(code), [])
+
+    def test_indexed_rva_calls_preserve_only_nonvolatile_facts(self):
+        call = b"\xe8" + struct.pack("<i", 0x4000 - (self.rva + 20))
+        code = self.image_base_load() + self.indexed_lea() + call + bytes.fromhex("428b042ec3")
+        self.assertEqual(self.indexed_relocations(code), [(11, "symbol_140003500")])
+        # lea rax, [rcx*4 + RVA]; call; mov eax, [rax + r13]
+        volatile = (self.image_base_load() + bytes.fromhex("488d048d")
+                    + struct.pack("<I", 0x3500) + call + bytes.fromhex("428b0428c3"))
+        self.assertEqual(self.indexed_relocations(volatile), [])
+        # A volatile image-base register is also lost across the call.
+        base = bytes.fromhex("488d05") + struct.pack("<i", -self.rva - 7)
+        volatile_base = base + self.indexed_lea() + call + bytes.fromhex("8b0406c3")
+        self.assertEqual(self.indexed_relocations(volatile_base), [])
+
+    def test_indexed_rva_branch_join_requires_every_path(self):
+        # test edx, edx; je use; mov esi, 0; use: mov eax, [rsi+r13]
+        code = (self.image_base_load() + self.indexed_lea()
+                + bytes.fromhex("85d27405be00000000428b042ec3"))
+        self.assertEqual(self.indexed_relocations(code), [])
+        # The branch can also bypass the defining LEA entirely.
+        bypass = (self.image_base_load() + bytes.fromhex("85d27408")
+                  + self.indexed_lea() + bytes.fromhex("428b042ec3"))
+        self.assertEqual(self.indexed_relocations(bypass), [])
+
+    def test_indexed_rva_index_may_hold_an_image_base_on_one_path(self):
+        # test edx,edx; je candidate; mov rcx,r13;
+        # candidate: lea rsi,[rcx*4+RVA]; mov eax,[rsi+r13]
+        code = (self.image_base_load() + bytes.fromhex("85d274034c89e9")
+                + self.indexed_lea() + bytes.fromhex("428b042ec3"))
+        self.assertEqual(self.indexed_relocations(code), [])
+
+    def test_indexed_rva_branch_join_preserves_agreed_facts(self):
+        # test edx, edx; je use; nop; nop; use: mov eax, [rsi+r13]
+        code = (self.image_base_load() + self.indexed_lea()
+                + bytes.fromhex("85d274029090428b042ec3"))
+        self.assertEqual(self.indexed_relocations(code), [(11, "symbol_140003500")])
+
+    def test_indexed_rva_loop_backedge_can_invalidate_provenance(self):
+        # use: mov eax,[rsi+r13]; mov esi,0; jmp use
+        code = (self.image_base_load() + self.indexed_lea()
+                + bytes.fromhex("428b042ebe00000000ebf5"))
+        self.assertEqual(self.indexed_relocations(code), [])
+        # use: mov eax,[rsi+r13]; test edx,edx; jne use; ret
+        preserved = (self.image_base_load() + self.indexed_lea()
+                     + bytes.fromhex("428b042e85d275f8c3"))
+        self.assertEqual(self.indexed_relocations(preserved), [(11, "symbol_140003500")])
+
+    def test_indexed_rva_rejects_scaled_base_rva_and_segment(self):
+        # mov eax,[rsi+r13*2]; mov eax,[r13+rsi*2]; mov eax,gs:[rsi+r13]
+        for use in ["428b046e", "418b447500", "65428b042e"]:
+            code = self.image_base_load() + self.indexed_lea() + bytes.fromhex(use + "c3")
+            self.assertEqual(self.indexed_relocations(code), [])
+        # lea rsi,[r13*4+RVA] already has a known image base in its index.
+        double_base = (self.image_base_load() + bytes.fromhex("4a8d34ad")
+                       + struct.pack("<I", 0x3500) + bytes.fromhex("428b042ec3"))
+        self.assertEqual(self.indexed_relocations(double_base), [])
+
+    def test_indexed_rva_rejects_unknown_indirect_control_flow(self):
+        # jmp rdx; mov eax,[rsi+r13]; ret
+        code = self.image_base_load() + self.indexed_lea() + bytes.fromhex("ffe2428b042ec3")
+        self.assertEqual(self.indexed_relocations(code), [])
+
+    def test_indexed_rva_ignores_unreachable_use_and_out_of_image_values(self):
+        code = self.image_base_load() + self.indexed_lea() + bytes.fromhex("c3428b042ec3")
+        self.assertEqual(self.indexed_relocations(code), [])
+        for displacement in [0x800, 0x5000, 0xfffff000]:
+            code = self.image_base_load() + self.indexed_lea(displacement) + bytes.fromhex("428b042ec3")
+            self.assertEqual(self.indexed_relocations(code), [])
+
+
 class TlsOffsetTests(unittest.TestCase):
     """SECREL fixups for TLS template offsets, such as the magic-static
     `_Init_thread_epoch` load. Instructions are authored, not copied."""

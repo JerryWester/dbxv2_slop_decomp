@@ -286,6 +286,126 @@ def tls_offset_fields(cs, code, va, roots, volatile, limit):
     return found
 
 
+def indexed_rva_fields(img, cs, code, va, roots, volatile):
+    """Find no-base indexed LEA displacements whose values reach an image
+    address. Facts must agree on every incoming control-flow path. A large
+    numeric displacement alone does not establish an ADDR32NB relocation.
+    """
+    instructions = list(cs.disasm(code, va))
+    candidates = {}
+    for ins in instructions:
+        if ins.id != X.X86_INS_LEA or len(ins.operands) != 2:
+            continue
+        dst, src = ins.operands
+        if dst.type == X.X86_OP_REG and dst.size in (4, 8) \
+                and src.type == X.X86_OP_MEM and not src.mem.base and src.mem.index \
+                and src.mem.segment == X.X86_REG_INVALID and ins.disp_size == 4 \
+                and img.text[0] <= src.mem.disp < img.size:
+            candidates[ins.address] = (ins.address - va + ins.disp_offset, src.mem.disp)
+    if not candidates:
+        return {}
+
+    if sum(ins.size for ins in instructions) != len(code):
+        return {}
+    by_address = {ins.address: ins for ins in instructions}
+    successors = {}
+    for ins in instructions:
+        fallthrough = ins.address + ins.size
+        edges = []
+        if ins.group(X.X86_GRP_JUMP) or (ins.group(X.X86_GRP_BRANCH_RELATIVE)
+                                          and ins.id != X.X86_INS_CALL):
+            # Unknown switch/indirect edges could bypass a definition or
+            # overwrite. Decline this function rather than inventing a CFG.
+            if not ins.operands or ins.operands[0].type != X.X86_OP_IMM:
+                return {}
+            target = ins.operands[0].imm
+            if va <= target < va + len(code):
+                if target not in by_address:
+                    return {}
+                edges.append(target)
+            if ins.id != X.X86_INS_JMP and fallthrough in by_address:
+                edges.append(fallthrough)
+        elif not ins.group(X.X86_GRP_RET) and fallthrough in by_address:
+            edges.append(fallthrough)
+        successors[ins.address] = edges
+
+    def root(reg):
+        return roots.get(reg, reg)
+
+    def transfer(ins, state):
+        ops = ins.operands
+        fact = None
+        if ins.id == X.X86_INS_LEA and len(ops) == 2:
+            dst, src = ops
+            if dst.type == X.X86_OP_REG and src.type == X.X86_OP_MEM:
+                if dst.size == 8 and src.mem.base == X.X86_REG_RIP \
+                        and ins.address + ins.size + src.mem.disp == img.base:
+                    fact = (root(dst.reg), ("base",))
+                elif ins.address in candidates:
+                    fact = (root(dst.reg), ("rva", *candidates[ins.address]))
+        elif ins.id == X.X86_INS_MOV and len(ops) == 2:
+            dst, src = ops
+            if dst.type == src.type == X.X86_OP_REG and dst.size == src.size == 8:
+                value = state.get(root(src.reg))
+                if value:
+                    fact = (root(dst.reg), value)
+        written = {root(reg) for reg in ins.regs_access()[1]}
+        if ins.id == X.X86_INS_CALL:
+            written |= volatile
+        result = {reg: value for reg, value in state.items() if reg not in written}
+        if fact:
+            result[fact[0]] = fact[1]
+        return result
+
+    # Must-facts identify an image address on every path. May-facts also
+    # reject an index that could itself contain an address on just one path.
+    # None means unreachable, distinct from a reachable path with no facts.
+    general = set(roots.values())
+    incoming = {va: {}}
+    possible = {va: set()}
+    pending = [va]
+    while pending:
+        address = pending.pop()
+        ins = by_address[address]
+        state = transfer(ins, incoming[address])
+        reads, writes = ins.regs_access()
+        written = {root(reg) for reg in writes}
+        if ins.id == X.X86_INS_CALL:
+            written |= volatile
+        may = possible[address] - written
+        if ins.id != X.X86_INS_CALL and any(root(reg) in possible[address] for reg in reads):
+            may |= written & general
+        may |= state.keys()
+        for target in successors[address]:
+            previous = incoming.get(target)
+            merged = state.copy() if previous is None else {
+                reg: value for reg, value in previous.items() if state.get(reg) == value}
+            possible_merged = possible.get(target, set()) | may
+            if previous is None or merged != previous or possible_merged != possible[target]:
+                incoming[target] = merged
+                possible[target] = possible_merged
+                pending.append(target)
+
+    valid_fields = set()
+    for address, (field, _) in candidates.items():
+        state = incoming.get(address)
+        index = root(by_address[address].operands[1].mem.index)
+        # The index must not itself be a known image address/RVA expression.
+        if state is not None and index not in possible[address]:
+            valid_fields.add(field)
+    found = {}
+    for address, state in incoming.items():
+        for op in by_address[address].operands:
+            if op.type != X.X86_OP_MEM or op.mem.segment != X.X86_REG_INVALID \
+                    or op.mem.scale != 1:
+                continue
+            base, index = state.get(root(op.mem.base)), state.get(root(op.mem.index))
+            value = index if base == ("base",) else base if index == ("base",) else None
+            if value and value[0] == "rva" and value[1] in valid_fields:
+                found[value[1]] = value[2]
+    return found
+
+
 def cut_function(img, cs, namer, va, size, name):
     B = img.base
     data = bytearray(img.mem[va - B: va - B + size])
@@ -380,6 +500,18 @@ def cut_function(img, cs, namer, va, size, name):
                     sym, add = namer(t)
                 struct.pack_into("<i", data, off + disp_off, add)
                 sec.relocs.append((off + disp_off, sym, IMAGE_REL_AMD64_ADDR32NB))
+
+    # Indexed LEAs can materialize an RVA separately from the later image
+    # base addition. Require path-sensitive provenance before relocating it.
+    taken = {offset for offset, _, _ in sec.relocs}
+    for field, value in sorted(indexed_rva_fields(
+            img, cs, bytes(img.mem[va - B:va - B + code_end]), va, roots, volatile).items()):
+        if field in taken:
+            continue
+        target = B + value
+        sym, add = (label(target - va), 0) if va <= target < va + size else namer(target)
+        struct.pack_into("<i", data, field, add)
+        sec.relocs.append((field, sym, IMAGE_REL_AMD64_ADDR32NB))
 
     # TLS template offsets resolved by the linker (SECREL).
     tls = getattr(img, "tls", None)
