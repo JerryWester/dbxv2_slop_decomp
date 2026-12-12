@@ -247,6 +247,15 @@ inline_level = 2  # #848/#909: packet lifetime boundary
 functions = ["0x140224410", "0x140224440", "0x140224450", "0x1402244a0"]
 
 [[unit]]
+name = "Game/Battle/CPacketSystemUseAbility"
+complete = false
+inline_level = 2  # #806/#951: packet lifetime boundary
+functions = [
+  "0x1401fffa0", "0x1401fffd0", "0x1401fffe0", "0x140200030",
+  "0x1402000c0", "0x1402000f0", "0x140200100", "0x140200150",
+]
+
+[[unit]]
 name = "Game/Battle/CPacketTTLEmotion"
 complete = true
 inline_level = 2  # #848/#910: packet lifetime boundary
@@ -1092,6 +1101,15 @@ functions = [
 name = "Game/Battle/NeSystemResultUniverseArtsFestival"
 complete = true
 functions = ["0x140224000", "0x140224110", "0x140224150", "0x1402241d0", "0x1402241e0", "0x140224240", "0x1402242c0"]
+
+[[unit]]
+name = "Game/Battle/NeSystemUseAbility"
+complete = false
+functions = [
+  "0x1401ff820", "0x1401ff940", "0x1401ff980", "0x1401ffa10",
+  "0x1401ffa20", "0x1401ffa30", "0x1401ffa80", "0x1401ffaf0",
+  "0x1401ffc90", "0x1401ffd40",
+]
 
 [[unit]]
 name = "Game/Battle/NeTTLEmotion"

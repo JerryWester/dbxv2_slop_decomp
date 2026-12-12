@@ -1145,6 +1145,22 @@ discoveries = ["Claim #909: event+packet jointly verified in 0.0155 hours claim-
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/CPacketSystemUseAbility"
+band = 2
+reason = "Claim #951: packet pair CPacketSystemUseAbility/Result of NeSystemUseAbility, in its own unit with inline_level = 2 from the start (#806). 8/8 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "CPacketSystemUseAbility (vtable dat_140f8ae70, type 0x0e) and CPacketSystemUseAbilityResult (vtable dat_140f8aef8, type 0x0f) : NetPacketBase, no added fields, 0x14-byte payload; slots 1..5 are the base's. Four functions per class form the block 0x1401fffa0..0x1402001d3 after the event class. NeSystemUseExAbility::vf04 also constructs the result packet (0x140200949)."
+scope_functions = ["0x1401fffa0", "0x1401fffd0", "0x1401fffe0", "0x140200030", "0x1402000c0", "0x1402000f0", "0x140200100", "0x140200150"]
+class_recovery = "partial"
+recovery_notes = "8/8 listed functions exact; relocations checked one-to-one. The meaning of the packed payload words is not recovered."
+behavior = "Ability use request and result packets: typed construction over a payload they do not own, null-checked factories and conditional deletion."
+elapsed_hours = 0.11
+iterations = 6
+discoveries = ["Claim #951: time and iterations are shared with NeSystemUseAbility, not additional."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/CPacketTTLEmotion"
 band = 2
 reason = "#910: split the actual packet class from NeTTLEmotion; packet-only /Ob2 preserves external event lifetime calls and verifies 4/4 functions (255 bytes). Only the 70-byte deleting wrapper is newly exact."
@@ -5957,6 +5973,22 @@ elapsed_hours = 0.0155
 iterations = 1
 discoveries = ["Claim #877: the payload constructor clears only the 8-byte head, unlike the whole-payload clear of types 0x13 and 0x15. Building the packet before the target test gives one shared packet and a shorter vf04; retail has a copy per branch that the compiler tail-merged.", "Claim #909: event+packet jointly verified in 0.0155 hours claim-to-verification wall time, one compile/compare iteration (not additive across annotations). Prior claim #877 measurements retained separately: {\"elapsed_hours\": 0.1, \"iterations\": 2}. Preserved all 5526 prior exact bodies/full relocation identities; 447 other existing compiled objects byte-identical. Native RTTI, six vtable targets, weak scalar alias, code relocations, unwind header/codes, FuncInfo/IP-state tables, termination import and factory cleanup verified. Native slot 1: inherited NetPacketBase::vf01 at 0x1401ff590; existing inheritance retained. Three already-exact moved packet bodies are not new matching credit. Function bodies unchanged."]
 
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/NeSystemUseAbility"
+band = 3
+reason = "Claim #951: class expansion of a generated deleting-destructor-only group (coordinator-assigned Battle Ne* network events). 10/10 exact with MSVC v141; packets in Game/Battle/CPacketSystemUseAbility."
+scope_reviewed = true
+layout_known = true
+scope_notes = "NeSystemUseAbility : INetworkBroadcast : INetworkEvent (vtable dat_140f8ad98, 14 slots) plus Singleton<NeSystemUseAbility> at +0x40 (dat_140f8ae10 in the constructor; instance dat_1415683f8). Vectors of 0x14-byte requests at +0x48 and of 0x18-byte results with a target slot at +0x60. Own slots: ??_G, vf01, vf04, vf05, vf06 (folded with NeSystemUseExAbility's), vf07 (0x0e) and GetPacketType (0x0f); the last two were missing from symbols.txt and were added. Use 0x1401ffc90 is called from 0x1400693da and 0x14006a08c. The STL instantiations 0x1401ff8b0 (~vector), 0x1401fff50 (deallocate) and 0x1401ff5e0 (_Emplace_reallocate) in and before the block stay unassigned."
+scope_functions = ["0x1401ff820", "0x1401ff940", "0x1401ff980", "0x1401ffa10", "0x1401ffa20", "0x1401ffa30", "0x1401ffa80", "0x1401ffaf0", "0x1401ffc90", "0x1401ffd40"]
+class_recovery = "partial"
+recovery_notes = "10/10 listed functions exact; relocations checked one-to-one, with two calls to the folded empty body 0x14001f580 (INetworkEvent::vf01 and the result handler). Nothing in this unit fills the result queue. Payload field meanings, the ability handler sub_140067f30 and the name Use are guesses."
+behavior = "Shares the use of an ability. Use queues a type 0x0e packet with the packed ability word, a value and a packed flag word. Every update (vf04) sends queued requests with Send(packet, 4, 1) and queued results with SendTo(packet, target, 1), each stamped with the own session and the next event sequence, and empties both queues. A received request (vf05) is handed to the battle system's ability handler when there is one; a received result (vf06) goes to an empty function. vf01 empties both queues and sets INetworkEvent +0x38 to 1."
+elapsed_hours = 0.11
+iterations = 6
+discoveries = ["Claim #951: vf04 copies each queue element to a local and passes it by reference to one inline send helper per queue, which makes its own copy of the payload. Without the helpers, or with by-value parameters, the frame layout differs. Use pushes a copy of the finished payload."]
 
 [[unit]]
 module = "DBXV2"
