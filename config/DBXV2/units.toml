@@ -99,6 +99,12 @@ name = "Game/Battle/FpfMath"
 functions = ["0x1400c07d0", "0x1400d99d0", "0x1400ee060", "0x1402a0630"]
 
 [[unit]]
+name = "Game/Battle/CPacketGbbAreaChangeApproval"
+complete = true
+inline_level = 2  # #806/#867: packet lifetime inlines within its own TU
+functions = ["0x140213df0", "0x140213e20", "0x140213e30", "0x140213e80"]
+
+[[unit]]
 name = "Game/Battle/CharacterFileTable"
 functions = [
   "0x1402db6a0", "0x1402db770", "0x1402db830", "0x1402db870", "0x1402db8c0",
@@ -750,11 +756,10 @@ functions = [
 
 [[unit]]
 name = "Game/Battle/NeGbbAreaChangeApproval"
-complete = false
+complete = true
 functions = [
   "0x140213a60", "0x140213ae0", "0x140213b20", "0x140213b90",
-  "0x140213ba0", "0x140213c80", "0x140213df0", "0x140213e20",
-  "0x140213e30", "0x140213e80",
+  "0x140213ba0", "0x140213c80",
 ]
 
 [[unit]]
