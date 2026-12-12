@@ -4609,6 +4609,22 @@ discoveries = ["Claim #424 matched 2/2 functions (620/620 bytes) on attempt 1 wi
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/OsqArchiveUI3"
+band = 2
+reason = "Issue #855: class expansion of a generated deleting-destructor-only group. RTTI/vtable review found an OggyBaseSe subclass with three lifetime functions and three members, built like OsqArchiveUI1 (#851). All match exactly with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: OsqArchiveUI3 : OggyBaseSe. Vtable dat_1410dae18 (18 slots): the only own entry is [0] ??_G 0x1406366a0. Slots 9 (0x140462c80) and 11 (0x140462950) are folded bodies and stay unassigned. OsqArchive holds the object at +0x18f0 and its next member at +0x1b10, so it spans 0x220 bytes. Method table dat_1414bf1d8 has four entries (Start, IsStarted, End, IsEnded); no wrapper for them was placed in this run. The claim also listed 0x1406368e0: it is a std::vector growth instance for 0x28-byte elements, called only from 0x1406380a0 in the OsqDetail code, so it was dropped from this unit."
+scope_functions = ["0x1406365c0", "0x140636630", "0x1406366a0", "0x140636730", "0x1406367e0", "0x140636890"]
+class_recovery = "partial"
+recovery_notes = "6/6 listed functions exact. Relocation and callee targets were checked one-to-one. The folded slot 9 and 11 bodies, the folded start/end wrappers and the original member names are not established."
+behavior = "Third movie of the story quest archive (OSQ_ARCHIVE_3.iggy). Load releases the old movie and requests the two files; Create starts the loaded movie and resolves its four start/end methods by name; Unload drops both."
+elapsed_hours = 0.2
+iterations = 1
+discoveries = ["Claim #855: the source of OsqArchiveUI1 carries over; only the file names and the method table with its size (4) differ."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/PhotoShop"
 band = 3
 reason = "#454 implements untouched source after #423 scope triage and #453 storage-prefix correction. Constructor375/destructor403/deleting wrapper60 all normal instruction bytes exact on first canonical-v141 compile,838/838 bytes; second compile recovers original grouped string construction/cleanup EH boundary with public SDK std::array."

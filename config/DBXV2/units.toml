@@ -987,6 +987,11 @@ complete = true
 functions = ["0x140667d80", "0x140668000", "0x1406683b0"]
 
 [[unit]]
+name = "Game/Menu/OsqArchiveUI3"
+complete = true
+functions = ["0x1406365c0", "0x140636630", "0x1406366a0", "0x140636730", "0x1406367e0", "0x140636890"]
+
+[[unit]]
 name = "Game/Menu/RoomControl"
 complete = true
 functions = ["0x1405cf770", "0x1405cf860", "0x1405cffa0", "0x1405d0270", "0x1405d02c0"]

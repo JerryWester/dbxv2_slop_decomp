@@ -28503,12 +28503,12 @@
 0x140636550 0x22 ?SetSubLine@OsqArchiveUI2@Menu@Game@XG@@QEAAXHH@Z kind=func # movie method name; #844
 0x140636580 0x27 ?StageChangeStart@OsqArchiveUI2@Menu@Game@XG@@QEAAXHHH@Z kind=func # movie method name; #844
 0x1406365b0 0xa ?StageIsChanged@OsqArchiveUI2@Menu@Game@XG@@QEAAHXZ kind=leaf # movie method name; #844
-0x1406365c0 0x68 XG::Game::Menu::OsqArchiveUI3::OsqArchiveUI3_ctor_or_dtor_1 kind=func  # guess
-0x140636630 0x69 XG::Game::Menu::OsqArchiveUI3::OsqArchiveUI3_ctor_or_dtor_2 kind=func  # guess
+0x1406365c0 0x68 ??0OsqArchiveUI3@Menu@Game@XG@@QEAA@XZ kind=func # constructor; #855
+0x140636630 0x69 ??1OsqArchiveUI3@Menu@Game@XG@@UEAA@XZ kind=func # destructor; #855
 0x1406366a0 0x89 ??_GOsqArchiveUI3@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x140636730 0xa3 sub_140636730 kind=func
-0x1406367e0 0xa4 sub_1406367e0 kind=func
-0x140636890 0x44 sub_140636890 kind=func
+0x140636730 0xa3 ?Create@OsqArchiveUI3@Menu@Game@XG@@QEAAXXZ kind=func # GUESS name; #855
+0x1406367e0 0xa4 ?Load@OsqArchiveUI3@Menu@Game@XG@@QEAAXXZ kind=func # GUESS name; #855
+0x140636890 0x44 ?Unload@OsqArchiveUI3@Menu@Game@XG@@QEAAXXZ kind=func # GUESS name; #855
 0x1406368e0 0x2bc sub_1406368e0 kind=func
 0x140636ba0 0xfe XG::Game::Menu::OsqDetail::OsqDetail_ctor_or_dtor_1 kind=func  # guess
 0x140636cb0 0xc6 XG::Game::Menu::OsqDetail::OsqDetail_ctor_or_dtor_2 kind=func  # guess
