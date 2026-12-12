@@ -204,7 +204,7 @@ int MassiveParticlesContainer::vf17(void* owner, int id) {
 
 int MassiveParticlesContainer::vf18() {
     MonitorLock lock(m_monitor);
-    for (std::list<MassiveParticles*>::iterator it = m_active_list.begin(), end = m_active_list.end(); it != end; ++it) {
+    for (std::list<MassiveParticles*>::iterator it = m_active_list.begin(); it != m_active_list.end(); ++it) {
         MassiveParticles* mp = *it;
         if (mp && equalsVec(mp->m_vecB0, Eva::EmMathConst::vW) && equalsVec(mp->m_vec140, Eva::EmMathConst::vY)) {
             return 1;
