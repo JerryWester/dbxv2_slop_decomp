@@ -22,12 +22,12 @@ public:
     // enabled.
     void OpenWithStates(int mode, const void* messages,
                         const std::vector<int>& enabled, int value);  // 0x1406765d0
-
-private:
     // Fills the six choice texts for a mode. Its pointer types are opaque.
+    // Public: TTLRecordDuel::Open calls it directly (#801).
     void Func6760B0(int mode, const void* messages, const void* messages_alt,
                     const void* extra, int value);     // 0x1406760b0, external
 
+private:
     int m_mode1f0;             // +0x1f0, set by Func6760B0
     int m_choice1f4;           // +0x1f4, choice reported by the movie
     std::wstring m_text1f8[6]; // +0x1f8

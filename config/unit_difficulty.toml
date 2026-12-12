@@ -5645,6 +5645,22 @@ discoveries = ["Claim #479 (1 compile): 2/2 exact on attempt 1 (756/756 bytes, 3
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/TTLRecordDuel"
+band = 2
+reason = "Issue #801: class expansion of a generated deleting-destructor-only group (prospective exploration rank 804, band 2). RTTI/vtable review found a small Menu::OggyBaseSe subclass with nine own functions. All match exactly with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: TTLRecordDuel : Menu::OggyBaseSe. Vtable dat_141125338 (18 slots): own entries are [0] ??_G 0x1408c9ae0, [9] vf09 0x1408c9db0 and [11] vf11 0x1408c9cb0. The constructor 0x1408c9a10 is called only by RecordMain's setup, which stores the object at +0x390. The other members are called on that pointer (IsReady 0x1408c9b70, RaisePopupSlot13 0x1408c9c90, Open 0x1408c9d40) or on this from vf09 (RestartPopup 0x1408c9d00, ShowHelp 0x1408c9f50). Members: result +0x1f0, PopupPause* +0x1f8, CmnGuideWindow* +0x200, last popup item +0x208, amount +0x20c, second-choice flag +0x210. The message getter sub_14066d140, guide helpers sub_14065f550/sub_14065f670/sub_14065f710 and the checked-integer read sub_140829840 stay external."
+scope_functions = ["0x1408c9a10", "0x1408c9ae0", "0x1408c9b70", "0x1408c9c90", "0x1408c9cb0", "0x1408c9d00", "0x1408c9d40", "0x1408c9db0", "0x1408c9f50"]
+class_recovery = "partial"
+recovery_notes = "9/9 listed functions exact. Relocation and callee targets were checked one-to-one. The save value that the amount is compared with and the exact original member names are not established."
+behavior = "Two-choice popup of the records menu. It owns a PopupPause and, once the message file is loaded, a help text window. Open(amount, allowed) shows the popup with mode 0x24 and clears the suspend flag. vf09 updates the help text when the highlighted item changes (0x1a or 0x1b). After a decision it stores a result and suspends itself: 0 or 1 for an accepted choice, 2 when the amount is below the save's checked integer at +0xa8, 3 when the second choice is not allowed, and 4 when cancelled. The last three restart the popup so it can be opened again."
+elapsed_hours = 0.4
+iterations = 2
+discoveries = ["Claim #801: Open matches only with the message getter behind an inline accessor, which evaluates the arguments before loading the popup receiver.", "The guide window takes an implicitly converted L\"\" argument. An explicit std::wstring(L\"\") reuses the constructor's return register.", "PopupPause::Func6760B0 is called directly by this class, so its declaration is now public."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/ThankYouMenu"
 band = 2
 reason = "Issue #743: class expansion of the generated deleting-destructor-only group Game/Menu/ThankYouMenu (DBXV2 non-generated prospective/extension queues exhausted). RTTI/vtable/ctor/xref review found a 0x200-byte Menu::OggyBase subclass with 8 own functions (constructor, ??_G, vf09, Quit and four member-function-pointer states); 8/8 (976/976 bytes) match exact with MSVC v141."

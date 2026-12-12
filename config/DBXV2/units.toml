@@ -1139,6 +1139,11 @@ complete = false
 functions = ["0x1408c0180", "0x1408c0280", "0x1408c02f0"]
 
 [[unit]]
+name = "Game/Menu/TTLRecordDuel"
+complete = true
+functions = ["0x1408c9a10", "0x1408c9ae0", "0x1408c9b70", "0x1408c9c90", "0x1408c9cb0", "0x1408c9d00", "0x1408c9d40", "0x1408c9db0", "0x1408c9f50"]
+
+[[unit]]
 name = "Game/Menu/TtlShopPopup"
 complete = false
 functions = ["0x1408bf6a0", "0x1408bf6e0", "0x1408bf730", "0x1408bf7b0", "0x1408bf940", "0x1408bf990"]
