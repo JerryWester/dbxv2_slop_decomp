@@ -140,22 +140,6 @@ void NeGbbCauseDamageStats::vf04(Job::HandlePrefix* job) {
     }
 }
 
-CPacketGbbCauseDamageStats::CPacketGbbCauseDamageStats(const GbbCauseDamageStatsData* data)
-    : NetPacketBase(data, sizeof(GbbCauseDamageStatsData)) {
-}
-
-// Out of line: vf04 calls 0x140214df0. PARTIAL: the retail deleting destructor
-// 0x140214e00 inlines it (see CPacketGbbBattleStats).
-CPacketGbbCauseDamageStats::~CPacketGbbCauseDamageStats() {
-}
-
-CPacketGbbCauseDamageStats* CPacketGbbCauseDamageStats::Create(const void* data, int size) {
-    if (data == nullptr) {
-        return nullptr;
-    }
-    return XG_NEW CPacketGbbCauseDamageStats(data, size);
-}
-
 }  // namespace Battle
 }  // namespace Game
 }  // namespace XG
