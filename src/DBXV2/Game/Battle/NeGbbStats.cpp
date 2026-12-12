@@ -57,8 +57,6 @@ void NeGbbStats::Request(int unknown00, int unknown04, int unknown08, int unknow
 }
 
 // Broadcasts every queued report, then empties the queue.
-// PARTIAL: only because ~CPacketGbbStats is inlined here (see below). With that
-// destructor out of line this source is exact.
 void NeGbbStats::vf04(Job::HandlePrefix* job) {
     GbbStatsBattleSystem* system = g_1415681c0;
     if (system == nullptr || !g_14157f0b0->IsConnected() || !system->IsGbb()) {
@@ -77,23 +75,6 @@ void NeGbbStats::vf04(Job::HandlePrefix* job) {
         g_14157f0b0->Send(&packet, 7, 1);
     }
     m_queue48.clear();
-}
-
-CPacketGbbStats::CPacketGbbStats(const GbbStatsData* data)
-    : NetPacketBase(data, sizeof(GbbStatsData)) {
-}
-
-// The retail deleting destructor 0x140217940 inlines this body while vf04 calls the
-// out-of-line copy 0x140217930; one unit at /Ob1 cannot give both. Inline is kept
-// because the deleting destructor was exact first (see issue #806).
-inline CPacketGbbStats::~CPacketGbbStats() {
-}
-
-CPacketGbbStats* CPacketGbbStats::Create(const void* data, int size) {
-    if (data == nullptr) {
-        return nullptr;
-    }
-    return XG_NEW CPacketGbbStats(data, size);
 }
 
 }  // namespace Battle
