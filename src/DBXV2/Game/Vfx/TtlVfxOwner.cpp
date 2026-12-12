@@ -200,13 +200,17 @@ struct TtlBattleManager1415681C0 {
 extern TtlBattleManager1415681C0* dat_1415681c0;
 
 float CalcAngleXZ(const Eva::EmVector& a, const Eva::EmVector& b) {
-    if (a.y * a.y + a.x * a.x + a.z * a.z == 0.0f) {
+    const float ax = a.x;
+    const float az = a.z;
+    const float bx = b.x;
+    const float bz = b.z;
+    if (a.y * a.y + ax * ax + az * az == 0.0f) {
         return 0.0f;
     }
-    if (b.y * b.y + b.x * b.x + b.z * b.z == 0.0f) {
+    if (b.y * b.y + bx * bx + bz * bz == 0.0f) {
         return 0.0f;
     }
-    return atan2f(b.z * a.x - b.x * a.z, b.z * a.z + b.x * a.x);
+    return atan2f(bz * ax - bx * az, bz * az + bx * ax);
 }
 
 TtlVfxOwner::TtlVfxOwner()
@@ -225,7 +229,11 @@ TtlVfxOwner::TtlVfxOwner()
 inline TtlVfxOwner::~TtlVfxOwner() {}
 
 static inline void setMatrixRotationYXZ(Eva::EmMatrix& m, float rx, float ry, float rz) {
-    m = Eva::EmMathConst::mIdentity;
+    const Eva::EmMatrix& identity = Eva::EmMathConst::mIdentity;
+    m.Row(0) = identity.Row(0);
+    m.Row(1) = identity.Row(1);
+    m.Row(2) = identity.Row(2);
+    m.Row(3) = identity.Row(3);
     float sx = sinf(rx);
     float cx = cosf(rx);
     float sy = sinf(ry);
@@ -257,7 +265,11 @@ static inline void postTranslateMatrix(Eva::EmMatrix& m, const Eva::EmVector& po
 }
 
 void TtlVfxOwner::Update() {
-    m_matrix = Eva::EmMathConst::mIdentity;
+    const Eva::EmMatrix& identity = Eva::EmMathConst::mIdentity;
+    m_matrix.Row(0) = identity.Row(0);
+    m_matrix.Row(1) = identity.Row(1);
+    m_matrix.Row(2) = identity.Row(2);
+    m_matrix.Row(3) = identity.Row(3);
     setMatrixRotationYXZ(m_matrix, m_rotation.x, m_rotation.y, m_rotation.z);
     postTranslateMatrix(m_matrix, m_position);
     if (m_unk0c == 1) {
