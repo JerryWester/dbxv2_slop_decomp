@@ -470,7 +470,7 @@ functions = [
 
 [[unit]]
 name = "Eva/TransformMath"
-functions = ["0x18000f8e0", "0x180010840", "0x1800115e0", "0x1800117c0", "0x180038120"]
+functions = ["0x18000f8e0", "0x180010840", "0x1800115e0", "0x1800117c0", "0x180038120", "0x18003bf70", "0x18003c140"]
 
 [[unit]]
 name = "Eva/EmFrustum"

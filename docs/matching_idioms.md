@@ -132,6 +132,11 @@ false `noexcept`, or replacement STL internals.
   EmMatrix& b) { EmMatrix r = a; return *MultiplyMatrix(&r, &b); }` gives the
   interleaved `load, load, store` row copies. Copying `*MultiplyMatrix(&t, &b)`
   into a named local or taking `a` by value gives `load, store` pairs.
+- An in-place math helper can need to be a member (`EmQuat& operator*=(const
+  EmQuat&)`) instead of `EmQuat* Multiply(EmQuat*, const EmQuat*)`: with the same
+  expressions cl loads the operands in a different order when the destination is
+  `this`. Try this when the size is right and only load order and registers
+  differ. See `Eva/TransformMath.cpp`.
 - **Stack slot shared by two matrices:** put the second one in its own inline
   helper (`setVsMatrix(device, reg, m)` with a local transposed copy).
 - **`1 << i` in a loop** becomes an induction variable updated with `rol r, 1`;
