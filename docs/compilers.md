@@ -14,6 +14,19 @@ xgcore's Rich header names 19.00.24247. render_pass's Rich header names
 confirmed by matching (`Game/Corn/Match/Manager` differs under v140, and its
 template members are called rather than inlined, which needs `/Ob1`).
 
+## Per-unit inlining
+
+A unit may optionally set `inline_level = 0`, `1` or `2` in its `[[unit]]`
+block to select `/Ob0`, `/Ob1` or `/Ob2`. Omitting it preserves the module's
+flags. This changes only that unit's compiler command; target extraction and
+function-list fingerprints are unchanged.
+
+Record the matching evidence and issue beside an override. Claim the owning TU
+and compare its functions and affected callers before applying one. Issue
+[#806](https://github.com/JerryWester/dbxv2_slop_decomp/issues/806) documents
+packet classes that need a separate TU and `/Ob2`; switching the whole DBXV2
+module to `/Ob2` regresses existing matches.
+
 ## Windows
 
 The VS 2017 Build Tools are no longer publicly downloadable, but the
