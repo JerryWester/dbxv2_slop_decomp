@@ -5163,6 +5163,23 @@ deferred_reason = "vf06 (w-zero store from eax and store order), Request (xmm0/x
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/NeSystemFlag"
+band = 2
+reason = "Issue #863: class expansion of the generated deleting-destructor-only groups NeSystemFlag / Singleton<NeSystemFlag> / CPacketSystemFlag (DBXV2 non-generated prospective/extension queues exhausted; network event preceding the Gbb block). 11/12 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Vtable dat_140f8e3a8: NeSystemFlag : INetworkBroadcast : INetworkEvent plus Singleton<NeSystemFlag> at +0x40 (dat_140f8e420 in the constructor, dat_140f8e398 in the destructors; instance dat_141581a08) and a std::vector of 0x18-byte entries (0x10-byte payload, two Send arguments) at +0x48. Own slots: ??_G 0x140213540, vf04 0x140213820, vf06 0x1402135d0, GetPacketType 0x1402135c0 (returns 0x11). Slot 1 is ICF 0x140206fa0 (base call plus queue swap, inlined into the constructor). Members 0x1402133f0..0x140213a52: constructor, Singleton ??_G 0x140213500, Request 0x140213630, RequestState 0x140213710, and CPacketSystemFlag : NetPacketBase (vtable dat_140f8e480): payload constructor 0x140213940 (size 0x10), destructor 0x140213970, ??_G 0x140213980 and Create 0x1402139d0. 0x140213a60 starts NeGbbAreaChangeApproval."
+scope_functions = ["0x1402133f0", "0x140213500", "0x140213540", "0x1402135c0", "0x1402135d0", "0x140213630", "0x140213710", "0x140213820", "0x140213940", "0x140213970", "0x140213980", "0x1402139d0"]
+class_recovery = "partial"
+recovery_notes = "11/12 listed functions exact. Relocations checked one-to-one: INetworkEvent constructor sub_1401fd170, empty vf01 0x14001f580, the vtables in scope_notes, instance dat_141581a08, Monitor/HeapFree/operator new imports, the entry vector's destructor sub_1400edb40 and reallocation sub_140200d40 (ICF bodies), SetReceivedSequence sub_1401fd1d0, NextSequence sub_1401fd1e0, the flag object at dat_1415681b8 +0x930 (sub_140806b90, sub_140805d00 and the ICF getter 0x1400433e0, named CProcBase::GetTime in symbols.txt), the network manager dat_14157f0b0 (Send sub_1401fdee0) and NetPacketBase sub_1401ff500/sub_1401ff520. Partial: ??_GCPacketSystemFlag. The flag object and the meaning of its values are guesses."
+behavior = "System flag sync (packet type 0x11). Request(flags, index, session), on the host only, queues the values with bit 31 set for Send(packet, 8, 0). RequestState(flag) queues the flag object's current flags and index with bit 30 set, under the own session slot, for Send(packet, 6, flag). Both hold the Monitor. The per-frame vf04 stamps every queued payload with the session and the next sequence, sends it and empties the queue. On receive (vf06) the values go to the flag object at dat_1415681b8 +0x930."
+elapsed_hours = 0.3
+iterations = 5
+discoveries = ["Claim #863: setting bit 31 compiles to bts only when the value is unsigned; with a signed int the compiler emits or with an immediate. This fixes the flags parameter as unsigned.", "Claim #863: vf04 reads the two Send arguments before it copies the payload; copying the whole entry uses a larger frame."]
+deferred_reason = "??_GCPacketSystemFlag (30%): retail inlines the packet destructor while vf04 calls the out-of-line copy; needs the per-unit flag decision in issue #806."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/NetworkErrorManager"
 band = 4
 reason = "Issue #691: class expansion of the generated deleting-destructor-only group Game/Battle/NetworkErrorManager (DBXV2 non-generated prospective/extension queues exhausted; coordinator-assigned Job::Helper-derived candidate). RTTI/vtable/caller review found a 0x68-byte Job::Helper + Singleton<NetworkErrorManager> class with eleven adjacent members; 9/11 match exact with MSVC v141. Band 4 for the 0x2ec-byte Check with an inlined std::string copy loop."

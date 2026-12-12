@@ -900,6 +900,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/NeSystemFlag"
+complete = false
+functions = [
+  "0x1402133f0", "0x140213500", "0x140213540", "0x1402135c0",
+  "0x1402135d0", "0x140213630", "0x140213710", "0x140213820",
+  "0x140213940", "0x140213970", "0x140213980", "0x1402139d0",
+]
+
+[[unit]]
 name = "Game/Battle/NetworkErrorManager"
 complete = false
 functions = ["0x1401fc9a0", "0x1401fca30", "0x1401fca70", "0x1401fcae0", "0x1401fcb80", "0x1401fcc20", "0x1401fcca0", "0x1401fcce0", "0x1401fcfd0", "0x1401fd0e0", "0x1401fd0f0"]
