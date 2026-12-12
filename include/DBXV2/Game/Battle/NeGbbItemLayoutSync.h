@@ -7,9 +7,28 @@ namespace XG {
 namespace Game {
 namespace Battle {
 
-// GUESS: the Gbb item layout, 13 dwords (0xffff: empty).
+// GUESS: names. One slot of the Gbb item layout (ff ff 00 00: empty).
+struct GbbItemSlot {
+    GbbItemSlot() : m_unknown00(0xff), m_unknown01(0xff), m_unknown02(0) {}
+
+    unsigned char m_unknown00;
+    unsigned char m_unknown01;
+    short m_unknown02;
+};
+static_assert(sizeof(GbbItemSlot) == 4, "observed element size");
+
+// GUESS: the Gbb item layout, one slot followed by an array of twelve (the
+// default constructor copies one empty slot over the twelve only).
 struct GbbItemLayout {
-    int m_items[13];
+    GbbItemLayout() {
+        GbbItemSlot empty;
+        for (int i = 0; i < 12; ++i) {
+            m_slots04[i] = empty;
+        }
+    }
+
+    GbbItemSlot m_slot00;
+    GbbItemSlot m_slots04[12];
 };
 static_assert(sizeof(GbbItemLayout) == 0x34, "observed copy size");
 
