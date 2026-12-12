@@ -189,6 +189,12 @@ inline_level = 2  # #848/#908: packet lifetime boundary
 functions = ["0x140213940", "0x140213970", "0x140213980", "0x1402139d0"]
 
 [[unit]]
+name = "Game/Battle/CPacketSystemResult"
+complete = true
+inline_level = 2  # #848/#913: paired result-packet lifetime boundary
+functions = ["0x140223230", "0x140223260", "0x140223270", "0x1402232c0", "0x140223350", "0x140223380", "0x140223390", "0x1402233e0"]
+
+[[unit]]
 name = "Game/Battle/CPacketSystemResultUniverseArtsFestival"
 complete = true
 inline_level = 2  # #848/#909: packet lifetime boundary
@@ -1017,15 +1023,8 @@ functions = [
 
 [[unit]]
 name = "Game/Battle/NeSystemResult"
-complete = false
-functions = [
-  "0x140222910", "0x140222a20", "0x140222a60", "0x140222ae0",
-  "0x140222af0", "0x140222b60", "0x140222c00", "0x140222cd0",
-  "0x140222e20", "0x140222f30", "0x140222f70", "0x140222ff0",
-  "0x140223000", "0x140223060", "0x1402230e0", "0x140223230",
-  "0x140223260", "0x140223270", "0x1402232c0", "0x140223350",
-  "0x140223380", "0x140223390", "0x1402233e0",
-]
+complete = true
+functions = ["0x140222910", "0x140222a20", "0x140222a60", "0x140222ae0", "0x140222af0", "0x140222b60", "0x140222c00", "0x140222cd0", "0x140222e20", "0x140222f30", "0x140222f70", "0x140222ff0", "0x140223000", "0x140223060", "0x1402230e0"]
 
 [[unit]]
 name = "Game/Battle/NeSystemResultScore"

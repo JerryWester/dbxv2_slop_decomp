@@ -121,38 +121,6 @@ void NeSystemResultEvaluate::vf04(Job::HandlePrefix* job) {
     m_queue48.clear();
 }
 
-CPacketSystemResultEvaluate::CPacketSystemResultEvaluate(const SystemResultEvaluateData* data)
-    : NetPacketBase(data, sizeof(SystemResultEvaluateData)) {
-}
-
-// Out of line: vf04 calls 0x140223260. PARTIAL: the retail deleting
-// destructor 0x140223270 inlines it (see CPacketGbbBattleStats).
-CPacketSystemResultEvaluate::~CPacketSystemResultEvaluate() {
-}
-
-CPacketSystemResultEvaluate* CPacketSystemResultEvaluate::Create(const void* data, int size) {
-    if (data == nullptr) {
-        return nullptr;
-    }
-    return XG_NEW CPacketSystemResultEvaluate(data, size);
-}
-
-CPacketSystemResult::CPacketSystemResult(const SystemResultData* data)
-    : NetPacketBase(data, sizeof(SystemResultData)) {
-}
-
-// Out of line: vf04 calls 0x140223380. PARTIAL: the retail deleting
-// destructor 0x140223390 inlines it (see CPacketGbbBattleStats).
-CPacketSystemResult::~CPacketSystemResult() {
-}
-
-CPacketSystemResult* CPacketSystemResult::Create(const void* data, int size) {
-    if (data == nullptr) {
-        return nullptr;
-    }
-    return XG_NEW CPacketSystemResult(data, size);
-}
-
 }  // namespace Battle
 }  // namespace Game
 }  // namespace XG
