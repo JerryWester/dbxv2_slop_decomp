@@ -6282,7 +6282,7 @@ scope_functions = ["0x1408bab40", "0x1408bac60", "0x1408bacc0", "0x1408bacf0", "
 class_recovery = "reviewed"
 recovery_notes = "6/6 listed functions exact. Every relocation was checked one-to-one: vtable dat_141123198 = ??_7TtlMenuFigureSelectSort, OggyBaseSe ctor/dtor, Menu::OggyBase vf05/vf07/vf08/vf09, __imp_?HeapFree, the helpers sub_14066dbd0, sub_1402c7810, sub_1402c8040/82a0/8340/83e0 and sub_140668d10, dat_1415681d0, dat_1414c4138 (FIGSELE_SORT.iggy/.iggytex), the eleven wide caption keys (each key text read at its image address) and the three folded state bodies. Method, state and member names are inferred; the two values are only known as UI slots 11/12."
 behavior = "Sort window of the TTL figure select menu. The constructor takes the current two choices, builds OggyBaseSe(2, 13), requests FIGSELE_SORT.iggy/.iggytex, starts the movie and installs the state table. StateOpen waits for the base to be ready, opens the movie, writes the eleven captions to UI slots 0..10 and the two choices to slots 11 and 12, then moves to idle. The slot 17 event stores its second number as the first choice (row 0) or second choice (row 1). GetSelection returns both choices. vf09 runs the current state and updates the base unless the state returned nonzero. The destructor runs sub_14066dbd0 and sub_1402c7810 before ~OggyBaseSe."
-elapsed_hours = 0.3
+elapsed_hours = 0.21
 iterations = 1
 discoveries = ["Claim #823 matched 6/6 on the first compile, reusing the TtlFigureCustomStatus state-table pattern. Constructor arguments are initializer-list stores before the file loop.", "Slot 17 (0x1408bacc0) was missing from symbols.txt because leaf functions without unwind data are not split automatically; the vtable exposed it."]
 
