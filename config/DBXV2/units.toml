@@ -207,6 +207,16 @@ inline_level = 2  # #848/#925: packet group lifetime boundary
 functions = ["0x14021c980", "0x14021c9b0", "0x14021c9e0", "0x14021ca10", "0x14021ca20", "0x14021ca30", "0x14021ca40", "0x14021ca90", "0x14021cae0", "0x14021cb30", "0x14021cbc0", "0x14021cc50", "0x14021cce0", "0x14021cd50"]
 
 [[unit]]
+name = "Game/Battle/CPacketStageBreakNtc"
+complete = false
+inline_level = 2  # #806/#945: packet lifetime boundary
+functions = [
+  "0x140227070", "0x1402270a0", "0x1402270d0", "0x1402270e0",
+  "0x1402270f0", "0x140227140", "0x140227190", "0x140227220",
+  "0x1402272b0",
+]
+
+[[unit]]
 name = "Game/Battle/CPacketSystemCamera"
 complete = true
 inline_level = 2  # #848/#920: packet lifetime boundary
@@ -1037,6 +1047,15 @@ functions = ["0x14021be80", "0x14021bf50", "0x14021c080", "0x14021c120", "0x1402
 name = "Game/Battle/NeQuestCast"
 complete = false
 functions = ["0x140208de0", "0x140209410", "0x1402099c0", "0x14020a810", "0x14020ac70"]
+
+[[unit]]
+name = "Game/Battle/NeStageBreak"
+complete = false
+functions = [
+  "0x1402269c0", "0x140226b10", "0x140226b50", "0x140226bd0",
+  "0x140226be0", "0x140226bf0", "0x140226c80", "0x140226dd0",
+  "0x140226ea0",
+]
 
 [[unit]]
 name = "Game/Battle/NeSystemCamera"

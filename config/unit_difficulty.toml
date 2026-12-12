@@ -1049,6 +1049,22 @@ discoveries = ["Claim #925: 0.029 hours claim-to-verification wall time, one com
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/CPacketStageBreakNtc"
+band = 2
+reason = "Claim #945: packet pair CPacketStageBreakNtc/Req of NeStageBreak, in its own unit with inline_level = 2 from the start (#806). 9/9 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "CPacketStageBreakNtc (vtable dat_140f937d8, type 0x21) and CPacketStageBreakReq (vtable dat_140f937a0, type 0x20) : NetPacketBase, no added fields, 0x10-byte payload. Constructors, destructors, deleting destructors and Create factories form the block 0x140227070..0x1402272a3 after the event class; slot 1 of both vtables is the folded body 0x1402272b0 directly behind it, defined once as CPacketStageBreakNtc::vf01. 0x140227330 belongs to the next unit."
+scope_functions = ["0x140227070", "0x1402270a0", "0x1402270d0", "0x1402270e0", "0x1402270f0", "0x140227140", "0x140227190", "0x140227220", "0x1402272b0"]
+class_recovery = "partial"
+recovery_notes = "9/9 listed functions exact; relocations checked one-to-one. Payload field names are guesses from the event's call sites. CPacketStageBreakReq::vf01 is declared only, because retail folds it."
+behavior = "Stage break request and notice packets. vf01 accepts a received payload when both type bytes agree with the packet and the object and player indices are not negative."
+elapsed_hours = 0.21
+iterations = 4
+discoveries = ["Claim #945: vf01 compares against unsigned char locals. With int locals, as in CPacketSystemLockNtc::vf01, the second comparison keeps the payload pointer in another register. Time is shared with NeStageBreak, not additional."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/CPacketSystemCamera"
 band = 2
 reason = "#920: actual packet class split from NeSystemCamera, packet-only /Ob2 yields 4/4 exact (255 bytes), one newly exact 70-byte deleting wrapper."
@@ -5823,6 +5839,22 @@ behavior = "Battle quest cast singleton destructor: swaps the first 8 std::vecto
 elapsed_hours = 0.03
 iterations = 1
 discoveries = ["Claim #438 matched 2/2 functions (1346/1346 bytes) on attempt 1 with v141: ~NeQuestCast (1286) and ??_GNeQuestCast (60), with all 41 relocations verified 1-to-1. Elapsed is claim-to-verification wall time, not active labor.", "Claim #635 (about 0.6 h, 9 compile/compare iterations): vf01's self-checked steal pattern comes from m_vec.swap(empty) on a named local (the temporary-first form swaps the compare operands); a template helper for vf04 was not inlined under /Ob1, so the source repeats the loop through a macro; the packet object must not use a char array (that adds a /GS cookie) and is destroyed before the erase check. Open: vf04's second induction variable."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/NeStageBreak"
+band = 3
+reason = "Claim #945: class expansion of a generated deleting-destructor-only group (coordinator-assigned Battle Ne* network events). 9/9 exact with MSVC v141; packets in Game/Battle/CPacketStageBreakNtc."
+scope_reviewed = true
+layout_known = true
+scope_notes = "NeStageBreak : INetworkBroadcast : INetworkEvent (vtable dat_140f93678, 14 slots) plus Singleton<NeStageBreak> at +0x40 (dat_140f936f0 in the constructor; instance dat_141581a60). Vector of 0x0c-byte entries at +0x48 and a request counter at +0x60. Own slots: ??_G, vf04, vf05, vf06, vf07 (0x20) and GetPacketType (0x21). Slot 1 is the ICF body 0x14020c1d0, also inlined in the constructor; slots 9 and 10 are ret_1. Constructed at 0x140205c4f; Request 0x140226dd0 has one caller, 0x14026d042. Template helpers 0x140226850 (_Emplace_reallocate) and 0x140226fc0 (_Reallocate_exactly) in and before the block are STL instantiations and stay unassigned."
+scope_functions = ["0x1402269c0", "0x140226b10", "0x140226b50", "0x140226bd0", "0x140226be0", "0x140226bf0", "0x140226c80", "0x140226dd0", "0x140226ea0"]
+class_recovery = "partial"
+recovery_notes = "9/9 listed functions exact; relocations checked one-to-one. Method names of the object manager (battle system +0x4a68) and the break record (dat_1415822c8) and all payload field names are guesses from arguments and results."
+behavior = "Synchronizes destroyed stage objects. Request, called while connected and not in the mode tested by sub_140156360, sends a type 0x20 packet with the sender's session, its own request count as sequence, the object, the player and the stage. The host (vf05) checks, for reports of other sessions only, that neither the object manager nor the break record already has the object as broken; it then queues the break and applies it to both. The next update (vf04) announces each queued break as type 0x21 and clears the queue. A received notice (vf06) is applied to the object manager and the break record."
+elapsed_hours = 0.21
+iterations = 4
+discoveries = ["Claim #945: the payload constructor writes every field separately, m_unknown03 first; that store order is visible in Request. Clearing with memset as in other payloads gives different stores."]
 
 [[unit]]
 module = "DBXV2"
