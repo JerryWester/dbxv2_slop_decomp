@@ -663,7 +663,7 @@ recovery_notes = "Listed scheduler facades, descriptor updates, section lookup a
 behavior = "Manage pending worker descriptions, dispatch sections, find/mark/clean up named sections and expose scheduler/profiling state. No additional function matched in this attempt."
 elapsed_hours = 0.034
 iterations = 3
-discoveries = ["The target cleanup call supplies node count 1 and node size 24 to an out-of-line deallocation helper; the baseline folds that path to operator delete.", "Standard list remove_if stayed out of line as a whole; an inline section-deletion predicate also failed to recover the target call boundary."]
+discoveries = ["The target cleanup call supplies node count 1 and node size 24 to an out-of-line deallocation helper; the baseline folds that path to operator delete.", "Standard list remove_if stayed out of line as a whole; an inline section-deletion predicate also failed to recover the target call boundary.", "#870 (0.1 h, 1 iteration, no gain): including XG/Heap.h, so that std::_Deallocate frees through the xgcore heap, does not keep it out of line here; it is inlined down to the heap call and adds an unwind state (0x90 against 0x81 bytes, 5%). Nearly every retail xgcore caller reaches the single std::_Deallocate at 0x180011560 out of line, so this is a module-wide link-time inlining difference, not one of this unit."]
 
 [[unit]]
 module = "render_pass_x64"
