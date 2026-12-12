@@ -1,5 +1,6 @@
 #pragma once
 #include "Game/Menu/OggyBaseSe.h"
+#include "Game/Menu/CmnGuideWindow.h"
 #include "Game/Menu/LobbyMenuBg.h"
 #include "Game/Menu/LobbyMenuHud.h"
 #include "Job/Helper.h"
@@ -7,15 +8,8 @@
 
 namespace XG { namespace Game { namespace Menu {
 class ButtonGuide;
-// External allocation views. RTTI establishes the actual primary bases;
-// opaque storage bounds come from the owning constructor's allocations.
-class CmnGuideWindow : public OggyBaseSe {
-public:
-    CmnGuideWindow(int mode, const std::wstring& text);
-    ~CmnGuideWindow() override;
-private:
-    unsigned char m_unknown1f0[0x60];
-};
+// External allocation view. RTTI establishes the actual primary base;
+// the opaque storage bound comes from the owning constructor's allocation.
 class RecordStatus : public OggyBase {
 public:
     explicit RecordStatus(const char* name);
@@ -23,7 +17,6 @@ public:
 private:
     unsigned char m_unknown1d8[0xc8];
 };
-static_assert(sizeof(CmnGuideWindow) == 0x250, "observed guide allocation");
 static_assert(sizeof(RecordStatus) == 0x2a0, "observed record allocation");
 
 // Required source prefix only. Unnamed field roles, complete allocation and

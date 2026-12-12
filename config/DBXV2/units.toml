@@ -945,6 +945,11 @@ complete = false
 functions = ["0x1404e6400", "0x1404e6790", "0x1404e69d0", "0x1404e69b8", "0x1404e6a20", "0x1404e6a60", "0x1404e78b0"]
 
 [[unit]]
+name = "Game/Menu/CmnGuideWindow"
+complete = false
+functions = ["0x14065f300", "0x14065f490", "0x14065f4d0", "0x14065f530", "0x14065f550", "0x14065f5e0", "0x14065f670", "0x14065f710", "0x14065f8a0", "0x14065faf0"]
+
+[[unit]]
 name = "Game/Menu/CmnMenuFade"
 complete = true
 functions = ["0x140662f10", "0x140662fb0", "0x140663000", "0x140663020", "0x140663050", "0x140663090"]

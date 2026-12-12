@@ -5457,6 +5457,23 @@ discoveries = ["Selected untouched exploration1165/band3/effort14.95/low after #
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/CmnGuideWindow"
+band = 2
+reason = "Issue #807: class expansion of a generated deleting-destructor-only group (prospective exploration rank 492, band 2). RTTI/vtable review found a shared Menu::OggyBaseSe help window with ten own functions. 9/10 match exactly with MSVC v141. SetText differs only because retail inlines the wide string assignment."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: CmnGuideWindow : Menu::OggyBaseSe. Vtable dat_1410e0470 (18 slots): own entries are [0] ??_G 0x14065f4d0, [9] vf09 0x14065f8a0 and [13] vf13 0x14065f530. Slot 17 (0x14001f580) is an ICF-shared empty body. The constructor 0x14065f300, the standalone destructor 0x14065f490 and ??_G write the vtable. End 0x14065f550, Exit 0x14065f5e0, Start 0x14065f670 and SetText 0x14065f710 are called by many menus on their guide pointer; SendText 0x14065faf0 is called only by SetText. Owners allocate 0x250 bytes. Members: system type +0x1f0, pending start +0x1f4, pending text +0x1f8, wstring +0x200 and five movie function handles +0x220..+0x247. 0x14065fb50 is a shared wide-string copy-construct STL instance and stays unassigned."
+scope_functions = ["0x14065f300", "0x14065f490", "0x14065f4d0", "0x14065f530", "0x14065f550", "0x14065f5e0", "0x14065f670", "0x14065f710", "0x14065f8a0", "0x14065faf0"]
+class_recovery = "partial"
+recovery_notes = "9/10 listed functions exact, with relocation and callee targets checked one-to-one. SetText (0x186 bytes) has the same behavior but calls basic_string::assign(const wchar_t*, size_t) out of line (0x6a bytes). The last eight bytes of the 0x250-byte allocation have no observed use."
+behavior = "Help text window (GUIDEWINDOW.iggy) shared by the menus. It starts suspended. Start, End and Exit call the movie functions of the same names. Without a movie, Start is remembered and End and Exit set the flags at once; Exit also sets flag 4, which blocks Start while suspended. SetText stores the text and sends it to SetTextGuide, or remembers it until the movie exists. vf09 creates the movie when its files are ready, looks up the five functions, passes the system type, text and platform check to SystemType, and then sends the remembered requests. vf13 releases the movie after the base handler."
+elapsed_hours = 0.3
+iterations = 7
+discoveries = ["Claim #807: the constructor matches only when allocator<wchar_t>::allocate is an extern template (sub_1401c4c10). Otherwise v141 inlines it down to _Allocate.", "A destructor declared in the class and defined inline in the .cpp gives both the standalone destructor and the inlined copy in ??_G.", "The movie arguments need plain member stores. Setter helpers that take the length by value load the string size too early.", "SetText: operator=, assign(const basic_string&) and assign(ptr, count) all keep assign out of line, also with allocate as an extern template."]
+deferred_reason = "SetText needs evidence of how the original TU got basic_string::assign(const wchar_t*, size_t) and _Reallocate_for inlined. Same open question as TtlShopPopup::vf18 and LevelUp::SetLevels; retry when one of them shows the fully inlined form."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/CmnMenuFade"
 band = 1
 reason = "Issue #700: class expansion of the generated deleting-destructor-only group Game/Menu/CmnMenuFade (DBXV2 non-generated prospective/extension queues exhausted; earlier rejected only because vtable slots 11/17 were missing from symbols.txt). RTTI/vtable/ctor review found a 0x1f0-byte Menu::OggyBase subclass with 6 own functions; 6/6 (409/409 bytes) match exact with MSVC v141."
