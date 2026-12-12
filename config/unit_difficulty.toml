@@ -1124,6 +1124,22 @@ discoveries = ["Claim #963: time is shared with NeQStart, not additional."]
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/CPacketQobj"
+band = 2
+reason = "Claim #993: packet class of NeQobj in its own unit, following #806. 4/4 exact with MSVC v141 and inline_level = 2."
+scope_reviewed = true
+layout_known = true
+scope_notes = "CPacketQobj (vtable dat_140f91f38, type 0x47) : NetPacketBase, no added fields, 0x0c-byte payload; slots 1..5 are the base's. Block 0x1402202d0..0x1402203e2, directly after NeQobj::vf04."
+scope_functions = ["0x1402202d0", "0x140220300", "0x140220310", "0x140220360"]
+class_recovery = "partial"
+recovery_notes = "All 4 listed functions are exact; relocations checked one-to-one. The packet factory that calls Create is not recovered."
+behavior = "Wraps the payload of NeQobj's commands. The sender's constructor keeps a pointer to the payload without owning it; Create makes a packet for received bytes, or none when there are no bytes."
+elapsed_hours = 0.15
+iterations = 21
+discoveries = ["Claim #993: time and iterations are shared with NeQobj, not additional."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/CPacketQuestAreaLeader"
 band = 2
 reason = "Claim #956: packet class CPacketQuestAreaLeader of NeAreaLeader, in its own unit with inline_level = 2 from the start (#806). 4/4 exact with MSVC v141."
@@ -6136,6 +6152,22 @@ discoveries = ["Claim #963: vf06 checks the sequence and the payload once for bo
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/NeQobj"
+band = 3
+reason = "Claim #993: class expansion of a generated deleting-destructor-only group (coordinator-assigned Battle Ne* network events), after its siblings #976 and #992. 10/10 exact with MSVC v141; packet in Game/Battle/CPacketQobj."
+scope_reviewed = true
+layout_known = true
+scope_notes = "NeQobj : INetworkBroadcast : INetworkEvent (vtable dat_140f91e10, 14 slots) plus Singleton<NeQobj> at +0x40 (dat_140f91e88; instance dat_141581a00). std::vector of 0x10-byte entries (target, payload) at +0x48. Own slots: ??_G, vf04, vf06 and GetPacketType 0x14021ff40 (0x47); slot 1 is the ICF body 0x140203ac0 that other events with a vector of 16-byte entries share. GetPacketType and the Singleton destructor 0x14021fe50 were missing from symbols.txt and were added."
+scope_functions = ["0x14021fd90", "0x14021fe50", "0x14021fe80", "0x14021fec0", "0x14021ff40", "0x14021ff50", "0x14021ffd0", "0x140220020", "0x140220140", "0x140220190"]
+class_recovery = "partial"
+recovery_notes = "All 10 listed functions are exact; relocations checked one-to-one. The receiver sub_140805650 (quest battle system +0x930) is declared only; it also calls Request and RequestTo itself. What the value at payload +0x0a means and other kinds than 1 are not recovered. GUESS: field and function names; the command names are from the debug text."
+behavior = "Shares the state of the quest characters that players can talk to. Request queues a command for every session and RequestTo for one session slot: kind, character, value and one of five commands that the debug text calls SET_STATE, CHECK, TALK_OK, TALK_NG and NPC2MOB. Queueing happens under the monitor, only while connected, and writes a debug line whose printing function is empty in the shipped game. The next update (vf04) sends each entry as type 0x47, stamped with the own session slot and the next event sequence, with Send(packet, 3, 1) or SendTo(packet, slot, 1), and empties the queue. On receipt (vf06) commands of kind 1 go to the quest's character table together with the sender's slot."
+elapsed_hours = 0.15
+iterations = 21
+discoveries = ["Claim #993: the single-value test of the payload kind in vf06 is a switch; with an if the payload pointer is not copied to a second register.", "Claim #993: the session slot is read into a local before the debug call; as a direct argument it is loaded after the sequence.", "Claim #993: the send loop takes the queue entry by const reference and each inline send helper makes its own payload copy. A local entry copy gives a larger frame."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/NeQuestCast"
 band = 4
 reason = "Issue #438: DBXV2 prospective exploration rank 1216 (band 4, effort 23.55, low confidence; skipping Game/Menu/*, TtlBtlHudResult, TtlLoadVsCore, and Game/Common/OggyBase pending #423). Both functions (~NeQuestCast 1286B, ??_GNeQuestCast 60B; 1346/1346 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."
@@ -6344,7 +6376,7 @@ scope_functions = ["0x1402279b0", "0x140227a60", "0x140227a90", "0x140227b40", "
 class_recovery = "partial"
 recovery_notes = "All 13 listed functions are exact; relocations checked one-to-one. The two save values (save data +0x6530 and the result of sub_1407307c0 on +0x72c0) are not identified. Callers: sub_140391490 calls GetFirst five times, BattleNormal::vf26 calls Update. GUESS: field and function names and GetSecond, which has no copy in the image."
 behavior = "Lets the players of a session exchange two 64-bit values of their save data. The first Update takes the save reference, sends both values once as type 0x6a with Send(packet, 3, 1), stamped with the own session slot and the next event sequence. Later calls count the other active sessions (slots 0..5) and the ones whose values have arrived; when all are there the object is marked complete. A received packet (vf06) is stored per sender slot if that session is active, and later packets of the same slot do not replace it. GetFirst returns a slot's first value, or all ones for a slot that is negative or not below the number of stored entries."
-elapsed_hours = 0.2
+elapsed_hours = 0.1
 iterations = 6
 discoveries = ["Claim #992: GetFirst calls the map's operator[] only when the unit uses it twice; with a single use v141 inlines it. A second getter for the other stored value, which the linker would have dropped, explains that.", "Claim #992: the type test in vf06 is GetType() == 0x6a before the sequence is accepted, and the payload pointer is used without a null check: a rejected sequence would read address 2. This is retail behavior, reproduced by the Accept helper."]
 

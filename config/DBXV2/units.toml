@@ -225,6 +225,12 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/CPacketQobj"
+complete = true
+inline_level = 2  # #806/#993
+functions = ["0x1402202d0", "0x140220300", "0x140220310", "0x140220360"]
+
+[[unit]]
 name = "Game/Battle/CPacketQuestAreaLeader"
 complete = false
 inline_level = 2  # #806/#956: packet lifetime boundary
@@ -1152,6 +1158,15 @@ functions = [
   "0x140221f10", "0x140222130", "0x140222170", "0x140222200",
   "0x140222210", "0x140222390", "0x1402224b0", "0x140222570",
   "0x140222690",
+]
+
+[[unit]]
+name = "Game/Battle/NeQobj"
+complete = true
+functions = [
+  "0x14021fd90", "0x14021fe50", "0x14021fe80", "0x14021fec0",
+  "0x14021ff40", "0x14021ff50", "0x14021ffd0", "0x140220020",
+  "0x140220140", "0x140220190",
 ]
 
 [[unit]]
