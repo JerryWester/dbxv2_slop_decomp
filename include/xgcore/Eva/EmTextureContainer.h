@@ -25,6 +25,8 @@ public:
     EmResult CreateAddDds(const void* data, unsigned int size, unsigned int flags, unsigned int option);
     void Release();
 
+    // Exported at the same address as the const version; DBXV2 imports this one.
+    EmTexture* GetTexture(unsigned int index);
     const EmTexture* GetTexture(unsigned int index) const;
     unsigned int GetByteSize() const;
     int GetSize() const;

@@ -6643,6 +6643,22 @@ discoveries = ["Claim #445 matched 2/2 functions (562/562 bytes) on attempt 1 wi
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/StampList"
+band = 4
+reason = "#966: exploration, class expansion of the deleting-destructor-only group, next class after PopupPhotoUI (#960). 18/19 functions exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Menu::OggyBaseSe subclass. Vtable dat_141108bf0: own slots are [0] ??_G 0x1407afac0, [9] 0x1407aff00 and [11] 0x1407afbb0. The run goes from the constructor 0x1407af800 to 0x1407b1c30; the next two functions, 0x1407b1cb0 and 0x1407b1cf0, are std::map node helpers called only from PhotoData code. Layout: twelve movie handles +0x1f0, state member pointer +0x250, eight actions +0x260, pad +0x2a0, cursor, scroll and count +0x2a4, decided and cancelled +0x2b0, PhotoShop +0x2b8, CSZenyWindow +0x2c0, ZenySelect +0x2c8, StpDialog +0x2d8, two store flags +0x2e0. The allocation size was not checked at the owner."
+scope_functions = ["0x1407af800", "0x1407afac0", "0x1407afbb0", "0x1407afc50", "0x1407aff00", "0x1407aff80", "0x1407affc0", "0x1407b0090", "0x1407b0180", "0x1407b0240", "0x1407b04b0", "0x1407b05d0", "0x1407b0880", "0x1407b0d00", "0x1407b0e40", "0x1407b13d0", "0x1407b1a50", "0x1407b1bb0", "0x1407b1c30"]
+class_recovery = "partial"
+recovery_notes = "18/19 listed functions exact; calls and data relocations of the exact ones checked one-to-one. UpdateStamps (0x1407b0240) has the same instructions and calls and differs only in register assignment (this, the two prices and the locked flag). All names except the movie function names are inferred. Evidence for shared types: PhotoShop is allocated with 0x2e0 bytes, ZenySelect keeps the picked currency at +0x20c, and the copied stamp parameter record is 0x48 or 0x50 bytes."
+behavior = "Stamp picker of the photo editor: a five-column grid with scrolling and wrapping cursor, per-user pad bindings, stamp textures and prices sent to the movie, selection of owned stamps, purchase of locked stamps with Zeny or store currency through the confirmation popup, store synchronization and error messages."
+elapsed_hours = 0.4
+iterations = 85
+discoveries = ["Store item state and currency dialogs are driven by a member function pointer at +0x250; the class has multiple bases, so the pointer is 16 bytes.", "StateMain: choosing the next state matches only with if (currency != store) first; a conditional expression builds two temporaries.", "BindPad: the button and type are read into locals before the action pointer is stored, and BindKey is called through the member. Other forms change the loop counter or the load order.", "DBXV2 imports the non-const EmTextureContainer::GetTexture, which xgcore exports at the same address as the const one.", "UpdateStamps: about 60 variants of declaration order, types, scope and helper functions leave the same register difference."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/StoreTitle"
 band = 2
 reason = "Issue #706: class expansion of the generated deleting-destructor-only group Game/Menu/StoreTitle (DBXV2 non-generated prospective/extension queues exhausted; earlier rejected only because vtable slots 9/11 were missing from symbols.txt). RTTI/vtable/ctor review found a 0x230-byte Menu::OggyBaseSe subclass with 6 own functions; 5/6 (795/974 bytes) match exact with MSVC v141, Open differs only in register allocation."

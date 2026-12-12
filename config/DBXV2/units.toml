@@ -1373,6 +1373,11 @@ complete = true
 functions = ["0x140689710", "0x140689920", "0x140689b20"]
 
 [[unit]]
+name = "Game/Menu/StampList"
+complete = false
+functions = ["0x1407af800", "0x1407afac0", "0x1407afbb0", "0x1407afc50", "0x1407aff00", "0x1407aff80", "0x1407affc0", "0x1407b0090", "0x1407b0180", "0x1407b0240", "0x1407b04b0", "0x1407b05d0", "0x1407b0880", "0x1407b0d00", "0x1407b0e40", "0x1407b13d0", "0x1407b1a50", "0x1407b1bb0", "0x1407b1c30"]
+
+[[unit]]
 name = "Game/Menu/StoreTitle"
 complete = false
 functions = ["0x1405f1f50", "0x1405f2040", "0x1405f2090", "0x1405f2150", "0x1405f21a0", "0x1405f2260"]
