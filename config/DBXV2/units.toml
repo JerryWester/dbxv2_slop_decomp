@@ -1035,6 +1035,11 @@ complete = false
 functions = ["0x1406fc4a0", "0x1406fc9d0", "0x1406fcd70", "0x1406fcdb0", "0x1406fd0f0", "0x1406fd170", "0x1406fd1e0", "0x1406fd290", "0x1406fd2d0"]
 
 [[unit]]
+name = "Game/Agent/Client/NrtChoiceList"
+complete = false
+functions = ["0x14071aa10", "0x14071fde0", "0x140727f60"]
+
+[[unit]]
 name = "Game/Agent/Client/NrtChoiceRecord"
 functions = ["0x14071a9a0", "0x14071fd40", "0x140725cd0", "0x140725eb0", "0x140721b60"]
 complete = false

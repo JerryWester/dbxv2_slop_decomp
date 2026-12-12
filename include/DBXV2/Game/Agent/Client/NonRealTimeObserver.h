@@ -27,6 +27,8 @@ struct NrtSeededInt {
 
 // GUESS names; these are observed member and update-record prefixes only.
 struct NrtSeeded64 {
+    NrtSeeded64() = default;
+    explicit NrtSeeded64(std::uint64_t value) { Set(value); }
     std::uint64_t Get() const {
         if (m_value != m_check) std::abort();
         return m_value ^ reinterpret_cast<std::uintptr_t>(this);
@@ -266,7 +268,7 @@ struct NrtBox3828 {  // unwind 0x1406c0120
     std::vector<NrtChoiceRecord> m_vec;
     NrtSeeded64 m_key18;
     NrtSeededInt m_selected28;
-    void Replace(const void* source);  // sub_14071fde0, opaque input contract
+    NrtBox3828& Replace(const void* source);  // 0x14071fde0; source is another NrtBox3828
     void SetSelected(int index);      // sub_140727f60
 };
 struct NrtBox38D0 {  // unwind 0x1406c0a30
