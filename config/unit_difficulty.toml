@@ -5915,6 +5915,24 @@ deferred_reason = "Released clean partial #1005. Record construction/full-copy/p
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Agent/Client/NrtChoiceList"
+band = 2
+reason = "Claim #1008: manual exploration/shared prerequisite, no automatic queue_rank. Initial band2/effort8.57 before unidentified-call allowance (2.57 implementation+6 scope/setup), medium confidence from #609/#1005. Fresh Ninja; untouched ready=0, all933 prospective groups generated-only. Helper VA history searches returned0. Ready EmRandom/LobbyHudChapter/MaterialUtil/NrtChoiceRecord retain documented boundaries without new evidence. Scope triage establishes the actual SDK/caller prerequisite rather than implementing substitute container internals."
+scope_reviewed = false
+layout_known = true
+scope_functions = ["0x14071aa10", "0x14071fde0", "0x140727f60"]
+scope_notes = "Reviewed constructor0x14071aa10(120), replacement0x14071fde0(124), selection0x140727f60(71) on the same0x30-byte NrtBox3828 member. First24bytes are a record vector; checked64-bit value at+0x18 and checked32-bit selected index+0x28 complete the extent. Constructor nulls the vector, seeds value0/index-1 and reserves3 elements through0x1406cd9b0. Replacement guards self, assigns source begin/end through0x1406e2b50 with an empty iterator tag, then re-encodes both checked members and returns destination. Selection accepts only nonnegative indices below signed32-bit size; otherwise writes encoded-1. Installed v141 vector header supplies _Reallocate_exactly(size_t), _Assign_range<record*>(record*,record*,forward_iterator_tag), and non-noexcept _Tidy() declarations. No SDK bodies decompiled/implemented. Existing observer source directly accesses opaque m_vec.m_begin/m_end and must change under its own TU claim before replacing that member with std::vector<NrtChoiceRecord>. No source/header/manifest changed in this triage."
+class_recovery = "partial"
+recovery_notes = "Analysis-only scope handoff:0 new matches/bytes,0 compiler attempts. Data/operation footprint reviewed; typed SDK declaration/caller/lifetime preservation remains a prerequisite. Original class name and most field meanings remain unknown; NrtChoiceList is descriptive and NrtBox3828 remains the shared source spelling."
+behavior = "Analysis only: a choice-record vector with a checked64-bit state and checked selected index. Construction reserves3 entries; whole-list replacement copies the vector and re-encodes state/index; index selection normalizes invalid inputs to-1."
+elapsed_hours = 0.2559
+iterations = 0
+blockers = ["Claim NonRealTimeObserver first to replace direct opaque vector-field accesses with SDK iterator operations and bind external cleanup/reallocation/range-assignment declarations. Verify all old constructor/destructor/wrapper bytes, physical call targets and complete EH/runtime data before reclaiming this provider TU."]
+deferred_reason = "Released #1008 at the caller-contract checkpoint. The next action is an authorized separate caller claim; no guessed iterator-tag arguments, replacement STL implementation, invalid lifetime cast or caller edits under this provider claim."
+discoveries = ["#1008 triage only. Source and manifest remain absent; the3 provider bodies are scoped but implementation awaits the shared typed-vector/caller contract. Source-body work will continue under a new claim after that prerequisite is verified."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Agent/Client/NrtChoiceRecord"
 band = 2
 reason = "Claim #1007: manual exploration/shared-prerequisite extension, no automatic queue_rank for raw helper. Initial band2/effort9.04 before unidentified-call allowance (3.04 implementation+6 extension/scope), medium confidence from #1005/#1006. Fresh Ninja; untouched ready=0 and all933 prospective groups generated-only. Helper VA had0 open/closed claims; current TU previously completed4 functions in #1006. Remaining heap #267/#268 and LoadVs #624 have no resolving evidence, TextureResource has SDK/lifetime boundaries and NeMasterExit wrapper belongs with its builder. Ready EmRandom rank1/band1/5.57/high, LobbyHudChapter rank2/band1/6.07/high and MaterialUtil rank3/band2/3.96/high retain documented differences. Resolve the concrete delegated-copy contract before unrelated ready work. Current4/5 exact293/542bytes,0 new exact functions/bytes."
