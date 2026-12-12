@@ -5288,6 +5288,24 @@ discoveries = ["Inline IsResetLocked() returning false on lock_count == 0 and sc
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Common/System/CClipCapture"
+band = 2
+reason = "Claim #1000 manual class exploration after released #997; direct ranker candidate/queue_rank unavailable because only Singleton template names identify the class. Fresh untouched ready/non-generated prospective exhausted. Ready EmRandom/LobbyHudChapter have unchanged documented residual boundaries; LoadVs needs #624 evidence. Initial review corrects the prior member-range guess instead of creating an arbitrary lifetime-only TU. No implementation, compilation or matching credit."
+scope_reviewed = false
+layout_known = true
+scope_functions = ["0x14003eb40", "0x1402da220", "0x1402da240"]
+scope_notes = "Actual CClipCapture vtable0x140fa8a18/COL identifies only CClipCapture -> Singleton<CClipCapture>. Native startup0x1400427ad allocates16bytes and0x1400427c3 calls constructor0x1402da220, which registers the instance at0x141568330 and clears field+8. Root vtable slot0 folds to the Singleton deleting wrapper0x1402da240; base table0x140fa8a08 has the same physical wrapper. Holder0x14003eb40 has SingletonObj<CClipCapture> -> SingletonObjBase RTTI and owns/deletes its pointer at+8. Earlier claimed0x1402d9e10/0x1402d9fd0/0x1402da040/0x1402da0c0/0x1402da180 operate on an0xa8-or-larger procedure object, load SAVE.iggy/.iggytex and bind OpenStart/CloseStart. They cannot be methods on the independently allocated16-byte CClipCapture; likely SaveIcon state routines need their own claim/RTTI review. The raw CClipCapture_ctor_or_dtor_1 symbol guess at0x1402da180 is not ownership evidence. No bodies or shared declarations changed."
+class_recovery = "partial"
+recovery_notes = "Read-only scope correction:16-byte lifetime shell and holder/base RTTI reviewed, no source/manifest added and0 new matches/bytes. Field+8 role, its consumers and any real nongenerated API remain unreviewed. A new lifetime-only TU would not constitute useful capture behavior recovery."
+behavior = "Analysis only: CClipCapture construction registers the singleton and clears an integer at+8; its deleting base wrapper unregisters it. SingletonObj owns the concrete object. The SAVE UI state machine belongs to a separate larger object, not this class."
+elapsed_hours = 0.0919
+iterations = 0
+discoveries = ["#1000: corrected #997 provisional member-range conflation using native RTTI, a positive16-byte allocation, and the incompatible procedure fields/resources in five adjacent routines. No compile probes or source bodies authored."]
+deferred_reason = "Identify the actual consumers/meaning of field+8 through global0x141568330 references and establish any real nongenerated API or owning registration-TU boundary before implementation. Do not treat adjacent SAVE.iggy procedures as CClipCapture methods or count a constructor/wrapper-only fragment as class recovery."
+blockers = ["Missing consumer/API evidence for the actual16-byte CClipCapture singleton; prior larger-method scope is demonstrably a different object."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Common/System/CFontManager"
 band = 3
 reason = "Issue #411: DBXV2 prospective exploration rank 1178 (band 3, effort 13.42, low confidence; ready=0, rebuild=0; skipped Game/Menu/* and Game/Battle/TtlBtlHudResult while #403 Game/Menu/OggyBase is open). Both functions (~CFontManager 421B, ??_GCFontManager 60B; 481/481 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."
