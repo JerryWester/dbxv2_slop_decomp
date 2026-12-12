@@ -99,3 +99,35 @@ false `noexcept`, or replacement STL internals.
   Include `Game/Menu/*.h` and `Job/Helper.h` before `Eva/EmCanvas.h` (or any
   header pulling in `<d3d11.h>` / `<windows.h>`), because `<objbase.h>` defines
   `#define interface struct`.
+
+## Sprite animation value storage (`xgcore` / `DBXV2`)
+
+`EMS_VALUE` is an inferred name for the 32-byte animation-key/query record
+reviewed in #953. Its translation, motion and material members are views of the
+known prefixes. Keep the full record when calling an opaque action query: the
+translation/motion step and default paths copy 32 bytes even when the consumer
+only reads three or five floats. The translation output must be 16-byte aligned.
+
+Evidence is the confirmed action table `0x18034ebe0`: slots 50/54
+(`0x180075930` / `0x1800763d0`) index keys with a 32-byte stride and copy both
+16-byte pieces in step mode. Linear translation interpolation writes the first
+vector; its cubic helper `0x180078b40` writes xyz and w=1. Slots 51/55
+(`0x180075be0` / `0x180076680`) use the same key/copy extent and interpolate five
+motion floats. These observations establish the common storage contract;
+remaining bytes and the complete action interface still need separate review.
+They do not establish a larger nominal `EMS_TRANS` or `EMS_MOTION` declaration.
+
+For the translation argument constructed by the Sprite renderer (#948), the
+observed storage can be expressed with the shared value view:
+
+```cpp
+Eva::EMS_VALUE value;
+value.vectors[0].Set(x, y, z, 1.0f);
+value.vectors[1].Set(0.0f, 0.0f, 0.0f, 0.0f);
+accum->SetTrans(&value.trans);
+```
+
+For query output, pass `&value` to the reviewed slot and then read the needed
+prefix or `vectors[0]`. A standalone `EmVector` is only 16 bytes. Matching a
+consumer's instructions does not prove that its temporary has enough storage
+for an external query's complete write.

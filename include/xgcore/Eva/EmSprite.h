@@ -84,6 +84,23 @@ struct EMS_MATERIAL_EX {
     EmColor color[3];
 };
 
+// Inferred name for the common animation-key/query record. Action translation
+// and motion getters use a 32-byte key stride and copy both vector-sized pieces
+// for step/default values. Interpolation only updates the relevant prefix.
+// The typed prefixes above do not describe the remaining bytes' semantics.
+// Pass the complete record to an unmodeled query, then read its typed view;
+// a standalone EMS_TRANS or EmVector is too small for a 32-byte result copy.
+union EMS_VALUE {
+    EMS_TRANS trans;
+    EMS_MOTION motion;
+    EMS_MATERIAL material;
+    EmVector vectors[2];
+
+    EMS_VALUE() {} // Query output is uninitialized until the service writes it.
+};
+static_assert(sizeof(EMS_VALUE) == 0x20, "animation value/key stride");
+static_assert(alignof(EMS_VALUE) == 0x10, "aligned translation query output");
+
 // Accumulated sprite state: translation, motion (scale and rotation) and
 // material (four corner colors and an additive fade).
 class XGCORE_API EmSpriteAccum {
