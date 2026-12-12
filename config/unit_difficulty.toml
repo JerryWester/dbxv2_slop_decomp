@@ -5250,6 +5250,23 @@ deferred_reason = "??_GCPacketSystemFlag (30%): retail inlines the packet destru
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/NeSystemLock"
+band = 3
+reason = "Issue #881: class expansion of the generated deleting-destructor-only groups NeSystemLock, CPacketSystemLockNtc and CPacketSystemLockReq (DBXV2 non-generated prospective/extension queues exhausted; sibling of NeSystemResult #872 and NeAreaLock #740). 16/18 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "NeSystemLock : INetworkBroadcast : INetworkEvent (vtable dat_140f90930, 14 slots) plus Singleton<NeSystemLock> at +0x40 (dat_140f909a8 in the constructor; instance dat_141580cf0) and fourteen 0x18-byte requests at +0x48, one per session slot. Own slots: ??_G 0x14021aed0, vf01 0x14021b280, vf03 0x14021b1d0, vf04 0x14021b5c0, vf05 0x14021b160, vf06 0x14021af90. Slots 7 (0x140087050), 8 (0x140087030), 9..11 and the INetworkEvent slots are ICF or base bodies and stay unassigned. 0x14021af40 swaps two requests. Packets: CPacketSystemLockNtc (vtable dat_140f90a90, type 8) and CPacketSystemLockReq (dat_140f90a58, type 7), both with a 0x18-byte payload; they share the folded vf01 0x14021b980, assigned as CPacketSystemLockNtc::vf01. The block is contiguous, 0x14021ab40..0x14021ba2c; 0x14021ba30 starts NeMasterChange."
+scope_functions = ["0x14021ab40", "0x14021ae90", "0x14021aed0", "0x14021af40", "0x14021af90", "0x14021b160", "0x14021b1d0", "0x14021b280", "0x14021b5c0", "0x14021b740", "0x14021b770", "0x14021b7a0", "0x14021b7b0", "0x14021b7c0", "0x14021b810", "0x14021b860", "0x14021b8f0", "0x14021b980"]
+class_recovery = "partial"
+recovery_notes = "16/18 listed functions exact. Relocations checked one-to-one: INetworkEvent constructor sub_1401fd170, empty vf01 0x14001f580, the vtables and instance in scope_notes, Monitor/HeapFree/operator new imports, __security_cookie and __security_check_cookie, SetReceivedSequence sub_1401fd1d0, NextSequence sub_1401fd1e0, the network manager dat_14157f0b0 (+0x58 getter 0x1401fd680, Send sub_1401fdee0), the payload getter 0x14020ef00, the battle system dat_1415681c0 (sub_140156210, xv2p_ProtectIsGbbMode, sub_14014fce0 on its +0x4d78 member), the player's sub_1400c95f0, and NetPacketBase sub_1401ff500/sub_1401ff520. Partials: the two packet ??_G. The four per-slot values and the value at +0x16 are passed through without use, so their meaning is open; no function of the block sends a type 7 request."
+behavior = "Host-approved lock between battle players. A request (type 7) names up to two pairs of battle slots with a value per slot, the GBB area and one more value. The host (vf05) keeps the sender's request when its sequence number is higher than the stored one. Each update (vf04) announces every pending request as a type 8 notice with the host's session slot and a new sequence number, sends it with Send(packet, 4, 1) and clears the entry except for its sequence number. On receive (vf06) the slots are resolved to players; the notice is rejected when the battle system disallows a pair or, in GBB mode, when a player is not in the named area; otherwise the battle system's lock handler at +0x4d78 gets the resolved pairs. vf03 drops a player's own request and removes the player from all others. Packet validation requires at least one slot on each side and every slot in -1..13."
+elapsed_hours = 0.4
+iterations = 18
+discoveries = ["Claim #881: INetworkEvent slot 3 takes the battle player and slot 5 the received request packet; the shared declarations had no parameters.", "Claim #881: v141 fully unrolls the fourteen-element constructor and vf01 only when the payload constructor contains no loop of its own.", "Claim #881: clearing the two char[2] slot arrays with one memset each, not with element stores, gives the constructor's merged 0xffff store at +0x14; a store of head byte +3 before the whole-payload memset survives only in the first array element."]
+deferred_reason = "??_G of the two packets (30% each): retail inlines the packet destructor while vf04 calls the out-of-line copy; needs the per-unit flag decision in issue #806. The out-of-line choice keeps vf04 and the destructors exact."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/NeSystemResult"
 band = 2
 reason = "Issue #872: class expansion of the generated deleting-destructor-only groups NeSystemResult / NeSystemResultEvaluate and their packets (DBXV2 non-generated prospective/extension queues exhausted; queued sibling of NeSystemFlag #863). 21/23 exact with MSVC v141."

@@ -937,6 +937,17 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/NeSystemLock"
+complete = false
+functions = [
+  "0x14021ab40", "0x14021ae90", "0x14021aed0", "0x14021af40",
+  "0x14021af90", "0x14021b160", "0x14021b1d0", "0x14021b280",
+  "0x14021b5c0", "0x14021b740", "0x14021b770", "0x14021b7a0",
+  "0x14021b7b0", "0x14021b7c0", "0x14021b810", "0x14021b860",
+  "0x14021b8f0", "0x14021b980",
+]
+
+[[unit]]
 name = "Game/Battle/NeSystemResult"
 complete = false
 functions = [

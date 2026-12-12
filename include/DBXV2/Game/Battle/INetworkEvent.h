@@ -52,6 +52,9 @@ public:
     int m_size10;          // +0x10
 };
 
+// GUESS: name. The battle player passed to slot 3; defined where it is used.
+struct NeBattlePlayer;
+
 // RTTI 0x140f6bdd8: base of the battle network events. The constructor
 // 0x1401fd170 is out of line (vptr, Monitor(0), zeroes +0x30..+0x3b); the
 // destructor is inline. Slots 4..10 are pure.
@@ -61,11 +64,11 @@ public:
     virtual ~INetworkEvent() {}
     virtual void vf01();                 // ICF empty 0x14001f580
     virtual void vf02();                 // 0x1401fd1b0: clears +0x30..+0x37
-    virtual void vf03();                 // ICF empty 0x14001f580
+    virtual void vf03(const NeBattlePlayer* player);  // ICF empty 0x14001f580
     // Per-frame job callback: the network manager (sub_1401fe4a0) registers
     // this slot through Job::Functor<INetworkEvent>, hence the job argument.
     virtual void vf04(Job::HandlePrefix* job) = 0;
-    virtual int vf05() = 0;
+    virtual int vf05(NetPacketBase* packet) = 0;
     virtual int vf06(NetPacketBase* packet) = 0;  // received packet
     virtual int vf07() = 0;
     virtual int GetPacketType() = 0;     // slot 8
@@ -90,7 +93,7 @@ protected:
 // subclasses keep or override.
 class INetworkBroadcast : public INetworkEvent {
 public:
-    int vf05() override;
+    int vf05(NetPacketBase* packet) override;
     int vf07() override;
     int vf09() override;
     int vf10() override;
