@@ -213,6 +213,12 @@ inline_level = 2  # #848/#908: packet lifetime boundary
 functions = ["0x140213940", "0x140213970", "0x140213980", "0x1402139d0"]
 
 [[unit]]
+name = "Game/Battle/CPacketSystemLockNtc"
+complete = true
+inline_level = 2  # #848/#923: paired packet lifetime boundary
+functions = ["0x14021b740", "0x14021b770", "0x14021b7a0", "0x14021b7b0", "0x14021b7c0", "0x14021b810", "0x14021b860", "0x14021b8f0", "0x14021b980"]
+
+[[unit]]
 name = "Game/Battle/CPacketSystemResult"
 complete = true
 inline_level = 2  # #848/#913: paired result-packet lifetime boundary
@@ -1020,14 +1026,8 @@ functions = ["0x1402133f0", "0x140213500", "0x140213540", "0x1402135c0", "0x1402
 
 [[unit]]
 name = "Game/Battle/NeSystemLock"
-complete = false
-functions = [
-  "0x14021ab40", "0x14021ae90", "0x14021aed0", "0x14021af40",
-  "0x14021af90", "0x14021b160", "0x14021b1d0", "0x14021b280",
-  "0x14021b5c0", "0x14021b740", "0x14021b770", "0x14021b7a0",
-  "0x14021b7b0", "0x14021b7c0", "0x14021b810", "0x14021b860",
-  "0x14021b8f0", "0x14021b980",
-]
+complete = true
+functions = ["0x14021ab40", "0x14021ae90", "0x14021aed0", "0x14021af40", "0x14021af90", "0x14021b160", "0x14021b1d0", "0x14021b280", "0x14021b5c0"]
 
 [[unit]]
 name = "Game/Battle/NeSystemResult"
