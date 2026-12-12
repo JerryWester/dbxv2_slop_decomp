@@ -23,6 +23,7 @@ public:
 
 private:
     friend class ModelMeshGroup;
+    template <class Traits> friend class ModelRenderer;
     explicit ModelSamplerArray(const ModelMeshGroupCore* core);
 
     unsigned int m_count;

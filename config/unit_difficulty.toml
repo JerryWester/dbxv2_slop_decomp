@@ -889,6 +889,24 @@ discoveries = ["Initializing an index result to -1 and assigning it only for a f
 
 [[unit]]
 module = "xgcore"
+name = "Eva/ModelRenderer"
+band = 4
+reason = "Claim #890: new unit for the ModelRenderer template, 20 named members. Band 4 reflects the unmatched SetMaterial, SetTexture and DrawMeshGroup bodies."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#890 review: all 20 members were read. The object is 0x150 bytes: three context references, world matrix at 0x20, node count/matrices/palette at 0x60, current world 0x80, culling view 0xc0, frustum 0x100, switches 0x128-0x134, material manager 0x138 and instancing parameters 0x140. The base and instanced instantiations share most bodies through ICF, so symbols.txt names one of the two for each address."
+scope_functions = ["0x1800ac070", "0x1800ac0b0", "0x1800ac200", "0x1800ac350", "0x1800ac3a0", "0x1800ac4a0", "0x1800ac670", "0x1800ac750", "0x1800ac790", "0x1800ac9c0", "0x1800acb60", "0x1800acbc0", "0x1800acc50", "0x1800ace70", "0x1800aceb0", "0x1800ad060", "0x1800ad1a0", "0x1800ad310", "0x1800ad320", "0x1800ad540"]
+class_recovery = "partial"
+recovery_notes = "The layout and all 20 members are written. The private names and the InstancedRenderingParam fields are guesses. The helper at 0x1800abff0, called before each mesh group, is not recovered."
+behavior = "Draws a model: saves and restores the material and texture switches, culls mesh groups against the view frustum, sets the world matrix per node or the skinning palette, applies animated materials, textures and samplers, and issues indexed draws (instanced with a second vertex stream). Two-sided materials draw back faces first."
+elapsed_hours = 0.3
+iterations = 45
+blockers = ["Visit(ModelGeometry) keeps r8 live across MultiplyMatrix and SetMaterial omits an argument of BeginContext. Both rely on the body of a function in another unit, which is consistent with LTCG and is not reproduced by cl /c.", "Base DrawMeshGroup calls DrawMeshImpl while cl inlines that body (target 535 bytes, source 671). The instanced variant has the same size as the target but swaps registers in the index-buffer lookup.", "SetTexture (414 bytes, same size) differs only in where two of the four zero stores of the uv-scale array are placed. SetVertexDeclarationImpl for the instanced tag differs by one byte in how the constants 2 and 8 are formed."]
+deferred_reason = "#890 stopped on request while SetTexture, SetVertexDeclarationImpl and DrawMeshGroup were still being tried."
+discoveries = ["Binding gdc.m_device to a reference before AddRef fixes the register assignment of the instanced DrawMeshImpl.", "A float array initialized with eight explicit 0.0f values shares the zero register of the integer loop counter; = {} and memset use a separate zero.", "GE::BufferDesc has the vertex stride at 0x08, read here for the instance stream.", "SetMaterial matches the target animation loops when the index is unsigned and the setter takes an int and checks <= 3 unsigned."]
+
+[[unit]]
+module = "xgcore"
 name = "Eva/SkeletonMotioner"
 band = 3
 reason = "Issues #209/#258: #209 recovered the 225-byte CalcNodeTransform and indexed animator traversal. Shared node-head destructor correction #258 now matches the 200-byte motion visitor including all relocation targets; 5/6 exact, with only the animation visitor pending."

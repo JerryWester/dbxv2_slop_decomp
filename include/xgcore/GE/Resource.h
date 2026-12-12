@@ -226,7 +226,9 @@ struct IndexBufferCreationDesc {
 // Platform side of a GE buffer (Resource +0x28).
 struct BufferDesc {
     unsigned int size;  // 0x00 bytes (GUESS: read by EmGenericBuffer::GetByteSize)
-    unsigned char unk04[0x14];
+    unsigned char unk04[4];
+    unsigned int stride;    // 0x08 bytes per vertex
+    unsigned char unk0c[0xc];
     ID3D11Buffer* buffer;  // 0x18
 };
 

@@ -78,6 +78,7 @@ private:
     friend class ModelMeshCore;
     friend class ModelMeshGroupCore;
     friend class EmMeshGroup;
+    template <class Traits> friend class ModelRenderer;
     friend class EmDraw;
     static EmIndexBufferMemoryPool* m_pInstance;
 };

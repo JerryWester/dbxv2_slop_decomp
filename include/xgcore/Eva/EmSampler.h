@@ -45,6 +45,7 @@ private:
     friend class ModelMeshGroup;
     friend class ModelSamplerArray;
     friend class EmMeshGroup;
+    template <class Traits> friend class ModelRenderer;
     friend class EmDraw;
     friend class EmComputeDispatcher;
     friend class EmComputeBatchDispatcher;

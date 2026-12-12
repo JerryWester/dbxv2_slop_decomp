@@ -86,6 +86,7 @@ private:
     friend class ModelGeometryCore;
     friend class ModelMeshGroupCore;
     friend class EmMeshGroup;
+    template <class Traits> friend class ModelRenderer;
     friend class EmDraw;
     friend class EmComputeDispatcher;
     friend class EmComputeBatchDispatcher;
