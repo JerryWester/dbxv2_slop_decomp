@@ -4710,6 +4710,23 @@ discoveries = ["Claim #387 matched 4/5 functions (230/615 bytes) with v141: ??_G
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/QuestEndClientState"
+band = 2
+reason = "Claim #979: highest-ranked untouched exploration/prospective rank1, band2, effort8.45, low confidence after #959 named this constructor. Fresh untouched ready=0. Ready EmRandom and LobbyHudChapter retain documented matching boundaries without new evidence; operator prioritizes untouched work. Existing shared value-state layout provides the actual class boundary, not a generated wrapper fragment."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x14080a860"]
+scope_notes = "Existing NeQEnd.h declares a nonpolymorphic 0x1c-byte state with player short, six half-float words, two counts and a final value word. #959 documents state-copy and receiver boundaries. Constructor initializes player=-1 and every declared remaining field=0; padding at0x0e and0x1a is untouched. Native leaf28bytes has no calls/data relocations, allocation or ownership behavior. Source uses ordinary field initializers and leaves the shared declaration and network-event bodies unchanged."
+class_recovery = "partial"
+recovery_notes = "1/1 listed function exact,28/28bytes with MSVC v141 on the first compile. This recovers value-state initialization only. Names are inferred, half-float/count/value meanings remain unrecovered; no subsystem or complete state API recovery is asserted. All5921 prior exact functions and486 prior compiler objects remain unchanged."
+behavior = "Constructs a client quest-end state with player slot-1, all six encoded half-float values0, both counts0 and final value0. Padding is not initialized."
+iterations = 1
+discoveries = ["Claim #979: first initializer-list implementation is byte-exact28bytes. No relocation targets exist in this leaf. Existing shared fields and complete extent reused; no header, caller or protocol changes. Global instruction/relocation baseline and486 compiler-object hashes preserved."]
+deferred_reason = "Semantic meanings of six values, two counts and final word remain inferred/opaque; owned constructor is fully matching."
+elapsed_hours = 0.022465398333333334
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/StageTalkEvent"
 band = 3
 reason = "Issue #388: DBXV2 prospective exploration rank 1 (non-generated; ready=0; band 3, effort 13.10). Both functions (~StageTalkEvent 394B, ??_GStageTalkEvent 60B; 454/454 bytes) match 100% exact across 2 attempts with MSVC v141 (19.16.27054, /Ob1)."

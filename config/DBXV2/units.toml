@@ -777,6 +777,11 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/QuestEndClientState"
+functions = ["0x14080a860"]
+complete = true
+
+[[unit]]
 name = "Game/Battle/StageTalkEvent"
 complete = true
 functions = ["0x14018fdb0", "0x140190380", "0x140190530"]
