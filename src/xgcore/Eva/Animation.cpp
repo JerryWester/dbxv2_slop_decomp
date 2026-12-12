@@ -1,5 +1,6 @@
 #include "XG/Heap.h"
 #include "Eva/Animation.h"
+#include <cfloat>
 #include <cstdint>
 #include <math.h>
 #include <string.h>
@@ -33,10 +34,12 @@ unsigned __int64 sub_1800a0890(int type, const NodeHead& head, unsigned __int64 
 AnimationSequencer* sub_1800a1590(const EAN_HEADER* header);
 
 EmQuat* QuatMultiply(EmQuat* lhs, const EmQuat* rhs);
-// GUESS: interpolates two rotations.
-void sub_180037e80(EmVector* out, const EmVector* from, const EmVector* to, float weight);
-// GUESS: expands half floats.
-void sub_180037a10(float* out, const unsigned short* in, unsigned int count);
+// GUESS: names.
+void QuatSlerp(EmVector* out, const EmVector* from, const EmVector* to, float weight);  // sub_180037e80
+void QuatToEuler(const EmQuat* q, float* x, float* y, float* z);                        // sub_180037bf0, radians
+void QuatFromEuler(EmQuat* out, float x, float y, float z);
+// Expands half floats, sub_180037a10.
+void HalfToFloat(float* out, const unsigned short* in, unsigned int count);
 
 // Vectors stored per node for each animation type; type 0 stores a Transform.
 static inline unsigned int nodeVectorNum(int type) {
@@ -239,7 +242,7 @@ void animationLerp(const AnimationMergeParam* param) {
             if (flag & 2) {
                 const EmVector& a = ((a_flag & 2) ? a_pose.rotate : a_rest.rotate);
                 const EmVector& b = ((b_flag & 2) ? b_pose.rotate : b_rest.rotate);
-                sub_180037e80(&data->rotate, &a, &b, param->weight);
+                QuatSlerp(&data->rotate, &a, &b, param->weight);
             }
             if (flag & 4) {
                 const EmVector& a = ((a_flag & 4) ? a_pose.scale : a_rest.scale);
@@ -288,7 +291,7 @@ void animationOverwrite(const AnimationMergeParam* param) {
             if (flag & 2) {
                 const EmVector& a = ((a_flag & 2) ? a_pose.rotate : a_rest.rotate);
                 if (b_flag & 2)
-                    sub_180037e80(&data->rotate, &a, &b.rotate, param->weight);
+                    QuatSlerp(&data->rotate, &a, &b.rotate, param->weight);
                 else
                     data->rotate = a;
             }
@@ -344,7 +347,7 @@ void animationAdd(const AnimationMergeParam* param) {
                     EmVector rotation = b.rotate;
                     EmVector target = *reinterpret_cast<EmVector*>(QuatMultiply(
                         reinterpret_cast<EmQuat*>(&rotation), reinterpret_cast<const EmQuat*>(&a)));
-                    sub_180037e80(&data->rotate, &a, &target, param->weight);
+                    QuatSlerp(&data->rotate, &a, &target, param->weight);
                 } else {
                     data->rotate = a;
                 }
@@ -518,129 +521,6 @@ void AnimationSequencer::SetFrame(float frame) {
     }
 }
 
-// Evaluators ----------------------------------------------------------------
-
-struct EanSkeletonParam {
-    const EAN_ANIMATION* animation;  // 0x00
-    float frame;                     // 0x08
-    unsigned int node_num;           // 0x0c
-    unsigned int* node_flags;        // 0x10
-    Transform* data;                 // 0x18
-    const void* mirror;              // 0x20  null unless the pose is mirrored
-};
-
-struct EanValueParam {
-    const EAN_ANIMATION* animation;  // 0x00
-    float frame;                     // 0x08
-    unsigned int component_num;      // 0x0c
-    unsigned int node_num;           // 0x10
-    unsigned int* node_flags;        // 0x18
-    void* data;                      // 0x20
-};
-
-typedef void (*EanSkeletonFunc)(const EanSkeletonParam* param);
-typedef void (*EanValueFunc)(const EanValueParam* param);
-
-// One evaluator per value format; the skeletal table repeats them for mirrored poses.
-struct EanSkeletonFuncTable {
-    EanSkeletonFunc func[6];
-};
-
-struct EanValueFuncTable {
-    EanValueFunc func[3];
-};
-
-// First frame, last frame and in-between evaluators for each value format.
-void sub_1800a1640(const EanSkeletonParam* param);
-void sub_1800a1900(const EanSkeletonParam* param);
-void sub_1800a1b00(const EanSkeletonParam* param);
-void sub_1800a1ce0(const EanSkeletonParam* param);
-void sub_1800a21f0(const EanSkeletonParam* param);
-void sub_1800a26c0(const EanSkeletonParam* param);
-void sub_1800a2b50(const EanSkeletonParam* param);
-void sub_1800a2e60(const EanSkeletonParam* param);
-void sub_1800a3080(const EanSkeletonParam* param);
-void sub_1800a32a0(const EanSkeletonParam* param);
-void sub_1800a3840(const EanSkeletonParam* param);
-void sub_1800a3d40(const EanSkeletonParam* param);
-void sub_1800a4200(const EanSkeletonParam* param);
-void sub_1800a4930(const EanSkeletonParam* param);
-void sub_1800a4f10(const EanSkeletonParam* param);
-void sub_1800a5490(const EanSkeletonParam* param);
-void sub_1800a5ed0(const EanSkeletonParam* param);
-void sub_1800a6800(const EanSkeletonParam* param);
-void sub_1800a70b0(const EanValueParam* param);
-void sub_1800a7230(const EanValueParam* param);
-void sub_1800a7380(const EanValueParam* param);
-void sub_1800a74b0(const EanValueParam* param);
-void sub_1800a7650(const EanValueParam* param);
-void sub_1800a77c0(const EanValueParam* param);
-void sub_1800a7900(const EanValueParam* param);
-void sub_1800a7be0(const EanValueParam* param);
-void sub_1800a7ee0(const EanValueParam* param);
-
-// The second half of each table mirrors the pose.
-void sub_1800a0bb0(const EanSkeletonParam* param) {
-    const unsigned int frame = (unsigned int)param->frame;
-    if (frame == 0) {
-        const EanSkeletonFuncTable table = {{sub_1800a1640, sub_1800a1900, sub_1800a1b00, sub_1800a1ce0, sub_1800a21f0, sub_1800a26c0}};
-        table.func[param->animation->value_format + (param->mirror ? 3 : 0)](param);
-    } else if (frame >= param->animation->frame_count - 1) {
-        const EanSkeletonFuncTable table = {{sub_1800a2b50, sub_1800a2e60, sub_1800a3080, sub_1800a32a0, sub_1800a3840, sub_1800a3d40}};
-        table.func[param->animation->value_format + (param->mirror ? 3 : 0)](param);
-    } else {
-        const EanSkeletonFuncTable table = {{sub_1800a4200, sub_1800a4930, sub_1800a4f10, sub_1800a5490, sub_1800a5ed0, sub_1800a6800}};
-        table.func[param->animation->value_format + (param->mirror ? 3 : 0)](param);
-    }
-}
-
-void sub_1800a0d20(const EanValueParam* param) {
-    const unsigned int frame = (unsigned int)param->frame;
-    if (frame == 0) {
-        const EanValueFuncTable table = {{sub_1800a70b0, sub_1800a7230, sub_1800a7380}};
-        table.func[param->animation->value_format](param);
-    } else if (frame >= param->animation->frame_count - 1) {
-        const EanValueFuncTable table = {{sub_1800a74b0, sub_1800a7650, sub_1800a77c0}};
-        table.func[param->animation->value_format](param);
-    } else {
-        const EanValueFuncTable table = {{sub_1800a7900, sub_1800a7be0, sub_1800a7ee0}};
-        table.func[param->animation->value_format](param);
-    }
-}
-
-static inline void evaluateValues(const EAN_ANIMATION* animation, float frame, unsigned int component_num,
-                                  unsigned int node_num, unsigned int* node_flags, void* data) {
-    EanValueParam param = {animation, frame, component_num, node_num, node_flags, data};
-    sub_1800a0d20(&param);
-}
-
-static inline void evaluateSkeleton(const EAN_ANIMATION* animation, float frame, unsigned int node_num,
-                                    unsigned int* node_flags, Transform* data, const void* mirror) {
-    EanSkeletonParam param = {animation, frame, node_num, node_flags, data, mirror};
-    sub_1800a0bb0(&param);
-}
-
-int AnimationSequencer::Calculate() {
-    if (!m_animation) return 0;
-    if (m_type) {
-        if (!m_header) return 0;
-        evaluateValues(m_animation, m_frame, m_header->component_count, m_node_map->m_head->GetNodeNum(),
-                       m_node_flags, m_data);
-        return 1;
-    }
-    const void* mirror = nullptr;
-    if (m_mirror) {
-        if (!m_header) return 0;
-        const EAN_SKELETON* skeleton = eanOffset<EAN_SKELETON>(m_header, m_header->skeleton_offset);
-        if (!skeleton) return 0;
-        mirror = eanOffset<char>(skeleton, skeleton->mirror_offset);
-        if (!mirror) return 0;
-    }
-    evaluateSkeleton(m_animation, m_frame, m_node_map->m_head->GetNodeNum(), m_node_flags,
-                     static_cast<Transform*>(m_data), mirror);
-    return 1;
-}
-
 // Single-track sampling -------------------------------------------------------
 
 // The key at or before a frame, and the distance to the next key.
@@ -684,42 +564,52 @@ void findEanKey(EanKey* key, const void* data, unsigned int key_count) {
     key->length = middle < last ? frames[middle + 1] - start : 0;
 }
 
-void getEanValueByte(EmVector* out, const EAN_TRACK* track, unsigned int index) {
-    const unsigned char* values = eanOffset<unsigned char>(track, track->value_offset);
-    const unsigned char* key = &values[index * 4];
-    out->x = key[0];
-    out->y = key[1];
-    out->z = key[2];
-    out->w = key[3];
+// One key of a track, by stored format T: unsigned char (four integers), unsigned short (four
+// half floats) and float (an EmVector). The emission order of the byte versions, after the
+// evaluators and around findEanKey<T>, shows they are the generic template; the other two are
+// ordinary functions ahead of the dispatchers, so explicit specialisations.
+template <class T>
+void getEanValue(EmVector* out, const EAN_TRACK* track, unsigned int index) {
+    const T* values = eanOffset<T>(track, track->value_offset);
+    const size_t base = index * 4;
+    out->x = values[base + 0];
+    out->y = values[base + 1];
+    out->z = values[base + 2];
+    out->w = values[base + 3];
 }
 
-void getEanValueHalf(EmVector* out, const EAN_TRACK* track, unsigned int index) {
+template <>
+void getEanValue<unsigned short>(EmVector* out, const EAN_TRACK* track, unsigned int index) {
     const unsigned short* values = eanOffset<unsigned short>(track, track->value_offset);
-    sub_180037a10(&out->x, &values[index * 4], 4);
+    HalfToFloat(&out->x, &values[index * 4], 4);
 }
 
-void getEanValueFloat(EmVector* out, const EAN_TRACK* track, unsigned int index) {
+template <>
+void getEanValue<float>(EmVector* out, const EAN_TRACK* track, unsigned int index) {
     const EmVector* values = eanOffset<EmVector>(track, track->value_offset);
     *out = values[index];
 }
 
-void lerpEanValueByte(EmVector* out, const EAN_TRACK* track, unsigned int index, float weight) {
-    const unsigned char* values = eanOffset<unsigned char>(track, track->value_offset);
-    const unsigned char* key = &values[index * 4];
-    out->x = (key[4] - key[0]) * weight + key[0];
-    out->y = (key[5] - key[1]) * weight + key[1];
-    out->z = (key[6] - key[2]) * weight + key[2];
-    out->w = (key[7] - key[3]) * weight + key[3];
+template <class T>
+void lerpEanValue(EmVector* out, const EAN_TRACK* track, unsigned int index, float weight) {
+    const T* values = eanOffset<T>(track, track->value_offset);
+    const size_t base = index * 4;
+    out->x = (values[base + 4] - values[base + 0]) * weight + values[base + 0];
+    out->y = (values[base + 5] - values[base + 1]) * weight + values[base + 1];
+    out->z = (values[base + 6] - values[base + 2]) * weight + values[base + 2];
+    out->w = (values[base + 7] - values[base + 3]) * weight + values[base + 3];
 }
 
-void lerpEanValueHalf(EmVector* out, const EAN_TRACK* track, unsigned int index, float weight) {
+template <>
+void lerpEanValue<unsigned short>(EmVector* out, const EAN_TRACK* track, unsigned int index, float weight) {
     const unsigned short* values = eanOffset<unsigned short>(track, track->value_offset);
     EmVector keys[2];
-    sub_180037a10(&keys[0].x, &values[index * 4], 8);
+    HalfToFloat(&keys[0].x, &values[index * 4], 8);
     out->v = _mm_add_ps(_mm_mul_ps(_mm_sub_ps(keys[1].v, keys[0].v), _mm_set1_ps(weight)), keys[0].v);
 }
 
-void lerpEanValueFloat(EmVector* out, const EAN_TRACK* track, unsigned int index, float weight) {
+template <>
+void lerpEanValue<float>(EmVector* out, const EAN_TRACK* track, unsigned int index, float weight) {
     const EmVector* values = eanOffset<EmVector>(track, track->value_offset);
     const EmVector* key = &values[index];
     out->v = _mm_add_ps(_mm_mul_ps(_mm_sub_ps(key[1].v, key[0].v), _mm_set1_ps(weight)), key[0].v);
@@ -737,6 +627,530 @@ static inline const EAN_TRACK* eanTrack(const EAN_NODE* node, unsigned int i) {
     return eanTableEntry<EAN_TRACK>(node, node->track_count, node->track_offset, i);
 }
 
+// How one node's channels change when the pose is mirrored, and the node that receives them.
+struct EanMirror {
+    unsigned int translate_x : 5;    // 0x00  nonzero: negate
+    unsigned int translate_y : 5;
+    unsigned int translate_z : 5;
+    unsigned int : 1;
+    unsigned int rotate_x : 5;       // 0 = keep, 1 = -angle, 2 = pi - angle, 3 = -pi - angle
+    unsigned int rotate_y : 5;
+    unsigned int rotate_z : 5;
+    unsigned int : 1;
+    short node_index;                // 0x04  negative: the node itself
+    unsigned short unk06;
+};
+
+struct EanSkeletonParam {
+    const EAN_ANIMATION* animation;  // 0x00
+    float frame;                     // 0x08
+    unsigned int node_num;           // 0x0c
+    unsigned int* node_flags;        // 0x10
+    Transform* data;                 // 0x18
+    const EanMirror* mirror;         // 0x20  one per node, null unless the pose is mirrored
+};
+
+struct EanValueParam {
+    const EAN_ANIMATION* animation;  // 0x00
+    float frame;                     // 0x08
+    unsigned int component_num;      // 0x0c
+    unsigned int node_num;           // 0x10
+    unsigned int* node_flags;        // 0x18
+    EmVector* data;                  // 0x20
+};
+
+typedef void (*EanSkeletonFunc)(const EanSkeletonParam* param);
+typedef void (*EanValueFunc)(const EanValueParam* param);
+
+// One evaluator per value format; the skeletal table repeats them for mirrored poses.
+struct EanSkeletonFuncTable {
+    EanSkeletonFunc func[6];
+};
+
+struct EanValueFuncTable {
+    EanValueFunc func[3];
+};
+
+// Track evaluators ------------------------------------------------------------
+
+static inline bool isSameVector(const EmVector& a, const EmVector& b) {
+    return a.x == b.x && a.y == b.y && a.z == b.z && a.w == b.w;
+}
+
+template <class T>
+void slerpEanValue(EmVector* out, const EAN_TRACK* track, unsigned int index, float weight) {
+    const T* values = eanOffset<T>(track, track->value_offset);
+    const size_t base = index * 4;
+    const float x0 = values[base + 0];
+    const float x1 = values[base + 4];
+    const float y0 = values[base + 1];
+    const float y1 = values[base + 5];
+    const float z0 = values[base + 2];
+    const float z1 = values[base + 6];
+    const float w0 = values[base + 3];
+    const float w1 = values[base + 7];
+    EmVector keys[2];
+    keys[0].x = x0;
+    keys[1].x = x1;
+    keys[0].y = y0;
+    keys[1].y = y1;
+    keys[0].z = z0;
+    keys[1].z = z1;
+    keys[0].w = w0;
+    keys[1].w = w1;
+    if (isSameVector(keys[0], keys[1]))
+        *out = keys[0];
+    else
+        QuatSlerp(out, &keys[0], &keys[1], weight);
+}
+
+template <>
+void slerpEanValue<unsigned short>(EmVector* out, const EAN_TRACK* track, unsigned int index, float weight) {
+    const unsigned short* values = eanOffset<unsigned short>(track, track->value_offset);
+    const unsigned short* key = &values[index * 4];
+    if (key[0] == key[4] && key[1] == key[5] && key[2] == key[6] && key[3] == key[7]) {
+        HalfToFloat(&out->x, key, 4);
+    } else {
+        EmVector keys[2];
+        HalfToFloat(&keys[0].x, key, 8);
+        QuatSlerp(out, &keys[0], &keys[1], weight);
+    }
+}
+
+template <>
+void slerpEanValue<float>(EmVector* out, const EAN_TRACK* track, unsigned int index, float weight) {
+    const EmVector* keys = &eanOffset<EmVector>(track, track->value_offset)[index];
+    if (isSameVector(keys[0], keys[1]))
+        *out = keys[0];
+    else
+        QuatSlerp(out, &keys[0], &keys[1], weight);
+}
+
+enum EanComponent {
+    kEanComponent_Translate = 0,
+    kEanComponent_Rotate = 1,
+    kEanComponent_Scale = 2,
+    kEanComponent_Euler = 4,  // a rotation stored as three angles
+};
+
+static inline void mirrorAngle(unsigned int mode, float* angle) {
+    switch (mode) {
+    case 1: *angle = -*angle; break;
+    case 2: *angle = 3.1415927f - *angle; break;
+    case 3: *angle = -3.1415927f - *angle; break;
+    }
+}
+
+struct EanFirstKey {
+    static unsigned int GetIndex(const EAN_TRACK*) { return 0; }
+};
+
+struct EanLastKey {
+    static unsigned int GetIndex(const EAN_TRACK* track) { return track->key_count - 1; }
+};
+
+// Poses at the first or last key of every track.
+template <class Key, class T>
+void evaluateEanPose(const EanSkeletonParam* param) {
+    memset(param->node_flags, 0, sizeof(unsigned int) * param->node_num);
+    const unsigned int node_count = param->animation->node_count;
+    for (unsigned int i = 0; i < node_count; ++i) {
+        const EAN_NODE* node = eanNode(param->animation, i);
+        unsigned int* flags = &param->node_flags[node->index];
+        Transform& pose = param->data[node->index];
+        const unsigned int track_count = node->track_count;
+        for (unsigned int j = 0; j < track_count; ++j) {
+            const EAN_TRACK* track = eanTrack(node, j);
+            *flags |= 1 << track->component;
+            const unsigned int key = Key::GetIndex(track);
+            switch (track->component) {
+            case kEanComponent_Translate: getEanValue<T>(&pose.translate, track, key); break;
+            case kEanComponent_Rotate: getEanValue<T>(&pose.rotate, track, key); break;
+            case kEanComponent_Scale: getEanValue<T>(&pose.scale, track, key); break;
+            case kEanComponent_Euler: {
+                EmVector angles;
+                getEanValue<T>(&angles, track, key);
+                QuatFromEuler(reinterpret_cast<EmQuat*>(&pose.rotate), angles.x, angles.y, angles.z);
+                break;
+            }
+            }
+        }
+    }
+}
+
+template <class Key, class T>
+void evaluateEanPoseMirrored(const EanSkeletonParam* param) {
+    memset(param->node_flags, 0, sizeof(unsigned int) * param->node_num);
+    const unsigned int node_count = param->animation->node_count;
+    for (unsigned int i = 0; i < node_count; ++i) {
+        const EAN_NODE* node = eanNode(param->animation, i);
+        const EanMirror* mirror = &param->mirror[node->index];
+        const unsigned int node_index = mirror->node_index >= 0 ? mirror->node_index : node->index;
+        unsigned int* flags = &param->node_flags[node_index];
+        Transform& pose = param->data[node_index];
+        const unsigned int track_count = node->track_count;
+        for (unsigned int j = 0; j < track_count; ++j) {
+            const EAN_TRACK* track = eanTrack(node, j);
+            *flags |= 1 << track->component;
+            const unsigned int key = Key::GetIndex(track);
+            switch (track->component) {
+            case kEanComponent_Translate:
+                getEanValue<T>(&pose.translate, track, key);
+                if (mirror->translate_x) pose.translate.x = -pose.translate.x;
+                if (mirror->translate_y) pose.translate.y = -pose.translate.y;
+                if (mirror->translate_z) pose.translate.z = -pose.translate.z;
+                break;
+            case kEanComponent_Rotate: {
+                getEanValue<T>(&pose.rotate, track, key);
+                EmVector angles;
+                QuatToEuler(reinterpret_cast<const EmQuat*>(&pose.rotate), &angles.x, &angles.y, &angles.z);
+                mirrorAngle(mirror->rotate_x, &angles.x);
+                mirrorAngle(mirror->rotate_y, &angles.y);
+                mirrorAngle(mirror->rotate_z, &angles.z);
+                QuatFromEuler(reinterpret_cast<EmQuat*>(&pose.rotate), angles.x, angles.y, angles.z);
+                break;
+            }
+            case kEanComponent_Scale: getEanValue<T>(&pose.scale, track, key); break;
+            case kEanComponent_Euler: {
+                EmVector angles;
+                getEanValue<T>(&angles, track, key);
+                mirrorAngle(mirror->rotate_x, &angles.x);
+                mirrorAngle(mirror->rotate_y, &angles.y);
+                mirrorAngle(mirror->rotate_z, &angles.z);
+                QuatFromEuler(reinterpret_cast<EmQuat*>(&pose.rotate), angles.x, angles.y, angles.z);
+                break;
+            }
+            }
+        }
+    }
+}
+
+static inline EanFindKeyFunc eanFindKeyFunc(const EAN_ANIMATION* animation) {
+    const EanFindKeyFunc find[] = {findEanKey<unsigned char>, findEanKey<unsigned short>, findEanKey<unsigned int>};
+    return find[animation->frame_format];
+}
+
+// Whether a key is the wanted frame, and how far the frame is towards the next key otherwise.
+static inline float absFloat(float value) {
+    float result = value;
+    *reinterpret_cast<unsigned int*>(&result) &= 0x7fffffff;
+    return result;
+}
+static inline bool isSameFrame(float a, float b) { return absFloat(a - b) < FLT_EPSILON; }
+static inline bool isOnKey(const EanKey& key, float frame) { return isSameFrame((float)key.frame, frame); }
+static inline float keyWeight(const EanKey& key, float frame) { return (frame - key.frame) / key.length; }
+
+template <class T>
+static inline void sampleEanValue(EmVector* out, const EAN_TRACK* track, const EanKey& key, float frame) {
+    if (isOnKey(key, frame))
+        getEanValue<T>(out, track, key.index);
+    else
+        lerpEanValue<T>(out, track, key.index, keyWeight(key, frame));
+}
+
+template <class T>
+static inline void sampleEanRotate(EmVector* out, const EAN_TRACK* track, const EanKey& key, float frame) {
+    if (isOnKey(key, frame))
+        getEanValue<T>(out, track, key.index);
+    else
+        slerpEanValue<T>(out, track, key.index, keyWeight(key, frame));
+}
+
+static inline void lerpEanQuat(EmVector* out, const EmVector& to, float weight) {
+    out->v = _mm_add_ps(_mm_mul_ps(_mm_sub_ps(to.v, out->v), _mm_set1_ps(weight)), out->v);
+}
+
+// Poses between two keys.
+template <class T>
+void sampleEanPose(const EanSkeletonParam* param) {
+    const EanFindKeyFunc find = eanFindKeyFunc(param->animation);
+    const unsigned int frame = (unsigned int)param->frame;
+    memset(param->node_flags, 0, sizeof(unsigned int) * param->node_num);
+    const unsigned int node_count = param->animation->node_count;
+    for (unsigned int i = 0; i < node_count; ++i) {
+        const EAN_NODE* node = eanNode(param->animation, i);
+        unsigned int* flags = &param->node_flags[node->index];
+        Transform& pose = param->data[node->index];
+        const unsigned int track_count = node->track_count;
+        for (unsigned int j = 0; j < track_count; ++j) {
+            const EAN_TRACK* track = eanTrack(node, j);
+            *flags |= 1 << track->component;
+            EanKey key;
+            key.index = (unsigned int)-1;
+            key.frame = frame;
+            find(&key, eanOffset<char>(track, track->frame_offset), track->key_count);
+            const int index = key.index;
+            if (index < 0) continue;
+            switch (track->component) {
+            case kEanComponent_Translate: {
+                const float key_frame = (float)key.frame;
+                const float time = param->frame;
+                if (isSameFrame(key_frame, time))
+                    getEanValue<T>(&pose.translate, track, index);
+                else
+                    lerpEanValue<T>(&pose.translate, track, index, (time - key_frame) / key.length);
+                break;
+            }
+            case kEanComponent_Rotate: {
+                const float key_frame = (float)key.frame;
+                const float time = param->frame;
+                if (isSameFrame(key_frame, time))
+                    getEanValue<T>(&pose.rotate, track, index);
+                else
+                    slerpEanValue<T>(&pose.rotate, track, index, (time - key_frame) / key.length);
+                break;
+            }
+            case kEanComponent_Scale: {
+                const float key_frame = (float)key.frame;
+                const float time = param->frame;
+                if (isSameFrame(key_frame, time))
+                    getEanValue<T>(&pose.scale, track, index);
+                else
+                    lerpEanValue<T>(&pose.scale, track, index, (time - key_frame) / key.length);
+                break;
+            }
+            case kEanComponent_Euler: {
+                EmVector angles;
+                getEanValue<T>(&angles, track, index);
+                QuatFromEuler(reinterpret_cast<EmQuat*>(&pose.rotate), angles.x, angles.y, angles.z);
+                const float key_frame = (float)key.frame;
+                const float time = param->frame;
+                if (!isSameFrame(key_frame, time)) {
+                    const unsigned int next_index = index + 1;
+                    EmVector next;
+                    getEanValue<T>(&angles, track, next_index);
+                    QuatFromEuler(reinterpret_cast<EmQuat*>(&next), angles.x, angles.y, angles.z);
+                    lerpEanQuat(&pose.rotate, next, (time - key_frame) / key.length);
+                }
+                break;
+            }
+            }
+        }
+    }
+}
+
+template <class T>
+void sampleEanPoseMirrored(const EanSkeletonParam* param) {
+    const EanFindKeyFunc find = eanFindKeyFunc(param->animation);
+    const unsigned int frame = (unsigned int)param->frame;
+    memset(param->node_flags, 0, sizeof(unsigned int) * param->node_num);
+    const unsigned int node_count = param->animation->node_count;
+    for (unsigned int i = 0; i < node_count; ++i) {
+        const EAN_NODE* node = eanNode(param->animation, i);
+        const EanMirror* mirror = &param->mirror[node->index];
+        const unsigned int node_index = mirror->node_index >= 0 ? mirror->node_index : node->index;
+        unsigned int* flags = &param->node_flags[node_index];
+        Transform& pose = param->data[node_index];
+        const unsigned int track_count = node->track_count;
+        for (unsigned int j = 0; j < track_count; ++j) {
+            const EAN_TRACK* track = eanTrack(node, j);
+            *flags |= 1 << track->component;
+            EanKey key;
+            key.index = (unsigned int)-1;
+            key.frame = frame;
+            find(&key, eanOffset<char>(track, track->frame_offset), track->key_count);
+            const int index = key.index;
+            if (index < 0) continue;
+            switch (track->component) {
+            case kEanComponent_Translate: {
+                const float key_frame = (float)key.frame;
+                const float time = param->frame;
+                if (isSameFrame(key_frame, time))
+                    getEanValue<T>(&pose.translate, track, index);
+                else
+                    lerpEanValue<T>(&pose.translate, track, index, (time - key_frame) / key.length);
+                if (mirror->translate_x) pose.translate.x = -pose.translate.x;
+                if (mirror->translate_y) pose.translate.y = -pose.translate.y;
+                if (mirror->translate_z) pose.translate.z = -pose.translate.z;
+                break;
+            }
+            case kEanComponent_Rotate: {
+                const float key_frame = (float)key.frame;
+                const float time = param->frame;
+                if (isSameFrame(key_frame, time))
+                    getEanValue<T>(&pose.rotate, track, index);
+                else
+                    slerpEanValue<T>(&pose.rotate, track, index, (time - key_frame) / key.length);
+                EmVector angles;
+                QuatToEuler(reinterpret_cast<const EmQuat*>(&pose.rotate), &angles.x, &angles.y, &angles.z);
+                mirrorAngle(mirror->rotate_x, &angles.x);
+                mirrorAngle(mirror->rotate_y, &angles.y);
+                mirrorAngle(mirror->rotate_z, &angles.z);
+                QuatFromEuler(reinterpret_cast<EmQuat*>(&pose.rotate), angles.x, angles.y, angles.z);
+                break;
+            }
+            case kEanComponent_Scale: {
+                const float key_frame = (float)key.frame;
+                const float time = param->frame;
+                if (isSameFrame(key_frame, time))
+                    getEanValue<T>(&pose.scale, track, index);
+                else
+                    lerpEanValue<T>(&pose.scale, track, index, (time - key_frame) / key.length);
+                break;
+            }
+            case kEanComponent_Euler: {
+                EmVector angles;
+                getEanValue<T>(&angles, track, index);
+                mirrorAngle(mirror->rotate_x, &angles.x);
+                mirrorAngle(mirror->rotate_y, &angles.y);
+                mirrorAngle(mirror->rotate_z, &angles.z);
+                QuatFromEuler(reinterpret_cast<EmQuat*>(&pose.rotate), angles.x, angles.y, angles.z);
+                const float key_frame = (float)key.frame;
+                const float time = param->frame;
+                if (!isSameFrame(key_frame, time)) {
+                    const unsigned int next_index = index + 1;
+                    EmVector next;
+                    getEanValue<T>(&angles, track, next_index);
+                    mirrorAngle(mirror->rotate_x, &angles.x);
+                    mirrorAngle(mirror->rotate_y, &angles.y);
+                    mirrorAngle(mirror->rotate_z, &angles.z);
+                    QuatFromEuler(reinterpret_cast<EmQuat*>(&next), angles.x, angles.y, angles.z);
+                    lerpEanQuat(&pose.rotate, next, (time - key_frame) / key.length);
+                }
+                break;
+            }
+            }
+        }
+    }
+}
+
+// Plain values, component_num vectors per node.
+template <class Key, class T>
+void evaluateEanValues(const EanValueParam* param) {
+    memset(param->node_flags, 0, sizeof(unsigned int) * param->node_num);
+    const unsigned int node_count = param->animation->node_count;
+    for (unsigned int i = 0; i < node_count; ++i) {
+        const EAN_NODE* node = eanNode(param->animation, i);
+        unsigned int* flags = &param->node_flags[node->index];
+        EmVector* data = &param->data[node->index * param->component_num];
+        const unsigned int track_count = node->track_count;
+        for (unsigned int j = 0; j < track_count; ++j) {
+            const EAN_TRACK* track = eanTrack(node, j);
+            *flags |= 1 << track->component;
+            getEanValue<T>(&data[track->component], track, Key::GetIndex(track));
+        }
+    }
+}
+
+template <class T>
+void sampleEanValues(const EanValueParam* param) {
+    const EanFindKeyFunc find = eanFindKeyFunc(param->animation);
+    const unsigned int frame = (unsigned int)param->frame;
+    memset(param->node_flags, 0, sizeof(unsigned int) * param->node_num);
+    const unsigned int node_count = param->animation->node_count;
+    for (unsigned int i = 0; i < node_count; ++i) {
+        const EAN_NODE* node = eanNode(param->animation, i);
+        unsigned int* flags = &param->node_flags[node->index];
+        EmVector* data = &param->data[node->index * param->component_num];
+        const unsigned int track_count = node->track_count;
+        for (unsigned int j = 0; j < track_count; ++j) {
+            const EAN_TRACK* track = eanTrack(node, j);
+            *flags |= 1 << track->component;
+            EanKey key;
+            key.index = (unsigned int)-1;
+            key.frame = frame;
+            find(&key, eanOffset<char>(track, track->frame_offset), track->key_count);
+            if ((int)key.index < 0) continue;
+            sampleEanValue<T>(&data[track->component], track, key, param->frame);
+        }
+    }
+}
+
+// The second half of each table mirrors the pose.
+void sub_1800a0bb0(const EanSkeletonParam* param) {
+    const unsigned int frame = (unsigned int)param->frame;
+    if (frame == 0) {
+        const EanSkeletonFuncTable table = {{
+            evaluateEanPose<EanFirstKey, unsigned char>,
+            evaluateEanPose<EanFirstKey, unsigned short>,
+            evaluateEanPose<EanFirstKey, float>,
+            evaluateEanPoseMirrored<EanFirstKey, unsigned char>,
+            evaluateEanPoseMirrored<EanFirstKey, unsigned short>,
+            evaluateEanPoseMirrored<EanFirstKey, float>,
+        }};
+        table.func[param->animation->value_format + (param->mirror ? 3 : 0)](param);
+    } else if (frame >= param->animation->frame_count - 1) {
+        const EanSkeletonFuncTable table = {{
+            evaluateEanPose<EanLastKey, unsigned char>,
+            evaluateEanPose<EanLastKey, unsigned short>,
+            evaluateEanPose<EanLastKey, float>,
+            evaluateEanPoseMirrored<EanLastKey, unsigned char>,
+            evaluateEanPoseMirrored<EanLastKey, unsigned short>,
+            evaluateEanPoseMirrored<EanLastKey, float>,
+        }};
+        table.func[param->animation->value_format + (param->mirror ? 3 : 0)](param);
+    } else {
+        const EanSkeletonFuncTable table = {{
+            sampleEanPose<unsigned char>,
+            sampleEanPose<unsigned short>,
+            sampleEanPose<float>,
+            sampleEanPoseMirrored<unsigned char>,
+            sampleEanPoseMirrored<unsigned short>,
+            sampleEanPoseMirrored<float>,
+        }};
+        table.func[param->animation->value_format + (param->mirror ? 3 : 0)](param);
+    }
+}
+
+void sub_1800a0d20(const EanValueParam* param) {
+    const unsigned int frame = (unsigned int)param->frame;
+    if (frame == 0) {
+        const EanValueFuncTable table = {{
+            evaluateEanValues<EanFirstKey, unsigned char>,
+            evaluateEanValues<EanFirstKey, unsigned short>,
+            evaluateEanValues<EanFirstKey, float>,
+        }};
+        table.func[param->animation->value_format](param);
+    } else if (frame >= param->animation->frame_count - 1) {
+        const EanValueFuncTable table = {{
+            evaluateEanValues<EanLastKey, unsigned char>,
+            evaluateEanValues<EanLastKey, unsigned short>,
+            evaluateEanValues<EanLastKey, float>,
+        }};
+        table.func[param->animation->value_format](param);
+    } else {
+        const EanValueFuncTable table = {{
+            sampleEanValues<unsigned char>,
+            sampleEanValues<unsigned short>,
+            sampleEanValues<float>,
+        }};
+        table.func[param->animation->value_format](param);
+    }
+}
+
+static inline void evaluateValues(const EAN_ANIMATION* animation, float frame, unsigned int component_num,
+                                  unsigned int node_num, unsigned int* node_flags, EmVector* data) {
+    EanValueParam param = {animation, frame, component_num, node_num, node_flags, data};
+    sub_1800a0d20(&param);
+}
+
+static inline void evaluateSkeleton(const EAN_ANIMATION* animation, float frame, unsigned int node_num,
+                                    unsigned int* node_flags, Transform* data, const EanMirror* mirror) {
+    EanSkeletonParam param = {animation, frame, node_num, node_flags, data, mirror};
+    sub_1800a0bb0(&param);
+}
+
+int AnimationSequencer::Calculate() {
+    if (!m_animation) return 0;
+    if (m_type) {
+        if (!m_header) return 0;
+        evaluateValues(m_animation, m_frame, m_header->component_count, m_node_map->m_head->GetNodeNum(),
+                       m_node_flags, static_cast<EmVector*>(m_data));
+        return 1;
+    }
+    const EanMirror* mirror = nullptr;
+    if (m_mirror) {
+        if (!m_header) return 0;
+        const EAN_SKELETON* skeleton = eanOffset<EAN_SKELETON>(m_header, m_header->skeleton_offset);
+        if (!skeleton) return 0;
+        mirror = eanOffset<EanMirror>(skeleton, skeleton->mirror_offset);
+        if (!mirror) return 0;
+    }
+    evaluateSkeleton(m_animation, m_frame, m_node_map->m_head->GetNodeNum(), m_node_flags,
+                     static_cast<Transform*>(m_data), mirror);
+    return 1;
+}
+
 // Both position queries use the first track of a node, and only if it is a translation.
 
 int AnimationSequencer::CalcNodeEndPosition(unsigned int index, EmVector& out) const {
@@ -749,7 +1163,8 @@ int AnimationSequencer::CalcNodeEndPosition(unsigned int index, EmVector& out) c
         if (node->index < index || node->index > index) continue;
         const EAN_TRACK* track = eanTrack(node, 0);
         if (track->component == 0) {
-            const EanGetValueFunc get[] = {getEanValueByte, getEanValueHalf, getEanValueFloat};
+            const EanGetValueFunc get[] = {getEanValue<unsigned char>, getEanValue<unsigned short>,
+                getEanValue<float>};
             get[animation->value_format](&out, track, track->key_count - 1);
             break;
         }
@@ -774,10 +1189,12 @@ int AnimationSequencer::CalcNodeCurrentPosition(unsigned int index, EmVector& ou
             key.frame = frame;
             find[animation->frame_format](&key, eanOffset<char>(track, track->frame_offset), track->key_count);
             if (key.frame == frame) {
-                const EanGetValueFunc get[] = {getEanValueByte, getEanValueHalf, getEanValueFloat};
+                const EanGetValueFunc get[] = {getEanValue<unsigned char>, getEanValue<unsigned short>,
+                    getEanValue<float>};
                 get[m_animation->value_format](&out, track, key.index);
             } else {
-                const EanLerpValueFunc lerp[] = {lerpEanValueByte, lerpEanValueHalf, lerpEanValueFloat};
+                const EanLerpValueFunc lerp[] = {lerpEanValue<unsigned char>, lerpEanValue<unsigned short>,
+                    lerpEanValue<float>};
                 lerp[m_animation->value_format](&out, track, key.index, (m_frame - key.frame) / key.length);
             }
             break;
