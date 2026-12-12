@@ -89,6 +89,12 @@ false `noexcept`, or replacement STL internals.
   give the same size but another operand order in the rotated sums (seen in
   `EmSpritePolygon::Rotate` and `EmSpriteAccum::ApplyTrans`).
 
+- **Element access in unrolled vertex loops (xgcore):** `vertices[i].x = ...` and a
+  reference (`auto& v = vertices[i]; v.x = ...`) schedule the stores differently
+  once the loop is unrolled. Try both. A vertex color typed `EmColor32` also
+  matters: its copy operator makes `vertices[n] = vertices[0]` copy member by
+  member with integer moves (seen in `EmSpriteCollision::drawRect`).
+
 ## Inheritance, Alignment & Cross-DLL Imports
 
 - **Imported `XG::Singleton<T>` from `render_pass_x64`:**
