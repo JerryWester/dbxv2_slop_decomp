@@ -17,6 +17,8 @@ public:
 namespace Game {
 namespace Common {
 
+struct ShadowParam;  // CommonSceneShadow.h
+
 // Parameter structs. Sizes come from the copy code in Scene's accessors;
 // member names are GUESSES unless noted.
 struct FilterParam { float v[4]; };
@@ -220,6 +222,10 @@ public:
     void SetGlareVFX(const GlareParam& param);
     void GetGlareVFX(GlareParam& param) const;
     void SetMainCamera(const Eva::EmCamera* camera);
+    void UpdateCamera();
+    void PreRender();
+    void PreRenderMain();
+    void GetShadowParam(ShadowParam& param) const;
     void SetMainPrevCamera(const Eva::EmCamera* camera);
     void SetDevCamera(const Eva::EmCamera* camera);
     void SetDevPrevCamera(const Eva::EmCamera* camera);

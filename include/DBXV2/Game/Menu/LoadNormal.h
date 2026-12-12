@@ -14,6 +14,8 @@ public:
     void vf09(float elapsed) override;  // 0x140562110
     void vf18() override;               // 0x140562460
 
+    int GetKind() const;                // 0x1404c3b10, folded getter
+
 private:
     enum { kNameSize = 0x20 };
 

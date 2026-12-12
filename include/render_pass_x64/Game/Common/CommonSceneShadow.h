@@ -14,7 +14,18 @@ namespace Common {
 
 // GUESS: names of the fields no setter covers.
 struct ShadowParam {
-    int unk00[8];
+    // Defaults as expanded in DBXV2 (LoadQuest 0x140562f40).
+    ShadowParam()
+        : unk00(0.25f, 0.25f, 0.25f, 0.0f), unk10(0.5f, 0.5f, 0.5f, 0.0f),
+          perspective(1), lispsm(0), moving_aabb(0),
+          shadow_far(35.0f), shadow_near(2.0f), shadow_fade(1.0f), shadow_height(0.0f), shadow_height_offset(1.0f),
+          unk40(0.9f), unk44(0.01f), unk48(1.0f), ortho_proj_scale(20.0f),
+          adjust_near_clip_coeff(0.0f), adjust_near_clip_threshold(0.85f), scene_aabb_enable(0),
+          scene_aabb_min(10000.0f, 10000.0f, 10000.0f, 1.0f), scene_aabb_max(-10000.0f, -10000.0f, -10000.0f, 1.0f),
+          force_scene_min_y(0), scene_min_y(-10000.0f), aabb_floor_height(-10000.0f), aabb_ceiling_height(10000.0f) {}
+
+    Eva::EmVector unk00;                 // 0x00, GUESS: two shadow colours
+    Eva::EmVector unk10;                 // 0x10
     int perspective;                     // 0x20
     int lispsm;                          // 0x24
     int moving_aabb;                     // 0x28
@@ -23,7 +34,9 @@ struct ShadowParam {
     float shadow_fade;                   // 0x34
     float shadow_height;                 // 0x38
     float shadow_height_offset;          // 0x3c
-    int unk40[3];
+    float unk40;                         // 0x40
+    float unk44;                         // 0x44
+    float unk48;                         // 0x48
     float ortho_proj_scale;              // 0x4c
     float adjust_near_clip_coeff;        // 0x50
     float adjust_near_clip_threshold;    // 0x54

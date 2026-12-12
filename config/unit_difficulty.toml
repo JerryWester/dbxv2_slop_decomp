@@ -7419,6 +7419,22 @@ discoveries = ["Menu::Load's destructor is called out of line by every derived c
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/LoadQuest"
+band = 3
+reason = "#977: exploration, class expansion after the base class LoadNormal (#972). 10/10 functions exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Menu::LoadNormal subclass per RTTI. Vtable dat_1410bbff0: own slots are [0] ??_G 0x1405629d0, [9] 0x140562a20 and [18] 0x140563070 (a jump to LoadNormal::vf18). The four job callbacks 0x140562dc0, 0x140562ec0, 0x140562f20 and 0x140562f40 are registered only by vf09 through the RegisterJob<LoadQuest> copy 0x1405628a0. 0x140562f20 and 0x140563070 were missing from symbols.txt. 0x140563080 is the RegisterJob copy for LoadVs. Layout: state +0x250, four job handles +0x258; the 8 bytes at +0x248 are not touched. The allocation size was not checked at the owner, Event::BattleNormal::vf17."
+scope_functions = ["0x1405628a0", "0x140562980", "0x1405629d0", "0x140562a20", "0x140562cd0", "0x140562dc0", "0x140562ec0", "0x140562f20", "0x140562f40", "0x140563070"]
+class_recovery = "partial"
+recovery_notes = "10/10 listed functions exact; calls and data relocations checked one-to-one. Names of methods, states, flags and service views are inferred. The kind getter is the folded body 0x1404c3b10, which reads LoadNormal's +0x1f0 member."
+behavior = "Loading screen before a quest battle. Waits for battle state flags in order, registers four jobs that set the shadow defaults and main camera, move the camera, update the lighting and run the scene pre-render passes while the screen is up, starts the quest object, resets the sound channel, then detaches the jobs and starts a black fade. A nonzero kind only follows the flags without doing the work."
+elapsed_hours = 0.4
+iterations = 15
+discoveries = ["ShadowParam has a default constructor; its defaults are now in CommonSceneShadow.h. Nothing in render_pass_x64 sources default-constructs it.", "OggyJobHelper::RegisterJob mirrors Job::Helper::RegisterJob; LoadVs has its own copy at 0x140563080.", "RenderJob: reading the camera manager before the scene singleton decides the register assignment.", "The constructor clears the jobs in a loop in the body; member initializers store the state before the vtable pointer."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/LoadVs"
 band = 3
 reason = "Issue #484: fresh claim of untouched DBXV2 prospective queue_rank1165 after the #446 Menu::Load parent prerequisite was resolved by #475. 2/3 functions exact (??_GLoadVs 60B, implicit LoadVsEntryD0 element dtor 77B; 137/820 bytes) with MSVC v141 (19.16.27054, /Ob1); ~LoadVs (683B) is structurally complete but differs."

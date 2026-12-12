@@ -104,7 +104,14 @@ class OggyJobHelper {
 public:
     OggyJobHelper() : m_state18(1) {}
     ~OggyJobHelper();
+    // As Job::Helper::RegisterJob; defined in Game/Common/OggyBaseJob.h.
+    template <class T>
+    Job::HandlePrefix* RegisterJob(Job::QueuePrefix* queue, T* receiver, void (T::*callback)(Job::HandlePrefix*),
+                                   void* owner);
 protected:
+    template <class T>
+    inline Job::HandlePrefix* RegisterJobImpl(Job::QueuePrefix* queue, T* receiver,
+                                              void (T::*callback)(Job::HandlePrefix*), void* owner);
     std::list<void*> m_list08;  // +0x008
     int m_state18;              // +0x018
 };
