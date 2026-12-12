@@ -5,29 +5,15 @@
 namespace XG {
 namespace Eva {
 
-static inline unsigned int toColorByte(float f) {
-    float v = f * 255.0f;
-    if (v < 0.0f) v = 0.0f;
-    unsigned int u = static_cast<unsigned int>(v);
-    return u < 255 ? u : 255;
-}
-
-static inline void setColor32(EmColor32& dst, const EmColor& src) {
-    const unsigned int r = toColorByte(src.r);
-    const unsigned int g = toColorByte(src.g);
-    const unsigned int b = toColorByte(src.b);
-    const unsigned int a = toColorByte(src.a);
-    dst.SetR(r);
-    dst.SetG(g);
-    dst.SetB(b);
-    dst.SetA(a);
-}
-
 // Vertex for the debug line drawings (DrawFrame, DrawCenter).
 struct EmSpriteLineVertex {
     float x, y, z;
     unsigned int color;
 };
+
+EmSpritePolygon::EmSpritePolygon() : m_sort_z(Fix::FromRaw(0)) { SetDefaultValue(); }
+EmSpritePolygon::EmSpritePolygon(const EmSpritePolygon& other) = default;
+EmSpritePolygon& EmSpritePolygon::operator=(const EmSpritePolygon& other) = default;
 
 void EmSpritePolygon::SetDefaultValue() {
     struct DefaultVertices { EmSpriteVertex vertex[4]; };
@@ -63,15 +49,15 @@ void EmSpritePolygon::SetUV(const EMS_RECT& rect) {
 
 void EmSpritePolygon::SetColor(const EmColor& color) {
     EmColor32 c;
-    setColor32(c, color);
+    c.Set(color.r, color.g, color.b, color.a);
     m_vertex[0].color = m_vertex[1].color = m_vertex[2].color = m_vertex[3].color = c;
 }
 
 void EmSpritePolygon::SetColor(const EmColor& c0, const EmColor& c1, const EmColor& c2, const EmColor& c3) {
-    setColor32(m_vertex[0].color, c0);
-    setColor32(m_vertex[1].color, c1);
-    setColor32(m_vertex[2].color, c2);
-    setColor32(m_vertex[3].color, c3);
+    m_vertex[0].color.Set(c0.r, c0.g, c0.b, c0.a);
+    m_vertex[1].color.Set(c1.r, c1.g, c1.b, c1.a);
+    m_vertex[2].color.Set(c2.r, c2.g, c2.b, c2.a);
+    m_vertex[3].color.Set(c3.r, c3.g, c3.b, c3.a);
 }
 
 void EmSpritePolygon::SetColor(const EmColor32& color) {
@@ -88,7 +74,7 @@ void EmSpritePolygon::SetColor(const EmColor32& c0, const EmColor32& c1, const E
 
 void EmSpritePolygon::SetFade(const EmColor& fade) {
     EmColor32 c;
-    setColor32(c, fade);
+    c.Set(fade.r, fade.g, fade.b, fade.a);
     m_vertex[0].fade = m_vertex[1].fade = m_vertex[2].fade = m_vertex[3].fade = c;
 }
 
@@ -167,8 +153,8 @@ void EmSpritePolygon::Scale(float x, float y) {
 }
 
 void EmSpritePolygon::Rotate(float angle) {
-    float s = sinf(angle);
-    float c = cosf(angle);
+    float s, c;
+    EmSinCos(s, c, angle);
     for (int i = 0; i < 4; i++) {
         float dx = m_vertex[i].x - m_center_x;
         float dy = m_vertex[i].y - m_center_y;
@@ -232,22 +218,13 @@ void EmSpritePolygon::DrawCenter(EmDrawContext* context) const {
     GE::CmdUnit* list = context->m_ge_device_context.m_device.m_command_list;
     EmSpriteLineVertex* v =
         !list ? nullptr : static_cast<EmSpriteLineVertex*>(list->AllocateBuffer(sizeof(EmSpriteLineVertex) * 4, 8));
-    v[0].x = m_center_x;
-    v[0].y = m_center_y;
-    v[0].z = 0.0f;
-    v[0].color = 0xffff0000;
-    v[1].x = m_center_x;
-    v[1].y = m_center_y;
-    v[1].z = 0.0f;
-    v[1].color = 0xffff0000;
-    v[2].x = m_center_x;
-    v[2].y = m_center_y;
-    v[2].z = 0.0f;
-    v[2].color = 0xffff0000;
-    v[3].x = m_center_x;
-    v[3].y = m_center_y;
-    v[3].z = 0.0f;
-    v[3].color = 0xffff0000;
+    for (int i = 0; i < 4; i++) {
+        EmSpriteLineVertex& vertex = v[i];
+        vertex.x = m_center_x;
+        vertex.y = m_center_y;
+        vertex.z = 0.0f;
+        vertex.color = 0xffff0000;
+    }
     v[0].y -= 10.0f;
     v[1].y += 10.0f;
     v[2].x -= 10.0f;

@@ -72,6 +72,13 @@ false `noexcept`, or replacement STL internals.
   constructors. Value-init (`m_arr()`) calls `memset`. Dword loops are merged
   into qword stores, so 42 ints give 2 iterations plus 5 qwords. Seen in `Main`
   (20 pointers at +0xe0) and `QuestStats` (14 three-int slots at +0x9c).
+- **Packed color channels (xgcore, v140):** `value = (value & mask) | (byte << n);`
+  in one statement keeps the 32-bit mask. `value &= mask; value |= byte << n;`
+  is narrowed to a byte store (seen in `EmColor32`).
+- **Sin/cos pairs under `/fp:fast` (xgcore):** take both from one inline helper
+  with out-references (`EmSinCos(s, c, angle)`). Two local `sinf`/`cosf` results
+  give the same size but another operand order in the rotated sums (seen in
+  `EmSpritePolygon::Rotate` and `EmSpriteAccum::ApplyTrans`).
 
 ## Inheritance, Alignment & Cross-DLL Imports
 

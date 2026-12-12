@@ -102,25 +102,30 @@ void EmSpriteAccum::SetColor(float r, float g, float b, float a) {
 }
 void EmSpriteAccum::SetColor(float r0, float g0, float b0, float a0, float r1, float g1, float b1, float a1,
                              float r2, float g2, float b2, float a2, float r3, float g3, float b3, float a3) {
-    m_color[0].Set(r0, g0, b0, a0);
-    m_color[1].Set(r1, g1, b1, a1);
-    m_color[2].Set(r2, g2, b2, a2);
-    m_color[3].Set(r3, g3, b3, a3);
+    m_color[0].r = r0;
+    m_color[0].g = g0;
+    m_color[0].b = b0;
+    m_color[0].a = a0;
+    m_color[1].r = r1;
+    m_color[1].g = g1;
+    m_color[1].b = b1;
+    m_color[1].a = a1;
+    m_color[2].r = r2;
+    m_color[2].g = g2;
+    m_color[2].b = b2;
+    m_color[2].a = a2;
+    m_color[3].r = r3;
+    m_color[3].g = g3;
+    m_color[3].b = b3;
+    m_color[3].a = a3;
 }
 void EmSpriteAccum::SetFade(const EmColor32& fade) { m_fade = fade; }
 
-static inline unsigned int toColorByte(float f) {
-    float v = f * 255.0f;
-    if (v < 0.0f) v = 0.0f;
-    unsigned int u = static_cast<unsigned int>(v);
-    return u < 255 ? u : 255;
-}
-
 void EmSpriteAccum::SetFade(float r, float g, float b, float a) {
-    m_fade.SetR(toColorByte(r));
-    m_fade.SetG(toColorByte(g));
-    m_fade.SetB(toColorByte(b));
-    m_fade.SetA(toColorByte(a));
+    m_fade.SetR(r);
+    m_fade.SetG(g);
+    m_fade.SetB(b);
+    m_fade.SetA(a);
 }
 
 void EmSpriteAccum::SetMaterial(const EMS_MATERIAL* material, const EMS_MATERIAL_EX* ex) {
@@ -238,9 +243,8 @@ void EmSpriteAccum::ApplyTrans(float& x, float& y, float& z) const {
     } else {
         if (!(m_flags & FLAG_NO_APPLY_MOTION)) {
             if (m_rotate != 0.0f) {
-                float r = m_rotate * kDegToRad;
-                float s = sinf(r);
-                float c = cosf(r);
+                float s, c;
+                EmSinCos(s, c, m_rotate * kDegToRad);
                 float px = m_trans_scale_x * x;
                 float py = m_trans_scale_y * y;
                 x = px * c - py * s;
@@ -318,13 +322,9 @@ EmSpriteAccum* EmSpriteAccum::GetTop() {
 
 void EmSpriteAccum::Push(const EmSpriteAccum* accum) {
     EnterCriticalSection(&g_sprite_lock);
-    EmSpriteWork* work = GetSpriteWork();
-    if (!accum) {
-        if (work->m_accum_stack.m_count == 0) work->m_accum_stack.Push(*GetDefaultSpriteAccum());
-        else work->m_accum_stack.Push(work->m_accum_stack.m_data[work->m_accum_stack.m_count - 1]);
-    } else {
-        work->m_accum_stack.Push(*accum);
-    }
+    EmFixedStack<EmSpriteAccum>& stack = GetSpriteWork()->m_accum_stack;
+    if (!accum) stack.Push(stack.m_count == 0 ? *GetDefaultSpriteAccum() : stack.m_data[stack.m_count - 1]);
+    else stack.Push(*accum);
 }
 
 void EmSpriteAccum::Pop() {

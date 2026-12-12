@@ -1,4 +1,5 @@
 #pragma once
+#include <math.h>
 #include "XG/Api.h"
 #include "Eva/Sfix.h"
 #include "Eva/EmMath.h"
@@ -6,6 +7,12 @@
 
 namespace XG {
 namespace Eva {
+
+// GUESS: name. The sprite code takes both values from one helper.
+inline void EmSinCos(float& s, float& c, float radian) {
+    s = sinf(radian);
+    c = cosf(radian);
+}
 
 // One key of a sprite animation. Names are GUESSES.
 struct EMS_KEY {
@@ -33,6 +40,23 @@ struct XGCORE_API EmColor32 {
     void SetG(unsigned int v) { value &= 0xffff00ff; value |= v << 8; }
     void SetB(unsigned int v) { value &= 0xffffff00; value |= v; }
     void SetA(unsigned int v) { value &= 0x00ffffff; value |= v << 24; }
+    // Float channel setters and Set saturate to [0, 1] before packing.
+    void SetR(float v) { value = (value & 0xff00ffff) | (ToByte(v) << 16); }
+    void SetG(float v) { value = (value & 0xffff00ff) | (ToByte(v) << 8); }
+    void SetB(float v) { value = (value & 0xffffff00) | ToByte(v); }
+    void SetA(float v) { value = (value & 0x00ffffff) | (ToByte(v) << 24); }
+    void Set(float r, float g, float b, float a) {
+        SetR(r);
+        SetG(g);
+        SetB(b);
+        SetA(a);
+    }
+    static unsigned int ToByte(float f) {
+        float v = f * 255.0f;
+        if (v < 0.0f) v = 0.0f;
+        unsigned int u = static_cast<unsigned int>(v);
+        return u < 255 ? u : 255;
+    }
 
     unsigned int value;  // 0xAARRGGBB
 };
@@ -319,6 +343,10 @@ class XGCORE_API EmSpritePolygon {
 public:
     typedef Sfix<SfixPolicy64> Fix;
 
+    EmSpritePolygon();
+    EmSpritePolygon(const EmSpritePolygon& other);
+    EmSpritePolygon& operator=(const EmSpritePolygon& other);
+
     void SetDefaultValue();
     void SetPosition(const EMS_RECT& rect);
     void SetZ(float z);
@@ -358,6 +386,7 @@ public:
     float m_center_x;            // 0x70
     float m_center_y;            // 0x74
     Fix m_sort_z;                // 0x78
+    unsigned char m_unk80[4];    // 0x80
 };
 
 
