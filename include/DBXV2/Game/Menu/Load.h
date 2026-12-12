@@ -10,7 +10,7 @@ namespace XG { namespace Game { namespace Menu {
 class Load : public OggyBase {
 public:
     Load(int file_count, int slot_count);
-    ~Load() override {}
+    ~Load() override;  // 0x140667930; retail calls it from every derived destructor
     void vf11(Eva::EmDrawContext* context) override; // Shared external entry.
     void vf13(const OggyEventPrefix* event) override; // Shared external entry; nominal contract partial.
     void vf16(const OggyEventPrefix* event) override; // Folded external no-op.

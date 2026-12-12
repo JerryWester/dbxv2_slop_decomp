@@ -7342,6 +7342,22 @@ discoveries = ["#474 established real parent/TU boundary before selection; initi
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/LoadNormal"
+band = 4
+reason = "#972: exploration, class expansion. Direct base class of LoadQuest, which needs its constructor and destructor. 6/7 functions exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Menu::Load subclass per RTTI. Vtable dat_1410bbed0: own slots are [0] ??_G 0x140562010, [9] 0x140562110 and [18] 0x140562460. 0x1405624c0 is the callback installed by vf09 and 0x140562530 is called only by the constructor. LoadQuest starts at 0x140562980; 0x1405628a0 in between was not claimed. Layout: kind +0x1f0, texture container +0x1f8, texture name wchar_t[32] +0x200, illustration +0x240."
+scope_functions = ["0x140561dc0", "0x140561f30", "0x140562010", "0x140562110", "0x140562460", "0x1405624c0", "0x140562530"]
+class_recovery = "partial"
+recovery_notes = "6/7 listed functions exact; calls and data relocations of the exact ones checked one-to-one. SelectIllust (0x140562530) has the same size and differs only where the online guest result and the lobby test are combined: retail keeps the lobby test in a register with setne before the conditional move. Method names are inferred; the OggyManager interface names and signatures are guesses, its class names come from RTTI. The kind value passed to the movie is not decoded. The allocation size was not checked at the owners."
+behavior = "Standard loading screen: picks an illustration (random, or shared between online players), loads LOAD.iggy and the illustration texture, registers the texture under LOAD_ILLUST_%d with the movie manager, allows only one active loading movie at a time, starts and ends the animation and releases the texture under the movie mutex."
+elapsed_hours = 0.6
+iterations = 75
+discoveries = ["Menu::Load's destructor is called out of line by every derived class in retail, so it is now defined in Load.cpp. LoadVs and TtlLoadVsCore stay partial with unchanged exact functions.", "vf09: value >= 0 ? value : 0 matches; the < 0 form and std::max do not.", "SelectIllust: about 60 variants of the guest and lobby predicates tried; plain comparisons fold into one conditional move."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/LoadVs"
 band = 3
 reason = "Issue #484: fresh claim of untouched DBXV2 prospective queue_rank1165 after the #446 Menu::Load parent prerequisite was resolved by #475. 2/3 functions exact (??_GLoadVs 60B, implicit LoadVsEntryD0 element dtor 77B; 137/820 bytes) with MSVC v141 (19.16.27054, /Ob1); ~LoadVs (683B) is structurally complete but differs."
