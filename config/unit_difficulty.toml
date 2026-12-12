@@ -3905,6 +3905,22 @@ discoveries = ["Claim #860: the inlined LawText destructor needs string::~basic_
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/MatchingDialog"
+band = 3
+reason = "Issue #880: class expansion of a generated deleting-destructor-only group. RTTI/vtable review found a CmnDialog subclass with a constructor, one own virtual and five small members. All match exactly with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: MatchingDialog : CmnDialog. Vtable dat_1410c10f0: own entries are [0] ??_G 0x14057fa20 and [9] 0x14057fbf0. RequestClose 0x14057fa80 is folded with StpDialog::RequestClose and is listed here because it lies in this class's address run. The generated map entry 0x14057fef0 held two leaf functions; it is split into 0x14057fef0 and 0x14057ff00. The message table dat_1410bfbb0 has 88 records of 0x20 bytes; its text keys name the dialog. Owners allocate 0x420 bytes; the last eight are never accessed in this unit."
+scope_functions = ["0x14057f9a0", "0x14057fa20", "0x14057fa80", "0x14057fa90", "0x14057fb70", "0x14057fbf0", "0x14057fef0", "0x14057ff00"]
+class_recovery = "partial"
+recovery_notes = "8/8 listed functions exact. Relocation and callee targets were checked one-to-one. Two words of the message records, the last eight object bytes and the original member names are not established. Event/BattleNormal.h keeps its own opaque view of this class."
+behavior = "Online matching message dialog. Open records one of 88 messages, an optional UTF-8 name and whether closing is delayed; SetText stores an optional wide text. The update opens the normal dialog when the movie is ready and prints the name, or else the stored text, into the message, then releases the stored text. A record without a text key ends the dialog at once. Messages marked with a timeout set the cancel flag after five seconds. A requested close is carried out at once, or with the delay option only after the dialog has been shown for one second."
+elapsed_hours = 0.2
+iterations = 2
+discoveries = ["Claim #880: releasing a string by swapping it with a temporary matches only when the string destructor is visible. With an external ~basic_string the temporary is destroyed by a call, while retail expands it; member destruction still becomes a call.", "The class follows StpDialog almost line by line; the message record has one more word before the text key, which is passed as the sixth argument of CmnDialog::Open."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/OggyBase"
 band = 3
 reason = "Issue #403 extends the existing parent TU with actual BaseSe lifetime/event behavior after #401/#402 prerequisites. 5/7 listed functions401/619 bytes exact: parent3/3 retained plus BaseSe destructor54 and handler84. Constructor74/132 and deleting wrapper60/86 differ at evidenced inline call boundaries; no source contortions retained."
