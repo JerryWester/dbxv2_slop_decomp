@@ -47,16 +47,38 @@ Matrix44 Matrix44::operator*(const Matrix44& b) const {
     return r;
 }
 
+// Rotation by `angle` degrees about the y axis.
+inline void rotationY(Matrix44& m, float angle) {
+    angle *= 0.017453289f;
+    float s = sinf(angle);
+    float c = cosf(angle);
+    m._11 = c;
+    m._13 = s;
+    m._33 = c;
+    m._31 = -s;
+    m._22 = m._44 = 1.0f;
+    m._12 = m._14 = m._21 = m._23 = m._24 = m._32 = m._34 = m._41 = m._42 = m._43 = 0.0f;
+}
+
+// Rotation by `angle` degrees about the z axis.
+inline void rotationZ(Matrix44& m, float angle) {
+    angle *= 0.017453289f;
+    float s = sinf(angle);
+    float c = cosf(angle);
+    m._11 = c;
+    m._12 = -s;
+    m._21 = s;
+    m._22 = c;
+    m._33 = m._44 = 1.0f;
+    m._13 = m._14 = m._23 = m._24 = m._31 = m._32 = m._34 = m._41 = m._42 = m._43 = 0.0f;
+}
+
 // sub_1800f01b0. Rotation by `yaw` degrees about y, then `roll` degrees about z.
 __declspec(noinline) void MakeSphereRotation(float yaw, float roll, Matrix44* out) {
-    yaw *= 0.017453289f;
-    float sy = sinf(yaw);
-    float cy = cosf(yaw);
-    roll *= 0.017453289f;
-    Matrix44 ry = {cy, 0.0f, sy, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, -sy, 0.0f, cy, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
-    float sr = sinf(roll);
-    float cr = cosf(roll);
-    Matrix44 rz = {cr, -sr, 0.0f, 0.0f, sr, cr, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
+    Matrix44 ry;
+    rotationY(ry, yaw);
+    Matrix44 rz;
+    rotationZ(rz, roll);
     *out = ry * rz;
 }
 
@@ -240,6 +262,13 @@ inline Vector4 toVector(__m128 v) {
 inline __m128 splat(float s) { return _mm_set1_ps(s); }
 inline __m128 neg(__m128 v) { return _mm_sub_ps(_mm_setzero_ps(), v); }
 
+inline Vec4 scale(const Vec4& v, float s) {
+    Vec4 r;
+    r.v = _mm_mul_ps(v.v, _mm_set1_ps(s));
+    return r;
+}
+inline const Vec4& asVec4(const Vector4& v) { return reinterpret_cast<const Vec4&>(v); }
+
 inline float dot3(__m128 a, __m128 b) {
     __m128 m = _mm_mul_ps(a, b);
     __m128 t = _mm_shuffle_ps(m, m, 0x99);
@@ -338,6 +367,13 @@ inline void setVertex(VertexPC& v, float x, float y, float z, Color color) {
     v.x = x;
     v.y = y;
     v.z = z;
+    v.color = color;
+}
+
+inline void setVertex(VertexPC& v, const Vec4& p, Color color) {
+    v.x = p.x;
+    v.y = p.y;
+    v.z = p.z;
     v.color = color;
 }
 
@@ -569,23 +605,23 @@ void DrawUtil::PerspectiveLH(Matrix4& out, float bottom, float top, float left, 
 
 void DrawUtil::PerspectiveFovLH(Matrix4& out, float fov, float aspect, float zn, float zf) {
     float y_scale = 1.0f / tanf(fov * 0.5f);
-    float q = 1.0f / (zf - zn);
     out.m[0][0] = y_scale / aspect;
-    out.m[0][1] = 0.0f;
-    out.m[0][2] = 0.0f;
-    out.m[0][3] = 0.0f;
-    out.m[1][0] = 0.0f;
     out.m[1][1] = y_scale;
-    out.m[1][2] = 0.0f;
-    out.m[1][3] = 0.0f;
-    out.m[2][0] = 0.0f;
-    out.m[2][1] = 0.0f;
-    out.m[2][2] = q * zf;
-    out.m[2][3] = 1.0f;
     out.m[3][0] = 0.0f;
     out.m[3][1] = 0.0f;
-    out.m[3][2] = -(zn * zf * q);
+    out.m[2][0] = 0.0f;
+    out.m[2][1] = 0.0f;
+    out.m[1][2] = 0.0f;
+    out.m[1][3] = 0.0f;
+    out.m[0][3] = 0.0f;
+    out.m[1][0] = 0.0f;
+    out.m[0][1] = 0.0f;
+    out.m[0][2] = 0.0f;
     out.m[3][3] = 0.0f;
+    out.m[2][3] = 1.0f;
+    float q = 1.0f / (zf - zn);
+    out.m[2][2] = q * zf;
+    out.m[3][2] = -(zn * zf * q);
 }
 
 void DrawUtil::LookAtLH(Matrix4& out, const Vector4& eye, const Vector4& at, Vector4& up) {
@@ -632,11 +668,8 @@ void DrawUtil::DrawTriangle(DeviceWin32Dx11& device, const Vector4& a, const Vec
 }
 
 void DrawUtil::DrawBox(DeviceWin32Dx11& device, const Vector4& center, float x, float y, float z, Color color) {
-    float hx = x * 0.5f;
-    float hy = y * 0.5f;
-    float hz = z * 0.5f;
-    float x0 = center.x - hx, y0 = center.y - hy, z0 = center.z - hz;
-    float x1 = center.x + hx, y1 = center.y + hy, z1 = center.z + hz;
+    float x0 = center.x - x * 0.5f, y0 = center.y - y * 0.5f, z0 = center.z - z * 0.5f;
+    float x1 = center.x + x * 0.5f, y1 = center.y + y * 0.5f, z1 = center.z + z * 0.5f;
     VertexPC* v = static_cast<VertexPC*>(allocBuffer(device, 24 * sizeof(VertexPC)));
     // Vertical edges.
     setVertex(v[0], x0, y0, z1, color);
@@ -673,8 +706,7 @@ void DrawUtil::DrawRing(DeviceWin32Dx11& device, const Vector4& center, const Ve
     VertexPC* v = static_cast<VertexPC*>(allocBuffer(device, (SEGMENT + 1) * sizeof(VertexPC)));
     float angle = 0.0f;
     for (unsigned int i = SEGMENT; i > 0; i--) {
-        __m128 p = _mm_add_ps(_mm_mul_ps(splat(cosf(angle)), load(axis)), load(center));
-        p = _mm_add_ps(p, _mm_mul_ps(splat(sinf(angle)), load(radius)));
+        Vec4 p = asVec4(center) + scale(asVec4(axis), cosf(angle)) + scale(asVec4(radius), sinf(angle));
         angle += 6.2831855f / SEGMENT;
         setVertex(v[i], p, color);
     }
@@ -764,20 +796,19 @@ void DrawUtil::DrawGrid(DeviceWin32Dx11& device, unsigned int count, float size,
     unsigned int vertices = count * 8 + 4;
     if (vertices > 0xffff) return;
     VertexPC* buffer = static_cast<VertexPC*>(allocBuffer(device, vertices * sizeof(VertexPC)));
+    float half = count * size;
+    float z = -half;
+    float x = -half;
+    float min_z = -half;
+    float min_x = -half;
+    float end = -z;
     VertexPC* v = buffer;
-    float start = -(count * size);
-    float end = -start;
-    float x = start;
-    float z = start;
-    float min_x = start;
-    float min_z = start;
     for (int i = -static_cast<int>(count); i < static_cast<int>(count + 1); i++) {
         const Color& c = i ? color : axis_color;
-        setVertex(v[0], x, 0.0f, min_z, c);
-        setVertex(v[1], x, 0.0f, end, c);
-        setVertex(v[2], min_x, 0.0f, z, c);
-        setVertex(v[3], end, 0.0f, z, c);
-        v += 4;
+        setVertex(*v++, x, 0.0f, min_z, c);
+        setVertex(*v++, x, 0.0f, end, c);
+        setVertex(*v++, min_x, 0.0f, z, c);
+        setVertex(*v++, end, 0.0f, z, c);
         x += size;
         z += size;
     }

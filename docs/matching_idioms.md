@@ -126,3 +126,7 @@ false `noexcept`, or replacement STL internals.
   Include `Game/Menu/*.h` and `Job/Helper.h` before `Eva/EmCanvas.h` (or any
   header pulling in `<d3d11.h>` / `<windows.h>`), because `<objbase.h>` defines
   `#define interface struct`.
+- **Rotation matrix helpers:**
+  Element stores followed by chained constants (`m._22 = m._44 = 1.0f;
+  m._12 = m._14 = ... = 0.0f;`) give scalar/qword immediate stores. An aggregate
+  initializer loads `__xmm@` constants instead (`GE/DrawUtil` MakeSphereRotation).
