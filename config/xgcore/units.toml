@@ -501,6 +501,10 @@ name = "Eva/BoundingVolume"
 functions = ["0x1800321b0", "0x1800321c0", "0x1800321d0", "0x1800321f0", "0x1800a8790", "0x1800a8830", "0x1800a8a90", "0x180081600"]
 
 [[unit]]
+name = "XG/ColorUtil"
+functions = ["0x180103fe0", "0x180104120"]
+
+[[unit]]
 name = "XG/DateTime"
 complete = false
 functions = ["0x1800d5670", "0x1800d56b0", "0x1800d5770", "0x1800d5860"]

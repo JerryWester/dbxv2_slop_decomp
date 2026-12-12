@@ -298,6 +298,22 @@ discoveries = ["SetId has equal-length target and baseline code with register-al
 
 [[unit]]
 module = "xgcore"
+name = "XG/ColorUtil"
+band = 2
+reason = "Issue #830: manual exploration scope (rank_units.py does not group exported free functions). Two exported colour conversions, largest 0x134 bytes including its jump table; float scheduling and a six-way switch set the band."
+scope_reviewed = true
+layout_known = true
+scope_notes = "The two exports are contiguous at 0x180103fe0-0x180104203, before XG/MD5Policy. Both are leaf code without callees, globals or allocation; the only data relocations are float constants and HSV2RGB's own jump table. The preceding sub_180103f00 is a format-code lookup unrelated to colour conversion and stays unassigned. The unit name is a guess."
+scope_functions = ["0x180103fe0", "0x180104120"]
+class_recovery = "reviewed"
+recovery_notes = "Free-function TU, no class state. Both exports are implemented and exact; the pool constants were read from the image as 2, 4, 6 and 1/6 and equal the compiled literals."
+behavior = "Convert between RGB and HSV with every component, including hue, in the range 0..1. HSV2RGB wraps hue 1 to 0 and leaves the outputs unwritten for a sector outside 0..5. RGB2HSV gives grey hue 0 and black saturation 1."
+elapsed_hours = 0.1
+iterations = 1
+discoveries = ["RGB2HSV nests std::max(r, std::max(g, b)) and std::min(r, std::min(g, b)): the inner call selects an argument address with cmov, the outer one compares values."]
+
+[[unit]]
+module = "xgcore"
 name = "XG/DateTime"
 band = 2
 reason = "Issue #779: manual exploration scope (rank_units.py does not group free functions; xgcore ready=0 and the ranked extension candidates are generated deleting-destructor-only groups). Four exported XG:: calendar helpers, largest 0xed bytes, no loops."
