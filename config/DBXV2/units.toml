@@ -618,6 +618,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/NeGbbAreaChangeResponse"
+complete = false
+functions = [
+  "0x140213f10", "0x140213f90", "0x140213fd0", "0x140214040",
+  "0x140214050", "0x1402140d0", "0x140214170", "0x1402141a0",
+  "0x1402141b0", "0x140214200",
+]
+
+[[unit]]
 name = "Game/Battle/NeGbbItemLayoutSync"
 complete = false
 functions = [

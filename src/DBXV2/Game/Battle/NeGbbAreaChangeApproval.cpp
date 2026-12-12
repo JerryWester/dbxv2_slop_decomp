@@ -1,29 +1,9 @@
 #include "Game/Battle/NeGbbAreaChangeApproval.h"
+#include "Game/Battle/NeGbbAreaChangeResponse.h"
 
 namespace XG {
 namespace Game {
 namespace Battle {
-
-// GUESS: names. Area change handler at battle system +0xd5e0.
-struct GbbAreaChangeHandler {
-    // sub_1401a1600
-    int Approve(int kind, int player, int area, int unknown0e, int unknown10);
-    void SetResult(int player, int result);  // sub_1401a35b0: +0x1c98 table
-};
-
-// GUESS: names. Battle system (dat_1415681c0).
-struct GbbAreaChangeBattleSystem {
-    int IsGbb();  // sub_140155f70
-    unsigned char m_unknown0000[0xd5e0];
-    GbbAreaChangeHandler m_handlerd5e0;  // +0xd5e0
-};
-extern GbbAreaChangeBattleSystem* g_1415681c0;
-
-// View of the response event singleton (NeGbbAreaChangeResponse).
-struct GbbAreaChangeResponder {
-    void Request(int player, int result);  // sub_1402140d0
-};
-extern GbbAreaChangeResponder* g_1415819a0;
 
 NeGbbAreaChangeApproval::NeGbbAreaChangeApproval() {
     vf01();
@@ -48,7 +28,7 @@ int NeGbbAreaChangeApproval::vf06(NetPacketBase* packet) {
                                                            data->m_area0c, data->m_unknown0e,
                                                            data->m_unknown10);
                 }
-                g_1415819a0->Request(data->m_player0a, result);
+                NeGbbAreaChangeResponse::GetInstancePtr()->Request(data->m_player0a, result);
             }
             return 1;
         }
