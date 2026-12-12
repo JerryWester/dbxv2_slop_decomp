@@ -246,6 +246,41 @@ class ImageRelativeTests(unittest.TestCase):
         code = self.image_base_load() + self.indexed_lea() + bytes.fromhex("ffe2428b042ec3")
         self.assertEqual(self.indexed_relocations(code), [])
 
+    def test_indexed_rva_lea_added_to_the_image_base(self):
+        # add rsi, r13; mov eax, [rsi]
+        code = self.image_base_load() + self.indexed_lea() + bytes.fromhex("4c01ee8b06c3")
+        section = self.extract(code)
+        self.assertEqual(self.indexed_relocations(code), [(11, "symbol_140003500")])
+        self.assertEqual(section.data[11:15], bytes(4))
+        # The same sum accumulated in the image-base register:
+        # add r13, rsi; mov eax, [r13]
+        swapped = self.image_base_load() + self.indexed_lea() + bytes.fromhex("4901f5418b4500c3")
+        self.assertEqual(self.indexed_relocations(swapped), [(11, "symbol_140003500")])
+
+    def test_indexed_rva_lea_overwriting_its_own_index_before_add(self):
+        # lea rsi, [rsi*4 + RVA]; add rsi, r13; mov eax, [rsi]
+        code = (self.image_base_load() + bytes.fromhex("488d34b5")
+                + struct.pack("<I", 0x3500) + bytes.fromhex("4c01ee8b06c3"))
+        self.assertEqual(self.indexed_relocations(code), [(11, "symbol_140003500")])
+
+    def test_indexed_rva_add_lookalikes_are_not_relocated(self):
+        cases = {
+            "unknown addend": "4801de8b06c3",              # add rsi, rbx
+            "32-bit add": "4401ee8b06c3",                  # add esi, r13d
+            "subtraction": "4c29ee8b06c3",                 # sub rsi, r13
+            "added to itself": "4801f68b06c3",             # add rsi, rsi
+            "memory addend": "490375008b06c3",             # add rsi, [r13]
+            "overwritten RVA": "be000000004c01ee8b06c3",   # mov esi, 0; add rsi, r13
+            "overwritten base": "41bd000000004c01eec3",    # mov r13d, 0; add rsi, r13
+            # test edx, edx; je add; mov esi, 0; add: add rsi, r13
+            "one path only": "85d27405be000000004c01eec3",
+        }
+        for name, tail in cases.items():
+            with self.subTest(name):
+                code = self.image_base_load() + self.indexed_lea() + bytes.fromhex(tail)
+                self.assertEqual(self.indexed_relocations(code), [])
+                self.assertEqual(self.extract(code).data[7:], code[7:])
+
     def test_indexed_rva_ignores_unreachable_use_and_out_of_image_values(self):
         code = self.image_base_load() + self.indexed_lea() + bytes.fromhex("c3428b042ec3")
         self.assertEqual(self.indexed_relocations(code), [])
