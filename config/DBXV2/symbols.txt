@@ -42129,11 +42129,12 @@
 0x1408ba600 0xba sub_1408ba600 kind=func
 0x1408ba6c0 0x16c sub_1408ba6c0 kind=func
 0x1408ba830 0x30a sub_1408ba830 kind=func
-0x1408bab40 0x120 XG::Game::Menu::TtlMenuFigureSelectSort::TtlMenuFigureSelectSort_ctor_or_dtor_1 kind=func  # guess
+0x1408bab40 0x120 ??0TtlMenuFigureSelectSort@Menu@Game@XG@@QEAA@HH@Z kind=func  # #823
 0x1408bac60 0x58 ??_GTtlMenuFigureSelectSort@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1408bacf0 0x12 sub_1408bacf0 kind=leaf
-0x1408bad10 0x4a XG::Game::Menu::TtlMenuFigureSelectSort::vf09 kind=func  # guess
-0x1408bad60 0x20c sub_1408bad60 kind=func
+0x1408bacc0 0x2a ?vf17@TtlMenuFigureSelectSort@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=leaf  # slot 17; missing from generated split; #823
+0x1408bacf0 0x12 ?GetSelection@TtlMenuFigureSelectSort@Menu@Game@XG@@QEBAXPEAH0@Z kind=leaf  # GUESS name; #823
+0x1408bad10 0x4a ?vf09@TtlMenuFigureSelectSort@Menu@Game@XG@@UEAAXM@Z kind=func  # #823
+0x1408bad60 0x20c ?StateOpen@TtlMenuFigureSelectSort@Menu@Game@XG@@AEAAHM@Z kind=func  # GUESS name; #823
 0x1408baf70 0x1c1 XG::Game::Menu::TtlMenuGasha::TtlMenuGasha_ctor_or_dtor_1 kind=func  # guess
 0x1408bb140 0xcc ??_GTtlMenuGasha@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1408bb210 0xe4 XG::Game::Menu::TtlMenuGasha::vf17 kind=func  # guess

@@ -1221,6 +1221,11 @@ complete = true
 functions = ["0x1408b41c0", "0x1408b4620", "0x1408b4660", "0x1408b46d0", "0x1408b5420"]
 
 [[unit]]
+name = "Game/Menu/TtlMenuFigureSelectSort"
+complete = true
+functions = ["0x1408bab40", "0x1408bac60", "0x1408bacc0", "0x1408bacf0", "0x1408bad10", "0x1408bad60"]
+
+[[unit]]
 name = "Game/Menu/TtlMenuGashaHud"
 complete = true
 functions = ["0x1408bba10", "0x1408bbba0", "0x1408bbc00"]

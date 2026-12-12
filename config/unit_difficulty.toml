@@ -6272,6 +6272,22 @@ discoveries = ["Claim #495 (3 compiles): 2/2 exact (1169/1169 bytes, 38/38 reloc
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/TtlMenuFigureSelectSort"
+band = 2
+reason = "Issue #823: class expansion of the generated deleting-destructor-only group Game/Menu/TtlMenuFigureSelectSort. RTTI/vtable/caller review found a 0x240-byte Menu::OggyBaseSe subclass with 6 own functions; 6/6 (1034/1034 bytes) match exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: XG::Game::Menu::TtlMenuFigureSelectSort : Menu::OggyBaseSe. Vtable dat_141123198 has 18 slots; own entries are [0] ??_G 0x1408bac60, [9] vf09 0x1408bad10 and [17] 0x1408bacc0 (0x2a bytes, missing from the generated split; symbol added). Slot 11 is shared_vfunc_140196D00, an ICF tail call to Menu::OggyBase::vf11, overridden inline here and left unassigned. TtlMenuFigureSelect code at 0x1408b4930 and 0x1408b8600 allocates 0x240 bytes, constructs with its +0x338/+0x33c values and stores the object at +0x260; 0x1408b8e38 reads the selection back into the same fields through 0x1408bacf0. vf09 dispatches a four-entry table of 16-byte member-function pointers at +0x200: StateOpen 0x1408bad60, the folded return-0 body 0x14001f590, the folded TtlFigureCustomStatus::StateClose body 0x1408b2060 and the folded return-1 body 0x14001fa10. 0x1408baf70 starts TtlMenuGasha."
+scope_functions = ["0x1408bab40", "0x1408bac60", "0x1408bacc0", "0x1408bacf0", "0x1408bad10", "0x1408bad60"]
+class_recovery = "reviewed"
+recovery_notes = "6/6 listed functions exact. Every relocation was checked one-to-one: vtable dat_141123198 = ??_7TtlMenuFigureSelectSort, OggyBaseSe ctor/dtor, Menu::OggyBase vf05/vf07/vf08/vf09, __imp_?HeapFree, the helpers sub_14066dbd0, sub_1402c7810, sub_1402c8040/82a0/8340/83e0 and sub_140668d10, dat_1415681d0, dat_1414c4138 (FIGSELE_SORT.iggy/.iggytex), the eleven wide caption keys (each key text read at its image address) and the three folded state bodies. Method, state and member names are inferred; the two values are only known as UI slots 11/12."
+behavior = "Sort window of the TTL figure select menu. The constructor takes the current two choices, builds OggyBaseSe(2, 13), requests FIGSELE_SORT.iggy/.iggytex, starts the movie and installs the state table. StateOpen waits for the base to be ready, opens the movie, writes the eleven captions to UI slots 0..10 and the two choices to slots 11 and 12, then moves to idle. The slot 17 event stores its second number as the first choice (row 0) or second choice (row 1). GetSelection returns both choices. vf09 runs the current state and updates the base unless the state returned nonzero. The destructor runs sub_14066dbd0 and sub_1402c7810 before ~OggyBaseSe."
+elapsed_hours = 0.3
+iterations = 1
+discoveries = ["Claim #823 matched 6/6 on the first compile, reusing the TtlFigureCustomStatus state-table pattern. Constructor arguments are initializer-list stores before the file loop.", "Slot 17 (0x1408bacc0) was missing from symbols.txt because leaf functions without unwind data are not split automatically; the vtable exposed it."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/TtlMenuGashaHud"
 band = 1
 reason = "Issue #750: class expansion of the generated deleting-destructor-only group Game/Menu/TtlMenuGashaHud (DBXV2 non-generated prospective/extension queues exhausted). RTTI/vtable/ctor review found a 0x200-byte Menu::OggyBase subclass with 3 own functions; 3/3 (526/526 bytes) match exact with MSVC v141."
