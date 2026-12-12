@@ -5250,6 +5250,23 @@ deferred_reason = "??_GCPacketSystemResult and ??_GCPacketSystemResultEvaluate (
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/NeSystemResultUniverseArtsFestival"
+band = 2
+reason = "Issue #877: class expansion of the generated deleting-destructor-only groups NeSystemResultUniverseArtsFestival / CPacketSystemResultUniverseArtsFestival (DBXV2 non-generated prospective/extension queues exhausted; same shape as NeSystemResultEvaluate #872). 10/11 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "NeSystemResultUniverseArtsFestival : INetworkBroadcast : INetworkEvent (vtable dat_140f92ed0, 14 slots) plus Singleton<NeSystemResultUniverseArtsFestival> at +0x40 (dat_140f92f48 in the constructor; instance dat_141581a78) and a vector of 0x18-byte entries (target, payload at +0x08) at +0x48. Own slots: ??_G 0x140224150, vf04 0x1402242c0, vf06 0x1402241e0 and GetPacketType 0x1402241d0 (returns 0x16; missing from symbols.txt, added). Slot 1 is the ICF body shared_vfunc_140206FA0 (also inlined into the constructor); it and the INetworkEvent slots stay unassigned. Packet: CPacketSystemResultUniverseArtsFestival : NetPacketBase (vtable dat_140f92fa8, type 0x16, size 0x10). The block is contiguous, 0x140224000..0x140224522, between the NeSystemResultScore block and 0x140224530."
+scope_functions = ["0x140224000", "0x140224110", "0x140224150", "0x1402241d0", "0x1402241e0", "0x140224240", "0x1402242c0", "0x140224410", "0x140224440", "0x140224450", "0x1402244a0"]
+class_recovery = "partial"
+recovery_notes = "10/11 listed functions exact. Relocations checked one-to-one: INetworkEvent constructor sub_1401fd170, empty vf01 0x14001f580, the vtables and instance in scope_notes, HeapFree/operator new imports, SetReceivedSequence sub_1401fd1d0, NextSequence sub_1401fd1e0, the network manager dat_14157f0b0 (IsConnected sub_1401fda40, Send sub_1401fdee0, SendTo sub_1401fdf00), the result getter sub_14023fd50, NetPacketBase sub_1401ff500/sub_1401ff520, the vector destructor sub_1400edb40 and reallocation sub_140200d40 (both 0x18-byte elements). Partial: ??_GCPacketSystemResultUniverseArtsFestival. The unit and meaning of the 64-bit value, and the result object beyond +0x220, are unidentified."
+behavior = "Exchange of the Universe Arts Festival battle result (packet type 0x16). Request queues a 64-bit value for every slot when the network manager is connected, without taking the event monitor. The update (vf04) stamps each queued payload with the own session slot and a new sequence number, sends it (target -1: Send(packet, 3, 1), else SendTo(packet, target, 1)) and clears the queue. On receive (vf06) the value is stored in the sender's slot of the result object's array at +0x220."
+elapsed_hours = 0.1
+iterations = 2
+discoveries = ["Claim #877: the payload constructor clears only the 8-byte head, unlike the whole-payload clear of types 0x13 and 0x15. Building the packet before the target test gives one shared packet and a shorter vf04; retail has a copy per branch that the compiler tail-merged."]
+deferred_reason = "??_GCPacketSystemResultUniverseArtsFestival (30%): retail inlines the packet destructor while vf04 calls the out-of-line copy; needs the per-unit flag decision in issue #806. The out-of-line choice keeps vf04 and the destructor exact."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/NetworkErrorManager"
 band = 4
 reason = "Issue #691: class expansion of the generated deleting-destructor-only group Game/Battle/NetworkErrorManager (DBXV2 non-generated prospective/extension queues exhausted; coordinator-assigned Job::Helper-derived candidate). RTTI/vtable/caller review found a 0x68-byte Job::Helper + Singleton<NetworkErrorManager> class with eleven adjacent members; 9/11 match exact with MSVC v141. Band 4 for the 0x2ec-byte Check with an inlined std::string copy loop."

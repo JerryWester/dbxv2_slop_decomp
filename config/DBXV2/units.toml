@@ -934,6 +934,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/NeSystemResultUniverseArtsFestival"
+complete = false
+functions = [
+  "0x140224000", "0x140224110", "0x140224150", "0x1402241d0",
+  "0x1402241e0", "0x140224240", "0x1402242c0", "0x140224410",
+  "0x140224440", "0x140224450", "0x1402244a0",
+]
+
+[[unit]]
 name = "Game/Battle/NetworkErrorManager"
 complete = false
 functions = ["0x1401fc9a0", "0x1401fca30", "0x1401fca70", "0x1401fcae0", "0x1401fcb80", "0x1401fcc20", "0x1401fcca0", "0x1401fcce0", "0x1401fcfd0", "0x1401fd0e0", "0x1401fd0f0"]
