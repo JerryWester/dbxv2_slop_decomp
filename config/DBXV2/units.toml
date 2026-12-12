@@ -18,6 +18,14 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Common/TextureResource"
+functions = [
+  "0x1402cf790", "0x1402cf7f0", "0x1402cf9c0", "0x1402cfbc0", "0x1402cfcd0",
+  "0x1402cfd00", "0x1402cfd80", "0x1402cfda0", "0x1402cfdd0", "0x1402cfeb0",
+  "0x1402d0070", "0x1402d01e0", "0x1402d02a0",
+]
+
+[[unit]]
 name = "Game/Common/TtlCommonTimer"
 functions = ["0x1408a4c10", "0x1408a4c60", "0x1408a4c90", "0x1408a4cd0", "0x1408a4cf0", "0x1408a4d20", "0x1408a4d50", "0x1408a4d70", "0x1408a4da0", "0x1408a4e00", "0x14003e6f0", "0x14003fe10"]
 

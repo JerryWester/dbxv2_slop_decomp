@@ -7,6 +7,10 @@ class EmTextureContainer;
 }  // namespace Eva
 
 namespace Game {
+namespace Battle {
+class CharacterFileHandle;
+}  // namespace Battle
+
 namespace Common {
 
 // Texture file resource wrapper (0x48 bytes).
@@ -24,7 +28,7 @@ public:
     std::string m_path;                 // 0x08..0x28
     unsigned int m_unk28;               // 0x28
     unsigned int m_pad2c;               // 0x2c
-    void* m_unk30;                      // 0x30
+    Battle::CharacterFileHandle* m_file; // 0x30
     Eva::EmTextureContainer* m_texture; // 0x38
     int m_state;                        // 0x40
     int m_pad44;                        // 0x44
