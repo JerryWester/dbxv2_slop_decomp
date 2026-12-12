@@ -1227,6 +1227,22 @@ discoveries = ["Claim #909: event+packet jointly verified in 0.0155 hours claim-
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/CPacketSystemUlt"
+band = 2
+reason = "Claim #975: the four packet classes of NeSystemUlt and NeSystemTag in their own unit, following #806 and #867. 18/18 exact with MSVC v141 and inline_level = 2."
+scope_reviewed = true
+layout_known = true
+scope_notes = "CPacketSystemUltReq (vtable dat_140f93d18), CPacketSystemUltNtc (dat_140f93d50), CPacketSystemReplyTagReq (dat_140f93d88) and CPacketSystemTagNtc (dat_140f93dc0), all : NetPacketBase : INetPacket. The functions lie in one address block between the two events. CPacketSystemReplyTagReq has no payload constructor and no separate destructor in the image."
+scope_functions = ["0x1402289a0", "0x1402289d0", "0x140228a00", "0x140228a30", "0x140228a40", "0x140228a50", "0x140228a60", "0x140228ab0", "0x140228b00", "0x140228b50", "0x140228ba0", "0x140228c30", "0x140228cc0", "0x140228d50", "0x140228de0", "0x140228e60", "0x140228ed0", "0x140228f60"]
+class_recovery = "partial"
+recovery_notes = "All 18 listed functions are exact; relocations checked one-to-one. Payload sizes 0x0c for the ultimate request and both notices come from the constructors; the size and type of the tag answer are open until NeSystemTag is recovered. GUESS: field names."
+behavior = "Packet wrappers for ultimate attacks and character changes. Each vf01 checks that the payload head agrees with the packet's types and that the fields are in range: the ultimate request uses only bit 0 of its flags; the ultimate notice names a slot below 14 and a mask that does not contain that slot and stays below 0x40; the tag answer is 0 or 1; the tag notice is a mask below 0x40. Create wraps received bytes in a new packet."
+elapsed_hours = 0.08
+iterations = 2
+discoveries = ["Claim #975: time and iterations are shared with NeSystemUlt.", "Claim #975: unsigned char locals for the two type bytes in the inlined head check give all four vf01 functions; int locals match only two of them."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/CPacketSystemUseAbility"
 band = 2
 reason = "Claim #951: packet pair CPacketSystemUseAbility/Result of NeSystemUseAbility, in its own unit with inline_level = 2 from the start (#806). 8/8 exact with MSVC v141."
@@ -6168,6 +6184,22 @@ elapsed_hours = 0.0155
 iterations = 1
 discoveries = ["Claim #877: the payload constructor clears only the 8-byte head, unlike the whole-payload clear of types 0x13 and 0x15. Building the packet before the target test gives one shared packet and a shorter vf04; retail has a copy per branch that the compiler tail-merged.", "Claim #909: event+packet jointly verified in 0.0155 hours claim-to-verification wall time, one compile/compare iteration (not additive across annotations). Prior claim #877 measurements retained separately: {\"elapsed_hours\": 0.1, \"iterations\": 2}. Preserved all 5526 prior exact bodies/full relocation identities; 447 other existing compiled objects byte-identical. Native RTTI, six vtable targets, weak scalar alias, code relocations, unwind header/codes, FuncInfo/IP-state tables, termination import and factory cleanup verified. Native slot 1: inherited NetPacketBase::vf01 at 0x1401ff590; existing inheritance retained. Three already-exact moved packet bodies are not new matching credit. Function bodies unchanged."]
 
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/NeSystemUlt"
+band = 3
+reason = "Claim #975: class expansion of a generated deleting-destructor-only group (coordinator-assigned Battle Ne* network events), after the ultimate combination events (#965, #967, #971, #974). 10/10 exact with MSVC v141; packets in Game/Battle/CPacketSystemUlt."
+scope_reviewed = true
+layout_known = true
+scope_notes = "NeSystemUlt : INetworkBroadcast : INetworkEvent (vtable dat_140f93b50, 14 slots) plus Singleton<NeSystemUlt> at +0x40 (dat_140f93bc8; instance dat_141581a48). 14 entries of 0x10 bytes at +0x48: the latest request of a battle slot and a player mask. Own slots: ??_G, vf01, vf03..vf06, vf07 0x1402283b0 (9) and GetPacketType 0x1402283a0 (0x0a). One guessed symbol of 0x16 bytes covered the last two; it was split. Both are also used by unrelated vtables (ICF)."
+scope_functions = ["0x140228110", "0x1402282f0", "0x140228330", "0x1402283a0", "0x1402283b0", "0x1402283c0", "0x140228430", "0x140228510", "0x1402286c0", "0x140228890"]
+class_recovery = "partial"
+recovery_notes = "All 10 listed functions are exact; relocations checked one-to-one. The controller at battle system +0x4b40 and the player predicate sub_1400cfb70 are declared only. GUESS: field names and the names of the controller's methods; the meaning of the 16-bit value that the request carries is unknown."
+behavior = "Announces ultimate attacks. The host keeps the latest type 9 request per sender slot when its sequence is newer (vf05). When the request's bit 0 is set, the host asks the controller for each of the 14 slots whether the attack applies to it, leaving out players for which a predicate holds, and stores the result as a mask. Each update (vf04) broadcasts every waiting request as type 0x0a with the attacker's slot, the mask and the request's 16-bit value, then clears the entry but keeps its sequence number, so older requests stay rejected. On receipt (vf06) the attack is started for the player in the named slot. vf03 drops one player's request and removes that player from the other masks."
+elapsed_hours = 0.08
+iterations = 4
+discoveries = ["Claim #975: the 12-byte request payload writes m_unknown03 and m_sequence04 before a memset of the whole payload. The sequence store and the memset's last four bytes merge into one 8-byte store at +4, which is the pattern that NeUltCombResult's partial constructor (#967) could not produce. Adding the same store there changes its size from 0x191 to 0x196 of 0x19e bytes, but is not enough alone.", "Claim #975: vf01, vf03 and vf04 assign the request and clear the mask as two statements; assigning a whole entry copies 16 bytes at once.", "Claim #975: in vf05 the battle system is read once before the loop."]
 
 [[unit]]
 module = "DBXV2"
