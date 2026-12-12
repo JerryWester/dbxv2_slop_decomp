@@ -64,6 +64,8 @@ false `noexcept`, or replacement STL internals.
   direct field assignment reuses an already-zeroed callee-saved register like
   `rsi` (seen in `RoomControl`, `TtlMenuFigureSelect`).
   Inline memset of an odd size (e.g. `0x5f`) is not expanded; it calls `memset`.
+  In an inline sub-object constructor, `memset` of a pointer array also keeps a zero
+  register of its own next to the null member initializers (seen in `CmnBg`).
 - **Rolled zeroing loops (8 qword stores per iteration, `sub rdx, 1; jne`, then
   tail stores):** this comes from a counted loop (`for (int i = 0; i < N; ++i)
   m_words[i] = 0;`) inside a *separate small inline constructor* of the
@@ -177,6 +179,26 @@ false `noexcept`, or replacement STL internals.
   Element stores followed by chained constants (`m._22 = m._44 = 1.0f;
   m._12 = m._14 = ... = 0.0f;`) give scalar/qword immediate stores. An aggregate
   initializer loads `__xmm@` constants instead (`GE/DrawUtil` MakeSphereRotation).
+
+## Battle packet payloads (`DBXV2`)
+
+Seen in `NeSystemUlt` (#975) and `NeSystemTag` (#976); payloads are 12 bytes.
+
+- **Head stores before the clearing `memset`:** a payload constructor can write
+  head fields, clear the whole payload and then write the type and session. The
+  early stores are dead but leave traces in array constructors: a byte store at
+  `+3` in the first element, an eight-byte zero store at `+4`, or a loop that is
+  unrolled in part (for example 2 x 16) because its body was larger.
+- **Array of a wrapper struct:** `struct Entry { Payload data; }; Entry a[14];`
+  keeps the eight-byte store at `+4` from the second element on. An array of bare
+  payloads has only an eight-byte and a four-byte store per element.
+- **`/GS` cookie with a constructor:** writing the tail of the payload out as a
+  byte array (`unsigned char m_unknown09[3];`) gives a local payload the cookie.
+  Try this before replacing the constructor with a member function.
+- **Two rows of seven:** a loop over the 14 battle slots that runs twice over
+  seven unrolled elements is a nested loop over a `[2][7]` array.
+- **Loads hoisted above a branch:** an inline helper that takes the value by const
+  reference (`Wrap(const unsigned int& index)`) keeps the load in each branch.
 
 ## Sprite animation value storage (`xgcore` / `DBXV2`)
 

@@ -1205,6 +1205,16 @@ complete = true
 functions = ["0x140224000", "0x140224110", "0x140224150", "0x1402241d0", "0x1402241e0", "0x140224240", "0x1402242c0"]
 
 [[unit]]
+name = "Game/Battle/NeSystemTag"
+complete = true
+functions = [
+  "0x140228fd0", "0x140229210", "0x140229350", "0x140229390",
+  "0x140229430", "0x140229440", "0x140229450", "0x140229560",
+  "0x1402295f0", "0x140229690", "0x140229820", "0x140229880",
+  "0x1402298d0", "0x140229ae0",
+]
+
+[[unit]]
 name = "Game/Battle/NeSystemUlt"
 complete = true
 functions = [
@@ -1251,7 +1261,7 @@ functions = [
 
 [[unit]]
 name = "Game/Battle/NeUltCombResult"
-complete = false
+complete = true
 functions = [
   "0x14022b150", "0x14022b320", "0x14022b360", "0x14022b3d0",
   "0x14022b3e0", "0x14022b3f0", "0x14022b400", "0x14022b480",
@@ -1571,6 +1581,11 @@ complete = false
 functions = ["0x1404e6400", "0x1404e6790", "0x1404e69d0", "0x1404e69b8", "0x1404e6a20", "0x1404e6a60", "0x1404e78b0"]
 
 [[unit]]
+name = "Game/Menu/CmnBg"
+complete = true
+functions = ["0x140660ad0", "0x140660b60", "0x140660bb0", "0x140660d00", "0x140660d20", "0x140660d80", "0x140660db0", "0x140660de0", "0x140660fb0", "0x140661080", "0x140661100", "0x140661190", "0x1406611b0", "0x140661250", "0x1406612f0"]
+
+[[unit]]
 name = "Game/Menu/CmnGuideWindow"
 complete = false
 functions = ["0x14065f300", "0x14065f490", "0x14065f4d0", "0x14065f530", "0x14065f550", "0x14065f5e0", "0x14065f670", "0x14065f710", "0x14065f8a0", "0x14065faf0"]
@@ -1609,6 +1624,11 @@ functions = ["0x140635d10", "0x140635d70", "0x140635dd0", "0x140635e50", "0x1406
 name = "Game/Menu/PartnerCustomize"
 complete = true
 functions = ["0x140646b90", "0x140646e90", "0x14064aba0"]
+
+[[unit]]
+name = "Game/Menu/ItemExplain"
+complete = false
+functions = ["0x14053b5d0", "0x14053b6b0", "0x14053b710", "0x14053b750", "0x14053b760", "0x14053b780", "0x14053b790"]
 
 [[unit]]
 name = "Game/Menu/ItemList"

@@ -56,7 +56,7 @@ int NeUltCombResult::vf06(NetPacketBase* packet) {
 // Host: keeps the sender's result when it is newer than the last one.
 int NeUltCombResult::vf05(NetPacketBase* packet) {
     const UltCombResultReqData* data = CPacketUltCombResultReq::GetBody(packet);
-    UltCombResultReqData& request = m_requests48[data->m_head.m_session02];
+    UltCombResultReqData& request = m_requests48[data->m_head.m_session02].m_request00;
     if (static_cast<unsigned int>(request.m_head.m_sequence04) >=
         static_cast<unsigned int>(static_cast<const NetPacketHead*>(packet->m_data08)->m_sequence04)) {
         return 0;
@@ -72,13 +72,13 @@ void NeUltCombResult::vf03(const NeBattlePlayer* player) {
     if (player == nullptr) {
         return;
     }
-    m_requests48[player->m_index44] = UltCombResultReqData();
+    m_requests48[player->m_index44] = Reply();
 }
 
 void NeUltCombResult::vf01() {
     INetworkBroadcast::vf01();
     for (int i = 0; i < kPlayerCount; ++i) {
-        m_requests48[i] = UltCombResultReqData();
+        m_requests48[i] = Reply();
     }
     m_pendingf0 = 0;
     m_resultf4 = 0;
@@ -110,9 +110,9 @@ void NeUltCombResult::vf04(Job::HandlePrefix* job) {
     CPacketUltCombResultNtc packet(&data);
     network->Send(&packet, 4, 1);
     for (int i = 0; i < kPlayerCount; ++i) {
-        int sequence = m_requests48[i].m_head.m_sequence04;
-        m_requests48[i] = UltCombResultReqData();
-        m_requests48[i].m_head.m_sequence04 = sequence;
+        int sequence = m_requests48[i].m_request00.m_head.m_sequence04;
+        m_requests48[i] = Reply();
+        m_requests48[i].m_request00.m_head.m_sequence04 = sequence;
     }
     m_pendingf0 = 0;
     m_resultf4 = 0;

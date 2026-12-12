@@ -34,7 +34,13 @@ public:
     void Notify(int result, const unsigned char* players);  // 0x14022b730
 
 private:
-    UltCombResultReqData m_requests48[kPlayerCount];  // +0x48, latest per slot
+    // The latest result of a player. The payload is wrapped: an array of bare
+    // payloads is initialized differently from retail (see NeSystemTag).
+    struct Reply {
+        UltCombResultReqData m_request00;
+    };
+
+    Reply m_requests48[kPlayerCount];  // +0x48, latest per slot
     // The announcement waiting to be sent.
     int m_pendingf0;
     int m_resultf4;

@@ -107,6 +107,7 @@ static_assert(sizeof(UltCombStandbyResultNtcData) == 0x10, "observed payload siz
 struct UltCombResultReqData {
     UltCombResultReqData() {
         m_head.m_unknown03 = 0;
+        m_head.m_sequence04 = 0;
         std::memset(this, 0, sizeof(*this));
         m_head.m_type00 = 0x1e;
         m_head.m_session02 = -1;
