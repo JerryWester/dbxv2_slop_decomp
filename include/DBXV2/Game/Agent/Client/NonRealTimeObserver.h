@@ -398,6 +398,7 @@ public:
     void UpdateKeys(const std::vector<NrtUpdate64>& updates);
     void RefreshCategory(int category, const std::vector<std::uint64_t>& ids);
     void FlushPending();
+    std::uint64_t ReadContextValue() const;  // 0x1406fe0c0; validated address-encoded value
 
 private:
     void ApplySlots(NrtSlotTable* table, const std::vector<std::uint64_t>& ids);  // sub_140704800
@@ -458,8 +459,8 @@ private:
     int m_unk410c;                        // +0x410c
     std::vector<NrtRecord84> m_records4110;  // +0x4110
     NrtPod4128 m_pod4128;                 // +0x4128
-    NrtListNode m_list4130;               // +0x4130
-    NrtListNode m_list4140;               // +0x4140
+    NrtSeeded64 m_context4130;            // +0x4130, checked64-bit value
+    NrtListNode m_list4140;               // +0x4140; self-paired storage, role unreviewed
     void* m_unk4150;                      // +0x4150
     NrtSeededInt m_seed4158;              // +0x4158
     NrtModeSlot m_unk4160;                      // +0x4160

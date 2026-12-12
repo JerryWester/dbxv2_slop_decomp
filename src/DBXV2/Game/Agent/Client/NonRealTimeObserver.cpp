@@ -52,6 +52,7 @@ NonRealTimeObserver::NonRealTimeObserver(void* owner, void* context)
       m_seed4100(4),
       m_unk4108(0),
       m_unk410c(10),
+      m_context4130(0),
       m_unk4150(nullptr),
       m_seed4158(0),
       m_unk4160{0},
@@ -94,7 +95,7 @@ inline void NonRealTimeObserver::Finalize() {
         m_sub3780.Reset();
         m_sub37a0.Clear();
         m_unk4168 = 0;
-        m_list4130.Reset();
+        m_context4130.Set(0);
         m_unk4160.m_whole = 0;
         m_records4110.clear();
     }
@@ -182,6 +183,14 @@ void NonRealTimeObserver::RefreshCategory(int category, const std::vector<std::u
     case 1: ApplySlots(&m_slots17f8, ids); break;
     case 2: ApplySlots(&m_slots27b0, ids); break;
     }
+}
+
+std::uint64_t NonRealTimeObserver::ReadContextValue() const {
+    const NrtSeeded64& value = m_context4130;
+    if (value.m_value == value.m_check) {
+        return value.m_value ^ reinterpret_cast<std::uintptr_t>(&value);
+    }
+    std::abort();
 }
 
 void NonRealTimeObserver::FlushPending() {

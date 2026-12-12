@@ -32232,7 +32232,7 @@
 0x1406fdfdf 0x5 frag_1406fdfdf kind=frag
 0x1406fdfe4 0x6 frag_1406fdfe4 kind=frag
 0x1406fdff0 0xc6 XG::Game::Agent::Client::CommandParameter_CacheBestTeacher::CommandParameter_CacheBestTeacher_ctor_or_dtor_1 kind=func  # guess
-0x1406fe0c0 0x23 sub_1406fe0c0 kind=func
+0x1406fe0c0 0x23 ?ReadContextValue@NonRealTimeObserver@Client@Agent@Game@XG@@QEBA_KXZ kind=func
 0x1406fe0f0 0x35 sub_1406fe0f0 kind=func
 0x1406fe125 0x122 frag_1406fe125 kind=frag
 0x1406fe247 0xb frag_1406fe247 kind=frag
