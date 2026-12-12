@@ -1621,6 +1621,11 @@ complete = true
 functions = ["0x140646b90", "0x140646e90", "0x14064aba0"]
 
 [[unit]]
+name = "Game/Menu/ItemExplain"
+complete = false
+functions = ["0x14053b5d0", "0x14053b6b0", "0x14053b710", "0x14053b750", "0x14053b760", "0x14053b780", "0x14053b790"]
+
+[[unit]]
 name = "Game/Menu/ItemList"
 complete = false
 functions = ["0x140540d10", "0x140540fd0", "0x140541710", "0x1405422d0"]

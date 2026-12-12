@@ -7554,6 +7554,23 @@ discoveries = ["Claim #476 (4 compiles): 2/2 exact (731/731 bytes, 20/20 relocat
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/ItemExplain"
+band = 2
+reason = "#982: exploration, class expansion of the deleting-destructor-only group. 6/7 functions exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Menu::OggyBaseSe subclass per RTTI. Vtable dat_1410b7e80: own slots are [0] ??_G 0x14053b6b0 and [17] 0x14053b710 (added to symbols.txt, 0x31 bytes); slot 9 is the shared update body 0x14052f610 and slot 11 the shared draw forward 0x140196d00. The other members are called only by Menu::Shop code. 0x14053b830 onward is called by unrelated functions and was not claimed. Layout: flag +0x1f0, state +0x1f4, text wstring +0x1f8."
+scope_functions = ["0x14053b5d0", "0x14053b6b0", "0x14053b710", "0x14053b750", "0x14053b760", "0x14053b780", "0x14053b790"]
+class_recovery = "partial"
+recovery_notes = "6/7 listed functions exact; calls and data relocations of the exact ones checked one-to-one. Method, member and state names are inferred. The flag at +0x1f0 is only written here and its meaning is open. The allocation size was not checked at Menu::Shop."
+behavior = "Item description panel of the shop (ITEMLIST_EXPLAIN.iggy): loads the movie, tracks the flag and the state it reports through movie events 0 and 1, reports whether the state is in the first or second pair of values, sends 0 to UI slot 1 and keeps the text shown in UI slot 0."
+elapsed_hours = 0.1
+iterations = 1
+discoveries = ["SetText (0x14053b790, 0x9e vs 0x54 bytes) is the smallest known body with the inline basic_string::assign(ptr, count) expansion (#882, #952): one assignment and one call. It is a convenient probe for that investigation."]
+deferred_reason = "SetText differs only in the inline expansion of basic_string::assign(ptr, count), the limit already recorded for MenuTrainingHud (#882) and OptionForGallery (#952). Revisit it when that shared cause is found."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/ItemList"
 band = 3
 reason = "Issue #479: DBXV2 prospective exploration rank 1165 (band 3, effort 16.64, low confidence). Both listed destructor functions match 100% exact (2/2, 756/756 bytes, 34/34 relocations verified) on attempt 1."
