@@ -36,24 +36,57 @@ INCLUDES = re.compile(r'^\s*#\s*include\s*"([^"]+)"', re.MULTILINE)
 
 def class_scope(name):
     """Conservative MSVC class grouping; skip templates and free functions."""
-    if not name.startswith("?") or "@@" not in name:
+    if not name.startswith("?"):
         return None
-    head, signature = name.split("@@", 1)
-    if "?$" in head or not signature or not ("A" <= signature[0] <= "X"):
-        return None
-    parts = head.split("@")
-    member, scopes = parts[0], parts[1:]
+    identifiers = []
+    position = 1
+
+    def component():
+        nonlocal position
+        if position >= len(name):
+            return None
+        if name[position].isdigit():
+            index = ord(name[position]) - ord("0")
+            position += 1
+            return identifiers[index] if 0 <= index < len(identifiers) else None
+        end = name.find("@", position)
+        if end == -1:
+            return None
+        part = name[position:end]
+        if not re.fullmatch(r"[A-Za-z_]\w*", part):
+            return None
+        position = end + 1
+        # Name back-references share the first ten distinct identifiers,
+        # including an ordinary member name, but not operator encodings.
+        if part not in identifiers and len(identifiers) < 10:
+            identifiers.append(part)
+        return part
+
+    scopes = []
     for prefix in ("??_G", "??_E", "??0", "??1", "??4"):
-        if member.startswith(prefix):
-            scopes.insert(0, member[len(prefix):])
+        if name.startswith(prefix):
+            position = len(prefix)
+            first = component()
+            if first is None:
+                return None
+            scopes.append(first)
             break
     else:
-        if member.startswith("??"):
+        if name.startswith("??") or component() is None:
             return None
-    if not scopes or any(not re.fullmatch(r"[A-Za-z_]\w*", p) for p in scopes):
+    while position < len(name) and name[position] != "@":
+        part = component()
+        if part is None:
+            return None
+        scopes.append(part)
+    # A final back-reference ends with one @, unlike a literal's @@.
+    if position >= len(name):
+        return None
+    signature = name[position + 1:]
+    if not signature or not ("A" <= signature[0] <= "X"):
         return None
     # Named game classes in these DLLs live under XG. Do not group other SDKs.
-    if scopes[-1] != "XG" or len(scopes) < 2:
+    if not scopes or scopes[-1] != "XG" or len(scopes) < 2:
         return None
     return "XG/" + scopes[0] if len(scopes) == 2 else "/".join(reversed(scopes[:-1]))
 

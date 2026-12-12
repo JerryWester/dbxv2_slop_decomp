@@ -100,6 +100,60 @@ functions = ["0x2100"]
         self.assertEqual(ranking.class_scope("??_GAction@Drv@XG@@UEAAPEAXI@Z"), "Drv/Action")
         self.assertIsNone(ranking.class_scope("?Get@?$Generic@H@XG@@QEBAHXZ"))
 
+    def test_name_back_references_and_qualified_name_boundary(self):
+        cases = {
+            "??_GSprite@0Game@XG@@UEAAPEAXI@Z": "Game/Sprite/Sprite",
+            "?GetFrameFloat@Sprite@1Game@XG@@QEBAMXZ": "Game/Sprite/Sprite",
+            "??0Panel@0XG@@QEAA@XZ": "Panel/Panel",
+            "??1Panel@0XG@@UEAA@XZ": "Panel/Panel",
+            "??4Panel@0XG@@QEAAAEAV01@AEBV01@@Z": "Panel/Panel",
+            "?Get@A@B@2XG@@QEAAXXZ": "B/B/A",
+            "?Foo@Foo@0XG@@QEAAXXZ": "Foo/Foo",
+            "?XG@Class@0@QEAAXXZ": "XG/Class",
+            "?Get@A@1XG@@QEAAXAEAV?$vector@H@std@@@Z": "A/A",
+        }
+        for name, expected in cases.items():
+            with self.subTest(name=name):
+                self.assertEqual(ranking.class_scope(name), expected)
+        for name in [
+            "?Foo@Foo@1XG@@QEAAXXZ",  # repeated literal does not consume a slot
+            "?Get@A@9XG@@QEAAXXZ", "??0A@1XG@@QEAA@XZ",
+            "?Get@A@1XG@", "?Get@A@1XG@@", "?Get@A@1XG@@YAXXZ",
+            "?Get@?$A@H@1XG@@QEAAXXZ", "??$Get@H@A@1XG@@QEAAXXZ",
+            "?Get@A@?A0local@XG@@QEAAXXZ", "?Get@A@1Sdk@@QEAAXXZ",
+        ]:
+            with self.subTest(rejected=name):
+                self.assertIsNone(ranking.class_scope(name))
+
+    def test_name_back_reference_table_keeps_first_ten_distinct_names(self):
+        scopes = ["C" + str(i) for i in range(10)]
+        name = "?Get@" + "@".join(scopes) + "@9XG@@QEAAXXZ"
+        # Get occupies slot0; C0..C8 fill slots1..9. C9 is not registered.
+        self.assertEqual(ranking.class_scope(name), "/".join(reversed(scopes + ["C8"])))
+        self.assertIsNone(ranking.class_scope("?Get@A@9XG@@QEAAXXZ"))
+
+    def test_back_reference_groups_keep_ownership_and_claim_locks(self):
+        symbols = self.root / "config/fixture/symbols.txt"
+        symbols.write_text(symbols.read_text() +
+                          "0x1170 0x1 ??0Panel@0XG@@QEAA@XZ kind=leaf\n"
+                          "0x1180 0x1 ?Get@Panel@1XG@@QEBAHXZ kind=leaf\n")
+        row = next(r for r in self.rows() if r["name"] == "Panel/Panel")
+        self.assertEqual(row["functions"], ["0x1170", "0x1180"])
+        self.assertEqual(row["queue"], "exploration")
+        manifest = self.root / "config/fixture/units.toml"
+        manifest.write_text(manifest.read_text() +
+                            '[[unit]]\nname = "PanelOwner"\nfunctions = ["0x1170"]\n')
+        extension = next(r for r in self.rows() if r["kind"] == "extension"
+                         and r["name"] == "PanelOwner")
+        self.assertEqual(extension["claim_functions"], ["0x1170", "0x1180"])
+        claim = dict(number=9, module="fixture", unit="different name",
+                     functions={"0x1170"}, state="open")
+        self.assertFalse(any(r["name"] == "PanelOwner"
+                             for r in ranking.rank_units(["fixture"], [claim])))
+        claim["state"] = "closed"
+        rows = ranking.analyze_modules(["fixture"], [claim], untouched=True)["candidates"]
+        self.assertFalse(any(r["name"] == "PanelOwner" for r in rows))
+
     def test_private_and_protected_static_helpers_are_grouped(self):
         self.assertEqual(ranking.class_scope("?build@ResourceDataFormat@GE@XG@@CAHXZ"),
                          "GE/ResourceDataFormat")
