@@ -6,6 +6,8 @@ namespace Game {
 namespace Battle {
 
 struct GbbMsCommandArgs;
+struct GbbMsDamageHit;
+struct GbbMsDamageSource;
 
 // Declaration view of the Gbb mission base class (RTTI GBBMissionCommon,
 // derived by GBBMissionObjectBreak and GBBMissionPointRally), as seen by the
@@ -28,6 +30,9 @@ public:
     virtual void vf13();
     // Runs a network command (NeGbbMsCommonCommand).
     virtual void vf14(int session, unsigned char command, const GbbMsCommandArgs* args);
+    // Takes a network hit (NeGbbMsCommonDamage).
+    virtual void vf15(int session, unsigned char command, const GbbMsDamageSource* source,
+                      const GbbMsDamageHit* hit);
 
     void ReceiveSyncReply(short session);  // sub_1401a3dc0
 

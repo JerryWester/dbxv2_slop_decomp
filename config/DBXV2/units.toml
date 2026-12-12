@@ -820,6 +820,16 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/NeGbbMsCommonDamage"
+complete = false
+functions = [
+  "0x140217fa0", "0x140218020", "0x140218060", "0x1402180d0",
+  "0x1402181b0", "0x140218380", "0x140218390", "0x1402184f0",
+  "0x1402186f0", "0x140218820", "0x140218850", "0x140218860",
+  "0x1402188b0",
+]
+
+[[unit]]
 name = "Game/Battle/NeGbbMsCommonSyncReply"
 complete = false
 functions = [
