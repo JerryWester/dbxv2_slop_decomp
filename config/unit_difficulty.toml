@@ -6978,6 +6978,22 @@ discoveries = ["Claim #688: vf09 calls Menu::OggyBase::vf07 non-virtually. The b
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/DArtBookMainUI"
+band = 2
+reason = "#958: exploration rank 393, band 2; class expansion of the deleting-destructor-only group. 10/10 functions exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Menu::OggyBaseSe subclass. Vtable dat_1410a7198: own slots are [0] ??_G 0x1404c3a70, [9] 0x1404c3b90, [13] 0x1404c3ac0 and [17] 0x1404c3af0. Slot 11 is a folded body owned elsewhere. Address order puts 0x1404c3ac0 in this class; PopupPhotoUI and TtlMenuFigureSelect use the folded copy. The run ends at 0x1404c3c82. The functions 0x1404c3c90..0x1404c4c60, also listed in the claim, are called only from the DArtBookSearchData code (0x1404c4110..0x1404c9290) and were dropped. Layout: selected button +0x1f0; +0x1f4..+0x1ff unknown."
+scope_functions = ["0x1404c39a0", "0x1404c3a70", "0x1404c3ac0", "0x1404c3af0", "0x1404c3b10", "0x1404c3b20", "0x1404c3b30", "0x1404c3b40", "0x1404c3b80", "0x1404c3b90"]
+class_recovery = "partial"
+recovery_notes = "10/10 listed functions exact, relocations and callees checked one-to-one. Method names are descriptive guesses; the meaning of UI slots 3 to 6, of the 0x14066d830 flag masks and of 0x14066d850 is not established. GetSelected, SetValue66D850 and SetSlot3 are folded bodies with callers in unrelated classes, so their place in this class rests on address order and on the calls from the DArtBookMenu code."
+behavior = "Top screen of the digital art book: loads ARTBOOK_TOP, labels the illustration and movie buttons from the message file, restores the selected button, and records the button the movie reports."
+elapsed_hours = 0.1
+iterations = 1
+discoveries = ["Slot 17 (0x1404c3af0) had no symbols.txt entry.", "The class declaration moved from DArtBookMenu.h to its own header; DArtBookMenu.h includes it."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/DArtIllustViewer"
 band = 3
 reason = "#471 untouched prospective exploration1165/band3/effort14.96/low. Eight-function1982-byte read-only scope confirms shared secondary-base construction/ABI and embedded-controller prerequisites; no original function implemented or matching compile attempted."

@@ -1358,6 +1358,11 @@ complete = false
 functions = ["0x14088e2e0", "0x14088e7b0", "0x14088e950", "0x14088e990", "0x14088ec90", "0x14088eec0"]
 
 [[unit]]
+name = "Game/Menu/DArtBookMainUI"
+complete = true
+functions = ["0x1404c39a0", "0x1404c3a70", "0x1404c3ac0", "0x1404c3af0", "0x1404c3b10", "0x1404c3b20", "0x1404c3b30", "0x1404c3b40", "0x1404c3b80", "0x1404c3b90"]
+
+[[unit]]
 name = "Game/Menu/DArtBookMenu"
 complete = true
 functions = ["0x1404eac20", "0x1404eae50", "0x1404eb060", "0x1404eb010", "0x1404eb004", "0x1404eb190", "0x1404eb230", "0x1404ec430"]
