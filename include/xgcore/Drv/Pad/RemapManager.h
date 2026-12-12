@@ -19,7 +19,7 @@ struct Remap {
 
     Axis axes[6];
     unsigned char buttons[32];
-    int flags;
+    bool is_default;  // GUESS: ApplyRemap sets it on the fallback it registers
 };
 
 class XGCORE_API RemapManager : public XG::Singleton<RemapManager> {

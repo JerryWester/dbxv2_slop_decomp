@@ -12,6 +12,10 @@ enum DeviceStatus { };
 enum ModuleType { MODULE_PAD, MODULE_KEYBD, MODULE_MOUSE, MODULE_TOUCH, MODULE_COUNT };
 enum ModuleStatus { };
 
+class IActionMap;
+class Gesture;
+struct GestureCreationDesc;
+
 // Common part of the input modules (pad, keyboard, mouse, touch). GUESS:
 // names of the unused slots.
 class ModuleInterface {
@@ -51,6 +55,9 @@ public:
     virtual unsigned int GetScanFromVirtual(unsigned int vk) = 0;         // [22]
     virtual unsigned int GetVirtualFromScan(unsigned int scan) = 0;       // [23]
 };
+
+// GUESS: the name. Allocates the 0xf30-byte concrete module; retail inlines it.
+ModuleBase* CreateModule();
 
 XGCORE_API int GetEventNum(unsigned int device);
 XGCORE_API const Event& GetEvent(unsigned int device, int index);
@@ -114,6 +121,9 @@ public:
     virtual DeviceStatus GetStatus(unsigned int device) = 0;  // [15]
 };
 
+// GUESS: the name. Allocates the 0x2e0-byte concrete module; retail inlines it.
+ModuleBase* CreateModule();
+
 XGCORE_API void SetCursorMode(unsigned int device, CursorMode mode);
 XGCORE_API CursorMode GetCursorMode(unsigned int device);
 XGCORE_API void SetCursorTimeout(unsigned int device, float timeout);
@@ -129,6 +139,7 @@ namespace Pad {
 struct Capabilities;
 struct Input;
 struct Vibration;
+struct Remap;
 
 class ModuleBase : public ModuleInterface {
 public:
@@ -143,7 +154,14 @@ public:
     virtual int IsEnableVibration(unsigned int device) = 0;             // [15]
     virtual void EnableVibration(unsigned int device, int enable) = 0;  // [16]
     virtual void SetVibration(unsigned int device, const Vibration& vibration) = 0;  // [17]
+    virtual void vf18() = 0;
+    virtual void vf19() = 0;
+    virtual const char* GetDeviceName(unsigned int device) = 0;         // [20]
+    virtual void vf21() = 0;
+    virtual void SetRemap(unsigned int device, const Remap* remap) = 0;  // [22]
 };
+
+ModuleBase* CreateModule();
 
 XGCORE_API int GetConnectedDeviceCount();
 XGCORE_API int GetMaxDeviceCount();
@@ -155,6 +173,13 @@ XGCORE_API const Vibration& GetVibration(unsigned int device);
 XGCORE_API int IsEnableVibration(unsigned int device);
 XGCORE_API void EnableVibration(unsigned int device, int enable);
 XGCORE_API void SetVibration(unsigned int device, const Vibration& vibration);
+XGCORE_API void RegisterRemap(const char* name, const Remap& remap);
+XGCORE_API void ApplyRemap();
+// Copies the registered (or default) remap of a device; both return nonzero
+// when there is none, GetRemap after filling in a built-in fallback.
+XGCORE_API ErrorCode GetRemap(const char* name, Remap& remap);
+XGCORE_API ErrorCode GetDefaultRemap(const char* name, Remap& remap);
+XGCORE_API const Remap* GetRemap(const std::string& name);
 }  // namespace Pad
 
 namespace Touch {
@@ -173,6 +198,42 @@ XGCORE_API int GetMotionNum(unsigned int device);
 XGCORE_API const Motion& GetMotion(unsigned int device, int index);
 }  // namespace Touch
 
+// Owner of the active modules and the action maps. GUESS: all names. Its
+// module table is what Drv.cpp reads as g_modules, so there is one global
+// instance; LTCG dropped the unused `this` at every call to it.
+class ModuleManager {
+public:
+    ErrorCode Initialize(int flags);
+    void Finalize();
+    ErrorCode Sync();
+    ErrorCode StartModule(ModuleInterface* module, int param);
+    void StopModule(ModuleType type);
+    IActionMap& CreateActionMap(const char* name);
+    void DeleteActionMap(const char* name);
+    IActionMap& GetActionMap(const char* name);
+    void CollectActionMap(std::vector<IActionMap*>& out);
+};
+
+class GestureManager {
+public:
+    Gesture* Create(const GestureCreationDesc& desc);
+    void Release(Gesture* gesture);
+};
+
+XGCORE_API ErrorCode Initialize(int flags);
+XGCORE_API void Finalize();
+XGCORE_API ErrorCode Sync();
+// GUESS: the parameter goes to the new module's Initialize, meaning unknown.
+XGCORE_API ErrorCode StartPadModule(int param);
+XGCORE_API ErrorCode StartKeybdModule(int param);
+XGCORE_API ErrorCode StartMouseModule(int param);
+XGCORE_API void StopModule(ModuleType type);
+XGCORE_API IActionMap& CreateActionMap(const char* name);
+XGCORE_API void DeleteActionMap(const char* name);
+XGCORE_API IActionMap& GetActionMap(const char* name);
+XGCORE_API void CollectActionMap(std::vector<IActionMap*>& out);
+XGCORE_API Gesture* CreateGesture(const GestureCreationDesc& desc);
+XGCORE_API void ReleaseGesture(Gesture* gesture);
 XGCORE_API Pad::ModuleBase& GetPad();
 XGCORE_API Keybd::ModuleBase& GetKeybd();
 XGCORE_API Mouse::ModuleBase& GetMouse();
