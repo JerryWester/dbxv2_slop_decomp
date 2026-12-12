@@ -11,6 +11,23 @@ public:
     Handle(int cue_id, int category, int keep_playing, void* player, void* owner);
     virtual ~Handle();
 
+    // Method names are inferred from field access and player calls.
+    void DetachOwner();  // 0x1403611c0
+    void BeginFadeIn(int duration);  // 0x1403611d0
+    void BeginFadeOut(int duration);  // 0x140361200
+    int QueryOwner(void* output);  // 0x140361220
+    int GetOwnerStatus();  // 0x140361240
+    void* GetPlayer();  // 0x140361260
+    int GetPlayerValue();  // 0x140361270
+    int GetPlaybackValue();  // 0x140361290
+    int GetStatus();  // 0x1403612a0
+    int IsStopped();  // 0x1403612c0
+    int GetPlayerParameter();  // 0x1403612f0
+    int IsStatusTwo();  // 0x140361300
+    int IsPastStatusOne();  // 0x140361330
+    void SetPaused(int paused, int fade_ms);  // 0x140361360
+    void SetMuted(int muted);  // 0x140361aa0
+
 private:
     bool IsPlaying() const;
     void StopWithRelease(int release_ms);
@@ -21,7 +38,7 @@ private:
     int m_unk10;                   // +0x10
     void* m_player;                // +0x18 (CriAtomExPlayerHn)
     void* m_owner;                 // +0x20
-    long long m_unk28;             // +0x28
+    struct PlaybackIds { int low; int id; } m_playback;             // +0x28
     float m_volume;                // +0x30
     float m_mute_scale;            // +0x34
     int m_release_time;            // +0x38
@@ -32,7 +49,7 @@ private:
     int m_unk4c;                   // +0x4c
     float m_fade_scale;            // +0x50
     int m_unk54;                   // +0x54
-    int m_unk58;                   // +0x58
+    float m_unk58;                   // +0x58
     void* m_3d_source;             // +0x60 (CriAtomEx3dSourceHn)
     void* m_3d_listener;           // +0x68 (CriAtomEx3dListenerHn)
     int m_unk70;                   // +0x70

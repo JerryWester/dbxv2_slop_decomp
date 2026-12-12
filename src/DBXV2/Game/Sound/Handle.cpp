@@ -17,6 +17,11 @@ extern SoundSys81F0* g_sound_sys_81f0;  // dat_1415681f0
 
 extern "C" {
 int sub_14099587c(void* player);
+int sub_140992bb4(void* owner, void* output);
+int sub_140992d8c(void* owner);
+int sub_14099578c(void* player);
+int sub_1409942c8(int playback);
+int sub_14099a2b8(void* player);
 int sub_140995900(void* player);
 void sub_140995c94(void* player, int flag);
 void sub_140995ff4(void* player, void* listener);
@@ -34,7 +39,7 @@ void sub_14099baa4(void* source);
 // The retail UCOMISS branch treats an unordered volume as equal to -1.0f
 // (no parity check), as in the other DBXV2 float_control(precise, off) units.
 #pragma float_control(precise, off, push)
-inline void Handle::SetVolume(float volume) {
+__forceinline void Handle::SetVolume(float volume) {
     if (m_player != nullptr) {
         float category = g_sound_sys_81f0->GetCategoryVolume(m_category);
         if (volume != -1.0f) {
@@ -51,7 +56,7 @@ Handle::Handle(int cue_id, int category, int keep_playing, void* player, void* o
       m_unk10(0),
       m_player(player),
       m_owner(owner),
-      m_unk28(-1),
+      m_playback{-1, -1},
       m_volume(1.0f),
       m_mute_scale(1.0f),
       m_release_time(500),
@@ -136,6 +141,79 @@ Handle::~Handle() {
         }
     }
 }
+
+void Handle::DetachOwner() { m_owner = nullptr; }
+void Handle::BeginFadeIn(int duration) {
+    m_unk44 = 1;
+    m_unk4c = 1;
+    m_unk54 = 0;
+    m_unk58 = static_cast<float>(duration);
+}
+void Handle::BeginFadeOut(int duration) {
+    m_unk44 = 1;
+    m_unk4c = 0;
+    m_unk54 = 0;
+    m_unk58 = static_cast<float>(duration);
+}
+int Handle::QueryOwner(void* output) {
+    if (m_owner != nullptr && output != nullptr) return sub_140992bb4(m_owner, output);
+    return -1;
+}
+int Handle::GetOwnerStatus() {
+    if (m_owner != nullptr) return sub_140992d8c(m_owner);
+    return -1;
+}
+void* Handle::GetPlayer() { return m_player; }
+int Handle::GetPlayerValue() {
+    if (m_player == nullptr) return 0;
+    return sub_14099578c(m_player);
+}
+int Handle::GetPlaybackValue() {
+    int playback = m_playback.id;
+    if (playback < 0) return 0;
+    return sub_1409942c8(playback);
+}
+int Handle::GetStatus() {
+    if (m_player == nullptr) return 0;
+    return sub_14099587c(m_player);
+}
+int Handle::IsStopped() { return !IsPlaying(); }
+int Handle::GetPlayerParameter() { return sub_14099a2b8(m_player); }
+int Handle::IsStatusTwo() {
+    return m_player != nullptr && sub_14099587c(m_player) == 2;
+}
+int Handle::IsPastStatusOne() {
+    return m_player != nullptr && sub_14099587c(m_player) != 1;
+}
+void Handle::SetPaused(int paused, int fade_ms) {
+    if (m_player != nullptr) {
+        if (fade_ms == 0) {
+            if (paused == 0) sub_140361620(this);
+            sub_140995c94(m_player, paused);
+        } else {
+            float duration = static_cast<float>(fade_ms);
+            if (paused != 0) {
+                m_unk48 = 1;
+                m_unk4c = 0;
+            } else {
+                sub_140995c94(m_player, 0);
+                m_unk4c = 1;
+            }
+            m_unk58 = duration;
+            m_unk54 = 0;
+            m_unk44 = 1;
+        }
+    }
+}
+#pragma float_control(precise, off, push)
+void Handle::SetMuted(int muted) {
+    if (m_category == 0) {
+        if (muted) m_mute_scale = 0.0f;
+        else m_mute_scale = 1.0f;
+        SetVolume(m_volume);
+    }
+}
+#pragma float_control(pop)
 
 }  // namespace Sound
 }  // namespace Game
