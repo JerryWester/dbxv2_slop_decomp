@@ -1,20 +1,26 @@
 #pragma once
 #include "XG/Api.h"
+#include <windows.h>
 
 namespace XG {
 namespace Eva {
 
-// Partial handle-wrapper ABI; complete size and copy policy remain unreviewed.
+// Eight-byte handle wrapper; thread allocation confirms its extent.
+// Copy/assignment ownership and concurrency semantics remain unreviewed.
 class XGCORE_API EmSyncPoint {
 public:
     EmSyncPoint();
-    void Wait();
+    void Wait() {
+        if (WaitForSingleObject(m_handle, INFINITE) == WAIT_OBJECT_0) {
+            ResetEvent(m_handle);
+        }
+    }
     void Wait(unsigned int milliseconds);
 
-    // Declaration-only exports folded with wrappers in other TUs.
-    ~EmSyncPoint();  // Semaphore destructor: CloseHandle.
-    void Notify();  // Event::Signal: SetEvent.
-    void NotifyAll();  // ManualEvent::Pulse: PulseEvent.
+    // Folded export aliases; visible definitions match the thread consumers.
+    ~EmSyncPoint() { CloseHandle(m_handle); }
+    void Notify() { SetEvent(m_handle); }
+    void NotifyAll() { PulseEvent(m_handle); }
 
 private:
     void* m_handle;  // 0x00
