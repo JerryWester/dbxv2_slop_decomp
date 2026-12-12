@@ -774,6 +774,23 @@ discoveries = ["#867 joint event/packet claim wall time and one compile/compare 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/CPacketGbbAreaChangeResponse"
+band = 2
+reason = "#895: split the actual packet class from NeGbbAreaChangeResponse, using the reviewed #848/#867 per-unit /Ob2 lifetime boundary. Four listed functions match (255 bytes); only the 70-byte deleting wrapper is newly exact."
+scope_reviewed = true
+layout_known = true
+scope_notes = "CPacketGbbAreaChangeResponse : NetPacketBase, no additional fields (0x18-byte allocation). Native RTTI confirms this class; six-slot vtable dat_140f8e828. Four owned functions: payload constructor 0x140214170 (0x0c-byte type 0x73 payload), ordinary destructor 0x1402141a0, deleting wrapper 0x1402141b0, Create 0x140214200. Header declarations and method bodies are unchanged apart from moving to the actual class TU. Event Request stays at /Ob1 and calls the packet lifetime functions externally."
+scope_functions = ["0x140214170", "0x1402141a0", "0x1402141b0", "0x140214200"]
+class_recovery = "partial"
+recovery_notes = "4/4 exact (255 bytes). Source vtable inventory identical to old combined TU and native six slots reviewed. Weak vector deleting alias resolves to scalar wrapper, mode 1. Constructor/base destructor/vtable/import relocation identities checked. Native unwind header/codes, FuncInfo fields, IP states and cleanup action imports agree. Create cleanup bytes and relocation identities equal both baseline and native cleanup. Inherited/folded virtual methods remain external; semantic field names remain guesses."
+behavior = "Packet type 0x73 carries the requesting player and host approval result. Constructor forwards the 0x0c-byte payload; factory accepts a supplied payload/size; lifetime restores the packet vtable, calls NetPacketBase teardown and conditionally frees the packet."
+elapsed_hours = 0.0484
+iterations = 1
+discoveries = ["Claim #895: event+packet jointly verified in 0.0484 hours claim-to-verification wall time, one compile/compare iteration (not additive across the two annotations). Prior #798 measured 0.1 hours/1 iteration. All 5,513 prior matching instruction bodies/full relocation identities preserved; 434 other objects byte-identical. Only the packet wrapper contributes a new match (70 bytes); the other three moved packet bodies were already exact. Native packet RTTI, six vtable slots, vector-to-scalar weak alias, call/data targets, unwind header/codes, FuncInfo scalar fields, IP states, termination import and Create cleanup were verified. No shared header changes."]
+
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/CharacterFileTable"
 band = 3
 reason = "Issue #202: ready queue rank 1, effort 7.13, medium confidence. A standard extern-template declaration models the target's out-of-line vector destructor call and exactly recovers the 201-byte table destructor with v141; ResetCharacterFile remains unmatched."
@@ -5008,18 +5025,17 @@ discoveries = ["Claim #795: the payload preset is memset(this) + type + session 
 module = "DBXV2"
 name = "Game/Battle/NeGbbAreaChangeResponse"
 band = 2
-reason = "Issue #798: class expansion of the generated deleting-destructor-only groups NeGbbAreaChangeResponse / Singleton<NeGbbAreaChangeResponse> / CPacketGbbAreaChangeResponse (DBXV2 non-generated prospective/extension queues exhausted; counterpart of NeGbbAreaChangeApproval #795). 9/10 exact with MSVC v141."
+reason = "#895: ready queue rank 3 (band 2, effort 2.95, high confidence). Real packet TU split with per-unit /Ob2 applies #848/#867 evidence: event 6/6 exact (508 bytes), packet 4/4 exact (255 bytes), adding the 70-byte packet deleting wrapper. Prior #798 recovered 9/10 combined functions."
 scope_reviewed = true
 layout_known = true
-scope_notes = "Vtable dat_140f8e750 (14 slots): NeGbbAreaChangeResponse : INetworkBroadcast : INetworkEvent plus Singleton<NeGbbAreaChangeResponse> at +0x40 (dat_140f8e7c8 in the constructor, dat_140f8e740 in the destructors; instance dat_1415819a0). Own slots: ??_G 0x140213fd0, vf06 0x140214050 (with its chained shrink-wrap fragments 0x14021407a and 0x1402140be), GetPacketType 0x140214040 (returns 0x73; missing from symbols.txt, added). No members beyond the 0x48-byte bases. Members 0x140213f10..0x140214282: constructor, Singleton ??_G 0x140213f90, ??_G, GetPacketType, vf06, Request 0x1402140d0, and CPacketGbbAreaChangeResponse : NetPacketBase (vtable dat_140f8e828): payload constructor 0x140214170 (size 0x0c), destructor 0x1402141a0, ??_G 0x1402141b0 and Create 0x140214200. Payload: NetPacketHead (type 0x73) + player and approved shorts. 0x140214290 starts NeGbbBattleStats."
-scope_functions = ["0x140213f10", "0x140213f90", "0x140213fd0", "0x140214040", "0x140214050", "0x1402140d0", "0x140214170", "0x1402141a0", "0x1402141b0", "0x140214200"]
+scope_notes = "#798 reviewed the event and packet ownership. This event TU now owns six functions: constructor, Singleton deleting wrapper, event deleting wrapper, GetPacketType, vf06 and Request. Event vtable dat_140f8e750 has 14 slots; Singleton base +0x40 uses dat_140f8e7c8 in construction/dat_140f8e740 in destruction, instance dat_1415819a0. No fields beyond 0x48-byte bases. Packet lifetime/factory bodies now belong to CPacketGbbAreaChangeResponse."
+scope_functions = ["0x140213f10", "0x140213f90", "0x140213fd0", "0x140214040", "0x140214050", "0x1402140d0"]
 class_recovery = "partial"
-recovery_notes = "9/10 listed functions exact (693/763 bytes). Relocations checked one-to-one: INetworkEvent constructor sub_1401fd170, empty vf01 0x14001f580, the vtables in scope_notes, instance dat_1415819a0, Monitor/HeapFree/operator new imports, SetReceivedSequence sub_1401fd1d0, NextSequence sub_1401fd1e0, the battle system dat_1415681c0 (sub_140155f70, handler +0xd5e0 with sub_1401a35b0), the network manager dat_14157f0b0 (+0x50 session, SendTo sub_1401fdf00 with flag 1) and NetPacketBase sub_1401ff500/sub_1401ff520. Partial: ??_GCPacketGbbAreaChangeResponse. Battle-system types are GUESS-named declaration views, now shared with NeGbbAreaChangeApproval through this header."
+recovery_notes = "6/6 exact (508 bytes), preserving prior #798 relocation identities. All seven source code/cleanup/exception-metadata items associated with Request are identical to the combined-TU baseline. Request retains its external packet constructor/destructor boundaries. Battle-system types remain GUESS-named views; inherited/folded virtuals and full API recovery remain partial."
 behavior = "Answer to a Gbb area-change approval request. Request(player, result) sends a zeroed type 0x73 payload with session byte, next sequence, the player and an approved flag (result == 1) to that player's slot (SendTo(packet, player, 1)). On receive (vf06), in the Gbb mode, it records the flag for the player in the battle system handler's +0x1c98 table (+0xd5e0, sub_1401a35b0: 2 approved, 3 refused)."
-elapsed_hours = 0.1
+elapsed_hours = 0.0484
 iterations = 1
-discoveries = ["Claim #798: exact on the first compile with the payload-constructor form found in NeGbbStats #780 and NeGbbAreaChangeApproval #795; the Approval unit now calls this class instead of a placeholder view."]
-deferred_reason = "??_GCPacketGbbAreaChangeResponse (30%): retail inlines the packet destructor while Request calls the out-of-line copy (trade-off of #754); the out-of-line form is kept because Request is exact with it."
+discoveries = ["Claim #798: exact on the first compile with the payload-constructor form found in NeGbbStats #780 and NeGbbAreaChangeApproval #795; the Approval unit now calls this class instead of a placeholder view.", "Claim #895: event+packet jointly verified in 0.0484 hours claim-to-verification wall time, one compile/compare iteration (not additive across the two annotations). Prior #798 measured 0.1 hours/1 iteration. All 5,513 prior matching instruction bodies/full relocation identities preserved; 434 other objects byte-identical. Only the packet wrapper contributes a new match (70 bytes); the other three moved packet bodies were already exact. Native packet RTTI, six vtable slots, vector-to-scalar weak alias, call/data targets, unwind header/codes, FuncInfo scalar fields, IP states, termination import and Create cleanup were verified. No shared header changes."]
 
 [[unit]]
 module = "DBXV2"

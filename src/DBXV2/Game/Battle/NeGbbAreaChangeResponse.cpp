@@ -39,22 +39,6 @@ void NeGbbAreaChangeResponse::Request(int player, int result) {
     g_14157f0b0->SendTo(&packet, player, 1);
 }
 
-CPacketGbbAreaChangeResponse::CPacketGbbAreaChangeResponse(const GbbAreaChangeResponseData* data)
-    : NetPacketBase(data, sizeof(GbbAreaChangeResponseData)) {
-}
-
-// Out of line: Request calls 0x1402141a0. PARTIAL: the retail deleting
-// destructor 0x1402141b0 inlines it (see CPacketAreaLock).
-CPacketGbbAreaChangeResponse::~CPacketGbbAreaChangeResponse() {
-}
-
-CPacketGbbAreaChangeResponse* CPacketGbbAreaChangeResponse::Create(const void* data, int size) {
-    if (data == nullptr) {
-        return nullptr;
-    }
-    return XG_NEW CPacketGbbAreaChangeResponse(data, size);
-}
-
 }  // namespace Battle
 }  // namespace Game
 }  // namespace XG
