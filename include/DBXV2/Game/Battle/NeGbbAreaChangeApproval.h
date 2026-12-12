@@ -31,7 +31,7 @@ public:
     CPacketGbbAreaChangeApproval(const void* data, int size) : NetPacketBase(data, size) {}
     explicit CPacketGbbAreaChangeApproval(const GbbAreaChangeApprovalData* data);
     ~CPacketGbbAreaChangeApproval() override;
-    int vf01() override;  // ICF shared_vfunc_14020EF10 (Gbb packets)
+    // Slot 1 inherits NetPacketBase::vf01 (native vtable +8: 0x1401ff590).
     static CPacketGbbAreaChangeApproval* Create(const void* data, int size);
 };
 
