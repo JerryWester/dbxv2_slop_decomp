@@ -14,6 +14,14 @@ typedef void (*ThreadCallback)(ThreadEventType type, unsigned int index);
 class XGCORE_API ISection {
 public:
     virtual ~ISection();
+#ifndef XGCORE_EXPORTS
+    virtual void Execute() = 0;  // [1] +0x08
+    virtual void vf02() = 0;     // [2] +0x10
+    virtual void vf03() = 0;     // [3] +0x18
+    virtual void vf04() = 0;     // [4] +0x20
+    virtual void Pause() = 0;    // [5] +0x28
+    virtual void Resume() = 0;   // [6] +0x30
+#endif
 };
 
 // A named group of jobs. Deleting one only marks it; Scheduler::CleanupSection frees it.

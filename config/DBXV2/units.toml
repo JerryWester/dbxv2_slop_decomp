@@ -26,6 +26,22 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Common/JobManager"
+complete = true
+functions = [
+  "0x1402c8900", "0x1402c8a50", "0x1402c8a90", "0x1402c8af0",
+  "0x1402c8b50", "0x1402c8bb0", "0x1402c8c40", "0x1402c8c50",
+  "0x1402c8cb0", "0x1402c8d60",
+]
+
+[[unit]]
+name = "Game/Common/MaterialModifier"
+functions = [
+  "0x1402c8d80", "0x1402c8da0", "0x1402c8e20", "0x1402c8e30",
+  "0x1402c8e70", "0x1402c8f20", "0x1402c9120",
+]
+
+[[unit]]
 name = "Game/Common/TextureResource"
 functions = [
   "0x1402cf790", "0x1402cf7f0", "0x1402cf9c0", "0x1402cfbc0", "0x1402cfcd0",

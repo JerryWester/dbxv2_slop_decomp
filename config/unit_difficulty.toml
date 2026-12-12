@@ -2296,6 +2296,39 @@ discoveries = ["Using unsigned int i (instead of signed int i) in the 2-element 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Common/JobManager"
+band = 1
+reason = "Claim #839: recovered full XG::Game::Common::JobManager TU (0x1402c8900..0x1402c8d70, 10 functions, zero gaps). All 10/10 match 100.00% exact (19/19 relocations audited 1-to-1) on attempt 2."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x1402c8900", "0x1402c8a50", "0x1402c8a90", "0x1402c8af0", "0x1402c8b50", "0x1402c8bb0", "0x1402c8c40", "0x1402c8c50", "0x1402c8cb0", "0x1402c8d60"]
+scope_notes = "All 10 functions from 0x1402c8900 to 0x1402c8d70 (zero gaps): JobManager ctor, ??_G<Singleton>, ??_GJobManager, ExecuteDraw, ExecuteUpdate, Finalize, GetSection, Initialize, Pause (formerly mis-guessed as MaterialModifier_ctor_or_dtor_1), SetCallback. Full 0x1a0-byte layout (Singleton + 25 ISection* + 2 ints + 25 IJobSectionCallback*)."
+class_recovery = "reviewed"
+recovery_notes = "10/10 exact (19/19 relocations audited 1-to-1, including all 25 section names table, pausable flags table, Singleton static pointer/vtables, and xgcore Job::CreateSection/DeleteSection imports)."
+behavior = "Manages the 25 named XG::Job::ISection pipelines (21 update + 4 render) and optional post-section callbacks, handling creation/deletion, update/draw execution, and selective pause/resume."
+elapsed_hours = 0.08
+iterations = 2
+discoveries = ["Caching Job::ISection* section = m_sections[i] in a local variable in Pause() keeps the pointer in rdi across dat_1415681c0->IsSpecialPauseMode(), matching Pause 100.00% exact (0xa5 bytes).", "Added virtual Execute/Pause/Resume slots to XG::Job::ISection under #ifndef XGCORE_EXPORTS in include/xgcore/Job/Scheduler.h with zero xgcore regressions.", "0x1402c8cb0 and 0x1402c8d60 belong to JobManager rather than MaterialModifier."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Common/MaterialModifier"
+band = 2
+reason = "Claim #840: recovered full XG::Game::Common::MaterialModifier + TechniqueTable TU (0x1402c8d80..0x1402c920a, 7 functions, zero gaps). 6/7 match 100.00% exact (17/17 relocations audited 1-to-1); BuildTechniqueList (0x1f4 vs 0x1f6) differs by a single 2-byte <xhash> bucket-mask regalloc."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x1402c8d80", "0x1402c8da0", "0x1402c8e20", "0x1402c8e30", "0x1402c8e70", "0x1402c8f20", "0x1402c9120"]
+scope_notes = "All 7 functions from 0x1402c8d80 to 0x1402c920a (zero gaps): MaterialModifier ctor/dtor/??_G/BuildTechniqueList/Modify and nested TechniqueTable ctor/Add (wrapping std::unordered_map<int, int>)."
+class_recovery = "reviewed"
+recovery_notes = "6/7 exact (17/17 relocations audited 1-to-1, including EmMaterialContainer::GetSize/GetMaterial/EditTechnique, EmMaterial::GetTechIndex/CopyMaterial, and std::unordered_map<int, int> helpers)."
+behavior = "Remaps shader technique indices across an XG::Eva::EmMaterialContainer using a TechniqueTable (unordered_map<int, int>) and copies original material parameters onto the edited materials."
+elapsed_hours = 0.08
+iterations = 3
+deferred_reason = "BuildTechniqueList (0x1f4 vs 0x1f6) is instruction-for-instruction equivalent except one 2-byte regalloc inside inlined std::unordered_map<int, int>::find (and rdx,[r15+0x30] vs mov rcx,[r15+0x30]; and rcx,rdx)."
+discoveries = ["TechniqueTable::Add returns int (not bool), matching the xor eax,eax / cmp / setne al sequence 100.00% exact.", "BuildTechniqueList clears out via out.swap(old_list) (destroying old_list at function exit) and maps each material's tech index via TechniqueTable."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Common/TextureResource"
 band = 2
 reason = "Claim #818 (triggered by Game/Vfx/ObjectContainer ObjectResource): recovered full XG::Game::Common::TextureResource TU (0x1402cf790..0x1402d02e5, 13 functions, zero gaps). 10/13 match 100.00% exact (34/34 relocations audited 1-to-1: ctor, Release, and all 8 std::unordered_map<std::string, TextureCacheEntry> COMDATs). Remaining 3 (~TextureResource 0x30 vs 0x32, Update 0x1b1 vs 0x1b2, Request 0x167 vs 0x79) differ solely due to MSVC 15.9 <xstring> _Tidy_deallocate EH nop and /Ob1 non-inlining of std::string::assign."
