@@ -72,6 +72,10 @@ false `noexcept`, or replacement STL internals.
   constructors. Value-init (`m_arr()`) calls `memset`. Dword loops are merged
   into qword stores, so 42 ints give 2 iterations plus 5 qwords. Seen in `Main`
   (20 pointers at +0xe0) and `QuestStats` (14 three-int slots at +0x9c).
+- **Tail call after a stack record:** a local whose address is passed to a call
+  blocks a later tail call in the same scope. Closing the local's scope first
+  (`{ const Param p[2] = ...; Set(&p[mode]); }`) lets v141 emit the final
+  `jmp` (seen in `SearchSetting::vf09`).
 - **Packed color channels (xgcore, v140):** `value = (value & mask) | (byte << n);`
   in one statement keeps the 32-bit mask. `value &= mask; value |= byte << n;`
   is narrowed to a byte store (seen in `EmColor32`).

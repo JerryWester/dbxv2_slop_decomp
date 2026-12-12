@@ -6221,6 +6221,22 @@ discoveries = ["Claim #693: CharacterFileHandle slot calls must be real virtual 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/SearchSetting"
+band = 3
+reason = "#946: class expansion of the deleting-destructor-only group; PartySetting (#891) was the structural template. All ten functions exact."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: XG::Game::Menu::SearchSetting : Menu::OggyBase. Vtable dat_1410cbfc0: own slots are [0] ??_G 0x1405e0490 and [9] vf09 0x1405e0690; slot [11] 0x14058bf20 is folded with and owned by PartySetting. The run ends at 0x1405e0c10: 0x1405e0f10 is only called from the later SelectCharacter run. Layout: mode +0x1e0, owned CmnSetting +0x1e8 and ButtonGuide +0x1f0. +0x1d8 is never accessed here."
+scope_functions = ["0x1405e03a0", "0x1405e0490", "0x1405e0520", "0x1405e0550", "0x1405e05f0", "0x1405e0690", "0x1405e0810", "0x1405e08c0", "0x1405e0970", "0x1405e0c10"]
+class_recovery = "partial"
+recovery_notes = "10/10 listed functions exact. The ten option groups, 56 text keys, ten value tables and two title records were read from the image; every relocation of the exact functions maps one-to-one. Enum, field and method names are inferred from the two flows that use the menu (FlowAvatarSearch, FlowPartySearch) and the text keys. The meaning of AvatarSearchParam +0x10 (always 2), +0x1d8 and the caller allocation size are unconfirmed."
+behavior = "Search condition menu: builds four option rows for either the avatar or the party search, replaces the map options when the rule row changes, shows title and button guide, and converts the selected rows to search parameters."
+elapsed_hours = 0.2
+iterations = 13
+discoveries = ["vf09: the title record array must end its scope before the last call; otherwise its escaped address blocks the retail tail call (0x176 against 0x175 bytes). An inline helper gives the same code.", "SetupParty adds only the options of group 7 (maps 5 to 9) to the shared maps although the initially selected rule is 'any'; the link callback adds groups 7, 8 and 9 for that rule.", "The avatar rows are only built while 0x14061b6d0 returns nonzero; GetAvatarParam returns fixed defaults otherwise."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/ServerSelectUI"
 band = 3
 reason = "Issue #873: class expansion of a generated deleting-destructor-only group. RTTI/vtable review found an OggyBaseSe subclass with a constructor, three own virtuals and one small member. All match exactly with MSVC v141."
