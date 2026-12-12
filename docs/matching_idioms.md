@@ -129,8 +129,8 @@ false `noexcept`, or replacement STL internals.
 
 ## Sprite animation value storage (`xgcore` / `DBXV2`)
 
-`EMS_VALUE` is an inferred name for the 32-byte animation-key/query record
-reviewed in #953. Its translation, motion and material members are views of the
+`EMS_VALUE` is an inferred name for the 32-byte translation/motion key and
+primary query record reviewed in #953. Its translation, motion and material members are views of the
 known prefixes. Keep the full record when calling an opaque action query: the
 translation/motion step and default paths copy 32 bytes even when the consumer
 only reads three or five floats. The translation output must be 16-byte aligned.
@@ -143,6 +143,8 @@ vector; its cubic helper `0x180078b40` writes xyz and w=1. Slots 51/55
 motion floats. These observations establish the common storage contract;
 remaining bytes and the complete action interface still need separate review.
 They do not establish a larger nominal `EMS_TRANS` or `EMS_MOTION` declaration.
+Material queries can also have a separate optional output; its format and the
+complete material-key layout are outside this shared primary-record view.
 
 For the translation argument constructed by the Sprite renderer (#948), the
 observed storage can be expressed with the shared value view:
