@@ -983,7 +983,7 @@ functions = [
 
 [[unit]]
 name = "Game/Battle/NeSystemResultScore"
-complete = false
+complete = true
 functions = [
   "0x140223470", "0x1402234b0", "0x1402236b0", "0x1402237e0",
   "0x140223820", "0x140223870", "0x140223900", "0x140223910",

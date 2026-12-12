@@ -95,7 +95,7 @@ void RoomSearchBg::Destroy() {
 void RoomSearchBg::FadeOut(float duration) {
     if (m_textures30) {
         MonitorLock lock(*m_monitor60);
-        if (!(m_time54 >= m_duration50)) {
+        if (m_time54 < m_duration50) {
             float alpha = m_time54 / m_duration50;
             if (m_fade_in4c == 0) {
                 alpha = 1.0f - alpha;
@@ -127,7 +127,7 @@ int RoomSearchBg::IsFadeOutDone() {
         return 1;
     }
     MonitorLock lock(*m_monitor60);
-    return m_fade_in4c == 0 && !(m_duration50 > m_time54);
+    return m_fade_in4c == 0 && m_time54 >= m_duration50;
 }
 
 int RoomSearchBg::IsFadingOut() {
@@ -135,7 +135,7 @@ int RoomSearchBg::IsFadingOut() {
         return 0;
     }
     MonitorLock lock(*m_monitor60);
-    return m_fade_in4c == 0 && m_duration50 > m_time54;
+    return m_fade_in4c == 0 && m_time54 < m_duration50;
 }
 
 int RoomSearchBg::IsFadeInDone() {
@@ -143,7 +143,7 @@ int RoomSearchBg::IsFadeInDone() {
         return 0;
     }
     MonitorLock lock(*m_monitor60);
-    return m_fade_in4c != 0 && !(m_duration50 > m_time54);
+    return m_fade_in4c != 0 && m_time54 >= m_duration50;
 }
 
 int RoomSearchBg::IsFadingIn() {
@@ -151,7 +151,7 @@ int RoomSearchBg::IsFadingIn() {
         return 0;
     }
     MonitorLock lock(*m_monitor60);
-    return m_fade_in4c != 0 && m_duration50 > m_time54;
+    return m_fade_in4c != 0 && m_time54 < m_duration50;
 }
 
 void RoomSearchBg::Draw(Job::HandlePrefix* job) {
@@ -180,7 +180,7 @@ void RoomSearchBg::Update(Job::HandlePrefix*) {
         } else {
             alpha = 0.0f;
         }
-        if (m_duration50 > m_time54) {
+        if (m_time54 < m_duration50) {
             m_time54 += Common::GetFrameDelta();
             if (m_time54 >= m_duration50) {
                 m_time54 = m_duration50;
@@ -207,7 +207,7 @@ void RoomSearchBg::Update(Job::HandlePrefix*) {
 void RoomSearchBg::FadeIn(float duration) {
     if (m_textures30) {
         MonitorLock lock(*m_monitor60);
-        if (!(m_time54 >= m_duration50)) {
+        if (m_time54 < m_duration50) {
             float alpha = m_time54 / m_duration50;
             if (m_fade_in4c == 0) {
                 alpha = 1.0f - alpha;

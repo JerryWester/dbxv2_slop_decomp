@@ -51,8 +51,10 @@ MODULES = {
     #          (Game/Corn/Match/Manager CreateSearcher/CreateSession differ under v140).
     #          /Ob1: out-of-class template members (CStateProc<T>::GetState/SetState) are
     #          called, not inlined, in the target; default /Ob2 inlines them.
+    #          /fp:fast: FrameTiming::UpdateMeasuredFrameRate, Light::DebugDraw and
+    #          NeSystemResultScore unordered_map::_Insert match with it (#892).
     #   xgcore: Rich header lists LTCG objects from 19.00.24247.
-    "DBXV2": ("DBXV2.exe", True, "v141", "/Ob1"),
+    "DBXV2": ("DBXV2.exe", True, "v141", "/Ob1 /fp:fast"),
     "xgcore": ("xgcore.dll", False, "v140", "/Ob2 /fp:fast /D_USRDLL /D_WINDLL /DXGCORE_EXPORTS"),
     "render_pass_x64": ("render_pass_x64.dll", False, "v141",
                         "/Ob1 /fp:fast /D_USRDLL /D_WINDLL /DRENDERPASS_EXPORTS /Iinclude/xgcore"),

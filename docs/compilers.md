@@ -6,13 +6,20 @@ output is evidence of a match:
 | Module | Toolset | `cl` version | Extra flags (see `configure.py`) |
 | --- | --- | --- | --- |
 | `xgcore.dll` | v140 (VS2015 Update 3) | 19.00.24247 | `/Ob2 /fp:fast` (LTCG stand-in) |
-| `render_pass_x64.dll` | v141 (VS2017 15.9) | 19.16.27054 | `/Ob1` |
-| `DBXV2.exe` (game code) | v141 (VS2017 15.9) | 19.16.27054 | `/Ob1` |
+| `render_pass_x64.dll` | v141 (VS2017 15.9) | 19.16.27054 | `/Ob1 /fp:fast` |
+| `DBXV2.exe` (game code) | v141 (VS2017 15.9) | 19.16.27054 | `/Ob1 /fp:fast` |
 
 xgcore's Rich header names 19.00.24247. render_pass's Rich header names
 19.16.27054 for its game objects. DBXV2 has no Rich header; its game code was
 confirmed by matching (`Game/Corn/Match/Manager` differs under v140, and its
 template members are called rather than inlined, which needs `/Ob1`).
+
+DBXV2's `/fp:fast` evidence and approval are recorded in
+[#892](https://github.com/JerryWester/dbxv2_slop_decomp/issues/892): frame-rate
+measurement, light debug drawing and the score-event hash-map load-factor test
+agree under this mode. `RoomSearchBg` uses natural time/duration comparisons;
+the negated comparisons previously used to fit `/fp:precise` must change with
+the flag.
 
 ## Per-unit inlining
 
