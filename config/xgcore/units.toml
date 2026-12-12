@@ -609,8 +609,16 @@ functions = ["0x1800969e0", "0x1800969f0", "0x1800bb750", "0x1800bb7b0"]
 
 [[unit]]
 name = "GE/DefaultHeap"
-complete = true
-functions = ["0x1800ea1e0", "0x1800ea280", "0x1800ea2d0", "0x1800ea2e0"]
+complete = false
+functions = [
+    "0x1800e9620", "0x1800e9710", "0x1800e97c0", "0x1800e9840",
+    "0x1800e9940", "0x1800e9a70", "0x1800e9ad0", "0x1800e9c20",
+    "0x1800e9c70", "0x1800e9dd0", "0x1800e9e50", "0x1800e9f20",
+    "0x1800e9ff0", "0x1800ea010", "0x1800ea070", "0x1800ea090",
+    "0x1800ea0b0", "0x1800ea150", "0x1800ea1e0", "0x1800ea280",
+    "0x1800ea2d0", "0x1800ea2e0", "0x1800ea2f0", "0x1800ea320",
+    "0x1800ea350",
+]
 
 [[unit]]
 name = "Afx/Profile"

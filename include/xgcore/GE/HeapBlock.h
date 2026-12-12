@@ -5,9 +5,11 @@ namespace XG {
 namespace GE {
 
 enum HeapUsage : int;
-namespace detail { struct HeapBlockMetadata; }
+class Heap;
+struct HeapBlock;
+XGCORE_API void Free(HeapBlock* block);
 
-// Partial ABI from accessors/assignments; allocation and lifetime are unreviewed.
+// One range of a GE heap, allocated or free; records live in the heap's block pool.
 struct XGCORE_API HeapBlock {
     HeapBlock& operator=(const HeapBlock& other) = default;
     HeapBlock& operator=(HeapBlock&& other) = default;
@@ -19,16 +21,20 @@ struct XGCORE_API HeapBlock {
     void* GetBuffer() const;
 
 private:
+    friend class Heap;
+    friend class HeapArena;
+    friend void Free(HeapBlock* block);
+
     // Both exported getter types refer to this same offset.
     union {
         unsigned __int64 m_address;  // 0x00
         void* m_buffer;
     };
-    unsigned __int64 m_unknown08;
-    unsigned __int64 m_unknown10;
-    unsigned __int64 m_unknown18;
-    unsigned __int64 m_unknown20;
-    const detail::HeapBlockMetadata* m_metadata;  // 0x28
+    __int64 m_size;             // 0x08  negative while the block is allocated
+    unsigned __int64 m_offset;  // 0x10  start of the range, before alignment
+    HeapBlock* m_prev;          // 0x18  neighbours in offset order
+    HeapBlock* m_next;          // 0x20
+    Heap* m_heap;               // 0x28  owner, set by Heap::Alloc
 };
 
 }  // namespace GE
