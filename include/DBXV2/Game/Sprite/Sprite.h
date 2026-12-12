@@ -6,7 +6,7 @@ namespace XG { namespace Eva { struct EmColor32; }}
 namespace XG { namespace Game { namespace Sprite {
 // Standalone 0x48-byte object (RTTI has no base classes). Resources are only
 // referenced here; the reviewed destructor clears both pointers. Names are
-// inferred. The main renderer and provider/node interfaces remain opaque.
+// inferred. The provider/node interfaces remain opaque.
 class Sprite {
 public:
     typedef Eva::Sfix<Eva::SfixPolicy64> Fix;
@@ -25,9 +25,9 @@ public:
     void UpdateFrame();
     void SetPaused(int paused);
     void ApplyFrame(void* node, int channel, Fix frame, int recursive, Fix boundary);
-    // The core entry point is declared for the forwarding wrapper. Its body
-    // awaits the translation-record and node-parameter contract review.
-    // position points to three floats; node parameters/context stay opaque.
+    // Queued drawing clones the node and transfers it to System; direct drawing
+    // uses the provider node. Position points to xyz; node parameters/context
+    // retain the reviewed opaque slot contracts.
     void Draw(int index, float frame, float channel3Frame, float channel1Frame,
               float channel0Frame, float rotate, float scaleX, float scaleY,
               float transScaleX, float transScaleY, float alpha,
