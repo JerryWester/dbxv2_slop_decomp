@@ -1,4 +1,6 @@
 #include "XG/Heap.h"
+#include "Eva/EmMatrixMath.h"
+#include "Eva/EmTransformMath.h"
 #include "Eva/Skeleton.h"
 #include "Eva/SkeletonCoreStore.h"
 #include "Eva/SkeletonRenderer.h"
@@ -30,17 +32,14 @@ inline void operator delete(void* address, SkeletonStorage) noexcept {
 namespace XG {
 namespace Eva {
 
-Transform* ComposeTransform(Transform* parent, const Transform* local);
-void QuatToMatrix(EmMatrix* out, const EmQuat* rotation);
-EmQuat* QuatMultiply(EmQuat* lhs, const EmQuat* rhs);
-EmMatrix* MultiplyMatrix(EmMatrix* dst, const EmMatrix* src);
-
 class SkeletonNodeHead : public NodeHead {
 public:
     explicit SkeletonNodeHead(const SkeletonCore* core) : m_core(core), m_base_node_index(core->m_base_node_index) {}
     virtual ~SkeletonNodeHead() = default;
     // The caller owns this placement storage.
+    static void* operator new(std::size_t, void* storage) { return storage; }
     static void operator delete(void*) {}
+    static void operator delete(void*, void*) {}
     void Release() override { delete this; }
 
     unsigned int GetNodeNum() const override;
@@ -70,7 +69,7 @@ unsigned int SkeletonNodeHead::GetCRC32() const { return m_core->m_crc32; }
 unsigned int SkeletonNodeHead::GetAdler32() const { return m_core->m_adler32; }
 
 NodeHead* SkeletonNodeHead::Clone(void* storage) const {
-    return storage ? ::new (storage) SkeletonNodeHead(m_core) : nullptr;
+    return new (storage) SkeletonNodeHead(m_core);
 }
 
 SkeletonNodeMap::SkeletonNodeMap(const Node* nodes, unsigned int count, unsigned int root)
@@ -130,6 +129,25 @@ unsigned int SkeletonCore::GetAdler32() const { return m_adler32; }
 // Skeleton
 
 namespace {
+inline EmVector& operator*=(EmVector& v, float factor) {
+    v.v = _mm_mul_ps(v.v, _mm_set1_ps(factor));
+    return v;
+}
+
+inline void scaleAxes(EmMatrix& matrix, float x, float y, float z) {
+    matrix.Row(0) *= x;
+    matrix.Row(1) *= y;
+    matrix.Row(2) *= z;
+}
+
+inline Transform identityTransform() {
+    Transform identity;
+    identity.translate = EmMathConst::vW;
+    identity.rotate.v = EmMathConst::qIdentity.v;
+    identity.scale = EmMathConst::vOne;
+    return identity;
+}
+
 inline const Transform* getCoreBindTransforms(const SkeletonCore* core) {
     return core ? core->m_bind_transforms : 0;
 }
@@ -170,7 +188,7 @@ __declspec(noinline) unsigned long long sub_1800af670(const SkeletonCore* core) 
         size = ((size + 15) & ~15ULL) + transform_bytes;
         size = ((size + 15) & ~15ULL) + transform_bytes;
         size = ((size + 15) & ~15ULL) + transform_bytes;
-        size += (node_count + 1) * sizeof(EmMatrix);
+        size = ((size + 15) & ~15ULL) + (node_count + 1) * sizeof(EmMatrix);
         if (core->m_offset_matrices)
             size = ((size + 15) & ~15ULL) + node_count * sizeof(EmMatrix);
     }
@@ -307,14 +325,11 @@ Skeleton::Skeleton(SkeletonCore* core)
         m_bind_transforms = placeArray<Transform>(address, count) + 1;
         m_local_transforms = placeArray<Transform>(address, count) + 1;
         m_global_transforms = placeArray<Transform>(address, count) + 1;
-        EmVector rotation;
-        rotation.v = EmMathConst::qIdentity.v;
-        const Transform identity{EmMathConst::vW, rotation, EmMathConst::vOne};
-        m_bind_transforms[-1] = identity;
+        m_bind_transforms[-1] = identityTransform();
         ResetNodeBindTransforms();
-        m_local_transforms[-1] = m_bind_transforms[-1];
+        m_local_transforms[-1] = identityTransform();
         ResetNodeLocalTransforms();
-        m_global_transforms[-1] = m_bind_transforms[-1];
+        m_global_transforms[-1] = identityTransform();
         CalcNodeGlobalTransforms();
         SolveNodeGlobalTransforms();
 
@@ -341,9 +356,9 @@ Skeleton::~Skeleton() {
         m_socket_manager->~SkeletonSocketManager();
     if (m_node_map_manager)
         sub_1800a0510(m_node_map_manager);
-    for (const auto& entry : m_models) {
-        if (entry.second.owned)
-            delete entry.second.model;
+    for (auto it = m_models.cbegin(), end = m_models.cend(); end != it; ++it) {
+        if (it->second.owned)
+            delete it->second.model;
     }
     if (m_core && dat_1805f7f10)
         sub_1800b0970(dat_1805f7f10, m_core);
@@ -414,16 +429,16 @@ __declspec(noinline) void Skeleton::CalcNodeGlobalTransforms() {
 
     const unsigned int count = m_node_count;
     for (unsigned int i = 0; i < count; ++i) {
-        Transform parent = m_global_transforms[nodes[i].parent];
-        m_global_transforms[i] = *ComposeTransform(&parent, &m_local_transforms[i]);
+        Transform& global = m_global_transforms[i];
+        global = m_global_transforms[nodes[i].parent] * m_local_transforms[i];
     }
 }
 
 void Skeleton::CalcNodeGlobalTransformsPartial(unsigned int index) {
     for (;;) {
         const auto& node = m_core->m_nodes[index];
-        Transform parent = m_global_transforms[node.parent];
-        m_global_transforms[index] = *ComposeTransform(&parent, &m_local_transforms[index]);
+        Transform& global = m_global_transforms[index];
+        global = m_global_transforms[node.parent] * m_local_transforms[index];
         if (node.child > 0)
             CalcNodeGlobalTransformsPartial(node.child);
         if (node.sibling <= 0)
@@ -435,13 +450,11 @@ void Skeleton::CalcNodeGlobalTransformsPartial(unsigned int index) {
 __declspec(noinline) void Skeleton::CalcNodeGlobalMatrices() {
     const unsigned int count = m_node_count;
     for (unsigned int i = 0; i < count; ++i) {
-        const Transform& global = m_global_transforms[i];
         EmMatrix& matrix = m_global_matrices[i];
+        const Transform& global = m_global_transforms[i];
         QuatToMatrix(&matrix, reinterpret_cast<const EmQuat*>(&global.rotate));
-        matrix.r[0] = _mm_mul_ps(_mm_set1_ps(global.scale.x), matrix.r[0]);
-        matrix.r[1] = _mm_mul_ps(_mm_set1_ps(global.scale.y), matrix.r[1]);
-        matrix.r[2] = _mm_mul_ps(_mm_set1_ps(global.scale.z), matrix.r[2]);
-        matrix.r[3] = global.translate.v;
+        scaleAxes(matrix, global.scale.x, global.scale.y, global.scale.z);
+        matrix.Row(3) = global.translate;
     }
 }
 
@@ -453,14 +466,7 @@ __declspec(noinline) void Skeleton::CalcNodeSkinMatrices(int all_nodes) {
     const unsigned int count = m_node_count;
     for (unsigned int i = 0; i < count; ++i) {
         if (all_nodes || m_effective_nodes[i]) {
-            EmMatrix offset = offsets[i];
-            const EmMatrix* matrix = MultiplyMatrix(&offset, &m_global_matrices[i]);
-            __m128 x = matrix->r[0], y = matrix->r[1], z = matrix->r[2], w = matrix->r[3];
-            _MM_TRANSPOSE4_PS(x, y, z, w);
-            m_skin_matrices[i].r[0] = x;
-            m_skin_matrices[i].r[1] = y;
-            m_skin_matrices[i].r[2] = z;
-            m_skin_matrices[i].r[3] = w;
+            Transpose(m_skin_matrices[i], offsets[i] * m_global_matrices[i]);
         }
     }
 }
@@ -482,8 +488,10 @@ __declspec(noinline) int Skeleton::MarkEffectiveNodes(const ModelGeometryGroup* 
                 const auto* mesh = mesh_group->meshes[k];
                 if (!mesh)
                     continue;
-                for (unsigned int l = 0; l < mesh->node_count; ++l) {
-                    const int index = mesh->node_indices[l];
+                const int* indices = mesh->node_indices;
+                const unsigned int node_count = mesh->node_count;
+                for (unsigned int l = 0; l < node_count; ++l) {
+                    const int index = indices[l];
                     if (index >= 0 && static_cast<std::size_t>(index) < (*nodes)->size())
                         (*nodes)->at(index) = 1;
                 }
@@ -500,8 +508,8 @@ __declspec(noinline) void Skeleton::UpdateEffectiveNodes() {
         return;
 
     auto* nodes = &m_effective_nodes;
-    for (const auto& entry : m_models) {
-        const auto* model = entry.second.model;
+    for (auto it = m_models.cbegin(); m_models.cend() != it; ++it) {
+        const auto* model = it->second.model;
         if (!model)
             continue;
         const std::size_t count = model->m_group_count;
@@ -526,26 +534,22 @@ const Model* Skeleton::GetModel(unsigned int slot) const {
     return m_models.end() != it ? it->second.model : 0;
 }
 
-__declspec(noinline) int Skeleton::BindMeshNodes(ModelGeometry* geometry, const ModelBinding& binding) {
-    const std::size_t group_count = geometry->mesh_group_count;
-    for (std::size_t i = 0; i < group_count; ++i) {
-        const auto* group = geometry->mesh_groups[i];
-        if (!group)
+__declspec(noinline) int Skeleton::BindMeshNodes(ModelMeshGroup* group, const ModelBinding& binding) {
+    const std::size_t mesh_count = group->mesh_count;
+    for (std::size_t i = 0; i < mesh_count; ++i) {
+        auto* mesh = group->meshes[i];
+        if (!mesh)
             continue;
-        const std::size_t mesh_count = group->mesh_count;
-        for (std::size_t j = 0; j < mesh_count; ++j) {
-            auto* mesh = group->meshes[j];
-            if (!mesh || !mesh->core)
-                continue;
-            const auto* core = mesh->core;
-            const unsigned int count = core->node_count;
-            for (unsigned int k = 0; k < count; ++k) {
-                const char* name = k < core->node_count ? core->node_names[k] : nullptr;
-                if (name) {
-                    const auto index = binding.core->FindNodeIndex(name);
-                    if (k < mesh->node_count)
-                        mesh->node_indices[k] = index;
-                }
+        const auto* core = mesh->core;
+        if (!core)
+            continue;
+        const unsigned int count = core->node_count;
+        for (unsigned int k = 0; k < count; ++k) {
+            const char* name = k < core->node_count ? core->node_names[k] : nullptr;
+            if (name) {
+                const auto index = binding.core->FindNodeIndex(name);
+                if (k < mesh->node_count)
+                    mesh->node_indices[k] = index;
             }
         }
     }
@@ -566,8 +570,12 @@ __declspec(noinline) int Skeleton::BindModel(Model* model, const ModelBinding& b
                 continue;
             if (geometry->core && geometry->core->m_name)
                 geometry->unk0c = binding.core->FindNodeIndex(geometry->core->m_name);
-            if (!BindMeshNodes(geometry, binding))
-                return 0;
+            const std::size_t mesh_group_count = geometry->mesh_group_count;
+            for (std::size_t k = 0; k < mesh_group_count; ++k) {
+                auto* mesh_group = geometry->mesh_groups[k];
+                if (mesh_group && !BindMeshNodes(mesh_group, binding))
+                    return 0;
+            }
         }
     }
     return 1;
@@ -576,25 +584,20 @@ __declspec(noinline) int Skeleton::BindModel(Model* model, const ModelBinding& b
 int Skeleton::RegisterModel(Model* model, unsigned int slot, int owned) {
     if (!model)
         return 0;
-    for (const auto& entry : m_models) {
-        if (entry.second.model == model)
+    for (auto it = m_models.cbegin(); m_models.cend() != it; ++it) {
+        if (it->second.model == model)
             return static_cast<unsigned int>(model->m_unk08) == slot;
     }
     UnregisterModel(slot);
-    const auto entry = m_models.emplace(slot, ModelEntry{model, owned}).first;
-    try {
-        BindModel(model, ModelBinding{m_core, slot});
-        UpdateEffectiveNodes();
-    } catch (...) {
-        m_models.erase(entry);
-        throw;
-    }
+    m_models.insert(std::make_pair(slot, ModelEntry{model, owned}));
+    BindModel(model, ModelBinding{m_core, slot});
+    UpdateEffectiveNodes();
     return 1;
 }
 
 int Skeleton::UnregisterModel(unsigned int slot) {
     const auto entry = m_models.find(slot);
-    if (entry == m_models.end())
+    if (m_models.end() == entry)
         return 0;
     if (entry->second.owned)
         delete entry->second.model;
@@ -613,48 +616,53 @@ __forceinline void Skeleton::SolveMerges() {
 
 void Skeleton::SolveNodeGlobalTransforms() { SolveMerges(); }
 
+static __forceinline const EmVector& QuatProduct(EmVector& lhs, const EmVector& rhs) {
+    return *reinterpret_cast<const EmVector*>(
+        QuatMultiply(reinterpret_cast<EmQuat*>(&lhs), reinterpret_cast<const EmQuat*>(&rhs)));
+}
+
 static __forceinline __m128 BlendMergeChannel(__m128 first, __m128 second, float weight) {
     return _mm_add_ps(_mm_mul_ps(_mm_sub_ps(second, first), _mm_set1_ps(weight)), first);
 }
 
 __declspec(noinline) void Skeleton::SolveMerge(const ESK_SOLVER_MERGE& merge) {
     const auto* nodes = GetNodes();
-    if (!nodes || !m_global_transforms)
+    if (!nodes)
+        return;
+    const int index = merge.nodes[0];
+    Transform* globals = m_global_transforms;
+    if (!globals)
         return;
 
-    const int index = merge.nodes[0];
-    const auto* transforms = m_global_transforms;
-    auto& output = m_global_transforms[index];
-    const auto& parent = transforms[nodes[index].parent];
-    const auto& first = transforms[merge.nodes[1]];
-    const auto& second = transforms[merge.nodes[2]];
-    const auto& local = m_local_transforms[index];
+    const Transform* locals = m_local_transforms;
+    const Transform& parent = globals[nodes[index].parent];
+    const Transform& first = globals[merge.nodes[1]];
+    const Transform& second = globals[merge.nodes[2]];
 
     if (merge.flags & 1) {
-        output.translate.v = BlendMergeChannel(first.translate.v, second.translate.v, merge.weights[0]);
+        globals[index].translate.v = BlendMergeChannel(first.translate.v, second.translate.v, merge.weights[0]);
     } else {
-        const auto scaled = local.translate * parent.scale;
-        EmQuat translation{_mm_setr_ps(scaled.x, scaled.y, scaled.z, 0.0f)};
-        EmQuat rotation{parent.rotate.v};
-        const EmQuat conjugate{_mm_setr_ps(-parent.rotate.x, -parent.rotate.y, -parent.rotate.z, parent.rotate.w)};
-        translation = *QuatMultiply(&rotation, &translation);
-        output.translate.v = _mm_add_ps(parent.translate.v, QuatMultiply(&translation, &conjugate)->v);
+        const auto scaled = locals[index].translate * parent.scale;
+        EmVector translation(scaled.x, scaled.y, scaled.z, 0.0f);
+        EmVector rotation = parent.rotate;
+        EmVector conjugate(-parent.rotate.x, -parent.rotate.y, -parent.rotate.z, parent.rotate.w);
+        translation = QuatProduct(rotation, translation);
+        globals[index].translate.v = _mm_add_ps(parent.translate.v, QuatProduct(translation, conjugate).v);
     }
     if (merge.flags & 2) {
-        output.rotate.v = BlendMergeChannel(first.rotate.v, second.rotate.v, merge.weights[1]);
+        globals[index].rotate.v = BlendMergeChannel(first.rotate.v, second.rotate.v, merge.weights[1]);
     } else {
-        EmQuat rotation{parent.rotate.v};
-        const EmQuat local_rotation{local.rotate.v};
-        output.rotate.v = QuatMultiply(&rotation, &local_rotation)->v;
+        EmVector rotation = parent.rotate;
+        globals[index].rotate = QuatProduct(rotation, locals[index].rotate);
     }
     if (merge.flags & 4) {
-        output.scale.v = BlendMergeChannel(first.scale.v, second.scale.v, merge.weights[2]);
+        globals[index].scale.v = BlendMergeChannel(first.scale.v, second.scale.v, merge.weights[2]);
     } else {
-        output.scale = parent.scale;
+        globals[index].scale = parent.scale;
     }
 
     if (index >= 0) {
-        const int child = nodes[index].child;
+        const short child = GetNode(index).child;
         if (child >= 0)
             CalcNodeGlobalTransformsPartial(child);
     }

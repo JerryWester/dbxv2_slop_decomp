@@ -15,6 +15,7 @@ class EmDrawContext;
 class Model;
 class ModelGeometry;
 class ModelGeometryGroup;
+class ModelMeshGroup;
 class Skeleton;
 class SkeletonCoreStore;
 
@@ -246,7 +247,7 @@ private:
         unsigned int slot;
     };
     static int BindModel(Model* model, const ModelBinding& binding);
-    static int BindMeshNodes(ModelGeometry* geometry, const ModelBinding& binding);
+    static int BindMeshNodes(ModelMeshGroup* group, const ModelBinding& binding);
 
 public:
     SkeletonCore* m_core;                      // 0x00
