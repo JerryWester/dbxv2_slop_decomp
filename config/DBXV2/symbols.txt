@@ -32724,7 +32724,7 @@
 0x14071a770 0xc0 sub_14071a770 kind=func
 0x14071a830 0x9a sub_14071a830 kind=func
 0x14071a8d0 0xc5 sub_14071a8d0 kind=func
-0x14071a9a0 0x6d sub_14071a9a0 kind=func
+0x14071a9a0 0x6d ??0NrtChoiceRecord@Client@Agent@Game@XG@@QEAA@XZ kind=func # #1006 reviewed choice-record operation
 0x14071aa10 0x78 sub_14071aa10 kind=func
 0x14071aa90 0x61 sub_14071aa90 kind=leaf
 0x14071ab00 0x18 sub_14071ab00 kind=leaf
@@ -32869,7 +32869,7 @@
 0x14071f480 0x553 sub_14071f480 kind=leaf
 0x14071f9e0 0x1b7 sub_14071f9e0 kind=func
 0x14071fba0 0x196 sub_14071fba0 kind=func
-0x14071fd40 0x99 sub_14071fd40 kind=func
+0x14071fd40 0x99 ?Assign@NrtChoiceRecord@Client@Agent@Game@XG@@QEAAAEAU12345@AEBU12345@@Z kind=func # #1006 reviewed choice-record operation
 0x14071fde0 0x7c sub_14071fde0 kind=func
 0x14071fe60 0x19 sub_14071fe60 kind=func
 0x14071fe79 0x2f frag_14071fe79 kind=frag
@@ -33035,7 +33035,7 @@
 0x140725ca0 0xb sub_140725ca0 kind=leaf
 0x140725cb0 0xa sub_140725cb0 kind=leaf
 0x140725cc0 0xd sub_140725cc0 kind=leaf
-0x140725cd0 0xd sub_140725cd0 kind=leaf
+0x140725cd0 0xd ?IsUnavailableB@NrtChoiceRecord@Client@Agent@Game@XG@@QEBAHXZ kind=leaf # #1006 reviewed choice-record operation
 0x140725ce0 0xd sub_140725ce0 kind=leaf
 0x140725cf0 0xd sub_140725cf0 kind=leaf
 0x140725d00 0x23 sub_140725d00 kind=leaf
@@ -33054,7 +33054,7 @@
 0x140725e20 0x36 sub_140725e20 kind=func
 0x140725e60 0x2e sub_140725e60 kind=leaf
 0x140725e90 0x14 sub_140725e90 kind=leaf
-0x140725eb0 0x12 sub_140725eb0 kind=leaf
+0x140725eb0 0x12 ?IsUnavailableA@NrtChoiceRecord@Client@Agent@Game@XG@@QEBAHXZ kind=leaf # #1006 reviewed choice-record operation
 0x140725ed0 0x31 sub_140725ed0 kind=leaf
 0x140725f10 0x30 sub_140725f10 kind=func
 0x140725f40 0x30 sub_140725f40 kind=func
