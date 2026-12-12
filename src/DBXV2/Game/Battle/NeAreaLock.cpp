@@ -54,6 +54,8 @@ void NeAreaLock::Request(short area, short mode) {
 }
 
 // Sends every queued request, then empties the queue.
+// PARTIAL: only because ~CPacketAreaLock is inlined here (see below). With that
+// destructor out of line this source is exact.
 void NeAreaLock::vf04(Job::HandlePrefix* job) {
     for (unsigned int i = 0; i < m_queue48.size(); ++i) {
         Entry entry = m_queue48[i];
@@ -77,10 +79,10 @@ void NeAreaLock::vf04(Job::HandlePrefix* job) {
 CPacketAreaLock::CPacketAreaLock(const AreaLockData* data) : NetPacketBase(data, sizeof(AreaLockData)) {
 }
 
-// Out of line: vf04 and its unwind funclet call 0x140203d90. PARTIAL: the
-// retail deleting destructor 0x140203da0 inlines it. Defining the packet
-// members in a translation unit of their own built with /Ob2 gives both.
-CPacketAreaLock::~CPacketAreaLock() {
+// The retail deleting destructor 0x140203da0 inlines this body while vf04 calls the
+// out-of-line copy 0x140203d90; one unit at /Ob1 cannot give both. Inline is kept
+// because the deleting destructor was exact first (see issue #806).
+inline CPacketAreaLock::~CPacketAreaLock() {
 }
 
 CPacketAreaLock* CPacketAreaLock::Create(const void* data, int size) {
