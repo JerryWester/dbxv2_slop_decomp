@@ -6,7 +6,8 @@
 For each function symbol in TARGET (or the ones named), finds the symbol of
 the same name in BASE and compares instructions and undecodable bytes.
 Relocations are compared by offset and type. Symbol names appear in verbose
-output and may differ between objects. Exit status 0 only when every function
+output and may differ between objects; tools/reloc_targets.py checks whether
+they name the same retail address. Exit status 0 only when every function
 matches. Truncated COFF sections and tables are rejected before comparison.
 Use it for CI and quick checks; objdiff remains the main matching UI.
 """
@@ -17,6 +18,7 @@ import capstone
 from coff import IMAGE_FILE_MACHINE_AMD64, IMAGE_REL_AMD64_ADDR64
 
 TEXT = 0x20
+IMAGE_SYM_CLASS_STATIC = 3
 IMAGE_REL_AMD64_SECTION = 0xA
 IMAGE_REL_AMD64_SECREL7 = 0xC
 RELOCATION_WIDTHS = {
@@ -30,6 +32,12 @@ RELOCATION_WIDTHS = {
 
 
 def read_coff(path):
+    """Map each external code symbol to (bytes, {offset: (symbol, relocation type)})."""
+    return read_object(path)[0]
+
+
+def read_object(path):
+    """Return (functions as in read_coff, names of file-local symbols)."""
     with open(path, "rb") as obj:
         d = obj.read()
     header_format = "<HHIIIHH"
@@ -101,7 +109,8 @@ def read_coff(path):
             for offset, index, kind in section["relocs"] if start <= offset < end
         }
         funcs[symbol["name"]] = (section["data"][start:end], relocs)
-    return funcs
+    local_names = {s["name"] for s in syms if s and s["cls"] == IMAGE_SYM_CLASS_STATIC}
+    return funcs, local_names
 
 
 def norm(code, relocs):
