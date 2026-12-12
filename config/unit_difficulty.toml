@@ -6039,6 +6039,22 @@ discoveries = ["Claim #739: the symbol sub_14057f740 (0x34) actually covered two
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/OsqArchiveUI1"
+band = 2
+reason = "Issue #851: class expansion of a generated deleting-destructor-only group. RTTI/vtable review found an OggyBaseSe subclass with three lifetime functions and a run of movie method wrappers, built like OsqArchiveUI2 (#844). All match exactly with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: OsqArchiveUI1 : OggyBaseSe. Vtable dat_1410da988 (18 slots): the only own entry is [0] ??_G 0x1406358b0. Slots 9 (0x140462c80) and 11 (0x140462950) are folded bodies and stay unassigned. OsqArchive holds the object at +0x13a0, followed by OsqArchiveUI2 at +0x1640, so it spans 0x2a0 bytes. The wrappers pass an index into the 20-entry method table dat_1414bf080; the table names identify each one. Three listed functions lie in this class's run but also serve identical functions of sibling classes: the call helper 0x1406359c0, MaskIsEnded 0x140635c00 and RateEnd 0x140635c40. The helper 0x1405a9180 is placed in another class and stays external."
+scope_functions = ["0x1406357f0", "0x140635850", "0x1406358b0", "0x140635930", "0x140635950", "0x140635970", "0x1406359a0", "0x1406359c0", "0x140635a60", "0x140635b00", "0x140635ba0", "0x140635be0", "0x140635c00", "0x140635c10", "0x140635c20", "0x140635c40", "0x140635c60", "0x140635c80", "0x140635ca0", "0x140635cc0", "0x140635cf0"]
+class_recovery = "partial"
+recovery_notes = "21/21 listed functions exact. Relocation and callee targets were checked one-to-one. The folded slot 9 and 11 bodies, the meaning of the wrapper arguments and the original member names are not established."
+behavior = "Rate display movie of the story quest archive (OSQ_ARCHIVE_1.iggy). Load releases the old movie and requests the two files; Create starts the loaded movie and resolves its 20 methods by name; Unload drops both. The remaining functions each call one movie method: the rate panel (title, gauge, digits, value), the page arrows and the screen mask. Arguments are packed from a format string. The mask queries return whether the movie's numeric result is nonzero, or 1 when there is no movie."
+elapsed_hours = 0.1
+iterations = 1
+discoveries = ["Claim #851: the source of OsqArchiveUI2 carries over; only the method table, its size (20) and the third vf08 argument (-1 instead of 1) differ."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/OsqArchiveUI2"
 band = 2
 reason = "Issue #844: class expansion of a generated deleting-destructor-only group. RTTI/vtable review found an OggyBaseSe subclass with three lifetime functions, one own virtual and a run of movie method wrappers. All match exactly with MSVC v141."
