@@ -12,10 +12,11 @@ class Profile;
 struct DropFileInfo;
 enum Mode { };
 
-// Application event listener. GUESS: slot order from AppEvent's dispatchers.
-class XGCORE_API IEvent {
+// Application event listener, not exported (DBXV2 has its own copy of the
+// destructor). GUESS: slot order from AppEvent's dispatchers.
+class IEvent {
 public:
-    virtual ~IEvent();
+    virtual ~IEvent() {}
     virtual ErrorCode OnInitProfile(Profile& profile);                 // [1]
     virtual ErrorCode OnInitialize();                                  // [2]
     virtual void OnBoot(Mode mode, int arg);                           // [3]

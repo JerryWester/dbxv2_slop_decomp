@@ -760,14 +760,18 @@ module = "xgcore"
 name = "Afx/AppEvent"
 band = 5
 reason = "Issue #203: selected at ready queue rank 1, band 3, effort 7.44, medium confidence. The two remaining STL call-context differences require compiler/inlining investigation, so this is now in the compiler-barrier band."
-blockers = ["AddEvent needs the target allocator-helper receiver context: the target retains the AppEvent pointer while standalone v140 adjusts to the embedded list before _Buynode (issue #203).", "RemoveAllEvent retains an out-of-line node-deallocation helper in the target, while v140 folds it to plain operator delete; this is the same boundary seen in #193 (issue #203)."]
-deferred_reason = "Released after identifying existing call-context limits; no source experiment or workaround was introduced. Resolve unused-receiver/inlining evidence through a separate investigation, preserving the actual STL implementation and compiler flags."
+blockers = ["AddEvent and the constructor call the list's node allocators, and LTCG drops or leaves unadjusted their unused receiver; plain cl loads the list address (#203, #854).", "RemoveAllEvent differs only in the node deallocation: retail calls std::_Deallocate(p, 1, 0x18) out of line. cl folds it to operator delete, or inlines the heap call if XG/Heap.h is included, which also adds cleanup state (#203, #854).", "The Singleton<AppEvent> deleting destructor needs the heap Free receiver (#267)."]
+deferred_reason = "#854: the four remaining functions need the LTCG call boundaries named in blockers; do not change STL internals or compiler flags for them."
 class_recovery = "partial"
-recovery_notes = "Listed event dispatchers and lock/removal wrappers mostly match. Addition and bulk removal remain unmatched; listener ownership, AppEvent construction/destruction and broader application lifecycle remain outside the listed scope."
-behavior = "Maintain registered application listeners, gate registration with a lock, dispatch forward/reverse lifecycle events, stop error-returning dispatch at the first failure and remove owned listeners. No additional function matched in this inspection."
-elapsed_hours = 0.024
-iterations = 0
-discoveries = ["AddEvent's allocator-helper call receives an unadjusted object pointer in the target; the baseline passes the embedded-list pointer. An unused-receiver/LTCG explanation needs further evidence.", "RemoveAllEvent agrees through listener destruction and list unlinking, then differs at the shared node-deallocation call boundary already documented in #193.", "No STL internals, source declarations, calling conventions or compiler flags were changed; all existing object hashes are preserved."]
+recovery_notes = "#854: 25/29 exact. Layout, construction, destruction and the listener interface used by the dispatchers are recovered. The list does not own its listeners until RemoveAllEvent deletes them; IEvent's default event bodies are outside this unit."
+behavior = "Maintain registered application listeners, gate registration with a lock, dispatch forward/reverse lifecycle events, stop error-returning dispatch at the first failure and remove owned listeners. The constructor registers the singleton with an unlocked empty list; the destructor drops the list without deleting the listeners."
+elapsed_hours = 0.13
+iterations = 3
+discoveries = ["AddEvent's allocator-helper call receives an unadjusted object pointer in the target; the baseline passes the embedded-list pointer. An unused-receiver/LTCG explanation needs further evidence.", "RemoveAllEvent agrees through listener destruction and list unlinking, then differs at the shared node-deallocation call boundary already documented in #193.", "No STL internals, source declarations, calling conventions or compiler flags were changed; all existing object hashes are preserved.", "elapsed_hours and iterations now cover #854 only; #203 was 0.024 h and 0 iterations.", "The destructor matches once ~list is declared as an extern template instantiation; retail calls the copy at 0x1800113a0 that other pointer lists share."]
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x180034030", "0x1800bb970", "0x1800bb9f0", "0x1800bba40", "0x1800bba50", "0x1800bbad0", "0x1800bbae0", "0x1800bbb00", "0x1800bbba0", "0x1800bbbf0", "0x1800bbc40", "0x1800bbca0", "0x1800bbcf0", "0x1800bbd40", "0x1800bbd90", "0x1800bbde0", "0x1800bbe30", "0x1800bbe80", "0x1800bbed0", "0x1800bbf20", "0x1800bbf70", "0x1800bbfc0", "0x1800bc030", "0x1800bc0b0", "0x1800bcce0", "0x1800bccf0", "0x1800bcd00", "0x1800bcd20", "0x1800bcd40"]
+scope_notes = "#854 extension: the AppEvent constructor and destructor and the five Singleton<AppEvent> members are reviewed. AppEvent is 0x28 bytes: IEvent vtable, Singleton<AppEvent> at 0x08, the listener list at 0x10 and the lock at 0x20. IEvent is not exported and has an inline destructor; its vtable is 0x180353178, and sub_1800bb930 is its deleting destructor (not listed)."
 
 [[unit]]
 module = "xgcore"
