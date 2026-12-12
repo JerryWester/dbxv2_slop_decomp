@@ -130,6 +130,12 @@ false `noexcept`, or replacement STL internals.
   `_rotl(1, i)` does not.
 - **List release loops:** `p = cur; cur = cur->next; delete p;` and `next =
   cur->next; delete cur; cur = next;` compile differently. Try both.
+- **Range factors under `/fp:fast`:** repeated `1.0f / range` expressions with
+  locals for near and far give the original `mulss` operand order; a named
+  reciprocal does not.
+- **`unsigned int` loop counters:** a constant-count loop that indexes a table
+  and a member array can count down in the original. Try an unsigned counter
+  before rewriting the loop.
 
 ## Inheritance, Alignment & Cross-DLL Imports
 

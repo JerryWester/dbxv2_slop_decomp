@@ -178,6 +178,19 @@ deferred_reason = "Remaining differences are LTCG boundaries (dropped first argu
 
 [[unit]]
 module = "xgcore"
+name = "Eva/EmShaderContext"
+band = 4
+reason = "#964: continues #24. 114/125 exact; the rest are std::deque lifetimes, the two large initialisers and register/scheduling differences."
+class_recovery = "partial"
+recovery_notes = "Layout and all listed methods are written. The sampled fields that only other classes use keep neutral names; EmMatrixInverse (0x180041aa0) is still declared only."
+behavior = "Keeps the world, view, projection and light matrices plus fog, hemisphere, shadow and screen parameters of an Eva draw, and uploads each group as vertex or pixel shader constants."
+elapsed_hours = 0.3
+iterations = 17
+deferred_reason = "Constructor, destructor, copy constructor and PopMatrix inline std::deque with different unwind state. ResetContext is 0x8f1 against 0x853 bytes and was not revisited. ApplyLightVectorParameter (96.79%) differs in the row-copy order after the world*view product and in an unaligned load of the camera row. ApplyFogParameter (91.86%) differs in scheduling. GetHemiSphereCoeffA/B/C differ in the destination register of the alpha multiply. SetScreenSize2D differs in alternating movaps/movdqa row copies."
+discoveries = ["#964: matrix products written through the shared operator* with MultiplyMatrix as an internal-linkage function give the original register use in the getters that multiply; this replaces the earlier link-time-codegen explanation.", "#964: with fp:fast, fog-like factors written as repeated 1.0f / range expressions match ApplyMrtDepth; ApplyFogParameter is closest with the reciprocal stored in the output slot and negated at the end.", "#964: ApplyLightColorParameter needs an unsigned loop counter. A signed one unrolls into a different induction variable.", "#964: ApplyInitialShaderParameter calls ApplyAmbOclEnable, ApplyMrtGlare and ApplyMrtDepth instead of inlining them, and refills one float[4] for each constant."]
+
+[[unit]]
+module = "xgcore"
 name = "Eva/EmShaderDriverChain"
 band = 4
 reason = "Issue #539: exploration extension queue_rank 5 (band 4, effort 33.55, medium confidence) reviewed the two pending factories, createDriverVsParam (0x180067e50, 0x658) and createDriverPsParam (0x1800684b0, 0x644)."

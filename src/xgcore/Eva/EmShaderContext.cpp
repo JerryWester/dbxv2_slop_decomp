@@ -1,4 +1,5 @@
 #include "Eva/EmDrawContext.h"
+#include "Eva/EmMatrixMath.h"
 #include <math.h>
 #include <string.h>
 
@@ -7,7 +8,6 @@ namespace Eva {
 
 // Unexported matrix helpers (see Eva/EmCamera.h, Eva/EmObject.h, Eva/EmSpriteWork.h).
 void MatrixLookAt(EmMatrix* out, const EmVector* eye, const EmVector* at, const EmVector* up);  // sub_18000fb00
-EmMatrix* MultiplyMatrix(EmMatrix* dst, const EmMatrix* src);                                   // sub_18000f8e0
 void EmMatrixInverse(EmMatrix* out, const EmMatrix* in);                                         // sub_180041aa0
 
 namespace {
@@ -102,23 +102,47 @@ inline void setPsBool(GE::DeviceBase* d, unsigned int reg, int value) {
     *reinterpret_cast<int*>(&cmd[3]) = value;
 }
 
-inline void transpose(EmMatrix& out, const EmMatrix& in) {
-    __m128 r0 = in.r[0];
-    __m128 r1 = in.r[1];
-    __m128 r2 = in.r[2];
-    __m128 r3 = in.r[3];
-    _MM_TRANSPOSE4_PS(r0, r1, r2, r3);
-    out.r[0] = r0;
-    out.r[1] = r1;
-    out.r[2] = r2;
-    out.r[3] = r3;
+inline EmVector rotate(EmVector v, const EmMatrix& m) {
+    EmVector r;
+    r.v = _mm_mul_ps(_mm_set1_ps(v.x), m.r[0]);
+    r.v = _mm_add_ps(r.v, _mm_mul_ps(_mm_set1_ps(v.y), m.r[1]));
+    r.v = _mm_add_ps(r.v, _mm_mul_ps(_mm_set1_ps(v.z), m.r[2]));
+    return r;
+}
+
+inline void normalize(EmVector& v) {
+    float length = sqrtf(v.y * v.y + v.x * v.x + v.z * v.z);
+    if (length != 0.0f) v.v = _mm_mul_ps(v.v, _mm_set1_ps(1.0f / length));
+}
+
+inline EmVector negated(const EmVector& v) {
+    EmVector r;
+    r.v = _mm_setr_ps(-v.x, -v.y, -v.z, -v.w);
+    return r;
+}
+
+inline EmMatrix inverted(const EmMatrix& m) {
+    EmMatrix r = m;
+    EmMatrixInverse(&r, &r);
+    return r;
+}
+
+inline EmVector rowOf(const EmMatrix& m, int i) {
+    EmVector r;
+    r.v = _mm_loadu_ps(m.m[i]);
+    return r;
+}
+
+inline void setVsMatrix(GE::DeviceBase* d, unsigned int reg, const EmMatrix& m) {
+    EmMatrix t;
+    Transpose(t, m);
+    d->SetVertexShaderConstantFloat(reg, t.m[0], 4);
 }
 
 // Colour scaled by its own alpha.
 inline EmVector premultiplied(const EmVector& c) {
-    EmVector r;
-    __m128 v = c.v;
-    r.v = _mm_mul_ps(v, _mm_set1_ps(_mm_cvtss_f32(_mm_shuffle_ps(v, v, _MM_SHUFFLE(3, 3, 3, 3)))));
+    EmVector r = c;
+    r.v = _mm_mul_ps(_mm_set1_ps(r.w), r.v);
     return r;
 }
 
@@ -608,52 +632,60 @@ void EmShaderContext::ApplyInitialShaderParameter() {
     ApplyLayerShadowParameter();
     ApplyFadeColor();
 
-    float one[4] = {1.0f, 1.0f, 1.0f, 1.0f};
-    setVsConst(m_device, VS_ONE_A, one);
-    setVsConst(m_device, VS_ONE_B, one);
-    setPsConst(m_device, PS_ONE, one);
-    float zero[4] = {0.0f, 0.0f, 0.0f, 0.0f};
-    setPsConst(m_device, PS_ZERO, zero);
+    float v[4];
+    v[0] = v[1] = v[2] = v[3] = 1.0f;
+    setVsConst(m_device, VS_ONE_A, v);
+    setVsConst(m_device, VS_ONE_B, v);
+    v[0] = v[1] = v[2] = v[3] = 1.0f;
+    setPsConst(m_device, PS_ONE, v);
+    v[0] = v[1] = v[2] = v[3] = 0.0f;
+    setPsConst(m_device, PS_ZERO, v);
 }
 
 // Lights ---------------------------------------------------------------------
 
 void EmShaderContext::ApplyLightVectorParameter() {
-    // Light directions in object space (rotation of the world matrix undone).
-    EmMatrix inverse = m_world;
-    inverse.m[3][0] = 0.0f;
-    inverse.m[3][1] = 0.0f;
-    inverse.m[3][2] = 0.0f;
-    EmMatrixInverse(&inverse, &inverse);
-
-    EmVector dir[4];
-    for (int i = 0; i < 4; ++i) {
-        const EmVector& d = m_light_direction[i];
-        EmVector v(d.x, d.y, d.z, 0.0f);
-        EmVector t;
-        t.v = _mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_set1_ps(v.x), inverse.r[0]),
-                                    _mm_mul_ps(_mm_set1_ps(v.y), inverse.r[1])),
-                         _mm_mul_ps(_mm_set1_ps(v.z), inverse.r[2]));
-        float length = sqrtf(t.x * t.x + t.y * t.y + t.z * t.z);
-        if (length != 0.0f) t.v = _mm_mul_ps(t.v, _mm_set1_ps(1.0f / length));
-        dir[i] = EmVector(-t.x, -t.y, -t.z, -t.w);
+    EmVector d0(m_light_direction[0].x, m_light_direction[0].y, m_light_direction[0].z, 0.0f);
+    EmVector d1(m_light_direction[1].x, m_light_direction[1].y, m_light_direction[1].z, 0.0f);
+    EmVector d2(m_light_direction[2].x, m_light_direction[2].y, m_light_direction[2].z, 0.0f);
+    EmVector d3(m_light_direction[3].x, m_light_direction[3].y, m_light_direction[3].z, 0.0f);
+    {
+        EmMatrix inverse = m_world;
+        inverse.m[3][0] = 0.0f;
+        inverse.m[3][1] = 0.0f;
+        inverse.m[3][2] = 0.0f;
+        EmMatrixInverse(&inverse, &inverse);
+        d0 = rotate(d0, inverse);
+        normalize(d0);
+        d0 = negated(d0);
+        d1 = rotate(d1, inverse);
+        normalize(d1);
+        d1 = negated(d1);
+        d2 = rotate(d2, inverse);
+        normalize(d2);
+        d2 = negated(d2);
+        d3 = rotate(d3, inverse);
+        normalize(d3);
+        d3 = negated(d3);
     }
-    for (int i = 0; i < 4; ++i) setVsConst(m_device, VS_LIGHT_DIRECTION + 3 * i, &dir[i]);
-    for (int i = 0; i < 2; ++i) setPsConst(m_device, PS_LIGHT_DIRECTION + 3 * i, &dir[i]);
+    setVsConst(m_device, VS_LIGHT_DIRECTION + 0, &d0);
+    setVsConst(m_device, VS_LIGHT_DIRECTION + 3, &d1);
+    setVsConst(m_device, VS_LIGHT_DIRECTION + 6, &d2);
+    setVsConst(m_device, VS_LIGHT_DIRECTION + 9, &d3);
+    setPsConst(m_device, PS_LIGHT_DIRECTION + 0, &d0);
+    setPsConst(m_device, PS_LIGHT_DIRECTION + 3, &d1);
 
     // Camera position in object space.
-    EmMatrix wv = m_world;
-    inverse = *MultiplyMatrix(&wv, &m_view);
-    EmMatrixInverse(&inverse, &inverse);
-    setVsConst(m_device, VS_CAMERA_POSITION, &inverse.r[3]);
+    EmVector eye = rowOf(inverted(m_world * m_view), 3);
+    setVsConst(m_device, VS_CAMERA_POSITION, &eye);
 }
 
 void EmShaderContext::ApplyLightColorParameter() {
-    for (int i = 0; i < 4; ++i) {
+    for (unsigned int i = 0; i < 4; ++i) {
         setVsConst(m_device, s_vs_light_diffuse[i], &m_light_diffuse[i]);
         setPsConst(m_device, s_ps_light_diffuse[i], &m_light_diffuse[i]);
     }
-    for (int i = 0; i < 4; ++i) {
+    for (unsigned int i = 0; i < 4; ++i) {
         setVsConst(m_device, s_vs_light_specular[i], &m_light_specular[i]);
         setPsConst(m_device, s_ps_light_specular[i], &m_light_specular[i]);
     }
@@ -681,11 +713,8 @@ void EmShaderContext::GetLightSpecularColor(EmVector& v, int index) const {
 void EmShaderContext::GetHemiSphereCoeffA(EmVector& v) {
     if (m_light_dirty & 1) {
         EmVector c;
-        c.v = _mm_mul_ps(_mm_sub_ps(_mm_add_ps(premultiplied(m_hemisphere_lower).v, premultiplied(m_hemisphere_upper).v),
-                                    _mm_mul_ps(premultiplied(m_hemisphere_middle).v, _mm_set1_ps(2.0f))),
-                         _mm_set1_ps(0.25f));
-        c = EmVector(c.x, c.y, c.z, 1.0f);
-        m_hemisphere_coeff[0] = c;
+        c.v = _mm_mul_ps(_mm_sub_ps(_mm_add_ps(premultiplied(m_hemisphere_lower).v, premultiplied(m_hemisphere_upper).v), _mm_mul_ps(premultiplied(m_hemisphere_middle).v, _mm_set1_ps(2.0f))), _mm_set1_ps(0.25f));
+        m_hemisphere_coeff[0].v = _mm_setr_ps(c.x, c.y, c.z, 1.0f);
         m_light_dirty &= ~1;
     }
     v = m_hemisphere_coeff[0];
@@ -694,10 +723,8 @@ void EmShaderContext::GetHemiSphereCoeffA(EmVector& v) {
 void EmShaderContext::GetHemiSphereCoeffB(EmVector& v) const {
     if (m_light_dirty & 2) {
         EmVector c;
-        c.v = _mm_mul_ps(_mm_sub_ps(premultiplied(m_hemisphere_upper).v, premultiplied(m_hemisphere_lower).v),
-                         _mm_set1_ps(0.5f));
-        c = EmVector(c.x, c.y, c.z, 1.0f);
-        m_hemisphere_coeff[1] = c;
+        c.v = _mm_mul_ps(_mm_sub_ps(premultiplied(m_hemisphere_upper).v, premultiplied(m_hemisphere_lower).v), _mm_set1_ps(0.5f));
+        m_hemisphere_coeff[1].v = _mm_setr_ps(c.x, c.y, c.z, 1.0f);
         m_light_dirty &= ~2;
     }
     v = m_hemisphere_coeff[1];
@@ -709,8 +736,7 @@ void EmShaderContext::GetHemiSphereCoeffC(EmVector& v) const {
         c.v = _mm_mul_ps(_mm_add_ps(_mm_mul_ps(premultiplied(m_hemisphere_middle).v, _mm_set1_ps(2.0f)),
                                     _mm_add_ps(premultiplied(m_hemisphere_lower).v, premultiplied(m_hemisphere_upper).v)),
                          _mm_set1_ps(0.25f));
-        c = EmVector(c.x, c.y, c.z, 1.0f);
-        m_hemisphere_coeff[2] = c;
+        m_hemisphere_coeff[2].v = _mm_setr_ps(c.x, c.y, c.z, 1.0f);
         m_light_dirty &= ~4;
     }
     v = m_hemisphere_coeff[2];
@@ -718,12 +744,11 @@ void EmShaderContext::GetHemiSphereCoeffC(EmVector& v) const {
 
 // Matrices ---------------------------------------------------------------------
 
-void EmShaderContext::GetWorldMatrixTranspose(EmMatrix& m) const { transpose(m, m_world); }
+void EmShaderContext::GetWorldMatrixTranspose(EmMatrix& m) const { TransposeDirect(m, m_world); }
 
 void EmShaderContext::GetWV(EmMatrix& m) const {
     if (m_matrix_dirty & DIRTY_WORLD_VIEW) {
-        EmMatrix t = m_world;
-        m_wv = *MultiplyMatrix(&t, &m_view);
+        m_wv = m_world * m_view;
         m_matrix_dirty &= ~DIRTY_WORLD_VIEW;
     }
     m = m_wv;
@@ -731,18 +756,15 @@ void EmShaderContext::GetWV(EmMatrix& m) const {
 
 void EmShaderContext::GetWVTranspose(EmMatrix& m) const {
     if (m_matrix_dirty & DIRTY_WORLD_VIEW) {
-        EmMatrix t = m_world;
-        m_wv = *MultiplyMatrix(&t, &m_view);
+        m_wv = m_world * m_view;
         m_matrix_dirty &= ~DIRTY_WORLD_VIEW;
     }
-    transpose(m, m_wv);
+    TransposeDirect(m, m_wv);
 }
 
 void EmShaderContext::GetWVP(EmMatrix& m) const {
     if (m_matrix_dirty & DIRTY_WVP) {
-        EmMatrix t = m_world;
-        EmMatrix wv = *MultiplyMatrix(&t, &m_view);
-        m_wvp = *MultiplyMatrix(&wv, &m_projection);
+        m_wvp = m_world * m_view * m_projection;
         m_matrix_dirty &= ~DIRTY_WVP;
     }
     m = m_wvp;
@@ -750,18 +772,15 @@ void EmShaderContext::GetWVP(EmMatrix& m) const {
 
 void EmShaderContext::GetWVPTranspose(EmMatrix& m) const {
     if (m_matrix_dirty & DIRTY_WVP) {
-        EmMatrix t = m_world;
-        EmMatrix wv = *MultiplyMatrix(&t, &m_view);
-        m_wvp = *MultiplyMatrix(&wv, &m_projection);
+        m_wvp = m_world * m_view * m_projection;
         m_matrix_dirty &= ~DIRTY_WVP;
     }
-    transpose(m, m_wvp);
+    TransposeDirect(m, m_wvp);
 }
 
 void EmShaderContext::GetLightVP_PM(EmMatrix& m) const {
     if (m_matrix_dirty & DIRTY_LIGHT_PM) {
-        EmMatrix t = m_light_view_pm;
-        m_light_vp_pm = *MultiplyMatrix(&t, &m_light_projection_pm);
+        m_light_vp_pm = m_light_view_pm * m_light_projection_pm;
         m_matrix_dirty &= ~DIRTY_LIGHT_PM;
     }
     m = m_light_vp_pm;
@@ -769,25 +788,24 @@ void EmShaderContext::GetLightVP_PM(EmMatrix& m) const {
 
 void EmShaderContext::GetLightVP_SM(EmMatrix& m) const {
     if (m_matrix_dirty & DIRTY_LIGHT_SM) {
-        EmMatrix t = m_light_view_sm;
-        m_light_vp_sm = *MultiplyMatrix(&t, &m_light_projection_sm);
+        m_light_vp_sm = m_light_view_sm * m_light_projection_sm;
         m_matrix_dirty &= ~DIRTY_LIGHT_SM;
     }
     m = m_light_vp_sm;
 }
 
 void EmShaderContext::SetLightScaleBiasMatrix_PM(float width, float height) {
-    m_light_scale_bias_pm.Row(0) = EmVector(0.5f, 0.0f, 0.0f, 0.0f);
-    m_light_scale_bias_pm.Row(1) = EmVector(0.0f, -0.5f, 0.0f, 0.0f);
-    m_light_scale_bias_pm.Row(2) = vec(s_axis_z);
-    m_light_scale_bias_pm.Row(3) = EmVector(0.5f / width + 0.5f, 0.5f / height + 0.5f, 0.0f, 1.0f);
+    m_light_scale_bias_pm.r[0] = _mm_setr_ps(0.5f, 0.0f, 0.0f, 0.0f);
+    m_light_scale_bias_pm.r[1] = _mm_setr_ps(0.0f, -0.5f, 0.0f, 0.0f);
+    m_light_scale_bias_pm.r[2] = _mm_load_ps(s_axis_z);
+    m_light_scale_bias_pm.r[3] = _mm_setr_ps(0.5f / width + 0.5f, 0.5f / height + 0.5f, 0.0f, 1.0f);
 }
 
 void EmShaderContext::SetLightScaleBiasMatrix_SM(float width, float height) {
-    m_light_scale_bias_sm.Row(0) = EmVector(0.5f, 0.0f, 0.0f, 0.0f);
-    m_light_scale_bias_sm.Row(1) = EmVector(0.0f, -0.5f, 0.0f, 0.0f);
-    m_light_scale_bias_sm.Row(2) = vec(s_axis_z);
-    m_light_scale_bias_sm.Row(3) = EmVector(0.5f / width + 0.5f, 0.5f / height + 0.5f, 0.0f, 1.0f);
+    m_light_scale_bias_sm.r[0] = _mm_setr_ps(0.5f, 0.0f, 0.0f, 0.0f);
+    m_light_scale_bias_sm.r[1] = _mm_setr_ps(0.0f, -0.5f, 0.0f, 0.0f);
+    m_light_scale_bias_sm.r[2] = _mm_load_ps(s_axis_z);
+    m_light_scale_bias_sm.r[3] = _mm_setr_ps(0.5f / width + 0.5f, 0.5f / height + 0.5f, 0.0f, 1.0f);
 }
 
 void EmShaderContext::GetNearFar(float& near_clip, float& far_clip) const {
@@ -804,10 +822,8 @@ void EmShaderContext::GetNearFar(float& near_clip, float& far_clip) const {
 
 void EmShaderContext::ApplyMatrixVP() {
     EmMatrix projection = m_projection;
-    EmMatrix view = m_view;
-    EmMatrix m;
-    transpose(m, *MultiplyMatrix(&view, &projection));
-    m_device->SetVertexShaderConstantFloat(0, m.m[0], 4);
+    EmMatrix m = m_view * projection;
+    setVsMatrix(m_device, 0, m);
 }
 
 void EmShaderContext::ApplyMatrix2D() {
@@ -843,19 +859,19 @@ void EmShaderContext::SetFogEnable(int enable, const float* near_dist, const flo
 void EmShaderContext::ApplyFogParameter() {
     m_device->SetPixelShaderConstantBool(PSB_FOG, &m_fog_enable, 1);
     float fog[4];
-    float r = 1.0f / (m_fog_far - m_fog_near);
     fog[0] = m_fog_near;
     fog[1] = m_fog_far;
-    fog[2] = r * m_fog_far;
-    fog[3] = -r;
+    fog[3] = 1.0f / (m_fog_far - m_fog_near);
+    fog[2] = fog[3] * m_fog_far;
+    fog[3] = -fog[3];
     setVsConst(m_device, VS_FOG, fog);
     float height[4];
-    float a = 1.0f / (m_height_fog[1] - m_height_fog[0]);
-    height[0] = a * m_height_fog[1];
-    height[1] = -a;
-    float b = 1.0f / (m_height_fog[3] - m_height_fog[2]);
-    height[2] = b * m_height_fog[3];
-    height[3] = -b;
+    height[1] = 1.0f / (m_height_fog[1] - m_height_fog[0]);
+    height[0] = height[1] * m_height_fog[1];
+    height[1] = -height[1];
+    height[3] = 1.0f / (m_height_fog[3] - m_height_fog[2]);
+    height[2] = height[3] * m_height_fog[3];
+    height[3] = -height[3];
     setVsConst(m_device, VS_HEIGHT_FOG, height);
     setPsConst(m_device, PS_FOG_COLOR, &m_fog_color);
     setPsConst(m_device, PS_FOG_PARAM, &m_fog_param);
@@ -883,10 +899,7 @@ void EmShaderContext::SetLayerShadowParameter(float a, float b, float c, float d
     m_layer_shadow_param[1] = b;
     m_layer_shadow_param[2] = c;
     m_layer_shadow_param[3] = d;
-    float cr = color.r > 0.0f ? color.r : 0.0f;
-    float cg = color.g > 0.0f ? color.g : 0.0f;
-    float cb = color.b > 0.0f ? color.b : 0.0f;
-    m_layer_shadow_color.Set(cr, cg, cb, 1.0f);
+    m_layer_shadow_color.Set(color.r > 0.0f ? color.r : 0.0f, color.g > 0.0f ? color.g : 0.0f, color.b > 0.0f ? color.b : 0.0f, 1.0f);
     if (apply) ApplyLayerShadowParameter();
 }
 
@@ -914,7 +927,9 @@ void EmShaderContext::ApplyFadeColor() {
 
 // Feature switches ---------------------------------------------------------------
 
-void EmShaderContext::ApplyAmbOclEnable() {
+// Called, not inlined, by ApplyInitialShaderParameter (as are ApplyMrtGlare and
+// ApplyMrtDepth below).
+__declspec(noinline) void EmShaderContext::ApplyAmbOclEnable() {
     m_device->SetVertexShaderConstantBool(VSB_AMB_OCL, &m_amb_ocl_enable, 1);
     setVsConst(m_device, VS_AMB_OCL_COLOR, &m_amb_ocl_color);
 }
@@ -932,11 +947,11 @@ void EmShaderContext::ApplyFixProjXEnable() {
     float w = m_fix_proj_x_center.w;
     m_fix_proj_x_center.w = 1.0f;
     const EmVector& c = m_fix_proj_x_center;
-    __m128 p = _mm_add_ps(_mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_set1_ps(c.y), m_view.r[1]),
-                                                _mm_mul_ps(_mm_set1_ps(c.x), m_view.r[0])),
-                                     _mm_mul_ps(_mm_set1_ps(c.z), m_view.r[2])),
-                          m_view.r[3]);
+    __m128 p = _mm_mul_ps(_mm_set1_ps(c.y), m_view.r[1]);
+    p = _mm_add_ps(p, _mm_mul_ps(_mm_set1_ps(c.x), m_view.r[0]));
+    p = _mm_add_ps(p, _mm_mul_ps(_mm_set1_ps(c.z), m_view.r[2]));
     m_fix_proj_x_center.w = w;
+    p = _mm_add_ps(p, m_view.r[3]);
     float z = _mm_cvtss_f32(_mm_shuffle_ps(p, p, _MM_SHUFFLE(2, 2, 2, 2)));
     if (z > 0.0f) {
         float s = 1.0f / z;
@@ -967,21 +982,21 @@ void EmShaderContext::SetMrtGlareEnable(int enable, const float* threshold, cons
     if (apply) ApplyMrtGlare(enable);
 }
 
-void EmShaderContext::ApplyMrtGlare(int enable) {
+__declspec(noinline) void EmShaderContext::ApplyMrtGlare(int enable) {
     setPsBool(m_device, PSB_MRT_GLARE, enable);
     if (enable) setPsConst(m_device, PS_MRT_GLARE, &m_mrt_glare_param);
 }
 
-void EmShaderContext::ApplyMrtDepth(int enable) {
+__declspec(noinline) void EmShaderContext::ApplyMrtDepth(int enable) {
     setPsBool(m_device, PSB_MRT_DEPTH, enable);
     if (!enable) return;
     float v[4];
-    float range = m_mrt_depth_far - m_mrt_depth_near;
-    float r = 1.0f / range;
-    v[0] = m_mrt_depth_near;
+    float near_dist = m_mrt_depth_near, far_dist = m_mrt_depth_far;
+    float range = far_dist - near_dist;
+    v[0] = near_dist;
     v[1] = range;
-    v[2] = r * m_mrt_depth_far;
-    v[3] = -r;
+    v[2] = 1.0f / range * far_dist;
+    v[3] = -(1.0f / range);
     setVsConst(m_device, VS_MRT_DEPTH, v);
 }
 
