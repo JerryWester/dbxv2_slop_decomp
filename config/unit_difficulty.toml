@@ -5201,6 +5201,23 @@ deferred_reason = "??_GCPacketSystemFlag (30%): retail inlines the packet destru
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/NeSystemResult"
+band = 2
+reason = "Issue #872: class expansion of the generated deleting-destructor-only groups NeSystemResult / NeSystemResultEvaluate and their packets (DBXV2 non-generated prospective/extension queues exhausted; queued sibling of NeSystemFlag #863). 21/23 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Two event classes whose packet members are interleaved in one block (0x140222910..0x140223463: both events, then CPacketSystemResultEvaluate, then CPacketSystemResult), so one TU. NeSystemResult : INetworkBroadcast : INetworkEvent (vtable dat_140f928e8, 14 slots) plus Singleton<NeSystemResult> at +0x40 (dat_140f92960 in the constructor; instance dat_141581a90) and a vector of 0x14-byte entries at +0x48. NeSystemResultEvaluate has the same shape (vtable dat_140f92a20, Singleton dat_140f92a98, instance dat_141581a80). Own slots: ??_G, vf04, vf06 and GetPacketType (0x140222ae0 returns 0x13, 0x140222ff0 returns 0x15; both missing from symbols.txt, added). Slot 1 of both tables is 0x140222b60; that ICF copy lies inside the NeSystemResult block, so it is assigned as NeSystemResult::vf01. The other slots are shared ICF or INetworkEvent bodies and stay unassigned. Packets: vtables dat_140f92b80 (type 0x13, size 0x10) and dat_140f92af8 (type 0x15, size 0x10). 0x140223470 starts the NeSystemResultScore block."
+scope_functions = ["0x140222910", "0x140222a20", "0x140222a60", "0x140222ae0", "0x140222af0", "0x140222b60", "0x140222c00", "0x140222cd0", "0x140222e20", "0x140222f30", "0x140222f70", "0x140222ff0", "0x140223000", "0x140223060", "0x1402230e0", "0x140223230", "0x140223260", "0x140223270", "0x1402232c0", "0x140223350", "0x140223380", "0x140223390", "0x1402233e0"]
+class_recovery = "partial"
+recovery_notes = "21/23 listed functions exact. Relocations checked: INetworkEvent constructor sub_1401fd170, empty vf01 0x14001f580, the vtables and instances in scope_notes, Monitor/HeapFree/operator new imports, SetReceivedSequence sub_1401fd1d0, NextSequence sub_1401fd1e0, the network manager dat_14157f0b0 (IsConnected sub_1401fda40, Send sub_1401fdee0, SendTo sub_1401fdf00), the result getter sub_14023fd50, NetPacketBase sub_1401ff500/sub_1401ff520 and the vector reallocation sub_1401ff5e0 (0x239 bytes) and destructor sub_1401ff8b0 (0x81 bytes), which both Entry instantiations call; identified as ICF copies by call context, the 0x14-byte element and equal size, not compared byte for byte. Partials: the two packet ??_G. The collecting object behind sub_14023fd50 is a local view with three arrays; names of its fields and of the payload fields are guesses."
+behavior = "Battle result exchange. NeSystemResult (packet type 0x13) queues a short and a float, NeSystemResultEvaluate (packet type 0x15) queues an int; both do so only while the network manager is connected, for target -1. NeSystemResult takes the event monitor while queuing, NeSystemResultEvaluate does not. The next update (vf04) stamps each entry with the own session slot and a new sequence number, sends it with Send(packet, 3, 1) when the target is -1 and with SendTo(packet, target, 1) otherwise, then clears the queue. On receive (vf06) the values go into per-session-slot arrays (+0x1d4, +0x1ec and +0x204) of the object returned by sub_14023fd50."
+elapsed_hours = 0.2
+iterations = 24
+discoveries = ["Claim #872: vf04 is exact when the target test comes first and each branch copies the payload, stamps it and builds its own packet (as in NeAreaLock); the compiler merges the common head, which looks like one packet and a late test in retail.", "Claim #872: the duplicated unlock on the not-connected path needs the inline Queue helper known from NeAreaLock #740."]
+deferred_reason = "??_GCPacketSystemResult and ??_GCPacketSystemResultEvaluate (30%): retail inlines the packet destructor while vf04 calls the out-of-line copy; needs the per-unit flag decision in issue #806. The out-of-line choice keeps vf04 and the destructors exact."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/NetworkErrorManager"
 band = 4
 reason = "Issue #691: class expansion of the generated deleting-destructor-only group Game/Battle/NetworkErrorManager (DBXV2 non-generated prospective/extension queues exhausted; coordinator-assigned Job::Helper-derived candidate). RTTI/vtable/caller review found a 0x68-byte Job::Helper + Singleton<NetworkErrorManager> class with eleven adjacent members; 9/11 match exact with MSVC v141. Band 4 for the 0x2ec-byte Check with an inlined std::string copy loop."
