@@ -79,6 +79,8 @@ void* user0;           // 0x10
 
     class DecalMaterialRevertInfo {
     public:
+        DecalMaterialRevertInfo() : m_type(static_cast<DecalType>(-1)) {}
+
         // Swaps one empty vector through all four lists, so each list takes
         // the previous one's contents and only the last is freed.
         void Reset() {

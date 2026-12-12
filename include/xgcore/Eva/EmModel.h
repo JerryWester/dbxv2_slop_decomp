@@ -132,6 +132,7 @@ public:
     const EMG_TEXTURE** GetTextureList() const { return m_textures; }
     const EMG_TEXTURE* GetTexture(int index) const { return m_textures[index]; }
     int GetTextureCount() const { return m_texture_count; }
+    const EMG_BOUNDING* GetBounding() const;
 
     const EMG_MESH_GROUP* m_header;         // 0x00
     const EMO_MESH_GROUP_INFO* info;        // 0x08
@@ -153,6 +154,7 @@ public:
 
     explicit EmMeshGroup(const EmMeshGroupShared* shared);
     ~EmMeshGroup();
+    const EmMeshGroupShared* GetSharedData() const;
     // The group's bounds; EMO_MESH_GROUP_INFO is read through the culling view.
     const EMG_BOUNDING* GetBounding() const;
     const EMG_MESH** GetMeshList() const;
@@ -183,7 +185,11 @@ public:
     EmModelShared(const EMG_HEADER* header, const EMG_HEADER* source);
     ~EmModelShared();
 
+#ifdef XGCORE_EXPORTS
     int GetNodeIndex() const { return m_header->node_index; }
+#else
+    int GetNodeIndex() const;
+#endif
 
     const EMG_HEADER* m_header;              // 0x00
     EmMeshGroupShared** m_mesh_groups;       // 0x08
@@ -207,6 +213,7 @@ class XGCORE_API EmModel {
 public:
     explicit EmModel(const EmModelShared* shared);
     ~EmModel();
+    const EmModelShared* GetSharedData() const;
     static unsigned __int64 CalcHeapSize(const EmModelShared* shared);
     void AssignMaterial(EmMaterialContainer* container);
     void Draw(EmDrawContext* context, const EmObjectCompiledPair* pair);

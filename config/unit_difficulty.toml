@@ -2546,6 +2546,22 @@ discoveries = ["Claim #328 matched 8/16 functions (437/1792 bytes) with 100% ide
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Vfx/Object"
+band = 3
+reason = "Claim #819: recovered full XG::Game::Vfx::Object + VfxObjectMaterialColorMCbFunctor + ObjectBoundingTraverser + ObjectCompiledManager TU (0x1409594a0..0x14095b399, 30 functions, zero gaps). 24/30 match 100.00% exact (114/114 relocations audited 1-to-1, including 8/8 ObjectCompiledManager, 5/5 ObjectBoundingTraverser/IEmObjectTraverser, 1/1 VfxObjectMaterialColorMCbFunctor, 1/1 DecalMaterialRevertInfo, and 9/16 Object: ~Object, InitPool, Release, GetEmObject, vf11, vf00, DebugDraw, vf21, vf27); remaining 6 (ctor 0xf8 vs 0xfb, Create 0x1d6 vs 0x1c7, vf12 0xf2 exact size, vf02 0x6bf exact size, SetMotion 0xb1 exact size, Update 0x533 vs 0x52c) differ only by minor register allocation or loop unrolling."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Full TU 0x1409594a0..0x14095b399 (30 functions, zero gaps, including 5 leaf virtuals discovered from vtables: Object::vf11, Object::vf21, Object::vf27, IEmObjectTraverser::Uninstantiate, ~Singleton<ObjectCompiledManager>)."
+scope_functions = ["0x1409594a0", "0x1409595a0", "0x1409595d0", "0x1409596f0", "0x140959720", "0x140959760", "0x140959940", "0x1409599c0", "0x140959a90", "0x140959aa0", "0x140959ba0", "0x140959be0", "0x140959c30", "0x14095a2f0", "0x14095a490", "0x14095a550", "0x14095a570", "0x14095a580", "0x14095a5a0", "0x14095aae0", "0x14095ac60", "0x14095adf0", "0x14095ae80", "0x14095af30", "0x14095af50", "0x14095af90", "0x14095b0b0", "0x14095b1f0", "0x14095b270", "0x14095b380"]
+class_recovery = "reviewed"
+recovery_notes = "24/30 exact (114/114 relocations audited 1-to-1). Confirmed Object layout (0x230B: Effect 0x190 + EmObject* +0x190, EmMaterialContainer* +0x198, EmTextureContainer* +0x1a0, std::array<EmMotion*,2> +0x1a8, std::array<uint32,2> m_compiled_handles +0x1b8, int m_compiled_index +0x1c0, uint32 m_motion_id +0x1c4, EffectSfix32 m_fix_frame +0x1c8, m_max_frame +0x1cc, VfxObjectMaterialColorMCbFunctor* +0x1d0, int m_decal_id +0x1d8, unordered_map +0x1e0, float m_alpha +0x220), ObjectCompiledManager (0x40B), ObjectBoundingTraverser (0x10B), and VfxObjectMaterialColorMCbFunctor (0x18B)."
+behavior = "VFX 3D model effect instance driving up to two EmMotion tracks (node + material), ping-pong double-buffered EmObjectCompiled snapshots via ObjectCompiledManager, optional carving decal registration via DecalManager, material alpha callback via VfxObjectMaterialColorMCbFunctor, grass-action camera override pass, and debug wireframe/bounding-sphere traversal via ObjectBoundingTraverser."
+elapsed_hours = 0.25
+iterations = 4
+discoveries = ["Claim #819 matched 24/30 functions (114/114 relocations audited 1-to-1), including 8/8 ObjectCompiledManager, 5/5 ObjectBoundingTraverser/IEmObjectTraverser, VfxObjectMaterialColorMCbFunctor::Call, DecalMaterialRevertInfo dtor, and 9/16 Object methods.", "Confirmed IEmObjectTraverser::VisitModelGroup (slot 4) receives const EmObjectCompiledPair* in r8 and all Visit* methods have empty default bodies, plus slot 0 is Uninstantiate() { delete this; } and slot 1 is virtual ~IEmObjectTraverser().", "Confirmed xgcore EmMeshGroup::GetSharedData, EmMeshGroupShared::GetBounding, EmModel::GetSharedData, EmModelShared::GetNodeIndex, and EmObjectCompiled getters are imported out-of-line by DBXV2 clients; guarded xgcore inline bodies under XGCORE_EXPORTS with zero xgcore regressions."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Vfx/ObjectContainer"
 band = 3
 reason = "Claim #678: recovered full XG::Game::Vfx::ObjectContainer + ObjectResource TU (0x14095b3a0..0x14095d531, 33 functions, zero gaps). 29/33 match 100.00% exact (101/101 relocations audited 1-to-1, including RegisterJob<ObjectContainer>, ??_EObject, ??_GObjectContainer, vf03..vf17, vf19..vf22, JobCleanup, and all 7 ObjectResource methods); only ctor (0x38e vs 0x39e, redundant loop guard), vf00 (/fp:fast maxss vs comiss), vf18 (/fp:fast jp-elision), and JobDraw (93.44%, GetSub90 jump-threading) differ."

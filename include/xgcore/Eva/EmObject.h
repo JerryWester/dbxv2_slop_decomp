@@ -168,6 +168,7 @@ struct XGCORE_API __declspec(align(16)) EmObjectCompiled {
     void Uninstantiate();
     void Copy(const EmObjectCompiled* src, unsigned int flags);
 
+#ifdef XGCORE_EXPORTS
     EmMatrix* GetBaseMatrix() const { return at<EmMatrix>(base_matrix); }
     EmMatrix* GetBaseInverseMatrix() const { return at<EmMatrix>(base_inverse_matrix); }
     EmMatrix* GetLocalMatrixList() const { return list<EmMatrix>(local_matrices); }
@@ -176,6 +177,16 @@ struct XGCORE_API __declspec(align(16)) EmObjectCompiled {
     EmMaterialValue* GetMaterialValueList() const { return list<EmMaterialValue>(material_values); }
     int GetPaletteMatrixEnable() const { return palette_enable; }
     void SetPaletteMatrixEnable(int enable) { palette_enable = enable; }
+#else
+    EmMatrix* GetBaseMatrix() const;
+    EmMatrix* GetBaseInverseMatrix() const;
+    EmMatrix* GetLocalMatrixList() const;
+    EmMatrix* GetPaletteMatrixList() const;
+    int* GetModelIndexList() const;
+    EmMaterialValue* GetMaterialValueList() const;
+    int GetPaletteMatrixEnable() const;
+    void SetPaletteMatrixEnable(int enable);
+#endif
 
     template <class T>
     T* at(unsigned int offset) const {
@@ -245,12 +256,16 @@ public:
 
 class IEmObjectTraverser {
 public:
-    virtual void vf00() = 0;
-    virtual void vf01() = 0;
-    virtual void VisitMeshGroup(EmMeshGroup* mesh_group, const EmObjectCompiledPair* pair) = 0;  // GUESS names
-    virtual void VisitModel(EmModel* model, const EmObjectCompiledPair* pair) = 0;
-    virtual void VisitModelGroup(EmModelGroup* model_group) = 0;
-    virtual void VisitObject(class EmObject* object, const EmObjectCompiledPair* pair) = 0;  // GUESS name
+    virtual void Uninstantiate() { delete this; }
+    virtual ~IEmObjectTraverser() {}
+    virtual void VisitMeshGroup(EmMeshGroup* mesh_group, const EmObjectCompiledPair* pair) {}  // GUESS names
+    virtual void VisitModel(EmModel* model, const EmObjectCompiledPair* pair) {}
+#ifdef XGCORE_EXPORTS
+    virtual void VisitModelGroup(EmModelGroup* model_group) {}
+#else
+    virtual void VisitModelGroup(EmModelGroup* model_group, const EmObjectCompiledPair* pair) {}
+#endif
+    virtual void VisitObject(class EmObject* object, const EmObjectCompiledPair* pair) {}  // GUESS name
 };
 
 // GUESS: inverse of a matrix. LTCG-private helper.
