@@ -119,19 +119,25 @@ deferred_reason = "Create differs by one register (rdx vs rcx). analyseSettingSt
 
 [[unit]]
 module = "xgcore"
-name = "Eva/EmMeshGroup"
+name = "Eva/EmModel"
 band = 4
-reason = "#530: extension with four exported accessors (GetBounding, implicit operator=, GetMeshList, GetMesh), all exact. The nine older functions keep their prior scores; band 4 reflects the unmatched DrawMesh/updateSamplers bodies."
+reason = "#987/#989: Eva/EmMeshGroup was merged into this unit; band 4 reflects the unmatched DrawMesh, updateSamplers and EmMeshGroupShared constructor bodies."
 scope_reviewed = true
 layout_known = true
-scope_notes = "#530 review: EmMeshGroup is {m_shared, m_material_indices, m_samplers, m_mesh_count, m_texture_count} (0x20). GetBounding returns m_shared->info (+0x08) viewed as EMG_BOUNDING; GetMeshList and GetMesh read m_shared->m_meshes (+0x10). operator= is the implicit trivial copy, which the dllexport class emits on its own; an out-of-line '= default' gives a member-wise copy instead of the target's two movups."
-scope_functions = ["0x1800322f0", "0x180032380", "0x180032420", "0x180032430", "0x1800325f0", "0x180032650", "0x180032790", "0x1800328c0", "0x180033100", "0x180033320", "0x1800335f0", "0x18003c370", "0x180099790", "0x1800997b0", "0x1800997c0"]
+scope_notes = "EmMeshGroup, EmModel, EmModelGroup and their Shared classes are one source file. Evidence: EmModel::CalcHeapSize keeps shared->m_mesh_groups in a register across the EmMeshGroup::CalcHeapSize call, ~EmModel expands ~EmMeshGroup in place, and the functions are contiguous in the order MeshGroup, Model, ModelGroup, MeshGroupShared, ModelShared, ModelGroupShared. EmMeshGroup is {m_shared, m_material_indices, m_samplers, m_mesh_count, m_texture_count} (0x20). Its implicit operator= is the trivial copy that the dllexport class emits on its own (#530)."
+scope_functions = ["0x1800322f0", "0x180032380", "0x180032420", "0x180032430", "0x1800325f0", "0x180032650", "0x180032790", "0x1800328c0", "0x180033100", "0x180033320", "0x1800335f0", "0x18003c370", "0x180099790", "0x1800997b0", "0x1800997c0", "0x1800336c0", "0x180033720", "0x1800337a0", "0x180033860", "0x180033920", "0x180033980", "0x180033af0", "0x180033ba0", "0x180033c80", "0x180033d90", "0x180033df0", "0x180033e90", "0x180034200", "0x180033fa0", "0x180034990", "0x180034a10", "0x180034b30", "0x180034000", "0x180034750", "0x1800347f0", "0x180034930", "0x180034210", "0x180034220", "0x180034230", "0x180034240", "0x180034280", "0x180034610", "0x1800107d0", "0x180030f10"]
 class_recovery = "partial"
-recovery_notes = "#530: 6/15 listed functions exact (+4 accessors, 43 bytes). Layout and the public accessors are recovered; ctor/dtor/CalcHeapSize/AssignMaterial/Draw/DrawMesh/SetTexture/updateSamplers/checkAndKeepSamplersUpToDate keep earlier differences that were not reattempted here."
-behavior = "Accessors expose the shared mesh-group data: bounds, mesh list and indexed mesh."
-iterations = 2
-discoveries = ["Exported implicit special members of dllexport classes need only the manifest entry, not a declaration; declaring operator= out of line changes its codegen."]
-deferred_reason = "The pre-existing unmatched members were out of scope for this accessor extension and were not reattempted."
+recovery_notes = "#987/#989: 29/44 listed functions exact (was 17/44 over the two units). Layouts, accessors, heap sizes, destructors and material assignment are recovered. Draw paths and the shared mesh group's constructor and destructor still differ."
+behavior = "Each object and everything it owns share one allocation, which CalcHeapSize adds up and the constructor carves out in the same order. Assigning materials looks each mesh's material up by name and rebuilds its samplers when the material or its revision changes. Drawing places rigid models at their node."
+discoveries = [
+  "Destructors declared throw() get no terminate frame; with the implicit noexcept they do, and so do functions that expand them.",
+  "Placement new through a form with no matching delete (EmStorage in Eva/EmPlacement.h) leaves no constructor cleanup state; the standard form does.",
+  "A heap size kept in a small class object (EmHeapSize) instead of a plain variable gives the retail register order in three CalcHeapSize functions. SamplerArray::CalcHeapSize is the exception: there the plain variable is closer.",
+  "EmMaterialContainer::GetMaterial expanded in callers tests index < 0 before it loads m_impl, so the index check comes first there.",
+  "EmModel::Accept is forceinline so that EmModelGroup::Accept expands it; dllexport still emits the standalone copy, which is exact.",
+  "#530: exported implicit special members of dllexport classes need only the manifest entry, not a declaration.",
+]
+deferred_reason = "Registers only: EmMeshGroup::CalcHeapSize, constructors of EmMeshGroup and EmModelGroup; one swapped base/index pair: EmModelGroup::Accept. Near: EmModelGroup::Draw (the constant 1 goes through eax), EmModel::Draw (null test of the local matrix list is placed differently), EmMeshGroup::Draw (stack copy scheduling), SetTexture (pool pointer kept in r10 across calls, two extra null tests). EmMeshGroupShared::CalcHeapSize sums size + n*8 before adding 0xf in retail and cl redistributes it in every form tried; EmModelShared::CalcHeapSize and constructor expand it and inherit the difference. ~EmMeshGroupShared and its constructor need the buffer pool functions (Find, Remove, CreateAdd*) visible, so start from the pool units. DrawMesh and updateSamplers were not reattempted."
 
 [[unit]]
 module = "xgcore"

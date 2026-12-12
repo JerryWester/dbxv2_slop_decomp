@@ -233,3 +233,20 @@ For query output, pass `&value` to the reviewed slot and then read the needed
 prefix or `vectors[0]`. A standalone `EmVector` is only 16 bytes. Matching a
 consumer's instructions does not prove that its temporary has enough storage
 for an external query's complete write.
+
+## Objects carved out of one allocation (v140, xgcore)
+
+The `Eva` model classes size an allocation with `CalcHeapSize` and lay it out in
+the constructor. `include/xgcore/Eva/EmPlacement.h` has the shared helpers. What
+made these functions exact (#987):
+
+- Declare the destructors `throw()`. With the implicit `noexcept`, cl 19.00 adds
+  a terminate frame to a destructor that calls unknown functions, and to every
+  function that expands it. `throw()` adds none. Use it only where retail shows
+  no frame and the destructor is seen expanded or called that way.
+- Construct with a placement form that has no matching `operator delete`. The
+  standard form leaves cleanup state in the caller.
+- Accumulate the size in a small class object instead of a local variable. This
+  changes the register order, not the arithmetic.
+- An inline helper evaluated twice (a test, then its use) loads its pointers
+  before the branch. Storing the result first does not.
