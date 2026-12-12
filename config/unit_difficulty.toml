@@ -3899,6 +3899,22 @@ discoveries = ["Claim #398 is the first action attempt. Chose untouched explorat
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/CSAvaterEffect"
+band = 2
+reason = "Issue #799: class expansion of a generated deleting-destructor-only group (prospective exploration rank 1017, band 2). RTTI/vtable review found a small Menu::OggyBase subclass with six own functions. All match exactly with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: CSAvaterEffect : Menu::OggyBase (no OggyBaseSe). Vtable dat_1410aa6e8 (18 slots): own entries are [0] ??_G 0x1404deb40, [9] vf09 0x1404dedd0 and [17] vf17 0x1404dec20. Slot 11 (0x140196d00) and slot 12 (0x14008f4e0) are ICF-shared bodies and stay unassigned. The constructor 0x1404dea50 and ??_G are the only vtable writers. Play 0x1404ded20 and AddHandler 0x1404ded80 are called by CSTribeSelect::vf09 and by two EditCharacter event helpers on the same pointer the constructor returned. Owners allocate 0x210 bytes. Members: state +0x1e0, play-on-create +0x1e4, value +0x1e8, suspend-on-end +0x1ec and a vector of 0x18-byte callback records +0x1f0. STL instances 0x1404de800 (emplace reallocate) and 0x1400edb40 (folded vector destructor) stay external."
+scope_functions = ["0x1404dea50", "0x1404deb40", "0x1404dec20", "0x1404ded20", "0x1404ded80", "0x1404dedd0"]
+class_recovery = "partial"
+recovery_notes = "6/6 listed functions exact. Relocation and callee targets were checked one-to-one. The bodies of the ICF-shared slots 11 and 12 and the exact original member names are not established."
+behavior = "Effect movie of the character creation menus. The constructor loads one of the AVATAR_MAKE_FOG_FRONT movies (IN, OUT, FADEOUT). Once loaded, it plays immediately when requested at construction, or later through Play(value). The movie reports a two-number event: event 1 either suspends the menu or makes it ready again. Registered callbacks for the event then run and return an action: remove the callback and continue, stop, or write a UI value slot. While playing, vf09 polls callbacks registered for event 5 every frame, and the stop action there also skips the base update."
+elapsed_hours = 0.4
+iterations = 3
+discoveries = ["Claim #799: the file table must be a flat pointer array indexed with kind * 2. A two-dimensional array sign-extends the index before doubling.", "Play and vf09 share one body, so it needs a __forceinline helper at /Ob1.", "The deleting destructor clears the callback vector by swapping with a temporary before the member destructor runs."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/CSEditItem"
 band = 4
 reason = "#455 implements previously untouched source after #399 triage and #453 prefix correction. All3 listed lifetime functions match1002/1002 bytes: constructor541, destructor401, deleting wrapper60. Five canonical-v141 matching attempts recover actual callback-pointer versus data-pointer distinction; no flags/SDK/register constraints changed. Band4 now covers the newly named pending extension:2910-byte update,95-byte draw,296-byte fragmented event handler; do not apply the old lifetime band3 to that expanded scope."

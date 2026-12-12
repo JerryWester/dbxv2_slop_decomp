@@ -855,6 +855,11 @@ complete = true
 functions = ["0x1407ae8a0", "0x1407aea20", "0x1407aebc0"]
 
 [[unit]]
+name = "Game/Menu/CSAvaterEffect"
+complete = true
+functions = ["0x1404dea50", "0x1404deb40", "0x1404dec20", "0x1404ded20", "0x1404ded80", "0x1404dedd0"]
+
+[[unit]]
 name = "Game/Menu/CSEditItem"
 complete = false
 functions = ["0x140502aa0", "0x140502cc0", "0x140502e60", "0x140502ea0", "0x140502fd0", "0x1405031a0"]
