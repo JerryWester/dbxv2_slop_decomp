@@ -85,21 +85,6 @@ void NeGbbItemStateConfirm::Request(short slot, int value0a, int value0c, short 
     }
 }
 
-CPacketGbbItemStateConfirm::CPacketGbbItemStateConfirm(const GbbItemStateConfirmData* data)
-    : NetPacketBase(data, sizeof(GbbItemStateConfirmData)) {
-}
-
-// Out of line: Request calls 0x1402156d0 (see CPacketSystemCamera).
-CPacketGbbItemStateConfirm::~CPacketGbbItemStateConfirm() {
-}
-
-CPacketGbbItemStateConfirm* CPacketGbbItemStateConfirm::Create(const void* data, int size) {
-    if (data == nullptr) {
-        return nullptr;
-    }
-    return XG_NEW CPacketGbbItemStateConfirm(data, size);
-}
-
 }  // namespace Battle
 }  // namespace Game
 }  // namespace XG

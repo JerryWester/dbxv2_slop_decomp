@@ -123,6 +123,12 @@ inline_level = 2  # #848/#898: packet lifetime inlines within its own TU
 functions = ["0x140214dc0", "0x140214df0", "0x140214e00", "0x140214e50"]
 
 [[unit]]
+name = "Game/Battle/CPacketGbbItemStateConfirm"
+complete = true
+inline_level = 2  # #848/#899: packet lifetime boundary
+functions = ["0x1402156a0", "0x1402156d0", "0x1402156e0", "0x140215730"]
+
+[[unit]]
 name = "Game/Battle/CharacterFileTable"
 functions = [
   "0x1402db6a0", "0x1402db770", "0x1402db830", "0x1402db870", "0x1402db8c0",
@@ -826,12 +832,8 @@ functions = [
 
 [[unit]]
 name = "Game/Battle/NeGbbItemStateConfirm"
-complete = false
-functions = [
-  "0x1402153c0", "0x140215440", "0x140215480", "0x1402154f0",
-  "0x140215500", "0x140215560", "0x1402156a0", "0x1402156d0",
-  "0x1402156e0", "0x140215730",
-]
+complete = true
+functions = ["0x1402153c0", "0x140215440", "0x140215480", "0x1402154f0", "0x140215500", "0x140215560"]
 
 [[unit]]
 name = "Game/Battle/NeGbbItemStateNotice"
