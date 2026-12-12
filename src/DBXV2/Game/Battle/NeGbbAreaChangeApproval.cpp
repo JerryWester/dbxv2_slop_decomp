@@ -65,22 +65,6 @@ int NeGbbAreaChangeApproval::Request(int kind, int player, int area, int unknown
     return 1;
 }
 
-CPacketGbbAreaChangeApproval::CPacketGbbAreaChangeApproval(const GbbAreaChangeApprovalData* data)
-    : NetPacketBase(data, sizeof(GbbAreaChangeApprovalData)) {
-}
-
-// Out of line: Request calls 0x140213e20. PARTIAL: the retail deleting
-// destructor 0x140213e30 inlines it (see CPacketAreaLock).
-CPacketGbbAreaChangeApproval::~CPacketGbbAreaChangeApproval() {
-}
-
-CPacketGbbAreaChangeApproval* CPacketGbbAreaChangeApproval::Create(const void* data, int size) {
-    if (data == nullptr) {
-        return nullptr;
-    }
-    return XG_NEW CPacketGbbAreaChangeApproval(data, size);
-}
-
 }  // namespace Battle
 }  // namespace Game
 }  // namespace XG

@@ -735,6 +735,22 @@ discoveries = ["A local placement-cursor helper reproduces the constructor's ins
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/CPacketGbbAreaChangeApproval"
+band = 2
+reason = "#867: packet TU split and per-unit /Ob2 resolve #806 while retaining the event at module /Ob1. Packet4/4 exact (255 bytes), event6/6 exact (813 bytes); only the70-byte deleting wrapper is newly matched. Scope/layout review from #795 preserved."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#795/#867: CPacketGbbAreaChangeApproval derives from NetPacketBase, with no added fields (0x18-byte allocation), vtable dat_140f8e668. Payload ctor 0x140213df0 forwards the type0x72 payload view with size0x14; ordinary dtor0x140213e20 forwards to NetPacketBase; scalar deleting wrapper0x140213e30 and Create0x140213e80 complete the owned four-function boundary. Shared vf01 is ICF0x14020ef10, declared externally and not credited here. The event/singleton six functions remain in NeGbbAreaChangeApproval."
+scope_functions = ["0x140213df0", "0x140213e20", "0x140213e30", "0x140213e80"]
+class_recovery = "partial"
+recovery_notes = "4/4 exact (255/255 bytes). RTTI confirms the actual CPacketGbbAreaChangeApproval class and its six-slot vtable; source vtable inventory is unchanged from #795. New wrapper call/data targets, weak scalar alias, unwind header/codes, FuncInfo fields/IP states and CxxFrameHandler3/terminate imports verified. Create cleanup source bytes/relocations are unchanged. Inherited methods and folded vf01 remain external; payload semantics retain prior GUESS names."
+behavior = "Wraps a0x14-byte Gbb area-change approval payload as a NetPacketBase, constructs packets from raw data and releases packet objects through the game heap."
+elapsed_hours = 0.1109
+iterations = 1
+discoveries = ["#867 joint event/packet claim wall time and one compile/compare attempt, shared rather than additive across annotations. Three packet functions were already exact in #795; transferring them adds no matching credit. Only the deleting wrapper adds70 matched bytes. No source algorithm or declaration contract changed."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/CharacterFileTable"
 band = 3
 reason = "Issue #202: ready queue rank 1, effort 7.13, medium confidence. A standard extern-template declaration models the target's out-of-line vector destructor call and exactly recovers the 201-byte table destructor with v141; ResetCharacterFile remains unmatched."
@@ -4802,18 +4818,17 @@ deferred_reason = "vf04: the source is exact once ~CPacketAreaLock is out of lin
 module = "DBXV2"
 name = "Game/Battle/NeGbbAreaChangeApproval"
 band = 2
-reason = "Issue #795: class expansion of the generated deleting-destructor-only groups NeGbbAreaChangeApproval / Singleton<NeGbbAreaChangeApproval> / CPacketGbbAreaChangeApproval (DBXV2 non-generated prospective/extension queues exhausted; Gbb network event sibling of NeGbbStats #780). 9/10 exact with MSVC v141."
+reason = "#867: packet TU split and per-unit /Ob2 resolve #806 while retaining the event at module /Ob1. Packet4/4 exact (255 bytes), event6/6 exact (813 bytes); only the70-byte deleting wrapper is newly matched. Scope/layout review from #795 preserved."
 scope_reviewed = true
 layout_known = true
-scope_notes = "Vtable dat_140f8e590 (14 slots): NeGbbAreaChangeApproval : INetworkBroadcast : INetworkEvent plus Singleton<NeGbbAreaChangeApproval> at +0x40 (dat_140f8e608 in the constructor, dat_140f8e580 in the destructors; instance dat_1415811e8). Own slots: ??_G 0x140213b20, vf06 0x140213ba0, GetPacketType 0x140213b90 (returns 0x72; missing from symbols.txt, added). Slot 1 is ICF shared_vfunc_1401DAE10 (inlined into the constructor), slot 4 the ICF empty 0x14001f580 and slot 10 ICF ret_1_14001FA10. No members beyond the 0x48-byte bases. Members 0x140213a60..0x140213f02: constructor, Singleton ??_G 0x140213ae0, ??_G, GetPacketType, vf06, Request 0x140213c80, and CPacketGbbAreaChangeApproval : NetPacketBase (vtable dat_140f8e668): payload constructor 0x140213df0 (size 0x14), destructor 0x140213e20, ??_G 0x140213e30 and Create 0x140213e80. Payload: NetPacketHead (type 0x72) + five shorts and tail padding. 0x140213f10 starts NeGbbAreaChangeResponse."
-scope_functions = ["0x140213a60", "0x140213ae0", "0x140213b20", "0x140213b90", "0x140213ba0", "0x140213c80", "0x140213df0", "0x140213e20", "0x140213e30", "0x140213e80"]
+scope_notes = "Vtable dat_140f8e590 (14 slots): NeGbbAreaChangeApproval : INetworkBroadcast : INetworkEvent plus Singleton<NeGbbAreaChangeApproval> at +0x40 (dat_140f8e608 in the constructor, dat_140f8e580 in the destructors; instance dat_1415811e8). Own slots: ??_G 0x140213b20, vf06 0x140213ba0, GetPacketType 0x140213b90 (returns 0x72; missing from symbols.txt, added). Slot 1 is ICF shared_vfunc_1401DAE10 (inlined into the constructor), slot 4 the ICF empty 0x14001f580 and slot 10 ICF ret_1_14001FA10. No members beyond the 0x48-byte bases. Members 0x140213a60..0x140213f02: constructor, Singleton ??_G 0x140213ae0, ??_G, GetPacketType, vf06, Request 0x140213c80, and CPacketGbbAreaChangeApproval : NetPacketBase (vtable dat_140f8e668): payload constructor 0x140213df0 (size 0x14), destructor 0x140213e20, ??_G 0x140213e30 and Create 0x140213e80. Payload: NetPacketHead (type 0x72) + five shorts and tail padding. 0x140213f10 starts NeGbbAreaChangeResponse. #867 separates the four packet functions into Game/Battle/CPacketGbbAreaChangeApproval; the current event scope is the six functions listed below, with the same declarations/layout and behavior."
+scope_functions = ["0x140213a60", "0x140213ae0", "0x140213b20", "0x140213b90", "0x140213ba0", "0x140213c80"]
 class_recovery = "partial"
-recovery_notes = "9/10 listed functions exact (998/1068 bytes). Relocations checked one-to-one: INetworkEvent constructor sub_1401fd170, empty vf01 0x14001f580, the vtables in scope_notes, instance dat_1415811e8, Monitor/HeapFree/operator new imports, SetReceivedSequence sub_1401fd1d0, NextSequence sub_1401fd1e0, the battle system dat_1415681c0 (sub_140155f70, handler +0xd5e0 with sub_1401a1600 and sub_1401a35b0), the NeGbbAreaChangeResponse instance dat_1415819a0 (Request sub_1402140d0), the network manager dat_14157f0b0 (shared_vfunc_1401FD680 reading +0x58, +0x50 session, Send sub_1401fdee0 with 2, 1) and NetPacketBase sub_1401ff500/sub_1401ff520. Partial: ??_GCPacketGbbAreaChangeApproval. Payload field meanings and the battle-system types are GUESS-named."
+recovery_notes = "6/6 event functions exact (813/813 bytes); four packet functions now live in Game/Battle/CPacketGbbAreaChangeApproval (4/4,255 bytes). All5068 prior matching bodies and physical relocation dictionaries preserved across the move, all other406 object files byte-identical. Class recovery remains partial: battle-system types and payload field semantics retain the #795 GUESS names."
 behavior = "Gbb area-change approval request. Request(kind, player, area, two values) returns 0 outside the Gbb mode; when the player is the local one it evaluates the change under the event's monitor through the battle system handler (+0xd5e0, sub_1401a1600) and stores the result for that player (sub_1401a35b0), otherwise it sends a zeroed type 0x72 payload with session byte, next sequence and the five values as shorts with Send(packet, 2, 1). On receive (vf06) it evaluates the same handler call under the monitor and answers through NeGbbAreaChangeResponse::Request(player, result)."
-elapsed_hours = 0.2
-iterations = 2
-discoveries = ["Claim #795: the payload preset is memset(this) + type + session -1 in the payload constructor, the same form as NeGbbStats #780; the session is then overwritten by the sender.", "Claim #795: vf06 needs nested conditions with the shared return 0 last; early returns put the zero-return block first."]
-deferred_reason = "??_GCPacketGbbAreaChangeApproval (30%): retail inlines the packet destructor while Request calls the out-of-line copy (trade-off of #754); the out-of-line form is kept because Request is exact with it."
+elapsed_hours = 0.1109
+iterations = 1
+discoveries = ["Claim #795: the payload preset is memset(this) + type + session -1 in the payload constructor, the same form as NeGbbStats #780; the session is then overwritten by the sender.", "Claim #795: vf06 needs nested conditions with the shared return 0 last; early returns put the zero-return block first.", "Claim #867: moved the actual packet class to its own /Ob2 TU; event retains /Ob1, no algorithm or declaration changes. Combined10/10 exact, +1 function/+70 bytes. The current elapsed_hours and iterations cover the joint event/packet #867 claim only and are shared (not additive) across the two annotations. Historical #795 measurements preserved here: elapsed_hours=0.2, iterations=2."]
 
 [[unit]]
 module = "DBXV2"
