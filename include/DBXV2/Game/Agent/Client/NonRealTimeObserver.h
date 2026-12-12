@@ -77,7 +77,7 @@ union NrtChoiceWordsC0 {
 // base shares its storage/operations with the larger record; original source
 // inheritance versus composition is not established.
 struct NrtChoicePrefix {
-    NrtChoicePrefix() = default;  // leaves storage untouched
+    NrtChoicePrefix() = default;  // shared storage; concrete records set defaults
     // A nonempty label must provide16 readable bytes; no strlen is performed.
     NrtChoicePrefix(std::uint64_t identity, const char* label);
     NrtChoicePrefix& AssignPrefix(const NrtChoicePrefix& other);
@@ -92,6 +92,13 @@ struct NrtChoicePrefix {
     std::uint64_t m_wordb8;
     NrtChoiceWordsC0 m_wordc0;
 };
+// The independently default-constructed table entry shares the prefix layout.
+// Its ordinary constructor remains separate; full records initialize their
+// shared prefix directly. Original class hierarchy/names remain unproven.
+struct NrtSlotRecord : NrtChoicePrefix {
+    NrtSlotRecord();  // 0x14071e830
+};
+static_assert(sizeof(NrtSlotRecord) == 0xc8, "observed table-entry stride");
 struct NrtChoiceRecord : NrtChoicePrefix {
     NrtChoiceRecord();  // 0x14071a9a0; initializes only the observed fields
     NrtChoiceRecord& Assign(const NrtChoiceRecord& other);  // 0x14071fd40
@@ -158,7 +165,7 @@ struct NrtSub02D8 {
 // Three instances; Finalize reinitializes the order table and count inline.
 struct NrtSlotTable {
     NrtSlotTable();  // sub_1406fc430
-    NrtChoicePrefix m_records[20];
+    NrtSlotRecord m_records[20];
     unsigned char m_order[0x14];  // +0xfa0
     unsigned char m_count;        // +0xfb4
     unsigned char m_pad[3];
@@ -167,7 +174,7 @@ struct NrtSlotTable {
 // Observed prefix of the global table reached through owner+0x72c0; its full
 // containing class, lifetime and application meanings remain unreviewed.
 struct NrtGlobalSlotTable {
-    NrtChoicePrefix m_records[128];
+    NrtSlotRecord m_records[128];
     unsigned char m_order[128];
     unsigned char m_count;
 };

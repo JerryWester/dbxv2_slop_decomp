@@ -2,6 +2,22 @@
 #include <cstring>
 
 namespace XG { namespace Game { namespace Agent { namespace Client {
+NrtSlotRecord::NrtSlotRecord() {
+    m_flag93 = 0;
+    m_key98.Set(0);
+    m_ida8 = ~std::uint64_t(0);
+    m_wordb0 = 0;
+    m_wordb8 = 0;
+    m_wordc0.m_whole = 0;
+    m_data11[0] = 0;
+    m_unknown00[0] = 0;
+}
+
+NrtSlotTable::NrtSlotTable() {
+    m_count = 0;
+    for (unsigned char index = 0; index < 20; ++index) m_order[index] = index;
+}
+
 NrtChoicePrefix::NrtChoicePrefix(std::uint64_t identity, const char* label) {
     m_flag93 = 0;
     m_key98.Set(0);
