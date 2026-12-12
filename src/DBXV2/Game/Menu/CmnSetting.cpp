@@ -3,7 +3,7 @@
 
 namespace XG { namespace Game { namespace Menu {
 // GUESS: helper/global names. Bodies and storage stay external.
-void sub_1402c7cd0(Common::OggyBase* self, int value);
+int sub_1402c7cd0(Common::OggyBase* self, int mask);  // nonzero if a flag of mask is set
 void sub_1402c8040(OggyBase* self, int index, const char* path, int flags, int resolve);
 void sub_1402c83e0(OggyBase* self, int first, int second);
 void sub_1402c83f0(OggyBase* self, int index, int value);
@@ -69,8 +69,8 @@ void CmnSetting::vf17(const OggyEventPrefix* event) {
     }
 }
 
-void CmnSetting::Close() {
-    sub_1402c7cd0(this, 1);
+int CmnSetting::IsEnded() {
+    return sub_1402c7cd0(this, 1);
 }
 
 void CmnSetting::Refresh() {

@@ -4741,6 +4741,22 @@ discoveries = ["Claim #855: the source of OsqArchiveUI1 carries over; only the f
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/PartySetting"
+band = 3
+reason = "Claim #891: nine functions in one address run; option rows are built through an inlined vector push loop and a constant option-group table."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: XG::Game::Menu::PartySetting : Menu::OggyBase. Vtable dat_1410c2d50: own slots are [0] ??_G 0x14058be90, [9] vf09 0x14058c000 and [11] vf11 0x14058bf20 (folded with SearchSetting slot 11, but inside this class's run and used directly). The run goes from the constructor 0x14058bd80 to the PopupCombo constructor 0x14058c9a0. Layout: mode +0x1e0, restriction flag +0x1e4, owned CmnSetting +0x1e8 and ButtonGuide +0x1f0. +0x1d8 is never accessed here."
+scope_functions = ["0x14058bd80", "0x14058be90", "0x14058bf20", "0x14058bf60", "0x14058c000", "0x14058c160", "0x14058c1e0", "0x14058c290", "0x14058c670"]
+class_recovery = "partial"
+recovery_notes = "7/9 listed functions exact. GetParam 0x14058bf60 has the same size and instructions except that retail schedules the rbx restore after the sete/store pair. AddOptions 0x14058c1e0 has the same instructions, registers and displacement targets; the two remaining differences are lea reg,[index*4+disp32] operands on the option-group table, which xv2split.py leaves as absolute values in the target while the compiler emits ADDR32NB relocations. Method and field names are inferred; the caller's object size and +0x1d8 are not confirmed."
+behavior = "Room settings menu of the party lobby: builds kind, rule, map and restriction rows in an owned CmnSetting, either new or from existing settings, replaces the map options when the rule changes, shows title and button guide, and returns the chosen settings."
+elapsed_hours = 0.2
+iterations = 34
+discoveries = ["Binding the constant table record to a reference (const OptionGroup& options = kOptionGroups[group]) makes v141 turn the inlined push loops into counted-down loops; indexing the table in the loop keeps the index. The standalone copy does not change.", "A wrapper function holding the save-reference guard and returning the value keeps the result in a register across the guard's destructor; assigning the member inside the guard's scope stores it before.", "Storing 0 to the member and then conditionally 1 gives the cmove form and keeps the constant 1 in a register; a local, a ternary or if/else gives sete.", "CmnSetting 0x1406607c0 returns the flag test result, so Close became int IsEnded.", "GetParam: a local kind, iterators, references to the rows and a ternary map lookup were tested; storing kind in each branch fixes the order of the entry pointer load, the epilogue order remains."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/PhotoShop"
 band = 3
 reason = "#454 implements untouched source after #423 scope triage and #453 storage-prefix correction. Constructor375/destructor403/deleting wrapper60 all normal instruction bytes exact on first canonical-v141 compile,838/838 bytes; second compile recovers original grouped string construction/cleanup EH boundary with public SDK std::array."

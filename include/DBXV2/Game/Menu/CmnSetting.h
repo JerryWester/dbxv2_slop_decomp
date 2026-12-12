@@ -28,7 +28,9 @@ public:
     void vf17(const OggyEventPrefix* event) override;  // 0x140660740
 
     void AddEntry(const CmnSettingEntry& entry);  // 0x140660610
-    void Close();                                 // 0x1406607c0
+    // Nonzero once the movie reported a choice (vf14) or cancel (vf15).
+    int IsEnded();                                // 0x1406607c0
+    std::vector<CmnSettingEntry>* GetEntries();   // 0x1402314b0, folded accessor
     void Refresh();                               // 0x1406607d0
     void SetLinkCallback(LinkCallback callback);  // 0x1406608f0
     void UpdateRow(int row);                      // 0x1406609c0
