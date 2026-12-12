@@ -5828,6 +5828,22 @@ discoveries = ["Highest-ranked available non-generated untouched prospective aft
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/CSZenyWindow"
+band = 2
+reason = "Issue #841: class expansion of a generated deleting-destructor-only group. RTTI/vtable review found a small Menu::OggyBase subclass with eleven own functions. All match exactly with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: CSZenyWindow : Menu::OggyBase (no OggyBaseSe; the earlier declaration in Kokuzouko.h was wrong). Vtable dat_1410d9908 (18 slots): own entries are [0] ??_G 0x14062c370, [9] 0x14062c6f0, [11] 0x14062c440, [12] 0x14062c480, [13] 0x14062c400 and [17] 0x14062c420. Slot 13 is folded with CSGashaKeyWindow slot 13 and stays unassigned; the source still defines it. Slots 12, 13 and 17 were missing from symbols.txt and have been added. IsLawDialogOpen, Show and UpdateAmounts are called by owners on the pointer the constructor returned; UpdateButtonGuide and OnEvent are only called from inside the class. Owners allocate 0x250 bytes; the last member ends at +0x248."
+scope_functions = ["0x14062c260", "0x14062c370", "0x14062c420", "0x14062c440", "0x14062c480", "0x14062c490", "0x14062c4a0", "0x14062c5a0", "0x14062c6f0", "0x14062c9f0", "0x14062cab0"]
+class_recovery = "partial"
+recovery_notes = "11/11 listed functions exact. Relocation and callee targets were checked one-to-one. The bytes +0x1d8..+0x1df and +0x248..+0x24f are not observed (the latter may be alignment padding), and original member names are not established."
+behavior = "Window with the player's currency balances (ZENY.iggy). Two rows each show one currency kind chosen at construction: 0, 1, 2 (capped at 999999999) or 3, read from the save data. The window appears once loaded when requested at construction, or later through Show. Slot 12 requests closing. While shown, it rebuilds the button guide text (an icon, a space and the STP_TXT_00_012 message) when the input icons change. If a row shows kind 2, pressing the guide button (pad mask 0x800000 or key 0x39) or the matching movie event opens a LawDialog, unless the global mode value (sub_1402b9ad0) is nonzero or the store service (slots 25 and 28) forbids it; the window owns and updates that dialog."
+elapsed_hours = 0.3
+iterations = 3
+discoveries = ["Claim #841: Show and UpdateAmounts bodies are also expanded inside vf09, so they need __forceinline helpers at /Ob1.", "The order of the switch cases decides which copy of the shared closing code survives tail merging: the law dialog case comes before the shown case.", "Leaving basic_string::_Tidy_deallocate without an extern template declaration gives both the shared call and the inlined release of the temporary."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/CheFriendshipMain"
 band = 3
 reason = "#470 highest-ranked available non-generated untouched prospective1165/band3/effort14.95/low; scope expanded from lifetime pair612 bytes to constructor889/lifetime552+70+60+12/draw159/update180, total1922. Six implemented functions1033 bytes match on first owner compilation; constructor remains unimplemented for explicit shared construction prerequisites."

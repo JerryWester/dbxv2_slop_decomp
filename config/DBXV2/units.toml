@@ -1117,6 +1117,11 @@ complete = false
 functions = ["0x14057aba0", "0x14057ac80", "0x14057ad00", "0x14057ad60"]
 
 [[unit]]
+name = "Game/Menu/CSZenyWindow"
+complete = true
+functions = ["0x14062c260", "0x14062c370", "0x14062c420", "0x14062c440", "0x14062c480", "0x14062c490", "0x14062c4a0", "0x14062c5a0", "0x14062c6f0", "0x14062c9f0", "0x14062cab0"]
+
+[[unit]]
 name = "Game/Menu/CheFriendshipMain"
 complete = false
 functions = ["0x1404e6400", "0x1404e6790", "0x1404e69d0", "0x1404e69b8", "0x1404e6a20", "0x1404e6a60", "0x1404e78b0"]

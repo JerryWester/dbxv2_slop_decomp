@@ -1,5 +1,6 @@
 #pragma once
 #include "Game/Battle/CharacterFileTable.h"
+#include "Game/Menu/CSZenyWindow.h"
 #include "Game/Menu/CmnDialog.h"
 #include "Game/Menu/FesReceptionState.h"
 #include "Game/Menu/OggyBaseSe.h"
@@ -68,7 +69,7 @@ public:
 };
 KokuzoukoService* KokuzoukoGetService();  // sub_140788630
 
-// Zeny popups created by slot 17. Only the constructors are known here.
+// Zeny amount popup created by slot 17. Only the constructor is known here.
 struct ZenySelectRange {
     ZenySelectRange() {}
     int kind;
@@ -83,15 +84,6 @@ public:
 
 private:
     unsigned char m_opaque1f0[0x70];  // object size 0x260
-};
-
-class CSZenyWindow : public OggyBaseSe {
-public:
-    CSZenyWindow(int first, int second, int third);  // 0x14062c260
-    ~CSZenyWindow() override;
-
-private:
-    unsigned char m_opaque1f0[0x60];  // object size 0x250
 };
 
 class Kokuzouko : public OggyBaseSe {
