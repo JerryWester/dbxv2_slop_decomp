@@ -993,7 +993,8 @@
 0x1800241f0 0x68 frag_1800241f0 kind=frag
 0x180024260 0x81 sub_180024260 kind=func
 0x180024300 0x33 ??_GIEmThread@Eva@XG@@UEAAPEAXI@Z_180024300 kind=func  # medium
-0x180024340 0x19 ?GetNodeHead@EmObjectShared@Eva@XG@@QEBAPEBUEMO_NODE_HEAD@23@XZ kind=leaf  # exact (export)
+0x180024340 0x5 ?GetNodeHead@EmObjectShared@Eva@XG@@QEBAPEBUEMO_NODE_HEAD@23@XZ kind=leaf  # exact (export)
+0x180024350 0x9 sub_180024350 kind=leaf
 0x180024360 0x4c sub_180024360 kind=func
 0x1800243b0 0x5a5 ?Open@IEmFileHandle@Eva@XG@@SAPEAV123@PEBDW4Mode@123@IPEAD@Z kind=func  # exact
 0x180024960 0x47 sub_180024960 kind=func
@@ -1728,7 +1729,7 @@
 0x18003bb50 0x15 ??1EmObjectManager@Eva@XG@@UEAA@XZ kind=leaf  # exact (export)
 0x18003bb70 0x12b ?createShared@EmObjectManager@Eva@XG@@IEAAPEAVEmObjectShared@23@PEBUEMO_HEADER@23@I@Z kind=func  # exact
 0x18003bca0 0x7b ?releaseShared@EmObjectManager@Eva@XG@@IEAAXPEAVEmObjectShared@23@@Z kind=func  # exact
-0x18003bd20 0x77 sub_18003bd20 kind=func
+0x18003bd20 0x77 ??_GEmObjectShared@Eva@XG@@QEAAPEAXI@Z kind=func
 0x18003bda0 0x28 ?Instantiate@EmObject@Eva@XG@@SAPEAV123@PEBDH0PEBUEMO_HEADER@23@II@Z kind=func  # exact
 0x18003bdd0 0x93 ?GetInstance@EmObjectManager@Eva@XG@@SAPEAV123@XZ kind=func  # exact
 0x18003be70 0x86 ??_EEmObjectManager@Eva@XG@@UEAAPEAXI@Z kind=func  # medium

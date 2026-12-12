@@ -161,6 +161,25 @@ elapsed_hours = 0.45
 
 [[unit]]
 module = "xgcore"
+name = "Eva/EmObjectManager"
+band = 4
+reason = "#985: ownership of shared objects; the largest pending function is the 0x500-byte EmObjectShared constructor."
+scope_reviewed = true
+layout_known = true
+scope_notes = "EmObjectManager keeps a locked list of reference-counted EmObjectShared entries. 0x18003bd20 is the scalar deleting destructor of EmObjectShared: ~EmObjectShared expanded, heap free, returns this."
+scope_functions = ["0x18003b900", "0x18003b910", "0x18003ba20", "0x18003bad0", "0x18003bb10", "0x18003bb50", "0x18003bb70", "0x18003bca0", "0x18003bd20", "0x18003bdd0", "0x18003be70", "0x180099a70", "0x18003bf00", "0x18003bf10", "0x18003cc60", "0x18003cda0", "0x18003d2a0", "0x18003d300", "0x18003d310", "0x18003d320", "0x180024340", "0x1800997d0"]
+class_recovery = "partial"
+recovery_notes = "#985: 13/22 listed functions exact (was 11/22). Layouts and the create/share/release flow are recovered; the pending functions keep code generation differences."
+behavior = "CreateObject validates the EMO header and shares one EmObjectShared per file: by CRC when the data is copied, by address otherwise. The last release unlinks and frees it."
+discoveries = [
+  "~EmObjectShared is exact once declared throw().",
+  "releaseShared calls the deleting destructor without passing the flag, so retail dropped the unused argument (link-time); ours passes 1 and tests it.",
+  "The symbol extent of GetNodeHead included padding and the next leaf function; it was split in symbols.txt.",
+]
+deferred_reason = "createShared, CreateObject and both deleting destructors: the heap receiver at each Alloc/Free call (#267). EmObjectShared::CalcHeapSize and constructor expand EmModelGroupShared::CalcHeapSize and its constructor, which live in Eva/EmModel: making that CalcHeapSize body visible raised the size match from 0xd1 to 0x12f of 0x135 bytes, so moving it to the header is the next step. Finalize: registers only. GetInstance: retail places the initialization inline after the guard test."
+
+[[unit]]
+module = "xgcore"
 name = "GE/PA"
 band = 1
 reason = "Issue #871: manual exploration scope (rank_units.py does not group exported free functions; xgcore has no ready work). Six exported leaf-like functions, largest 0x29 bytes."
