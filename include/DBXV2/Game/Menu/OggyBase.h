@@ -55,6 +55,9 @@ struct OggyUiPrefix {
         // before reading the result value.
         int (*set_member)(OggyUiPrefix* self, std::uintptr_t member,
                           void* result, int count, const void* arguments);
+        void* unknown_slot39;
+        // GUESS: name. LoadNormal clears its record of the view in the callback.
+        void (*set_delete_callback)(OggyUiPrefix* self, void (*callback)(OggyUiPrefix* self));
     };
     const Interface* interface;
     void Advance() { interface->advance(this); }
@@ -82,6 +85,7 @@ static_assert(offsetof(OggyUiPrefix::Interface, set_callback) == 0x118, "observe
 static_assert(offsetof(OggyUiPrefix::Interface, invoke) == 0x128, "observed UI slot37");
 static_assert(offsetof(OggyUiPrefix::Interface, lookup) == 0x120, "observed UI slot36");
 static_assert(offsetof(OggyUiPrefix::Interface, set_member) == 0x130, "observed UI slot38");
+static_assert(offsetof(OggyUiPrefix::Interface, set_delete_callback) == 0x140, "observed UI slot40");
 
 // RTTI (vtable 0x140fa6090): the polymorphic layout-fixer base occupies +0x00
 // and only restores its own table on destruction.

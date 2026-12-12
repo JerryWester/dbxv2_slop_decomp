@@ -11,6 +11,9 @@ Load::Load(int file_count, int slot_count) : OggyBase(file_count, slot_count) {
     m_load_fields.flags = 0;
 }
 
+// Expanded in the deleting destructor of this file only.
+inline Load::~Load() {}
+
 void Load::SubmitDraw(void* queue) {
     if (Common::IsLastFrameworkFrame()) {
         Job::Functor<Load>::Callback callback = &Load::vf19;

@@ -273,6 +273,18 @@ inline_level = 2  # #848/#909: packet lifetime boundary
 functions = ["0x140224410", "0x140224440", "0x140224450", "0x1402244a0"]
 
 [[unit]]
+name = "Game/Battle/CPacketSystemUlt"
+complete = true
+inline_level = 2  # #806/#975: packet lifetime boundary
+functions = [
+  "0x1402289a0", "0x1402289d0", "0x140228a00", "0x140228a30",
+  "0x140228a40", "0x140228a50", "0x140228a60", "0x140228ab0",
+  "0x140228b00", "0x140228b50", "0x140228ba0", "0x140228c30",
+  "0x140228cc0", "0x140228d50", "0x140228de0", "0x140228e60",
+  "0x140228ed0", "0x140228f60",
+]
+
+[[unit]]
 name = "Game/Battle/CPacketSystemUseAbility"
 complete = false
 inline_level = 2  # #806/#951: packet lifetime boundary
@@ -1193,6 +1205,15 @@ complete = true
 functions = ["0x140224000", "0x140224110", "0x140224150", "0x1402241d0", "0x1402241e0", "0x140224240", "0x1402242c0"]
 
 [[unit]]
+name = "Game/Battle/NeSystemUlt"
+complete = true
+functions = [
+  "0x140228110", "0x1402282f0", "0x140228330", "0x1402283a0",
+  "0x1402283b0", "0x1402283c0", "0x140228430", "0x140228510",
+  "0x1402286c0", "0x140228890",
+]
+
+[[unit]]
 name = "Game/Battle/NeSystemUseAbility"
 complete = false
 functions = [
@@ -1244,6 +1265,15 @@ functions = [
   "0x14022bb70", "0x14022bd90", "0x14022bdd0", "0x14022be40",
   "0x14022be50", "0x14022be60", "0x14022bed0", "0x14022bf40",
   "0x14022bf90", "0x14022c070",
+]
+
+[[unit]]
+name = "Game/Battle/NeUltCombStandbyResult"
+complete = true
+functions = [
+  "0x14022c280", "0x14022c400", "0x14022c440", "0x14022c4b0",
+  "0x14022c4c0", "0x14022c4d0", "0x14022c530", "0x14022c5a0",
+  "0x14022c5c0", "0x14022c640", "0x14022c660",
 ]
 
 [[unit]]
@@ -1688,6 +1718,11 @@ functions = [
 name = "Game/Menu/RecordEmblem"
 complete = false
 functions = ["0x1405b3e00", "0x1405b4150", "0x1405b4190", "0x1405b41c0", "0x1405b41e0", "0x1405b4a30"]
+
+[[unit]]
+name = "Game/Menu/LoadNormal"
+complete = false
+functions = ["0x140561dc0", "0x140561f30", "0x140562010", "0x140562110", "0x140562460", "0x1405624c0", "0x140562530"]
 
 [[unit]]
 name = "Game/Menu/LoadVs"

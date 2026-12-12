@@ -142,7 +142,16 @@ scope_notes = "#532 review: EmObject's vtable (0x180341030) has four slots; none
 class_recovery = "unknown"
 recovery_notes = "#532 did not review the EmObject class itself; it only established that the three candidates belong to other classes."
 blockers = ["Unnamed B/D/E class family (vtables 0x180340598, 0x180341050, 0x180341060) needs a shared class/TU-boundary review across the 0x18003d500 and 0x180046000-0x180048c00 regions before its dtors can be assigned"]
-deferred_reason = "Assign 0x18003d620/0x18003e670/0x18003e6d0 to their real classes once the B/D/E family is recovered (start from sub_18003d510 and its callers sub_180046b10/sub_180046c00)."
+deferred_reason = "Partials: skik1Bone (same size, only r9/r10 exchanged), skik2BoneUpVector (same size; two stack slots exchanged and operand order of two vector sums), AssignMotion (count register r9d against r8d after inlining assignMotionMaterial), recalcChildNodeMain (address of transforms[index] is recomputed in each branch), getBoundingBoxInfo (two fewer saved xmm registers in the target), assignMotionObject (copy source/destination addresses are not strength reduced), drawContextNorm (see BoundingVolume note), CalcHeapSize and the constructor (cross-TU inlining of EmObjectCompiled/EmNodeMapManager heap sizes and allocation), destructor and deleting destructor (#267). Also: assign 0x18003d620/0x18003e670/0x18003e6d0 to their real classes once the B/D/E family is recovered (start from sub_18003d510 and its callers sub_180046b10/sub_180046c00)."
+discoveries = [
+  "#973: 77/88 exact (was 68/88). New: GetGlobalMatrix, calcPaletteMatrix, SetBoundingNodeIndex, clmMain, GetCompiled, recalcChildNode, assignMotionMaterial, drawContextSm20, skMerge. Matrix and quaternion helpers with internal linkage (Eva/EmMatrixMath.h, Eva/EmQuatMath.h) reproduce pointers kept in r8-r11 across the calls; their noinline marks real out-of-line calls in retail (sub_18000f8e0, sub_1800115e0, sub_1800117c0, sub_180038120, sub_18003bf70).",
+  "MatrixRotationAxis (sub_18003c140) must stay an external declaration here: skik2BoneUpVector rereads members after the two calls, so the compiler did not know its effects. An internal definition gave 0x8d1 bytes, the external one the target's 0x8e1.",
+  "Idioms: by-value vector arguments stop cl from merging two products of the same operands; a size_t index cast flips base and index registers in the address (skMerge); a std::min-like template returning by value with a separately loaded data pointer gives assignMotionMaterial; unsigned parameter reassigned in place gives GetCompiled.",
+  "drawContextSm20 inlines EmTechniqueContainer::GetIndex, so a local copy (findTechnique) stands in for it. recalcChildNode is inlined once at the end of skMerge, skik1Bone and skik2BoneUpVector; the loops are written out there.",
+  "drawContextNorm builds a BoundingVolume on the stack (constructor and Compute inlined from Eva/BoundingVolume; offsets 0x10 matrix, 0x50 color, 0x60 sphere, 0x70 min, 0x80 max) and passes its sphere/min/max as the EMG_BOUNDING. A test with both inlined reproduced those stores, but the virtual destructor added unwind state and a security cookie that the target lacks. The source still uses EMG_BOUNDING.",
+]
+behavior = "Node transforms, palettes, forward and inverse kinematics, node merging, motion assignment, buffer selection, bounds and drawing of a skinned object instance."
+elapsed_hours = 0.45
 
 [[unit]]
 module = "xgcore"
@@ -1224,6 +1233,22 @@ behavior = "Type 0x16 packet wraps a 0x10-byte Universe Arts Festival result pay
 elapsed_hours = 0.0155
 iterations = 1
 discoveries = ["Claim #909: event+packet jointly verified in 0.0155 hours claim-to-verification wall time, one compile/compare iteration (not additive across annotations). Prior claim #877 measurements retained separately: {\"elapsed_hours\": 0.1, \"iterations\": 2}. Preserved all 5526 prior exact bodies/full relocation identities; 447 other existing compiled objects byte-identical. Native RTTI, six vtable targets, weak scalar alias, code relocations, unwind header/codes, FuncInfo/IP-state tables, termination import and factory cleanup verified. Native slot 1: inherited NetPacketBase::vf01 at 0x1401ff590; existing inheritance retained. Three already-exact moved packet bodies are not new matching credit. Function bodies unchanged."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/CPacketSystemUlt"
+band = 2
+reason = "Claim #975: the four packet classes of NeSystemUlt and NeSystemTag in their own unit, following #806 and #867. 18/18 exact with MSVC v141 and inline_level = 2."
+scope_reviewed = true
+layout_known = true
+scope_notes = "CPacketSystemUltReq (vtable dat_140f93d18), CPacketSystemUltNtc (dat_140f93d50), CPacketSystemReplyTagReq (dat_140f93d88) and CPacketSystemTagNtc (dat_140f93dc0), all : NetPacketBase : INetPacket. The functions lie in one address block between the two events. CPacketSystemReplyTagReq has no payload constructor and no separate destructor in the image."
+scope_functions = ["0x1402289a0", "0x1402289d0", "0x140228a00", "0x140228a30", "0x140228a40", "0x140228a50", "0x140228a60", "0x140228ab0", "0x140228b00", "0x140228b50", "0x140228ba0", "0x140228c30", "0x140228cc0", "0x140228d50", "0x140228de0", "0x140228e60", "0x140228ed0", "0x140228f60"]
+class_recovery = "partial"
+recovery_notes = "All 18 listed functions are exact; relocations checked one-to-one. Payload sizes 0x0c for the ultimate request and both notices come from the constructors; the size and type of the tag answer are open until NeSystemTag is recovered. GUESS: field names."
+behavior = "Packet wrappers for ultimate attacks and character changes. Each vf01 checks that the payload head agrees with the packet's types and that the fields are in range: the ultimate request uses only bit 0 of its flags; the ultimate notice names a slot below 14 and a mask that does not contain that slot and stays below 0x40; the tag answer is 0 or 1; the tag notice is a mask below 0x40. Create wraps received bytes in a new packet."
+elapsed_hours = 0.08
+iterations = 2
+discoveries = ["Claim #975: time and iterations are shared with NeSystemUlt.", "Claim #975: unsigned char locals for the two type bytes in the inlined head check give all four vf01 functions; int locals match only two of them."]
 
 [[unit]]
 module = "DBXV2"
@@ -6223,6 +6248,22 @@ discoveries = ["Claim #877: the payload constructor clears only the 8-byte head,
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/NeSystemUlt"
+band = 3
+reason = "Claim #975: class expansion of a generated deleting-destructor-only group (coordinator-assigned Battle Ne* network events), after the ultimate combination events (#965, #967, #971, #974). 10/10 exact with MSVC v141; packets in Game/Battle/CPacketSystemUlt."
+scope_reviewed = true
+layout_known = true
+scope_notes = "NeSystemUlt : INetworkBroadcast : INetworkEvent (vtable dat_140f93b50, 14 slots) plus Singleton<NeSystemUlt> at +0x40 (dat_140f93bc8; instance dat_141581a48). 14 entries of 0x10 bytes at +0x48: the latest request of a battle slot and a player mask. Own slots: ??_G, vf01, vf03..vf06, vf07 0x1402283b0 (9) and GetPacketType 0x1402283a0 (0x0a). One guessed symbol of 0x16 bytes covered the last two; it was split. Both are also used by unrelated vtables (ICF)."
+scope_functions = ["0x140228110", "0x1402282f0", "0x140228330", "0x1402283a0", "0x1402283b0", "0x1402283c0", "0x140228430", "0x140228510", "0x1402286c0", "0x140228890"]
+class_recovery = "partial"
+recovery_notes = "All 10 listed functions are exact; relocations checked one-to-one. The controller at battle system +0x4b40 and the player predicate sub_1400cfb70 are declared only. GUESS: field names and the names of the controller's methods; the meaning of the 16-bit value that the request carries is unknown."
+behavior = "Announces ultimate attacks. The host keeps the latest type 9 request per sender slot when its sequence is newer (vf05). When the request's bit 0 is set, the host asks the controller for each of the 14 slots whether the attack applies to it, leaving out players for which a predicate holds, and stores the result as a mask. Each update (vf04) broadcasts every waiting request as type 0x0a with the attacker's slot, the mask and the request's 16-bit value, then clears the entry but keeps its sequence number, so older requests stay rejected. On receipt (vf06) the attack is started for the player in the named slot. vf03 drops one player's request and removes that player from the other masks."
+elapsed_hours = 0.08
+iterations = 4
+discoveries = ["Claim #975: the 12-byte request payload writes m_unknown03 and m_sequence04 before a memset of the whole payload. The sequence store and the memset's last four bytes merge into one 8-byte store at +4, which is the pattern that NeUltCombResult's partial constructor (#967) could not produce. Adding the same store there changes its size from 0x191 to 0x196 of 0x19e bytes, but is not enough alone.", "Claim #975: vf01, vf03 and vf04 assign the request and clear the mask as two statements; assigning a whole entry copies 16 bytes at once.", "Claim #975: in vf05 the battle system is read once before the loop."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/NeSystemUseAbility"
 band = 3
 reason = "Claim #951: class expansion of a generated deleting-destructor-only group (coordinator-assigned Battle Ne* network events). 10/10 exact with MSVC v141; packets in Game/Battle/CPacketSystemUseAbility."
@@ -6335,6 +6376,22 @@ behavior = "Decides which player may start an ultimate combination. The host kee
 elapsed_hours = 0.12
 iterations = 11
 discoveries = ["Claim #971: the type 0x19 payload is filled by a member function, not a constructor. With a constructor the compiler leaves out the /GS cookie that retail's vf04 has.", "Claim #971: in vf06 the slot number is read before the controller reference is formed; the other order picks a different register."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/NeUltCombStandbyResult"
+band = 3
+reason = "Claim #974: class expansion of a generated deleting-destructor-only group (coordinator-assigned Battle Ne* network events), the last of the ultimate combination events after #965, #967 and #971. 11/11 exact with MSVC v141; packets in Game/Battle/CPacketUltComb."
+scope_reviewed = true
+layout_known = true
+scope_notes = "NeUltCombStandbyResult : INetworkBroadcast : INetworkEvent (vtable dat_140f94840, 14 slots) plus Singleton<NeUltCombStandbyResult> at +0x40 (dat_140f948b8; instance dat_141580e98). 14 requests of 8 bytes at +0x48, one per battle slot, then the waiting announcement at +0xb8..+0xc7. Own slots: ??_G, vf01, vf03..vf06, vf07 0x14022c4c0 (0x1c) and GetPacketType 0x14022c4b0 (0x1d); slots 3, 7 and 8 were missing from symbols.txt and were added. Notify 0x14022c640 is the only non-virtual member; its caller 0x14017b4f0 lies among the controller's functions."
+scope_functions = ["0x14022c280", "0x14022c400", "0x14022c440", "0x14022c4b0", "0x14022c4c0", "0x14022c4d0", "0x14022c530", "0x14022c5a0", "0x14022c5c0", "0x14022c640", "0x14022c660"]
+class_recovery = "partial"
+recovery_notes = "All 11 listed functions are exact; relocations checked one-to-one. The controller at battle system +0x4c80 is declared only. GUESS: field names, Notify and the controller's method names; the meaning of the kind value (0..4) is unknown."
+behavior = "Ends the standby phase of an ultimate combination. Each player sends a type 0x1c message that holds only the packet head; the host keeps the latest one per sender slot when its sequence is newer and passes the slot to the controller (vf05). Notify stores the outcome (a result flag, a kind from 0 to 4 and a float from 0 to 900), and the next update (vf04) broadcasts it as type 0x1d, clears the stored requests but keeps their sequence numbers, so older messages stay rejected. On receipt (vf06) the outcome goes to the controller. vf03 drops one player's message."
+elapsed_hours = 0.07
+iterations = 3
+discoveries = ["Claim #974: in vf05 the controller reference is formed before the request is copied; calling through the global afterwards schedules the copy first. NeUltCombStandby's vf06 needs the opposite order of a payload read and the reference.", "Claim #974: the 8-byte request payload writes each head field separately, like the type 0x18 payload, which gives one 8-byte constant."]
 
 [[unit]]
 module = "DBXV2"
@@ -7343,6 +7400,22 @@ iterations = 4
 blockers = []
 deferred_reason = "All13 listed functions943 bytes exact, class/API still partial. Original Load allocation/alignment, full queue ownership/nominal job API, mirrored Helper identity and shared13 semantics remain open. Out-of-line destructor visibility probe regressed Load deleting70->60 without matching #484/#485 callers; restored. Those callers need distinct additional contract/cleanup evidence before changing this matched lifetime boundary again."
 discoveries = ["#474 established real parent/TU boundary before selection; initial generated-only group385/band2/effort8.95 is not treated as completed class from deleting70 alone. Compare ready CThreadBase2.03/MiniGamePanel6.65/EmLockFreeSync2.18 already attempted without changed evidence and unrelated untouched PartnerCustomize16.35. Operator prefers untouched implementations. Live claim/PR/race checks passed; actual slot20 entry7 added to claim before body review.", "Measurements cover #475 claim-to-verification wall time, not active labor;2 owner compile/compare attempts, authored canonical-v141 layout/caller diagnostic excluded. Scope includes real constructor/lifetime/flags/render/control and deferred associated job helper, not arbitrary fragment TUs.", "Attempt1 matches constructor43/destructor15/deleting70/forwarder7/test15/completion5/setter31/finalize40. Priority draw408 versus411 initially re-read flags4 after imported SetPriorityScene; original samples flags and branches before those calls. Attempt2 captures flags and expresses the three paths before imported calls, preserving the actual call boundary/behavior and matching411. No scheduling constraints or fake attributes used.", "Inline empty ordinary destructor matches15 and preserves observed deleting70 with direct normal-menu-parent cleanup. Load directly inherits Menu::OggyBase; substituting BaseSe would be a wrong ownership/base contract despite similar bounded1f0 prefix. Full original allocation/alignment remains unknown.", "Borrowed job interface declaration adds reviewed GetContextId slot2 while retaining Detach slot5 and all existing object/slot offsets. No previous function body changed. All3246 previous exact functions and275 old source full code/data/unwind/relocation inventories preserved after rebuilding affected callers.", "Nine normal instruction/call/data scopes,23 table entries/COL0/shared draw196d00->66d0f0/RET0 aliases/weak deleting fallback, all9 runtime ranges/frame opcodes and complete CXX FuncInfo/IP maps/cleanup identities checked. Source RTTI3 versus5 explicitly partial; no fake empty inheritance tags. No Windows job/render/UI/EH execution or behavior harness claimed.", "Actual two-slot Functor<Load> table/IFunctor inheritance and32-byte constructor writes identify a separate concrete next dependency. No IFunctor or invocation body was implemented/decompiled outside the current claim, and no replacement SDK/middleware/job-object vtable was manufactured. This is not evidence of a project-wide compiler barrier.", "Full Ninja,58 tooling tests, progress and ranking/report validation pass; report9/10/637, manifest incomplete/class partial, project3265 exact functions; concurrent7717cba LoadVs handoff and8ce5ccb PartnerCustomize2/2/731 integrated, all checks rerun on combined branch; unchanged PartnerCustomize transitive includes exclude changed Helper/new Load headers;54a852d ItemList2/2 integrated, affected CSEditItem full runtime inventory preserved;1dc061b TitleMenu2/2 integrated; all checks rerun. All original images/objects/dumps/receipts remain ignored/local under build/; no compiler flags, fake exception/visibility/register constraints or receipt edits.", "#487 follow-up provides the actual header-only IFunctor base:2 slots/working8/root RTTI1, deleting49 reproduced with exact calls/data/EH by authored derived consumer. No synthetic IFunctor TU or new progress counts. Concrete functor/queue remain pending; #475 historical2 owner compiles/measurement preserved. New #485/#484 caller visibility reports require their own claimed chain review.", "#475 historical measurement preserved: elapsed_hours0.315, iterations2, nine of ten functions637/870 bytes. #487 was a separate header-only prerequisite with no artificial source TU/progress count. Current elapsed_hours/iterations cover #497 only, claim-to-verification wall time including waiting, not active labor.", "#497 four owner compile/compare attempts: out-of-line destructor visibility probe (ordinary15 exact, deleting70->60 regression, LoadVs683/669 and TtlLoadVsCore750/749 remain unmatched), failed callback-prefix compile from Windows interface macro, corrected prefix build (submission233 exact, handwritten thunk10 versus target9), then actual member pointer after #491 (submission233/generated thunk9/invocation15 exact). Initial invocation14 estimate truncated the last instruction byte; full target decoding15 corrects the estimate and removes the spurious REX difference. Restored unsuccessful lifetime probe; no body changes to derived callers or Common OggyBase.", "#491 parent graph changes the actual Load pointer-to-member width to16. Real Functor<T> now uses that language type and generated virtual-call thunk instead of the provisional callback-prefix implementation. No artificial inheritance tags, member-pointer pragmas, fake exception/inline attributes, instruction constraints, replacement SDK internals or compiler changes. IFunctor deleting49 is emitted by this real consumer; folded derived deleting49 is not counted a second time. Ordinary IFunctor destructor11 has no assigned original VA and is uncounted.", "#497 canonical-v141 Ninja, physical call/data/table identity, SDK list-node45/literal/length-error import binding, full prior baseline, matching runtime/unwind/CXX state/IP/cleanup and tooling/report checks recorded under ignored build/claims/menu-load-followup. No Windows queue/render/UI runtime or ownership harness execution asserted. All game-derived artifacts remain ignored/local."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Menu/LoadNormal"
+band = 4
+reason = "#972: exploration, class expansion. Direct base class of LoadQuest, which needs its constructor and destructor. 6/7 functions exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Menu::Load subclass per RTTI. Vtable dat_1410bbed0: own slots are [0] ??_G 0x140562010, [9] 0x140562110 and [18] 0x140562460. 0x1405624c0 is the callback installed by vf09 and 0x140562530 is called only by the constructor. LoadQuest starts at 0x140562980; 0x1405628a0 in between was not claimed. Layout: kind +0x1f0, texture container +0x1f8, texture name wchar_t[32] +0x200, illustration +0x240."
+scope_functions = ["0x140561dc0", "0x140561f30", "0x140562010", "0x140562110", "0x140562460", "0x1405624c0", "0x140562530"]
+class_recovery = "partial"
+recovery_notes = "6/7 listed functions exact; calls and data relocations of the exact ones checked one-to-one. SelectIllust (0x140562530) has the same size and differs only where the online guest result and the lobby test are combined: retail keeps the lobby test in a register with setne before the conditional move. Method names are inferred; the OggyManager interface names and signatures are guesses, its class names come from RTTI. The kind value passed to the movie is not decoded. The allocation size was not checked at the owners."
+behavior = "Standard loading screen: picks an illustration (random, or shared between online players), loads LOAD.iggy and the illustration texture, registers the texture under LOAD_ILLUST_%d with the movie manager, allows only one active loading movie at a time, starts and ends the animation and releases the texture under the movie mutex."
+elapsed_hours = 0.6
+iterations = 75
+discoveries = ["Menu::Load's destructor is called out of line by every derived class in retail, so it is now defined in Load.cpp. LoadVs and TtlLoadVsCore stay partial with unchanged exact functions.", "vf09: value >= 0 ? value : 0 matches; the < 0 form and std::max do not.", "SelectIllust: about 60 variants of the guest and lobby predicates tried; plain comparisons fold into one conditional move."]
 
 [[unit]]
 module = "DBXV2"

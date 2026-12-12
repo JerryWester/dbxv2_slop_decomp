@@ -155,6 +155,10 @@ false `noexcept`, or replacement STL internals.
   When a derived destructor writes an intermediate base's vtable and tail-calls
   a grandparent destructor (`mov [rdi], Base1_vtable; jmp ~Base0`), split `Base0`
   (out-of-line `virtual ~Base0()`) from `Base1 : public Base0` (inline `~Base1() {}`).
+- **Base destructor called from every derived destructor:**
+  When retail calls the base destructor out of line but expands it in the base's
+  own deleting destructor, declare it in the header and define it `inline` in the
+  base's `.cpp` next to the code that emits the vtable (seen in `Menu::Load`).
 - **16-byte aligned `EmMatrix` in a derived struct:**
   Split vptr + scalars before `+0x20` into a base struct so `alignof(EmMatrix) == 16`
   does not shift `+0x08` fields to `+0x10`. Copy identity matrices via a cached
