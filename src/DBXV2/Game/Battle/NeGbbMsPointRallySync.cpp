@@ -83,22 +83,6 @@ void NeGbbMsPointRallySync::vf04(Job::HandlePrefix* job) {
     }
 }
 
-CPacketGbbMsPointRallySync::CPacketGbbMsPointRallySync(const GbbMsPointRallySyncData* data)
-    : NetPacketBase(data, sizeof(GbbMsPointRallySyncData)) {
-}
-
-// Out of line: vf04 calls 0x140219b10. PARTIAL: the retail deleting
-// destructor 0x140219b20 inlines it (see CPacketGbbBattleStats).
-CPacketGbbMsPointRallySync::~CPacketGbbMsPointRallySync() {
-}
-
-CPacketGbbMsPointRallySync* CPacketGbbMsPointRallySync::Create(const void* data, int size) {
-    if (data == nullptr) {
-        return nullptr;
-    }
-    return XG_NEW CPacketGbbMsPointRallySync(data, size);
-}
-
 }  // namespace Battle
 }  // namespace Game
 }  // namespace XG
