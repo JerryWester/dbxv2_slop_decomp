@@ -30944,6 +30944,7 @@
 0x1406bcf20 0xb9 sub_1406bcf20 kind=func
 0x1406bcfe0 0x80 sub_1406bcfe0 kind=func
 0x1406bd060 0x183 sub_1406bd060 kind=func
+0x1406bd1f0 0x16 ?Update@TimerObject@LoginObserver@Client@Agent@Game@XG@@UEAAPEAV123456@H@Z kind=leaf # #1003 reviewed countdown method
 0x1406bd210 0x31 ??_GTimerObject@LoginObserver@Client@Agent@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1406bd250 0xca sub_1406bd250 kind=func
 0x1406bd31a 0x44 frag_1406bd31a kind=frag

@@ -1,6 +1,11 @@
 # Each unit is one translation unit. List functions by VA or by name from symbols.txt.
 # Example only: the CRT entry point (not game code, but a known MSVC function).
 [[unit]]
+name = "Game/Agent/Client/LoginObserver/TimerObject"
+functions = ["0x1406bd1f0", "0x1406bd210"]
+complete = true
+
+[[unit]]
 name = "crt/exe_main"
 functions = ["0x140ab6cf4"]
 
