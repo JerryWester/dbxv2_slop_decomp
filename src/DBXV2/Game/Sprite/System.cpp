@@ -68,14 +68,6 @@ Fix sub_140366050(Fix current, float minimum, float delta, Fix maximum, int wrap
     return result;
 }
 
-// The query slots share a scratch buffer for vector, motion or material data.
-// Use the existing value types and preserve room for the largest result.
-union QueryResult {
-    Eva::EmVector vector;
-    Eva::EMS_MOTION motion;
-    Eva::EMS_MATERIAL material;
-    QueryResult() {}
-};
 // Output arguments are optional. Slot names and full engine interfaces remain
 // unrecovered; each call below records only its observed arguments.
 void sub_140365b30(Eva::EmVector* position, Eva::EmColor* color,
@@ -97,25 +89,25 @@ void sub_140365b30(Eva::EmVector* position, Eva::EmColor* color,
     }
     invoke<void, 3>(node);
     if (position) {
-        Eva::EmVector value;
+        Eva::EMS_VALUE value;
         invoke<void, 54>(invoke<void*, 19>(node), &value);
-        _mm_storeu_ps(&position->x, value.v);
+        _mm_storeu_ps(&position->x, value.vectors[0].v);
     }
     if (color) {
-        Eva::EmVector value;
-        invoke<void, 56>(invoke<void*, 19>(node), &value, 0);
-        _mm_storeu_ps(&color->r, value.v);
+        Eva::EMS_VALUE value;
+        invoke<void, 56>(invoke<void*, 19>(node), &value, static_cast<void*>(nullptr));
+        _mm_storeu_ps(&color->r, value.vectors[0].v);
     }
     if (scale) {
-        QueryResult result;
+        Eva::EMS_VALUE result;
         Eva::EMS_MOTION& value = result.motion;
-        invoke<void, 55>(invoke<void*, 19>(node), &value);
+        invoke<void, 55>(invoke<void*, 19>(node), &result);
         scale[0] = value.scale_x; scale[1] = value.scale_y;
     }
     if (origin) {
-        QueryResult result;
+        Eva::EMS_VALUE result;
         Eva::EMS_MOTION& value = result.motion;
-        invoke<void, 55>(invoke<void*, 19>(node), &value);
+        invoke<void, 55>(invoke<void*, 19>(node), &result);
         origin[0] = value.trans_scale_x; origin[1] = value.trans_scale_y;
     }
     invoke<void, 2>(node);
@@ -144,29 +136,29 @@ void sub_140366110(Eva::EmVector* position, Eva::EmColor* color, float* scale,
     }
     invoke<void, 3>(node);
     if (position) {
-        Eva::EmVector value;
+        Eva::EMS_VALUE value;
         invoke<void, 50>(invoke<void*, 19>(node), &value);
-        _mm_storeu_ps(&position->x, _mm_add_ps(_mm_loadu_ps(&position->x), value.v));
+        _mm_storeu_ps(&position->x, _mm_add_ps(_mm_loadu_ps(&position->x), value.vectors[0].v));
     }
     if (color || tint) {
-        Eva::EMS_MATERIAL result;
-        invoke<void, 53>(invoke<void*, 19>(node), &result, 0);
+        Eva::EMS_VALUE result;
+        invoke<void, 53>(invoke<void*, 19>(node), &result, static_cast<void*>(nullptr));
         if (color) {
-            color->g = result.color.g;
-            color->r = result.color.r;
-            color->b = result.color.b;
-            color->a *= result.color.a;
+            color->g = result.material.color.g;
+            color->r = result.material.color.r;
+            color->b = result.material.color.b;
+            color->a *= result.material.color.a;
         }
         if (tint) {
-            const unsigned char* bytes = reinterpret_cast<const unsigned char*>(&result.fade.value);
+            const unsigned char* bytes = reinterpret_cast<const unsigned char*>(&result.material.fade.value);
             tint[2] += bytes[2]; tint[1] += bytes[1];
             tint[0] += bytes[0]; tint[3] += bytes[3];
         }
     }
     if (scale) {
-        QueryResult result;
+        Eva::EMS_VALUE result;
         Eva::EMS_MOTION& value = result.motion;
-        invoke<void, 51>(invoke<void*, 19>(node), &value);
+        invoke<void, 51>(invoke<void*, 19>(node), &result);
         scale[0] *= value.scale_x; scale[1] *= value.scale_y;
     }
     invoke<void, 2>(node);
@@ -207,9 +199,9 @@ void sub_140365e20(Eva::EmVector* rectangle, const Sprite* sprite, int index, fl
     // Slot 21 returns metadata whose rectangle occupies bytes 0x24..0x33.
     const unsigned char* metadata = invoke<const unsigned char*, 21>(animation);
     _mm_storeu_ps(&rectangle->x, _mm_loadu_ps(reinterpret_cast<const float*>(metadata + 0x24)));
-    QueryResult result;
+    Eva::EMS_VALUE result;
     Eva::EMS_MOTION& value = result.motion;
-    invoke<void, 51>(animation, &value);
+    invoke<void, 51>(animation, &result);
     rectangle->x *= value.scale_x; rectangle->y *= value.scale_y;
     rectangle->z *= value.scale_x; rectangle->w *= value.scale_y;
     invoke<void, 2>(node);
