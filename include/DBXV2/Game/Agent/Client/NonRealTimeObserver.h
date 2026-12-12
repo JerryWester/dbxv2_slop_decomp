@@ -1,7 +1,9 @@
 #pragma once
 #include "XG/Heap.h"
 
+#include <cstddef>
 #include <cstdint>
+#include <cstdlib>
 #include <string>
 #include <vector>
 
@@ -9,6 +11,70 @@ namespace XG {
 namespace Game {
 namespace Agent {
 namespace Client {
+
+// An int pair seeded from its own address and a value.
+struct NrtSeededInt {
+    explicit NrtSeededInt(int value) {
+        m_value = m_check = static_cast<int>(reinterpret_cast<std::intptr_t>(this)) ^ value;
+    }
+    int Get() const {
+        if (m_value != m_check) std::abort();
+        return m_value ^ static_cast<int>(reinterpret_cast<std::intptr_t>(this));
+    }
+    int m_value;
+    int m_check;
+};
+
+// GUESS names; these are observed member and update-record prefixes only.
+struct NrtSeeded64 {
+    std::uint64_t Get() const {
+        if (m_value != m_check) std::abort();
+        return m_value ^ reinterpret_cast<std::uintptr_t>(this);
+    }
+    void Set(std::uint64_t value) {
+        m_value = m_check = value ^ reinterpret_cast<std::uintptr_t>(this);
+    }
+    std::uint64_t m_value;
+    std::uint64_t m_check;
+};
+struct NrtRowE0 {
+    unsigned char m_unknown00[0x90];
+    NrtSeeded64 m_key90;
+    unsigned char m_unknowna0[0x20];
+    int m_idc0;
+    unsigned char m_unknownc4[4];
+    int m_valuec8;
+    unsigned char m_unknowncc[0x14];
+};
+struct NrtUpdate32 { NrtSeededInt m_id; NrtSeededInt m_value; };
+struct NrtUpdate64 {
+    NrtSeededInt m_id;
+    NrtSeeded64 m_value;
+    unsigned char m_unknown18[0x10];
+};
+struct NrtChoiceRecord {
+    NrtChoiceRecord();  // sub_14071a9a0; external construction contract
+    void Assign(const NrtChoiceRecord& other);  // sub_14071fd40
+    int IsUnavailableA() const;  // sub_140725eb0
+    int IsUnavailableB() const;  // sub_140725cd0
+    unsigned char m_unknown00[0xa8];
+    std::uint64_t m_ida8;
+    unsigned char m_unknownb0[0x78];
+};
+struct NrtModeTarget { void SetMode(int mode); };  // sub_1407280f0
+union NrtModeSlot {
+    std::uint64_t m_whole;
+    struct { int m_value; unsigned int m_reserved; } m_words;
+};
+static_assert(sizeof(NrtRowE0) == 0xe0, "observed row stride");
+static_assert(sizeof(NrtUpdate32) == 0x10, "observed checked pair");
+static_assert(sizeof(NrtUpdate64) == 0x28, "observed update stride");
+static_assert(sizeof(NrtChoiceRecord) == 0x128, "observed choice stride");
+static_assert(offsetof(NrtRowE0, m_key90) == 0x90, "checked row key");
+static_assert(offsetof(NrtRowE0, m_idc0) == 0xc0, "row id");
+static_assert(offsetof(NrtRowE0, m_valuec8) == 0xc8, "row value");
+static_assert(offsetof(NrtChoiceRecord, m_ida8) == 0xa8, "choice identity");
+static_assert(offsetof(NrtUpdate64, m_value) == 8, "checked update value");
 
 class NrtClient {
 public:
@@ -26,7 +92,12 @@ public:
 struct NrtSub0008 {
     NrtSub0008();  // sub_14071cf40
     void Reset();  // sub_140722ef0
-    unsigned char m_data[0x2d0];
+    NrtModeTarget* ResolveModeTarget(void* context);  // sub_140723a70
+    unsigned char m_data[0x2b0];
+    int m_count2b0;
+    unsigned char m_unknown2b4[0x14];
+    int m_kind2c8;
+    unsigned char m_unknown2cc[4];
 };
 
 struct NrtSub02D8 {
@@ -48,6 +119,7 @@ struct NrtSub3768 {
     NrtSub3768();       // sub_1406e4ee0
     void Reset();       // sub_1406f2ac0
     ~NrtSub3768();      // sub_1406e5350
+    void Flush();       // sub_1406eb5b0
     unsigned char m_data[0x18];
 };
 
@@ -62,9 +134,9 @@ struct NrtSub37A0 {
     NrtSub37A0() : m_begin(nullptr), m_end(nullptr), m_cap(nullptr) {}
     ~NrtSub37A0();      // sub_1403c7000
     void Clear() { m_end = m_begin; }
-    void* m_begin;
-    void* m_end;
-    void* m_cap;
+    NrtRowE0* m_begin;
+    NrtRowE0* m_end;
+    NrtRowE0* m_cap;
 };
 
 // Containers whose destructor is inline around an out-of-line release.
@@ -155,7 +227,10 @@ struct NrtPod4128 { NrtPod4128(); unsigned char m_data[0x08]; };  // sub_14071df
 struct NrtBox3828 {  // unwind 0x1406c0120
     NrtBox3828();  // sub_14071aa10
     NrtVec6CE580 m_vec;
-    unsigned char m_data18[0x18];
+    unsigned char m_data18[0x10];
+    NrtSeededInt m_selected28;
+    void Replace(const void* source);  // sub_14071fde0, opaque input contract
+    void SetSelected(int index);      // sub_140727f60
 };
 struct NrtBox38D0 {  // unwind 0x1406c0a30
     NrtBox38D0();  // sub_14071f110
@@ -228,15 +303,6 @@ struct NrtTextPair {  // unwind 0x1402ad010
     std::string m_second;
 };
 
-// An int pair seeded from its own address and a value.
-struct NrtSeededInt {
-    explicit NrtSeededInt(int value) {
-        m_value = m_check = static_cast<int>(reinterpret_cast<std::intptr_t>(this)) ^ value;
-    }
-    int m_value;
-    int m_check;
-};
-
 struct NrtListNode {
     NrtListNode() { Reset(); }
     void Reset() {
@@ -256,8 +322,16 @@ public:
     NonRealTimeObserver(void* owner, void* context);
     virtual ~NonRealTimeObserver();
     void Finalize();
+    // GUESS names; the payload and service meanings remain partly opaque.
+    void ReplaceChoices(const void* source, int shuffle);
+    void SetMode(int mode);
+    void UpdateValue(const NrtUpdate32* update);
+    void UpdateKeys(const std::vector<NrtUpdate64>& updates);
+    void RefreshCategory(int category);
+    void FlushPending();
 
 private:
+    void ApplySlots(NrtSlotTable* table);  // sub_140704800
     NrtSub0008 m_sub0008;                 // +0x0008
     NrtSub02D8 m_sub02d8;                 // +0x02d8
     NrtSlotTable m_slots0840;             // +0x0840
@@ -319,7 +393,7 @@ private:
     NrtListNode m_list4140;               // +0x4140
     void* m_unk4150;                      // +0x4150
     NrtSeededInt m_seed4158;              // +0x4158
-    void* m_unk4160;                      // +0x4160
+    NrtModeSlot m_unk4160;                      // +0x4160
     int m_unk4168;                        // +0x4168
 };
 
