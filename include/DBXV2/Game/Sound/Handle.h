@@ -43,6 +43,13 @@ public:
     void SetTag(int tag);  // 0x140361c80
     void ApplyVolume(float volume);  // 0x140361c90
 
+    void UpdateDirectionControl(const Eva::EmVector* position, const Eva::EmVector* origin, const Eva::EmVector* direction);  // 0x1403618d0
+    void UpdateDistanceControl(const Eva::EmVector* position, const Eva::EmVector* origin, float maximum);  // 0x140361a40
+    void SetAisacControl(int control, float value);  // 0x140361b60
+    void StopImmediately();  // 0x140361d70
+    void UpdateFade();  // 0x140361dd0
+    void EnsureSpatialObjects();  // 0x140361ec0
+
 private:
     bool IsPlaying() const;
     void StopWithRelease(int release_ms);
@@ -59,12 +66,12 @@ private:
     int m_release_time;            // +0x38
     int m_attack_time;             // +0x3c
     int m_stop_time;               // +0x40
-    int m_unk44;                   // +0x44
-    int m_unk48;                   // +0x48
-    int m_unk4c;                   // +0x4c
+    int m_fade_active;            // +0x44
+    int m_pause_after_fade;       // +0x48
+    int m_fade_in;                // +0x4c
     float m_fade_scale;            // +0x50
-    int m_unk54;                   // +0x54
-    float m_unk58;                   // +0x58
+    float m_fade_elapsed;         // +0x54
+    float m_fade_duration;        // +0x58
     void* m_3d_source;             // +0x60 (CriAtomEx3dSourceHn)
     void* m_3d_listener;           // +0x68 (CriAtomEx3dListenerHn)
     int m_unk70;                   // +0x70

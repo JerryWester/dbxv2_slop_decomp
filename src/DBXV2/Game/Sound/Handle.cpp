@@ -1,7 +1,10 @@
 #include "Game/Sound/Handle.h"
 #include "XG/Heap.h"
+#include "Game/Common/FrameTiming.h"
+#include <cmath>
 
 namespace XG {
+namespace Log { XGCORE_API void OutputString(const char* name, const char* format, ...); }
 namespace Game {
 namespace Menu {
 // Existing opaque cue-routing ABI, also used by Menu::OggyBase.
@@ -9,7 +12,8 @@ int sub_1403613f0(void* handle, int cue, int priority, int mode, int unused, int
 }
 namespace Sound {
 
-extern void sub_140361ec0(Handle* self);
+extern void* dat_1415681c0;
+extern int sub_140156360(void* state);
 
 // Twelve-byte vectors passed to the opaque spatial audio interface.
 struct AudioVector3 { float x, y, z; };
@@ -23,6 +27,10 @@ struct SoundSys81F0 {
 extern SoundSys81F0* g_sound_sys_81f0;  // dat_1415681f0
 
 extern "C" {
+void* sub_14099b5e0(const int* config, void* work, int work_size);
+void* sub_14099a7c4(const int* config, void* work, int work_size);
+void sub_140997344(void* player);
+void sub_14099605c(void* player, int control, float value);
 void sub_14099bd40(void* source, float minimum, float maximum);
 void sub_14099be10(void* source);
 void sub_14099ae84(void* listener, const AudioVector3* position);
@@ -82,12 +90,12 @@ Handle::Handle(int cue_id, int category, int keep_playing, void* player, void* o
       m_release_time(500),
       m_attack_time(0),
       m_stop_time(-1),
-      m_unk44(0),
-      m_unk48(0),
-      m_unk4c(0),
+      m_fade_active(0),
+      m_pause_after_fade(0),
+      m_fade_in(0),
       m_fade_scale(1.0f),
-      m_unk54(0),
-      m_unk58(0),
+      m_fade_elapsed(0),
+      m_fade_duration(0),
       m_3d_source(nullptr),
       m_3d_listener(nullptr),
       m_unk70(0),
@@ -164,16 +172,16 @@ Handle::~Handle() {
 
 void Handle::DetachOwner() { m_owner = nullptr; }
 void Handle::BeginFadeIn(int duration) {
-    m_unk44 = 1;
-    m_unk4c = 1;
-    m_unk54 = 0;
-    m_unk58 = static_cast<float>(duration);
+    m_fade_active = 1;
+    m_fade_in = 1;
+    m_fade_elapsed = 0;
+    m_fade_duration = static_cast<float>(duration);
 }
 void Handle::BeginFadeOut(int duration) {
-    m_unk44 = 1;
-    m_unk4c = 0;
-    m_unk54 = 0;
-    m_unk58 = static_cast<float>(duration);
+    m_fade_active = 1;
+    m_fade_in = 0;
+    m_fade_elapsed = 0;
+    m_fade_duration = static_cast<float>(duration);
 }
 int Handle::QueryOwner(void* output) {
     if (m_owner != nullptr && output != nullptr) return sub_140992bb4(m_owner, output);
@@ -213,15 +221,15 @@ void Handle::SetPaused(int paused, int fade_ms) {
         } else {
             float duration = static_cast<float>(fade_ms);
             if (paused != 0) {
-                m_unk48 = 1;
-                m_unk4c = 0;
+                m_pause_after_fade = 1;
+                m_fade_in = 0;
             } else {
                 sub_140995c94(m_player, 0);
-                m_unk4c = 1;
+                m_fade_in = 1;
             }
-            m_unk58 = duration;
-            m_unk54 = 0;
-            m_unk44 = 1;
+            m_fade_duration = duration;
+            m_fade_elapsed = 0;
+            m_fade_active = 1;
         }
     }
 }
@@ -254,8 +262,8 @@ int Handle::PlayWithParameters(int cue, int priority, int release_ms, int tempor
 }
 void Handle::ResetFade() {
     if (m_player != nullptr) {
-        m_unk44 = 0;
-        m_unk48 = 0;
+        m_fade_active = 0;
+        m_pause_after_fade = 0;
         m_fade_scale = 1.0f;
         float category = g_sound_sys_81f0->GetCategoryVolume(m_category);
         sub_140996c24(m_player, category * m_volume * m_fade_scale * m_mute_scale);
@@ -263,7 +271,7 @@ void Handle::ResetFade() {
     }
 }
 void Handle::SetSourceRange(float minimum, float maximum) {
-    sub_140361ec0(this);
+    EnsureSpatialObjects();
     if (m_3d_source != nullptr) {
         sub_14099bd40(m_3d_source, minimum, maximum);
         sub_14099be10(m_3d_source);
@@ -271,7 +279,7 @@ void Handle::SetSourceRange(float minimum, float maximum) {
 }
 void Handle::SetListenerTransform(const Eva::EmVector* position, const Eva::EmVector* forward) {
     if (m_player != nullptr) {
-        sub_140361ec0(this);
+        EnsureSpatialObjects();
         if (position != nullptr) {
             AudioVector3 p = {position->x, position->y, position->z};
             sub_14099ae84(m_3d_listener, &p);
@@ -286,7 +294,7 @@ void Handle::SetListenerTransform(const Eva::EmVector* position, const Eva::EmVe
 }
 void Handle::SetSourceTransform(const Eva::EmVector* position, const Eva::EmVector* velocity) {
     if (m_player != nullptr) {
-        sub_140361ec0(this);
+        EnsureSpatialObjects();
         if (position != nullptr) {
             AudioVector3 p = {position->x, position->y, position->z};
             sub_14099bd70(m_3d_source, &p);
@@ -302,7 +310,7 @@ void Handle::SetSpatialEnabled(int enabled) {
     if (m_player != nullptr) {
         if (enabled) {
             sub_1409968fc(m_player, 1);
-            sub_140361ec0(this);
+            EnsureSpatialObjects();
             if (m_3d_source != nullptr) {
                 sub_14099bd40(m_3d_source, 0.0f, 100.0f);
                 sub_14099be10(m_3d_source);
@@ -331,6 +339,100 @@ void Handle::SetTag(int tag) { m_unk78 = tag; }
 #pragma float_control(precise, off, push)
 void Handle::ApplyVolume(float volume) { SetVolume(volume); }
 #pragma float_control(pop)
+
+// The planar cross product keeps the input homogeneous component.
+static inline Eva::EmVector planarCross(const Eva::EmVector& a, const Eva::EmVector& b) {
+    return Eva::EmVector(-a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y, a.w);
+}
+#pragma float_control(precise, off, push)
+void Handle::UpdateDirectionControl(const Eva::EmVector* position, const Eva::EmVector* origin, const Eva::EmVector* direction) {
+    if (m_player != nullptr) {
+        Eva::EmVector delta;
+        delta.v = _mm_sub_ps(_mm_loadu_ps(&position->x), origin->v);
+        float dot = direction->x * delta.x + direction->z * delta.z;
+        float length = std::sqrt((delta.x * delta.x + delta.y * delta.y + delta.z * delta.z) *
+                                (direction->x * direction->x + direction->z * direction->z));
+        float cosine = dot / length;
+        if (cosine < -1.0f) cosine = -1.0f;
+        else if (cosine > 1.0f) cosine = 1.0f;
+        float angle = std::acos(cosine) * (180.0f / 3.1415927f);
+        Eva::EmVector cross = planarCross(*direction, delta);
+        if (cross.y < 0.0f) angle = -angle;
+        SetAisacControl(2, angle * (1.0f / 360.0f) + 0.5f);
+    }
+}
+void Handle::UpdateDistanceControl(const Eva::EmVector* position, const Eva::EmVector* origin, float maximum) {
+    Eva::EmVector delta;
+    delta.v = _mm_sub_ps(_mm_loadu_ps(&position->x), origin->v);
+    float distance = std::sqrt(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);
+    if (distance > maximum) SetAisacControl(1, 1.0f);
+    else SetAisacControl(1, distance / maximum);
+}
+void Handle::SetAisacControl(int control, float value) {
+    if (m_player != nullptr) {
+        if (dat_1415681c0 != nullptr && sub_140156360(dat_1415681c0) != 0 && m_category == 1 && value > 0.05f) {
+            Log::OutputString("Sound", "[Sound] BankIdSkillVc : over Aisac %f -> 0.05f\n", static_cast<double>(value));
+            value = 0.05f;
+        }
+        sub_14099605c(m_player, control, value);
+        sub_1409974a8(m_player);
+    }
+}
+void Handle::UpdateFade() {
+    if (m_player != nullptr && m_fade_active != 0) {
+        m_fade_elapsed += Common::GetFrameDelta() * 1000.0f;
+        if (m_fade_duration == 0.0f) m_fade_duration = 1.0f;
+        float fraction = m_fade_elapsed / m_fade_duration;
+        if (m_fade_in == 0) {
+            m_fade_scale = 1.0f - fraction;
+            if (m_fade_scale < 0.0f) {
+                m_fade_scale = 0.0f;
+                m_fade_active = 0;
+                if (m_pause_after_fade != 0) {
+                    sub_140995c94(m_player, 1);
+                    m_pause_after_fade = 0;
+                }
+            }
+        } else {
+            m_fade_scale = fraction;
+            if (m_fade_scale > 1.0f) {
+                m_fade_scale = 1.0f;
+                m_fade_active = 0;
+            }
+        }
+        float category = g_sound_sys_81f0->GetCategoryVolume(m_category);
+        sub_140996c24(m_player, category * m_volume * m_fade_scale * m_mute_scale);
+        sub_1409974a8(m_player);
+    }
+}
+#pragma float_control(pop)
+void Handle::StopImmediately() {
+    if (m_player != nullptr) {
+        ResetFade();
+        if (m_release_time != 0) {
+            sub_14099a370(m_player, 0);
+            m_release_time = 0;
+        }
+        int time = sub_140995900(m_player);
+        m_stop_time = time;
+        if (time >= 0) m_stop_time = time + m_release_time;
+        sub_140997344(m_player);
+    }
+}
+void Handle::EnsureSpatialObjects() {
+    if (m_player != nullptr) {
+        if (m_3d_source == nullptr) {
+            int config = 0;
+            m_3d_source = sub_14099b5e0(&config, nullptr, 0);
+            sub_140996018(m_player, m_3d_source);
+        }
+        if (m_3d_listener == nullptr) {
+            int config = 0;
+            m_3d_listener = sub_14099a7c4(&config, nullptr, 0);
+            sub_140995ff4(m_player, m_3d_listener);
+        }
+    }
+}
 
 }  // namespace Sound
 }  // namespace Game
