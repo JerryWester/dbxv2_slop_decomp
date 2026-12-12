@@ -2,18 +2,10 @@
 #include <functional>
 #include <vector>
 #include "XG/Heap.h"
+#include "Game/Vfx/IVfxOwner.h"
 
 namespace XG {
 namespace Game {
-
-namespace Vfx {
-
-class IVfxOwner {
-public:
-    virtual ~IVfxOwner();  // ??1IVfxOwner@Vfx@Game@XG@@UEAA@XZ (0x1400bfd60)
-};
-
-}  // namespace Vfx
 
 namespace Lobby {
 

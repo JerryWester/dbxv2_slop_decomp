@@ -2676,6 +2676,40 @@ discoveries = ["ResourceContainer::m_traces (+0x78) is std::vector<TraceResource
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Vfx/TtlVfxOwner"
+band = 2
+reason = "Claim #825: recovered full XG::Game::Vfx::TtlVfxOwner TU (0x1409530e0..0x14095383f, 20 functions, zero gaps). 18/20 match 100.00% exact (20/20 relocations audited 1-to-1); remaining 2 (CalcAngleXZ 0xb4 vs 0x9a, Update 0x27f vs 0x28b) are pure /fp:fast vs /fp:precise codegen diffs (jp-elision and _libm_sse2_sincosf_ fusion)."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x1409530e0", "0x1409531a0", "0x140953230", "0x140953240", "0x140953290", "0x140953510", "0x140953530", "0x1409535a0", "0x1409535f0", "0x140953670", "0x1409536c0", "0x140953710", "0x140953720", "0x140953730", "0x140953780", "0x1409537a0", "0x1409537f0", "0x140953800", "0x140953820", "0x140953830"]
+scope_notes = "All 20 functions from 0x1409530e0 to 0x14095383f (zero gaps): CalcAngleXZ free helper, TtlVfxOwner ctor/dtor/??_G/Update/GetMatrix/vf17/vf06/GetNodeLocalPosition/vf02/vf03/GetMotionMaxFrame/GetMotionStartFrame/GetMotionStep/IsVisible/vf00/SetMotionFrames/SetPosition/SetRotation/SetScale. Split previously lumped 0x1409537f0 (0x50B) into 4 setters and added 9 missing virtual symbols. The 4 vector COMDATs at 0x140953840..0x140953c8f belong to TtlVfxUtil (#826)."
+class_recovery = "reviewed"
+recovery_notes = "18/20 exact (20/20 relocations audited 1-to-1). Full 0x90-byte layout and 22-slot IVfxOwner vtable (slot 5 virtual ~IVfxOwner) recovered in include/DBXV2/Game/Vfx/IVfxOwner.h."
+behavior = "Title/menu VFX owner implementing IVfxOwner: computes TRS world matrix from position/rotation/scale, queries character skeleton node transforms through dat_1415681c0, and provides motion-sync frame timing via GetFrameDelta."
+elapsed_hours = 0.25
+iterations = 4
+deferred_reason = "CalcAngleXZ (0xb4 vs 0x9a) differs by /fp:fast jp-elision on ucomiss and tail-jump atan2f; Update (0x27f vs 0x28b) differs by /fp:fast fusing sinf/cosf pairs into _libm_sse2_sincosf_."
+discoveries = ["Declaring virtual ~TtlVfxOwner() in TtlVfxOwner.h and defining inline TtlVfxOwner::~TtlVfxOwner() {} in TtlVfxOwner.cpp matches both ??1TtlVfxOwner (0xfB) and ??_GTtlVfxOwner (0x46B) while keeping TtlVfxUtil's std::vector<TtlVfxEntry> calling ??1TtlVfxOwner out-of-line.", "Recovered full 22-slot IVfxOwner interface in include/DBXV2/Game/Vfx/IVfxOwner.h (replacing the 1-slot stub in CharaPet.h)."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Vfx/TtlVfxUtil"
+band = 2
+reason = "Claim #826: recovered full XG::Game::Vfx::TtlVfxUtil TU (0x140953840..0x14095474f, 30 functions, zero gaps). 27/30 match 100.00% exact (47/47 relocations audited 1-to-1, including all 5 std::vector<TtlVfxEntry> COMDATs). Remaining 3 (Stop, Finalize, Play 5-arg) differ solely in VfxPlayParam EmVector movups/movdqu vs movaps/movdqa codegen."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x140953840", "0x140953b30", "0x140953b80", "0x140953bd0", "0x140953c90", "0x140953cd0", "0x140953d50", "0x140953db0", "0x140953ec0", "0x1409540a0", "0x1409540c0", "0x140954110", "0x1409541f0", "0x140954200", "0x140954230", "0x140954260", "0x140954290", "0x1409542b0", "0x140954320", "0x140954360", "0x1409543a0", "0x1409543d0", "0x140954400", "0x140954440", "0x140954490", "0x1409544c0", "0x1409544f0", "0x140954510", "0x140954650", "0x140954710"]
+scope_notes = "All 30 functions from 0x140953840 to 0x14095474f (zero gaps, ending right before ColorFade at 0x140954750): 5 std::vector<TtlVfxEntry> COMDATs (_Resize, ~_Uninitialized_backout_al, ~vector, resize lambda, _Destroy) plus all 25 TtlVfxUtil methods (ctor/dtor/??_G/Stop/Finalize/GetOwner/GetPosition/Init/IsInitialized/SetFlag0C/SetVisible/SetReverse/SetCharaIndex/SetMotionSync/SetPosition/SetRotation/SetRotationY/SetScale(1/3)/SetScaleSafe/Play(2/3/5)/PlayWithId/Update)."
+class_recovery = "reviewed"
+recovery_notes = "27/30 exact (47/47 relocations audited 1-to-1). Full 0x60-byte TtlVfxUtil and 0xa0-byte TtlVfxEntry layouts and 0x80-byte VfxPlayParam layout recovered."
+behavior = "Manages indexed pools of TtlVfxEntry (group, sub_id, vfx_id, use_owner, TtlVfxOwner) for title/UI VFX playback, stopping, motion synchronization, and transform updates via VfxManager (dat_141568368::Play at 0x140965080)."
+elapsed_hours = 0.25
+iterations = 4
+deferred_reason = "Stop (0x103 vs 0x102), Finalize (0x1d8 vs 0x1d7), and Play 5-arg (0x134 vs 0x13a) are instruction-identical except VfxPlayParam EmVector initialization emitting movups/movdqu instead of movaps/movdqa."
+discoveries = ["TtlVfxUtil (0x60B) has natural 16-byte alignment from Eva::EmVector m_vec50 at +0x50, automatically padding +0x08..+0x10 after vptr.", "The 4 std::vector<TtlVfxEntry> COMDATs at 0x140953840..0x140953c8f sit alphabetically before TtlVfxUtil::ctor (0x140953c90) and belong to TtlVfxUtil rather than TtlVfxOwner."]
+
+[[unit]]
+module = "DBXV2"
 name = "ao/CThreadBase"
 band = 2
 reason = "Issue #330: full 16-function TU (0x140047bf0..0x1400480e0, 1226 bytes) containing XG::ao::CMutex, XG::ao::CThreadBase, XG::IThreadFunctor, and XG::ThreadFunctor<CThreadBase>. 15/16 functions (1149/1226 bytes) match 100% exact with MSVC v141 (/Ob1); CThreadBase::CThreadBase() (77 bytes) also matches 100% exact when CMutex::CMutex() is marked inline, demonstrating that retail DBXV2 inlined non-inline same-TU CMutex::CMutex() (/Ob2) while still emitting its out-of-line definition for external callers."

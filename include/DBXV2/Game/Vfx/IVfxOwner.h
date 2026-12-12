@@ -1,0 +1,37 @@
+#pragma once
+#include "Eva/EmMath.h"
+#include "Game/Vfx/Effect.h"
+
+namespace XG {
+namespace Game {
+namespace Vfx {
+
+class IVfxOwner {
+public:
+    virtual int vf00(void* arg) { return -1; }                                        // [0]  +0x00
+    virtual void GetMatrix(Eva::EmMatrix& out) const {}                               // [1]  +0x08
+    virtual void vf02(void* a, void* b) {}                                            // [2]  +0x10
+    virtual void vf03(void* a, void* b) {}                                            // [3]  +0x18
+    virtual int vf04() const { return 0; }                                            // [4]  +0x20
+    virtual ~IVfxOwner();                                                             // [5]  +0x28  0x1400bfd60
+    virtual int vf06(void* arg) { return -1; }                                        // [6]  +0x30
+    virtual void GetNodeLocalPosition(Eva::EmVector& out, unsigned int node) {}       // [7]  +0x38
+    virtual void vf08() {}                                                            // [8]  +0x40
+    virtual void vf09() {}                                                            // [9]  +0x48
+    virtual void vf10(Eva::EmVector& out) {}                                          // [10] +0x50
+    virtual void vf11(Eva::EmVector& out) {}                                          // [11] +0x58
+    virtual void vf12(Eva::EmVector& out) { out = Eva::EmMathConst::vOne; }           // [12] +0x60
+    virtual EffectSfix32 GetMotionStep() { return EffectSfix32(0); }                  // [13] +0x68
+    virtual int vf14() { return 0; }                                                  // [14] +0x70
+    virtual void vf15(Eva::EmVector& out) {}                                          // [15] +0x78
+    virtual void vf16(Eva::EmVector& out) {}                                          // [16] +0x80
+    virtual void* vf17() { return nullptr; }                                          // [17] +0x88
+    virtual int IsVisible() { return 0; }                                             // [18] +0x90
+    virtual int IsMotionSyncEnabled() { return 0; }                                   // [19] +0x98
+    virtual short GetMotionStartFrame() { return 0; }                                 // [20] +0xa0
+    virtual short GetMotionMaxFrame() { return 0; }                                   // [21] +0xa8
+};
+
+}  // namespace Vfx
+}  // namespace Game
+}  // namespace XG
