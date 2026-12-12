@@ -3873,6 +3873,23 @@ discoveries = ["Claim #382 matched 2/3 functions (252/638 bytes) with v141: ~Ttl
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/LawDialog"
+band = 4
+reason = "Issue #860: class expansion of a generated deleting-destructor-only group. RTTI/vtable review found a CmnDialog subclass with an own constructor, two own virtuals, two public leaves and two private helpers. 8/9 match exactly with MSVC v141; vf09 (0x48a) is a five-state machine."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: LawDialog : CmnDialog. Vtable dat_1410ba470 (18 slots): own entries are [0] ??_G 0x140556ae0, [9] 0x140556c50 and [11] 0x140556b90. CSZenyWindow constructs, starts and closes it; the two helpers 0x1405570e0 and 0x140557120 are called only from vf09. 0x140556ab0 lies in the same run: it is the implicit destructor of the string/wstring record vf09 passes to the store service, emitted for the unwind funclet. Retail's copy is also used by the cleanup of another function. Members: type +0x3a0, state +0x3a4, StpDialog* +0x3a8, wstring +0x3b0. StpDialog, the store service and the text helpers stay external."
+scope_functions = ["0x140556a10", "0x140556ab0", "0x140556ae0", "0x140556b90", "0x140556c20", "0x140556c30", "0x140556c50", "0x1405570e0", "0x140557120"]
+class_recovery = "partial"
+recovery_notes = "8/9 listed functions exact. Relocation and callee targets of the exact functions were checked one-to-one. vf09 (0x491 against 0x48a bytes) has the same blocks, calls and frame; the only structural difference is which copy of a merged tail survives. Three places set the end state and/or ask the message dialog to close; retail keeps the copy in the begin state and jumps to it from the error and end states, this build keeps the copy in the end state. Later branch displacements shift as a result."
+behavior = "Shows the legal notice for purchased currency. Type 1 asks the store service for the notice in the current text language while a progress message is open, then opens the normal dialog with the received text; other types show the error message. Failure or a closed progress message leads to an error message, and the end state sets the finished flag and closes the message dialog. Drawing raises the user priority by 10 so that the notice and its message are drawn above the caller."
+elapsed_hours = 0.9
+iterations = 60
+deferred_reason = "vf09: about 60 source forms of the state machine (case order, null checks first or last, early breaks, close helper, explicit or inlined service start) never made the begin-state copy of the close tail survive together with the retail block order. Placing the null branch first in the begin state does select that copy but then moves the branch out of retail order. Revisit with evidence about how sibling dialogs write this step."
+discoveries = ["Claim #860: the inlined LawText destructor needs string::~basic_string and wstring::_Tidy_deallocate external; this gives the retail unwind state and the tail jump in 0x140556ab0.", "dat_1410ba500 holds the StpDialog message numbers {1, 3} for progress and error.", "CmnDialog overrides slot 9 (0x1404e97e0); CmnDialog.h now declares it."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/OggyBase"
 band = 3
 reason = "Issue #403 extends the existing parent TU with actual BaseSe lifetime/event behavior after #401/#402 prerequisites. 5/7 listed functions401/619 bytes exact: parent3/3 retained plus BaseSe destructor54 and handler84. Constructor74/132 and deleting wrapper60/86 differ at evidenced inline call boundaries; no source contortions retained."

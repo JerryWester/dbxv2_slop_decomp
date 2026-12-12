@@ -11,6 +11,7 @@ class CmnDialog : public OggyBaseSe {
 public:
     CmnDialog();
     ~CmnDialog() override;
+    void vf09(float elapsed) override;
 
     void SetLayer(int layer, unsigned int flags);
     void Close();
