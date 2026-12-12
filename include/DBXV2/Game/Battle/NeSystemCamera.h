@@ -51,7 +51,7 @@ public:
         std::vector<Entry> empty;
         m_queue48.swap(empty);
     }
-    void vf04() override;
+    void vf04(Job::HandlePrefix* job) override;
     int vf06(NetPacketBase* packet) override;
     int GetPacketType() override;
 

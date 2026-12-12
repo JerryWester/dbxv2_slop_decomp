@@ -62,7 +62,7 @@ public:
 
     // ICF body shared_vfunc_1401DAE10 (inlined into the constructor).
     void vf01() override { INetworkBroadcast::vf01(); }
-    void vf04() override;                          // ICF empty 0x14001f580
+    void vf04(Job::HandlePrefix* job) override;    // ICF empty 0x14001f580
     int vf06(NetPacketBase* packet) override;      // 0x140217280
     int GetPacketType() override;                  // 0x140217270
     int vf09() override;                           // ICF ret_1_14001FA10

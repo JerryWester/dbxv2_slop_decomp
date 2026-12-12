@@ -62,7 +62,7 @@ public:
         INetworkBroadcast::vf01();
         m_queue48.clear();
     }
-    void vf04() override;                      // 0x1402177c0
+    void vf04(Job::HandlePrefix* job) override;  // 0x1402177c0
     int vf06(NetPacketBase* packet) override;  // 0x140217690
     int GetPacketType() override;              // 0x140217680
     int vf10() override;                       // ICF ret_1_14001FA10

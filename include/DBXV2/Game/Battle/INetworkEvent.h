@@ -2,6 +2,10 @@
 #include "XG/Monitor.h"
 
 namespace XG {
+namespace Job {
+struct HandlePrefix;
+}  // namespace Job
+
 namespace Game {
 namespace Battle {
 
@@ -58,7 +62,9 @@ public:
     virtual void vf01();                 // ICF empty 0x14001f580
     virtual void vf02();                 // 0x1401fd1b0: clears +0x30..+0x37
     virtual void vf03();                 // ICF empty 0x14001f580
-    virtual void vf04() = 0;             // per-frame update
+    // Per-frame job callback: the network manager (sub_1401fe4a0) registers
+    // this slot through Job::Functor<INetworkEvent>, hence the job argument.
+    virtual void vf04(Job::HandlePrefix* job) = 0;
     virtual int vf05() = 0;
     virtual int vf06(NetPacketBase* packet) = 0;  // received packet
     virtual int vf07() = 0;

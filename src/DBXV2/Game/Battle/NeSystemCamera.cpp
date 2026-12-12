@@ -111,7 +111,7 @@ void NeSystemCamera::Request(int target, float x, float y, float z) {
 }
 
 // Sends every queued position, then empties the queue.
-void NeSystemCamera::vf04() {
+void NeSystemCamera::vf04(Job::HandlePrefix* job) {
     for (unsigned int i = 0; i < m_queue48.size(); ++i) {
         const Entry& entry = m_queue48[i];
         int target = entry.m_target;

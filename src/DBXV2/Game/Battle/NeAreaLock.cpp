@@ -54,10 +54,7 @@ void NeAreaLock::Request(short area, short mode) {
 }
 
 // Sends every queued request, then empties the queue.
-// PARTIAL: ours inlines ~CPacketAreaLock (see below) and the loop index/size
-// registers are swapped (ecx/rax in retail). With an out-of-line destructor
-// only the register swap remains (90.6%).
-void NeAreaLock::vf04() {
+void NeAreaLock::vf04(Job::HandlePrefix* job) {
     for (unsigned int i = 0; i < m_queue48.size(); ++i) {
         Entry entry = m_queue48[i];
         if (entry.m_target == -1) {
@@ -80,12 +77,10 @@ void NeAreaLock::vf04() {
 CPacketAreaLock::CPacketAreaLock(const AreaLockData* data) : NetPacketBase(data, sizeof(AreaLockData)) {
 }
 
-// The retail deleting destructor 0x140203da0 inlines this body (vptr store,
-// then ~NetPacketBase), while vf04 and its unwind funclet call the
-// out-of-line copy 0x140203d90. No tried form gives both: inline matches ??_G
-// (kept, it was exact first) and an out-of-line definition matches vf04's call.
-// NeSystemCamera keeps the out-of-line form, where vf04 is otherwise exact.
-inline CPacketAreaLock::~CPacketAreaLock() {
+// Out of line: vf04 and its unwind funclet call 0x140203d90. PARTIAL: the
+// retail deleting destructor 0x140203da0 inlines it. Defining the packet
+// members in a translation unit of their own built with /Ob2 gives both.
+CPacketAreaLock::~CPacketAreaLock() {
 }
 
 CPacketAreaLock* CPacketAreaLock::Create(const void* data, int size) {

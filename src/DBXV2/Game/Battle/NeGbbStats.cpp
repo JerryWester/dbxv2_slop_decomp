@@ -57,10 +57,7 @@ void NeGbbStats::Request(int unknown00, int unknown04, int unknown08, int unknow
 }
 
 // Broadcasts every queued report, then empties the queue.
-// PARTIAL: ours inlines ~CPacketGbbStats (see below). With an out-of-line
-// destructor (85.5%) only the home slots of the saved rbp and the lock (swapped
-// in retail) and the matching epilogue form remain.
-void NeGbbStats::vf04() {
+void NeGbbStats::vf04(Job::HandlePrefix* job) {
     GbbStatsBattleSystem* system = g_1415681c0;
     if (system == nullptr || !g_14157f0b0->IsConnected() || !system->IsGbb()) {
         return;
@@ -84,10 +81,9 @@ CPacketGbbStats::CPacketGbbStats(const GbbStatsData* data)
     : NetPacketBase(data, sizeof(GbbStatsData)) {
 }
 
-// The retail deleting destructor 0x140217940 inlines this body while vf04
-// calls the out-of-line copy 0x140217930; no tried form gives both. Inline is
-// kept because it makes the deleting destructor exact (as for CPacketAreaLock).
-inline CPacketGbbStats::~CPacketGbbStats() {
+// Out of line: vf04 calls 0x140217930. PARTIAL: the retail deleting destructor
+// 0x140217940 inlines it (see CPacketGbbBattleStats).
+CPacketGbbStats::~CPacketGbbStats() {
 }
 
 CPacketGbbStats* CPacketGbbStats::Create(const void* data, int size) {
