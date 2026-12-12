@@ -4,8 +4,60 @@
 namespace XG {
 namespace Eva {
 
+unsigned int EmMaterialHandleTable::Add() {
+    unsigned int handle = m_pool.Add();
+    if (handle != (unsigned int)-1) {
+        Entry* entry = m_pool.Find(handle);
+        entry->next = nullptr;
+        if (!m_head) {
+            entry->prev = nullptr;
+            m_head = entry;
+        } else {
+            entry->prev = m_tail;
+            m_tail->next = entry;
+        }
+        m_tail = entry;
+    }
+    return handle;
+}
+
+void EmMaterialHandleTable::Remove(unsigned int handle) {
+    unsigned int magic = handle >> 24;
+    if (magic != m_magic || m_pool.m_count == 0) return;
+    Entry* target = m_pool.Find(handle);
+    for (Entry* entry = m_head; entry; entry = entry->next) {
+        if (entry == target) {
+            if (entry->prev)
+                entry->prev->next = entry->next;
+            else
+                m_head = entry->next;
+            if (entry->next)
+                entry->next->prev = entry->prev;
+            else
+                m_tail = entry->prev;
+            if (m_head) m_head->prev = nullptr;
+            if (m_tail) m_tail->next = nullptr;
+            break;
+        }
+    }
+
+    m_pool.m_cs.Enter();
+    if (magic == m_pool.m_magic && m_pool.m_count) {
+        unsigned int slot = handle & 0xfffff;
+        unsigned int generation = (handle >> 20) & 0xf;
+        if (m_pool.m_generation[slot] == generation) {
+            m_pool.m_used[slot] = 0;
+            m_pool.m_generation[slot] = (generation + 1) & 0xf;
+            m_pool.m_free[m_pool.m_free_tail] = slot;
+            m_pool.m_free_tail = (m_pool.m_free_tail + 1) & (m_pool.m_capacity - 1);
+            --m_pool.m_count;
+        }
+    }
+    m_pool.m_cs.Leave();
+}
+
 EmMaterialContainerList::EmMaterialContainerList(unsigned int capacity) : m_table(capacity) {
-    m_table.m_next_magic = 0xfe;
+    m_table.m_magic = 0xfe;
     m_table.m_head = nullptr;
     m_table.m_tail = nullptr;
     m_table.m_iterator = nullptr;

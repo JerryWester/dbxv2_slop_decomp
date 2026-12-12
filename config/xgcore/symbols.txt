@@ -1300,10 +1300,10 @@
 0x180030247 0x1c frag_180030247 kind=frag
 0x180030270 0x1ae sub_180030270 kind=func
 0x180030420 0x3a sub_180030420 kind=func
-0x180030460 0x32 sub_180030460 kind=func
+0x180030460 0x32 ?Remove@EmMaterialHandleTable@Eva@XG@@QEAAXI@Z kind=func  # handle table behind EmMaterialContainerList::Remove
 0x180030492 0x101 frag_180030492 kind=frag
 0x180030593 0x10 frag_180030593 kind=frag
-0x1800305b0 0x9d sub_1800305b0 kind=func
+0x1800305b0 0x9d ?Add@EmMaterialHandleTable@Eva@XG@@QEAAIXZ kind=func  # handle table behind AddMaterialContainer
 0x180030650 0x23 sub_180030650 kind=func
 0x180030680 0x6b sub_180030680 kind=func
 0x1800306f0 0x78 sub_1800306f0 kind=func
