@@ -469,6 +469,11 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Sound/System"
+complete = false
+functions = ["0x140361f40", "0x1403621c0", "0x140362450", "0x140362980", "0x1403629f0", "0x140362a60", "0x140362a80", "0x140363140", "0x140363160", "0x140364850"]
+
+[[unit]]
 name = "Game/System/SysMsg"
 functions = [
   "0x14086b440", "0x14086b480", "0x14086b510", "0x14086b560",
