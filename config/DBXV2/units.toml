@@ -309,6 +309,7 @@ functions = [
 
 [[unit]]
 name = "Game/Vfx/ColorFadeContainer"
+complete = true
 functions = [
   "0x140954cd0", "0x140954f50", "0x140954f90", "0x140955020", "0x140955140",
   "0x1409551a0", "0x140955400", "0x140955490", "0x140955520", "0x140955600",
