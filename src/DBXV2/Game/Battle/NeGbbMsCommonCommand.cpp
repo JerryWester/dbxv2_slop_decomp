@@ -59,9 +59,10 @@ void NeGbbMsCommonCommand::Broadcast(const GBBMissionCommon* mission, unsigned c
     }
     for (unsigned int target = 0; target < count; ++target) {
         CPacketGbbMsCmnCmd packet(&data);
-        if (session != target) {
-            g_14157f0b0->SendTo(&packet, target, 1);
+        if (session == target) {
+            continue;
         }
+        g_14157f0b0->SendTo(&packet, target, 1);
     }
     for (unsigned int target = 0; target < count; ++target) {
         if (session == target) {
