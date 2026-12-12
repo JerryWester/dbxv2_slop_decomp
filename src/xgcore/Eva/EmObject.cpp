@@ -1,6 +1,9 @@
+#include <algorithm>
 #include <math.h>
 #include <string.h>
 #include "Eva/EmObject.h"
+#include "Eva/EmMatrixMath.h"
+#include "Eva/EmQuatMath.h"
 #include "Eva/EmMaterialContainer.h"
 #include "Eva/EmObjectManager.h"
 #include "Eva/EmDrawContext.h"
@@ -11,14 +14,9 @@ namespace XG {
 namespace Eva {
 
 // LTCG-private math helpers.
-EmMatrix* MultiplyMatrix(EmMatrix* dst, const EmMatrix* src);  // sub_18000f8e0, dst = dst * src
-void QuatFromEuler(EmQuat* out, float x, float y, float z);   // sub_180038120, radians
-EmQuat* QuatMultiply(EmQuat* dst, const EmQuat* src);          // sub_1800115e0
-void QuatToMatrix(EmMatrix* out, const EmQuat* q);             // sub_1800117c0
-void MatrixToQuat(EmQuat* out, const EmMatrix* m);             // sub_18003bf70
+void MatrixRotationAxis(EmMatrix* out, const EmVector* axis, float s, float c);  // sub_18003c140
 void QuatSlerp(EmQuat* out, const EmQuat* a, const EmQuat* b, float t);  // sub_180037e80
 void QuatToEuler(const EmQuat* q, float* x, float* y, float* z);         // sub_180037bf0, radians
-void MatrixRotationAxis(EmMatrix* out, const EmVector* axis, float s, float c);  // sub_18003c140
 
 namespace {
 
@@ -35,17 +33,25 @@ inline __m128 transformCoord(const EmMatrix& m, float x, float y, float z) {
 
 inline __m128 transformCoord(const EmMatrix& m, const EmVector& v) { return transformCoord(m, v.x, v.y, v.z); }
 
-inline void scaleRows(EmMatrix& m, const EmVector& s) {
-    m.r[0] = _mm_mul_ps(_mm_set1_ps(s.x), m.r[0]);
-    m.r[1] = _mm_mul_ps(_mm_set1_ps(s.y), m.r[1]);
-    m.r[2] = _mm_mul_ps(_mm_set1_ps(s.z), m.r[2]);
+inline EmVector& operator*=(EmVector& v, float factor) {
+    v.v = _mm_mul_ps(v.v, _mm_set1_ps(factor));
+    return v;
+}
+
+inline void scaleAxes(EmMatrix& m, float x, float y, float z) {
+    m.Row(0) *= x;
+    m.Row(1) *= y;
+    m.Row(2) *= z;
 }
 
 inline void quatFromDegrees(EmQuat* out, const EmVector& degrees) {
-    __m128 e = _mm_mul_ps(_mm_set1_ps(kDegToRad), degrees.v);
-    QuatFromEuler(out, _mm_cvtss_f32(e), _mm_cvtss_f32(_mm_shuffle_ps(e, e, 0x55)),
-                  _mm_cvtss_f32(_mm_shuffle_ps(e, e, 0xaa)));
+    EmVector e;
+    e.v = _mm_mul_ps(_mm_set1_ps(kDegToRad), degrees.v);
+    QuatFromEuler(out, e.x, e.y, e.z);
 }
+
+// The rotation of a rest pose node is a quaternion stored as a vector.
+inline const EmQuat& asQuat(const EmVector& v) { return reinterpret_cast<const EmQuat&>(v); }
 
 inline float length3(const EmVector& v) { return sqrtf(v.x * v.x + v.y * v.y + v.z * v.z); }
 
@@ -56,16 +62,43 @@ inline EmVector normalize3(const EmVector& v) {
     return r;
 }
 
+inline void normalizeInPlace(EmVector& v) {
+    const float length = length3(v);
+    if (length != 0.0f) v.v = _mm_mul_ps(v.v, _mm_set1_ps(1.0f / length));
+}
+
 // cross(a, b), keeping a.w.
 inline EmVector cross3(const EmVector& a, const EmVector& b) {
     return EmVector(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x, a.w);
 }
 
-inline EmVector lerp(const EmVector& a, const EmVector& b, float t) {
+inline EmVector negate(const EmVector& v) { return EmVector(-v.x, -v.y, -v.z, -v.w); }
+
+inline EmVector transformPosition(const EmMatrix& m, const EmVector& v) {
     EmVector r;
-    r.v = _mm_add_ps(_mm_mul_ps(_mm_sub_ps(b.v, a.v), _mm_set1_ps(t)), a.v);
+    r.v = transformCoord(m, v);
     return r;
 }
+
+// v by the rotation part of m.
+inline __m128 rotateTip(const EmMatrix& m, EmVector v) {
+    __m128 r = _mm_mul_ps(_mm_set1_ps(v.x), m.r[0]);
+    r = _mm_add_ps(r, _mm_mul_ps(_mm_set1_ps(v.y), m.r[1]));
+    return _mm_add_ps(r, _mm_mul_ps(_mm_set1_ps(v.z), m.r[2]));
+}
+
+inline EmVector transformTip(const EmMatrix& m, EmVector v) {
+    EmVector r;
+    r.v = _mm_add_ps(rotateTip(m, v), m.r[3]);
+    return r;
+}
+
+inline __m128 lerpValue(const EmVector& a, const EmVector& b, float t) {
+    return _mm_add_ps(_mm_mul_ps(_mm_sub_ps(b.v, a.v), _mm_set1_ps(t)), a.v);
+}
+
+template <class T>
+inline T minOf(const T& a, const T& b) { return a < b ? a : b; }
 
 const char kBoundingNodeName[] = "Waist";
 const char kSm20Technique[] = "SimpleDif_W";
@@ -249,10 +282,8 @@ void EmObject::resetMotionObject() {
 
 void EmObject::assignMotionMaterial(const EmMotion* motion, EmObjectConfig::MotionMode mode) {
     const EmMotionValueContainer<EmMotionValue>* values = motion->m_values;
-    int count = values->count;
     const void* data = values->data;
-    if (m_material_count < count) count = m_material_count;
-    memcpy(m_material_values, data, count * sizeof(EmMaterialValue));
+    memcpy(m_material_values, data, minOf(m_material_count, values->count) * sizeof(EmMaterialValue));
 }
 
 void EmObject::resetMotionMaterial() {
@@ -398,9 +429,8 @@ EmObject::EmObject(const EmObjectShared* shared, unsigned int buffer_count) {
     if (m_shared->node_head) index = EmNodeUtil::SearchByName(m_shared->node_head, kBoundingNodeName);
     m_bounding_node_index = index;
     if (index >= 0) {
-        EmMatrix m = m_local_matrices[index];
-        const EmMatrix& global = *MultiplyMatrix(&m, m_base_matrix);
-        m_bounding_local_position = EmVector(0.0f, 0.0f, 0.0f, 1.0f);
+        const EmMatrix global = m_local_matrices[index] * *m_base_matrix;
+        m_bounding_local_position.Set(0.0f, 0.0f, 0.0f, 1.0f);
         m_bounding_local_position.v = transformCoord(global, m_bounding_local_position);
     } else {
         m_bounding_local_position.v = _mm_add_ps(
@@ -500,19 +530,20 @@ void EmObject::assignMotionObject(const EmMotion* motion, EmObjectConfig::Motion
     m_motion_assigned = 1;
     const IEmNodeMap* map = m_node_map_manager->GetNodeMap(motion->m_node_head);
     EmObjectValue* values = m_values;
-    const EmMotionValue* src = motion->m_values->data;
+    const EmObjectValue* src = reinterpret_cast<const EmObjectValue*>(motion->m_values->data);
     if (map->IsThrough()) {
         memcpy(values, src, m_node_count * sizeof(EmObjectValue));
     } else {
-        for (int i = 0; i < m_node_count; i++) {
+        EmObjectValue* value = values;
+        for (int i = 0; i < m_node_count; i++, value++) {
             int index = map->Map(i);
             if (index < 0) {
                 if (mode != EmObjectConfig::MOTION_KEEP) {
-                    values[i].flags = 0;
-                    values[i].assigned = 0;
+                    value->flags = 0;
+                    value->assigned = 0;
                 }
             } else {
-                reinterpret_cast<EmMotionValue&>(values[i]) = src[index];
+                memcpy(&values[i], &src[index], sizeof(EmObjectValue));
             }
         }
     }
@@ -542,15 +573,12 @@ void EmObject::Compile() {
 }
 
 const EmObjectCompiled* EmObject::GetCompiled(unsigned int index) const {
-    unsigned int valid = m_compiled_valid;
-    unsigned int offset = index < valid ? index : valid - 1;
+    if (index >= m_compiled_valid) index = m_compiled_valid - 1;
     int current = m_compiled_index;
     if (current < 0) current = m_buffer_index;
-    if (valid > 1) {
-        unsigned int last = valid - 1;
-        unsigned int back = offset >= last ? last : offset;
-        unsigned int count = m_compiled_count;
-        current = (count - back % count + current) % count;
+    if (m_compiled_valid > 1) {
+        if (index >= m_compiled_valid - 1) index = m_compiled_valid - 1;
+        current = (m_compiled_count - index % m_compiled_count + current) % m_compiled_count;
     }
     return m_buffers[(unsigned int)current];
 }
@@ -571,15 +599,7 @@ __declspec(noinline) int EmObject::calcPaletteMatrix() {
     const EmMatrix* inverse = m_shared->palette;
     if (!inverse) return 0;
     for (int i = 0; i < m_node_count; i++) {
-        EmMatrix m = inverse[i];
-        const EmMatrix& r = *MultiplyMatrix(&m, &m_local_matrices[i]);
-        __m128 r0 = r.r[0], r1 = r.r[1], r2 = r.r[2], r3 = r.r[3];
-        _MM_TRANSPOSE4_PS(r0, r1, r2, r3);
-        EmMatrix& out = m_palette_matrices[i];
-        out.r[0] = r0;
-        out.r[2] = r2;
-        out.r[1] = r1;
-        out.r[3] = r3;
+        Transpose(m_palette_matrices[i], inverse[i] * m_local_matrices[i]);
     }
     return 1;
 }
@@ -650,9 +670,18 @@ void EmObject::drawContextNorm(EmDrawContext* context, const EmObjectCompiledPai
     for (int i = 0; i < m_model_group_count; i++) m_model_groups[i]->Draw(context, pair);
 }
 
+// EmTechniqueContainer::GetIndex, which the target inlines here.
+inline int findTechnique(const EmTechniqueContainer* techniques, const char* name) {
+    for (int i = techniques->m_techniques.m_count - 1; i >= 0; i--) {
+        if (_stricmp(techniques->m_techniques[i]->m_name, name) == 0) return i;
+    }
+    return -1;
+}
+
 void EmObject::drawContextSm20(EmDrawContext* context, const EmObjectCompiledPair* pair) const {
     EmTechniqueContainer* techniques = EmTechniqueContainer::GetInstance();
-    techniques->m_techniques[techniques->GetIndex(kSm20Technique)]->ApplyTechnique(context);
+    const int index = findTechnique(techniques, kSm20Technique);
+    techniques->m_techniques[index]->ApplyTechnique(context);
     unsigned int flags = context->m_state.m_flags;
     int blend = (flags >> 1) & 1;
     if (blend) context->m_state.m_flags = flags & ~2u;
@@ -675,8 +704,7 @@ void EmObject::SetLocalMatrix(const EmMatrix& m, int index) {
 }
 
 void EmObject::GetGlobalMatrix(EmMatrix& m, int index) const {
-    EmMatrix local = m_local_matrices[index];
-    m = *MultiplyMatrix(&local, m_base_matrix);
+    m = m_local_matrices[index] * *m_base_matrix;
 }
 
 void EmObject::SetGlobalMatrix(const EmMatrix& m, int index) {
@@ -706,9 +734,8 @@ void EmObject::SetBoundingGlobalPosition(const EmVector& v) {
 // The node matrix read is the one of the previous bounding node.
 void EmObject::SetBoundingNodeIndex(int index) {
     if (index >= 0) {
-        EmMatrix m = m_local_matrices[m_bounding_node_index];
-        const EmMatrix& global = *MultiplyMatrix(&m, m_base_matrix);
-        m_bounding_local_position = EmVector(0.0f, 0.0f, 0.0f, 1.0f);
+        const EmMatrix global = m_local_matrices[m_bounding_node_index] * *m_base_matrix;
+        m_bounding_local_position.Set(0.0f, 0.0f, 0.0f, 1.0f);
         m_bounding_local_position.v = transformCoord(global, m_bounding_local_position);
     } else {
         EmVector max, min;
@@ -722,16 +749,19 @@ void EmObject::SetBoundingNodeIndex(int index) {
 __declspec(noinline) void EmObject::getBoundingBoxInfo(EmVector& max, EmVector& min) const {
     max = EmVector(1.17549435e-38f, 1.17549435e-38f, 1.17549435e-38f, 1.0f);
     min = EmVector(3.402823466e+38f, 3.402823466e+38f, 3.402823466e+38f, 1.0f);
-    for (long long g = 0; g < m_model_group_count; g++) {
+    const long long group_count = m_model_group_count;
+    for (long long g = 0; g < group_count; g++) {
         const EmModelGroup* group = m_model_groups[g];
-        for (long long i = 0; i < group->m_model_count; i++) {
+        const long long model_count = group->m_model_count;
+        for (long long i = 0; i < model_count; i++) {
             const EmModel* model = group->m_models[i];
             if (!model) continue;
             const EmMatrix& m = m_local_matrices[model->m_shared->m_header->node_index];
-            for (long long k = 0; k < model->m_mesh_group_count; k++) {
+            const long long mesh_group_count = model->m_mesh_group_count;
+            for (long long k = 0; k < mesh_group_count; k++) {
                 const EMO_MESH_GROUP_INFO* info = model->m_mesh_groups[k]->m_shared->info;
-                EmVector a(info->min_x, info->min_y, info->min_z, 1.0f);
                 EmVector b(info->max_x, info->max_y, info->max_z, 1.0f);
+                EmVector a(info->min_x, info->min_y, info->min_z, 1.0f);
                 EmVector p1, p0;
                 p1.v = transformCoord(m, b);
                 p0.v = transformCoord(m, a);
@@ -763,89 +793,95 @@ __declspec(noinline) void EmObject::calcLocalMatrixRecursive(int index) {
 
 // Returns 0 when the parent is not calculated yet.
 __declspec(noinline) int EmObject::clmMain(int index) {
-    EmObjectValue& value = m_values[index];
-    if ((int)value.flags < 0) return 1;
-    const EmTRSNode& node = m_shared->trs_nodes[index];
-    int parent = node.parent;
-    if ((int)m_values[parent].flags >= 0) return 0;
+    EmObjectValue* values = m_values;
+    if (m_values[index].flags & 0x80000000) return 1;
+    const EmTRSNode* nodes = m_shared->trs_nodes;
+    const int parent = nodes[index].parent;
+    if (!(values[parent].flags & 0x80000000)) return 0;
 
-    EmTRS& trs = m_transforms[index];
-    trs.translate = (value.flags & 0x10001) ? value.translate : node.translate;
-    if (value.flags & 0x20002)
-        quatFromDegrees(&trs.rotate, value.rotate);
+    EmTRS* transforms = m_transforms;
+    if (values[index].flags & 0x10001)
+        transforms[index].translate = values[index].translate;
     else
-        trs.rotate.v = node.rotate.v;
-    trs.scale = (value.flags & 0x40004) ? value.scale : EmMathConst::vOne;
+        transforms[index].translate = nodes[index].translate;
+    if (values[index].flags & 0x20002)
+        quatFromDegrees(&transforms[index].rotate, values[index].rotate);
+    else
+        transforms[index].rotate = asQuat(nodes[index].rotate);
+    if (values[index].flags & 0x40004)
+        transforms[index].scale = values[index].scale;
+    else
+        transforms[index].scale = EmMathConst::vOne;
 
-    if (!(value.flags & 0x10000)) trs.translate.v = transformCoord(m_local_matrices[parent], trs.translate);
-    const EmTRS& up = m_transforms[parent];
-    if (!(value.flags & 0x20000)) {
+    if (!(values[index].flags & 0x10000))
+        transforms[index].translate.v = transformCoord(m_local_matrices[parent], transforms[index].translate);
+    const EmTRS& up = transforms[parent];
+    if (!(values[index].flags & 0x20000)) {
         EmQuat q = up.rotate;
-        trs.rotate = *QuatMultiply(&q, &trs.rotate);
+        transforms[index].rotate = *QuatMultiply(&q, &transforms[index].rotate);
     }
-    if (!(value.flags & 0x40000)) trs.scale.v = _mm_mul_ps(up.scale.v, trs.scale.v);
+    if (!(values[index].flags & 0x40000))
+        transforms[index].scale.v = _mm_mul_ps(up.scale.v, transforms[index].scale.v);
 
     EmMatrix& m = m_local_matrices[index];
-    QuatToMatrix(&m, &trs.rotate);
-    scaleRows(m, trs.scale);
-    m.Row(3) = trs.translate;
-    value.flags |= 0x80000000;
+    QuatToMatrix(&m, &transforms[index].rotate);
+    scaleAxes(m, transforms[index].scale.x, transforms[index].scale.y, transforms[index].scale.z);
+    m.Row(3) = transforms[index].translate;
+    values[index].flags |= 0x80000000;
     return 1;
 }
 
 __declspec(noinline) void EmObject::recalcChildNode(int index) {
-    if (index < 0) return;
     const EMO_NODE* nodes = m_shared->nodes;
-    do {
+    while (index >= 0) {
         if (recalcChildNodeMain(index)) {
-            int child = nodes[index].child;
+            const int child = nodes[index].child;
             if (child >= 0) recalcChildNode(child);
         }
         index = nodes[index].sibling;
-    } while (index >= 0);
+    }
 }
 
 // Recalculates a node below one the solvers moved; nodes the solvers own are skipped.
 __declspec(noinline) int EmObject::recalcChildNodeMain(int index) {
-    EmObjectValue& value = m_values[index];
-    if (value.flags & 0x70000000) return 0;
-    EmTRS& trs = m_transforms[index];
-    const EmTRSNode& node = m_shared->trs_nodes[index];
-    int parent = node.parent;
-
-    if (value.flags & 0x10000) {
-        trs.translate = value.translate;
+    EmObjectValue* values = m_values;
+    if (m_values[index].flags & 0x70000000) return 0;
+    const EmTRSNode* nodes = m_shared->trs_nodes;
+    EmTRS* transforms = m_transforms;
+    const int parent = nodes[index].parent;
+    if (values[index].flags & 0x10000) {
+        transforms[index].translate = values[index].translate;
     } else {
         const EmMatrix& pm = m_local_matrices[parent];
-        if (value.flags & 1)
-            trs.translate.v = transformCoord(pm, value.translate);
+        if (values[index].flags & 1)
+            transforms[index].translate.v = transformCoord(pm, values[index].translate);
         else
-            trs.translate.v = transformCoord(pm, node.translate);
+            transforms[index].translate.v = transformCoord(pm, nodes[index].translate);
     }
-
-    if (value.flags & 0x20000) {
-        quatFromDegrees(&trs.rotate, value.rotate);
-    } else if (value.flags & 2) {
-        quatFromDegrees(&trs.rotate, value.rotate);
-        EmQuat q = m_transforms[parent].rotate;
-        trs.rotate = *QuatMultiply(&q, &trs.rotate);
+    if (values[index].flags & 0x20000) {
+        quatFromDegrees(&transforms[index].rotate, values[index].rotate);
     } else {
-        EmQuat q = m_transforms[parent].rotate;
-        trs.rotate = *QuatMultiply(&q, reinterpret_cast<const EmQuat*>(&node.rotate));
+        const EmTRS& up = transforms[parent];
+        if (values[index].flags & 2) {
+            quatFromDegrees(&transforms[index].rotate, values[index].rotate);
+            EmQuat q = up.rotate;
+            transforms[index].rotate = *QuatMultiply(&q, &transforms[index].rotate);
+        } else {
+            EmQuat q = up.rotate;
+            transforms[index].rotate = *QuatMultiply(&q, &asQuat(nodes[index].rotate));
+        }
     }
-
-    if (value.flags & 0x40000)
-        trs.scale = value.scale;
-    else if (value.flags & 4)
-        trs.scale.v = _mm_mul_ps(value.scale.v, m_transforms[parent].scale.v);
+    if (values[index].flags & 0x40000)
+        transforms[index].scale = values[index].scale;
+    else if (values[index].flags & 4)
+        transforms[index].scale = values[index].scale * transforms[parent].scale;
     else
-        trs.scale = m_transforms[parent].scale;
-
+        transforms[index].scale = transforms[parent].scale;
     EmMatrix& m = m_local_matrices[index];
-    QuatToMatrix(&m, &trs.rotate);
-    scaleRows(m, trs.scale);
-    m.Row(3) = trs.translate;
-    value.flags |= 0x80000000;
+    QuatToMatrix(&m, &transforms[index].rotate);
+    scaleAxes(m, transforms[index].scale.x, transforms[index].scale.y, transforms[index].scale.z);
+    m.Row(3) = transforms[index].translate;
+    values[index].flags |= 0x80000000;
     return 1;
 }
 
@@ -854,181 +890,215 @@ __declspec(noinline) int EmObject::recalcChildNodeMain(int index) {
 
 // Points the bone's x axis at the target, keeping its y axis as close to the root's as it can.
 void EmObject::skik1Bone(const EMO_SOLVER_IK* ik) {
-    int bone = ik->bone[0];
+    const int bone = ik->bone[0];
     if (!clmMain(bone)) {
         calcLocalMatrixRecursive(m_shared->nodes[bone].parent);
         clmMain(bone);
     }
-    EmMatrix* local = m_local_matrices;
+    const EmVector origin = m_local_matrices[ik->root].Row(3);
+    EmVector dir = m_local_matrices[ik->node_index].Row(3) - origin;
     const EMO_NODE* nodes = m_shared->nodes;
-    const EmMatrix& root = local[ik->root];
-    EmVector origin = root.Row(3);
-    EmVector dir = local[ik->node_index].Row(3) - origin;
-
-    EmVector y(nodes[bone].length * m_transforms[bone].scale.x, 0.0f, 0.0f, 1.0f);
+    EmVector tip(nodes[ik->bone[0]].length, 0.0f, 0.0f, 1.0f);
+    tip.x *= m_transforms[ik->bone[0]].scale.x;
     EmVector up;
-    up.v = _mm_sub_ps(transformCoord(root, y), origin.v);
-    up = normalize3(up);
-    dir = normalize3(dir);
-
-    EmVector d = dir - up;
-    if (d.x * d.x + d.y * d.y + d.z * d.z > 1.1920929e-07f) {
-        d = normalize3(d);
-        EmMatrix& m = local[bone];
-        m.Row(0) = dir;
-        EmVector z = cross3(dir, d);
-        m.Row(1) = cross3(z, dir);
-        m.Row(2) = z;
-        m.Row(3) = origin;
-        m.m[0][3] = 0.0f;
-        m.m[1][3] = 0.0f;
-        m.m[2][3] = 0.0f;
-        m.m[3][3] = 1.0f;
+    up.v = _mm_sub_ps(transformCoord(m_local_matrices[ik->root], tip), origin.v);
+    normalizeInPlace(up);
+    normalizeInPlace(dir);
+    EmVector diff, d;
+    diff = dir - up;
+    d = diff;
+    if (diff.x * diff.x + diff.y * diff.y + diff.z * diff.z > 1.1920929e-07f) {
+        normalizeInPlace(d);
+        const EmVector z = cross3(dir, d);
+        m_local_matrices[ik->bone[0]].Row(0) = dir;
+        m_local_matrices[ik->bone[0]].Row(1) = cross3(z, dir);
+        m_local_matrices[ik->bone[0]].Row(2) = z;
+        m_local_matrices[ik->bone[0]].Row(3) = origin;
+        m_local_matrices[ik->bone[0]].m[0][3] = 0.0f;
+        m_local_matrices[ik->bone[0]].m[1][3] = 0.0f;
+        m_local_matrices[ik->bone[0]].m[2][3] = 0.0f;
+        m_local_matrices[ik->bone[0]].m[3][3] = 1.0f;
     }
-    m_transforms[bone].translate = local[bone].Row(3);
-    MatrixToQuat(&m_transforms[bone].rotate, &local[bone]);
-    m_values[bone].flags = (m_values[bone].flags & ~3u) | 0xc0030000;
-    recalcChildNode(m_shared->nodes[bone].child);
+    m_transforms[ik->bone[0]].translate = m_local_matrices[ik->bone[0]].Row(3);
+    MatrixToQuat(&m_transforms[ik->bone[0]].rotate, &m_local_matrices[ik->bone[0]]);
+    m_values[ik->bone[0]].flags = (m_values[ik->bone[0]].flags & ~3u) | 0xc0030000;
+    int i = nodes[ik->bone[0]].child;
+    const EMO_NODE* list = m_shared->nodes;
+    for (; i >= 0; i = list[i].sibling) {
+        if (recalcChildNodeMain(i)) {
+            const int child = list[i].child;
+            if (child >= 0) recalcChildNode(child);
+        }
+    }
 }
 
 // Two-bone IK: places both bones in the plane of the target and the up node by the law of cosines.
 void EmObject::skik2BoneUpVector(const EMO_SOLVER_IK* ik) {
     m_values[ik->up].flags |= 0x20000000;
-    for (int k = 0; k < 2; k++) {
-        int bone = ik->bone[k];
-        if (!clmMain(bone)) {
-            calcLocalMatrixRecursive(m_shared->nodes[bone].parent);
-            clmMain(bone);
-        }
+    const int upper = ik->bone[0];
+    if (!clmMain(upper)) {
+        calcLocalMatrixRecursive(m_shared->nodes[upper].parent);
+        clmMain(upper);
+    }
+    const int lower = ik->bone[1];
+    if (!clmMain(lower)) {
+        calcLocalMatrixRecursive(m_shared->nodes[lower].parent);
+        clmMain(lower);
     }
 
-    EmMatrix* local = m_local_matrices;
-    EmVector origin = local[ik->root].Row(3);
-    EmVector target = local[ik->node_index].Row(3) - origin;
-    EmVector up = local[ik->up].Row(3) - origin;
+    const EmVector origin = m_local_matrices[ik->root].Row(3);
+    const EmVector target = m_local_matrices[ik->node_index].Row(3) - origin;
+    const EmVector up = m_local_matrices[ik->up].Row(3) - origin;
     EmVector normal = cross3(up, target);
     EmVector side = cross3(normal, target);
     if (ik->flags & 1) {
-        normal.v = _mm_xor_ps(normal.v, _mm_set1_ps(-0.0f));
-        side.v = _mm_xor_ps(side.v, _mm_set1_ps(-0.0f));
+        normal = negate(normal);
+        side = negate(side);
     }
 
     const EMO_NODE* nodes = m_shared->nodes;
-    float distance = length3(target);
+    const float distance = length3(target);
     EmMatrix basis;
-    basis.Row(0) = normalize3(target);
-    basis.Row(1) = normalize3(side);
-    basis.Row(2) = normalize3(normal);
-    basis.Row(3) = origin;
+    basis.Row(0) = target;
+    normalizeInPlace(basis.Row(0));
+    basis.Row(1) = side;
+    normalizeInPlace(basis.Row(1));
+    basis.Row(2) = normal;
+    normalizeInPlace(basis.Row(2));
+    basis.r[3] = origin.v;
     basis.m[0][3] = 0.0f;
     basis.m[1][3] = 0.0f;
     basis.m[2][3] = 0.0f;
     basis.m[3][3] = 1.0f;
 
-    float a = nodes[ik->bone[0]].length * m_transforms[ik->bone[0]].scale.x;
-    float b = nodes[ik->bone[1]].length * m_transforms[ik->bone[1]].scale.x;
+    const float length0 = nodes[ik->bone[0]].length * m_transforms[ik->bone[0]].scale.x;
+    const float length1 = nodes[ik->bone[1]].length * m_transforms[ik->bone[1]].scale.x;
 
-    // Cosines of the angle at the root and at the middle joint.
-    float cos0 = (a * a + distance * distance - b * b) * 0.5f / (a * distance);
-    float cos1 = (b * b + a * a - distance * distance) * 0.5f / (b * a);
-    if (cos0 < -1.0f) cos0 = -1.0f;
-    else if (cos0 > 1.0f) cos0 = 1.0f;
-    if (cos1 < -1.0f) cos1 = -1.0f;
-    else if (cos1 > 1.0f) cos1 = 1.0f;
-    float sin0 = sqrtf(1.0f - cos0 * cos0);
-    float sin1 = sqrtf(1.0f - cos1 * cos1);
-
-    EmVector axis(0.0f, 0.0f, -1.0f, 0.0f);
+    // Law of cosines for the angles at the root (x) and at the middle joint (y).
     EmMatrix rot[2];
-    MatrixRotationAxis(&rot[0], &axis, sin0, cos0);
-    MatrixRotationAxis(&rot[1], &axis, -sin1, -cos1);
+    {
+        const EmVector a(distance, length0, 0.0f, 0.0f);
+        const EmVector b(length0, length1, 0.0f, 0.0f);
+        const EmVector c(length1, distance, 0.0f, 0.0f);
+        EmVector cosine;
+        cosine.v = _mm_mul_ps(_mm_sub_ps(_mm_add_ps(_mm_mul_ps(b.v, b.v), _mm_mul_ps(a.v, a.v)), _mm_mul_ps(c.v, c.v)), _mm_set1_ps(0.5f));
+        cosine.x /= a.x * b.x;
+        cosine.y /= a.y * b.y;
+        for (int i = 0; i < 2; i++) {
+            float& value = (&cosine.x)[i];
+            if (value < -1.0f) value = -1.0f;
+            else if (value > 1.0f) value = 1.0f;
+        }
+        EmVector sine;
+        sine.v = _mm_sub_ps(_mm_setr_ps(1.0f, 1.0f, 0.0f, 0.0f), _mm_mul_ps(cosine.v, cosine.v));
+        sine.x = sqrtf(sine.x);
+        sine.y = sqrtf(sine.y);
+        const EmVector axis(0.0f, 0.0f, -1.0f, 0.0f);
+        MatrixRotationAxis(&rot[0], &axis, sine.x, cosine.x);
+        MatrixRotationAxis(&rot[1], &axis, -sine.y, -cosine.y);
+    }
 
     MultiplyMatrix(&rot[0], &basis);
-    EmMatrix& m0 = local[ik->bone[0]];
-    m0 = rot[0];
-    scaleRows(m0, m_transforms[ik->bone[0]].scale);
-    basis.Row(0) = rot[0].Row(0);
-    basis.Row(1) = rot[0].Row(1);
-    basis.Row(2) = rot[0].Row(2);
-    basis.r[3] = _mm_add_ps(local[ik->bone[0]].r[3], _mm_mul_ps(_mm_set1_ps(a), rot[0].r[0]));
+    const EmMatrix upperMatrix = rot[0];
+    m_local_matrices[ik->bone[0]] = upperMatrix;
+    const EmVector tip(length0, 0.0f, 0.0f, 1.0f);
+    basis.r[0] = upperMatrix.r[0];
+    basis.r[1] = upperMatrix.r[1];
+    basis.r[2] = upperMatrix.r[2];
+    scaleAxes(m_local_matrices[ik->bone[0]], m_transforms[ik->bone[0]].scale.x, m_transforms[ik->bone[0]].scale.y, m_transforms[ik->bone[0]].scale.z);
+    basis.r[3] = _mm_add_ps(m_local_matrices[ik->bone[0]].r[3], rotateTip(upperMatrix, tip));
 
     MultiplyMatrix(&rot[1], &basis);
-    EmMatrix& m1 = local[ik->bone[1]];
-    m1 = rot[1];
-    scaleRows(m1, m_transforms[ik->bone[1]].scale);
+    m_local_matrices[ik->bone[1]] = rot[1];
+    scaleAxes(m_local_matrices[ik->bone[1]], m_transforms[ik->bone[1]].scale.x, m_transforms[ik->bone[1]].scale.y, m_transforms[ik->bone[1]].scale.z);
 
     for (int k = 0; k < 2; k++) {
-        int bone = ik->bone[k];
-        m_transforms[bone].translate = m_local_matrices[bone].Row(3);
-        MatrixToQuat(&m_transforms[bone].rotate, &rot[k]);
-        m_values[bone].flags = (m_values[bone].flags & ~3u) | 0xc0030000;
+        m_transforms[ik->bone[k]].translate = m_local_matrices[ik->bone[k]].Row(3);
+        MatrixToQuat(&m_transforms[ik->bone[k]].rotate, &rot[k]);
+        m_values[ik->bone[k]].flags = (m_values[ik->bone[k]].flags & ~3u) | 0xc0030000;
     }
 
     // The end effector sits at the tip of the second bone.
-    const EmMatrix& end = m_local_matrices[ik->bone[1]];
-    EmObjectValue& value = m_values[ik->node_index];
-    float length = nodes[ik->bone[1]].length;
-    value.translate.v = _mm_add_ps(_mm_mul_ps(_mm_set1_ps(length), end.r[0]), end.r[3]);
-    m_transforms[ik->node_index].translate = value.translate;
-    m_local_matrices[ik->node_index].Row(3) = value.translate;
-    value.flags = (value.flags & ~1u) | 0x10000;
+    const EmVector end(nodes[ik->bone[1]].length, 0.0f, 0.0f, 1.0f);
+    m_values[ik->node_index].translate = transformTip(m_local_matrices[ik->bone[1]], end);
+    m_transforms[ik->node_index].translate = m_values[ik->node_index].translate;
+    m_local_matrices[ik->node_index].Row(3) = m_values[ik->node_index].translate;
+    m_values[ik->node_index].flags = (m_values[ik->node_index].flags & ~1u) | 0x10000;
 
-    recalcChildNode(m_shared->nodes[ik->bone[0]].child);
-    recalcChildNode(m_shared->nodes[ik->bone[1]].child);
+    int i = nodes[ik->bone[0]].child;
+    const EMO_NODE* list = m_shared->nodes;
+    for (; i >= 0; i = list[i].sibling) {
+        if (recalcChildNodeMain(i)) {
+            const int child = list[i].child;
+            if (child >= 0) recalcChildNode(child);
+        }
+    }
+    int j = nodes[ik->bone[1]].child;
+    const EMO_NODE* others = m_shared->nodes;
+    for (; j >= 0; j = others[j].sibling) {
+        if (recalcChildNodeMain(j)) {
+            const int child = others[j].child;
+            if (child >= 0) recalcChildNode(child);
+        }
+    }
 }
 
 // Blends a node between two others.
 void EmObject::skMerge(const EMO_SOLVER_HEAD* head) {
     const EMO_SOLVER_MERGE* merge = &head->merge;
-    int nodes_to_calc[2] = {merge->a, merge->b};
-    for (int k = 0; k < 2; k++) {
-        int index = nodes_to_calc[k];
-        if (!clmMain(index)) {
-            calcLocalMatrixRecursive(m_shared->nodes[index].parent);
-            clmMain(index);
-        }
+    const int a = merge->a;
+    if (!clmMain(a)) {
+        calcLocalMatrixRecursive(m_shared->nodes[a].parent);
+        clmMain(a);
+    }
+    const int b = merge->b;
+    if (!clmMain(b)) {
+        calcLocalMatrixRecursive(m_shared->nodes[b].parent);
+        clmMain(b);
     }
     const EMO_NODE* nodes = m_shared->nodes;
-    int index = merge->node;
-    const EMO_NODE& node = nodes[index];
-    int parent = node.parent;
+    const int index = merge->node;
+    const int parent = nodes[index].parent;
     if (!clmMain(parent)) {
         calcLocalMatrixRecursive(m_shared->nodes[parent].parent);
         clmMain(parent);
     }
 
     EmTRS* transforms = m_transforms;
-    EmTRS& trs = transforms[index];
     if (merge->flags & 1)
-        trs.translate = lerp(transforms[merge->a].translate, transforms[merge->b].translate, merge->weight_t);
+        transforms[index].translate.v = lerpValue(transforms[merge->a].translate, transforms[merge->b].translate, merge->weight_t);
     else
-        trs.translate.v = transformCoord(m_local_matrices[parent], node.matrix.Row(3));
+        transforms[index].translate = transformPosition(m_local_matrices[parent], nodes[index].matrix.Row(3));
 
     if (merge->flags & 2) {
-        QuatSlerp(&trs.rotate, &transforms[merge->a].rotate, &transforms[merge->b].rotate, merge->weight_r);
+        QuatSlerp(&transforms[index].rotate, &transforms[merge->a].rotate, &transforms[merge->b].rotate, merge->weight_r);
     } else {
-        EmMatrix m = node.matrix;
-        EmMatrix global = *MultiplyMatrix(&m, &m_local_matrices[parent]);
-        MatrixToQuat(&trs.rotate, &global);
+        const EmMatrix global = nodes[index].matrix * m_local_matrices[parent];
+        MatrixToQuat(&transforms[index].rotate, &global);
     }
 
     if (merge->flags & 4)
-        trs.scale = lerp(transforms[merge->a].scale, transforms[merge->b].scale, merge->weight_s);
+        transforms[index].scale.v = lerpValue(transforms[merge->a].scale, transforms[merge->b].scale, merge->weight_s);
     else
-        trs.scale = transforms[parent].scale;
+        transforms[index].scale = transforms[parent].scale;
 
-    EmMatrix& m = m_local_matrices[index];
-    QuatToMatrix(&m, &trs.rotate);
-    scaleRows(m, trs.scale);
-    m_local_matrices[index].Row(3) = trs.translate;
+    QuatToMatrix(&m_local_matrices[index], &transforms[index].rotate);
+    scaleAxes(m_local_matrices[index], transforms[index].scale.x, transforms[index].scale.y, transforms[index].scale.z);
+    m_local_matrices[index].Row(3) = transforms[index].translate;
 
-    EmObjectValue& value = m_values[index];
-    value.translate = trs.translate;
-    QuatToEuler(&trs.rotate, &m_values[index].rotate.x, &m_values[index].rotate.y, &m_values[index].rotate.z);
-    m_values[index].rotate.v = _mm_mul_ps(_mm_set1_ps(kRadToDeg), m_values[index].rotate.v);
-    m_values[index].scale = trs.scale;
-    m_values[index].flags = (m_values[index].flags & ~7u) | 0x80070000;
-    recalcChildNode(node.child);
+    m_values[(size_t)index].translate = transforms[index].translate;
+    EmVector& euler = m_values[(size_t)index].rotate;
+    QuatToEuler(&transforms[index].rotate, &euler.x, &euler.y, &euler.z);
+    m_values[(size_t)index].rotate.v = _mm_mul_ps(_mm_set1_ps(kRadToDeg), m_values[(size_t)index].rotate.v);
+    m_values[(size_t)index].scale = transforms[index].scale;
+    m_values[(size_t)index].flags = (m_values[(size_t)index].flags & ~7u) | 0x80070000;
+    const EMO_NODE* list = m_shared->nodes;
+    for (int i = nodes[index].child; i >= 0; i = list[i].sibling) {
+        if (recalcChildNodeMain(i)) {
+            const int child = list[i].child;
+            if (child >= 0) recalcChildNode(child);
+        }
+    }
 }
 
 }  // namespace Eva

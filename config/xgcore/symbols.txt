@@ -1738,8 +1738,8 @@
 0x18003bf30 0x7 ?SetDrawContextFlagOn@EmDrawContext@Eva@XG@@QEAAXI@Z kind=leaf  # exact (export)
 0x18003bf40 0x9 ?SetDrawContextFlagOff@EmDrawContext@Eva@XG@@QEAAXI@Z kind=leaf  # exact (export)
 0x18003bf50 0x14 ?SetMaterialEnable@EmDrawContext@Eva@XG@@QEAAXH@Z kind=leaf  # exact (export)
-0x18003bf70 0x1ca sub_18003bf70 kind=leaf
-0x18003c140 0x161 sub_18003c140 kind=func
+0x18003bf70 0x1ca ?MatrixToQuat@Eva@XG@@YAXPEAUEmQuat@12@PEBUEmMatrix@12@@Z kind=leaf
+0x18003c140 0x161 ?MatrixRotationAxis@Eva@XG@@YAXPEAUEmMatrix@12@PEBUEmVector@12@MM@Z kind=func
 0x18003c2b0 0x9 ?GetTRSNodeList@EmObject@Eva@XG@@QEBAPEBUEmTRSNode@23@XZ kind=leaf  # exact (export)
 0x18003c2c0 0x9 ?GetNodeList@EmObject@Eva@XG@@QEBAPEBUEMO_NODE@23@XZ kind=leaf  # exact (export)
 0x18003c2d0 0x15 ?SetBoundingRadius@EmObject@Eva@XG@@QEAAXM@Z kind=leaf  # exact (export)

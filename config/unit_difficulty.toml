@@ -142,7 +142,16 @@ scope_notes = "#532 review: EmObject's vtable (0x180341030) has four slots; none
 class_recovery = "unknown"
 recovery_notes = "#532 did not review the EmObject class itself; it only established that the three candidates belong to other classes."
 blockers = ["Unnamed B/D/E class family (vtables 0x180340598, 0x180341050, 0x180341060) needs a shared class/TU-boundary review across the 0x18003d500 and 0x180046000-0x180048c00 regions before its dtors can be assigned"]
-deferred_reason = "Assign 0x18003d620/0x18003e670/0x18003e6d0 to their real classes once the B/D/E family is recovered (start from sub_18003d510 and its callers sub_180046b10/sub_180046c00)."
+deferred_reason = "Partials: skik1Bone (same size, only r9/r10 exchanged), skik2BoneUpVector (same size; two stack slots exchanged and operand order of two vector sums), AssignMotion (count register r9d against r8d after inlining assignMotionMaterial), recalcChildNodeMain (address of transforms[index] is recomputed in each branch), getBoundingBoxInfo (two fewer saved xmm registers in the target), assignMotionObject (copy source/destination addresses are not strength reduced), drawContextNorm (see BoundingVolume note), CalcHeapSize and the constructor (cross-TU inlining of EmObjectCompiled/EmNodeMapManager heap sizes and allocation), destructor and deleting destructor (#267). Also: assign 0x18003d620/0x18003e670/0x18003e6d0 to their real classes once the B/D/E family is recovered (start from sub_18003d510 and its callers sub_180046b10/sub_180046c00)."
+discoveries = [
+  "#973: 77/88 exact (was 68/88). New: GetGlobalMatrix, calcPaletteMatrix, SetBoundingNodeIndex, clmMain, GetCompiled, recalcChildNode, assignMotionMaterial, drawContextSm20, skMerge. Matrix and quaternion helpers with internal linkage (Eva/EmMatrixMath.h, Eva/EmQuatMath.h) reproduce pointers kept in r8-r11 across the calls; their noinline marks real out-of-line calls in retail (sub_18000f8e0, sub_1800115e0, sub_1800117c0, sub_180038120, sub_18003bf70).",
+  "MatrixRotationAxis (sub_18003c140) must stay an external declaration here: skik2BoneUpVector rereads members after the two calls, so the compiler did not know its effects. An internal definition gave 0x8d1 bytes, the external one the target's 0x8e1.",
+  "Idioms: by-value vector arguments stop cl from merging two products of the same operands; a size_t index cast flips base and index registers in the address (skMerge); a std::min-like template returning by value with a separately loaded data pointer gives assignMotionMaterial; unsigned parameter reassigned in place gives GetCompiled.",
+  "drawContextSm20 inlines EmTechniqueContainer::GetIndex, so a local copy (findTechnique) stands in for it. recalcChildNode is inlined once at the end of skMerge, skik1Bone and skik2BoneUpVector; the loops are written out there.",
+  "drawContextNorm builds a BoundingVolume on the stack (constructor and Compute inlined from Eva/BoundingVolume; offsets 0x10 matrix, 0x50 color, 0x60 sphere, 0x70 min, 0x80 max) and passes its sphere/min/max as the EMG_BOUNDING. A test with both inlined reproduced those stores, but the virtual destructor added unwind state and a security cookie that the target lacks. The source still uses EMG_BOUNDING.",
+]
+behavior = "Node transforms, palettes, forward and inverse kinematics, node merging, motion assignment, buffer selection, bounds and drawing of a skinned object instance."
+elapsed_hours = 0.45
 
 [[unit]]
 module = "xgcore"
