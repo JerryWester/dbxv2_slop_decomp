@@ -5188,6 +5188,23 @@ discoveries = ["Claim #424 matched 2/2 functions (620/620 bytes) on attempt 1 wi
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/OptionForGallery"
+band = 3
+reason = "#952: exploration rank 376, band 2, effort 9.02; class expansion of the deleting-destructor-only group. 9/11 functions exact; the two partials need the shared inline expansion of basic_string::assign."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: XG::Game::Menu::OptionForGallery : Menu::OggyBaseSe. Vtable dat_1410c1aa8: own slots are [0] ??_G 0x1405883b0 and [9] vf09 0x140588900. The run goes from the constructor 0x140588190 to the OptionForStandAlone constructor 0x140588a50; its members are called from LoadBGCustom and 0x1405561e0. Layout: eight movie function handles +0x1f0..+0x22f in the order vf09 looks them up, selected index +0x230, vector of wstring +0x238."
+scope_functions = ["0x140588190", "0x1405883b0", "0x140588400", "0x1405885a0", "0x1405885e0", "0x140588630", "0x140588680", "0x1405886f0", "0x140588760", "0x140588850", "0x140588900"]
+class_recovery = "partial"
+recovery_notes = "9/11 listed functions exact, with one-to-one relocations. End, IsEndComp, IsWait, SelectItem and SetSpinName are named after the movie functions they call; AddItem, SelectNext and SelectPrev are inferred. The start handle is looked up but not used inside this run."
+behavior = "Single-row spin control over the gallery screen: loads OPTION_FOR_GALLERY, keeps a list of texts, shows the selected one, steps forward and back with wrap-around, and reports whether the movie waits or has ended."
+elapsed_hours = 0.07
+iterations = 21
+discoveries = ["The destructor is implicit: ??_G has no vtable store, which a user-declared empty destructor adds.", "The UI result struct must not contain a char array, or /GS adds a cookie to IsWait and IsEndComp.", "CallText takes the member handle by reference: retail loads it only at the call.", "Constructor and AddItem: append, operator+=, a named wstring, emplace_back, extern template allocate and /Ob2 were tested; none expands the assign. A minimal TU (one std::string built from a pointer) does not expand it either, so project headers are not the cause.", "Observation, not a cause: in all eight known retail functions that expand assign (OptionForGallery, MenuPhotoSettingsHud, MenuTrainingHud, CmnGuideWindow, TtlShopPopup, TextureResource, RichPresenceServer) the current unit source has only that one call to the assign of that character type; the original TUs may hold more."]
+deferred_reason = "The constructor and AddItem differ only in the inline expansion of basic_string::assign(ptr, count), shared with MenuTrainingHud::MakeTextKey (#882). Next step: find what makes v141 expand an assign that its TU calls once (front-end or code generation options of these objects, proposed in a separate issue), not another spelling."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/OsqArchiveUI3"
 band = 2
 reason = "Issue #855: class expansion of a generated deleting-destructor-only group. RTTI/vtable review found an OggyBaseSe subclass with three lifetime functions and three members, built like OsqArchiveUI1 (#851). All match exactly with MSVC v141."

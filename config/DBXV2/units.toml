@@ -1182,6 +1182,10 @@ complete = true
 functions = ["0x140667d80", "0x140668000", "0x1406683b0"]
 
 [[unit]]
+name = "Game/Menu/OptionForGallery"
+functions = ["0x140588190", "0x1405883b0", "0x140588400", "0x1405885a0", "0x1405885e0", "0x140588630", "0x140588680", "0x1405886f0", "0x140588760", "0x140588850", "0x140588900"]
+
+[[unit]]
 name = "Game/Menu/OsqArchiveUI3"
 complete = true
 functions = ["0x1406365c0", "0x140636630", "0x1406366a0", "0x140636730", "0x1406367e0", "0x140636890"]
