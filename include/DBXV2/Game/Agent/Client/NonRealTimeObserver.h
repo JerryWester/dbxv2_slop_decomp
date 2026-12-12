@@ -155,14 +155,27 @@ struct NrtSub02D8 {
     unsigned char m_data[0x568];
 };
 
-// Three instances; Finalize reinitializes the order table and flag inline.
+// Three instances; Finalize reinitializes the order table and count inline.
 struct NrtSlotTable {
     NrtSlotTable();  // sub_1406fc430
-    unsigned char m_data[0xfa0];
+    NrtChoicePrefix m_records[20];
     unsigned char m_order[0x14];  // +0xfa0
-    unsigned char m_flag;         // +0xfb4
+    unsigned char m_count;        // +0xfb4
     unsigned char m_pad[3];
 };
+
+// Observed prefix of the global table reached through owner+0x72c0; its full
+// containing class, lifetime and application meanings remain unreviewed.
+struct NrtGlobalSlotTable {
+    NrtChoicePrefix m_records[128];
+    unsigned char m_order[128];
+    unsigned char m_count;
+};
+static_assert(sizeof(NrtSlotTable) == 0xfb8, "local slot-table extent");
+static_assert(offsetof(NrtSlotTable, m_order) == 0xfa0, "local order");
+static_assert(offsetof(NrtSlotTable, m_count) == 0xfb4, "local count");
+static_assert(offsetof(NrtGlobalSlotTable, m_order) == 0x6400, "global order");
+static_assert(offsetof(NrtGlobalSlotTable, m_count) == 0x6480, "global count");
 
 struct NrtSub3768 {
     NrtSub3768();       // sub_1406e4ee0

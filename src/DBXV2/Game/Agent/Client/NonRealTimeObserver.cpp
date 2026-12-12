@@ -1,6 +1,7 @@
 #include "Game/Agent/Client/NonRealTimeObserver.h"
 
 #include <cstddef>
+#include <cstring>
 #include <utility>
 
 // The target keeps these standard-library members as separate instantiations.
@@ -9,6 +10,10 @@ extern template void basic_string<char>::_Tidy_deallocate();
 }
 extern template std::vector<XG::Game::Agent::Client::NrtRecord84>::~vector();
 extern template void std::vector<XG::Game::Agent::Client::NrtRecord84>::_Reallocate_exactly(size_t);
+
+extern template void std::vector<std::uint64_t>::_Reallocate_exactly(size_t);
+extern template std::uint64_t* std::vector<std::uint64_t>::_Emplace_reallocate<const std::uint64_t&>(
+    std::uint64_t* const, const std::uint64_t&);
 
 namespace XG {
 namespace Game {
@@ -73,15 +78,15 @@ inline void NonRealTimeObserver::Finalize() {
         m_unk4108 = 0;
         m_sub3768.Reset();
 
-        m_slots0840.m_flag = 0;
+        m_slots0840.m_count = 0;
         for (unsigned char i = 0; i < 0x14; ++i) {
             m_slots0840.m_order[i] = i;
         }
-        m_slots17f8.m_flag = 0;
+        m_slots17f8.m_count = 0;
         for (unsigned char i = 0; i < 0x14; ++i) {
             m_slots17f8.m_order[i] = i;
         }
-        m_slots27b0.m_flag = 0;
+        m_slots27b0.m_count = 0;
         for (unsigned char i = 0; i < 0x14; ++i) {
             m_slots27b0.m_order[i] = i;
         }
@@ -181,6 +186,84 @@ void NonRealTimeObserver::RefreshCategory(int category, const std::vector<std::u
 
 void NonRealTimeObserver::FlushPending() {
     if (m_unk4108 == 2) m_sub3768.Flush();
+}
+
+// Slot lookup promotes a hit to the newest order position. The native move
+// includes one extra byte: at full capacity that byte is the adjacent count.
+// Use the complete table's byte representation for that observed footprint.
+std::uintptr_t sub_14072fd40(void* owner);  // opaque pointer-width context bits
+int sub_14001fa10(NrtChoicePrefix* record, std::uintptr_t context);  // opaque predicate
+namespace {
+template<class Table>
+inline NrtChoicePrefix* findSlot(Table& table, std::uint64_t identity) {
+    int count = table.m_count;
+    if (!count) return nullptr;
+    NrtChoicePrefix* result = &table.m_records[table.m_order[count - 1]];
+    if (result->m_ida8 == identity) return result;
+    result = nullptr;
+    for (int index = count - 2; index >= 0; --index) {
+        if (table.m_records[table.m_order[index]].m_ida8 == identity) {
+            unsigned char slot = table.m_order[index];
+            result = &table.m_records[slot];
+            unsigned char* order = reinterpret_cast<unsigned char*>(&table) + offsetof(Table, m_order);
+            std::memmove(order + index, order + index + 1, count - index);
+            table.m_order[table.m_count - 1] = slot;
+            break;
+        }
+    }
+    return result;
+}
+inline void appendSlot(NrtSlotTable& table, const NrtChoicePrefix& record) {
+    if (table.m_count == 20) {
+        unsigned char slot = table.m_order[0];
+        table.m_count = 19;
+        std::memmove(table.m_order, table.m_order + 1, 19);
+        table.m_order[table.m_count] = slot;
+    }
+    table.m_records[table.m_order[table.m_count]].AssignPrefix(record);
+    ++table.m_count;
+}
+inline void notifySlot(NrtClient* client, std::uint64_t identity) {
+    typedef void (__fastcall* Notify)(NrtClient*, std::uint64_t);
+    void** table = *reinterpret_cast<void***>(client);
+    reinterpret_cast<Notify>(table[20])(client, identity);
+}
+inline void notifyNewSlots(NrtClient* client, const std::vector<std::uint64_t>& identities) {
+    typedef void (__fastcall* Notify)(NrtClient*, const std::vector<std::uint64_t>&);
+    void** table = *reinterpret_cast<void***>(client);
+    reinterpret_cast<Notify>(table[19])(client, identities);
+}
+}
+
+void NonRealTimeObserver::ApplySlots(NrtSlotTable* table, const std::vector<std::uint64_t>& ids) {
+    std::vector<std::uint64_t> created;
+    created.reserve(ids.size());
+    for (std::vector<std::uint64_t>::const_iterator it = ids.begin(); it != ids.end(); ++it) {
+        NrtChoicePrefix* record = findSlot(*table, *it);
+        if (record) {
+            if (!sub_14001fa10(record, sub_14072fd40(m_owner40e8))) {
+                record->ClearDataAndIncrementCounter();
+                if (m_unk4108 == 2) notifySlot(m_client40f8, *it);
+            }
+            continue;
+        }
+        NrtGlobalSlotTable* global = *reinterpret_cast<NrtGlobalSlotTable**>(
+            static_cast<char*>(m_owner40e8) + 0x72c0);
+        record = findSlot(*global, *it);
+        if (record) {
+            if (!sub_14001fa10(record, sub_14072fd40(m_owner40e8))) {
+                record->ClearDataAndIncrementCounter();
+                if (m_unk4108 == 2) notifySlot(m_client40f8, *it);
+            }
+            appendSlot(*table, *record);
+        } else {
+            NrtChoicePrefix fresh(*it, nullptr);
+            appendSlot(*table, fresh);
+            if (m_unk4108 == 2) notifySlot(m_client40f8, *it);
+            created.push_back(*it);
+        }
+    }
+    if (!created.empty() && m_unk4108 == 2) notifyNewSlots(m_client40f8, created);
 }
 
 }  // namespace Client
