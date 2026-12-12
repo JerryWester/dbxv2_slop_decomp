@@ -6783,6 +6783,22 @@ discoveries = ["#460 exploration prospective queue_rank1189/band3/effort13.82/lo
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/PartyDialog"
+band = 3
+reason = "#962: exploration, class expansion of the deleting-destructor-only group, same address run as OptionForStandAlone (#957). 13/13 functions exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Menu::OggyBase subclass. Vtable dat_1410c1fc8: own slots are [0] ??_G 0x140589830, [9] 0x140589aa0 and [11] 0x1405898d0; slots 16 and 17 are the folded empty bodies inherited from Menu::OggyBase. The run goes from the first constructor 0x140589360 to the PartyMenuPrivate constructor 0x14058a410. Layout: message index +0x1e0, CmnDialog +0x1e8, CSZenyWindow +0x1f0, name and match info +0x1f8, fee +0x228, state +0x22c, two timers +0x230, packet flag +0x238, packet +0x23c (0x92 bytes). The allocation size was not checked at the owner 0x14040ba80."
+scope_functions = ["0x140589360", "0x140589550", "0x140589830", "0x1405898d0", "0x140589920", "0x140589980", "0x1405899c0", "0x140589a50", "0x140589aa0", "0x140589ea0", "0x140589f60", "0x140589fc0", "0x14058a030"]
+class_recovery = "partial"
+recovery_notes = "13/13 listed functions exact, relocations and callees checked one-to-one. All method names are inferred from behavior. DuelOpponent and DuelPacket are reused from DuelDialog because the same functions are called on them. The two level bytes of the session (+0x65e6, +0x6cee), the meaning of the individual message numbers and the original class names are not established."
+behavior = "Message box of the party flow: picks the text and dialog mode by message, fills in the partner name and match rule, charges a fee from a level-difference table and opens the currency window for it, reports a lack of money, plays the message sound, and replaces a waiting message after it was shown for one second."
+elapsed_hours = 0.3
+iterations = 40
+discoveries = ["Open needs a wstring clear() after the default construction: without it v141 merges the capacity and size stores into one 16-byte store.", "UsesName written as separate if statements gives a compare chain when inlined in Open and a bit test in its own body. One || expression or a switch matches only one of the two.", "The fee table is a flat int array: a struct array or a two-dimensional array uses 64-bit index arithmetic.", "The session pointer is held in a local for the two level reads; otherwise v141 reuses the loaded global in the later null check.", "basic_string<wchar_t>::operator+= is shared out of line (0x1401b4000), declared as in VoteSelectUI.", "The second constructor computes the record name for message 28 and discards it."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/LobbyHudChapter"
 band = 1
 reason = "Issue #728: class expansion of the generated deleting-destructor-only group Game/Menu/LobbyHudChapter (DBXV2 non-generated prospective/extension queues exhausted). RTTI/vtable/ctor review found a 0x220-byte Menu::OggyBaseSe subclass with 4 own functions; 2/4 exact (239/543 bytes), constructor and SetChapter same size with documented local differences."

@@ -1364,6 +1364,11 @@ complete = true
 functions = ["0x1402a8f50", "0x1402a8fa0", "0x1402a9100", "0x1402a91d0", "0x1402a9230", "0x1402a9270", "0x1402a9370", "0x1402a93d0"]
 
 [[unit]]
+name = "Game/Menu/PartyDialog"
+complete = true
+functions = ["0x140589360", "0x140589550", "0x140589830", "0x1405898d0", "0x140589920", "0x140589980", "0x1405899c0", "0x140589a50", "0x140589aa0", "0x140589ea0", "0x140589f60", "0x140589fc0", "0x14058a030"]
+
+[[unit]]
 name = "Game/Menu/PartySetting"
 complete = false
 functions = ["0x14058bd80", "0x14058be90", "0x14058bf20", "0x14058bf60", "0x14058c000", "0x14058c160", "0x14058c1e0", "0x14058c290", "0x14058c670"]
