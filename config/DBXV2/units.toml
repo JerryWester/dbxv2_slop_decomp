@@ -18,6 +18,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Common/EgcConverter"
+functions = [
+  "0x1402da620", "0x1402da640", "0x1402da660", "0x1402da6a0",
+  "0x1402da710", "0x1402da760", "0x1402da7b0", "0x1402da8e0",
+  "0x1402da990", "0x1402da9c0", "0x1402da9d0", "0x1402da9f0",
+  "0x1402daa80",
+]
+
+[[unit]]
 name = "Game/Common/GrassActionResourceLoader"
 complete = true
 functions = [
@@ -525,6 +534,15 @@ functions = ["0x140152860", "0x140153580"]
 name = "Game/Quest/EventTable"
 complete = true
 functions = ["0x1407f6250", "0x1407f6580", "0x1407f7950", "0x1407f79c0"]
+
+[[unit]]
+name = "Game/Common/System/ResetManager"
+complete = true
+functions = [
+  "0x1402da280", "0x1402da2d0", "0x1402da370", "0x1402da3a0",
+  "0x1402da3b0", "0x1402da3c0", "0x1402da3e0", "0x1402da480",
+  "0x1402da490", "0x1402da4a0", "0x1402da4f0", "0x1402da550",
+]
 
 [[unit]]
 name = "Game/Common/System/CFontManager"

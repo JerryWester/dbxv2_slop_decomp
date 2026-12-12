@@ -2280,6 +2280,23 @@ discoveries = ["Claim #318 covers all four exported static methods of XG::Eva::E
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Common/EgcConverter"
+band = 2
+reason = "Claim #846: recovered full XG::Game::Common::EgcConverter TU (0x1402da620..0x1402daae5, 13 functions including previously unlisted virtual slot [2] GetTableEntryCount at 0x1402da990, zero gaps). 8/13 match 100.00% exact (5/5 relocations audited 1-to-1); remaining 5 differ only in 32-bit/64-bit table-header address reassociation."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x1402da620", "0x1402da640", "0x1402da660", "0x1402da6a0", "0x1402da710", "0x1402da760", "0x1402da7b0", "0x1402da8e0", "0x1402da990", "0x1402da9c0", "0x1402da9d0", "0x1402da9f0", "0x1402daa80"]
+scope_notes = "All 13 functions from 0x1402da620 to 0x1402daae5 (zero gaps): ctor, dtor, ??_G, GetData3D, GetGroupRowCount, GetData2D, GetDataFlat, GetTotalRowCount, GetTableEntryCount (vtable slot [2] at 0x1402da990, added to symbols.txt), GetTableCount, GetRawOffset, SearchTableById, SetData. Vtable slot [1] (Release, 0x1402c9b80) is ICF-folded outside this TU. Excluded 0x1402da550 (ResetManager::Update, #845)."
+class_recovery = "reviewed"
+recovery_notes = "8/13 exact (5/5 relocations audited 1-to-1). Full EgcHeader/EgcTableHeader binary layout and 3-slot vtable recovered, enabling derived table classes (CharaCustomDefault, CharaCustomSpec, SkillCustomSpec)."
+behavior = "Base reader for binary #EGC/#TAB table files: fixes endian-marker byte 0 to '!' in SetData and indexes 2D/3D/flattened table entries and table IDs."
+elapsed_hours = 0.1
+iterations = 4
+deferred_reason = "GetGroupRowCount (0x4a vs 0x47), GetTableEntryCount (0x2c vs 0x2a), SearchTableById (0x87 vs 0x87), GetTotalRowCount (0xa7 vs 0xab), and GetDataFlat (0x126 vs 0x101) are semantically identical and differ only in MSVC's 32-bit/64-bit base_offset + table*16 address reassociation."
+discoveries = ["Discovered unlisted vtable slot [2] GetTableEntryCount at 0x1402da990 (0x2c bytes) from vtable 0x140fa8b28.", "Putting table_count <= table and 0xfffe == endian on the left matched GetData3D (0x61B), GetData2D (0x44B), and SetData (0x66B) 100.00% exact."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Common/GrassActionResourceLoader"
 band = 1
 reason = "Claim #836: recovered full XG::Game::Common::GrassActionResourceLoader TU (0x1402c68f0..0x1402c6c02, 7 functions, zero gaps). All 7/7 match 100.00% exact (12/12 relocations audited 1-to-1) on attempt 2."
@@ -4274,6 +4291,22 @@ behavior = "Quest event table destructor: calls Finalize() on every 0xa8-byte Ev
 elapsed_hours = 0.03
 iterations = 1
 discoveries = ["Claim #410 matched 2/2 functions (475/475 bytes) on attempt 1 with v141: ??_GEventTable (60) and ~EventTable (415), with all 11 relocations verified 1-to-1. Confirmed 0xa8-byte EventTableEntry element stride from magic-multiply 0xc30c30c30c30c30d and shrink-to-fit via std::vector<T>().swap(...) on both m_entries and m_vec38. Elapsed is claim-to-verification wall time, not active labor.", "Claim #590 (about 0.4 h, 7 compile/compare iterations): the two `EventTable_ctor_or_dtor` guesses are EventTable(const EventTable&) (0x1407f6250, defaulted) and EventTable(int) (0x1407f7950); both exact. Defining the copy constructor instantiates the vector copy constructors, whose catch blocks call _Tidy; that made _Tidy out-of-line and let v141 inline both ~vector calls into ~EventTable (89%). Retail calls the separate ~vector<EventTableEntry> (0x1407f6340) and the shared ~vector<int> (0x1400602e0), and its vector<int> copy constructor lives in another TU (0x1402fc450). Declaring extern template for ~vector<EventTableEntry> and for vector<int>(const vector<int>&) restores ~EventTable to 100% with every relocation and the EH table matching; an extern ~vector<int> instead was wrong (it also stopped the swap temporary inlining)."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Common/System/ResetManager"
+band = 1
+reason = "Claim #845: recovered full XG::Game::Common::System::ResetManager TU (0x1402da280..0x1402da616, 12 functions, zero gaps). All 12/12 match 100.00% exact (33/33 relocations audited 1-to-1) on attempt 3."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x1402da280", "0x1402da2d0", "0x1402da370", "0x1402da3a0", "0x1402da3b0", "0x1402da3c0", "0x1402da3e0", "0x1402da480", "0x1402da490", "0x1402da4a0", "0x1402da4f0", "0x1402da550"]
+scope_notes = "All 12 functions from 0x1402da280 to 0x1402da616 (zero gaps): ??_GResetManager, Create, Destroy, GetMode, GetInstance, IsActive, IsResetting, Request, SetDisabled, SetFinished, SetPermission, Update (formerly mis-guessed as EgcConverter_ctor_or_dtor_1). Full 0x40-byte layout (vptr + XG::Monitor at +0x08 + m_lock_count + m_state + m_disabled)."
+class_recovery = "reviewed"
+recovery_notes = "12/12 exact (33/33 relocations audited 1-to-1, including Monitor ctor/dtor/Lock/Unlock, HeapFree, placement new, s_instance at 0x141582eb8, and ScrFade service at dat_141568230)."
+behavior = "Singleton reset-state coordinator guarded by XG::Monitor: manages reset permission lock count, reset mode priority, and triggers/polls screen fades through ScrFade (dat_141568230)."
+elapsed_hours = 0.08
+iterations = 3
+discoveries = ["Inline IsResetLocked() returning false on lock_count == 0 and scoping int param before fade->StartFade() matched both IsResetting (0x9aB) and Update (0xc7B, tail-calling StartFade) 100.00% exact.", "0x1402da550 belongs to ResetManager (Update) rather than EgcConverter."]
 
 [[unit]]
 module = "DBXV2"
