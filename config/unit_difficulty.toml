@@ -2980,6 +2980,39 @@ discoveries = ["Claim #318 covers all four exported static methods of XG::Eva::E
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Common/Binder"
+band = 2
+reason = "Claim #857: recovered full XG::Game::Common::Binder TU (0x1402db170..0x1402db35c, 7 functions, zero gaps). 7/7 match 100.00% exact (8/8 relocations audited 1-to-1)."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x1402db170", "0x1402db190", "0x1402db1b0", "0x1402db1f0", "0x1402db200", "0x1402db210", "0x1402db230"]
+scope_notes = "All 7 functions from 0x1402db170 to 0x1402db35c (zero gaps, including chained-unwind fragments of Update at 0x1402db230..0x1402db35c). 0x1402db360 (std::vector::_Emplace_reallocate stride 0x58) belongs to the next TU (CharacterFileTable) and is excluded."
+class_recovery = "reviewed"
+recovery_notes = "7/7 exact (8/8 relocations audited 1-to-1). Full 0x20-byte Binder layout (vptr, BindPathInfoList* m_list, m_bindOptional, m_running, m_success, m_step) and IFileSystem slots [11] BindCpk / [13] IsBound recovered."
+behavior = "Steps sequentially through a BindPathInfoList in 3-phase increments per CPK (check/bind, wait until bound, advance or finish), skipping optional archives when optional binding is disabled."
+elapsed_hours = 0.05
+iterations = 3
+discoveries = ["Inverting the phase-2 check to `if (index >= m_list->GetCount() - 1) m_running = 0; else ++m_step;` matched Update() (0x12d bytes with 7 chained unwind fragments) 100.00% exact."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Common/BindPathInfoList"
+band = 2
+reason = "Claim #856: recovered full XG::Game::Common::BindPathInfoList TU (0x1402daaf0..0x1402db16a, 9 functions, zero gaps). 8/9 match 100.00% exact (39/39 relocations audited 1-to-1); remaining 1 (0x1402dab70 path-builder lambda) differs due to v141 15.9 STL keeping basic_string::assign out of line."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x1402daaf0", "0x1402dab30", "0x1402dab70", "0x1402dad10", "0x1402dad70", "0x1402dada0", "0x1402dadc0", "0x1402dadd0", "0x1402db0c0"]
+scope_notes = "All 9 functions from 0x1402daaf0 to 0x1402db16a (zero gaps): ctor, dtor, Setup() path-builder lambda 0x1402dab70, deleting dtor, Clear, GetInfo, GetCount, Setup, and Add."
+class_recovery = "reviewed"
+recovery_notes = "8/9 exact (39/39 relocations audited 1-to-1). Full 0x114-byte BindPathInfo and 0x1f50-byte BindPathInfoList (29 entries + count) layouts recovered, plus the 11-entry CPK filename table at 0x14148e470."
+behavior = "Stores up to 29 CPK archive bind descriptors (path, priority, bind ID, flag, optional bit) and populates the base and DLC movie CPK entries in Setup()."
+elapsed_hours = 0.05
+iterations = 2
+deferred_reason = "0x1402dab70 (local path-builder lambda inside Setup()) has internal linkage and inlines retail basic_string::assign + member allocator::allocate(this, count), whereas v141 15.9 /Ob1 keeps assign out of line (same STL minor-version diff as CmnGuideWindow)."
+discoveries = ["Marking local MakePath::operator() __declspec(noinline) matched Setup() (0x2e1 bytes, 31 relocations) 100.00% byte-for-byte."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Common/CharaCustomDefault"
 band = 2
 reason = "Claim #850: recovered full XG::Game::Common::CharaCustomDefault + CharaCustomDefaultEx + PSA/PSC helpers TU (0x1402c5da0..0x1402c655c, 17 functions, zero gaps). 14/17 match 100.00% exact (28/28 relocations audited 1-to-1); remaining 3 (GetSkillId, FixupPscHeader 96.36%, FindPscSpec 75.00%) differ solely by minor register allocation."
