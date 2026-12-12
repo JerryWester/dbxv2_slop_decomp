@@ -1,0 +1,55 @@
+#pragma once
+#include "XG/Singleton.h"
+
+namespace XG {
+namespace Game {
+namespace Common {
+
+class ScrFade : public Singleton<ScrFade> {
+public:
+    struct Color {
+        Color() {}
+        explicit Color(unsigned int c);
+
+        union {
+            unsigned int rgba;
+            struct {
+                unsigned char r, g, b, a;
+            };
+        };
+    };
+
+    ScrFade();
+
+    unsigned char GetAlpha() const;
+    float GetDuration() const;
+    int IsDrawable() const;
+    int IsFadeInFinished() const;
+    int IsFadeOutFinished() const;
+    void Render();
+    void SetAlpha(unsigned int alpha);
+    void SetColor(const Color& color);
+    void SetDuration(float duration);
+    void SetAlphaFloat(float alpha);
+    void StartFadeIn();
+    void StartFadeOut();
+    void Stop();
+    void Update();
+
+    int m_enable;                  // 0x08
+    Color m_color;                 // 0x0c
+    unsigned int m_draw_color;     // 0x10
+    unsigned int m_sub_scene;      // 0x14
+    unsigned int m_priority_user;  // 0x18
+    int m_mode;                    // 0x1c
+    int m_state;                   // 0x20
+    float m_elapsed;               // 0x24
+    float m_duration;              // 0x28
+    int m_pad2c;                   // 0x2c
+};
+
+static_assert(sizeof(ScrFade) == 0x30, "ScrFade size");
+
+}  // namespace Common
+}  // namespace Game
+}  // namespace XG

@@ -428,6 +428,9 @@ public:
     const EmDrawContext* GetContext(unsigned int index) const;
     const EmShaderContext* GetShaderContext(unsigned int index) const;
     const EmGeDeviceContext* GetGeDeviceContext(unsigned int index) const;
+#ifndef XGCORE_EXPORTS
+    EmGeDeviceContext* GetGeDeviceContext(unsigned int index);
+#endif
     void GetFullScreenSize(unsigned int& width, unsigned int& height) const;
 
     EmDrawContextArray* contextArray() const { return reinterpret_cast<EmDrawContextArray*>(m_contexts); }

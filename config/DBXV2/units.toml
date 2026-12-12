@@ -18,6 +18,16 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Common/CharaCustomDefault"
+functions = [
+  "0x1402c5da0", "0x1402c5dd0", "0x1402c5e00", "0x1402c5e10",
+  "0x1402c5e20", "0x1402c5e70", "0x1402c5ec0", "0x1402c5f40",
+  "0x1402c5fc0", "0x1402c60d0", "0x1402c6160", "0x1402c61f0",
+  "0x1402c6280", "0x1402c6310", "0x1402c63a0", "0x1402c63b0",
+  "0x1402c6480",
+]
+
+[[unit]]
 name = "Game/Common/EgcConverter"
 functions = [
   "0x1402da620", "0x1402da640", "0x1402da660", "0x1402da6a0",
@@ -48,6 +58,16 @@ name = "Game/Common/MaterialModifier"
 functions = [
   "0x1402c8d80", "0x1402c8da0", "0x1402c8e20", "0x1402c8e30",
   "0x1402c8e70", "0x1402c8f20", "0x1402c9120",
+]
+
+[[unit]]
+name = "Game/Common/ScrFade"
+functions = [
+  "0x1402c4ff0", "0x1402c5000", "0x1402c5040", "0x1402c5080",
+  "0x1402c5090", "0x1402c50a0", "0x1402c50d0", "0x1402c50e0",
+  "0x1402c50f0", "0x1402c52c0", "0x1402c52e0", "0x1402c52f0",
+  "0x1402c5300", "0x1402c5330", "0x1402c5340", "0x1402c5350",
+  "0x1402c5360",
 ]
 
 [[unit]]

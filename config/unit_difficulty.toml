@@ -2284,6 +2284,23 @@ discoveries = ["Claim #318 covers all four exported static methods of XG::Eva::E
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Common/CharaCustomDefault"
+band = 2
+reason = "Claim #850: recovered full XG::Game::Common::CharaCustomDefault + CharaCustomDefaultEx + PSA/PSC helpers TU (0x1402c5da0..0x1402c655c, 17 functions, zero gaps). 14/17 match 100.00% exact (28/28 relocations audited 1-to-1); remaining 3 (GetSkillId, FixupPscHeader 96.36%, FindPscSpec 75.00%) differ solely by minor register allocation."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x1402c5da0", "0x1402c5dd0", "0x1402c5e00", "0x1402c5e10", "0x1402c5e20", "0x1402c5e70", "0x1402c5ec0", "0x1402c5f40", "0x1402c5fc0", "0x1402c60d0", "0x1402c6160", "0x1402c61f0", "0x1402c6280", "0x1402c6310", "0x1402c63a0", "0x1402c63b0", "0x1402c6480"]
+scope_notes = "All 17 functions from 0x1402c5da0 to 0x1402c655c (zero gaps): CharaCustomDefault/Ex ctors/dtors/??_G/FindEntry/FindCharaBySuperSoul/GetSuperSoul (inheriting EgcConverter, strides 0x38 and 0x40), CharaCustomDefaultEntry::GetSkillId, plus the adjacent PSA/PSC binary table fixup and lookup helpers (FixupPsaHeader, GetPsaEntry, FixupPscHeader, FindPscSpec)."
+class_recovery = "reviewed"
+recovery_notes = "14/17 exact (28/28 relocations audited 1-to-1). Full 0x38-byte CharaCustomDefaultEntry, 0x40-byte CharaCustomDefaultExEntry, PsaHeader/PsaEntry, and PscHeader/PscEntry/PscSpec layouts recovered."
+behavior = "Looks up default character skill loadouts and super souls from EgcConverter tables (CharaCustomDefault and CharaCustomDefaultEx) and fixes up/searches PSA and PSC parameter-spec binary files."
+elapsed_hours = 0.1
+iterations = 2
+deferred_reason = "GetSkillId (0x110 vs 0x108), FixupPscHeader (96.36%, 0xc7 vs 0xc7, 1-pair operand swap on imul), and FindPscSpec (75.00%, 0xdd vs 0xdd, callee-saved register permutation) are instruction-equivalent."
+discoveries = ["Both CharaCustomDefault (stride 0x38) and CharaCustomDefaultEx (stride 0x40) derive directly from EgcConverter (#846) and share vtable slots [1]/[2] (Release/GetTableEntryCount).", "Using break instead of ternary in GetSuperSoul matched both CharaCustomDefault and CharaCustomDefaultEx GetSuperSoul 100.00% exact."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Common/EgcConverter"
 band = 2
 reason = "Claim #846: recovered full XG::Game::Common::EgcConverter TU (0x1402da620..0x1402daae5, 13 functions including previously unlisted virtual slot [2] GetTableEntryCount at 0x1402da990, zero gaps). 8/13 match 100.00% exact (5/5 relocations audited 1-to-1); remaining 5 differ only in 32-bit/64-bit table-header address reassociation."
@@ -2347,6 +2364,23 @@ elapsed_hours = 0.08
 iterations = 3
 deferred_reason = "BuildTechniqueList (0x1f4 vs 0x1f6) is instruction-for-instruction equivalent except one 2-byte regalloc inside inlined std::unordered_map<int, int>::find (and rdx,[r15+0x30] vs mov rcx,[r15+0x30]; and rcx,rdx)."
 discoveries = ["TechniqueTable::Add returns int (not bool), matching the xor eax,eax / cmp / setne al sequence 100.00% exact.", "BuildTechniqueList clears out via out.swap(old_list) (destroying old_list at function exit) and maps each material's tech index via TechniqueTable."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Common/ScrFade"
+band = 2
+reason = "Claim #849: recovered full XG::Game::Common::ScrFade TU (0x1402c4ff0..0x1402c545f, 17 functions, zero gaps). 15/17 match 100.00% exact (25/25 relocations audited 1-to-1, including 0x1c5-byte Render); remaining 2 (SetAlphaFloat, Update) differ solely due to /fp:fast maxss/minss."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x1402c4ff0", "0x1402c5000", "0x1402c5040", "0x1402c5080", "0x1402c5090", "0x1402c50a0", "0x1402c50d0", "0x1402c50e0", "0x1402c50f0", "0x1402c52c0", "0x1402c52e0", "0x1402c52f0", "0x1402c5300", "0x1402c5330", "0x1402c5340", "0x1402c5350", "0x1402c5360"]
+scope_notes = "All 17 functions from 0x1402c4ff0 to 0x1402c545f (zero gaps): ScrFade::Color(unsigned int), ScrFade ctor, ??_G<Singleton<ScrFade>> (ICF-shared with ??_GScrFade), GetAlpha, GetDuration, IsDrawable, IsFadeInFinished, IsFadeOutFinished, Render, SetAlpha, SetColor, SetDuration, SetAlphaFloat, StartFadeIn, StartFadeOut, Stop, Update. Excluded 0x1402c4f70 (list erase belonging to preceding TU)."
+class_recovery = "reviewed"
+recovery_notes = "15/17 exact (25/25 relocations audited 1-to-1, including all 20 xgcore EmDraw/EmGeDeviceContext/IFramework/EmDrawUtil imports in Render). Full 0x30-byte layout recovered."
+behavior = "Singleton screen fade overlay (dat_141568230) polled by ResetManager (#845): steps elapsed fade frames via GetFrameDelta()*60 and draws a fullscreen alpha-blended quad via EmDrawUtil::DrawFullScreenRect2D."
+elapsed_hours = 0.1
+iterations = 3
+deferred_reason = "SetAlphaFloat (0x2c vs 0x2c) and Update (0xf6 vs 0xf4) are source-exact and differ solely by /fp:fast emitting branchless maxss/minss instead of /fp:precise ucomiss+jbe."
+discoveries = ["Copying Afx::ScreenInfo by value from IFramework::DoGetScreenInfo(0) matched the entire 0x1c5-byte ScrFade::Render() 100.00% exact (20/20 relocations).", "Added non-const EmDraw::GetGeDeviceContext(unsigned int) under #ifndef XGCORE_EXPORTS in include/xgcore/Eva/EmDrawContext.h with zero xgcore regressions."]
 
 [[unit]]
 module = "DBXV2"
