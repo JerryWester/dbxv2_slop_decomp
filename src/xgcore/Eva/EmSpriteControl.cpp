@@ -3,19 +3,23 @@
 namespace XG {
 namespace Eva {
 
+bool EmSpriteControl::s_lock_step_size = false;
+
+EmSpriteControl::EmSpriteControl() { Invalidate(); }
+
 void EmSpriteControl::Initialize(const EMS_KEY* keys, int key_count, int frame_count, int loop) {
-    m_frame_count = Fix::FromInt(frame_count);
     m_keys = keys;
-    m_step = Fix::FromRaw(Fix::One());
-    m_loop = loop;
     m_key_count = key_count;
     m_frame = Fix::FromRaw(0);
+    m_frame_count = Fix::FromInt(frame_count);
+    m_step = Fix::FromRaw(Fix::One());
     m_key_id = 0;
-    m_finished = 0;
+    m_loop_count = 0;
+    m_loop = loop;
 }
 
 void EmSpriteControl::Invalidate() {
-    m_finished = -1;
+    m_loop_count = -1;
     m_keys = 0;
     m_key_count = 0;
     m_frame = Fix::FromRaw(0);
@@ -26,7 +30,7 @@ void EmSpriteControl::Invalidate() {
 }
 
 int EmSpriteControl::IsActive() const { return m_keys != 0; }
-int EmSpriteControl::IsFinished() const { return m_finished != 0; }
+int EmSpriteControl::IsFinished() const { return m_loop_count != 0; }
 int EmSpriteControl::IsLoop() const { return m_loop; }
 void EmSpriteControl::SetLoop(int loop) { m_loop = loop; }
 
@@ -36,6 +40,7 @@ int EmSpriteControl::GetFrameInt() const { return m_frame.ToInt(); }
 void EmSpriteControl::SetFrameInt(int frame) { m_frame = Fix::FromInt(frame); }
 float EmSpriteControl::GetFrameFloat() const { return m_frame.ToFloat(); }
 void EmSpriteControl::SetFrameFloat(float frame) { m_frame = Fix::FromFloat(frame); }
+float EmSpriteControl::GetFramePer() const { return m_frame.ToFloat() / m_frame_count.ToFloat(); }
 void EmSpriteControl::SetFramePer(float per) { m_frame = Fix::FromFloat(m_frame_count.ToFloat() * per); }
 EmSpriteControl::Fix EmSpriteControl::GetFrameCountFix() const { return m_frame_count; }
 int EmSpriteControl::GetFrameCountInt() const { return m_frame_count.ToInt(); }
@@ -48,7 +53,18 @@ float EmSpriteControl::GetStepFloat() const { return m_step.ToFloat(); }
 void EmSpriteControl::SetStepFloat(float step) { m_step = Fix::FromFloat(step); }
 void EmSpriteControl::SetStepCount(int count) { m_step = Fix::FromRaw(m_frame_count.value / count); }
 
-void EmSpriteControl::Prev(Fix scale) { m_frame -= m_step * scale; }
+void EmSpriteControl::Next(Fix scale) {
+    Fix step = scale * m_step;
+    if (s_lock_step_size) step = Fix::FromRaw(Fix::One());
+    m_frame += step;
+}
+
+void EmSpriteControl::Prev(Fix scale) { m_frame -= scale * m_step; }
+
+void EmSpriteControl::Update() {
+    calcCurrentFrame();
+    calcCurrentKeyId();
+}
 
 short EmSpriteControl::GetKeyId(int offset) const { return static_cast<short>(wrapKeyId(m_key_id + offset)); }
 
@@ -73,6 +89,26 @@ float EmSpriteControl::GetInterpolationRate() const {
     Fix len = end - start;
     Fix pos = m_frame - start;
     return pos.ToFloat() / len.ToFloat();
+}
+
+void EmSpriteControl::calcCurrentFrame() {
+    if (m_frame.value >= m_frame_count.value) {
+        if (m_loop) {
+            m_frame -= Fix::FromRaw(m_frame.value / m_frame_count.value * m_frame_count.value);
+            m_loop_count = m_loop_count + 1 < 0x7ffffffe ? m_loop_count + 1 : 0x7ffffffe;
+        } else {
+            m_frame = m_frame_count;
+            m_loop_count = 1;
+        }
+    } else if (m_frame.value < 0) {
+        if (m_loop) {
+            m_frame += (-m_frame / m_frame_count + Fix::FromRaw(Fix::One())) * m_frame_count;
+            m_loop_count = m_loop_count - 1 > 0 ? m_loop_count - 1 : 0;
+        } else {
+            m_frame = Fix::FromRaw(0);
+            m_loop_count = 0;
+        }
+    }
 }
 
 void EmSpriteControl::calcCurrentKeyId() {

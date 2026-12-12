@@ -682,14 +682,18 @@ module = "xgcore"
 name = "Eva/EmSpriteControl"
 band = 3
 reason = "Issue #196: ready queue rank 1, effort 6.64, medium confidence. Twenty-six prior matches are preserved; three equal-length functions still differ in v140 register allocation and scheduling."
-blockers = ["GetInterpolationRate needs the target fixed-point temporary/register lifetimes; ordinary ratio-helper and evaluation-order forms do not reproduce them (issue #196).", "Initialize needs the target zero-value register and store schedule without an artificial register constraint (issue #196).", "Prev needs the target split fixed-point multiply operand/register lifetimes; operand order, local copies and ordinary helpers do not resolve it (issue #196)."]
-deferred_reason = "Released after source variations and a local batch of ordinary fixed-point/initialization forms failed to match. Source restored and probes removed; no compiler or ABI cause is established."
-class_recovery = "partial"
-recovery_notes = "Listed frame/step accessors, key lookup and current-key calculation are mostly matched. Initialization, previous-frame stepping and interpolation remain unmatched; full update/wrapping integration and sprite rendering are outside this listed scope."
-behavior = "Maintain 32.32 fixed-point animation frames and steps, navigate sprite keys, and calculate interpolation across key intervals. No additional function matched in this attempt."
-elapsed_hours = 0.062
-iterations = 4
-discoveries = ["All three pending functions have the target length but differ in register allocation or scheduling.", "An interpolation ratio helper and temporary evaluation order did not reproduce the target registers; equivalent split-multiply forms and zero-initialization forms also failed.", "No shared fixed-point policy, compiler flags or calling conventions were changed."]
+blockers = ["GetInterpolationRate has the target length and instruction sequence but exchanges the registers of start, end and frame. About 12 forms tried (#196, #842): conditional or if/else end, position before length, float temporaries, raw values, key pointer and GetKeyId."]
+deferred_reason = "#842 resolved the Initialize and Prev blockers of #196; only GetInterpolationRate is left, as a register-allocation difference."
+class_recovery = "reviewed"
+recovery_notes = "#842: 35/36 exact. Layout, every exported member and both protected steps are recovered; the class owns nothing (the key table is borrowed) and has no virtual interface."
+behavior = "Maintain 32.32 fixed-point animation frames: Next/Prev step by a scaled step (Next can be locked to whole frames by s_lock_step_size), Update wraps or clamps the frame, counts loops and finds the current key, and the accessors convert frames and interpolate between keys."
+elapsed_hours = 0.35
+iterations = 9
+discoveries = ["All three pending functions have the target length but differ in register allocation or scheduling.", "An interpolation ratio helper and temporary evaluation order did not reproduce the target registers; equivalent split-multiply forms and zero-initialization forms also failed.", "No shared fixed-point policy, compiler flags or calling conventions were changed.", "elapsed_hours and iterations now cover #842 only; #196 was 0.062 h and 4 iterations.", "The #196 differences in Prev came from the fixed-point multiply: a helper on two raw values with the scale as first operand gives the target registers in Prev, Next and calcCurrentFrame at once.", "Initialize matches when the fields are set in declaration order.", "Sfix has no user assignment operator: the retail class assignment is a plain block copy.", "When looping backwards, calcCurrentFrame adds (-frame / count + 1) * count without truncating the quotient, so a negative frame goes to exactly one count instead of wrapping by whole loops."]
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x180021660", "0x180078c80", "0x180078d70", "0x180078db0", "0x180078e80", "0x180078ed0", "0x180079000", "0x180079080", "0x180079090", "0x1800790a0", "0x1800790b0", "0x180079120", "0x180079160", "0x180079190", "0x18007fdb0", "0x18007fde0", "0x18009a760", "0x18009a7a0", "0x18009b100", "0x18009b160", "0x18009b170", "0x18009b1e0", "0x18009b220", "0x18009b230", "0x18009b240", "0x18009b280", "0x18009b290", "0x18009b2a0", "0x18009b2e0", "0x18009b340", "0x18009b350", "0x18009b3a0", "0x18009b3c0", "0x18009b3d0", "0x18009b3f0", "0x18009b410"]
+scope_notes = "#842 extension: all exported members are now listed, with the 7 added ones reviewed (default and copy construction, assignment, Next, Update, calcCurrentFrame, GetFramePer). 0x38-byte value type; +0x2c is a wrap counter (-1 while inactive, 1 at the end without looping), not a finished flag."
 
 [[unit]]
 module = "xgcore"
