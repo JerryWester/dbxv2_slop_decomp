@@ -500,6 +500,24 @@ discoveries = ["Separate inline query helpers give the output temporaries the li
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Agent/Client/CommandParameter"
+band = 2
+reason = "Claim #1002: untouched exploration/prospective queue_rank3, band2/effort8.70/low. Fresh Ninja; untouched ready=0, all prospective entries generated-only. Earlier Eva/IEmMaterialCallbackFunctor and Eva/IEmVfxOwner are interfaces. Shared heap #267/#268 and LoadVs #624 follow-up lack resolving evidence; existing ready EmRandom/LobbyHudChapter/MaterialUtil remain documented local differences. Guessed parameter helpers initially suggested useful scope, but target review rejects that ownership rather than adding a root-wrapper fragment."
+scope_reviewed = false
+layout_known = false
+scope_functions = ["0x1406b7840"]
+scope_notes = "Root vtable0x1410ebf20 has two slots: purecall0x140eb0dd8 then own deleting wrapper0x1406b7840 (49bytes). COL/type and single-entry RTTI hierarchy identify CommandParameter with no bases. Reviewed21 guessed root constructor/destructor helpers. 0x1406b76e0 is a vector copy operation for132-byte elements, not a polymorphic CommandParameter constructor: it initializes three pointers, derives element count from end-begin, allocates count*132 and copies elements via0x1406a5e40. The other20 functions0x1406c0140..0x1406c04e0 and0x1406fc9a0 destroy different member aggregates at offsets+8..+0xb8 before restoring the root vptr; they are derived-class complete destructors with inlined root destruction, not members on one root layout. Removed only those false root symbol guesses; retained their raw addresses/sizes. No source/header/manifest added."
+class_recovery = "partial"
+recovery_notes = "Read-only scope correction,0 new matching functions/bytes. Root abstract dispatch/lifetime shell identified; pure slot signature and meaning remain unknown. No certified complete root extent/alignment or concrete parameter payload/API recovered. The21 corrected helper symbols must be assigned through derived vtable deleting wrappers/RTTI, constructor/copy users and cleanup context in separate scoped claims. No arbitrary wrapper-only TU."
+behavior = "Analysis only: abstract command-parameter interface with a pure virtual operation and a trivial virtual deleting destructor. The apparent root constructor helpers actually copy a container or destroy derived parameter payloads."
+elapsed_hours = 0.0825
+iterations = 0
+blockers = ["Review the pure slot ABI through a concrete derived parameter class and its command/serialization callers before declaring the shared base contract. Establish concrete allocation/layout and bind each destructor through its derived deleting wrapper/cleanup graph; root vptr stores alone are not ownership evidence."]
+deferred_reason = "Released #1002 after initial ownership triage. Concrete parameter classes and their callers must establish the useful authored behavior scope; the abstract root wrapper alone is not a standalone decompilation contribution."
+discoveries = ["#1002: no compilation attempts or new source.21 misleading root helper guesses replaced by raw symbols after reviewing only claimed functions. No game code, target objects or analysis committed. Fresh Ninja/extraction and91 tooling tests passed; all6095 prior matching entries and500 compiler objects preserved. Current elapsed_hours covers #1002 claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Common/FileRequestList"
 band = 2
 reason = "#542 historical per-class evidence; functions now compile under Game/Common/FileRequestManager. Previous class-scope measurements/claims retained below."
