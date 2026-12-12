@@ -2,6 +2,10 @@
 #include <cstring>
 
 namespace XG { namespace Game { namespace Agent { namespace Client {
+// Shipped shared return-1 entry. This is the cache caller's ABI alias only;
+// neither argument is read and no original class ownership is asserted.
+int sub_14001fa10(NrtChoicePrefix*, std::uintptr_t) { return 1; }
+
 NrtSlotRecord::NrtSlotRecord() {
     m_flag93 = 0;
     m_key98.Set(0);

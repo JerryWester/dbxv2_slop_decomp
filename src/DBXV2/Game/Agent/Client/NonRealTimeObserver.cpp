@@ -192,7 +192,7 @@ void NonRealTimeObserver::FlushPending() {
 // includes one extra byte: at full capacity that byte is the adjacent count.
 // Use the complete table's byte representation for that observed footprint.
 std::uintptr_t sub_14072fd40(void* owner);  // opaque pointer-width context bits
-int sub_14001fa10(NrtChoicePrefix* record, std::uintptr_t context);  // opaque predicate
+int sub_14001fa10(NrtChoicePrefix* record, std::uintptr_t context);  // shared return-1 target; caller ABI only
 namespace {
 template<class Table>
 inline NrtChoicePrefix* findSlot(Table& table, std::uint64_t identity) {
