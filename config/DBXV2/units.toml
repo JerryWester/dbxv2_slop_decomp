@@ -838,6 +838,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/NeGbbMsPointRallySync"
+complete = false
+functions = [
+  "0x140219530", "0x140219640", "0x140219680", "0x140219700",
+  "0x140219710", "0x140219790", "0x1402199c0", "0x140219ae0",
+  "0x140219b10", "0x140219b20", "0x140219b70",
+]
+
+[[unit]]
 name = "Game/Battle/NeGbbSelectableSkillChange"
 complete = false
 functions = [
