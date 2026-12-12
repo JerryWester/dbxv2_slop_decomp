@@ -534,6 +534,24 @@ discoveries = ["#1003 attempt1: source Update22bytes; out-of-line empty destruct
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Agent/Client/NRTObserverImpl"
+band = 2
+reason = "Claim #1004: untouched exploration/prospective queue_rank16, band2/effort8.70/low generated-wrapper estimate. Fresh Ninja; untouched ready=0 and all prospective groups generated-only. Earlier15 interface/listener groups lack useful concrete scope. Shared heap #267/#268 and LoadVs #624 have no resolving evidence; ready EmRandom/LobbyHudChapter/MaterialUtil retain documented differences. RTTI/slot review rejects the apparent concrete Impl name before adding an arbitrary wrapper fragment."
+scope_reviewed = false
+layout_known = false
+scope_functions = ["0x140704f40"]
+scope_notes = "RTTI/COL at vtable0x1410f5290 identifies root NRTObserverImpl with no bases. The table has92 entries: own49-byte deleting wrapper0x140704f40 at slot0 and91 purecall entries at slots1..91. The purecall pointer0x140eb0dd8 is verified through its import thunk/IAT to _purecall. The next table COL pointer is at0x1410f5570. No initialized object embeds this root vtable. The wrapper only restores its root vptr and conditionally frees through HeapFree; it provides no complete object extent or callback signatures. The nearby NonRealTimeObserver_Bnid symbols need their own concrete hierarchy/operation review; the already implemented NonRealTimeObserver orchestration TU is a separate root class."
+class_recovery = "partial"
+recovery_notes = "Analysis-only abstract interface identification,0 new matching functions/bytes,0 compiler attempts. No source/header/manifest or symbol changes for this class. Root RTTI and slot count are reviewed; complete layout,91 callback signatures and concrete ownership/context remain unknown."
+behavior = "Analysis only: abstract non-real-time observer callback interface with91 pure operations and a trivial virtual deleting destructor. No concrete login/network behavior recovered."
+elapsed_hours = 0.0425
+iterations = 0
+blockers = ["Establish callback signatures/meaning through separately claimed concrete derived observer methods and their callers;91 pure slots make a speculative base declaration unsafe. Bind actual class allocation/extent and ownership before considering a root interface TU."]
+deferred_reason = "Released #1004 after bounded scope triage. Prefer useful class expansion of the existing reviewed NonRealTimeObserver orchestration TU or concrete derived callback owners. Do not create an abstract deleting-wrapper-only TU."
+discoveries = ["#1004: verified purecall through the original import thunk, all92 vtable entries and the single-entry root RTTI hierarchy. No target bodies outside the claimed wrapper were decompiled and no middleware bodies implemented. Fresh Ninja passes; all6097 prior matching entries and501 compiler objects are unchanged. Current elapsed_hours covers #1004 claim-to-verification wall time only."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Common/FileRequestList"
 band = 2
 reason = "#542 historical per-class evidence; functions now compile under Game/Common/FileRequestManager. Previous class-scope measurements/claims retained below."
