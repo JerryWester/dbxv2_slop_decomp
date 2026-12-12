@@ -985,6 +985,11 @@ complete = false
 functions = ["0x140881360", "0x140881850", "0x140881890", "0x1408821c0"]
 
 [[unit]]
+name = "Game/Menu/PopupPause"
+complete = true
+functions = ["0x140675b40", "0x140675c30", "0x140675ca0", "0x140675cd0", "0x140675cf0", "0x140676080", "0x1406760a0", "0x1406765d0", "0x140676670"]
+
+[[unit]]
 name = "Game/Menu/PopupVoice"
 complete = false
 functions = ["0x14058ead0", "0x14058ebc0", "0x14058ec10", "0x14058ec90", "0x14058ecc0", "0x14058ecd0", "0x14058ecf0"]

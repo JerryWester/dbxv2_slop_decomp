@@ -4879,6 +4879,22 @@ discoveries = ["Claim #442 matched 2/2 functions (603/603 bytes) in 4 compiles w
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/PopupPause"
+band = 2
+reason = "Issue #793: class expansion of the generated deleting-destructor-only group Game/Menu/PopupPause (prospective exploration rank 589, band 2; no Menu ready work). RTTI/vtable/caller review found a 0x2c0-byte Menu::OggyBaseSe subclass; all 9 listed functions match exactly with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: XG::Game::Menu::PopupPause : Menu::OggyBaseSe. Vtable dat_1410e3098 (18 slots): own entries are [0] ??_G 0x140675c30, [9] vf09 0x140676670, [14] vf14 0x140675ca0 and [17] vf17 0x140675cd0; the last two were missing from symbols.txt. Constructor 0x140675b40 (OggyBaseSe(2, 15), POPUP_PAUSE.iggy pair at dat_1414bfb50) is called by battle pause, lobby, staff-roll, TTL deck and figure owners, which allocate 0x2c0 bytes. 0x140675cf0, 0x140676080, 0x1406760a0 and 0x1406765d0 are called on the same owner pointers. Not listed: sub_140675d00 (free mode/choice to item id table, 0x378 bytes) and sub_1406760b0 (0x517-byte text fill, called directly by most owners and by OpenWithStates). Layout: mode +0x1f0, choice +0x1f4, six wstrings +0x1f8, raise flag +0x2b8, decided flag +0x2bc."
+scope_functions = ["0x140675b40", "0x140675c30", "0x140675ca0", "0x140675cd0", "0x140675cf0", "0x140676080", "0x1406760a0", "0x1406765d0", "0x140676670"]
+class_recovery = "partial"
+recovery_notes = "9/9 listed functions exact (0x2ae bytes). Relocations checked one-to-one: vtable, OggyBaseSe ctor/dtor, wstring ctor 0x1401bf220 and dtor 0x140049330 with the eh vector iterators, Menu::OggyBase vf05/vf07/vf08/vf09, sub_1402c8040, sub_1402c83e0, sub_1402c82a0, sub_140675d00 and sub_1406760b0. The text fill sub_1406760b0 and its message pointer types remain unrecovered."
+behavior = "Pause popup with up to six choices. vf09 opens the movie once the files are ready, then updates it and raises UI slot 13 once after a decision. vf14 (tag 4 event) records the decided choice. vf17 (event 0) follows the cursor. GetSelectedItem maps mode and choice to an item id. OpenWithStates fills the texts and writes per-choice enabled flags to UI slots 7..12; choices beyond the list stay enabled."
+elapsed_hours = 0.2
+iterations = 2
+discoveries = ["Claim #793: 8/9 exact on the first compile. vf09 needs the qualified call OggyBase::vf07(); the unqualified call dispatches through the vtable. The PopupPauseScroll twin has the same constructor, ??_G and vf09 sizes."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/RoomControl"
 band = 3
 reason = "Issue #443: DBXV2 prospective exploration rank 1186 (band 3, effort 15.62, low confidence; independent of OggyBaseSe/#423). Both functions (~RoomControl 609B, ??_GRoomControl 60B; 669/669 bytes) match 100% exact in 2 compiles with MSVC v141 (19.16.27054, /Ob1)."
