@@ -4949,6 +4949,23 @@ deferred_reason = "Broadcast (91.5%, same size 0x16b and same call sequence): th
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/NeGbbMsCommonSyncReply"
+band = 2
+reason = "Issue #829: class expansion of the generated deleting-destructor-only groups NeGbbMsCommonSyncReply / Singleton<NeGbbMsCommonSyncReply> / CPacketGbbMsCommonSyncReply (DBXV2 non-generated prospective/extension queues exhausted; Gbb network event sibling of NeGbbMsCommonCommand #824). 9/10 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "NeGbbMsCommonSyncReply : INetworkBroadcast : INetworkEvent (vtable dat_140f90050, 14 slots) plus Singleton<NeGbbMsCommonSyncReply> at +0x40 (dat_140f900c8 in the constructor; instance dat_141581998), no own data. Own slots: ??_G 0x140218a00, vf06 0x140218a80, GetPacketType 0x140218a70 (returns 0x75; missing from symbols.txt, added). Slot 1 (shared_vfunc_1401DAE10), slot 4 (empty 0x14001f580) and the zero-return slots are ICF bodies and stay unassigned. Members 0x140218940..0x140218d32: constructor, Singleton ??_G 0x1402189c0, Request 0x140218b00 (called by the vf06 of NeGbbMsObjectBreakSync and NeGbbMsPointRallySync), and CPacketGbbMsCommonSyncReply : NetPacketBase (vtable dat_140f90128): payload constructor 0x140218c20 (size 0x14), destructor 0x140218c50, ??_G 0x140218c60 and Create 0x140218cb0. 0x140218d40 starts NeGbbMsObjectBreakSync."
+scope_functions = ["0x140218940", "0x1402189c0", "0x140218a00", "0x140218a70", "0x140218a80", "0x140218b00", "0x140218c20", "0x140218c50", "0x140218c60", "0x140218cb0"]
+class_recovery = "partial"
+recovery_notes = "9/10 listed functions exact. Relocations checked one-to-one: INetworkEvent constructor sub_1401fd170, empty vf01 0x14001f580, the vtables in scope_notes, instance dat_141581998, HeapFree/operator new imports, SetReceivedSequence sub_1401fd1d0, NextSequence sub_1401fd1e0, the battle system dat_1415681c0 (sub_140155f70) and its mission table +0xf2b0 (sub_1401a4fd0), GBBMissionCommon's reply handler sub_1401a3dc0, the network manager dat_14157f0b0 (+0x50 session, +0x54 host, GetLocalPlayer 0x1401fd680, Send sub_1401fdee0) and NetPacketBase sub_1401ff500/sub_1401ff520. Partial: ??_GCPacketGbbMsCommonSyncReply. Mission types are the declaration views in GBBMissionCommon.h."
+behavior = "Reply to a Gbb mission sync (packet type 0x75). Request, not used by the host, sends the mission key bytes and the replying machine's session slot with Send(packet, 2, 1), or runs the packet locally through vf06 when the session and local player slots agree. On receive (vf06) the mission object is looked up by its one-byte key and, when its +0x0c value agrees, is told which session slot replied."
+elapsed_hours = 0.35
+iterations = 4
+discoveries = ["Claim #829: an array of three chars in the mission key brings a /GS cookie into Request even though the payload has a constructor; three separate fields do not.", "Claim #829: the payload constructor and Request run the same reset; storing the command byte last in it keeps that store out of the merged -1 stores, as in retail."]
+deferred_reason = "??_GCPacketGbbMsCommonSyncReply (30%): retail inlines the packet destructor while Request calls the out-of-line copy. Resolved by a separate packet translation unit built with /Ob2, which needs the per-unit flag decision in issue #806."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/NeGbbSelectableSkillChange"
 band = 2
 reason = "Issue #774: class expansion of the generated deleting-destructor-only groups NeGbbSelectableSkillChange / NeGbbSelectableSkillChangeSynced, their Singletons and packets (DBXV2 non-generated prospective/extension queues exhausted; coordinator-assigned because it owns the CPacketGbbSelectableSkillChange constructor/destructor called by NeGbbItemStateNotice #759). 18/20 exact with MSVC v141."
