@@ -288,8 +288,9 @@ def tls_offset_fields(cs, code, va, roots, volatile, limit):
 
 def indexed_rva_fields(img, cs, code, va, roots, volatile):
     """Find no-base indexed LEA displacements whose values reach an image
-    address. Facts must agree on every incoming control-flow path. A large
-    numeric displacement alone does not establish an ADDR32NB relocation.
+    address, either inside one memory operand or through a register ADD.
+    Facts must agree on every incoming control-flow path. A large numeric
+    displacement alone does not establish an ADDR32NB relocation.
     """
     instructions = list(cs.disasm(code, va))
     candidates = {}
@@ -395,12 +396,19 @@ def indexed_rva_fields(img, cs, code, va, roots, volatile):
             valid_fields.add(field)
     found = {}
     for address, state in incoming.items():
-        for op in by_address[address].operands:
-            if op.type != X.X86_OP_MEM or op.mem.segment != X.X86_REG_INVALID \
-                    or op.mem.scale != 1:
-                continue
-            base, index = state.get(root(op.mem.base)), state.get(root(op.mem.index))
-            value = index if base == ("base",) else base if index == ("base",) else None
+        ins = by_address[address]
+        # Register pairs whose values are summed into one 64-bit address.
+        sums = [(op.mem.base, op.mem.index) for op in ins.operands
+                if op.type == X.X86_OP_MEM and op.mem.segment == X.X86_REG_INVALID
+                and op.mem.scale == 1]
+        if ins.id == X.X86_INS_ADD and all(
+                op.type == X.X86_OP_REG and op.size == 8 for op in ins.operands):
+            # An element address reused by several accesses is materialized
+            # first: lea reg, [index*4 + RVA]; add reg, image_base.
+            sums.append(tuple(op.reg for op in ins.operands))
+        for first, second in sums:
+            first, second = state.get(root(first)), state.get(root(second))
+            value = second if first == ("base",) else first if second == ("base",) else None
             if value and value[0] == "rva" and value[1] in valid_fields:
                 found[value[1]] = value[2]
     return found
