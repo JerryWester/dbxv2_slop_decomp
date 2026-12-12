@@ -4365,6 +4365,22 @@ discoveries = ["Claim #382 matched 2/3 functions (252/638 bytes) with v141: ~Ttl
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/DuelDialog"
+band = 3
+reason = "#949: class expansion of the deleting-destructor-only group. All five functions exact."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: XG::Game::Menu::DuelDialog : Menu::OggyBase. Vtable dat_1410adbe0: own slots are [0] ??_G 0x1404f6b90, [9] vf09 0x1404f6c30 and [11] vf11 0x1404f6c10 (0x14 bytes, missing from the generated split). 0x1404f6e50 is only called from vf09. 0x1404f7060 and 0x1404f7200 are called from the EditChara area, not from this class. Owners allocate 0x2f0 bytes. Layout: message +0x1e0, name +0x1e8, number +0x208, 8-aligned optional opponent record +0x210 (flag, then 0xc8 bytes at +0x218), owned CmnDialog +0x2e0."
+scope_functions = ["0x1404f6a10", "0x1404f6b90", "0x1404f6c10", "0x1404f6c30", "0x1404f6e50"]
+class_recovery = "partial"
+recovery_notes = "5/5 listed functions exact; text keys and dialog modes were read from the image and every relocation maps one-to-one. The opponent record and the 0x92-byte packet stay opaque; Present uses the same functions under other placeholder types (PresentDetail, PresentGiftInfo). Enum, method and type names, and the meaning of +0x1d8 and +0x2e8, are unconfirmed."
+behavior = "Message box of the duel invitation flow: formats one of ten messages with the opponent name and an optional number into an owned CmnDialog, reports the selected button, and while the box is open sends a packet built from the opponent record."
+elapsed_hours = 0.13
+iterations = 47
+discoveries = ["The flag at +0x210 and the record at +0x218 leave a gap after the number at +0x20c, so they form one 8-aligned member; with that, the constructor and vf09 matched on the first compile.", "Open: an || chain over the message ids becomes the retail bit test (bt), while a switch whose cases compute the result becomes a jump table.", "Open: int flags need separate statements. 'flag = 1; if (empty) flag = 0; else-branch flag = 0' gives cmove, and 'x = a == 2; if (!x) x = a == 7' gives two setcc; the combined || and ?: forms give branches or setne."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/LawDialog"
 band = 4
 reason = "Issue #860: class expansion of a generated deleting-destructor-only group. RTTI/vtable review found a CmnDialog subclass with an own constructor, two own virtuals, two public leaves and two private helpers. 8/9 match exactly with MSVC v141; vf09 (0x48a) is a five-state machine."

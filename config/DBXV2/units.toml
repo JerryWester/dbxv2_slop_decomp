@@ -649,6 +649,11 @@ name = "Game/Battle/TtlBtlHudMiniGamePanel"
 functions = ["0x140889430", "0x140889670", "0x140889810"]
 
 [[unit]]
+name = "Game/Menu/DuelDialog"
+complete = true
+functions = ["0x1404f6a10", "0x1404f6b90", "0x1404f6c10", "0x1404f6c30", "0x1404f6e50"]
+
+[[unit]]
 name = "Game/Menu/LawDialog"
 functions = ["0x140556a10", "0x140556ab0", "0x140556ae0", "0x140556b90", "0x140556c20", "0x140556c30", "0x140556c50", "0x1405570e0", "0x140557120"]
 

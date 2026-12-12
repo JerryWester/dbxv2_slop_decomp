@@ -76,6 +76,11 @@ false `noexcept`, or replacement STL internals.
   blocks a later tail call in the same scope. Closing the local's scope first
   (`{ const Param p[2] = ...; Set(&p[mode]); }`) lets v141 emit the final
   `jmp` (seen in `SearchSetting::vf09`).
+- **Several ids, one flag:** `if (id == 1 || id == 2 || ...)` over constants
+  below 32 gives `cmp`/`ja` plus `bt` without a subtract; a `switch` whose cases
+  compute a value gives a jump table. `int x = id == 2; if (!x) x = id == 7;`
+  gives two `sete`, while `id == 2 || id == 7` gives branches (seen in
+  `DuelDialog::Open`).
 - **Packed color channels (xgcore, v140):** `value = (value & mask) | (byte << n);`
   in one statement keeps the 32-bit mask. `value &= mask; value |= byte << n;`
   is narrowed to a byte store (seen in `EmColor32`).

@@ -23833,10 +23833,11 @@
 0x1404f68f5 0x6 frag_1404f68f5 kind=frag
 0x1404f6900 0x85 sub_1404f6900 kind=func
 0x1404f6990 0x74 sub_1404f6990 kind=func
-0x1404f6a10 0x174 XG::Game::Menu::DuelDialog::DuelDialog_ctor_or_dtor_1 kind=func  # guess
+0x1404f6a10 0x174 ??0DuelDialog@Menu@Game@XG@@QEAA@HPEBDPEBXH@Z kind=func  # constructor; #949
 0x1404f6b90 0x79 ??_GDuelDialog@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1404f6c30 0x21d XG::Game::Menu::DuelDialog::vf09 kind=func  # guess
-0x1404f6e50 0x203 sub_1404f6e50 kind=func
+0x1404f6c10 0x14 ?vf11@DuelDialog@Menu@Game@XG@@UEAAXPEAVEmDrawContext@Eva@4@@Z kind=leaf  # vtable slot 11; missing from generated split; #949
+0x1404f6c30 0x21d ?vf09@DuelDialog@Menu@Game@XG@@UEAAXM@Z kind=func  # vtable slot 9; #949
+0x1404f6e50 0x203 ?Open@DuelDialog@Menu@Game@XG@@AEAAXXZ kind=func  # GUESS name; #949
 0x1404f7060 0x19e sub_1404f7060 kind=func
 0x1404f7200 0x73 sub_1404f7200 kind=func
 0x1404f7280 0x76b XG::Game::Menu::EditChara::EditChara_ctor_or_dtor_1 kind=func  # guess
