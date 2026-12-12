@@ -129,6 +129,21 @@ deferred_reason = "Assign 0x18003d620/0x18003e670/0x18003e6d0 to their real clas
 
 [[unit]]
 module = "xgcore"
+name = "GE/PA"
+band = 1
+reason = "Issue #871: manual exploration scope (rank_units.py does not group exported free functions; xgcore has no ready work). Six exported leaf-like functions, largest 0x29 bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "XG::GE is the game's engine library and is not on the middleware exclusion list. The four PA exports are contiguous at 0x1800e4650-0x1800e46c7 and share one listener pointer. The GE::Mixer constructor and destructor are included because Mixer is the type passed to the listener; its vtable at 0x18034fe28 holds the deleting destructor and six pure virtual slots. Mixer's vector deleting destructor (0x180095930) stays unassigned: it frees through g_heap (#267). The preceding 0x1800e45f0 and 0x1800e4600 are CRT scanf header code."
+scope_functions = ["0x180095910", "0x180095920", "0x1800e4650", "0x1800e4660", "0x1800e4690", "0x1800e46b0"]
+class_recovery = "partial"
+recovery_notes = "The listener's slots 1 to 3 and their arguments are verified by the calls. Its slot 0, the meaning of the sync-frame arguments and Mixer's six methods are unknown."
+behavior = "Hold one application listener and forward frame synchronisation, pre-mix and post-mix notifications to it when it is set."
+elapsed_hours = 0.1
+iterations = 1
+
+[[unit]]
+module = "xgcore"
 name = "GE/Resource"
 band = 4
 reason = "Issue #535: exploration extension queue_rank 4 (band 4, effort 21.99, medium confidence); ranks 1-3 skipped with documented reasons (#524, #502, #322). Adds Resource/Texture2D lifetime, creation, mapping and size members."
