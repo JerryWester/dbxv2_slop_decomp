@@ -5300,6 +5300,23 @@ deferred_reason = "??_GCPacketSystemResult and ??_GCPacketSystemResultEvaluate (
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/NeSystemResultScore"
+band = 3
+reason = "Issue #883: class expansion of the generated deleting-destructor-only groups NeSystemResultScore / CPacketSystemResultScore (DBXV2 non-generated prospective/extension queues exhausted; same family as NeSystemResult #872). Band 3 for the unordered_map members. 16/17 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "NeSystemResultScore : INetworkBroadcast : INetworkEvent (vtable dat_140f92d68, 15 slots) plus Singleton<NeSystemResultScore> at +0x40 (dat_140f92de8 in the constructor; instance dat_141581a88), std::unordered_map<char, Score> at +0x48 (Score: 64-bit score, int) and an int at +0x88. Own slots: ??_G 0x140223870, vf01 0x140223b90, vf06 0x140223a20, GetPacketType 0x140223900 (returns 0x14; missing from symbols.txt, added) and the new slot 14 0x140223a80 (Store). Slot 4 is the empty ICF body. The remaining slots are shared ICF or INetworkEvent bodies and stay unassigned. Packet: CPacketSystemResultScore : NetPacketBase (vtable dat_140f92d20, type 0x14, size 0x18). The block 0x140223470..0x140223ff2 also holds two template instantiations of the map, list _Buynode 0x140223470 and _Hash::_Insert 0x1402234b0. It lies between the NeSystemResult and NeSystemResultUniverseArtsFestival blocks."
+scope_functions = ["0x140223470", "0x1402234b0", "0x1402236b0", "0x1402237e0", "0x140223820", "0x140223870", "0x140223900", "0x140223910", "0x1402239a0", "0x140223a20", "0x140223a80", "0x140223b90", "0x140223c10", "0x140223cd0", "0x140223e20", "0x140223f40", "0x140223f70"]
+class_recovery = "partial"
+recovery_notes = "16/17 listed functions exact. Relocations checked one-to-one: INetworkEvent constructor sub_1401fd170, empty vf01 0x14001f580, the vtables and instance in scope_notes, the map helpers sub_14011c0d0 (_Buynode0), sub_14004b9c0 (_Hash::_Init), sub_140046b10 (~list), 0x14003e8b0 (~vector, ICF), _Xlength_error sub_140ab598d with \"list<T> too long\", array::_Xran sub_14016e8f0, SetReceivedSequence sub_1401fd1d0, NextSequence sub_1401fd1e0, the network manager dat_14157f0b0 (sub_1401fd820, sub_1401fdaf0, sub_1401fdb60, Send sub_1401fdee0) and NetPacketBase sub_1401ff500/sub_1401ff520. Partial: _Hash::_Insert. The payload's int at +0x10, the unnamed network manager tests and the field and method names are unidentified or guesses."
+behavior = "Exchange of the battle result score (packet type 0x14). Request stamps the score with the own session slot and a new sequence number, stores it locally when this machine is not the host, and sends it at once (Send(packet, 2, 1)); BattleNormal calls it. Resend repeats a guest's own stored score with Send(packet, 2, 0). A received packet is stored by the sender's slot if that slot is an active session; the first score of a slot is kept. UpdateComplete compares the stored scores of active slots with the number of active slots (six at most) and keeps the result at +0x88. GetScore returns -1 and GetValue 0 for a slot without a score. An outdated packet passes a null payload to Store, which reads it without a check."
+elapsed_hours = 0.3
+iterations = 5
+discoveries = ["Claim #883: all 17 functions, including _Hash::_Insert, match when the unit is compiled with /fp:fast instead of /fp:precise: the max_load_factor() < load_factor() test is the same evidence that fixed the flag for render_pass_x64 (see configure.py). Every packet user and the packet's deleting destructor inline the destructor here, so an inline definition in the class matches all of them, unlike the sibling packets of #806. Slot 14 is called without the vtable from vf06, Request and Resend, so it is declared final."]
+deferred_reason = "std::_Hash::_Insert (62%): same calls, but retail loads max_load_factor before the division and compares in the other operand order. It is exact under /fp:fast; needs the module-wide flag decision requested by the Game/Common/FrameTiming annotation."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/NeSystemResultUniverseArtsFestival"
 band = 2
 reason = "Issue #877: class expansion of the generated deleting-destructor-only groups NeSystemResultUniverseArtsFestival / CPacketSystemResultUniverseArtsFestival (DBXV2 non-generated prospective/extension queues exhausted; same shape as NeSystemResultEvaluate #872). 10/11 exact with MSVC v141."

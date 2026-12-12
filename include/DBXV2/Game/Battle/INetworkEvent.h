@@ -107,6 +107,7 @@ struct NeNetworkManager {
     static unsigned int GetPlayerCount();                       // sub_1401fd890
     // GUESS: name. The caller that uses it is not the host.
     static int GetOwnSession();                                 // sub_1401fd6d0
+    unsigned int Func1401fd820();  // session slot count
     // Unidentified per-slot and session tests of
     // NeMasterExitCompare::IsAllAgreed.
     static int Func1401fd8d0();                                 // slot count
@@ -114,6 +115,10 @@ struct NeNetworkManager {
     static int Func1401fda90(int session);
     int Func1401fdaf0(int session);
     static int Func1401fdb60();
+    // GUESS: name. The slot holds a connected session.
+    bool IsSessionActive(unsigned int session) {
+        return Func1401fdb60() && Func1401fd820() > session && Func1401fdaf0(session);
+    }
     int GetLocalPlayer();  // ICF shared_vfunc_1401FD680: +0x58 (GUESS: name)
     int IsHost() { return m_host54; }  // GUESS: name
     // Stores the slot at +0x58 and sets +0x54 when it is the own session

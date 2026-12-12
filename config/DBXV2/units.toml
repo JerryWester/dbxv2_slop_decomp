@@ -965,6 +965,17 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/NeSystemResultScore"
+complete = false
+functions = [
+  "0x140223470", "0x1402234b0", "0x1402236b0", "0x1402237e0",
+  "0x140223820", "0x140223870", "0x140223900", "0x140223910",
+  "0x1402239a0", "0x140223a20", "0x140223a80", "0x140223b90",
+  "0x140223c10", "0x140223cd0", "0x140223e20", "0x140223f40",
+  "0x140223f70",
+]
+
+[[unit]]
 name = "Game/Battle/NeSystemResultUniverseArtsFestival"
 complete = false
 functions = [
