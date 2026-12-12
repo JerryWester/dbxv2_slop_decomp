@@ -5397,6 +5397,23 @@ deferred_reason = "??_GCPacketSystemResultUniverseArtsFestival (30%): retail inl
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/NeTTLEmotion"
+band = 2
+reason = "Issue #886: class expansion of the generated deleting-destructor-only groups NeTTLEmotion / CPacketTTLEmotion (DBXV2 non-generated prospective/extension queues exhausted; same family as NeMasterChange #876). 11/12 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "NeTTLEmotion : INetworkBroadcast : INetworkEvent (vtable dat_14111f498, 14 slots) plus Singleton<NeTTLEmotion> at +0x40 (dat_14111f510 in the constructor; instance dat_1415819b0), a vector of 0x10-byte payloads at +0x48 and an int at +0x60. Own slots: ??_G 0x140897ef0, vf01 0x140897ff0, vf04 0x140898110, vf06 0x140897f80 and GetPacketType 0x140897f70 (returns 0x5a; missing from symbols.txt, added). Slot 10 is the ICF body ret_1_14001FA10; it and the INetworkEvent slots stay unassigned. Packet: CPacketTTLEmotion : NetPacketBase (vtable dat_14111f570, type 0x5a, size 0x10). The block is contiguous, 0x140897db0..0x1408982e2; 0x1408982f0 starts NdSyncUnitTTLEnergyCharge."
+scope_functions = ["0x140897db0", "0x140897eb0", "0x140897ef0", "0x140897f70", "0x140897f80", "0x140897ff0", "0x140898070", "0x140898110", "0x1408981d0", "0x140898200", "0x140898210", "0x140898260"]
+class_recovery = "partial"
+recovery_notes = "11/12 listed functions exact. Relocations checked one-to-one: INetworkEvent constructor sub_1401fd170, empty vf01 0x14001f580, the vtables and instance in scope_notes, HeapFree/operator new imports, SetReceivedSequence sub_1401fd1d0, the network manager dat_14157f0b0 (IsConnected sub_1401fda40, GetOwnSession sub_1401fd6d0, Send sub_1401fdee0), the battle system dat_1415681c0 with the unidentified test sub_140156360, the unidentified emotion player sub_14089ea50, NetPacketBase sub_1401ff500/sub_1401ff520, the vector destructor sub_14006f480 and reallocation sub_1401ae670 (0x10-byte elements). Partial: ??_GCPacketTTLEmotion. The writer of the enable flag at +0x60 is unidentified."
+behavior = "Emotion broadcast of the figure battle (TTL) mode (packet type 0x5a). Request queues an emotion number with the own session slot when the network manager is connected, the battle system passes its test and the event is enabled. The update (vf04) sends each queued payload with Send(packet, 3, 0) and clears the queue; it stamps neither the head's session slot nor a sequence number. On receive (vf06) an enabled event plays the emotion through sub_14089ea50(6, emotion, 1). The reset (vf01) empties the queue and disables the event."
+elapsed_hours = 0.2
+iterations = 1
+discoveries = ["Claim #886: the payload constructor clears the 8-byte head, fills it, and only then clears the body, which points to a separate body struct. Only vf04 has a stack cookie; the same source gives that without any change to the payload constructor."]
+deferred_reason = "??_GCPacketTTLEmotion (30%): retail inlines the packet destructor while vf04 calls the out-of-line copy; needs the packet-class split of issue #806. The out-of-line choice keeps vf04 and the destructor exact."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/NetworkErrorManager"
 band = 4
 reason = "Issue #691: class expansion of the generated deleting-destructor-only group Game/Battle/NetworkErrorManager (DBXV2 non-generated prospective/extension queues exhausted; coordinator-assigned Job::Helper-derived candidate). RTTI/vtable/caller review found a 0x68-byte Job::Helper + Singleton<NetworkErrorManager> class with eleven adjacent members; 9/11 match exact with MSVC v141. Band 4 for the 0x2ec-byte Check with an inlined std::string copy loop."

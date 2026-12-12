@@ -1002,6 +1002,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/NeTTLEmotion"
+complete = false
+functions = [
+  "0x140897db0", "0x140897eb0", "0x140897ef0", "0x140897f70",
+  "0x140897f80", "0x140897ff0", "0x140898070", "0x140898110",
+  "0x1408981d0", "0x140898200", "0x140898210", "0x140898260",
+]
+
+[[unit]]
 name = "Game/Battle/NetworkErrorManager"
 complete = false
 functions = ["0x1401fc9a0", "0x1401fca30", "0x1401fca70", "0x1401fcae0", "0x1401fcb80", "0x1401fcc20", "0x1401fcca0", "0x1401fcce0", "0x1401fcfd0", "0x1401fd0e0", "0x1401fd0f0"]
