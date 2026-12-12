@@ -94,23 +94,6 @@ void NeGbbBattleStats::vf04(Job::HandlePrefix* job) {
     m_queue48.clear();
 }
 
-CPacketGbbBattleStats::CPacketGbbBattleStats(const GbbBattleStatsData* data)
-    : NetPacketBase(data, sizeof(GbbBattleStatsData)) {
-}
-
-// Out of line: vf04 calls 0x140214780. PARTIAL: the retail deleting destructor
-// 0x140214790 inlines it. Defining the packet members in a translation unit of
-// their own built with /Ob2 gives both (all 11 functions exact).
-CPacketGbbBattleStats::~CPacketGbbBattleStats() {
-}
-
-CPacketGbbBattleStats* CPacketGbbBattleStats::Create(const void* data, int size) {
-    if (data == nullptr) {
-        return nullptr;
-    }
-    return XG_NEW CPacketGbbBattleStats(data, size);
-}
-
 }  // namespace Battle
 }  // namespace Game
 }  // namespace XG

@@ -111,6 +111,12 @@ inline_level = 2  # #848/#895: packet lifetime inlines within its own TU
 functions = ["0x140214170", "0x1402141a0", "0x1402141b0", "0x140214200"]
 
 [[unit]]
+name = "Game/Battle/CPacketGbbBattleStats"
+complete = true
+inline_level = 2  # #848/#897: packet lifetime inlines within its own TU
+functions = ["0x140214750", "0x140214780", "0x140214790", "0x1402147e0"]
+
+[[unit]]
 name = "Game/Battle/CharacterFileTable"
 functions = [
   "0x1402db6a0", "0x1402db770", "0x1402db830", "0x1402db870", "0x1402db8c0",
@@ -788,11 +794,10 @@ functions = [
 
 [[unit]]
 name = "Game/Battle/NeGbbBattleStats"
-complete = false
+complete = true
 functions = [
   "0x140214290", "0x140214320", "0x140214360", "0x1402143e0",
-  "0x1402143f0", "0x140214520", "0x140214630", "0x140214750",
-  "0x140214780", "0x140214790", "0x1402147e0",
+  "0x1402143f0", "0x140214520", "0x140214630",
 ]
 
 [[unit]]
