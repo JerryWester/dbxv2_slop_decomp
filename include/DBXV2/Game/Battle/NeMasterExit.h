@@ -91,7 +91,7 @@ extern NeNetworkManager* g_14157f0b0;
 // constructor is inlined into NetworkEventBuilder's large 0x1402052a0.
 class NeMasterExit : public INetworkBroadcast, public XG::Singleton<NeMasterExit> {
 public:
-    NeMasterExit();
+    NeMasterExit();  // construction recovered from0x1402052a0
     ~NeMasterExit() override {}
 
     void vf04(Job::HandlePrefix* job) override;  // ICF empty

@@ -5,6 +5,10 @@ namespace XG {
 namespace Game {
 namespace Battle {
 
+static_assert(sizeof(NeMasterExit) == 0x48, "native factory allocation");
+
+NeMasterExit::NeMasterExit() { vf01(); }
+
 // GUESS: names. The battle system's timer and outcome record.
 struct BattleTimer {
     int GetScore(int side);                        // sub_14017aab0
