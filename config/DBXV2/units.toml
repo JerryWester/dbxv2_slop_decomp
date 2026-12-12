@@ -325,15 +325,6 @@ complete = true
 functions = ["0x1402ca5a0", "0x1402ca880"]
 
 [[unit]]
-name = "Game/Battle/NeGbbStats"
-complete = false
-functions = [
-  "0x140217530", "0x1402175c0", "0x140217600", "0x140217680",
-  "0x140217690", "0x1402176f0", "0x1402177c0", "0x140217900",
-  "0x140217930", "0x140217940", "0x140217990",
-]
-
-[[unit]]
 name = "Game/Battle/PhotoModeSwitcher"
 complete = true
 functions = ["0x14079d820", "0x14079d950"]
@@ -618,6 +609,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/NeGbbAreaChangeApproval"
+complete = false
+functions = [
+  "0x140213a60", "0x140213ae0", "0x140213b20", "0x140213b90",
+  "0x140213ba0", "0x140213c80", "0x140213df0", "0x140213e20",
+  "0x140213e30", "0x140213e80",
+]
+
+[[unit]]
 name = "Game/Battle/NeGbbItemLayoutSync"
 complete = false
 functions = [
@@ -661,6 +661,15 @@ functions = [
   "0x140217140", "0x1402171c0", "0x140217200", "0x140217270",
   "0x140217280", "0x1402172e0", "0x140217410", "0x140217440",
   "0x140217450", "0x1402174a0",
+]
+
+[[unit]]
+name = "Game/Battle/NeGbbStats"
+complete = false
+functions = [
+  "0x140217530", "0x1402175c0", "0x140217600", "0x140217680",
+  "0x140217690", "0x1402176f0", "0x1402177c0", "0x140217900",
+  "0x140217930", "0x140217940", "0x140217990",
 ]
 
 [[unit]]

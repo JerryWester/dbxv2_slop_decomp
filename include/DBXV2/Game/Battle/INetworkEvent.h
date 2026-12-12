@@ -96,6 +96,7 @@ struct NeNetworkManager {
     // GUESS: name. Session player count (0 when offline); NeGbbItemStateNotice
     // sends to each slot below it.
     static unsigned int GetPlayerCount();                       // sub_1401fd890
+    int GetLocalPlayer();  // ICF shared_vfunc_1401FD680: +0x58 (GUESS: name)
     // GUESS: meaning of the last arguments.
     void Send(INetPacket* packet, int target, int flag);    // sub_1401fdee0
     void SendTo(INetPacket* packet, int target, int flag);  // sub_1401fdf00
