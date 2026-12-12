@@ -1011,6 +1011,17 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/NeTTLHeartBeat"
+complete = false
+functions = [
+  "0x1408997f0", "0x140899890", "0x1408998d0", "0x140899960",
+  "0x140899970", "0x140899980", "0x1408999e0", "0x140899aa0",
+  "0x140899c50", "0x140899e80", "0x140899eb0", "0x140899ee0",
+  "0x140899ef0", "0x140899f00", "0x140899f50", "0x140899fa0",
+  "0x14089a030",
+]
+
+[[unit]]
 name = "Game/Battle/NetworkErrorManager"
 complete = false
 functions = ["0x1401fc9a0", "0x1401fca30", "0x1401fca70", "0x1401fcae0", "0x1401fcb80", "0x1401fcc20", "0x1401fcca0", "0x1401fcce0", "0x1401fcfd0", "0x1401fd0e0", "0x1401fd0f0"]

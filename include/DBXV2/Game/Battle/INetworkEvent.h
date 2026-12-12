@@ -79,6 +79,7 @@ public:
     virtual int vf13() const;            // ICF 0x140047790 (+0x38)
 
 protected:
+    void SetUnknown38(int value);           // sub_1401fd1c0
     int SetReceivedSequence(int sequence);  // sub_1401fd1d0: +0x34, returns 1
     int NextSequence();                     // sub_1401fd1e0: ++m_sequence30
 
@@ -115,6 +116,8 @@ struct NeNetworkManager {
     static int Func1401fda90(int session);
     int Func1401fdaf0(int session);
     static int Func1401fdb60();
+    // GUESS: meaning. NeTTLHeartBeat calls it when no answer arrives in time.
+    void Func1401fdb70();
     // GUESS: name. The slot holds a connected session.
     bool IsSessionActive(unsigned int session) {
         return Func1401fdb60() && Func1401fd820() > session && Func1401fdaf0(session);
