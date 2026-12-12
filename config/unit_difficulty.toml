@@ -2703,18 +2703,18 @@ discoveries = ["TechniqueTable::Add returns int (not bool), matching the xor eax
 module = "DBXV2"
 name = "Game/Common/ScrFade"
 band = 2
-reason = "Claim #849: recovered full XG::Game::Common::ScrFade TU (0x1402c4ff0..0x1402c545f, 17 functions, zero gaps). 15/17 match 100.00% exact (25/25 relocations audited 1-to-1, including 0x1c5-byte Render); remaining 2 (SetAlphaFloat, Update) differ solely due to /fp:fast maxss/minss."
+reason = "Claim #914: ready rank 6, band 2, effort 5.30, high confidence. Revisit #849 after approved /fp:fast #892/#893; still 15/17 exact. The floating clamps are resolved, but integer cap/register scheduling and the match-manager flag query remain. Seven structural probes produced no new exact functions; all source restored. Shared flag-boundary investigation #915."
 scope_reviewed = true
 layout_known = true
 scope_functions = ["0x1402c4ff0", "0x1402c5000", "0x1402c5040", "0x1402c5080", "0x1402c5090", "0x1402c50a0", "0x1402c50d0", "0x1402c50e0", "0x1402c50f0", "0x1402c52c0", "0x1402c52e0", "0x1402c52f0", "0x1402c5300", "0x1402c5330", "0x1402c5340", "0x1402c5350", "0x1402c5360"]
 scope_notes = "All 17 functions from 0x1402c4ff0 to 0x1402c545f (zero gaps): ScrFade::Color(unsigned int), ScrFade ctor, ??_G<Singleton<ScrFade>> (ICF-shared with ??_GScrFade), GetAlpha, GetDuration, IsDrawable, IsFadeInFinished, IsFadeOutFinished, Render, SetAlpha, SetColor, SetDuration, SetAlphaFloat, StartFadeIn, StartFadeOut, Stop, Update. Excluded 0x1402c4f70 (list erase belonging to preceding TU)."
 class_recovery = "reviewed"
-recovery_notes = "15/17 exact (25/25 relocations audited 1-to-1, including all 20 xgcore EmDraw/EmGeDeviceContext/IFramework/EmDrawUtil imports in Render). Full 0x30-byte layout recovered."
+recovery_notes = "15/17 exact, preserving all earlier matching code and relocation identities. Full 0x30-byte ScrFade layout/virtual-interface/ownership review from #849 retained. Under accepted /fp:fast, SetAlphaFloat is 44/44 bytes with different cap registers; clean Update is 241 vs 246 bytes with flag-load/shift and integer-cap differences. A 64-bit word view with byte/bool index queries reproduced the shift and tail but chose a byte load (247 vs 246). This does not establish the original external match-manager ABI. No source changes retained."
 behavior = "Singleton screen fade overlay (dat_141568230) polled by ResetManager (#845): steps elapsed fade frames via GetFrameDelta()*60 and draws a fullscreen alpha-blended quad via EmDrawUtil::DrawFullScreenRect2D."
-elapsed_hours = 0.1
-iterations = 3
-deferred_reason = "SetAlphaFloat (0x2c vs 0x2c) and Update (0xf6 vs 0xf4) are source-exact and differ solely by /fp:fast emitting branchless maxss/minss instead of /fp:precise ucomiss+jbe."
-discoveries = ["Copying Afx::ScreenInfo by value from IFramework::DoGetScreenInfo(0) matched the entire 0x1c5-byte ScrFade::Render() 100.00% exact (20/20 relocations).", "Added non-const EmDraw::GetGeDeviceContext(unsigned int) under #ifndef XGCORE_EXPORTS in include/xgcore/Eva/EmDrawContext.h with zero xgcore regressions."]
+elapsed_hours = 0.418
+iterations = 8
+deferred_reason = "SetAlphaFloat remains a local cap/register-scheduling partial. Update needs evidence for the flag accessor or proxy/copy boundary shared with BattleNormal::vf32: see #915. Existing BattleNormal source models the same +0xc8 field as 64-bit, but its original contract is not established by this claim. Do not repeat min/bitfield/predicate variants or invent a wrapper solely to force the load width."
+discoveries = ["Copying Afx::ScreenInfo by value from IFramework::DoGetScreenInfo(0) matched the entire 0x1c5-byte ScrFade::Render() 100.00% exact (20/20 relocations).", "Added non-const EmDraw::GetGeDeviceContext(unsigned int) under #ifndef XGCORE_EXPORTS in include/xgcore/Eva/EmDrawContext.h with zero xgcore regressions.", "Claim #914: 0.418 hours claim-to-restoration-verification wall time, eight compile/compare iterations (seven probes plus restoration). Prior #849 measured 0.1 hours/3 iterations. Tested reference-result and value-result integer caps, explicit mask lifetime, bitfield access, inverse/positive int predicates, indexed bit query, named cap lifetime, the existing BattleNormal 64-bit word view with byte/bool results, and the matching Light float-conversion helper idiom. No exact functions gained; all source probes restored. All 5,533 prior exact bodies/full relocation identities, all 17 unit function bodies including partials, and all code/data/exception sections equal baseline. 451 other compiled objects are byte-identical; own object differs only in compiler timestamp/debug/checksum metadata. The historical fp-mode-only explanation was incomplete. Investigation #915 records concrete next evidence and the shared BattleNormal case."]
 
 [[unit]]
 module = "DBXV2"
