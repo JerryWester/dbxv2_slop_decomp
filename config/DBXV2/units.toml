@@ -18,6 +18,14 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Common/GrassActionResourceLoader"
+complete = true
+functions = [
+  "0x1402c68f0", "0x1402c6910", "0x1402c6970", "0x1402c6a00",
+  "0x1402c6a50", "0x1402c6b00", "0x1402c6b50",
+]
+
+[[unit]]
 name = "Game/Common/TextureResource"
 functions = [
   "0x1402cf790", "0x1402cf7f0", "0x1402cf9c0", "0x1402cfbc0", "0x1402cfcd0",
@@ -84,6 +92,14 @@ functions = [
   "0x14084fc10", "0x14084fc30", "0x14084fc40", "0x14084fc80",
   "0x14084fc90", "0x14084fca0", "0x14084fcb0", "0x14084fcc0",
   "0x14084fcd0", "0x14084fce0", "0x14084fd00",
+]
+
+[[unit]]
+name = "Game/TtlSystemLogicRandom"
+complete = true
+functions = [
+  "0x140952f70", "0x140952fb0", "0x140952fd0", "0x140953010",
+  "0x140953070", "0x140953080", "0x140953090", "0x1409530a0",
 ]
 
 [[unit]]

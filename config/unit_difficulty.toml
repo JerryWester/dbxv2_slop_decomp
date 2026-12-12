@@ -2231,6 +2231,22 @@ discoveries = ["Claim #318 covers all four exported static methods of XG::Eva::E
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Common/GrassActionResourceLoader"
+band = 1
+reason = "Claim #836: recovered full XG::Game::Common::GrassActionResourceLoader TU (0x1402c68f0..0x1402c6c02, 7 functions, zero gaps). All 7/7 match 100.00% exact (12/12 relocations audited 1-to-1) on attempt 2."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x1402c68f0", "0x1402c6910", "0x1402c6970", "0x1402c6a00", "0x1402c6a50", "0x1402c6b00", "0x1402c6b50"]
+scope_notes = "All 7 functions from 0x1402c68f0 to 0x1402c6c02 (zero gaps): ctor, dtor, ??_G, IsLoaded, Load, Release, SetResource. Excluded 0x1402c68b0 (TAB header fixup belonging to preceding CharaCustomSpec TU, called from 0x14029aa7c)."
+class_recovery = "reviewed"
+recovery_notes = "7/7 exact (12/12 relocations audited 1-to-1, including RequestFile/ReleaseFile, ./data/lighting/wind_flat.emb, ./data/lighting/wind_noise.emb, and render_pass_x64 Scene::SetResourceGrassAction)."
+behavior = "Loads and manages the two wind EMB file handles (wind_flat.emb and wind_noise.emb) via FileSystemAccess and registers their loaded data pointers with Scene::SetResourceGrassAction."
+elapsed_hours = 0.08
+iterations = 2
+discoveries = ["Using unsigned int i (instead of signed int i) in the 2-element Load and SetResource loops switches MSVC loop codegen from inc+cmp to pointer-stepping with sub rdi/rsi, 1 countdown, matching both 100.00% exact.", "0x1402c68b0 checks for a TAB header magic and belongs to the preceding CharaCustomSpec TU rather than GrassActionResourceLoader."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Common/TextureResource"
 band = 2
 reason = "Claim #818 (triggered by Game/Vfx/ObjectContainer ObjectResource): recovered full XG::Game::Common::TextureResource TU (0x1402cf790..0x1402d02e5, 13 functions, zero gaps). 10/13 match 100.00% exact (34/34 relocations audited 1-to-1: ctor, Release, and all 8 std::unordered_map<std::string, TextureCacheEntry> COMDATs). Remaining 3 (~TextureResource 0x30 vs 0x32, Update 0x1b1 vs 0x1b2, Request 0x167 vs 0x79) differ solely due to MSVC 15.9 <xstring> _Tidy_deallocate EH nop and /Ob1 non-inlining of std::string::assign."
@@ -2429,6 +2445,22 @@ behavior = "Tracks an integer game/system progress stage in [0..5]: constructor 
 elapsed_hours = 0.08
 iterations = 2
 discoveries = ["Claim #327 recovered the full 11-function TU of XG::Game::SystemProgressData in DBXV2.exe (11/11 matching, 181/181 bytes) on attempt 2 with v141.", "Marking SystemProgressData::~SystemProgressData inline in the .cpp allows /Ob1 to inline it into the scalar deleting destructor (0x31 bytes) while still emitting the out-of-line destructor (0x0b bytes) called by the parent owner.", "Identified callee 0x140871e60 as XG::Game::System::UserLog::Send(unsigned short, unsigned short, unsigned int, __int64) and verified all 5 relocations across the TU."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/TtlSystemLogicRandom"
+band = 1
+reason = "Claim #835: recovered full XG::Game::TtlSystemLogicRandom TU (0x140952f70..0x1409530d2, 8 functions, zero gaps). All 8/8 match 100.00% exact (15/15 relocations audited 1-to-1) on attempt 1."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x140952f70", "0x140952fb0", "0x140952fd0", "0x140953010", "0x140953070", "0x140953080", "0x140953090", "0x1409530a0"]
+scope_notes = "All 8 functions from 0x140952f70 to 0x1409530d2 (zero gaps): TtlSystemLogicRandom ctor, ~Singleton<TtlSystemLogicRandom> (added previously unlisted 0x140952fb0), ??_G<Singleton>, ??_GTtlSystemLogicRandom, GetFlt, GetInt, GetSeed, SetSeed."
+class_recovery = "reviewed"
+recovery_notes = "8/8 exact (15/15 relocations audited 1-to-1, including Singleton<TtlSystemLogicRandom> static pointer/vtables and xgcore Eva::EmRandom ctor/operator=/dtor imports)."
+behavior = "Singleton wrapper around xgcore Eva::EmRandom for title/system logic randomness (GetFlt, GetInt, GetSeed, SetSeed via EmRandom(seed) assignment)."
+elapsed_hours = 0.05
+iterations = 1
+discoveries = ["0x140952fb0 (0x16B) is the previously unlisted ~Singleton<TtlSystemLogicRandom>() sitting between TtlSystemLogicRandom::ctor and ??_G<Singleton>.", "SetSeed constructs a temporary Eva::EmRandom(seed) and assigns it to m_random via operator=."]
 
 [[unit]]
 module = "DBXV2"
