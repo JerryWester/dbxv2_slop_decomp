@@ -69,24 +69,6 @@ void NeSystemResultUniverseArtsFestival::vf04(Job::HandlePrefix* job) {
     m_queue48.clear();
 }
 
-CPacketSystemResultUniverseArtsFestival::CPacketSystemResultUniverseArtsFestival(
-    const SystemResultUniverseArtsFestivalData* data)
-    : NetPacketBase(data, sizeof(SystemResultUniverseArtsFestivalData)) {
-}
-
-// Out of line: vf04 calls 0x140224440. PARTIAL: the retail deleting
-// destructor 0x140224450 inlines it (see CPacketGbbBattleStats).
-CPacketSystemResultUniverseArtsFestival::~CPacketSystemResultUniverseArtsFestival() {
-}
-
-CPacketSystemResultUniverseArtsFestival* CPacketSystemResultUniverseArtsFestival::Create(
-    const void* data, int size) {
-    if (data == nullptr) {
-        return nullptr;
-    }
-    return XG_NEW CPacketSystemResultUniverseArtsFestival(data, size);
-}
-
 }  // namespace Battle
 }  // namespace Game
 }  // namespace XG
