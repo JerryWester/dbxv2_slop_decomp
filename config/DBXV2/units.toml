@@ -932,6 +932,10 @@ complete = true
 functions = ["0x1405fc4f0", "0x1405fc6e0", "0x1405fc8e0", "0x1405fc890"]
 
 [[unit]]
+name = "Game/Menu/MenuTrainingHud"
+functions = ["0x1406980d0", "0x1406981c0", "0x140698230", "0x140698240", "0x140698260", "0x140698310", "0x1406983a0", "0x1406983e0", "0x1406983f0", "0x140698530", "0x140698570", "0x140698750"]
+
+[[unit]]
 name = "Game/Common/Procedure/SingleBase"
 complete = false
 functions = ["0x1402a8f30", "0x1402a8f90", "0x1402a9030", "0x1402a90c0", "0x1402a91b0", "0x1402a91c0"]

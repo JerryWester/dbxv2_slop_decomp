@@ -5341,6 +5341,23 @@ discoveries = ["Claim #449 matched 3/3 functions (547/547 bytes) on attempt 3 wi
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/MenuTrainingHud"
+band = 3
+reason = "Issue #828: class expansion of the generated deleting-destructor-only group Game/Menu/MenuTrainingHud. RTTI/vtable/caller review found a 0x250-byte Menu::OggyBaseSe subclass with 12 own functions; 11/12 (1451/1997 bytes) match exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: XG::Game::Menu::MenuTrainingHud : Menu::OggyBaseSe. Vtable dat_1410e94f8 has 18 slots; own entries are [0] ??_G 0x1406981c0, [9] vf09 0x140698570, [13]/[14] 0x140698240 (two identical overrides folded), [15] 0x140698230 and [17] 0x140698260; the last three were missing from the generated split and were added to symbols.txt. Slots 4 (empty), 11 (Menu::OggyBase::vf11 forwarder), 12 (0x140698290, folded with MenuPhotoSettingsHud) and 16 (0x1404f46a0, OggyBaseSe::vf16 forwarder) are folded bodies, defined here and left unassigned. MenuTraining's constructor 0x14060cd70 allocates 0x250 bytes and passes a message table; MenuTraining also calls 0x140698310, 0x1406983a0, 0x1406983e0, 0x1406983f0 and 0x140698530. 0x140698530 is folded with the MenuPhotoSettingsHud copy and lies in this class's code block. 0x140698750 is only called from 0x1406983a0 and vf09."
+scope_functions = ["0x1406980d0", "0x1406981c0", "0x140698230", "0x140698240", "0x140698260", "0x140698310", "0x1406983a0", "0x1406983e0", "0x1406983f0", "0x140698530", "0x140698570", "0x140698750"]
+class_recovery = "reviewed"
+recovery_notes = "11/12 listed functions exact. Every relocation of the exact functions was checked one-to-one: vtable dat_1410e94f8 = ??_7MenuTrainingHud, OggyBaseSe ctor/dtor, Menu::OggyBase vf05/vf07/vf08/vf09, std::wstring dtor sub_140049330, MsgData::ResolveTextA, __imp_?HeapFree, the cookie pair, the helpers sub_1402b9ad0, sub_1402c8040/8340/83e0, sub_1402edf70 and sub_14066d170/d5a0/d620/d830, the file/key tables dat_1414c0b10/b20/b40/b48/b50/b80 (entries read from the image) and the method name literals. The unlisted vf12 also compiles to the bytes of shared_vfunc_140698290. The bytes at +0x206, +0x21c and +0x244 are not accessed by the listed functions. Method and member names are inferred."
+behavior = "Training option popup driven by MenuTraining. The constructor keeps the message table, builds OggyBaseSe(2, 64), requests POPUP_TRAINING.iggy/.iggytex and data/msg/option_text and starts the movie. vf09, until the movie exists, waits for the base, opens it, fills the caption slots 3..36 from the message table and invokes Start. SetConfig passes six option values to the movie's SetConfigData. GetConfig invokes GetConfigData and copies out the seven cached values, which slot 17 events store by row. GetHelpText reports the row and returns the text for OPT_TXT_00_<row>. Slot 12 invokes Exit and RequestData; slot 15 sets state 2, slots 13 and 14 set state 3 and input mask 1; ClearState resets it. SetSlot27 selects one of two game globals for UI slot 27. The destructor sets input mask 1."
+elapsed_hours = 0.09
+iterations = 4
+discoveries = ["Claim #828: 9/12 matched on the first compile. GetHelpText needs the key in a local before the text call; SetSlot27 needs the helper result in a local so the interface is loaded after the call.", "SetConfig looks up SetConfigData twice and ignores the first result; vf09 looks up two texts twice and ignores them. Both are retail behavior, not source artifacts.", "An inline movie-call helper must load the interface once into a local: lookup and set_member then use the same table pointer, as in GetConfig, vf09 and vf12."]
+deferred_reason = "MakeTextKey (0x140698750) needs evidence of how the original TU got basic_string::assign(const wchar_t*, size_t) and _Reallocate_for inlined; v141 /Ob1 calls assign out of line (0x222 vs 0x117 bytes). The rest of the body has the same calls and character writes. Same limit as CmnGuideWindow."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Common/Procedure/SingleBase"
 band = 2
 reason = "#686 shared-root extension after #596 commit54889c3 recovers actual constructor/field/template context: blocked-extension queue_rank1/band2/effort11.12 (2.12+6+3), medium confidence, compared with ready EmRandom5.57/CThreadBase2.03/LightContainer5.64 prior residuals. Constructor31 and setters8+8 newly exact47 bytes;4/6 exact58/243. Full counter/timer behavior implemented as clean partial Update136/134. Root wrapper remains49/60, with15 exact destruction callers confirming the existing external destructor boundary."
