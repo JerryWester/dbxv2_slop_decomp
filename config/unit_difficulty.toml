@@ -4634,6 +4634,23 @@ deferred_reason = "??_GCPacketGbbBattleStats (30%): retail inlines the packet de
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/NeGbbCauseDamageStats"
+band = 2
+reason = "Issue #817: class expansion of the generated deleting-destructor-only groups NeGbbCauseDamageStats / Singleton<NeGbbCauseDamageStats> / CPacketGbbCauseDamageStats (DBXV2 non-generated prospective/extension queues exhausted; next Gbb network event after NeGbbBattleStats #800). 12/13 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Vtable dat_140f8eb48 (14 slots): NeGbbCauseDamageStats : INetworkBroadcast : INetworkEvent plus Singleton<NeGbbCauseDamageStats> at +0x40 (dat_140f8ebc0 in the constructor, dat_140f8eb38 in the destructors; instance dat_14157f950) and six {float damage, float timer} entries at +0x48 (sizeof 0x78). Own slots: ??_G 0x140214970, vf01 0x140214b10 (clears the entries, also inlined into the constructor), vf04 0x140214c30, vf06 0x1402149f0, GetPacketType 0x1402149e0 (returns 0x7b; missing from symbols.txt, added). Slot 10 is ICF ret_1_14001FA10. Members 0x140214870..0x140214ed2: constructor, Singleton ??_G 0x140214930, ??_G, GetPacketType, vf06, Apply 0x140214a70, vf01, Request 0x140214b40, vf04, and CPacketGbbCauseDamageStats : NetPacketBase (vtable dat_140f8ec20): payload constructor 0x140214dc0 (size 0x0c), destructor 0x140214df0, ??_G 0x140214e00 and Create 0x140214e50. 0x140214ee0 starts NeGbbItemLayoutSync."
+scope_functions = ["0x140214870", "0x140214930", "0x140214970", "0x1402149e0", "0x1402149f0", "0x140214a70", "0x140214b10", "0x140214b40", "0x140214c30", "0x140214dc0", "0x140214df0", "0x140214e00", "0x140214e50"]
+class_recovery = "partial"
+recovery_notes = "12/13 listed functions exact (1431/1501 bytes). Relocations checked one-to-one: INetworkEvent constructor sub_1401fd170, empty vf01 0x14001f580, the vtables in scope_notes, instance dat_14157f950, Monitor/HeapFree/operator new imports, SetReceivedSequence sub_1401fd1d0, NextSequence sub_1401fd1e0, Common::GetFrameDelta 0x1402a70b0, the battle system dat_1415681c0 (sub_140155f70, +0x58 member with the ICF +0x14 getter 0x1400431e0, player table +0x3a58), the player's sub_1400c9340, sub_1400d0210 and sub_1400c0c30, the hold time dat_141489c48, the network manager dat_14157f0b0 (IsConnected sub_1401fda40, SendTo sub_1401fdf00) and NetPacketBase sub_1401ff500/sub_1401ff520. Partial: ??_GCPacketGbbCauseDamageStats. Battle-system and player types are GUESS-named declaration views."
+behavior = "Gbb caused-damage accounting. Request(player, damage), in the Gbb mode and for player slots 0..5 whose battle mode (sub_1400c9340) is 0 or 2, adds the damage at once when the slot is the local session or locally active (battle mode 0 or 1); otherwise it sums it into the slot's pending entry under the monitor and restarts that entry's 0.5 s timer. The per-frame vf04 sends each nonzero sum as a type 0x7b payload to its player with SendTo(packet, slot, 1) when the timer runs out, or at once when the battle state at +0x58 reports a value other than -1, then clears the entry. On receive (vf06) the sum is added to the local player's caused-damage total (Mob +0x3e0)."
+elapsed_hours = 0.2
+iterations = 8
+discoveries = ["Claim #817: the 0x0c-byte payload is not cleared as a whole: the head is cleared, then type and session, then the float. Clearing with one memset puts the last zero store before the type byte.", "Claim #817: two float members set to 0.0f are merged into one qword store and share the hoisted zero register; a memset of the same 8 bytes rematerializes the zero instead.", "Claim #817: a bounds-checked getter written with an early return is threaded into the caller's null test; the conditional-operator form is not."]
+deferred_reason = "??_GCPacketGbbCauseDamageStats (30%): retail inlines the packet destructor while vf04 calls the out-of-line copy. Resolved by a separate packet translation unit built with /Ob2, which needs the per-unit flag decision in issue #806."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/NeGbbItemLayoutSync"
 band = 2
 reason = "Issue #770: class expansion of the generated deleting-destructor-only groups NeGbbItemLayoutSync / Singleton<NeGbbItemLayoutSync> / CPacketGbbItemLayoutSync (DBXV2 non-generated prospective/extension queues exhausted; sibling of NeGbbItemStateConfirm #754 / NeGbbItemStateNotice #759 in the Battle network event family, outside the concurrent Menu work). 9/11 exact with MSVC v141."
