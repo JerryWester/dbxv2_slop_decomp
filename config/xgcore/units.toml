@@ -514,6 +514,10 @@ functions = [
 ]
 
 [[unit]]
+name = "XG/Profiler"
+functions = ["0x1800d4e50", "0x1800d4e70", "0x1800d4eb0", "0x1800d4ed0"]
+
+[[unit]]
 name = "XG/Time"
 complete = true
 functions = [

@@ -348,6 +348,22 @@ discoveries = ["SplitPath's clamped trip counts (cmova to zero when path > separ
 
 [[unit]]
 module = "xgcore"
+name = "XG/Profiler"
+band = 1
+reason = "Issue #827: manual exploration scope (rank_units.py does not group exported free functions). Four XG::Profiler exports, largest 0x3c bytes, no loops and no named callees."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Contiguous exported block 0x1800d4e50-0x1800d4ed8 between XG/Path and XG/TextBuffer. All four bodies share one IProfiler* global (0x1805d2d68). The interface shape comes from the virtual calls only: slot 0 is the deleting destructor (called with flag 1), slot 1 is called on attach, slot 2 on detach and slot 3 on sync, each without arguments. No allocation, so issue #267 does not apply."
+scope_functions = ["0x1800d4e50", "0x1800d4e70", "0x1800d4eb0", "0x1800d4ed0"]
+class_recovery = "partial"
+recovery_notes = "All four exports are implemented and exact; every data relocation refers to the one profiler pointer. IProfiler slot names and void returns are inferred. DBXV2.exe and render_pass_x64.dll do not import these functions, so no implementation confirms slots after Sync."
+behavior = "Install a profiler backend and notify it, forward Sync calls, return the installed backend, and on detach notify then delete it and clear the pointer."
+elapsed_hours = 0.1
+iterations = 1
+discoveries = ["DetachProfiler deletes the installed backend, so AttachProfiler transfers ownership. Attaching over an existing backend replaces the pointer without deleting the old one."]
+
+[[unit]]
+module = "xgcore"
 name = "XG/Timer"
 band = 2
 reason = "Issue #184: ready queue rank 1, effort 5.23, medium confidence. Separating the two performance-counter query helpers reproduces v140 register allocation in Update; all seven listed functions match."
