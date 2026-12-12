@@ -1215,6 +1215,24 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/NeUltCombResult"
+complete = false
+functions = [
+  "0x14022b150", "0x14022b320", "0x14022b360", "0x14022b3d0",
+  "0x14022b3e0", "0x14022b3f0", "0x14022b400", "0x14022b480",
+  "0x14022b510", "0x14022b550", "0x14022b730", "0x14022b7e0",
+]
+
+[[unit]]
+name = "Game/Battle/NeUltCombStandby"
+complete = true
+functions = [
+  "0x14022bb70", "0x14022bd90", "0x14022bdd0", "0x14022be40",
+  "0x14022be50", "0x14022be60", "0x14022bed0", "0x14022bf40",
+  "0x14022bf90", "0x14022c070",
+]
+
+[[unit]]
 name = "Game/Battle/NetworkErrorManager"
 complete = false
 functions = ["0x1401fc9a0", "0x1401fca30", "0x1401fca70", "0x1401fcae0", "0x1401fcb80", "0x1401fcc20", "0x1401fcca0", "0x1401fcce0", "0x1401fcfd0", "0x1401fd0e0", "0x1401fd0f0"]
@@ -1353,6 +1371,11 @@ functions = ["0x1406866e0", "0x140686920", "0x140686b10"]
 name = "Game/Menu/StaffRoll_FS"
 complete = true
 functions = ["0x140689710", "0x140689920", "0x140689b20"]
+
+[[unit]]
+name = "Game/Menu/StampList"
+complete = false
+functions = ["0x1407af800", "0x1407afac0", "0x1407afbb0", "0x1407afc50", "0x1407aff00", "0x1407aff80", "0x1407affc0", "0x1407b0090", "0x1407b0180", "0x1407b0240", "0x1407b04b0", "0x1407b05d0", "0x1407b0880", "0x1407b0d00", "0x1407b0e40", "0x1407b13d0", "0x1407b1a50", "0x1407b1bb0", "0x1407b1c30"]
 
 [[unit]]
 name = "Game/Menu/StoreTitle"

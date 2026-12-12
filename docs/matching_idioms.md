@@ -81,6 +81,14 @@ false `noexcept`, or replacement STL internals.
   compute a value gives a jump table. `int x = id == 2; if (!x) x = id == 7;`
   gives two `sete`, while `id == 2 || id == 7` gives branches (seen in
   `DuelDialog::Open`).
+- **Choosing a member function pointer:** `if (x != k) m_state = &A; else m_state =
+  &B;` loads `A`, skips on `jne` and loads `B` over it, with one shared store. A
+  conditional expression builds two 16-byte temporaries, and the `x == k` order
+  swaps the two loads (seen in `StampList::StateMain`).
+- **Table values next to a member store:** read the table entries into locals
+  before `m_items[i] = item;` and then call through `m_items[i]`. Calling through
+  the local drops the loop counter; reading the tables in the call's argument
+  list puts the store between the loads (seen in `StampList::BindPad`).
 - **Packed color channels (xgcore, v140):** `value = (value & mask) | (byte << n);`
   in one statement keeps the 32-bit mask. `value &= mask; value |= byte << n;`
   is narrowed to a byte store (seen in `EmColor32`).

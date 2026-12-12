@@ -10,7 +10,7 @@ struct LoginBonusTextState;
 
 // The text-state name is an allocation/lifetime view shared with LoginBonus;
 // both original constructors call the same external 0xd00 state constructor.
-// Complete menu allocation/alignment and the remaining API are unrecovered.
+// The roles of the last 0x20 bytes and the remaining API are unrecovered.
 class PhotoShop : public OggyBaseSe {
 public:
     explicit PhotoShop(LoginBonusTextState* text);
@@ -29,7 +29,9 @@ private:
     int m_owns_text290;
     std::wstring m_string298;
     int m_value2b8;
+    unsigned char m_unknown2c0[0x20];
 };
+static_assert(sizeof(PhotoShop) == 0x2e0, "observed allocation in StampList");
 }  // namespace Menu
 }  // namespace Game
 }  // namespace XG

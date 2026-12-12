@@ -4840,7 +4840,7 @@
 0x1800b0230 0x13e sub_1800b0230 kind=func
 0x1800b0370 0x48 sub_1800b0370 kind=func
 0x1800b03c0 0x2a7 sub_1800b03c0 kind=func
-0x1800b0670 0x26 ?BindMeshNodes@Skeleton@Eva@XG@@CAHPEAVModelGeometry@23@AEBUModelBinding@123@@Z kind=func
+0x1800b0670 0x26 ?BindMeshNodes@Skeleton@Eva@XG@@CAHPEAVModelMeshGroup@23@AEBUModelBinding@123@@Z kind=func
 0x1800b0696 0xa2 frag_1800b0696 kind=frag
 0x1800b0738 0xe frag_1800b0738 kind=frag
 0x1800b0750 0x21 ?Visit@SkeletonAnimator@Eva@XG@@QEAAHPEAVSkeleton@23@@Z kind=func  # exact

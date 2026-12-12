@@ -13,15 +13,32 @@ namespace Battle {
 
 // Payload of packet type 0x18, 0x0c bytes.
 struct UltCombStandbyReqData {
+    UltCombStandbyReqData() {
+        m_head.m_unknown03 = 0;
+        m_head.m_type00 = 0x18;
+        m_head.m_unknown01 = 0;
+        m_head.m_session02 = -1;
+        m_head.m_sequence04 = 0;
+        m_value08 = 0.0f;
+    }
+
     NetPacketHead m_head;
     float m_value08;  // 0..300
 };
 static_assert(sizeof(UltCombStandbyReqData) == 0x0c, "observed payload size");
 
-// Payload of the standby notice, 0x0c bytes.
+// Payload of packet type 0x19, 0x0c bytes.
 struct UltCombStandbyNtcData {
+    // Not a constructor: retail's sender has a /GS cookie for this struct.
+    void Reset() {
+        std::memset(this, 0, sizeof(*this));
+        m_head.m_type00 = 0x19;
+        m_head.m_session02 = -1;
+        m_player08 = -1;
+    }
+
     NetPacketHead m_head;
-    signed char m_player08;  // battle slot, -1 for none
+    signed char m_player08;  // battle slot that may go ahead, -1 when refused
 };
 static_assert(sizeof(UltCombStandbyNtcData) == 0x0c, "observed payload size");
 
@@ -71,15 +88,30 @@ struct UltCombStandbyResultNtcData {
 };
 static_assert(sizeof(UltCombStandbyResultNtcData) == 0x10, "observed payload size");
 
-// Payload of the result request. Its full size is not known here.
+// Payload of packet type 0x1e, 0x0c bytes: a player's result.
 struct UltCombResultReqData {
+    UltCombResultReqData() {
+        m_head.m_unknown03 = 0;
+        std::memset(this, 0, sizeof(*this));
+        m_head.m_type00 = 0x1e;
+        m_head.m_session02 = -1;
+    }
+
     NetPacketHead m_head;
     unsigned char m_result08;   // 0 or 1
     unsigned char m_unknown09;  // 1..3
 };
+static_assert(sizeof(UltCombResultReqData) == 0x0c, "observed payload size");
 
-// Payload of the result notice, 0x18 bytes.
+// Payload of packet type 0x1f, 0x18 bytes.
 struct UltCombResultNtcData {
+    UltCombResultNtcData() {
+        m_head.m_unknown03 = 0;
+        std::memset(this, 0, sizeof(*this));
+        m_head.m_type00 = 0x1f;
+        m_head.m_session02 = -1;
+    }
+
     NetPacketHead m_head;
     unsigned char m_result08;       // 0 or 1
     unsigned char m_players09[14];  // 0..3 per battle slot
@@ -94,9 +126,11 @@ public:
     ~CPacketUltCombStandbyReq() override;
     int vf01() override;  // 0x14022afe0
     static CPacketUltCombStandbyReq* Create(const void* data, int size);
+    // ICF 0x14020ef00 (GUESS: name).
+    static const UltCombStandbyReqData* GetBody(NetPacketBase* packet);
 };
 
-// CPacketUltCombStandbyNtc : NetPacketBase (vtable dat_140f94370).
+// CPacketUltCombStandbyNtc : NetPacketBase (vtable dat_140f94370, type 0x19).
 class CPacketUltCombStandbyNtc : public NetPacketBase {
 public:
     CPacketUltCombStandbyNtc(const void* data, int size) : NetPacketBase(data, size) {}
@@ -146,16 +180,18 @@ public:
     static CPacketUltCombStandbyResultNtc* Create(const void* data, int size);
 };
 
-// CPacketUltCombResultReq : NetPacketBase (vtable dat_140f94488).
+// CPacketUltCombResultReq : NetPacketBase (vtable dat_140f94488, type 0x1e).
 class CPacketUltCombResultReq : public NetPacketBase {
 public:
     CPacketUltCombResultReq(const void* data, int size) : NetPacketBase(data, size) {}
     ~CPacketUltCombResultReq() override;
     int vf01() override;  // 0x14022af00
     static CPacketUltCombResultReq* Create(const void* data, int size);
+    // ICF 0x14020ef00 (GUESS: name).
+    static const UltCombResultReqData* GetBody(NetPacketBase* packet);
 };
 
-// CPacketUltCombResultNtc : NetPacketBase (vtable dat_140f944c0).
+// CPacketUltCombResultNtc : NetPacketBase (vtable dat_140f944c0, type 0x1f).
 class CPacketUltCombResultNtc : public NetPacketBase {
 public:
     CPacketUltCombResultNtc(const void* data, int size) : NetPacketBase(data, size) {}

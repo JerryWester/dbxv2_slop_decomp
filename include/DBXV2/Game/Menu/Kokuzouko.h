@@ -82,8 +82,12 @@ public:
     ZenySelect(int mode, const ZenySelectRange* first, const ZenySelectRange* second);  // 0x14062ddd0
     ~ZenySelect() override;
 
+    int GetSelectedKind() const { return m_selected_kind; }
+
 private:
-    unsigned char m_opaque1f0[0x70];  // object size 0x260
+    unsigned char m_opaque1f0[0x1c];
+    int m_selected_kind;              // +0x20c, 1 or 2 once a range was picked
+    unsigned char m_opaque210[0x50];  // object size 0x260
 };
 
 class Kokuzouko : public OggyBaseSe {
