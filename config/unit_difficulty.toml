@@ -1082,6 +1082,22 @@ discoveries = ["Claim #959: time is shared with NeQEnd, not additional."]
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/CPacketQStart"
+band = 2
+reason = "Claim #963: packet pair CPacketQStartClient/CPacketQStartHost of NeQStart, in its own unit with inline_level = 2 from the start (#806). 8/8 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "CPacketQStartClient (vtable dat_140f921a8, type 0x3e, subtype 0x3f, 0x10-byte payload) and CPacketQStartHost (vtable dat_140f921e0, type 0x3e, subtype 0x40, 0x40-byte payload) : NetPacketBase, no added fields; slots 1..5 are the base's. Four functions per class form the block 0x140220750..0x140220982, directly after CPacketQEnd's."
+scope_functions = ["0x140220750", "0x140220780", "0x1402207b0", "0x1402207c0", "0x1402207d0", "0x140220820", "0x140220870", "0x140220900"]
+class_recovery = "partial"
+recovery_notes = "8/8 listed functions exact; relocations checked one-to-one. Payload meanings are described with NeQStart."
+behavior = "Quest start packets for a client's value and the host's state: typed construction over a payload they do not own, null-checked factories and conditional deletion."
+elapsed_hours = 0.07
+iterations = 1
+discoveries = ["Claim #963: time is shared with NeQStart, not additional."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/CPacketQuestAreaLeader"
 band = 2
 reason = "Claim #956: packet class CPacketQuestAreaLeader of NeAreaLeader, in its own unit with inline_level = 2 from the start (#806). 4/4 exact with MSVC v141."
@@ -5954,6 +5970,22 @@ behavior = "Exchanges the players' state when a quest ends. RequestClient queues
 elapsed_hours = 0.105
 iterations = 10
 discoveries = ["Claim #959: vf06 copies the payload into a local state struct with loads moved across stores. v141 does that only when the state is declared inside nested positive checks (if received, if data != nullptr) in vf06 itself; with early returns the same copy keeps every load and store in source order. A first version used __restrict on the payload pointer instead; that also matched but was not needed and is gone (#963).", "Claim #959: two queues cleared through temporaries that share one stack slot: each swap sits in its own block. The host payload constructor clears head bytes +3..+7 before it writes type, subtype and session."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/NeQStart"
+band = 3
+reason = "Claim #963: class expansion of a generated deleting-destructor-only group (coordinator-assigned Battle Ne* network events), after its sibling NeQEnd (#959). 9/9 exact with MSVC v141; packets in Game/Battle/CPacketQStart."
+scope_reviewed = true
+layout_known = true
+scope_notes = "NeQStart : INetworkBroadcast : INetworkEvent (vtable dat_140f92758, 14 slots) plus Singleton<NeQStart> at +0x40 (dat_140f927d0 in the constructor; instance dat_141581a38). Vectors of 0x18-byte client entries at +0x48 and 0x48-byte host entries at +0x60 (payload and Send flag). Own slots: ??_G, vf01, vf04, vf06 and GetPacketType 0x140222200 (0x3e), which was missing from symbols.txt and was added. Unlike NeQEnd, slot 10 is the zero-return. RequestClient 0x1402224b0 is called from 0x1408070b9 and 0x1408075f0, RequestHost 0x140222570 from 0x140807112 and 0x14080763f. STL instantiations left unassigned: 0x1402220a0 (~vector, 0x48-byte elements), 0x140221c50 (_Emplace_reallocate, same elements) and 0x1402228c0 (allocator deallocate by its place and size; not disassembled)."
+scope_functions = ["0x140221f10", "0x140222130", "0x140222170", "0x140222200", "0x140222210", "0x140222390", "0x1402224b0", "0x140222570", "0x140222690"]
+class_recovery = "partial"
+recovery_notes = "9/9 listed functions exact; relocations checked one-to-one. QuestStartClientState (folded constructor 0x14029f090) and QuestStartHostState (constructor 0x14080a8b0) are constructed elsewhere and declared only. The host state has a third group at +0x38 that its receiver sub_1408109c0 uses but the packet does not carry. The meaning of the values is not recovered. GUESS: the state, field and Request names."
+behavior = "Exchanges start values when a quest begins. RequestClient queues a type 0x3e/0x3f packet with one 64-bit value for the sender's player; RequestHost queues a type 0x3e/0x40 packet with two words and two groups of two 64-bit values, a count and a flag. Both run under the monitor and keep a Send flag. Every update (vf04) sends client packets with target 8 and host packets with target 7, stamped with the own session and the next event sequence, and empties both queues. A received packet (vf06) is unpacked by subtype and given to the quest battle system when there is one; the sequence is recorded twice."
+elapsed_hours = 0.07
+iterations = 6
+discoveries = ["Claim #963: vf06 checks the sequence and the payload once for both subtypes and again inside each case. Writing the cases directly in vf06 with nested positive checks matches without any aliasing qualifier; the same cases in inline helpers keep loads and stores in source order. This also replaced the __restrict first used in NeQEnd."]
 
 [[unit]]
 module = "DBXV2"
