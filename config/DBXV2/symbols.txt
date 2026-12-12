@@ -29690,12 +29690,13 @@
 0x1406760b0 0x517 sub_1406760b0 kind=func
 0x1406765d0 0x9b ?OpenWithStates@PopupPause@Menu@Game@XG@@QEAAXHPEBXAEBV?$vector@HV?$allocator@H@std@@@std@@H@Z kind=func
 0x140676670 0x68 ?vf09@PopupPause@Menu@Game@XG@@UEAAXM@Z kind=func  # guess
-0x1406766e0 0xe1 XG::Game::Menu::PopupPauseScroll::PopupPauseScroll_ctor_or_dtor_1 kind=func  # guess
+0x1406766e0 0xe1 ??0PopupPauseScroll@Menu@Game@XG@@QEAA@XZ kind=func  # guess
 0x1406767d0 0x66 ??_GPopupPauseScroll@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x140676870 0x3c sub_140676870 kind=leaf
-0x1406768b0 0x1c sub_1406768b0 kind=leaf
+0x140676840 0x2c ?vf14@PopupPauseScroll@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=leaf
+0x140676870 0x3c ?GetSelectedItem@PopupPauseScroll@Menu@Game@XG@@QEBAHXZ kind=leaf
+0x1406768b0 0x1c ?GetLanguageCode@PopupPauseScroll@Menu@Game@XG@@SAPEBDH@Z kind=leaf
 0x1406768d0 0x496 sub_1406768d0 kind=func
-0x140676d70 0x68 XG::Game::Menu::PopupPauseScroll::vf09 kind=func  # guess
+0x140676d70 0x68 ?vf09@PopupPauseScroll@Menu@Game@XG@@UEAAXM@Z kind=func  # guess
 0x140676de0 0x160 XG::Game::Menu::PopupUlt::PopupUlt_ctor_or_dtor_1 kind=func  # guess
 0x140676f50 0xc3 ??_GPopupUlt@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x140677070 0xb sub_140677070 kind=leaf
