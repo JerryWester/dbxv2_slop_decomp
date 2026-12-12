@@ -113,7 +113,9 @@ OggyBaseSe::OggyBaseSe(int file_count, int slot_count)
     m_se_fields.service_handle = sub_140362760(0, 0);
 }
 
-OggyBaseSe::~OggyBaseSe() {
+// Inline here only: the deleting wrapper inlines this body, while every derived
+// class calls the standalone copy (a header definition would inline there too).
+inline OggyBaseSe::~OggyBaseSe() {
     sub_140363bf0(m_se_fields.service_handle);
 }
 
