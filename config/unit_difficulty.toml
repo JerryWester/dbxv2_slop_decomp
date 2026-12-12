@@ -40,6 +40,21 @@ discoveries = ["Claim #502: xgcore ??_E functions free through XG/Heap.h global 
 
 [[unit]]
 module = "xgcore"
+name = "Eva/EmMaterialUtil"
+band = 2
+reason = "#820: small exported free functions; one allocates through g_heap"
+scope_reviewed = true
+layout_known = true
+scope_notes = "#820: exported XG::Eva free functions at 0x18002fda0-0x180030139, contiguous in the image. The unit name is a guess. The unnamed file readers from 0x180030140 on are outside this claim."
+scope_functions = ["0x18002fda0", "0x18002fe20", "0x18002fe50", "0x18002fea0", "0x18002feb0", "0x18002fed0", "0x18002ff20", "0x18002ff90", "0x18002fff0", "0x180030030", "0x180030070", "0x1800300b0"]
+behavior = "Creates and releases a material container from a loaded EMM header, writes 8/16/32-bit values to a Win32 file with optional byte swapping, moves the file pointer, and finds a material parameter by name."
+elapsed_hours = 0.2
+iterations = 8
+class_recovery = "unknown"
+discoveries = ["10/12 exact, with one-to-one relocation targets.", "emCreateMaterialContainer: #267 heap receiver; retail also does not spill the new pointer for exception cleanup. Everything else is the same.", "emWriteFile16: retail rotates the value by a count loaded into cl (the only 16-bit rotate by cl in the DLL); cl 19.00 folds it to rotate-by-8. About 25 forms of the swap tried: shifts, masks, _rotr16, _rotl16, _byteswap_ushort, inline helpers with a count parameter.", "emWriteFile32(float) swaps a local copy of the value; swapping the parameter in place gives bswap or a different prologue."]
+
+[[unit]]
+module = "xgcore"
 name = "Eva/EmRandom"
 band = 1
 reason = "#524: small exported LCG class; ctor/dtor/copy/assign are trivial and the deleting dtor only differs by the documented g_heap load."
