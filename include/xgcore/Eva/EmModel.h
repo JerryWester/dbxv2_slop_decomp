@@ -125,7 +125,7 @@ public:
     static unsigned __int64 CalcHeapSize(const EMG_MESH_GROUP* header);
     // source: the original file data when header is a copy of it.
     EmMeshGroupShared(const EMG_MESH_GROUP* header, const EMG_MESH_GROUP* source);
-    ~EmMeshGroupShared();
+    ~EmMeshGroupShared() throw();
 
     const EMG_MESH* GetMesh(int index) const { return m_meshes[index]; }
     int GetMeshCount() const { return m_mesh_count; }
@@ -153,7 +153,7 @@ public:
     class SamplerArray;
 
     explicit EmMeshGroup(const EmMeshGroupShared* shared);
-    ~EmMeshGroup();
+    ~EmMeshGroup() throw();
     const EmMeshGroupShared* GetSharedData() const;
     // The group's bounds; EMO_MESH_GROUP_INFO is read through the culling view.
     const EMG_BOUNDING* GetBounding() const;
@@ -183,7 +183,7 @@ class XGCORE_API EmModelShared {
 public:
     static unsigned __int64 CalcHeapSize(const EMG_HEADER* header);
     EmModelShared(const EMG_HEADER* header, const EMG_HEADER* source);
-    ~EmModelShared();
+    ~EmModelShared() throw();
 
 #ifdef XGCORE_EXPORTS
     int GetNodeIndex() const { return m_header->node_index; }
@@ -200,7 +200,7 @@ class XGCORE_API EmModelGroupShared {
 public:
     static unsigned __int64 CalcHeapSize(const EMO_MODEL_GROUP* header);
     EmModelGroupShared(const EMO_MODEL_GROUP* header, const EMO_MODEL_GROUP* source);
-    ~EmModelGroupShared();
+    ~EmModelGroupShared() throw();
 
     EmModelShared* GetModel(int index) const { return m_models[index]; }
 
@@ -212,7 +212,7 @@ public:
 class XGCORE_API EmModel {
 public:
     explicit EmModel(const EmModelShared* shared);
-    ~EmModel();
+    ~EmModel() throw();
     const EmModelShared* GetSharedData() const;
     static unsigned __int64 CalcHeapSize(const EmModelShared* shared);
     void AssignMaterial(EmMaterialContainer* container);
@@ -231,7 +231,7 @@ public:
 class XGCORE_API EmModelGroup {
 public:
     EmModelGroup(const EmModelGroupShared* shared, int index);
-    ~EmModelGroup();
+    ~EmModelGroup() throw();
     static unsigned __int64 CalcHeapSize(const EmModelGroupShared* shared);
     void AssignMaterial(EmMaterialContainer* container);
     void Draw(EmDrawContext* context, const EmObjectCompiledPair* pair);

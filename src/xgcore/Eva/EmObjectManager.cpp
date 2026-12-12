@@ -2,25 +2,13 @@
 #include <string.h>
 #include "Eva/EmObjectManager.h"
 #include "Eva/EmDrawContext.h"
+#include "Eva/EmMatrixMath.h"
+#include "Eva/EmPlacement.h"
+#include "Eva/EmQuatMath.h"
 #include "XG/Heap.h"
 
 namespace XG {
 namespace Eva {
-
-EmMatrix* MultiplyMatrix(EmMatrix* dst, const EmMatrix* src);  // sub_18000f8e0, dst = dst * src
-void MatrixToQuat(EmQuat* out, const EmMatrix* m);             // sub_18003bf70
-
-
-namespace {
-
-// Blocks carved out of one allocation start on 16-byte boundaries.
-inline unsigned __int64 alignSize(unsigned __int64 size) { return (size + 0xf) & ~0xfull; }
-inline unsigned char* alignPtr(unsigned char* p) {
-    return reinterpret_cast<unsigned char*>((reinterpret_cast<unsigned __int64>(p) + 0xf) & ~0xfull);
-}
-
-
-}  // namespace
 
 // --- EmObjectShared -------------------------------------------------------
 
@@ -41,12 +29,11 @@ unsigned __int64 EmObjectShared::CalcHeapSize(const EMO_HEADER* header, unsigned
 }
 
 EmObjectShared::EmObjectShared(const EMO_HEADER* src, unsigned int mode) {
-    unsigned char* p = alignPtr(reinterpret_cast<unsigned char*>(this) + sizeof(EmObjectShared));
+    EmHeapCursor cursor(this + 1);
     const EMO_HEADER* source = 0;
     if (mode == 1 && src->size) {
-        unsigned char* copy = p;
         unsigned __int64 size = alignSize(src->size);
-        p = alignPtr(p + size);
+        void* copy = cursor.Alloc(size);
         memcpy(copy, src, size);
         header = reinterpret_cast<const EMO_HEADER*>(copy);
         source = src;
@@ -68,7 +55,7 @@ EmObjectShared::EmObjectShared(const EMO_HEADER* src, unsigned int mode) {
     material_count = model_group_head->material_count > 0 ? model_group_head->material_count : 0x100;
 
     // Node -1 is the root every top-level node hangs from.
-    trs_nodes = reinterpret_cast<EmTRSNode*>(p);
+    trs_nodes = static_cast<EmTRSNode*>(cursor.Alloc(((int)node_count + 1) * sizeof(EmTRSNode)));
     trs_nodes->parent = -1;
     trs_nodes->child = -1;
     trs_nodes->sibling = -1;
@@ -93,20 +80,18 @@ EmObjectShared::EmObjectShared(const EMO_HEADER* src, unsigned int mode) {
         trs_nodes[i].translate = nodes[i].matrix.Row(3);
         MatrixToQuat(reinterpret_cast<EmQuat*>(&trs_nodes[i].rotate), &nodes[i].matrix);
     }
-    local_matrices = reinterpret_cast<EmMatrix*>(alignPtr(p + ((int)node_count + 1) * sizeof(EmTRSNode)));
-    model_groups = reinterpret_cast<EmModelGroupShared**>(
-        alignPtr(reinterpret_cast<unsigned char*>(local_matrices) + (int)node_count * sizeof(EmMatrix)));
-    p = alignPtr(reinterpret_cast<unsigned char*>(model_groups) + model_group_count * sizeof(EmModelGroupShared*));
+    local_matrices = static_cast<EmMatrix*>(cursor.Alloc((int)node_count * sizeof(EmMatrix)));
+    model_groups = static_cast<EmModelGroupShared**>(cursor.Alloc(model_group_count * sizeof(EmModelGroupShared*)));
     for (i = 0; i < model_group_count; ++i) {
         const EMO_MODEL_GROUP* group = model_group_head->GetGroup(i);
         if (source) {
             const EMO_MODEL_GROUP_HEAD* src_head = reinterpret_cast<const EMO_MODEL_GROUP_HEAD*>(
                 reinterpret_cast<const char*>(source) + source->model_group_offset);
-            model_groups[i] = new (p) EmModelGroupShared(group, src_head->GetGroup(i));
+            model_groups[i] = new (EmStorage(cursor.Get())) EmModelGroupShared(group, src_head->GetGroup(i));
         } else {
-            model_groups[i] = new (p) EmModelGroupShared(group, 0);
+            model_groups[i] = new (EmStorage(cursor.Get())) EmModelGroupShared(group, 0);
         }
-        p = alignPtr(p + EmModelGroupShared::CalcHeapSize(group));
+        cursor.Skip(EmModelGroupShared::CalcHeapSize(group));
     }
     for (i = 0; i < (int)node_count; ++i) {
         local_matrices[i] = nodes[i].matrix;
@@ -120,7 +105,7 @@ EmObjectShared::EmObjectShared(const EMO_HEADER* src, unsigned int mode) {
     crc32_2 = node_head->crc32_2;
 }
 
-EmObjectShared::~EmObjectShared() {
+EmObjectShared::~EmObjectShared() throw() {
     for (int i = 0; i < model_group_count; ++i) {
         if (model_groups[i]) {
             model_groups[i]->~EmModelGroupShared();

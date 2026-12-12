@@ -8,6 +8,7 @@
 namespace XG {
 namespace Eva { class EmTexture; }
 namespace Game {
+namespace Common { class IChara; }
 namespace Menu {
 
 // GUESS: names. 0xd0-byte table entry: five std::wstring members with an
@@ -29,8 +30,8 @@ public:
     virtual ~LoadVsChild();
 };
 
-// GUESS: name. Six per-player objects at LoadVs+0xdd8; slot 34 is called
-// with 0 when the screen is skipped.
+// GUESS: name. Slot 34 view of the per-player objects, still used by
+// TtlLoadVsCore. LoadVs itself types them as Common::IChara.
 class LoadVsPlayerObj {
 public:
     virtual void vf00() = 0;
@@ -89,6 +90,22 @@ public:
 private:
     void ReleaseParts();  // GUESS: name. sub_140566ca0
     void DrawPlayers(Eva::EmDrawContext* context);  // GUESS: name. sub_140564c30
+    void StartJobs();                               // GUESS: name. sub_1405647e0
+
+    // Job callbacks registered by StartJobs. GUESS: names.
+    void PrepareJob(Job::HandlePrefix* job);       // 0x140567e20, section 2
+    void EmptyJob(Job::HandlePrefix* job);         // 0x14001f580 (folded no-op), section 14
+    void LightingJob(Job::HandlePrefix* job);      // 0x140567e00, section 18
+    void SceneJob(Job::HandlePrefix* job);         // 0x140567420, section 21
+    void PlayerUpdateJob(Job::HandlePrefix* job);  // 0x1405677d0, section 20
+    void PlayerDrawJob(Job::HandlePrefix* job);    // 0x140566f10, section 23
+    void FinishJob(Job::HandlePrefix* job);        // 0x140567210, section 24
+
+    enum { kPlayerCount = 6, kJobCount = 5 };
+    struct PlayerUpdate {
+        int player;
+        int unknown04;
+    };
 
     Battle::CharacterFileTable m_chara_files;   // +0x1f0 (0x20B)
     void* m_buf210;                             // +0x210 (heap block)
@@ -103,10 +120,15 @@ private:
     LoadVsEntryD0 m_entries628[6];              // +0x628..+0xb08
     std::wstring m_strsb08[18];                 // +0xb08..+0xd48
     Eva::EmTexture* m_textures[18];             // +0xd48..+0xdd8
-    LoadVsPlayerObj* m_players[6];              // +0xdd8
-    unsigned char m_pade08[0xf8];               // +0xe08
+    Common::IChara* m_players[kPlayerCount];     // +0xdd8
+    int m_draw_players[kPlayerCount];           // +0xe08, owner data of the player draw jobs
+    PlayerUpdate m_update_players[kPlayerCount];  // +0xe20, owner data of the player update jobs
+    unsigned char m_pade50[0xb0];               // +0xe50
     int m_statef00;                             // +0xf00
-    unsigned char m_padf04[0x19c];              // +0xf04
+    unsigned char m_padf04[0x114];              // +0xf04
+    Job::HandlePrefix* m_jobs[kJobCount];       // +0x1018
+    Job::HandlePrefix* m_update_jobs[kPlayerCount];  // +0x1040
+    Job::HandlePrefix* m_draw_jobs[kPlayerCount];    // +0x1070
     Load* m_child10a0;                          // +0x10a0
     LoadVsChild* m_child10a8;                   // +0x10a8
     int m_flag10b0;                             // +0x10b0

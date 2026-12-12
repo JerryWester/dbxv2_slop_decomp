@@ -4,6 +4,10 @@
 #include "Eva/EmTexture.h"
 #include "Eva/EmDrawContext.h"
 #include "Game/Menu/OggyBaseSe.h"
+#include "Game/Menu/CmnBg.h"
+#include "Game/Common/Chara.h"
+#include "Game/Common/OggyBaseJob.h"
+#include "Afx/IFramework.h"
 #include <vector>
 
 // The original client imports this explicit render-pass specialization's data.
@@ -36,6 +40,7 @@ void* sub_140790710();
 // GUESS: names. Same global menu service RoomControl calls (dat_1415681d0).
 struct LoadVsMenuMain {
     void Func668700();  // sub_140668700
+    CmnBg* GetCmnBg();  // sub_140668c60
 };
 extern LoadVsMenuMain* g_1415681d0;
 
@@ -45,6 +50,10 @@ extern std::vector<void*> g_141587a58;
 void sub_140348520(int index, int value);
 
 extern LoadVsSystem* g_1415681c0;  // dat_1415681c0
+
+struct LoadJobManager;
+Job::QueuePrefix* sub_1402c8c40(LoadJobManager* manager, int section);
+extern LoadJobManager* g_141568168;
 
 LoadVs::~LoadVs() {
     m_sampler.Finalize();
@@ -91,18 +100,122 @@ LoadVs::~LoadVs() {
         }
     }
 
-    for (unsigned int i = 0; i < 18; ++i) {
+    for (int i = 0; i < sizeof(m_textures) / sizeof(m_textures[0]); ++i) {
         if (m_textures[i] != nullptr) {
             m_textures[i]->Uninstantiate();
         }
     }
 }
 
+void LoadVs::StartJobs() {
+    m_jobs[0] = RegisterJob(sub_1402c8c40(g_141568168, 2), this, &LoadVs::PrepareJob, nullptr);
+    m_jobs[1] = RegisterJob(sub_1402c8c40(g_141568168, 14), this, &LoadVs::EmptyJob, nullptr);
+    m_jobs[2] = RegisterJob(sub_1402c8c40(g_141568168, 18), this, &LoadVs::LightingJob, nullptr);
+    m_jobs[3] = RegisterJob(sub_1402c8c40(g_141568168, 21), this, &LoadVs::SceneJob, nullptr);
+    for (int i = 0; i < kPlayerCount; ++i) {
+        if (m_players[i] == nullptr) {
+            continue;
+        }
+        m_draw_players[i] = i;
+        m_update_players[i].player = i;
+        m_update_players[i].unknown04 = 0;
+        Job::Functor<LoadVs>::Callback update_callback = &LoadVs::PlayerUpdateJob;
+        Job::QueuePrefix* update_queue = sub_1402c8c40(g_141568168, 20);
+        void* update_job = update_queue->Submit(XG_NEW Job::Functor<LoadVs>(this, update_callback), &m_update_players[i]);
+        if (update_job != nullptr) {
+            m_list08.push_back(update_job);
+        }
+        m_update_jobs[i] = static_cast<Job::HandlePrefix*>(update_job);
+        Job::Functor<LoadVs>::Callback draw_callback = &LoadVs::PlayerDrawJob;
+        Job::QueuePrefix* draw_queue = sub_1402c8c40(g_141568168, 23);
+        void* draw_job = draw_queue->Submit(XG_NEW Job::Functor<LoadVs>(this, draw_callback), &m_draw_players[i]);
+        if (draw_job != nullptr) {
+            m_list08.push_back(draw_job);
+        }
+        m_draw_jobs[i] = static_cast<Job::HandlePrefix*>(draw_job);
+    }
+    m_jobs[4] = RegisterJob(sub_1402c8c40(g_141568168, 24), this, &LoadVs::FinishJob, nullptr);
+}
+
+void LoadVs::ReleaseParts() {
+    for (int i = 0; i < kPlayerCount; ++i) {
+        if (m_players[i] != nullptr) {
+            delete m_players[i];
+            m_players[i] = nullptr;
+        }
+        Job::HandlePrefix* job = m_update_jobs[i];
+        if (job != nullptr) {
+            job->Detach();
+            m_list08.remove(job);
+            m_update_jobs[i] = nullptr;
+        }
+        job = m_draw_jobs[i];
+        if (job != nullptr) {
+            job->Detach();
+            m_list08.remove(job);
+            m_draw_jobs[i] = nullptr;
+        }
+    }
+    for (int i = 0; i < kJobCount; ++i) {
+        Job::HandlePrefix* job = m_jobs[i];
+        if (job != nullptr) {
+            job->Detach();
+            m_list08.remove(job);
+            m_jobs[i] = nullptr;
+        }
+    }
+}
+
+void LoadVs::DrawPlayers(Eva::EmDrawContext* context) {
+    Eva::EmGeDeviceContext* device = context->GetGeDeviceContext();
+    const unsigned int canvas = Common::GameRenderPass::GetInstancePtr()->GetMenuLoadVSConfig().c14;
+    device->PushPriority();
+    device->SetPriorityScene(static_cast<Eva::EmPriorityScene>(3));
+    device->SetPrioritySubScene(27);
+    device->SetPriorityPass(static_cast<Eva::EmPriorityPass>(0));
+    device->ApplyPriority();
+    device->ResetRenderTarget();
+    device->ApplyRenderTarget();
+    CmnBg* background = g_1415681d0->GetCmnBg();
+    if (background != nullptr) {
+        Eva::EmViewportRange saved;
+        saved.x = 0;
+        saved.y = 0;
+        saved.width = 0;
+        saved.height = 0;
+        saved.min_z = 0.0f;
+        saved.max_z = 0.0f;
+        device->GetViewport(saved);
+        const Afx::ScreenInfo* screen = Afx::IFramework::GetInstance()->DoGetScreenInfo(0);
+        Eva::EmViewportRange viewport;
+        viewport.x = 0;
+        viewport.y = 0;
+        viewport.width = 0;
+        viewport.height = 0;
+        viewport.min_z = 0.0f;
+        viewport.max_z = 0.0f;
+        RenderPass::MakeDefaultViewport(viewport, screen->viewport_x, screen->viewport_y, screen->viewport_width,
+                                        screen->viewport_height);
+        device->SetViewport(viewport);
+        background->Draw(context, nullptr);
+        device->SetViewport(saved);
+    }
+    OggyBase::vf11(context);
+    if (m_statef00 >= 7) {
+        for (int i = 0; i < kPlayerCount; ++i) {
+            if (m_canvas_ids[i] == 0xffffffffu && m_players[i] != nullptr) {
+                m_canvas_ids[i] = canvas;
+            }
+        }
+    }
+    device->PopPriority();
+}
+
 void LoadVs::vf17(const OggyEventPrefix* event) {
     if (event->value_count >= 1 && event->value_type == 4 && static_cast<int>(event->first_number) == 0) {
         g_1415681c0->m_flags24 |= 0x800;
         for (int i = 0; i < 6; ++i) {
-            if (m_players[i] != nullptr) m_players[i]->vf34(0);
+            if (m_players[i] != nullptr) m_players[i]->vf34(nullptr);
         }
         if (static_cast<int>(g_141587a58.size()) > 30 && g_141587a58[30] != nullptr && m_flag10b0 != 0) {
             sub_140348520(30, 0);

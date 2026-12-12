@@ -84,23 +84,17 @@ public:
     };
 
     // GUESS: names. The canvases of the menu loading screen, -1 when unused.
+    // The arrays follow from the stack cookie of its inlined copy in DBXV2
+    // (LoadVs::DrawPlayers).
     struct MenuLoadVSConfig {
         MenuLoadVSConfig() {
-            c00 = c01 = c02 = c03 = c04 = c05 = c06 = c07 = c08 = c09 = c10 = c11 = c12 = c13 = c14 = 0xffffffff;
+            color_a[0] = color_a[1] = color_a[2] = color_a[3] = color_a[4] = color_a[5] =
+                color_b[0] = color_b[1] = color_b[2] = color_b[3] = color_b[4] = color_b[5] =
+                depth = c13 = c14 = 0xffffffff;
         }
-        unsigned int c00;
-        unsigned int c01;
-        unsigned int c02;
-        unsigned int c03;
-        unsigned int c04;
-        unsigned int c05;
-        unsigned int c06;
-        unsigned int c07;
-        unsigned int c08;
-        unsigned int c09;
-        unsigned int c10;
-        unsigned int c11;
-        unsigned int c12;
+        unsigned int color_a[6];
+        unsigned int color_b[6];
+        unsigned int depth;
         unsigned int c13;
         unsigned int c14;
     };
@@ -215,6 +209,8 @@ public:
 
     void GetInitConfig(InitConfig& config) const;
     void GetMenuLoadVSConfig(MenuLoadVSConfig& config) const;
+    // GUESS: by-value form; DBXV2 expands a copy of the whole config.
+    MenuLoadVSConfig GetMenuLoadVSConfig() const { return m_menu_load_vs_config; }
     NGGDesc GetNGGDesc() const { return m_ngg_desc; }
     void SetNGGDesc(const NGGDesc& desc) { m_ngg_desc = desc; }
     float GetElapsedTime() const;

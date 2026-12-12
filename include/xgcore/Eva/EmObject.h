@@ -133,7 +133,7 @@ public:
     // mode 1 copies the file data so the caller can release it.
     static unsigned __int64 CalcHeapSize(const EMO_HEADER* header, unsigned int mode);
     EmObjectShared(const EMO_HEADER* header, unsigned int mode);
-    ~EmObjectShared();
+    ~EmObjectShared() throw();
 
     int AddRef() { return ++ref_count; }
     int SubRef() { return --ref_count; }

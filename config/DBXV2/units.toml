@@ -225,6 +225,12 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/CPacketQobj"
+complete = true
+inline_level = 2  # #806/#993
+functions = ["0x1402202d0", "0x140220300", "0x140220310", "0x140220360"]
+
+[[unit]]
 name = "Game/Battle/CPacketQuestAreaLeader"
 complete = false
 inline_level = 2  # #806/#956: packet lifetime boundary
@@ -1155,6 +1161,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/NeQobj"
+complete = true
+functions = [
+  "0x14021fd90", "0x14021fe50", "0x14021fe80", "0x14021fec0",
+  "0x14021ff40", "0x14021ff50", "0x14021ffd0", "0x140220020",
+  "0x140220140", "0x140220190",
+]
+
+[[unit]]
 name = "Game/Battle/NeQuestCast"
 complete = false
 functions = ["0x140208de0", "0x140209410", "0x1402099c0", "0x14020a810", "0x14020ac70"]
@@ -1238,6 +1253,16 @@ complete = false
 functions = [
   "0x1402003b0", "0x140200450", "0x140200490", "0x140200520",
   "0x140200590", "0x140200710", "0x1402007f0",
+]
+
+[[unit]]
+name = "Game/Battle/NeSystemUserTrace"
+complete = true
+functions = [
+  "0x1402279b0", "0x140227a60", "0x140227a90", "0x140227b40",
+  "0x140227b80", "0x140227bd0", "0x140227c70", "0x140227c80",
+  "0x140227cc0", "0x140227dd0", "0x140227e00", "0x140228050",
+  "0x140228080",
 ]
 
 [[unit]]
@@ -1751,7 +1776,7 @@ functions = ["0x1405628a0", "0x140562980", "0x1405629d0", "0x140562a20", "0x1405
 
 [[unit]]
 name = "Game/Menu/LoadVs"
-functions = ["0x140563df0", "0x1405640a0", "0x1405640f0", "0x140564190", "0x140564b80", "0x140564fd0", "0x140566210"]
+functions = ["0x140563df0", "0x1405640a0", "0x1405640f0", "0x140564190", "0x140564b80", "0x140564fd0", "0x140566210", "0x140563080", "0x1405647e0", "0x140564c30", "0x140566ca0"]
 
 [[unit]]
 name = "Game/Menu/LogoutDialog"
