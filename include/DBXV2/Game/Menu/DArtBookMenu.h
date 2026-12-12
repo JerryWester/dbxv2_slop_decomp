@@ -1,5 +1,6 @@
 #pragma once
 #include "Game/Menu/ArtBookBg.h"
+#include "Game/Menu/DArtBookMainUI.h"
 #include "Game/Menu/OggyBaseSe.h"
 #include "Game/Common/Procedure/Single.h"
 
@@ -34,18 +35,6 @@ struct DArtBookStateB {
 };
 static_assert(sizeof(DArtBookSearchData) == 0x100, "required search-data extent");
 static_assert(sizeof(DArtBookSequence) == 0x20, "observed sequence stride");
-
-// Children created by DArtBookMenu's constructor. RTTI gives their bases;
-// allocation sizes are 0x1f0 (ArtBookBg.h) and 0x200. Only construction of
-// DArtBookMainUI is represented.
-class DArtBookMainUI : public OggyBaseSe {
-public:
-    explicit DArtBookMainUI(int mode);  // sub_1404c39a0
-    ~DArtBookMainUI() override;
-private:
-    unsigned char m_unknown1f0[0x10];
-};
-static_assert(sizeof(DArtBookMainUI) == 0x200, "observed DArtBookMainUI allocation");
 
 // RTTI establishes both bases and the secondary procedure prefix at +0x1f0.
 // Construction/full API, nominal member types and original alignment unknown.

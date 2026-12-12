@@ -207,6 +207,14 @@ inline_level = 2  # #848/#925: packet group lifetime boundary
 functions = ["0x14021c980", "0x14021c9b0", "0x14021c9e0", "0x14021ca10", "0x14021ca20", "0x14021ca30", "0x14021ca40", "0x14021ca90", "0x14021cae0", "0x14021cb30", "0x14021cbc0", "0x14021cc50", "0x14021cce0", "0x14021cd50"]
 
 [[unit]]
+name = "Game/Battle/CPacketQuestAreaLeader"
+complete = false
+inline_level = 2  # #806/#956: packet lifetime boundary
+functions = [
+  "0x1402203f0", "0x140220420", "0x140220430", "0x140220480",
+]
+
+[[unit]]
 name = "Game/Battle/CPacketStageBreakNtc"
 complete = false
 inline_level = 2  # #806/#945: packet lifetime boundary
@@ -253,6 +261,14 @@ inline_level = 2  # #806/#951: packet lifetime boundary
 functions = [
   "0x1401fffa0", "0x1401fffd0", "0x1401fffe0", "0x140200030",
   "0x1402000c0", "0x1402000f0", "0x140200100", "0x140200150",
+]
+
+[[unit]]
+name = "Game/Battle/CPacketSystemUseExAbility"
+complete = false
+inline_level = 2  # #806/#954: packet lifetime boundary
+functions = [
+  "0x1402009d0", "0x140200a00", "0x140200a10", "0x140200a60",
 ]
 
 [[unit]]
@@ -942,6 +958,14 @@ complete = false
 functions = ["0x1401b3010", "0x1401b3b00", "0x1401b4090", "0x1401b6f80"]
 
 [[unit]]
+name = "Game/Battle/NeAreaLeader"
+complete = false
+functions = [
+  "0x140220990", "0x140220a80", "0x140220ac0", "0x140220b40",
+  "0x140220b50", "0x140220bb0", "0x140220cb0", "0x140220d60",
+]
+
+[[unit]]
 name = "Game/Battle/NeAreaLock"
 complete = true
 functions = ["0x140203890", "0x140203980", "0x1402039c0", "0x140203a40", "0x140203a50", "0x140203b40", "0x140203c10"]
@@ -1112,6 +1136,14 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/NeSystemUseExAbility"
+complete = false
+functions = [
+  "0x1402003b0", "0x140200450", "0x140200490", "0x140200520",
+  "0x140200590", "0x140200710", "0x1402007f0",
+]
+
+[[unit]]
 name = "Game/Battle/NeTTLEmotion"
 complete = true
 functions = ["0x140897db0", "0x140897eb0", "0x140897ef0", "0x140897f70", "0x140897f80", "0x140897ff0", "0x140898070", "0x140898110"]
@@ -1223,6 +1255,10 @@ name = "Game/Menu/OptionForGallery"
 functions = ["0x140588190", "0x1405883b0", "0x140588400", "0x1405885a0", "0x1405885e0", "0x140588630", "0x140588680", "0x1405886f0", "0x140588760", "0x140588850", "0x140588900"]
 
 [[unit]]
+name = "Game/Menu/OptionForStandAlone"
+functions = ["0x140588a50", "0x140588ca0", "0x140588cf0", "0x140588e90", "0x140589030", "0x1405890a0", "0x140589110", "0x140589200"]
+
+[[unit]]
 name = "Game/Menu/OsqArchiveUI3"
 complete = true
 functions = ["0x1406365c0", "0x140636630", "0x1406366a0", "0x140636730", "0x1406367e0", "0x140636890"]
@@ -1320,6 +1356,11 @@ functions = ["0x1405ef6a0", "0x1405ef850", "0x1405ef9f0", "0x1405eff20", "0x1405
 name = "Game/Battle/TtlBtlHudResult"
 complete = false
 functions = ["0x14088e2e0", "0x14088e7b0", "0x14088e950", "0x14088e990", "0x14088ec90", "0x14088eec0"]
+
+[[unit]]
+name = "Game/Menu/DArtBookMainUI"
+complete = true
+functions = ["0x1404c39a0", "0x1404c3a70", "0x1404c3ac0", "0x1404c3af0", "0x1404c3b10", "0x1404c3b20", "0x1404c3b30", "0x1404c3b40", "0x1404c3b80", "0x1404c3b90"]
 
 [[unit]]
 name = "Game/Menu/DArtBookMenu"

@@ -1066,6 +1066,22 @@ discoveries = ["Claim #925: 0.029 hours claim-to-verification wall time, one com
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/CPacketQuestAreaLeader"
+band = 2
+reason = "Claim #956: packet class CPacketQuestAreaLeader of NeAreaLeader, in its own unit with inline_level = 2 from the start (#806). 4/4 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "CPacketQuestAreaLeader (vtable dat_140f91fc0, type 0x45) : NetPacketBase, no added fields, 0x0c-byte payload; slots 1..5 are the base's. Block 0x1402203f0..0x140220503, in a run of quest packet classes (CPacketQEvent, CPacketQobj, this one, CPacketQEnd*, CPacketQStart*) that precedes the events NeAreaLeader, NeQEnd and NeQStart; the original source file probably held all of them."
+scope_functions = ["0x1402203f0", "0x140220420", "0x140220430", "0x140220480"]
+class_recovery = "partial"
+recovery_notes = "4/4 listed functions exact; relocations checked one-to-one. Payload field names are guesses."
+behavior = "Quest area leader packet: typed construction over a payload it does not own, null-checked factory and conditional deletion."
+elapsed_hours = 0.04
+iterations = 4
+discoveries = ["Claim #956: time and iterations are shared with NeAreaLeader, not additional."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/CPacketStageBreakNtc"
 band = 2
 reason = "Claim #945: packet pair CPacketStageBreakNtc/Req of NeStageBreak, in its own unit with inline_level = 2 from the start (#806). 9/9 exact with MSVC v141."
@@ -1175,6 +1191,22 @@ behavior = "Ability use request and result packets: typed construction over a pa
 elapsed_hours = 0.11
 iterations = 6
 discoveries = ["Claim #951: time and iterations are shared with NeSystemUseAbility, not additional."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/CPacketSystemUseExAbility"
+band = 2
+reason = "Claim #954: packet class CPacketSystemUseExAbility of NeSystemUseExAbility, in its own unit with inline_level = 2 from the start (#806). 4/4 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "CPacketSystemUseExAbility (vtable dat_140f8b130, type 0x10) : NetPacketBase, no added fields, 0x20-byte payload; slots 1..5 are the base's. Four functions form the block 0x1402009d0..0x140200ae3 after the event class. The result packet (type 0x0f) is CPacketSystemUseAbilityResult in Game/Battle/CPacketSystemUseAbility."
+scope_functions = ["0x1402009d0", "0x140200a00", "0x140200a10", "0x140200a60"]
+class_recovery = "partial"
+recovery_notes = "4/4 listed functions exact; relocations checked one-to-one. The meaning of the packed payload words is not recovered."
+behavior = "Extended ability use packet: typed construction over a payload it does not own, null-checked factory and conditional deletion."
+elapsed_hours = 0.03
+iterations = 1
+discoveries = ["Claim #954: time and iterations are shared with NeSystemUseExAbility, not additional."]
 
 [[unit]]
 module = "DBXV2"
@@ -2950,14 +2982,14 @@ discoveries = ["Claim #319 advanced Game/Common/DynamicResolutionMgr from 11/16 
 module = "xgcore"
 name = "GE/DrawUtil"
 band = 4
-reason = "Issue #537: exploration extension queue_rank 4 (band 4, effort 23.27, medium confidence); ranks 1-3 skipped with documented reasons (#524, #502, #322). Adds DrawUtil::CreateTeapot to the existing TU."
+reason = "Issue #955: re-attempt of the remaining partials with the vertex/corner/vector-helper findings from Eva/EmDrawUtil (#950). Earlier claim: #537 (CreateTeapot)."
+deferred_reason = "MakeSphereRotation: only the second matrix's store order and the register of the negated sine differ. DrawPyramid/DrawCone: retail copies the normal and its perpendicular element by element into 16-byte-aligned cross-product arguments; the vector type that does this is not identified. PerspectiveLH and DrawDecalRect2D (no color) have the retail size and differ in instruction order only. LookAtLH, DrawMeshCube and DrawMeshSphere still differ in structure. CreateTeapot: g_heap/XG_NEW allocation boundary (#267)."
 class_recovery = "partial"
-recovery_notes = "39/52 listed functions exact. #537 adds CreateTeapot (0x1800f0ad0, 0x50c bytes, structurally complete, not exact). TeapotShape (0x38) holds VB/IB, a TeapotBuilder (vtable dat_180356e38, mesh 0x68) and the position/normal/index arrays at 0x20. Mesh ctor/Generate (sub_1800f1180/sub_1800f1340), Extract (sub_1800f1e50) and the shape/builder destructors are still unnamed and outside this TU's list."
+recovery_notes = "43/52 listed functions exact (was 39/52). #955 gained DrawBox, DrawGrid, DrawRing(center, axis, radius) and PerspectiveFovLH, and brought MakeSphereRotation to the retail size (0x170, 86.96%). CreateTeapot (0x1800f0ad0, #537) is structurally complete, not exact. TeapotShape (0x38) holds VB/IB, a TeapotBuilder (vtable dat_180356e38, mesh 0x68) and the position/normal/index arrays at 0x20. Mesh ctor/Generate (sub_1800f1180/sub_1800f1340), Extract (sub_1800f1e50) and the shape/builder destructors are still unnamed and outside this TU's list."
 behavior = "CreateTeapot allocates the shape and its builder, generates the mesh (Generate must return 1, otherwise -3), copies positions/normals/indices into 16-byte-aligned arrays, interleaves position+normal into a temporary 0x18-stride vertex array, and creates the \"Teapot Vertex\" and \"Teapot Index\" (format 0x16) buffers. Allocation failures return -6 and buffer errors pass through; any failure deletes the shape (leaking the temporary vertex array on buffer errors, as retail does). It returns 0 on success, but DrawMeshTeapot draws only when it gets 1 (kCreateOk)."
-elapsed_hours = 0.15
-iterations = 3
-discoveries = ["The inlined TeapotBuilder ctor needs __forceinline under plain cl: /Ob2 kept it out of line because of the EH state for the nested placement new; retail (LTCG) inlines it.", "Scoping the vertex/index creation descs lets them share one stack slot, as in retail (frame 0xa0 vs retail 0x70).", "What is left is the documented XG_NEW LTCG boundary: retail has no EH new-temp spills (ctors proven nothrow) and no lea rcx,g_heap before Alloc/Free; plus a size/usage store-order difference in the index desc."]
-deferred_reason = "Remaining CreateTeapot differences are the g_heap/XG_NEW EH-spill LTCG boundary; not exact with plain cl /c."
+elapsed_hours = 0.3
+iterations = 45
+discoveries = ["The inlined TeapotBuilder ctor needs __forceinline under plain cl: /Ob2 kept it out of line because of the EH state for the nested placement new; retail (LTCG) inlines it.", "Scoping the vertex/index creation descs lets them share one stack slot, as in retail (frame 0xa0 vs retail 0x70).", "What is left is the documented XG_NEW LTCG boundary: retail has no EH new-temp spills (ctors proven nothrow) and no lea rcx,g_heap before Alloc/Free; plus a size/usage store-order difference in the index desc.", "#955 (elapsed_hours/iterations above cover this claim only; #537 took 0.15 h and 3 iterations): DrawRing matches when the point is one Vec4 expression, center + scale(axis, cosf) + scale(radius, sinf), with scale taking const Vec4& and the vertex written from Vec4 members.", "#955: DrawBox writes each corner as center +/- size * 0.5f directly; DrawGrid uses separate start values and a post-incremented vertex cursor; PerspectiveFovLH depends on the order of the zero stores.", "#955: MakeSphereRotation rotations are member-wise helpers (diagonal/sine stores, then chained ones, then chained zeros), not aggregate initializers. About 50 store orders, angle forms and sincos helpers were tried for the rest.", "#955: for DrawPyramid, aligned plain-float structs add a security cookie that retail does not have, and a user-written member-wise copy constructor makes extra copies in load(). Neither was kept."]
 
 [[unit]]
 module = "xgcore"
@@ -5255,6 +5287,23 @@ deferred_reason = "The constructor and AddItem differ only in the inline expansi
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/OptionForStandAlone"
+band = 3
+reason = "#957: exploration rank 383, band 2; class expansion of the deleting-destructor-only group, sibling of OptionForGallery (#952). 6/8 functions exact; the two partials need the shared inline expansion of basic_string::assign."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Menu::OggyBaseSe subclass. Vtable dat_1410c1cc8: own slots are [0] ??_G 0x140588ca0 and [9] vf09 0x140589200. The run goes from the constructor 0x140588a50 to the PartyDialog constructor 0x140589360. The constructor is called from 0x1405560d0, the members from 0x1405561e0. Layout: nine movie function handles +0x1f0..+0x237 in the order vf09 looks them up, selected index +0x238, vector of wstring +0x240."
+scope_functions = ["0x140588a50", "0x140588ca0", "0x140588cf0", "0x140588e90", "0x140589030", "0x1405890a0", "0x140589110", "0x140589200"]
+class_recovery = "partial"
+recovery_notes = "6/8 listed functions exact, relocations checked. SelectItem is named after the movie function it calls; AddItem, SetTexts, SelectNext and SelectPrev are inferred. The start, wait and end handles are looked up but not used inside this run; folded or inlined wrappers were not searched for."
+behavior = "Single-row spin control with a title: loads OPTION_FOR_STANDALONE and option_text, sets the title, the row name and two texts from message keys, shows the selected text, and steps forward and back with wrap-around."
+elapsed_hours = 0.1
+iterations = 2
+discoveries = ["The source of OptionForGallery carries over unchanged; the title text uses a 0x100 character buffer, the other texts 0x20."]
+deferred_reason = "The constructor and AddItem differ only in the inline expansion of basic_string::assign(ptr, count), the limit documented for OptionForGallery (#952) and MenuTrainingHud::MakeTextKey (#882). Next step: the one recorded there, not another spelling."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/OsqArchiveUI3"
 band = 2
 reason = "Issue #855: class expansion of a generated deleting-destructor-only group. RTTI/vtable review found an OggyBaseSe subclass with three lifetime functions and three members, built like OsqArchiveUI1 (#851). All match exactly with MSVC v141."
@@ -5537,6 +5586,22 @@ elapsed_hours = 0.7
 iterations = 5
 deferred_reason = "Constructor residuals. (a) The float4 fills: retail uses movaps for the vZero load and movups for the store. _mm_storeu_ps from v.v, from _mm_load_ps, or through a local EmVector copy all compile to movups/movups, and an EmVector-typed destination gives movdqa, so the destination type is still unknown. (b) The induction scheduling of the 16 x 0x40 -1 loop: an 8-element inner loop, explicit stores, and 3 scalars plus a 5-element array all produced the same code."
 discoveries = ["Claim #437 matched 2/2 functions (1220/1220 bytes) on attempt 1 with v141: ~HudCockpit (1160) and ??_GHudCockpit (60), with all 87 relocations verified 1-to-1. Updated IFramework::vf03(void* listener) in include/xgcore/Afx/IFramework.h with zero regressions. Elapsed is claim-to-verification wall time, not active labor.", "#567 (repeat claim; #437 measurements unchanged): about 0.15 h, 1 iteration. MSVC keeps the virtual calls on the member subobject indirect, matching retail.", "Claim #636 (class expansion, about 0.7 h, 5 iterations): the out-of-line constructors identified by the unwind-map funclets map exactly onto the existing destructor-derived member list. Small inline memsets show up as xor eax,eax plus qword stores, the same idiom that resolved RoomControl #625."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/NeAreaLeader"
+band = 3
+reason = "Claim #956: class expansion of a generated deleting-destructor-only group (coordinator-assigned Battle Ne* network events). 8/8 exact with MSVC v141; packet in Game/Battle/CPacketQuestAreaLeader."
+scope_reviewed = true
+layout_known = true
+scope_notes = "NeAreaLeader : INetworkBroadcast : INetworkEvent (vtable dat_140f92320, 14 slots) plus Singleton<NeAreaLeader> at +0x40 (dat_140f92398 in the constructor; instance dat_141581a28). Vector of 0x10-byte entries (payload and Send flag) at +0x48. Own slots: ??_G, vf04, vf06 and GetPacketType 0x140220b40 (0x45), which was missing from symbols.txt and was added. Slot 1 is the folded body 0x140203ac0, also inlined in the constructor; slots 9 and 10 are ret_1. Request 0x140220cb0 is called from 0x1408054d3, 0x140805514 and 0x140805a28, RequestAll 0x140220bb0 from 0x1408075b9. 0x140220e60 after the block is called by NeQEnd and other code and is not a member; 0x1401ae670 is _Emplace_reallocate for 16-byte elements."
+scope_functions = ["0x140220990", "0x140220a80", "0x140220ac0", "0x140220b40", "0x140220b50", "0x140220bb0", "0x140220cb0", "0x140220d60"]
+class_recovery = "partial"
+recovery_notes = "8/8 listed functions exact; relocations checked one-to-one. GUESS: area and leader meanings, taken from the class and packet names and the argument order; the 16-entry table at quest battle system +0x468 and its callees sub_14080dba0/sub_140812b00 are not recovered."
+behavior = "Tells the other players which battle slot leads a quest area. Request queues one type 0x45 packet with area, slot and Send flag under the monitor. RequestAll does this for each non-negative slot in the quest battle system's 16-entry table, looking the area up per slot. Every update (vf04) broadcasts the queued packets with Send(packet, 3, flag), stamped with the own session and the next event sequence, and empties the queue. A received packet (vf06) is handed to the quest battle system when there is one."
+elapsed_hours = 0.04
+iterations = 4
+discoveries = ["Claim #956: Request and RequestAll each take the monitor themselves and share an inline helper that fills and pushes the entry. With the lock inside the helper v141 no longer inlines it at both call sites. vf04 needs the same by-reference send helper as NeSystemUseAbility (#951)."]
 
 [[unit]]
 module = "DBXV2"
@@ -6007,6 +6072,22 @@ behavior = "Shares the use of an ability. Use queues a type 0x0e packet with the
 elapsed_hours = 0.11
 iterations = 6
 discoveries = ["Claim #951: vf04 copies each queue element to a local and passes it by reference to one inline send helper per queue, which makes its own copy of the payload. Without the helpers, or with by-value parameters, the frame layout differs. Use pushes a copy of the finished payload."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/NeSystemUseExAbility"
+band = 3
+reason = "Claim #954: class expansion of a generated deleting-destructor-only group (coordinator-assigned Battle Ne* network events), after its sibling #951. 7/7 exact with MSVC v141; packet in Game/Battle/CPacketSystemUseExAbility."
+scope_reviewed = true
+layout_known = true
+scope_notes = "NeSystemUseExAbility : INetworkBroadcast : INetworkEvent (vtable dat_140f8b058, 14 slots) plus Singleton<NeSystemUseExAbility> at +0x40 (dat_140f8b0d0 in the constructor; instance dat_1415683f0). Vectors of 0x20-byte requests at +0x48 and of NeSystemUseAbility's 0x18-byte results at +0x60. Own slots: ??_G, vf01, vf04 and vf05. vf06 and GetPacketType are folded with NeSystemUseAbility's (0x1401ffa30, 0x1401ffa10) and vf07 (0x10) with the shared body 0x140022a40; they are declared only. Use 0x140200710 has one caller, 0x14006a07e. The STL instantiation 0x1402001e0 (_Emplace_reallocate) before the block stays unassigned."
+scope_functions = ["0x1402003b0", "0x140200450", "0x140200490", "0x140200520", "0x140200590", "0x140200710", "0x1402007f0"]
+class_recovery = "partial"
+recovery_notes = "7/7 listed functions exact; relocations checked one-to-one. Nothing in this unit fills the result queue. Payload field meanings, the ability handler sub_140067f30 and the name Use are guesses."
+behavior = "Variant of NeSystemUseAbility for ability uses with three extra handler arguments. Use queues a type 0x10 packet with the packed ability word, a value, a packed flag word and the extra arguments. Every update (vf04) sends queued requests with Send(packet, 4, 1) and queued type 0x0f results with SendTo(packet, target, 1), then empties both queues. A received request (vf05) is handed with all six words to the battle system's ability handler when there is one. vf01 empties both queues and sets INetworkEvent +0x38 to 1."
+elapsed_hours = 0.03
+iterations = 1
+discoveries = ["Claim #954: matched on the first compile with the send helpers found in #951. The payload constructor clears head bytes +3..+7 with the fill_n form of GbbSelectableSkillSyncData, before the session byte."]
 
 [[unit]]
 module = "DBXV2"
@@ -6895,6 +6976,22 @@ behavior = "Settings list of up to ten option rows. The constructor requests the
 elapsed_hours = 0.4
 iterations = 7
 discoveries = ["Claim #688: vf09 calls Menu::OggyBase::vf07 non-virtually. The bounds-checked row lookups are inline accessors with early returns (`row >= 0 && size > row`); the AddEntry temporary is an aggregate copy with a clamped selection, whose vector cleanup is the shared vector<T*>::_Tidy.", "UpdateRow register coloring: tried result-variable accessors (no change, or worse for the count) and an entry reference for the final selection read (no change). The source structure is otherwise exact; kept as a clean partial per AGENTS.md."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Menu/DArtBookMainUI"
+band = 2
+reason = "#958: exploration rank 393, band 2; class expansion of the deleting-destructor-only group. 10/10 functions exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Menu::OggyBaseSe subclass. Vtable dat_1410a7198: own slots are [0] ??_G 0x1404c3a70, [9] 0x1404c3b90, [13] 0x1404c3ac0 and [17] 0x1404c3af0. Slot 11 is a folded body owned elsewhere. Address order puts 0x1404c3ac0 in this class; PopupPhotoUI and TtlMenuFigureSelect use the folded copy. The run ends at 0x1404c3c82. The functions 0x1404c3c90..0x1404c4c60, also listed in the claim, are called only from the DArtBookSearchData code (0x1404c4110..0x1404c9290) and were dropped. Layout: selected button +0x1f0; +0x1f4..+0x1ff unknown."
+scope_functions = ["0x1404c39a0", "0x1404c3a70", "0x1404c3ac0", "0x1404c3af0", "0x1404c3b10", "0x1404c3b20", "0x1404c3b30", "0x1404c3b40", "0x1404c3b80", "0x1404c3b90"]
+class_recovery = "partial"
+recovery_notes = "10/10 listed functions exact, relocations and callees checked one-to-one. Method names are descriptive guesses; the meaning of UI slots 3 to 6, of the 0x14066d830 flag masks and of 0x14066d850 is not established. GetSelected, SetValue66D850 and SetSlot3 are folded bodies with callers in unrelated classes, so their place in this class rests on address order and on the calls from the DArtBookMenu code."
+behavior = "Top screen of the digital art book: loads ARTBOOK_TOP, labels the illustration and movie buttons from the message file, restores the selected button, and records the button the movie reports."
+elapsed_hours = 0.1
+iterations = 1
+discoveries = ["Slot 17 (0x1404c3af0) had no symbols.txt entry.", "The class declaration moved from DArtBookMenu.h to its own header; DArtBookMenu.h includes it."]
 
 [[unit]]
 module = "DBXV2"
