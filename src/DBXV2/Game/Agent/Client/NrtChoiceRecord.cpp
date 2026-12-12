@@ -2,6 +2,27 @@
 #include <cstring>
 
 namespace XG { namespace Game { namespace Agent { namespace Client {
+NrtChoicePrefix::NrtChoicePrefix(std::uint64_t identity, const char* label) {
+    m_flag93 = 0;
+    m_key98.Set(0);
+    m_ida8 = identity;
+    m_wordb0 = 0;
+    m_wordb8 = 0;
+    m_wordc0.m_whole = 0;
+    std::size_t length = 0;
+    if (label && label[0]) {
+        std::memcpy(m_unknown00, label, 16);
+        length = 16;
+    }
+    m_unknown00[length] = 0;
+    m_data11[0] = 0;
+}
+
+void NrtChoicePrefix::ClearDataAndIncrementCounter() {
+    std::memset(m_data11, 0, sizeof(m_data11));
+    ++m_wordb8;
+}
+
 inline void NrtChoicePayload::Initialize() {
     m_word58 = 0;
     std::memset(this, 0, 0x56);
@@ -44,7 +65,7 @@ inline void assignCheckedKey(NrtSeeded64& destination, const NrtSeeded64& source
     if (&destination != &source) destination.Set(source.Get());
 }
 }
-NrtChoiceRecord& NrtChoiceRecord::AssignPrefix(const NrtChoiceRecord& other) {
+NrtChoicePrefix& NrtChoicePrefix::AssignPrefix(const NrtChoicePrefix& other) {
     if (this != &other) {
         m_ida8 = other.m_ida8;
         m_wordb0 = other.m_wordb0;

@@ -73,13 +73,15 @@ union NrtChoiceWordsC0 {
     std::uint64_t m_whole;
     struct { std::uint32_t m_first, m_second; } m_words;
 };
-struct NrtChoiceRecord {
-    NrtChoiceRecord();  // 0x14071a9a0; initializes only the observed fields
-    NrtChoiceRecord& Assign(const NrtChoiceRecord& other);  // 0x14071fd40
-    int IsUnavailableA() const;  // 0x140725eb0: unsigned status range10..14
-    int IsUnavailableB() const;  // 0x140725cd0: status99
-    // Copies the prefix, re-encoding its checked key for the destination.
-    NrtChoiceRecord& AssignPrefix(const NrtChoiceRecord& other);
+// The0xc8-byte prefix also exists independently in slot tables. A nonvirtual
+// base shares its storage/operations with the larger record; original source
+// inheritance versus composition is not established.
+struct NrtChoicePrefix {
+    NrtChoicePrefix() = default;  // leaves storage untouched
+    // A nonempty label must provide16 readable bytes; no strlen is performed.
+    NrtChoicePrefix(std::uint64_t identity, const char* label);
+    NrtChoicePrefix& AssignPrefix(const NrtChoicePrefix& other);
+    void ClearDataAndIncrementCounter();
     unsigned char m_unknown00[0x11];
     unsigned char m_data11[0x82];
     unsigned char m_flag93;
@@ -89,6 +91,12 @@ struct NrtChoiceRecord {
     std::uint64_t m_wordb0;
     std::uint64_t m_wordb8;
     NrtChoiceWordsC0 m_wordc0;
+};
+struct NrtChoiceRecord : NrtChoicePrefix {
+    NrtChoiceRecord();  // 0x14071a9a0; initializes only the observed fields
+    NrtChoiceRecord& Assign(const NrtChoiceRecord& other);  // 0x14071fd40
+    int IsUnavailableA() const;  // 0x140725eb0: unsigned status range10..14
+    int IsUnavailableB() const;  // 0x140725cd0: status99
     NrtChoicePayload m_payloadc8;
     int m_status124;
 };
@@ -100,6 +108,8 @@ union NrtModeSlot {
 static_assert(sizeof(NrtRowE0) == 0xe0, "observed row stride");
 static_assert(sizeof(NrtUpdate32) == 0x10, "observed checked pair");
 static_assert(sizeof(NrtUpdate64) == 0x28, "observed update stride");
+static_assert(sizeof(NrtChoicePrefix) == 0xc8, "observed standalone prefix stride");
+static_assert(offsetof(NrtChoicePrefix, m_ida8) == 0xa8, "prefix identity");
 static_assert(sizeof(NrtChoiceRecord) == 0x128, "observed choice stride");
 static_assert(sizeof(NrtChoicePayload) == 0x5c, "observed payload extent");
 static_assert(offsetof(NrtChoicePayload, m_word58) == 0x58, "payload padding");

@@ -32840,7 +32840,7 @@
 0x14071e740 0xeb sub_14071e740 kind=func
 0x14071e830 0x40 sub_14071e830 kind=leaf
 0x14071e870 0xa5 sub_14071e870 kind=func
-0x14071e920 0x55 sub_14071e920 kind=leaf
+0x14071e920 0x55 ??0NrtChoicePrefix@Client@Agent@Game@XG@@QEAA@_KPEBD@Z kind=leaf
 0x14071e980 0x12 sub_14071e980 kind=leaf
 0x14071e9a0 0x11 sub_14071e9a0 kind=leaf
 0x14071e9c0 0x3e sub_14071e9c0 kind=leaf
@@ -32916,7 +32916,7 @@
 0x140721a20 0x43 sub_140721a20 kind=func
 0x140721a70 0x68 sub_140721a70 kind=func
 0x140721ae0 0x74 sub_140721ae0 kind=func
-0x140721b60 0xf9 ?AssignPrefix@NrtChoiceRecord@Client@Agent@Game@XG@@QEAAAEAU12345@AEBU12345@@Z kind=func # #1007 reviewed prefix copy
+0x140721b60 0xf9 ?AssignPrefix@NrtChoicePrefix@Client@Agent@Game@XG@@QEAAAEAU12345@AEBU12345@@Z kind=func # #1007 reviewed prefix copy
 0x140721c60 0x17 sub_140721c60 kind=leaf
 0x140721c80 0x43 sub_140721c80 kind=leaf
 0x140721cd0 0x2e sub_140721cd0 kind=func
@@ -33136,7 +33136,7 @@
 0x140727d70 0x8 sub_140727d70 kind=leaf
 0x140727d80 0x13 sub_140727d80 kind=leaf
 0x140727da0 0x13 sub_140727da0 kind=leaf
-0x140727dc0 0x27 sub_140727dc0 kind=func
+0x140727dc0 0x27 ?ClearDataAndIncrementCounter@NrtChoicePrefix@Client@Agent@Game@XG@@QEAAXXZ kind=func
 0x140727df0 0x13 sub_140727df0 kind=leaf
 0x140727e10 0x1d sub_140727e10 kind=leaf
 0x140727e30 0x1d sub_140727e30 kind=leaf
