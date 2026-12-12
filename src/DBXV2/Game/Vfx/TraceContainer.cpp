@@ -284,20 +284,18 @@ int TraceContainer::vf17(void* owner, int id) {
     return 0;
 }
 
+// Copied first operand follows the matched sibling predicate (#911).
+static inline bool equalsVec(Eva::EmVector a, const Eva::EmVector& b) {
+    return a.x == b.x && a.y == b.y && a.z == b.z && a.w == b.w;
+}
+
 int TraceContainer::vf18() {
     MonitorLock lock(m_monitor);
-    for (std::list<Trace*>::iterator it = m_active_list.begin(), end = m_active_list.end(); it != end; ++it) {
+    for (std::list<Trace*>::iterator it = m_active_list.begin(); it != m_active_list.end(); ++it) {
         Trace* trace = *it;
-        if (trace != nullptr) {
-            Eva::EmVector v0 = trace->m_vecB0;
-            const Eva::EmVector& w = Eva::EmMathConst::vW;
-            if (v0.x == w.x && v0.y == w.y && v0.z == w.z && v0.w == w.w) {
-                Eva::EmVector v1 = trace->m_vec140;
-                const Eva::EmVector& y = Eva::EmMathConst::vY;
-                if (v1.x == y.x && v1.y == y.y && v1.z == y.z && v1.w == y.w) {
-                    return 1;
-                }
-            }
+        if (trace && equalsVec(trace->m_vecB0, Eva::EmMathConst::vW) &&
+            equalsVec(trace->m_vec140, Eva::EmMathConst::vY)) {
+            return 1;
         }
     }
     return 0;
