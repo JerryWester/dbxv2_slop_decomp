@@ -1,10 +1,12 @@
 #pragma once
 #include "Eva/Sfix.h"
 
+namespace XG { namespace Eva { struct EmColor32; }}
+
 namespace XG { namespace Game { namespace Sprite {
 // Standalone 0x48-byte object (RTTI has no base classes). Resources are only
 // referenced here; the reviewed destructor clears both pointers. Names are
-// inferred. The render entry points and provider/node interfaces remain opaque.
+// inferred. The main renderer and provider/node interfaces remain opaque.
 class Sprite {
 public:
     typedef Eva::Sfix<Eva::SfixPolicy64> Fix;
@@ -18,11 +20,24 @@ public:
     int IsFinished(int index, float frame) const;
     void SetVisible(int visible);
     void SetFrame(float frame);
-    void SetLimit(float limit);
+    void SetFrameDelta(float delta);
     void Bind(void* provider, void* auxiliary);
     void UpdateFrame();
     void SetPaused(int paused);
     void ApplyFrame(void* node, int channel, Fix frame, int recursive, Fix boundary);
+    // The core entry point is declared for the forwarding wrapper. Its body
+    // awaits the translation-record and node-parameter contract review.
+    // position points to three floats; node parameters/context stay opaque.
+    void Draw(int index, float frame, float channel3Frame, float channel1Frame,
+              float channel0Frame, float rotate, float scaleX, float scaleY,
+              float transScaleX, float transScaleY, float alpha,
+              const void* nodeParameters, const float* position,
+              const Eva::EmColor32* fade, int flags, void* context);
+    void DrawSimple(int index, float frame, const float* position, float alpha,
+                    float rotate, float scaleX, float scaleY,
+                    float transScaleX, float transScaleY, void* context,
+                    float channel3Frame, float channel1Frame, float channel0Frame,
+                    const Eva::EmColor32* fade, int flags);
 
 private:
     Fix m_frame_offset;        // +0x08
@@ -33,7 +48,7 @@ private:
     int m_flags;               // +0x28
     int m_padding2c;           // +0x2c, not initialized by the reviewed constructor
     Fix m_frame;               // +0x30
-    float m_limit;             // +0x38
+    float m_frame_delta;       // +0x38; negative selects frame delta * 60
     float m_rate;              // +0x3c
     Fix m_boundary;            // +0x40
 };

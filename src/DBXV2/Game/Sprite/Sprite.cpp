@@ -1,4 +1,5 @@
 #include "Game/Sprite/Sprite.h"
+#include "Game/Sprite/System.h"
 #include "Eva/EmSprite.h"
 #include "XG/Heap.h"
 #include <cstddef>
@@ -19,15 +20,10 @@ static inline bool sameName(const char* name, const char (&literal)[N]) {
     for (std::size_t i = 0; i != N; ++i) if (name[i] != literal[i]) return false;
     return true;
 }
-// Opaque game-side fixed-point stepping helper; all arguments and the return
-// use the existing nontrivial Sfix ABI. No external helper body is authored.
-extern Sprite::Fix sub_140366050(Sprite::Fix frame, float step, float limit,
-                                 Sprite::Fix boundary, int mode, float rate);
-
 Sprite::Sprite()
     : m_frame_offset(Fix::FromInt(1)), m_provider(nullptr), m_auxiliary(nullptr),
       m_running(0), m_visible(1), m_flags(0), m_frame(Fix::FromInt(0)),
-      m_limit(-1.0f), m_rate(1.0f), m_boundary(Fix::FromInt(0)) {}
+      m_frame_delta(-1.0f), m_rate(1.0f), m_boundary(Fix::FromInt(0)) {}
 inline Sprite::~Sprite() { m_provider = nullptr; m_auxiliary = nullptr; }
 static inline float frameFloat(const Sprite::Fix& frame) {
     Sprite::Fix::Value value = frame.value;
@@ -62,16 +58,25 @@ int Sprite::IsFinished(int index, float frame) const {
 }
 void Sprite::SetVisible(int visible) { m_visible = visible; }
 void Sprite::SetFrame(float frame) { m_frame.value = static_cast<Fix::Value>(frame * 4294967296.0f); }
-void Sprite::SetLimit(float limit) { m_limit = limit; }
+void Sprite::SetFrameDelta(float delta) { m_frame_delta = delta; }
 void Sprite::Bind(void* provider, void* auxiliary) {
     m_auxiliary = auxiliary;
     m_provider = provider;
 }
 void Sprite::UpdateFrame() {
     if (m_provider != nullptr && m_running != 0)
-        m_frame = sub_140366050(m_frame, -1.0f, m_limit, Fix::FromInt(-1), 1, m_rate);
+        m_frame = sub_140366050(m_frame, -1.0f, m_frame_delta, Fix::FromInt(-1), 1, m_rate);
 }
 void Sprite::SetPaused(int paused) { m_running = paused == 0; }
+void Sprite::DrawSimple(int index, float frame, const float* position, float alpha,
+                        float rotate, float scaleX, float scaleY,
+                        float transScaleX, float transScaleY, void* context,
+                        float channel3Frame, float channel1Frame, float channel0Frame,
+                        const Eva::EmColor32* fade, int flags) {
+    Draw(index, frame, channel3Frame, channel1Frame, channel0Frame,
+         rotate, scaleX, scaleY, transScaleX, transScaleY, alpha,
+         nullptr, position, fade, flags, context);
+}
 void Sprite::ApplyFrame(void* node, int channel, Fix frame, int recursive, Fix boundary) {
     if (node == nullptr) return;
     void* animation = invoke<void*, 19>(node);

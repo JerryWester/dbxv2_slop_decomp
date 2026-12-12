@@ -16710,13 +16710,13 @@
 0x140364850 0x24f ?Update@System@Sound@Game@XG@@QEAAXXZ kind=func  # guess
 0x140364aa0 0x47 ??0Sprite@0Game@XG@@QEAA@XZ kind=leaf
 0x140364af0 0x3b ??_GSprite@0Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x140364b30 0x68 sub_140364b30 kind=func
+0x140364b30 0x68 ?Draw@Sprite@1Game@XG@@QEAAXHMMMMMMMMMMPEBXPEBMPEBUEmColor32@Eva@3@HPEAX@Z kind=func
 0x140364b98 0x4 frag_140364b98 kind=frag
 0x140364b9c 0x239 frag_140364b9c kind=frag
 0x140364dd5 0x69 frag_140364dd5 kind=frag
 0x140364e3e 0x6d frag_140364e3e kind=frag
 0x140364eab 0x2c frag_140364eab kind=frag
-0x140364ee0 0xc7 sub_140364ee0 kind=func
+0x140364ee0 0xc7 ?DrawSimple@Sprite@1Game@XG@@QEAAXHMPEBMMMMMMMPEAXMMMPEBUEmColor32@Eva@3@H@Z kind=func
 0x140364fb0 0x27 ?GetFrameFloat@Sprite@1Game@XG@@QEBAMXZ kind=leaf
 0x140364fe0 0xb ?GetFrameFix@Sprite@1Game@XG@@QEBA?AU?$Sfix@USfixPolicy64@Eva@XG@@@Eva@3@XZ kind=leaf
 0x140364ff0 0x13 ?GetNode@Sprite@1Game@XG@@QEBAPEAXH@Z kind=leaf
@@ -16725,7 +16725,7 @@
 0x140365110 0x33 ?IsFinished@Sprite@1Game@XG@@QEBAHHM@Z kind=func
 0x140365150 0x4 ?SetVisible@Sprite@1Game@XG@@QEAAXH@Z kind=leaf
 0x140365160 0x12 ?SetFrame@Sprite@1Game@XG@@QEAAXM@Z kind=leaf
-0x140365180 0x6 ?SetLimit@Sprite@1Game@XG@@QEAAXM@Z kind=leaf
+0x140365180 0x6 ?SetFrameDelta@Sprite@1Game@XG@@QEAAXM@Z kind=leaf
 0x140365190 0x9 ?Bind@Sprite@1Game@XG@@QEAAXPEAX0@Z kind=leaf
 0x1403651a0 0x74 ?UpdateFrame@Sprite@1Game@XG@@QEAAXXZ kind=func
 0x140365220 0xb ?SetPaused@Sprite@1Game@XG@@QEAAXH@Z kind=leaf
