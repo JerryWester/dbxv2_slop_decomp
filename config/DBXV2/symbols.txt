@@ -32210,7 +32210,7 @@
 0x1406fd0f0 0x74 ?SetMode@NonRealTimeObserver@Client@Agent@Game@XG@@QEAAXH@Z kind=func # #1005 reviewed observer member
 0x1406fd170 0x67 ?UpdateValue@NonRealTimeObserver@Client@Agent@Game@XG@@QEAAXPEBUNrtUpdate32@2345@@Z kind=func # #1005 reviewed observer member
 0x1406fd1e0 0xac ?UpdateKeys@NonRealTimeObserver@Client@Agent@Game@XG@@QEAAXAEBV?$vector@UNrtUpdate64@Client@Agent@Game@XG@@V?$allocator@UNrtUpdate64@Client@Agent@Game@XG@@@std@@@std@@@Z kind=func # #1005 reviewed observer member
-0x1406fd290 0x33 ?RefreshCategory@NonRealTimeObserver@Client@Agent@Game@XG@@QEAAXH@Z kind=leaf # #1005 reviewed observer member
+0x1406fd290 0x33 ?RefreshCategory@NonRealTimeObserver@Client@Agent@Game@XG@@QEAAXHAEBV?$vector@_KV?$allocator@_K@std@@@std@@@Z kind=leaf # #1005 reviewed observer member
 0x1406fd2d0 0x16 ?FlushPending@NonRealTimeObserver@Client@Agent@Game@XG@@QEAAXXZ kind=leaf # #1005 reviewed observer member
 0x1406fd2f0 0x2be sub_1406fd2f0 kind=func
 0x1406fd5b0 0x44d sub_1406fd5b0 kind=func
@@ -32413,7 +32413,7 @@
 0x140704610 0x46 sub_140704610 kind=func
 0x140704660 0x46 sub_140704660 kind=func
 0x1407046b0 0x14d sub_1407046b0 kind=func
-0x140704800 0x475 sub_140704800 kind=func
+0x140704800 0x475 ?ApplySlots@NonRealTimeObserver@Client@Agent@Game@XG@@AEAAXPEAUNrtSlotTable@2345@AEBV?$vector@_KV?$allocator@_K@std@@@std@@@Z kind=func
 0x140704c80 0x87 sub_140704c80 kind=func
 0x140704d07 0xb4 frag_140704d07 kind=frag
 0x140704dbb 0x78 frag_140704dbb kind=frag

@@ -171,11 +171,11 @@ void NonRealTimeObserver::UpdateKeys(const std::vector<NrtUpdate64>& updates) {
     }
 }
 
-void NonRealTimeObserver::RefreshCategory(int category) {
+void NonRealTimeObserver::RefreshCategory(int category, const std::vector<std::uint64_t>& ids) {
     switch (category) {
-    case 0: ApplySlots(&m_slots0840); break;
-    case 1: ApplySlots(&m_slots17f8); break;
-    case 2: ApplySlots(&m_slots27b0); break;
+    case 0: ApplySlots(&m_slots0840, ids); break;
+    case 1: ApplySlots(&m_slots17f8, ids); break;
+    case 2: ApplySlots(&m_slots27b0, ids); break;
     }
 }
 

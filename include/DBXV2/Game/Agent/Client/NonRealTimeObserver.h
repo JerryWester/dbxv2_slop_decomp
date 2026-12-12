@@ -366,11 +366,11 @@ public:
     void SetMode(int mode);
     void UpdateValue(const NrtUpdate32* update);
     void UpdateKeys(const std::vector<NrtUpdate64>& updates);
-    void RefreshCategory(int category);
+    void RefreshCategory(int category, const std::vector<std::uint64_t>& ids);
     void FlushPending();
 
 private:
-    void ApplySlots(NrtSlotTable* table);  // sub_140704800
+    void ApplySlots(NrtSlotTable* table, const std::vector<std::uint64_t>& ids);  // sub_140704800
     NrtSub0008 m_sub0008;                 // +0x0008
     NrtSub02D8 m_sub02d8;                 // +0x02d8
     NrtSlotTable m_slots0840;             // +0x0840
