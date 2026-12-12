@@ -1839,7 +1839,7 @@
 0x18003e930 0x8 ?GetStats@EmParticleEngine@Eva@XG@@UEBAPEBUParticleStats@23@XZ kind=leaf  # inferred name; slot32
 0x18003e940 0x64 ??_GParticleEngineHolder@Eva@XG@@UEAAPEAXI@Z kind=func  # inferred holder role/ABI from vtable and scoped method review; #395
 0x18003e9b0 0x1b3 sub_18003e9b0 kind=func
-0x18003eb70 0x3b ??_GEmRandom@Eva@XG@@UEAAPEAXI@Z_18003eb70 kind=func  # medium
+0x18003eb70 0x3b sub_18003eb70 kind=func  # #833: deleting wrapper of unresolved owner; not EmRandom (see #524 scope review)
 0x18003ebb0 0x13b sub_18003ebb0 kind=func
 0x18003ecf0 0x145 XG::Eva::EmRandom::vf07 kind=func  # guess
 0x18003ee40 0x1b1 XG::Eva::EmRandom::vf08 kind=func  # guess
@@ -1950,10 +1950,10 @@
 0x180045f10 0x181 sub_180045f10 kind=func
 0x1800460a0 0x117 sub_1800460a0 kind=func
 0x180046200 0x100 sub_180046200 kind=leaf
-0x180046300 0x67 ??_GEmRandom@Eva@XG@@UEAAPEAXI@Z_180046300 kind=func  # medium
-0x180046370 0x87 ??_GEmRandom@Eva@XG@@UEAAPEAXI@Z_180046370 kind=func  # medium
+0x180046300 0x67 sub_180046300 kind=func  # #833: deleting wrapper of unresolved owner; not EmRandom (see #524 scope review)
+0x180046370 0x87 sub_180046370 kind=func  # #833: deleting wrapper of unresolved owner; not EmRandom (see #524 scope review)
 0x180046410 0xba sub_180046410 kind=func
-0x180046500 0x55 ??_GEmRandom@Eva@XG@@UEAAPEAXI@Z_180046500 kind=func  # medium
+0x180046500 0x55 sub_180046500 kind=func  # #833: deleting wrapper of unresolved owner; not EmRandom (see #524 scope review)
 0x180046560 0x75 sub_180046560 kind=func
 0x1800465e0 0x148 sub_1800465e0 kind=func
 0x180046730 0xab sub_180046730 kind=func
@@ -1999,7 +1999,7 @@
 0x180048950 0x70 sub_180048950 kind=func
 0x1800489c0 0x79 sub_1800489c0 kind=leaf
 0x180048a40 0xaa sub_180048a40 kind=leaf
-0x180048af0 0x58 ??_GEmRandom@Eva@XG@@UEAAPEAXI@Z_180048af0 kind=func  # medium
+0x180048af0 0x58 sub_180048af0 kind=func  # #833: deleting wrapper of unresolved owner; not EmRandom (see #524 scope review)
 0x180048b50 0x12 sub_180048b50 kind=func
 0x180048b62 0x20 frag_180048b62 kind=frag
 0x180048b82 0x93 frag_180048b82 kind=frag
