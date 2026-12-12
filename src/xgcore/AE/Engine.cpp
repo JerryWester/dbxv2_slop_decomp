@@ -1,4 +1,5 @@
 #include "AE/Engine.h"
+#include "AE/XAudio2Proxy.h"
 #include "Afx/IFramework.h"
 #include "XG/Heap.h"
 #include "XG/Thread.h"
@@ -12,67 +13,6 @@
 
 namespace XG {
 namespace AE {
-
-HRESULT XAudio2Create(IXAudio2** out);
-
-// Stands in for IXAudio2 and recreates the device objects after a device loss.
-// Only the parts the engine uses are declared; its code starts at 0x1800be6c0.
-class XAudio2Proxy : public IXAudio2 {
-public:
-    enum State {
-        kState_Ready = 1,
-        kState_Reset = 2,  // recreate on the next Update
-    };
-    struct MasteringVoice {
-        void* vtable;
-        IXAudio2MasteringVoice* voice;  // 0x08
-    };
-
-    explicit XAudio2Proxy(IXAudio2* device);
-    void Update();
-
-    HRESULT __stdcall QueryInterface(REFIID iid, void** out) override;
-    ULONG __stdcall AddRef() override;
-    ULONG __stdcall Release() override;
-    HRESULT __stdcall GetDeviceCount(UINT32* count) override;
-    HRESULT __stdcall GetDeviceDetails(UINT32 index, XAudio2DeviceDetails* details) override;
-    HRESULT __stdcall Initialize(UINT32 flags, UINT32 processor) override;
-    HRESULT __stdcall RegisterForCallbacks(IXAudio2EngineCallback* callback) override;
-    void __stdcall UnregisterForCallbacks(IXAudio2EngineCallback* callback) override;
-    HRESULT __stdcall CreateSourceVoice(IXAudio2SourceVoice** voice, const WAVEFORMATEX* format, UINT32 flags,
-                                        float max_frequency_ratio, IXAudio2VoiceCallback* callback,
-                                        const XAudio2VoiceSends* sends, const XAudio2EffectChain* chain) override;
-    HRESULT __stdcall CreateSubmixVoice(IXAudio2SubmixVoice** voice, UINT32 channels, UINT32 sample_rate,
-                                        UINT32 flags, UINT32 stage, const XAudio2VoiceSends* sends,
-                                        const XAudio2EffectChain* chain) override;
-    HRESULT __stdcall CreateMasteringVoice(IXAudio2MasteringVoice** voice, UINT32 channels, UINT32 sample_rate,
-                                           UINT32 flags, UINT32 device_index,
-                                           const XAudio2EffectChain* chain) override;
-    HRESULT __stdcall StartEngine() override;
-    void __stdcall StopEngine() override;
-    HRESULT __stdcall CommitChanges(UINT32 op_set) override;
-    void __stdcall GetPerformanceData(XAudio2PerformanceData* data) override;
-    void __stdcall SetDebugConfiguration(const XAudio2DebugConfiguration* config, void* reserved) override;
-
-    void Reset() { m_state = kState_Reset; }
-    IXAudio2MasteringVoice* GetMasteringVoice() const { return m_mastering ? m_mastering->voice : nullptr; }
-    bool IsMuted() const {
-        if (IXAudio2MasteringVoice* voice = GetMasteringVoice()) {
-            float volume;
-            voice->GetVolume(&volume);
-            if (volume == 0.0f) return true;
-        }
-        return false;
-    }
-
-private:
-    int m_state;                  // 0x08
-    IXAudio2* m_device;           // 0x10
-    void* m_source;               // 0x18
-    MasteringVoice* m_mastering;  // 0x20
-    unsigned char m_unk28[0x60];  // 0x28
-};
-static_assert(sizeof(XAudio2Proxy) == 0x88, "XAudio2Proxy size");
 
 class Engine : public IEngine {
 public:

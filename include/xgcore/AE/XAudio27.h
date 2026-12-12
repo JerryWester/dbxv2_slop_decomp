@@ -9,12 +9,10 @@ struct IXAudio2MasteringVoice;
 
 struct XAudio2VoiceSends;
 struct XAudio2EffectChain;
-struct XAudio2VoiceDetails;
 struct XAudio2FilterParameters;
 struct XAudio2PerformanceData;
 struct XAudio2DebugConfiguration;
 struct XAudio2BufferWma;
-struct IXAudio2EngineCallback;
 struct IXAudio2VoiceCallback;
 struct IXAudio2SubmixVoice;
 
@@ -43,7 +41,19 @@ struct XAudio2VoiceState {
     UINT32 buffers_queued;         // 0x08
     UINT64 samples_played;         // 0x0c
 };
+
+struct XAudio2VoiceDetails {
+    UINT32 creation_flags;     // 0x00
+    UINT32 input_channels;     // 0x04
+    UINT32 input_sample_rate;  // 0x08
+};
 #pragma pack(pop)
+
+struct IXAudio2EngineCallback {
+    virtual void __stdcall OnProcessingPassStart() = 0;                                                         // [0]
+    virtual void __stdcall OnProcessingPassEnd() = 0;                                                           // [1]
+    virtual void __stdcall OnCriticalError(HRESULT error) = 0;                                                  // [2]
+};
 
 struct IXAudio2Voice {
     virtual void __stdcall GetVoiceDetails(XAudio2VoiceDetails* details) = 0;                                  // [0]
@@ -81,6 +91,9 @@ struct IXAudio2SourceVoice : IXAudio2Voice {
     virtual HRESULT __stdcall Discontinuity() = 0;                                                              // [23]
     virtual HRESULT __stdcall ExitLoop(UINT32 op_set = 0) = 0;                                                  // [24]
     virtual void __stdcall GetState(XAudio2VoiceState* state) = 0;                                              // [25]
+    virtual HRESULT __stdcall SetFrequencyRatio(float ratio, UINT32 op_set = 0) = 0;                            // [26]
+    virtual void __stdcall GetFrequencyRatio(float* ratio) = 0;                                                 // [27]
+    virtual HRESULT __stdcall SetSourceSampleRate(UINT32 sample_rate) = 0;                                      // [28]
 };
 
 struct IXAudio2 : IUnknown {

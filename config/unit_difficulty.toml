@@ -18,8 +18,25 @@ behavior = "The exported XG::AE functions forward to one engine object. It creat
 elapsed_hours = 0.3
 iterations = 16
 class_recovery = "partial"
-recovery_notes = "Engine and Stream layouts and all their virtual methods are written. Slot names of IEngine/IStream are guesses. XAudio2Proxy (0x1800be6c0 on) is only declared."
+recovery_notes = "Engine and Stream layouts and all their virtual methods are written. Slot names of IEngine/IStream are guesses. XAudio2Proxy is its own unit (AE/XAudio2Proxy)."
 discoveries = ["23/35 exact. Only the #267 heap receiver differs in AE::Initialize, Engine::Initialize and the IEngine, IStream and Stream deleting destructors.", "Engine's deleting destructor and Engine::CreateStream also have #267; the first inlines the destructor, the second calls _Reserve with its constant argument dropped.", "Stream::Initialize: #267, plus the order in which the WAVEFORMATEXTENSIBLE is zeroed and a spill of the new thread functor. Stream::Finalize has ThreadWait and ThreadRelease (XG/Thread) inlined across units.", "XAudio2Create: same code, but its local sits one home slot pair higher. The SDK helper of that name has two more parameters, so dropped constant arguments are the likely cause.", "Open: Stream::SetOutputChannels keeps a 12-step fill loop where cl 19.00 unrolls it (about 28 loop forms tried). Stream::Update shares one stack slot between the channel pointer array and the XAUDIO2_BUFFER, giving an rbp frame 0x20 smaller (about 23 forms tried; counting in state.buffers_queued gives the rbp frame but not the shared slot).", "GetOutputChannels needed the device query in an inline helper and the switch with returns in the method itself.", "IFramework slot 52 returns an int that AE::Engine::Sync tests; it was declared void."]
+
+[[unit]]
+module = "xgcore"
+name = "AE/XAudio2Proxy"
+band = 3
+reason = "Issue #832: manual exploration scope that #803 declared and left unassigned. Four small classes with ownership of device objects; the largest body (Update, 0x289 bytes) sets the band."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Contiguous block 0x1800be6b0-0x1800bee5e after AE/Engine. Scope comes from four vtables: XAudio2Proxy 0x1803539f0 (16 IXAudio2 slots), XAudio2EngineCallback 0x180353a70 (3), XAudio2SourceVoiceProxy 0x180353908 (29) and XAudio2MasteringVoiceProxy 0x180353870 (19). Seventeen of the bodies had no symbols.txt entry and were added. Slots that do nothing or only return S_FALSE use the shared bodies 0x180010730 and 0x1800389f0 and stay unassigned. The constructor, Update and the two Create methods allocate through g_heap (#267)."
+scope_functions = ["0x1800be6b0", "0x1800be6c0", "0x1800be790", "0x1800bea20", "0x1800bea40", "0x1800bea50", "0x1800bea60", "0x1800bea80", "0x1800beaa0", "0x1800bebe0", "0x1800beca0", "0x1800becb0", "0x1800becd0", "0x1800bed50", "0x1800bed70", "0x1800bed90", "0x1800bedb0", "0x1800bedd0", "0x1800bedf0", "0x1800bee10", "0x1800bee40", "0x1800bee50"]
+class_recovery = "reviewed"
+recovery_notes = "18/22 exact. The other four differ only by the g_heap load before each heap call (#267). All four classes are complete: layouts, every virtual slot and ownership. Class, field and state names are guesses; slot names and signatures follow the XAudio2 2.7 interfaces."
+behavior = "Wrap IXAudio2 and remember how the source and mastering voices were created. A critical error (or AE::Engine::ResetDevice) requests recovery; the next Update releases the voices, callback and device and creates a new device, then recreates both voices, restores the output matrix and restarts the source voice once an output device exists. While not ready, most forwarded calls return S_FALSE."
+elapsed_hours = 0.08
+iterations = 3
+discoveries = ["SetVolume and GetVolume of the source voice proxy do nothing, so AE::SetVolumeLevel has no effect in this build and AE::GetVolumeLevel returns 0.", "AddRef and Release always return 1 and never delete: AE::Engine::Finalize leaks the proxy, the device and the callback.", "Update declares its XAudio2VoiceDetails before the reset branch. In the inner scope it shares a stack slot with the allocation temporary and the frame is 0x10 bytes smaller.", "Creating a second source voice frees the saved format and overwrites the tracked voice, so only the last stream is recovered."]
+blockers = ["The constructor, Update, CreateSourceVoice and CreateMasteringVoice need the #267 heap receiver contract: retail leaves rcx unset before the heap calls."]
 
 [[unit]]
 module = "xgcore"
