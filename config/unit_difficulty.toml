@@ -1066,6 +1066,22 @@ discoveries = ["Claim #925: 0.029 hours claim-to-verification wall time, one com
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/CPacketQuestAreaLeader"
+band = 2
+reason = "Claim #956: packet class CPacketQuestAreaLeader of NeAreaLeader, in its own unit with inline_level = 2 from the start (#806). 4/4 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "CPacketQuestAreaLeader (vtable dat_140f91fc0, type 0x45) : NetPacketBase, no added fields, 0x0c-byte payload; slots 1..5 are the base's. Block 0x1402203f0..0x140220503, in a run of quest packet classes (CPacketQEvent, CPacketQobj, this one, CPacketQEnd*, CPacketQStart*) that precedes the events NeAreaLeader, NeQEnd and NeQStart; the original source file probably held all of them."
+scope_functions = ["0x1402203f0", "0x140220420", "0x140220430", "0x140220480"]
+class_recovery = "partial"
+recovery_notes = "4/4 listed functions exact; relocations checked one-to-one. Payload field names are guesses."
+behavior = "Quest area leader packet: typed construction over a payload it does not own, null-checked factory and conditional deletion."
+elapsed_hours = 0.04
+iterations = 4
+discoveries = ["Claim #956: time and iterations are shared with NeAreaLeader, not additional."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/CPacketStageBreakNtc"
 band = 2
 reason = "Claim #945: packet pair CPacketStageBreakNtc/Req of NeStageBreak, in its own unit with inline_level = 2 from the start (#806). 9/9 exact with MSVC v141."
@@ -5552,6 +5568,22 @@ elapsed_hours = 0.7
 iterations = 5
 deferred_reason = "Constructor residuals. (a) The float4 fills: retail uses movaps for the vZero load and movups for the store. _mm_storeu_ps from v.v, from _mm_load_ps, or through a local EmVector copy all compile to movups/movups, and an EmVector-typed destination gives movdqa, so the destination type is still unknown. (b) The induction scheduling of the 16 x 0x40 -1 loop: an 8-element inner loop, explicit stores, and 3 scalars plus a 5-element array all produced the same code."
 discoveries = ["Claim #437 matched 2/2 functions (1220/1220 bytes) on attempt 1 with v141: ~HudCockpit (1160) and ??_GHudCockpit (60), with all 87 relocations verified 1-to-1. Updated IFramework::vf03(void* listener) in include/xgcore/Afx/IFramework.h with zero regressions. Elapsed is claim-to-verification wall time, not active labor.", "#567 (repeat claim; #437 measurements unchanged): about 0.15 h, 1 iteration. MSVC keeps the virtual calls on the member subobject indirect, matching retail.", "Claim #636 (class expansion, about 0.7 h, 5 iterations): the out-of-line constructors identified by the unwind-map funclets map exactly onto the existing destructor-derived member list. Small inline memsets show up as xor eax,eax plus qword stores, the same idiom that resolved RoomControl #625."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/NeAreaLeader"
+band = 3
+reason = "Claim #956: class expansion of a generated deleting-destructor-only group (coordinator-assigned Battle Ne* network events). 8/8 exact with MSVC v141; packet in Game/Battle/CPacketQuestAreaLeader."
+scope_reviewed = true
+layout_known = true
+scope_notes = "NeAreaLeader : INetworkBroadcast : INetworkEvent (vtable dat_140f92320, 14 slots) plus Singleton<NeAreaLeader> at +0x40 (dat_140f92398 in the constructor; instance dat_141581a28). Vector of 0x10-byte entries (payload and Send flag) at +0x48. Own slots: ??_G, vf04, vf06 and GetPacketType 0x140220b40 (0x45), which was missing from symbols.txt and was added. Slot 1 is the folded body 0x140203ac0, also inlined in the constructor; slots 9 and 10 are ret_1. Request 0x140220cb0 is called from 0x1408054d3, 0x140805514 and 0x140805a28, RequestAll 0x140220bb0 from 0x1408075b9. 0x140220e60 after the block is called by NeQEnd and other code and is not a member; 0x1401ae670 is _Emplace_reallocate for 16-byte elements."
+scope_functions = ["0x140220990", "0x140220a80", "0x140220ac0", "0x140220b40", "0x140220b50", "0x140220bb0", "0x140220cb0", "0x140220d60"]
+class_recovery = "partial"
+recovery_notes = "8/8 listed functions exact; relocations checked one-to-one. GUESS: area and leader meanings, taken from the class and packet names and the argument order; the 16-entry table at quest battle system +0x468 and its callees sub_14080dba0/sub_140812b00 are not recovered."
+behavior = "Tells the other players which battle slot leads a quest area. Request queues one type 0x45 packet with area, slot and Send flag under the monitor. RequestAll does this for each non-negative slot in the quest battle system's 16-entry table, looking the area up per slot. Every update (vf04) broadcasts the queued packets with Send(packet, 3, flag), stamped with the own session and the next event sequence, and empties the queue. A received packet (vf06) is handed to the quest battle system when there is one."
+elapsed_hours = 0.04
+iterations = 4
+discoveries = ["Claim #956: Request and RequestAll each take the monitor themselves and share an inline helper that fills and pushes the entry. With the lock inside the helper v141 no longer inlines it at both call sites. vf04 needs the same by-reference send helper as NeSystemUseAbility (#951)."]
 
 [[unit]]
 module = "DBXV2"
