@@ -1046,6 +1046,11 @@ complete = true
 functions = ["0x14067fc60", "0x14067fd10", "0x14067fda0", "0x14067ff30", "0x14067ff40", "0x14067ffe0", "0x140680080", "0x1406800d0", "0x140680140", "0x1406801b0", "0x140680220", "0x140680290", "0x140680300", "0x1406803e0", "0x140680530"]
 
 [[unit]]
+name = "Game/Menu/ServerSelectUI"
+complete = true
+functions = ["0x1405ea600", "0x1405ea740", "0x1405ea7e0", "0x1405ea910", "0x1405ea950", "0x1405ea970"]
+
+[[unit]]
 name = "Game/Menu/StaffRoll"
 complete = true
 functions = ["0x1406866e0", "0x140686920", "0x140686b10"]

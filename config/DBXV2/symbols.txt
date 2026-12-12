@@ -27277,12 +27277,12 @@
 0x1405ea080 0xe4 frag_1405ea080 kind=frag
 0x1405ea164 0x10 frag_1405ea164 kind=frag
 0x1405ea180 0x479 sub_1405ea180 kind=func
-0x1405ea600 0x13c XG::Game::Menu::ServerSelectUI::ServerSelectUI_ctor_or_dtor_1 kind=func  # guess
+0x1405ea600 0x13c ??0ServerSelectUI@Menu@Game@XG@@QEAA@V?$vector@UServerSelectItem@Menu@Game@XG@@V?$allocator@UServerSelectItem@Menu@Game@XG@@@std@@@std@@HH@Z kind=func # constructor; #873
 0x1405ea740 0x92 ??_GServerSelectUI@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1405ea7e0 0x12e XG::Game::Menu::ServerSelectUI::vf14 kind=func  # guess
-0x1405ea910 0x3c shared_vfunc_1405EA910 kind=func  # guess
-0x1405ea950 0x1b sub_1405ea950 kind=leaf
-0x1405ea970 0x33 XG::Game::Menu::ServerSelectUI::vf09 kind=func  # guess
+0x1405ea7e0 0x12e ?vf14@ServerSelectUI@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=func # vtable slot 14; #873
+0x1405ea910 0x3c ?vf11@ServerSelectUI@Menu@Game@XG@@UEAAXPEAVEmDrawContext@Eva@4@@Z kind=func # vtable slot 11; #873; ICF with VoteSelectUI slot 11
+0x1405ea950 0x1b ?GetSelected@ServerSelectUI@Menu@Game@XG@@QEBAHXZ kind=leaf # GUESS name; #873
+0x1405ea970 0x33 ?vf09@ServerSelectUI@Menu@Game@XG@@UEAAXM@Z kind=func # vtable slot 9; #873
 0x1405ea9a3 0x5c frag_1405ea9a3 kind=frag
 0x1405ea9ff 0x65 frag_1405ea9ff kind=frag
 0x1405eaa64 0x21 frag_1405eaa64 kind=frag

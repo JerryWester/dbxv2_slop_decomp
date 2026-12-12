@@ -5527,6 +5527,22 @@ discoveries = ["Claim #693: CharacterFileHandle slot calls must be real virtual 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/ServerSelectUI"
+band = 3
+reason = "Issue #873: class expansion of a generated deleting-destructor-only group. RTTI/vtable review found an OggyBaseSe subclass with a constructor, three own virtuals and one small member. All match exactly with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: ServerSelectUI : OggyBaseSe. Vtable dat_1410cd6f8: own entries are [0] ??_G 0x1405ea740, [9] 0x1405ea970, [11] 0x1405ea910 and [14] 0x1405ea7e0. The slot 11 body is folded with VoteSelectUI slot 11 and is listed here because it lies in this class's address run. Slot 13 (0x1404c3ac0) is a folded body of another class and stays unassigned. Members: a vector of two-integer entries +0x1f0, three indices +0x208/+0x20c/+0x210 and an owned CmnDialog +0x218. The constructor takes the vector by value and releases the argument at its end."
+scope_functions = ["0x1405ea600", "0x1405ea740", "0x1405ea7e0", "0x1405ea910", "0x1405ea950", "0x1405ea970"]
+class_recovery = "partial"
+recovery_notes = "6/6 listed functions exact. Relocation and callee targets were checked one-to-one. The folded slot 13 body, the meaning of the two integers of an entry and the original member names are not established."
+behavior = "Server selection list on the title menu. The constructor stores the entries, the current server and the initial cursor (falling back to the current server, then to the first) and requests the movie. Once the movie is ready the update writes the entry count, both numbers of every entry and the cursor into movie slots. A choice event accepts the server at once when none is in use or the same one was chosen; otherwise it opens the confirmation TTL_DLG_20_008, and the update applies or rejects the choice when that dialog ends."
+elapsed_hours = 0.4
+iterations = 8
+discoveries = ["Claim #873: retail calls vector::_Tidy from an inlined destructor; declaring the destructor itself external loses a trailing nop in the constructor.", "After the movie has been set up the same update call goes on to the dialog and base updates; it does not return early.", "The cursor fallback in the constructor is two separate tests, not nested ones."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/StaffRoll"
 band = 3
 reason = "Issue #444: DBXV2 prospective exploration rank 1175 (band 3, effort 14.21, low confidence; independent of OggyBaseSe/#423). Both functions (~StaffRoll 489B, ??_GStaffRoll 60B; 549/549 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."
