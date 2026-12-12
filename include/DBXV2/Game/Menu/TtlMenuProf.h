@@ -13,9 +13,8 @@ public:
     void vf09(float elapsed) override;       // 0x1408cc7a0
 
     void SetFlag(int enabled);               // 0x1408cc560: UI slot 11
-    // 0x1408cc580 (0x213 bytes): fills the profile slots from the player
-    // record, or slots 4/6/7 from the two ids in compact mode. Not yet
-    // recovered; it calls many unidentified record helpers.
+    // 0x1408cc580: fills the full profile, or slots 3/5/7 in compact mode.
+    // Shared record services and the meanings of several values stay opaque.
     void Refresh(int first, int second);
 
 private:

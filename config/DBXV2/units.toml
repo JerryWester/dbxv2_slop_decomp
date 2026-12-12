@@ -1845,8 +1845,8 @@ functions = ["0x1408bba10", "0x1408bbba0", "0x1408bbc00"]
 
 [[unit]]
 name = "Game/Menu/TtlMenuProf"
-complete = true
-functions = ["0x1408cc420", "0x1408cc510", "0x1408cc560", "0x1408cc7a0"]
+complete = false
+functions = ["0x1408cc420", "0x1408cc510", "0x1408cc560", "0x1408cc580", "0x1408cc7a0"]
 
 [[unit]]
 name = "Game/Menu/TtlMenuPopup"
