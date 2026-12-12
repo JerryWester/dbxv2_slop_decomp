@@ -4745,6 +4745,23 @@ blockers = ["Original float-zero clearing boundary evidence absent; current sour
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/QuestStartHostState"
+band = 2
+reason = "Claim #981: highest non-generated untouched exploration/prospective at queue_rank160, band2, effort8.71, low confidence after #979/#980. Earlier entries are generated destructor fragments requiring broader scope review. Fresh Ninja passed; untouched ready=0 at batch selection. Operator prioritizes untouched classes over ready residuals with no new evidence."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x14080a8b0"]
+scope_notes = "Actual nonpolymorphic 0x50-byte value state already declared in NeQStart.h by #963. Three groups of two 64-bit values and count fields begin at8,0x20,0x38; first two include separate flag words. Constructor sets value04=-1 and every other declared field=0, leaving tail padding0x4c..0x4f untouched. Native leaf50bytes has no calls, relocations or pdata entry. No allocation, lifetime or virtual interface to model. Existing packet/copy/receiver contract retained unchanged; the third group is not carried by the packet."
+class_recovery = "partial"
+recovery_notes = "1/1 listed function exact50/50bytes with MSVC v141 on the first compile. This recovers initialization of a real shared value structure; meanings of groups/flags/counts and complete surrounding state APIs remain unrecovered. All5922 prior exact functions and488 compiler objects preserved."
+behavior = "Constructs host quest-start state with value04=-1 and all remaining declared integers/groups/counts/flags zero; tail padding is untouched."
+elapsed_hours = 0.014403819166666667
+iterations = 1
+discoveries = ["#981: ordinary member initializers reproduce all50 native bytes on the first compile. No source/header/caller changes outside the owning TU. Physical reference audit finds no calls/data relocations; native leaf has no unwind metadata. All prior instruction/relocation identities and488 compiler object hashes preserved."]
+deferred_reason = "The constructor is exact; nominal state/member meanings and broader receiver API remain inferred/opaque."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/StageTalkEvent"
 band = 3
 reason = "Issue #388: DBXV2 prospective exploration rank 1 (non-generated; ready=0; band 3, effort 13.10). Both functions (~StageTalkEvent 394B, ??_GStageTalkEvent 60B; 454/454 bytes) match 100% exact across 2 attempts with MSVC v141 (19.16.27054, /Ob1)."
