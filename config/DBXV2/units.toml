@@ -1255,6 +1255,10 @@ name = "Game/Menu/OptionForGallery"
 functions = ["0x140588190", "0x1405883b0", "0x140588400", "0x1405885a0", "0x1405885e0", "0x140588630", "0x140588680", "0x1405886f0", "0x140588760", "0x140588850", "0x140588900"]
 
 [[unit]]
+name = "Game/Menu/OptionForStandAlone"
+functions = ["0x140588a50", "0x140588ca0", "0x140588cf0", "0x140588e90", "0x140589030", "0x1405890a0", "0x140589110", "0x140589200"]
+
+[[unit]]
 name = "Game/Menu/OsqArchiveUI3"
 complete = true
 functions = ["0x1406365c0", "0x140636630", "0x1406366a0", "0x140636730", "0x1406367e0", "0x140636890"]

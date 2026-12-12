@@ -5286,6 +5286,23 @@ deferred_reason = "The constructor and AddItem differ only in the inline expansi
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/OptionForStandAlone"
+band = 3
+reason = "#957: exploration rank 383, band 2; class expansion of the deleting-destructor-only group, sibling of OptionForGallery (#952). 6/8 functions exact; the two partials need the shared inline expansion of basic_string::assign."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Menu::OggyBaseSe subclass. Vtable dat_1410c1cc8: own slots are [0] ??_G 0x140588ca0 and [9] vf09 0x140589200. The run goes from the constructor 0x140588a50 to the PartyDialog constructor 0x140589360. The constructor is called from 0x1405560d0, the members from 0x1405561e0. Layout: nine movie function handles +0x1f0..+0x237 in the order vf09 looks them up, selected index +0x238, vector of wstring +0x240."
+scope_functions = ["0x140588a50", "0x140588ca0", "0x140588cf0", "0x140588e90", "0x140589030", "0x1405890a0", "0x140589110", "0x140589200"]
+class_recovery = "partial"
+recovery_notes = "6/8 listed functions exact, relocations checked. SelectItem is named after the movie function it calls; AddItem, SetTexts, SelectNext and SelectPrev are inferred. The start, wait and end handles are looked up but not used inside this run; folded or inlined wrappers were not searched for."
+behavior = "Single-row spin control with a title: loads OPTION_FOR_STANDALONE and option_text, sets the title, the row name and two texts from message keys, shows the selected text, and steps forward and back with wrap-around."
+elapsed_hours = 0.1
+iterations = 2
+discoveries = ["The source of OptionForGallery carries over unchanged; the title text uses a 0x100 character buffer, the other texts 0x20."]
+deferred_reason = "The constructor and AddItem differ only in the inline expansion of basic_string::assign(ptr, count), the limit documented for OptionForGallery (#952) and MenuTrainingHud::MakeTextKey (#882). Next step: the one recorded there, not another spelling."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/OsqArchiveUI3"
 band = 2
 reason = "Issue #855: class expansion of a generated deleting-destructor-only group. RTTI/vtable review found an OggyBaseSe subclass with three lifetime functions and three members, built like OsqArchiveUI1 (#851). All match exactly with MSVC v141."
