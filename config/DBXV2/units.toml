@@ -99,6 +99,12 @@ name = "Game/Battle/FpfMath"
 functions = ["0x1400c07d0", "0x1400d99d0", "0x1400ee060", "0x1402a0630"]
 
 [[unit]]
+name = "Game/Battle/CPacketAreaLock"
+complete = true
+inline_level = 2  # #848/#918: packet lifetime boundary
+functions = ["0x140203d60", "0x140203d90", "0x140203da0", "0x140203df0"]
+
+[[unit]]
 name = "Game/Battle/CPacketGbbAreaChangeApproval"
 complete = true
 inline_level = 2  # #806/#867: packet lifetime inlines within its own TU
@@ -872,12 +878,8 @@ functions = ["0x1401b3010", "0x1401b3b00", "0x1401b4090", "0x1401b6f80"]
 
 [[unit]]
 name = "Game/Battle/NeAreaLock"
-complete = false
-functions = [
-  "0x140203890", "0x140203980", "0x1402039c0", "0x140203a40",
-  "0x140203a50", "0x140203b40", "0x140203c10", "0x140203d60",
-  "0x140203d90", "0x140203da0", "0x140203df0",
-]
+complete = true
+functions = ["0x140203890", "0x140203980", "0x1402039c0", "0x140203a40", "0x140203a50", "0x140203b40", "0x140203c10"]
 
 [[unit]]
 name = "Game/Battle/NeGbbAreaChangeApproval"
