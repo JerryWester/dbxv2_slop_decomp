@@ -254,7 +254,7 @@ int CPacketUltCombStandbyResultNtc::vf01() {
     if (data->m_result08 > 1) {
         return 0;
     }
-    if (data->m_unknown0b >= 5) {
+    if (data->m_kind0b >= 5) {
         return 0;
     }
     float value = data->m_value0c;

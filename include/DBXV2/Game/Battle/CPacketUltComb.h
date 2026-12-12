@@ -73,17 +73,32 @@ static_assert(sizeof(UltCombJoinNtcData) == 0x0c, "observed payload size");
 
 // Payload of packet type 0x1c, only the head.
 struct UltCombStandbyResultReqData {
+    UltCombStandbyResultReqData() {
+        m_head.m_unknown03 = 0;
+        m_head.m_type00 = 0x1c;
+        m_head.m_unknown01 = 0;
+        m_head.m_session02 = -1;
+        m_head.m_sequence04 = 0;
+    }
+
     NetPacketHead m_head;
 };
 static_assert(sizeof(UltCombStandbyResultReqData) == 0x08, "observed payload size");
 
-// Payload of the standby result notice, 0x10 bytes.
+// Payload of packet type 0x1d, 0x10 bytes.
 struct UltCombStandbyResultNtcData {
+    // Not a constructor: retail's sender has a /GS cookie for this struct.
+    void Reset() {
+        std::memset(this, 0, sizeof(*this));
+        m_head.m_type00 = 0x1d;
+        m_head.m_session02 = -1;
+    }
+
     NetPacketHead m_head;
     unsigned char m_result08;   // 0 or 1
     unsigned char m_unknown09;
     unsigned char m_unknown0a;
-    unsigned char m_unknown0b;  // 0..4
+    unsigned char m_kind0b;     // 0..4
     float m_value0c;            // 0..900
 };
 static_assert(sizeof(UltCombStandbyResultNtcData) == 0x10, "observed payload size");
@@ -168,9 +183,11 @@ public:
     explicit CPacketUltCombStandbyResultReq(const UltCombStandbyResultReqData* data);
     ~CPacketUltCombStandbyResultReq() override;
     static CPacketUltCombStandbyResultReq* Create(const void* data, int size);
+    // ICF 0x14020ef00 (GUESS: name).
+    static const UltCombStandbyResultReqData* GetBody(NetPacketBase* packet);
 };
 
-// CPacketUltCombStandbyResultNtc : NetPacketBase (vtable dat_140f94450).
+// CPacketUltCombStandbyResultNtc : NetPacketBase (vtable dat_140f94450, type 0x1d).
 class CPacketUltCombStandbyResultNtc : public NetPacketBase {
 public:
     CPacketUltCombStandbyResultNtc(const void* data, int size) : NetPacketBase(data, size) {}

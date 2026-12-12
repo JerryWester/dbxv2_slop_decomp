@@ -6286,6 +6286,22 @@ discoveries = ["Claim #971: the type 0x19 payload is filled by a member function
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/NeUltCombStandbyResult"
+band = 3
+reason = "Claim #974: class expansion of a generated deleting-destructor-only group (coordinator-assigned Battle Ne* network events), the last of the ultimate combination events after #965, #967 and #971. 11/11 exact with MSVC v141; packets in Game/Battle/CPacketUltComb."
+scope_reviewed = true
+layout_known = true
+scope_notes = "NeUltCombStandbyResult : INetworkBroadcast : INetworkEvent (vtable dat_140f94840, 14 slots) plus Singleton<NeUltCombStandbyResult> at +0x40 (dat_140f948b8; instance dat_141580e98). 14 requests of 8 bytes at +0x48, one per battle slot, then the waiting announcement at +0xb8..+0xc7. Own slots: ??_G, vf01, vf03..vf06, vf07 0x14022c4c0 (0x1c) and GetPacketType 0x14022c4b0 (0x1d); slots 3, 7 and 8 were missing from symbols.txt and were added. Notify 0x14022c640 is the only non-virtual member; its caller 0x14017b4f0 lies among the controller's functions."
+scope_functions = ["0x14022c280", "0x14022c400", "0x14022c440", "0x14022c4b0", "0x14022c4c0", "0x14022c4d0", "0x14022c530", "0x14022c5a0", "0x14022c5c0", "0x14022c640", "0x14022c660"]
+class_recovery = "partial"
+recovery_notes = "All 11 listed functions are exact; relocations checked one-to-one. The controller at battle system +0x4c80 is declared only. GUESS: field names, Notify and the controller's method names; the meaning of the kind value (0..4) is unknown."
+behavior = "Ends the standby phase of an ultimate combination. Each player sends a type 0x1c message that holds only the packet head; the host keeps the latest one per sender slot when its sequence is newer and passes the slot to the controller (vf05). Notify stores the outcome (a result flag, a kind from 0 to 4 and a float from 0 to 900), and the next update (vf04) broadcasts it as type 0x1d, clears the stored requests but keeps their sequence numbers, so older messages stay rejected. On receipt (vf06) the outcome goes to the controller. vf03 drops one player's message."
+elapsed_hours = 0.07
+iterations = 3
+discoveries = ["Claim #974: in vf05 the controller reference is formed before the request is copied; calling through the global afterwards schedules the copy first. NeUltCombStandby's vf06 needs the opposite order of a payload read and the reference.", "Claim #974: the 8-byte request payload writes each head field separately, like the type 0x18 payload, which gives one 8-byte constant."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/NetworkErrorManager"
 band = 4
 reason = "Issue #691: class expansion of the generated deleting-destructor-only group Game/Battle/NetworkErrorManager (DBXV2 non-generated prospective/extension queues exhausted; coordinator-assigned Job::Helper-derived candidate). RTTI/vtable/caller review found a 0x68-byte Job::Helper + Singleton<NetworkErrorManager> class with eleven adjacent members; 9/11 match exact with MSVC v141. Band 4 for the 0x2ec-byte Check with an inlined std::string copy loop."
