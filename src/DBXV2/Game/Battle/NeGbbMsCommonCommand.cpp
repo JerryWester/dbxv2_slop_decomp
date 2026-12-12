@@ -101,22 +101,6 @@ void NeGbbMsCommonCommand::Request(const GBBMissionCommon* mission, unsigned cha
     }
 }
 
-CPacketGbbMsCmnCmd::CPacketGbbMsCmnCmd(const GbbMsCommonCommandData* data)
-    : NetPacketBase(data, sizeof(GbbMsCommonCommandData)) {
-}
-
-// Out of line: the senders call 0x140217eb0. PARTIAL: the retail deleting
-// destructor 0x140217ec0 inlines it (see CPacketGbbBattleStats).
-CPacketGbbMsCmnCmd::~CPacketGbbMsCmnCmd() {
-}
-
-CPacketGbbMsCmnCmd* CPacketGbbMsCmnCmd::Create(const void* data, int size) {
-    if (data == nullptr) {
-        return nullptr;
-    }
-    return XG_NEW CPacketGbbMsCmnCmd(data, size);
-}
-
 }  // namespace Battle
 }  // namespace Game
 }  // namespace XG

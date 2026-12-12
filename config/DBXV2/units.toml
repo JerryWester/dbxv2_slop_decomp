@@ -135,6 +135,12 @@ inline_level = 2  # #848/#900: packet lifetime boundary
 functions = ["0x140216840", "0x140216870", "0x140216880", "0x1402168d0"]
 
 [[unit]]
+name = "Game/Battle/CPacketGbbMsCmnCmd"
+complete = true
+inline_level = 2  # #848/#901: packet lifetime boundary
+functions = ["0x140217e80", "0x140217eb0", "0x140217ec0", "0x140217f10"]
+
+[[unit]]
 name = "Game/Battle/CharacterFileTable"
 functions = [
   "0x1402db6a0", "0x1402db770", "0x1402db830", "0x1402db870", "0x1402db8c0",
@@ -856,12 +862,8 @@ functions = ["0x140215f00", "0x140215f90", "0x140215fd0", "0x140216040", "0x1402
 
 [[unit]]
 name = "Game/Battle/NeGbbMsCommonCommand"
-complete = false
-functions = [
-  "0x140217a20", "0x140217aa0", "0x140217ae0", "0x140217b50",
-  "0x140217b60", "0x140217be0", "0x140217d50", "0x140217e80",
-  "0x140217eb0", "0x140217ec0", "0x140217f10",
-]
+complete = true
+functions = ["0x140217a20", "0x140217aa0", "0x140217ae0", "0x140217b50", "0x140217b60", "0x140217be0", "0x140217d50"]
 
 [[unit]]
 name = "Game/Battle/NeGbbMsCommonDamage"
