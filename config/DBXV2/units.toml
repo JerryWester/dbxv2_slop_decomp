@@ -189,6 +189,12 @@ inline_level = 2  # #848/#909: packet lifetime boundary
 functions = ["0x140224410", "0x140224440", "0x140224450", "0x1402244a0"]
 
 [[unit]]
+name = "Game/Battle/CPacketTTLEmotion"
+complete = true
+inline_level = 2  # #848/#910: packet lifetime boundary
+functions = ["0x1408981d0", "0x140898200", "0x140898210", "0x140898260"]
+
+[[unit]]
 name = "Game/Battle/CharacterFileTable"
 functions = [
   "0x1402db6a0", "0x1402db770", "0x1402db830", "0x1402db870", "0x1402db8c0",
@@ -1038,12 +1044,8 @@ functions = ["0x140224000", "0x140224110", "0x140224150", "0x1402241d0", "0x1402
 
 [[unit]]
 name = "Game/Battle/NeTTLEmotion"
-complete = false
-functions = [
-  "0x140897db0", "0x140897eb0", "0x140897ef0", "0x140897f70",
-  "0x140897f80", "0x140897ff0", "0x140898070", "0x140898110",
-  "0x1408981d0", "0x140898200", "0x140898210", "0x140898260",
-]
+complete = true
+functions = ["0x140897db0", "0x140897eb0", "0x140897ef0", "0x140897f70", "0x140897f80", "0x140897ff0", "0x140898070", "0x140898110"]
 
 [[unit]]
 name = "Game/Battle/NeTTLHeartBeat"

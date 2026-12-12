@@ -62,22 +62,6 @@ void NeTTLEmotion::vf04(Job::HandlePrefix* job) {
     m_queue48.clear();
 }
 
-CPacketTTLEmotion::CPacketTTLEmotion(const TTLEmotionData* data)
-    : NetPacketBase(data, sizeof(TTLEmotionData)) {
-}
-
-// Out of line: vf04 calls 0x140898200. PARTIAL: the retail deleting
-// destructor 0x140898210 inlines it (see CPacketGbbBattleStats).
-CPacketTTLEmotion::~CPacketTTLEmotion() {
-}
-
-CPacketTTLEmotion* CPacketTTLEmotion::Create(const void* data, int size) {
-    if (data == nullptr) {
-        return nullptr;
-    }
-    return XG_NEW CPacketTTLEmotion(data, size);
-}
-
 }  // namespace Battle
 }  // namespace Game
 }  // namespace XG
