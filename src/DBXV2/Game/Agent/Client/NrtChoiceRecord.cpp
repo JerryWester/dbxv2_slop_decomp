@@ -12,8 +12,8 @@ NrtChoiceRecord::NrtChoiceRecord() {
     m_ida8 = ~std::uint64_t(0);
     m_wordb0 = 0;
     m_wordb8 = 0;
-    m_wordc0 = 0;
-    m_flag11 = 0;
+    m_wordc0.m_whole = 0;
+    m_data11[0] = 0;
     m_unknown00[0] = 0;
     m_payloadc8.Initialize();
     m_status124 = 99;
@@ -36,6 +36,25 @@ NrtChoiceRecord& NrtChoiceRecord::Assign(const NrtChoiceRecord& other) {
         AssignPrefix(other);
         m_payloadc8.Assign(other.m_payloadc8);
         m_status124 = other.m_status124;
+    }
+    return *this;
+}
+namespace {
+inline void assignCheckedKey(NrtSeeded64& destination, const NrtSeeded64& source) {
+    if (&destination != &source) destination.Set(source.Get());
+}
+}
+NrtChoiceRecord& NrtChoiceRecord::AssignPrefix(const NrtChoiceRecord& other) {
+    if (this != &other) {
+        m_ida8 = other.m_ida8;
+        m_wordb0 = other.m_wordb0;
+        m_wordb8 = other.m_wordb8;
+        assignCheckedKey(m_key98, other.m_key98);
+        m_wordc0.m_words.m_first = other.m_wordc0.m_words.m_first;
+        m_wordc0.m_words.m_second = other.m_wordc0.m_words.m_second;
+        std::memcpy(m_unknown00, other.m_unknown00, sizeof(m_unknown00));
+        std::memcpy(m_data11, other.m_data11, sizeof(m_data11));
+        m_flag93 = other.m_flag93;
     }
     return *this;
 }

@@ -32916,7 +32916,7 @@
 0x140721a20 0x43 sub_140721a20 kind=func
 0x140721a70 0x68 sub_140721a70 kind=func
 0x140721ae0 0x74 sub_140721ae0 kind=func
-0x140721b60 0xf9 sub_140721b60 kind=func
+0x140721b60 0xf9 ?AssignPrefix@NrtChoiceRecord@Client@Agent@Game@XG@@QEAAAEAU12345@AEBU12345@@Z kind=func # #1007 reviewed prefix copy
 0x140721c60 0x17 sub_140721c60 kind=leaf
 0x140721c80 0x43 sub_140721c80 kind=leaf
 0x140721cd0 0x2e sub_140721cd0 kind=func

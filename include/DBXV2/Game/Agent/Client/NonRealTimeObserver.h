@@ -66,23 +66,27 @@ struct NrtChoicePayload {
     // +0x56..0x57 are padding, untouched by construction and assignment.
     std::uint32_t m_word58;
 };
+// Construction clears the whole word; the prefix copy transfers its halves.
+union NrtChoiceWordsC0 {
+    std::uint64_t m_whole;
+    struct { std::uint32_t m_first, m_second; } m_words;
+};
 struct NrtChoiceRecord {
     NrtChoiceRecord();  // 0x14071a9a0; initializes only the observed fields
     NrtChoiceRecord& Assign(const NrtChoiceRecord& other);  // 0x14071fd40
     int IsUnavailableA() const;  // 0x140725eb0: unsigned status range10..14
     int IsUnavailableB() const;  // 0x140725cd0: status99
-    // Opaque delegated copy at0x140721b60; its body/complete footprint stay external.
-    void AssignPrefix(const NrtChoiceRecord& other);
+    // Copies the prefix, re-encoding its checked key for the destination.
+    NrtChoiceRecord& AssignPrefix(const NrtChoiceRecord& other);
     unsigned char m_unknown00[0x11];
-    unsigned char m_flag11;
-    unsigned char m_unknown12[0x81];
+    unsigned char m_data11[0x82];
     unsigned char m_flag93;
     unsigned char m_unknown94[4];
     NrtSeeded64 m_key98;
     std::uint64_t m_ida8;
     std::uint64_t m_wordb0;
     std::uint64_t m_wordb8;
-    std::uint64_t m_wordc0;
+    NrtChoiceWordsC0 m_wordc0;
     NrtChoicePayload m_payloadc8;
     int m_status124;
 };
@@ -98,6 +102,9 @@ static_assert(sizeof(NrtChoiceRecord) == 0x128, "observed choice stride");
 static_assert(sizeof(NrtChoicePayload) == 0x5c, "observed payload extent");
 static_assert(offsetof(NrtChoicePayload, m_word58) == 0x58, "payload padding");
 static_assert(offsetof(NrtChoiceRecord, m_key98) == 0x98, "checked record key");
+static_assert(offsetof(NrtChoiceRecord, m_data11) == 0x11, "fixed byte block");
+static_assert(offsetof(NrtChoiceRecord, m_wordc0) == 0xc0, "mixed-width word");
+static_assert(sizeof(NrtChoiceWordsC0) == 8, "whole-word initialization");
 static_assert(offsetof(NrtChoiceRecord, m_payloadc8) == 0xc8, "record payload");
 static_assert(offsetof(NrtChoiceRecord, m_status124) == 0x124, "record status");
 static_assert(offsetof(NrtRowE0, m_key90) == 0x90, "checked row key");
