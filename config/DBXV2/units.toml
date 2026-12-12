@@ -809,6 +809,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/NeGbbMsObjectBreakSync"
+complete = false
+functions = [
+  "0x140218d40", "0x140218dd0", "0x140218e10", "0x140218e90",
+  "0x140218ea0", "0x140218f20", "0x140219080", "0x140219140",
+  "0x140219170", "0x140219180", "0x1402191d0",
+]
+
+[[unit]]
 name = "Game/Battle/NeGbbSelectableSkillChange"
 complete = false
 functions = [

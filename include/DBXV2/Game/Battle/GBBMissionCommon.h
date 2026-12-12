@@ -6,6 +6,7 @@ namespace Game {
 namespace Battle {
 
 struct GbbMsCommandArgs;
+struct GbbMsObjectBreakSyncData;
 
 // Declaration view of the Gbb mission base class (RTTI GBBMissionCommon,
 // derived by GBBMissionObjectBreak and GBBMissionPointRally), as seen by the
@@ -41,6 +42,7 @@ public:
 // GUESS: names. Mission table (an unordered_map keyed by one byte).
 struct GbbMissionTable {
     GBBMissionCommon* Find(unsigned char id);  // sub_1401a4fd0
+    int ApplySync(const GbbMsObjectBreakSyncData* data);  // sub_1401a4580
 };
 
 // GUESS: names. Battle system (dat_1415681c0).
@@ -53,8 +55,6 @@ struct GbbMissionBattleSystem {
 // The eight bytes after the head in the NeGbbMs* payloads: which mission object
 // the packet is for, plus the command byte of NeGbbMsCommonCommand.
 struct GbbMissionKey {
-    GbbMissionKey() {}
-
     void Reset() {
         m_unknown00 = 0;
         m_mission01 = 0;
