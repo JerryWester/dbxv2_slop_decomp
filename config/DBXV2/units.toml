@@ -99,6 +99,7 @@ complete = false
 [[unit]]
 name = "Game/Common/TextureResource"
 functions = [
+  "0x14025e8c0",
   "0x1402cf790", "0x1402cf7f0", "0x1402cf9c0", "0x1402cfbc0", "0x1402cfcd0",
   "0x1402cfd00", "0x1402cfd80", "0x1402cfda0", "0x1402cfdd0", "0x1402cfeb0",
   "0x1402d0070", "0x1402d01e0", "0x1402d02a0",
