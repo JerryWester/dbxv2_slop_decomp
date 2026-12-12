@@ -1205,6 +1205,16 @@ complete = true
 functions = ["0x140224000", "0x140224110", "0x140224150", "0x1402241d0", "0x1402241e0", "0x140224240", "0x1402242c0"]
 
 [[unit]]
+name = "Game/Battle/NeSystemTag"
+complete = true
+functions = [
+  "0x140228fd0", "0x140229210", "0x140229350", "0x140229390",
+  "0x140229430", "0x140229440", "0x140229450", "0x140229560",
+  "0x1402295f0", "0x140229690", "0x140229820", "0x140229880",
+  "0x1402298d0", "0x140229ae0",
+]
+
+[[unit]]
 name = "Game/Battle/NeSystemUlt"
 complete = true
 functions = [

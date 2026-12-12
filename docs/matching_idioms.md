@@ -178,6 +178,26 @@ false `noexcept`, or replacement STL internals.
   m._12 = m._14 = ... = 0.0f;`) give scalar/qword immediate stores. An aggregate
   initializer loads `__xmm@` constants instead (`GE/DrawUtil` MakeSphereRotation).
 
+## Battle packet payloads (`DBXV2`)
+
+Seen in `NeSystemUlt` (#975) and `NeSystemTag` (#976); payloads are 12 bytes.
+
+- **Head stores before the clearing `memset`:** a payload constructor can write
+  head fields, clear the whole payload and then write the type and session. The
+  early stores are dead but leave traces in array constructors: a byte store at
+  `+3` in the first element, an eight-byte zero store at `+4`, or a loop that is
+  unrolled in part (for example 2 x 16) because its body was larger.
+- **Array of a wrapper struct:** `struct Entry { Payload data; }; Entry a[14];`
+  keeps the eight-byte store at `+4` from the second element on. An array of bare
+  payloads has only an eight-byte and a four-byte store per element.
+- **`/GS` cookie with a constructor:** writing the tail of the payload out as a
+  byte array (`unsigned char m_unknown09[3];`) gives a local payload the cookie.
+  Try this before replacing the constructor with a member function.
+- **Two rows of seven:** a loop over the 14 battle slots that runs twice over
+  seven unrolled elements is a nested loop over a `[2][7]` array.
+- **Loads hoisted above a branch:** an inline helper that takes the value by const
+  reference (`Wrap(const unsigned int& index)`) keeps the load in each branch.
+
 ## Sprite animation value storage (`xgcore` / `DBXV2`)
 
 `EMS_VALUE` is an inferred name for the 32-byte translation/motion key and

@@ -43,16 +43,39 @@ struct SystemUltNtcData {
 };
 static_assert(sizeof(SystemUltNtcData) == 0x0c, "observed payload size");
 
-// Payload of the tag answer. Its full size is not known here.
+// Payload of packet type 0x0b, 0x0c bytes.
 struct SystemReplyTagReqData {
+    SystemReplyTagReqData() {
+        m_head.m_unknown03 = 0;
+        m_head.m_sequence04 = 0;
+        std::memset(this, 0, sizeof(*this));
+        m_head.m_type00 = 0x0b;
+        m_head.m_session02 = -1;
+    }
+
     NetPacketHead m_head;
     unsigned char m_reply08;  // 0 or 1
+    unsigned char m_unknown09[3];
 };
+static_assert(sizeof(SystemReplyTagReqData) == 0x0c, "observed payload size");
 
-// Payload of the tag notice, 0x0c bytes.
+// Payload of packet type 0x0c, 0x0c bytes.
 struct SystemTagNtcData {
+    SystemTagNtcData() {
+        m_head.m_type00 = 0;
+        m_head.m_unknown01 = 0;
+        m_head.m_session02 = -1;
+        m_head.m_sequence04 = 0;
+        m_head.m_unknown03 = 0;
+        std::memset(this, 0, sizeof(*this));
+        m_head.m_type00 = 0x0c;
+        m_head.m_session02 = -1;
+    }
+
     NetPacketHead m_head;
     unsigned char m_players08;  // bits below 0x40
+    // Written out: an array gives retail's /GS cookie in the sender.
+    unsigned char m_unknown09[3];
 };
 static_assert(sizeof(SystemTagNtcData) == 0x0c, "observed payload size");
 
@@ -78,16 +101,18 @@ public:
     static CPacketSystemUltNtc* Create(const void* data, int size);
 };
 
-// CPacketSystemReplyTagReq : NetPacketBase (vtable dat_140f93d88).
+// CPacketSystemReplyTagReq : NetPacketBase (vtable dat_140f93d88, type 0x0b).
 class CPacketSystemReplyTagReq : public NetPacketBase {
 public:
     CPacketSystemReplyTagReq(const void* data, int size) : NetPacketBase(data, size) {}
     ~CPacketSystemReplyTagReq() override;
     int vf01() override;  // 0x140228de0
     static CPacketSystemReplyTagReq* Create(const void* data, int size);
+    // ICF 0x14020ef00 (GUESS: name).
+    static const SystemReplyTagReqData* GetBody(NetPacketBase* packet);
 };
 
-// CPacketSystemTagNtc : NetPacketBase (vtable dat_140f93dc0).
+// CPacketSystemTagNtc : NetPacketBase (vtable dat_140f93dc0, type 0x0c).
 class CPacketSystemTagNtc : public NetPacketBase {
 public:
     CPacketSystemTagNtc(const void* data, int size) : NetPacketBase(data, size) {}
