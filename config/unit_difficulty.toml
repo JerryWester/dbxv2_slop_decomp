@@ -4727,6 +4727,24 @@ elapsed_hours = 0.022465398333333334
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/QuestEndHostState"
+band = 2
+reason = "Claim #980: highest untouched exploration/prospective rank1 after #979, initial band2/8.63/low. Fresh Ninja passed; untouched ready=0. Operator prioritizes untouched classes over already investigated ready residuals. Real shared state declaration and packet consumers from #959 define the TU boundary."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x14080a880"]
+scope_notes = "Nonpolymorphic 0x40-byte state declared in NeQEnd.h: float time at0, four signed player bytes at4, six four-word half-value arrays at8..0x37 and four final words at0x38. Native constructor clears time and every array, sets all four player slots to-1. No padding, ownership, virtual interface, calls or data references. Existing packet copies and receiver semantics documented by #959 are reused; no headers or caller bodies changed."
+class_recovery = "partial"
+recovery_notes = "0/1 exact (0/43bytes); justified constructor source47bytes differs only in float-zero store: compiler writes immediate0, native writes the already-zero EAX. Every other instruction byte is identical after accounting for that four-byte length difference. All5922 prior exact functions and487 compiler objects preserved. Layout/init contract recovered; field meanings and original float clearing boundary remain incomplete."
+behavior = "Initializes host quest-end time and all encoded values to zero; all four player slots default to-1."
+elapsed_hours = 0.032089461944444446
+iterations = 3
+discoveries = ["#980 attempt1: ordinary float0/member-array initialization produces47bytes versus43; all instructions except the first time-field store match. Attempt2: whole-object memset followed by player initialization produces44bytes and changes write order; discarded. Attempt3: value-initialized float produces the same47bytes as attempt1, confirming that equivalent initializer syntax does not change lowering. Retained clean member value initialization; no artificial type punning, register constraints, false types or visibility changes.", "Independent audit checks the complete native/source byte streams around the sole mov[rcx],eax versus mov[rcx],immediate0 difference, zero relocation counts and absence of native unwind metadata. Saved global bytes/relocations and487 object hashes preserved."]
+deferred_reason = "Native43/source47: time-field zero store uses EAX versus compiler immediate0. Need independent evidence of original float-clearing/helper boundary before revisiting; do not repeat equivalent initializer syntax."
+blockers = ["Original float-zero clearing boundary evidence absent; current source expresses correct field initialization but is not byte-exact."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/StageTalkEvent"
 band = 3
 reason = "Issue #388: DBXV2 prospective exploration rank 1 (non-generated; ready=0; band 3, effort 13.10). Both functions (~StageTalkEvent 394B, ??_GStageTalkEvent 60B; 454/454 bytes) match 100% exact across 2 attempts with MSVC v141 (19.16.27054, /Ob1)."
