@@ -88,6 +88,11 @@ false `noexcept`, or replacement STL internals.
   with out-references (`EmSinCos(s, c, angle)`). Two local `sinf`/`cosf` results
   give the same size but another operand order in the rotated sums (seen in
   `EmSpritePolygon::Rotate` and `EmSpriteAccum::ApplyTrans`).
+- **Loads moved across stores when copying into a local struct (v141):**
+  Declare the local inside nested positive checks (`if (received) { data = ...;
+  if (data != nullptr) { State state; ... } }`). With early returns, or with the
+  copy in an inline helper, v141 keeps the loads and stores in source order
+  (seen in `NeQEnd::vf06` and `NeQStart::vf06`).
 
 - **Element access in unrolled vertex loops (xgcore):** `vertices[i].x = ...` and a
   reference (`auto& v = vertices[i]; v.x = ...`) schedule the stores differently

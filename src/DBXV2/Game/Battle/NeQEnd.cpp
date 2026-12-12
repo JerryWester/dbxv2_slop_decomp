@@ -19,61 +19,57 @@ int NeQEnd::GetPacketType() {
     return 0x41;
 }
 
-// Hands a received state to the quest battle system. The payload never overlaps
-// the local state: retail's load/store order is only possible when the compiler
-// knows that (__restrict).
+// Hands a received state to the quest battle system.
 int NeQEnd::vf06(NetPacketBase* packet) {
     switch (packet->GetSubType()) {
-    case 0x42: {
-        if (!SetReceivedSequence(static_cast<const NetPacketHead*>(packet->m_data08)->m_sequence04)) {
-            return 0;
+    case 0x42:
+        if (SetReceivedSequence(static_cast<const NetPacketHead*>(packet->m_data08)->m_sequence04)) {
+            const QEndClientData* data =
+                static_cast<const QEndClientData*>(packet->GetData());
+            if (data != nullptr) {
+                QuestEndClientState state;
+                state.m_player00 = data->m_player08;
+                state.m_half02 = data->m_half0a;
+                state.m_half04 = data->m_half0c;
+                state.m_half06 = data->m_half0e;
+                state.m_half08 = data->m_half10;
+                state.m_half0a = data->m_half12;
+                state.m_half0c = data->m_half14;
+                state.m_count10 = data->m_count18;
+                state.m_count14 = data->m_count1c;
+                state.m_value18 = data->m_value16;
+                if (g_1415681b8 != nullptr) {
+                    g_1415681b8->SetClientState(
+                        &state, static_cast<const NetPacketHead*>(packet->m_data08)->m_session02);
+                }
+                return 1;
+            }
         }
-        const QEndClientData* __restrict data = static_cast<const QEndClientData*>(packet->GetData());
-        if (data == nullptr) {
-            return 0;
+        break;
+    case 0x43:
+        if (SetReceivedSequence(static_cast<const NetPacketHead*>(packet->m_data08)->m_sequence04)) {
+            const QEndHostData* data =
+                static_cast<const QEndHostData*>(packet->GetData());
+            if (data != nullptr) {
+                QuestEndHostState state;
+                state.m_time00 = data->m_time08;
+                for (int i = 0; i < QuestEndHostState::kPlayerCount; ++i) {
+                    state.m_players04[i] = data->m_players0c[i];
+                    state.m_half08[i] = data->m_half10[i];
+                    state.m_half10[i] = data->m_half18[i];
+                    state.m_half18[i] = data->m_half20[i];
+                    state.m_half20[i] = data->m_half28[i];
+                    state.m_half28[i] = data->m_half30[i];
+                    state.m_half30[i] = data->m_half38[i];
+                    state.m_value38[i] = data->m_value40[i];
+                }
+                if (g_1415681b8 != nullptr) {
+                    g_1415681b8->SetHostState(&state);
+                }
+                return 1;
+            }
         }
-        QuestEndClientState state;
-        state.m_player00 = data->m_player08;
-        state.m_half02 = data->m_half0a;
-        state.m_half04 = data->m_half0c;
-        state.m_half06 = data->m_half0e;
-        state.m_half08 = data->m_half10;
-        state.m_half0a = data->m_half12;
-        state.m_half0c = data->m_half14;
-        state.m_count10 = data->m_count18;
-        state.m_count14 = data->m_count1c;
-        state.m_value18 = data->m_value16;
-        if (g_1415681b8 != nullptr) {
-            g_1415681b8->SetClientState(
-                &state, static_cast<const NetPacketHead*>(packet->m_data08)->m_session02);
-        }
-        return 1;
-    }
-    case 0x43: {
-        if (!SetReceivedSequence(static_cast<const NetPacketHead*>(packet->m_data08)->m_sequence04)) {
-            return 0;
-        }
-        const QEndHostData* __restrict data = static_cast<const QEndHostData*>(packet->GetData());
-        if (data == nullptr) {
-            return 0;
-        }
-        QuestEndHostState state;
-        state.m_time00 = data->m_time08;
-        for (int i = 0; i < QuestEndHostState::kPlayerCount; ++i) {
-            state.m_players04[i] = data->m_players0c[i];
-            state.m_half08[i] = data->m_half10[i];
-            state.m_half10[i] = data->m_half18[i];
-            state.m_half18[i] = data->m_half20[i];
-            state.m_half20[i] = data->m_half28[i];
-            state.m_half28[i] = data->m_half30[i];
-            state.m_half30[i] = data->m_half38[i];
-            state.m_value38[i] = data->m_value40[i];
-        }
-        if (g_1415681b8 != nullptr) {
-            g_1415681b8->SetHostState(&state);
-        }
-        return 1;
-    }
+        break;
     }
     return 0;
 }
