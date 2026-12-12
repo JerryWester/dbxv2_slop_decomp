@@ -6334,6 +6334,22 @@ discoveries = ["Claim #954: matched on the first compile with the send helpers f
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/NeSystemUserTrace"
+band = 3
+reason = "Claim #992: class expansion of a generated deleting-destructor-only group (coordinator-assigned Battle Ne* network events), after its siblings #974..#976. 13/13 exact with MSVC v141. The event's only send inlines the packet destructor, so it is defined in the class and no separate packet unit is needed."
+scope_reviewed = true
+layout_known = true
+scope_notes = "NeSystemUserTrace : INetworkBroadcast : INetworkEvent (vtable dat_140f939f0, 14 slots) plus Singleton<NeSystemUserTrace> at +0x40 (dat_140f93a68; instance dat_1415819c0). std::map<signed char, 16-byte value> at +0x48, two ints at +0x58. Own slots: ??_G, vf01, vf06 and GetPacketType 0x140227c70 (0x6a); slot 4 is the empty ICF body. Packet vtable dat_140f939a8. GetPacketType and the packet destructor 0x140227a60 were missing from symbols.txt and were added. 0x140227a90 is the map's operator[], listed because only this class uses it. Between them 0x140227a70, the save reference's destructor, belongs to Game/Menu/LobbyMenu; this unit has its own equivalent. The other map members in 0x140227330..0x1402279ad are STL internals and not listed."
+scope_functions = ["0x1402279b0", "0x140227a60", "0x140227a90", "0x140227b40", "0x140227b80", "0x140227bd0", "0x140227c70", "0x140227c80", "0x140227cc0", "0x140227dd0", "0x140227e00", "0x140228050", "0x140228080"]
+class_recovery = "partial"
+recovery_notes = "All 13 listed functions are exact; relocations checked one-to-one. The two save values (save data +0x6530 and the result of sub_1407307c0 on +0x72c0) are not identified. Callers: sub_140391490 calls GetFirst five times, BattleNormal::vf26 calls Update. GUESS: field and function names and GetSecond, which has no copy in the image."
+behavior = "Lets the players of a session exchange two 64-bit values of their save data. The first Update takes the save reference, sends both values once as type 0x6a with Send(packet, 3, 1), stamped with the own session slot and the next event sequence. Later calls count the other active sessions (slots 0..5) and the ones whose values have arrived; when all are there the object is marked complete. A received packet (vf06) is stored per sender slot if that session is active, and later packets of the same slot do not replace it. GetFirst returns a slot's first value, or all ones for a slot that is negative or not below the number of stored entries."
+elapsed_hours = 0.2
+iterations = 6
+discoveries = ["Claim #992: GetFirst calls the map's operator[] only when the unit uses it twice; with a single use v141 inlines it. A second getter for the other stored value, which the linker would have dropped, explains that.", "Claim #992: the type test in vf06 is GetType() == 0x6a before the sequence is accepted, and the payload pointer is used without a null check: a rejected sequence would read address 2. This is retail behavior, reproduced by the Accept helper."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/NeTTLEmotion"
 band = 2
 reason = "#910: ready queue rank 3, band 2, effort 2.95, high confidence. Actual packet TU split with packet-only /Ob2 applies #848/#867/#895/#897/#898 evidence. Event 8/8 exact (956 bytes), packet 4/4 exact (255 bytes); only the 70-byte packet deleting wrapper adds a match."

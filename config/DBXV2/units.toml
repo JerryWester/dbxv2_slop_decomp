@@ -1241,6 +1241,16 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/NeSystemUserTrace"
+complete = true
+functions = [
+  "0x1402279b0", "0x140227a60", "0x140227a90", "0x140227b40",
+  "0x140227b80", "0x140227bd0", "0x140227c70", "0x140227c80",
+  "0x140227cc0", "0x140227dd0", "0x140227e00", "0x140228050",
+  "0x140228080",
+]
+
+[[unit]]
 name = "Game/Battle/NeTTLEmotion"
 complete = true
 functions = ["0x140897db0", "0x140897eb0", "0x140897ef0", "0x140897f70", "0x140897f80", "0x140897ff0", "0x140898070", "0x140898110"]
