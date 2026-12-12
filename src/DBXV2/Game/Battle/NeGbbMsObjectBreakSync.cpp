@@ -82,22 +82,6 @@ void NeGbbMsObjectBreakSync::vf04(Job::HandlePrefix* job) {
     }
 }
 
-CPacketGbbMsObjectBreakSync::CPacketGbbMsObjectBreakSync(const GbbMsObjectBreakSyncData* data)
-    : NetPacketBase(data, sizeof(GbbMsObjectBreakSyncData)) {
-}
-
-// Out of line: vf04 calls 0x140219170. PARTIAL: the retail deleting
-// destructor 0x140219180 inlines it (see CPacketGbbBattleStats).
-CPacketGbbMsObjectBreakSync::~CPacketGbbMsObjectBreakSync() {
-}
-
-CPacketGbbMsObjectBreakSync* CPacketGbbMsObjectBreakSync::Create(const void* data, int size) {
-    if (data == nullptr) {
-        return nullptr;
-    }
-    return XG_NEW CPacketGbbMsObjectBreakSync(data, size);
-}
-
 }  // namespace Battle
 }  // namespace Game
 }  // namespace XG

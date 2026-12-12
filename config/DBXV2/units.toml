@@ -153,6 +153,12 @@ inline_level = 2  # #848/#903: packet lifetime boundary
 functions = ["0x140218c20", "0x140218c50", "0x140218c60", "0x140218cb0"]
 
 [[unit]]
+name = "Game/Battle/CPacketGbbMsObjectBreakSync"
+complete = true
+inline_level = 2  # #848/#904: packet lifetime boundary
+functions = ["0x140219140", "0x140219170", "0x140219180", "0x1402191d0"]
+
+[[unit]]
 name = "Game/Battle/CharacterFileTable"
 functions = [
   "0x1402db6a0", "0x1402db770", "0x1402db830", "0x1402db870", "0x1402db8c0",
@@ -889,12 +895,8 @@ functions = ["0x140218940", "0x1402189c0", "0x140218a00", "0x140218a70", "0x1402
 
 [[unit]]
 name = "Game/Battle/NeGbbMsObjectBreakSync"
-complete = false
-functions = [
-  "0x140218d40", "0x140218dd0", "0x140218e10", "0x140218e90",
-  "0x140218ea0", "0x140218f20", "0x140219080", "0x140219140",
-  "0x140219170", "0x140219180", "0x1402191d0",
-]
+complete = true
+functions = ["0x140218d40", "0x140218dd0", "0x140218e10", "0x140218e90", "0x140218ea0", "0x140218f20", "0x140219080"]
 
 [[unit]]
 name = "Game/Battle/NeGbbMsPointRallySync"
