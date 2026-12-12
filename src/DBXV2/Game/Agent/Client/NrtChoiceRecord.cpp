@@ -6,6 +6,14 @@ namespace XG { namespace Game { namespace Agent { namespace Client {
 // neither argument is read and no original class ownership is asserted.
 int sub_14001fa10(NrtChoicePrefix*, std::uintptr_t) { return 1; }
 
+// Owner layout is a bounded caller contract, not a recovered owning class.
+// Preserve the delegated check even when the caller ignores its return value.
+std::uintptr_t sub_14072fd40(void* owner) {
+    NonRealTimeObserver* observer;
+    std::memcpy(&observer, static_cast<const char*>(owner) + 0x72b8, sizeof(observer));
+    return observer->ReadContextValue();
+}
+
 NrtSlotRecord::NrtSlotRecord() {
     m_flag93 = 0;
     m_key98.Set(0);

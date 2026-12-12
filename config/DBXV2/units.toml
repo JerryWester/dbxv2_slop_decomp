@@ -1041,7 +1041,7 @@ functions = ["0x14071aa10", "0x14071fde0", "0x140727f60"]
 
 [[unit]]
 name = "Game/Agent/Client/NrtChoiceRecord"
-functions = ["0x14071a9a0", "0x14071fd40", "0x140725cd0", "0x140725eb0", "0x140721b60", "0x14071e920", "0x140727dc0", "0x14071e830", "0x1406fc430", "0x14001fa10"]
+functions = ["0x14071a9a0", "0x14071fd40", "0x140725cd0", "0x140725eb0", "0x140721b60", "0x14071e920", "0x140727dc0", "0x14071e830", "0x1406fc430", "0x14001fa10", "0x14072fd40"]
 complete = false
 
 [[unit]]

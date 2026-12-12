@@ -33374,7 +33374,7 @@
 0x14072fbd0 0x8 sub_14072fbd0 kind=leaf
 0x14072fbe0 0x1b sub_14072fbe0 kind=leaf
 0x14072fc00 0x140 sub_14072fc00 kind=func
-0x14072fd40 0xc sub_14072fd40 kind=leaf
+0x14072fd40 0xc ?sub_14072fd40@Client@Agent@Game@XG@@YA_KPEAX@Z kind=leaf # #1019 caller-ABI forwarder
 0x14072fd50 0x3c sub_14072fd50 kind=func
 0x14072fd90 0x73 sub_14072fd90 kind=func
 0x14072fe10 0x52 sub_14072fe10 kind=func
