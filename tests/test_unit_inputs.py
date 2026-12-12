@@ -158,7 +158,7 @@ with Path('compiles.log').open('a') as log:log.write(source.stem+'\\n')
         return path
 
     def save_manifest(self):
-        self.manifest.write_text(''.join('[[unit]]\nname='+json.dumps(u['name'])+'\nfunctions='+json.dumps(u['functions'])+'\ncomplete='+str(u.get('complete', False)).lower()+'\n' for u in self.specs))
+        self.manifest.write_text(''.join('[[unit]]\nname='+json.dumps(u['name'])+'\nfunctions='+json.dumps(u['functions'])+'\ncomplete='+str(u.get('complete', False)).lower()+('\ninline_level='+json.dumps(u['inline_level']) if 'inline_level' in u else '')+'\n' for u in self.specs))
 
     def run_command(self, *command):
         result = subprocess.run(command, cwd=self.root, text=True, capture_output=True)
@@ -203,6 +203,46 @@ with Path('compiles.log').open('a') as log:log.write(source.stem+'\\n')
         self.write("config/xgcore/symbols.txt", "0x1000 0x1 renamed\n0x1010 0x1 second\n0x1020 0x1 third\n")
         self.run_command("ninja", "-j1")
         self.assertEqual(len(self.log("extractions.log")), 7)
+
+    def test_inline_override_rebuilds_only_selected_source_without_reextraction(self):
+        self.write("src/xgcore/first.cpp", "// first source\n")
+        self.write("src/xgcore/second.cpp", "// second source\n")
+        self.configure(compiler=True)
+        self.run_command("ninja", "-j1")
+        first = "build/xgcore/base/first.obj"
+        second = "build/xgcore/base/second.obj"
+        target = "build/xgcore/target/first.obj"
+        default = self.run_command("ninja", "-t", "commands", first)
+        other = self.run_command("ninja", "-t", "commands", second)
+        extraction = self.run_command("ninja", "-t", "commands", target)
+        original_key = inputs.unit_key(self.specs[0])
+        for level in (0, 1, 2):
+            with self.subTest(level=level):
+                self.specs[0]["inline_level"] = level
+                self.save_manifest()
+                self.run_command("ninja", "-j1")
+                command = self.run_command("ninja", "-t", "commands", first)
+                self.assertEqual([x for x in command.split() if x.startswith("/Ob")], [f"/Ob{level}"])
+                self.assertEqual(self.run_command("ninja", "-t", "commands", second), other)
+                self.assertEqual(self.run_command("ninja", "-t", "commands", target), extraction)
+                self.assertEqual(inputs.unit_key(self.specs[0]), original_key)
+                self.assertEqual(self.log("extractions.log"), ["first", "second"])
+        self.assertEqual(self.log("compiles.log"), ["first", "second", "first", "first", "first"])
+        del self.specs[0]["inline_level"]
+        self.save_manifest()
+        self.run_command("ninja", "-j1")
+        self.assertEqual(self.run_command("ninja", "-t", "commands", first), default)
+        self.assertEqual(self.log("extractions.log"), ["first", "second"])
+
+    def test_invalid_inline_level_is_rejected_without_a_compiler(self):
+        for value in (-1, 3, True, "2", 1.0):
+            with self.subTest(value=value):
+                self.specs[0]["inline_level"] = value
+                self.save_manifest()
+                result = subprocess.run([sys.executable, "configure.py"], cwd=self.root,
+                                        text=True, capture_output=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("unit first: inline_level must be an integer 0, 1 or 2", result.stderr)
 
     def test_shared_header_rebuilds_only_its_consumers(self):
         self.write("src/xgcore/first.cpp", '#include "Shared.h"\n')

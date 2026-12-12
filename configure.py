@@ -59,6 +59,16 @@ MODULES = {
 }
 
 
+def unit_cflags(flags, unit):
+    """Override inlining only; extraction membership and module defaults stay intact."""
+    if "inline_level" not in unit:
+        return flags
+    level = unit["inline_level"]
+    if type(level) is not int or level not in (0, 1, 2):
+        raise ValueError(f"unit {unit['name']}: inline_level must be an integer 0, 1 or 2")
+    return " ".join(flag for flag in flags.split(" ") if flag not in ("/Ob0", "/Ob1", "/Ob2")) + f" /Ob{level}"
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--cl", default=os.environ.get("XV2_CL", ""), help="MSVC v140 cl (19.00.24247)")
@@ -101,6 +111,7 @@ def main():
         units = tomllib.load(open(os.path.join(ROOT, upath), "rb")).get("unit", [])
         for u in units:
             name = u["name"]
+            flags = unit_cflags(cflags, u)
             target = f"build/{mod}/target/{name}.obj"
             n += [f"build {target} {target}.inputs.json: extract {image} {symbols} | tools/xv2split.py tools/coff.py tools/unit_inputs.py",
                   f"  image = {image}", f"  symbols = {symbols}", f"  units = {upath}",
@@ -110,7 +121,7 @@ def main():
             base = f"build/{mod}/base/{name}.obj"
             compile_source = bool(cl) and have_src
             if compile_source:
-                n += [f"build {base}: cc_{compiler} {src}", f"  cflags = {cflags}", ""]
+                n += [f"build {base}: cc_{compiler} {src}", f"  cflags = {flags}", ""]
             entry = {"name": f"{mod}/{name}", "target_path": target,
                      "metadata": {"complete": bool(u.get("complete", False)), "source_path": src}}
             if compile_source or (have_src and not build_base):
