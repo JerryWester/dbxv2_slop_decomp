@@ -256,6 +256,14 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/CPacketSystemUseExAbility"
+complete = false
+inline_level = 2  # #806/#954: packet lifetime boundary
+functions = [
+  "0x1402009d0", "0x140200a00", "0x140200a10", "0x140200a60",
+]
+
+[[unit]]
 name = "Game/Battle/CPacketTTLEmotion"
 complete = true
 inline_level = 2  # #848/#910: packet lifetime boundary
@@ -1109,6 +1117,14 @@ functions = [
   "0x1401ff820", "0x1401ff940", "0x1401ff980", "0x1401ffa10",
   "0x1401ffa20", "0x1401ffa30", "0x1401ffa80", "0x1401ffaf0",
   "0x1401ffc90", "0x1401ffd40",
+]
+
+[[unit]]
+name = "Game/Battle/NeSystemUseExAbility"
+complete = false
+functions = [
+  "0x1402003b0", "0x140200450", "0x140200490", "0x140200520",
+  "0x140200590", "0x140200710", "0x1402007f0",
 ]
 
 [[unit]]

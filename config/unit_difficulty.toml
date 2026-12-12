@@ -1178,6 +1178,22 @@ discoveries = ["Claim #951: time and iterations are shared with NeSystemUseAbili
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/CPacketSystemUseExAbility"
+band = 2
+reason = "Claim #954: packet class CPacketSystemUseExAbility of NeSystemUseExAbility, in its own unit with inline_level = 2 from the start (#806). 4/4 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "CPacketSystemUseExAbility (vtable dat_140f8b130, type 0x10) : NetPacketBase, no added fields, 0x20-byte payload; slots 1..5 are the base's. Four functions form the block 0x1402009d0..0x140200ae3 after the event class. The result packet (type 0x0f) is CPacketSystemUseAbilityResult in Game/Battle/CPacketSystemUseAbility."
+scope_functions = ["0x1402009d0", "0x140200a00", "0x140200a10", "0x140200a60"]
+class_recovery = "partial"
+recovery_notes = "4/4 listed functions exact; relocations checked one-to-one. The meaning of the packed payload words is not recovered."
+behavior = "Extended ability use packet: typed construction over a payload it does not own, null-checked factory and conditional deletion."
+elapsed_hours = 0.03
+iterations = 1
+discoveries = ["Claim #954: time and iterations are shared with NeSystemUseExAbility, not additional."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/CPacketTTLEmotion"
 band = 2
 reason = "#910: split the actual packet class from NeTTLEmotion; packet-only /Ob2 preserves external event lifetime calls and verifies 4/4 functions (255 bytes). Only the 70-byte deleting wrapper is newly exact."
@@ -6006,6 +6022,22 @@ behavior = "Shares the use of an ability. Use queues a type 0x0e packet with the
 elapsed_hours = 0.11
 iterations = 6
 discoveries = ["Claim #951: vf04 copies each queue element to a local and passes it by reference to one inline send helper per queue, which makes its own copy of the payload. Without the helpers, or with by-value parameters, the frame layout differs. Use pushes a copy of the finished payload."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/NeSystemUseExAbility"
+band = 3
+reason = "Claim #954: class expansion of a generated deleting-destructor-only group (coordinator-assigned Battle Ne* network events), after its sibling #951. 7/7 exact with MSVC v141; packet in Game/Battle/CPacketSystemUseExAbility."
+scope_reviewed = true
+layout_known = true
+scope_notes = "NeSystemUseExAbility : INetworkBroadcast : INetworkEvent (vtable dat_140f8b058, 14 slots) plus Singleton<NeSystemUseExAbility> at +0x40 (dat_140f8b0d0 in the constructor; instance dat_1415683f0). Vectors of 0x20-byte requests at +0x48 and of NeSystemUseAbility's 0x18-byte results at +0x60. Own slots: ??_G, vf01, vf04 and vf05. vf06 and GetPacketType are folded with NeSystemUseAbility's (0x1401ffa30, 0x1401ffa10) and vf07 (0x10) with the shared body 0x140022a40; they are declared only. Use 0x140200710 has one caller, 0x14006a07e. The STL instantiation 0x1402001e0 (_Emplace_reallocate) before the block stays unassigned."
+scope_functions = ["0x1402003b0", "0x140200450", "0x140200490", "0x140200520", "0x140200590", "0x140200710", "0x1402007f0"]
+class_recovery = "partial"
+recovery_notes = "7/7 listed functions exact; relocations checked one-to-one. Nothing in this unit fills the result queue. Payload field meanings, the ability handler sub_140067f30 and the name Use are guesses."
+behavior = "Variant of NeSystemUseAbility for ability uses with three extra handler arguments. Use queues a type 0x10 packet with the packed ability word, a value, a packed flag word and the extra arguments. Every update (vf04) sends queued requests with Send(packet, 4, 1) and queued type 0x0f results with SendTo(packet, target, 1), then empties both queues. A received request (vf05) is handed with all six words to the battle system's ability handler when there is one. vf01 empties both queues and sets INetworkEvent +0x38 to 1."
+elapsed_hours = 0.03
+iterations = 1
+discoveries = ["Claim #954: matched on the first compile with the send helpers found in #951. The payload constructor clears head bytes +3..+7 with the fill_n form of GbbSelectableSkillSyncData, before the session byte."]
 
 [[unit]]
 module = "DBXV2"
