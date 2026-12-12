@@ -1,7 +1,6 @@
 #include "Eva/EmSprite.h"
 
 #include <cmath>
-#include <cstring>
 
 namespace XG {
 namespace Eva {
@@ -15,7 +14,7 @@ struct CollisionVertex {
     float x;
     float y;
     float z;
-    unsigned int color;
+    EmColor32 color;
 };
 
 static inline CollisionVertex* allocateVertices(EmGeDeviceContext* context, unsigned int bytes) {
@@ -117,18 +116,14 @@ __declspec(noinline) void EmSpriteCollision::drawRect(EmGeDeviceContext* context
     const float sine = sinf(angle);
     const float cosine = cosf(angle);
     for (unsigned int i = 0; i < count; ++i) {
-        auto& v = vertices[i];
-        const float x = v.x;
-        const float y = v.y;
-        v.x = (x * cosine - y * sine) + m_translate_x;
-        v.y = (y * cosine + x * sine) + m_translate_y;
-        v.z = 0.0f;
-        v.color = m_color.value;
+        const float x = vertices[i].x;
+        const float y = vertices[i].y;
+        vertices[i].x = (x * cosine - y * sine) + m_translate_x;
+        vertices[i].y = (y * cosine + x * sine) + m_translate_y;
+        vertices[i].z = 0.0f;
+        vertices[i].color = m_color;
     }
-    std::memcpy(&vertices[count].x, &vertices[0].x, sizeof(float));
-    std::memcpy(&vertices[count].y, &vertices[0].y, sizeof(float));
-    std::memcpy(&vertices[count].z, &vertices[0].z, sizeof(float));
-    std::memcpy(&vertices[count].color, &vertices[0].color, sizeof(unsigned int));
+    vertices[count] = vertices[0];
     context->DrawPrimitiveDirect(line_strip, count, vertices, sizeof(CollisionVertex));
 }
 
@@ -140,23 +135,19 @@ __declspec(noinline) void EmSpriteCollision::drawCircle(EmGeDeviceContext* conte
     const float sine = sinf(angle);
     const float cosine = cosf(angle);
     for (int i = 0; i < count; ++i) {
-        auto& v = vertices[i];
         const float segment_angle = i * radians_per_segment;
-        v.x = sinf(segment_angle) * m_circle.z;
-        v.y = cosf(segment_angle) * m_circle.z;
-        v.x *= m_scale_x;
-        v.y *= m_scale_y;
-        const float x = v.x;
-        const float y = v.y;
-        v.x = ((x * cosine - y * sine) + m_translate_x) + m_circle.x;
-        v.y = ((x * sine + y * cosine) + m_translate_y) + m_circle.y;
-        v.z = 0.0f;
-        v.color = m_color.value;
+        vertices[i].x = sinf(segment_angle) * m_circle.z;
+        vertices[i].y = cosf(segment_angle) * m_circle.z;
+        vertices[i].x *= m_scale_x;
+        vertices[i].y *= m_scale_y;
+        const float x = vertices[i].x;
+        const float y = vertices[i].y;
+        vertices[i].x = ((x * cosine - y * sine) + m_translate_x) + m_circle.x;
+        vertices[i].y = ((x * sine + y * cosine) + m_translate_y) + m_circle.y;
+        vertices[i].z = 0.0f;
+        vertices[i].color = m_color;
     }
-    std::memcpy(&vertices[count].x, &vertices[0].x, sizeof(float));
-    std::memcpy(&vertices[count].y, &vertices[0].y, sizeof(float));
-    std::memcpy(&vertices[count].z, &vertices[0].z, sizeof(float));
-    std::memcpy(&vertices[count].color, &vertices[0].color, sizeof(unsigned int));
+    vertices[count] = vertices[0];
     context->DrawPrimitiveDirect(line_strip, count, vertices, sizeof(CollisionVertex));
 }
 

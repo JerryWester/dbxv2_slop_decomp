@@ -207,6 +207,16 @@ inline_level = 2  # #848/#925: packet group lifetime boundary
 functions = ["0x14021c980", "0x14021c9b0", "0x14021c9e0", "0x14021ca10", "0x14021ca20", "0x14021ca30", "0x14021ca40", "0x14021ca90", "0x14021cae0", "0x14021cb30", "0x14021cbc0", "0x14021cc50", "0x14021cce0", "0x14021cd50"]
 
 [[unit]]
+name = "Game/Battle/CPacketStageBreakNtc"
+complete = false
+inline_level = 2  # #806/#945: packet lifetime boundary
+functions = [
+  "0x140227070", "0x1402270a0", "0x1402270d0", "0x1402270e0",
+  "0x1402270f0", "0x140227140", "0x140227190", "0x140227220",
+  "0x1402272b0",
+]
+
+[[unit]]
 name = "Game/Battle/CPacketSystemCamera"
 complete = true
 inline_level = 2  # #848/#920: packet lifetime boundary
@@ -235,6 +245,15 @@ name = "Game/Battle/CPacketSystemResultUniverseArtsFestival"
 complete = true
 inline_level = 2  # #848/#909: packet lifetime boundary
 functions = ["0x140224410", "0x140224440", "0x140224450", "0x1402244a0"]
+
+[[unit]]
+name = "Game/Battle/CPacketSystemUseAbility"
+complete = false
+inline_level = 2  # #806/#951: packet lifetime boundary
+functions = [
+  "0x1401fffa0", "0x1401fffd0", "0x1401fffe0", "0x140200030",
+  "0x1402000c0", "0x1402000f0", "0x140200100", "0x140200150",
+]
 
 [[unit]]
 name = "Game/Battle/CPacketTTLEmotion"
@@ -649,6 +668,11 @@ name = "Game/Battle/TtlBtlHudMiniGamePanel"
 functions = ["0x140889430", "0x140889670", "0x140889810"]
 
 [[unit]]
+name = "Game/Menu/DuelDialog"
+complete = true
+functions = ["0x1404f6a10", "0x1404f6b90", "0x1404f6c10", "0x1404f6c30", "0x1404f6e50"]
+
+[[unit]]
 name = "Game/Menu/LawDialog"
 functions = ["0x140556a10", "0x140556ab0", "0x140556ae0", "0x140556b90", "0x140556c20", "0x140556c30", "0x140556c50", "0x1405570e0", "0x140557120"]
 
@@ -1034,6 +1058,15 @@ complete = false
 functions = ["0x140208de0", "0x140209410", "0x1402099c0", "0x14020a810", "0x14020ac70"]
 
 [[unit]]
+name = "Game/Battle/NeStageBreak"
+complete = false
+functions = [
+  "0x1402269c0", "0x140226b10", "0x140226b50", "0x140226bd0",
+  "0x140226be0", "0x140226bf0", "0x140226c80", "0x140226dd0",
+  "0x140226ea0",
+]
+
+[[unit]]
 name = "Game/Battle/NeSystemCamera"
 complete = false
 functions = ["0x140206c60", "0x140206d70", "0x140206db0", "0x140206e30", "0x140206e40", "0x140207040", "0x140207130"]
@@ -1068,6 +1101,15 @@ functions = [
 name = "Game/Battle/NeSystemResultUniverseArtsFestival"
 complete = true
 functions = ["0x140224000", "0x140224110", "0x140224150", "0x1402241d0", "0x1402241e0", "0x140224240", "0x1402242c0"]
+
+[[unit]]
+name = "Game/Battle/NeSystemUseAbility"
+complete = false
+functions = [
+  "0x1401ff820", "0x1401ff940", "0x1401ff980", "0x1401ffa10",
+  "0x1401ffa20", "0x1401ffa30", "0x1401ffa80", "0x1401ffaf0",
+  "0x1401ffc90", "0x1401ffd40",
+]
 
 [[unit]]
 name = "Game/Battle/NeTTLEmotion"
@@ -1177,6 +1219,10 @@ complete = true
 functions = ["0x140667d80", "0x140668000", "0x1406683b0"]
 
 [[unit]]
+name = "Game/Menu/OptionForGallery"
+functions = ["0x140588190", "0x1405883b0", "0x140588400", "0x1405885a0", "0x1405885e0", "0x140588630", "0x140588680", "0x1405886f0", "0x140588760", "0x140588850", "0x140588900"]
+
+[[unit]]
 name = "Game/Menu/OsqArchiveUI3"
 complete = true
 functions = ["0x1406365c0", "0x140636630", "0x1406366a0", "0x140636730", "0x1406367e0", "0x140636890"]
@@ -1190,6 +1236,11 @@ functions = ["0x1405cf770", "0x1405cf860", "0x1405cffa0", "0x1405d0270", "0x1405
 name = "Game/Menu/RoomSearchBg"
 complete = true
 functions = ["0x14067fc60", "0x14067fd10", "0x14067fda0", "0x14067ff30", "0x14067ff40", "0x14067ffe0", "0x140680080", "0x1406800d0", "0x140680140", "0x1406801b0", "0x140680220", "0x140680290", "0x140680300", "0x1406803e0", "0x140680530"]
+
+[[unit]]
+name = "Game/Menu/SearchSetting"
+complete = true
+functions = ["0x1405e03a0", "0x1405e0490", "0x1405e0520", "0x1405e0550", "0x1405e05f0", "0x1405e0690", "0x1405e0810", "0x1405e08c0", "0x1405e0970", "0x1405e0c10"]
 
 [[unit]]
 name = "Game/Menu/ServerSelectUI"

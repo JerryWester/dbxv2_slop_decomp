@@ -72,6 +72,15 @@ false `noexcept`, or replacement STL internals.
   constructors. Value-init (`m_arr()`) calls `memset`. Dword loops are merged
   into qword stores, so 42 ints give 2 iterations plus 5 qwords. Seen in `Main`
   (20 pointers at +0xe0) and `QuestStats` (14 three-int slots at +0x9c).
+- **Tail call after a stack record:** a local whose address is passed to a call
+  blocks a later tail call in the same scope. Closing the local's scope first
+  (`{ const Param p[2] = ...; Set(&p[mode]); }`) lets v141 emit the final
+  `jmp` (seen in `SearchSetting::vf09`).
+- **Several ids, one flag:** `if (id == 1 || id == 2 || ...)` over constants
+  below 32 gives `cmp`/`ja` plus `bt` without a subtract; a `switch` whose cases
+  compute a value gives a jump table. `int x = id == 2; if (!x) x = id == 7;`
+  gives two `sete`, while `id == 2 || id == 7` gives branches (seen in
+  `DuelDialog::Open`).
 - **Packed color channels (xgcore, v140):** `value = (value & mask) | (byte << n);`
   in one statement keeps the 32-bit mask. `value &= mask; value |= byte << n;`
   is narrowed to a byte store (seen in `EmColor32`).
@@ -79,6 +88,24 @@ false `noexcept`, or replacement STL internals.
   with out-references (`EmSinCos(s, c, angle)`). Two local `sinf`/`cosf` results
   give the same size but another operand order in the rotated sums (seen in
   `EmSpritePolygon::Rotate` and `EmSpriteAccum::ApplyTrans`).
+
+- **Element access in unrolled vertex loops (xgcore):** `vertices[i].x = ...` and a
+  reference (`auto& v = vertices[i]; v.x = ...`) schedule the stores differently
+  once the loop is unrolled. Try both. A vertex color typed `EmColor32` also
+  matters: its copy operator makes `vertices[n] = vertices[0]` copy member by
+  member with integer moves (seen in `EmSpriteCollision::drawRect`).
+
+- **Inline the whole container method, not its member access (xgcore):**
+  `container->m_techniques[i]->ApplyTechnique(ctx)` written in place and the same
+  statement inside a small inline function have equal size but use other scratch
+  registers, also in code that follows. When a same-size difference is only a
+  scratch register, check whether retail inlined an exported method there. The
+  exported signature counts too: unused branches fold away but still matter
+  (seen in 22 `EmDrawUtil` wrappers).
+- **Reference parameters in inline float helpers (`/fp:fast`):** constants passed
+  by value fold early, so `* 2.0f` becomes `x + x`. With `const float&`
+  parameters the multiplication stays (seen in `EmDrawUtil::DrawPlaneGridBase`,
+  which uses `lerp(-1.0f, 1.0f, t)`).
 
 ## Inheritance, Alignment & Cross-DLL Imports
 

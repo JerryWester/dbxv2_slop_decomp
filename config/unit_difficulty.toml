@@ -57,6 +57,23 @@ discoveries = ["Claim #502: xgcore ??_E functions free through XG/Heap.h global 
 
 [[unit]]
 module = "xgcore"
+name = "Eva/EmDrawUtil"
+band = 4
+reason = "#950: existing partial from #15 with about 20 wrappers sharing one small same-size difference; one supported correction pays for all of them."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All 51 functions were written in #15; #950 compared every pending one. Vertex records are position/color, position/uv and position/color/uv; command packets go through GE::CmdUnit."
+scope_functions = ["0x18001bff0", "0x18001c000", "0x18001c020", "0x18001c070", "0x18001c0d0", "0x18001c210", "0x18001c270", "0x18001c320", "0x18001c420", "0x18001c4f0", "0x18001c660", "0x18001c720", "0x18001c960", "0x18001ca20", "0x18001cdf0", "0x18001cea0", "0x18001cfb0", "0x18001d1a0", "0x18001d260", "0x18001d350", "0x18001d410", "0x18001d6f0", "0x18001d7b0", "0x18001da10", "0x18001dad0", "0x18001dc80", "0x18001dd40", "0x18001de30", "0x18001def0", "0x18001e320", "0x18001e400", "0x18001e4c0", "0x18001e5f0", "0x18001e6b0", "0x18001ea90", "0x18001ec20", "0x18001ed20", "0x18001ee10", "0x18001ee40", "0x18001ef40", "0x18001f070", "0x18001f190", "0x18001f290", "0x18001f3b0", "0x18001f4b0", "0x18001f600", "0x18001f700", "0x18001f870", "0x18001f8d0", "0x18001f920", "0x18001f970"]
+deferred_reason = "Ring: the original evaluates the sine term before the cosine term; about 35 statement forms did not. DrawCube: identity copy alternates movaps and movdqa rows, the same open question as Eva/EmSpriteContext. ApplyMatrix keeps the saved world matrix in registers. DrawLine2D differs in one saved register. The vector builders still need the original normalize and cross helpers."
+class_recovery = "partial"
+recovery_notes = "42/51 listed functions exact. ApplyMatrix, DrawCube from position and scale, DrawLine2D and the pyramid, ray, ring, cone and bone builders are complete but not exact."
+behavior = "Immediate-mode debug drawing: sets technique and vertex declaration, uploads a WVP or 2D matrix and emits direct or indexed line/strip packets for axes, grids, boxes, cubes, rings, spheres, cones, bones, lines and screen rectangles."
+elapsed_hours = 0.9
+iterations = 6
+discoveries = ["#950: the wrappers inline EmTechniqueContainer::ApplyTechnique and EmVsDeclContainer::ApplyVertexDeclaration(context, index, -1). The unused instance branch folds away, but the extra inlined calls decide which scratch registers hold the array and the declaration. Direct member access gave the same size with three other registers in 22 functions.", "#950: DrawPlaneGridBase interpolates from -1 to 1. The inline lerp takes references; with value parameters the factor 2 becomes an addition and the loop shortens.", "#950: DrawGridBase keeps four separate start values and creates the vertex cursor after them. DrawBoxBase computes each corner directly from the half extent.", "elapsed_hours and iterations are for #950 only (about 130 draft variants)."]
+
+[[unit]]
+module = "xgcore"
 name = "Eva/EmMaterialUtil"
 band = 2
 reason = "#820: small exported free functions; one allocates through g_heap"
@@ -1049,6 +1066,22 @@ discoveries = ["Claim #925: 0.029 hours claim-to-verification wall time, one com
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/CPacketStageBreakNtc"
+band = 2
+reason = "Claim #945: packet pair CPacketStageBreakNtc/Req of NeStageBreak, in its own unit with inline_level = 2 from the start (#806). 9/9 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "CPacketStageBreakNtc (vtable dat_140f937d8, type 0x21) and CPacketStageBreakReq (vtable dat_140f937a0, type 0x20) : NetPacketBase, no added fields, 0x10-byte payload. Constructors, destructors, deleting destructors and Create factories form the block 0x140227070..0x1402272a3 after the event class; slot 1 of both vtables is the folded body 0x1402272b0 directly behind it, defined once as CPacketStageBreakNtc::vf01. 0x140227330 belongs to the next unit."
+scope_functions = ["0x140227070", "0x1402270a0", "0x1402270d0", "0x1402270e0", "0x1402270f0", "0x140227140", "0x140227190", "0x140227220", "0x1402272b0"]
+class_recovery = "partial"
+recovery_notes = "9/9 listed functions exact; relocations checked one-to-one. Payload field names are guesses from the event's call sites. CPacketStageBreakReq::vf01 is declared only, because retail folds it."
+behavior = "Stage break request and notice packets. vf01 accepts a received payload when both type bytes agree with the packet and the object and player indices are not negative."
+elapsed_hours = 0.21
+iterations = 4
+discoveries = ["Claim #945: vf01 compares against unsigned char locals. With int locals, as in CPacketSystemLockNtc::vf01, the second comparison keeps the payload pointer in another register. Time is shared with NeStageBreak, not additional."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/CPacketSystemCamera"
 band = 2
 reason = "#920: actual packet class split from NeSystemCamera, packet-only /Ob2 yields 4/4 exact (255 bytes), one newly exact 70-byte deleting wrapper."
@@ -1126,6 +1159,22 @@ behavior = "Type 0x16 packet wraps a 0x10-byte Universe Arts Festival result pay
 elapsed_hours = 0.0155
 iterations = 1
 discoveries = ["Claim #909: event+packet jointly verified in 0.0155 hours claim-to-verification wall time, one compile/compare iteration (not additive across annotations). Prior claim #877 measurements retained separately: {\"elapsed_hours\": 0.1, \"iterations\": 2}. Preserved all 5526 prior exact bodies/full relocation identities; 447 other existing compiled objects byte-identical. Native RTTI, six vtable targets, weak scalar alias, code relocations, unwind header/codes, FuncInfo/IP-state tables, termination import and factory cleanup verified. Native slot 1: inherited NetPacketBase::vf01 at 0x1401ff590; existing inheritance retained. Three already-exact moved packet bodies are not new matching credit. Function bodies unchanged."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/CPacketSystemUseAbility"
+band = 2
+reason = "Claim #951: packet pair CPacketSystemUseAbility/Result of NeSystemUseAbility, in its own unit with inline_level = 2 from the start (#806). 8/8 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "CPacketSystemUseAbility (vtable dat_140f8ae70, type 0x0e) and CPacketSystemUseAbilityResult (vtable dat_140f8aef8, type 0x0f) : NetPacketBase, no added fields, 0x14-byte payload; slots 1..5 are the base's. Four functions per class form the block 0x1401fffa0..0x1402001d3 after the event class. NeSystemUseExAbility::vf04 also constructs the result packet (0x140200949)."
+scope_functions = ["0x1401fffa0", "0x1401fffd0", "0x1401fffe0", "0x140200030", "0x1402000c0", "0x1402000f0", "0x140200100", "0x140200150"]
+class_recovery = "partial"
+recovery_notes = "8/8 listed functions exact; relocations checked one-to-one. The meaning of the packed payload words is not recovered."
+behavior = "Ability use request and result packets: typed construction over a payload they do not own, null-checked factories and conditional deletion."
+elapsed_hours = 0.11
+iterations = 6
+discoveries = ["Claim #951: time and iterations are shared with NeSystemUseAbility, not additional."]
 
 [[unit]]
 module = "DBXV2"
@@ -1802,19 +1851,19 @@ discoveries = ["Original 46f15dd implementation and 57c408d shared sprite-work a
 module = "xgcore"
 name = "Eva/EmSpriteCollision"
 band = 3
-reason = "Issue #243: ready queue rank 1, band 3, effort 10.09, high confidence, following resolved prerequisite #242. Scalar closing-vertex copies and a local early-return allocation helper recover target copy/control flow. Still 13/15 matching: rectangle 596/596 bytes with differing stores, circle 476/475 with different scalar lifetimes. Isolated plain/LTCG builds of identical bodies emit the same code; LTCG alone does not resolve this case."
+reason = "#947: revisit of the partial from #243 after the sprite vertex evidence from Eva/EmSpritePolygon. drawRect is now exact; 14/15."
 scope_reviewed = true
 layout_known = true
 scope_notes = "Reviewed all three pending functions. Collision record is 0x50 bytes: packed color 0, type 4, extra state 8, rectangle vector 0x10, circle center/radius at 0x20/0x24/0x28, translation 0x30/0x34, scales 0x38/0x3c and rotation degrees 0x40. HitTest maps query coordinates through inverse translation/rotation/scale and tests inclusive rectangle or circle bounds. Draw allocates five or thirteen 16-byte XY/Z/color vertices, closes the outline and emits a six-qword draw-direct command through the device context. Required layouts are known; full command-list/renderer ownership is outside this scope."
 scope_functions = ["0x18002a4d0", "0x180078000", "0x180078010", "0x180078020", "0x180078030", "0x180078040", "0x180079210", "0x180080710", "0x180080730", "0x180080760", "0x180080870", "0x180080890", "0x180080af0", "0x18009a840", "0x18009b750"]
-blockers = ["Rectangle needs original vertex update/unrolled-loop alias and store-lifetime context: source preloads the next X before prior Z/color stores and orders later Y/Z writes differently, despite equal 596-byte size. Early-Z, scalar SIMD Y, explicit unrolling and point-result forms do not match. Next isolate a two-vertex update/store reproducer and seek independent setter/type evidence before changing shared vertex declarations (#243).", "Circle needs original scaled-X/scaled-Y and rotated-Y temporary context: target consumes cached sine/radius X in place and keeps scaled Y separately; memory-backed/local/intrinsic variants alter registers and scheduling without matching. A minimal adapter control reproduces retained bodies byte-for-byte; /GL+/LTCG emits identical normalized code. Revisit with a supported rotation/vertex helper contract or a focused lifetime reproducer, not an assumed global LTCG cause (#243)."]
-deferred_reason = "Released at 13/15 with target-supported closing-copy and allocation control retained. The shared DrawPrimitiveDirect prerequisite is resolved. Recover vertex setter/rotation lifetime or alias evidence using focused store/lifetime reproducers before repeating the documented variants; do not relax exact comparison or manufacture register/volatile contracts."
+blockers = ["Circle: the rotated Y sum is the only difference left in the loop. The target keeps scaled Y and multiplies a fresh copy of the cosine by it; the source multiplies Y in place (0x1d8 vs 0x1db bytes). Reading the vertex again instead of a local Y gives the fresh cosine copy but then folds the radius product differently (0x1da)."]
+deferred_reason = "drawCircle only: operand lifetime of the rotated Y sum. About 60 forms of the scale/rotate statements were compared in #947; look for the original point-scale or rotate helper before trying more."
 class_recovery = "partial"
-recovery_notes = "13/15 listed functions match, 549/1620 bytes. Hit testing now matches alongside defaults, copying, setters and draw dispatch. Both outline generators remain unmatched; their sampled vertex/packet behavior agrees with the original under mocked allocation and shared trig callbacks. Full renderer, allocator and failure-path integration are not certified."
+recovery_notes = "14/15 listed functions match. Hit testing, defaults, copying, setters, draw dispatch and the rectangle outline match; the circle outline does not."
 behavior = "Hit-test inverse translation/rotation/scale and inclusive rectangle/circle bounds; draw closed four-segment rectangles and twelve-segment circles. Closing attributes are copied as four exact words. Local vertex allocation retains the original null-list branch and virtual allocation contract; no new allocation-failure handling or recovered subsystem is claimed."
-elapsed_hours = 0.304
-iterations = 12
-discoveries = ["Earlier #148 / 8d79463 established 12/15 matches and mapped-code hit/draw checks; historical elapsed/iteration measurements are unavailable. Current #241 measurements cover three source forms and the final formatting/verification build. Harness compilation is separate.", "A mutable common result extends a nonvolatile register lifetime and produces 273 bytes; removed. Guarding the body while shape failures break to a shared return produces target success/failure structure at 258 bytes, but keeps local Y in saved xmm7. Computing local Y first with sine*x + cosine*y and then local X with cosine*x - sine*y produces the target 261-byte function, including conditional register saves/restores. No intrinsic, artificial clobber or flag change needed.", "New match has identical sinf/cosf call names and relocation offsets/types. Original dat_180357a28 is verified as the same IEEE negative degree-to-radian multiplier as rebuilt __real@bc8efa35. This constant/call identity review is independent of fncmp symbol tolerance.", "Draw target command emission was reviewed against the existing DrawPrimitiveDirect body: six qwords, opcode 0x24, line-strip type 3, segment count, zero argument, stride 16 and vertex pointer. Existing helper definition and headers were left untouched because moving its body requires an owning-TU claim; no new helper copy was substituted to bypass that dependency.", "Rebuilt MSVC and original code agree in the refreshed local UBSan host adapter harness on default/copy state, 10000 hit tests and 256 draw dispatches. Hits include inclusive edges, NONE/unknown types, zero/negative scales and sampled NaN query X. Draw comparison covers no-op types, both closed outlines, allocation sizes, packet fields/pointers, exact color/Z and XY within 1e-4.", "Both runtime paths use identical host sinf/cosf callbacks and mocked command/vertex allocation; no real Windows CRT, GPU execution, allocation failure/null-list behavior or exhaustive nonfinite/FP-exception semantics are tested. Host sanitizer instrumentation does not instrument mapped machine code. Behavioral draw agreement does not count as an exact match.", "All fourteen other listed functions preserve raw bytes and full relocation identities, including twelve prior matches. 288 other object hashes unchanged; all 2715 prior project matches preserved, total now 2716. Required v140 Ninja build and all 46 tooling tests pass; README progress regenerated.", "Prerequisite #242 moves the existing DrawPrimitiveDirect body into the shared header only for XGCORE_EXPORTS, preserving its exported entry and cross-module imports. Both draw routines now inline the packet, at 579/430 versus targets 596/475 bytes; still 13/15. All 2716 prior project matches preserve raw bytes/relocations and refreshed runtime comparison passes. Cleared the obsolete dependency blockers to return this reviewed scope to ready; elapsed_hours and iterations above remain measurements for #241, not cumulative #242 effort.", "Current #243 measurements cover nine source probes, selection/restoration, a rejected copy-helper cleanup and its restoration (12 matching builds). Earlier #241 measurements were elapsed_hours=0.076, iterations=4; those apply only to the HitTest claim. #242 prerequisite measurements remain in its owning-TU annotation. Historical #148 measurements remain unavailable.", "Four individual four-byte memcpy operations reproduce original integer closing-vertex copies instead of one 16-byte vector copy, preserving every attribute bit. A TU-local ordinary inline allocation helper with early null return reproduces target allocation branch order and argument setup. Only these changes are retained; no shared declarations, compiler flags or input validation changed.", "Early Z stores, cached versus memory-backed circle temporaries, scalar SIMD Y stores/products, fixed-corner lambda unrolling, a rotated-point result helper and split first-corner handling did not match. Some recover subsets of stores or physical registers but introduce other differences. They were restored; similarity percentages and equal sizes were not treated as exact matching evidence.", "An optional inline copyVertex wrapper changed circle scheduling without matching and was removed. The retained direct field copies produce rectangle 596 bytes (target 596) and circle 476 (target 475), versus 579/430 before this claim. These are partial source/control-flow improvements, not new matched functions or bytes.", "Isolated source-only inspection DLLs retain original exported draw-method linkage and use minimal equivalent layout/vtable adapters. Their plain helper object agrees with both retained production draw bodies in raw bytes and full relocations. Plain and /GL+/LTCG linked bodies are normalized-byte/relocation identical; neither matches target. Synthetic /NOENTRY /NODEFAULTLIB DLLs use opaque support and placeholder sin/cos aliases and were inspected, not executed as runtime references. This rules out LTCG alone in that controlled context, not every original full-link/type context.", "Expanded local ASan/UBSan host adapter harness executes rebuilt MSVC and relocated original code: default/copy state, 10000 hit tests and 4096 draw dispatches agree. Draws vary rectangles, centers, signed radii/scales, rotations and packed colors. Checks cover single vertex/command allocations, exact command fields/pointers and color/Z, XY within 1e-4, bit-identical first/closing vertex, leading/trailing canaries and untouched bytes past each requested vertex allocation.", "Both runtime paths share host sinf/cosf and mocked command/vertex allocation; no real GPU, original CRT, null-list/allocation failure or exhaustive nonfinite/FP-exception behavior is exercised. Sanitizers instrument host adapters, not mapped machine code; explicit guards check write extents.", "All thirteen prior listed matches retain raw bytes and full relocation identities; 288 other object hashes unchanged, preserving all 2716 project matches. Required v140 Ninja build and all 46 tooling tests pass; README progress regenerated unchanged."]
+elapsed_hours = 0.45
+iterations = 9
+discoveries = ["Earlier #148 / 8d79463 established 12/15 matches and mapped-code hit/draw checks; historical elapsed/iteration measurements are unavailable. Current #241 measurements cover three source forms and the final formatting/verification build. Harness compilation is separate.", "A mutable common result extends a nonvolatile register lifetime and produces 273 bytes; removed. Guarding the body while shape failures break to a shared return produces target success/failure structure at 258 bytes, but keeps local Y in saved xmm7. Computing local Y first with sine*x + cosine*y and then local X with cosine*x - sine*y produces the target 261-byte function, including conditional register saves/restores. No intrinsic, artificial clobber or flag change needed.", "New match has identical sinf/cosf call names and relocation offsets/types. Original dat_180357a28 is verified as the same IEEE negative degree-to-radian multiplier as rebuilt __real@bc8efa35. This constant/call identity review is independent of fncmp symbol tolerance.", "Draw target command emission was reviewed against the existing DrawPrimitiveDirect body: six qwords, opcode 0x24, line-strip type 3, segment count, zero argument, stride 16 and vertex pointer. Existing helper definition and headers were left untouched because moving its body requires an owning-TU claim; no new helper copy was substituted to bypass that dependency.", "Rebuilt MSVC and original code agree in the refreshed local UBSan host adapter harness on default/copy state, 10000 hit tests and 256 draw dispatches. Hits include inclusive edges, NONE/unknown types, zero/negative scales and sampled NaN query X. Draw comparison covers no-op types, both closed outlines, allocation sizes, packet fields/pointers, exact color/Z and XY within 1e-4.", "Both runtime paths use identical host sinf/cosf callbacks and mocked command/vertex allocation; no real Windows CRT, GPU execution, allocation failure/null-list behavior or exhaustive nonfinite/FP-exception semantics are tested. Host sanitizer instrumentation does not instrument mapped machine code. Behavioral draw agreement does not count as an exact match.", "All fourteen other listed functions preserve raw bytes and full relocation identities, including twelve prior matches. 288 other object hashes unchanged; all 2715 prior project matches preserved, total now 2716. Required v140 Ninja build and all 46 tooling tests pass; README progress regenerated.", "Prerequisite #242 moves the existing DrawPrimitiveDirect body into the shared header only for XGCORE_EXPORTS, preserving its exported entry and cross-module imports. Both draw routines now inline the packet, at 579/430 versus targets 596/475 bytes; still 13/15. All 2716 prior project matches preserve raw bytes/relocations and refreshed runtime comparison passes. Cleared the obsolete dependency blockers to return this reviewed scope to ready; elapsed_hours and iterations above remain measurements for #241, not cumulative #242 effort.", "Current #243 measurements cover nine source probes, selection/restoration, a rejected copy-helper cleanup and its restoration (12 matching builds). Earlier #241 measurements were elapsed_hours=0.076, iterations=4; those apply only to the HitTest claim. #242 prerequisite measurements remain in its owning-TU annotation. Historical #148 measurements remain unavailable.", "Four individual four-byte memcpy operations reproduce original integer closing-vertex copies instead of one 16-byte vector copy, preserving every attribute bit. A TU-local ordinary inline allocation helper with early null return reproduces target allocation branch order and argument setup. Only these changes are retained; no shared declarations, compiler flags or input validation changed.", "Early Z stores, cached versus memory-backed circle temporaries, scalar SIMD Y stores/products, fixed-corner lambda unrolling, a rotated-point result helper and split first-corner handling did not match. Some recover subsets of stores or physical registers but introduce other differences. They were restored; similarity percentages and equal sizes were not treated as exact matching evidence.", "An optional inline copyVertex wrapper changed circle scheduling without matching and was removed. The retained direct field copies produce rectangle 596 bytes (target 596) and circle 476 (target 475), versus 579/430 before this claim. These are partial source/control-flow improvements, not new matched functions or bytes.", "Isolated source-only inspection DLLs retain original exported draw-method linkage and use minimal equivalent layout/vtable adapters. Their plain helper object agrees with both retained production draw bodies in raw bytes and full relocations. Plain and /GL+/LTCG linked bodies are normalized-byte/relocation identical; neither matches target. Synthetic /NOENTRY /NODEFAULTLIB DLLs use opaque support and placeholder sin/cos aliases and were inspected, not executed as runtime references. This rules out LTCG alone in that controlled context, not every original full-link/type context.", "Expanded local ASan/UBSan host adapter harness executes rebuilt MSVC and relocated original code: default/copy state, 10000 hit tests and 4096 draw dispatches agree. Draws vary rectangles, centers, signed radii/scales, rotations and packed colors. Checks cover single vertex/command allocations, exact command fields/pointers and color/Z, XY within 1e-4, bit-identical first/closing vertex, leading/trailing canaries and untouched bytes past each requested vertex allocation.", "Both runtime paths share host sinf/cosf and mocked command/vertex allocation; no real GPU, original CRT, null-list/allocation failure or exhaustive nonfinite/FP-exception behavior is exercised. Sanitizers instrument host adapters, not mapped machine code; explicit guards check write extents.", "All thirteen prior listed matches retain raw bytes and full relocation identities; 288 other object hashes unchanged, preserving all 2716 project matches. Required v140 Ninja build and all 46 tooling tests pass; README progress regenerated unchanged.", "#947: the vertex color is an EmColor32, not an unsigned int. Its copy operator makes the implicit vertex assignment member-wise, which gives the four integer copies of the closing vertex that #243 wrote as four memcpy calls.", "#947: writing vertices[i].x instead of using a reference to the element changes the store order of y and z in the unrolled loop and makes drawRect exact.", "#947: the EmSinCos helper does not help here (drawRect gets longer); sin and cos are two plain calls. elapsed_hours and iterations are for #947 only (about 100 draft variants in 9 batches)."]
 
 [[unit]]
 module = "xgcore"
@@ -4366,6 +4415,22 @@ discoveries = ["Claim #382 matched 2/3 functions (252/638 bytes) with v141: ~Ttl
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/DuelDialog"
+band = 3
+reason = "#949: class expansion of the deleting-destructor-only group. All five functions exact."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: XG::Game::Menu::DuelDialog : Menu::OggyBase. Vtable dat_1410adbe0: own slots are [0] ??_G 0x1404f6b90, [9] vf09 0x1404f6c30 and [11] vf11 0x1404f6c10 (0x14 bytes, missing from the generated split). 0x1404f6e50 is only called from vf09. 0x1404f7060 and 0x1404f7200 are called from the EditChara area, not from this class. Owners allocate 0x2f0 bytes. Layout: message +0x1e0, name +0x1e8, number +0x208, 8-aligned optional opponent record +0x210 (flag, then 0xc8 bytes at +0x218), owned CmnDialog +0x2e0."
+scope_functions = ["0x1404f6a10", "0x1404f6b90", "0x1404f6c10", "0x1404f6c30", "0x1404f6e50"]
+class_recovery = "partial"
+recovery_notes = "5/5 listed functions exact; text keys and dialog modes were read from the image and every relocation maps one-to-one. The opponent record and the 0x92-byte packet stay opaque; Present uses the same functions under other placeholder types (PresentDetail, PresentGiftInfo). Enum, method and type names, and the meaning of +0x1d8 and +0x2e8, are unconfirmed."
+behavior = "Message box of the duel invitation flow: formats one of ten messages with the opponent name and an optional number into an owned CmnDialog, reports the selected button, and while the box is open sends a packet built from the opponent record."
+elapsed_hours = 0.13
+iterations = 47
+discoveries = ["The flag at +0x210 and the record at +0x218 leave a gap after the number at +0x20c, so they form one 8-aligned member; with that, the constructor and vf09 matched on the first compile.", "Open: an || chain over the message ids becomes the retail bit test (bt), while a switch whose cases compute the result becomes a jump table.", "Open: int flags need separate statements. 'flag = 1; if (empty) flag = 0; else-branch flag = 0' gives cmove, and 'x = a == 2; if (!x) x = a == 7' gives two setcc; the combined || and ?: forms give branches or setne."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/LawDialog"
 band = 4
 reason = "Issue #860: class expansion of a generated deleting-destructor-only group. RTTI/vtable review found a CmnDialog subclass with an own constructor, two own virtuals, two public leaves and two private helpers. 8/9 match exactly with MSVC v141; vf09 (0x48a) is a five-state machine."
@@ -5173,6 +5238,23 @@ discoveries = ["Claim #424 matched 2/2 functions (620/620 bytes) on attempt 1 wi
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/OptionForGallery"
+band = 3
+reason = "#952: exploration rank 376, band 2, effort 9.02; class expansion of the deleting-destructor-only group. 9/11 functions exact; the two partials need the shared inline expansion of basic_string::assign."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: XG::Game::Menu::OptionForGallery : Menu::OggyBaseSe. Vtable dat_1410c1aa8: own slots are [0] ??_G 0x1405883b0 and [9] vf09 0x140588900. The run goes from the constructor 0x140588190 to the OptionForStandAlone constructor 0x140588a50; its members are called from LoadBGCustom and 0x1405561e0. Layout: eight movie function handles +0x1f0..+0x22f in the order vf09 looks them up, selected index +0x230, vector of wstring +0x238."
+scope_functions = ["0x140588190", "0x1405883b0", "0x140588400", "0x1405885a0", "0x1405885e0", "0x140588630", "0x140588680", "0x1405886f0", "0x140588760", "0x140588850", "0x140588900"]
+class_recovery = "partial"
+recovery_notes = "9/11 listed functions exact, with one-to-one relocations. End, IsEndComp, IsWait, SelectItem and SetSpinName are named after the movie functions they call; AddItem, SelectNext and SelectPrev are inferred. The start handle is looked up but not used inside this run."
+behavior = "Single-row spin control over the gallery screen: loads OPTION_FOR_GALLERY, keeps a list of texts, shows the selected one, steps forward and back with wrap-around, and reports whether the movie waits or has ended."
+elapsed_hours = 0.07
+iterations = 21
+discoveries = ["The destructor is implicit: ??_G has no vtable store, which a user-declared empty destructor adds.", "The UI result struct must not contain a char array, or /GS adds a cookie to IsWait and IsEndComp.", "CallText takes the member handle by reference: retail loads it only at the call.", "Constructor and AddItem: append, operator+=, a named wstring, emplace_back, extern template allocate and /Ob2 were tested; none expands the assign. A minimal TU (one std::string built from a pointer) does not expand it either, so project headers are not the cause.", "Observation, not a cause: in all eight known retail functions that expand assign (OptionForGallery, MenuPhotoSettingsHud, MenuTrainingHud, CmnGuideWindow, TtlShopPopup, TextureResource, RichPresenceServer) the current unit source has only that one call to the assign of that character type; the original TUs may hold more."]
+deferred_reason = "The constructor and AddItem differ only in the inline expansion of basic_string::assign(ptr, count), shared with MenuTrainingHud::MakeTextKey (#882). Next step: find what makes v141 expand an assign that its TU calls once (front-end or code generation options of these objects, proposed in a separate issue), not another spelling."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/OsqArchiveUI3"
 band = 2
 reason = "Issue #855: class expansion of a generated deleting-destructor-only group. RTTI/vtable review found an OggyBaseSe subclass with three lifetime functions and three members, built like OsqArchiveUI1 (#851). All match exactly with MSVC v141."
@@ -5794,6 +5876,22 @@ discoveries = ["Claim #438 matched 2/2 functions (1346/1346 bytes) on attempt 1 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/NeStageBreak"
+band = 3
+reason = "Claim #945: class expansion of a generated deleting-destructor-only group (coordinator-assigned Battle Ne* network events). 9/9 exact with MSVC v141; packets in Game/Battle/CPacketStageBreakNtc."
+scope_reviewed = true
+layout_known = true
+scope_notes = "NeStageBreak : INetworkBroadcast : INetworkEvent (vtable dat_140f93678, 14 slots) plus Singleton<NeStageBreak> at +0x40 (dat_140f936f0 in the constructor; instance dat_141581a60). Vector of 0x0c-byte entries at +0x48 and a request counter at +0x60. Own slots: ??_G, vf04, vf05, vf06, vf07 (0x20) and GetPacketType (0x21). Slot 1 is the ICF body 0x14020c1d0, also inlined in the constructor; slots 9 and 10 are ret_1. Constructed at 0x140205c4f; Request 0x140226dd0 has one caller, 0x14026d042. Template helpers 0x140226850 (_Emplace_reallocate) and 0x140226fc0 (_Reallocate_exactly) in and before the block are STL instantiations and stay unassigned."
+scope_functions = ["0x1402269c0", "0x140226b10", "0x140226b50", "0x140226bd0", "0x140226be0", "0x140226bf0", "0x140226c80", "0x140226dd0", "0x140226ea0"]
+class_recovery = "partial"
+recovery_notes = "9/9 listed functions exact; relocations checked one-to-one. Method names of the object manager (battle system +0x4a68) and the break record (dat_1415822c8) and all payload field names are guesses from arguments and results."
+behavior = "Synchronizes destroyed stage objects. Request, called while connected and not in the mode tested by sub_140156360, sends a type 0x20 packet with the sender's session, its own request count as sequence, the object, the player and the stage. The host (vf05) checks, for reports of other sessions only, that neither the object manager nor the break record already has the object as broken; it then queues the break and applies it to both. The next update (vf04) announces each queued break as type 0x21 and clears the queue. A received notice (vf06) is applied to the object manager and the break record."
+elapsed_hours = 0.21
+iterations = 4
+discoveries = ["Claim #945: the payload constructor writes every field separately, m_unknown03 first; that store order is visible in Request. Clearing with memset as in other payloads gives different stores."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/NeSystemCamera"
 band = 2
 reason = "#920: ready rank 23, band 2, effort 11.66, high confidence. Resolved packet lifetime prerequisite #848/#918: actual packet TU split with packet-only /Ob2. Event 5/7 exact (775/1359 bytes); packet 4/4 exact (255 bytes). One newly exact 70-byte wrapper."
@@ -5893,6 +5991,22 @@ elapsed_hours = 0.0155
 iterations = 1
 discoveries = ["Claim #877: the payload constructor clears only the 8-byte head, unlike the whole-payload clear of types 0x13 and 0x15. Building the packet before the target test gives one shared packet and a shorter vf04; retail has a copy per branch that the compiler tail-merged.", "Claim #909: event+packet jointly verified in 0.0155 hours claim-to-verification wall time, one compile/compare iteration (not additive across annotations). Prior claim #877 measurements retained separately: {\"elapsed_hours\": 0.1, \"iterations\": 2}. Preserved all 5526 prior exact bodies/full relocation identities; 447 other existing compiled objects byte-identical. Native RTTI, six vtable targets, weak scalar alias, code relocations, unwind header/codes, FuncInfo/IP-state tables, termination import and factory cleanup verified. Native slot 1: inherited NetPacketBase::vf01 at 0x1401ff590; existing inheritance retained. Three already-exact moved packet bodies are not new matching credit. Function bodies unchanged."]
 
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/NeSystemUseAbility"
+band = 3
+reason = "Claim #951: class expansion of a generated deleting-destructor-only group (coordinator-assigned Battle Ne* network events). 10/10 exact with MSVC v141; packets in Game/Battle/CPacketSystemUseAbility."
+scope_reviewed = true
+layout_known = true
+scope_notes = "NeSystemUseAbility : INetworkBroadcast : INetworkEvent (vtable dat_140f8ad98, 14 slots) plus Singleton<NeSystemUseAbility> at +0x40 (dat_140f8ae10 in the constructor; instance dat_1415683f8). Vectors of 0x14-byte requests at +0x48 and of 0x18-byte results with a target slot at +0x60. Own slots: ??_G, vf01, vf04, vf05, vf06 (folded with NeSystemUseExAbility's), vf07 (0x0e) and GetPacketType (0x0f); the last two were missing from symbols.txt and were added. Use 0x1401ffc90 is called from 0x1400693da and 0x14006a08c. The STL instantiations 0x1401ff8b0 (~vector), 0x1401fff50 (deallocate) and 0x1401ff5e0 (_Emplace_reallocate) in and before the block stay unassigned."
+scope_functions = ["0x1401ff820", "0x1401ff940", "0x1401ff980", "0x1401ffa10", "0x1401ffa20", "0x1401ffa30", "0x1401ffa80", "0x1401ffaf0", "0x1401ffc90", "0x1401ffd40"]
+class_recovery = "partial"
+recovery_notes = "10/10 listed functions exact; relocations checked one-to-one, with two calls to the folded empty body 0x14001f580 (INetworkEvent::vf01 and the result handler). Nothing in this unit fills the result queue. Payload field meanings, the ability handler sub_140067f30 and the name Use are guesses."
+behavior = "Shares the use of an ability. Use queues a type 0x0e packet with the packed ability word, a value and a packed flag word. Every update (vf04) sends queued requests with Send(packet, 4, 1) and queued results with SendTo(packet, target, 1), each stamped with the own session and the next event sequence, and empties both queues. A received request (vf05) is handed to the battle system's ability handler when there is one; a received result (vf06) goes to an empty function. vf01 empties both queues and sets INetworkEvent +0x38 to 1."
+elapsed_hours = 0.11
+iterations = 6
+discoveries = ["Claim #951: vf04 copies each queue element to a local and passes it by reference to one inline send helper per queue, which makes its own copy of the payload. Without the helpers, or with by-value parameters, the frame layout differs. Use pushes a copy of the finished payload."]
 
 [[unit]]
 module = "DBXV2"
@@ -6219,6 +6333,22 @@ behavior = "Animated SEARCHBG background of the room-search menu. Load requests 
 elapsed_hours = 0.3507
 iterations = 1
 discoveries = ["Claim #693: CharacterFileHandle slot calls must be real virtual calls; the shared callHandle<Result, slot> function-pointer helper reorders the next call's argument setup (EmTextureContainer::Create). The .ems header also needs a named local before IEmSpriteNode::Instantiate.", "Historical #693 /fp:precise result: the fade restart test needed !(time >= duration). Superseded by the approved /fp:fast mode in #892/#893, under which natural time < duration matches.", "IEmSpriteBatch's virtual -1 index arguments are unsigned (mov imm32 rather than lea from a zero register), and the imported ~EmSpriteAccum must be declared so that the destructor call is emitted.", "Claim #893 (shared flag prerequisite #892): 0.3507 hours claim-to-verification wall time, one compile/compare iteration; earlier #693 measured 0.3 hours and 9 iterations. Natural time/duration comparisons preserve all 15/15 listed functions and 2,316 bytes. Full Ninja and relocation review preserve all 5,510 prior exact bodies and add three functions / 1,358 bytes across FrameTiming, Light and NeSystemResultScore. Other-module object hashes unchanged; class recovery unchanged."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Menu/SearchSetting"
+band = 3
+reason = "#946: class expansion of the deleting-destructor-only group; PartySetting (#891) was the structural template. All ten functions exact."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: XG::Game::Menu::SearchSetting : Menu::OggyBase. Vtable dat_1410cbfc0: own slots are [0] ??_G 0x1405e0490 and [9] vf09 0x1405e0690; slot [11] 0x14058bf20 is folded with and owned by PartySetting. The run ends at 0x1405e0c10: 0x1405e0f10 is only called from the later SelectCharacter run. Layout: mode +0x1e0, owned CmnSetting +0x1e8 and ButtonGuide +0x1f0. +0x1d8 is never accessed here."
+scope_functions = ["0x1405e03a0", "0x1405e0490", "0x1405e0520", "0x1405e0550", "0x1405e05f0", "0x1405e0690", "0x1405e0810", "0x1405e08c0", "0x1405e0970", "0x1405e0c10"]
+class_recovery = "partial"
+recovery_notes = "10/10 listed functions exact. The ten option groups, 56 text keys, ten value tables and two title records were read from the image; every relocation of the exact functions maps one-to-one. Enum, field and method names are inferred from the two flows that use the menu (FlowAvatarSearch, FlowPartySearch) and the text keys. The meaning of AvatarSearchParam +0x10 (always 2), +0x1d8 and the caller allocation size are unconfirmed."
+behavior = "Search condition menu: builds four option rows for either the avatar or the party search, replaces the map options when the rule row changes, shows title and button guide, and converts the selected rows to search parameters."
+elapsed_hours = 0.2
+iterations = 13
+discoveries = ["vf09: the title record array must end its scope before the last call; otherwise its escaped address blocks the retail tail call (0x176 against 0x175 bytes). An inline helper gives the same code.", "SetupParty adds only the options of group 7 (maps 5 to 9) to the shared maps although the initially selected rule is 'any'; the link callback adds groups 7, 8 and 9 for that rule.", "The avatar rows are only built while 0x14061b6d0 returns nonzero; GetAvatarParam returns fixed defaults otherwise."]
 
 [[unit]]
 module = "DBXV2"
