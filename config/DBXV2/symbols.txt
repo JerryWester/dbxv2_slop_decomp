@@ -14084,10 +14084,10 @@
 0x1402c63f8 0x79 frag_1402c63f8 kind=frag
 0x1402c6471 0x6 frag_1402c6471 kind=frag
 0x1402c6480 0xdd ?FindPscSpec@Common@Game@XG@@YAPEBUPscSpec@123@HHHPEBUPscHeader@123@E@Z kind=func
-0x1402c6560 0x21 XG::Game::Common::CharaCustomSpec::CharaCustomSpec_ctor_or_dtor_1 kind=func  # guess
-0x1402c6590 0xf sub_1402c6590 kind=leaf
-0x1402c65a0 0x46 ??_GCharaCustomSpec@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1402c65f0 0x1d sub_1402c65f0 kind=func
+0x1402c6560 0x21 ??0CharaCustomSpec@Common@Game@XG@@QEAA@XZ kind=func # #999
+0x1402c6590 0xf ??1CharaCustomSpec@Common@Game@XG@@UEAA@XZ kind=func # #999
+0x1402c65a0 0x46 ??_GCharaCustomSpec@Common@Game@XG@@UEAAPEAXI@Z kind=func # #999
+0x1402c65f0 0x1d ?Apply@CharaCustomSpec@Common@Game@XG@@QEBAXPEAUPscSpec@234@HH@Z kind=func # #999
 0x1402c660d 0x78 frag_1402c660d kind=frag
 0x1402c6685 0x176 frag_1402c6685 kind=frag
 0x1402c67fb 0x55 frag_1402c67fb kind=frag

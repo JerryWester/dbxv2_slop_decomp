@@ -1,4 +1,5 @@
 #pragma once
+#include <cstddef>
 #include "Game/Common/EgcConverter.h"
 
 namespace XG {
@@ -83,10 +84,27 @@ struct PscEntry {
 struct PscSpec {
     int costume_id;             // 0x00
     int flag_id;                // 0x04
-    unsigned char unk08[0xc0];  // 0x08..0xc8
+    unsigned char unk08[0x10];
+    // CharaCustomSpec writes these payload fields. Numeric names describe
+    // offsets; stat meanings and the types of copied raw words are unresolved.
+    float value18;
+    unsigned char unk1c[4];
+    float value20;
+    unsigned int bits24;
+    unsigned char unk28[0x0c];
+    float value34;
+    unsigned int bits38, bits3c, bits40, bits44, bits48;
+    unsigned char unk4c[4];
+    float value50, value54, value58, value5c;
+    unsigned int bits60, bits64, bits68, bits6c;
+    unsigned int bits70, bits74, bits78, bits7c;
+    unsigned char unk80[0x44];
+    unsigned int bitsc4;
 };
 
 static_assert(sizeof(PscSpec) == 0xc8, "PscSpec size");
+static_assert(offsetof(PscSpec, value18) == 0x18 && offsetof(PscSpec, value34) == 0x34, "PSC scaled fields");
+static_assert(offsetof(PscSpec, value50) == 0x50 && offsetof(PscSpec, bitsc4) == 0xc4, "PSC payload bounds");
 
 void FixupPsaHeader(PsaHeader* hdr);
 PsaEntry* GetPsaEntry(int index, PsaHeader* hdr);

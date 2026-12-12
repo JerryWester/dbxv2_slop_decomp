@@ -852,6 +852,10 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Common/CharaCustomSpec"
+functions = ["0x1402c6560", "0x1402c6590", "0x1402c65a0", "0x1402c65f0"]
+
+[[unit]]
 name = "Game/Common/CharaMaterialController"
 complete = true
 functions = ["0x140291500", "0x1402919b0"]
