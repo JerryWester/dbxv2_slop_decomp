@@ -1,0 +1,84 @@
+#pragma once
+#include "Game/Battle/INetworkEvent.h"
+
+namespace XG {
+namespace Game {
+namespace Battle {
+
+struct GbbMsCommandArgs;
+
+// Declaration view of the Gbb mission base class (RTTI GBBMissionCommon,
+// derived by GBBMissionObjectBreak and GBBMissionPointRally), as seen by the
+// NeGbbMs* network events. GUESS: member and virtual names.
+class GBBMissionCommon {
+public:
+    virtual ~GBBMissionCommon();
+    virtual void vf01();
+    virtual void vf02();
+    virtual void vf03();
+    virtual void vf04();
+    virtual void vf05();
+    virtual void vf06();
+    virtual void vf07();
+    virtual void vf08();
+    virtual void vf09();
+    virtual void vf10();
+    virtual void vf11();
+    virtual void vf12();
+    virtual void vf13();
+    // Runs a network command (NeGbbMsCommonCommand).
+    virtual void vf14(int session, unsigned char command, const GbbMsCommandArgs* args);
+
+    void ReceiveSyncReply(short session);  // sub_1401a3dc0
+
+    unsigned char m_unknown08[4];
+    int m_unknown0c;       // compared with the key on receive
+    unsigned char m_id10;  // key of the mission table
+    unsigned char m_unknown11;
+    unsigned char m_unknown12;
+};
+
+// GUESS: names. Mission table (an unordered_map keyed by one byte).
+struct GbbMissionTable {
+    GBBMissionCommon* Find(unsigned char id);  // sub_1401a4fd0
+};
+
+// GUESS: names. Battle system (dat_1415681c0).
+struct GbbMissionBattleSystem {
+    int IsGbb();  // sub_140155f70
+    unsigned char m_unknown0000[0xf2b0];
+    GbbMissionTable m_missionsf2b0;  // +0xf2b0
+};
+
+// The eight bytes after the head in the NeGbbMs* payloads: which mission object
+// the packet is for, plus the command byte of NeGbbMsCommonCommand.
+struct GbbMissionKey {
+    GbbMissionKey() {}
+
+    void Reset() {
+        m_unknown00 = 0;
+        m_mission01 = 0;
+        m_unknown02 = -1;
+        m_unknown03 = 0xff;
+        m_unknown05 = -1;
+        m_unknown06 = -1;
+        m_unknown07 = -1;
+        m_command04 = 0;
+    }
+    // An int parameter keeps the retail dword load (see SetSession).
+    void SetUnknown02(int value) { m_unknown02 = static_cast<signed char>(value); }
+
+    unsigned char m_unknown00;
+    unsigned char m_mission01;  // GBBMissionCommon +0x10
+    signed char m_unknown02;    // GBBMissionCommon +0x0c
+    unsigned char m_unknown03;  // GBBMissionCommon +0x12
+    unsigned char m_command04;
+    signed char m_unknown05;    // separate fields: an array brings in a /GS cookie
+    signed char m_unknown06;
+    signed char m_unknown07;
+};
+static_assert(sizeof(GbbMissionKey) == 8, "observed payload part");
+
+}  // namespace Battle
+}  // namespace Game
+}  // namespace XG
