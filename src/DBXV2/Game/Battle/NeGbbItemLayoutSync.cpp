@@ -83,21 +83,6 @@ void NeGbbItemLayoutSync::Request(const GbbItemLayout* layout) {
     }
 }
 
-CPacketGbbItemLayoutSync::CPacketGbbItemLayoutSync(const GbbItemLayoutSyncData* data)
-    : NetPacketBase(data, sizeof(GbbItemLayoutSyncData)) {
-}
-
-// Out of line: Request calls 0x1402152d0 (see CPacketGbbItemStateConfirm).
-CPacketGbbItemLayoutSync::~CPacketGbbItemLayoutSync() {
-}
-
-CPacketGbbItemLayoutSync* CPacketGbbItemLayoutSync::Create(const void* data, int size) {
-    if (data == nullptr) {
-        return nullptr;
-    }
-    return XG_NEW CPacketGbbItemLayoutSync(data, size);
-}
-
 }  // namespace Battle
 }  // namespace Game
 }  // namespace XG

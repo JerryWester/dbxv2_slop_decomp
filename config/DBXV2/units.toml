@@ -123,6 +123,12 @@ inline_level = 2  # #848/#898: packet lifetime inlines within its own TU
 functions = ["0x140214dc0", "0x140214df0", "0x140214e00", "0x140214e50"]
 
 [[unit]]
+name = "Game/Battle/CPacketGbbItemLayoutSync"
+complete = true
+inline_level = 2  # #848/#916: packet lifetime boundary
+functions = ["0x1402152a0", "0x1402152d0", "0x1402152e0", "0x140215330"]
+
+[[unit]]
 name = "Game/Battle/CPacketGbbItemStateConfirm"
 complete = true
 inline_level = 2  # #848/#899: packet lifetime boundary
@@ -903,11 +909,7 @@ functions = [
 [[unit]]
 name = "Game/Battle/NeGbbItemLayoutSync"
 complete = false
-functions = [
-  "0x140214ee0", "0x140214f30", "0x140215050", "0x140215090",
-  "0x140215100", "0x140215110", "0x140215170", "0x1402152a0",
-  "0x1402152d0", "0x1402152e0", "0x140215330",
-]
+functions = ["0x140214ee0", "0x140214f30", "0x140215050", "0x140215090", "0x140215100", "0x140215110", "0x140215170"]
 
 [[unit]]
 name = "Game/Battle/NeGbbItemStateConfirm"
