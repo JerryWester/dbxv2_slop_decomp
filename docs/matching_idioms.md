@@ -112,6 +112,25 @@ false `noexcept`, or replacement STL internals.
   parameters the multiplication stays (seen in `EmDrawUtil::DrawPlaneGridBase`,
   which uses `lerp(-1.0f, 1.0f, t)`).
 
+- **Volatile registers live across a call to a private helper (xgcore, v140):**
+  when the target keeps `this` or a pointer in `r8`-`r11` across a call, the
+  compiler knew which registers the callee uses. Plain `cl /c` does the same if
+  the callee is defined earlier in the TU with internal linkage
+  (`static __declspec(noinline)`); an external definition in the same TU does
+  not work. Write the helper's real body: its register use decides the result.
+  `fncmp.py` skips static functions, so keep the manifest entry in the owning
+  unit. See `Eva/EmMatrixMath.h` (`MultiplyMatrix`, `TransposeRotation`).
+- **Matrix products (xgcore):** `EmMatrix operator*(const EmMatrix& a, const
+  EmMatrix& b) { EmMatrix r = a; return *MultiplyMatrix(&r, &b); }` gives the
+  interleaved `load, load, store` row copies. Copying `*MultiplyMatrix(&t, &b)`
+  into a named local or taking `a` by value gives `load, store` pairs.
+- **Stack slot shared by two matrices:** put the second one in its own inline
+  helper (`setVsMatrix(device, reg, m)` with a local transposed copy).
+- **`1 << i` in a loop** becomes an induction variable updated with `rol r, 1`;
+  `_rotl(1, i)` does not.
+- **List release loops:** `p = cur; cur = cur->next; delete p;` and `next =
+  cur->next; delete cur; cur = next;` compile differently. Try both.
+
 ## Inheritance, Alignment & Cross-DLL Imports
 
 - **Imported `XG::Singleton<T>` from `render_pass_x64`:**

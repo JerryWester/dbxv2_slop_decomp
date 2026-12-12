@@ -1,5 +1,6 @@
 #include <string.h>
 #include "Eva/EmMaterial.h"
+#include "Eva/EmMatrixMath.h"
 #include "Eva/EmShaderDriver.h"
 #include "GE/Device.h"
 
@@ -8,11 +9,7 @@ namespace Eva {
 
 enum EmResult : int {};
 
-// Unexported matrix helpers.
-EmMatrix* MultiplyMatrix(EmMatrix* dst, const EmMatrix* src);  // sub_18000f8e0, dst = dst * src
-void EmMatrixInverse(EmMatrix* out, const EmMatrix* in);        // sub_180041aa0
-void MatrixTranspose(EmMatrix* out, const EmMatrix* in);        // sub_180031440
-void MatrixInverseRigid(EmMatrix* m);                           // sub_1800726c0  rotation and translation only
+void EmMatrixInverse(EmMatrix* out, const EmMatrix* in);  // sub_180041aa0, unexported
 
 // Driver tables (names and register counts).
 extern const EmShaderParamInfo g_shader_param_info[0x66];          // dat_180111350
@@ -35,34 +32,34 @@ enum {
     CMD_VS_CONSTANT_FLOAT = 0x2f,
 };
 
-inline void transpose(EmMatrix& out, const EmMatrix& in) {
-    __m128 r0 = in.r[0];
-    __m128 r1 = in.r[1];
-    __m128 r2 = in.r[2];
-    __m128 r3 = in.r[3];
-    _MM_TRANSPOSE4_PS(r0, r1, r2, r3);
-    out.r[0] = r0;
-    out.r[1] = r1;
-    out.r[2] = r2;
-    out.r[3] = r3;
+inline EmVector rotate(EmVector v, const EmMatrix& m) {
+    EmVector r;
+    r.v = _mm_mul_ps(_mm_set1_ps(v.x), m.r[0]);
+    r.v = _mm_add_ps(r.v, _mm_mul_ps(_mm_set1_ps(v.y), m.r[1]));
+    r.v = _mm_add_ps(r.v, _mm_mul_ps(_mm_set1_ps(v.z), m.r[2]));
+    return r;
 }
 
 inline GE::DeviceBase* contextDevice(EmDrawContext* context) { return &context->m_ge_device_context.m_device; }
 
+inline void setVsMatrix(EmDrawContext* context, unsigned int reg, const EmMatrix& m) {
+    EmMatrix t;
+    Transpose(t, m);
+    contextDevice(context)->SetVertexShaderConstantFloat(reg, t.m[0], 4);
+}
+
 // The light direction in object space, pointing at the light (EmShaderContext::GetLightDirection
 // moved into the world's inverse rotation).
-__forceinline void getLightVector(EmVector& out, const EmShaderContext& shader, int index) {
+__forceinline void getLightVector(EmVector& out, const EmShaderContext& shader, const int& index) {
     EmMatrix m = shader.m_world;
-    MatrixTranspose(&m, &m);
+    TransposeRotation(&m, &m);
     EmVector dir;
     if (static_cast<unsigned int>(index) <= 3)
         dir = shader.m_light_direction[index];
     else
         dir = EmMathConst::vX;
-    EmVector v;
-    v.v = _mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_set1_ps(dir.x), m.r[0]), _mm_mul_ps(_mm_set1_ps(dir.y), m.r[1])),
-                     _mm_mul_ps(_mm_set1_ps(dir.z), m.r[2]));
-    float length = sqrtf(v.x * v.x + v.y * v.y + v.z * v.z);
+    EmVector v = rotate(dir, m);
+    float length = sqrtf(v.y * v.y + v.x * v.x + v.z * v.z);
     if (length != 0.0f) v.v = _mm_mul_ps(v.v, _mm_set1_ps(1.0f / length));
     out.v = _mm_setr_ps(-v.x, -v.y, -v.z, -v.w);
 }
@@ -71,42 +68,59 @@ __forceinline void getLightVector(EmVector& out, const EmShaderContext& shader, 
 __forceinline void getEyePosition(EmVector& out, const EmShaderContext& shader) {
     EmMatrix m;
     shader.GetWV(m);
-    MatrixInverseRigid(&m);
+    InverseRigid(&m);
     out = m.Row(3);
 }
 
 }  // namespace
 
-// The rim light colour: the rim colour premultiplied by its alpha, scaled
-// between the two rim parameters by how far the camera faces away from light 0
-// (sub_180068e80).
 namespace {
 __forceinline bool testFlag(const unsigned int* words, int i) {
     int index = i >> 5;
     unsigned int word = words[index];
     return (word & (1u << (i - (index << 5)))) != 0;
 }
+
+// -1..1 to 0..1.
+inline float toUnitRange(const float& f) { return (f + 1.0f) * 0.5f; }
+
+inline EmColor premultiply(const EmColor& c) {
+    EmColor r;
+    r.Set(c.r * c.a, c.g * c.a, c.b * c.a, 1.0f);
+    return r;
+}
+
+inline EmColor scale(const EmColor& c, float f) {
+    EmColor r = c;
+    r.v = _mm_mul_ps(r.v, _mm_set1_ps(f));
+    return r;
+}
 }  // namespace
 
-__declspec(noinline) void GetRimLightParameter(EmVector& out, const EmShaderContext& shader) {
+// The rim light colour: the rim colour premultiplied by its alpha, scaled
+// between the two rim parameters by how far the camera faces away from light 0
+// (sub_180068e80).
+// Internal, like the matrix helpers: its callers keep the context in r10.
+static __declspec(noinline) void GetRimLightParameter(EmVector& out, const EmShaderContext& shader) {
     EmVector light = shader.m_light_direction[0];
-    EmVector view(shader.m_view.m[0][2], shader.m_view.m[1][2], shader.m_view.m[2][2], 0.0f);
-    float t = (1.0f - (view.x * light.x + view.y * light.y + view.z * light.z)) * 0.5f;
-    EmVector color = shader.m_rim_color;
+    EmMatrix m = shader.m_view;
+    EmVector view(m.m[0][2], m.m[1][2], m.m[2][2], 0.0f);
+    float dot = view.x * light.x + view.y * light.y + view.z * light.z;
+    float t = toUnitRange(-dot);
+    EmColor color;
+    color.v = shader.m_rim_color.v;
     float near_param = shader.m_rim_param[0];
     float far_param = shader.m_rim_param[1];
-    EmVector a(color.x * color.w, color.y * color.w, color.z * color.w, 1.0f);
-    a.v = _mm_mul_ps(a.v, _mm_set1_ps(near_param));
-    EmVector b(color.x * color.w, color.y * color.w, color.z * color.w, 1.0f);
-    b.v = _mm_mul_ps(b.v, _mm_set1_ps(far_param));
+    EmColor a = scale(premultiply(color), near_param);
+    EmColor b = scale(premultiply(color), far_param);
     float lo = near_param > 0.0f ? near_param : 0.0f;
     float hi = far_param > 0.0f ? far_param : 0.0f;
-    EmVector r;
+    EmColor r;
     r.v = _mm_add_ps(_mm_mul_ps(_mm_sub_ps(b.v, a.v), _mm_set1_ps(t)), a.v);
     out.w = (hi - lo) * t + lo;
-    out.x = r.x;
-    out.y = r.y;
-    out.z = r.z;
+    out.x = r.r;
+    out.y = r.g;
+    out.z = r.b;
 }
 
 // Driver base classes -----------------------------------------------------------
@@ -122,7 +136,7 @@ __forceinline IEmShaderDriver::~IEmShaderDriver() {
 #define EM_DRIVER(Name)                                                \
     class Name : public IEmShaderDriver {                              \
     public:                                                            \
-        explicit Name(unsigned int handle) : IEmShaderDriver(handle) {} \
+        explicit Name(unsigned int handle) { m_handle = handle; } \
         virtual ~Name() {}                                             \
         virtual void Apply(EmDrawContext* context);                    \
     }
@@ -130,7 +144,7 @@ __forceinline IEmShaderDriver::~IEmShaderDriver() {
 #define EM_DRIVER_INDEXED(Name)                                                                   \
     class Name : public IEmShaderDriver {                                                         \
     public:                                                                                       \
-        Name(unsigned int handle, int index) : IEmShaderDriver(handle), m_index(index) {}         \
+        Name(unsigned int handle, int index) : m_index(index) { m_handle = handle; }              \
         virtual ~Name() {}                                                                        \
         virtual void Apply(EmDrawContext* context);                                               \
         int m_index; /* 0x18 */                                                                   \
@@ -158,10 +172,8 @@ void EmShaderDriverMatrixWVP::Apply(EmDrawContext* context) {
 void EmShaderDriverMatrixVP::Apply(EmDrawContext* context) {
     const EmShaderContext& shader = context->m_shader_context;
     EmMatrix projection = shader.m_projection;
-    EmMatrix view = shader.m_view;
-    EmMatrix m;
-    transpose(m, *MultiplyMatrix(&view, &projection));
-    contextDevice(context)->SetVertexShaderConstantFloat(4, m.m[0], 4);
+    EmMatrix m = shader.m_view * projection;
+    setVsMatrix(context, 4, m);
 }
 
 void EmShaderDriverMatrixWLP_PM::Apply(EmDrawContext* context) {
@@ -169,9 +181,8 @@ void EmShaderDriverMatrixWLP_PM::Apply(EmDrawContext* context) {
     EmMatrix world = shader.m_world;
     EmMatrix light_vp;
     shader.GetLightVP_PM(light_vp);
-    EmMatrix m = world;
-    transpose(m, *MultiplyMatrix(&m, &light_vp));
-    contextDevice(context)->SetVertexShaderConstantFloat(0x18, m.m[0], 4);
+    EmMatrix m = world * light_vp;
+    setVsMatrix(context, 0x18, m);
 }
 
 void EmShaderDriverMatrixWLPB_PM::Apply(EmDrawContext* context) {
@@ -180,10 +191,8 @@ void EmShaderDriverMatrixWLPB_PM::Apply(EmDrawContext* context) {
     EmMatrix light_vp;
     shader.GetLightVP_PM(light_vp);
     EmMatrix scale_bias = shader.m_light_scale_bias_pm;
-    EmMatrix w = world;
-    EmMatrix m = *MultiplyMatrix(&w, &light_vp);
-    transpose(m, *MultiplyMatrix(&m, &scale_bias));
-    contextDevice(context)->SetVertexShaderConstantFloat(0x1c, m.m[0], 4);
+    EmMatrix m = world * light_vp * scale_bias;
+    setVsMatrix(context, 0x1c, m);
 }
 
 void EmShaderDriverMatrixWVP_Prev::Apply(EmDrawContext* context) {
@@ -191,9 +200,8 @@ void EmShaderDriverMatrixWVP_Prev::Apply(EmDrawContext* context) {
     EmMatrix view = shader.m_view_prev;
     EmMatrix projection = shader.m_projection_prev;
     EmMatrix world = shader.m_world_prev;
-    EmMatrix wv = *MultiplyMatrix(&world, &view);
-    transpose(projection, *MultiplyMatrix(&wv, &projection));
-    contextDevice(context)->SetVertexShaderConstantFloat(8, projection.m[0], 4);
+    EmMatrix m = world * view * projection;
+    setVsMatrix(context, 8, m);
 }
 
 void EmShaderDriverMatrixWIT::Apply(EmDrawContext* context) {
@@ -210,7 +218,7 @@ void EmShaderDriverMatrixWV::Apply(EmDrawContext* context) {
 
 void EmShaderDriverMatrixW::Apply(EmDrawContext* context) {
     EmMatrix m;
-    transpose(m, context->m_shader_context.m_world);
+    TransposeDirect(m, context->m_shader_context.m_world);
     contextDevice(context)->SetVertexShaderConstantFloat(0x24, m.m[0], 3);
 }
 
@@ -219,9 +227,8 @@ void EmShaderDriverMatrixWLP_SM::Apply(EmDrawContext* context) {
     EmMatrix world = shader.m_world;
     EmMatrix light_vp;
     shader.GetLightVP_SM(light_vp);
-    EmMatrix m = world;
-    transpose(m, *MultiplyMatrix(&m, &light_vp));
-    contextDevice(context)->SetVertexShaderConstantFloat(0x10, m.m[0], 4);
+    EmMatrix m = world * light_vp;
+    setVsMatrix(context, 0x10, m);
 }
 
 void EmShaderDriverMatrixWLPB_SM::Apply(EmDrawContext* context) {
@@ -230,10 +237,8 @@ void EmShaderDriverMatrixWLPB_SM::Apply(EmDrawContext* context) {
     EmMatrix light_vp;
     shader.GetLightVP_SM(light_vp);
     EmMatrix scale_bias = shader.m_light_scale_bias_sm;
-    EmMatrix w = world;
-    EmMatrix m = *MultiplyMatrix(&w, &light_vp);
-    transpose(m, *MultiplyMatrix(&m, &scale_bias));
-    contextDevice(context)->SetVertexShaderConstantFloat(0x14, m.m[0], 4);
+    EmMatrix m = world * light_vp * scale_bias;
+    setVsMatrix(context, 0x14, m);
 }
 
 // Global drivers ----------------------------------------------------------------
@@ -358,11 +363,11 @@ void EmShaderDriverChain::Create(const EmShaderDriverFlagSet& flags) {
     IEmShaderDriver* tail = nullptr;
     if (flags.m_matrix) {
         for (int i = 0; i < MATRIX_ID_NUM; ++i)
-            if (flags.m_matrix & _rotl(1, i)) createDriverListMatrix((EmShaderDriverMatrixId)i, &m_drivers, &tail);
+            if (flags.m_matrix & (1 << i)) createDriverListMatrix((EmShaderDriverMatrixId)i, &m_drivers, &tail);
     }
     if (flags.m_global) {
         for (int i = 0; i < GLOBAL_ID_NUM; ++i)
-            if (flags.m_global & _rotl(1, i)) createDriverListGlobal((EmShaderDriverGlobalId)i, &m_drivers, &tail);
+            if (flags.m_global & (1 << i)) createDriverListGlobal((EmShaderDriverGlobalId)i, &m_drivers, &tail);
     }
     IEmShaderDriverParam* param_tail = nullptr;
     if (flags.m_vs[0] | flags.m_vs[1]) {
@@ -384,20 +389,19 @@ int EmShaderDriverChain::Save(void* data, int size) {
 }
 
 void EmShaderDriverChain::Release() {
-    IEmShaderDriver* driver = m_drivers;
-    while (driver) {
-        IEmShaderDriver* next = driver->m_next;
-        delete driver;
-        driver = next;
+    if (m_drivers) {
+        releaseDriverGlobal(m_drivers);
+        m_drivers = nullptr;
     }
-    m_drivers = driver;
-    IEmShaderDriverParam* param = m_params;
-    while (param) {
-        IEmShaderDriverParam* next = param->m_next;
-        delete param;
-        param = next;
+    if (m_params) {
+        IEmShaderDriverParam* param = m_params;
+        while (param) {
+            IEmShaderDriverParam* current = param;
+            param = param->m_next;
+            delete current;
+        }
+        m_params = nullptr;
     }
-    m_params = param;
 }
 
 void EmShaderDriverChain::Apply(EmDrawContext* context, unsigned int flags) {
@@ -498,9 +502,9 @@ IEmShaderDriver* EmShaderDriverChain::createDriverGlobal(EmShaderDriverGlobalId 
 
 void EmShaderDriverChain::releaseDriverGlobal(IEmShaderDriver* driver) {
     while (driver) {
-        IEmShaderDriver* next = driver->m_next;
-        delete driver;
-        driver = next;
+        IEmShaderDriver* current = driver;
+        driver = driver->m_next;
+        delete current;
     }
 }
 
