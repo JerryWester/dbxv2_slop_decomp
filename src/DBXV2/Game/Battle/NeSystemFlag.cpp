@@ -85,22 +85,6 @@ void NeSystemFlag::vf04(Job::HandlePrefix* job) {
     m_queue48.clear();
 }
 
-CPacketSystemFlag::CPacketSystemFlag(const SystemFlagData* data)
-    : NetPacketBase(data, sizeof(SystemFlagData)) {
-}
-
-// Out of line: vf04 calls 0x140213970. PARTIAL: the retail deleting
-// destructor 0x140213980 inlines it (see CPacketGbbBattleStats).
-CPacketSystemFlag::~CPacketSystemFlag() {
-}
-
-CPacketSystemFlag* CPacketSystemFlag::Create(const void* data, int size) {
-    if (data == nullptr) {
-        return nullptr;
-    }
-    return XG_NEW CPacketSystemFlag(data, size);
-}
-
 }  // namespace Battle
 }  // namespace Game
 }  // namespace XG

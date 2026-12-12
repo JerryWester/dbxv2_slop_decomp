@@ -177,6 +177,12 @@ inline_level = 2  # #848/#907: packet lifetime boundary
 functions = ["0x14021bd60", "0x14021bd90", "0x14021bda0", "0x14021bdf0"]
 
 [[unit]]
+name = "Game/Battle/CPacketSystemFlag"
+complete = true
+inline_level = 2  # #848/#908: packet lifetime boundary
+functions = ["0x140213940", "0x140213970", "0x140213980", "0x1402139d0"]
+
+[[unit]]
 name = "Game/Battle/CharacterFileTable"
 functions = [
   "0x1402db6a0", "0x1402db770", "0x1402db830", "0x1402db870", "0x1402db8c0",
@@ -982,12 +988,8 @@ functions = [
 
 [[unit]]
 name = "Game/Battle/NeSystemFlag"
-complete = false
-functions = [
-  "0x1402133f0", "0x140213500", "0x140213540", "0x1402135c0",
-  "0x1402135d0", "0x140213630", "0x140213710", "0x140213820",
-  "0x140213940", "0x140213970", "0x140213980", "0x1402139d0",
-]
+complete = true
+functions = ["0x1402133f0", "0x140213500", "0x140213540", "0x1402135c0", "0x1402135d0", "0x140213630", "0x140213710", "0x140213820"]
 
 [[unit]]
 name = "Game/Battle/NeSystemLock"
