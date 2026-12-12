@@ -6,47 +6,45 @@
 
 namespace XG {
 
-// Same size and relocations as the target; only the drive loop's induction
-// variable differs (target derives it from the advancing path pointer, this
-// build keeps a separate counter). Everything after that loop is identical.
 void SplitPath(const char* path, char* drive, char* dir, char* fname, char* ext) {
     if (!path) {
         return;
     }
 
+    const char* cursor = path;
     const char* colon = strchr(path, ':');
     if (colon) {
-        while (path <= colon) {
+        while (cursor <= colon) {
             if (drive) {
-                *drive++ = *path;
+                *drive++ = *cursor;
             }
-            ++path;
+            ++cursor;
         }
     }
     if (drive) {
         *drive = '\0';
     }
 
-    const char* slash = strrchr(path, '\\');
+    const char* slash = strrchr(cursor, '\\');
     if (slash) {
-        while (path <= slash) {
+        while (cursor <= slash) {
             if (dir) {
-                *dir++ = *path;
+                *dir++ = *cursor;
             }
-            ++path;
+            ++cursor;
         }
     }
     if (dir) {
         *dir = '\0';
     }
 
-    const char* dot = strrchr(path, '.');
+    const char* dot = strrchr(cursor, '.');
     if (dot) {
-        while (path < dot) {
+        while (cursor < dot) {
             if (fname) {
-                *fname++ = *path;
+                *fname++ = *cursor;
             }
-            ++path;
+            ++cursor;
         }
     }
     if (fname) {
@@ -54,7 +52,7 @@ void SplitPath(const char* path, char* drive, char* dir, char* fname, char* ext)
     }
 
     if (dot) {
-        for (char c = *++path; c; c = *++path) {
+        for (char c = *++cursor; c; c = *++cursor) {
             if (ext) {
                 *ext++ = c;
             }

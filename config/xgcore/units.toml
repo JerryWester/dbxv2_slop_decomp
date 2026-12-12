@@ -483,7 +483,7 @@ functions = ["0x1800d5670", "0x1800d56b0", "0x1800d5770", "0x1800d5860"]
 
 [[unit]]
 name = "XG/Path"
-complete = false
+complete = true
 functions = [
     "0x1800d4b20", "0x1800d4ca0", "0x1800d4d10", "0x1800d4d80",
     "0x1800d4dc0", "0x1800d4df0", "0x1800d4e20",
