@@ -3,6 +3,8 @@
 #include "Eva/EmIndexBuffer.h"
 #include "Eva/EmMaterial.h"
 #include "Eva/EmMaterialContainer.h"
+#include "Eva/EmMaterialContainerList.h"
+#include "Eva/EmMatrixMath.h"
 #include "Eva/EmSampler.h"
 #include "Eva/EmTexture.h"
 #include "Eva/EmTextureContainer.h"
@@ -18,9 +20,6 @@
 
 namespace XG {
 namespace Eva {
-
-EmMatrix* MultiplyMatrix(EmMatrix* dst, const EmMatrix* src);
-void sub_1800abff0(EmDrawContext* context, const ModelMeshGroup* group);  // not recovered
 
 namespace {
 
@@ -130,6 +129,20 @@ inline void setIndexBuffer(EmIndexBufferMemoryPool* pool, EmDrawContext* context
     setResource(context->m_ge_device_context, CMD_INDEX_BUFFER, buffer->m_buffer);
 }
 
+inline const EmColor& getAnimationColor(const Material& m, unsigned int flags, unsigned int i) {
+    return flags & (1 << i) ? reinterpret_cast<const EmColor&>(m.animation_values[i]) : EmMathConst::cZero;
+}
+
+inline const EmVector& getAnimationUvOffset(const Material& m, unsigned int flags, unsigned int i) {
+    return flags & (0x10 << i) ? (m.animation_values + 4)[i] : EmMathConst::vZero;
+}
+
+inline void applyMaterial(EmMaterial* material, EmDrawContext* context) {
+    EmTechniqueContainer* techniques = EmTechniqueContainer::GetInstance();
+    techniques->m_techniques[material->m_tech_index]->ApplyTechnique(context);
+    material->m_driver_chain.Apply(context, 3);
+}
+
 // instance selects an instanced variant of the declaration, -1 the plain one.
 inline void applyVertexDeclaration(const EmVsDeclContainer* container, EmDrawContext* context, int index,
                                    int instance) {
@@ -145,6 +158,21 @@ inline void applyVertexDeclaration(const EmVsDeclContainer* container, EmDrawCon
 }
 
 }  // namespace
+
+// Refreshes the samplers of a group when its material changed or was edited.
+void sub_1800abff0(EmDrawContext* context, ModelMeshGroup* group) {
+    EmMaterialContainer* container = context->m_state.m_material_container;
+    if (!container || !(context->m_state.m_flags & EmDrawContext::FLAG_MATERIAL)) return;
+    if (EmMaterialContainerList::m_pInstance->m_internal->m_count <= 0) return;
+    const int index = group->material_index;
+    if (index < 0) return;
+    const EmMaterial* material = container->m_impl->GetMaterial(index);
+    if (!material) return;
+    const ModelSamplerArray* samplers = group->samplers;
+    if (!samplers) return;
+    if (samplers->m_material != material || samplers->m_revision != material->m_context_param.m_revision)
+        group->RefreshSamplers(material);
+}
 
 template <class Traits>
 ModelRenderer<Traits>::ModelRenderer(EmDrawContext& context, const EmMatrix& world, int node_count,
@@ -222,8 +250,7 @@ void ModelRenderer<Traits>::Visit(const ModelGeometry* geometry) {
     if (m_palette_enable) return;
     int node = geometry->unk0c;
     if (node >= 0 && node < m_node_count) {
-        EmMatrix world = m_node_matrices[node];
-        m_local_world = *MultiplyMatrix(&world, &m_world);
+        m_local_world = m_node_matrices[node] * m_world;
     } else {
         m_local_world = m_world;
     }
@@ -238,7 +265,7 @@ void ModelRenderer<Traits>::Visit(const ModelMeshGroup* group) {
         EmVector out;
         if (!TestFrustumCulling(core, out)) return;
     }
-    sub_1800abff0(&m_context, group);
+    sub_1800abff0(&m_context, const_cast<ModelMeshGroup*>(group));
 
     EmMaterial* material = nullptr;
     unsigned int result = 0;
@@ -282,23 +309,14 @@ void ModelRenderer<Traits>::SetMaterial(const ModelMeshGroup* group, const Model
         const Material* animation = m_materials ? getMaterial(m_materials, index) : nullptr;
         if (animation && animation->animation_flags) {
             const unsigned int flags = animation->animation_flags;
-            const EmVector* values = animation->animation_values;
-            for (unsigned int i = 0; i < 4; ++i) {
-                const EmColor& color =
-                    flags & (1 << i) ? reinterpret_cast<const EmColor&>(values[i]) : EmMathConst::cZero;
-                setAnimationColor(m_shader_context, color, i);
-            }
-            for (unsigned int i = 0; i < 4; ++i) {
-                const EmVector& offset = flags & (0x10 << i) ? values[4 + i] : EmMathConst::vZero;
-                setAnimationUvOffset(m_shader_context, offset, i);
-            }
+            for (unsigned int i = 0; i < 4; ++i)
+                setAnimationColor(m_shader_context, getAnimationColor(*animation, flags, i), i);
+            for (unsigned int i = 0; i < 4; ++i)
+                setAnimationUvOffset(m_shader_context, getAnimationUvOffset(*animation, flags, i), i);
         } else {
             m_context.m_state.m_material_animation_channel = 0;
         }
-        EmMaterial* applied = material;
-        EmDrawContext* target = &m_context;
-        EmTechniqueContainer::GetInstance()->m_techniques[applied->m_tech_index]->ApplyTechnique(target);
-        applied->m_driver_chain.Apply(target, 3);
+        applyMaterial(material, &m_context);
     } else {
         EmTechniqueContainer* techniques = EmTechniqueContainer::GetInstance();
         techniques->m_techniques[techniques->m_unk18]->ApplyTechnique(&m_context);
@@ -368,8 +386,8 @@ void ModelRenderer<Traits>::DrawMeshGroup(const ModelMeshGroup* group, const Mod
         const ModelMeshCore* mesh_core = mesh->core;
         setIndexBuffer(EmIndexBufferMemoryPool::m_pInstance, &m_context, mesh_core->index_buffer);
         if (m_palette_enable) {
-            const unsigned int node_count = mesh->node_count;
             const int* nodes = mesh->node_indices;
+            const unsigned int node_count = mesh->node_count;
             for (unsigned int j = 0; j < node_count; ++j)
                 m_ge_device_context.m_device.SetVertexShaderConstantFloat(0x63 + j * 3, m_palette[nodes[j]].m[0], 3);
         }
@@ -391,9 +409,9 @@ void ModelRenderer<Traits>::DrawMesh(const EmPrimitiveType& type, const unsigned
 
 // Two-sided materials draw the back faces first.
 template <class Traits>
-void ModelRenderer<Traits>::DrawMeshImpl(const EmPrimitiveType& type, const unsigned int& vertex_count,
-                                         const unsigned int& primitive_count, const unsigned int& result,
-                                         const EmCullMode& cull, const EmCullMode& back_cull, RendererBaseTag) {
+__declspec(noinline) void ModelRenderer<Traits>::DrawMeshImpl(
+    const EmPrimitiveType& type, const unsigned int& vertex_count, const unsigned int& primitive_count,
+    const unsigned int& result, const EmCullMode& cull, const EmCullMode& back_cull, RendererBaseTag) {
     if (result & 1) {
         setCullMode(m_ge_device_context, back_cull);
         drawIndexed(m_ge_device_context, type, vertex_count, primitive_count);
@@ -403,9 +421,9 @@ void ModelRenderer<Traits>::DrawMeshImpl(const EmPrimitiveType& type, const unsi
 }
 
 template <class Traits>
-void ModelRenderer<Traits>::DrawMeshImpl(const EmPrimitiveType& type, const unsigned int& vertex_count,
-                                         const unsigned int& primitive_count, const unsigned int& result,
-                                         const EmCullMode& cull, const EmCullMode& back_cull, RendererInstancedTag) {
+__declspec(noinline) void ModelRenderer<Traits>::DrawMeshImpl(
+    const EmPrimitiveType& type, const unsigned int& vertex_count, const unsigned int& primitive_count,
+    const unsigned int& result, const EmCullMode& cull, const EmCullMode& back_cull, RendererInstancedTag) {
     setVertexBuffer(m_ge_device_context, m_instancing->buffer, 1);
     if (result & 1) {
         setCullMode(m_ge_device_context, back_cull);

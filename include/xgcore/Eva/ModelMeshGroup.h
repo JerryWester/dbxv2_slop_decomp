@@ -12,6 +12,7 @@ class EmMaterialContainer;
 class ModelMeshCore;
 class ModelMeshGroupCore;
 class ModelMeshGroup;
+class EmDrawContext;
 
 class XGCORE_API ModelSamplerArray {
 public:
@@ -23,6 +24,7 @@ public:
 
 private:
     friend class ModelMeshGroup;
+    friend void sub_1800abff0(EmDrawContext* context, ModelMeshGroup* group);
     template <class Traits> friend class ModelRenderer;
     explicit ModelSamplerArray(const ModelMeshGroupCore* core);
 
@@ -60,6 +62,7 @@ public:
 
 private:
     friend class ModelGeometry;
+    friend void sub_1800abff0(EmDrawContext* context, ModelMeshGroup* group);
     friend int sub_1800aa520(ModelGeometryGroup* group, EmMaterialContainer** container);
     ModelMeshGroup(ModelMeshGroupCore* core);
     void RefreshSamplers(const EmMaterial* material);

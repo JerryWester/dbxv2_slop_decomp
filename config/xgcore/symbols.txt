@@ -4703,7 +4703,7 @@
 0x1800abf00 0x59 sub_1800abf00 kind=leaf
 0x1800abf60 0x55 sub_1800abf60 kind=leaf
 0x1800abfc0 0x30 sub_1800abfc0 kind=func
-0x1800abff0 0x72 sub_1800abff0 kind=leaf
+0x1800abff0 0x72 ?sub_1800abff0@Eva@XG@@YAXPEAVEmDrawContext@12@PEAVModelMeshGroup@12@@Z kind=leaf
 0x1800ac070 0x38 ??1?$ModelRenderer@URendererInstancedTraits@Eva@XG@@@Eva@XG@@QEAA@XZ kind=leaf  # exact (export)
 0x1800ac0b0 0x14f ??0?$ModelRenderer@URendererInstancedTraits@Eva@XG@@@Eva@XG@@QEAA@AEAVEmDrawContext@12@AEBUEmMatrix@12@PEBUInstancedRenderingParam@12@HPEBU412@3@Z kind=leaf  # exact (export)
 0x1800ac200 0x14c ??0?$ModelRenderer@URendererInstancedTraits@Eva@XG@@@Eva@XG@@QEAA@AEAVEmDrawContext@12@AEBUEmMatrix@12@HPEBU412@2@Z kind=leaf  # exact (export)

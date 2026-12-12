@@ -5,7 +5,9 @@
 namespace XG {
 namespace Eva {
 
+class EmDrawContext;
 class EmMaterialContainer;
+class ModelMeshGroup;
 
 struct EmMaterialContainerData {
     EmMaterialContainer* container;  // 0x00
@@ -76,6 +78,7 @@ public:
 private:
     friend class EmMeshGroup;
     friend class EmDraw;
+    friend void sub_1800abff0(EmDrawContext* context, ModelMeshGroup* group);
     static EmMaterialContainerList* m_pInstance;
 };
 
