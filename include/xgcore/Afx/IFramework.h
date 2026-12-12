@@ -90,7 +90,7 @@ public:
     virtual void vf49() = 0;
     virtual void vf50() = 0;
     virtual void vf51() = 0;
-    virtual void vf52() = 0;
+    virtual int vf52() = 0;  // GUESS: nonzero while the app should be audible (AE::Engine::Sync)
     virtual int IsAppActive() = 0;  // [53]
     virtual void vf54() = 0;
     virtual void vf55() = 0;
