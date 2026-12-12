@@ -104,6 +104,9 @@ struct NeNetworkManager {
     static unsigned int GetPlayerCount();                       // sub_1401fd890
     int GetLocalPlayer();  // ICF shared_vfunc_1401FD680: +0x58 (GUESS: name)
     int IsHost() { return m_host54; }  // GUESS: name
+    // Stores the slot at +0x58 and sets +0x54 when it is the own session
+    // slot (GUESS: name).
+    void SetHostSession(int session);                           // sub_1401fdfc0
     // GUESS: meaning of the last arguments.
     void Send(INetPacket* packet, int target, int flag);    // sub_1401fdee0
     void SendTo(INetPacket* packet, int target, int flag);  // sub_1401fdf00

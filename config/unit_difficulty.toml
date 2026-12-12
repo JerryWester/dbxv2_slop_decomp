@@ -5151,6 +5151,23 @@ deferred_reason = "vf04: the source is exact once ~CPacketGbbStats is out of lin
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/NeMasterChange"
+band = 2
+reason = "Issue #876: class expansion of the generated deleting-destructor-only groups NeMasterChange / CPacketMasterChange (DBXV2 non-generated prospective/extension queues exhausted; queued sibling of NeSystemResult #872). 8/9 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "NeMasterChange : INetworkBroadcast : INetworkEvent (vtable dat_140f90b78, 14 slots) plus Singleton<NeMasterChange> at +0x40 (dat_140f90bf0 in the constructor; instance dat_141581a10) and a vector of 0x0c-byte payloads at +0x48. Own slots: ??_G 0x14021bb80, vf04 0x14021bc50, vf06 0x14021bc00. Slot 1 (shared_vfunc_14020C1D0) and slot 8 GetPacketType (shared_vfunc_140087040, returns 4) are ICF bodies and stay unassigned, as do the INetworkEvent slots. Members 0x14021ba30..0x14021be72: constructor, Singleton ??_G 0x14021bb40, and CPacketMasterChange : NetPacketBase (vtable dat_140f90c50): payload constructor 0x14021bd60 (size 0x0c), destructor 0x14021bd90, ??_G 0x14021bda0 and Create 0x14021bdf0. The block holds no function that fills the queue. 0x14021be80 starts NeMasterExit."
+scope_functions = ["0x14021ba30", "0x14021bb40", "0x14021bb80", "0x14021bc00", "0x14021bc50", "0x14021bd60", "0x14021bd90", "0x14021bda0", "0x14021bdf0"]
+class_recovery = "partial"
+recovery_notes = "8/9 listed functions exact. Relocations checked one-to-one: INetworkEvent constructor sub_1401fd170, empty vf01 0x14001f580, the vtables in scope_notes, instance dat_141581a10, HeapFree/operator new imports, SetReceivedSequence sub_1401fd1d0, NextSequence sub_1401fd1e0, the network manager dat_14157f0b0 (Send sub_1401fdee0, SetHostSession sub_1401fdfc0), NetPacketBase sub_1401ff500/sub_1401ff520 and the vector destructor sub_1400b7880 (ICF copy, identified by context). Partial: ??_GCPacketMasterChange. The queue's writer and the payload presets are unidentified."
+behavior = "Session master change (packet type 4). The update (vf04) stamps each queued payload with the own session slot and a new sequence number, sends it with Send(packet, 4, 1) and clears the queue. On receive (vf06) the network manager stores the named session slot at +0x58 and sets its host flag (+0x54) when that slot is its own."
+elapsed_hours = 0.2
+iterations = 1
+discoveries = ["Claim #876: network manager +0x58 is the host's session slot: sub_1401fdfc0 stores it and sets the host flag +0x54 when it equals the own slot +0x50. The existing declaration GetLocalPlayer() of the +0x58 getter is therefore a misleading guess; the senders that compare it with the own slot ask whether this machine is the host."]
+deferred_reason = "??_GCPacketMasterChange (30%): retail inlines the packet destructor while vf04 calls the out-of-line copy; needs the per-unit flag decision in issue #806. The out-of-line choice keeps vf04 and the destructor exact."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/NeQuestCast"
 band = 4
 reason = "Issue #438: DBXV2 prospective exploration rank 1216 (band 4, effort 23.55, low confidence; skipping Game/Menu/*, TtlBtlHudResult, TtlLoadVsCore, and Game/Common/OggyBase pending #423). Both functions (~NeQuestCast 1286B, ??_GNeQuestCast 60B; 1346/1346 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."

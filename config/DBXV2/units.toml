@@ -890,6 +890,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/NeMasterChange"
+complete = false
+functions = [
+  "0x14021ba30", "0x14021bb40", "0x14021bb80", "0x14021bc00",
+  "0x14021bc50", "0x14021bd60", "0x14021bd90", "0x14021bda0",
+  "0x14021bdf0",
+]
+
+[[unit]]
 name = "Game/Battle/NeQuestCast"
 complete = false
 functions = ["0x140208de0", "0x140209410", "0x1402099c0", "0x14020a810", "0x14020ac70"]
