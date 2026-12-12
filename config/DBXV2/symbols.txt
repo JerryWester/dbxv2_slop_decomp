@@ -31590,7 +31590,7 @@
 0x1406e51a0 0x75 XG::Game::Agent::Client::NRTCommand_WaitPutPresent::NRTCommand_WaitPutPresent_ctor_or_dtor_1 kind=func  # guess
 0x1406e5220 0x3d sub_1406e5220 kind=func
 0x1406e5260 0xba sub_1406e5260 kind=func
-0x1406e5320 0x18 XG::Game::Agent::Client::CommandBase::CommandBase_ctor_or_dtor_1 kind=func  # guess
+0x1406e5320 0x18 sub_1406e5320 kind=func  # guess
 0x1406e5350 0x4b sub_1406e5350 kind=func
 0x1406e53a0 0x18 sub_1406e53a0 kind=func
 0x1406e53c0 0x18a sub_1406e53c0 kind=func

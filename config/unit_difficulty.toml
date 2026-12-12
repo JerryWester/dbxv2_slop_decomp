@@ -5202,6 +5202,23 @@ discoveries = ["Claim #933: 0.0714 hours claim-to-scope-verification wall time, 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Agent/Client/CommandBase"
+band = 2
+reason = "#934: untouched prospective exploration rank 3, band 2, effort 8.70, low confidence. RTTI establishes an abstract base, but the separate 24-byte constructor/destructor guess is unrelated container cleanup forwarding. Retired that unsupported class label; no wrapper-only TU promoted."
+blockers = ["#934: identify concrete derived-command/instantiating-TU ownership and original base extent before assigning the isolated deleting wrapper a source TU."]
+scope_reviewed = false
+layout_known = false
+scope_functions = ["0x1406e5610"]
+scope_notes = "Owned 49-byte wrapper restores vtable 0x1410f36c0 and conditionally frees storage. RTTI CommandBase@Client@Agent@Game@XG has no base classes; three contiguous virtual slots are the wrapper, imported _purecall via 0x140eb0dd8, and shared empty body 0x14001f580. No non-generated CommandBase implementation was established. The owned 24-byte forwarding function 0x1406e5320 has no vptr/object initialization and forwards into compiler-generated container cleanup, so its prior ctor_or_dtor guess was replaced by sub_1406e5320. Cleanup was excluded from game implementation scope; no library body was authored or assigned. Actual class fields/size remain unknown."
+class_recovery = "unknown"
+recovery_notes = "No TU/header/source implementation added and zero matching functions/bytes gained. Vtable/interface metadata alone does not establish object size or command protocol behavior. An abstract base wrapper plus an unsupported nearby symbol guess is not a recovered class."
+behavior = "Scope and symbol-ownership correction for the abstract client command base; command execution remains unrecovered."
+elapsed_hours = 0.161
+iterations = 0
+discoveries = ["Claim #934: 0.161 hours claim-to-scope/symbol-verification wall time, zero compiler invocations. Claimed the prospective wrapper and constructor-like guess, then temporarily expanded scope to test the sole-callee delegation hypothesis. Once the callee was identified as compiler-generated container cleanup it was excluded from implementation and the claim body; no library body was implemented. Rebuilt all 249 configured DBXV2 targets for the symbol-map change. All 5548 prior exact instruction bodies/full relocation identities preserved and all 459 compiler objects byte-identical. Comparing saved target sections/symbols shows no section bytes or relocation destinations/types changed; no currently extracted unit references the retired guessed name. Class wrapper remains in exploration pending actual owner/layout evidence."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Agent/Client/InformationListenerContainer"
 band = 3
 reason = "Issue #426: DBXV2 prospective exploration rank 1191 (band 3, effort 15.79, low confidence; ready=0, rebuild=0; skipping Game/Menu/* and Game/Battle/TtlBtlHudResult while Menu work continues in #423). Both functions (~InformationListenerContainer 623B, ??_GInformationListenerContainer 60B; 683/683 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."
