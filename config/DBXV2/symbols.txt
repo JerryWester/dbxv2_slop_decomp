@@ -25475,7 +25475,7 @@
 0x140562f20 0x11 ?LightingJob@LoadQuest@Menu@Game@XG@@AEAAXPEAUHandlePrefix@Job@4@@Z kind=func  # GUESS name; #977
 0x140562f40 0x12a ?ShadowJob@LoadQuest@Menu@Game@XG@@AEAAXPEAUHandlePrefix@Job@4@@Z kind=func  # GUESS name; #977
 0x140563070 0x5 ?vf18@LoadQuest@Menu@Game@XG@@UEAAXXZ kind=func  # GUESS name; #977
-0x140563080 0xd7 XG::Job::Functor<class_XG::Game::Menu::LoadVs>::LoadVs>_ctor_or_dtor_1 kind=func  # guess
+0x140563080 0xd7 ??$RegisterJob@VLoadVs@Menu@Game@XG@@@OggyJobHelper@Common@Game@XG@@QEAAPEAUHandlePrefix@Job@3@PEAUQueuePrefix@53@PEAVLoadVs@Menu@23@P87823@EAAXPEAU453@@ZPEAX@Z kind=func  # GUESS name; #990
 0x140563160 0x43 sub_140563160 kind=func
 0x1405631b0 0x1e9 sub_1405631b0 kind=func
 0x1405633a0 0x17e sub_1405633a0 kind=func
@@ -25489,10 +25489,10 @@
 0x140564221 0x37 frag_140564221 kind=frag
 0x140564260 0x40 sub_140564260 kind=func
 0x1405642a0 0x53a sub_1405642a0 kind=func
-0x1405647e0 0x146 sub_1405647e0 kind=func
+0x1405647e0 0x146 ?StartJobs@LoadVs@Menu@Game@XG@@AEAAXXZ kind=func  # GUESS name; #990
 0x140564926 0x255 XG::Job::Functor<class_XG::Game::Menu::LoadVs>::LoadVs>_ctor_or_dtor_2 kind=frag  # guess
 0x140564b80 0xa3 ?vf20@LoadVs@Menu@Game@XG@@UEAAXPEAVEmDrawContext@Eva@4@@Z kind=func
-0x140564c30 0x1f sub_140564c30 kind=func
+0x140564c30 0x1f ?DrawPlayers@LoadVs@Menu@Game@XG@@AEAAXPEAVEmDrawContext@Eva@4@@Z kind=func  # GUESS name; #990
 0x140564c4f 0x8e frag_140564c4f kind=frag
 0x140564cdd 0x9b frag_140564cdd kind=frag
 0x140564d78 0x28 frag_140564d78 kind=frag
@@ -25509,7 +25509,7 @@
 0x140566b40 0x1 frag_140566b40 kind=frag
 0x140566b50 0xc8 sub_140566b50 kind=func
 0x140566c20 0x7a XG::Game::Menu::MapFile::vf01 kind=func  # guess
-0x140566ca0 0x264 sub_140566ca0 kind=func
+0x140566ca0 0x264 ?ReleaseParts@LoadVs@Menu@Game@XG@@AEAAXXZ kind=func  # GUESS name; #990
 0x140566f10 0x83 sub_140566f10 kind=func
 0x140566f93 0x26d frag_140566f93 kind=frag
 0x140567200 0xc frag_140567200 kind=frag

@@ -421,19 +421,19 @@ static inline unsigned int menuDepthBuffer(unsigned int id) {
 
 void GameRenderPass::InitializeMenuLoadVS() {
     MenuLoadVSConfig& canvases = m_menu_load_vs_config;
-    canvases.c00 = menuColorBuffer(0xf6);
-    canvases.c01 = menuColorBuffer(0xf6);
-    canvases.c02 = menuColorBuffer(0xf6);
-    canvases.c03 = canvases.c00;
-    canvases.c04 = canvases.c01;
-    canvases.c05 = canvases.c02;
-    canvases.c06 = menuColorBuffer(0xf7);
-    canvases.c07 = menuColorBuffer(0xf7);
-    canvases.c08 = menuColorBuffer(0xf7);
-    canvases.c09 = canvases.c06;
-    canvases.c10 = canvases.c07;
-    canvases.c11 = canvases.c08;
-    canvases.c12 = menuDepthBuffer(0);
+    canvases.color_a[0] = menuColorBuffer(0xf6);
+    canvases.color_a[1] = menuColorBuffer(0xf6);
+    canvases.color_a[2] = menuColorBuffer(0xf6);
+    canvases.color_a[3] = canvases.color_a[0];
+    canvases.color_a[4] = canvases.color_a[1];
+    canvases.color_a[5] = canvases.color_a[2];
+    canvases.color_b[0] = menuColorBuffer(0xf7);
+    canvases.color_b[1] = menuColorBuffer(0xf7);
+    canvases.color_b[2] = menuColorBuffer(0xf7);
+    canvases.color_b[3] = canvases.color_b[0];
+    canvases.color_b[4] = canvases.color_b[1];
+    canvases.color_b[5] = canvases.color_b[2];
+    canvases.depth = menuDepthBuffer(0);
     canvases.c13 = menuColorBuffer(6);
     canvases.c14 = canvases.c13;
     m_menu_load_vs_initialized = 1;
