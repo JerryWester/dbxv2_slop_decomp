@@ -2544,6 +2544,22 @@ discoveries = ["Claim #328 matched 8/16 functions (437/1792 bytes) with 100% ide
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Vfx/ObjectContainer"
+band = 3
+reason = "Claim #678: recovered full XG::Game::Vfx::ObjectContainer + ObjectResource TU (0x14095b3a0..0x14095d531, 33 functions, zero gaps). 29/33 match 100.00% exact (101/101 relocations audited 1-to-1, including RegisterJob<ObjectContainer>, ??_EObject, ??_GObjectContainer, vf03..vf17, vf19..vf22, JobCleanup, and all 7 ObjectResource methods); only ctor (0x38e vs 0x39e, redundant loop guard), vf00 (/fp:fast maxss vs comiss), vf18 (/fp:fast jp-elision), and JobDraw (93.44%, GetSub90 jump-threading) differ."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Full TU 0x14095b3a0..0x14095d531 (33 functions, zero gaps): Job::Helper::RegisterJob<ObjectContainer>, ObjectContainer ctor/dtor_G/vf00/vf03..vf15/vf17..vf22/JobCleanup/JobDraw, ??_EObject, and all 7 ObjectResource methods (ctor/dtor/Init/Update/IsReady/Request/Release). Also resolved IContainer::vf13/vf14 (EffectSfix32(void*, int)) and vf15 (Effect*(void*)) and IEffect::vf11/vf12 (EffectSfix32(void*, int))."
+scope_functions = ["0x14095b3a0", "0x14095b480", "0x14095b810", "0x14095b8a0", "0x14095b9d0", "0x14095bf20", "0x14095bfb0", "0x14095c040", "0x14095c140", "0x14095c200", "0x14095c290", "0x14095c320", "0x14095c3d0", "0x14095c480", "0x14095c530", "0x14095c630", "0x14095c6d0", "0x14095c9b0", "0x14095ca60", "0x14095cb50", "0x14095cc00", "0x14095cc90", "0x14095cdd0", "0x14095ce80", "0x14095cf30", "0x14095d040", "0x14095d110", "0x14095d160", "0x14095d230", "0x14095d3b0", "0x14095d3c0", "0x14095d430", "0x14095d490"]
+class_recovery = "reviewed"
+recovery_notes = "29/33 exact (101/101 relocations audited 1-to-1). Confirmed ObjectContainer layout (0xb0B: m_resource +0x20, m_chunk_size +0x28, m_chunks +0x30, m_free_pool +0x40, m_used_count +0x58, m_active_list +0x60, m_random +0x70, m_last_group +0x80, m_monitor +0x88) and ObjectResource (0x98B at ResourceContainer+0x48: EmObject +0x00, EmMaterialContainer +0x08, EmTextureContainer +0x10, EmMotion[2] +0x18, CharacterFileHandle*[5] +0x28, Common::TextureResource +0x50)."
+behavior = "VFX object pool container managing chunks of 0x230-byte Game::Vfx::Object instances, spawning with random rotation/scale/owner-bone scale and max-count eviction, updating/drawing via Job::Helper, and loading/releasing ObjectResource bundles (EMO, EMM, TextureResource, and node/material EMA motions)."
+elapsed_hours = 0.25
+iterations = 4
+discoveries = ["Claim #678 matched 29/33 functions (101/101 relocations audited 1-to-1), including vf13/vf14/vf15, vf19 (vcall{8} thunk for &ObjectContainer::vf01), vf20 (0x2e0B dynamic pool growth), and all 7 ObjectResource methods.", "Resolved IContainer::vf13/vf14 and IEffect::vf11/vf12 as returning EffectSfix32 and taking (void*, int), and IContainer::vf15 as returning Effect*(void*), with zero regressions across all 5 sibling VFX containers.", "Corrected xgcore EmMaterialContainer::Uninstantiate from virtual to non-virtual and added static Instantiate(file, line, name, heap) matching xgcore exports.", "ObjectResource::Init inspects EMA_HEADER::motion_table_offset -> EmMotionInfo::kind == 3 to assign material motions to m_motions[1] vs node motions to m_motions[0]."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Vfx/Particle"
 band = 2
 reason = "Claim #667: recovered full XG::Game::Vfx::Particle TU (0x14095d540..0x14095dc60, 13 functions, zero gaps). 12/13 match 100.00% exact on attempt 1 (49/49 relocations audited 1-to-1, including Update 0x14eB, vf02 0x144B, DebugDraw 0xa3B, vf20 0x8dB, vf26 0x56B, JobUpdate 0x30B); only RegisterJob<Particle> (0xd7 vs 0xd9, 2B PMF regalloc) differs."
@@ -3800,7 +3816,7 @@ name = "Eva/IEmParticleEngine"
 band = 3
 reason = "Issue #677 (triggered by DBXV2 Game/Vfx/Particle + ParticleContainer callers): implemented IEmParticleEngine interface (33 slots) + EmParticleEngine lightweight accessors/mutators/UpdateParticle/pool stats. 17/19 listed functions match 100.00% exact on attempt 1 with MSVC v140 (6/6 relocations audited 1-to-1). Remaining 2 are pure xgcore LTCG g_heap this-drop (#267/#268): ??_EIEmParticleEngine (0x7b vs 0x89) and Instantiate (0x44 vs 0x5a)."
 blockers = ["#267/#268: xgcore LTCG drops lea rcx,g_heap in HeapManager::Free/Alloc inside ??_EIEmParticleEngine and Instantiate"]
-scope_reviewed = true
+scope_reviewed = false
 layout_known = false
 scope_functions = ["0x18003d460", "0x18003d470", "0x18003d480", "0x18003e810", "0x18003e820", "0x18003e840", "0x18003e850", "0x18003e860", "0x18003e870", "0x18003e8a0", "0x18003e8b0", "0x18003e8f0", "0x18003e910", "0x18003e930", "0x18003f5b0", "0x18003fbe0", "0x18003fc20", "0x18003fc60", "0x1800403c0"]
 scope_notes = "19 functions covering IEmParticleEngine exports (ctor, ~IEmParticleEngine, ??_EIEmParticleEngine, Instantiate) plus 15 concrete EmParticleEngine leaf methods (SetMode, SetFrameRate, SetRandomSeed, GetRandomSeed, IsInitialized, SetDebugConfig, GetDebugConfig, SetName, GetName, ResetStats, GetStats, UpdateParticle, GetUsedCounts, GetPeakCounts, GetCapacities). Heavy simulation/rendering methods and concrete ctor/dtor remain outside this TU."

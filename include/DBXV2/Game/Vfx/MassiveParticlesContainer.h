@@ -32,9 +32,9 @@ public:
     void vf10(void* owner, int value) override;
     void vf11(int a, unsigned short b, void* owner, int c) override;
     void vf12(void* owner) override;
-    int vf13() override;
-    int vf14() override;
-    int vf15() override;
+    EffectSfix32 vf13(void* a, int b) override;
+    EffectSfix32 vf14(void* a, int b) override;
+    Effect* vf15(void* owner) override;
     int vf17(void* owner, int id) override;
     int vf18() override;
     void vf19(Job::QueuePrefix* q1, Job::QueuePrefix* q2, void* arg) override;

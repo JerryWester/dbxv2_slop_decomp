@@ -4,6 +4,7 @@
 #include <vector>
 #include "Eva/EmMotion.h"
 #include "Game/Common/FileSystemAccess.h"
+#include "Game/Common/TextureResource.h"
 #include "Game/Vfx/Light.h"
 #include "Job/Functor.h"
 #include "Job/Helper.h"
@@ -12,6 +13,7 @@
 namespace XG {
 namespace Eva {
 class EmMaterialContainer;
+class EmObject;
 class EmTextureContainer;
 struct ColorFadeEffectDescription;
 }  // namespace Eva
@@ -42,6 +44,23 @@ struct alignas(16) SpawnParams {
     unsigned int m_pad6c;                       // 0x6c
     void* m_unk70;                              // 0x70
     std::vector<CreatedEffectRef>* m_created;   // 0x78
+};
+
+struct ObjectResource {
+    ObjectResource();
+    ~ObjectResource();
+    void Init();
+    void Update();
+    int IsReady() const;
+    void Request(const char* path, int type);
+    void Release();
+
+    Eva::EmObject* m_object;               // 0x00
+    Eva::EmMaterialContainer* m_material;  // 0x08
+    Eva::EmTextureContainer* m_texture;    // 0x10
+    Eva::EmMotion* m_motions[2];           // 0x18..0x28
+    Battle::CharacterFileHandle* m_files[5];  // 0x28..0x50
+    Common::TextureResource m_tex_resource;   // 0x50..0x98
 };
 
 struct LightMotionResource {
@@ -102,7 +121,8 @@ public:
 
     unsigned char m_pad00[0x20];
     std::string m_name;                                // 0x20..0x40
-    unsigned char m_pad40[0x20];
+    unsigned char m_pad40[0x08];
+    std::vector<ObjectResource> m_objects;             // 0x48..0x60
     std::vector<ParticleResource> m_particles;         // 0x60..0x78
     std::vector<TraceResource> m_traces;               // 0x78..0x90
     std::vector<LightMotionResource> m_light_motions;  // 0x90..0xa8
@@ -130,9 +150,9 @@ public:
     virtual void vf10(void* owner, int value) = 0;                              // [10] +0x50
     virtual void vf11(int a, unsigned short b, void* owner, int c) = 0;         // [11] +0x58
     virtual void vf12(void* owner) = 0;                                         // [12] +0x60
-    virtual int vf13() = 0;                                                     // [13] +0x68
-    virtual int vf14() = 0;                                                     // [14] +0x70
-    virtual int vf15() = 0;                                                     // [15] +0x78
+    virtual EffectSfix32 vf13(void* a, int b) = 0;                              // [13] +0x68
+    virtual EffectSfix32 vf14(void* a, int b) = 0;                              // [14] +0x70
+    virtual Effect* vf15(void* owner) = 0;                                      // [15] +0x78
     virtual void vf16() {}                                                      // [16] +0x80
     virtual int vf17(void* owner, int id) = 0;                                  // [17] +0x88
     virtual int vf18() = 0;                                                     // [18] +0x90
@@ -170,9 +190,9 @@ public:
     void vf10(void* owner, int value) override;
     void vf11(int a, unsigned short b, void* owner, int c) override;
     void vf12(void* owner) override;
-    int vf13() override;
-    int vf14() override;
-    int vf15() override;
+    EffectSfix32 vf13(void* a, int b) override;
+    EffectSfix32 vf14(void* a, int b) override;
+    Effect* vf15(void* owner) override;
     int vf17(void* owner, int id) override;
     int vf18() override;
     void vf19(Job::QueuePrefix* q1, Job::QueuePrefix* q2, void* arg) override;

@@ -127,8 +127,8 @@ public:
     virtual void vf08(int id) = 0;                                           // [8] +0x40
     virtual void vf09(int flags, short frames, int id) = 0;                  // [9] +0x48
     virtual void vf10() = 0;                                                 // [10] +0x50
-    virtual EffectSfix32 vf11() = 0;                                         // [11] +0x58
-    virtual EffectSfix32 vf12() = 0;                                         // [12] +0x60
+    virtual EffectSfix32 vf11(void* a, int b) = 0;                           // [11] +0x58
+    virtual EffectSfix32 vf12(void* a, int b) = 0;                           // [12] +0x60
     virtual int IsActive() const = 0;                                        // [13] +0x68
     virtual int vf14() = 0;                                                  // [14] +0x70
     virtual int vf15() = 0;                                                  // [15] +0x78
@@ -166,8 +166,8 @@ public:
     void vf08(int id) override;                                 // 0x140961ec0
     void vf09(int flags, short frames, int id) override;        // 0x140961e10
     void vf10() override;                                       // 0x140961e40
-    EffectSfix32 vf11() override { return EffectSfix32(-1); }
-    EffectSfix32 vf12() override { return EffectSfix32(-1); }
+    EffectSfix32 vf11(void*, int) override { return EffectSfix32(-1); }
+    EffectSfix32 vf12(void*, int) override { return EffectSfix32(-1); }
     int IsActive() const override;                              // ICF-shared
     int vf14() override { return (m_flags150 >> 3) & 1; }
     int vf15() override {

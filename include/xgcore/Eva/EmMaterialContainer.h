@@ -78,7 +78,8 @@ public:
 
     EmMaterialContainer(void* data);
     virtual ~EmMaterialContainer();
-    virtual void Uninstantiate();
+    static EmMaterialContainer* Instantiate(const char* file, int line, const char* name, void* heap);
+    void Uninstantiate();
 
     EmResult Create(const EMM_HEADER* header);
     EmResult Create(const EMM_HEADER* header, const char* name);
