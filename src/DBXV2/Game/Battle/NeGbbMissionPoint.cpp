@@ -237,22 +237,6 @@ void NeGbbMissionPoint::vf04(Job::HandlePrefix* job) {
     }
 }
 
-CPacketGbbMissionPoint::CPacketGbbMissionPoint(const GbbMissionPointData* data)
-    : NetPacketBase(data, sizeof(GbbMissionPointData)) {
-}
-
-// Out of line: the senders call 0x140216870. PARTIAL: the retail deleting
-// destructor 0x140216880 inlines it (see CPacketGbbBattleStats).
-CPacketGbbMissionPoint::~CPacketGbbMissionPoint() {
-}
-
-CPacketGbbMissionPoint* CPacketGbbMissionPoint::Create(const void* data, int size) {
-    if (data == nullptr) {
-        return nullptr;
-    }
-    return XG_NEW CPacketGbbMissionPoint(data, size);
-}
-
 }  // namespace Battle
 }  // namespace Game
 }  // namespace XG
