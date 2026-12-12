@@ -1,10 +1,16 @@
 #include "Afx/AppEvent.h"
 
+// Retail calls the one copy that every pointer list of the DLL shares.
+extern template std::list<XG::Afx::IEvent*>::~list() noexcept;
+
 namespace XG {
 namespace Afx {
 
 typedef std::list<IEvent*>::iterator EventIterator;
 typedef std::list<IEvent*>::reverse_iterator EventReverseIterator;
+
+AppEvent::AppEvent() : m_locked(0) {}
+AppEvent::~AppEvent() {}
 
 void AppEvent::LockEvent() { m_locked = 1; }
 void AppEvent::UnlockEvent() { m_locked = 0; }

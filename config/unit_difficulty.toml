@@ -538,14 +538,14 @@ reason = "Issue #191: ready queue rank 1, effort 5.39, medium confidence. A list
 scope_reviewed = true
 layout_known = true
 scope_notes = "Reviewed handle allocation followed by magic/generation validation, slot masking, 0x20-byte entry indexing, container/handle stores at entry offsets 8/0x10 and returned handle. The table begins at list offset 8. All eight prior listed matches, including GetMaterial, remain exact."
-scope_functions = ["0x180026260", "0x18002a3e0", "0x18002f8c0", "0x18002f950", "0x18002f9a0", "0x18002f9b0", "0x18002fa20", "0x18002fa50", "0x18002fac0", "0x180030cf0", "0x180098fb0", "0x180098ff0", "0x180099010"]
+scope_functions = ["0x180026260", "0x18002a3e0", "0x18002f8c0", "0x18002f950", "0x18002f9a0", "0x18002f9b0", "0x18002fa20", "0x18002fa50", "0x18002fac0", "0x180030460", "0x1800305b0", "0x180030cf0", "0x180098fb0", "0x180098ff0", "0x180099010"]
 class_recovery = "partial"
-recovery_notes = "#519 extension: ctor 0x18002f8c0, dtor 0x18002f950, Initialize 0x18002f9b0 and vector deleting dtor 0x180030cf0 recovered; 9/13 exact. Table +0x18..+0x80 is a slot Pool with out-of-line ctor/dtor (sub_180030770/sub_1800306f0, kept anonymous as shared-template members). The list ctor stores next_magic 0xfe and nulls head/tail/iterator after the pool ctor, then allocates Internal {count, pending} (8B, align 16). The dtor folds pending into count before freeing it. Listed handle wrappers, iteration and singleton finalization are verified. Construction, destruction, initialization and underlying handle-table allocation/removal implementations remain outside the listed scope; the internal object and capacity/magic lifecycle are not fully recovered."
-behavior = "Allocate and associate material-container handles, validate magic/generation on lookup, remove handles, iterate live entries, and expose/finalize the singleton list."
-elapsed_hours = 0.023
+recovery_notes = "#858: the handle table's Add and Remove are implemented and the table now embeds the shared EmHandlePool (0x68 bytes at +0x18) instead of a local placeholder pool; 10/15 exact. The pool constructor and destructor (0x180030770, 0x1800306f0) are still unreviewed. #519 extension: ctor 0x18002f8c0, dtor 0x18002f950, Initialize 0x18002f9b0 and vector deleting dtor 0x180030cf0 recovered; 9/13 exact. Table +0x18..+0x80 is a slot Pool with out-of-line ctor/dtor (sub_180030770/sub_1800306f0, kept anonymous as shared-template members). The list ctor stores next_magic 0xfe and nulls head/tail/iterator after the pool ctor, then allocates Internal {count, pending} (8B, align 16). The dtor folds pending into count before freeing it. Listed handle wrappers, iteration and singleton finalization are verified. Construction, destruction, initialization and underlying handle-table allocation/removal implementations remain outside the listed scope; the internal object and capacity/magic lifecycle are not fully recovered."
+behavior = "#858: the table links live entries in insertion order for iteration; Remove rejects foreign or empty handles, unlinks the entry, then frees its slot and bumps its 4-bit generation under the pool lock. Allocate and associate material-container handles, validate magic/generation on lookup, remove handles, iterate live entries, and expose/finalize the singleton list."
+elapsed_hours = 0.023  # claim #191
 iterations = 2
-discoveries = ["A helper taking the enclosing list rather than its embedded table reproduces target pointer retention and register allocation.", "The list-scoped lookup preserves the existing magic/generation logic and exact GetMaterial code while recovering the 108-byte add wrapper."]
-deferred_reason = "All four #519 functions differ only by the documented XG::HeapManager LTCG boundary (XG/Heap.h): our heap Alloc/Free calls load rcx=&g_heap, which the target dropped. Ctor (0x85 vs 0x9a) and Initialize (0x65 vs 0x70) also keep one more callee-saved register as a consequence; dtor (0x48 vs 0x4f) and vector deleting dtor (0xa3 vs 0xb8) are otherwise instruction-identical. Relocations match. The fix belongs to a shared heap prerequisite, not to this TU."
+discoveries = ["#858 (0.1h wall time, 5 compile/compare attempts, interleaved with another claim): Add is exact, 157 bytes. Remove has the same instructions as the target apart from which callee-saved registers hold this, the magic and the handle, plus one scratch register; it has the same residual as EmCanvasMemoryPool::freeCanvas, which is the same template body. The target saves rbx without ever using it, as if the pool's own Remove had been inlined after register allocation constraints were known. Tested without effect: early return versus nested if, continue versus nested match test, one magic local versus recomputation. Moving the slot release to an ordinary inline helper leaves it out of line.", "A helper taking the enclosing list rather than its embedded table reproduces target pointer retention and register allocation.", "The list-scoped lookup preserves the existing magic/generation logic and exact GetMaterial code while recovering the 108-byte add wrapper."]
+deferred_reason = "#858: EmMaterialHandleTable::Remove (0x143 vs 0x148) differs only in register assignment; next evidence would come from the shared pool Remove at 0x180017410. #519: All four #519 functions differ only by the documented XG::HeapManager LTCG boundary (XG/Heap.h): our heap Alloc/Free calls load rcx=&g_heap, which the target dropped. Ctor (0x85 vs 0x9a) and Initialize (0x65 vs 0x70) also keep one more callee-saved register as a consequence; dtor (0x48 vs 0x4f) and vector deleting dtor (0xa3 vs 0xb8) are otherwise instruction-identical. Relocations match. The fix belongs to a shared heap prerequisite, not to this TU."
 
 [[unit]]
 module = "render_pass_x64"
@@ -682,14 +682,18 @@ module = "xgcore"
 name = "Eva/EmSpriteControl"
 band = 3
 reason = "Issue #196: ready queue rank 1, effort 6.64, medium confidence. Twenty-six prior matches are preserved; three equal-length functions still differ in v140 register allocation and scheduling."
-blockers = ["GetInterpolationRate needs the target fixed-point temporary/register lifetimes; ordinary ratio-helper and evaluation-order forms do not reproduce them (issue #196).", "Initialize needs the target zero-value register and store schedule without an artificial register constraint (issue #196).", "Prev needs the target split fixed-point multiply operand/register lifetimes; operand order, local copies and ordinary helpers do not resolve it (issue #196)."]
-deferred_reason = "Released after source variations and a local batch of ordinary fixed-point/initialization forms failed to match. Source restored and probes removed; no compiler or ABI cause is established."
-class_recovery = "partial"
-recovery_notes = "Listed frame/step accessors, key lookup and current-key calculation are mostly matched. Initialization, previous-frame stepping and interpolation remain unmatched; full update/wrapping integration and sprite rendering are outside this listed scope."
-behavior = "Maintain 32.32 fixed-point animation frames and steps, navigate sprite keys, and calculate interpolation across key intervals. No additional function matched in this attempt."
-elapsed_hours = 0.062
-iterations = 4
-discoveries = ["All three pending functions have the target length but differ in register allocation or scheduling.", "An interpolation ratio helper and temporary evaluation order did not reproduce the target registers; equivalent split-multiply forms and zero-initialization forms also failed.", "No shared fixed-point policy, compiler flags or calling conventions were changed."]
+blockers = ["GetInterpolationRate has the target length and instruction sequence but exchanges the registers of start, end and frame. About 12 forms tried (#196, #842): conditional or if/else end, position before length, float temporaries, raw values, key pointer and GetKeyId."]
+deferred_reason = "#842 resolved the Initialize and Prev blockers of #196; only GetInterpolationRate is left, as a register-allocation difference."
+class_recovery = "reviewed"
+recovery_notes = "#842: 35/36 exact. Layout, every exported member and both protected steps are recovered; the class owns nothing (the key table is borrowed) and has no virtual interface."
+behavior = "Maintain 32.32 fixed-point animation frames: Next/Prev step by a scaled step (Next can be locked to whole frames by s_lock_step_size), Update wraps or clamps the frame, counts loops and finds the current key, and the accessors convert frames and interpolate between keys."
+elapsed_hours = 0.35
+iterations = 9
+discoveries = ["All three pending functions have the target length but differ in register allocation or scheduling.", "An interpolation ratio helper and temporary evaluation order did not reproduce the target registers; equivalent split-multiply forms and zero-initialization forms also failed.", "No shared fixed-point policy, compiler flags or calling conventions were changed.", "elapsed_hours and iterations now cover #842 only; #196 was 0.062 h and 4 iterations.", "The #196 differences in Prev came from the fixed-point multiply: a helper on two raw values with the scale as first operand gives the target registers in Prev, Next and calcCurrentFrame at once.", "Initialize matches when the fields are set in declaration order.", "Sfix has no user assignment operator: the retail class assignment is a plain block copy.", "When looping backwards, calcCurrentFrame adds (-frame / count + 1) * count without truncating the quotient, so a negative frame goes to exactly one count instead of wrapping by whole loops."]
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x180021660", "0x180078c80", "0x180078d70", "0x180078db0", "0x180078e80", "0x180078ed0", "0x180079000", "0x180079080", "0x180079090", "0x1800790a0", "0x1800790b0", "0x180079120", "0x180079160", "0x180079190", "0x18007fdb0", "0x18007fde0", "0x18009a760", "0x18009a7a0", "0x18009b100", "0x18009b160", "0x18009b170", "0x18009b1e0", "0x18009b220", "0x18009b230", "0x18009b240", "0x18009b280", "0x18009b290", "0x18009b2a0", "0x18009b2e0", "0x18009b340", "0x18009b350", "0x18009b3a0", "0x18009b3c0", "0x18009b3d0", "0x18009b3f0", "0x18009b410"]
+scope_notes = "#842 extension: all exported members are now listed, with the 7 added ones reviewed (default and copy construction, assignment, Next, Update, calcCurrentFrame, GetFramePer). 0x38-byte value type; +0x2c is a wrap counter (-1 while inactive, 1 at the end without looping), not a finished flag."
 
 [[unit]]
 module = "xgcore"
@@ -772,14 +776,18 @@ module = "xgcore"
 name = "Afx/AppEvent"
 band = 5
 reason = "Issue #203: selected at ready queue rank 1, band 3, effort 7.44, medium confidence. The two remaining STL call-context differences require compiler/inlining investigation, so this is now in the compiler-barrier band."
-blockers = ["AddEvent needs the target allocator-helper receiver context: the target retains the AppEvent pointer while standalone v140 adjusts to the embedded list before _Buynode (issue #203).", "RemoveAllEvent retains an out-of-line node-deallocation helper in the target, while v140 folds it to plain operator delete; this is the same boundary seen in #193 (issue #203)."]
-deferred_reason = "Released after identifying existing call-context limits; no source experiment or workaround was introduced. Resolve unused-receiver/inlining evidence through a separate investigation, preserving the actual STL implementation and compiler flags."
+blockers = ["AddEvent and the constructor call the list's node allocators, and LTCG drops or leaves unadjusted their unused receiver; plain cl loads the list address (#203, #854).", "RemoveAllEvent differs only in the node deallocation: retail calls std::_Deallocate(p, 1, 0x18) out of line. cl folds it to operator delete, or inlines the heap call if XG/Heap.h is included, which also adds cleanup state (#203, #854).", "The Singleton<AppEvent> deleting destructor needs the heap Free receiver (#267)."]
+deferred_reason = "#854: the four remaining functions need the LTCG call boundaries named in blockers; do not change STL internals or compiler flags for them."
 class_recovery = "partial"
-recovery_notes = "Listed event dispatchers and lock/removal wrappers mostly match. Addition and bulk removal remain unmatched; listener ownership, AppEvent construction/destruction and broader application lifecycle remain outside the listed scope."
-behavior = "Maintain registered application listeners, gate registration with a lock, dispatch forward/reverse lifecycle events, stop error-returning dispatch at the first failure and remove owned listeners. No additional function matched in this inspection."
-elapsed_hours = 0.024
-iterations = 0
-discoveries = ["AddEvent's allocator-helper call receives an unadjusted object pointer in the target; the baseline passes the embedded-list pointer. An unused-receiver/LTCG explanation needs further evidence.", "RemoveAllEvent agrees through listener destruction and list unlinking, then differs at the shared node-deallocation call boundary already documented in #193.", "No STL internals, source declarations, calling conventions or compiler flags were changed; all existing object hashes are preserved."]
+recovery_notes = "#854: 25/29 exact. Layout, construction, destruction and the listener interface used by the dispatchers are recovered. The list does not own its listeners until RemoveAllEvent deletes them; IEvent's default event bodies are outside this unit."
+behavior = "Maintain registered application listeners, gate registration with a lock, dispatch forward/reverse lifecycle events, stop error-returning dispatch at the first failure and remove owned listeners. The constructor registers the singleton with an unlocked empty list; the destructor drops the list without deleting the listeners."
+elapsed_hours = 0.13
+iterations = 3
+discoveries = ["AddEvent's allocator-helper call receives an unadjusted object pointer in the target; the baseline passes the embedded-list pointer. An unused-receiver/LTCG explanation needs further evidence.", "RemoveAllEvent agrees through listener destruction and list unlinking, then differs at the shared node-deallocation call boundary already documented in #193.", "No STL internals, source declarations, calling conventions or compiler flags were changed; all existing object hashes are preserved.", "elapsed_hours and iterations now cover #854 only; #203 was 0.024 h and 0 iterations.", "The destructor matches once ~list is declared as an extern template instantiation; retail calls the copy at 0x1800113a0 that other pointer lists share."]
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x180034030", "0x1800bb970", "0x1800bb9f0", "0x1800bba40", "0x1800bba50", "0x1800bbad0", "0x1800bbae0", "0x1800bbb00", "0x1800bbba0", "0x1800bbbf0", "0x1800bbc40", "0x1800bbca0", "0x1800bbcf0", "0x1800bbd40", "0x1800bbd90", "0x1800bbde0", "0x1800bbe30", "0x1800bbe80", "0x1800bbed0", "0x1800bbf20", "0x1800bbf70", "0x1800bbfc0", "0x1800bc030", "0x1800bc0b0", "0x1800bcce0", "0x1800bccf0", "0x1800bcd00", "0x1800bcd20", "0x1800bcd40"]
+scope_notes = "#854 extension: the AppEvent constructor and destructor and the five Singleton<AppEvent> members are reviewed. AppEvent is 0x28 bytes: IEvent vtable, Singleton<AppEvent> at 0x08, the listener list at 0x10 and the lock at 0x20. IEvent is not exported and has an inline destructor; its vtable is 0x180353178, and sub_1800bb930 is its deleting destructor (not listed)."
 
 [[unit]]
 module = "xgcore"
@@ -2301,6 +2309,23 @@ discoveries = ["Claim #318 covers all four exported static methods of XG::Eva::E
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Common/CharaCustomDefault"
+band = 2
+reason = "Claim #850: recovered full XG::Game::Common::CharaCustomDefault + CharaCustomDefaultEx + PSA/PSC helpers TU (0x1402c5da0..0x1402c655c, 17 functions, zero gaps). 14/17 match 100.00% exact (28/28 relocations audited 1-to-1); remaining 3 (GetSkillId, FixupPscHeader 96.36%, FindPscSpec 75.00%) differ solely by minor register allocation."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x1402c5da0", "0x1402c5dd0", "0x1402c5e00", "0x1402c5e10", "0x1402c5e20", "0x1402c5e70", "0x1402c5ec0", "0x1402c5f40", "0x1402c5fc0", "0x1402c60d0", "0x1402c6160", "0x1402c61f0", "0x1402c6280", "0x1402c6310", "0x1402c63a0", "0x1402c63b0", "0x1402c6480"]
+scope_notes = "All 17 functions from 0x1402c5da0 to 0x1402c655c (zero gaps): CharaCustomDefault/Ex ctors/dtors/??_G/FindEntry/FindCharaBySuperSoul/GetSuperSoul (inheriting EgcConverter, strides 0x38 and 0x40), CharaCustomDefaultEntry::GetSkillId, plus the adjacent PSA/PSC binary table fixup and lookup helpers (FixupPsaHeader, GetPsaEntry, FixupPscHeader, FindPscSpec)."
+class_recovery = "reviewed"
+recovery_notes = "14/17 exact (28/28 relocations audited 1-to-1). Full 0x38-byte CharaCustomDefaultEntry, 0x40-byte CharaCustomDefaultExEntry, PsaHeader/PsaEntry, and PscHeader/PscEntry/PscSpec layouts recovered."
+behavior = "Looks up default character skill loadouts and super souls from EgcConverter tables (CharaCustomDefault and CharaCustomDefaultEx) and fixes up/searches PSA and PSC parameter-spec binary files."
+elapsed_hours = 0.1
+iterations = 2
+deferred_reason = "GetSkillId (0x110 vs 0x108), FixupPscHeader (96.36%, 0xc7 vs 0xc7, 1-pair operand swap on imul), and FindPscSpec (75.00%, 0xdd vs 0xdd, callee-saved register permutation) are instruction-equivalent."
+discoveries = ["Both CharaCustomDefault (stride 0x38) and CharaCustomDefaultEx (stride 0x40) derive directly from EgcConverter (#846) and share vtable slots [1]/[2] (Release/GetTableEntryCount).", "Using break instead of ternary in GetSuperSoul matched both CharaCustomDefault and CharaCustomDefaultEx GetSuperSoul 100.00% exact."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Common/EgcConverter"
 band = 2
 reason = "Claim #846: recovered full XG::Game::Common::EgcConverter TU (0x1402da620..0x1402daae5, 13 functions including previously unlisted virtual slot [2] GetTableEntryCount at 0x1402da990, zero gaps). 8/13 match 100.00% exact (5/5 relocations audited 1-to-1); remaining 5 differ only in 32-bit/64-bit table-header address reassociation."
@@ -2364,6 +2389,23 @@ elapsed_hours = 0.08
 iterations = 3
 deferred_reason = "BuildTechniqueList (0x1f4 vs 0x1f6) is instruction-for-instruction equivalent except one 2-byte regalloc inside inlined std::unordered_map<int, int>::find (and rdx,[r15+0x30] vs mov rcx,[r15+0x30]; and rcx,rdx)."
 discoveries = ["TechniqueTable::Add returns int (not bool), matching the xor eax,eax / cmp / setne al sequence 100.00% exact.", "BuildTechniqueList clears out via out.swap(old_list) (destroying old_list at function exit) and maps each material's tech index via TechniqueTable."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Common/ScrFade"
+band = 2
+reason = "Claim #849: recovered full XG::Game::Common::ScrFade TU (0x1402c4ff0..0x1402c545f, 17 functions, zero gaps). 15/17 match 100.00% exact (25/25 relocations audited 1-to-1, including 0x1c5-byte Render); remaining 2 (SetAlphaFloat, Update) differ solely due to /fp:fast maxss/minss."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x1402c4ff0", "0x1402c5000", "0x1402c5040", "0x1402c5080", "0x1402c5090", "0x1402c50a0", "0x1402c50d0", "0x1402c50e0", "0x1402c50f0", "0x1402c52c0", "0x1402c52e0", "0x1402c52f0", "0x1402c5300", "0x1402c5330", "0x1402c5340", "0x1402c5350", "0x1402c5360"]
+scope_notes = "All 17 functions from 0x1402c4ff0 to 0x1402c545f (zero gaps): ScrFade::Color(unsigned int), ScrFade ctor, ??_G<Singleton<ScrFade>> (ICF-shared with ??_GScrFade), GetAlpha, GetDuration, IsDrawable, IsFadeInFinished, IsFadeOutFinished, Render, SetAlpha, SetColor, SetDuration, SetAlphaFloat, StartFadeIn, StartFadeOut, Stop, Update. Excluded 0x1402c4f70 (list erase belonging to preceding TU)."
+class_recovery = "reviewed"
+recovery_notes = "15/17 exact (25/25 relocations audited 1-to-1, including all 20 xgcore EmDraw/EmGeDeviceContext/IFramework/EmDrawUtil imports in Render). Full 0x30-byte layout recovered."
+behavior = "Singleton screen fade overlay (dat_141568230) polled by ResetManager (#845): steps elapsed fade frames via GetFrameDelta()*60 and draws a fullscreen alpha-blended quad via EmDrawUtil::DrawFullScreenRect2D."
+elapsed_hours = 0.1
+iterations = 3
+deferred_reason = "SetAlphaFloat (0x2c vs 0x2c) and Update (0xf6 vs 0xf4) are source-exact and differ solely by /fp:fast emitting branchless maxss/minss instead of /fp:precise ucomiss+jbe."
+discoveries = ["Copying Afx::ScreenInfo by value from IFramework::DoGetScreenInfo(0) matched the entire 0x1c5-byte ScrFade::Render() 100.00% exact (20/20 relocations).", "Added non-const EmDraw::GetGeDeviceContext(unsigned int) under #ifndef XGCORE_EXPORTS in include/xgcore/Eva/EmDrawContext.h with zero xgcore regressions."]
 
 [[unit]]
 module = "DBXV2"
@@ -4583,6 +4625,22 @@ discoveries = ["Claim #424 matched 2/2 functions (620/620 bytes) on attempt 1 wi
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/OsqArchiveUI3"
+band = 2
+reason = "Issue #855: class expansion of a generated deleting-destructor-only group. RTTI/vtable review found an OggyBaseSe subclass with three lifetime functions and three members, built like OsqArchiveUI1 (#851). All match exactly with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: OsqArchiveUI3 : OggyBaseSe. Vtable dat_1410dae18 (18 slots): the only own entry is [0] ??_G 0x1406366a0. Slots 9 (0x140462c80) and 11 (0x140462950) are folded bodies and stay unassigned. OsqArchive holds the object at +0x18f0 and its next member at +0x1b10, so it spans 0x220 bytes. Method table dat_1414bf1d8 has four entries (Start, IsStarted, End, IsEnded); no wrapper for them was placed in this run. The claim also listed 0x1406368e0: it is a std::vector growth instance for 0x28-byte elements, called only from 0x1406380a0 in the OsqDetail code, so it was dropped from this unit."
+scope_functions = ["0x1406365c0", "0x140636630", "0x1406366a0", "0x140636730", "0x1406367e0", "0x140636890"]
+class_recovery = "partial"
+recovery_notes = "6/6 listed functions exact. Relocation and callee targets were checked one-to-one. The folded slot 9 and 11 bodies, the folded start/end wrappers and the original member names are not established."
+behavior = "Third movie of the story quest archive (OSQ_ARCHIVE_3.iggy). Load releases the old movie and requests the two files; Create starts the loaded movie and resolves its four start/end methods by name; Unload drops both."
+elapsed_hours = 0.2
+iterations = 1
+discoveries = ["Claim #855: the source of OsqArchiveUI1 carries over; only the file names and the method table with its size (4) differ."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/PhotoShop"
 band = 3
 reason = "#454 implements untouched source after #423 scope triage and #453 storage-prefix correction. Constructor375/destructor403/deleting wrapper60 all normal instruction bytes exact on first canonical-v141 compile,838/838 bytes; second compile recovers original grouped string construction/cleanup EH boundary with public SDK std::array."
@@ -4892,12 +4950,12 @@ layout_known = true
 scope_notes = "Vtable dat_140f8ed08 (14 slots): NeGbbItemLayoutSync : INetworkBroadcast : INetworkEvent plus Singleton<NeGbbItemLayoutSync> at +0x40 (vtable dat_140f8ed80 in the constructor, dat_140f8ecf8 in the destructors; instance dat_141581110). Own slots: ??_G 0x140215090, vf06 0x140215110 (receive), GetPacketType 0x140215100 (returns 0x6f). Slot 1 is ICF shared_vfunc_1401DAE10 (inlined into the constructor as a call to the empty INetworkEvent::vf01) and slot 4 the ICF empty 0x14001f580; slots 9 and 10 keep the INetworkBroadcast zero-returns. No members beyond the 0x48-byte bases. Contiguous members 0x140214ee0..0x1402153b2: constructor 0x140214ee0, the payload constructor 0x140214f30 (GbbItemLayoutSyncData, out of line, mislabelled as a Singleton constructor), Singleton ??_G 0x140215050, ??_G, GetPacketType, vf06, Request 0x140215170, and CPacketGbbItemLayoutSync : NetPacketBase (vtable dat_140f8ede0): payload constructor 0x1402152a0 (size 0x3c), destructor 0x1402152d0, ??_G 0x1402152e0 and factory Create 0x140215330. Payload: NetPacketHead (type 0x6f) + a 0x34-byte layout (13 dwords, 0xffff empty). 0x1402153c0 starts NeGbbItemStateConfirm."
 scope_functions = ["0x140214ee0", "0x140214f30", "0x140215050", "0x140215090", "0x140215100", "0x140215110", "0x140215170", "0x1402152a0", "0x1402152d0", "0x1402152e0", "0x140215330"]
 class_recovery = "partial"
-recovery_notes = "9/11 listed functions exact (801/1109 bytes). Relocations checked one-to-one: INetworkEvent constructor sub_1401fd170, the empty vf01 0x14001f580, vtables dat_140f8ed08/dat_140f8ed80/dat_140f8ecf8/dat_140f6bdd8/dat_140f8ede0, singleton instance dat_141581110, Monitor destructor, HeapFree and operator new imports, SetReceivedSequence sub_1401fd1d0, NextSequence sub_1401fd1e0, the security cookie and check (__security_cookie dat_1414c68f8, sub_140ab5d00), the battle system dat_1415681c0 (sub_140155f70, handler +0xf150 with sub_140198bf0), the network manager dat_14157f0b0 (IsConnected sub_1401fda40, +0x50 session, GetPlayerCount sub_1401fd890, SendTo sub_1401fdf00 with flag 1), the payload constructor 0x140214f30 and NetPacketBase sub_1401ff500/sub_1401ff520. Partials: the payload constructor GbbItemLayoutSyncData (0%, see deferred_reason) and ??_GCPacketGbbItemLayoutSync (30%: retail inlines the packet destructor while Request calls the out-of-line copy, as for CPacketGbbItemStateConfirm). The layout element type is unidentified; battle-system/handler types are GUESS-named declaration views."
+recovery_notes = "9/11 listed functions exact (801/1109 bytes). Relocations checked one-to-one: INetworkEvent constructor sub_1401fd170, the empty vf01 0x14001f580, vtables dat_140f8ed08/dat_140f8ed80/dat_140f8ecf8/dat_140f6bdd8/dat_140f8ede0, singleton instance dat_141581110, Monitor destructor, HeapFree and operator new imports, SetReceivedSequence sub_1401fd1d0, NextSequence sub_1401fd1e0, the security cookie and check (__security_cookie dat_1414c68f8, sub_140ab5d00), the battle system dat_1415681c0 (sub_140155f70, handler +0xf150 with sub_140198bf0), the network manager dat_14157f0b0 (IsConnected sub_1401fda40, +0x50 session, GetPlayerCount sub_1401fd890, SendTo sub_1401fdf00 with flag 1), the payload constructor 0x140214f30 and NetPacketBase sub_1401ff500/sub_1401ff520. Partials: the payload constructor GbbItemLayoutSyncData (45.45% after claim #847, see deferred_reason) and ??_GCPacketGbbItemLayoutSync (30%: retail inlines the packet destructor while Request calls the out-of-line copy, as for CPacketGbbItemStateConfirm). The layout is modelled as one 4-byte slot plus an array of twelve (empty slot bytes ff ff 00 00); the slot field meanings are unidentified; battle-system/handler types are GUESS-named declaration views."
 behavior = "Gbb item layout sync. Request(layout), while connected and with the battle system in the mode reported by sub_140155f70, builds a type 0x6f payload (preset by its constructor: session byte 0xff, empty 0xffff layout), stamps the session byte and next sequence, copies the 13-dword layout and sends one CPacketGbbItemLayoutSync to every session slot except its own (SendTo(packet, slot, 1), slots below GetPlayerCount()). On receive (vf06) it records the sequence and passes the payload to the battle system's item handler (+0xf150, sub_140198bf0)."
-elapsed_hours = 0.3
-iterations = 3
-discoveries = ["Claim #770: 0x140214f30, labelled as a Singleton constructor, is the out-of-line GbbItemLayoutSyncData constructor called by Request; it carries its own /GS cookie because it copies a 13-dword temporary over the layout.", "Claim #770: unlike NeGbbItemStateNotice, this event skips its own slot rather than applying the payload locally, and Request needs IsConnected before the Gbb mode check."]
-deferred_reason = "GbbItemLayoutSyncData constructor 0x140214f30 (0%): retail uses an rbp frame with a /GS cookie, first stores a partial preset (head bytes 1..7 with session 0xff, byte 0x0d = 0xff, dwords 0x10..0x38 = 0xffff), then the type/zero head bytes, then copies a 13-dword 0xffff temporary built from an addressable int local. A plain loop gives none of this; a GbbItemLayout default constructor with m_layout08 = GbbItemLayout() gives the temporary and cookie but folds the preset. Next step: identify the layout element type (4-byte items whose default member initializers give the preset; see the handler sub_140198bf0 and other users of the layout). ??_GCPacketGbbItemLayoutSync shares the CPacket destructor trade-off of #754."
+elapsed_hours = 0.8
+iterations = 48
+discoveries = ["Claim #770: 0x140214f30, labelled as a Singleton constructor, is the out-of-line GbbItemLayoutSyncData constructor called by Request; it carries its own /GS cookie because it copies a 13-dword temporary over the layout.", "Claim #770: unlike NeGbbItemStateNotice, this event skips its own slot rather than applying the payload locally, and Request needs IsConnected before the Gbb mode check.", "Claim #847 (0.8 h, 48 compile attempts; #770 took 0.3 h and 3): the payload constructor's second half (rbp frame, /GS cookie, empty-slot local, 13-slot temporary and its copy) is reproduced by m_layout08 = GbbItemLayout(), where the default constructor loops one empty slot {u8 0xff, u8 0xff, short 0} over slots 1..12 and leaves slot 0 to its own constructor. std::fill_n or std::fill over the slots gives rep stos instead; an all-short or four-byte slot merges the member preset across slots. std::fill_n over head bytes +3..+7 gives the head clear, as in #843."]
+deferred_reason = "GbbItemLayoutSyncData constructor 0x140214f30 (45.45%, 0xe9 vs 0xee bytes): retail keeps the first preset's byte +3, dword +4 and word +1 stores although the second preset rewrites them, has no leftover 0xff at +0x09, and writes the second empty slot after the head clear. Tried in #847: aggregate, member and typed-head presets, a clear helper on the head or the payload, memset or std::fill_n over 5, 7 or 8 head bytes, with and without a second session store, and slot 0 as int, two shorts, a slot, or array element 0. An int or two-short slot 0 removes the +0x09 store, but the int form loses the frame. Next step: find what keeps the first head preset from being removed, for example in another payload constructor that presets its head twice. ??_GCPacketGbbItemLayoutSync needs the per-unit flag decision in issue #806."
 
 [[unit]]
 module = "DBXV2"
@@ -4968,6 +5026,23 @@ deferred_reason = "Broadcast (91.5%, same size 0x16b and same call sequence): th
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/NeGbbMsCommonDamage"
+band = 2
+reason = "Issue #862: class expansion of the generated deleting-destructor-only groups NeGbbMsCommonDamage / Singleton<NeGbbMsCommonDamage> / CPacketGbbMsCmnDamage (DBXV2 non-generated prospective/extension queues exhausted; Gbb mission sibling of NeGbbMsCommonCommand #824). 12/13 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Vtable dat_140f8fe90: NeGbbMsCommonDamage : INetworkBroadcast : INetworkEvent plus Singleton<NeGbbMsCommonDamage> at +0x40 (dat_140f8ff08 in the constructor, dat_140f8fe80 in the destructors; instance dat_141581318). Own slots: ??_G 0x140218060, vf06 0x140218390, GetPacketType 0x140218380 (returns 0x77; missing from symbols.txt, added). Slot 1 ICF shared_vfunc_1401DAE10 and slot 4 ICF empty 0x14001f580 stay unassigned. Members 0x140217fa0..0x140218932: constructor, Singleton ??_G 0x140218020, static Pack 0x1402180d0 and Unpack 0x1402181b0 (with its three fragments), Broadcast 0x1402184f0, Request 0x1402186f0, and CPacketGbbMsCmnDamage : NetPacketBase (vtable dat_140f8ff68): payload constructor 0x140218820 (size 0x54), destructor 0x140218850, ??_G 0x140218860 and Create 0x1402188b0. 0x140218940 starts NeGbbMsCommonSyncReply. Argument types: a 0x18-byte damage source and a 0x130-byte hit, sized by vf06's locals and constructors."
+scope_functions = ["0x140217fa0", "0x140218020", "0x140218060", "0x1402180d0", "0x1402181b0", "0x140218380", "0x140218390", "0x1402184f0", "0x1402186f0", "0x140218820", "0x140218850", "0x140218860", "0x1402188b0"]
+class_recovery = "partial"
+recovery_notes = "12/13 listed functions exact. Relocations checked one-to-one: INetworkEvent constructor sub_1401fd170, empty vf01 0x14001f580, the vtables in scope_notes, instance dat_141581318, Monitor/HeapFree/operator new imports, EmMathConst::vZero, memset sub_140eb0dd2, SetReceivedSequence sub_1401fd1d0, NextSequence sub_1401fd1e0, the battle system dat_1415681c0 (sub_140155f70) and its mission table +0xf2b0 (sub_1401a4fd0), the network manager dat_14157f0b0 (GetPlayerCount sub_1401fd890, SendTo sub_1401fdf00, Send sub_1401fdee0, local slot shared_vfunc_1401FD680), the /GS cookie and NetPacketBase sub_1401ff500/sub_1401ff520. Partial: ??_GCPacketGbbMsCmnDamage. Names and meanings of the source and hit fields are guesses; only the transferred hit fields are known."
+behavior = "Gbb mission damage (packet type 0x77). Request (command 1) packs a damage source and a hit and runs them through the receive path when the session slot equals the local player's, otherwise sends them with Send(packet, 2, 1). Broadcast (command 2) packs a source holding only the damage value plus the hit, sends it to every other session slot and applies it locally through vf06 for its own. On receive (vf06) the payload is unpacked into fresh source and hit objects and handed to slot 15 of the mission named by the key. Pack sends three vectors, seven small values, a flag and the first of three entries; Unpack marks the other two entries unused (-1)."
+elapsed_hours = 0.3
+iterations = 3
+discoveries = ["Claim #862: Pack is an inline function: Broadcast inlines it (the preset source becomes constants) while Request and the image keep the out-of-line copy. /Ob1 decides both as retail does.", "Claim #862: float[3] members in the payload bring a /GS cookie into both senders despite the payload's constructor; a small vector type with an empty constructor does not.", "Claim #862: the send loop over all slots uses one packet and tests session == target inside one loop."]
+deferred_reason = "??_GCPacketGbbMsCmnDamage (30%): retail inlines the packet destructor while Broadcast and Request call the out-of-line copy; needs the per-unit flag decision in issue #806."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/NeGbbMsCommonSyncReply"
 band = 2
 reason = "Issue #829: class expansion of the generated deleting-destructor-only groups NeGbbMsCommonSyncReply / Singleton<NeGbbMsCommonSyncReply> / CPacketGbbMsCommonSyncReply (DBXV2 non-generated prospective/extension queues exhausted; Gbb network event sibling of NeGbbMsCommonCommand #824). 9/10 exact with MSVC v141."
@@ -5002,6 +5077,23 @@ deferred_reason = "??_GCPacketGbbMsObjectBreakSync (30%): retail inlines the pac
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/NeGbbMsPointRallySync"
+band = 2
+reason = "Issue #861: class expansion of the generated deleting-destructor-only groups NeGbbMsPointRallySync / Singleton<NeGbbMsPointRallySync> / CPacketGbbMsPointRallySync (DBXV2 non-generated prospective/extension queues exhausted; point-rally sibling of NeGbbMsObjectBreakSync #831). 10/11 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Vtable dat_140f90498: NeGbbMsPointRallySync : INetworkBroadcast : INetworkEvent plus Singleton<NeGbbMsPointRallySync> at +0x40 (dat_140f90510 in the constructor, dat_140f90488 in the destructors; instance dat_141581268) and a std::vector of 0x98-byte entries (int target slot, 0x94-byte payload) at +0x48. Own slots: ??_G 0x140219680, vf04 0x1402199c0, vf06 0x140219710, GetPacketType 0x140219700 (returns 0x78; missing from symbols.txt, added). Members 0x140219530..0x140219bf2: constructor, Singleton ??_G 0x140219640, Request 0x140219790, and CPacketGbbMsPointRallySync : NetPacketBase (vtable dat_140f90570): payload constructor 0x140219ae0, destructor 0x140219b10, ??_G 0x140219b20 and Create 0x140219b70. Not listed: std::vector helpers for the 0x98-byte entry (0x140219260 reallocation, 0x1402194a0 copy, 0x1402195b0 destructor, 0x140219a90 deallocate). Payload: NetPacketHead, GbbMissionKey, signed char count +0x10, short[64] +0x14 preset to -1."
+scope_functions = ["0x140219530", "0x140219640", "0x140219680", "0x140219700", "0x140219710", "0x140219790", "0x1402199c0", "0x140219ae0", "0x140219b10", "0x140219b20", "0x140219b70"]
+class_recovery = "partial"
+recovery_notes = "10/11 listed functions exact. Relocations checked one-to-one: INetworkEvent constructor sub_1401fd170, empty vf01 0x14001f580, the vtables in scope_notes, instances dat_141581268 and dat_141581998 (NeGbbMsCommonSyncReply), Monitor/HeapFree/operator new imports, memset sub_140eb0dd2, memmove sub_140eb0df0, the entry vector's reallocation sub_140219260 and destructor sub_1402195b0, SetReceivedSequence sub_1401fd1d0, NextSequence sub_1401fd1e0, the battle system dat_1415681c0 (sub_140155f70) and its mission table +0xf2b0 (sub_1401a4580), the mission's payload writer sub_1401abae0, the network manager dat_14157f0b0 (GetPlayerCount sub_1401fd890, SendTo sub_1401fdf00), the /GS cookie and NetPacketBase sub_1401ff500/sub_1401ff520. Partial: ??_GCPacketGbbMsPointRallySync. The per-object short (+0x58 of each rally object) is unidentified; mission types are declaration views."
+behavior = "Gbb point-rally mission sync (packet type 0x78). Request, host only, takes the Monitor and queues one payload filled from the mission (its key plus one short for each rally object, at most 64) for every session slot except its own. The per-frame vf04 sends the oldest queued entry to its slot and removes it. On receive (vf06) a packet whose mission kind is 0 is applied through the battle system's mission table and, when that succeeds, answered with NeGbbMsCommonSyncReply::Request."
+elapsed_hours = 0.3
+iterations = 3
+discoveries = ["Claim #861: the payload has a constructor here: the queue entry is default-constructed and then assigned, which leaves two visible memset calls (zero 0x94 bytes, 0xff over the 0x80-byte array) before the copy while the scalar presets are dead stores. The short array keeps the /GS cookie despite the constructor.", "Claim #861: the mission kind in the key is 0 for point rally and 1 for object break."]
+deferred_reason = "??_GCPacketGbbMsPointRallySync (30%): retail inlines the packet destructor while vf04 calls the out-of-line copy; needs the per-unit flag decision in issue #806."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/NeGbbSelectableSkillChange"
 band = 2
 reason = "Issue #774: class expansion of the generated deleting-destructor-only groups NeGbbSelectableSkillChange / NeGbbSelectableSkillChangeSynced, their Singletons and packets (DBXV2 non-generated prospective/extension queues exhausted; coordinator-assigned because it owns the CPacketGbbSelectableSkillChange constructor/destructor called by NeGbbItemStateNotice #759). 18/20 exact with MSVC v141."
@@ -5021,18 +5113,18 @@ deferred_reason = "??_GCPacketGbbSelectableSkillChange and ??_GCPacketGbbSelecta
 module = "DBXV2"
 name = "Game/Battle/NeGbbSelectableSkillSync"
 band = 2
-reason = "Issue #777: class expansion of the generated deleting-destructor-only groups NeGbbSelectableSkillSync / Singleton<NeGbbSelectableSkillSync> / CPacketGbbSelectableSkillSync (DBXV2 non-generated prospective/extension queues exhausted; next Gbb network event after NeGbbSelectableSkillChange #774). 8/10 exact with MSVC v141."
+reason = "Issue #777: class expansion of the generated deleting-destructor-only groups NeGbbSelectableSkillSync / Singleton<NeGbbSelectableSkillSync> / CPacketGbbSelectableSkillSync (DBXV2 non-generated prospective/extension queues exhausted; next Gbb network event after NeGbbSelectableSkillChange #774). 9/10 exact with MSVC v141 after claim #843."
 scope_reviewed = true
 layout_known = true
 scope_notes = "Vtable dat_140f8f8d8: NeGbbSelectableSkillSync : INetworkBroadcast : INetworkEvent plus Singleton<NeGbbSelectableSkillSync> at +0x40 (dat_140f8f950 in the constructor, dat_140f8f8c8 in the destructors; instance dat_141581200). Own slots: ??_G 0x140217200, vf06 0x140217280, GetPacketType 0x140217270 (returns 0x6c; missing from symbols.txt, added). Slot 1 ICF shared_vfunc_1401DAE10, slot 4 ICF empty 0x14001f580 and slot 9 ICF ret_1_14001FA10 stay unassigned. Members 0x140217140..0x140217522: constructor, Singleton ??_G 0x1402171c0, ??_G, GetPacketType, vf06, Request 0x1402172e0, and CPacketGbbSelectableSkillSync : NetPacketBase (vtable dat_140f8f9b0): payload constructor 0x140217410 (size 0x20), destructor 0x140217440, ??_G 0x140217450 and Create 0x1402174a0. Payload: NetPacketHead (type 0x6c) + six int skill ids (0x18 bytes, -1 empty), preset by an inline constructor. 0x140217530 starts NeGbbStats."
 scope_functions = ["0x140217140", "0x1402171c0", "0x140217200", "0x140217270", "0x140217280", "0x1402172e0", "0x140217410", "0x140217440", "0x140217450", "0x1402174a0"]
 class_recovery = "partial"
-recovery_notes = "8/10 listed functions exact (507/871 bytes). Relocations checked one-to-one (Request has the same targets at offsets shifted by one byte): INetworkEvent constructor sub_1401fd170, empty vf01 0x14001f580, the event/singleton/packet vtables in scope_notes, instance dat_141581200, Monitor/HeapFree/operator new imports, SetReceivedSequence sub_1401fd1d0, NextSequence sub_1401fd1e0, security cookie dat_1414c68f8 and check sub_140ab5d00, the all-0xff constant dat_140f66810, the battle system dat_1415681c0 (sub_140155f70, skill handler +0xd5e0 with sub_1401a3020), the network manager dat_14157f0b0 (IsConnected sub_1401fda40, +0x50 session, GetPlayerCount sub_1401fd890, SendTo sub_1401fdf00 with flag 1) and NetPacketBase sub_1401ff500/sub_1401ff520. Partials: Request (86.1%, see deferred_reason) and ??_GCPacketGbbSelectableSkillSync (30%, destructor inlining trade-off of #754). Skill-set element meaning and battle-system types are GUESS-named."
+recovery_notes = "9/10 listed functions exact (801/871 bytes). Relocations checked one-to-one: INetworkEvent constructor sub_1401fd170, empty vf01 0x14001f580, the event/singleton/packet vtables in scope_notes, instance dat_141581200, Monitor/HeapFree/operator new imports, SetReceivedSequence sub_1401fd1d0, NextSequence sub_1401fd1e0, security cookie dat_1414c68f8 and check sub_140ab5d00, the all-0xff constant dat_140f66810, the battle system dat_1415681c0 (sub_140155f70, skill handler +0xd5e0 with sub_1401a3020), the network manager dat_14157f0b0 (IsConnected sub_1401fda40, +0x50 session, GetPlayerCount sub_1401fd890, SendTo sub_1401fdf00 with flag 1) and NetPacketBase sub_1401ff500/sub_1401ff520. Partial: ??_GCPacketGbbSelectableSkillSync (30%, destructor inlining trade-off of #754). Skill-set element meaning and battle-system types are GUESS-named."
 behavior = "Gbb selectable-skill set sync. Request(skills), while connected and in the Gbb mode (sub_140155f70), builds a type 0x6c payload (preset empty set, session byte, next sequence, then the six skill ids copied from the argument) and sends one CPacketGbbSelectableSkillSync to every other session slot below GetPlayerCount(). On receive (vf06) it records the sequence and passes the payload to the battle system's skill handler at +0xd5e0 (sub_1401a3020)."
-elapsed_hours = 0.4
-iterations = 5
-discoveries = ["Claim #777: the payload preset stores the head (type word, then byte 3 and the zero sequence merged into a dword at +3 plus a byte at +7) before the 0xff skill set (xmm constant + qword); NeGbbItemLayoutSync's out-of-line payload constructor shows the same head store pattern, so both probably share a head-preset idiom.", "Claim #777: tried a -1 loop in the payload constructor body (sequence merged into the skill-set xmm store, 37%), memset in the body (head order kept but three qword stores and no byte-3 merge, 55%), assigning a constructed temporary (extra stack copy, 32%) and a skill-set default constructor (skill set stored before the head, 86%, kept)."]
-deferred_reason = "Request (86.1%): the payload preset order and store merging differ (see discoveries). Next step: identify the head-preset idiom shared with NeGbbItemLayoutSync's payload constructor 0x140214f30 (likely a helper or constructor on a head type that writes type, byte 1, byte 3 and the sequence but not the session). ??_GCPacketGbbSelectableSkillSync shares the CPacket destructor trade-off of #754."
+elapsed_hours = 0.5
+iterations = 33
+discoveries = ["Claim #777: the payload preset stores the head (type word, then byte 3 and the zero sequence merged into a dword at +3 plus a byte at +7) before the 0xff skill set (xmm constant + qword); NeGbbItemLayoutSync's out-of-line payload constructor shows the same head store pattern, so both probably share a head-preset idiom.", "Claim #777: tried a -1 loop in the payload constructor body (sequence merged into the skill-set xmm store, 37%), memset in the body (head order kept but three qword stores and no byte-3 merge, 55%), assigning a constructed temporary (extra stack copy, 32%) and a skill-set default constructor (skill set stored before the head, 86%, kept).", "Claim #843 (0.5 h, 33 compile attempts; #777 took 0.4 h and 5): Request is exact with std::fill_n over the raw head bytes +3..+7 with an int 0, after the type, +0x01 and session stores, followed by a -1 loop over the skill ids in the constructor body. The fill merges to a dword at +3 plus a byte at +7 and shares its zero register with the later loop counter. Aggregate head initialisation gives the same stores but a separate zero register; a plain byte loop gives immediates. NeGbbItemLayoutSync's payload constructor should be retried with std::fill_n."]
+deferred_reason = "??_GCPacketGbbSelectableSkillSync (30%): retail inlines the packet destructor while Request calls the out-of-line copy; needs the per-unit flag decision in issue #806."
 
 [[unit]]
 module = "DBXV2"
@@ -5083,6 +5175,23 @@ elapsed_hours = 0.3
 iterations = 22
 discoveries = ["Claim #748: an empty user constructor on the pointer-free payload struct keeps MSVC /GS from adding a cookie for payload locals whose address reaches the packet constructor; with it, vf04 written directly (no helpers, const Entry& plus a copied target) matches exactly, including retail's separate entry/payload/packet stack slots.", "Claim #748: ~CPacketSystemCamera out of line makes vf04 exact; inline makes ??_G exact but vf04 1%. Kept out of line (more matched bytes). NeAreaLock shows the same trade-off.", "Claim #748: vf06's w store: a Vector4 local gets a /GS cookie; a by-value inline helper parameter avoids it. Constructor-bearing vector types (float or int w) also avoid the cookie but reorder stores; the exact retail type is unidentified."]
 deferred_reason = "vf06 (w-zero store from eax and store order), Request (xmm0/xmm1 lane register) and ??_GCPacketSystemCamera (destructor inlined in retail while vf04 calls it out of line) are partial. Next step: identify the math type passed to SetPosition sub_1400b98a0 from its other callers, and a destructor shape shared with NeAreaLock that gives both an out-of-line copy and an inlined ??_G body."
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/NeSystemFlag"
+band = 2
+reason = "Issue #863: class expansion of the generated deleting-destructor-only groups NeSystemFlag / Singleton<NeSystemFlag> / CPacketSystemFlag (DBXV2 non-generated prospective/extension queues exhausted; network event preceding the Gbb block). 11/12 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Vtable dat_140f8e3a8: NeSystemFlag : INetworkBroadcast : INetworkEvent plus Singleton<NeSystemFlag> at +0x40 (dat_140f8e420 in the constructor, dat_140f8e398 in the destructors; instance dat_141581a08) and a std::vector of 0x18-byte entries (0x10-byte payload, two Send arguments) at +0x48. Own slots: ??_G 0x140213540, vf04 0x140213820, vf06 0x1402135d0, GetPacketType 0x1402135c0 (returns 0x11). Slot 1 is ICF 0x140206fa0 (base call plus queue swap, inlined into the constructor). Members 0x1402133f0..0x140213a52: constructor, Singleton ??_G 0x140213500, Request 0x140213630, RequestState 0x140213710, and CPacketSystemFlag : NetPacketBase (vtable dat_140f8e480): payload constructor 0x140213940 (size 0x10), destructor 0x140213970, ??_G 0x140213980 and Create 0x1402139d0. 0x140213a60 starts NeGbbAreaChangeApproval."
+scope_functions = ["0x1402133f0", "0x140213500", "0x140213540", "0x1402135c0", "0x1402135d0", "0x140213630", "0x140213710", "0x140213820", "0x140213940", "0x140213970", "0x140213980", "0x1402139d0"]
+class_recovery = "partial"
+recovery_notes = "11/12 listed functions exact. Relocations checked one-to-one: INetworkEvent constructor sub_1401fd170, empty vf01 0x14001f580, the vtables in scope_notes, instance dat_141581a08, Monitor/HeapFree/operator new imports, the entry vector's destructor sub_1400edb40 and reallocation sub_140200d40 (ICF bodies), SetReceivedSequence sub_1401fd1d0, NextSequence sub_1401fd1e0, the flag object at dat_1415681b8 +0x930 (sub_140806b90, sub_140805d00 and the ICF getter 0x1400433e0, named CProcBase::GetTime in symbols.txt), the network manager dat_14157f0b0 (Send sub_1401fdee0) and NetPacketBase sub_1401ff500/sub_1401ff520. Partial: ??_GCPacketSystemFlag. The flag object and the meaning of its values are guesses."
+behavior = "System flag sync (packet type 0x11). Request(flags, index, session), on the host only, queues the values with bit 31 set for Send(packet, 8, 0). RequestState(flag) queues the flag object's current flags and index with bit 30 set, under the own session slot, for Send(packet, 6, flag). Both hold the Monitor. The per-frame vf04 stamps every queued payload with the session and the next sequence, sends it and empties the queue. On receive (vf06) the values go to the flag object at dat_1415681b8 +0x930."
+elapsed_hours = 0.3
+iterations = 5
+discoveries = ["Claim #863: setting bit 31 compiles to bts only when the value is unsigned; with a signed int the compiler emits or with an immediate. This fixes the flags parameter as unsigned.", "Claim #863: vf04 reads the two Send arguments before it copies the payload; copying the whole entry uses a larger frame."]
+deferred_reason = "??_GCPacketSystemFlag (30%): retail inlines the packet destructor while vf04 calls the out-of-line copy; needs the per-unit flag decision in issue #806."
 
 [[unit]]
 module = "DBXV2"
@@ -5809,6 +5918,22 @@ discoveries = ["Highest-ranked available non-generated untouched prospective aft
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/CSZenyWindow"
+band = 2
+reason = "Issue #841: class expansion of a generated deleting-destructor-only group. RTTI/vtable review found a small Menu::OggyBase subclass with eleven own functions. All match exactly with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: CSZenyWindow : Menu::OggyBase (no OggyBaseSe; the earlier declaration in Kokuzouko.h was wrong). Vtable dat_1410d9908 (18 slots): own entries are [0] ??_G 0x14062c370, [9] 0x14062c6f0, [11] 0x14062c440, [12] 0x14062c480, [13] 0x14062c400 and [17] 0x14062c420. Slot 13 is folded with CSGashaKeyWindow slot 13 and stays unassigned; the source still defines it. Slots 12, 13 and 17 were missing from symbols.txt and have been added. IsLawDialogOpen, Show and UpdateAmounts are called by owners on the pointer the constructor returned; UpdateButtonGuide and OnEvent are only called from inside the class. Owners allocate 0x250 bytes; the last member ends at +0x248."
+scope_functions = ["0x14062c260", "0x14062c370", "0x14062c420", "0x14062c440", "0x14062c480", "0x14062c490", "0x14062c4a0", "0x14062c5a0", "0x14062c6f0", "0x14062c9f0", "0x14062cab0"]
+class_recovery = "partial"
+recovery_notes = "11/11 listed functions exact. Relocation and callee targets were checked one-to-one. The bytes +0x1d8..+0x1df and +0x248..+0x24f are not observed (the latter may be alignment padding), and original member names are not established."
+behavior = "Window with the player's currency balances (ZENY.iggy). Two rows each show one currency kind chosen at construction: 0, 1, 2 (capped at 999999999) or 3, read from the save data. The window appears once loaded when requested at construction, or later through Show. Slot 12 requests closing. While shown, it rebuilds the button guide text (an icon, a space and the STP_TXT_00_012 message) when the input icons change. If a row shows kind 2, pressing the guide button (pad mask 0x800000 or key 0x39) or the matching movie event opens a LawDialog, unless the global mode value (sub_1402b9ad0) is nonzero or the store service (slots 25 and 28) forbids it; the window owns and updates that dialog."
+elapsed_hours = 0.3
+iterations = 3
+discoveries = ["Claim #841: Show and UpdateAmounts bodies are also expanded inside vf09, so they need __forceinline helpers at /Ob1.", "The order of the switch cases decides which copy of the shared closing code survives tail merging: the law dialog case comes before the shown case.", "Leaving basic_string::_Tidy_deallocate without an extern template declaration gives both the shared call and the inlined release of the temporary."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/CheFriendshipMain"
 band = 3
 reason = "#470 highest-ranked available non-generated untouched prospective1165/band3/effort14.95/low; scope expanded from lifetime pair612 bytes to constructor889/lifetime552+70+60+12/draw159/update180, total1922. Six implemented functions1033 bytes match on first owner compilation; constructor remains unimplemented for explicit shared construction prerequisites."
@@ -5997,6 +6122,38 @@ behavior = "Logout/disconnect confirmation popup. The constructor builds a Menu:
 elapsed_hours = 0.4
 iterations = 3
 discoveries = ["Claim #739: the symbol sub_14057f740 (0x34) actually covered two functions: CallQuitMenu (0x11) and the slot-11 vf11 at 0x14057f760; symbols.txt is split accordingly. PrivateSpaceDialog (#742) has an identical slot-11 body that ICF folded into this copy; it lies inside LogoutDialog's contiguous block (between CallQuitMenu and vf09), so it is assigned here.", "The destructor must be header-inline so ??_G inlines it (as in CmnMenuFade). vf09 needs the resolved text in a local before CmnDialog::Open; passing the call directly as an argument reorders the mode-table load (rax vs rcx index)."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Menu/OsqArchiveUI1"
+band = 2
+reason = "Issue #851: class expansion of a generated deleting-destructor-only group. RTTI/vtable review found an OggyBaseSe subclass with three lifetime functions and a run of movie method wrappers, built like OsqArchiveUI2 (#844). All match exactly with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: OsqArchiveUI1 : OggyBaseSe. Vtable dat_1410da988 (18 slots): the only own entry is [0] ??_G 0x1406358b0. Slots 9 (0x140462c80) and 11 (0x140462950) are folded bodies and stay unassigned. OsqArchive holds the object at +0x13a0, followed by OsqArchiveUI2 at +0x1640, so it spans 0x2a0 bytes. The wrappers pass an index into the 20-entry method table dat_1414bf080; the table names identify each one. Three listed functions lie in this class's run but also serve identical functions of sibling classes: the call helper 0x1406359c0, MaskIsEnded 0x140635c00 and RateEnd 0x140635c40. The helper 0x1405a9180 is placed in another class and stays external."
+scope_functions = ["0x1406357f0", "0x140635850", "0x1406358b0", "0x140635930", "0x140635950", "0x140635970", "0x1406359a0", "0x1406359c0", "0x140635a60", "0x140635b00", "0x140635ba0", "0x140635be0", "0x140635c00", "0x140635c10", "0x140635c20", "0x140635c40", "0x140635c60", "0x140635c80", "0x140635ca0", "0x140635cc0", "0x140635cf0"]
+class_recovery = "partial"
+recovery_notes = "21/21 listed functions exact. Relocation and callee targets were checked one-to-one. The folded slot 9 and 11 bodies, the meaning of the wrapper arguments and the original member names are not established."
+behavior = "Rate display movie of the story quest archive (OSQ_ARCHIVE_1.iggy). Load releases the old movie and requests the two files; Create starts the loaded movie and resolves its 20 methods by name; Unload drops both. The remaining functions each call one movie method: the rate panel (title, gauge, digits, value), the page arrows and the screen mask. Arguments are packed from a format string. The mask queries return whether the movie's numeric result is nonzero, or 1 when there is no movie."
+elapsed_hours = 0.1
+iterations = 1
+discoveries = ["Claim #851: the source of OsqArchiveUI2 carries over; only the method table, its size (20) and the third vf08 argument (-1 instead of 1) differ."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Menu/OsqArchiveUI2"
+band = 2
+reason = "Issue #844: class expansion of a generated deleting-destructor-only group. RTTI/vtable review found an OggyBaseSe subclass with three lifetime functions, one own virtual and a run of movie method wrappers. All match exactly with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: OsqArchiveUI2 : OggyBaseSe. Vtable dat_1410dac90 (18 slots): own entries are [0] ??_G 0x140635dd0 and [11] 0x140636000. Slot 9 (0x140462c80) is a folded body and stays unassigned. The only owner is OsqArchive (members constructed at 0x140631650, released at 0x140631760), and every nonvirtual function here is called from OsqArchive code or from a wrapper of this class. The wrappers pass an index into the 23-entry method table dat_1414bf120 and a format string; the table names identify each one. Two call helpers are folded with sibling classes and stay external: 0x1406359c0 (void call, placed in OsqArchiveUI1) and 0x1405a9180 (call without arguments). Members: loading flag +0x1f0 and 23 method handles +0x1f8."
+scope_functions = ["0x140635d10", "0x140635d70", "0x140635dd0", "0x140635e50", "0x140635f60", "0x140636000", "0x140636160", "0x140636200", "0x140636240", "0x140636260", "0x140636280", "0x1406362b0", "0x1406362e0", "0x140636310", "0x140636350", "0x1406363b0", "0x1406363d0", "0x1406363f0", "0x140636460", "0x140636490", "0x1406364c0", "0x1406364f0", "0x140636520", "0x140636550", "0x140636580", "0x1406365b0"]
+class_recovery = "partial"
+recovery_notes = "26/26 listed functions exact. Relocation and callee targets were checked one-to-one. The folded slot 9 body, the meaning of the wrapper arguments and the original member names are not established."
+behavior = "Quest map movie of the story quest archive (OSQ_ARCHIVE_2.iggy). Load releases the old movie and requests the two files; Create starts the loaded movie and resolves its 23 methods by name; Unload drops both. The draw function sets up a tilted 3D view with a 1280x650 drawing rectangle before the normal draw. The remaining functions each call one movie method (scrolling, quest titles, routes, lines, stage change) with arguments packed from a format string: i integer, b boolean, w wide string. The query wrappers return whether the movie's numeric result is nonzero."
+elapsed_hours = 0.2
+iterations = 3
+discoveries = ["Claim #844: sub_1407973d0 is the default constructor of OggyDataValues and sub_140797470 its printf-style builder (format, va_list).", "In CallResult va_start comes before the argument array is constructed.", "The method lookup loop walks separate name and handle pointers with a counter, as in StoreTitle; indexing both arrays makes the compiler drop the counter.", "OggyUiPrefix slots 14 (two floats) and 17 (four floats) are set before the 3D view; their meaning is unknown."]
 
 [[unit]]
 module = "DBXV2"

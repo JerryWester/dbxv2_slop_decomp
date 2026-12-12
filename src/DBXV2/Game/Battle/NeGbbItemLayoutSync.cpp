@@ -1,4 +1,6 @@
 #include "Game/Battle/NeGbbItemLayoutSync.h"
+#include <algorithm>
+#include <cstddef>
 
 namespace XG {
 namespace Game {
@@ -17,22 +19,23 @@ struct GbbItemLayoutBattleSystem {
 };
 extern GbbItemLayoutBattleSystem* g_1415681c0;
 
-// PARTIAL (0%): retail has a /GS cookie and an rbp frame. It first stores a
-// partial preset (bytes 1..7 with session 0xff, byte 0x0d = 0xff and the
-// dwords at 0x10..0x38 = 0xffff), then the type and zero bytes, then copies
-// a 13-dword 0xffff temporary (built from an addressable int local) over the
-// layout. A GbbItemLayout default constructor plus m_layout08 =
-// GbbItemLayout() gives the temporary and the cookie but not the preset
-// stores or frame; the element type behind the preset is unidentified.
+// Presets the payload twice: once member by member, then through the same head
+// clear as GbbSelectableSkillSyncData plus an empty layout temporary.
+// PARTIAL (45%): the layout temporary (frame, /GS cookie, slot copies) agrees
+// with retail. There the first preset's head bytes +1..+7 stay stored before
+// the second one, no 0xff is left at +0x09, and the second empty slot is built
+// after the head clear instead of before it.
 GbbItemLayoutSyncData::GbbItemLayoutSyncData() {
-    m_head.m_type00 = 0x6f;
     m_head.m_unknown01 = 0;
     m_head.m_session02 = -1;
     m_head.m_unknown03 = 0;
     m_head.m_sequence04 = 0;
-    for (int i = 0; i < 13; ++i) {
-        m_layout08.m_items[i] = 0xffff;
-    }
+
+    m_head.m_type00 = 0x6f;
+    m_head.m_unknown01 = 0;
+    std::fill_n(reinterpret_cast<unsigned char*>(&m_head) + offsetof(NetPacketHead, m_unknown03),
+                sizeof(NetPacketHead) - offsetof(NetPacketHead, m_unknown03), 0);
+    m_layout08 = GbbItemLayout();
 }
 
 NeGbbItemLayoutSync::NeGbbItemLayoutSync() {

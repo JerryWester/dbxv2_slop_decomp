@@ -234,6 +234,8 @@ class XGCORE_API EmSpriteControl {
 public:
     typedef Sfix<SfixPolicy64> Fix;
 
+    EmSpriteControl();
+
     void Initialize(const EMS_KEY* keys, int key_count, int frame_count, int loop);
     void Invalidate();
     int IsActive() const;
@@ -247,6 +249,7 @@ public:
     void SetFrameInt(int frame);
     float GetFrameFloat() const;
     void SetFrameFloat(float frame);
+    float GetFramePer() const;
     void SetFramePer(float per);
     Fix GetFrameCountFix() const;
     int GetFrameCountInt() const;
@@ -258,14 +261,19 @@ public:
     float GetStepFloat() const;
     void SetStepFloat(float step);
     void SetStepCount(int count);
+    void Next(Fix scale);
     void Prev(Fix scale);
+    void Update();
 
     short GetKeyId(int offset) const;
     const EMS_KEY* GetKey(int offset) const;
     unsigned short GetInterpolationType() const;
     float GetInterpolationRate() const;
 
+    static bool s_lock_step_size;
+
 protected:
+    void calcCurrentFrame();
     void calcCurrentKeyId();
     int wrapKeyId(int id) const {
         int n = m_key_count;
@@ -281,7 +289,7 @@ public:
     Fix m_frame_count;      // 0x18
     Fix m_step;             // 0x20
     int m_key_id;           // 0x28
-    int m_finished;         // 0x2c
+    int m_loop_count;       // 0x2c: times the frame wrapped, -1 while inactive
     int m_loop;             // 0x30
 };
 

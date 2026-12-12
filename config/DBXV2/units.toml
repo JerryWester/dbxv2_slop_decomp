@@ -18,6 +18,16 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Common/CharaCustomDefault"
+functions = [
+  "0x1402c5da0", "0x1402c5dd0", "0x1402c5e00", "0x1402c5e10",
+  "0x1402c5e20", "0x1402c5e70", "0x1402c5ec0", "0x1402c5f40",
+  "0x1402c5fc0", "0x1402c60d0", "0x1402c6160", "0x1402c61f0",
+  "0x1402c6280", "0x1402c6310", "0x1402c63a0", "0x1402c63b0",
+  "0x1402c6480",
+]
+
+[[unit]]
 name = "Game/Common/EgcConverter"
 functions = [
   "0x1402da620", "0x1402da640", "0x1402da660", "0x1402da6a0",
@@ -48,6 +58,16 @@ name = "Game/Common/MaterialModifier"
 functions = [
   "0x1402c8d80", "0x1402c8da0", "0x1402c8e20", "0x1402c8e30",
   "0x1402c8e70", "0x1402c8f20", "0x1402c9120",
+]
+
+[[unit]]
+name = "Game/Common/ScrFade"
+functions = [
+  "0x1402c4ff0", "0x1402c5000", "0x1402c5040", "0x1402c5080",
+  "0x1402c5090", "0x1402c50a0", "0x1402c50d0", "0x1402c50e0",
+  "0x1402c50f0", "0x1402c52c0", "0x1402c52e0", "0x1402c52f0",
+  "0x1402c5300", "0x1402c5330", "0x1402c5340", "0x1402c5350",
+  "0x1402c5360",
 ]
 
 [[unit]]
@@ -807,6 +827,16 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/NeGbbMsCommonDamage"
+complete = false
+functions = [
+  "0x140217fa0", "0x140218020", "0x140218060", "0x1402180d0",
+  "0x1402181b0", "0x140218380", "0x140218390", "0x1402184f0",
+  "0x1402186f0", "0x140218820", "0x140218850", "0x140218860",
+  "0x1402188b0",
+]
+
+[[unit]]
 name = "Game/Battle/NeGbbMsCommonSyncReply"
 complete = false
 functions = [
@@ -822,6 +852,15 @@ functions = [
   "0x140218d40", "0x140218dd0", "0x140218e10", "0x140218e90",
   "0x140218ea0", "0x140218f20", "0x140219080", "0x140219140",
   "0x140219170", "0x140219180", "0x1402191d0",
+]
+
+[[unit]]
+name = "Game/Battle/NeGbbMsPointRallySync"
+complete = false
+functions = [
+  "0x140219530", "0x140219640", "0x140219680", "0x140219700",
+  "0x140219710", "0x140219790", "0x1402199c0", "0x140219ae0",
+  "0x140219b10", "0x140219b20", "0x140219b70",
 ]
 
 [[unit]]
@@ -865,6 +904,15 @@ functions = [
   "0x140206c60", "0x140206d70", "0x140206db0", "0x140206e30",
   "0x140206e40", "0x140207040", "0x140207130", "0x1402072a0",
   "0x1402072d0", "0x1402072e0", "0x140207330",
+]
+
+[[unit]]
+name = "Game/Battle/NeSystemFlag"
+complete = false
+functions = [
+  "0x1402133f0", "0x140213500", "0x140213540", "0x1402135c0",
+  "0x1402135d0", "0x140213630", "0x140213710", "0x140213820",
+  "0x140213940", "0x140213970", "0x140213980", "0x1402139d0",
 ]
 
 [[unit]]
@@ -963,6 +1011,11 @@ functions = ["0x1408bbc90", "0x1408bbd40", "0x1408bbd90", "0x1408bbda0", "0x1408
 name = "Game/Menu/Main"
 complete = true
 functions = ["0x140667d80", "0x140668000", "0x1406683b0"]
+
+[[unit]]
+name = "Game/Menu/OsqArchiveUI3"
+complete = true
+functions = ["0x1406365c0", "0x140636630", "0x1406366a0", "0x140636730", "0x1406367e0", "0x140636890"]
 
 [[unit]]
 name = "Game/Menu/RoomControl"
@@ -1104,6 +1157,11 @@ complete = false
 functions = ["0x14057aba0", "0x14057ac80", "0x14057ad00", "0x14057ad60"]
 
 [[unit]]
+name = "Game/Menu/CSZenyWindow"
+complete = true
+functions = ["0x14062c260", "0x14062c370", "0x14062c420", "0x14062c440", "0x14062c480", "0x14062c490", "0x14062c4a0", "0x14062c5a0", "0x14062c6f0", "0x14062c9f0", "0x14062cab0"]
+
+[[unit]]
 name = "Game/Menu/CheFriendshipMain"
 complete = false
 functions = ["0x1404e6400", "0x1404e6790", "0x1404e69d0", "0x1404e69b8", "0x1404e6a20", "0x1404e6a60", "0x1404e78b0"]
@@ -1132,6 +1190,16 @@ functions = ["0x1408cc8a0", "0x1408cd010", "0x1408cd240", "0x1408cd280", "0x1408
 name = "Game/Menu/Load"
 complete = true
 functions = ["0x140667900", "0x140667930", "0x140667940", "0x140667990", "0x140667a80", "0x140667a90", "0x140667aa0", "0x140667ab0", "0x140667ad0", "0x140667b00", "0x140152ca0", "0x140152df0", "0x1400c09bc"]
+
+[[unit]]
+name = "Game/Menu/OsqArchiveUI1"
+complete = true
+functions = ["0x1406357f0", "0x140635850", "0x1406358b0", "0x140635930", "0x140635950", "0x140635970", "0x1406359a0", "0x1406359c0", "0x140635a60", "0x140635b00", "0x140635ba0", "0x140635be0", "0x140635c00", "0x140635c10", "0x140635c20", "0x140635c40", "0x140635c60", "0x140635c80", "0x140635ca0", "0x140635cc0", "0x140635cf0"]
+
+[[unit]]
+name = "Game/Menu/OsqArchiveUI2"
+complete = true
+functions = ["0x140635d10", "0x140635d70", "0x140635dd0", "0x140635e50", "0x140635f60", "0x140636000", "0x140636160", "0x140636200", "0x140636240", "0x140636260", "0x140636280", "0x1406362b0", "0x1406362e0", "0x140636310", "0x140636350", "0x1406363b0", "0x1406363d0", "0x1406363f0", "0x140636460", "0x140636490", "0x1406364c0", "0x1406364f0", "0x140636520", "0x140636550", "0x140636580", "0x1406365b0"]
 
 [[unit]]
 name = "Game/Menu/PartnerCustomize"
