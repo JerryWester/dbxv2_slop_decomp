@@ -4004,6 +4004,22 @@ discoveries = ["Claim #884: slot 16 tests the event range first and then switche
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/MenuFesFriendshipGaugeUI"
+band = 3
+reason = "Issue #887: class expansion of a generated deleting-destructor-only group. RTTI/vtable review found an OggyBaseSe subclass with a constructor, two own virtuals and one small member. All match exactly with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: MenuFesFriendshipGaugeUI : OggyBaseSe. Vtable dat_1410b0a30 has 18 slots; own entries are [0] ??_G 0x14050fc80, [9] 0x14050fdf0 (0x187 bytes, three unwind fragments) and [16] 0x14050fd20. Slots 11 (0x140462950) and 13 (0x1404c3ac0) are folded bodies of other classes and stay unassigned. The only constructor call is in 0x1403edf80, which allocates 0x300 bytes and passes a 0x30-byte parameter (two integers, a wide string, two integers) by reference; 0x14050fdb0 is called only from 0x1403eded2. Members: the copied parameter +0x1f0, a string +0x220, a FesReceptionState +0x240 (its 0xa0-byte view is followed directly by the next member at +0x2e0), four integers and two sound handles +0x2f0 and +0x2f8. 0x14050ff80 and later functions are not called from this class and were not read."
+scope_functions = ["0x14050fae0", "0x14050fc80", "0x14050fd20", "0x14050fdb0", "0x14050fdf0"]
+class_recovery = "partial"
+recovery_notes = "5/5 listed functions exact. Relocation and callee targets were checked one-to-one; the readiness test goes through the five-byte forwarder 0x1401db030 to AreCharacterFilesReady. The four integers at +0x2e0 are only written here, the two null arguments of 0x14068d560 and the meaning of the parameter integers are inferred, and the folded slots 11 and 13 and the original names are not established."
+behavior = "Festival friendship gauge. The constructor copies the parameters, requests FES_FRIENDSHIP_GAUGE.iggy/.iggytex and data/msg/budosai_text, opens two sounds from bank 0x20 and requests the textures. The update waits for the movie and the textures, then writes the partner name from the item-text table, the texture name built for the character, the title SYS_UI_YUKODOEVENT_000, the caption BDS_GNL_UI_06_000 and the starting level and value. Slot 16 events 100 to 102 play cues 33, 34 and 35, the last on the second sound handle; other events go to OggyBaseSe. SetResult writes the new level and value to movie slots 6 and 7."
+elapsed_hours = 0.15
+iterations = 3
+discoveries = ["Claim #887: 4/5 matched on the first compile. Slot 16 needs a switch on the channel with case 0 and default sharing a body and a separate play call per case; an if/else or ternary handle choice keeps the table value in memory and compares there.", "The string copy constructor must be declared external to keep the parameter copy calling 0x1401cbb80."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/MenuOption"
 band = 3
 reason = "#655 reclaim after resolved HUD contract#640 (2a35dc2): highest non-generated extension queue_rank3, band3, effort15.96 (9.96+6), medium confidence. Untouched ready0 and1148 generated-only prospective groups; compare ready EmRandom/CThreadBase/LightContainer prior residuals. Constructor839 and formerly partial destructor354 now exact on first source variant;5/7 exact1433/3593 bytes (+2 functions1193 bytes)."

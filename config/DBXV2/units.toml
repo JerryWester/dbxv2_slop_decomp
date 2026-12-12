@@ -510,6 +510,11 @@ complete = true
 functions = ["0x1404e8c30", "0x1404e8de0", "0x1404e8e60", "0x1404e8f50", "0x1404e8f80"]
 
 [[unit]]
+name = "Game/Menu/MenuFesFriendshipGaugeUI"
+complete = true
+functions = ["0x14050fae0", "0x14050fc80", "0x14050fd20", "0x14050fdb0", "0x14050fdf0"]
+
+[[unit]]
 name = "Game/Menu/MenuOption"
 functions = ["0x1405837c0", "0x140583b10", "0x140583c80", "0x140583d40", "0x140583df0", "0x140584a70", "0x140585550"]
 

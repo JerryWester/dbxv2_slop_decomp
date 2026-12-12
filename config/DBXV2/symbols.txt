@@ -24202,11 +24202,11 @@
 0x14050f9d0 0xa1 sub_14050f9d0 kind=func
 0x14050fa80 0x31 sub_14050fa80 kind=func
 0x14050fac0 0x11 sub_14050fac0 kind=leaf
-0x14050fae0 0x19f XG::Game::Menu::MenuFesFriendshipGaugeUI::MenuFesFriendshipGaugeUI_ctor_or_dtor_1 kind=func  # guess
+0x14050fae0 0x19f ??0MenuFesFriendshipGaugeUI@Menu@Game@XG@@QEAA@AEBUFesFriendshipGaugeParam@123@@Z kind=func  # GUESS name; #887
 0x14050fc80 0x99 ??_GMenuFesFriendshipGaugeUI@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x14050fd20 0x79 XG::Game::Menu::MenuFesFriendshipGaugeUI::vf16 kind=func  # guess
-0x14050fdb0 0x37 sub_14050fdb0 kind=func
-0x14050fdf0 0x44 XG::Game::Menu::MenuFesFriendshipGaugeUI::vf09 kind=func  # guess
+0x14050fd20 0x79 ?vf16@MenuFesFriendshipGaugeUI@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=func  # GUESS name; #887
+0x14050fdb0 0x37 ?SetResult@MenuFesFriendshipGaugeUI@Menu@Game@XG@@QEAAXHH@Z kind=func  # GUESS name; #887
+0x14050fdf0 0x44 ?vf09@MenuFesFriendshipGaugeUI@Menu@Game@XG@@UEAAXM@Z kind=func  # GUESS name; #887
 0x14050fe34 0x128 frag_14050fe34 kind=frag
 0x14050ff5c 0x1b frag_14050ff5c kind=frag
 0x14050ff80 0x49 sub_14050ff80 kind=func
