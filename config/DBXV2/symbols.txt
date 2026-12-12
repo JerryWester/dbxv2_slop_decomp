@@ -27435,11 +27435,11 @@
 0x1405f2fcc 0x5 frag_1405f2fcc kind=frag
 0x1405f2fd1 0xb frag_1405f2fd1 kind=frag
 0x1405f2fe0 0x1d5 sub_1405f2fe0 kind=func
-0x1405f31c0 0x68 XG::Game::Menu::StpDialog::StpDialog_ctor_or_dtor_1 kind=func  # guess
+0x1405f31c0 0x68 ??0StpDialog@Menu@Game@XG@@QEAA@XZ kind=func # constructor; #868
 0x1405f3230 0x46 ??_GStpDialog@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1405f3280 0x7 sub_1405f3280 kind=leaf
-0x1405f3290 0x67 sub_1405f3290 kind=func
-0x1405f3300 0x298 XG::Game::Menu::StpDialog::vf09 kind=func  # guess
+0x1405f3280 0x7 ?IsClosed@StpDialog@Menu@Game@XG@@QEAAHXZ kind=leaf # GUESS name; #868
+0x1405f3290 0x67 ?Open@StpDialog@Menu@Game@XG@@QEAAXHHH@Z kind=func # GUESS name; #868
+0x1405f3300 0x298 ?vf09@StpDialog@Menu@Game@XG@@UEAAXM@Z kind=func # vtable slot 9; #868
 0x1405f35a0 0x15a XG::Game::Menu::ExecuteStpControl::ExecuteStpControl_ctor_or_dtor_1 kind=func  # guess
 0x1405f3720 0x46 ??_G?$Single@VExecuteStpControl@Menu@Game@XG@@@Procedure@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1405f3770 0xbb ??_GExecuteStpControl@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium

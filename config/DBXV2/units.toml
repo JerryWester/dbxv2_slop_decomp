@@ -1040,6 +1040,11 @@ complete = false
 functions = ["0x1405f1f50", "0x1405f2040", "0x1405f2090", "0x1405f2150", "0x1405f21a0", "0x1405f2260"]
 
 [[unit]]
+name = "Game/Menu/StpDialog"
+complete = true
+functions = ["0x1405f31c0", "0x1405f3230", "0x1405f3280", "0x1405f3290", "0x1405f3300"]
+
+[[unit]]
 name = "Game/Menu/TrainingGauge"
 complete = false
 functions = ["0x14060daa0", "0x14060db60", "0x14060dbc0", "0x14060dca0"]

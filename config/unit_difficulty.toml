@@ -5541,6 +5541,22 @@ discoveries = ["Claim #706: UI slot 38 (set_member) returns an int success flag;
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/StpDialog"
+band = 3
+reason = "Issue #868: class expansion of a generated deleting-destructor-only group. RTTI/vtable review found a CmnDialog subclass with a constructor, one own virtual and two small members. All match exactly with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: StpDialog : CmnDialog. Vtable dat_1410cef18: own entries are [0] ??_G 0x1405f3230 and [9] 0x1405f3300. Members +0x3a0..+0x3b8 are zeroed by the constructor and named after their use in Open and vf09. RequestClose 0x14057fa80 is folded into another class's run and stays unassigned. The claim also listed 0x1405f2fe0: it is std::to_string(int), an STL instance, so it was dropped from this unit."
+scope_functions = ["0x1405f31c0", "0x1405f3230", "0x1405f3280", "0x1405f3290", "0x1405f3300"]
+class_recovery = "partial"
+recovery_notes = "5/5 listed functions exact. Relocation and callee targets were checked one-to-one. The folded RequestClose, the second word of the message records and the original member names are not established."
+behavior = "Store message dialog. Open records one of 21 messages (STP_DLG_00_0xx); an out-of-range number ends the dialog at once. The update opens the normal dialog when the movie is ready, printing an optional number into the text. Messages marked with a timeout set the cancel flag after ten seconds. A requested close is carried out at once, or with the delay option only after the dialog has been shown for one second."
+elapsed_hours = 0.2
+iterations = 5
+discoveries = ["Claim #868: Open accepts message 0x16, but the table dat_1410ce9c0 ends at 0x15; the next record is string data.", "Retail calls std::to_string out of line; from the v141 header it is inlined at /Ob1, so the call goes through an external declaration.", "The float test must be written as a negated greater-than to keep the retail operand order."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/TrainingGauge"
 band = 2
 reason = "Issue #722: class expansion of the generated deleting-destructor-only group Game/Menu/TrainingGauge (DBXV2 non-generated prospective/extension queues exhausted). Small Menu::OggyBaseSe panel: constructor 0xb5, deleting destructor 0x4f, SetLevel 0xd5 (threshold table and percent clamp) and vf09 0x6f."
