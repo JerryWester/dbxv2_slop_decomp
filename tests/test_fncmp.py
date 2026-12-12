@@ -13,10 +13,79 @@ TOOLS = Path(__file__).resolve().parents[1] / "tools"
 sys.path.insert(0, str(TOOLS))
 
 from coff import IMAGE_REL_AMD64_ADDR64, IMAGE_REL_AMD64_REL32, ObjectFile, Section
-from fncmp import IMAGE_REL_AMD64_SECTION, IMAGE_REL_AMD64_SECREL7, compare, format_percentage, matches
+from fncmp import IMAGE_REL_AMD64_SECTION, IMAGE_REL_AMD64_SECREL7, compare, format_percentage, matches, read_coff
 
 
 class FunctionComparisonTests(unittest.TestCase):
+    @staticmethod
+    def patch_symbols(path, changes):
+        data = bytearray(path.read_bytes())
+        symbol_offset, count = struct.unpack_from("<II", data, 8)
+        strings = symbol_offset + count * 18
+        index = 0
+        while index < count:
+            offset = symbol_offset + index * 18
+            raw = data[offset:offset + 8]
+            if raw[:4] == bytes(4):
+                start = strings + struct.unpack_from("<I", raw, 4)[0]
+                name = data[start:data.index(0, start)].decode()
+            else:
+                name = raw.rstrip(b"\0").decode()
+            auxiliary = data[offset + 17]
+            if name in changes:
+                kind, storage, section = changes[name]
+                struct.pack_into("<HB", data, offset + 14, kind, storage)
+                if section is not None:
+                    struct.pack_into("<h", data, offset + 12, section)
+            index += 1 + auxiliary
+        path.write_bytes(data)
+
+    def test_local_functions_bound_shared_section_and_exclude_local_data(self):
+        code = bytes.fromhex("e8 00 00 00 00 c3 e8 00 00 00 00 c3")
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "locals.obj"
+            obj = ObjectFile()
+            section = obj.add_section(Section(".text", code, "external"))
+            section.labels = [(3, "branch_label"), (6, "local_function"),
+                              (6, "local_alias"), (8, "function_pointer"),
+                              (9, "array_record"), (10, "undefined_function")]
+            section.relocs = [(1, "first_callee", IMAGE_REL_AMD64_REL32),
+                              (7, "second_callee", IMAGE_REL_AMD64_REL32)]
+            obj.add_section(Section(".data", b"\0" * 8, "data_record", 0xc0300040))
+            obj.write(path)
+            self.patch_symbols(path, {
+                "local_function": (0x24, 3, None),  # function returning int
+                "local_alias": (0x20, 3, None),
+                "function_pointer": (0x10, 3, None),
+                "array_record": (0x30, 3, None),
+                "undefined_function": (0x20, 3, 0),
+                "data_record": (0x20, 3, None),
+            })
+            functions = read_coff(path)
+        self.assertEqual(set(functions), {"external", "local_function", "local_alias"})
+        self.assertEqual(functions["external"],
+                         (code[:6], {1: ("first_callee", IMAGE_REL_AMD64_REL32)}))
+        self.assertEqual(functions["local_function"],
+                         (code[6:], {1: ("second_callee", IMAGE_REL_AMD64_REL32)}))
+        self.assertEqual(functions["local_alias"], functions["local_function"])
+
+    def test_cli_compares_file_local_definition_against_extracted_external(self):
+        with TemporaryDirectory() as directory:
+            target = Path(directory) / "target.obj"
+            base = Path(directory) / "base.obj"
+            obj = ObjectFile()
+            obj.add_section(Section(".text", b"\xc3", "private_function"))
+            obj.write(target)
+            obj.write(base)
+            self.patch_symbols(base, {"private_function": (0x20, 3, None)})
+            result = subprocess.run(
+                [sys.executable, str(TOOLS / "fncmp.py"), str(target), str(base)],
+                capture_output=True, text=True, check=False,
+            )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("100.00%", result.stdout)
+        self.assertIn("private_function", result.stdout)
+
     def test_undecodable_trailing_bytes_are_compared(self):
         target = (bytes.fromhex("c3 0f"), {})
         self.assertTrue(matches(target, target))

@@ -80,7 +80,9 @@ def read_coff(path):
         i += 1 + naux
     code_symbols = [
         s for s in syms
-        if s and s["sec"] > 0 and s["cls"] == 2 and secs[s["sec"] - 1]["ch"] & TEXT
+        if s and s["sec"] > 0
+        and (s["cls"] == 2 or (s["cls"] == 3 and (s["typ"] & 0x30) == 0x20))
+        and secs[s["sec"] - 1]["ch"] & TEXT
     ]
     offsets_by_section = {}
     for symbol in code_symbols:
