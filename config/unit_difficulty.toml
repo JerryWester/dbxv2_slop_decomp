@@ -1278,6 +1278,22 @@ discoveries = ["Claim #924: 0.0121 hours claim-to-verification wall time, one co
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/CPacketUltComb"
+band = 2
+reason = "Claim #965: the eight packet classes of the four NeUltComb* events in one unit with inline_level = 2 from the start (#806). 36/36 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "One contiguous block 0x14022a510..0x14022b147 between the NeUltCombJoin and NeUltCombResult event blocks, grouped by function kind across all classes (constructors, destructors, ??_G, Create, vf01), so it is one translation unit. Classes : NetPacketBase, no added fields: StandbyReq (vtable dat_140f94338, type 0x18), StandbyNtc (dat_140f94370), JoinReq (dat_140f943a8, 0x1a), JoinNtc (dat_140f943e0, 0x1b), StandbyResultReq (dat_140f94418, 0x1c), StandbyResultNtc (dat_140f94450), ResultReq (dat_140f94488), ResultNtc (dat_140f944c0). JoinReq and ResultReq have no payload constructor or out-of-line destructor in retail because nothing in the image sends them that way. StandbyResultReq uses the base's vf01. 0x14022b0f0 is a value check shared by two of the vf01 and not called from elsewhere."
+scope_functions = ["0x14022a510", "0x14022a540", "0x14022a570", "0x14022a5a0", "0x14022a5d0", "0x14022a600", "0x14022a630", "0x14022a640", "0x14022a650", "0x14022a660", "0x14022a670", "0x14022a680", "0x14022a690", "0x14022a6e0", "0x14022a730", "0x14022a780", "0x14022a7d0", "0x14022a820", "0x14022a870", "0x14022a8c0", "0x14022a910", "0x14022a9a0", "0x14022aa30", "0x14022aac0", "0x14022ab50", "0x14022abe0", "0x14022ac70", "0x14022ad00", "0x14022ad90", "0x14022ae00", "0x14022ae80", "0x14022af00", "0x14022af70", "0x14022afe0", "0x14022b050", "0x14022b0f0"]
+class_recovery = "partial"
+recovery_notes = "36/36 listed functions exact; relocations checked one-to-one. Field ranges come from the checks; their meaning is not recovered. The sizes come from the payload constructors; the full size of the ResultReq payload is not known from this unit. GUESS: field names, IsUltCombValueValid and IsFinite (sub_14020fdb0, shared with other packet classes)."
+behavior = "Packets of the ultimate combination exchange: standby, join, standby result and result, each as a request to the host and a notice from it. Besides construction, factories and deletion, vf01 validates a received payload: the head types, flags of 0 or 1, battle slots -1..13, a joined mask of at most six bits, per-slot result codes below 4, and finite values within 0..300 or 0..900."
+elapsed_hours = 0.085
+iterations = 2
+discoveries = ["Claim #965: time is shared with NeUltCombJoin, not additional. The NaN test here works on a copy of the bits, unlike CPacketMasterExit's reference form. The value check stays out of line at inline_level = 2 without help."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/CharacterFileTable"
 band = 3
 reason = "Issue #202: ready queue rank 1, effort 7.13, medium confidence. A standard extern-template declaration models the target's out-of-line vector destructor call and exactly recovers the 201-byte table destructor with v141; ResetCharacterFile remains unmatched."
@@ -6190,6 +6206,22 @@ elapsed_hours = 0.0121
 iterations = 1
 discoveries = ["Claim #889: the request payload is cleared as a whole before the head is filled, the notice payload clears its body after the head, so they are two types of the same size. Loading the network manager once per send loop, separately from the timeout branch, matches with one inline send helper per queue.", "Claim #924: 0.0121 hours claim-to-verification wall time, one compile/compare iteration jointly for event/packet pair. Prior #889 calibration 0.2 hours/two iterations retained separately. All 5540 prior exact bodies/full physical relocation identities preserved; 456 other existing objects byte-identical. All event bodies and 8 vf04 code/cleanup/EH metadata items unchanged. Both packet RTTI/six-slot vtables/weak deleting aliases/code call-data/unwind/FuncInfo/IP-state/factory cleanup audited independently. Both native slot-1 pointers inherit NetPacketBase::vf01 at 0x1401ff590, matching unchanged headers. Only two 70-byte wrappers add credit. Existing 12-byte vector helper aliases retain earlier call-context/layout evidence; no new helper-byte comparison is asserted."]
 
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/NeUltCombJoin"
+band = 3
+reason = "Claim #965: class expansion of a generated deleting-destructor-only group (coordinator-assigned Battle Ne* network events). 11/11 exact with MSVC v141; packets in Game/Battle/CPacketUltComb."
+scope_reviewed = true
+layout_known = true
+scope_notes = "NeUltCombJoin : INetworkBroadcast : INetworkEvent (vtable dat_140f94030, 14 slots) plus Singleton<NeUltCombJoin> at +0x40 (dat_140f940a8 in the constructor; instance dat_141580ea8). 14 requests of 0x10 bytes at +0x48, one per battle slot, and the waiting notice at +0x128. Own slots: ??_G, vf01, vf03..vf06, vf07 0x140229f80 (0x1a) and GetPacketType 0x140229f70 (0x1b); the last two were missing from symbols.txt and were added. Slot 9 is ret_1. Notify 0x14022a240 has one caller, 0x14017c3bf in the ultimate combination controller's code. The event's address block is 0x140229ce0..0x14022a508; the packet block of all four UltComb events follows."
+scope_functions = ["0x140229ce0", "0x140229ec0", "0x140229f00", "0x140229f70", "0x140229f80", "0x140229f90", "0x140229fe0", "0x14022a060", "0x14022a0a0", "0x14022a240", "0x14022a260"]
+class_recovery = "partial"
+recovery_notes = "11/11 listed functions exact; relocations checked one-to-one. The controller at battle system +0x4c80 (sub_14017af20, sub_14017b1e0) is declared only. What the 0..300 value of a request measures is not recovered; the controller adds the values up. GUESS: field names, Notify and the controller names."
+behavior = "Collects who joins an ultimate combination. The host keeps the latest type 0x1a request per sender slot when its sequence is newer (vf05) and passes slot, join flag and value to the controller. Notify stores a mask of joined players; the next update (vf04) broadcasts it as type 0x1b with Send(packet, 4, 1), stamped with the local player and the next event sequence, and clears all requests but keeps their sequence numbers. A received notice (vf06) hands the mask to the controller. vf03 drops one player's request."
+elapsed_hours = 0.085
+iterations = 4
+discoveries = ["Claim #965: clearing the notice with memset gives retail's fresh zero register in vf04; assigning a value-initialized struct reuses the loop's zero and is two bytes shorter. The per-slot request array follows NeSystemLock."]
 
 [[unit]]
 module = "DBXV2"
