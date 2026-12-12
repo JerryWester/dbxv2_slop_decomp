@@ -23590,11 +23590,11 @@
 0x1404e8a90 0xb7 sub_1404e8a90 kind=func
 0x1404e8b50 0x8f sub_1404e8b50 kind=func
 0x1404e8be0 0x4b XG::Game::Menu::CheLevelUp::vf09 kind=func  # guess
-0x1404e8c30 0x1ad XG::Game::Menu::MenuCheLevelUpUI::MenuCheLevelUpUI_ctor_or_dtor_1 kind=func  # guess
+0x1404e8c30 0x1ad ??0MenuCheLevelUpUI@Menu@Game@XG@@QEAA@AEBUCheLevelUpParam@123@@Z kind=func  # GUESS name; #884
 0x1404e8de0 0x7f ??_GMenuCheLevelUpUI@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1404e8e60 0xeb XG::Game::Menu::MenuCheLevelUpUI::vf16 kind=func  # guess
-0x1404e8f50 0x30 sub_1404e8f50 kind=func
-0x1404e8f80 0x84 XG::Game::Menu::MenuCheLevelUpUI::vf09 kind=func  # guess
+0x1404e8e60 0xeb ?vf16@MenuCheLevelUpUI@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=func  # GUESS name; #884
+0x1404e8f50 0x30 ?Close@MenuCheLevelUpUI@Menu@Game@XG@@QEAAXXZ kind=func  # GUESS name; #884
+0x1404e8f80 0x84 ?vf09@MenuCheLevelUpUI@Menu@Game@XG@@UEAAXM@Z kind=func  # GUESS name; #884
 0x1404e9010 0x2a8 XG::Game::Menu::CmnDialog::CmnDialog_ctor_or_dtor_1 kind=func  # guess
 0x1404e92c0 0xca XG::Game::Menu::CmnDialog::CmnDialog_ctor_or_dtor_2 kind=func  # guess
 0x1404e9390 0xeb XG::Game::Menu::CmnDialog::vf00 kind=func  # guess

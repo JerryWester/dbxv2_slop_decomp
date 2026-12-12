@@ -3988,6 +3988,22 @@ discoveries = ["Claim #384 matched 3/3 functions (546/546 bytes) on attempt 1 wi
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/MenuCheLevelUpUI"
+band = 2
+reason = "Issue #884: class expansion of a generated deleting-destructor-only group. RTTI/vtable review found an OggyBaseSe subclass with a constructor, two own virtuals and one small member. All match exactly with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: MenuCheLevelUpUI : OggyBaseSe. Vtable dat_1410ac448 has 18 slots; own entries are [0] ??_G 0x1404e8de0, [9] 0x1404e8f80 and [16] 0x1404e8e60. Slots 11 (0x140462950) and 13 (0x1404c3ac0) are folded bodies of other classes and stay unassigned. The only constructor call is in the CheLevelUp procedure (0x1404e88b0), which allocates 0x220 bytes and passes two integers by reference; the close member 0x1404e8f50 is only called from the same procedure (0x1404e8b50). Members: the two parameters +0x1f0, a close flag +0x1f8 and three sound handles +0x200, +0x208 and +0x210."
+scope_functions = ["0x1404e8c30", "0x1404e8de0", "0x1404e8e60", "0x1404e8f50", "0x1404e8f80"]
+class_recovery = "partial"
+recovery_notes = "5/5 listed functions exact. Relocation and callee targets were checked one-to-one. CLobbySound is an opaque local declaration with two getters (+0xf0 and the folded +0xf8 getter GetUnkF8@CAccount); its complete layout, the folded slots 11 and 13 and the original member names are not established. +0x218 is not touched by the listed functions."
+behavior = "Friendship level-up banner. The constructor requests FRIENDSHIP_LVUP.iggy/.iggytex and data/msg/cb_friendship_text, opens one voice sound and two other sounds from the banks held by the lobby sound singleton when it exists, and limits the level to 1..5. Once the movie is ready the update writes the title CBF_TXT_MENU_08 and the level. The movie plays sounds through slot 16 events 100 to 102: 100 plays the voice cue for the level from one of two tables, chosen by the second parameter, 101 and 102 play cues 0 and 1; other events go to OggyBaseSe. Close sets movie slot 2 once."
+elapsed_hours = 0.2
+iterations = 4
+discoveries = ["Claim #884: slot 16 tests the event range first and then switches on the three events inside it; a plain switch has no second test.", "The level must be read into a local before the table choice to get the retail register for the voice cue; writing it inside both branches swaps two registers.", "The lobby sound singleton is tested once, then read through an accessor that creates it when it is missing; the compiler drops the test of the first access only."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/MenuOption"
 band = 3
 reason = "#655 reclaim after resolved HUD contract#640 (2a35dc2): highest non-generated extension queue_rank3, band3, effort15.96 (9.96+6), medium confidence. Untouched ready0 and1148 generated-only prospective groups; compare ready EmRandom/CThreadBase/LightContainer prior residuals. Constructor839 and formerly partial destructor354 now exact on first source variant;5/7 exact1433/3593 bytes (+2 functions1193 bytes)."
