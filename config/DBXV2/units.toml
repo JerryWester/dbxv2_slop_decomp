@@ -1007,6 +1007,17 @@ inline_level = 2  # #806: out-of-line base lifetime, inlined into the deleting d
 functions = ["0x1407cb290", "0x1407cb2a0", "0x1407cb2b0"]
 
 [[unit]]
+name = "Game/Quest/Event/ChangeFade"
+complete = false
+inline_level = 2  # #806: out-of-line lifetime, inlined into the deleting destructor
+functions = [
+  "0x1407c8ca0", "0x1407c8d00", "0x1407c8d10", "0x1407c8d60",
+  "0x1407c8d80", "0x1407c8dc0", "0x1407c8e20", "0x1407c8e70",
+  "0x1407c8f00", "0x1407c8f20", "0x1407c8fc0", "0x1407c9010",
+  "0x1407c9100", "0x1407c9110",
+]
+
+[[unit]]
 name = "Game/Quest/QuestAutoTalk"
 complete = true
 functions = ["0x1407b3f40", "0x1407b3ff0", "0x1407b4150"]

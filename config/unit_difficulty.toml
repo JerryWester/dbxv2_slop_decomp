@@ -5266,6 +5266,22 @@ discoveries = []
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/Event/ChangeFade"
+band = 2
+reason = "Claim #1066: quest change event ChangeFade (RTTI, vtable dat_14110b780, base ChangeEvent #1065; subclass ChangeFadeBlow; AreaChange holds one). 10/14 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Constructor, out-of-line destructor (ChangeFadeBlow calls it), deleting destructor and the class's own slots, several of them ICF-shared with ChangeRecovery. vf02's chained fragments 0x1407c8e3c/0x1407c8e58 are folded into one 0x49-byte symbol. Slot 3 (return the player) is ICF-folded with CAccount::GetPadIndex."
+scope_functions = ["0x1407c8ca0", "0x1407c8d00", "0x1407c8d10", "0x1407c8d60", "0x1407c8d80", "0x1407c8dc0", "0x1407c8e20", "0x1407c8e70", "0x1407c8f00", "0x1407c8f20", "0x1407c8fc0", "0x1407c9010", "0x1407c9100", "0x1407c9110"]
+class_recovery = "partial"
+recovery_notes = "10/14 exact (698 of 1145 bytes). Members: player slot, name id, fade kind, name override, fade-out/in frames, skill and motion overrides. The battle system, quest system, character and quest-character types are local GUESS views."
+behavior = "Setup stores the target player, its new name (string or id), the fade kind (1 and 3 fade to black, otherwise white) and the fade times converted from seconds to frames through 16.16 fixed point. Start (vf10) fades out, renames the player, applies the skill/motion overrides and resets its quest character; vf04 fades back in. vf01/vf02/vf11 check that the event's player is the given character, that it is in the current area, and that its motion has finished."
+elapsed_hours = 0.2
+iterations = 2
+discoveries = ["Equivalent source for 4 functions: the constructor (float default loads scheduled before the vptr store), vf04 and vf10 (register choice and scheduling around the fade colour temporary) and vf11 (one lea scheduled before its branch)."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/QuestAutoTalk"
 band = 3
 reason = "Issue #384: DBXV2 prospective exploration rank 1 (non-generated; ready=0; band 3, effort 12.49). All 3 functions (ctor, dtor, deleting-dtor; 546/546 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."
