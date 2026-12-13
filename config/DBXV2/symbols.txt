@@ -36378,7 +36378,8 @@
 0x1407c56f5 0xd XG::Game::Quest::Cate::QuestLobbyEventCategory::QuestLobbyEventCategory_ctor_or_dtor_1 kind=frag  # guess
 0x1407c5710 0x17 sub_1407c5710 kind=leaf
 0x1407c5730 0x17c XG::Game::Quest::Cate::QuestLobbyEventCategory::vf15 kind=func  # guess
-0x1407c58b0 0x33 sub_1407c58b0 kind=leaf
+0x1407c58b0 0x17 ??0QuestMasterCategory@Cate@Quest@Game@XG@@QEAA@H@Z kind=leaf  # QuestMasterCategory; #1075
+0x1407c58d0 0x13 ?IsMasterType@QuestMasterCategory@Cate@Quest@Game@XG@@QEBAHXZ kind=leaf  # QuestMasterCategory; #1075
 0x1407c58f0 0x21 ??0QuestOnScenarioCategory@Cate@Quest@Game@XG@@QEAA@H@Z kind=func  # QuestOnScenarioCategory; #1072
 0x1407c5920 0x46 ??_GQuestOnScenarioCategory@Cate@Quest@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1407c5970 0xa ?IsType8@QuestOnScenarioCategory@Cate@Quest@Game@XG@@QEBAHXZ kind=leaf  # QuestOnScenarioCategory; #1072
@@ -36398,7 +36399,7 @@
 0x1407c5d70 0x8 frag_1407c5d70 kind=frag
 0x1407c5d78 0x9 frag_1407c5d78 kind=frag
 0x1407c5d90 0x1e sub_1407c5d90 kind=leaf
-0x1407c5db0 0x17 sub_1407c5db0 kind=leaf
+0x1407c5db0 0x17 ??0QuestQuestCategory@Cate@Quest@Game@XG@@QEAA@H@Z kind=leaf  # QuestQuestCategory; #1076
 0x1407c5dd0 0x16b XG::Game::Quest::Cate::QuestRaidCategory::QuestRaidCategory_ctor_or_dtor_1 kind=func  # guess
 0x1407c5f40 0x46 ??_GQuestRaidCategory@Cate@Quest@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1407c5f90 0x19 XG::Game::Quest::Cate::QuestRaidCategory::vf02 kind=func  # guess
@@ -36495,7 +36496,7 @@
 0x1407c8680 0x26 sub_1407c8680 kind=leaf
 0x1407c86b0 0x31 ??_GSubjugationRaidInfo@Quest@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1407c86f0 0x14 sub_1407c86f0 kind=leaf
-0x1407c8710 0x17 sub_1407c8710 kind=leaf
+0x1407c8710 0x17 ??0QuestTtlFreeCategory@Cate@Quest@Game@XG@@QEAA@H@Z kind=leaf  # QuestTtlFreeCategory; #1077
 0x1407c8730 0x21 ??0QuestTtlNoraCategory@Cate@Quest@Game@XG@@QEAA@H@Z kind=func  # QuestTtlNoraCategory; #1073
 0x1407c8760 0x46 ??_GQuestTtlNoraCategory@Cate@Quest@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1407c87b0 0xa ?IsLowType@QuestTtlNoraCategory@Cate@Quest@Game@XG@@QEBAHXZ kind=leaf  # QuestTtlNoraCategory; #1073

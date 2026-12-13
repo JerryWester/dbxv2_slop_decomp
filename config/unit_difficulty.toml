@@ -5282,6 +5282,22 @@ discoveries = []
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/Cate/QuestMasterCategory"
+band = 1
+reason = "Claim #1075: quest category QuestMasterCategory (RTTI, vtable dat_14110ab80, base QuestCateInterface). 2/2 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Constructor and the non-virtual sub-type test 0x1407c58d0 (no direct callers; split from the constructor's symbol). Deleting destructor is the shared 0x1407c45d0 (#1069); every slot is an interface default."
+scope_functions = ["0x1407c58b0", "0x1407c58d0"]
+class_recovery = "reviewed"
+recovery_notes = "2/2 exact (42 of 42 bytes). Layout is QuestCateInterface's."
+behavior = "The master quest category; IsMasterType reports sub-types 150..155 (a switch: the range form compiles to one byte less)."
+elapsed_hours = 0.2
+iterations = 2
+discoveries = []
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/Cate/QuestOnScenarioCategory"
 band = 1
 reason = "Claim #1072: quest category QuestOnScenarioCategory (RTTI, vtable dat_14110ac48, base QuestStoryCategory #1070). 3/3 exact with MSVC v141."
@@ -5292,6 +5308,22 @@ scope_functions = ["0x1407c58f0", "0x1407c5920", "0x1407c5970"]
 class_recovery = "reviewed"
 recovery_notes = "3/3 exact (113 of 113 bytes). Layout is QuestStoryCategory's."
 behavior = "The story-scenario quest category; IsType8 tells the menus whether the quest is sub-type 8 (GUESS: name)."
+elapsed_hours = 0.2
+iterations = 2
+discoveries = []
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Quest/Cate/QuestQuestCategory"
+band = 1
+reason = "Claim #1076: quest category QuestQuestCategory (RTTI, vtable dat_14110ae78, base QuestCateInterface). 1/1 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Constructor only; the deleting destructor is the shared 0x1407c45d0 (#1069) and every slot is an interface default."
+scope_functions = ["0x1407c5db0"]
+class_recovery = "reviewed"
+recovery_notes = "1/1 exact (23 of 23 bytes). Layout is QuestCateInterface's."
+behavior = "The ordinary parallel-quest category."
 elapsed_hours = 0.2
 iterations = 2
 discoveries = []
@@ -5311,6 +5343,22 @@ behavior = "Slot 6 shows each player's quest HUD unless the quest hides it (fade
 elapsed_hours = 0.2
 iterations = 2
 discoveries = ["Equivalent source for 2 functions: vf06 differs only in register allocation; the scaling helper's clamp now emits minss/maxss, but retail keeps both non-negative guards of each rate pair separate and assigns 0.0/1.0 to the other registers (tried std::min/max, intrinsics, split guard helpers)."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Quest/Cate/QuestTtlFreeCategory"
+band = 1
+reason = "Claim #1077: quest category QuestTtlFreeCategory (RTTI, vtable dat_14110b408, base QuestCateInterface). 1/1 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Constructor only; the deleting destructor is the shared 0x1407c45d0 (#1069) and every slot is an interface default."
+scope_functions = ["0x1407c8710"]
+class_recovery = "reviewed"
+recovery_notes = "1/1 exact (23 of 23 bytes). Layout is QuestCateInterface's."
+behavior = "The TTL free-quest category outside the story."
+elapsed_hours = 0.2
+iterations = 2
+discoveries = []
 
 [[unit]]
 module = "DBXV2"

@@ -1011,9 +1011,19 @@ complete = true
 functions = ["0x1407c49f0", "0x1407c4a20", "0x1407c4a70"]
 
 [[unit]]
+name = "Game/Quest/Cate/QuestMasterCategory"
+complete = true
+functions = ["0x1407c58b0", "0x1407c58d0"]
+
+[[unit]]
 name = "Game/Quest/Cate/QuestOnScenarioCategory"
 complete = true
 functions = ["0x1407c58f0", "0x1407c5920", "0x1407c5970"]
+
+[[unit]]
+name = "Game/Quest/Cate/QuestQuestCategory"
+complete = true
+functions = ["0x1407c5db0"]
 
 [[unit]]
 name = "Game/Quest/Cate/QuestStoryCategory"
@@ -1022,6 +1032,11 @@ functions = [
   "0x1407c7db0", "0x1407c7dd0", "0x1407c7de0", "0x1407c7e20",
   "0x1407c7e50", "0x1407c7fc0", "0x1407c8220",
 ]
+
+[[unit]]
+name = "Game/Quest/Cate/QuestTtlFreeCategory"
+complete = true
+functions = ["0x1407c8710"]
 
 [[unit]]
 name = "Game/Quest/Cate/QuestTtlNoraCategory"
