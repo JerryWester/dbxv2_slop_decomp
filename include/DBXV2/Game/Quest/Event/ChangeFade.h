@@ -20,6 +20,8 @@ public:
     int vf03() override { return m_player08; }  // ICF 0x1400431a0
     void vf04() override;              // 0x1407c8fc0: fade in
     int vf05() override;               // 0x1407c8f00
+    int vf07() override { return 1; }  // ICF 0x14001fa10
+    int vf08() override { return 2; }  // ICF 0x140088800
     void vf09() override;              // 0x1407c8d60
     void vf10(ChangeChara* chara) override;   // 0x1407c8f20: start (fade out)
     int vf11(ChangeChara* chara) override;  // 0x1407c8e70

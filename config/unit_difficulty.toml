@@ -5282,6 +5282,22 @@ discoveries = ["Equivalent source for 4 functions: the constructor (float defaul
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/Event/ChangeRecovery"
+band = 2
+reason = "Claim #1067: quest change event ChangeRecovery (RTTI, vtable dat_14110b948, base ChangeEvent #1065; built by AreaChange). 2/4 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Constructor, deleting destructor, vf10 and Setup. Every other slot, and the destructor, is ICF-folded with ChangeFade's (#1066), so the class repeats ChangeFade's layout and bodies. The shared local views moved to Game/Quest/Event/ChangeView.h."
+scope_functions = ["0x1407c9cf0", "0x1407c9d50", "0x1407c9da0", "0x1407c9e90"]
+class_recovery = "partial"
+recovery_notes = "2/4 exact (307 of 631 bytes). Same members as ChangeFade (player, name, fade kind, fade times, skill and motion overrides). The gauge, camera and camera-manager types are GUESS views."
+behavior = "Like ChangeFade, but starting it also refills the player's two gauges (GUESS: health and ki), resets the battle camera of screen 0 unless it is locked, and its default fade times come from dat_14158e51c/dat_14158e520."
+elapsed_hours = 0.2
+iterations = 2
+discoveries = ["Equivalent source for 2 functions: the constructor (float default loads scheduled before the vptr store) and vf10 (register choice around the fade colour temporary), the same differences as ChangeFade. Tried: const globals, colour struct globals, pointer argument; none changed the schedule."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/QuestAutoTalk"
 band = 3
 reason = "Issue #384: DBXV2 prospective exploration rank 1 (non-generated; ready=0; band 3, effort 12.49). All 3 functions (ctor, dtor, deleting-dtor; 546/546 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."

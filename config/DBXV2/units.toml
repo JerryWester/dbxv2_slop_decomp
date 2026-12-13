@@ -1018,6 +1018,12 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Quest/Event/ChangeRecovery"
+complete = false
+inline_level = 2  # #806: out-of-line lifetime, inlined into the deleting destructor
+functions = ["0x1407c9cf0", "0x1407c9d50", "0x1407c9da0", "0x1407c9e90"]
+
+[[unit]]
 name = "Game/Quest/QuestAutoTalk"
 complete = true
 functions = ["0x1407b3f40", "0x1407b3ff0", "0x1407b4150"]

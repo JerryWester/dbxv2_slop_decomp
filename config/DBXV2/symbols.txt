@@ -36555,10 +36555,10 @@
 0x1407c9b50 0x16 XG::Game::Quest::Event::ChangeGate::vf04 kind=func  # guess
 0x1407c9b66 0x186 frag_1407c9b66 kind=frag
 0x1407c9cec 0x1 frag_1407c9cec kind=frag
-0x1407c9cf0 0x54 XG::Game::Quest::Event::ChangeRecovery::ChangeRecovery_ctor_or_dtor_1 kind=func  # guess
+0x1407c9cf0 0x54 ??0ChangeRecovery@Event@Quest@Game@XG@@QEAA@XZ kind=func  # ChangeRecovery; #1067
 0x1407c9d50 0x46 ??_GChangeRecovery@Event@Quest@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1407c9da0 0xf0 XG::Game::Quest::Event::ChangeRecovery::vf10 kind=func  # guess
-0x1407c9e90 0xed XG::Game::Quest::Event::ChangeRecovery::vf14 kind=func  # guess
+0x1407c9da0 0xf0 ?vf10@ChangeRecovery@Event@Quest@Game@XG@@UEAAXPEAUChangeChara@345@@Z kind=func  # ChangeRecovery; #1067
+0x1407c9e90 0xed ?Setup@ChangeRecovery@Event@Quest@Game@XG@@UEAAXHHPEBDHMMHH@Z kind=func  # ChangeRecovery; #1067
 0x1407c9f80 0x11d XG::Game::Quest::AreaChange::AreaChange_ctor_or_dtor_1 kind=func  # guess
 0x1407ca0a0 0xbe ??_GAreaChange@Quest@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1407ca160 0x3c ??_GLoadAreaChange@AreaChange@Quest@Game@XG@@UEAAPEAXI@Z kind=func  # medium
