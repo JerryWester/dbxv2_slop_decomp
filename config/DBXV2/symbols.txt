@@ -36376,8 +36376,8 @@
 0x1407c54a0 0x27 sub_1407c54a0 kind=func
 0x1407c54c7 0x22e frag_1407c54c7 kind=frag
 0x1407c56f5 0xd XG::Game::Quest::Cate::QuestLobbyEventCategory::QuestLobbyEventCategory_ctor_or_dtor_1 kind=frag  # guess
-0x1407c5710 0x17 sub_1407c5710 kind=leaf
-0x1407c5730 0x17c XG::Game::Quest::Cate::QuestLobbyEventCategory::vf15 kind=func  # guess
+0x1407c5710 0x17 ??0QuestLobbyEventCategory@Cate@Quest@Game@XG@@QEAA@H@Z kind=leaf  # QuestLobbyEventCategory; #1078
+0x1407c5730 0x17c ?vf15@QuestLobbyEventCategory@Cate@Quest@Game@XG@@UEAAHXZ kind=func  # QuestLobbyEventCategory; #1078
 0x1407c58b0 0x17 ??0QuestMasterCategory@Cate@Quest@Game@XG@@QEAA@H@Z kind=leaf  # QuestMasterCategory; #1075
 0x1407c58d0 0x13 ?IsMasterType@QuestMasterCategory@Cate@Quest@Game@XG@@QEBAHXZ kind=leaf  # QuestMasterCategory; #1075
 0x1407c58f0 0x21 ??0QuestOnScenarioCategory@Cate@Quest@Game@XG@@QEAA@H@Z kind=func  # QuestOnScenarioCategory; #1072

@@ -5282,6 +5282,22 @@ discoveries = []
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/Cate/QuestLobbyEventCategory"
+band = 3
+reason = "Claim #1078: quest category QuestLobbyEventCategory (RTTI, vtable dat_14110aae0, base QuestCateInterface). 1/2 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Constructor and slot 15, which returns int (the interface default returns 1). The deleting destructor is the shared 0x1407c45d0 (#1069)."
+scope_functions = ["0x1407c5710", "0x1407c5730"]
+class_recovery = "partial"
+recovery_notes = "1/2 exact (23 of 403 bytes). The save-data rate record, key and position, the result summary, quest data and server are GUESS views; the key is 0xe8 bytes and the position 0x10 bytes (the frame size and offsets confirm both)."
+behavior = "Slot 15 grants the lobby event's resistance points: the quest's base points times the event rate found in the save data (1.0 when none), only for subjugation quests; it adds them to the obfuscated counter, sends them to the server and records gained/previous totals for the result screen, under the scoped save-data reference."
+elapsed_hours = 0.2
+iterations = 2
+discoveries = ["Equivalent source for slot 15: retail if-converts the subjugation test into a speculative conversion plus cmove; v141 here keeps a branch (tried the if, ternary, select-after and helper forms)."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/Cate/QuestMasterCategory"
 band = 1
 reason = "Claim #1075: quest category QuestMasterCategory (RTTI, vtable dat_14110ab80, base QuestCateInterface). 2/2 exact with MSVC v141."

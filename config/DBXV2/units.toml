@@ -1011,6 +1011,11 @@ complete = true
 functions = ["0x1407c49f0", "0x1407c4a20", "0x1407c4a70"]
 
 [[unit]]
+name = "Game/Quest/Cate/QuestLobbyEventCategory"
+complete = false
+functions = ["0x1407c5710", "0x1407c5730"]
+
+[[unit]]
 name = "Game/Quest/Cate/QuestMasterCategory"
 complete = true
 functions = ["0x1407c58b0", "0x1407c58d0"]
