@@ -18,9 +18,9 @@ public:
 
     int vf01(ChangeChara* chara) override;  // ICF 0x1407c8dc0
     int vf02(ChangeChara* chara) override;  // ICF 0x1407c8e20
-    int vf03() override { return m_player08; }
-    void vf04() override;                   // ICF 0x1407c8fc0
-    int vf05() override;                    // ICF 0x1407c8f00
+    int vf03(ChangeChara* chara) override { return m_player08; }
+    void vf04(ChangeChara* chara) override;  // ICF 0x1407c8fc0
+    int vf05(ChangeChara* chara) override;  // ICF 0x1407c8f00
     int vf07() override { return 1; }
     int vf08() override { return 2; }
     void vf09() override;                   // ICF 0x1407c8d60

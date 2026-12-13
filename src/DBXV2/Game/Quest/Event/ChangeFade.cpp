@@ -81,7 +81,7 @@ int ChangeFade::vf11(ChangeChara* chara) {
     return 0;
 }
 
-int ChangeFade::vf05() {
+int ChangeFade::vf05(ChangeChara* chara) {
     if (g_1415681b8 != nullptr) {
         return g_1415681b8->IsFading();
     }
@@ -115,7 +115,7 @@ void ChangeFade::vf10(ChangeChara* chara) {
     }
 }
 
-void ChangeFade::vf04() {
+void ChangeFade::vf04(ChangeChara* chara) {
     unsigned int color = g_1414c1db8;
     if (static_cast<unsigned int>(m_type10 - 2) <= 1) {
         color = g_1414c1dbc;

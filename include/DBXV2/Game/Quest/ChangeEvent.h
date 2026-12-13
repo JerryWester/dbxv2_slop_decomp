@@ -10,7 +10,8 @@ struct ChangeChara;
 // RTTI ChangeEvent (vtable dat_14110bc38): base of the quest change events
 // (Event/ChangeFade, ChangeFadeBlow, ChangeGate, ChangeRecovery). The
 // constructor and destructor are out of line (the subclasses call them);
-// every other slot is an ICF-folded default. GUESS: slot names and
+// every other slot is an ICF-folded default. Slots 1-5, 10 and 11 take the
+// character (ChangeGate reads it in each). GUESS: slot names and the other
 // parameters (only the vtable layout and the defaults are confirmed).
 class ChangeEvent {
 public:
@@ -19,9 +20,9 @@ public:
 
     virtual int vf01(ChangeChara* chara) { return 0; }
     virtual int vf02(ChangeChara* chara) { return 0; }
-    virtual int vf03() { return -1; }
-    virtual void vf04() {}
-    virtual int vf05() { return 1; }
+    virtual int vf03(ChangeChara* chara) { return -1; }
+    virtual void vf04(ChangeChara* chara) {}
+    virtual int vf05(ChangeChara* chara) { return 1; }
     virtual int vf06() { return 0; }
     virtual int vf07() { return 2; }
     virtual int vf08() { return 0; }

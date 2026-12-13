@@ -17,9 +17,9 @@ public:
 
     int vf01(ChangeChara* chara) override;  // 0x1407c8dc0: is this the event's player
     int vf02(ChangeChara* chara) override;  // 0x1407c8e20: is the character in the current area
-    int vf03() override { return m_player08; }  // ICF 0x1400431a0
-    void vf04() override;              // 0x1407c8fc0: fade in
-    int vf05() override;               // 0x1407c8f00
+    int vf03(ChangeChara* chara) override { return m_player08; }  // ICF 0x1400431a0
+    void vf04(ChangeChara* chara) override;  // 0x1407c8fc0: fade in
+    int vf05(ChangeChara* chara) override;  // 0x1407c8f00
     int vf07() override { return 1; }  // ICF 0x14001fa10
     int vf08() override { return 2; }  // ICF 0x140088800
     void vf09() override;              // 0x1407c8d60

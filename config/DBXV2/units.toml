@@ -1128,6 +1128,17 @@ inline_level = 2  # #806: out-of-line lifetime, inlined into the deleting destru
 functions = ["0x1407c8880", "0x1407c8b30", "0x1407c8b80"]
 
 [[unit]]
+name = "Game/Quest/Event/ChangeGate"
+complete = false
+inline_level = 2  # #806: out-of-line base lifetime, inlined into the deleting destructor
+functions = [
+  "0x1407c9180", "0x1407c91d0", "0x1407c9250", "0x1407c95a0",
+  "0x1407c95c0", "0x1407c9620", "0x1407c9730", "0x1407c9840",
+  "0x1407c9850", "0x1407c9870", "0x1407c98f0", "0x1407c9940",
+  "0x1407c99b0", "0x1407c9b50",
+]
+
+[[unit]]
 name = "Game/Quest/Event/ChangeRecovery"
 complete = false
 inline_level = 2  # #806: out-of-line lifetime, inlined into the deleting destructor

@@ -5618,6 +5618,22 @@ discoveries = []
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/Event/ChangeGate"
+band = 4
+reason = "Claim #1091: class ChangeGate (RTTI, vtable dat_14110b840; base ChangeEvent). 8/14 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Constructor, deleting destructor, SetGateLock (0x34e with its chained fragments), Lock, Unlock, IsGateOpen and the overridden slots 1-5 and 9-11. ChangeEvent slots 3-5 now take the character, as ChangeGate reads rdx there; ChangeFade vf04/vf05 were renamed only (their bodies and matches are unchanged)."
+scope_functions = ["0x1407c9180", "0x1407c91d0", "0x1407c9250", "0x1407c95a0", "0x1407c95c0", "0x1407c9620", "0x1407c9730", "0x1407c9840", "0x1407c9850", "0x1407c9870", "0x1407c98f0", "0x1407c9940", "0x1407c99b0", "0x1407c9b50"]
+class_recovery = "partial"
+recovery_notes = "8/14 exact (737 of 2862 bytes). Two vectors (locked gate ids at +0x08, the gate entries they closed at +0x20) and the entered gate's name at +0x38. The battle-system, quest-system and character views in Event/ChangeView.h gained the stage gate table (+0x6f38), the field gate lock (+0x4a58), the warp slots (+0xd190) and the character's gate link (+0x1fd0)."
+behavior = "Quest change event that moves a player through a map gate: checks the gate is open (stage gate state 2) for the player's team, plays the enter motion (0xd5), places the player in front of the gate and starts the warp, then at the destination fades in and plays the leave motion (0xd6). Lock/Unlock keep the quest's locked gates, close every gate leading to them and forward the change to NeAreaLock::Request."
+elapsed_hours = 0.2
+iterations = 2
+discoveries = ["8/14 match. Equivalent: vf01 (87.5%, register choice only); vf05 and vf11 (retail computes the motion address before the motion-id branch); vf04 and vf10 (the inlined matrix transform schedules the x and y lanes and the origin add differently, and retail keeps a redundant warp store); SetGateLock (retail keeps the gate id in r12 across the stage loops and keeps the loop index on the stack).", "A local ChangeGateEntry built field by field gets a /GS cookie; constructing it with a constructor removes the cookie, as retail has none.", "Unlock's size test matches as size() > 0 (sar then je); size() != 0 compiles to test rax,-2."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/Event/ChangeRecovery"
 band = 2
 reason = "Claim #1067: quest change event ChangeRecovery (RTTI, vtable dat_14110b948, base ChangeEvent #1065; built by AreaChange). 2/4 exact with MSVC v141."
