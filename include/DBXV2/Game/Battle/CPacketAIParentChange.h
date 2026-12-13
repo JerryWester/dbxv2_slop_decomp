@@ -19,7 +19,20 @@ public:
     static CPacketAIParentChange* Create(const void* data, int size);
 };
 
-struct AIParentChangeResultData;  // 0x14 bytes
+// Payload of packet type 0x34 (change result), 0x14 bytes. GUESS: field
+// names. Built without a constructor (NeAIParentConfirm's reply handler
+// keeps its /GS cookie).
+struct AIParentChangeResultData {
+    void SetValue(int value) { m_value0c = static_cast<short>(value); }
+
+    NetPacketHead m_head;   // type 0x34
+    int m_parent08;         // the new parent's +0x27cc
+    short m_value0c;        // the new parent's +0x44
+    short m_result0e;       // 1
+    short m_mob10;          // -1 for none
+    unsigned char m_unknown12;
+};
+static_assert(sizeof(AIParentChangeResultData) == 0x14, "observed payload size");
 
 // CPacketAIParentChangeResult : NetPacketBase (vtable dat_140f8b540).
 class CPacketAIParentChangeResult : public NetPacketBase {

@@ -4538,6 +4538,22 @@ discoveries = ["Claim #356 matched 4/6 functions (192/362 bytes) on attempt 1 wi
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/NeAIParentConfirm"
+band = 3
+reason = "Claim #1059: the AI parent check event (RTTI NeAIParentConfirm, packet types 0x38/0x35) with three payload vectors, a monitor-locked reply queue and host/client handlers. 10/12 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Constructor, both deleting destructors, GetPacketType (0x38) and vf07 (0x35), the enable check 0x140202c20, vf06 (its chained fragments 0x140202d23/0x140202d60 folded into one 0xc0-byte symbol), vf05, the reply handler 0x140202eb0, vf01, the reply queue 0x140203210 and vf04. Packets live in Game/Battle/CPacketAIParentConfirm (#1044) and CPacketAIParentChange (#1043)."
+scope_functions = ["0x140202a70", "0x140202b20", "0x140202b60", "0x140202c00", "0x140202c10", "0x140202c20", "0x140202cb0", "0x140202d70", "0x140202eb0", "0x140203080", "0x140203210", "0x140203310"]
+class_recovery = "partial"
+recovery_notes = "10/12 exact (1668 of 2374 bytes). Members: vectors of check requests (+0x48), queued replies (+0x60) and a third 16-byte vector (+0x78, only cleared). The quest system, mob and parent-info views are local GUESS layouts."
+behavior = "The host forwards a client's check request (0x35/0x36) for a quest mob to the session that should parent the mob's AI (0x38/0x39). That machine queues a reply (0x35/0x37) saying whether it still parents the mob; vf04 sends one queued request and one reply per tick. If the reply denies it, the host announces itself as parent with an AI parent change result (0x34). Active only online, outside GBB-protected quests, or in quest modes 4 and 5."
+elapsed_hours = 0.5
+iterations = 12
+discoveries = ["OnReplyRequest (86%) differs only in register choice for this/the parent info and the scheduling of the result constant: equivalent source.", "QueueReply (40%): retail calls Unlock separately on each of its three exits (disabled, already queued, pushed) and keeps the vector end in a register; v141 merges our exits into one Unlock for every lock/return arrangement tried (RAII in place, inline helper, find_if). Equivalent source.", "The check-notice payload is built by an inline maker so its arguments load before the zeroing, while keeping the /GS cookie (a user constructor drops it)."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/NeHit"
 band = 2
 reason = "Claim #1038: class expansion of the generated ??_GNeHit group (RTTI .?AVNeHit, battle broadcast event, packet type 0x52). 9/10 exact with MSVC v141; Request is equivalent source."

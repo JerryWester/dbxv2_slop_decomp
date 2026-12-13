@@ -872,6 +872,15 @@ complete = true
 functions = ["0x1402ca5a0", "0x1402ca880"]
 
 [[unit]]
+name = "Game/Battle/NeAIParentConfirm"
+complete = false
+functions = [
+  "0x140202a70", "0x140202b20", "0x140202b60", "0x140202c00",
+  "0x140202c10", "0x140202c20", "0x140202cb0", "0x140202d70",
+  "0x140202eb0", "0x140203080", "0x140203210", "0x140203310",
+]
+
+[[unit]]
 name = "Game/Battle/NeMobStateReceiveFrame"
 complete = true
 functions = [
