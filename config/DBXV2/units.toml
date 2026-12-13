@@ -880,6 +880,16 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/NeSystemOverlimit"
+complete = false
+functions = [
+  "0x14021edd0", "0x14021ee90", "0x14021eed0", "0x14021ef20",
+  "0x14021ef70", "0x14021efe0", "0x14021eff0", "0x14021f250",
+  "0x14021f290", "0x14021f2c0", "0x14021f460", "0x14021f490",
+  "0x14021f4c0", "0x14021f550",
+]
+
+[[unit]]
 name = "Game/Battle/PhotoModeSwitcher"
 complete = true
 functions = ["0x14079d820", "0x14079d950"]

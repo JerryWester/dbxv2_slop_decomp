@@ -4570,6 +4570,22 @@ discoveries = ["The NeMasterChange template carried over unchanged; the payload'
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/NeSystemOverlimit"
+band = 3
+reason = "Claim #1056: class expansion of the generated ??_GNeSystemOverlimit group (RTTI .?AVNeSystemOverlimit, battle broadcast event, packet type 0x67) with its two packets in the same TU (as NeSystemLock). 12/14 exact with MSVC v141; vf04/vf06 equivalent source."
+scope_reviewed = true
+layout_known = true
+scope_notes = "NeSystemOverlimit : INetworkBroadcast (vtable dat_140f91a18) plus Singleton<NeSystemOverlimit> at +0x40 (vtable dat_140f91a90, instance dat_14157fa08); +0x48 std::bitset<14> of pending requests. Slots: vf01 0x14021f290 (inlined in the constructor 0x14021edd0), vf04 0x14021f2c0, vf06 0x14021eff0, GetPacketType 0x14021efe0 (added). Request 0x14021f250 is called from the mob action code at 0x1400fefa7. Packets CPacketSystemOverlimitEnable (0x69, vtable dat_140f919d0) and EnableRequest (0x68, dat_140f91998): payload constructors 0x14021f460/0x14021f490, Creates 0x14021f4c0/0x14021f550, deleting destructors 0x14021eed0/0x14021ef20; their destructors are inline. The battle system's per-team overlimit state (+0x4ef0, sub_14016e320..sub_14016e7b0) and player table (+0x3a58) are viewed locally."
+scope_functions = ["0x14021edd0", "0x14021ee90", "0x14021eed0", "0x14021ef20", "0x14021ef70", "0x14021efe0", "0x14021eff0", "0x14021f250", "0x14021f290", "0x14021f2c0", "0x14021f460", "0x14021f490", "0x14021f4c0", "0x14021f550"]
+class_recovery = "reviewed"
+recovery_notes = "12/14 exact (796 of 1813 bytes); vf06 and vf04 are equivalent source with register and zero-store differences. Layout, virtual interface and ownership reviewed; names of the overlimit state methods and payload fields are guesses."
+behavior = "Overlimit enable sync: Request marks a player's slot; vf04 sends each marked player's request (slot, team, GBB event cast value) to the host and clears the marks; the host accepts the first request of each team, records it in the battle system's overlimit state and broadcasts a notice that the other machines apply the same way."
+elapsed_hours = 0.4
+iterations = 7
+discoveries = ["An int-parameter setter keeps retail's dword load before a byte store for the team field, as NetPacketHead::SetSession does for the session.", "vf01 defined inline in the .cpp before the constructor is inlined there and still emitted for the vtable."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/PhotoModeSwitcher"
 band = 2
 reason = "Issue #359 finalizes untouched #353 scope (initial exploration rank 1119, band 2/effort 10.44/low confidence) after verified getter prerequisite #358 / 1166fee. Both listed lifetime functions now match, 227/227 bytes. Finalization uses zero additional MSVC compile attempts and adds no new matching bytes beyond the 60-byte wrapper from #353 and 167-byte destructor made exact by #358."
