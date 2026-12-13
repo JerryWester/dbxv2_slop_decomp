@@ -1363,6 +1363,22 @@ discoveries = ["Multi-packet events keep all their packets in one packet TU (as 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/CPacketShotAttrAttack"
+band = 1
+reason = "Claim #1047: packet TU of NeBattleShotAttrAttack (CPacketShotAttrAttack). 4/4 exact with MSVC v141 and the packet-only inline_level 2 (#806)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Each NetPacketBase packet (RTTI-named) has its fixed-size payload constructor and out-of-line destructor (called by the event's sends), deleting destructor and Create; packets with no send path have only the last two. The payload layouts belong to NeBattleShotAttrAttack."
+scope_functions = ["0x140226580", "0x1402265b0", "0x1402265c0", "0x140226610"]
+class_recovery = "reviewed"
+recovery_notes = "4/4 exact (255 bytes). The packets own nothing."
+behavior = "Wraps the attribute attack shot payload for sending and builds the received packet."
+elapsed_hours = 0.1
+iterations = 1
+discoveries = []
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/CPacketStageBreakNtc"
 band = 2
 reason = "Claim #945: packet pair CPacketStageBreakNtc/Req of NeStageBreak, in its own unit with inline_level = 2 from the start (#806). 9/9 exact with MSVC v141."

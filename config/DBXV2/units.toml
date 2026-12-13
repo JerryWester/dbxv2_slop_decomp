@@ -174,6 +174,14 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/CPacketShotAttrAttack"
+complete = true
+inline_level = 2  # #806: packet lifetime boundary
+functions = [
+  "0x140226580", "0x1402265b0", "0x1402265c0", "0x140226610",
+]
+
+[[unit]]
 name = "Game/Battle/CPacketSystemChat"
 complete = true
 inline_level = 2  # #806: packet lifetime boundary, as CPacketMasterChange
