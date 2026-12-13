@@ -142,6 +142,17 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/CPacketDbAction"
+complete = true
+inline_level = 2  # #806: packet lifetime boundary
+functions = [
+  "0x14020f870", "0x14020f8a0", "0x14020f8d0", "0x14020f900",
+  "0x14020f910", "0x14020f920", "0x14020f930", "0x14020f980",
+  "0x14020f9d0", "0x14020fa20", "0x14020fab0", "0x14020fb40",
+  "0x14020fbd0", "0x14020fc70", "0x14020fd10", "0x14020fdb0",
+]
+
+[[unit]]
 name = "Game/Battle/CPacketHit"
 complete = true
 inline_level = 2  # #806: packet lifetime boundary, as CPacketQuestAreaLeader

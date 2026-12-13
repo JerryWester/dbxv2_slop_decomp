@@ -976,6 +976,22 @@ discoveries = []
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/CPacketDbAction"
+band = 1
+reason = "Claim #1060: packet TU of NeDbAction and NeDbState (CPacketDbActionNtc, CPacketDbActionReq, CPacketDbState). 16/16 exact with MSVC v141 and the packet-only inline_level 2 (#806)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Each NetPacketBase packet (RTTI-named) has its fixed-size payload constructor and out-of-line destructor (called by the event's sends), deleting destructor and Create; packets with no send path have only the last two. The payload layouts belong to NeDbAction and NeDbState."
+scope_functions = ["0x14020f870", "0x14020f8a0", "0x14020f8d0", "0x14020f900", "0x14020f910", "0x14020f920", "0x14020f930", "0x14020f980", "0x14020f9d0", "0x14020fa20", "0x14020fab0", "0x14020fb40", "0x14020fbd0", "0x14020fc70", "0x14020fd10", "0x14020fdb0"]
+class_recovery = "reviewed"
+recovery_notes = "16/16 exact (1288 bytes). The packets own nothing. vf01 overrides recovered with their payload checks; IsFinite is defined here (callers: these packets and CPacketUltComb)."
+behavior = "Three packets of the dragon ball action/state sync. Each validates its 0x1c-byte payload in vf01: head type and subtype, action < 7, kind < 5, player < 14 (notice only) or ball < 7 (state), and a finite position checked by IsFinite (not NaN, not infinite), which CPacketUltComb also calls."
+elapsed_hours = 0.1
+iterations = 1
+discoveries = []
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/CPacketGbbAreaChangeApproval"
 band = 2
 reason = "#867: packet TU split and per-unit /Ob2 resolve #806 while retaining the event at module /Ob1. Packet4/4 exact (255 bytes), event6/6 exact (813 bytes); only the70-byte deleting wrapper is newly matched. Scope/layout review from #795 preserved."
