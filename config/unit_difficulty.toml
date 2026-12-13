@@ -5186,6 +5186,22 @@ blockers = ["#403/#821: preserve the standalone 95-byte parent constructor while
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/Attach/AttachOdekake"
+band = 1
+reason = "Claim #1062: quest attachment AttachOdekake (RTTI, vtable dat_14110c050, base AttachRoll #1061). 2/2 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Constructor (called by the factory sub_1407e1bd0) and deleting destructor. Every virtual slot is the AttachRoll default."
+scope_functions = ["0x1407cefd0", "0x1407cf000"]
+class_recovery = "reviewed"
+recovery_notes = "2/2 exact (103 of 103 bytes). No state beyond the AttachRoll vptr."
+behavior = "An attachment with no effect of its own: all slots keep the base defaults (odekake: an outing/companion quest marker)."
+elapsed_hours = 0.2
+iterations = 2
+discoveries = []
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/Attach/AttachRoll"
 band = 1
 reason = "Claim #1061: base class of the quest Attach family (RTTI AttachRoll, vtable dat_14110c1b8). 3/3 exact with MSVC v141."

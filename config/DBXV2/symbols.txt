@@ -36730,7 +36730,7 @@
 0x1407ced97 0x16c frag_1407ced97 kind=frag
 0x1407cef03 0x40 frag_1407cef03 kind=frag
 0x1407cef43 0x84 frag_1407cef43 kind=frag
-0x1407cefd0 0x21 XG::Game::Quest::Attach::AttachOdekake::AttachOdekake_ctor_or_dtor_1 kind=func  # guess
+0x1407cefd0 0x21 ??0AttachOdekake@Attach@Quest@Game@XG@@QEAA@XZ kind=func  # AttachOdekake; #1062
 0x1407cf000 0x46 ??_GAttachOdekake@Attach@Quest@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1407cf050 0x27 XG::Game::Quest::Attach::AttachPowerUp::AttachPowerUp_ctor_or_dtor_1 kind=func  # guess
 0x1407cf080 0x46 ??_GAttachPowerUp@Attach@Quest@Game@XG@@UEAAPEAXI@Z kind=func  # medium
