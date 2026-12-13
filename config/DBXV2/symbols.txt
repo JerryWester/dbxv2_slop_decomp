@@ -10247,10 +10247,10 @@
 0x14021ce30 0xf ??1CPacketMobStateDamageStats@Battle@Game@XG@@UEAA@XZ kind=leaf  # CPacketMobStateDamageStats; #1048
 0x14021ce40 0x46 ??_GCPacketMobStateDamageStats@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x14021ce90 0x83 ?Create@CPacketMobStateDamageStats@Battle@Game@XG@@SAPEAV1234@PEBXH@Z kind=func  # CPacketMobStateDamageStats; #1048
-0x14021cf20 0x27 XG::Game::Battle::CPacketMobStateDokabaki::CPacketMobStateDokabaki_ctor_or_dtor_1 kind=func  # guess
-0x14021cf50 0xf sub_14021cf50 kind=leaf
+0x14021cf20 0x27 ??0CPacketMobStateDokabaki@Battle@Game@XG@@QEAA@PEBUMobStateDokabakiData@123@@Z kind=func  # CPacketMobStateDokabaki; #1049
+0x14021cf50 0xf ??1CPacketMobStateDokabaki@Battle@Game@XG@@UEAA@XZ kind=leaf  # CPacketMobStateDokabaki; #1049
 0x14021cf60 0x46 ??_GCPacketMobStateDokabaki@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x14021cfb0 0x83 XG::Game::Battle::CPacketMobStateDokabaki::CPacketMobStateDokabaki_ctor_or_dtor_2 kind=func  # guess
+0x14021cfb0 0x83 ?Create@CPacketMobStateDokabaki@Battle@Game@XG@@SAPEAV1234@PEBXH@Z kind=func  # CPacketMobStateDokabaki; #1049
 0x14021d040 0x27 XG::Game::Battle::CPacketMobStateFinish::CPacketMobStateFinish_ctor_or_dtor_1 kind=func  # guess
 0x14021d070 0xf sub_14021d070 kind=leaf
 0x14021d080 0x46 ??_GCPacketMobStateFinish@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium

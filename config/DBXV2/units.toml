@@ -158,6 +158,14 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/CPacketMobStateDokabaki"
+complete = true
+inline_level = 2  # #806: packet lifetime boundary
+functions = [
+  "0x14021cf20", "0x14021cf50", "0x14021cf60", "0x14021cfb0",
+]
+
+[[unit]]
 name = "Game/Battle/CPacketQEvent"
 complete = true
 inline_level = 2  # #806: packet lifetime boundary
