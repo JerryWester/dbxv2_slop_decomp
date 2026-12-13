@@ -912,6 +912,22 @@ discoveries = ["A local placement-cursor helper reproduces the constructor's ins
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/CPacketAIParentChange"
+band = 1
+reason = "Claim #1043: packet TU of NeAIParentChange (CPacketAIParentChange, CPacketAIParentChangeResult). 8/8 exact with MSVC v141 and the packet-only inline_level 2 (#806)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Each NetPacketBase packet (RTTI-named) has its fixed-size payload constructor and out-of-line destructor (called by the event's sends), deleting destructor and Create; packets with no send path have only the last two. The payload layouts belong to NeAIParentChange."
+scope_functions = ["0x140202830", "0x140202860", "0x140202870", "0x1402028c0", "0x140202950", "0x140202980", "0x140202990", "0x1402029e0"]
+class_recovery = "reviewed"
+recovery_notes = "8/8 exact (510 bytes). The packets own nothing."
+behavior = "Wraps the AI parent change request and its result for sending, and builds the received packets."
+elapsed_hours = 0.1
+iterations = 1
+discoveries = []
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/CPacketAreaLock"
 band = 2
 reason = "#918: split the actual packet class from NeAreaLock; packet-only /Ob2 preserves external event lifetime calls and verifies 4/4 functions (255 bytes). All four packet functions were already exact; the event vf04 adds 336 newly matched bytes."
