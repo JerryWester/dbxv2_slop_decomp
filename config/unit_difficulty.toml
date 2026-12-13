@@ -1283,6 +1283,22 @@ discoveries = ["Claim #959: time is shared with NeQEnd, not additional."]
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/CPacketQEvent"
+band = 1
+reason = "Claim #1046: packet TU of NeQuestEvent (CPacketQEvent). 4/4 exact with MSVC v141 and the packet-only inline_level 2 (#806)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Each NetPacketBase packet (RTTI-named) has its fixed-size payload constructor and out-of-line destructor (called by the event's sends), deleting destructor and Create; packets with no send path have only the last two. The payload layouts belong to NeQuestEvent."
+scope_functions = ["0x14021fc70", "0x14021fca0", "0x14021fcb0", "0x14021fd00"]
+class_recovery = "reviewed"
+recovery_notes = "4/4 exact (255 bytes). The packets own nothing."
+behavior = "Wraps the quest event payload for sending and builds the received packet."
+elapsed_hours = 0.1
+iterations = 1
+discoveries = []
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/CPacketQStart"
 band = 2
 reason = "Claim #963: packet pair CPacketQStartClient/CPacketQStartHost of NeQStart, in its own unit with inline_level = 2 from the start (#806). 8/8 exact with MSVC v141."

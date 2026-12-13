@@ -150,6 +150,14 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/CPacketQEvent"
+complete = true
+inline_level = 2  # #806: packet lifetime boundary
+functions = [
+  "0x14021fc70", "0x14021fca0", "0x14021fcb0", "0x14021fd00",
+]
+
+[[unit]]
 name = "Game/Battle/CPacketQuestCast"
 complete = true
 inline_level = 2  # #806: packet lifetime boundary, as CPacketSystemUseAbility
