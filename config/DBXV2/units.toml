@@ -1066,6 +1066,14 @@ complete = false
 functions = ["0x1401b3010", "0x1401b3b00", "0x1401b4090", "0x1401b6f80"]
 
 [[unit]]
+name = "Game/Battle/IDemo"
+complete = true
+functions = [
+  "0x14017c3e0", "0x14017c410", "0x14017c420", "0x14017c460",
+  "0x14017c470", "0x14017c480", "0x14017c490",
+]
+
+[[unit]]
 name = "Game/Battle/NeAreaLeader"
 complete = false
 functions = [

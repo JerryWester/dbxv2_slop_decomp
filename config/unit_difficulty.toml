@@ -6021,6 +6021,22 @@ discoveries = ["Claim #437 matched 2/2 functions (1220/1220 bytes) on attempt 1 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/IDemo"
+band = 1
+reason = "Claim #1033: class expansion of the generated ??_GIDemo group via RTTI .?AVIDemo and vtable 0x140f81ac8; prerequisite base of DemoBegining/DemoLoading/DemoResult. 7/7 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "IDemo (0x28 bytes): vtable [0] ??_G 0x14017c420, [1] Enter(int), [2] Execute(int, float), [3] Leave(int) (all ICF 0x14001f580, empty), [4] _purecall (Start; DemoResult overrides it at 0x14017d4d0). Constructor 0x14017c3e0 and destructor 0x14017c410 are called out of line by the derived Create functions and deleting destructors, so the destructor is defined inline only in IDemo.cpp (docs/matching_idioms.md). SetNext 0x14017c460, GetTime 0x14017c470 (ICF alias NaviPath::vf07), IsEnd 0x14017c480 (bit 0 of +0x1c; DemoBegining sets it with `or dword`, the reader loads a byte, so the word is a union with a bool bitfield), Update 0x14017c490. Layout: +0x08 step table {float time; int next; const char* name}, +0x10 count, +0x14 current step, +0x18 pending step, +0x1c flags, +0x20 step time, +0x24 carried overshoot."
+scope_functions = ["0x14017c3e0", "0x14017c410", "0x14017c420", "0x14017c460", "0x14017c470", "0x14017c480", "0x14017c490"]
+class_recovery = "reviewed"
+recovery_notes = "7/7 exact (0x1a8 bytes). Layout, virtual interface (5 slots) and ownership reviewed; IDemo owns nothing (the step tables are static .rdata of the derived classes). Member names are guesses; IsEnd is used by Event::BattleNormal to wait for the demo to finish."
+behavior = "Step-table state machine for battle demos. Update adds the frame time, runs the current step's Execute, and when no step is pending and the current step has a non-negative time limit that has run out, queues the step's next step and carries the overshoot. A pending step then runs Leave(old), switches, and runs Enter(new). SetNext queues a step unless it is already current."
+elapsed_hours = 0.6
+iterations = 8
+discoveries = ["The flag word at +0x1c is written as a dword (`or dword [this+0x1c], 1`) but read as a byte (`movzx eax, byte; and eax, 1`): a union of the word with a bool bitfield reproduces both.", "Update matched only with a step reference plus a separate local for the overshoot; direct indexing or a step pointer swaps the index/base registers."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/NeAreaLeader"
 band = 3
 reason = "Claim #956: class expansion of a generated deleting-destructor-only group (coordinator-assigned Battle Ne* network events). 8/8 exact with MSVC v141; packet in Game/Battle/CPacketQuestAreaLeader."
