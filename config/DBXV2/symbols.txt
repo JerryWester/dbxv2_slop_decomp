@@ -9680,10 +9680,10 @@
 0x1402041e0 0x202 XG::Game::Battle::NeAvater::vf06 kind=func  # guess
 0x1402043f0 0x93 XG::Game::Battle::NeAvater::vf01 kind=func  # guess
 0x140204490 0x2ed XG::Game::Battle::NeAvater::vf04 kind=func  # guess
-0x140204780 0x27 XG::Game::Battle::CPacketAvater::CPacketAvater_ctor_or_dtor_1 kind=func  # guess
-0x1402047b0 0xf sub_1402047b0 kind=leaf
+0x140204780 0x27 ??0CPacketAvater@Battle@Game@XG@@QEAA@PEBUAvaterData@123@@Z kind=func  # CPacketAvater; #1045
+0x1402047b0 0xf ??1CPacketAvater@Battle@Game@XG@@UEAA@XZ kind=leaf  # CPacketAvater; #1045
 0x1402047c0 0x46 ??_GCPacketAvater@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x140204810 0x83 XG::Game::Battle::CPacketAvater::CPacketAvater_ctor_or_dtor_2 kind=func  # guess
+0x140204810 0x83 ?Create@CPacketAvater@Battle@Game@XG@@SAPEAV1234@PEBXH@Z kind=func  # CPacketAvater; #1045
 0x1402048a0 0x3cd sub_1402048a0 kind=func
 0x140204c70 0x74 XG::SingletonObj<class_XG::Game::Battle::INetworkEvent>::INetworkEvent>_ctor_or_dtor_1 kind=func  # guess
 0x140204cf0 0xb6 sub_140204cf0 kind=func

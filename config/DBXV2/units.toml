@@ -134,6 +134,14 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/CPacketAvater"
+complete = true
+inline_level = 2  # #806: packet lifetime boundary
+functions = [
+  "0x140204780", "0x1402047b0", "0x1402047c0", "0x140204810",
+]
+
+[[unit]]
 name = "Game/Battle/CPacketHit"
 complete = true
 inline_level = 2  # #806: packet lifetime boundary, as CPacketQuestAreaLeader

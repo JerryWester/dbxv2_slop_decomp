@@ -960,6 +960,22 @@ discoveries = ["Claim #918: event+packet jointly verified in 0.0117 hours claim-
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/CPacketAvater"
+band = 1
+reason = "Claim #1045: packet TU of NeAvater (CPacketAvater). 4/4 exact with MSVC v141 and the packet-only inline_level 2 (#806)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Each NetPacketBase packet (RTTI-named) has its fixed-size payload constructor and out-of-line destructor (called by the event's sends), deleting destructor and Create; packets with no send path have only the last two. The payload layouts belong to NeAvater."
+scope_functions = ["0x140204780", "0x1402047b0", "0x1402047c0", "0x140204810"]
+class_recovery = "reviewed"
+recovery_notes = "4/4 exact (255 bytes). The packets own nothing."
+behavior = "Wraps the avatar (player appearance) payload for sending and builds the received packet."
+elapsed_hours = 0.1
+iterations = 1
+discoveries = []
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/CPacketGbbAreaChangeApproval"
 band = 2
 reason = "#867: packet TU split and per-unit /Ob2 resolve #806 while retaining the event at module /Ob1. Packet4/4 exact (255 bytes), event6/6 exact (813 bytes); only the70-byte deleting wrapper is newly matched. Scope/layout review from #795 preserved."
