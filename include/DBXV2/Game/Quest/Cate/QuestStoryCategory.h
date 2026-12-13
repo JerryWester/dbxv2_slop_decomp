@@ -15,7 +15,7 @@ public:
     ~QuestStoryCategory() override;         // 0x1407c7dd0
 
     void vf05() override;  // 0x1407c7e20: scale the enemies to the player's level
-    void vf06() override;  // 0x1407c7e50: show or hide the players' quest HUD
+    void vf06(float delta) override;  // 0x1407c7e50: show or hide the players' quest HUD
     void vf17() override;  // 0x1407c7de0: start the subjugation raid of sub-types 0x60/0x61
 
 protected:

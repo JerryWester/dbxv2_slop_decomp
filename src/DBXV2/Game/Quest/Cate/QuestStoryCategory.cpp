@@ -243,7 +243,7 @@ void QuestStoryCategory::vf05() {
     }
 }
 
-void QuestStoryCategory::vf06() {
+void QuestStoryCategory::vf06(float delta) {
     StoryBattleSystem* battle = g_1415681c0;
     if (battle == nullptr) {
         return;

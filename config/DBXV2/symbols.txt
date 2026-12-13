@@ -36347,8 +36347,9 @@
 0x1407c49ce 0x5 frag_1407c49ce kind=frag
 0x1407c49d3 0x5 frag_1407c49d3 kind=frag
 0x1407c49d8 0xb frag_1407c49d8 kind=frag
-0x1407c49f0 0x21 XG::Game::Quest::Cate::QuestFriendshipCategory::QuestFriendshipCategory_ctor_or_dtor_1 kind=func  # guess
+0x1407c49f0 0x21 ??0QuestFriendshipCategory@Cate@Quest@Game@XG@@QEAA@H@Z kind=func  # QuestFriendshipCategory; #1071
 0x1407c4a20 0x46 ??_GQuestFriendshipCategory@Cate@Quest@Game@XG@@UEAAPEAXI@Z kind=func  # medium
+0x1407c4a70 0x5 ?vf06@QuestFriendshipCategory@Cate@Quest@Game@XG@@UEAAXM@Z kind=leaf  # QuestFriendshipCategory; #1071
 0x1407c4a80 0x43 sub_1407c4a80 kind=leaf
 0x1407c4ad0 0xb0 XG::Game::Quest::Cate::QuestGambitCategory::vf18 kind=func  # guess
 0x1407c4b80 0x37 sub_1407c4b80 kind=func
@@ -36378,9 +36379,9 @@
 0x1407c5710 0x17 sub_1407c5710 kind=leaf
 0x1407c5730 0x17c XG::Game::Quest::Cate::QuestLobbyEventCategory::vf15 kind=func  # guess
 0x1407c58b0 0x33 sub_1407c58b0 kind=leaf
-0x1407c58f0 0x21 XG::Game::Quest::Cate::QuestOnScenarioCategory::QuestOnScenarioCategory_ctor_or_dtor_1 kind=func  # guess
+0x1407c58f0 0x21 ??0QuestOnScenarioCategory@Cate@Quest@Game@XG@@QEAA@H@Z kind=func  # QuestOnScenarioCategory; #1072
 0x1407c5920 0x46 ??_GQuestOnScenarioCategory@Cate@Quest@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1407c5970 0xa sub_1407c5970 kind=leaf
+0x1407c5970 0xa ?IsType8@QuestOnScenarioCategory@Cate@Quest@Game@XG@@QEBAHXZ kind=leaf  # QuestOnScenarioCategory; #1072
 0x1407c5980 0x1e sub_1407c5980 kind=leaf
 0x1407c59a0 0x94 shared_vfunc_1407C59A0 kind=func  # guess
 0x1407c5a40 0x4a shared_vfunc_1407C5A40 kind=func  # guess
@@ -36479,7 +36480,7 @@
 0x1407c7dd0 0xb ??1QuestStoryCategory@Cate@Quest@Game@XG@@UEAA@XZ kind=leaf  # QuestStoryCategory; #1070
 0x1407c7de0 0x3e ?vf17@QuestStoryCategory@Cate@Quest@Game@XG@@UEAAXXZ kind=leaf  # QuestStoryCategory; #1070
 0x1407c7e20 0x25 ?vf05@QuestStoryCategory@Cate@Quest@Game@XG@@UEAAXXZ kind=func  # QuestStoryCategory; #1070
-0x1407c7e50 0x16f ?vf06@QuestStoryCategory@Cate@Quest@Game@XG@@UEAAXXZ kind=func  # QuestStoryCategory; #1070
+0x1407c7e50 0x16f ?vf06@QuestStoryCategory@Cate@Quest@Game@XG@@UEAAXM@Z kind=func  # QuestStoryCategory; #1070
 0x1407c7fc0 0x25d ?ScaleEnemiesToLevel@QuestStoryCategory@Cate@Quest@Game@XG@@IEAAXXZ kind=func  # QuestStoryCategory; #1070
 0x1407c8220 0x64 ?StartSubjugationRaid@QuestStoryCategory@Cate@Quest@Game@XG@@IEAAXHH@Z kind=func  # QuestStoryCategory; #1070
 0x1407c8290 0x14f sub_1407c8290 kind=leaf
@@ -36495,11 +36496,11 @@
 0x1407c86b0 0x31 ??_GSubjugationRaidInfo@Quest@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1407c86f0 0x14 sub_1407c86f0 kind=leaf
 0x1407c8710 0x17 sub_1407c8710 kind=leaf
-0x1407c8730 0x21 XG::Game::Quest::Cate::QuestTtlNoraCategory::QuestTtlNoraCategory_ctor_or_dtor_1 kind=func  # guess
+0x1407c8730 0x21 ??0QuestTtlNoraCategory@Cate@Quest@Game@XG@@QEAA@H@Z kind=func  # QuestTtlNoraCategory; #1073
 0x1407c8760 0x46 ??_GQuestTtlNoraCategory@Cate@Quest@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1407c87b0 0xa sub_1407c87b0 kind=leaf
-0x1407c87c0 0x3c shared_vfunc_1407C87C0 kind=func  # guess
-0x1407c8800 0x21 XG::Game::Quest::Cate::QuestTtlStoryCategory::QuestTtlStoryCategory_ctor_or_dtor_1 kind=func  # guess
+0x1407c87b0 0xa ?IsLowType@QuestTtlNoraCategory@Cate@Quest@Game@XG@@QEBAHXZ kind=leaf  # QuestTtlNoraCategory; #1073
+0x1407c87c0 0x3c ?vf06@QuestTtlNoraCategory@Cate@Quest@Game@XG@@UEAAXM@Z kind=func  # QuestTtlNoraCategory (ICF with QuestTtlStoryCategory); #1073
+0x1407c8800 0x21 ??0QuestTtlStoryCategory@Cate@Quest@Game@XG@@QEAA@H@Z kind=func  # QuestTtlStoryCategory; #1074
 0x1407c8830 0x46 ??_GQuestTtlStoryCategory@Cate@Quest@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1407c8880 0x2a9 ??0ChangeFadeBlow@Event@Quest@Game@XG@@QEAA@XZ kind=func  # ChangeFadeBlow; #1068
 0x1407c8b30 0x46 ??_GChangeFadeBlow@Event@Quest@Game@XG@@UEAAPEAXI@Z kind=func  # medium

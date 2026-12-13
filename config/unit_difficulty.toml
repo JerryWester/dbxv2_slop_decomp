@@ -5266,6 +5266,38 @@ discoveries = ["The zeroed qword at +0x08 is two ints: a pointer member compiles
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/Cate/QuestFriendshipCategory"
+band = 1
+reason = "Claim #1071: quest category QuestFriendshipCategory (RTTI, vtable dat_14110a848, base QuestStoryCategory #1070). 3/3 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Constructor, deleting destructor (calls QuestStoryCategory's destructor) and slot 6, which forwards to QuestStoryCategory::vf06; QuestOnScenarioCategory's slot 6 folds into it."
+scope_functions = ["0x1407c49f0", "0x1407c4a20", "0x1407c4a70"]
+class_recovery = "reviewed"
+recovery_notes = "3/3 exact (108 of 108 bytes). Layout is QuestStoryCategory's."
+behavior = "The friendship (mentor) quest category: the story category's behaviour unchanged."
+elapsed_hours = 0.2
+iterations = 2
+discoveries = []
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Quest/Cate/QuestOnScenarioCategory"
+band = 1
+reason = "Claim #1072: quest category QuestOnScenarioCategory (RTTI, vtable dat_14110ac48, base QuestStoryCategory #1070). 3/3 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Constructor, deleting destructor and the non-virtual sub-type test 0x1407c5970 (called from three menu functions). Slot 6 is QuestFriendshipCategory's (ICF)."
+scope_functions = ["0x1407c58f0", "0x1407c5920", "0x1407c5970"]
+class_recovery = "reviewed"
+recovery_notes = "3/3 exact (113 of 113 bytes). Layout is QuestStoryCategory's."
+behavior = "The story-scenario quest category; IsType8 tells the menus whether the quest is sub-type 8 (GUESS: name)."
+elapsed_hours = 0.2
+iterations = 2
+discoveries = []
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/Cate/QuestStoryCategory"
 band = 3
 reason = "Claim #1070: quest category QuestStoryCategory (RTTI, vtable dat_14110b258, base QuestCateInterface; base of Friendship, OnScenario, TtlNora and TtlStory). 5/7 exact with MSVC v141."
@@ -5279,6 +5311,38 @@ behavior = "Slot 6 shows each player's quest HUD unless the quest hides it (fade
 elapsed_hours = 0.2
 iterations = 2
 discoveries = ["Equivalent source for 2 functions: vf06 differs only in register allocation; the scaling helper's clamp now emits minss/maxss, but retail keeps both non-negative guards of each rate pair separate and assigns 0.0/1.0 to the other registers (tried std::min/max, intrinsics, split guard helpers)."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Quest/Cate/QuestTtlNoraCategory"
+band = 1
+reason = "Claim #1073: quest category QuestTtlNoraCategory (RTTI, vtable dat_14110b4c8, base QuestStoryCategory #1070). 4/4 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Constructor, deleting destructor, the non-virtual sub-type test 0x1407c87b0 and slot 6 0x1407c87c0, which ICF folds with QuestTtlStoryCategory's identical override."
+scope_functions = ["0x1407c8730", "0x1407c8760", "0x1407c87b0", "0x1407c87c0"]
+class_recovery = "reviewed"
+recovery_notes = "4/4 exact (173 of 173 bytes). Layout is QuestStoryCategory's."
+behavior = "The TTL free-quest category: its frame update (slot 6, which takes the frame delta) runs the story category's HUD update only while the battle is not paused."
+elapsed_hours = 0.2
+iterations = 2
+discoveries = []
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Quest/Cate/QuestTtlStoryCategory"
+band = 1
+reason = "Claim #1074: quest category QuestTtlStoryCategory (RTTI, vtable dat_14110b588, base QuestStoryCategory #1070). 2/2 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Constructor and deleting destructor. Its slot 6 override is identical to QuestTtlNoraCategory's and folded into it (listed there)."
+scope_functions = ["0x1407c8800", "0x1407c8830"]
+class_recovery = "reviewed"
+recovery_notes = "2/2 exact (103 of 103 bytes). Layout is QuestStoryCategory's."
+behavior = "The TTL story quest category; same frame update as TtlNora."
+elapsed_hours = 0.2
+iterations = 2
+discoveries = []
 
 [[unit]]
 module = "DBXV2"
