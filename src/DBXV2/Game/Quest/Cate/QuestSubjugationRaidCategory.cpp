@@ -194,26 +194,25 @@ void QuestSubjugationRaidCategory::vf14() {
                 (cast->m_flags2f8 & 0x20)) {
                 int index = cast->GetIndex();
                 if (index >= 0) {
-                    Defeat& defeat = m_defeats18[index];
-                    defeat.m_id = -1;
-                    defeat.m_count = 0;
+                    m_defeats18[index].m_id = -1;
+                    m_defeats18[index].m_count = 0;
                     RaidQuestSystem* current = g_1415681b8;
                     RaidTarget* target;
                     RaidCast* owner;
                     if (current != nullptr && current->m_server938 != nullptr &&
                         (target = current->m_server938->GetTarget()) != nullptr && current->m_map960 != nullptr &&
                         (owner = current->m_map960->GetCast(index)) != nullptr) {
-                        defeat.m_active = 1;
-                        defeat.m_id = owner->GetId();
+                        m_defeats18[index].m_active = 1;
+                        m_defeats18[index].m_id = owner->GetId();
                         RaidDefeatTable* table = g_14157f958;
                         unsigned int defeats;
                         if (table->Contains(owner->GetIndex())) {
                             unsigned int limit = target->m_defeatLimit20;
                             unsigned int recorded = g_14157f958->Get(index)->m_defeats3c;
                             defeats = recorded < limit ? recorded : limit;
-                            defeat.m_count = defeats;
+                            m_defeats18[index].m_count = defeats;
                         } else {
-                            defeats = defeat.m_count;
+                            defeats = m_defeats18[index].m_count;
                         }
                         xv2p_DprintfPatched2("SubjugationRaidInfo:Defeat(Cast:%d)(Defeat:%d)", index, defeats);
                     }

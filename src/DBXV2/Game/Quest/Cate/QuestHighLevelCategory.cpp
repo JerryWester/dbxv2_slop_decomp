@@ -70,6 +70,7 @@ struct HighLevelMap {
 };
 
 struct HighLevelFlags {
+    void Add(int flag);          // sub_14081a630
     void Set(int flag, int on);  // sub_14081a8d0
 };
 
@@ -367,6 +368,15 @@ void QuestHighLevelCategory::vf06(float delta) {
     if (IsCategoryLogged(1)) {
         System::UserLog::Send(12, 34, 0, 1);
         System::UserLog::Send(13, 19, 0, 0);
+    }
+}
+
+// Identical to the other categories' slot 14; the linker keeps one copy
+// (0x1407c4c00, listed with QuestGambitCategory).
+void QuestHighLevelCategory::vf14() {
+    HighLevelQuestSystem* quest = g_1415681b8;
+    if (quest != nullptr && quest->m_flags950 != nullptr) {
+        quest->m_flags950->Add(8);
     }
 }
 

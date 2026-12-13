@@ -5410,6 +5410,22 @@ discoveries = []
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/Cate/QuestRaidCategory"
+band = 4
+reason = "Claim #1085: quest category QuestRaidCategory (RTTI, vtable dat_14110af68, base QuestHighLevelCategory). 6/7 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Constructor, deleting destructor, slots 2, 3, 4, 6 (also QuestRaidWCategory's) and 14; chained fragments folded into vf02 (0x6e), vf04 (0xd2) and vf14 (0x302). QuestHighLevelCategory gained the declaration of its slot 14 (the shared 0x1407c4c00, listed with QuestGambitCategory) because slot 14 here calls it."
+scope_functions = ["0x1407c5dd0", "0x1407c5f40", "0x1407c5f90", "0x1407c6000", "0x1407c6050", "0x1407c6130", "0x1407c6440"]
+class_recovery = "partial"
+recovery_notes = "6/7 exact (881 of 1651 bytes). Adds 14 damage records of 0x18 bytes at +0x38 (active flag, cast id, float amount) and the boss level at +0x188, which starts at RaidBossSpec's default (3000). The boss spec, cast, map, server and damage-table types are GUESS views."
+behavior = "Slot 2 asks the server for the raid boss spec and copies its level; slot 3 stamps that level on a boss cast when quest flag 8 is set; slot 4 applies the spec to the boss and to mob casts of kind 2; slot 6 refreshes the level from the first boss's cast; slot 14 sets quest flag 8, sends each cast's damage (capped by the spec's limit) and the rounded boss level, then commits."
+elapsed_hours = 0.2
+iterations = 2
+discoveries = ["Equivalent source for vf14 at 95%: only the loop's record pointer differs (it points at the record id instead of its start), as in QuestSubjugationRaidCategory.", "The inner record must be indexed at each access rather than through a reference, and the boss level needs an explicit else branch so 0.0 is materialized only on the null path."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/Cate/QuestStoryCategory"
 band = 3
 reason = "Claim #1070: quest category QuestStoryCategory (RTTI, vtable dat_14110b258, base QuestCateInterface; base of Friendship, OnScenario, TtlNora and TtlStory). 6/7 exact with MSVC v141 (ScaleEnemiesToLevel matched in #1084)."
@@ -5438,7 +5454,7 @@ recovery_notes = "2/3 exact (397 of 1003 bytes). Members: 14 defeat records of 0
 behavior = "Slot 2 finishes the raid on the server when it has no target. Slot 14 sets quest flag 8, then for each cast marked as a raid member records its id and defeat count (the recorded count capped by the target's limit), logs it, and sends each record to the server unless offline, then commits."
 elapsed_hours = 0.2
 iterations = 2
-discoveries = ["Equivalent source for slot 14: only the addressing of the defeat records differs (retail bases the loop pointer on the record start and the indexed record on this+0x18; v141 here folds both by 8). Tried a std::array, an inline helper and explicit pointer arithmetic."]
+discoveries = ["#1080: equivalent source for slot 14 at 31%: tried a std::array, an inline helper and explicit pointer arithmetic for the record addressing.", "#1086: indexing the record at each access (no reference) matches the inner block, bringing slot 14 to 94%; only the loop pointer still points at the record id (+8) instead of its start, as in QuestRaidCategory (#1085)."]
 
 [[unit]]
 module = "DBXV2"

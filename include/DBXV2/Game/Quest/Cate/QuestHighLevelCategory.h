@@ -46,6 +46,7 @@ public:
     void vf03(void* owner, QuestCast* cast) override;  // 0x1407c5320: add a boss
     void vf05() override;                              // 0x1407c53e0
     void vf06(float delta) override;                   // 0x1407c53f0
+    void vf14() override;                              // 0x1407c4c00 (shared): set quest flag 8
     virtual int IsBoss(int id);                        // [18] 0x1407c5120
     virtual int GetFirstBoss();                        // [19] 0x1407c5100
     virtual int vf20() { return 0; }                   // [20] 0x140411670 (shared)
