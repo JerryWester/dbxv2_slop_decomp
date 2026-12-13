@@ -122,6 +122,22 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/CPacketQuestCast"
+complete = true
+inline_level = 2  # #806: packet lifetime boundary, as CPacketSystemUseAbility
+functions = [
+  "0x14020b570", "0x14020b5a0", "0x14020b5b0", "0x14020b600",
+  "0x14020b690", "0x14020b6c0", "0x14020b6d0", "0x14020b720",
+  "0x14020b7b0", "0x14020b7e0", "0x14020b7f0", "0x14020b840",
+  "0x14020b8d0", "0x14020b900", "0x14020b910", "0x14020b960",
+  "0x14020b9f0", "0x14020ba20", "0x14020ba30", "0x14020ba80",
+  "0x14020bb10", "0x14020bb40", "0x14020bb50", "0x14020bba0",
+  "0x14020bc30", "0x14020bc60", "0x14020bc70", "0x14020bcc0",
+  "0x14020bd50", "0x14020bd80", "0x14020bd90", "0x14020bde0",
+  "0x14020be70", "0x14020bea0", "0x14020beb0", "0x14020bf00",
+]
+
+[[unit]]
 name = "Game/Battle/CPacketSystemChat"
 complete = true
 inline_level = 2  # #806: packet lifetime boundary, as CPacketMasterChange
