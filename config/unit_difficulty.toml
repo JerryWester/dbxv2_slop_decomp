@@ -5298,6 +5298,22 @@ discoveries = []
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/Cate/QuestHighLevelCategory"
+band = 4
+reason = "Claim #1083: quest category QuestHighLevelCategory (RTTI, vtable dat_14110a9e8, base QuestCateInterface, derived QuestRaidCategory/QuestRaidWCategory). 9/12 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Constructor, destructor and deleting destructor, slots 3, 5 (thunk to the protected 0x1407c54a0), 6, 18, 19 and 21-23; slot 20 is a shared one-liner. Chained fragments folded into UpdateTarget (0x187), FocusBoss (0xa6) and ScaleCastsToBosses (0x262)."
+scope_functions = ["0x1407c4ea0", "0x1407c4ed0", "0x1407c4f10", "0x1407c4f70", "0x1407c5100", "0x1407c5120", "0x1407c51d0", "0x1407c5270", "0x1407c5320", "0x1407c53e0", "0x1407c53f0", "0x1407c54a0"]
+class_recovery = "partial"
+recovery_notes = "9/12 exact (1299 of 2047 bytes). Adds six virtuals (slots 18-23), a vector of boss cast indices at +0x18 (declared as a local struct because retail calls its release 0x1400577f0 and reallocation 0x14004bce0 out of line, and the destructor keeps an EH state around the release) and the targeted boss id at +0x30. The interface word at +0x08 holds the boss state bits. Cast, map, battle, boss and member types are GUESS views."
+behavior = "Slot 3 collects the boss casts (reset for categories 4 and 5); slot 23 finds the boss the local team fights and records whether it is down, transformed or has health left; slot 6 runs that, focuses the camera on a downed boss, mirrors the down bit into quest flag 2 and sends two user-log events; slot 5 scales the other casts' damage and defense by their level gap to each boss, as the player raids do."
+elapsed_hours = 0.2
+iterations = 2
+discoveries = ["Equivalent source: UpdateTarget hoists the state-word load over the boss-down branch and stores the target reset after loading the list (retail does neither); FocusBoss saves rdi without using it, as in QuestPlayerRaidCategory; vf03 reloads the list end (std::vector<int> matched it exactly but then loses the destructor's EH state).", "Loading the team id into a local before the virtual GetTeam call matched IsFightingBoss and most of UpdateTarget."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/Cate/QuestLobbyEventCategory"
 band = 3
 reason = "Claim #1078: quest category QuestLobbyEventCategory (RTTI, vtable dat_14110aae0, base QuestCateInterface). 1/2 exact with MSVC v141."

@@ -1016,6 +1016,12 @@ complete = true
 functions = ["0x1407c49f0", "0x1407c4a20", "0x1407c4a70"]
 
 [[unit]]
+name = "Game/Quest/Cate/QuestHighLevelCategory"
+complete = false
+inline_level = 2
+functions = ["0x1407c4ea0", "0x1407c4ed0", "0x1407c4f10", "0x1407c4f70", "0x1407c5100", "0x1407c5120", "0x1407c51d0", "0x1407c5270", "0x1407c5320", "0x1407c53e0", "0x1407c53f0", "0x1407c54a0"]
+
+[[unit]]
 name = "Game/Quest/Cate/QuestLobbyEventCategory"
 complete = false
 functions = ["0x1407c5710", "0x1407c5730"]
