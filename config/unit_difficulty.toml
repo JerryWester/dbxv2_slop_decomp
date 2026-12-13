@@ -5426,6 +5426,22 @@ discoveries = ["Equivalent source for vf14 at 95%: only the loop's record pointe
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/Cate/QuestRaidWCategory"
+band = 4
+reason = "Claim #1087: quest category QuestRaidWCategory (RTTI, vtable dat_14110b108, base QuestHighLevelCategory). 5/7 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Constructor, deleting destructor, slots 2, 3, 4 and 14 and the boss-share helper 0x1407c6e50 (called with an empty stack object as this); slot 6 folds into QuestRaidCategory's. Chained fragments folded into the helper (0xab), vf02 (0x6e), vf04 (0xd2) and vf14 (0x339). The raid quest-system views shared with QuestRaidCategory now live in QuestRaidTypes.h."
+scope_functions = ["0x1407c6ce0", "0x1407c6e50", "0x1407c6f00", "0x1407c6f50", "0x1407c6fc0", "0x1407c7020", "0x1407c7100"]
+class_recovery = "partial"
+recovery_notes = "5/7 exact (837 of 1833 bytes). Same layout as QuestRaidCategory (14 damage records at +0x38, boss level at +0x188). RaidWBossSpec holds a vector of the casts fighting the boss at +0x40 and the damage limit at +0x28; other spec, cast and server types are GUESS views."
+behavior = "Like QuestRaidCategory, but the boss spec comes from RaidWBossSpec, a boss cast gets at least level 1.0, and the reported boss level is the spec's level scaled by the summed share of the damage limit each living cast dealt (each share clamped to [0, 1], the total snapped to 1 when within 1e-7 and clamped)."
+elapsed_hours = 0.2
+iterations = 2
+discoveries = ["Equivalent source: vf14 at 85% (record pointer offset as in QuestRaidCategory, and the clamp of the total uses a compare-branch where retail uses minss) and the share helper at 10% (retail hoists the vector end without turning the loop into a counted one; a raw pointer pair, a hoisted end and std::vector range-for all give the counted form, and reloading the end gives 0x9c).", "std::min(std::max(r, 0), 1) gets closest for the total's clamp; Saturate-style ternaries and if/else chains all compile to a branch on the 1.0 constant."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/Cate/QuestStoryCategory"
 band = 3
 reason = "Claim #1070: quest category QuestStoryCategory (RTTI, vtable dat_14110b258, base QuestCateInterface; base of Friendship, OnScenario, TtlNora and TtlStory). 6/7 exact with MSVC v141 (ScaleEnemiesToLevel matched in #1084)."
