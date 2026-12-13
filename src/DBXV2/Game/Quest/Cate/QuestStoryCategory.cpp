@@ -17,28 +17,6 @@ struct StoryStats {
     void SetDefense(float rate);   // sub_1407e64d0
     void SetKiDefense(float rate); // sub_1407e64f0
     void SetGuard(float rate);     // sub_1407e6510
-
-    // GUESS: inlined helpers, each guarded by a non-negative rate.
-    void SetOffenseRate(float rate) {
-        if (rate >= 0.0f) {
-            SetAttack(rate);
-            SetKiAttack(rate);
-            SetStrike(rate);
-        }
-        if (rate >= 0.0f) {
-            SetBlast(rate);
-        }
-    }
-    void SetDefenseRate(float rate) {
-        if (rate >= 0.0f) {
-            SetHealth(rate);
-        }
-        if (rate >= 0.0f) {
-            SetDefense(rate);
-            SetKiDefense(rate);
-            SetGuard(rate);
-        }
-    }
 };
 
 struct StoryChara {
@@ -327,8 +305,30 @@ void QuestStoryCategory::ScaleEnemiesToLevel() {
             offense = 1.0f;
             defense = 1.0f;
         }
-        object->m_stats40.SetOffenseRate(offense);
-        object->m_stats40.SetDefenseRate(defense);
+        if (offense >= 0.0f) {
+            object->m_stats40.SetAttack(offense);
+        }
+        if (offense >= 0.0f) {
+            object->m_stats40.SetKiAttack(offense);
+        }
+        if (offense >= 0.0f) {
+            object->m_stats40.SetStrike(offense);
+        }
+        if (offense >= 0.0f) {
+            object->m_stats40.SetBlast(offense);
+        }
+        if (defense >= 0.0f) {
+            object->m_stats40.SetHealth(defense);
+        }
+        if (defense >= 0.0f) {
+            object->m_stats40.SetDefense(defense);
+        }
+        if (defense >= 0.0f) {
+            object->m_stats40.SetKiDefense(defense);
+        }
+        if (defense >= 0.0f) {
+            object->m_stats40.SetGuard(defense);
+        }
         object->Refresh(0);
     }
 }
