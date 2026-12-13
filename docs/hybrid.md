@@ -92,12 +92,10 @@ in `symbols.txt` and remove the alias.
    `--exclude`, rebuild and retry.
 4. Restore the backup (or use Steam's *Verify integrity of game files*).
 
-`DBXV2.exe` can also be built (from the unpacked copy in `build/`), but
-AGENTS.md says the unpacked executable is for offline analysis only and is
-never meant to be run, so the hybrid exe is for structural checks only.
-Running our exe code in the game would need a different approach (for
-example a loader that applies the same hooks in memory after SteamStub has
-decrypted the original code) and a project decision first.
+`python tools/hybrid.py DBXV2` is supported for completeness. It patches the
+SteamStub-unpacked copy in `build/`, so its output is **build-only and is
+never run**: AGENTS.md reserves the unpacked executable for offline analysis.
+Use it to check that the exe's units link, resolve and verify like the DLLs.
 
 ## Limits
 

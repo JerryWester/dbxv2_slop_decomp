@@ -1140,8 +1140,8 @@ def main():
         print(f"  {len(L.warnings)} warnings (see the map)")
     print(f"  map: {os.path.relpath(out + '.map', ROOT)}")
     if a.module == "DBXV2":
-        print("  note: built from the SteamStub-unpacked exe, which AGENTS.md reserves for offline "
-              "analysis; this output is for structural checks, not for running (docs/hybrid.md)")
+        print("  note: built from the SteamStub-unpacked exe; build-only, never run "
+              "(AGENTS.md, docs/hybrid.md)")
     return 0 if ok else 1
 
 
