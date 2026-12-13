@@ -5346,6 +5346,38 @@ discoveries = []
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/Cate/QuestPlayerRaidCategory"
+band = 3
+reason = "Claim #1081: quest category QuestPlayerRaidCategory (RTTI, vtable dat_14110ace8, base QuestCateInterface). 5/6 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Constructor, slots 3, 5 (a tail-call thunk to the protected 0x1407c5b30), 18 and 21; slots 19, 20 and 22 are shared one-liners and the deleting destructor is 0x1407c45d0 (#1069). Chained fragments folded into vf21 (0xa6) and ScaleCastsToBoss (0x251). QuestPlayerRaidWCategory (#1082) folds into all of these."
+scope_functions = ["0x1407c5980", "0x1407c59a0", "0x1407c5a40", "0x1407c5af0", "0x1407c5b20", "0x1407c5b30"]
+class_recovery = "partial"
+recovery_notes = "5/6 exact (821 of 987 bytes). Adds five virtuals (slots 18-22) after QuestCateInterface's and an int boss index at +0x18 (-1 when unset). Interface slot 3 now takes (owner, cast), as this override shows. The cast, map, battle-member and camera types are GUESS views."
+behavior = "Slot 3 records the boss when a cast with flag 8 enters; slot 18 tells whether an id is the living boss's; slot 21 focuses the local member's camera on the boss (unless it is down or already targeting); slot 5 scales every other raid cast's damage down and defense up by 5% per level the boss is above it (capped at 10 levels)."
+elapsed_hours = 0.2
+iterations = 2
+discoveries = ["Equivalent source for vf21: retail saves rdi around the focus block without using it (tried nesting and an inline helper).", "ScaleCastsToBoss matched only with one rate check per setter call; grouped checks are merged differently by v141."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Quest/Cate/QuestPlayerRaidWCategory"
+band = 1
+reason = "Claim #1082: quest category QuestPlayerRaidWCategory (RTTI, vtable dat_14110adb0, base QuestCateInterface). 1/1 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Constructor only; slots 3, 5, 18 and 21 fold into QuestPlayerRaidCategory (#1081), the rest into shared one-liners."
+scope_functions = ["0x1407c5d90"]
+class_recovery = "reviewed"
+recovery_notes = "1/1 exact (30 of 30 bytes). Same layout as QuestPlayerRaidCategory (boss index at +0x18)."
+behavior = "Constructs the category with no boss; behaviour is QuestPlayerRaidCategory's."
+elapsed_hours = 0.2
+iterations = 2
+discoveries = []
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/Cate/QuestQuestCategory"
 band = 1
 reason = "Claim #1076: quest category QuestQuestCategory (RTTI, vtable dat_14110ae78, base QuestCateInterface). 1/1 exact with MSVC v141."

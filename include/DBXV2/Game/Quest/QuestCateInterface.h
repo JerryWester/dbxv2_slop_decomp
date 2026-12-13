@@ -4,6 +4,9 @@ namespace XG {
 namespace Game {
 namespace Quest {
 
+// GUESS: name. A cast of the quest (an EventCast's character).
+struct QuestCast;
+
 // RTTI QuestCateInterface (vtable dat_14110a648): the per-category behaviour
 // of the current quest (story, raid, high level, TTL and so on). The quest
 // system creates one (0x18 bytes) for the quest's category and passes it the
@@ -16,7 +19,9 @@ public:
 
     virtual int vf01() { return 1; }
     virtual void vf02() {}
-    virtual void vf03() {}
+    // GUESS: called when a cast enters the quest (the player raids take the
+    // second argument as the boss when it carries the boss flag).
+    virtual void vf03(void* owner, QuestCast* cast) {}
     virtual void vf04() {}
     virtual void vf05() {}
     virtual void vf06(float delta) {}
