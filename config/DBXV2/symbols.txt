@@ -36516,11 +36516,9 @@
 0x1407c87c0 0x3c shared_vfunc_1407C87C0 kind=func  # guess
 0x1407c8800 0x21 XG::Game::Quest::Cate::QuestTtlStoryCategory::QuestTtlStoryCategory_ctor_or_dtor_1 kind=func  # guess
 0x1407c8830 0x46 ??_GQuestTtlStoryCategory@Cate@Quest@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1407c8880 0x2a9 XG::Game::Quest::Event::ChangeFadeBlow::ChangeFadeBlow_ctor_or_dtor_1 kind=func  # guess
+0x1407c8880 0x2a9 ??0ChangeFadeBlow@Event@Quest@Game@XG@@QEAA@XZ kind=func  # ChangeFadeBlow; #1068
 0x1407c8b30 0x46 ??_GChangeFadeBlow@Event@Quest@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1407c8b80 0x52 XG::Game::Quest::Event::ChangeFadeBlow::vf16 kind=func  # guess
-0x1407c8bd2 0xa9 frag_1407c8bd2 kind=frag
-0x1407c8c7b 0x1b frag_1407c8c7b kind=frag
+0x1407c8b80 0x116 ?ApplySkills@ChangeFadeBlow@Event@Quest@Game@XG@@UEAAXPEAUChangeChara@345@@Z kind=func  # ChangeFadeBlow; #1068
 0x1407c8ca0 0x54 ??0ChangeFade@Event@Quest@Game@XG@@QEAA@XZ kind=func  # ChangeFade; #1066
 0x1407c8d00 0xf ??1ChangeFade@Event@Quest@Game@XG@@UEAA@XZ kind=leaf  # ChangeFade; #1066
 0x1407c8d10 0x46 ??_GChangeFade@Event@Quest@Game@XG@@UEAAPEAXI@Z kind=func  # medium

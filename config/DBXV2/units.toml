@@ -1018,6 +1018,12 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Quest/Event/ChangeFadeBlow"
+complete = false
+inline_level = 2  # #806: out-of-line lifetime, inlined into the deleting destructor
+functions = ["0x1407c8880", "0x1407c8b30", "0x1407c8b80"]
+
+[[unit]]
 name = "Game/Quest/Event/ChangeRecovery"
 complete = false
 inline_level = 2  # #806: out-of-line lifetime, inlined into the deleting destructor

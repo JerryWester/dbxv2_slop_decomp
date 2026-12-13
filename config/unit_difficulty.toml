@@ -5282,6 +5282,22 @@ discoveries = ["Equivalent source for 4 functions: the constructor (float defaul
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/Event/ChangeFadeBlow"
+band = 3
+reason = "Claim #1068: quest change event ChangeFadeBlow (RTTI, vtable dat_14110b650, base ChangeFade #1066; built by AreaChange). 3/3 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Constructor (zeroes a 10-entry table of 0x80-byte entries), deleting destructor and slot 16. Slot 15 is an empty override (ICF 0x14001f580); every other slot is ChangeFade's. The chained fragments 0x1407c8bd2/0x1407c8c7b are folded into slot 16's 0x116-byte symbol."
+scope_functions = ["0x1407c8880", "0x1407c8b30", "0x1407c8b80"]
+class_recovery = "reviewed"
+recovery_notes = "3/3 exact (1029 of 1029 bytes). The entry table's contents are unknown (GUESS: name); the character, map, view and lookup helpers are GUESS views."
+behavior = "A fade whose start moves the player to the map object named by the event's name (FindMapObject), turns it to face the object's direction, clears a flag and refreshes the quest map view; it warns AreaChangeBlow ApperNotName/NotObject/NotMob when a lookup fails."
+elapsed_hours = 0.2
+iterations = 2
+discoveries = []
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/Event/ChangeRecovery"
 band = 2
 reason = "Claim #1067: quest change event ChangeRecovery (RTTI, vtable dat_14110b948, base ChangeEvent #1065; built by AreaChange). 2/4 exact with MSVC v141."
