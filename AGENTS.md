@@ -217,6 +217,9 @@ python tools/rank_units.py --report --json --limit 0        # local completion/r
   match, review the call and data relocation targets too. Record evidence for
   anonymous names or folded aliases; different named callees are not equivalent
   merely because the surrounding instructions match.
+  `python tools/reloc_targets.py --module M --unit U` lists targets that
+  contradict the symbol map or other matched functions. It does not change
+  scores, and its `unresolved` relocations still need manual review.
 
 ### Matching investigations and handoff
 
