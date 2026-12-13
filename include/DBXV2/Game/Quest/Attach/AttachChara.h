@@ -8,6 +8,9 @@ namespace Attach {
 // GUESS: a view of the battle character the attachments act on, with only
 // the virtual slots and fields they use. Slot names are GUESSes.
 struct AttachChara {
+    int GetPlayerIndex();                         // sub_1407de420
+    void SetName(const char* name, int notify);   // sub_1407def40
+
     virtual void vf000();
     virtual void vf001();
     virtual void vf002();
@@ -95,7 +98,7 @@ struct AttachChara {
     virtual void vf084();
     virtual void vf085();
     virtual void vf086();
-    virtual void vf087();
+    virtual int GetCharaCode();  // [87] +0x2b8
     virtual void vf088();
     virtual void vf089();
     virtual void vf090();

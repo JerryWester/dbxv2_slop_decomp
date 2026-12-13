@@ -19,7 +19,7 @@ public:
     AttachPowerUp();  // 0x1407cf050
     ~AttachPowerUp() override {}
 
-    void vf01(void* unused, const AttachParam* param, const AttachOwner* owner) override;  // 0x1407cf0d0
+    void vf01(AttachChara* chara, const AttachParam* param, const AttachOwner* owner) override;  // 0x1407cf0d0
     void vf02(AttachChara* chara, float delta) override;  // 0x1407cf100
     void vf03() override { m_timer0c = 0.0f; }  // ICF 0x1400433f0
     int vf04(AttachChara* chara) override;  // 0x1407cf0f0

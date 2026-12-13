@@ -105,10 +105,19 @@ struct QuestStatsRecord {
     char m_pad29b;     // +0x29b
 };
 
+// GUESS: name. A per-player quest counter record returned by GetPlayerStats.
+struct QuestStatsPlayer {
+    unsigned char m_unknown00[0xc];
+    int m_regenerates0c;  // +0x0c: times regenerated (AttachRegenerate)
+};
+
 class QuestStats : public Singleton<QuestStats> {
 public:
     QuestStats();
     virtual ~QuestStats();
+
+    QuestStatsPlayer* GetPlayerStats(int player);  // sub_1407f9d20 (GUESS: name)
+    void AddRegenerate(int player);                // sub_1407fabc0 (GUESS: name)
 
 private:
     XG::Monitor m_monitor;                   // +0x08..+0x2f

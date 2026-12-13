@@ -990,6 +990,11 @@ complete = true
 functions = ["0x1407cf050", "0x1407cf080", "0x1407cf0d0", "0x1407cf0f0", "0x1407cf100"]
 
 [[unit]]
+name = "Game/Quest/Attach/AttachRegenerate"
+complete = false
+functions = ["0x1407cf190", "0x1407cf1c0", "0x1407cf210", "0x1407cf240", "0x1407cf2b0"]
+
+[[unit]]
 name = "Game/Quest/Attach/AttachRoll"
 complete = true
 inline_level = 2  # #806: out-of-line base lifetime, inlined into the deleting destructor

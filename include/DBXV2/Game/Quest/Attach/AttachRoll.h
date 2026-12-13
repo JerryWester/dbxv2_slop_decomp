@@ -22,7 +22,7 @@ public:
     AttachRoll();           // 0x1407cf440
     virtual ~AttachRoll();  // 0x1407cf450; deleting 0x1407cf460
 
-    virtual void vf01(void* unused, const AttachParam* param, const AttachOwner* owner) {}
+    virtual void vf01(AttachChara* chara, const AttachParam* param, const AttachOwner* owner) {}
     virtual void vf02(AttachChara* chara, float delta) {}
     virtual void vf03() {}
     virtual int vf04(AttachChara* chara) { return 1; }

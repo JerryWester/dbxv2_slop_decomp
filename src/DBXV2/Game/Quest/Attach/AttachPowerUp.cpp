@@ -10,7 +10,7 @@ namespace Attach {
 AttachPowerUp::AttachPowerUp() : m_seconds08(0.0f), m_timer0c(0.0f) {
 }
 
-void AttachPowerUp::vf01(void* unused, const AttachParam* param, const AttachOwner* owner) {
+void AttachPowerUp::vf01(AttachChara* chara, const AttachParam* param, const AttachOwner* owner) {
     if (param != nullptr && owner != nullptr) {
         m_seconds08 = static_cast<float>(param->m_seconds28);
         m_timer0c = 0.0f;
