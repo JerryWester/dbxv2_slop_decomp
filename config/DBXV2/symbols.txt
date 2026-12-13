@@ -36333,8 +36333,8 @@
 0x1407c4440 0x85 sub_1407c4440 kind=func
 0x1407c44f0 0x45 XG::Game::Quest::QuestVfxOwner::vf08 kind=func  # guess
 0x1407c4540 0x67 XG::Game::Quest::QuestVfxOwner::vf13 kind=func  # guess
-0x1407c45b0 0x17 sub_1407c45b0 kind=leaf
-0x1407c45d0 0x31 ??_GQuestCateInterface@Quest@Game@XG@@UEAAPEAXI@Z kind=func  # medium
+0x1407c45b0 0x17 ??0QuestBaseAreaCategory@Cate@Quest@Game@XG@@QEAA@H@Z kind=leaf  # QuestBaseAreaCategory
+0x1407c45d0 0x31 ??_GQuestBaseAreaCategory@Cate@Quest@Game@XG@@UEAAPEAXI@Z kind=func  # QuestBaseAreaCategory (ICF: every category whose destructor inlines; RTTI of the slot shows QuestCateInterface)
 0x1407c4610 0x1d5 XG::Game::Quest::Cate::QuestCharengeCategory::QuestCharengeCategory_ctor_or_dtor_1 kind=func  # guess
 0x1407c47f0 0x1c sub_1407c47f0 kind=leaf
 0x1407c4810 0xa sub_1407c4810 kind=leaf

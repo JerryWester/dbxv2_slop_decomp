@@ -1001,6 +1001,11 @@ inline_level = 2  # #806: out-of-line base lifetime, inlined into the deleting d
 functions = ["0x1407cf440", "0x1407cf450", "0x1407cf460"]
 
 [[unit]]
+name = "Game/Quest/Cate/QuestBaseAreaCategory"
+complete = true
+functions = ["0x1407c45b0", "0x1407c45d0"]
+
+[[unit]]
 name = "Game/Quest/ChangeEvent"
 complete = true
 inline_level = 2  # #806: out-of-line base lifetime, inlined into the deleting destructor

@@ -5250,6 +5250,22 @@ discoveries = ["The deleting destructor inlines the out-of-line destructor, so t
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/Cate/QuestBaseAreaCategory"
+band = 1
+reason = "Claim #1069: quest category QuestBaseAreaCategory (RTTI, vtable dat_14110a6e0, base QuestCateInterface dat_14110a648). 2/2 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Constructor (called by the quest system's category factory sub_140811880, which news 0x18 bytes and passes the quest sub-type) and the deleting destructor 0x1407c45d0, which ICF folds for every category whose destructor inlines; the interface's own vtable slot points at it too. QuestCateInterface has 17 further slots, all empty defaults (slots 1 and 15 return 1)."
+scope_functions = ["0x1407c45b0", "0x1407c45d0"]
+class_recovery = "reviewed"
+recovery_notes = "2/2 exact (72 of 72 bytes). Layout: vptr, two zeroed ints at +0x08/+0x0c (stored as one qword), the quest sub-type at +0x10. Slot names and parameters are GUESSes until the 17 subclasses are recovered."
+behavior = "The quest category of base-area quests: it keeps every default."
+elapsed_hours = 0.2
+iterations = 2
+discoveries = ["The zeroed qword at +0x08 is two ints: a pointer member compiles to an immediate store and a different schedule."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/ChangeEvent"
 band = 1
 reason = "Claim #1065: base class of the quest change events (RTTI ChangeEvent, vtable dat_14110bc38). 3/3 exact with MSVC v141."
