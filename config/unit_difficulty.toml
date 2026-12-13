@@ -4554,6 +4554,22 @@ discoveries = ["MSVC /GS treats any address-taken local struct over 8 bytes with
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/NeMobStateReceiveFrame"
+band = 1
+reason = "Claim #1058: class expansion of the generated ??_GNeMobStateReceiveFrame group (RTTI .?AVNeMobStateReceiveFrame, battle broadcast event, packet type 0x27) with its receive-only packet CPacketMobStateReceive in the same TU. 9/9 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "NeMobStateReceiveFrame : INetworkBroadcast (vtable dat_140f915d0) plus Singleton<NeMobStateReceiveFrame> at +0x40 (vtable dat_140f91648, instance dat_141581a18); +0x48 int[14] frames. Slots: vf01 0x14021e940 (inlined in the constructor 0x14021e720), vf06 0x14021e8e0, GetPacketType 0x14021e8d0 (added). Reset 0x14021e890 (symbol size corrected to 0x39) is called by the mob code at 0x1407db375. CPacketMobStateReceive (vtable dat_140f916a8): deleting destructor 0x14021e990 and Create 0x14021e9e0."
+scope_functions = ["0x14021e720", "0x14021e7e0", "0x14021e820", "0x14021e890", "0x14021e8d0", "0x14021e8e0", "0x14021e940", "0x14021e990", "0x14021e9e0"]
+class_recovery = "reviewed"
+recovery_notes = "9/9 exact (821 bytes). Layout, virtual interface and ownership reviewed; the sender of packet type 0x27 is elsewhere (no payload constructor here)."
+behavior = "Mob state receive acknowledgement: each received packet stores the sender session slot's last received mob state frame; vf01 and Reset forget all slots (-1)."
+elapsed_hours = 0.15
+iterations = 3
+discoveries = ["Reset is a separate out-of-line copy of the memset that vf01 also inlines; the generated symbol size 0x46 included GetPacketType."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/NeQuestEvent"
 band = 2
 reason = "Claim #1057: class expansion of the generated ??_GNeQuestEvent group (RTTI .?AVNeQuestEvent, battle broadcast event, packet type 0x44; packets in Game/Battle/CPacketQEvent, #1046). 6/9 exact with MSVC v141; vf06 and both request functions equivalent source."
