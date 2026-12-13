@@ -36739,8 +36739,8 @@
 0x1407cf1c0 0x46 ??_GAttachRegenerate@Attach@Quest@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1407cf240 0x62 XG::Game::Quest::Attach::AttachRegenerate::vf04 kind=func  # guess
 0x1407cf2b0 0x188 XG::Game::Quest::Attach::AttachRegenerate::vf02 kind=func  # guess
-0x1407cf440 0xe sub_1407cf440 kind=leaf
-0x1407cf450 0xb sub_1407cf450 kind=leaf
+0x1407cf440 0xe ??0AttachRoll@Attach@Quest@Game@XG@@QEAA@XZ kind=leaf  # AttachRoll; #1061
+0x1407cf450 0xb ??1AttachRoll@Attach@Quest@Game@XG@@UEAA@XZ kind=leaf  # AttachRoll; #1061
 0x1407cf460 0x31 ??_GAttachRoll@Attach@Quest@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1407cf4a0 0x21 XG::Game::Quest::Cast::EventCastCom::EventCastCom_ctor_or_dtor_1 kind=func  # guess
 0x1407cf4d0 0xf sub_1407cf4d0 kind=leaf

@@ -5186,6 +5186,22 @@ blockers = ["#403/#821: preserve the standalone 95-byte parent constructor while
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/Attach/AttachRoll"
+band = 1
+reason = "Claim #1061: base class of the quest Attach family (RTTI AttachRoll, vtable dat_14110c1b8). 3/3 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Out-of-line constructor and destructor, which every Attach subclass calls, and the deleting destructor. The seven virtual slots are ICF-folded defaults (empty, return 1, return -1) emitted elsewhere."
+scope_functions = ["0x1407cf440", "0x1407cf450", "0x1407cf460"]
+class_recovery = "reviewed"
+recovery_notes = "3/3 exact (74 of 74 bytes). Layout is just the vptr; subclasses add their own state from +0x08. Slot signatures are inferred from the subclasses (AttachPowerUp, AttachRegenerate, AttachHypno)."
+behavior = "Base of the character attachments a quest applies (power up, regenerate, hypno, master, odekake, all production); the factory sub_1407e1bd0 creates them."
+elapsed_hours = 0.2
+iterations = 2
+discoveries = ["The deleting destructor inlines the out-of-line destructor, so the unit uses inline_level 2 like the packet TUs (#806)."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/QuestAutoTalk"
 band = 3
 reason = "Issue #384: DBXV2 prospective exploration rank 1 (non-generated; ready=0; band 3, effort 12.49). All 3 functions (ctor, dtor, deleting-dtor; 546/546 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."
