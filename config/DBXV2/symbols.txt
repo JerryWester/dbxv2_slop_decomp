@@ -10279,10 +10279,10 @@
 0x14021e1b0 0x33f XG::Game::Battle::CPacketMobState::vf01 kind=func  # guess
 0x14021e4f0 0x66 XG::Game::Battle::CPacketMobStateDelta::vf01 kind=func  # guess
 0x14021e560 0x9b XG::Game::Battle::CPacketMobStateLite::vf01 kind=func  # guess
-0x14021e600 0x27 XG::Game::Battle::CPacketMobStatePlayerRaidHypnoDamageBreak::CPacketMobStatePlayerRaidHypnoDamageBreak_ctor_or_dtor_1 kind=func  # guess
-0x14021e630 0xf sub_14021e630 kind=leaf
+0x14021e600 0x27 ??0CPacketMobStatePlayerRaidHypnoDamageBreak@Battle@Game@XG@@QEAA@PEBUMobStatePlayerRaidHypnoDamageBreakData@123@@Z kind=func  # CPacketMobStatePlayerRaidHypnoDamageBreak; #1052
+0x14021e630 0xf ??1CPacketMobStatePlayerRaidHypnoDamageBreak@Battle@Game@XG@@UEAA@XZ kind=leaf  # CPacketMobStatePlayerRaidHypnoDamageBreak; #1052
 0x14021e640 0x46 ??_GCPacketMobStatePlayerRaidHypnoDamageBreak@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x14021e690 0x83 XG::Game::Battle::CPacketMobStatePlayerRaidHypnoDamageBreak::CPacketMobStatePlayerRaidHypnoDamageBreak_ctor_or_dtor_2 kind=func  # guess
+0x14021e690 0x83 ?Create@CPacketMobStatePlayerRaidHypnoDamageBreak@Battle@Game@XG@@SAPEAV1234@PEBXH@Z kind=func  # CPacketMobStatePlayerRaidHypnoDamageBreak; #1052
 0x14021e720 0x81 XG::Game::Battle::NeMobStateReceiveFrame::NeMobStateReceiveFrame_ctor_or_dtor_1 kind=func  # guess
 0x14021e7e0 0x3c ??_G?$Singleton@VNeMobStateReceiveFrame@Battle@Game@XG@@@XG@@UEAAPEAXI@Z kind=func  # medium
 0x14021e820 0x61 ??_GNeMobStateReceiveFrame@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
