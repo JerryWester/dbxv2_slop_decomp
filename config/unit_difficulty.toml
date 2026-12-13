@@ -5266,6 +5266,22 @@ discoveries = ["The zeroed qword at +0x08 is two ints: a pointer member compiles
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/Cate/QuestCharengeCategory"
+band = 3
+reason = "Claim #1079: quest category QuestCharengeCategory (RTTI, vtable dat_14110a788, base QuestCateInterface). 3/4 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "The static challenge lookup 0x1407c4610 (called by BattleNormal and the quest system), constructor, sub-type test 0x1407c4810 (called by EventCastPlayer) and slot 6 (chained fragments folded into 0x1c3 bytes). Deleting destructor is the shared 0x1407c45d0 (#1069)."
+scope_functions = ["0x1407c4610", "0x1407c47f0", "0x1407c4810", "0x1407c4820"]
+class_recovery = "partial"
+recovery_notes = "3/4 exact (489 of 958 bytes). Members: idle time (+0x18, float) and combo count (+0x1c). Pad::Input is completed locally with only the stick and button words it reads; the character, control, combo and quest-system types are GUESS views."
+behavior = "Slot 6 (frame update, takes the delta): resets the idle timer on stick movement past 0.05 or any button, adds the delta while the quest runs and the player is active, and sends notice 9 after 25 frames idle; three combo hits in a row send notice 4 or 6 by the player's side. FindChallengeIndex returns which of SCR/CCR/STH/BUH/FSS follows the BAQ_ prefix in the GBB quest's name."
+elapsed_hours = 0.2
+iterations = 2
+discoveries = ["Equivalent source for FindChallengeIndex: retail keeps a separate string-destructor copy for the found return; v141 merges both returns through one (the early-return form is worse)."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/Cate/QuestFriendshipCategory"
 band = 1
 reason = "Claim #1071: quest category QuestFriendshipCategory (RTTI, vtable dat_14110a848, base QuestStoryCategory #1070). 3/3 exact with MSVC v141."

@@ -1006,6 +1006,11 @@ complete = true
 functions = ["0x1407c45b0", "0x1407c45d0"]
 
 [[unit]]
+name = "Game/Quest/Cate/QuestCharengeCategory"
+complete = false
+functions = ["0x1407c4610", "0x1407c47f0", "0x1407c4810", "0x1407c4820"]
+
+[[unit]]
 name = "Game/Quest/Cate/QuestFriendshipCategory"
 complete = true
 functions = ["0x1407c49f0", "0x1407c4a20", "0x1407c4a70"]
