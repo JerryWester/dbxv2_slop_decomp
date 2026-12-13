@@ -36589,8 +36589,8 @@
 0x1407ca9a2 0xe7 frag_1407ca9a2 kind=frag
 0x1407caa90 0xe sub_1407caa90 kind=leaf
 0x1407caaa0 0x7e8 sub_1407caaa0 kind=func
-0x1407cb290 0xe sub_1407cb290 kind=leaf
-0x1407cb2a0 0xb sub_1407cb2a0 kind=leaf
+0x1407cb290 0xe ??0ChangeEvent@Quest@Game@XG@@QEAA@XZ kind=leaf  # ChangeEvent; #1065
+0x1407cb2a0 0xb ??1ChangeEvent@Quest@Game@XG@@UEAA@XZ kind=leaf  # ChangeEvent; #1065
 0x1407cb2b0 0x31 ??_GChangeEvent@Quest@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1407cb2f0 0x5e sub_1407cb2f0 kind=func
 0x1407cb350 0x87 ??_GMapNode@Quest@Game@XG@@UEAAPEAXI@Z kind=func  # medium

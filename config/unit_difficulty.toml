@@ -5250,6 +5250,22 @@ discoveries = ["The deleting destructor inlines the out-of-line destructor, so t
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/ChangeEvent"
+band = 1
+reason = "Claim #1065: base class of the quest change events (RTTI ChangeEvent, vtable dat_14110bc38). 3/3 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Out-of-line constructor and destructor (called by ChangeFade, ChangeFadeBlow, ChangeGate and ChangeRecovery) and the deleting destructor. The 13 other slots are ICF-folded defaults emitted elsewhere."
+scope_functions = ["0x1407cb290", "0x1407cb2a0", "0x1407cb2b0"]
+class_recovery = "reviewed"
+recovery_notes = "3/3 exact (74 of 74 bytes). Layout is the vptr only. Slot defaults (return 0, 1, 2, -1 or nothing) are confirmed from the vtable; their parameters are GUESSes until the subclasses are recovered."
+behavior = "Base of the events a quest runs when it changes scene or state (fades, gates, recovery)."
+elapsed_hours = 0.2
+iterations = 2
+discoveries = []
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/QuestAutoTalk"
 band = 3
 reason = "Issue #384: DBXV2 prospective exploration rank 1 (non-generated; ready=0; band 3, effort 12.49). All 3 functions (ctor, dtor, deleting-dtor; 546/546 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."
