@@ -10243,10 +10243,10 @@
 0x14021cc50 0x83 ?Create@CPacketMasterInfo@Battle@Game@XG@@SAPEAV1234@PEBXH@Z kind=func  # #879
 0x14021cce0 0x65 ?vf01@CPacketMasterExit@Battle@Game@XG@@UEAAHXZ kind=func  # shared with CPacketMasterExitCompare; #879
 0x14021cd50 0xa3 ?vf01@CPacketMasterInfo@Battle@Game@XG@@UEAAHXZ kind=func  # #879
-0x14021ce00 0x27 XG::Game::Battle::CPacketMobStateDamageStats::CPacketMobStateDamageStats_ctor_or_dtor_1 kind=func  # guess
-0x14021ce30 0xf sub_14021ce30 kind=leaf
+0x14021ce00 0x27 ??0CPacketMobStateDamageStats@Battle@Game@XG@@QEAA@PEBUMobStateDamageStatsData@123@@Z kind=func  # CPacketMobStateDamageStats; #1048
+0x14021ce30 0xf ??1CPacketMobStateDamageStats@Battle@Game@XG@@UEAA@XZ kind=leaf  # CPacketMobStateDamageStats; #1048
 0x14021ce40 0x46 ??_GCPacketMobStateDamageStats@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x14021ce90 0x83 XG::Game::Battle::CPacketMobStateDamageStats::CPacketMobStateDamageStats_ctor_or_dtor_2 kind=func  # guess
+0x14021ce90 0x83 ?Create@CPacketMobStateDamageStats@Battle@Game@XG@@SAPEAV1234@PEBXH@Z kind=func  # CPacketMobStateDamageStats; #1048
 0x14021cf20 0x27 XG::Game::Battle::CPacketMobStateDokabaki::CPacketMobStateDokabaki_ctor_or_dtor_1 kind=func  # guess
 0x14021cf50 0xf sub_14021cf50 kind=leaf
 0x14021cf60 0x46 ??_GCPacketMobStateDokabaki@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium

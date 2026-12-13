@@ -1267,6 +1267,22 @@ discoveries = ["Claim #925: 0.029 hours claim-to-verification wall time, one com
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/CPacketMobStateDamageStats"
+band = 1
+reason = "Claim #1048: packet TU of the battle mob state sync (CPacketMobStateDamageStats). 4/4 exact with MSVC v141 and the packet-only inline_level 2 (#806)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Each NetPacketBase packet (RTTI-named) has its fixed-size payload constructor and out-of-line destructor (called by the event's sends), deleting destructor and Create; packets with no send path have only the last two. The payload layouts belong to the battle mob state sync."
+scope_functions = ["0x14021ce00", "0x14021ce30", "0x14021ce40", "0x14021ce90"]
+class_recovery = "reviewed"
+recovery_notes = "4/4 exact (255 bytes). The packets own nothing."
+behavior = "Wraps the mob damage statistics payload for sending and builds the received packet."
+elapsed_hours = 0.1
+iterations = 1
+discoveries = []
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/CPacketQEnd"
 band = 2
 reason = "Claim #959: packet pair CPacketQEndClient/CPacketQEndHost of NeQEnd, in its own unit with inline_level = 2 from the start (#806). 8/8 exact with MSVC v141."
