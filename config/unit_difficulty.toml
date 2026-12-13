@@ -6020,6 +6020,22 @@ discoveries = ["Settings +0x10 is a struct whose +4 is the online mode: retail c
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/DemoLoading"
+band = 1
+reason = "Claim #1036: class expansion of the generated ??_GDemoLoading group (RTTI .?AVDemoLoading, IDemo-derived 4-step loading wait). 6/6 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "DemoLoading : IDemo (vtable dat_140f81dc8, 17 slots, 0x28 bytes, no own members). Steps Wait/Main/Complete/End (step table dat_140f81d20). Start folds into DemoBegining::Start 0x14017c600 (#1035). Only EnterEnd 0x14017d260 is non-empty; the dispatchers Leave 0x14017d1f0, Enter 0x14017d230 and Execute 0x14017d270 were missing from symbols.txt and were added."
+scope_functions = ["0x14017d130", "0x14017d180", "0x14017d1f0", "0x14017d230", "0x14017d260", "0x14017d270"]
+class_recovery = "reviewed"
+recovery_notes = "6/6 exact (333 bytes). Layout, virtual interface and ownership reviewed; the class has no state of its own."
+behavior = "Loading wait before a battle: Start enters Main, which waits until the caller queues Complete with SetNext; Complete lasts 0.2 s, then End marks the demo finished."
+elapsed_hours = 0.15
+iterations = 1
+discoveries = ["Like DemoBegining, EnterEnd sets the IDemo finished bit with `or dword [this+0x1c], 1` (written as m_flags1c |= 1)."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/DemoResult"
 band = 4
 reason = "Claim #1034: class expansion of the battle result demo (RTTI .?AVDemoResult, IDemo-derived, 11-step state machine). 23/28 exact with MSVC v141; the other 5 are equivalent source."

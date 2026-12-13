@@ -6922,7 +6922,11 @@
 0x14017cb30 0x335 ?InitPositions@DemoBegining@Battle@Game@XG@@AEAAXXZ kind=func  # DemoBegining (GUESS name); #1035
 0x14017ce70 0x2be ?UpdateMain@DemoBegining@Battle@Game@XG@@AEAAXXZ kind=func  # DemoBegining (GUESS name); #1035
 0x14017d130 0x46 ??_GDemoLoading@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x14017d180 0x63 XG::Game::Battle::DemoLoading::DemoLoading_ctor_or_dtor_1 kind=func  # guess
+0x14017d180 0x63 ?Create@DemoLoading@Battle@Game@XG@@SAPEAV1234@XZ kind=func  # DemoLoading; #1036
+0x14017d1f0 0x33 ?Leave@DemoLoading@Battle@Game@XG@@UEAAXH@Z kind=leaf  # DemoLoading; #1036
+0x14017d230 0x30 ?Enter@DemoLoading@Battle@Game@XG@@UEAAXH@Z kind=leaf  # DemoLoading; #1036
+0x14017d260 0x5 ?EnterEnd@DemoLoading@Battle@Game@XG@@UEAAXXZ kind=leaf  # DemoLoading; #1036
+0x14017d270 0x3c ?Execute@DemoLoading@Battle@Game@XG@@UEAAXHM@Z kind=leaf  # DemoLoading; #1036
 0x14017d2b0 0x135 ??RDrPlaceChara@Battle@Game@XG@@QEBAXPEAVDrChara@123@AEAUEmVector@Eva@3@AEBU563@H@Z kind=func  # DemoResult character placer (GUESS); #1034
 0x14017d3f0 0x46 ??_GDemoResult@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x14017d440 0x7d ?Create@DemoResult@Battle@Game@XG@@SAPEAV1234@XZ kind=func  # DemoResult (GUESS name); #1034

@@ -1071,6 +1071,14 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/DemoLoading"
+complete = true
+functions = [
+  "0x14017d130", "0x14017d180", "0x14017d1f0", "0x14017d230",
+  "0x14017d260", "0x14017d270",
+]
+
+[[unit]]
 name = "Game/Battle/DemoResult"
 complete = false
 functions = [
