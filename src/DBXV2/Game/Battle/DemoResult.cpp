@@ -214,6 +214,16 @@ struct DrMatchManager {
     void* Func813f80(int index);  // sub_140813f80
     int Func80ef10();             // sub_14080ef10
 
+    bool IsLobbyTop() const {
+        int state = m_state0a0;
+        bool top = false;
+        if (state < 0x13) {
+            top = state == 0;
+        }
+        return top;
+    }
+    bool IsFlag5() const { return (static_cast<unsigned int>(m_flagsc8) >> 5) & 1; }
+
     unsigned char m_unknown000[0xa0];
     int m_state0a0;
     unsigned int m_member0a4;
@@ -342,14 +352,15 @@ struct DrPlaceChara {
 
 
 void DrPlaceChara::operator()(DrChara* chara, EmVector& pos, const EmVector& dir, int motion) const {
+    DrTimer* timer = g_1415681c0->GetTimer();
     chara->m_unk68 = 0;
-    if (g_1415681c0->GetTimer()) {
+    if (timer) {
         chara->Func0c4570(0);
         EmVector hit = EmMathConst::vZero;
         EmVector from = pos;
         EmVector to = pos;
-        from.y = pos.y + 1.0f;
-        to.y = pos.y - 1.0f;
+        to.y += -1.0f;
+        from.y += 1.0f;
         if (sub_1401441c0(&from, &to, 0x1f, &hit, nullptr)) {
             pos.y = hit.y;
         }
@@ -695,20 +706,6 @@ void DemoResult::ExecuteKo(float time) {
     }
 }
 
-// Counts the players of the local player's team that are still in play.
-static inline int CountTeam(DrBattleSystem* system, DrSettings* settings) {
-    int count = 0;
-    int team = settings->m_players7c[system->m_settings6c.m_select10.GetIndex()].m_team10;
-    for (int i = 0; i < 14; ++i) {
-        if (DrChara* chara = system->GetSlot(i)) {
-            if ((settings->m_unk40 == 0 || !chara->Func0cf790()) && team == settings->m_players7c[i].m_team10) {
-                ++count;
-            }
-        }
-    }
-    return count;
-}
-
 void DemoResult::ExecuteMain(float time) {
     if (m_time20 <= 1.0f) {
         return;
@@ -726,19 +723,40 @@ void DemoResult::ExecuteMain(float time) {
     int kind;
     if (settings->m_mode14 == 1) {
         DrMatchManager* manager = g_1415681b8;
-        int state = manager->m_state0a0;
-        if (state < 0x13 && state == 0 && manager->m_member0a4 <= 2) {
+        if (manager->IsLobbyTop()) {
+            if (manager->m_member0a4 <= 2) {
+                return;
+            }
+        } else if (manager->m_state0a0 == 12 || manager->m_state0a0 == 13) {
+            // Players of the local team still in play.
+            kind = 0;
+            int count = 0;
+            int team = settings->m_players7c[system->m_settings6c.m_select10.GetIndex()].m_team10;
+            for (int i = 0; i < 14; ++i) {
+                if (DrChara* chara = system->GetSlot(i)) {
+                    if ((settings->m_unk40 == kind || !chara->Func0cf790()) && team == settings->m_players7c[i].m_team10) {
+                        ++count;
+                    }
+                }
+            }
+            switch (m_type28) {
+            case 0: case 3:
+                if (count == 1) kind = 7;
+                break;
+            case 1: case 4:
+                kind = 1;
+                if (count == kind) kind = 8;
+                break;
+            case 2: case 5:
+                kind = 2;
+                break;
+            default:
+                return;
+            }
+            hud->Func1ad970(kind);
             return;
         }
-        if (state == 12 || state == 13) {
-            int count = CountTeam(system, settings);
-            switch (m_type28) {
-            case 0: case 3: kind = count == 1 ? 7 : 0; break;
-            case 1: case 4: kind = count == 1 ? 8 : 1; break;
-            case 2: case 5: kind = 2; break;
-            default: return;
-            }
-        } else if (sub_140817920()) {
+        if (sub_140817920()) {
             int team = system->GetTeam(system->m_settings6c.m_select10.GetIndex());
             if (system->m_rankingd5e0.Func1a2920(team, 1)) {
                 kind = 9;
@@ -749,24 +767,37 @@ void DemoResult::ExecuteMain(float time) {
             kind = (manager->m_flagsc8 & 0x30) ? 3 : 4;
         }
     } else {
-        int count = CountTeam(system, settings);
+        kind = 0;
+        int count = 0;
+        int team = settings->m_players7c[system->m_settings6c.m_select10.GetIndex()].m_team10;
+        for (int i = 0; i < 14; ++i) {
+            if (DrChara* chara = system->GetSlot(i)) {
+                if ((settings->m_unk40 == kind || !chara->Func0cf790()) && team == settings->m_players7c[i].m_team10) {
+                    ++count;
+                }
+            }
+        }
         switch (m_type28) {
         case 0: case 3:
-            if (settings->m_unk3c != 0 || (settings->m_unk40 != 0 && system->Func155dd0() == 1)) {
-                kind = 5;
+            if (settings->m_unk3c == kind && (settings->m_unk40 == kind || system->Func155dd0() != 1)) {
+                if (count == 1) kind = 7;
             } else {
-                kind = count == 1 ? 7 : 0;
+                kind = 5;
             }
             break;
         case 1: case 4:
-            if (settings->m_unk3c != 0 || (settings->m_unk40 != 0 && system->Func155dd0() == 1)) {
-                kind = 6;
+            if (settings->m_unk3c == kind && (settings->m_unk40 == kind || system->Func155dd0() != 1)) {
+                kind = 1;
+                if (count == kind) kind = 8;
             } else {
-                kind = count == 1 ? 8 : 1;
+                kind = 6;
             }
             break;
-        case 2: case 5: kind = 2; break;
-        default: return;
+        case 2: case 5:
+            kind = 2;
+            break;
+        default:
+            return;
         }
     }
     hud->Func1ad970(kind);
@@ -968,8 +999,7 @@ void DemoResult::SetResultCamera() {
     int kind;
     if (settings->m_mode14 == 1) {
         DrMatchManager* manager = g_1415681b8;
-        int state = manager->m_state0a0;
-        if (state < 0x13 && state == 0 && manager->m_member0a4 <= 2) {
+        if (manager->IsLobbyTop() && manager->m_member0a4 <= 2) {
             return;
         }
         switch (m_type28) {
@@ -982,7 +1012,7 @@ void DemoResult::SetResultCamera() {
             }
             // fall through
         case 4: case 5:
-            if ((manager->m_flagsc8 >> 5) & 1) {
+            if (manager->IsFlag5()) {
                 return;
             }
             kind = 4;

@@ -6004,6 +6004,22 @@ discoveries = ["Claim #436 matched 2/2 functions (525/525 bytes) on attempt 1 wi
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/DemoResult"
+band = 4
+reason = "Claim #1034: class expansion of the battle result demo (RTTI .?AVDemoResult, IDemo-derived, 11-step state machine). 23/28 exact with MSVC v141; the other 5 are equivalent source."
+scope_reviewed = true
+layout_known = false
+scope_notes = "DemoResult : IDemo (0x3b0 bytes: type +0x28, +0x2c, 0x380-byte work area +0x30). Vtable slots 5+3k/6+3k/7+3k are Enter/Execute/Leave for steps Wait, Ko, KoStop, KoSlow, FadeOut, HenshinWait, FadeWait, FadeIn, Main, Evaluate, End. Four static step tables (normal, short types 3-5, online, timeout). 0x14017d2b0 is a chara-placement functor (DrPlaceChara::operator()) only used by this unit. Battle system, settings, match manager, HUD and chara types are per-TU views (Dr*) with sub_ externs for unidentified callees."
+scope_functions = ["0x14017d2b0", "0x14017d3f0", "0x14017d440", "0x14017d4c0", "0x14017d4d0", "0x14017d550", "0x14017d600", "0x14017d620", "0x14017d650", "0x14017d680", "0x14017d690", "0x14017d6e0", "0x14017d740", "0x14017d7f0", "0x14017d880", "0x14017db00", "0x14017db50", "0x14017dba0", "0x14017df60", "0x14017df80", "0x14017e010", "0x14017e040", "0x14017e110", "0x14017e180", "0x14017e220", "0x14017e550", "0x14017e970", "0x14017f190"]
+class_recovery = "partial"
+recovery_notes = "23/28 exact (2847/7966 bytes). Not exact: SetResultCamera (one `shr al,5` vs `shr eax,5` on the match-manager flag test), EnterFadeWait (0x3bb vs 0x3b4), ExecuteMain (0x320 vs 0x330, control flow equivalent), PlaceTeams (0x61f vs 0x411) and PlaceForResult (0x5a8 vs 0x812): the placement loops are equivalent but laid out differently. The work area at +0x30 is still opaque."
+behavior = "Plays the end-of-battle sequence: waits, KO slow-motion, fade out, transformation wait, fades in with both teams placed for the result screen, sets the result camera, shows the HUD result (win/lose/draw kind chosen from mode, team survivor count, online state and ranking) and evaluates before ending."
+elapsed_hours = 2.5
+iterations = 40
+discoveries = ["A `switch` with cases 3,4,5 produces the `add eax,-3; cmp eax,2` range check; an if chain does not.", "Returning a color by value from a helper lets the fade call become a tail call.", "The match-manager lobby check keeps the redundant `<0x13` test only when written as `bool top = false; if (state < 0x13) top = state == 0;`."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/HudCockpit"
 band = 4
 reason = "Issue #437: DBXV2 prospective exploration rank 1215 (band 4, effort 22.08, low confidence; skipping Game/Menu/*, TtlBtlHudResult, TtlLoadVsCore, and Game/Common/OggyBase pending #423). Both functions (~HudCockpit 1160B, ??_GHudCockpit 60B; 1220/1220 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."
@@ -6029,7 +6045,7 @@ layout_known = true
 scope_notes = "IDemo (0x28 bytes): vtable [0] ??_G 0x14017c420, [1] Enter(int), [2] Execute(int, float), [3] Leave(int) (all ICF 0x14001f580, empty), [4] _purecall (Start; DemoResult overrides it at 0x14017d4d0). Constructor 0x14017c3e0 and destructor 0x14017c410 are called out of line by the derived Create functions and deleting destructors, so the destructor is defined inline only in IDemo.cpp (docs/matching_idioms.md). SetNext 0x14017c460, GetTime 0x14017c470 (ICF alias NaviPath::vf07), IsEnd 0x14017c480 (bit 0 of +0x1c; DemoBegining sets it with `or dword`, the reader loads a byte, so the word is a union with a bool bitfield), Update 0x14017c490. Layout: +0x08 step table {float time; int next; const char* name}, +0x10 count, +0x14 current step, +0x18 pending step, +0x1c flags, +0x20 step time, +0x24 carried overshoot."
 scope_functions = ["0x14017c3e0", "0x14017c410", "0x14017c420", "0x14017c460", "0x14017c470", "0x14017c480", "0x14017c490"]
 class_recovery = "reviewed"
-recovery_notes = "7/7 exact (0x1a8 bytes). Layout, virtual interface (5 slots) and ownership reviewed; IDemo owns nothing (the step tables are static .rdata of the derived classes). Member names are guesses; IsEnd is used by Event::BattleNormal to wait for the demo to finish."
+recovery_notes = "7/7 exact (286 bytes). Layout, virtual interface (5 slots) and ownership reviewed; IDemo owns nothing (the step tables are static .rdata of the derived classes). Member names are guesses; IsEnd is used by Event::BattleNormal to wait for the demo to finish."
 behavior = "Step-table state machine for battle demos. Update adds the frame time, runs the current step's Execute, and when no step is pending and the current step has a non-negative time limit that has run out, queues the step's next step and carries the overshoot. A pending step then runs Leave(old), switches, and runs Enter(new). SetNext queues a step unless it is already current."
 elapsed_hours = 0.6
 iterations = 8
