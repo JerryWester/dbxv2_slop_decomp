@@ -1061,6 +1061,19 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/DemoResult"
+complete = false
+functions = [
+  "0x14017d2b0", "0x14017d3f0", "0x14017d440", "0x14017d4c0",
+  "0x14017d4d0", "0x14017d550", "0x14017d600", "0x14017d620",
+  "0x14017d650", "0x14017d680", "0x14017d690", "0x14017d6e0",
+  "0x14017d740", "0x14017d7f0", "0x14017d880", "0x14017db00",
+  "0x14017db50", "0x14017dba0", "0x14017df60", "0x14017df80",
+  "0x14017e010", "0x14017e040", "0x14017e110", "0x14017e180",
+  "0x14017e220", "0x14017e550", "0x14017e970", "0x14017f190",
+]
+
+[[unit]]
 name = "Game/Battle/HudCockpit"
 complete = false
 functions = ["0x1401b3010", "0x1401b3b00", "0x1401b4090", "0x1401b6f80"]
