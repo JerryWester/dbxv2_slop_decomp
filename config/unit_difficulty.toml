@@ -3674,6 +3674,22 @@ discoveries = ["Attempt1 empty out-of-line destructor11 exact; generated scalar-
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/RaidBossSpec"
+band = 4
+reason = "Claim #1089: class RaidBossSpec (RTTI, vtable dat_14110b088). 6/7 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Constructor, deleting destructor, GetDefaultLevel, Setup, SelectStage over the raid tables, and ApplyToBoss/ApplyToMob. Chained fragments folded into ApplyToMob (0x215) and SelectStage (0x3b0). Its view moved out of QuestRaidTypes.h, which now includes RaidBossSpec.h."
+scope_functions = ["0x1407c6480", "0x1407c64d0", "0x1407c6510", "0x1407c6520", "0x1407c66a0", "0x1407c68c0", "0x1407c6930"]
+class_recovery = "partial"
+recovery_notes = "6/7 exact (1721 of 2093 bytes). Layout reviewed from the constructor and every member: ready flag, total and dealt damage (u64), base hit points, hard flag, the stage's hit points (+0x28), the boss's remaining hit points shown as its level (+0x2c), stage index, scale, an id, the boss cast and the stage record. The raid table and stage record (0x50 bytes) are GUESS views."
+behavior = "Setup clamps the base hit points to [30000, 100000], picks the raid table for the difficulty, walks its stages subtracting each stage's hit points (base times the stage's rate, capped at 300) from the damage still to deal, and keeps the stage the fight is in with the boss's remaining hit points (at least 3000). ApplyToBoss sets the boss's hit points, gauge and seven stats; ApplyToMob sets mob stats and AI and respawns it with the default spawn parameters."
+elapsed_hours = 0.2
+iterations = 2
+discoveries = ["Equivalent source for ApplyToBoss at 94%: retail loads the boss pointer before the stage's hit points for the gauge call and hoists the boss reload above the last clamp.", "SelectStage needed the base stage hit points rounded before the loop (retail reuses it for stages with a non-positive rate), std::min(300.0f, rate) for the branchy cap, and the capped hit points computed before m_level2c is stored.", "The gauge setter sub_1407e6750 takes the hit points as a float, which is why they travel in xmm1."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/SystemProgressData"
 band = 2
 reason = "Issue #327: prospective exploration candidate DBXV2/Game/SystemProgressData (originally only the 49-byte deleting destructor was grouped). Full TU boundary review recovered all 11 contiguous methods (0x14084fc10..0x14084fd00, 181 bytes); all 11/11 match 100% exact with MSVC v141 on attempt 2."

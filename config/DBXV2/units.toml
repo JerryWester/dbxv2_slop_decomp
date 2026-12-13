@@ -549,6 +549,11 @@ name = "Game/ILobby"
 functions = ["0x1403c2a20", "0x1403c2a30"]
 
 [[unit]]
+name = "Game/Quest/RaidBossSpec"
+complete = false
+functions = ["0x1407c6480", "0x1407c64d0", "0x1407c6510", "0x1407c6520", "0x1407c66a0", "0x1407c68c0", "0x1407c6930"]
+
+[[unit]]
 name = "Game/SystemProgressData"
 complete = true
 functions = [
