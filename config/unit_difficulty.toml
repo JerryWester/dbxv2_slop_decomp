@@ -5378,6 +5378,22 @@ discoveries = ["Equivalent source for 2 functions: vf06 differs only in register
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/Cate/QuestSubjugationRaidCategory"
+band = 3
+reason = "Claim #1080: quest category QuestSubjugationRaidCategory (RTTI, vtable dat_14110b2f8, base QuestCateInterface). 2/3 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Constructor, slot 2 and slot 14 (chained fragments folded into 0x25e bytes). Deleting destructor is the shared 0x1407c45d0 (#1069)."
+scope_functions = ["0x1407c8290", "0x1407c83e0", "0x1407c8420"]
+class_recovery = "partial"
+recovery_notes = "2/3 exact (397 of 1003 bytes). Members: 14 defeat records of 0x18 bytes at +0x18 (active flag, cast id, count), sized by the constructor. The quest system, session, server, map, cast and defeat-table types are GUESS views."
+behavior = "Slot 2 finishes the raid on the server when it has no target. Slot 14 sets quest flag 8, then for each cast marked as a raid member records its id and defeat count (the recorded count capped by the target's limit), logs it, and sends each record to the server unless offline, then commits."
+elapsed_hours = 0.2
+iterations = 2
+discoveries = ["Equivalent source for slot 14: only the addressing of the defeat records differs (retail bases the loop pointer on the record start and the indexed record on this+0x18; v141 here folds both by 8). Tried a std::array, an inline helper and explicit pointer arithmetic."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/Cate/QuestTtlFreeCategory"
 band = 1
 reason = "Claim #1077: quest category QuestTtlFreeCategory (RTTI, vtable dat_14110b408, base QuestCateInterface). 1/1 exact with MSVC v141."

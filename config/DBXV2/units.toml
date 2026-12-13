@@ -1044,6 +1044,11 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Quest/Cate/QuestSubjugationRaidCategory"
+complete = false
+functions = ["0x1407c8290", "0x1407c83e0", "0x1407c8420"]
+
+[[unit]]
 name = "Game/Quest/Cate/QuestTtlFreeCategory"
 complete = true
 functions = ["0x1407c8710"]
