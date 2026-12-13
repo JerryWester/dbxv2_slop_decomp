@@ -1,0 +1,12 @@
+# Hybrid-build aliases for tools/hybrid.py (not used by matching).
+# NAME VA      the original function/data our source calls NAME
+# NAME fresh   a stateless stand-in: give it a private dummy address
+#
+# XG/HeapManager.h: LTCG dropped the unused receiver, so the original
+# Alloc/Free ignore rcx and g_heap is never dereferenced (#267).
+?Alloc@HeapManager@XG@@QEAAPEAX_K0PEBDH1@Z 0x1800d17f0
+?Free@HeapManager@XG@@QEAAXPEAX@Z 0x1800d1890
+?g_heap@XG@@3VHeapManager@1@A fresh
+# sub_180011490 is the plain global operator new: Alloc(size, 16, 0, 0, 0)
+# with rcx = size; std::_Allocate (sub_1800114c0) calls it.
+??2@YAPEAX_K@Z 0x180011490
