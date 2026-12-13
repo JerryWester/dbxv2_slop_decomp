@@ -10299,10 +10299,10 @@
 0x14021ebc0 0xf ??1CPacketMobStateTimeStopDamage@Battle@Game@XG@@UEAA@XZ kind=leaf  # CPacketMobStateTimeStopDamage; #1054
 0x14021ebd0 0x46 ??_GCPacketMobStateTimeStopDamage@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x14021ec20 0x83 ?Create@CPacketMobStateTimeStopDamage@Battle@Game@XG@@SAPEAV1234@PEBXH@Z kind=func  # CPacketMobStateTimeStopDamage; #1054
-0x14021ecb0 0x27 XG::Game::Battle::CPacketMobStatusUp::CPacketMobStatusUp_ctor_or_dtor_1 kind=func  # guess
-0x14021ece0 0xf sub_14021ece0 kind=leaf
+0x14021ecb0 0x27 ??0CPacketMobStatusUp@Battle@Game@XG@@QEAA@PEBUMobStatusUpData@123@@Z kind=func  # CPacketMobStatusUp; #1055
+0x14021ece0 0xf ??1CPacketMobStatusUp@Battle@Game@XG@@UEAA@XZ kind=leaf  # CPacketMobStatusUp; #1055
 0x14021ecf0 0x46 ??_GCPacketMobStatusUp@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x14021ed40 0x83 XG::Game::Battle::CPacketMobStatusUp::CPacketMobStatusUp_ctor_or_dtor_2 kind=func  # guess
+0x14021ed40 0x83 ?Create@CPacketMobStatusUp@Battle@Game@XG@@SAPEAV1234@PEBXH@Z kind=func  # CPacketMobStatusUp; #1055
 0x14021edd0 0x68 sub_14021edd0 kind=func
 0x14021ee90 0x3c ??_G?$Singleton@VNeSystemOverlimit@Battle@Game@XG@@@XG@@UEAAPEAXI@Z kind=func  # medium
 0x14021eed0 0x46 ??_GCPacketSystemOverlimitEnable@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
