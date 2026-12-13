@@ -1016,6 +1016,11 @@ complete = true
 functions = ["0x1407c49f0", "0x1407c4a20", "0x1407c4a70"]
 
 [[unit]]
+name = "Game/Quest/Cate/QuestGambitCategory"
+complete = false
+functions = ["0x1407c4a80", "0x1407c4ab0", "0x1407c4ad0", "0x1407c4b80", "0x1407c4bc0", "0x1407c4c00", "0x1407c4c30"]
+
+[[unit]]
 name = "Game/Quest/Cate/QuestHighLevelCategory"
 complete = false
 inline_level = 2

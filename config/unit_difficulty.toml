@@ -5298,6 +5298,22 @@ discoveries = []
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/Cate/QuestGambitCategory"
+band = 3
+reason = "Claim #1088: quest category QuestGambitCategory (RTTI, vtable dat_14110a8e8, base QuestCateInterface). 6/7 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Constructor, slots 3, 6, 14 (the shared 0x1407c4c00 in this unit's range; QuestHighLevelCategory declares the same body), 18 and 19, and the bonus-goal unlock helper 0x1407c4b80; the deleting destructor folds into QuestBaseAreaCategory's. Added symbol 0x1407c4ab0 (slot 19) and split it from the constructor."
+scope_functions = ["0x1407c4a80", "0x1407c4ab0", "0x1407c4ad0", "0x1407c4b80", "0x1407c4bc0", "0x1407c4c00", "0x1407c4c30"]
+class_recovery = "partial"
+recovery_notes = "6/7 exact (389 of 1007 bytes). Adds the boss cast index per team at +0x18 (3 ints, -1 when none) and the unlocked-goal bits at +0x24. The battle system, ranking, goal table, timer and quest-system types are GUESS views."
+behavior = "Slot 3 remembers a boss cast's index for its team; slot 18 tells whether an active boss belongs to a team; slot 19 returns a team's boss; slot 6 unlocks bonus goals 1/2 when the player's score minus their team's penalty is within the table 0x182 thresholds and goals 4/5 when the remaining time is, then sets quest flag 4 (within the time limit) and flag 2 (the player's character is in the party)."
+elapsed_hours = 0.2
+iterations = 2
+discoveries = ["Equivalent source for vf06 at 97.5%: the two GetRecord(0) calls set the index before the table register, the reverse of ours; parameter types (int, unsigned, long long, bool) do not change it.", "vf03 needs the boss slot's address taken before GetIndex is called."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/Cate/QuestHighLevelCategory"
 band = 4
 reason = "Claim #1083: quest category QuestHighLevelCategory (RTTI, vtable dat_14110a9e8, base QuestCateInterface, derived QuestRaidCategory/QuestRaidWCategory). 9/12 exact with MSVC v141."
