@@ -872,6 +872,15 @@ complete = true
 functions = ["0x1402ca5a0", "0x1402ca880"]
 
 [[unit]]
+name = "Game/Battle/NeQuestEvent"
+complete = false
+functions = [
+  "0x14021f5e0", "0x14021f6f0", "0x14021f730", "0x14021f7b0",
+  "0x14021f7c0", "0x14021f870", "0x14021f900", "0x14021fa10",
+  "0x14021fb30",
+]
+
+[[unit]]
 name = "Game/Battle/NeSystemChat"
 complete = true
 functions = [

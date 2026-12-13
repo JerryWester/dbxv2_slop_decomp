@@ -4554,6 +4554,22 @@ discoveries = ["MSVC /GS treats any address-taken local struct over 8 bytes with
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/NeQuestEvent"
+band = 2
+reason = "Claim #1057: class expansion of the generated ??_GNeQuestEvent group (RTTI .?AVNeQuestEvent, battle broadcast event, packet type 0x44; packets in Game/Battle/CPacketQEvent, #1046). 6/9 exact with MSVC v141; vf06 and both request functions equivalent source."
+scope_reviewed = true
+layout_known = true
+scope_notes = "NeQuestEvent : INetworkBroadcast (vtable dat_140f91c20) plus Singleton<NeQuestEvent> at +0x40 (vtable dat_140f91c98, instance dat_141581a20); +0x48 vector of 0x1c-byte entries (flag, target, 0x14-byte QEventData). Slots: vf01 0x14021f870 (inlined in the constructor 0x14021f5e0), vf04 0x14021fb30, vf06 0x14021f7c0, GetPacketType 0x14021f7b0 (added). Request 0x14021f900 (target 8, the event's session) and RequestLocal 0x14021fa10 (target 6, own session) queue a quest event. The vector reallocation 0x140200af0 is a shared STL instantiation; the quest battle system (dat_1415681b8 +0x930, sub_140806910) is viewed locally."
+scope_functions = ["0x14021f5e0", "0x14021f6f0", "0x14021f730", "0x14021f7b0", "0x14021f7c0", "0x14021f870", "0x14021f900", "0x14021fa10", "0x14021fb30"]
+class_recovery = "reviewed"
+recovery_notes = "6/9 exact (869 of 1583 bytes); vf06, Request and RequestLocal are equivalent source with scheduling and register differences. Layout, virtual interface and ownership reviewed; field names are guesses."
+behavior = "Quest event sync: the request functions queue a quest event (slot, two values, 12-bit event id with a 4-bit kind, two packed words) under the monitor; vf04 sends each entry with a new sequence to its target and empties the queue; a received event is handed to the quest battle system's event handler with the sender's session."
+elapsed_hours = 0.4
+iterations = 8
+discoveries = ["Retail builds the payload's last dword from two words with shl/or; an unsigned int union member assigned from both words reproduces it.", "Reading the entry's target into a local before building the packet matches the vf04 loop's register use."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/NeSystemChat"
 band = 2
 reason = "Claim #1040: class expansion of the generated ??_GNeSystemChat group (RTTI .?AVNeSystemChat, battle broadcast event, packet type 0x0d). 8/8 exact with MSVC v141."
