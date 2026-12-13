@@ -7137,7 +7137,7 @@
 0x14018b5f0 0x43 sub_14018b5f0 kind=func
 0x14018b640 0x2f XG::Game::Battle::BattleEventKey_Base::vf02 kind=func  # guess
 0x14018b6a0 0x28 sub_14018b6a0 kind=leaf
-0x14018b6d0 0x2a XG::Game::Battle::EventFriendShipResource::EventFriendShipResource_ctor_or_dtor_1 kind=func  # guess
+0x14018b6d0 0x2a ??0EventFriendShipResource@Battle@Game@XG@@QEAA@XZ kind=func  # EventFriendShipResource; #1037
 0x14018b700 0x5f ??_GEventFriendShipResource@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x14018b760 0x8 sub_14018b760 kind=leaf
 0x14018b770 0xa2 sub_14018b770 kind=func

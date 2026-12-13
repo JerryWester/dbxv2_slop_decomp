@@ -1903,6 +1903,22 @@ discoveries = ["Existing commit bcccce4 introduced this unit; historical elapsed
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/EventFriendShipResource"
+band = 1
+reason = "Claim #1037: class expansion of the generated ??_GEventFriendShipResource group (RTTI .?AVEventFriendShipResource, vtable 0x140f82dc8). 2/2 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "EventFriendShipResource (0x28 bytes): vptr and a CharacterFileTable at +0x08 constructed with 1. Constructor 0x14018b6d0 is out of line (called by the battle system at 0x140155b93); the inline virtual destructor releases the files and is expanded only in the deleting destructor 0x14018b700."
+scope_functions = ["0x14018b6d0", "0x14018b700"]
+class_recovery = "reviewed"
+recovery_notes = "2/2 exact (137 bytes). Layout, the single virtual slot and ownership (the file table) reviewed. The class name says it serves the friendship event; which files it loads is set by its caller."
+behavior = "Owns a character file table for the battle friendship event and releases its files on destruction."
+elapsed_hours = 0.1
+iterations = 1
+discoveries = ["Same shape as RichPresenceServer's file table: CharacterFileTable(1) plus ReleaseCharacterFiles in the inline destructor."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/FpfMath"
 band = 3
 reason = "Issue #229: ready queue rank 1, effort 11.16, medium confidence. Reusing scalar SSE diagonal loads removes quaternion conversion's extra saved registers/stack and reduces it from 493 to 461 bytes (target 452). Listed matching remains 1/4; this is a justified partial code-generation improvement, not a new whole-function match."
@@ -6040,7 +6056,7 @@ name = "Game/Battle/DemoResult"
 band = 4
 reason = "Claim #1034: class expansion of the battle result demo (RTTI .?AVDemoResult, IDemo-derived, 11-step state machine). 23/28 exact with MSVC v141; the other 5 are equivalent source."
 scope_reviewed = true
-layout_known = false
+layout_known = true
 scope_notes = "DemoResult : IDemo (0x3b0 bytes: type +0x28, +0x2c, 0x380-byte work area +0x30). Vtable slots 5+3k/6+3k/7+3k are Enter/Execute/Leave for steps Wait, Ko, KoStop, KoSlow, FadeOut, HenshinWait, FadeWait, FadeIn, Main, Evaluate, End. Four static step tables (normal, short types 3-5, online, timeout). 0x14017d2b0 is a chara-placement functor (DrPlaceChara::operator()) only used by this unit. Battle system, settings, match manager, HUD and chara types are per-TU views (Dr*) with sub_ externs for unidentified callees."
 scope_functions = ["0x14017d2b0", "0x14017d3f0", "0x14017d440", "0x14017d4c0", "0x14017d4d0", "0x14017d550", "0x14017d600", "0x14017d620", "0x14017d650", "0x14017d680", "0x14017d690", "0x14017d6e0", "0x14017d740", "0x14017d7f0", "0x14017d880", "0x14017db00", "0x14017db50", "0x14017dba0", "0x14017df60", "0x14017df80", "0x14017e010", "0x14017e040", "0x14017e110", "0x14017e180", "0x14017e220", "0x14017e550", "0x14017e970", "0x14017f190"]
 class_recovery = "partial"
