@@ -114,6 +114,14 @@ name = "Game/Common/FrameTiming"
 functions = ["0x1402a7050", "0x1402a7090", "0x1402a70a0", "0x1402a70b0", "0x1402a7110", "0x1402a7140", "0x1402a7150", "0x1402a7160", "0x1402a7170", "0x1402a7210", "0x1402a7240", "0x1402a7250", "0x1402a7270", "0x1402a7290", "0x1402a72a0", "0x1402a72e0", "0x1402a7310", "0x1402a7340", "0x1402a7360", "0x1402a7370", "0x1402a7380", "0x1402a73b0", "0x1402a75d0"]
 
 [[unit]]
+name = "Game/Battle/CPacketHit"
+complete = true
+inline_level = 2  # #806: packet lifetime boundary, as CPacketQuestAreaLeader
+functions = [
+  "0x14021aa20", "0x14021aa50", "0x14021aa60", "0x14021aab0",
+]
+
+[[unit]]
 name = "Game/Battle/EventFriendShipResource"
 complete = true
 functions = ["0x14018b6d0", "0x14018b700"]
@@ -1217,6 +1225,15 @@ functions = ["0x140217140", "0x1402171c0", "0x140217200", "0x140217270", "0x1402
 name = "Game/Battle/NeGbbStats"
 complete = true
 functions = ["0x140217530", "0x1402175c0", "0x140217600", "0x140217680", "0x140217690", "0x1402176f0", "0x1402177c0"]
+
+[[unit]]
+name = "Game/Battle/NeHit"
+complete = false
+functions = [
+  "0x14021a380", "0x14021a4b0", "0x14021a4f0", "0x14021a5a0",
+  "0x14021a5b0", "0x14021a5e0", "0x14021a5f0", "0x14021a6a0",
+  "0x14021a6d0", "0x14021a7c0",
+]
 
 [[unit]]
 name = "Game/Battle/NeMasterChange"

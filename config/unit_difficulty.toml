@@ -1171,6 +1171,22 @@ discoveries = ["Claim #917: event+packet jointly verified in 0.0214 hours claim-
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/CPacketHit"
+band = 1
+reason = "Claim #1039: packet TU of NeHit (#1038), CPacketHit : NetPacketBase (vtable 0x140f90848, type 0x52). 4/4 exact with MSVC v141 and the packet-only inline_level 2 (#806)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Constructor from a HitData 0x14021aa20, destructor 0x14021aa50 (called out of line by NeHit::vf04), deleting destructor 0x14021aa60 and Create 0x14021aab0, the same four-function shape as CPacketQuestAreaLeader."
+scope_functions = ["0x14021aa20", "0x14021aa50", "0x14021aa60", "0x14021aab0"]
+class_recovery = "reviewed"
+recovery_notes = "4/4 exact (239 bytes). The packet owns nothing; it wraps the caller's 0x4c-byte payload."
+behavior = "Wraps a hit payload for sending and builds received hit packets."
+elapsed_hours = 0.1
+iterations = 1
+discoveries = []
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/CPacketMasterChange"
 band = 2
 reason = "#907: split the actual packet class from NeMasterChange; packet-only /Ob2 preserves external event lifetime calls and verifies 4/4 functions (255 bytes). Only the 70-byte deleting wrapper is newly exact."
@@ -4279,6 +4295,22 @@ elapsed_hours = 0.04
 iterations = 1
 deferred_reason = "Land 4/6 exact (192/362 bytes) and release #356. ReleaseResource and ??_GInputLayout depend on #267."
 discoveries = ["Claim #356 matched 4/6 functions (192/362 bytes) on attempt 1 with v140: copy ctor (66), copy assign (46), default ctor (43), and Create (37). Elapsed is claim-to-verification wall time, not active labor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/NeHit"
+band = 2
+reason = "Claim #1038: class expansion of the generated ??_GNeHit group (RTTI .?AVNeHit, battle broadcast event, packet type 0x52). 9/10 exact with MSVC v141; Request is equivalent source."
+scope_reviewed = true
+layout_known = true
+scope_notes = "NeHit : INetworkBroadcast (vtable dat_140f90770) plus Singleton<NeHit> at +0x40 (vtable dat_140f907e8, instance dat_141580bf8). +0x48 vector of 0x54-byte send entries {target, HitData, flag}, +0x60 vector of received 0x4c-byte HitData. Own slots: ??_G 0x14021a4f0, vf01 0x14021a6a0 (inlined into the constructor 0x14021a380), vf04 0x14021a7c0, vf06 0x14021a5f0, GetPacketType 0x14021a5e0 (0x52, added to symbols.txt); vf10 is the shared ret_1. Non-virtual: ClearReceived 0x14021a5a0, GetReceived 0x14021a5b0 (vector assignment), Request 0x14021a6d0. 0x14021a420/0x14021a900 are the vectors' STL tidy helpers and 0x14021a4a0 is the Singleton-base adjustor thunk; they are not listed. Packet in Game/Battle/CPacketHit."
+scope_functions = ["0x14021a380", "0x14021a4b0", "0x14021a4f0", "0x14021a5a0", "0x14021a5b0", "0x14021a5e0", "0x14021a5f0", "0x14021a6a0", "0x14021a6d0", "0x14021a7c0"]
+class_recovery = "partial"
+recovery_notes = "9/10 exact (898/1133 bytes). Request (0xeb) matches in size and body but retail sets up an rbp frame and keeps the queued entry 16-byte aligned; local, temporary, emplace and lock-order variants did not reproduce it. The 0x44-byte hit body is still opaque."
+behavior = "Hit broadcast: Request queues a hit for a session slot under the event monitor; each frame vf04 stamps all queued hits with the own session and one new sequence number and sends them as CPacketHit; received hits are kept until GetReceived copies them out and ClearReceived drops them."
+elapsed_hours = 0.6
+iterations = 14
+discoveries = ["MSVC /GS treats any address-taken local struct over 8 bytes without pointers as a GS buffer (adds the security cookie) unless the type has a user-provided constructor; a memset constructor like the other Ne* payloads removes the cookie from vf04, matching retail.", "Range-for over a copy (`for (Entry entry : queue)`) reproduces retail's per-iteration 0x54-byte copy."]
 
 [[unit]]
 module = "DBXV2"
