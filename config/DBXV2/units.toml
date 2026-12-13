@@ -166,6 +166,14 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/CPacketMobStateFinish"
+complete = true
+inline_level = 2  # #806: packet lifetime boundary
+functions = [
+  "0x14021d040", "0x14021d070", "0x14021d080", "0x14021d0d0",
+]
+
+[[unit]]
 name = "Game/Battle/CPacketQEvent"
 complete = true
 inline_level = 2  # #806: packet lifetime boundary
