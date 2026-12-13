@@ -122,6 +122,12 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/CPacketSystemChat"
+complete = true
+inline_level = 2  # #806: packet lifetime boundary, as CPacketMasterChange
+functions = ["0x14020c410", "0x14020c440", "0x14020c450", "0x14020c4a0"]
+
+[[unit]]
 name = "Game/Battle/EventFriendShipResource"
 complete = true
 functions = ["0x14018b6d0", "0x14018b700"]
@@ -740,6 +746,14 @@ functions = [
 name = "Game/Common/Message/TextDrawCache"
 complete = true
 functions = ["0x1402ca5a0", "0x1402ca880"]
+
+[[unit]]
+name = "Game/Battle/NeSystemChat"
+complete = true
+functions = [
+  "0x14020bf90", "0x14020c0a0", "0x14020c0e0", "0x14020c160",
+  "0x14020c170", "0x14020c1d0", "0x14020c270", "0x14020c300",
+]
 
 [[unit]]
 name = "Game/Battle/PhotoModeSwitcher"
