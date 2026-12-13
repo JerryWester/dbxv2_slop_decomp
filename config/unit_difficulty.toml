@@ -6004,6 +6004,22 @@ discoveries = ["Claim #436 matched 2/2 functions (525/525 bytes) on attempt 1 wi
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/DemoBegining"
+band = 3
+reason = "Claim #1035: class expansion of the generated ??_GDemoBegining group (RTTI .?AVDemoBegining, IDemo-derived 5-step battle intro). 14/15 exact with MSVC v141; InitPositions is equivalent source."
+scope_reviewed = true
+layout_known = true
+scope_notes = "DemoBegining : IDemo (vtable dat_140f81c10, 20 slots; 0x38 bytes: +0x28 started flag, +0x2c start delay, +0x30 part-reset flag, +0x34 camera flag). Steps Wait/Main/Ready/Go/End (step table dat_140f81af0). Slots 5+3k/6+3k/7+3k are Enter/Execute/Leave per step; LeaveGo folds into LeaveReady 0x14017c660 and Start 0x14017c600 is shared with DemoLoading. EnterMain 0x14017c820 tail-calls InitPositions 0x14017cb30; ExecuteMain calls UpdateMain 0x14017ce70. Missing slot symbols (c600, c610, c660, c680, c820, c890) were added and the four frag_ entries inside EnterGo/EnterReady removed."
+scope_functions = ["0x14017c540", "0x14017c590", "0x14017c600", "0x14017c610", "0x14017c660", "0x14017c680", "0x14017c6c0", "0x14017c7c0", "0x14017c820", "0x14017c830", "0x14017c890", "0x14017c8e0", "0x14017cab0", "0x14017cb30", "0x14017ce70"]
+class_recovery = "reviewed"
+recovery_notes = "14/15 exact (2142/2963 bytes). InitPositions (0x335 target) is equivalent source: MSVC fully unrolls our 14-slot team-order loop while retail keeps it as a loop; signedness, clamp and init variants did not change that. Battle system, settings, camera and chara are per-TU views (Db*)."
+behavior = "Battle intro. Main places every character at its stage marker (VS_INIT_POS_A_n / VS_INIT_POS_B_n, or LOCAL_VS_INIT_POS_1P/2P in local modes; a 20-unit row otherwise), starts the intro motion 0xd2 after 0.5 s and sets a special camera for the XAB/XAN/XAM characters; Ready and Go show the HUD prompts (online guests get a variant); End releases the characters, marks the demo finished and starts the battle BGM/scene."
+elapsed_hours = 0.7
+iterations = 9
+discoveries = ["Settings +0x10 is a struct whose +4 is the online mode: retail computes &settings->m_select10 first and reads the mode through it.", "`if (m_delay2c <= m_time20)` gives retail's `comiss time, delay; jb`; `m_time20 >= m_delay2c` swaps the operands."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/DemoResult"
 band = 4
 reason = "Claim #1034: class expansion of the battle result demo (RTTI .?AVDemoResult, IDemo-derived, 11-step state machine). 23/28 exact with MSVC v141; the other 5 are equivalent source."
