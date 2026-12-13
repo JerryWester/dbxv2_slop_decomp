@@ -5202,6 +5202,22 @@ discoveries = []
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/Attach/AttachPowerUp"
+band = 1
+reason = "Claim #1063: quest attachment AttachPowerUp (RTTI, vtable dat_14110c0b8, base AttachRoll #1061). 5/5 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Constructor, deleting destructor, slot 1 (setup from the quest parameter), slot 2 (per-frame update) and slot 4 (powered-up check). Slot 3 (reset the timer) is ICF-folded with CProcBase::ResetCount."
+scope_functions = ["0x1407cf050", "0x1407cf080", "0x1407cf0d0", "0x1407cf0f0", "0x1407cf100"]
+class_recovery = "reviewed"
+recovery_notes = "5/5 exact (286 of 286 bytes). Members: the configured seconds (+0x08) and a frame timer (+0x0c). The character is a GUESS view (AttachChara) with the three virtual slots and the +0x2f8 flags used here."
+behavior = "While the character's power-up flag (0x2) is set, the timer counts frames; after the quest's configured seconds (x60) it resets, sets the powered-up flag (0x20000), switches the character state, plays effect 0xb and clears the sub state. vf04 reports the powered-up flag."
+elapsed_hours = 0.2
+iterations = 2
+discoveries = ["Slot 2 takes the character and a float frame delta (delta arrives in xmm2), which fixes the AttachRoll slot signature."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/Attach/AttachRoll"
 band = 1
 reason = "Claim #1061: base class of the quest Attach family (RTTI AttachRoll, vtable dat_14110c1b8). 3/3 exact with MSVC v141."
