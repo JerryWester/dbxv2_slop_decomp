@@ -554,6 +554,11 @@ complete = false
 functions = ["0x1407c6480", "0x1407c64d0", "0x1407c6510", "0x1407c6520", "0x1407c66a0", "0x1407c68c0", "0x1407c6930"]
 
 [[unit]]
+name = "Game/Quest/RaidWBossSpec"
+complete = false
+functions = ["0x1407c7440", "0x1407c74a0", "0x1407c74f0", "0x1407c7770", "0x1407c7990", "0x1407c7a00"]
+
+[[unit]]
 name = "Game/SystemProgressData"
 complete = true
 functions = [

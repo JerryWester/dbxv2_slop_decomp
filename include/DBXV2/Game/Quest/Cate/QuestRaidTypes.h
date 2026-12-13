@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "Game/Quest/RaidBossSpec.h"
+#include "Game/Quest/RaidWBossSpec.h"
 
 void xv2p_DprintfPatched2(const char* format, ...);
 
@@ -92,20 +93,6 @@ struct RaidSpawnParams {
 };
 const RaidSpawnParams* GetDefaultSpawnParams();  // sub_1400e1120
 
-// RTTI RaidWBossSpec (vtable dat_14110b228; constructor sub_1407c7440). The
-// spec of the "W" raid boss: the casts fighting it and the damage that fills
-// their share. GUESS: names past the RTTI.
-struct RaidWBossSpec {
-    void ApplyToBoss(RaidQuestCast* cast);  // sub_1407c74f0
-    void ApplyToMob(RaidQuestCast* cast);   // sub_1407c7770
-
-    unsigned char m_unknown00[0x28];
-    float m_damageLimit28;
-    float m_level2c;
-    unsigned char m_unknown30[0x40 - 0x30];
-    std::vector<RaidQuestCast*> m_casts40;
-};
-
 struct RaidQuestMap {
     unsigned int GetObjectCount();          // sub_1407e3080
     RaidQuestCast* GetObject(unsigned int index);  // sub_1407e3000
@@ -128,7 +115,8 @@ struct RaidQuestSession {
 };
 
 struct RaidQuestSystem {
-    RaidTables* GetRaidTables();  // sub_14080e5b0
+    RaidTables* GetRaidTables();   // sub_14080e5b0
+    RaidTables* GetRaidWTables();  // sub_14080e5e0
 
     unsigned char m_unknown000[0x930];
     RaidQuestSession* m_session930;

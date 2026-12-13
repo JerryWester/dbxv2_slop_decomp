@@ -3690,6 +3690,22 @@ discoveries = ["Equivalent source for ApplyToBoss at 94%: retail loads the boss 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/RaidWBossSpec"
+band = 4
+reason = "Claim #1090: class RaidWBossSpec (RTTI, vtable dat_14110b228). 5/6 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Constructor, deleting destructor, ApplyToBoss, ApplyToMob, Setup and SelectStage; chained fragments folded into ApplyToBoss (0x27b), ApplyToMob (0x215) and SelectStage (0x3b0). The vector members use the shared out-of-line _Tidy (sub_14003e8b0) and _Emplace_reallocate (sub_1400638b0)."
+scope_functions = ["0x1407c7440", "0x1407c74a0", "0x1407c74f0", "0x1407c7770", "0x1407c7990", "0x1407c7a00"]
+class_recovery = "partial"
+recovery_notes = "5/6 exact (1753 of 2388 bytes). Same layout as RaidBossSpec with a std::vector of boss casts at +0x40 and the stage record at +0x58."
+behavior = "RaidBossSpec for QuestRaidWCategory: the same stage selection over its own raid tables (sub_14080e5e0); ApplyToBoss records each boss cast once (std::count, then push_back) and sets it up, so several casts share one boss."
+elapsed_hours = 0.2
+iterations = 2
+discoveries = ["Equivalent source for ApplyToBoss at 99.4%: on the push_back fast path retail keeps the cast in its register, where ours reloads it from the parameter's home slot on both paths (emplace_back makes no difference).", "The constructor assigns the fields in its body after the vector's member initialisation, which gives retail's store order and the reload in clear().", "Using a local copy of the cast after push_back stops the per-use reloads of the address-taken parameter."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/SystemProgressData"
 band = 2
 reason = "Issue #327: prospective exploration candidate DBXV2/Game/SystemProgressData (originally only the 49-byte deleting destructor was grouped). Full TU boundary review recovered all 11 contiguous methods (0x14084fc10..0x14084fd00, 181 bytes); all 11/11 match 100% exact with MSVC v141 on attempt 2."
