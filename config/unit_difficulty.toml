@@ -928,6 +928,22 @@ discoveries = []
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/CPacketAIParentConfirm"
+band = 1
+reason = "Claim #1044: packet TU of NeAIParentConfirm (CPacketAIParentConfirmCheckNtc, CPacketAIParentConfirmCheckReq, CPacketAIParentConfirmReplyNtc, CPacketAIParentConfirmReplyReq). 14/14 exact with MSVC v141 and the packet-only inline_level 2 (#806)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Each NetPacketBase packet (RTTI-named) has its fixed-size payload constructor and out-of-line destructor (called by the event's sends), deleting destructor and Create; packets with no send path have only the last two. The payload layouts belong to NeAIParentConfirm."
+scope_functions = ["0x140203450", "0x140203480", "0x140203490", "0x1402034e0", "0x140203570", "0x1402035a0", "0x1402035b0", "0x140203600", "0x140203690", "0x1402036e0", "0x140203770", "0x1402037a0", "0x1402037b0", "0x140203800"]
+class_recovery = "reviewed"
+recovery_notes = "14/14 exact (966 bytes). The packets own nothing."
+behavior = "Wraps the AI parent confirm check and reply notifications/requests for sending, and builds the received packets."
+elapsed_hours = 0.1
+iterations = 1
+discoveries = []
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/CPacketAreaLock"
 band = 2
 reason = "#918: split the actual packet class from NeAreaLock; packet-only /Ob2 preserves external event lifetime calls and verifies 4/4 functions (255 bytes). All four packet functions were already exact; the event vf04 adds 336 newly matched bytes."
