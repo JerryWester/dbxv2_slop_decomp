@@ -122,7 +122,11 @@ struct EmShaderDriverInfo {
 };
 
 struct EmShaderParamInfo {
-    char name[0x30];     // 0x00
+    char name[0x20];     // 0x00
+    int min;             // 0x20
+    int max;             // 0x24
+    int def;             // 0x28  default, times scale
+    float scale;         // 0x2c
     unsigned int unk30;  // 0x30
 };
 

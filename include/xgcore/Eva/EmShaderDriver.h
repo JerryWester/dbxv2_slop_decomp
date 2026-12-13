@@ -53,6 +53,7 @@ public:
 private:
     friend class EmDraw;
     friend class IEmShaderDriverParam;
+    friend class EmShaderDriverChain;
     static EmShaderDriverMemoryPool* m_pInstance;
 };
 
