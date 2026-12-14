@@ -59,6 +59,7 @@ struct LobbyCharaTable {
     void Register(int id);                             // sub_140279f00
     LobbyCharaEntry* Find(int id);                     // sub_14027a330
     void Set(const LobbyCharaEntry* entry, int arg);   // sub_14027a660
+    void Get(LobbyCharaEntry* entry, int id);          // sub_14027a150
 };
 
 static_assert(sizeof(LobbyCharaEntry) == 0xe0, "table stride");

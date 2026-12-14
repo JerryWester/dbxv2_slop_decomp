@@ -3,6 +3,9 @@
 
 namespace XG {
 namespace Game {
+namespace Lobby {
+struct LobbyCharaEntry;
+}  // namespace Lobby
 namespace Quest {
 namespace Cast {
 
@@ -23,7 +26,7 @@ public:
     void vf54(int which, int extra) override;           // 0x1407d03e0
     void vf113(int value) override { m_value470 = value; }
     int vf114() override { return m_value470; }
-    virtual void vf151(CastSetup* setup) {}
+    virtual void vf151(Lobby::LobbyCharaEntry* entry) {}
 
     int m_value470;
 };

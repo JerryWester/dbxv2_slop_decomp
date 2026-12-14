@@ -6047,6 +6047,21 @@ discoveries = ["EventCast::vf53 and vf54 are out-of-line empty functions: the fi
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/Cast/EventCastFigureMaster"
+band = 2
+reason = "Claim #1163: EventCastFigureMaster, derived from EventCastFigure. 3/3 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI vtable 0x14110cd38: overrides only the deleting destructor and slot 151 of EventCastFigure. The ctor (state 4) and its deleting destructor call the figure's ctor and out-of-line destructor; vf151 with its jump table runs to 0x1407d06d0, where EventCastMob begins."
+scope_functions = ["0x1407d0460", "0x1407d0490", "0x1407d04e0"]
+class_recovery = "reviewed"
+recovery_notes = "3/3 exact (553 bytes). No new fields; the vf151 contract (fills a Lobby::LobbyCharaEntry) is recovered. The figure kind (sub_1408150d0) and figure costume (sub_1408145c0) lookups are unnamed."
+behavior = "The figure that leads its group in a quest. When the lobby entry of its figure is built it copies chara and costume from its mob spec (or the registered quest character), looks up the figure kind and, for figure kinds that carry a fixed ultimate or evasive skill, writes that skill id into the entry."
+iterations = 3
+discoveries = ["The explicit empty destructor is needed: with an implicit one v141 skips the vtable store before calling the base destructor.", "Slot 151 takes a Lobby::LobbyCharaEntry, not a cast setup: it writes shorts at +0x9e and +0xa4 of the 0xe0-byte entry."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/Cate/QuestBaseAreaCategory"
 band = 1
 reason = "Claim #1069: quest category QuestBaseAreaCategory (RTTI, vtable dat_14110a6e0, base QuestCateInterface dat_14110a648). 2/2 exact with MSVC v141."

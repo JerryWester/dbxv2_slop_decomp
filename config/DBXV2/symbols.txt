@@ -36616,9 +36616,9 @@
 0x1407d0370 0x41 ?vf30@EventCast@Cast@Quest@Game@XG@@UEAAXHM@Z kind=func
 0x1407d03c0 0x14 ?vf14@EventCast@Cast@Quest@Game@XG@@UEAAHH@Z kind=func
 0x1407d03e0 0x77 ?vf54@EventCastFigure@Cast@Quest@Game@XG@@UEAAXHH@Z kind=func
-0x1407d0460 0x2b XG::Game::Quest::Cast::EventCastFigureMaster::EventCastFigureMaster_ctor_or_dtor_1 kind=func  # guess
+0x1407d0460 0x2b ??0EventCastFigureMaster@Cast@Quest@Game@XG@@QEAA@XZ kind=func
 0x1407d0490 0x46 ??_GEventCastFigureMaster@Cast@Quest@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1407d04e0 0x1e0 XG::Game::Quest::Cast::EventCastFigureMaster::vf151 kind=func  # guess
+0x1407d04e0 0x1e0 ?vf151@EventCastFigureMaster@Cast@Quest@Game@XG@@UEAAXPEAULobbyCharaEntry@Lobby@45@@Z kind=func
 0x1407d06d0 0x1ad XG::Game::Quest::Cast::EventCastMob::EventCastMob_ctor_or_dtor_1 kind=func  # guess
 0x1407d0880 0x7d sub_1407d0880 kind=func
 0x1407d0900 0xa5 XG::Game::Quest::Cast::EventCastMob::EventCastMob_ctor_or_dtor_2 kind=func  # guess
