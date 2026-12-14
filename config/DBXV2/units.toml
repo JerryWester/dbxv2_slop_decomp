@@ -2433,6 +2433,11 @@ complete = false
 functions = ["0x1405e1c60", "0x1405e2120", "0x1405e2160", "0x1405e2460", "0x1405e4f40"]
 
 [[unit]]
+name = "Game/Menu/SelectStage"
+complete = true
+functions = ["0x1405e9800", "0x1405e9a60", "0x1405e9b50", "0x1405e9ba0", "0x1405e9c90", "0x1405e9cb0", "0x1405ea050", "0x1405ea180"]
+
+[[unit]]
 name = "Game/Menu/Kokuzouko"
 complete = true
 functions = ["0x14054a930", "0x14054aca0", "0x14054b0c0", "0x14054b900", "0x14054b950", "0x14054b9f0", "0x14054be80", "0x14054bf10", "0x14054c320"]

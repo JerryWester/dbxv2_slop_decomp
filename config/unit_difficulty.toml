@@ -9546,6 +9546,22 @@ discoveries = ["Claim #490 (4 compiles): 1/2 exact (??_GSelectCharacter 60/60B);
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/SelectStage"
+band = 4
+reason = "Issue #1124: manual exploration scope (the symbols were guessed vfNN names, so rank_units.py did not group them). Chosen because SelectStage uses Menu::CmnBg, which landed with #986. Largest function 0x479 bytes (UpdateStages, three nested loops) sets band 4."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Reviewed all eight functions between SelectOnline (0x1405e96e0) and ServerSelectUI (0x1405ea600): constructor 0x1405e9800 (stores vtable 0x1410cd550), deleting destructor 0x1405e9a60 with ~SelectStage inlined, vf14 0x1405e9b50, vf17 0x1405e9ba0, SetFlag 0x1405e9c90, vf09 0x1405e9cb0, vf02 draw job 0x1405ea050 and UpdateStages 0x1405ea180 (called only from vf09). Base OggyBaseSe(2, 0x10d) to +0x1f0. Members: mode +0x1f0, flags +0x1f4, selected stage +0x1f8, counter +0x1fc, +0x200, std::wstring names[39] +0x208, std::wstring textures[39] +0x6e8 (eh vector iterators with the out-of-line wstring ctor 0x1401bf220 and dtor sub_140049330), FesReceptionState +0xbc8, ButtonGuide* +0xc68, load-background flag +0xc70, MenuOption settings +0xc78, option enabled/allowed +0xc80/+0xc84, MenuOption* +0xc88, guide page +0xc90, title value +0xc94; size 0xc98."
+scope_functions = ["0x1405e9800", "0x1405e9a60", "0x1405e9b50", "0x1405e9ba0", "0x1405e9c90", "0x1405e9cb0", "0x1405ea050", "0x1405ea180"]
+class_recovery = "partial"
+recovery_notes = "Claim #1124: 8/8 listed functions exact (4091 bytes). The 98 relocations the tool resolves are verified. The other 47 point at placeholder declarations (sub_ helpers, the menu service view of dat_1415681d0, the stage tables); all 47 were paired one-to-one with the retail targets. The vf17 tail call goes to 0x14084f330, which symbols.txt covers only as sub_14084f2d0+0x60. Not recovered: the menu service, the save and quest objects and the FesReceptionState helpers; they are free-function or opaque views. Names of the methods and members are guesses."
+behavior = "Stage select menu. The constructor loads two Iggy files, creates the button guide, optionally loads the shared CmnBg background and turns off its second layer, then requests the thumbnail textures. vf09 waits for the background, the UI files, the textures and the guide. Then it sets the title (0x47/0x48/0x49 by flags), starts the background and fills the stage list (UpdateStages). After that it updates the UI and guide each frame, opens the in-menu MenuOption (9, 3) on the option input, closes it when finished and marks the menu ended. UpdateStages writes, for each of 39 stage ids, the name, an unlock flag, a save-data value and an optional texture name to the UI slots. The unlock flag comes from a 9-entry unlock table or else from a scan of the quest tables. It ends with nine unlock checks. vf14 stores the selected stage id. vf17 handles the commands: set +0x200, write the stage to save data, play a sound, allow the option menu. vf02 draws the menu, its guide and the option menu at subscene 43."
+elapsed_hours = 0.2
+iterations = 7
+discoveries = ["Claim #1124 (about 0.2 h claim-to-verification, 7 compile/compare iterations): 5/8 exact on the first compile. Constructor: `no_option == 0 ? 0x2e : 0x30` gives retail's cmove; both `no_option ? 0x2e : 0x30` and `no_option ? 0x30 : 0x2e` give cmovne. vf17: loading the stage id into a local before calling sub_140020b50 gives retail's order. UpdateStages: the unlock-table search needs a `listed` flag set inside the loop, so that the found block comes after the quest scan. It walks the table with a pointer and a separately declared unsigned counter. The quest-slot loop uses `slots > slot`. The save value goes through a local before sub_1402c82a0. `extern template basic_string<wchar_t>::basic_string() noexcept` keeps the default constructor out of line for the eh vector constructor iterator. The destructor defined in the class is inlined into ??_G, as in retail."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/Kokuzouko"
 band = 4
 reason = "Issue #492: DBXV2 prospective exploration rank 1165 (band 4, effort 20.79, low confidence). Both listed destructor functions match 100% exact (2/2, 1110/1110 bytes, 42/42 relocations verified) on attempt 1."
