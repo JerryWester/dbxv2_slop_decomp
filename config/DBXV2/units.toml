@@ -607,6 +607,10 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Quest/QuestPlayerInfomation"
+functions = ["0x1407e8220", "0x1407e8250", "0x1407e82c0", "0x1407e85a0"]
+
+[[unit]]
 name = "Game/Quest/QuestVoice"
 complete = false
 functions = [

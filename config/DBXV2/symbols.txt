@@ -37272,10 +37272,10 @@
 0x1407e8180 0x8 ?SetSubSkill4@EventMobSpec@Quest@Game@XG@@QEAAXF@Z kind=leaf
 0x1407e8190 0x8 ?SetSubSkill5@EventMobSpec@Quest@Game@XG@@QEAAXF@Z kind=leaf
 0x1407e81a0 0x7a ?ReplaceSkill@EventMobSpec@Quest@Game@XG@@QEAAHHH@Z kind=func
-0x1407e8220 0x2c XG::Game::Quest::QuestPlayerInfomation::QuestPlayerInfomation_ctor_or_dtor_1 kind=func  # guess
+0x1407e8220 0x2c ??0QuestPlayerInfomation@Quest@Game@XG@@QEAA@XZ kind=func
 0x1407e8250 0x69 ??_GQuestPlayerInfomation@Quest@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1407e82c0 0x2d1 sub_1407e82c0 kind=func
-0x1407e85a0 0x1e9 sub_1407e85a0 kind=func
+0x1407e82c0 0x2d1 ?Store@QuestPlayerInfomation@Quest@Game@XG@@QEAAXPEAUQuestPlayerParty@234@H@Z kind=func
+0x1407e85a0 0x1e9 ?Restore@QuestPlayerInfomation@Quest@Game@XG@@QEAAHPEAUQuestPlayerSetup@234@HH@Z kind=func
 0x1407e8790 0x90 XG::Game::Quest::EventDemo::EventDemo_ctor_or_dtor_1 kind=func  # guess
 0x1407e8820 0x94 ??_GEventDemo@Quest@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1407e88c0 0x18 sub_1407e88c0 kind=func

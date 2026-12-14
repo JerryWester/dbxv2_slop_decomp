@@ -3824,6 +3824,22 @@ discoveries = ["Loops over the five slots match only as signed int i < sizeof(a)
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/QuestPlayerInfomation"
+band = 3
+reason = "Claim #1113: Quest player info: constructor, deleting destructor, Store (parks the player's character entry under id + 100 and snapshots the setup) and Restore. 2/4 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI QuestPlayerInfomation, vtable 0x14110fce0 (slot 0 only), 0x200 bytes (operator new size in sub_1407e3d70): index at +8, 0x1f0-byte QuestPlayerSetup at +0xc (Init sub_140092430). Store takes the party block (setups at +0x64, stride 0x1f0); the 0xe0-byte character entry is the Lobby/CMain.cpp LobbyCharaEntry type."
+scope_functions = ["0x1407e8220", "0x1407e8250", "0x1407e82c0", "0x1407e85a0"]
+class_recovery = "partial"
+recovery_notes = "2/4 exact (149 of 1359 bytes). Layout and all four functions' behavior recovered; QuestPlayerSetup, QuestPlayerParty and the character table are partial views."
+behavior = "Before a quest, each player's character entry in the global character table is copied to id + 100 and their quest setup is filled from it (avatar parts, colors and stats); Restore copies the setup back and moves the parked entry to the requested slot."
+elapsed_hours = 0.5
+iterations = 12
+discoveries = ["2/4 exact. Store and Restore match instruction for instruction except that the original has a nop after the final std::string destructor call (an extra EH state transition) and Restore saves rbx in its home slot instead of pushing it; a user destructor, noexcept(false) and declaration-order variants did not change the EH states.", "The cmovs in Store needs 'chara >= 0 ? chara : fallback'; the '< 0' form inverts to cmovns."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/QuestVoice"
 band = 3
 reason = "Claim #1094: QuestVoice (vtable 0x141113e38, deleting destructor only) and its nine unnamed methods, the next Quest-system unit per Jerry's priority. 10/11 exact with MSVC v141."
