@@ -6,6 +6,8 @@ Run after ninja, using the required compilers. Live claims are read by default;
 metrics only, never object bytes or disassembly. Scores are heuristics, not hours.
 The default ready queue favors scoped work; --queue exploration exposes new
 class groups and extensions. --report separates matching from class recovery.
+Ready units with a deferred_reason but no blockers are flagged: their notes may
+already say they need missing evidence (record blockers) or a new hypothesis.
 """
 import argparse
 from datetime import datetime, timezone
@@ -385,6 +387,10 @@ def analyze_modules(modules, claims, overrides=None, kind="all", include_claimed
                 reasons.append("required type layout not explicitly reviewed")
             if len(code) < len(pending):
                 reasons.append("control flow unavailable for some functions; size-based estimate")
+            deferred_without_blockers = queue == "ready" and bool(annotation.get("deferred_reason"))
+            if deferred_without_blockers:
+                reasons.insert(0, "deferred without blockers: read deferred_reason; record blockers if it needs "
+                                  "missing evidence, or claim only with a new hypothesis")
             if annotation:
                 band = annotation["band"]
                 reasons.append("manual override: " + annotation["reason"])
@@ -396,6 +402,7 @@ def analyze_modules(modules, claims, overrides=None, kind="all", include_claimed
                              band=band, difficulty=BANDS[band], implementation_effort=implementation,
                              setup_effort=setup, dependency_effort=dependency, effort=round(implementation + setup + dependency, 2),
                              confidence=confidence, scope_reviewed=reviewed, layout_known=known_layout,
+                             deferred_without_blockers=deferred_without_blockers,
                              generated_only=generated_only, matched=len(matched) if category == "existing" and verified else None,
                              total_functions=len(vas), pending_functions=len(pending), pending_bytes=sum(sizes),
                              largest_function=max(sizes), availability="claimed" if locks else "unverified" if claims is None else "available",
@@ -412,7 +419,8 @@ def analyze_modules(modules, claims, overrides=None, kind="all", include_claimed
     for index, row in enumerate(rows, 1):
         counts[row["queue"]] += 1
         row.update(rank=index, queue_rank=counts[row["queue"]])
-    summary = dict(queues=counts, units_fully_matching=sum(r["matching"] == "verified" for r in reports),
+    summary = dict(queues=counts, ready_deferred_without_blockers=sum(r["deferred_without_blockers"] for r in rows),
+                   units_fully_matching=sum(r["matching"] == "verified" for r in reports),
                    units_declared_complete=sum(r["manifest_complete"] for r in reports),
                    units_with_reviewed_class_api=sum(r["class_recovery"] == "reviewed" for r in reports),
                    listed_functions_matched=len(unique_matches), matched_bytes=sum(unique_matches.values()))
@@ -467,6 +475,9 @@ def main():
     else:
         print(f"Claims: {origin}")
         print("Queues: " + ", ".join(f"{q}={n}" for q, n in analysis["summary"]["queues"].items()))
+        if analysis["summary"]["ready_deferred_without_blockers"]:
+            print(f"Flagged: {analysis['summary']['ready_deferred_without_blockers']} ready units have a deferred_reason "
+                  "but no blockers; see 'deferred without blockers' below.")
         print("Order within each queue: difficulty, confidence, total effort (implementation + setup + dependencies; not hours).")
         for row in visible:
             print(f"{row['queue_rank']:3}. [{row['band']}] {row['module']}/{row['name']} ({row['kind']}; {row['queue']})")

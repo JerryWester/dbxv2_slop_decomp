@@ -366,6 +366,21 @@ functions = ["0x2100"]
             with self.assertRaises(ValueError):
                 ranking.read_overrides(path)
 
+    def test_ready_units_with_deferred_reason_but_no_blockers_are_flagged(self):
+        overrides = {("fixture", "Simple"): dict(band=2, reason="partial", deferred_reason="needs evidence")}
+        analysis = ranking.analyze_modules(["fixture"], [], overrides)
+        row = next(r for r in analysis["candidates"] if r["kind"] == "existing" and r["name"] == "Simple")
+        self.assertEqual(row["queue"], "ready")
+        self.assertTrue(row["deferred_without_blockers"])
+        self.assertTrue(row["reasons"][0].startswith("deferred without blockers"))
+        self.assertEqual(analysis["summary"]["ready_deferred_without_blockers"], 1)
+        overrides[("fixture", "Simple")]["blockers"] = ["evidence"]
+        analysis = ranking.analyze_modules(["fixture"], [], overrides)
+        row = next(r for r in analysis["candidates"] if r["kind"] == "existing" and r["name"] == "Simple")
+        self.assertEqual(row["queue"], "blocked")
+        self.assertFalse(row["deferred_without_blockers"])
+        self.assertEqual(analysis["summary"]["ready_deferred_without_blockers"], 0)
+
     def test_report_is_local_and_never_uses_claim_availability_as_completion(self):
         argv = ["rank_units.py", "--report", "--json", "--limit", "0", "--overrides", str(self.root / "none.toml")]
         with patch.object(sys, "argv", argv), patch.object(ranking, "read_claims", side_effect=AssertionError("network")), redirect_stdout(StringIO()) as out:
