@@ -58,7 +58,7 @@ TtlLoadVsCore::~TtlLoadVsCore() {
         }
     }
 
-    for (unsigned int i = 0; i < 18; ++i) {
+    for (int i = 0; i < sizeof(m_textures) / sizeof(m_textures[0]); ++i) {
         if (m_textures[i] != nullptr) {
             m_textures[i]->Uninstantiate();
         }
