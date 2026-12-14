@@ -686,6 +686,10 @@ name = "Game/Quest/QuestPlayerInfomation"
 functions = ["0x1407e8220", "0x1407e8250", "0x1407e82c0", "0x1407e85a0"]
 
 [[unit]]
+name = "Game/Quest/QuestShenronObject"
+functions = ["0x1407c2c10", "0x1407c2c90", "0x1407c2d90", "0x1407c2de0", "0x1407c2ea0", "0x1407c2eb0"]
+
+[[unit]]
 name = "Game/Quest/QuestVoice"
 complete = false
 functions = [

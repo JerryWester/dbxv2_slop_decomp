@@ -272,6 +272,14 @@ QuestNpcObject::QuestNpcObject()
     SetKind(1);
 }
 
+inline void QuestNpcObject::Release() {
+    QuestObject::Release();
+    if (m_modelc8) {
+        delete m_modelc8;
+        m_modelc8 = nullptr;
+    }
+}
+
 inline QuestNpcObject::~QuestNpcObject() {
     Release();
 }

@@ -4145,6 +4145,22 @@ discoveries = ["2/4 exact. Store and Restore match instruction for instruction e
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/QuestShenronObject"
+band = 2
+reason = "Claim #1154: Shenron quest NPC, 6 functions. 3/6 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI vtable 0x14110a130 overrides slots 0-3 of QuestNpcObject (deleting dtor, Create forwarding stub, Release, vf03) plus the ctor; the inline Battle::ShenronVfxOwner (vtable 0x14110a1d0) deleting dtor is emitted here, its other overrides fold with functions at 0x14024b590-0x14024b8e0 and stay unrecovered."
+scope_functions = ["0x1407c2c10", "0x1407c2c90", "0x1407c2d90", "0x1407c2de0", "0x1407c2ea0", "0x1407c2eb0"]
+class_recovery = "partial"
+recovery_notes = "3/6 exact (192 of 798 bytes). Layout (vfx owner pointer at +0xe0, size 0xf0) and the override set recovered; the vfx system, quest mode (+0xa00 of the quest system) and the Shenron are local views."
+behavior = "The Shenron quest NPC: creates a vfx owner bound to its chara so the Shenron effects follow the model, and while the quest runs in Shenron mode (kind 6) hands itself to the summoned Shenron, releasing it again on teardown."
+elapsed_hours = 0.5
+iterations = 10
+discoveries = ["3/6 exact. Release, its inlined copy in the deleting destructor and vf03 differ only in the Shenron-mode test: the original materializes 'kind == 6' as an int (sete + test) before branching, while every inline form tried (ternary, early return, &&, bool/== true, nested helper, switch) is folded into a direct jne by v141.", "QuestNpcObject::Release moved out of the class body (still inline in its TU): the derived classes call it out of line."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/QuestVoice"
 band = 3
 reason = "Claim #1094: QuestVoice (vtable 0x141113e38, deleting destructor only) and its nine unnamed methods, the next Quest-system unit per Jerry's priority. 10/11 exact with MSVC v141."

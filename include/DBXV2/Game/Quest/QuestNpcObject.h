@@ -20,14 +20,9 @@ public:
     QuestNpcObject();                               // 0x1407c18c0
     ~QuestNpcObject() override;                     // 0x1407c19a0; deleting 0x1407c1a10
     void Create() override;                         // [1] 0x1407c1c90
-    // [2] 0x1407c1be0; inlined into the destructors.
-    void Release() override {
-        QuestObject::Release();
-        if (m_modelc8) {
-            delete m_modelc8;
-            m_modelc8 = nullptr;
-        }
-    }
+    // [2] 0x1407c1be0; inlined into the destructor, called out of line by
+    // the derived classes.
+    void Release() override;
     void vf03() override;                           // [3] 0x1407c2950: rebuild the chara
     void Update(float elapsed) override;            // [4] 0x1407c2a70
     void Draw(Eva::EmDrawContext* ctx) override;    // [5] 0x1407c1a90
