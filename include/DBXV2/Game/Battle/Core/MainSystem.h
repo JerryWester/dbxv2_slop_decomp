@@ -131,7 +131,9 @@ public:
     MainSystemHeapBuf m_buf4a38;       // +0x4a38
     unsigned char m_pad4a40[0x08];     // +0x4a40
     MainSystemHeapBuf m_buf4a48;       // +0x4a48
-    unsigned char m_pad4a50[0xf0];     // +0x4a50..+0x4b3f
+    unsigned char m_pad4a50[0x20];     // +0x4a50..+0x4a6f
+    void* m_db4a70;                   // borrowed, unidentified DB action service
+    unsigned char m_pad4a78[0xc8];    // +0x4a78..+0x4b3f
     MainSystemSub4B40 m_sub4b40;       // +0x4b40
     unsigned char m_pad4b48[0x138];    // +0x4b48..+0x4c7f
     MainSystemSub4C80 m_sub4c80;       // +0x4c80

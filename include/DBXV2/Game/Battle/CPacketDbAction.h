@@ -8,22 +8,36 @@ namespace Battle {
 // Payloads of the DB (dragon ball) action and state sync, 0x1c bytes each.
 // GUESS: names; the fields are the ones vf01 validates.
 struct DbActionNtcData {
+    DbActionNtcData() {
+        m_head.m_type00 = 0x3d;
+        m_head.m_unknown01 = 0;
+        m_head.m_session02 = -1;
+        m_head.m_unknown03 = 0;
+        m_head.m_sequence04 = 0;
+    }
     NetPacketHead m_head;
     unsigned short m_player08;  // < 14
     unsigned char m_action0a;   // < 7
     unsigned char m_kind0b;     // < 5
     float m_position0c[3];
-    unsigned char m_unknown18[4];
+    int m_extra18;  // observed dword passed through the action service
 };
 static_assert(sizeof(DbActionNtcData) == 0x1c, "observed payload size");
 
 struct DbActionReqData {
+    DbActionReqData() {
+        m_head.m_type00 = 0x3c;
+        m_head.m_unknown01 = 0;
+        m_head.m_session02 = -1;
+        m_head.m_unknown03 = 0;
+        m_head.m_sequence04 = 0;
+    }
     NetPacketHead m_head;
     unsigned short m_player08;
     unsigned char m_action0a;   // < 7
     unsigned char m_kind0b;     // < 5
     float m_position0c[3];
-    unsigned char m_unknown18[4];
+    int m_extra18;  // observed dword passed through the action service
 };
 static_assert(sizeof(DbActionReqData) == 0x1c, "observed payload size");
 
