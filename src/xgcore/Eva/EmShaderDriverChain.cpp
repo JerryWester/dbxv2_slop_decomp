@@ -9,8 +9,6 @@ namespace Eva {
 
 enum EmResult : int {};
 
-void EmMatrixInverse(EmMatrix* out, const EmMatrix* in);  // sub_180041aa0, unexported
-
 // Driver tables (names and register counts).
 extern const EmShaderParamInfo g_shader_param_info[0x66];          // dat_180111350
 extern const EmShaderDriverInfo g_shader_driver_matrix_info[10];   // dat_180112b40
@@ -206,7 +204,7 @@ void EmShaderDriverMatrixWVP_Prev::Apply(EmDrawContext* context) {
 
 void EmShaderDriverMatrixWIT::Apply(EmDrawContext* context) {
     EmMatrix m = context->m_shader_context.m_world;
-    EmMatrixInverse(&m, &m);
+    MatrixInverse(&m, &m);  // sub_180041aa0, internal copy from Eva/EmMatrixMath.h
     contextDevice(context)->SetVertexShaderConstantFloat(0xc, m.m[0], 4);
 }
 

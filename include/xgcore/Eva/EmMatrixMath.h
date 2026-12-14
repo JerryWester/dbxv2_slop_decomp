@@ -181,5 +181,9 @@ static __forceinline void InverseOf(EmMatrix* out, const EmMatrix& a, float det)
     out->m[3][3] = r33;
 }
 
+static __declspec(noinline) void MatrixInverse(EmMatrix* out, const EmMatrix* in) {
+    InverseOf(out, *in, MatrixDeterminant(in));
+}
+
 }  // namespace Eva
 }  // namespace XG
