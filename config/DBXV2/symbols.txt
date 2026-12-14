@@ -36227,10 +36227,10 @@
 0x1407bfbc0 0x3e ?StopEffect@QuestHudObject@Quest@Game@XG@@QEAAXXZ kind=func
 0x1407bfc00 0x39 ?HideLabel@QuestHudObject@Quest@Game@XG@@QEAAXXZ kind=func
 0x1407bfc40 0x3a2 ?UpdateMarker@QuestHudObject@Quest@Game@XG@@QEAAXMPEBDUEmVector@Eva@4@@Z kind=func
-0x1407bfff0 0x2b XG::Game::Quest::QuestNpcCharaAnimObject::QuestNpcCharaAnimObject_ctor_or_dtor_1 kind=func  # guess
+0x1407bfff0 0x2b ??0QuestNpcCharaAnimObject@Quest@Game@XG@@QEAA@XZ kind=func
 0x1407c0020 0x46 ??_GQuestNpcCharaAnimObject@Quest@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1407c0070 0x7 sub_1407c0070 kind=leaf
-0x1407c0080 0x42 XG::Game::Quest::QuestNpcCharaAnimObject::vf03 kind=func  # guess
+0x1407c0070 0x7 ?SetMotionId@QuestNpcCharaAnimObject@Quest@Game@XG@@QEAAXH@Z kind=leaf
+0x1407c0080 0x42 ?vf03@QuestNpcCharaAnimObject@Quest@Game@XG@@UEAAXXZ kind=func
 0x1407c00d0 0x84 ??0QuestNpcModel@Quest@Game@XG@@QEAA@XZ kind=leaf
 0x1407c0160 0x31 ??_GQlocQuestNpcModelLayoutFixer@Quest@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1407c01a0 0xa1 ??_GQuestNpcModel@Quest@Game@XG@@UEAAPEAXI@Z kind=func  # medium

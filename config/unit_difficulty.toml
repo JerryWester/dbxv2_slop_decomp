@@ -4030,6 +4030,22 @@ discoveries = ["Retail reads the by-value offset with movups (matched with _mm_l
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/QuestNpcCharaAnimObject"
+band = 1
+reason = "Claim #1153: quest NPC holding a chara motion, 4 small functions. 4/4 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI vtable 0x141109d58 overrides only slot 3 of QuestNpcObject; ctor, inline dtor (deleting wrapper), slot 3 and the motion-id setter called by the quest object factory sub_140802700 (layout kind 7, 0xf0 bytes)."
+scope_functions = ["0x1407bfff0", "0x1407c0020", "0x1407c0070", "0x1407c0080"]
+class_recovery = "reviewed"
+recovery_notes = "4/4 exact (186 of 186 bytes). Layout (one motion id at +0xe0, size 0xf0) and its single override recovered."
+behavior = "A quest NPC that, after rebuilding its chara, ends the talk pose and plays motion kind 5 with the id from its layout record."
+elapsed_hours = 0.15
+iterations = 2
+discoveries = ["The destructor is user-declared and inline: the deleting wrapper restores the vtable before the QuestNpcObject destructor."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/QuestNpcModel"
 band = 4
 reason = "Claim #1151: Havok-inlined body creation, inlined motion/rotation helpers and a GS-protected chara setup (#1151) 23/27 exact with MSVC v141."
