@@ -9781,7 +9781,7 @@
 0x14020c4a0 0x83 XG::Game::Battle::CPacketSystemChat::CPacketSystemChat_ctor_or_dtor_2 kind=func  # guess
 0x14020c530 0x210 XG::Game::Battle::NeSystemCombiAnnaounce::NeSystemCombiAnnaounce_ctor_or_dtor_1 kind=func  # guess
 0x14020c740 0x4a XG::Game::Battle::NeSystemCombiDownRecovery::NeSystemCombiDownRecovery_ctor_or_dtor_1 kind=func  # guess
-0x14020c790 0x4a XG::Game::Battle::NeSystemCombiHud::NeSystemCombiHud_ctor_or_dtor_1 kind=func  # guess
+0x14020c790 0x4a ??0NeSystemCombiHud@Battle@Game@XG@@QEAA@XZ kind=func # #1028 reviewed reachable boundary
 0x14020c7e0 0x1ec XG::Game::Battle::NeSystemCombiNetDisconnect::NeSystemCombiNetDisconnect_ctor_or_dtor_1 kind=func  # guess
 0x14020c9d0 0x4a XG::Game::Battle::NeSystemCombiNoticeSE::NeSystemCombiNoticeSE_ctor_or_dtor_1 kind=func  # guess
 0x14020ca20 0x152 sub_14020ca20 kind=func
@@ -9797,12 +9797,13 @@
 0x14020cf50 0x61 ??_GNeSystemCombiNetDisconnect@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x14020cfc0 0x61 ??_GNeSystemCombiNoticeSE@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x14020d030 0x61 ??_GNeSystemCombination@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x14020d0b0 0x76 XG::Game::Battle::NeSystemCombiDownRecovery::vf08 kind=leaf  # guess
+0x14020d0b0 0x6 XG::Game::Battle::NeSystemCombiDownRecovery::vf08 kind=leaf # #1028 reviewed reachable boundary
+0x14020d0c0 0x6 ?GetPacketType@NeSystemCombiHud@Battle@Game@XG@@UEAAHXZ kind=leaf # #1028 own vtable getter
 0x14020d130 0x7c XG::Game::Battle::NeSystemCombiAnnaounce::vf06 kind=func  # guess
 0x14020d1b0 0x37 XG::Game::Battle::NeSystemCombiDownRecovery::vf06 kind=func  # guess
 0x14020d1e7 0xa7 frag_14020d1e7 kind=frag
 0x14020d28e 0xe frag_14020d28e kind=frag
-0x14020d2a0 0x33 XG::Game::Battle::NeSystemCombiHud::vf06 kind=func  # guess
+0x14020d2a0 0xe7 ?vf06@NeSystemCombiHud@Battle@Game@XG@@UEAAHPEAVNetPacketBase@234@@Z kind=func # #1028 reviewed reachable boundary
 0x14020d2d3 0xab frag_14020d2d3 kind=frag
 0x14020d37e 0x9 frag_14020d37e kind=frag
 0x14020d390 0x3a XG::Game::Battle::NeSystemCombiNetDisconnect::vf06 kind=func  # guess

@@ -7,6 +7,7 @@
 namespace XG {
 namespace Game {
 namespace Battle {
+class Mob;
 namespace Core {
 
 struct MainSystemList08 {
@@ -96,6 +97,14 @@ class MainSystem : public MainSystemListenerBase, public XG::Singleton<MainSyste
 public:
     virtual ~MainSystem();
 
+    // Bounded lookup observed in network-event callers; name is descriptive.
+    Mob* GetPlayer(unsigned int index) {
+        return index < 14 ? m_players3a58[index] : nullptr;
+    }
+    Mob* GetPlayer(char index) {
+        return static_cast<unsigned char>(index) < 14 ? m_players3a58[index] : nullptr;
+    }
+
     unsigned char m_pad18[0x0c];       // +0x18..+0x23
     unsigned int m_flags24;            // +0x24
     MainSystemOwned28* m_owned28;      // +0x28
@@ -105,7 +114,8 @@ public:
     MainSystemSub37B8 m_sub37b8;       // +0x37b8
     unsigned char m_pad37c0[0x1b8];    // +0x37c0..+0x3977
     MainSystemSlot3978 m_slots[14];    // +0x3978..+0x3a57
-    unsigned char m_pad3a58[0x180];    // +0x3a58..+0x3bd7
+    Mob* m_players3a58[14];           // +0x3a58..+0x3ac7, borrowed player table
+    unsigned char m_pad3ac8[0x110];    // +0x3ac8..+0x3bd7
     MainSystemSub3BD8 m_sub3bd8;       // +0x3bd8
     unsigned char m_pad3be0[0xe58];    // +0x3be0..+0x4a37
     MainSystemHeapBuf m_buf4a38;       // +0x4a38

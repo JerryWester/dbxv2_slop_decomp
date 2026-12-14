@@ -56,6 +56,7 @@ struct MobSubB10 {
     void Forget(Mob* mob);           // sub_1401095c0 (GUESS: name)
     Mob* Func107470();               // sub_140107470
     Mob* Func107520();               // sub_140107520
+    void Func109DD0(Mob* source, float a, float b, float c);  // observed caller ABI
     unsigned char m_data[0x4a0];
 };
 // Object at Mob +0x1198, or the default instance dat_141487b38 when null.
@@ -595,6 +596,8 @@ struct MobHitResult {
 
 class Mob : public MobBase {
 public:
+    int FuncD0210();  // observed eligibility predicate,0x1400d0210
+    MobSubB10& GetCombiHudComponent() { return m_sub_b10; }
     virtual ~Mob();
     // Mob vtable 0x140f6c078 has 85 slots; unrecovered slots are placeholders.
     virtual void vf01();
