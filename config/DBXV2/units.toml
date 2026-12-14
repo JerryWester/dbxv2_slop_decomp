@@ -654,6 +654,10 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Quest/QxdProc"
+functions = ["0x140808630", "0x140808660", "0x1408086a0", "0x140808710", "0x140808750", "0x140808770", "0x1408087b0", "0x1408087f0", "0x140808d10", "0x140809930", "0x14080a1a0"]
+
+[[unit]]
 name = "Game/Quest/RaidBossSpec"
 complete = false
 functions = ["0x1407c6480", "0x1407c64d0", "0x1407c6510", "0x1407c6520", "0x1407c66a0", "0x1407c68c0", "0x1407c6930"]
