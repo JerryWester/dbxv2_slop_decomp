@@ -2214,6 +2214,11 @@ complete = true
 functions = ["0x1404eac20", "0x1404eae50", "0x1404eb060", "0x1404eb010", "0x1404eb004", "0x1404eb190", "0x1404eb230", "0x1404ec430"]
 
 [[unit]]
+name = "Game/Menu/DArtIllustSearch"
+complete = false
+functions = ["0x1404c6090", "0x1404c60c0", "0x1404c60d0", "0x1404c6120", "0x1404c6290", "0x1404c63b0", "0x1404c6450", "0x1404c6490", "0x1404c64f0", "0x1404c6540", "0x1404c6550", "0x1404c6670", "0x1404c66b0", "0x1404c6750", "0x1404c6800", "0x1404c6810", "0x1404c6a40", "0x1404c6af0", "0x1404c6ba0", "0x1404c6bb0"]
+
+[[unit]]
 name = "Game/Menu/DBStpExpend"
 complete = true
 functions = ["0x1404f3cc0", "0x1404f3e60", "0x1404f3e90", "0x1404f3ee0", "0x1404f3f50", "0x1404f4120", "0x1404f4160", "0x1404f42a0"]

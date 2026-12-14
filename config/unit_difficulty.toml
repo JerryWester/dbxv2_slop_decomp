@@ -8762,6 +8762,24 @@ discoveries = ["Claim #510: all three child-forwarding overrides matched on the 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/DArtIllustSearch"
+band = 3
+reason = "#1135: std::map<int, std::vector<int>> lookups and std::bitset<256> range-checked bit operations in every slot; largest function IsRecordVisible 0x22f bytes."
+scope_reviewed = true
+layout_known = false
+scope_functions = ["0x1404c6090", "0x1404c60c0", "0x1404c60d0", "0x1404c6120", "0x1404c6290", "0x1404c63b0", "0x1404c6450", "0x1404c6490", "0x1404c64f0", "0x1404c6540", "0x1404c6550", "0x1404c6670", "0x1404c66b0", "0x1404c6750", "0x1404c6800", "0x1404c6810", "0x1404c6a40", "0x1404c6af0", "0x1404c6ba0", "0x1404c6bb0"]
+scope_notes = "#1135: vtable dat_1410a7598 has 16 slots (??_G, vf01..vf15), all in 0x1404c6090-0x1404c6bc2. vf07/vf08/vf09 (0x1404c6540/64f0/6490) had no symbols and vf01's symbol (0x22) also covered a second function, SetValues84 at 0x1404c6bb0; symbols added/split. 0x1404c6810 is non-virtual (not in the vtable). Base DArtSearchSystem: ctor 0x1404db060, dtor 0x1404db080 (both external). m_data (+8) points to a search-state object with std::map<int, std::vector<int>> at +0x50, std::bitset<256> at +0x60 and ints at +0x80/+0x84/+0x88; its owner, extent and the first 0x50 bytes are unknown (DArtSearchData is a layout view)."
+class_recovery = "partial"
+recovery_notes = "9/20 exact: ctor, dtor, vf01, vf02, vf06, vf07, vf12, vf15, SetValues84. The rest are partials: the map-find slots (vf03/04/05/08/09/10/11/13/14) differ only by register allocation in the inlined find (result kept in rcx in retail, rax here) and what follows; ??_G retail inlines the destructor while the out-of-line ??1 also exists in this range (matching both would need the dtor inline plus an out-of-line copy; kept ??1 exact). IsRecordVisible (0x1404c6810) builds a bitset<256> from eight record words; the loop and stack layout differ. Relocations: bitset _Xran targets the ICF-folded ?_Xran@?$bitset@$0DM@ alias of bitset<256>::_Xran; base ctor/dtor targets renamed to DArtSearchSystem."
+behavior = "Art book illustration search filter: groups map a filter id to a list of flag ids; slots query (any/all-mixed/test by index), count, toggle, set or clear flags per group or id, and reset or fill all groups. IsRecordVisible checks a record against the category filter (5 = unlocked in save data via sub_140839650), then against the selected flag mask (any or all)."
+elapsed_hours = 0.27
+iterations = 22
+blockers = []
+deferred_reason = "Register-allocation-only differences in the inlined std::map::find for nine slots after the loop shapes (range-for, cached end) were fixed; IsRecordVisible's bitset-building loop shape and ??_G inline-vs-out-of-line dtor remain."
+discoveries = ["Claim #1135: range-for over the map and vectors was required for vf15 (exact) and fixed size of vf11/vf04; an explicit iterator loop reloads end() every iteration.", "Trying const_iterator, lower_bound+compare, a pointer-returning helper and size_t return for vf08 did not reproduce retail's find register choice; the pointer helper did reproduce the find part, so the difference lies in how the result is consumed."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/DBStpExpend"
 band = 3
 reason = "#697: Procedure::Single procedure with a std::vector/std::string request local, a new/delete StpDialog and member-function-pointer state transitions; largest function 0x1cb bytes."
