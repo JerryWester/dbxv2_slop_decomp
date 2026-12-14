@@ -3982,6 +3982,22 @@ discoveries = ["Loops over the five slots match only as signed int i < sizeof(a)
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/QuestHudObject"
+band = 3
+reason = "Claim #1147: Ten functions up to 0x3a2 bytes: an OggyBase HUD subclass with inline virtual/dtor expansion, a 0x80-byte vfx request and the marker distance logic (#1147). 10/10 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI vtable 0x141109bb8 (QuestHudObject : Menu::OggyBase), ctor 0x1407bf710, ??_G 0x1407bf7f0, overrides vf03/vf04/vf09 and the four helpers before QuestObject's next class; QuestVfxOwner ??_G 0x1407bf8a0 is emitted here through the inline ctor. Its slots 8/13 (0x1407c44f0, 0x1407c4540) stay external."
+scope_functions = ["0x1407bf710", "0x1407bf7f0", "0x1407bf8a0", "0x1407bf8f0", "0x1407bf960", "0x1407bf9f0", "0x1407bfb50", "0x1407bfbc0", "0x1407bfc00", "0x1407bfc40"]
+class_recovery = "reviewed"
+recovery_notes = "10/10 exact. Layout +0x1d8..+0x200 typed from the accessors; the label object, battle system and player are borrowed views. QuestVfxOwner overrides (slots 8, 13) and the m_unknown1d8 field remain unrecovered."
+behavior = "Action-marker HUD of a quest object: plays effect 0x1ae over the owner while it has flag 0x40000000, and shows the BHD_ACT_00_00x label (radius 2.25 or 6.0) when the local player is within range and the owner has flag 0x80000000; hides both when the owner is disabled, kind 2, state 1 or the player is in states 11/12."
+elapsed_hours = 0.6
+iterations = 12
+discoveries = ["Retail reads the by-value offset with movups (matched with _mm_loadu_ps) and stores the request's zero vector at +0x70 with movdqa (matched with an integer-typed zero)."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/QuestObject"
 band = 3
 reason = "Claim #1145: 23 functions, largest 0x14c; std::list job removal, job registration templates and render-pass callbacks (#1145). 23/23 exact with MSVC v141."

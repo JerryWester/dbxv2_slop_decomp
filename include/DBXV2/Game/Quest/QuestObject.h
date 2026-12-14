@@ -2,6 +2,7 @@
 
 #include "Eva/EmMath.h"
 #include "Job/Helper.h"
+#include "Game/Quest/QuestHudObject.h"
 
 namespace XG {
 namespace Eva { class EmDrawContext; }
@@ -12,21 +13,6 @@ namespace Quest {
 class QlocQuestObjectLayoutFixer {
 public:
     virtual ~QlocQuestObjectLayoutFixer() {}
-};
-
-// RTTI QuestHudObject (vtable dat_141109bb8, a Menu::OggyBase): the
-// 0x200-byte HUD child QuestObject creates (constructor sub_1407bf710). Only
-// the fields QuestObject touches are typed.
-class QuestHudObject {
-public:
-    QuestHudObject();
-    virtual ~QuestHudObject();
-
-    unsigned char m_unknown008[0x1e8 - 8];
-    int m_unk1e8;                 // +0x1e8
-    unsigned int m_flags1ec;      // +0x1ec
-    class QuestObject* m_owner1f0;  // +0x1f0
-    unsigned char m_unknown1f8[8];
 };
 
 // RTTI QuestObject (vtable dat_14110a538, Job::Helper at +0x08): the base of
@@ -54,6 +40,10 @@ public:
     virtual void vf15() {}
 
     int IsChildFlag2();  // 0x1407c3f90
+    // Out-of-line accessors in other units (identical-code folded).
+    int GetKind();                           // ICF 0x14021c260 (m_unk80)
+    int GetState();                          // ICF 0x1401c87c0 (m_state84)
+    const Eva::EmVector* GetPosition();      // ICF 0x1403d0e40 (&m_position60)
 
     void RegisterDrawJob(int section);           // 0x1407c3fe0
     void RegisterSubScene21Job(int section);     // 0x1407c4040
