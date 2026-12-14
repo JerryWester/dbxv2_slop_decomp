@@ -6017,6 +6017,21 @@ discoveries = ["The deleting destructor inlines the out-of-line destructor, so t
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/Cast/EventCast"
+band = 5
+reason = "Claim #1155: EventCast, the quest cast base class (106 methods plus its vector<CastEntry> helpers). 98/108 exact with MSVC v141 /Ob2."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI vtable of XG::Game::Quest::Cast::EventCast; every function in 0x1407dd430-0x1407e2160 is an EventCast method, its QlocEventCastLayoutFixer helper or the vector<CastEntry> instantiation it owns. 0x1407dd1b0 (_Emplace_reallocate) and 0x1407dd370 (_Uninitialized_move) sit just before the range and are only reached from AddEntry, so they belong here. The unit is built with inline_level = 2: IsLocalPlayerChara, HasAttach, GetMaster, SendCharaState and Snapshot are emitted standalone and also expanded in their callers, which /Ob1 cannot do."
+scope_functions = ["0x1407dd1b0", "0x1407dd370", "0x1407dd430", "0x1407dd510", "0x1407dd7f0", "0x1407dd890", "0x1407dd8b0", "0x1407dd950", "0x1407dd960", "0x1407dda20", "0x1407dda60", "0x1407dda90", "0x1407ddb10", "0x1407ddb60", "0x1407dddb0", "0x1407dde30", "0x1407ddeb0", "0x1407ddf40", "0x1407ddfe0", "0x1407de000", "0x1407de090", "0x1407de0a0", "0x1407de0f0", "0x1407de3a0", "0x1407de3d0", "0x1407de3e0", "0x1407de420", "0x1407de430", "0x1407de450", "0x1407de4b0", "0x1407de510", "0x1407de610", "0x1407de690", "0x1407de6c0", "0x1407de6d0", "0x1407de720", "0x1407de770", "0x1407de7c0", "0x1407de810", "0x1407de830", "0x1407de890", "0x1407de8c0", "0x1407de960", "0x1407de970", "0x1407de980", "0x1407de9b0", "0x1407dea00", "0x1407dea80", "0x1407dea90", "0x1407decc0", "0x1407ded20", "0x1407ded50", "0x1407dedf0", "0x1407dee30", "0x1407dee50", "0x1407def40", "0x1407df150", "0x1407df1a0", "0x1407df2b0", "0x1407df300", "0x1407df340", "0x1407df410", "0x1407df440", "0x1407df490", "0x1407df500", "0x1407df740", "0x1407df770", "0x1407df7a0", "0x1407df7d0", "0x1407df800", "0x1407df830", "0x1407df8c0", "0x1407df8f0", "0x1407df920", "0x1407df950", "0x1407df980", "0x1407df9b0", "0x1407dfa90", "0x1407dfac0", "0x1407dfb80", "0x1407dfbb0", "0x1407dfbc0", "0x1407dfbd0", "0x1407dfc20", "0x1407dfc30", "0x1407dfc40", "0x1407e00b0", "0x1407e03f0", "0x1407e08a0", "0x1407e0900", "0x1407e09c0", "0x1407e0bd0", "0x1407e0bf0", "0x1407e0d40", "0x1407e0d50", "0x1407e0d60", "0x1407e0da0", "0x1407e0dd0", "0x1407e0fb0", "0x1407e1080", "0x1407e10c0", "0x1407e1490", "0x1407e1bd0", "0x1407e1d60", "0x1407e1e70", "0x1407e1f30", "0x1407e1fd0", "0x1407e20a0"]
+class_recovery = "partial"
+recovery_notes = "98/108 exact (12706 of 19543 bytes). Layout through +0x470, the virtual interface and the cast entry list are recovered; the quest system, network, gate and resource singletons are local views."
+behavior = "Base of every quest character: loads its mob spec and lobby setup, applies costume, skills and ki blast overrides, tracks life/ki/stamina caps, handles spawn, warp, stand-up and leave requests, keeps attachments and voice, and sends its state to the network peers in online quests."
+iterations = 60
+discoveries = ["The unit is compiled with /Ob2 (inline_level = 2): small helpers are both emitted standalone and expanded in callers.", "IsActionDone needs __declspec(noinline): vf11 calls it out of line in the original although callers of similar helpers inline them.", "Remaining: _Emplace_reallocate and AddEntry call or inline the CastEntry copy constructor differently (the original emits it out of line); FillSetup keeps its two array copies as unrolled loops the rebuild fully unrolls; Load, UpdateDemo, IsSpawned, ProcessRequest, the ctor and vf15 differ in scheduling and register allocation."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/Cate/QuestBaseAreaCategory"
 band = 1
 reason = "Claim #1069: quest category QuestBaseAreaCategory (RTTI, vtable dat_14110a6e0, base QuestCateInterface dat_14110a648). 2/2 exact with MSVC v141."

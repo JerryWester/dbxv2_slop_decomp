@@ -184,6 +184,16 @@ public:
 
     int GetType();
     int GetQuestCharaId();  // ICF 0x140046ee0: m_questChara28
+    char* GetCode();        // ICF 0x14004b9b0: m_code08
+    int GetChara();         // ICF 0x1400431a0: m_chara0c
+    int GetCostume();       // ICF 0x1400433d0: m_costume10
+    int GetParts();         // ICF 0x1401131a0: m_parts1c
+    void SetParts(int parts);  // ICF 0x140385160
+    int GetParts20();       // ICF 0x1402a6bb0: m_parts20
+    float GetValue24();     // ICF 0x1402a6b50: m_value24
+    int GetValue18();       // ICF 0x14017aae0: m_value18
+    void SetStat2(float value);  // 0x1407e66f0
+    void SetScaled(int scaled) { m_scaled240 = scaled; }
     float GetStat6();
     float GetStat7();
     float GetStat8();

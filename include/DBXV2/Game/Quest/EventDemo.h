@@ -22,6 +22,7 @@ public:
     void SetTalkId(int id);                          // 0x1407e89b0
     void Stop();                                     // 0x1407e89c0
     void Update();                                   // 0x1407e8a20
+    int IsActive() { return m_active08; }
 
 private:
     inline void Unlock();
