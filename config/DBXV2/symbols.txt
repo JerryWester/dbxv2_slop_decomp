@@ -37582,9 +37582,9 @@
 0x1407fbd00 0xf2 sub_1407fbd00 kind=func
 0x1407fbe00 0xdb sub_1407fbe00 kind=func
 0x1407fbee0 0x64 sub_1407fbee0 kind=func
-0x1407fbf50 0x21 XG::Game::Quest::ArchiveFlowScript::ArchiveFlowScript_ctor_or_dtor_1 kind=func  # guess
+0x1407fbf50 0x21 ??0ArchiveFlowScript@Quest@Game@XG@@QEAA@XZ kind=func
 0x1407fbf80 0x46 ??_GArchiveFlowScript@Quest@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1407fbfd0 0x6a sub_1407fbfd0 kind=func
+0x1407fbfd0 0x6a ?FindRecord@ArchiveFlowScript@Quest@Game@XG@@QEAAPEBUArchiveFlowScriptRecord@234@H@Z kind=func
 0x1407fc040 0x4a sub_1407fc040 kind=func
 0x1407fc090 0x117 sub_1407fc090 kind=func
 0x1407fc1b0 0xa sub_1407fc1b0 kind=leaf

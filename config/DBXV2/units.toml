@@ -565,6 +565,11 @@ name = "Game/ILobby"
 functions = ["0x1403c2a20", "0x1403c2a30"]
 
 [[unit]]
+name = "Game/Quest/ArchiveFlowScript"
+functions = ["0x1407fbf50", "0x1407fbf80", "0x1407fbfd0"]
+complete = true
+
+[[unit]]
 name = "Game/Quest/AreaChange"
 complete = false
 inline_level = 2  # the destructors and ResetLoad are inlined (#1092)

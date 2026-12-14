@@ -3772,6 +3772,22 @@ discoveries = ["Attempt1 empty out-of-line destructor11 exact; generated scalar-
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/ArchiveFlowScript"
+band = 1
+reason = "Claim #1139: Three small functions, largest 0x6a (#1139). 3/3 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "ArchiveFlowScript (RTTI vtable dat_141111940, an EgcConverter): constructor, deleting destructor, FindRecord."
+scope_functions = ["0x1407fbf50", "0x1407fbf80", "0x1407fbfd0"]
+class_recovery = "reviewed"
+recovery_notes = "3/3 exact. The class adds no members or overrides beyond the destructor; the 0xc4-byte record is opaque past its id."
+behavior = "An EGC archive of quest flow scripts; FindRecord walks table 0 (0xc4-byte rows) for the row whose first word is the id. The quest archive owner (sub_1408048b0) creates it."
+elapsed_hours = 0.2
+iterations = 3
+discoveries = ["3/3 exact."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/AreaChange"
 band = 4
 reason = "Claim #1092: Quest system follow-up to ChangeGate (#1091); band 4 for the 0x7e8-byte state machine with a jump table, EH-bearing inline load-screen allocation and 4 owned events. 15/19 exact with MSVC v141."
