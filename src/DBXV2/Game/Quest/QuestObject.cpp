@@ -56,7 +56,7 @@ int QuestObject::TestFlags(int flags) { return (m_flags50 & flags) != 0; }
 void QuestObject::Create() {
     m_position60.Set(0.0f, 0.0f, 0.0f, 1.0f);
     m_axis70 = Eva::EmMathConst::vX;
-    m_child58 = XG_NEW QuestVfxOwner;
+    m_child58 = XG_NEW QuestHudObject;
     if (m_child58) {
         m_child58->m_unk1e8 = 0;
         m_child58->m_owner1f0 = this;

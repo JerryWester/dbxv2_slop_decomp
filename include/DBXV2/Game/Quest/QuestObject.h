@@ -14,12 +14,13 @@ public:
     virtual ~QlocQuestObjectLayoutFixer() {}
 };
 
-// The 0x200-byte child QuestObject creates (constructor sub_1407bf710,
-// deleting destructor 0x1407bf8a0). GUESS: name from the neighbouring RTTI.
-class QuestVfxOwner {
+// RTTI QuestHudObject (vtable dat_141109bb8, a Menu::OggyBase): the
+// 0x200-byte HUD child QuestObject creates (constructor sub_1407bf710). Only
+// the fields QuestObject touches are typed.
+class QuestHudObject {
 public:
-    QuestVfxOwner();
-    virtual ~QuestVfxOwner();
+    QuestHudObject();
+    virtual ~QuestHudObject();
 
     unsigned char m_unknown008[0x1e8 - 8];
     int m_unk1e8;                 // +0x1e8
@@ -72,7 +73,7 @@ protected:
 
     Job::HandlePrefix* m_jobs20[6];  // +0x20
     int m_flags50;                   // +0x50
-    QuestVfxOwner* m_child58;        // +0x58
+    QuestHudObject* m_child58;        // +0x58
     Eva::EmVector m_position60;      // +0x60
     Eva::EmVector m_axis70;          // +0x70
     int m_unk80;                     // +0x80
