@@ -1,0 +1,84 @@
+#pragma once
+
+#include "Eva/EmMath.h"
+#include "Job/Helper.h"
+
+namespace XG {
+namespace Eva { class EmDrawContext; }
+namespace Game {
+namespace Quest {
+
+// RTTI (vtable dat_14110a528): the polymorphic layout-fixer base at +0x00.
+class QlocQuestObjectLayoutFixer {
+public:
+    virtual ~QlocQuestObjectLayoutFixer() {}
+};
+
+// The 0x200-byte child QuestObject creates (constructor sub_1407bf710,
+// deleting destructor 0x1407bf8a0). GUESS: name from the neighbouring RTTI.
+class QuestVfxOwner {
+public:
+    QuestVfxOwner();
+    virtual ~QuestVfxOwner();
+
+    unsigned char m_unknown008[0x1e8 - 8];
+    int m_unk1e8;                 // +0x1e8
+    unsigned int m_flags1ec;      // +0x1ec
+    class QuestObject* m_owner1f0;  // +0x1f0
+    unsigned char m_unknown1f8[8];
+};
+
+// RTTI QuestObject (vtable dat_14110a538, Job::Helper at +0x08): the base of
+// quest field objects. It owns six job slots, registers draw and update jobs
+// on request and forwards render-pass subscenes to its virtuals.
+// GUESS: method names.
+class QuestObject : public Job::Helper, public QlocQuestObjectLayoutFixer {
+public:
+    QuestObject();           // 0x1407c3ac0
+    virtual ~QuestObject();  // 0x1407c3b40; deleting 0x1407c3ca0
+    virtual void Create();   // [1] 0x1407c3f00
+    virtual void Release();  // [2] 0x1407c3df0
+    virtual void vf03() {}
+    virtual void Update(float elapsed) {}
+    virtual void Draw(Eva::EmDrawContext* ctx) {}
+    virtual void DrawSubScene7(Eva::EmDrawContext* ctx) {}
+    virtual void DrawSubScene1(Eva::EmDrawContext* ctx) {}
+    virtual int vf08() { return 1; }
+    virtual void SetFlags(int flags, int enable);  // [9] 0x1407c3fb0
+    virtual int TestFlags(int flags);              // [10] 0x1407c3ef0
+    virtual void SetPosition(const Eva::EmVector& position) { m_position60 = position; }
+    virtual void vf12() {}
+    virtual void SetState(int state);  // [13] 0x1407c3fd0
+    virtual void vf14() {}
+    virtual void vf15() {}
+
+    int IsChildFlag2();  // 0x1407c3f90
+
+    void RegisterDrawJob(int section);           // 0x1407c3fe0
+    void RegisterSubScene21Job(int section);     // 0x1407c4040
+    void RegisterSubScene1Job(int section);      // 0x1407c40a0
+    void RegisterSubScene7Job(int section);      // 0x1407c4100
+    void RegisterUpdateJob(int section);         // 0x1407c4160
+
+protected:
+    void DrawJob(Job::HandlePrefix* job);           // 0x1407c41c0
+    void UpdateJob(Job::HandlePrefix* job);         // 0x1407c42b0
+    void SubScene1Job(Job::HandlePrefix* job);      // 0x1407c4320
+    void SubScene21Job(Job::HandlePrefix* job);     // 0x1407c43b0
+    void SubScene7Job(Job::HandlePrefix* job);      // 0x1407c4440
+    static void CallDrawSubScene7(Eva::EmDrawContext* ctx, void* user);  // 0x1407c4300
+    static void CallDrawSubScene1(Eva::EmDrawContext* ctx, void* user);  // 0x1407c44d0
+
+
+    Job::HandlePrefix* m_jobs20[6];  // +0x20
+    int m_flags50;                   // +0x50
+    QuestVfxOwner* m_child58;        // +0x58
+    Eva::EmVector m_position60;      // +0x60
+    Eva::EmVector m_axis70;          // +0x70
+    int m_unk80;                     // +0x80
+    int m_state84;                   // +0x84
+};
+
+}  // namespace Quest
+}  // namespace Game
+}  // namespace XG
