@@ -5350,6 +5350,22 @@ blockers = ["#403/#821: preserve the standalone 95-byte parent constructor while
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/Attach/AttachAllProducation"
+band = 4
+reason = "Claim #1103: #1103: 13 functions, FindTarget 0x40c with a loop, a stack MapRoute and nested filters 12/13 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI AttachAllProducation : AttachRoll, vtable 0x14110bed8 (10 slots, adds 7-9); ctor 0x1407cc430 fixes the layout (MapRoute +8, flags +0x44, condition table +0x60)"
+scope_functions = ["0x1407cc430", "0x1407cc4b0", "0x1407cc550", "0x1407cc570", "0x1407cc5b0", "0x1407cc720", "0x1407cc760", "0x1407cc830", "0x1407cc8e0", "0x1407ccaf0", "0x1407ccb30", "0x1407ccb40", "0x1407ccba0"]
+class_recovery = "partial"
+recovery_notes = "12/13 exact (1837 of 2873 bytes). partial: layout and virtual interface reviewed; MapRoute, MapGraph and the battle/quest systems are opaque views"
+behavior = "Moves a quest character along the quest map's route towards a target cast chosen by side, distance and life filters, once a start condition holds"
+elapsed_hours = 1.0
+iterations = 10
+discoveries = ["FindTarget (0x1407ccba0) is equivalent: same control flow and calls, register allocation differs (code kept in r14 in the target, 0x40c vs 0x420)", "MapRoute needs real members rather than a byte array, or /GS adds a security cookie to FindTarget", "sub_140817950 is IsGateOpen(from, to), a wrapper over AreaChange::IsGateOpen"]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/Attach/AttachHypno"
 band = 4
 reason = "Claim #1099: AttachHypno (RTTI vtable 0x14110bf78, base AttachRoll), Quest-system unit; 19 functions, about 6 KB with a jump-table vf05 and a member-function-pointer state machine. 17/19 exact with MSVC v141."
