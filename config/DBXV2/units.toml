@@ -1054,6 +1054,11 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/NeAvater"
+functions = ["0x140203e80", "0x140203f80", "0x140204000", "0x140204070", "0x1402040f0", "0x1402041d0", "0x1402041e0", "0x1402043f0", "0x140204490"]
+complete = false
+
+[[unit]]
 name = "Game/Battle/NeBattleShotAttrAttack"
 functions = ["0x140224b10", "0x140225e10", "0x140225f60", "0x140225fe0", "0x140225ff0", "0x140226150", "0x140226370", "0x140226520"]
 complete = false

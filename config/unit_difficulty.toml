@@ -5020,6 +5020,24 @@ discoveries = ["OnReplyRequest (86%) differs only in register choice for this/th
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/NeAvater"
+band = 3
+reason = "#1133: untouched event side of CPacketAvater (#1045). Largest function 0x2ed (vf04 send loop over a vector queue) -> band 3."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x140203e80", "0x140203f80", "0x140204000", "0x140204070", "0x1402040f0", "0x1402041d0", "0x1402041e0", "0x1402043f0", "0x140204490"]
+scope_notes = "#1133: vtable 0x140f8bce0: slot0 ??_G 0x140204070, slot1 vf01 0x1402043f0, slot4 vf04 0x140204490, slot6 vf06 0x1402041e0, slot8 GetPacketType 0x1402041d0 (0x17); singleton dat_141581968, secondary vtable 0x140f8bd58. 0x140203f80 is the out-of-line ~vector<Entry> (0xb0 stride) called by ??_G; 0x140204000 is ~LobbyCharaEntry (string at +0xb0) and 0x1402040f0 is LobbyCharaEntry::Clear, both only used by vf06 here. Packet decode 0x1402048a0 is called but stays outside the unit."
+class_recovery = "partial"
+recovery_notes = "8/9 exact. NeAvater has the NeAreaLock queue shape (vector<Entry{target, 0xac payload}> at +0x48). LobbyCharaEntry (0xe0) is now a shared header; its field meanings are unknown and Game/Lobby/CMain.cpp still carries a prefix-only local copy."
+behavior = "Queues avatar packets (type 0x17) and on update sends each as a broadcast (target -1, Send(...,3,1)) or to one session (SendTo), then clears the queue. On receive it decodes the payload into a cleared LobbyCharaEntry, registers the entry id in the lobby character table (dat_141568240), copies the entry into a new table slot and applies it (0x14027a660)."
+elapsed_hours = 0.2
+iterations = 12
+blockers = []
+deferred_reason = "LobbyCharaEntry::Clear 0x1402040f0 is same size (0xe0) at 92%: target stores +0x74 as a dword and pairs +0x78..+0x8c into three aligned qwords; every tried statement order, a short pair at +0x74, one merged 0x8c-byte block and an int[5] at +0x78 pair them differently (the last two also break the vf06 copy). Needs the real field types around +0x74..+0x8c (e.g. from another Clear/copy user of the table)."
+discoveries = ["#1133: the +0x0c (5 ints) and +0xd0 (16 bytes) zeroing in Clear are memsets (separate xor eax zero register); a loop or member stores use the shared edx zero.", "#1133: vf06's single shared 'return 0' tail needs nested ifs rather than early returns.", "#1133: default copy assignment copies nested trivially copyable members as movaps/movups blocks but scalar and array members one element at a time."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/NeBattleShotAttrAttack"
 band = 3
 reason = "#1101 untouched prospective exploration, factory-expanded queue_rank1. Initial four named ctor210/wrapper128/receive342/job430 -> band3/effort16.1953/low (8.1953 implementation+8 scope/setup); automatic generated-only group queue_rank529/band2/9.62 omits actual constructor and methods. Full reviewed eight-function1835-byte scope, largest543, revises effort to20.41. No untouched ready work. AllstarHUD automatic3/14.11 omits three known catalog members; full known-five1615/largest815 scope is3/21.30. Initial selection precedes expanded NeDbAction3/19.36 and remaining larger candidates; additional game-owned helpers were established only after review. DownRecovery expanded getter was boundary-reviewed in#1028, so not genuinely untouched. Ready EmRandom1/5.57, LobbyHudChapter1/6.07, NrtChoiceList2/3.58, MaterialUtil2/3.96 and NrtChoiceRecord2/4.04 retain prior boundaries. Operator prioritizes untouched TUs. Five listed exact520/1835bytes, all8 implemented; retain clean partial and documented local residuals."
