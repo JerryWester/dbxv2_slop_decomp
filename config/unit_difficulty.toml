@@ -4046,6 +4046,22 @@ discoveries = ["Load's request releases its std::vector<int> list through the sh
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/QuestNpcObject"
+band = 3
+reason = "Claim #1152: quest NPC field object, 27 functions (largest PlayVoice 0x3e2). 25/27 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Vtable 0x14110a028 (19 slots; slot 11 is the shared QuestObject SetPosition, slot 12 the shared empty stub) plus the non-virtual talk/voice/cast helpers 0x1407c1c30-0x1407c2910 and the QuestNpcCast vcall thunk 0x1407c1a00 that vf15 passes to the cast link iteration."
+scope_functions = ["0x1407c18c0", "0x1407c19a0", "0x1407c1a00", "0x1407c1a10", "0x1407c1a90", "0x1407c1b00", "0x1407c1b70", "0x1407c1be0", "0x1407c1c20", "0x1407c1c30", "0x1407c1c60", "0x1407c1c90", "0x1407c1d40", "0x1407c1d60", "0x1407c1db0", "0x1407c21a0", "0x1407c23b0", "0x1407c2410", "0x1407c2490", "0x1407c24d0", "0x1407c2540", "0x1407c2820", "0x1407c2850", "0x1407c28d0", "0x1407c2910", "0x1407c2950", "0x1407c2a70"]
+class_recovery = "partial"
+recovery_notes = "25/27 exact (4144 of 4787 bytes). Layout 0xe0 (talk player/state, sound, cast ids, name string, model pointer) and the full virtual interface recovered; QuestNpcCast, the quest system, battle, player and script are local partial views at the offsets used."
+behavior = "Places a quest NPC: owns its QuestNpcModel, mirrors visibility/talk flags with its event cast, turns to and talks with the player who picks it up (voice code from the chara/costume or mob voice tables), drives the talk state machine (idle/sound/wait/next value) and hands the cast id to the quest script and object request queue."
+elapsed_hours = 2.8
+iterations = 38
+discoveries = ["25/27 exact. SetFlags (0x74 vs 0x76: the original keeps ~flags in ebx and clobbers it for the cast update, with this in rdi; equivalent ternary, local-copy and branch forms all reproduce a copy instead) and OnPickUp (92%: r14/r15 swap between the player index and the quest pointer) remain.", "0x1407c1a00 is the compiler vcall thunk ??_9QuestNpcCast@...$BDFI@AA: ForEachLink takes a pointer to member and is passed &QuestNpcCast::Notify (vtable +0x358); a REX-less jmp identifies it.", "QuestNpcQuestSystem::GetCast is __forceinline: Update's inline budget otherwise keeps it out of line while vf03, PlayVoice and OnPickUp inline it.", "Range checks written 'i >= 0 && (unsigned)i < N' keep the js + cmp/jae pair (and int, not bool, keeps the flag in a register for OnPickUp); PlayVoice's '>= 10 sets CAQR_' tail runs after both table branches."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/QuestObject"
 band = 3
 reason = "Claim #1145: 23 functions, largest 0x14c; std::list job removal, job registration templates and render-pass callbacks (#1145). 23/23 exact with MSVC v141."

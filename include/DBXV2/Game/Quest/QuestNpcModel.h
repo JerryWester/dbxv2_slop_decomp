@@ -54,6 +54,9 @@ public:
     void DestroyBody();                            // 0x1407c1130
     void CreateBody(const Eva::EmVector& position);  // 0x1407c1200
     void CreateChara();                            // 0x1407c1460
+    // Out-of-line in other units (identical-code folded).
+    void DrawSubScene7(Eva::EmDrawContext* ctx);   // ICF 0x1403f13e0: m_chara10->vf11
+    void SetSound(int sound);                      // ICF 0x1407727a0: m_sound4c
 
 private:
     void ChangeMotion(int kind, int id);           // inline; out-of-line as SetMotion
