@@ -50,7 +50,7 @@ int ChangeFade::vf01(ChangeChara* chara) {
     return 0;
 }
 
-int ChangeFade::vf02(ChangeChara* chara) {
+int ChangeFade::vf02(ChangeChara* chara, int target) {
     ChangeArea* area = g_1415681c0->m_area4a68;
     if (chara != nullptr && area != nullptr) {
         int current = area->m_area928;

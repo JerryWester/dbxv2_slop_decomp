@@ -549,6 +549,18 @@ name = "Game/ILobby"
 functions = ["0x1403c2a20", "0x1403c2a30"]
 
 [[unit]]
+name = "Game/Quest/AreaChange"
+complete = false
+inline_level = 2  # the destructors and ResetLoad are inlined (#1092)
+functions = [
+  "0x1407c9f80", "0x1407ca0a0", "0x1407ca160", "0x1407ca1a0",
+  "0x1407ca2a0", "0x1407ca2e0", "0x1407ca330", "0x1407ca340",
+  "0x1407ca350", "0x1407ca470", "0x1407ca490", "0x1407ca4a0",
+  "0x1407ca4c0", "0x1407ca4d0", "0x1407ca520", "0x1407ca7a0",
+  "0x1407ca830", "0x1407caa90", "0x1407caaa0",
+]
+
+[[unit]]
 name = "Game/Quest/RaidBossSpec"
 complete = false
 functions = ["0x1407c6480", "0x1407c64d0", "0x1407c6510", "0x1407c6520", "0x1407c66a0", "0x1407c68c0", "0x1407c6930"]

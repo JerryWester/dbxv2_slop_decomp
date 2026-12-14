@@ -31,7 +31,7 @@ public:
     }
 
     int vf01(ChangeChara* chara) override;   // 0x1407c9620: can the character use its gate
-    int vf02(ChangeChara* chara) override;   // 0x1407c9730: may it pass in this area
+    int vf02(ChangeChara* chara, int target) override;   // 0x1407c9730: may it pass in this area
     int vf03(ChangeChara* chara) override;   // 0x1407c95c0: the gate's target
     void vf04(ChangeChara* chara) override;  // 0x1407c9b50: enter the gate
     int vf05(ChangeChara* chara) override;   // 0x1407c9940: has the enter motion ended

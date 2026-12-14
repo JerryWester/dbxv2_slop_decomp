@@ -222,6 +222,8 @@ public:
     virtual void vf16(const OggyEventPrefix* event);
     virtual void vf17(const OggyEventPrefix* event);
 
+    int IsSuspended();  // sub_14066d5a0: m_flags1b4.suspended
+
 protected:
     bool m_unk1b0;                           // +0x1b0
     union {

@@ -16,7 +16,7 @@ public:
     ~ChangeFade() override;  // 0x1407c8d00
 
     int vf01(ChangeChara* chara) override;  // 0x1407c8dc0: is this the event's player
-    int vf02(ChangeChara* chara) override;  // 0x1407c8e20: is the character in the current area
+    int vf02(ChangeChara* chara, int target) override;  // 0x1407c8e20: is the character in the current area
     int vf03(ChangeChara* chara) override { return m_player08; }  // ICF 0x1400431a0
     void vf04(ChangeChara* chara) override;  // 0x1407c8fc0: fade in
     int vf05(ChangeChara* chara) override;  // 0x1407c8f00

@@ -178,7 +178,7 @@ int ChangeGate::vf01(ChangeChara* chara) {
     return 0;
 }
 
-int ChangeGate::vf02(ChangeChara* chara) {
+int ChangeGate::vf02(ChangeChara* chara, int target) {
     ChangeBattleSystem* battle = g_1415681c0;
     ChangeArea* area = battle->m_area4a68;
     if (chara != nullptr && area != nullptr && chara->m_gate1fd0.GetGate() != nullptr) {

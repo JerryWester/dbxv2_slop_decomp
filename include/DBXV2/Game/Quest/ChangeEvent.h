@@ -11,7 +11,8 @@ struct ChangeChara;
 // (Event/ChangeFade, ChangeFadeBlow, ChangeGate, ChangeRecovery). The
 // constructor and destructor are out of line (the subclasses call them);
 // every other slot is an ICF-folded default. Slots 1-5, 10 and 11 take the
-// character (ChangeGate reads it in each). GUESS: slot names and the other
+// character (ChangeGate reads it in each); AreaChange passes slot 2 the
+// target area too. GUESS: slot names and the other
 // parameters (only the vtable layout and the defaults are confirmed).
 class ChangeEvent {
 public:
@@ -19,7 +20,7 @@ public:
     virtual ~ChangeEvent();  // 0x1407cb2a0; deleting 0x1407cb2b0
 
     virtual int vf01(ChangeChara* chara) { return 0; }
-    virtual int vf02(ChangeChara* chara) { return 0; }
+    virtual int vf02(ChangeChara* chara, int target) { return 0; }
     virtual int vf03(ChangeChara* chara) { return -1; }
     virtual void vf04(ChangeChara* chara) {}
     virtual int vf05(ChangeChara* chara) { return 1; }

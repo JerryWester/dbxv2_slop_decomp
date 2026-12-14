@@ -17,7 +17,7 @@ public:
     ~ChangeRecovery() override;  // ICF with ChangeFade's 0x1407c8d00
 
     int vf01(ChangeChara* chara) override;  // ICF 0x1407c8dc0
-    int vf02(ChangeChara* chara) override;  // ICF 0x1407c8e20
+    int vf02(ChangeChara* chara, int target) override;  // ICF 0x1407c8e20
     int vf03(ChangeChara* chara) override { return m_player08; }
     void vf04(ChangeChara* chara) override;  // ICF 0x1407c8fc0
     int vf05(ChangeChara* chara) override;  // ICF 0x1407c8f00
