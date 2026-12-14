@@ -1,4 +1,5 @@
 #pragma once
+#include <cstring>
 #include "Game/Battle/INetworkEvent.h"
 
 namespace XG {
@@ -42,11 +43,22 @@ struct DbActionReqData {
 static_assert(sizeof(DbActionReqData) == 0x1c, "observed payload size");
 
 struct DbStateData {
+    DbStateData() {
+        m_head.m_unknown03 = 0;
+        std::memset(this, 0, sizeof(*this));
+        m_head.m_type00 = 0x3b;
+        m_head.m_session02 = -1;
+    }
     NetPacketHead m_head;
     unsigned short m_ball08;    // < 7
-    unsigned char m_unknown0a[2];
-    float m_position0c[3];
-    unsigned char m_unknown18[4];
+    unsigned short m_notify0a;  // 1: NeDbState forwards the position to the quest
+    // Separate fields, not an array: a float array gives NeDbState::vf04's
+    // local payload a /GS cookie that the retail function lacks.
+    float m_x0c;
+    float m_y10;
+    float m_z14;
+    unsigned short m_state18;   // NeDbState: 0 idle, 1 request, 2 accepted, 3 done
+    unsigned short m_unknown1a;
 };
 static_assert(sizeof(DbStateData) == 0x1c, "observed payload size");
 
@@ -82,6 +94,8 @@ public:
     ~CPacketDbState() override;                 // 0x14020f920
     int vf01() override;             // 0x14020fd10
     static CPacketDbState* Create(const void* data, int size);  // 0x14020fb40
+    // ICF 0x14020ef00 (GUESS: name).
+    static const DbStateData* GetBody(NetPacketBase* packet);
 };
 
 }  // namespace Battle

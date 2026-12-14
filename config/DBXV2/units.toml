@@ -1074,6 +1074,11 @@ functions = ["0x14020ef70", "0x14020f150", "0x14020f1e0", "0x14020f1f0", "0x1402
 complete = false
 
 [[unit]]
+name = "Game/Battle/NeDbState"
+functions = ["0x14020fe00", "0x140210020", "0x140210090", "0x140210110", "0x140210120", "0x140210160", "0x140210450", "0x140210590", "0x140210c00"]
+complete = false
+
+[[unit]]
 name = "Game/Battle/NeMobStateReceiveFrame"
 complete = true
 functions = [
