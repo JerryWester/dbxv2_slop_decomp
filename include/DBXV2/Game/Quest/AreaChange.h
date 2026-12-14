@@ -68,7 +68,7 @@ public:
     void OpenLoad(int kind, int flag8, int flag10);  // 0x1407ca1a0
     void SetLoadWait(int in, int out);               // 0x1407ca2e0
     void LockGate(short gate, int mode);             // 0x1407ca330
-    void UnlockGate(short gate);                     // 0x1407ca340
+    void UnlockGate(int gate);                       // 0x1407ca340
     int Begin(int target, int force);                // 0x1407ca350
     int IsChanging();                                // 0x1407ca470
     int IsInEnd();                                   // 0x1407ca490
