@@ -9,6 +9,8 @@ namespace Game {
 namespace Battle {
 class Mob;
 struct CombiAnnounceNotification;
+struct CombiDisconnectSnapshot;
+struct CombiCombinationBody;
 namespace Core {
 
 struct MainSystemList08 {
@@ -73,6 +75,8 @@ struct MainSystemSub4D78 {
 struct MainSystemSub4DC8 {
     ~MainSystemSub4DC8();  // sub_14014bb60
     void Func14C130(const CombiAnnounceNotification* data);  // observed caller ABI
+    int Func14C7C0(int value, CombiDisconnectSnapshot* snapshot, int player);
+    void Func14CD10(const CombiDisconnectSnapshot* snapshot, CombiCombinationBody* body);
     unsigned char m_data[0x08];
 };
 

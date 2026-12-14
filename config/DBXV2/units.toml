@@ -1790,6 +1790,11 @@ functions = ["0x14020c790", "0x14020cee0", "0x14020d0c0", "0x14020d2a0"]
 complete = true
 
 [[unit]]
+name = "Game/Battle/NeSystemCombiNetDisconnect"
+functions = ["0x14020c7e0", "0x14020cf50", "0x14020d0d0", "0x14020d110", "0x14020d390", "0x14020d8c0", "0x14020dc10", "0x14020e0a0"]
+complete = false
+
+[[unit]]
 name = "Game/Battle/NeSystemCombiNoticeSE"
 functions = ["0x14020c9d0", "0x14020cfc0", "0x14020d0e0", "0x14020d3d0"]
 complete = true
