@@ -133,6 +133,35 @@ functions = ["orphan"]
         os.utime(base, ns=(newer, newer))
         self.assertEqual(progress.module_progress("fixture"), (1, 3, 6, 8))
 
+    def test_size_buckets_split_never_drafted_and_parked_drafts(self):
+        # first (6 bytes) matches; unmatched (1 byte) is drafted in "primary";
+        # orphan (1 byte) is listed only by "removed", which has no source.
+        self.assertEqual(progress.size_buckets("fixture")[0], ("0-31", 2, 1, 1, 2, 1, 3))
+        self.assertTrue(all(row[1:] == (0,) * 6 for row in progress.size_buckets("fixture")[1:]))
+        self.assertEqual(progress.bucket_label(len(progress.SIZE_BUCKETS) - 1), "4096+")
+        self.write("src/fixture/removed.cpp", "")
+        self.write_object("base", "removed", {"orphan": "cc"})
+        self.assertEqual(progress.size_buckets("fixture")[0], ("0-31", 2, 0, 2, 2, 1, 3))
+
+        with patch.object(progress, "SIZE_TABLE_MODULES", ("fixture",)):
+            text = progress.size_tables()
+        self.assertIn("| 0-31 | 2 | 0 / 2 | 2 | 1 / 3 |", text)
+        self.assertIn("| 4096+ | 0 | 0 / 0 | 0 | 0 / 0 |", text)
+        self.assertIn("| **Total** | **2** | | **2** | |", text)
+
+    def test_write_fills_size_table_markers(self):
+        readme = self.root / "README.md"
+        readme.write_text("<!-- progress:begin -->\nold\n<!-- progress:end -->\n\n"
+                          "<!-- size-progress:begin -->\nold\n<!-- size-progress:end -->\n")
+        with patch.object(progress, "SIZE_TABLE_MODULES", ("fixture",)), \
+                patch.object(sys, "argv", ["progress.py", "--write"]), redirect_stdout(StringIO()):
+            progress.main()
+        text = readme.read_text()
+        self.assertNotIn("old", text)
+        self.assertIn("| `fixture` | 1 / 3 | 33.33% | 75.00% |\n<!-- progress:end -->", text)
+        self.assertIn("<!-- size-progress:begin -->\n`fixture` functions left, by size:", text)
+        self.assertIn("| **Total** | **2** | | **2** | |\n<!-- size-progress:end -->", text)
+
     def test_preserves_crlf_and_skips_an_identical_readme_write(self):
         readme = self.root / "README.md"
         prefix = b"# Fixture\r\n\r\n<!-- progress:begin -->\r\n"
