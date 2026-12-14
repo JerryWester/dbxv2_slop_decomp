@@ -568,6 +568,7 @@ functions = [
 
 [[unit]]
 name = "Game/Quest/EventDemo"
+complete = true
 functions = ["0x1407e8790", "0x1407e8820", "0x1407e88c0", "0x1407e8970", "0x1407e8980", "0x1407e89a0", "0x1407e89b0", "0x1407e89c0", "0x1407e8a20"]
 
 [[unit]]
