@@ -30,6 +30,10 @@ struct DragonBallBattle {
 };
 extern DragonBallBattle* g_1415681c0;
 
+void QuestDBObject::Collect(int item) {
+    GrantDragonBallItem(item);
+}
+
 QuestDBObject::QuestDBObject() : m_index90(0), m_unka0(Eva::EmMathConst::vW), m_placedd0(0) {
     SetKind(2);
 }

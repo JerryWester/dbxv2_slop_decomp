@@ -3982,18 +3982,34 @@ discoveries = ["Loops over the five slots match only as signed int i < sizeof(a)
 
 [[unit]]
 module = "DBXV2"
-name = "Game/Quest/QuestDBObject"
-band = 2
-reason = "Claim #1149: Eight small QuestObject overrides and helpers (largest 0x75 bytes) around one borrowed manager; the destructor uses the folded std::string destructor (#1149). 8/8 exact with MSVC v141."
+name = "Game/Quest/QuestDBCollectObject"
+band = 3
+reason = "Claim #1150: Six functions up to 0x1ca bytes: a QuestObject subclass whose constructor expands Create, and a hand-in loop over the seven dragon balls with a home-space item array (#1150). 6/6 exact with MSVC v141."
 scope_reviewed = true
 layout_known = true
-scope_notes = "RTTI vtable 0x141109198 (QuestDBObject : QuestObject): ctor 0x1407b3b20, ??_G 0x1407b3ba0, Setup, Draw, Create, slot 8, Remove, Update. Slot 2 is the shared Release thunk 0x1407b37f0 (QuestDBCollectObject's unit). 0x1407b3db0 is a separate vector constructor."
-scope_functions = ["0x1407b3b20", "0x1407b3ba0", "0x1407b3c00", "0x1407b3c70", "0x1407b3cb0", "0x1407b3d00", "0x1407b3d20", "0x1407b3d60"]
+scope_notes = "RTTI vtable 0x141109098 (QuestDBCollectObject : QuestObject): ctor 0x1407b3690 (expands Create), ??_G 0x1407b37a0, the shared Release thunk 0x1407b37f0, Create 0x1407b3800, OnPickUp 0x1407b38e0, Update 0x1407b3b00. 0x1407b3ab0 belongs to QuestDBObject (Collect)."
+scope_functions = ["0x1407b3690", "0x1407b37a0", "0x1407b37f0", "0x1407b3800", "0x1407b38e0", "0x1407b3b00"]
 class_recovery = "reviewed"
-recovery_notes = "8/8 exact. The dragon ball manager is a borrowed view; m_unka0 and m_nameb0 are written by other units."
+recovery_notes = "6/6 exact. No own fields; virtual interface reviewed against the vtable. The dragon ball manager, quest item tables and network action are borrowed views."
+behavior = "Dragon ball hand-in point (locator QUEST_DB_COLLECT, default -33, 1.35, 60): when a player touches it, up to two dragon balls that player carries grant their quest items and queue a dragon ball network action; the player then plays a reaction and the HUD is notified."
+elapsed_hours = 0.5
+iterations = 9
+discoveries = ["The constructor and Create match only with the position local in its own scope (retail tail-calls the locator registration)."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Quest/QuestDBObject"
+band = 2
+reason = "Claim #1149: Nine small QuestObject overrides and helpers (largest 0x75 bytes) around one borrowed manager; the destructor uses the folded std::string destructor (#1149). 9/9 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI vtable 0x141109198 (QuestDBObject : QuestObject): Collect 0x1407b3ab0 (called on kind-2 objects from 0x1408071c6, so a QuestDBObject member; its body is the inline GrantDragonBallItem also expanded in QuestDBCollectObject::OnPickUp), ctor 0x1407b3b20, ??_G 0x1407b3ba0, Setup, Draw, Create, slot 8, Remove, Update. Slot 2 is the shared Release thunk 0x1407b37f0 (QuestDBCollectObject's unit). 0x1407b3db0 is a separate vector constructor."
+scope_functions = ["0x1407b3ab0", "0x1407b3b20", "0x1407b3ba0", "0x1407b3c00", "0x1407b3c70", "0x1407b3cb0", "0x1407b3d00", "0x1407b3d20", "0x1407b3d60"]
+class_recovery = "partial"
+recovery_notes = "9/9 exact. The dragon ball manager is a borrowed view; m_unka0 and m_nameb0 are written by other units."
 behavior = "Dragon ball field object: places ball m_index90 through the battle system's dragon ball manager (+0x4a70), follows the position the manager keeps for it, and removes it again."
-elapsed_hours = 0.2
-iterations = 3
+elapsed_hours = 0.4
+iterations = 5
 discoveries = []
 
 [[unit]]
@@ -4005,7 +4021,7 @@ scope_reviewed = true
 layout_known = true
 scope_notes = "RTTI vtable 0x141109bb8 (QuestHudObject : Menu::OggyBase), ctor 0x1407bf710, ??_G 0x1407bf7f0, overrides vf03/vf04/vf09 and the four helpers before QuestObject's next class; QuestVfxOwner ??_G 0x1407bf8a0 is emitted here through the inline ctor. Its slots 8/13 (0x1407c44f0, 0x1407c4540) stay external."
 scope_functions = ["0x1407bf710", "0x1407bf7f0", "0x1407bf8a0", "0x1407bf8f0", "0x1407bf960", "0x1407bf9f0", "0x1407bfb50", "0x1407bfbc0", "0x1407bfc00", "0x1407bfc40"]
-class_recovery = "reviewed"
+class_recovery = "partial"
 recovery_notes = "10/10 exact. Layout +0x1d8..+0x200 typed from the accessors; the label object, battle system and player are borrowed views. QuestVfxOwner overrides (slots 8, 13) and the m_unknown1d8 field remain unrecovered."
 behavior = "Action-marker HUD of a quest object: plays effect 0x1ae over the owner while it has flag 0x40000000, and shows the BHD_ACT_00_00x label (radius 2.25 or 6.0) when the local player is within range and the owner has flag 0x80000000; hides both when the owner is disabled, kind 2, state 1 or the player is in states 11/12."
 elapsed_hours = 0.6
