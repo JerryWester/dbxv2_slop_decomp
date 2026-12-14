@@ -183,6 +183,7 @@ public:
     int ReplaceSkill(int slot, int skill);           // 0x1407e81a0
 
     int GetType();
+    int GetQuestCharaId();  // ICF 0x140046ee0: m_questChara28
     float GetStat6();
     float GetStat7();
     float GetStat8();

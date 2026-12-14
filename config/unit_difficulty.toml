@@ -4049,6 +4049,22 @@ discoveries = ["Retail reads the by-value offset with movups (matched with _mm_l
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/QuestNpcCharaAnimObject"
+band = 1
+reason = "Claim #1153: quest NPC holding a chara motion, 4 small functions. 4/4 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI vtable 0x141109d58 overrides only slot 3 of QuestNpcObject; ctor, inline dtor (deleting wrapper), slot 3 and the motion-id setter called by the quest object factory sub_140802700 (layout kind 7, 0xf0 bytes)."
+scope_functions = ["0x1407bfff0", "0x1407c0020", "0x1407c0070", "0x1407c0080"]
+class_recovery = "reviewed"
+recovery_notes = "4/4 exact (186 of 186 bytes). Layout (one motion id at +0xe0, size 0xf0) and its single override recovered."
+behavior = "A quest NPC that, after rebuilding its chara, ends the talk pose and plays motion kind 5 with the id from its layout record."
+elapsed_hours = 0.15
+iterations = 2
+discoveries = ["The destructor is user-declared and inline: the deleting wrapper restores the vtable before the QuestNpcObject destructor."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/QuestNpcModel"
 band = 4
 reason = "Claim #1151: Havok-inlined body creation, inlined motion/rotation helpers and a GS-protected chara setup (#1151) 23/27 exact with MSVC v141."
@@ -4062,6 +4078,22 @@ behavior = "Quest NPC model: loads the chara/costume resource, creates the Chara
 elapsed_hours = 3.0
 iterations = 60
 discoveries = ["Load's request releases its std::vector<int> list through the shared out-of-line _Tidy (ICF sub_1400577f0)", "IChara::vf92 (look at) takes its offset EmVector by value: the caller builds a stack temporary from EmMathConst::vW", "ApplyRotation is inlined into CreateChara only with __forceinline; the inline helper is otherwise kept out of line", "CreateChara has a /GS cookie in retail; no plain EmVector or EmMatrix local produces it, so the GS buffer type in the position update is still unknown", "CreateBody(const EmVector&) builds an hknpBodyCinfo with an hknpCapsuleShape inline and is left unwritten"]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Quest/QuestNpcObject"
+band = 3
+reason = "Claim #1152: quest NPC field object, 27 functions (largest PlayVoice 0x3e2). 25/27 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Vtable 0x14110a028 (19 slots; slot 11 is the shared QuestObject SetPosition, slot 12 the shared empty stub) plus the non-virtual talk/voice/cast helpers 0x1407c1c30-0x1407c2910 and the QuestNpcCast vcall thunk 0x1407c1a00 that vf15 passes to the cast link iteration."
+scope_functions = ["0x1407c18c0", "0x1407c19a0", "0x1407c1a00", "0x1407c1a10", "0x1407c1a90", "0x1407c1b00", "0x1407c1b70", "0x1407c1be0", "0x1407c1c20", "0x1407c1c30", "0x1407c1c60", "0x1407c1c90", "0x1407c1d40", "0x1407c1d60", "0x1407c1db0", "0x1407c21a0", "0x1407c23b0", "0x1407c2410", "0x1407c2490", "0x1407c24d0", "0x1407c2540", "0x1407c2820", "0x1407c2850", "0x1407c28d0", "0x1407c2910", "0x1407c2950", "0x1407c2a70"]
+class_recovery = "partial"
+recovery_notes = "25/27 exact (4144 of 4787 bytes). Layout 0xe0 (talk player/state, sound, cast ids, name string, model pointer) and the full virtual interface recovered; QuestNpcCast, the quest system, battle, player and script are local partial views at the offsets used."
+behavior = "Places a quest NPC: owns its QuestNpcModel, mirrors visibility/talk flags with its event cast, turns to and talks with the player who picks it up (voice code from the chara/costume or mob voice tables), drives the talk state machine (idle/sound/wait/next value) and hands the cast id to the quest script and object request queue."
+elapsed_hours = 2.8
+iterations = 38
+discoveries = ["25/27 exact. SetFlags (0x74 vs 0x76: the original keeps ~flags in ebx and clobbers it for the cast update, with this in rdi; equivalent ternary, local-copy and branch forms all reproduce a copy instead) and OnPickUp (92%: r14/r15 swap between the player index and the quest pointer) remain.", "0x1407c1a00 is the compiler vcall thunk ??_9QuestNpcCast@...$BDFI@AA: ForEachLink takes a pointer to member and is passed &QuestNpcCast::Notify (vtable +0x358); a REX-less jmp identifies it.", "QuestNpcQuestSystem::GetCast is __forceinline: Update's inline budget otherwise keeps it out of line while vf03, PlayVoice and OnPickUp inline it.", "Range checks written 'i >= 0 && (unsigned)i < N' keep the js + cmp/jae pair (and int, not bool, keeps the flag in a register for OnPickUp); PlayVoice's '>= 10 sets CAQR_' tail runs after both table branches."]
 
 [[unit]]
 module = "DBXV2"
@@ -5151,7 +5183,8 @@ elapsed_hours = 0.5077
 iterations = 4
 blockers = ["ResetMultiplicative remains683/683 with two MOV-store group differences: native DWORDzero+f8 and QWORD(1.0f,0)+f0, source QWORDzero+f4 and DWORD1.0f+f0. Seek actual consumers/original field grouping or initializer boundary forf0/f4/f8 before further type/ordering variants; no demonstrated global compiler barrier."]
 deferred_reason = "Land clean1/2 partial, complete=false. Source and target have87 instructions, identical832-byte effects, same two memset services and identical unwind; only store pairing differs. Assignment grouping and float-f4 probes both produced the same larger692-byte code and were restored. Shared normal-reset effects/receiver contract is available for reclaiming#1143; original nominal return type remains unclaimed because no known consumer observes it."
-discoveries = ["#1146 calibration only: four compiler/compare passes: initial13exact/683partial; movef4zero besidef0factor ->692bytes and different register color; changef4tofloat -> identical692-byte code, no evidence supporting that type change; restore original683-byte source/unsigned unknown-word view. No unsupported probes retained and no compiler/SDK/visibility/exception/register/alignment changes.", "#1146 standard memset target0x140eb0dd2 is independently resolved through its6-byte FF25 import bridge to the named memset IAT entry, without CRT body analysis. Exact additive relocation offset/type and partial call sequence/arguments are verified. Both methods have identical native/source unwind headers/codes (additive leaf, multiplicative handler-free frame); no cleanup/IP-state tables. Relocation tool finds1exact,0flags,1unresolved memset independently verified by that import bridge.", "#1146 local fixture2048 paired actual native/canonical-MSVC cases passes for both methods, four4-byte storage alignments and256 patterns, checking every byte, guards, two clear-span calls and idempotence. Current restored executable code/references equals the tested initial object, so no redundant fixture run. Host harness/memset service under ASan/UBSan; mapped code uninstrumented. No invalid storage, Windows exceptions, original object lifetime/full class API or concurrent/torn-write observation proof.", "#1146 separate straight-line instruction interpreter proves all832 final bytes constant and equal for every initial representation, with matching standard-memset calls and incidental RAX roles; neither method reads old object bytes. This normal valid-storage/standard-CRT effect proof supplements exact matching and does not turn the683-byte partial into a match or establish concurrent write visibility.", "#1146 all7135 prior exact instruction/relocation tuples retained;593 old compiler objects byte-identical and full function/runtime/cleanup inventories identical for Mob,NeSystemCombiDownRecovery,Hud,NoticeSE despite debug/include changes. No existing source method body or implicit constructor was changed.118 tooling tests and canonical full Ninja pass; regenerated both progress tables include one new exact13-byte method plus the sourced683-byte partial."]
+discoveries = ["#1146 calibration only: four compiler/compare passes: initial13exact/683partial; movef4zero besidef0factor ->692bytes and different register color; changef4tofloat -> identical692-byte code, no evidence supporting that type change; restore original683-byte source/unsigned unknown-word view. No unsupported probes retained and no compiler/SDK/visibility/exception/register/alignment changes.", "#1146 standard memset target0x140eb0dd2 is independently resolved through its6-byte FF25 import bridge to the named memset IAT entry, without CRT body analysis. Exact additive relocation offset/type and partial call sequence/arguments are verified. Both methods have identical native/source unwind headers/codes (additive leaf, multiplicative handler-free frame); no cleanup/IP-state tables. Relocation tool finds1exact,0flags,1unresolved memset independently verified by that import bridge.", "#1146 local fixture2048 paired actual native/canonical-MSVC cases passes for both methods, four4-byte storage alignments and256 patterns, checking every byte, guards, two clear-span calls and idempotence. Current restored executable code/references equals the tested initial object, so no redundant fixture run. Host harness/memset service under ASan/UBSan; mapped code uninstrumented. No invalid storage, Windows exceptions, original object lifetime/full class API or concurrent/torn-write observation proof.", "#1146 separate straight-line instruction interpreter proves all832 final bytes constant and equal for every initial representation, with matching standard-memset calls and incidental RAX roles; neither method reads old object bytes. This normal valid-storage/standard-CRT effect proof supplements exact matching and does not turn the683-byte partial into a match or establish concurrent write visibility.", "#1146 all7135 prior exact instruction/relocation tuples retained;593 old compiler objects byte-identical and full function/runtime/cleanup inventories identical for Mob,NeSystemCombiDownRecovery,Hud,NoticeSE despite debug/include changes. No existing source method body or implicit constructor was changed.118 tooling tests and canonical full Ninja pass; regenerated both progress tables include one new exact13-byte method plus the sourced683-byte partial.", "#1146 final integration through upstream4364f67f preserves all7135 prior exact tuples and the byte-identical stat object, retaining the2048-case fixture and byte-effect proof. Of597 old objects572 byte-identical and21 more full runtime-identical; four runtime changes trace to imported Animation/EmShaderContext source helpers, CPacketDbAction CRT link directives, and Chara header virtual declarations. Chara correction moves the formerly appended vf58 overload into its actual slot58 and replaces earlier pure placeholders, with every old emitted method unchanged. All these source/header inputs were imported, not edited as stat-body probes. Full integrated canonical Ninja and regenerated progress pass;118 tooling-test result remains applicable because no tooling/test changes were imported."]
+
 
 [[unit]]
 module = "DBXV2"
