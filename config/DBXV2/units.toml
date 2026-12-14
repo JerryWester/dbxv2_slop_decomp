@@ -273,6 +273,12 @@ inline_level = 2  # #806: packet lifetime boundary, as CPacketMasterChange
 functions = ["0x14020c410", "0x14020c440", "0x14020c450", "0x14020c4a0"]
 
 [[unit]]
+name = "Game/Battle/CPacketSystemCombiDownRecovery"
+inline_level = 2
+complete = true
+functions = ["0x14020e5e0", "0x14020e6d0", "0x14020e7c0", "0x14020eb10"]
+
+[[unit]]
 name = "Game/Battle/CPacketSystemCombination"
 inline_level = 2  # #806: packet lifetime boundary
 complete = true
