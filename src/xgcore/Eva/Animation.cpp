@@ -1,5 +1,6 @@
 #include "XG/Heap.h"
 #include "Eva/Animation.h"
+#include "Eva/EmQuatMath.h"
 #include <cfloat>
 #include <cstdint>
 #include <math.h>
@@ -33,11 +34,8 @@ void animationAdd(const AnimationMergeParam* param);
 unsigned __int64 sub_1800a0890(int type, const NodeHead& head, unsigned __int64 reserved);
 AnimationSequencer* sub_1800a1590(const EAN_HEADER* header);
 
-EmQuat* QuatMultiply(EmQuat* lhs, const EmQuat* rhs);
 // GUESS: names.
-void QuatSlerp(EmVector* out, const EmVector* from, const EmVector* to, float weight);  // sub_180037e80
 void QuatToEuler(const EmQuat* q, float* x, float* y, float* z);                        // sub_180037bf0, radians
-void QuatFromEuler(EmQuat* out, float x, float y, float z);
 // Expands half floats, sub_180037a10.
 void HalfToFloat(float* out, const unsigned short* in, unsigned int count);
 
