@@ -1757,6 +1757,11 @@ complete = false
 functions = ["0x140206c60", "0x140206d70", "0x140206db0", "0x140206e30", "0x140206e40", "0x140207040", "0x140207130"]
 
 [[unit]]
+name = "Game/Battle/NeSystemCombiAnnaounce"
+functions = ["0x14020c530", "0x14020ce00", "0x14020d0a0", "0x14020d100", "0x14020d130", "0x14020d690", "0x14020d870", "0x14020d990", "0x14020df90"]
+complete = false
+
+[[unit]]
 name = "Game/Battle/NeSystemCombiHud"
 functions = ["0x14020c790", "0x14020cee0", "0x14020d0c0", "0x14020d2a0"]
 complete = true
