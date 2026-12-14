@@ -1,8 +1,87 @@
+#include "Eva/EmMatrixMath.h"
 #include "Eva/Skeleton.h"
+#include <cfloat>
 #include <cmath>
 
 namespace XG {
 namespace Eva {
+
+// Euler angles in radians of a quaternion, normalised first (sub_180037bf0):
+// y from the [0][2] element of its rotation matrix, z from [0][0] and [0][1],
+// x from the remaining row elements rotated back by z. Partial: the normalised
+// copy is stored with movdqa in retail (movaps here), and the products are
+// scheduled differently.
+void QuatToEuler(const EmQuat* q, float* x, float* y, float* z) {
+    EmVector n;
+    const float length2 = q->x * q->x + q->y * q->y + q->z * q->z + q->w * q->w;
+    if (length2 == 0.0f) {
+        n.v = EmMathConst::qIdentity.v;
+    } else {
+        n.v = _mm_div_ps(q->v, _mm_set1_ps(std::sqrt(length2)));
+    }
+    const float xz = n.x * n.z, wx = n.w * n.x, xx = n.x * n.x, xy = n.x * n.y;
+    const float zz = n.z * n.z, yz = n.y * n.z, wy = n.w * n.y, yy = n.y * n.y, wz = n.w * n.z;
+    const float m00 = 1.0f - (2.0f * yy + 2.0f * zz);
+    const float m01 = 2.0f * wz + 2.0f * xy;
+    const float m02 = 2.0f * (xz - wy);
+    const float c = 1.0f - m02 * m02;
+    *y = std::atan2(-m02, c > 0.0f ? std::sqrt(c) : 0.0f);
+    float cz = 1.0f, sz = 0.0f;
+    const float length = std::sqrt(m01 * m01 + m00 * m00);
+    if (length != 0.0f) {
+        sz = m01 / length;
+        cz = m00 / length;
+    }
+    const float m10 = 2.0f * (xy - wz);
+    const float m11 = 1.0f - (2.0f * xx + 2.0f * zz);
+    const float m20 = 2.0f * wy + 2.0f * xz;
+    const float m21 = 2.0f * (yz - wx);
+    *x = std::atan2(m20 * sz - m21 * cz, m11 * cz - m10 * sz);
+    *z = std::atan2(sz, cz);
+}
+
+static inline float negateFloat(float value) {
+    float result = value;
+    *reinterpret_cast<unsigned int*>(&result) ^= 0x80000000;
+    return result;
+}
+
+// Spherical interpolation from a to b along the shorter arc (sub_180037e80),
+// linear when they are nearly parallel.
+void QuatSlerp(EmVector* out, const EmVector* a, const EmVector* b, float t) {
+    if (t <= 0.0f) {
+        *out = *a;
+        return;
+    }
+    if (t >= 1.0f) {
+        *out = *b;
+        return;
+    }
+    if (a->x == b->x && a->y == b->y && a->z == b->z && a->w == b->w) {
+        *out = *a;
+        return;
+    }
+    float cosine = a->x * b->x + a->y * b->y + a->z * b->z + a->w * b->w;
+    float sign;
+    if (cosine < 0.0f) {
+        cosine = negateFloat(cosine);
+        sign = -1.0f;
+    } else {
+        sign = 1.0f;
+    }
+    float wa, wb;
+    if (cosine < 1.0f - FLT_EPSILON) {
+        const float angle = std::acos(cosine);
+        const float inv = 1.0f / std::sqrt(1.0f - cosine * cosine);
+        wb = std::sin(angle * t) * inv;
+        wa = std::sin((1.0f - t) * angle) * inv;
+    } else {
+        wb = t;
+        wa = 1.0f - t;
+    }
+    wb *= sign;
+    out->v = _mm_setr_ps(b->x * wb + a->x * wa, b->y * wb + a->y * wa, b->z * wb + a->z * wa, b->w * wb + a->w * wa);
+}
 
 void EmQuat::FromEuler(float x, float y, float z) {
     x *= 0.5f;
@@ -199,6 +278,17 @@ void MatrixRotationAxis(EmMatrix* out, const EmVector* axis, float s, float c) {
     out->r[1] = _mm_setr_ps(r2.z, r0.y, r1.x, 0.0f);
     out->r[2] = _mm_setr_ps(r1.y, r2.x, r0.z, 0.0f);
     out->r[3] = _mm_setr_ps(0.0f, 0.0f, 0.0f, 1.0f);
+}
+
+// sub_180041890. Unexported; the inverse below calls the internal copy from
+// Eva/EmMatrixMath.h, as retail keeps its pointers in rdx and r8 across the call.
+float EmMatrixDeterminant(const EmMatrix* m) {
+    return DeterminantOf(*m);
+}
+
+// sub_180041aa0, unexported (EmObject, EmShaderContext and the WIT shader driver).
+void EmMatrixInverse(EmMatrix* out, const EmMatrix* in) {
+    InverseOf(out, *in, MatrixDeterminant(in));
 }
 
 }  // namespace Eva

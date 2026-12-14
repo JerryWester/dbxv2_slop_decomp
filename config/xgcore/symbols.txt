@@ -1607,8 +1607,8 @@
 0x180037780 0x27f frag_180037780 kind=frag
 0x1800379ff 0xd frag_1800379ff kind=frag
 0x180037a10 0x1d4 sub_180037a10 kind=func
-0x180037bf0 0x28a sub_180037bf0 kind=func
-0x180037e80 0x5a sub_180037e80 kind=func
+0x180037bf0 0x28a ?QuatToEuler@Eva@XG@@YAXPEBUEmQuat@12@PEAM11@Z kind=func  # private math helper
+0x180037e80 0x5a ?QuatSlerp@Eva@XG@@YAXPEAUEmVector@12@PEBU312@1M@Z kind=func  # private math helper
 0x180037eda 0x62 frag_180037eda kind=frag
 0x180037f3c 0xb9 frag_180037f3c kind=frag
 0x180037ff5 0x76 frag_180037ff5 kind=frag
@@ -1892,8 +1892,8 @@
 0x180041520 0x6c sub_180041520 kind=leaf
 0x180041590 0x2cc sub_180041590 kind=func
 0x180041860 0x22 sub_180041860 kind=leaf
-0x180041890 0x209 sub_180041890 kind=func
-0x180041aa0 0x80b sub_180041aa0 kind=func
+0x180041890 0x209 ?EmMatrixDeterminant@Eva@XG@@YAMPEBUEmMatrix@12@@Z kind=func  # private math helper
+0x180041aa0 0x80b ?EmMatrixInverse@Eva@XG@@YAXPEAUEmMatrix@12@PEBU312@@Z kind=func  # private math helper
 0x1800422b0 0x15 ??0EmRandom@Eva@XG@@QEAA@XZ kind=leaf  # exact (export)
 0x1800422d0 0x80 sub_1800422d0 kind=func
 0x180042350 0xc3 sub_180042350 kind=func
@@ -7006,8 +7006,8 @@
 0x180106054 0x1c sub_180106054 kind=leaf
 0x180106070 0x51 sub_180106070 kind=func
 0x1801060c2 0x6 sub_1801060c2 kind=leaf
-0x1801060c8 0x6 sub_1801060c8 kind=leaf
-0x1801060ce 0x6 sub_1801060ce kind=leaf
+0x1801060c8 0x6 acosf kind=leaf  # import thunk
+0x1801060ce 0x6 atan2f kind=leaf  # import thunk
 0x1801060d4 0x6 sub_1801060d4 kind=leaf
 0x1801060da 0x6 cosf kind=leaf  # import thunk
 0x1801060e0 0x6 sub_1801060e0 kind=leaf

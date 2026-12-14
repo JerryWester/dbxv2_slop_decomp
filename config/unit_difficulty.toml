@@ -2394,23 +2394,27 @@ band = 3
 reason = "Issue #237: ready queue rank 1, effort 12.28, medium confidence; no eligible work skipped. Three arithmetic probes restored, still 0/5 matching. An isolated comparison of the actual helper bodies reproduces private-call pointer preservation with LTCG (#233), without resolving scalar/vector scheduling differences."
 scope_reviewed = true
 layout_known = true
-scope_notes = "Reviewed all five math routines and private call relationships. EmQuat/EmVector are aligned 16-byte XYZW values, EmMatrix is four aligned rows (64 bytes), Transform is translate/rotate/scale at 0/0x10/0x20 (48 bytes). Matrix multiplication captures all source rows before destination stores, supporting aliasing. Compose branches around zero local translation and identity local rotation, calls QuatMultiply up to three times and always combines scale. Required pure math layouts are known; skeleton ownership is outside this TU."
+scope_notes = "Reviewed all five math routines and private call relationships. EmQuat/EmVector are aligned 16-byte XYZW values, EmMatrix is four aligned rows (64 bytes), Transform is translate/rotate/scale at 0/0x10/0x20 (48 bytes). Matrix multiplication captures all source rows before destination stores, supporting aliasing. Compose branches around zero local translation and identity local rotation, calls QuatMultiply up to three times and always combines scale. Required pure math layouts are known; skeleton ownership is outside this TU. #1126: sub_180041890 (determinant) and sub_180041aa0 (inverse) are unexported pure matrix helpers with no class and no other owner; EmObject, EmShaderContext and the WIT shader driver call the inverse, which calls the determinant with its pointers kept in rdx/r8, so both belong with the other unowned matrix routines here. sub_180037bf0 (quaternion to Euler) and sub_180037e80 (slerp) have no owner either, are called from Animation and EmObject, and lie directly before EmQuat::FromEuler in this unit's range."
 scope_functions = [
   "0x18000f8e0",
   "0x180010840",
   "0x1800115e0",
   "0x1800117c0",
+  "0x180037bf0",
+  "0x180037e80",
   "0x180038120",
   "0x18003bf70",
   "0x18003c140",
+  "0x180041890",
+  "0x180041aa0",
 ]
 blockers = [
   "MatrixRotationAxis (0x161 vs 0x164 bytes): retail loads the axis before it splats 1-c in place (xmm1 and xmm0); this build copies the scalar first and exchanges the two registers in the rest of that chain. No source form tried changes this (#978).",
 ]
-deferred_reason = "6/7 exact. MatrixRotationAxis differs only in the order of one load and one shuffle and the two registers that follow from it. By-value, by-reference and mixed operand helpers, pointer, reference and member forms, statement orders and splat forms were varied; none gave the retail order."
+deferred_reason = "10/11 exact. QuatToEuler (0x28a vs 0x289 bytes) stores the normalised copy with movdqa in retail and movaps here, and schedules the nine products differently; inline normalize helpers, temporaries, EmQuat/EmVector types, operand and declaration orders were tried (#1126). MatrixRotationAxis differs only in the order of one load and one shuffle and the two registers that follow from it. By-value, by-reference and mixed operand helpers, pointer, reference and member forms, statement orders and splat forms were varied; none gave the retail order."
 class_recovery = "partial"
-recovery_notes = "#978: 6/7 listed functions exact. EmMatrix, EmQuat and Transform have in-place product operators and EmQuat converts from Euler angles; the operator and FromEuler names are guesses, the member form is supported only by the match. Other Eva units still declare the old free functions MultiplyMatrix, QuatMultiply, QuatFromEuler and ComposeTransform; they need their own claims to move to the operators."
-behavior = "Multiply quaternions, generate row-vector rotation matrices, convert Euler half angles, multiply in-place matrices with alias support, compose scaled/rotated translation, rotation and scale while skipping identity local components, extract a quaternion from a matrix by its largest diagonal term, and build a rotation matrix about a unit axis."
+recovery_notes = "#978: 6/7 listed functions exact. #1126: 10/11 with the determinant, inverse and slerp exact and QuatToEuler partial; the names EmMatrixDeterminant, EmMatrixInverse, QuatSlerp and QuatToEuler follow the callers' existing declarations and are guesses. EmMatrix, EmQuat and Transform have in-place product operators and EmQuat converts from Euler angles; the operator and FromEuler names are guesses, the member form is supported only by the match. Other Eva units still declare the old free functions MultiplyMatrix, QuatMultiply, QuatFromEuler and ComposeTransform; they need their own claims to move to the operators."
+behavior = "Multiply quaternions, generate row-vector rotation matrices, convert Euler half angles, multiply in-place matrices with alias support, compose scaled/rotated translation, rotation and scale while skipping identity local components, extract a quaternion from a matrix by its largest diagonal term, build a rotation matrix about a unit axis, compute a 4x4 determinant from 2x2 minors and invert a matrix through its adjugate (with a retail typo in element [0][0] that only matters for non-affine matrices), interpolate quaternions spherically along the shorter arc (linear when nearly parallel) and convert a quaternion to Euler angles through its rotation matrix elements."
 elapsed_hours = 0.106
 iterations = 4
 discoveries = [
@@ -2425,6 +2429,9 @@ discoveries = [
   "#978: ComposeTransform needs QuatMultiply with internal linkage in the same file to keep both arguments in r8/r9, so the file has a static noinline copy beside the external operator. Its calls are the same retail function 0x1800115e0. Comparisons go through a component-wise inline helper and products through by-value vector helpers.",
   "#978: QuatToMatrix depends on the order of the nine products and the nine stores; found by a search over statement and operand order of the same arithmetic. Doubling as q * 2.0f or q + q is not distinguishable after /fp:fast.",
   "#978: MatrixToQuat 0x18003bf70 and MatrixRotationAxis 0x18003c140 have no class or other owner and are called from several Eva units, so they were added here.",
+  "#1126: added sub_180041890 and sub_180041aa0, both exact. Bodies decoded by symbolic execution of the retail scalar code and checked numerically against numpy's inverse: every element agrees except [0][0], whose third cofactor term uses [2][1] * [2][2] instead of [3][1] * [2][2] (kept). The inverse must compute its sixteen elements from [3][3] down to [0][0]; the forward order gives the same products in the opposite schedule (2043 vs 2059 bytes). It calls the determinant with internal linkage (rdx and r8 live across the call), so Eva/EmMatrixMath.h has static copies of both for callers and TransformMath defines the external ones on the same forceinline bodies. Measurements for #1126: about 0.3 h from claim to verification, 3 compile/compare iterations (first attempt, reversed order, comment change).",
+  "#1126 next: EmShaderContext, EmShaderDriverChain (WIT) and EmObject still declare EmMatrixInverse as an external function; switching them to the static MatrixInverse in Eva/EmMatrixMath.h needs claims on those units (#961 notes WIT needs the body with internal linkage).",
+  "#1126: QuatSlerp matched once the sign flip of a negative cosine went through an integer xor on a float copy (negateFloat, like absFloat in Eva/Animation) and the threshold was 1 - FLT_EPSILON. It takes EmVector pointers: its copies are movdqa stores. Its calls are acosf and sinf, QuatToEuler's atan2f; the two import thunks were renamed from their IAT entries. QuatToEuler needed m00/m01/m02 before the first atan2f call and the other elements after it, and cz/sz as two divisions by the length. Animation and EmObject still declare both as external; static copies for them (as in Eva/EmQuatMath.h) are left to claims on those units. Measurements: about 0.35 h and roughly 25 compile/compare iterations for these two functions.",
 ]
 
 [[unit]]
