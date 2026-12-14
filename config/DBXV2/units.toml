@@ -624,6 +624,10 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Quest/QSTResourceManager"
+functions = ["0x1407c34c0", "0x1407c3530", "0x1407c3570", "0x1407c35d0", "0x1407c3610", "0x1407c36e0", "0x1407c3730", "0x1407c3870", "0x1407c38c0"]
+
+[[unit]]
 name = "Game/Quest/QuestBGM"
 complete = false
 functions = [
@@ -1819,6 +1823,11 @@ functions = ["0x14020c530", "0x14020ce00", "0x14020d0a0", "0x14020d100", "0x1402
 complete = false
 
 [[unit]]
+name = "Game/Battle/NeSystemCombiDownRecovery"
+functions = ["0x14020c740", "0x14020ce70", "0x14020d0b0", "0x14020d1b0"]
+complete = true
+
+[[unit]]
 name = "Game/Battle/NeSystemCombiHud"
 functions = ["0x14020c790", "0x14020cee0", "0x14020d0c0", "0x14020d2a0"]
 complete = true
@@ -1832,6 +1841,11 @@ complete = false
 name = "Game/Battle/NeSystemCombiNoticeSE"
 functions = ["0x14020c9d0", "0x14020cfc0", "0x14020d0e0", "0x14020d3d0"]
 complete = true
+
+[[unit]]
+name = "Game/Battle/NeSystemCombination"
+functions = ["0x14020ca20", "0x14020d030", "0x14020d0f0", "0x14020d120", "0x14020d4f0", "0x14020d6e0", "0x14020d780", "0x14020d910", "0x14020de70", "0x14020e2f0"]
+complete = false
 
 [[unit]]
 name = "Game/Battle/NeSystemFlag"
@@ -2421,7 +2435,7 @@ functions = ["0x1405628a0", "0x140562980", "0x1405629d0", "0x140562a20", "0x1405
 
 [[unit]]
 name = "Game/Menu/LoadVs"
-functions = ["0x140563df0", "0x1405640a0", "0x1405640f0", "0x140564190", "0x140564b80", "0x140564fd0", "0x140566210", "0x140563080", "0x1405647e0", "0x140564c30", "0x140566ca0"]
+functions = ["0x140563df0", "0x1405640a0", "0x1405640f0", "0x140564190", "0x140564b80", "0x140564fd0", "0x140566210", "0x140563080", "0x1405647e0", "0x140564c30", "0x140566ca0", "0x140566f10", "0x140567210", "0x140567420", "0x140567e00", "0x140567e20"]
 
 [[unit]]
 name = "Game/Menu/LogoutDialog"
@@ -2432,6 +2446,11 @@ functions = ["0x14057f660", "0x14057f6d0", "0x14057f740", "0x14057f760", "0x1405
 name = "Game/Menu/SelectCharacter"
 complete = false
 functions = ["0x1405e1c60", "0x1405e2120", "0x1405e2160", "0x1405e2460", "0x1405e4f40"]
+
+[[unit]]
+name = "Game/Menu/SelectStage"
+complete = true
+functions = ["0x1405e9800", "0x1405e9a60", "0x1405e9b50", "0x1405e9ba0", "0x1405e9c90", "0x1405e9cb0", "0x1405ea050", "0x1405ea180"]
 
 [[unit]]
 name = "Game/Menu/Kokuzouko"

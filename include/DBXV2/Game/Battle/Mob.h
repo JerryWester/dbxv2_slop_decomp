@@ -58,6 +58,8 @@ struct MobSubB10 {
     Mob* Func107520();               // sub_140107520
     void Func109DD0(Mob* source, float a, float b, float c);  // observed caller ABI
     void Func108C30(int value);  // observed caller ABI,0x140108c30
+    int Func108810(int value);   // observed caller ABI, 0x140108810
+    void Func109B30(int value);  // observed caller ABI, 0x140109b30
     unsigned char m_data[0x4a0];
 };
 // Object at Mob +0x1198, or the default instance dat_141487b38 when null.
@@ -599,6 +601,9 @@ class Mob : public MobBase {
 public:
     int FuncD0210();  // observed eligibility predicate,0x1400d0210
     int FuncD0230();  // observed predicate,0x1400d0230
+    int FuncD02D0();  // observed predicate, 0x1400d02d0
+    int Func120520();  // observed predicate, 0x140120520
+    int GetIndex() const { return m_index44; }  // player slot (+0x44)
     MobSubB10& GetCombiHudComponent() { return m_sub_b10; }
     virtual ~Mob();
     // Mob vtable 0x140f6c078 has 85 slots; unrecovered slots are placeholders.

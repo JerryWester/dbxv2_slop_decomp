@@ -77,6 +77,10 @@ struct MainSystemSub4DC8 {
     void Func14C130(const CombiAnnounceNotification* data);  // observed caller ABI
     int Func14C7C0(int value, CombiDisconnectSnapshot* snapshot, int player);
     void Func14CD10(const CombiDisconnectSnapshot* snapshot, CombiCombinationBody* body);
+    // Observed NeSystemCombination caller ABIs; meanings unknown.
+    int Func14C9F0(CombiDisconnectSnapshot* snapshot, int player);
+    void Func14CEF0(const CombiCombinationBody* body, CombiDisconnectSnapshot* snapshot);
+    void Func14D480(CombiDisconnectSnapshot* snapshot);
     unsigned char m_data[0x08];
 };
 

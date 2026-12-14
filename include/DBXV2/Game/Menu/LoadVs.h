@@ -91,6 +91,13 @@ private:
     void ReleaseParts();  // GUESS: name. sub_140566ca0
     void DrawPlayers(Eva::EmDrawContext* context);  // GUESS: name. sub_140564c30
     void StartJobs();                               // GUESS: name. sub_1405647e0
+    // GUESS: names. Per-layer draw passes run by FinishJob (implementations
+    // not decompiled yet).
+    void DrawLayer(Eva::EmDrawContext* context, unsigned int layer);         // sub_1405683c0
+    void DrawLayerOverlay(Eva::EmDrawContext* context, unsigned int layer);  // sub_140568b30
+    // GUESS: names. Player passes run by PlayerDrawJob (not decompiled yet).
+    void DrawPlayerModel(Eva::EmDrawContext* context, int player);    // sub_140568760
+    void DrawPlayerOutline(Eva::EmDrawContext* context, int player);  // sub_140567ff0
 
     // Job callbacks registered by StartJobs. GUESS: names.
     void PrepareJob(Job::HandlePrefix* job);       // 0x140567e20, section 2
@@ -123,9 +130,12 @@ private:
     Common::IChara* m_players[kPlayerCount];     // +0xdd8
     int m_draw_players[kPlayerCount];           // +0xe08, owner data of the player draw jobs
     PlayerUpdate m_update_players[kPlayerCount];  // +0xe20, owner data of the player update jobs
-    unsigned char m_pade50[0xb0];               // +0xe50
+    int m_drawn_players[kPlayerCount];          // +0xe50, set once the player draw job ran
+    unsigned char m_pade68[0x80];               // +0xe68
+    int m_player_flags[kPlayerCount];           // +0xee8, picks the two-layer draw priority
     int m_statef00;                             // +0xf00
-    unsigned char m_padf04[0x114];              // +0xf04
+    int m_modef04;                              // +0xf04, 2 = two draw layers, else three
+    unsigned char m_padf08[0x110];              // +0xf08
     Job::HandlePrefix* m_jobs[kJobCount];       // +0x1018
     Job::HandlePrefix* m_update_jobs[kPlayerCount];  // +0x1040
     Job::HandlePrefix* m_draw_jobs[kPlayerCount];    // +0x1070
