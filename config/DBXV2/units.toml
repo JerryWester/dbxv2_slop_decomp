@@ -6,6 +6,11 @@ functions = ["0x1406bd1f0", "0x1406bd210"]
 complete = true
 
 [[unit]]
+name = "Game/Battle/AllstarHUD"
+functions = ["0x14008f280", "0x14008f450", "0x14008f4c0", "0x14008f4e0", "0x14008f4f0", "0x14008f5a0", "0x14008f640", "0x14008fe50", "0x140090180"]
+complete = false
+
+[[unit]]
 name = "crt/exe_main"
 functions = ["0x140ab6cf4"]
 

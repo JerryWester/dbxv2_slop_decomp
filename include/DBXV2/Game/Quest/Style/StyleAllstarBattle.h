@@ -1,43 +1,12 @@
 #pragma once
 
 #include "Game/Quest/QuestStyleInterface.h"
+#include "Game/Battle/AllstarHUD.h"
+#include "Game/Battle/AllstarBuffSetting.h"
 
 namespace XG {
 namespace Game {
-namespace Battle {
 
-// Battle-side All-Star objects; only the members the quest style uses.
-class AllstarHUD {  // 0x480 bytes, vtable with ??_G at 0x14008f450
-public:
-    AllstarHUD();  // 0x14008f280
-    virtual ~AllstarHUD();
-    virtual void vf01();
-    virtual void vf02();
-    virtual void vf03();
-    virtual void vf04();
-    virtual void vf05();
-    virtual void vf06();
-    virtual void vf07();
-    virtual void vf08();
-    virtual void vf09(float elapsed);  // 0x14008fe50
-
-private:
-    unsigned char m_data08[0x480 - 0x8];
-};
-
-// Loader for data/system/allstar_buff_setting.abf (0x40 bytes; name assumed).
-class AllstarBuffSetting {
-public:
-    AllstarBuffSetting();   // sub_1400913b0
-    ~AllstarBuffSetting();  // sub_140091520
-    int IsLoaded();         // sub_1400919f0
-    void Load();            // sub_140091a00
-
-private:
-    unsigned char m_data00[0x40];
-};
-
-}  // namespace Battle
 
 namespace Quest {
 namespace Style {
