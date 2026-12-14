@@ -3744,6 +3744,54 @@ discoveries = ["inline_level = 2 is needed: retail inlines OpenLoad into Update 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/EDemo/EventDemoActor"
+band = 2
+reason = "Claim #1117: Event demo actor: constructor, destructor, deleting destructor, GetMotion, IsReady, Bind and Release. 7/7 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI EDemo::EventDemoActor, vtable 0x14110fda8 (slot 0 only), 0x10 bytes: QML event-cast id at +8. EventDemoScene holds 14 of them at +8 (eh vector constructor/destructor in the scene constructor and destructor use 0x1407e8ac0/0x1407e8b10 with stride 0x10)."
+scope_functions = ["0x1407e8ac0", "0x1407e8b10", "0x1407e8b60", "0x1407e8bc0", "0x1407e8bf0", "0x1407e8c60", "0x1407e8cb0"]
+class_recovery = "reviewed"
+recovery_notes = "7/7 exact (496 of 496 bytes). Fully recovered; the event cast is a local view placing virtual slots 75, 85 and 87 and the flag words at +0x2f8/+0x2fc."
+behavior = "Binds an event-demo actor to a quest event cast by QML id, marking the cast as held by the demo (bit 0x200), reports its motion and whether it is ready for the next one, and releases the cast."
+elapsed_hours = 0.2
+iterations = 2
+discoveries = ["7/7 exact. The constructor, destructor and Bind inline the unbind body while Release is its out-of-line copy, so the body is an inline helper (Unbind) that Release calls."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Quest/EDemo/EventDemoTalk"
+band = 2
+reason = "Claim #1118: Event demo talk: constructor, destructor, deleting destructor, SetMessage, Set, Update and Reset. 7/7 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI EDemo::EventDemoTalk, vtable 0x14110fe70 (slot 0 only), 0x28 bytes: cast id +8, kind +0xc, message +0x10 (default 0xc), talk +0x14, time +0x18 (default 1000), voice +0x1c, wait flag +0x20, enable +0x24. Embedded in EventDemoScene at +0xe8. SetMessage (0x1407e92c0) was missing from the map and Update's entry was split into frag_ tails; the unit adds and resizes them."
+scope_functions = ["0x1407e91e0", "0x1407e9220", "0x1407e9260", "0x1407e92c0", "0x1407e92d0", "0x1407e9310", "0x1407e9470"]
+class_recovery = "reviewed"
+recovery_notes = "7/7 exact (653 of 653 bytes). Fully recovered; the event cast, its state block, the quest system's talk manager (+0x940) and its player are local views."
+behavior = "Holds the line an event demo's speaker says and, on Update, either shows it as a talk message with the cast's face/pose (kind 0) or plays it through the quest talk manager (kind 1)."
+elapsed_hours = 0.2
+iterations = 2
+discoveries = ["7/7 exact. Update is a two-case switch; the kind-1 branch evaluates its arguments before the talk-manager checks, so those checks live in an inline helper (PlayTalk)."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Quest/EventDemo"
+band = 2
+reason = "Claim #1114: Quest event demo: constructor, deleting destructor, Start, four scene forwarders, Stop and Update. 9/9 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI EventDemo, vtable 0x14110fd48 (slot 0 only): active flag +8, gate-locked flag +0xc, area-change gate +0x10, EDemo::EventDemoScene (vtable 0x14110fe30, 0x148 bytes) at +0x18. The map split Start and Update into 0x18/0x17-byte heads plus frag_ tails; the unit restores their full sizes (0xa8, 0x9f)."
+scope_functions = ["0x1407e8790", "0x1407e8820", "0x1407e88c0", "0x1407e8970", "0x1407e8980", "0x1407e89a0", "0x1407e89b0", "0x1407e89c0", "0x1407e8a20"]
+class_recovery = "reviewed"
+recovery_notes = "9/9 exact (769 of 769 bytes). Layout and all methods recovered; the embedded EventDemoScene is declared only (its own unit is pending) with m_value114 and the name string placed."
+behavior = "Plays an event demo scene and, when asked, locks the scene's area-change gate until the demo ends; Update ends the demo (unlocking the gate) once the scene finishes, unless a scene setup is still pending or the battle is ending."
+elapsed_hours = 0.2
+iterations = 2
+discoveries = ["9/9 exact. Needed AreaChange::UnlockGate(int) (#1115): the target passes the gate with a dword load. Update only inlines the gate unlock through a separate inline helper (Finish); calling Unlock directly left it out of line under /Ob1."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/EventMobSpec"
 band = 4
 reason = "Claim #1112: Event-quest mob spec: 75 one-line override accessors, param block init/copy, the base/override stat merge (ApplyStats, GetPoolStats), record loading with level scaling, and skill-slot resolution. 87/94 exact with MSVC v141."
@@ -3821,6 +3869,22 @@ behavior = "Quest music: five cue players (cue sheet chosen from the cue id rang
 elapsed_hours = 0.6
 iterations = 30
 discoveries = ["Loops over the five slots match only as signed int i < sizeof(a)/sizeof(a[0]) (inc/cmp/jb with the retained unrolled loop); unsigned or constant bounds give the v141 countdown or full unroll.", "FadeOutCurrent is an inline helper that only fades the player; callers set state 3 afterwards. With the state store inside, v141 leaves it as an out-of-line tail call instead of inlining it.", "QuestBGM::Select is Request(0,0,0) written out without the range check, so it inlines; the subclass Selects call Request out of line."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Quest/QuestPlayerInfomation"
+band = 3
+reason = "Claim #1113: Quest player info: constructor, deleting destructor, Store (parks the player's character entry under id + 100 and snapshots the setup) and Restore. 2/4 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI QuestPlayerInfomation, vtable 0x14110fce0 (slot 0 only), 0x200 bytes (operator new size in sub_1407e3d70): index at +8, 0x1f0-byte QuestPlayerSetup at +0xc (Init sub_140092430). Store takes the party block (setups at +0x64, stride 0x1f0); the 0xe0-byte character entry is the Lobby/CMain.cpp LobbyCharaEntry type."
+scope_functions = ["0x1407e8220", "0x1407e8250", "0x1407e82c0", "0x1407e85a0"]
+class_recovery = "partial"
+recovery_notes = "2/4 exact (149 of 1359 bytes). Layout and all four functions' behavior recovered; QuestPlayerSetup, QuestPlayerParty and the character table are partial views."
+behavior = "Before a quest, each player's character entry in the global character table is copied to id + 100 and their quest setup is filled from it (avatar parts, colors and stats); Restore copies the setup back and moves the parked entry to the requested slot."
+elapsed_hours = 0.5
+iterations = 12
+discoveries = ["2/4 exact. Store and Restore match instruction for instruction except that the original has a nop after the final std::string destructor call (an extra EH state transition) and Restore saves rbx in its home slot instead of pushing it; a user destructor, noexcept(false) and declaration-order variants did not change the EH states.", "The cmovs in Store needs 'chara >= 0 ? chara : fallback'; the '< 0' form inverts to cmovns."]
 
 [[unit]]
 module = "DBXV2"
@@ -7696,7 +7760,7 @@ elapsed_hours = 0.4031
 iterations = 3
 blockers = ["Need original Combination snapshot/body initialization types and default-construction contract; separately scope controller14c7c0/14cd10 and related callers before another matching attempt."]
 deferred_reason = "Constructor484/native492 differs in overlapping suffix zero-store formation and cached zero registers after array unrolling. Sender599/native587 retains different scalar/aggregate default stores, initialization order and resulting instruction/IP offsets while frame/register-save/GS/EH contract agrees. Shared source caller views intentionally preserve opaque fields; no evidence supports forcing SIMD/vector or packed store types. Next action is a separate controller declaration/layout investigation for14c7c0/14cd10 and callers, comparing field writes/default types with this baseline. Do not grind equivalent syntax or assert a project-wide compiler limitation/maintainer acceptance."
-discoveries = ["#1116 measurements cover only this claim. Three own-TU compiler passes: initial isolated canonical-flags probe, initial full Ninja integration, and supported whole-wire-clear correction. One abandoned global Ninja invocation used a different wrapper spelling and was restarted with canonical commands before owned TU emission; no flag/compiler changes. elapsed_hours is claim-to-verification wall time, not active labor.", "#1116 initial source six exact840bytes, ctor484/native492, sender560/native587. Corrected observed construction phase from body116 clear followed by head8 to whole124 clear followed by body defaults; final sender599. Retained for evidence-backed phase/order, not a matching count increase. Constructor/header suffix idiom already observed in QEnd/Announce; no repeated equivalent syntax probes, invented register constraints, alignment, visibility or exception contracts.", "#1116 sanitizer host fixture3893 paired original/canonical-MSVC lifecycle/reset/receive/controller/send cases and getter checks. Tests all14 indices, null member reset, deletion flags and secondary adjustment, singleton changes, sequence/data guards, empty/all/first/last/alternating active entries, signed short extremes, full local-player ints, query success/failure/mixed slots, snapshot/body default bytes, post-conversion overrides and callback mutations including later entries and cached globals. ASan/UBSan covers host/mocks; mapped machine bodies uninstrumented. Game controller/packet/Monitor/allocator/services mocked, cookie check validates normal return only. No real provider/transmission/concurrency/Windows EH execution or complete object-lifetime proof.", "#1116 all7027 prior exact instruction/relocation identities and complete runtime inventories of582 old compiler objects preserved after additive Core declarations.118 tooling tests pass. Physical native call/data/import targets, ordered virtual calls, full14-slot primary table, secondary9-byte adjustment, scalar/vector weak alias and17 RTTI nodes verified. Six exact methods and two auxiliary destructors have exact unwind/FuncInfo/cleanup/IP metadata. Constructor/sender have identical unwind header/codes/FuncInfo scalars/cleanup actions and equal ordered cleanup chains at every potential C++ throwing call; IP offsets differ with code lengths. Sender GS handler and appended cookie metadata agree."]
+discoveries = ["#1116 measurements cover only this claim. Three own-TU compiler passes: initial isolated canonical-flags probe, initial full Ninja integration, and supported whole-wire-clear correction. One abandoned global Ninja invocation used a different wrapper spelling and was restarted with canonical commands before owned TU emission; no flag/compiler changes. elapsed_hours is claim-to-verification wall time, not active labor.", "#1116 initial source six exact840bytes, ctor484/native492, sender560/native587. Corrected observed construction phase from body116 clear followed by head8 to whole124 clear followed by body defaults; final sender599. Retained for evidence-backed phase/order, not a matching count increase. Constructor/header suffix idiom already observed in QEnd/Announce; no repeated equivalent syntax probes, invented register constraints, alignment, visibility or exception contracts.", "#1116 sanitizer host fixture3893 paired original/canonical-MSVC lifecycle/reset/receive/controller/send cases and getter checks. Tests all14 indices, null member reset, deletion flags and secondary adjustment, singleton changes, sequence/data guards, empty/all/first/last/alternating active entries, signed short extremes, full local-player ints, query success/failure/mixed slots, snapshot/body default bytes, post-conversion overrides and callback mutations including later entries and cached globals. ASan/UBSan covers host/mocks; mapped machine bodies uninstrumented. Game controller/packet/Monitor/allocator/services mocked, cookie check validates normal return only. No real provider/transmission/concurrency/Windows EH execution or complete object-lifetime proof.", "#1116 all7027 prior exact instruction/relocation identities and complete runtime inventories of582 old compiler objects preserved after additive Core declarations.118 tooling tests pass. Physical native call/data/import targets, ordered virtual calls, full14-slot primary table, secondary9-byte adjustment, scalar/vector weak alias and17 RTTI nodes verified. Six exact methods and two auxiliary destructors have exact unwind/FuncInfo/cleanup/IP metadata. Constructor/sender have identical unwind header/codes/FuncInfo scalars/cleanup actions and equal ordered cleanup chains at every potential C++ throwing call; IP offsets differ with code lengths. Sender GS handler and appended cookie metadata agree.", "Final ffafaadd upstream quest integration: all7027 old exact bodies/relocation identities and all582 old runtime section inventories remain unchanged. All owned source functions/runtime sections and fixture machine arrays are unchanged from tested final v2. Actual UnlockGate declaration rename is imported, without old runtime changes. Fresh Ninja is idle; progress regenerated; relocation checker6 matched/0 flagged/2 verified/5 unresolved, remaining destinations covered by physical-target audit. Tooling unchanged since118-test pass."]
 
 [[unit]]
 module = "DBXV2"

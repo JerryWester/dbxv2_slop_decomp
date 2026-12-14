@@ -196,7 +196,7 @@ void AreaChange::LockGate(short gate, int mode) {
     }
 }
 
-void AreaChange::UnlockGate(short gate) {
+void AreaChange::UnlockGate(int gate) {
     if (m_gate10 != nullptr) {
         m_gate10->Unlock(gate);
     }
