@@ -1,44 +1,10 @@
 #pragma once
 
+#include "Game/Quest/QxdData.h"
+
 namespace XG {
 namespace Game {
 namespace Quest {
-
-// GUESS: one quest record of a QXD file (0x124 bytes).
-struct QxdQuest {
-    unsigned char m_unknown000[0x10];
-    int m_id10;  // +0x10
-    unsigned char m_unknown014[0xb8 - 0x14];
-    int m_itemCountb8;   // +0xb8
-    int m_itemOffsetbc;  // +0xbc: from this record to m_itemCountb8 8-byte items
-    unsigned char m_unknown0c0[0x124 - 0xc0];
-
-    struct Item {
-        int m_unk00;
-        unsigned short m_value04;
-        unsigned short m_value06;
-    };
-    Item* GetItems();               // sub_1407fc1b0
-    Item* GetItem(int index) { return &GetItems()[index]; }
-    int TestFlags(int flags);       // sub_1407fc1e0 (flags at +0x10c)
-};
-
-// GUESS: a loaded QXD file of one quest type.
-struct QxdFile {
-    unsigned char m_unknown00[8];
-    int m_questCount08;   // +0x08
-    unsigned int m_questOffset0c;  // +0x0c: from the file start to the records
-    unsigned char m_unknown10[0x2c - 0x10];
-    unsigned int m_tableOffset2c;  // +0x2c: from the file start to the table pair
-
-    QxdQuest* GetQuest(int index) {
-        if (m_questCount08 > 0 && index < m_questCount08) {
-            return reinterpret_cast<QxdQuest*>(reinterpret_cast<char*>(this) + m_questOffset0c +
-                                               index * static_cast<long long>(sizeof(QxdQuest)));
-        }
-        return nullptr;
-    }
-};
 
 // GUESS: name. The quest player defaults (character code and the like).
 struct QxdPlayerState {

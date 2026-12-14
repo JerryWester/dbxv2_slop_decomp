@@ -3996,6 +3996,22 @@ discoveries = ["Stop's range check matches as slot < sizeof(a)/sizeof(a[0]) (sig
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/QxdData"
+band = 2
+reason = "Claim #1141: Twelve small functions, largest 0x117 (QXD offset rebasing loop) (#1141). 12/12 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "No RTTI class: the QML/QXD quest data file helpers next to ArchiveFlowScript. PrepareQml, PrepareQxd and ten QxdQuest record accessors (offset fields +0x5c..+0xc4, flag words +0x104/+0x108/+0x10c). QxdQuest/QxdFile moved here from QxdProc.h; QxdProc unchanged at 8/11."
+scope_functions = ["0x1407fc040", "0x1407fc090", "0x1407fc1b0", "0x1407fc1c0", "0x1407fc1d0", "0x1407fc1e0", "0x1407fc200", "0x1407fc210", "0x1407fc220", "0x1407fc230", "0x1407fc240", "0x1407fc250"]
+class_recovery = "reviewed"
+recovery_notes = "12/12 exact. The record offset fields and flag words are located but their contents (the sub-table types) stay unnamed."
+behavior = "Checks the #QML/#QXD header (0xfffe byte order mark) and marks a prepared file with '!'; for QXD it rebases each 0x124-byte quest record's eight offset fields from the file start to the record. The record accessors return the sub-tables and test its three flag words (TestFlags with no flags asks whether the word is clear)."
+elapsed_hours = 0.3
+iterations = 5
+discoveries = ["12/12 exact."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/QxdProc"
 band = 2
 reason = "Claim #1134: Eleven small functions, largest 0xc1; quest-data record walks (#1134). 8/11 exact with MSVC v141."

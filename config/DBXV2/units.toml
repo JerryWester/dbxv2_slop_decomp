@@ -659,6 +659,11 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Quest/QxdData"
+functions = ["0x1407fc040", "0x1407fc090", "0x1407fc1b0", "0x1407fc1c0", "0x1407fc1d0", "0x1407fc1e0", "0x1407fc200", "0x1407fc210", "0x1407fc220", "0x1407fc230", "0x1407fc240", "0x1407fc250"]
+complete = true
+
+[[unit]]
 name = "Game/Quest/QxdProc"
 functions = ["0x140808630", "0x140808660", "0x1408086a0", "0x140808710", "0x140808750", "0x140808770", "0x1408087b0", "0x1408087f0", "0x140808d10", "0x140809930", "0x14080a1a0"]
 

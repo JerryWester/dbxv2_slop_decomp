@@ -100,7 +100,7 @@ QxdQuest* QxdProc::FindQuest(int type, int id) {
     if (!file) {
         return nullptr;
     }
-    int count = file->m_questCount08;
+    int count = file->m_count08;
     for (int i = 0; i < count; ++i) {
         QxdQuest* quest = file->GetQuest(i);
         if (quest->m_id10 == id) {
