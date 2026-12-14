@@ -7832,6 +7832,24 @@ discoveries = ["#1100 calibration covers this claim only: one owning-TU compile,
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/NeSystemCombination"
+band = 3
+reason = "#1125: untouched exploration (coordinator candidates NeQuestEvent #1057 and NeSystemOverlimit #1056 already landed). Last untouched Combi* event; largest 0x2eb -> band 3. Scope from symbols plus vtable 0x140f8d1c0 and constructor call edges."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x14020ca20", "0x14020d030", "0x14020d0f0", "0x14020d120", "0x14020d4f0", "0x14020d6e0", "0x14020d780", "0x14020d910", "0x14020de70", "0x14020e2f0"]
+scope_notes = "#1125: primary vtable 0x140f8d1c0 slots 0..8 (deleting dtor, vf01, inherited vf02 0x1401fd1b0, vf03..vf06, vf07 0x14020d120, GetPacketType 0x14020d0f0), slots 9/10 folded return1/return0 aliases like the other Combi events; secondary Singleton vtable 0x140f8d238 at +0x40. Allocation layout: INetworkEvent base, singleton slot dat_1415819f0, 14 pending 0x7c-byte type-0x60 records at +0x48. 0x14020d780 is the out-of-line record reset used by the constructor and vf03, so it belongs to this TU (the #1104 note excluded it only as an event producer)."
+class_recovery = "partial"
+recovery_notes = "6/10 exact (??_G, GetPacketType, vf07, vf05, record Clear, vf03). Constructor and vf01 differ only in register allocation (constructor also in the strength-reduced store base); vf04 (95%) and vf06 (93%) are same-size with only the snapshot constructor's store order differing. Shared CombiCombinationData.h now models the body/snapshot clears as array loops, which reproduces retail's /GS cookie, vectorized all-ones stores and immediate 2-byte -1 stores; Req payload has no constructor (GS evidence) and the pending wrapper has one (in-place pre-stores in the event constructor)."
+behavior = "Combination request/notice event (Req type 0x60, Ntc type 0x61). vf05 stores an incoming request in the sender's pending slot. vf06 rebuilds the controller snapshot from a received notice, checks both participants with MainSystem::Func156210 and, in GBB mode, that both are in the notice's area (+0x6c) before applying it (sub4dc8 Func14D480). vf04 builds a snapshot for every pending request, asks the controller (Func14C9F0) with the local player, and if accepted sends CPacketSystemCombinationNtc (Send(packet,4,1)) carrying the request's +0x6c/+0x6e, then resets the record while keeping its sequence. vf03 resets the leaving player's request and removes that player index from the three member bytes of every other active request."
+elapsed_hours = 0.38
+iterations = 24
+blockers = []
+deferred_reason = "Constructor/vf01 register-allocation and vf04/vf06 snapshot store-scheduling differences only; all structural hypotheses (layout, array types, constructor presence, statement order) tested. Land as partial."
+discoveries = ["#1125: a POD local is /GS-guarded only when one of its arrays is variable-indexed in source; memset or literal-index stores of the same bytes leave the cookie out. Writing the body clears as loops brought the record reset to an exact match.", "#1125: an all-ones movdqa block followed by a register copy is the vectorized form of a loop over elements of a struct with an empty user constructor; the same loop over plain ints is unrolled to qword stores.", "#1125: a 2-byte -1 stored as an immediate while neighbouring -1 stores use a register indicates a 2-element byte array cleared by a loop (memset idiom).", "#1125: the shared header correction also moves NeSystemCombiNetDisconnect vf04 (not edited) from 20% to 93.89% with no exact function lost; its remaining difference is the same snapshot store order.", "#1125: removing the m_unknown1a clear from CombiCombinationBody::Initialize follows retail (no store at +0x1a in Clear, constructor or the Ntc payload)."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/NeSystemFlag"
 band = 2
 reason = "#908: ready queue rank 3, band 2, effort 2.95, high confidence. Actual packet TU split with packet-only /Ob2 applies #848/#867/#895/#897/#898 evidence. Event 8/8 exact (1256 bytes), packet 4/4 exact (255 bytes); only the 70-byte packet deleting wrapper adds a match."
