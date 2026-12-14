@@ -36,7 +36,7 @@ struct DArtMovieSearchData {
 // Movie search filter state (vtable dat_1410a8b70); sibling of DArtIllustSearch.
 class DArtMovieSearch : public DArtSearchSystem {
 public:
-    DArtMovieSearch();                                           // 0x1404d2be0
+    explicit DArtMovieSearch(DArtMovieSearchData* data);         // 0x1404d2be0
     ~DArtMovieSearch() override;                                 // 0x1404d2c10
     void vf01(int value) override;                               // 0x1404d38c0
     int vf02() override;                                         // 0x1404d3450

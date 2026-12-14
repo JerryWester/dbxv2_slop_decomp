@@ -19,7 +19,7 @@ struct DArtSaveSystem {
 };
 extern DArtSaveSystem* g_dart_save_sys_8310;  // dat_141568310
 
-DArtIllustSearch::DArtIllustSearch() {}
+DArtIllustSearch::DArtIllustSearch(DArtSearchData* data) : DArtSearchSystem(data) {}
 
 DArtIllustSearch::~DArtIllustSearch() {}
 

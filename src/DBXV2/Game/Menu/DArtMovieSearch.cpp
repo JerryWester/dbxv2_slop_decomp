@@ -23,7 +23,7 @@ struct DArtMovieSaveSystem {
 };
 extern DArtMovieSaveSystem* g_dart_movie_save_sys_8310;  // dat_141568310
 
-DArtMovieSearch::DArtMovieSearch() {}
+DArtMovieSearch::DArtMovieSearch(DArtMovieSearchData* data) : DArtSearchSystem(data) {}
 
 DArtMovieSearch::~DArtMovieSearch() {}
 

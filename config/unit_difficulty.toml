@@ -8814,6 +8814,24 @@ discoveries = ["Claim #1142: the DArtSearchSystem base m_data is untyped (void*)
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/DArtSearchSystem"
+band = 1
+reason = "#1144: abstract base lifetime only (ctor 0x12, dtor 0xb, deleting dtor 0x31)."
+scope_reviewed = true
+layout_known = false
+scope_functions = ["0x1404db060", "0x1404db080", "0x1404db090"]
+scope_notes = "#1144: vtable dat_1410a9da8 holds ??_G then purecall in slots 1..16 (the derived DArtIllustSearch/DArtMovieSearch tables have 16 slots). The constructor stores its second argument into m_data (+8); both derived constructors forward their own argument unchanged, so they take the search-state pointer too (symbols corrected). Full extent unknown (DArtIllustViewer embeds DArtIllustSearch at +0x1418 with the next member at +0x1430)."
+class_recovery = "partial"
+recovery_notes = "2/3 exact: ctor and dtor. ??_G inlines the dtor in retail while the out-of-line ??1 (tail-called by both derived destructors) also exists; the same pattern holds for DArtIllustSearch (#1135) and DArtMovieSearch (#1142) and was not reproduced here without losing an exact ??1."
+behavior = "Abstract art book search interface: holds the search-state pointer given at construction; all 15 search slots are pure virtual."
+elapsed_hours = 0.1
+iterations = 1
+blockers = []
+deferred_reason = "Deleting destructors of the whole DArtSearchSystem family inline an out-of-line destructor; needs evidence for how retail both inlines and emits the destructor under /Ob1."
+discoveries = ["Claim #1144: the base constructor takes the data pointer, so ??0DArtIllustSearch/??0DArtMovieSearch take it as well; their symbols were renamed accordingly."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/DBStpExpend"
 band = 3
 reason = "#697: Procedure::Single procedure with a std::vector/std::string request local, a new/delete StpDialog and member-function-pointer state transitions; largest function 0x1cb bytes."

@@ -25,12 +25,13 @@ struct DArtSearchData {
     int m_value88;                              // +0x88
 };
 
-// Base search interface (ctor 0x1404db060, dtor 0x1404db080, ??_G
-// 0x1404db090). Bodies are external; m_data is the only member read here.
-// Its type depends on the derived search (illustration or movie data).
+// Base search interface (Game/Menu/DArtSearchSystem: ctor 0x1404db060,
+// dtor 0x1404db080, ??_G 0x1404db090; vtable dat_1410a9da8 has purecall in
+// every slot after ??_G). m_data is the search-state object passed to the
+// constructor; its type depends on the derived search (illustration or movie).
 class DArtSearchSystem {
 public:
-    DArtSearchSystem();
+    explicit DArtSearchSystem(void* data);
     virtual ~DArtSearchSystem();
     virtual void vf01(int value) = 0;
     virtual int vf02() = 0;
@@ -55,7 +56,7 @@ protected:
 // slot meanings are GUESSES from the bodies; slot names follow vtable order.
 class DArtIllustSearch : public DArtSearchSystem {
 public:
-    DArtIllustSearch();                                          // 0x1404c6090
+    explicit DArtIllustSearch(DArtSearchData* data);             // 0x1404c6090
     ~DArtIllustSearch() override;                                // 0x1404c60c0
     void vf01(int value) override;                               // 0x1404c6ba0
     int vf02() override;                                         // 0x1404c6800

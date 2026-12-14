@@ -22858,7 +22858,7 @@
 0x1404c56e0 0x4b sub_1404c56e0 kind=func
 0x1404c5730 0x499 sub_1404c5730 kind=func
 0x1404c5bd0 0x4b3 sub_1404c5bd0 kind=func
-0x1404c6090 0x21 ??0DArtIllustSearch@Menu@Game@XG@@QEAA@XZ kind=func  # GUESS name; #1135
+0x1404c6090 0x21 ??0DArtIllustSearch@Menu@Game@XG@@QEAA@PEAUDArtSearchData@123@@Z kind=func  # GUESS name; #1135
 0x1404c60c0 0xf ??1DArtIllustSearch@Menu@Game@XG@@UEAA@XZ kind=leaf  # #1135
 0x1404c60d0 0x46 ??_GDArtIllustSearch@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1404c6120 0x46 ?vf15@DArtIllustSearch@Menu@Game@XG@@UEAAXHH@Z kind=func  # GUESS name; #1135
@@ -23140,7 +23140,7 @@
 0x1404d2abf 0x75 frag_1404d2abf kind=frag
 0x1404d2b34 0x6 frag_1404d2b34 kind=frag
 0x1404d2b40 0x99 sub_1404d2b40 kind=func
-0x1404d2be0 0x21 ??0DArtMovieSearch@Menu@Game@XG@@QEAA@XZ kind=func  # GUESS name; #1142
+0x1404d2be0 0x21 ??0DArtMovieSearch@Menu@Game@XG@@QEAA@PEAUDArtMovieSearchData@123@@Z kind=func  # GUESS name; #1142
 0x1404d2c10 0xf ??1DArtMovieSearch@Menu@Game@XG@@UEAA@XZ kind=leaf  # GUESS name; #1142
 0x1404d2c20 0x46 ??_GDArtMovieSearch@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1404d2c70 0x4c ?vf15@DArtMovieSearch@Menu@Game@XG@@UEAAXHH@Z kind=func  # GUESS name; #1142
@@ -23385,8 +23385,8 @@
 0x1404daf80 0x3f XG::Game::Menu::DArtOptionUI::vf09 kind=func  # guess
 0x1404dafbf 0x62 frag_1404dafbf kind=frag
 0x1404db021 0x3b XG::Game::Menu::DArtSearchSystem::DArtSearchSystem_ctor_or_dtor_1 kind=frag  # guess
-0x1404db060 0x12 ??0DArtSearchSystem@Menu@Game@XG@@QEAA@XZ kind=leaf  # base ctor called by DArtIllustSearch ctor; #1135
-0x1404db080 0xb ??1DArtSearchSystem@Menu@Game@XG@@UEAA@XZ kind=leaf  # base dtor tail-called by DArtIllustSearch dtor; #1135
+0x1404db060 0x12 ??0DArtSearchSystem@Menu@Game@XG@@QEAA@PEAX@Z kind=leaf  # GUESS name; #1144
+0x1404db080 0xb ??1DArtSearchSystem@Menu@Game@XG@@UEAA@XZ kind=leaf  # GUESS name; #1144
 0x1404db090 0x31 ??_GDArtSearchSystem@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1404db0d0 0xb2 XG::Game::Menu::MenuDArtSound::MenuDArtSound_ctor_or_dtor_1 kind=func  # guess
 0x1404db1b0 0x9b sub_1404db1b0 kind=func
