@@ -3961,6 +3961,22 @@ discoveries = ["Stop's range check matches as slot < sizeof(a)/sizeof(a[0]) (sig
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/QxdProc"
+band = 2
+reason = "Claim #1134: Eleven small functions, largest 0xc1; quest-data record walks (#1134). 8/11 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "QxdProc (RTTI vtable dat_141112c88, 0x90 bytes, kept at the quest system +0x928): constructor, deleting destructor, GetTable, GetItem, GetItemCount, GetItemValue04/06, TestQuestFlags, FindQuest, ResetPlayerState and the player-state Clear at +8. The functions from 0x140808830 on stay unscoped."
+scope_functions = ["0x140808630", "0x140808660", "0x1408086a0", "0x140808710", "0x140808750", "0x140808770", "0x1408087b0", "0x1408087f0", "0x140808d10", "0x140809930", "0x14080a1a0"]
+class_recovery = "partial"
+recovery_notes = "8/11 exact. The QxdProc object layout is known (vtable, 0x84-byte player state at +8); the QXD file header, quest record and table pair are only partly named."
+behavior = "Looks up quest records in the loaded QXD file of a quest type (19 types, 0x124-byte records found by id), reads their 8-byte item lists and flag word, and resets the quest player defaults (character GOK, or FIG when sub_140819690 says so)."
+elapsed_hours = 0.6
+iterations = 9
+discoveries = ["8/11 exact. GetItemValue04/06 keep an extra register move (mov rcx,rax; mov rax,rbx) before the indexed load in the target that four source forms did not reproduce. QxdPlayerState::Clear has every store but loads -1 for +0 through a register and shares one zero register for +0x0c and +0x74 (1 byte longer in the target); statement order and a packed 64-bit field at +0x74 did not change it."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/RaidBossSpec"
 band = 4
 reason = "Claim #1089: class RaidBossSpec (RTTI, vtable dat_14110b088). 6/7 exact with MSVC v141."
