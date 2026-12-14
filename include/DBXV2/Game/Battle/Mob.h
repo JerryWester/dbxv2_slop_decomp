@@ -1,5 +1,6 @@
 #pragma once
 #include "Eva/EmMath.h"
+#include "Game/Battle/MobStatsB0.h"
 #include "Eva/EmRandom.h"
 #include "Game/Lobby/CharaPet.h"
 #include "XG/Heap.h"
@@ -154,31 +155,6 @@ struct MobSub1D04 {
     unsigned char m_pad00[0x1c];
     int m_value1c;  // +0x1c (Mob +0x1d20), set to 0x39 by vf21
     unsigned char m_pad20[0x04];
-};
-// Stat block at Mob +0x0b0 (0x340 bytes; vf24 copies it whole). The rate
-// getters take the mob index (+0x44).
-struct MobStatsB0 {
-    int HasPartner();            // sub_140118440: m_partner300 >= 0 (GUESS: name)
-    class Mob* GetPartner();     // sub_1401183c0: battle system mob m_partner300 (GUESS: name)
-    float Func17E80(int index);  // sub_140117e80 (vf28)
-    float Func18010(int index);  // sub_140118010 (vf29)
-    float Func181B0(int index);  // sub_1401181b0 (vf28/vf29, other awoken levels)
-    float Func18350(int index);  // sub_140118350 (vf28/vf29, awoken level 1 or 10)
-    unsigned int m_flags00;  // +0x000 (Mob +0x0b0); bit 4 checked by vf23
-    unsigned char m_pad04[0x4c];
-    float m_value50;  // +0x050 (Mob +0x100), preserved by vf61 across sub_1400c9a20
-    unsigned char m_pad54[0x24];
-    int m_base78;     // +0x078 (Mob +0x128) vf28 base value
-    int m_base7c;     // +0x07c (Mob +0x12c) vf29 base value
-    int m_awoken80;   // +0x080 (Mob +0x130)
-    int m_awoken84;   // +0x084 (Mob +0x134) awoken level 1 or 10
-    unsigned char m_pad088[0x34];
-    float m_hp0bc;    // +0x0bc (Mob +0x16c), reduced by vf79 (GUESS: health)
-    unsigned char m_pad0c0[0x240];
-    int m_partner300; // +0x300 (Mob +0x3b0) partner mob index, -1 for none
-    unsigned char m_pad304[0x10];
-    int m_values314[7];  // +0x314 (Mob +0x3c4), handed to the battle system and zeroed by vf61
-    unsigned char m_pad330[0x10];
 };
 // Vector of 4-byte elements (sub_1400602e0 frees it through XG::HeapFree).
 struct MobSub602E0 {

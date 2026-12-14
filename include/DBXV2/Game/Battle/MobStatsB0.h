@@ -1,0 +1,105 @@
+#pragma once
+#include <cstddef>
+
+namespace XG { namespace Game { namespace Battle {
+
+// Shared partial stat view: Mob+0xb0 and AllstarBuff+0x10. The original
+// nominal type and full field meanings remain unknown. These template mutators have
+// no observed return consumer; they expose the confirmed memory effects.
+// No implicit constructor or ownership behavior is added to this POD view.
+struct MobStatsB0 {
+    void ResetAdditive();        // 0x14006a720
+    void ResetMultiplicative();  // 0x14006ad30
+
+    int HasPartner();            // sub_140118440: m_partner300 >= 0 (GUESS)
+    class Mob* GetPartner();     // sub_1401183c0 (GUESS)
+    float Func17E80(int index);  // sub_140117e80
+    float Func18010(int index);  // sub_140118010
+    float Func181B0(int index);  // sub_1401181b0
+    float Func18350(int index);  // sub_140118350
+
+    // Factor fields are exactly the floats set to one by the multiplicative
+    // initializer. Other fields/padding are cleared; most names are views.
+    unsigned int m_flags00;  // +0x000; Mob+0xb0; bit4 checked by vf23
+    unsigned char m_pad04[0x4c];  // +0x004
+    float m_value50;  // +0x050; Mob+0x100; preserved by vf61 across sub_1400c9a20
+    float m_factor054;  // +0x054
+    unsigned int m_unknown058[0x2];  // +0x058
+    float m_factor060;  // +0x060
+    unsigned int m_unknown064[0x4];  // +0x064
+    float m_factor074;  // +0x074
+    int m_base78;  // +0x078; Mob+0x128; vf28 base value
+    int m_base7c;  // +0x07c; Mob+0x12c; vf29 base value
+    int m_awoken80;  // +0x080
+    int m_awoken84;  // +0x084; Mob+0x134; awoken level1/10
+    float m_factor088;  // +0x088
+    float m_factor08c;  // +0x08c
+    float m_factor090;  // +0x090
+    float m_factor094;  // +0x094
+    float m_factor098;  // +0x098
+    float m_factor09c;  // +0x09c
+    float m_factor0a0;  // +0x0a0
+    float m_factor0a4;  // +0x0a4
+    unsigned int m_unknown0a8[0x2];  // +0x0a8
+    float m_factor0b0;  // +0x0b0
+    float m_factor0b4;  // +0x0b4
+    float m_factor0b8;  // +0x0b8
+    float m_hp0bc;  // +0x0bc; Mob+0x16c; reduced by vf79 (GUESS: health)
+    float m_factor0c0;  // +0x0c0
+    float m_factor0c4;  // +0x0c4
+    float m_factor0c8;  // +0x0c8
+    float m_factor0cc;  // +0x0cc
+    float m_factor0d0;  // +0x0d0
+    float m_factor0d4;  // +0x0d4
+    float m_factor0d8;  // +0x0d8
+    float m_factor0dc;  // +0x0dc
+    unsigned int m_unknown0e0[0x2];  // +0x0e0
+    float m_factor0e8;  // +0x0e8
+    float m_factor0ec;  // +0x0ec
+    float m_factor0f0;  // +0x0f0
+    unsigned int m_unknown0f4;  // +0x0f4
+    unsigned int m_unknown0f8;  // +0x0f8
+    float m_factor0fc;  // +0x0fc
+    float m_factor100;  // +0x100
+    float m_factor104;  // +0x104
+    float m_factor108;  // +0x108
+    float m_factor10c;  // +0x10c
+    float m_factor110;  // +0x110
+    unsigned int m_unknown114[0x5];  // +0x114
+    float m_factor128;  // +0x128
+    float m_factor12c;  // +0x12c
+    float m_factor130;  // +0x130
+    float m_factor134;  // +0x134
+    float m_factor138;  // +0x138
+    float m_factor13c;  // +0x13c
+    float m_factor140;  // +0x140
+    float m_factor144;  // +0x144
+    float m_factor148;  // +0x148
+    float m_factor14c;  // +0x14c
+    float m_factor150;  // +0x150
+    float m_factor154;  // +0x154
+    float m_factor158;  // +0x158
+    float m_factor15c;  // +0x15c
+    float m_factor160;  // +0x160
+    float m_factor164;  // +0x164
+    float m_factor168;  // +0x168
+    float m_factor16c;  // +0x16c
+    unsigned int m_unknown170;  // +0x170
+    float m_factor174;  // +0x174
+    unsigned char m_unknown178[0x184];  // +0x178
+    float m_factor2fc;  // +0x2fc
+    int m_partner300;  // +0x300; Mob+0x3b0; partner index,-1 for none
+    unsigned char m_pad304[0x10];  // +0x304
+    int m_values314[0x7];  // +0x314; Mob+0x3c4; seven values passed to battle system and zeroed by vf61
+    unsigned char m_pad330[0x10];  // +0x330
+};
+
+static_assert(sizeof(MobStatsB0) == 0x340, "stat view size");
+static_assert(offsetof(MobStatsB0, m_value50) == 0x50, "existing stat value");
+static_assert(offsetof(MobStatsB0, m_base78) == 0x78, "existing base index");
+static_assert(offsetof(MobStatsB0, m_hp0bc) == 0xbc, "existing stat value");
+static_assert(offsetof(MobStatsB0, m_unknown178) == 0x178, "middle clear span");
+static_assert(offsetof(MobStatsB0, m_partner300) == 0x300, "existing partner index");
+static_assert(offsetof(MobStatsB0, m_values314) == 0x314, "existing values");
+
+} } }

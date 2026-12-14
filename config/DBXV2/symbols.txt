@@ -1531,7 +1531,7 @@
 0x14006a5d0 0x37 sub_14006a5d0 kind=func
 0x14006a607 0xcd frag_14006a607 kind=frag
 0x14006a6d4 0x40 frag_14006a6d4 kind=frag
-0x14006a720 0xd sub_14006a720 kind=leaf
+0x14006a720 0xd ?ResetAdditive@MobStatsB0@Battle@Game@XG@@QEAAXXZ kind=leaf # shared stat initializer; #1146
 0x14006a730 0x20 sub_14006a730 kind=func
 0x14006a750 0x25 frag_14006a750 kind=frag
 0x14006a775 0x25 frag_14006a775 kind=frag
@@ -1545,7 +1545,7 @@
 0x14006aa36 0x11 frag_14006aa36 kind=frag
 0x14006aa50 0x108 sub_14006aa50 kind=func
 0x14006ab60 0x1c6 sub_14006ab60 kind=leaf
-0x14006ad30 0x2ab nt_stats_and_combined_supers_14006AD30 kind=func  # guess
+0x14006ad30 0x2ab ?ResetMultiplicative@MobStatsB0@Battle@Game@XG@@QEAAXXZ kind=func # shared stat initializer; #1146
 0x14006afe0 0x9 sub_14006afe0 kind=leaf
 0x14006aff0 0xc4 sub_14006aff0 kind=leaf
 0x14006b0c0 0x114 sub_14006b0c0 kind=leaf

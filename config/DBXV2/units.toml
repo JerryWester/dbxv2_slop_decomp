@@ -1045,6 +1045,11 @@ complete = true
 functions = ["0x1402ca5a0", "0x1402ca880"]
 
 [[unit]]
+name = "Game/Battle/MobStatsB0"
+functions = ["0x14006a720", "0x14006ad30"]
+complete = false
+
+[[unit]]
 name = "Game/Battle/NeAIParentConfirm"
 complete = false
 functions = [
