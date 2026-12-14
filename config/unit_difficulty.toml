@@ -4030,6 +4030,22 @@ discoveries = ["Retail reads the by-value offset with movups (matched with _mm_l
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/QuestNpcModel"
+band = 4
+reason = "Claim #1151: Havok-inlined body creation, inlined motion/rotation helpers and a GS-protected chara setup (#1151) 23/27 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "27 functions 0x1407c00d0-0x1407c1460 from the QuestNpcModel ctor/dtor block, vtable 0x14110a0f8, owner-object calls and symbol sizes"
+scope_functions = ["0x1407c00d0", "0x1407c0160", "0x1407c01a0", "0x1407c0250", "0x1407c0260", "0x1407c02b0", "0x1407c0300", "0x1407c0370", "0x1407c0390", "0x1407c03e0", "0x1407c0410", "0x1407c0440", "0x1407c0480", "0x1407c04a0", "0x1407c04c0", "0x1407c08b0", "0x1407c08e0", "0x1407c0940", "0x1407c0a10", "0x1407c0a80", "0x1407c0af0", "0x1407c0b60", "0x1407c0ce0", "0x1407c0f00", "0x1407c1130", "0x1407c1200", "0x1407c1460"]
+class_recovery = "partial"
+recovery_notes = "23/27 exact (3258 of 5910 bytes). Update (60%) differs in the inlined TransformCoord scheduling, UpdateLookAt (97%) in one register pair, CreateChara (4%) in its /GS frame, and CreateBody(pos) (0x25a, Havok hknpBodyCinfo inline) is not written."
+behavior = "Quest NPC model: loads the chara/costume resource, creates the Chara and its Havok capsule body, plays idle/talk/reply motions, turns toward and looks at the nearest player, and draws it with edge parameters."
+elapsed_hours = 3.0
+iterations = 60
+discoveries = ["Load's request releases its std::vector<int> list through the shared out-of-line _Tidy (ICF sub_1400577f0)", "IChara::vf92 (look at) takes its offset EmVector by value: the caller builds a stack temporary from EmMathConst::vW", "ApplyRotation is inlined into CreateChara only with __forceinline; the inline helper is otherwise kept out of line", "CreateChara has a /GS cookie in retail; no plain EmVector or EmMatrix local produces it, so the GS buffer type in the position update is still unknown", "CreateBody(const EmVector&) builds an hknpBodyCinfo with an hknpCapsuleShape inline and is left unwritten"]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/QuestObject"
 band = 3
 reason = "Claim #1145: 23 functions, largest 0x14c; std::list job removal, job registration templates and render-pass callbacks (#1145). 23/23 exact with MSVC v141."

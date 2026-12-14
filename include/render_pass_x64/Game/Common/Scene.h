@@ -207,6 +207,7 @@ public:
     unsigned int GetSceneParameterId() const;
     void ChangeSceneParameter(const unsigned int& id);
     void ApplySystemTimeShaderConstant(Eva::EmDrawContext* context);
+    void ApplyCharaEdgeParam(Eva::EmDrawContext* context, unsigned int a, unsigned int b, unsigned int c);
 
     void SetAmbOclColor(const Eva::EmVector& color);
     void GetBGLightRotDir(Eva::EmVector& dir) const;
