@@ -619,6 +619,10 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Quest/QSTResourceManager"
+functions = ["0x1407c34c0", "0x1407c3530", "0x1407c3570", "0x1407c35d0", "0x1407c3610", "0x1407c36e0", "0x1407c3730", "0x1407c3870", "0x1407c38c0"]
+
+[[unit]]
 name = "Game/Quest/QuestBGM"
 complete = false
 functions = [

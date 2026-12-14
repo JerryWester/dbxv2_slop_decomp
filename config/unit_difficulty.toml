@@ -3890,6 +3890,22 @@ discoveries = ["The destructor and Clear are defined inline in the .cpp so the d
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/QSTResourceManager"
+band = 2
+reason = "Claim #1120: Nine functions, largest 0x13f; std::string temporaries and an SSE transform (#1120). 6/9 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Constructor, both deleting destructors, Release, GetLocator, IsReady, Load, Start, Update: the RTTI QSTResourceManager vtable and its Singleton base (dat_14110a430/dat_14110a440)."
+scope_functions = ["0x1407c34c0", "0x1407c3530", "0x1407c3570", "0x1407c35d0", "0x1407c3610", "0x1407c36e0", "0x1407c3730", "0x1407c3870", "0x1407c38c0"]
+class_recovery = "partial"
+recovery_notes = "6/9 exact (418 of 1214 bytes). Layout of the manager is known (vtable, CharacterFileTable +8, map +0x28, exists flag +0x30); the quest map and stage table types stay opaque."
+behavior = "Loads data/stage/<code>_QST.map for the current stage through a CharacterFileTable, builds the quest map once the file is ready, starts it in the battle scene, and looks up named locators (position and facing) on it."
+elapsed_hours = 0.9
+iterations = 14
+discoveries = ["6/9 exact. GetLocator, Load and Update have the target size and call/data identities; the remaining differences are register choice only (xmm1/xmm2 in the transform, index register in the stage table lookup, argument load order before sub_140343dd0). The 0x40-byte frame in GetLocator comes from the matrix being passed by value to the inline transform."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/QuestBGM"
 band = 3
 reason = "Claim #1093: QuestBGM (base vtable 0x141113d18) and its three subclasses QuestEncountBGM, QuestEventBGM and QuestGBBBGM, picked as the next Quest-system unit per Jerry's priority. 24/26 exact with MSVC v141."
