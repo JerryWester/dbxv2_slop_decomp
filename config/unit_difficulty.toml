@@ -5350,6 +5350,22 @@ blockers = ["#403/#821: preserve the standalone 95-byte parent constructor while
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/Attach/AttachHypno"
+band = 4
+reason = "Claim #1099: AttachHypno (RTTI vtable 0x14110bf78, base AttachRoll), Quest-system unit; 19 functions, about 6 KB with a jump-table vf05 and a member-function-pointer state machine. 17/19 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI names AttachHypno : AttachRoll; vtable slots 0,1,2,5,6 are 0x1407cd000/cd050/ce240/cdf10/cd1e0 (3 and 4 are the base defaults). Every other function in 0x1407ccfb0-0x1407ce7e0 is reached only from these slots or as a state handler stored at +0x20. Layout: vptr, caster +0x8, saved body flag +0xc, from/to stages +0x10/+0x14, player +0x18, mode +0x1c, state member pointer +0x20 (0x28 bytes). vf05 takes a fourth int (stack arg), vf06 takes (chara, which)."
+scope_functions = ["0x1407ccfb0", "0x1407cd000", "0x1407cd050", "0x1407cd070", "0x1407cd1e0", "0x1407cd210", "0x1407cd2b0", "0x1407cd450", "0x1407cd860", "0x1407cdc30", "0x1407cde10", "0x1407cdf10", "0x1407ce240", "0x1407ce300", "0x1407ce360", "0x1407ce570", "0x1407ce650", "0x1407ce6c0", "0x1407ce770"]
+class_recovery = "partial"
+recovery_notes = "17/19 exact (4499 of 6009 bytes). reviewed layout, virtual interface and state handlers; battle body, quest system, HUD and marker views stay local to the unit."
+behavior = "Quest hypnosis: vf05 kind 1 starts it (fade to the caster's stage, flag the character, then switch side through Hypnotize), 2 releases, 3 hypnotizes, 4 recovers, 5 recovers and resets the body's sounds and ride, 6 poses the character facing the local player, 7/8 set or reset the controlling player. Hypnotize saves life, flips the team, copies the caster's twelve status values and skin, and sets the body's hypnosis look; Recover undoes it, resets status to 1.0, clears lock-ons other players hold on the body and restores life by mode. vf02 tracks who holds the character and runs the current state (enter, wait, hypnotized, release)."
+elapsed_hours = 1.5
+iterations = 22
+discoveries = ["Equivalent: Recover (0x1407cd450) same size, only the r14 save is hoisted and rbx/rsi swap for the body and loop index; Pose (0x1407cdc30) same size, two instructions scheduled differently around the second angle call and the final multiply.", "MSVC pads the vfptr to 16 when a polymorphic view holds an EmVector; the body position must be float[4] read with movups. SetupFade argument values must be read into locals before the GetTeam call; the sound stop's second argument is unsigned; vf05's jump table sits inside the function symbol."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/Attach/AttachMaster"
 band = 3
 reason = "Claim #1098: AttachMaster (RTTI vtable 0x14110bfe8, base AttachRoll), Quest-system unit; StyleRisanBattle deferred as too large for one pass. 8/9 exact with MSVC v141."

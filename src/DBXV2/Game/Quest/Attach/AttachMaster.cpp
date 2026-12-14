@@ -141,7 +141,7 @@ void AttachMaster::vf03() {
     m_stage0c = -1;
 }
 
-void AttachMaster::vf05(AttachChara* chara, int kind, int value) {
+void AttachMaster::vf05(AttachChara* chara, int kind, int value, int extra) {
     if (kind == 0) {
         m_stage0c = value;
     }

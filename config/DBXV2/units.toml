@@ -1063,6 +1063,15 @@ name = "Game/Menu/OggyBase"
 functions = ["0x14066cc30", "0x14066cd20", "0x14066cdd0", "0x14066cc90", "0x14066cd90", "0x14066ce10", "0x14066cfc0", "0x14066dbb0", "0x14066d540", "0x14066d020", "0x14066dc40", "0x14066d0f0", "0x14066d100", "0x14066cfb0", "0x14066cf90", "0x14066cf70"]
 
 [[unit]]
+name = "Game/Quest/Attach/AttachHypno"
+functions = [
+    "0x1407ccfb0", "0x1407cd000", "0x1407cd050", "0x1407cd070", "0x1407cd1e0",
+    "0x1407cd210", "0x1407cd2b0", "0x1407cd450", "0x1407cd860", "0x1407cdc30",
+    "0x1407cde10", "0x1407cdf10", "0x1407ce240", "0x1407ce300", "0x1407ce360",
+    "0x1407ce570", "0x1407ce650", "0x1407ce6c0", "0x1407ce770",
+]
+
+[[unit]]
 name = "Game/Quest/Attach/AttachMaster"
 complete = false
 functions = [
