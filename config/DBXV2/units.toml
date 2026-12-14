@@ -567,6 +567,11 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Quest/EDemo/EventDemoActor"
+complete = true
+functions = ["0x1407e8ac0", "0x1407e8b10", "0x1407e8b60", "0x1407e8bc0", "0x1407e8bf0", "0x1407e8c60", "0x1407e8cb0"]
+
+[[unit]]
 name = "Game/Quest/EventDemo"
 complete = true
 functions = ["0x1407e8790", "0x1407e8820", "0x1407e88c0", "0x1407e8970", "0x1407e8980", "0x1407e89a0", "0x1407e89b0", "0x1407e89c0", "0x1407e8a20"]

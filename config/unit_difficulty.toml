@@ -3744,6 +3744,22 @@ discoveries = ["inline_level = 2 is needed: retail inlines OpenLoad into Update 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/EDemo/EventDemoActor"
+band = 2
+reason = "Claim #1117: Event demo actor: constructor, destructor, deleting destructor, GetMotion, IsReady, Bind and Release. 7/7 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI EDemo::EventDemoActor, vtable 0x14110fda8 (slot 0 only), 0x10 bytes: QML event-cast id at +8. EventDemoScene holds 14 of them at +8 (eh vector constructor/destructor in the scene constructor and destructor use 0x1407e8ac0/0x1407e8b10 with stride 0x10)."
+scope_functions = ["0x1407e8ac0", "0x1407e8b10", "0x1407e8b60", "0x1407e8bc0", "0x1407e8bf0", "0x1407e8c60", "0x1407e8cb0"]
+class_recovery = "reviewed"
+recovery_notes = "7/7 exact (496 of 496 bytes). Fully recovered; the event cast is a local view placing virtual slots 75, 85 and 87 and the flag words at +0x2f8/+0x2fc."
+behavior = "Binds an event-demo actor to a quest event cast by QML id, marking the cast as held by the demo (bit 0x200), reports its motion and whether it is ready for the next one, and releases the cast."
+elapsed_hours = 0.2
+iterations = 2
+discoveries = ["7/7 exact. The constructor, destructor and Bind inline the unbind body while Release is its out-of-line copy, so the body is an inline helper (Unbind) that Release calls."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/EventDemo"
 band = 2
 reason = "Claim #1114: Quest event demo: constructor, deleting destructor, Start, four scene forwarders, Stop and Update. 9/9 exact with MSVC v141."
