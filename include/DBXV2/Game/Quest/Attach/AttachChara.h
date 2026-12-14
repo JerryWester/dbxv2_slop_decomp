@@ -1,4 +1,5 @@
 #pragma once
+#include "Eva/EmMath.h"
 
 namespace XG {
 namespace Game {
@@ -13,9 +14,39 @@ struct AttachBody {
     int m_state15c0;
 };
 
-// GUESS: the character's account view (+0x40).
+// GUESS: the character's account and status view (+0x40). The twelve
+// status values are copied between characters by AttachHypno; the setters
+// ignore negative values and the last two clamp to g_141112ee0.
+extern float g_141112ee0;
+
 struct AttachAccount {
     int GetPadIndex() const;  // ICF 0x1400431a0 (called directly)
+    int GetSkin();            // shared_vfunc_14017aae0 (called directly)
+
+    float GetStatus00();   // sub_140107460
+    float GetStatus01();   // sub_1400c8be0
+    float GetStatus02();   // sub_1407e6290
+    float GetStatus03();   // sub_1407e62b0
+    float GetStatus04();   // sub_1407e61c0
+    float GetStatus05();   // sub_1407e60f0
+    float GetStatus06();   // sub_1407e61f0
+    float GetStatus07();   // sub_1407e6280
+    float GetStatus08();   // sub_1407e62a0
+    float GetStatus09();   // sub_1407e61b0
+    float GetStatus10();   // sub_1407e61e0
+    float GetStatus11();   // sub_1407e6140
+    void SetStatus00(float value);  // sub_1407e6450
+    void SetStatus01(float value);  // sub_1407e64e0
+    void SetStatus02(float value);  // sub_1407e6500
+    void SetStatus03(float value);  // sub_1407e6520
+    void SetStatus04(float value);  // sub_1407e6490
+    void SetStatus05(float value);  // sub_1401c43a0
+    void SetStatus06(float value);  // sub_1407e64d0
+    void SetStatus07(float value);  // sub_1407e64f0
+    void SetStatus08(float value);  // sub_1407e6510
+    void SetStatus09(float value);  // sub_1407e6480
+    void SetStatus10(float value);  // sub_1407e64c0
+    void SetStatus11(float value);  // sub_1407e6460
 
     void* m_vtable00;
 };
@@ -24,6 +55,12 @@ struct AttachChara {
     int GetPlayerIndex();                         // sub_1407de420
     int IsSpawned();                              // sub_1407dea90
     void SetName(const char* name, int notify);   // sub_1407def40
+    int IsActionDone();                           // sub_1407de8c0
+    int IsDown();                                 // sub_1407dea00
+    int IsLeaving();                              // sub_1407ded20
+    void ResetMotion();                           // sub_1407dfa90
+    void SetGuard(int guard);                     // sub_1407dfc20
+    void Warp(int stage, int flag);               // sub_1407dee50
 
     virtual void vf000();
     virtual void vf001();
@@ -46,25 +83,25 @@ struct AttachChara {
     virtual void vf018();
     virtual void vf019();
     virtual void vf020();
-    virtual void vf021();
-    virtual void vf022();
+    virtual void JoinAlly();     // [21] +0xa8
+    virtual void JoinEnemy();    // [22] +0xb0
     virtual void vf023();
     virtual void vf024();
     virtual void SetState(int state, int value);  // [25] +0xc8
-    virtual void vf026();
+    virtual void ClearState(int state);  // [26] +0xd0
     virtual void SetSubState(int state);          // [27] +0xd8
-    virtual void vf028();
+    virtual void StopAction();   // [28] +0xe0
     virtual void vf029();
     virtual void vf030();
     virtual void vf031();
     virtual void vf032();
     virtual void vf033();
     virtual void vf034();
-    virtual void vf035();
+    virtual void SetTeamSide(int side);  // [35] +0x118
     virtual void vf036();
     virtual struct AttachBody* GetBody();   // [37] +0x128
     virtual void vf038();
-    virtual void vf039();
+    virtual void SetTarget(int target);  // [39] +0x138
     virtual void vf040();
     virtual void vf041();
     virtual void vf042();
@@ -85,7 +122,7 @@ struct AttachChara {
     virtual void vf057();
     virtual void vf058();
     virtual void vf059();
-    virtual void vf060();
+    virtual void SetPose(int kind, int motion, Eva::EmVector* pos, Eva::EmVector* dir);  // [60] +0x1e0
     virtual void vf061();
     virtual void vf062();
     virtual void vf063();
@@ -113,19 +150,19 @@ struct AttachChara {
     virtual int GetTeam();                  // [85] +0x2a8
     virtual void vf086();
     virtual int GetCharaCode();  // [87] +0x2b8
-    virtual void vf088();
+    virtual void SetMode(int mode);      // [88] +0x2c0
     virtual void SetMaster(int master);     // [89] +0x2c8
     virtual void vf090();
-    virtual void vf091();
+    virtual int IsPlayerSide();          // [91] +0x2d8
     virtual void vf092();
-    virtual void vf093();
+    virtual int IsLocal();               // [93] +0x2e8
     virtual void vf094();
     virtual void vf095();
     virtual void vf096();
     virtual void vf097();
     virtual void vf098();
     virtual void vf099();
-    virtual void vf100();
+    virtual void SetSkin(int skin);      // [100] +0x320
     virtual void vf101();
     virtual void vf102();
     virtual void vf103();
@@ -157,7 +194,9 @@ struct AttachChara {
 
     unsigned char m_unknown008[0x40 - 0x8];
     AttachAccount m_account40;
-    unsigned char m_unknown048[0x2f8 - 0x48];
+    unsigned char m_unknown048[0x2dc - 0x48];
+    int m_kind2dc;
+    unsigned char m_unknown2e0[0x2f8 - 0x2e0];
     // Attachment flags (+0x2f8). 0x2: power up active; 0x4: mastered;
     // 0x10: ?; 0x10000: regenerate active; 0x20000: powered up;
     // 0x40000: master notified; 0x80000: hypno related.
@@ -167,7 +206,11 @@ struct AttachChara {
     float m_life308;
     unsigned char m_unknown30c[0x314 - 0x30c];
     float m_lifeMax314;
-    unsigned char m_unknown318[0x468 - 0x318];
+    unsigned char m_unknown318[0x3a0 - 0x318];
+    float m_lifeSaved3a0;
+    unsigned char m_unknown3a4[0x3fc - 0x3a4];
+    int m_skin3fc;
+    unsigned char m_unknown400[0x468 - 0x400];
     unsigned int m_flags468;
 };
 

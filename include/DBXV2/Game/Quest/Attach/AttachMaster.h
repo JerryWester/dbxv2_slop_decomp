@@ -19,7 +19,7 @@ public:
     void vf02(AttachChara* chara, float delta) override;  // 0x1407cea30
     void vf03() override;                                  // 0x1407cea10
     int vf04(AttachChara* chara) override;                 // 0x1407ce9f0
-    void vf05(AttachChara* chara, int kind, int value) override;  // 0x1407cea20
+    void vf05(AttachChara* chara, int kind, int value, int extra) override;  // 0x1407cea20
 
     int CanJoin(AttachChara* chara);  // 0x1407ceb20
     void Join(AttachChara* chara);    // 0x1407ced60
