@@ -20,7 +20,7 @@ CRT are not counted). Regenerate with `python tools/progress.py --write` after
 <!-- progress:begin -->
 | Module | Functions matched | % functions | % code bytes |
 |---|---:|---:|---:|
-| `DBXV2` | 3163 / 33090 | 9.56% | 4.71% |
+| `DBXV2` | 3186 / 33093 | 9.63% | 4.73% |
 | `render_pass_x64` | 1171 / 2106 | 55.60% | 27.83% |
 | `xgcore` | 2538 / 5261 | 48.24% | 19.77% |
 <!-- progress:end -->
@@ -30,6 +30,20 @@ fragments). A parked draft is a function that a unit with source lists but
 that does not match yet; a never-drafted function is in no such unit.
 
 <!-- size-progress:begin -->
+`DBXV2` functions left, by size:
+
+| Size (bytes) | Left | Never drafted / parked draft | Bytes left | Matched |
+|---|---:|---:|---:|---:|
+| 0-31 | 4008 | 4006 / 2 | 64,114 | 705 / 4713 |
+| 32-63 | 3770 | 3763 / 7 | 181,385 | 602 / 4372 |
+| 64-127 | 6234 | 6214 / 20 | 581,113 | 734 / 6968 |
+| 128-255 | 6505 | 6437 / 68 | 1,183,485 | 665 / 7170 |
+| 256-511 | 4796 | 4721 / 75 | 1,766,505 | 323 / 5119 |
+| 512-1023 | 3025 | 2964 / 61 | 2,125,273 | 136 / 3161 |
+| 1024-2047 | 1164 | 1145 / 19 | 1,607,442 | 20 / 1184 |
+| 2048-4095 | 306 | 299 / 7 | 822,846 | 1 / 307 |
+| 4096+ | 99 | 97 / 2 | 803,245 | 0 / 99 |
+| **Total** | **29907** | | **9,135,408** | |
 <!-- size-progress:end -->
 
 ## Setup
