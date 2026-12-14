@@ -3754,6 +3754,22 @@ discoveries = ["Equivalent source for ApplyToBoss at 99.4%: on the push_back fas
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/Style/StyleAllstarBattle"
+band = 2
+reason = "Claim #1095: StyleAllstarBattle (RTTI vtable 0x141113f88, base QuestStyleInterface), next Quest-system unit per Jerry's priority. 9/9 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI names StyleAllstarBattle : QuestStyleInterface. Vtable slots 0/1/2/7 are 0x14081bb90/bc70/bc60/bd10; slot 18 (GetType, ICF 0x140087050) returns 7. 0x14081bca0 (previously labelled the StyleHypnoBattle ctor) and 0x14081bc40/bc50 are called on the quest style at +0xa20 only after GetType()==7. Layout: base vptr, m_owner08; +0x10 AllstarBuffSetting* (0x40, data/system/allstar_buff_setting.abf), +0x18 AllstarHUD* (0x480), ints +0x20/+0x24/+0x28."
+scope_functions = ["0x14081b9f0", "0x14081bb50", "0x14081bb90", "0x14081bc40", "0x14081bc50", "0x14081bc60", "0x14081bc70", "0x14081bca0", "0x14081bd10"]
+class_recovery = "reviewed"
+recovery_notes = "9/9 exact (733 of 733 bytes). reviewed layout and virtual interface for the subclass; base slot meanings and the HUD/settings classes stay opaque."
+behavior = "All-Star quest style: loads the All-Star SE sheet (0x288) and buff settings plus the All-Star HUD, reports whether the settings are loaded, requests them, forwards a HUD update, recreates the HUD and counts two battle events; unloads the sheet and frees both objects on destruction."
+elapsed_hours = 0.4
+iterations = 4
+discoveries = ["The ??_G matches with the destructor defined inline in the .cpp."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/SystemProgressData"
 band = 2
 reason = "Issue #327: prospective exploration candidate DBXV2/Game/SystemProgressData (originally only the 49-byte deleting destructor was grouped). Full TU boundary review recovered all 11 contiguous methods (0x14084fc10..0x14084fd00, 181 bytes); all 11/11 match 100% exact with MSVC v141 on attempt 2."

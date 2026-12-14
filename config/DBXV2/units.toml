@@ -593,6 +593,15 @@ complete = false
 functions = ["0x1407c7440", "0x1407c74a0", "0x1407c74f0", "0x1407c7770", "0x1407c7990", "0x1407c7a00"]
 
 [[unit]]
+name = "Game/Quest/Style/StyleAllstarBattle"
+complete = true
+functions = [
+  "0x14081b9f0", "0x14081bb50", "0x14081bb90", "0x14081bc40",
+  "0x14081bc50", "0x14081bc60", "0x14081bc70", "0x14081bca0",
+  "0x14081bd10",
+]
+
+[[unit]]
 name = "Game/SystemProgressData"
 complete = true
 functions = [
