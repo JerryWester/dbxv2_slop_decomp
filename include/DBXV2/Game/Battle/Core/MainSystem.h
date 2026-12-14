@@ -28,6 +28,7 @@ struct MainSystemOwned28 {
 
 struct MainSystemSub58 {
     ~MainSystemSub58();  // sub_14001f580
+    int Func0431E0();  // observed caller ABI,0x1400431e0
     unsigned char m_data[0x08];
 };
 
@@ -97,6 +98,11 @@ class MainSystem : public MainSystemListenerBase, public XG::Singleton<MainSyste
 public:
     virtual ~MainSystem();
     int IsGbbMode();  // caller ABI, ICF 0x140086cb0 (also StyleBattleSystem)
+    int Func155E40();
+    int Func156120(int value);
+    int Func156360();
+    int Func156210(int local, int target);
+    void* GetLocalContext7C() { return reinterpret_cast<unsigned char*>(this) + 0x7c; }
 
     // Bounded lookup observed in network-event callers; name is descriptive.
     Mob* GetPlayer(unsigned int index) {
@@ -104,6 +110,9 @@ public:
     }
     Mob* GetPlayer(char index) {
         return static_cast<unsigned char>(index) < 14 ? m_players3a58[index] : nullptr;
+    }
+    Mob* GetPlayer(unsigned char index) {
+        return index < 14 ? m_players3a58[index] : nullptr;
     }
 
     unsigned char m_pad18[0x0c];       // +0x18..+0x23
@@ -130,7 +139,9 @@ public:
     MainSystemSub4D78 m_sub4d78;       // +0x4d78
     unsigned char m_pad4d80[0x48];     // +0x4d80..+0x4dc7
     MainSystemSub4DC8 m_sub4dc8;       // +0x4dc8
-    unsigned char m_pad4dd0[0x2168];   // +0x4dd0..+0x6f37
+    unsigned char m_pad4dd0[0x2150];   // +0x4dd0..+0x6f1f
+    int m_stage6f20;                  // +0x6f20, corroborated by StyleBattleSystem
+    unsigned char m_pad6f24[0x14];    // +0x6f24..+0x6f37
     MainSystemSub58 m_sub6f38;         // +0x6f38
     unsigned char m_pad6f40[0x5c60];   // +0x6f40..+0xcb9f
     MainSystemSubCBA0 m_subcba0;       // +0xcba0
