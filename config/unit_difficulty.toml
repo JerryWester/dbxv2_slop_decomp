@@ -1711,6 +1711,22 @@ discoveries = []
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/CPacketSystemExclusion"
+band = 2
+reason = "#1166/C-0013: untouched shared packet prerequisite for unclaimed NeSystemExclusion, selected after the ready queue's already implemented/investigated pending functions (#1165 comparison). Generated-only Ntc/Req groups ranked162/163, band2/effort8.95/low each; manual coherent packet expansion covers10 functions/734 bytes, largest131, implementation5.14 plus setup8. First compile10/10 exact with required v141 and packet inline_level=2."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x1402130c0", "0x1402130f0", "0x140213120", "0x140213130", "0x140213140", "0x140213190", "0x1402131e0", "0x140213270", "0x140213300", "0x140213380"]
+scope_notes = "#1166: both RTTI-named CPacketSystemExclusionNtc/Req derive directly from NetPacketBase, then INetPacket, with no added fields and 24-byte factory allocations. Fixed constructors borrow12 bytes; runtime-size constructors inline into factories. Both out-of-line destructors and deleting wrappers delegate to NetPacketBase; factories reject null data and preserve supplied size. Six virtual slots each: own deleting destructor and vf01 validation, inherited GetType/GetSubType/GetData/GetSize at their established shared providers. All10 named/adjacent owned starts reviewed, with no additional owned vtable body; packet field names and nominal payload type remain guesses."
+class_recovery = "reviewed"
+recovery_notes = "Reviewed the two small wrapper classes' complete observed storage, three-node RTTI graphs/PMDs, all12 vtable slots, borrowed payload lifetime, allocation/free behavior and all10 own constructor/destructor/factory/validator bodies. 10/10 exact,734/734 native bytes. No payload ownership is introduced. The 12-byte payload view has known offsets/ranges but mostly unknown semantic labels. This review does not recover NeSystemExclusion or its subsystem."
+behavior = "Both validators compare the payload's header bytes with virtual GetType/GetSubType and reject null virtual GetData. Notice then requires unsigned word08<2, byte0a<3 and the last byte to encode -1..13; request requires word08==1 and byte0a<=1 and leaves the last byte unchecked. Fixed constructors advertise12 bytes; factories borrow the caller's pointer/size in a24-byte wrapper, returning null for null data. Destruction releases only the wrapper, through the shared base/heap contracts."
+elapsed_hours = 0.107
+iterations = 1
+discoveries = ["#1166 only: one source compile,10/10 exact including117/107-byte field validators; no matching probes or unsupported constraints. All617 prior compiler objects and their function/reference baseline saved before edits.", "20 physical references reviewed using the established NetPacketBase ctor/dtor and two RTTI-identified vtables plus named heap imports;8 unwind ranges,4 IP states,2 factory cleanup bodies and2 terminate actions agree. Both six-slot tables and complete three-node RTTI/base PMD records agree. COFF vector-deleting weak aliases resolve to each class's exact scalar-deleting provider.", "NeSystemExclusion remains unclaimed. These shared packet declarations remove its missing-packet prerequisite; game-side field meanings, producers and processing are still future work. No constant packet type is invented: the inherited accessors read the borrowed payload header."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/CPacketSystemFlag"
 band = 2
 reason = "#908: split the actual packet class from NeSystemFlag; packet-only /Ob2 preserves external event lifetime calls and verifies 4/4 functions (255 bytes). Only the 70-byte deleting wrapper is newly exact."

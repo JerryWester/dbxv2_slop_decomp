@@ -452,6 +452,24 @@ inline_level = 2  # #848/#920: packet lifetime boundary
 functions = ["0x1402072a0", "0x1402072d0", "0x1402072e0", "0x140207330"]
 
 [[unit]]
+name = "Game/Battle/CPacketSystemExclusion"
+source = "src/DBXV2/Game/Battle/CPacketSystemExclusion.cpp"
+inline_level = 2
+complete = true
+functions = [
+    "0x1402130c0",
+    "0x1402130f0",
+    "0x140213120",
+    "0x140213130",
+    "0x140213140",
+    "0x140213190",
+    "0x1402131e0",
+    "0x140213270",
+    "0x140213300",
+    "0x140213380",
+]
+
+[[unit]]
 name = "Game/Battle/CPacketSystemFlag"
 complete = true
 inline_level = 2  # #848/#908: packet lifetime boundary
