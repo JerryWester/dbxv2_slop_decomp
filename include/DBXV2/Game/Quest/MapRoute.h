@@ -2,17 +2,33 @@
 #include <string.h>
 #include <vector>
 #include "XG/Heap.h"
+#include "Game/Quest/MapNode.h"
 
 namespace XG {
 namespace Game {
 namespace Quest {
 
-// One step of a route (0x18 bytes). GUESS: name; its constructor and reset
-// are shared, folded helpers.
+// The search state of one map node (0x18 bytes). GUESS: names; the
+// constructor, reset and setters are folded with other classes' code.
 struct RouteNode {
     RouteNode();   // sub_14004c200
     void Reset();  // sub_1406a4160
-    unsigned char m_data[0x18];
+
+    MapNode* GetParent();             // 0x1407cbea0
+    float GetTotal();                 // 0x1407cbeb0
+    void SetParent(MapNode* parent);  // folded: sub_140104980
+    void SetStep(float step);         // folded: sub_14017aaf0
+    void SetEstimate(float cost);     // folded: sub_14017ab00
+    float GetCost();                  // folded: sub_14017aad0
+    void SetCost(float cost);         // folded: sub_14017ab70
+    void SetState(int state);         // folded: sub_14017ab20
+    int GetState();                   // folded: sub_1400431e0
+
+    MapNode* m_parent00;
+    float m_step08;
+    float m_estimate0c;
+    float m_cost10;
+    int m_state14;  // 0: new, 1: closed, 2: open
 };
 
 // Growable stack (data +0, capacity +8, count +0xc). GUESS: name.
@@ -82,13 +98,6 @@ private:
     int m_count08 = 0;
     std::vector<RouteNode*> m_nodes10;
     RouteStack<int> m_stack28;  // node ids
-};
-
-// GUESS: the quest map's node graph (quest system +0x440).
-struct MapGraph {
-    void FillRoute(MapRoute* route);                  // sub_1407cb3e0
-    int GetDistance(int from, int to);                // sub_1407cb470
-    int FindRoute(MapRoute* route, int from, int to); // sub_1407cb830
 };
 
 }  // namespace Quest
