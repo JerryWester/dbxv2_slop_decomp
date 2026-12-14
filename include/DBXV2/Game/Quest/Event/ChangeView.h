@@ -357,7 +357,10 @@ struct ChangeAreaNet {
     int GetResult(int player);                             // sub_1401a1da0: 2 accepted, 3 refused
 };
 struct ChangeAreaObject {
-    unsigned char m_unknown00[0x34];
+    unsigned char m_unknown00[0x20];
+    int m_event20;  // nonzero while an event runs
+    int m_mode24;   // the battle phase
+    unsigned char m_unknown28[0x34 - 0x28];
     int m_state34;
 };
 
@@ -378,7 +381,9 @@ struct ChangeBattleSystem {
     void ResetArea();            // sub_140153ae0
     void SetChangeKind(int kind);  // sub_14016a070
 
-    unsigned char m_unknown0000[0x58];
+    unsigned char m_unknown0000[0x24];
+    unsigned int m_flags24;  // 0x40: the quest music runs (with IsVersus)
+    unsigned char m_unknown0028[0x58 - 0x28];
     ChangeLobby m_lobby58;
     unsigned char m_unknown0059[0x7c - 0x59];
     ChangeLocal m_local7c;
@@ -493,10 +498,10 @@ struct ChangeQuestCast {
     virtual void vf64() = 0;
     virtual void vf65() = 0;
     virtual void vf66() = 0;
-    virtual void vf67() = 0;
+    virtual int IsDead() = 0;     // [67]
     virtual void vf68() = 0;
     virtual void vf69() = 0;
-    virtual void vf70() = 0;
+    virtual int IsAlerted() = 0;  // [70]
     virtual void vf71() = 0;
     virtual void vf72() = 0;
     virtual void vf73() = 0;
@@ -515,12 +520,18 @@ struct ChangeQuestCast {
     virtual void vf86() = 0;
     virtual int GetStage() = 0;  // [87]
 
-    unsigned char m_unknown008[0x2fc - 0x08];
+    int IsHidden();  // sub_1407de8c0
+
+    unsigned char m_unknown008[0x2dc - 0x08];
+    int m_kind2dc;            // 2 for an enemy
+    unsigned char m_unknown2e0[0x2fc - 0x2e0];
     unsigned int m_flags2fc;  // 0x1000000: GetChara gives the character
     unsigned char m_unknown300[0x358 - 0x300];
     int m_removed358;
 };
 struct ChangeQuestMap {
+    ChangeQuestCast* GetPlayerCast();      // sub_1407e3290
+    ChangeQuestCast* GetEnemyCast(int i);  // sub_1407e33f0
     int GetCount();                   // sub_1407e2eb0
     ChangeQuestCast* GetCast(int i);  // sub_1407e2e30
     void Reset();                     // sub_1407e28b0
@@ -678,7 +689,9 @@ struct ChangeQuestSystem {
 
     unsigned char m_unknown000[0xc8];
     unsigned long long m_flagsc8;
-    unsigned char m_unknown0d0[0x930 - 0xd0];
+    unsigned char m_unknown0d0[0x908 - 0xd0];
+    struct ChangeQuestScript* m_script908;
+    unsigned char m_unknown910[0x930 - 0x910];
     ChangeSession* m_session930;
     unsigned char m_unknown938[0x950 - 0x938];
     ChangeQuestBgm* m_bgm950;

@@ -3690,6 +3690,22 @@ discoveries = ["inline_level = 2 is needed: retail inlines OpenLoad into Update 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/QuestBGM"
+band = 3
+reason = "Claim #1093: QuestBGM (base vtable 0x141113d18) and its three subclasses QuestEncountBGM, QuestEventBGM and QuestGBBBGM, picked as the next Quest-system unit per Jerry's priority. 24/26 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI/vtables 0x141113d18 (QuestBGM), 0x141113bf8 (QuestEncountBGM), 0x141113c48 (QuestEventBGM), 0x141113c98 (QuestGBBBGM): 4 slots each (deleting dtor, GetType ICF return 0..3, Select, IsActive shared). Layout 0x78: vptr, Slot[5] (handle, acb, cue; 0x10 each) at +0x08, current/next/previous slot +0x58/+0x5c/+0x60, state +0x64, fade-in +0x68, flags +0x6c, volume +0x70. 24 frags folded into their parents; 0x14081a8f0 (SetVolume) was unlabelled and added."
+scope_functions = ["0x140819eb0", "0x140819ee0", "0x140819f30", "0x14081a250", "0x14081a280", "0x14081a2d0", "0x14081a360", "0x14081a390", "0x14081a3e0", "0x14081a470", "0x14081a530", "0x14081a590", "0x14081a620", "0x14081a630", "0x14081a640", "0x14081a650", "0x14081a6b0", "0x14081a750", "0x14081a7c0", "0x14081a860", "0x14081a8d0", "0x14081a8f0", "0x14081a910", "0x14081a9e0", "0x14081aa50", "0x14081abc0"]
+class_recovery = "partial"
+recovery_notes = "24/26 exact (2319 of 3254 bytes). Equivalent: QuestEncountBGM::Select (same calls, branches and jump table, register allocation differs: v141 keeps a zero register and spills this) and ??_GQuestBGM (retail inlines ~QuestBGM into its own deleting destructor but calls it from the subclass ones; a single TU cannot do both, so the dtor is out of line and the 3 subclass ??_G match instead)."
+behavior = "Quest music: five cue players (cue sheet chosen from the cue id ranges 0xa1-0xa5, 0xa6-0xaa, 0xab-0x3e7 or the quest's own sheet), a request/fade-out/start state machine in Update, slot 4 for a directly played cue, flags for event scripts, and the encounter picker that measures the distance to the nearest enemy (100/50/20 m thresholds, closer when the enemy targets the player, forced battle music in scaled raid phases)."
+elapsed_hours = 0.6
+iterations = 30
+discoveries = ["Loops over the five slots match only as signed int i < sizeof(a)/sizeof(a[0]) (inc/cmp/jb with the retained unrolled loop); unsigned or constant bounds give the v141 countdown or full unroll.", "FadeOutCurrent is an inline helper that only fades the player; callers set state 3 afterwards. With the state store inside, v141 leaves it as an out-of-line tail call instead of inlining it.", "QuestBGM::Select is Request(0,0,0) written out without the range check, so it inlines; the subclass Selects call Request out of line."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/RaidBossSpec"
 band = 4
 reason = "Claim #1089: class RaidBossSpec (RTTI, vtable dat_14110b088). 6/7 exact with MSVC v141."
