@@ -61,6 +61,9 @@ struct AttachChara {
     void ResetMotion();                           // sub_1407dfa90
     void SetGuard(int guard);                     // sub_1407dfc20
     void Warp(int stage, int flag);               // sub_1407dee50
+    int IsBusy();                                 // sub_1407de510
+    int IsActionReady();                          // sub_1407de960
+    void StandUp();                               // sub_1407dddb0
 
     virtual void vf000();
     virtual void vf001();
@@ -123,8 +126,8 @@ struct AttachChara {
     virtual void vf058();
     virtual void vf059();
     virtual void SetPose(int kind, int motion, Eva::EmVector* pos, Eva::EmVector* dir);  // [60] +0x1e0
-    virtual void vf061();
-    virtual void vf062();
+    virtual void MoveTo(int node);       // [61] +0x1e8
+    virtual void SetGoal(int code);      // [62] +0x1f0
     virtual void vf063();
     virtual void vf064();
     virtual void vf065();
@@ -140,7 +143,7 @@ struct AttachChara {
     virtual void vf075();
     virtual void vf076();
     virtual void vf077();
-    virtual void vf078();
+    virtual int IsEventControlled();     // [78] +0x270
     virtual void vf079();
     virtual void vf080();
     virtual void vf081();
@@ -194,7 +197,8 @@ struct AttachChara {
 
     unsigned char m_unknown008[0x40 - 0x8];
     AttachAccount m_account40;
-    unsigned char m_unknown048[0x2dc - 0x48];
+    unsigned char m_unknown048[0x2d8 - 0x48];
+    int m_role2d8;
     int m_kind2dc;
     unsigned char m_unknown2e0[0x2f8 - 0x2e0];
     // Attachment flags (+0x2f8). 0x2: power up active; 0x4: mastered;
@@ -206,7 +210,12 @@ struct AttachChara {
     float m_life308;
     unsigned char m_unknown30c[0x314 - 0x30c];
     float m_lifeMax314;
-    unsigned char m_unknown318[0x3a0 - 0x318];
+    unsigned char m_unknown318[0x354 - 0x318];
+    int m_class354;
+    int m_state358;
+    unsigned char m_unknown35c[0x384 - 0x35c];
+    int m_move384;
+    unsigned char m_unknown388[0x3a0 - 0x388];
     float m_lifeSaved3a0;
     unsigned char m_unknown3a4[0x3fc - 0x3a4];
     int m_skin3fc;

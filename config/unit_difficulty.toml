@@ -572,7 +572,7 @@ discoveries = ["#1004: verified purecall through the original import thunk, all9
 module = "DBXV2"
 name = "Game/Battle/CPacketSystemCombination"
 band = 2
-reason = "#1107 concrete shared packet prerequisite for#1104, manual exploration queue_rank1; full nine604bytes/largest131, band2/effort12.5078/medium. Actual RTTI in#1105 disproves initial Announce pairing: four actual Combination starts were already reviewed there, so not genuinely untouched. Changed evidence establishes actual CombinationNtc/Req provider used by event and shared validator used by eight packet classes. No untouched ready work; remaining expanded NetDisconnect3/20.8789/full AllstarHUD3/21.3008 are larger. Ordinary ready EmRandom1/5.57,LobbyHudChapter1/6.07,NrtChoiceList2/3.58,MaterialUtil2/3.96,NrtChoiceRecord2/4.04 retain prior boundaries.9/9 listed exact604bytes under approved packet-only inline_level2 (#806)."
+reason = "#1107 concrete shared packet prerequisite for#1104, manual exploration queue_rank1; full nine604bytes/largest131, band2/effort12.5078/medium. Actual RTTI in#1105 disproves initial Announce pairing: four actual Combination starts were already reviewed there, so not genuinely untouched. Changed evidence establishes actual CombinationNtc/Req provider used by event and shared validator bound by25 RTTI-validated packet vtables (nine local Combi/Combination plus16 other Gbb/Hit wrappers). No untouched ready work; remaining expanded NetDisconnect3/20.8789/full AllstarHUD3/21.3008 are larger. Ordinary ready EmRandom1/5.57,LobbyHudChapter1/6.07,NrtChoiceList2/3.58,MaterialUtil2/3.96,NrtChoiceRecord2/4.04 retain prior boundaries.9/9 listed exact604bytes under approved packet-only inline_level2 (#806)."
 scope_reviewed = true
 layout_known = true
 scope_functions = ["0x14020e670", "0x14020e6a0", "0x14020e700", "0x14020e710", "0x14020e950", "0x14020e9a0", "0x14020ede0", "0x14020ee70", "0x14020ef10"]
@@ -584,7 +584,7 @@ elapsed_hours = 0.1588
 iterations = 4
 blockers = []
 deferred_reason = "All listed functions exact. Payload field/API recovery and actual event/send semantics remain outside this provider scope. Reclaim event#1104 with verified constructor/destructor/header and preserve observed124-byte declaration with12-byte local initialization; separately own transmission/provider analysis if needed."
-discoveries = ["#1107 calibration only: four own-TU compiler passes: manual initial helper-return implementation96, manual explicit-null guard still96, Ninja integration, direct method definitions94 exact. First eight lifecycle/factory functions510bytes exact immediately. Whole-method inline helper introduced extra return-register/common-exit structure; moving actual logic into both overrides recovers native control flow without flags/visibility/noexcept/register constraints. No unsuccessful source probe retained; prior scope-only#1104/#1105 is separate history.", "#1104/#1105 scope triage: event allocation0xf0 and14 pending12-byte records are confirmed; neighboring20d780 is a separate124-byte type60 payload initializer, not an event producer. Actual Combination ctor label was correct; initial Announce pairing was disproved by RTTI. Do not fabricate an Announce packet provider or silently change the observed event constructor call/size. No event/other packet bodies edited under#1107.", "#1107 all6860 prior exact instruction/relocation identities and all573 old compiler objects unchanged. Strict native physical call/data/import target audit, exact unwind headers/FuncInfo/state/IP cleanup identities for all9 listed functions,18 RTTI graph items and six-slot tables/weak deleting-wrapper fallbacks verified. Source Req validator alias has same body as canonical Ntc; no duplicate94-byte credit. Relocation checker9 matched,0flagged,4 auto-verified,16 unresolved independently verified by physical target/RTTI/unwind audit.", "#1107 local fixture692 paired actual native/MSVC constructor/destructor/deleting-wrapper/factory/validator cases pass. Covers null/non-null fixed construction, null factory input, allocation failure, size INT_MIN/-1/0/8/124/INT_MAX, deletion flags0/1/2/3/high/all, external base mutations, full-int virtual return limits, GetData rejection and header/data-pointer changes between callbacks. Host harness/mocks ASan/UBSan; mapped native/MSVC code uninstrumented. Base constructor/destructor and allocator are explicit mocks; no Windows exceptions/real allocator/base implementation/concurrency or payload transmission coverage. Validator requires readable initial header; null virtual GetData is a distinct tested rejection boundary. Native artifacts remain ignored locally.", "#1107 final integration imports AttachHypno/shared attachment declaration work and progress size table from upstream6b4ec2d1. All6860 previous exact instructions/relocations preserved, including AttachMaster vf05 symbol rename at same native VA. Six old compiler objects change only with verified imported source/header dependencies;567 other old objects byte-identical. NoticeSE16functions/81 runtime items unchanged; own verified packet object byte-identical. Full integrated Ninja,118 tooling tests and regenerated both progress tables pass; no extra own compiler iteration or new fixture run needed for unchanged packet object."]
+discoveries = ["#1107 calibration only: four own-TU compiler passes: manual initial helper-return implementation96, manual explicit-null guard still96, Ninja integration, direct method definitions94 exact. First eight lifecycle/factory functions510bytes exact immediately. Whole-method inline helper introduced extra return-register/common-exit structure; moving actual logic into both overrides recovers native control flow without flags/visibility/noexcept/register constraints. No unsuccessful source probe retained; prior scope-only#1104/#1105 is separate history.", "#1104/#1105 scope triage: event allocation0xf0 and14 pending12-byte records are confirmed; neighboring20d780 is a separate124-byte type60 payload initializer, not an event producer. Actual Combination ctor label was correct; initial Announce pairing was disproved by RTTI. Do not fabricate an Announce packet provider or silently change the observed event constructor call/size. No event/other packet bodies edited under#1107.", "#1107 all6860 prior exact instruction/relocation identities and all573 old compiler objects unchanged. Strict native physical call/data/import target audit, exact unwind headers/FuncInfo/state/IP cleanup identities for all9 listed functions,18 RTTI graph items and six-slot tables/weak deleting-wrapper fallbacks verified. Source Req validator alias has same body as canonical Ntc; no duplicate94-byte credit. Relocation checker9 matched,0flagged,4 auto-verified,16 unresolved independently verified by physical target/RTTI/unwind audit.", "#1107 local fixture692 paired actual native/MSVC constructor/destructor/deleting-wrapper/factory/validator cases pass. Covers null/non-null fixed construction, null factory input, allocation failure, size INT_MIN/-1/0/8/124/INT_MAX, deletion flags0/1/2/3/high/all, external base mutations, full-int virtual return limits, GetData rejection and header/data-pointer changes between callbacks. Host harness/mocks ASan/UBSan; mapped native/MSVC code uninstrumented. Base constructor/destructor and allocator are explicit mocks; no Windows exceptions/real allocator/base implementation/concurrency or payload transmission coverage. Validator requires readable initial header; null virtual GetData is a distinct tested rejection boundary. Native artifacts remain ignored locally.", "#1107 final integration imports AttachHypno/shared attachment declaration work and progress size table from upstream6b4ec2d1. All6860 previous exact instructions/relocations preserved, including AttachMaster vf05 symbol rename at same native VA. Six old compiler objects change only with verified imported source/header dependencies;567 other old objects byte-identical. NoticeSE16functions/81 runtime items unchanged; own verified packet object byte-identical. Full integrated Ninja,118 tooling tests and regenerated both progress tables pass; no extra own compiler iteration or new fixture run needed for unchanged packet object.", "#1107 second final integration imports AttachAllProducation12/13 and MapRoute11/11 through upstream3cdada54; AttachHypno remains17/19. Full Ninja and audit preserve the same6860 baseline matches,567 old object hashes and NoticeSE16/81 runtime items; six changed old objects have imported inputs and own packet object remains identical. Existing118 tooling-test result remains applicable because this integration changes no tooling/tests. Both progress tables regenerated. Complete metadata scan corrects earlier neighbor count:25 RTTI-validated packet vtables bind shared20ef10 (nine Combi/Combination and16 Gbb/Hit); no extra source/body edits or duplicate matching credit."]
 
 [[unit]]
 module = "DBXV2"
@@ -3744,6 +3744,22 @@ discoveries = ["inline_level = 2 is needed: retail inlines OpenLoad into Update 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/MapRoute"
+band = 3
+reason = "Claim #1108: #1108: 11 functions, std::vector of nodes plus an inline growable id stack 11/11 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI MapRoute, vtable 0x14110be48 (destructor only); range 0x1407cc030-0x1407cc430; ctor fixes the layout (count +8, vector +0x10, stack +0x28)"
+scope_functions = ["0x1407cc030", "0x1407cc090", "0x1407cc0d0", "0x1407cc140", "0x1407cc1a0", "0x1407cc270", "0x1407cc2f0", "0x1407cc310", "0x1407cc320", "0x1407cc340", "0x1407cc370"]
+class_recovery = "reviewed"
+recovery_notes = "11/11 exact (920 of 920 bytes). partial: layout and ownership reviewed; RouteNode (0x18 bytes) is opaque"
+behavior = "Holds one RouteNode per quest map node and a stack of node ids that the map graph fills and route walkers pop"
+elapsed_hours = 0.4
+iterations = 7
+discoveries = ["The destructor and Clear are defined inline in the .cpp so the deleting destructor and Build expand them while the standalone copies are still emitted", "The id stack is an inline template (data, capacity, count) with doubling growth through XG_NEW int[]"]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/QuestBGM"
 band = 3
 reason = "Claim #1093: QuestBGM (base vtable 0x141113d18) and its three subclasses QuestEncountBGM, QuestEventBGM and QuestGBBBGM, picked as the next Quest-system unit per Jerry's priority. 24/26 exact with MSVC v141."
@@ -5383,6 +5399,22 @@ discoveries = ["Claim #383 matched 3/3 functions (263/263 bytes) on attempt 1 wi
 deferred_reason = "Only the BaseSe constructor (0x14066cc90) is unmatched: it needs the parent constructor inlined, and every source form tried either keeps the call or stops emitting the standalone parent constructor that other TUs call. Revisit only with evidence of an original in-TU reference that forces the standalone copy."
 
 blockers = ["#403/#821: preserve the standalone 95-byte parent constructor while reproducing its inlining in the BaseSe 132-byte constructor; needs evidence of what forced the standalone copy in the original TU"]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Quest/Attach/AttachAllProducation"
+band = 4
+reason = "Claim #1103: #1103: 13 functions, FindTarget 0x40c with a loop, a stack MapRoute and nested filters 12/13 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI AttachAllProducation : AttachRoll, vtable 0x14110bed8 (10 slots, adds 7-9); ctor 0x1407cc430 fixes the layout (MapRoute +8, flags +0x44, condition table +0x60)"
+scope_functions = ["0x1407cc430", "0x1407cc4b0", "0x1407cc550", "0x1407cc570", "0x1407cc5b0", "0x1407cc720", "0x1407cc760", "0x1407cc830", "0x1407cc8e0", "0x1407ccaf0", "0x1407ccb30", "0x1407ccb40", "0x1407ccba0"]
+class_recovery = "partial"
+recovery_notes = "12/13 exact (1837 of 2873 bytes). partial: layout and virtual interface reviewed; MapRoute, MapGraph and the battle/quest systems are opaque views"
+behavior = "Moves a quest character along the quest map's route towards a target cast chosen by side, distance and life filters, once a start condition holds"
+elapsed_hours = 1.0
+iterations = 10
+discoveries = ["FindTarget (0x1407ccba0) is equivalent: same control flow and calls, register allocation differs (code kept in r14 in the target, 0x40c vs 0x420)", "MapRoute needs real members rather than a byte array, or /GS adds a security cookie to FindTarget", "sub_140817950 is IsGateOpen(from, to), a wrapper over AreaChange::IsGateOpen"]
 
 [[unit]]
 module = "DBXV2"
