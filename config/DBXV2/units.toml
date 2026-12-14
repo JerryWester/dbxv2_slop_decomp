@@ -646,6 +646,11 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Quest/QuestDBObject"
+functions = ["0x1407b3b20", "0x1407b3ba0", "0x1407b3c00", "0x1407b3c70", "0x1407b3cb0", "0x1407b3d00", "0x1407b3d20", "0x1407b3d60"]
+complete = true
+
+[[unit]]
 name = "Game/Quest/QuestHudObject"
 functions = ["0x1407bf710", "0x1407bf7f0", "0x1407bf8a0", "0x1407bf8f0", "0x1407bf960", "0x1407bf9f0", "0x1407bfb50", "0x1407bfbc0", "0x1407bfc00", "0x1407bfc40"]
 complete = true

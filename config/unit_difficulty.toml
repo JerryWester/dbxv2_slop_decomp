@@ -3982,6 +3982,22 @@ discoveries = ["Loops over the five slots match only as signed int i < sizeof(a)
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/QuestDBObject"
+band = 2
+reason = "Claim #1149: Eight small QuestObject overrides and helpers (largest 0x75 bytes) around one borrowed manager; the destructor uses the folded std::string destructor (#1149). 8/8 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI vtable 0x141109198 (QuestDBObject : QuestObject): ctor 0x1407b3b20, ??_G 0x1407b3ba0, Setup, Draw, Create, slot 8, Remove, Update. Slot 2 is the shared Release thunk 0x1407b37f0 (QuestDBCollectObject's unit). 0x1407b3db0 is a separate vector constructor."
+scope_functions = ["0x1407b3b20", "0x1407b3ba0", "0x1407b3c00", "0x1407b3c70", "0x1407b3cb0", "0x1407b3d00", "0x1407b3d20", "0x1407b3d60"]
+class_recovery = "reviewed"
+recovery_notes = "8/8 exact. The dragon ball manager is a borrowed view; m_unka0 and m_nameb0 are written by other units."
+behavior = "Dragon ball field object: places ball m_index90 through the battle system's dragon ball manager (+0x4a70), follows the position the manager keeps for it, and removes it again."
+elapsed_hours = 0.2
+iterations = 3
+discoveries = []
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/QuestHudObject"
 band = 3
 reason = "Claim #1147: Ten functions up to 0x3a2 bytes: an OggyBase HUD subclass with inline virtual/dtor expansion, a 0x80-byte vfx request and the marker distance logic (#1147). 10/10 exact with MSVC v141."
