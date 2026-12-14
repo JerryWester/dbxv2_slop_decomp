@@ -19,7 +19,7 @@ public:
     virtual void vf06();
     virtual void vf07();
     virtual void vf08();
-    virtual void vf09();  // 0x14008fe50
+    virtual void vf09(float elapsed);  // 0x14008fe50
 
 private:
     unsigned char m_data08[0x480 - 0x8];

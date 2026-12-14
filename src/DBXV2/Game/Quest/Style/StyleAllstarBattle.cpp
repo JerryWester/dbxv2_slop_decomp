@@ -63,7 +63,7 @@ void StyleAllstarBattle::ResetHUD() {
 
 void StyleAllstarBattle::Update(float dt) {
     if (m_hud18 != nullptr) {
-        m_hud18->vf09();
+        m_hud18->vf09(dt);
     }
 }
 
