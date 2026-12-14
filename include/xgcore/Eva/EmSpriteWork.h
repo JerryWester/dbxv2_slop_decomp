@@ -68,18 +68,43 @@ struct EmSpriteWork {
     virtual void vf03();
     virtual void vf04();
     virtual EmSpriteScreen GetScreen();  // [5] GUESS
+    virtual void vf06();
+    virtual void vf07();
+    virtual int GetDefaultTechnique(int slot);                  // [8] GUESS
+    virtual void vf09();
+    virtual void vf10();
+    virtual class IEmSpriteFunction* FindFunction(int id);      // [11] GUESS
+    virtual void vf12();
+    virtual int IsTransform3DEnable();                          // [13] GUESS
+    virtual EmSpriteTransform3D* GetTransform3D();              // [14] GUESS
 
     void Begin(EmDrawContext* context);
     void End(EmDrawContext* context);
     void DebugBegin(EmDrawContext* context);
     void DebugEnd(EmDrawContext* context);
 
-    char m_unk008[0x108];
+    // m_matrix makes the struct 16-byte aligned, so MSVC pads the vfptr to 0x10.
+    char m_unk010[0x100];
     EmFixedStack<EmSpriteAccum> m_accum_stack;  // 0x110
     char m_unk128[0x28];
     unsigned int* m_sampler_ids;                // 0x150
     char m_unk158[8];
     int m_sampler_enable;                       // 0x160
+    char m_unk164[0x34];
+    EmSpriteControl::Fix m_step_scale;          // 0x198: action frame step
+    char m_unk1a0[0x90];
+    EmMatrix m_matrix;                          // 0x230: default sprite matrix
+};
+static_assert(offsetof(EmSpriteWork, m_accum_stack) == 0x110, "EmSpriteWork layout");
+static_assert(offsetof(EmSpriteWork, m_matrix) == 0x230, "EmSpriteWork layout");
+
+// Per-action draw hook the sprite system looks up by the function track's id.
+// GUESS: name and method names.
+class IEmSpriteFunction {
+public:
+    virtual void Attach(class IEmSpriteAction* action) = 0;
+    virtual void PreDraw(class IEmSpriteAction* action, EmDrawContext* context) = 0;
+    virtual void PostDraw(class IEmSpriteAction* action, EmDrawContext* context) = 0;
 };
 
 EmSpriteWork* GetSpriteWork();

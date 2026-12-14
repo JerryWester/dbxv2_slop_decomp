@@ -250,3 +250,17 @@ made these functions exact (#987):
   changes the register order, not the arithmetic.
 - An inline helper evaluated twice (a test, then its use) loads its pointers
   before the branch. Storing the result first does not.
+
+## Repeated guards before a run of calls (DBXV2 quest categories)
+
+The quest categories that scale casts by level (`QuestStoryCategory`,
+`QuestPlayerRaidCategory`, `QuestHighLevelCategory`, #1081, #1084) set eight
+stat rates, and retail tests `rate >= 0` again before some of the calls but
+not others. Grouping the calls under one guard per rate, or putting the
+guards in inline helpers, makes cl 19.16 merge them differently. Writing a
+separate `if (rate >= 0.0f)` directly before each setter call reproduces
+retail's grouping exactly: the compiler then merges the same neighbours.
+
+A field read into a local before a virtual call (`int team = battle->m_team;
+if (team != cast->GetTeam())`) keeps the load ahead of the call, as retail
+does; written inline in the comparison, the load moves after the call.

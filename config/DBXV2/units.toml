@@ -114,6 +114,160 @@ name = "Game/Common/FrameTiming"
 functions = ["0x1402a7050", "0x1402a7090", "0x1402a70a0", "0x1402a70b0", "0x1402a7110", "0x1402a7140", "0x1402a7150", "0x1402a7160", "0x1402a7170", "0x1402a7210", "0x1402a7240", "0x1402a7250", "0x1402a7270", "0x1402a7290", "0x1402a72a0", "0x1402a72e0", "0x1402a7310", "0x1402a7340", "0x1402a7360", "0x1402a7370", "0x1402a7380", "0x1402a73b0", "0x1402a75d0"]
 
 [[unit]]
+name = "Game/Battle/CPacketAIParentChange"
+complete = true
+inline_level = 2  # #806: packet lifetime boundary
+functions = [
+  "0x140202830", "0x140202860", "0x140202870", "0x1402028c0",
+  "0x140202950", "0x140202980", "0x140202990", "0x1402029e0",
+]
+
+[[unit]]
+name = "Game/Battle/CPacketAIParentConfirm"
+complete = true
+inline_level = 2  # #806: packet lifetime boundary
+functions = [
+  "0x140203450", "0x140203480", "0x140203490", "0x1402034e0",
+  "0x140203570", "0x1402035a0", "0x1402035b0", "0x140203600",
+  "0x140203690", "0x1402036e0", "0x140203770", "0x1402037a0",
+  "0x1402037b0", "0x140203800",
+]
+
+[[unit]]
+name = "Game/Battle/CPacketAvater"
+complete = true
+inline_level = 2  # #806: packet lifetime boundary
+functions = [
+  "0x140204780", "0x1402047b0", "0x1402047c0", "0x140204810",
+]
+
+[[unit]]
+name = "Game/Battle/CPacketDbAction"
+complete = true
+inline_level = 2  # #806: packet lifetime boundary
+functions = [
+  "0x14020f870", "0x14020f8a0", "0x14020f8d0", "0x14020f900",
+  "0x14020f910", "0x14020f920", "0x14020f930", "0x14020f980",
+  "0x14020f9d0", "0x14020fa20", "0x14020fab0", "0x14020fb40",
+  "0x14020fbd0", "0x14020fc70", "0x14020fd10", "0x14020fdb0",
+]
+
+[[unit]]
+name = "Game/Battle/CPacketHit"
+complete = true
+inline_level = 2  # #806: packet lifetime boundary, as CPacketQuestAreaLeader
+functions = [
+  "0x14021aa20", "0x14021aa50", "0x14021aa60", "0x14021aab0",
+]
+
+[[unit]]
+name = "Game/Battle/CPacketMobStateDamageStats"
+complete = true
+inline_level = 2  # #806: packet lifetime boundary
+functions = [
+  "0x14021ce00", "0x14021ce30", "0x14021ce40", "0x14021ce90",
+]
+
+[[unit]]
+name = "Game/Battle/CPacketMobStateDokabaki"
+complete = true
+inline_level = 2  # #806: packet lifetime boundary
+functions = [
+  "0x14021cf20", "0x14021cf50", "0x14021cf60", "0x14021cfb0",
+]
+
+[[unit]]
+name = "Game/Battle/CPacketMobStateFinish"
+complete = true
+inline_level = 2  # #806: packet lifetime boundary
+functions = [
+  "0x14021d040", "0x14021d070", "0x14021d080", "0x14021d0d0",
+]
+
+[[unit]]
+name = "Game/Battle/CPacketMobStateJustGuard"
+complete = true
+inline_level = 2  # #806: packet lifetime boundary
+functions = [
+  "0x14021d160", "0x14021d190", "0x14021d1a0", "0x14021d1f0",
+]
+
+[[unit]]
+name = "Game/Battle/CPacketMobStatePlayerRaidHypnoDamageBreak"
+complete = true
+inline_level = 2  # #806: packet lifetime boundary
+functions = [
+  "0x14021e600", "0x14021e630", "0x14021e640", "0x14021e690",
+]
+
+[[unit]]
+name = "Game/Battle/CPacketMobStateResponce"
+complete = true
+inline_level = 2  # #806: packet lifetime boundary
+functions = [
+  "0x14021ea70", "0x14021eaa0", "0x14021eab0", "0x14021eb00",
+]
+
+[[unit]]
+name = "Game/Battle/CPacketMobStateTimeStopDamage"
+complete = true
+inline_level = 2  # #806: packet lifetime boundary
+functions = [
+  "0x14021eb90", "0x14021ebc0", "0x14021ebd0", "0x14021ec20",
+]
+
+[[unit]]
+name = "Game/Battle/CPacketMobStatusUp"
+complete = true
+inline_level = 2  # #806: packet lifetime boundary
+functions = [
+  "0x14021ecb0", "0x14021ece0", "0x14021ecf0", "0x14021ed40",
+]
+
+[[unit]]
+name = "Game/Battle/CPacketQEvent"
+complete = true
+inline_level = 2  # #806: packet lifetime boundary
+functions = [
+  "0x14021fc70", "0x14021fca0", "0x14021fcb0", "0x14021fd00",
+]
+
+[[unit]]
+name = "Game/Battle/CPacketQuestCast"
+complete = true
+inline_level = 2  # #806: packet lifetime boundary, as CPacketSystemUseAbility
+functions = [
+  "0x14020b570", "0x14020b5a0", "0x14020b5b0", "0x14020b600",
+  "0x14020b690", "0x14020b6c0", "0x14020b6d0", "0x14020b720",
+  "0x14020b7b0", "0x14020b7e0", "0x14020b7f0", "0x14020b840",
+  "0x14020b8d0", "0x14020b900", "0x14020b910", "0x14020b960",
+  "0x14020b9f0", "0x14020ba20", "0x14020ba30", "0x14020ba80",
+  "0x14020bb10", "0x14020bb40", "0x14020bb50", "0x14020bba0",
+  "0x14020bc30", "0x14020bc60", "0x14020bc70", "0x14020bcc0",
+  "0x14020bd50", "0x14020bd80", "0x14020bd90", "0x14020bde0",
+  "0x14020be70", "0x14020bea0", "0x14020beb0", "0x14020bf00",
+]
+
+[[unit]]
+name = "Game/Battle/CPacketShotAttrAttack"
+complete = true
+inline_level = 2  # #806: packet lifetime boundary
+functions = [
+  "0x140226580", "0x1402265b0", "0x1402265c0", "0x140226610",
+]
+
+[[unit]]
+name = "Game/Battle/CPacketSystemChat"
+complete = true
+inline_level = 2  # #806: packet lifetime boundary, as CPacketMasterChange
+functions = ["0x14020c410", "0x14020c440", "0x14020c450", "0x14020c4a0"]
+
+[[unit]]
+name = "Game/Battle/EventFriendShipResource"
+complete = true
+functions = ["0x14018b6d0", "0x14018b700"]
+
+[[unit]]
 name = "Game/Battle/FpfFile"
 functions = ["0x1408a4e70", "0x1408a4eb0", "0x1408a4fb0", "0x1408a4fe0", "0x1408a5000", "0x1408a5020", "0x1408a5050", "0x140113dc0"]
 
@@ -393,6 +547,79 @@ functions = ["0x140766440", "0x140766500"]
 [[unit]]
 name = "Game/ILobby"
 functions = ["0x1403c2a20", "0x1403c2a30"]
+
+[[unit]]
+name = "Game/Quest/AreaChange"
+complete = false
+inline_level = 2  # the destructors and ResetLoad are inlined (#1092)
+functions = [
+  "0x1407c9f80", "0x1407ca0a0", "0x1407ca160", "0x1407ca1a0",
+  "0x1407ca2a0", "0x1407ca2e0", "0x1407ca330", "0x1407ca340",
+  "0x1407ca350", "0x1407ca470", "0x1407ca490", "0x1407ca4a0",
+  "0x1407ca4c0", "0x1407ca4d0", "0x1407ca520", "0x1407ca7a0",
+  "0x1407ca830", "0x1407caa90", "0x1407caaa0",
+]
+
+[[unit]]
+name = "Game/Quest/QuestBGM"
+complete = false
+functions = [
+  "0x140819eb0", "0x140819ee0", "0x140819f30", "0x14081a250",
+  "0x14081a280", "0x14081a2d0", "0x14081a360", "0x14081a390",
+  "0x14081a3e0", "0x14081a470", "0x14081a530", "0x14081a590",
+  "0x14081a620", "0x14081a630", "0x14081a640", "0x14081a650",
+  "0x14081a6b0", "0x14081a750", "0x14081a7c0", "0x14081a860",
+  "0x14081a8d0", "0x14081a8f0", "0x14081a910", "0x14081a9e0",
+  "0x14081aa50", "0x14081abc0",
+]
+
+[[unit]]
+name = "Game/Quest/QuestVoice"
+complete = false
+functions = [
+  "0x14081ac40", "0x14081ace0", "0x14081ae60", "0x14081af20",
+  "0x14081afb0", "0x14081b150", "0x14081b390", "0x14081b5d0",
+  "0x14081b660", "0x14081b7e0", "0x14081b990",
+]
+
+[[unit]]
+name = "Game/Quest/RaidBossSpec"
+complete = false
+functions = ["0x1407c6480", "0x1407c64d0", "0x1407c6510", "0x1407c6520", "0x1407c66a0", "0x1407c68c0", "0x1407c6930"]
+
+[[unit]]
+name = "Game/Quest/RaidWBossSpec"
+complete = false
+functions = ["0x1407c7440", "0x1407c74a0", "0x1407c74f0", "0x1407c7770", "0x1407c7990", "0x1407c7a00"]
+
+[[unit]]
+name = "Game/Quest/Style/StyleAllstarBattle"
+complete = true
+functions = [
+  "0x14081b9f0", "0x14081bb50", "0x14081bb90", "0x14081bc40",
+  "0x14081bc50", "0x14081bc60", "0x14081bc70", "0x14081bca0",
+  "0x14081bd10",
+]
+
+[[unit]]
+name = "Game/Quest/Style/StyleHypnoBattle"
+complete = false
+functions = [
+  "0x14081bd30", "0x14081bd60", "0x14081be90", "0x14081bea0",
+  "0x14081bf10", "0x14081bf70", "0x14081c010", "0x14081c3e0",
+  "0x14081c460", "0x14081c4c0", "0x14081c580", "0x14081c5d0",
+  "0x14081c740", "0x14081c750",
+]
+
+[[unit]]
+name = "Game/Quest/Style/StyleShenronBattle"
+complete = true
+functions = [
+  "0x1408210e0", "0x1408211c0", "0x140821280", "0x140821290",
+  "0x1408212a0", "0x140821330", "0x140821350", "0x140821360",
+  "0x140821370", "0x140821380", "0x1408213e0", "0x140821410",
+  "0x140821490", "0x1408214b0", "0x140821530",
+]
 
 [[unit]]
 name = "Game/SystemProgressData"
@@ -729,6 +956,51 @@ complete = true
 functions = ["0x1402ca5a0", "0x1402ca880"]
 
 [[unit]]
+name = "Game/Battle/NeAIParentConfirm"
+complete = false
+functions = [
+  "0x140202a70", "0x140202b20", "0x140202b60", "0x140202c00",
+  "0x140202c10", "0x140202c20", "0x140202cb0", "0x140202d70",
+  "0x140202eb0", "0x140203080", "0x140203210", "0x140203310",
+]
+
+[[unit]]
+name = "Game/Battle/NeMobStateReceiveFrame"
+complete = true
+functions = [
+  "0x14021e720", "0x14021e7e0", "0x14021e820", "0x14021e890",
+  "0x14021e8d0", "0x14021e8e0", "0x14021e940", "0x14021e990",
+  "0x14021e9e0",
+]
+
+[[unit]]
+name = "Game/Battle/NeQuestEvent"
+complete = false
+functions = [
+  "0x14021f5e0", "0x14021f6f0", "0x14021f730", "0x14021f7b0",
+  "0x14021f7c0", "0x14021f870", "0x14021f900", "0x14021fa10",
+  "0x14021fb30",
+]
+
+[[unit]]
+name = "Game/Battle/NeSystemChat"
+complete = true
+functions = [
+  "0x14020bf90", "0x14020c0a0", "0x14020c0e0", "0x14020c160",
+  "0x14020c170", "0x14020c1d0", "0x14020c270", "0x14020c300",
+]
+
+[[unit]]
+name = "Game/Battle/NeSystemOverlimit"
+complete = false
+functions = [
+  "0x14021edd0", "0x14021ee90", "0x14021eed0", "0x14021ef20",
+  "0x14021ef70", "0x14021efe0", "0x14021eff0", "0x14021f250",
+  "0x14021f290", "0x14021f2c0", "0x14021f460", "0x14021f490",
+  "0x14021f4c0", "0x14021f550",
+]
+
+[[unit]]
 name = "Game/Battle/PhotoModeSwitcher"
 complete = true
 functions = ["0x14079d820", "0x14079d950"]
@@ -779,6 +1051,170 @@ functions = ["0x14057f9a0", "0x14057fa20", "0x14057fa80", "0x14057fa90", "0x1405
 [[unit]]
 name = "Game/Menu/OggyBase"
 functions = ["0x14066cc30", "0x14066cd20", "0x14066cdd0", "0x14066cc90", "0x14066cd90", "0x14066ce10", "0x14066cfc0", "0x14066dbb0", "0x14066d540", "0x14066d020", "0x14066dc40", "0x14066d0f0", "0x14066d100", "0x14066cfb0", "0x14066cf90", "0x14066cf70"]
+
+[[unit]]
+name = "Game/Quest/Attach/AttachMaster"
+complete = false
+functions = [
+  "0x1407ce7e0", "0x1407ce810", "0x1407ce860", "0x1407ce9f0",
+  "0x1407cea10", "0x1407cea20", "0x1407cea30", "0x1407ceb20",
+  "0x1407ced60",
+]
+
+[[unit]]
+name = "Game/Quest/Attach/AttachOdekake"
+complete = true
+functions = ["0x1407cefd0", "0x1407cf000"]
+
+[[unit]]
+name = "Game/Quest/Attach/AttachPowerUp"
+complete = true
+functions = ["0x1407cf050", "0x1407cf080", "0x1407cf0d0", "0x1407cf0f0", "0x1407cf100"]
+
+[[unit]]
+name = "Game/Quest/Attach/AttachRegenerate"
+complete = false
+functions = ["0x1407cf190", "0x1407cf1c0", "0x1407cf210", "0x1407cf240", "0x1407cf2b0"]
+
+[[unit]]
+name = "Game/Quest/Attach/AttachRoll"
+complete = true
+inline_level = 2  # #806: out-of-line base lifetime, inlined into the deleting destructor
+functions = ["0x1407cf440", "0x1407cf450", "0x1407cf460"]
+
+[[unit]]
+name = "Game/Quest/Cate/QuestBaseAreaCategory"
+complete = true
+functions = ["0x1407c45b0", "0x1407c45d0"]
+
+[[unit]]
+name = "Game/Quest/Cate/QuestCharengeCategory"
+complete = false
+functions = ["0x1407c4610", "0x1407c47f0", "0x1407c4810", "0x1407c4820"]
+
+[[unit]]
+name = "Game/Quest/Cate/QuestFriendshipCategory"
+complete = true
+functions = ["0x1407c49f0", "0x1407c4a20", "0x1407c4a70"]
+
+[[unit]]
+name = "Game/Quest/Cate/QuestGambitCategory"
+complete = false
+functions = ["0x1407c4a80", "0x1407c4ab0", "0x1407c4ad0", "0x1407c4b80", "0x1407c4bc0", "0x1407c4c00", "0x1407c4c30"]
+
+[[unit]]
+name = "Game/Quest/Cate/QuestHighLevelCategory"
+complete = false
+inline_level = 2
+functions = ["0x1407c4ea0", "0x1407c4ed0", "0x1407c4f10", "0x1407c4f70", "0x1407c5100", "0x1407c5120", "0x1407c51d0", "0x1407c5270", "0x1407c5320", "0x1407c53e0", "0x1407c53f0", "0x1407c54a0"]
+
+[[unit]]
+name = "Game/Quest/Cate/QuestLobbyEventCategory"
+complete = false
+functions = ["0x1407c5710", "0x1407c5730"]
+
+[[unit]]
+name = "Game/Quest/Cate/QuestMasterCategory"
+complete = true
+functions = ["0x1407c58b0", "0x1407c58d0"]
+
+[[unit]]
+name = "Game/Quest/Cate/QuestOnScenarioCategory"
+complete = true
+functions = ["0x1407c58f0", "0x1407c5920", "0x1407c5970"]
+
+[[unit]]
+name = "Game/Quest/Cate/QuestPlayerRaidCategory"
+complete = false
+functions = ["0x1407c5980", "0x1407c59a0", "0x1407c5a40", "0x1407c5af0", "0x1407c5b20", "0x1407c5b30"]
+
+[[unit]]
+name = "Game/Quest/Cate/QuestPlayerRaidWCategory"
+complete = true
+functions = ["0x1407c5d90"]
+
+[[unit]]
+name = "Game/Quest/Cate/QuestQuestCategory"
+complete = true
+functions = ["0x1407c5db0"]
+
+[[unit]]
+name = "Game/Quest/Cate/QuestRaidCategory"
+complete = false
+functions = ["0x1407c5dd0", "0x1407c5f40", "0x1407c5f90", "0x1407c6000", "0x1407c6050", "0x1407c6130", "0x1407c6440"]
+
+[[unit]]
+name = "Game/Quest/Cate/QuestRaidWCategory"
+complete = false
+functions = ["0x1407c6ce0", "0x1407c6e50", "0x1407c6f00", "0x1407c6f50", "0x1407c6fc0", "0x1407c7020", "0x1407c7100"]
+
+[[unit]]
+name = "Game/Quest/Cate/QuestStoryCategory"
+complete = false
+functions = [
+  "0x1407c7db0", "0x1407c7dd0", "0x1407c7de0", "0x1407c7e20",
+  "0x1407c7e50", "0x1407c7fc0", "0x1407c8220",
+]
+
+[[unit]]
+name = "Game/Quest/Cate/QuestSubjugationRaidCategory"
+complete = false
+functions = ["0x1407c8290", "0x1407c83e0", "0x1407c8420"]
+
+[[unit]]
+name = "Game/Quest/Cate/QuestTtlFreeCategory"
+complete = true
+functions = ["0x1407c8710"]
+
+[[unit]]
+name = "Game/Quest/Cate/QuestTtlNoraCategory"
+complete = true
+functions = ["0x1407c8730", "0x1407c8760", "0x1407c87b0", "0x1407c87c0"]
+
+[[unit]]
+name = "Game/Quest/Cate/QuestTtlStoryCategory"
+complete = true
+functions = ["0x1407c8800", "0x1407c8830"]
+
+[[unit]]
+name = "Game/Quest/ChangeEvent"
+complete = true
+inline_level = 2  # #806: out-of-line base lifetime, inlined into the deleting destructor
+functions = ["0x1407cb290", "0x1407cb2a0", "0x1407cb2b0"]
+
+[[unit]]
+name = "Game/Quest/Event/ChangeFade"
+complete = false
+inline_level = 2  # #806: out-of-line lifetime, inlined into the deleting destructor
+functions = [
+  "0x1407c8ca0", "0x1407c8d00", "0x1407c8d10", "0x1407c8d60",
+  "0x1407c8d80", "0x1407c8dc0", "0x1407c8e20", "0x1407c8e70",
+  "0x1407c8f00", "0x1407c8f20", "0x1407c8fc0", "0x1407c9010",
+  "0x1407c9100", "0x1407c9110",
+]
+
+[[unit]]
+name = "Game/Quest/Event/ChangeFadeBlow"
+complete = false
+inline_level = 2  # #806: out-of-line lifetime, inlined into the deleting destructor
+functions = ["0x1407c8880", "0x1407c8b30", "0x1407c8b80"]
+
+[[unit]]
+name = "Game/Quest/Event/ChangeGate"
+complete = false
+inline_level = 2  # #806: out-of-line base lifetime, inlined into the deleting destructor
+functions = [
+  "0x1407c9180", "0x1407c91d0", "0x1407c9250", "0x1407c95a0",
+  "0x1407c95c0", "0x1407c9620", "0x1407c9730", "0x1407c9840",
+  "0x1407c9850", "0x1407c9870", "0x1407c98f0", "0x1407c9940",
+  "0x1407c99b0", "0x1407c9b50",
+]
+
+[[unit]]
+name = "Game/Quest/Event/ChangeRecovery"
+complete = false
+inline_level = 2  # #806: out-of-line lifetime, inlined into the deleting destructor
+functions = ["0x1407c9cf0", "0x1407c9d50", "0x1407c9da0", "0x1407c9e90"]
 
 [[unit]]
 name = "Game/Quest/QuestAutoTalk"
@@ -1061,9 +1497,48 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/DemoBegining"
+complete = false
+functions = [
+  "0x14017c540", "0x14017c590", "0x14017c600", "0x14017c610",
+  "0x14017c660", "0x14017c680", "0x14017c6c0", "0x14017c7c0",
+  "0x14017c820", "0x14017c830", "0x14017c890", "0x14017c8e0",
+  "0x14017cab0", "0x14017cb30", "0x14017ce70",
+]
+
+[[unit]]
+name = "Game/Battle/DemoLoading"
+complete = true
+functions = [
+  "0x14017d130", "0x14017d180", "0x14017d1f0", "0x14017d230",
+  "0x14017d260", "0x14017d270",
+]
+
+[[unit]]
+name = "Game/Battle/DemoResult"
+complete = false
+functions = [
+  "0x14017d2b0", "0x14017d3f0", "0x14017d440", "0x14017d4c0",
+  "0x14017d4d0", "0x14017d550", "0x14017d600", "0x14017d620",
+  "0x14017d650", "0x14017d680", "0x14017d690", "0x14017d6e0",
+  "0x14017d740", "0x14017d7f0", "0x14017d880", "0x14017db00",
+  "0x14017db50", "0x14017dba0", "0x14017df60", "0x14017df80",
+  "0x14017e010", "0x14017e040", "0x14017e110", "0x14017e180",
+  "0x14017e220", "0x14017e550", "0x14017e970", "0x14017f190",
+]
+
+[[unit]]
 name = "Game/Battle/HudCockpit"
 complete = false
 functions = ["0x1401b3010", "0x1401b3b00", "0x1401b4090", "0x1401b6f80"]
+
+[[unit]]
+name = "Game/Battle/IDemo"
+complete = true
+functions = [
+  "0x14017c3e0", "0x14017c410", "0x14017c420", "0x14017c460",
+  "0x14017c470", "0x14017c480", "0x14017c490",
+]
 
 [[unit]]
 name = "Game/Battle/NeAreaLeader"
@@ -1173,6 +1648,15 @@ functions = ["0x140217140", "0x1402171c0", "0x140217200", "0x140217270", "0x1402
 name = "Game/Battle/NeGbbStats"
 complete = true
 functions = ["0x140217530", "0x1402175c0", "0x140217600", "0x140217680", "0x140217690", "0x1402176f0", "0x1402177c0"]
+
+[[unit]]
+name = "Game/Battle/NeHit"
+complete = false
+functions = [
+  "0x14021a380", "0x14021a4b0", "0x14021a4f0", "0x14021a5a0",
+  "0x14021a5b0", "0x14021a5e0", "0x14021a5f0", "0x14021a6a0",
+  "0x14021a6d0", "0x14021a7c0",
+]
 
 [[unit]]
 name = "Game/Battle/NeMasterChange"

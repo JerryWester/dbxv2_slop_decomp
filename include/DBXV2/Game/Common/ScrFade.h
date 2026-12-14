@@ -29,6 +29,7 @@ public:
     void Render();
     void SetAlpha(unsigned int alpha);
     void SetColor(const Color& color);
+    void SetSubScene(unsigned int sub_scene);  // ICF 0x14017ab20 (+0x14 setter); GUESS: name
     void SetDuration(float duration);
     void SetAlphaFloat(float alpha);
     void StartFadeIn();

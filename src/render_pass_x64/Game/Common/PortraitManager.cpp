@@ -539,16 +539,19 @@ int PortraitManager::renderEdgeFilterForPortrait(EmDrawContext* context, Portrai
     target_width /= params.division_x;
     target_height /= params.division_y;
 
-    EmViewportRange viewport;
-    viewport.x = 0;
-    viewport.y = 0;
-    viewport.width = width;
-    viewport.height = height;
-    viewport.min_z = 0.0f;
-    viewport.max_z = 1.0f;
-    device->SetViewport(viewport);
-    EmTechniqueContainer::GetInstance()->ApplyTechnique(context,
-                                                        RenderPass::GetTechIndex((RenderPass::RenderTechniqueId)0x50));
+    {
+        EmViewportRange viewport;
+        viewport.x = 0;
+        viewport.y = 0;
+        viewport.width = width;
+        viewport.height = height;
+        viewport.min_z = 0.0f;
+        viewport.max_z = 1.0f;
+        device->SetViewport(viewport);
+    }
+    EmTechniqueContainer* techniques = EmTechniqueContainer::GetInstance();
+    techniques->ApplyTechnique(context, RenderPass::GetTechIndex((RenderPass::RenderTechniqueId)0x50));
+    {
     float c[4];
     if (params.use_edge_color) {
         c[0] = params.edge_unk;
@@ -562,6 +565,9 @@ int PortraitManager::renderEdgeFilterForPortrait(EmDrawContext* context, Portrai
         c[3] = edge.w;
     }
     device->SetPixelShaderConstantF(0x6e, c, 1);
+    }
+    {
+    float c[4];
     if (params.edge_width_in_screen) {
         c[0] = edge.x / w;
         c[1] = edge.x / h;
@@ -572,6 +578,7 @@ int PortraitManager::renderEdgeFilterForPortrait(EmDrawContext* context, Portrai
     c[2] = 0.0f;
     c[3] = 0.0f;
     device->SetPixelShaderConstantF(0x6f, c, 1);
+    }
     portfolio->SetTexture(context, 0, params.edge_source_canvas);
     EmSamplerMemoryPool* samplers = EmSamplerMemoryPool::GetInstance();
     if (samplers) samplers->SetSampler(context, (GE::ShaderStage)4, 0, m_sampler);
@@ -791,37 +798,51 @@ void PortraitManager::setupPortraitUnitUVs(const PortraitTypeParams& params, uns
         float top = cell_y + offset_y;
         float right = left + w;
         float bottom = top + h;
+        float x0 = left, y0 = top;
+        float x1 = left, y1 = bottom;
+        float x2 = right, y2 = top;
+        float x3 = right, y3 = bottom;
         PortraitVertex* screen = unit->screen;
-        screen[0].x = left;
-        screen[0].y = top;
-        screen[1].x = left;
-        screen[1].y = bottom;
-        screen[2].x = right;
-        screen[2].y = top;
-        screen[3].x = right;
-        screen[3].y = bottom;
+        screen[0].x = x0;
+        screen[0].y = y0;
+        screen[1].x = x1;
+        screen[1].y = y1;
+        screen[2].x = x2;
+        screen[2].y = y2;
+        screen[3].x = x3;
+        screen[3].y = y3;
         if (params.rotate) {
-            for (int k = 0; k < 4; ++k) {
-                float t = screen[k].x;
-                screen[k].x = screen[k].y;
-                screen[k].y = t;
-            }
+            float t;
+            t = x0; x0 = y0; y0 = t;
+            t = x1; x1 = y1; y1 = t;
+            t = x2; x2 = y2; y2 = t;
+            t = x3; x3 = y3; y3 = t;
+            screen[0].x = x0;
+            screen[1].x = x1;
+            screen[2].x = x2;
+            screen[3].x = x3;
+            screen[0].y = y0;
+            screen[1].y = y1;
+            screen[2].y = y2;
+            screen[3].y = y3;
         }
         if (params.flip_y) {
-            float t = screen[0].y;
-            screen[0].y = screen[2].y;
-            screen[2].y = t;
-            t = screen[1].y;
-            screen[1].y = screen[3].y;
-            screen[3].y = t;
+            float t;
+            t = y0; y0 = y2; y2 = t;
+            t = y1; y1 = y3; y3 = t;
+            screen[0].y = y0;
+            screen[1].y = y1;
+            screen[2].y = y2;
+            screen[3].y = y3;
         }
         if (params.flip_x) {
-            float t = screen[0].x;
-            screen[0].x = screen[1].x;
-            screen[1].x = t;
-            t = screen[2].x;
-            screen[2].x = screen[3].x;
-            screen[3].x = t;
+            float t;
+            t = x0; x0 = x1; x1 = t;
+            t = x2; x2 = x3; x3 = t;
+            screen[0].x = x0;
+            screen[1].x = x1;
+            screen[2].x = x2;
+            screen[3].x = x3;
         }
         float scale_x;
         float scale_y;
@@ -834,8 +855,8 @@ void PortraitManager::setupPortraitUnitUVs(const PortraitTypeParams& params, uns
             if (params.use_scale) {
                 scale_x = scale_x * params.scale / (float)color_width;
                 scale_y = scale_y * params.scale / (float)color_height;
-                scale_x = scale_x > 1.0f ? scale_x : 1.0f;
-                scale_y = scale_y > 1.0f ? scale_y : 1.0f;
+                if (scale_x < 1.0f) scale_x = 1.0f;
+                if (scale_y < 1.0f) scale_y = 1.0f;
             } else {
                 scale_x /= (float)color_width;
                 scale_y /= (float)color_height;
@@ -853,7 +874,14 @@ void PortraitManager::setupPortraitUnitUVs(const PortraitTypeParams& params, uns
         unit->source[2].y = 0.0f;
         unit->source[3].x = scale_x;
         unit->source[3].y = scale_y;
-        for (int k = 0; k < 4; ++k) unit->uv[k] = screen[k];
+        unit->uv[0].x = x0;
+        unit->uv[0].y = y0;
+        unit->uv[1].x = x1;
+        unit->uv[1].y = y1;
+        unit->uv[2].x = x2;
+        unit->uv[2].y = y2;
+        unit->uv[3].x = x3;
+        unit->uv[3].y = y3;
         if (params.use_uv_rect) {
             unit->uv[0].x = w * params.uv_left + cell_x;
             unit->uv[0].y = h * params.uv_top + cell_y;

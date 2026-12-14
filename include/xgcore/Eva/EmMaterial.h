@@ -1,6 +1,8 @@
 #pragma once
 #include "XG/Api.h"
 #include <string.h>
+#include <functional>
+#include <map>
 #include "Eva/EmDrawContext.h"
 #include "Eva/EmShader.h"
 
@@ -11,15 +13,40 @@ namespace Eva {
 enum EmShaderParamId : int { };
 enum EmMaterialCallbackId { };
 
+// One "name = value" setting of a material in an EMM file.
 struct EMM_MATERIAL_PARAMETER {
-    unsigned char unk00[0x28];
+    enum { TYPE_FLOAT = 0, TYPE_INT = 1 };
+    enum { KIND_SHADER = 0, KIND_CONTEXT = 1 };
+
+    char name[0x20];       // 0x00  shader parameter or EmContextParameter record name
+    unsigned short type;   // 0x20
+    unsigned short kind;   // 0x22
+    union {
+        float f;
+        int i;
+    } value;               // 0x24
 };
 
 struct EMM_MATERIAL_INFO {
-    unsigned char unk00[0x40];
+    char name[0x20];                       // 0x00
+    char tech_name[0x20];                  // 0x20
     unsigned short param_count;            // 0x40
-    unsigned char unk42[2];
+    short tech_config;                     // 0x42  index in EMM_TECHNIQUE_CONFIG_HEAD, -1 if none
     EMM_MATERIAL_PARAMETER params[1];      // 0x44
+};
+
+// Technique keys of an EMM file (see EmTechniqueNameMap::QueryTechniqueName).
+struct EMM_TECHNIQUE_CONFIG {
+    unsigned int key_id;      // 0x00
+    unsigned int unk04;
+    unsigned int key_size;    // 0x08
+    unsigned int key_offset;  // 0x0c  from this struct
+};
+
+struct EMM_TECHNIQUE_CONFIG_HEAD {
+    unsigned short count;      // 0x00
+    unsigned char unk02[0x3e];
+    unsigned int offsets[1];   // 0x40  from this struct, 0 if none
 };
 
 enum EmShaderDriverMatrixId { };
@@ -122,7 +149,11 @@ struct EmShaderDriverInfo {
 };
 
 struct EmShaderParamInfo {
-    char name[0x30];     // 0x00
+    char name[0x20];     // 0x00
+    int min;             // 0x20
+    int max;             // 0x24
+    int def;             // 0x28  default, times scale
+    float scale;         // 0x2c
     unsigned int unk30;  // 0x30
 };
 
@@ -283,12 +314,25 @@ struct EmObjectCompiledPair;
 class IEmMaterialCallbackFunctor {
 public:
     virtual ~IEmMaterialCallbackFunctor() {}
-    virtual int vf01() const { return 0; }  // GUESS; folds with other `return 0` functions
+    // EmMaterial passes the EmMaterialCallbackId as one more argument to both
+    // slots (edx for [1], r9d for [2]); no override found so far reads it, and
+    // the overrides in other modules are declared without it.
+    virtual int vf01() const { return 0; }  // GUESS; the priority RegisterCallback sorts by
     virtual void Call(EmDrawContext* context, EmMaterial* material) = 0;  // GUESS name
 };
 
 class XGCORE_API EmMaterial {
 public:
+    EmMaterial(void* allocator);
+    virtual void Uninstantiate();  // [0]
+    virtual ~EmMaterial();         // [1]
+
+    static EmMaterial* Instantiate(const char* file, int line, const char* name, void* allocator);
+
+    EmResult Create(const char* name, const char* tech_name, int user);
+    EmResult Create(const char* name, unsigned int key_id, const void* key, unsigned int key_size, int user);
+    EmResult Create(const EMM_MATERIAL_INFO* info, int user);
+    EmResult Create(const EMM_MATERIAL_INFO* info, const EMM_TECHNIQUE_CONFIG_HEAD* tech_config, int user);
     void Release();
     EmContextParameter* GetContextParameter();
     int RegisterCallback(EmMaterialCallbackId id, IEmMaterialCallbackFunctor* functor);
@@ -296,6 +340,7 @@ public:
     void ClearContextParameter();
     void CopyMaterialInfo(const EMM_MATERIAL_INFO* info);
     EmTechnique* GetTechnique();
+    int IsValidVertexFormat(unsigned int* missing, unsigned int* unused) const;
     void SavePriority(EmDrawContext* context);
     void LoadPriority(EmDrawContext* context);
     void ApplyMaterial(EmDrawContext* context, unsigned int flags);
@@ -317,20 +362,40 @@ public:
     unsigned int GetFvfFlag() const;
 
 protected:
+    // Returns 4 for an ordinary draw, 6 to skip a sub-scene material, 0 for a
+    // sorted blend and for passes other than 0 and 2; BeginContext adds 1 for
+    // two-sided rendering and 2 when the material is not drawn.
+    unsigned int setPriority(EmDrawContext* context, const EmVector* sphere, const EmMeshGroup* mesh_group, int mesh,
+                             const EmObjectCompiledPair* pair);
     void copyMaterialParam(EmShaderDriverChain* chain, EmContextParameter* param, const EMM_MATERIAL_PARAMETER* src);
+    void callMaterialCallback(EmDrawContext* context, EmMaterialCallbackId id);
 
 public:
-    void* m_unk00;
+    // Highest priority (IEmMaterialCallbackFunctor slot 1) first.
+    typedef std::multimap<unsigned int, IEmMaterialCallbackFunctor*, std::greater<unsigned int> > CallbackMap;
+
     EmShaderDriverChain m_driver_chain;        // 0x08
     char m_name[0x20];                         // 0x18
     char m_tech_name[0x20];                    // 0x38
     EmMaterialTechConfigInfo m_tech_config;    // 0x58
     unsigned int m_tech_index;                 // 0x70
-    unsigned int m_unk74;
+    int m_unk74;                               // 0x74  Create's user argument
     EmShaderDriverFlagSet m_driver_flag;       // 0x78
     EmContextParameter m_context_param;        // 0x90
     unsigned int m_fvf_flag;                   // 0xc0
     unsigned int m_priority[4];                // 0xc4
+    // Device state BeginContext replaced and EndContext puts back.
+    int m_keep_blend;                          // 0xd4  setPriority asked to leave the blend state alone
+    unsigned int m_saved_cull_mode;            // 0xd8
+    int m_saved_alpha_test_enable;             // 0xdc
+    unsigned int m_saved_alpha_test_func;      // 0xe0
+    int m_saved_alpha_test_ref;                // 0xe4
+    int m_saved_zbuffer_enable;                // 0xe8
+    int m_saved_zwrite_enable;                 // 0xec
+    int m_saved_mrt_depth_enable;              // 0xf0
+    unsigned int m_saved_color_mask;           // 0xf4  GUESS: never saved
+    unsigned int m_saved_color_mask_mrt1;      // 0xf8
+    CallbackMap m_callbacks[4];                // 0x100  by EmMaterialCallbackId
 };
 
 }  // namespace Eva

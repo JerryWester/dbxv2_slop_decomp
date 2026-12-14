@@ -8,6 +8,8 @@ Run `ninja` first: it compares build/<module>/target/*.obj with
 build/<module>/base/*.obj the same way tools/fncmp.py does.
 
 A function counts as matched when every instruction matches (fncmp 100%).
+Relocation targets are not part of that score; tools/reloc_targets.py reports
+matched functions whose relocations refer to a different retail address.
 Totals are the functions in config/<module>/symbols.txt (kind=func or
 kind=leaf) inside the module's game-code range below; middleware and CRT
 are out of scope (see AGENTS.md) and are not counted. Byte totals include
@@ -38,31 +40,33 @@ RANGES = {
 BEGIN, END = "<!-- progress:begin -->", "<!-- progress:end -->"
 
 
-def module_progress(mod):
+def game_functions(mod, syms):
+    """Map each in-scope function VA to its size including chained fragments."""
     lo, hi = RANGES[mod]
-    symbols_path = os.path.join(ROOT, f"config/{mod}/symbols.txt")
-    syms = load_symbols(symbols_path)
-    by_name = {symbol[1]: va for va, symbol in syms.items()}
-    game_sizes = {
+    return {
         va: full_size(syms, va)
         for va, (_, _, kind) in syms.items()
         if lo <= va < hi and kind in ("func", "leaf")
     }
-    total_functions = len(game_sizes)
-    total_bytes = sum(game_sizes.values())
+
+
+def matched_functions(mod, syms, game_sizes):
+    """Yield (va, unit name, target path, base path) once per matched function."""
+    symbols_path = os.path.join(ROOT, f"config/{mod}/symbols.txt")
+    by_name = {symbol[1]: va for va, symbol in syms.items()}
     upath = os.path.join(ROOT, f"config/{mod}/units.toml")
     if not os.path.exists(upath):
-        return 0, total_functions, 0, total_bytes
+        return
     with open(upath, "rb") as manifest:
         units = tomllib.load(manifest).get("unit", [])
     fingerprint_cache = {}
 
     matched = set()
     for u in units:
-        name = u["name"]
-        source = os.path.join(ROOT, f"src/{mod}/{name}.cpp")
-        t = os.path.join(ROOT, f"build/{mod}/target/{name}.obj")
-        b = os.path.join(ROOT, f"build/{mod}/base/{name}.obj")
+        unit = u["name"]
+        source = os.path.join(ROOT, f"src/{mod}/{unit}.cpp")
+        t = os.path.join(ROOT, f"build/{mod}/target/{unit}.obj")
+        b = os.path.join(ROOT, f"build/{mod}/base/{unit}.obj")
         if not all(os.path.isfile(path) for path in (source, t, b)):
             continue
         if base_issues(ROOT, mod, source, b) or target_issues(
@@ -76,7 +80,15 @@ def module_progress(mod):
             _, name, _ = syms[va]
             if name in T and name in B and fncmp.matches(T[name], B[name]):
                 matched.add(va)
-    return len(matched), total_functions, sum(game_sizes[va] for va in matched), total_bytes
+                yield va, unit, t, b
+
+
+def module_progress(mod):
+    syms = load_symbols(os.path.join(ROOT, f"config/{mod}/symbols.txt"))
+    game_sizes = game_functions(mod, syms)
+    matched = [va for va, *_ in matched_functions(mod, syms, game_sizes)]
+    return (len(matched), len(game_sizes),
+            sum(game_sizes[va] for va in matched), sum(game_sizes.values()))
 
 
 def table():

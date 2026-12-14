@@ -3,6 +3,7 @@
 #include "XG/Heap.h"
 #include "XG/Monitor.h"
 #include "XG/Singleton.h"
+#include "Game/Battle/CPacketQuestCast.h"
 
 namespace XG {
 namespace Game {
@@ -59,26 +60,7 @@ static_assert(sizeof(NeElem38) == 0x38, "observed element stride");
 static_assert(sizeof(NeElem34) == 0x34, "observed element stride");
 static_assert(sizeof(NeElem3C) == 0x3c, "observed element stride");
 
-// Packet wrappers built on the stack around a queued payload. Each has an
-// out-of-line constructor (payload pointer) and destructor.
-#define XG_NE_PACKET(name, ctor_va, dtor_va)        \
-    class name {                                    \
-    public:                                         \
-        explicit name(const NePacketHead* payload); \
-        ~name();                                    \
-    private:                                        \
-        void* m_storage[3];                         \
-    };
-XG_NE_PACKET(CPacketQuestCast, 0x14020b570, 0x14020b5a0)
-XG_NE_PACKET(CPacketQuestCast_Dead, 0x14020b8d0, 0x14020b900)
-XG_NE_PACKET(CPacketQuestCast_Rebirth, 0x14020bc30, 0x14020bc60)
-XG_NE_PACKET(CPacketQuestCast_AreaChange, 0x14020b690, 0x14020b6c0)
-XG_NE_PACKET(CPacketQuestCast_Paramater, 0x14020bb10, 0x14020bb40)
-XG_NE_PACKET(CPacketQuestCast_Damage, 0x14020b7b0, 0x14020b7e0)
-XG_NE_PACKET(CPacketQuestCast_Replace, 0x14020bd50, 0x14020bd80)
-XG_NE_PACKET(CPacketQuestCast_Event, 0x14020b9f0, 0x14020ba20)
-XG_NE_PACKET(CPacketQuestCast_RisanParentChange, 0x14020be70, 0x14020bea0)
-#undef XG_NE_PACKET
+// The packet wrappers vf04 builds on the stack are in CPacketQuestCast.h.
 
 // Built inline by the owner's constructor: both sequences are zeroed, the
 // flag is set to one and both are cleared.
