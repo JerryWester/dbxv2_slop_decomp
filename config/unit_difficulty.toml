@@ -3904,6 +3904,22 @@ discoveries = ["The deleting destructor and vf16 both carry the release body wri
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/SubjugationRaidInfo"
+band = 1
+reason = "Claim #1111: #1111: 3 tiny functions 3/3 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI SubjugationRaidInfo, vtable 0x14110b3f0 (destructor only), owned by QuestServerProc +0x20"
+scope_functions = ["0x1407c8680", "0x1407c86b0", "0x1407c86f0"]
+class_recovery = "reviewed"
+recovery_notes = "3/3 exact (107 of 107 bytes). reviewed: layout (active, raid, boss, level) and the only virtual; field meaning is a guess"
+behavior = "Records the subjugation raid the quest server reports (set once with raid, boss and level)"
+elapsed_hours = 0.1
+iterations = 1
+discoveries = []
+
+[[unit]]
+module = "DBXV2"
 name = "Game/SystemProgressData"
 band = 2
 reason = "Issue #327: prospective exploration candidate DBXV2/Game/SystemProgressData (originally only the 49-byte deleting destructor was grouped). Full TU boundary review recovered all 11 contiguous methods (0x14084fc10..0x14084fd00, 181 bytes); all 11/11 match 100% exact with MSVC v141 on attempt 2."
