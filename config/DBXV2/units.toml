@@ -651,6 +651,10 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Quest/SubjugationRaidInfo"
+functions = ["0x1407c8680", "0x1407c86b0", "0x1407c86f0"]
+
+[[unit]]
 name = "Game/SystemProgressData"
 complete = true
 functions = [

@@ -10,6 +10,9 @@ class Mob;
 
 struct CombiAnnounceData {
     CombiAnnounceData() {
+        // Header suffix initialization also appears in QEndClientData.
+        m_head.m_unknown03 = 0;
+        m_head.m_sequence04 = 0;
         std::memset(this, 0, sizeof(*this));
         m_head.m_type00 = 0x5f;
         m_head.m_session02 = -1;

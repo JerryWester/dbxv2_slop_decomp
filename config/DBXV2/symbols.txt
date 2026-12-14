@@ -36420,9 +36420,9 @@
 0x1407c8290 0x14f ??0QuestSubjugationRaidCategory@Cate@Quest@Game@XG@@QEAA@H@Z kind=leaf  # QuestSubjugationRaidCategory; #1080
 0x1407c83e0 0x3e ?vf02@QuestSubjugationRaidCategory@Cate@Quest@Game@XG@@UEAAXXZ kind=func  # QuestSubjugationRaidCategory; #1080
 0x1407c8420 0x25e ?vf14@QuestSubjugationRaidCategory@Cate@Quest@Game@XG@@UEAAXXZ kind=func  # QuestSubjugationRaidCategory; #1080
-0x1407c8680 0x26 sub_1407c8680 kind=leaf
+0x1407c8680 0x26 ??0SubjugationRaidInfo@Quest@Game@XG@@QEAA@XZ kind=leaf  # SubjugationRaidInfo; #1111
 0x1407c86b0 0x31 ??_GSubjugationRaidInfo@Quest@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1407c86f0 0x14 sub_1407c86f0 kind=leaf
+0x1407c86f0 0x14 ?Set@SubjugationRaidInfo@Quest@Game@XG@@QEAAX_J0H@Z kind=leaf  # SubjugationRaidInfo; #1111
 0x1407c8710 0x17 ??0QuestTtlFreeCategory@Cate@Quest@Game@XG@@QEAA@H@Z kind=leaf  # QuestTtlFreeCategory; #1077
 0x1407c8730 0x21 ??0QuestTtlNoraCategory@Cate@Quest@Game@XG@@QEAA@H@Z kind=func  # QuestTtlNoraCategory; #1073
 0x1407c8760 0x46 ??_GQuestTtlNoraCategory@Cate@Quest@Game@XG@@UEAAPEAXI@Z kind=func  # medium
