@@ -5235,6 +5235,24 @@ discoveries = ["#1146 calibration only: four compiler/compare passes: initial13e
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/NeAIParentChange"
+band = 4
+reason = "#1165: C-0010 authorized untouched class expansion after ready 65 contained previously attempted functions and untouched prospective 800 consisted only of generated deleting-destructor groups. Initial generated-group rank 597/band 2/effort 9.86/low covered only 148 bytes; RTTI and caller evidence expanded the same class to 12 functions, 3299 bytes/largest vf06 1509, implementation effort 26.18 plus setup/dependencies. Packet prerequisite #1043 is already exact."
+scope_reviewed = false
+layout_known = false
+scope_functions = ["0x140200f80", "0x140201120", "0x140201130", "0x140201170", "0x140201210", "0x140201280", "0x140201290", "0x1402012a0", "0x140201320", "0x140201910", "0x140201a90", "0x1402021c0"]
+scope_notes = "#1165 owns the direct INetworkEvent plus Singleton (+0x40) class, including constructor, secondary adjustor, both deleting destructors, mode mapper, packet-type leaves, player-code comparison, reset, update and two receivers. Required prefix is 0xd8, with request/reply/pending vectors at 0x48/0x60/0x78 and strides 24/28/36, counters at 0x90 and peer serials at 0xa0. Full allocation, pending-record meanings and remaining game helper API are unreviewed. The old 0x140201210 bound crossed independent leaves; reachable mapper ends at 109 bytes, before packet-type starts 0x140201280/0x140201290."
+class_recovery = "partial"
+recovery_notes = "#1165: 9/12 normal function bodies exact, 1086/3299 native bytes. Reset releases all three buffers and clears counters/14 serials; mode conversion and player-code comparison are recovered. vf05/vf04 retain same-size register/stack-placement differences. vf06 is deliberately undefined pending a shared Quest declaration correction; no competing EventCast interface or substitute receiver is introduced. Queue prefix and trivial storage cleanup are known; complete ownership, allocation, helper behavior and class API are not recovered."
+behavior = "Request receive validates sequence, payload and sender 0..13, rejects stale peer serials and queues a translated result under the monitor. Update sends at most one request and handles one queued reply before two opaque game-processing helpers. Reset swaps out three vectors, clears four scalar fields and fourteen peer serials. ApplyMode maps local modes 0/2 to 0 and 1/3 to 1, remote modes to 2/3, ignoring null actors and other modes; HasSamePlayerCode compares valid non-null player slots with the current session's code."
+blockers = ["vf06 0x140201320 uses the full RAX result from EventCast vtable +0x128 (slot 37), while the shared Quest header declares int vf37(); pointee contract must be established by its owner before implementing this path. Evidence posted on #1155, issuecomment-7707012169; Quest is outside this task scope."]
+deferred_reason = "Resolve the shared slot-37 pointer return contract and recover remaining player/mob helper contracts before vf06. vf05 and vf04 are clean partials: byte-to-int promotion timing/register assignment and reused stack-slot placement remain after supported type and control-flow corrections."
+elapsed_hours = 0.779
+iterations = 2
+discoveries = ["#1165 only: first source compile gave 9/12 normal exact bodies, including 506-byte reset. Second compile retained all nine and corrected vf05 from 373 to the native 381 bytes by preserving the byte sender and using a shared cold failure path; now 74.07%, remaining conversion timing/register allocation. vf04 is 323/323 bytes at 80.82%, with exchanged request/packet/reply stack slots. No register constraints or syntax-variant grinding.", "All nine exact bodies:35 physical references reviewed through existing declarations, native class/vtable data and member offset/stride evidence;5 unwind headers/code ranges,8 IP states,5 constructor cleanup action bodies and3 terminate actions agree. Secondary vector-deleting target is a COFF weak alias to the exact scalar-deleting provider;14 primary vtable slots agree. Native RTTI has INetworkEvent directly and Singleton at +0x40; using INetworkBroadcast would introduce a false base. Shared folded vf09/vf10 providers remain declarations only, without duplicate implementation or new matching credit.", "External battle-system pointer uses the existing opaque nominal AIParentBattleSystem type, with a bounded pointer-copy view of its fourteen player slots. No duplicate quest/mob class view is introduced."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/NeAIParentConfirm"
 band = 3
 reason = "Claim #1059: the AI parent check event (RTTI NeAIParentConfirm, packet types 0x38/0x35) with three payload vectors, a monitor-locked reply queue and host/client handlers. 10/12 exact with MSVC v141."

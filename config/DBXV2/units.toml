@@ -1090,6 +1090,24 @@ functions = ["0x14006a720", "0x14006ad30"]
 complete = false
 
 [[unit]]
+name = "Game/Battle/NeAIParentChange"
+complete = false
+functions = [
+    "0x140200f80",
+    "0x140201120",
+    "0x140201130",
+    "0x140201170",
+    "0x140201210",
+    "0x140201280",
+    "0x140201290",
+    "0x1402012a0",
+    "0x140201320",
+    "0x140201910",
+    "0x140201a90",
+    "0x1402021c0",
+]
+
+[[unit]]
 name = "Game/Battle/NeAIParentConfirm"
 complete = false
 functions = [
