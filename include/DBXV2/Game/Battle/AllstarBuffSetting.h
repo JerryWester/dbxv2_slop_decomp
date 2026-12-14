@@ -1,10 +1,14 @@
 #pragma once
 #include <vector>
+#include "Eva/EmRandom.h"
+#include "Game/Battle/CharacterFileTable.h"
 
 namespace XG { namespace Game { namespace Battle {
 
+class AllstarBuff;
+
 // Loader for data/system/allstar_buff_setting.abf; original class name assumed.
-// Methods below retain observed caller ABIs; provider implementation is external.
+// The owned buff classes' complete layouts and this constructor remain external.
 class AllstarBuffSetting {
 public:
     AllstarBuffSetting();   // 0x1400913b0
@@ -15,9 +19,12 @@ public:
     void Func091600();
     float Func091950(int index);
     float Func0919C0(int index);
-    void Func091A40(int id, std::vector<unsigned short>* values);
+    int Func091A40(int id, std::vector<unsigned short>* values);
 private:
-    unsigned char m_data00[0x40];
+    AllstarBuff* m_add00;
+    AllstarBuff* m_mul08;
+    CharacterFileTable m_files10;
+    Eva::EmRandom m_random30;
 };
 
 }}}
