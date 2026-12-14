@@ -588,6 +588,23 @@ discoveries = ["#1102 calibration only: five compiler passes (manual symbol comp
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/NeSystemCombiAnnaounce"
+band = 3
+reason = "#1104 untouched factory-expanded exploration queue_rank1, initial six1718bytes/largest635, band3/effort20.4219/low; automatic queue_rank408 only generated wrapper97. No untouched ready work. Next NetDisconnect3/20.8789 and full AllstarHUD known-five3/21.3008; existing ready boundaries unchanged. Expanded nine-method1803-byte scope requires actual CPacketSystemCombiAnnounce contract before implementation."
+scope_reviewed = false
+layout_known = false
+scope_functions = ["0x14020c530", "0x14020ce00", "0x14020d0a0", "0x14020d100", "0x14020d130", "0x14020d690", "0x14020d870", "0x14020d990", "0x14020df90"]
+scope_notes = "#1104 factory allocation0xf0, INetworkEvent at0/Singleton at40,14 pending12-byte records at48. Primary slots1/3/4/5/6/7/8 are reset/member-reset/send/request/receive/type getters.20d780 was an ownership candidate but is a separate124-byte type60 payload initializer, not an event producer; no arbitrary new TU or credit. Source-free scope triage only; packet ctor20e670/destructor20e700 need original nominal identity/extent, catalog guessed CombinationNtc conflicts with neighboring packet RTTI names. Slot5 adapter20ef00 remains external. Review packet contracts first."
+class_recovery = "partial"
+recovery_notes = "Metadata and owned caller bodies identify pending records,14 slots, factory extent and dispatch contracts. No event implementation or full API/lifetime/packet ownership claim."
+blockers = ["Recover CPacketSystemCombiAnnounceNtc/Req packet construction, size and lifetime declarations in their own packet TU; verify20e670 identity before event send implementation."]
+deferred_reason = "#1104 released to claim the concrete packet prerequisite; reclaim after packet source/metadata verification, retaining all nine methods and shared caller baselines."
+behavior = "Scope only: per-session pending announce records, reset phases and request copy; receive constructs player/state notification for MainSystem+4dc8. Actual implementation deferred for packet lifetime prerequisite."
+iterations = 0
+discoveries = ["#1104 source-free exploration; all6860 exact instruction/relocation baselines and573 compiler hashes saved. No decompilation source, headers or manifest edited; no new matches. Initial six scope20.4219 versus next NetDisconnect20.8789; new own vtable members discovered during claim. Adjacent type60 payload initializer explicitly excluded after ownership review."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Common/FileRequestList"
 band = 2
 reason = "#542 historical per-class evidence; functions now compile under Game/Common/FileRequestManager. Previous class-scope measurements/claims retained below."
