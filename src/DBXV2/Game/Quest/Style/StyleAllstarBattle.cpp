@@ -61,7 +61,7 @@ void StyleAllstarBattle::ResetHUD() {
     m_hud18 = XG_NEW Battle::AllstarHUD();
 }
 
-void StyleAllstarBattle::vf07() {
+void StyleAllstarBattle::Update(float dt) {
     if (m_hud18 != nullptr) {
         m_hud18->vf09();
     }

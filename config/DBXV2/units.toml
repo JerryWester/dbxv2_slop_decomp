@@ -602,6 +602,16 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Quest/Style/StyleHypnoBattle"
+complete = false
+functions = [
+  "0x14081bd30", "0x14081bd60", "0x14081be90", "0x14081bea0",
+  "0x14081bf10", "0x14081bf70", "0x14081c010", "0x14081c3e0",
+  "0x14081c460", "0x14081c4c0", "0x14081c580", "0x14081c5d0",
+  "0x14081c740", "0x14081c750",
+]
+
+[[unit]]
 name = "Game/SystemProgressData"
 complete = true
 functions = [

@@ -51,7 +51,7 @@ public:
     ~StyleAllstarBattle() override;
     int vf01() override;    // settings loaded
     void vf02() override;   // request the settings file
-    void vf07() override;   // forwards to the HUD
+    void Update(float dt) override;  // forwards to the HUD
     int GetType() override { return 7; }
 
     void ResetHUD();        // 0x14081bca0

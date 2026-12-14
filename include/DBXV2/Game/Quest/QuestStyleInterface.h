@@ -3,6 +3,9 @@
 namespace XG {
 namespace Game {
 namespace Quest {
+namespace Style {
+struct StyleCast;
+}
 
 // Base of the quest "styles" (Style::StyleAllstarBattle, StyleHypnoBattle,
 // StyleRisanBattle, StyleShenronBattle): per-quest rule sets the quest system
@@ -14,12 +17,12 @@ public:
     virtual ~QuestStyleInterface() {}  // ??_G 0x14081bb50
     virtual int vf01() { return 0; }
     virtual void vf02() {}
-    virtual void vf03() {}
+    virtual void vf03(Style::StyleCast* attacker, Style::StyleCast* target) {}
     virtual void vf04() {}
     virtual void vf05() {}
     virtual void vf06() {}
-    virtual void vf07() {}
-    virtual void vf08() {}
+    virtual void Update(float dt) {}
+    virtual void OnHit(Style::StyleCast* cast, int damage, float power, int flags) {}
     virtual void vf09() {}
     virtual void vf10() {}
     virtual void vf11() {}
