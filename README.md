@@ -25,6 +25,13 @@ CRT are not counted). Regenerate with `python tools/progress.py --write` after
 | `xgcore` | 2543 / 5261 | 48.34% | 19.79% |
 <!-- progress:end -->
 
+The functions still to match in `DBXV2`, by size (in bytes, including chained
+fragments). A parked draft is a function that a unit with source lists but
+that does not match yet; a never-drafted function is in no such unit.
+
+<!-- size-progress:begin -->
+<!-- size-progress:end -->
+
 ## Setup
 
 ```sh
