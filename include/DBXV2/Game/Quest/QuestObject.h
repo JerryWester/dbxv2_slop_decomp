@@ -36,12 +36,13 @@ public:
     virtual void SetPosition(const Eva::EmVector& position) { m_position60 = position; }
     virtual void vf12() {}
     virtual void SetState(int state);  // [13] 0x1407c3fd0
-    virtual void vf14() {}
-    virtual void vf15() {}
+    virtual void OnPickUp(int player) {}  // [14] GUESS: name (QuestPickUpObject)
+    virtual void vf15(int arg) {}
 
     int IsChildFlag2();  // 0x1407c3f90
     // Out-of-line accessors in other units (identical-code folded).
     int GetKind();                           // ICF 0x14021c260 (m_unk80)
+    void SetKind(int kind);                  // ICF 0x14047e8c0 (m_unk80)
     int GetState();                          // ICF 0x1401c87c0 (m_state84)
     const Eva::EmVector* GetPosition();      // ICF 0x1403d0e40 (&m_position60)
 

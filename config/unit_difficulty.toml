@@ -4014,6 +4014,22 @@ discoveries = ["23/23 exact. The dtor body and Release share one inline Release 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/QuestPickUpObject"
+band = 3
+reason = "Claim #1148: Six functions up to 0x264 bytes: QuestObject subclass with a std::string member, a GS-protected frustum test against EmCamera and several borrowed battle/quest services (#1148). 5/6 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI vtable 0x14110a2e0 (QuestPickUpObject : QuestObject): ctor 0x1407c2f60, ??_G 0x1407c2fd0, Create, slots 14/15 and Update. Slot 2 (Release thunk) and slot 5 (Draw) are folded into 0x1407b37f0/0x1407b3c70 and stay with their owners."
+scope_functions = ["0x1407c2f60", "0x1407c2fd0", "0x1407c3030", "0x1407c30e0", "0x1407c31f0", "0x1407c3250"]
+class_recovery = "partial"
+recovery_notes = "5/6 exact; Update differs only in constant-load scheduling. Item, field, camera and quest-script services are borrowed views; m_name98, m_unkb8 and m_unkbc are written by other units."
+behavior = "Collectable quest object: enables its HUD marker while the local player is within the field's pick-up radius and the object passes the camera frustum test; picking it up plays motion 0x72ae, grants quest item record m_item90 and notifies the quest script."
+elapsed_hours = 0.5
+iterations = 12
+discoveries = ["Update matches in size and relocations; only the scheduling of the two bounding constants (1.0, 2.0) differs."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/QuestPlayerInfomation"
 band = 3
 reason = "Claim #1113: Quest player info: constructor, deleting destructor, Store (parks the player's character entry under id + 100 and snapshots the setup) and Restore. 2/4 exact with MSVC v141."
