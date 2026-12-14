@@ -25,14 +25,14 @@ DArtIllustSearch::~DArtIllustSearch() {}
 
 void DArtIllustSearch::vf15(int enable, int force) {
     if (!enable) {
-        m_data->m_flags.reset();
+        Data()->m_flags.reset();
         return;
     }
-    for (std::pair<const int, std::vector<int> >& group : m_data->m_groups) {
+    for (std::pair<const int, std::vector<int> >& group : Data()->m_groups) {
         if (!force) {
             bool selected = false;
             for (int id : group.second) {
-                if (m_data->m_flags.test(id)) {
+                if (Data()->m_flags.test(id)) {
                     selected = true;
                     break;
                 }
@@ -42,41 +42,41 @@ void DArtIllustSearch::vf15(int enable, int force) {
             }
         }
         for (int id : group.second) {
-            m_data->m_flags.set(id);
+            Data()->m_flags.set(id);
         }
     }
 }
 
 void DArtIllustSearch::vf14(int group) {
-    std::map<int, std::vector<int> >::iterator it = m_data->m_groups.find(group);
-    if (it == m_data->m_groups.end()) {
+    std::map<int, std::vector<int> >::iterator it = Data()->m_groups.find(group);
+    if (it == Data()->m_groups.end()) {
         return;
     }
     bool selected = false;
     for (int id : it->second) {
-        selected = m_data->m_flags.test(id);
+        selected = Data()->m_flags.test(id);
         if (selected) {
             break;
         }
     }
     for (int id : it->second) {
-        m_data->m_flags.set(id, !selected);
+        Data()->m_flags.set(id, !selected);
     }
 }
 
 void DArtIllustSearch::vf13(int group, unsigned int index) {
-    std::map<int, std::vector<int> >::iterator it = m_data->m_groups.find(group);
-    if (it != m_data->m_groups.end() && index < it->second.size()) {
-        m_data->m_flags.flip(it->second[index]);
+    std::map<int, std::vector<int> >::iterator it = Data()->m_groups.find(group);
+    if (it != Data()->m_groups.end() && index < it->second.size()) {
+        Data()->m_flags.flip(it->second[index]);
     }
 }
 
 void DArtIllustSearch::vf12(unsigned int id) {
-    m_data->m_flags.flip(id);
+    Data()->m_flags.flip(id);
 }
 
 int DArtIllustSearch::vf09(int group, unsigned int index) {
-    std::map<int, std::vector<int> >& groups = m_data->m_groups;
+    std::map<int, std::vector<int> >& groups = Data()->m_groups;
     std::map<int, std::vector<int> >::iterator it = groups.find(group);
     if (it != groups.end() && index < it->second.size()) {
         return it->second[index];
@@ -85,20 +85,20 @@ int DArtIllustSearch::vf09(int group, unsigned int index) {
 }
 
 int DArtIllustSearch::vf08(int group) {
-    std::map<int, std::vector<int> >::iterator it = m_data->m_groups.find(group);
-    if (it == m_data->m_groups.end()) {
+    std::map<int, std::vector<int> >::iterator it = Data()->m_groups.find(group);
+    if (it == Data()->m_groups.end()) {
         return 0;
     }
     return static_cast<int>(it->second.size());
 }
 
 int DArtIllustSearch::vf07() {
-    return static_cast<int>(m_data->m_groups.size());
+    return static_cast<int>(Data()->m_groups.size());
 }
 
 int DArtIllustSearch::vf04(int group) {
-    std::map<int, std::vector<int> >::iterator it = m_data->m_groups.find(group);
-    if (it == m_data->m_groups.end()) {
+    std::map<int, std::vector<int> >::iterator it = Data()->m_groups.find(group);
+    if (it == Data()->m_groups.end()) {
         return 0;
     }
     if (it->second.size() <= 1) {
@@ -106,9 +106,9 @@ int DArtIllustSearch::vf04(int group) {
     }
     std::vector<int>::iterator id = it->second.begin();
     std::vector<int>::iterator end = it->second.end();
-    bool first = m_data->m_flags.test(*id);
+    bool first = Data()->m_flags.test(*id);
     for (++id; id != end; ++id) {
-        if (m_data->m_flags.test(*id) != first) {
+        if (Data()->m_flags.test(*id) != first) {
             return 1;
         }
     }
@@ -116,22 +116,22 @@ int DArtIllustSearch::vf04(int group) {
 }
 
 int DArtIllustSearch::vf06(int id) {
-    return m_data->m_flags.test(id);
+    return Data()->m_flags.test(id);
 }
 
 int DArtIllustSearch::vf05(int group, unsigned int index) {
-    std::map<int, std::vector<int> >::iterator it = m_data->m_groups.find(group);
-    if (it != m_data->m_groups.end() && index < it->second.size()) {
-        return m_data->m_flags.test(it->second[index]);
+    std::map<int, std::vector<int> >::iterator it = Data()->m_groups.find(group);
+    if (it != Data()->m_groups.end() && index < it->second.size()) {
+        return Data()->m_flags.test(it->second[index]);
     }
     return 0;
 }
 
 int DArtIllustSearch::vf03(int group) {
-    std::map<int, std::vector<int> >::iterator it = m_data->m_groups.find(group);
-    if (it != m_data->m_groups.end()) {
+    std::map<int, std::vector<int> >::iterator it = Data()->m_groups.find(group);
+    if (it != Data()->m_groups.end()) {
         for (int id : it->second) {
-            if (m_data->m_flags.test(id)) {
+            if (Data()->m_flags.test(id)) {
                 return 1;
             }
         }
@@ -140,11 +140,11 @@ int DArtIllustSearch::vf03(int group) {
 }
 
 int DArtIllustSearch::vf02() {
-    return m_data->m_value80;
+    return Data()->m_value80;
 }
 
 int DArtIllustSearch::IsRecordVisible(int category, int id, int any) {
-    const DArtSearchRecord* record = sub_1404c54b0(m_data, id);
+    const DArtSearchRecord* record = sub_1404c54b0(Data(), id);
     if (record == nullptr || record->id != id) {
         return 0;
     }
@@ -172,38 +172,38 @@ int DArtIllustSearch::IsRecordVisible(int category, int id, int any) {
         }
         mask <<= 32;
     }
-    if ((m_data->m_flags & mask) == std::bitset<256>()) {
+    if ((Data()->m_flags & mask) == std::bitset<256>()) {
         return 0;
     }
     if (any) {
         return 1;
     }
-    return (m_data->m_flags & mask) == mask;
+    return (Data()->m_flags & mask) == mask;
 }
 
 void DArtIllustSearch::vf11(int group, int enable) {
-    std::map<int, std::vector<int> >::iterator it = m_data->m_groups.find(group);
-    if (it == m_data->m_groups.end()) {
+    std::map<int, std::vector<int> >::iterator it = Data()->m_groups.find(group);
+    if (it == Data()->m_groups.end()) {
         return;
     }
     for (int id : it->second) {
-        m_data->m_flags.set(id, enable != 0);
+        Data()->m_flags.set(id, enable != 0);
     }
 }
 
 void DArtIllustSearch::vf10(int group, unsigned int index, int enable) {
-    std::map<int, std::vector<int> >::iterator it = m_data->m_groups.find(group);
-    if (it != m_data->m_groups.end() && index < it->second.size()) {
-        m_data->m_flags.set(it->second[index], enable != 0);
+    std::map<int, std::vector<int> >::iterator it = Data()->m_groups.find(group);
+    if (it != Data()->m_groups.end() && index < it->second.size()) {
+        Data()->m_flags.set(it->second[index], enable != 0);
     }
 }
 
 void DArtIllustSearch::vf01(int value) {
-    m_data->m_value80 = value;
+    Data()->m_value80 = value;
 }
 
 void DArtIllustSearch::SetValues84(int first, int second) {
-    DArtSearchData* data = m_data;
+    DArtSearchData* data = Data();
     data->m_value84 = first;
     data->m_value88 = second;
 }

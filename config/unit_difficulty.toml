@@ -8792,7 +8792,25 @@ elapsed_hours = 0.27
 iterations = 22
 blockers = []
 deferred_reason = "Register-allocation-only differences in the inlined std::map::find for nine slots after the loop shapes (range-for, cached end) were fixed; IsRecordVisible's bitset-building loop shape and ??_G inline-vs-out-of-line dtor remain."
-discoveries = ["Claim #1135: range-for over the map and vectors was required for vf15 (exact) and fixed size of vf11/vf04; an explicit iterator loop reloads end() every iteration.", "Trying const_iterator, lower_bound+compare, a pointer-returning helper and size_t return for vf08 did not reproduce retail's find register choice; the pointer helper did reproduce the find part, so the difference lies in how the result is consumed."]
+discoveries = ["#1142 made DArtSearchSystem::m_data a void* read through an inline Data() accessor (movie search uses a different data layout); all #1135 results unchanged.", "Claim #1135: range-for over the map and vectors was required for vf15 (exact) and fixed size of vf11/vf04; an explicit iterator loop reloads end() every iteration.", "Trying const_iterator, lower_bound+compare, a pointer-returning helper and size_t return for vf08 did not reproduce retail's find register choice; the pointer helper did reproduce the find part, so the difference lies in how the result is consumed."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Menu/DArtMovieSearch"
+band = 3
+reason = "#1142: same std::map/std::bitset<256> slot bodies as DArtIllustSearch (#1135) plus a std::vector of 0x30-byte movie records and unlock checks; largest function IsUnlocked 0x125 bytes."
+scope_reviewed = true
+layout_known = false
+scope_functions = ["0x1404d2be0", "0x1404d2c10", "0x1404d2c20", "0x1404d2c70", "0x1404d2df0", "0x1404d2f10", "0x1404d2fb0", "0x1404d3000", "0x1404d3060", "0x1404d30c0", "0x1404d30d0", "0x1404d31a0", "0x1404d31c0", "0x1404d31f0", "0x1404d3240", "0x1404d3270", "0x1404d32b0", "0x1404d32f0", "0x1404d33a0", "0x1404d3450", "0x1404d3460", "0x1404d34b0", "0x1404d3580", "0x1404d36b0", "0x1404d3750", "0x1404d3810", "0x1404d38c0", "0x1404d38d0"]
+scope_notes = "#1142: vtable dat_1410a8b70 has 16 slots (??_G, vf01..vf15) in 0x1404d2be0-0x1404d38e2; vf01/vf02/vf07/vf08/vf09 and SetValuesF4 (0x1404d38c0/3450/30c0/3060/3000/38d0) had no symbols and were added. Ten non-virtual helpers sit between the slots (0x1404d31a0..0x1404d3270, 0x1404d3460..0x1404d36b0). Same DArtSearchSystem base as DArtIllustSearch; m_data points to a movie search-state object with std::vector<DArtMovieRecord> at +0x90, std::map<int, std::vector<int>> at +0xa8, std::bitset<256> at +0xb8 and ints at +0xf0/+0xf4/+0xf8 (DArtMovieSearchData layout view; leading bytes and extent unknown)."
+class_recovery = "partial"
+recovery_notes = "18/28 exact: ctor, dtor, vf01, vf02, vf04, vf06, vf07, vf12, vf15, GetValue08, GetMovieCount, GetMovieId, GetValue10, GetPair28, IsSelected, IsRecordVisible, IsRecordAvailable, SetValuesF4. Partials: vf03/05/08/09/10/11/13/14 have the same inlined std::map::find register-allocation difference as DArtIllustSearch (#1135); ??_G inlines the dtor while ??1 is also emitted (kept ??1 exact); IsUnlocked (0x1404d3580) differs in callee-saved register choice and where the per-branch result test is placed. Relocations: 13 verified by reloc_targets; Function73/sub_1404c5510/sub_1404c5590/sub_140834740/sub_1408396b0/shared_vfunc_1402A44E0/shared_vfunc_14004B9B0 and dat_141568310 are bound by local declarations with the same targets."
+behavior = "Art book movie search filter: same group/flag slots as the illustration search over a separate search-state object. vf03 tests the group id's own flag once per group entry, vf04 returns -1 when the group is missing or any of its movies is unlocked and 2 otherwise. IsUnlocked checks a movie's unlock condition (category/index via sub_1404c5590 with special category 11 cases 10000..10002), a save-data flag and a requirement (Function73); IsRecordAvailable/IsRecordVisible add the save-data unlock table for category 1 and the selected-group filter."
+elapsed_hours = 0.1
+iterations = 7
+blockers = []
+deferred_reason = "Shares the unresolved std::map::find register-allocation difference with DArtIllustSearch; IsUnlocked needs the original branch/variable shape."
+discoveries = ["Claim #1142: the DArtSearchSystem base m_data is untyped (void*) because illustration and movie searches point it at different data layouts; each derived class reads it through an inline Data() accessor, which kept all DArtIllustSearch results unchanged.", "IsUnlocked: retail calls sub_1404c5590(11, 4) before (11, 5), so the OR is written as two statements; the save-data getter is called before the flag argument is loaded."]
 
 [[unit]]
 module = "DBXV2"

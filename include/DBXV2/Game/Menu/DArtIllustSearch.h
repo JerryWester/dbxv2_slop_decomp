@@ -27,6 +27,7 @@ struct DArtSearchData {
 
 // Base search interface (ctor 0x1404db060, dtor 0x1404db080, ??_G
 // 0x1404db090). Bodies are external; m_data is the only member read here.
+// Its type depends on the derived search (illustration or movie data).
 class DArtSearchSystem {
 public:
     DArtSearchSystem();
@@ -47,7 +48,7 @@ public:
     virtual void vf14(int group) = 0;
     virtual void vf15(int enable, int force) = 0;
 protected:
-    DArtSearchData* m_data;  // +0x08
+    void* m_data;  // +0x08
 };
 
 // Illustration search filter state (vtable dat_1410a7598). RTTI parent and
@@ -75,5 +76,7 @@ public:
     // GUESS: names. Non-virtual.
     int IsRecordVisible(int category, int id, int any);          // 0x1404c6810
     void SetValues84(int first, int second);                     // 0x1404c6bb0
+private:
+    DArtSearchData* Data() const { return static_cast<DArtSearchData*>(m_data); }
 };
 }}}  // namespace XG::Game::Menu
