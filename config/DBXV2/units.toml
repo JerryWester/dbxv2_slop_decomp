@@ -1721,6 +1721,11 @@ functions = ["0x14020c790", "0x14020cee0", "0x14020d0c0", "0x14020d2a0"]
 complete = true
 
 [[unit]]
+name = "Game/Battle/NeSystemCombiNoticeSE"
+functions = ["0x14020c9d0", "0x14020cfc0", "0x14020d0e0", "0x14020d3d0"]
+complete = true
+
+[[unit]]
 name = "Game/Battle/NeSystemFlag"
 complete = true
 functions = ["0x1402133f0", "0x140213500", "0x140213540", "0x1402135c0", "0x1402135d0", "0x140213630", "0x140213710", "0x140213820"]

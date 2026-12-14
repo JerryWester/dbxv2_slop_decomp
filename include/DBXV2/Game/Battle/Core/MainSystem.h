@@ -96,6 +96,7 @@ struct MainSystemSubF3B8 {
 class MainSystem : public MainSystemListenerBase, public XG::Singleton<MainSystem> {
 public:
     virtual ~MainSystem();
+    int IsGbbMode();  // caller ABI, ICF 0x140086cb0 (also StyleBattleSystem)
 
     // Bounded lookup observed in network-event callers; name is descriptive.
     Mob* GetPlayer(unsigned int index) {
