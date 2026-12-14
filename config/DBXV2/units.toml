@@ -2004,6 +2004,23 @@ functions = ["0x14020ca20", "0x14020d030", "0x14020d0f0", "0x14020d120", "0x1402
 complete = false
 
 [[unit]]
+name = "Game/Battle/NeSystemExclusion"
+source = "src/DBXV2/Game/Battle/NeSystemExclusion.cpp"
+complete = false
+functions = [
+    "0x1402110c0",
+    "0x140211528",
+    "0x140211540",
+    "0x140211580",
+    "0x140211670",
+    "0x1402117c0",
+    "0x140211830",
+    "0x140211d20",
+    "0x140211ea0",
+    "0x140212fd0",
+]
+
+[[unit]]
 name = "Game/Battle/NeSystemFlag"
 complete = true
 functions = ["0x1402133f0", "0x140213500", "0x140213540", "0x1402135c0", "0x1402135d0", "0x140213630", "0x140213710", "0x140213820"]
