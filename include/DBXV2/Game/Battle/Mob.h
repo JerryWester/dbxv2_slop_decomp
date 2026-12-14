@@ -89,6 +89,9 @@ class MobStatusHook {
 public:
     virtual void vf00();
     virtual void vf01();
+    // GUESS: names; the quest mob cast sets its skin and tint (vf05).
+    void SetSkin(int skin);  // sub_140070070
+    void SetTint(int on, int a, int b, float x, float y, float z);  // sub_1400700e0
 };
 
 struct MobBadStatus {
@@ -152,7 +155,8 @@ struct MobSub1CF0 {
 };
 struct MobSub1D04 {
     void Reset();  // sub_14010b2f0 (GUESS: name)
-    unsigned char m_pad00[0x1c];
+    unsigned char m_pad00[0x18];
+    float m_value18;  // +0x18 (Mob +0x1d1c), the quest cast's value 370
     int m_value1c;  // +0x1c (Mob +0x1d20), set to 0x39 by vf21
     unsigned char m_pad20[0x04];
 };
@@ -579,8 +583,21 @@ public:
     int FuncD0230();  // observed predicate,0x1400d0230
     int FuncD02D0();  // observed predicate, 0x1400d02d0
     int Func120520();  // observed predicate, 0x140120520
+    void SetControl(int enable);  // sub_1400d9990 (GUESS: name)
+    // GUESS: applies a hit of the given damage (sub_1400c6ae0).
+    void Damage(float damage, float extra, int a, int b, int c, int d);
     int GetIndex() const { return m_index44; }  // player slot (+0x44)
     MobSubB10& GetCombiHudComponent() { return m_sub_b10; }
+    MobStatsB0& GetStats() { return m_stats0b0; }
+    MobStatusHook* GetStatusHook() { return m_bad_status.m_hook1f0; }
+    void SetValue1d1c(float value) { m_sub1d04.m_value18 = value; }
+    int GetEventId() { return m_sub1fd0.m_event_id330; }
+    void Func9A20(int a, int b);   // sub_1400c9a20
+    int FuncCFB30();               // sub_1400cfb30
+    void Awoken4570(int value);    // nt_awoken_skills_1400C4570
+    void Awoken3BE0(int value);    // nt_awoken_skills_1400C3BE0
+    int GetGroup();                // sub_1400c8bb0
+    void ClearLink1() { m_link1e20[1] = nullptr; }
     virtual ~Mob();
     // Mob vtable 0x140f6c078 has 85 slots; unrecovered slots are placeholders.
     virtual void vf01();
@@ -646,7 +663,7 @@ public:
     virtual void vf61();  // 0x1400c7000
     virtual int vf62();
     virtual void vf63();  // 0x1400cb0c0
-    virtual void vf64();
+    virtual void vf64(int arg);
     virtual int vf65();  // used by vf39
     virtual void vf66();
     virtual void vf67();

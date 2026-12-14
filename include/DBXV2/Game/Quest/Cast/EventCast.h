@@ -6,6 +6,9 @@
 
 namespace XG {
 namespace Game {
+namespace Battle {
+class Mob;
+}  // namespace Battle
 namespace Quest {
 namespace Attach {
 class AttachRoll;
@@ -41,6 +44,10 @@ struct CastDamage {
     void Record44(int player, int value);    // sub_1407fb370
     void Record46(int player, int which);    // sub_1407fb470
     void Record54Start(int player);          // sub_1407fb7e0
+    void RecordDown(int player);             // sub_1407fa5d0
+    void RecordAttach(int player);           // sub_1407faa80
+    void RecordDownEnemy();                  // sub_1407fa560
+    void RecordDownAlly();                   // sub_1407fa660
 };
 extern CastDamage* g_14157f958;
 
@@ -154,7 +161,7 @@ public:
     virtual void vf05() {}
     virtual void vf06(void* target, void* source) {}
     virtual void vf07() {}
-    virtual void vf08() {}
+    virtual void vf08(int a, int b) {}
     virtual void vf09() {}
     virtual void vf10(float delta);                 // 0x1407df1a0: update
     virtual void vf11(float delta);                 // 0x1407e0dd0: timers
@@ -173,7 +180,7 @@ public:
     virtual void JoinAlly() {}                      // [21] +0xa8
     virtual void vf22() {}
     virtual void vf23() {}
-    virtual void vf24() {}
+    virtual void vf24(float ratio, int value) {}
     virtual void SetState(int state, int value) {}  // [25] +0xc8
     virtual void vf26() {}
     virtual void vf27(int value);                   // 0x1407de690
@@ -188,7 +195,7 @@ public:
             vf101(0.0f);
         }
     }
-    virtual void vf31() {}
+    virtual void vf31(int id, int kind, float damage, int keep, int player) {}
     virtual void SetPosition(const Eva::EmVector* pos, const Eva::EmVector* dir) { m_pos320 = *pos; }
     virtual void vf33() {}
     virtual void vf34() {}
@@ -198,9 +205,9 @@ public:
             m_flags2f8.b12 = on != 0;
         }
     }
-    virtual int vf37() { return 0; }
+    virtual Battle::Mob* vf37() { return nullptr; }
     virtual int vf38() { return 0; }
-    virtual void vf39() {}
+    virtual void vf39(int value) {}
     virtual void vf40() {}
     virtual void vf41();                            // 0x1407df410
     virtual void vf42() {}
@@ -211,7 +218,7 @@ public:
     virtual void vf47();                            // 0x1407de0a0
     virtual void vf48();                            // 0x1407de770
     virtual void vf49();                            // 0x1407ddb10
-    virtual void vf50() {}
+    virtual void vf50(int player) {}
     virtual void vf51();                            // 0x1407de720
     virtual void vf52();                            // 0x1407de6d0
     virtual void vf53(int which);                   // folded into an empty stub
@@ -240,8 +247,8 @@ public:
     virtual int vf76();                             // 0x1407dea80
     virtual int vf77(int value);                    // 0x1407de830
     virtual int vf78() { return m_state354 == 1 || m_state354 == 8; }
-    virtual int vf79() { return 0; }
-    virtual int vf80() { return 0; }
+    virtual int vf79(EventCast* other) { return 0; }
+    virtual int vf80(int player) { return 0; }
     virtual int vf81() { return 0; }
     virtual int vf82() { return -1; }
     virtual int vf83() { return -1; }
@@ -256,7 +263,7 @@ public:
         m_master35c = master;
         vf124(old, master);
     }
-    virtual void vf90(void* value) {}
+    virtual void vf90(__int64 value) {}
     virtual int IsPlayerSide() { return 0; }        // [91] +0x2d8
     virtual int vf92();                             // 0x1407de890
     virtual int IsLocal() { return 0; }             // [93] +0x2e8
@@ -289,8 +296,8 @@ public:
     virtual void vf105() {}
     virtual void vf106() {}
     virtual void vf107() {}
-    virtual int vf108() { return 0; }
-    virtual void vf109() {}
+    virtual int vf108(int id, int code, int master) { return 0; }
+    virtual void vf109(int value) {}
     virtual int vf110() { return -1; }
     virtual int vf111() { return 0; }
     virtual int vf112();                            // 0x1407de970
@@ -307,11 +314,11 @@ public:
     virtual void vf123() {}
     virtual void vf124(int old, int master) {}
     virtual void vf125() {}
-    virtual void vf126() {}
+    virtual void vf126(int id, int kind, float damage, int keep, int player) {}
     virtual void vf127() {}
     virtual void PlayEffect(int kind, int value, int extra) {}  // [128] +0x400
     virtual void vf129() {}
-    virtual void vf130() {}
+    virtual void vf130(int id, int value) {}
     virtual void vf131() {}
     virtual int vf132() { return m_owner380; }
     virtual int vf133() { return 0; }
@@ -326,8 +333,8 @@ public:
     virtual void vf142() {}
     virtual void vf143() {}
     virtual void vf144(int request, int player);    // 0x1407df300
-    virtual void vf145() {}
-    virtual void vf146() {}
+    virtual void vf145(int id) {}
+    virtual void vf146(int team) {}
     virtual void vf147() {}
     virtual void vf148() {}
     virtual void vf149() {}
@@ -409,7 +416,7 @@ public:
     int ForAll(int (*fn)(EventCast*, int), int value);  // 0x1407e1fd0
     int ForAll(int (*fn)(EventCast*));              // 0x1407e20a0
 
-private:
+protected:
     __forceinline void ApplySetupBody(CastSetup* setup);
     inline int FindGbbLocation(const std::string& name, Eva::EmVector* pos, Eva::EmVector* dir);
     int GetVoiceId() { return m_value368; }
@@ -521,7 +528,8 @@ public:
     int m_move384;
     int m_value388;
     char m_value38c;
-    __int64 m_value390;
+    int m_value390;
+    int m_value394;
     int m_value398;
     int m_value39c;
     float m_scale3a0;

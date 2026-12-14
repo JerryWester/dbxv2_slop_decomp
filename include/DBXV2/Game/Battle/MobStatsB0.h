@@ -24,7 +24,8 @@ struct MobStatsB0 {
     unsigned char m_pad04[0x4c];  // +0x004
     float m_value50;  // +0x050; Mob+0x100; preserved by vf61 across sub_1400c9a20
     float m_factor054;  // +0x054
-    unsigned int m_unknown058[0x2];  // +0x058
+    unsigned int m_unknown058;  // +0x058
+    float m_value05c;  // +0x05c; EventCastMob vf42 writes its cast value here
     float m_factor060;  // +0x060
     unsigned int m_unknown064[0x4];  // +0x064
     float m_factor074;  // +0x074

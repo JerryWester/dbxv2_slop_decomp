@@ -6096,6 +6096,16 @@ discoveries = ["The explicit empty destructor is needed: with an implicit one v1
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/Cast/EventCastMob"
+band = 4
+reason = "Claim #1164: EventCastMob, the battle-mob-backed quest cast (base of com, NPC, player and Shenron casts). 129 functions, about 23 KB; several 0x400-0x800 byte state handlers."
+scope_reviewed = true
+layout_known = false
+scope_notes = "RTTI vtable 0x14110d2d8, 154 slots, object 0x5d0 bytes; range 0x1407d06d0-0x1407d9d40 split into 129 functions from vtable targets and call targets. Fields 0x470-0x5d0 typed from the ctor; the eight std::vector element types are only sized."
+deferred_reason = "In progress: the ctor (4b0 counter increment), vf31 (switch lowering of kinds 0 and 4), vf47, vf50/vf75/vf153 (register choice), vf108 (return-block placement) and Clear (trailing padding) are near misses; about 70 larger overrides remain unwritten."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/Cate/QuestBaseAreaCategory"
 band = 1
 reason = "Claim #1069: quest category QuestBaseAreaCategory (RTTI, vtable dat_14110a6e0, base QuestCateInterface dat_14110a648). 2/2 exact with MSVC v141."
