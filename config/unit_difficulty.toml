@@ -3786,6 +3786,22 @@ discoveries = ["Equivalent: vf19 (0x14081c4c0) swaps rsi/rdi for the two system 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/Style/StyleShenronBattle"
+band = 2
+reason = "Claim #1097: StyleShenronBattle (RTTI vtable 0x141114390, base QuestStyleInterface), Quest-system unit after StyleHypnoBattle (#1096). 15/15 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI names StyleShenronBattle : QuestStyleInterface; own vtable slots 0/1/2/5/7/16 (GetType slot 18 ICF 0x14008bd10 returns 6). Eight non-virtual helpers in 0x140821280-0x140821525 are called from the quest script runner (0x1407e9af0) and battle code on the type-6 style. 0x140821570 onwards is Havok and excluded. Layout: base vptr + m_owner08, mode +0x10 (1), counter +0x14, ShenronErodeManager* +0x18 (0xe8, virtual dtor), controller* +0x20 (0xf8), ShenronBattleResouce* +0x28 (0x68)."
+scope_functions = ["0x1408210e0", "0x1408211c0", "0x140821280", "0x140821290", "0x1408212a0", "0x140821330", "0x140821350", "0x140821360", "0x140821370", "0x140821380", "0x1408213e0", "0x140821410", "0x140821490", "0x1408214b0", "0x140821530"]
+class_recovery = "reviewed"
+recovery_notes = "15/15 exact (1044 of 1044 bytes). reviewed subclass layout and interface; the Shenron battle classes it owns stay opaque."
+behavior = "Shenron quest style: creates and frees the erosion manager, Shenron controller and battle resources, loads the resources, starts the battle (targets the team-0 character and links the erosion subject), updates both each frame, and exposes mode, erosion show/hide/reset/state, phase, effect and target-point helpers to the quest script."
+elapsed_hours = 0.35
+iterations = 4
+discoveries = ["The deleting destructor and vf16 both carry the release body written out; an in-class inline Release() is not inlined into vf16 because the call is in tail position."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/SystemProgressData"
 band = 2
 reason = "Issue #327: prospective exploration candidate DBXV2/Game/SystemProgressData (originally only the 49-byte deleting destructor was grouped). Full TU boundary review recovered all 11 contiguous methods (0x14084fc10..0x14084fd00, 181 bytes); all 11/11 match 100% exact with MSVC v141 on attempt 2."

@@ -612,6 +612,16 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Quest/Style/StyleShenronBattle"
+complete = true
+functions = [
+  "0x1408210e0", "0x1408211c0", "0x140821280", "0x140821290",
+  "0x1408212a0", "0x140821330", "0x140821350", "0x140821360",
+  "0x140821370", "0x140821380", "0x1408213e0", "0x140821410",
+  "0x140821490", "0x1408214b0", "0x140821530",
+]
+
+[[unit]]
 name = "Game/SystemProgressData"
 complete = true
 functions = [
