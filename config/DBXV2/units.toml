@@ -561,6 +561,14 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Quest/MapRoute"
+functions = [
+    "0x1407cc030", "0x1407cc090", "0x1407cc0d0", "0x1407cc140", "0x1407cc1a0",
+    "0x1407cc270", "0x1407cc2f0", "0x1407cc310", "0x1407cc320", "0x1407cc340",
+    "0x1407cc370",
+]
+
+[[unit]]
 name = "Game/Quest/QuestBGM"
 complete = false
 functions = [

@@ -3708,6 +3708,22 @@ discoveries = ["inline_level = 2 is needed: retail inlines OpenLoad into Update 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/MapRoute"
+band = 3
+reason = "Claim #1108: #1108: 11 functions, std::vector of nodes plus an inline growable id stack 11/11 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI MapRoute, vtable 0x14110be48 (destructor only); range 0x1407cc030-0x1407cc430; ctor fixes the layout (count +8, vector +0x10, stack +0x28)"
+scope_functions = ["0x1407cc030", "0x1407cc090", "0x1407cc0d0", "0x1407cc140", "0x1407cc1a0", "0x1407cc270", "0x1407cc2f0", "0x1407cc310", "0x1407cc320", "0x1407cc340", "0x1407cc370"]
+class_recovery = "reviewed"
+recovery_notes = "11/11 exact (920 of 920 bytes). partial: layout and ownership reviewed; RouteNode (0x18 bytes) is opaque"
+behavior = "Holds one RouteNode per quest map node and a stack of node ids that the map graph fills and route walkers pop"
+elapsed_hours = 0.4
+iterations = 7
+discoveries = ["The destructor and Clear are defined inline in the .cpp so the deleting destructor and Build expand them while the standalone copies are still emitted", "The id stack is an inline template (data, capacity, count) with doubling growth through XG_NEW int[]"]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/QuestBGM"
 band = 3
 reason = "Claim #1093: QuestBGM (base vtable 0x141113d18) and its three subclasses QuestEncountBGM, QuestEventBGM and QuestGBBBGM, picked as the next Quest-system unit per Jerry's priority. 24/26 exact with MSVC v141."
