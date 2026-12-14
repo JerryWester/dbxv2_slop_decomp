@@ -9795,7 +9795,7 @@
 0x14020c450 0x46 ??_GCPacketSystemChat@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x14020c4a0 0x83 ?Create@CPacketSystemChat@Battle@Game@XG@@SAPEAV1234@PEBXH@Z kind=func  # CPacketSystemChat; #1041
 0x14020c530 0x210 ??0NeSystemCombiAnnaounce@Battle@Game@XG@@QEAA@XZ kind=func  # NeSystemCombiAnnaounce; #1110
-0x14020c740 0x4a XG::Game::Battle::NeSystemCombiDownRecovery::NeSystemCombiDownRecovery_ctor_or_dtor_1 kind=func  # guess
+0x14020c740 0x4a ??0NeSystemCombiDownRecovery@Battle@Game@XG@@QEAA@XZ kind=func  # NeSystemCombiDownRecovery; #1128
 0x14020c790 0x4a ??0NeSystemCombiHud@Battle@Game@XG@@QEAA@XZ kind=func # #1028 reviewed reachable boundary
 0x14020c7e0 0x1ec ??0NeSystemCombiNetDisconnect@Battle@Game@XG@@QEAA@XZ kind=func  # NeSystemCombiNetDisconnect; #1116
 0x14020c9d0 0x4a ??0NeSystemCombiNoticeSE@Battle@Game@XG@@QEAA@XZ kind=func # #1100 reviewed full function
@@ -9813,7 +9813,7 @@
 0x14020cfc0 0x61 ??_GNeSystemCombiNoticeSE@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x14020d030 0x61 ??_GNeSystemCombination@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x14020d0a0 0x6 ?GetPacketType@NeSystemCombiAnnaounce@Battle@Game@XG@@UEAAHXZ kind=leaf  # NeSystemCombiAnnaounce; #1110
-0x14020d0b0 0x6 XG::Game::Battle::NeSystemCombiDownRecovery::vf08 kind=leaf # #1028 reviewed reachable boundary
+0x14020d0b0 0x6 ?GetPacketType@NeSystemCombiDownRecovery@Battle@Game@XG@@UEAAHXZ kind=leaf  # NeSystemCombiDownRecovery; #1128
 0x14020d0c0 0x6 ?GetPacketType@NeSystemCombiHud@Battle@Game@XG@@UEAAHXZ kind=leaf # #1028 own vtable getter
 0x14020d0d0 0x6 ?GetPacketType@NeSystemCombiNetDisconnect@Battle@Game@XG@@UEAAHXZ kind=func  # NeSystemCombiNetDisconnect; #1116
 0x14020d0e0 0x6 ?GetPacketType@NeSystemCombiNoticeSE@Battle@Game@XG@@UEAAHXZ kind=leaf # #1100 own vtable getter
@@ -9822,7 +9822,7 @@
 0x14020d110 0x6 ?vf07@NeSystemCombiNetDisconnect@Battle@Game@XG@@UEAAHXZ kind=func  # NeSystemCombiNetDisconnect; #1116
 0x14020d120 0x6 ?vf07@NeSystemCombination@Battle@Game@XG@@UEAAHXZ kind=leaf  # NeSystemCombination; #1125
 0x14020d130 0x7c ?vf06@NeSystemCombiAnnaounce@Battle@Game@XG@@UEAAHPEAVNetPacketBase@234@@Z kind=func  # NeSystemCombiAnnaounce; #1110
-0x14020d1b0 0x37 XG::Game::Battle::NeSystemCombiDownRecovery::vf06 kind=func  # guess
+0x14020d1b0 0x37 ?vf06@NeSystemCombiDownRecovery@Battle@Game@XG@@UEAAHPEAVNetPacketBase@234@@Z kind=func  # NeSystemCombiDownRecovery; #1128
 0x14020d1e7 0xa7 frag_14020d1e7 kind=frag
 0x14020d28e 0xe frag_14020d28e kind=frag
 0x14020d2a0 0xe7 ?vf06@NeSystemCombiHud@Battle@Game@XG@@UEAAHPEAVNetPacketBase@234@@Z kind=func # #1028 reviewed reachable boundary

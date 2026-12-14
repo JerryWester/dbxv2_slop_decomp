@@ -7778,6 +7778,24 @@ deferred_reason = "vf06 retains its w-zero store/register ordering difference, R
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/NeSystemCombiDownRecovery"
+band = 2
+reason = "#1128: untouched exploration after #1125; last Combi* event without a TU. #1028 had only boundary-reviewed its getter. Largest function 0xec (vf06 with two fragments) -> band 2."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x14020c740", "0x14020ce70", "0x14020d0b0", "0x14020d1b0"]
+scope_notes = "#1128: vtable 0x140f8d388: slot1 shared vf01 body 0x1401dae10 (INetworkBroadcast::vf01 inline, as in the Gbb events), slots 3/4 ICF empty, 5/7/10 broadcast zero-returns, 6 own receive 0x14020d1b0 (+ fragments 0x14020d1e7/0x14020d28e), 8 GetPacketType 0x63, 9 folded return1. Singleton slot dat_1415819d8, secondary vtable 0x140f8d400; no members after the bases (0x48)."
+class_recovery = "partial"
+recovery_notes = "4/4 exact on the first compile. Receive prefix layout (+0x08 value, +0x0d player slot) and four Mob/MobSubB10 caller ABIs are observed only; their bodies and names are not recovered. Adds a public Mob::GetIndex() accessor for the private +0x44 slot."
+behavior = "Receives packet type 0x63: after the sequence/GetData checks, for each of the 14 battle players that passes Mob predicate 0x1400d02d0, whose slot equals the packet's player byte (+0x0d) and that passes predicate 0x140120520, it asks the +0xb10 component (0x140108810) about the packet value (+0x08) and on success calls 0x140109b30(1). Returns 1 once the packet is accepted."
+elapsed_hours = 0.1
+iterations = 2
+blockers = []
+deferred_reason = "Listed scope exact; callee semantics and the full packet layout remain unknown."
+discoveries = ["#1128: first compile failed only on Mob::m_index44 being private; added an inline public accessor rather than a NeBattlePlayer cast."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/NeSystemCombiHud"
 band = 2
 reason = "#1028: untouched prospective class expansion from actual constructor evidence in #1026. Metadata-expanded inventory rank1/17, band2/effort10.00/low before review (automatic untouched prospective rank475/band2/9.26 recognized only generated wrapper). Full reviewed handler/getter expands initial effort to11.90; bounded14-player loop and opaque service calls. No untouched ready or non-generated prospective work remained at selection. Ready EmRandom1/5.57/high, LobbyHudChapter2/6.07/high, NrtChoiceList3/3.58/high, MaterialUtil4/3.96/high and NrtChoiceRecord5/4.04/high had unchanged matching boundaries; operator prioritized untouched TUs. Hud precedes expanded NoticeSE10.0039, DownRecovery10.77, MobStateReceiveFrame11.03.4/4 listed exact408bytes; full class/API recovery remains partial."
