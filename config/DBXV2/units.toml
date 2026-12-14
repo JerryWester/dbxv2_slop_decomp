@@ -567,6 +567,21 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Quest/MapGraph"
+functions = [
+    "0x1407cb2f0", "0x1407cb350", "0x1407cb3e0", "0x1407cb410", "0x1407cb470",
+    "0x1407cb530", "0x1407cb830", "0x1407cbba0", "0x1407cbd50", "0x1407cbe00",
+    "0x1407cbe30",
+]
+
+[[unit]]
+name = "Game/Quest/MapNode"
+functions = [
+    "0x1407cbea0", "0x1407cbeb0", "0x1407cbec0", "0x1407cbf10", "0x1407cbf50",
+    "0x1407cbf70", "0x1407cbf90", "0x1407cbfc0", "0x1407cbfe0", "0x1407cbff0",
+]
+
+[[unit]]
 name = "Game/Quest/MapRoute"
 functions = [
     "0x1407cc030", "0x1407cc090", "0x1407cc0d0", "0x1407cc140", "0x1407cc1a0",

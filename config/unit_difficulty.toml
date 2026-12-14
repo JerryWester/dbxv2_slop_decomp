@@ -3744,6 +3744,38 @@ discoveries = ["inline_level = 2 is needed: retail inlines OpenLoad into Update 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/MapGraph"
+band = 4
+reason = "Claim #1109: #1109: 11 functions; A* FindRoute 0x36c and recursive cost spreading 11/11 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "No RTTI (plain class at quest system +0x440: count, new[] MapNode array); range 0x1407cb2f0-0x1407cbe30, callers MapRoute and AttachAllProducation"
+scope_functions = ["0x1407cb2f0", "0x1407cb350", "0x1407cb3e0", "0x1407cb410", "0x1407cb470", "0x1407cb530", "0x1407cb830", "0x1407cbba0", "0x1407cbd50", "0x1407cbe00", "0x1407cbe30"]
+class_recovery = "reviewed"
+recovery_notes = "11/11 exact (2942 of 2942 bytes). partial: layout and ownership reviewed; the class name is a guess"
+behavior = "Builds the quest map from 16 stage ids and the stage gate table, spreads hop costs from a start area and finds routes between areas with an A* search that honours closed gates"
+elapsed_hours = 0.9
+iterations = 8
+discoveries = ["Free is an inline helper shared by the destructor, Release and Setup", "FindRoute's main loop is for(;;) with a null-guarded lookup; the found path is pushed after the loop", "MapGraph and MapNode are separate TUs: with MapNode's accessors in the same TU, FindNode caches members across calls"]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Quest/MapNode"
+band = 2
+reason = "Claim #1109: #1109: 10 small MapNode/RouteNode members 10/10 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI MapNode, vtable 0x14110bd70, 0x60 bytes; range 0x1407cbea0-0x1407cc030"
+scope_functions = ["0x1407cbea0", "0x1407cbeb0", "0x1407cbec0", "0x1407cbf10", "0x1407cbf50", "0x1407cbf70", "0x1407cbf90", "0x1407cbfc0", "0x1407cbfe0", "0x1407cbff0"]
+class_recovery = "reviewed"
+recovery_notes = "10/10 exact (305 of 305 bytes). reviewed: layout (index, id, link count, cost, 9 links) and the virtual destructor; one-line getters are folded with other classes"
+behavior = "Stores one quest map area and its gate links, plus the A* bookkeeping of a route step (RouteNode)"
+elapsed_hours = 0.2
+iterations = 3
+discoveries = []
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/MapRoute"
 band = 3
 reason = "Claim #1108: #1108: 11 functions, std::vector of nodes plus an inline growable id stack 11/11 exact with MSVC v141."
