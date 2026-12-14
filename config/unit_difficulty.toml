@@ -3760,6 +3760,22 @@ discoveries = ["7/7 exact. The constructor, destructor and Bind inline the unbin
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/EDemo/EventDemoTalk"
+band = 2
+reason = "Claim #1118: Event demo talk: constructor, destructor, deleting destructor, SetMessage, Set, Update and Reset. 7/7 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI EDemo::EventDemoTalk, vtable 0x14110fe70 (slot 0 only), 0x28 bytes: cast id +8, kind +0xc, message +0x10 (default 0xc), talk +0x14, time +0x18 (default 1000), voice +0x1c, wait flag +0x20, enable +0x24. Embedded in EventDemoScene at +0xe8. SetMessage (0x1407e92c0) was missing from the map and Update's entry was split into frag_ tails; the unit adds and resizes them."
+scope_functions = ["0x1407e91e0", "0x1407e9220", "0x1407e9260", "0x1407e92c0", "0x1407e92d0", "0x1407e9310", "0x1407e9470"]
+class_recovery = "reviewed"
+recovery_notes = "7/7 exact (653 of 653 bytes). Fully recovered; the event cast, its state block, the quest system's talk manager (+0x940) and its player are local views."
+behavior = "Holds the line an event demo's speaker says and, on Update, either shows it as a talk message with the cast's face/pose (kind 0) or plays it through the quest talk manager (kind 1)."
+elapsed_hours = 0.2
+iterations = 2
+discoveries = ["7/7 exact. Update is a two-case switch; the kind-1 branch evaluates its arguments before the talk-manager checks, so those checks live in an inline helper (PlayTalk)."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/EventDemo"
 band = 2
 reason = "Claim #1114: Quest event demo: constructor, deleting destructor, Start, four scene forwarders, Stop and Update. 9/9 exact with MSVC v141."
