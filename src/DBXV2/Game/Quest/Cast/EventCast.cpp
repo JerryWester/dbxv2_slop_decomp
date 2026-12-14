@@ -191,10 +191,6 @@ struct CastMenu {
 };
 extern CastMenu* g_1415681d0;
 
-struct CastDamage {
-    void Reset(int player);  // sub_1407fa4d0
-};
-extern CastDamage* g_14157f958;
 struct CastNet {
     void Send(int target, unsigned short code, int team, short kind, char mode);  // sub_140201e40
 };
@@ -379,8 +375,9 @@ EventCast::EventCast()
       m_timer3d8(0.0f),
       m_timer3dc(0.0f),
       m_flags3e0(0),
-      m_value3e4(0),
-      m_value3e8(0),
+      m_value3e4(0.0f),
+      m_value3e8(0.0f),
+      m_value3ec(0.0f),
       m_value3f0(-1),
       m_value3f4(-1),
       m_value3f8(-1),
@@ -555,9 +552,14 @@ void EventCast::vf44(int value, float time, int extra) {
     }
 }
 
-void EventCast::vf46() {
+void EventCast::vf46(int which) {
     vf47();
 }
+
+// Folded by the linker into the shared empty function 0x14001f580.
+void EventCast::vf53(int which) {}
+
+void EventCast::vf54(int which, int extra) {}
 
 void EventCast::vf47() {
     CastQuestSystem* quest = g_1415681b8;

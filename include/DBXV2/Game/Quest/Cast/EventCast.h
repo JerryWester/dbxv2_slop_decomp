@@ -32,6 +32,18 @@ namespace Game {
 namespace Quest {
 namespace Cast {
 
+// GUESS: per-player quest statistics (dat_14157f958). The figure casts
+// report what happens to them here.
+struct CastDamage {
+    void Reset(int player);                  // sub_1407fa4d0
+    void Record53(int player, int which);    // sub_1407fb180
+    void Record54Done(int player);           // sub_1407fb2b0
+    void Record44(int player, int value);    // sub_1407fb370
+    void Record46(int player, int which);    // sub_1407fb470
+    void Record54Start(int player);          // sub_1407fb7e0
+};
+extern CastDamage* g_14157f958;
+
 // RTTI QlocEventCastLayoutFixer (vtable dat_14110f440): an empty polymorphic
 // base that puts the vtable pointer first. EventCast's destructor restores
 // its vtable last; its deleting destructor is 0x1407dda20.
@@ -140,7 +152,7 @@ public:
     virtual void vf03() {}
     virtual void vf04() {}
     virtual void vf05() {}
-    virtual void vf06() {}
+    virtual void vf06(void* target, void* source) {}
     virtual void vf07() {}
     virtual void vf08() {}
     virtual void vf09() {}
@@ -166,7 +178,7 @@ public:
     virtual void vf26() {}
     virtual void vf27(int value);                   // 0x1407de690
     virtual void vf28();                            // 0x1407de6c0
-    virtual void vf29(int on) { m_flags2f8.b8 = on != 0; }
+    virtual void vf29(int on) { SetFlag2f8(0x100, on); }
     virtual void vf30(int on, float value) {
         if (on) {
             m_flags2f8.b9 = 1;
@@ -195,15 +207,15 @@ public:
     virtual void vf43() {}
     virtual void vf44(int value, float time, int extra);  // 0x1407de000
     virtual void vf45();                            // 0x1407df2b0
-    virtual void vf46();                            // 0x1407de090
+    virtual void vf46(int which);                   // 0x1407de090
     virtual void vf47();                            // 0x1407de0a0
     virtual void vf48();                            // 0x1407de770
     virtual void vf49();                            // 0x1407ddb10
     virtual void vf50() {}
     virtual void vf51();                            // 0x1407de720
     virtual void vf52();                            // 0x1407de6d0
-    virtual void vf53() {}
-    virtual void vf54() {}
+    virtual void vf53(int which);                   // folded into an empty stub
+    virtual void vf54(int which, int extra);        // folded into an empty stub
     virtual void vf55() {}
     virtual void vf56() {}
     virtual void vf57(int a, int b, int c, int d, int e) {}
@@ -256,11 +268,20 @@ public:
     virtual int vf99() { return -1; }
     virtual void SetSkin(int skin) { m_skin3fc = skin; }  // [100]
     virtual void vf101(float value) { m_value370 = value; }
-    virtual void vf102(int on, int mask) {
+    virtual void vf102(int on, int mask, float value) {
         if (on) {
             m_flags3e0 |= mask;
         } else {
             m_flags3e0 &= ~mask;
+        }
+        if (mask & 1) {
+            m_value3e4 = value;
+        }
+        if (mask & 2) {
+            m_value3e8 = value;
+        }
+        if (mask & 4) {
+            m_value3ec = value;
         }
     }
     virtual void vf103() {}
@@ -273,7 +294,7 @@ public:
     virtual int vf110() { return -1; }
     virtual int vf111() { return 0; }
     virtual int vf112();                            // 0x1407de970
-    virtual void vf113() {}
+    virtual void vf113(int value) {}
     virtual int vf114() { return -1; }
     virtual void vf115(const CastData* data, EventMobSpec* spec) {}
     virtual void vf116(CastSetup* setup) {}
@@ -513,8 +534,9 @@ public:
     float m_timer3d8;
     float m_timer3dc;
     int m_flags3e0;
-    int m_value3e4;
-    __int64 m_value3e8;
+    float m_value3e4;
+    float m_value3e8;
+    float m_value3ec;
     int m_value3f0;
     int m_value3f4;
     int m_value3f8;
