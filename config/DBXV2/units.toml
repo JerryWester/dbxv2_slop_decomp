@@ -574,6 +574,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Quest/QuestVoice"
+complete = false
+functions = [
+  "0x14081ac40", "0x14081ace0", "0x14081ae60", "0x14081af20",
+  "0x14081afb0", "0x14081b150", "0x14081b390", "0x14081b5d0",
+  "0x14081b660", "0x14081b7e0", "0x14081b990",
+]
+
+[[unit]]
 name = "Game/Quest/RaidBossSpec"
 complete = false
 functions = ["0x1407c6480", "0x1407c64d0", "0x1407c6510", "0x1407c6520", "0x1407c66a0", "0x1407c68c0", "0x1407c6930"]
