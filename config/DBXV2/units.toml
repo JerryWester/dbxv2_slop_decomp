@@ -646,6 +646,34 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Quest/QuestDBCollectObject"
+functions = ["0x1407b3690", "0x1407b37a0", "0x1407b37f0", "0x1407b3800", "0x1407b38e0", "0x1407b3b00"]
+complete = true
+
+[[unit]]
+name = "Game/Quest/QuestDBObject"
+functions = ["0x1407b3ab0", "0x1407b3b20", "0x1407b3ba0", "0x1407b3c00", "0x1407b3c70", "0x1407b3cb0", "0x1407b3d00", "0x1407b3d20", "0x1407b3d60"]
+complete = true
+
+[[unit]]
+name = "Game/Quest/QuestHudObject"
+functions = ["0x1407bf710", "0x1407bf7f0", "0x1407bf8a0", "0x1407bf8f0", "0x1407bf960", "0x1407bf9f0", "0x1407bfb50", "0x1407bfbc0", "0x1407bfc00", "0x1407bfc40"]
+complete = true
+
+[[unit]]
+name = "Game/Quest/QuestNpcModel"
+functions = ["0x1407c00d0", "0x1407c0160", "0x1407c01a0", "0x1407c0250", "0x1407c0260", "0x1407c02b0", "0x1407c0300", "0x1407c0370", "0x1407c0390", "0x1407c03e0", "0x1407c0410", "0x1407c0440", "0x1407c0480", "0x1407c04a0", "0x1407c04c0", "0x1407c08b0", "0x1407c08e0", "0x1407c0940", "0x1407c0a10", "0x1407c0a80", "0x1407c0af0", "0x1407c0b60", "0x1407c0ce0", "0x1407c0f00", "0x1407c1130", "0x1407c1200", "0x1407c1460"]
+
+[[unit]]
+name = "Game/Quest/QuestObject"
+functions = ["0x1407c39e0", "0x1407c3ac0", "0x1407c3b40", "0x1407c3c60", "0x1407c3ca0", "0x1407c3df0", "0x1407c3ef0", "0x1407c3f00", "0x1407c3f90", "0x1407c3fb0", "0x1407c3fd0", "0x1407c3fe0", "0x1407c4040", "0x1407c40a0", "0x1407c4100", "0x1407c4160", "0x1407c41c0", "0x1407c42b0", "0x1407c4300", "0x1407c4320", "0x1407c43b0", "0x1407c4440", "0x1407c44d0"]
+complete = true
+
+[[unit]]
+name = "Game/Quest/QuestPickUpObject"
+functions = ["0x1407c2f60", "0x1407c2fd0", "0x1407c3030", "0x1407c30e0", "0x1407c31f0", "0x1407c3250"]
+
+[[unit]]
 name = "Game/Quest/QuestPlayerInfomation"
 functions = ["0x1407e8220", "0x1407e8250", "0x1407e82c0", "0x1407e85a0"]
 
@@ -1059,6 +1087,11 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/NeAvater"
+functions = ["0x140203e80", "0x140203f80", "0x140204000", "0x140204070", "0x1402040f0", "0x1402041d0", "0x1402041e0", "0x1402043f0", "0x140204490"]
+complete = false
+
+[[unit]]
 name = "Game/Battle/NeBattleShotAttrAttack"
 functions = ["0x140224b10", "0x140225e10", "0x140225f60", "0x140225fe0", "0x140225ff0", "0x140226150", "0x140226370", "0x140226520"]
 complete = false
@@ -1066,6 +1099,11 @@ complete = false
 [[unit]]
 name = "Game/Battle/NeDbAction"
 functions = ["0x14020ef70", "0x14020f150", "0x14020f1e0", "0x14020f1f0", "0x14020f200", "0x14020f340", "0x14020f470", "0x14020f590", "0x14020f6b0"]
+complete = false
+
+[[unit]]
+name = "Game/Battle/NeDbState"
+functions = ["0x14020fe00", "0x140210020", "0x140210090", "0x140210110", "0x140210120", "0x140210160", "0x140210450", "0x140210590", "0x140210c00"]
 complete = false
 
 [[unit]]
@@ -2212,6 +2250,21 @@ functions = ["0x1404c39a0", "0x1404c3a70", "0x1404c3ac0", "0x1404c3af0", "0x1404
 name = "Game/Menu/DArtBookMenu"
 complete = true
 functions = ["0x1404eac20", "0x1404eae50", "0x1404eb060", "0x1404eb010", "0x1404eb004", "0x1404eb190", "0x1404eb230", "0x1404ec430"]
+
+[[unit]]
+name = "Game/Menu/DArtIllustSearch"
+complete = false
+functions = ["0x1404c6090", "0x1404c60c0", "0x1404c60d0", "0x1404c6120", "0x1404c6290", "0x1404c63b0", "0x1404c6450", "0x1404c6490", "0x1404c64f0", "0x1404c6540", "0x1404c6550", "0x1404c6670", "0x1404c66b0", "0x1404c6750", "0x1404c6800", "0x1404c6810", "0x1404c6a40", "0x1404c6af0", "0x1404c6ba0", "0x1404c6bb0"]
+
+[[unit]]
+name = "Game/Menu/DArtMovieSearch"
+complete = false
+functions = ["0x1404d2be0", "0x1404d2c10", "0x1404d2c20", "0x1404d2c70", "0x1404d2df0", "0x1404d2f10", "0x1404d2fb0", "0x1404d3000", "0x1404d3060", "0x1404d30c0", "0x1404d30d0", "0x1404d31a0", "0x1404d31c0", "0x1404d31f0", "0x1404d3240", "0x1404d3270", "0x1404d32b0", "0x1404d32f0", "0x1404d33a0", "0x1404d3450", "0x1404d3460", "0x1404d34b0", "0x1404d3580", "0x1404d36b0", "0x1404d3750", "0x1404d3810", "0x1404d38c0", "0x1404d38d0"]
+
+[[unit]]
+name = "Game/Menu/DArtSearchSystem"
+complete = false
+functions = ["0x1404db060", "0x1404db080", "0x1404db090"]
 
 [[unit]]
 name = "Game/Menu/DBStpExpend"

@@ -8,7 +8,6 @@ namespace Eva {
 
 // Unexported matrix helpers (see Eva/EmCamera.h, Eva/EmObject.h, Eva/EmSpriteWork.h).
 void MatrixLookAt(EmMatrix* out, const EmVector* eye, const EmVector* at, const EmVector* up);  // sub_18000fb00
-void EmMatrixInverse(EmMatrix* out, const EmMatrix* in);                                         // sub_180041aa0
 
 namespace {
 
@@ -123,7 +122,7 @@ inline EmVector negated(const EmVector& v) {
 
 inline EmMatrix inverted(const EmMatrix& m) {
     EmMatrix r = m;
-    EmMatrixInverse(&r, &r);
+    MatrixInverse(&r, &r);  // sub_180041aa0
     return r;
 }
 
@@ -654,7 +653,7 @@ void EmShaderContext::ApplyLightVectorParameter() {
         inverse.m[3][0] = 0.0f;
         inverse.m[3][1] = 0.0f;
         inverse.m[3][2] = 0.0f;
-        EmMatrixInverse(&inverse, &inverse);
+        MatrixInverse(&inverse, &inverse);
         d0 = rotate(d0, inverse);
         normalize(d0);
         d0 = negated(d0);

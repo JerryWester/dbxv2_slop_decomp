@@ -1,4 +1,5 @@
 #pragma once
+#include <cfloat>
 #include <cmath>
 #include "Eva/EmMath.h"
 
@@ -120,6 +121,46 @@ static __declspec(noinline) void MatrixToQuat(EmQuat* out, const EmMatrix* matri
         out->y = (m.m[2][1] + m.m[1][2]) * scale;
         out->w = (m.m[0][1] - m.m[1][0]) * scale;
     }
+}
+
+// Spherical interpolation along the shorter arc (sub_180037e80, the external
+// definition is QuatSlerp in Eva/TransformMath). The sign of a negative cosine
+// is flipped through an integer xor on a float copy.
+static __declspec(noinline) void QuatSlerp(EmVector* out, const EmVector* a, const EmVector* b, float t) {
+    if (t <= 0.0f) {
+        *out = *a;
+        return;
+    }
+    if (t >= 1.0f) {
+        *out = *b;
+        return;
+    }
+    if (a->x == b->x && a->y == b->y && a->z == b->z && a->w == b->w) {
+        *out = *a;
+        return;
+    }
+    float cosine = a->x * b->x + a->y * b->y + a->z * b->z + a->w * b->w;
+    float sign;
+    if (cosine < 0.0f) {
+        float negated = cosine;
+        *reinterpret_cast<unsigned int*>(&negated) ^= 0x80000000;
+        cosine = negated;
+        sign = -1.0f;
+    } else {
+        sign = 1.0f;
+    }
+    float wa, wb;
+    if (cosine < 1.0f - FLT_EPSILON) {
+        const float angle = std::acos(cosine);
+        const float inv = 1.0f / std::sqrt(1.0f - cosine * cosine);
+        wb = std::sin(angle * t) * inv;
+        wa = std::sin((1.0f - t) * angle) * inv;
+    } else {
+        wb = t;
+        wa = 1.0f - t;
+    }
+    wb *= sign;
+    out->v = _mm_setr_ps(b->x * wb + a->x * wa, b->y * wb + a->y * wa, b->z * wb + a->z * wa, b->w * wb + a->w * wa);
 }
 
 }  // namespace Eva

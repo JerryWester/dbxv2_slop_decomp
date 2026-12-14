@@ -28,6 +28,7 @@ class Skeleton;
 class Model;
 class AnimationSequencer;
 struct EAN_HEADER;
+class EmDrawContext;
 
 }  // namespace Eva
 
@@ -84,11 +85,11 @@ public:
     virtual void vf06() = 0;  // [6] +0x30
     virtual void vf07() = 0;  // [7] +0x38
     virtual void vf08() = 0;  // [8] +0x40
-    virtual void vf09() = 0;  // [9] +0x48
+    virtual void vf09(XG::Eva::EmDrawContext* ctx) = 0;  // [9] +0x48 (QuestNpcModel: draw)
     virtual void vf10() = 0;  // [10] +0x50
     virtual void vf11() = 0;  // [11] +0x58
     virtual void vf12() = 0;  // [12] +0x60
-    virtual void vf13() = 0;  // [13] +0x68
+    virtual void vf13(XG::Eva::EmDrawContext* ctx) = 0;  // [13] +0x68 (QuestNpcModel: draw shadow)
     virtual void vf14() = 0;  // [14] +0x70
     virtual void vf15() = 0;  // [15] +0x78
     virtual void vf16() = 0;  // [16] +0x80
@@ -96,7 +97,7 @@ public:
     virtual void vf18() = 0;  // [18] +0x90
     virtual void vf19() = 0;  // [19] +0x98
     virtual void vf20() = 0;  // [20] +0xa0
-    virtual void vf21() = 0;  // [21] +0xa8
+    virtual void vf21(int kind, int id, float blend, int flag) = 0;  // [21] +0xa8 (QuestNpcModel: play motion)
     virtual void vf22(short index) = 0;  // [22] +0xb0
     virtual void vf23() = 0;  // [23] +0xb8
     virtual void vf24(short index, void* resource) = 0;  // [24] +0xc0
@@ -133,7 +134,7 @@ public:
     virtual void vf55(int group_mask) = 0;  // [55] +0x1b8
     virtual void vf56() = 0;  // [56] +0x1c0
     virtual void vf57() = 0;  // [57] +0x1c8
-    virtual void vf58() = 0;  // [58] +0x1d0
+    virtual void vf58(int costume, int arg, float blend) = 0;  // [58] +0x1d0
     virtual void vf59(const XG::Eva::EmVector& pos) = 0;  // [59] +0x1d8
     virtual void vf60(const XG::Eva::EmMatrix& rotation) = 0;  // [60] +0x1e0
     virtual void vf61(XG::Eva::EmVector& out) = 0;  // [61] +0x1e8
@@ -167,7 +168,8 @@ public:
     virtual int vf89() = 0;  // [89] +0x2c8
     virtual int vf90() = 0;  // [90] +0x2d0
     virtual void vf91() = 0;  // [91] +0x2d8
-    virtual void vf92() = 0;  // [92] +0x2e0
+    virtual void vf92(float a, float b, int enable, IChara* target, int bone,
+                      XG::Eva::EmVector offset) = 0;  // [92] +0x2e0 (QuestNpcModel: look at)
     virtual void vf93() = 0;  // [93] +0x2e8
     virtual XG::Eva::EmVector& vf94() = 0;  // [94] +0x2f0
     virtual void vf95(const XG::Eva::EmQuat& value) = 0;  // [95] +0x2f8
@@ -253,13 +255,25 @@ public:
 };
 
 // Character resource (the constructor's owner argument).
+struct CharaResourceParam;
+
+// RTTI CharaResourceBase (vtable dat_140f9da88, 0x1a0 bytes): the character
+// files a Chara is built from. GUESS: slot names.
 struct CharaUnk30 {
+    CharaUnk30();                                                  // sub_1402975b0
+    virtual void Setup(const CharaResourceParam* param);           // [0] 0x140298300
+    virtual void vf01();                                           // [1]
+    virtual void SetFile(int slot, const char* path, int length);  // [2] 0x140298650
+    virtual void Unload();                                         // [3] 0x140299490
+    virtual void vf04();                                           // [4]
+    virtual void Poll();                                           // [5] 0x140297ac0
+    virtual ~CharaUnk30();                                         // [6] deleting 0x140297880
+
     void AddColorFade(void* const& engine);     // sub_14027abd0
     void RemoveColorFade(void* const& engine);  // sub_14027ad60
     void Release();                             // sub_140299840
     void* Func8090(int kind);                   // sub_140298090
 
-    unsigned char m_pad000[0x08];
     const CharaDataFile* m_data;                // +0x008
     unsigned char m_pad010[0x70];
     XG::Eva::Skeleton* m_skeletons[5];          // +0x080
@@ -274,8 +288,10 @@ struct CharaUnk30 {
     int m_index;                                // +0x11c
     unsigned char m_pad120[0x40];
     int m_costume;                              // +0x160
-    unsigned char m_pad164[0x0c];
+    unsigned char m_pad164[0x08];
+    int m_state16c;                             // +0x16c, 8 once loaded
     int m_instance_count;                       // +0x170
+    unsigned char m_pad174[0x2c];
 };
 
 // Offset-addressed character data (owner +0x08). Zero offsets mean "absent".
@@ -327,10 +343,12 @@ public:
     virtual ~CharaAnimation() {}
     void Func8B690();  // sub_14028b690 (vf22)
     void FuncBA70(float rate);  // sub_14028ba70 (vf05)
-    unsigned char m_pad008[0x7c];
+    unsigned char m_pad008[0x20];
+    int m_motion28;    // +0x028 motion id (QuestNpcModel compares it)
+    unsigned char m_pad02c[0x58];
     float m_speed84;   // +0x084 (vf83/vf84; default 1.0f)
     unsigned char m_pad088[0x1c];
-    unsigned char m_flagsa4;  // +0x0a4 (bit 0: vf05 forwards the rate)
+    unsigned char m_flagsa4;  // +0x0a4 (bit 0: vf05 forwards the rate; bit 2: finished)
     unsigned char m_pad0a5[0x8f];
     float m_unk134;    // +0x134 (vf85; default 1.0f)
 };
@@ -405,13 +423,35 @@ struct CharaBodyId {
     bool IsValid() const { return (raw & 0xffffff) != 0xffffff; }
 };
 
+// One 0xb0-byte body record of the physics world.
+struct CharaWorldBody {
+    unsigned char m_pad00[0x44];
+    unsigned char m_flags44;  // bits 0-1 set while the body exists
+    unsigned char m_pad45[0x2b];
+    unsigned int m_id70;      // CharaBodyId of the live body
+    unsigned char m_pad74[0x3c];
+};
+
 struct CharaWorld778 {
     void* AllocCommand(int kind);            // sub_1403030c0
     void Func86F0(CharaBodyId id, int arg);  // sub_1403086f0
     void Func8560(CharaBodyId id, int arg);  // sub_140308560
     void Func8870(CharaBodyId id, int arg);  // sub_140308870 (vf54/vf55)
+    void Func8AD0(CharaBodyId id, const XG::Eva::EmVector* position);  // sub_140308ad0
 
-    unsigned char m_pad000[0xa50];
+    bool IsBodyValid(CharaBodyId id) const {
+        unsigned int index = id.raw & 0xffffff;
+        if (index == 0xffffff || index >= m_capacity28) {
+            return false;
+        }
+        const CharaWorldBody& body = m_bodies20[index];
+        return (body.m_flags44 & 3) && body.m_id70 == id.raw;
+    }
+
+    unsigned char m_pad000[0x20];
+    CharaWorldBody* m_bodies20;      // +0x20
+    unsigned int m_capacity28;       // +0x28
+    unsigned char m_pad02c[0xa24];
     XG::Monitor m_monitor;  // +0xa50
 };
 
@@ -449,6 +489,25 @@ struct CharaSub738 {
     void* m_p2;
     int m_unk18;
     int m_unk1c;
+};
+
+// Load request passed to CharaUnk30 slot 0 (QuestNpcModel builds it on the
+// stack). GUESS: names.
+struct CharaResourceParam {
+    CharaResourceParam(int chara, int costume)
+        : m_chara00(chara), m_costume04(costume), m_unk08(0), m_unk0c(0x80), m_unk28(0), m_unk2c(0), m_unk30(0), m_unk34(-1), m_unk38(0),
+          m_unk3c(-1) {}
+    int m_chara00;
+    int m_costume04;
+    int m_unk08;
+    int m_unk0c;
+    std::vector<int> m_list10;
+    int m_unk28;
+    int m_unk2c;
+    int m_unk30;
+    int m_unk34;
+    int m_unk38;
+    int m_unk3c;
 };
 
 struct CharaSub758 {
@@ -650,6 +709,67 @@ public:
     virtual void vf24(short index, void* resource);  // [24]
     virtual void vf118();  // [118]
     virtual ~Chara();
+    // Slots Chara overrides but that are not recovered yet; declared so that
+    // the class is concrete for its creators (QuestNpcModel::CreateChara).
+    void vf00() override;
+    void vf02(float dt) override;
+    void vf03(float dt) override;
+    void vf04(float dt, int arg) override;
+    void vf07() override;
+    void vf08() override;
+    void vf09(XG::Eva::EmDrawContext* ctx) override;
+    void vf10() override;
+    void vf11() override;
+    void vf12() override;
+    void vf13(XG::Eva::EmDrawContext* ctx) override;
+    void vf14() override;
+    void vf15() override;
+    void vf16() override;
+    void vf17() override;
+    void vf18() override;
+    void vf20() override;
+    void vf21(int kind, int id, float blend, int flag) override;
+    void vf23() override;
+    void vf26(int value) override;
+    void vf27() override;
+    void vf44() override;
+    void vf46() override;
+    void vf47() override;
+    void vf48() override;
+    void vf53() override;
+    void vf56() override;
+    void vf57() override;
+    void vf59(const XG::Eva::EmVector& pos) override;
+    void vf62(XG::Eva::EmMatrix& out) override;
+    void vf69(XG::Eva::EmQuat& out, int node) override;
+    void vf73(XG::Eva::EmMatrix& out, int node) override;
+    void vf78() override;
+    void vf91() override;
+    void vf92(float a, float b, int enable, IChara* target, int bone,                       XG::Eva::EmVector offset) override;
+    void vf93() override;
+    void vf108() override;
+    void vf109() override;
+    void vf123() override;
+    void vf124() override;
+    void vf130(int a, int b) override;
+    void vf131(int a, int b) override;
+    void vf132() override;
+    void vf133() override;
+    void vf134() override;
+    void vf135() override;
+    void vf141() override;
+    void vf143() override;
+    void vf144() override;
+    void vf146() override;
+    void vf148() override;
+    void vf149() override;
+    void vf150(int value) override;
+    void vf151() override;
+    void vf157() override;
+    void vf159() override;
+    void vf165() override;
+    XG::Eva::Skeleton* vf167() override;
+    void vf172() override;
 
 private:
     void FuncHavok8A40(void* arg);  // sub_140288a40

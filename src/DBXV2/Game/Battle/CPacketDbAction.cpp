@@ -133,13 +133,13 @@ int CPacketDbState::vf01() {
     if (data->m_ball08 >= 7) {
         return 0;
     }
-    if (!IsFinite(data->m_position0c[0])) {
+    if (!IsFinite(data->m_x0c)) {
         return 0;
     }
-    if (!IsFinite(data->m_position0c[1])) {
+    if (!IsFinite(data->m_y10)) {
         return 0;
     }
-    if (!IsFinite(data->m_position0c[2])) {
+    if (!IsFinite(data->m_z14)) {
         return 0;
     }
     return 1;

@@ -220,8 +220,8 @@ recovery_notes = "Layout and all listed methods are written. The sampled fields 
 behavior = "Keeps the world, view, projection and light matrices plus fog, hemisphere, shadow and screen parameters of an Eva draw, and uploads each group as vertex or pixel shader constants."
 elapsed_hours = 0.2
 iterations = 100
-deferred_reason = "Constructor, destructor, copy constructor and PopMatrix inline std::deque with different unwind state. ResetContext is 0x8f1 against 0x853 bytes and was not revisited. ApplyLightVectorParameter (96.79%) differs in the row-copy order after the world*view product and in an unaligned load of the camera row. ApplyFogParameter (91.86%) differs in scheduling. GetHemiSphereCoeffA/B/C differ in the destination register of the alpha multiply. SetScreenSize2D differs in alternating movaps/movdqa row copies."
-discoveries = ["#964: matrix products written through the shared operator* with MultiplyMatrix as an internal-linkage function give the original register use in the getters that multiply; this replaces the earlier link-time-codegen explanation.", "#964: with fp:fast, fog-like factors written as repeated 1.0f / range expressions match ApplyMrtDepth; ApplyFogParameter is closest with the reciprocal stored in the output slot and negated at the end.", "#964: ApplyLightColorParameter needs an unsigned loop counter. A signed one unrolls into a different induction variable.", "#964: ApplyInitialShaderParameter calls ApplyAmbOclEnable, ApplyMrtGlare and ApplyMrtDepth instead of inlining them, and refills one float[4] for each constant."]
+deferred_reason = "Constructor, destructor, copy constructor and PopMatrix inline std::deque with different unwind state. ResetContext is 0x8f1 against 0x853 bytes and was not revisited. ApplyLightVectorParameter (98.54% since #1132; was 96.79%) now calls the internal-linkage MatrixInverse, which fixed the row-copy order; it still differs in the movups load of the camera row (and the store order that follows). ApplyFogParameter (91.86%) differs in scheduling. GetHemiSphereCoeffA/B/C differ in the destination register of the alpha multiply. SetScreenSize2D differs in alternating movaps/movdqa row copies."
+discoveries = ["#1132: ApplyLightVectorParameter calls MatrixInverse from Eva/EmMatrixMath.h (internal copy of retail 0x180041aa0, recovered in #1126) instead of the external EmMatrixInverse; 96.79% to 98.54%, same size. Retail loads row 3 of the inverted world*view matrix with movups (as EyePos in EmShaderDriverChain does); with cl /c, _mm_loadu_ps, memcpy and struct copies of a row of a local matrix all become movaps, also for a float[16] local in an isolated probe, and passing the row pointer straight to setVsConst moves the load after the Allocate call. Measurements for #1132: about 0.1 h, 3 compile/compare iterations.", "#964: matrix products written through the shared operator* with MultiplyMatrix as an internal-linkage function give the original register use in the getters that multiply; this replaces the earlier link-time-codegen explanation.", "#964: with fp:fast, fog-like factors written as repeated 1.0f / range expressions match ApplyMrtDepth; ApplyFogParameter is closest with the reciprocal stored in the output slot and negated at the end.", "#964: ApplyLightColorParameter needs an unsigned loop counter. A signed one unrolls into a different induction variable.", "#964: ApplyInitialShaderParameter calls ApplyAmbOclEnable, ApplyMrtGlare and ApplyMrtDepth instead of inlining them, and refills one float[4] for each constant."]
 
 [[unit]]
 module = "xgcore"
@@ -416,7 +416,7 @@ recovery_notes = "Both class layouts, the EAN header, animation, node and track 
 behavior = "Allocate a pose with its node map and flags in one block, copy, interpolate, overwrite and add poses through node maps, read EAN animations by name or index, evaluate every track of a frame at its first, last or in-between keys from byte, half or float storage (translate, rotation as quaternion or Euler angles, scale), optionally mirrored onto the opposite node, and sample a node's translation at the current or last frame."
 elapsed_hours = 0.8
 iterations = 95
-discoveries = ["elapsed_hours and iterations cover #869 only; #859 recorded 0.7 h and 60 iterations.", "#869: the target emits the byte versions of getEanValue, lerpEanValue and slerpEanValue after the evaluators, interleaved with the findEanKey instantiations, and the half and float versions before the dispatchers. The byte versions are therefore the generic template and the others explicit specialisations; written so, the object emits all of them in target order and the wrapper layer that blocked inlining goes away.", "#869: absolute value is a mask applied to a float local in memory, not fabsf.", "#869: slerpEanValue compares the two keys first and copies when equal; the half version compares the stored half floats.", "#183 recorded 0.169 h and 5 iterations for the accessor attempt, which added no match.", "#183: SetId has equal-length code with register-allocation differences; widening the retained index reproduces the initial copy but introduces other differences.", "A dispatch table held in a struct member array gets no stack cookie and allows a tail call; a plain local array does not.", "Binding references to the pose and bind-pose elements before testing the channel flags reproduces the address calculations of the Lerp and Overwrite kernels; indexing inside the conditional does not.", "The constructor loop tests node_num + 1 while the sizes use a separate count, which keeps two copies of the value.", "The blend overloads match with their bodies written directly in the MergeSpec overload; the earlier forced-inline Lerp helper was unnecessary.", "A 64-bit lookup index brings the two position queries to 85% and 81% but breaks four exact or equal-length lookups elsewhere, so it was not retained."]
+discoveries = ["#1136: Animation now includes Eva/EmQuatMath.h and calls internal-linkage copies of QuatMultiply, QuatFromEuler and QuatSlerp (the slerp body recovered in #1126 and added to that header); the external declarations of those three are gone (#983). No exact function changed; animationAdd went from 0x29d to 0x28f bytes (target 0x28c, 17.82% to 19.65%). Its remaining difference starts in the frame: retail reserves 0x78 bytes and keeps the two node-map pointers in other slots and registers; a by-value rotation source made it 0x29b and was restored. QuatToEuler stays external because EmObject declares the same signature while including EmQuatMath.h. Measurements for #1136: about 0.15 h, 3 compile/compare iterations.", "elapsed_hours and iterations cover #869 only; #859 recorded 0.7 h and 60 iterations.", "#869: the target emits the byte versions of getEanValue, lerpEanValue and slerpEanValue after the evaluators, interleaved with the findEanKey instantiations, and the half and float versions before the dispatchers. The byte versions are therefore the generic template and the others explicit specialisations; written so, the object emits all of them in target order and the wrapper layer that blocked inlining goes away.", "#869: absolute value is a mask applied to a float local in memory, not fabsf.", "#869: slerpEanValue compares the two keys first and copies when equal; the half version compares the stored half floats.", "#183 recorded 0.169 h and 5 iterations for the accessor attempt, which added no match.", "#183: SetId has equal-length code with register-allocation differences; widening the retained index reproduces the initial copy but introduces other differences.", "A dispatch table held in a struct member array gets no stack cookie and allows a tail call; a plain local array does not.", "Binding references to the pose and bind-pose elements before testing the channel flags reproduces the address calculations of the Lerp and Overwrite kernels; indexing inside the conditional does not.", "The constructor loop tests node_num + 1 while the sizes use a separate count, which keeps two copies of the value.", "The blend overloads match with their bodies written directly in the MergeSpec overload; the earlier forced-inline Lerp helper was unnecessary.", "A 64-bit lookup index brings the two position queries to 85% and 81% but breaks four exact or equal-length lookups elsewhere, so it was not retained."]
 
 [[unit]]
 module = "xgcore"
@@ -659,6 +659,24 @@ iterations = 5
 blockers = []
 deferred_reason = "Send vf04 source469/native440 retains GS cookie/check, stack70 versus60 and GSHandlerCheck_EH versus CxxFrameHandler3. Need original payload position/extra representation or copy-construction lifetime evidence, potentially a separate CPacketDbAction declaration-contract claim preserving all its callers. Do not invent copy constructors, exception/visibility overrides, scalar-array adapters or compiler flag changes to suppress the cookie. Native/source promotion and producer instructions match, but source/native unused empty unwind-state counts differ by one in opposite directions; no byte-exact EH assertion."
 discoveries = ["#1102 calibration only: five compiler passes (manual symbol compile, Ninja integration, supported value/header/vector correction, failed default-construction-then-assignment diagnostic, restoration), three meaningful source variants. elapsed_hours is claim-to-verification wall time, not active labor. Native artifacts remain local ignored build. No old calibration overwritten.", "#1102 initial ctor367/wrapper138/reset283/type getters12 exact. Reused existing CPacketDbAction payload types rather than duplicated layouts. Native scalar extra argument/load establishes int18; replacing the guessed four-byte opaque field preserves layout. Explicit header field construction recovers original WORD type initialization; shared EmVector scalar field initialization removes receiver-only GS cookie and yields exact317-byte receiver. Packet promotion292 and producer281 also exact. Source-only send cookie persists with the remaining float-array payload model. Default-construction-then-assignment produces484 rather than469 bytes and retains cookie; restored. No unsupported copy/lifetime contract retained.", "#1102 sanitizer host fixture:5920 paired original/canonical-MSVC lifecycle/queue/promotion/receive/send cases plus getter checks. Executes only nine owned bodies and auxiliary9-byte adjustment; standard-vector allocation/destruction and game/packet/Monitor/services mocked. Covers singleton initial states, vector reset release, deletion flags, connection/player bounds, action/kind truncation, capacity/growth paths, sequence/null guards, every action kind, unsigned player16 limits, missing world/service, captured payload/world mutations, session/global reloads, queue append callbacks and request-before-notice clearing. Host harness/mocks ASan/UBSan; mapped code uninstrumented. Cookie-check mock verifies seed at normal return only. No actual Windows EH/allocator/provider/STL/concurrency execution or full lifetime proof.", "#1102 all6852 old exact body/relocation identities preserved, all runtime items in five affected callers unchanged: MainSystem11/70, Hud16/81, packet21/101, NoticeSE16/81, ShotAttrAttack32/141.567 other old compiler objects identical. Physical native call/data/import targets and all ordered virtual calls audited, including SDK-supported standard-vector folded aliases. RTTI graph/secondary adjustor/scalar-vector weak fallback reviewed. Six listed functions and three auxiliary lifetime helpers have exact unwind metadata; promotion/producer differ only in unused empty states and send has GS-specific frame/handler/IP differences. Ordered cleanup action chains at every potential C++ throwing call agree; exception execution remains outside fixture coverage."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/NeDbState"
+band = 3
+reason = "#1140 untouched prospective exploration chosen by the coordinator as the smallest of NeAIParentChange, NeDbState and NeSystemExclusion; its packet CPacketDbState was already exact (#1060) and the sibling NeDbAction landed (#1102). Nine listed functions, largest vf06 0x2ea. Time-boxed claim: 4/9 exact, partial landing."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x14020fe00", "0x140210020", "0x140210090", "0x140210110", "0x140210120", "0x140210160", "0x140210450", "0x140210590", "0x140210c00"]
+scope_notes = "#1140 vtable dat_140f8de60 (secondary dat_140f8ded8): slot0 ??_G, 1 vf01, 4 vf04, 6 vf06, 8 GetPacketType 0x140210110 (inside the old sub_140210090 span, now split), 5/7/9/10/11 folded zero-return. Layout: INetworkEvent 0, Singleton 0x40, unknown 0x48, seven 0x30-byte pending notifications at 0x50 (active 0, position 0x10, notify word 0x20, sequence 0x24 kept on reset), 0x288-byte shared block at 0x1a0 (seven DbStateData states, fourteen 0x20-byte acknowledgement rows, int 0x284), phase int 0x428. 0x140210090 is the row reset (also inlined by vf04/Clear) and clears the values of the global std::map<int,int> at dat_141581cf0. 0x140210120 and 0x140210450 are non-virtual members reading/writing the phase. Not claimed: 0x1402108d0 (called by vf04), 0x140210610/0x140210830/0x140210ef0 (use the global map with other objects; owner unknown)."
+class_recovery = "partial"
+recovery_notes = "Event state machine recovered: owner queues per-ball state packets (type 0x3b, target 3), peers mark states accepted and acknowledge, the host settles a ball when every active non-local session acknowledged, phase moves 0 -> 1 -> 2. Unrecovered: 0x1402108d0, the pending producer, the dragon-ball service objects (sub_1401f3c60, sub_140337380, sub_14032e880), the quest handler at +0x920 and the global map owner."
+behavior = "vf06 (receive): requires a connected session and ball < 7; state 1 copies the payload into the shared state (marks it 2), sets phase 1, resets the sender's row, keeps the packet sequence, moves the ball's effects to the received position with the frame delta and, when notify is 1, forwards the position to the quest handler; state 2 records the sender's acknowledgement and, on the host, marks the state 3 when all active remote sessions acknowledged; state 3 records and marks 3. vf04 (job): on the host sends each active pending notification as a state-1 packet and resets it, calls 0x1402108d0, then in phase 1 sets phase 2 once every ball state is 0 or 3. Clear(all) resets the phase and either the whole shared block or every acknowledgement; IsSettled returns 1 when disconnected or idle, else phase == 2."
+elapsed_hours = 0.4
+iterations = 16
+blockers = []
+deferred_reason = "Ctor, vf01 and vf04 (64.7%) fully unroll the seven-element pending/state loops that retail keeps rolled; moving them into small inline helpers or a wrapper struct, pointer loops and a value-initialized temporary did not roll them. Clear and vf01 memset the shared block with 0x284 bytes where retail clears 0x288 and then stores +0x424 (the trailing store trims our memset); separate member, literal size and array-destination variants all trim. vf06 (31%) hoists ball*6 and keeps the packet in rdi; an int ball with a hoisted pending reference reproduces the hoist but worsens registers (not retained). Next: look for the retail form that keeps the memset untrimmed (perhaps a non-inline clear helper of the shared block in another TU) and the loop shape shared by ctor/vf01/vf04."
+discoveries = ["#1140: DbStateData with a float[3] position gives NeDbState::vf04's local payload a /GS cookie that retail lacks; three float fields remove it (vf04 4% -> 64.7%) and keep CPacketDbAction 16/16. The same change on DbActionReqData/DbActionNtcData is the likely fix for NeDbAction's documented send cookie (#1102); not attempted here.", "#1140: the payload constructor that matches the retail element construction stores head byte +3, memsets, then writes type 0x3b and session -1 (matching_idioms 'head stores before the clearing memset').", "#1140: ending the map loop at a cached end() iterator matches the retail row reset exactly."]
 
 [[unit]]
 module = "DBXV2"
@@ -2468,7 +2486,7 @@ discoveries = [
   "#978: QuatToMatrix depends on the order of the nine products and the nine stores; found by a search over statement and operand order of the same arithmetic. Doubling as q * 2.0f or q + q is not distinguishable after /fp:fast.",
   "#978: MatrixToQuat 0x18003bf70 and MatrixRotationAxis 0x18003c140 have no class or other owner and are called from several Eva units, so they were added here.",
   "#1126: added sub_180041890 and sub_180041aa0, both exact. Bodies decoded by symbolic execution of the retail scalar code and checked numerically against numpy's inverse: every element agrees except [0][0], whose third cofactor term uses [2][1] * [2][2] instead of [3][1] * [2][2] (kept). The inverse must compute its sixteen elements from [3][3] down to [0][0]; the forward order gives the same products in the opposite schedule (2043 vs 2059 bytes). It calls the determinant with internal linkage (rdx and r8 live across the call), so Eva/EmMatrixMath.h has static copies of both for callers and TransformMath defines the external ones on the same forceinline bodies. Measurements for #1126: about 0.3 h from claim to verification, 3 compile/compare iterations (first attempt, reversed order, comment change).",
-  "#1126 next: EmShaderContext and EmObject still declare EmMatrixInverse as an external function; switching them to the static MatrixInverse in Eva/EmMatrixMath.h needs claims on those units. #1129 switched EmShaderDriverChain (WIT), which then matched.",
+  "#1126 next: EmObject still declares EmMatrixInverse as an external function; switching it to the static MatrixInverse in Eva/EmMatrixMath.h needs a claim on that unit. #1129 switched EmShaderDriverChain (WIT, then exact) and #1132 EmShaderContext (ApplyLightVectorParameter 96.79% to 98.54%).",
   "#1126: QuatSlerp matched once the sign flip of a negative cosine went through an integer xor on a float copy (negateFloat, like absFloat in Eva/Animation) and the threshold was 1 - FLT_EPSILON. It takes EmVector pointers: its copies are movdqa stores. Its calls are acosf and sinf, QuatToEuler's atan2f; the two import thunks were renamed from their IAT entries. QuatToEuler needed m00/m01/m02 before the first atan2f call and the other elements after it, and cz/sz as two divisions by the length. Animation and EmObject still declare both as external; static copies for them (as in Eva/EmQuatMath.h) are left to claims on those units. Measurements: about 0.35 h and roughly 25 compile/compare iterations for these two functions.",
 ]
 
@@ -3983,6 +4001,102 @@ discoveries = ["Loops over the five slots match only as signed int i < sizeof(a)
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/QuestDBCollectObject"
+band = 3
+reason = "Claim #1150: Six functions up to 0x1ca bytes: a QuestObject subclass whose constructor expands Create, and a hand-in loop over the seven dragon balls with a home-space item array (#1150). 6/6 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI vtable 0x141109098 (QuestDBCollectObject : QuestObject): ctor 0x1407b3690 (expands Create), ??_G 0x1407b37a0, the shared Release thunk 0x1407b37f0, Create 0x1407b3800, OnPickUp 0x1407b38e0, Update 0x1407b3b00. 0x1407b3ab0 belongs to QuestDBObject (Collect)."
+scope_functions = ["0x1407b3690", "0x1407b37a0", "0x1407b37f0", "0x1407b3800", "0x1407b38e0", "0x1407b3b00"]
+class_recovery = "reviewed"
+recovery_notes = "6/6 exact. No own fields; virtual interface reviewed against the vtable. The dragon ball manager, quest item tables and network action are borrowed views."
+behavior = "Dragon ball hand-in point (locator QUEST_DB_COLLECT, default -33, 1.35, 60): when a player touches it, up to two dragon balls that player carries grant their quest items and queue a dragon ball network action; the player then plays a reaction and the HUD is notified."
+elapsed_hours = 0.5
+iterations = 9
+discoveries = ["The constructor and Create match only with the position local in its own scope (retail tail-calls the locator registration)."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Quest/QuestDBObject"
+band = 2
+reason = "Claim #1149: Nine small QuestObject overrides and helpers (largest 0x75 bytes) around one borrowed manager; the destructor uses the folded std::string destructor (#1149). 9/9 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI vtable 0x141109198 (QuestDBObject : QuestObject): Collect 0x1407b3ab0 (called on kind-2 objects from 0x1408071c6, so a QuestDBObject member; its body is the inline GrantDragonBallItem also expanded in QuestDBCollectObject::OnPickUp), ctor 0x1407b3b20, ??_G 0x1407b3ba0, Setup, Draw, Create, slot 8, Remove, Update. Slot 2 is the shared Release thunk 0x1407b37f0 (QuestDBCollectObject's unit). 0x1407b3db0 is a separate vector constructor."
+scope_functions = ["0x1407b3ab0", "0x1407b3b20", "0x1407b3ba0", "0x1407b3c00", "0x1407b3c70", "0x1407b3cb0", "0x1407b3d00", "0x1407b3d20", "0x1407b3d60"]
+class_recovery = "partial"
+recovery_notes = "9/9 exact. The dragon ball manager is a borrowed view; m_unka0 and m_nameb0 are written by other units."
+behavior = "Dragon ball field object: places ball m_index90 through the battle system's dragon ball manager (+0x4a70), follows the position the manager keeps for it, and removes it again."
+elapsed_hours = 0.4
+iterations = 5
+discoveries = []
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Quest/QuestHudObject"
+band = 3
+reason = "Claim #1147: Ten functions up to 0x3a2 bytes: an OggyBase HUD subclass with inline virtual/dtor expansion, a 0x80-byte vfx request and the marker distance logic (#1147). 10/10 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI vtable 0x141109bb8 (QuestHudObject : Menu::OggyBase), ctor 0x1407bf710, ??_G 0x1407bf7f0, overrides vf03/vf04/vf09 and the four helpers before QuestObject's next class; QuestVfxOwner ??_G 0x1407bf8a0 is emitted here through the inline ctor. Its slots 8/13 (0x1407c44f0, 0x1407c4540) stay external."
+scope_functions = ["0x1407bf710", "0x1407bf7f0", "0x1407bf8a0", "0x1407bf8f0", "0x1407bf960", "0x1407bf9f0", "0x1407bfb50", "0x1407bfbc0", "0x1407bfc00", "0x1407bfc40"]
+class_recovery = "partial"
+recovery_notes = "10/10 exact. Layout +0x1d8..+0x200 typed from the accessors; the label object, battle system and player are borrowed views. QuestVfxOwner overrides (slots 8, 13) and the m_unknown1d8 field remain unrecovered."
+behavior = "Action-marker HUD of a quest object: plays effect 0x1ae over the owner while it has flag 0x40000000, and shows the BHD_ACT_00_00x label (radius 2.25 or 6.0) when the local player is within range and the owner has flag 0x80000000; hides both when the owner is disabled, kind 2, state 1 or the player is in states 11/12."
+elapsed_hours = 0.6
+iterations = 12
+discoveries = ["Retail reads the by-value offset with movups (matched with _mm_loadu_ps) and stores the request's zero vector at +0x70 with movdqa (matched with an integer-typed zero)."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Quest/QuestNpcModel"
+band = 4
+reason = "Claim #1151: Havok-inlined body creation, inlined motion/rotation helpers and a GS-protected chara setup (#1151) 23/27 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "27 functions 0x1407c00d0-0x1407c1460 from the QuestNpcModel ctor/dtor block, vtable 0x14110a0f8, owner-object calls and symbol sizes"
+scope_functions = ["0x1407c00d0", "0x1407c0160", "0x1407c01a0", "0x1407c0250", "0x1407c0260", "0x1407c02b0", "0x1407c0300", "0x1407c0370", "0x1407c0390", "0x1407c03e0", "0x1407c0410", "0x1407c0440", "0x1407c0480", "0x1407c04a0", "0x1407c04c0", "0x1407c08b0", "0x1407c08e0", "0x1407c0940", "0x1407c0a10", "0x1407c0a80", "0x1407c0af0", "0x1407c0b60", "0x1407c0ce0", "0x1407c0f00", "0x1407c1130", "0x1407c1200", "0x1407c1460"]
+class_recovery = "partial"
+recovery_notes = "23/27 exact (3258 of 5910 bytes). Update (60%) differs in the inlined TransformCoord scheduling, UpdateLookAt (97%) in one register pair, CreateChara (4%) in its /GS frame, and CreateBody(pos) (0x25a, Havok hknpBodyCinfo inline) is not written."
+behavior = "Quest NPC model: loads the chara/costume resource, creates the Chara and its Havok capsule body, plays idle/talk/reply motions, turns toward and looks at the nearest player, and draws it with edge parameters."
+elapsed_hours = 3.0
+iterations = 60
+discoveries = ["Load's request releases its std::vector<int> list through the shared out-of-line _Tidy (ICF sub_1400577f0)", "IChara::vf92 (look at) takes its offset EmVector by value: the caller builds a stack temporary from EmMathConst::vW", "ApplyRotation is inlined into CreateChara only with __forceinline; the inline helper is otherwise kept out of line", "CreateChara has a /GS cookie in retail; no plain EmVector or EmMatrix local produces it, so the GS buffer type in the position update is still unknown", "CreateBody(const EmVector&) builds an hknpBodyCinfo with an hknpCapsuleShape inline and is left unwritten"]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Quest/QuestObject"
+band = 3
+reason = "Claim #1145: 23 functions, largest 0x14c; std::list job removal, job registration templates and render-pass callbacks (#1145). 23/23 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "QuestObject (RTTI vtable dat_14110a538, Job::Helper at +8, QlocQuestObjectLayoutFixer at +0): RegisterJob instantiation, ctor, dtor and both deleting dtors, Create/Release, flag/state virtuals, five job registrations, five job callbacks, two subscene procedures. The symbol map's merged extents at 0x1407c3f90/0x1407c41c0/0x1407c42b0 were split."
+scope_functions = ["0x1407c39e0", "0x1407c3ac0", "0x1407c3b40", "0x1407c3c60", "0x1407c3ca0", "0x1407c3df0", "0x1407c3ef0", "0x1407c3f00", "0x1407c3f90", "0x1407c3fb0", "0x1407c3fd0", "0x1407c3fe0", "0x1407c4040", "0x1407c40a0", "0x1407c4100", "0x1407c4160", "0x1407c41c0", "0x1407c42b0", "0x1407c4300", "0x1407c4320", "0x1407c43b0", "0x1407c4440", "0x1407c44d0"]
+class_recovery = "reviewed"
+recovery_notes = "23/23 exact. Layout reviewed: fixer vtable +0, Job::Helper +8, six job slots +0x20, flags +0x50, child +0x58, position +0x60, axis +0x70, +0x80, state +0x84; 16 virtual slots with the null and shared bodies typed. The QuestHudObject child (an OggyBase) stays opaque except the fields QuestObject touches."
+behavior = "The base of quest field objects: Create sets the default position and axis and makes its 0x200-byte QuestHudObject child; Release deletes it and detaches all six jobs. Register*Job submits draw (subscene 0x1c, user 3, gated on flags 0x10000000|0x20000000), update (frame delta, gated on 0x10000000) and render-pass subscene 1/0x15/7 jobs that call the Draw* virtuals unless the battle system hides objects (+0x6f28)."
+elapsed_hours = 0.7
+iterations = 4
+discoveries = ["23/23 exact. The dtor body and Release share one inline Release definition (as QuestBattleTalk::vf04)."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Quest/QuestPickUpObject"
+band = 3
+reason = "Claim #1148: Six functions up to 0x264 bytes: QuestObject subclass with a std::string member, a GS-protected frustum test against EmCamera and several borrowed battle/quest services (#1148). 5/6 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI vtable 0x14110a2e0 (QuestPickUpObject : QuestObject): ctor 0x1407c2f60, ??_G 0x1407c2fd0, Create, slots 14/15 and Update. Slot 2 (Release thunk) and slot 5 (Draw) are folded into 0x1407b37f0/0x1407b3c70 and stay with their owners."
+scope_functions = ["0x1407c2f60", "0x1407c2fd0", "0x1407c3030", "0x1407c30e0", "0x1407c31f0", "0x1407c3250"]
+class_recovery = "partial"
+recovery_notes = "5/6 exact; Update differs only in constant-load scheduling. Item, field, camera and quest-script services are borrowed views; m_name98, m_unkb8 and m_unkbc are written by other units."
+behavior = "Collectable quest object: enables its HUD marker while the local player is within the field's pick-up radius and the object passes the camera frustum test; picking it up plays motion 0x72ae, grants quest item record m_item90 and notifies the quest script."
+elapsed_hours = 0.5
+iterations = 12
+discoveries = ["Update matches in size and relocations; only the scheduling of the two bounding constants (1.0, 2.0) differs."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/QuestPlayerInfomation"
 band = 3
 reason = "Claim #1113: Quest player info: constructor, deleting destructor, Store (parks the player's character entry under id + 100 and snapshots the setup) and Restore. 2/4 exact with MSVC v141."
@@ -5054,6 +5168,24 @@ behavior = "The host forwards a client's check request (0x35/0x36) for a quest m
 elapsed_hours = 0.5
 iterations = 12
 discoveries = ["OnReplyRequest (86%) differs only in register choice for this/the parent info and the scheduling of the result constant: equivalent source.", "QueueReply (40%): retail calls Unlock separately on each of its three exits (disabled, already queued, pushed) and keeps the vector end in a register; v141 merges our exits into one Unlock for every lock/return arrangement tried (RAII in place, inline helper, find_if). Equivalent source.", "The check-notice payload is built by an inline maker so its arguments load before the zeroing, while keeping the /GS cookie (a user constructor drops it)."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/NeAvater"
+band = 3
+reason = "#1133: untouched event side of CPacketAvater (#1045). Largest function 0x2ed (vf04 send loop over a vector queue) -> band 3."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x140203e80", "0x140203f80", "0x140204000", "0x140204070", "0x1402040f0", "0x1402041d0", "0x1402041e0", "0x1402043f0", "0x140204490"]
+scope_notes = "#1133: vtable 0x140f8bce0: slot0 ??_G 0x140204070, slot1 vf01 0x1402043f0, slot4 vf04 0x140204490, slot6 vf06 0x1402041e0, slot8 GetPacketType 0x1402041d0 (0x17); singleton dat_141581968, secondary vtable 0x140f8bd58. 0x140203f80 is the out-of-line ~vector<Entry> (0xb0 stride) called by ??_G; 0x140204000 is ~LobbyCharaEntry (string at +0xb0) and 0x1402040f0 is LobbyCharaEntry::Clear, both only used by vf06 here. Packet decode 0x1402048a0 is called but stays outside the unit."
+class_recovery = "partial"
+recovery_notes = "8/9 exact. NeAvater has the NeAreaLock queue shape (vector<Entry{target, 0xac payload}> at +0x48). LobbyCharaEntry (0xe0) is now a shared header; its field meanings are unknown and Game/Lobby/CMain.cpp still carries a prefix-only local copy."
+behavior = "Queues avatar packets (type 0x17) and on update sends each as a broadcast (target -1, Send(...,3,1)) or to one session (SendTo), then clears the queue. On receive it decodes the payload into a cleared LobbyCharaEntry, registers the entry id in the lobby character table (dat_141568240), copies the entry into a new table slot and applies it (0x14027a660)."
+elapsed_hours = 0.2
+iterations = 12
+blockers = []
+deferred_reason = "LobbyCharaEntry::Clear 0x1402040f0 is same size (0xe0) at 92%: target stores +0x74 as a dword and pairs +0x78..+0x8c into three aligned qwords; every tried statement order, a short pair at +0x74, one merged 0x8c-byte block and an int[5] at +0x78 pair them differently (the last two also break the vf06 copy). Needs the real field types around +0x74..+0x8c (e.g. from another Clear/copy user of the table)."
+discoveries = ["#1133: the +0x0c (5 ints) and +0xd0 (16 bytes) zeroing in Clear are memsets (separate xor eax zero register); a loop or member stores use the shared edx zero.", "#1133: vf06's single shared 'return 0' tail needs nested ifs rather than early returns.", "#1133: default copy assignment copies nested trivially copyable members as movaps/movups blocks but scalar and array members one element at a time."]
 
 [[unit]]
 module = "DBXV2"
@@ -8778,6 +8910,60 @@ iterations = 1
 blockers = []
 deferred_reason = "Own vf07/vf09/vf11 matched by #510. Constructor0x1404eac20(531) retains guessed/manual identity because shared SingleBase/Single<T> construction/state split and original callable contract are not recovered. Full inherited RTTI and opaque member APIs need separate evidence/owner review."
 discoveries = ["Claim #510: all three child-forwarding overrides matched on the first compile once the children were typed as Common::OggyBase*.", "#452 exploration prospective queue_rank1187/band3/effort13.59/low chosen for user untouched preference. Earlier candidate TtlBtlHudResult already triaged #409 and still blocked; ready leaders previously attempted. Live claim/PR/race/closure checks passed. No repeated matching experiment or source compile.", "Read-only constructor531 and template wrapper70 support separate procedure base. RTTI primary/secondary COL offsets0/0x1f0 and base descriptors explicitly confirm the boundary, while destructor436 writes secondary table and calls SingleBase destructor with this+0x1f0 before tail BaseSe cleanup. Current BaseSe opaque storage0x230 is incompatible with this true multiple inheritance. No guessed alignment from a gap.", "No source/header/manifests changed and no new matches claimed. All prior matches untouched. This new boundary evidence justifies one separately claimed shared-prefix correction rather than another blind attempt on blocked menu classes. Wall time records triage, not active labor.", "Historical #452 calibration preserved: elapsed_hours=0.024, iterations=0 for read-only triage only. Current fields cover #458 claim-to-EH-verification wall time and one owner compile/compare, not cumulative history or active labor. Subsequent symbol-only extraction and authored diagnostic compilation are not additional owner matching attempts.", "#458 exploration prospective queue_rank1187/band3/effort13.59/low selected for untouched-source preference after #457. Ready CThreadBase2.03/MiniGamePanel6.65/EmLockFreeSync2.18 previously attempted without new evidence; #453 resolves concrete multiple-inheritance prefix prerequisite. Live claim/PR/race/member checks passed. Secondary12-byte adjustor added to claim and race checked before decoding.", "First owner compilation matches all4 normal functions578 bytes. Every call/data target binds the actual physical target, including stateA/stateB/folded inherited no-op at14001f580 (RET0) and weak primary vector-deleting alias fallback to scalar deleting body. Three framed lifetime EH maps/transitions/termination-import actions match; secondary adjustor has no pdata entry. No flags, exception/visibility/register constraints or replacement SDK implementations introduced.", "Search data destructor at1404c5250 and two sequence destructors at14003e8b0 remain external actual game-side cleanup boundaries; nominal sequence element types unknown. State views call folded external no-op. Generated15-byte Single<T> helper has no independently established new physical function and is excluded from counts, as are all external member providers.", "Canonical-v141 authored diagnostic confirms required field offsets238/260/270/370/390/3b0/3bc, source prefix3c8, null-preserving base conversions plus/minus1f0 and virtual slot0 flag1 deletion through both interfaces. No Windows EH, UI, services or allocator runtime execution is claimed.", "All3196 prior exact functions and264 old source runtime code/data/unwind/full relocation inventories preserved. RTTI review explicitly distinguishes matching method tables/COL offsets from incomplete inherited graph: original8 versus source6 descriptors, with missing actual Helper/LayoutFixer bases in existing opaque common parent. Do not invent empty tags or claim whole-class recovery from function matches.", "Own pending ready71/update166/draw150 total387 bytes have no chained fragments; named external identities expose extension inventory. Band3 conservatively retained pending new scope review; current lifetime scope review does not cover them. Constructor531 remains separate manual unknown-contract work.", "Final full Ninja, all46 tooling tests, exact prior-inventory verification, EH checks and progress regeneration pass. Live ranking exposes3 pending extension functions387 bytes with7-function claim union; review is correctly invalidated for expanded scope. README reports3200 exact functions across modules. Local images/objects/analysis remain under ignored build/.", "#465 declaration-only correction adds original procedure slot1: pure in SingleBase, external override in Single<T>. Root original table140f9f600 has purecall after deleting entry; DArtBookMenu/PartnerCustomizeStatus template and secondary tables bind slot1 to actual shared4dca80, MenuTitleDLCList/template to actual2fa670. Exactly7 old tables gain one entry, all old first entries/COL pointers preserved and no other runtime data/code/EH/relocation changes across270 objects. No existing function body changed. Prior one-entry table checks covered only lifetime slot0; full constructor/state/API still unrecovered. Historical measurements above are unchanged.", "Claim #606 (about 0.2 h, 1 compile/compare iteration, stacked on #596): 0x1404eac20 is DArtBookMenu::DArtBookMenu(); exact on the first build by reusing the Single<T> contract from #596."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Menu/DArtIllustSearch"
+band = 3
+reason = "#1135: std::map<int, std::vector<int>> lookups and std::bitset<256> range-checked bit operations in every slot; largest function IsRecordVisible 0x22f bytes."
+scope_reviewed = false
+layout_known = false
+scope_functions = ["0x1404c6090", "0x1404c60c0", "0x1404c60d0", "0x1404c6120", "0x1404c6290", "0x1404c63b0", "0x1404c6450", "0x1404c6490", "0x1404c64f0", "0x1404c6540", "0x1404c6550", "0x1404c6670", "0x1404c66b0", "0x1404c6750", "0x1404c6800", "0x1404c6810", "0x1404c6a40", "0x1404c6af0", "0x1404c6ba0", "0x1404c6bb0"]
+scope_notes = "#1135: vtable dat_1410a7598 has 16 slots (??_G, vf01..vf15), all in 0x1404c6090-0x1404c6bc2. vf07/vf08/vf09 (0x1404c6540/64f0/6490) had no symbols and vf01's symbol (0x22) also covered a second function, SetValues84 at 0x1404c6bb0; symbols added/split. 0x1404c6810 is non-virtual (not in the vtable). Base DArtSearchSystem: ctor 0x1404db060, dtor 0x1404db080 (both external). m_data (+8) points to a search-state object with std::map<int, std::vector<int>> at +0x50, std::bitset<256> at +0x60 and ints at +0x80/+0x84/+0x88; its owner, extent and the first 0x50 bytes are unknown (DArtSearchData is a layout view)."
+class_recovery = "partial"
+recovery_notes = "9/20 exact: ctor, dtor, vf01, vf02, vf06, vf07, vf12, vf15, SetValues84. The rest are partials: the map-find slots (vf03/04/05/08/09/10/11/13/14) differ only by register allocation in the inlined find (result kept in rcx in retail, rax here) and what follows; ??_G retail inlines the destructor while the out-of-line ??1 also exists in this range (matching both would need the dtor inline plus an out-of-line copy; kept ??1 exact). IsRecordVisible (0x1404c6810) builds a bitset<256> from eight record words; the loop and stack layout differ. Relocations: bitset _Xran targets the ICF-folded ?_Xran@?$bitset@$0DM@ alias of bitset<256>::_Xran; base ctor/dtor targets renamed to DArtSearchSystem."
+behavior = "Art book illustration search filter: groups map a filter id to a list of flag ids; slots query (any/all-mixed/test by index), count, toggle, set or clear flags per group or id, and reset or fill all groups. IsRecordVisible checks a record against the category filter (5 = unlocked in save data via sub_140839650), then against the selected flag mask (any or all)."
+elapsed_hours = 0.27
+iterations = 22
+blockers = []
+deferred_reason = "Register-allocation-only differences in the inlined std::map::find for nine slots after the loop shapes (range-for, cached end) were fixed; IsRecordVisible's bitset-building loop shape and ??_G inline-vs-out-of-line dtor remain."
+discoveries = ["#1142 made DArtSearchSystem::m_data a void* read through an inline Data() accessor (movie search uses a different data layout); all #1135 results unchanged.", "Claim #1135: range-for over the map and vectors was required for vf15 (exact) and fixed size of vf11/vf04; an explicit iterator loop reloads end() every iteration.", "Trying const_iterator, lower_bound+compare, a pointer-returning helper and size_t return for vf08 did not reproduce retail's find register choice; the pointer helper did reproduce the find part, so the difference lies in how the result is consumed."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Menu/DArtMovieSearch"
+band = 3
+reason = "#1142: same std::map/std::bitset<256> slot bodies as DArtIllustSearch (#1135) plus a std::vector of 0x30-byte movie records and unlock checks; largest function IsUnlocked 0x125 bytes."
+scope_reviewed = false
+layout_known = false
+scope_functions = ["0x1404d2be0", "0x1404d2c10", "0x1404d2c20", "0x1404d2c70", "0x1404d2df0", "0x1404d2f10", "0x1404d2fb0", "0x1404d3000", "0x1404d3060", "0x1404d30c0", "0x1404d30d0", "0x1404d31a0", "0x1404d31c0", "0x1404d31f0", "0x1404d3240", "0x1404d3270", "0x1404d32b0", "0x1404d32f0", "0x1404d33a0", "0x1404d3450", "0x1404d3460", "0x1404d34b0", "0x1404d3580", "0x1404d36b0", "0x1404d3750", "0x1404d3810", "0x1404d38c0", "0x1404d38d0"]
+scope_notes = "#1142: vtable dat_1410a8b70 has 16 slots (??_G, vf01..vf15) in 0x1404d2be0-0x1404d38e2; vf01/vf02/vf07/vf08/vf09 and SetValuesF4 (0x1404d38c0/3450/30c0/3060/3000/38d0) had no symbols and were added. Ten non-virtual helpers sit between the slots (0x1404d31a0..0x1404d3270, 0x1404d3460..0x1404d36b0). Same DArtSearchSystem base as DArtIllustSearch; m_data points to a movie search-state object with std::vector<DArtMovieRecord> at +0x90, std::map<int, std::vector<int>> at +0xa8, std::bitset<256> at +0xb8 and ints at +0xf0/+0xf4/+0xf8 (DArtMovieSearchData layout view; leading bytes and extent unknown)."
+class_recovery = "partial"
+recovery_notes = "18/28 exact: ctor, dtor, vf01, vf02, vf04, vf06, vf07, vf12, vf15, GetValue08, GetMovieCount, GetMovieId, GetValue10, GetPair28, IsSelected, IsRecordVisible, IsRecordAvailable, SetValuesF4. Partials: vf03/05/08/09/10/11/13/14 have the same inlined std::map::find register-allocation difference as DArtIllustSearch (#1135); ??_G inlines the dtor while ??1 is also emitted (kept ??1 exact); IsUnlocked (0x1404d3580) differs in callee-saved register choice and where the per-branch result test is placed. Relocations: 13 verified by reloc_targets; Function73/sub_1404c5510/sub_1404c5590/sub_140834740/sub_1408396b0/shared_vfunc_1402A44E0/shared_vfunc_14004B9B0 and dat_141568310 are bound by local declarations with the same targets."
+behavior = "Art book movie search filter: same group/flag slots as the illustration search over a separate search-state object. vf03 tests the group id's own flag once per group entry, vf04 returns -1 when the group is missing or any of its movies is unlocked and 2 otherwise. IsUnlocked checks a movie's unlock condition (category/index via sub_1404c5590 with special category 11 cases 10000..10002), a save-data flag and a requirement (Function73); IsRecordAvailable/IsRecordVisible add the save-data unlock table for category 1 and the selected-group filter."
+elapsed_hours = 0.1
+iterations = 7
+blockers = []
+deferred_reason = "Shares the unresolved std::map::find register-allocation difference with DArtIllustSearch; IsUnlocked needs the original branch/variable shape."
+discoveries = ["Claim #1142: the DArtSearchSystem base m_data is untyped (void*) because illustration and movie searches point it at different data layouts; each derived class reads it through an inline Data() accessor, which kept all DArtIllustSearch results unchanged.", "IsUnlocked: retail calls sub_1404c5590(11, 4) before (11, 5), so the OR is written as two statements; the save-data getter is called before the flag argument is loaded."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Menu/DArtSearchSystem"
+band = 1
+reason = "#1144: abstract base lifetime only (ctor 0x12, dtor 0xb, deleting dtor 0x31)."
+scope_reviewed = false
+layout_known = false
+scope_functions = ["0x1404db060", "0x1404db080", "0x1404db090"]
+scope_notes = "#1144: vtable dat_1410a9da8 holds ??_G then purecall in slots 1..16 (the derived DArtIllustSearch/DArtMovieSearch tables have 16 slots). The constructor stores its second argument into m_data (+8); both derived constructors forward their own argument unchanged, so they take the search-state pointer too (symbols corrected). Full extent unknown (DArtIllustViewer embeds DArtIllustSearch at +0x1418 with the next member at +0x1430)."
+class_recovery = "partial"
+recovery_notes = "2/3 exact: ctor and dtor. ??_G inlines the dtor in retail while the out-of-line ??1 (tail-called by both derived destructors) also exists; the same pattern holds for DArtIllustSearch (#1135) and DArtMovieSearch (#1142) and was not reproduced here without losing an exact ??1."
+behavior = "Abstract art book search interface: holds the search-state pointer given at construction; all 15 search slots are pure virtual."
+elapsed_hours = 0.1
+iterations = 1
+blockers = []
+deferred_reason = "Deleting destructors of the whole DArtSearchSystem family inline an out-of-line destructor; needs evidence for how retail both inlines and emits the destructor under /Ob1."
+discoveries = ["Claim #1144: the base constructor takes the data pointer, so ??0DArtIllustSearch/??0DArtMovieSearch take it as well; their symbols were renamed accordingly."]
 
 [[unit]]
 module = "DBXV2"
