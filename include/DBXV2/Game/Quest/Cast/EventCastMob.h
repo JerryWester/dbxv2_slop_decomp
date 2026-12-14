@@ -46,7 +46,9 @@ public:
 
     void vf04() override;                                   // 0x1407d1a00
     void vf05() override;                                   // 0x1407d1950
-    void vf12(float delta) override;                        // 0x1407d30d0
+    void vf10(float delta) override;                        // 0x1407d3100
+    void vf12(float delta) override;
+    int vf14(int player) override;                          // 0x1407d5270                        // 0x1407d30d0
     void vf15(int unused, int code, int master, int state) override;  // 0x1407d52f0
     void vf16() override;                                   // 0x1407d0e40
     void SetAction(int action, int arg) override;           // [17] 0x1407d2cf0
@@ -59,6 +61,7 @@ public:
     void vf26() override;                                   // 0x1407d1420
     void vf28() override;                                   // 0x1407d2250
     void vf31(int id, int kind, float damage, int keep, int player) override;  // 0x1407d10f0
+    void SetPosition(const Eva::EmVector* pos, const Eva::EmVector* dir) override;  // [32] 0x1407d2ee0
     void vf34() override;                                   // 0x1407d2fe0
     void SetTeamSide(int side) override;                    // [35] 0x1407d4bc0
     Battle::Mob* vf37() override;                           // 0x1407d1bd0
@@ -68,11 +71,22 @@ public:
     void vf43() override;                                   // 0x1407d0c60
     void vf44(int value, float time, int extra) override;   // 0x1407d1370
     void vf47() override;                                   // 0x1407d1470
+    void vf07() override;                                   // 0x1407d4c50
+    void vf29(int on) override;                             // 0x1407d4bd0
+    void vf30(int on, float value) override;                // 0x1407d51f0
+    void vf45() override;                                   // 0x1407d3320
     void vf48() override;                                   // 0x1407d23e0
     void vf49() override;                                   // 0x1407d0ad0
     void vf50(int player) override;                         // 0x1407d17c0
-    void vf52() override;                                   // 0x1407d2290
-    void vf64() override;                                   // 0x1407d3c30
+    void vf51(int a, int b) override;                       // 0x1407d22c0
+    void vf52() override;
+    void vf61(int arg) override;                            // 0x1407d3960                                   // 0x1407d2290
+    void vf56(int kind) override;                           // 0x1407d3d10
+    void vf58(int owner, float life, float lifeMax, float value310, float ki, float value30c,
+              float life318) override;                      // 0x1407d3c70
+    void SetGoal(int code) override;                        // [62] 0x1407d3b00
+    void vf64() override;
+    void vf65(int on, int a, int b, float x, float y, float z) override;  // 0x1407d3bb0                                   // 0x1407d3c30
     int vf66() override;                                    // 0x1407d2710
     int vf67() override;                                    // 0x1407d2720
     int vf68() override;                                    // 0x1407d27c0
@@ -85,7 +99,9 @@ public:
     int vf83() override;                                    // 0x1407d1ca0
     int GetTeam() override;                                 // [85] 0x1407d1b70
     __int64 vf86() override;                                // 0x1407d1c70
+    void SetMode(int mode) override;                        // [88] 0x1407d5180
     void vf90(__int64 value) override;                      // 0x1407d4bb0
+    void SetSkin(int skin) override;                        // [100] 0x1407d4770
     void vf101(float value) override;                       // 0x1407d4b70
     void vf109(int value) override;                         // 0x1407d4b60
     int vf108(int id, int code, int master) override;       // 0x1407d2600
@@ -96,6 +112,7 @@ public:
     void vf131() override;                                  // 0x1407d3800
     void vf145(int id) override;                            // 0x1407d37e0
     void vf146(int team) override;                          // 0x1407d3880
+    void vf149(int code) override;                          // 0x1407d38b0
     virtual void vf151() {}
     virtual void vf152(float delta);                        // 0x1407d57f0
     virtual void vf153(float delta);                        // 0x1407d1830
@@ -107,6 +124,7 @@ public:
     __int64 Get4a0();
     inline int Has4(int id);                                       // 0x1407d1b60
     void Revive(int value);                                 // 0x1407d2d80
+    void SetQuestCharaId(int id, int full);                 // 0x1407d3000
 
     int m_value470;
     int m_value474;

@@ -17,6 +17,8 @@ void sub_140240380(int player);
 void sub_14023f880(int player);
 // GUESS: costume setter of a mob spec (sub_14017ab20).
 void sub_14017ab20(EventMobSpec* spec, int costume);
+void sub_140385160(EventMobSpec* spec, int parts);
+void sub_14028b8f0(Battle::MobBodyAnim* anim, float time);
 
 namespace Cast {
 
@@ -826,6 +828,380 @@ int EventCastMob::vf108(int id, int code, int master) {
     return 1;
 }
 
+
+
+void EventCastMob::vf149(int code) {
+    CastQuestSystem* quest = g_1415681b8;
+    if (quest == nullptr || quest->m_casts960 == nullptr) {
+        return;
+    }
+    EventCast* host = quest->m_casts960->GetHost();
+    if (host == nullptr || code != host->GetCharaCode()) {
+        return;
+    }
+    if (!AppearWithEntry(0, 4, code, 0x3c, 4, nullptr, 100)) {
+        JoinAlly();
+    }
+}
+
+void EventCastMob::SetGoal(int code) {
+    Battle::Mob* mob = vf37();
+    if (mob == nullptr) {
+        return;
+    }
+    switch (mob->GetTraining()) {
+    case 1:
+    case 3: {
+        if (g_1415681b8 == nullptr) {
+            return;
+        }
+        CastBattle* battle = g_1415681c0;
+        if (battle == nullptr) {
+            return;
+        }
+        int local = battle->GetSlots()->GetLocal();
+        if (local != mob->GetSlot27cc()) {
+            return;
+        }
+        Battle::MobStatusHook* hook = mob->GetStatusHook();
+        if (hook == nullptr) {
+            return;
+        }
+        hook->SetTint(0x1a, -1, -1, -1.0f, -1.0f, -1.0f);
+        m_flagWord2fc |= 0x800000;
+        break;
+    }
+    }
+}
+
+void EventCastMob::vf65(int on, int a, int b, float x, float y, float z) {
+    m_value470 = 0;
+    m_value474 = -1;
+    m_value478 = -1;
+    m_value47c = -1.0f;
+    m_value480 = -1.0f;
+    m_value484 = -1.0f;
+    if (on) {
+        m_value47c = x;
+        m_value480 = y;
+        m_value484 = z;
+        m_value470 = on;
+        m_value474 = a;
+        m_value478 = b;
+    }
+}
+
+void EventCastMob::vf58(int owner, float life, float lifeMax, float value310, float ki,
+                        float value30c, float life318) {
+    vf119(owner);
+    m_life308 = life;
+    m_lifeMax314 = lifeMax;
+    m_value310 = value310;
+    m_value30c = value30c;
+    SetKi31c(ki);
+    SetLife318(life318);
+    Snapshot();
+}
+
+void EventCastMob::vf56(int kind) {
+    int arg = 0;
+    switch (kind) {
+    case 1:
+        arg = 4;
+        break;
+    }
+    if (vf75()) {
+        Battle::Mob* mob = vf37();
+        if (mob != nullptr) {
+            vf28();
+            mob->FuncDA660(8, arg);
+        }
+    }
+}
+
+void EventCastMob::SetSkin(int skin) {
+    Battle::Mob* mob = vf37();
+    if (mob != nullptr) {
+        Battle::MobStatusHook* hook = mob->GetStatusHook();
+        if (hook != nullptr && hook->GetSkin() != skin) {
+            hook->SetSkin(skin);
+        }
+    }
+    if (m_skin3fc != skin) {
+        m_skin3fc = skin;
+    }
+}
+
+void EventCastMob::vf29(int on) {
+    Battle::Mob* mob = vf37();
+    if (mob == nullptr) {
+        return;
+    }
+    mob->SetControl(on);
+    if (static_cast<int>(m_flags2f8.b8) == on) {
+        return;
+    }
+    Battle::MobStatusHook* hook = mob->GetStatusHook();
+    if (hook == nullptr) {
+        return;
+    }
+    hook->vf01();
+    unsigned int flags = m_flagWord2f8;
+    m_flagWord2f8 = on ? (flags | 0x100) : (flags & ~0x100u);
+}
+
+void EventCastMob::vf07() {
+    Battle::Mob* mob = vf37();
+    if (mob == nullptr) {
+        return;
+    }
+    CastRefresher* refresher = sub_140064940();
+    if (refresher != nullptr) {
+        refresher->Add(mob);
+    }
+    if (!(m_flagWord2f8 & 0x400000)) {
+        return;
+    }
+    CastBattle* battle = g_1415681c0;
+    if (battle == nullptr) {
+        return;
+    }
+    int local = battle->m_local6f20;
+    if (local != GetCharaCode()) {
+        return;
+    }
+    JoinAlly();
+    m_flagWord2f8 &= ~0x400000u;
+}
+
+
+void EventCastMob::SetMode(int mode) {
+    CastBattle* battle = g_1415681c0;
+    if (battle != nullptr) {
+        battle->SetTeamMode(GetTeam(), mode);
+    }
+    m_kind2dc = mode;
+}
+
+void EventCastMob::vf30(int on, float value) {
+    EventCast::vf30(on, value);
+    Battle::Mob* mob = vf37();
+    if (mob != nullptr) {
+        mob->SetFlag78(4, on);
+    }
+}
+
+int EventCastMob::vf14(int player) {
+    if (vf73(player) && (m_flagWord2f8 & 4)) {
+        SendAttach2Event7();
+        int team = GetTeam();
+        if (team >= 0 && team < GetPlayerCount()) {
+            SetAction(1, 2);
+            return 1;
+        }
+    }
+    return 0;
+}
+
+void EventCastMob::SetQuestCharaId(int id, int full) {
+    if (id >= GetPlayerCount() && id < 0) {
+        return;
+    }
+    m_spec40.SetQuestChara(id);
+    CastQuestChara* chara = static_cast<CastQuestChara*>(m_spec40.GetQuestChara());
+    if (chara == nullptr) {
+        return;
+    }
+    int costume = chara->m_value04;
+    int parts = chara->m_parts22;
+    m_spec40.SetChara(chara->m_chara00, 0);
+    sub_14017ab20(&m_spec40, costume);
+    sub_140385160(&m_spec40, parts);
+    if (full) {
+        unsigned int type = chara->m_type74;
+        type = type > 0 ? type : 0;
+        m_spec40.SetType(type < 0xc7 ? type : 0xc7);
+    }
+}
+
+void EventCastMob::Revive(int value) {
+    int flag = 0;
+    Battle::Mob* mob = vf37();
+    if (mob != nullptr) {
+        if (mob->FuncD0210()) {
+            mob->vf60();
+        }
+        mob->ClearFlags68Low();
+        mob->GetSub1cf0().Reset();
+        Battle::MobStatsB0 stats = mob->GetStats();
+        flag = (stats.m_flags00 >> 5) & 1;
+    } else {
+        vf45();
+    }
+    if (value && flag) {
+        vf27(-1);
+    }
+    float life = m_lifeMax314 * 0.01f;
+    if (life > m_life308) {
+        m_life308 = life;
+        vf42();
+    }
+}
+
+void EventCastMob::vf45() {
+    CastBattle* battle = g_1415681c0;
+    unsigned int flags = m_flagWord2f8;
+    if (!(flags & 2)) {
+        return;
+    }
+    m_state354 = 0;
+    m_flagWord2f8 = flags & ~2u;
+    if (!IsLeaving() && !(m_flagWord2f8 & 0x10000)) {
+        m_state354 = 7;
+        if (battle->IsGbb()) {
+            m_life308 = m_lifeMax314;
+            m_state354 = 9;
+            SendAttach2Event7();
+        }
+    }
+    m_flagWord2f8 &= ~0x480u;
+    m_flagWord2fc &= ~0x80u;
+    m_value498 = 0.0f;
+    SendCharaState();
+    EventCast::vf45();
+    if (!(m_flagWord2fc & 0x80000)) {
+        vf123(m_lifeMax314);
+    }
+}
+
+
+namespace {
+// Expands a half float (sign, 5-bit exponent, 10-bit mantissa); zero keeps its sign.
+inline float HalfToFloat(unsigned int half) {
+    union {
+        unsigned int bits;
+        float value;
+    } result;
+    if ((half & 0x7fff) == 0) {
+        result.bits = half << 16;
+    } else {
+        int exponent = static_cast<int>((half >> 10) & 0x1f) - 15 + 127;
+        result.bits = (((half & 0xffff8000) << 3 | (half & 0x3ff)) << 13) | (exponent << 23);
+    }
+    return result.value;
+}
+}  // namespace
+
+void EventCastMob::vf10(float delta) {
+    EventCast::vf10(delta);
+    Battle::Mob* mob = vf37();
+    if (mob == nullptr) {
+        return;
+    }
+    int want = m_role2d8;
+    if (mob->GetTraining() != want) {
+        int charging = mob->FuncD02D0();
+        int role = m_role2d8;
+        mob->SetTraining(role);
+        if (charging && static_cast<unsigned int>(role) <= 1 && mob->GetKind2759() == 0x12) {
+            int charge = static_cast<int>(HalfToFloat(mob->GetHalf275e()) * 65536.0f);
+            mob->GetSub11d0().SetCharge(charge);
+            Battle::MobBody* body = mob->GetBody();
+            if (body != nullptr) {
+                Battle::MobBodyAnim* anim = body->vf104(-1);
+                if (anim != nullptr) {
+                    sub_14028b8f0(anim, static_cast<float>(charge & 0xffff) * (1.0f / 65536.0f) +
+                                            static_cast<float>(charge >> 16));
+                }
+            }
+            mob->GetSub11d0().SetRate(0.0f);
+        }
+    }
+    CastBattle* battle = g_1415681c0;
+    if (battle != nullptr) {
+        int mode = m_kind2dc;
+        battle->SetTeamMode(GetTeam(), mode);
+    }
+}
+
+void EventCastMob::SetPosition(const Eva::EmVector* pos, const Eva::EmVector* dir) {
+    Battle::Mob* mob = vf37();
+    if (mob != nullptr) {
+        mob->SetPos(pos, 1);
+        mob->SetDir(dir, 1);
+        mob->SetHeight(0.0f, 1);
+        xv2p_DprintfPatched2("CastMove ID[%d], Stage[%d], x[%f] y[%f] z[%f]", GetPlayerIndex(),
+                             GetCharaCode(), pos->x, pos->y, pos->z);
+    }
+    m_pos320 = *pos;
+}
+
+void EventCastMob::vf51(int a, int b) {
+    Battle::Mob* mob = vf37();
+    if (mob != nullptr) {
+        if (!(m_flagWord2fc & 0x40)) {
+            return;
+        }
+        m_value20 = 1;
+        if (mob->GetGroup() == 12 && !b) {
+            m_value20 = b;
+        }
+        m_value24 = mob->GetGroup();
+        m_value28 = a;
+        m_value2c = mob->GetSub11d0().GetSound();
+        if (b && m_value24 == 12) {
+            Battle::MobBody* body = mob->GetBody();
+            if (body != nullptr) {
+                m_value30 = body->vf155();
+            }
+            Battle::PhysVarChar* owned = mob->GetOwned();
+            if (owned != nullptr) {
+                m_value34 = owned->m_value110;
+            }
+        }
+    }
+    EventCast::vf51(a, b);
+}
+
+void EventCastMob::vf61(int arg) {
+    if (IsLeaving()) {
+        return;
+    }
+    if (IsBusy()) {
+        Battle::Mob* mob = vf37();
+        if (mob != nullptr) {
+            switch (mob->GetTraining()) {
+            case 1:
+            case 3: {
+                CastBattle* battle = g_1415681c0;
+                if (battle != nullptr) {
+                    int local = battle->GetSlots()->GetLocal();
+                    if (local == mob->GetSlot27cc()) {
+                        Battle::MobStatusHook* hook = mob->GetStatusHook();
+                        if (hook != nullptr) {
+                            hook->SetTint(0x18, arg, -1, -1.0f, -1.0f, -1.0f);
+                            return;
+                        }
+                    }
+                }
+                break;
+            }
+            }
+        }
+    }
+    CastBattle* battle = g_1415681c0;
+    CastQuestSystem* quest;
+    if (battle != nullptr && (quest = g_1415681b8) != nullptr) {
+        int slot = battle->GetTeamSlot(GetTeam());
+        int chara = quest->GetSlotChara(slot);
+        if (GetCharaCode() == chara) {
+            int value = quest->GetSlotValue(slot);
+            vf15(GetCharaCode(), value, 1, 0);
+            return;
+        }
+    }
+    vf15(GetCharaCode(), arg, 1, 0);
+}
 
 }  // namespace Cast
 }  // namespace Quest

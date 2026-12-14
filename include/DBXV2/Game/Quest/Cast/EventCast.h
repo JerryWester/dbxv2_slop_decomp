@@ -219,21 +219,22 @@ public:
     virtual void vf48();                            // 0x1407de770
     virtual void vf49();                            // 0x1407ddb10
     virtual void vf50(int player) {}
-    virtual void vf51();                            // 0x1407de720
+    virtual void vf51(int a, int b);                // 0x1407de720
     virtual void vf52();                            // 0x1407de6d0
     virtual void vf53(int which);                   // folded into an empty stub
     virtual void vf54(int which, int extra);        // folded into an empty stub
     virtual void vf55() {}
-    virtual void vf56() {}
+    virtual void vf56(int kind) {}
     virtual void vf57(int a, int b, int c, int d, int e) {}
-    virtual void vf58() {}
+    virtual void vf58(int owner, float life, float lifeMax, float value310, float ki,
+                      float value30c, float life318) {}
     virtual void vf59() {}
     virtual void vf60() {}
-    virtual void vf61() {}
+    virtual void vf61(int arg) {}
     virtual void SetGoal(int code) {}               // [62] +0x1f0
     virtual void vf63(int value, const char* name);  // 0x1407df490
     virtual void vf64() {}
-    virtual void vf65() {}
+    virtual void vf65(int on, int a, int b, float x, float y, float z) {}
     virtual int vf66() { return 0; }
     virtual int vf67() { return 1; }
     virtual int vf68() { return 0; }
@@ -311,7 +312,7 @@ public:
     virtual void vf120(float delta) {}
     virtual void vf121(int on) {}
     virtual void vf122() {}
-    virtual void vf123() {}
+    virtual void vf123(float value) {}
     virtual void vf124(int old, int master) {}
     virtual void vf125() {}
     virtual void vf126(int id, int kind, float damage, int keep, int player) {}
@@ -337,7 +338,7 @@ public:
     virtual void vf146(int team) {}
     virtual void vf147() {}
     virtual void vf148() {}
-    virtual void vf149() {}
+    virtual void vf149(int code) {}
     virtual void vf150();                           // 0x1407df340
 
     void SendAttach5Event0(int value);              // 0x1407dda60
@@ -387,7 +388,7 @@ public:
     void SendAttach5Event3(int value, int extra);   // 0x1407df920
     void SendAttach2Event6(int value);              // 0x1407df950
     void SendAttach2Event7();                       // 0x1407df980
-    void AppearWithEntry(int value00, int value04, int code, int value0c, int flags,
+    int AppearWithEntry(int value00, int value04, int code, int value0c, int flags,
                          const char* name, int id);  // 0x1407df9b0
     void ResetMotion();                             // 0x1407dfa90
     void SendCharaState();                          // 0x1407dfac0

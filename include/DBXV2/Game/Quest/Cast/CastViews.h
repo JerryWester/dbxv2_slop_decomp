@@ -116,6 +116,8 @@ struct CastQuestSystem {
     __int64 GetTeamValue(int id);                     // sub_14080e4d0
     void RegisterEntry(Lobby::LobbyCharaEntry* entry, int team);  // sub_140810b50
     int IsHostSide();                               // sub_1400d0370
+    int GetSlotChara(int slot);                     // sub_14080e810 (GUESS: name)
+    int GetSlotValue(int slot);                     // sub_14080e7e0 (GUESS: name)
     int GetHostIndex() {
         if (m_casts960 != nullptr) {
             EventCast* cast = m_casts960->GetHost();
@@ -165,6 +167,11 @@ struct CastGbbMap {
     void* FindLocation(const char* name, Eva::EmVector* pos, Eva::EmVector* dir);  // sub_1401a1dc0
 };
 
+// The battle's player slots (+0x7c). GUESS: names.
+struct CastSlots {
+    int GetLocal();  // nt_training_qol_140092050
+};
+
 // The battle field's map (+0x1b160 of the field). GUESS: names.
 struct CastFieldMap {
     int IsReached(int index);  // sub_1401c75c0
@@ -179,7 +186,10 @@ struct CastField {
 struct CastBattle {
     int IsGbb();  // sub_140155f70
     int IsPaused();  // sub_140156360 (GUESS: name)
+    void SetTeamMode(int team, int mode);  // sub_140157d90 (GUESS: name)
+    int GetTeamSlot(int team);             // sub_140155020 (GUESS: name)
     CastGbbMap* GetGbbMap() { return reinterpret_cast<CastGbbMap*>(m_unknown0000 + 0xd5e0); }
+    CastSlots* GetSlots() { return reinterpret_cast<CastSlots*>(m_unknown0000 + 0x7c); }
     Battle::Mob* GetPlayerAt(int index) {
         if (static_cast<unsigned int>(index) < 14) {
             return m_players3a58[index];
@@ -236,6 +246,7 @@ extern CastNet* g_14157f968;
 
 struct CastRefresher {
     void Refresh(int player);  // sub_140064200
+    void Add(Battle::Mob* mob);  // sub_140064150
 };
 CastRefresher* sub_140064940();
 

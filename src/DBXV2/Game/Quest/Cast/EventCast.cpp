@@ -501,7 +501,7 @@ void EventCast::vf52() {
     }
 }
 
-void EventCast::vf51() {
+void EventCast::vf51(int a, int b) {
     CastQuestSystem* quest = g_1415681b8;
     if (quest != nullptr) {
         if (quest->m_observer968 != nullptr) {
@@ -914,7 +914,7 @@ void EventCast::SendAttach2Event7() {
     }
 }
 
-void EventCast::AppearWithEntry(int value00, int value04, int code, int value0c, int flags,
+int EventCast::AppearWithEntry(int value00, int value04, int code, int value0c, int flags,
                                 const char* name, int id) {
     if (!(m_flagWord2f8 & 0x40)) {
         m_flagWord2f8 |= 4;
@@ -925,7 +925,7 @@ void EventCast::AppearWithEntry(int value00, int value04, int code, int value0c,
             vf14(g_1415681c0->m_local6f20);
         }
     }
-    AddEntry(value00, value04, code, value0c, flags | 0x1003, 0.0f, name, id);
+    return AddEntry(value00, value04, code, value0c, flags | 0x1003, 0.0f, name, id);
 }
 
 void EventCast::ResetMotion() {

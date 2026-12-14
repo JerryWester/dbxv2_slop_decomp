@@ -92,6 +92,7 @@ public:
     // GUESS: names; the quest mob cast sets its skin and tint (vf05).
     void SetSkin(int skin);  // sub_140070070
     void SetTint(int on, int a, int b, float x, float y, float z);  // sub_1400700e0
+    int GetSkin();  // shared_vfunc_14006F880
 };
 
 struct MobBadStatus {
@@ -132,6 +133,9 @@ public:
     XG_MOB_ACTION_SLOT(40)
 #undef XG_MOB_ACTION_SLOT
     MobAwokenSkill* FindAwokenSkill();  // nt_awoken_skills_1400EEA10 (GUESS: name)
+    void SetCharge(int value);   // sub_1400ee4c0 (GUESS: name)
+    void SetRate(float value);   // sub_1400ef800 (GUESS: name)
+    int GetSound();              // nt_xenokit_audio_library_1400EE9B0
     void Forget(unsigned short index);  // sub_1400ef500 (GUESS: name)
     unsigned char m_pad008[0xb0];
     int m_level0b8;   // +0x0b8 (Mob +0x1288), compared with the level thresholds
@@ -441,7 +445,7 @@ public:
     virtual void vf152();
     virtual void vf153();
     virtual void vf154();
-    virtual void vf155();
+    virtual int vf155();  // slot 155, read by the quest mob cast (vf51)
     virtual void vf156();
     virtual void vf157();
     virtual void vf158();
@@ -481,7 +485,9 @@ public:
     int m_value88;  // +0x88
     unsigned char m_pad8c[0x64];
     int m_valueF0;  // +0xf0; vf39 toggles body slot 53 by it
-    unsigned char m_padF4[0x2c];
+    unsigned char m_padF4[0x1c];
+    int m_value110;  // +0x110, read by the quest mob cast (vf51)
+    unsigned char m_pad114[0x0c];
 };
 static_assert(sizeof(PhysVarChar) == 0x120, "observed allocation size");
 
@@ -597,6 +603,27 @@ public:
     void Awoken4570(int value);    // nt_awoken_skills_1400C4570
     void Awoken3BE0(int value);    // nt_awoken_skills_1400C3BE0
     int GetGroup();                // sub_1400c8bb0
+    int GetTraining();             // nt_training_qol_1400C9340
+    void FuncDA660(int a, int b);  // sub_1400da660
+    int GetSlot27cc() { return m_slot27cc; }
+    void SetFlag78(unsigned int bit, int on) {
+        if (on) {
+            m_flags78 |= bit;
+        } else {
+            m_flags78 &= ~bit;
+        }
+    }
+    void ClearFlags68Low() { m_flags68_lo = 0; }
+    MobSub1CF0& GetSub1cf0() { return m_sub1cf0; }
+    MobSub11D0& GetSub11d0() { return m_sub11d0; }
+    MobBody* GetBody() { return m_body4d8; }
+    PhysVarChar* GetOwned() { return m_owned4e0; }
+    unsigned char GetKind2759() { return m_kind2759; }
+    unsigned short GetHalf275e() { return m_half275e; }
+    void SetTraining(int value);   // nt_training_qol_1400D9930
+    void SetPos(const Eva::EmVector* pos, int apply);  // sub_1400d9290
+    void SetDir(const Eva::EmVector* dir, int apply);  // sub_1400d8e90
+    void SetHeight(float height, int apply);           // sub_1400e7950 (GUESS: name)
     void ClearLink1() { m_link1e20[1] = nullptr; }
     virtual ~Mob();
     // Mob vtable 0x140f6c078 has 85 slots; unrecovered slots are placeholders.
@@ -802,7 +829,13 @@ private:
     int m_unk2730;                      // +0x2730
     unsigned char m_pad2734[0x08];      // +0x2734
     int m_value273c;                    // +0x273c
-    unsigned char m_pad2740[0xd0];      // +0x2740
+    unsigned char m_pad2740[0x19];      // +0x2740
+    unsigned char m_kind2759;           // +0x2759 (0x12: charged attack)
+    unsigned char m_pad275a[0x04];      // +0x275a
+    unsigned short m_half275e;          // +0x275e, half float charge time
+    unsigned char m_pad2760[0x6c];      // +0x2760
+    int m_slot27cc;                     // +0x27cc, compared with the local player slot
+    unsigned char m_pad27d0[0x40];      // +0x27d0
     int m_value2810;                    // +0x2810
     float m_value2814;                  // +0x2814, vf19 sets 1.0f
     unsigned char m_pad2818[0x18];      // +0x2818
