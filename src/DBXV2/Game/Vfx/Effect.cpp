@@ -1,3 +1,4 @@
+#include <cmath>
 #include "XG/Heap.h"
 #include "Game/Vfx/Effect.h"
 #include "Game/Common/FrameTiming.h"
@@ -71,10 +72,6 @@ struct EffectBattleScale1415681C0 {
 
 // Builds a rotation quaternion from euler angles.
 void EffectQuatFromEuler(Eva::EmQuat* out, float x, float y, float z);  // sub_140252400
-
-static inline float SqrtScalar(float value) {
-    return _mm_cvtss_f32(_mm_sqrt_ss(_mm_set_ss(value)));
-}
 
 // GUESS: resolves a bone of the owner by name into three indices; returns
 // nonzero when the bone was found.
@@ -365,7 +362,7 @@ void Effect::vf26() {
             m_flags150 &= ~2;
             Eva::EmVector d;
             d.v = _mm_sub_ps(m_matrix.r[3], camera->GetPosition().v);
-            float dist = SqrtScalar(d.x * d.x + d.y * d.y + d.z * d.z);
+            float dist = std::sqrt(d.x * d.x + d.y * d.y + d.z * d.z);
             float near_dist = m_entry->m_fade_near;
             float far_dist = m_entry->m_fade_far;
             float alpha = 1.0f;
