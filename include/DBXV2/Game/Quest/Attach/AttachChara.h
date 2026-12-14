@@ -7,8 +7,22 @@ namespace Attach {
 
 // GUESS: a view of the battle character the attachments act on, with only
 // the virtual slots and fields they use. Slot names are GUESSes.
+// GUESS: the battle body of a quest character (its state at +0x15c0).
+struct AttachBody {
+    unsigned char m_unknown0000[0x15c0];
+    int m_state15c0;
+};
+
+// GUESS: the character's account view (+0x40).
+struct AttachAccount {
+    int GetPadIndex() const;  // ICF 0x1400431a0 (called directly)
+
+    void* m_vtable00;
+};
+
 struct AttachChara {
     int GetPlayerIndex();                         // sub_1407de420
+    int IsSpawned();                              // sub_1407dea90
     void SetName(const char* name, int notify);   // sub_1407def40
 
     virtual void vf000();
@@ -28,7 +42,7 @@ struct AttachChara {
     virtual void vf014();
     virtual void vf015();
     virtual void vf016();
-    virtual void vf017();
+    virtual void SetAction(int action, int arg);  // [17] +0x88
     virtual void vf018();
     virtual void vf019();
     virtual void vf020();
@@ -48,7 +62,7 @@ struct AttachChara {
     virtual void vf034();
     virtual void vf035();
     virtual void vf036();
-    virtual void vf037();
+    virtual struct AttachBody* GetBody();   // [37] +0x128
     virtual void vf038();
     virtual void vf039();
     virtual void vf040();
@@ -96,11 +110,11 @@ struct AttachChara {
     virtual void vf082();
     virtual void vf083();
     virtual void vf084();
-    virtual void vf085();
+    virtual int GetTeam();                  // [85] +0x2a8
     virtual void vf086();
     virtual int GetCharaCode();  // [87] +0x2b8
     virtual void vf088();
-    virtual void vf089();
+    virtual void SetMaster(int master);     // [89] +0x2c8
     virtual void vf090();
     virtual void vf091();
     virtual void vf092();
@@ -141,10 +155,20 @@ struct AttachChara {
     virtual void vf127();
     virtual void PlayEffect(int id, int arg1, int arg2);  // [128] +0x400
 
-    unsigned char m_unknown008[0x2f8 - 0x8];
-    // Attachment flags (+0x2f8). 0x2: power up active; 0x10000: regenerate
-    // active; 0x20000: powered up; 0x80000: hypno related.
+    unsigned char m_unknown008[0x40 - 0x8];
+    AttachAccount m_account40;
+    unsigned char m_unknown048[0x2f8 - 0x48];
+    // Attachment flags (+0x2f8). 0x2: power up active; 0x4: mastered;
+    // 0x10: ?; 0x10000: regenerate active; 0x20000: powered up;
+    // 0x40000: master notified; 0x80000: hypno related.
     unsigned int m_flags2f8;
+    unsigned int m_flags2fc;
+    unsigned char m_unknown300[0x308 - 0x300];
+    float m_life308;
+    unsigned char m_unknown30c[0x314 - 0x30c];
+    float m_lifeMax314;
+    unsigned char m_unknown318[0x468 - 0x318];
+    unsigned int m_flags468;
 };
 
 }  // namespace Attach

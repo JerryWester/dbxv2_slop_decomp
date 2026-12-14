@@ -26,7 +26,7 @@ public:
     virtual void vf02(AttachChara* chara, float delta) {}
     virtual void vf03() {}
     virtual int vf04(AttachChara* chara) { return 1; }
-    virtual void vf05() {}
+    virtual void vf05(AttachChara* chara, int kind, int value) {}
     virtual int vf06() { return -1; }
 };
 

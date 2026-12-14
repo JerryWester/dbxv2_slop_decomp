@@ -5314,6 +5314,22 @@ blockers = ["#403/#821: preserve the standalone 95-byte parent constructor while
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/Attach/AttachMaster"
+band = 3
+reason = "Claim #1098: AttachMaster (RTTI vtable 0x14110bfe8, base AttachRoll), Quest-system unit; StyleRisanBattle deferred as too large for one pass. 8/9 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI names AttachMaster : AttachRoll; vtable slots 0-5 are 0x1407ce810/ce860/cea30/cea10/ce9f0/cea20 (slot 6 is the base default). 0x1407ceb20 and 0x1407ced60 are called only from slot 2. Layout: vptr, master id +0x8, stage +0xc (-1), friendship bonus float +0x10, step +0x14 (0x18 bytes). Tables at dat_141112e38 (chance per player count), dat_141112e70 (six friendship ranges), dat_141112eb8/ec8 (offline/online life thresholds)."
+scope_functions = ["0x1407ce7e0", "0x1407ce810", "0x1407ce860", "0x1407ce9f0", "0x1407cea10", "0x1407cea20", "0x1407cea30", "0x1407ceb20", "0x1407ced60"]
+class_recovery = "partial"
+recovery_notes = "8/9 exact (1378 of 1993 bytes). reviewed layout and virtual interface; AttachChara/script/save views stay local."
+behavior = "Quest master attachment: reads the player's master and friendship from the save data and turns it into a bonus; on the master's stage, when the player's life falls below 50/30 % (90/80 % online) it marks the character, plays its appearance and switches it to the master's side; once it is ready it notifies the quest script, sends it to the nearest MSTSPASS_n point and starts the master scene."
+elapsed_hours = 0.7
+iterations = 24
+discoveries = ["Equivalent: Join (0x1407ced60): MSVC rotates the MSTSPASS_n search loop (duplicates its header) and reuses the first distance subtraction, while retail keeps a jump back to the loop top and reloads the player position; declaration order, while/for forms, by-value helpers and accessor forms were tried.", "CanJoin matches only when the threshold entry is copied to a local struct first; AttachAccount::GetPadIndex must be a direct (non-virtual) call; AttachRoll::vf05 takes (chara, kind, value)."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/Attach/AttachOdekake"
 band = 1
 reason = "Claim #1062: quest attachment AttachOdekake (RTTI, vtable dat_14110c050, base AttachRoll #1061). 2/2 exact with MSVC v141."
