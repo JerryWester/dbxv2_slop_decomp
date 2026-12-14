@@ -15,8 +15,8 @@ namespace Eva {
 unsigned __int64 EmObjectShared::CalcHeapSize(const EMO_HEADER* header, unsigned int mode) {
     const EMO_MODEL_GROUP_HEAD* groups = reinterpret_cast<const EMO_MODEL_GROUP_HEAD*>(
         reinterpret_cast<const char*>(header) + header->model_group_offset);
-    __int64 group_count = groups->count;
-    __int64 node_count = reinterpret_cast<const EMO_NODE_HEAD*>(
+    int group_count = groups->count;
+    int node_count = reinterpret_cast<const EMO_NODE_HEAD*>(
         reinterpret_cast<const char*>(header) + header->skeleton_offset)->node_count;
     unsigned __int64 size = alignSize(sizeof(EmObjectShared));
     if (mode == 1 && header->size) size = alignSize(size + alignSize(header->size));
@@ -69,16 +69,17 @@ EmObjectShared::EmObjectShared(const EMO_HEADER* src, unsigned int mode) {
     ++trs_nodes;
     int i;
     for (i = 0; i < (int)node_count; ++i) {
-        trs_nodes[i].parent = nodes[i].parent;
-        trs_nodes[i].child = nodes[i].child;
-        trs_nodes[i].sibling = nodes[i].sibling;
-        trs_nodes[i].unk06 = nodes[i].unk06;
-        trs_nodes[i].unk08 = nodes[i].unk08;
-        trs_nodes[i].unk09 = nodes[i].unk09;
-        trs_nodes[i].flags = nodes[i].flags;
-        trs_nodes[i].length = nodes[i].length;
-        trs_nodes[i].translate = nodes[i].matrix.Row(3);
-        MatrixToQuat(reinterpret_cast<EmQuat*>(&trs_nodes[i].rotate), &nodes[i].matrix);
+        const EMO_NODE& node = nodes[i];
+        trs_nodes[i].parent = node.parent;
+        trs_nodes[i].child = node.child;
+        trs_nodes[i].sibling = node.sibling;
+        trs_nodes[i].unk06 = node.unk06;
+        trs_nodes[i].unk08 = node.unk08;
+        trs_nodes[i].unk09 = node.unk09;
+        trs_nodes[i].flags = node.flags;
+        trs_nodes[i].length = node.length;
+        trs_nodes[i].translate = node.matrix.Row(3);
+        MatrixToQuat(reinterpret_cast<EmQuat*>(&trs_nodes[i].rotate), &node.matrix);
     }
     local_matrices = static_cast<EmMatrix*>(cursor.Alloc((int)node_count * sizeof(EmMatrix)));
     model_groups = static_cast<EmModelGroupShared**>(cursor.Alloc(model_group_count * sizeof(EmModelGroupShared*)));
@@ -96,7 +97,7 @@ EmObjectShared::EmObjectShared(const EMO_HEADER* src, unsigned int mode) {
     for (i = 0; i < (int)node_count; ++i) {
         local_matrices[i] = nodes[i].matrix;
         int parent = nodes[i].parent;
-        if (parent >= 0) MultiplyMatrix(&local_matrices[i], &local_matrices[parent]);
+        if (parent >= 0) local_matrices[i] *= local_matrices[parent];
     }
     ref_count = 1;
     prev = 0;

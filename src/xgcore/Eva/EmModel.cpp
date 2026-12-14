@@ -559,17 +559,6 @@ void EmModelGroup::Draw(EmDrawContext* context, const EmObjectCompiledPair* pair
 
 // --- EmModelGroupShared --------------------------------------------------
 
-unsigned __int64 EmModelGroupShared::CalcHeapSize(const EMO_MODEL_GROUP* header) {
-    const int count = header->model_count;
-    EmHeapSize size(sizeof(EmModelGroupShared));
-    size.Add(count * sizeof(EmModelShared*));
-    for (int i = 0; i < count; ++i) {
-        const EMG_HEADER* model = header->GetModel(i);
-        if (model) size.Add(EmModelShared::CalcHeapSize(model));
-    }
-    return size.Get();
-}
-
 EmModelGroupShared::EmModelGroupShared(const EMO_MODEL_GROUP* header, const EMO_MODEL_GROUP* source) {
     m_header = header;
     m_model_count = header->model_count;

@@ -136,6 +136,8 @@ discoveries = [
   "EmMaterialContainer::GetMaterial expanded in callers tests index < 0 before it loads m_impl, so the index check comes first there.",
   "EmModel::Accept is forceinline so that EmModelGroup::Accept expands it; dllexport still emits the standalone copy, which is exact.",
   "#530: exported implicit special members of dllexport classes need only the manifest entry, not a declaration.",
+  "#1137: EmModelGroupShared::CalcHeapSize is defined inline in Eva/EmModel.h (under XGCORE_EXPORTS) because Eva/EmObjectManager expands it; the dllexport class still emits the standalone copy, which stays exact.",
+  "#1137/#983: EmModel::Draw keeps the internal MultiplyMatrix helper through operator* (EmMatrixMath.h). Calling the out-of-line EmMatrix::operator*= instead dropped it from 84.27% to 5-8%, because the caller then no longer sees the callee's register use; retail does call 0x18000f8e0 there.",
 ]
 deferred_reason = "Registers only: EmMeshGroup::CalcHeapSize, constructors of EmMeshGroup and EmModelGroup; one swapped base/index pair: EmModelGroup::Accept. Near: EmModelGroup::Draw (the constant 1 goes through eax), EmModel::Draw (null test of the local matrix list is placed differently), EmMeshGroup::Draw (stack copy scheduling), SetTexture (pool pointer kept in r10 across calls, two extra null tests). EmMeshGroupShared::CalcHeapSize sums size + n*8 before adding 0xf in retail and cl redistributes it in every form tried; EmModelShared::CalcHeapSize and constructor expand it and inherit the difference. ~EmMeshGroupShared and its constructor need the buffer pool functions (Find, Remove, CreateAdd*) visible, so start from the pool units. DrawMesh and updateSamplers were not reattempted."
 
@@ -169,14 +171,18 @@ layout_known = true
 scope_notes = "EmObjectManager keeps a locked list of reference-counted EmObjectShared entries. 0x18003bd20 is the scalar deleting destructor of EmObjectShared: ~EmObjectShared expanded, heap free, returns this."
 scope_functions = ["0x18003b900", "0x18003b910", "0x18003ba20", "0x18003bad0", "0x18003bb10", "0x18003bb50", "0x18003bb70", "0x18003bca0", "0x18003bd20", "0x18003bdd0", "0x18003be70", "0x180099a70", "0x18003bf00", "0x18003bf10", "0x18003cc60", "0x18003cda0", "0x18003d2a0", "0x18003d300", "0x18003d310", "0x18003d320", "0x180024340", "0x1800997d0"]
 class_recovery = "partial"
-recovery_notes = "#985: 13/22 listed functions exact (was 11/22). Layouts and the create/share/release flow are recovered; the pending functions keep code generation differences."
+recovery_notes = "#985: 13/22 listed functions exact (was 11/22). #1138: still 13/22; EmObjectShared::CalcHeapSize now has the retail size (0x135) and control flow. Layouts and the create/share/release flow are recovered; the pending functions keep code generation differences."
 behavior = "CreateObject validates the EMO header and shares one EmObjectShared per file: by CRC when the data is copied, by address otherwise. The last release unlinks and frees it."
 discoveries = [
   "~EmObjectShared is exact once declared throw().",
   "releaseShared calls the deleting destructor without passing the flag, so retail dropped the unused argument (link-time); ours passes 1 and tests it.",
   "The symbol extent of GetNodeHead included padding and the next leaf function; it was split in symbols.txt.",
+  "#1138: with EmModelGroupShared::CalcHeapSize inline in Eva/EmModel.h, EmObjectShared::CalcHeapSize reaches 0x135 bytes once the node and group counts are int (retail sign-extends node_count + 1 as int and counts the group loop down from a 32-bit test). An EmHeapSize object instead of the plain variable is worse here (0x126, other registers).",
+  "#1138: the constructor's parent multiply is EmMatrix::operator*= (0x18000f8e0), not the internal MultiplyMatrix helper; the node copy loop reads one EMO_NODE reference per iteration, as retail does.",
+  "#1138: retail's EmObjectShared constructor (0x500) calls the EmModelGroupShared constructor when a source header exists and expands it inline when source is null (constant argument). One body cannot give both with cl /c; this looks like LTCG partial inlining.",
+  "#1137/#1138 claim measurements (this claim only, earlier claims not recorded here): 0.3 h wall time, about 20 compile/compare iterations.",
 ]
-deferred_reason = "createShared, CreateObject and both deleting destructors: the heap receiver at each Alloc/Free call (#267). EmObjectShared::CalcHeapSize and constructor expand EmModelGroupShared::CalcHeapSize and its constructor, which live in Eva/EmModel: making that CalcHeapSize body visible raised the size match from 0xd1 to 0x12f of 0x135 bytes, so moving it to the header is the next step. Finalize: registers only. GetInstance: retail places the initialization inline after the guard test."
+deferred_reason = "createShared, CreateObject and both deleting destructors: the heap receiver at each Alloc/Free call (#267). EmObjectShared::CalcHeapSize (#1138, 85.71%, same size): retail keeps the outer alignment of the copied-header term unfolded (add 0x7f after aligning header->size) where cl folds it to add 0x70, and the two node-size products come out in the other register order. Eight forms of the copied-header term and four of the node terms gave the same code; no structural hypothesis left. EmObjectShared constructor (8.67%, 0x3f9 against 0x500): the null-source branch expands the EmModelGroupShared constructor inline (see discoveries); needs evidence about how xgcore was linked (LTCG) before another attempt. Finalize: registers only. GetInstance: retail places the initialization inline after the guard test."
 
 [[unit]]
 module = "xgcore"
