@@ -8,11 +8,21 @@
 #include "Game/Common/Chara.h"
 #include "Game/Common/OggyBaseJob.h"
 #include "Afx/IFramework.h"
+#include "DynToon/DynToonRendererInterface.h"
+#include "Game/Common/CommonSceneShadow.h"
+#include "Game/Common/FrameTiming.h"
+#include "Game/Common/LightingInterface.h"
+#include "Game/Common/Scene.h"
+#include "PostFx/PostFxInterface.h"
 #include <vector>
 
 // The original client imports this explicit render-pass specialization's data.
 namespace XG {
 extern template class RENDERPASS_API Singleton<Game::Common::GameRenderPass>;
+extern template class RENDERPASS_API Singleton<Game::Common::Scene>;
+extern template class RENDERPASS_API Singleton<Game::Common::LightingInterface>;
+extern template class RENDERPASS_API Singleton<DynToon::DynToonRendererInterface>;
+extern template class RENDERPASS_API Singleton<PostFx::PostFxInterface>;
 }
 
 namespace {
@@ -250,6 +260,245 @@ int LoadVs::vf22() {
         if (m_child10a0 == nullptr || m_child10a0->vf22()) return 1;
     }
     return 0;
+}
+
+// GUESS: names. Same camera and shadow services LoadQuest's jobs use.
+struct LoadVsCameraManager {
+    Eva::EmCamera* GetMainCamera();  // sub_1400b9180
+};
+struct LoadVsShadowManager {
+    void SetParam(const Common::ShadowParam& param);  // sub_1402d4fa0
+    void Update();                                    // sub_1402d5190
+};
+// GUESS: name. dat_1415681c0 pause query.
+int sub_140156310(LoadVsSystem* system);
+extern LoadVsCameraManager* g_14157f168;
+extern LoadVsShadowManager* g_141568248;
+
+// GUESS: names. Sub scene and pass of each draw layer (dat_1410bc108).
+struct LoadVsLayerPriority {
+    unsigned int sub_scene;
+    unsigned int pass;
+};
+extern const LoadVsLayerPriority g_load_vs_layers[3];          // dat_1410bc108
+extern const LoadVsLayerPriority g_load_vs_overlay_layers[3];  // dat_1410bc120
+
+// GUESS: names. Draw priorities of the player passes (dat_1410bc0f0 and
+// dat_1410bc140).
+extern const LoadVsLayerPriority g_load_vs_player_layers[3];
+extern const LoadVsLayerPriority g_load_vs_player_overlay_layers[6];
+
+// GUESS: names. Save state and versus options views.
+void* sub_140828ce0(void* saves);
+int sub_140850620(void* state, int player);
+struct LoadVsOptions {
+    unsigned char m_pad00[0x40];
+    int m_enabled40;
+};
+extern void* g_141568310;
+extern LoadVsOptions* g_14157f2b8;
+
+void LoadVs::PlayerDrawJob(Job::HandlePrefix* job) {
+    int player = *static_cast<int*>(job->GetTarget());
+    LoadVsOptions* options = g_14157f2b8;
+    void* state = sub_140828ce0(g_141568310);
+    if (options->m_enabled40 != 0 && state != nullptr && sub_140850620(state, player) == 3) return;
+    Eva::EmDrawContext* context = Eva::EmDraw::GetInstance()->GetContext(job->GetContextId());
+    if (context == nullptr) return;
+    Common::Scene* scene = Common::Scene::GetInstancePtr();
+    Common::DfdAaParam saved;
+    scene->GetDfdAutoAdjustment(saved);
+    Common::DfdAaParam override_param;
+    override_param.enable = 1;
+    override_param.v0 = 0.0f;
+    override_param.v1 = 20.0f;
+    override_param.v2 = 0.07f;
+    override_param.v3 = -0.1f;
+    Eva::EmGeDeviceContext* device = context->GetGeDeviceContext();
+    Eva::EmShaderContext* shader = context->GetShaderContext();
+    Eva::EmMatrix world;
+    Eva::EmMatrix view;
+    Eva::EmMatrix projection;
+    shader->GetWorldMatrix(world);
+    shader->GetViewMatrix(view);
+    shader->GetProjectionMatrix(projection);
+
+    device->PushPriority();
+    LoadVsLayerPriority priority;
+    if (m_modef04 == 2) {
+        priority = g_load_vs_player_layers[m_player_flags[player] != 0 ? 1 : 0];
+    } else {
+        priority = g_load_vs_player_layers[player / 2];
+    }
+    device->SetPrioritySubScene(priority.sub_scene);
+    device->SetPriorityPass(static_cast<Eva::EmPriorityPass>(priority.pass));
+    device->SetPriorityUser(player % 3 + 1);
+    device->ApplyPriority();
+    scene->OverrideDfdAutoAdjustment(context, override_param);
+    DrawPlayerModel(context, player);
+    scene->OverrideDfdAutoAdjustment(context, saved);
+    device->PopPriority();
+
+    device->PushPriority();
+    if (m_modef04 == 2) {
+        priority = g_load_vs_player_overlay_layers[m_player_flags[player] != 0 ? 2 : 0];
+    } else {
+        priority = g_load_vs_player_overlay_layers[player];
+    }
+    device->SetPrioritySubScene(priority.sub_scene);
+    device->SetPriorityPass(static_cast<Eva::EmPriorityPass>(priority.pass));
+    device->SetPriorityUser(1);
+    device->ApplyPriority();
+    scene->OverrideDfdAutoAdjustment(context, override_param);
+    scene->ApplyEnvToonTexture(context);
+    DrawPlayerOutline(context, player);
+    scene->OverrideDfdAutoAdjustment(context, saved);
+    device->PopPriority();
+
+    shader->SetWorldMatrix(world);
+    shader->SetViewMatrix(view);
+    shader->SetProjectionMatrix(projection);
+    m_drawn_players[player] = 1;
+}
+
+// GUESS: names. Clears a canvas pair (implementation external).
+void sub_140566a20(Eva::EmDrawContext* context, unsigned int canvas, unsigned int depth, unsigned int flags);
+extern const LoadVsLayerPriority g_load_vs_clear_layers[3];  // dat_1410bc0d8
+
+void LoadVs::SceneJob(Job::HandlePrefix*) {
+    Eva::EmDraw* draw = Eva::EmDraw::GetInstance();
+    if (draw == nullptr) return;
+    Eva::EmDrawContext* context = draw->GetContext(0);
+    if (context == nullptr) return;
+    Eva::EmGeDeviceContext* device = context->GetGeDeviceContext();
+    if (device == nullptr) return;
+    device->PushPriority();
+    device->SetPriorityScene(static_cast<Eva::EmPriorityScene>(0));
+    device->SetPrioritySubScene(16);
+    device->SetPriorityPass(static_cast<Eva::EmPriorityPass>(0));
+    device->SetPriorityUser(0);
+    device->ApplyPriority();
+    if (DynToon::DynToonRendererInterface* toon = DynToon::DynToonRendererInterface::GetInstancePtr()) {
+        device->PushPriority();
+        device->SetPrioritySubScene(2);
+        device->SetPriorityPass(static_cast<Eva::EmPriorityPass>(0));
+        toon->ExecuteDirectDynToonRenderPassRender();
+        device->PopPriority();
+        device->ApplyPriority();
+    }
+    Common::Scene* scene = Common::Scene::GetInstancePtr();
+    scene->SetMainCamera(g_14157f168->GetMainCamera());
+    scene->EnableEnvToon(0);
+    device->PushPriority();
+    device->SetPrioritySubScene(24);
+    device->SetPriorityPass(static_cast<Eva::EmPriorityPass>(0));
+    device->ApplyPriority();
+    scene->UpdateCamera();
+    scene->PreRender();
+    device->PopPriority();
+    device->ApplyPriority();
+    device->PushPriority();
+    Common::GameRenderPass* render_pass = Common::GameRenderPass::GetInstancePtr();
+    if (render_pass != nullptr && render_pass->NeedsRestart()) {
+        render_pass->Restart();
+    }
+    device->PopPriority();
+    device->ApplyPriority();
+    scene->PreRenderMain();
+    for (unsigned int i = 0; i < draw->GetContextNum(); ++i) {
+        if (Eva::EmDrawContext* other = draw->GetContext(i)) {
+            if (Eva::EmGeDeviceContext* other_device = other->GetGeDeviceContext()) {
+                other_device->SetZBufferState(1, 1);
+                other_device->PopPriority();
+            }
+        }
+    }
+    Eva::EmCanvasPortfolio::GetInstance();
+    unsigned int count = 3;
+    if (m_modef04 == 2) count = 2;
+    Common::GameRenderPass::MenuLoadVSConfig config =
+        Common::GameRenderPass::GetInstancePtr()->GetMenuLoadVSConfig();
+    for (unsigned int i = 0; i < count; ++i) {
+        device->PushPriority();
+        device->SetPrioritySubScene(g_load_vs_player_layers[i].sub_scene);
+        device->SetPriorityPass(static_cast<Eva::EmPriorityPass>(g_load_vs_player_layers[i].pass));
+        device->SetPriorityUser(0);
+        device->ApplyPriority();
+        sub_140566a20(context, config.color_b[i], config.depth, 0x808000);
+        device->PopPriority();
+        device->PushPriority();
+        device->SetPrioritySubScene(g_load_vs_clear_layers[i].sub_scene);
+        device->SetPriorityPass(static_cast<Eva::EmPriorityPass>(g_load_vs_clear_layers[i].pass));
+        device->SetPriorityUser(0);
+        device->ApplyPriority();
+        sub_140566a20(context, config.color_a[i], config.depth, 0);
+        device->PopPriority();
+    }
+}
+
+void LoadVs::FinishJob(Job::HandlePrefix*) {
+    Eva::EmDrawContext* context = Eva::EmDraw::GetInstance()->GetContext(0);
+    if (context == nullptr) return;
+    Eva::EmGeDeviceContext* device = context->GetGeDeviceContext();
+    unsigned int count = 3;
+    if (m_modef04 == 2) count = 2;
+    for (unsigned int i = 0; i < count; ++i) {
+        device->PushPriority();
+        device->SetPrioritySubScene(g_load_vs_layers[i].sub_scene);
+        device->SetPriorityPass(static_cast<Eva::EmPriorityPass>(g_load_vs_layers[i].pass));
+        device->SetPriorityUser(i + 1);
+        device->ApplyPriority();
+        DrawLayer(context, i);
+        device->PopPriority();
+        device->PushPriority();
+        device->SetPrioritySubScene(g_load_vs_overlay_layers[i].sub_scene);
+        device->SetPriorityPass(static_cast<Eva::EmPriorityPass>(g_load_vs_overlay_layers[i].pass));
+        device->SetPriorityUser(i);
+        device->ApplyPriority();
+        DrawLayerOverlay(context, i);
+        device->PopPriority();
+    }
+    device->PushPriority();
+    device->SetPrioritySubScene(20);
+    device->SetPriorityPass(static_cast<Eva::EmPriorityPass>(15));
+    device->SetPriorityUser(0);
+    device->ApplyPriority();
+    PostFx::PostFxInterface* postfx = PostFx::PostFxInterface::GetInstancePtr();
+    Eva::EmCanvasPortfolio* portfolio = Eva::EmCanvasPortfolio::GetInstance();
+    unsigned int result = postfx->GetLastPostFxResultBuffer();
+    portfolio->SetRenderTarget(context, 0, result);
+    portfolio->SetRenderTarget(context, 1, 0);
+    portfolio->SetDepthStencil(context, 0);
+    device->ApplyRenderTarget();
+    device->PopPriority();
+    if (Common::Scene* scene = Common::Scene::GetInstancePtr()) {
+        scene->EnableEnvToon(1);
+    }
+}
+
+void LoadVs::LightingJob(Job::HandlePrefix*) {
+    if (m_statef00 < 10) {
+        Common::LightingInterface::GetInstancePtr()->Update();
+    }
+}
+
+void LoadVs::PrepareJob(Job::HandlePrefix*) {
+    if (m_statef00 >= 10) return;
+    if (DynToon::DynToonRendererInterface* toon = DynToon::DynToonRendererInterface::GetInstancePtr()) {
+        toon->ExecuteDirectDynToonRenderPassUpdate();
+    }
+    Common::Scene* scene = Common::Scene::GetInstancePtr();
+    LoadVsShadowManager* shadows = g_141568248;
+    const Eva::EmCamera* camera = g_14157f168->GetMainCamera();
+    Common::ShadowParam param;
+    scene->GetShadowParam(param);
+    scene->SetMainCamera(camera);
+    shadows->SetParam(param);
+    shadows->Update();
+    LoadVsSystem* system = g_1415681c0;
+    float delta = Common::GetFrameDelta();
+    if (system != nullptr && sub_140156310(system)) delta = 0.0f;
+    scene->UpdateSystemTime(delta);
 }
 
 }  // namespace Menu

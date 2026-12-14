@@ -51,6 +51,7 @@ public:
     void MakeDynToonRenderPassTaskState(int update_arg, int render_arg, int unused,
                                         RenderPass::SubScenePriority priority,
                                         RenderPass::SubScenePriority unused_priority);
+    void ExecuteDirectDynToonRenderPassUpdate();
     void ExecuteDirectDynToonRenderPassRender();
     void RequestRerenderDynToon();
 

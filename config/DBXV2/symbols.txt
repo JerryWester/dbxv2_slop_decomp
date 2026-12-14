@@ -25541,13 +25541,13 @@
 0x140566b50 0xc8 sub_140566b50 kind=func
 0x140566c20 0x7a XG::Game::Menu::MapFile::vf01 kind=func  # guess
 0x140566ca0 0x264 ?ReleaseParts@LoadVs@Menu@Game@XG@@AEAAXXZ kind=func  # GUESS name; #990
-0x140566f10 0x83 sub_140566f10 kind=func
+0x140566f10 0x83 ?PlayerDrawJob@LoadVs@Menu@Game@XG@@AEAAXPEAUHandlePrefix@Job@4@@Z kind=func  # LoadVs job callback, section 23; #1127
 0x140566f93 0x26d frag_140566f93 kind=frag
 0x140567200 0xc frag_140567200 kind=frag
-0x140567210 0x28 sub_140567210 kind=func
+0x140567210 0x28 ?FinishJob@LoadVs@Menu@Game@XG@@AEAAXPEAUHandlePrefix@Job@4@@Z kind=func  # LoadVs job callback, section 24; #1127
 0x140567238 0x1d3 frag_140567238 kind=frag
 0x14056740b 0x13 frag_14056740b kind=frag
-0x140567420 0x31 sub_140567420 kind=func
+0x140567420 0x31 ?SceneJob@LoadVs@Menu@Game@XG@@AEAAXPEAUHandlePrefix@Job@4@@Z kind=func  # LoadVs job callback, section 21; #1127
 0x140567451 0x1d frag_140567451 kind=frag
 0x14056746e 0x1a frag_14056746e kind=frag
 0x140567488 0x13 frag_140567488 kind=frag
@@ -25566,7 +25566,8 @@
 0x140567d52 0x88 frag_140567d52 kind=frag
 0x140567dda 0xf frag_140567dda kind=frag
 0x140567de9 0xe frag_140567de9 kind=frag
-0x140567e20 0x17 sub_140567e20 kind=func
+0x140567e00 0x1b ?LightingJob@LoadVs@Menu@Game@XG@@AEAAXPEAUHandlePrefix@Job@4@@Z kind=func  # LoadVs job callback, section 18; #1127
+0x140567e20 0x17 ?PrepareJob@LoadVs@Menu@Game@XG@@AEAAXPEAUHandlePrefix@Job@4@@Z kind=func  # LoadVs job callback, section 2; #1127
 0x140567e37 0x8 frag_140567e37 kind=frag
 0x140567e3f 0x137 frag_140567e3f kind=frag
 0x140567f76 0x33 frag_140567f76 kind=frag
