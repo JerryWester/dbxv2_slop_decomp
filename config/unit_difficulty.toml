@@ -1599,6 +1599,22 @@ discoveries = []
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/CPacketMobStateLite"
+band = 2
+reason = "#1177 C-0023 ordered class-scope exploration, untouched prospective queue_rank152/printed G-only band2/effort8.95/low. Full five-method scope410bytes/largest155,implementation3.4375/setup8/total11.4375. All65 ready entries outside assignment; earlier task candidates verified/pushed/queued, no earlier eligible task candidate skipped."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x14021d2e0", "0x14021d330", "0x14021d3e0", "0x14021e120", "0x14021e560"]
+scope_notes = "#1177 five owned starts reviewed after live claim/races. Native vtable140f91450, six-slot boundary and three-node RTTI identify Lite : NetPacketBase : INetPacket. Fixed ctor21d2e0 passes20 payload bytes; dtor21d330/G21d3e0 only delegate base/conditionally free wrapper; factory21e120 allocates24/rejects null/preserves supplied size. Owned vf01 at21e560 checks type/subtype/virtual data and inline NaN/infinity classification of float at0c. Other type/subtype/data/size getters inherited. View20-byte extent and float offset statically checked, remaining payload fields opaque."
+class_recovery = "partial"
+recovery_notes = "24-byte wrapper extent, six-slot virtual interface, borrowed ownership, all five known methods and allocation/cleanup contracts reviewed. MobStateLiteData is an observed20-byte view, not the original nominal payload type. Float meaning, opaque fields and event/transmission behavior remain unknown."
+behavior = "Borrows20-byte Lite data through the fixed constructor; tagged-XG factory also accepts runtime size. Validator compares header type/subtype to virtual getters, rejects null virtual data and rejects NaN/infinity at payload0c using float representation bits. All5/5 listed methods exact410bytes with physical/EH/RTTI audits."
+elapsed_hours = 0.101
+iterations = 2
+discoveries = ["#1177 initial source matches four lifetime/factory methods255bytes; validator158 versus155bytes/82.98%. Copied integer bits in NaN classification produce a second memory operand and reversed mask scheduling, three extra bytes. Native uses one integer load; existing CPacketMasterExit.cpp documents this matching idiom through a bit reference.", "#1177 attempt2 changes only the owned inline NaN helper local to const unsigned int&. This expresses the observed shared bit view and gives155-byte validator exact,5/5 total410bytes. Infinity classifier unchanged. No forced register/volatile constraints, false visibility/exception annotation, module flag or provider change. All four initially exact instruction/full-relocation tuples unchanged.", "#1177 strict audit confirms10 physical refs,4 unwind ranges,2 IP states,2 cleanup/terminate actions,6 virtual slots, weak deleting alias, handler/COL/type/self and all RTTI base/PMD records. No unclaimed helper/provider native body review or shared header definitions changed.", "#1177 calibration covers this claim only and its two source compiler/compare attempts. Full shared nj,629-object/per-function/full-reference preservation baseline,119 tooling tests,relocation/rank checks and progress regeneration run before work-branch push. No game/network/Windows EH execution or behavior harness; exact code/metadata comparison supplies matching evidence."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/CPacketMobStatePlayerRaidHypnoDamageBreak"
 band = 1
 reason = "Claim #1052: packet TU of the battle mob state sync (CPacketMobStatePlayerRaidHypnoDamageBreak). 4/4 exact with MSVC v141 and the packet-only inline_level 2 (#806)."
