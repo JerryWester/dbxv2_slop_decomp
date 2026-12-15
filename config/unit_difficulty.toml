@@ -663,6 +663,22 @@ discoveries = ["#1169 first source compile matches all listed bodies. Strict aud
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/CPacketSystemCombiNetDisconnectNtc"
+band = 2
+reason = "#1170 C-0020 ordered class-scope exploration, untouched prospective queue_rank 157, printed band 2 / effort 8.95 / low confidence for generated 70-byte G. Reviewed scope 2 methods / 201 bytes / largest 131, implementation 2.0586 plus setup 8. All 65 ready DBXV2 candidates were outside the assigned five packets; preceding authorized candidates verified/pushed/queued, no earlier eligible skip."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x14020e860", "0x14020ec30"]
+scope_notes = "#1170 all owned starts reviewed after claim and both races. Native vtable 0x140f8d9d0 and three-node RTTI establish CPacketSystemCombiNetDisconnectNtc : NetPacketBase : INetPacket, 24-byte wrapper with no added fields. Six slots: own G, existing folded validator 20ef10 (Combination provider, not duplicated or credited), inherited GetType/GetSubType/GetData/GetSize. No distinct fixed-size constructor or out-of-line destructor identified in the reviewed scope; both runtime constructor and empty destructor inline into the owned roots. Factory allocates 24 bytes, rejects null data and preserves caller size. No additional owned starts identified by this review."
+class_recovery = "partial"
+recovery_notes = "Wrapper extent, base layout, six-slot interface, borrowed payload, all listed lifetime/factory methods and allocator/cleanup contracts reviewed. Original payload nominal type and full field meanings remain unknown; CombiNetDisconnectData is only the existing receive-side view. No event/transmission recovery or shared-validator implementation credit."
+behavior = "Borrowed-data wrapper with null-guarded tagged-XG factory accepting runtime size. No distinct fixed-size constructor or out-of-line destructor identified in the reviewed scope; both runtime constructor and empty destructor inline into the owned roots. Base destruction releases no payload; G optionally frees only the wrapper. 2/2 listed methods exact, 201 bytes, with physical references and exception metadata audited."
+elapsed_hours = 0.0408
+iterations = 1
+discoveries = ["#1170 first source compile matches all listed bodies. Strict audit confirms 6 physical call/data references, 2 unwind ranges, 2 IP states, 2 cleanup/terminate actions, six virtual slots and complete RTTI base/PMD fields. Shared validator physically aliases existing matched 20ef10; weak vector deleting symbol resolves to owned scalar G.", "No existing header/function definitions changed. Full shared-nj build, 622-object preservation baseline, tooling tests, relocation/rank checks and progress regeneration run before push; evidence stays under ignored build/xt-C-0020/net-ntc. Calibration covers #1170 only."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/CPacketSystemCombination"
 band = 2
 reason = "#1107 concrete shared packet prerequisite for#1104, manual exploration queue_rank1; full nine604bytes/largest131, band2/effort12.5078/medium. Actual RTTI in#1105 disproves initial Announce pairing: four actual Combination starts were already reviewed there, so not genuinely untouched. Changed evidence establishes actual CombinationNtc/Req provider used by event and shared validator bound by25 RTTI-validated packet vtables (nine local Combi/Combination plus16 other Gbb/Hit wrappers). No untouched ready work; remaining expanded NetDisconnect3/20.8789/full AllstarHUD3/21.3008 are larger. Ordinary ready EmRandom1/5.57,LobbyHudChapter1/6.07,NrtChoiceList2/3.58,MaterialUtil2/3.96,NrtChoiceRecord2/4.04 retain prior boundaries.9/9 listed exact604bytes under approved packet-only inline_level2 (#806)."

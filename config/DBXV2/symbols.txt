@@ -9872,7 +9872,7 @@
 0x14020ea80 0x83 XG::Game::Battle::CPacketSystemCombiAnnounceReq::CPacketSystemCombiAnnounceReq_ctor_or_dtor_1 kind=func  # guess
 0x14020eb10 0x83 ?Create@CPacketSystemCombiDownRecovery@Battle@Game@XG@@SAPEAV1234@PEBXH@Z kind=func  # CPacketSystemCombiDownRecovery; #1168
 0x14020eba0 0x83 ?Create@CPacketSystemCombiHud@Battle@Game@XG@@SAPEAV1234@PEBXH@Z kind=func  # CPacketSystemCombiHud; #1169
-0x14020ec30 0x83 XG::Game::Battle::CPacketSystemCombiNetDisconnectNtc::CPacketSystemCombiNetDisconnectNtc_ctor_or_dtor_1 kind=func  # guess
+0x14020ec30 0x83 ?Create@CPacketSystemCombiNetDisconnectNtc@Battle@Game@XG@@SAPEAV1234@PEBXH@Z kind=func  # CPacketSystemCombiNetDisconnectNtc; #1170
 0x14020ecc0 0x83 XG::Game::Battle::CPacketSystemCombiNetDisconnectReq::CPacketSystemCombiNetDisconnectReq_ctor_or_dtor_2 kind=func  # guess
 0x14020ed50 0x83 XG::Game::Battle::CPacketSystemCombiNoticeSE::CPacketSystemCombiNoticeSE_ctor_or_dtor_1 kind=func  # guess
 0x14020ede0 0x83 ?Create@CPacketSystemCombinationNtc@Battle@Game@XG@@SAPEAV1234@PEBXH@Z kind=func  # CPacketSystemCombination; #1107
