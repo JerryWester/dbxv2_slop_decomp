@@ -10,6 +10,8 @@ public:
     CPacketMobStatusRecv(const void* data, int size) : NetPacketBase(data, size) {}
     explicit CPacketMobStatusRecv(const void* data);
     ~CPacketMobStatusRecv() override;
+    // Own return-one validator, folded at 0x14001fa10.
+    int vf01() override;
     static CPacketMobStatusRecv* Create(const void* data, int size);
 };
 static_assert(sizeof(CPacketMobStatusRecv) == 0x18, "observed factory allocation");
