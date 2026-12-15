@@ -18,7 +18,7 @@ class NetPacketBase : public INetPacket {
 public:
     NetPacketBase(const void* data, int size);  // 0x14046c430, caller ABI
     ~NetPacketBase() override;                 // 0x14046c450, caller ABI
-    int vf01() override;                       // folded return-one at 0x14001fa10
+    int vf01() override;                       // external base validator, 0x14046c4a0
     int GetType() override;                    // ICF 0x1401ff580
     int GetSubType() override;                 // ICF 0x1401ff570
     const void* GetData() override;            // ICF 0x140098f00, reads +8
