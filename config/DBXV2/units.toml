@@ -651,6 +651,11 @@ functions = ["0x1403c2a20", "0x1403c2a30"]
 [[unit]]
 name = "Game/Network/CNetworkIfReward"
 functions = ["0x140777aa0", "0x140777aac", "0x140777ac0", "0x140777b70", "0x140777c30"]
+
+[[unit]]
+name = "Game/Network/CNetworkBNIDLink"
+functions = [
+    "0x140775d30","0x140775d3c", "0x140775d50", "0x140775e00", "0x140775e90"]
 complete = false
 
 [[unit]]

@@ -4026,6 +4026,24 @@ deferred_reason = "Recover actual opaque storage construction/type and initializ
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Network/CNetworkBNIDLink"
+band = 3
+reason = "#1207 / C-0075 / C-0092 / C-0095: bounded class construction/destruction, public login listener, real SDK string ownership and shared destructor call boundary raise generated band2 to3."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x140775d30", "0x140775d3c", "0x140775d50", "0x140775e00", "0x140775e90"]
+scope_notes = "Five lifetime roots452B: own base ordinary destructor11, secondary adjustor9, concreteG170, baseG49, factory213. Factory FuncInfo action1 proves775d30; fresh amendment/races precede its bounded own-vptr restore. RTTI establishes public NetworkBNIDLink(primary0) and public ILoginListener(+8), with tables13/13/16 plus shared16-slot default metadata. Allocation0x78 (120 bytes); raw widths10/18/20/28 and component30 of72B with opaque8 prefix, std::string+8 and std::wstring+28. C95 permits600ba0 external component initialization,6ac970/6ae4c0 external listener registration/removal, and five bounded zero-credit factory metadata actions. All provider bodies remain unread. C92 permits declaration-only ILoginListener header; shared4709e0 and guessed775c90 remain unclaimed/unread. Present.h/PresentListener2 is untouched; nominal overlap needs its own later declaration-contract task. No link/login/token/session handshake, validation, access/ownership/entitlement or anti-cheat body is implemented or followed."
+class_recovery = "partial"
+recovery_notes = "Claim #1207: 4/5 normal instruction/physical-reference matches282/452B; complete=false. ConcreteG native170/source169 is a clean partial: native inlines shared ILogin base-vptr restore while source calls external destructor4709d0; common prefix/tail and all26 paired physical refs verified, with removed vptr reference and added call explicit. Root unwind bytes/flags match, concrete range length and final IP transition differ0x97->0x96; no full EH equivalence. Factory FuncInfo states/IP map match; five source-capped metadata actions92B have equal normalized instructions and caller-proven targets, zero new matching credit. ILogin dtor4709d0 and component dtor4e18f0 identities are ONLY owned action/receiver/stage aliases, no independent provider-body or metadata proof. Source implicit SDK cleanup and original component nominal type/prefix semantics remain unverified beyond owned inline narrow/wide cleanup and construction ABI. Guard227a70 equals frozen matched LobbySaveReference24 with evidenced release6a3f20 namespace alias. All58 slots/full COL/type/self/CHD/BCD/public base metadata verified. Own partialG narrow cleanup calls041a50; historical041a50/020520 SDK naming conflict stays untouched, no tool-green or provider proof claimed. Field ownership/schema and unknown uncalled callback API remain unrecovered."
+behavior = "Replaces singleton through virtual deletion, allocates0x78 (120) bytes, zeros scalar state and externally constructs component30, then registers public login listener under external save reference. Destruction removes listener, clears state10 and cleans real narrow/wide SDK string members; shared login destruction stays external."
+elapsed_hours = 0.604
+iterations = 2
+discoveries = ["#1207 two C++ source compiles: initial natural layout produced3/4 exact271/441; owned metadata then proved ordinary base destructor11 and corrected base slots2/5 to pure, preserving all initial source root maps and adding one match.", "No exception/visibility/inline-provider probe was attempted. The natural shared-destructor boundary partial is retained under parent review; C95 five metadata actions stop at RET/external tail jump and never follow providers.", "Frozen baseabe8ee595a1260129523cecb16920f7112e3a693 contains647 current source objects; warm IfReward object/target/receipt is obsolete there, separately hash-preserved and excluded from current counts despite later main landing2cfc15af."]
+blockers = ["Shared ILoginListener destructor visibility/definition contract needs a separate authorized evidence-backed investigation; source external-call boundary differs from native inline-vptr restore. Providers stay unread under this lifetime claim."]
+deferred_reason = "Shared ILogin destructor visibility/definition contract and original component API/provider cleanup metadata require separate authorized evidence. PresentListener2 nominal overlap is future declaration-contract work. No shared or service implementation expansion is authorized by this lifetime task."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Network/CNetworkVote"
 band = 3
 reason = "Claim #1200/C-0075 through C-0080: bounded singleton construction/replacement and destruction, two opaque owned storage members, multiple inheritance and exception cleanup; initial generated pair was band2, expanded lifetime scope raises ownership/EH complexity."

@@ -34944,10 +34944,12 @@
 0x1407759c0 0xc5 sub_1407759c0 kind=func
 0x140775a90 0x1ff sub_140775a90 kind=func
 0x140775c90 0x92 XG::Game::Network::NetworkBNIDLink::NetworkBNIDLink_ctor_or_dtor_1 kind=func  # guess
+0x140775d30 0xb ??1NetworkBNIDLink@Network@Game@XG@@UEAA@XZ
+0x140775d3c 0x9 ??_ECNetworkBNIDLink@Network@Game@XG@@W7EAAPEAXI@Z kind=func  # own secondary deleting adjustor, #1207
 0x140775d50 0xaa ??_GCNetworkBNIDLink@Network@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x140775e00 0x31 ??_GNetworkBNIDLink@Network@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x140775e40 0x4c XG::Game::Network::CNetworkBNIDLink::vf12 kind=func  # guess
-0x140775e90 0xd5 XG::Game::Network::CNetworkBNIDLink::CNetworkBNIDLink_ctor_or_dtor_1 kind=func  # guess
+0x140775e90 0xd5 ?Create@CNetworkBNIDLink@Network@Game@XG@@SAXXZ kind=func  # own singleton factory, #1207
 0x140775f70 0x2a sub_140775f70 kind=func
 0x140775fa0 0x90 XG::Game::Network::CNetworkBNIDLink::vf11 kind=func  # guess
 0x140776030 0x25 sub_140776030 kind=leaf
