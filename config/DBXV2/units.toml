@@ -674,6 +674,11 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Network/CNetworkUniverseArtsFestival"
+complete = false
+functions = ["0x14078bc00", "0x14078c0a0", "0x14078c3f4", "0x14078c400", "0x14078c550"]
+
+[[unit]]
 name = "Game/Network/CNetworkVote"
 functions = ["0x14077bbf0", "0x14077bd3c", "0x14077bd50", "0x14077be00", "0x14077bee0"]
 complete = false
