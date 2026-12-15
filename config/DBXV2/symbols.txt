@@ -20768,10 +20768,10 @@
 0x1404659c9 0xaa frag_1404659c9 kind=frag
 0x140465a73 0xe frag_140465a73 kind=frag
 0x140465a90 0x46 sub_140465a90 kind=func
-0x140465ae0 0x27 XG::Game::MatchingLobby::CPacketMobStatusReq::CPacketMobStatusReq_ctor_or_dtor_1 kind=func  # guess
-0x140465b10 0xf sub_140465b10 kind=leaf
+0x140465ae0 0x27 ??0CPacketMobStatusReq@MatchingLobby@Game@XG@@QEAA@PEBX@Z kind=func  # CPacketMobStatusReq; #1180
+0x140465b10 0xf ??1CPacketMobStatusReq@MatchingLobby@Game@XG@@UEAA@XZ kind=leaf  # CPacketMobStatusReq; #1180
 0x140465b20 0x46 ??_GCPacketMobStatusReq@MatchingLobby@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x140465b70 0x83 XG::Game::MatchingLobby::CPacketMobStatusReq::CPacketMobStatusReq_ctor_or_dtor_2 kind=func  # guess
+0x140465b70 0x83 ?Create@CPacketMobStatusReq@MatchingLobby@Game@XG@@SAPEAV1234@PEBXH@Z kind=func  # CPacketMobStatusReq; #1180
 0x140465c00 0xc0 XG::Game::MatchingLobby::NeMobStateReqEvent::NeMobStateReqEvent_ctor_or_dtor_1 kind=func  # guess
 0x140465cf0 0x3c ??_G?$Singleton@VNeMobStateReqEvent@MatchingLobby@Game@XG@@@XG@@UEAAPEAXI@Z kind=func  # medium
 0x140465d30 0x80 ??_GNeMobStateReqEvent@MatchingLobby@Game@XG@@UEAAPEAXI@Z kind=func  # medium
