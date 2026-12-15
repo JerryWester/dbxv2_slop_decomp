@@ -8204,6 +8204,24 @@ discoveries = ["A `switch` with cases 3,4,5 produces the `add eax,-3; cmp eax,2`
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/GBBMsObject"
+band = 2
+reason = "Claim #1222 / C137-C139: exploratory class expansion stopped after the GUESS lifetime candidate failed to establish own-class construction identity. No source TU or deleting-only fragment was created."
+scope_reviewed = false
+layout_known = false
+scope_functions = ["0x1401a68a0", "0x1401a6930"]
+scope_notes = "#1222 owned RTTI establishes the GBB base/table and two subclasses, but does not identify a constructor. Guarded candidate 0x1401a68a0 read 70 raw = 70 decoded bytes, zero lookahead, RET at offset69; no own-class vptr store before terminal. Original guessed label is not construction/TU proof. Direct and indirect call identities remain opaque; no provider followed. The G body and shared slot2 remain unread. Proof: build/xt-C-0139-gbbmsobject/prefix-constructor_candidate.json SHA256 fbaa835b88739e0b449eae25dc109261f6f485ecb5f8d81409a6e9848f8804f5."
+class_recovery = "unknown"
+recovery_notes = "No class layout/API source implementation or matching credit. Self-only RTTI and related tables establish metadata relationships, not lifetime identity, allocation extent or original field/ownership types. Shared slot2 also occurs in unrelated ShenronErodeObject; C139 leaves it declaration-only/outside this claim."
+behavior = "Symbol/RTTI and bounded lifetime-identity triage only; no C++ implementation."
+elapsed_hours = 0.125
+iterations = 0
+discoveries = ["#1222 full fresh-main NJ preceded claim and 655-source/target raw object/function-map/runtime/EH/RTTI/data/directive baselines. No source/header/manifest/symbol changes or provider-body reads.", "#1222 initial own-claim API-list omission stopped safely before body read; refreshed own-present immediate and delayed races passed. Five guard negatives reject prose/metadata-only/substituted shared/unknown-selector/arbitrary-address authority before image open.", "#1222 staged candidate reached terminal with own construction identity unestablished. No continuation permit, G/shared-slot read, native re-read or source compile/compare attempt. Elapsed hours cover claim-to-release-preparation wall time, not active labor or implementation verification."]
+blockers = ["Need independent symbol/caller/owned-metadata evidence for an actual GBB construction/lifetime entry and class/TU ownership. The initial GUESS candidate did not establish identity; C139 forbids landing a deleting-only unit."]
+deferred_reason = "#1222 released under C139 after construction identity was unestablished. Revisit only with new independently bounded lifetime/TU evidence and renewed approval/claim/races. Shared slot2 stays external; subclass lifetime/TU expansion requires an explicit coordinator QUESTION and approval."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/HudCockpit"
 band = 4
 blockers = ["Needs the destination type of the constructor's float4 fills before another attempt; see deferred_reason."]
