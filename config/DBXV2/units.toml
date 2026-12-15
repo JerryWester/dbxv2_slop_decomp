@@ -20,6 +20,12 @@ name = "crt/exe_main"
 functions = ["0x140ab6cf4"]
 
 [[unit]]
+name = "Game/Corn/Match/CSessionJoinInfo"
+inline_level = 2
+complete = false
+functions = ["0x14075b370", "0x14075b3b0", "0x14075b3c0", "0x14075b470", "0x14075b4b0", "0x14075b5a0"]
+
+[[unit]]
 name = "Game/Corn/Match/Manager"
 functions = [
   "0x14075777c", "0x140757788", "0x1407578d0", "0x140757a30",

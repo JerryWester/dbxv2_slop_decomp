@@ -34312,12 +34312,12 @@
 0x14075b2b0 0x50 sub_14075b2b0 kind=func
 0x14075b300 0x8 sub_14075b300 kind=leaf
 0x14075b310 0x52 sub_14075b310 kind=func
-0x14075b370 0x40 XG::Game::Corn::Match::CSessionJoinInfo::CSessionJoinInfo_ctor_or_dtor_1 kind=func  # guess
-0x14075b3b0 0xb sub_14075b3b0 kind=leaf
-0x14075b3c0 0xaf sub_14075b3c0 kind=leaf
+0x14075b370 0x40 ??0CSessionJoinInfo@Match@Corn@Game@XG@@QEAA@XZ kind=func   # CSessionJoinInfo scope; #1197
+0x14075b3b0 0xb ??1SessionJoinInfo@Match@Corn@Game@XG@@UEAA@XZ kind=leaf  # CSessionJoinInfo scope; #1197
+0x14075b3c0 0xaf ??4CSessionJoinInfo@Match@Corn@Game@XG@@QEAAAEAV01234@AEBV01234@@Z kind=leaf  # CSessionJoinInfo scope; #1197
 0x14075b470 0x31 ??_GSessionJoinInfo@Match@Corn@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x14075b4b0 0xef XG::Game::Corn::Match::CSessionJoinInfo::CSessionJoinInfo_ctor_or_dtor_2 kind=func  # guess
-0x14075b5a0 0x8a XG::Game::Corn::Match::CSessionJoinInfo::CSessionJoinInfo_ctor_or_dtor_3 kind=func  # guess
+0x14075b4b0 0xef ?CreateFromPayload@CSessionJoinInfo@Match@Corn@Game@XG@@SAPEAV12345@PEBX@Z kind=func   # CSessionJoinInfo scope; #1197
+0x14075b5a0 0x8a ?CreateFromValues@CSessionJoinInfo@Match@Corn@Game@XG@@SAPEAV12345@PEAXI@Z kind=func   # CSessionJoinInfo scope; #1197
 0x14075b630 0x5 sub_14075b630 kind=leaf
 0x14075b640 0x8 sub_14075b640 kind=leaf
 0x14075b650 0x8e sub_14075b650 kind=func
