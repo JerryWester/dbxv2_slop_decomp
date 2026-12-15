@@ -19,6 +19,10 @@ public:
     void Release() override;                  // shared external fold 0x140326100
     const void* GetValue08() override;         // shared external fold 0x140098f00
 
+    // External contracts observed in the searched-session factory only.
+    void Func75B640(const void* value);
+    void SetKind(unsigned int value);  // existing +0x20 setter fold 0x140043410
+
     static CSessionJoinInfo* CreateFromPayload(const void* payload);
     static CSessionJoinInfo* CreateFromValues(void* value08, unsigned int value10);
 
