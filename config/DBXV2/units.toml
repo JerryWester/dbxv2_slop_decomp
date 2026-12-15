@@ -649,6 +649,11 @@ name = "Game/ILobby"
 functions = ["0x1403c2a20", "0x1403c2a30"]
 
 [[unit]]
+name = "Game/Network/CNetworkIfReward"
+functions = ["0x140777aa0", "0x140777aac", "0x140777ac0", "0x140777b70", "0x140777c30"]
+complete = false
+
+[[unit]]
 name = "Game/Network/CNetworkVote"
 functions = ["0x14077bbf0", "0x14077bd3c", "0x14077bd50", "0x14077be00", "0x14077bee0"]
 complete = false

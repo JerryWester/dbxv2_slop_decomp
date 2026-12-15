@@ -34988,10 +34988,12 @@
 0x140777900 0xb1 sub_140777900 kind=func
 0x1407779c0 0x99 sub_1407779c0 kind=func
 0x140777a60 0x3d XG::Game::Network::NetworkIfReward::NetworkIfReward_ctor_or_dtor_1 kind=func  # guess
+0x140777aa0 0xb ??1NetworkIfReward@Network@Game@XG@@UEAA@XZ kind=func  # factoryEH proves own base destructor, #1204
+0x140777aac 0x9 ??_ECNetworkIfReward@Network@Game@XG@@W7EAAPEAXI@Z kind=func  # own secondary deleting adjustor, #1204
 0x140777ac0 0xab ??_GCNetworkIfReward@Network@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x140777b70 0x31 ??_GNetworkIfReward@Network@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x140777c10 0x1c XG::Game::Network::CNetworkIfReward::vf04 kind=func  # guess
-0x140777c30 0xf1 XG::Game::Network::CNetworkIfReward::CNetworkIfReward_ctor_or_dtor_1 kind=func  # guess
+0x140777c30 0xf1 ?Create@CNetworkIfReward@Network@Game@XG@@SAXXZ kind=func  # own singleton factory, #1204
 0x140777d30 0x2a sub_140777d30 kind=func
 0x140777d70 0x69 XG::Game::Network::CNetworkIfReward::vf07 kind=func  # guess
 0x140777de0 0x6d XG::Game::Network::CNetworkIfReward::vf09 kind=func  # guess
