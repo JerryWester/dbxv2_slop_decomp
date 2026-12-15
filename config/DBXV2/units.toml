@@ -669,6 +669,11 @@ functions = ["0x14077bbf0", "0x14077bd3c", "0x14077bd50", "0x14077be00", "0x1407
 complete = false
 
 [[unit]]
+name = "Game/Network/CRankManager"
+functions = ["0x140779870", "0x140779880", "0x14077988c", "0x1407798a0", "0x1407798f0", "0x140779970", "0x1407799c0"]
+complete = true
+
+[[unit]]
 name = "Game/Quest/ArchiveFlowScript"
 functions = ["0x1407fbf50", "0x1407fbf80", "0x1407fbfd0"]
 complete = true
