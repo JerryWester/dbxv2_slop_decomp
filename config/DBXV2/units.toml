@@ -2325,6 +2325,12 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/MatchingLobby/CPacketMobPos"
+inline_level = 2
+complete = true
+functions = ["0x140464940", "0x140464970", "0x1404649d0", "0x140464a20"]
+
+[[unit]]
 name = "Game/Menu/ArtBookBg"
 complete = true
 functions = ["0x1404c1f60", "0x1404c2010", "0x1404c20b0"]
