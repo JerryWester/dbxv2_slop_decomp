@@ -9562,11 +9562,11 @@
 0x1401fefd0 0x156 sub_1401fefd0 kind=func
 0x1401ff130 0x171 sub_1401ff130 kind=func
 0x1401ff2b0 0x21c sub_1401ff2b0 kind=func
-0x1401ff4d0 0x2b XG::Game::Battle::NetPacketBase::NetPacketBase_ctor_or_dtor_1 kind=func  # guess
-0x1401ff500 0x16 sub_1401ff500 kind=leaf
-0x1401ff520 0xb sub_1401ff520 kind=leaf
+0x1401ff4d0 0x2b sub_1401ff4d0 kind=func  # excluded false Battle Base guess; #1191
+0x1401ff500 0x16 ??0NetPacketBase@Battle@Game@XG@@QEAA@PEBXH@Z kind=leaf  # Battle NetPacketBase; #1191
+0x1401ff520 0xb ??1NetPacketBase@Battle@Game@XG@@UEAA@XZ kind=leaf  # Battle NetPacketBase; #1191
 0x1401ff530 0x31 ??_GINetPacket@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1401ff590 0x50 XG::Game::Battle::NetPacketBase::vf01 kind=func  # guess
+0x1401ff590 0x50 ?vf01@NetPacketBase@Battle@Game@XG@@UEAAHXZ kind=func  # Battle NetPacketBase; #1191
 0x1401ff5e0 0x239 sub_1401ff5e0 kind=func
 0x1401ff820 0x64 ??0NeSystemUseAbility@Battle@Game@XG@@QEAA@XZ kind=func  # #951
 0x1401ff8b0 0x81 sub_1401ff8b0 kind=func
