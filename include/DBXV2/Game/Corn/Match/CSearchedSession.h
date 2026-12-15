@@ -16,7 +16,7 @@ public:
     virtual void SetInfo(const SessionCreateInfo& info) = 0;
     virtual SessionCreateInfo* GetInfo() = 0;
     virtual CSessionJoinInfo* CreateJoinInfo() = 0;
-    virtual void vf08() = 0;
+    virtual void* vf08() = 0;
 };
 
 class CSearchedSession : public SearchedSession {
@@ -30,7 +30,17 @@ public:
     void SetInfo(const SessionCreateInfo& info) override;
     SessionCreateInfo* GetInfo() override;
     CSessionJoinInfo* CreateJoinInfo() override;
-    void vf08() override;   // external shared fold 0x14063d0b0
+    void* vf08() override;   // external shared fold 0x14063d0b0
+
+    // #1202 / C-0084: external declarations from observed caller ABI only.
+    // Original names, pointee schema and nominal parameter/reference types
+    // remain unrecovered; these declarations add no provider implementation.
+    unsigned __int64* Func75A230();
+    void Func75A280(const void* value);
+    void Func75A270(unsigned int value);
+    void Func75A260(unsigned int value);
+    void Func75A330(const void* value);
+    void Func75A2B0(const void* value);
 
 private:
     unsigned char m_data08[0x81];
