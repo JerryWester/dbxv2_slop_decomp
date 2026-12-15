@@ -10,6 +10,8 @@ public:
     CPacketMobStatusReq(const void* data, int size) : NetPacketBase(data, size) {}
     explicit CPacketMobStatusReq(const void* data);
     ~CPacketMobStatusReq() override;
+    // Own return-one validator, folded at 0x14001fa10.
+    int vf01() override;
     static CPacketMobStatusReq* Create(const void* data, int size);
 };
 static_assert(sizeof(CPacketMobStatusReq) == 0x18, "observed factory allocation");
