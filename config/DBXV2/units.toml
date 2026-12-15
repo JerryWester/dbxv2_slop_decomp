@@ -1729,6 +1729,12 @@ complete = false
 functions = ["0x14075a0b0", "0x14075a130", "0x14075a160", "0x14075a170", "0x14075a1b0", "0x14075a220", "0x14075a250", "0x14075a490"]
 
 [[unit]]
+name = "Game/Corn/Match/CMemberInfo"
+inline_level = 2
+complete = false
+functions = ["0x1407593b0", "0x140759550", "0x1407595f0", "0x1407597b0", "0x14075bfe0"]
+
+[[unit]]
 name = "Game/Corn/Match/CSession"
 functions = [
   "0x14075bda0", "0x14075c1e0", "0x14075c290", "0x14075cc20", "0x14075cea0",
