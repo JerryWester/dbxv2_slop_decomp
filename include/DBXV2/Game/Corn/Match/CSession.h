@@ -45,9 +45,62 @@ public:
 
 namespace Match {
 
+class CSessionSub4C0;
+class SessionJoinSource;
+class CMemberInfo;
+
+// Session's native 47-slot prefix. Signatures use the existing derived ABI
+// views; original nominal types/names are still partial. Optional defaults
+// stay external shared-stub declarations, including uncertain return semantics.
 class Session {
 public:
     virtual ~Session() {}
+    virtual void vf01() = 0;
+    virtual int IsActive() = 0;
+    virtual unsigned int GetPhase() const = 0;
+    virtual void Abort() = 0;
+    virtual void Create(const CSessionSub4C0* info) = 0;
+    virtual void Join(const SessionJoinSource* source) = 0;
+    virtual int IsConnecting() = 0;
+    virtual int IsConnected() = 0;
+    virtual void Leave() = 0;
+    virtual int IsLeaving() = 0;
+    virtual int IsIdle() = 0;
+    virtual int AreMembersReady() = 0;
+    virtual void vf13() = 0;
+    virtual unsigned int GetMemberCapacity() const = 0;
+    virtual unsigned int GetMemberCount() const = 0;
+    virtual int GetHostIndex() const = 0;
+    virtual int GetLocalIndex() const = 0;
+    virtual CMemberInfo* GetMember(unsigned int index) = 0;
+    virtual CSessionSub4C0* GetInfo() = 0;
+    virtual void vf20();  // existing shared default; declaration only
+    virtual void vf21(float);  // existing shared default; declaration only
+    virtual void vf22(float);  // existing shared default; declaration only
+    virtual void vf23(float);  // existing shared default; declaration only
+    virtual int IsVoiceChatActive() const;  // existing shared default; declaration only
+    virtual int IsVoiceChatClosed() const;  // existing shared default; declaration only
+    virtual int SetVoiceChatMute(int mute);  // existing shared default; declaration only
+    virtual int IsVoiceChatTalking();  // existing shared default; declaration only
+    virtual int SetMemberValue(unsigned int index, int value);  // existing shared default; declaration only
+    virtual int MemberFn9910(unsigned int index);  // existing shared default; declaration only
+    virtual void AddRecentMember(unsigned int index, int flag) = 0;
+    virtual void vf31(float);  // existing shared default; declaration only
+    virtual void RequestKick() = 0;
+    virtual int GetKickResult() const = 0;
+    virtual void SetInfo(const CSessionSub4C0* info) = 0;
+    virtual int IsInfoUpdated() const = 0;
+    virtual int GetInfoResult() const = 0;
+    virtual void ClearInfoResult() = 0;
+    virtual void RequestLock() = 0;
+    virtual int GetLockResult() const = 0;
+    virtual void RequestClose() = 0;
+    virtual int GetCloseResult() const = 0;
+    virtual void RequestOpen(int value) = 0;
+    virtual void SendReliable(unsigned int member, const void* data, unsigned int size, int reliable) = 0;
+    virtual int GetReceivedSize(unsigned int member) = 0;
+    virtual int PeekReceived(unsigned int member, unsigned int size) = 0;
+    virtual int ReadReceived(unsigned int member, unsigned int size) = 0;
 };
 
 struct CSessionSub70 {
