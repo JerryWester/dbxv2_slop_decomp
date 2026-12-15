@@ -35099,12 +35099,14 @@
 0x14077ba80 0x7a sub_14077ba80 kind=func
 0x14077bb00 0x87 sub_14077bb00 kind=func
 0x14077bb90 0x55 XG::Game::Network::NetworkVote::NetworkVote_ctor_or_dtor_1 kind=func  # guess
+0x14077bbf0 0xb ??1NetworkVote@Network@Game@XG@@UEAA@XZ kind=func  # factory EH proves base ordinary dtor, #1200
 0x14077bc00 0xb5 sub_14077bc00 kind=func
 0x14077bcc0 0x79 sub_14077bcc0 kind=func
+0x14077bd3c 0x9 ??_ECNetworkVote@Network@Game@XG@@W7EAAPEAXI@Z kind=func  # secondary deleting adjustor, #1200
 0x14077bd50 0xab ??_GCNetworkVote@Network@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x14077be00 0x31 ??_GNetworkVote@Network@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x14077be50 0x81 XG::Game::Network::CNetworkVote::vf22 kind=func  # guess
-0x14077bee0 0xf7 XG::Game::Network::CNetworkVote::CNetworkVote_ctor_or_dtor_1 kind=func  # guess
+0x14077bee0 0xf7 ?Create@CNetworkVote@Network@Game@XG@@SAXXZ kind=func  # lifetime factory, #1200
 0x14077bfe0 0x2a sub_14077bfe0 kind=func
 0x14077c090 0x8 sub_14077c090 kind=leaf
 0x14077c0a0 0x4f XG::Game::Network::CNetworkVote::vf13 kind=func  # guess

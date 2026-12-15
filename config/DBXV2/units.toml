@@ -649,6 +649,11 @@ name = "Game/ILobby"
 functions = ["0x1403c2a20", "0x1403c2a30"]
 
 [[unit]]
+name = "Game/Network/CNetworkVote"
+functions = ["0x14077bbf0", "0x14077bd3c", "0x14077bd50", "0x14077be00", "0x14077bee0"]
+complete = false
+
+[[unit]]
 name = "Game/Quest/ArchiveFlowScript"
 functions = ["0x1407fbf50", "0x1407fbf80", "0x1407fbfd0"]
 complete = true
