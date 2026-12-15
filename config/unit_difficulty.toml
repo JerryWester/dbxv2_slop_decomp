@@ -1535,6 +1535,22 @@ discoveries = []
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/CPacketMobStateDelta"
+band = 2
+reason = "#1176 C-0023 ordered class-scope exploration, untouched prospective queue_rank152/printed G-only band2/effort8.95/low. Full five-method scope351bytes/largest131,implementation3.0195/setup8/total11.0195. All65 ready entries outside assignment; earlier assigned candidates verified/pushed/queued, no earlier eligible task candidate skipped."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x14021d2b0", "0x14021d320", "0x14021d390", "0x14021e090", "0x14021e4f0"]
+scope_notes = "#1176 all five owned starts reviewed after live claim/races. Native vtable140f91488, six-slot boundary and three-node RTTI identify Delta : NetPacketBase : INetPacket. Factory21e090 allocates24 bytes, rejects null and preserves supplied size. Constructor21d2b0 is an out-of-line runtime(data,size) constructor33bytes, not a fixed-size boundary; dtor21d320/G21d390 only delegate base/optionally free wrapper. Own vf01 at21e4f0 checks type/subtype/data and unsigned dword4 > dword8 through returned data. Required prefix12 bytes, no complete variable payload extent inferred. Inherited type/subtype/data/size getter slots unchanged."
+class_recovery = "partial"
+recovery_notes = "Complete24-byte wrapper extent, six-slot virtual interface, borrowed-data ownership and all five known lifetime/factory/validator methods reviewed. MobStateDeltaPrefix is only the required readable prefix; full payload extent, nominal type, dword8 meaning and transmission/event behavior remain unknown. Existing signed NetPacketHead sequence field is compared as unsigned bits to preserve native jbe behavior."
+behavior = "Runtime-size borrowed Delta packet with null-guarded tagged-XG factory. Validator compares payload type/subtype with virtual getters, rejects null virtual data, then accepts only when unsigned payload dword4 exceeds dword8. All5/5 listed methods exact351bytes with physical/EH/RTTI audits; no size guard or fixed payload length invented."
+elapsed_hours = 0.0867
+iterations = 1
+discoveries = ["#1176 first source compile matches all five functions. Runtime constructor signature const void*,int follows native preservation of incoming R8d; factory naturally inlines its visible definition under the existing packet inline_level2 boundary. Unsigned cast on head sequence preserves bitwise ordering for high-bit values; no signed comparison or wrap-order normalization.", "#1176 strict audit verifies10 physical refs,4 unwind ranges,2 IP states,2 cleanup/terminate actions,6 slots, weak deleting alias, handler/COL/type/self and all three RTTI base/PMD records. No unidentified helper/callee body or shared header/provider definition changed.", "#1176 claim-to-verification calibration covers this attempt only. Full shared nj,628-object and per-function/full-reference preservation baseline,119 tooling tests,relocation/rank checks and progress regeneration run before work-branch push. No behavior harness/game/network/Windows EH execution; exact code/metadata comparison supplies matching evidence."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/CPacketMobStateDokabaki"
 band = 1
 reason = "Claim #1049: packet TU of the battle mob state sync (CPacketMobStateDokabaki). 4/4 exact with MSVC v141 and the packet-only inline_level 2 (#806)."
