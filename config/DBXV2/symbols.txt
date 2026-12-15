@@ -9850,12 +9850,12 @@
 0x14020e0a0 0x24b ?vf04@NeSystemCombiNetDisconnect@Battle@Game@XG@@UEAAXPEAUHandlePrefix@Job@4@@Z kind=func  # NeSystemCombiNetDisconnect; #1116
 0x14020e2f0 0x2eb ?vf04@NeSystemCombination@Battle@Game@XG@@UEAAXPEAUHandlePrefix@Job@4@@Z kind=func  # NeSystemCombination; #1125
 0x14020e5e0 0x27 ??0CPacketSystemCombiDownRecovery@Battle@Game@XG@@QEAA@PEBX@Z kind=func  # CPacketSystemCombiDownRecovery; #1168
-0x14020e610 0x27 XG::Game::Battle::CPacketSystemCombiHud::CPacketSystemCombiHud_ctor_or_dtor_1 kind=func  # guess
+0x14020e610 0x27 ??0CPacketSystemCombiHud@Battle@Game@XG@@QEAA@PEBX@Z kind=func  # CPacketSystemCombiHud; #1169
 0x14020e640 0x27 XG::Game::Battle::CPacketSystemCombiNetDisconnectReq::CPacketSystemCombiNetDisconnectReq_ctor_or_dtor_1 kind=func  # guess
 0x14020e670 0x27 ??0CPacketSystemCombinationNtc@Battle@Game@XG@@QEAA@PEBX@Z kind=func  # CPacketSystemCombination; #1107
 0x14020e6a0 0x27 ??0CPacketSystemCombinationReq@Battle@Game@XG@@QEAA@PEBX@Z kind=func  # CPacketSystemCombination; #1107
 0x14020e6d0 0xf ??1CPacketSystemCombiDownRecovery@Battle@Game@XG@@UEAA@XZ kind=leaf  # CPacketSystemCombiDownRecovery; #1168
-0x14020e6e0 0xf sub_14020e6e0 kind=leaf
+0x14020e6e0 0xf ??1CPacketSystemCombiHud@Battle@Game@XG@@UEAA@XZ kind=leaf  # CPacketSystemCombiHud; #1169
 0x14020e6f0 0xf sub_14020e6f0 kind=leaf
 0x14020e700 0xf ??1CPacketSystemCombinationNtc@Battle@Game@XG@@UEAA@XZ kind=leaf  # CPacketSystemCombination; #1107
 0x14020e710 0xf ??1CPacketSystemCombinationReq@Battle@Game@XG@@UEAA@XZ kind=leaf  # CPacketSystemCombination; #1107
@@ -9871,7 +9871,7 @@
 0x14020e9f0 0x83 XG::Game::Battle::CPacketSystemCombiAnnounceNtc::CPacketSystemCombiAnnounceNtc_ctor_or_dtor_1 kind=func  # guess
 0x14020ea80 0x83 XG::Game::Battle::CPacketSystemCombiAnnounceReq::CPacketSystemCombiAnnounceReq_ctor_or_dtor_1 kind=func  # guess
 0x14020eb10 0x83 ?Create@CPacketSystemCombiDownRecovery@Battle@Game@XG@@SAPEAV1234@PEBXH@Z kind=func  # CPacketSystemCombiDownRecovery; #1168
-0x14020eba0 0x83 XG::Game::Battle::CPacketSystemCombiHud::CPacketSystemCombiHud_ctor_or_dtor_2 kind=func  # guess
+0x14020eba0 0x83 ?Create@CPacketSystemCombiHud@Battle@Game@XG@@SAPEAV1234@PEBXH@Z kind=func  # CPacketSystemCombiHud; #1169
 0x14020ec30 0x83 XG::Game::Battle::CPacketSystemCombiNetDisconnectNtc::CPacketSystemCombiNetDisconnectNtc_ctor_or_dtor_1 kind=func  # guess
 0x14020ecc0 0x83 XG::Game::Battle::CPacketSystemCombiNetDisconnectReq::CPacketSystemCombiNetDisconnectReq_ctor_or_dtor_2 kind=func  # guess
 0x14020ed50 0x83 XG::Game::Battle::CPacketSystemCombiNoticeSE::CPacketSystemCombiNoticeSE_ctor_or_dtor_1 kind=func  # guess
