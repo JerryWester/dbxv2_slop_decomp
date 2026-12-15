@@ -20859,10 +20859,10 @@
 0x14046ac29 0x8e frag_14046ac29 kind=frag
 0x14046acb7 0xe frag_14046acb7 kind=frag
 0x14046acd0 0x46 sub_14046acd0 kind=func
-0x14046ad20 0x27 XG::Game::MatchingLobby::CPacketRoomEvent::CPacketRoomEvent_ctor_or_dtor_1 kind=func  # guess
-0x14046ad50 0xf sub_14046ad50 kind=leaf
+0x14046ad20 0x27 ??0CPacketRoomEvent@MatchingLobby@Game@XG@@QEAA@PEBX@Z kind=func  # CPacketRoomEvent; #1188
+0x14046ad50 0xf ??1CPacketRoomEvent@MatchingLobby@Game@XG@@UEAA@XZ kind=leaf  # CPacketRoomEvent; #1188
 0x14046ad60 0x46 ??_GCPacketRoomEvent@MatchingLobby@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x14046adb0 0x83 XG::Game::MatchingLobby::CPacketRoomEvent::CPacketRoomEvent_ctor_or_dtor_2 kind=func  # guess
+0x14046adb0 0x83 ?Create@CPacketRoomEvent@MatchingLobby@Game@XG@@SAPEAV1234@PEBXH@Z kind=func  # CPacketRoomEvent; #1188
 0x14046ae40 0x31 XG::Game::MatchingLobby::INetworkEvent::INetworkEvent_ctor_or_dtor_1 kind=func  # guess
 0x14046ae80 0x1e4 XG::Game::MatchingLobby::NetworkManager::NetworkManager_ctor_or_dtor_1 kind=func  # guess
 0x14046b090 0x31 ??_G?$CSingleton@VNetworkManager@MatchingLobby@Game@XG@@@Lobby@Game@XG@@UEAAPEAXI@Z kind=func  # medium

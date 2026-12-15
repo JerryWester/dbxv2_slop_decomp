@@ -9035,6 +9035,22 @@ discoveries = ["#1186 first source compile matches all4 methods,255 listed bytes
 
 [[unit]]
 module = "DBXV2"
+name = "Game/MatchingLobby/CPacketRoomEvent"
+band = 2
+reason = "#1188 C-0034 ordered class-scope exploration, live untouched prospective queue_rank201, printed G-only band2/effort8.95/low. Four confirmed methods255bytes/largest131, implementation2.5195/setup8/total10.5195. All65 ready candidates outside assigned five-class scope. TASK preference order governs earlier/later family entries; previous authorized units verified/pushed/queued. No new claim after10:20/final handoff10:40 UTC."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x14046ad20", "0x14046ad50", "0x14046ad60", "0x14046adb0"]
+scope_notes = "#1188 four roots reviewed after live immediate/26s races. Native vtable0x14109abd8, six-slot boundary and three-node RTTI establish MatchingLobby::CPacketRoomEvent : NetPacketBase : INetPacket. Fixed ctor0x14046ad20 passes352 bytes; factory0x14046adb0 rejects null,allocates24-byte wrapper,preserves caller size; dtor0x14046ad50/G0x14046ad60 delegate external base and optionally free wrapper. Base ctor46c430/dtor46c450 identified by own caller ABI only. Validator slot1 is0x14046c4a0; other four getter slots are known folds1ff580/1ff570/098f00/0433d0. No provider native body analysis or unrelated member starts."
+class_recovery = "partial"
+recovery_notes = "24-byte wrapper extent,six-slot interface,native inherited-target identities and owned lifetime/factory boundaries reviewed. Existing declaration-only MatchingLobby INetPacket.h reused; no base/provider implementation recovered or credited. Original352-byte payload nominal type/fields,base implementation/ownership details and complete event/transmission API remain unknown."
+behavior = "Passes data and352-byte declared length to MatchingLobby base; null-guarded tagged-XG factory allocates24-byte wrapper using caller size. Destruction delegates external base; G optionally frees wrapper. No payload schema inferred from class name."
+elapsed_hours = 0.0912
+iterations = 1
+discoveries = ["#1188 first source compile matches all4 methods,255 listed bytes. Native fixed payload and runtime-size factory recovered through existing declaration-only MatchingLobby base; payload nominal schema and complete API remain unknown.", "#1188 independent physical audit verifies10 refs,3 unwind ranges,2 IP states,2 cleanup/terminate actions,six virtual slots,weak deleting binding,COL/type/self and all three RTTI base/PMD records. Inherited validator slot is0x14046c4a0; no base/provider body analysis or matching credit.", "#1188 637 old compiler objects byte-identical; all 38822 emitted functions preserve bytes and full relocation identities; prior exact set 7566 -> 7570, added 4. Full shared nj,119 tooling tests,reloc/rank checks and progress regeneration pass. No real game/lobby/network/allocator/Windows EH execution or behavior harness. Claim-to-verification elapsed_hours and one compiler attempt cover only this claim."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/ArtBookBg"
 band = 2
 reason = "Issue #709: class expansion of the generated deleting-destructor-only group Game/Menu/ArtBookBg (DBXV2 non-generated prospective/extension queues exhausted). Small Menu::OggyBase panel: constructor 0xa1, deleting destructor 0x46, vf09 0x110 with an inlined GotoAndPlayLabel call."
