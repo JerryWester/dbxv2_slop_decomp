@@ -259,6 +259,12 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/CPacketShot"
+inline_level = 2
+complete = true
+functions = ["0x1402266a0", "0x140226700", "0x140226720", "0x1402267c0"]
+
+[[unit]]
 name = "Game/Battle/CPacketShotAttrAttack"
 complete = true
 inline_level = 2  # #806: packet lifetime boundary

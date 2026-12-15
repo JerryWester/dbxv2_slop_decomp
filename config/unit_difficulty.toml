@@ -1727,6 +1727,22 @@ discoveries = ["Multi-packet events keep all their packets in one packet TU (as 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/CPacketShot"
+band = 2
+reason = "#1173 C-0023 ordered class-scope exploration, untouched prospective queue_rank 155, printed band 2 / effort 8.95 / low confidence for generated 70-byte G. Reviewed scope 4 methods / 255 bytes / largest 131, implementation 2.5195 plus setup 8. All 65 ready DBXV2 candidates were outside the assigned five packets; C-0023 explicitly orders Shot, then ShotCancel, before the MobState trio. Lower-ranked available candidates in that same authorized scope (Game/Battle/CPacketMobState rank152, Game/Battle/CPacketMobStateDelta rank153, Game/Battle/CPacketMobStateLite rank154) are deferred for this selection solely to follow that assigned preference, not because they are harder or unavailable."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x1402266a0", "0x140226700", "0x140226720", "0x1402267c0"]
+scope_notes = "#1173 all owned starts reviewed after claim and both races. Native vtable 0x140f934b8 and three-node RTTI establish CPacketShot : NetPacketBase : INetPacket, 24-byte wrapper with no added fields. Six slots: own G, inherited NetPacketBase::vf01 at1ff590 (base implementation untouched and uncredited), inherited GetType/GetSubType/GetData/GetSize. Fixed constructor passes 60 bytes; out-of-line destructor delegates to base. Factory allocates 24 bytes, rejects null data and preserves caller size. No additional owned starts identified by this review."
+class_recovery = "partial"
+recovery_notes = "Wrapper extent, base layout, six-slot interface, borrowed payload, all listed lifetime/factory methods and allocator/cleanup contracts reviewed. Original payload nominal type and full field meanings remain unknown; No nominal payload declaration or field schema is inferred from the fixed size. No event/transmission recovery or inherited base-validator implementation credit."
+behavior = "Borrowed-data wrapper with null-guarded tagged-XG factory accepting runtime size. Fixed constructor passes 60 bytes; out-of-line destructor delegates to base. Base destruction releases no payload; G optionally frees only the wrapper. 4/4 listed methods exact, 255 bytes, with physical references and exception metadata audited."
+elapsed_hours = 0.0355
+iterations = 1
+discoveries = ["#1173 first source compile matches all listed bodies. Strict audit confirms 10 physical call/data references, 3 unwind ranges, 2 IP states, 2 cleanup/terminate actions, six virtual slots and complete RTTI base/PMD fields. Inherited slot1 matches the existing NetPacketBase declaration at1ff590; weak vector deleting symbol resolves to owned scalar G.", "No existing header/function definitions changed. Full shared-nj build, 625-object preservation baseline, tooling tests, relocation/rank checks and progress regeneration run before push; evidence stays under ignored build/xt-C-0023/shot. Calibration covers #1173 only."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/CPacketShotAttrAttack"
 band = 1
 reason = "Claim #1047: packet TU of NeBattleShotAttrAttack (CPacketShotAttrAttack). 4/4 exact with MSVC v141 and the packet-only inline_level 2 (#806)."
