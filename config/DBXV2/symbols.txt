@@ -10277,10 +10277,10 @@
 0x14021d190 0xf ??1CPacketMobStateJustGuard@Battle@Game@XG@@UEAA@XZ kind=leaf  # CPacketMobStateJustGuard; #1051
 0x14021d1a0 0x46 ??_GCPacketMobStateJustGuard@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x14021d1f0 0x83 ?Create@CPacketMobStateJustGuard@Battle@Game@XG@@SAPEAV1234@PEBXH@Z kind=func  # CPacketMobStateJustGuard; #1051
-0x14021d280 0x27 XG::Game::Battle::CPacketMobState::CPacketMobState_ctor_or_dtor_1 kind=func  # guess
+0x14021d280 0x27 ??0CPacketMobState@Battle@Game@XG@@QEAA@PEBX@Z kind=func  # CPacketMobState; #1175
 0x14021d2b0 0x21 XG::Game::Battle::CPacketMobStateDelta::CPacketMobStateDelta_ctor_or_dtor_1 kind=func  # guess
 0x14021d2e0 0x27 sub_14021d2e0 kind=func
-0x14021d310 0xf sub_14021d310 kind=leaf
+0x14021d310 0xf ??1CPacketMobState@Battle@Game@XG@@UEAA@XZ kind=leaf  # CPacketMobState; #1175
 0x14021d320 0xf sub_14021d320 kind=leaf
 0x14021d330 0xf sub_14021d330 kind=leaf
 0x14021d340 0x46 ??_GCPacketMobState@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
@@ -10291,10 +10291,10 @@
 0x14021db10 0x32 sub_14021db10 kind=leaf
 0x14021db50 0x471 sub_14021db50 kind=func
 0x14021dfd0 0x28 sub_14021dfd0 kind=leaf
-0x14021e000 0x83 XG::Game::Battle::CPacketMobState::CPacketMobState_ctor_or_dtor_2 kind=func  # guess
+0x14021e000 0x83 ?Create@CPacketMobState@Battle@Game@XG@@SAPEAV1234@PEBXH@Z kind=func  # CPacketMobState; #1175
 0x14021e090 0x83 XG::Game::Battle::CPacketMobStateDelta::CPacketMobStateDelta_ctor_or_dtor_2 kind=func  # guess
 0x14021e120 0x83 XG::Game::Battle::CPacketMobStateLite::CPacketMobStateLite_ctor_or_dtor_1 kind=func  # guess
-0x14021e1b0 0x33f XG::Game::Battle::CPacketMobState::vf01 kind=func  # guess
+0x14021e1b0 0x33f ?vf01@CPacketMobState@Battle@Game@XG@@UEAAHXZ kind=func  # CPacketMobState; #1175
 0x14021e4f0 0x66 XG::Game::Battle::CPacketMobStateDelta::vf01 kind=func  # guess
 0x14021e560 0x9b XG::Game::Battle::CPacketMobStateLite::vf01 kind=func  # guess
 0x14021e600 0x27 ??0CPacketMobStatePlayerRaidHypnoDamageBreak@Battle@Game@XG@@QEAA@PEBUMobStatePlayerRaidHypnoDamageBreakData@123@@Z kind=func  # CPacketMobStatePlayerRaidHypnoDamageBreak; #1052

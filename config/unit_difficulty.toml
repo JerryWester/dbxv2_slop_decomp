@@ -1503,6 +1503,22 @@ discoveries = ["Claim #925: 0.029 hours claim-to-verification wall time, one com
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/CPacketMobState"
+band = 3
+reason = "#1175 C-0023 ordered class-scope exploration, untouched prospective queue_rank152/printed G-only band2/effort8.95/low. Full named five-method scope1086bytes/largest831 ->manual band3,implementation11.3594/setup8/total19.3594. All65 ready entries outside assignment; preceding Shot pair verified/pushed/queued, no earlier eligible task candidate skipped. Named validation materially exceeds generated-destructor estimate."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x14021d280", "0x14021d310", "0x14021d340", "0x14021e000", "0x14021e1b0"]
+scope_notes = "#1175 all five owned roots reviewed after live claim/races: fixed ctor21d280 passes60 payload bytes; dtor21d310 delegates base; G21d340 conditionally frees wrapper; Create21e000 allocates24 bytes/rejects null/preserves supplied size; vf01 at21e1b0 validates header/data and numeric fields. Vtable140f91418, six-slot boundary and three-node RTTI establish MobState : NetPacketBase : INetPacket, no added wrapper fields. Owned validator plus inherited GetType/GetSubType/GetData/GetSize. Payload view covers observed offsets08/0e encoded triples,24 float and2c encoded scalar in the declared60-byte extent; other bytes and nominal type remain opaque."
+class_recovery = "partial"
+recovery_notes = "Wrapper extent, six-slot virtual interface, borrowed-data ownership, all five known lifetime/factory/validation methods and allocator/cleanup contracts reviewed. Payload nominal type, numeric meanings, opaque fields and event/transmission behavior remain unknown. MobStatePacketData is an observed wire view, not a claim of original API/type recovery."
+behavior = "60-byte borrowed MobState packet with tagged-XG runtime-size factory. Validator compares type/subtype with virtual getters, rejects null virtual data, decodes seven sign/exponent/mantissa16-bit values, classifies the first triple inline, and calls existing IsFinite for the second triple, raw float24 and final encoded2c. Conversion preserves signed zero and directly rebases all other exponent encodings; it is not a standard IEEE-half special-case decoder. All5/5 listed methods exact1086bytes with physical/EH/RTTI audits."
+elapsed_hours = 0.2178
+iterations = 4
+discoveries = ["#1175 attempt1: free float-return decoder outlined at seven calls, validator448 versus831 bytes,4/5 exact255bytes. Attempt2 signed exponent bias (source-format -15 plus float bias127, existing source convention) leaves caller448/outlining unchanged; not matching progress. Both known lifetime/factory bodies and native metadata preserved.", "#1175 attempt3: local float-bit value object constructs each decoded temporary directly, supported by native integer stores before float loads. Conversions inline naturally; validator852bytes/85.28%, same frame/call structure. Sole substantive difference is exponent bias distributed after shift at all seven sites, adding21bytes. Attempt4 explicit8-bit float exponent field preserves rebasing before the shift: validator831bytes exact,5/5 total1086bytes. No forced inline, register/volatile constraints, false exception/visibility declaration, module flags or replacement library internals.", "#1175 complete audit:15 physical call/data refs (including all five IsFinite targets20fdb0),4 unwind ranges,2 IP states,2 cleanup/terminate actions,6 virtual slots, weak deleting alias, handler/COL/type/self and three-node RTTI/PMD match. IsFinite provider and all existing headers/bodies unchanged. All four initial exact methods retain identical bytes and full relocation tuples through the four probes.", "#1175 claim-to-verification wall time and four compile/compare attempts cover this claim only. Full shared nj,627-object/per-function/reference baseline preservation,119 tooling tests,relocation/rank validation and progress regeneration run before work-branch push. No real game/network/Windows EH execution or behavior harness; exact code/metadata comparison supplies matching evidence."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/CPacketMobStateDamageStats"
 band = 1
 reason = "Claim #1048: packet TU of the battle mob state sync (CPacketMobStateDamageStats). 4/4 exact with MSVC v141 and the packet-only inline_level 2 (#806)."
