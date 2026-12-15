@@ -2385,6 +2385,12 @@ complete = true
 functions = ["0x14046c430", "0x14046c450", "0x14046c460", "0x14046c4a0"]
 
 [[unit]]
+name = "Game/MatchingLobby/NetworkEventBuilder"
+inline_level = 2
+complete = true
+functions = ["0x140464180", "0x140464230", "0x140464240", "0x14046424c", "0x140464260", "0x140464310", "0x140464350"]
+
+[[unit]]
 name = "Game/Menu/ArtBookBg"
 complete = true
 functions = ["0x1404c1f60", "0x1404c2010", "0x1404c20b0"]

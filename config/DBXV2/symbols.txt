@@ -20733,7 +20733,10 @@
 0x140463d70 0x22c sub_140463d70 kind=func
 0x140463f9c 0x155 frag_140463f9c kind=frag
 0x140464100 0x74 XG::SingletonObj<class_XG::Game::MatchingLobby::INetworkEvent>::INetworkEvent>_ctor_or_dtor_1 kind=func  # guess
-0x140464180 0xaf XG::Game::MatchingLobby::NetworkEventBuilder::NetworkEventBuilder_ctor_or_dtor_1 kind=func  # guess
+0x140464180 0xaf ??0NetworkEventBuilder@MatchingLobby@Game@XG@@QEAA@XZ kind=func  # NetworkEventBuilder; #1192
+0x140464230 0xb ??1?$CSingleton@VNetworkEventBuilder@MatchingLobby@Game@XG@@@Lobby@Game@XG@@UEAA@XZ kind=leaf  # ctor EH base cleanup; #1192
+0x140464240 0xb ??1INetPacketFactory@MatchingLobby@Game@XG@@UEAA@XZ kind=leaf  # ctor EH base cleanup; #1192
+0x14046424c 0x9 ??_ENetworkEventBuilder@MatchingLobby@Game@XG@@W7EAAPEAXI@Z kind=leaf  # factory-this -8 vector/scalar deleting adjustor; #1192
 0x140464260 0x31 ??_G?$CSingleton@VNetworkEventBuilder@MatchingLobby@Game@XG@@@Lobby@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1404642a0 0x67 ??_G?$SingletonObj@VINetworkEvent@MatchingLobby@Game@XG@@@XG@@UEAAPEAXI@Z kind=func  # medium
 0x140464310 0x31 ??_GINetPacketFactory@MatchingLobby@Game@XG@@UEAAPEAXI@Z kind=func  # medium
