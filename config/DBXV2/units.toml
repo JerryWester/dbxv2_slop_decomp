@@ -297,6 +297,12 @@ complete = true
 functions = ["0x14020e640", "0x14020e6f0", "0x14020e8b0", "0x14020ecc0"]
 
 [[unit]]
+name = "Game/Battle/CPacketSystemCombiNoticeSE"
+inline_level = 2
+complete = true
+functions = ["0x14020e900", "0x14020ed50"]
+
+[[unit]]
 name = "Game/Battle/CPacketSystemCombination"
 inline_level = 2  # #806: packet lifetime boundary
 complete = true
