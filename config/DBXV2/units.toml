@@ -674,6 +674,11 @@ functions = ["0x140779870", "0x140779880", "0x14077988c", "0x1407798a0", "0x1407
 complete = true
 
 [[unit]]
+name = "Game/Network/CTtlRankManager"
+functions = ["0x14077a930", "0x14077a940", "0x14077a94c", "0x14077a960", "0x14077a9b0", "0x14077aa30", "0x14077aa70"]
+complete = true
+
+[[unit]]
 name = "Game/Quest/ArchiveFlowScript"
 functions = ["0x1407fbf50", "0x1407fbf80", "0x1407fbfd0"]
 complete = true

@@ -35082,10 +35082,13 @@
 0x14077a7e0 0x40 sub_14077a7e0 kind=func
 0x14077a820 0xef frag_14077a820 kind=frag
 0x14077a90f 0x21 frag_14077a90f kind=frag
+0x14077a930 0xf ??1?$CProc@VCTtlRankManager@Network@Game@XG@@@ao@XG@@UEAA@XZ kind=func  # own specialization ordinary destructor, #1214
+0x14077a940 0xb ??1TtlRankManager@Network@Game@XG@@UEAA@XZ kind=func  # own interface ordinary destructor, #1214
+0x14077a94c 0x9 ??_ECTtlRankManager@Network@Game@XG@@W7EAAPEAXI@Z kind=func  # own secondary deleting adjustor, #1214
 0x14077a960 0x46 ??_G?$CProc@VCTtlRankManager@Network@Game@XG@@@ao@XG@@UEAAPEAXI@Z kind=func  # medium
 0x14077a9b0 0x7b ??_GCTtlRankManager@Network@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x14077aa30 0x31 ??_GTtlRankManager@Network@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x14077aa70 0x120 XG::Game::Network::CTtlRankManager::CTtlRankManager_ctor_or_dtor_1 kind=func  # guess
+0x14077aa70 0x120 ?Create@CTtlRankManager@Network@Game@XG@@SAXXZ kind=func  # own singleton factory, #1214
 0x14077ab90 0x2b sub_14077ab90 kind=func
 0x14077abc0 0x8 sub_14077abc0 kind=leaf
 0x14077abd0 0x5f XG::Game::Network::CTtlRankManager::vf08 kind=func  # guess
