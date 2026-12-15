@@ -9051,6 +9051,24 @@ discoveries = ["#1188 first source compile matches all4 methods,255 listed bytes
 
 [[unit]]
 module = "DBXV2"
+name = "Game/MatchingLobby/INetPacketFactory"
+band = 2
+reason = "#1190 C-0041 class-scope exploration,prospective queue_rank88,band2/effort8.7/low. Native G49 is a true abstract-interface lifetime fragment; actual implementer/ABI belongs to NetworkEventBuilder. C-0047 withdrew the proposed standalone destructor-only TU and ordered annotation-only handoff/release. No new native matching gain or source/symbol changes."
+scope_reviewed = false
+layout_known = false
+scope_functions = ["0x140464310"]
+scope_notes = "#1190 G0x140464310 reviewed after live claim/immediate+26s races. Interface vtable0x1410999b8,COL0x141261fe8: G plus one opaque pure slot,one-node RTTI. G restores interface vptr,optionally frees wrapper,returns original pointer. Associated NetworkEventBuilder primary0x1410999e0 (CSingleton at0),factory secondary0x1410999f0 at+8; G0x140464350,ctor candidate0x140464180,secondary adjustor0x14046424c,shared slot0x140205060. Existing CMain.cpp/#708 establishes complete builder allocation0x70. Only G instructions and associated RTTI/vtable data were examined; no builder/adjustor/shared-slot bodies. Initial pure-method argument/return ABI and full interface object extent remain unproven. C-0046 local lifetime prototype matched G49 but C-0047 withdrew it; all draft source/manifest entries removed,private evidence retained under ignored build."
+class_recovery = "partial"
+recovery_notes = "Only interface identity,vptr/two-slot shape,and deleting-lifetime behavior are reviewed. No pure-slot signature or full size claimed; no retained header/CPP or sizeof assertion. NetworkEventBuilder owns concrete behavior and must be scoped as a class,with ownership review for Battle-area shared205060. Generated interface group stays blocked exploration; no standalone destructor-only TU or recovered factory API/subsystem."
+behavior = "Observed G restores abstract-interface vptr and optionally calls XG HeapFree on wrapper. Factory creation/dispatch/queue behavior and pure method ABI remain unrecovered."
+blockers = ["#1190: NetworkEventBuilder class/TU/layout review required to establish the factory pure-slot ABI and ownership of shared0x140205060; constructor464180/G464350/adjustor46424c are next-run scope."]
+deferred_reason = "Next run: claim NetworkEventBuilder class scope and review ctor464180,G464350,secondary adjustor46424c and shared205060 ownership/ABI before recovering the interface declaration; do not infer those contracts from _purecall or a matching G alone."
+elapsed_hours = 0.4111
+iterations = 1
+discoveries = ["#1190 one local scratch lifetime compile matched49byte G but did not establish a callable pure-slot contract or full object extent. C-0047 withdrew the destructor-only TU; all source/header/manifest additions were removed before publication. No new matched function/byte or TU count claimed.", "Only owned G body decoded. Related primary/secondary RTTI metadata links the implementation to NetworkEventBuilder; shared205060 has no manifest/source implementation and no claim-history hit,so it needs its own ownership/ABI review. No Battle or builder body analysis.", "Claim-to-handoff wall time and one withdrawn local compiler attempt cover this claim only. Retained change is annotation-only; full nj,all639 prior object/full-reference preservation,rank validation,tooling tests and progress regeneration verify the final unchanged matching state."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/MatchingLobby/NetPacketBase"
 band = 2
 reason = "#1189 C-0041 necessary manually scoped shared prerequisite for eight MatchingLobby packet TUs.65 ready entries outside authorized scope; generated INetPacket rank88/G49 and Factory89 do not establish standalone TU boundaries. Initial five-start229byte scope reviewed; unrelated57byte46c3f0 dropped with claim comment. Real four-root172bytes/largest90,band2,implementation1.875/setup8/total9.875; class/header provider boundaries now known. No bare deleting-destructor-only TU."
