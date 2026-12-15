@@ -9003,6 +9003,22 @@ discoveries = ["#1185 first source compile matches all4 methods,255 listed bytes
 
 [[unit]]
 module = "DBXV2"
+name = "Game/MatchingLobby/CPacketProfileRequest"
+band = 2
+reason = "#1187 C-0034 ordered class-scope exploration, live untouched prospective queue_rank201, printed G-only band2/effort8.95/low. Four confirmed methods255bytes/largest131, implementation2.5195/setup8/total10.5195. All65 ready candidates outside assigned five-class scope. TASK preference order governs earlier/later family entries; previous authorized units verified/pushed/queued. No new claim after10:20/final handoff10:40 UTC."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x140469e70", "0x140469ea0", "0x140469eb0", "0x140469f00"]
+scope_notes = "#1187 four roots reviewed after live immediate/26s races. Native vtable0x14109a930, six-slot boundary and three-node RTTI establish MatchingLobby::CPacketProfileRequest : NetPacketBase : INetPacket. Fixed ctor0x140469e70 passes12 bytes; factory0x140469f00 rejects null,allocates24-byte wrapper,preserves caller size; dtor0x140469ea0/G0x140469eb0 delegate external base and optionally free wrapper. Base ctor46c430/dtor46c450 identified by own caller ABI only. Validator slot1 is0x14046c4a0; other four getter slots are known folds1ff580/1ff570/098f00/0433d0. No provider native body analysis or unrelated member starts."
+class_recovery = "partial"
+recovery_notes = "24-byte wrapper extent,six-slot interface,native inherited-target identities and owned lifetime/factory boundaries reviewed. Existing declaration-only MatchingLobby INetPacket.h reused; no base/provider implementation recovered or credited. Original12-byte payload nominal type/fields,base implementation/ownership details and complete event/transmission API remain unknown."
+behavior = "Passes data and12-byte declared length to MatchingLobby base; null-guarded tagged-XG factory allocates24-byte wrapper using caller size. Destruction delegates external base; G optionally frees wrapper. No payload schema inferred from class name."
+elapsed_hours = 0.0909
+iterations = 1
+discoveries = ["#1187 first source compile matches all4 methods,255 listed bytes. Native fixed payload and runtime-size factory recovered through existing declaration-only MatchingLobby base; payload nominal schema and complete API remain unknown.", "#1187 independent physical audit verifies10 refs,3 unwind ranges,2 IP states,2 cleanup/terminate actions,six virtual slots,weak deleting binding,COL/type/self and all three RTTI base/PMD records. Inherited validator slot is0x14046c4a0; no base/provider body analysis or matching credit.", "#1187 636 old compiler objects byte-identical; all 38815 emitted functions preserve bytes and full relocation identities; prior exact set 7562 -> 7566, added 4. Full shared nj,119 tooling tests,reloc/rank checks and progress regeneration pass. No real game/lobby/network/allocator/Windows EH execution or behavior harness. Claim-to-verification elapsed_hours and one compiler attempt cover only this claim."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/MatchingLobby/CPacketProfileTournament"
 band = 2
 reason = "#1186 C-0034 ordered class-scope exploration, live untouched prospective queue_rank202, printed G-only band2/effort8.95/low. Four confirmed methods255bytes/largest131, implementation2.5195/setup8/total10.5195. All65 ready candidates outside assigned five-class scope. TASK preference order governs earlier/later family entries; previous authorized units verified/pushed/queued. No new claim after10:20/final handoff10:40 UTC."

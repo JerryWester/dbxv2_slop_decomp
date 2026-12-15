@@ -20840,10 +20840,10 @@
 0x140469c80 0xd sub_140469c80 kind=leaf
 0x140469c90 0xd sub_140469c90 kind=leaf
 0x140469ca0 0x1c9 XG::Game::MatchingLobby::NeProfileRequestEvent::vf03 kind=func  # guess
-0x140469e70 0x27 XG::Game::MatchingLobby::CPacketProfileRequest::CPacketProfileRequest_ctor_or_dtor_1 kind=func  # guess
-0x140469ea0 0xf sub_140469ea0 kind=leaf
+0x140469e70 0x27 ??0CPacketProfileRequest@MatchingLobby@Game@XG@@QEAA@PEBX@Z kind=func  # CPacketProfileRequest; #1187
+0x140469ea0 0xf ??1CPacketProfileRequest@MatchingLobby@Game@XG@@UEAA@XZ kind=leaf  # CPacketProfileRequest; #1187
 0x140469eb0 0x46 ??_GCPacketProfileRequest@MatchingLobby@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x140469f00 0x83 XG::Game::MatchingLobby::CPacketProfileRequest::CPacketProfileRequest_ctor_or_dtor_2 kind=func  # guess
+0x140469f00 0x83 ?Create@CPacketProfileRequest@MatchingLobby@Game@XG@@SAPEAV1234@PEBXH@Z kind=func  # CPacketProfileRequest; #1187
 0x140469f90 0x1f6 nt_multi_accessory_140469F90 kind=func  # guess
 0x14046a190 0xde XG::Game::MatchingLobby::NeRoomEvent::NeRoomEvent_ctor_or_dtor_1 kind=func  # guess
 0x14046a270 0x6b XG::Singleton<class_XG::Game::MatchingLobby::NeRoomEvent>::NeRoomEvent>_ctor_or_dtor_1 kind=func  # guess

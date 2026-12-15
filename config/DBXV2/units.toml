@@ -2355,6 +2355,12 @@ complete = true
 functions = ["0x140469480", "0x1404694f0", "0x140469560", "0x140469690"]
 
 [[unit]]
+name = "Game/MatchingLobby/CPacketProfileRequest"
+inline_level = 2
+complete = true
+functions = ["0x140469e70", "0x140469ea0", "0x140469eb0", "0x140469f00"]
+
+[[unit]]
 name = "Game/MatchingLobby/CPacketProfileTournament"
 inline_level = 2
 complete = true
