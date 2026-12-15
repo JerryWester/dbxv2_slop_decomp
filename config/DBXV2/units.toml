@@ -2343,6 +2343,12 @@ complete = true
 functions = ["0x140465ae0", "0x140465b10", "0x140465b20", "0x140465b70"]
 
 [[unit]]
+name = "Game/MatchingLobby/CPacketProfile"
+inline_level = 2
+complete = true
+functions = ["0x140469450", "0x1404694e0", "0x140469510", "0x140469600"]
+
+[[unit]]
 name = "Game/Menu/ArtBookBg"
 complete = true
 functions = ["0x1404c1f60", "0x1404c2010", "0x1404c20b0"]
