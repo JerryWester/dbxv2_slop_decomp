@@ -104,6 +104,7 @@ public:
 };
 
 struct CSessionSub70 {
+    CSessionSub70();   // external sub_140764e30; also embedded in CSearcher
     ~CSessionSub70();  // sub_140764f70 (0x38B)
     unsigned char m_data[0x38];
 };

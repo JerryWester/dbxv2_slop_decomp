@@ -1735,6 +1735,11 @@ complete = false
 functions = ["0x1407593b0", "0x140759550", "0x1407595f0", "0x1407597b0", "0x14075bfe0"]
 
 [[unit]]
+name = "Game/Corn/Match/CSearcher"
+complete = false
+functions = ["0x14075a340", "0x14075a470", "0x14075a480", "0x14075a518", "0x14075a5c0", "0x14075a610", "0x14075a720", "0x14075a760", "0x14075a780", "0x14075a820", "0x14075a830", "0x14075a850", "0x14075b1b0", "0x14075b280"]
+
+[[unit]]
 name = "Game/Corn/Match/CSession"
 functions = [
   "0x14075bda0", "0x14075c1e0", "0x14075c290", "0x14075cc20", "0x14075cea0",
