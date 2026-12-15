@@ -8939,6 +8939,22 @@ discoveries = ["#1178 first source compile matches all four methods. New declara
 
 [[unit]]
 module = "DBXV2"
+name = "Game/MatchingLobby/CPacketMobStatusRecv"
+band = 2
+reason = "#1179 C-0029 ordered class-scope exploration, untouched prospective queue_rank191 (Task snapshot201-208 family),printed G-only band2/effort8.95/low. Four confirmed methods255bytes/largest131,implementation2.5195/setup8/total10.5195. All65 ready entries outside the four assigned MatchingLobby packets; preceding MobPos verified/pushed/queued, no earlier task candidate skipped. Scope was small enough to expect verification/push before02:40, with no new claim after02:20."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x140464ab0", "0x140464ae0", "0x140464af0", "0x140464b40"]
+scope_notes = "#1179 four roots reviewed after live claim/races. Native vtable141099af0, six-slot boundary and three-node RTTI establish MatchingLobby::MobStatusRecv : MatchingLobby::NetPacketBase : MatchingLobby::INetPacket. Factory464b40 allocates24/rejects null/keeps supplied size; fixed ctor464ab0 forwards352 bytes; dtor464ae0/G464af0 delegate external base and optionally free wrapper. MatchingLobby base ctor46c430/dtor46c450 identified by owned callers, not body-analyzed. GetType/SubType/Data/Size fold to existing1ff580/1ff570/098f00/0433d0, giving required data08/size10 contract. Validator slot1 inherits folded return-one1fa10, independently supported by existing matched NrtChoiceRecord.cpp. Adjacent464bd0 is not in owned vtable and remains untouched."
+class_recovery = "partial"
+recovery_notes = "24-byte wrapper extent, six-slot interface, inherited-target identities and owned lifetime/factory boundaries reviewed. MatchingLobby INetPacket.h is reused unchanged and contains declarations and required prefix only; base/interface/provider bodies remain external and uncredited. Base implementation/payload ownership details, original352-byte payload type/layout,field meanings and actual lobby status/event behavior remain unrecovered."
+behavior = "Forwards data and352-byte declared length through MatchingLobby base; null-guarded tagged-XG factory allocates24-byte wrapper with caller-supplied size. Own destruction delegates base; G optionally frees wrapper. Inherits return-one validator alias without implementing or crediting it. All4/4 listed methods exact255bytes with physical/EH/RTTI audits; no payload schema inferred from packet name."
+elapsed_hours = 0.0374
+iterations = 1
+discoveries = ["#1179 first source compile matches all four methods. Previously verified declaration-only MatchingLobby::INetPacket/NetPacketBase contract is reused unchanged; evidence follows native RTTI, own constructor/factory ABI and already-identified folded getter targets, rather than aliasing the distinct Battle base type. No existing shared declaration/body or unclaimed provider definition changed.", "#1179 strict audit verifies10 physical refs,3 unwind ranges,2 IP states,2 cleanup/terminate actions,6 slots, weak deleting binding, handler/COL/type/self and all three RTTI base/PMD records. Return-one slot1fa10 differs in nominal source signature from the old NrtChoice free-function name, but its constant return ignores incoming args; native vtable binding and existing matched source support the fold. No provider native body review.", "#1179 claim-to-verification calibration and one source compiler attempt cover this claim only. Full shared nj,631-object/per-function/full-reference preservation baseline,119 tooling tests,relocation/rank checks and progress regeneration run before work-branch push. No real game/lobby/network/allocator/Windows EH execution or behavior harness; exact code/metadata comparison supplies matching evidence."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/ArtBookBg"
 band = 2
 reason = "Issue #709: class expansion of the generated deleting-destructor-only group Game/Menu/ArtBookBg (DBXV2 non-generated prospective/extension queues exhausted). Small Menu::OggyBase panel: constructor 0xa1, deleting destructor 0x46, vf09 0x110 with an inlined GotoAndPlayLabel call."
