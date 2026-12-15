@@ -34544,8 +34544,8 @@
 0x140764900 0x48 sub_140764900 kind=leaf
 0x140764950 0x76 XG::Game::Corn::Match::CPacketMemberUpdateInfo::vf03 kind=leaf  # guess
 0x1407649d0 0x2f XG::Game::Corn::Match::CPacketVoiceChatInfo::vf03 kind=leaf  # guess
-0x140764a00 0x14 sub_140764a00 kind=leaf
-0x140764a20 0xb sub_140764a20 kind=leaf
+0x140764a00 0x14 ??0NetworkCallback@Match@Corn@Game@XG@@QEAA@XZ kind=leaf
+0x140764a20 0xb ??1NetworkCallback@Match@Corn@Game@XG@@UEAA@XZ kind=leaf
 0x140764a30 0x31 ??_GNetworkCallback@Match@Corn@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x140764a70 0x36 sub_140764a70 kind=func
 0x140764aa6 0xa2 frag_140764aa6 kind=frag
