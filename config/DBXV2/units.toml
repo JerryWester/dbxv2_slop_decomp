@@ -664,6 +664,16 @@ functions = [
 complete = false
 
 [[unit]]
+name = "Game/Network/CNetworkSTPMedal"
+complete = false
+functions = [
+    "0x140787fe0",
+    "0x1407882c8",
+    "0x1407883b0",
+    "0x1407884e0",
+]
+
+[[unit]]
 name = "Game/Network/CNetworkVote"
 functions = ["0x14077bbf0", "0x14077bd3c", "0x14077bd50", "0x14077be00", "0x14077bee0"]
 complete = false
