@@ -653,6 +653,11 @@ name = "Game/Network/CNetworkIfReward"
 functions = ["0x140777aa0", "0x140777aac", "0x140777ac0", "0x140777b70", "0x140777c30"]
 
 [[unit]]
+name = "Game/Network/CLeaderboard"
+functions = ["0x140766910", "0x140766920", "0x14076692c", "0x140766938", "0x140766950", "0x1407669a0", "0x140766a50", "0x140766b00", "0x140766c80"]
+complete = false
+
+[[unit]]
 name = "Game/Network/CNetworkBNIDLink"
 functions = [
     "0x140775d30","0x140775d3c", "0x140775d50", "0x140775e00", "0x140775e90"]
