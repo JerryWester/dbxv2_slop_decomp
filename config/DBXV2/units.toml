@@ -1974,6 +1974,11 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/GBBMsObject"
+complete = true
+functions = ["0x1401a68f0", "0x1401a6920", "0x1401a6930"]
+
+[[unit]]
 name = "Game/Battle/HudCockpit"
 complete = false
 functions = ["0x1401b3010", "0x1401b3b00", "0x1401b4090", "0x1401b6f80"]

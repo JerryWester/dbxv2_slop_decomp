@@ -7769,8 +7769,8 @@
 0x1401a6740 0x40 sub_1401a6740 kind=func
 0x1401a6780 0x11d sub_1401a6780 kind=func
 0x1401a68a0 0x46 XG::Game::Battle::GBBMsObject::GBBMsObject_ctor_or_dtor_1 kind=func  # guess
-0x1401a68f0 0x30 sub_1401a68f0 kind=leaf
-0x1401a6920 0xb sub_1401a6920 kind=leaf
+0x1401a68f0 0x30 ??0GBBMsObject@Battle@Game@XG@@QEAA@XZ kind=leaf
+0x1401a6920 0xb ??1GBBMsObject@Battle@Game@XG@@UEAA@XZ kind=leaf
 0x1401a6930 0x31 ??_GGBBMsObject@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1401a6970 0x29 shared_vfunc_1401A6970 kind=leaf  # guess
 0x1401a69a0 0xc sub_1401a69a0 kind=leaf
