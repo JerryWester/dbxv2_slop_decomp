@@ -126,7 +126,7 @@ public:
     virtual void vf06() {}                                                                          // [6]
     virtual void OnPacket(unsigned int unused, void* key, const void* data, unsigned short kind,
                           unsigned int size) {}                                                       // [7]
-    unsigned __int64 m_unk08;
+    unsigned short m_unk08;  // ctor writes only this word; six tail-padding bytes unchanged
 };
 
 struct NetworkServer {
