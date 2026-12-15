@@ -8240,6 +8240,24 @@ discoveries = ["Claim #437 matched 2/2 functions (1220/1220 bytes) on attempt 1 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/HudScouter/ObjectInfo"
+band = 2
+reason = "Claim #1221, C-0139: exploratory HudScouter/ObjectInfo family absorbing generated ObjectInfoLayoutFixer. The GUESS-named 44-byte lifetime candidate did not establish own-family vptr identity before its terminal; no source TU or deleting-only fragment was created."
+scope_reviewed = false
+layout_known = false
+scope_notes = "#1221: symbol/RTTI proposal identified ObjectInfo deriving ObjectInfoLayoutFixer and distinct primary vtables. Guarded staged candidate 0x1401df790 read 44 raw = 44 decoded bytes with zero lookahead and stopped at RET without an own-family vptr store. Its guessed constructor/destructor label does not prove class ownership or construction. The two deleting wrappers and seven behavioral virtual slots remain unread. Provider bodies and EH actions were not read. Local proof: build/xt-C-0139-objectinfo/staged-finding.json; prefix SHA256 db6b056b4218199bd0c14b8b85675d17f786ab7fb52e05322c162ea5bf60bf6e."
+scope_functions = ["0x1401df790", "0x1401df7d0", "0x1401df840"]
+class_recovery = "unknown"
+recovery_notes = "No class layout or API implementation recovered. RTTI relationships and vtable pointer identity alone do not establish the candidate lifetime boundary. No implementation/matching credit."
+behavior = "Exploratory lifetime triage only; no source implementation."
+elapsed_hours = 0.0378
+iterations = 0
+discoveries = ["#1221: full fresh-base NJ and all-current-source baseline completed before the claim; no source/header/manifest/symbol edits or provider-body reads.", "#1221: 44-byte GUESS lifetime candidate reaches terminal without an own-family vptr store. Preserved guarded prefix and exact external-reference metadata; no continuation or other-root read.", "#1221: iterations=0 means no source compile/compare attempt. Elapsed hours cover claim-to-release-preparation wall time, not active labor or implementation verification."]
+blockers = ["Need independent evidence for an actual ObjectInfo family construction/lifetime entry and its class/TU ownership before renewed body scope. The initial GUESS candidate did not establish identity; C-0139 forbids landing a deleting-only TU."]
+deferred_reason = "#1221 released under C-0139 after staged identity was unestablished. Revisit only with symbol/caller/owned-metadata evidence for actual ObjectInfo construction, plus fresh approval/claim/races. Other ObjectInfo virtual bodies need a separate coordinator question with size and evidence."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/IDemo"
 band = 1
 reason = "Claim #1033: class expansion of the generated ??_GIDemo group via RTTI .?AVIDemo and vtable 0x140f81ac8; prerequisite base of DemoBegining/DemoLoading/DemoResult. 7/7 exact with MSVC v141."
