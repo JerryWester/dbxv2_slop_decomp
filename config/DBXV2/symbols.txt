@@ -34018,12 +34018,12 @@
 0x140751040 0xc8 sub_140751040 kind=func
 0x140751110 0x46 sub_140751110 kind=func
 0x140751160 0xf8 XG::Game::Corn::CDisconnector::CDisconnector_ctor_or_dtor_1 kind=func  # guess
-0x140751260 0x3e XG::Game::Corn::Match::SessionCreateInfo::SessionCreateInfo_ctor_or_dtor_1 kind=func  # guess
-0x1407512a0 0x2f sub_1407512a0 kind=leaf
+0x140751260 0x3e sub_140751260 kind=func  # SessionCreateInfo scope; #1194
+0x1407512a0 0x2f ??0SessionCreateInfo@Match@Corn@Game@XG@@QEAA@XZ kind=leaf  # SessionCreateInfo scope; #1194
 0x1407512d0 0x4b sub_1407512d0 kind=func
-0x140751320 0xb sub_140751320 kind=leaf
+0x140751320 0xb ??1SessionCreateInfo@Match@Corn@Game@XG@@UEAA@XZ kind=leaf  # SessionCreateInfo scope; #1194
 0x140751330 0xb sub_140751330 kind=leaf
-0x140751340 0x2c sub_140751340 kind=leaf
+0x140751340 0x2c ??4SessionCreateInfo@Match@Corn@Game@XG@@QEAAAEAV01234@AEBV01234@@Z kind=leaf  # SessionCreateInfo scope; #1194
 0x140751370 0x24 sub_140751370 kind=leaf
 0x1407513a0 0x31 ??_GSessionCreateInfo@Match@Corn@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1407513e0 0x31 ??_GSessionSearchInfo@Match@Corn@Game@XG@@UEAAPEAXI@Z kind=func  # medium

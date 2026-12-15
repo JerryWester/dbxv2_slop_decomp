@@ -1598,6 +1598,12 @@ complete = true
 functions = ["0x1407b4fe0", "0x1407b5250", "0x1407b53d0", "0x1407b5770", "0x1407b5940", "0x1407b6300", "0x1407b7960", "0x1407b7c70"]
 
 [[unit]]
+name = "Game/Corn/Match/SessionCreateInfo"
+inline_level = 2
+complete = true
+functions = ["0x1407512a0", "0x140751320", "0x140751340", "0x1407513a0"]
+
+[[unit]]
 name = "Game/Demo/MainSystem"
 complete = true
 functions = ["0x1403791b0", "0x140379220"]
