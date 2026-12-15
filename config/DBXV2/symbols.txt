@@ -34299,7 +34299,7 @@
 0x14075a340 0x12d ??0CSearcher@Match@Corn@Game@XG@@QEAA@PEAVCManager@1234@@Z kind=func  # CSearcher owned ABI; #1201
 0x14075a470 0xf ??1?$CProc@VCSearcher@Match@Corn@Game@XG@@@ao@XG@@UEAA@XZ kind=leaf  # CSearcher owned ABI; #1201
 0x14075a480 0xb ??1Searcher@Match@Corn@Game@XG@@UEAA@XZ kind=leaf  # CSearcher owned ABI; #1201
-0x14075a490 0x87 ??_GCSearchedSession@Match@Corn@Game@XG@@UEAAPEAXI@Z kind=func  # medium
+0x14075a490 0x87 ??_ECSearchedSession@Match@Corn@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x14075a518 0x9 ??_ECSearcher@Match@Corn@Game@XG@@W7EAAPEAXI@Z kind=leaf  # CSearcher owned ABI; #1201
 0x14075a530 0x87 ??_GSignalingGetPingInfo@NetworkRequest@Match@Corn@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x14075a5c0 0x46 ??_G?$CProc@VCSearcher@Match@Corn@Game@XG@@@ao@XG@@UEAAPEAXI@Z kind=func  # CSearcher owned ABI; #1201
@@ -51408,7 +51408,7 @@
 0x140ab606c 0x17 sub_140ab606c kind=func
 0x140ab60a0 0x51 sub_140ab60a0 kind=func
 0x140ab60f4 0x70 sub_140ab60f4 kind=func
-0x140ab6164 0x6b sub_140ab6164 kind=func
+0x140ab6164 0x6b ??_M@YAXPEAX_K1P6AX0@Z@Z kind=func
 0x140ab61d0 0x61 sub_140ab61d0 kind=func
 0x140ab6250 0x56 sub_140ab6250 kind=leaf
 0x140ab62a8 0x15d sub_140ab62a8 kind=func
