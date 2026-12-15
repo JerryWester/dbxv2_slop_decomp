@@ -10499,9 +10499,9 @@
 0x1402265c0 0x46 ??_GCPacketShotAttrAttack@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x140226610 0x83 ?Create@CPacketShotAttrAttack@Battle@Game@XG@@SAPEAV1234@PEBXH@Z kind=func  # CPacketShotAttrAttack; #1047
 0x1402266a0 0x27 ??0CPacketShot@Battle@Game@XG@@QEAA@PEBX@Z kind=func  # CPacketShot; #1173
-0x1402266d0 0x27 sub_1402266d0 kind=func
+0x1402266d0 0x27 ??0CPacketShotCancel@Battle@Game@XG@@QEAA@PEBX@Z kind=func  # CPacketShotCancel; #1174
 0x140226700 0xf ??1CPacketShot@Battle@Game@XG@@UEAA@XZ kind=leaf  # CPacketShot; #1173
-0x140226710 0xf sub_140226710 kind=leaf
+0x140226710 0xf ??1CPacketShotCancel@Battle@Game@XG@@UEAA@XZ kind=leaf  # CPacketShotCancel; #1174
 0x140226720 0x46 ??_GCPacketShot@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x140226770 0x46 ??_GCPacketShotCancel@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1402267c0 0x83 ?Create@CPacketShot@Battle@Game@XG@@SAPEAV1234@PEBXH@Z kind=func  # CPacketShot; #1173

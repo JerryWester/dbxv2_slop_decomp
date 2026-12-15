@@ -1759,6 +1759,24 @@ discoveries = []
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/CPacketShotCancel"
+band = 2
+reason = "#1174 C-0023 class-scope exploration, generated-G prospective queue_rank155/band2/effort8.95/low. Confirmed ctor/dtor/G scope124bytes/largest70, implementation1.4063/setup8/total9.4063. All65 ready entries outside assignment; explicit Shot/ShotCancel preference defers lower-queue-rank MobState152-154. C-0024 bounded candidate factory triage excluded container helper; no additional packet method identified."
+scope_reviewed = false
+layout_known = false
+scope_functions = ["0x1402266d0", "0x140226710", "0x140226770"]
+scope_notes = "#1174 three owned lifetime bodies reviewed after live claim/races: ctor2266d0 passes borrowed data and24 payload bytes to NetPacketBase; dtor226710 delegates to base; G226770 optionally frees wrapper. Native vtable140f934f0, six-slot boundary and three-node RTTI establish ShotCancel : NetPacketBase : INetPacket. Inherited validator1ff590 and GetType/GetSubType/GetData/GetSize unchanged. Required NetPacketBase prefix is24bytes, but no native allocation/factory proves complete ShotCancel extent. Fixed payload24 is not an object-allocation measurement. C-0024 candidate excluded without source/helper implementation; full class scope/layout remains unpromoted."
+class_recovery = "partial"
+recovery_notes = "Known base prefix, complete six-slot virtual interface and borrowed lifetime behavior reviewed. C++ declaration is the recovered base-prefix view; complete allocation extent, factory, nominal24-byte payload type and field semantics remain unknown. Three listed methods exact124bytes is a small lifetime/constructor contribution, not full packet/API recovery."
+behavior = "Constructs the known ShotCancel base prefix around borrowed24-byte data; resets vptr and delegates base destruction; G conditionally frees only the wrapper. All3/3 listed methods exact124bytes with physical targets and EH metadata; no factory or payload-schema credit."
+elapsed_hours = 0.127
+iterations = 1
+blockers = ["Find game-owned constructor callers or packet-factory registration evidence establishing actual ShotCancel allocation size and factory ownership. Review caller bodies only under their own claims; do not revisit excluded container helper."]
+deferred_reason = "Full allocation extent/factory not established. Preserve known lifetime methods and base-prefix view; promote full scope/layout only after a claimed caller or genuine factory provides allocation evidence."
+discoveries = ["#1174 first compiler attempt matches all three lifetime methods. Strict audit verifies7 physical call/data refs,2 unwind ranges,1 IP state,1 terminate action,6 slots, vector-to-scalar deleting weak binding, handler/COL/type/self and all RTTI base/PMD fields. No visibility/exception/register/toolchain changes.", "#1174/C-0024 temporarily added0x140226850 after live history/ownership checks and immediate/26s races. One bounded body triage identifies a12-byte-record vector reallocation/insertion helper with no ShotCancel construction. Dropped from claim with explicit comment, no manifest/source/symbol changes, no callee-body analysis or further widening. Library-like helper remains unclaimed; native artifacts stay ignored/local.", "#1174 calibration covers this claim only, including the scope triage; one compiler/compare attempt for retained source. Full shared-nj build,626-object and per-function/reference preservation baseline,119 tooling tests,relocation/rank checks and progress regeneration run before work-branch push. No existing header/function definitions changed."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/CPacketStageBreakNtc"
 band = 2
 reason = "Claim #945: packet pair CPacketStageBreakNtc/Req of NeStageBreak, in its own unit with inline_level = 2 from the start (#806). 9/9 exact with MSVC v141."

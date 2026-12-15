@@ -472,6 +472,12 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/CPacketShotCancel"
+inline_level = 2
+complete = true
+functions = ["0x1402266d0", "0x140226710", "0x140226770"]
+
+[[unit]]
 name = "Game/Battle/CPacketStageBreakNtc"
 complete = false
 inline_level = 2  # #806/#945: packet lifetime boundary
