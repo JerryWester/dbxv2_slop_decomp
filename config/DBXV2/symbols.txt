@@ -34310,12 +34310,12 @@
 0x14075a820 0x7 ?GetPhase@CSearcher@Match@Corn@Game@XG@@UEBAIXZ kind=leaf  # CSearcher owned ABI; #1201
 0x14075a830 0x12 ?GetResult@CSearcher@Match@Corn@Game@XG@@UEAAPEAVCSearchedSession@2345@I@Z kind=leaf  # CSearcher owned ABI; #1201
 0x14075a850 0x19 ?IsBelowPhase3@CSearcher@Match@Corn@Game@XG@@UEAAHXZ kind=leaf  # CSearcher owned ABI; #1201
-0x14075a870 0x2e4 sub_14075a870 kind=func
-0x14075ab60 0x34 sub_14075ab60 kind=func
+0x14075a870 0x2e4 ?StatePing@CSearcher@Match@Corn@Game@XG@@AEAAXH@Z kind=func
+0x14075ab60 0x34 ?StateSearch@CSearcher@Match@Corn@Game@XG@@AEAAXH@Z kind=func
 0x14075ab94 0x1ab frag_14075ab94 kind=frag
 0x14075ad3f 0x6d frag_14075ad3f kind=frag
 0x14075adac 0x19 frag_14075adac kind=frag
-0x14075add0 0x3ac sub_14075add0 kind=func
+0x14075add0 0x3ac ?OnSearchResult@CSearcher@Match@Corn@Game@XG@@AEAAXIPEBXGHPEBUSearchResponse@2345@@Z kind=func
 0x14075b1b0 0xc3 ?Start@CSearcher@Match@Corn@Game@XG@@UEAAXAEBVSessionSearchInfo@2345@I@Z kind=func  # CSearcher owned ABI; #1201
 0x14075b280 0x23 ?Cancel@CSearcher@Match@Corn@Game@XG@@UEAAXXZ kind=func  # CSearcher owned ABI; #1201
 0x14075b2b0 0x50 sub_14075b2b0 kind=func

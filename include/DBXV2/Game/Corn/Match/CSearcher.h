@@ -6,6 +6,7 @@
 namespace XG { namespace Game { namespace Corn { namespace Match {
 
 class CManager;
+struct SearchResponse;
 
 class Searcher {
 public:
@@ -22,12 +23,18 @@ public:
     virtual void ClearResults() = 0;
 };
 
-// Virtual-deletion prefix only: the second array's element identity, full
-// virtual interface and stride remain unknown. Never instantiated or indexed.
+// Array lifetime ABI view: the owned caller establishes a 0x40-byte stride
+// and external constructor/destructor callbacks. Original type, full virtual
+// interface and member schema remain unknown; provider bodies are external.
 class SearcherArrayElement {
 public:
+    SearcherArrayElement();
     virtual ~SearcherArrayElement();
+
+private:
+    unsigned char m_unknown08[0x38];
 };
+static_assert(sizeof(SearcherArrayElement) == 0x40, "owned request array stride");
 
 class CSearcher : public Searcher, public ao::CProc<CSearcher> {
 public:
@@ -46,7 +53,13 @@ public:
 
 private:
     void StateInit(int arg);                // external shared no-op 0x14001f580
-    void StateSearch(int arg);              // external 0x14075ab60; body unreviewed
+    void StateSearch(int arg);              // procedure 0x14075ab60
+    void StatePing(int arg);                // procedure 0x14075a870
+    // Callback ABI view: the two unused register arguments' nominal types and
+    // the external trampoline contract remain unrecovered.
+    void OnSearchResult(unsigned int unused, const void* unknown,
+                        unsigned short kind, int result,
+                        const SearchResponse* response);
     void SetResult(unsigned int phase, unsigned int error) {
         m_phase138 = phase;
         m_error13c = error;
