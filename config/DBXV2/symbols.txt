@@ -7815,7 +7815,7 @@
 0x1401a8280 0x15a ??_GGBBMsObjectBreakEventCollision@Battle@Game@XG@@UEAAPEAXI@Z_1401a8280 kind=func  # medium
 0x1401a83e0 0x112 ??_GGBBMsObjectBreakEventCollision@Battle@Game@XG@@UEAAPEAXI@Z_1401a83e0 kind=func  # medium
 0x1401a8520 0x131 sub_1401a8520 kind=func
-0x1401a8660 0xbf XG::Game::Battle::GBBMsObjectBreakObject::GBBMsObjectBreakObject_ctor_or_dtor_1 kind=func  # guess
+0x1401a8660 0xbf ??0GBBMsObjectBreakObject@Battle@Game@XG@@QEAA@PEAX@Z kind=func
 0x1401a8720 0xdd ??_GGBBMsObjectBreakObject@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1401a8800 0x5f sub_1401a8800 kind=func
 0x1401a8890 0x26 sub_1401a8890 kind=func
@@ -74019,6 +74019,7 @@
 0x140f5cd00 0x8 __imp_?Visit@?$ModelRenderer@URendererInstancedTraits@Eva@XG@@@Eva@XG@@AEAAXPEBVModelMeshGroup@23@@Z kind=import  # exact
 0x140f5cd08 0x8 __imp_?GetResource@EmMotion@Eva@XG@@QEBAPEBUEMA_HEADER@23@XZ kind=import  # exact
 0x140f5cd10 0x8 __imp_?GetGeometryGroupNum@Model@Eva@XG@@QEBAIXZ kind=import  # exact
+0x140f84e18 0x18 ??_7GBBMsObjectBreakObject@Battle@Game@XG@@6B@ kind=data
 0x140f852e8 0x18 ??_7GBBMsPointRallyObject@Battle@Game@XG@@6B@ kind=data
 0x1412d0414 0x4 _Init_thread_epoch kind=data  # CRT tlssup: TLS template +4, SECREL target (#579)
 0x1414b96ac 0x0 NvOptimusEnablement kind=data  # exact (export)

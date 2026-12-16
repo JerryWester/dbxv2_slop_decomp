@@ -1990,6 +1990,11 @@ complete = true
 functions = ["0x1401a68f0", "0x1401a6920", "0x1401a6930"]
 
 [[unit]]
+name = "Game/Battle/GBBMsObjectBreakObject"
+functions = ["0x1401a8660", "0x1401a8720"]
+complete = true
+
+[[unit]]
 name = "Game/Battle/GBBMsPointRallyObject"
 functions = ["0x1401ac1a0", "0x1401ac210"]
 complete = false

@@ -12,7 +12,7 @@ public:
     virtual ~GBBMsObject();
     virtual int UncalledPrimary01();
     virtual void UncalledPrimary02();
-private:
+protected:
     Eva::EmVector m_vector10;
     Eva::EmVector m_vector20;
 };

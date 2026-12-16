@@ -8240,6 +8240,24 @@ deferred_reason = "Listed lifetime functions are exact108/108B; class recovery r
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/GBBMsObjectBreakObject"
+band = 3
+reason = "#1228/C159: own constructor191B/G221B, conditional external lifetime calls and three-pointer container cleanup raise ownership effort above the initial2-band metadata estimate."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x1401a8660", "0x1401a8720"]
+scope_notes = "C152/C158/C159: numerical own-table selectors independently bounded two roots, followed by staged42/35-byte own-vptr proofs and separate next-unread continuations. Constructor191B; G214B first RET then separate7B suffix selected from actual in-range JA to next unread offset214. Total412B, zero lookahead/provider/EH follow. Minimum0xc0 source view based on observed stores and three-pointer cleanup; container original element type, provider signatures/semantics and allocation extent remain unrecovered."
+class_recovery = "partial"
+recovery_notes = "Constructor stores context, sentinels/zeros, default container and copies named imported vW into inherited vector10/20. Destructor conditionally repeats opaque external receiver calls, destroys the observed trivial-element container and external base, optionally frees receiver. Uses real SDK byte-vector lifetime ABI only, not a recovered original element type or provider layout. C160 permits only private->protected access on two base data members; original access unproved and an original inlined setter is an alternative. All old objects must stay byte-identical except timestamps or access change is reverted."
+behavior = "Initialize the observed BreakObject lifetime state; invoke external lifetime steps under observed global/result guards, release the container/base and optionally free storage. External behavior remains opaque."
+discoveries = ["#1228 initial band2/rank723/effort10.71/low metadata claim followed fresh659-source/target baseline. Native code proves a container plus opaque lifetime calls, raising band3 without queue gaming.", "C159 excludes the unrelated TtlMenuTop numeric hit as an unexplained, unvalidated numeric coincidence; no opcode/body of that owner read.", "Initial pre-NJ-queued baseline was archived without use; proper post-build baseline recaptured and repeated on C158 exact main8ddcc875. All659 archived/current source/target hash inventories agree.", "C160 explicitly accepts minimal base data-member access declaration only under this claim, conditioned on preserving all old object bytes except timestamps. No base function body/layout/virtual/exception/mangling change.", "Suffix first-read ledger retained initial preflight image_opened=false annotation after actual guarded7B read. Original retained; supplemental suffix-image-access-note.json records actual access. No byte/cap/permission/target changes or reread. Three source compiles: scalar-array zeroing ctor189/native19125.58%, Gexact221; standard memset on observed32-byte zero block gives ctor191exact, Gpreserved. Native EH2states/3IP vs C-linkage source1/2 exposed unsupported placeholder linkage. Conservative C++ declarations preserve normal bytes/physical refs and exactly match EHstates/IP without flags/noexcept/provider body changes.", "2/2 listed normal roots412/412B exact;16physical refs/3slots/full derived+base RTTI/2runtime ranges/2opaque terminate references/3IP entries agree. Byte-vector is only observed lifetime ABI, not original element-type recovery. C160 old-object condition:657RAW-identical plus2timestamp-only (Base and PointRally), no other byte differences; full final preservation rechecked before push."]
+iterations = 3
+blockers = []
+deferred_reason = "Listed lifetime roots exact; full class/API, original container element type, scalar meanings/signedness/allocation extent, opaque external provider behavior and inherited virtual APIs remain unrecovered. Original base-member access remains unproved; inlined setter is an alternative."
+elapsed_hours = 0.5695
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/GBBMsPointRallyObject"
 band = 2
 reason = "#1226/C155: exact own-table numeric references independently bounded both lifetime roots; staged 45/35-byte own-vptr prefixes and separate next-unread continuations establish constructor and deleting destructor."
