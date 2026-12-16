@@ -2015,6 +2015,12 @@ functions = ["0x14019a9c0", "0x14019a9f0", "0x14019aa50", "0x14019ab60", "0x1401
 complete = false
 
 [[unit]]
+name = "Game/Battle/GBBItemVfxOwner"
+inline_level = 2  # #1238/C215: native deleting wrapper inlines own empty dtor
+functions = ["0x140196cb0", "0x14019c250", "0x14019c2b0", "0x14019c2f0", "0x14019c360", "0x14019c5c0", "0x14019c720", "0x14019c9e0"]
+complete = false
+
+[[unit]]
 name = "Game/Battle/GBBMissionObjectBreak"
 functions = ["0x1401a7180", "0x1401a72c0", "0x1401a7440", "0x1401a7770", "0x1401a7840", "0x1401a79e0"]
 complete = false
