@@ -1743,6 +1743,24 @@ complete = true
 functions = ["0x14018fdb0", "0x140190380", "0x140190530"]
 
 [[unit]]
+name = "Game/Battle/StageVfxOwner"
+inline_level = 2
+complete = false
+functions = [
+    "0x140274010",
+    "0x140274060",
+    "0x140274140",
+    "0x140274160",
+    "0x1402741b0",
+    "0x140274200",
+    "0x1402742d0",
+    "0x140274340",
+    "0x1402743e0",
+    "0x140274410",
+    "0x140274440",
+]
+
+[[unit]]
 name = "Game/Lobby/CLobbyScriptDataManager"
 functions = ["0x14042c790", "0x14042ccd0", "0x14042cea0", "0x14042cee0"]
 

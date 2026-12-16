@@ -7157,6 +7157,46 @@ discoveries = ["Claim #388 matched 2/2 functions (454/454 bytes) across 2 attemp
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/StageVfxOwner"
+band = 3
+reason = "#1241/C218/C220/C223: indexed skeleton queries, matrix composition, opaque providers and proven split unwind ranges; largest bounded method209B."
+scope_reviewed = false
+layout_known = false
+class_recovery = "partial"
+scope_functions = [
+    "0x140274010",
+    "0x140274060",
+    "0x140274140",
+    "0x140274160",
+    "0x1402741b0",
+    "0x140274200",
+    "0x1402742d0",
+    "0x140274340",
+    "0x1402743e0",
+    "0x140274410",
+    "0x140274440",
+]
+scope_notes = "#1241: all11 listed own instruction paths reviewed,1036 code-span bytes. Eight bounded roots946B use exact .pdata/CHAININFO ownership; own leaf spans38/18/34B use saved first-terminal/next-unread CFG closure, never padding/neighbors. Original unbounded first-read size fields remain unknown. Proper22-slot/public+0 three-node RTTI. Minimum16B source object has context+8; source context0xe0 view covers observed DWORD20, signedWORD4c, DWORD50/upperWORD52 and matrixA0. These are caller footprints, not original allocation, nominal types, field meaning or ownership."
+recovery_notes = "Existing inherited names/types/constness and opaque outputs remain caller-ABI views, not recovered original API. No constructor recovered. C212 slots13/15/16 are inline declaration-only overrides; common6/10/11/17 stay external/unread. Inherited12/19..21 and IVfxOwner17-native-pure/source-default gap remain. Source weak_E uses a default_G reference with search characteristic1; no final-link override/body equivalence asserted. Auxiliary ordinary source dtor15B is unlisted/zero credit, no native ordinary address assigned."
+behavior = "Delegates base lifetime and heap release, resolves skeleton node names, copies and composes backing/node matrices, copies local translation/rotation and transports a basis through opaque rotation boundaries. Evaluates unnamed context-word predicates. Leaf14 delegates an opaque context query; no provider behavior or eligibility meaning recovered."
+deferred_reason = "Complete=false:4/11 normal functions exact317/1036B (G70, vf00 70, vf03 99, vf09 78) after physical call/data verification. Seven clean partials: slot1 source/native 209/209 B, 75.00%; slot14 source/native 19/18 B, 50.00%; slot7 source/native 77/77 B, 79.17%; slot2 source/native 193/193 B, 74.51%; slot8 source/native 150/150 B, 79.49%; slot18 source/native 33/34 B, 30.77%; slot4 source/native 26/38 B, 13.33%. Same-sized matrix/vector methods differ locally in row/register scheduling; leaf predicates/null fallback use different instruction organization. No project-wide compiler barrier inferred and no equivalent syntax variants attempted. Native FuncInfo/handler/action/EH equivalence has not been inspected or claimed; frozen unwind-bound metadata is separate. Revisit only with new evidence for original field/API/lifetime or code-generation contracts."
+elapsed_hours = 4.507731
+iterations = 2
+discoveries = [
+    "#1241 final packaging: an additional finalization18.577654s delayed-race check rejected before apply; retained actual response then35.275327s own-present race passed. Pure final-COFF audit initially used an absent plan key (actual_source_symbol instead of observed emitted_source_symbol); unused draft retained and corrected from opened JSON, no native/source change. Host harness first NJ invocation used a relative target while generated manifest used absolute target; rejected before compilation and corrected from actual manifest. Own unit/annotation blocks were moved after StageTalkEvent with every parsed value unchanged; configure/fullNJ reported no work. No extra source hypothesis or compile attempt.",
+    "#1241 final verification: full NJ exit0,119 tests and9766 actual-body mock checks passed. All670 prior source objects/38998 maps/84351refs and671targets RAW equal;7700 prior exact entries preserved.462 receipt metadata fingerprints rebuilt naturally with unchanged images/target hashes. Raw relocation tool retains1 unresolved own-vtable reference (7 verified/0conflict/0mismatch); frozen own-RTTI/current-reference audit resolves it separately. Calibration covers claim1241 from 2026-12-16T13:57:20Z to 2026-12-16T18:27:47.833019+00:00; wall time includes waits, not active labor.",
+    "#1241: two source compile/compare attempts: defaultOb1 plus sole C215 unit-inline2 test. Source CPP remains18581b7c6b0f2024eb91b313b527caf301edc5bf6436f8aed5d2bc6983b72514; no body/header/provider/exception/visibility/register variants. Routine emitted-name binding and final verification use the same fixed source.",
+    "#1241/C215: defaultG60/native70 calls own auxiliary ordinary15B. Sole inline2 probe produces exactG70 while all10 other listed full instruction/ref maps and all3 default exacts remain identical.69/73 own source section groups unchanged; only Gtext/Gpdata/Gip2state and .chks64 bookkeeping change.31 non-G runtime/EH,14 RTTI/vtable groups and directives remain equal.",
+    "#1241: eight exact-root physical references and14 ordered partial call/data references agree with saved native callers, including leaf14 external tail identity extracted from terminal_boundary although refs[] was empty. Anonymous helper declarations use C++ caller ABI only; actual aliases are manually bound to caller-proven physical addresses without provider symbol renames or body/type/linkage equivalence.",
+    "#1241: source22-slot table/COL and all3 ancestor CHD/BCA/BCD graphs agree with immutable native metadata. Declarations/defaults/weak references do not prove full API or inherited/shared body equivalence. Source EH inventory is separate from uninspected native FuncInfo/cleanup contracts.",
+    "#1241: C197 parent selection slip reviewed slots7/9 before smaller bounded slot0; all remained within explicit scopes/caps with no overread. Later bounded reads followed corrected size order.",
+    "#1241: C220/C223 leaves stopped at first terminal/outside edge/budget with separate hash-bound next-unread permits. All native proofs/guards/API/race/results frozen into859 readonly files before 000773bb to98fb8e4c transition; no first-reader replay or provider follow.",
+    "#1241: one premature delayed-race call failed its >=25s assertion before image. Raw responses preserved, rejected elapsed interval not reconstructed; full30s wait and fresh race passed. Two pure COFF-audit preparation rejects used wrong ancestor collection key and assumed weak-search3; saved actual ancestor_metadata and source search1 corrected the audit, with no source/native change.",
+    "#1241: fresh98fb8e4c full NJ baseline670source objects/38998 maps/84351 refs/7700 exact entries and671 target objects/receipts preserved. Original C-linkage draft retained privately; parent-required removal of exactly3 extern-C prefixes occurred before any source compile, leaving only C++ caller-ABI declarations.",
+]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Lobby/CLobbyScriptDataManager"
 band = 3
 blockers = ["Needs the key/value types of the 10 associative containers, from constructor 0x14042c790 before another attempt; see deferred_reason."]
