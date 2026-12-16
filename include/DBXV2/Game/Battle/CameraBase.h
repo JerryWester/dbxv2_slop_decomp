@@ -1,6 +1,7 @@
 #pragma once
 #include "Eva/EmCamera.h"
 #include "XG/Heap.h"
+#include <stddef.h>
 
 namespace XG { namespace Game { namespace Battle {
 class Mob;
@@ -86,9 +87,12 @@ public:
 
     Eva::EmCamera* m_camera008;
     unsigned __int64 m_word010;
-    unsigned char m_opaque018[0x2f8];
+    unsigned char m_opaque018[0x18];
+    unsigned __int64 m_word030; // Raw caller-ABI word; original type/ownership unknown.
+    unsigned char m_opaque038[0x2d8];
     unsigned int m_word310;
     unsigned char m_opaque314[0x8c];
 };
+static_assert(offsetof(CameraBase, m_word030) == 0x30, "observed raw caller word");
 static_assert(sizeof(CameraBase) == 0x3a0, "bounded ABI prefix view, not original sizeof proof");
 }}}
