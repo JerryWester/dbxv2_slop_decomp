@@ -9318,8 +9318,8 @@
 0x1401f571a 0x5 frag_1401f571a kind=frag
 0x1401f571f 0x5 frag_1401f571f kind=frag
 0x1401f5724 0xa frag_1401f5724 kind=frag
-0x1401f5730 0x40 XG::Game::Battle::ItemDbVfxOwner::vf01 kind=func  # guess
-0x1401f5770 0x40 XG::Game::Battle::ItemDbVfxOwner::vf07 kind=func  # guess
+0x1401f5730 0x40 ?GetMatrix@ItemDbVfxOwner@Battle@Game@XG@@UEBAXAEAUEmMatrix@Eva@4@@Z kind=func  # caller ABI view, #1239
+0x1401f5770 0x40 ?GetNodeLocalPosition@ItemDbVfxOwner@Battle@Game@XG@@UEAAXAEAUEmVector@Eva@4@I@Z kind=func  # caller ABI view, #1239
 0x1401f57b0 0x69 XG::Game::Battle::ItemDbVfxOwner::vf09 kind=func  # guess
 0x1401f5820 0x28 XG::Game::Battle::ItemDbVfxOwner::vf02 kind=func  # guess
 0x1401f5848 0x1d frag_1401f5848 kind=frag
@@ -9336,7 +9336,7 @@
 0x1401f5c05 0x202 frag_1401f5c05 kind=frag
 0x1401f5e07 0x8 frag_1401f5e07 kind=frag
 0x1401f5e0f 0x15 frag_1401f5e0f kind=frag
-0x1401f5e30 0x20 XG::Game::Battle::ItemDbVfxOwner::vf00 kind=func  # guess
+0x1401f5e30 0x20 ?vf00@ItemDbVfxOwner@Battle@Game@XG@@UEAAHPEAX@Z kind=func  # caller ABI view, #1239
 0x1401f5e50 0x53 frag_1401f5e50 kind=frag
 0x1401f5ea3 0x5f frag_1401f5ea3 kind=frag
 0x1401f5f10 0x8e sub_1401f5f10 kind=func

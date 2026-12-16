@@ -2053,6 +2053,12 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/ItemDbVfxOwner"
+functions = ["0x1401f31d0", "0x1401f5730", "0x1401f5770", "0x1401f57b0", "0x1401f5820", "0x1401f5a80", "0x1401f5bc0", "0x1401f5e30"]
+complete = false
+inline_level = 2
+
+[[unit]]
 name = "Game/Battle/NeAreaLeader"
 complete = false
 functions = [
