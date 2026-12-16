@@ -8885,9 +8885,9 @@
 0x1401df020 0x3ce sub_1401df020 kind=func
 0x1401df3f0 0x21 XG::Game::Battle::HudScouter::ItemInfo::ItemInfo_ctor_or_dtor_1 kind=func  # guess
 0x1401df420 0x69 XG::Game::Battle::HudScouter::NpcInfo::NpcInfo_ctor_or_dtor_1 kind=func  # guess
-0x1401df490 0xf9 XG::Game::Battle::HudScouter::ObjectInfo::ObjectInfo_ctor_or_dtor_1 kind=func  # guess
+0x1401df490 0xf9 ??0ObjectInfo@HudScouter@Battle@Game@XG@@QEAA@XZ kind=func  # claim #1224: owned staged lifetime proof
 0x1401df590 0xdc XG::Game::Battle::HudScouter::PlayerInfo::PlayerInfo_ctor_or_dtor_1 kind=func  # guess
-0x1401df670 0x46 XG::Game::Battle::HudScouter::ObjectInfo::ObjectInfo_ctor_or_dtor_2 kind=func  # guess
+0x1401df670 0x46 ??1ObjectInfo@HudScouter@Battle@Game@XG@@UEAA@XZ kind=func  # claim #1224: owned staged lifetime proof
 0x1401df6c0 0xc4 sub_1401df6c0 kind=func
 0x1401df790 0x2c XG::Game::Battle::HudScouter::ObjectInfoLayoutFixer::ObjectInfoLayoutFixer_ctor_or_dtor_1 kind=func  # guess
 0x1401df7d0 0x64 ??_GObjectInfo@HudScouter@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
