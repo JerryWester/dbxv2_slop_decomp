@@ -16,6 +16,22 @@ functions = ["0x14008f280", "0x14008f450", "0x14008f4c0", "0x14008f4e0", "0x1400
 complete = false
 
 [[unit]]
+name = "Game/Battle/CameraDefault"
+complete = false
+inline_level = 2
+functions = [
+    "0x1400a1840",
+    "0x1400a1b70",
+    "0x1400a2060",
+    "0x1400a22e0",
+    "0x1400a23e0",
+    "0x1400a25f0",
+    "0x1400a28b0",
+    "0x1400a2b40",
+    "0x1400a2c20",
+]
+
+[[unit]]
 name = "Game/Battle/CameraScouter"
 complete = false
 functions = ["0x1400b5c20", "0x1400b5d80", "0x1400b5de0", "0x1400b5e70", "0x1400b5fe0", "0x1400b6160"]

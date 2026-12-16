@@ -40,7 +40,7 @@ public:
     virtual void vf20();
     virtual void vf21();
     virtual void vf22(const Eva::EmVector* arg1, const Eva::EmVector* arg2);
-    virtual void vf23();
+    virtual void vf23(const Eva::EmVector* arg);
     virtual void vf24();
     virtual void vf25();
     virtual void vf26();
