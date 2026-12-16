@@ -1,12 +1,16 @@
 #pragma once
 #include "Eva/EmMath.h"
+#include "Eva/IEmVfxOwner.h"
 #include "Game/Vfx/Effect.h"
 
 namespace XG {
 namespace Game {
 namespace Vfx {
 
-class IVfxOwner {
+// Existing inline defaults remain for current derived source views. Native
+// IVfxOwner has pure entries where some of these bodies remain; those body
+// contracts and native abstractness are unresolved.
+class IVfxOwner : public Eva::IEmVfxOwner {
 public:
     virtual int vf00(void* arg) { return -1; }                                        // [0]  +0x00
     virtual void GetMatrix(Eva::EmMatrix& out) const {}                               // [1]  +0x08
