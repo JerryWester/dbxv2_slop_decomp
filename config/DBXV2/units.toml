@@ -2010,6 +2010,11 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/GBBItemMap"
+functions = ["0x14019a9c0", "0x14019a9f0", "0x14019aa50", "0x14019ab60", "0x14019b200", "0x14019b250", "0x14019b290"]
+complete = false
+
+[[unit]]
 name = "Game/Battle/GBBMissionObjectBreak"
 functions = ["0x1401a7180", "0x1401a72c0", "0x1401a7440", "0x1401a7770", "0x1401a7840", "0x1401a79e0"]
 complete = false
