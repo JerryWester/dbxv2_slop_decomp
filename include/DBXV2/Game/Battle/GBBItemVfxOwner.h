@@ -6,7 +6,7 @@ namespace XG { namespace Game { namespace Battle {
 // Minimum caller-ABI view: own vptr + opaque context pointer read at +8.
 // Original allocation size, context nominal type and ownership are unrecovered.
 // Slots 2/3/8/9 use the shared opaque-output/unsigned-node caller view (#1240).
-// Their implementations still require a separate owning-TU claim.
+// Their bodies preserve the observed provider ordering and opaque outputs (#1243).
 class GBBItemVfxOwner : public Vfx::IVfxOwner {
 public:
     int vf00(void* arg) override;
