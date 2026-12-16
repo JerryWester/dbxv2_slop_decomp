@@ -8240,6 +8240,25 @@ deferred_reason = "Listed lifetime functions are exact108/108B; class recovery r
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/GBBMsPointRallyObject"
+band = 2
+reason = "#1226/C155: exact own-table numeric references independently bounded both lifetime roots; staged 45/35-byte own-vptr prefixes and separate next-unread continuations establish constructor and deleting destructor."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x1401ac1a0", "0x1401ac210"]
+scope_notes = "#1226: normal roots derive from immutable numeric scan7967a1dc and matching symbol/runtime bounds, not the old GUESS label. Both full own-table lifetime bodies reviewed to RET with zero lookahead. RTTI derives GBBMsObject at0. Minimum0x80-byte view: context pointer30; opaque64-bit zeroed fields38..50; sentinel/zero fields58..70; virtual owned resource78. Concrete allocation extent, signedness/game meanings, owned provider and inherited virtual APIs remain unrecovered. Base TU/header definitions unchanged."
+class_recovery = "partial"
+recovery_notes = "Observed constructor and deleting lifetime only; 3-slot RTTI table has own G plus inherited ICharaState and shared41-byte targets, whose bodies are OUT. Resource78 is deleted via virtual slot0 with flag1, then cleared; only that call-site lifetime view is declared, no concrete provider contract/RTTI/body recovered."
+behavior = "Call existing base constructor, retain supplied pointer and initialize observed zero/all-ones fields. Delete optional virtual owned object78, clear it, call external base destructor and optionally free receiver."
+discoveries = ["#1226 C152/C155: fresh658-source/target baseline; numerical references do not themselves prove stores; two separately persisted own-vptr prefix proofs precede continuations. Three source compiles: unsigned sentinel assignment ctor111B44.83/G102B96.55; correct conditional clear makes Gexact, signed -1 sentinel view reduces ctor to101/native101 still44.83. Initializer-list attempt3 equals attempt2 full maps; retain clean partial. Actual original sentinel signedness remains unproved. 1/2 listed normal functions,102/203B exact; five physical references and full runtime/RTTI/data verified. No base/provider/EH body scope or helper equivalence."]
+
+iterations = 3
+deferred_reason = "Constructor101/source101 retains reversed zero/all-ones register roles and store scheduling after supported field-type and scalar-initialization hypotheses; call/data identities agree. No compiler-barrier claim. Concrete member provider, gameplay fields, allocation extent and inherited API remain unrecovered."
+elapsed_hours = 0.3675
+blockers = ["Need new evidence for original scalar/member initialization grouping or declared field types before another constructor attempt. Obtain it from separately scoped callers or named layout metadata; current signed-sentinel and initializer-list/body-assignment variants are already tested. Preserve existing external base calls and exact G."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/HudCockpit"
 band = 4
 blockers = ["Needs the destination type of the constructor's float4 fills before another attempt; see deferred_reason."]

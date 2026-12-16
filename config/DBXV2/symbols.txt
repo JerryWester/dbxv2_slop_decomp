@@ -7926,7 +7926,7 @@
 0x1401abdbc 0x56 frag_1401abdbc kind=frag
 0x1401abe12 0x7 frag_1401abe12 kind=frag
 0x1401abe40 0x35e XG::Game::Battle::GBBMissionPointRally::vf01 kind=func  # guess
-0x1401ac1a0 0x65 XG::Game::Battle::GBBMsPointRallyObject::GBBMsPointRallyObject_ctor_or_dtor_1 kind=func  # guess
+0x1401ac1a0 0x65 ??0GBBMsPointRallyObject@Battle@Game@XG@@QEAA@PEAX@Z kind=func
 0x1401ac210 0x66 ??_GGBBMsPointRallyObject@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1401ac280 0x13e sub_1401ac280 kind=func
 0x1401ac3c0 0xdf sub_1401ac3c0 kind=func
@@ -74019,6 +74019,7 @@
 0x140f5cd00 0x8 __imp_?Visit@?$ModelRenderer@URendererInstancedTraits@Eva@XG@@@Eva@XG@@AEAAXPEBVModelMeshGroup@23@@Z kind=import  # exact
 0x140f5cd08 0x8 __imp_?GetResource@EmMotion@Eva@XG@@QEBAPEBUEMA_HEADER@23@XZ kind=import  # exact
 0x140f5cd10 0x8 __imp_?GetGeometryGroupNum@Model@Eva@XG@@QEBAIXZ kind=import  # exact
+0x140f852e8 0x18 ??_7GBBMsPointRallyObject@Battle@Game@XG@@6B@ kind=data
 0x1412d0414 0x4 _Init_thread_epoch kind=data  # CRT tlssup: TLS template +4, SECREL target (#579)
 0x1414b96ac 0x0 NvOptimusEnablement kind=data  # exact (export)
 0x1414b96b0 0x0 AmdPowerXpressRequestHighPerformance kind=data  # exact (export)
