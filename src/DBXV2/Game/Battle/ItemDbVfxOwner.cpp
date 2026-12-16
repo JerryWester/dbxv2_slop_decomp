@@ -1,6 +1,8 @@
 #include "XG/Heap.h"
 #include "Game/Battle/ItemDbVfxOwner.h"
 #include "Eva/Skeleton.h"
+#include "Eva/EmMatrixMath.h"
+#include "Game/Battle/FpfMath.h"
 #include <cstring>
 
 // Caller-ABI-only external declarations from the owned call sites. These do
@@ -14,6 +16,16 @@ extern "C" int sub_140eb0e80(const char* a, const char* b);
 extern "C" void nt_battle_styles_140032A20(char* output, const char* format, ...);
 
 namespace XG { namespace Game { namespace Battle {
+
+namespace {
+inline Eva::EmMatrix ComposeNodeMatrix(const Eva::EmMatrix& local, const Eva::EmMatrix& world) {
+    Eva::EmMatrix result;
+    for (unsigned int i = 0; i != 4; ++i) {
+        result.r[i] = Eva::MultiplyMatrixRow(local.m[i], world.r[0], world.r[1], world.r[2], world.r[3]);
+    }
+    return result;
+}
+}
 
 ItemDbVfxOwner::~ItemDbVfxOwner() {}
 
@@ -47,6 +59,79 @@ void ItemDbVfxOwner::GetNodeLocalPosition(Eva::EmVector& out, unsigned int node)
         if (skeleton != nullptr) {
             Eva::EmMatrix matrix = skeleton->GetNodeGlobalMatrix(node);
             out = matrix.Row(3);
+        }
+    }
+}
+
+void ItemDbVfxOwner::vf02(void* out, unsigned int node) {
+    if (m_context08 != nullptr) {
+        Eva::Skeleton* skeleton = sub_1401f3c80(m_context08);
+        if (skeleton != nullptr) {
+            Eva::EmMatrix temporary;
+            const Eva::EmMatrix* backing;
+            if (m_context08 != nullptr) {
+                backing = sub_1401f3bb0(m_context08, &temporary);
+            } else {
+                temporary = Eva::EmMathConst::mIdentity;
+                backing = &temporary;
+            }
+            const Eva::EmMatrix world = *backing;
+            const Eva::EmMatrix local = skeleton->GetNodeGlobalMatrix(node);
+            temporary = ComposeNodeMatrix(local, world);
+            std::memcpy(out, &temporary, sizeof(temporary));
+        }
+    }
+}
+
+void ItemDbVfxOwner::vf03(void* out, unsigned int node) {
+    if (m_context08 != nullptr) {
+        Eva::Skeleton* skeleton = sub_1401f3c80(m_context08);
+        if (skeleton != nullptr) {
+            Eva::EmMatrix temporary;
+            const Eva::EmMatrix* backing;
+            if (m_context08 != nullptr) {
+                backing = sub_1401f3bb0(m_context08, &temporary);
+            } else {
+                temporary = Eva::EmMathConst::mIdentity;
+                backing = &temporary;
+            }
+            const Eva::EmMatrix world = *backing;
+            const Eva::EmMatrix local = skeleton->GetNodeGlobalMatrix(node);
+            const __m128 x = _mm_mul_ps(_mm_set1_ps(local.m[3][0]), world.r[0]);
+            const __m128 y = _mm_mul_ps(_mm_set1_ps(local.m[3][1]), world.r[1]);
+            const __m128 z = _mm_mul_ps(_mm_set1_ps(local.m[3][2]), world.r[2]);
+            const __m128 position = _mm_add_ps(_mm_add_ps(_mm_add_ps(x, y), z), world.r[3]);
+            _mm_storeu_ps(static_cast<float*>(out), position);
+        }
+    }
+}
+
+void ItemDbVfxOwner::vf08(void* out, unsigned int node) {
+    if (m_context08 != nullptr) {
+        Eva::Skeleton* skeleton = sub_1401f3c80(m_context08);
+        if (skeleton != nullptr) {
+            Eva::EmMatrix temporary;
+            const Eva::EmMatrix* backing;
+            if (m_context08 != nullptr) {
+                backing = sub_1401f3bb0(m_context08, &temporary);
+            } else {
+                temporary = Eva::EmMathConst::mIdentity;
+                backing = &temporary;
+            }
+            const Eva::EmMatrix world = *backing;
+            const Eva::EmMatrix local = skeleton->GetNodeGlobalMatrix(node);
+            temporary = ComposeNodeMatrix(local, world);
+            SetRotationFromBasis(static_cast<Eva::EmVector*>(out), &temporary);
+        }
+    }
+}
+
+void ItemDbVfxOwner::vf09(void* out, unsigned int node) {
+    if (m_context08 != nullptr) {
+        Eva::Skeleton* skeleton = sub_1401f3c80(m_context08);
+        if (skeleton != nullptr) {
+            Eva::EmMatrix matrix = skeleton->GetNodeGlobalMatrix(node);
+            SetRotationFromBasis(static_cast<Eva::EmVector*>(out), &matrix);
         }
     }
 }
