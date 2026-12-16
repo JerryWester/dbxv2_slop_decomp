@@ -8886,7 +8886,7 @@
 0x1401df3f0 0x21 ??0ItemInfo@HudScouter@Battle@Game@XG@@QEAA@XZ kind=func
 0x1401df420 0x69 ??0NpcInfo@HudScouter@Battle@Game@XG@@QEAA@XZ kind=func  # #1229 decomp caller ABI; original semantic API/type names unproved
 0x1401df490 0xf9 ??0ObjectInfo@HudScouter@Battle@Game@XG@@QEAA@XZ kind=func  # claim #1224: owned staged lifetime proof
-0x1401df590 0xdc XG::Game::Battle::HudScouter::PlayerInfo::PlayerInfo_ctor_or_dtor_1 kind=func  # guess
+0x1401df590 0xdc ??0PlayerInfo@HudScouter@Battle@Game@XG@@QEAA@XZ kind=func  # #1231 decomp caller ABI; original semantic API/type names unproved
 0x1401df670 0x46 ??1ObjectInfo@HudScouter@Battle@Game@XG@@UEAA@XZ kind=func  # claim #1224: owned staged lifetime proof
 0x1401df6c0 0xc4 sub_1401df6c0 kind=func
 0x1401df790 0x2c XG::Game::Battle::HudScouter::ObjectInfoLayoutFixer::ObjectInfoLayoutFixer_ctor_or_dtor_1 kind=func  # guess
@@ -8895,11 +8895,11 @@
 0x1401df880 0xad ?vf03@GateInfo@HudScouter@Battle@Game@XG@@UEAAXPEAX0@Z kind=func
 0x1401df930 0xb7 ?vf03@NpcInfo@HudScouter@Battle@Game@XG@@UEAAXPEAX0@Z kind=func  # #1229 decomp caller ABI; original semantic API/type names unproved
 0x1401df9f0 0xb1 XG::Game::Battle::HudScouter::ObjectInfo::vf03 kind=func  # guess
-0x1401dfab0 0x147 XG::Game::Battle::HudScouter::PlayerInfo::vf03 kind=func  # guess
+0x1401dfab0 0x147 ?vf03@PlayerInfo@HudScouter@Battle@Game@XG@@UEAAXPEAX0@Z kind=func  # #1231 decomp caller ABI; original semantic API/type names unproved
 0x1401dfc00 0x71 ?vf04@GateInfo@HudScouter@Battle@Game@XG@@UEAAXXZ kind=func
 0x1401dfc80 0x90 ?vf04@NpcInfo@HudScouter@Battle@Game@XG@@UEAAXXZ kind=func  # #1229 decomp caller ABI; original semantic API/type names unproved
 0x1401dfd10 0x4f XG::Game::Battle::HudScouter::ObjectInfo::vf04 kind=func  # guess
-0x1401dfd60 0xbb XG::Game::Battle::HudScouter::PlayerInfo::vf04 kind=func  # guess
+0x1401dfd60 0xbb ?vf04@PlayerInfo@HudScouter@Battle@Game@XG@@UEAAXXZ kind=func  # #1231 decomp caller ABI; original semantic API/type names unproved
 0x1401dfe20 0x2b sub_1401dfe20 kind=func
 0x1401dfe4b 0x84 frag_1401dfe4b kind=frag
 0x1401dfecf 0xc frag_1401dfecf kind=frag
@@ -8912,7 +8912,7 @@
 0x1401e02d0 0xa frag_1401e02d0 kind=frag
 0x1401e02e0 0x159 ?vf06@NpcInfo@HudScouter@Battle@Game@XG@@UEAAXXZ kind=func  # #1229 decomp caller ABI; original semantic API/type names unproved
 0x1401e0440 0x1ab XG::Game::Battle::HudScouter::ObjectInfo::vf06 kind=func  # guess
-0x1401e05f0 0x27e XG::Game::Battle::HudScouter::PlayerInfo::vf06 kind=func  # guess
+0x1401e05f0 0x27e ?vf06@PlayerInfo@HudScouter@Battle@Game@XG@@UEAAXXZ kind=func  # #1231 decomp caller ABI; original semantic API/type names unproved
 0x1401e0870 0x67 sub_1401e0870 kind=func
 0x1401e08d7 0x10f frag_1401e08d7 kind=frag
 0x1401e09e6 0x11 frag_1401e09e6 kind=frag
@@ -8928,7 +8928,7 @@
 0x1401e0d10 0x86 sub_1401e0d10 kind=func
 0x1401e0da0 0x3e ?vf01@NpcInfo@HudScouter@Battle@Game@XG@@UEAAXXZ kind=func  # #1229 decomp caller ABI; original semantic API/type names unproved
 0x1401e0de0 0xa2 XG::Game::Battle::HudScouter::ObjectInfo::vf01 kind=func  # guess
-0x1401e0e90 0xe6 XG::Game::Battle::HudScouter::PlayerInfo::vf01 kind=func  # guess
+0x1401e0e90 0xe6 ?vf01@PlayerInfo@HudScouter@Battle@Game@XG@@UEAAXXZ kind=func  # #1231 decomp caller ABI; original semantic API/type names unproved
 0x1401e0fd0 0x135 sub_1401e0fd0 kind=func
 0x1401e1110 0x20 sub_1401e1110 kind=leaf
 0x1401e1130 0x20 sub_1401e1130 kind=func
@@ -8957,11 +8957,11 @@
 0x1401e2410 0x16e XG::Game::Battle::HudScouter::ObjectInfo::vf02 kind=func  # guess
 0x1401e257e 0x194 frag_1401e257e kind=frag
 0x1401e2712 0x114 frag_1401e2712 kind=frag
-0x1401e2830 0x4ef XG::Game::Battle::HudScouter::PlayerInfo::vf02 kind=func  # guess
+0x1401e2830 0x4ef ?vf02@PlayerInfo@HudScouter@Battle@Game@XG@@UEAAXPEBVSprite@645@@Z kind=func  # #1231 decomp caller ABI; original semantic API/type names unproved
 0x1401e2d20 0x58 ?vf05@GateInfo@HudScouter@Battle@Game@XG@@UEAAXXZ kind=func
 0x1401e2d80 0x6c ?vf05@NpcInfo@HudScouter@Battle@Game@XG@@UEAAXXZ kind=func  # #1229 decomp caller ABI; original semantic API/type names unproved
 0x1401e2df0 0x35 XG::Game::Battle::HudScouter::ObjectInfo::vf05 kind=func  # guess
-0x1401e2e30 0x8f XG::Game::Battle::HudScouter::PlayerInfo::vf05 kind=func  # guess
+0x1401e2e30 0x8f ?vf05@PlayerInfo@HudScouter@Battle@Game@XG@@UEAAXXZ kind=func  # #1231 decomp caller ABI; original semantic API/type names unproved
 0x1401e2ec0 0x56 sub_1401e2ec0 kind=leaf
 0x1401e2f20 0x21f sub_1401e2f20 kind=func
 0x1401e3140 0x43 sub_1401e3140 kind=func
