@@ -8881,7 +8881,7 @@
 0x1401ded25 0x14f frag_1401ded25 kind=frag
 0x1401dee74 0x84 frag_1401dee74 kind=frag
 0x1401deef8 0xbe frag_1401deef8 kind=frag
-0x1401defc0 0x52 XG::Game::Battle::HudScouter::GateInfo::GateInfo_ctor_or_dtor_1 kind=func  # guess
+0x1401defc0 0x52 ??0GateInfo@HudScouter@Battle@Game@XG@@QEAA@XZ kind=func
 0x1401df020 0x3ce sub_1401df020 kind=func
 0x1401df3f0 0x21 XG::Game::Battle::HudScouter::ItemInfo::ItemInfo_ctor_or_dtor_1 kind=func  # guess
 0x1401df420 0x69 XG::Game::Battle::HudScouter::NpcInfo::NpcInfo_ctor_or_dtor_1 kind=func  # guess
@@ -8892,11 +8892,11 @@
 0x1401df790 0x2c XG::Game::Battle::HudScouter::ObjectInfoLayoutFixer::ObjectInfoLayoutFixer_ctor_or_dtor_1 kind=func  # guess
 0x1401df7d0 0x64 ??_GObjectInfo@HudScouter@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1401df840 0x31 ??_GObjectInfoLayoutFixer@HudScouter@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1401df880 0xad XG::Game::Battle::HudScouter::GateInfo::vf03 kind=func  # guess
+0x1401df880 0xad ?vf03@GateInfo@HudScouter@Battle@Game@XG@@UEAAXPEAX0@Z kind=func
 0x1401df930 0xb7 XG::Game::Battle::HudScouter::NpcInfo::vf03 kind=func  # guess
 0x1401df9f0 0xb1 XG::Game::Battle::HudScouter::ObjectInfo::vf03 kind=func  # guess
 0x1401dfab0 0x147 XG::Game::Battle::HudScouter::PlayerInfo::vf03 kind=func  # guess
-0x1401dfc00 0x71 XG::Game::Battle::HudScouter::GateInfo::vf04 kind=func  # guess
+0x1401dfc00 0x71 ?vf04@GateInfo@HudScouter@Battle@Game@XG@@UEAAXXZ kind=func
 0x1401dfc80 0x90 XG::Game::Battle::HudScouter::NpcInfo::vf04 kind=func  # guess
 0x1401dfd10 0x4f XG::Game::Battle::HudScouter::ObjectInfo::vf04 kind=func  # guess
 0x1401dfd60 0xbb XG::Game::Battle::HudScouter::PlayerInfo::vf04 kind=func  # guess
@@ -8904,7 +8904,7 @@
 0x1401dfe4b 0x84 frag_1401dfe4b kind=frag
 0x1401dfecf 0xc frag_1401dfecf kind=frag
 0x1401dff00 0x89 sub_1401dff00 kind=func
-0x1401dff90 0x146 XG::Game::Battle::HudScouter::GateInfo::vf06 kind=func  # guess
+0x1401dff90 0x146 ?vf06@GateInfo@HudScouter@Battle@Game@XG@@UEAAXXZ kind=func
 0x1401e00e0 0x1f sub_1401e00e0 kind=func
 0x1401e00ff 0x1a frag_1401e00ff kind=frag
 0x1401e0119 0xfd frag_1401e0119 kind=frag
@@ -8923,7 +8923,7 @@
 0x1401e0b30 0x9 sub_1401e0b30 kind=leaf
 0x1401e0b40 0x15 sub_1401e0b40 kind=leaf
 0x1401e0b60 0x19 sub_1401e0b60 kind=leaf
-0x1401e0b80 0x3d XG::Game::Battle::HudScouter::GateInfo::vf01 kind=func  # guess
+0x1401e0b80 0x3d ?vf01@GateInfo@HudScouter@Battle@Game@XG@@UEAAXXZ kind=func
 0x1401e0bc0 0x147 sub_1401e0bc0 kind=func
 0x1401e0d10 0x86 sub_1401e0d10 kind=func
 0x1401e0da0 0x3e XG::Game::Battle::HudScouter::NpcInfo::vf01 kind=func  # guess
@@ -8950,7 +8950,7 @@
 0x1401e1c00 0x21a sub_1401e1c00 kind=func
 0x1401e1e20 0x1f sub_1401e1e20 kind=leaf
 0x1401e1e40 0x3fe sub_1401e1e40 kind=func
-0x1401e2240 0xe5 XG::Game::Battle::HudScouter::GateInfo::vf02 kind=func  # guess
+0x1401e2240 0xe5 ?vf02@GateInfo@HudScouter@Battle@Game@XG@@UEAAXPEBVSprite@645@@Z kind=func
 0x1401e2330 0x1b XG::Game::Battle::HudScouter::NpcInfo::vf02 kind=func  # guess
 0x1401e234b 0xbe frag_1401e234b kind=frag
 0x1401e2409 0x6 frag_1401e2409 kind=frag
@@ -8958,7 +8958,7 @@
 0x1401e257e 0x194 frag_1401e257e kind=frag
 0x1401e2712 0x114 frag_1401e2712 kind=frag
 0x1401e2830 0x4ef XG::Game::Battle::HudScouter::PlayerInfo::vf02 kind=func  # guess
-0x1401e2d20 0x58 XG::Game::Battle::HudScouter::GateInfo::vf05 kind=func  # guess
+0x1401e2d20 0x58 ?vf05@GateInfo@HudScouter@Battle@Game@XG@@UEAAXXZ kind=func
 0x1401e2d80 0x6c XG::Game::Battle::HudScouter::NpcInfo::vf05 kind=func  # guess
 0x1401e2df0 0x35 XG::Game::Battle::HudScouter::ObjectInfo::vf05 kind=func  # guess
 0x1401e2e30 0x8f XG::Game::Battle::HudScouter::PlayerInfo::vf05 kind=func  # guess

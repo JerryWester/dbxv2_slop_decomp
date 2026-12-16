@@ -5,6 +5,7 @@
 
 namespace XG {
 namespace Game {
+namespace Sprite { class Sprite; }
 namespace Battle {
 namespace HudScouter {
 
@@ -23,8 +24,8 @@ public:
     // Uncalled, declaration-only placeholders for the observed slot order.
     // These signatures and names are not recovered behavioral API.
     virtual void vf01();
-    virtual void vf02();
-    virtual void vf03();
+    virtual void vf02(const XG::Game::Sprite::Sprite*);
+    virtual void vf03(void*, void*);
     virtual void vf04();
     virtual void vf05();
     virtual void vf06();
