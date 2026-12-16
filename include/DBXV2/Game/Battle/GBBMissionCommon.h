@@ -14,8 +14,9 @@ struct GbbMsDamageSource;
 // NeGbbMs* network events. GUESS: member and virtual names.
 class GBBMissionCommon {
 public:
+    GBBMissionCommon(); // external constructor identity observed by #1233 callers
     virtual ~GBBMissionCommon();
-    virtual void vf01();
+    virtual void vf01(float value); // #1233 minimum caller ABI; original nominal API unproved
     virtual void vf02();
     virtual void vf03();
     virtual void vf04();
@@ -33,6 +34,11 @@ public:
     // Takes a network hit (NeGbbMsCommonDamage).
     virtual void vf15(int session, unsigned char command, const GbbMsDamageSource* source,
                       const GbbMsDamageHit* hit);
+
+    // Slots 16..18 are present in the exact Common/PointRally RTTI tables.
+    virtual void vf16();
+    virtual void vf17();
+    virtual bool vf18(const void* config); // minimum caller ABI; original constness/type unknown
 
     void ReceiveSyncReply(short session);  // sub_1401a3dc0
 

@@ -13,6 +13,7 @@ public:
 // Minimum constructor/destructor view, not a recovered allocation contract.
 // Field names record offsets; their gameplay meaning remains unknown.
 class GBBMsPointRallyObject : public GBBMsObject {
+    friend class GBBMissionPointRally; // #1233 caller ABI access view; original visibility unknown
 public:
     explicit GBBMsPointRallyObject(void* context);
     ~GBBMsPointRallyObject() override;

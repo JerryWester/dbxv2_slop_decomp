@@ -2005,6 +2005,11 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/GBBMissionPointRally"
+complete = false
+functions = ["0x1401aac30", "0x1401aad10", "0x1401ab180", "0x1401ab240", "0x1401ab2a0", "0x1401ab760", "0x1401ab870", "0x1401ab900", "0x1401abb50", "0x1401abe40"]
+
+[[unit]]
 name = "Game/Battle/GBBMsObject"
 complete = true
 functions = ["0x1401a68f0", "0x1401a6920", "0x1401a6930"]

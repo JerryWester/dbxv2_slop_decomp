@@ -8290,6 +8290,24 @@ discoveries = ["A `switch` with cases 3,4,5 produces the `add eax,-3; cmp eax,2`
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/GBBMissionPointRally"
+band = 4
+reason = "#1233: expanded ten-root scope includes the 862-byte update, temporary hash container/exception cleanup and value distribution. Initial generated destructor exploration band2 did not cover this scope."
+scope_reviewed = false
+layout_known = false
+scope_notes = "#1233: all ten own normal bodies3347B reviewed with zero lookahead/replay and all internal branch targets covered. Exact19-slot RTTI table/Common base+0; CHAININFO proves vf10 91, vf11 137, vf14 547. Nine source bodies; four verified normal matches1006/3347B (two constructors, vf10, vf16). Minimum touched0x270 only; Common declaration is a minimum0x18 prefix, and original ownership of0x18..0x3f remains opaque. No provider/default/shared/CRT/STL body recovery."
+scope_functions = ["0x1401aac30", "0x1401aad10", "0x1401ab180", "0x1401ab240", "0x1401ab2a0", "0x1401ab760", "0x1401ab870", "0x1401ab900", "0x1401abb50", "0x1401abe40"]
+class_recovery = "partial"
+recovery_notes = "Minimum mission-state/resource-array/lifetime caller ABI view. Original allocation/base ownership, remaining methods, provider/cleanup contracts and nominal config/data/container APIs remain unproved. Missing vf18 needs the callback declaration prerequisite: exact GBBMsVfxOwner:IVfxOwner:IEmVfxOwner RTTI has22 slots, whereas existing IVfxOwner omits that ancestor. No replacement local interface or provider bodies. External1ab480/1ab700 retain neutral address identities despite old GUESS labels."
+behavior = "Nine source bodies construct the mission, reset/delete main and64 resource pointers, dispatch counted resource updates and commands, select a sole unfinished resource, track a float threshold, collect participant keys, divide a value by count and clamp/round it to tens before identity-only external calls. The value is not labeled as a reward. vf18 configuration body is analyzed but not implemented."
+elapsed_hours = 2.836532638333333
+iterations = 4
+blockers = ["Recover the shared IVfxOwner/IEmVfxOwner ancestor declaration contract from the exact RTTI, verify affected callers, then implement vf18 without provider-body analysis."]
+deferred_reason = "C190/C191 clean nine-body partial. vf18 (480B) remains undefined pending the shared callback ancestor contract. G:192/192B,83.33%; vf17:123/123B,65.71%; vf11:137/134B,89.74%; vf14:547/548B,96.05%; vf01:862/865B,3.08%. Remaining instruction/register/scheduling and container-helper binding gaps are not declared compiler barriers."
+discoveries = ["#1233 only: four compile/compare attempts comprise initial seven bodies, one supported inline-boundary correction, addition of vf14, then the natural SDK unordered_set<int>.emplace(signedchar) model for vf01; no equivalent syntax/register/flag/exception/SDK probes. Earlier four exact source code/full-ref maps were preserved.", "#1233: eighteen exact-function physical call/data refs verified; raw reloc tool reports12 verified/6 unresolved/0flags, all six declaration aliases covered by manual cached evidence.19 table slots and two-node COL/CHD/BCD structure compared; runtime type_info header value was not re-inspected.", "#1233 C191: actual constructor FuncInfo state0 actions f297e0 and f296e0 each read once to firstJMP at12B,0lookahead; same source frame load/opcodes/relocation+8 and tail identity1a3ad0.24auxB addzero normal credit; provider destructor body/contract unread.", "#1233: both constructors and vf10 have exact source/runtime ranges/UI; constructor scalar FuncInfo/IP maps equal source. G metadata agrees despite partial instructions; vf01 has matching3-state cleanup structure with different IP offsets and opaque list/vector/hash callees.", "#1233: all664 prior source full COFF payloads equal except11timestamps;38850full source maps, all665 target raw objects (CRT hash-only),9081target maps/34899refs preserved;7685->7689 exact,0lost. FullNJ and119tests passed.", "#1233: two owned configuration constants are3.0f/2.0f; callback name/hierarchy established by NONEXEC RTTI, no provider code. Final13B vf01 error path endsINT3; original RET/JMP classifier cap-stop retained and additive cached review confirms full862B coverage."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/GBBMsObject"
 band = 2
 reason = "Claim #1223 / C140-C143: revisits blocked prospective rank60, band2, effort11.7 (implementation0.7/setup8/dependency3), low confidence after new independent own-table reference metadata resolved failed-GUESS construction identity blocker. C137 authorized Battle class expansion after ready entries were documented residuals and non-generated prospective work exhausted; C142 numeric-only reference scan and C143 bounded staged review approved. No band reduction."
