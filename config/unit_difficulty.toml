@@ -5940,6 +5940,23 @@ deferred_reason = "Release #360 with missing external collector/allocator ABI an
 
 [[unit]]
 module = "DBXV2"
+name = "XG/MapFile"
+band = 2
+reason = "Claim #1249/C240: necessary shared abstract-interface/lifetime prerequisite for released StageFile #1247, following #1235. Fresh exploration/prospective queue_rank103, band2/effort8.70/low/generated-only. Ready75 candidates include excluded Quest ranks1/2 and separately assigned StoreTitle rank3 (#1248). Header-only contribution; no arbitrary deleting-destructor-only TU, listed source match or matching-byte credit."
+scope_reviewed = false
+layout_known = false
+scope_notes = "Frozen same-image RTTI establishes XG::MapFile as an ancestor-free eleven-slot abstract interface at 0x140f83cb8: deleting wrapper slot0, ten pure slots1..10. Current symbol map identifies only G49 at 0x14019aac0, no ordinary lifetime anchor. Owned StageFile G84 installs the base vptr inline after ReleaseFile; C240 explicitly authorizes the minimal inline-empty virtual destructor contract. StageFile own slot1 factory122 supplies the minimum MapFile* vf01(const char*) caller view. Slots2..10 retain opaque zero-argument placeholder prototypes, not recovered original signatures. No existing source consumers, new source TU, units entry or native body read. Generated source G49 and ordinary dtor11 from the isolated compiler probe remain unlisted and unverified, zero credit; equal size is not native matching evidence."
+scope_functions = ["0x14019aac0"]
+class_recovery = "partial"
+recovery_notes = "Declaration prerequisite only: abstract slot positions, root RTTI and inline base lifetime boundary. Original allocation/member layout, complete method prototypes/names/constness/access/export/exception contracts and service ownership remain unrecovered. Native MapFile G49 and ordinary body were not inspected or compared. Reclaim StageFile separately after this header lands; do not infer full API or class recovery from this interface."
+behavior = "Provides the abstract MapFile declaration needed for the observed StageFile factory and base destruction boundary. vf01 models the observed path/factory caller ABI; all remaining virtual operations are opaque and pure."
+elapsed_hours = 0.1240824425
+iterations = 1
+discoveries = ["#1249/C240: one minimal interface source hypothesis and one successful isolated MSVC v141 interface/emission compile under the unchanged DBXV2 production flags via NJ. The first probe invocation failed before compilation because ignored build inputs were absent from the wrapper mirror; staging the same unchanged probe in this worktree's compiler mirror corrected transport. No source variant or native reader replay resulted.", "The compiler probe confirms abstractness, virtual lifetime and eleven source vtable slots (one generated deleting alias plus ten purecall entries). Its generated ordinary destructor11 and wrapper49 are unlisted, native-unverified and zero matching credit. No native provider/purecall/handler body was read.", "The initial claim own-GET/list inconsistency was retained, then the same issue retried after30seconds before source work; no duplicate claim, native image opening or source edit preceded successful immediate/delayed races.", "#1249 measurements cover this claim only: 0.124082 claim-to-verification wall hours; one successful isolated header compile, zero production matching attempts. All673existing source objects/39030functionmaps/84428fullrefs,674targets+receipts and7706prior exacts RAW preserved.119tests pass; no source TU/matched byte increase. Wall time includes build/claim propagation waits, not active labor."]
+deferred_reason = "Native lifetime bodies, complete virtual prototypes, original layout/allocation and ownership need separately claimed evidence. This header is an explicitly bounded shared prerequisite, not a completed or matched TU."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Lobby/ICharaState"
 band = 2
 reason = "Issue #361: untouched prerequisite for #348, initial generated-only exploration rank 108/band 2/effort 8.70/low confidence. Full review establishes a coherent root interface plus actual CharaStateNull fallback, rather than a deleting-wrapper fragment. All seven listed functions match, 85/85 bytes; real null-state initialization provides the lifetime emission context. Constructor logic recovered from the factory is not counted as a separately matched function."
