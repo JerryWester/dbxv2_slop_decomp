@@ -77,13 +77,13 @@ struct TtlCharaModel {
     virtual int vf64(void* arg);              // [64]  +0x200
     virtual int vf65(void* arg);              // [65]  +0x208
     virtual void v066();
-    virtual void vf67(void* a, void* b);      // [67]  +0x218
+    virtual void vf67(void* out, unsigned int node);      // [67]  +0x218
     virtual void v068();
     virtual void v069();
     virtual void v070();
     virtual void v071();
     virtual void v072();
-    virtual void vf73(void* a, void* b);      // [73]  +0x248
+    virtual void vf73(void* out, unsigned int node);      // [73]  +0x248
     virtual void v074();
     virtual void v075();
     virtual void v076();
@@ -308,15 +308,15 @@ void TtlVfxOwner::GetNodeLocalPosition(Eva::EmVector& out, unsigned int node) {
     }
 }
 
-void TtlVfxOwner::vf02(void* a, void* b) {
+void TtlVfxOwner::vf02(void* out, unsigned int node) {
     if (m_chara_index >= 0 && dat_1415681c0->GetCharaModel(m_chara_index) != nullptr) {
-        dat_1415681c0->GetCharaModel(m_chara_index)->vf73(a, b);
+        dat_1415681c0->GetCharaModel(m_chara_index)->vf73(out, node);
     }
 }
 
-void TtlVfxOwner::vf03(void* a, void* b) {
+void TtlVfxOwner::vf03(void* out, unsigned int node) {
     if (m_chara_index >= 0 && dat_1415681c0->GetCharaModel(m_chara_index) != nullptr) {
-        dat_1415681c0->GetCharaModel(m_chara_index)->vf67(a, b);
+        dat_1415681c0->GetCharaModel(m_chara_index)->vf67(out, node);
     }
 }
 

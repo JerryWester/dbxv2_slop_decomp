@@ -18,7 +18,7 @@ class QuestVfxOwner : public Vfx::IVfxOwner {
 public:
     QuestVfxOwner() : m_chara08(nullptr) {}
     ~QuestVfxOwner() override {}  // deleting 0x1407bf8a0
-    void vf08() override;
+    void vf08(void* out, unsigned int node) override;
     Vfx::EffectSfix32 GetMotionStep() override;
 
     void* m_chara08;  // +0x08, borrowed character model

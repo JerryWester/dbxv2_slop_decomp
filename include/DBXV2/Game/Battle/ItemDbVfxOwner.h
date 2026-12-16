@@ -5,20 +5,20 @@ namespace XG { namespace Game { namespace Battle {
 
 // Minimum caller-ABI view: own vptr + opaque context pointer read at +8.
 // Original allocation size, context nominal type and ownership are unrecovered.
-// Unimplemented virtual signatures retain the existing inherited caller views;
-// C213 requires separate shared-contract work before slots2/3/8/9 definitions.
+// Slots 2/3/8/9 use the shared opaque-output/unsigned-node caller view (#1240).
+// Their implementations still require a separate owning-TU claim.
 class ItemDbVfxOwner : public Vfx::IVfxOwner {
 public:
     int vf00(void* arg) override;
     void GetMatrix(Eva::EmMatrix& out) const override;
-    void vf02(void* a, void* b) override;
-    void vf03(void* a, void* b) override;
+    void vf02(void* out, unsigned int node) override;
+    void vf03(void* out, unsigned int node) override;
     int vf04() const override;
     ~ItemDbVfxOwner() override; // empty derived body; base lifetime remains external
     int vf06(void* arg) override;
     void GetNodeLocalPosition(Eva::EmVector& out, unsigned int node) override;
-    void vf08() override;
-    void vf09() override;
+    void vf08(void* out, unsigned int node) override;
+    void vf09(void* out, unsigned int node) override;
     // C212 shared physical implementations remain external/unowned/unread.
     inline void vf10(Eva::EmVector& out) override;
     inline void vf11(Eva::EmVector& out) override;

@@ -10,18 +10,20 @@ namespace Vfx {
 // Existing inline defaults remain for current derived source views. Native
 // IVfxOwner has pure entries where some of these bodies remain; those body
 // contracts and native abstractness are unresolved.
+// Slots 2/3/8/9 expose opaque outputs and an unsigned node caller view; original
+// nominal output types and alignment remain unrecovered (#1240).
 class IVfxOwner : public Eva::IEmVfxOwner {
 public:
     virtual int vf00(void* arg) { return -1; }                                        // [0]  +0x00
     virtual void GetMatrix(Eva::EmMatrix& out) const {}                               // [1]  +0x08
-    virtual void vf02(void* a, void* b) {}                                            // [2]  +0x10
-    virtual void vf03(void* a, void* b) {}                                            // [3]  +0x18
+    virtual void vf02(void* out, unsigned int node) {}                                            // [2]  +0x10
+    virtual void vf03(void* out, unsigned int node) {}                                            // [3]  +0x18
     virtual int vf04() const { return 0; }                                            // [4]  +0x20
     virtual ~IVfxOwner();                                                             // [5]  +0x28  0x1400bfd60
     virtual int vf06(void* arg) { return -1; }                                        // [6]  +0x30
     virtual void GetNodeLocalPosition(Eva::EmVector& out, unsigned int node) {}       // [7]  +0x38
-    virtual void vf08() {}                                                            // [8]  +0x40
-    virtual void vf09() {}                                                            // [9]  +0x48
+    virtual void vf08(void* out, unsigned int node) {}                                                            // [8]  +0x40
+    virtual void vf09(void* out, unsigned int node) {}                                                            // [9]  +0x48
     virtual void vf10(Eva::EmVector& out) {}                                          // [10] +0x50
     virtual void vf11(Eva::EmVector& out) {}                                          // [11] +0x58
     virtual void vf12(Eva::EmVector& out) { out = Eva::EmMathConst::vOne; }           // [12] +0x60

@@ -46,14 +46,14 @@ public:
     GBBMsVfxOwner() : m_word08(0) {} // inline stores observed within the owned vf18
     int vf00(void* arg) override;
     void GetMatrix(Eva::EmMatrix& out) const override;
-    void vf02(void* a, void* b) override;
-    void vf03(void* a, void* b) override;
+    void vf02(void* out, unsigned int node) override;
+    void vf03(void* out, unsigned int node) override;
     int vf04() const override;
     ~GBBMsVfxOwner() override; // external ordinary lifetime contract, native body unread
     int vf06(void* arg) override;
     void GetNodeLocalPosition(Eva::EmVector& out, unsigned int node) override;
-    void vf08() override;
-    void vf09() override;
+    void vf08(void* out, unsigned int node) override;
+    void vf09(void* out, unsigned int node) override;
     void vf10(Eva::EmVector& out) override;
     void vf11(Eva::EmVector& out) override;
     Vfx::EffectSfix32 GetMotionStep() override;
