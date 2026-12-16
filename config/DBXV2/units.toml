@@ -21,6 +21,11 @@ functions = ["0x1401defc0", "0x1401df880", "0x1401dfc00", "0x1401dff90", "0x1401
 complete = false
 
 [[unit]]
+name = "Game/Battle/HudScouter/ItemInfo"
+functions = ["0x1401df3f0"]
+complete = true
+
+[[unit]]
 name = "Game/Battle/HudScouter/NpcInfo"
 complete = false
 functions = ["0x1401df420", "0x1401df930", "0x1401dfc80", "0x1401e02e0", "0x1401e0da0", "0x1401e2330", "0x1401e2d80"]

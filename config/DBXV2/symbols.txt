@@ -8883,7 +8883,7 @@
 0x1401deef8 0xbe frag_1401deef8 kind=frag
 0x1401defc0 0x52 ??0GateInfo@HudScouter@Battle@Game@XG@@QEAA@XZ kind=func
 0x1401df020 0x3ce sub_1401df020 kind=func
-0x1401df3f0 0x21 XG::Game::Battle::HudScouter::ItemInfo::ItemInfo_ctor_or_dtor_1 kind=func  # guess
+0x1401df3f0 0x21 ??0ItemInfo@HudScouter@Battle@Game@XG@@QEAA@XZ kind=func
 0x1401df420 0x69 ??0NpcInfo@HudScouter@Battle@Game@XG@@QEAA@XZ kind=func  # #1229 decomp caller ABI; original semantic API/type names unproved
 0x1401df490 0xf9 ??0ObjectInfo@HudScouter@Battle@Game@XG@@QEAA@XZ kind=func  # claim #1224: owned staged lifetime proof
 0x1401df590 0xdc XG::Game::Battle::HudScouter::PlayerInfo::PlayerInfo_ctor_or_dtor_1 kind=func  # guess
