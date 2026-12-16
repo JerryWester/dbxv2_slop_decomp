@@ -30,9 +30,42 @@ int sub_1401a3b80(XG::Game::Battle::GBBMissionCommon* self, int arg);
 void sub_1401aca60(XG::Game::Battle::GBBMsPointRallyObject* resource);
 void sub_1401a0a80(void* context, int key, int value, int arg3, int arg4,
                   signed char arg5, signed char arg6);
+void sub_1401ac3c0(XG::Game::Battle::GBBMsPointRallyObject* resource, int mode,
+                   const void* data, unsigned int id, float value, int enabled);
+extern float g_141488de0;
+extern float g_141488de4;
 extern void* g_141568368;
 
 namespace XG { namespace Game { namespace Battle {
+// Native callback RTTI: GBBMsVfxOwner -> IVfxOwner -> IEmVfxOwner, all public +0.
+// These uncalled overrides retain the existing caller-ABI signatures only;
+// original parameter types, constness and provider semantics are unrecovered.
+// Inherited slots12/19..21 retain the existing declarations/default gap.
+class GBBMsVfxOwner : public Vfx::IVfxOwner {
+public:
+    GBBMsVfxOwner() : m_word08(0) {} // inline stores observed within the owned vf18
+    int vf00(void* arg) override;
+    void GetMatrix(Eva::EmMatrix& out) const override;
+    void vf02(void* a, void* b) override;
+    void vf03(void* a, void* b) override;
+    int vf04() const override;
+    ~GBBMsVfxOwner() override; // external ordinary lifetime contract, native body unread
+    int vf06(void* arg) override;
+    void GetNodeLocalPosition(Eva::EmVector& out, unsigned int node) override;
+    void vf08() override;
+    void vf09() override;
+    void vf10(Eva::EmVector& out) override;
+    void vf11(Eva::EmVector& out) override;
+    Vfx::EffectSfix32 GetMotionStep() override;
+    int vf14() override;
+    void vf15(Eva::EmVector& out) override;
+    void vf16(Eva::EmVector& out) override;
+    void* vf17() override;
+    int IsVisible() override;
+    unsigned __int64 m_word08; // raw zeroed word; original member type/meaning unknown
+};
+static_assert(sizeof(GBBMsVfxOwner) == 0x10, "observed callback allocation size");
+
 extern GbbMissionBattleSystem* g_1415681c0;
 
 GBBMissionPointRally::GBBMissionPointRally(void* context, const PointRallyConfig* config) {
@@ -245,5 +278,29 @@ void GBBMissionPointRally::vf01(float value) {
     XG::Singleton<NeGbbMsCommonCommand>::GetInstancePtr()->Broadcast(this, 2, nullptr);
 }
 
-// vf18 remains listed but undefined pending its callback declaration contract.
+bool GBBMissionPointRally::vf18(const void* config) {
+    vf17();
+    if (m_data260 == nullptr) return false;
+    m_resource40 = XG_NEW GBBMsPointRallyObject(this);
+    sub_1401ac3c0(m_resource40, 0, m_data260->m_region24, m_data260->m_word44,
+                  g_141488de0, m_data260->m_byte02 != 0);
+    const unsigned char* bytes = static_cast<const unsigned char*>(config);
+    m_count48 = static_cast<signed char>(bytes[0x10]);
+    const unsigned short* ids = reinterpret_cast<const unsigned short*>(bytes + 0x14);
+    for (int i = 0; i < m_count48; ++i) {
+        m_resources50[i] = XG_NEW GBBMsPointRallyObject(this);
+        sub_1401ac3c0(m_resources50[i], 1, m_data260->m_region48, ids[i],
+                      g_141488de4, m_data260->m_byte02 != 0);
+    }
+    if (m_owner268 != nullptr && g_141568368 != nullptr)
+        sub_140963930(g_141568368, m_owner268, -1, -1);
+    if (m_owner268 != nullptr) {
+        delete m_owner268;
+        m_owner268 = nullptr;
+    }
+    m_owner268 = XG_NEW GBBMsVfxOwner;
+    m_word1c = 1;
+    return true;
+}
+
 }}}

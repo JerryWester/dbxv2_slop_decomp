@@ -16,7 +16,12 @@ struct PointRallyConfig {
 };
 struct PointRallyData {
     short m_word00;
-    unsigned char m_opaque02[0xaa];
+    unsigned char m_byte02;
+    unsigned char m_opaque03[0x21];
+    unsigned char m_region24[0x20]; // opaque address view, not an original payload type
+    unsigned short m_word44;
+    unsigned char m_opaque46[2];
+    unsigned char m_region48[0x64]; // remaining opaque span up to the existing +0xac word
     unsigned int m_wordac;
     unsigned char m_opaqueb0[2];
     short m_wordb2;
@@ -46,7 +51,7 @@ public:
               const GbbMsDamageHit* hit) override;
     void vf16() override;
     void vf17() override;
-    bool vf18(const void* config) override; // source deferred: callback declaration contract
+    bool vf18(const void* config) override; // minimum config caller ABI; original nominal type unknown
 
     unsigned int m_word18;
     int m_word1c;
