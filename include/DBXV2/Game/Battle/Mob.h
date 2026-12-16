@@ -362,7 +362,7 @@ public:
     virtual void vf69();
     virtual void vf70();
     virtual void vf71();
-    virtual void vf72();
+    virtual void vf72(Eva::EmMatrix& out, unsigned int arg2);  // CameraScouter caller-ABI view; original types/names unproved
     virtual void vf73();
     virtual void vf74();
     virtual void vf75();
