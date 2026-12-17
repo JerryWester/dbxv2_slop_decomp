@@ -16,6 +16,8 @@ void sub_1401f30c0(void* element, int value);
 void sub_1401f2550(void* action);
 void sub_1401f1d60(void* hud);
 void sub_1401f2b00(void* action);
+// Caller-only pointer argument; the helper body and original API are unread.
+void sub_1406630e0(void* receiver);
 // Caller-only ABI view at external663cc0; its body and original API are unread.
 void sub_140663cc0(void* output, void* pointer, unsigned int word,
                    Eva::EmVector* first, float scalar, Eva::EmVector* second,
@@ -190,13 +192,15 @@ struct QTEBtlHudPointerView {
     QTEBtlHudVectorView* m_vector10;
 };
 struct QTEBtlHudCallView {
-    unsigned char m_opaque00[0x78];
+    void* m_pointer00;
+    unsigned char m_opaque08[0x70];
     QTEBtlHudPointerView* m_pointer78;
     unsigned int m_word80;
 };
 static_assert(offsetof(QTEBtlHudVectorView, m_vector20) == 0x20, "observed vector");
 static_assert(offsetof(QTEBtlHudVectorView, m_float30) == 0x30, "observed scalar");
 static_assert(offsetof(QTEBtlHudPointerView, m_vector10) == 0x10, "observed pointer");
+static_assert(offsetof(QTEBtlHudCallView, m_pointer00) == 0x00, "observed pointer");
 static_assert(offsetof(QTEBtlHudCallView, m_pointer78) == 0x78, "observed pointer");
 static_assert(offsetof(QTEBtlHudCallView, m_word80) == 0x80, "observed word");
 }
@@ -212,6 +216,17 @@ void sub_1401f23b0(void* hud, float elapsed) {
     reinterpret_cast<QTEBtlHudActionBase*>(view->m_opaque5e0 + 0x120)->vf01(elapsed);
     reinterpret_cast<QTEBtlHudActionBase*>(view->m_opaque5e0 + 0x148)->vf01(elapsed);
     sub_1401f2b00(view->m_opaque5e0 + 0x178);
+}
+
+// This initializes only observed fields and returns the incoming receiver.
+// Original construction, allocation and ownership contracts remain unknown.
+void* sub_1401f2980(void* action) {
+    QTEBtlHudCallView* view = static_cast<QTEBtlHudCallView*>(action);
+    view->m_pointer00 = 0;
+    sub_1406630e0(static_cast<char*>(action) + 8);
+    view->m_pointer78 = 0;
+    view->m_word80 = 0;
+    return action;
 }
 
 void sub_1401f2b00(void* action) {

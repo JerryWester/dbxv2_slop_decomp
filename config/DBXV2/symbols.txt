@@ -9230,7 +9230,7 @@
 0x1401f28f0 0x21 ?vf01@QTEBtlGaugeHudAction@Battle@Game@XG@@UEAAXM@Z kind=func  # guess
 0x1401f2911 0x3c frag_1401f2911 kind=frag
 0x1401f294d 0x27 frag_1401f294d kind=frag
-0x1401f2980 0x34 sub_1401f2980 kind=func
+0x1401f2980 0x34 ?sub_1401f2980@Battle@Game@XG@@YAPEAXPEAX@Z kind=func
 0x1401f29c0 0x9 sub_1401f29c0 kind=leaf
 0x1401f29d0 0x3b sub_1401f29d0 kind=func
 0x1401f2a10 0x16 sub_1401f2a10 kind=leaf
