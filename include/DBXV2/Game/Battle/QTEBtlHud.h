@@ -17,9 +17,9 @@ static_assert(offsetof(QTEBtlHudElementView, m_sprite00) == 0x00, "observed Spri
 static_assert(offsetof(QTEBtlHudElementView, m_float08) == 0x08, "observed float field");
 static_assert(offsetof(QTEBtlHudElementView, m_float0c) == 0x0c, "observed float field");
 
-// First action-family view within the QTEBtlHud TU. Constructors, pointee
-// types/ownership, and the complete HUD layout remain unreviewed. Constructor
-// declarations are placeholders; no constructor implementation is supplied.
+// Minimum action-family view within the QTEBtlHud TU. The base constructor
+// clears word08 and installs its table. Derived constructors, pointee lifetime,
+// ownership, the original API and the complete HUD layout remain unreviewed.
 class QTEBtlHudActionBase {
 public:
     QTEBtlHudActionBase();
@@ -29,7 +29,8 @@ public:
     virtual void vf03(); // Opaque shared slot; prototype not reviewed.
     virtual int vf04();  // Caller observes a 32-bit result; meaning unproved.
 
-    unsigned char m_opaque08[8];
+    int m_word08;
+    unsigned char m_opaque0c[4];
 };
 
 class QTEBtlCommandHudAction : public QTEBtlHudActionBase {
@@ -40,7 +41,8 @@ public:
     void vf02(int value) override;
 
     void* m_primary10;
-    unsigned char m_opaque18[8];
+    int m_word18;
+    int m_word1c;
     void* m_secondary20;
     int m_word28;
     int m_word2c;
@@ -72,6 +74,9 @@ public:
     int m_group60;
 };
 
+static_assert(offsetof(QTEBtlHudActionBase, m_word08) == 0x08, "observed base word");
+static_assert(offsetof(QTEBtlCommandHudAction, m_word18) == 0x18, "observed reset word");
+static_assert(offsetof(QTEBtlCommandHudAction, m_word1c) == 0x1c, "observed reset word");
 static_assert(sizeof(QTEBtlHudActionBase) == 0x10, "minimum action base view");
 static_assert(offsetof(QTEBtlCommandHudAction, m_primary10) == 0x10, "observed offset");
 static_assert(offsetof(QTEBtlCommandHudAction, m_secondary20) == 0x20, "observed offset");

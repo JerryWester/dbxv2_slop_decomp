@@ -20,7 +20,7 @@ CRT are not counted). Regenerate with `python tools/progress.py --write` after
 <!-- progress:begin -->
 | Module | Functions matched | % functions | % code bytes |
 |---|---:|---:|---:|
-| `DBXV2` | 4127 / 33205 | 12.43% | 5.74% |
+| `DBXV2` | 4134 / 33208 | 12.45% | 5.74% |
 | `render_pass_x64` | 1171 / 2106 | 55.60% | 27.83% |
 | `xgcore` | 2542 / 5261 | 48.32% | 20.10% |
 <!-- progress:end -->
@@ -34,8 +34,8 @@ that does not match yet; a never-drafted function is in no such unit.
 
 | Size (bytes) | Left | Never drafted / parked draft | Bytes left | Matched |
 |---|---:|---:|---:|---:|
-| 0-31 | 3805 | 3800 / 5 | 61,145 | 1008 / 4813 |
-| 32-63 | 3567 | 3554 / 13 | 171,744 | 808 / 4375 |
+| 0-31 | 3803 | 3798 / 5 | 61,126 | 1014 / 4817 |
+| 32-63 | 3565 | 3552 / 13 | 171,661 | 809 / 4374 |
 | 64-127 | 6033 | 5944 / 89 | 563,350 | 945 / 6978 |
 | 128-255 | 6360 | 6234 / 126 | 1,158,639 | 808 / 7168 |
 | 256-511 | 4745 | 4616 / 129 | 1,748,000 | 374 / 5119 |
@@ -43,7 +43,7 @@ that does not match yet; a never-drafted function is in no such unit.
 | 1024-2047 | 1162 | 1126 / 36 | 1,605,107 | 22 / 1184 |
 | 2048-4095 | 306 | 297 / 9 | 822,846 | 1 / 307 |
 | 4096+ | 99 | 97 / 2 | 803,245 | 0 / 99 |
-| **Total** | **29078** | | **9,041,818** | |
+| **Total** | **29074** | | **9,041,716** | |
 <!-- size-progress:end -->
 
 ## Setup
