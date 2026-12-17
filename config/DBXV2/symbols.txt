@@ -7499,7 +7499,7 @@
 0x14019b330 0x53 shared_vfunc_14019B330 kind=leaf  # guess
 0x14019b390 0x44 shared_vfunc_14019B390 kind=func  # guess
 0x14019b3e0 0x13 shared_vfunc_14019B3E0 kind=leaf  # guess
-0x14019b400 0x7a XG::Game::Battle::StageFile::vf01 kind=func  # guess
+0x14019b400 0x7a ?vf01@StageFile@Battle@Game@XG@@UEAAPEAVMapFile@4@PEBD@Z kind=func  # guess
 0x14019b480 0x17e sub_14019b480 kind=func
 0x14019b600 0x1d0 sub_14019b600 kind=func
 0x14019b7d0 0x17 sub_14019b7d0 kind=func

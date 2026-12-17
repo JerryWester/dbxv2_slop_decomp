@@ -1760,6 +1760,12 @@ functions = ["0x14080a8b0"]
 complete = true
 
 [[unit]]
+name = "Game/Battle/StageFile"
+inline_level = 2
+complete = true
+functions = ["0x14019ab00", "0x14019b400"]
+
+[[unit]]
 name = "Game/Battle/StageTalkEvent"
 complete = true
 functions = ["0x14018fdb0", "0x140190380", "0x140190530"]
