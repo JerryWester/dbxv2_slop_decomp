@@ -17,6 +17,10 @@ void sub_1401f1d60(void* hud);
 
 QTEBtlHudActionBase::QTEBtlHudActionBase() : m_word08(0) {}
 
+QTEBtlCommandHudAction::QTEBtlCommandHudAction()
+    : m_primary10(0), m_word18(-1), m_word1c(0), m_secondary20(0),
+      m_word28(0), m_word2c(0) {}
+
 QTEBtlGaugeHudAction::QTEBtlGaugeHudAction()
     : m_primary10(0), m_secondary18(0), m_value20(0.0f) {}
 

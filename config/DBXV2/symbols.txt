@@ -9210,7 +9210,7 @@
 0x1401f2440 0x15 ??0QTEBtlHudActionBase@Battle@Game@XG@@QEAA@XZ kind=leaf
 0x1401f2460 0xb ??1QTEBtlHudActionBase@Battle@Game@XG@@UEAA@XZ kind=leaf
 0x1401f2470 0x31 ??_GQTEBtlHudActionBase@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1401f24b0 0x39 XG::Game::Battle::QTEBtlCommandHudAction::QTEBtlCommandHudAction_ctor_or_dtor_1 kind=func  # guess
+0x1401f24b0 0x39 ??0QTEBtlCommandHudAction@Battle@Game@XG@@QEAA@XZ kind=func
 0x1401f24f0 0xf ??1QTEBtlCommandHudAction@Battle@Game@XG@@UEAA@XZ kind=leaf
 0x1401f2500 0x46 ??_GQTEBtlCommandHudAction@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1401f2550 0x2b ?sub_1401f2550@Battle@Game@XG@@YAXPEAX@Z kind=func
