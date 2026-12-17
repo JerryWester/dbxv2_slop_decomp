@@ -74,6 +74,12 @@ complete = false
 functions = ["0x1401df590", "0x1401dfab0", "0x1401dfd60", "0x1401e05f0", "0x1401e0e90", "0x1401e2830", "0x1401e2e30"]
 
 [[unit]]
+name = "Game/Battle/TtlBattleCamera"
+complete = false
+inline_level = 2
+functions = ["0x140873040", "0x140873090", "0x140873170"]
+
+[[unit]]
 name = "crt/exe_main"
 functions = ["0x140ab6cf4"]
 

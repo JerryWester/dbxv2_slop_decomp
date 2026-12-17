@@ -40392,10 +40392,10 @@
 0x140872f66 0x9 frag_140872f66 kind=frag
 0x140872f70 0xd0 XG::Game::Battle::TtlBattleCamera::TtlBattleCamera_ctor_or_dtor_1 kind=func  # guess
 0x140873040 0x46 ??_GTtlBattleCamera@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x140873090 0x53 XG::Game::Battle::TtlBattleCamera::vf01 kind=func  # guess
+0x140873090 0x53 ?vf01@TtlBattleCamera@Battle@Game@XG@@UEAAXXZ kind=func  # guess
 0x1408730f0 0x38 sub_1408730f0 kind=leaf
 0x140873130 0x38 sub_140873130 kind=leaf
-0x140873170 0x1d5 XG::Game::Battle::TtlBattleCamera::vf02 kind=func  # guess
+0x140873170 0x1d5 ?vf02@TtlBattleCamera@Battle@Game@XG@@UEAAXM_KI@Z kind=func  # guess
 0x140873350 0x183 sub_140873350 kind=func
 0x1408734e0 0x63 sub_1408734e0 kind=func
 0x140873550 0x14 sub_140873550 kind=leaf
