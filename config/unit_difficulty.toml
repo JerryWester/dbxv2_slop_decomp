@@ -7300,6 +7300,22 @@ discoveries = ["0x140231950 was mislabeled as ResultNetworkProc_ctor_or_dtor_1 (
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/ShenronActionCreator"
+band = 2
+reason = "Claim #1259: untouched DBXV2 Battle Shenron action creator and factory. 5/5 exact (219/219 bytes) with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Covers two RTTI classes emitted in the same TU (0x1402416b0..0x1402417a3): ShenronActionCreator (vtable 0x140f96a48, 2 slots: deleting dtor 0x1402416d0, Create returning nullptr folded to 0x14001f590; inline dtor emitted at 0x1402416c0 for EH unwind) and ShenronActionFactory (vtable 0x140f96a38, 1 slot: defaulted deleting dtor 0x140241710; ctor 0x1402416b0, Create 0x140241740). Split merged leaf symbol 0x1402416b0 (0x1b) at int3 padding into 0x1402416b0 (0xe) and 0x1402416c0 (0xb). 0x140241510 is std::_Hash::erase from preceding ShenronAction TU; 0x1402417b0/0x140241800 are a separate RAII holder TU (calls 0x1402416b0 externally without inlining/dead-call elimination)."
+scope_functions = ["0x1402416b0", "0x1402416c0", "0x1402416d0", "0x140241710", "0x140241740"]
+class_recovery = "reviewed"
+recovery_notes = "5/5 exact (219 of 219 bytes, 0 flagged in reloc_targets.py). Full 0x08-byte layouts (vptr-only) and vtable contracts recovered for both ShenronActionCreator and ShenronActionFactory; ShenronAnimActionCreator and ShenronSkillActionCreator inherit ShenronActionCreator and are implemented in their own TUs (0x140241830.. and 0x140242a30..)."
+behavior = "ShenronActionCreator defines the polymorphic base creator interface (default Create returns nullptr). ShenronActionFactory::Create switches on signed char action type (0 constructs stack ShenronSkillActionCreator and delegates Create; 1 constructs stack ShenronAnimActionCreator and delegates Create; otherwise returns nullptr)."
+elapsed_hours = 0.08
+iterations = 4
+discoveries = ["0x1402416b0 (0x1b kind=leaf) contained two functions separated by int3 padding: ShenronActionFactory::ShenronActionFactory (0x1402416b0, 0xe) and ShenronActionCreator::~ShenronActionCreator (0x1402416c0, 0xb).", "Defaulted virtual ~ShenronActionFactory() = default omits the vptr store in deleting dtor 0x140241710 (0x27B), while inline empty virtual ~ShenronActionCreator() {} inlines the vptr store in 0x1402416d0 (0x31B) and still emits 0x1402416c0 for the EH unwind funclet.", "0x1402417b0/0x140241800 must be a separate TU because MSVC v141 eliminates the trivial in-TU call to ShenronActionFactory() when compiled in the same file."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/StageFile"
 band = 2
 reason = "#1250/C240/C242 reclaims #1247 after MapFile prerequisite #1249 landed fe88c45d. Exploration/prospective rank261/band2/effort9.11/low/generated-only covered G84; frozen owned slot1 factory122 expands scope to206B. Explicit resolved-prerequisite priority over unrelated ready NeHit/CmnSetting; Quest ranks1/2 excluded."
