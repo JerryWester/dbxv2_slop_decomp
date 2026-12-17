@@ -1794,6 +1794,14 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/ShenronActionCreator"
+complete = true
+functions = [
+  "0x1402416b0", "0x1402416c0", "0x1402416d0", "0x140241710",
+  "0x140241740",
+]
+
+[[unit]]
 name = "Game/Battle/StageFile"
 inline_level = 2
 complete = true
