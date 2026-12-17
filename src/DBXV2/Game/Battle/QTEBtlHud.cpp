@@ -2,6 +2,7 @@
 #include "Game/Sprite/Sprite.h"
 #include "Eva/EmMath.h"
 #include <algorithm>
+#include <cstring>
 
 namespace XG { namespace Game { namespace Battle {
 
@@ -18,10 +19,33 @@ void sub_1401f1d60(void* hud);
 void sub_1401f2b00(void* action);
 // Caller-only pointer argument; the helper body and original API are unread.
 void sub_1406630e0(void* receiver);
+void sub_140663110(void* receiver);
 // Caller-only ABI view at external663cc0; its body and original API are unread.
 void sub_140663cc0(void* output, void* pointer, unsigned int word,
                    Eva::EmVector* first, float scalar, Eva::EmVector* second,
                    unsigned int flag);
+
+// The record defaults and member initialization order are observed. The
+// repeated pointer clears and zero fills are retained from the normal body.
+QTEBtlHud::QTEBtlHud()
+    : m_word10(0), m_state14(0), m_words5e0{}, m_words63c{},
+      m_timer698(), m_gauge700(), m_command728(), m_call758() {
+    m_word7e0 = 0;
+    for (QTEBtlHudRecordView* record = m_records20;
+         record != m_records20 + 23; ++record) {
+        record->m_element00.m_sprite00 = 0;
+    }
+    m_word10 = 0;
+    for (QTEBtlHudRecordView* record = m_records20;
+         record != m_records20 + 23; ++record) {
+        if (Sprite::Sprite* sprite = record->m_element00.m_sprite00) {
+            delete sprite;
+            record->m_element00.m_sprite00 = 0;
+        }
+    }
+    std::memset(m_words5e0, 0, sizeof(m_words5e0));
+    std::memset(m_words63c, 0, sizeof(m_words63c));
+}
 
 QTEBtlHudActionBase::QTEBtlHudActionBase() : m_word08(0) {}
 
@@ -177,32 +201,7 @@ static_assert(offsetof(QTEBtlHudStateView, m_records20) == 0x20, "observed recor
 static_assert(offsetof(QTEBtlHudStateView, m_opaque5e0) == 0x5e0, "observed record span");
 static_assert(offsetof(QTEBtlHudStateView, m_word7e0) == 0x7e0, "observed HUD word");
 
-// Minimum touched-field views for the opaque seven-argument call below.
-// These are ABI views, not recovered owning classes or allocation sizes.
-struct QTEBtlHudVectorView {
-    unsigned char m_opaque00[0x20];
-    Eva::EmVector m_vector20;
-    float m_float30;
-    float m_float34;
-    float m_float38;
-};
-struct QTEBtlHudPointerView {
-    void* m_pointer00;
-    unsigned char m_opaque08[8];
-    QTEBtlHudVectorView* m_vector10;
-};
-struct QTEBtlHudCallView {
-    void* m_pointer00;
-    unsigned char m_opaque08[0x70];
-    QTEBtlHudPointerView* m_pointer78;
-    unsigned int m_word80;
-};
-static_assert(offsetof(QTEBtlHudVectorView, m_vector20) == 0x20, "observed vector");
-static_assert(offsetof(QTEBtlHudVectorView, m_float30) == 0x30, "observed scalar");
-static_assert(offsetof(QTEBtlHudPointerView, m_vector10) == 0x10, "observed pointer");
-static_assert(offsetof(QTEBtlHudCallView, m_pointer00) == 0x00, "observed pointer");
-static_assert(offsetof(QTEBtlHudCallView, m_pointer78) == 0x78, "observed pointer");
-static_assert(offsetof(QTEBtlHudCallView, m_word80) == 0x80, "observed word");
+
 }
 
 // The shared action type supplies only the observed slot+8 float-call view;
@@ -218,15 +217,17 @@ void sub_1401f23b0(void* hud, float elapsed) {
     sub_1401f2b00(view->m_opaque5e0 + 0x178);
 }
 
-// This initializes only observed fields and returns the incoming receiver.
-// Original construction, allocation and ownership contracts remain unknown.
-void* sub_1401f2980(void* action) {
-    QTEBtlHudCallView* view = static_cast<QTEBtlHudCallView*>(action);
-    view->m_pointer00 = 0;
-    sub_1406630e0(static_cast<char*>(action) + 8);
-    view->m_pointer78 = 0;
-    view->m_word80 = 0;
-    return action;
+// The containing HUD constructs and cleans up this member at +0x758.
+// Its +8 service remains opaque; the type name is a minimum source view.
+QTEBtlHudCallView::QTEBtlHudCallView() {
+    m_pointer00 = 0;
+    sub_1406630e0(m_opaque08);
+    m_pointer78 = 0;
+    m_word80 = 0;
+}
+
+QTEBtlHudCallView::~QTEBtlHudCallView() {
+    sub_140663110(m_opaque08);
 }
 
 void sub_1401f2b00(void* action) {
