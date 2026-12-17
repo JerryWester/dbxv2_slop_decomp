@@ -1393,7 +1393,10 @@ int EventCastMob::vf78() {
             break;
         }
     }
-    return EventCast::vf78();
+    if (m_state354 == 1) {
+        return 1;
+    }
+    return m_state354 == 8;
 }
 
 

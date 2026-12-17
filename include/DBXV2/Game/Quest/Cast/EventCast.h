@@ -290,12 +290,7 @@ public:
     virtual int vf75() { return GetTeam() >= 0; }
     virtual int vf76();                             // 0x1407dea80
     virtual int vf77(int value);                    // 0x1407de830
-    virtual int vf78() {
-        if (m_state354 == 1) {
-            return 1;
-        }
-        return m_state354 == 8;
-    }
+    virtual int vf78() { return m_state354 == 1 || m_state354 == 8; }
     virtual int vf79(EventCast* other) { return 0; }
     virtual int vf80(int player) { return 0; }
     virtual int vf81() { return 0; }
