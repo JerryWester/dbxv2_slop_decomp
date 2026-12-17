@@ -1290,6 +1290,14 @@ complete = true
 functions = ["0x1402ca5a0", "0x1402ca880"]
 
 [[unit]]
+name = "Game/Battle/MobActionVibration"
+complete = true
+functions = [
+  "0x140101950", "0x140101980", "0x1401019c0", "0x140101a30",
+  "0x140101aa0", "0x140101b90",
+]
+
+[[unit]]
 name = "Game/Battle/MobStatsB0"
 functions = ["0x14006a720", "0x14006ad30"]
 complete = false

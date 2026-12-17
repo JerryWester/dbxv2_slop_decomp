@@ -5742,6 +5742,22 @@ discoveries = ["Claim #356 matched 4/6 functions (192/362 bytes) on attempt 1 wi
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/MobActionVibration"
+band = 2
+reason = "Claim #1257: untouched DBXV2 Battle Mob component (Mob+0x11b0 / MobObj11B0). 6/6 exact (1,286/1,286 bytes) with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI vtable 0x140f6d8c8 (1 slot: deleting dtor 0x140101980), object size 0x30 bytes. Full TU range 0x140101950..0x140101e75 covers ctor (0x140101950), deleting dtor (0x140101980), StartExtra (0x1401019c0), Start42 (0x140101a30), Update (0x140101aa0), and MapState (0x140101b90). Relabeled mislabeled 0x1401018f0 (std::_List_alloc::_Buynode0 from preceding TU) to sub_1401018f0."
+scope_functions = ["0x140101950", "0x140101980", "0x1401019c0", "0x140101a30", "0x140101aa0", "0x140101b90"]
+class_recovery = "reviewed"
+recovery_notes = "6/6 exact (1,286 of 1,286 bytes, 0 flagged in reloc_targets.py). Full 0x30-byte layout recovered: vptr (+0x00), current/previous mapped state (+0x08/+0x0c), extra index (+0x10, init 0x32), padding/unknown (+0x14/+0x18), active flag (+0x1c), timer (+0x20), delay/duration seconds (+0x24/+0x28), and strength (+0x2c). Method/field names are GUESSes."
+behavior = "Maps MobAction state transitions (switch over states 0x01..0x55, with level 0x4c/0x4d check for state 0x0e) and explicit extra/0x42 triggers to vibration entries in dat_141568318+0x48, converting 60fps frame counts to seconds and firing MobState4E8::Func1F6370 after the entry delay elapses."
+elapsed_hours = 0.08
+iterations = 4
+discoveries = ["0x1401018f0 was mislabeled as MobActionVibration_ctor_or_dtor_1 (actually _Buynode0 from preceding TU); real ctor 0x140101950 and MapState 0x140101b90 were marked kind=leaf.", "Passing (int delay, int duration, int strength) to an inline helper with m_delay24/m_duration28/m_strength2c assignments and Singleton<VibrationResourceOwner>::GetInstancePtr() matches StartExtra, Start42, and Update 100%.", "switch (mob->GetLevel()) for cases 0x4c/0x4d produces add eax, -0x4c instead of sub eax, 0x4c in MapState."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/MobStatsB0"
 band = 3
 reason = "#1146: concrete shared stat-initializer prerequisite exposed by#1143 AllstarBuff hierarchy scope, after untouched ready0 and822 generated-only prospective groups. Two unassigned game roots696bytes/largest683, initial effort16.3046875; no previous claim history."

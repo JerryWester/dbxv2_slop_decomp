@@ -535,6 +535,7 @@ public:
 #undef XG_MOB_STATE_SLOT
     virtual void Func40(float arg1, float arg2);  // slot 40; vf22 passes 0.0f, 0.0f
     void Reset(int mode);  // sub_1401f62a0 (GUESS: name)
+    void Func1F6370(int strength, float duration);  // sub_1401f6370
     void Func1F63B0();     // sub_1401f63b0
     void Func1F7850();     // sub_1401f7850
     void Func1F78D0();     // sub_1401f78d0
