@@ -27,7 +27,8 @@ protected:
 
 // Common prefix of the packet payloads vf04 stamps before each resend.
 struct NePacketHead {
-    unsigned char m_unknown00[2];
+    unsigned char m_type00;     // type byte 'H'
+    unsigned char m_subtype01;  // subtype byte
     unsigned char m_session02;  // low byte of the network manager's +0x50
     unsigned char m_unknown03;
     int m_sequence04;           // NextSequence()
@@ -85,6 +86,42 @@ public:
     virtual void vf02();
     virtual void vf03();
     virtual void vf04();
+
+    // Request queues the quest mob cast fills (GUESS: names follow vf04's
+    // packet classes).
+    XG::Monitor& GetMonitor() { return m_monitor; }
+    std::vector<NeElem88>& GetSpawnQueue() { return m_vec048; }
+    std::vector<NeElem30>& GetDeadQueue() { return m_vec060; }
+    std::vector<NeElem30>& GetRebirthQueue() { return m_vec078; }
+    std::vector<NeElem38>& GetAreaChangeQueue() { return m_vec090; }
+    std::vector<NeElem38>& GetParamaterQueue() { return m_vec0a8; }
+    std::vector<NeElem38>& GetDamageQueue() { return m_vec0c0; }
+    std::vector<NeElem34>& GetReplaceQueue() { return m_vec0d8; }
+    std::vector<NeElem3C>& GetEventQueue() { return m_vec0f0; }
+    std::vector<NeElem34>& GetRisanQueue() { return m_vec108; }
+
+    template <class Entry, class Payload>
+    inline void PushQueued(std::vector<Entry>& queue, const Payload* source, int playerIndex, int hasCast,
+                           int flag, int id, int target) {
+        Payload payload = *source;
+        if (flag) {
+            payload.m_flags0a |= 1;
+        }
+        if (hasCast) {
+            payload.m_player08 = static_cast<short>(playerIndex);
+        }
+        Entry entry;
+        memset(&entry.m_head, 0, sizeof(entry.m_head) + sizeof(entry.m_body));
+        entry.m_timer = 0.0f;
+        entry.m_interval = 0.0f;
+        entry.m_count = 0;
+        entry.m_limit = 0;
+        entry.m_unknown = 0;
+        entry.m_id = id;
+        entry.m_target = target;
+        memcpy(&entry.m_head, &payload, sizeof(payload));
+        queue.push_back(entry);
+    }
 
 private:
 

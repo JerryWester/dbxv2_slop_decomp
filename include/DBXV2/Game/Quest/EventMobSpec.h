@@ -74,6 +74,8 @@ struct EventMobBattleParam {
     float m_stat13c;
     unsigned char m_unknown140[0x310 - 0x140];
     float m_value310;
+    int m_values314[7];
+    unsigned char m_unknown330[0x10];
 };
 
 // GUESS: name. The fighter setup ApplySkills writes.
@@ -225,6 +227,8 @@ public:
     void SetType(int type);
     void SetStat0(float value);
     void SetStat3(float value);
+    void SetStat4(float value);  // ICF 0x140109a80
+    void SetStat5(float value);  // ICF 0x1400d95d0
     void SetStat6(float value);
     void SetStat7(float value);
     void SetStat8(float value);

@@ -6,6 +6,10 @@
 
 namespace XG {
 namespace Game {
+namespace Battle {
+class AllstarBuffSetting;
+class MobBody;
+}  // namespace Battle
 namespace Lobby {
 struct LobbyCharaEntry;
 struct LobbyCharaTable;
@@ -26,6 +30,7 @@ namespace Cast {
 struct CastFlow {
     int GetLeader();             // sub_140805e60
     int GetLeaderSide();         // sub_140805e90
+    int HasFlag(int flag, int team);  // sub_140805de0 (GUESS: name)
     int IsActive();              // sub_1408064f0
     int IsOffline();             // sub_140806580
     int IsReady(int flag, int wait);  // sub_1408066b0
@@ -40,6 +45,8 @@ struct CastList {
     void Spawn(EventCast* cast, int arg, int action);  // sub_1407e3e50 (GUESS: name)
     int GetCount();                      // sub_1407e2eb0
     EventCast* Get(int index);           // sub_1407e2e30
+    EventCast* GetBySide(int side);      // sub_1407e3460
+    int HasTeam(int team);               // sub_1407e36f0
     void Register(CastSetup* setup, int team, int id);  // sub_1407e3980
 };
 
@@ -105,17 +112,53 @@ struct CastPlayerInfo {
 };
 struct CastSubDemo;
 int sub_14081e530(CastSubDemo* demo);
+int sub_14081e540(CastSubDemo* demo);
 int sub_140771dd0(void* demo);
+struct CastAllstarOwner {
+    Battle::AllstarBuffSetting* GetBuffSetting();  // shared_vfunc_1402510F0
+};
+
+struct CastVfxOwner {
+    void* m_vtable00;
+    Battle::MobBody* m_body08;
+};
+struct CastGbbWatcher {
+    virtual void vf00() = 0;
+    virtual void vf01() = 0;
+    virtual void vf02() = 0;
+    virtual void vf03() = 0;
+    virtual void vf04() = 0;
+    virtual void vf05() = 0;
+    virtual void vf06() = 0;
+    virtual void vf07() = 0;
+    virtual void vf08() = 0;
+    virtual void vf09() = 0;
+    virtual void vf10() = 0;
+    virtual void vf11() = 0;
+    virtual void vf12() = 0;
+    virtual void vf13() = 0;
+    virtual void vf14() = 0;
+    virtual void vf15() = 0;
+    virtual void vf16() = 0;
+    virtual void vf17() = 0;
+    virtual void vf18() = 0;
+    virtual void vf19() = 0;
+    virtual int vf20(int index) = 0;  // +0xa0
+    virtual int vf21(int index) = 0;  // +0xa8
+};
 
 // The quest system (dat_1415681b8).
 struct CastQuestSystem {
     float GetLifeMax();                             // sub_14080e3a0
     CastPlayerInfo* GetPlayerInfo(int index);       // sub_14080e3d0
     void ReleaseTeam(int team);                     // sub_14080d250
+    int FindSideByChara(int chara);                 // sub_14080dba0
     void SetTeam(int id, int team);                 // sub_140810aa0
+    void OnAreaChange(EventCast* cast, int master, int old);  // sub_140812b20
     __int64 GetTeamValue(int id);                     // sub_14080e4d0
     void RegisterEntry(Lobby::LobbyCharaEntry* entry, int team);  // sub_140810b50
     int IsHostSide();                               // sub_1400d0370
+    int IsWatching();                               // sub_140155da0 (GUESS: name)
     int GetSlotChara(int slot);                     // sub_14080e810 (GUESS: name)
     int GetSlotValue(int slot);                     // sub_14080e7e0 (GUESS: name)
     int GetHostIndex() {
@@ -133,8 +176,19 @@ struct CastQuestSystem {
         }
         return nullptr;
     }
+    int IsAllstarMode() {
+        return m_mode_a00 != nullptr && m_mode_a00->GetMode() == 7;
+    }
+    Battle::AllstarBuffSetting* GetAllstarBuffSetting() {
+        if (IsAllstarMode()) {
+            return m_allstar_a20->GetBuffSetting();
+        }
+        return nullptr;
+    }
 
-    unsigned char m_unknown000[0x3e4];
+    unsigned char m_unknown000[0xa0];
+    int m_value_a0;
+    unsigned char m_unknown0a4[0x3e4 - 0xa4];
     int m_value3e4;  // the last cast a mob attached to (GUESS)
     unsigned char m_unknown3e8[0x448 - 0x3e8];
     int m_chara448;
@@ -147,13 +201,16 @@ struct CastQuestSystem {
     CastFlow* m_flow930;
     unsigned char m_unknown938[0x940 - 0x938];
     CastVoiceOwner* m_voice940;
-    unsigned char m_unknown948[0x960 - 0x948];
+    unsigned char m_unknown948[0x958 - 0x948];
+    CastVfxOwner* m_vfx958;
     CastList* m_casts960;
     CastObserver* m_observer968;
     unsigned char m_unknown970[0xa00 - 0x970];
     CastMode* m_mode_a00;
-    unsigned char m_unknowna08[0xa10 - 0xa08];
+    CastGbbWatcher* m_watcher_a08;
     CastSubDemo* m_demoa10;
+    unsigned char m_unknowna18[0x08];
+    CastAllstarOwner* m_allstar_a20;
 };
 extern CastQuestSystem* g_1415681b8;
 
@@ -165,6 +222,8 @@ CastGate* xv2p_StageGtFindGate(CastGates* gates, int code, int value);  // sub_1
 
 struct CastGbbMap {
     void* FindLocation(const char* name, Eva::EmVector* pos, Eva::EmVector* dir);  // sub_1401a1dc0
+    int Func1A27C0(int index);  // sub_1401a27c0
+    int Func1A1530(int index);  // sub_1401a1530
 };
 
 // The battle's player slots (+0x7c). GUESS: names.
@@ -177,6 +236,10 @@ struct CastFieldMap {
     int IsReached(int index);  // sub_1401c75c0
     int IsNear(int index);     // sub_1401c75e0
 };
+struct CastScriptMgr {
+    int GetMode();             // sub_140181aa0
+    void SetMode(int mode);    // sub_140183fe0
+};
 struct CastField {
     unsigned char m_unknown00000[0x1b160];
     CastFieldMap m_map1b160;
@@ -185,11 +248,16 @@ struct CastField {
 // The battle system (dat_1415681c0).
 struct CastBattle {
     int IsGbb();  // sub_140155f70
+    int IsGbbMode();  // xv2p_ProtectIsGbbMode
     int IsPaused();  // sub_140156360 (GUESS: name)
     void SetTeamMode(int team, int mode);  // sub_140157d90 (GUESS: name)
     int GetTeamSlot(int team);             // sub_140155020 (GUESS: name)
+    int Func156480(int a, int b);          // sub_140156480
     CastGbbMap* GetGbbMap() { return reinterpret_cast<CastGbbMap*>(m_unknown0000 + 0xd5e0); }
     CastSlots* GetSlots() { return reinterpret_cast<CastSlots*>(m_unknown0000 + 0x7c); }
+    CastSetup* GetSetup(int team) {
+        return reinterpret_cast<CastSetup*>(m_unknown0000 + 0xe0) + team;
+    }
     Battle::Mob* GetPlayerAt(int index) {
         if (static_cast<unsigned int>(index) < 14) {
             return m_players3a58[index];
@@ -208,7 +276,9 @@ struct CastBattle {
     Battle::Mob* m_players3a58[14];
     unsigned char m_unknown3ac8[0x4a58 - 0x3ac8];
     CastField* m_field4a58;
-    unsigned char m_unknown4a60[0x6f20 - 0x4a60];
+    unsigned char m_unknown4a60[0x4a80 - 0x4a60];
+    CastScriptMgr* m_mgr4a80;
+    unsigned char m_unknown4a88[0x6f20 - 0x4a88];
     int m_local6f20;
     unsigned char m_unknown6f24[0x6f38 - 0x6f24];
     unsigned char m_gates6f38[8];
@@ -247,6 +317,8 @@ extern CastNet* g_14157f968;
 struct CastRefresher {
     void Refresh(int player);  // sub_140064200
     void Add(Battle::Mob* mob);  // sub_140064150
+    void Func069D00(int player, void* stats, int flag, int parts);  // sub_140069d00
+    void Func0653C0(Battle::Mob* mob, int a, int b, int c);         // sub_1400653c0
 };
 CastRefresher* sub_140064940();
 
@@ -269,6 +341,8 @@ struct CastResources {
     int GetParts(int chara, int costume);  // sub_140295770
     void Load(CastSetup* setup, float* hp, float* ki, float* stamina, void* party, int alternate,
               bool online, int index);  // sub_140294ba0
+    void Func295890(void* stats, CastSetup* setup, void* slots, int flag40, bool online,
+                    int hasGbb, int slotVal);  // sub_140295890
 };
 extern CastResources* g_141568318;
 struct CastSession {
@@ -314,6 +388,8 @@ int sub_140816b70();  // the local player's chara code
 int sub_140818590();  // nonzero while the quest is online
 int sub_140815700();
 int sub_140815ea0();
+int sub_140817550();
+int sub_140818ac0();
 int sub_140816dd0(int chara, int costume);
 int sub_14080aae0(const char* code);
 int sub_140092930(void* party, int index);

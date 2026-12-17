@@ -17,6 +17,7 @@ struct MobStatsB0 {
     float Func18010(int index);  // sub_140118010
     float Func181B0(int index);  // sub_1401181b0
     float Func18350(int index);  // sub_140118350
+    void Func118470(int type, void* slots, int slotVal);  // 0x140118470
 
     // Factor fields are exactly the floats set to one by the multiplicative
     // initializer. Other fields/padding are cleared; most names are views.
@@ -90,7 +91,9 @@ struct MobStatsB0 {
     unsigned char m_unknown178[0x184];  // +0x178
     float m_factor2fc;  // +0x2fc
     int m_partner300;  // +0x300; Mob+0x3b0; partner index,-1 for none
-    unsigned char m_pad304[0x10];  // +0x304
+    unsigned char m_pad304[0x08];  // +0x304
+    int m_value30c;  // +0x30c
+    unsigned char m_pad310[0x04];  // +0x310
     int m_values314[0x7];  // +0x314; Mob+0x3c4; seven values passed to battle system and zeroed by vf61
     unsigned char m_pad330[0x10];  // +0x330
 };

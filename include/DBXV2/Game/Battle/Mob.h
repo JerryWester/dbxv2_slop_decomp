@@ -93,6 +93,9 @@ public:
     void SetSkin(int skin);  // sub_140070070
     void SetTint(int on, int a, int b, float x, float y, float z);  // sub_1400700e0
     int GetSkin();  // shared_vfunc_14006F880
+
+    unsigned char m_pad08[0x70];
+    int m_state78;  // +0x78; 0x18..0x1a keep the quest mob cast busy (vf78)
 };
 
 struct MobBadStatus {
@@ -151,6 +154,7 @@ struct MobObj9D8 {
     void Func17540();  // sub_140117540
     void Func176C0();  // sub_1401176c0
     void Func17610();  // sub_140117610
+    void Play(int a, int b, Eva::EmVector pos, Eva::EmVector dir, int flag);  // sub_140116350 (GUESS: name)
     void Func17380();  // sub_140117380
 };
 struct MobSub1CF0 {
@@ -348,7 +352,7 @@ public:
     virtual void vf55();
     virtual void vf56();
     virtual void vf57();
-    virtual void vf58();
+    virtual void vf58(int arg1, int arg2, float arg3);
     virtual void vf59();
     virtual void vf60();
     virtual void vf61();
@@ -356,7 +360,7 @@ public:
     virtual void vf63();
     virtual void vf64();
     virtual void vf65();
-    virtual void vf66();
+    virtual void vf66(Eva::EmVector* out, int bone);
     virtual void vf67();
     virtual void vf68();
     virtual void vf69();
@@ -481,6 +485,9 @@ public:
     virtual void vf07();
     virtual void Deactivate();  // slot 8 (GUESS: name)
     virtual void vf09();  // slot 9; vf19 calls it after setting Mob +0x78 bit 0
+    void Func141240(int value);         // sub_140141240
+    void Func141280(int value);         // sub_140141280
+    void Func1412D0(int a, int b);      // sub_1401412d0
     unsigned char m_pad08[0x80];
     int m_value88;  // +0x88
     unsigned char m_pad8c[0x64];
@@ -529,6 +536,9 @@ public:
     virtual void Func40(float arg1, float arg2);  // slot 40; vf22 passes 0.0f, 0.0f
     void Reset(int mode);  // sub_1401f62a0 (GUESS: name)
     void Func1F63B0();     // sub_1401f63b0
+    void Func1F7850();     // sub_1401f7850
+    void Func1F78D0();     // sub_1401f78d0
+    void Func1F7840();     // sub_1401f7840
     unsigned char m_pad08[0x10];
     int m_value18;  // +0x18
 };
@@ -589,15 +599,28 @@ public:
     int FuncD0230();  // observed predicate,0x1400d0230
     int FuncD02D0();  // observed predicate, 0x1400d02d0
     int Func120520();  // observed predicate, 0x140120520
+    int Func0BC3B0();  // sub_1400bc3b0
+    int Func0C7F60(int slot);  // sub_1400c7f60
+    int Func0CFFE0();  // sub_1400cffe0
+    void Func0DA420(int flag);  // sub_1400da420
     void SetControl(int enable);  // sub_1400d9990 (GUESS: name)
     // GUESS: applies a hit of the given damage (sub_1400c6ae0).
     void Damage(float damage, float extra, int a, int b, int c, int d);
+    int GetMode40() const { return m_mode40; }
     int GetIndex() const { return m_index44; }  // player slot (+0x44)
     MobSubB10& GetCombiHudComponent() { return m_sub_b10; }
     MobStatsB0& GetStats() { return m_stats0b0; }
     MobStatusHook* GetStatusHook() { return m_bad_status.m_hook1f0; }
     void SetValue1d1c(float value) { m_sub1d04.m_value18 = value; }
     int GetEventId() { return m_sub1fd0.m_event_id330; }
+    void SetEventId(int id) { m_sub1fd0.m_event_id330 = id; }
+    unsigned int& GetFlags74() { return m_flags74; }
+    void Func0BC300(float value);  // sub_1400bc300
+    void Func0BCA80(float value);  // sub_1400bca80
+    void Func0BC420();             // sub_1400bc420
+    void Func0BC400();             // sub_1400bc400
+    void Func0D9270(int value);    // sub_1400d9270
+    void AwokenCA320(int a, int b, int c, int d, int e, int f, float g);  // nt_awoken_skills_1400CA320
     void Func9A20(int a, int b);   // sub_1400c9a20
     int FuncCFB30();               // sub_1400cfb30
     void Awoken4570(int value);    // nt_awoken_skills_1400C4570
@@ -613,11 +636,31 @@ public:
             m_flags78 &= ~bit;
         }
     }
+    void SetFlag70(unsigned int bit) { m_flags70 |= bit; }
+    unsigned int& GetFlags58() { return m_flags58; }
+    float GetVal6728() const {
+        return *reinterpret_cast<const float*>(reinterpret_cast<const unsigned char*>(this) + 0x6728);
+    }
+    float GetVal672c() const {
+        return *reinterpret_cast<const float*>(reinterpret_cast<const unsigned char*>(this) + 0x672c);
+    }
     void ClearFlags68Low() { m_flags68_lo = 0; }
     MobSub1CF0& GetSub1cf0() { return m_sub1cf0; }
     MobSub11D0& GetSub11d0() { return m_sub11d0; }
+    int GetLevel() { return m_sub11d0.m_level0b8; }
+    MobObj9D8* GetObj9d8() { return m_obj9d8; }
+    void SetSlot27cc(int slot) { m_slot27cc = slot; }
     MobBody* GetBody() { return m_body4d8; }
     PhysVarChar* GetOwned() { return m_owned4e0; }
+    MobState4E8* GetState4e8() { return m_state4e8; }
+    MobVfxOwner* GetVfxOwner() { return &m_vfx9e0; }
+    Eva::EmVector GetPos1a70() const {
+        return *reinterpret_cast<const Eva::EmVector*>(m_sub1a58.m_pad10 + 0x08);
+    }
+    const Eva::EmVector& GetDir1cd0() const {
+        return *reinterpret_cast<const Eva::EmVector*>(&m_dir1cd0);
+    }
+    Eva::EmVector GetDir() const;  // sub_1400c8890
     unsigned char GetKind2759() { return m_kind2759; }
     unsigned short GetHalf275e() { return m_half275e; }
     void SetTraining(int value);   // nt_training_qol_1400D9930
@@ -692,7 +735,7 @@ public:
     virtual void vf63();  // 0x1400cb0c0
     virtual void vf64(int arg);
     virtual int vf65();  // used by vf39
-    virtual void vf66();
+    virtual void vf66(Eva::EmVector* out, int bone);
     virtual void vf67();
     virtual void vf68();
     virtual void vf69();

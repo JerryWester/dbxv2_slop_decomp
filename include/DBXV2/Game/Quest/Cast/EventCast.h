@@ -17,9 +17,12 @@ class AttachRoll;
 // Quest tuning values in writable data. GUESS: names.
 extern float g_141112ed8;  // 1500: default life cap
 extern float g_141112edc;  // 1500: ki cap
+extern float g_141112ee0;  // stat14/15 cap
 extern float g_141112ee4;  // 0.15: hit flash time
 
 namespace Cast {
+struct CastPacket;
+
 class EventCast;
 struct CastVoice;
 }  // namespace Cast
@@ -37,7 +40,32 @@ namespace Cast {
 
 // GUESS: per-player quest statistics (dat_14157f958). The figure casts
 // report what happens to them here.
+struct CastDamageEntry {
+    unsigned char m_val00;
+    unsigned char m_pad01[0x03];
+    unsigned short m_value04;
+    unsigned char m_pad06[0x02];
+    float m_val08;
+    unsigned char m_pad0c[0x10];
+    unsigned char m_val1c;
+    unsigned char m_pad1d[0x03];
+    float m_val20;
+    float m_val24;
+    float m_val28;
+    float m_val2c;
+    float m_val30;
+    unsigned char m_pad34[0x08];
+    unsigned short m_val3c;
+};
+struct CastDamageSub {
+    unsigned char m_pad00[0x08];
+    unsigned char m_val08;
+};
+
 struct CastDamage {
+    CastDamageEntry* GetEntry(int player);   // sub_1407f9d20
+    CastDamageSub* GetSub();                 // sub_1407f9dc0
+    void SetCount(int player, int count);    // sub_1407f9ed0
     void Reset(int player);                  // sub_1407fa4d0
     void Record53(int player, int which);    // sub_1407fb180
     void Record54Done(int player);           // sub_1407fb2b0
@@ -48,8 +76,23 @@ struct CastDamage {
     void RecordAttach(int player);           // sub_1407faa80
     void RecordDownEnemy();                  // sub_1407fa560
     void RecordDownAlly();                   // sub_1407fa660
+    void Func7FA3D0(int player, float value);         // sub_1407fa3d0
+    void Func7FA250(int player, float value);         // sub_1407fa250
+    void Func7FA350(int player, float value);         // sub_1407fa350
+    void Func7F9F50(int player, unsigned int value);  // sub_1407f9f50
+    void Func7FA450(int player, float value);         // sub_1407fa450
+    void Func7FA170(int player, unsigned int value);  // sub_1407fa170
+    void Func7FA070(int player, float value);         // sub_1407fa070
+    void Func7FA0F0(int player, float value);         // sub_1407fa0f0
+    void Func7FA2D0(int player, unsigned int value);  // sub_1407fa2d0
+    void Func7FA1F0(unsigned int value);              // sub_1407fa1f0
 };
 extern CastDamage* g_14157f958;
+struct CastOnlineState {
+    unsigned char m_pad00[0x54];
+    int m_flag54;
+};
+extern CastOnlineState* g_14157f0b0;
 
 // RTTI QlocEventCastLayoutFixer (vtable dat_14110f440): an empty polymorphic
 // base that puts the vtable pointer first. EventCast's destructor restores
@@ -175,7 +218,7 @@ public:
     virtual void vf16() {}
     virtual void SetAction(int action, int arg) {}  // [17] +0x88
     virtual void vf18() {}
-    virtual void vf19() {}
+    virtual void vf19(int a, int b, int c) {}
     virtual void vf20() {}
     virtual void JoinAlly() {}                      // [21] +0xa8
     virtual void vf22() {}
@@ -208,7 +251,7 @@ public:
     virtual Battle::Mob* vf37() { return nullptr; }
     virtual int vf38() { return 0; }
     virtual void vf39(int value) {}
-    virtual void vf40() {}
+    virtual void vf40(EventMobBattleParam* param, int reset, int copy330, int unused, int useParam) {}
     virtual void vf41();                            // 0x1407df410
     virtual void vf42() {}
     virtual void vf43() {}
@@ -223,13 +266,13 @@ public:
     virtual void vf52();                            // 0x1407de6d0
     virtual void vf53(int which);                   // folded into an empty stub
     virtual void vf54(int which, int extra);        // folded into an empty stub
-    virtual void vf55() {}
+    virtual void vf55(int a, int slot) {}
     virtual void vf56(int kind) {}
     virtual void vf57(int a, int b, int c, int d, int e) {}
     virtual void vf58(int owner, float life, float lifeMax, float value310, float ki,
                       float value30c, float life318) {}
-    virtual void vf59() {}
-    virtual void vf60() {}
+    virtual void vf59(int a, int b) {}
+    virtual void vf60(int a, int b, const Eva::EmVector& pos, const Eva::EmVector& dir) {}
     virtual void vf61(int arg) {}
     virtual void SetGoal(int code) {}               // [62] +0x1f0
     virtual void vf63(int value, const char* name);  // 0x1407df490
@@ -247,7 +290,12 @@ public:
     virtual int vf75() { return GetTeam() >= 0; }
     virtual int vf76();                             // 0x1407dea80
     virtual int vf77(int value);                    // 0x1407de830
-    virtual int vf78() { return m_state354 == 1 || m_state354 == 8; }
+    virtual int vf78() {
+        if (m_state354 == 1) {
+            return 1;
+        }
+        return m_state354 == 8;
+    }
     virtual int vf79(EventCast* other) { return 0; }
     virtual int vf80(int player) { return 0; }
     virtual int vf81() { return 0; }
@@ -314,25 +362,25 @@ public:
     virtual void vf122() {}
     virtual void vf123(float value) {}
     virtual void vf124(int old, int master) {}
-    virtual void vf125() {}
+    virtual void vf125(int a, int b, float value) {}
     virtual void vf126(int id, int kind, float damage, int keep, int player) {}
-    virtual void vf127() {}
+    virtual void vf127(int value) {}
     virtual void PlayEffect(int kind, int value, int extra) {}  // [128] +0x400
-    virtual void vf129() {}
+    virtual void vf129(int value) {}
     virtual void vf130(int id, int value) {}
     virtual void vf131() {}
     virtual int vf132() { return m_owner380; }
-    virtual int vf133() { return 0; }
-    virtual int vf134() { return 0; }
-    virtual int vf135() { return 0; }
-    virtual int vf136() { return 0; }
-    virtual int vf137() { return 0; }
-    virtual int vf138() { return 0; }
-    virtual int vf139() { return 0; }
-    virtual int vf140() { return 0; }
-    virtual int vf141() { return 0; }
-    virtual void vf142() {}
-    virtual void vf143() {}
+    virtual int vf133(const CastPacket* packet) { return 0; }
+    virtual int vf134(const CastPacket* packet) { return 0; }
+    virtual int vf135(const CastPacket* packet) { return 0; }
+    virtual int vf136(const CastPacket* packet) { return 0; }
+    virtual int vf137(const CastPacket* packet) { return 0; }
+    virtual int vf138(const CastPacket* packet) { return 0; }
+    virtual int vf139(const CastPacket* packet) { return 0; }
+    virtual int vf140(const CastPacket* packet) { return 0; }
+    virtual int vf141(const CastPacket* packet) { return 0; }
+    virtual void vf142(unsigned int flags) {}
+    virtual void vf143(int kind, int a, int b) {}
     virtual void vf144(int request, int player);    // 0x1407df300
     virtual void vf145(int id) {}
     virtual void vf146(int team) {}
