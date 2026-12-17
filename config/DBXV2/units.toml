@@ -1786,6 +1786,14 @@ functions = ["0x14080a8b0"]
 complete = true
 
 [[unit]]
+name = "Game/Battle/ResultNetworkProc"
+complete = true
+functions = [
+  "0x1402319c0", "0x1402319e0", "0x140231aa0", "0x140231ac0",
+  "0x140231b10",
+]
+
+[[unit]]
 name = "Game/Battle/StageFile"
 inline_level = 2
 complete = true

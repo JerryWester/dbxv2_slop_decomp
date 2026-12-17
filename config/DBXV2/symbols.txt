@@ -10800,12 +10800,12 @@
 0x1402317b0 0x170 sub_1402317b0 kind=func
 0x140231920 0x1f sub_140231920 kind=leaf
 0x140231940 0xc sub_140231940 kind=leaf
-0x140231950 0x6e XG::Game::Battle::ResultNetworkProc::ResultNetworkProc_ctor_or_dtor_1 kind=func  # guess
-0x1402319c0 0x14 sub_1402319c0 kind=leaf
-0x1402319e0 0xb9 sub_1402319e0 kind=func
-0x140231aa0 0x20 sub_140231aa0 kind=func
+0x140231950 0x6e sub_140231950 kind=func # mislabeled ResultNetworkProc; std::vector::clear from preceding TU
+0x1402319c0 0x14 ??0ResultNetworkProc@Battle@Game@XG@@QEAA@XZ kind=func
+0x1402319e0 0xb9 ??1?$vector@UResultNetworkItem28@Battle@Game@XG@@V?$allocator@UResultNetworkItem28@Battle@Game@XG@@@std@@@std@@QEAA@XZ kind=func
+0x140231aa0 0x20 ??1ResultNetworkPayload@Battle@Game@XG@@QEAA@XZ kind=func
 0x140231ac0 0x31 ??_GResultNetworkProc@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x140231b10 0x1ea sub_140231b10 kind=func
+0x140231b10 0x1ea ?Update@ResultNetworkProc@Battle@Game@XG@@QEAAXXZ kind=func # guess
 0x140231d00 0x49 sub_140231d00 kind=func
 0x140231d50 0x16c sub_140231d50 kind=func
 0x140231ec0 0x18a sub_140231ec0 kind=func

@@ -7284,6 +7284,22 @@ deferred_reason = "The constructor is exact; nominal state/member meanings and b
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/ResultNetworkProc"
+band = 2
+reason = "Claim #1258: untouched DBXV2 Battle result network processor. 5/5 exact (776/776 bytes) with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI vtable 0x140f95cc0 (1 slot: deleting dtor 0x140231ac0), object size 0x10 bytes. Full TU range 0x1402319c0..0x140231cf9 covers ctor (0x1402319c0, was kind=leaf), vector<ResultNetworkItem28>::~vector (0x1402319e0), ResultNetworkPayload::~ResultNetworkPayload (0x140231aa0), deleting dtor (0x140231ac0), and Update (0x140231b10). Relabeled mislabeled 0x140231950 (std::vector::clear from preceding TU) to sub_140231950. 0x140231d00..0x140232b1f are STL helpers belonging to ResultProc."
+scope_functions = ["0x1402319c0", "0x1402319e0", "0x140231aa0", "0x140231ac0", "0x140231b10"]
+class_recovery = "reviewed"
+recovery_notes = "5/5 exact (776 of 776 bytes, 0 flagged in reloc_targets.py). Full 0x10-byte layout recovered: vptr (+0x00), completion flag mask (+0x08, bits 0..2), and 3-stage state machine (+0x0c). Payload struct (0x48 bytes: 0x18B header + std::vector<int> + std::vector<ResultNetworkItem28>) and 0x48-byte response struct recovered from Update; external network client vtable slots (+0x10/+0x28/+0x30/+0x1a0/+0x1a8/+0x1b0) are borrowed views."
+behavior = "Drives the 3-stage battle-result network submission state machine under a RAII lock (sub_1406a3b90/sub_1406a3f20): checks network readiness/session validity, builds and submits ResultNetworkPayload (state 1->2), polls completion (state 2->3), receives ResultNetworkResponse (state 3->0), and invokes post-result hooks (sub_14083ab40/sub_14083a910) when response fields indicate."
+elapsed_hours = 0.08
+iterations = 3
+discoveries = ["0x140231950 was mislabeled as ResultNetworkProc_ctor_or_dtor_1 (actually vector::clear from preceding TU); real ctor 0x1402319c0 was marked kind=leaf.", "Ordering m_state0c = 0 before m_flags08 &= ~7u inside if (vf02()) lets MSVC share the bottom else { m_state0c = 0; } block and place the epilogue at 0x1d1, matching Update 100%.", "Inlining TrySendResult(builder) produces the two ~ResultNetworkPayload exit paths matching retail byte-for-byte."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/StageFile"
 band = 2
 reason = "#1250/C240/C242 reclaims #1247 after MapFile prerequisite #1249 landed fe88c45d. Exploration/prospective rank261/band2/effort9.11/low/generated-only covered G84; frozen owned slot1 factory122 expands scope to206B. Explicit resolved-prerequisite priority over unrelated ready NeHit/CmnSetting; Quest ranks1/2 excluded."
