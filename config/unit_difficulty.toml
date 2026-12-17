@@ -940,6 +940,23 @@ discoveries = ["#1104 source-free exploration; all6860 exact instruction/relocat
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/QTEBtlHud"
+band = 3
+reason = "#1262 / C257 incremental action-family subset: 14 functions, largest319B with proven C185 shrink-wrap chains, loops, opaque dispatch/callees and lifetime contracts. Historical #498 whole-TU boundary preserved."
+scope_reviewed = false
+layout_known = false
+scope_functions = ["0x1401f2460", "0x1401f2470", "0x1401f24f0", "0x1401f2500", "0x1401f25f0", "0x1401f2720", "0x1401f2790", "0x1401f27a0", "0x1401f2860", "0x1401f28f0", "0x1401f2c00", "0x1401f2c10", "0x1401f2cb0", "0x1401f2f00"]
+scope_notes = "First C257 source subset14/62: four ordinary/deleting lifetime pairs and six named Command/Gauge/Timer methods. Closed native paths/RTTI establish touched offsets and minimum caller views; full HUD, constructors, vslot3 prototype, pointee types and ownership remain unreviewed. Exact8B C262 data-only read confirms float constants1.0 and100.0; no full class/API recovery is asserted."
+class_recovery = "partial"
+recovery_notes = "9/14 listed functions405/983B exact: ordinary Base/Command/Gauge/Timer destructors, all three vf02 methods, Command vf01 and Gauge vf01. Own ActionBase and three public+0 derived tables have five slots; all20 source slot relocation targets agree with native metadata. Constructor declarations are guesses; shared defaults remain unread/unlisted/undefined/zero credit. HUD G209 read but source-deferred;48 family starts outside this source subset. No original allocation size, full ABI, ownership or native EH proof."
+behavior = "Forwards a32-bit control value through Base and opaque helpers; gates Command update on a virtual result and two words; scales and clamps the gauge at100 with conditional secondary update; transitions timer groups and sends four decimal digits from a scaled value. Helper semantics and scalar units remain unknown."
+elapsed_hours = 1.9764532575  # #1262 only, claim-to-verification wall time
+iterations = 5
+discoveries = ["#1262 only:15native roots1192B closed; firstsource subset14roots983B. FirstOb1 compile8/14 exact273B; observed scalar literals made Gauge vf01 exact132B, total9/14 exact405B.", "Timer unsigned pointer-loop and negated ordered-greater source correction retained: source300->304/native319; the optimizer still lowers counters/comparison differently. No equivalent syntax grinding or compiler-barrier claim.", "C236 oneunitOb2 trial:7/14 exact409B, Base G49 exact but exact ordinary derived destructors regressed15->11 and derived G symbols missing; defaultOb1 restored and all emitted function bytes/full named refs equal preprobe iteration3.", "C260/C261 ordinary destructors proved by own vptr stores and return or tail to proven Base destructor. C262 exact2x4B NONEXEC scalar read from closed references yielded1.0f and100.0f, with request/actual-byte ledgers; native readers retired.", "All native bindings retired before adef9a9f; fresh baseline681source/7826exact. Existing caller headers unchanged, including HudCockpit and QTEInputActionBase; helper/default bodies and guessed constructors remain unimplemented."]
+deferred_reason = "complete=false: four deleting wrappers remain source60/native49 or70 because defaultOb1 calls the ordinary lifetime; one C236 unitOb2 probe improved Base G to49 but regressed all three exact derived ordinary destructors15->11 and omitted their G symbols, so it was restored. Timer vf01 remains304/native319 (16.28% positional), with float comparison operand/branch, loop-counter lowering, saved-register and alignment differences. The source unordered-float branch differs; mock coverage is finite inputs only. No unsupported visibility/noexcept or register constraints were added. Obtain independent lifetime inline boundaries or original loop/type evidence before another matching variant. Full HUD/constructors/remaining48 family starts and provider/layout/ownership/native EH recovery remain deferred."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/TtlBattleCamera"
 band = 3
 reason = "#1255/C248: concrete camera initialization83B/update469B plus deleting wrapper70B, vector lanes, flags and opaque external calls. Generated prospective seed rank148/band2/effort8.95 covered only G70; four-row initial830B expansion band3/effort15.41/low includes an unproved208B anchor."

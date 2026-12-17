@@ -1,0 +1,74 @@
+#pragma once
+#include "XG/Heap.h"
+#include <stddef.h>
+
+namespace XG { namespace Game { namespace Battle {
+
+// First action-family view within the QTEBtlHud TU. Constructors, pointee
+// types/ownership, and the complete HUD layout remain unreviewed. Constructor
+// declarations are placeholders; no constructor implementation is supplied.
+class QTEBtlHudActionBase {
+public:
+    QTEBtlHudActionBase();
+    virtual ~QTEBtlHudActionBase();
+    virtual void vf01(float elapsed);
+    virtual void vf02(int value);
+    virtual void vf03(); // Opaque shared slot; prototype not reviewed.
+    virtual int vf04();  // Caller observes a 32-bit result; meaning unproved.
+
+    unsigned char m_opaque08[8];
+};
+
+class QTEBtlCommandHudAction : public QTEBtlHudActionBase {
+public:
+    QTEBtlCommandHudAction();
+    ~QTEBtlCommandHudAction() override;
+    void vf01(float elapsed) override;
+    void vf02(int value) override;
+
+    void* m_primary10;
+    unsigned char m_opaque18[8];
+    void* m_secondary20;
+    int m_word28;
+    int m_word2c;
+};
+
+class QTEBtlGaugeHudAction : public QTEBtlHudActionBase {
+public:
+    QTEBtlGaugeHudAction();
+    ~QTEBtlGaugeHudAction() override;
+    void vf01(float elapsed) override;
+    void vf02(int value) override;
+
+    void* m_primary10;
+    void* m_secondary18;
+    float m_value20;
+};
+
+class QTEBtlTimerHudAction : public QTEBtlHudActionBase {
+public:
+    QTEBtlTimerHudAction();
+    ~QTEBtlTimerHudAction() override;
+    void vf01(float elapsed) override;
+    void vf02(int value) override;
+
+    void* m_groups10[2][4];
+    void* m_extra50;
+    float m_value58;
+    float m_threshold5c;
+    int m_group60;
+};
+
+static_assert(sizeof(QTEBtlHudActionBase) == 0x10, "minimum action base view");
+static_assert(offsetof(QTEBtlCommandHudAction, m_primary10) == 0x10, "observed offset");
+static_assert(offsetof(QTEBtlCommandHudAction, m_secondary20) == 0x20, "observed offset");
+static_assert(offsetof(QTEBtlCommandHudAction, m_word28) == 0x28, "observed offset");
+static_assert(sizeof(QTEBtlCommandHudAction) == 0x30, "observed member span");
+static_assert(offsetof(QTEBtlGaugeHudAction, m_value20) == 0x20, "observed offset");
+static_assert(sizeof(QTEBtlGaugeHudAction) == 0x28, "observed member span");
+static_assert(offsetof(QTEBtlTimerHudAction, m_extra50) == 0x50, "observed offset");
+static_assert(offsetof(QTEBtlTimerHudAction, m_value58) == 0x58, "observed offset");
+static_assert(offsetof(QTEBtlTimerHudAction, m_group60) == 0x60, "observed offset");
+static_assert(sizeof(QTEBtlTimerHudAction) == 0x68, "observed member span");
+
+}}}
