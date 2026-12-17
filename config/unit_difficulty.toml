@@ -11143,6 +11143,23 @@ discoveries = ["Claim #488 (1 compile): 2/2 exact on attempt 1 (861/861 bytes, 3
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/QuestSort"
+band = 2
+reason = "#1254/C247 explicit missing Menu base prerequisite for child CQuestSort#1253, preferred over unrelated new code. Fresh prospective rank77/band2/effort8.7/low covers generatedG49 only; this header-only declaration is not a deleting-only TU or matching contribution."
+scope_reviewed = false
+layout_known = false
+class_recovery = "partial"
+scope_functions = ["0x1405a7020"]
+scope_notes = "Frozen exact child NONEXEC RTTI proves QuestSort primary table46slots, self-only public hierarchy and named deleting wrapper at slot45; slots0..44 share an unidentified unread provider target. Current same-image witness and fresh43d77afa baseline bind the data. C247 authorizes MapFile-style minimal abstract header under Menu, outside Quest directories.45 void() pure-virtual placeholders precede auxiliary inline empty destructor; original signatures, purecall/provider identity and native lifetime remain UNPROVED. G49 is locked but never read, extracted or counted."
+recovery_notes = "Header-only source declaration prerequisite. Minimum vptr-only source view and virtual-slot order do not recover native sizeof/data/ownership or original ABI/API. No source TU, manifest/completion entry or native G/body matching credit. One isolated original-toolchain probe confirms abstractness, virtual lifetime,46 source slots with generated deleting alias last, and virtual deletion via slot45 (+0x168). Generated ordinary11/G49 functions and minimum source size8 are unlisted/native-unverified, zero credit; equal source/native symbol sizes do not establish a match. All675 prior source objects/39044 maps/84469 refs and676 targets+receipts RAW remain unchanged;7709 prior exact functions preserved."
+behavior = "Provides the minimal abstract Menu sorting base declaration needed for the separate concrete CQuestSort work; no native function behavior is claimed."
+deferred_reason = "All45 original virtual signatures, shared provider identity/body, native ordinary/deleting lifetime, allocation extent, ownership and full class/API recovery remain unverified. Refine declarations only from separately owned caller/interface evidence and preserve every consumer. Header-only prerequisite adds zero matching functions/bytes and no generated-only completion."
+elapsed_hours = 0.17725422416666667
+iterations = 1
+discoveries = ["#1254 only: C247 explicitly permits parent taking this separate Menu header prerequisite instead of tentative TtlBattleCamera. Child own eight locks remain disjoint; no edits under either Quest directory. Fresh NJ0 baseline675 source/39044 maps/84469 refs,676 targets+receipts/7709 exact precedes header edit. All native/image/provider/manual-reader authority NONE.", "#1254 one successful isolated MSVC19.16 interface/emission compile via shared NJ under unchanged generated DBXV2 flags. The source probe was staged directly into this worktree mirror before compilation; no failed compiler variant or production matching attempt. Its six emitted functions and46-slot source table are not native matching evidence; shared native provider/CRT bodies remain unread.", "#1254 initial own-GET/list lag was retained with raw response; same issue retry after at least30 seconds and subsequent67.2836-second own-present races passed before edits. The separate exact header-only source phase then passed26 scope/claim negatives,45.0099-second fresh races and pre-edit live check. No native image/decoder operation for this unit.", "#1254 full NJ0,119 repository tests, progress and offline rank pass. Existing header consumers0; every old source object, target and receipt RAW unchanged. Original virtual method contracts, native Base lifetime/purecall/provider identity, object extent/ownership and full class/API recovery remain unverified. No new TU/completion flag or matching-byte count.", "#1254 measurement covers only this claim: 0.17725422416666667 claim-to-initial-verification wall hours from 2026-12-17T01:44:54Z to 2026-12-17T01:55:32.115207+00:00, including waits and child-review coordination, not active labor. One source-interface probe, zero native decompilation/matching compile attempts."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/RecordEmblem"
 band = 3
 reason = "Issue #489: DBXV2 prospective exploration rank 1166 (band 3, effort 18.25, low confidence). Both listed destructor functions match 100% exact (2/2, 893/893 bytes, 36/36 relocations verified) in 3 compiles."
