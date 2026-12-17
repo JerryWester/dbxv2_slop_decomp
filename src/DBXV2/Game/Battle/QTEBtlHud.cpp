@@ -12,6 +12,8 @@ void sub_1401f3080(void* element, float value);
 void sub_1401f3090(void* element, int value);
 void sub_1401f30b0(void* element, float value);
 void sub_1401f30c0(void* element, int value);
+void sub_1401f2550(void* action);
+void sub_1401f1d60(void* hud);
 
 QTEBtlHudActionBase::QTEBtlHudActionBase() : m_word08(0) {}
 
@@ -141,16 +143,135 @@ void sub_1401f3060(void* element, int value) {
 }
 
 namespace {
-// One observed field in the otherwise unrecovered HUD receiver.
+// Minimum touched-field view. Original HUD allocation, ownership and API
+// remain unknown; the opaque action storage is used only as a call receiver.
 struct QTEBtlHudStateView {
-    unsigned char m_opaque00[0x7e0];
+    unsigned char m_opaque00[0x14];
+    int m_state14;
+    unsigned char m_opaque18[8];
+    QTEBtlHudRecordView m_records20[23];
+    unsigned char m_opaque5e0[0x200];
     int m_word7e0;
 };
+static_assert(offsetof(QTEBtlHudStateView, m_state14) == 0x14, "observed state word");
+static_assert(offsetof(QTEBtlHudStateView, m_records20) == 0x20, "observed record array");
+static_assert(offsetof(QTEBtlHudStateView, m_opaque5e0) == 0x5e0, "observed record span");
 static_assert(offsetof(QTEBtlHudStateView, m_word7e0) == 0x7e0, "observed HUD word");
 }
 
 void sub_1401f1a30(void* hud, int value) {
     static_cast<QTEBtlHudStateView*>(hud)->m_word7e0 = value;
+}
+
+void sub_1401f2550(void* action) {
+    QTEBtlCommandHudAction* view = static_cast<QTEBtlCommandHudAction*>(action);
+    sub_1401f3060(view->m_secondary20, 0);
+    view->m_word28 = 0;
+    sub_1401f30c0(view->m_secondary20, 0);
+}
+
+void sub_1401f25b0(void* action) {
+    QTEBtlCommandHudAction* view = static_cast<QTEBtlCommandHudAction*>(action);
+    if (view->m_word2c != 0 && view->m_secondary20) {
+        sub_1401f3060(view->m_secondary20, 0);
+        view->m_word28 = 1;
+        sub_1401f30c0(view->m_secondary20, 1);
+    }
+}
+
+void sub_1401f1d60(void* hud) {
+    QTEBtlHudStateView* view = static_cast<QTEBtlHudStateView*>(hud);
+    QTEBtlHudRecordView* first = &view->m_records20[0];
+    view->m_records20[2].m_link10 = first;
+    view->m_records20[3].m_link10 = first;
+    view->m_records20[4].m_link10 = first;
+    view->m_records20[5].m_link10 = first;
+    view->m_records20[9].m_link10 = first;
+    view->m_records20[10].m_link10 = first;
+    view->m_records20[11].m_link10 = first;
+    view->m_records20[12].m_link10 = first;
+    view->m_records20[13].m_link10 = first;
+    view->m_records20[14].m_link10 = first;
+    view->m_records20[15].m_link10 = first;
+    view->m_records20[16].m_link10 = first;
+    view->m_records20[8].m_link10 = first;
+    view->m_records20[18].m_link10 = first;
+    view->m_records20[7].m_link10 = &view->m_records20[1];
+}
+
+void sub_1401f1540(void* hud, int state) {
+    QTEBtlHudStateView* view = static_cast<QTEBtlHudStateView*>(hud);
+    if (view->m_state14 == state) return;
+    switch (state) {
+    case 0:
+        for (long long i = 0; i < 23; ++i) {
+            if (static_cast<unsigned long long>(i) <= 22) {
+                Sprite::Sprite* sprite = view->m_records20[i].m_element00.m_sprite00;
+                if (sprite) sprite->SetVisible(0);
+            }
+        }
+        break;
+    case 1: {
+        QTEBtlHudRecordView* first = &view->m_records20[0];
+        if (first->m_element00.m_sprite00) first->m_element00.m_sprite00->SetVisible(1);
+        QTEBtlHudRecordView* second = &view->m_records20[1];
+        if (second->m_element00.m_sprite00) second->m_element00.m_sprite00->SetVisible(1);
+        if (view->m_records20[2].m_element00.m_sprite00) view->m_records20[2].m_element00.m_sprite00->SetVisible(1);
+        if (view->m_records20[7].m_element00.m_sprite00) view->m_records20[7].m_element00.m_sprite00->SetVisible(1);
+        view->m_records20[2].m_link10 = first;
+        view->m_records20[3].m_link10 = first;
+        view->m_records20[4].m_link10 = first;
+        view->m_records20[5].m_link10 = first;
+        view->m_records20[9].m_link10 = first;
+        view->m_records20[10].m_link10 = first;
+        view->m_records20[11].m_link10 = first;
+        view->m_records20[12].m_link10 = first;
+        view->m_records20[13].m_link10 = first;
+        view->m_records20[14].m_link10 = first;
+        view->m_records20[15].m_link10 = first;
+        view->m_records20[16].m_link10 = first;
+        view->m_records20[8].m_link10 = first;
+        view->m_records20[18].m_link10 = first;
+        view->m_records20[7].m_link10 = second;
+        break;
+    }
+    case 2:
+        break;
+    case 3: {
+        sub_1401f2550(view->m_opaque5e0 + 0x148);
+        QTEBtlHudRecordView* first = &view->m_records20[19];
+        if (first->m_element00.m_sprite00) first->m_element00.m_sprite00->SetVisible(1);
+        QTEBtlHudRecordView* second = &view->m_records20[20];
+        if (second->m_element00.m_sprite00) second->m_element00.m_sprite00->SetVisible(1);
+        QTEBtlHudRecordView* third = &view->m_records20[21];
+        if (third->m_element00.m_sprite00) third->m_element00.m_sprite00->SetVisible(1);
+        if (view->m_records20[22].m_element00.m_sprite00) view->m_records20[22].m_element00.m_sprite00->SetVisible(1);
+        sub_1401f3080(&view->m_records20[1], 100.0f);
+        if (view->m_word7e0 != 0) {
+            view->m_records20[2].m_link10 = first;
+            view->m_records20[3].m_link10 = first;
+            view->m_records20[4].m_link10 = second;
+            view->m_records20[5].m_link10 = second;
+            view->m_records20[9].m_link10 = third;
+            view->m_records20[10].m_link10 = third;
+            view->m_records20[11].m_link10 = third;
+            view->m_records20[12].m_link10 = third;
+            view->m_records20[13].m_link10 = third;
+            view->m_records20[14].m_link10 = third;
+            view->m_records20[15].m_link10 = third;
+            view->m_records20[16].m_link10 = third;
+            view->m_records20[8].m_link10 = third;
+            view->m_records20[18].m_link10 = third;
+        } else {
+            sub_1401f3080(&view->m_records20[0], 100.0f);
+            sub_1401f1d60(hud);
+        }
+        break;
+    }
+    default:
+        break;
+    }
+    view->m_state14 = state;
 }
 
 }}}

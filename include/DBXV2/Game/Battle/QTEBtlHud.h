@@ -17,6 +17,16 @@ static_assert(offsetof(QTEBtlHudElementView, m_sprite00) == 0x00, "observed Spri
 static_assert(offsetof(QTEBtlHudElementView, m_float08) == 0x08, "observed float field");
 static_assert(offsetof(QTEBtlHudElementView, m_float0c) == 0x0c, "observed float field");
 
+// Minimum record view for the observed 23-entry, 0x40-stride HUD array.
+// The link is an observed record address; ownership and lifetime are unknown.
+struct QTEBtlHudRecordView {
+    QTEBtlHudElementView m_element00;
+    QTEBtlHudRecordView* m_link10;
+    unsigned char m_opaque18[0x28];
+};
+static_assert(offsetof(QTEBtlHudRecordView, m_link10) == 0x10, "observed link field");
+static_assert(sizeof(QTEBtlHudRecordView) == 0x40, "observed record stride");
+
 // Minimum action-family view within the QTEBtlHud TU. The base constructor
 // clears word08 and installs its table. Derived constructors, pointee lifetime,
 // ownership, the original API and the complete HUD layout remain unreviewed.
