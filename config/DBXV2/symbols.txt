@@ -9206,7 +9206,7 @@
 0x1401f203a 0xff frag_1401f203a kind=frag
 0x1401f2139 0x14 frag_1401f2139 kind=frag
 0x1401f2150 0x255 sub_1401f2150 kind=func
-0x1401f23b0 0x81 XG::Game::Battle::QTEBtlHudActionBase::QTEBtlHudActionBase_ctor_or_dtor_1 kind=func  # guess
+0x1401f23b0 0x81 ?sub_1401f23b0@Battle@Game@XG@@YAXPEAXM@Z kind=func
 0x1401f2440 0x15 ??0QTEBtlHudActionBase@Battle@Game@XG@@QEAA@XZ kind=leaf
 0x1401f2460 0xb ??1QTEBtlHudActionBase@Battle@Game@XG@@UEAA@XZ kind=leaf
 0x1401f2470 0x31 ??_GQTEBtlHudActionBase@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
@@ -9239,7 +9239,7 @@
 0x1401f2a70 0x20 sub_1401f2a70 kind=func
 0x1401f2a90 0x66 frag_1401f2a90 kind=frag
 0x1401f2af6 0x5 frag_1401f2af6 kind=frag
-0x1401f2b00 0xa5 sub_1401f2b00 kind=func
+0x1401f2b00 0xa5 ?sub_1401f2b00@Battle@Game@XG@@YAXPEAX@Z kind=func
 0x1401f2bb0 0x4e ??0QTEBtlTimerHudAction@Battle@Game@XG@@QEAA@XZ kind=func
 0x1401f2c00 0xf ??1QTEBtlTimerHudAction@Battle@Game@XG@@UEAA@XZ kind=leaf
 0x1401f2c10 0x46 ??_GQTEBtlTimerHudAction@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium

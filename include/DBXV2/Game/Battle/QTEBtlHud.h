@@ -19,6 +19,7 @@ static_assert(offsetof(QTEBtlHudElementView, m_float0c) == 0x0c, "observed float
 
 // Minimum record view for the observed 23-entry, 0x40-stride HUD array.
 // The link is an observed record address; ownership and lifetime are unknown.
+// The elapsed dispatcher updates records 2, 7 and 17 through the element view.
 struct QTEBtlHudRecordView {
     QTEBtlHudElementView m_element00;
     QTEBtlHudRecordView* m_link10;
