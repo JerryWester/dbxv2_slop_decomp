@@ -2858,7 +2858,7 @@
 0x1400ac5bf 0xa9 frag_1400ac5bf kind=frag
 0x1400ac668 0x4d frag_1400ac668 kind=frag
 0x1400ac6b5 0x31 frag_1400ac6b5 kind=frag
-0x1400ac6f0 0x231 XG::Game::Battle::CameraEvent::vf02 kind=func  # guess
+0x1400ac6f0 0x231 ?vf02@CameraEvent@Battle@Game@XG@@UEAAXM_KI@Z kind=func  # guess
 0x1400ac930 0xb0 sub_1400ac930 kind=func
 0x1400ac9e0 0x3e sub_1400ac9e0 kind=func
 0x1400aca1e 0x4 frag_1400aca1e kind=frag

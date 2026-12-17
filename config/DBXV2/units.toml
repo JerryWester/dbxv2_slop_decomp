@@ -32,6 +32,12 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/CameraEvent"
+complete = false
+inline_level = 2
+functions = ["0x1400a7b30", "0x1400ac6f0"]
+
+[[unit]]
 name = "Game/Battle/CameraLocal"
 complete = false
 inline_level = 2
