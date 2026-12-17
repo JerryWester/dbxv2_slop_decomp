@@ -28,7 +28,8 @@ static_assert(offsetof(QTEBtlHudRecordView, m_link10) == 0x10, "observed link fi
 static_assert(sizeof(QTEBtlHudRecordView) == 0x40, "observed record stride");
 
 // Minimum action-family view within the QTEBtlHud TU. The base constructor
-// clears word08 and installs its table. Derived constructors, pointee lifetime,
+// clears word08 and installs its table. Gauge construction also clears its
+// element links and value20. Command/Timer construction, pointee lifetime,
 // ownership, the original API and the complete HUD layout remain unreviewed.
 class QTEBtlHudActionBase {
 public:
