@@ -24,6 +24,10 @@ QTEBtlCommandHudAction::QTEBtlCommandHudAction()
 QTEBtlGaugeHudAction::QTEBtlGaugeHudAction()
     : m_primary10(0), m_secondary18(0), m_value20(0.0f) {}
 
+QTEBtlTimerHudAction::QTEBtlTimerHudAction()
+    : m_groups10{}, m_extra50(0), m_value58(0.0f), m_threshold5c(0.0f),
+      m_group60(0) {}
+
 QTEBtlHudActionBase::~QTEBtlHudActionBase() {}
 QTEBtlCommandHudAction::~QTEBtlCommandHudAction() {}
 QTEBtlGaugeHudAction::~QTEBtlGaugeHudAction() {}

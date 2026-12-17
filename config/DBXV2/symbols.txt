@@ -9240,7 +9240,7 @@
 0x1401f2a90 0x66 frag_1401f2a90 kind=frag
 0x1401f2af6 0x5 frag_1401f2af6 kind=frag
 0x1401f2b00 0xa5 sub_1401f2b00 kind=func
-0x1401f2bb0 0x4e XG::Game::Battle::QTEBtlTimerHudAction::QTEBtlTimerHudAction_ctor_or_dtor_1 kind=func  # guess
+0x1401f2bb0 0x4e ??0QTEBtlTimerHudAction@Battle@Game@XG@@QEAA@XZ kind=func
 0x1401f2c00 0xf ??1QTEBtlTimerHudAction@Battle@Game@XG@@UEAA@XZ kind=leaf
 0x1401f2c10 0x46 ??_GQTEBtlTimerHudAction@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1401f2c60 0x45 sub_1401f2c60 kind=func
