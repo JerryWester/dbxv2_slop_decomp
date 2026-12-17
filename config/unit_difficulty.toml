@@ -3890,6 +3890,23 @@ discoveries = ["Inverting the phase-2 check to `if (index >= m_list->GetCount() 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/TtlMenuCamera"
+band = 2
+reason = "#1256: current own RTTI/PD/symbol heads and closed paths cover G70 plus update219; scalar timer/index and two vector interpolation paths."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x140873880", "0x140873940"]
+scope_notes = "#1256: own66-slot RTTI/public+0 CameraBase ancestry; exact PD/UI heads; ordinary G70 and slot2/219 instruction graphs closed. Layout known is the minimum caller view through elapsed3ac, not original allocation/sizeof proof. Guessed72 lifetime row and inherited/folded targets remain unowned/unread/unlisted."
+behavior = "Interpolate camera position/interest using the previous timer, advance/clamp elapsed and increment signed index at threshold, otherwise use final frame; SetInterest before SetPosition. Ordinary deleting lifetime calls existing Base cleanup and conditionally HeapFree."
+class_recovery = "partial"
+recovery_notes = "Opaque3a0 prefix, signed index3a8 and float elapsed3ac caller view. External table has observed48-byte stride/two vector lanes/scalar threshold; contents, original type/extent/index range are unread/unproved. Constructor72, native EH, nominal API/argument widths and ownership are not recovered. CameraBase declarations unchanged."
+discoveries = ["#1256: natural Ob1 source has G60/auxiliary15; update219/native219 at63.27%, with matching behavior and effective relocation identities. Sole C236 inline2 trial makes G70 exact while all non-G full bytes/refs and EH/RTTI/data/directives stay unchanged.", "#1256: 1/2 listed functions,70/289B exact; all676 prior source objects/677 target objects RAW unchanged,39050 maps/84488 refs/7711 prior exact preserved.468 receipts refresh with identical image+target.", "#1256: actual CPP mock harness2652cases/34476checks covers old-timer interpolation, clamp/index,4lanes,setterorder,callback mutations and camera-pointer reload; synthetic finite tables/services only,0native match credit."]
+elapsed_hours = 0.5931397816666667
+iterations = 2
+deferred_reason = "#1256: update remains219/native219 at63.27%; local register allocation and one scheduling difference. Clean caller behavior and all effective physical references agree; no equivalent syntax variants attempted. Constructor72 and original table/type/extent/API remain unproved."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Common/BindPathInfoList"
 band = 2
 blockers = ["Shared STL inlining question (#882, #952): needs evidence of what makes the original inline or out-of-line these basic_string members (e.g. a matched function showing the retail form); see deferred_reason."]

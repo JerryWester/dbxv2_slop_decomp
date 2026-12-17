@@ -40414,7 +40414,7 @@
 0x140873880 0x46 ??_GTtlMenuCamera@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1408738d0 0xd sub_1408738d0 kind=leaf
 0x1408738e0 0x5d sub_1408738e0 kind=func
-0x140873940 0xdb XG::Game::Battle::TtlMenuCamera::vf02 kind=func  # guess
+0x140873940 0xdb ?vf02@TtlMenuCamera@Battle@Game@XG@@UEAAXM_KI@Z kind=func  # guess
 0x140873a20 0xb5 XG::Game::Battle::TtlHudAnnounce::TtlHudAnnounce_ctor_or_dtor_1 kind=func  # guess
 0x140873ae0 0x67 XG::Game::Battle::TtlHudAnnounce::TtlHudAnnounce_ctor_or_dtor_2 kind=func  # guess
 0x140873b50 0x92 ??_GTtlHudAnnounce@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium

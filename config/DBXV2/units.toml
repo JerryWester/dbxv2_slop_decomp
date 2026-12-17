@@ -111,6 +111,12 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/TtlMenuCamera"
+inline_level = 2
+complete = false
+functions = ["0x140873880", "0x140873940"]
+
+[[unit]]
 name = "Game/Common/BindPathInfoList"
 functions = [
   "0x1402daaf0", "0x1402dab30", "0x1402dab70", "0x1402dad10",
