@@ -2,7 +2,20 @@
 #include "XG/Heap.h"
 #include <stddef.h>
 
+namespace XG { namespace Game { namespace Sprite { class Sprite; }}}
+
 namespace XG { namespace Game { namespace Battle {
+
+// Minimum helper receiver view, not a recovered original class or allocation.
+// Sprite and element lifetime and ownership remain unreviewed.
+struct QTEBtlHudElementView {
+    Sprite::Sprite* m_sprite00;
+    float m_float08;
+    float m_float0c;
+};
+static_assert(offsetof(QTEBtlHudElementView, m_sprite00) == 0x00, "observed Sprite receiver");
+static_assert(offsetof(QTEBtlHudElementView, m_float08) == 0x08, "observed float field");
+static_assert(offsetof(QTEBtlHudElementView, m_float0c) == 0x0c, "observed float field");
 
 // First action-family view within the QTEBtlHud TU. Constructors, pointee
 // types/ownership, and the complete HUD layout remain unreviewed. Constructor

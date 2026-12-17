@@ -9243,7 +9243,7 @@
 0x1401f2c10 0x46 ??_GQTEBtlTimerHudAction@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1401f2c60 0x45 sub_1401f2c60 kind=func
 0x1401f2cb0 0x33 ?vf02@QTEBtlTimerHudAction@Battle@Game@XG@@UEAAXH@Z kind=func  # guess
-0x1401f2d00 0x71 sub_1401f2d00 kind=func
+0x1401f2d00 0x71 ?sub_1401f2d00@Battle@Game@XG@@YAXPEAXH@Z kind=func
 0x1401f2d80 0x87 sub_1401f2d80 kind=func
 0x1401f2e10 0xe6 sub_1401f2e10 kind=func
 0x1401f2f00 0x1f ?vf01@QTEBtlTimerHudAction@Battle@Game@XG@@UEAAXM@Z kind=func  # guess
@@ -9251,12 +9251,12 @@
 0x1401f2f5e 0x34 frag_1401f2f5e kind=frag
 0x1401f2f92 0xa2 frag_1401f2f92 kind=frag
 0x1401f3034 0xb frag_1401f3034 kind=frag
-0x1401f3040 0x18 sub_1401f3040 kind=leaf
+0x1401f3040 0x18 ?sub_1401f3040@Battle@Game@XG@@YAXPEAXM@Z kind=leaf
 0x1401f3060 0x12 sub_1401f3060 kind=leaf
-0x1401f3080 0xb sub_1401f3080 kind=leaf
-0x1401f3090 0x12 sub_1401f3090 kind=leaf
-0x1401f30b0 0xb sub_1401f30b0 kind=leaf
-0x1401f30c0 0x12 sub_1401f30c0 kind=leaf
+0x1401f3080 0xb ?sub_1401f3080@Battle@Game@XG@@YAXPEAXM@Z kind=leaf
+0x1401f3090 0x12 ?sub_1401f3090@Battle@Game@XG@@YAXPEAXH@Z kind=leaf
+0x1401f30b0 0xb ?sub_1401f30b0@Battle@Game@XG@@YAXPEAXM@Z kind=leaf
+0x1401f30c0 0x12 ?sub_1401f30c0@Battle@Game@XG@@YAXPEAXH@Z kind=leaf
 0x1401f30e0 0x21 sub_1401f30e0 kind=func
 0x1401f3110 0x44 sub_1401f3110 kind=func
 0x1401f3160 0x2b sub_1401f3160 kind=func
