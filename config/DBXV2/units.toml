@@ -1838,6 +1838,24 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/SceneCtrl"
+complete = false
+functions = [
+  "0x140240410", "0x140240430", "0x140240470", "0x1402404e0",
+  "0x140240540", "0x140240620", "0x140240730", "0x140240750",
+  "0x140240760", "0x140240770", "0x140240790",
+]
+
+[[unit]]
+name = "Game/Battle/SceneCtrlStage"
+complete = false
+functions = [
+  "0x1402407b0", "0x1402407e0", "0x140240900", "0x140240940",
+  "0x1402409e0", "0x140240a30", "0x140240ad0", "0x140240cd0",
+  "0x140240d60",
+]
+
+[[unit]]
 name = "Game/Battle/ShenronActionCreator"
 complete = true
 functions = [

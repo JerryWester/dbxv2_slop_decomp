@@ -7334,6 +7334,40 @@ discoveries = ["0x14023cd40 was mislabeled ResultStatsProc_ctor_or_dtor_1 (belon
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/SceneCtrl"
+band = 2
+reason = "Claim #1264: untouched DBXV2 Battle scene controller TU. 10/11 exact (671/893 bytes), 11/11 implemented with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI vtable 0x140f965e0 (base XG::Singleton<SceneCtrl>, 1 slot: deleting dtor 0x1402404e0), object size 0x18 bytes. Full TU range 0x140240410..0x1402407a2 covers 11 functions: ctor (0x140240410, was kind=leaf), Singleton<SceneCtrl> deleting dtor (0x140240430), SingletonObj<SceneCtrlStage> deleting dtor (0x140240470), SceneCtrl deleting dtor (0x1402404e0), Finalize (0x140240540), Initialize (0x140240620), IsStageLoaded (0x140240730), RequestStage (0x140240750, was kind=leaf), ReleaseStage (0x140240760, was kind=leaf), SetupStage (0x140240770, previously mislabeled SceneCtrlStage_ctor_or_dtor_1), and Update (0x140240790, was kind=leaf)."
+scope_functions = ["0x140240410", "0x140240430", "0x140240470", "0x1402404e0", "0x140240540", "0x140240620", "0x140240730", "0x140240750", "0x140240760", "0x140240770", "0x140240790"]
+class_recovery = "reviewed"
+recovery_notes = "10/11 exact (671/893 bytes, 0 flagged in reloc_targets.py across 13 verified relocations), 11/11 implemented. Full 0x18-byte layout recovered: Singleton<SceneCtrl> vptr (+0x00), initialized flag (+0x08), and SingletonObjList* (+0x10). All stage lifecycle wrappers and Initialize match 100%."
+behavior = "Singleton battle scene controller owning a SingletonObjList (initial capacity 8) containing SingletonObj<SceneCtrlStage>; initializes/finalizes SceneCtrlStage and delegates stage load/release/readiness/setup/update calls."
+deferred_reason = "Finalize (0x140240540, 0xde vs 0xd3) is clean equivalent reverse-delete loop via std::vector::at; MSVC 19.16 emits top-tested loop with noreturn _Xrange instead of retail bottom-tested loop with 11-byte alignment padding."
+elapsed_hours = 0.25
+iterations = 4
+discoveries = ["0x140240770 (mislabeled SceneCtrlStage_ctor_or_dtor_1) and 0x140240790 belong to SceneCtrl (SetupStage and Update checking m_initialized08).", "Using local SingletonObjList* objs = new (nullptr, -1, nullptr) SingletonObjList(8); m_objs10 = objs; matches Initialize (0x108B) 100% exact."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/SceneCtrlStage"
+band = 2
+reason = "Claim #1265: untouched DBXV2 Battle stage file loader/mounter TU owned by SceneCtrl. 6/9 exact (625/1,564 bytes), 9/9 implemented with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI vtable 0x140f966b0 (base XG::Singleton<SceneCtrlStage>, 1 slot: deleting dtor 0x140240940), object size 0x20 bytes. Full TU range 0x1402407b0..0x140240e01 covers 9 functions: ctor (0x1402407b0, was kind=leaf), StagePathBuilder::BuildPath (0x1402407e0), Singleton<SceneCtrlStage> deleting dtor (0x140240900), SceneCtrlStage deleting dtor (0x140240940), Release (0x1402409e0), IsLoaded (0x140240a30), Request (0x140240ad0), Setup (0x140240cd0), and SetupAlt (0x140240d60). Empty Initialize/Update fold to 0x14001f580. Following functions 0x140240e10/0x140240eb0 belong to ShenronAction."
+scope_functions = ["0x1402407b0", "0x1402407e0", "0x140240900", "0x140240940", "0x1402409e0", "0x140240a30", "0x140240ad0", "0x140240cd0", "0x140240d60"]
+class_recovery = "reviewed"
+recovery_notes = "6/9 exact (625/1,564 bytes, 0 flagged in reloc_targets.py across 8 verified relocations), 9/9 implemented. Full 0x20-byte layout recovered: Singleton<SceneCtrlStage> vptr (+0x00) and three CharacterFileHandle* handles (m_stageFile08 +0x08, m_ttlFile10 +0x10, m_commonFile18 +0x18). Ctor, both deleting dtors, Release, Setup, and SetupAlt match 100%."
+behavior = "Builds stage .spm paths from the 0x28-byte-stride stage table (0x140fa74b0), requests the main stage .spm, optional BFttl.spm (when BattleMgr::IsTtlMode is active), and Common.spm via Common::RequestFile(..., 0, 0x80), polls handle readiness, mounts loaded buffers into the stage SPM manager (0x14157f5b8), and releases all handles on teardown."
+deferred_reason = "BuildPath (0x112 vs 0x127) and Request (0x1fa vs 0x1e9) are clean equivalent source differing due to retail out-of-line std::string(const char*) ctor (sub_14013c5c0) vs MSVC 19.16 inlined basic_string::assign; IsLoaded (0xa0 vs 0xa1) differs by 1 byte in IsTtlMode ternary/branch tail sharing."
+elapsed_hours = 0.25
+iterations = 4
+discoveries = ["Defining inline SceneCtrlStage::~SceneCtrlStage() in SceneCtrlStage.cpp inlines the ClearAll/ReleaseFile teardown into deleting dtor 0x140240940 (0x94B), matching 100% exact.", "0x140240e10 and 0x140240eb0 belong to ShenronAction (MobAction base + ShenronSubject<ShenronActionCommand>), not SceneCtrlStage."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/ShenronActionCreator"
 band = 2
 reason = "Claim #1259: untouched DBXV2 Battle Shenron action creator and factory. 5/5 exact (219/219 bytes) with MSVC v141."
