@@ -1,0 +1,863 @@
+#include "Game/Battle/Hit.h"
+#include "Game/Battle/Mob.h"
+
+namespace XG {
+namespace Game {
+namespace Battle {
+
+namespace {
+
+// Minimal views of BattleManager (singleton 0x1415681c0), Shot::Manager
+// (singleton 0x14157f960), and the Havok body table (0x141587a58) used by Hit.
+struct HitBattleManager {
+    int CheckNetPair(int defSlot, int atkSlot);  // sub_140156210
+    int IsPlayerTeam(int mobSlot);               // sub_140156450
+    int GetLocalTeamFlag();                      // nt_training_qol_140092050 (this = +0x7c)
+
+    uint8_t m_pad00[0x7c];
+    uint8_t m_teamInfo7c[0x39dc];
+    Mob* m_mobs3a58[14];       // +0x3a58
+    uint8_t m_pad3ac8[0xfa0];
+    void* m_unk4a68;           // +0x4a68
+};
+
+struct HitShotResource {
+    virtual void vf00();
+    virtual void vf01();
+    virtual void vf02();
+    virtual void vf03();
+    virtual const void* GetFileData();  // slot 4 (+0x20)
+};
+
+struct HitShotActor {
+    uint8_t m_pad00[0x48];
+    HitShotResource* m_bsaRes48;  // +0x48
+    HitShotResource* m_bdmRes50;  // +0x50
+};
+
+struct HitShotManager {
+    HitShotActor* GetShot(int ownerSlot, int shotIndex);  // sub_14025d5b0
+};
+
+struct HitHavokBody {
+    float m_col0[4];       // +0x00..+0x0f
+    float m_col1[4];       // +0x10..+0x1f
+    float m_col2[4];       // +0x20..+0x2f
+    float m_pos[4];        // +0x30..+0x3f
+    uint8_t m_pad40[0x20];
+    const HitHavokShape* m_shape60;  // +0x60
+    uint8_t m_pad68[0x48];
+};
+static_assert(sizeof(HitHavokBody) == 0xb0, "hknpBody stride");
+
+struct HitHavokBodyWorld {
+    uint8_t m_pad00[0x20];
+    const HitHavokBody* m_bodies20;  // +0x20
+};
+
+struct HitHavokWorldHolder {
+    uint8_t m_pad00[0x70];
+    const HitHavokBodyWorld* m_world70;  // +0x70
+};
+
+// External globals & helper functions referenced by Hit.
+extern "C" {
+extern HitBattleManager* g_battleManager;           // 0x1415681c0
+extern HitShotManager* g_shotManager;               // 0x14157f960
+extern HitHavokWorldHolder** g_havokWorldsBegin;    // 0x141587a58
+extern HitHavokWorldHolder** g_havokWorldsEnd;      // 0x141587a60
+extern int g_hitResetFlag;                          // 0x141580bc4
+
+void HavokLockWorld();                              // sub_140ab7f80
+void HavokUnlockWorld();                            // sub_140ab7fe0
+void ApplyImpulse_14032AE30(void* target, const float* impulse, void* targetPlus180, int flag); // sub_14032ae30
+int BcmGetEntryIndex(const void* bcmFile, const void* bcmEntry); // sub_140195e60
+void PackFloat16(uint16_t* dst, const float* src, int count);    // sub_1400bb620
+void QueueHavokCommand(HitHavokWorld* world, int hitId, Hit* owner,
+                       void (Hit::*cb)(void*), void* payload);   // 0x140145440
+void ClearPhantomMapHelper(Hit** selfPtr, std::unordered_map<uint32_t, uint32_t>* map); // 0x140145c50
+void ClearPhantomVecHelper(Hit** selfPtr, std::vector<uint32_t>* vec);                  // 0x140145d40
+int GetLocalTeamFlag_140092050(void* teamInfo);     // nt_training_qol_140092050
+}
+
+// Inline helper matching the IEEE-754 half-to-float unpack in UnpackNetHitData.
+inline float UnpackFloat16(uint16_t h) {
+    uint32_t bits;
+    if ((h & 0x7fffu) == 0) {
+        bits = static_cast<uint32_t>(h) << 16;
+    } else {
+        uint32_t sign = (static_cast<uint32_t>(h) >> 15);
+        uint32_t mant = h & 0x3ffu;
+        uint32_t exp = (((static_cast<uint32_t>(h) >> 10) & 0x1fu) + 0x70u) << 23;
+        bits = exp | (((sign << 18) | mant) << 13);
+    }
+    float out;
+    std::memcpy(&out, &bits, sizeof(out));
+    return out;
+}
+
+inline Command* GetMobCommand(Mob* mob) {
+    return *reinterpret_cast<Command**>(reinterpret_cast<uint8_t*>(mob) + 0x4e8);
+}
+
+inline const BdmFile* GetMobCmnBdm(Mob* mob) {
+    return *reinterpret_cast<const BdmFile**>(reinterpret_cast<uint8_t*>(mob) + 0x4f0);
+}
+
+inline const BdmFile* GetMobCharaBdm(Mob* mob) {
+    return *reinterpret_cast<const BdmFile**>(reinterpret_cast<uint8_t*>(mob) + 0x4f8);
+}
+
+inline const BdmFile* GetMobSkillBdm(Mob* mob, int skillSlot) {
+    return reinterpret_cast<const BdmFile**>(reinterpret_cast<uint8_t*>(mob) + 0x500)[skillSlot];
+}
+
+inline void ResetAttackSlot(HitAttackVolume* v) {
+    std::memset(v, 0, sizeof(*v));
+    v->m_priority70 = -1;
+    v->m_hitId74 = -1;
+    v->m_layer78 = HIT_LAYER_NONE;
+    v->m_bcmEntryIndexA0 = -1;
+    v->m_skillSlotA4 = -1;
+    v->m_unkD8 = -1;
+    v->m_targetMobSlotDA = -1;
+    v->m_shotOwnerB8 = -1;
+    v->m_shotIndexBC = -1;
+}
+
+inline void ResetSensorSlot(HitSensorVolume* s) {
+    s->m_hitId70 = -1;
+    s->m_mob78 = nullptr;
+    s->m_callback80 = nullptr;
+    s->m_callbackUserData88 = nullptr;
+    s->m_unk90 = 0;
+}
+
+}  // namespace
+
+// 0x140145600
+HitSensorVolume::HitSensorVolume() {
+    std::memset(&m_shape00, 0, sizeof(m_shape00));
+    m_callback80 = nullptr;
+    m_callbackUserData88 = nullptr;
+    m_mob78 = nullptr;
+    m_unk90 = 0;
+    m_hitId70 = -1;
+}
+
+// 0x140145800
+HitAttackVolume::HitAttackVolume() : m_callbackUserData88(nullptr) {
+    std::memset(this, 0, sizeof(*this));
+    m_priority70 = -1;
+    m_hitId74 = -1;
+    m_unkD0 = 0xffff;
+    m_layer78 = HIT_LAYER_NONE;
+    m_bcmEntryIndexA0 = -1;
+    m_skillSlotA4 = -1;
+    m_unkD8 = -1;
+    m_targetMobSlotDA = -1;
+    m_shotOwnerB8 = -1;
+    m_shotIndexBC = -1;
+}
+
+// 0x140145640
+Hit::Hit()
+    : m_mode08(0),
+      m_attackCount0c(0),
+      m_attackLockE010(0),
+      m_sensorCountE038(0),
+      m_sensorLock18040(0),
+      m_results18080(),
+      m_unk421b0(nullptr),
+      m_hasPhantoms421b8(0) {
+    std::memset(m_resultCount18068, 0, sizeof(m_resultCount18068));
+    std::memset(m_results18080, 0, sizeof(m_results18080));
+    m_havokWorld42098 = nullptr;
+}
+
+// 0x140145ea0
+Hit::~Hit() {
+    DisconnectHavok();
+}
+
+// 0x140145fe0
+void Hit::AddSensor(const HitSensorVolume& sensor) {
+    XG::MonitorLock lock(m_sensorLock18040);
+    if (m_sensorCountE038 < 256) {
+        m_sensorsE040[m_sensorCountE038] = sensor;
+        QueueHavokCommand(m_havokWorld42098, sensor.m_hitId70, this,
+                          &Hit::OnSensorCommandCallback, &m_sensorsE040[m_sensorCountE038]);
+        ++m_sensorCountE038;
+    }
+}
+
+// 0x1401460f0
+void Hit::AddAttack(const HitAttackVolume& attack, int fillFromMob) {
+    HitAttackVolume local = attack;
+    if (fillFromMob != 0 && g_battleManager != nullptr &&
+        static_cast<unsigned int>(attack.m_ownerMobSlot7c) < 14u) {
+        Mob* mob = g_battleManager->m_mobs3a58[attack.m_ownerMobSlot7c];
+        if (mob != nullptr) {
+            Command* cmd = GetMobCommand(mob);
+            if (cmd != nullptr) {
+                if (cmd->m_bufferedResultEA0.m_bcmFile08 != nullptr &&
+                    cmd->m_bufferedResultEA0.m_bcmEntry10 != nullptr) {
+                    local.m_bcmEntryIndexA0 = BcmGetEntryIndex(
+                        cmd->m_bufferedResultEA0.m_bcmFile08, cmd->m_bufferedResultEA0.m_bcmEntry10);
+                }
+                int slot = ((cmd->m_bufferedResultEA0.m_flags00 >> 8) & 0xf) - 1;
+                if (slot == 0) {
+                    slot = -1;
+                }
+                local.m_skillSlotA4 = slot;
+            }
+            local.m_damageScaleA8 = mob->vf28();
+        }
+    }
+
+    XG::MonitorLock lock(m_attackLockE010);
+    if (m_attackCount0c < 256) {
+        m_attacks10[m_attackCount0c] = local;
+        QueueHavokCommand(m_havokWorld42098, attack.m_hitId74, this,
+                          &Hit::OnAttackCommandCallback, &m_attacks10[m_attackCount0c]);
+        ++m_attackCount0c;
+    }
+}
+
+// 0x140146350
+void Hit::QueueHitResult(int category, const HitResultEntry& entry) {
+    int& count = m_resultCount18068[category];
+    if (count >= 256) {
+        return;
+    }
+    if (entry.m_priority30 >= 0) {
+        for (int i = 0; i < count; ++i) {
+            HitResultEntry& cur = m_results18080[category][i];
+            if (cur.m_hitId50 == entry.m_hitId50 && cur.m_defender40 == entry.m_defender40) {
+                if (cur.m_priority30 < entry.m_priority30) {
+                    m_results18080[category][i] = entry;
+                }
+                return;
+            }
+        }
+    }
+    m_results18080[category][count] = entry;
+    ++count;
+}
+
+// 0x140146520
+void Hit::FlushImpulses() {
+    std::vector<HitQueuedImpulse>::iterator end = m_impulses42080.end();
+    for (std::vector<HitQueuedImpulse>::iterator it = m_impulses42080.begin(); it != end; ++it) {
+        void* target = it->m_target00;
+        ApplyImpulse_14032AE30(target, it->m_impulse10,
+                               reinterpret_cast<uint8_t*>(target) + 0x180, 0);
+    }
+    m_impulses42080.clear();
+}
+
+// 0x140146590
+void Hit::ProcessReceivedNetHits() {
+    NeHit* net = NeHit::GetInstancePtr();
+    std::vector<HitData> received;
+    net->GetReceived(received);
+    net->ClearReceived();
+    for (std::vector<HitData>::iterator it = received.begin(); it != received.end(); ++it) {
+        HitResultEntry entry;
+        std::memset(&entry, 0, sizeof(entry));
+        if (UnpackNetHitData(&(*it), &entry) != 0) {
+            QueueHitResult(GetHitLayerCategory(entry.m_defenderLayer34), entry);
+        }
+    }
+}
+
+// 0x1401471c0
+void Hit::DisconnectHavok() {
+    if (m_havokWorld42098 != nullptr) {
+        HavokLockWorld();
+        m_havokWorld42098->m_lockA50.Lock();
+        ClearHavokPhantoms();
+        if (m_havokWorld42098 != nullptr) {
+            m_havokWorld42098->m_lockA50.Unlock();
+            m_havokWorld42098 = nullptr;
+            HavokUnlockWorld();
+        }
+    }
+}
+
+// 0x140147230
+unsigned int Hit::AllocHitId() {
+    static XG::Monitor s_lock(0);
+    static unsigned int s_nextId = 0xfffffffeu;
+    XG::MonitorLock guard(s_lock);
+    unsigned int id = ++s_nextId;
+    if (id >= 0xffffffffu) {
+        id = 0x10000u;
+        s_nextId = 0x10000u;
+    }
+    return id;
+}
+
+// 0x1401472f0
+int Hit::GetHitLayerCategory(int layer) {
+    int result = 2;
+    switch (layer) {
+    case HIT_LAYER_ATTACK_PLAYER:
+    case HIT_LAYER_SHOT_PLAYER:
+    case HIT_LAYER_ATTACK_ENEMY:
+    case HIT_LAYER_SHOT_ENEMY:
+    case HIT_LAYER_AUX_34:
+    case HIT_LAYER_AUX_35:
+        result = 0;
+        break;
+    case HIT_LAYER_GUARD_PLAYER:
+    case HIT_LAYER_GUARD_SHOT_PLAYER:
+    case HIT_LAYER_GUARD_ENEMY:
+    case HIT_LAYER_GUARD_SHOT_ENEMY:
+        result = 1;
+        break;
+    case HIT_LAYER_SPECIAL_2A:
+    case HIT_LAYER_SPECIAL_2B:
+    case HIT_LAYER_SPECIAL_2C:
+    case HIT_LAYER_SPECIAL_2D:
+    case HIT_LAYER_SPECIAL_2E:
+    case HIT_LAYER_SPECIAL_2F:
+    case HIT_LAYER_SPECIAL_30:
+    case HIT_LAYER_SPECIAL_31:
+    case HIT_LAYER_SPECIAL_32:
+    case HIT_LAYER_SPECIAL_33:
+    case HIT_LAYER_SPECIAL_36:
+    case HIT_LAYER_SPECIAL_37:
+        result = 2;
+        break;
+    default:
+        break;
+    }
+    return result;
+}
+
+// 0x140147360
+int Hit::GetAttackLayer(const Mob* mob) {
+    return g_battleManager->IsPlayerTeam(mob->GetIndex()) ? HIT_LAYER_ATTACK_PLAYER : HIT_LAYER_ATTACK_ENEMY;
+}
+
+// 0x140147390
+int Hit::GetAuxLayer34_35(const Mob* mob) {
+    return g_battleManager->IsPlayerTeam(mob->GetIndex()) ? HIT_LAYER_AUX_34 : HIT_LAYER_AUX_35;
+}
+
+// 0x1401473b0
+int Hit::GetShotAttackLayer(const Mob* mob) {
+    return g_battleManager->IsPlayerTeam(mob->GetIndex()) ? HIT_LAYER_SHOT_PLAYER : HIT_LAYER_SHOT_ENEMY;
+}
+
+// 0x1401473e0
+int Hit::GetDefendLayer(const Mob* mob) {
+    return g_battleManager->IsPlayerTeam(mob->GetIndex()) ? HIT_LAYER_ATTACK_ENEMY : HIT_LAYER_ATTACK_PLAYER;
+}
+
+// 0x140147410
+int Hit::GetShotDefendLayer(const Mob* mob) {
+    return g_battleManager->IsPlayerTeam(mob->GetIndex()) ? HIT_LAYER_SHOT_ENEMY : HIT_LAYER_SHOT_PLAYER;
+}
+
+// 0x140147440
+int Hit::GetSpecialLayer2C_2D(const Mob* mob) {
+    return g_battleManager->IsPlayerTeam(mob->GetIndex()) ? HIT_LAYER_SPECIAL_2C : HIT_LAYER_SPECIAL_2D;
+}
+
+// 0x140147460
+int Hit::GetGuardAttackLayer(const Mob* mob) {
+    return g_battleManager->IsPlayerTeam(mob->GetIndex()) ? HIT_LAYER_GUARD_PLAYER : HIT_LAYER_GUARD_ENEMY;
+}
+
+// 0x140147490
+int Hit::GetSpecialLayer32_33(const Mob* mob) {
+    return g_battleManager->IsPlayerTeam(mob->GetIndex()) ? HIT_LAYER_SPECIAL_32 : HIT_LAYER_SPECIAL_33;
+}
+
+// 0x1401474b0
+int Hit::GetSpecialLayer30_31(const Mob* mob) {
+    return g_battleManager->IsPlayerTeam(mob->GetIndex()) ? HIT_LAYER_SPECIAL_30 : HIT_LAYER_SPECIAL_31;
+}
+
+// 0x1401474d0
+int Hit::GetSpecialLayer2A_2B(const Mob* mob) {
+    return g_battleManager->IsPlayerTeam(mob->GetIndex()) ? HIT_LAYER_SPECIAL_2A : HIT_LAYER_SPECIAL_2B;
+}
+
+// 0x1401474f0
+int Hit::GetGuardShotLayer(const Mob* mob) {
+    return g_battleManager->IsPlayerTeam(mob->GetIndex()) ? HIT_LAYER_GUARD_SHOT_PLAYER : HIT_LAYER_GUARD_SHOT_ENEMY;
+}
+
+// 0x140147520
+int Hit::GetSpecialLayer2E_2F(const Mob* mob) {
+    return g_battleManager->IsPlayerTeam(mob->GetIndex()) ? HIT_LAYER_SPECIAL_2E : HIT_LAYER_SPECIAL_2F;
+}
+
+// 0x140147540
+int Hit::GetGuardDefendLayer(const Mob* mob) {
+    return g_battleManager->IsPlayerTeam(mob->GetIndex()) ? HIT_LAYER_GUARD_ENEMY : HIT_LAYER_GUARD_PLAYER;
+}
+
+// 0x140147570
+int Hit::GetSpecialLayer36_37(const Mob* mob) {
+    return g_battleManager->IsPlayerTeam(mob->GetIndex()) ? HIT_LAYER_SPECIAL_36 : HIT_LAYER_SPECIAL_37;
+}
+
+// 0x140147590
+void Hit::Init(int mode, HitHavokWorld* world) {
+    DisconnectHavok();
+    m_mode08 = mode;
+    m_impulses42080.clear();
+    m_vec420a0.clear();
+    m_vec420b8.clear();
+    m_vec420d0.clear();
+    m_vec420e8.clear();
+    m_unk421b0 = nullptr;
+    m_hasPhantoms421b8 = 0;
+    g_hitResetFlag = 0;
+    m_attackMap42130.clear();
+    m_sensorMap42170.clear();
+    if (world != nullptr) {
+        m_havokWorld42098 = world;
+    }
+    ResetAll();
+}
+
+// 0x140147760
+void Hit::ResetAll() {
+    ResetFrame();
+    std::memset(m_resultCount18068, 0, sizeof(m_resultCount18068));
+    std::memset(m_results18080, 0, sizeof(m_results18080));
+    g_hitResetFlag = 0;
+}
+
+// 0x1401478a0
+void Hit::ResetFrame() {
+    for (int i = 0; i < 256; ++i) {
+        ResetAttackSlot(&m_attacks10[i]);
+    }
+    m_attackCount0c = 0;
+    for (int i = 0; i < m_sensorCountE038; ++i) {
+        ResetSensorSlot(&m_sensorsE040[i]);
+    }
+    m_sensorCountE038 = 0;
+    m_vec420a0.clear();
+    m_vec420b8.clear();
+    m_impulses42080.clear();
+    if (m_hasPhantoms421b8 != 0) {
+        ClearHavokPhantoms();
+    }
+    m_hasPhantoms421b8 = 0;
+}
+
+// 0x1401479e0
+void Hit::ForgetMob(Mob* mob) {
+    for (int cat = 0; cat < 3; ++cat) {
+        for (int i = 0; i < m_resultCount18068[cat]; ++i) {
+            if (m_results18080[cat][i].m_defender40 == mob ||
+                m_results18080[cat][i].m_attacker48 == mob) {
+                m_results18080[cat][i].m_defender40 = nullptr;
+                m_results18080[cat][i].m_attacker48 = nullptr;
+            }
+        }
+    }
+    for (int i = 0; i < m_attackCount0c; ++i) {
+        if (m_attacks10[i].m_ownerMobSlot7c == mob->GetIndex()) {
+            HitAttackVolume empty;
+            m_attacks10[i] = empty;
+        }
+    }
+    for (int i = 0; i < m_sensorCountE038; ++i) {
+        if (m_sensorsE040[i].m_mob78 == mob) {
+            ResetSensorSlot(&m_sensorsE040[i]);
+        }
+    }
+}
+
+// 0x140147c40
+void Hit::SendNetHit(const HitResultEntry* entry) {
+    if (entry->m_defender40 == nullptr || entry->m_defender40->FuncD0210() != 0) {
+        return;
+    }
+    if (entry->m_attacker48 == nullptr || entry->m_attacker48->FuncD02D0() != 0) {
+        return;
+    }
+    if (CheckBdmNot22(entry) == 0) {
+        return;
+    }
+    HitBattleManager* mgr = g_battleManager;
+    if (mgr == nullptr) {
+        return;
+    }
+    if (mgr->CheckNetPair(entry->m_defender40->GetIndex(), entry->m_attacker48->GetIndex()) == 0) {
+        return;
+    }
+
+    int targetSlot = entry->m_defender40->GetSlot27cc();
+    HitData data;
+    HitDataWire* wire = reinterpret_cast<HitDataWire*>(&data);
+
+    int defIdx = entry->m_defender40 ? entry->m_defender40->GetIndex() : -1;
+    int atkIdx = entry->m_attacker48 ? entry->m_attacker48->GetIndex() : -1;
+
+    PackFloat16(&wire->m_hitPosX08, &entry->m_hitPos00[0], 1);
+    PackFloat16(&wire->m_hitPosY0a, &entry->m_hitPos00[1], 1);
+    PackFloat16(&wire->m_hitPosZ0c, &entry->m_hitPos00[2], 1);
+    PackFloat16(&wire->m_hitDirX0e, &entry->m_hitDir10[0], 1);
+    PackFloat16(&wire->m_hitDirY10, &entry->m_hitDir10[1], 1);
+    PackFloat16(&wire->m_hitDirZ12, &entry->m_hitDir10[2], 1);
+    PackFloat16(&wire->m_atkPosX46, &entry->m_attackPos20[0], 1);
+    PackFloat16(&wire->m_atkPosY48, &entry->m_attackPos20[1], 1);
+    PackFloat16(&wire->m_atkPosZ4a, &entry->m_attackPos20[2], 1);
+
+    wire->m_priority14 = static_cast<int16_t>(entry->m_priority30);
+    wire->m_defLayer16 = static_cast<uint8_t>(entry->m_defenderLayer34);
+    wire->m_atkLayer17 = static_cast<uint8_t>(entry->m_attackerLayer38);
+    wire->m_bdmBank1a = static_cast<int16_t>(entry->m_bdmBank9c);
+    wire->m_bdmEntryId1c = static_cast<int16_t>(entry->m_bdmEntryIdA0);
+    wire->m_bcmEntryIdx1e = static_cast<int16_t>(entry->m_bcmEntryIndexA4);
+    wire->m_skillSlot20 = static_cast<int16_t>(entry->m_skillSlot80);
+    wire->m_defSlot18 = static_cast<uint8_t>(defIdx);
+    wire->m_atkSlot19 = static_cast<uint8_t>(atkIdx);
+
+    PackFloat16(&wire->m_damageScale22, &entry->m_damageScale84, 1);
+
+    wire->m_unk24 = entry->m_unk88;
+    wire->m_unk26 = entry->m_unk8a;
+    wire->m_unk28 = entry->m_unk8c;
+    wire->m_unk2a = entry->m_unk8e;
+    wire->m_hitFlags2c = entry->m_hitFlags90;
+    wire->m_shotOwner30 = static_cast<int16_t>(entry->m_shotOwnerA8);
+    wire->m_shotIndex32 = static_cast<int16_t>(entry->m_shotIndexAC);
+    wire->m_bsaEntryIdx34 = static_cast<int16_t>(entry->m_bsaEntryIndexB0);
+    wire->m_bsaHitboxIdx36 = static_cast<int16_t>(entry->m_bsaHitboxIndexB4);
+    wire->m_unk38 = static_cast<uint32_t>(entry->m_unkB8);
+    wire->m_unk3c = entry->m_unkBC;
+    wire->m_unk3e = entry->m_unkBE;
+    wire->m_unk44 = static_cast<uint8_t>(entry->m_unkC4);
+    wire->m_altSkillSlot40 = static_cast<int16_t>(entry->m_altSkillSlotD0);
+    wire->m_altBcmIdx42 = static_cast<int16_t>(entry->m_altBcmIndexD4);
+    wire->m_senderTeam45 = static_cast<uint8_t>(GetLocalTeamFlag_140092050(mgr->m_teamInfo7c));
+
+    NeHit::GetInstancePtr()->Request(targetSlot, data, 1);
+}
+
+// 0x140147f30
+void Hit::BuildShape(HitShape* out, const HitHavokShape* shape, const Eva::EmMatrix* xform) {
+    switch (shape->m_shapeKind12) {
+    case 2: {
+        out->m_type00 = 0;
+        _mm_storeu_ps(out->m_pos10, xform->r[3]);
+        out->m_size20[0] = shape->m_radius18;
+        break;
+    }
+    case 3: {
+        Eva::EmVector vA(shape->m_vertexA60[0], shape->m_vertexA60[1],
+                         shape->m_vertexA60[2], shape->m_vertexA60[3]);
+        Eva::EmVector vB(shape->m_vertexB70[0], shape->m_vertexB70[1],
+                         shape->m_vertexB70[2], shape->m_vertexB70[3]);
+
+        __m128 pA = _mm_add_ps(
+            _mm_add_ps(
+                _mm_add_ps(_mm_mul_ps(_mm_set1_ps(vA.x), xform->r[0]),
+                           _mm_mul_ps(_mm_set1_ps(vA.y), xform->r[1])),
+                _mm_mul_ps(_mm_set1_ps(vA.z), xform->r[2])),
+            xform->r[3]);
+
+        __m128 pB = _mm_add_ps(
+            _mm_add_ps(
+                _mm_add_ps(_mm_mul_ps(_mm_set1_ps(vB.x), xform->r[0]),
+                           _mm_mul_ps(_mm_set1_ps(vB.y), xform->r[1])),
+                _mm_mul_ps(_mm_set1_ps(vB.z), xform->r[2])),
+            xform->r[3]);
+
+        out->m_type00 = 1;
+        _mm_storeu_ps(out->m_pos10, pB);
+        out->m_size20[0] = shape->m_vertexA60[3];
+        _mm_storeu_ps(out->m_axisX30, _mm_sub_ps(pA, pB));
+        _mm_storeu_ps(out->m_axisY40, Eva::EmMathConst::vW.v);
+        break;
+    }
+    default:
+        break;
+    }
+}
+
+// 0x140148060
+void Hit::BuildShapeFromBodyId(HitShape* out, uint32_t bodyId) {
+    if (g_battleManager == nullptr || g_battleManager->m_unk4a68 == nullptr) {
+        return;
+    }
+    if (static_cast<int>(g_havokWorldsEnd - g_havokWorldsBegin) <= 0) {
+        return;
+    }
+    HitHavokWorldHolder* holder = g_havokWorldsBegin[0];
+    if (holder == nullptr || holder->m_world70 == nullptr) {
+        return;
+    }
+    const HitHavokBody& body = holder->m_world70->m_bodies20[bodyId & 0xffffffu];
+    Eva::EmMatrix m;
+    m.m[0][0] = body.m_col0[0]; m.m[0][1] = body.m_col0[1]; m.m[0][2] = body.m_col0[2]; m.m[0][3] = 0.0f;
+    m.m[1][0] = body.m_col1[0]; m.m[1][1] = body.m_col1[1]; m.m[1][2] = body.m_col1[2]; m.m[1][3] = 0.0f;
+    m.m[2][0] = body.m_col2[0]; m.m[2][1] = body.m_col2[1]; m.m[2][2] = body.m_col2[2]; m.m[2][3] = 0.0f;
+    m.m[3][0] = body.m_pos[0];  m.m[3][1] = body.m_pos[1];  m.m[3][2] = body.m_pos[2];  m.m[3][3] = 1.0f;
+    BuildShape(out, body.m_shape60, &m);
+}
+
+// 0x140148340
+int Hit::UnpackNetHitData(const HitData* src, HitResultEntry* dst) {
+    const HitDataWire* wire = reinterpret_cast<const HitDataWire*>(src);
+
+    dst->m_hitPos00[0] = UnpackFloat16(wire->m_hitPosX08);
+    dst->m_hitPos00[1] = UnpackFloat16(wire->m_hitPosY0a);
+    dst->m_hitPos00[2] = UnpackFloat16(wire->m_hitPosZ0c);
+    dst->m_hitDir10[0] = UnpackFloat16(wire->m_hitDirX0e);
+    dst->m_hitDir10[1] = UnpackFloat16(wire->m_hitDirY10);
+    dst->m_hitDir10[2] = UnpackFloat16(wire->m_hitDirZ12);
+    dst->m_attackPos20[0] = UnpackFloat16(wire->m_atkPosX46);
+    dst->m_attackPos20[1] = UnpackFloat16(wire->m_atkPosY48);
+    dst->m_attackPos20[2] = UnpackFloat16(wire->m_atkPosZ4a);
+
+    dst->m_priority30 = wire->m_priority14;
+    dst->m_defenderLayer34 = wire->m_defLayer16;
+    dst->m_attackerLayer38 = wire->m_atkLayer17;
+
+    Mob* defender = nullptr;
+    Mob* attacker = nullptr;
+    if (g_battleManager != nullptr) {
+        if (wire->m_defSlot18 < 14) {
+            defender = g_battleManager->m_mobs3a58[static_cast<signed char>(wire->m_defSlot18)];
+        }
+        if (wire->m_atkSlot19 < 14) {
+            attacker = g_battleManager->m_mobs3a58[static_cast<signed char>(wire->m_atkSlot19)];
+            if (attacker != nullptr) {
+                if (g_battleManager->IsPlayerTeam(wire->m_senderTeam45) == 0) {
+                    dst->m_defenderLayer34 = FlipHitLayer(dst->m_defenderLayer34);
+                    dst->m_attackerLayer38 = FlipHitLayer(dst->m_attackerLayer38);
+                }
+            }
+        }
+    }
+
+    dst->m_defender40 = defender;
+    dst->m_attacker48 = attacker;
+    dst->m_hitId50 = static_cast<int>(AllocHitId());
+    dst->m_defenderUserPtr58 = nullptr;
+
+    if (attacker != nullptr && wire->m_bdmBank1a == BDM_BANK_SHOT && g_shotManager != nullptr) {
+        HitShotActor* shot = g_shotManager->GetShot(wire->m_shotOwner30, wire->m_shotIndex32);
+        if (shot != nullptr && shot->m_bsaRes48 != nullptr) {
+            const BsaFile* bsa = static_cast<const BsaFile*>(shot->m_bsaRes48->GetFileData());
+            if (bsa != nullptr && bsa->m_entryTableOffset14 != 0 &&
+                static_cast<unsigned int>(wire->m_bsaEntryIdx34) < bsa->m_entryCount12) {
+                const uint32_t* entryOffs = reinterpret_cast<const uint32_t*>(
+                    reinterpret_cast<const uint8_t*>(bsa) + bsa->m_entryTableOffset14);
+                uint32_t entryOff = entryOffs[wire->m_bsaEntryIdx34];
+                if (entryOff != 0) {
+                    const BsaEntry* entry = reinterpret_cast<const BsaEntry*>(
+                        reinterpret_cast<const uint8_t*>(bsa) + entryOff);
+                    if (entry != nullptr && entry->m_sectionOffset24 != 0) {
+                        const BsaSection* sec = reinterpret_cast<const BsaSection*>(
+                            reinterpret_cast<const uint8_t*>(entry) + entry->m_sectionOffset24);
+                        if (sec != nullptr) {
+                            for (unsigned int i = 0; i < entry->m_sectionCount22; ++i, ++sec) {
+                                if (sec->m_type00 == 3) {
+                                    if (static_cast<unsigned int>(wire->m_bsaHitboxIdx36) < sec->m_itemCount06 &&
+                                        sec->m_itemOffset0c != 0) {
+                                        const BsaHitboxItem* items = reinterpret_cast<const BsaHitboxItem*>(
+                                            reinterpret_cast<const uint8_t*>(sec) + sec->m_itemOffset0c);
+                                        if (items != nullptr) {
+                                            const BsaHitboxItem* item = &items[wire->m_bsaHitboxIdx36];
+                                            if (item != nullptr) {
+                                                dst->m_attackerUserPtr60 = const_cast<BsaHitboxItem*>(item);
+                                            }
+                                        }
+                                    }
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    const BdmFile* bdm = ResolveBdmFile(attacker, wire->m_bdmBank1a, wire->m_skillSlot20,
+                                        wire->m_shotOwner30, wire->m_shotIndex32);
+    dst->m_bdmFile68 = bdm;
+    if (bdm != nullptr) {
+        dst->m_bdmEntry70 = bdm->FindEntry(wire->m_bdmEntryId1c);
+    }
+
+    dst->m_skillSlot80 = wire->m_skillSlot20;
+    if (attacker != nullptr) {
+        dst->m_bcmEntry78 = LookupBcmEntry(attacker, wire->m_skillSlot20, wire->m_bcmEntryIdx1e);
+    }
+
+    dst->m_damageScale84 = UnpackFloat16(wire->m_damageScale22);
+    dst->m_unk88 = wire->m_unk24;
+    dst->m_unk8a = wire->m_unk26;
+    dst->m_unk8c = wire->m_unk28;
+    dst->m_unk8e = wire->m_unk2a;
+    dst->m_hitFlags90 = wire->m_hitFlags2c;
+    dst->m_bdmBank9c = wire->m_bdmBank1a;
+    dst->m_bdmEntryIdA0 = wire->m_bdmEntryId1c;
+    dst->m_bcmEntryIndexA4 = wire->m_bcmEntryIdx1e;
+    dst->m_shotOwnerA8 = wire->m_shotOwner30;
+    dst->m_shotIndexAC = wire->m_shotIndex32;
+    dst->m_bsaEntryIndexB0 = wire->m_bsaEntryIdx34;
+    dst->m_bsaHitboxIndexB4 = wire->m_bsaHitboxIdx36;
+    dst->m_unkB8 = static_cast<int>(wire->m_unk38);
+    dst->m_unkBC = wire->m_unk3c;
+    dst->m_unkBE = wire->m_unk3e;
+    dst->m_unkC4 = wire->m_unk44;
+    dst->m_altSkillSlotD0 = wire->m_altSkillSlot40;
+    dst->m_altBcmIndexD4 = wire->m_altBcmIdx42;
+    if (attacker != nullptr) {
+        dst->m_altBcmEntryC8 = LookupBcmEntry(attacker, wire->m_altSkillSlot40, wire->m_altBcmIdx42);
+    }
+    return 1;
+}
+
+// 0x140148ec0
+const BcmEntry* Hit::LookupBcmEntry(Mob* attacker, int skillSlot, int entryIdx) {
+    if (attacker == nullptr || entryIdx <= -1) {
+        return nullptr;
+    }
+    Command* cmd = GetMobCommand(attacker);
+    if (cmd == nullptr) {
+        return nullptr;
+    }
+    BcmFile* bcm = (skillSlot == -1 || skillSlot == 9)
+                       ? cmd->m_baseBcmD50
+                       : cmd->m_skillBcmD58[skillSlot];
+    if (bcm == nullptr) {
+        return nullptr;
+    }
+    BcmEntry* base = bcm->GetRootEntry();
+    return &base[entryIdx];
+}
+
+// 0x140148f30
+const BdmFile* Hit::ResolveBdmFile(Mob* attacker, int bdmBank, int skillSlot,
+                                   int shotOwner, int shotIdx) {
+    if (attacker == nullptr) {
+        return nullptr;
+    }
+    const BdmFile* result = nullptr;
+    switch (bdmBank) {
+    case BDM_BANK_CMN:
+        result = GetMobCmnBdm(attacker);
+        break;
+    case BDM_BANK_CHARA:
+        result = GetMobCharaBdm(attacker);
+        break;
+    case BDM_BANK_SKILL:
+        if (static_cast<unsigned int>(skillSlot) <= 8u) {
+            result = GetMobSkillBdm(attacker, skillSlot);
+        }
+        break;
+    case BDM_BANK_SHOT:
+        if (g_shotManager != nullptr) {
+            HitShotActor* shot = g_shotManager->GetShot(shotOwner, shotIdx);
+            if (shot != nullptr && shot->m_bdmRes50 != nullptr) {
+                result = static_cast<const BdmFile*>(shot->m_bdmRes50->GetFileData());
+            }
+        }
+        break;
+    default:
+        break;
+    }
+    return result;
+}
+
+// 0x140148fe0
+int Hit::FlipHitLayer(int layer) {
+    int result = layer;
+    switch (layer) {
+    case HIT_LAYER_ATTACK_PLAYER:     result = HIT_LAYER_ATTACK_ENEMY; break;
+    case HIT_LAYER_SHOT_PLAYER:       result = HIT_LAYER_SHOT_ENEMY; break;
+    case HIT_LAYER_ATTACK_ENEMY:      result = HIT_LAYER_ATTACK_PLAYER; break;
+    case HIT_LAYER_SHOT_ENEMY:        result = HIT_LAYER_SHOT_PLAYER; break;
+    case HIT_LAYER_GUARD_PLAYER:      result = HIT_LAYER_GUARD_ENEMY; break;
+    case HIT_LAYER_GUARD_SHOT_PLAYER: result = HIT_LAYER_GUARD_SHOT_ENEMY; break;
+    case HIT_LAYER_GUARD_ENEMY:       result = HIT_LAYER_GUARD_PLAYER; break;
+    case HIT_LAYER_GUARD_SHOT_ENEMY:  result = HIT_LAYER_GUARD_SHOT_PLAYER; break;
+    case HIT_LAYER_SPECIAL_2A:        result = HIT_LAYER_SPECIAL_2B; break;
+    case HIT_LAYER_SPECIAL_2B:        result = HIT_LAYER_SPECIAL_2A; break;
+    case HIT_LAYER_SPECIAL_2C:        result = HIT_LAYER_SPECIAL_2D; break;
+    case HIT_LAYER_SPECIAL_2D:        result = HIT_LAYER_SPECIAL_2C; break;
+    case HIT_LAYER_SPECIAL_2E:        result = HIT_LAYER_SPECIAL_2F; break;
+    case HIT_LAYER_SPECIAL_2F:        result = HIT_LAYER_SPECIAL_2E; break;
+    case HIT_LAYER_SPECIAL_30:        result = HIT_LAYER_SPECIAL_31; break;
+    case HIT_LAYER_SPECIAL_31:        result = HIT_LAYER_SPECIAL_30; break;
+    case HIT_LAYER_SPECIAL_32:        result = HIT_LAYER_SPECIAL_33; break;
+    case HIT_LAYER_SPECIAL_33:        result = HIT_LAYER_SPECIAL_32; break;
+    case HIT_LAYER_AUX_34:            result = HIT_LAYER_AUX_35; break;
+    case HIT_LAYER_AUX_35:            result = HIT_LAYER_AUX_34; break;
+    case HIT_LAYER_SPECIAL_36:        result = HIT_LAYER_SPECIAL_37; break;
+    case HIT_LAYER_SPECIAL_37:        result = HIT_LAYER_SPECIAL_36; break;
+    default: break;
+    }
+    return result;
+}
+
+// 0x140149120
+int Hit::CheckBdmNot22(const HitResultEntry* entry) {
+    const BdmEntry* bdm = entry->m_bdmEntry70;
+    int found22 = 0;
+    if (bdm != nullptr) {
+        for (int i = 0; i < 10; ++i) {
+            const BdmSubEntry* sub = &bdm->m_subEntries[i];
+            if (sub != nullptr) {
+                if (sub->m_damageType00 != 0x16) {
+                    return 1;
+                }
+                found22 = 1;
+            }
+        }
+        if (found22 != 0) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+// 0x140149350
+void Hit::OnHavokEvent(const HitHavokEventInput& input, const HitHavokEvent& ev) {
+    unsigned int idx = static_cast<unsigned int>(input.m_bodyIndex20);
+    uint32_t bodyA = ev.m_bodyIds08[idx];
+    uint32_t bodyB = ev.m_bodyIds08[1u - idx];
+    switch (ev.m_status11) {
+    case 0:
+        DispatchHavokOverlap(&bodyA, &bodyB);
+        break;
+    default:
+        break;
+    }
+}
+
+// 0x14014a630
+void Hit::ClearHavokPhantoms() {
+    if (m_havokWorld42098 == nullptr) {
+        return;
+    }
+    Hit* self = this;
+    ClearPhantomMapHelper(&self, &m_attackMap42130);
+    ClearPhantomMapHelper(&self, &m_sensorMap42170);
+    self = this;
+    ClearPhantomVecHelper(&self, &m_vec420d0);
+    ClearPhantomVecHelper(&self, &m_vec420e8);
+    m_unk421b0 = nullptr;
+    m_hasPhantoms421b8 = 0;
+    m_vec420a0.clear();
+    m_vec420b8.clear();
+}
+
+}  // namespace Battle
+}  // namespace Game
+}  // namespace XG
