@@ -2013,6 +2013,18 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/Shot/Runtime"
+complete = false
+functions = [
+  "0x14025f4c0", "0x14025f5a0", "0x14025f9b0", "0x14025fac0",
+  "0x14025fb50", "0x14025fbe0", "0x14025fce0", "0x14025fda0",
+  "0x14025fe10", "0x14025fe90", "0x14025ff40", "0x14025ffe0",
+  "0x140260060", "0x140260100", "0x140260320", "0x1402603b0",
+  "0x140260440", "0x1402604b0", "0x140260540", "0x1402606e0",
+  "0x1402607a0",
+]
+
+[[unit]]
 name = "Game/Battle/StageFile"
 inline_level = 2
 complete = true

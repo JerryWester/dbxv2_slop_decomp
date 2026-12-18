@@ -8,6 +8,7 @@
 #include "Eva/EmMath.h"
 #include "Game/Battle/CharacterFileHandle.h"
 #include "Game/Battle/Shot/IActor.h"
+#include "Game/Battle/Shot/Runtime.h"
 #include "Game/Vfx/LightContainer.h"
 #include "XG/Monitor.h"
 #include "XG/Singleton.h"
@@ -189,35 +190,6 @@ struct ShotHitReactionPacket {
     int m_id34;                   // 0x34
     int m_key38;                  // 0x38
 };
-
-// Minimal view of Shot::Runtime (0x90 bytes, full implementation in Shot/Runtime TU).
-class Runtime {
-public:
-    explicit Runtime(Resource* resource);                                              // 0x14025f5a0
-    ~Runtime();                                                                        // 0x14025f9b0
-
-    void Update(void* arg0, int arg1);                                                 // 0x14025fb50
-    void PostUpdate();                                                                 // 0x14025fbe0
-    void SpawnShot(int bsaIndex, const Eva::EmVector* pos, const Eva::EmVector* rot,
-                   Mob* owner, Mob* target, const Eva::EmMatrix* mat,
-                   std::uint16_t flags, int param);                                    // 0x14025fce0
-    void SpawnNetShot(const ShotNetSpawnPacket* pkt, Mob* owner, Mob* target, int param); // 0x14025fda0
-    void CancelByOwner(Mob* owner);                                                    // 0x14025fe10
-    IActor* FindActor(Mob* owner, int index);                                          // 0x14025fe90
-    IActor* FindActorByKey(Mob* owner, int key);                                       // 0x14025ff40
-    unsigned int CountByOwner(Mob* owner);                                             // 0x14025ffe0
-    void SetTimeScale(Mob* owner, float scale, float duration);                        // 0x140260060
-    void SetSpeedScale(Mob* owner, float scale, float duration);                       // 0x140260100
-    void SetFlag(Mob* owner, int flag);                                                // 0x140260320
-    void SetAlpha(Mob* owner, float alpha);                                            // 0x1402603b0
-    void Init(void* havokWorld);                                                       // 0x140260440
-    void SetHavokWorld(void* havokWorld);                                              // 0x1402604b0
-
-    std::uint8_t m_unk00[0x18];   // 0x00
-    Resource* m_resource18;       // 0x18
-    std::uint8_t m_unk20[0x70];   // 0x20..0x90
-};
-static_assert(sizeof(Runtime) == 0x90, "Shot::Runtime size");
 
 // -----------------------------------------------------------------------------
 // Shot::Manager (0x48 bytes, singleton at 0x14157f960, vtable 0x140f98d70)

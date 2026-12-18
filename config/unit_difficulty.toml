@@ -7620,6 +7620,23 @@ discoveries = ["Shot::Resource::m_vfxObjects58 stores 0xb0-byte ShotObjectResour
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/Shot/Runtime"
+band = 3
+reason = "Claim #1279 (core combat vertical slice Pillar #5b: BSA Shot::Runtime pool & job runner): 18/21 exact (3,022/4,725 bytes = 63.96%), 21/21 implemented with MSVC v141 (/Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Complete 21-function TU (0x14025f4c0..0x1402607df) between Shot::Resource (..0x14025f4ba) and Shot::ShotVfxOwner (0x140260830..): RegisterJobImpl<Runtime>, Runtime ctor/dtor, Actor::`vector deleting destructor' (0x14025fac0), Update, PostUpdate (ResetAll), SpawnShot, SpawnNetShot, CancelByOwner, FindActor, FindActorByKey, CountByOwner (merged 2 unwind/epilogue frags 0x140260009 and 0x14026003a -> 0x72B), SetTimeScale, SetSpeedScale, SetFlag, SetAlpha, Init, SetHavokWorld, AllocateActor, CollectFinishedActors, and RunActorJob."
+scope_functions = ["0x14025f4c0", "0x14025f5a0", "0x14025f9b0", "0x14025fac0", "0x14025fb50", "0x14025fbe0", "0x14025fce0", "0x14025fda0", "0x14025fe10", "0x14025fe90", "0x14025ff40", "0x14025ffe0", "0x140260060", "0x140260100", "0x140260320", "0x1402603b0", "0x140260440", "0x1402604b0", "0x140260540", "0x1402606e0", "0x1402607a0"]
+class_recovery = "reviewed"
+recovery_notes = "18/21 exact (3,022 of 4,725 bytes = 63.96%; 0 flagged in reloc_targets.py; 31 verified + 23 manually audited unresolved relocations mapping 1:1 to Actor::~Actor, Functor<Runtime> vtable, MainSystem singleton, std::list helpers, and all 7 Shot::Actor methods). Full layouts recovered: Shot::Runtime (0x90B inheriting XG::Job::Helper 0x18B: m_resource18, m_actorArray20, std::vector<Actor*> m_freePool28, uint16 m_activeCount40, std::list<Actor*> m_activeActors48, int m_nextNetKey58, int m_lastLocalPlayerIdx5c, XG::Monitor m_lock60, int m_unk88), ShotSpawnParams (0x50B, 16-byte aligned), Shot::Actor prefix (0x420B with Mob* m_owner3c8 and exact 41-slot IActor vtable with vf00 tick at +0x00 and virtual ~IActor at slot 40 +0x140). Remaining 3/21 functions are all cleanly implemented: Runtime::Runtime (97.1%, exact 1,026B, minor register coloring), Runtime::~Runtime (96.0%, 268B vs 257B, needs inline Job::Helper::~Helper() in shared Job/Helper.h), and AllocateActor (82.6%, 409B vs 405B, MSVC 19.16 commutes s_shotNetKeyStride * GetLocalPlayerIndex)."
+behavior = "Owns a preallocated pool of Shot::Actor objects (40..560 actors sized from Resource::m_vfxObjects58 count doubled until pool/2 >= count, multiplied by max(refCount, loadFlag)) for one Shot::Resource bank. Schedules one paused per-actor update job on JobManager section 0x0e (RunActorJob -> Actor::vf00 unless battle is paused/ending) and one cleanup sweep job on section 0x10 (CollectFinishedActors -> reclaims actors where vf14() == 0 back into the m_freePool28 stack). Allocates deterministic per-player network keys in 0x10000 blocks (s_shotNetKeyStride at 0x14148a13c) while blocking autonomous spawns for remote AI-controlled Mobs, and implements SetSpeedScale by selecting all owner actors tied for the maximum Actor::GetSpeedMetric(scale) score."
+deferred_reason = "Remaining 3/21 functions have only minor register-coloring / imul operand commutation diffs (Runtime ctor 97.1% exact 1,026B, AllocateActor 82.6%) and an out-of-line Job::Helper::~Helper() declaration in shared Job/Helper.h (Runtime dtor 96.0%)."
+elapsed_hours = 0.2
+iterations = 3
+discoveries = ["Shot::IActor vtable has vf00() (per-frame job tick) at slot 0 (+0x00) and virtual ~IActor() (vector deleting dtor 0x14025fac0) at slot 40 (+0x140); updated IActor.h with zero regressions on Shot::Manager and NeBattleShotAttrAttack.", "Shot::Actor is 0x420 bytes (16-byte aligned), allocated via XG_NEW Actor[poolSize] with Mob* m_owner3c8 at +0x3c8.", "Shot::Runtime inherits XG::Job::Helper (0x18B) and registers per-actor jobs on JobManager section 0x0e and CollectFinishedActors on section 0x10.", "Pool size formula in Runtime::Runtime uses basePool doubled from 40 while (basePool/2) < vfxCount, scaled by max(refCount, loadFlag), clamped to [40, 560] (falling back to 40 if scaled < 40).", "Network shot keys use mutable global stride 0x10000 at 0x14148a13c per local player index, rebasing m_nextNetKey58 if the local player index changes."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/StageFile"
 band = 2
 reason = "#1250/C240/C242 reclaims #1247 after MapFile prerequisite #1249 landed fe88c45d. Exploration/prospective rank261/band2/effort9.11/low/generated-only covered G84; frozen owned slot1 factory122 expands scope to206B. Explicit resolved-prerequisite priority over unrelated ready NeHit/CmnSetting; Quest ranks1/2 excluded."
