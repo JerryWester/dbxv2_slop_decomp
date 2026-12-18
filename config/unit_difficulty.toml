@@ -5849,6 +5849,23 @@ discoveries = ["0x1401018f0 was mislabeled as MobActionVibration_ctor_or_dtor_1 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/MobShareStateGuard"
+band = 2
+reason = "Claim #1281 (core combat vertical slice Pillar #4b: MobShareStateGuard): 2/3 exact (232/986 bytes; OnEnter 100% 0xd1B, ResetDeflectState 100% 0x17B, OnUpdate 98.16% exact size 0x2f2B), 3/3 implemented with MSVC v141 (/Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Complete 3-function TU (0x14012c6a0..0x14012ca9f) between MobShareStateFw (..0x14012c69f) and MobShareStateGuardBreak (0x14012caa0..): OnEnter (0x14012c6a0, 0xd1B), OnUpdate (0x14012c780, 0x55B + 4 chained fragments = 0x2f2B), and ResetDeflectState (vf16, 0x14012ca80, 0x17B leaf)."
+scope_functions = ["0x14012c6a0", "0x14012c780", "0x14012ca80"]
+class_recovery = "reviewed"
+recovery_notes = "2/3 exact (232/986 bytes; 0 flagged in reloc_targets.py; 4 verified + 4 manually audited unresolved relocations mapping 1:1 to MobPlayAction 0x1400c3be0, g_guardEvent14157f0b8, and NotifyGuardStart 0x140178880). Complete 0x38-byte layout (MobStateShareBase 0x28B + m_deflectPhase28, m_deflectAltToggle2c, m_lastDeflectSeq30, m_deflectBaseBacId34) and 17-slot vtable (0x140f6ecc8) recovered. Also updated IMobState::OnUpdate return type from void to int (next MobStateId) in MobStateShareBase.h with zero regressions on MobStateShareBase (22/30 exact). OnUpdate (98.16%, exact 0x2f2B) differs only by cmp [rbx+0x2c], eax vs edi on the two deflect-toggle sites."
+behavior = "Implements the fighter Guard state (MOB_STATE_GUARD = 0x09): plays guard-start BAC (0x36/0x39 or 0x2c2/0x2c3) and notifies guard telemetry (0x140178880) unless transitioning from GUARD/GUARD_DASH/GUARD_RUN/DAMAGE_GUARD/JUST_GUARD (mask 0x8000000000201a00), in which case it enters guard-loop directly; in OnUpdate evaluates BCM cancel transitions, air fall (MOB_STATE_FALL = 6), guard-dash (0x0b) / guard-run (0x0c) transitions, ki-blast guard-deflect alternating BAC 0x102/0x103 animations driven by Mob+0x1878/0x187c, and local guard start -> loop -> end -> movement/idle progression."
+deferred_reason = "OnUpdate (98.16%, exact 0x2f2B) has only a 2-instruction register-choice diff (cmp [rbx+0x2c], eax vs edi) around the deflect toggle."
+elapsed_hours = 0.1
+iterations = 4
+discoveries = ["IMobState::OnUpdate (vf03) returns int (next MobStateId or 0 to stay in current state).", "OnEnter uses bitmask 0x8000000000201a00 on Mob::m_prevStateId15c4 (bits 9=GUARD, 11=GUARD_DASH, 12=GUARD_RUN, 21=DAMAGE_GUARD, 63=JUST_GUARD) to skip the guard-start animation and jump straight to guard-loop.", "Ki-blast deflection during Guard is driven by Mob+0x1878 (active) and Mob+0x187c (sequence), playing alternating BAC IDs 0x102 and 0x103 while facing the incoming projectile direction (0x14011f340/0x1400d25b0)."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/MobStateShareBase"
 band = 3
 reason = "Issue #1277: Core combat vertical-slice Pillar #4 shared fighter state-machine base class (unblocking all 75+ MobShareState* derived classes). 22/30 exact (2,453/5,824 bytes = 42.12% exact, 30/30 implemented, 0 flagged in reloc_targets.py, 10 verified + 39 manually audited unresolved relocations)."

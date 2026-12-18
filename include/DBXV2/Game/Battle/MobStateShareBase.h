@@ -111,7 +111,7 @@ public:
     virtual ~IMobState();                 // [0] 0x1400bcfc0
     virtual void OnEnter();               // [1]
     virtual void OnExit();                // [2] 0x1400bd2c0
-    virtual void OnUpdate(float dt) = 0;  // [3] _purecall
+    virtual int OnUpdate(float dt) = 0;   // [3] _purecall (returns next MobStateId or 0)
     virtual void OnPostUpdate(float dt);  // [4] 0x14001f580
     virtual float GetElapsedTime();       // [5] 0x1400bd2f0
     virtual float vf06();                 // [6] 0x1400ba9f0
