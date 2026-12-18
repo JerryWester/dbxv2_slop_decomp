@@ -174,15 +174,6 @@ public:
 };
 static_assert(sizeof(Resource) == 0x88, "Shot::Resource size");
 
-// Network spawn descriptor passed to Shot::Manager::SpawnNetShot (0x14025d420).
-struct ShotNetSpawnPacket {
-    std::uint8_t m_unk00[0x08];   // 0x00
-    int m_id08;                   // 0x08
-    std::uint8_t m_unk0c[0x20];   // 0x0c
-    signed char m_category2c;     // 0x2c
-    std::uint8_t m_maxPerOwner2d; // 0x2d (0 => default 36 / 0x24)
-};
-
 // Hit-reaction packet passed to Shot::Manager::ApplyHitReaction (0x14025d6e0).
 struct ShotHitReactionPacket {
     std::uint8_t m_unk00[0x30];   // 0x00
