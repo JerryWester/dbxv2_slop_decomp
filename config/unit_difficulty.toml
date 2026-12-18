@@ -7384,6 +7384,39 @@ discoveries = ["0x1402416b0 (0x1b kind=leaf) contained two functions separated b
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/ShenronActionHolder"
+band = 1
+reason = "Claim #1266: untouched DBXV2 Battle ShenronAction RAII holder TU adjacent to ShenronActionCreator (#1259). 2/2 exact (124/124 bytes) with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Two-function TU (0x1402417b0..0x14024182b) immediately between ShenronActionCreator (..0x1402417a3) and ShenronAnimActionCreator (0x140241830..): constructor 0x1402417b0 (0x50B) and destructor 0x140241800 (0x2cB). Must be a separate TU from ShenronActionCreator so the call to ShenronActionFactory::ShenronActionFactory (0x1402416b0) is not elided."
+scope_functions = ["0x1402417b0", "0x140241800"]
+class_recovery = "reviewed"
+recovery_notes = "2/2 exact (124 of 124 bytes, 0 flagged in reloc_targets.py). Full 0x08-byte non-polymorphic RAII layout (ShenronAction* m_action00) and lifecycle recovered; class name is a GUESS (no RTTI)."
+behavior = "Owns a single ShenronAction* allocated in the constructor via stack ShenronActionFactory::Create(type, param) and deletes it via virtual destructor slot 43 (+0x158) in the destructor."
+elapsed_hours = 0.05
+iterations = 1
+discoveries = ["External call to ShenronActionFactory::ShenronActionFactory (0x1402416b0) and ShenronActionFactory::Create (0x140241740) verifies separate TU boundary from ShenronActionCreator."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/ShenronErode"
+band = 2
+reason = "Claim #1267: untouched DBXV2 Battle ShenronErode, ShenronErodeObject, and ShenronErodeVfxOwner base classes. 10/11 exact (464/549 bytes), 11/11 implemented with MSVC v141 (/Ob2)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Covers the contiguous 11-function ShenronErode base-class block (0x140250f50..0x1402511e5) between ShenronErodeBreakObject (..0x140250f47) and Shot::Actor (0x1402511f0): ShenronErode (vtable 0x140f98318, 8 slots, 0x18B: ctor 0x140250f50, dtor 0x140251040, deleting dtor 0x140251080, GetType 0x1402510e0, GetSubject 0x1402510f0), ShenronErodeSubject (vtable 0x140f97c88, base ShenronSubject<ShenronErodeCommand> vtable 0x140f97c78, 0x48B: ctor 0x140250fb0), ShenronErodeObject (vtable 0x140f98388, 3 slots, 0x30B: ctor 0x140251100, dtor 0x140251130, deleting dtor 0x140251140), and ShenronErodeVfxOwner (vtable 0x140f983d0, base IVfxOwner, 0x10B: ctor 0x140251180, deleting dtor 0x1402511a0; other IVfxOwner overrides fold to 0x1401a69c0..0x1401a7140)."
+scope_functions = ["0x140250f50", "0x140250fb0", "0x140251040", "0x140251080", "0x1402510e0", "0x1402510f0", "0x140251100", "0x140251130", "0x140251140", "0x140251180", "0x1402511a0"]
+class_recovery = "reviewed"
+recovery_notes = "10/11 exact (464 of 549 bytes; 0 flagged in reloc_targets.py; all 17 relocations across the 10 matched functions manually verified including vtables dat_140f97c78/dat_140f97c88/dat_140f98318/dat_140f98388/dat_140f983d0 and std::unordered_set helpers sub_140047200/sub_14004b9c0). Full layouts and vtable contracts recovered for ShenronErode (0x18B), ShenronSubject<ShenronErodeCommand>/ShenronErodeSubject (0x48B), ShenronErodeObject (0x30B), and ShenronErodeVfxOwner (0x10B). Only ShenronErode::ShenronErode (0x140250f50) differs because MSVC v141 19.16.27054 /Ob2 inlines ShenronErodeSubject::ShenronErodeSubject (0x8cB) into it (0xcdB vs 0x55B); when not inlined, 0x140250f50 matches 100.00% (0x55 vs 0x55B)."
+behavior = "Defines the Shenron erosion base classes: ShenronErode stores erosion type/param and owns a heap-allocated ShenronErodeSubject (std::unordered_set observer registry); ShenronErodeObject initializes two EmVector fields (+0x10, +0x20) to EmMathConst::vW and provides virtual GetSkeleton/GetMatrix defaults; ShenronErodeVfxOwner binds an IVfxOwner to a ShenronErodeObject*."
+deferred_reason = "MSVC v141 19.16.27054 /Ob2 (required for exact inlining of ~ShenronErode into 0x140251080 and ~ShenronErodeObject into 0x140251140) also inlines ShenronErodeSubject::ShenronErodeSubject into ShenronErode::ShenronErode (0x55 vs 0xcdB) due to smaller 19.16 std::unordered_set constructor IR; retail kept the call to 0x140250fb0 out of line (verified 0x55 vs 0x55B = 100% exact when out-of-line)."
+elapsed_hours = 0.15
+iterations = 3
+discoveries = ["inline_level = 2 (/Ob2) matches both deleting destructors 0x140251080 (0x5dB) and 0x140251140 (0x31B) 100% exact while preserving out-of-line 0x140251040 (0x34B) and 0x140251130 (0xbB).", "ShenronSubject<ShenronErodeCommand> layout (0x48B) is vptr + std::unordered_set<void*> (0x40B); ShenronErodeSubject::ShenronErodeSubject (0x140250fb0, 0x8cB) matches 100% exact with sub_140047200 (_Buynode0) and sub_14004b9c0 (_Init).", "ShenronErodeObject::GetMatrix (vtable slot 2, 0x1401a6970, 0x29B) returns EmMathConst::mIdentity by value and folds with shared_vfunc_1401A6970; ShenronErodeVfxOwner overrides fold with 0x1401a69c0..0x1401a7140."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/StageFile"
 band = 2
 reason = "#1250/C240/C242 reclaims #1247 after MapFile prerequisite #1249 landed fe88c45d. Exploration/prospective rank261/band2/effort9.11/low/generated-only covered G84; frozen owned slot1 factory122 expands scope to206B. Explicit resolved-prerequisite priority over unrelated ready NeHit/CmnSetting; Quest ranks1/2 excluded."
