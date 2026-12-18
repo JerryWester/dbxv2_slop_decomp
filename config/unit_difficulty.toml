@@ -5849,6 +5849,34 @@ discoveries = ["0x1401018f0 was mislabeled as MobActionVibration_ctor_or_dtor_1 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/MobStateShareBase"
+band = 3
+reason = "Issue #1277: Core combat vertical-slice Pillar #4 shared fighter state-machine base class (unblocking all 75+ MobShareState* derived classes). 22/30 exact (2,453/5,824 bytes = 42.12% exact, 30/30 implemented, 0 flagged in reloc_targets.py, 10 verified + 39 manually audited unresolved relocations)."
+scope_reviewed = true
+layout_known = true
+scope_functions = [
+  "0x1401184f0", "0x140118640", "0x140118700", "0x140118760", "0x1401187f0",
+  "0x140118940", "0x1401189f0", "0x140118ab0", "0x140118b70", "0x140118b90",
+  "0x140118c20", "0x14011af20", "0x14011af30", "0x14011af50", "0x14011afa0",
+  "0x14011aff0", "0x14011b080", "0x14011b0b0", "0x14011b0e0", "0x14011b110",
+  "0x14011b140", "0x14011b170", "0x14011b510", "0x14011b7b0", "0x14011b7f0",
+  "0x14011b840", "0x14011b9f0", "0x14011bba0", "0x14011be70", "0x14011c070",
+]
+scope_notes = "#1277: Scoped all 30 core XG::Game::Battle::MobStateShareBase methods in 0x1401184f0..0x14011c0c6 (excluding the 8KB master state factory 0x140118f20 instantiating all 81 derived state classes, the Havok raycast helper 0x140118c40, and the 3 derived deleting dtors 0x140118520..0x1401185e0). Verified 0x140118470 (previously mislabeled MobStateShareBase_ctor_or_dtor_1) belongs to the preceding TU; true MobStateShareBase ctor is 0x1401184f0. Split merged leaf 0x14011af20 (0x2d) into GetMobAction (0x14011af20, 0xb) + virtual IsAirborne (0x14011af30, 0x1d), and added the 5 missing virtual BAC getter leaves (0x14011b080..0x14011b140, 0x23B each) from vtable 0x140f6e638."
+class_recovery = "partial"
+recovery_notes = "Full IMobState (0x20B) + MobStateShareBase (0x28B, vtable 0x140f6e638, 16 virtual slots [0..15] with pure virtual OnUpdate at slot 3) layout, all 81 fighter state IDs (MobStateId 0x00..0x55 from master factory 0x140118f20), all ground/air BAC ID resolvers, and the master BCM cancel/movement transition evaluators recovered and documented in MobStateShareBase.h. Master factory 0x140118f20 and wall-ahead Havok raycast 0x140118c40 remain outside this TU."
+behavior = "Abstract base class for all 75+ MobShareState* fighter states. Resolves ground vs airborne BAC IDs for idle (0x02/0x03), run start/loop/stop (0x0d..0x12), dash (0x13/0x14), and guard start/loop/end (0x36..0x3b, 0x2c2/0x2c3). Evaluates BCM cancel windows (0x0002 movement, 0x4000 guard/dodge, 0x2000 jump/ascend with hold-latch, 0x8000 boost dash), Limit Burst (0x4f), and Flash Revive (0x50, requiring hp/maxHp >= 0.31f), plus lock-on target distance and yaw/pitch facing."
+discoveries = [
+  "#1277: Extracted the complete 81-state fighter state machine table (MobStateId 0x00..0x55) from factory 0x140118f20, mapping every MobShareState* class, vtable, and state ID.",
+  "#1277: Compiled with default /Ob1 (not /Ob2): switching from /Ob2 to /Ob1 prevented auto-inlining CanEnterFall into CheckMovementTransition (669B), snapping it to 100% exact.",
+  "#1277: 22/30 exact (2,453/5,824B = 42.12%): CheckMovementTransition (669B), CanEnterFlashRevive (321B), CanEnterBoostDash (177B), CanEnterGuard (168B), GetGuardStartBacId (136B), CanEnterFall (135B), CanEnterOverlimit (134B), CanEnterAction (94B), SetPosition (87B), GetGuardLoopBacId (75B), GetGuardEndBacId (75B), OnEnter (69B), CheckMovementOrIdle (48B), plus all 9 leaf getters/predicates (0x140118b70..0x14011b140).",
+]
+iterations = 3
+deferred_reason = "Remaining 8 non-exact functions are clean partials (CheckCancelTransition 918/916B 96.6%, CanEnterJumpHeld/Pressed 185/183B 90.8%, ctor 35/35B 82.9%, and the 4 target-distance/facing helpers with minor inline/SIMD scheduling diffs); master factory 0x140118f20 and Havok raycast 0x140118c40 remain outside scope."
+elapsed_hours = 0.17
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/MobStatsB0"
 band = 3
 reason = "#1146: concrete shared stat-initializer prerequisite exposed by#1143 AllstarBuff hierarchy scope, after untouched ready0 and822 generated-only prospective groups. Two unassigned game roots696bytes/largest683, initial effort16.3046875; no previous claim history."
