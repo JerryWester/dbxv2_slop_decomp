@@ -1997,6 +1997,22 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/Shot/Manager"
+complete = false
+functions = [
+  "0x14025d080", "0x14025d120", "0x14025d160", "0x14025d290",
+  "0x14025d300", "0x14025d350", "0x14025d420", "0x14025d4d0",
+  "0x14025d560", "0x14025d5b0", "0x14025d5c0", "0x14025d5f0",
+  "0x14025d620", "0x14025d6e0", "0x14025d760", "0x14025d7a0",
+  "0x14025d810", "0x14025d850", "0x14025d8c0", "0x14025d8f0",
+  "0x14025d960", "0x14025dae0", "0x14025db50", "0x14025dca0",
+  "0x14025dd80", "0x14025de80", "0x14025ded0", "0x14025df70",
+  "0x14025e180", "0x14025e2e0", "0x14025e680", "0x14025e7d0",
+  "0x14025e900", "0x14025eae0", "0x14025eeb0", "0x14025f020",
+  "0x14025f2f0",
+]
+
+[[unit]]
 name = "Game/Battle/StageFile"
 inline_level = 2
 complete = true
