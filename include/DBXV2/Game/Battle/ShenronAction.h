@@ -1,34 +1,11 @@
 #pragma once
+#include "Game/Battle/MobAction.h"
 #include "Game/Battle/ShenronObserver.h"
 #include "XG/Heap.h"
 
 namespace XG {
 namespace Game {
 namespace Battle {
-
-// Minimal caller ABI view for MobAction (0x3f0 bytes, 43 virtual slots [0]..[42],
-// non-virtual destructor at 0x1400edbe0, constructor at 0x1400ed660).
-// GUESS: slot placeholders and opaque payload.
-class MobAction {
-public:
-    MobAction();   // 0x1400ed660
-    ~MobAction();  // 0x1400edbe0
-
-#define XG_MA_SLOT(n) virtual void vf##n();
-    XG_MA_SLOT(00) XG_MA_SLOT(01) XG_MA_SLOT(02) XG_MA_SLOT(03) XG_MA_SLOT(04)
-    XG_MA_SLOT(05) XG_MA_SLOT(06) XG_MA_SLOT(07) XG_MA_SLOT(08) XG_MA_SLOT(09)
-    XG_MA_SLOT(10) XG_MA_SLOT(11) XG_MA_SLOT(12) XG_MA_SLOT(13) XG_MA_SLOT(14)
-    XG_MA_SLOT(15) XG_MA_SLOT(16) XG_MA_SLOT(17) XG_MA_SLOT(18) XG_MA_SLOT(19)
-    XG_MA_SLOT(20) XG_MA_SLOT(21) XG_MA_SLOT(22) XG_MA_SLOT(23) XG_MA_SLOT(24)
-    XG_MA_SLOT(25) XG_MA_SLOT(26) XG_MA_SLOT(27) XG_MA_SLOT(28) XG_MA_SLOT(29)
-    XG_MA_SLOT(30) XG_MA_SLOT(31) XG_MA_SLOT(32) XG_MA_SLOT(33) XG_MA_SLOT(34)
-    XG_MA_SLOT(35) XG_MA_SLOT(36) XG_MA_SLOT(37) XG_MA_SLOT(38) XG_MA_SLOT(39)
-    XG_MA_SLOT(40) XG_MA_SLOT(41) XG_MA_SLOT(42)
-#undef XG_MA_SLOT
-
-    unsigned char m_mobActionPad08[0x3e8];
-};
-static_assert(sizeof(MobAction) == 0x3f0, "MobAction size");
 
 // Struct ('U' in MSVC RTTI) passed to ShenronSubject<ShenronActionCommand>::Notify.
 // GUESS: member name.
@@ -63,7 +40,7 @@ protected:
     int m_state3fc;                            // +0x3fc
     int m_unk400;                              // +0x400
 };
-static_assert(sizeof(ShenronAction) == 0x408, "ShenronAction size");
+static_assert(sizeof(ShenronAction) == 0x410, "ShenronAction size");
 
 }  // namespace Battle
 }  // namespace Game
