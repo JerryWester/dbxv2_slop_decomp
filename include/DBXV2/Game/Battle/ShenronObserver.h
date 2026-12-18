@@ -1,6 +1,7 @@
 #pragma once
 #include <algorithm>
 #include <cstddef>
+#include <functional>
 #include <unordered_set>
 #include <vector>
 
@@ -11,14 +12,17 @@ namespace Battle {
 template <typename Command>
 class ShenronSubject;
 
-// RTTI ShenronObserver<Command> (base of ShenronActionObserver, ShenronAttackObserver,
-// ShenronBarrierObserver, ShenronErodeObserver).
+// RTTI ShenronObserver<Command> (base of ShenronCallBackObserver<Command> and
+// ShenronActionObserver / ShenronAttackObserver / ShenronBarrierObserver / ShenronErodeObserver).
 // GUESS: method and member names.
 template <typename Command>
 class ShenronObserver {
 public:
-    virtual ~ShenronObserver() {}
+    ShenronObserver() : m_subject08(nullptr) {}
+    virtual ~ShenronObserver() { Detach(); }
     virtual void OnNotify(const Command& cmd) = 0;
+
+    void Attach(ShenronSubject<Command>* subject);
 
     void Detach() {
         if (m_subject08 != nullptr) {
@@ -28,6 +32,27 @@ public:
     }
 
     ShenronSubject<Command>* m_subject08;  // +0x08
+};
+
+// RTTI ShenronCallBackObserver<Command> (0x50 bytes: ShenronObserver + std::function callback).
+// GUESS: method and member names.
+template <typename Command>
+class ShenronCallBackObserver : public ShenronObserver<Command> {
+public:
+    ShenronCallBackObserver() : ShenronObserver<Command>(), m_callback10() {}
+    ~ShenronCallBackObserver() override = default;
+
+    void OnNotify(const Command& cmd) override {
+        if (m_callback10) {
+            m_callback10(cmd);
+        }
+    }
+
+    void SetCallback(const std::function<void(const Command&)>& cb) {
+        m_callback10 = cb;
+    }
+
+    std::function<void(const Command&)> m_callback10;  // +0x10..+0x4f
 };
 
 // RTTI ShenronSubject<Command> (0x48 bytes: vptr + std::unordered_set<ShenronObserver<Command>*>).

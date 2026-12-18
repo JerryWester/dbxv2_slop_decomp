@@ -12,8 +12,26 @@ class Skeleton;
 namespace Game {
 namespace Battle {
 
-// Forward declaration; struct ('U' in MSVC RTTI).
-struct ShenronErodeCommand;
+// Struct ('U' in MSVC RTTI) passed to ShenronSubject<ShenronErodeCommand>::Notify.
+// GUESS: member names.
+struct ShenronErodeCommand {
+    explicit ShenronErodeCommand(int type = 0)
+        : m_type00(type), m_id04(0), m_unk08(0), m_unk0c(0) {}
+
+    int m_type00;   // +0x00 (0 = end, 1 = event)
+    int m_id04;     // +0x04 (ShenronErode::GetType())
+    int m_unk08;    // +0x08
+    int m_unk0c;    // +0x0c
+};
+static_assert(sizeof(ShenronErodeCommand) == 0x10, "ShenronErodeCommand size");
+
+// Forward declaration for ShenronErode::vf05 argument.
+struct ShenronErodeArg {
+    unsigned char m_pad00[0x0c];
+    float m_unk0c;  // +0x0c
+};
+
+class ShenronErodeObject;
 
 static_assert(sizeof(ShenronSubject<ShenronErodeCommand>) == 0x48, "ShenronSubject size");
 
@@ -32,13 +50,13 @@ public:
     ShenronErode(unsigned char type, int unk0c);  // 0x140250f50
     virtual ~ShenronErode();                      // 0x140251040 (deleting 0x140251080)
 
-    virtual void vf01() {}                        // [1] +0x08 (0x14001f580)
-    virtual void vf02() {}                        // [2] +0x10 (0x14001f580)
-    virtual void vf03() {}                        // [3] +0x18 (0x14001f580)
-    virtual void vf04() = 0;                      // [4] +0x20 (_purecall)
-    virtual void vf05() = 0;                      // [5] +0x28 (_purecall)
-    virtual int vf06() { return 0; }              // [6] +0x30 (0x14001f590)
-    virtual int vf07() { return 0; }              // [7] +0x38 (0x14001f590)
+    virtual void vf01() {}                                                               // [1] +0x08 (0x14001f580)
+    virtual void vf02(float dt) {}                                                       // [2] +0x10 (0x14001f580)
+    virtual void vf03() {}                                                               // [3] +0x18 (0x14001f580)
+    virtual void vf04(unsigned char mode) = 0;                                           // [4] +0x20 (_purecall)
+    virtual void vf05(unsigned char mode, const ShenronErodeArg* arg2, void* arg3) = 0;  // [5] +0x28 (_purecall)
+    virtual ShenronErodeObject* GetObject() const { return nullptr; }                    // [6] +0x30 (0x14001f590)
+    virtual int vf07() const { return 0; }                                               // [7] +0x38 (0x14001f590)
 
     unsigned char GetType() const;                // 0x1402510e0
     ShenronErodeSubject* GetSubject() const;      // 0x1402510f0

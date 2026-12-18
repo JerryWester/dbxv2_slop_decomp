@@ -14,11 +14,13 @@ int ShenronErodeBreakCreator::Create(ShenronErode** out, const ShenronErodeCreat
         return 0;
     }
 
+    const ShenronErodeBreakCreateParam* breakParam =
+        static_cast<const ShenronErodeBreakCreateParam*>(param);
     ShenronErodeBreak* obj = new (nullptr, -1, nullptr) ShenronErodeBreak(
         static_cast<unsigned char>(m_count08++),
-        param->m_unk18,
-        param->m_unk1c,
-        param->m_unk10);
+        breakParam->m_maxHp18,
+        breakParam->m_unk1c,
+        breakParam->m_name10);
     *out = obj;
     return obj != nullptr;
 }

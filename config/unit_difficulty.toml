@@ -7434,6 +7434,23 @@ discoveries = ["inline_level = 2 (/Ob2) matches both deleting destructors 0x1402
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/ShenronErodeBreak"
+band = 3
+reason = "Claim #1270: untouched DBXV2 Battle ShenronErodeBreak TU. 15/16 exact (1,452/1,907 bytes), 16/16 implemented with MSVC v141 (/Ob2)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Full 16-function TU (0x14024ec30..0x14024f4fe, excluding compiler-generated lambda _Func_impl_no_alloc helpers at 0x14024f480/0x14024f4a0/0x14024f4d0 whose mangled hash is compiler-specific) between 0x14024ebe0 and ShenronErodeBreakCreator (0x14024f500..): merged chained unwind fragments frag_14024f026/frag_14024f0bb into End (0x14024f010, 0xb1B) and frag_14024f3de/frag_14024f427 into NotifyEvent (0x14024f3c0, 0x77B), and split hidden leaf overrides vf01 (0x14024f150), vf07 (0x14024f160), vf03 (0x14024f330), vf04 (0x14024f340), vf05 (0x14024f380). Covers ShenronErodeBreak (vtable 0x140f98008, 0x30B), ShenronBarrierObserver (vtable 0x140f98068, base ShenronCallBackObserver<ShenronBarrierCommand> -> ShenronObserver<ShenronBarrierCommand> vtable 0x140f98050, 0x50B), and ShenronErodeBreakCreateParam (vtable 0x140f98118, base ShenronErodeCreateParam, 0x20B)."
+scope_functions = ["0x14024ec30", "0x14024ee00", "0x14024ee70", "0x14024eed0", "0x14024ef50", "0x14024f010", "0x14024f0d0", "0x14024f150", "0x14024f160", "0x14024f170", "0x14024f330", "0x14024f340", "0x14024f380", "0x14024f3c0", "0x14024f440", "0x14024f4e0"]
+class_recovery = "reviewed"
+recovery_notes = "15/16 exact (1,452 of 1,907 bytes; 0 flagged in reloc_targets.py; all 49 relocations across the 15 matched functions verified including ICF-folded ShenronSubject<T>::Remove/Notify and ShenronErodeBreakObject callees; zero regressions on ShenronErodeBreakCreator 4/4, ShenronErode 10/11, ShenronAction 9/12). Full layouts and vtable contracts recovered for ShenronErodeBreak (0x30B), ShenronErodeBreakParam (0x28B), ShenronCallBackObserver/ShenronBarrierObserver (0x50B), and ShenronErodeCreateParam/ShenronErodeBreakCreateParam (0x20B). Only ShenronErodeBreak::ShenronErodeBreak (0x14024ec30) differs because MSVC v141 19.16.27054 calls std::string::assign(const char*, size_t) out of line instead of inlining it (0xd9B vs 0x1c7B)."
+behavior = "Implements breakable Shenron erosion: manages ShenronErodeBreakParam, ShenronErodeBreakObject lifecycle (Start/End/Reset/Update/ApplyMode1/ApplyMode2/barrier toggles), ShenronBarrierObserver lambda subscription forwarding barrier events to vf04(1)/vf04(2), and ShenronErodeCommand notifications."
+deferred_reason = "MSVC v141 19.16.27054 emits an out-of-line call to std::string::assign(const char*, size_t) in ShenronErodeBreak::ShenronErodeBreak (0x14024ec30, 0xd9B) where retail v141 inlined the SSO/reallocation assign path (0x1c7B)."
+elapsed_hours = 0.15
+iterations = 3
+discoveries = ["ShenronBarrierObserver inherits ShenronCallBackObserver<ShenronBarrierCommand> (vptr + m_subject08 + std::function m_callback10, 0x50B); ~ShenronCallBackObserver() = default omits its vptr store (0x68B exact) while ~ShenronBarrierObserver() clears m_callback10 = nullptr (0x76B exact).", "Adding ShenronErodeCommand(int type = 0) constructor removes spurious /GS stack cookies in End (0xb1B exact) and NotifyEvent (0x77B exact).", "ShenronErodeBreakCreateParam initializes all four fields via ShenronErodeCreateParam(1) base constructor before writing its derived vptr (0x1fB exact).", "Passing const std::function& to SetCallback eliminates an extra stack copy in BindBarrier (0x1b1B exact)."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/ShenronErodeBreakCreator"
 band = 2
 reason = "Claim #1268: untouched DBXV2 Battle ShenronErodeBreakCreator TU. 4/4 exact (228/228 bytes) with MSVC v141 (/Ob2)."
@@ -7447,6 +7464,23 @@ behavior = "Concrete creator for ShenronErodeBreak objects: when param->m_type08
 elapsed_hours = 0.08
 iterations = 2
 discoveries = ["Create returns int (BOOL) rather than bool (xor eax, eax / setne bl / mov eax, ebx vs xor al, al / setne al).", "inline_level = 2 (/Ob2) inlines ~ShenronErodeBreakCreator into deleting dtor 0x14024f530 (0x31B) while preserving out-of-line 0x14024f520 (0xbB)."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/ShenronErodeBreakEffect"
+band = 3
+reason = "Claim #1271: untouched DBXV2 Battle ShenronErodeBreakEffect TU. 7/10 exact (1,092/2,867 bytes), 10/10 implemented with MSVC v141 (/Ob2)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Full 10-function TU (0x14024f610..0x140250199) between ShenronErodeBreakCreator (..0x14024f606) and ShenronErodeBreakObject (0x1402501a0..): merged chained unwind fragments frag_14024f91a/frag_14024fa7c into SpawnHitEffects (0x14024f8f0, 0x19dB) and frag_14024fc6b/frag_14024fd7a/frag_14024fdb5 into StartErodeEffect (0x14024fc40, 0x1c8B), and split hidden leaf override vf03 (0x14024fc20, 0x5B). RTTI vtable 0x140f98190 (base Menu::OggyBase -> Common::OggyBase -> Job::Helper + OggyBaseLayoutFixer, 18 slots, 0x218B)."
+scope_functions = ["0x14024f610", "0x14024f750", "0x14024f8f0", "0x14024fa90", "0x14024fb50", "0x14024fba0", "0x14024fc20", "0x14024fc30", "0x14024fc40", "0x14024fe10"]
+class_recovery = "reviewed"
+recovery_notes = "7/10 exact (1,092 of 2,867 bytes; 0 flagged in reloc_targets.py; all 32 relocations across the 7 matched functions verified). Full 0x218-byte layout (+0x1e0..+0x214 over Menu::OggyBase) and VFX lifecycle recovered. Remaining 3/10 functions are clean, instruction-equivalent SSE VFX spawn methods: SpawnHitEffects (67.50%, 0x19d vs 0x19bB, movups vs movaps on EmMathConst loads), StartErodeEffect (66.67%, exact 0x1c8 vs 0x1c8B, SSE shuffle/register schedule), and vf09 (43.56%, 0x38a vs 0x389B, same SSE shuffle schedule)."
+behavior = "Manages three ShenronErodeVfxOwner instances (+0x1e8/+0x1f0/+0x1f8) for a ShenronErodeBreakObject: plays hit VFX tables (remapping group-0 IDs 20/21 by +35), starts erosion VFX 0xd2 with a 148-frame delay before looping VFX 0xd4 and arming a 42-frame break delay, triggers break VFX 0xd8 + object state (1, 3) when requested, and cancels all VFX and job handles on vf04/destruction."
+deferred_reason = "Remaining 3/10 functions differ only in local SSE instruction selection/scheduling in MSVC v141 19.16.27054: SpawnHitEffects (0x19d vs 0x19bB, movups vs movaps), StartErodeEffect (0x1c8 vs 0x1c8B, shufps/unpcklps schedule), and vf09 (0x38a vs 0x389B, same SSE schedule)."
+elapsed_hours = 0.20
+iterations = 4
+discoveries = ["Caching BreakEffectVfxManager* mgr = g_141568368 in StopErodeEffect/StopBreakEffect matches StopErodeEffect (0x73B), vf04 (0xb2B), and deleting dtor (0x198B) 100% exact.", "Extracting GetPos().v and GetDir().v directly into __m128 allows MSVC to reuse the same [rsp+0x40] stack temporary for both calls and matches StartErodeEffect exact size (0x1c8B) and vf09 within 1 byte (0x389 vs 0x38aB)."]
 
 [[unit]]
 module = "DBXV2"
