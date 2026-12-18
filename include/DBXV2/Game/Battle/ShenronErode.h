@@ -25,11 +25,19 @@ struct ShenronErodeCommand {
 };
 static_assert(sizeof(ShenronErodeCommand) == 0x10, "ShenronErodeCommand size");
 
-// Forward declaration for ShenronErode::vf05 argument.
+// Argument block passed to ShenronErode::vf05 (0x14 bytes).
+// GUESS: struct and member names.
 struct ShenronErodeArg {
-    unsigned char m_pad00[0x0c];
-    float m_unk0c;  // +0x0c
+    ShenronErodeArg()
+        : m_attackerSlot00(-1), m_unk04(-1), m_damage08(0.0f), m_unk0c(0.0f), m_cooldown10(0) {}
+
+    int m_attackerSlot00;  // +0x00 (-1 if none)
+    int m_unk04;           // +0x04 (-1)
+    float m_damage08;      // +0x08
+    float m_unk0c;         // +0x0c (HP)
+    short m_cooldown10;    // +0x10
 };
+static_assert(sizeof(ShenronErodeArg) == 0x14, "ShenronErodeArg size");
 
 class ShenronErodeObject;
 

@@ -957,6 +957,23 @@ deferred_reason = "complete=false:12listed partials, including eight prior parti
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/TtlBattleAICombo"
+band = 3
+reason = "Claim #1272: untouched DBXV2 Battle TtlBattleAICombo TU immediately preceding TtlBattleCamera. 8/11 exact (283/2,315 bytes), 11/11 implemented with MSVC v141 (/Ob2)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Full 11-function TU (0x140872620..0x140872f6e) immediately preceding TtlBattleCamera (0x140872f70..): merged chained unwind fragments frag_1408728b4/frag_140872a59 into SetupPositions (0x1408727f0, 0x291B) and frag_140872aac..frag_140872f66 into StepFrame (0x140872a90, 0x4dfB). RTTI vtable 0x14111b7c0 (1 slot: deleting dtor 0x140872670), 0x38-byte layout."
+scope_functions = ["0x140872620", "0x140872660", "0x140872670", "0x1408726b0", "0x1408726e0", "0x1408726f0", "0x140872710", "0x140872720", "0x140872770", "0x1408727f0", "0x140872a90"]
+class_recovery = "reviewed"
+recovery_notes = "8/11 exact (283 of 2,315 bytes; 0 flagged in reloc_targets.py; all 8 relocations across matched functions verified). Full 0x38-byte layout, binary BattleAIComboFile/Entry/Pos/TrackHeader/TrackSpan/StickFrame formats, and state machine recovered. Remaining 3/11 functions (SetControlEnabled 0x80 vs 0x89B, SetupPositions 0x291 vs 0x282B, StepFrame 0x4df vs 0x4c2B) are clean, instruction-equivalent C++ differing mainly in MSVC v141 19.16 LICM hoisting g_1415681c0 across the 3-actor loops."
+behavior = "Drives scripted 3-actor battle AI combo sequences from a BattleAIComboFile: maps 3 slot IDs to battle mobs (g_1415681c0 + 0x3a58), enables/disables mob AI override flags, places actors at relative (Y-rotated around actor 0) or absolute positions on start, samples 6 input tracks per frame with optional target-relative stick conversion, advances at 60 fps, and stops after entry duration."
+deferred_reason = "Remaining 3/11 functions (SetControlEnabled 0x80 vs 0x89B, SetupPositions 0x291 vs 0x282B, StepFrame 0x4df vs 0x4c2B) differ in MSVC v141 19.16 LICM hoisting of g_1415681c0 and local register/SSE scheduling across the 3-actor loops."
+elapsed_hours = 0.15
+iterations = 3
+discoveries = ["Using std::memset(m_skipFirst2c, 0, sizeof(m_skipFirst2c)) and int index >= 0 && (unsigned)index < 3u matches ctor (0x37B), Start (0x22B), and SetSlotId (0x18B) 100% exact.", "inline_level = 2 (/Ob2) matches deleting dtor 0x140872670 (0x31B) while preserving out-of-line dtor 0x140872660 (0xbB)."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/TtlBattleCamera"
 band = 3
 reason = "#1255/C248: concrete camera initialization83B/update469B plus deleting wrapper70B, vector lanes, flags and opaque external calls. Generated prospective seed rank148/band2/effort8.95 covered only G70; four-row initial830B expansion band3/effort15.41/low includes an unproved208B anchor."
@@ -7481,6 +7498,23 @@ deferred_reason = "Remaining 3/10 functions differ only in local SSE instruction
 elapsed_hours = 0.20
 iterations = 4
 discoveries = ["Caching BreakEffectVfxManager* mgr = g_141568368 in StopErodeEffect/StopBreakEffect matches StopErodeEffect (0x73B), vf04 (0xb2B), and deleting dtor (0x198B) 100% exact.", "Extracting GetPos().v and GetDir().v directly into __m128 allows MSVC to reuse the same [rsp+0x40] stack temporary for both calls and matches StartErodeEffect exact size (0x1c8B) and vf09 within 1 byte (0x389 vs 0x38aB)."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/ShenronErodeBreakObject"
+band = 3
+reason = "Claim #1273: untouched DBXV2 Battle ShenronErodeBreakObject TU. 15/20 exact (1,771/3,361 bytes), 20/20 implemented with MSVC v141 (/Ob2)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Full 20-function TU (0x1402501a0..0x140250f47) between ShenronErodeBreakEffect (..0x140250199) and ShenronErode (0x140250f50..): merged chained unwind fragments into ctor/deleting-dtor/Initialize/End/ApplyMode2/OnHit/OnBarrierOn/UpdateTransform, split hidden static callback OnHitCallback (0x1402507e0, 0x1aB), and split 0x140250800..0x140250825 into IsUpdating (0x140250800), IsActive (0x140250810), and Reset (0x140250820). RTTI vtable 0x140f98280 (base ShenronErodeObject, 3 slots, 0x70B)."
+scope_functions = ["0x1402501a0", "0x140250260", "0x1402503e0", "0x1402505d0", "0x140250660", "0x140250690", "0x1402506a0", "0x1402506b0", "0x1402507e0", "0x140250800", "0x140250810", "0x140250820", "0x140250830", "0x140250900", "0x140250a10", "0x140250a20", "0x140250d10", "0x140250e10", "0x140250e90", "0x140250ed0"]
+class_recovery = "reviewed"
+recovery_notes = "15/20 exact (1,771 of 3,361 bytes; 0 flagged in reloc_targets.py; 27 verified + 50 manually verified unresolved relocations mapping 1:1 to vtable dat_140f98280, g_1415827e8, g_141587a58, and 16 external map/stage/physics/random callees). Full 0x70-byte layout (+0x30..+0x67 including Eva::EmRandom m_random58) and ShenronErodeArg (0x14B) recovered. Remaining 5/20 functions are all implemented cleanly: OnHit (98.77%, exact 0x2eaB, only eax/ecx swap on two movzx), OnBarrierOn (89.86%, exact 0xf3B, only xmm0/1/2 coloring in final HP clamp), ApplyMode2 (43.86%, 0x10c vs 0x118B, needs ShenronErodeBreakEffect::SpawnHitEffects arg 2 changed from by-value EmVector to const EmVector&), GetMatrix (5.00%, 0x8a vs 0x96B, needs ShenronErodeObject::GetMatrix() out-of-line in ShenronErode TU so /Ob2 emits call 0x1401a6970 instead of inlining mIdentity), and ApplyMode1 (3.77%, 0xc3 vs 0xb8B, MSVC 19.16 eliminates a redundant cmp ecx, 1 that retail retained)."
+behavior = "Manages a breakable Shenron erosion map object: constructs a 0x220-byte ShenronErodeBreakEffect and seeds Eva::EmRandom, registers map/physics state and hit callback under XG::Monitor lock, translates raw map hits into ShenronErodeArg + 0x130-byte hit payloads with randomized VFX ID remapping, tracks HP/cooldown/barrier states (1=normal, 2=barrier, 3=ended), and dispatches vf04/vf05/NotifyEvent to its owning ShenronErodeBreak."
+deferred_reason = "Remaining 5/20 functions split between two small cross-TU declaration prerequisites (ShenronErodeBreakEffect::SpawnHitEffects const EmVector& param for ApplyMode2, out-of-line ShenronErodeObject::GetMatrix for GetMatrix) and three local MSVC 19.16.27054 codegen diffs (OnHit 98.77% exact size eax/ecx swap, OnBarrierOn 89.86% exact size xmm coloring, ApplyMode1 redundant cmp elimination)."
+elapsed_hours = 0.25
+iterations = 5
+discoveries = ["ShenronErodeBreakObject ctor allocates 0x220 bytes for ShenronErodeBreakEffect (updated ShenronErodeBreakEffect::m_pad214[0x0c] with zero regressions).", "OnHitCallback passes (a1, hit, a3, userData) so hit is arg 2 (r8 in OnHit), and copying ShenronBreakEffectBlob by value before the extra78 branch matches OnHit exact size 0x2eaB (98.77%).", "Adding a default constructor to ShenronErodeArg removes the spurious /GS security cookie in ApplyMode1.", "ApplyMode2 reveals ShenronErodeBreakEffect::SpawnHitEffects takes const Eva::EmVector& pos rather than by-value EmVector (left for a future claim on ShenronErodeBreakEffect)."]
 
 [[unit]]
 module = "DBXV2"

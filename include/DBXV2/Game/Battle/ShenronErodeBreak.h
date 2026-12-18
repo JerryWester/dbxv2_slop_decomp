@@ -1,5 +1,6 @@
 #pragma once
 #include <string>
+#include "Eva/EmRandom.h"
 #include "Game/Battle/ShenronErode.h"
 #include "Game/Battle/ShenronObserver.h"
 #include "XG/Heap.h"
@@ -40,28 +41,49 @@ struct ShenronErodeBreakParam {
 static_assert(sizeof(ShenronErodeBreakParam) == 0x28, "ShenronErodeBreakParam size");
 
 class ShenronErodeBreak;
+class ShenronErodeBreakEffect;
+struct ShenronErodeMapObject;
+struct ShenronBreakRawHit;
 
-// Minimal caller ABI view for ShenronErodeBreakObject (0x70 bytes, inherits ShenronErodeObject).
-// Implemented in its own TU (0x1402501a0..).
+// RTTI ShenronErodeBreakObject (vtable 0x140f98280, base ShenronErodeObject, 0x70 bytes):
+// manages the breakable map object, HP, barrier state, hit callback, and VFX controller.
+// GUESS: non-virtual method and member names.
 class ShenronErodeBreakObject : public ShenronErodeObject {
 public:
     ShenronErodeBreakObject(ShenronErodeBreak* owner, const ShenronErodeBreakParam* param);  // 0x1402501a0
+    ~ShenronErodeBreakObject() override;                                                     // deleting 0x140250260
+
+    Eva::EmMatrix GetMatrix() const override;                                                // 0x1402505d0
 
     void Initialize();                                       // 0x1402503e0
+    ShenronErodeMapObject* FindMapObject() const;            // 0x140250660
+    float GetHp() const;                                     // 0x140250690
+    float GetMaxHp() const;                                  // 0x1402506a0
     void End();                                              // 0x1402506b0
+    static void OnHitCallback(void* a1, const ShenronBreakRawHit* hit, void* a3, void* userData);  // 0x1402507e0
     int IsUpdating() const;                                  // 0x140250800
     int IsActive() const;                                    // 0x140250810
     void Reset();                                            // 0x140250820
     void ApplyMode1(const ShenronErodeArg* arg2, void* arg3);  // 0x140250830
     void ApplyMode2(float arg, void* arg3);                  // 0x140250900
+    void SetEffectState(int a1, int a2);                     // 0x140250a10
+    void OnHit(void* a1, const ShenronBreakRawHit* hit, void* a3);  // 0x140250a20
     void OnBarrierOn();                                      // 0x140250d10
     void OnBarrierOff();                                     // 0x140250e10
     void Update(float dt);                                   // 0x140250e90
+    void UpdateTransform();                                  // 0x140250ed0
+
     Eva::EmVector GetDir() const;                            // 0x1401a69a0
     Eva::EmVector GetPos() const;                            // 0x1401a69b0
-    void SetEffectState(int a1, int a2);                     // 0x140250a10
 
-    unsigned char m_pad30[0x40];
+protected:
+    const ShenronErodeBreakParam* m_param30;                 // +0x30
+    float m_hp38;                                            // +0x38
+    float m_hitCooldown3c;                                   // +0x3c
+    int m_state40;                                           // +0x40 (1=normal, 2=barrier, 3=ended)
+    ShenronErodeBreak* m_owner48;                            // +0x48
+    ShenronErodeBreakEffect* m_effect50;                     // +0x50
+    Eva::EmRandom m_random58;                                // +0x58..+0x67
 };
 static_assert(sizeof(ShenronErodeBreakObject) == 0x70, "ShenronErodeBreakObject size");
 

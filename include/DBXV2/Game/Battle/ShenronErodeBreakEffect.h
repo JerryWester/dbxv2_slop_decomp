@@ -62,8 +62,9 @@ private:
     int m_erodeLooping208;                   // +0x208
     int m_breakRequested20c;                 // +0x20c
     float m_breakDelay210;                   // +0x210 (42.0f / nominal fps)
+    unsigned char m_pad214[0x0c];            // +0x214..+0x21f (observed new size 0x220 in ShenronErodeBreakObject)
 };
-static_assert(sizeof(ShenronErodeBreakEffect) == 0x218, "ShenronErodeBreakEffect size");
+static_assert(sizeof(ShenronErodeBreakEffect) == 0x220, "ShenronErodeBreakEffect size");
 
 }  // namespace Battle
 }  // namespace Game
