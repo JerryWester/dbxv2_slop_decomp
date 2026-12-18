@@ -5883,6 +5883,23 @@ discoveries = ["Guard Break BAC IDs: 0x42 (ground) and 0x43 (air), or MobAction:
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/MobShareStateJustGuard"
+band = 2
+reason = "Claim #1283 (core combat vertical slice Pillar #4b: MobShareStateJustGuard + MobShareStateJustGuardDamage): 3/4 exact (316/878 bytes; JustGuardDamage::OnEnter 100%, JustGuard::OnUpdate 100%, JustGuardDamage::OnUpdate 100%, JustGuard::OnEnter 93.86% 561/562B), 4/4 implemented with MSVC v141 (/Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "4 interleaved functions in one TU (0x14012fd70..0x14013010f): MobShareStateJustGuard::OnEnter (0x14012fd70, 0x232B), MobShareStateJustGuardDamage::OnEnter (0x14012ffb0, 0x33B), MobShareStateJustGuard::OnUpdate (0x14012fff0, 0x7dB), and MobShareStateJustGuardDamage::OnUpdate (0x140130070, 0x8cB). JustGuard::OnExit (0x14012fd50) is currently merged into leaf MobShareStateJump::vf16 (0x14012fd30) and left unclaimed."
+scope_functions = ["0x14012fd70", "0x14012ffb0", "0x14012fff0", "0x140130070"]
+class_recovery = "reviewed"
+recovery_notes = "3/4 exact (316/878 bytes; 0 flagged in reloc_targets.py; 4 verified + 4 manually audited unresolved relocations mapping 1:1 to IsMobRemote 0x1400d02d0 and __real@4a700000 = 3932160.0f = 60*65536). Complete layouts recovered for both MobShareStateJustGuard (0x30B, vtable 0x140f70008) and MobShareStateJustGuardDamage (0x38B, vtable 0x140f70090). JustGuard::OnEnter (93.86%, 0x232 vs 0x231 bytes) has 100% identical control flow, registers, stack frame, and relocations, differing only by MSVC 19.16 movups vs movaps on EmVector copies."
+behavior = "Implements Perfect Block (Just Guard, MOB_STATE_JUST_GUARD = 0x3f) and its attacker stagger counterpart (MOB_STATE_JUST_GUARD_DAMAGE = 0x40). On Just Guard entry: spawns VFX 0x20 and 0x244 at Mob center pos, plays SE 0x35, records telemetry on 0x14157f0b8 when Mob+0x1e20 is non-null, sets invuln flag Mob+0x78 |= 0x100, applies 4.0f hitstop flash (0x1400d5390), sets Mob+0x1e98 grace timer to 20.0f (local) / 25.0f (remote), and for local Mobs awards +100.0f Ki (1 full bar, 0x1400c0c90), plays guard-loop BAC, and runs a 4-frame (0x40000 in 16.16 fixed-point frames at 60 FPS) freeze before returning MOB_STATE_GUARD (9) if guard is held or CheckMovementOrIdle(0, 0). On JustGuardDamage entry: saves and zeroes Mob+0x12c8 (MobAction+0xf8 time scale) for a 20-frame (0x140000) hitstop freeze, then restores Mob+0x12c8 and waits for IsCurrentAnimFinished before exiting via CheckMovementOrIdle."
+deferred_reason = "JustGuard::OnEnter (93.86%, 561 vs 562 bytes) differs solely by MSVC 19.16 emitting movups vs movaps on EmVector copies (shared EmMath.h representation nuance)."
+elapsed_hours = 0.05
+iterations = 1
+discoveries = ["Perfect Block (Just Guard) awards +100.0f Ki (1 full bar via 0x1400c0c90), spawns VFX 0x20 + 0x244, plays SE 0x35, sets Mob+0x78 |= 0x100 and Mob+0x1e98 grace = 20.0f (local) / 25.0f (remote), and freezes the defender for 4 frames (0x40000 in 16.16 fixed-point frames).", "JustGuardDamage freezes the attacker's animation time scale (Mob+0x12c8 = MobAction+0xf8) to 0 for 20 frames (0x140000 in 16.16 fixed-point frames at 60 FPS: dt * 3932160.0f), then restores it and waits for the stagger animation to finish."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/MobStateShareBase"
 band = 3
 reason = "Issue #1277: Core combat vertical-slice Pillar #4 shared fighter state-machine base class (unblocking all 75+ MobShareState* derived classes). 22/30 exact (2,453/5,824 bytes = 42.12% exact, 30/30 implemented, 0 flagged in reloc_targets.py, 10 verified + 39 manually audited unresolved relocations)."

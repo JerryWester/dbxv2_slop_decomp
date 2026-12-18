@@ -5470,10 +5470,10 @@
 0x14012fd09 0xa frag_14012fd09 kind=frag
 0x14012fd13 0x1c frag_14012fd13 kind=frag
 0x14012fd30 0x34 XG::Game::Battle::MobShareStateJump::vf16 kind=leaf  # guess
-0x14012fd70 0x232 XG::Game::Battle::MobShareStateJustGuard::vf01 kind=func  # guess
-0x14012ffb0 0x33 XG::Game::Battle::MobShareStateJustGuardDamage::vf01 kind=func  # guess
-0x14012fff0 0x7d XG::Game::Battle::MobShareStateJustGuard::vf03 kind=func  # guess
-0x140130070 0x8c XG::Game::Battle::MobShareStateJustGuardDamage::vf03 kind=func  # guess
+0x14012fd70 0x232 ?OnEnter@MobShareStateJustGuard@Battle@Game@XG@@UEAAXXZ kind=func  # high
+0x14012ffb0 0x33 ?OnEnter@MobShareStateJustGuardDamage@Battle@Game@XG@@UEAAXXZ kind=func  # high
+0x14012fff0 0x7d ?OnUpdate@MobShareStateJustGuard@Battle@Game@XG@@UEAAHM@Z kind=func  # high
+0x140130070 0x8c ?OnUpdate@MobShareStateJustGuardDamage@Battle@Game@XG@@UEAAHM@Z kind=func  # high
 0x140130110 0x71 XG::Game::Battle::MobShareStateKuzureDown::vf03 kind=func  # guess
 0x140130190 0x46 XG::Game::Battle::MobShareStateLargeShotDamage::vf02 kind=func  # guess
 0x1401301e0 0x87 XG::Game::Battle::MobShareStateLargeShotDamage::vf01 kind=func  # guess
