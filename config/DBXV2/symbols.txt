@@ -5411,7 +5411,7 @@
 0x14012ca58 0x5 frag_14012ca58 kind=frag
 0x14012ca5d 0x15 frag_14012ca5d kind=frag
 0x14012ca80 0x17 ?ResetDeflectState@MobShareStateGuard@Battle@Game@XG@@UEAAXXZ kind=leaf  # high
-0x14012caa0 0x2cc XG::Game::Battle::MobShareStateGuardBreak::vf01 kind=func  # guess
+0x14012caa0 0x2cc ?OnEnter@MobShareStateGuardBreak@Battle@Game@XG@@UEAAXXZ kind=func  # high
 0x14012cd70 0x6e XG::Game::Battle::MobShareStateGuardDash::MobShareStateGuardDash_ctor_or_dtor_1 kind=func  # guess
 0x14012cde0 0xc1 ??_GMobShareStateGuardDash@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x14012ceb0 0x77 XG::Game::Battle::MobShareStateGuardDash::vf02 kind=func  # guess

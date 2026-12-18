@@ -5866,6 +5866,23 @@ discoveries = ["IMobState::OnUpdate (vf03) returns int (next MobStateId or 0 to 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/MobShareStateGuardBreak"
+band = 2
+reason = "Claim #1282 (core combat vertical slice Pillar #4b: MobShareStateGuardBreak): 0/1 exact (OnEnter 95.27%, 715/716 bytes; differs solely by movups vs movaps on EmVector copies), 1/1 implemented with MSVC v141 (/Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Complete 1-function TU (0x14012caa0..0x14012cd6f) between MobShareStateGuard (..0x14012ca9f) and MobShareStateGuardDash (0x14012cd70..): OnEnter (0x14012caa0, 0x2ccB = 716B). OnUpdate slot [3] is ICF-folded shared_vfunc_14012B160."
+scope_functions = ["0x14012caa0"]
+class_recovery = "reviewed"
+recovery_notes = "0/1 exact (OnEnter 95.27%, 0x2cc vs 0x2cb bytes: 100% identical control flow, stack frame 0xd0, register allocation, and relocations; differs only by MSVC 19.16 emitting movups vs movaps on 7 EmVector loads from EmMathConst/MobGetCenterPos and movaps vs movdqa on m_unk70 zero-store). Complete 0x28-byte layout (inherits MobStateShareBase with no extra fields) and 16-slot vtable (0x140f6ede0) recovered, along with GuardBreakVfxParam (0x80B) and GuardBreakCamEffectParam (0x40B) stack layouts."
+behavior = "Implements fighter stamina-break entry (MOB_STATE_GUARD_BREAK = 0x16): spawns Guard-Break shatter VFX (ID 0x22) at Mob center position attached to Mob+0x9e0, triggers camera shake/screen effect (ID 0x2a, split-screen routed via mobIndex % GameRenderPassStateMgr::GetRenderingScreenNum), plays SE 0x44 on Mob+0x9d8, records attacker (Mob+0x1e20) and victim guard-break stats on 0x14157f0b8, triggers battle voice event 0x22, applies Giant (charaKind==3 -> 0x1400bafe0) or standard stamina-break/awoken-revert penalty (0x1400d8f50 with -1.0f), reverts active transformation if 0x1400d00c0(-1.0f) triggers, and plays BAC 0x42 (ground) / 0x43 (air) or Awoken slot-8 base + 0x0a/0x0b when Mob+0x60 bit 1 is set."
+deferred_reason = "OnEnter (95.27%, 715 vs 716 bytes) differs solely by MSVC 19.16 emitting movups vs movaps on EmVector copies (shared EmMath.h representation nuance)."
+elapsed_hours = 0.08
+iterations = 3
+discoveries = ["Guard Break BAC IDs: 0x42 (ground) and 0x43 (air), or MobAction::GetSkillSlotBaseId(8) + 0x0a/0x0b when Mob+0x60 bit 1 is set.", "Guard Break spawns VFX ID 0x22 (0x80-byte VfxSpawnParam), camera effect ID 0x2a (0x40-byte CamEffectParam with split-screen index mobIndex % GameRenderPassStateMgr::GetRenderingScreenNum), SE 0x44, and battle voice event 0x22.", "Mob+0x1e20 holds the last attacker Mob* credited for dealing the Guard Break (0x1401786f0), while Mob+0x40 == 3 identifies Giant/Great Ape characters using the separate 0x1400bafe0 path."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/MobStateShareBase"
 band = 3
 reason = "Issue #1277: Core combat vertical-slice Pillar #4 shared fighter state-machine base class (unblocking all 75+ MobShareState* derived classes). 22/30 exact (2,453/5,824 bytes = 42.12% exact, 30/30 implemented, 0 flagged in reloc_targets.py, 10 verified + 39 manually audited unresolved relocations)."
