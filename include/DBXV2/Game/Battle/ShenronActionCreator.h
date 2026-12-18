@@ -1,4 +1,5 @@
 #pragma once
+#include "Game/Battle/ShenronAction.h"
 #include "XG/Heap.h"
 
 namespace XG {
@@ -6,24 +7,6 @@ namespace Game {
 namespace Battle {
 
 struct ShenronActionParam;
-
-// Minimal virtual ABI view for ShenronAction (destructor at vtable slot 43 / +0x158).
-// GUESS: slot placeholders and class layout.
-class ShenronAction {
-public:
-#define XG_SA_SLOT(n) virtual void vf##n() = 0;
-    XG_SA_SLOT(00) XG_SA_SLOT(01) XG_SA_SLOT(02) XG_SA_SLOT(03) XG_SA_SLOT(04)
-    XG_SA_SLOT(05) XG_SA_SLOT(06) XG_SA_SLOT(07) XG_SA_SLOT(08) XG_SA_SLOT(09)
-    XG_SA_SLOT(10) XG_SA_SLOT(11) XG_SA_SLOT(12) XG_SA_SLOT(13) XG_SA_SLOT(14)
-    XG_SA_SLOT(15) XG_SA_SLOT(16) XG_SA_SLOT(17) XG_SA_SLOT(18) XG_SA_SLOT(19)
-    XG_SA_SLOT(20) XG_SA_SLOT(21) XG_SA_SLOT(22) XG_SA_SLOT(23) XG_SA_SLOT(24)
-    XG_SA_SLOT(25) XG_SA_SLOT(26) XG_SA_SLOT(27) XG_SA_SLOT(28) XG_SA_SLOT(29)
-    XG_SA_SLOT(30) XG_SA_SLOT(31) XG_SA_SLOT(32) XG_SA_SLOT(33) XG_SA_SLOT(34)
-    XG_SA_SLOT(35) XG_SA_SLOT(36) XG_SA_SLOT(37) XG_SA_SLOT(38) XG_SA_SLOT(39)
-    XG_SA_SLOT(40) XG_SA_SLOT(41) XG_SA_SLOT(42)
-#undef XG_SA_SLOT
-    virtual ~ShenronAction() {}  // [43] (+0x158)
-};
 
 // RTTI ShenronActionCreator (vtable 0x140f96a48, 2 slots, 0x08 bytes):
 // base creator for Shenron battle actions (subclassed by ShenronAnimActionCreator

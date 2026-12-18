@@ -1856,6 +1856,16 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/ShenronAction"
+inline_level = 2
+complete = false
+functions = [
+  "0x140240e10", "0x140240eb0", "0x140240f90", "0x1402410b0",
+  "0x140241100", "0x140241140", "0x1402411b0", "0x1402411f0",
+  "0x140241230", "0x140241240", "0x1402413d0", "0x140241510",
+]
+
+[[unit]]
 name = "Game/Battle/ShenronActionCreator"
 complete = true
 functions = [
@@ -1877,6 +1887,12 @@ functions = [
   "0x1402510e0", "0x1402510f0", "0x140251100", "0x140251130",
   "0x140251140", "0x140251180", "0x1402511a0",
 ]
+
+[[unit]]
+name = "Game/Battle/ShenronErodeBreakCreator"
+inline_level = 2
+complete = true
+functions = ["0x14024f500", "0x14024f520", "0x14024f530", "0x14024f570"]
 
 [[unit]]
 name = "Game/Battle/StageFile"

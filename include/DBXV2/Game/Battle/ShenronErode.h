@@ -1,6 +1,6 @@
 #pragma once
-#include <unordered_set>
 #include "Eva/EmMath.h"
+#include "Game/Battle/ShenronObserver.h"
 #include "Game/Vfx/IVfxOwner.h"
 #include "XG/Heap.h"
 
@@ -15,17 +15,6 @@ namespace Battle {
 // Forward declaration; struct ('U' in MSVC RTTI).
 struct ShenronErodeCommand;
 
-// RTTI ShenronSubject<ShenronErodeCommand> (vtable 0x140f97c78, 0x48 bytes).
-// Destructor is defined out-of-line (0x14024c2f0, deleting 0x14024c5d0).
-// GUESS: member name and observer pointer element type.
-template <typename Command>
-class ShenronSubject {
-public:
-    ShenronSubject() : m_observers08() {}
-    virtual ~ShenronSubject();
-
-    std::unordered_set<void*> m_observers08;  // +0x08..+0x47
-};
 static_assert(sizeof(ShenronSubject<ShenronErodeCommand>) == 0x48, "ShenronSubject size");
 
 // RTTI ShenronErodeSubject (vtable 0x140f97c88, base ShenronSubject<ShenronErodeCommand>, 0x48 bytes).

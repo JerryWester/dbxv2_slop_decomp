@@ -7368,6 +7368,23 @@ discoveries = ["Defining inline SceneCtrlStage::~SceneCtrlStage() in SceneCtrlSt
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/ShenronAction"
+band = 3
+reason = "Claim #1269: untouched DBXV2 Battle ShenronAction and shared ShenronSubject<T> template. 9/12 exact (1,126/2,109 bytes), 12/12 implemented with MSVC v141 (/Ob2)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Full 12-function TU (0x140240e10..0x1402416aa) between SceneCtrlStage (..0x140240e01) and ShenronActionCreator (0x1402416b0..): std::vector(size_t) (0x140240e10, 0x91B), ShenronAction ctor (0x140240eb0, 0xd9B), ShenronSubject<ShenronActionCommand> dtor (0x140240f90, 0x114B), ShenronAction dtor (0x1402410b0, 0x41B), ShenronSubject deleting dtor (0x140241100, 0x3cB), ShenronAction deleting dtor (0x140241140, 0x6cB), vf45 (0x1402411b0, 0x37B), vf44 (0x1402411f0, 0x31B), GetActionId (0x140241230, 0x9B), ShenronSubject::Remove (0x140241240, 0x18eB), ShenronSubject::Notify (0x1402413d0, 0x135B), and std::_Hash::erase (0x140241510, 0x19bB). RTTI vtables 0x140f96820 (ShenronAction : MobAction, 47 slots), 0x140f969a0 (ShenronSubject<ShenronActionCommand>), 0x140f969b0 (ShenronActionSubject)."
+scope_functions = ["0x140240e10", "0x140240eb0", "0x140240f90", "0x1402410b0", "0x140241100", "0x140241140", "0x1402411b0", "0x1402411f0", "0x140241230", "0x140241240", "0x1402413d0", "0x140241510"]
+class_recovery = "reviewed"
+recovery_notes = "9/12 exact (1,126 of 2,109 bytes; 0 flagged in reloc_targets.py; all 22 relocations across matched functions verified). Full ShenronAction extension layout (+0x3f0..+0x408 over 0x3f0-byte MobAction) and shared ShenronSubject<T>/ShenronObserver<T> template contract recovered in ShenronObserver.h (zero regressions on ShenronActionCreator 5/5, ShenronActionHolder 2/2, ShenronErode 10/11, ShenronErodeBreakCreator 4/4). Three remaining template methods are instruction-equivalent: ~ShenronSubject (91.25%, 0x114 vs 0x114B, r8/rdx register swap in 7-instruction copy loop), Remove (94.55%, 0x18e vs 0x18eB, 8-byte stack save-slot permutation), and Notify (0x135 vs 0x139B, reload of copy._Mylast vs rsi reuse)."
+behavior = "Base class for Shenron battle actions inheriting MobAction: owns a ShenronActionSubject (unordered_set observer registry), notifies observers with command 0 on start (vf44) and command 1 after vf00 on end (vf45), computes action id 1500+offset, and implements ShenronSubject<T> copy-and-detach teardown, remove, and snapshot notify."
+deferred_reason = "Remaining 3/12 functions in ShenronSubject<ShenronActionCommand> differ only in MSVC v141 19.16.27054 local codegen: ~ShenronSubject (0x114 vs 0x114B, 91.25% r8/rdx swap), Remove (0x18e vs 0x18eB, 94.55% stack save-slot order), and Notify (0x135 vs 0x139B, copy._Mylast reload vs rsi reuse)."
+elapsed_hours = 0.15
+iterations = 4
+discoveries = ["MobAction has 43 virtual slots [0]..[42] and a non-virtual destructor (0x1400edbe0); ShenronAction introduces the virtual destructor at slot [43] (+0x158), followed by vf44/vf45/vf46.", "Shared ShenronObserver<T>/ShenronSubject<T> template recovered in include/DBXV2/Game/Battle/ShenronObserver.h and shared cleanly with ShenronErode.h."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/ShenronActionCreator"
 band = 2
 reason = "Claim #1259: untouched DBXV2 Battle Shenron action creator and factory. 5/5 exact (219/219 bytes) with MSVC v141."
@@ -7414,6 +7431,22 @@ deferred_reason = "MSVC v141 19.16.27054 /Ob2 (required for exact inlining of ~S
 elapsed_hours = 0.15
 iterations = 3
 discoveries = ["inline_level = 2 (/Ob2) matches both deleting destructors 0x140251080 (0x5dB) and 0x140251140 (0x31B) 100% exact while preserving out-of-line 0x140251040 (0x34B) and 0x140251130 (0xbB).", "ShenronSubject<ShenronErodeCommand> layout (0x48B) is vptr + std::unordered_set<void*> (0x40B); ShenronErodeSubject::ShenronErodeSubject (0x140250fb0, 0x8cB) matches 100% exact with sub_140047200 (_Buynode0) and sub_14004b9c0 (_Init).", "ShenronErodeObject::GetMatrix (vtable slot 2, 0x1401a6970, 0x29B) returns EmMathConst::mIdentity by value and folds with shared_vfunc_1401A6970; ShenronErodeVfxOwner overrides fold with 0x1401a69c0..0x1401a7140."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/ShenronErodeBreakCreator"
+band = 2
+reason = "Claim #1268: untouched DBXV2 Battle ShenronErodeBreakCreator TU. 4/4 exact (228/228 bytes) with MSVC v141 (/Ob2)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Full 4-function TU (0x14024f500..0x14024f606) between ShenronErodeBreak (..0x14024f4ff) and ShenronErodeBreakEffect (0x14024f610..): ctor (0x14024f500, 0x11B), dtor (0x14024f520, 0xbB), deleting dtor (0x14024f530, 0x31B), and Create override (0x14024f570, 0x97B). RTTI vtable 0x140f98128 (base ShenronErodeCreator, 2 slots)."
+scope_functions = ["0x14024f500", "0x14024f520", "0x14024f530", "0x14024f570"]
+class_recovery = "reviewed"
+recovery_notes = "4/4 exact (228 of 228 bytes, 0 flagged in reloc_targets.py; 2 verified, 4 manually verified: 3x vtable dat_140f98128 and 1x ShenronErodeBreak ctor 0x14024ec30). Full 0x10-byte layout (vptr + int m_count08), ShenronErodeCreator base interface, and ShenronErodeCreateParam caller view recovered."
+behavior = "Concrete creator for ShenronErodeBreak objects: when param->m_type08 == 1, allocates a 0x30-byte ShenronErodeBreak with auto-incremented byte id from m_count08 and param fields (+0x18, +0x1c, +0x10), stores it in *out, and returns non-zero on success."
+elapsed_hours = 0.08
+iterations = 2
+discoveries = ["Create returns int (BOOL) rather than bool (xor eax, eax / setne bl / mov eax, ebx vs xor al, al / setne al).", "inline_level = 2 (/Ob2) inlines ~ShenronErodeBreakCreator into deleting dtor 0x14024f530 (0x31B) while preserving out-of-line 0x14024f520 (0xbB)."]
 
 [[unit]]
 module = "DBXV2"
