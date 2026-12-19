@@ -1234,6 +1234,24 @@ iterations = 2
 discoveries = ["The remaining 207-byte function agrees in all instructions except the ordering of its final descriptor-tail and palette-manager stores.", "Ordinary helper, copy and scope variations did not resolve that scheduling difference; the ten existing matches remain intact.", "#758 extension: elapsed_hours/iterations now cover #758 only (claim to verification about 0.03 h, 2 compile/compare runs); the #192 measurements were 0.039 h and 4 iterations. The implicit copy operations matched on the first build. The deleting destructor first compared against the compiler ??_G (0x3c vs 0x87); retail is the ??_E vector deleting destructor, and the symbol rename alone makes it exact with no source change. Relocations reviewed one-to-one (vtable, ??1, HeapFree import, ??_M = sub_18012caa8)."]
 
 [[unit]]
+module = "render_pass_x64"
+name = "Game/Common/SceneDynToonLightManager"
+band = 3
+reason = "Issue #1298: ready queue rank 3 (render_pass_x64), effort 17.70, medium confidence. Released at 45/48 exact (unchanged from #22/#25 + #34 /fp:fast); Finalize differs only in reverse-loop rotation over m_singletons, and the other two pending functions are MSVC 14.16 <xhash> STL internals."
+scope_reviewed = true
+layout_known = true
+scope_notes = "SceneDynToonLightManager derives from Singleton<SceneDynToonLightManager> with m_initialized (0x08), m_singletons (0x10), m_num (0x18), m_used (0x20), m_entries unordered_map<int, Entry> (0x28), m_controllers (0x68), m_unlit (0x70). All 48 listed functions are reviewed."
+scope_functions = ["0x1800195f0", "0x18001b2e0", "0x18001c480", "0x18001d020", "0x18001e6b0", "0x18001f500", "0x1800401f0", "0x180040240", "0x180040290", "0x1800404c0", "0x1800404e0", "0x1800405b0", "0x180040610", "0x1800406e0", "0x180040720", "0x180040760", "0x180040770", "0x1800407a0", "0x1800408d0", "0x180040910", "0x180040950", "0x180040990", "0x1800409d0", "0x180040ae0", "0x180040c00", "0x180040d20", "0x180040e40", "0x180040f60", "0x180041090", "0x180041110", "0x180041280", "0x180041350", "0x180041410", "0x180041420", "0x180041600", "0x180041640", "0x1800416a0", "0x1800416e0", "0x180041730", "0x1800418c0", "0x180041ab0", "0x180041b00", "0x180041b50", "0x180041d70", "0x180041e20", "0x180041e60", "0x180041e80", "0x180041ea0"]
+blockers = ["Finalize (0x1800407a0, 0x16b vs 0x15e bytes): loop body instructions are identical, but MSVC 19.16.27054 keeps the reverse m_singletons loop top-tested where retail rotates it (sub ecx, 1; js; movsxd rdi, ecx; ...; sub rdi, 1; jns). Tested for, if(!empty()), if(i>=0) do-while (--i>=0 and --i; while(i>=0)), long long i, while(i>0){--i;}, inline helper, and ~SingletonObjList() destructor without matching rotation (#1298). Revisit only with evidence from another matched unit (such as DBXV2 SceneCtrl::Finalize or GameRenderPass::Finalize) that reproduces the same rotated reverse SingletonObjList loop.", "std::_Hash::_Init (0x1800401f0, 0x188 vs 0x8d) and std::_Hash::erase (0x180040290, 0x220 vs 0x1ec): MSVC 14.16.27023 <xhash> STL internal differences (#25, #1298); replacement STL internals are out of scope."]
+deferred_reason = "Released #1298 at 45/48 with no source change; Finalize loop rotation and two <xhash> STL internals remain blocked."
+class_recovery = "partial"
+recovery_notes = "45/48 listed functions exact (init, all CreateAddLightSource* entry points, add/remove/lookup, unlit source, strategy classes, Singleton/SingletonObj, and _Hash::_Insert). Finalize loop rotation and two _Hash STL internals remain."
+behavior = "Manage scene DynToon light source IDs, owning toon containers and rendering unit controllers through strategy objects and an unordered_map."
+elapsed_hours = 0.08
+iterations = 6
+discoveries = ["Claim #1298. Finalize loop body matches retail instruction-for-instruction; only loop rotation differs (same pattern as DBXV2 SceneCtrl::Finalize).", "if (i >= 0) do-while reproduces the entry check (sub ecx, 1; js; movsxd rdi, ecx) but adds an extra rbp/r14 register and test rbp, rbp; jg at the bottom; all other forms remain top-tested. All probes reverted."]
+
+[[unit]]
 module = "xgcore"
 name = "Job/Scheduler"
 band = 5
@@ -2339,6 +2357,24 @@ behavior = "Manage material references/resources, find and edit material techniq
 elapsed_hours = 0.097
 iterations = 4
 discoveries = ["Fetching the name-map singleton before building query arguments removes extra saved registers and reproduces the target query setup; CopyMaterial moves from 310 to 290 bytes against a 294-byte target.", "All call identities in CopyMaterial agree with the target; the final copy call is still four bytes earlier because a redundant signed bounds check is omitted.", "The sixteen previously matched functions retain identical raw bytes and relocation identities; only the two pending functions are assessed as incomplete.", "Unsigned/wide loop counters and ordinary checked-lookup helpers did not reproduce the target validation loop or retained bounds check; those experiments were discarded."]
+
+[[unit]]
+module = "render_pass_x64"
+name = "DynToon/DynToonLightInterface"
+band = 4
+reason = "Issue #1299: ready queue rank 6 (render_pass_x64), effort 22.27, medium confidence. Released at 27/31 exact (unchanged from #20/#21); ApplyShaderConstants differs by a single movups vs movaps load of *position, and the other three pending functions are MSVC 14.16 <deque> _Tidy inlining differences."
+scope_reviewed = true
+layout_known = true
+scope_notes = "DynToonLightInterface derives from Singleton<DynToonLightInterface> and DynToonLightInterfaceLayoutFixer with m_initialized (0x0010), m_basic[32] (0x0020), m_emlight[32] (0x0c20), m_free[2] deque (0x1420), m_used[2] set (0x1470). All 31 listed functions are reviewed."
+scope_functions = ["0x1800194f0", "0x18001b1e0", "0x18001bf80", "0x18001e630", "0x18001f480", "0x18004f240", "0x18004f3a0", "0x18004f3e0", "0x18004f410", "0x18004f590", "0x18004f660", "0x18004f6a0", "0x18004f780", "0x18004f820", "0x18004f860", "0x18004f9c0", "0x18004fa80", "0x18004fb60", "0x18004fb70", "0x18004fb90", "0x18004fd30", "0x18004fd70", "0x18004fdb0", "0x18004ff50", "0x18004ffe0", "0x18004fff0", "0x180050040", "0x180050180", "0x1800501c0", "0x1800502a0", "0x1800505d0"]
+blockers = ["ApplyShaderConstants (0x18004f860, 0x155 vs 0x155 bytes, 98.84%): single movups vs movaps load of *position in rdi across virtual calls. Tested pos.v = position->v (changes store to movaps 0x154 while load stays movups), const EmVector& ref, inline getLightPos helper, inverted if(!position), and two-if without else (#1299). Revisit only if EmVector declaration/alignment evidence from other matched callers explains aligned pointer loads without regressing DynToonLightSourceEmLight::GetPosition.", "setupLightSrcManagement (0x1800502a0, 0x328 vs 0x2a7), shutdownLightSrcManagement (0x1800505d0, 0x229 vs 0x1a0), and ~deque (0x18004f590, 0xd0 vs 0x2f): MSVC 14.16.27023 <deque> keeps _Tidy out of line where retail inlines _Tidy into ~deque (#21, #1299)."]
+deferred_reason = "Released #1299 at 27/31 with no source change; ApplyShaderConstants movups/movaps and three <deque> _Tidy inlining differences remain blocked."
+class_recovery = "partial"
+recovery_notes = "27/31 listed functions exact (ctor/dtor, init/finalize wrappers, Create/Release light sources, Singleton/deque/set helpers). ApplyShaderConstants (98.84%) and three <deque> _Tidy inlining functions remain."
+behavior = "Manage fixed pools of 32 Basic and 32 EmLight DynToon light sources with deque free lists and set used lists, and upload light parameters and colors to pixel shader constants."
+elapsed_hours = 0.08
+iterations = 5
+discoveries = ["Claim #1299. ApplyShaderConstants differs only in movups vs movaps on [rdi] (*position) after 4 virtual calls; pos.v = position->v emits movups + movaps (0x154) instead of movaps + movdqa (0x155).", "Named local std::deque empty swap in shutdownLightSrcManagement does not trigger _Tidy inlining (0x1a7 vs 0x229). All source probes reverted."]
 
 [[unit]]
 module = "render_pass_x64"
