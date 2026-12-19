@@ -2,6 +2,7 @@
 #include "Game/Battle/QTEControl.h"
 #include "Game/Battle/QTEActionFactory.h"
 #include "Game/Battle/QTEInputActionBase.h"
+#include "Game/Battle/QTEHudInfo.h"
 
 namespace XG { namespace Game { namespace Battle {
 
@@ -16,19 +17,6 @@ struct QTEBattleSystem {
     QTEHudOwner* m_hud_owner4a58;
 };
 extern QTEBattleSystem* g_1415681c0;
-
-// GUESS: name. Prompt description passed to QTEBtlHud::Show.
-struct QTEHudInfo {
-    QTEHudInfo(int type, float time04, float time08, int buttons, int flags, int layout)
-        : m_type00(type), m_time04(time04), m_time08(time08), m_buttons0c(buttons), m_flags10(flags),
-          m_layout14(layout) {}
-    int m_type00;
-    float m_time04;
-    float m_time08;
-    int m_buttons0c;
-    int m_flags10;
-    int m_layout14;
-};
 
 void sub_140173ac0(void* object);
 extern void* g_14157fa70;
