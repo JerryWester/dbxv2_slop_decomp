@@ -5849,6 +5849,23 @@ discoveries = ["0x1401018f0 was mislabeled as MobActionVibration_ctor_or_dtor_1 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/MobShareStateBlowDown"
+band = 4
+reason = "Claim #1288 (core combat vertical slice Pillar #4b: MobShareStateBlowDown knockback launch, heavy stamina break, ceiling clamp, & wall-splat): 1/3 exact (ResetBlowDownState 100% 0x1eB; OnEnter 0x432 vs 0x41eB, OnUpdate 0x3fd vs 0x426B), 3/3 implemented with MSVC v141 (/Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Complete 3-function TU (0x140122530..0x140122d8f) before MobShareStateBoostDash (0x140122d90..): OnEnter (0x140122530, 0x6B + 5 chained fragments = 0x432B = 1,074B including jump table), OnUpdate (0x140122970, 0x3fdB = 1,021B), and ResetBlowDownState (vf16, 0x140122d70, 0x1eB leaf)."
+scope_functions = ["0x140122530", "0x140122970", "0x140122d70"]
+class_recovery = "reviewed"
+recovery_notes = "1/3 exact (30/2,125 bytes; 0 flagged in reloc_targets.py; 1 verified + 0 unresolved relocation on ResetBlowDownState). Complete 0x80-byte layout (MobStateShareBase 0x28B + m_ceilingClamped28, m_ceilingVel30, m_ceilingDisp40, m_delayAccel50, m_launchAccel60, m_remoteGroundGrace70, m_facingApplied74) and 17-slot vtable (0x140f6e6c0) recovered. OnEnter (0x432 vs 0x41eB) and OnUpdate (0x3fd vs 0x426B) implement all knockback BAC selection, heavy stamina-break >25% threshold, ceiling-clamp integration, ground/wall-splat transitions, and pitch alignment."
+behavior = "Implements fighter knockback launch state (MOB_STATE_BLOW_DOWN = 0x20): on entry selects knockback BAC from active BdmSubEntry::m_damageType (Mob+0x1d94: 0x19->0x115/0x116, 0x1a->0x117/0x118, 0x1b->0x119/0x11a, default->0xa8/0xa9; overridden to 0xc3..0xc6 when knockback speed < 0.05f, and forced front when Mob+0x1df8 bit 28 is set), applies Heavy Stamina Break when bdmType==0x14 and prevState!=MOB_STATE_STUN and charaKind!=3 (calling MobApplyStaminaBreak with 4.0f if stamina > 25% else -1.0f and crediting attacker/victim guard-break stats), and sets Mob+0x8c=1 (face opposite velocity) for front knockbacks {0xa8,0xc3,0xc4,0x115,0x117,0x119} or 2 otherwise. On update aligns facing to Mob+0x1a90 on first frame, integrates parabolic ceiling-clamped motion when ceiling contact (0x140279620) occurs, transitions on ground contact to MOB_STATE_DOWN_RECOVERY (0x11) / MOB_STATE_DOWN (0x0f when Mob+0x1df8 bit 23 set) / MOB_STATE_BOUND (0x0e), transitions on wall collision (0x140118c40) to MOB_STATE_WALL_DOWN (0x22), and updates body pitch via DirToAngles/MobSetPitch."
+deferred_reason = "OnEnter (0x432 vs 0x41eB) and OnUpdate (0x3fd vs 0x426B) have only local MSVC 19.16 SSE/register scheduling and jump-table layout differences."
+elapsed_hours = 0.08
+iterations = 1
+discoveries = ["Heavy Stamina Break on BlowDown triggers when BDM damage type (Mob+0x1d94) == 0x14, prevState != MOB_STATE_STUN (0x26), and charaKind (Mob+0x40) != 3: if (curStamina/maxStamina)*100 > 25.0f (Mob+0x16c/+0x170) it passes 4.0f (short break), else -1.0f (full break) to MobApplyStaminaBreak (0x1400d8f50).", "Mob+0x8c selects knockback facing direction: 1 (face opposite velocity) for front knockback BACs {0xa8, 0xc3, 0xc4, 0x115, 0x117, 0x119}, 2 (face along velocity) otherwise; back knockbacks {0xa9, 0x116, 0x118} negate body pitch and {0x119, 0x11a} zero pitch.", "Wall-splat detection calls MobStateCheckWallCollision(this, 0.5f, &wallNormal) (0x140118c40), faces wallNormal via MobSetFaceDir, and transitions to MOB_STATE_WALL_DOWN (0x22)."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/MobShareStateDamage"
 band = 3
 reason = "Claim #1285 (core combat vertical slice Pillar #4b: MobShareStateDamage standing hitstun & 3x3x4 BDM hit-reaction selector): 2/3 exact (300/1,226 bytes; OnEnter 100% 0x8eB, OnUpdate 100% 0x9eB, SelectDamageBacId 85.23% 925/926B), 3/3 implemented with MSVC v141 (/Ob1)."
