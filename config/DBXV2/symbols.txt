@@ -5363,10 +5363,10 @@
 0x140129320 0xf4 XG::Game::Battle::MobShareStateDokabaki::vf03 kind=func  # guess
 0x140129414 0x146 frag_140129414 kind=frag
 0x14012955a 0x53 frag_14012955a kind=frag
-0x1401295b0 0x31 XG::Game::Battle::MobShareStateDown::vf01 kind=func  # guess
+0x1401295b0 0x31 ?OnEnter@MobShareStateDown@Battle@Game@XG@@UEAAXXZ kind=func  # high
 0x1401295e1 0x70 frag_1401295e1 kind=frag
 0x140129651 0x12 frag_140129651 kind=frag
-0x140129670 0xf0 XG::Game::Battle::MobShareStateDown::vf03 kind=func  # guess
+0x140129670 0xf0 ?OnUpdate@MobShareStateDown@Battle@Game@XG@@UEAAHM@Z kind=func  # high
 0x140129760 0x38 XG::Game::Battle::MobShareStateDownRecovery::vf01 kind=func  # guess
 0x140129798 0x6b frag_140129798 kind=frag
 0x140129803 0x44c frag_140129803 kind=frag

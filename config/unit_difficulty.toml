@@ -5934,6 +5934,22 @@ discoveries = ["Blockstun BAC IDs are selected from adjusted Mob+0x1df8 flags (0
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/MobShareStateDown"
+band = 2
+reason = "Claim #1294 (core combat vertical slice Pillar #4b: MobShareStateDown knockdown state): 2/2 exact (419/419 bytes = 100%; OnEnter 100% 0xb3B, OnUpdate 100% 0xf0B) with MSVC v141 (/Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Complete 2-function TU (0x1401295b0..0x14012975f) immediately before MobShareStateDownRecovery (0x140129760..): OnEnter (0x1401295b0, 0xb3B) and OnUpdate (0x140129670, 0xf0B)."
+scope_functions = ["0x1401295b0", "0x140129670"]
+class_recovery = "reviewed"
+recovery_notes = "2/2 exact (419/419 bytes = 100%; 0 flagged in reloc_targets.py; 3 verified + 8 manually audited unresolved relocations mapping 1:1 to IsMobRemote 0x1400d02d0, MobGetStatusFlags 0x1400c8b00, kDownBacTable 0x140f719d8, MobPlayAction 0x1400c3be0, MobGetActionMapper 0x1400c8a70, and MobSetGrounded 0x1400d0ed0). Complete 0x28-byte layout (inherits MobStateShareBase with no extra fields) and 16-slot vtable (0x140f6e980) recovered."
+behavior = "Implements fighter Knockdown state (MOB_STATE_DOWN = 0x0f). OnEnter selects knockdown BAC from the 12-entry table at 0x140f719d8 ({0x51,0x52, 0xc8,0xc9, 0x2ee,0x2ef, 0xdc,0xdd, 0xde,0xdf, 0x2f0,0x2f1}) indexed by face-down posture (Mob+0x8c == 2 -> +1), forced-hover (MobGetStatusFlags & 0x10 -> +2) vs hard-knockdown (Mob+0x1df8 & 0x800000 -> +4), and boss guard-broken (Mob::vf62 -> +6), plays the BAC unless arriving from MOB_STATE_CMN_REACTION (0x2e), and sets m_stateTimer14 = 1/6 s (10 frames, 0x3e2aaaab). OnUpdate checks CheckCancelTransition, then once BDM knockdown lock timer (Mob+0x1e40) <= 0 transitions to MOB_STATE_DOWN_RECOVERY (0x11) if CanEnterAction() triggers, or MOB_STATE_WAKEUP (0x10) once m_stateTimer14 <= 0 (gated by ActionMapper::vf09 when boss guard-broken), while decrementing m_stateTimer14 to 0."
+elapsed_hours = 0.04
+iterations = 2
+discoveries = ["12-entry knockdown BAC table at 0x140f719d8 maps normal (0x51/0x52), hover (0xc8/0xc9), hard knockdown (0x2ee/0x2ef), and boss-broken variants (0xdc/0xdd, 0xde/0xdf, 0x2f0/0x2f1) indexed by Mob+0x8c == 2 (face-down).", "Minimum knockdown time before auto-wakeup is 1/6 s (10 frames, 0x3e2aaaab) in m_stateTimer14, gated by BDM knockdown lock timer at Mob+0x1e40; tech recovery (MOB_STATE_DOWN_RECOVERY = 0x11) can interrupt as soon as Mob+0x1e40 <= 0."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/MobShareStateFall"
 band = 2
 reason = "Claim #1292 (core combat vertical slice Pillar #4b: MobShareStateFall descend/fall movement state): 2/2 exact (507/507 bytes = 100%; OnEnter 100% 0x6dB, OnUpdate 100% 0x18eB) on first compile with MSVC v141 (/Ob1)."
