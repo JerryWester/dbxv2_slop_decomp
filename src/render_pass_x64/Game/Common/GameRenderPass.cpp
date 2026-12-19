@@ -463,12 +463,14 @@ void GameRenderPass::DrawRectangleScreenViewPos(EmDrawContext* context, float un
         vertices[i].texcoord[1] = (float)(i >> 1);
     }
 
-    Eva::EmMatrix m = Eva::EmMathConst::mIdentity;
+    Eva::EmMatrix m;
+    m.Row(0) = Eva::EmMathConst::mIdentity.Row(0);
+    m.Row(1) = Eva::EmMathConst::mIdentity.Row(1);
+    m.Row(2) = Eva::EmMathConst::mIdentity.Row(2);
+    m.Row(3) = Eva::EmMathConst::mIdentity.Row(3);
     orthoOffCenter(m, 0.0f, width, height, 0.0f, 0.0f, 1.0f);
-    Eva::EmMatrix t;
-    for (int i = 0; i < 4; ++i)
-        for (int j = 0; j < 4; ++j) t.m[i][j] = m.m[j][i];
-    device->SetVertexShaderConstantF(0, &t.m[0][0], 4);
+    _MM_TRANSPOSE4_PS(m.r[0], m.r[1], m.r[2], m.r[3]);
+    device->SetVertexShaderConstantF(0, &m.m[0][0], 4);
     device->DrawPrimitiveDirect((Eva::EmPrimitiveType)5, 2, vertices, sizeof(Vertex));
 }
 
