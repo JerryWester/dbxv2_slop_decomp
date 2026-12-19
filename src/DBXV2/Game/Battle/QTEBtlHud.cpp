@@ -1,9 +1,11 @@
 #include "Game/Battle/QTEBtlHud.h"
 #include "Game/Battle/QTEHudInfo.h"
 #include "Game/Sprite/Sprite.h"
+#include "Game/Sprite/System.h"
 #include "Eva/EmMath.h"
 #include <algorithm>
 #include <cstring>
+#include <unordered_map>
 
 namespace XG { namespace Game { namespace Battle {
 
@@ -569,6 +571,133 @@ void sub_1401f1540(void* hud, int state) {
         break;
     }
     view->m_state14 = state;
+}
+
+// The caller exposes two borrowed resource pointers. This is only the touched
+// prefix of its carrier; it is independent of the provisional QTEHudInfo.
+namespace {
+struct QTEBtlHudResourceView {
+    void* m_provider00;
+    void* m_auxiliary08;
+};
+static_assert(offsetof(QTEBtlHudResourceView, m_auxiliary08) == 8, "observed resource pointer");
+}
+
+// Four hashed key bytes and the node's DWORD value identify this standard map.
+// The original global name and its contents remain unknown.
+extern std::unordered_map<unsigned int, unsigned int> g_141581740;
+
+void sub_1401f1a40(void* hud, const void* resources) {
+    QTEBtlHud* view = static_cast<QTEBtlHud*>(hud);
+    const QTEBtlHudResourceView* resource = static_cast<const QTEBtlHudResourceView*>(resources);
+    if (view->m_word10 != 0) return;
+    QTEBtlHudRecordView* record = view->m_records20;
+    for (ptrdiff_t count = 23; count != 0; --count, ++record) {
+        if (!record->m_element00.m_sprite00) {
+            Sprite::Sprite* sprite = XG_NEW Sprite::Sprite;
+            sprite->Bind(resource->m_provider00, resource->m_auxiliary08);
+            sprite->SetFrame(0.0f);
+            sprite->SetPaused(1);
+            sprite->SetVisible(0);
+            record->m_element00.m_sprite00 = sprite;
+        }
+    }
+    for (int key = 0; key < 23; ++key) {
+        if (g_141581740.find(key) != g_141581740.end()) {
+            view->m_words5e0[key] = g_141581740.at(key);
+        }
+    }
+    view->m_words63c[0] = 1;
+    view->m_words63c[1] = 1;
+    view->m_words63c[17] = 1;
+    view->m_words63c[19] = 1;
+    view->m_words63c[20] = 1;
+    view->m_words63c[21] = 1;
+    view->m_records20[2].m_link10 = &view->m_records20[0];
+    view->m_records20[3].m_link10 = &view->m_records20[0];
+    view->m_records20[4].m_link10 = &view->m_records20[0];
+    view->m_records20[5].m_link10 = &view->m_records20[0];
+    view->m_records20[9].m_link10 = &view->m_records20[0];
+    view->m_records20[10].m_link10 = &view->m_records20[0];
+    view->m_records20[11].m_link10 = &view->m_records20[0];
+    view->m_records20[12].m_link10 = &view->m_records20[0];
+    view->m_records20[13].m_link10 = &view->m_records20[0];
+    view->m_records20[14].m_link10 = &view->m_records20[0];
+    view->m_records20[15].m_link10 = &view->m_records20[0];
+    view->m_records20[16].m_link10 = &view->m_records20[0];
+    view->m_records20[8].m_link10 = &view->m_records20[0];
+    view->m_records20[18].m_link10 = &view->m_records20[0];
+    view->m_records20[7].m_link10 = &view->m_records20[1];
+    sub_1401f1e20(view);
+    void* elements[2] = {&view->m_records20[4], &view->m_records20[5]};
+    sub_1401f27f0(&view->m_gauge700, elements);
+    elements[0] = &view->m_records20[3];
+    elements[1] = &view->m_records20[6];
+    sub_1401f2580(&view->m_command728, elements);
+    view->m_word10 = 1;
+}
+
+void sub_1401f2150(void* hud, float elapsed) {
+    QTEBtlHud* view = static_cast<QTEBtlHud*>(hud);
+    QTEBtlHudRecordView* record = view->m_records20;
+    const unsigned int* indices = view->m_words5e0;
+    const unsigned int* enabled = view->m_words63c;
+    for (ptrdiff_t count = 23; count != 0; --count, ++record, ++indices, ++enabled) {
+        if (Sprite::Sprite* sprite = record->m_element00.m_sprite00) sprite->UpdateFrame();
+        if (*enabled) {
+            float frame = record->m_element00.m_float0c;
+            Eva::EmColor color = Eva::EmMathConst::cZero;
+            Eva::EmVector scale = Eva::EmMathConst::vOne;
+            Sprite::sub_140365d00(&record->m_vector20, &color, &scale, nullptr,
+                                  record->m_element00.m_sprite00, static_cast<int>(*indices),
+                                  frame, frame, frame, 0);
+            record->m_float30 = color.a;
+            record->m_float38 = scale.y;
+            record->m_float34 = scale.x;
+        }
+    }
+    switch (view->m_state14) {
+    case 0:
+        break;
+    case 1:
+        sub_1401f3040(&view->m_records20[0].m_element00, elapsed);
+        sub_1401f3040(&view->m_records20[1].m_element00, elapsed);
+        sub_1401f23b0(view, elapsed);
+        if (!(50.0f > view->m_records20[0].m_element00.m_float0c) && view->m_state14 != 2) {
+            view->m_state14 = 2;
+        }
+        break;
+    case 2:
+        sub_1401f23b0(view, elapsed);
+        break;
+    case 3: {
+        float time;
+        if (view->m_word7e0 != 0) {
+            sub_1401f3040(&view->m_records20[19].m_element00, elapsed);
+            sub_1401f3040(&view->m_records20[20].m_element00, elapsed);
+            sub_1401f3040(&view->m_records20[21].m_element00, elapsed);
+            sub_1401f3040(&view->m_records20[22].m_element00, elapsed);
+            sub_1401f3040(&view->m_records20[1].m_element00, elapsed);
+            time = view->m_records20[19].m_element00.m_float0c;
+        } else {
+            sub_1401f3040(&view->m_records20[0].m_element00, elapsed);
+            sub_1401f3040(&view->m_records20[1].m_element00, elapsed);
+            time = view->m_records20[0].m_element00.m_float0c - 100.0f;
+        }
+        if (time >= 50.0f && view->m_state14 != 0) {
+            for (long long i = 0; i < 23; ++i) {
+                if (static_cast<unsigned long long>(i) <= 22) {
+                    if (Sprite::Sprite* sprite = view->m_records20[i].m_element00.m_sprite00) sprite->SetVisible(0);
+                }
+            }
+            view->m_state14 = 0;
+        }
+        sub_1401f2b00(&view->m_call758);
+        break;
+    }
+    default:
+        break;
+    }
 }
 
 }}}

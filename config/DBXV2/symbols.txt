@@ -9202,7 +9202,7 @@
 0x1401f1a10 0xc sub_1401f1a10 kind=leaf
 0x1401f1a20 0xc sub_1401f1a20 kind=leaf
 0x1401f1a30 0x7 ?sub_1401f1a30@Battle@Game@XG@@YAXPEAXH@Z kind=leaf
-0x1401f1a40 0x312 sub_1401f1a40 kind=func
+0x1401f1a40 0x312 ?sub_1401f1a40@Battle@Game@XG@@YAXPEAXPEBX@Z kind=func
 0x1401f1d60 0x72 ?sub_1401f1d60@Battle@Game@XG@@YAXPEAX@Z kind=leaf
 0x1401f1de0 0x35 sub_1401f1de0 kind=func
 0x1401f1e20 0x1b3 ?sub_1401f1e20@Battle@Game@XG@@YAXPEAX@Z kind=func
@@ -9211,7 +9211,7 @@
 0x1401f2002 0x38 frag_1401f2002 kind=frag
 0x1401f203a 0xff frag_1401f203a kind=frag
 0x1401f2139 0x14 frag_1401f2139 kind=frag
-0x1401f2150 0x255 sub_1401f2150 kind=func
+0x1401f2150 0x255 ?sub_1401f2150@Battle@Game@XG@@YAXPEAXM@Z kind=func
 0x1401f23b0 0x81 ?sub_1401f23b0@Battle@Game@XG@@YAXPEAXM@Z kind=func
 0x1401f2440 0x15 ??0QTEBtlHudActionBase@Battle@Game@XG@@QEAA@XZ kind=leaf
 0x1401f2460 0xb ??1QTEBtlHudActionBase@Battle@Game@XG@@UEAA@XZ kind=leaf
@@ -73977,3 +73977,4 @@
 0x1412d0414 0x4 _Init_thread_epoch kind=data  # CRT tlssup: TLS template +4, SECREL target (#579)
 0x1414b96ac 0x0 NvOptimusEnablement kind=data  # exact (export)
 0x1414b96b0 0x0 AmdPowerXpressRequestHighPerformance kind=data  # exact (export)
+0x141581740 0x40 ?g_141581740@Battle@Game@XG@@3V?$unordered_map@IIU?$hash@I@std@@U?$equal_to@I@2@V?$allocator@U?$pair@$$CBII@std@@@2@@std@@A kind=data
