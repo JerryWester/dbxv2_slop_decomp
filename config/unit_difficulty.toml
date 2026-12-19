@@ -5849,6 +5849,23 @@ discoveries = ["0x1401018f0 was mislabeled as MobActionVibration_ctor_or_dtor_1 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/MobShareStateDamageGuard"
+band = 2
+reason = "Claim #1284 (core combat vertical slice Pillar #4b: MobShareStateDamageGuard blockstun): 1/2 exact (135/335 bytes; OnUpdate 100% 0x87B, OnEnter 0xc8 vs 0xd4B register coloring), 2/2 implemented with MSVC v141 (/Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Complete 2-function TU (0x140128e80..0x140128fdf) between MobShareStateDamageAir (..0x140128e7f) and MobShareStateDead (0x140128fe0..): OnEnter (0x140128e80, 0xc8B) and OnUpdate (0x140128f50, 0x87B)."
+scope_functions = ["0x140128e80", "0x140128f50"]
+class_recovery = "reviewed"
+recovery_notes = "1/2 exact (135/335 bytes; 0 flagged in reloc_targets.py; 4 verified + 2 manually audited unresolved relocations mapping 1:1 to IsMobRemote 0x1400d02d0 and IsMobLocal 0x1400d0210). Complete 0x28-byte layout (inherits MobStateShareBase with no extra fields) and 16-slot vtable (0x140f6e8f8) recovered. OnEnter (0xc8 vs 0xd4B) has 100% identical logic and relocations, differing only in register allocation (rbx/rdi swap and deferring airborne flag test across MobGetActionMapper)."
+behavior = "Implements fighter blockstun state (MOB_STATE_DAMAGE_GUARD = 0x15): on entry reverts transformation if 0x1400d00c0(-1.0f) triggers, adjusts pending damage flags (Mob+0x1df8) via 0x14011fb50, selects blockstun BAC ID from bits 8/9 (default 0x3c/0x3d light, bit 8 -> 0x3e/0x3f medium, bit 9 -> 0x40/0x41 heavy; +1 when airborne Mob+0x54 & 0x30), maps through ActionMapper::ResolveBacId (slot 6), and plays the action; on update checks BCM cancel transitions (e.g. Evasive), then upon IsCurrentAnimFinished() returns CheckMovementOrIdle(0, 0) for local Mobs or MOB_STATE_GUARD (9) otherwise."
+deferred_reason = "OnEnter (0xc8 vs 0xd4B) differs only by MSVC 19.16 register coloring (rbx/rdi swap and saving rsi across MobGetActionMapper)."
+elapsed_hours = 0.08
+iterations = 3
+discoveries = ["Blockstun BAC IDs are selected from adjusted Mob+0x1df8 flags (0x14011fb50): default 0x3c/0x3d (light), bit 8 -> 0x3e/0x3f (medium), bit 9 -> 0x40/0x41 (heavy), +1 if airborne (Mob+0x54 & 0x30), then passed through ActionMapper::ResolveBacId (slot 6).", "When blockstun finishes, local Mobs exit via CheckMovementOrIdle(0, 0) while non-local Mobs transition directly to MOB_STATE_GUARD (9)."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/MobShareStateGuard"
 band = 2
 reason = "Claim #1281 (core combat vertical slice Pillar #4b: MobShareStateGuard): 2/3 exact (232/986 bytes; OnEnter 100% 0xd1B, ResetDeflectState 100% 0x17B, OnUpdate 98.16% exact size 0x2f2B), 3/3 implemented with MSVC v141 (/Ob1)."

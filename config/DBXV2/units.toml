@@ -1360,6 +1360,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/MobShareStateDamageGuard"
+source = "src/DBXV2/Game/Battle/MobShareStateDamageGuard.cpp"
+complete = false
+functions = [
+  "0x140128e80",
+  "0x140128f50",
+]
+
+[[unit]]
 name = "Game/Battle/MobShareStateGuard"
 source = "src/DBXV2/Game/Battle/MobShareStateGuard.cpp"
 complete = false
