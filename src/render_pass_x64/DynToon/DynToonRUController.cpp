@@ -139,7 +139,12 @@ void DrawToonClusterCustomColor(unsigned int canvas, const DynToonCluster* clust
             float w = (float)width;
             float h = (float)height;
             float rh = 1.0f / (0.0f - h);
-            EmMatrix m = EmMathConst::mIdentity;
+            const EmMatrix& id = EmMathConst::mIdentity;
+            EmMatrix m;
+            m.Row(0) = id.Row(0);
+            m.Row(1) = id.Row(1);
+            m.Row(2) = id.Row(2);
+            m.Row(3) = id.Row(3);
             m.m[0][0] = 2.0f / w;
             m.m[1][1] = rh + rh;
             m.m[2][2] = 1.0f;
@@ -231,7 +236,7 @@ void DrawToonCluster(unsigned int canvas, const DynToonCluster* cluster) {
     portfolio->SetRenderTarget(context, 1, 0);
     portfolio->SetDepthStencil(context, 0);
     device->ApplyRenderTarget();
-    unsigned int width, height;
+    unsigned int height, width;
     EmCanvasPortfolio::GetInstance()->GetCanvas(canvas)->GetPixelSizeTex(width, height);
     context->GetShaderContext()->SetScreenSize2D(width, height);
 
@@ -263,12 +268,17 @@ void DrawToonCluster(unsigned int canvas, const DynToonCluster* cluster) {
 
             // Off-centre orthographic projection (left 0, right w, bottom h,
             // top 0, near 0, far 1), transposed for the shader.
-            float w = (float)width;
             float h = (float)height;
+            float w = (float)width;
             float rw = 1.0f / (w - 0.0f);
             float rh = 1.0f / (0.0f - h);
             float range = 1.0f / (1.0f - 0.0f);
-            EmMatrix m = EmMathConst::mIdentity;
+            const EmMatrix& id = EmMathConst::mIdentity;
+            EmMatrix m;
+            m.Row(0) = id.Row(0);
+            m.Row(1) = id.Row(1);
+            m.Row(2) = id.Row(2);
+            m.Row(3) = id.Row(3);
             m.m[0][0] = rw + rw;
             m.m[1][1] = rh + rh;
             m.m[2][2] = range;
