@@ -25,6 +25,7 @@ void sub_1401f1540(void* hud, int state);
 void sub_1401f2630(void* action, int value);
 void sub_1401f2640(void* action, int type, int buttons);
 void sub_1401f2e10(void* action, float value, float threshold);
+void sub_1401f2c60(void* action, const void* elements);
 // Caller-only views of the previously reviewed CallView helpers.
 void sub_1401f2a10(void* action);
 void sub_1401f29d0(void* action, int value);
@@ -42,6 +43,51 @@ void sub_140663110(void* receiver);
 void sub_140663cc0(void* output, void* pointer, unsigned int word,
                    Eva::EmVector* first, float scalar, Eva::EmVector* second,
                    unsigned int flag);
+// Shared leaf identity only; its body and original getter name are unreviewed.
+extern "C" int shared_vfunc_1402B53C0(void* receiver);
+
+void sub_1401f17e0(void* hud) {
+    QTEBtlHud* view = static_cast<QTEBtlHud*>(hud);
+    if (view->m_state14 == 0) return;
+    QTEBtlHudRecordView* record = view->m_records20;
+    const unsigned int* indices = view->m_words5e0;
+    for (ptrdiff_t count = 23; count != 0; --count, ++record, ++indices) {
+        Sprite::Sprite* sprite = record->m_element00.m_sprite00;
+        if (!sprite) continue;
+        Eva::EmVector position = record->m_vector20;
+        int index = static_cast<int>(*indices);
+        float frame = record->m_element00.m_float0c;
+        float channel3 = record->m_element00.m_float08;
+        float alpha = record->m_float30;
+        int visible = shared_vfunc_1402B53C0(sprite);
+        QTEBtlHudRecordView* link = record->m_link10;
+        float scaleX = record->m_float34;
+        float scaleY = record->m_float38;
+        if (link) {
+            position = position + link->m_vector20;
+            alpha *= link->m_float30;
+            scaleX *= link->m_float34;
+            scaleY *= link->m_float38;
+        }
+        if (index >= 0 && visible) {
+            sprite->DrawSimple(index, frame, &position.x, alpha, 0.0f,
+                               scaleX, scaleY, 1.0f, 1.0f, 0,
+                               channel3, -1.0f, -1.0f, 0, 0);
+        }
+    }
+}
+
+void sub_1401f1e20(void* hud) {
+    QTEBtlHud* view = static_cast<QTEBtlHud*>(hud);
+    void* elements[9];
+    std::fill_n(elements, 8, static_cast<void*>(0));
+    const int first[4] = {9, 10, 11, 12};
+    const int second[4] = {13, 14, 15, 16};
+    for (int i = 0; i < 4; ++i) elements[i] = &view->m_records20[first[i]];
+    for (int i = 0; i < 4; ++i) elements[i + 4] = &view->m_records20[second[i]];
+    elements[8] = &view->m_records20[8];
+    sub_1401f2c60(&view->m_timer698, elements);
+}
 
 // The record defaults and member initialization order are observed. The
 // repeated pointer clears and zero fills are retained from the normal body.

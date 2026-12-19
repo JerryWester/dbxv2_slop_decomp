@@ -9193,7 +9193,7 @@
 0x1401f1797 0xb frag_1401f1797 kind=frag
 0x1401f17b0 0xc sub_1401f17b0 kind=leaf
 0x1401f17c0 0x13 sub_1401f17c0 kind=leaf
-0x1401f17e0 0x14 sub_1401f17e0 kind=func
+0x1401f17e0 0x14 ?sub_1401f17e0@Battle@Game@XG@@YAXPEAX@Z kind=func
 0x1401f17f4 0x1a7 frag_1401f17f4 kind=frag
 0x1401f199b 0x8 frag_1401f199b kind=frag
 0x1401f19b0 0x11 sub_1401f19b0 kind=leaf  # QTEBtlHud: hide unless +0x14 is 0 (QTEActionFactory HUD helper callee); #734
@@ -9205,7 +9205,7 @@
 0x1401f1a40 0x312 sub_1401f1a40 kind=func
 0x1401f1d60 0x72 ?sub_1401f1d60@Battle@Game@XG@@YAXPEAX@Z kind=leaf
 0x1401f1de0 0x35 sub_1401f1de0 kind=func
-0x1401f1e20 0x1b3 sub_1401f1e20 kind=func
+0x1401f1e20 0x1b3 ?sub_1401f1e20@Battle@Game@XG@@YAXPEAX@Z kind=func
 0x1401f1fe0 0x6 ?Show@QTEBtlHud@Battle@Game@XG@@QEAAXAEBUQTEHudInfo@234@@Z kind=func # guess
 0x1401f1fe6 0x1c frag_1401f1fe6 kind=frag
 0x1401f2002 0x38 frag_1401f2002 kind=frag
