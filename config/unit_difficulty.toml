@@ -5849,6 +5849,23 @@ discoveries = ["0x1401018f0 was mislabeled as MobActionVibration_ctor_or_dtor_1 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/MobShareStateDamage"
+band = 3
+reason = "Claim #1285 (core combat vertical slice Pillar #4b: MobShareStateDamage standing hitstun & 3x3x4 BDM hit-reaction selector): 2/3 exact (300/1,226 bytes; OnEnter 100% 0x8eB, OnUpdate 100% 0x9eB, SelectDamageBacId 85.23% 925/926B), 3/3 implemented with MSVC v141 (/Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Complete 3-function TU (0x140128650..0x140128b1f) before MobShareStateDamageAir (0x140128b20..): OnEnter (0x140128650, 0x8eB), OnUpdate (0x1401286e0, 0x9eB), and SelectDamageBacId (0x140128780, 0x39eB = 926B). Vtable slot [16] is ICF-folded shared_vfunc_140029C70."
+scope_functions = ["0x140128650", "0x1401286e0", "0x140128780"]
+class_recovery = "reviewed"
+recovery_notes = "2/3 exact (300/1,226 bytes; 0 flagged in reloc_targets.py; 7 verified + 9 manually audited unresolved relocations mapping 1:1 to IsMobRemote, __real@bf800000, MobCheckTransformReset, MobRevertTransform, MobGetGuardMoveMode, and MobPlayAction). Complete 0x30-byte layout (MobStateShareBase 0x28B + m_deferredPlay28), 17-slot vtable (0x140f6e7d8), and the complete 3x3x4 BDM damage reaction BAC matrix + 36-entry fallback table (0x140f71930) recovered. SelectDamageBacId (85.23%, 0x39e vs 0x39dB) has 100% identical 3x3x4 table generation and 64-bit modulo fallback, differing only by register coloring around the EmRandom::GetInt() tail."
+behavior = "Implements fighter standing hitstun (MOB_STATE_DAMAGE = 0x13): on entry reverts transformation if 0x1400d00c0(-1.0f) triggers, defers BAC play if MobGetGuardMoveMode == 0xb, else calls SelectDamageBacId() and plays the hitstun BAC; on update resolves deferred play once mode != 0xb, checks BCM cancels (Z-vanish / Evasive), and exits via CheckMovementOrIdle(0, 0) once IsCurrentAnimFinished() or m_deferredPlay28 != 0. SelectDamageBacId decodes adjusted Mob+0x1df8 flags (0x14011fb50) across 3 vertical zones (bit 0 High, bit 1 Mid, bit 2 Low), 3 directions (bit 3 Left, bit 4 Right, bit 5 Back), and 4 severities (allowLight ret, bit 7, bit 8, bit 9), picks uniformly via Eva::EmRandom::GetInt() (falling back to the 36-entry table at 0x140f71930), and adds +1 when airborne (Mob+0x54 & 0x30)."
+deferred_reason = "SelectDamageBacId (85.23%, 925 vs 926 bytes) differs only by MSVC 19.16 register coloring and vtable call hoisting around Eva::EmRandom::GetInt()."
+elapsed_hours = 0.08
+iterations = 4
+discoveries = ["Recovered the complete 3x3x4 BDM hit-reaction flag matrix in SelectDamageBacId (0x140128780): vertical zone bits 0/1/2 (High/Mid/Low), direction bits 3/4/5 (Left/Right/Back), and severity bits allowLight/7/8/9, mapping to 36 ground BAC IDs (0x5d..0x8b, 0xe2..0xf8) with +1 for airborne.", "Fallback table at 0x140f71930 contains all 36 ground hitstun BAC IDs indexed by EmRandom::GetInt() % 36ULL (sizeof/sizeof 64-bit modulo)."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/MobShareStateDamageGuard"
 band = 2
 reason = "Claim #1284 (core combat vertical slice Pillar #4b: MobShareStateDamageGuard blockstun): 1/2 exact (135/335 bytes; OnUpdate 100% 0x87B, OnEnter 0xc8 vs 0xd4B register coloring), 2/2 implemented with MSVC v141 (/Ob1)."

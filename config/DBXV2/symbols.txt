@@ -5343,9 +5343,9 @@
 0x140128171 0x2aa frag_140128171 kind=frag
 0x14012841b 0x3a frag_14012841b kind=frag
 0x140128460 0x1f0 sub_140128460 kind=func
-0x140128650 0x8e XG::Game::Battle::MobShareStateDamage::vf01 kind=func  # guess
-0x1401286e0 0x9e XG::Game::Battle::MobShareStateDamage::vf03 kind=func  # guess
-0x140128780 0x39e sub_140128780 kind=func
+0x140128650 0x8e ?OnEnter@MobShareStateDamage@Battle@Game@XG@@UEAAXXZ kind=func  # high
+0x1401286e0 0x9e ?OnUpdate@MobShareStateDamage@Battle@Game@XG@@UEAAHM@Z kind=func  # high
+0x140128780 0x39e ?SelectDamageBacId@MobShareStateDamage@Battle@Game@XG@@QEAAHXZ kind=func  # high
 0x140128b20 0x22d XG::Game::Battle::MobShareStateDamageAir::vf01 kind=func  # guess
 0x140128d50 0x109 XG::Game::Battle::MobShareStateDamageAir::vf03 kind=func  # guess
 0x140128e60 0x1b XG::Game::Battle::MobShareStateDamageAir::vf16 kind=leaf  # guess
