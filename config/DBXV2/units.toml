@@ -1442,6 +1442,19 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/MobShareStateSkill"
+source = "src/DBXV2/Game/Battle/MobShareStateSkill.cpp"
+complete = false
+functions = [
+  "0x140133fb0",
+  "0x140133ff0",
+  "0x140134100",
+  "0x140134960",
+  "0x140134990",
+  "0x140134a00",
+]
+
+[[unit]]
 name = "Game/Battle/MobShareStateStep"
 source = "src/DBXV2/Game/Battle/MobShareStateStep.cpp"
 complete = false

@@ -5559,8 +5559,8 @@
 0x140133910 0x686 XG::Game::Battle::MobShareStateShootingFw::vf03 kind=func  # guess
 0x140133fa0 0xb shared_vfunc_140133FA0 kind=leaf  # guess
 0x140133fb0 0x31 ??_GICbReject@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x140133ff0 0x101 XG::Game::Battle::MobShareStateSkill::vf02 kind=func  # guess
-0x140134100 0xb XG::Game::Battle::MobShareStateSkill::vf01 kind=func  # guess
+0x140133ff0 0x101 ?OnExit@MobShareStateSkill@Battle@Game@XG@@UEAAXXZ kind=func  # high
+0x140134100 0xb ?OnEnter@MobShareStateSkill@Battle@Game@XG@@UEAAXXZ kind=func  # high
 0x14013410b 0x3b0 frag_14013410b kind=frag
 0x1401344bb 0x1b frag_1401344bb kind=frag
 0x1401344d6 0x16c frag_1401344d6 kind=frag
@@ -5568,9 +5568,9 @@
 0x140134704 0xb frag_140134704 kind=frag
 0x14013470f 0x1ed XG::Game::Battle::CbReject<class_XG::Game::Battle::MobShareStateSkill>::MobShareStateSkill>_ctor_or_dtor_1 kind=frag  # guess
 0x1401348fc 0x55 frag_1401348fc kind=frag
-0x140134960 0x2e sub_140134960 kind=func
-0x140134990 0x69 sub_140134990 kind=func
-0x140134a00 0x1d8 XG::Game::Battle::MobShareStateSkill::vf03 kind=func  # guess
+0x140134960 0x2e ?IsRemoteSynced@MobShareStateSkill@Battle@Game@XG@@SAHPEAVMob@234@@Z kind=func  # high
+0x140134990 0x69 ?AssignSkillSeqId@MobShareStateSkill@Battle@Game@XG@@SAHPEAVMob@234@@Z kind=func  # high
+0x140134a00 0x1d8 ?OnUpdate@MobShareStateSkill@Battle@Game@XG@@UEAAHM@Z kind=func  # high
 0x140134bd8 0x9a frag_140134bd8 kind=frag
 0x140134c72 0x1f0 frag_140134c72 kind=frag
 0x140134e62 0xf frag_140134e62 kind=frag
