@@ -254,7 +254,7 @@ void SceneSSPLManager::RemoveAllLightSource() {
     for (int i = 0; i < SSPLS_ID_NUM; ++i) {
         int id = i;
         MonitorLock lock(m_monitor);
-        if (!m_initialized) return;
+        if (!m_initialized) continue;
         removeLightSource(*this, id);
     }
 }
@@ -468,7 +468,8 @@ void SceneSSPLManager::update(const EmDrawContext* context) {
 }
 
 void SceneSSPLManager::updateScreenSpacePointLighting(EmTask& task) {
-    EmDrawContext* context = EmDraw::GetInstance()->GetContext(0);
+    EmDraw* draw = EmDraw::GetInstance();
+    EmDrawContext* context = draw->GetContext(0);
     SceneSSPLManager* manager = GetInstancePtr();
     if (manager && manager->IsInitialized()) manager->update(context);
 }

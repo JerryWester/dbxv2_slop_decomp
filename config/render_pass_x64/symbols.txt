@@ -1254,7 +1254,7 @@
 0x180043230 0x1c ??1MonitorLock@XG@@QEAA@XZ kind=func
 0x180043250 0x9e ??1SceneSSPLManager@Common@Game@XG@@UEAA@XZ kind=func  # exact
 0x180043300 0xc8 sub_180043300 kind=func
-0x1800433d0 0x87 ??_GSceneSSPLManager@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
+0x1800433d0 0x87 ??_ESceneSSPLManager@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x180043470 0x31 ??_GSceneSSPLManagerLayoutFixer@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1800434b0 0x46 ?ChangeAttenuationMode@SceneSSPLManager@Common@Game@XG@@QEAAXW4SSPLSourceAttenuationMode@1234@@Z kind=func  # exact
 0x180043500 0x46 ?ChangeCullingMode@SceneSSPLManager@Common@Game@XG@@QEAAXW4SSPLSourceCullingMode@1234@@Z kind=func  # exact
