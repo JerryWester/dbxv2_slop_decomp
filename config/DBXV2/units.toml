@@ -1370,6 +1370,20 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/MobShareStateBoostDash"
+source = "src/DBXV2/Game/Battle/MobShareStateBoostDash.cpp"
+complete = false
+functions = [
+  "0x140122d90",
+  "0x140122e10",
+  "0x140122f00",
+  "0x140122fa0",
+  "0x140122fd0",
+  "0x140123000",
+  "0x140123350",
+]
+
+[[unit]]
 name = "Game/Battle/MobShareStateDamage"
 source = "src/DBXV2/Game/Battle/MobShareStateDamage.cpp"
 complete = false
