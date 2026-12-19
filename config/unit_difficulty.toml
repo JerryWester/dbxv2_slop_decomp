@@ -5934,6 +5934,22 @@ discoveries = ["Blockstun BAC IDs are selected from adjusted Mob+0x1df8 flags (0
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/MobShareStateFall"
+band = 2
+reason = "Claim #1292 (core combat vertical slice Pillar #4b: MobShareStateFall descend/fall movement state): 2/2 exact (507/507 bytes = 100%; OnEnter 100% 0x6dB, OnUpdate 100% 0x18eB) on first compile with MSVC v141 (/Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "2 symbol-table functions of MobShareStateFall TU (0x14012b780..0x14012b97d): OnEnter (0x14012b780, 0x6dB) and OnUpdate (0x14012b7f0, 0x18eB). Slot 2 OnExit (0x14012b760, 0x20B) is not split in symbols.txt and remains unclaimed."
+scope_functions = ["0x14012b780", "0x14012b7f0"]
+class_recovery = "reviewed"
+recovery_notes = "2/2 exact (507/507 bytes = 100%; 0 flagged in reloc_targets.py; 9 verified + 15 manually audited unresolved relocations mapping 1:1 to IsMobRemote 0x1400d02d0, IsMobLocal 0x1400d0210, MobSetPitch 0x1400e7950, MobPlayAction 0x1400c3be0, MobSoundPlay 0x1401162c0, MobCheckGroundContact 0x1400c3b30, MobGetGuardMoveMode 0x1400c8bb0, MobGetStatusFlags 0x1400c8b00, MobSetGrounded 0x1400d0ed0, and MobStateSelectLandingBac 0x14011c230). Complete 0x28-byte layout (inherits MobStateShareBase with no extra fields) and 16-slot vtable (0x140f6ea90) recovered."
+behavior = "Implements fighter Descend / Fall state (MOB_STATE_FALL = 0x06). OnEnter zeroes Mob pitch, plays descend BAC 0x17, and triggers descend SE 0x58 (mode 2). OnUpdate evaluates CheckCancelTransition, exits to CheckMovementOrIdle(0,0) when local descend input (Command vtable +0x88) is released or switches to MOB_STATE_RUN on stick tilt, checks table-4 landing anim completion, and upon ground contact either returns MOB_STATE_SHOOTING_FW (0x0d when guard-move mode == 0x0b or forced-hover status & 0x10) or calls MobSetGrounded, plays table-4 landing BAC, and triggers landing SE 0x5b."
+elapsed_hours = 0.03
+iterations = 1
+discoveries = ["Descend BAC is 0x17 with SE 0x58 (mode 2), landing uses table 4 (MobStateSelectLandingBac 0x14011c230) with SE 0x5b, and Command vtable +0x88 tests whether the descend button is held."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/MobShareStateFw"
 band = 3
 reason = "Claim #1291 (core combat vertical slice Pillar #4b: MobShareStateFw neutral idle/hover state): 2/5 exact (530/1,917 bytes; OnEnter 100% 0x204B, ResetFwState 100% 0xeB; SelectHoverTiltBac 94.12% exact size 0x78B, OnUpdate 0x350 vs 0x37bB, UpdateHoverTilt 0x1a3 vs 0x1b1B), 5/5 implemented with MSVC v141 (/Ob1)."

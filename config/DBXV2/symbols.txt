@@ -5386,8 +5386,8 @@
 0x14012af60 0x1fa XG::Game::Battle::MobShareStateExSkillDm2Brg::vf03 kind=func  # guess
 0x14012b160 0x6a shared_vfunc_14012B160 kind=func  # guess
 0x14012b1d0 0x56a sub_14012b1d0 kind=func
-0x14012b780 0x6d XG::Game::Battle::MobShareStateFall::vf01 kind=func  # guess
-0x14012b7f0 0x18e XG::Game::Battle::MobShareStateFall::vf03 kind=func  # guess
+0x14012b780 0x6d ?OnEnter@MobShareStateFall@Battle@Game@XG@@UEAAXXZ kind=func  # high
+0x14012b7f0 0x18e ?OnUpdate@MobShareStateFall@Battle@Game@XG@@UEAAHM@Z kind=func  # high
 0x14012b980 0x34 XG::Game::Battle::MobSharedStateFlashRevive::vf01 kind=func  # guess
 0x14012b9c0 0x59 shared_vfunc_14012B9C0 kind=func  # guess
 0x14012ba20 0x17a XG::Game::Battle::MobShareStateFloatDown::vf01 kind=func  # guess
