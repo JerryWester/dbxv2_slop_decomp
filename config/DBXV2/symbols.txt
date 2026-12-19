@@ -5694,10 +5694,10 @@
 0x140139b9e 0x1d frag_140139b9e kind=frag
 0x140139bbb 0x6f frag_140139bbb kind=frag
 0x140139c30 0xf XG::Game::Battle::MobShareStateWaitSsp::vf16 kind=leaf  # guess
-0x140139c40 0x32 XG::Game::Battle::MobShareStateWakeup::vf01 kind=func  # guess
+0x140139c40 0x32 ?OnEnter@MobShareStateWakeup@Battle@Game@XG@@UEAAXXZ kind=func  # high
 0x140139c72 0xdc frag_140139c72 kind=frag
 0x140139d4e 0x66 frag_140139d4e kind=frag
-0x140139dc0 0x6b XG::Game::Battle::MobShareStateWakeup::vf03 kind=func  # guess
+0x140139dc0 0x6b ?OnUpdate@MobShareStateWakeup@Battle@Game@XG@@UEAAHM@Z kind=func  # high
 0x140139e2b 0x3e frag_140139e2b kind=frag
 0x140139e69 0x13a frag_140139e69 kind=frag
 0x140139fa3 0x7b frag_140139fa3 kind=frag

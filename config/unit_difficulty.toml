@@ -6084,6 +6084,23 @@ discoveries = ["MobStateShareBase vtable slots [9..12] (+0x48..+0x60, BAC pairs 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/MobShareStateWakeup"
+band = 3
+reason = "Claim #1295 (core combat vertical slice Pillar #4b: MobShareStateWakeup knockdown wakeup & boss revive): 0/2 exact (OnEnter 0x174 vs 0x159B, OnUpdate 0x2c6 vs 0x2beB with exact 0x380 stack frame, /GS cookie, and 0x340-byte MobStatusBlock copy), 2/2 implemented with MSVC v141 (/Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Complete 2-function TU (0x140139c40..0x14013a085) between MobShareStateWaitSsp (..0x140139c3f) and MobShareStateWallDown (0x14013a090..): OnEnter (0x140139c40, 0x174B) and OnUpdate (0x140139dc0, 0x2c6B)."
+scope_functions = ["0x140139c40", "0x140139dc0"]
+class_recovery = "reviewed"
+recovery_notes = "0/2 exact (2/2 fully implemented; OnEnter 0x174 vs 0x159B differs by vector subtraction and lock-mode range-check folding; OnUpdate 0x2c6 vs 0x2beB matches exact 0x380 stack frame, /GS security cookie, and 0x340-byte MobStatusBlock340 copy at Mob+0xb0, differing only in register scheduling around minss and the loop zero register). Complete 0x28-byte layout (inherits MobStateShareBase) and 16-slot vtable (0x140f6fc50) recovered."
+behavior = "Implements fighter Wakeup state (MOB_STATE_WAKEUP = 0x10). OnEnter notifies boss-wakeup events (0x1401793e0 / 0x1401794a0 on 0x14157f0b8) to hostile Mobs (slots 0..13) within Mob+0x1a4 distSq locked onto the boss when boss guard-broken, then plays wakeup BAC by posture (Mob+0x8c == 1 face-up -> 0x53 ground / 0xca forced hover; face-down -> 0x54 ground / 0xcb forced hover). OnUpdate checks CheckCancelTransition and waits for IsCurrentAnimFinished: if boss guard-broken and ActionMapper::vf09 returns non-zero state, calls Mob::vf60 (+0x1e0), copies MobStatusBlock (0x340B at Mob+0xb0), refills stamina (cur = max), restores boss HP (min(maxHp, maxHp * pct * 0.01f) if MobUseCustomBossReviveHp 0x1400d02c0 else maxHp * 0.2f), normalizes via 0x1401184e0, writes back Mob+0xb0, and returns that state; otherwise transitions to MOB_STATE_STUN (0x26) on Heavy Stamina Break (Mob+0x1d94 == 0x14) or (Mob+0x6c & 2 && Mob+0x68 & 2), else clears Mob+0x68 bit 1 (when Mob+0x6c & 2 == 0) and exits via CheckMovementOrIdle(0, 0)."
+deferred_reason = "OnEnter (0x174 vs 0x159B) and OnUpdate (0x2c6 vs 0x2beB) are complete structural/behavioral implementations differing only in MSVC 19.16 scheduling, lock-mode unsigned range folding, and copy-loop zero register choice."
+elapsed_hours = 0.06
+iterations = 2
+discoveries = ["Recovered the 0x340-byte MobStatusBlock layout at Mob+0xb0..+0x3ef (HP at +0x50/+0x54 = Mob+0x100/+0x104, stamina at +0xbc/+0xc0 = Mob+0x16c/+0x170, boss revive HP percent at +0xe8 = Mob+0x198) and boss wakeup revive formula (20% max HP default, or min(maxHp, maxHp * pct * 0.01f) when 0x1400d02c0 is non-zero).", "Wakeup BAC IDs: 0x53/0x54 (ground face-up/face-down) and 0xca/0xcb (forced hover face-up/face-down); waking up after Heavy Stamina Break (BDM type 0x14 at Mob+0x1d94) transitions directly into MOB_STATE_STUN (0x26)."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/MobStateShareBase"
 band = 3
 reason = "Issue #1277: Core combat vertical-slice Pillar #4 shared fighter state-machine base class (unblocking all 75+ MobShareState* derived classes). 22/30 exact (2,453/5,824 bytes = 42.12% exact, 30/30 implemented, 0 flagged in reloc_targets.py, 10 verified + 39 manually audited unresolved relocations)."
