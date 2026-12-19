@@ -333,7 +333,8 @@ void MassiveParticlesInterface::SetRenderType(const char* name) {
 void MassiveParticlesInterface::dispatchPtclUpdate() {
     if (!m_has_particles && !m_reset) return;
 
-    EmDrawContext* context = EmDraw::GetInstance()->GetContext(0);
+    EmDraw* draw = EmDraw::GetInstance();
+    EmDrawContext* context = draw->GetContext(0);
     unsigned int current = m_buffer_index;
     unsigned int previous = (m_buffer_index - 1) % PARTICLE_BUFFER_NUM;
     unsigned int draw_args = m_draw_args[0];
@@ -391,13 +392,20 @@ void MassiveParticlesInterface::dispatchPtclUpdate() {
         }
     }
 
-    UpdateParam param;
-    const unsigned int args[4] = {4, 0, 0, 0};
+    struct SetupParam {
+        unsigned int v0;
+        unsigned int v1;
+        unsigned int v2;
+        unsigned int v3;
+    };
+    const SetupParam args = {4, 0, 0, 0};
     batch.AppendDispatcher(std::move(EmComputeDispatcher(m_setup_shader)
                                          .AddGenericBuffer(0, (GE::GenericBufferType)1, draw_args)
                                          .AddRWGenericBuffer(0, (GE::GenericBufferType)1, m_dispatch_args, ~0u)
-                                         .AddConstantBufferByCopy(0, args, sizeof(args))),
+                                         .AddConstantBufferByCopy(0, &args, sizeof(args))),
                            1, 1, 1);
+
+    UpdateParam param;
 
     param.gravity[0] = m_particle_manager->GetGravity().x;
     param.gravity[1] = m_particle_manager->GetGravity().y;

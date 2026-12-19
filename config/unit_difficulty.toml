@@ -2950,6 +2950,20 @@ discoveries = ["Current #235 measurements cover one TU compile/compare attempt. 
 
 [[unit]]
 module = "render_pass_x64"
+name = "MassPtcl/MassiveParticlesInterface"
+band = 4
+blockers = ["Finalize (0x18005e020, 0x248 vs 0x214): retail inlines std::vector<std::pair<int, std::string>>::clear() for m_emission_types and m_render_types while MSVC v141 19.16 /Ob1 calls it out-of-line.", "Initialize (0x18005e720, 0xa62 vs 0xb9d): retail calls std::basic_string<char>::basic_string(const char*) out-of-line across all 17 emplace_back calls while MSVC v141 19.16 /Ob1 inlines it into basic_string::assign(ptr, len) (~315 bytes larger)."]
+reason = "Issue #1306: ready queue_rank 6 (band 4, effort 48.75, medium confidence), unit 2/4 of coordinator task C-0014. Matched dispatchPtclUpdate (0x180060100, 1778 bytes), advancing from 73/76 to 74/76 exact. Remaining 2/76 (Finalize, Initialize) are blocked by STL inlining differences."
+class_recovery = "partial"
+recovery_notes = "#1306: 74/76 listed functions exact (+1,778 bytes: dispatchPtclUpdate). Remaining 2 functions (Finalize 0x18005e020, Initialize 0x18005e720) have matching behavior/calls and differ on STL member inlining (vector::clear inlined in retail Finalize; basic_string(const char*) out-of-line in retail Initialize)."
+behavior = "Manages GPU massive-particle buffers, compute-shader update dispatch, emitter presets, clients, and render-pass callbacks."
+elapsed_hours = 0.1
+iterations = 3
+discoveries = ["Claim #1306 (73/76 -> 74/76 exact, +1,778 bytes, 0.1h, 3 compiles): dispatchPtclUpdate (0x180060100, 0x6f2 bytes) matched 100.00% exact by changing const unsigned int args[4] to a 4-field non-array struct SetupParam (removing /GS array placement so UpdateParam sits adjacent to __security_cookie at [rbp-0x50] and SetupParam at [rbp-0x68], 94.39% -> 99.53%) and caching EmDraw* draw = EmDraw::GetInstance() before draw->GetContext(0) (fixing xor edx, edx / mov rcx, rax order, 99.53% -> 100.00%).", "Claim #1306 STL inlining audit: (1) Finalize (0x18005e020, 584B): retail inlines std::vector<std::pair<int, std::string>>::clear() for m_emission_types and m_render_types while our v141 /Ob1 emits out-of-line call clear(). (2) Initialize (0x18005e720, 2658B): retail calls std::basic_string<char>::basic_string(const char*) out-of-line (sub_18005d830) for all 17 emplace_back calls while our v141 /Ob1 inlines it into basic_string::assign(ptr, len), adding ~315 bytes (0xa62 vs 0xb9d)."]
+deferred_reason = "#1306 partial at 74/76: remaining Finalize and Initialize differ on MSVC v141 STL inlining boundaries (vector::clear and basic_string(const char*))."
+
+[[unit]]
+module = "render_pass_x64"
 name = "MassPtcl/ParticleManager"
 band = 3
 reason = "Issue #236: ready queue rank 1, effort 12.17, medium confidence; no earlier eligible work skipped. Explicit vector-sized SIMD stores match ParticleEmitter construction (116 bytes) and ClearParam (47 bytes), advancing from 44/49 to 46/49. Manager construction, keyed erasure and curl setter remain unmatched. Extension #756 (blocked-queue extension, band 3; render_pass_x64 ready queue holds only previously ground partial units and prospective groups are covered by #747 or YEBIS-blocked) adds the exported implicit ParticleEmitter copy constructor and copy assignment."
