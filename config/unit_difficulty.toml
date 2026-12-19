@@ -5934,6 +5934,23 @@ discoveries = ["Blockstun BAC IDs are selected from adjusted Mob+0x1df8 flags (0
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/MobShareStateFw"
+band = 3
+reason = "Claim #1291 (core combat vertical slice Pillar #4b: MobShareStateFw neutral idle/hover state): 2/5 exact (530/1,917 bytes; OnEnter 100% 0x204B, ResetFwState 100% 0xeB; SelectHoverTiltBac 94.12% exact size 0x78B, OnUpdate 0x350 vs 0x37bB, UpdateHoverTilt 0x1a3 vs 0x1b1B), 5/5 implemented with MSVC v141 (/Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Complete 5-function TU (0x14012bf00..0x14012c692) immediately before MobShareStateGuard (0x14012c6a0..): OnEnter (0x14012bf00, 0x204B), OnUpdate (0x14012c110, 0x350B), SelectHoverTiltBac (0x14012c460, 0x78B), ResetFwState (vf16, 0x14012c4e0, 0xeB), and UpdateHoverTilt (0x14012c4f0, 0x1a3B)."
+scope_functions = ["0x14012bf00", "0x14012c110", "0x14012c460", "0x14012c4e0", "0x14012c4f0"]
+class_recovery = "reviewed"
+recovery_notes = "2/5 exact (530/1,917 bytes; 0 flagged in reloc_targets.py; 8 verified + 10 manually audited unresolved relocations on OnEnter mapping 1:1 to MobGetIdleVariant 0x1400c92a0, IsMobRemote 0x1400d02d0, g_fwHoverTiltDelay141487d88, MobPlayAction 0x1400c3be0, MobGetStatusFlags 0x1400c8b00, MobSetAirborne 0x1400da800, WrapAngleRad 0x140278b00, __real@3d088889=1/30f, and MobCheckBodyReset 0x1400d0420). Complete 0x38-byte layout (MobStateShareBase 0x28B + m_hoverTiltTimer28, m_pendingEndBac2c, m_prevFlags68_30, m_prevIdleVariant34) and 17-slot vtable (0x140f6ec38) recovered."
+behavior = "Implements fighter Neutral Idle / Hover state (MOB_STATE_FW = 0x01). OnEnter selects ground (0) vs air (1) idle (enforcing ground on Mob+0x78 & 0x1000 and forced hover on MobGetStatusFlags & 0x10 via MobSetAirborne 0x1400da800), chains Guard-End (GetGuardEndBacId) when arriving from Guard/DamageGuard or Fatigue-End (0x46/0x49) when arriving from Fatigue-Loop (0x45/0x48), evaluates hover tilt BAC (0xbe look-up / 0xbf look-down), resets body motion (1/30s blend), and sets Mob+0x8c = 1. OnUpdate checks boss guard break (MOB_STATE_KUZURE_DOWN / FLOAT_DOWN), CheckMovementTransition, MOB_STATE_SHOOTING_FW (0x0d when Mob+0x64 & 1), Fatigue start/loop/end progression (0x44->0x45->0x46 ground, 0x47->0x48->0x49 air gated on Mob+0x68 bit 2), idle variant changes, ground<->air transitions (with >30 deg landing slope check via 0x141487d78), and locked-on hover pitch tracking (clamped +/-80 deg at 0x141487c80, triggered on >20 deg delta at 0x141487d84 after 30 frames = 0x1e0000 at 0x141487d88)."
+deferred_reason = "SelectHoverTiltBac (94.12%, exact 0x78B) differs by 2 swapped instructions (comiss vs store); OnUpdate (0x350 vs 0x37bB) and UpdateHoverTilt (0x1a3 vs 0x1b1B) have minor instruction scheduling / register-coloring differences."
+elapsed_hours = 0.06
+iterations = 2
+discoveries = ["Identified MobSetGrounded (0x1400d0ed0) and MobSetAirborne (0x1400da800) governing ground/air transitions in neutral idle.", "Locked-on air hover tilt uses BAC 0xbe (look-up > +20 deg) and 0xbf (look-down < -20 deg) after accumulating 30 frames (0x1e0000 in 16.16 fixed-point frames at 0x141487d88) whenever clamped target pitch (+/-80 deg = 0x3fb2b8c2) differs from current pitch by > 20 deg (0x3eb2b8c2).", "Fatigue/exhaustion idle BAC chains are 0x44->0x45->0x46 (ground) and 0x47->0x48->0x49 (air), exiting loop to end when Mob+0x68 bit 2 clears."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/MobShareStateGuard"
 band = 2
 reason = "Claim #1281 (core combat vertical slice Pillar #4b: MobShareStateGuard): 2/3 exact (232/986 bytes; OnEnter 100% 0xd1B, ResetDeflectState 100% 0x17B, OnUpdate 98.16% exact size 0x2f2B), 3/3 implemented with MSVC v141 (/Ob1)."
