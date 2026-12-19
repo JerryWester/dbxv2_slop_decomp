@@ -73982,6 +73982,3 @@
 0x1415681c0 0x8 g_1415681c0 kind=data  # #1317 borrowed opaque pause-service pointer
 0x141568228 0x8 g_141568228 kind=data  # #1317 borrowed vibration-manager caller view; CVibration identity is a guess
 0x141581740 0x40 ?g_141581740@Battle@Game@XG@@3V?$unordered_map@IIU?$hash@I@std@@U?$equal_to@I@2@V?$allocator@U?$pair@$$CBII@std@@@2@@std@@A kind=data
-0x140f68388 0x1 ?g_140f68388@Battle@Game@XG@@3QBEB kind=data  # address only; original extent and contents unread; #1316
-0x140f8405c 0x4 ?g_140f8405c@Battle@Game@XG@@3MB kind=data  # RO scalar reference; contents unread; #1316
-0x140f84060 0x4 ?g_140f84060@Battle@Game@XG@@3MB kind=data  # RO scalar reference; contents unread; #1316

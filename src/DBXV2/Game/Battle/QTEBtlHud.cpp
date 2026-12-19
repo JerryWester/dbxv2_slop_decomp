@@ -701,17 +701,13 @@ void sub_1401f2150(void* hud, float elapsed) {
     }
 }
 
-// Address-only and scalar references observed in the closed callers. Their
-// original names, contents and the fixed byte object's extent are unknown.
-extern const unsigned char g_140f68388[];
-extern const float g_140f8405c;
-extern const float g_140f84060;
-
-// Caller-only service contracts. Provider implementations remain unread.
+// Caller-only service contracts. The message API returns const void*, so the
+// text declaration remains encoding-neutral. The empty wide literal follows
+// the pooled-address aliases identified in #1318, rather than a provider ABI.
 void sub_140663450(void* receiver);
-void sub_140663770(void* receiver, const void* data, int value);
+void sub_140663770(void* receiver, const void* text, int value);
 int sub_1406634e0(void* receiver);
-void sub_1406632c0(void* receiver, const void* data, int first, int second,
+void sub_1406632c0(void* receiver, const void* text, int first, int second,
                    int third, float fourth, float fifth, int sixth,
                    int seventh, int eighth);
 
@@ -722,7 +718,7 @@ void sub_1401f2a30(void* action) {
 
 void sub_1401f2a10(void* action) {
     QTEBtlHudCallView* view = static_cast<QTEBtlHudCallView*>(action);
-    sub_140663770(view->m_opaque08, g_140f68388, 1);
+    sub_140663770(view->m_opaque08, L"", 1);
 }
 
 void sub_1401f29d0(void* action, int value) {
@@ -784,8 +780,8 @@ void sub_1401f2a70(void* action, const void* input) {
         view->m_word80 = carrier->m_word10;
         void* receiver = view->m_opaque08;
         if (sub_1406634e0(receiver) == 0) {
-            sub_1406632c0(receiver, g_140f68388, 1, 1, 2,
-                           g_140f84060, g_140f8405c, 1, 0, 0);
+            sub_1406632c0(receiver, L"", 1, 1, 2,
+                           2048.0f, 32.0f, 1, 0, 0);
         }
     }
 }
