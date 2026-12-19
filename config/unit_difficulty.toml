@@ -6018,6 +6018,22 @@ discoveries = ["Perfect Block (Just Guard) awards +100.0f Ki (1 full bar via 0x1
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/MobShareStateRise"
+band = 2
+reason = "Claim #1293 (core combat vertical slice Pillar #4b: MobShareStateRise air ascend movement state): 3/3 exact (416/416 bytes = 100%; OnExit 100% 0x35B, OnEnter 100% 0x67B, OnUpdate 100% 0x104B) with MSVC v141 (/Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Complete 3-function TU (0x140131dc0..0x140131f73) immediately before MobShareStateRun (0x140131f80..): OnExit (0x140131dc0, 0x35B), OnEnter (0x140131e00, 0x67B), and OnUpdate (0x140131e70, 0x104B)."
+scope_functions = ["0x140131dc0", "0x140131e00", "0x140131e70"]
+class_recovery = "reviewed"
+recovery_notes = "3/3 exact (416/416 bytes = 100%; 0 flagged in reloc_targets.py; 5 verified + 12 manually audited unresolved relocations mapping 1:1 to MobSoundStop 0x1401173e0, MobSoundPlay 0x1401162c0, IsMobRemote 0x1400d02d0, MobSetAirborne 0x1400da800, MobPlayAction 0x1400c3be0, IsMobLocal 0x1400d0210, MobGetPosition 0x1400c96a0, MobGetGroundHeight 0x1400c8b40, g_riseHoverAlt140f6e508=1.0f, and __real@3e800000=0.25f). Complete 0x28-byte layout (inherits MobStateShareBase with no extra fields) and 16-slot vtable (0x140f6f1a0) recovered."
+behavior = "Implements fighter Air Ascend / Rise state (MOB_STATE_RISE = 0x05). OnEnter calls MobSetAirborne (0x1400da800), plays ascend BAC 0x15, and triggers ascend SE 0x57 (mode 2). OnExit stops SE 0x58 via MobSoundStop (0x1401173e0) and plays SE 0x5b. OnUpdate checks CheckCancelTransition and CanEnterFall (-> MOB_STATE_FALL), then for local Mobs maintains ascent while altitude above ground (pos.y - groundY) is in [0.75, 1.25) (1.0f +/- 0.25f) or Command::vf15 (vtable +0x78, ascend button) is held; otherwise exits via CheckMovementOrIdle(0, 0), or enters MOB_STATE_RUN on stick tilt."
+elapsed_hours = 0.04
+iterations = 2
+discoveries = ["Ascend BAC is 0x15 with SE 0x57 (mode 2); OnExit stops SE 0x58 and plays SE 0x5b.", "Command vtable +0x78 tests whether the ascend button is held; Rise keeps ascending across the ground-takeoff band [0.75, 1.25) (g_riseHoverAlt140f6e508 = 1.0f +/- 0.25f) even if the ascend button is tapped briefly."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/MobShareStateSkill"
 band = 4
 reason = "Claim #1290 (core combat vertical slice Pillar #4b: MobShareStateSkill attack/super/ultimate/awoken skill execution & BCM cost deduction): 3/6 exact (352/4,102 bytes; ??_GICbReject 100% 0x31B, OnExit 100% 0x101B, IsRemoteSynced 100% 0x2eB; AssignSkillSeqId 79.31% 0x69 vs 0x6bB, OnEnter 0x851 vs 0x852B, OnUpdate 0x5ec vs 0x5dcB), 6/6 implemented with MSVC v141 (/Ob1)."

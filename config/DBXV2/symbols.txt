@@ -5523,9 +5523,9 @@
 0x140131c60 0x88 XG::Game::Battle::MobShareStateRecovery::vf03 kind=func  # guess
 0x140131ce8 0x95 frag_140131ce8 kind=frag
 0x140131d7d 0x37 frag_140131d7d kind=frag
-0x140131dc0 0x35 XG::Game::Battle::MobShareStateRise::vf02 kind=func  # guess
-0x140131e00 0x67 XG::Game::Battle::MobShareStateRise::vf01 kind=func  # guess
-0x140131e70 0x104 XG::Game::Battle::MobShareStateRise::vf03 kind=func  # guess
+0x140131dc0 0x35 ?OnExit@MobShareStateRise@Battle@Game@XG@@UEAAXXZ kind=func  # high
+0x140131e00 0x67 ?OnEnter@MobShareStateRise@Battle@Game@XG@@UEAAXXZ kind=func  # high
+0x140131e70 0x104 ?OnUpdate@MobShareStateRise@Battle@Game@XG@@UEAAHM@Z kind=func  # high
 0x140131f80 0x4b XG::Game::Battle::MobShareStateRun::MobShareStateRun_ctor_or_dtor_1 kind=func  # guess
 0x140131fd0 0x71 ??_GMobShareStateRun@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x140132050 0x4b XG::Game::Battle::MobShareStateRun::vf02 kind=func  # guess
