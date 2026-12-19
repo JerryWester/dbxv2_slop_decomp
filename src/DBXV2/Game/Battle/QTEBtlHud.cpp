@@ -1,4 +1,5 @@
 #include "Game/Battle/QTEBtlHud.h"
+#include "Game/Battle/QTEHudInfo.h"
 #include "Game/Sprite/Sprite.h"
 #include "Eva/EmMath.h"
 #include <algorithm>
@@ -20,6 +21,20 @@ void sub_14037d9d0(void* receiver);
 void sub_1401f2550(void* action);
 void sub_1401f1d60(void* hud);
 void sub_1401f2b00(void* action);
+void sub_1401f1540(void* hud, int state);
+void sub_1401f2630(void* action, int value);
+void sub_1401f2640(void* action, int type, int buttons);
+void sub_1401f2e10(void* action, float value, float threshold);
+// Caller-only views of the previously reviewed CallView helpers.
+void sub_1401f2a10(void* action);
+void sub_1401f29d0(void* action, int value);
+// Reuse Command.cpp's minimal pad/key-configuration view. The providers and
+// global contents remain opaque; only their 32-bit caller results are used.
+struct CommandControlConfig {
+    int GetControlType(); // 0x1402f2460
+};
+extern CommandControlConfig* g_141568158;
+int sub_1402f2440(CommandControlConfig* config);
 // Caller-only pointer argument; the helper body and original API are unread.
 void sub_1406630e0(void* receiver);
 void sub_140663110(void* receiver);
@@ -104,6 +119,94 @@ void sub_1401f2d80(void* action, float input) {
                       (value / divisor) % 10);
         divisor *= 10;
     }
+}
+
+void sub_1401f2640(void* action, int type, int buttons) {
+    QTEBtlCommandHudAction* view = static_cast<QTEBtlCommandHudAction*>(action);
+    sub_1401f3090(view->m_primary10, 0);
+    int base = 0;
+    int offset = 0;
+    if (type != 1) {
+        if ((buttons & 0x402) != 0x402) {
+            if (buttons & 2) {
+                base = 1;
+            } else if (buttons & 0x400) {
+                base = 3;
+            }
+        }
+    } else {
+        base = 2;
+    }
+    int control = g_141568158->GetControlType();
+    int layout = sub_1402f2440(g_141568158);
+    if (control == 1 && static_cast<unsigned int>(layout) - 4u <=
+                            static_cast<unsigned int>(control)) {
+        offset = 4;
+    } else if (control == 2) {
+        offset = 12;
+    }
+    view->m_word18 = base;
+    view->m_word1c = offset;
+    sub_1401f3090(view->m_primary10, base + offset);
+    view->vf02(0);
+    sub_1401f30c0(view->m_primary10, 1);
+}
+
+void sub_1401f2e10(void* action, float value, float threshold) {
+    QTEBtlTimerHudAction* view = static_cast<QTEBtlTimerHudAction*>(action);
+    view->vf02(1);
+    sub_1401f2d00(action, 0);
+    void** group = view->m_groups10[view->m_group60];
+    for (unsigned int i = 0; i < 4; ++i) {
+        sub_1401f30c0(group[i], 0);
+    }
+    view->m_group60 = 0;
+    group = view->m_groups10[0];
+    for (unsigned int i = 0; i < 4; ++i) {
+        sub_1401f30c0(group[i], 1);
+    }
+    if (view->m_extra50) sub_1401f30b0(view->m_extra50, 0.0f);
+    sub_1401f2d80(action, static_cast<float>(static_cast<int>(value)));
+    view->m_value58 = value;
+    view->m_threshold5c = threshold;
+    view->vf03(1);
+}
+
+void QTEBtlHud::Show(const QTEHudInfo& info) {
+    if (m_state14 != 0) {
+        for (long long i = 0; i < 23; ++i) {
+            if (static_cast<unsigned long long>(i) <= 22) {
+                Sprite::Sprite* sprite = m_records20[i].m_element00.m_sprite00;
+                if (sprite) sprite->SetVisible(0);
+            }
+        }
+        m_state14 = 0;
+    }
+    for (QTEBtlHudRecordView* record = m_records20;
+         record != m_records20 + 23; ++record) {
+        record->m_element00.m_float08 = 0.0f;
+        record->m_element00.m_float0c = 0.0f;
+    }
+    if (info.m_flags10 & 1) {
+        sub_1401f2e10(&m_timer698, info.m_time04, info.m_time08);
+    } else {
+        m_timer698.vf03(0);
+    }
+    if (info.m_flags10 & 2) {
+        sub_1401f28a0(&m_gauge700);
+    } else {
+        m_gauge700.vf03(0);
+    }
+    sub_1401f2630(&m_command728,
+                  (static_cast<unsigned int>(info.m_flags10) >> 2) & 1);
+    sub_1401f2640(&m_command728, info.m_type00, info.m_buttons0c);
+    m_command728.vf03(1);
+    sub_1401f2a10(&m_call758);
+    sub_1401f29d0(&m_call758, info.m_layout14);
+    sub_1401f2a40(&m_call758, 1);
+    m_word7e0 = 0;
+    sub_1401f1540(this, 1);
+    if (info.m_flags10 & 8) m_records20[18].m_link10 = &m_records20[17];
 }
 
 QTEBtlHudActionBase::QTEBtlHudActionBase() : m_word08(0) {}
