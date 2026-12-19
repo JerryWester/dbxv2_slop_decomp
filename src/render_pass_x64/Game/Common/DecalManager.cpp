@@ -373,7 +373,8 @@ void DecalManager::freeDCU(int handle) {
 DecalManager::DecalControlUnit* DecalManager::getDCU(int handle) { return getUsedDCU(m_dcu_used, m_dcu, handle); }
 
 int DecalManager::isDCUInsideViewFrustum(int handle, const EmDrawContext* context) {
-    const DecalControlUnit* dcu = getUsedDCU(m_dcu_used, m_dcu, handle);
+    const DecalControlUnit* dcu = nullptr;
+    if (handle >= 0 && handle < DCU_POOL_SIZE && m_dcu_used.test(handle)) dcu = &m_dcu[handle];
     if (!dcu) return 0;
     const EmShaderContext* shader = context->GetShaderContext();
     EmMatrix view, projection;
@@ -414,8 +415,14 @@ void DecalManager::shutdownDCUManagement() {
     ReleaseAllDecalControlUnit();
     m_dcu_used.reset();
     for (int i = 0; i < DCU_POOL_SIZE; i++) m_dcu[i] = DecalControlUnit();
-    m_registered = std::vector<int>();
-    m_drawable = std::vector<int>();
+    {
+        std::vector<int> empty;
+        m_registered.swap(empty);
+    }
+    {
+        std::vector<int> empty;
+        m_drawable.swap(empty);
+    }
 }
 
 void DecalManager::updateDecalManagement(EmTask& task) {

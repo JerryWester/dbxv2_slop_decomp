@@ -1,6 +1,7 @@
 #pragma once
 #include <algorithm>
 #include <bitset>
+#include <cstring>
 #include <vector>
 #include "XG/Api.h"
 #include "XG/Singleton.h"
@@ -62,7 +63,10 @@ public:
     // One decal as the game describes it. Field names are GUESSES. The
     // constructor sets only the first lane of `extent`, and copies use movaps.
     struct DCUParam {
-        DCUParam() : id(-1), priority(0), frustum_check(0), user0(nullptr), user1(nullptr) { extent.x = 0.0f; }
+        DCUParam() : id(-1), priority(0), frustum_check(0) {
+            std::memset(&user0, 0, sizeof(user0) * 2);
+            extent.x = 0.0f;
+        }
         int id;                // 0x00
         int priority;          // 0x04  lower ones are dropped first when the draw list is full
         int frustum_check;     // 0x08  nonzero: draw only inside the view frustum
