@@ -77,31 +77,26 @@ void MainFrameCapture::RenderMainFrameCapture(Eva::EmTask& task) {
     RenderPass::RenderTaskWork* work = static_cast<RenderPass::RenderTaskWork*>(task.GetWork());
     MainFrameCapture* self = RenderPass::GetTaskState(work->state_index)->m_main_frame_capture;
     unsigned int num = self->m_canvas_num;
-    if (num == 0) return;
-
-    RenderPass::BeginRender(context, work);
-    Eva::EmTechniqueContainer::GetInstance();
-    context->SetCommonMaterial(22);
-    context->ApplyCommonMaterial(0);
-    float x, y, w, h;
-    RenderPass::PostParam param;
-    param.mode = 1;
-    param.params[0] = 0.0f;
-    param.params[1] = 0.0f;
-    param.params[2] = 0.0f;
-    param.params[3] = 0.0f;
-    RenderPass::GetScreenSizeByMode(x, y, w, h, &param);
-    for (unsigned int i = 0; i < num; ++i) {
-        CanvasInfo& info = self->m_canvases[i];
-        if (info.capture == 1) {
-            Eva::EmCanvasPortfolio::GetInstance()->SetRenderTarget(context, 0, info.handle);
-            gedc->ApplyRenderTarget();
-            RenderPass::DrawRectangleBase(context, x, y, w, h, 0.0f, 0.0f);
-            info.capture = 0;
+    if (num > 0) {
+        RenderPass::BeginRender(context, work);
+        Eva::EmTechniqueContainer::GetInstance();
+        context->SetCommonMaterial(22);
+        context->ApplyCommonMaterial(0);
+        float x, y, w, h;
+        RenderPass::PostParam param;
+        RenderPass::GetScreenSizeByMode(x, y, w, h, &param);
+        for (unsigned int i = 0; i < num; ++i) {
+            CanvasInfo& info = self->m_canvases[i];
+            if (info.capture == 1) {
+                Eva::EmCanvasPortfolio::GetInstance()->SetRenderTarget(context, 0, info.handle);
+                gedc->ApplyRenderTarget();
+                RenderPass::DrawRectangleBase(context, x, y, w, h, 0.0f, 0.0f);
+                info.capture = 0;
+            }
         }
+        gedc->ResetRenderTarget();
+        RenderPass::EndRender(context, work);
     }
-    gedc->ResetRenderTarget();
-    RenderPass::EndRender(context, work);
 }
 
 void MainFrameCapture::Reset() {

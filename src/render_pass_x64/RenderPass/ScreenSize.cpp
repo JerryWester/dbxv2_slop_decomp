@@ -18,10 +18,10 @@ void GetScreenSize(float& width, float& height) {
 void GetScreenSizeByMode(float& width, float& height, float& target_width,
                          float& target_height, PostParam* param) {
     if (param->mode == 0) {
-        width = param->params[0];
-        height = param->params[1];
-        target_width = param->params[2];
-        target_height = param->params[3];
+        width = param->width;
+        height = param->height;
+        target_width = param->target_width;
+        target_height = param->target_height;
     } else if (param->mode == -1) {
         unsigned int w, h, scale_x, scale_y;
         Eva::EmDraw::GetInstance()->GetFullScreenSize(w, h);

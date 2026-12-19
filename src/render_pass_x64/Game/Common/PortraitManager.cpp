@@ -517,11 +517,6 @@ int PortraitManager::renderEdgeFilterForPortrait(EmDrawContext* context, Portrai
     unsigned int source = params.color_canvas;
     unsigned int target = unit.canvas;
     RenderPass::PostParam post;
-    post.mode = 1;
-    post.params[0] = 0.0f;
-    post.params[1] = 0.0f;
-    post.params[2] = 0.0f;
-    post.params[3] = 0.0f;
     if (source == PORTRAIT_UNIT_HANDLE_INVALID) source = target;
     if (target == PORTRAIT_UNIT_HANDLE_INVALID) return 0;
 
@@ -529,10 +524,10 @@ int PortraitManager::renderEdgeFilterForPortrait(EmDrawContext* context, Portrai
     unsigned int width;
     unsigned int height;
     portfolio->GetCanvas(source)->GetPixelSizeTex(width, height);
-    post.params[0] = (float)width;
-    post.params[1] = (float)height;
-    post.params[2] = (float)width;
-    post.params[3] = (float)height;
+    post.width = (float)width;
+    post.height = (float)height;
+    post.target_width = (float)width;
+    post.target_height = (float)height;
     float x;
     float y;
     float w;
@@ -691,16 +686,11 @@ int PortraitManager::renderUnionTextureForPortrait(EmDrawContext* context, Portr
     }
 
     RenderPass::PostParam post;
-    post.mode = 1;
-    post.params[0] = 0.0f;
-    post.params[1] = 0.0f;
-    post.params[2] = 0.0f;
-    post.params[3] = 0.0f;
     post.mode = portfolio->GetCanvas(target)->GetCanvasMode();
-    post.params[2] = (float)width;
-    post.params[0] = (float)width;
-    post.params[3] = (float)height;
-    post.params[1] = (float)height;
+    post.target_width = (float)width;
+    post.width = (float)width;
+    post.target_height = (float)height;
+    post.height = (float)height;
     float x;
     float y;
     float w;

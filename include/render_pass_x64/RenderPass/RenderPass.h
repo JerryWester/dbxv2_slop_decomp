@@ -24,9 +24,15 @@ struct RenderTaskWork {
     int state_index;                    // 0x00: index for GetTaskState
 };
 
+// Non-POD four scalar floats (no array): retail RenderMainFrameCapture has no /GS cookie.
+// GUESS: field names from GetScreenSizeByMode.
 struct PostParam {
+    PostParam() : mode(1), width(0.0f), height(0.0f), target_width(0.0f), target_height(0.0f) {}
     int mode;                           // 0x00
-    float params[4];                    // 0x04  GUESS
+    float width;                        // 0x04
+    float height;                       // 0x08
+    float target_width;                 // 0x0c
+    float target_height;                // 0x10
 };
 
 // A task the render pass runs: function, name for the profiler, argument. GUESS names.
