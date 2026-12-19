@@ -65,7 +65,7 @@ public:
         float value;
         if (!material->GetParameter(BLOCK_INDEX_PARAM, &value, 1)) return 0;
         if (value < 0.0f) value = 0.0f;
-        *block = (unsigned int)(float)(int)(value + 0.5f);
+        *block = (unsigned int)(float)(int)(value >= 0.0f ? value + 0.5f : value - 0.49999997f);
         return 1;
     }
     static int AssignBlockIndexToMaterial(Eva::EmMaterial* material, unsigned int block) {

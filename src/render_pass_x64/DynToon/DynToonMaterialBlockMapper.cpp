@@ -37,7 +37,7 @@ void DynToonMaterialBlockMapper::Destroy() {
 }
 
 int DynToonMaterialBlockMapper::CheckValidity(const EmMaterialContainer* container) const {
-    if (m_container->GetSize() != container->GetSize()) return 0;
+    if (container->GetSize() != m_container->GetSize()) return 0;
     int num = m_container->GetSize();
     for (int i = 0; i < num; ++i) {
         const EmMaterial* material = m_container->GetMaterial(i);
@@ -110,8 +110,8 @@ int DynToonMaterialBlockMapper::HasAssignedBlockIndexInMaterial(const EmMaterial
     if (!strstr(tech, "TOON")) toon = false;
     if (!strstr(tech, "UNIF")) unif = false;
     if (!strstr(tech, "TNUF")) tnuf = false;
-    if ((toon && unif) || tnuf) return 1;
-    return 0;
+    if ((!toon || !unif) && !tnuf) return 0;
+    return 1;
 }
 
 int DynToonMaterialBlockMapper::Remap(EmMaterialContainer* container) const {
