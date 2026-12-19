@@ -516,7 +516,12 @@ int PortraitManager::renderEdgeFilterForPortrait(EmDrawContext* context, Portrai
     device->SetColorBufferMaskMrt(0, 1);
     unsigned int source = params.color_canvas;
     unsigned int target = unit.canvas;
-    RenderPass::PostParam post = {1};
+    RenderPass::PostParam post;
+    post.mode = 1;
+    post.params[0] = 0.0f;
+    post.params[1] = 0.0f;
+    post.params[2] = 0.0f;
+    post.params[3] = 0.0f;
     if (source == PORTRAIT_UNIT_HANDLE_INVALID) source = target;
     if (target == PORTRAIT_UNIT_HANDLE_INVALID) return 0;
 
@@ -674,29 +679,38 @@ int PortraitManager::renderUnionTextureForPortrait(EmDrawContext* context, Portr
     unsigned int width;
     unsigned int height;
     EmCanvasPortfolio::GetInstance()->GetCanvas(target)->GetPixelSizeTex(width, height);
-    EmViewportRange viewport;
-    viewport.x = 0;
-    viewport.y = 0;
-    viewport.width = width;
-    viewport.height = height;
-    viewport.min_z = 0.0f;
-    viewport.max_z = 1.0f;
-    device->SetViewport(viewport);
+    {
+        EmViewportRange viewport;
+        viewport.x = 0;
+        viewport.y = 0;
+        viewport.width = width;
+        viewport.height = height;
+        viewport.min_z = 0.0f;
+        viewport.max_z = 1.0f;
+        device->SetViewport(viewport);
+    }
 
-    RenderPass::PostParam post = {1};
+    RenderPass::PostParam post;
+    post.mode = 1;
+    post.params[0] = 0.0f;
+    post.params[1] = 0.0f;
+    post.params[2] = 0.0f;
+    post.params[3] = 0.0f;
     post.mode = portfolio->GetCanvas(target)->GetCanvasMode();
-    post.params[0] = (float)width;
-    post.params[1] = (float)height;
     post.params[2] = (float)width;
+    post.params[0] = (float)width;
     post.params[3] = (float)height;
+    post.params[1] = (float)height;
     float x;
     float y;
     float w;
     float h;
     RenderPass::GetScreenSizeByMode(x, y, w, h, &post);
     portfolio->SetTexture(context, 0, params.union_source_canvas);
-    EmVector blend_param(0.45f, 1.0f, 0.0f, 0.0f);
-    device->SetPixelShaderConstantF(0x6e, &blend_param.x, 1);
+    {
+        float blend_param[4] = {0.45f, 1.0f, 0.0f, 0.0f};
+        device->SetPixelShaderConstantF(0x6e, blend_param, 1);
+    }
     if (params.use_union_technique) {
         techniques->ApplyTechnique(context, RenderPass::GetTechIndex((RenderPass::RenderTechniqueId)params.union_technique));
         float offset[4];
