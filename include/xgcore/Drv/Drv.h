@@ -138,7 +138,14 @@ XGCORE_API DeviceStatus GetStatus(unsigned int device);
 namespace Pad {
 struct Capabilities;
 struct Input;
-struct Vibration;
+// #1319: CVibration 0x1402ef8d0 initializes 0x20 bytes before its cookie.
+// Only the two float fields are identified; +8..+0x1f are observed as zero.
+struct Vibration {
+    float strength0;
+    float strength1;
+    unsigned char opaque08[0x18];
+};
+static_assert(sizeof(Vibration) == 0x20, "observed vibration value extent");
 struct Remap;
 
 class ModuleBase : public ModuleInterface {

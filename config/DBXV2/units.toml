@@ -3151,6 +3151,11 @@ name = "Game/Menu/MenuTrainingHud"
 functions = ["0x1406980d0", "0x1406981c0", "0x140698230", "0x140698240", "0x140698260", "0x140698310", "0x1406983a0", "0x1406983e0", "0x1406983f0", "0x140698530", "0x140698570", "0x140698750"]
 
 [[unit]]
+name = "Game/Common/Pad/CVibration"
+complete = true
+functions = ["0x1402ef3c0", "0x1402ef640", "0x1402ef680", "0x1402ef730", "0x1402ef790", "0x1402ef7b0", "0x1402ef7e0", "0x1402ef7f0", "0x1402ef810", "0x1402ef840", "0x1402ef860", "0x1402ef890", "0x1402ef8b0", "0x1402ef8d0", "0x1402ef920", "0x1402ef970"]
+
+[[unit]]
 name = "Game/Common/Procedure/SingleBase"
 complete = false
 functions = ["0x1402a8f30", "0x1402a8f90", "0x1402a9030", "0x1402a90c0", "0x1402a91b0", "0x1402a91c0"]
