@@ -5607,10 +5607,10 @@
 0x140136dda 0x17 frag_140136dda kind=frag
 0x140136df1 0xb frag_140136df1 kind=frag
 0x140136e00 0x12 XG::Game::Battle::MobShareStateStopDamage::vf16 kind=leaf  # guess
-0x140136e20 0x3a XG::Game::Battle::MobShareStateStun::vf01 kind=func  # guess
+0x140136e20 0x3a ?OnEnter@MobShareStateStun@Battle@Game@XG@@UEAAXXZ kind=func  # high
 0x140136e5a 0x64 frag_140136e5a kind=frag
 0x140136ebe 0x6 frag_140136ebe kind=frag
-0x140136ed0 0x2f XG::Game::Battle::MobShareStateStun::vf03 kind=func  # guess
+0x140136ed0 0x2f ?OnUpdate@MobShareStateStun@Battle@Game@XG@@UEAAHM@Z kind=func  # high
 0x140136eff 0xed frag_140136eff kind=frag
 0x140136fec 0x18 frag_140136fec kind=frag
 0x140137010 0x46 XG::Game::Battle::MobShareStateSuiteHeight::vf02 kind=func  # guess
