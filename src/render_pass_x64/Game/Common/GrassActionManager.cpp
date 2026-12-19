@@ -277,8 +277,8 @@ void GrassActionManager::drawCombinedGrassActionMap(EmDrawContext* context) {
     device->SetBlendState(0, opaque);
     device->SetColorBufferMask(0xf);
     device->ApplyColorBufferMaskMrt(0);
-    EmTechniqueContainer::GetInstance()->ApplyTechnique(
-        context, RenderPass::GetTechIndex((RenderPass::RenderTechniqueId)0xc1));
+    EmTechniqueContainer* techniques = EmTechniqueContainer::GetInstance();
+    techniques->ApplyTechnique(context, RenderPass::GetTechIndex((RenderPass::RenderTechniqueId)0xc1));
     setShaderConstantGrassAndWindParam(device);
     setShaderConstantActionAreaParam(device);
     EmSamplerMemoryPool* samplers = EmSamplerMemoryPool::GetInstance();
@@ -344,8 +344,19 @@ void GrassActionManager::fadeGrassActionForce(EmDrawContext* context) {
     float width = (float)framework->GetClientWidth();
     float height = (float)framework->GetClientHeight();
     unsigned int color = ColorB8(0x80, 0x80, 0x00, m_grass.fade_alpha).Get();
-    EmDrawUtil::DrawFillRect2D(context, EmRectFloat(0.0f, 0.0f, width, height), EmRectColor(color, color, color, color),
-                               0.0f);
+    {
+        EmRectColor rect_color;
+        EmRectFloat rect;
+        rect.left = 0.0f;
+        rect.top = 0.0f;
+        rect.right = width;
+        rect.bottom = height;
+        rect_color.left_top = color;
+        rect_color.right_top = color;
+        rect_color.right_bottom = color;
+        rect_color.left_bottom = color;
+        EmDrawUtil::DrawFillRect2D(context, rect, rect_color, 0.0f);
+    }
     device->PopPriority();
 }
 
