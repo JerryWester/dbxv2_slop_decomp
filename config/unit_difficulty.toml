@@ -5866,6 +5866,23 @@ discoveries = ["Recovered the complete 3x3x4 BDM hit-reaction flag matrix in Sel
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/MobShareStateDamageAir"
+band = 2
+reason = "Claim #1286 (core combat vertical slice Pillar #4b: MobShareStateDamageAir airborne hitstun & air-tech/bound/down landing): 2/3 exact (584/849 bytes; OnEnter 100% 0x22dB, ResetAirDamageState 100% 0x1bB, OnUpdate 97.18% exact size 0x109B), 3/3 implemented with MSVC v141 (/Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Complete 3-function TU (0x140128b20..0x140128e7f) between MobShareStateDamage (..0x140128b1f) and MobShareStateDamageGuard (0x140128e80..): OnEnter (0x140128b20, 0x22dB = 557B), OnUpdate (0x140128d50, 0x109B = 265B), and ResetAirDamageState (vf16, 0x140128e60, 0x1bB leaf)."
+scope_functions = ["0x140128b20", "0x140128d50", "0x140128e60"]
+class_recovery = "reviewed"
+recovery_notes = "2/3 exact (584/849 bytes = 68.79%; 0 flagged in reloc_targets.py; 2 verified + 11 manually audited unresolved relocations mapping 1:1 to __security_cookie, IsMobRemote, AdjustDamageReactionFlags, kFallbackDamageAirBacIds 0x140f719c0, MobPlayAction, __real@3f800000, MotionObjResetBlend, MobSetHitstopFlash, MobOnDamageAirPostEnter, MobSyncDamageAirState, and __security_check_cookie). Complete 0x40-byte layout (MobStateShareBase 0x28B + m_velTimerMode28, m_velApplied2c, EmVector m_savedVel30) and 17-slot vtable (0x140f6e868) recovered. OnUpdate (97.18%, exact 0x109B) differs only by a 2-instruction swap (mov [rbx+0x2c], 1 vs movaps xmm0, [rbx+0x30])."
+behavior = "Implements fighter airborne hitstun (MOB_STATE_DAMAGE_AIR = 0x14): on entry picks an airborne hitstun BAC ID from adjusted Mob+0x1df8 flags (0xa4/0xa5 if entering from MOB_STATE_SPIN_DOWN 0x21; 0xa1/0xa2/0xa3 otherwise; 5-entry fallback table at 0x140f719c0), restores motion blend/speed and clears hitstop flash when transitioning out of time-stop damage (0x2c/0x2d), sets Mob+0x54 |= 0x1000, selects delayed knockback velocity release timer (Mob+0x1e38 vs Mob+0x1e3c), and caches Mob+0x1aa0. On update releases cached knockback velocity Mob+0x1aa0 and clears Mob+0x5c bit 21 once timer expires, checks BCM cancels, and handles ground contact (MobCheckGroundContact && Mob+0x1e44 <= 0 -> MOB_STATE_DOWN_RECOVERY 0x11 on tech, else MOB_STATE_DOWN 0x0f when Mob+0x1df8 bit 23 is set or MOB_STATE_BOUND 0x0e ground bounce) and mid-air recovery (CanEnterAction -> MOB_STATE_DOWN_RECOVERY 0x11)."
+deferred_reason = "OnUpdate (97.18%, exact 0x109B) differs solely by a 2-instruction schedule swap between setting m_velApplied2c = 1 and loading m_savedVel30."
+elapsed_hours = 0.08
+iterations = 3
+discoveries = ["Airborne hitstun BAC IDs: 0xa4/0xa5 when entering from MOB_STATE_SPIN_DOWN (0x21), else 0xa1/0xa2/0xa3 (5-entry fallback table at 0x140f719c0).", "Ground landing in DamageAir branches on Mob+0x1df8 bit 23 (0x800000): set -> MOB_STATE_DOWN (0x0f flat knockdown), clear -> MOB_STATE_BOUND (0x0e ground bounce), unless CanEnterAction() triggers MOB_STATE_DOWN_RECOVERY (0x11 air/ground tech).", "Delayed knockback velocity is cached from Mob+0x1aa0 on entry and re-applied (clearing Mob+0x5c bit 21) when Mob+0x1e38 or Mob+0x1e3c reaches <= 0."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/MobShareStateDamageGuard"
 band = 2
 reason = "Claim #1284 (core combat vertical slice Pillar #4b: MobShareStateDamageGuard blockstun): 1/2 exact (135/335 bytes; OnUpdate 100% 0x87B, OnEnter 0xc8 vs 0xd4B register coloring), 2/2 implemented with MSVC v141 (/Ob1)."

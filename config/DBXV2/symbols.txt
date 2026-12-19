@@ -5346,9 +5346,9 @@
 0x140128650 0x8e ?OnEnter@MobShareStateDamage@Battle@Game@XG@@UEAAXXZ kind=func  # high
 0x1401286e0 0x9e ?OnUpdate@MobShareStateDamage@Battle@Game@XG@@UEAAHM@Z kind=func  # high
 0x140128780 0x39e ?SelectDamageBacId@MobShareStateDamage@Battle@Game@XG@@QEAAHXZ kind=func  # high
-0x140128b20 0x22d XG::Game::Battle::MobShareStateDamageAir::vf01 kind=func  # guess
-0x140128d50 0x109 XG::Game::Battle::MobShareStateDamageAir::vf03 kind=func  # guess
-0x140128e60 0x1b XG::Game::Battle::MobShareStateDamageAir::vf16 kind=leaf  # guess
+0x140128b20 0x22d ?OnEnter@MobShareStateDamageAir@Battle@Game@XG@@UEAAXXZ kind=func  # high
+0x140128d50 0x109 ?OnUpdate@MobShareStateDamageAir@Battle@Game@XG@@UEAAHM@Z kind=func  # high
+0x140128e60 0x1b ?ResetAirDamageState@MobShareStateDamageAir@Battle@Game@XG@@UEAAXXZ kind=leaf  # high
 0x140128e80 0xc8 ?OnEnter@MobShareStateDamageGuard@Battle@Game@XG@@UEAAXXZ kind=func  # high
 0x140128f50 0x87 ?OnUpdate@MobShareStateDamageGuard@Battle@Game@XG@@UEAAHM@Z kind=func  # high
 0x140128fe0 0x43 XG::Game::Battle::MobShareStateDead::vf01 kind=func  # guess
