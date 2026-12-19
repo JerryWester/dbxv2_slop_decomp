@@ -1418,6 +1418,14 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/MobShareStateStep"
+source = "src/DBXV2/Game/Battle/MobShareStateStep.cpp"
+complete = false
+functions = [
+  "0x140136630",
+]
+
+[[unit]]
 name = "Game/Battle/MobStateShareBase"
 complete = false
 functions = [
