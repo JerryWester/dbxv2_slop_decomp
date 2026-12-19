@@ -50,7 +50,7 @@ public:
     virtual ~QTEBtlHudActionBase();
     virtual void vf01(float elapsed);
     virtual void vf02(int value);
-    virtual void vf03(); // Opaque shared slot; prototype not reviewed.
+    virtual void vf03(int value); // Observed 32-bit argument; shared target stays opaque.
     virtual int vf04();  // Caller observes a 32-bit result; meaning unproved.
 
     int m_word08;

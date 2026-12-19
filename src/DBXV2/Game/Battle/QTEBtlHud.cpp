@@ -14,6 +14,9 @@ void sub_1401f3080(void* element, float value);
 void sub_1401f3090(void* element, int value);
 void sub_1401f30b0(void* element, float value);
 void sub_1401f30c0(void* element, int value);
+void sub_1401f3060(void* element, int value);
+// Only the explicitly prepared receiver is declared; arity and API are opaque.
+void sub_14037d9d0(void* receiver);
 void sub_1401f2550(void* action);
 void sub_1401f1d60(void* hud);
 void sub_1401f2b00(void* action);
@@ -45,6 +48,62 @@ QTEBtlHud::QTEBtlHud()
     }
     std::memset(m_words5e0, 0, sizeof(m_words5e0));
     std::memset(m_words63c, 0, sizeof(m_words63c));
+}
+
+
+// The existing caller name is a guess. This resets record 17 and links record 18.
+void QTEBtlHud::ShowPrompt() {
+    sub_1401f3060(&m_records20[17].m_element00, 0);
+    m_records20[18].m_link10 = &m_records20[17];
+}
+
+// Minimum caller views of the newly reviewed helpers. Their neutral names
+// do not assert original API names, ownership or service semantics.
+void sub_1401f2a40(void* action, int value) {
+    QTEBtlHudCallView* view = static_cast<QTEBtlHudCallView*>(action);
+    sub_14037d9d0(view->m_opaque08);
+    sub_1401f30c0(view->m_pointer78, value);
+}
+
+void sub_1401f27f0(void* action, void* const* elements) {
+    QTEBtlGaugeHudAction* view = static_cast<QTEBtlGaugeHudAction*>(action);
+    view->m_primary10 = elements[0];
+    view->m_secondary18 = elements[1];
+    view->m_value20 = 0.0f;
+    sub_1401f30c0(view->m_secondary18, 0);
+    sub_1401f3080(view->m_secondary18, 0.0f);
+    sub_1401f30c0(view->m_secondary18, 0);
+}
+
+void sub_1401f2c60(void* action, const void* elements) {
+    QTEBtlTimerHudAction* view = static_cast<QTEBtlTimerHudAction*>(action);
+    // The input supplies the two groups followed by the extra pointer.
+    // Its original nominal type is unknown.
+    void* const* links = static_cast<void* const*>(elements);
+    std::memcpy(view->m_groups10, links, sizeof(view->m_groups10));
+    view->m_extra50 = links[8];
+    view->vf02(0);
+    view->m_value58 = 0.0f;
+}
+
+void sub_1401f28a0(void* action) {
+    QTEBtlGaugeHudAction* view = static_cast<QTEBtlGaugeHudAction*>(action);
+    view->m_value20 = 0.0f;
+    sub_1401f30c0(view->m_secondary18, 0);
+    sub_1401f3080(view->m_secondary18, 0.0f);
+    sub_1401f30c0(view->m_primary10, 1);
+    view->vf03(1);
+}
+
+void sub_1401f2d80(void* action, float input) {
+    QTEBtlTimerHudAction* view = static_cast<QTEBtlTimerHudAction*>(action);
+    int value = static_cast<int>(input * 100.0f);
+    int divisor = 1;
+    for (ptrdiff_t index = 3; index >= 0; --index) {
+        sub_1401f3090(view->m_groups10[view->m_group60][index],
+                      (value / divisor) % 10);
+        divisor *= 10;
+    }
 }
 
 QTEBtlHudActionBase::QTEBtlHudActionBase() : m_word08(0) {}

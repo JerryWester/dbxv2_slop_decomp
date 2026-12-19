@@ -9197,7 +9197,7 @@
 0x1401f17f4 0x1a7 frag_1401f17f4 kind=frag
 0x1401f199b 0x8 frag_1401f199b kind=frag
 0x1401f19b0 0x11 sub_1401f19b0 kind=leaf  # QTEBtlHud: hide unless +0x14 is 0 (QTEActionFactory HUD helper callee); #734
-0x1401f19d0 0x30 sub_1401f19d0 kind=func
+0x1401f19d0 0x30 ?ShowPrompt@QTEBtlHud@Battle@Game@XG@@QEAAXXZ kind=func
 0x1401f1a00 0xc sub_1401f1a00 kind=leaf  # QTEBtlHud +0x728 forward (tail call target of QTERepeatedAction::vf03); #723
 0x1401f1a10 0xc sub_1401f1a10 kind=leaf
 0x1401f1a20 0xc sub_1401f1a20 kind=leaf
@@ -9229,10 +9229,10 @@
 0x1401f2760 0x2e ??0QTEBtlGaugeHudAction@Battle@Game@XG@@QEAA@XZ kind=func
 0x1401f2790 0xf ??1QTEBtlGaugeHudAction@Battle@Game@XG@@UEAA@XZ kind=leaf
 0x1401f27a0 0x46 ??_GQTEBtlGaugeHudAction@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1401f27f0 0x42 sub_1401f27f0 kind=func
+0x1401f27f0 0x42 ?sub_1401f27f0@Battle@Game@XG@@YAXPEAXPEBQEAX@Z kind=func
 0x1401f2840 0x14 ?sub_1401f2840@Battle@Game@XG@@YAXPEAXM@Z kind=leaf
 0x1401f2860 0x34 ?vf02@QTEBtlGaugeHudAction@Battle@Game@XG@@UEAAXH@Z kind=func  # guess
-0x1401f28a0 0x49 sub_1401f28a0 kind=func
+0x1401f28a0 0x49 ?sub_1401f28a0@Battle@Game@XG@@YAXPEAX@Z kind=func
 0x1401f28f0 0x21 ?vf01@QTEBtlGaugeHudAction@Battle@Game@XG@@UEAAXM@Z kind=func  # guess
 0x1401f2911 0x3c frag_1401f2911 kind=frag
 0x1401f294d 0x27 frag_1401f294d kind=frag
@@ -9241,7 +9241,7 @@
 0x1401f29d0 0x3b sub_1401f29d0 kind=func
 0x1401f2a10 0x16 sub_1401f2a10 kind=leaf
 0x1401f2a30 0x9 sub_1401f2a30 kind=leaf
-0x1401f2a40 0x2d sub_1401f2a40 kind=func
+0x1401f2a40 0x2d ?sub_1401f2a40@Battle@Game@XG@@YAXPEAXH@Z kind=func
 0x1401f2a70 0x20 sub_1401f2a70 kind=func
 0x1401f2a90 0x66 frag_1401f2a90 kind=frag
 0x1401f2af6 0x5 frag_1401f2af6 kind=frag
@@ -9249,11 +9249,11 @@
 0x1401f2bb0 0x4e ??0QTEBtlTimerHudAction@Battle@Game@XG@@QEAA@XZ kind=func
 0x1401f2c00 0xf ??1QTEBtlTimerHudAction@Battle@Game@XG@@UEAA@XZ kind=leaf
 0x1401f2c10 0x46 ??_GQTEBtlTimerHudAction@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1401f2c60 0x45 sub_1401f2c60 kind=func
+0x1401f2c60 0x45 ?sub_1401f2c60@Battle@Game@XG@@YAXPEAXPEBX@Z kind=func
 0x1401f2cb0 0x33 ?vf02@QTEBtlTimerHudAction@Battle@Game@XG@@UEAAXH@Z kind=func  # guess
 0x1401f2cf0 0x6 ?sub_1401f2cf0@Battle@Game@XG@@YAXPEAXM@Z kind=leaf
 0x1401f2d00 0x71 ?sub_1401f2d00@Battle@Game@XG@@YAXPEAXH@Z kind=func
-0x1401f2d80 0x87 sub_1401f2d80 kind=func
+0x1401f2d80 0x87 ?sub_1401f2d80@Battle@Game@XG@@YAXPEAXM@Z kind=func
 0x1401f2e10 0xe6 sub_1401f2e10 kind=func
 0x1401f2f00 0x1f ?vf01@QTEBtlTimerHudAction@Battle@Game@XG@@UEAAXM@Z kind=func  # guess
 0x1401f2f1f 0x3f frag_1401f2f1f kind=frag
