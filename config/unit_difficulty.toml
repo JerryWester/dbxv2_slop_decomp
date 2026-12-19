@@ -2342,6 +2342,23 @@ discoveries = ["Fetching the name-map singleton before building query arguments 
 
 [[unit]]
 module = "render_pass_x64"
+name = "DynToon/DynToonLine"
+band = 4
+reason = "Issue #1297: ready queue rank 5 (render_pass_x64), effort 16.47, medium confidence. Matched 4 additional functions (operator=, Regulate, SwapTone, SwapToneColor; +1135 bytes), bringing the unit from 16/23 to 20/23 exact. Three functions remain (CreateVertexData store/IV scheduling; ~DynToonLine and sub_180050f80 MSVC 14.16 <vector> header differences)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "DynToonLine holds a single std::vector<DynToonTone> m_tones at +0x00 (size 0x18). DynToonTone is 12 bytes (float start, float end, EmColor32 color); DynToonRegulationParam is 4 bytes (int mode, default 1). All 23 listed functions are in render_pass_x64/DynToon/DynToonLine."
+scope_functions = ["0x180019970", "0x18001b650", "0x18001d410", "0x18001d440", "0x18001d520", "0x18001d5c0", "0x18001e780", "0x18001e7d0", "0x1800202a0", "0x1800202f0", "0x180020960", "0x180020a30", "0x180020ad0", "0x180020ae0", "0x180050800", "0x180050a10", "0x180050a60", "0x180050b50", "0x180050c90", "0x180050d50", "0x180050f80", "0x180051030", "0x1800510a0"]
+blockers = ["CreateVertexData (0x180050b50, 0x13f vs 0x13d bytes): equivalent 4-vertex strip generation; target biases dst IV to +0x20 and schedules end-vertex multiplies after start-vertex stores, whereas base biases dst IV to +0x08 (#1297).", "~DynToonLine (0x18001b650, 0x5 vs 0x18 bytes) and sub_180050f80 (0xa2 bytes, vector::_Allocate): MSVC 14.16.27023 <vector> inlines ~vector() and _Allocate where retail calls out-of-line ~vector() at 0x18001b4b0 and _Allocate at 0x180050f80 (#35, #1297)."]
+class_recovery = "partial"
+recovery_notes = "20/23 listed functions exact (all tone editing, regulation, copy/assign, and vertex-size estimation). Remaining 3 are CreateVertexData scheduling and two <vector> header differences."
+behavior = "Manage a toon ramp's list of DynToonTone intervals: add/insert/delete/update/swap tones and colors, copy/assign via swap-then-assign, regulate tone range interference and endpoints, and emit triangle-strip vertex data."
+elapsed_hours = 0.22
+iterations = 10
+discoveries = ["Claim #1297. operator= (0x180050a60, 0xe7 bytes) matches 100% exact by keeping ToneList empty alive across m_tones = other.m_tones (ToneList empty; m_tones.swap(empty); m_tones = other.m_tones;) instead of calling DeleteAllTones(0).", "Regulate (0x180050d50, 0x222 bytes) matches 100% exact by indexing (it + 1)->start/end directly inside if (it + 1 != ToneListREnd()) (removing the extra rbp save) and passing (it->end, it->start) to regulateRangeInterference in both loops.", "SwapTone (0x180020960, 0xca bytes) and SwapToneColor (0x180020a30, 0x9c bytes) match 100% exact using DynToonTone tmp = m_tones.at(a) with m_tones.at(a) and m_tones.at(b): MSVC eliminates the pre-write bounds checks and retains the post-write at(b) check.", "CreateVertexData probes (++dst, local EmDUtilVertexPCU0 copy, dst[1]=dst[0], 2-step pos[2] loop, v0..v3 refs, direct it->start/end) did not reproduce the +0x20 dst IV bias or store schedule and were reverted."]
+
+[[unit]]
+module = "render_pass_x64"
 name = "DynToon/DynToonRUController"
 band = 3
 reason = "Issue #683: shared declaration prerequisite for DBXV2 Game/Common/Chara vf39-vf43 (#668), not a matching sweep. Unit matching is unchanged at 59/63; only the client-visible declarations of existing listed members changed."

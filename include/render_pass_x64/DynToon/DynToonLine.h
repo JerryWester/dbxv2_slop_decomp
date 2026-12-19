@@ -59,17 +59,16 @@ public:
     }
     void SwapTone(unsigned int a, unsigned int b) {
         if (m_tones.size() > a && m_tones.size() > b) {
-            DynToonTone tmp;
-            GetNthTone(tmp, a);
-            UpdateNthTone(a, m_tones[b]);
+            DynToonTone tmp = m_tones.at(a);
+            m_tones.at(a) = m_tones.at(b);
             m_tones.at(b) = tmp;
         }
     }
     void SwapToneColor(unsigned int a, unsigned int b) {
         if (m_tones.size() > a && m_tones.size() > b) {
-            Eva::EmColor32 tmp = m_tones[a].color;
-            OverwriteToneColor(a, m_tones[b]);
-            m_tones.at(b).color = tmp;
+            DynToonTone tmp = m_tones.at(a);
+            m_tones.at(a).color = m_tones.at(b).color;
+            m_tones.at(b).color = tmp.color;
         }
     }
     ToneList::reverse_iterator ToneListRBegin() { return m_tones.rbegin(); }

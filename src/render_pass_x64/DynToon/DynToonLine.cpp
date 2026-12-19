@@ -9,7 +9,8 @@ DynToonLine::DynToonLine(const DynToonLine& other) { m_tones = other.m_tones; }
 
 DynToonLine& DynToonLine::operator=(const DynToonLine& other) {
     if (this != &other) {
-        DeleteAllTones(0);
+        ToneList empty;
+        m_tones.swap(empty);
         m_tones = other.m_tones;
     }
     return *this;
@@ -85,14 +86,13 @@ int DynToonLine::Regulate(const DynToonRegulationParam* param) {
         float first_start = 1.0f;
         float first_end = 1.0f;
         for (ToneList::reverse_iterator it = ToneListRBegin(); it != ToneListREnd(); ++it) {
-            ToneList::reverse_iterator next = it + 1;
             float* start = &first_start;
             float* end = &first_end;
-            if (next != ToneListREnd()) {
-                start = &next->start;
-                end = &next->end;
+            if (it + 1 != ToneListREnd()) {
+                start = &(it + 1)->start;
+                end = &(it + 1)->end;
             }
-            if (regulateRangeInterference(*start, *end, it->start, it->end, *param)) changed = 1;
+            if (regulateRangeInterference(*start, *end, it->end, it->start, *param)) changed = 1;
         }
     }
     if (regulateRangeEnds(*param)) changed = 1;
