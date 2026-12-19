@@ -9463,7 +9463,7 @@
 0x1401fc3c0 0x4d ??0PadVibration@Battle@Game@XG@@QEAA@XZ kind=leaf  # #1317 caller-derived name; original method name unknown
 0x1401fc410 0x79 ??1PadVibration@Battle@Game@XG@@UEAA@XZ kind=func  # #1317 caller-derived name; original method name unknown
 0x1401fc490 0x9e ??_GPadVibration@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1401fc530 0x84 ?SetScale@PadVibration@Battle@Game@XG@@QEAAXMH@Z kind=func  # #1317 caller-derived name; original method name unknown
+0x1401fc530 0x84 ?SetDuration@PadVibration@Battle@Game@XG@@QEAAXMH@Z kind=func  # #1317 caller-derived name; original method name unknown
 0x1401fc5c0 0xf ?ResetPauseState@PadVibration@Battle@Game@XG@@QEAAXXZ kind=leaf  # #1317 caller-derived name; original method name unknown
 0x1401fc5d0 0x7b ?BindDevice@PadVibration@Battle@Game@XG@@QEAAXI@Z kind=func  # #1317 caller-derived name; original method name unknown
 0x1401fc650 0x3e ?Configure@PadVibration@Battle@Game@XG@@QEAAXII@Z kind=func  # #1317 caller-derived name; original method name unknown

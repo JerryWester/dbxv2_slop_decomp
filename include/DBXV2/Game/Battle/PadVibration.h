@@ -10,7 +10,7 @@ public:
     PadVibration();                         // 0x1401fc3c0
     virtual ~PadVibration();                // 0x1401fc410, deleting 0x1401fc490
 
-    void SetScale(float scale, int mode);   // 0x1401fc530
+    void SetDuration(float duration, int mode);   // 0x1401fc530
     void ResetPauseState();                 // 0x1401fc5c0
     void BindDevice(unsigned int device);   // 0x1401fc5d0; 9 selects all devices
     void Configure(unsigned int value, unsigned int device); // 0x1401fc650
@@ -25,7 +25,7 @@ public:
 private:
     unsigned int m_device;                  // 0x08, initially -1
     int m_paused;                           // 0x0c
-    float m_restoreScale;                   // 0x10, initially -1.0
+    float m_remaining;                      // 0x10, remaining duration, initially -1.0
     int m_patternIds[6];                    // 0x14, initially 3..8
 };
 
