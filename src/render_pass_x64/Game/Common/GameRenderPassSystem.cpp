@@ -255,6 +255,16 @@ void GameRenderPass::FinalizeDynToonRenderer() {
     m_dyntoon_config = DynToonRendererInterface::InitConfig();
 }
 
+// GUESS: canvas lookup helpers with !info ? 0xffffffff : info->m_handle branch sense.
+static inline unsigned int menuColorBuffer(unsigned int id) {
+    RenderPass::CanvasInfo* info = RenderPass::g_canvas_helper.m_list.GetColorBufferInfo(id);
+    return !info ? 0xffffffff : info->m_handle;
+}
+static inline unsigned int menuDepthBuffer(unsigned int id) {
+    RenderPass::CanvasInfo* info = RenderPass::g_canvas_helper.m_list.GetDepthBufferInfo(id);
+    return !info ? 0xffffffff : info->m_handle;
+}
+
 void GameRenderPass::InitializePostFx(float frame_rate, unsigned int flags) {
     PostFxInterface* postfx = PostFxInterface::GetInstancePtr();
     if (!postfx) return;
@@ -262,33 +272,40 @@ void GameRenderPass::InitializePostFx(float frame_rate, unsigned int flags) {
         scene->EnablePrevCamera(1);
         scene->EnablePrevCameraManaging(1);
     }
-    m_postfx_config.color_canvas = GetColorBufferHandle(0);
-    m_postfx_config.unk04 = GetColorBufferHandle(5);
-    m_postfx_config.unk08 = GetColorBufferHandle(4);
-    m_postfx_config.unk0c = GetColorBufferHandle(1);
-    m_postfx_config.depth_canvas = GetDepthBufferHandle(0);
+    m_postfx_config.color_canvas = menuColorBuffer(0);
+    m_postfx_config.unk04 = menuColorBuffer(5);
+    m_postfx_config.unk08 = menuColorBuffer(4);
+    m_postfx_config.unk0c = menuColorBuffer(1);
+    m_postfx_config.depth_canvas = menuDepthBuffer(0);
     m_postfx_config.flags = flags;
     m_postfx_config.unk18 = 1;
-    m_postfx_config.unk1c = GetColorBufferHandle(2);
+    unsigned int c2 = menuColorBuffer(2);
+    m_postfx_config.unk1c = c2;
+    m_postfx_config.unk20 = c2;
     GameRenderPassState state;
     m_state_mgr->GetCurrentState(state);
-    m_postfx_config.unk20 = flags == 1;
-    m_postfx_config.unk24 = 1;
+    m_postfx_config.unk24 = (flags == 1) ? 1 : 0;
+    m_postfx_config.unk28 = 1;
     for (unsigned int i = 0; i < 3; ++i) {
-        m_postfx_config.SetScreenCanvases(i, GetColorBufferHandle(0xf3 + i), GetDepthBufferHandle(0));
+        if (i < PostFx::PostFxInitConfig::SCREEN_MAX) {
+            unsigned int color = menuColorBuffer(0xf3 + i);
+            m_postfx_config.screen_color[i] = color;
+            m_postfx_config.screen_color2[i] = color;
+            m_postfx_config.screen_depth[i] = menuDepthBuffer(0);
+        }
     }
     m_postfx_config.unk8c = 1;
-    unsigned int canvas = GetColorBufferHandle(6);
+    unsigned int canvas = menuColorBuffer(6);
     m_postfx_config.unk90 = canvas;
     m_postfx_config.unk94 = canvas;
     m_postfx_config.get_camera = getMainCamera;
     m_postfx_config.get_prev_camera = getMainPrevCamera;
     m_postfx_config.frame_rate = frame_rate;
-    m_postfx_config.unkac = 0.5f;
-    m_postfx_config.unkb0 = 1.0f;
-    m_postfx_config.unkb4 = 0.5f;
-    m_postfx_config.unkb8 = 1.0f;
     m_postfx_config.unkbc = 1.0f;
+    m_postfx_config.unkb0 = 1.0f;
+    m_postfx_config.unkb8 = 1.0f;
+    m_postfx_config.unkac = 0.5f;
+    m_postfx_config.unkb4 = 0.5f;
     postfx->Initialize(m_postfx_config);
     m_postfx_initialized = 1;
 }
@@ -311,13 +328,13 @@ void GameRenderPass::InitializePortrait() {
     std::vector<unsigned int> canvases2;
 
     PortraitTypeParams& type0 = m_portrait_config.types[0];
-    unsigned int canvas = GetColorBufferHandle(0);
+    unsigned int canvas = menuColorBuffer(0);
     type0.color_canvas = canvas;
     type0.union_source_canvas = canvas;
-    canvas = GetColorBufferHandle(3);
+    canvas = menuColorBuffer(3);
     type0.normal_canvas = canvas;
     type0.edge_source_canvas = canvas;
-    type0.depth_canvas = GetDepthBufferHandle(0);
+    type0.depth_canvas = menuDepthBuffer(0);
     type0.unit_num = 0x20;
     type0.division_x = 1;
     type0.division_y = 1;
@@ -327,19 +344,19 @@ void GameRenderPass::InitializePortrait() {
     type0.union_offset = 0.5f;
     type0.union_unk = 0.5f;
     for (int i = 0xac; i < 0xcc; ++i) {
-        canvas = GetColorBufferHandle(i);
+        canvas = menuColorBuffer(i);
         if (canvas != 0xffffffff) canvases0.push_back(canvas);
     }
     type0.canvases = &canvases0;
 
     PortraitTypeParams& type1 = m_portrait_config.types[1];
-    canvas = GetColorBufferHandle(0);
+    canvas = menuColorBuffer(0);
     type1.color_canvas = canvas;
     type1.union_source_canvas = canvas;
-    canvas = GetColorBufferHandle(3);
+    canvas = menuColorBuffer(3);
     type1.normal_canvas = canvas;
     type1.edge_source_canvas = canvas;
-    type1.depth_canvas = GetDepthBufferHandle(0);
+    type1.depth_canvas = menuDepthBuffer(0);
     type1.unit_num = 0x20;
     type1.division_x = 4;
     type1.division_y = 1;
@@ -352,19 +369,19 @@ void GameRenderPass::InitializePortrait() {
     type1.union_offset = 0.4f;
     type1.union_unk = 0.7f;
     for (int i = 0xcc; i < 0xd4; ++i) {
-        canvas = GetColorBufferHandle(i);
+        canvas = menuColorBuffer(i);
         if (canvas != 0xffffffff) canvases1.push_back(canvas);
     }
     type1.canvases = &canvases1;
 
     PortraitTypeParams& type2 = m_portrait_config.types[2];
-    canvas = GetColorBufferHandle(0);
+    canvas = menuColorBuffer(0);
     type2.color_canvas = canvas;
     type2.union_source_canvas = canvas;
-    canvas = GetColorBufferHandle(3);
+    canvas = menuColorBuffer(3);
     type2.normal_canvas = canvas;
     type2.edge_source_canvas = canvas;
-    type2.depth_canvas = GetDepthBufferHandle(0);
+    type2.depth_canvas = menuDepthBuffer(0);
     type2.unit_num = 0x20;
     type2.division_x = 2;
     type2.division_y = 2;
@@ -389,11 +406,11 @@ void GameRenderPass::InitializePortrait() {
     type2.union_technique = 0xc4;
     type2.union_offset = 1.5f;
     type2.union_unk = 0.6f;
-    type2.translate = Eva::EmVector(0.0f, 0.023f, 0.106f, 0.0f);
-    type2.rotate_angle = Eva::EmVector(0.08f, 0.0f, 0.0f, 0.0f);
+    type2.translate.Set(0.0f, 0.023f, 0.106f, 0.0f);
+    type2.rotate_angle.Set(0.08f, 0.0f, 0.0f, 0.0f);
     type2.lerp = 0.45f;
     for (int i = 0xd4; i < 0xdc; ++i) {
-        canvas = GetColorBufferHandle(i);
+        canvas = menuColorBuffer(i);
         if (canvas != 0xffffffff) canvases2.push_back(canvas);
     }
     type2.canvases = &canvases2;
@@ -406,17 +423,8 @@ void GameRenderPass::FinalizePortrait() {
     m_portrait_initialized = 0;
     PortraitManager* manager = PortraitManager::GetInstancePtr();
     if (manager && manager->IsInitialized()) manager->Finalize();
-    m_portrait_config = PortraitInitConfig();
-}
-
-// GUESS: the menu loading screen looks its canvases up with its own helpers.
-static inline unsigned int menuColorBuffer(unsigned int id) {
-    RenderPass::CanvasInfo* info = RenderPass::g_canvas_helper.m_list.GetColorBufferInfo(id);
-    return !info ? 0xffffffff : info->m_handle;
-}
-static inline unsigned int menuDepthBuffer(unsigned int id) {
-    RenderPass::CanvasInfo* info = RenderPass::g_canvas_helper.m_list.GetDepthBufferInfo(id);
-    return !info ? 0xffffffff : info->m_handle;
+    PortraitInitConfig config;
+    m_portrait_config = config;
 }
 
 void GameRenderPass::InitializeMenuLoadVS() {
@@ -475,7 +483,7 @@ void GameRenderPass::releaseCanvas(int) {
 
 void GameRenderPass::createSampler() {
     RenderPass::ClearSamplerSettings();
-    for (int i = 0; i < 4; ++i) {
+    for (unsigned int i = 0; i < 4; ++i) {
         const RenderPass::SamplerSetting& setting = RenderPass::g_sampler_settings[i];
         RenderPass::AddSampler(RenderPass::SamplerDesc(setting.address_u, setting.address_v, setting.filter_min,
                                                       setting.filter_mag, setting.filter_mip));
