@@ -2,6 +2,7 @@
 #include "Game/Battle/QTEHudInfo.h"
 #include "Game/Sprite/Sprite.h"
 #include "Game/Sprite/System.h"
+#include "Game/Common/Message/File.h"
 #include "Eva/EmMath.h"
 #include <algorithm>
 #include <cstring>
@@ -698,6 +699,101 @@ void sub_1401f2150(void* hud, float elapsed) {
     default:
         break;
     }
+}
+
+// Address-only and scalar references observed in the closed callers. Their
+// original names, contents and the fixed byte object's extent are unknown.
+extern const unsigned char g_140f68388[];
+extern const float g_140f8405c;
+extern const float g_140f84060;
+
+// Caller-only service contracts. Provider implementations remain unread.
+void sub_140663450(void* receiver);
+void sub_140663770(void* receiver, const void* data, int value);
+int sub_1406634e0(void* receiver);
+void sub_1406632c0(void* receiver, const void* data, int first, int second,
+                   int third, float fourth, float fifth, int sixth,
+                   int seventh, int eighth);
+
+void sub_1401f2a30(void* action) {
+    QTEBtlHudCallView* view = static_cast<QTEBtlHudCallView*>(action);
+    sub_140663450(view->m_opaque08);
+}
+
+void sub_1401f2a10(void* action) {
+    QTEBtlHudCallView* view = static_cast<QTEBtlHudCallView*>(action);
+    sub_140663770(view->m_opaque08, g_140f68388, 1);
+}
+
+void sub_1401f29d0(void* action, int value) {
+    QTEBtlHudCallView* view = static_cast<QTEBtlHudCallView*>(action);
+    if (view->m_pointer00) {
+        const void* text = Common::Message::MsgData::GetText(
+            static_cast<const Common::Message::MsgData*>(view->m_pointer00),
+            static_cast<unsigned int>(value), 0);
+        if (text) sub_140663770(view->m_opaque08, text, 1);
+    }
+}
+
+void QTEBtlHud::SetLayout(int layout) {
+    sub_1401f29d0(&m_call758, layout);
+}
+
+// #734 identified this QTEActionFactory HUD-helper callee. It requests state3
+// unless the HUD is inactive; the established public name remains a guess.
+void QTEBtlHud::Hide() {
+    if (m_state14 != 0) sub_1401f1540(this, 3);
+}
+
+// #723 identified the +0x728 forward, the tail target of QTERepeatedAction::vf03.
+void QTEBtlHud::Pulse() {
+    sub_1401f25b0(&m_command728);
+}
+
+void QTEBtlHud::SetGauge(float value) {
+    sub_1401f2840(&m_gauge700, value);
+}
+
+void QTEBtlHud::SetTime(float time) {
+    sub_1401f2cf0(&m_timer698, time);
+}
+
+void sub_1401f17c0(void* hud) {
+    QTEBtlHud* view = static_cast<QTEBtlHud*>(hud);
+    if (view->m_state14 != 0) sub_1401f2a30(&view->m_call758);
+}
+
+namespace {
+// Only this shared input prefix is observed by the wrapper and consumer.
+// Its original nominal type, full extent and ownership remain unreviewed.
+struct QTEBtlHudCallInputView {
+    void* m_pointer00;
+    void* m_pointer08;
+    unsigned int m_word10;
+};
+static_assert(offsetof(QTEBtlHudCallInputView, m_pointer08) == 8, "observed pointer");
+static_assert(offsetof(QTEBtlHudCallInputView, m_word10) == 16, "observed word");
+}
+
+void sub_1401f2a70(void* action, const void* input) {
+    QTEBtlHudCallView* view = static_cast<QTEBtlHudCallView*>(action);
+    const QTEBtlHudCallInputView* carrier = static_cast<const QTEBtlHudCallInputView*>(input);
+    if (carrier->m_pointer00) {
+        view->m_pointer00 = carrier->m_pointer00;
+        view->m_pointer78 = static_cast<QTEBtlHudPointerView*>(carrier->m_pointer08);
+        view->m_word80 = carrier->m_word10;
+        void* receiver = view->m_opaque08;
+        if (sub_1406634e0(receiver) == 0) {
+            sub_1406632c0(receiver, g_140f68388, 1, 1, 2,
+                           g_140f84060, g_140f8405c, 1, 0, 0);
+        }
+    }
+}
+
+void sub_1401f1de0(void* hud, void* pointer) {
+    QTEBtlHud* view = static_cast<QTEBtlHud*>(hud);
+    QTEBtlHudCallInputView input = {pointer, &view->m_records20[18], view->m_words5e0[18]};
+    sub_1401f2a70(&view->m_call758, &input);
 }
 
 }}}
