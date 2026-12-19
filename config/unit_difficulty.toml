@@ -9126,6 +9126,23 @@ discoveries = ["#1026 claim/race and baseline pass. Initial scope triage reveals
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/PadVibration"
+band = 3
+reason = "#1317/C339 untouched class expansion:14/14 listed functions1416/1416B match required v141 on second compilation. Largest260B, controller loops and opaque virtual interfaces justify band3. Chosen over documented ready leftovers/excluded Quest scope; C346 removes two unrelated provisional roots."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x1401fc3c0", "0x1401fc410", "0x1401fc490", "0x1401fc530", "0x1401fc5c0", "0x1401fc5d0", "0x1401fc650", "0x1401fc690", "0x1401fc720", "0x1401fc730", "0x1401fc740", "0x1401fc750", "0x1401fc7c0", "0x1401fc8d0"]
+scope_notes = "#1317: ownRTTI exact PadVibration, self-only hierarchy/no bases, one deleting-destructor slot at0x140f8a7f8. Actual constructor3c0 initializes device8, pause flagc, restore scale10 and six patternIDs14..28; former2b0 ctor guess is a separate0x190-byte object and is released with240. All14 normal CFGs closed1416B, including138/260B functions with two CHAININFO fragments each (acyclic to their own heads,76/84 logical metadata bytes). Required touched layout reviewed; allocation extent/originalAPI/nativeEH not recovered. External CVibration hypothesis remains a local neutral caller view with observed slots2/6/7/8 and helpers; no provider/global/vtable contents followed."
+class_recovery = "partial"
+recovery_notes = "#1317:14/14 listed functions exact1416B, all62 call/data references verified one-to-one against own cached native instructions and source/target maps. Constructor/dtor/deleting wrapper and controller selection, pattern, stop and pause/restore normal behavior recovered. Required field view covers vptr and8/c/10 plus sixIDs14..28; allocation extent, original API, nativeEH and complete external ownership/interfaces remain partial. Host actual-source harness544cases/11676checks supplements matches only; mocked services and hostcompiler do not certify native ABI/provider behavior."
+behavior = "Initialize unbound device and patternIDs3..8; select one device or mode9 for all8 connected devices; stop effects, dispatch selected pattern, forward scale/options, and save/stop/restore scale around an opaque pause predicate. Small wrappers select pattern slots0/2/1. Destructor stops connected/selected device effects; deleting wrapper frees iff flags bit0."
+iterations = 2
+elapsed_hours = 1.1194
+discoveries = ["#1317/C346: symbol-map ctor guess2b0 was contradicted by its0x190-byte non-vptr layout; actualPad ctor3c0 sets the RTTI-owned vptr and small field prefix. Released240 body was never read; private2b0 facts remain a separate lead, not Pad completion credit.", "C341 exact named8B NONEXEC IAT calls use their own import identity; C344 retains exact final origins for fully proved known-count loops; C345/C346a allow opaque fixed-global virtual calls/tails without reading providers or contents. All stopped native operations preserved, models validated before continuation, all readers retired before source.", "Constructor/dtor and listed helpers cover only the class's observed normal behavior. No original allocation extent, native handler/EH data or complete external manager interface was reviewed.", "Claim#1317 two compiler attempts: first11/14exact825B, then14/14exact1416B after nativebranch targets corrected the unconditional pausedflag join and an explicit unsigned8 device-bound check. External caller-view type linkage removes internal-type declaration warnings. No flags/register/noexcept/STL probes; prior11 exact functions preserved. All62 physical targets verified;119 repository tests and544 host behavior cases pass. Elapsed measurement covers this claim only and includes wall-clock build/coordinator waits, not active labor."]
+deferred_reason = "Listed scope complete14/14. Original method names, allocation extent, nativeEH and borrowed vibration/pause/active-device service semantics and ownership remain partial; CVibration identity is only a symbol-neighbour hypothesis for a separately claimed follow-up."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/PhotoArtEvent"
 band = 3
 reason = "Issue #428: untouched independent Battle/event scope, prospective queue_rank1208/band3/effort16.11/low. Listed destructor651/deleting wrapper60 match2/2,711/711 bytes with required v141 on second owner compilation. Earlier Agent/Client selection lost race to lower #426; preceding menu/UI scope deferred while #423 layout migration remains unresolved."

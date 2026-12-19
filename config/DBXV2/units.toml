@@ -2429,6 +2429,11 @@ complete = true
 functions = ["0x1404bbf30", "0x1404bc0c0", "0x1404bc440"]
 
 [[unit]]
+name = "Game/Battle/PadVibration"
+complete = true
+functions = ["0x1401fc3c0", "0x1401fc410", "0x1401fc490", "0x1401fc530", "0x1401fc5c0", "0x1401fc5d0", "0x1401fc650", "0x1401fc690", "0x1401fc720", "0x1401fc730", "0x1401fc740", "0x1401fc750", "0x1401fc7c0", "0x1401fc8d0"]
+
+[[unit]]
 name = "Game/Battle/PhotoArtEvent"
 complete = true
 functions = ["0x14018be20", "0x14018c0d0", "0x14018c3d0", "0x14018ca70"]
