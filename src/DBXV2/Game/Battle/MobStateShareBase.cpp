@@ -36,6 +36,7 @@
 #include "Game/Battle/MobShareStateYorokeDamage.h"
 #include "Game/Battle/MobShareStateKuzureDown.h"
 #include "Game/Battle/MobShareStateStopDamage.h"
+#include "Game/Battle/MobShareStateParalysisDamage.h"
 #include "Game/Battle/MobShareStates.h"
 
 namespace XG {

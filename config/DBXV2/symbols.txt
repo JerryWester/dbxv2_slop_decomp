@@ -5508,9 +5508,9 @@
 0x1401310b0 0xc0 frag_1401310b0 kind=frag
 0x140131170 0x11 frag_140131170 kind=frag
 0x140131181 0x19 frag_140131181 kind=frag
-0x1401311a0 0x61 XG::Game::Battle::MobShareStateParalysisDamage::vf02 kind=func  # guess
-0x140131210 0xb4 XG::Game::Battle::MobShareStateParalysisDamage::vf01 kind=func  # guess
-0x1401312d0 0xf2 XG::Game::Battle::MobShareStateParalysisDamage::vf03 kind=func  # guess
+0x1401311a0 0x61 ?OnExit@MobShareStateParalysisDamage@Battle@Game@XG@@UEAAXXZ kind=func
+0x140131210 0xb4 ?OnEnter@MobShareStateParalysisDamage@Battle@Game@XG@@UEAAXXZ kind=func
+0x1401312d0 0xf2 ?OnUpdate@MobShareStateParalysisDamage@Battle@Game@XG@@UEAAHM@Z kind=func
 0x1401313d0 0x43 XG::Game::Battle::MobShareStatePlayerRaidHypno::vf01 kind=func  # guess
 0x140131420 0x5f XG::Game::Battle::MobShareStatePlayerRaidHypno::vf03 kind=func  # guess
 0x140131480 0x41 XG::Game::Battle::MobShareStatePlayerRaidHypnoRecovery::vf02 kind=func  # guess
