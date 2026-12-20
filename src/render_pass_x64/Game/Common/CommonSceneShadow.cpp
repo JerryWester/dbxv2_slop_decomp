@@ -1,5 +1,6 @@
 // XG::Game::Common::CommonSceneShadow
 #include "Game/Common/CommonSceneShadow.h"
+#include "RenderPass/OrthoMatrix.h"
 #include <math.h>
 #include "XG/Heap.h"
 
@@ -139,17 +140,7 @@ void matrixLookAtLH(Eva::EmMatrix& out, const Eva::EmVector& eye, const Eva::EmV
 }
 
 void matrixOrthoOffCenterLH(Eva::EmMatrix& out, float l, float r, float b, float t, float zn, float zf) {
-    const Eva::EmMatrix& id = EmMathConst::mIdentity;
-    out.Row(0) = id.Row(0);
-    out.Row(1) = id.Row(1);
-    out.Row(2) = id.Row(2);
-    out.Row(3) = id.Row(3);
-    out.m[0][0] = 2.0f / (r - l);
-    out.m[1][1] = 2.0f / (t - b);
-    out.m[2][2] = 1.0f / (zf - zn);
-    out.m[3][0] = -(l + r) / (r - l);
-    out.m[3][1] = -(b + t) / (t - b);
-    out.m[3][2] = -zn / (zf - zn);
+    RenderPass::SetOrthoOffCenterLH(out, l, r, b, t, zn, zf);
 }
 
 void calcAABB(const std::vector<Eva::EmVector>& points, Eva::EmVector& out_min, Eva::EmVector& out_max,
