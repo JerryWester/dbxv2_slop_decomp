@@ -65,4 +65,32 @@ private:
     unsigned char m_opaque108[0x90];    // GUESS: +0x108..+0x198, ownership unknown
 };
 
+inline TextDrawMulti::TextDrawMulti() : m_monitor(0) {
+    static_assert(offsetof(TextDrawMulti, m_count) == 0x60, "cache prefix");
+    static_assert(offsetof(TextDrawMulti, m_params) == 0x68, "six array slots");
+    static_assert(offsetof(TextDrawMulti, m_movie) == 0x98, "movie offset");
+    static_assert(offsetof(TextDrawMulti, m_monitor) == 0xa0, "monitor offset");
+    static_assert(offsetof(TextDrawMulti, m_setFontType) == 0x100, "last handle");
+    static_assert(offsetof(TextDrawMulti, m_opaque108) == 0x108, "reviewed prefix end");
+    static_assert(sizeof(TextDrawMulti) <= 0x198, "Manager member upper bound");
+    m_count = 0;
+    m_params[0] = nullptr;
+    m_params[1] = nullptr;
+    m_params[2] = nullptr;
+    m_params[3] = nullptr;
+    m_params[4] = nullptr;
+    m_params[5] = nullptr;
+    m_movie = nullptr;
+    m_createTextArray = 0;
+    m_setupTextL = 0;
+    m_setupTextL2 = 0;
+    m_getTextWidth = 0;
+    m_getTextHeight = 0;
+    m_setHtmlText = 0;
+    m_setVisibleIndex = 0;
+    m_setFontType = 0;
+}
+
+inline TextDrawMulti::~TextDrawMulti() { Reset(); }
+
 }}}}  // namespace XG::Game::Common::Message
