@@ -14,7 +14,7 @@ public:
     NullProfileKey() : m_name(), m_type(0) {}
     virtual ~NullProfileKey();
     virtual void vf01() {}
-    virtual void vf02() {}
+    virtual const char* GetString() const { return ""; }
     virtual __int64 GetInt() const { return 0; }
     virtual double GetFloat() const { return 0.0; }
     virtual void SetString(const char*) {}

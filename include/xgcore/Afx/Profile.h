@@ -12,7 +12,7 @@ class IProfileKey {
 public:
     virtual ~IProfileKey() {}
     virtual void vf01() = 0;
-    virtual void vf02() = 0;
+    virtual const char* GetString() const = 0;    // [2]
     virtual __int64 GetInt() const = 0;           // [3]
     virtual double GetFloat() const = 0;          // [4]
     virtual void SetString(const char* value) = 0;  // [5]
