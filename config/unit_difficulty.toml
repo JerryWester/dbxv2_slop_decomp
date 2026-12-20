@@ -6314,6 +6314,19 @@ discoveries = ["Blockstun BAC IDs are selected from adjusted Mob+0x1df8 flags (0
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/MobShareStateDodge"
+band = 1
+reason = "Claim #1383: 2/2 exact with MSVC v141 (/Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "The two overridden virtuals of vtable 0x140f6ed58."
+scope_functions = ["0x140129050", "0x1401290a0"]
+class_recovery = "partial"
+recovery_notes = "Field and helper names are reconstructed guesses."
+behavior = "Plays one of three automatic dodge actions (BAC 0x1c2 to 0x1c4) at random and ends when that action ends or is replaced."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/MobShareStateDown"
 band = 2
 reason = "Claim #1294 (core combat vertical slice Pillar #4b: MobShareStateDown knockdown state): 2/2 exact (419/419 bytes = 100%; OnEnter 100% 0xb3B, OnUpdate 100% 0xf0B) with MSVC v141 (/Ob1)."
@@ -6394,6 +6407,19 @@ deferred_reason = "OnEnter (95.27%, 715 vs 716 bytes) differs solely by MSVC 19.
 elapsed_hours = 0.08
 iterations = 3
 discoveries = ["Guard Break BAC IDs: 0x42 (ground) and 0x43 (air), or MobAction::GetSkillSlotBaseId(8) + 0x0a/0x0b when Mob+0x60 bit 1 is set.", "Guard Break spawns VFX ID 0x22 (0x80-byte VfxSpawnParam), camera effect ID 0x2a (0x40-byte CamEffectParam with split-screen index mobIndex % GameRenderPassStateMgr::GetRenderingScreenNum), SE 0x44, and battle voice event 0x22.", "Mob+0x1e20 holds the last attacker Mob* credited for dealing the Guard Break (0x1401786f0), while Mob+0x40 == 3 identifies Giant/Great Ape characters using the separate 0x1400bafe0 path."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/MobShareStateJump"
+band = 3
+reason = "Claim #1382: 4/4 exact with MSVC v141 (/Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "The overridden virtuals of vtable 0x140f6eef0. The jump helpers at 0x14011c0d0 to 0x14011c360 belong to MobStateShareBase and are not part of this unit."
+scope_functions = ["0x14012f270", "0x14012f880", "0x14012f8b0", "0x14012fd30"]
+class_recovery = "partial"
+recovery_notes = "0x40-byte layout. Field and helper names are reconstructed guesses."
+behavior = "Picks a neutral, forward or back jump, sets launch velocity and gravity from the character parameters, steps through take-off, rise, fall and landing, and turns into the rise state when the button is held."
 
 [[unit]]
 module = "DBXV2"
@@ -6490,6 +6516,19 @@ behavior = "Implements fighter Dizzy / Heavy-Stamina-Break Stun state (MOB_STATE
 elapsed_hours = 0.05
 iterations = 8
 discoveries = ["Retail state updates leave their switch cases with break to one shared return 0: the compiler copies that return into each case. Writing return 0 in the cases makes it merge them instead.", "Stun BAC chain is 0x44->0x45->0x46 (ground) and 0x47->0x48->0x49 (air/forced-hover), sharing the same BAC IDs whose loop-exit is also monitored in MobShareStateFw.", "Stun duration is stored in 16.16 fixed-point frames at 60 FPS (m_stunDurationFixed28) from Mob+0xfb0 (0x140104760) when Mob+0x68 bit 1 is set, or ActionMapper::vf10 (+0x50) otherwise."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/MobShareStateSway"
+band = 2
+reason = "Claim #1384: 2/2 exact with MSVC v141 (/Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "OnEnter and OnUpdate of vtable 0x140f704e0. Reset is folded at 0x140029c70 and is not listed."
+scope_functions = ["0x140137360", "0x140137520"]
+class_recovery = "partial"
+recovery_notes = "Field and helper names are reconstructed guesses."
+behavior = "Plays a sway action picked by the side of the blow, pays the stamina cost, gains ki, and goes to the guard break state when the cost breaks the fighter."
 
 [[unit]]
 module = "DBXV2"

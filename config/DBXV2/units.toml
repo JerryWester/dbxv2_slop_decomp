@@ -1489,6 +1489,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/MobShareStateDodge"
+source = "src/DBXV2/Game/Battle/MobShareStateDodge.cpp"
+complete = true
+functions = [
+  "0x140129050",
+  "0x1401290a0",
+]
+
+[[unit]]
 name = "Game/Battle/MobShareStateDown"
 source = "src/DBXV2/Game/Battle/MobShareStateDown.cpp"
 complete = true
@@ -1534,6 +1543,17 @@ source = "src/DBXV2/Game/Battle/MobShareStateGuardBreak.cpp"
 complete = false
 functions = [
   "0x14012caa0",
+]
+
+[[unit]]
+name = "Game/Battle/MobShareStateJump"
+source = "src/DBXV2/Game/Battle/MobShareStateJump.cpp"
+complete = true
+functions = [
+  "0x14012f270",
+  "0x14012f880",
+  "0x14012f8b0",
+  "0x14012fd30",
 ]
 
 [[unit]]
@@ -1605,6 +1625,15 @@ complete = true
 functions = [
   "0x140136e20",
   "0x140136ed0",
+]
+
+[[unit]]
+name = "Game/Battle/MobShareStateSway"
+source = "src/DBXV2/Game/Battle/MobShareStateSway.cpp"
+complete = true
+functions = [
+  "0x140137360",
+  "0x140137520",
 ]
 
 [[unit]]
