@@ -1342,6 +1342,18 @@ complete = true
 functions = ["0x1402ca5a0", "0x1402ca880"]
 
 [[unit]]
+name = "Game/Common/Message/TextDrawManager"
+complete = false
+functions = [
+    "0x1402ca8c0",
+    "0x1402cb030",
+    "0x1402cb600",
+    "0x1402cc1a0",
+    "0x1402cc2d0",
+    "0x1402cc670",
+]
+
+[[unit]]
 name = "Game/Common/Message/TextDrawMulti"
 complete = false
 functions = [

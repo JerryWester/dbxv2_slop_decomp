@@ -14246,12 +14246,12 @@
 0x1402caa40 0x1c5 sub_1402caa40 kind=func
 0x1402cac10 0x45 sub_1402cac10 kind=func
 0x1402cac60 0x3ca ?Initialize@TextDrawMulti@Message@Common@Game@XG@@QEAAXI@Z kind=func  # #1327: owned scope; behaviour-derived method names where original exports are absent
-0x1402cb030 0x20d sub_1402cb030 kind=func
+0x1402cb030 0x20d ?ReloadSharedTextDrawManager@Message@Common@Game@XG@@YAXXZ kind=func  # #1338: behavior-derived name from owned closed body; original owner/prototype unexported
 0x1402cb240 0xb8 ?ReloadSharedTextDrawResource@Message@Common@Game@XG@@YAXXZ kind=func  # #1327: owned scope; behaviour-derived method names where original exports are absent
 0x1402cb300 0x6a sub_1402cb300 kind=func
 0x1402cb370 0x134 sub_1402cb370 kind=func
 0x1402cb4b0 0x10e ?Reset@TextDrawMulti@Message@Common@Game@XG@@QEAAXXZ kind=func  # #1327: owned scope; behaviour-derived method names where original exports are absent
-0x1402cb600 0x2a sub_1402cb600 kind=func
+0x1402cb600 0x2a ?DestroySharedTextDrawManager@Message@Common@Game@XG@@YAXXZ kind=func  # #1338: behavior-derived name from owned closed body; original owner/prototype unexported
 0x1402cb630 0x2a sub_1402cb630 kind=func
 0x1402cb660 0x23 sub_1402cb660 kind=leaf
 0x1402cb690 0x30 sub_1402cb690 kind=func
@@ -14266,11 +14266,11 @@
 0x1402cc134 0x2e frag_1402cc134 kind=frag
 0x1402cc162 0x23 frag_1402cc162 kind=frag
 0x1402cc185 0x10 frag_1402cc185 kind=frag
-0x1402cc1a0 0x1b sub_1402cc1a0 kind=leaf
+0x1402cc1a0 0x1b ?UpdateSettings@TextDrawManager@Message@Common@Game@XG@@QEAAXII@Z kind=leaf  # #1338: behavior-derived name from owned closed body; original owner/prototype unexported
 0x1402cc1c0 0x6 XG::NaviPath::vf04 kind=leaf  # guess
 0x1402cc1d0 0xcf sub_1402cc1d0 kind=func
 0x1402cc2a0 0x21 sub_1402cc2a0 kind=leaf
-0x1402cc2d0 0x8 sub_1402cc2d0 kind=leaf
+0x1402cc2d0 0x8 ?GetSharedTextDrawManager@Message@Common@Game@XG@@YAPEAVTextDrawManager@1234@XZ kind=leaf  # #1338: behavior-derived name from owned closed body; original owner/prototype unexported
 0x1402cc2e0 0x94 ?GetSharedTextDrawResource@Message@Common@Game@XG@@YAPEAVCTextDrawResource@1234@XZ kind=func  # #1321 C378: neutral shared factory; original owner/name unknown, receiver unused
 0x1402cc380 0x21 sub_1402cc380 kind=leaf
 0x1402cc3b0 0x6 XG::NaviPath::vf06 kind=leaf  # guess
@@ -14285,7 +14285,7 @@
 0x1402cc4d0 0x15f sub_1402cc4d0 kind=leaf
 0x1402cc630 0x13 sub_1402cc630 kind=leaf
 0x1402cc650 0x1f ?Release@CTextDrawResource@Message@Common@Game@XG@@UEAAXXZ kind=func  # #1321 behavior-derived name; original method name unknown
-0x1402cc670 0xbb sub_1402cc670 kind=func
+0x1402cc670 0xbb ?Reset@TextDrawManager@Message@Common@Game@XG@@QEAAXXZ kind=func  # #1338: behavior-derived name from owned closed body; original owner/prototype unexported
 0x1402cc730 0x17 sub_1402cc730 kind=func
 0x1402cc747 0x2ba frag_1402cc747 kind=frag
 0x1402cca01 0x6 frag_1402cca01 kind=frag
@@ -68999,7 +68999,7 @@
 0x140eb0dc0 0x6 sub_140eb0dc0 kind=leaf
 0x140eb0dc6 0x6 sub_140eb0dc6 kind=leaf
 0x140eb0dcc 0x6 sub_140eb0dcc kind=leaf
-0x140eb0dd2 0x6 sub_140eb0dd2 kind=leaf
+0x140eb0dd2 0x6 memset kind=leaf  # C413: 6B jump thunk through VCRUNTIME140.dll memset import, identified by coordinator; worker did not read provider
 0x140eb0dd8 0x6 _purecall kind=leaf  # #1004 thunk/IAT identity, C373; no new body read
 0x140eb0dde 0x6 sub_140eb0dde kind=leaf
 0x140eb0de4 0x6 sub_140eb0de4 kind=leaf
@@ -73981,3 +73981,4 @@
 0x141568228 0x8 g_141568228 kind=data  # #1319 ownRTTI/registration confirms CVibration singleton; existing C caller alias
 0x141581740 0x40 ?g_141581740@Battle@Game@XG@@3V?$unordered_map@IIU?$hash@I@std@@U?$equal_to@I@2@V?$allocator@U?$pair@$$CBII@std@@@2@@std@@A kind=data
 0x141582dc0 0x8 ?g_141582dc0@Message@Common@Game@XG@@3PEAVCTextDrawResource@1234@EA kind=data  # #1321 C374: neutral CTextDrawResource* registration; contents unread
+0x141582dc8 0x8 ?g_141582dc8@Message@Common@Game@XG@@3PEAVTextDrawManager@1234@EA kind=data  # #1333/#1338: exact typed registration from owned creation; contents unread
