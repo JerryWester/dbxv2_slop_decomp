@@ -3962,6 +3962,20 @@ discoveries = ["Claim #308 is untouched scope selected at render-pass prospectiv
 
 [[unit]]
 module = "xgcore"
+name = "GE/DebugString"
+band = 1
+reason = "Claim #1367 (C-0092 item 3a): all 3 exported XG::GE string-table lookup helpers (GetFormatString, GetFormatLayoutString, GetCommandString; 51 B) match 100.00% exact on attempt 1 with v140."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Contiguous 3-function block 0x1800e5800..0x1800e5830 between GE/StaticCmdUnit and GE/Device."
+scope_functions = ["0x1800e5800", "0x1800e5810", "0x1800e5830"]
+class_recovery = "reviewed"
+recovery_notes = "3/3 exact (51/51 bytes), all 3 data-table relocations (dat_18033e890, dat_18033e950, dat_18033e610) verified 1-to-1."
+behavior = "Lookup format name (low byte), format layout name (bits 8..9), and GE command name from static string pointer tables."
+discoveries = ["Claim #1367 (C-0092 item 3a): 3/3 100.00% exact (51/51 bytes) on attempt 1 with v140; reloc_targets 3/3 verified, 0 flagged."]
+
+[[unit]]
+module = "xgcore"
 name = "GE/DefaultHeap"
 band = 3
 reason = "Issue #797: manual exploration scope (rank_units.py does not group exported free functions; the xgcore ready queue is register/LTCG residuals only). Extends the completed #309 unit with the exported GE heap API and the heap, arena and block-pool code behind it."

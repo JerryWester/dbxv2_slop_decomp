@@ -22,7 +22,7 @@ CRT are not counted). Regenerate with `python tools/progress.py --write` after
 |---|---:|---:|---:|
 | `DBXV2` | 4567 / 33274 | 13.73% | 6.25% |
 | `render_pass_x64` | 1385 / 2199 | 62.98% | 37.20% |
-| `xgcore` | 2548 / 5261 | 48.43% | 20.17% |
+| `xgcore` | 2551 / 5261 | 48.49% | 20.18% |
 <!-- progress:end -->
 
 The functions still to match in `DBXV2`, by size (in bytes, including chained
