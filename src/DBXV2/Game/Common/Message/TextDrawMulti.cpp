@@ -51,8 +51,10 @@ __declspec(dllimport) void IggyPlayerDrawTilesEnd(void* player);
 
 // Address-only fallback pointer; its contents and original name are unreviewed.
 extern const wchar_t* g_14148e458;
-// Observed call contract only. The helper's body and original owner are unknown.
-extern int sub_1402ced70(TextDrawMulti* self, unsigned int kind, unsigned int slot);
+// Opaque cache helper; only the observed caller contract is established.
+void sub_1402ce680(TextDrawMulti* self, unsigned int kind, unsigned int slot);
+// Current text language, per existing CFontManager/LawDialog callers.
+int sub_1402b9920();
 // Shared wide-to-narrow helper, identified by its import references and callers.
 // Encoding and the final argument's meaning remain unknown; the body is opaque.
 void sub_1402ab850(char* output, int count, const wchar_t* text, int last_word);
@@ -934,11 +936,140 @@ void TextDrawMulti::InvalidateEntries() {
 void TextDrawMulti::RefreshEntry(unsigned int kind, unsigned int slot) {
     if (m_movie) {
         m_monitor.Lock();
-        if (sub_1402ced70(this, kind, slot)) {
+        if (ApplyEntryParameters(kind, slot)) {
             m_movie->interface->advance(m_movie);
         }
         m_monitor.Unlock();
     }
+}
+
+int TextDrawMulti::ApplyEntryParameters(unsigned int kind, unsigned int slot) {
+    // RefreshEntry holds the Monitor and requires a live movie. Entry/grid
+    // accesses retain the initialized kind/slot and configured-cache preconditions.
+    Entry* entry = &m_params[kind][slot];
+    TextParam& param = entry->param;
+    unsigned int mask = 0xff;
+    if (m_movie && entry->m_index64 >= 0) {
+        mask = entry->m_unknown68 ? 0xe6 : 0xee;
+    } else if (entry->m_unknown6c) {
+        mask = 0xef;
+        const float previous_x = entry->m_unknown80.z;
+        const float previous_y = entry->m_unknown80.w;
+        if ((previous_x == param.m_unknown08 ||
+             (previous_x >= 0.0f && previous_x + param.m_width10 < 1280.0f)) &&
+            (previous_y == param.m_unknown0c ||
+             (previous_y >= 0.0f && previous_y + param.m_height14 < 720.0f))) {
+            mask = 0xee;
+        }
+    }
+
+    if (!(param.m_changeMask40 & mask)) {
+        if (entry->m_unknown6c && (param.m_changeMask40 & 1)) {
+            sub_1402ce680(this, kind, slot);
+        }
+        return 0;
+    }
+
+    TextParam saved = param;
+    OggyUiNumberPrefix values[16];
+    values[0].type = 4;
+    values[0].number = static_cast<double>(static_cast<float>(kind) + 0.5f);
+    values[1].type = 4;
+    values[1].number = static_cast<double>(static_cast<float>(slot) + 0.5f);
+    if (m_movie && entry->m_index64 >= 0) {
+        float x, y;
+        GetCachePosition(kind, slot, x, y);
+        param.SetFloat08(param.m_unknown08 + x);
+        param.SetFloat0c(param.m_unknown0c + y);
+        if (m_movie && m_params[kind][slot].m_index64 >= 0 &&
+            m_params[kind][slot].m_unknown68) {
+            param.SetFloat1c(entry->m_scale48 * 0.75f);
+            param.SetFloat20(0.75f);
+        } else {
+            param.SetFloat1c(param.m_unknown1c * entry->m_scale48);
+        }
+        param.SetFloat24(1.0f);
+    } else {
+        param.SetFloat1c(param.m_unknown1c * entry->m_scale48);
+        if (m_params[kind][slot].m_unknown6c) param.SetFloat24(1.0f);
+    }
+
+    // The native caller clears these thirteen slots, leaving the two leading
+    // numeric arguments and final numeric argument separately initialized.
+    std::memset(values + 2, 0, 13 * sizeof(values[0]));
+    values[2].type = 4;
+    values[2].number = static_cast<double>(param.m_unknown08);
+    values[3].type = 4;
+    values[3].number = static_cast<double>(param.m_unknown0c);
+    values[4].type = 4;
+    values[4].number = static_cast<double>(param.m_width10);
+    values[5].type = 4;
+    values[5].number = static_cast<double>(param.m_height14);
+    values[6].type = 4;
+    values[6].number = static_cast<double>(param.m_unknown18);
+    values[7].type = 4;
+    values[7].number = static_cast<double>(param.m_unknown1c);
+    values[8].type = 4;
+    values[8].number = static_cast<double>(param.m_unknown20);
+    values[9].type = 4;
+    values[9].number = static_cast<double>(param.m_unknown24);
+    values[10].type = 4;
+    values[10].number = param.m_unknown28 == 0 ? -1.0 :
+                           param.m_unknown28 == 2 ? 1.0 : 0.0;
+    values[11].type = 4;
+    values[11].number = param.m_unknown2c == 0 ? -1.0 :
+                           param.m_unknown2c == 2 ? 1.0 : 0.0;
+    values[12].type = 3;
+    values[12].word = param.m_unknown30;
+    values[13].type = 4;
+    const unsigned int rgb = (param.m_color34.GetR() << 16) |
+                              (param.m_color34.GetG() << 8) | param.m_color34.GetB();
+    values[13].number = static_cast<double>(static_cast<float>(rgb));
+    values[14].type = 3;
+    values[14].word = param.m_unknown38;
+    const int language = sub_1402b9920();
+    const float base = language == 8 || language == 9 || language == 10 ? -6.0f : 2.0f;
+    values[15].type = 4;
+    values[15].number = static_cast<double>(base + param.m_unknown3c);
+    const std::uintptr_t setup = entry->m_unknown74 ? m_setupTextL2 : m_setupTextL;
+    m_movie->interface->set_member(m_movie, setup, nullptr, 16, values);
+    OggyUiNumberPrefix result;
+    m_movie->interface->set_member(m_movie, m_getTextWidth, &result, 2, values);
+    entry->m_unknown4c = static_cast<float>(result.number);
+    m_movie->interface->set_member(m_movie, m_getTextHeight, &result, 2, values);
+    entry->m_unknown50 = static_cast<float>(result.number);
+    if (entry->m_unknown90 == 1) {
+        entry->m_unknown4c += 10.0f;
+        entry->m_unknown50 += 10.0f;
+    }
+
+    if (m_movie && m_params[kind][slot].m_index64 >= 0) {
+        sub_1402ce680(this, kind, slot);
+        param.CopyChangedFrom(saved);
+        int left = 0, top = 0;
+        unsigned int width = 32, height = 32;
+        const int index = m_params[kind][slot].m_index64;
+        if (index >= 0) {
+            const unsigned int in_page = static_cast<unsigned int>(index) % m_unknown18;
+            const unsigned int rows = m_unknown0c / m_unknown14;
+            left = m_unknown10 * (in_page / rows);
+            top = m_unknown14 * (in_page % rows);
+            width = m_unknown10;
+            height = m_unknown14;
+        }
+        const int right = left + width;
+        const int bottom = top + height;
+        if (entry->m_rect54.value0 < left) entry->m_rect54.value0 = left;
+        if (entry->m_rect54.value4 < top) entry->m_rect54.value4 = top;
+        if (entry->m_rect54.value8 > right) entry->m_rect54.value8 = right;
+        if (entry->m_rect54.valuec > bottom) entry->m_rect54.valuec = bottom;
+    } else {
+        param.CopyChangedFrom(saved);
+        sub_1402ce680(this, kind, slot);
+    }
+    entry->m_unknown70 = 0;
+    param.m_changeMask40 = 0;
+    return 1;
 }
 
 void TextDrawMulti::SetHtmlText(unsigned int kind, unsigned int slot,

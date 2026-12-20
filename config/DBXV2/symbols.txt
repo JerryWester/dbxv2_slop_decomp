@@ -14335,7 +14335,7 @@
 0x1402cead7 0x5f frag_1402cead7 kind=frag
 0x1402ceb36 0xa8 frag_1402ceb36 kind=frag
 0x1402cebe0 0x18e ?SetHtmlText@TextDrawMulti@Message@Common@Game@XG@@QEAAXIIPEB_W@Z kind=func  # behavior-derived; claim #1357
-0x1402ced70 0x786 ?sub_1402ced70@Message@Common@Game@XG@@YAHPEAVTextDrawMulti@1234@II@Z kind=func  # neutral observed call contract only; body/original owner unreviewed
+0x1402ced70 0x786 ?ApplyEntryParameters@TextDrawMulti@Message@Common@Game@XG@@QEAAHII@Z kind=func  # behavior-derived int32 Advance gate; #1392/C521-C523 full body reviewed
 0x1402cf500 0x25 ??0FileLoaderAdapter@Game@XG@@QEAA@H@Z kind=func  # ctor; #659
 0x1402cf530 0x40 ??_GFileLoaderAdapter@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1402cf570 0x1a ?Request@FileLoaderAdapter@Game@XG@@UEAAXHPEBDH@Z kind=func  # FileLoaderInterface slot 1; #659
