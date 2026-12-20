@@ -1248,6 +1248,75 @@ void Scene::Initialize(const InitConfig& config) {
     ChangeSceneParameter(zero_id);
 }
 
+int Scene::IsFullScreenBlurEnabled(unsigned int screen) const {
+    PostFx::PostFxState_Yebis state;
+    if (getPostFxState(state, screen)) {
+        return state.full_screen_blur_enable;
+    }
+    return 0;
+}
+
+void Scene::SetMrtGlare(Eva::EmDrawContext* context, GlareTarget target) {
+    Eva::EmShaderContext* sc = context->GetShaderContext();
+    SceneParameters& sp = getSceneParameter();
+    const GlareParam* g = nullptr;
+    switch (target) {
+    case 0: g = &sp.glare; break;
+    case 1: g = &sp.glare_vfx; break;
+    default: break;
+    }
+    if (g) {
+        sc->SetMrtGlareEnable(1, &g->v[0].x, reinterpret_cast<const Eva::EmColor*>(&g->v[1]), &g->v[2].x, 0);
+    } else {
+        sc->SetMrtGlareEnable(0, nullptr, nullptr, nullptr, 0);
+    }
+}
+
+void Scene::UpdateCamera() {
+    Afx::IFramework* fw = Afx::IFramework::GetInstance();
+    SceneParameters& sp = getSceneParameter();
+    float aspect = static_cast<float>(fw->GetViewportWidth()) / static_cast<float>(fw->GetViewportHeight());
+    sp.main_camera.camera->SetAspect(aspect);
+    sp.main_camera.camera->Calculate();
+}
+
+void Scene::applyShimmerDofParameter(Eva::EmDrawContext* context, const ShimmerDOFParam& param) {
+    Eva::EmShaderContext* sc = context->GetShaderContext();
+    ShimmerDOFParam local;
+    if (param.enable) local = param;
+    float c[4] = { local.v, 0.0f, 0.0f, 0.0f };
+    sc->SetPixelShaderConstantF(static_cast<Eva::EmPshConst>(4), c, 1);
+}
+
+void Scene::ResetEffectEdgeParam() {
+    for (int i = 0; i < 32; ++i) {
+        m_effect_edge_params[i] = EffectEdgeParam();
+    }
+}
+
+void Scene::SetVFXLightDir(float x, float y, float z) {
+    Eva::EmVector dir(x, y, z, 0.0f);
+    float len = std::sqrt(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);
+    if (len != 0.0f) {
+        float inv = 1.0f / len;
+        dir.v = _mm_mul_ps(dir.v, _mm_set1_ps(inv));
+    }
+    getSceneParameter().vfx_light_dir.v = dir.v;
+}
+
+void Scene::SetVFXLightRotDir(float pitch, float yaw) {
+    Eva::EmMatrix rotation;
+    sub_18003e920(&rotation, pitch * 0.017453292f, yaw * 0.017453292f, 0.0f);
+    Eva::EmVector neg_y(0.0f, -1.0f, 0.0f, 0.0f);
+    __m128 vx = _mm_set1_ps(neg_y.x);
+    __m128 vy = _mm_set1_ps(neg_y.y);
+    __m128 vz = _mm_set1_ps(neg_y.z);
+    getSceneParameter().vfx_light_dir.v = _mm_add_ps(
+        _mm_add_ps(_mm_mul_ps(vx, rotation.r[0]), _mm_mul_ps(vy, rotation.r[1])),
+        _mm_mul_ps(vz, rotation.r[2]));
+    getSceneParameter().vfx_light_rot_dir.Set(pitch, yaw, 0.0f, 0.0f);
+}
+
 }  // namespace Common
 }  // namespace Game
 }  // namespace XG

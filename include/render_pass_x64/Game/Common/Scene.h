@@ -34,7 +34,11 @@ struct FullScreenBlurParam {
     int enable;      // 0x00
     float strength;  // 0x04
 };
-struct ShimmerDOFParam { int enable; float v; };  // an int: copied with mov rax
+struct ShimmerDOFParam {
+    ShimmerDOFParam() : enable(0), v(0.0f) {}
+    int enable;
+    float v;
+};  // an int: copied with mov rax
 struct SoftParticleParam { int enable; float v[2]; };
 struct DfdAaParam {
     DfdAaParam() : enable(0), v0(0.0f), v1(0.0f), v2(0.0f), v3(0.0f) {}
@@ -93,7 +97,17 @@ struct CharaSubBufferDrawParam {
     Statue statue;            // 0x70
 };
 struct EffectEdgeCommonParam { float v[8]; };
-struct EffectEdgeParam { int type; float v[5]; };
+struct EffectEdgeParam {
+    EffectEdgeParam() : type(0) {
+        v[0] = 0.0f;
+        v[1] = 10.0f;
+        v[2] = 1000.0f;
+        v[3] = 1.0f;
+        v[4] = 0.0f;
+    }
+    int type;
+    float v[5];
+};
 struct FarBgParam { int enable; float v[9]; };
 // Offset evidence: GetBgFill/SetBgFill (0x18003a7c0/0x18003da90) copy 16 dwords at SceneParameters+0x2c4;
 // GetBgFillPe/SetBgFillPe (0x18003a880/0x18003db50) copy 16 dwords at SceneParameters+0x304;
@@ -318,6 +332,8 @@ public:
     Eva::EmVector GetLightDirection(int index);
     Eva::EmVector GetLightRotDir(int index);
     Eva::EmVector GetVFXLightRotDir() const;
+    void SetVFXLightDir(float x, float y, float z);
+    void SetVFXLightRotDir(float pitch, float yaw);
     void SetFog(const FogParam& param);
     void GetFog(FogParam& param) const;
     void SetHeightFog(const HeightFogParam& param);
@@ -382,6 +398,7 @@ public:
     void GetFilter(FilterParam& param) const;
     void SetFullScreenBlur(const FullScreenBlurParam& param, unsigned int screen);
     void GetFullScreenBlur(FullScreenBlurParam& param, unsigned int screen) const;
+    int IsFullScreenBlurEnabled(unsigned int screen) const;
     void SetLightShaftSourcePosition(const Eva::EmVector& pos);
     void GetLightShaftSourcePosition(Eva::EmVector& pos) const;
     void SetSoftParticle(const SoftParticleParam& param);
