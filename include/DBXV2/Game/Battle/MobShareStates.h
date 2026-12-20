@@ -54,14 +54,6 @@ private:
 };
 static_assert(sizeof(MobShareStateShootingFw) == 0x38, "MobShareStateShootingFw size");
 
-class MobShareStateDownRecovery : public MobStateShareBase {
-public:
-    explicit MobShareStateDownRecovery(Mob* mob) : MobStateShareBase(mob, MOB_STATE_DOWN_RECOVERY, -1) {}
-    void OnEnter() override;                  // [1] 0x140129760
-    int OnUpdate(float dt) override;          // [3] 0x140129c50
-};
-static_assert(sizeof(MobShareStateDownRecovery) == 0x28, "MobShareStateDownRecovery size");
-
 class MobShareStateYorokeDamage : public MobStateShareBase {
 public:
     explicit MobShareStateYorokeDamage(Mob* mob) : MobStateShareBase(mob, MOB_STATE_YOROKE_DAMAGE, -1) {}

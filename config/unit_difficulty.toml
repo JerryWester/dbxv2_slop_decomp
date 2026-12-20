@@ -6659,6 +6659,19 @@ discoveries = ["12-entry knockdown BAC table at 0x140f719d8 maps normal (0x51/0x
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/MobShareStateDownRecovery"
+band = 3
+reason = "#1393: knockdown recovery state. 1/2 exact, all written."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x140129760", "0x140129c50"]
+scope_notes = "Vtable slots from RTTI, constructor from the state factory 0x140118f20."
+class_recovery = "partial"
+recovery_notes = "OnEnter (0x4ef vs 0x4f1 bytes): cl keeps the 0.6 threshold and the sign mask in xmm6/xmm7 where retail reloads them, and places the direction vectors in other stack slots; negate helpers, switch forms and shared vectors tried."
+behavior = "Picks a ground roll from the stick direction relative to the facing, a button recovery, or an air recovery (forced while Mob +0x286c is above 0), turns the fighter to match, and leaves for idle or movement when the action ends."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/MobShareStateFall"
 band = 2
 reason = "Claim #1292 (core combat vertical slice Pillar #4b: MobShareStateFall descend/fall movement state): 2/2 exact (507/507 bytes = 100%; OnEnter 100% 0x6dB, OnUpdate 100% 0x18eB) on first compile with MSVC v141 (/Ob1)."

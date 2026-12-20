@@ -5,6 +5,7 @@
 #include "Game/Battle/MobShareStateBlowDown.h"
 #include "Game/Battle/MobShareStateBoostDash.h"
 #include "Game/Battle/MobShareStateBound.h"
+#include "Game/Battle/MobShareStateDownRecovery.h"
 #include "Game/Battle/MobShareStateDamage.h"
 #include "Game/Battle/MobShareStateDamageAir.h"
 #include "Game/Battle/MobShareStateDamageGuard.h"
