@@ -1,0 +1,40 @@
+#pragma once
+// Shared PostFx Yebis state and state-manager types.
+// Only proven fields and offsets are declared here (evidence: Scene::GetLightShaftSourcePosition
+// 0x18003aff0, SetFullScreenBlur 0x18003e150, SetLightShaftSourcePosition 0x18003e4e0,
+// getPostFxState 0x18003f7e0, updatePostFxState 0x18003f830).
+#include "Eva/EmMath.h"
+
+namespace XG {
+namespace PostFx {
+
+struct PostFxState_Yebis {
+    PostFxState_Yebis();  // inferred: 0x1800381e0
+
+    // Scalar padding fields (avoid char arrays which trigger /GS security cookies).
+    unsigned long long u00, u08;
+    unsigned short u10;
+    bool full_screen_blur_enable;           // 0x12 (SetFullScreenBlur 0x18003e150)
+    unsigned char u13;
+    unsigned int u14;
+    unsigned long long u18;
+    Eva::EmVector v20, v30, v40, v50, v60, v70, v80, v90, va0, vb0, vc0, vd0;
+    Eva::EmVector light_shaft_source_pos;   // 0xe0 (Get/SetLightShaftSourcePosition 0x18003aff0/0x18003e4e0)
+    Eva::EmVector vf0, v100, v110, v120, v130, v140, v150;
+    float full_screen_blur_strength;        // 0x160 (SetFullScreenBlur 0x18003e150)
+    unsigned int u164, u168, u16c;
+};
+static_assert(sizeof(PostFxState_Yebis) == 0x170, "PostFxState_Yebis");
+
+template <class State, class ICtrlr, class Ctrlr>
+class PostFxStateMgr {
+public:
+    void GetState(State& out, unsigned int screen);           // inferred: 0x18001e340
+    void UpdateState(const State& state, unsigned int screen);  // inferred: 0x180020d10
+
+    unsigned char unk00[0x10];
+    unsigned int m_screen_num;  // 0x10 (SetLightShaftSourcePosition 0x18003e4e0)
+};
+
+}  // namespace PostFx
+}  // namespace XG

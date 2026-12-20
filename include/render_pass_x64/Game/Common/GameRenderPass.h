@@ -228,6 +228,7 @@ public:
     void GetCurFrameGameRenderPassTargetState(GameRenderPassTargetState& state) const;
     PostFx::PostFxStateMgr<PostFx::PostFxState_Yebis, PostFx::IPostFxDataCtrlr_Yebis, PostFx::PostFxDataCtrlr_Yebis>*
     GetPostFxStateMgr() const;
+    int IsPostFxInitialized() const { return m_postfx_initialized; }
     SceneColorPaletteManager& GetColorPaletteManager();
     DisposableBufferManager& GetDisposableBufferManager();
     DynamicResolutionMgr& GetDynamicResolutionManager();

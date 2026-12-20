@@ -8,6 +8,9 @@
 #include "Game/Common/CommonSceneShadow.h"
 
 namespace XG {
+namespace PostFx {
+struct PostFxState_Yebis;
+}  // namespace PostFx
 namespace RenderPass {
 class IRenderingFunctor {
 public:
@@ -23,6 +26,11 @@ struct ShadowParam;  // CommonSceneShadow.h
 // Parameter structs. Sizes come from the copy code in Scene's accessors;
 // member names are GUESSES unless noted.
 struct FilterParam { float v[4]; };
+// Offset evidence: SetFullScreenBlur (0x18003e150) reads int enable at +0x00 and float strength at +0x04.
+struct FullScreenBlurParam {
+    int enable;      // 0x00
+    float strength;  // 0x04
+};
 struct ShimmerDOFParam { int enable; float v; };  // an int: copied with mov rax
 struct SoftParticleParam { int enable; float v[2]; };
 struct DfdAaParam {
@@ -37,12 +45,42 @@ struct ScreenDivisionParam {
 };
 struct CharaSubBufferDrawLegacyParam { int v[3]; };
 struct CharaSubBufferDrawParam {
+    enum DrawType {
+        DRAW_TYPE_NONE = 0,
+    };
+    enum BackType {
+        BACK_TYPE_NONE = 0,
+    };
+    // Offset evidence: ApplyCharaSubBufferDrawFigureDefaultParam (0x180039bc0) initializes
+    // 0x20 bytes from {1.1f, 0.2f, 0.8f, 0.1f} and {8.0f, 0.4f, 1.0f, 0.6f}.
+    struct Figure {
+        Figure()
+            : f0(1.1f), f1(0.2f), f2(0.8f), f3(0.1f),
+              f4(8.0f), f5(0.4f), f6(1.0f), f7(0.6f) {}
+        float f0, f1, f2, f3;  // 0x00
+        float f4, f5, f6, f7;  // 0x10
+    };
     // Offset evidence: applyCharaSubBufferDrawStatueParam (0x18003f5a0) uploads
     // +0x10 to PS const 0x63 and +0x00 to PS const 0x64.
     struct Statue {
         Eva::EmVector unk00;  // 0x00
         Eva::EmVector unk10;  // 0x10
     };
+
+    CharaSubBufferDrawParam() : draw_type(0), back_type(BACK_TYPE_NONE) {}
+
+    // Offset evidence: Scene::m_chara_sub_buffer_params[32] at +0x820..0x1a20 (0x90 stride),
+    // ApplyCharaSubBufferDrawParam (0x180039bf0), IsCharaSubBufferDrawBack (0x18003be60),
+    // IsCharaSubBufferDrawType (0x18003bf40).
+    int draw_type;            // 0x00
+    BackType back_type;       // 0x04
+    unsigned char unk08[8];   // 0x08
+    float unk10[4];           // 0x10 (PS const 0x62)
+    float unk20[3];           // 0x20 (PS const 0x76 xyz, w=1.0f)
+    unsigned char unk2c[4];   // 0x2c
+    float unk30[8];           // 0x30 (PS const 0x77, 2 regs)
+    Figure figure;            // 0x50
+    Statue statue;            // 0x70
 };
 struct EffectEdgeCommonParam { float v[8]; };
 struct EffectEdgeParam { int type; float v[5]; };
@@ -217,6 +255,10 @@ public:
     void ChangeSceneParameter(const unsigned int& id);
     void ApplySystemTimeShaderConstant(Eva::EmDrawContext* context);
     void ApplyCharaEdgeParam(Eva::EmDrawContext* context, unsigned int a, unsigned int b, unsigned int c);
+    void ApplyCharaSubBufferDrawFigureDefaultParam(Eva::EmDrawContext* context);
+    void ApplyCharaSubBufferDrawParam(unsigned int index, Eva::EmDrawContext* context);
+    int IsCharaSubBufferDrawBack(unsigned int index, CharaSubBufferDrawParam::BackType type) const;
+    int IsCharaSubBufferDrawType(unsigned int index, CharaSubBufferDrawParam::DrawType type) const;
 
     void SetAmbOclColor(const Eva::EmVector& color);
     void GetBGLightRotDir(Eva::EmVector& dir) const;
@@ -243,6 +285,8 @@ public:
     void SetUniqueCameraWorldPositionVS(Eva::EmDrawContext* context, Eva::EmVshConst reg, const Eva::EmMatrix& view) const;
     void SetMainCameraWorldPositionVS(Eva::EmDrawContext* context, Eva::EmVshConst reg) const;
     void SetShadowParameter(int index);
+    void ApplyShadowParam(const ShadowParam& param);
+    void MakeLightMatrix(Eva::EmMatrix& out_view, Eva::EmMatrix& out_proj);
     int IsInitCompleted() const;
     int SetResourceEnvToon(int& out_id, const void* data, unsigned int size);
     int SetResourceOffEnvToon(const void* data, unsigned int size);
@@ -272,13 +316,19 @@ public:
     void GetShimmerDof(ShimmerDOFParam& param) const;
     void SetFilter(const FilterParam& param);
     void GetFilter(FilterParam& param) const;
+    void SetFullScreenBlur(const FullScreenBlurParam& param, unsigned int screen);
+    void SetLightShaftSourcePosition(const Eva::EmVector& pos);
+    void GetLightShaftSourcePosition(Eva::EmVector& pos) const;
     void SetSoftParticle(const SoftParticleParam& param);
     void GetSoftParticle(SoftParticleParam& param) const;
     void SetMrtGlare(Eva::EmDrawContext* context, GlareTarget target);
 
 private:
+    void applyCharaSubBufferDrawFigureParam(const CharaSubBufferDrawParam::Figure& param, Eva::EmDrawContext* context);
     void applyCharaSubBufferDrawStatueParam(const CharaSubBufferDrawParam::Statue& param, Eva::EmDrawContext* context);
     void applyDfdAutoAdjustment(Eva::EmDrawContext* context, const DfdAaParam& param);
+    int getPostFxState(PostFx::PostFxState_Yebis& state, unsigned int screen) const;
+    int updatePostFxState(const PostFx::PostFxState_Yebis& state, unsigned int screen);
     SceneParameters& getSceneParameter() { return m_scene_parameters[m_scene_parameter_id]; }
     const SceneParameters& getSceneParameter() const { return m_scene_parameters[m_scene_parameter_id]; }
 
@@ -291,7 +341,8 @@ public:
     int m_light_index;                                      // 0x030
     int m_update_light_ui;                                  // 0x034
     int m_disp_light_dir[2];                                // 0x038
-    unsigned char m_unk040[0x3a0];
+    CommonSceneShadow m_shadow;                             // 0x040 (MakeLightMatrix 0x18003c290: calcBegin/calcEnd, view +0xd0, proj +0x110)
+    unsigned char m_unk3d0[0x10];
     Eva::EmTextureContainer* m_env_map;                     // 0x3e0
     float m_system_time;                                    // 0x3e8
     int m_prev_camera_enabled;                              // 0x3ec
@@ -302,7 +353,8 @@ public:
         int enabled;
         unsigned int param;
     } m_effect_edges[32];                                   // 0x714
-    unsigned char m_unk814[0x120c];
+    unsigned char m_unk814[0xc];
+    CharaSubBufferDrawParam m_chara_sub_buffer_params[32];  // 0x820 (0x90 * 32 = 0x1200)
     unsigned int m_chara_sub_buffer_assignments[32];        // 0x1a20
     CharaSubBufferDrawLegacyParam m_chara_sub_buffer_legacy; // 0x1aa0
     int m_bg_transparent;                                   // 0x1aac
@@ -353,6 +405,8 @@ XG_CHECK_OFFSET(Scene, m_clear_color, 0x20);
 XG_CHECK_OFFSET(Scene, m_env_map, 0x3e0);
 XG_CHECK_OFFSET(Scene, m_effect_edge_params, 0x414);
 XG_CHECK_OFFSET(Scene, m_effect_edges, 0x714);
+static_assert(sizeof(CharaSubBufferDrawParam) == 0x90, "CharaSubBufferDrawParam");
+XG_CHECK_OFFSET(Scene, m_chara_sub_buffer_params, 0x820);
 XG_CHECK_OFFSET(Scene, m_chara_sub_buffer_assignments, 0x1a20);
 XG_CHECK_OFFSET(Scene, m_far_bg, 0x1ab0);
 XG_CHECK_OFFSET(Scene, m_small_scene_type, 0x1adc);

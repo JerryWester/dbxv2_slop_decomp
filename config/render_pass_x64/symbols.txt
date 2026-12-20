@@ -392,7 +392,7 @@
 0x18001e180 0x58 ?GetCurFrameGameRenderPassTargetState@GameRenderPass@Common@Game@XG@@QEBAXAEAUGameRenderPassTargetState@234@@Z kind=leaf  # exact (export)
 0x18001e1e0 0xaa ?GetCurFrameYebisPostFxState@PostFxInterface@PostFx@XG@@QEBAXAEAUPostFxState_Yebis@23@@Z kind=leaf  # exact (export)
 0x18001e290 0xaa ?GetCurFrameYebisPostFxState@PostFxInterface@PostFx@XG@@QEBAXAEAUPostFxState_Yebis@23@I@Z kind=leaf  # exact (export)
-0x18001e340 0xba sub_18001e340 kind=leaf
+0x18001e340 0xba ?GetState@?$PostFxStateMgr@UPostFxState_Yebis@PostFx@XG@@VIPostFxDataCtrlr_Yebis@23@VPostFxDataCtrlr_Yebis@23@@PostFx@XG@@QEAAXAEAUPostFxState_Yebis@23@I@Z kind=leaf  # inferred
 0x18001e400 0xc ?GetDevidedScreenIndex@GameRenderPass@Common@Game@XG@@QEAAIXZ kind=leaf  # exact (export)
 0x18001e410 0x9 ?GetRimColor@DynToonLightSourceEmLight@DynToon@XG@@UEBAXAEAUEmColor@Eva@3@@Z kind=leaf  # exact (export)
 0x18001e420 0x42 ?GetDiffuseColor@DynToonLightSourceEmLight@DynToon@XG@@UEBAXAEAUEmColor@Eva@3@@Z kind=leaf  # exact (export)
@@ -550,7 +550,7 @@
 0x180020b20 0x2c ?Uninstantiate@GameRenderPassStateMgr@Common@Game@XG@@QEAAXXZ kind=func  # exact
 0x180020b50 0x13 ?UnregistRenderCallback@GameRenderPass@Common@Game@XG@@UEAAXXZ kind=leaf  # exact (export)
 0x180020b70 0x19a ?UpdateCurFramePostFxState@PostFxInterface@PostFx@XG@@QEAAXXZ kind=leaf  # exact
-0x180020d10 0xba sub_180020d10 kind=leaf
+0x180020d10 0xba ?UpdateState@?$PostFxStateMgr@UPostFxState_Yebis@PostFx@XG@@VIPostFxDataCtrlr_Yebis@23@VPostFxDataCtrlr_Yebis@23@@PostFx@XG@@QEAAXAEBUPostFxState_Yebis@23@I@Z kind=leaf  # inferred
 0x180020dd0 0x37 sub_180020dd0 kind=func
 0x180020e10 0x4a sub_180020e10 kind=func
 0x180020e60 0x4a sub_180020e60 kind=func
@@ -922,7 +922,7 @@
 0x180038070 0x42 ?destroySampler@SamplerManager@Common@Game@XG@@AEAAXI@Z kind=func  # exact
 0x1800380c0 0x6d sub_1800380c0 kind=func
 0x180038130 0xac sub_180038130 kind=leaf
-0x1800381e0 0x21e sub_1800381e0 kind=leaf
+0x1800381e0 0x21e ??0PostFxState_Yebis@PostFx@XG@@QEAA@XZ kind=leaf  # inferred
 0x180038400 0x953 ??0Scene@Common@Game@XG@@QEAA@XZ kind=func  # exact
 0x180038d60 0x5f8 sub_180038d60 kind=func
 0x180039360 0x5b sub_180039360 kind=func

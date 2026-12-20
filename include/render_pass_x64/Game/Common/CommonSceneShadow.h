@@ -86,6 +86,7 @@ public:
     void setAABBCeilingHeight(float height) { m_aabb_ceiling_height = height; }
 
     void calcBegin(const Eva::EmCamera* camera, const Eva::EmVector& light_dir);
+    void calcEnd();
     int isAvailable() const;
     int isCullingShadow(const Eva::EmVector& position, const float& radius) const;
 

@@ -1,6 +1,9 @@
 // XG::Game::Common::Scene: global render settings and two switchable
 // parameter sets, including directional-light controls. Class recovery remains partial.
 #include "Game/Common/Scene.h"
+#include "Game/Common/GameRenderPass.h"
+#include "PostFx/PostFxInterface.h"
+#include "PostFx/PostFxState.h"
 #include "Eva/EmCamera.h"
 #include "Eva/EmLight.h"
 #include <cmath>
@@ -477,6 +480,127 @@ int Scene::SetResrouceNoise(int& out_id, const void* data, unsigned int) {
     m_noise_texture_id = m_noise.CreateNoiseTexture(data);
     out_id = m_noise_texture_id;
     return m_noise_texture_id != -1;
+}
+
+void Scene::ApplyCharaSubBufferDrawFigureDefaultParam(Eva::EmDrawContext* context) {
+    CharaSubBufferDrawParam::Figure param;
+    applyCharaSubBufferDrawFigureParam(param, context);
+}
+
+namespace {
+inline void copyCharaSubBufferDraw(const Scene* self, unsigned int index, CharaSubBufferDrawParam& param) {
+    if (index < 32) {
+        unsigned int assign = self->m_chara_sub_buffer_assignments[index];
+        if (assign < 32) param = self->m_chara_sub_buffer_params[assign];
+    }
+}
+}  // namespace
+
+int Scene::IsCharaSubBufferDrawBack(unsigned int index, CharaSubBufferDrawParam::BackType type) const {
+    CharaSubBufferDrawParam param;
+    copyCharaSubBufferDraw(this, index, param);
+    return param.back_type == type;
+}
+
+int Scene::IsCharaSubBufferDrawType(unsigned int index, CharaSubBufferDrawParam::DrawType type) const {
+    CharaSubBufferDrawParam param;
+    copyCharaSubBufferDraw(this, index, param);
+    if (type == 0) return param.draw_type == 0;
+    return param.draw_type & type;
+}
+
+void Scene::ApplyCharaSubBufferDrawParam(unsigned int index, Eva::EmDrawContext* context) {
+    if (!context || index >= 32) return;
+    Eva::EmGeDeviceContext* gdc = context->GetGeDeviceContext();
+    if (!IsCharaSubBufferDraw()) return;
+    const CharaSubBufferDrawParam& param =
+        m_chara_sub_buffer_params[m_chara_sub_buffer_assignments[index]];
+    if ((param.draw_type & 3) || param.back_type == 2) {
+        float c62[4] = { param.unk10[0], param.unk10[1], param.unk10[2], param.unk10[3] };
+        gdc->SetPixelShaderConstantF(0x62, c62, 1);
+        float c76[4] = { param.unk20[0], param.unk20[1], param.unk20[2], 1.0f };
+        gdc->SetPixelShaderConstantF(0x76, c76, 1);
+    }
+    if (param.draw_type & 6) {
+        float c77[8] = {
+            param.unk30[0], param.unk30[1], param.unk30[2], param.unk30[3],
+            param.unk30[4], param.unk30[5], param.unk30[6], param.unk30[7],
+        };
+        gdc->SetPixelShaderConstantF(0x77, c77, 2);
+    }
+    if (param.draw_type & 8) {
+        applyCharaSubBufferDrawFigureParam(param.figure, context);
+    }
+    if (param.draw_type & 0x10) {
+        applyCharaSubBufferDrawStatueParam(param.statue, context);
+    }
+}
+
+namespace {
+inline PostFx::PostFxStateMgrYebis* getPostFxStateMgr() {
+    GameRenderPass* grp = GameRenderPass::GetInstancePtr();
+    if (grp && grp->IsPostFxInitialized()) {
+        PostFx::PostFxInterface* postfx = PostFx::PostFxInterface::GetInstancePtr();
+        if (postfx) return postfx->GetYebisPostFxStateMgr();
+    }
+    return nullptr;
+}
+}  // namespace
+
+inline int Scene::getPostFxState(PostFx::PostFxState_Yebis& state, unsigned int screen) const {
+    PostFx::PostFxStateMgrYebis* mgr = getPostFxStateMgr();
+    if (!mgr) return 0;
+    mgr->GetState(state, screen);
+    return 1;
+}
+
+inline int Scene::updatePostFxState(const PostFx::PostFxState_Yebis& state, unsigned int screen) {
+    PostFx::PostFxStateMgrYebis* mgr = getPostFxStateMgr();
+    if (!mgr) return 0;
+    mgr->UpdateState(state, screen);
+    return 1;
+}
+
+void Scene::GetLightShaftSourcePosition(Eva::EmVector& pos) const {
+    PostFx::PostFxState_Yebis state;
+    if (getPostFxState(state, 0)) {
+        pos = state.light_shaft_source_pos;
+    }
+}
+
+void Scene::SetFullScreenBlur(const FullScreenBlurParam& param, unsigned int screen) {
+    PostFx::PostFxState_Yebis state;
+    if (getPostFxState(state, screen)) {
+        state.full_screen_blur_enable = (param.enable != 0);
+        state.full_screen_blur_strength = param.strength;
+        updatePostFxState(state, screen);
+    }
+}
+
+void Scene::SetLightShaftSourcePosition(const Eva::EmVector& pos) {
+    PostFx::PostFxState_Yebis state;
+    PostFx::PostFxStateMgrYebis* mgr = getPostFxStateMgr();
+    if (!mgr) return;
+    for (unsigned int i = 0; i < mgr->m_screen_num; ++i) {
+        if (getPostFxState(state, i)) {
+            state.light_shaft_source_pos = pos;
+            updatePostFxState(state, i);
+        }
+    }
+}
+
+extern int sub_18003c250(const Eva::EmVector* dir);
+
+void Scene::MakeLightMatrix(Eva::EmMatrix& out_view, Eva::EmMatrix& out_proj) {
+    SceneParameters& sp = getSceneParameter();
+    Eva::EmVector dir = sp.lights[2]->m_direction;
+    if (sub_18003c250(&dir)) return;
+    ApplyShadowParam(sp.shadow_param);
+    m_shadow.calcBegin(sp.main_camera.camera, dir);
+    if (s_proc_add_shadow_object) s_proc_add_shadow_object(nullptr);
+    m_shadow.calcEnd();
+    out_view = m_shadow.getViewMatrix();
+    out_proj = m_shadow.getProjectionMatrix();
 }
 
 }  // namespace Common
