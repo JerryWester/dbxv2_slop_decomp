@@ -928,7 +928,7 @@
 0x180039360 0x5b sub_180039360 kind=func
 0x1800393c0 0xd2 ??1Scene@Common@Game@XG@@UEAA@XZ kind=func  # exact
 0x1800394b0 0xba sub_1800394b0 kind=func
-0x180039570 0x137 sub_180039570 kind=leaf
+0x180039570 0x137 ??4HUDCharaEdgeParam@Common@Game@XG@@QEAAAEAU0123@AEBU0123@@Z kind=leaf  # inferred
 0x1800396b0 0x87 ??_GScene@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x180039750 0x67 ??_G?$SingletonObj@VLightingInterface@Common@Game@XG@@@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1800397c0 0x31 ??_GSceneLayoutFixer@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium

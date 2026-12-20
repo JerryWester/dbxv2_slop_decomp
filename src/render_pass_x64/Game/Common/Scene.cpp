@@ -603,6 +603,32 @@ void Scene::MakeLightMatrix(Eva::EmMatrix& out_view, Eva::EmMatrix& out_proj) {
     out_proj = m_shadow.getProjectionMatrix();
 }
 
+HUDCharaEdgeParam& HUDCharaEdgeParam::operator=(const HUDCharaEdgeParam& rhs) {
+    enable = rhs.enable;
+    mode = rhs.mode;
+    unk08 = rhs.unk08;
+    unk0c = rhs.unk0c;
+    unk10 = rhs.unk10;
+    unk14 = rhs.unk14;
+    color = rhs.color;
+    for (int i = 0; i < 32; ++i) flags[i] = rhs.flags[i];
+    return *this;
+}
+
+void Scene::SetHUDCharaEdge(const HUDCharaEdgeParam& param) {
+    getSceneParameter().hud_chara_edge = param;
+}
+
+void Scene::GetHUDCharaEdge(HUDCharaEdgeParam& param) const {
+    param = getSceneParameter().hud_chara_edge;
+}
+
+int Scene::IsHUDCharaEdge() const {
+    HUDCharaEdgeParam param;
+    param = getSceneParameter().hud_chara_edge;
+    return param.enable;
+}
+
 }  // namespace Common
 }  // namespace Game
 }  // namespace XG

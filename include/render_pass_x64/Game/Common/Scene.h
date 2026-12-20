@@ -94,6 +94,7 @@ struct HUDCharaEdgeParam {
           color(0.698f, 1.0f, 0.292f, 1.0f) {
         for (int i = 0; i < 32; ++i) flags[i] = 0;
     }
+    HUDCharaEdgeParam& operator=(const HUDCharaEdgeParam& rhs);
 
     int enable;           // 0x00 mode 0: draw the edge when set
     int mode;             // 0x04
@@ -149,7 +150,7 @@ struct SceneParameters {
     DfdAaParam dfd_auto_adjustment;         // 0x2b0
     int bg_fill_enabled;                    // 0x2c4
     unsigned char unk2c8[0x88];
-    unsigned char hud_chara_edge[0xb0];     // 0x350 HUDCharaEdgeParam
+    HUDCharaEdgeParam hud_chara_edge;       // 0x350 (Set/Get/IsHUDCharaEdge 0x18003e2b0/0x18003aee0/0x18003c120 -> 0x180039570)
     ShimmerDOFParam shimmer_dof;            // 0x400
     FilterParam filter;                     // 0x408
     SoftParticleParam soft_particle;        // 0x418
@@ -227,7 +228,9 @@ public:
     void EnableCastShadowMap(int enable);
     int IsCastShadowMap() const;
     int IsCharaSubBufferDraw() const;
+    void SetHUDCharaEdge(const HUDCharaEdgeParam& param);
     void GetHUDCharaEdge(HUDCharaEdgeParam& param) const;
+    int IsHUDCharaEdge() const;
     void EnableCastReflectMap(int enable);
     int IsCastReflectMap() const;
     void EnableCastRefractMap(int enable);
@@ -397,6 +400,8 @@ XG_CHECK_OFFSET(SceneParameters, screen_division_dirty, 0x230);
 XG_CHECK_OFFSET(SceneParameters, glare, 0x240);
 XG_CHECK_OFFSET(SceneParameters, glare_chara, 0x2a0);
 XG_CHECK_OFFSET(SceneParameters, bg_fill_enabled, 0x2c4);
+static_assert(sizeof(HUDCharaEdgeParam) == 0xb0, "HUDCharaEdgeParam");
+XG_CHECK_OFFSET(SceneParameters, hud_chara_edge, 0x350);
 XG_CHECK_OFFSET(SceneParameters, shimmer_dof, 0x400);
 XG_CHECK_OFFSET(SceneParameters, soft_particle, 0x418);
 static_assert(sizeof(SceneParameters) == 0x430, "SceneParameters");
