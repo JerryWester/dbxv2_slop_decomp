@@ -927,6 +927,19 @@ behavior = "Guard movement: plays the guard move start, loop and end actions (0x
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/MobShareStateLargeShotDamage"
+band = 1
+reason = "#1401: large shot knockback. 3/3 exact."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x140130190", "0x1401301e0", "0x140130270"]
+scope_notes = "Vtable slots from RTTI, constructor from the state factory 0x140118f20."
+class_recovery = "partial"
+recovery_notes = ""
+behavior = "Plays action 0x126 (breaking the guard gauge first if stamina is empty), returns to idle if another action replaced it and goes to FloatDown (0x1f) when it ends; OnExit stops the mob's vfx with mask 1."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/MobShareStateRecovery"
 band = 2
 reason = "#1398: 3/3 exact with MSVC v141 (/Ob1)."
