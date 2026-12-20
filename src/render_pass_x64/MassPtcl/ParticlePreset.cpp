@@ -135,8 +135,107 @@ PresetConfettiFall::PresetConfettiFall() {
     m_emitter = ~0ull;
 }
 
+void PresetConfettiFall::Initialize() {
+    m_emission_type_name = "Cylinder";
+    m_render_type_name = "Confetti";
+    m_sequence.AddPhase(
+        [this](ParticleManager* manager, float) -> int {
+            manager->ClearParam();
+            m_emitter = manager->DeployEmitter();
+            ParticleEmitter* emitter = manager->GetEmitter(m_emitter);
+            emitter->SetEmissionNumPerSec(0.0f);
+            emitter->SetEmissionRadius(20.0f);
+            emitter->SetEmissionArea(asVector4(makeVec(0.0f, 1.0f, 0.0f, m_control_param.y * 2.0f)));
+            emitter->SetEmissionDirRange(3.14159f * 0.5f);
+            emitter->SetInitialVelocity(asVector4(makeVec(0.0f, -1.0f, 0.0f, 0.0f)));
+            emitter->SetLifetimeSec(40.0f);
+            emitter->SetColor(Eva::EmColor32(0xffffffff), 1.0f);
+            emitter->SetSize(0.1f);
+            emitter->SetEmissionPosition(
+                asVector4(makeVec(m_control_param.x, m_control_param.y, m_control_param.z, 1.0f)));
+            emitter->SetBasePosition(asVector4(makeVec(0.0f, 0.0f, 0.0f, 1.0f)));
+            emitter->SetResistance(0.0f);
+            manager->SetFlowVelocity(0.4f);
+            manager->SetFlowAttenuation(64.0f, 64.0f);
+            manager->SetCurlParameter(asVector4(makeVec(0.1f, 0.1f, 0.1f, 0.0f)),
+                                      asVector4(makeVec(0.0f, -100.0f, 0.0f, 0.0f)), 4, 16, 1.0f);
+            manager->SetGravity(asVector4(makeVec(0.0f, 0.0f, 0.0f, 0.0f)));
+            return 1;
+        },
+        0);
+    m_sequence.AddPhase(
+        [this](ParticleManager* manager, float) -> int {
+            manager->GetEmitter(m_emitter)->SetEmissionNumPerSec(245760.0f);
+            return 1;
+        },
+        0);
+    m_sequence.AddPhase(
+        [this](ParticleManager* manager, float) -> int {
+            ParticleEmitter* emitter = manager->GetEmitter(m_emitter);
+            emitter->SetEmissionNumPerSec(0.0f);
+            return 1;
+        },
+        0);
+    m_sequence.AddPhase([](ParticleManager*, float) -> int { return 0; }, 0);
+    m_sequence.SetStartFunc([this](ParticleManager* manager) {
+        if (m_emitter != ~0ull) {
+            manager->ReleaseEmitter(m_emitter);
+            m_emitter = ~0ull;
+        }
+    });
+}
+
 PresetEmberParticles::PresetEmberParticles() {
     m_emitter = ~0ull;
+}
+
+void PresetEmberParticles::Initialize() {
+    m_emission_type_name = "Cylinder";
+    m_render_type_name = "Round";
+    m_sequence.AddPhase(
+        [this](ParticleManager* manager, float) -> int {
+            manager->ClearParam();
+            m_emitter = manager->DeployEmitter();
+            ParticleEmitter* emitter = manager->GetEmitter(m_emitter);
+            emitter->SetEmissionNumPerSec(0.0f);
+            emitter->SetEmissionRadius(90.0f);
+            emitter->SetEmissionArea(asVector4(makeVec(0.0f, 1.0f, 0.0f, m_control_param.y * 2.0f)));
+            emitter->SetEmissionDirRange(3.14159f);
+            emitter->SetInitialVelocity(asVector4(makeVec(0.0f, 5.0f, 0.0f, 0.0f)));
+            emitter->SetLifetimeSec(20.0f);
+            emitter->SetColor(Eva::EmColor32(0xffff7f00), 2.0f);
+            emitter->SetSize(0.03f);
+            emitter->SetEmissionPosition(
+                asVector4(makeVec(m_control_param.x, m_control_param.y, m_control_param.z, 1.0f)));
+            emitter->SetBasePosition(asVector4(makeVec(0.0f, 0.0f, 0.0f, 1.0f)));
+            emitter->SetResistance(1.5f);
+            manager->SetFlowVelocity(1.0f);
+            manager->SetFlowAttenuation(0.0f, 1.0f);
+            manager->SetCurlParameter(asVector4(makeVec(1.0f, 1.0f, 1.0f, 0.0f)),
+                                      asVector4(makeVec(0.0f, -100.0f, 0.0f, 0.0f)), 4, 128, 1.0f);
+            manager->SetGravity(asVector4(makeVec(0.0f, 0.0f, 0.0f, 0.0f)));
+            return 1;
+        },
+        ParticlePresetSequence::PHASE_CONTINUE);
+    m_sequence.AddPhase(
+        [this](ParticleManager* manager, float) -> int {
+            manager->GetEmitter(m_emitter)->SetEmissionNumPerSec(900000.0f);
+            return 1;
+        },
+        0);
+    m_sequence.AddPhase(
+        [this](ParticleManager* manager, float) -> int {
+            manager->GetEmitter(m_emitter)->SetEmissionNumPerSec(1500.0f);
+            return 1;
+        },
+        0);
+    m_sequence.AddPhase([](ParticleManager*, float) -> int { return 0; }, 0);
+    m_sequence.SetStartFunc([this](ParticleManager* manager) {
+        if (m_emitter != ~0ull) {
+            manager->ReleaseEmitter(m_emitter);
+            m_emitter = ~0ull;
+        }
+    });
 }
 
 PresetEnergyEmission::PresetEnergyEmission() {
@@ -269,6 +368,66 @@ void PresetFireball::Initialize() {
 PresetFriction::PresetFriction() {
     m_angle = 0.0f;
     m_emitter = ~0ull;
+}
+
+void PresetFriction::Initialize() {
+    m_emission_type_name = "Sphere";
+    m_render_type_name = "Line";
+    m_sequence.AddPhase(
+        [this](ParticleManager* manager, float) -> int {
+            manager->ClearParam();
+            m_emitter = manager->DeployEmitter();
+            ParticleEmitter* emitter = manager->GetEmitter(m_emitter);
+            emitter->SetEmissionNumPerSec(1000.0f);
+            emitter->SetEmissionRadius(0.2f);
+            emitter->SetEmissionDirRange(3.14f / 6.0f);
+            emitter->SetInitialVelocity(asVector4(makeVec(0.0f, 15.0f, 0.0f, 0.0f)));
+            emitter->SetLifetimeSec(0.5f);
+            emitter->SetColor(Eva::EmColor32(0xffff7f00), 1.0f);
+            emitter->SetSize(0.025f);
+            emitter->SetEmissionPosition(asVector4(makeVec(0.0f, 0.0f, 0.0f, 1.0f)));
+            emitter->SetBasePosition(asVector4(makeVec(0.0f, 0.0f, 0.0f, 1.0f)));
+            emitter->SetResistance(5.0f);
+            manager->SetFlowVelocity(0.0f);
+            manager->SetFlowAttenuation(0.0f, 0.0f);
+            manager->SetCurlParameter(asVector4(makeVec(1.0f, 1.0f, 1.0f, 0.0f)),
+                                      asVector4(makeVec(0.0f, -100.0f, 0.0f, 0.0f)), 4, 128, 1.0f);
+            manager->SetGravity(asVector4(makeVec(0.0f, -15.0f, 0.0f, 0.0f)));
+            m_angle = 0.0f;
+            return 1;
+        },
+        ParticlePresetSequence::PHASE_CONTINUE);
+    m_sequence.AddPhase(
+        [this](ParticleManager* manager, float elapsed) -> int {
+            ParticleEmitter* emitter = manager->GetEmitter(m_emitter);
+            m_angle += elapsed * 0.785f;
+            if (m_angle > 6.28f) {
+                m_angle -= 6.28f;
+            }
+            Eva::EmVector axis(0.0f, 1.0f, 0.0f, 0.0f);
+            float half = m_angle * 0.5f;
+            float s = sinf(half);
+            float c = cosf(half);
+            Eva::EmQuat q;
+            q.x = s * axis.x;
+            q.y = s * axis.y;
+            q.z = s * axis.z;
+            q.w = c;
+            Eva::EmMatrix rot = MatrixFromQuat(q);
+            emitter->SetInitialVelocity(asVector4(transformVec(rot, makeVec(0.0f, 14.0f, -20.0f, 0.0f))));
+            Eva::EmVector pos = transformVec(rot, makeVec(5.0f, 0.0f, 0.0f, 1.0f));
+            Eva::EmVector offset(m_control_param.x, m_control_param.y, m_control_param.z, 0.0f);
+            pos.v = _mm_add_ps(pos.v, offset.v);
+            emitter->SetEmissionPosition(asVector4(pos));
+            return 0;
+        },
+        0);
+    m_sequence.SetStartFunc([this](ParticleManager* manager) {
+        if (m_emitter != ~0ull) {
+            manager->ReleaseEmitter(m_emitter);
+            m_emitter = ~0ull;
+        }
+    });
 }
 
 PresetGrassFlow::PresetGrassFlow() {
