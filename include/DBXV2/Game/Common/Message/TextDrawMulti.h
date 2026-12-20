@@ -14,6 +14,8 @@ namespace XG { namespace Game { namespace Common { namespace Message {
 // belong to Manager. No Multi method reviewed so far establishes ownership.
 // StaffRoll's 0x1f8-byte reservation can include 0x60 bytes of its own members.
 class TextDrawMulti : public TextDrawCache {
+    // Original visibility unknown; reviewed Manager reset writes this state directly.
+    friend class TextDrawManager;
 public:
     TextDrawMulti();
     virtual ~TextDrawMulti();

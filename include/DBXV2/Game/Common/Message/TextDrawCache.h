@@ -11,6 +11,8 @@ namespace Message {
 
 // Recovered cache prefix; the remaining drawing/cache API is unreviewed.
 class TextDrawCache {
+    // Original visibility unknown; reviewed Manager reset writes this state directly.
+    friend class TextDrawManager;
 public:
     TextDrawCache() : m_monitor(0) {
         m_buffer = nullptr;
