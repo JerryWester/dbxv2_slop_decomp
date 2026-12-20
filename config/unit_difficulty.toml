@@ -6815,6 +6815,19 @@ discoveries = ["BCM skill cost fields recovered from MobShareStateSkill::OnEnter
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/MobShareStateSpinDown"
+band = 3
+reason = "#1395: spinning launch state. 0/2 exact, both written."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x1401356f0", "0x140135890"]
+scope_notes = "Vtable slots from RTTI, constructor from the state factory 0x140118f20."
+class_recovery = "partial"
+recovery_notes = "OnEnter 91.9%, same size: order of the vector components in the normalise. OnUpdate (0x21a vs 0x214 bytes): order of the vector products while held at the ceiling, same pattern as MobStateShareBase MoveJump; by-value and by-reference helpers, broadcast per product and operand orders tried."
+behavior = "Launched spinning: faces against the launch, applies the launch acceleration (a different one while Mob +0x1e38 runs), counts the rise while held at the ceiling, and lands in Bounce, Down or DownRecovery."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/MobShareStateSquashDown"
 band = 1
 reason = "#1394: 2/2 exact with MSVC v141 (/Ob1)."

@@ -160,22 +160,6 @@ private:
 };
 static_assert(sizeof(MobShareStateFloatDown) == 0x80, "MobShareStateFloatDown size");
 
-class MobShareStateSpinDown : public MobStateShareBase {
-public:
-    explicit MobShareStateSpinDown(Mob* mob) : MobStateShareBase(mob, MOB_STATE_SPIN_DOWN, -1), m_value70(0) {
-        Reset();
-    }
-    void OnEnter() override;                  // [1] 0x1401356f0
-    int OnUpdate(float dt) override;          // [3] 0x140135890
-    virtual void Reset();                     // [16] 0x140029c70
-
-private:
-    unsigned char m_data28[0x48];
-    int m_value70;
-    unsigned char m_data74[0x0c];
-};
-static_assert(sizeof(MobShareStateSpinDown) == 0x80, "MobShareStateSpinDown size");
-
 class MobShareStateWallDown : public MobStateShareBase {
 public:
     explicit MobShareStateWallDown(Mob* mob) : MobStateShareBase(mob, MOB_STATE_WALL_DOWN, -1) {}
