@@ -48,11 +48,19 @@ struct PostFxState_Yebis {
 static_assert(sizeof(PostFxState_Yebis) == 0x170, "PostFxState_Yebis");
 
 struct __declspec(align(16)) PostFxColorFilterState_Yebis {
-    Eva::EmVector v00;
-    Eva::EmVector v10;
-    Eva::EmVector v20;
-    Eva::EmVector v30;
-    Eva::EmVector v40;
+    PostFxColorFilterState_Yebis()
+        : enable(0),
+          f04(1.0f), f08(1.0f), f0c(1.0f),
+          f10(1.0f), f14(1.0f), f18(1.0f), f1c(1.0f),
+          f20(0.0f), f24(0.0f), f28(0.0f), color_temp(6500.0f),
+          f30(1.0f),
+          f40(1.0f), f44(1.0f), f48(1.0f), f4c(0.0f) {}
+    unsigned int enable;
+    float f04, f08, f0c;
+    float f10, f14, f18, f1c;
+    float f20, f24, f28, color_temp;
+    float f30, f34, f38, f3c;
+    float f40, f44, f48, f4c;
 };
 static_assert(sizeof(PostFxColorFilterState_Yebis) == 0x50, "PostFxColorFilterState_Yebis");
 

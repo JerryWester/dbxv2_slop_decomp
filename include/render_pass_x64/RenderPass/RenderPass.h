@@ -17,6 +17,7 @@ class EmDrawContext;
 class EmTask;
 class IEmTaskSystem;
 enum EmResult : int;
+enum EmCmpType : int;
 }
 namespace RenderPass {
 
@@ -171,6 +172,12 @@ public:
             PostParam m_post;           // 0x320
             int m_unk334;               // 0x334
         };
+        void (*m_pre_distortion_cb)(Eva::EmDrawContext*);  // 0x320
+        struct {
+            void* context;              // 0x320
+            unsigned int cmd_id;        // 0x328
+            int skip_target;            // 0x32c
+        } m_postfx;
     };
     unsigned char m_unk338[0x68];        // 0x338..0x3a0, pool stride
 };
@@ -347,6 +354,10 @@ RENDERPASS_API void DrawRectangleBaseDebug(Eva::EmDrawContext* context, float sc
 RENDERPASS_API void DrawRectangleBaseDepthControl(Eva::EmDrawContext* context, float screen_width,
                                                   float screen_height, float width, float height, float x, float y,
                                                   int z_enable, int z_write);
+RENDERPASS_API void DrawRectangleBaseZTest(Eva::EmDrawContext* context, float screen_width, float screen_height,
+                                           float width, float height, float x, float y, Eva::EmCmpType cmp);
+RENDERPASS_API void DrawRectangleBaseZTestWrite(Eva::EmDrawContext* context, float screen_width, float screen_height,
+                                                float width, float height, float x, float y, Eva::EmCmpType cmp);
 RENDERPASS_API void MakeDefaultViewport(Eva::EmViewportRange& viewport, unsigned int x, unsigned int y,
                                         unsigned int width, unsigned int height);
 // A quad given corner by corner: positions (scaled to the screen rectangle)

@@ -68,6 +68,7 @@ public:
     void GetPixelSizeTex(unsigned int& width, unsigned int& height) const;
     void GetPixelSizeRT(unsigned int& width, unsigned int& height) const;
     EmCanvasModeId GetCanvasMode() const;
+    EmMultiSampleType GetMultiSampleType() const;
 
 protected:
     EmResult createTextureAndSurface(unsigned int width, unsigned int height, EmCanvasUsageId usage,

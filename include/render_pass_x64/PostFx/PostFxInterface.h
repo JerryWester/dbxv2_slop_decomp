@@ -16,7 +16,7 @@ public:
 }  // namespace PPFX
 
 namespace XG {
-namespace Eva { class EmDrawContext; class EmCamera; }
+namespace Eva { class EmDrawContext; class EmCamera; class EmTask; }
 namespace PostFx {
 struct PostFxState_Yebis;
 struct PostFxColorFilterState_Yebis;
@@ -89,9 +89,8 @@ struct PostFxRuntimeState_Yebis {
           tex_height(0),
           clear_feedback_requested(0),
           uses_opt_depth_factor(0),
-          ctrlr_data0(0),
-          ctrlr_data1(0),
-          ctrlr_data2(0),
+          ctrlr_data_ptr(nullptr),
+          ctrlr_data_count(0),
           frame_per_sec(60.0f),
           rendering_enable(true) {}
     void* tex_buf;                           // 0x00 (+0x2b0)
@@ -100,9 +99,8 @@ struct PostFxRuntimeState_Yebis {
     unsigned char clear_feedback_requested;  // 0x10 (+0x2c0)
     unsigned char uses_opt_depth_factor;     // 0x11 (+0x2c1)
     unsigned char pad12[6];                  // 0x12 (+0x2c2)
-    unsigned int ctrlr_data0;                // 0x18 (+0x2c8)
-    unsigned int ctrlr_data1;                // 0x1c (+0x2cc)
-    unsigned int ctrlr_data2;                // 0x20 (+0x2d0)
+    void* ctrlr_data_ptr;                    // 0x18 (+0x2c8)
+    unsigned int ctrlr_data_count;           // 0x20 (+0x2d0)
     unsigned int pad24;                      // 0x24 (+0x2d4)
     float frame_per_sec;                     // 0x28 (+0x2d8)
     bool rendering_enable;                   // 0x2c (+0x2dc)
@@ -190,6 +188,19 @@ struct PostFxInitConfig {
     float unkb8;                               // 0xb8
     float unkbc;                               // 0xbc
 };
+static_assert(sizeof(PostFxInitConfig) == 0xc0, "PostFxInitConfig");
+
+struct __declspec(align(16)) PostFxStateBufferAligned {
+    PostFxInitConfig init_config;                              // 0x000
+    PostFxState_Yebis cur_state;                               // 0x0c0
+    PostFxColorFilterState_Yebis color_filter;                 // 0x230
+    PostFxState_Yebis prev_state;                              // 0x280
+    PostFxCameraState camera_state;                            // 0x3f0
+    PostFxRuntimeState_Yebis runtime_state;                    // 0x490
+    PostFxDepthFactorShaderConstant* depth_factor_constant;    // 0x4c0
+    unsigned long long pad4c8;                                 // 0x4c8
+};
+static_assert(sizeof(PostFxStateBufferAligned) == 0x4d0, "PostFxStateBufferAligned");
 
 class RENDERPASS_API PostFxInterface : public Singleton<PostFxInterface>, public PostFxInterfaceLayoutFixer {
 public:
@@ -295,8 +306,26 @@ protected:
     void setCurrentFrameDepthFactorConstant(PostFxDepthFactorShaderConstant* c);
     void setFinalizeRequest(int req);
     int testContextInitPhase(PfxContextInitPhase phase) const;
+    void updatePostFxCameraState();
     void updateYebisPfxState();
+    void setupCommandParamInitContext(PostFxContextInitDescAligned* out, Eva::EmDrawContext* context);
+    void setupCommandParamApplyState(PostFxStateBufferAligned* out, Eva::EmDrawContext* context);
     static void initializeContext(PPFX::IPfxContext_Dx11* context, const PostFxContextInitDescAligned& desc);
+    static void applyYebisPfxState(PPFX::IPfxContext_Dx11* context, const PostFxInitConfig& config,
+                                   const PostFxState_Yebis& cur_state,
+                                   const PostFxColorFilterState_Yebis& color_filter,
+                                   const PostFxState_Yebis& prev_state, const PostFxCameraState& camera_state,
+                                   const PostFxRuntimeState_Yebis& runtime_state);
+    static unsigned int ge_cmd_YbsPfxInitContext(const unsigned long long* data);
+    static unsigned int ge_cmd_YbsPfxApplyState(const unsigned long long* data);
+    static unsigned int ge_cmd_YbsPfxApplyEffects(const unsigned long long* data);
+    static unsigned int ge_cmd_YbsPfxSetActiveView(const unsigned long long* data);
+    static unsigned int ge_cmd_YbsPfxSetDestination(const unsigned long long* data);
+    static void updatePostFx(Eva::EmTask& task);
+    static void renderPreDistortion(Eva::EmTask& task);
+    static void renderDistortionGround(Eva::EmTask& task);
+    static void renderPostFx(Eva::EmTask& task);
+    static void renderSyncFinalOutputAndAdditionalOutput(Eva::EmTask& task);
 
     static int s_is_initialized_allocator;
     static PostFxMemoryAllocator s_ypfx_mem_allocator;

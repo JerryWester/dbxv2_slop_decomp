@@ -66,7 +66,7 @@ public:
     virtual const ScreenInfo* DoGetScreenInfo(int window) const = 0;  // [25]
     virtual const FrameCounter* vf26() = 0;
     virtual void vf27() = 0;
-    virtual void vf28() = 0;
+    virtual int vf28(int window) = 0;
     virtual void vf29() = 0;
     virtual void vf30() = 0;
     virtual void vf31() = 0;
