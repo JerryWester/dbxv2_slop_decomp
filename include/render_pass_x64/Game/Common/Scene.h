@@ -281,6 +281,7 @@ public:
     void PreRender();
     void PreRenderMain();
     void GetShadowParam(ShadowParam& param) const;
+    void SetShadowParam(const ShadowParam& param);
     void SetMainPrevCamera(const Eva::EmCamera* camera);
     void SetDevCamera(const Eva::EmCamera* camera);
     void SetDevPrevCamera(const Eva::EmCamera* camera);
@@ -320,6 +321,7 @@ public:
     void SetFilter(const FilterParam& param);
     void GetFilter(FilterParam& param) const;
     void SetFullScreenBlur(const FullScreenBlurParam& param, unsigned int screen);
+    void GetFullScreenBlur(FullScreenBlurParam& param, unsigned int screen) const;
     void SetLightShaftSourcePosition(const Eva::EmVector& pos);
     void GetLightShaftSourcePosition(Eva::EmVector& pos) const;
     void SetSoftParticle(const SoftParticleParam& param);

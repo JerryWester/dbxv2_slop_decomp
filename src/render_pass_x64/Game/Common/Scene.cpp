@@ -629,6 +629,45 @@ int Scene::IsHUDCharaEdge() const {
     return param.enable;
 }
 
+void Scene::applyDfdAutoAdjustment(Eva::EmDrawContext* context, const DfdAaParam& param) {
+    Eva::EmShaderContext* sc = context->GetShaderContext();
+    DfdAaParam local;
+    if (param.enable) local = param;
+    float c[4] = { local.v0, local.v1, local.v2, local.v3 };
+    sc->SetPixelShaderConstantF(static_cast<Eva::EmPshConst>(0x75), c, 1);
+}
+
+void Scene::GetFullScreenBlur(FullScreenBlurParam& param, unsigned int screen) const {
+    PostFx::PostFxState_Yebis state;
+    if (getPostFxState(state, screen)) {
+        param.enable = state.full_screen_blur_enable;
+        param.strength = state.full_screen_blur_strength;
+    }
+}
+
+void Scene::GetShadowParam(ShadowParam& param) const {
+    param = getSceneParameter().shadow_param;
+}
+
+void Scene::SetShadowParam(const ShadowParam& param) {
+    getSceneParameter().shadow_param = param;
+}
+
+void Scene::ApplyShadowParam(const ShadowParam& param) {
+    m_shadow.setShadowFar(param.shadow_near, param.shadow_far, param.shadow_fade);
+    m_shadow.setShadowHeight(param.shadow_height, param.shadow_height_offset);
+    m_shadow.setPerspective(param.perspective);
+    m_shadow.setLiSPSM(param.lispsm);
+    m_shadow.setMovingAABB(param.moving_aabb);
+    m_shadow.setOrthoProjScale(param.ortho_proj_scale);
+    m_shadow.setAdjustNearClipCoeff(param.adjust_near_clip_coeff);
+    m_shadow.setAdjustNearClipThreshold(param.adjust_near_clip_threshold);
+    m_shadow.setForce_sceneMin_Y(param.force_scene_min_y, param.scene_min_y);
+    m_shadow.setSceneAABB(param.scene_aabb_enable, param.scene_aabb_min, param.scene_aabb_max);
+    m_shadow.setAABBFloorHeight(param.aabb_floor_height);
+    m_shadow.setAABBCeilingHeight(param.aabb_ceiling_height);
+}
+
 }  // namespace Common
 }  // namespace Game
 }  // namespace XG
