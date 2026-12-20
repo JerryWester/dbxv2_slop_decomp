@@ -85,6 +85,39 @@ struct CharaSubBufferDrawParam {
 struct EffectEdgeCommonParam { float v[8]; };
 struct EffectEdgeParam { int type; float v[5]; };
 struct FarBgParam { int enable; float v[9]; };
+// Offset evidence: ApplyBgFillParam (0x180039800) copies 0x40 bytes from SceneParameters+0x2c4;
+// ApplyBgFillPeParam (0x1800398a0) constructs default fields.
+struct BgFillParam {
+    BgFillParam()
+        : enable(0), unk04(0), unk08(1), unk0c(0),
+          vec0(-1.0f, -1.0f, -9999.0f, -9999.0f),
+          vec1(-1.0f, -1.0f, 1.0f, 1.0f),
+          unk30(-1), unk34(0), unk38(-1), unk3c(0) {}
+    int enable;          // 0x00
+    int unk04;           // 0x04
+    int unk08;           // 0x08
+    int unk0c;           // 0x0c
+    Eva::EmVector vec0;  // 0x10
+    Eva::EmVector vec1;  // 0x20
+    int unk30;           // 0x30
+    int unk34;           // 0x34
+    int unk38;           // 0x38
+    int unk3c;           // 0x3c
+};
+
+// Unaligned storage inside SceneParameters at +0x2c4 (4-byte aligned).
+struct BgFillStorage {
+    int enable;          // 0x00 (+0x2c4)
+    int unk04;           // 0x04 (+0x2c8)
+    int unk08;           // 0x08 (+0x2cc)
+    int unk0c;           // 0x0c (+0x2d0)
+    float vec0[4];       // 0x10 (+0x2d4)
+    float vec1[4];       // 0x20 (+0x2e4)
+    int unk30;           // 0x30 (+0x2f4)
+    int unk34;           // 0x34 (+0x2f8)
+    int unk38;           // 0x38 (+0x2fc)
+    int unk3c;           // 0x3c (+0x300)
+};
 // The edge drawn around characters on the HUD. GUESS: field names. The
 // defaults are the ones the sub scene procedures construct it with before
 // Scene::GetHUDCharaEdge overwrites it. 0xb0 bytes, as in the scene parameters.
@@ -148,8 +181,8 @@ struct SceneParameters {
     GlareParam glare_vfx;                   // 0x270
     Eva::EmColor glare_chara;               // 0x2a0
     DfdAaParam dfd_auto_adjustment;         // 0x2b0
-    int bg_fill_enabled;                    // 0x2c4
-    unsigned char unk2c8[0x88];
+    BgFillStorage bg_fill;                  // 0x2c4 (ApplyBgFillParam 0x180039800)
+    unsigned char unk304[0x4c];
     HUDCharaEdgeParam hud_chara_edge;       // 0x350 (Set/Get/IsHUDCharaEdge 0x18003e2b0/0x18003aee0/0x18003c120 -> 0x180039570)
     ShimmerDOFParam shimmer_dof;            // 0x400
     FilterParam filter;                     // 0x408
@@ -178,6 +211,7 @@ public:
     void Initialize(const InitConfig& config);
     void Initialize();
     void Finalize();
+    void FinalizeLight();
     void Start();
     void ReleaseResource();
     void Render(Eva::EmDrawContext* context, unsigned int pass);
@@ -287,6 +321,10 @@ public:
     void UpdateCamera();
     void PreRender();
     void PreRenderMain();
+    void PostRenderMain();
+    void ApplyBgFillParam(Eva::EmDrawContext* context) const;
+    void ApplyBgFillPeParam(Eva::EmDrawContext* context, unsigned int screen) const;
+    void GetBgFillPe(BgFillParam& param, unsigned int screen) const;
     void GetShadowParam(ShadowParam& param) const;
     void SetShadowParam(const ShadowParam& param);
     void SetMainPrevCamera(const Eva::EmCamera* camera);
@@ -339,6 +377,7 @@ private:
     void applyCharaSubBufferDrawFigureParam(const CharaSubBufferDrawParam::Figure& param, Eva::EmDrawContext* context);
     void applyCharaSubBufferDrawStatueParam(const CharaSubBufferDrawParam::Statue& param, Eva::EmDrawContext* context);
     void applyDfdAutoAdjustment(Eva::EmDrawContext* context, const DfdAaParam& param);
+    void applyBgFillParam(Eva::EmDrawContext* context, const BgFillParam& param) const;
     int getPostFxState(PostFx::PostFxState_Yebis& state, unsigned int screen) const;
     int updatePostFxState(const PostFx::PostFxState_Yebis& state, unsigned int screen);
     SceneParameters& getSceneParameter() { return m_scene_parameters[m_scene_parameter_id]; }
@@ -408,7 +447,8 @@ XG_CHECK_OFFSET(SceneParameters, dev_camera, 0x218);
 XG_CHECK_OFFSET(SceneParameters, screen_division_dirty, 0x230);
 XG_CHECK_OFFSET(SceneParameters, glare, 0x240);
 XG_CHECK_OFFSET(SceneParameters, glare_chara, 0x2a0);
-XG_CHECK_OFFSET(SceneParameters, bg_fill_enabled, 0x2c4);
+static_assert(sizeof(BgFillParam) == 0x40, "BgFillParam");
+XG_CHECK_OFFSET(SceneParameters, bg_fill, 0x2c4);
 static_assert(sizeof(HUDCharaEdgeParam) == 0xb0, "HUDCharaEdgeParam");
 XG_CHECK_OFFSET(SceneParameters, hud_chara_edge, 0x350);
 XG_CHECK_OFFSET(SceneParameters, shimmer_dof, 0x400);

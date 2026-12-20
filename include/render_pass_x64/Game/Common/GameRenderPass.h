@@ -231,6 +231,7 @@ public:
     int IsPostFxInitialized() const { return m_postfx_initialized; }
     SceneColorPaletteManager& GetColorPaletteManager();
     DisposableBufferManager& GetDisposableBufferManager();
+    DisposableBufferManager& DisposableBufferMgr() { return m_disposable_buffer_manager; }
     DynamicResolutionMgr& GetDynamicResolutionManager();
     MainFrameCapture& GetMainFrameCapture();
     unsigned int GetTextureHandle(CanvasId id);

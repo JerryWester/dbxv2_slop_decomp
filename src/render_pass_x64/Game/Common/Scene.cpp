@@ -114,7 +114,7 @@ void Scene::Initialize() {
     Initialize(config);
 }
 
-int Scene::IsBgFillEnabled() const { return getSceneParameter().bg_fill_enabled; }
+int Scene::IsBgFillEnabled() const { return getSceneParameter().bg_fill.enable; }
 int Scene::IsBgTransparentEnabled() const { return m_bg_transparent; }
 int Scene::IsCastReflectMap() const { return m_cast_reflect_map; }
 int Scene::IsCastRefractMap() const { return m_cast_refract_map; }
@@ -757,6 +757,52 @@ void Scene::ApplyShadowParam(const ShadowParam& param) {
     m_shadow.setSceneAABB(param.scene_aabb_enable, param.scene_aabb_min, param.scene_aabb_max);
     m_shadow.setAABBFloorHeight(param.aabb_floor_height);
     m_shadow.setAABBCeilingHeight(param.aabb_ceiling_height);
+}
+
+void Scene::ApplyBgFillPeParam(Eva::EmDrawContext* context, unsigned int screen) const {
+    BgFillParam param;
+    GetBgFillPe(param, screen);
+    applyBgFillParam(context, param);
+}
+
+void Scene::ApplyBgFillParam(Eva::EmDrawContext* context) const {
+    const BgFillStorage& src = getSceneParameter().bg_fill;
+    BgFillParam param;
+    param.enable = src.enable;
+    param.unk04 = src.unk04;
+    param.unk08 = src.unk08;
+    param.unk0c = src.unk0c;
+    param.vec0.v = _mm_loadu_ps(src.vec0);
+    param.vec1.v = _mm_loadu_ps(src.vec1);
+    param.unk30 = src.unk30;
+    param.unk34 = src.unk34;
+    param.unk38 = src.unk38;
+    param.unk3c = src.unk3c;
+    applyBgFillParam(context, param);
+}
+
+void Scene::PostRenderMain() {
+    Eva::EmDrawContext* ctx = Eva::EmDraw::GetInstance()->GetContext(0);
+    Eva::EmShaderContext* sc = ctx->GetShaderContext();
+    sc->SetMrtGlareEnable(0, nullptr, nullptr, nullptr, 0);
+    sc->SetMrtDepthEnable(0, nullptr, nullptr, 0);
+    GameRenderPass* grp = GameRenderPass::GetInstancePtr();
+    if (grp) grp->DisposableBufferMgr().EndRegisteringRequest(ctx);
+}
+
+void Scene::FinalizeLight() {
+    LightingInterface* lighting = LightingInterface::GetInstancePtr();
+    for (unsigned int i = 0; i < 2; ++i) {
+        if (lighting) {
+            lighting->RemoveLight(m_scene_parameters[i].lights[2]);
+            m_scene_parameters[i].lights[2] = nullptr;
+            for (unsigned int j = 0; j < 2; ++j) {
+                lighting->RemoveLight(m_scene_parameters[i].lights[j]);
+                m_scene_parameters[i].lights[0] = nullptr;
+            }
+            lighting->Finalize();
+        }
+    }
 }
 
 }  // namespace Common
