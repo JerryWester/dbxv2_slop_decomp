@@ -199,22 +199,6 @@ iterations = 1
 
 [[unit]]
 module = "xgcore"
-name = "GE/PixelShader"
-band = 2
-reason = "Claim #1368 (C-0092 item 3b): mirror of GE/VertexShader (Resource type 13). PixelShader::Create (0x180102550, 32 B) matches 100.00% exact on attempt 1 with v140; PixelShader::PixelShader (0x1801024d0, 119 B) is structurally identical and differs only by the #267 g_heap receiver load."
-blockers = ["#267"]
-scope_reviewed = true
-layout_known = true
-scope_notes = "PixelShader::PixelShader (0x1801024d0, 119 B) and PixelShader::Create (0x180102550, 32 B). Dtor, GetResource, and ReleaseResource are ICF-folded with VertexShader (??_7VertexShader@GE@XG@@6B@)."
-scope_functions = ["0x1801024d0", "0x180102550"]
-class_recovery = "reviewed"
-recovery_notes = "1/2 exact (32/151 bytes, reloc_targets 1/1 verified 0 flagged); ctor blocked solely on #267."
-behavior = "Direct3D 11 pixel shader resource wrapper (Resource type 13): allocates an 8-byte Impl holding ID3D11PixelShader* and delegates Create to sub_1801021c0."
-deferred_reason = "PixelShader::Create matched 100.00% exact (32 B); PixelShader::PixelShader (119 B) is blocked on #267."
-discoveries = ["Claim #1368 (C-0092 item 3b): PixelShader::Create (0x180102550, 32 B) matched 100.00% exact on attempt 1 (reloc_targets 1/1 verified, 0 flagged); PixelShader::PixelShader (0x1801024d0, 119 B) differs only by #267 g_heap receiver load."]
-
-[[unit]]
-module = "xgcore"
 name = "GE/Resource"
 band = 4
 blockers = ["Allocation paths need the #267 heap receiver contract (retail leaves rcx unset before heap Alloc/Free; plain cl /c loads &g_heap).", "The Resource(Type) declaration change spans derived TUs and needs claims on them first (#535).", "Dropped first arguments and cross-call register use need evidence of the original link-time code generation (an LTCG-capable build of the unit, or a matched sibling showing the same pattern under plain cl /c)."]
@@ -3907,14 +3891,18 @@ module = "xgcore"
 name = "GE/PixelShader"
 band = 3
 reason = "Issue #304: untouched prospective exploration rank 2 after CmdUnit triage #303, initial band 2, effort 9.77/low confidence under operator fresh-TU preference. Constructor establishes ownership of an allocated platform slot and depends on unresolved heap interface #267/#268; Create tail-calls an unassigned platform helper. Raise band and record prerequisites before implementation."
-blockers = ["Resolve constructor allocation interface (#267/#268): original calls sub_1800d17f0 with size eight/alignment sixteen/debug arguments and no materialized HeapManager receiver; current XG/Heap.h requires receiver. Review owning allocation ABI before adding a supported source constructor.", "Review helper 0x1801021c0 under its own scope/claim: PixelShader::Create clears the allocated slot and tail-calls it with data, unsigned size and slot output. Establish its platform contract and supported declaration without decompiling it under the PixelShader claim."]
+blockers = ["#267"]
+scope_reviewed = true
+layout_known = true
+scope_notes = "PixelShader::PixelShader (0x1801024d0, 119 B) and PixelShader::Create (0x180102550, 32 B). Dtor, GetResource, and ReleaseResource are ICF-folded with VertexShader (??_7VertexShader@GE@XG@@6B@)."
+scope_functions = ["0x1801024d0", "0x180102550"]
 class_recovery = "partial"
-recovery_notes = "Triage only: Resource-derived type value thirteen, reference/shared initialization, zero pointers at 0x18/0x20, allocated eight-byte platform slot pointer at 0x28. Existing header is an incomplete empty derived declaration; no new source/manifest or complete flag added. Folded destructor/GetResource/ReleaseResource virtual methods need owner/interface review before full recovery."
-behavior = "Analysis only: constructor initializes resource metadata, allocates and zeros one platform slot (or stores null on failure); Create clears that slot and passes the input data/size/output slot to an unassigned helper. No implementation or usable shader subsystem is claimed."
+recovery_notes = "1/2 exact (32/151 bytes: PixelShader::Create 100.00% exact, reloc_targets 1/1 verified 0 flagged); ctor blocked solely on #267. Folded dtor/GetResource/ReleaseResource share VertexShader implementations."
+behavior = "Direct3D 11 pixel shader resource wrapper (Resource type 13): allocates an 8-byte Impl holding ID3D11PixelShader* and delegates Create to sub_1801021c0."
 elapsed_hours = 0.0224
 iterations = 0
-deferred_reason = "Release #304 after scope triage, no compile probes/source changes. Resolve heap ABI #267/#268 and helper 0x1801021c0 contract, then re-review full resource/virtual interface and claim necessary folded methods before implementation. Preserve existing Resource/Device/ShaderUtil caller matches when expanding the incomplete PixelShader declaration."
-discoveries = ["Current calibration covers #304 triage only, zero compile/compare attempts; elapsed is claim-to-triage wall time, not active labor. Existing GE::PixelShader header declaration is not an owning implementation TU and differs from separately owned Eva::EmPixelShader.", "Named pending functions are constructor 0x1801024d0 and Create 0x180102550. Constructor sets resource type thirteen, ref/shared fields, zeroes 0x18/0x20, allocates an eight-byte slot aligned sixteen and zeroes it if allocation succeeds. Current target labels one folded vtable as VertexShader while PE exports also name PixelShader; compare actual folded table identities on implementation, not names alone.", "The constructor's sub_1800d17f0 call leaves the receiver unmaterialized, matching the shared interface issue explicitly documented in XG/Heap.h and #267/#268. Create reloads the slot after clearing it and forwards data/size/output to helper 0x1801021c0. That helper is unassigned and is not analyzed here; no opaque helper body or invented platform API is added.", "Original PE also exports folded scalar destructor, resource getter/release and lifecycle hooks. Their canonical symbols are ComputeShader/VertexShader/shared no-op entries; class/VA ownership must be reviewed before extending declarations. No arbitrary new constructor fragment or duplicated owning VA is introduced.", "No tracked source/header/manifest changes. Existing baseline contains all 2757 raw exact functions and full relocation identities. Record blocked scope alongside #303 so future fresh selection progresses past known dependencies instead of repeating them. Full tooling tests validate annotation loading; no new matching count is reported."]
+deferred_reason = "PixelShader::Create matched 100.00% exact (32 B, #1368); PixelShader::PixelShader (119 B) remains blocked on #267."
+discoveries = ["Current calibration covers #304 triage only, zero compile/compare attempts; elapsed is claim-to-triage wall time, not active labor. Existing GE::PixelShader header declaration is not an owning implementation TU and differs from separately owned Eva::EmPixelShader.", "Named pending functions are constructor 0x1801024d0 and Create 0x180102550. Constructor sets resource type thirteen, ref/shared fields, zeroes 0x18/0x20, allocates an eight-byte slot aligned sixteen and zeroes it if allocation succeeds. Current target labels one folded vtable as VertexShader while PE exports also name PixelShader; compare actual folded table identities on implementation, not names alone.", "The constructor's sub_1800d17f0 call leaves the receiver unmaterialized, matching the shared interface issue explicitly documented in XG/Heap.h and #267/#268. Create reloads the slot after clearing it and forwards data/size/output to helper 0x1801021c0. That helper is unassigned and is not analyzed here; no opaque helper body or invented platform API is added.", "Original PE also exports folded scalar destructor, resource getter/release and lifecycle hooks. Their canonical symbols are ComputeShader/VertexShader/shared no-op entries; class/VA ownership must be reviewed before extending declarations. No arbitrary new constructor fragment or duplicated owning VA is introduced.", "No tracked source/header/manifest changes. Existing baseline contains all 2757 raw exact functions and full relocation identities. Record blocked scope alongside #303 so future fresh selection progresses past known dependencies instead of repeating them. Full tooling tests validate annotation loading; no new matching count is reported.", "Claim #1368 (C-0092 item 3b): implemented GE/PixelShader mirroring GE/VertexShader (Resource type 13); PixelShader::Create (0x180102550, 32 B) matched 100.00% exact on attempt 1 (reloc_targets 1/1 verified, 0 flagged) and all Resource.h callers preserved matches; PixelShader::PixelShader (0x1801024d0, 119 B) differs only by #267 g_heap receiver load."]
 
 [[unit]]
 module = "xgcore"
