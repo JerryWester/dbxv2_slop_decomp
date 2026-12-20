@@ -1342,6 +1342,21 @@ complete = true
 functions = ["0x1402ca5a0", "0x1402ca880"]
 
 [[unit]]
+name = "Game/Common/Message/TextDrawMulti"
+complete = false
+functions = [
+    "0x1402ca2c0",
+    "0x1402ca440",
+    "0x1402ca640",
+    "0x1402ca690",
+    "0x1402ca960",
+    "0x1402caa00",
+    "0x1402cac60",
+    "0x1402cb240",
+    "0x1402cb4b0",
+]
+
+[[unit]]
 name = "Game/Battle/MobAction"
 inline_level = 2
 complete = false

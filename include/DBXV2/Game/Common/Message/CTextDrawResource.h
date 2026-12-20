@@ -22,6 +22,14 @@ public:
     virtual int IsReady() override;
     virtual void Release() override;
 
+    // Inlined reads observed in the text-array initializer.
+    const void* GetData() const {
+        return Battle::GetLoadedCharacterFile(&m_files, m_fileIndex);
+    }
+    unsigned int GetSize() const {
+        return Battle::GetLoadedCharacterFileSize(&m_files, m_fileIndex);
+    }
+
 private:
     Battle::CharacterFileTable m_files;  // +0x08..+0x28
     int m_fileIndex;                    // +0x28, AppendCharacterFile result
@@ -35,6 +43,8 @@ extern CTextDrawResource* g_141582dc0;
 
 // The factory ignores its incoming receiver; its original owner is unknown.
 CTextDrawResource* GetSharedTextDrawResource();
+// Behaviour-derived name; its original enclosing owner is unknown.
+void ReloadSharedTextDrawResource();
 
 }  // namespace Message
 }  // namespace Common

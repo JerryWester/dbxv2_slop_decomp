@@ -1,6 +1,7 @@
 #pragma once
 
 namespace XG {
+namespace Game { namespace Common { struct OggyUiPrefix; }}
 // GUESS: method names and signatures; RTTI gives the class names. Textures that
 // a movie can use under a name, grouped by movie file id.
 class OggyTextureSet {
@@ -32,6 +33,16 @@ public:
     virtual void vf15() = 0;
     virtual void vf16() = 0;
     virtual OggyTextureSet* GetTextureSet(int id) = 0;  // +0x88
+    virtual void vf18() = 0;
+    virtual void vf19() = 0;
+    virtual void vf20() = 0;
+    // GUESS: names. SaveIcon and TextDrawMulti observe these movie services.
+    virtual Game::Common::OggyUiPrefix* CreateMovie(const void* movie, unsigned int movie_size,
+                                                   const void* textures, unsigned int texture_size) = 0;  // +0xa8
+    virtual void vf22() = 0;
+    virtual void vf23() = 0;
+    virtual void vf24() = 0;
+    virtual void ReleaseMovie(Game::Common::OggyUiPrefix* movie) = 0;  // +0xc8
 };
 
 class COggyMutex;
