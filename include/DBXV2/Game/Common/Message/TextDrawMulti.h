@@ -9,8 +9,8 @@ namespace XG { namespace Eva { class EmCanvas; }}
 
 namespace XG { namespace Game { namespace Common { namespace Message {
 
-// Four signed rectangle words used by viewport scaling. The original
-// corner/extent convention is unknown, so names retain byte offsets.
+// Four signed rectangle words used by viewport scaling. DrawEntry uses
+// value8-value0 and valuec-value4 as extents; names retain original byte offsets.
 struct TextRect {
     std::int32_t value0;
     std::int32_t value4;
@@ -41,6 +41,8 @@ public:
     void RefreshEntry(unsigned int kind, unsigned int slot);
     void GetViewportRect(unsigned int kind, unsigned int slot, TextRect& output);
     void GetCachePosition(unsigned int kind, unsigned int slot, float& x, float& y);
+    // Behavior-derived name; draws one initialized entry through its existing movie.
+    void DrawEntry(unsigned int kind, unsigned int slot, Eva::EmDrawContext* context);
     void SetHtmlText(unsigned int kind, unsigned int slot, const wchar_t* text);
     void SetHtmlTextWithDefaultScale(unsigned int kind, unsigned int slot,
                                      const wchar_t* text);

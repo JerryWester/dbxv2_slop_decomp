@@ -14255,11 +14255,11 @@
 0x1402cb600 0x2a ?DestroySharedTextDrawManager@Message@Common@Game@XG@@YAXXZ kind=func  # #1338: behavior-derived name from owned closed body; original owner/prototype unexported
 0x1402cb630 0x2a ?DestroySharedTextDrawResource@Message@Common@Game@XG@@YAXXZ kind=func  # #1357: inferred behavior/offset name; original declaration unknown
 0x1402cb660 0x23 ?CallCb690@TextDraw@Message@Common@Game@XG@@QEAAX_K@Z kind=leaf  # address-named TextDraw forwarder,opaque64-bit argument only; #1357
-0x1402cb690 0x30 ?sub_1402cb690@Message@Common@Game@XG@@YAXPEAVTextDrawMulti@1234@II_K@Z kind=func  # neutral observed call ABI only; body/original prototype unreviewed
+0x1402cb690 0x30 ?DrawEntry@TextDrawMulti@Message@Common@Game@XG@@QEAAXIIPEAVEmDrawContext@Eva@5@@Z kind=func  # #1392 behavior-derived DrawEntry; chained extent1728B proved, original name unknown
 0x1402cb6c0 0x682 frag_1402cb6c0 kind=frag
 0x1402cbd42 0xe frag_1402cbd42 kind=frag
 0x1402cbd50 0x1b8 ?DrawTileCallback@TextDrawMulti@Message@Common@Game@XG@@CAXPEAX0@Z kind=func  # #1357/C483 opaque-player callback contract; returnvoid assumed, original owner/name unknown
-0x1402cbf10 0x9f sub_1402cbf10 kind=func
+0x1402cbf10 0x9f ?sub_1402cbf10@Message@Common@Game@XG@@YAXPEAX0@Z kind=func  # #1392/C507 opaque callback address/ABI only; body, owner and original name unreviewed
 0x1402cbfaf 0x12a frag_1402cbfaf kind=frag
 0x1402cc0d9 0x20 frag_1402cc0d9 kind=frag
 0x1402cc100 0x1b sub_1402cc100 kind=func

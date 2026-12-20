@@ -48,10 +48,10 @@ __declspec(dllimport) void IggyPlayerDrawTilesEnd(void* player);
 extern const wchar_t* g_14148e458;
 // Observed call contract only. The helper's body and original owner are unknown.
 extern int sub_1402ced70(TextDrawMulti* self, unsigned int kind, unsigned int slot);
-extern void sub_1402cb690(TextDrawMulti* self, unsigned int kind, unsigned int slot,
-                          std::uintptr_t argument);
 extern void sub_1402cce80(TextDrawMulti* self, unsigned int kind, unsigned int slot,
                           std::uintptr_t argument);
+// Observed callback address/ABI only; body and original owner/name are unreviewed.
+extern void sub_1402cbf10(void* player, void* payload);
 
 TextDrawCache::TextDrawCache() : m_monitor(0) {
     m_buffer = nullptr;
@@ -333,7 +333,8 @@ void TextDraw::SetHtmlText(const wchar_t* text) {
 
 void TextDraw::CallCb690(std::uintptr_t argument) {
     if (m_kind < 6) {
-        sub_1402cb690(&g_141582dc8->m_multi, m_kind, m_slot, argument);
+        g_141582dc8->m_multi.DrawEntry(m_kind, m_slot,
+            reinterpret_cast<Eva::EmDrawContext*>(argument));
     }
 }
 
@@ -728,6 +729,147 @@ void DrawTextCanvasDecal(Eva::EmDrawContext* context, unsigned int page,
         int alpha_byte = static_cast<int>(alpha * 255.0f);
         Color color = {0x00ffffffu | (static_cast<unsigned int>(alpha_byte) << 24)};
         GE::DrawUtil::DrawDecalRect2D(*device, rect, uv, color, 0.0f);
+    }
+}
+
+// Behavior-derived name. Initialize succeeded; kind < 6, slot < m_count,
+// and the configured grid has nonzero rows, cells-per-page and cell dimensions.
+void TextDrawMulti::DrawEntry(unsigned int kind, unsigned int slot,
+                             Eva::EmDrawContext* context) {
+    if (!m_movie) return;
+    Entry* entry = m_params[kind] + slot;
+    if (entry->m_index64 >= 0) {
+        unsigned int index = static_cast<unsigned int>(entry->m_index64);
+        unsigned int page = index / m_unknown18;
+        unsigned int within_page = index % m_unknown18;
+        unsigned int rows = m_unknown0c / m_unknown14;
+        unsigned int cell_x = (within_page / rows) * m_unknown10;
+        unsigned int cell_y = (within_page % rows) * m_unknown14;
+        if (!entry->m_unknown70) {
+            DrawTextCanvasRect(context, page, static_cast<float>(cell_x),
+                               static_cast<float>(cell_y), static_cast<float>(m_unknown10),
+                               static_cast<float>(m_unknown14));
+            DrawTileCommand* command = static_cast<DrawTileCommand*>(
+                context->GetGeDevice()->AllocCommandBuffer(sizeof(DrawTileCommand), 8));
+            command->owner = this;
+            command->kind = kind;
+            command->slot = slot;
+            GetViewportRect(kind, slot, command->rect);
+            void* target = GetTextCanvas(page)->GetTargetBuffer();
+            m_movie->DrawRegion(context, DrawTileCallback, command, target, nullptr, 0, 0, nullptr);
+            entry->m_unknown70 = 1;
+        }
+        float left = static_cast<float>(entry->m_rect54.value0);
+        float top = static_cast<float>(entry->m_rect54.value4);
+        float text_width = static_cast<float>(entry->m_rect54.value8 - entry->m_rect54.value0);
+        float text_height = static_cast<float>(entry->m_rect54.valuec - entry->m_rect54.value4);
+        unsigned int adjusted = 0;
+        if (m_movie && m_params[kind][slot].m_index64 >= 0)
+            adjusted = m_params[kind][slot].m_unknown68;
+        float draw_x;
+        float draw_y;
+        float draw_width;
+        float draw_height;
+        if (adjusted) {
+            float offset_x = 0.0f;
+            float offset_y = 0.0f;
+            float scale_x = 1.0f;
+            float scale_y = 1.0f;
+            if (m_movie && m_params[kind][slot].m_index64 >= 0) {
+                Entry* scaled = m_params[kind] + slot;
+                float cache_x;
+                float cache_y;
+                GetCachePosition(kind, slot, cache_x, cache_y);
+                float bounds_width = static_cast<float>(scaled->m_rect54.value8 - scaled->m_rect54.value0);
+                float bounds_height = static_cast<float>(scaled->m_rect54.valuec - scaled->m_rect54.value4);
+                scale_x = scaled->param.m_unknown1c * (4.0f / 3.0f);
+                scale_y = scaled->param.m_unknown20 * (4.0f / 3.0f);
+                switch (scaled->param.m_unknown28) {
+                case 1: offset_x = (bounds_width - bounds_width * scale_x) * 0.5f - cache_x; break;
+                case 2: offset_x = bounds_width - bounds_width * scale_x - cache_x; break;
+                default: offset_x = -cache_x; break;
+                }
+                switch (scaled->param.m_unknown2c) {
+                case 1: offset_y = (bounds_height - bounds_height * scale_y) * 0.5f - cache_y; break;
+                case 2: offset_y = bounds_height - bounds_height * scale_y - cache_y; break;
+                default: offset_y = -cache_y; break;
+                }
+            }
+            draw_x = left + offset_x;
+            draw_y = top + offset_y;
+            draw_width = scale_x * text_width;
+            draw_height = scale_y * text_height;
+        } else {
+            float cache_x;
+            float cache_y;
+            GetCachePosition(kind, slot, cache_x, cache_y);
+            draw_x = left - cache_x;
+            draw_y = top - cache_y;
+            draw_width = text_width;
+            draw_height = text_height;
+        }
+        DrawTextCanvasDecal(context, page, left, top, text_width, text_height,
+                            draw_x, draw_y, draw_width, draw_height,
+                            m_params[kind][slot].param.m_unknown24, m_resource);
+    } else if (entry->m_unknown6c) {
+        float left = static_cast<float>(entry->m_rect54.value0);
+        float top = static_cast<float>(entry->m_rect54.value4);
+        float text_width = static_cast<float>(entry->m_rect54.value8 - entry->m_rect54.value0);
+        float text_height = static_cast<float>(entry->m_rect54.valuec - entry->m_rect54.value4);
+        float source_x;
+        float source_y;
+        if (!entry->m_unknown70) {
+            float clear_x = 0.0f;
+            float clear_y = 0.0f;
+            float clear_width;
+            float clear_height;
+            if (left >= 8.0f) {
+                clear_x = left - 8.0f;
+                clear_width = 16.0f;
+            } else {
+                clear_width = left + 8.0f;
+            }
+            clear_width += text_width;
+            if (clear_width + clear_x > 1280.0f) clear_width = 1280.0f - clear_x;
+            if (top >= 8.0f) {
+                clear_y = top - 8.0f;
+                clear_height = 16.0f;
+            } else {
+                clear_height = top + 8.0f;
+            }
+            clear_height += text_height;
+            if (clear_height + clear_y > 720.0f) clear_height = 720.0f - clear_y;
+            DrawTextCanvasRect(context, 6, clear_x, clear_y, clear_width, clear_height);
+            DrawTileCommand* command = static_cast<DrawTileCommand*>(
+                context->GetGeDevice()->AllocCommandBuffer(sizeof(DrawTileCommand), 8));
+            command->owner = this;
+            command->kind = kind;
+            command->slot = slot;
+            GetViewportRect(kind, slot, command->rect);
+            void* target = GetTextCanvas(6)->GetTargetBuffer();
+            m_movie->DrawRegion(context, DrawTileCallback, command, target, nullptr, 0, 0, nullptr);
+            entry->m_unknown80.x = left;
+            entry->m_unknown80.y = top;
+            entry->m_unknown80.z = entry->param.m_unknown08;
+            entry->m_unknown80.w = entry->param.m_unknown0c;
+            entry->m_unknown70 = 1;
+            source_x = left;
+            source_y = top;
+            entry = m_params[kind] + slot;
+        } else {
+            source_x = entry->m_unknown80.x;
+            source_y = entry->m_unknown80.y;
+        }
+        DrawTextCanvasDecal(context, 6, source_x, source_y, text_width, text_height,
+                            left, top, text_width, text_height, entry->param.m_unknown24, m_resource);
+    } else {
+        DrawTileCommand* command = static_cast<DrawTileCommand*>(
+            context->GetGeDevice()->AllocCommandBuffer(sizeof(DrawTileCommand), 8));
+        command->owner = this;
+        command->kind = kind;
+        command->slot = slot;
+        GetViewportRect(kind, slot, command->rect);
+        m_movie->DrawRegion(context, sub_1402cbf10, command, nullptr, nullptr, 0, 0, nullptr);
     }
 }
 
