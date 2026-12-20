@@ -1585,6 +1585,23 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/MobShareStateGuardRun"
+source = "src/DBXV2/Game/Battle/MobShareStateGuardRun.cpp"
+complete = false
+functions = [
+  "0x14012ddf0",
+  "0x14012de40",
+  "0x14012dec0",
+  "0x14012df10",
+  "0x14012df80",
+  "0x14012dfa0",
+  "0x14012e110",
+  "0x14012e490",
+  "0x14012e8a0",
+  "0x14012ea60",
+]
+
+[[unit]]
 name = "Game/Battle/MobShareStateJump"
 source = "src/DBXV2/Game/Battle/MobShareStateJump.cpp"
 complete = true

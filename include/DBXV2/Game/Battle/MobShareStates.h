@@ -569,21 +569,6 @@ private:
 };
 static_assert(sizeof(MobShareStateGuardDash) == 0x230, "MobShareStateGuardDash size");
 
-class MobShareStateGuardRun : public MobStateShareBase {
-public:
-    explicit MobShareStateGuardRun(Mob* mob);  // 0x14012ddf0
-    ~MobShareStateGuardRun() override;
-    void OnEnter() override;                  // [1] 0x14012dfa0
-    void OnExit() override;                   // [2] 0x14012dec0
-    int OnUpdate(float dt) override;          // [3] 0x14012e110
-    float GetElapsedTime() override;          // [5] 0x14012df10
-    float vf06() override;                    // [6] 0x14012df80
-
-private:
-    unsigned char m_data28[0x20];
-};
-static_assert(sizeof(MobShareStateGuardRun) == 0x48, "MobShareStateGuardRun size");
-
 // Shared base of the two time stop states (0x140f720b0).
 class MobShareStateTimeStopDamageBase : public MobStateShareBase {
 public:
