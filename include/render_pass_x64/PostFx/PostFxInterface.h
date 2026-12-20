@@ -207,6 +207,39 @@ public:
     void Initialize(const PostFxInitConfig& config);
     void Finalize(int immediate);
     int IsInitialized() const { return m_initialized; }
+    void GetCurFrameYebisPostFxState(PostFxState_Yebis& out) const {
+        out = m_cur_frame_states[m_active_screen];
+    }
+    void GetCurFrameYebisPostFxState(PostFxState_Yebis& out, unsigned int screen) const {
+        out = m_cur_frame_states[screen];
+    }
+    void GetPrevFrameYebisPostFxState(PostFxState_Yebis& out) const {
+        out = m_prev_frame_states[m_active_screen];
+    }
+    void GetPrevFrameYebisPostFxState(PostFxState_Yebis& out, unsigned int screen) const {
+        out = m_prev_frame_states[screen];
+    }
+    void GetPostFxColorFilterState(PostFxColorFilterState_Yebis& out, unsigned int index) {
+        if (m_color_filter_state_mgr->m_states && index < m_color_filter_state_mgr->m_screen_num) {
+            out = m_color_filter_state_mgr->m_states[index];
+        }
+    }
+    void FeedbackCurFramePostFxState() {
+        for (unsigned int i = 0; i < m_init_config.flags; ++i) {
+            if (m_state_mgr->m_states && i < m_state_mgr->m_screen_num) {
+                m_state_mgr->m_states[i] = m_cur_frame_states[i];
+            }
+        }
+    }
+    void UpdateCurFramePostFxState() {
+        for (unsigned int i = 0; i < m_init_config.flags; ++i) {
+            m_prev_frame_states[i] = m_cur_frame_states[i];
+            if (m_state_mgr->m_states && i < m_state_mgr->m_screen_num) {
+                m_cur_frame_states[i] = m_state_mgr->m_states[i];
+            }
+        }
+    }
+
     int IsContextInitialized() const;
     int IsPostFxResultTextureAvailable() const;
     int IsRenderingEnable();
@@ -221,8 +254,6 @@ public:
     void SetBufferIndexAssignedScreen(unsigned int screen, unsigned int index);
     void SetAdditionalOutputColorBuffer(unsigned int buf);
     void SetFramePerSec(float fps);
-    void UpdateCurFramePostFxState();
-    void FeedbackCurFramePostFxState();
 
     unsigned int GetLastHudCharaEdgeLineBuffer() const;
     unsigned int GetLastHudCharaEdgeLineTexture() const;
@@ -257,6 +288,9 @@ protected:
     int isClearFeedbackRequested() const;
     int isOutputResultToSystemBuffer() const;
     int isOutputResultToTempBuffer() const;
+    void modifyCurFrameYebisPostFxState(const PostFxState_Yebis& state, unsigned int screen) {
+        m_cur_frame_states[screen] = state;
+    }
     void setContextInitPhase(PfxContextInitPhase phase);
     void setCurrentFrameDepthFactorConstant(PostFxDepthFactorShaderConstant* c);
     void setFinalizeRequest(int req);

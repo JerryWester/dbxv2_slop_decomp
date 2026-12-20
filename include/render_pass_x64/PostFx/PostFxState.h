@@ -47,6 +47,15 @@ struct PostFxState_Yebis {
 };
 static_assert(sizeof(PostFxState_Yebis) == 0x170, "PostFxState_Yebis");
 
+struct __declspec(align(16)) PostFxColorFilterState_Yebis {
+    Eva::EmVector v00;
+    Eva::EmVector v10;
+    Eva::EmVector v20;
+    Eva::EmVector v30;
+    Eva::EmVector v40;
+};
+static_assert(sizeof(PostFxColorFilterState_Yebis) == 0x50, "PostFxColorFilterState_Yebis");
+
 template <class State, class ICtrlr, class Ctrlr>
 class PostFxStateMgr {
 public:
