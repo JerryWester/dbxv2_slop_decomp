@@ -16,19 +16,6 @@ struct alignas(16) StaffRollItemD0 {
     unsigned char m_data[0xd0];
 };
 
-// Legacy view retained for StaffRoll_FS until its separate conversion.
-struct StaffSub1960 {
-    void Func2CCD60();  // sub_1402ccd60
-    void Func2CB4B0();  // sub_1402cb4b0
-    StaffSub1960();     // sub_1402ca2c0
-    ~StaffSub1960();    // sub_1402ca640
-    unsigned __int64 m_data[0x3f];  // vtable 0x140fa6a90 at +0x00 (0x1f8B)
-};
-
-struct StaffGlobal2CC2D0 {
-    void Func2CC1A0(int a, int b);  // sub_1402cc1a0
-};
-StaffGlobal2CC2D0* GetStaffGlobal2CC2D0();  // sub_1402cc2d0
 void StaffCleanup364060(int a, int b);      // sub_140364060
 
 // RTTI (vtable 0x1410e60e0) lists the nonpolymorphic Job::Helper base at

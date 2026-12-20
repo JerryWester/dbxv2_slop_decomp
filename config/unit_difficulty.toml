@@ -11050,17 +11050,28 @@ discoveries = [
 module = "DBXV2"
 name = "Game/Menu/StaffRoll_FS"
 band = 3
-reason = "Issue #445: DBXV2 prospective exploration rank 1178 (band 3, effort 14.37, low confidence; direct twin of StaffRoll #444, independent of OggyBaseSe/#423). Both functions (~StaffRoll_FS 502B, ??_GStaffRoll_FS 60B; 562/562 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."
+reason = "#1347/C436/C439: convert StaffRoll_FS to actual shared TextDrawMulti/Manager after #1345 definition-boundary prerequisite and #1346 StaffRoll. All3 listed functions remain exact1083B;18 source instruction bodies unchanged,7 same-address text relocation-name corrections. Band3 ownership/containers retained; no new matching credit."
 scope_reviewed = true
 layout_known = true
-scope_notes = "Both listed XG::Game::Menu::StaffRoll_FS functions reviewed (0x140689920 dtor, 0x140689b20 scalar deleting-dtor). Direct twin of StaffRoll (#444): root class (own vtable 0x1410e62b0, independent of OggyBaseSe) with identical member layout through SamplerManager (+0x1b88), differing only in using ID 0x289 instead of 0x281 and an extra StaffCleanup364060(0x289, 0) call. Remaining StaffRoll_FS methods remain outside this TU. #604 added the constructor 0x140689710 (called from 0x1407f2c60). RTTI for vtable 0x1410e62b0 shows the same Job::Helper base at +0x10 as StaffRoll; StaffRoll_FS now derives from MenuListenerList and reuses StaffRoll's field layout, except that +0x38 is an int and three ints follow the sampler manager (+0x1ba0 = 100, +0x1ba4/+0x1ba8 = -1)."
-scope_functions = ["0x140689710", "0x140689920", "0x140689b20"]
+scope_notes = "All listed ctor689710(521B), dtor689920(502B), scalar wrapper689b20(60B) retain existing scope. RTTI vtable1410e62b0/Job::Helper+10 and MenuListenerList stand-in remain unchanged. Real Multi at1960 uses current198B view plus explicitly unknown60B reservation at1af8..1b58; next object1b58, sampler1b88 and FS controls1ba0 are compile-asserted. Public Cache ResetBuffer, Multi Reset/lifetimes and shared Manager getter/settings replace old aliases. Both StaffCleanup364060 calls remain. FS was the last legacy user, so StaffSub1960/StaffGlobal2CC2D0/getter declarations are removed without changing foreign bodies."
+scope_functions = [
+    "0x140689710",
+    "0x140689920",
+    "0x140689b20",
+]
 class_recovery = "partial"
-recovery_notes = "2/2 listed functions (562/562 bytes) match 100% exact on attempt 1 with all 21 relocations verified 1-to-1 (identical to StaffRoll #444 plus second sub_140364060 call and vtable 0x1410e62b0). Remaining StaffRoll_FS methods remain outside this TU. #604: constructor exact (521/521 bytes) with corresponding relocations and a 5-state EH table matching retail; destructor stays exact. 3/3 listed functions exact."
-behavior = "Future Saga credits staff roll destructor: identical teardown sequence to StaffRoll (#444) using ID 0x289 instead of 0x281 and an additional StaffCleanup364060(0x289, 0) call. Constructor (#604): same initialization as StaffRoll (job-helper base, character files, 30 credit items, helper, sampler, 640 x viewport-height size) plus the trailing 100/-1/-1 values."
-elapsed_hours = 0.03
+recovery_notes = "3/3 exact1083B preserved; all18 emitted instruction bodies identical. Seven relocations across3 maps now use6 actual text API identities, including constructor cleanup. All30 physical refs resolve one-to-one:16 named and14 inherited non-text aliases. All42 EH records retain ordered bytes, relocation identities and raw-symbol function owners; no new native EH recovery. Both credits layouts reserve1f8 at1960..1b58 while Manager limits its current Multi view to198 before Monitor1a0. Cached own FS roots show no direct known-receiver load/store in1af8..1b58, matching the absence of explicit gap accesses in existing credits source. Calls into Multi do not establish their write extent or native ownership; the gap remains unknown and class recovery partial. Base stand-in, item layout/alignment, opaque text storage and remaining methods remain unresolved."
+behavior = "Construct the helper/list prefix, character-file table(7),30 credits items, real text Multi and sampler; copy viewport height for640-wide credits and initialize FS trailing controls100/-1/-1. Destruction notifies room0x289, finalizes sampler, clears list/releases character files and eight pointers, resets text buffer/Multi, sets shared Manager controls1/1, calls cleanup(1,0) and cleanup(0x289,0), then destroys owned members."
+elapsed_hours = 0.0804
 iterations = 1
-discoveries = ["Claim #445 matched 2/2 functions (562/562 bytes) on attempt 1 with v141: ~StaffRoll_FS (502) and ??_GStaffRoll_FS (60), with all 21 relocations verified 1-to-1, directly reusing StaffRoll (#444) types. Elapsed is claim-to-verification wall time, not active labor.", "Claim #604 (about 0.15 h, 1 compile/compare iteration, stacked on #602): 0x140689710 is StaffRoll_FS::StaffRoll_FS(); exact on the first build by reusing the StaffRoll constructor recovery from #602."]
+discoveries = [
+    "Claim #445 matched 2/2 functions (562/562 bytes) on attempt 1 with v141: ~StaffRoll_FS (502) and ??_GStaffRoll_FS (60), with all 21 relocations verified 1-to-1, directly reusing StaffRoll (#444) types. Elapsed is claim-to-verification wall time, not active labor.",
+    "Claim #604 (about 0.15 h, 1 compile/compare iteration, stacked on #602): 0x140689710 is StaffRoll_FS::StaffRoll_FS(); exact on the first build by reusing the StaffRoll constructor recovery from #602.",
+    "Historical calibration preserved: {\"elapsed_hours\": 0.03, \"iterations\": 1}. These fields describe earlier claims, not #1347; #445/#604 notes above remain unchanged. New top-level calibration covers #1347 claim-to-verification wall time only, not active labor or cumulative history.",
+    "#1347/C436/C439 one source variant: actual Multi at1960 plus unknown60B reservation and real Manager APIs, retaining exact521/502/60. Text declarations now have ordinary CPP lifetime definitions from #1345, so no friend or foreign definition/flag edit is needed. Final StaffSub1960/StaffGlobal2CC2D0/getter declarations removed after source/include last-user search.",
+    "#1347 preservation:18 own instruction bodies identical;7 same-address name changes across3 relocation maps. StaffRoll18, merged text50 and CTextDrawResource14 maps unchanged.30 own physical refs checked16 directly named plus14 inherited non-text aliases. All42 ordered source EH records identical, also checked using raw relocation symbol indices and function owners. No image/provider reads/runtime harness/full native EH recovery.",
+    "#1347 C439 gap review: both credits reserve exactly1f8B at1960..1b58; Manager permits at most198B before its Monitor1a0. Cached own ctor/dtor/G receiver operands contain no explicit load/store in1af8..1b58. Existing source also leaves that reservation untouched. Multi call effects and other methods were not newly read, so this cannot assign the60B gap to credits or text; keep native ownership unknown.",
+]
 
 [[unit]]
 module = "DBXV2"
