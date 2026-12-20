@@ -1009,6 +1009,41 @@ scope_notes = "Historical per-class review; active compilation/target owner is n
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Common/Message/CTextDrawResource"
+band = 3
+reason = "#1321/C370/C376/C378: exploratory shared resource/base contract and real shared factory. Initial G-only prospective rank375 band2/effort9.44/low was insufficient. Final seven roots457B use an actual creation site to emit both deleting wrappers; manual band3 retained for ownership/lifetime. Seven-root implementation3.82+setup8=11.82 excludes unknown dependency effort; these are not hours."
+scope_reviewed = true
+layout_known = true
+scope_functions = [
+    "0x1402ca7b0",
+    "0x1402ca9c0",
+    "0x1402cc2e0",
+    "0x1402cc400",
+    "0x1402cc430",
+    "0x1402cc490",
+    "0x1402cc650",
+]
+scope_notes = "Own G0x1402ca7b0 stores vptr0x140fa6b10 and restores0x140fa6aa0. Own/base RTTI prove CTextDrawResource derives from TextDrawResource at+0, no further base; each table has five reviewed entries. Base slots1..4 are _purecall0x140eb0dd8 by prior #1004 thunk/IAT evidence and C373. All seven normal bodies457B reviewed and closed before source. Fresh48B allocation in the released creation prefix uses this own vptr, CharacterFileTable+8..+0x28, append-result int+0x28 and requested int+0x2c. Existing file-table declarations reused; no standalone constructor function recovered. C378 reclaims the148B shared factory after its exact own-vptr allocation role is established. Full factory review proves no incoming receiver/arguments used,48B allocation, narrow pooled path data/system/iggy/systext.iggy, files(1), append result and state0, fresh/null registration at0x141582dc0, and shared pointer return. The original constructor signature/owner of the factory remain unexported/inferred."
+class_recovery = "partial"
+recovery_notes = "Listed seven-function scope,48B layout and virtual interface reviewed. Request/IsLoading/IsReady/Release and free factory names derive from behavior. Full shared factory confirms inline construction order and path type; original constructor signature and factory owner remain unknown. Two manager initializer/finalizer sites remain outside this TU. CharacterFileTable internals, broader API and native EH/file-runtime integration remain unverified."
+behavior = "Shared factory lazily allocates the48B resource with data/system/iggy/systext.iggy and registers a fresh pointer or allocation-failure null. Request virtually releases, requests local files and sets the flag. Loading/ready queries return32-bit0/1 from the flag and file-table readiness. Release/destruction release files and clear the flag; destruction destroys the table, restores the abstract base and conditionally frees storage."
+deferred_reason = "Review the later manager owner of cac60/cb240 and any remaining text API; exact listed functions do not uniquely recover the original constructor signature or factory owner."
+discoveries = [
+    "#1321 scope triage initially released three false constructor guesses. C378 legitimately reclaims0x1402cc2e0/148B as the shared factory;0x1402cac60/970B and0x1402cb240/184B remain released manager creation/finalization leads, only167/53B prefixes read. Their remainders remain unread; raw starts/sizes retained.",
+    "All standing code/origin/callee guards preserved. C376 exact file-table services are opaque; C374/C378 registration permits only proven fresh/allocation-failure-null pointers to fixed zero-category NONEXEC globals, without receiver/dereference promotion. C373 purecall naming uses prior #1004 proof, no new thunk body.",
+    "Inline constructor has no separate target VA or matching credit. The complete factory confirms order, types and fixed path; full class/API recovery is not inferred from listed matches.",
+    "C378 reclaims0x1402cc2e0 as a neutral shared factory, not an instance ctor; all148B reviewed using73B cached and75B new. Its genuine allocation supplies vtable/wrapper emission without synthetic source. Manual code677B=457owned+220 manager prefixes; metadata571B plus22new path bytes (30B string reuses8B from vtable-termination metadata).",
+    "The one referenced narrow path is represented as a pooled literal per C378. No Iggy middleware/provider body or asset content read. Constructor order/path type are proven at one complete factory, but its original unexported argument list remains inferred.",
+    "#1321 verification:7/7 exact457B with required v141.18 direct code/data relocation targets plus the Request virtual Release dispatch verified; both five-slot source vtables agree with native metadata and weak _E-to-_G fallback (SEARCH_NOLIBRARY, no old strong alternate). Source pooled30B path equals the owned native literal; four unresolved vtable names are manually proved aliases. Zero relocation flags.",
+    "Four compile/compare attempts: ordinary out-of-line destructor5/6 (G60 calls81B destructor instead of inline G112); header-inline then CPP-inline without creation context each4/6 (wrappers not emitted); genuine shared factory with documented inline-CPP destructor yields7/7. No synthetic emission function, flags/export/noexcept/register constraints or STL changes.",
+    "Full required build,119 tooling tests, ranking/schema and progress checks. All8259 initial exact entries preserved; current-main8374 plus own7=8381. Upstream ParticlePreset113 and ParticleManager2 new matches are not credited here.715 other old source units/40346 function instruction and full-relocation maps unchanged; upstream ParticlePreset is the sole changed old source. All old target functions outside that upstream scope preserve instructions and physical relocation addresses; purecall split has no unrelated semantic target effect.",
+    "Measurements cover #1321 only, claim-to-verification wall time including waits, not active labor. Class/API recovery stays partial: original constructor signature/factory owner, manager initialization/finalization, table internals, native EH, real file IO, middleware and concurrent runtime behavior are unverified.",
+]
+elapsed_hours = 1.4788
+iterations = 4
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Common/System/SaveIcon"
 band = 3
 blockers = ["Needs the event comparison helper declaration, state-branch/PMF boundary and job registration context before another attempt; see deferred_reason."]

@@ -95,6 +95,19 @@ inline_level = 2
 functions = ["0x140873040", "0x140873090", "0x140873170"]
 
 [[unit]]
+name = "Game/Common/Message/CTextDrawResource"
+complete = true
+functions = [
+    "0x1402ca7b0",
+    "0x1402ca9c0",
+    "0x1402cc2e0",
+    "0x1402cc400",
+    "0x1402cc430",
+    "0x1402cc490",
+    "0x1402cc650",
+]
+
+[[unit]]
 name = "crt/exe_main"
 functions = ["0x140ab6cf4"]
 
