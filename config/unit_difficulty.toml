@@ -888,6 +888,19 @@ elapsed_hours = 0.737913
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/MobShareStateWallDown"
+band = 3
+reason = "#1396: wall splat state. 1/3 exact, all written."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x14013a090", "0x14013a1a0", "0x14013a290"]
+scope_notes = "Vtable slots from RTTI, constructor from the state factory 0x140118f20."
+class_recovery = "partial"
+recovery_notes = "OnUpdate 90.2%, same size: cmovbe where retail has cmova for the back/front action ids. OnPostUpdate (0xe3 vs 0xdd bytes): two extra register copies in retail's position integration; by-value helpers got closest."
+behavior = "Sticks to the wall on the back or the front (Mob +0x8c), flips that posture, then plays the fall action and drops along the jump curve from the state timer until it lands in Bounce or Down."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/NeDbAction"
 band = 3
 reason = "#1102 untouched factory-expanded exploration queue_rank1 remaining eligible scope: initial six1837bytes/largest440, band3/effort19.3633/low. Automatic untouched prospective queue_rank587/band2/9.74 saw only wrapper138. No untouched ready work. Full AllstarHUD known-five1615/largest815 scope is3/21.3008, rather than narrow auto3/14.11; next expanded CombiAnnaounce3/20.4219 and NetDisconnect3/20.8789. DownRecovery expanded scope was boundary-reviewed in#1028. Existing ready EmRandom1/5.57, LobbyHudChapter1/6.07, NrtChoiceList2/3.58, MaterialUtil2/3.96, NrtChoiceRecord2/4.04 have unchanged evidence. Operator prioritizes untouched TUs. Owned producer281 and getters12 expand reviewed scope to nine2130bytes, effort20.8828; initial selection was before those body-established additions.8/9 listed instruction/relocation matches1690bytes; send remains partial."
