@@ -6,36 +6,59 @@ namespace XG {
 namespace Game {
 namespace Battle {
 
-namespace {
-
+// GUESS: name. A duration in 16.16 fixed-point frames at 60 frames per second.
 struct FixedFrameVal {
+    FixedFrameVal() : m_raw(0) {}
+    FixedFrameVal(const FixedFrameVal& other) : m_raw(other.m_raw) {}
     int m_raw;
 };
 
+// GUESS: name. The object that maps a fighter to its action data; only the
+// slot this unit calls is typed.
 struct StunActionMapper {
-    FixedFrameVal* GetStunDuration(FixedFrameVal* outVal, Mob* mob) {
-        typedef FixedFrameVal* (__fastcall *Fn)(StunActionMapper*, FixedFrameVal*, Mob*);
-        void** vtbl = *reinterpret_cast<void***>(this);
-        return reinterpret_cast<Fn>(vtbl[0x50 / 8])(this, outVal, mob);
-    }
+    virtual void vf00();
+    virtual void vf01();
+    virtual void vf02();
+    virtual void vf03();
+    virtual void vf04();
+    virtual void vf05();
+    virtual void vf06();
+    virtual void vf07();
+    virtual void vf08();
+    virtual void vf09();
+    virtual FixedFrameVal GetStunDuration(Mob* mob);  // +0x50
 };
 
-extern "C" {
-int IsMobRemote(Mob* mob);                                            // 0x1400d02d0
-FixedFrameVal* MobSubFB0GetStunDuration(void* subFB0, FixedFrameVal* outVal); // 0x140104760
-StunActionMapper* MobGetActionMapper(Mob* mob);                       // 0x1400c8a70
-uint64_t MobGetStatusFlags(Mob* mob);                                 // 0x1400c8b00
-void MobPlayAction(Mob* mob, int bacId);                              // 0x1400c3be0
-}
+// The fighter's bad-status block at Mob +0xfb0.
+struct StunBadStatus {
+    FixedFrameVal GetStunDuration();  // 0x140104760
+};
 
-inline uint32_t MobFlags54(const Mob* mob) {
-    return *reinterpret_cast<const uint32_t*>(reinterpret_cast<const uint8_t*>(mob) + 0x54);
+int IsMobRemote(Mob* mob);                  // 0x1400d02d0
+StunActionMapper* MobGetActionMapper(Mob* mob);  // 0x1400c8a70
+uint64_t MobGetStatusFlags(Mob* mob);       // 0x1400c8b00
+void MobPlayAction(Mob* mob, int bacId);    // 0x1400c3be0
+
+namespace {
+
+// The fighter's flag words from +0x54.
+struct StunMobFlags {
+    uint32_t : 4;
+    uint32_t m_air54 : 2;  // bits 4 and 5
+    uint32_t : 26;
+    uint32_t m_unknown58[4];
+    uint32_t : 1;
+    uint32_t m_stun68 : 1;  // the stun came from the bad-status block
+    uint32_t : 30;
+    uint32_t : 1;
+    uint32_t m_stun6c : 1;
+    uint32_t : 30;
+};
+inline StunMobFlags* MobFlags(Mob* mob) {
+    return reinterpret_cast<StunMobFlags*>(reinterpret_cast<uint8_t*>(mob) + 0x54);
 }
-inline uint32_t& MobFlags68(Mob* mob) {
-    return *reinterpret_cast<uint32_t*>(reinterpret_cast<uint8_t*>(mob) + 0x68);
-}
-inline uint32_t MobFlags6C(const Mob* mob) {
-    return *reinterpret_cast<const uint32_t*>(reinterpret_cast<const uint8_t*>(mob) + 0x6c);
+inline StunBadStatus* MobStunStatus(Mob* mob) {
+    return reinterpret_cast<StunBadStatus*>(reinterpret_cast<uint8_t*>(mob) + 0xfb0);
 }
 
 }  // namespace
@@ -48,25 +71,19 @@ void MobShareStateStun::OnEnter() {
     if (IsMobRemote(m_mob08) != 0) {
         return;
     }
-
-    if ((MobFlags6C(m_mob08) & 2u) != 0) {
-        MobFlags68(m_mob08) &= ~2u;
+    if (MobFlags(m_mob08)->m_stun6c) {
+        MobFlags(m_mob08)->m_stun68 = 0;
         return;
     }
 
-    FixedFrameVal durA;
-    FixedFrameVal durB;
-    const FixedFrameVal* dur;
-    if ((*reinterpret_cast<const uint8_t*>(reinterpret_cast<const uint8_t*>(m_mob08) + 0x68) & 2u) != 0) {
-        dur = MobSubFB0GetStunDuration(reinterpret_cast<uint8_t*>(m_mob08) + 0xfb0, &durA);
+    if (*(reinterpret_cast<uint8_t*>(m_mob08) + 0x68) & 2u) {
+        m_stunDurationFixed28 = MobStunStatus(m_mob08)->GetStunDuration().m_raw;
     } else {
-        StunActionMapper* mapper = MobGetActionMapper(m_mob08);
-        dur = mapper->GetStunDuration(&durB, m_mob08);
+        m_stunDurationFixed28 = MobGetActionMapper(m_mob08)->GetStunDuration(m_mob08).m_raw;
     }
-    m_stunDurationFixed28 = dur->m_raw;
 
     int bacId = 0x44;
-    if ((MobFlags54(m_mob08) & 0x30u) != 0 || (MobGetStatusFlags(m_mob08) & 0x10u) != 0) {
+    if (MobFlags(m_mob08)->m_air54 || (MobGetStatusFlags(m_mob08) & 0x10u) != 0) {
         bacId = 0x47;
     }
     MobPlayAction(m_mob08, bacId);
@@ -78,9 +95,9 @@ int MobShareStateStun::OnUpdate(float dt) {
         return 0;
     }
 
-    int endBac;
     int loopBac;
-    if ((MobFlags54(m_mob08) & 0x30u) != 0 || (MobGetStatusFlags(m_mob08) & 0x10u) != 0) {
+    int endBac;
+    if (MobFlags(m_mob08)->m_air54 || (MobGetStatusFlags(m_mob08) & 0x10u) != 0) {
         endBac = 0x49;
         loopBac = 0x48;
     } else {
@@ -97,30 +114,26 @@ int MobShareStateStun::OnUpdate(float dt) {
     switch (act->m_actionIdB8) {
     case 0x44:
     case 0x47:
-        if (act->IsCurrentAnimFinished() != 0) {
+        if (act->IsCurrentAnimFinished()) {
             MobPlayAction(m_mob08, loopBac);
-            return 0;
         }
         break;
     case 0x45:
-    case 0x48: {
-        float& timer = *reinterpret_cast<float*>(reinterpret_cast<uint8_t*>(this) + 0x14);
-        if (static_cast<int>(static_cast<uint32_t>(timer * 3932160.0f)) >= m_stunDurationFixed28) {
+    case 0x48:
+        if (static_cast<int>(static_cast<uint32_t>(m_stateTimer14 * 3932160.0f)) >= m_stunDurationFixed28) {
             MobPlayAction(m_mob08, endBac);
         }
-        timer += dt;
-        return 0;
-    }
+        m_stateTimer14 += dt;
+        break;
     case 0x46:
     case 0x49:
-        if (act->IsCurrentAnimFinished() != 0) {
+        if (act->IsCurrentAnimFinished()) {
             return CheckMovementOrIdle(0, 0);
         }
         break;
     default:
         return CheckMovementOrIdle(0, 0);
     }
-
     return 0;
 }
 

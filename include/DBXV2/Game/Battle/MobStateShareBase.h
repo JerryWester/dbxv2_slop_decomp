@@ -117,7 +117,13 @@ public:
     virtual float vf06();                 // [6] 0x1400ba9f0
 
     Mob* m_mob08;         // +0x08 owning fighter Mob*
-    uint64_t m_active10;  // +0x10 set to 1 in OnEnter (0x14011b7f0)
+    union {
+        uint64_t m_active10;  // +0x10 OnEnter (0x14011b7f0) writes both fields at once
+        struct {
+            int m_entered10;       // +0x10 set to 1
+            float m_stateTimer14;  // +0x14 seconds in the state, cleared
+        };
+    };
     int m_stateId18;      // +0x18 MobStateId
     int m_pad1c;          // +0x1c
 };

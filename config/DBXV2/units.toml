@@ -1518,7 +1518,7 @@ functions = [
 [[unit]]
 name = "Game/Battle/MobShareStateStun"
 source = "src/DBXV2/Game/Battle/MobShareStateStun.cpp"
-complete = false
+complete = true
 functions = [
   "0x140136e20",
   "0x140136ed0",

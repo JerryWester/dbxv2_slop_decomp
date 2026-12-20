@@ -6257,18 +6257,17 @@ discoveries = ["MobStateShareBase vtable slots [9..12] (+0x48..+0x60, BAC pairs 
 module = "DBXV2"
 name = "Game/Battle/MobShareStateStun"
 band = 2
-reason = "Claim #1296 (core combat vertical slice Pillar #4b: MobShareStateStun dizzy / heavy-stamina-break stun state): 0/2 exact (OnEnter 93.48% exact 0xa4B, OnUpdate 75.53% 0x134 vs 0x130B with identical 6-entry jump table), 2/2 implemented with MSVC v141 (/Ob1)."
+reason = "Claim #1296: MobShareStateStun, the dizzy / heavy-stamina-break state. 2/2 exact with MSVC v141 (/Ob1)."
 scope_reviewed = true
 layout_known = true
 scope_notes = "Complete 2-function TU (0x140136e20..0x140137003) between MobShareStateStopDamage (..0x140136e1f) and MobShareStateSuiteHeight (0x140137010..): OnEnter (0x140136e20, 0xa4B) and OnUpdate (0x140136ed0, 0x134B including 6-entry jump table)."
 scope_functions = ["0x140136e20", "0x140136ed0"]
 class_recovery = "reviewed"
-recovery_notes = "0/2 exact (2/2 structurally identical; OnEnter 93.48% exact size 0xa4B differs by a single mov rcx / mov eax instruction swap; OnUpdate 75.53% 0x134 vs 0x130B matches identical 6-entry jump table and all relocations, differing only by tail-merging the case 0x46/0x49 return-0 path into case 0x45). Complete 0x30-byte layout (MobStateShareBase 0x28B + m_stunDurationFixed28) and 16-slot vtable (0x140f6f910) recovered."
+recovery_notes = "2/2 exact. Complete 0x30-byte layout (MobStateShareBase 0x28B + m_stunDurationFixed28) and 16-slot vtable (0x140f6f910) recovered. The fighter flag words and helper names are guesses."
 behavior = "Implements fighter Dizzy / Heavy-Stamina-Break Stun state (MOB_STATE_STUN = 0x26). OnEnter zeroes m_stunDurationFixed28, returns early for remote Mobs or when Mob+0x6c bit 1 is set (clearing Mob+0x68 bit 1), queries 16.16 fixed-point stun duration from Mob+0xfb0 (0x140104760) if Mob+0x68 bit 1 else ActionMapper::vf10 (+0x50), and plays start BAC 0x44 (ground) or 0x47 (airborne / forced-hover). OnUpdate checks CheckCancelTransition then dispatches on current BAC: 0x44/0x47 -> loop 0x45/0x48 on finish; 0x45/0x48 -> increments m_stateTimer14 and transitions to end 0x46/0x49 when (uint32_t)(timer * 3932160.0f) >= m_stunDurationFixed28; 0x46/0x49 -> CheckMovementOrIdle(0, 0) on finish."
-deferred_reason = "OnEnter (93.48%, exact 0xa4B) differs by one scheduled load order; OnUpdate (75.53%, 0x134 vs 0x130B) differs by MSVC 19.16 tail-merging return 0 across switch cases."
 elapsed_hours = 0.05
-iterations = 3
-discoveries = ["Stun BAC chain is 0x44->0x45->0x46 (ground) and 0x47->0x48->0x49 (air/forced-hover), sharing the same BAC IDs whose loop-exit is also monitored in MobShareStateFw.", "Stun duration is stored in 16.16 fixed-point frames at 60 FPS (m_stunDurationFixed28) from Mob+0xfb0 (0x140104760) when Mob+0x68 bit 1 is set, or ActionMapper::vf10 (+0x50) otherwise."]
+iterations = 8
+discoveries = ["Retail state updates leave their switch cases with break to one shared return 0: the compiler copies that return into each case. Writing return 0 in the cases makes it merge them instead.", "Stun BAC chain is 0x44->0x45->0x46 (ground) and 0x47->0x48->0x49 (air/forced-hover), sharing the same BAC IDs whose loop-exit is also monitored in MobShareStateFw.", "Stun duration is stored in 16.16 fixed-point frames at 60 FPS (m_stunDurationFixed28) from Mob+0xfb0 (0x140104760) when Mob+0x68 bit 1 is set, or ActionMapper::vf10 (+0x50) otherwise."]
 
 [[unit]]
 module = "DBXV2"
