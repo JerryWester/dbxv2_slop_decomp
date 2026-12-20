@@ -2,9 +2,35 @@
 #include "Eva/IEmParticleEngineHolder.h"
 #include "Eva/EmHandlePool.h"
 #include <list>
+#include <string>
 
 namespace XG {
 namespace Eva {
+class IEmParticleEngine;
+}
+}
+
+extern template void std::list<XG::Eva::IEmParticleEngine*>::clear() noexcept;
+
+namespace XG {
+namespace Eva {
+
+class IEmParticleEngine {
+public:
+    virtual void Uninstantiate() = 0;  // [0] +0x00
+    virtual void vf01() = 0; virtual void vf02() = 0; virtual void vf03() = 0;
+    virtual void vf04() = 0; virtual void vf05() = 0; virtual void vf06() = 0;
+    virtual void vf07() = 0; virtual void vf08() = 0; virtual void vf09() = 0;
+    virtual void vf10() = 0; virtual void vf11() = 0; virtual void vf12() = 0;
+    virtual void vf13() = 0; virtual void vf14() = 0; virtual void vf15() = 0;
+    virtual void vf16() = 0; virtual void vf17() = 0; virtual void vf18() = 0;
+    virtual void vf19() = 0; virtual void vf20() = 0; virtual void vf21() = 0;
+    virtual void vf22() = 0; virtual void vf23() = 0; virtual void vf24() = 0;
+    virtual void vf25() = 0; virtual void vf26() = 0; virtual void vf27() = 0;
+    virtual void vf28() = 0; virtual void vf29() = 0;
+    virtual const char* GetName() = 0;  // [30] +0xf0
+};
+
 IEmParticleEngineHolder::IEmParticleEngineHolder() {}
 IEmParticleEngineHolder::IEmParticleEngineHolder(const IEmParticleEngineHolder&) {}
 IEmParticleEngineHolder::~IEmParticleEngineHolder() {}
@@ -33,6 +59,38 @@ private:
     EmCriticalSection m_lock;                   // +0x20
 };
 static_assert(sizeof(ParticleEngineHolder) == 0x48, "holder prefix extent");
+
+void ParticleEngineHolder::RemoveEngine(IEmParticleEngine* engine) {
+    EmScopedLock lock(m_lock);
+    if (!engine) return;
+    for (auto it = m_engines.begin(); it != m_engines.end(); ++it) {
+        IEmParticleEngine* cur = *it;
+        if (cur == engine) {
+            if (cur) cur->Uninstantiate();
+            m_engines.erase(it);
+            --m_count;
+            break;
+        }
+    }
+}
+
+void ParticleEngineHolder::ClearEngines() {
+    EmScopedLock lock(m_lock);
+    for (auto it = m_engines.begin(); it != m_engines.end(); ++it) {
+        if (*it) (*it)->Uninstantiate();
+    }
+    m_engines.clear();
+    m_count = 0;
+}
+
+IEmParticleEngine* ParticleEngineHolder::FindEngine(const char* name) {
+    if (!name) return nullptr;
+    std::string key(name);
+    for (auto it = m_engines.begin(); it != m_engines.end(); ++it) {
+        if (key == (*it)->GetName()) return *it;
+    }
+    return nullptr;
+}
 
 IEmParticleEngineHolder* IEmParticleEngineHolder::GetInstance() {
     static ParticleEngineHolder instance;
