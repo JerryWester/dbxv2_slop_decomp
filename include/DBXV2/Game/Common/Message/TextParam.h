@@ -10,12 +10,8 @@ namespace XG { namespace Game { namespace Common { namespace Message {
 // their bookkeeping is outside this class. Remaining field names/API are opaque.
 class TextParam {
 public:
-    TextParam()
-        : m_unknown08(nullptr), m_width10(1280.0f), m_height14(720.0f),
-          m_unknown18(0.0f), m_unknown1c(1.0f), m_unknown20(1.0f),
-          m_unknown24(1.0f), m_unknown28(1), m_unknown2c(0), m_unknown30(0),
-          m_color34(0u), m_unknown38(1), m_unknown3c(0), m_unknown40(0xff) {}
-    virtual ~TextParam() {}
+    TextParam();
+    virtual ~TextParam();
 
     void* m_unknown08;
     float m_width10;

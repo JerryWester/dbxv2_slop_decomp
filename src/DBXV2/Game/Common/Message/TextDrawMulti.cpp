@@ -1,6 +1,6 @@
 // Combined Message compilation group inferred from symbol ordering and
-// lifetime inlining. This filename is provisional; Cache/CTextDrawResource
-// remain separate owning units until a later scope review.
+// lifetime inlining. This filename is provisional; CTextDrawResource remains
+// a separate owning unit. Cache lifetime definitions share this compilation group.
 #include "Game/Common/Message/TextDrawMulti.h"
 #include "Game/Common/Message/TextDrawManager.h"
 #include "Game/Common/Message/CTextDrawResource.h"
@@ -13,6 +13,99 @@
 #endif
 
 namespace XG { namespace Game { namespace Common { namespace Message {
+
+TextDrawCache::TextDrawCache() : m_monitor(0) {
+    m_buffer = nullptr;
+    m_unknown08 = 0;
+    m_unknown0c = 0;
+    m_unknown10 = 0;
+    m_unknown14 = 0;
+    m_unknown18 = 0;
+    m_unknown1c = 0;
+    m_unknown20 = 0;
+    GE::EngineLock lock;
+    GE::SamplerCreationDesc desc;
+    desc.filter_min = 2;
+    desc.filter_mag = 2;
+    desc.address_u = 1;
+    desc.address_v = 1;
+    GE::CreateSampler(desc, &m_resource, nullptr);
+}
+
+TextDrawCache::~TextDrawCache() {
+    m_unknown08 = 0;
+    m_unknown0c = 0;
+    m_unknown10 = 0;
+    m_unknown14 = 0;
+    m_unknown18 = 0;
+    m_unknown1c = 0;
+    m_unknown20 = 0;
+    if (m_buffer) {
+        HeapFree(m_buffer);
+        m_buffer = nullptr;
+    }
+    {
+        GE::EngineLock lock;
+        if (m_resource) {
+            m_resource->Release();
+            m_resource = nullptr;
+        }
+    }
+}
+
+void TextDrawCache::ResetBuffer() {
+    m_unknown08 = 0;
+    m_unknown0c = 0;
+    m_unknown10 = 0;
+    m_unknown14 = 0;
+    m_unknown18 = 0;
+    m_unknown1c = 0;
+    m_unknown20 = 0;
+    if (m_buffer) {
+        HeapFree(m_buffer);
+        m_buffer = nullptr;
+    }
+}
+
+TextParam::TextParam()
+    : m_unknown08(nullptr), m_width10(1280.0f), m_height14(720.0f),
+      m_unknown18(0.0f), m_unknown1c(1.0f), m_unknown20(1.0f),
+      m_unknown24(1.0f), m_unknown28(1), m_unknown2c(0), m_unknown30(0),
+      m_color34(0u), m_unknown38(1), m_unknown3c(0), m_unknown40(0xff) {}
+
+TextParam::~TextParam() {}
+
+TextDrawMulti::TextDrawMulti() : m_monitor(0) {
+    static_assert(offsetof(TextDrawMulti, m_count) == 0x60, "cache prefix");
+    static_assert(offsetof(TextDrawMulti, m_params) == 0x68, "six array slots");
+    static_assert(offsetof(TextDrawMulti, m_movie) == 0x98, "movie offset");
+    static_assert(offsetof(TextDrawMulti, m_monitor) == 0xa0, "monitor offset");
+    static_assert(offsetof(TextDrawMulti, m_setFontType) == 0x100, "last handle");
+    static_assert(offsetof(TextDrawMulti, m_opaque108) == 0x108, "reviewed prefix end");
+    static_assert(sizeof(TextDrawMulti) <= 0x198, "Manager member upper bound");
+    m_count = 0;
+    m_params[0] = nullptr;
+    m_params[1] = nullptr;
+    m_params[2] = nullptr;
+    m_params[3] = nullptr;
+    m_params[4] = nullptr;
+    m_params[5] = nullptr;
+    m_movie = nullptr;
+    m_createTextArray = 0;
+    m_setupTextL = 0;
+    m_setupTextL2 = 0;
+    m_getTextWidth = 0;
+    m_getTextHeight = 0;
+    m_setHtmlText = 0;
+    m_setVisibleIndex = 0;
+    m_setFontType = 0;
+}
+
+TextDrawMulti::~TextDrawMulti() { Reset(); }
+
+TextDrawMulti::Entry::Entry() : m_unknown54() {}
+
+TextDrawMulti::Entry::~Entry() {}
 
 void TextDrawMulti::Reset() {
     if (m_movie) {
@@ -130,8 +223,7 @@ inline TextDrawManager::TextDrawManager() : m_monitor(0) {
     static_assert(offsetof(TextDrawManager, m_monitor) == 0x1a0, "outer Monitor");
     static_assert(offsetof(TextDrawManager, m_maximum) == 0x1c8, "first control");
     static_assert(offsetof(TextDrawManager, m_optional) == 0x1cc, "second control");
-    // Shared inline construction is visible in this combined implementation.
-    // Standalone Multi constructor emission remains pending in other callers.
+    // The text TU can inline construction while retaining a callable copy.
     m_multi.Initialize(192);
     Reset();
 }
