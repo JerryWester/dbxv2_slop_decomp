@@ -1692,7 +1692,7 @@ functions = [
 [[unit]]
 name = "Game/Battle/MobShareStateShockDamage"
 source = "src/DBXV2/Game/Battle/MobShareStateShockDamage.cpp"
-complete = false
+complete = true
 functions = [
   "0x1401334d0",
   "0x140133530",
