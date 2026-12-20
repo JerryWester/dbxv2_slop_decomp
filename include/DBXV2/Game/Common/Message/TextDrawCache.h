@@ -23,15 +23,18 @@ public:
 
     // Manager and credits teardown call this public buffer reset.
     void ResetBuffer();
+    // Base-prefix contract; the original unexported owner may also be Multi.
+    void ConfigureBuffer(unsigned int width, unsigned int height,
+                           unsigned int cell_width, unsigned int cell_height);
 
 private:
     // Manager reset writes each word independently; grouped lifetime clears
     // alone did not identify their types. Exact field meanings remain opaque.
-    unsigned int m_unknown08;
-    unsigned int m_unknown0c;
-    unsigned int m_unknown10;
-    unsigned int m_unknown14;
-    unsigned int m_unknown18;
+    unsigned int m_unknown08;   // grid width
+    unsigned int m_unknown0c;   // grid height
+    unsigned int m_unknown10;   // cell width
+    unsigned int m_unknown14;   // cell height
+    unsigned int m_unknown18;   // cells per page
     unsigned int m_unknown1c;   // bitmap capacity
     unsigned int m_unknown20;   // occupied bitmap slots
     void* m_buffer;             // 0x28, ceil(capacity/8) bytes, XG::HeapFree.
