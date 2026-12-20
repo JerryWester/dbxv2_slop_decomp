@@ -4,7 +4,8 @@
 namespace XG { namespace Game { namespace Common { namespace Message {
 
 // No-base RTTI and the shared factory establish a 0x1d0-byte allocation.
-// The Multi's final extent/block ownership is still provisional.
+// Bitmap ownership follows the reviewed Manager-relative accesses; the
+// original Multi boundary remains an inference rather than constructor proof.
 class TextDrawManager {
 public:
     TextDrawManager();
@@ -14,7 +15,8 @@ public:
     void UpdateSettings(unsigned int maximum, unsigned int optional);
 
 private:
-    TextDrawMulti m_multi;       // +0x008; opaque tail may belong to this Manager.
+    TextDrawMulti m_multi;       // +0x008; modeled prefix ends at +0x110.
+    unsigned int m_slotUse[6][6]; // +0x110: six kinds, 192 slot bits per kind.
     Monitor m_monitor;          // +0x1a0
     unsigned int m_maximum;     // +0x1c8
     unsigned int m_optional;    // +0x1cc

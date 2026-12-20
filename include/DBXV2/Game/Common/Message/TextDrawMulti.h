@@ -7,12 +7,10 @@
 
 namespace XG { namespace Game { namespace Common { namespace Message {
 
-// TextDrawCache is the RTTI-confirmed base. The reviewed prefix ends at 0x108;
-// Manager's next member bounds this object at 0x198. Final size is unproven.
-// GUESS: reserve the intervening opaque block here until its owner is known.
-// Manager clears it through its own receiver at +0x110, so it could instead
-// belong to Manager. No Multi method reviewed so far establishes ownership.
-// StaffRoll's 0x1f8-byte reservation can include 0x60 bytes of its own members.
+// TextDrawCache is the RTTI-confirmed base. Reviewed Multi state ends at 0x108.
+// Known slot-bitmap accesses use the Manager receiver, so that block is modeled
+// there. This boundary is inferred from accesses, not proved by an allocation.
+// The credits classes reserve the remaining storage independently.
 class TextDrawMulti : public TextDrawCache {
     // Original visibility unknown; reviewed Manager reset writes this state directly.
     friend class TextDrawManager;
@@ -63,7 +61,6 @@ private:
     std::uintptr_t m_setHtmlText;
     std::uintptr_t m_setVisibleIndex;
     std::uintptr_t m_setFontType;       // +0x100
-    unsigned char m_opaque108[0x90];    // GUESS: +0x108..+0x198, ownership unknown
 };
 
 }}}}  // namespace XG::Game::Common::Message

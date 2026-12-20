@@ -81,8 +81,7 @@ TextDrawMulti::TextDrawMulti() : m_monitor(0) {
     static_assert(offsetof(TextDrawMulti, m_movie) == 0x98, "movie offset");
     static_assert(offsetof(TextDrawMulti, m_monitor) == 0xa0, "monitor offset");
     static_assert(offsetof(TextDrawMulti, m_setFontType) == 0x100, "last handle");
-    static_assert(offsetof(TextDrawMulti, m_opaque108) == 0x108, "reviewed prefix end");
-    static_assert(sizeof(TextDrawMulti) <= 0x198, "Manager member upper bound");
+    static_assert(sizeof(TextDrawMulti) == 0x108, "modeled prefix before Manager bitmap");
     m_count = 0;
     m_params[0] = nullptr;
     m_params[1] = nullptr;
@@ -220,6 +219,7 @@ void ReloadSharedTextDrawResource() {
 // Shared manager implementation; the original source filename is provisional.
 inline TextDrawManager::TextDrawManager() : m_monitor(0) {
     static_assert(offsetof(TextDrawManager, m_multi) == 8, "embedded Multi");
+    static_assert(offsetof(TextDrawManager, m_slotUse) == 0x110, "slot-use bitmap");
     static_assert(offsetof(TextDrawManager, m_monitor) == 0x1a0, "outer Monitor");
     static_assert(offsetof(TextDrawManager, m_maximum) == 0x1c8, "first control");
     static_assert(offsetof(TextDrawManager, m_optional) == 0x1cc, "second control");
@@ -242,9 +242,7 @@ void TextDrawManager::UpdateSettings(unsigned int maximum, unsigned int optional
 }
 
 void TextDrawManager::Reset() {
-    // GUESS: the block is represented in Multi, but the native call uses
-    // Manager+0x110, so it may actually belong to Manager.
-    std::memset(m_multi.m_opaque108, 0, sizeof(m_multi.m_opaque108));
+    std::memset(m_slotUse, 0, sizeof(m_slotUse));
     m_maximum = 0;
     m_optional = 0;
     m_multi.ClearEntries();
