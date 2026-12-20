@@ -1,5 +1,7 @@
 #include "Game/Menu/StaffRoll.h"
+#include "Game/Common/Message/TextDrawManager.h"
 #include "Afx/IFramework.h"
+#include <cstddef>
 
 namespace XG {
 namespace Game {
@@ -39,6 +41,9 @@ StaffRoll::StaffRoll()
       m_obj1b70(nullptr),
       m_ref1b78(nullptr),
       m_ref1b80(nullptr) {
+    static_assert(offsetof(StaffRoll, m_sub1960) == 0x1960, "text member offset");
+    static_assert(offsetof(StaffRoll, m_obj1b58) == 0x1b58, "next known member");
+    static_assert(offsetof(StaffRoll, m_sampler) == 0x1b88, "sampler offset");
     Afx::ScreenInfo info = *Afx::IFramework::GetInstance()->DoGetScreenInfo(0);
     m_width1908 = 640.0f;
     m_height190c = static_cast<float>(info.viewport_height);
@@ -89,9 +94,9 @@ StaffRoll::~StaffRoll() {
         m_ref1b80 = nullptr;
     }
 
-    m_sub1960.Func2CCD60();
-    m_sub1960.Func2CB4B0();
-    GetStaffGlobal2CC2D0()->Func2CC1A0(1, 1);
+    m_sub1960.ResetBuffer();
+    m_sub1960.Reset();
+    Common::Message::GetSharedTextDrawManager()->UpdateSettings(1, 1);
     StaffCleanup364060(1, 0);
 }
 
