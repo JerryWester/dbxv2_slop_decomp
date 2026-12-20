@@ -1,0 +1,29 @@
+#pragma once
+#include "Game/Common/Message/TextParam.h"
+
+namespace XG { namespace Game { namespace Common { namespace Message {
+
+// No-base RTTI and the lifetime wrapper establish the vptr and parameter member.
+// The handle fields extend the reviewed prefix to 0x58; no allocation proves
+// the final native extent. Accessors require a live Manager and a valid handle
+// (kind < 6, slot < 192) created by its initialized arrays.
+class TextDraw {
+public:
+    TextDraw();
+    virtual ~TextDraw();
+    void ReleaseSlot();
+    float GetEntryFloat50() const;
+    float GetEntryFloat48() const;
+    float GetEntryFloat4c() const;
+    unsigned int GetEntryWord74() const;
+
+private:
+    TextParam m_param;           // +0x08..+0x50
+    unsigned int m_kind;        // +0x50: array selector, 6 means no live slot.
+    unsigned int m_slot;        // +0x54: index within the selected array.
+};
+
+// Behavior-derived names; the original unexported declarations are unknown.
+int HasSharedTextDrawManager();
+
+}}}}  // namespace XG::Game::Common::Message

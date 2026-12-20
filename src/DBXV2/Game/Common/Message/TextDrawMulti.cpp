@@ -2,6 +2,7 @@
 // lifetime inlining. This filename is provisional; CTextDrawResource remains
 // a separate owning unit. Cache lifetime definitions share this compilation group.
 #include "Game/Common/Message/TextDrawMulti.h"
+#include "Game/Common/Message/TextDraw.h"
 #include "Game/Common/Message/TextDrawManager.h"
 #include "Game/Common/Message/CTextDrawResource.h"
 #include "XG/OggyManager.h"
@@ -74,6 +75,77 @@ TextParam::TextParam()
       m_color34(0u), m_unknown38(1), m_unknown3c(0), m_unknown40(0xff) {}
 
 TextParam::~TextParam() {}
+
+TextDraw::~TextDraw() {
+    ReleaseSlot();
+}
+
+void TextDraw::ReleaseSlot() {
+    static_assert(offsetof(TextDraw, m_param) == 8, "parameter member");
+    static_assert(offsetof(TextDraw, m_kind) == 0x50, "kind selector");
+    static_assert(offsetof(TextDraw, m_slot) == 0x54, "entry slot");
+    if (m_kind < 6) {
+        TextDrawManager* manager = g_141582dc8;
+        if (manager->m_multi.m_movie) {
+            TextDrawMulti::Entry& entry = manager->m_multi.m_params[m_kind][m_slot];
+            int index = entry.m_index64;
+            if (index >= 0) {
+                TextDrawCache& cache = manager->m_multi;
+                {
+                    MonitorLock lock(cache.m_monitor);
+                    if (static_cast<unsigned int>(index) < cache.m_unknown1c) {
+                        unsigned char* bits = static_cast<unsigned char*>(cache.m_buffer);
+                        unsigned char& word = bits[static_cast<unsigned int>(index) >> 3];
+                        unsigned int value = word;
+                        unsigned int mask = 1u << (index & 7);
+                        if (value & mask) {
+                            value &= ~mask;
+                            word = static_cast<unsigned char>(value);
+                            --cache.m_unknown20;
+                        }
+                    }
+                }
+                entry.m_index64 = -1;
+            }
+            entry.m_unknown68 = 0;
+            entry.m_unknown6c = 0;
+            entry.m_unknown70 = 0;
+            manager = g_141582dc8;
+        }
+        unsigned int slot = m_slot;
+        unsigned int kind = m_kind;
+        {
+            MonitorLock lock(manager->m_monitor);
+            unsigned int& word = manager->m_slotUse[kind][slot >> 5];
+            unsigned int mask = 1u << (slot & 31);
+            if (word & mask)
+                word &= ~mask;
+        }
+        m_kind = 6;
+    }
+    m_slot = 0;
+    m_param.m_unknown40 = 0xff;
+}
+
+float TextDraw::GetEntryFloat50() const {
+    return g_141582dc8->m_multi.m_params[m_kind][m_slot].m_unknown50;
+}
+
+float TextDraw::GetEntryFloat48() const {
+    return g_141582dc8->m_multi.m_params[m_kind][m_slot].m_scale48;
+}
+
+float TextDraw::GetEntryFloat4c() const {
+    return g_141582dc8->m_multi.m_params[m_kind][m_slot].m_unknown4c;
+}
+
+unsigned int TextDraw::GetEntryWord74() const {
+    return g_141582dc8->m_multi.m_params[m_kind][m_slot].m_unknown74;
+}
+
+int HasSharedTextDrawManager() {
+    return g_141582dc8 != nullptr;
+}
 
 TextDrawMulti::TextDrawMulti() : m_monitor(0) {
     static_assert(offsetof(TextDrawMulti, m_count) == 0x60, "cache prefix");

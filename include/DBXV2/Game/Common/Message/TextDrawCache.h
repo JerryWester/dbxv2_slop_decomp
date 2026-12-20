@@ -13,6 +13,8 @@ namespace Message {
 class TextDrawCache {
     // Original visibility unknown; reviewed Manager reset writes this state directly.
     friend class TextDrawManager;
+    // Handle release accesses the cache bitmap/count under this Monitor.
+    friend class TextDraw;
 public:
     TextDrawCache();
     virtual ~TextDrawCache();
