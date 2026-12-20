@@ -5,8 +5,13 @@
 #include "Game/Common/System/RenderSettings.h"
 #include "PostFx/PostFxInterface.h"
 #include "PostFx/PostFxState.h"
+#include "Afx/IFramework.h"
 #include "Eva/EmCamera.h"
+#include "Eva/EmDrawUtil.h"
 #include "Eva/EmLight.h"
+#include "Eva/EmTextureContainer.h"
+#include "XG/Heap.h"
+#include "XG/SingletonObj.h"
 #include <cmath>
 
 namespace XG {
@@ -995,6 +1000,252 @@ void Scene::ApplyCharaEdgeParam(Eva::EmDrawContext* context, unsigned int a, uns
     ps[6] = f2;
     ps[7] = f3;
     context->GetGeDeviceContext()->SetPixelShaderConstantF(0x70, ps, 2);
+}
+
+static unsigned int floatToByte(float v) {
+    float scaled = v * 255.0f;
+    if (scaled < 0.0f) scaled = 0.0f;
+    unsigned int u = static_cast<unsigned int>(scaled);
+    return u < 255 ? u : 255;
+}
+
+void Scene::ClearMainScene() {
+    Eva::EmDrawContext* ctx = Eva::EmDraw::GetInstance()->GetContext(0);
+    Eva::EmGeDeviceContext* gdc = ctx->GetGeDeviceContext();
+    Scene* scene = Scene::GetInstancePtr();
+    Afx::IFramework::GetInstance();
+    gdc->SetZBufferState(0, 0);
+    gdc->SetColorBufferMask(0xf);
+    gdc->SetColorBufferMaskMrt(0xf, 1);
+    gdc->ClearBuffer(0x3f, 0, 1.0f, 0);
+    gdc->SetColorBufferMask(7);
+    gdc->SetColorBufferMaskMrt(7, 1);
+    unsigned int r = floatToByte(scene->m_clear_color.x);
+    unsigned int b = floatToByte(scene->m_clear_color.z);
+    unsigned int g = floatToByte(scene->m_clear_color.y);
+    unsigned int a = floatToByte(scene->m_clear_color.w);
+    unsigned int col = (a << 24) | (r << 16) | (g << 8) | b;
+    if (col & 0xffffff) {
+        Eva::EmDrawUtil::DrawFullScreenRect2D(ctx, col, 0.0f);
+    }
+    gdc->SetZBufferState(1, 1);
+    if (scene->m_disp_grid) {
+        Eva::EmDrawUtil::DrawGrid(ctx, Eva::EmMathConst::mIdentity, scene->m_grid_num, 1.0f, 0xff606060, 0x00202020);
+    }
+    gdc->SetAlphaTestState(0);
+    gdc->SetAlphaTestFunc(static_cast<Eva::EmCmpType>(8), 0);
+    if (scene->m_disp_axes) {
+        Eva::EmDrawUtil::DrawAxes(ctx, Eva::EmMathConst::mIdentity, 10.0f);
+    }
+    gdc->SetColorBufferMask(0xf);
+    gdc->SetColorBufferMaskMrt(0xf, 1);
+    gdc->SetZBufferState(0, 0);
+}
+
+void Scene::PreRenderMain() {
+    Eva::EmDrawContext* ctx = Eva::EmDraw::GetInstance()->GetContext(0);
+    Eva::EmShaderContext* sc = ctx->GetShaderContext();
+    Eva::EmGeDeviceContext* gdc = ctx->GetGeDeviceContext();
+    SceneParameters& sp = getSceneParameter();
+    applyDfdAutoAdjustment(ctx, sp.dfd_auto_adjustment);
+    applyShimmerDofParameter(ctx, sp.shimmer_dof);
+    sc->SetFadeColor(Eva::EmVector(1.0f, 1.0f, 1.0f, 1.0f),
+                     Eva::EmVector(0.0f, 0.0f, 0.0f, 1.0f),
+                     Eva::EmVector(0.0f, 0.0f, 0.0f, 1.0f),
+                     0.0f, 0);
+    if (m_env_map) {
+        m_env_map->SetTexture(ctx, 5, 0);
+        m_sampler.SetSampler(ctx, 5, 0, static_cast<GE::ShaderStage>(4));
+    }
+    System::RenderSettingDesc desc;
+    System::RenderSettings::GetDesc(desc);
+    if (desc.unk0c <= 0) {
+        sp.shadow_param.unk10.x = 1.0f;
+        sp.shadow_param.unk10.y = 1.0f;
+        sp.shadow_param.unk10.z = 1.0f;
+    }
+    gdc->SetVertexShaderConstantF(0x31, &sp.shadow_param.unk10.x, 1);
+    float shadow_far = m_shadow.getShadowFar();
+    float sf[4] = { shadow_far * sp.shadow_param.unk40, shadow_far, 0.0f, 0.0f };
+    ctx->GetGDC()->SetPixelShaderConstantF(0x82, sf, 1);
+    sc->SetShadowMapColor(*reinterpret_cast<const Eva::EmColor*>(&sp.shadow_param.unk10), 0);
+    m_grass_action.PreRenderMain(ctx);
+    {
+        Eva::EmShaderContext* sc2 = ctx->GetShaderContext();
+        const GlareParam* g = &getSceneParameter().glare;
+        if (g) {
+            sc2->SetMrtGlareEnable(1, &g->v[0].x, reinterpret_cast<const Eva::EmColor*>(&g->v[1]), &g->v[2].x, 0);
+        } else {
+            sc2->SetMrtGlareEnable(0, nullptr, nullptr, nullptr, 0);
+        }
+    }
+    sc->ApplyMrtGlare(0);
+    sc->SetMrtDepthEnable(0, nullptr, nullptr, 1);
+    gdc->SetPixelShaderConstantF(0x6a, &sp.glare_chara.r, 1);
+    GameRenderPass::GetInstancePtr()->MirrorDrawContext();
+}
+
+void Scene::Finalize() {
+    ResetCharaSubBufferDraw();
+    ResetEffectEdgeParam();
+    m_small_scene_type = static_cast<SmallSceneType>(0);
+    m_large_scene_type = static_cast<LargeSceneType>(0);
+    m_bg_transparent = 0;
+    m_cast_reflect_map = 1;
+    m_cast_shadow_map = 1;
+    m_not_draw_fog = 0;
+    for (int i = 0; i < 2; ++i) {
+        m_scene_parameters[i].bg_fill = BgFillParam();
+        m_scene_parameters[i].bg_fill_pe = BgFillParam();
+    }
+    FinalizeLight();
+    m_grass_action.Finalize();
+    m_env_toon.Finalize();
+    m_noise.Finalize();
+    m_sampler.Finalize();
+    if (SingletonObjList* singletons = m_singletons) {
+        for (int i = static_cast<int>(singletons->size()) - 1; i >= 0; --i) {
+            if (singletons->at(i)) delete singletons->at(i);
+            singletons->at(i) = nullptr;
+        }
+        delete singletons;
+        m_singletons = nullptr;
+    }
+}
+
+void Scene::Initialize(const InitConfig& config) {
+    Eva::EmShaderContext* sc = Eva::EmDraw::GetInstance()->GetContext(0)->GetShaderContext();
+    m_init_flags = config.flags;
+    m_singletons = XG_NEW SingletonObjList(8);
+    m_singletons->push_back(XG_NEW SingletonObj<LightingInterface>(XG_NEW LightingInterface()));
+    LightingInterface::InitConfig light_cfg;
+    light_cfg.value = config.flags;
+    LightingInterface::GetInstancePtr()->Initialize(light_cfg);
+    LightingInterface* lighting = LightingInterface::GetInstancePtr();
+    Eva::EmVector one = Eva::EmMathConst::vOne;
+    lighting->SetHemiSphere(0, one, one, one);
+    lighting->SetRimColor(one, 0.0f, 1.0f);
+    lighting->SetHemiSphere(1, one, one, one);
+    lighting->SetHemiSphere(2,
+                            Eva::EmVector(0.5f, 0.65f, 0.75f, 0.6f),
+                            Eva::EmVector(0.826f, 0.697f, 0.573f, 0.6f),
+                            Eva::EmVector(1.0f, 0.789f, 0.642f, 1.2f));
+    m_grass_action.Initialize();
+    m_env_toon.Initialize();
+    m_env_toon_enabled = 1;
+    m_noise.Initialize();
+    m_sampler.Initialize(4);
+    m_sampler.CreateSampler(0, static_cast<Eva::EmTextureAddress>(3), static_cast<Eva::EmTextureAddress>(3),
+                            static_cast<Eva::EmTextureFilter>(2), static_cast<Eva::EmTextureFilter>(2),
+                            static_cast<Eva::EmTextureFilter>(2));
+    m_sampler.CreateSampler(1, static_cast<Eva::EmTextureAddress>(3), static_cast<Eva::EmTextureAddress>(3),
+                            static_cast<Eva::EmTextureFilter>(1), static_cast<Eva::EmTextureFilter>(1),
+                            static_cast<Eva::EmTextureFilter>(1));
+    m_sampler.CreateSampler(2, static_cast<Eva::EmTextureAddress>(1), static_cast<Eva::EmTextureAddress>(1),
+                            static_cast<Eva::EmTextureFilter>(2), static_cast<Eva::EmTextureFilter>(2),
+                            static_cast<Eva::EmTextureFilter>(2));
+    m_sampler.CreateSampler(3, static_cast<Eva::EmTextureAddress>(4), static_cast<Eva::EmTextureAddress>(4),
+                            static_cast<Eva::EmTextureFilter>(2), static_cast<Eva::EmTextureFilter>(2),
+                            static_cast<Eva::EmTextureFilter>(2), static_cast<Eva::EmTexCmpType>(4),
+                            Eva::EmColor32(0xffffffff));
+    m_clear_color = one;
+    m_prev_camera_enabled = 0;
+    m_prev_camera_managed = 0;
+    m_cast_shadow_map = 1;
+    m_cast_reflect_map = 1;
+    m_cast_refract_map = 1;
+    m_cast_velocity_map = 0;
+    m_frustum_culling = 1;
+    m_disp_axes = 0;
+    m_disp_grid = 0;
+    m_grid_num = 10;
+    m_env_toon_texture_id = -1;
+    m_noise_texture_id = -1;
+    m_bg_transparent = 0;
+    m_unk1ad8 = 1;
+    m_small_scene_type = static_cast<SmallSceneType>(0);
+    m_unk1ae8 = 1;
+    m_light_index = 0;
+    m_env_map = nullptr;
+    m_large_scene_type = static_cast<LargeSceneType>(0);
+    m_effect_edge_common.v[0] = *reinterpret_cast<const float*>(&m_unk1ad8);
+    for (unsigned int i = 0; i < 32; ++i) {
+        m_effect_edges[i].enabled = 0;
+        m_effect_edges[i].param = i;
+    }
+    for (unsigned int i = 0; i < 32; ++i) {
+        m_chara_sub_buffer_assignments[i] = i;
+    }
+    sc->SetElapsedTime(reinterpret_cast<const Eva::EmTuple&>(Eva::EmMathConst::vZero));
+    for (int i = 0; i < 2; ++i) {
+        SceneParameters& sp = m_scene_parameters[i];
+        sp.amb_ocl_color = one;
+        Eva::EmVector dir = Eva::EmMathConst::vOne;
+        Eva::EmLight* l0 = lighting->AddLight(0, 0, 0);
+        sp.lights[0] = l0;
+        sp.lights[1] = nullptr;
+        lighting->SetMainCharaLight(l0);
+        sp.lights[2] = lighting->AddLight(1, 0, 0);
+        Eva::EmColor white;
+        white.r = 1.0f; white.g = 1.0f; white.b = 1.0f; white.a = 1.0f;
+        for (int j = 0; j < 2; ++j) {
+            if (sp.lights[j]) {
+                sp.lights[j]->m_direction = dir;
+                sp.lights[j]->m_diffuse = white;
+                sp.lights[j]->m_specular = white;
+                sp.light_dirs[j].direction = dir;
+            }
+        }
+        if (sp.lights[2]) {
+            sp.lights[2]->m_direction = dir;
+            sp.lights[2]->m_diffuse = white;
+            sp.lights[2]->m_specular = white;
+        }
+        sp.fog.v[0].x = *reinterpret_cast<const float*>(&m_unk1ad8);
+        sp.fog.v[1] = one;
+        sp.fog.v[2] = one;
+        sp.fog.v[3].x = 10.0f;
+        sp.fog.v[3].y = 20.0f;
+        int i1 = 1;
+        sp.height_fog.v[0].x = *reinterpret_cast<const float*>(&i1);
+        sp.height_fog.v[0].y = *reinterpret_cast<const float*>(&i1);
+        sp.height_fog.v[0].z = 10.0f;
+        sp.height_fog.v[0].w = 0.0f;
+        sp.height_fog.v[1].x = 10.0f;
+        sp.height_fog.v[1].y = 20.0f;
+        sp.shadow_param.unk44 = 0.00006f;
+        sp.shadow_param.perspective = 1;
+        sp.shadow_param.lispsm = 0;
+        sp.shadow_param.unk48 = 1.0f;
+        sp.shadow_param.shadow_far = 60.0f;
+        sp.shadow_param.unk40 = 0.9f;
+        sp.shadow_param.ortho_proj_scale = 20.0f;
+        sp.shadow_param.adjust_near_clip_coeff = 0.0f;
+        sp.shadow_param.adjust_near_clip_threshold = 0.85f;
+        sp.shadow_param.scene_aabb_enable = 0;
+        sp.shadow_param.scene_aabb_min = Eva::EmVector(10000.0f, 10000.0f, 10000.0f, 1.0f);
+        sp.shadow_param.scene_aabb_max = Eva::EmVector(-10000.0f, -10000.0f, -10000.0f, 1.0f);
+        sp.shadow_param.force_scene_min_y = 0;
+        sp.shadow_param.scene_min_y = -10000.0f;
+        Eva::EmVector z = Eva::EmMathConst::vZero;
+        sp.glare_chara = *reinterpret_cast<const Eva::EmColor*>(&z);
+        sp.dfd_auto_adjustment = DfdAaParam();
+        sp.bg_fill = BgFillParam();
+        sp.bg_fill_pe = BgFillParam();
+        sp.hud_chara_edge = HUDCharaEdgeParam();
+        sp.shimmer_dof.enable = 0;
+        sp.shimmer_dof.v = 0.0f;
+        sp.filter.v[0] = 0.0f;
+        sp.filter.v[1] = 0.99945f;
+        sp.filter.v[2] = 1.0f;
+        sp.filter.v[3] = 1.0f;
+    }
+    ScreenDivisionParam sdiv;
+    sdiv.num = 1;
+    sdiv.angle = 1.57079637f;
+    m_screen_division = sdiv;
+    unsigned int zero_id = 0;
+    ChangeSceneParameter(zero_id);
 }
 
 }  // namespace Common

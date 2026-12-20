@@ -7,8 +7,10 @@
 #include "Eva/EmSprite.h"
 #include "Game/Common/SceneParts.h"
 #include "Game/Common/CommonSceneShadow.h"
+#include "Game/Common/SamplerManager.h"
 
 namespace XG {
+class SingletonObjList;
 namespace PostFx {
 struct PostFxState_Yebis;
 }  // namespace PostFx
@@ -244,6 +246,7 @@ public:
     int IsEffectEdgeEnabled(unsigned int index);
     int IsEffectEdgeEnabled();
     void AssignEffectEdge(unsigned int index, unsigned int param);
+    void ResetEffectEdgeParam();
 
     void AssignCharaSubBufferDrawParam(unsigned int index, unsigned int param);
     unsigned int GetCharaSubBufferDrawAssignment(unsigned int index) const;
@@ -326,6 +329,7 @@ public:
     void SetMainCamera(const Eva::EmCamera* camera);
     void UpdateCamera();
     void PreRender();
+    void ClearMainScene();
     void PreRenderMain();
     void PostRenderMain();
     void ApplyBgFillParam(Eva::EmDrawContext* context) const;
@@ -388,6 +392,7 @@ private:
     void applyCharaSubBufferDrawFigureParam(const CharaSubBufferDrawParam::Figure& param, Eva::EmDrawContext* context);
     void applyCharaSubBufferDrawStatueParam(const CharaSubBufferDrawParam::Statue& param, Eva::EmDrawContext* context);
     void applyDfdAutoAdjustment(Eva::EmDrawContext* context, const DfdAaParam& param);
+    void applyShimmerDofParameter(Eva::EmDrawContext* context, const ShimmerDOFParam& param);
     void applyBgFillParam(Eva::EmDrawContext* context, const BgFillParam& param) const;
     int getPostFxState(PostFx::PostFxState_Yebis& state, unsigned int screen) const;
     int updatePostFxState(const PostFx::PostFxState_Yebis& state, unsigned int screen);
@@ -398,7 +403,7 @@ public:
     unsigned char m_unk008[0x8];
     RenderPass::IRenderingFunctor* m_rendering_functor;     // 0x010
     int m_rendering_functor_owned;                          // 0x018
-    unsigned char m_unk01c[0x4];
+    int m_init_flags;                                       // 0x01c
     Eva::EmVector m_clear_color;                            // 0x020
     int m_light_index;                                      // 0x030
     int m_update_light_ui;                                  // 0x034
@@ -421,17 +426,19 @@ public:
     CharaSubBufferDrawLegacyParam m_chara_sub_buffer_legacy; // 0x1aa0
     int m_bg_transparent;                                   // 0x1aac
     FarBgParam m_far_bg;                                    // 0x1ab0
-    unsigned char m_unk1ad8[0x4];
+    int m_unk1ad8;                                          // 0x1ad8
     SmallSceneType m_small_scene_type;                      // 0x1adc
     LargeSceneType m_large_scene_type;                      // 0x1ae0
     int m_large_scene_texture;                              // 0x1ae4
-    unsigned char m_unk1ae8[0x4];
+    int m_unk1ae8;                                          // 0x1ae8
     int m_cast_shadow_map;                                  // 0x1aec
     int m_cast_reflect_map;                                 // 0x1af0
     int m_cast_refract_map;                                 // 0x1af4
     int m_cast_velocity_map;                                // 0x1af8
     int m_frustum_culling;                                  // 0x1afc
-    unsigned char m_unk1b00[0xc];
+    int m_disp_axes;                                        // 0x1b00
+    int m_disp_grid;                                        // 0x1b04
+    unsigned int m_grid_num;                                // 0x1b08
     float m_projection_offset_x;                            // 0x1b0c
     float m_projection_offset_y;                            // 0x1b10
     int m_not_draw_fog;                                     // 0x1b14
@@ -447,6 +454,8 @@ public:
     ScreenDivisionParam m_screen_division;                  // 0x217c
     unsigned int m_scene_parameter_id;                      // 0x2184
     SceneParameters m_scene_parameters[2];                  // 0x2190
+    SamplerManager m_sampler;                               // 0x29f0
+    SingletonObjList* m_singletons;                         // 0x2a08
 };
 
 #define XG_CHECK_OFFSET(T, m, off) static_assert(offsetof(T, m) == off, #m)
@@ -483,6 +492,8 @@ XG_CHECK_OFFSET(Scene, m_env_toon, 0x2080);
 XG_CHECK_OFFSET(Scene, m_noise, 0x2108);
 XG_CHECK_OFFSET(Scene, m_screen_division, 0x217c);
 XG_CHECK_OFFSET(Scene, m_scene_parameters, 0x2190);
+XG_CHECK_OFFSET(Scene, m_sampler, 0x29f0);
+XG_CHECK_OFFSET(Scene, m_singletons, 0x2a08);
 
 }  // namespace Common
 }  // namespace Game
