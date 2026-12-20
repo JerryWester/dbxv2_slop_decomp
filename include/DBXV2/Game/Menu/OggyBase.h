@@ -23,7 +23,7 @@ struct OggyUiValuePrefix {
 };
 // A type-4 numeric argument, observed in TextDrawMulti. Opaque scalar words
 // preserve the shared payload offset without classifying the local as a /GS
-// character buffer. Only one argument is observed; no array stride is asserted.
+// character buffer. TextDrawMulti also observes three arguments at 0x20 stride.
 struct OggyUiNumberPrefix {
     int type;
     unsigned int opaque04;
@@ -31,11 +31,14 @@ struct OggyUiNumberPrefix {
     union {
         double number;
         const char* string;  // same tagged payload as the borrowed string view
+        const wchar_t* wide_string;
     };
-    unsigned int opaque18;
+    int length;  // observed for the type-6 UTF-16 payload
     unsigned int opaque1c;
 };
 static_assert(offsetof(OggyUiNumberPrefix, number) == 0x10, "numeric UI payload offset");
+static_assert(offsetof(OggyUiNumberPrefix, length) == 0x18, "UTF-16 length offset");
+static_assert(sizeof(OggyUiNumberPrefix) == 0x20, "observed UI argument stride");
 struct OggyUiPrefix {
     struct Interface {
         void* unknown_slot00;

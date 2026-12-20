@@ -1,4 +1,5 @@
 #pragma once
+#include <cstdint>
 #include "Game/Common/Message/TextParam.h"
 
 namespace XG { namespace Game { namespace Common { namespace Message {
@@ -17,6 +18,10 @@ public:
     float GetEntryFloat4c() const;
     unsigned int GetEntryWord74() const;
     int HasSlot() const;
+    void SetHtmlText(const wchar_t* text);
+    // Address-named forwarding only; the argument's meaning is unreviewed.
+    void CallCb690(std::uintptr_t argument);
+    void CallCce80(std::uintptr_t argument);
 
 private:
     TextParam m_param;           // +0x08..+0x50

@@ -13,6 +13,7 @@ public:
     TextDrawManager();
     virtual ~TextDrawManager();
     void Reset();
+    void InvalidateEntries();
     // Behavior-derived name; the meaning of either control remains unknown.
     void UpdateSettings(unsigned int maximum, unsigned int optional);
 

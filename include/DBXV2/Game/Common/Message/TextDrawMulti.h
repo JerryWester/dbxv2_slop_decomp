@@ -22,6 +22,11 @@ public:
     void Initialize(unsigned int count);
     void Reset();
     void ClearEntries();
+    void InvalidateEntries();
+    void RefreshEntry(unsigned int kind, unsigned int slot);
+    void SetHtmlText(unsigned int kind, unsigned int slot, const wchar_t* text);
+    void SetHtmlTextWithDefaultScale(unsigned int kind, unsigned int slot,
+                                     const wchar_t* text);
     // Only the fixed borrowed movie slot and four words are established.
     void CallMovieSlot32(unsigned int first, unsigned int second,
                          unsigned int third, unsigned int fourth);
