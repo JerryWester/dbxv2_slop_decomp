@@ -19,6 +19,8 @@ PixelShader::PixelShader() : Resource(13) {
     m_impl = XG_NEW Impl();
 }
 
+// Dtor, GetResource, and ReleaseResource are ICF-folded with VertexShader
+// (??_7VertexShader@GE@XG@@6B@); bodies mirror GE/VertexShader.cpp.
 PixelShader::~PixelShader() {
     if (m_impl) {
         ReleaseResource();

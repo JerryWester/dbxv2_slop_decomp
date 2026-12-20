@@ -14,6 +14,7 @@ public:
     NullProfileKey() : m_name(), m_type(0) {}
     virtual ~NullProfileKey();
     virtual void vf01() {}
+    // GUESS: return value for NullProfileKey::GetString not read from vtable body.
     virtual const char* GetString() const { return ""; }
     virtual __int64 GetInt() const { return 0; }
     virtual double GetFloat() const { return 0.0; }
