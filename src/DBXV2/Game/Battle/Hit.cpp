@@ -135,31 +135,6 @@ inline void ResetSensorSlot(HitSensorVolume* s) {
 
 }  // namespace
 
-// 0x140145600
-HitSensorVolume::HitSensorVolume() {
-    std::memset(&m_shape00, 0, sizeof(m_shape00));
-    m_callback80 = nullptr;
-    m_callbackUserData88 = nullptr;
-    m_mob78 = nullptr;
-    m_unk90 = 0;
-    m_hitId70 = -1;
-}
-
-// 0x140145800
-HitAttackVolume::HitAttackVolume() : m_callbackUserData88(nullptr) {
-    std::memset(this, 0, sizeof(*this));
-    m_priority70 = -1;
-    m_hitId74 = -1;
-    m_unkD0 = 0xffff;
-    m_layer78 = HIT_LAYER_NONE;
-    m_bcmEntryIndexA0 = -1;
-    m_skillSlotA4 = -1;
-    m_unkD8 = -1;
-    m_targetMobSlotDA = -1;
-    m_shotOwnerB8 = -1;
-    m_shotIndexBC = -1;
-}
-
 // 0x140145640
 Hit::Hit()
     : m_mode08(0),
@@ -550,8 +525,8 @@ void Hit::BuildShape(HitShape* out, const HitHavokShape* shape, const Eva::EmMat
     switch (shape->m_shapeKind12) {
     case 2: {
         out->m_type00 = 0;
-        _mm_storeu_ps(out->m_pos10, xform->r[3]);
-        out->m_size20[0] = shape->m_radius18;
+        _mm_storeu_ps(&out->m_pos10.x, xform->r[3]);
+        out->m_size20.x = shape->m_radius18;
         break;
     }
     case 3: {
@@ -575,10 +550,10 @@ void Hit::BuildShape(HitShape* out, const HitHavokShape* shape, const Eva::EmMat
             xform->r[3]);
 
         out->m_type00 = 1;
-        _mm_storeu_ps(out->m_pos10, pB);
-        out->m_size20[0] = shape->m_vertexA60[3];
-        _mm_storeu_ps(out->m_axisX30, _mm_sub_ps(pA, pB));
-        _mm_storeu_ps(out->m_axisY40, Eva::EmMathConst::vW.v);
+        _mm_storeu_ps(&out->m_pos10.x, pB);
+        out->m_size20.x = shape->m_vertexA60[3];
+        _mm_storeu_ps(&out->m_axisX30.x, _mm_sub_ps(pA, pB));
+        _mm_storeu_ps(&out->m_axisY40.x, Eva::EmMathConst::vW.v);
         break;
     }
     default:

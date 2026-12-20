@@ -1,5 +1,7 @@
 // XG::Game::Battle::MobAction (Core Combat Pillar #2: BAC timeline & type-flag dispatcher)
 #include "Game/Battle/MobAction.h"
+#include "Game/Battle/FpfMath.h"
+#include "Game/Battle/Hit.h"
 
 #include <cstring>
 #include <xmmintrin.h>
@@ -35,6 +37,17 @@ struct MobBodyAnimSeqHolder {
     std::uint32_t m_flagsA4;               // +0xa4 (bit 2 = animation finished/looping)
 };
 
+// Parameters of BAC Type 0x12 kind 2.
+struct PartPhysicsParam {
+    PartPhysicsParam() {}
+
+    int m_unk00;
+    float m_unk04;
+    float m_unk08;
+    float m_unk0c;
+    int m_flag10;
+};
+
 // Minimal vtable-slot view of MobBody (Mob + 0x4d8)
 struct MobBodyView {
     virtual void* slot_00() = 0;
@@ -59,6 +72,46 @@ struct MobBodyView {
         typedef void (*Fn)(MobBodyView*);
         void** vt = *reinterpret_cast<void***>(this);
         reinterpret_cast<Fn>(vt[0x170 / 8])(this);
+    }
+    int GetCharaCodeF0() {
+        typedef int (*Fn)(MobBodyView*);
+        void** vt = *reinterpret_cast<void***>(this);
+        return reinterpret_cast<Fn>(vt[0xf0 / 8])(this);
+    }
+    void SetPartPhysics180(const PartPhysicsParam* param, int partId) {
+        typedef void (*Fn)(MobBodyView*, const PartPhysicsParam*, int);
+        void** vt = *reinterpret_cast<void***>(this);
+        reinterpret_cast<Fn>(vt[0x180 / 8])(this, param, partId);
+    }
+    void RestorePartPhysics188(int partId) {
+        typedef void (*Fn)(MobBodyView*, int);
+        void** vt = *reinterpret_cast<void***>(this);
+        reinterpret_cast<Fn>(vt[0x188 / 8])(this, partId);
+    }
+    void PushPart190(const Eva::EmVector* force, float strength, int partId) {
+        typedef void (*Fn)(MobBodyView*, const Eva::EmVector*, float, int);
+        void** vt = *reinterpret_cast<void***>(this);
+        reinterpret_cast<Fn>(vt[0x190 / 8])(this, force, strength, partId);
+    }
+    void SuspendPartPhysics198(int partId, float frames) {
+        typedef void (*Fn)(MobBodyView*, int, float);
+        void** vt = *reinterpret_cast<void***>(this);
+        reinterpret_cast<Fn>(vt[0x198 / 8])(this, partId, frames);
+    }
+    void GetSlotPosition210(Eva::EmVector* out, int slot) {
+        typedef void (*Fn)(MobBodyView*, Eva::EmVector*, int);
+        void** vt = *reinterpret_cast<void***>(this);
+        reinterpret_cast<Fn>(vt[0x210 / 8])(this, out, slot);
+    }
+    void GetBoneMatrix240(Eva::EmMatrix* out, int bone) {
+        typedef void (*Fn)(MobBodyView*, Eva::EmMatrix*, int);
+        void** vt = *reinterpret_cast<void***>(this);
+        reinterpret_cast<Fn>(vt[0x240 / 8])(this, out, bone);
+    }
+    int UsesAltScale350(int bank) {
+        typedef int (*Fn)(MobBodyView*, int);
+        void** vt = *reinterpret_cast<void***>(this);
+        return reinterpret_cast<Fn>(vt[0x350 / 8])(this, bank);
     }
     void SetTimeScale(float scale) {
         typedef void (*Fn)(MobBodyView*, float);
@@ -141,9 +194,47 @@ struct MobSub6430 {
     std::uint64_t m_unkc0;
 };
 
+struct CharaParamView {
+    unsigned char m_pad00[0x160];
+    int m_costume160;
+};
+
+struct CharaScaleRecord {
+    int m_costume00;
+    float m_scale04;       // +0x04 base form
+    float m_scale08;       // +0x08 while a skill action runs
+    float m_altScale0c;    // +0x0c
+};
+
+struct MobCommandView {
+    unsigned char m_pad00[0xea8];
+    const void* m_bcmFileEa8;   // +0xea8
+    const void* m_bcmEntryEb0;  // +0xeb0
+};
+
+struct MobView;
+
+// Throw link between two mobs (Mob + 0xa10).
+struct MobThrowLink {
+    struct Bind {
+        int m_active00;
+        unsigned char m_pad04[0x2c];
+    };
+    unsigned char m_pad00[0x20];
+    MobView* m_partner20;        // +0x20
+    unsigned char m_pad28[0x28];
+    Bind m_binds50[2];           // +0x50
+    int m_nextActionB0;          // +0xb0
+    int m_unkB4;                 // +0xb4
+    std::uint32_t m_flagsB8;     // +0xb8
+    unsigned char m_padBC[0x44];
+};
+static_assert(sizeof(MobThrowLink) == 0x100, "MobThrowLink size");
+
 struct MobView {
     void** m_vtable;                         // +0x0000
-    unsigned char m_pad0008[0x3c];
+    unsigned char m_pad0008[0x38];
+    int m_kind40;                            // +0x0040
     int m_slotIndex44;                       // +0x0044
     unsigned char m_pad0048[0x0c];
     std::uint32_t m_flags54;                 // +0x0054
@@ -155,21 +246,28 @@ struct MobView {
     std::uint32_t m_flags74;                 // +0x0074
     unsigned char m_pad0078[0x38];
     std::uint8_t m_flagsB0;                  // +0x00b0
-    unsigned char m_pad00b1[0x1b7];
+    unsigned char m_pad00b1[0x0b];
+    int m_charaCodeBC;                       // +0x00bc
+    unsigned char m_pad00c0[0x1a8];
     struct SkillEntryPair {
         MobSkillSlotView* m_skill;
         void* m_unk08;
     };
     SkillEntryPair m_skills268[9];           // +0x0268
-    unsigned char m_pad02f8[0x1e0];
+    unsigned char m_pad02f8[0x1d8];
+    CharaParamView** m_param4d0;             // +0x04d0
     MobBodyView* m_body4d8;                  // +0x04d8
-    unsigned char m_pad04e0[0x08];
+    void* m_unk4e0;                          // +0x04e0
     void* m_command4e8;                      // +0x04e8 (XG::Game::Battle::Command*)
-    unsigned char m_pad04f0[0x500];
+    const BdmFile* m_cmnBdm4f0;              // +0x04f0
+    const BdmFile* m_charaBdm4f8;            // +0x04f8
+    const BdmFile* m_skillBdm500[9];         // +0x0500
+    unsigned char m_pad0548[0x4a8];
     MobChargeCtrlView* m_chargeA9f0;         // +0x09f0
     MobChargeCtrlView* m_chargeB9f8;         // +0x09f8
     void* m_auraCtrlA00;                     // +0x0a00
-    unsigned char m_pad0a08[0x108];
+    unsigned char m_pad0a08[0x08];
+    MobThrowLink m_throwLinkA10;             // +0x0a10
     unsigned char m_throwCtrlB10[0x10];      // +0x0b10
     unsigned char m_pad0b20[0x698];
     MobSub11B8* m_sub11b8;                   // +0x11b8
@@ -185,13 +283,17 @@ struct MobView {
     unsigned char m_pad1a80[0x10];
     Eva::EmVector m_vel1a90;                 // +0x1a90
     Eva::EmVector m_vel1aa0;                 // +0x1aa0
-    unsigned char m_pad1ab0[0x570];
+    unsigned char m_pad1ab0[0x370];
+    MobView* m_link1e20;                     // +0x1e20
+    unsigned char m_pad1e28[0x1f8];
     MobView* m_lockTarget2020;               // +0x2020
     unsigned char m_pad2028[0x10c];
     std::uint32_t m_targetMode2134;          // +0x2134
     unsigned char m_pad2138[0x42f8];
     MobSub6430 m_sub6430;                    // +0x6430
-    unsigned char m_pad64f8[0x190];
+    unsigned char m_pad64f8[0x17c];
+    std::uint16_t m_unk6674;                 // +0x6674
+    unsigned char m_pad6676[0x12];
     std::uint16_t m_skillType6688;           // +0x6688
     std::uint16_t m_skillId668a;             // +0x668a
 
@@ -204,6 +306,12 @@ struct MobView {
         reinterpret_cast<Fn>(m_vtable[0x270 / 8])(this, type, flags);
     }
 };
+
+static_assert(offsetof(MobView, m_body4d8) == 0x4d8, "MobView::m_body4d8");
+static_assert(offsetof(MobView, m_throwCtrlB10) == 0xb10, "MobView::m_throwCtrlB10");
+static_assert(offsetof(MobView, m_action11d0) == 0x11d0, "MobView::m_action11d0");
+static_assert(offsetof(MobView, m_lockTarget2020) == 0x2020, "MobView::m_lockTarget2020");
+static_assert(offsetof(MobView, m_skillType6688) == 0x6688, "MobView::m_skillType6688");
 
 struct AwokenSub4A80 {
     unsigned char m_pad00[0x34];
@@ -260,6 +368,7 @@ struct MobCbObjC8A70 {
 
 // External functions (resolved in DBXV2.exe)
 extern BattleManagerView* g_battleManager_1415681c0;
+extern void* g_charaDb_141568308;
 extern BattleCameraManagerView* g_battleCamMgr_14157f168;
 extern ShotManagerView* g_shotManager_14157f960;
 extern HudManagerView* g_hudManager_14157f0b8;
@@ -270,15 +379,9 @@ extern void** g_actionAuxBegin_141587a58;
 extern void** g_actionAuxEnd_141587a60;
 extern const BacEntry g_emptyBacEntry_140f6c648;
 
-extern int VectorsDiffer(const Eva::EmVector* a, const Eva::EmVector* b);  // 0x1400ee060
 
 // External helper declarations
 extern "C" {
-void* sub_1400704d0(void* tree);
-void sub_140073f90(void* tree);
-void sub_14007e060(void* tree, void* outIter, void* first, void* last);
-void sub_1400577f0(void* vec);
-void sub_1400638b0(void* vec, void* pos, const CancelRange* val);
 int sub_140092800(void* unk);
 int sub_140092950(void* unk);
 const BacEntry* sub_140195cb0(const BacFile* bac);
@@ -324,7 +427,22 @@ void* sub_140064940();
 void sub_1400653c0(void* evtBus, MobView* mob, int evtId, int arg3, int arg4);
 int sub_140120520(MobView* mob);
 void sub_1400d2470(MobView* mob, const BacType02Movement* mv, float dtSec);
+void sub_140096150(const MobView* mob, Eva::EmMatrix* out);  // world matrix of the mob
+Eva::EmMatrix* sub_1400a85b0(Eva::EmMatrix* out, float x, float y, float z);  // rotation from angles
+void* sub_14086a7d0(void* db);
+const CharaScaleRecord* sub_14085c850(void* table, int charaCode, int costume);
+int sub_1400c87a0(const MobView* mob);  // running skill slot or -1
+int sub_140195e60(const void* bcmFile, const void* bcmEntry);  // index of a BCM entry
+void sub_14010da60(MobThrowLink* link, int bind, std::uint16_t boneA, std::uint16_t boneB,
+                   const Eva::EmVector* offset, std::uint32_t flags);
+void sub_14010daf0(MobThrowLink* link, bool enable);
+void sub_140140210(void* obj, int arg);
+const BacType00Animation* sub_1400f4ea0(MobAction* self, int bank, int frame);
+void sub_14028b960(MobBodyAnimSeqHolder* seq, int enable, float start, float end);
+void sub_14028b9c0(MobBodyAnimSeqHolder* seq, int enable, float start, float end);
 }
+
+int sub_140290000(const char* code);  // character code to id
 
 // Inline helper for effective current frame (mirrors 0x1400f4b80)
 static __forceinline int GetEffectiveFrameInline(const MobAction* self) {
@@ -341,32 +459,24 @@ static __forceinline void PushCancelRange(CancelRangeVector* vec, int start, int
     CancelRange range;
     range.m_start = start;
     range.m_end = end;
-    if (vec->m_capacity != vec->m_end) {
-        *vec->m_end = range;
-        ++vec->m_end;
-    } else {
-        sub_1400638b0(vec, vec->m_end, &range);
-    }
+    vec->push_back(range);
 }
 
-// ============================================================================
-// CancelRangeVector / IntVector helpers
-// ============================================================================
-
-CancelRangeVector::CancelRangeVector()
-    : m_begin(nullptr), m_end(nullptr), m_capacity(nullptr) {}
-
-CancelRangeVector::~CancelRangeVector() {
-    if (m_begin != nullptr) {
-        XG::HeapFree(m_begin);
-        m_begin = nullptr;
-        m_end = nullptr;
-        m_capacity = nullptr;
-    }
+static __forceinline float FixedToFloat(int fixed) {
+    return static_cast<float>(fixed & 0xffff) * (1.0f / 65536.0f) + static_cast<float>(fixed >> 16);
 }
 
-IntVector::~IntVector() {
-    sub_1400577f0(this);
+static __forceinline float VecX(const Eva::EmVector& v) { return _mm_cvtss_f32(v.v); }
+static __forceinline float VecY(const Eva::EmVector& v) { return _mm_cvtss_f32(_mm_shuffle_ps(v.v, v.v, 0x55)); }
+static __forceinline float VecZ(const Eva::EmVector& v) { return _mm_cvtss_f32(_mm_shuffle_ps(v.v, v.v, 0xaa)); }
+
+static __forceinline Eva::EmVector TransformCoord(const Eva::EmVector& v, const Eva::EmMatrix& m) {
+    Eva::EmVector r;
+    r.v = _mm_add_ps(_mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_set1_ps(VecY(v)), m.r[1]),
+                                           _mm_mul_ps(_mm_set1_ps(VecX(v)), m.r[0])),
+                                _mm_mul_ps(_mm_set1_ps(VecZ(v)), m.r[2])),
+                     m.r[3]);
+    return r;
 }
 
 // ============================================================================
@@ -377,49 +487,15 @@ IntVector::~IntVector() {
 MobAction::MobAction()
     : m_mob10(nullptr)
     , m_hitManager18(nullptr)
-    , m_prevActionIdBC(0) {
-    m_hitboxHitCounts368.m_begin = nullptr;
-    m_hitboxHitCounts368.m_end = nullptr;
-    m_hitboxHitCounts368.m_capacity = nullptr;
-
-    m_hitboxIdMap388.m_head = nullptr;
-    m_hitboxIdMap388.m_size = 0;
-    m_hitboxIdMap388.m_head = static_cast<RbTreeNode*>(sub_1400704d0(&m_hitboxIdMap388));
-
-    m_sensorIdMap398.m_head = nullptr;
-    m_sensorIdMap398.m_size = 0;
-    m_sensorIdMap398.m_head = static_cast<RbTreeNode*>(sub_1400704d0(&m_sensorIdMap398));
-
-    m_unk3a8 = 0;
-    m_unk3b0 = nullptr;
-    m_unk3b8 = nullptr;
-
-    m_timeScaleMap3d0.m_head = nullptr;
-    m_timeScaleMap3d0.m_size = 0;
-    m_timeScaleMap3d0.m_head = static_cast<RbTreeNode*>(sub_1400704d0(&m_timeScaleMap3d0));
-
-    m_lockTargetMap3e0.m_head = nullptr;
-    m_lockTargetMap3e0.m_size = 0;
-    m_lockTargetMap3e0.m_head = static_cast<RbTreeNode*>(sub_1400704d0(&m_lockTargetMap3e0));
-
+    , m_prevActionIdBC(0)
+    , m_unk3a8(0)
+    , m_unk3b0(nullptr)
+    , m_unk3b8(nullptr) {
     InitBacSlotTable();
 }
 
 // 0x1400edbe0
-MobAction::~MobAction() {
-    void* tmpIter = nullptr;
-    sub_14007e060(&m_lockTargetMap3e0, &tmpIter, m_lockTargetMap3e0.m_head->m_left, m_lockTargetMap3e0.m_head);
-    XG::HeapFree(m_lockTargetMap3e0.m_head);
-
-    sub_14007e060(&m_timeScaleMap3d0, &tmpIter, m_timeScaleMap3d0.m_head->m_left, m_timeScaleMap3d0.m_head);
-    XG::HeapFree(m_timeScaleMap3d0.m_head);
-
-    sub_140073f90(&m_sensorIdMap398);
-    XG::HeapFree(m_sensorIdMap398.m_head);
-
-    sub_140073f90(&m_hitboxIdMap388);
-    XG::HeapFree(m_hitboxIdMap388.m_head);
-}
+MobAction::~MobAction() {}
 
 // 0x1400f5600
 void MobAction::InitBacSlotTable() {
@@ -462,7 +538,8 @@ void MobAction::InitBacSlotTable() {
 }
 
 // 0x1400ee4c0
-int MobAction::ComputeLocalAnimFrame(int fixedFrame) const {
+// noinline: vf25 calls it.
+__declspec(noinline) int MobAction::ComputeLocalAnimFrame(int fixedFrame) const {
     if (fixedFrame == -1) {
         return m_fallbackFrameF0;
     }
@@ -842,22 +919,13 @@ int MobAction::HasActiveAnimEntry() {
 }
 
 // 0x1400ef3b0
-int MobAction::HasLockTargetEntry(int hitboxIdx) const {
-    RbTreeNode* head = m_lockTargetMap3e0.m_head;
-    RbTreeNode* lower = head;
-    RbTreeNode* cur = head->m_parent;
-    while (!cur->m_isNil) {
-        if (cur->m_key < hitboxIdx) {
-            cur = cur->m_right;
-        } else {
-            lower = cur;
-            cur = cur->m_left;
-        }
+// noinline: vf05 calls it, while the other map lookups there are inlined.
+__declspec(noinline) int MobAction::HasLockTargetEntry(int hitboxIdx) const {
+    auto it = m_lockTargetMap3e0.find(hitboxIdx);
+    if (it == m_lockTargetMap3e0.end()) {
+        return 0;
     }
-    if (lower != head && hitboxIdx >= lower->m_key) {
-        return 1;
-    }
-    return 0;
+    return 1;
 }
 
 // 0x1400ef470
@@ -1054,7 +1122,7 @@ CancelRangeVector* MobAction::GetCancelWindowList(unsigned int flagBit) {
 int MobAction::GetCancelWindowCount(unsigned int flagBit) {
     MobView* mob = reinterpret_cast<MobView*>(m_mob10);
     CancelRangeVector* list = mob->m_action11d0.GetCancelWindowList(flagBit);
-    return static_cast<int>(list->m_end - list->m_begin);
+    return static_cast<int>(list->size());
 }
 
 // 0x1400f55d0
@@ -1073,8 +1141,8 @@ void* GetGlobalActionAux(int index) {
 int MobAction::IsInCancelWindow(unsigned int flagBit, int frame) {
     int i = 0;
     CancelRangeVector* list = GetCancelWindowList(flagBit);
-    const CancelRange* cur = list->m_begin;
-    int count = static_cast<int>(list->m_end - cur);
+    const CancelRange* cur = list->data();
+    int count = static_cast<int>(list->size());
     for (; i < count; ++i, ++cur) {
         int start = cur->m_start;
         int end = cur->m_end;
@@ -1202,8 +1270,8 @@ void MobAction::StartAction(int actionId) {
         }
     }
 
-    sub_140073f90(&m_timeScaleMap3d0);
-    sub_140073f90(&m_lockTargetMap3e0);
+    m_timeScaleMap3d0.clear();
+    m_lockTargetMap3e0.clear();
 
     // Find first main-layer BAC Type 0x00 animation entry
     const BacType00Animation* firstAnim = nullptr;
@@ -1421,20 +1489,20 @@ void MobAction::Reset() {
     m_savedDir170 = Eva::EmMathConst::vZero;
 
     for (int i = 0; i < 20; ++i) {
-        m_cancelWindows180[i].m_end = m_cancelWindows180[i].m_begin;
+        m_cancelWindows180[i].clear();
     }
 
     m_animExtraFlags360 = 0;
     m_activeSkillSlot364 = -1;
-    m_hitboxHitCounts368.m_end = m_hitboxHitCounts368.m_begin;
+    m_hitboxHitCounts368.clear();
     m_unk380 = -1.0f;
     m_unk3c0 = 0.0f;
     m_overrideBlendTime3c4 = 0.0f;
 
-    sub_140073f90(&m_hitboxIdMap388);
-    sub_140073f90(&m_sensorIdMap398);
-    sub_140073f90(&m_timeScaleMap3d0);
-    sub_140073f90(&m_lockTargetMap3e0);
+    m_hitboxIdMap388.clear();
+    m_sensorIdMap398.clear();
+    m_timeScaleMap3d0.clear();
+    m_lockTargetMap3e0.clear();
 }
 
 // ============================================================================
@@ -1717,26 +1785,26 @@ void MobAction::vf11() {
 
 // 0x1400f8130 (vtable slot [12]: BAC Type 0x07 BcmCallback / Cancel Flags)
 void MobAction::vf12() {
-    m_cancelWindows180[0].m_end = m_cancelWindows180[0].m_begin;
-    m_cancelWindows180[1].m_end = m_cancelWindows180[1].m_begin;
-    m_cancelWindows180[2].m_end = m_cancelWindows180[2].m_begin;
-    m_cancelWindows180[3].m_end = m_cancelWindows180[3].m_begin;
-    m_cancelWindows180[4].m_end = m_cancelWindows180[4].m_begin;
-    m_cancelWindows180[5].m_end = m_cancelWindows180[5].m_begin;
-    m_cancelWindows180[6].m_end = m_cancelWindows180[6].m_begin;
-    m_cancelWindows180[7].m_end = m_cancelWindows180[7].m_begin;
-    m_cancelWindows180[8].m_end = m_cancelWindows180[8].m_begin;
-    m_cancelWindows180[9].m_end = m_cancelWindows180[9].m_begin;
-    m_cancelWindows180[10].m_end = m_cancelWindows180[10].m_begin;
-    m_cancelWindows180[11].m_end = m_cancelWindows180[11].m_begin;
-    m_cancelWindows180[12].m_end = m_cancelWindows180[12].m_begin;
-    m_cancelWindows180[13].m_end = m_cancelWindows180[13].m_begin;
-    m_cancelWindows180[14].m_end = m_cancelWindows180[14].m_begin;
-    m_cancelWindows180[15].m_end = m_cancelWindows180[15].m_begin;
-    m_cancelWindows180[16].m_end = m_cancelWindows180[16].m_begin;
-    m_cancelWindows180[17].m_end = m_cancelWindows180[17].m_begin;
-    m_cancelWindows180[18].m_end = m_cancelWindows180[18].m_begin;
-    m_cancelWindows180[19].m_end = m_cancelWindows180[19].m_begin;
+    m_cancelWindows180[0].clear();
+    m_cancelWindows180[1].clear();
+    m_cancelWindows180[2].clear();
+    m_cancelWindows180[3].clear();
+    m_cancelWindows180[4].clear();
+    m_cancelWindows180[5].clear();
+    m_cancelWindows180[6].clear();
+    m_cancelWindows180[7].clear();
+    m_cancelWindows180[8].clear();
+    m_cancelWindows180[9].clear();
+    m_cancelWindows180[10].clear();
+    m_cancelWindows180[11].clear();
+    m_cancelWindows180[12].clear();
+    m_cancelWindows180[13].clear();
+    m_cancelWindows180[14].clear();
+    m_cancelWindows180[15].clear();
+    m_cancelWindows180[16].clear();
+    m_cancelWindows180[17].clear();
+    m_cancelWindows180[18].clear();
+    m_cancelWindows180[19].clear();
     const BacTypeList* tl = sub_1400bdfe0(m_curBacFileB0, m_curBacEntryC0, BAC_TYPE_BCM_CALLBACK);
     if (tl == nullptr) {
         return;
@@ -2170,6 +2238,568 @@ void MobAction::vf39() {
                 sub_1400d7130(reinterpret_cast<MobView*>(m_mob10), &v);
             }
             return;
+        }
+    }
+}
+
+// ============================================================================
+// Group D: Hitboxes, throws, physics and animation loops
+// ============================================================================
+
+// 0x1400f4df0
+// Every hitbox of an action keeps one hit id for as long as the action runs, so
+// the same swing cannot hit a target twice.
+int MobAction::GetOrAllocHitId(std::map<int, int>& ids, int key) {
+    auto it = ids.find(key);
+    if (it != ids.end()) {
+        return it->second;
+    }
+    int id = Hit::AllocHitId();
+    ids.insert(std::make_pair(key, id));
+    return id;
+}
+
+// 0x1400f5be0
+void MobAction::OnHitboxHit(void* self, const HitResultEntry* hit) {
+    if (hit != nullptr) {
+        int* hitCount = static_cast<int*>(hit->m_defenderUserPtr58);
+        if (hitCount != nullptr) {
+            *hitCount = 1;
+        }
+    }
+}
+
+// 0x1400f6510
+// Turns the numbers of a Type 0x01 item into a world-space sphere, capsule or box.
+void MobAction::BuildHitShape(const BacType01Hitbox* item, const Eva::EmMatrix* matrix, HitShape* out,
+                              int ignoreCostumeScale) {
+    float scale = 1.0f;
+    float lift = 0.0f;
+    MobView* mob = reinterpret_cast<MobView*>(m_mob10);
+    if (mob != nullptr && vf42() != nullptr &&
+        (reinterpret_cast<MobView*>(m_mob10)->m_kind40 == 0 || reinterpret_cast<MobView*>(m_mob10)->m_kind40 == 3)) {
+        MobBodyView* body = static_cast<MobBodyView*>(vf42());
+        void* table = sub_14086a7d0(g_charaDb_141568308);
+        CharaParamView** holder = reinterpret_cast<MobView*>(m_mob10)->m_param4d0;
+        CharaParamView* param = holder != nullptr ? *holder : nullptr;
+        int charaCode = body->GetCharaCodeF0();
+        int costume = param != nullptr ? (*reinterpret_cast<MobView*>(m_mob10)->m_param4d0)->m_costume160 : 0;
+        costume = costume >= 0 ? costume : 0;
+        float ratio = 1.0f;
+        if (ignoreCostumeScale == 0) {
+            const CharaScaleRecord* record = sub_14085c850(table, charaCode, costume);
+            if (record != nullptr) {
+                int skill = sub_1400c87a0(reinterpret_cast<MobView*>(m_mob10));
+                int alt = static_cast<MobBodyView*>(vf42())->UsesAltScale350(-1);
+                scale = record->m_scale04;
+                if (skill >= 0) {
+                    scale = record->m_scale08;
+                }
+                if (alt != 0) {
+                    scale = record->m_altScale0c;
+                    ratio = scale;
+                } else {
+                    ratio = record->m_altScale0c;
+                }
+            }
+        }
+        static const int s_tg4 = sub_140290000("TG4");
+        mob = reinterpret_cast<MobView*>(m_mob10);
+        if ((mob->m_flagsB0 & 1u) == 0 && mob->m_charaCodeBC != s_tg4 && item->m_boneIndex16 == 0) {
+            Eva::EmVector feet;
+            body->GetSlotPosition210(&feet, 0);
+            __m128 pos = _mm_loadu_ps(&reinterpret_cast<MobView*>(m_mob10)->m_pos1a70.x);
+            lift = (_mm_cvtss_f32(_mm_shuffle_ps(pos, pos, 0x55)) - feet.y) * ((1.0f - ratio) + 1.0f);
+        }
+    }
+
+    _mm_storeu_ps(&out->m_pos10.x, _mm_setr_ps(scale * item->m_params18[0], (lift + item->m_params18[1]) * scale,
+                                            scale * item->m_params18[2], 1.0f));
+    _mm_storeu_ps(&out->m_pos10.x,
+                  _mm_add_ps(_mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_set1_ps(out->m_pos10.y), matrix->r[1]),
+                                                   _mm_mul_ps(_mm_set1_ps(out->m_pos10.x), matrix->r[0])),
+                                        _mm_mul_ps(_mm_set1_ps(out->m_pos10.z), matrix->r[2])),
+                             matrix->r[3]));
+
+    switch (item->m_shapeFlags12 & 0xf) {
+    case 0:
+    case 3:
+        out->m_type00 = 0;
+        out->m_size20.x = scale * item->m_params18[3];
+        break;
+    case 1:
+    case 4: {
+        out->m_type00 = 1;
+        out->m_size20.x = scale * item->m_params18[3];
+        _mm_storeu_ps(&out->m_axisX30.x, _mm_setr_ps(scale * item->m_params18[4], scale * item->m_params18[5],
+                                                  scale * item->m_params18[6], 1.0f));
+        _mm_storeu_ps(&out->m_axisY40.x, _mm_setr_ps(scale * item->m_params18[7], scale * item->m_params18[8],
+                                                  scale * item->m_params18[9], 1.0f));
+        __m128 r0 = _mm_loadu_ps(matrix->m[0]);
+        __m128 r1 = _mm_loadu_ps(matrix->m[1]);
+        __m128 r2 = _mm_loadu_ps(matrix->m[2]);
+        __m128 r3 = _mm_loadu_ps(&Eva::EmMathConst::vW.x);
+        _mm_storeu_ps(&out->m_axisX30.x,
+                      _mm_add_ps(_mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_set1_ps(out->m_axisX30.y), r1),
+                                                       _mm_mul_ps(_mm_set1_ps(out->m_axisX30.x), r0)),
+                                            _mm_mul_ps(_mm_set1_ps(out->m_axisX30.z), r2)),
+                                 r3));
+        _mm_storeu_ps(&out->m_axisY40.x,
+                      _mm_add_ps(_mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_set1_ps(out->m_axisY40.y), r1),
+                                                       _mm_mul_ps(_mm_set1_ps(out->m_axisY40.x), r0)),
+                                            _mm_mul_ps(_mm_set1_ps(out->m_axisY40.z), r2)),
+                                 r3));
+        break;
+    }
+    case 2:
+    case 5: {
+        Eva::EmMatrix rotation;
+        sub_1400a85b0(&rotation, item->m_params18[6], item->m_params18[7], item->m_params18[8]);
+        if (m_mob10 != nullptr) {
+            Eva::EmMatrix world = Eva::EmMathConst::mIdentity;
+            sub_140096150(reinterpret_cast<MobView*>(m_mob10), &world);
+            PostMultiplyMatrix(&rotation, &world);
+        }
+        __m128 origin = _mm_loadu_ps(&Eva::EmMathConst::vW.x);
+        out->m_type00 = 2;
+        out->m_size20.x = scale * item->m_params18[3];
+        out->m_size20.y = scale * item->m_params18[4];
+        out->m_size20.z = scale * item->m_params18[5];
+        _mm_storeu_ps(&out->m_axisX30.x, rotation.r[0]);
+        _mm_storeu_ps(&out->m_axisY40.x, rotation.r[1]);
+        _mm_storeu_ps(&out->m_axisZ50.x, rotation.r[2]);
+        _mm_storeu_ps(&out->m_origin60.x, origin);
+        break;
+    }
+    }
+}
+
+__forceinline void MobAction::SetLockTargetSlot(int hitboxIdx, std::int16_t slot) {
+    if (m_lockTargetMap3e0.find(hitboxIdx) != m_lockTargetMap3e0.end()) {
+        m_lockTargetMap3e0.erase(hitboxIdx);
+    }
+    m_lockTargetMap3e0.insert(std::make_pair(hitboxIdx, slot));
+}
+
+__forceinline std::int16_t MobAction::GetLockTargetSlot(int hitboxIdx) {
+    auto it = m_lockTargetMap3e0.find(hitboxIdx);
+    if (it == m_lockTargetMap3e0.end()) {
+        return -1;
+    }
+    int key = hitboxIdx;
+    return m_lockTargetMap3e0[key];
+}
+
+static __forceinline void PostTranslate(Eva::EmMatrix& m, const Eva::EmVector& pos) {
+    float x = VecX(pos);
+    float y = VecY(pos);
+    float z = VecZ(pos);
+    for (int i = 0; i < 4; ++i) {
+        float w = m.m[i][3];
+        m.m[i][0] += w * x;
+        m.m[i][1] += w * y;
+        m.m[i][2] += w * z;
+    }
+}
+
+// 0x1400f7110 (vtable slot [5]: BAC Type 0x01 Hitbox)
+// Hands this frame's hitboxes to the Hit manager, which tests them against the
+// bodies of the other side.
+void MobAction::vf05() {
+    if (m_mob10 != nullptr) {
+        MobView* mob = reinterpret_cast<MobView*>(m_mob10);
+        if (mob->m_state15c0 >= 0x2b && mob->m_state15c0 <= 0x2d) {
+            return;
+        }
+        if (mob->m_flags54 & 0x100u) {
+            return;
+        }
+    }
+    const BacTypeList* tl = sub_1400bdfe0(m_curBacFileB0, m_curBacEntryC0, BAC_TYPE_HITBOX);
+    if (tl == nullptr) {
+        return;
+    }
+    if (m_hitboxHitCounts368.size() != static_cast<std::size_t>(tl->m_count02)) {
+        m_hitboxHitCounts368.resize(tl->m_count02);
+    }
+    MobBodyView* body = static_cast<MobBodyView*>(vf42());
+    if (body == nullptr) {
+        return;
+    }
+    const BacType01Hitbox* items = static_cast<const BacType01Hitbox*>(sub_140195cf0(tl, m_curBacFileB0));
+    int curFrame = GetEffectiveFrameInline(this);
+
+    for (int i = 0; i < tl->m_count02; ++i) {
+        const BacType01Hitbox* item = &items[i];
+        if ((reinterpret_cast<MobView*>(m_mob10)->m_flags5c & 0x2000u) && m_hitboxHitCounts368.at(i) != 0) {
+            continue;
+        }
+        if ((item->m_hitboxFlags0a & 0x2000u) && m_hitboxHitCounts368.at(i) != 0) {
+            continue;
+        }
+        int trig = CheckBacEntryCondition(m_prevFrameCC, curFrame, &item->m_hdr, m_endFrameF4);
+        if (trig == BAC_TRIGGER_INACTIVE || trig == BAC_TRIGGER_EXIT) {
+            continue;
+        }
+        MobView* owner = reinterpret_cast<MobView*>(m_mob10);
+        if ((item->m_hitboxFlags0a & 0x80u) && owner->m_targetMode2134 <= 1 && owner->m_lockTarget2020 != nullptr) {
+            owner = owner->m_lockTarget2020;
+            body = owner->m_body4d8;
+            if (body == nullptr) {
+                continue;
+            }
+        }
+        if ((item->m_hitboxFlags0a & 1u) && (reinterpret_cast<MobView*>(m_mob10)->m_flags54 & 0x400u) == 0) {
+            continue;
+        }
+        if (body == nullptr) {
+            continue;
+        }
+
+        Eva::EmMatrix matrix;
+        if (item->m_boneIndex16 == 0) {
+            Eva::EmVector feet;
+            Eva::EmVector base;
+            Eva::EmMatrix world;
+            body->GetSlotPosition210(&feet, 0);
+            body->GetSlotPosition210(&base, 4);
+            sub_140096150(owner, &world);
+            Eva::EmVector pos = TransformCoord(feet - base, world) + base;
+            sub_140096150(owner, &matrix);
+            PostTranslate(matrix, pos);
+        } else {
+            body->GetBoneMatrix240(&matrix, item->m_boneIndex16);
+        }
+
+        HitShape shape;
+        std::memset(&shape, 0, sizeof(shape));
+        std::uint8_t kind = item->m_shapeFlags12 & 0xf;
+        BuildHitShape(item, &matrix, &shape, kind >= 3 && kind <= 5);
+
+        if (item->m_hitboxFlags0a & 8u) {
+            HitSensorVolume sensor;
+            sensor.m_hitId70 = GetOrAllocHitId(m_sensorIdMap398, i);
+            sensor.m_shape00 = shape;
+            sensor.m_mob78 = m_mob10;
+            static_cast<Hit*>(m_hitManager18)->AddSensor(sensor);
+            continue;
+        }
+
+        HitAttackVolume attack;
+        attack.m_shape00 = shape;
+        attack.m_hitId74 = GetOrAllocHitId(m_hitboxIdMap388, i);
+        attack.m_targetMobSlotDA = -1;
+        if (item->m_hitboxFlags0a & 1u) {
+            MobView* mob = reinterpret_cast<MobView*>(m_mob10);
+            if (mob->m_link1e20 != nullptr) {
+                attack.m_layer78 = Hit::GetAttackLayer(reinterpret_cast<Mob*>(mob->m_link1e20));
+            } else {
+                attack.m_layer78 = Hit::GetAttackLayer(m_mob10) == HIT_LAYER_ATTACK_PLAYER ? HIT_LAYER_ATTACK_ENEMY
+                                                                                           : HIT_LAYER_ATTACK_PLAYER;
+            }
+        } else if (item->m_hitboxFlags0a & 0x100u) {
+            attack.m_layer78 = Hit::GetSpecialLayer2A_2B(m_mob10);
+        } else if (item->m_hitboxFlags0a & 0x10u) {
+            attack.m_layer78 = Hit::GetSpecialLayer2C_2D(m_mob10);
+        } else if (item->m_hitboxFlags0a & 0x20u) {
+            attack.m_layer78 = Hit::GetSpecialLayer2E_2F(m_mob10);
+        } else if (item->m_hitboxFlags0a & 0x800u) {
+            attack.m_layer78 = Hit::GetSpecialLayer30_31(m_mob10);
+        } else if (item->m_hitboxFlags0a & 0x1000u) {
+            attack.m_layer78 = Hit::GetSpecialLayer32_33(m_mob10);
+        } else if (item->m_hitboxFlags0a & 2u) {
+            attack.m_layer78 = Hit::GetDefendLayer(m_mob10);
+        } else if (item->m_shapeFlags12 & 0x10u) {
+            attack.m_layer78 = Hit::GetAttackLayer(m_mob10);
+            if (!HasLockTargetEntry(i)) {
+                std::int16_t slot = 0xe;
+                MobView* mob = reinterpret_cast<MobView*>(m_mob10);
+                if (mob->m_targetMode2134 <= 1 && mob->m_lockTarget2020 != nullptr) {
+                    slot = static_cast<std::int16_t>(mob->m_lockTarget2020->m_slotIndex44);
+                }
+                SetLockTargetSlot(i, slot);
+            }
+            attack.m_targetMobSlotDA = GetLockTargetSlot(i);
+        } else {
+            attack.m_layer78 = Hit::GetAttackLayer(m_mob10);
+        }
+
+        MobView* mob = reinterpret_cast<MobView*>(m_mob10);
+        attack.m_ownerMobSlot7c = mob->m_slotIndex44;
+        attack.m_onHitCallback80 = &MobAction::OnHitboxHit;
+        attack.m_callbackUserData88 = this;
+        attack.m_userPtr90 = &m_hitboxHitCounts368.at(i);
+        attack.m_bdmBank98 = item->m_bdmBank13;
+        attack.m_bdmEntryId9c = item->m_bdmEntryId08;
+
+        const BdmFile* bdm;
+        switch (attack.m_bdmBank98) {
+        case BDM_BANK_CMN:
+            bdm = mob->m_cmnBdm4f0;
+            break;
+        case BDM_BANK_CHARA:
+            bdm = mob->m_charaBdm4f8;
+            break;
+        case BDM_BANK_SKILL: {
+            int slot = GetActiveSkillSlot();
+            if (static_cast<unsigned int>(slot) > 8u) {
+                return;
+            }
+            bdm = reinterpret_cast<MobView*>(m_mob10)->m_skillBdm500[slot];
+            break;
+        }
+        default:
+            return;
+        }
+        if (bdm == nullptr) {
+            return;
+        }
+
+        const MobCommandView* command =
+            static_cast<const MobCommandView*>(reinterpret_cast<MobView*>(m_mob10)->m_command4e8);
+        if (command != nullptr && command->m_bcmFileEa8 != nullptr && command->m_bcmEntryEb0 != nullptr) {
+            attack.m_bcmEntryIndexA0 = sub_140195e60(command->m_bcmFileEa8, command->m_bcmEntryEb0);
+        }
+        int skillSlot = GetActiveSkillSlot();
+        attack.m_unkB2 = item->m_unk14;
+        attack.m_hitFlagsB4 = item->m_hitboxFlags0a;
+        attack.m_unkAC = item->m_damageMax12_0c;
+        attack.m_unkAE = item->m_unk0e;
+        attack.m_unkB0 = item->m_unk10;
+        attack.m_skillSlotA4 = skillSlot;
+        attack.m_unkCE = 0;
+        if (static_cast<unsigned int>(skillSlot) <= 5u) {
+            attack.m_unkCE = reinterpret_cast<MobView*>(m_mob10)->m_unk6674;
+        }
+        static_cast<Hit*>(m_hitManager18)->AddAttack(attack, 1);
+    }
+}
+
+// 0x1400fa170 (vtable slot [27]: BAC Type 0x11 ThrowHandler)
+void MobAction::vf27() {
+    const BacTypeList* tl = sub_1400bdfe0(m_curBacFileB0, m_curBacEntryC0, BAC_TYPE_THROW_HANDLER);
+    if (tl == nullptr) {
+        return;
+    }
+    const BacType11Throw* item = static_cast<const BacType11Throw*>(sub_140195cf0(tl, m_curBacFileB0));
+    int curFrame = GetEffectiveFrameInline(this);
+
+    for (int i = 0; i < tl->m_count02; ++i, ++item) {
+        switch (CheckBacEntryCondition(m_prevFrameCC, curFrame, &item->m_hdr, m_endFrameF4)) {
+        case BAC_TRIGGER_ENTER:
+        case BAC_TRIGGER_STAY: {
+            if (reinterpret_cast<MobView*>(m_mob10)->m_state15c0 == 0x33) {
+                Eva::EmVector offset(item->m_offsetX14, item->m_offsetY18, item->m_offsetZ1c, 1.0f);
+                if (item->m_flags08 & 1u) {
+                    sub_14010da60(&reinterpret_cast<MobView*>(m_mob10)->m_throwLinkA10, 0, item->m_bone0c,
+                                  item->m_bone0e, &offset, item->m_flags08);
+                } else {
+                    reinterpret_cast<MobView*>(m_mob10)->m_throwLinkA10.m_binds50[0].m_active00 = 0;
+                }
+                if (item->m_flags08 & 2u) {
+                    sub_14010da60(&reinterpret_cast<MobView*>(m_mob10)->m_throwLinkA10, 1, item->m_bone0c,
+                                  item->m_bone0e, &offset, item->m_flags08);
+                } else {
+                    reinterpret_cast<MobView*>(m_mob10)->m_throwLinkA10.m_binds50[1].m_active00 = 0;
+                }
+            }
+            std::uint32_t flags = item->m_flags08;
+            if (flags & 0x380u) {
+                int action = item->m_actionId10;
+                if (action >= 0) {
+                    action += GetCurrentBacBaseId();
+                }
+                MobThrowLink* link = &reinterpret_cast<MobView*>(m_mob10)->m_throwLinkA10;
+                int unk = item->m_unk12;
+                link->m_nextActionB0 = action;
+                link->m_unkB4 = unk;
+                link->m_flagsB8 = flags;
+            }
+            if (item->m_flags08 & 0x800u) {
+                if (reinterpret_cast<MobView*>(m_mob10)->m_unk4e0 != nullptr) {
+                    sub_140140210(reinterpret_cast<MobView*>(m_mob10)->m_unk4e0, 1);
+                }
+                MobThrowLink* link = &reinterpret_cast<MobView*>(m_mob10)->m_throwLinkA10;
+                if (link != nullptr && link->m_partner20 != nullptr && link->m_partner20->m_unk4e0 != nullptr) {
+                    sub_140140210(link->m_partner20->m_unk4e0, 1);
+                }
+            }
+            if (item->m_flags08 & 0x200000u) {
+                sub_14010daf0(&reinterpret_cast<MobView*>(m_mob10)->m_throwLinkA10, true);
+            } else {
+                sub_14010daf0(&reinterpret_cast<MobView*>(m_mob10)->m_throwLinkA10, false);
+            }
+            break;
+        }
+        case BAC_TRIGGER_EXIT:
+            if (item->m_flags08 & 1u) {
+                reinterpret_cast<MobView*>(m_mob10)->m_throwLinkA10.m_binds50[0].m_active00 = 0;
+            }
+            if (item->m_flags08 & 2u) {
+                reinterpret_cast<MobView*>(m_mob10)->m_throwLinkA10.m_binds50[1].m_active00 = 0;
+            }
+            sub_14010daf0(&reinterpret_cast<MobView*>(m_mob10)->m_throwLinkA10, false);
+            break;
+        }
+    }
+}
+
+static __forceinline Eva::EmVector RotateVector(const Eva::EmVector& v, const Eva::EmMatrix& m) {
+    Eva::EmVector r;
+    r.v = _mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_set1_ps(VecX(v)), m.r[0]), _mm_mul_ps(_mm_set1_ps(VecY(v)), m.r[1])),
+                     _mm_mul_ps(_mm_set1_ps(VecZ(v)), m.r[2]));
+    return r;
+}
+
+// 0x1400fbfd0 (vtable slot [28]: BAC Type 0x12 Physics)
+void MobAction::vf28() {
+    const BacTypeList* tl = sub_1400bdfe0(m_curBacFileB0, m_curBacEntryC0, BAC_TYPE_PHYSICS);
+    if (tl == nullptr) {
+        return;
+    }
+    MobBodyView* body = static_cast<MobBodyView*>(vf42());
+    const BacType12Physics* item = static_cast<const BacType12Physics*>(sub_140195cf0(tl, m_curBacFileB0));
+    int curFrame = GetEffectiveFrameInline(this);
+
+    for (int i = 0; i < tl->m_count02; ++i, ++item) {
+        int trig = CheckBacEntryCondition(m_prevFrameCC, curFrame, &item->m_hdr, m_endFrameF4);
+        if (trig == BAC_TRIGGER_INACTIVE) {
+            continue;
+        }
+        switch (item->m_kind08) {
+        case 0:
+            if (trig == BAC_TRIGGER_ENTER || trig == BAC_TRIGGER_ENTER_AND_EXIT) {
+                body->SuspendPartPhysics198(item->m_partId0a,
+                                            static_cast<std::uint16_t>(item->m_hdr.m_duration02));
+            }
+            break;
+        case 1:
+            if (trig == BAC_TRIGGER_ENTER || trig == BAC_TRIGGER_STAY || trig == BAC_TRIGGER_ENTER_AND_EXIT) {
+                __m128 local = _mm_setr_ps(item->m_forceX0c, item->m_forceY10, item->m_forceZ14, 1.0f);
+                Eva::EmVector force;
+                force.v = local;
+                Eva::EmMatrix world;
+                sub_140096150(reinterpret_cast<MobView*>(m_mob10), &world);
+                force = RotateVector(*reinterpret_cast<const Eva::EmVector*>(&local), world);
+                body->PushPart190(&force, item->m_strength18, item->m_partId0a);
+            }
+            break;
+        case 2:
+            if (trig == BAC_TRIGGER_ENTER || trig == BAC_TRIGGER_ENTER_AND_EXIT) {
+                if (item->m_flags09 & 2u) {
+                    body->RestorePartPhysics188(item->m_partId0a);
+                } else {
+                    PartPhysicsParam param;
+                    param.m_unk00 = item->m_params0c[0];
+                    param.m_unk04 = item->m_params0c[1];
+                    param.m_unk08 = item->m_params0c[2];
+                    param.m_unk0c = item->m_params0c[3];
+                    param.m_flag10 = item->m_flags09 & 1;
+                    body->SetPartPhysics180(&param, item->m_partId0a);
+                    if (item->m_flags09 & 4u) {
+                        MobView* mob = reinterpret_cast<MobView*>(m_mob10);
+                        mob->m_flags60 = mob->m_flags60 | 0x40u;
+                        continue;
+                    } else {
+                        MobView* mob = reinterpret_cast<MobView*>(m_mob10);
+                        mob->m_flags60 = mob->m_flags60 & ~0x40u;
+                        continue;
+                    }
+                }
+            }
+            break;
+        }
+    }
+}
+
+static __forceinline int ToAnimFrame(const BacType00Animation* anim, const BacType00Animation* first, int frame) {
+    if (anim != nullptr) {
+        frame -= anim->m_hdr.m_startTime00 << 16;
+        if (anim != first) {
+            frame += anim->m_frameStart10 << 16;
+        }
+    }
+    return frame;
+}
+
+// 0x1401003d0 (vtable slot [25]: BAC Type 0x0f funcType 0x3d)
+void MobAction::vf25() {
+    MobBodyAnimSeqHolder* seq = static_cast<MobBodyView*>(vf42())->GetAnimSeqHolder(-1);
+    if (seq == nullptr) {
+        return;
+    }
+    m_unk11c = 0;
+    m_unk120 = -1;
+    m_unk124 = -1;
+    sub_14028b960(seq, 0, -1.0f, -1.0f);
+    const BacTypeList* tl = sub_1400bdfe0(m_curBacFileB0, m_curBacEntryC0, BAC_TYPE_FUNCTION);
+    if (tl == nullptr) {
+        return;
+    }
+    const BacType0FFunction* item = static_cast<const BacType0FFunction*>(sub_140195cf0(tl, m_curBacFileB0));
+    for (int i = 0; i < tl->m_count02; ++i, ++item) {
+        if (item->m_funcType08 == 0x3d && item->m_hdr.m_duration02 != 0 && sub_14001fa10(&item->m_hdr) != 0) {
+            int start = item->m_hdr.m_startTime00 << 16;
+            const BacType00Animation* anim = m_curAnimD8;
+            if (sub_1400f4ea0(this, -1, start) == anim) {
+                std::int16_t duration = item->m_hdr.m_duration02;
+                std::int16_t last = item->m_hdr.m_startTime00;
+                m_unk11c = 1;
+                m_unk120 = start;
+                last += duration;
+                int end = last << 16;
+                m_unk124 = end;
+                end = ToAnimFrame(anim, m_firstAnimE0, end);
+                sub_14028b960(seq, 1, FixedToFloat(ComputeLocalAnimFrame(start)), FixedToFloat(end));
+                return;
+            }
+        }
+    }
+}
+
+// 0x1401005a0 (vtable slot [22]: BAC Type 0x0f funcType 0 and 0x22, animation loop)
+void MobAction::vf22() {
+    MobBodyAnimSeqHolder* seq = static_cast<MobBodyView*>(vf42())->GetAnimSeqHolder(-1);
+    if (seq == nullptr) {
+        return;
+    }
+    m_unk10c = 0;
+    m_unk110 = 0;
+    m_unk114 = -1;
+    m_unk118 = -1;
+    sub_14028b9c0(seq, 0, -1.0f, -1.0f);
+    const BacTypeList* tl = sub_1400bdfe0(m_curBacFileB0, m_curBacEntryC0, BAC_TYPE_FUNCTION);
+    if (tl == nullptr) {
+        return;
+    }
+    const BacType0FFunction* item = static_cast<const BacType0FFunction*>(sub_140195cf0(tl, m_curBacFileB0));
+    for (int i = 0; i < tl->m_count02; ++i, ++item) {
+        if ((item->m_funcType08 == 0 || item->m_funcType08 == 0x22) && item->m_hdr.m_duration02 != 0 &&
+            sub_14001fa10(&item->m_hdr) != 0) {
+            int start = item->m_hdr.m_startTime00 << 16;
+            const BacType00Animation* anim = m_curAnimD8;
+            if (sub_1400f4ea0(this, -1, start) == anim) {
+                std::int16_t duration = item->m_hdr.m_duration02;
+                std::int16_t last = item->m_hdr.m_startTime00;
+                m_unk10c = 1;
+                m_unk110 = item->m_funcType08 == 0x22;
+                m_unk114 = start;
+                last += duration;
+                int end = last << 16;
+                m_unk118 = end;
+                if (anim != nullptr) {
+                    end -= anim->m_hdr.m_startTime00 << 16;
+                    if (anim != m_firstAnimE0) {
+                        end += anim->m_frameStart10 << 16;
+                    }
+                    start -= anim->m_hdr.m_startTime00 << 16;
+                    if (anim != m_firstAnimE0) {
+                        start += anim->m_frameStart10 << 16;
+                    }
+                }
+                sub_14028b9c0(seq, 1, FixedToFloat(start), FixedToFloat(end));
+                return;
+            }
         }
     }
 }

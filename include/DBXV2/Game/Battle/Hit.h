@@ -154,18 +154,32 @@ enum BdmBank {
     BDM_BANK_SHOT  = 3   // Shot::Manager::GetShot(shotOwner, shotIdx)->+0x50->vf04()
 };
 
+// Four floats, aligned like Eva::EmVector but copied as integers.
+struct __declspec(align(16)) HitVec4 {
+    HitVec4() {}
+    HitVec4& operator=(const Eva::EmVector& v) {
+        return *this = reinterpret_cast<const HitVec4&>(v);
+    }
+    float x, y, z, w;
+};
+static_assert(sizeof(HitVec4) == 0x10, "HitVec4 size");
+
 // 0x70-byte geometric primitive shared by HitSensorVolume and HitAttackVolume.
 // m_type00: 0 = sphere (center + radius), 1 = capsule (endpoint A + radius +
 // axis B-A + vW), 2 = OBB (center + half-extents + 3x3 basis).
 struct HitShape {
+    HitShape() {}
+
     int m_type00;          // +0x00 (0 = sphere, 1 = capsule, 2 = box)
-    int m_pad04[3];        // +0x04
-    float m_pos10[4];      // +0x10 center (sphere/box) or endpoint A (capsule)
-    float m_size20[4];     // +0x20 radius (x) or half-extents (xyz)
-    float m_axisX30[4];    // +0x30 capsule segment (B-A) or OBB axis X
-    float m_axisY40[4];    // +0x40 EmMathConst::vW (capsule) or OBB axis Y
-    float m_axisZ50[4];    // +0x50 OBB axis Z
-    float m_pad60[4];      // +0x60
+    int m_pad04;           // +0x04
+    int m_pad08;           // +0x08
+    int m_pad0c;           // +0x0c
+    HitVec4 m_pos10;       // +0x10 center (sphere/box) or endpoint A (capsule)
+    HitVec4 m_size20;      // +0x20 radius (x) or half-extents (xyz)
+    HitVec4 m_axisX30;     // +0x30 capsule segment (B-A) or OBB axis X
+    HitVec4 m_axisY40;     // +0x40 EmMathConst::vW (capsule) or OBB axis Y
+    HitVec4 m_axisZ50;     // +0x50 OBB axis Z
+    HitVec4 m_origin60;    // +0x60 EmMathConst::vW (OBB)
 };
 static_assert(sizeof(HitShape) == 0x70, "HitShape size");
 
@@ -173,23 +187,44 @@ struct HitResultEntry;
 
 // 0xa0-byte hurtbox / sensor volume registered per frame (max 256 in Hit).
 struct HitSensorVolume {
-    HitSensorVolume();   // 0x140145600
+    HitSensorVolume() {  // 0x140145600
+        std::memset(&m_shape00, 0, sizeof(m_shape00));
+        m_callback80 = nullptr;
+        m_callbackUserData88 = nullptr;
+        m_mob78 = nullptr;
+        m_unk90 = 0;
+        m_hitId70 = -1;
+    }
     ~HitSensorVolume() {}
 
     HitShape m_shape00;             // +0x00..+0x6f
     int m_hitId70;                  // +0x70 (-1 when inactive)
     int m_pad74;                    // +0x74
     Mob* m_mob78;                   // +0x78 owning defender mob
-    void* m_callback80;             // +0x80
+    void (*m_callback80)(void*, const HitResultEntry*);  // +0x80
     void* m_callbackUserData88;     // +0x88
     int m_unk90;                    // +0x90
-    int m_pad94[3];                 // +0x94..+0x9f
+    int m_pad94;                    // +0x94
+    int m_pad98;                    // +0x98
+    int m_pad9c;                    // +0x9c
 };
 static_assert(sizeof(HitSensorVolume) == 0xa0, "HitSensorVolume size");
 
 // 0xe0-byte hitbox / attack volume registered per frame (max 256 in Hit).
 struct HitAttackVolume {
-    HitAttackVolume();   // 0x140145800
+    HitAttackVolume() : m_callbackUserData88(nullptr) {  // 0x140145800
+        std::memset(this, 0, sizeof(*this));
+        m_priority70 = -1;
+        m_hitId74 = -1;
+        m_unkD0 = 0xffff;
+        m_layer78 = HIT_LAYER_NONE;
+        m_bcmEntryIndexA0 = -1;
+        m_skillSlotA4 = -1;
+        m_unkD8 = -1;
+        m_targetMobSlotDA = -1;
+        m_shotOwnerB8 = -1;
+        m_shotIndexBC = -1;
+    }
     ~HitAttackVolume() {}
 
     HitShape m_shape00;             // +0x00..+0x6f
@@ -218,7 +253,9 @@ struct HitAttackVolume {
     uint16_t m_unkCC;               // +0xcc
     uint16_t m_unkCE;               // +0xce
     uint16_t m_unkD0;               // +0xd0 (0xffff in ctor)
-    uint16_t m_padD2[3];            // +0xd2..+0xd7
+    uint16_t m_padD2;               // +0xd2
+    uint16_t m_padD4;               // +0xd4
+    uint16_t m_padD6;               // +0xd6
     int16_t m_unkD8;                // +0xd8 (-1 default)
     int16_t m_targetMobSlotDA;      // +0xda (-1 = any target, 0xe = invalid/none, >=0 = restricted to slot)
     int m_isShotDC;                 // +0xdc (1 = projectile/shot origin check)

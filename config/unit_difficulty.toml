@@ -6022,14 +6022,16 @@ scope_functions = [
   "0x1400ef230", "0x1400ef2a0", "0x1400ef2c0", "0x1400ef3b0",
   "0x1400ef470", "0x1400ef7e0", "0x1400ef7f0", "0x1400ef800",
   "0x1400ef900", "0x1400f3da0", "0x1400f41c0", "0x1400f4ad0",
-  "0x1400f4c90", "0x1400f4db0", "0x1400f55d0", "0x1400f5600",
-  "0x1400f5730", "0x1400f59f0", "0x1400f5c00", "0x1400f64d0",
-  "0x1400f6b10", "0x1400f6c20", "0x1400f7b40", "0x1400f7c40",
-  "0x1400f8130", "0x1400f8820", "0x1400f8930", "0x1400f8a40",
-  "0x1400f9920", "0x1400f9d30", "0x1400f9ed0", "0x1400fa070",
+  "0x1400f4ba0", "0x1400f4c90", "0x1400f4db0", "0x1400f4de0",
+  "0x1400f4df0", "0x1400f55d0", "0x1400f5600", "0x1400f5730",
+  "0x1400f59f0", "0x1400f5a20", "0x1400f5be0", "0x1400f5c00",
+  "0x1400f64d0", "0x1400f6510", "0x1400f6b10", "0x1400f6c20",
+  "0x1400f7110", "0x1400f7b40", "0x1400f7c40", "0x1400f8130",
+  "0x1400f8820", "0x1400f8930", "0x1400f8a40", "0x1400f9920",
+  "0x1400f9d30", "0x1400f9ed0", "0x1400fa070", "0x1400fa170",
   "0x1400fa6d0", "0x1400faa30", "0x1400faad0", "0x1400fb990",
-  "0x1400fbb30", "0x1400fc290", "0x140100260", "0x1401007a0",
-  "0x140100880",
+  "0x1400fbb30", "0x1400fbfd0", "0x1400fc290", "0x140100260",
+  "0x1401003d0", "0x1401005a0", "0x1401007a0", "0x140100880",
 ]
 class_recovery = "partial"
 recovery_notes = "31/61 exact (4,781/16,913 bytes, 61/61 implemented, 0 flagged in reloc_targets.py; 56 verified + 28 manually audited unresolved relocations). Full 0x3f0-byte MobAction layout (alignof == 16 from EmVector at +0x160/+0x170; integrated cleanly into ShenronAction.h with zero regressions on ShenronAction 9/12), complete 43-slot vtable mapping (0x140f6d148), BAC binary header/entry/typelist structs, BacConditionFlag/BacTriggerState/BacCancelFlag bitmasks, and BAC Type 0x00..0x1f item layouts recovered in include/DBXV2/Game/Battle/MobAction.h. Exact matches include CheckBacEntryCondition (449B), vf18 (416B), vf19 (415B), vf31 (315B), GetCancelWindowList (276B), vf11 (265B), vf35 (265B), vf39 (259B), vf29 (251B), vf24 (242B), HasActiveAnimEntry (233B), vf23 (221B), GetActionGroupOffset (219B), vf00 (216B), IsCurrentAnimFinished (100B), IsInCancelWindow (96B). Remaining 30 implemented functions have near-exact control flow (vf12 1,762B @ 95.1%, ResolveEanBank @ 95.9%, ~MobAction @ 95.0%, vf02 @ 94.1%, vf10 @ 91.4%, vf26 @ 91.0%, AdvanceFrameVoid @ 90.3%) with minor register-coloring or inlining-order diffs."

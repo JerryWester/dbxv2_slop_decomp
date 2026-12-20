@@ -1,6 +1,8 @@
 #pragma once
 #include <cstddef>
 #include <cstdint>
+#include <map>
+#include <vector>
 #include "Eva/EmMath.h"
 #include "XG/Heap.h"
 
@@ -10,6 +12,8 @@ namespace Battle {
 
 class Mob;
 class MobAction;
+struct HitShape;
+struct HitResultEntry;
 
 // ============================================================================
 // BAC (Battle Action) binary format structures and flag semantics
@@ -297,6 +301,41 @@ struct BacType0FFunction {
 };
 static_assert(sizeof(BacType0FFunction) == 0x20, "BacType0FFunction size");
 
+// BAC Type 0x11: ThrowHandler (0x20 bytes)
+// Binds the thrown partner to a bone of the thrower and picks the follow-up action.
+struct BacType11Throw {
+    BacItemHeader m_hdr;            // +0x00..+0x07
+    std::uint32_t m_flags08;        // +0x08 (0x1/0x2 = bind slot 0/1, 0x380 = follow-up action, 0x800 = release, 0x200000)
+    std::uint16_t m_bone0c;         // +0x0c
+    std::uint16_t m_bone0e;         // +0x0e
+    std::int16_t m_actionId10;      // +0x10 (relative to the running BAC bank, negative = none)
+    std::int16_t m_unk12;           // +0x12
+    float m_offsetX14;              // +0x14
+    float m_offsetY18;              // +0x18
+    float m_offsetZ1c;              // +0x1c
+};
+static_assert(sizeof(BacType11Throw) == 0x20, "BacType11Throw size");
+
+// BAC Type 0x12: Physics (0x20 bytes)
+// Drives the simulated parts (hair, cloth) of the body.
+struct BacType12Physics {
+    BacItemHeader m_hdr;            // +0x00..+0x07
+    std::uint8_t m_kind08;          // +0x08 (0 = disable for the duration, 1 = push, 2 = set parameters)
+    std::uint8_t m_flags09;         // +0x09 (kind 2: 0x1 = passed on, 0x2 = restore, 0x4 = Mob+0x60 bit 0x40)
+    std::uint16_t m_partId0a;       // +0x0a
+    union {
+        struct {                    // kind 1
+            float m_forceX0c;       // +0x0c
+            float m_forceY10;       // +0x10
+            float m_forceZ14;       // +0x14
+            float m_strength18;     // +0x18
+        };
+        std::int16_t m_params0c[4]; // +0x0c (kind 2)
+    };
+    std::uint32_t m_unk1c;          // +0x1c
+};
+static_assert(sizeof(BacType12Physics) == 0x20, "BacType12Physics size");
+
 // BAC Type 0x13: AuraEffect (0x10 bytes)
 struct BacType13AuraEffect {
     BacItemHeader m_hdr;            // +0x00..+0x07
@@ -344,49 +383,12 @@ struct BacType1EMobParam {
 };
 static_assert(sizeof(BacType1EMobParam) == 0x30, "BacType1EMobParam size");
 
-// ============================================================================
-// MobAction container helpers (MSVC v141 ABI-compatible layout)
-// ============================================================================
-
+// One cancel window of the running action, in whole frames: [start, end).
 struct CancelRange {
     int m_start;
     int m_end;
 };
-static_assert(sizeof(CancelRange) == 0x08, "CancelRange size");
-
-struct CancelRangeVector {
-    CancelRangeVector();
-    ~CancelRangeVector();
-    CancelRange* m_begin;
-    CancelRange* m_end;
-    CancelRange* m_capacity;
-};
-static_assert(sizeof(CancelRangeVector) == 0x18, "CancelRangeVector size");
-
-struct IntVector {
-    ~IntVector();
-    int* m_begin;
-    int* m_end;
-    int* m_capacity;
-};
-static_assert(sizeof(IntVector) == 0x18, "IntVector size");
-
-struct RbTreeNode {
-    RbTreeNode* m_left;
-    RbTreeNode* m_parent;
-    RbTreeNode* m_right;
-    std::uint8_t m_color;
-    std::uint8_t m_isNil;
-    std::uint16_t m_pad1a;
-    int m_key;
-    int m_val;
-};
-
-struct RbTreeMap {
-    RbTreeNode* m_head;
-    std::size_t m_size;
-};
-static_assert(sizeof(RbTreeMap) == 0x10, "RbTreeMap size");
+typedef std::vector<CancelRange> CancelRangeVector;
 
 // ============================================================================
 // XG::Game::Battle::MobAction (vtable 0x140f6d148, 43 virtual slots, 0x3f0 B)
@@ -481,6 +483,14 @@ public:
     void SetUnk3A8(int val);                                        // 0x1400ef7f0
     void SaveMobPosAndDir();                                        // 0x1400f64d0
 
+    // Type 0x01 helpers
+    void BuildHitShape(const BacType01Hitbox* item, const Eva::EmMatrix* matrix, HitShape* out,
+                       int ignoreCostumeScale);                     // 0x1400f6510
+    static int GetOrAllocHitId(std::map<int, int>& ids, int key);   // 0x1400f4df0
+    static void OnHitboxHit(void* self, const HitResultEntry* hit); // 0x1400f5be0
+    __forceinline void SetLockTargetSlot(int hitboxIdx, std::int16_t slot);
+    __forceinline std::int16_t GetLockTargetSlot(int hitboxIdx);
+
     // BAC entry timing + condition-flag evaluator (called by vf04..vf40)
     int CheckBacEntryCondition(int prevFrame, int curFrame, const BacItemHeader* item, int endFrame);  // 0x1400ee660
 
@@ -538,11 +548,11 @@ public:
     CancelRangeVector m_cancelWindows180[20];              // +0x180..+0x35f (Type 0x07 cancel ranges)
     std::uint32_t m_animExtraFlags360;                     // +0x360
     int m_activeSkillSlot364;                              // +0x364 (0..8 or -1)
-    IntVector m_hitboxHitCounts368;                        // +0x368..+0x37f
+    std::vector<int> m_hitboxHitCounts368;                        // +0x368..+0x37f
     float m_unk380;                                        // +0x380
     std::uint32_t m_pad384;                                // +0x384
-    RbTreeMap m_hitboxIdMap388;                            // +0x388..+0x397
-    RbTreeMap m_sensorIdMap398;                            // +0x398..+0x3a7
+    std::map<int, int> m_hitboxIdMap388;                            // +0x388..+0x397
+    std::map<int, int> m_sensorIdMap398;                            // +0x398..+0x3a7
     int m_unk3a8;                                          // +0x3a8
     std::uint32_t m_pad3ac;                                // +0x3ac
     void* m_unk3b0;                                        // +0x3b0
@@ -551,8 +561,8 @@ public:
     float m_overrideBlendTime3c4;                          // +0x3c4
     float m_deltaTime3c8;                                  // +0x3c8
     std::uint32_t m_pad3cc;                                // +0x3cc
-    RbTreeMap m_timeScaleMap3d0;                           // +0x3d0..+0x3df
-    RbTreeMap m_lockTargetMap3e0;                          // +0x3e0..+0x3ef
+    std::map<int, int> m_timeScaleMap3d0;                           // +0x3d0..+0x3df
+    std::map<int, std::int16_t> m_lockTargetMap3e0;                          // +0x3e0..+0x3ef
 };
 
 static_assert(offsetof(MobAction, m_mob10) == 0x010, "MobAction::m_mob10");
