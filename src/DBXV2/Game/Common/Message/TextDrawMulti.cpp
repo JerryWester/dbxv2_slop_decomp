@@ -608,9 +608,7 @@ void TextDrawMulti::DrawDirectCallback(void* player, void* payload) {
     const Service7921b0Prefix::Interface* functions = service->interface;
     std::int32_t origin_y = framework->GetViewportY();
     origin_y += command->rect.value4;
-    std::int32_t origin_x = framework->GetViewportX();
-    origin_x += command->rect.value0;
-    functions->slot18(service, origin_x, origin_y);
+    functions->slot18(service, framework->GetViewportX() + command->rect.value0, origin_y);
     IggyPlayerDrawTilesStart(player);
     IggyPlayerDrawTile(player, command->rect.value0, command->rect.value4,
                        command->rect.value8, command->rect.valuec, 0);
