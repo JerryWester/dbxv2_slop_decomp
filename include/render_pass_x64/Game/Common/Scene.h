@@ -72,7 +72,7 @@ struct CharaSubBufferDrawParam {
     // Offset evidence: Scene::m_chara_sub_buffer_params[32] at +0x820..0x1a20 (0x90 stride),
     // ApplyCharaSubBufferDrawParam (0x180039bf0), IsCharaSubBufferDrawBack (0x18003be60),
     // IsCharaSubBufferDrawType (0x18003bf40).
-    int draw_type;            // 0x00
+    unsigned int draw_type;   // 0x00
     BackType back_type;       // 0x04
     unsigned char unk08[8];   // 0x08
     float unk10[4];           // 0x10 (PS const 0x62)
@@ -168,6 +168,7 @@ class RENDERPASS_API Scene : public Singleton<Scene> {
 public:
     enum SmallSceneType { };
     enum LargeSceneType { };
+    enum CharaSubBufferDrawType { };
     enum GlareTarget {
         GLARE_TARGET_NONE = 0,
         GLARE_TARGET_VFX = 1,
@@ -260,8 +261,14 @@ public:
     void ApplyCharaEdgeParam(Eva::EmDrawContext* context, unsigned int a, unsigned int b, unsigned int c);
     void ApplyCharaSubBufferDrawFigureDefaultParam(Eva::EmDrawContext* context);
     void ApplyCharaSubBufferDrawParam(unsigned int index, Eva::EmDrawContext* context);
+    void GetCharaSubBufferDraw(unsigned int index, CharaSubBufferDrawParam& param) const;
+    void SetCharaSubBufferDraw(unsigned int index, const CharaSubBufferDrawParam& param);
+    void GetCharaSubBufferDrawType(const CharaSubBufferDrawParam& param, CharaSubBufferDrawType& type) const;
+    void SetCharaSubBufferDrawType(CharaSubBufferDrawParam& param, CharaSubBufferDrawType type) const;
     int IsCharaSubBufferDrawBack(unsigned int index, CharaSubBufferDrawParam::BackType type) const;
+    int IsCharaSubBufferDrawBack(CharaSubBufferDrawParam::BackType type) const;
     int IsCharaSubBufferDrawType(unsigned int index, CharaSubBufferDrawParam::DrawType type) const;
+    int IsCharaSubBufferDrawType(CharaSubBufferDrawParam::DrawType type) const;
 
     void SetAmbOclColor(const Eva::EmVector& color);
     void GetBGLightRotDir(Eva::EmVector& dir) const;

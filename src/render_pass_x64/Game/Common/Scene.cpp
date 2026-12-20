@@ -487,26 +487,117 @@ void Scene::ApplyCharaSubBufferDrawFigureDefaultParam(Eva::EmDrawContext* contex
     applyCharaSubBufferDrawFigureParam(param, context);
 }
 
-namespace {
-inline void copyCharaSubBufferDraw(const Scene* self, unsigned int index, CharaSubBufferDrawParam& param) {
+inline void Scene::GetCharaSubBufferDraw(unsigned int index, CharaSubBufferDrawParam& param) const {
     if (index < 32) {
-        unsigned int assign = self->m_chara_sub_buffer_assignments[index];
-        if (assign < 32) param = self->m_chara_sub_buffer_params[assign];
+        unsigned int assign = m_chara_sub_buffer_assignments[index];
+        if (assign < 32) param = m_chara_sub_buffer_params[assign];
     }
 }
-}  // namespace
 
-int Scene::IsCharaSubBufferDrawBack(unsigned int index, CharaSubBufferDrawParam::BackType type) const {
+void Scene::SetCharaSubBufferDraw(unsigned int index, const CharaSubBufferDrawParam& param) {
+    if (index < 32) {
+        unsigned int assign = m_chara_sub_buffer_assignments[index];
+        if (assign < 32) m_chara_sub_buffer_params[assign] = param;
+    }
+}
+
+inline int Scene::IsCharaSubBufferDrawBack(unsigned int index, CharaSubBufferDrawParam::BackType type) const {
     CharaSubBufferDrawParam param;
-    copyCharaSubBufferDraw(this, index, param);
+    GetCharaSubBufferDraw(index, param);
     return param.back_type == type;
 }
 
-int Scene::IsCharaSubBufferDrawType(unsigned int index, CharaSubBufferDrawParam::DrawType type) const {
+int Scene::IsCharaSubBufferDrawBack(CharaSubBufferDrawParam::BackType type) const {
+    for (unsigned int i = 0; i < 32; ++i) {
+        if (IsCharaSubBufferDrawBack(i, type)) return 1;
+    }
+    return 0;
+}
+
+inline int Scene::IsCharaSubBufferDrawType(unsigned int index, CharaSubBufferDrawParam::DrawType type) const {
     CharaSubBufferDrawParam param;
-    copyCharaSubBufferDraw(this, index, param);
+    GetCharaSubBufferDraw(index, param);
     if (type == 0) return param.draw_type == 0;
     return param.draw_type & type;
+}
+
+int Scene::IsCharaSubBufferDrawType(CharaSubBufferDrawParam::DrawType type) const {
+    for (unsigned int i = 0; i < 32; ++i) {
+        if (IsCharaSubBufferDrawType(i, type)) return 1;
+    }
+    return 0;
+}
+
+int Scene::IsCharaSubBufferDraw() const {
+    for (unsigned int i = 0; i < 32; ++i) {
+        CharaSubBufferDrawParam param;
+        GetCharaSubBufferDraw(i, param);
+        if (param.draw_type != 0 || param.back_type != CharaSubBufferDrawParam::BACK_TYPE_NONE) return 1;
+    }
+    return 0;
+}
+
+void Scene::GetCharaSubBufferDrawType(const CharaSubBufferDrawParam& param, CharaSubBufferDrawType& type) const {
+    switch (param.draw_type) {
+    case 0:
+        if (param.back_type == 0) {
+            type = static_cast<CharaSubBufferDrawType>(0);
+        } else if (param.back_type == 2) {
+            type = static_cast<CharaSubBufferDrawType>(4);
+        }
+        break;
+    case 1:
+        type = static_cast<CharaSubBufferDrawType>(1);
+        break;
+    case 2:
+        type = static_cast<CharaSubBufferDrawType>(2);
+        break;
+    case 6:
+        type = static_cast<CharaSubBufferDrawType>(3);
+        break;
+    case 8:
+        type = static_cast<CharaSubBufferDrawType>(5);
+        break;
+    case 0x10:
+        type = static_cast<CharaSubBufferDrawType>(6);
+        break;
+    default:
+        type = static_cast<CharaSubBufferDrawType>(0);
+        break;
+    }
+}
+
+void Scene::SetCharaSubBufferDrawType(CharaSubBufferDrawParam& param, CharaSubBufferDrawType type) const {
+    switch (type) {
+    case 0:
+        param.draw_type = 0;
+        param.back_type = CharaSubBufferDrawParam::BACK_TYPE_NONE;
+        break;
+    case 1:
+        param.draw_type = 1;
+        param.back_type = static_cast<CharaSubBufferDrawParam::BackType>(1);
+        break;
+    case 2:
+        param.draw_type = 2;
+        param.back_type = CharaSubBufferDrawParam::BACK_TYPE_NONE;
+        break;
+    case 3:
+        param.draw_type = 6;
+        param.back_type = CharaSubBufferDrawParam::BACK_TYPE_NONE;
+        break;
+    case 4:
+        param.draw_type = 0;
+        param.back_type = static_cast<CharaSubBufferDrawParam::BackType>(2);
+        break;
+    case 5:
+        param.draw_type = 8;
+        param.back_type = CharaSubBufferDrawParam::BACK_TYPE_NONE;
+        break;
+    case 6:
+        param.draw_type = 0x10;
+        param.back_type = CharaSubBufferDrawParam::BACK_TYPE_NONE;
+        break;
+    }
 }
 
 void Scene::ApplyCharaSubBufferDrawParam(unsigned int index, Eva::EmDrawContext* context) {
