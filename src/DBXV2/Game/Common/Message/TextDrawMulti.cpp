@@ -82,9 +82,31 @@ TextParam::TextParam()
     : m_unknown08(0.0f), m_unknown0c(0.0f), m_width10(1280.0f), m_height14(720.0f),
       m_unknown18(0.0f), m_unknown1c(1.0f), m_unknown20(1.0f),
       m_unknown24(1.0f), m_unknown28(1), m_unknown2c(0), m_unknown30(0),
-      m_color34(0u), m_unknown38(1), m_unknown3c(0), m_changeMask40(0xff) {}
+      m_color34(0u), m_unknown38(1), m_unknown3c(0.0f), m_changeMask40(0xff) {}
 
 TextParam::~TextParam() {}
+
+TextParam& TextParam::CopyChangedFrom(const TextParam& other) {
+    SetFloat08(other.m_unknown08);
+    SetFloat0c(other.m_unknown0c);
+    SetWidth(other.m_width10);
+    SetHeight(other.m_height14);
+    SetFloat18(other.m_unknown18);
+    SetFloat1c(other.m_unknown1c);
+    SetFloat20(other.m_unknown20);
+    SetFloat24(other.m_unknown24);
+    SetWord28(other.m_unknown28);
+    SetWord2c(other.m_unknown2c);
+    SetWord30(other.m_unknown30);
+    SetPackedColor(other.m_color34.value);
+    SetWord38(other.m_unknown38);
+    float value = other.m_unknown3c;
+    if (m_unknown3c != value) {
+        m_changeMask40 |= 0x80;
+        m_unknown3c = value;
+    }
+    return *this;
+}
 
 void TextParam::SetWord28(unsigned int value) {
     if (m_unknown28 != value) {
@@ -264,6 +286,51 @@ void TextDraw::CallCce80(std::uintptr_t argument) {
     sub_1402cce80(&g_141582dc8->m_multi, m_kind, m_slot, argument);
 }
 
+void TextDraw::ConfigureSlot(unsigned int kind, unsigned int selector,
+                              const wchar_t* text, unsigned int requested,
+                              unsigned int cache_value, unsigned int fallback_value,
+                              unsigned int word74, unsigned int word90) {
+    // Live initialized shared Manager, kind < 6; its six pools have 192 entries.
+    ReleaseSlot();
+    m_kind = kind;
+    TextDrawManager* manager = g_141582dc8;
+    unsigned int selected = 0;
+    {
+        MonitorLock lock(manager->m_monitor);
+        // Exhausting the scan leaves the native default index zero.
+        for (unsigned int i = 0; i < 192; ++i) {
+            unsigned int& word = manager->m_slotUse[kind][i >> 5];
+            unsigned int mask = 1u << (i & 31);
+            if (!(word & mask)) {
+                word |= mask;
+                selected = i;
+                break;
+            }
+        }
+    }
+    m_slot = selected;
+    manager = g_141582dc8;
+    manager->m_multi.m_params[m_kind][m_slot].param.CopyChangedFrom(m_param);
+    manager->m_multi.ConfigureEntryCache(m_kind, m_slot, requested,
+                                          cache_value, fallback_value);
+    manager->m_multi.m_params[m_kind][m_slot].m_unknown74 = word74;
+    manager->m_multi.m_params[m_kind][m_slot].m_unknown78 = selector;
+    if (manager->m_multi.m_movie) {
+        manager->m_multi.m_params[m_kind][m_slot].m_unknown90 = word90;
+    }
+    g_141582dc8->m_multi.SetHtmlTextWithDefaultScale(m_kind, m_slot, text);
+}
+
+void TextDraw::ConfigureText(unsigned int kind, const wchar_t* text,
+                              unsigned int requested, unsigned int cache_value,
+                              unsigned int fallback_value) {
+    ConfigureSlot(kind, 0, text, requested, cache_value, fallback_value, 0, 0);
+    if (text) {
+        sub_1402cce80(&g_141582dc8->m_multi, m_kind, m_slot,
+                       reinterpret_cast<std::uintptr_t>(text));
+    }
+}
+
 int HasSharedTextDrawManager() {
     return g_141582dc8 != nullptr;
 }
@@ -333,6 +400,69 @@ void TextDrawMulti::CallMovieSlot32(unsigned int first, unsigned int second,
         m_monitor.Lock();
         m_movie->interface->set_slot32(m_movie, first, second, third, fourth);
         m_monitor.Unlock();
+    }
+}
+
+void TextDrawMulti::ConfigureEntryCache(unsigned int kind, unsigned int slot,
+                                        unsigned int requested,
+                                        unsigned int cache_value,
+                                        unsigned int fallback_value) {
+    if (m_movie) {
+        // Initialize succeeded; kind < 6 and slot < m_count. The initialized
+        // cache bitmap owns ceil(capacity/8) bytes whenever capacity is nonzero.
+        Entry* entry = &m_params[kind][slot];
+        if (requested && !fallback_value) {
+            int index = entry->m_index64;
+            if (index < 0) {
+                {
+                    MonitorLock lock(TextDrawCache::m_monitor);
+                    index = -1;
+                    unsigned int capacity = m_unknown1c;
+                    if (m_unknown20 < capacity) {
+                        unsigned char* bits = static_cast<unsigned char*>(m_buffer);
+                        for (unsigned int i = 0; i < capacity; ++i) {
+                            unsigned int value = bits[i >> 3];
+                            if (!(value & (1u << (i & 7)))) {
+                                bits[i >> 3] = static_cast<unsigned char>(
+                                    value | (1u << (i & 7)));
+                                index = static_cast<int>(i);
+                                ++m_unknown20;
+                                break;
+                            }
+                        }
+                    }
+                }
+                entry->m_index64 = index;
+            }
+            if (index >= 0) {
+                entry->m_unknown68 = cache_value;
+                entry->m_unknown6c = 0;
+            } else {
+                entry->m_unknown68 = 0;
+                entry->m_unknown6c = fallback_value;
+            }
+        } else {
+            int index = entry->m_index64;
+            if (index >= 0) {
+                {
+                    MonitorLock lock(TextDrawCache::m_monitor);
+                    if (static_cast<unsigned int>(index) < m_unknown1c) {
+                        unsigned int bit = static_cast<unsigned int>(index) & 7;
+                        unsigned char* byte = static_cast<unsigned char*>(m_buffer)
+                                              + (static_cast<unsigned int>(index) >> 3);
+                        unsigned int value = *byte;
+                        if (value & (1u << bit)) {
+                            *byte = static_cast<unsigned char>(value & ~(1u << bit));
+                            --m_unknown20;
+                        }
+                    }
+                }
+                entry->m_index64 = -1;
+            }
+            entry->m_unknown68 = 0;
+            entry->m_unknown6c = fallback_value;
+        }
+        entry->m_unknown70 = 0;
     }
 }
 

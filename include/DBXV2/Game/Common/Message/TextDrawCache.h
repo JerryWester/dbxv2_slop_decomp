@@ -15,6 +15,8 @@ class TextDrawCache {
     friend class TextDrawManager;
     // Handle release accesses the cache bitmap/count under this Monitor.
     friend class TextDraw;
+    // Derived setup accesses this bitmap/count; original visibility is unknown.
+    friend class TextDrawMulti;
 public:
     TextDrawCache();
     virtual ~TextDrawCache();
@@ -30,9 +32,9 @@ private:
     unsigned int m_unknown10;
     unsigned int m_unknown14;
     unsigned int m_unknown18;
-    unsigned int m_unknown1c;
-    unsigned int m_unknown20;
-    void* m_buffer;             // 0x28, freed through XG::HeapFree.
+    unsigned int m_unknown1c;   // bitmap capacity
+    unsigned int m_unknown20;   // occupied bitmap slots
+    void* m_buffer;             // 0x28, ceil(capacity/8) bytes, XG::HeapFree.
     Monitor m_monitor;          // 0x30, destroyed after the engine lock is released.
     GE::Sampler* m_resource;    // 0x58, CreateSampler output, released under the engine lock.
 };

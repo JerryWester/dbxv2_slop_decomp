@@ -14231,7 +14231,7 @@
 0x1402ca5a0 0x97 ??1TextDrawCache@Message@Common@Game@XG@@UEAA@XZ kind=func  # medium
 0x1402ca640 0x3d ??1TextDrawMulti@Message@Common@Game@XG@@UEAA@XZ kind=func  # #1327: owned scope; behaviour-derived method names where original exports are absent
 0x1402ca690 0xb ??1Entry@TextDrawMulti@Message@Common@Game@XG@@QEAA@XZ kind=leaf  # #1327: owned scope; behaviour-derived method names where original exports are absent
-0x1402ca6a0 0x106 sub_1402ca6a0 kind=leaf
+0x1402ca6a0 0x106 ?CopyChangedFrom@TextParam@Message@Common@Game@XG@@QEAAAEAV12345@AEBV12345@@Z kind=leaf  # behavior-derived allocation/cache/parameter contract; #1357
 0x1402ca7b0 0x70 ??_GCTextDrawResource@Message@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1402ca820 0x51 ??_GTextDraw@Message@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1402ca880 0x3c ??_GTextDrawCache@Message@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
@@ -14239,12 +14239,12 @@
 0x1402ca960 0x5d ??_GTextDrawMulti@Message@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1402ca9c0 0x31 ??_GTextDrawResource@Message@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1402caa00 0x31 ??_GTextParam@Message@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1402caa40 0x1c5 sub_1402caa40 kind=func
+0x1402caa40 0x1c5 ?ConfigureSlot@TextDraw@Message@Common@Game@XG@@QEAAXIIPEB_WIIIII@Z kind=func  # behavior-derived allocation/cache/parameter contract; #1357
 0x1402cac10 0x45 sub_1402cac10 kind=func
 0x1402cac60 0x3ca ?Initialize@TextDrawMulti@Message@Common@Game@XG@@QEAAXI@Z kind=func  # #1327: owned scope; behaviour-derived method names where original exports are absent
 0x1402cb030 0x20d ?ReloadSharedTextDrawManager@Message@Common@Game@XG@@YAXXZ kind=func  # #1338: behavior-derived name from owned closed body; original owner/prototype unexported
 0x1402cb240 0xb8 ?ReloadSharedTextDrawResource@Message@Common@Game@XG@@YAXXZ kind=func  # #1327: owned scope; behaviour-derived method names where original exports are absent
-0x1402cb300 0x6a sub_1402cb300 kind=func
+0x1402cb300 0x6a ?ConfigureText@TextDraw@Message@Common@Game@XG@@QEAAXIPEB_WIII@Z kind=func  # behavior-derived allocation/cache/parameter contract; #1357
 0x1402cb370 0x134 ?ReleaseSlot@TextDraw@Message@Common@Game@XG@@QEAAXXZ kind=func  # #1348: behavior/offset-derived name; original unexported declaration unknown
 0x1402cb4b0 0x10e ?Reset@TextDrawMulti@Message@Common@Game@XG@@QEAAXXZ kind=func  # #1327: owned scope; behaviour-derived method names where original exports are absent
 0x1402cb600 0x2a ?DestroySharedTextDrawManager@Message@Common@Game@XG@@YAXXZ kind=func  # #1338: behavior-derived name from owned closed body; original owner/prototype unexported
@@ -14295,7 +14295,7 @@
 0x1402cca80 0x32 ?CallMovieSlot32@TextDrawMulti@Message@Common@Game@XG@@QEAAXIIII@Z kind=func  # #1357:135B including chained ccab2/ccaf1; opaque own-movie slot32 with four scalar arguments
 0x1402ccab2 0x3f frag_1402ccab2 kind=frag
 0x1402ccaf1 0x16 frag_1402ccaf1 kind=frag
-0x1402ccb10 0x157 sub_1402ccb10 kind=func
+0x1402ccb10 0x157 ?ConfigureEntryCache@TextDrawMulti@Message@Common@Game@XG@@QEAAXIIIII@Z kind=func  # behavior-derived allocation/cache/parameter contract; #1357
 0x1402ccc70 0xe2 sub_1402ccc70 kind=func
 0x1402ccd60 0x3c ?ResetBuffer@TextDrawCache@Message@Common@Game@XG@@QEAAXXZ kind=func  # inferred name of existing member
 0x1402ccda0 0x10 ?SetFloat24@TextParam@Message@Common@Game@XG@@QEAAXM@Z kind=leaf  # #1357: inferred behavior/offset name; original declaration unknown
@@ -51352,7 +51352,7 @@
 0x140ab5c70 0x1d sub_140ab5c70 kind=func
 0x140ab5c90 0x5b sub_140ab5c90 kind=func
 0x140ab5d00 0x21 __security_check_cookie kind=func  # #1319/C363 established compiler /GS identity; no CRT body analyzed
-0x140ab5d24 0x7f sub_140ab5d24 kind=func
+0x140ab5d24 0x7f __GSHandlerCheck_EH kind=func  # C464 coordinator identified GS check plus CxxFrameHandler3 calls; provider body not followed here
 0x140ab5da4 0x2b ??_Gtype_info@@UEAAPEAXI@Z kind=func  # medium
 0x140ab5dd0 0x39 sub_140ab5dd0 kind=func
 0x140ab5e0c 0x49 sub_140ab5e0c kind=func
@@ -68999,7 +68999,7 @@
 0x140eb0dd8 0x6 _purecall kind=leaf  # #1004 thunk/IAT identity, C373; no new body read
 0x140eb0dde 0x6 sub_140eb0dde kind=leaf
 0x140eb0de4 0x6 sub_140eb0de4 kind=leaf
-0x140eb0dea 0x6 sub_140eb0dea kind=leaf
+0x140eb0dea 0x6 __CxxFrameHandler3 kind=leaf  # C464 identified CxxFrameHandler3 import jump thunk; provider not followed
 0x140eb0df0 0x6 sub_140eb0df0 kind=leaf
 0x140eb0df6 0x6 sub_140eb0df6 kind=leaf
 0x140eb0dfc 0x6 sub_140eb0dfc kind=leaf
