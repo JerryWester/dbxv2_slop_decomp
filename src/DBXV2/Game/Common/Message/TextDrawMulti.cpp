@@ -11,6 +11,9 @@
 #include <cstring>
 #include <cmath>
 #include <cwchar>
+#include "Afx/IFramework.h"
+#include "Eva/EmCanvas.h"
+#include "Game/Common/GameRenderPass.h"
 #ifdef interface
 #undef interface
 #endif
@@ -76,6 +79,34 @@ void TextDrawCache::ResetBuffer() {
     if (m_buffer) {
         HeapFree(m_buffer);
         m_buffer = nullptr;
+    }
+}
+
+void TextDrawCache::ConfigureBuffer(unsigned int width, unsigned int height,
+                                      unsigned int cell_width,
+                                      unsigned int cell_height) {
+    m_unknown08 = 0;
+    m_unknown0c = 0;
+    m_unknown10 = 0;
+    m_unknown14 = 0;
+    m_unknown18 = 0;
+    m_unknown1c = 0;
+    m_unknown20 = 0;
+    if (m_buffer) {
+        HeapFree(m_buffer);
+        m_buffer = nullptr;
+    }
+    if (width && height && cell_width && cell_width <= width &&
+        cell_height && cell_height <= height) {
+        m_unknown10 = cell_width;
+        m_unknown14 = cell_height;
+        m_unknown08 = width;
+        m_unknown0c = height;
+        m_unknown18 = (width / cell_width) * (height / cell_height);
+        m_unknown1c = 6 * m_unknown18;
+        std::size_t bytes = static_cast<std::size_t>(m_unknown1c + 7u) >> 3;
+        m_buffer = HeapAlloc(nullptr, -1, nullptr, bytes, 16);
+        std::memset(m_buffer, 0, bytes);
     }
 }
 
@@ -387,7 +418,7 @@ TextDrawMulti::TextDrawMulti() : m_monitor(0) {
 
 TextDrawMulti::~TextDrawMulti() { Reset(); }
 
-TextDrawMulti::Entry::Entry() : m_unknown54() {}
+TextDrawMulti::Entry::Entry() : m_rect54() {}
 
 TextDrawMulti::Entry::~Entry() {}
 
@@ -489,6 +520,64 @@ void TextDrawMulti::ConfigureEntryCache(unsigned int kind, unsigned int slot,
         }
         entry->m_unknown70 = 0;
     }
+}
+
+void TextDrawMulti::GetViewportRect(unsigned int kind, unsigned int slot,
+                                     TextRect& output) {
+    // Initialize succeeded; kind < 6 and slot < m_count. Output owns 16 bytes.
+    Entry* entry = GetEntry(kind, slot);
+    Afx::IFramework* framework = Afx::IFramework::GetInstance();
+    output.value0 = framework->GetViewportWidth() * entry->m_rect54.value0 / 1280;
+    output.value8 = framework->GetViewportWidth() * entry->m_rect54.value8 / 1280;
+    output.value4 = framework->GetViewportHeight() * entry->m_rect54.value4 / 720;
+    output.valuec = framework->GetViewportHeight() * entry->m_rect54.valuec / 720;
+}
+
+void TextDrawMulti::GetCachePosition(unsigned int kind, unsigned int slot,
+                                      float& x, float& y) {
+    if (m_movie) {
+        // Initialized arrays and nonzero cache cell dimensions/cells per page;
+        // kind < 6, slot < m_count. Each output refers to a distinct float.
+        Entry* entry = &m_params[kind][slot];
+        if (entry->m_index64 >= 0) {
+            unsigned int cell = static_cast<unsigned int>(entry->m_index64) % m_unknown18;
+            unsigned int rows = m_unknown0c / m_unknown14;
+            float left = static_cast<float>((cell / rows) * m_unknown10 + 8u);
+            float top = static_cast<float>((cell % rows) * m_unknown14 + 8u);
+            float width = static_cast<float>(m_unknown10 - 16u);
+            float height = static_cast<float>(m_unknown14 - 16u);
+            float aligned_x = 0.0f;
+            switch (entry->param.m_unknown28) {
+            case 0: aligned_x = left; break;
+            case 1: aligned_x = (width - entry->param.m_width10) * 0.5f + left; break;
+            case 2: aligned_x = width - entry->param.m_width10 + left; break;
+            }
+            x = aligned_x;
+            float aligned_y = 0.0f;
+            switch (entry->param.m_unknown2c) {
+            case 0: aligned_y = top; break;
+            case 1: aligned_y = (height - entry->param.m_height14) * 0.5f + top; break;
+            case 2: aligned_y = height - entry->param.m_height14 + top; break;
+            }
+            y = aligned_y;
+            x -= entry->param.m_unknown08;
+            y -= entry->param.m_unknown0c;
+            return;
+        }
+    }
+    x = 0.0f;
+    y = 0.0f;
+}
+
+Eva::EmCanvas* GetTextCanvas(unsigned int page) {
+    // Native precondition: page < 7. These are observed enum values.
+    CanvasId canvases[7] = {
+        static_cast<CanvasId>(7), static_cast<CanvasId>(8), static_cast<CanvasId>(9),
+        static_cast<CanvasId>(10), static_cast<CanvasId>(11), static_cast<CanvasId>(12),
+        static_cast<CanvasId>(13)
+    };
+    unsigned int handle = GameRenderPass::GetInstancePtr()->GetTextureHandle(canvases[page]);
+    return Eva::EmCanvasPortfolio::GetInstance()->GetCanvas(handle);
 }
 
 void TextDrawMulti::InvalidateEntries() {

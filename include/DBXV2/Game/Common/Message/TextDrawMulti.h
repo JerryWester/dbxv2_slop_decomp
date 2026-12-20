@@ -5,7 +5,19 @@
 #include "Game/Common/Message/TextParam.h"
 #include <cstdint>
 
+namespace XG { namespace Eva { class EmCanvas; }}
+
 namespace XG { namespace Game { namespace Common { namespace Message {
+
+// Four signed rectangle words used by viewport scaling. The original
+// corner/extent convention is unknown, so names retain byte offsets.
+struct TextRect {
+    std::int32_t value0;
+    std::int32_t value4;
+    std::int32_t value8;
+    std::int32_t valuec;
+};
+static_assert(sizeof(TextRect) == 0x10, "four signed rectangle words");
 
 // TextDrawCache is the RTTI-confirmed base. Reviewed Multi state ends at 0x108.
 // Known slot-bitmap accesses use the Manager receiver, so that block is modeled
@@ -27,6 +39,8 @@ public:
                               unsigned int requested, unsigned int cache_value,
                               unsigned int fallback_value);
     void RefreshEntry(unsigned int kind, unsigned int slot);
+    void GetViewportRect(unsigned int kind, unsigned int slot, TextRect& output);
+    void GetCachePosition(unsigned int kind, unsigned int slot, float& x, float& y);
     void SetHtmlText(unsigned int kind, unsigned int slot, const wchar_t* text);
     void SetHtmlTextWithDefaultScale(unsigned int kind, unsigned int slot,
                                      const wchar_t* text);
@@ -45,7 +59,7 @@ private:
         float m_scale48;
         float m_unknown4c;
         float m_unknown50;
-        Vector4 m_unknown54;
+        TextRect m_rect54;
         int m_index64;
         unsigned int m_unknown68;
         unsigned int m_unknown6c;
@@ -59,7 +73,7 @@ private:
     };
     static_assert(sizeof(Entry) == 0x98, "allocation cookie/iterator element stride");
     static_assert(offsetof(Entry, param) == 0, "parameter prefix");
-    static_assert(offsetof(Entry, m_unknown54) == 0x54, "zeroed entry block");
+    static_assert(offsetof(Entry, m_rect54) == 0x54, "zeroed entry block");
     static_assert(offsetof(Entry, m_index64) == 0x64, "pool index offset");
 
     // Initialize succeeded; kind < 6 and slot < m_count (native preconditions).
@@ -78,5 +92,8 @@ private:
     std::uintptr_t m_setVisibleIndex;
     std::uintptr_t m_setFontType;       // +0x100
 };
+
+// Behavior-derived free-function contract; original owner/name are unknown.
+Eva::EmCanvas* GetTextCanvas(unsigned int page);
 
 }}}}  // namespace XG::Game::Common::Message

@@ -14269,7 +14269,7 @@
 0x1402cc185 0x10 frag_1402cc185 kind=frag
 0x1402cc1a0 0x1b ?UpdateSettings@TextDrawManager@Message@Common@Game@XG@@QEAAXII@Z kind=leaf  # #1338: behavior-derived name from owned closed body; original owner/prototype unexported
 0x1402cc1c0 0x6 XG::NaviPath::vf04 kind=leaf  # guess
-0x1402cc1d0 0xcf sub_1402cc1d0 kind=func
+0x1402cc1d0 0xcf ?GetViewportRect@TextDrawMulti@Message@Common@Game@XG@@QEAAXIIAEAUTextRect@2345@@Z kind=func  # #1357 behavior-derived contract; original owner/name unexported
 0x1402cc2a0 0x21 ?GetEntryFloat50@TextDraw@Message@Common@Game@XG@@QEBAMXZ kind=leaf  # #1348: behavior/offset-derived name; original unexported declaration unknown
 0x1402cc2d0 0x8 ?GetSharedTextDrawManager@Message@Common@Game@XG@@YAPEAVTextDrawManager@1234@XZ kind=leaf  # #1338: behavior-derived name from owned closed body; original owner/prototype unexported
 0x1402cc2e0 0x94 ?GetSharedTextDrawResource@Message@Common@Game@XG@@YAPEAVCTextDrawResource@1234@XZ kind=func  # #1321 C378: neutral shared factory; original owner/name unknown, receiver unused
@@ -14301,7 +14301,7 @@
 0x1402ccab2 0x3f frag_1402ccab2 kind=frag
 0x1402ccaf1 0x16 frag_1402ccaf1 kind=frag
 0x1402ccb10 0x157 ?ConfigureEntryCache@TextDrawMulti@Message@Common@Game@XG@@QEAAXIIIII@Z kind=func  # behavior-derived allocation/cache/parameter contract; #1357
-0x1402ccc70 0xe2 sub_1402ccc70 kind=func
+0x1402ccc70 0xe2 ?ConfigureBuffer@TextDrawCache@Message@Common@Game@XG@@QEAAXIIII@Z kind=func  # #1357/C474 base-prefix contract; original owner could also be Multi
 0x1402ccd60 0x3c ?ResetBuffer@TextDrawCache@Message@Common@Game@XG@@QEAAXXZ kind=func  # inferred name of existing member
 0x1402ccda0 0x10 ?SetFloat24@TextParam@Message@Common@Game@XG@@QEAAXM@Z kind=leaf  # #1357: inferred behavior/offset name; original declaration unknown
 0x1402ccdb0 0x10 ?SetFloat08@TextParam@Message@Common@Game@XG@@QEAAXM@Z kind=leaf  # #1357: inferred behavior/offset name; original declaration unknown
@@ -14318,7 +14318,7 @@
 0x1402cdfdb 0x3f3 frag_1402cdfdb kind=frag
 0x1402ce3ce 0x77 frag_1402ce3ce kind=frag
 0x1402ce445 0x28 frag_1402ce445 kind=frag
-0x1402ce470 0x77 sub_1402ce470 kind=func
+0x1402ce470 0x77 ?GetTextCanvas@Message@Common@Game@XG@@YAPEAVEmCanvas@Eva@4@I@Z kind=func  # #1357 behavior-derived contract; original owner/name unexported
 0x1402ce4f0 0x1f ?RefreshParameters@TextDraw@Message@Common@Game@XG@@QEAAXXZ kind=func  # behavior-derived; #1357
 0x1402ce50f 0xea frag_1402ce50f kind=frag
 0x1402ce5f9 0x6 frag_1402ce5f9 kind=frag
@@ -14326,7 +14326,7 @@
 0x1402ce628 0x3b frag_1402ce628 kind=frag
 0x1402ce663 0x10 frag_1402ce663 kind=frag
 0x1402ce680 0x406 sub_1402ce680 kind=func
-0x1402cea90 0x47 sub_1402cea90 kind=func
+0x1402cea90 0x47 ?GetCachePosition@TextDrawMulti@Message@Common@Game@XG@@QEAAXIIAEAM0@Z kind=func  # #1357 behavior-derived contract; original owner/name unexported
 0x1402cead7 0x5f frag_1402cead7 kind=frag
 0x1402ceb36 0xa8 frag_1402ceb36 kind=frag
 0x1402cebe0 0x18e ?SetHtmlText@TextDrawMulti@Message@Common@Game@XG@@QEAAXIIPEB_W@Z kind=func  # behavior-derived; claim #1357
