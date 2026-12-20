@@ -14314,7 +14314,7 @@
 0x1402cce60 0x1d ?CallCce80@TextDraw@Message@Common@Game@XG@@QEAAX_K@Z kind=leaf  # address-named TextDraw forwarder,opaque64-bit argument only; #1357
 0x1402cce80 0xdfa ?sub_1402cce80@Message@Common@Game@XG@@YAXPEAVTextDrawMulti@1234@II_K@Z kind=func  # neutral observed call ABI only; body/original prototype unreviewed
 0x1402cdc80 0x310 ?DrawTextCanvasRect@Message@Common@Game@XG@@YAXPEAVEmDrawContext@Eva@4@IMMMM@Z kind=func  # #1357 behavior-derived client contract; original owner/name unknown
-0x1402cdf90 0x4b sub_1402cdf90 kind=func
+0x1402cdf90 0x4b ?DrawTextCanvasDecal@Message@Common@Game@XG@@YAXPEAVEmDrawContext@Eva@4@IMMMMMMMMMPEAVSampler@GE@4@@Z kind=func  # #1392 behavior-derived client; chained extent1245B proved, original owner/name unknown
 0x1402cdfdb 0x3f3 frag_1402cdfdb kind=frag
 0x1402ce3ce 0x77 frag_1402ce3ce kind=frag
 0x1402ce445 0x28 frag_1402ce445 kind=frag

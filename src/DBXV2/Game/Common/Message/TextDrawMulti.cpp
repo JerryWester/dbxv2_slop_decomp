@@ -677,6 +677,60 @@ void DrawTextCanvasRect(Eva::EmDrawContext* context, unsigned int page,
     context->GetGeDeviceContext()->ResetRenderTarget();
 }
 
+// Behavior-derived name; the original owner and unexported name are unknown.
+void DrawTextCanvasDecal(Eva::EmDrawContext* context, unsigned int page,
+                        float source_x, float source_y, float source_width, float source_height,
+                        float x, float y, float width, float height, float alpha,
+                        GE::Sampler* sampler) {
+    if (!(alpha > 0.0f)) return;
+    // The selected/page0 canvases exist and both canvas and viewport dimensions
+    // are nonzero. The optional sampler is borrowed from the owning Cache.
+    GE::DeviceWin32Dx11* device = context->GetGeDevice();
+    device->ResetSurface(0);
+    Afx::ScreenInfo screen = *Afx::IFramework::GetInstance()->DoGetScreenInfo(0);
+    device->SetViewport(screen.viewport_x, screen.viewport_y,
+                        screen.viewport_width, screen.viewport_height, 0.0f, 1.0f);
+    device->SetRawTexture(0, GetTextCanvas(page)->GetTextureBuffer());
+    if (sampler) device->SetSampler(static_cast<GE::ShaderStage>(4), 0, sampler);
+    GE::Blend blend = {alpha >= 1.0f ? 0x06220622u : 0x06250625u};
+    device->SetBlendState(0, blend);
+
+    unsigned int canvas_width;
+    unsigned int canvas_height;
+    GetTextCanvas(0)->GetPixelSizeRT(canvas_width, canvas_height);
+    Afx::IFramework* framework = Afx::IFramework::GetInstance();
+    float viewport_x_scale = static_cast<float>(framework->GetViewportWidth()) * (1.0f / 1280.0f);
+    float viewport_y_scale = static_cast<float>(framework->GetViewportHeight()) * (1.0f / 720.0f);
+    float canvas_x_scale = static_cast<float>(canvas_width) * (1.0f / 1280.0f);
+    float canvas_y_scale = static_cast<float>(canvas_height) * (1.0f / 720.0f);
+    source_x *= viewport_x_scale;
+    source_y *= viewport_y_scale;
+    x *= viewport_x_scale;
+    y *= viewport_y_scale;
+
+    Eva::EmMatrix transform;
+    RenderPass::SetOrthoOffCenterLH(transform, 0.0f, static_cast<float>(screen.viewport_width),
+                                  static_cast<float>(screen.viewport_height), 0.0f, 0.0f, 1.0f);
+    _MM_TRANSPOSE4_PS(transform.r[0], transform.r[1], transform.r[2], transform.r[3]);
+    device->SetVertexShaderConstantFloat(0, &transform.m[0][0], 4);
+
+    float inv_width = 1.0f / static_cast<float>(canvas_width);
+    float inv_height = 1.0f / static_cast<float>(canvas_height);
+    Vector4 rect = {x, y, x + canvas_x_scale * width, y + canvas_y_scale * height};
+    Vector4 uv = {source_x * inv_width, source_y * inv_height,
+                 (source_x + canvas_x_scale * source_width) * inv_width,
+                 (source_y + canvas_y_scale * source_height) * inv_height};
+    if (alpha >= 1.0f) {
+        GE::ShaderUtil::SetShader(*device, 1);
+        GE::DrawUtil::DrawDecalRect2D(*device, rect, uv, 0.0f);
+    } else {
+        GE::ShaderUtil::SetShader(*device, 2);
+        int alpha_byte = static_cast<int>(alpha * 255.0f);
+        Color color = {0x00ffffffu | (static_cast<unsigned int>(alpha_byte) << 24)};
+        GE::DrawUtil::DrawDecalRect2D(*device, rect, uv, color, 0.0f);
+    }
+}
+
 void TextDrawMulti::InvalidateEntries() {
     if (m_movie) {
         // Initialize must have succeeded when count is nonzero.
