@@ -15,7 +15,8 @@ TextDrawMulti::TextDrawMulti() : m_monitor(0) {
     static_assert(offsetof(TextDrawMulti, m_movie) == 0x98, "movie offset");
     static_assert(offsetof(TextDrawMulti, m_monitor) == 0xa0, "monitor offset");
     static_assert(offsetof(TextDrawMulti, m_setFontType) == 0x100, "last handle");
-    static_assert(sizeof(TextDrawMulti) == 0x1f8, "StaffRoll caller storage");
+    static_assert(offsetof(TextDrawMulti, m_opaque108) == 0x108, "reviewed prefix end");
+    static_assert(sizeof(TextDrawMulti) <= 0x198, "Manager member upper bound");
     m_count = 0;
     m_params[0] = nullptr;
     m_params[1] = nullptr;
