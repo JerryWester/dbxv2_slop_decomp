@@ -16,7 +16,10 @@ public:
           m_fileIndex(Battle::AppendCharacterFile(&m_files, path, 0, 0x80)),
           m_requested(0) {}
 
-    virtual ~CTextDrawResource();
+    virtual ~CTextDrawResource() {
+        Battle::ReleaseCharacterFiles(&m_files);
+        m_requested = 0;
+    }
     virtual void Request() override;
     virtual int IsLoading() override;
     virtual int IsReady() override;

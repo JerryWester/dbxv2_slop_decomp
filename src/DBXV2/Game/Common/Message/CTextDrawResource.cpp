@@ -6,11 +6,6 @@ namespace Game {
 namespace Common {
 namespace Message {
 
-inline CTextDrawResource::~CTextDrawResource() {
-    Battle::ReleaseCharacterFiles(&m_files);
-    m_requested = 0;
-}
-
 CTextDrawResource* GetSharedTextDrawResource() {
     if (!g_141582dc0)
         g_141582dc0 = XG_NEW CTextDrawResource("data/system/iggy/systext.iggy");
