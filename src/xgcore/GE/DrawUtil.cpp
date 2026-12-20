@@ -18,6 +18,7 @@ const unsigned int DrawUtil::SEGMENT = 32;
 
 // Row-major matrix the sphere uses (sub_1800ed2b0; not inlined in the original).
 struct __declspec(align(16)) Matrix44 {
+    Matrix44() {}
     __declspec(noinline) Matrix44 operator*(const Matrix44& b) const;
 
     float _11, _12, _13, _14;
@@ -953,13 +954,13 @@ void DrawUtil::DrawMeshSphere(DeviceWin32Dx11& device, const Vector4&, float rad
     int n = slices;
     VertexPN* buffer = static_cast<VertexPN*>(allocBuffer(device, n * n * sizeof(VertexPN)));
     VertexPN* v = buffer;
-    const Vector4 up = {0.0f, 1.0f, 0.0f, 1.0f};
+    Vec4 up(0.0f, 1.0f, 0.0f, 1.0f);
     for (int i = 0; i < n; i++) {
         float yaw = i * (360.0f / n);
         for (int j = 0; j < n; j++) {
             Matrix44 m;
             MakeSphereRotation(yaw, j * (180.0f / (n - 1)), &m);
-            __declspec(align(16)) Vector4 t;
+            Vec4 t;
             t.x = m._11 * up.x + m._12 * up.y + m._13 * up.z + m._14 * up.w;
             t.y = m._21 * up.x + m._22 * up.y + m._23 * up.z + m._24 * up.w;
             t.z = m._31 * up.x + m._32 * up.y + m._33 * up.z + m._34 * up.w;
@@ -971,24 +972,26 @@ void DrawUtil::DrawMeshSphere(DeviceWin32Dx11& device, const Vector4&, float rad
     }
     unsigned short* index = static_cast<unsigned short*>(allocBuffer(device, n * n * 2 * sizeof(unsigned short)));
     int half = n / 2;
-    int k = 0;
-    unsigned short row = 0;
+    unsigned int k = 0;
+    int row = 0;
     for (; row < half; row++) {
         for (int j = 0; j < n; j++) {
-            index[k] = static_cast<unsigned short>(j + row * static_cast<unsigned short>(n));
-            index[k + 1] = static_cast<unsigned short>(j + (row + 1) * static_cast<unsigned short>(n));
+            index[k] = static_cast<unsigned short>(j + static_cast<unsigned short>(row) * static_cast<unsigned short>(n));
+            index[k + 1] = static_cast<unsigned short>(j + static_cast<unsigned short>(row + 1) * static_cast<unsigned short>(n));
             k += 2;
         }
         if (row + 1 >= half) break;
         for (int j = n - 1; j >= 0; j--) {
-            index[k] = static_cast<unsigned short>(j + row * static_cast<unsigned short>(n) + n * n / 2);
-            index[k + 1] = static_cast<unsigned short>(j + (row + 1) * static_cast<unsigned short>(n) + n * n / 2);
+            index[k] = static_cast<unsigned short>(j + static_cast<unsigned short>(row) * static_cast<unsigned short>(n)) +
+                       static_cast<unsigned short>(n * n / 2);
+            index[k + 1] = static_cast<unsigned short>(j + static_cast<unsigned short>(row + 1) * static_cast<unsigned short>(n)) +
+                           static_cast<unsigned short>(n * n / 2);
             k += 2;
         }
     }
     for (int j = n - 1; j >= 0; j--) {
         index[k] = static_cast<unsigned short>(j);
-        index[k + 1] = static_cast<unsigned short>(n * n / 2 + row * static_cast<unsigned short>(n) + j);
+        index[k + 1] = static_cast<unsigned short>(n * n / 2 + static_cast<unsigned short>(row) * static_cast<unsigned short>(n) + j);
         k += 2;
     }
     drawIndexedDirect(device, PRIM_TRIANGLE_STRIP, (n + 1) * (n * 2 - 2), index, buffer, n * n, sizeof(VertexPN));
