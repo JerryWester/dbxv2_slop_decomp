@@ -79,8 +79,8 @@ public:
         m_scene_aabb_max = max;
     }
     void setForce_sceneMin_Y(int enable, float y) {
-        m_scene_min_y = y;
         m_force_scene_min_y = enable;
+        m_scene_min_y = y;
     }
     void setAABBFloorHeight(float height) { m_aabb_floor_height = height; }
     void setAABBCeilingHeight(float height) { m_aabb_ceiling_height = height; }
