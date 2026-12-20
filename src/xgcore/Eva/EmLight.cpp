@@ -44,68 +44,134 @@ int EmLight::IsEnable(unsigned int mask) const {
 
 namespace {
 
-float luminance(const EmColor& color) {
+inline float emAbs(float v) {
+    union {
+        float f;
+        unsigned int u;
+    } bits;
+    bits.f = v;
+    bits.u &= 0x7fffffff;
+    return bits.f;
+}
+
+inline float luminance(const EmColor& color) {
     return ((color.r * 0.299f + color.g * 0.587f) + color.b * 0.114f) * color.a;
 }
 
-float distanceAttenuation(const EmLight& light, unsigned int mode, float distance) {
+static __forceinline float maxColorLuminance(const EmLight& light) {
+    const float diffuse = luminance(light.m_diffuse);
+    const float specular = luminance(light.m_specular);
+    return _mm_cvtss_f32(_mm_max_ss(_mm_set_ss(specular), _mm_set_ss(diffuse)));
+}
+
+static __forceinline int calcDistanceAttenuation(const EmLight& light, float distance, float radius, float& attenuation) {
+    const unsigned int mode = light.m_flag & 7;
+    if (mode == 0) {
+        attenuation = 1.0f;
+        return 1;
+    }
+    distance -= radius;
     if (mode == 4) {
         distance = _mm_cvtss_f32(_mm_max_ss(_mm_set_ss(distance), _mm_setzero_ps()));
-        const float quadratic = (distance * distance) * light.m_attenuation_end;
-        return 1.0f / (quadratic + (distance * light.m_attenuation_start + light.m_attenuation_c));
+        attenuation = 1.0f / ((distance * distance) * light.m_attenuation_end +
+                              (distance * light.m_attenuation_start + light.m_attenuation_c));
+    } else {
+        if (distance <= light.m_attenuation_start) {
+            attenuation = 1.0f;
+            return 1;
+        }
+        if (distance >= light.m_attenuation_end) {
+            attenuation = 0.0f;
+            return 0;
+        }
+        const float width = light.m_attenuation_end - light.m_attenuation_start;
+        const float offset = distance - light.m_attenuation_start;
+        float ratio;
+        if (emAbs(width) > FLT_EPSILON) {
+            ratio = offset / width;
+        } else {
+            ratio = offset < FLT_EPSILON ? 1.0f : 0.0f;
+        }
+        if (mode & 2) ratio *= ratio;
+        attenuation = 1.0f - ratio;
     }
-    if (!(distance > light.m_attenuation_start))
-        return 1.0f;
-    if (distance >= light.m_attenuation_end)
-        return 0.0f;
-
-    const float width = light.m_attenuation_end - light.m_attenuation_start;
-    const float offset = distance - light.m_attenuation_start;
-    float ratio = fabsf(width) > FLT_EPSILON ? offset / width : (offset < FLT_EPSILON ? 1.0f : 0.0f);
-    if (mode & 2)
-        ratio *= ratio;
-    return 1.0f - ratio;
+    if (attenuation <= 0.0f) return 0;
+    return 1;
 }
 
 }  // namespace
 
 int EmLight::CalcLuminance(const EmLightTarget& target, float& intensity, float& attenuation) const {
-    if (m_type == 0) {
+    switch (m_type) {
+    case 0:
         intensity = luminance(m_diffuse);
         attenuation = 1.0f;
-        return 1;
-    }
-    if (m_type < 1 || m_type > 3)
-        return 0;
+        break;
 
-    const unsigned int mode = m_flag & 7;
-    float cone = 1.0f;
-    float falloff = 1.0f;
-    if (m_type == 2 || mode) {
+    case 1:
+    case 3: {
+        const unsigned int mode = m_flag & 7;
+        if (mode == 0) {
+            attenuation = 1.0f;
+        } else {
+            EmVector offset = target.sphere - m_position;
+            const float dist_sq = (offset.y * offset.y + offset.x * offset.x) + offset.z * offset.z;
+            if (mode == 4) {
+                float d = sqrtf(dist_sq) - target.sphere.w;
+                d = _mm_cvtss_f32(_mm_max_ss(_mm_set_ss(d), _mm_setzero_ps()));
+                attenuation = 1.0f / ((d * d) * m_attenuation_end +
+                                      (d * m_attenuation_start + m_attenuation_c));
+            } else {
+                const float d = sqrtf(dist_sq) - target.sphere.w;
+                if (d <= m_attenuation_start) {
+                    attenuation = 1.0f;
+                    goto point_lit;
+                }
+                if (d >= m_attenuation_end) {
+                    attenuation = 0.0f;
+                    return 0;
+                }
+                const float width = m_attenuation_end - m_attenuation_start;
+                const float offset_d = d - m_attenuation_start;
+                float ratio;
+                if (emAbs(width) > FLT_EPSILON) {
+                    ratio = offset_d / width;
+                } else {
+                    ratio = offset_d < FLT_EPSILON ? 1.0f : 0.0f;
+                }
+                if (mode & 2) ratio *= ratio;
+                attenuation = 1.0f - ratio;
+            }
+            if (attenuation <= 0.0f) return 0;
+        }
+    point_lit:
+        intensity = maxColorLuminance(*this) * attenuation;
+        break;
+    }
+
+    case 2: {
+        float cone = 1.0f;
         EmVector offset = target.sphere - m_position;
         const float distance = sqrtf((offset.y * offset.y + offset.x * offset.x) + offset.z * offset.z);
-        if (m_type == 2) {
-            if (distance != 0.0f)
-                offset.v = _mm_mul_ps(offset.v, _mm_set1_ps(1.0f / distance));
-            const float dot = (offset.y * m_direction.y + offset.x * m_direction.x) + offset.z * m_direction.z;
-            const float outer = cosf(m_outer_cone_angle);
-            if (!(dot > outer))
-                return 0;
-            const float inner = cosf(m_inner_cone_angle);
-            const float width = inner - outer;
-            if (width > 0.0f && dot < inner)
-                cone = (dot - outer) / width;
-        }
-        if (mode)
-            falloff = distanceAttenuation(*this, mode, distance - target.sphere.w);
+        if (distance != 0.0f)
+            offset.v = _mm_mul_ps(offset.v, _mm_set1_ps(1.0f / distance));
+        const float dot = (offset.y * m_direction.y + offset.x * m_direction.x) + offset.z * m_direction.z;
+        const float outer = cosf(m_outer_cone_angle);
+        if (dot <= outer) return 0;
+        const float inner = cosf(m_inner_cone_angle);
+        const float width = inner - outer;
+        if (width > 0.0f && dot < inner)
+            cone = (dot - outer) / width;
+        if (!calcDistanceAttenuation(*this, distance, target.sphere.w, attenuation))
+            return 0;
+        attenuation *= cone;
+        intensity = maxColorLuminance(*this) * attenuation;
+        break;
     }
-    attenuation = falloff;
-    if (falloff <= 0.0f)
+
+    default:
         return 0;
-    attenuation = falloff * cone;
-    const auto diffuse = _mm_set_ss(luminance(m_diffuse));
-    const auto specular = _mm_set_ss(luminance(m_specular));
-    intensity = _mm_cvtss_f32(_mm_max_ss(specular, diffuse)) * attenuation;
+    }
     return 1;
 }
 
