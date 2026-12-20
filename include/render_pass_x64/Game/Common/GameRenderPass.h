@@ -243,6 +243,7 @@ public:
     SSPLConfig GetCurrentTargetState10() const {
         return *reinterpret_cast<const SSPLConfig*>(&m_current_target_state.unk10);
     }
+    GameRenderPassTargetState GetCurrentTargetStateCopy() const { return m_current_target_state; }  // GUESS: name
     // GUESS: name. x is the edge width the portrait edge filter uses.
     const Eva::EmVector& GetPortraitEdge() const {
         return *reinterpret_cast<const Eva::EmVector*>(&m_current_target_state);
@@ -257,7 +258,9 @@ protected:
     void clear() { RenderPass::ClearTaskStates(); }
     void make(unsigned int screen_num) {
         clear();
-        if (GetInstancePtr()->m_initial_state.unk50) {
+        GameRenderPassState state;
+        GetInstancePtr()->GetInitialGameRenderPassState(state);
+        if (state.unk50) {
             RenderPass::MakeMenuTaskStates(screen_num);
         } else {
             RenderPass::MakeCommonTaskStates();

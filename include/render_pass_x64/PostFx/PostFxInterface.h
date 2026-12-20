@@ -173,17 +173,17 @@ struct PostFxInitConfig {
     unsigned int unk0c;                        // 0x0c
     unsigned int depth_canvas;                 // 0x10
     unsigned int flags;                        // 0x14
-    union { int has_result_buffer; int unk18; };                                    // 0x18 (inferred)
-    union { unsigned int last_result_buffer; unsigned int unk1c; };                 // 0x1c (inferred)
-    union { unsigned int last_result_texture; unsigned int unk20; };                // 0x20 (inferred)
-    union { int output_to_system_flag0; int unk24; };                               // 0x24 (inferred)
-    union { int output_to_system_flag1; int unk28; };                               // 0x28 (inferred)
-    unsigned int screen_color[SCREEN_MAX];     // 0x2c
-    unsigned int screen_color2[SCREEN_MAX];    // 0x4c
-    unsigned int screen_depth[SCREEN_MAX];     // 0x6c
-    union { int output_to_temp_flag; int unk8c; };                                  // 0x8c (inferred)
-    union { unsigned int last_hud_chara_edge_line_buffer; unsigned int unk90; };    // 0x90 (inferred)
-    union { unsigned int last_hud_chara_edge_line_texture; unsigned int unk94; };   // 0x94 (inferred)
+    int has_result_buffer;                                 // 0x18 (inferred)
+    unsigned int last_result_buffer;                       // 0x1c (inferred)
+    unsigned int last_result_texture;                      // 0x20 (inferred)
+    int output_to_system_flag0;                            // 0x24 (inferred)
+    int output_to_system_flag1;                            // 0x28 (inferred)
+    unsigned int screen_color[SCREEN_MAX];                 // 0x2c
+    unsigned int screen_color2[SCREEN_MAX];                // 0x4c
+    unsigned int screen_depth[SCREEN_MAX];                 // 0x6c
+    int output_to_temp_flag;                               // 0x8c (inferred)
+    unsigned int last_hud_chara_edge_line_buffer;          // 0x90 (inferred)
+    unsigned int last_hud_chara_edge_line_texture;         // 0x94 (inferred)
     const Eva::EmCamera* (*get_camera)();      // 0x98
     const Eva::EmCamera* (*get_prev_camera)(); // 0xa0
     float frame_rate;                          // 0xa8

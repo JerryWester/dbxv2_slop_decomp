@@ -278,14 +278,14 @@ void GameRenderPass::InitializePostFx(float frame_rate, unsigned int flags) {
     m_postfx_config.unk0c = menuColorBuffer(1);
     m_postfx_config.depth_canvas = menuDepthBuffer(0);
     m_postfx_config.flags = flags;
-    m_postfx_config.unk18 = 1;
+    m_postfx_config.has_result_buffer = 1;
     unsigned int c2 = menuColorBuffer(2);
-    m_postfx_config.unk1c = c2;
-    m_postfx_config.unk20 = c2;
+    m_postfx_config.last_result_buffer = c2;
+    m_postfx_config.last_result_texture = c2;
     GameRenderPassState state;
     m_state_mgr->GetCurrentState(state);
-    m_postfx_config.unk24 = (flags == 1) ? 1 : 0;
-    m_postfx_config.unk28 = 1;
+    m_postfx_config.output_to_system_flag0 = (flags == 1);
+    m_postfx_config.output_to_system_flag1 = 1;
     for (unsigned int i = 0; i < 3; ++i) {
         if (i < PostFx::PostFxInitConfig::SCREEN_MAX) {
             unsigned int color = menuColorBuffer(0xf3 + i);
@@ -294,10 +294,10 @@ void GameRenderPass::InitializePostFx(float frame_rate, unsigned int flags) {
             m_postfx_config.screen_depth[i] = menuDepthBuffer(0);
         }
     }
-    m_postfx_config.unk8c = 1;
+    m_postfx_config.output_to_temp_flag = 1;
     unsigned int canvas = menuColorBuffer(6);
-    m_postfx_config.unk90 = canvas;
-    m_postfx_config.unk94 = canvas;
+    m_postfx_config.last_hud_chara_edge_line_buffer = canvas;
+    m_postfx_config.last_hud_chara_edge_line_texture = canvas;
     m_postfx_config.get_camera = getMainCamera;
     m_postfx_config.get_prev_camera = getMainPrevCamera;
     m_postfx_config.frame_rate = frame_rate;
@@ -546,33 +546,36 @@ static inline bool hasHUDCharaEdge(const HUDCharaEdgeParam& param) {
     return false;
 }
 
-#define HUD_CHARA_EDGE_PROC(name, pass, edge_on, edge_off, plain_on, plain_off)                 \
-    void name(EmDrawContext* context, SubSceneCallback proc, void* user) {                       \
-        EmGeDeviceContext* device = context->GetGeDeviceContext();                               \
-        device->PushPriority();                                                                  \
-        device->SetPrioritySubScene(0x15);                                                       \
-        device->SetPriorityPass((Eva::EmPriorityPass)pass);                                      \
-        device->ApplyPriority();                                                                 \
-        GameRenderPass::SSPLConfig config = GameRenderPass::GetInstancePtr()->GetCurrentTargetState10(); \
-        HUDCharaEdgeParam param;                                                                 \
-        Scene::GetInstancePtr()->GetHUDCharaEdge(param);                                         \
-        Eva::EmTechniqueContainer::GetInstance();                                                \
-        int tech;                                                                                \
-        if (hasHUDCharaEdge(param)) {                                                            \
-            tech = edge_on;                                                                      \
-            if (!config.enable) tech = edge_off;                                                 \
-        } else {                                                                                 \
-            tech = plain_on;                                                                     \
-            if (!config.enable) tech = plain_off;                                                \
-        }                                                                                        \
-        context->SetCommonMaterial(RenderPass::GetTechIndex((RenderPass::RenderTechniqueId)tech)); \
-        proc(context, user);                                                                     \
-        device->PopPriority();                                                                   \
+#define HUD_CHARA_EDGE_PROC(name, pass, touch_tech_container, edge_on, edge_off, plain_on, plain_off)           \
+    void name(EmDrawContext* context, SubSceneCallback proc, void* user) {                                      \
+        EmGeDeviceContext* device = context->GetGeDeviceContext();                                              \
+        device->PushPriority();                                                                                 \
+        device->SetPrioritySubScene(0x15);                                                                      \
+        device->SetPriorityPass((Eva::EmPriorityPass)pass);                                                     \
+        device->ApplyPriority();                                                                                \
+        GameRenderPassTargetState target_state = GameRenderPass::GetInstancePtr()->GetCurrentTargetStateCopy(); \
+        HUDCharaEdgeParam param;                                                                                \
+        Scene::GetInstancePtr()->GetHUDCharaEdge(param);                                                        \
+        if (touch_tech_container) Eva::EmTechniqueContainer::GetInstance();                                     \
+        int enable = *reinterpret_cast<const int*>(&target_state.unk10);                                        \
+        if (hasHUDCharaEdge(param)) {                                                                           \
+            if (enable)                                                                                         \
+                context->SetCommonMaterial(RenderPass::GetTechIndex((RenderPass::RenderTechniqueId)edge_on));   \
+            else                                                                                                \
+                context->SetCommonMaterial(RenderPass::GetTechIndex((RenderPass::RenderTechniqueId)edge_off));  \
+        } else {                                                                                                \
+            if (enable)                                                                                         \
+                context->SetCommonMaterial(RenderPass::GetTechIndex((RenderPass::RenderTechniqueId)plain_on));  \
+            else                                                                                                \
+                context->SetCommonMaterial(RenderPass::GetTechIndex((RenderPass::RenderTechniqueId)plain_off)); \
+        }                                                                                                       \
+        proc(context, user);                                                                                    \
+        device->PopPriority();                                                                                  \
     }
 
-HUD_CHARA_EDGE_PROC(subSceneProc02, 3, 0x47, 0x48, 0x49, 0x4a)
-HUD_CHARA_EDGE_PROC(subSceneProc00, 1, 0x3b, 0x3c, 0x3d, 0x3e)
-HUD_CHARA_EDGE_PROC(subSceneProc01, 1, 0x3f, 0x40, 0x41, 0x42)
+HUD_CHARA_EDGE_PROC(subSceneProc02, 3, true, 0x47, 0x48, 0x49, 0x4a)
+HUD_CHARA_EDGE_PROC(subSceneProc00, 1, false, 0x3b, 0x3c, 0x3d, 0x3e)
+HUD_CHARA_EDGE_PROC(subSceneProc01, 1, false, 0x3f, 0x40, 0x41, 0x42)
 
 #undef HUD_CHARA_EDGE_PROC
 
