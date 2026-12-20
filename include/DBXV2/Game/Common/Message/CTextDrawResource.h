@@ -48,6 +48,7 @@ extern CTextDrawResource* g_141582dc0;
 CTextDrawResource* GetSharedTextDrawResource();
 // Behaviour-derived name; its original enclosing owner is unknown.
 void ReloadSharedTextDrawResource();
+void DestroySharedTextDrawResource();
 
 }  // namespace Message
 }  // namespace Common

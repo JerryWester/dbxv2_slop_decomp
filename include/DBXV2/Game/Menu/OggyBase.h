@@ -61,7 +61,10 @@ struct OggyUiPrefix {
         void (*set_slot29)(OggyUiPrefix* self, int enable);
         void* unknown_slot30;
         void (*refresh_slot31)(OggyUiPrefix* self);  // GUESS: ItemList::vf09 after vf08
-        void* unknown_slots32[3];
+        // Message::TextDrawMulti forwards four scalar words under its Monitor.
+        void (*set_slot32)(OggyUiPrefix* self, unsigned int first, unsigned int second,
+                           unsigned int third, unsigned int fourth);
+        void* unknown_slots33[2];
         void (*set_callback)(OggyUiPrefix* self, void (*callback)(void* context), void* context);
         std::uintptr_t (*lookup)(OggyUiPrefix* self, const char* name);
         void (*invoke)(OggyUiPrefix* self, const char* method, void* result,
@@ -96,6 +99,7 @@ static_assert(offsetof(OggyUiPrefix::Interface, set_slot14) == 0x70, "observed U
 static_assert(offsetof(OggyUiPrefix::Interface, set_slot17) == 0x88, "observed UI slot17");
 static_assert(offsetof(OggyUiPrefix::Interface, set_slot27) == 0xd8, "observed UI slot27");
 static_assert(offsetof(OggyUiPrefix::Interface, refresh_slot31) == 0xf8, "observed UI slot31");
+static_assert(offsetof(OggyUiPrefix::Interface, set_slot32) == 0x100, "observed UI slot32");
 static_assert(offsetof(OggyUiPrefix::Interface, set_callback) == 0x118, "observed UI slot35");
 static_assert(offsetof(OggyUiPrefix::Interface, invoke) == 0x128, "observed UI slot37");
 static_assert(offsetof(OggyUiPrefix::Interface, lookup) == 0x120, "observed UI slot36");

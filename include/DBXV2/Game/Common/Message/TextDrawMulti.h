@@ -22,6 +22,9 @@ public:
     void Initialize(unsigned int count);
     void Reset();
     void ClearEntries();
+    // Only the fixed borrowed movie slot and four words are established.
+    void CallMovieSlot32(unsigned int first, unsigned int second,
+                         unsigned int third, unsigned int fourth);
 
 private:
     // Inferred name. The fixed destructor iterator and scalar-only TextParam
@@ -50,6 +53,9 @@ private:
     static_assert(offsetof(Entry, param) == 0, "parameter prefix");
     static_assert(offsetof(Entry, m_unknown54) == 0x54, "zeroed entry block");
     static_assert(offsetof(Entry, m_index64) == 0x64, "pool index offset");
+
+    // Initialize succeeded; kind < 6 and slot < m_count (native preconditions).
+    Entry* GetEntry(unsigned int kind, unsigned int slot);
 
     unsigned int m_count;              // +0x60
     Entry* m_params[6];                 // +0x68
