@@ -9,11 +9,21 @@
 #include "XG/Heap.h"
 #include <cstddef>
 #include <cstring>
+#include <cwchar>
 #ifdef interface
 #undef interface
 #endif
 
 namespace XG { namespace Game { namespace Common { namespace Message {
+
+// Address-only fallback pointer; its contents and original name are unreviewed.
+extern const wchar_t* g_14148e458;
+// Observed call contract only. The helper's body and original owner are unknown.
+extern int sub_1402ced70(TextDrawMulti* self, unsigned int kind, unsigned int slot);
+extern void sub_1402cb690(TextDrawMulti* self, unsigned int kind, unsigned int slot,
+                          std::uintptr_t argument);
+extern void sub_1402cce80(TextDrawMulti* self, unsigned int kind, unsigned int slot,
+                          std::uintptr_t argument);
 
 TextDrawCache::TextDrawCache() : m_monitor(0) {
     m_buffer = nullptr;
@@ -238,6 +248,22 @@ int TextDraw::HasSlot() const {
     return m_kind < 6;
 }
 
+void TextDraw::SetHtmlText(const wchar_t* text) {
+    // Live shared Manager; Initialize succeeded, kind < 6 and slot < count.
+    g_141582dc8->m_multi.SetHtmlTextWithDefaultScale(m_kind, m_slot, text);
+}
+
+void TextDraw::CallCb690(std::uintptr_t argument) {
+    if (m_kind < 6) {
+        sub_1402cb690(&g_141582dc8->m_multi, m_kind, m_slot, argument);
+    }
+}
+
+void TextDraw::CallCce80(std::uintptr_t argument) {
+    // Live shared Manager; the callee's body and original prototype are unknown.
+    sub_1402cce80(&g_141582dc8->m_multi, m_kind, m_slot, argument);
+}
+
 int HasSharedTextDrawManager() {
     return g_141582dc8 != nullptr;
 }
@@ -308,6 +334,69 @@ void TextDrawMulti::CallMovieSlot32(unsigned int first, unsigned int second,
         m_movie->interface->set_slot32(m_movie, first, second, third, fourth);
         m_monitor.Unlock();
     }
+}
+
+void TextDrawMulti::InvalidateEntries() {
+    if (m_movie) {
+        // Initialize must have succeeded when count is nonzero.
+        for (unsigned int group = 0; group < 6; ++group) {
+            for (unsigned int i = 0; i < m_count; ++i) {
+                m_params[group][i].param.m_changeMask40 = 0xff;
+                m_params[group][i].m_unknown70 = 0;
+            }
+        }
+    }
+}
+
+void TextDrawMulti::RefreshEntry(unsigned int kind, unsigned int slot) {
+    if (m_movie) {
+        m_monitor.Lock();
+        if (sub_1402ced70(this, kind, slot)) {
+            m_movie->interface->advance(m_movie);
+        }
+        m_monitor.Unlock();
+    }
+}
+
+void TextDrawMulti::SetHtmlText(unsigned int kind, unsigned int slot,
+                                const wchar_t* text) {
+    // Initialize and movie creation succeeded; kind < 6 and slot < m_count.
+    if (!text) {
+        text = g_14148e458;
+    }
+    Entry* entry = &m_params[kind][slot];
+    if (entry->m_unknown78 != entry->m_unknown7c) {
+        entry->m_unknown7c = entry->m_unknown78;
+    }
+    OggyUiNumberPrefix values[3];
+    values[0].type = 4;
+    values[0].number = static_cast<double>(static_cast<float>(kind) + 0.5f);
+    values[1].type = 4;
+    values[1].number = static_cast<double>(static_cast<float>(slot) + 0.5f);
+    values[2].type = 6;
+    values[2].length = static_cast<int>(std::wcslen(text));
+    {
+        // Local ownership only; no middleware value lifetime is inferred.
+        struct TextBuffer {
+            wchar_t* data;
+            ~TextBuffer() { HeapFree(data); }
+        } buffer = {XG_NEW wchar_t[values[2].length + 1]};
+        // Native copies exactly this length and writes no terminator.
+        std::memcpy(buffer.data, text,
+                    static_cast<std::size_t>(values[2].length) * sizeof(wchar_t));
+        values[2].wide_string = buffer.data;
+        m_movie->interface->set_member(m_movie, m_setHtmlText, nullptr, 3, values);
+    }
+    m_params[kind][slot].param.m_changeMask40 = 0xff;
+    entry->m_unknown70 = 0;
+    RefreshEntry(kind, slot);
+}
+
+void TextDrawMulti::SetHtmlTextWithDefaultScale(unsigned int kind, unsigned int slot,
+                                                const wchar_t* text) {
+    // Initialize succeeded; kind < 6 and slot < m_count.
+    m_params[kind][slot].m_scale48 = 1.0f;
+    SetHtmlText(kind, slot, text);
 }
 
 void TextDrawMulti::ClearEntries() {
@@ -445,6 +534,10 @@ void ReloadSharedTextDrawManager() {
         g_141582dc8 = nullptr;
     }
     g_141582dc8 = XG_NEW TextDrawManager;
+}
+
+void TextDrawManager::InvalidateEntries() {
+    m_multi.InvalidateEntries();
 }
 
 void DestroySharedTextDrawResource() {
