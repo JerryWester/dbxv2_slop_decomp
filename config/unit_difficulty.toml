@@ -901,6 +901,19 @@ behavior = "Knocked up and floating: applies the heavy stamina break for damage 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/MobShareStateRecovery"
+band = 2
+reason = "#1398: 3/3 exact with MSVC v141 (/Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x140131bf0", "0x140131c00", "0x140131c60"]
+scope_notes = "Vtable slots from RTTI, constructor from the state factory 0x140118f20."
+class_recovery = "partial"
+recovery_notes = "Complete; the rate table and Mob fields are reached through small views."
+behavior = "Rest to recover: sets Mob +0x78 bit 0x100 while active, plays start, a loop timed from the global rate table (+0x38 seconds) and end, on the ground or in the air, then returns to idle or movement."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/MobShareStateWallDown"
 band = 3
 reason = "#1396: wall splat state. 1/3 exact, all written."

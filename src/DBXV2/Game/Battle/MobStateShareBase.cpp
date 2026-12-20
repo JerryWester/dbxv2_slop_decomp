@@ -28,6 +28,7 @@
 #include "Game/Battle/MobShareStateSpinDown.h"
 #include "Game/Battle/MobShareStateWallDown.h"
 #include "Game/Battle/MobShareStateFloatDown.h"
+#include "Game/Battle/MobShareStateRecovery.h"
 #include "Game/Battle/MobShareStates.h"
 
 namespace XG {

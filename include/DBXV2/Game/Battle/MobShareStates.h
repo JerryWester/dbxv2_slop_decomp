@@ -405,18 +405,6 @@ public:
 };
 static_assert(sizeof(MobShareStateDead) == 0x28, "MobShareStateDead size");
 
-class MobShareStateRecovery : public MobStateShareBase {
-public:
-    explicit MobShareStateRecovery(Mob* mob) : MobStateShareBase(mob, MOB_STATE_RECOVERY, -1), m_value28(0) {}
-    void OnEnter() override;                  // [1] 0x140131c00
-    void OnExit() override;                   // [2] 0x140131bf0
-    int OnUpdate(float dt) override;          // [3] 0x140131c60
-
-private:
-    int m_value28;
-};
-static_assert(sizeof(MobShareStateRecovery) == 0x30, "MobShareStateRecovery size");
-
 class MobShareStateDokabaki : public MobStateShareBase {
 public:
     explicit MobShareStateDokabaki(Mob* mob) : MobStateShareBase(mob, MOB_STATE_DOKABAKI, -1) {
