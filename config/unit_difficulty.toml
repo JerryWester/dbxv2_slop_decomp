@@ -6566,6 +6566,19 @@ discoveries = ["Boost Dash stamina drain during dash loop BACs {0x08, 0x0b, 0x1c
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/MobShareStateBound"
+band = 3
+reason = "#1387: ground bounce state. 1/3 exact, all written."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x1401247b0", "0x140124920", "0x1401249f0"]
+scope_notes = "Vtable slots from RTTI, constructor from the state factory 0x140118f20."
+class_recovery = "partial"
+recovery_notes = "OnEnter (0x163 vs 0x154 bytes): retail keeps a branch for each posture where cl makes a setcc; switches, ternaries, inline helpers and posture-first nesting tried. SpawnGroundImpact (0x2ee vs 0x316 bytes): same instructions but retail saves rbx in its home slot, and one constant copy differs."
+behavior = "After a launch the fighter hits the ground: breaks the ground, plays the bounce action by posture (Mob +0x8c), slows by 0.9 per update, then goes to Down, or to DownRecovery on input."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/MobShareStateDamage"
 band = 3
 reason = "Claim #1285 (core combat vertical slice Pillar #4b: MobShareStateDamage standing hitstun & 3x3x4 BDM hit-reaction selector): 2/3 exact (300/1,226 bytes; OnEnter 100% 0x8eB, OnUpdate 100% 0x9eB, SelectDamageBacId 85.23% 925/926B), 3/3 implemented with MSVC v141 (/Ob1)."

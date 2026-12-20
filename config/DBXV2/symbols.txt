@@ -5287,11 +5287,11 @@
 0x140124478 0xe5 frag_140124478 kind=frag
 0x14012455d 0x7f frag_14012455d kind=frag
 0x1401245e0 0x1cd sub_1401245e0 kind=func
-0x1401247b0 0x87 XG::Game::Battle::MobShareStateBound::vf01 kind=func  # guess
+0x1401247b0 0x87 ?OnEnter@MobShareStateBound@Battle@Game@XG@@UEAAXXZ kind=func
 0x140124837 0x72 frag_140124837 kind=frag
 0x1401248a9 0x6a frag_1401248a9 kind=frag
-0x140124920 0xcd XG::Game::Battle::MobShareStateBound::vf03 kind=func  # guess
-0x1401249f0 0x3a sub_1401249f0 kind=func
+0x140124920 0xcd ?OnUpdate@MobShareStateBound@Battle@Game@XG@@UEAAHM@Z kind=func
+0x1401249f0 0x3a ?SpawnGroundImpact@MobShareStateBound@Battle@Game@XG@@AEAAXXZ kind=func
 0x140124a2a 0x1c frag_140124a2a kind=frag
 0x140124a46 0x27f frag_140124a46 kind=frag
 0x140124cc5 0x8 frag_140124cc5 kind=frag
