@@ -6815,6 +6815,19 @@ discoveries = ["BCM skill cost fields recovered from MobShareStateSkill::OnEnter
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/MobShareStateSquashDown"
+band = 1
+reason = "#1394: 2/2 exact with MSVC v141 (/Ob1)."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x140135ab0", "0x140135b20"]
+scope_notes = "Vtable slots from RTTI, constructor from the state factory 0x140118f20."
+class_recovery = "partial"
+recovery_notes = "Complete small state; Mob fields are still reached by offset."
+behavior = "Squash knockdown: lies on the back, plays action 0xb4 on the ground and goes to Down when it ends."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/MobShareStateStep"
 band = 2
 reason = "Claim #1287 (core combat vertical slice Pillar #4b: MobShareStateStep 8-way step/vanish-step classifier): 0/1 exact (OnEnter implemented with identical stack frame 0xa0, dot thresholds, and +/-45 deg Y-rotation; MSVC merges the two diagonal rotation tails 0x1cb vs 0x270B), 1/1 implemented with MSVC v141 (/Ob1)."

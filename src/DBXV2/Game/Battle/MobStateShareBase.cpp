@@ -24,6 +24,7 @@
 #include "Game/Battle/MobShareStateStun.h"
 #include "Game/Battle/MobShareStateSway.h"
 #include "Game/Battle/MobShareStateWakeup.h"
+#include "Game/Battle/MobShareStateSquashDown.h"
 #include "Game/Battle/MobShareStates.h"
 
 namespace XG {

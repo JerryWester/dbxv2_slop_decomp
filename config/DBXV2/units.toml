@@ -1638,6 +1638,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/MobShareStateSquashDown"
+source = "src/DBXV2/Game/Battle/MobShareStateSquashDown.cpp"
+complete = true
+functions = [
+  "0x140135ab0",
+  "0x140135b20",
+]
+
+[[unit]]
 name = "Game/Battle/MobShareStateStep"
 source = "src/DBXV2/Game/Battle/MobShareStateStep.cpp"
 complete = false
