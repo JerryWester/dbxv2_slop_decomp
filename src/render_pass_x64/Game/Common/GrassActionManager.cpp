@@ -161,13 +161,13 @@ void GrassActionManager::RenderGrassActionMap(EmDrawContext* context) {
 
 void GrassActionManager::SetActionMapAreaCenter(const EmVector& center) {
     m_center = center;
-    m_origin = m_center - m_width * EmVector(0.5f, 0.5f, 0.5f, 0.5f);
+    m_origin = m_center - EmVector(0.5f, 0.5f, 0.5f, 0.5f) * m_width;
     UpdateMapProjectionMatrix(nullptr);
 }
 
 void GrassActionManager::SetActionMapAreaWidth(const EmVector& width) {
     m_width = width;
-    m_origin = m_center - m_width * EmVector(0.5f, 0.5f, 0.5f, 0.5f);
+    m_origin = m_center - EmVector(0.5f, 0.5f, 0.5f, 0.5f) * width;
     UpdateMapProjectionMatrix(nullptr);
 }
 
