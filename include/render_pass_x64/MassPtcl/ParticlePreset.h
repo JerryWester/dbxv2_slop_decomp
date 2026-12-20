@@ -178,13 +178,24 @@ private:
 
 class PresetGrassFlow : public ParticlePresetBase {
 public:
+    struct LorenzAttractor {
+        void Update(float elapsed);  // 0x180066b90
+
+        double m_sigma;  // 0x00
+        double m_rho;    // 0x08
+        double m_beta;   // 0x10
+        double m_x;      // 0x18
+        double m_y;      // 0x20
+        double m_z;      // 0x28
+    };
+
     PresetGrassFlow();
     virtual ~PresetGrassFlow() {}
     virtual void Initialize();
 
 private:
-    unsigned __int64 m_emitter;      // 0xd0
-    unsigned char m_unkd8[0x110 - 0xd8];
+    unsigned __int64 m_emitter;  // 0xd0
+    LorenzAttractor m_lorenz;    // 0xd8 (size 0x30, + 8 bytes tail pad = 0x110)
 };
 
 class PresetExplosion : public ParticlePresetBase {
