@@ -1337,7 +1337,7 @@
 0x180049ed3 0x32 frag_180049ed3 kind=frag
 0x180049f05 0x1b frag_180049f05 kind=frag
 0x180049f20 0x65 sub_180049f20 kind=func
-0x180049f90 0x707 sub_180049f90 kind=func
+0x180049f90 0x707 ?clipBodyByPlane@Common@Game@XG@@YAXV?$vector@V?$vector@UEmVector@Eva@XG@@V?$allocator@UEmVector@Eva@XG@@@std@@@std@@V?$allocator@V?$vector@UEmVector@Eva@XG@@V?$allocator@UEmVector@Eva@XG@@@std@@@std@@@2@@std@@AEBUEmVector@Eva@3@PEAV45@@Z kind=func  # inferred
 0x18004a6a0 0x5a ?clipPolygonByPlane@Common@Game@XG@@YAXAEBV?$vector@UEmVector@Eva@XG@@V?$allocator@UEmVector@Eva@XG@@@std@@@std@@AEBUEmVector@Eva@3@PEAV45@2@Z kind=func  # inferred
 0x18004a6fa 0xad frag_18004a6fa kind=frag
 0x18004a7a7 0x2dd frag_18004a7a7 kind=frag

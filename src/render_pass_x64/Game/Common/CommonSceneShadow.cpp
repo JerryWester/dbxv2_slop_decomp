@@ -420,6 +420,36 @@ void clipPolygonByPlane(const std::vector<Eva::EmVector>& poly,
     }
 }
 
+void clipBodyByPlane(std::vector<std::vector<Eva::EmVector> > polys,
+                     const Eva::EmVector& plane,
+                     std::vector<std::vector<Eva::EmVector> >* out_polys) {
+    if (polys.empty() || !out_polys) return;
+    std::vector<std::vector<Eva::EmVector> > edges;
+    std::vector<std::vector<Eva::EmVector> > copy;
+    copy.resize(polys.size());
+    for (unsigned int i = 0; i < polys.size(); ++i) {
+        copy[i] = polys[i];
+    }
+    Eva::EmVector plane_copy;
+    plane_copy.Set(plane.x, plane.y, plane.z, plane.w);
+    out_polys->resize(0);
+    for (unsigned int i = 0; i < copy.size(); ++i) {
+        unsigned int idx = static_cast<unsigned int>(out_polys->size());
+        out_polys->resize(idx + 1);
+        edges.resize(idx + 1);
+        clipPolygonByPlane(copy[i], plane_copy, &(*out_polys)[idx], &edges[idx]);
+        if ((*out_polys)[idx].empty()) {
+            out_polys->pop_back();
+            edges.pop_back();
+        }
+    }
+    buildCapPolygon(*out_polys, edges);
+    for (unsigned int i = 0; i < edges.size(); ++i) std::vector<Eva::EmVector>().swap(edges[i]);
+    std::vector<std::vector<Eva::EmVector> >().swap(edges);
+    for (unsigned int i = 0; i < copy.size(); ++i) std::vector<Eva::EmVector>().swap(copy[i]);
+    std::vector<std::vector<Eva::EmVector> >().swap(copy);
+}
+
 }  // namespace Common
 }  // namespace Game
 }  // namespace XG
