@@ -804,6 +804,7 @@ functions = ["0x180095540", "0x1800d4ee0", "0x1800d4f90", "0x1800d4ff0", "0x1800
 name = "XG/Thread"
 complete = true
 functions = [
+  "0x1800bb6c0",
   "0x1800d6940", "0x1800d6980", "0x1800d6a60", "0x1800d6a70",
   "0x1800d6ac0", "0x1800d6ad0", "0x1800d6af0", "0x1800d6b10",
   "0x1800d6b40",

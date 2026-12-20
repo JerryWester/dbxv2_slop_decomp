@@ -90,6 +90,10 @@ void ThreadGetID(unsigned long& out_id) {
     out_id = GetCurrentThreadId();
 }
 
+unsigned long ThreadGetID() {
+    return GetCurrentThreadId();
+}
+
 ThreadPriority ThreadGetPriority(void* handle) {
     int win_prio = GetThreadPriority(handle);
     for (unsigned int i = 0; i < 5; ++i) {
