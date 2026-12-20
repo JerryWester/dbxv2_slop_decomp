@@ -1337,18 +1337,16 @@ functions = [
 ]
 
 [[unit]]
-name = "Game/Common/Message/TextDrawCache"
-complete = true
-functions = ["0x1402ca5a0", "0x1402ca880"]
-
-[[unit]]
 name = "Game/Common/Message/TextDrawMulti"
+inline_level = 2
 complete = false
 functions = [
     "0x1402ca2c0",
     "0x1402ca440",
+    "0x1402ca5a0",
     "0x1402ca640",
     "0x1402ca690",
+    "0x1402ca880",
     "0x1402ca8c0",
     "0x1402ca960",
     "0x1402caa00",
@@ -1361,6 +1359,7 @@ functions = [
     "0x1402cc2d0",
     "0x1402cc670",
     "0x1402cc730",
+    "0x1402ccd60",
 ]
 
 [[unit]]
