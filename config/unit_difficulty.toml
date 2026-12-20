@@ -5915,6 +5915,41 @@ discoveries = ["Measurements cover #350 only, claim-to-verification wall time ra
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Common/Message/TextDrawManager"
+band = 3
+reason = "#1333/C399/C403/C405: exploratory owner of dc8; six normal roots939B closed, largest525B. Own RTTI proves Manager with no bases and one deleting slot; ordinary reload/get/control/teardown/reset behavior accompanies G, not a generated-dtor-only TU. Ownership/composite cache setup keeps band3."
+blockers = [
+    "#1333/C405: claim TextDrawCache to correct three opaque pointer slots into six32-bit scalars at08..1c, preserving2/2 and transitive Multi6/9.",
+    "#1333/C405: claim TextDrawMulti9 plus unowned cc730/23B and ccd60/60B to resolve at-most198-byte member extent, unsupported1f8 tail and observed constructor/destructor inline boundaries; preserve6 exacts before reclaiming Manager.",
+]
+scope_reviewed = false
+layout_known = false
+scope_functions = [
+    "0x1402ca8c0",
+    "0x1402cb030",
+    "0x1402cb600",
+    "0x1402cc1a0",
+    "0x1402cc2d0",
+    "0x1402cc670",
+]
+scope_notes = "#1333 closes all six selected normal bodies939B without source. G150 establishes own vptrfa6b00; bounded own RTTI has no bases and one deleting slot. Creation/reload525 allocates464B (0x1d0), installs that vptr, constructs Multi at+8 and Monitor+1a0, initializes the Multi and resets Manager, then registers the same fresh pointer or allocation-failure null at dc8. C404 construction proof covers earlier tested slot0 delete/null clear. Getter8 returns dc8; teardown42 deletes/clears it. Setter27 unsigned-max updates1c8 and replaces1cc only for nonzero second argument. Reset187 clears144B at110..1a0, zeros both controls, calls unclaimed cc730 on Multi+8, resets/frees cache storage, sets six scalar fields and allocates/zeros15 aligned bytes. Shared layout/visibility prerequisites remain; no ready promotion."
+class_recovery = "partial"
+recovery_notes = "Manager type/global, no-base virtual interface,464B allocation and normal control flow are reviewed. Multi known prefix108 and outer Monitor1a0 bound its member extent<=198; exact extent and the intervening90-byte block ownership remain unresolved. Six cache32-bit scalars replace prior pointer guesses. Original constructor/factory names and signatures, broader text API, hidden members, native EH, live file/UI/runtime and concurrency are not recovered. No source TU exists yet; analyzed bodies are not matches."
+behavior = "Reload the shared text manager and initialize its Multi; return/delete the registered Manager; retain an unsigned maximum and an optional nonzero setting; reset opaque draw state and recreate a15-byte aligned cache buffer with scalar defaults1280,720,640,72,20,120."
+iterations = 0
+deferred_reason = "Finish C405 Cache scalar declarations and Multi size/inline visibility prerequisites under their own claims, preserving all earlier exacts, then reclaim the six Manager roots and compile source from the frozen evidence. No new body read is needed for these six roots."
+discoveries = [
+    "#1333 is an analysis handoff only:0 source compiler attempts,0 new matches/bytes, all six normal bodies939B closed. No elapsed_hours is recorded because source verification has not occurred; wall-clock analysis/waits are not a verification measurement.",
+    "C403 supplied address-only dc8 reference leads; they were treated as candidates. Live amendments/races preceded all new bodies. Actual cb030 constructor/fresh-pointer/vptr registration then proved TextDrawManager* for dc8 under C374. Getter and teardown independently agree; no global contents read.",
+    "C404 resolves a same-operation circular proof: first phase stops after53B at global clear46, then exact cached zero-edge seed53 closes the remaining472B construction branch, and a cached-only full replay validates the earlier delete/clear. No instruction byte reread or stop bypass.",
+    "C405 exact HeapAlloc ABI supports fresh buffers at requested extent with success precondition. Reset initially stops171/187B at write168; six no-I/O model checks validate name/range/lifetime behavior, then only final16B are read. Stores[0,8),[8,12),[12,14),[14,15) prove full zeroing of the15-byte buffer. No provider body or extra byte capacity assumed.",
+    "Actual native metadata189B: four runtime/unwind records totaling64B plus own RTTI125B; cached RTTI16B reused. All readers retired. No middleware/provider, unknown table/global contents, downloads/unpacking/decryption, register/exception/visibility probes or native artifacts committed.",
+    "Before analysis: maina40b08e0 (identical content to queued5ccc29bb), full NJ no-work;8425 exact,720 source units/41544 function maps saved. Shared declarations are deliberately untouched under this claim. TextDraw handle roots/forwarders remain excluded and its old helper stays at134/308B.",
+    "Current Cache void-pointer placeholders at08/10/18 are written as six independent32-bit values in reset:1280,720,640,72,20,120. C405 requires an owning Cache claim for header/CPP correction. Current Multi1f8 tail conflicts with Manager Monitor1a0; C396 hint is superseded by actual bodies, and Multi owns its own layout/visibility prerequisite claim.",
+]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Common/Message/TextDrawMulti"
 band = 3
 reason = "#1327/C384/C389/C390/C392/C394: owner exploration resolved TextDrawMulti plus its composed parameter/entry lifetime and shared-resource reload. Nine roots2124B, largest970B; manual band3 and implementation17+setup8=25 before dependencies. Fresh prospective G-only rank279 band2/effort9.21/low did not establish a TU. Assigned text ownership/prerequisite work precedes documented ready leftovers."
