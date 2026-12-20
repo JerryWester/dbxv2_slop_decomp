@@ -12,6 +12,8 @@ class TextParam {
 public:
     TextParam();
     virtual ~TextParam();
+    // Behavior-derived name; the original method/operator name is unknown.
+    TextParam& CopyChangedFrom(const TextParam& other);
 
     void SetFloat08(float value);
     void SetFloat0c(float value);
@@ -41,7 +43,7 @@ public:
     unsigned int m_unknown30;
     Eva::EmColor32 m_color34;
     unsigned int m_unknown38;
-    unsigned int m_unknown3c;
+    float m_unknown3c;
     // Inferred: 0xff marks all parameter groups changed.
     unsigned int m_changeMask40;
     unsigned int m_unknown44;
@@ -50,6 +52,7 @@ public:
 static_assert(sizeof(TextParam) == 0x48, "TextDraw member +8 ends at +0x50");
 static_assert(offsetof(TextParam, m_unknown0c) == 0x0c, "second float setter");
 static_assert(offsetof(TextParam, m_color34) == 0x34, "packed value offset");
+static_assert(offsetof(TextParam, m_unknown3c) == 0x3c, "copied float offset");
 static_assert(offsetof(TextParam, m_changeMask40) == 0x40, "setter change mask");
 
 }}}}  // namespace XG::Game::Common::Message

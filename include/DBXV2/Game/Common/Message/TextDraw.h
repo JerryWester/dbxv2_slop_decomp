@@ -19,6 +19,13 @@ public:
     unsigned int GetEntryWord74() const;
     int HasSlot() const;
     void SetHtmlText(const wchar_t* text);
+    void ConfigureSlot(unsigned int kind, unsigned int selector, const wchar_t* text,
+                         unsigned int requested, unsigned int cache_value,
+                         unsigned int fallback_value, unsigned int word74,
+                         unsigned int word90);
+    void ConfigureText(unsigned int kind, const wchar_t* text,
+                         unsigned int requested, unsigned int cache_value,
+                         unsigned int fallback_value);
     // Address-named forwarding only; the argument's meaning is unreviewed.
     void CallCb690(std::uintptr_t argument);
     void CallCce80(std::uintptr_t argument);

@@ -23,6 +23,9 @@ public:
     void Reset();
     void ClearEntries();
     void InvalidateEntries();
+    void ConfigureEntryCache(unsigned int kind, unsigned int slot,
+                              unsigned int requested, unsigned int cache_value,
+                              unsigned int fallback_value);
     void RefreshEntry(unsigned int kind, unsigned int slot);
     void SetHtmlText(unsigned int kind, unsigned int slot, const wchar_t* text);
     void SetHtmlTextWithDefaultScale(unsigned int kind, unsigned int slot,

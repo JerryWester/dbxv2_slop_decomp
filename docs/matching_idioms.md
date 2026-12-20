@@ -270,3 +270,13 @@ retail's grouping exactly: the compiler then merges the same neighbours.
 A field read into a local before a virtual call (`int team = battle->m_team;
 if (team != cast->GetTeam())`) keeps the load ahead of the call, as retail
 does; written inline in the comparison, the load moves after the call.
+
+## Missing callers in an `/Ob2` unit (DBXV2 text)
+
+In the merged text unit (#1357), cl 19.16 expanded `ReleaseSlot` when its only
+source call site was the `TextDraw` destructor. Adding the second reviewed
+caller, slot configuration, kept that call out of line and matched both the
+destructor and deleting wrapper without changing flags or inline keywords.
+This is an observation from this unit, not a general compiler rule: an oversized
+caller can indicate missing call sites elsewhere in the compilation group.
+Implement the other reviewed callers before experimenting with inline keywords.
