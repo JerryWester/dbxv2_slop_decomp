@@ -22,6 +22,7 @@ public:
 
     void Initialize();
     void Finalize();
+    int IsInitialized() const;
 
     int CreateEnvToonTexture(const void* data);
     void DeleteEnvToonTexture(int id);

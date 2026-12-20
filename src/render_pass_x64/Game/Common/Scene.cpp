@@ -413,6 +413,72 @@ void Scene::ChangeSceneParameter(const unsigned int& id) {
     lighting->SetMainCharaLight(getSceneParameter().lights[0]);
 }
 
+void Scene::applyCharaSubBufferDrawStatueParam(
+    const CharaSubBufferDrawParam::Statue& param, Eva::EmDrawContext* context) {
+    if (!context) return;
+    Eva::EmGeDeviceContext* gdc = context->GetGeDeviceContext();
+    gdc->SetPixelShaderConstantF(0x63, &param.unk10.x, 1);
+    gdc->SetPixelShaderConstantF(0x64, &param.unk00.x, 1);
+}
+
+void Scene::SetMainCameraWorldPositionVS(Eva::EmDrawContext* context, Eva::EmVshConst reg) const {
+    const Eva::EmCamera* cam = getSceneParameter().main_camera.camera;
+    if (cam) {
+        const Eva::EmVector& pos = cam->GetPosition();
+        context->GetGDC()->SetVertexShaderConstantF(reg, &pos.x, 1);
+    }
+}
+
+void Scene::ApplySystemTimeShaderConstant(Eva::EmDrawContext* context) {
+    Eva::EmGeDeviceContext* gdc = context->GetGeDeviceContext();
+    float value[4] = { m_system_time, 0.0f, 0.0f, 0.0f };
+    gdc->SetVertexShaderConstantF(0x34, value, 1);
+}
+
+void Scene::SetShadowParameter(int index) {
+    ShadowParam& param = getSceneParameter().shadow_param;
+    switch (index) {
+    case 0:
+        param.unk44 = 0.001f;
+        param.unk48 = 1.0f;
+        break;
+    case 1:
+        param.unk44 = 0.00006f;
+        param.unk48 = 1.0f;
+        break;
+    }
+}
+
+int Scene::IsInitCompleted() const {
+    LightingInterface* lighting = LightingInterface::GetInstancePtr();
+    if (!lighting || !lighting->IsInitCompleted()) return 0;
+    if (m_env_toon_texture_id == -1) return 0;
+    if (!m_unlit_env_toon_created) return 0;
+    if (m_noise_texture_id == -1) return 0;
+    return 1;
+}
+
+int Scene::SetResourceEnvToon(int& out_id, const void* data, unsigned int) {
+    if (!m_env_toon.IsInitialized()) return 0;
+    int id = m_env_toon.CreateEnvToonTexture(data);
+    if (m_env_toon_texture_id == -1) m_env_toon_texture_id = id;
+    out_id = id;
+    return id != -1;
+}
+
+int Scene::SetResourceOffEnvToon(const void* data, unsigned int) {
+    if (!m_env_toon.IsInitialized()) return 0;
+    m_unlit_env_toon_created = m_env_toon.CreateUnlitEnvToonTexture(data);
+    return m_unlit_env_toon_created;
+}
+
+int Scene::SetResrouceNoise(int& out_id, const void* data, unsigned int) {
+    if (!m_noise.IsInitialized()) return 0;
+    m_noise_texture_id = m_noise.CreateNoiseTexture(data);
+    out_id = m_noise_texture_id;
+    return m_noise_texture_id != -1;
+}
+
 }  // namespace Common
 }  // namespace Game
 }  // namespace XG

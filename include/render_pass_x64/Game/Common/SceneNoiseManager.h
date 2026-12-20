@@ -22,6 +22,7 @@ public:
 
     void Initialize();
     void Finalize();
+    int IsInitialized() const;
 
     int CreateNoiseTexture(const void* data);
     void DeleteNoiseTexture(int id);

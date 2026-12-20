@@ -5,6 +5,7 @@
 #include "Eva/EmMath.h"
 #include "Eva/EmDrawContext.h"
 #include "Game/Common/SceneParts.h"
+#include "Game/Common/CommonSceneShadow.h"
 
 namespace XG {
 namespace RenderPass {
@@ -35,6 +36,14 @@ struct ScreenDivisionParam {
     float angle;       // of the dividing line, in radians
 };
 struct CharaSubBufferDrawLegacyParam { int v[3]; };
+struct CharaSubBufferDrawParam {
+    // Offset evidence: applyCharaSubBufferDrawStatueParam (0x18003f5a0) uploads
+    // +0x10 to PS const 0x63 and +0x00 to PS const 0x64.
+    struct Statue {
+        Eva::EmVector unk00;  // 0x00
+        Eva::EmVector unk10;  // 0x10
+    };
+};
 struct EffectEdgeCommonParam { float v[8]; };
 struct EffectEdgeParam { int type; float v[5]; };
 struct FarBgParam { int enable; float v[9]; };
@@ -91,7 +100,7 @@ struct SceneParameters {
     Eva::EmLight* lights[3];                // 0x0d0  [2] is the BG light
     FogParam fog;                           // 0x0f0
     HeightFogParam height_fog;              // 0x130
-    unsigned char unk170[0x90];
+    ShadowParam shadow_param;               // 0x170 (MakeLightMatrix 0x18003c290 -> ApplyShadowParam, SetShadowParameter 0x18003eb60 -> +0x1b4/+0x1b8)
     SceneCamera main_camera;                // 0x200
     SceneCamera dev_camera;                 // 0x218
     int screen_division_dirty;              // 0x230 GUESS
@@ -232,6 +241,12 @@ public:
     void SetDevPrevCamera(const Eva::EmCamera* camera);
     void SetUniqueCameraWorldPositionVS(Eva::EmDrawContext* context, Eva::EmVshConst reg, const Eva::EmVector& position) const;
     void SetUniqueCameraWorldPositionVS(Eva::EmDrawContext* context, Eva::EmVshConst reg, const Eva::EmMatrix& view) const;
+    void SetMainCameraWorldPositionVS(Eva::EmDrawContext* context, Eva::EmVshConst reg) const;
+    void SetShadowParameter(int index);
+    int IsInitCompleted() const;
+    int SetResourceEnvToon(int& out_id, const void* data, unsigned int size);
+    int SetResourceOffEnvToon(const void* data, unsigned int size);
+    int SetResrouceNoise(int& out_id, const void* data, unsigned int size);
     void OverrideDfdAutoAdjustment(Eva::EmDrawContext* context, const DfdAaParam& param);
     void ResetRenderingFunctor();
     int SetEnvToonTextureId(const int& id);
@@ -262,6 +277,7 @@ public:
     void SetMrtGlare(Eva::EmDrawContext* context, GlareTarget target);
 
 private:
+    void applyCharaSubBufferDrawStatueParam(const CharaSubBufferDrawParam::Statue& param, Eva::EmDrawContext* context);
     void applyDfdAutoAdjustment(Eva::EmDrawContext* context, const DfdAaParam& param);
     SceneParameters& getSceneParameter() { return m_scene_parameters[m_scene_parameter_id]; }
     const SceneParameters& getSceneParameter() const { return m_scene_parameters[m_scene_parameter_id]; }
@@ -310,7 +326,8 @@ public:
     SceneEnvToonManager m_env_toon;                         // 0x2080
     int m_env_toon_enabled;                                 // 0x20f8
     int m_env_toon_texture_id;                              // 0x20fc
-    unsigned char m_unk2100[0x8];
+    int m_unlit_env_toon_created;                           // 0x2100 (SetResourceOffEnvToon 0x18003e850, IsInitCompleted 0x18003c180)
+    unsigned char m_unk2104[0x4];
     SceneNoiseManager m_noise;                              // 0x2108
     int m_noise_texture_id;                                 // 0x2178
     ScreenDivisionParam m_screen_division;                  // 0x217c
@@ -321,6 +338,7 @@ public:
 #define XG_CHECK_OFFSET(T, m, off) static_assert(offsetof(T, m) == off, #m)
 XG_CHECK_OFFSET(SceneParameters, lights, 0xd0);
 XG_CHECK_OFFSET(SceneParameters, fog, 0xf0);
+XG_CHECK_OFFSET(SceneParameters, shadow_param, 0x170);
 XG_CHECK_OFFSET(SceneParameters, main_camera, 0x200);
 XG_CHECK_OFFSET(SceneParameters, dev_camera, 0x218);
 XG_CHECK_OFFSET(SceneParameters, screen_division_dirty, 0x230);
