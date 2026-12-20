@@ -793,6 +793,10 @@ name = "Eva/EmShaderUtil"
 functions = ["0x18005fed0", "0x18005ffa0", "0x180060080"]
 
 [[unit]]
+name = "Eva/EmShadowUtil"
+functions = ["0x180072dd0", "0x180072fb0"]
+
+[[unit]]
 name = "XG/TextBuffer"
 functions = ["0x180095540", "0x1800d4ee0", "0x1800d4f90", "0x1800d4ff0", "0x1800d5040", "0x1800d5080", "0x1800d5110"]
 

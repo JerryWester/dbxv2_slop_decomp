@@ -75,6 +75,7 @@ public:
     static const EmVector& vZ;
     static const EmVector& vOne;
     static const EmVector& vW;
+    static const EmVector& vUp;
     static const EmQuat& qIdentity;
     static const EmColor& cZero;
     static const EmColor& cOne;
