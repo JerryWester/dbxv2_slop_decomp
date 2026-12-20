@@ -82,6 +82,76 @@ void CommonSceneShadow::setShadowParameter(const ShadowParam& param) {
     setAABBCeilingHeight(param.aabb_ceiling_height);
 }
 
+Eva::EmMatrix& mulMatrix(Eva::EmMatrix& lhs, const Eva::EmMatrix& rhs) {
+    __m128 r0 = rhs.r[0];
+    __m128 r1 = rhs.r[1];
+    __m128 r2 = rhs.r[2];
+    __m128 r3 = rhs.r[3];
+    for (int i = 0; i < 4; ++i) {
+        __m128 x = _mm_set1_ps(lhs.m[i][0]);
+        __m128 y = _mm_set1_ps(lhs.m[i][1]);
+        __m128 z = _mm_set1_ps(lhs.m[i][2]);
+        __m128 w = _mm_set1_ps(lhs.m[i][3]);
+        lhs.r[i] = _mm_add_ps(_mm_add_ps(_mm_mul_ps(w, r3), _mm_mul_ps(z, r2)),
+                              _mm_add_ps(_mm_mul_ps(y, r1), _mm_mul_ps(x, r0)));
+    }
+    return lhs;
+}
+
+Eva::EmVector& mulVectorMatrix(Eva::EmVector& v, const Eva::EmMatrix& m) {
+    float x = v.x * m.m[0][0] + v.y * m.m[1][0] + v.z * m.m[2][0] + v.w * m.m[3][0];
+    float y = v.x * m.m[0][1] + v.y * m.m[1][1] + v.z * m.m[2][1] + v.w * m.m[3][1];
+    float z = v.x * m.m[0][2] + v.y * m.m[1][2] + v.z * m.m[2][2] + v.w * m.m[3][2];
+    float w = v.x * m.m[0][3] + v.y * m.m[1][3] + v.z * m.m[2][3] + v.w * m.m[3][3];
+    v.Set(x, y, z, w);
+    return v;
+}
+
+void matrixLookAtLH(Eva::EmMatrix& out, const Eva::EmVector& eye, const Eva::EmVector& at, const Eva::EmVector& up) {
+    Eva::EmVector zaxis = at - eye;
+    float zlen = sqrtf(zaxis.x * zaxis.x + zaxis.y * zaxis.y + zaxis.z * zaxis.z);
+    if (zlen != 0.0f) {
+        float inv = 1.0f / zlen;
+        zaxis.v = _mm_mul_ps(zaxis.v, _mm_set1_ps(inv));
+    }
+    Eva::EmVector xaxis;
+    xaxis.Set(up.y * zaxis.z - up.z * zaxis.y,
+              up.z * zaxis.x - up.x * zaxis.z,
+              up.x * zaxis.y - up.y * zaxis.x,
+              up.w);
+    float xlen = sqrtf(xaxis.x * xaxis.x + xaxis.y * xaxis.y + xaxis.z * xaxis.z);
+    if (xlen != 0.0f) {
+        float inv = 1.0f / xlen;
+        xaxis.v = _mm_mul_ps(xaxis.v, _mm_set1_ps(inv));
+    }
+    Eva::EmVector yaxis;
+    yaxis.Set(zaxis.y * xaxis.z - zaxis.z * xaxis.y,
+              zaxis.z * xaxis.x - zaxis.x * xaxis.z,
+              zaxis.x * xaxis.y - zaxis.y * xaxis.x,
+              zaxis.w);
+    out.Row(0).Set(xaxis.x, yaxis.x, zaxis.x, 0.0f);
+    out.Row(1).Set(xaxis.y, yaxis.y, zaxis.y, 0.0f);
+    out.Row(2).Set(xaxis.z, yaxis.z, zaxis.z, 0.0f);
+    out.Row(3).Set(-(eye.x * xaxis.x + eye.y * xaxis.y + eye.z * xaxis.z),
+                   -(eye.x * yaxis.x + eye.y * yaxis.y + eye.z * yaxis.z),
+                   -(eye.x * zaxis.x + eye.y * zaxis.y + eye.z * zaxis.z),
+                   1.0f);
+}
+
+void matrixOrthoOffCenterLH(Eva::EmMatrix& out, float l, float r, float b, float t, float zn, float zf) {
+    const Eva::EmMatrix& id = EmMathConst::mIdentity;
+    out.Row(0) = id.Row(0);
+    out.Row(1) = id.Row(1);
+    out.Row(2) = id.Row(2);
+    out.Row(3) = id.Row(3);
+    out.m[0][0] = 2.0f / (r - l);
+    out.m[1][1] = 2.0f / (t - b);
+    out.m[2][2] = 1.0f / (zf - zn);
+    out.m[3][0] = -(l + r) / (r - l);
+    out.m[3][1] = -(b + t) / (t - b);
+    out.m[3][2] = -zn / (zf - zn);
+}
+
 }  // namespace Common
 }  // namespace Game
 }  // namespace XG
