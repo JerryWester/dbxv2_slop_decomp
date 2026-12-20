@@ -276,6 +276,150 @@ void CommonSceneShadow::calcFrustumConvex(Eva::EmVector* points, Eva::EmVector* 
     }
 }
 
+void extrudePolygonsToAABB(std::vector<Eva::EmVector>& out_points,
+                           const std::vector<std::vector<Eva::EmVector> >& polys,
+                           const Eva::EmVector& light_dir,
+                           const Eva::EmVector& aabb_min,
+                           const Eva::EmVector& aabb_max) {
+    out_points.clear();
+    Eva::EmVector centroid;
+    centroid.Set(0.0f, 0.0f, 0.0f, 0.0f);
+    for (unsigned int i = 0; i < polys.size(); ++i) {
+        for (unsigned int j = 0; j < polys[i].size(); ++j) {
+            Eva::EmVector p;
+            p.Set(polys[i][j].x, polys[i][j].y, polys[i][j].z, 0.0f);
+            centroid.v = _mm_add_ps(centroid.v, p.v);
+            centroid.w += 1.0f;
+        }
+    }
+    centroid.v = _mm_div_ps(centroid.v, _mm_set1_ps(centroid.w));
+    centroid.w = 1.0f;
+
+    const float eps = 0.0001f;
+    for (unsigned int pass = 0; pass < 2; ++pass) {
+        for (unsigned int i = 0; i < polys.size(); ++i) {
+            for (unsigned int j = 0; j < polys[i].size(); ++j) {
+                Eva::EmVector pt = polys[i][j];
+                Eva::EmVector p1;
+                p1.Set(pt.x, pt.y, pt.z, 1.0f);
+                Eva::EmVector d = p1 - centroid;
+                float len = sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
+                if (len != 0.0f) {
+                    d.v = _mm_mul_ps(d.v, _mm_set1_ps(1.0f / len));
+                }
+                Eva::EmVector candidate = EmMathConst::vZero;
+                if (pass == 1) {
+                    Eva::EmVector neg_dir;
+                    neg_dir.Set(-light_dir.x, -light_dir.y, -light_dir.z, -light_dir.w);
+                    if (!clipRayAABB(candidate, p1, neg_dir, aabb_min, aabb_max)) continue;
+                } else {
+                    candidate = pt;
+                }
+                int unique = 1;
+                for (unsigned int k = 0; k < out_points.size() && unique; ++k) {
+                    const Eva::EmVector& q = out_points[k];
+                    if (q.x - eps < candidate.x && candidate.x < q.x + eps &&
+                        q.y - eps < candidate.y && candidate.y < q.y + eps &&
+                        q.z - eps < candidate.z && candidate.z < q.z + eps &&
+                        q.w - eps < candidate.w && candidate.w < q.w + eps) {
+                        unique = 0;
+                    }
+                }
+                if (unique) out_points.push_back(candidate);
+            }
+        }
+    }
+}
+
+void buildCapPolygon(std::vector<std::vector<Eva::EmVector> >& polys,
+                     std::vector<std::vector<Eva::EmVector> >& edges) {
+    unsigned int base_idx = static_cast<unsigned int>(polys.size());
+    if (edges.size() < 3) return;
+    if (edges.size() < 3) return;
+    polys.resize(base_idx + 1);
+    std::vector<Eva::EmVector>& cap = polys[base_idx];
+    std::vector<Eva::EmVector>& last = edges.back();
+    if (last.size() < 2) return;
+    cap.push_back(last[0]);
+    cap.push_back(last[1]);
+    edges.pop_back();
+    const float eps = 0.001f;
+    while (!edges.empty()) {
+        Eva::EmVector tail = cap.back();
+        int found_edge = -1;
+        int found_v = -1;
+        for (int i = static_cast<int>(edges.size()) - 1; i >= 0; --i) {
+            if (edges[i].size() != 2) continue;
+            for (int v = 0; v < 2; ++v) {
+                const Eva::EmVector& p = edges[i][v];
+                if (p.x - eps <= tail.x && tail.x <= p.x + eps &&
+                    p.y - eps <= tail.y && tail.y <= p.y + eps &&
+                    p.z - eps <= tail.z && tail.z <= p.z + eps) {
+                    found_edge = i;
+                    found_v = v;
+                    break;
+                }
+            }
+            if (found_edge >= 0) break;
+        }
+        if (found_edge >= 0) {
+            edges[found_edge].swap(edges.back());
+            cap.push_back(edges.back()[(found_v + 1) % 2]);
+        }
+        edges.pop_back();
+    }
+    if (!cap.empty()) cap.pop_back();
+}
+
+void clipPolygonByPlane(const std::vector<Eva::EmVector>& poly,
+                        const Eva::EmVector& plane,
+                        std::vector<Eva::EmVector>* out_poly,
+                        std::vector<Eva::EmVector>* out_intersections) {
+    if (poly.size() < 3 || !out_poly || !out_intersections) return;
+    int outside[64];
+    for (unsigned int i = 0; i < poly.size(); ++i) {
+        Eva::EmVector p;
+        p.Set(poly[i].x, poly[i].y, poly[i].z, 1.0f);
+        float d = p.x * plane.x + p.y * plane.y + p.z * plane.z;
+        outside[i] = (d > plane.w) ? 1 : 0;
+    }
+    for (unsigned int i = 0; i < poly.size(); ++i) {
+        unsigned int next = (i + 1) % poly.size();
+        if (outside[i] && outside[next]) continue;
+        Eva::EmVector p0, p1;
+        p0.Set(poly[i].x, poly[i].y, poly[i].z, 1.0f);
+        p1.Set(poly[next].x, poly[next].y, poly[next].z, 1.0f);
+        if (outside[i]) {
+            Eva::EmVector dir = p1 - p0;
+            float denom = dir.x * plane.x + dir.y * plane.y + dir.z * plane.z;
+            if (denom != 0.0f) {
+                float t = (plane.w - (p0.x * plane.x + p0.y * plane.y + p0.z * plane.z)) / denom;
+                if (t >= 0.0f && t <= 1.0f) {
+                    Eva::EmVector hit;
+                    hit.v = _mm_add_ps(p0.v, _mm_mul_ps(dir.v, _mm_set1_ps(t)));
+                    out_poly->push_back(hit);
+                    out_intersections->push_back(hit);
+                }
+            }
+            out_poly->push_back(poly[next]);
+        } else if (outside[next]) {
+            Eva::EmVector dir = p1 - p0;
+            float denom = dir.x * plane.x + dir.y * plane.y + dir.z * plane.z;
+            if (denom != 0.0f) {
+                float t = (plane.w - (p0.x * plane.x + p0.y * plane.y + p0.z * plane.z)) / denom;
+                if (t >= 0.0f && t <= 1.0f) {
+                    Eva::EmVector hit;
+                    hit.v = _mm_add_ps(p0.v, _mm_mul_ps(dir.v, _mm_set1_ps(t)));
+                    out_poly->push_back(hit);
+                    out_intersections->push_back(hit);
+                }
+            }
+        } else {
+            out_poly->push_back(poly[next]);
+        }
+    }
+}
+
 }  // namespace Common
 }  // namespace Game
 }  // namespace XG
