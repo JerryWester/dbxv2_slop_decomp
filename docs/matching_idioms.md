@@ -130,6 +130,12 @@ false `noexcept`, or replacement STL internals.
   not work. Write the helper's real body: its register use decides the result.
   `fncmp.py` skips static functions, so keep the manifest entry in the owning
   unit. See `Eva/EmMatrixMath.h` (`MultiplyMatrix`, `TransposeRotation`).
+- **Declare unknown XG callees as C++, not `extern "C"` (`/EHsc`):**
+  Under `/EHsc`, MSVC assumes `extern "C"` functions do not throw, so calling
+  an unknown callee declared `extern "C"` drops the caller's EH unwind frame
+  (`mov qword ptr [rsp+...], -2` and `nop`). Declare unknown XG callees as
+  ordinary C++ functions unless there is evidence for C linkage (seen in
+  `Log/Manager` `Log::ClearBuffer`).
 - **Matrix products (xgcore):** `EmMatrix operator*(const EmMatrix& a, const
   EmMatrix& b) { EmMatrix r = a; return *MultiplyMatrix(&r, &b); }` gives the
   interleaved `load, load, store` row copies. Copying `*MultiplyMatrix(&t, &b)`
