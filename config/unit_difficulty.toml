@@ -7151,6 +7151,21 @@ discoveries = ["The unit is compiled with /Ob2 (inline_level = 2): small helpers
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/Cast/EventCastCom"
+band = 4
+reason = "Claim #1328: EventCastCom, the game-controlled EventCastMob (RTTI, vtable dat_14110c278). 9/9 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "The class adds no fields (0x5d0 bytes) and overrides slots 0, 1, 2, 115 and 116 of EventCastMob. The other small bodies between 0x1407cf690 and 0x1407cfc60 are EventCast inline virtuals first emitted here, and are not part of this unit."
+scope_functions = ["0x1407cf4a0", "0x1407cf4d0", "0x1407cf4e0", "0x1407cf530", "0x1407cf6d0", "0x1407cf6f0", "0x1407cfbf0", "0x1407cfc60", "0x1407cfe70"]
+class_recovery = "reviewed"
+recovery_notes = "All overrides and both private helpers are exact. Helper names and the meanings of the special character codes are guesses. The quest system and session are still views."
+behavior = "Turns the character code in the quest data into the fighter to spawn: a fixed character, a random pick, a quest character by index or id, a copy of the host, the player's battle setup, or a partner chosen from the player's progress with a randomized level. vf01 copies the host's look, level, life and skills when the cast is a copy of the host."
+elapsed_hours = 0.2
+iterations = 8
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/Cast/EventCastFigure"
 band = 1
 reason = "Claim #1162: EventCastFigure, a cast deriving straight from EventCast. 20/20 exact with MSVC v141."

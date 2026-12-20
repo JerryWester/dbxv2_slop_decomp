@@ -193,6 +193,8 @@ public:
     void SetParts(int parts);  // ICF 0x140385160
     int GetParts20();       // ICF 0x1402a6bb0: m_parts20
     float GetValue24();     // ICF 0x1402a6b50: m_value24
+    int GetValue14();       // ICF 0x1400431e0: m_value14
+    int HasChara();         // ICF 0x14007d150: m_chara0c >= 0
     int GetValue18();       // ICF 0x14017aae0: m_value18
     void SetStat2(float value);  // 0x1407e66f0
     void SetScaled(int scaled) { m_scaled240 = scaled; }

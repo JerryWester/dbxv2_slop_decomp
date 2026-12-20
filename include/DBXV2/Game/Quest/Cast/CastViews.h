@@ -161,6 +161,10 @@ struct CastQuestSystem {
     int IsWatching();                               // sub_140155da0 (GUESS: name)
     int GetSlotChara(int slot);                     // sub_14080e810 (GUESS: name)
     int GetSlotValue(int slot);                     // sub_14080e7e0 (GUESS: name)
+    int GetArea();                                  // sub_14080e240 (GUESS: name)
+    unsigned int GetRandom(unsigned int slot);      // sub_14080e7b0 (GUESS: name)
+    int FindPartner(int index);                     // sub_140812760 (GUESS: name)
+    int GetKind() { return m_value_a0 >= 0x13 ? 0x12 : m_value_a0; }
     int GetHostIndex() {
         if (m_casts960 != nullptr) {
             EventCast* cast = m_casts960->GetHost();
@@ -188,7 +192,10 @@ struct CastQuestSystem {
 
     unsigned char m_unknown000[0xa0];
     int m_value_a0;
-    unsigned char m_unknown0a4[0x3e4 - 0xa4];
+    int m_value_a4;
+    unsigned char m_unknown0a8[0xac - 0xa8];
+    int m_seed_ac;  // GUESS: seed of the random fighter pick
+    unsigned char m_unknown0b0[0x3e4 - 0xb0];
     int m_value3e4;  // the last cast a mob attached to (GUESS)
     unsigned char m_unknown3e8[0x448 - 0x3e8];
     int m_chara448;
@@ -347,6 +354,7 @@ struct CastResources {
 extern CastResources* g_141568318;
 struct CastSession {
     bool IsOnline();  // sub_140850b50
+    int GetProgress();  // sub_1408506c0 (GUESS: name)
 };
 struct CastSessionOwner {
     CastSession* GetSession();  // sub_140828ce0

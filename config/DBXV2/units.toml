@@ -1759,6 +1759,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Quest/Cast/EventCastCom"
+complete = true
+functions = [
+  "0x1407cf4a0", "0x1407cf4d0", "0x1407cf4e0", "0x1407cf530",
+  "0x1407cf6d0", "0x1407cf6f0", "0x1407cfbf0", "0x1407cfc60",
+  "0x1407cfe70",
+]
+
+[[unit]]
 name = "Game/Quest/Cast/EventCastFigure"
 complete = true
 functions = [
