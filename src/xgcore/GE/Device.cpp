@@ -53,11 +53,6 @@ inline __m128 colorToVector(Color color) {
                                         (float)(int)((c >> 16) & 0xff)));
 }
 
-union Vector4Bits {
-    __m128 v;
-    Vector4 f;
-};
-
 }  // namespace
 
 // Command ids. GUESSES from the function names.
@@ -250,9 +245,8 @@ void DeviceBase::Clear(unsigned int flags, const Vector4& color, float depth, un
 }
 
 void DeviceBase::Clear(unsigned int flags, Color color, float depth, unsigned int stencil) {
-    Vector4Bits value;
-    value.v = colorToVector(color);
-    Clear(flags, value.f, depth, stencil);
+    __m128 value = colorToVector(color);
+    Clear(flags, reinterpret_cast<const Vector4&>(value), depth, stencil);
 }
 
 void DeviceBase::ClearRWTextureFloat(Texture2D* texture, const float values[4]) {

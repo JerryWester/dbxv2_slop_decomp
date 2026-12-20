@@ -6988,7 +6988,7 @@
 0x180105ee8 0x4a sub_180105ee8 kind=func
 0x180105f34 0x4a sub_180105f34 kind=func
 0x180105fc2 0x6 sub_180105fc2 kind=leaf
-0x180105fc8 0x6 sub_180105fc8 kind=leaf
+0x180105fc8 0x6 memcpy kind=leaf  # exact import jump stub: VCRUNTIME140.dll!memcpy via IAT 0x18010a5e0; C492 metadata identity, provider body not analyzed
 0x180105fce 0x6 sub_180105fce kind=leaf
 0x180105fd4 0xc sub_180105fd4 kind=leaf
 0x180105fe0 0xc sub_180105fe0 kind=leaf

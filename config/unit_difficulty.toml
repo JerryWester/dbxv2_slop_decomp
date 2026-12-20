@@ -1090,18 +1090,121 @@ module = "xgcore"
 name = "GE/Device"
 band = 3
 blockers = ["The dtor and Release need the #267 heap receiver contract (retail leaves rcx unset before heap Alloc/Free; plain cl /c loads &g_heap).", "Create: the Priority() zero reuse without the placement-delete spill needs evidence of the original link-time code generation (an LTCG-capable build of the unit, or a matched sibling showing the same pattern under plain cl /c) (same nothrow pattern as #523)."]
-reason = "Issue #187: ready queue rank 1, effort 4.39, medium confidence. The unsigned size <= 0 guard reproduces the sole remaining branch difference in SetConstantBufferRawData with v140; all 79 listed functions match."
+reason = "#1388/C493 standalone prerequisite preparation: replace the local Vector4Bits surrogate with an intrinsic vector viewed through the existing Vector4 API.89/92 exact6813/7011B unchanged; all181 own maps/orderedEH and all727 units42227 maps preserved, no new exact credit. Shared Math constructors remain an incomplete probe blocked on a separate GE/ShaderUtil claim. Existing heap/creation blockers and band3 retained."
 scope_reviewed = true
 layout_known = true
-scope_notes = "Reviewed the pending raw constant-buffer encoder: compute stage 5, slots below 14, nonnull data and positive size, command-list pointer at 0x10, virtual Allocate slot 4 with five qwords aligned to eight bytes, and command id 0x37. Exact comparison preserves the other 78 listed functions and their existing layouts."
-scope_functions = ["0x18001bef0", "0x180095840", "0x1800958b0", "0x1800e5840", "0x1800e5860", "0x1800e58c0", "0x1800e58f0", "0x1800e5900", "0x1800e5910", "0x1800e5950", "0x1800e5990", "0x1800e59a0", "0x1800e59c0", "0x1800e59e0", "0x1800e5a00", "0x1800e5a20", "0x1800e5a60", "0x1800e5a80", "0x1800e5ae0", "0x1800e5b30", "0x1800e5b70", "0x1800e5ba0", "0x1800e5bd0", "0x1800e5c80", "0x1800e5da0", "0x1800e5df0", "0x1800e5e40", "0x1800e5eb0", "0x1800e5f20", "0x1800e5f90", "0x1800e6020", "0x1800e6060", "0x1800e6090", "0x1800e60c0", "0x1800e60f0", "0x1800e6120", "0x1800e6160", "0x1800e6190", "0x1800e61e0", "0x1800e6210", "0x1800e6260", "0x1800e6290", "0x1800e62c0", "0x1800e6320", "0x1800e6360", "0x1800e63d0", "0x1800e6400", "0x1800e6450", "0x1800e64b0", "0x1800e6510", "0x1800e6580", "0x1800e65e0", "0x1800e6640", "0x1800e66b0", "0x1800e6700", "0x1800e6750", "0x1800e67c0", "0x1800e6800", "0x1800e6840", "0x1800e6880", "0x1800e68c0", "0x1800e6900", "0x1800e69a0", "0x1800e6a00", "0x1800e6a90", "0x1800e6b30", "0x1800e6b90", "0x1800e6c20", "0x1800e6c90", "0x1800e6d00", "0x1800e6d60", "0x1800e6dc0", "0x1800e6e20", "0x1800e6e80", "0x1800e6f00", "0x1800e6f90", "0x1800e6fc0", "0x1800e7050", "0x1800e7090", "0x1800e70c0", "0x1800e7130", "0x1800e71a0", "0x1800e71e0", "0x1800e7210", "0x1800e7250", "0x1800e7290", "0x1800e72f0", "0x1800e7340", "0x1800e7390", "0x1800e73f0", "0x1800e7450", "0x1800e74c0"]
+scope_notes = "#1388 locks the existing92 VAs without adding functions. Only Clear(Color) temporary representation and the identified memcpy import-stub symbol change; no shared Math.h constructor is landed. Intrinsic128-bit value holds the four scalar color components used through the established Vector4 const-reference contract. Successful targeted and complete builds preserve all181 source maps, all92 listed matching results and orderedEH, especially Clear(Color)278/278B. Complete keep-going diagnosis of the separately saved constructor probe identifies only ShaderUtil::ApplyGammaBias anonymous-union C2280. That unclaimed body is not edited or analyzed. Earlier scope evidence retained: Reviewed the pending raw constant-buffer encoder: compute stage 5, slots below 14, nonnull data and positive size, command-list pointer at 0x10, virtual Allocate slot 4 with five qwords aligned to eight bytes, and command id 0x37. Exact comparison preserves the other 78 listed functions and their existing layouts."
+scope_functions = [
+    "0x18001bef0",
+    "0x180095840",
+    "0x1800958b0",
+    "0x1800e5840",
+    "0x1800e5860",
+    "0x1800e58c0",
+    "0x1800e58f0",
+    "0x1800e5900",
+    "0x1800e5910",
+    "0x1800e5950",
+    "0x1800e5990",
+    "0x1800e59a0",
+    "0x1800e59c0",
+    "0x1800e59e0",
+    "0x1800e5a00",
+    "0x1800e5a20",
+    "0x1800e5a60",
+    "0x1800e5a80",
+    "0x1800e5ae0",
+    "0x1800e5b30",
+    "0x1800e5b70",
+    "0x1800e5ba0",
+    "0x1800e5bd0",
+    "0x1800e5c80",
+    "0x1800e5da0",
+    "0x1800e5df0",
+    "0x1800e5e40",
+    "0x1800e5eb0",
+    "0x1800e5f20",
+    "0x1800e5f90",
+    "0x1800e6020",
+    "0x1800e6060",
+    "0x1800e6090",
+    "0x1800e60c0",
+    "0x1800e60f0",
+    "0x1800e6120",
+    "0x1800e6160",
+    "0x1800e6190",
+    "0x1800e61e0",
+    "0x1800e6210",
+    "0x1800e6260",
+    "0x1800e6290",
+    "0x1800e62c0",
+    "0x1800e6320",
+    "0x1800e6360",
+    "0x1800e63d0",
+    "0x1800e6400",
+    "0x1800e6450",
+    "0x1800e64b0",
+    "0x1800e6510",
+    "0x1800e6580",
+    "0x1800e65e0",
+    "0x1800e6640",
+    "0x1800e66b0",
+    "0x1800e6700",
+    "0x1800e6750",
+    "0x1800e67c0",
+    "0x1800e6800",
+    "0x1800e6840",
+    "0x1800e6880",
+    "0x1800e68c0",
+    "0x1800e6900",
+    "0x1800e69a0",
+    "0x1800e6a00",
+    "0x1800e6a90",
+    "0x1800e6b30",
+    "0x1800e6b90",
+    "0x1800e6c20",
+    "0x1800e6c90",
+    "0x1800e6d00",
+    "0x1800e6d60",
+    "0x1800e6dc0",
+    "0x1800e6e20",
+    "0x1800e6e80",
+    "0x1800e6f00",
+    "0x1800e6f90",
+    "0x1800e6fc0",
+    "0x1800e7050",
+    "0x1800e7090",
+    "0x1800e70c0",
+    "0x1800e7130",
+    "0x1800e71a0",
+    "0x1800e71e0",
+    "0x1800e7210",
+    "0x1800e7250",
+    "0x1800e7290",
+    "0x1800e72f0",
+    "0x1800e7340",
+    "0x1800e7390",
+    "0x1800e73f0",
+    "0x1800e7450",
+    "0x1800e74c0",
+]
 class_recovery = "partial"
-recovery_notes = "#525 extension: 13 DeviceBase members added; 89/92 exact. DeviceBase has a vptr (virtual dtor). Its vtable folds with ??_7DeviceWin32Dx11 (identical contents), which replaces the old m_unk00 field. Create allocates the 4-byte Priority; Release frees it. Command ids filled in: CLEAR 0x08 (0x11 qwords allocated, 8 written), VIEWPORT 0x0e, VS/PS constant float 0x2e/0x32 (0x2f/0x33 for a single register), VS/PS constant bool 0x31/0x35, RW_GENERIC_BUFFER 0x3b, CLIP_PLANE 0x3d. The PS bool setter allocates with 8-byte alignment where the VS one uses 16. Clear(Color) converts A8R8G8B8 with an rcp+2xNewton reciprocal of 255 and _mm_set_ps of int casts, then inlines Clear(Vector4). Completion covers only the listed command-encoding methods. Device creation/release and additional named encoders remain outside this manifest; raw platform objects, command execution and broader resource lifetime are not fully recovered."
-behavior = "Record render/compute state, draw/dispatch and resource-binding commands; reject raw constant-buffer data outside compute stage, valid slots, nonnull data and positive sizes."
-elapsed_hours = 0.015
-iterations = 1
-discoveries = ["For this v140 build, spelling the unsigned size check as <= 0 retains the target's jbe branch; == 0 emits je despite equivalent input behavior.", "The final 108-byte encoder match preserves all 78 earlier matches."]
-deferred_reason = "#525: the dtor and Release differ only by the documented g_heap rcx load before Free. Create (0x67 vs 0x5e) also differs in the zero-register and EH shape around XG_NEW Priority(). A zeroing Priority ctor reproduces the target zero reuse but adds the placement-delete spill the target omits (the same LTCG pattern as #523), so it was not kept."
+recovery_notes = "89/92 exact6813/7011B, no new functions or bytes matched. The three existing dtor/Release/Create mismatches and their heap/allocation-contract blockers remain unchanged. The local type-punning union is removed without changing any181 source instruction/relocation map or orderedEH. Full checked Ninja0 plus checked no-work dry run precede the final snapshot; all8570 exacts and all727 units42227 maps remain identical. All155 saved Math-dependent object code/relocs/orderedEH are identical. No shared constructor declaration, complete class extent/API, raw platform ownership, command-execution recovery or native/runtime exception equivalence is claimed."
+behavior = "Record render/compute state, draw/dispatch and resource-binding commands; reject raw constant-buffer data outside compute stage, valid slots, nonnull data and positive sizes. Clear(Color) now holds the already computed SIMD color in an intrinsic local and uses its existing four-float view; command encoding and every listed function remain byte-identical. This prepares the caller representation for a later separately verified shared-math declaration contract."
+elapsed_hours = 0.6227
+iterations = 6
+discoveries = [
+    "For this v140 build, spelling the unsigned size check as <= 0 retains the target's jbe branch; == 0 emits je despite equivalent input behavior.",
+    "The final 108-byte encoder match preserves all 78 earlier matches.",
+    "Historical recovery note before #1388, preserved verbatim: #525 extension: 13 DeviceBase members added; 89/92 exact. DeviceBase has a vptr (virtual dtor). Its vtable folds with ??_7DeviceWin32Dx11 (identical contents), which replaces the old m_unk00 field. Create allocates the 4-byte Priority; Release frees it. Command ids filled in: CLEAR 0x08 (0x11 qwords allocated, 8 written), VIEWPORT 0x0e, VS/PS constant float 0x2e/0x32 (0x2f/0x33 for a single register), VS/PS constant bool 0x31/0x35, RW_GENERIC_BUFFER 0x3b, CLIP_PLANE 0x3d. The PS bool setter allocates with 8-byte alignment where the VS one uses 16. Clear(Color) converts A8R8G8B8 with an rcp+2xNewton reciprocal of 255 and _mm_set_ps of int casts, then inlines Clear(Vector4). Completion covers only the listed command-encoding methods. Device creation/release and additional named encoders remain outside this manifest; raw platform objects, command execution and broader resource lifetime are not fully recovered.",
+    "Calibration #1388 only: claim creation2026-12-20T16:56:10Z to standalone verification 2026-12-20T17:33:31.718743+00:00, elapsed_hours0.6227, including build queues, rollback and coordinator waits, not active labor. Six Device.cpp compiler stages: initial empty-union fix, restoration, intrinsic form(a), checked restoration, exact constructor-probe diagnostic replay, standalone Math-main context. This is not six distinct hypotheses. Legacy stored elapsed_hours0.015/iterations1 is preserved here; old annotation references #187 and subsequent #525 extension without a separate historical timing, so no cumulative or #525 time is inferred.",
+    "Claim #1388 selected under C488/C490 as an explicit declaration prerequisite, compared with ready EmLockFreeSync band3 effort2.18; existing GE blocked queue rank33,band3,effort11.88,confidencehigh describes the old3/198B pending functions, not this narrow preparation. Fresh main d1efbdce included the newer mob work; baseline full NJ8570 exact,727source units42227maps,Device89/92 exact6813/7011B with181 source maps. Prior #187/#525 histories reviewed. All92 starts claimed and raced; an immediate GitHub list replication lag was resolved on the same #1388 issue, without duplicate POST.",
+    "Constructor probe, INCOMPLETE BUILD, not a landed declaration or full regression result: Math.h plus empty Vector4Bits ctor compiled Device but Clear(Color) regressed278->309B with an extra GS cookie. Restored. C491 form(a), removing the surrogate union and using intrinsic __m128 plus an existing Vector4 view, restores278/278 and all181 maps/orderedEH with both constructor sets in a targeted build. Forms(b)/(c) were not tried. Subsequent full builds failed ShaderUtil.cpp112 C2280. Their later snapshot commands initially masked Ninja exit2; the mistaken full-success reports were explicitly corrected before any push, and mixed snapshots/EH audits marked invalid as full verification.",
+    "C493 diagnosis: the exact constructor probe was replayed with NJ -k0, Ninja own exit2 recorded; all independent commands continued and only build/xgcore/base/GE/ShaderUtil.obj failed, ApplyGammaBias anonymous union default construction C2280. No global success snapshot was taken. Shared Math.h restored byte-for-byte to main; only Device intrinsic representation and the C492 metadata rename retained. The final gate checks Ninja own exit0, then requires checked dry-run exit0/no work before allowing a snapshot. No unclaimed ShaderUtil or TextDraw body changed; failed constructor probes produce no accepted cross-unit partial scores in this commit.",
+    "C492 linkage identity: xgcore0x180105fc8 is the6-byte import jump stub to IAT0x18010a5e0 VCRUNTIME140.dll!memcpy. Only its symbol is named; no provider implementation was read. Four shader-constant call relocations now verify directly. Remaining exact-function data aliases are #525 DeviceBase/DeviceWin32Dx11 vtable fold at exact export0x180356b70, and the Clear(Color) compiler pool at0x180357d10. Under C479 exactly16 nonexec bytes from the directly referenced own function prove four255.0f scalars and equal the sourceCOFF pool. No dispatch/RTTI/game-data table or native provider body read.",
+    "Standalone final verification: checked full NJ exit0 and no-work dry run pass; all8570 previous exacts, all727 source units42227 instruction/full-relocation maps and all155 saved Math-dependent orderedEH maps are identical to baseline. Device remains89/92 exact6813/7011B with all181 maps/orderedEH unchanged. All6 exact-function physical refs resolved (4named memcpy,2 documented/verified data aliases); source vtables and weak fallbacks unchanged.119 tooling tests, progress/rank/schema/diff checks run before push. Zero new exact credit and no live game/native-EH equivalence harness. The former full-build reporting error was a validation failure caught and corrected before publishing code; no failed constructor declaration is committed.",
+]
+deferred_reason = "#525: the dtor and Release differ only by the documented g_heap rcx load before Free. Create (0x67 vs 0x5e) also differs in the zero-register and EH shape around XG_NEW Priority(). A zeroing Priority ctor reproduces the target zero reuse but adds the placement-delete spill the target omits (the same LTCG pattern as #523), so it was not kept. #1388/C493 lands standalone Device preparation only. Shared Vector4/Color constructor probe remains incomplete: the complete -k0 build fails only GE/ShaderUtil::ApplyGammaBias anonymous-union default construction. Release this claim after landing, claim ShaderUtil separately, then reclaim TextDrawMulti before any shared constructor/CDC80 source work. No further Device syntax/type variant is pending."
 
 [[unit]]
 module = "xgcore"
