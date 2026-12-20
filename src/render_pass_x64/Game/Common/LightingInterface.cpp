@@ -316,23 +316,22 @@ void LightingInterface::assignLightCharaForVFX(Eva::EmDrawContext* context) {
 int LightingInterface::calcLuminance(float& lum, float& atten, const Eva::EmLight* light,
                                      const Eva::EmVector& target) {
     Eva::EmVector diff = target - light->m_position;
-    float dist = sqrtf(diff.x * diff.x + diff.y * diff.y + diff.z * diff.z) - 1.0f;
-    float a = 1.0f;
-    if (dist > light->m_attenuation_start) {
-        if (dist >= light->m_attenuation_end) {
-            a = 0.0f;
-        } else {
-            a = 1.0f - (dist - light->m_attenuation_start) / (light->m_attenuation_end - light->m_attenuation_start);
-        }
+    float dist = sqrtf((diff.x * diff.x + diff.y * diff.y) + diff.z * diff.z) - 1.0f;
+    if (dist <= light->m_attenuation_start) {
+        atten = 1.0f;
+    } else if (dist >= light->m_attenuation_end) {
+        atten = 0.0f;
+    } else {
+        atten = 1.0f - (dist - light->m_attenuation_start) / (light->m_attenuation_end - light->m_attenuation_start);
     }
-    atten = a;
     if (atten <= 0.0f) return 0;
 
     Eva::EmColor d = light->m_diffuse;
     Eva::EmColor s = light->m_specular;
-    float d_lum = (d.r * 0.299f + d.g * 0.587f + d.b * 0.114f) * d.a;
-    float s_lum = (s.r * 0.299f + s.g * 0.587f + s.b * 0.114f) * s.a;
-    float max_c = (d_lum < s_lum) ? s_lum : d_lum;
+    float d_lum = ((d.r * 0.299f + d.g * 0.587f) + d.b * 0.114f) * d.a;
+    float s_lum = ((s.r * 0.299f + s.g * 0.587f) + s.b * 0.114f) * s.a;
+    float max_c = d_lum;
+    if (s_lum > max_c) max_c = s_lum;
     lum = max_c * atten;
     return 1;
 }
