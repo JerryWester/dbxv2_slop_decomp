@@ -888,6 +888,19 @@ elapsed_hours = 0.737913
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/MobShareStateFloatDown"
+band = 3
+reason = "#1397: floating knockdown state. 3/4 exact, all written."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x14012ba20", "0x14012bba0", "0x14012be00", "0x14012bee0"]
+scope_notes = "Vtable slots from RTTI, constructor from the state factory 0x140118f20."
+class_recovery = "partial"
+recovery_notes = "PlayFloatAction 0xe0 vs 0xe1 bytes: retail saves rbx at entry instead of rdi in the time-stop branch. OnUpdate (0x257 vs 0x24e bytes): order of the vector products while held at the ceiling, as in SpinDown and MoveJump."
+behavior = "Knocked up and floating: applies the heavy stamina break for damage type 0x15, picks the action from a [behind][delay over][type] table, plays it again when the launch delay ends, counts the rise under the ceiling, and lands in Bounce, Down or DownRecovery (types 6 and 0x15 return to idle when the action ends)."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/MobShareStateWallDown"
 band = 3
 reason = "#1396: wall splat state. 1/3 exact, all written."

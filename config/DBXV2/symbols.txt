@@ -5394,10 +5394,10 @@
 0x14012b7f0 0x18e ?OnUpdate@MobShareStateFall@Battle@Game@XG@@UEAAHM@Z kind=func  # high
 0x14012b980 0x34 XG::Game::Battle::MobSharedStateFlashRevive::vf01 kind=func  # guess
 0x14012b9c0 0x59 shared_vfunc_14012B9C0 kind=func  # guess
-0x14012ba20 0x17a XG::Game::Battle::MobShareStateFloatDown::vf01 kind=func  # guess
-0x14012bba0 0x257 XG::Game::Battle::MobShareStateFloatDown::vf03 kind=func  # guess
-0x14012be00 0xe0 sub_14012be00 kind=func
-0x14012bee0 0x11 XG::Game::Battle::MobShareStateFloatDown::vf16 kind=leaf  # guess
+0x14012ba20 0x17a ?OnEnter@MobShareStateFloatDown@Battle@Game@XG@@UEAAXXZ kind=func
+0x14012bba0 0x257 ?OnUpdate@MobShareStateFloatDown@Battle@Game@XG@@UEAAHM@Z kind=func
+0x14012be00 0xe0 ?PlayFloatAction@MobShareStateFloatDown@Battle@Game@XG@@AEAAXXZ kind=func
+0x14012bee0 0x11 ?Reset@MobShareStateFloatDown@Battle@Game@XG@@UEAAXXZ kind=leaf
 0x14012bf00 0xd6 ?OnEnter@MobShareStateFw@Battle@Game@XG@@UEAAXXZ kind=func  # high
 0x14012bfd6 0x3e frag_14012bfd6 kind=frag
 0x14012c014 0xf0 frag_14012c014 kind=frag

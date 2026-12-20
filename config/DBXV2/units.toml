@@ -1544,6 +1544,17 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/MobShareStateFloatDown"
+source = "src/DBXV2/Game/Battle/MobShareStateFloatDown.cpp"
+complete = false
+functions = [
+  "0x14012ba20",
+  "0x14012bba0",
+  "0x14012bee0",
+  "0x14012be00",
+]
+
+[[unit]]
 name = "Game/Battle/MobShareStateFw"
 source = "src/DBXV2/Game/Battle/MobShareStateFw.cpp"
 complete = false

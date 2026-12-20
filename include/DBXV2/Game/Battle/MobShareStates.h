@@ -146,20 +146,6 @@ public:
 };
 static_assert(sizeof(MobShareStateInvincibleSway) == 0x28, "MobShareStateInvincibleSway size");
 
-class MobShareStateFloatDown : public MobStateShareBase {
-public:
-    explicit MobShareStateFloatDown(Mob* mob) : MobStateShareBase(mob, MOB_STATE_FLOAT_DOWN, -1) {
-        Reset();
-    }
-    void OnEnter() override;                  // [1] 0x14012ba20
-    int OnUpdate(float dt) override;          // [3] 0x14012bba0
-    virtual void Reset();                     // [16] 0x14012bee0
-
-private:
-    unsigned char m_data28[0x58];
-};
-static_assert(sizeof(MobShareStateFloatDown) == 0x80, "MobShareStateFloatDown size");
-
 class MobShareStateKuzureDown : public MobStateShareBase {
 public:
     explicit MobShareStateKuzureDown(Mob* mob) : MobStateShareBase(mob, MOB_STATE_KUZURE_DOWN, 0xaf) {}
