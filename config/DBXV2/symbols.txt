@@ -14317,7 +14317,7 @@
 0x1402cce00 0x35 ?SetHtmlText@TextDraw@Message@Common@Game@XG@@QEAAXPEB_W@Z kind=func  # behavior-derived; claim #1357
 0x1402cce40 0x20 ?SetHtmlTextWithDefaultScale@TextDrawMulti@Message@Common@Game@XG@@QEAAXIIPEB_W@Z kind=func  # behavior-derived; claim #1357
 0x1402cce60 0x1d ?CallCce80@TextDraw@Message@Common@Game@XG@@QEAAX_K@Z kind=leaf  # address-named TextDraw forwarder,opaque64-bit argument only; #1357
-0x1402cce80 0xdfa ?sub_1402cce80@Message@Common@Game@XG@@YAXPEAVTextDrawMulti@1234@II_K@Z kind=func  # neutral observed call ABI only; body/original prototype unreviewed
+0x1402cce80 0xdfa ?SetHtmlTextFitToWidth@TextDrawMulti@Message@Common@Game@XG@@QEAAXIIPEB_W@Z kind=func  # behavior-derived; full body reviewed under #1392/C511
 0x1402cdc80 0x310 ?DrawTextCanvasRect@Message@Common@Game@XG@@YAXPEAVEmDrawContext@Eva@4@IMMMM@Z kind=func  # #1357 behavior-derived client contract; original owner/name unknown
 0x1402cdf90 0x4b ?DrawTextCanvasDecal@Message@Common@Game@XG@@YAXPEAVEmDrawContext@Eva@4@IMMMMMMMMMPEAVSampler@GE@4@@Z kind=func  # #1392 behavior-derived client; chained extent1245B proved, original owner/name unknown
 0x1402cdfdb 0x3f3 frag_1402cdfdb kind=frag
@@ -69016,7 +69016,7 @@
 0x140eb0e02 0x6 sub_140eb0e02 kind=leaf
 0x140eb0e08 0x6 sub_140eb0e08 kind=leaf
 0x140eb0e0e 0x6 sub_140eb0e0e kind=leaf
-0x140eb0e14 0x6 sub_140eb0e14 kind=leaf
+0x140eb0e14 0x6 wcsstr kind=leaf  # FF25 import stub -> VCRUNTIME140.dll!wcsstr; #1392/C517, provider body unread
 0x140eb0e1a 0x6 sub_140eb0e1a kind=leaf
 0x140eb0e20 0x6 sub_140eb0e20 kind=leaf
 0x140eb0e26 0x6 sub_140eb0e26 kind=leaf

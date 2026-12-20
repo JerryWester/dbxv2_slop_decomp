@@ -46,6 +46,9 @@ public:
     void SetHtmlText(unsigned int kind, unsigned int slot, const wchar_t* text);
     void SetHtmlTextWithDefaultScale(unsigned int kind, unsigned int slot,
                                      const wchar_t* text);
+    // Fits nonempty lines while compensating embedded image width attributes.
+    void SetHtmlTextFitToWidth(unsigned int kind, unsigned int slot,
+                               const wchar_t* text);
     // Only the fixed borrowed movie slot and four words are established.
     void CallMovieSlot32(unsigned int first, unsigned int second,
                          unsigned int third, unsigned int fourth);

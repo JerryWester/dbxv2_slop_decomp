@@ -11,6 +11,11 @@
 #include <cstring>
 #include <cmath>
 #include <cwchar>
+#include <cstdlib>
+#include <algorithm>
+#include <string>
+#include <utility>
+#include <vector>
 #include "Afx/IFramework.h"
 #include "Eva/EmCanvas.h"
 #include "RenderPass/OrthoMatrix.h"
@@ -48,8 +53,11 @@ __declspec(dllimport) void IggyPlayerDrawTilesEnd(void* player);
 extern const wchar_t* g_14148e458;
 // Observed call contract only. The helper's body and original owner are unknown.
 extern int sub_1402ced70(TextDrawMulti* self, unsigned int kind, unsigned int slot);
-extern void sub_1402cce80(TextDrawMulti* self, unsigned int kind, unsigned int slot,
-                          std::uintptr_t argument);
+// Shared wide-to-narrow helper, identified by its import references and callers.
+// Encoding and the final argument's meaning remain unknown; the body is opaque.
+void sub_1402ab850(char* output, int count, const wchar_t* text, int last_word);
+// Observed shared wide formatter; return is unused and the body is opaque.
+void sub_1401be840(wchar_t* output, std::size_t count, const wchar_t* format, ...);
 
 TextDrawCache::TextDrawCache() : m_monitor(0) {
     m_buffer = nullptr;
@@ -337,8 +345,9 @@ void TextDraw::CallCb690(std::uintptr_t argument) {
 }
 
 void TextDraw::CallCce80(std::uintptr_t argument) {
-    // Live shared Manager; the callee's body and original prototype are unknown.
-    sub_1402cce80(&g_141582dc8->m_multi, m_kind, m_slot, argument);
+    // Keep the handle's original pointer-sized interface to the recovered helper.
+    g_141582dc8->m_multi.SetHtmlTextFitToWidth(m_kind, m_slot,
+        reinterpret_cast<const wchar_t*>(argument));
 }
 
 void TextDraw::RefreshParameters() {
@@ -398,8 +407,7 @@ void TextDraw::ConfigureText(unsigned int kind, const wchar_t* text,
                               unsigned int fallback_value) {
     ConfigureSlot(kind, 0, text, requested, cache_value, fallback_value, 0, 0);
     if (text) {
-        sub_1402cce80(&g_141582dc8->m_multi, m_kind, m_slot,
-                       reinterpret_cast<std::uintptr_t>(text));
+        g_141582dc8->m_multi.SetHtmlTextFitToWidth(m_kind, m_slot, text);
     }
 }
 
@@ -972,6 +980,108 @@ void TextDrawMulti::SetHtmlTextWithDefaultScale(unsigned int kind, unsigned int 
     // Initialize succeeded; kind < 6 and slot < m_count.
     m_params[kind][slot].m_scale48 = 1.0f;
     SetHtmlText(kind, slot, text);
+}
+
+void TextDrawMulti::SetHtmlTextFitToWidth(unsigned int kind, unsigned int slot,
+                                         const wchar_t* text) {
+    // Initialize succeeded; kind < 6 and slot < m_count, as in SetHtmlText.
+    m_params[kind][slot].m_scale48 = 1.0f;
+    if (!text) {
+        m_params[kind][slot].m_scale48 = 1.0f;
+        SetHtmlText(kind, slot, text);
+        return;
+    }
+
+    const std::size_t length = std::wcslen(text);
+    const float available_width = m_params[kind][slot].param.m_width10;
+    std::vector<std::size_t> line_starts;
+    const wchar_t* current = text;
+    do {
+        line_starts.push_back(static_cast<std::size_t>(current - text));
+        current = std::wcsstr(current, L"<br>");
+        if (current) current += 4;
+    } while (current);
+
+    float scale = 1.0f;
+    std::vector<std::pair<std::size_t, std::size_t>> image_widths;
+    for (unsigned int line_index = 0; line_index < line_starts.size(); ++line_index) {
+        const std::size_t start = line_starts[line_index];
+        const unsigned int next_line = line_index + 1;
+        const std::size_t count = next_line < line_starts.size()
+            ? line_starts[next_line] - start - 4 : length - start;
+        if (!count) continue;
+
+        std::wstring line(text + start, count);
+        unsigned int image_width = 0;
+        std::size_t cursor = 0;
+        while (cursor < count) {
+            const std::size_t image = line.find(L"<img", cursor);
+            if (image == std::wstring::npos) break;
+            std::size_t position = image + 4;
+            const std::size_t end = line.find(L">", position);
+            if (end == std::wstring::npos) break;
+            std::size_t remaining = end - position;
+            std::pair<std::size_t, std::size_t> range;
+            const wchar_t* markers[] = {L"width", L"=", L"\""};
+            unsigned int marker = 0;
+            for (; marker < 3; ++marker) {
+                const std::size_t found = line.find(markers[marker], position);
+                if (found == std::wstring::npos || remaining < found - position) break;
+                remaining -= found - position;
+                if (!remaining) break;
+                position = found + std::wcslen(markers[marker]);
+            }
+            if (marker == 3 && position != std::wstring::npos) {
+                range.first = position;
+                const std::size_t quote = line.find(L"\"", position);
+                if (quote != std::wstring::npos && quote - position <= remaining) {
+                    range.second = quote - position;
+                    std::wstring width = line.substr(range.first, range.second);
+                    char buffer[32];
+                    sub_1402ab850(buffer, 32, width.c_str(), 0);
+                    image_width += std::atoi(buffer);
+                    range.first += start;
+                    image_widths.push_back(range);
+                }
+            }
+            cursor = end + 1;
+        }
+
+        SetHtmlText(kind, slot, line.c_str());
+        const float measured_width = m_params[kind][slot].m_unknown4c;
+        const float excess = measured_width - available_width;
+        if (excess > 0.0f) {
+            const float text_width = measured_width - static_cast<float>(image_width);
+            if (text_width > excess) {
+                scale = (std::min)(scale, (text_width - excess) / text_width);
+            } else {
+                m_params[kind][slot].m_scale48 = 1.0f;
+                SetHtmlText(kind, slot, text);
+                return;
+            }
+        }
+    }
+
+    const float image_scale = 1.0f / scale;
+    std::wstring output;
+    unsigned int copied = 0;
+    for (unsigned int i = 0; i < image_widths.size(); ++i) {
+        const auto& range = image_widths[i];
+        output.append(std::wstring(text), copied, range.first - copied);
+        copied = static_cast<unsigned int>(range.first + range.second);
+        std::wstring width = std::wstring(text).substr(range.first, range.second);
+        char buffer[32];
+        sub_1402ab850(buffer, 32, width.c_str(), 0);
+        const unsigned int original_width = std::atoi(buffer);
+        const long long adjusted_width = static_cast<long long>(
+            static_cast<float>(original_width) * image_scale + 0.5f);
+        wchar_t formatted[32];
+        sub_1401be840(formatted, 32, L"%d", adjusted_width);
+        output.append(formatted);
+    }
+    if (copied < length) output.append(text + copied);
+    m_params[kind][slot].m_scale48 = scale;
+    SetHtmlText(kind, slot, output.c_str());
 }
 
 void TextDrawMulti::ClearEntries() {
