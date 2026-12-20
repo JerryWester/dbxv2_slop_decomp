@@ -9,6 +9,7 @@
 #include "XG/Heap.h"
 #include <cstddef>
 #include <cstring>
+#include <cmath>
 #include <cwchar>
 #ifdef interface
 #undef interface
@@ -286,6 +287,23 @@ void TextDraw::CallCce80(std::uintptr_t argument) {
     sub_1402cce80(&g_141582dc8->m_multi, m_kind, m_slot, argument);
 }
 
+void TextDraw::RefreshParameters() {
+    if (m_kind < 6) {
+        // Live initialized Manager; the stored slot is below its entry count.
+        TextDrawManager* manager = g_141582dc8;
+        if (manager->m_multi.m_movie) {
+            manager->m_multi.m_params[m_kind][m_slot].m_unknown70 = 0;
+        }
+        manager->m_multi.m_params[m_kind][m_slot].param.m_changeMask40 = 0xff;
+        manager = g_141582dc8;
+        float rounded = static_cast<float>(
+            std::floor(static_cast<double>(m_param.m_unknown24 * 10.0f + 0.5f)) * 0.1);
+        m_param.SetFloat24(rounded);
+        manager->m_multi.m_params[m_kind][m_slot].param.CopyChangedFrom(m_param);
+        manager->m_multi.RefreshEntry(m_kind, m_slot);
+    }
+}
+
 void TextDraw::ConfigureSlot(unsigned int kind, unsigned int selector,
                               const wchar_t* text, unsigned int requested,
                               unsigned int cache_value, unsigned int fallback_value,
@@ -329,6 +347,13 @@ void TextDraw::ConfigureText(unsigned int kind, const wchar_t* text,
         sub_1402cce80(&g_141582dc8->m_multi, m_kind, m_slot,
                        reinterpret_cast<std::uintptr_t>(text));
     }
+}
+
+void TextDraw::ConfigureTextSlot(unsigned int kind, const wchar_t* text,
+                                 unsigned int requested, unsigned int cache_value,
+                                 unsigned int fallback_value, unsigned int word74,
+                                 unsigned int word90) {
+    ConfigureSlot(kind, 0, text, requested, cache_value, fallback_value, word74, word90);
 }
 
 int HasSharedTextDrawManager() {
