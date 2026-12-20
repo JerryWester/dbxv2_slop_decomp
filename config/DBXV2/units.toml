@@ -1748,6 +1748,17 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/MobShareStateStopDamage"
+source = "src/DBXV2/Game/Battle/MobShareStateStopDamage.cpp"
+complete = false
+functions = [
+  "0x1401368a0",
+  "0x1401369e0",
+  "0x140136d00",
+  "0x140136e00",
+]
+
+[[unit]]
 name = "Game/Battle/MobShareStateStun"
 source = "src/DBXV2/Game/Battle/MobShareStateStun.cpp"
 complete = true

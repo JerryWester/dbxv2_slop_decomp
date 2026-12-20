@@ -175,23 +175,6 @@ private:
 };
 static_assert(sizeof(MobShareStateParalysisDamage) == 0x30, "MobShareStateParalysisDamage size");
 
-class MobShareStateStopDamage : public MobStateShareBase {
-public:
-    explicit MobShareStateStopDamage(Mob* mob)
-        : MobStateShareBase(mob, MOB_STATE_STOP_DAMAGE, -1), m_value28(0) {
-        Reset();
-    }
-    void OnEnter() override;                  // [1] 0x1401369e0
-    void OnExit() override;                   // [2] 0x1401368a0
-    int OnUpdate(float dt) override;          // [3] 0x140136d00
-    virtual void Reset();                     // [16] 0x140136e00
-
-private:
-    int m_value28;
-    unsigned char m_data2c[0x14];
-};
-static_assert(sizeof(MobShareStateStopDamage) == 0x40, "MobShareStateStopDamage size");
-
 class MobShareStateCmnReaction : public MobStateShareBase {
 public:
     explicit MobShareStateCmnReaction(Mob* mob) : MobStateShareBase(mob, MOB_STATE_CMN_REACTION, -1) {
