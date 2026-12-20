@@ -446,13 +446,13 @@ int Command::vf37(unsigned int cancelMask, int ignoreRoot) {
     return 0;
 }
 
-int Command::vf20() { return IsButtonHeld(m_ringHeadC20, BCM_BTN_GUARD, 0, -1); }
+int Command::vf20() { return IsButtonHeld(m_ringHeadC20, BCM_BTN_BOOST, 0, -1); }
 
 int Command::vf19() {
     int idx = m_ringHeadC20;
     int win = GetInputBufferWindow();
     for (int i = 0; i < win; ++i) {
-        if (CheckStandEdge(this, idx, BCM_BTN_GUARD, 0)) {
+        if (CheckStandEdge(this, idx, BCM_BTN_BOOST, 0)) {
             return 1;
         }
         idx = (idx - 1) & 0x3f;
@@ -488,10 +488,10 @@ int Command::vf22() {
 }
 
 int Command::vf17() {
-    if (IsButtonHeld(m_ringHeadC20, BCM_BTN_BOOST_DASH, 1, -1)) {
+    if (IsButtonHeld(m_ringHeadC20, BCM_BTN_DESCEND, 1, -1)) {
         return 1;
     }
-    if (IsButtonHeld(m_ringHeadC20, BCM_BTN_STEP, 1, -1) &&
+    if (IsButtonHeld(m_ringHeadC20, BCM_BTN_GUARD, 1, -1) &&
         IsButtonHeld(m_ringHeadC20, BCM_BTN_ASCEND, 1, -1)) {
         return 1;
     }
@@ -499,10 +499,10 @@ int Command::vf17() {
 }
 
 int Command::vf16() {
-    if (CheckStandEdge(this, m_ringHeadC20, BCM_BTN_BOOST_DASH, 0)) {
+    if (CheckStandEdge(this, m_ringHeadC20, BCM_BTN_DESCEND, 0)) {
         return 1;
     }
-    if (IsButtonHeld(m_ringHeadC20, BCM_BTN_STEP, 1, -1) &&
+    if (IsButtonHeld(m_ringHeadC20, BCM_BTN_GUARD, 1, -1) &&
         IsButtonHeld(m_ringHeadC20, BCM_BTN_ASCEND, 1, -1)) {
         return 1;
     }
@@ -522,7 +522,7 @@ int Command::vf16() {
 }
 
 int Command::vf23() {
-    if (IsButtonHeld(m_ringHeadC20, BCM_BTN_STEP, 1, -1)) {
+    if (IsButtonHeld(m_ringHeadC20, BCM_BTN_GUARD, 1, -1)) {
         if (CheckStandEdge(this, m_ringHeadC20, BCM_BTN_LIGHT, 1)) {
             return 1;
         }
@@ -530,10 +530,10 @@ int Command::vf23() {
     return 0;
 }
 
-int Command::vf09() { return IsButtonHeld(m_ringHeadC20, BCM_BTN_STEP, 0, -1); }
+int Command::vf09() { return IsButtonHeld(m_ringHeadC20, BCM_BTN_GUARD, 0, -1); }
 
 int Command::vf08() {
-    return CheckStandEdge(this, m_ringHeadC20, BCM_BTN_STEP, 0) != 0;
+    return CheckStandEdge(this, m_ringHeadC20, BCM_BTN_GUARD, 0) != 0;
 }
 
 int Command::vf15() { return IsButtonHeld(m_ringHeadC20, BCM_BTN_ASCEND, 1, -1); }
@@ -640,14 +640,14 @@ int Command::vf13() {
     int idx = m_ringHeadC20;
     int mode = AsMob(m_mob08)->m_mode40;
     if (mode != 0 && mode != 3) {
-        if (CheckStandEdge(this, idx, BCM_BTN_STEP, 0)) {
+        if (CheckStandEdge(this, idx, BCM_BTN_GUARD, 0)) {
             return 1;
         }
         return 0;
     }
     int win = GetInputBufferWindow();
     for (int i = 0; i < win; ++i) {
-        if (CheckStandEdge(this, idx, BCM_BTN_STEP, 0)) {
+        if (CheckStandEdge(this, idx, BCM_BTN_GUARD, 0)) {
             return 1;
         }
         idx = (idx - 1) & 0x3f;
@@ -690,7 +690,7 @@ int Command::vf26() {
 int Command::vf28() { return IsButtonHeld(m_ringHeadC20, BCM_BTN_SWITCH_TARGET, 0, -1); }
 
 int Command::vf24() {
-    if (IsButtonHeld(m_ringHeadC20, BCM_BTN_STEP, 0, -1) &&
+    if (IsButtonHeld(m_ringHeadC20, BCM_BTN_GUARD, 0, -1) &&
         IsButtonHeld(m_ringHeadC20, BCM_BTN_SWITCH_TARGET, 0, -1)) {
         return 1;
     }
@@ -1019,10 +1019,10 @@ void Command::vf03() {
     if (pad->m_buttons00[1]->IsPressed())  cur.m_buttons00 |= BCM_BTN_HEAVY;
     if (pad->m_buttons00[2]->IsPressed())  cur.m_buttons00 |= BCM_BTN_KIBLAST;
     if (pad->m_buttons00[3]->IsPressed())  cur.m_buttons00 |= BCM_BTN_SKILL_MOD;
-    if (pad->m_buttons00[4]->IsPressed())  cur.m_buttons00 |= BCM_BTN_GUARD;
+    if (pad->m_buttons00[4]->IsPressed())  cur.m_buttons00 |= BCM_BTN_BOOST;
     if (pad->m_buttons00[5]->IsPressed())  cur.m_buttons00 |= BCM_BTN_JUMP;
-    if (pad->m_buttons00[6]->IsPressed())  cur.m_buttons00 |= BCM_BTN_BOOST_DASH;
-    if (pad->m_buttons00[7]->IsPressed())  cur.m_buttons00 |= BCM_BTN_STEP;
+    if (pad->m_buttons00[6]->IsPressed())  cur.m_buttons00 |= BCM_BTN_DESCEND;
+    if (pad->m_buttons00[7]->IsPressed())  cur.m_buttons00 |= BCM_BTN_GUARD;
     if (pad->m_buttons00[8]->IsPressed())  cur.m_buttons00 |= BCM_BTN_DASH;
     if (pad->m_buttons00[9]->IsPressed())  cur.m_buttons00 |= BCM_BTN_LOCK_ON;
     if (pad->m_buttons00[10]->IsPressed()) cur.m_buttons00 |= BCM_BTN_SWITCH_TARGET;

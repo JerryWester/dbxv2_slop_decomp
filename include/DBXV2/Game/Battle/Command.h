@@ -17,14 +17,16 @@ struct CommandPad;
 // Button bits stored in CommandInputFrame::m_buttons00 and BcmEntry::m_buttonMask08.
 // Confirmed from Command::vf03 (SamplePadInput), Command::CheckEdge (0x1401f9610),
 // Command::IsButtonHeld (0x1401fa5c0), and kHoldTrackButtons (0x140f89c10).
+// 0x20 is boost, 0x40 guard and 0x200000 descend: the movement states agree
+// (GuardDash/GuardRun hold vf09, Fall holds vf17) and so do XV2-Tools' BCM names.
 enum BcmButtonBit : unsigned int {
     BCM_BTN_LIGHT          = 0x00000001u,  // Pad slot 0: Light Attack (Square / X)
     BCM_BTN_HEAVY          = 0x00000002u,  // Pad slot 1: Heavy Attack (Triangle / Y)
     BCM_BTN_KIBLAST        = 0x00000004u,  // Pad slot 2: Ki Blast (Circle / B)
     BCM_BTN_JUMP           = 0x00000008u,  // Pad slot 5: Jump (Cross / A)
     BCM_BTN_SKILL_MOD      = 0x00000010u,  // Pad slot 3: Super Skill modifier (R2 / RT)
-    BCM_BTN_GUARD          = 0x00000020u,  // Pad slot 4: Guard (L1 / LB)
-    BCM_BTN_STEP           = 0x00000040u,  // Pad slot 7: Step / Dash modifier
+    BCM_BTN_BOOST          = 0x00000020u,  // Pad slot 4: Boost
+    BCM_BTN_GUARD          = 0x00000040u,  // Pad slot 7: Guard (with ASCEND held, also descends)
     BCM_BTN_SUPER1         = 0x00000100u,  // Virtual: SKILL_MOD + LIGHT
     BCM_BTN_SUPER2         = 0x00000200u,  // Virtual: SKILL_MOD + HEAVY
     BCM_BTN_SUPER3         = 0x00000400u,  // Virtual: SKILL_MOD + KIBLAST
@@ -38,8 +40,8 @@ enum BcmButtonBit : unsigned int {
     BCM_BTN_ACTIVE_ULT     = 0x00040000u,  // Virtual: ULT_MOD(+SKILL_MOD) + active slot face button
     BCM_BTN_LOCK_ON        = 0x00080000u,  // Pad slot 9: Target Lock (R1 / RB)
     BCM_BTN_SWITCH_TARGET  = 0x00100000u,  // Pad slot 10: Switch Target / Scouter
-    BCM_BTN_BOOST_DASH     = 0x00200000u,  // Pad slot 6: Boost Dash shortcut
-    BCM_BTN_DASH           = 0x00400000u,  // Pad slot 8: Dash / Descend
+    BCM_BTN_DESCEND        = 0x00200000u,  // Pad slot 6: Descend
+    BCM_BTN_DASH           = 0x00400000u,  // Pad slot 8: Dash
     BCM_BTN_ASCEND         = 0x00800000u,  // Pad slot 21: Ascend (also aliases BCM_BTN_JUMP)
     BCM_BTN_ULT_MOD        = 0x01000000u,  // Pad slot 22: Ultimate modifier (L2 / LT)
     BCM_BTN_CONSUMED_FRAME = 0x80000000u,  // Ring frame consumed by a committed BCM command
@@ -187,23 +189,23 @@ public:
     virtual int vf05(unsigned int mask);                                                      // [5]  0x1401f7010 IsButtonPressedNow
     virtual int vf06(unsigned int mask);                                                      // [6]  0x1401f6fa0 IsButtonHeldNow
     virtual int vf07(unsigned int mask);                                                      // [7]  0x1401f6fd0 IsButtonReleasedNow
-    virtual int vf08();                                                                       // [8]  0x1401f6c80 IsStepPressed
-    virtual int vf09();                                                                       // [9]  0x1401f6c50 IsStepHeld
+    virtual int vf08();                                                                       // [8]  0x1401f6c80 IsGuardPressed
+    virtual int vf09();                                                                       // [9]  0x1401f6c50 IsGuardHeld
     virtual int vf10();                                                                       // [10] 0x1401f6850 IsKiBlastPressed
     virtual int vf11();                                                                       // [11] 0x1401f6800 IsKiBlastReleased
     virtual int vf12();                                                                       // [12] 0x1401f67d0 IsKiBlastHeld
-    virtual int vf13();                                                                       // [13] 0x1401f7050 IsStepPressedBuffered
+    virtual int vf13();                                                                       // [13] 0x1401f7050 IsGuardPressedBuffered
     virtual int vf14();                                                                       // [14] 0x1401f6d00 IsAscendPressed
     virtual int vf15();                                                                       // [15] 0x1401f6cd0 IsAscendHeld
-    virtual int vf16();                                                                       // [16] 0x1401f6a90 IsBoostDashTriggered
-    virtual int vf17();                                                                       // [17] 0x1401f6a00 IsBoostDashHeld
+    virtual int vf16();                                                                       // [16] 0x1401f6a90 IsDescendTriggered
+    virtual int vf17();                                                                       // [17] 0x1401f6a00 IsDescendHeld
     virtual int vf18();                                                                       // [18] 0x1401f7120 IsDoubleTapAscend
-    virtual int vf19();                                                                       // [19] 0x1401f6740 IsGuardPressedBuffered
-    virtual int vf20();                                                                       // [20] 0x1401f6710 IsGuardHeld
+    virtual int vf19();                                                                       // [19] 0x1401f6740 IsBoostPressedBuffered
+    virtual int vf20();                                                                       // [20] 0x1401f6710 IsBoostHeld
     virtual int vf21();                                                                       // [21] 0x1401f68a0 IsAnyActionPressedBuffered
     virtual int vf22();                                                                       // [22] 0x1401f69b0 IsDashReleased
-    virtual int vf23();                                                                       // [23] 0x1401f6bd0 IsStepLightTriggered
-    virtual int vf24();                                                                       // [24] 0x1401f7350 IsStepAndSwitchTargetHeld
+    virtual int vf23();                                                                       // [23] 0x1401f6bd0 IsGuardLightTriggered
+    virtual int vf24();                                                                       // [24] 0x1401f7350 IsGuardAndSwitchTargetHeld
     virtual int vf25();                                                                       // [25] 0x1401f71f0 IsLockOnTriggered
     virtual int vf26();                                                                       // [26] 0x1401f72a0 IsSwitchTargetTriggered
     virtual int vf27();                                                                       // [27] 0x1401f7270 IsLockOnHeld
