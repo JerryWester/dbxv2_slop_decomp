@@ -160,15 +160,6 @@ private:
 };
 static_assert(sizeof(MobShareStateFloatDown) == 0x80, "MobShareStateFloatDown size");
 
-class MobShareStateWallDown : public MobStateShareBase {
-public:
-    explicit MobShareStateWallDown(Mob* mob) : MobStateShareBase(mob, MOB_STATE_WALL_DOWN, -1) {}
-    void OnEnter() override;                  // [1] 0x14013a090
-    int OnUpdate(float dt) override;          // [3] 0x14013a290
-    void OnPostUpdate(float dt) override;     // [4] 0x14013a1a0
-};
-static_assert(sizeof(MobShareStateWallDown) == 0x28, "MobShareStateWallDown size");
-
 class MobShareStateKuzureDown : public MobStateShareBase {
 public:
     explicit MobShareStateKuzureDown(Mob* mob) : MobStateShareBase(mob, MOB_STATE_KUZURE_DOWN, 0xaf) {}

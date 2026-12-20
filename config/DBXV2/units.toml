@@ -1691,6 +1691,16 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/MobShareStateWallDown"
+source = "src/DBXV2/Game/Battle/MobShareStateWallDown.cpp"
+complete = false
+functions = [
+  "0x14013a090",
+  "0x14013a1a0",
+  "0x14013a290",
+]
+
+[[unit]]
 name = "Game/Battle/MobStateShareBase"
 complete = false
 inline_level = 2

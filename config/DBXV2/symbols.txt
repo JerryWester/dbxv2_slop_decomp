@@ -5709,9 +5709,9 @@
 0x14013a01e 0x21 frag_14013a01e kind=frag
 0x14013a03f 0x43 frag_14013a03f kind=frag
 0x14013a082 0x4 frag_14013a082 kind=frag
-0x14013a090 0x106 XG::Game::Battle::MobShareStateWallDown::vf01 kind=func  # guess
-0x14013a1a0 0xe3 XG::Game::Battle::MobShareStateWallDown::vf04 kind=func  # guess
-0x14013a290 0x149 XG::Game::Battle::MobShareStateWallDown::vf03 kind=func  # guess
+0x14013a090 0x106 ?OnEnter@MobShareStateWallDown@Battle@Game@XG@@UEAAXXZ kind=func
+0x14013a1a0 0xe3 ?OnPostUpdate@MobShareStateWallDown@Battle@Game@XG@@UEAAXM@Z kind=func
+0x14013a290 0x149 ?OnUpdate@MobShareStateWallDown@Battle@Game@XG@@UEAAHM@Z kind=func
 0x14013a3e0 0x49 XG::Game::Battle::MobShareStateYorokeDamage::vf01 kind=func  # guess
 0x14013a430 0x1e0 sub_14013a430 kind=func
 0x14013a610 0x45 XG::Game::Battle::OozaruMob::OozaruMob_ctor_or_dtor_1 kind=func  # guess

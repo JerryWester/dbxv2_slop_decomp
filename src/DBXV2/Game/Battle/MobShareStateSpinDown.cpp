@@ -38,18 +38,6 @@ inline void Normalize(Eva::EmVector& v) {
     }
 }
 
-inline Eva::EmVector Scale(Eva::EmVector v, float s) {
-    Eva::EmVector r;
-    r.v = _mm_mul_ps(_mm_set1_ps(s), v.v);
-    return r;
-}
-inline Eva::EmVector Scale(float s, Eva::EmVector v) { return Scale(v, s); }
-inline Eva::EmVector Add(Eva::EmVector a, Eva::EmVector b) {
-    Eva::EmVector r;
-    r.v = _mm_add_ps(a.v, b.v);
-    return r;
-}
-
 }  // namespace
 
 // 0x1401356f0
