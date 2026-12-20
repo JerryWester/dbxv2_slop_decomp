@@ -3676,16 +3676,63 @@ discoveries = ["Claim #278 timing and seven compile/rebuild attempts cover this 
 module = "xgcore"
 name = "GE/ShaderUtil"
 band = 4
-reason = "Issue #279: ready rank 1, band 4, effort 4.58, medium confidence. Scalar gamma command investigation preserves 29/31, 2010/2177 bytes; both remaining functions differ only in independent store/restore scheduling. Three supported representation/call-boundary probes did not improve matching and were restored."
+reason = "#1389/C493 step2: remove the scalar gamma temporary union and use an intrinsic local with the existing Vector4 view, preserving the same direct setVector call.29/31 exact2010/2177B unchanged; all119 own maps/orderedEH and all727 source units42227 maps preserved, no new exact credit. Math.h unchanged; earlier #279 scalar scheduling/type-context blocker remains, band4 retained."
 class_recovery = "partial"
-recovery_notes = "Reviews the two scalar gamma overloads and their command layout: Allocate(6,16), opcode 0x33, argument zero, RGB gamma and alpha one. Stored-device wrapper uses the same global device. ShaderResource interface names, command semantics outside this path, ownership and full API remain incompletely established; no class-recovery certification."
-behavior = "No retained source change or new exact matches. Native original/rebuilt scalar gamma paths agree with an independent byte-layout model, including raw special float bit patterns and both 8/16-byte buffer alignment cases."
-elapsed_hours = 0.1608
-iterations = 4
+recovery_notes = "29/31 exact2010/2177B. The scalar temporary source surrogate is removed without changing any119 source instruction/full-relocation map, orderedEH or prior partial. Both scalar gamma80/87B results remain as in #279; no public-overload, emitter, declaration, scheduling or flag experiment. Complete checked NJ0 plus checked no-work dry run precede the valid snapshot; all8570 prior exacts preserved. Full ShaderResource interface, ownership, other command semantics and class/API recovery remain partial. This standalone preparation does not land the shared Vector4/Color constructors."
+behavior = "No retained source change or new exact matches. Native original/rebuilt scalar gamma paths agree with an independent byte-layout model, including raw special float bit patterns and both 8/16-byte buffer alignment cases. #1389 replaces the anonymous SIMD/Vector4 union in the device scalar gamma path with an intrinsic value viewed as const Vector4, retaining the existing direct setVector command emission and every instruction/relocation."
+elapsed_hours = 0.1003
+iterations = 1
 blockers = ["Original vector construction and inlined device command-emitter type/call context remains missing; review the owning DeviceBase::SetPixelShaderConstantFloat at 0x1800e6a90 under a separate claim, then compare its payload stores and supported declaration context before further scheduling variants"]
-deferred_reason = "Release #279 at 29/31, 2010/2177 bytes; no probe retained. Pending scalar gamma functions 0x1800961f0 and 0x180096520 remain 80/87 bytes each in both objects, with identical operations and data targets but different post-Allocate store/restore order. Return with new emitter/type/call-context evidence; neither functional equivalence nor equal sizes establishes a match or project-wide compiler barrier."
-discoveries = ["Claim #279 measurement covers this claim only: three compile/compare probes plus baseline restoration rebuild. Elapsed time is claim-to-verification wall time, not active labor. Chosen highest ready rank 1, band 4, effort 4.58, medium confidence.", "Original scalar path stores command header, zero argument, gamma vector, then restores XMM6. Baseline stores vector, header, restores XMM6, then zero argument. Explicit-device target/source are both 80 bytes; stored-device target/source are both 87. Before this suffix, instructions and relocation roles agree; both constants are float one and stored wrapper references ShaderUtil::m_device.", "Probe 1 uses a plain Vector4 aggregate instead of the SIMD/Vector4 union: source grows to 84/91 bytes and remains 29/31. Probe 2 uses an intrinsic store into a real Vector4 and calls the existing public vector overload: source 80/87 and same baseline mismatch. Probe 3 copies the vector object representation with memcpy instead of the Float4 alias helper: source 80/87 and same baseline mismatch. All probes restored; no artificial register constraints, visibility/exception edits, volatile barriers or compiler-flag changes.", "Native fixture executes 40000 original/rebuilt command pairs: two scalar entry points, two buffer alignments (8 and 16), 10000 raw float inputs including signed zeros, infinities, quiet/signaling NaNs, subnormals and pseudorandom patterns. A mocked MS-ABI Allocate checks list identity, six QWORDs and alignment argument 16. Independent model checks opcode 0x330006, zero argument, three unchanged gamma bit patterns, alpha 0x3f800000, untouched middle padding and surrounding guards. Device/list/global-device data are fixture storage; no real allocator, GPU, concurrency or exception behavior is exercised. Host ASan/UBSan passes; mapped instruction bodies themselves are uninstrumented.", "Final full Ninja and 46 tooling tests pass. All 2729 prior raw matching bodies and complete relocation identities across 145 source objects are preserved. Owner remains 29/31, 2010/2177 bytes. Only annotations land; all executable images, mapped code, COFF targets and test artifacts remain under ignored build/. Missing original inlined emitter/type context is a local investigation dependency, not evidence of a general LTCG limit."]
+deferred_reason = "Release #279 at 29/31, 2010/2177 bytes; no probe retained. Pending scalar gamma functions 0x1800961f0 and 0x180096520 remain 80/87 bytes each in both objects, with identical operations and data targets but different post-Allocate store/restore order. Return with new emitter/type/call-context evidence; neither functional equivalence nor equal sizes establishes a match or project-wide compiler barrier. #1389/C493 standalone union removal is verified preparation only, not a new scalar-gamma matching investigation or resolution of the old emitter/type-context blocker. After landing/release, reclaim TextDrawMulti before shared constructor declarations are retried with a checked complete three-module build and freshly measured partials."
+discoveries = [
+    "Claim #279 measurement covers this claim only: three compile/compare probes plus baseline restoration rebuild. Elapsed time is claim-to-verification wall time, not active labor. Chosen highest ready rank 1, band 4, effort 4.58, medium confidence.",
+    "Original scalar path stores command header, zero argument, gamma vector, then restores XMM6. Baseline stores vector, header, restores XMM6, then zero argument. Explicit-device target/source are both 80 bytes; stored-device target/source are both 87. Before this suffix, instructions and relocation roles agree; both constants are float one and stored wrapper references ShaderUtil::m_device.",
+    "Probe 1 uses a plain Vector4 aggregate instead of the SIMD/Vector4 union: source grows to 84/91 bytes and remains 29/31. Probe 2 uses an intrinsic store into a real Vector4 and calls the existing public vector overload: source 80/87 and same baseline mismatch. Probe 3 copies the vector object representation with memcpy instead of the Float4 alias helper: source 80/87 and same baseline mismatch. All probes restored; no artificial register constraints, visibility/exception edits, volatile barriers or compiler-flag changes.",
+    "Native fixture executes 40000 original/rebuilt command pairs: two scalar entry points, two buffer alignments (8 and 16), 10000 raw float inputs including signed zeros, infinities, quiet/signaling NaNs, subnormals and pseudorandom patterns. A mocked MS-ABI Allocate checks list identity, six QWORDs and alignment argument 16. Independent model checks opcode 0x330006, zero argument, three unchanged gamma bit patterns, alpha 0x3f800000, untouched middle padding and surrounding guards. Device/list/global-device data are fixture storage; no real allocator, GPU, concurrency or exception behavior is exercised. Host ASan/UBSan passes; mapped instruction bodies themselves are uninstrumented.",
+    "Final full Ninja and 46 tooling tests pass. All 2729 prior raw matching bodies and complete relocation identities across 145 source objects are preserved. Owner remains 29/31, 2010/2177 bytes. Only annotations land; all executable images, mapped code, COFF targets and test artifacts remain under ignored build/. Missing original inlined emitter/type context is a local investigation dependency, not evidence of a general LTCG limit.",
+    "Historical #279 calibration retained: elapsed_hours0.1608,iterations4; its native40000-pair/model/ASan/UBSan fixture and three restored matching probes are prior work, not new #1389 validation. Current top-level measurements cover #1389 only, claim creation2026-12-20T17:44:23Z to checked verification 2026-12-20T17:50:24.166978+00:00, including race/waits, not active labor or cumulative unit history. One source compiler/compare stage; no representation variant or old scheduling probe.",
+    "C493/C495 #1389 source preparation: main dd5a00aa contains #1388 Device intrinsic replacement. The complete keep-going constructor diagnosis there failed only ShaderUtil anonymous union C2280. This claim replaces that unsupported source surrogate with __m128 value and existing Vector4 const-reference view, preserving the direct private setVector boundary rather than the public-overload form previously tried in #279. Math.h remains byte-identical to main. No flag, exception, inline, header or other implementation change; class recovery stays partial.",
+    "Claim #1389 selection: necessary explicit prerequisite before unrelated ready EmLockFreeSync. Existing blocked queue rank112,band4,effort7.58,confidence medium describes the old two167B pending functions, not this narrow source preparation. All31 VAs claimed/live-raced; initial GitHub listing lag was recovered on the same issue without a duplicate POST. Both previous scalar gamma function maps and every other119-map object function remain unchanged.",
+    "Checked full NJ exit0 followed by checked no-work dry exit0 precedes the snapshot. Source727units42227 maps and all8570 exacts are identical to fresh dd5a00aa baseline; ShaderUtil119 instruction/full-relocation maps and orderedEH identical,29/31 exact2010/2177B. Both old80/87B scalar partials unchanged.119 repository tests, progress/ranking/schema/diff checks run before push. Existing #279 blocker and scope limitations retained; no newly recovered subsystem or exact credit.",
+    "Physical reference verification:39 named refs plus3 scalar-pool aliases across29 exact functions, all42 address/addend/type bindings agree. Under C479/C262 exactly two nonexec4-byte literals directly loaded by claimed exact SetScreen overloads prove -2.0f and -1.0f and equal the sourceCOFF pools. Existing extracted reference widths checked; zero new native image code bytes and no provider/table body read. Shared data and callee symbol identities are unchanged; no native runtime/EH equivalence harness claimed.",
+]
 
+
+scope_notes = "#1389 locks all31 existing starts and changes only ApplyGammaBias(device,float) temporary representation. The exact intrinsic vector retains (gamma,gamma,gamma,1) and the same private setVector call boundary; no header, other body, function-list or compiler setting change. All119 source maps/orderedEH and all29 existing exacts2010B remain identical. #279 closed history and its three restored probes reviewed before editing; none repeated. Directly referenced own SetScreen scalar pools are checked as two4-byte literals (-2,-1) under C479; all42 physical refs resolve. No new native image code bytes, provider body or dispatch-table contents analyzed."
+
+scope_functions = [
+    "0x1800961f0",
+    "0x180096240",
+    "0x180096250",
+    "0x180096320",
+    "0x180096330",
+    "0x180096390",
+    "0x1800963f0",
+    "0x180096450",
+    "0x180096490",
+    "0x1800964e0",
+    "0x180096520",
+    "0x180096580",
+    "0x1800965c0",
+    "0x180096600",
+    "0x180096640",
+    "0x180096680",
+    "0x1800f2c50",
+    "0x1800f2c60",
+    "0x1800f2c90",
+    "0x1800f2ca0",
+    "0x1800f2d70",
+    "0x1800f2e00",
+    "0x1800f2e50",
+    "0x1800f2ea0",
+    "0x1800f2ee0",
+    "0x1800f2f30",
+    "0x1800f2f70",
+    "0x1800f2fb0",
+    "0x1800f2ff0",
+    "0x1800f3030",
+    "0x1800f3070",
+]
 
 [[unit]]
 module = "xgcore"

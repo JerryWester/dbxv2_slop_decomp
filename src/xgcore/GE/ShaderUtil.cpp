@@ -106,12 +106,8 @@ void ShaderUtil::ApplyGammaBias(DeviceWin32Dx11& device, const Vector4& gamma) {
     setVector(device, CMD_PS_CONSTANT, 0, gamma);
 }
 void ShaderUtil::ApplyGammaBias(DeviceWin32Dx11& device, float gamma) {
-    union {
-        __m128 m;
-        Vector4 v;
-    } u;
-    u.m = _mm_set_ps(1.0f, gamma, gamma, gamma);
-    setVector(device, CMD_PS_CONSTANT, 0, u.v);
+    __m128 value = _mm_set_ps(1.0f, gamma, gamma, gamma);
+    setVector(device, CMD_PS_CONSTANT, 0, reinterpret_cast<const Vector4&>(value));
 }
 void ShaderUtil::ApplyMaterialDiffuse(DeviceWin32Dx11& device, const Vector4& color) {
     setVector(device, CMD_PS_CONSTANT, 1, color);
