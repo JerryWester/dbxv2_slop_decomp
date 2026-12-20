@@ -355,10 +355,29 @@ RENDERPASS_API void DrawRectangleBaseDebug(Eva::EmDrawContext* context, float sc
 RENDERPASS_API void DrawRectangleBaseDepthControl(Eva::EmDrawContext* context, float screen_width,
                                                   float screen_height, float width, float height, float x, float y,
                                                   int z_enable, int z_write);
+RENDERPASS_API void DrawRectangleBaseUV2Scale1(Eva::EmDrawContext* context, float screen_width, float screen_height,
+                                               float width, float height, float x, float y);
+RENDERPASS_API void DrawRectangleBaseUV2Scale2(Eva::EmDrawContext* context, float screen_width, float screen_height,
+                                               float width, float height, float x, float y);
+RENDERPASS_API void DrawRectangleBaseUV2Scale2LowRez(Eva::EmDrawContext* context, float screen_width,
+                                                     float screen_height, float width, float height, float x, float y);
 RENDERPASS_API void DrawRectangleBaseZTest(Eva::EmDrawContext* context, float screen_width, float screen_height,
                                            float width, float height, float x, float y, Eva::EmCmpType cmp);
 RENDERPASS_API void DrawRectangleBaseZTestWrite(Eva::EmDrawContext* context, float screen_width, float screen_height,
                                                 float width, float height, float x, float y, Eva::EmCmpType cmp);
+RENDERPASS_API void DrawRectangleBaseZWrite(Eva::EmDrawContext* context, float screen_width, float screen_height,
+                                            float width, float height, float x, float y);
+RENDERPASS_API void DrawRectangleColor(Eva::EmDrawContext* context, float screen_width, float screen_height,
+                                       float width, float height, float x, float y, unsigned int color);
+RENDERPASS_API void DrawRectangleOffsetUV(Eva::EmDrawContext* context, float screen_width, float screen_height,
+                                          float width, float height, float offset_u, float offset_v, float x, float y);
+RENDERPASS_API void DrawRectangleOffsetUVEdge(Eva::EmDrawContext* context, float screen_width, float screen_height,
+                                              float width, float height, float offset_u, float offset_v, float x,
+                                              float y);
+RENDERPASS_API void DrawRectanglePosition(Eva::EmDrawContext* context, float screen_width, float screen_height,
+                                          float width, float height);
+RENDERPASS_API void DrawRectanglePositionDepth(Eva::EmDrawContext* context, float screen_width, float screen_height,
+                                               float width, float height, float depth, int z_enable, int z_write);
 RENDERPASS_API void MakeDefaultViewport(Eva::EmViewportRange& viewport, unsigned int x, unsigned int y,
                                         unsigned int width, unsigned int height);
 // A quad given corner by corner: positions (scaled to the screen rectangle)
