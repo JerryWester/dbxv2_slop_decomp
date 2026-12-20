@@ -5593,10 +5593,10 @@
 0x140135374 0xdb frag_140135374 kind=frag
 0x14013544f 0x5 frag_14013544f kind=frag
 0x140135454 0x6 frag_140135454 kind=frag
-0x140135460 0x68 XG::Game::Battle::MobShareStateSleepDamage::vf02 kind=func  # guess
-0x1401354d0 0x102 XG::Game::Battle::MobShareStateSleepDamage::vf01 kind=func  # guess
-0x1401355e0 0xf9 XG::Game::Battle::MobShareStateSleepDamage::vf03 kind=func  # guess
-0x1401356e0 0x8 XG::Game::Battle::MobShareStateSleepDamage::vf16 kind=leaf  # guess
+0x140135460 0x68 ?OnExit@MobShareStateSleepDamage@Battle@Game@XG@@UEAAXXZ kind=func
+0x1401354d0 0x102 ?OnEnter@MobShareStateSleepDamage@Battle@Game@XG@@UEAAXXZ kind=func
+0x1401355e0 0xf9 ?OnUpdate@MobShareStateSleepDamage@Battle@Game@XG@@UEAAHM@Z kind=func
+0x1401356e0 0x8 ?Reset@MobShareStateSleepDamage@Battle@Game@XG@@UEAAXXZ kind=leaf
 0x1401356f0 0x197 ?OnEnter@MobShareStateSpinDown@Battle@Game@XG@@UEAAXXZ kind=func
 0x140135890 0x21a ?OnUpdate@MobShareStateSpinDown@Battle@Game@XG@@UEAAHM@Z kind=func
 0x140135ab0 0x6e ?OnEnter@MobShareStateSquashDown@Battle@Game@XG@@UEAAXXZ kind=func

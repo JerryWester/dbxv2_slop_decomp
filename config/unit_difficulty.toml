@@ -992,6 +992,19 @@ behavior = "Sets bad status 0xe and the shock aura, plays action 0xb3 for the ti
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/MobShareStateSleepDamage"
+band = 2
+reason = "#1408: sleep. 3/4 exact, all written."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x140135460", "0x1401354d0", "0x1401355e0", "0x1401356e0"]
+scope_notes = "Vtable slots from RTTI, constructor from the state factory 0x140118f20."
+class_recovery = "partial"
+recovery_notes = "OnUpdate 64.2% (0xf9 vs 0xff bytes): retail tests and decrements the sleep timer in memory (cmp/sub on [rbx+0x28]) where cl loads it into a register; six spellings of the decrement compile the same."
+behavior = "Sets bad status 0xf, hides the aura, plays the sleep action 0xb5 (0xb6 in the air) and levels the pitch; after frame 138 of it the Mob+0x1df0-second timer runs, then plays the wake-up action 0x53 and leaves when it ends."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/MobShareStateStopDamage"
 band = 3
 reason = "#1405: frozen by a stopping hit. 1/4 exact, all written."

@@ -1732,6 +1732,17 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/MobShareStateSleepDamage"
+source = "src/DBXV2/Game/Battle/MobShareStateSleepDamage.cpp"
+complete = false
+functions = [
+  "0x140135460",
+  "0x1401354d0",
+  "0x1401355e0",
+  "0x1401356e0",
+]
+
+[[unit]]
 name = "Game/Battle/MobShareStateSpinDown"
 source = "src/DBXV2/Game/Battle/MobShareStateSpinDown.cpp"
 complete = false
