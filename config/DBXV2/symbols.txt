@@ -14301,7 +14301,7 @@
 0x1402ccaf1 0x16 frag_1402ccaf1 kind=frag
 0x1402ccb10 0x157 sub_1402ccb10 kind=func
 0x1402ccc70 0xe2 sub_1402ccc70 kind=func
-0x1402ccd60 0x3c sub_1402ccd60 kind=func
+0x1402ccd60 0x3c ?ResetBuffer@TextDrawCache@Message@Common@Game@XG@@IEAAXXZ kind=func  # inferred name of existing member
 0x1402ccda0 0x10 sub_1402ccda0 kind=leaf
 0x1402ccdb0 0x10 sub_1402ccdb0 kind=leaf
 0x1402ccdc0 0x10 sub_1402ccdc0 kind=leaf
