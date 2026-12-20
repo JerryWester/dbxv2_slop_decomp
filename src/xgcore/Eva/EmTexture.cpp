@@ -34,6 +34,19 @@ EmTexture::~EmTexture() {
     EmTextureMemoryPool::m_pInstance->m_pool.Remove(m_handle);
 }
 
+struct EngineUnlockGuard {
+    ~EngineUnlockGuard() { GE::Engine::GetInstance()->Unlock(); }
+};
+
+void EmTexture::Release() {
+    EngineUnlockGuard guard;
+    GE::Engine::GetInstance()->Lock();
+    --m_ref_count;
+    if (m_ref_count <= 0 && m_texture) {
+        EmDraw::GetInstance()->m_contexts[0]->m_ge_device_context.m_res_buffer.m_textures.Push(this);
+    }
+}
+
 void EmTexture::AddReference() { ++m_ref_count; }
 
 void* EmTexture::GetRawTexture() {
