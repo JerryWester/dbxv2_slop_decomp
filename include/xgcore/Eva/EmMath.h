@@ -37,6 +37,7 @@ struct EmTuple {
 struct EmMatrix {
     EmMatrix() {}
     EmMatrix& operator*=(const EmMatrix& rhs);  // this = this * rhs (sub_18000f8e0)
+    void Inverse(const EmMatrix& src);          // sub_18001f520 in render_pass_x64
     union {
         __m128 r[4];
         float m[4][4];

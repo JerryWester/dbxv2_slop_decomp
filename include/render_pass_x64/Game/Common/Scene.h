@@ -64,11 +64,18 @@ struct CharaSubBufferDrawParam {
     // Offset evidence: applyCharaSubBufferDrawStatueParam (0x18003f5a0) uploads
     // +0x10 to PS const 0x63 and +0x00 to PS const 0x64.
     struct Statue {
+        Statue() : unk00(0.0f, 0.0f, 0.0f, 0.0f), unk10(0.0f, 0.0f, 0.0f, 0.0f) {}
         Eva::EmVector unk00;  // 0x00
         Eva::EmVector unk10;  // 0x10
     };
 
-    CharaSubBufferDrawParam() : draw_type(0), back_type(BACK_TYPE_NONE) {}
+    CharaSubBufferDrawParam()
+        : draw_type(0), back_type(BACK_TYPE_NONE) {
+        unk10[0] = 1.0f; unk10[1] = 1.0f; unk10[2] = 1.0f; unk10[3] = 1.0f;
+        unk20[0] = 0.0f; unk20[1] = 0.0f; unk20[2] = 1.0f;
+        unk30[0] = 1.0f; unk30[1] = 1.0f; unk30[2] = 1.0f; unk30[3] = 1.0f;
+        unk30[4] = 1.0f; unk30[5] = 0.0f; unk30[6] = 0.0f; unk30[7] = 1.0f;
+    }
 
     // Offset evidence: Scene::m_chara_sub_buffer_params[32] at +0x820..0x1a20 (0x90 stride),
     // ApplyCharaSubBufferDrawParam (0x180039bf0), IsCharaSubBufferDrawBack (0x18003be60),
@@ -293,8 +300,11 @@ public:
     void ApplyCharaSubBufferDrawParam(unsigned int index, Eva::EmDrawContext* context);
     void GetCharaSubBufferDraw(unsigned int index, CharaSubBufferDrawParam& param) const;
     void SetCharaSubBufferDraw(unsigned int index, const CharaSubBufferDrawParam& param);
+    void ResetCharaSubBufferDraw();
     void GetCharaSubBufferDrawType(const CharaSubBufferDrawParam& param, CharaSubBufferDrawType& type) const;
+    void GetCharaSubBufferDrawType(unsigned int index, CharaSubBufferDrawType& type) const;
     void SetCharaSubBufferDrawType(CharaSubBufferDrawParam& param, CharaSubBufferDrawType type) const;
+    void SetCharaSubBufferDrawType(unsigned int index, CharaSubBufferDrawType type);
     int IsCharaSubBufferDrawBack(unsigned int index, CharaSubBufferDrawParam::BackType type) const;
     int IsCharaSubBufferDrawBack(CharaSubBufferDrawParam::BackType type) const;
     int IsCharaSubBufferDrawType(unsigned int index, CharaSubBufferDrawParam::DrawType type) const;
@@ -335,6 +345,7 @@ public:
     void SetShadowParameter(int index);
     void ApplyShadowParam(const ShadowParam& param);
     void MakeLightMatrix(Eva::EmMatrix& out_view, Eva::EmMatrix& out_proj);
+    void UpdateLightMatrix(const Eva::EmMatrix& view, const Eva::EmMatrix& proj);
     int IsInitCompleted() const;
     int SetResourceEnvToon(int& out_id, const void* data, unsigned int size);
     int SetResourceOffEnvToon(const void* data, unsigned int size);

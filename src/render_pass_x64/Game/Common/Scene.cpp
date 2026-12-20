@@ -2,6 +2,7 @@
 // parameter sets, including directional-light controls. Class recovery remains partial.
 #include "Game/Common/Scene.h"
 #include "Game/Common/GameRenderPass.h"
+#include "Game/Common/System/RenderSettings.h"
 #include "PostFx/PostFxInterface.h"
 #include "PostFx/PostFxState.h"
 #include "Eva/EmCamera.h"
@@ -500,7 +501,7 @@ inline void Scene::GetCharaSubBufferDraw(unsigned int index, CharaSubBufferDrawP
     }
 }
 
-void Scene::SetCharaSubBufferDraw(unsigned int index, const CharaSubBufferDrawParam& param) {
+inline void Scene::SetCharaSubBufferDraw(unsigned int index, const CharaSubBufferDrawParam& param) {
     if (index < 32) {
         unsigned int assign = m_chara_sub_buffer_assignments[index];
         if (assign < 32) m_chara_sub_buffer_params[assign] = param;
@@ -543,7 +544,7 @@ int Scene::IsCharaSubBufferDraw() const {
     return 0;
 }
 
-void Scene::GetCharaSubBufferDrawType(const CharaSubBufferDrawParam& param, CharaSubBufferDrawType& type) const {
+inline void Scene::GetCharaSubBufferDrawType(const CharaSubBufferDrawParam& param, CharaSubBufferDrawType& type) const {
     switch (param.draw_type) {
     case 0:
         if (param.back_type == 0) {
@@ -573,7 +574,7 @@ void Scene::GetCharaSubBufferDrawType(const CharaSubBufferDrawParam& param, Char
     }
 }
 
-void Scene::SetCharaSubBufferDrawType(CharaSubBufferDrawParam& param, CharaSubBufferDrawType type) const {
+inline void Scene::SetCharaSubBufferDrawType(CharaSubBufferDrawParam& param, CharaSubBufferDrawType type) const {
     switch (type) {
     case 0:
         param.draw_type = 0;
@@ -867,6 +868,133 @@ void Scene::FinalizeLight() {
             lighting->Finalize();
         }
     }
+}
+
+void Scene::SetUniqueCameraWorldPositionVS(Eva::EmDrawContext* context, Eva::EmVshConst reg, const Eva::EmMatrix& view) const {
+    Eva::EmVector pos(0.0f, 0.0f, 0.0f, 1.0f);
+    Eva::EmMatrix inv = Eva::EmMathConst::mIdentity;
+    inv.Inverse(view);
+    Eva::EmVector zero(0.0f, 0.0f, 0.0f, 1.0f);
+    __m128 vx = _mm_set1_ps(zero.x);
+    __m128 vy = _mm_set1_ps(zero.y);
+    __m128 vz = _mm_set1_ps(zero.z);
+    __m128 res = _mm_add_ps(_mm_mul_ps(vx, inv.r[0]), _mm_mul_ps(vy, inv.r[1]));
+    res = _mm_add_ps(res, _mm_mul_ps(vz, inv.r[2]));
+    res = _mm_add_ps(res, inv.r[3]);
+    pos.v = res;
+    context->GetGDC()->SetVertexShaderConstantF(reg, &pos.x, 1);
+}
+
+void Scene::applyCharaSubBufferDrawFigureParam(const CharaSubBufferDrawParam::Figure& param, Eva::EmDrawContext* context) {
+    if (!context) return;
+    Eva::EmGeDeviceContext* gdc = context->GetGeDeviceContext();
+    float c[12];
+    c[0] = param.f0;
+    c[1] = param.f1;
+    c[2] = param.f2;
+    c[3] = param.f3;
+    Eva::EmVector dir = getSceneParameter().lights[2]->m_direction;
+    c[4] = -dir.x;
+    c[5] = -dir.y;
+    c[6] = -dir.z;
+    c[7] = param.f6;
+    c[8] = param.f4;
+    c[9] = param.f5;
+    c[10] = 0.0f;
+    c[11] = 0.0f;
+    gdc->SetPixelShaderConstantF(0x79, c, 3);
+}
+
+void Scene::ResetCharaSubBufferDraw() {
+    for (unsigned int i = 0; i < 32; ++i) {
+        m_chara_sub_buffer_params[i] = CharaSubBufferDrawParam();
+    }
+}
+
+void Scene::GetCharaSubBufferDrawType(unsigned int index, CharaSubBufferDrawType& type) const {
+    CharaSubBufferDrawParam param;
+    GetCharaSubBufferDraw(index, param);
+    GetCharaSubBufferDrawType(param, type);
+}
+
+void Scene::SetCharaSubBufferDrawType(unsigned int index, CharaSubBufferDrawType type) {
+    CharaSubBufferDrawParam param;
+    GetCharaSubBufferDraw(index, param);
+    SetCharaSubBufferDrawType(param, type);
+    SetCharaSubBufferDraw(index, param);
+}
+
+void Scene::UpdateLightMatrix(const Eva::EmMatrix& view, const Eva::EmMatrix& proj) {
+    {
+        SceneParameters& sp = getSceneParameter();
+        Eva::EmMatrix inv_view;
+        inv_view.Inverse(sp.main_camera.camera->GetViewMatrix());
+        for (int i = 0; i < 2; ++i) {
+            if (sp.lights[i]) {
+                Eva::EmVector d = sp.light_dirs[i].direction;
+                __m128 vx = _mm_set1_ps(d.x);
+                __m128 vy = _mm_set1_ps(d.y);
+                __m128 vz = _mm_set1_ps(d.z);
+                Eva::EmVector out;
+                out.v = _mm_add_ps(_mm_add_ps(_mm_mul_ps(vx, inv_view.r[0]), _mm_mul_ps(vy, inv_view.r[1])),
+                                   _mm_mul_ps(vz, inv_view.r[2]));
+                sp.lights[i]->m_direction = out;
+            }
+        }
+    }
+    Eva::EmShaderContext* sc = Eva::EmDraw::GetInstance()->GetContext(0)->GetShaderContext();
+    sc->SetLightProjectionMatrix_SM(proj);
+    sc->SetLightViewMatrix_SM(view);
+    {
+        System::RenderSettingDesc desc;
+        System::RenderSettings::GetDesc(desc);
+        float sm_size = static_cast<float>(1 << desc.unk0c) * 1024.0f;
+        sc->SetLightScaleBiasMatrix_SM(sm_size, sm_size);
+    }
+    sc->SetLightProjectionMatrix_PM(proj);
+    sc->SetLightViewMatrix_PM(view);
+    sc->SetLightScaleBiasMatrix_PM(512.0f, 512.0f);
+}
+
+void Scene::ApplyCharaEdgeParam(Eva::EmDrawContext* context, unsigned int a, unsigned int b, unsigned int c) {
+    if (!context) return;
+    unsigned int edge_type = 0;
+    unsigned int hud_id = 0;
+    float f0 = 10.0f;
+    float f1 = 1000.0f;
+    float f2 = 1.0f;
+    float f3 = 0.0f;
+    float f4 = 1.0f;
+    if (a < 32 && b < 32 && c < 32) {
+        if (m_effect_edges[a].enabled) {
+            unsigned int slot = m_effect_edges[a].param;
+            edge_type = static_cast<unsigned int>(m_effect_edge_params[slot].type);
+            f0 = m_effect_edge_params[slot].v[1];
+            f1 = m_effect_edge_params[slot].v[2];
+            f2 = m_effect_edge_params[slot].v[3];
+            f3 = m_effect_edge_params[slot].v[4];
+        }
+        HUDCharaEdgeParam hud;
+        GetHUDCharaEdge(hud);
+        if (hud.mode == 1 && hud.flags[b]) {
+            hud_id = b + 33;
+        }
+        if (IsCharaSubBufferDrawType(c, static_cast<CharaSubBufferDrawParam::DrawType>(8))) {
+            CharaSubBufferDrawParam sub;
+            GetCharaSubBufferDraw(c, sub);
+            f4 = sub.figure.f7;
+        }
+    }
+    float ps[8];
+    ps[0] = static_cast<float>(edge_type) * (1.0f / 256.0f);
+    ps[1] = static_cast<float>(hud_id) * (1.0f / 256.0f);
+    ps[2] = f4;
+    ps[3] = 0.0f;
+    ps[4] = f0;
+    ps[5] = f1 + 1e-5f;
+    ps[6] = f2;
+    ps[7] = f3;
+    context->GetGeDeviceContext()->SetPixelShaderConstantF(0x70, ps, 2);
 }
 
 }  // namespace Common
