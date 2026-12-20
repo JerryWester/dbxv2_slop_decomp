@@ -21,6 +21,7 @@ public:
     virtual ~TextDrawMulti();
     void Initialize(unsigned int count);
     void Reset();
+    void ClearEntries();
 
 private:
     // Inferred name. The fixed destructor iterator and scalar-only TextParam

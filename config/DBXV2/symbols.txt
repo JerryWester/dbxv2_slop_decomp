@@ -14282,7 +14282,7 @@
 0x1402cc630 0x13 sub_1402cc630 kind=leaf
 0x1402cc650 0x1f ?Release@CTextDrawResource@Message@Common@Game@XG@@UEAAXXZ kind=func  # #1321 behavior-derived name; original method name unknown
 0x1402cc670 0xbb ?Reset@TextDrawManager@Message@Common@Game@XG@@QEAAXXZ kind=func  # #1338: behavior-derived name from owned closed body; original owner/prototype unexported
-0x1402cc730 0x17 sub_1402cc730 kind=func
+0x1402cc730 0x17 ?ClearEntries@TextDrawMulti@Message@Common@Game@XG@@QEAAXXZ kind=func  # inferred behavior name; 727B including chained fragments
 0x1402cc747 0x2ba frag_1402cc747 kind=frag
 0x1402cca01 0x6 frag_1402cca01 kind=frag
 0x1402cca10 0xd sub_1402cca10 kind=leaf
