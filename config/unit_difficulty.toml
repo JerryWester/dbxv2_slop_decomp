@@ -199,6 +199,22 @@ iterations = 1
 
 [[unit]]
 module = "xgcore"
+name = "GE/PixelShader"
+band = 2
+reason = "Claim #1368 (C-0092 item 3b): mirror of GE/VertexShader (Resource type 13). PixelShader::Create (0x180102550, 32 B) matches 100.00% exact on attempt 1 with v140; PixelShader::PixelShader (0x1801024d0, 119 B) is structurally identical and differs only by the #267 g_heap receiver load."
+blockers = ["#267"]
+scope_reviewed = true
+layout_known = true
+scope_notes = "PixelShader::PixelShader (0x1801024d0, 119 B) and PixelShader::Create (0x180102550, 32 B). Dtor, GetResource, and ReleaseResource are ICF-folded with VertexShader (??_7VertexShader@GE@XG@@6B@)."
+scope_functions = ["0x1801024d0", "0x180102550"]
+class_recovery = "reviewed"
+recovery_notes = "1/2 exact (32/151 bytes, reloc_targets 1/1 verified 0 flagged); ctor blocked solely on #267."
+behavior = "Direct3D 11 pixel shader resource wrapper (Resource type 13): allocates an 8-byte Impl holding ID3D11PixelShader* and delegates Create to sub_1801021c0."
+deferred_reason = "PixelShader::Create matched 100.00% exact (32 B); PixelShader::PixelShader (119 B) is blocked on #267."
+discoveries = ["Claim #1368 (C-0092 item 3b): PixelShader::Create (0x180102550, 32 B) matched 100.00% exact on attempt 1 (reloc_targets 1/1 verified, 0 flagged); PixelShader::PixelShader (0x1801024d0, 119 B) differs only by #267 g_heap receiver load."]
+
+[[unit]]
+module = "xgcore"
 name = "GE/Resource"
 band = 4
 blockers = ["Allocation paths need the #267 heap receiver contract (retail leaves rcx unset before heap Alloc/Free; plain cl /c loads &g_heap).", "The Resource(Type) declaration change spans derived TUs and needs claims on them first (#535).", "Dropped first arguments and cross-call register use need evidence of the original link-time code generation (an LTCG-capable build of the unit, or a matched sibling showing the same pattern under plain cl /c)."]

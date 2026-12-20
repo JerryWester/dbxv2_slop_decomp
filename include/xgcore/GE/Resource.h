@@ -355,7 +355,23 @@ public:
     Impl* m_impl;  // 0x28
 #endif
 };
-class XGCORE_API PixelShader : public Resource {};
+class XGCORE_API PixelShader : public Resource {
+public:
+    PixelShader();
+    virtual ~PixelShader();
+
+    ErrorCode Create(void* data, unsigned int size);
+    virtual void* GetResource() override;
+    virtual void ReleaseResource() override;
+
+#ifdef XGCORE_EXPORTS
+    struct Impl {
+        void* shader;  // 0x00  ID3D11PixelShader*
+        Impl() : shader(nullptr) {}
+    };
+    Impl* m_impl;  // 0x28
+#endif
+};
 class XGCORE_API ComputeShader : public Resource {
 public:
     ComputeShader();
