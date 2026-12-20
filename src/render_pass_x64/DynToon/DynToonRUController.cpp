@@ -10,6 +10,7 @@
 #include "Eva/EmMath.h"
 #include "Eva/EmSprite.h"
 #include "RenderPass/RenderPass.h"
+#include "RenderPass/OrthoMatrix.h"
 #include <xmmintrin.h>
 
 namespace XG {
@@ -64,9 +65,8 @@ void DynToonRUController::DetachTRU() {
         m_tru->neutralize();
         DynToonRendererInterface::GetInstancePtr()->FreeTRU(m_tru);
     }
-    IDynToonRenderingUnit* tru = m_tru;
     if (m_color_customizer) m_color_customizer = nullptr;
-    if (tru) m_tru = nullptr;
+    if (m_tru) m_tru = nullptr;
 }
 
 // --- Drawing ---------------------------------------------------------------
@@ -136,21 +136,8 @@ void DrawToonClusterCustomColor(unsigned int canvas, const DynToonCluster* clust
             device->SetPixelShaderConstantF(0x6e, constants, 1);
 
             // Pixels to clip space, transposed for the shader.
-            float w = (float)width;
-            float h = (float)height;
-            float rh = 1.0f / (0.0f - h);
-            const EmMatrix& id = EmMathConst::mIdentity;
             EmMatrix m;
-            m.Row(0) = id.Row(0);
-            m.Row(1) = id.Row(1);
-            m.Row(2) = id.Row(2);
-            m.Row(3) = id.Row(3);
-            m.m[0][0] = 2.0f / w;
-            m.m[1][1] = rh + rh;
-            m.m[2][2] = 1.0f;
-            m.m[3][0] = (0.0f + w) / (0.0f - w);
-            m.m[3][1] = 1.0f;
-            m.m[3][2] = -0.0f;
+            RenderPass::SetOrthoOffCenterLH(m, 0.0f, (float)width, (float)height, 0.0f, 0.0f, 1.0f);
             _MM_TRANSPOSE4_PS(m.r[0], m.r[1], m.r[2], m.r[3]);
             device->SetVertexShaderConstantF(0, &m.m[0][0], 4);
 
@@ -236,7 +223,7 @@ void DrawToonCluster(unsigned int canvas, const DynToonCluster* cluster) {
     portfolio->SetRenderTarget(context, 1, 0);
     portfolio->SetDepthStencil(context, 0);
     device->ApplyRenderTarget();
-    unsigned int height, width;
+    unsigned int width, height;
     EmCanvasPortfolio::GetInstance()->GetCanvas(canvas)->GetPixelSizeTex(width, height);
     context->GetShaderContext()->SetScreenSize2D(width, height);
 
@@ -244,16 +231,14 @@ void DrawToonCluster(unsigned int canvas, const DynToonCluster* cluster) {
     device->SetBlendState(0, blend);
     device->SetAlphaTestState(0);
     device->SetZBufferState(0, 0);
-    {
-        EmViewportRange viewport;
-        viewport.x = 0;
-        viewport.y = 0;
-        viewport.width = width;
-        viewport.height = height;
-        viewport.min_z = 0.0f;
-        viewport.max_z = 1.0f;
-        device->SetViewport(viewport);
-    }
+    EmViewportRange viewport;
+    viewport.x = 0;
+    viewport.y = 0;
+    viewport.width = width;
+    viewport.height = height;
+    viewport.min_z = 0.0f;
+    viewport.max_z = 1.0f;
+    device->SetViewport(viewport);
 
     if (cluster) {
         unsigned int size, count, stride;
@@ -268,23 +253,8 @@ void DrawToonCluster(unsigned int canvas, const DynToonCluster* cluster) {
 
             // Off-centre orthographic projection (left 0, right w, bottom h,
             // top 0, near 0, far 1), transposed for the shader.
-            float h = (float)height;
-            float w = (float)width;
-            float rw = 1.0f / (w - 0.0f);
-            float rh = 1.0f / (0.0f - h);
-            float range = 1.0f / (1.0f - 0.0f);
-            const EmMatrix& id = EmMathConst::mIdentity;
             EmMatrix m;
-            m.Row(0) = id.Row(0);
-            m.Row(1) = id.Row(1);
-            m.Row(2) = id.Row(2);
-            m.Row(3) = id.Row(3);
-            m.m[0][0] = rw + rw;
-            m.m[1][1] = rh + rh;
-            m.m[2][2] = range;
-            m.m[3][0] = -(0.0f + w) * rw;
-            m.m[3][1] = -(0.0f + h) * rh;
-            m.m[3][2] = -range * 0.0f;
+            RenderPass::SetOrthoOffCenterLH(m, 0.0f, (float)width, (float)height, 0.0f, 0.0f, 1.0f);
             _MM_TRANSPOSE4_PS(m.r[0], m.r[1], m.r[2], m.r[3]);
             device->SetVertexShaderConstantF(0, &m.m[0][0], 4);
 

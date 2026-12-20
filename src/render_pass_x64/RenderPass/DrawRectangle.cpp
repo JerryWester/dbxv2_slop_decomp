@@ -1,6 +1,7 @@
 // XG::RenderPass rectangle helpers: draw a textured quad in screen pixels
 // with a full-screen orthographic projection, and the default viewport.
 #include "RenderPass/RenderPass.h"
+#include "RenderPass/OrthoMatrix.h"
 #include <xmmintrin.h>
 #include "Afx/IFramework.h"
 #include "Eva/EmDrawContext.h"
@@ -65,24 +66,6 @@ __forceinline void SetColorVertex(ColorVertex& vertex, float x, float y, unsigne
     vertex.y = y;
     vertex.z = 0.0f;
     vertex.color = color;
-}
-
-__forceinline void SetOrthoOffCenterLH(EmMatrix& m, float left, float right, float bottom, float top, float znear,
-                                       float zfar) {
-    const EmMatrix& identity = EmMathConst::mIdentity;
-    m.Row(0) = identity.Row(0);
-    m.Row(1) = identity.Row(1);
-    m.Row(2) = identity.Row(2);
-    m.Row(3) = identity.Row(3);
-    float w = right - left;
-    float h = top - bottom;
-    float d = zfar - znear;
-    m.m[0][0] = 2.0f / w;
-    m.m[1][1] = 2.0f / h;
-    m.m[2][2] = 1.0f / d;
-    m.m[3][0] = -(left + right) / w;
-    m.m[3][1] = -(top + bottom) / h;
-    m.m[3][2] = -znear / d;
 }
 
 }  // namespace
