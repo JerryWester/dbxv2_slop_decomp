@@ -13,6 +13,9 @@
 #include <cwchar>
 #include "Afx/IFramework.h"
 #include "Eva/EmCanvas.h"
+#include "RenderPass/OrthoMatrix.h"
+#include "GE/DrawUtil.h"
+#include "GE/ShaderUtil.h"
 #include "Game/Common/GameRenderPass.h"
 #ifdef interface
 #undef interface
@@ -636,6 +639,42 @@ Eva::EmCanvas* GetTextCanvas(unsigned int page) {
     };
     unsigned int handle = GameRenderPass::GetInstancePtr()->GetTextureHandle(canvases[page]);
     return Eva::EmCanvasPortfolio::GetInstance()->GetCanvas(handle);
+}
+
+// Behavior-derived name; the original owner and unexported name are unknown.
+void DrawTextCanvasRect(Eva::EmDrawContext* context, unsigned int page,
+                        float x, float y, float width, float height) {
+    // The selected page and page0 canvas must already exist; page < 7.
+    GE::DeviceWin32Dx11* device = context->GetGeDevice();
+    GetTextCanvas(page)->SetRenderTarget(context, 0);
+    context->GetGeDeviceContext()->ApplyRenderTarget();
+
+    unsigned int canvas_width;
+    unsigned int canvas_height;
+    GetTextCanvas(0)->GetPixelSizeRT(canvas_width, canvas_height);
+    Afx::IFramework* framework = Afx::IFramework::GetInstance();
+    float viewport_x_scale = static_cast<float>(framework->GetViewportWidth()) * (1.0f / 1280.0f);
+    float viewport_y_scale = static_cast<float>(framework->GetViewportHeight()) * (1.0f / 720.0f);
+    float canvas_x_scale = static_cast<float>(canvas_width) * (1.0f / 1280.0f);
+    float canvas_y_scale = static_cast<float>(canvas_height) * (1.0f / 720.0f);
+    x *= viewport_x_scale;
+    y *= viewport_y_scale;
+    device->SetViewport(0, 0, canvas_width, canvas_height, 0.0f, 1.0f);
+    GE::ShaderUtil::SetShader(*device, 0);
+    GE::Blend blend = {0x01220122};
+    device->SetBlendState(0, blend);
+    device->SetColorWrite(15, 0);
+
+    Eva::EmMatrix transform;
+    RenderPass::SetOrthoOffCenterLH(transform, 0.0f, static_cast<float>(canvas_width),
+                                  static_cast<float>(canvas_height), 0.0f, 0.0f, 1.0f);
+    _MM_TRANSPOSE4_PS(transform.r[0], transform.r[1], transform.r[2], transform.r[3]);
+    device->SetVertexShaderConstantFloat(0, &transform.m[0][0], 4);
+
+    Vector4 rect = {x, y, x + canvas_x_scale * width, y + canvas_y_scale * height};
+    Color color = {0};
+    GE::DrawUtil::DrawFillRect2D(*device, rect, color, 0.0f);
+    context->GetGeDeviceContext()->ResetRenderTarget();
 }
 
 void TextDrawMulti::InvalidateEntries() {
