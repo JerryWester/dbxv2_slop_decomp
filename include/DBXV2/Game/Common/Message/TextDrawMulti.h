@@ -7,9 +7,12 @@
 
 namespace XG { namespace Game { namespace Common { namespace Message {
 
-// TextDrawCache is the RTTI-confirmed base. StaffRoll's caller view reserves
-// 0x1f8 bytes for this ctor/dtor/reset; fields after the reviewed 0x108-byte
-// prefix and the remaining API stay opaque.
+// TextDrawCache is the RTTI-confirmed base. The reviewed prefix ends at 0x108;
+// Manager's next member bounds this object at 0x198. Final size is unproven.
+// GUESS: reserve the intervening opaque block here until its owner is known.
+// Manager clears it through its own receiver at +0x110, so it could instead
+// belong to Manager. No Multi method reviewed so far establishes ownership.
+// StaffRoll's 0x1f8-byte reservation can include 0x60 bytes of its own members.
 class TextDrawMulti : public TextDrawCache {
 public:
     TextDrawMulti();
@@ -57,7 +60,7 @@ private:
     std::uintptr_t m_setHtmlText;
     std::uintptr_t m_setVisibleIndex;
     std::uintptr_t m_setFontType;       // +0x100
-    void* m_opaque108[0x1e];            // +0x108..+0x1f8, caller storage only
+    unsigned char m_opaque108[0x90];    // GUESS: +0x108..+0x198, ownership unknown
 };
 
 }}}}  // namespace XG::Game::Common::Message
