@@ -1798,6 +1798,22 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/MobShareStateTimeStopDamage"
+source = "src/DBXV2/Game/Battle/MobShareStateTimeStopDamage.cpp"
+complete = false
+functions = [
+  "0x140137b40",
+  "0x140137b80",
+  "0x140137d20",
+  "0x140137dd0",
+  "0x140137df0",
+  "0x140137f30",
+  "0x140137f60",
+  "0x140138040",
+  "0x140138100",
+]
+
+[[unit]]
 name = "Game/Battle/MobShareStateWakeup"
 source = "src/DBXV2/Game/Battle/MobShareStateWakeup.cpp"
 complete = false

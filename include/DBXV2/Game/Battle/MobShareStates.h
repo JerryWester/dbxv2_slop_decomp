@@ -467,45 +467,6 @@ public:
 static_assert(sizeof(MobShareStateUseItemZenoh) == 0x28, "MobShareStateUseItemZenoh size");
 
 // Shared base of the two time stop states (0x140f720b0).
-class MobShareStateTimeStopDamageBase : public MobStateShareBase {
-public:
-    MobShareStateTimeStopDamageBase(Mob* mob, int stateId, int flags, const char* name);  // 0x140137b40
-    void OnEnter() override;                  // [1] 0x140130100
-    virtual void Reset();                     // [16] 0x14001f580
-
-protected:
-    int m_duration28;  // +0x28 16.16 frames
-    int m_value2c;     // +0x2c set to 1
-};
-static_assert(sizeof(MobShareStateTimeStopDamageBase) == 0x30, "MobShareStateTimeStopDamageBase size");
-
-class MobShareStateTimeStopDamage : public MobShareStateTimeStopDamageBase {
-public:
-    explicit MobShareStateTimeStopDamage(Mob* mob)
-        : MobShareStateTimeStopDamageBase(mob, MOB_STATE_TIME_STOP_DAMAGE, -1, "kMobStateType_TimeStopDamage"), m_value30(0) {
-        Reset();
-    }
-    void OnEnter() override;                  // [1] 0x140137df0
-    void OnExit() override;                   // [2] 0x140137d20
-    int OnUpdate(float dt) override;          // [3] 0x140137f60
-    void Reset() override;                     // [16] 0x140138100
-
-private:
-    int m_value30;
-    int m_data34[3];
-};
-static_assert(sizeof(MobShareStateTimeStopDamage) == 0x40, "MobShareStateTimeStopDamage size");
-
-class MobShareStateTimeStopDamageRelease : public MobShareStateTimeStopDamageBase {
-public:
-    explicit MobShareStateTimeStopDamageRelease(Mob* mob)
-        : MobShareStateTimeStopDamageBase(mob, MOB_STATE_TIME_STOP_DAMAGE_RELEASE, -1, "kMobStateType_TimeStopDamageRelease") {}
-    void OnEnter() override;                  // [1] 0x140137f30
-    void OnExit() override;                   // [2] 0x140137dd0
-    int OnUpdate(float dt) override;          // [3] 0x140138040
-};
-static_assert(sizeof(MobShareStateTimeStopDamageRelease) == 0x30, "MobShareStateTimeStopDamageRelease size");
-
 // Ids shared by the states of a combination attack, -1 when unset (GUESS).
 struct MobCombiIds {
     MobCombiIds() : m_id00(-1), m_id04(-1) {}

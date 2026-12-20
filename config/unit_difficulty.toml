@@ -1018,6 +1018,19 @@ behavior = "Sets bad status 0x11, stops the animation (speed 0, velocity and acc
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/MobShareStateTimeStopDamage"
+band = 3
+reason = "#1409: frozen by a time-stop attack and the release after it. 7/9 exact, all written."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x140137b40", "0x140137b80", "0x140137d20", "0x140137dd0", "0x140137df0", "0x140137f30", "0x140137f60", "0x140138040", "0x140138100"]
+scope_notes = "Vtable slots from RTTI, constructor from the state factory 0x140118f20."
+class_recovery = "partial"
+recovery_notes = "Base ctor 46.7% (same size): retail stores the vtable after the pulse-time multiply; four orderings compile the same. SetTimeStopEffect 91.8% (0x196 vs 0x195): the vfx parameter block loads vW/vY/vOne with movups where retail uses movaps (same as StopDamage). Splitting an 'a || b' into two ifs fixed both OnUpdates."
+behavior = "Time stop: saves and zeroes the animation speed, clears velocity and acceleration, freezes the body, hides the aura, spawns the time-stop vfx and sets bad status 0x1f, then waits Mob+0x1df0 seconds. Release: plays action 0x8e and leaves when it ends. Both pulse Mob+0x70 bit 0x1000000 every g_141487e70 seconds; leaving clears Mob+0x6690 to -1 unless m_keepStopped38 is set."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/MobShareStateWallDown"
 band = 3
 reason = "#1396: wall splat state. 1/3 exact, all written."
