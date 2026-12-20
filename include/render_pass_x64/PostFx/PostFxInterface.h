@@ -43,7 +43,10 @@ static_assert(sizeof(PostFxCameraState) == 0xa0, "PostFxCameraState");
 
 struct PostFxContextInitDescInner {
     PostFxContextInitDescInner();  // sub_18006b230
-    unsigned char data[0x118];
+    unsigned int unk00;            // 0x00 (set to config.flags in Initialize)
+    unsigned char unk04[0x44];     // 0x04
+    unsigned int unk48;            // 0x48 (set to 1920 / 0x780 in Initialize)
+    unsigned char unk4c[0xcc];     // 0x4c
 };
 static_assert(sizeof(PostFxContextInitDescInner) == 0x118, "PostFxContextInitDescInner");
 

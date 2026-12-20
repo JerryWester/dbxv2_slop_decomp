@@ -1010,10 +1010,10 @@ void PostFxInterface::Initialize(const PostFxInitConfig& config) {
     }
     finalizeImmediate();
     m_init_config = config;
-    m_state_mgr = new (nullptr, -1, nullptr) PostFxStateMgrYebis(m_init_config.flags);
-    m_color_filter_state_mgr = new (nullptr, -1, nullptr) PostFxColorFilterStateMgrYebis(m_init_config.flags);
-    m_prev_frame_states = new (nullptr, -1, nullptr) PostFxState_Yebis[m_init_config.flags];
-    m_cur_frame_states = new (nullptr, -1, nullptr) PostFxState_Yebis[m_init_config.flags];
+    m_state_mgr = XG_NEW PostFxStateMgrYebis(m_init_config.flags);
+    m_color_filter_state_mgr = XG_NEW PostFxColorFilterStateMgrYebis(m_init_config.flags);
+    m_prev_frame_states = XG_NEW PostFxState_Yebis[m_init_config.flags];
+    m_cur_frame_states = XG_NEW PostFxState_Yebis[m_init_config.flags];
     m_ybs_pfx_context = sub_18007ec20();
     m_runtime_state = PostFxRuntimeState_Yebis();
 
@@ -1043,19 +1043,22 @@ void PostFxInterface::Initialize(const PostFxInitConfig& config) {
     }
 
     if (m_init_config.output_to_system_flag0 == 0) {
+        // Retail 0x18006c2ea..0x18006c308 calls EmCanvasPortfolio::GetInstance() flags times and
+        // discards the return value (likely a stripped debug/assert check).
         for (unsigned int i = 0; i < m_init_config.flags; ++i) {
             Eva::EmCanvasPortfolio::GetInstance();
         }
     }
     if (isOutputResultToTempBuffer()) {
+        // Retail 0x18006c31c..0x18006c368 initializes identity screen->buffer mapping [0..7].
         for (int i = 0; i < 8; ++i) {
             m_screen_buffer_indices[i] = i;
         }
     }
 
     PostFxContextInitDescInner inner;
-    *reinterpret_cast<unsigned int*>(inner.data + 0x00) = config.flags;
-    *reinterpret_cast<unsigned int*>(inner.data + 0x48) = 0x780;
+    inner.unk00 = config.flags;
+    inner.unk48 = 0x780;
     m_context_init_desc.dev_desc = dev_desc;
     m_context_init_desc.inner = inner;
     m_context_init_desc.unk130 = 0x18a6800e;

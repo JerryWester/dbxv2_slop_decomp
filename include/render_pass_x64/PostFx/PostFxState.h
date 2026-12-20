@@ -5,6 +5,7 @@
 // getPostFxState 0x18003f7e0, updatePostFxState 0x18003f830).
 #include "Eva/EmMath.h"
 #include "XG/Heap.h"
+#include "XG/HeapManager.h"
 
 namespace XG {
 namespace PostFx {
@@ -24,26 +25,27 @@ public:
 class PostFxDataCtrlr_Yebis : public IPostFxDataCtrlr_Yebis {
 public:
     PostFxDataCtrlr_Yebis();  // 0x180070c80
-    virtual void vf01() override {}
-    virtual void vf02() override {}
-    virtual void vf03() override {}
-    virtual void vf04() override {}
-    virtual void vf05() override {}
-    virtual void vf06() override {}
-    virtual void vf07(void*) override {}
+    virtual void vf01() override;
+    virtual void vf02() override;
+    virtual void vf03() override;
+    virtual void vf04() override;
+    virtual void vf05() override;
+    virtual void vf06() override;
+    virtual void vf07(void*) override;
     unsigned char m_data[0x58];
 };
 static_assert(sizeof(PostFxDataCtrlr_Yebis) == 0x60, "PostFxDataCtrlr_Yebis");
 
+// Vtable at 0x1805a59b0 (slots 1,5,6,7 empty ret; slots 2,3,4 return 0).
 class PostFxNullDataCtrlr_Yebis : public IPostFxDataCtrlr_Yebis {
 public:
-    virtual void vf01() override {}
-    virtual void vf02() override {}
-    virtual void vf03() override {}
-    virtual void vf04() override {}
-    virtual void vf05() override {}
-    virtual void vf06() override {}
-    virtual void vf07(void*) override {}
+    virtual void vf01() override;
+    virtual void vf02() override;
+    virtual void vf03() override;
+    virtual void vf04() override;
+    virtual void vf05() override;
+    virtual void vf06() override;
+    virtual void vf07(void*) override;
 };
 static_assert(sizeof(PostFxNullDataCtrlr_Yebis) == 0x08, "PostFxNullDataCtrlr_Yebis");
 
@@ -106,9 +108,9 @@ template <class State, class ICtrlr, class Ctrlr>
 class PostFxStateMgr {
 public:
     PostFxStateMgr(unsigned int screen_num) : m_states(nullptr), m_ctrlr(nullptr), m_screen_num(screen_num) {
-        m_ctrlr = new (nullptr, -1, nullptr) Ctrlr();
+        m_ctrlr = XG_NEW Ctrlr();
         if (!m_states) {
-            m_states = new (nullptr, -1, nullptr) State[m_screen_num];
+            m_states = XG_NEW State[m_screen_num];
         }
     }
     ~PostFxStateMgr() {
