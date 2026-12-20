@@ -1776,6 +1776,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/MobShareStateYorokeDamage"
+source = "src/DBXV2/Game/Battle/MobShareStateYorokeDamage.cpp"
+complete = true
+functions = [
+  "0x14013a3e0",
+  "0x14013a430",
+]
+
+[[unit]]
 name = "Game/Battle/MobStateShareBase"
 complete = false
 inline_level = 2
