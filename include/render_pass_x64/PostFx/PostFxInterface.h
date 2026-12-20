@@ -1,12 +1,18 @@
 #pragma once
 // XG::PostFx::PostFxInterface: the post effect pass (built on YEBIS).
+#include <cstring>
 #include "XG/Api.h"
 #include "XG/Monitor.h"
 #include "XG/Singleton.h"
 #include "Eva/EmShaderContext.h"
+#include "PostFx/PostFxState.h"
 
 namespace PPFX {
-class IPfxContext_Dx11;
+class IPfxContext_Dx11 {
+public:
+    virtual void vf00() = 0;
+    virtual void vf01() = 0;  // +0x08 release (finalizeImmediate 0x18006e350)
+};
 }  // namespace PPFX
 
 namespace XG {
@@ -24,7 +30,89 @@ typedef PostFxStateMgr<PostFxColorFilterState_Yebis, IPostFxDataCtrlr_Yebis, Pos
     PostFxColorFilterStateMgrYebis;
 
 struct PostFxCameraState {
-    unsigned char data[0xa0];
+    PostFxCameraState()
+        : f00(0.0f), f04(0.0f), f08(0.0f), f0c(1.0f),
+          f10(0.0f), f14(0.0f), f18(0.0f), f1c(1.0f) {}
+    float f00, f04, f08, f0c;  // 0x00
+    float f10, f14, f18, f1c;  // 0x10
+    unsigned char data[0x80];  // 0x20
+};
+static_assert(sizeof(PostFxCameraState) == 0xa0, "PostFxCameraState");
+
+struct PostFxContextInitDescInner {
+    PostFxContextInitDescInner();  // sub_18006b230
+    unsigned char data[0x118];
+};
+static_assert(sizeof(PostFxContextInitDescInner) == 0x118, "PostFxContextInitDescInner");
+
+struct PostFxContextInitDescDev {
+    PostFxContextInitDescDev() { std::memset(this, 0, sizeof(*this)); }
+    unsigned long long p0;
+    unsigned long long p1;
+    unsigned long long p2;
+};
+static_assert(sizeof(PostFxContextInitDescDev) == 0x18, "PostFxContextInitDescDev");
+
+struct PostFxContextInitDescAligned {
+    PostFxContextInitDescAligned()
+        : unk130(0),
+          frame_rate(60.0f),
+          unk138(nullptr),
+          unk140(0),
+          unk144(0),
+          unk148(nullptr),
+          unk150(0),
+          unk154(0),
+          unk158(nullptr),
+          unk160(0),
+          unk164(0) {}
+    PostFxContextInitDescDev dev_desc;  // 0x00
+    PostFxContextInitDescInner inner;   // 0x18
+    unsigned int unk130;                // 0x130
+    float frame_rate;                   // 0x134
+    void* unk138;                       // 0x138
+    unsigned int unk140;                // 0x140
+    unsigned int unk144;                // 0x144
+    void* unk148;                       // 0x148
+    unsigned int unk150;                // 0x150
+    unsigned int unk154;                // 0x154
+    void* unk158;                       // 0x158
+    unsigned int unk160;                // 0x160
+    unsigned int unk164;                // 0x164
+};
+static_assert(sizeof(PostFxContextInitDescAligned) == 0x168, "PostFxContextInitDescAligned");
+
+struct PostFxRuntimeState_Yebis {
+    PostFxRuntimeState_Yebis()
+        : tex_buf(nullptr),
+          tex_width(0),
+          tex_height(0),
+          clear_feedback_requested(0),
+          uses_opt_depth_factor(0),
+          ctrlr_data0(0),
+          ctrlr_data1(0),
+          ctrlr_data2(0),
+          frame_per_sec(60.0f),
+          rendering_enable(true) {}
+    void* tex_buf;                           // 0x00 (+0x2b0)
+    unsigned int tex_width;                  // 0x08 (+0x2b8)
+    unsigned int tex_height;                 // 0x0c (+0x2bc)
+    unsigned char clear_feedback_requested;  // 0x10 (+0x2c0)
+    unsigned char uses_opt_depth_factor;     // 0x11 (+0x2c1)
+    unsigned char pad12[6];                  // 0x12 (+0x2c2)
+    unsigned int ctrlr_data0;                // 0x18 (+0x2c8)
+    unsigned int ctrlr_data1;                // 0x1c (+0x2cc)
+    unsigned int ctrlr_data2;                // 0x20 (+0x2d0)
+    unsigned int pad24;                      // 0x24 (+0x2d4)
+    float frame_per_sec;                     // 0x28 (+0x2d8)
+    bool rendering_enable;                   // 0x2c (+0x2dc)
+    unsigned char pad2d[3];                  // 0x2d (+0x2dd)
+};
+static_assert(sizeof(PostFxRuntimeState_Yebis) == 0x30, "PostFxRuntimeState_Yebis");
+
+class PostFxInterfaceLayoutFixer {
+public:
+    virtual ~PostFxInterfaceLayoutFixer() {}
 };
 
 struct PostFxDepthFactorShaderConstant {
@@ -103,7 +191,7 @@ struct PostFxInitConfig {
     float unkbc;                               // 0xbc
 };
 
-class RENDERPASS_API PostFxInterface : public Singleton<PostFxInterface> {
+class RENDERPASS_API PostFxInterface : public Singleton<PostFxInterface>, public PostFxInterfaceLayoutFixer {
 public:
     enum PfxContextInitPhase {
         PFX_CONTEXT_INIT_NONE = 0,
@@ -173,6 +261,8 @@ protected:
     void setCurrentFrameDepthFactorConstant(PostFxDepthFactorShaderConstant* c);
     void setFinalizeRequest(int req);
     int testContextInitPhase(PfxContextInitPhase phase) const;
+    void updateYebisPfxState();
+    static void initializeContext(PPFX::IPfxContext_Dx11* context, const PostFxContextInitDescAligned& desc);
 
     static int s_is_initialized_allocator;
     static PostFxMemoryAllocator s_ypfx_mem_allocator;
@@ -181,47 +271,40 @@ private:
     PostFxInterface(const PostFxInterface&);
     PostFxInterface& operator=(const PostFxInterface&);
 
-    unsigned char m_unk008[0x08];
     Monitor m_monitor;                                           // 0x010
     int m_initialized;                                           // 0x038
     PfxContextInitPhase m_context_init_phase;                    // 0x03c
     int m_finalize_request;                                      // 0x040
-    unsigned char m_unk044[0x184];
-    int m_has_result_buffer;                                     // 0x1c8
-    unsigned int m_last_result_buffer;                           // 0x1cc
-    unsigned int m_last_result_texture;                          // 0x1d0
-    int m_output_to_system_flag0;                                // 0x1d4
-    int m_output_to_system_flag1;                                // 0x1d8
-    unsigned int m_screen_output_cbuffer[8];                     // 0x1dc
-    unsigned int m_screen_output_texture[8];                     // 0x1fc
-    unsigned int m_screen_output_dbuffer[8];                     // 0x21c
-    int m_output_to_temp_flag;                                   // 0x23c
-    unsigned int m_last_hud_chara_edge_line_buffer;              // 0x240
-    unsigned int m_last_hud_chara_edge_line_texture;             // 0x244
-    unsigned char m_unk248[0x28];
+    unsigned char m_unk044[0x04];
+    PostFxContextInitDescAligned m_context_init_desc;            // 0x048 (0x168 bytes)
+    PostFxInitConfig m_init_config;                              // 0x1b0 (0xc0 bytes)
     PPFX::IPfxContext_Dx11* m_ybs_pfx_context;                   // 0x270
-    unsigned char m_unk278[0x18];
+    unsigned int m_cmd_init_context;                             // 0x278
+    unsigned int m_cmd_apply_state;                              // 0x27c
+    unsigned int m_cmd_apply_effects;                            // 0x280
+    unsigned int m_cmd_set_active_view;                          // 0x284
+    unsigned int m_cmd_set_destination;                          // 0x288
+    unsigned int m_unk28c;                                       // 0x28c
     PostFxStateMgrYebis* m_state_mgr;                            // 0x290
-    unsigned char m_unk298[0x10];
+    PostFxState_Yebis* m_prev_frame_states;                      // 0x298
+    PostFxState_Yebis* m_cur_frame_states;                       // 0x2a0
     PostFxColorFilterStateMgrYebis* m_color_filter_state_mgr;    // 0x2a8
-    unsigned char m_unk2b0[0x10];
-    unsigned char m_clear_feedback_requested;                    // 0x2c0
-    unsigned char m_unk2c1[0x17];
-    float m_frame_per_sec;                                       // 0x2d8
-    bool m_rendering_enable;                                     // 0x2dc
-    unsigned char m_unk2dd[0x03];
+    PostFxRuntimeState_Yebis m_runtime_state;                    // 0x2b0 (0x30 bytes)
     PostFxCameraState m_camera_state;                            // 0x2e0
     const Eva::EmCamera* (*m_camera_getter)();                   // 0x380
     const Eva::EmCamera* (*m_prev_camera_getter)();              // 0x388
     PostFxDepthFactorShaderConstant* m_current_depth_factor_constant;  // 0x390
-    unsigned char m_unk398[0xc28];
+    unsigned char m_unk398[0x08];
+    PostFxState_Yebis m_saved_states[8];                         // 0x3a0 (8 * 0x170 = 0xb80)
+    PostFxCameraState m_saved_camera_state;                      // 0xf20 (0xa0)
     unsigned int m_screen_num;                                   // 0xfc0
     int m_screen_buffer_indices[8];                              // 0xfc4
     unsigned int m_active_screen;                                // 0xfe4
-    unsigned char m_unkfe8[0x0c];
+    unsigned int m_samplers[3];                                  // 0xfe8
     unsigned int m_additional_output_buffer;                     // 0xff4
     unsigned char m_unkff8[0x08];
 };
+static_assert(sizeof(PostFxInterface) == 0x1000, "PostFxInterface");
 
 }  // namespace PostFx
 }  // namespace XG

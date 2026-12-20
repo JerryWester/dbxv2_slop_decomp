@@ -2242,7 +2242,7 @@
 0x18006b520 0x1bc ??0PostFxInterface@PostFx@XG@@QEAA@XZ kind=func  # exact
 0x18006b6f0 0xa8 ??1PostFxInterface@PostFx@XG@@UEAA@XZ kind=func  # exact
 0x18006b7b0 0x17 sub_18006b7b0 kind=func
-0x18006b7d0 0x87 ??_GPostFxInterface@PostFx@XG@@UEAAPEAXI@Z kind=func  # medium
+0x18006b7d0 0x87 ??_EPostFxInterface@PostFx@XG@@UEAAPEAXI@Z kind=func  # exact
 0x18006b870 0x31 ??_GIPostFxDataCtrlr_Yebis@PostFx@XG@@UEAAPEAXI@Z kind=func  # medium
 0x18006b8b0 0x31 ??_GPostFxInterfaceLayoutFixer@PostFx@XG@@UEAAPEAXI@Z kind=func  # medium
 0x18006b8f0 0x16b sub_18006b8f0 kind=leaf

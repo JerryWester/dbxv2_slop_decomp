@@ -4,21 +4,42 @@
 // 0x18003aff0, SetFullScreenBlur 0x18003e150, SetLightShaftSourcePosition 0x18003e4e0,
 // getPostFxState 0x18003f7e0, updatePostFxState 0x18003f830).
 #include "Eva/EmMath.h"
+#include "XG/Heap.h"
 
 namespace XG {
 namespace PostFx {
+
+class IPostFxDataCtrlr_Yebis {
+public:
+    virtual ~IPostFxDataCtrlr_Yebis() {}
+    virtual void vf01() = 0;
+    virtual void vf02() = 0;
+    virtual void vf03() = 0;
+    virtual void vf04() = 0;
+    virtual void vf05() = 0;
+    virtual void vf06() = 0;
+    virtual void vf07(void* out) = 0;  // +0x38 (updateYebisPfxState 0x180070960)
+};
 
 struct PostFxState_Yebis {
     PostFxState_Yebis();  // inferred: 0x1800381e0
 
     // Scalar padding fields (avoid char arrays which trigger /GS security cookies).
-    unsigned long long u00, u08;
+    unsigned long long u00;
+    unsigned int u08;
+    unsigned char u0c;
+    unsigned char feedback_enable;          // 0x0d (updateYebisPfxState 0x180070960)
+    unsigned short u0e;
     unsigned short u10;
     bool full_screen_blur_enable;           // 0x12 (SetFullScreenBlur 0x18003e150)
     unsigned char u13;
     unsigned int u14;
     unsigned long long u18;
-    Eva::EmVector v20, v30, v40, v50, v60, v70, v80, v90, va0, vb0, vc0, vd0;
+    unsigned int u20;
+    unsigned char unk24_enable;             // 0x24 (updateYebisPfxState 0x180070960)
+    unsigned char u25, u26, u27;
+    unsigned long long u28;
+    Eva::EmVector v30, v40, v50, v60, v70, v80, v90, va0, vb0, vc0, vd0;
     Eva::EmVector light_shaft_source_pos;   // 0xe0 (Get/SetLightShaftSourcePosition 0x18003aff0/0x18003e4e0)
     Eva::EmVector vf0, v100, v110, v120, v130, v140, v150;
     float full_screen_blur_strength;        // 0x160 (SetFullScreenBlur 0x18003e150)
@@ -29,10 +50,21 @@ static_assert(sizeof(PostFxState_Yebis) == 0x170, "PostFxState_Yebis");
 template <class State, class ICtrlr, class Ctrlr>
 class PostFxStateMgr {
 public:
+    ~PostFxStateMgr() {
+        if (m_states) {
+            XG::HeapFree(m_states);
+            m_states = nullptr;
+        }
+        if (m_ctrlr) {
+            delete m_ctrlr;
+            m_ctrlr = nullptr;
+        }
+    }
     void GetState(State& out, unsigned int screen);           // inferred: 0x18001e340
     void UpdateState(const State& state, unsigned int screen);  // inferred: 0x180020d10
 
-    unsigned char unk00[0x10];
+    State* m_states;            // 0x00 (finalizeImmediate 0x18006e350)
+    ICtrlr* m_ctrlr;            // 0x08 (finalizeImmediate 0x18006e350, updateYebisPfxState 0x180070960)
     unsigned int m_screen_num;  // 0x10 (SetLightShaftSourcePosition 0x18003e4e0)
 };
 

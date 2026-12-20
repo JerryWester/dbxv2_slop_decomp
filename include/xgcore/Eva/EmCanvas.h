@@ -55,6 +55,7 @@ public:
         if (m_size_mode && !m_no_resize) ReleaseDirect();
     }
     void* GetTargetBuffer();
+    void* GetTextureBuffer();
     void SetNoResize(int enable);
 
     void SetTexture(EmDrawContext* context, unsigned int slot) const;  // folded with SetDepthTexture
