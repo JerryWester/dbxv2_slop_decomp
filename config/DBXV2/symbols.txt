@@ -14240,7 +14240,7 @@
 0x1402ca9c0 0x31 ??_GTextDrawResource@Message@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1402caa00 0x31 ??_GTextParam@Message@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1402caa40 0x1c5 ?ConfigureSlot@TextDraw@Message@Common@Game@XG@@QEAAXIIPEB_WIIIII@Z kind=func  # behavior-derived allocation/cache/parameter contract; #1357
-0x1402cac10 0x45 sub_1402cac10 kind=func
+0x1402cac10 0x45 ?ConfigureTextSlot@TextDraw@Message@Common@Game@XG@@QEAAXIPEB_WIIIII@Z kind=func  # behavior-derived; #1357/C468
 0x1402cac60 0x3ca ?Initialize@TextDrawMulti@Message@Common@Game@XG@@QEAAXI@Z kind=func  # #1327: owned scope; behaviour-derived method names where original exports are absent
 0x1402cb030 0x20d ?ReloadSharedTextDrawManager@Message@Common@Game@XG@@YAXXZ kind=func  # #1338: behavior-derived name from owned closed body; original owner/prototype unexported
 0x1402cb240 0xb8 ?ReloadSharedTextDrawResource@Message@Common@Game@XG@@YAXXZ kind=func  # #1327: owned scope; behaviour-derived method names where original exports are absent
@@ -14314,7 +14314,7 @@
 0x1402ce3ce 0x77 frag_1402ce3ce kind=frag
 0x1402ce445 0x28 frag_1402ce445 kind=frag
 0x1402ce470 0x77 sub_1402ce470 kind=func
-0x1402ce4f0 0x1f sub_1402ce4f0 kind=func
+0x1402ce4f0 0x1f ?RefreshParameters@TextDraw@Message@Common@Game@XG@@QEAAXXZ kind=func  # behavior-derived; #1357
 0x1402ce50f 0xea frag_1402ce50f kind=frag
 0x1402ce5f9 0x6 frag_1402ce5f9 kind=frag
 0x1402ce600 0x28 ?RefreshEntry@TextDrawMulti@Message@Common@Game@XG@@QEAAXII@Z kind=func  # behavior-derived; claim #1357

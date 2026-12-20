@@ -13,6 +13,7 @@ public:
     TextDraw();
     virtual ~TextDraw();
     void ReleaseSlot();
+    void RefreshParameters();
     float GetEntryFloat50() const;
     float GetEntryFloat48() const;
     float GetEntryFloat4c() const;
@@ -26,6 +27,10 @@ public:
     void ConfigureText(unsigned int kind, const wchar_t* text,
                          unsigned int requested, unsigned int cache_value,
                          unsigned int fallback_value);
+    void ConfigureTextSlot(unsigned int kind, const wchar_t* text,
+                             unsigned int requested, unsigned int cache_value,
+                             unsigned int fallback_value, unsigned int word74,
+                             unsigned int word90);
     // Address-named forwarding only; the argument's meaning is unreviewed.
     void CallCb690(std::uintptr_t argument);
     void CallCce80(std::uintptr_t argument);
