@@ -17,6 +17,7 @@ public:
 
 namespace XG {
 namespace Eva { class EmDrawContext; class EmCamera; class EmTask; }
+namespace RenderPass { enum SubScenePriority; }
 namespace PostFx {
 struct PostFxState_Yebis;
 struct PostFxColorFilterState_Yebis;
@@ -31,11 +32,12 @@ typedef PostFxStateMgr<PostFxColorFilterState_Yebis, IPostFxDataCtrlr_Yebis, Pos
 
 struct PostFxCameraState {
     PostFxCameraState()
-        : f00(0.0f), f04(0.0f), f08(0.0f), f0c(1.0f),
-          f10(0.0f), f14(0.0f), f18(0.0f), f1c(1.0f) {}
-    float f00, f04, f08, f0c;  // 0x00
-    float f10, f14, f18, f1c;  // 0x10
-    unsigned char data[0x80];  // 0x20
+        : near_clip(0.0f), far_clip(0.0f), fovy(0.0f), aspect(1.0f),
+          prev_near_clip(0.0f), prev_far_clip(0.0f), prev_fovy(0.0f), prev_aspect(1.0f) {}
+    float near_clip, far_clip, fovy, aspect;              // 0x00
+    float prev_near_clip, prev_far_clip, prev_fovy, prev_aspect;  // 0x10
+    Eva::EmMatrix view_matrix;                            // 0x20
+    Eva::EmMatrix prev_view_matrix;                       // 0x60
 };
 static_assert(sizeof(PostFxCameraState) == 0xa0, "PostFxCameraState");
 
@@ -210,6 +212,12 @@ public:
         PFX_CONTEXT_INIT_DONE = 2,
     };
 
+    enum PfxCoordinateSys {
+        PFX_COORD_WORLD = 0,
+        PFX_COORD_VIEW = 1,
+        PFX_COORD_CLIP = 2,
+    };
+
     PostFxInterface();
     virtual ~PostFxInterface();
 
@@ -290,6 +298,11 @@ public:
     int UsesOptimizedDepthFactor() const;
     int UsesVelocity() const;
     void SetDepthMapDepthFactorShaderConstant(Eva::EmDrawContext* context, Eva::EmPshConst reg);
+    void SetVelocityMapShaderConstant(Eva::EmDrawContext* context, Eva::EmVshConst reg);
+    void MakePostFxRenderPassTaskState(int update_arg, int render_arg, RenderPass::SubScenePriority update_prio,
+                                       RenderPass::SubScenePriority render_prio,
+                                       RenderPass::SubScenePriority distortion_prio,
+                                       void (*pre_distortion_cb)(Eva::EmDrawContext*));
 
 protected:
     void finalizeImmediate();
@@ -310,6 +323,11 @@ protected:
     void updateYebisPfxState();
     void setupCommandParamInitContext(PostFxContextInitDescAligned* out, Eva::EmDrawContext* context);
     void setupCommandParamApplyState(PostFxStateBufferAligned* out, Eva::EmDrawContext* context);
+    static float calcDepthFactorRangeNear(const PostFxCameraState& camera, const PostFxState_Yebis& state);
+    static void calcDepthMapDepthFactorShaderConstant(PostFxDepthFactorShaderConstant* out,
+                                                      PPFX::IPfxContext_Dx11* context);
+    static void convertToClipCoordinate(Eva::EmVector& out, const Eva::EmVector& in, PfxCoordinateSys coord_sys,
+                                        const PostFxCameraState& camera);
     static void initializeContext(PPFX::IPfxContext_Dx11* context, const PostFxContextInitDescAligned& desc);
     static void applyYebisPfxState(PPFX::IPfxContext_Dx11* context, const PostFxInitConfig& config,
                                    const PostFxState_Yebis& cur_state,

@@ -1,6 +1,7 @@
 // XG::PostFx::PostFxInterface
 #include "XG/Heap.h"
 #include "PostFx/PostFxInterface.h"
+#include "Eva/EmCamera.h"
 #include "Eva/EmCanvas.h"
 #include "Eva/EmDrawContext.h"
 #include "Eva/EmSampler.h"
@@ -9,8 +10,17 @@
 #include "GE/Device.h"
 #include "RenderPass/RenderPass.h"
 #include "Game/Common/System/RenderSettings.h"
+#include <cmath>
 #include <new>
 #include <cstring>
+
+namespace XG {
+namespace Game {
+namespace Common {
+Eva::EmMatrix& mulMatrix(Eva::EmMatrix& a, const Eva::EmMatrix& b);
+}  // namespace Common
+}  // namespace Game
+}  // namespace XG
 
 extern "C" long sub_18007a550(void* allocator);  // PPFX::SetMemoryAllocator
 extern "C" int sub_18007a670();
@@ -233,7 +243,7 @@ int PostFxInterface::isClearFeedbackRequested() const {
     return m_runtime_state.clear_feedback_requested != 0;
 }
 
-int PostFxInterface::isOutputResultToSystemBuffer() const {
+inline int PostFxInterface::isOutputResultToSystemBuffer() const {
     if (m_init_config.unk24 != 0) {
         return 1;
     }
@@ -243,7 +253,7 @@ int PostFxInterface::isOutputResultToSystemBuffer() const {
     return 0;
 }
 
-int PostFxInterface::isOutputResultToTempBuffer() const {
+inline int PostFxInterface::isOutputResultToTempBuffer() const {
     if (m_init_config.unk8c != 0) {
         return 1;
     }
@@ -784,6 +794,211 @@ void PostFxInterface::renderSyncFinalOutputAndAdditionalOutput(Eva::EmTask& task
         RenderPass::DrawRectangleBaseZTest(dc, sx, sy, sw, sh, 0.0f, 0.0f, static_cast<Eva::EmCmpType>(8));
     }
     RenderPass::EndRender(dc, work);
+}
+
+float PostFxInterface::calcDepthFactorRangeNear(const PostFxCameraState& camera, const PostFxState_Yebis& state) {
+    if (state.u02 == 0) {
+        return 0.0f;
+    }
+    int flag = (state.u0e != 0) ? 1 : 0;
+    if (state.u03 != 0 && state.u04 == 0) {
+        flag = 1;
+    }
+    if (state.u0f == 0 && flag == 0) {
+        return 0.0f;
+    }
+    if (state.depth_factor_mode != 0) {
+        return 0.0f;
+    }
+    float v = camera.near_clip * 10.0f;
+    return (v < state.depth_factor_range_near) ? v : state.depth_factor_range_near;
+}
+
+void PostFxInterface::calcDepthMapDepthFactorShaderConstant(PostFxDepthFactorShaderConstant* out,
+                                                            PPFX::IPfxContext_Dx11* context) {
+    struct Float2 { float x, y; } range;
+    sub_18007ba20(context, &range);
+    float val = sub_18007ba70(context);
+    out->data[0] = range.x;
+    out->data[1] = range.y;
+    out->data[2] = val;
+    out->data[3] = 0.0f;
+}
+
+void PostFxInterface::convertToClipCoordinate(Eva::EmVector& out, const Eva::EmVector& in, PfxCoordinateSys coord_sys,
+                                              const PostFxCameraState& camera) {
+    Eva::EmMatrix m = Eva::EmMathConst::mIdentity;
+    if (coord_sys == PFX_COORD_WORLD) {
+        Game::Common::mulMatrix(m, camera.view_matrix);
+    }
+    if (coord_sys == PFX_COORD_WORLD || coord_sys == PFX_COORD_VIEW) {
+        Eva::EmMatrix proj = Eva::EmMathConst::mIdentity;
+        float ys = 1.0f / std::tanf(camera.fovy * 0.5f);
+        float xs = ys / camera.aspect;
+        float inv_range = 1.0f / (camera.far_clip - camera.near_clip);
+        proj.m[0][0] = xs;
+        proj.m[1][1] = ys;
+        proj.m[2][2] = camera.far_clip * inv_range;
+        proj.m[2][3] = 1.0f;
+        proj.m[3][2] = -(camera.near_clip * camera.far_clip * inv_range);
+        proj.m[3][3] = 0.0f;
+        Eva::EmMatrix res;
+        for (int i = 0; i < 4; ++i) {
+            for (int j = 0; j < 4; ++j) {
+                res.m[i][j] = m.m[i][0] * proj.m[0][j] + m.m[i][1] * proj.m[1][j] +
+                              m.m[i][2] * proj.m[2][j] + m.m[i][3] * proj.m[3][j];
+            }
+        }
+        m = res;
+    }
+    float x = in.x * m.m[0][0] + in.y * m.m[1][0] + in.z * m.m[2][0] + m.m[3][0];
+    float y = in.x * m.m[0][1] + in.y * m.m[1][1] + in.z * m.m[2][1] + m.m[3][1];
+    float z = in.x * m.m[0][2] + in.y * m.m[1][2] + in.z * m.m[2][2] + m.m[3][2];
+    float w = in.x * m.m[0][3] + in.y * m.m[1][3] + in.z * m.m[2][3] + m.m[3][3];
+    out.x = x / w;
+    out.y = y / w;
+    out.z = z / w;
+    out.w = w / w;
+}
+
+int PostFxInterface::UsesVelocity() const {
+    PostFxState_Yebis state;
+    GetCurFrameYebisPostFxState(state);
+    return state.u03 != 0;
+}
+
+int PostFxInterface::UsesOptimizedDepthFactor() const {
+    PostFxState_Yebis state;
+    GetCurFrameYebisPostFxState(state);
+    if (state.u02 != 0 || state.u03 != 0) {
+        return 1;
+    }
+    return 0;
+}
+
+int PostFxInterface::SaveStates() {
+    if (m_initialized == 0) {
+        return 0;
+    }
+    for (unsigned int i = 0; i < m_screen_num; ++i) {
+        m_saved_states[i] = m_cur_frame_states[i];
+    }
+    m_saved_camera_state = m_camera_state;
+    return 1;
+}
+
+void PostFxInterface::SetVelocityMapShaderConstant(Eva::EmDrawContext* context, Eva::EmVshConst reg) {
+    context->GetShaderContext();
+    PostFxState_Yebis state;
+    GetCurFrameYebisPostFxState(state);
+    const Eva::EmCamera* cam = m_camera_getter();
+    float aspect = 1.77777767f;
+    if (cam != nullptr) {
+        aspect = cam->GetAspect();
+    }
+    float c[4];
+    c[0] = 0.1f;
+    c[1] = aspect;
+    c[2] = state.velocity_scale;
+    c[3] = 1.0f;
+    context->GetGeDeviceContext()->SetVertexShaderConstantF(reg, c, 1);
+}
+
+int PostFxInterface::RestoreStates() {
+    if (m_initialized == 0) {
+        return 0;
+    }
+    m_camera_state = m_saved_camera_state;
+    for (unsigned int i = 0; i < m_screen_num; ++i) {
+        m_cur_frame_states[i] = m_saved_states[i];
+    }
+    for (unsigned int i = 0; i < m_init_config.flags; ++i) {
+        m_state_mgr->UpdateState(m_cur_frame_states[i], i);
+    }
+    return 1;
+}
+
+void PostFxInterface::MakePostFxRenderPassTaskState(int update_arg, int render_arg,
+                                                    RenderPass::SubScenePriority update_prio,
+                                                    RenderPass::SubScenePriority render_prio,
+                                                    RenderPass::SubScenePriority distortion_prio,
+                                                    void (*pre_distortion_cb)(Eva::EmDrawContext*)) {
+    RenderPass::State* st = RenderPass::GetNextTaskState();
+    st->m_task.func = &updatePostFx;
+    st->m_task.name = "Update PostEffect";
+    st->m_task.arg = update_arg;
+    st->m_task.priority = update_prio;
+    st->m_task.unk18 = 0;
+
+    st = RenderPass::GetNextTaskState();
+    st->m_task.func = &renderPostFx;
+    st->m_task.name = "Render PostEffect";
+    st->m_task.arg = render_arg;
+    st->m_task.priority = render_prio;
+    st->m_task.unk18 = 0;
+    st->m_postfx.context = m_ybs_pfx_context;
+    st->m_postfx.cmd_id = m_cmd_apply_effects;
+    st->m_postfx.cmd_active_view = m_cmd_set_destination;
+    st->m_postfx.skip_target = (!isOutputResultToTempBuffer()) ? 1 : 0;
+
+    if (isOutputResultToTempBuffer()) {
+        st = RenderPass::GetNextTaskState();
+        st->m_task.func = &renderPreDistortion;
+        st->m_task.name = "Pre Distortion";
+        st->m_task.arg = render_arg;
+        st->m_task.priority = static_cast<int>(distortion_prio) - 1;
+        st->m_task.unk18 = 0xb;
+        st->m_pre_distortion_cb = pre_distortion_cb;
+
+        st = RenderPass::GetNextTaskState();
+        st->m_render_flags |= 4;
+        st->m_task.func = &renderDistortionGround;
+        st->m_task.name = "Render Distortion Ground";
+        st->m_task.arg = render_arg;
+        st->m_task.priority = distortion_prio;
+        st->m_task.unk18 = 0;
+        st->m_blend = 0x1220122;
+        st->m_post.mode = 1;
+
+        st = RenderPass::GetNextTaskState();
+        st->m_render_flags |= 4;
+        st->m_task.func = &renderSyncFinalOutputAndAdditionalOutput;
+        st->m_task.name = "Draw Back Additional Output Buffer to System";
+        st->m_task.arg = render_arg;
+        st->m_task.priority = distortion_prio;
+        st->m_task.unk18 = 2;
+        st->m_blend = 0x1220122;
+        st->m_post.mode = 1;
+    }
+}
+
+void PostFxInterface::updatePostFxCameraState() {
+    Eva::EmShaderContext* sc = Eva::EmDraw::GetInstance()->GetContext(0)->GetShaderContext();
+    PostFxCameraState state;
+    GetInstancePtr()->getPostFxCameraState(state);
+    if (m_prev_camera_getter != nullptr && m_prev_camera_getter() != nullptr) {
+        const Eva::EmCamera* prev_cam = m_prev_camera_getter();
+        if (prev_cam != nullptr) {
+            prev_cam->GetClip(state.prev_near_clip, state.prev_far_clip);
+            state.prev_fovy = prev_cam->GetFovY();
+            state.prev_aspect = prev_cam->GetAspect();
+            state.prev_view_matrix = prev_cam->GetViewMatrix();
+        }
+    } else {
+        state.prev_near_clip = state.near_clip;
+        state.prev_far_clip = state.far_clip;
+        state.prev_fovy = state.fovy;
+        state.prev_aspect = state.aspect;
+        sc->GetViewMatrixPrev(state.prev_view_matrix);
+    }
+    const Eva::EmCamera* cam = m_camera_getter();
+    if (cam != nullptr) {
+        cam->GetClip(state.near_clip, state.far_clip);
+        state.fovy = cam->GetFovY();
+        state.aspect = cam->GetAspect();
+    }
+    sc->GetViewMatrix(state.view_matrix);
+    m_camera_state = state;
 }
 
 }  // namespace PostFx

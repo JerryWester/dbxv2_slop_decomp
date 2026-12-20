@@ -25,11 +25,17 @@ struct PostFxState_Yebis {
     PostFxState_Yebis();  // inferred: 0x1800381e0
 
     // Scalar padding fields (avoid char arrays which trigger /GS security cookies).
-    unsigned long long u00;
+    unsigned char u00;
+    unsigned char u01;
+    unsigned char u02;                      // 0x02 (UsesOptimizedDepthFactor, calcDepthFactorRangeNear)
+    unsigned char u03;                      // 0x03 (UsesVelocity, UsesOptimizedDepthFactor, calcDepthFactorRangeNear)
+    unsigned char u04;                      // 0x04 (calcDepthFactorRangeNear)
+    unsigned char u05, u06, u07;
     unsigned int u08;
     unsigned char u0c;
     unsigned char feedback_enable;          // 0x0d (updateYebisPfxState 0x180070960)
-    unsigned short u0e;
+    unsigned char u0e;                      // 0x0e (calcDepthFactorRangeNear)
+    unsigned char u0f;                      // 0x0f (calcDepthFactorRangeNear)
     unsigned short u10;
     bool full_screen_blur_enable;           // 0x12 (SetFullScreenBlur 0x18003e150)
     unsigned char u13;
@@ -38,8 +44,13 @@ struct PostFxState_Yebis {
     unsigned int u20;
     unsigned char unk24_enable;             // 0x24 (updateYebisPfxState 0x180070960)
     unsigned char u25, u26, u27;
-    unsigned long long u28;
-    Eva::EmVector v30, v40, v50, v60, v70, v80, v90, va0, vb0, vc0, vd0;
+    float depth_factor_range_near;          // 0x28 (calcDepthFactorRangeNear)
+    unsigned int u2c;
+    int depth_factor_mode;                  // 0x30 (calcDepthFactorRangeNear)
+    unsigned int u34;
+    float velocity_scale;                   // 0x38 (SetVelocityMapShaderConstant)
+    unsigned int u3c;
+    Eva::EmVector v40, v50, v60, v70, v80, v90, va0, vb0, vc0, vd0;
     Eva::EmVector light_shaft_source_pos;   // 0xe0 (Get/SetLightShaftSourcePosition 0x18003aff0/0x18003e4e0)
     Eva::EmVector vf0, v100, v110, v120, v130, v140, v150;
     float full_screen_blur_strength;        // 0x160 (SetFullScreenBlur 0x18003e150)

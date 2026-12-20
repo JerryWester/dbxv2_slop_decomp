@@ -177,6 +177,7 @@ public:
             void* context;              // 0x320
             unsigned int cmd_id;        // 0x328
             int skip_target;            // 0x32c
+            unsigned int cmd_active_view; // 0x330
         } m_postfx;
     };
     unsigned char m_unk338[0x68];        // 0x338..0x3a0, pool stride
