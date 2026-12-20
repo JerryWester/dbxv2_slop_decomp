@@ -50,8 +50,6 @@ extern const wchar_t* g_14148e458;
 extern int sub_1402ced70(TextDrawMulti* self, unsigned int kind, unsigned int slot);
 extern void sub_1402cce80(TextDrawMulti* self, unsigned int kind, unsigned int slot,
                           std::uintptr_t argument);
-// Observed callback address/ABI only; body and original owner/name are unreviewed.
-extern void sub_1402cbf10(void* player, void* payload);
 
 TextDrawCache::TextDrawCache() : m_monitor(0) {
     m_buffer = nullptr;
@@ -584,6 +582,48 @@ void TextDrawMulti::DrawTileCallback(void* player, void* payload) {
     movie->interface->set_member(movie, owner->m_setVisibleIndex, nullptr, 3, values);
 }
 
+void TextDrawMulti::DrawDirectCallback(void* player, void* payload) {
+    // Caller supplies the initialized owner and the proved 32-byte command.
+    const DrawTileCommand* command = static_cast<const DrawTileCommand*>(payload);
+    TextDrawMulti* owner = command->owner;
+    unsigned int slot = command->slot;
+    unsigned int kind = command->kind;
+    OggyUiPrefix* movie = owner->m_movie;
+    if (!movie || player != movie->interface->get_slot34(movie)) {
+        return;
+    }
+    movie = owner->m_movie;
+    auto visible_index = owner->m_setVisibleIndex;
+    OggyUiNumberPrefix values[3];
+    values[0].type = 4;
+    values[0].number = static_cast<double>(static_cast<float>(kind) + 0.5f);
+    values[1].type = 4;
+    values[1].number = static_cast<double>(static_cast<float>(slot) + 0.5f);
+    values[2].type = 3;
+    values[2].word = 1;
+    movie->interface->set_member(movie, visible_index, nullptr, 3, values);
+
+    Afx::IFramework* framework = Afx::IFramework::GetInstance();
+    Service7921b0Prefix* service = sub_1407921b0();
+    const Service7921b0Prefix::Interface* functions = service->interface;
+    std::int32_t origin_y = framework->GetViewportY();
+    origin_y += command->rect.value4;
+    std::int32_t origin_x = framework->GetViewportX();
+    origin_x += command->rect.value0;
+    functions->slot18(service, origin_x, origin_y);
+    IggyPlayerDrawTilesStart(player);
+    IggyPlayerDrawTile(player, command->rect.value0, command->rect.value4,
+                       command->rect.value8, command->rect.valuec, 0);
+    IggyPlayerDrawTilesEnd(player);
+    service = sub_1407921b0();
+    functions = service->interface;
+    functions->slot18(service, framework->GetViewportX(), framework->GetViewportY());
+
+    movie = owner->m_movie;
+    values[2].word = 0;
+    movie->interface->set_member(movie, owner->m_setVisibleIndex, nullptr, 3, values);
+}
+
 void TextDrawMulti::GetViewportRect(unsigned int kind, unsigned int slot,
                                      TextRect& output) {
     // Initialize succeeded; kind < 6 and slot < m_count. Output owns 16 bytes.
@@ -869,7 +909,7 @@ void TextDrawMulti::DrawEntry(unsigned int kind, unsigned int slot,
         command->kind = kind;
         command->slot = slot;
         GetViewportRect(kind, slot, command->rect);
-        m_movie->DrawRegion(context, sub_1402cbf10, command, nullptr, nullptr, 0, 0, nullptr);
+        m_movie->DrawRegion(context, DrawDirectCallback, command, nullptr, nullptr, 0, 0, nullptr);
     }
 }
 

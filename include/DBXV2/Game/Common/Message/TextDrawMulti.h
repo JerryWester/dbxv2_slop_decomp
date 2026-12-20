@@ -64,6 +64,8 @@ private:
     static_assert(offsetof(DrawTileCommand, rect) == 0x10, "command rectangle");
     // Behavior-derived static callback contract; void return is assumed.
     static void DrawTileCallback(void* player, void* payload);
+    // Sibling callback adds framework viewport origin before direct drawing.
+    static void DrawDirectCallback(void* player, void* payload);
 
     // Inferred name. The fixed destructor iterator and scalar-only TextParam
     // table identify composition rather than an array of polymorphic parameters.
