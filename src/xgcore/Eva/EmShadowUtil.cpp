@@ -1,11 +1,10 @@
 // XG::Eva::EmShadowUtil: orthographic and LiSPSM shadow view/projection builders.
 #include "Eva/EmShadowUtil.h"
+#include "Eva/EmMatrixMath.h"
 #include <math.h>
 #include <xmmintrin.h>
 
 extern "C" {
-void sub_18000fb00(XG::Eva::EmMatrix& out, const XG::Eva::EmVector& eye, const XG::Eva::EmVector& at,
-                   const XG::Eva::EmVector& up);
 void sub_180073610(XG::Eva::EmMatrix& out_view, XG::Eva::EmMatrix& out_proj, const XG::Eva::EmVector& light_dir,
                    const XG::Eva::EmMatrix& cam_view, const XG::Eva::EmMatrix& cam_proj, float znear, float zfar,
                    float unk3c, float unk40);
@@ -68,7 +67,7 @@ void EmShadowUtil::CalcOrtho(EmMatrix& out_view, EmMatrix& out_proj, const Param
     } else {
         up.Set(0.0f, 1.0f, 0.0f, 0.0f);
     }
-    sub_18000fb00(out_view, eye, param.target, up);
+    LookAtMatrix(&out_view, &eye, &param.target, &up);
 }
 
 void EmShadowUtil::CalcLspsm(EmMatrix& out_view, EmMatrix& out_proj, const ParamLspsm& param) {
@@ -84,7 +83,7 @@ void EmShadowUtil::CalcLspsm(EmMatrix& out_view, EmMatrix& out_proj, const Param
         up.Set(0.0f, 1.0f, 0.0f, 0.0f);
     }
     EmMatrix cam_view;
-    sub_18000fb00(cam_view, param.cam_eye, param.cam_at, up);
+    LookAtMatrix(&cam_view, &param.cam_eye, &param.cam_at, &up);
 
     EmMatrix cam_proj;
     float zf = param.zfar;
