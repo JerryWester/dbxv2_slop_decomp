@@ -49,6 +49,20 @@ public:
                          unsigned int third, unsigned int fourth);
 
 private:
+    // Observed callback payload; its lifetime belongs to the command service.
+    struct DrawTileCommand {
+        TextDrawMulti* owner;
+        unsigned int kind;
+        unsigned int slot;
+        TextRect rect;
+    };
+    static_assert(sizeof(DrawTileCommand) == 0x20, "command storage extent");
+    static_assert(offsetof(DrawTileCommand, kind) == 8, "command kind");
+    static_assert(offsetof(DrawTileCommand, slot) == 0x0c, "command slot");
+    static_assert(offsetof(DrawTileCommand, rect) == 0x10, "command rectangle");
+    // Behavior-derived static callback contract; void return is assumed.
+    static void DrawTileCallback(void* player, void* payload);
+
     // Inferred name. The fixed destructor iterator and scalar-only TextParam
     // table identify composition rather than an array of polymorphic parameters.
     struct Entry {

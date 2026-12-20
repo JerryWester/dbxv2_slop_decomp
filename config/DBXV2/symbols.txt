@@ -14253,7 +14253,7 @@
 0x1402cb690 0x30 ?sub_1402cb690@Message@Common@Game@XG@@YAXPEAVTextDrawMulti@1234@II_K@Z kind=func  # neutral observed call ABI only; body/original prototype unreviewed
 0x1402cb6c0 0x682 frag_1402cb6c0 kind=frag
 0x1402cbd42 0xe frag_1402cbd42 kind=frag
-0x1402cbd50 0x1b8 sub_1402cbd50 kind=func
+0x1402cbd50 0x1b8 ?DrawTileCallback@TextDrawMulti@Message@Common@Game@XG@@CAXPEAX0@Z kind=func  # #1357/C483 opaque-player callback contract; returnvoid assumed, original owner/name unknown
 0x1402cbf10 0x9f sub_1402cbf10 kind=func
 0x1402cbfaf 0x12a frag_1402cbfaf kind=frag
 0x1402cc0d9 0x20 frag_1402cc0d9 kind=frag
