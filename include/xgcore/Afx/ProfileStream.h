@@ -24,5 +24,7 @@ private:
     Profile* m_profile;  // 0x08
 };
 
+XGCORE_API void GetProfilePath(std::string& out, Profile& profile);
+
 }  // namespace Afx
 }  // namespace XG

@@ -10,6 +10,20 @@ namespace XG {
 namespace Afx {
 
 extern std::string sub_1800cedf0(const std::wstring& src);
+extern void sub_1800ceec0(std::string& out, const char* root_dir, const char* path);
+extern IProfileKey* sub_1800c6360(Profile::Impl* impl, const char* name);
+
+namespace {
+
+// Local view of IProfileKey with slot 2 typed as GetString() (Profile.h keeps
+// vf02() as void so Afx/Profile.cpp does not need edits outside its claim).
+struct ProfileKeyStringView {
+    virtual ~ProfileKeyStringView();
+    virtual void vf01() = 0;
+    virtual const char* GetString() const = 0;
+};
+
+}  // namespace
 
 ProfileStream::ProfileStream(Profile& profile) : m_profile(&profile) {}
 
@@ -56,6 +70,16 @@ void ProfileStream::GetAppLocalDir(std::string& out) {
     wcscat(path, L"\\");
     std::wstring wstr(path);
     out = sub_1800cedf0(wstr);
+}
+
+void GetProfilePath(std::string& out, Profile& profile) {
+    const auto* path_key = reinterpret_cast<const ProfileKeyStringView*>(
+        sub_1800c6360(profile.GetImpl(), "System/Profile/Path"));
+    const auto* root_key = reinterpret_cast<const ProfileKeyStringView*>(
+        sub_1800c6360(profile.GetImpl(), "System/Profile/RootDir"));
+    const char* path = path_key->GetString();
+    const char* root = root_key->GetString();
+    sub_1800ceec0(out, root, path);
 }
 
 }  // namespace Afx
