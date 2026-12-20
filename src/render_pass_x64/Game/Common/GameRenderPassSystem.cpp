@@ -557,7 +557,7 @@ static inline bool hasHUDCharaEdge(const HUDCharaEdgeParam& param) {
         HUDCharaEdgeParam param;                                                                                \
         Scene::GetInstancePtr()->GetHUDCharaEdge(param);                                                        \
         if (touch_tech_container) Eva::EmTechniqueContainer::GetInstance();                                     \
-        int enable = *reinterpret_cast<const int*>(&target_state.unk10);                                        \
+        int enable = target_state.unk10;                                                                        \
         if (hasHUDCharaEdge(param)) {                                                                           \
             if (enable)                                                                                         \
                 context->SetCommonMaterial(RenderPass::GetTechIndex((RenderPass::RenderTechniqueId)edge_on));   \

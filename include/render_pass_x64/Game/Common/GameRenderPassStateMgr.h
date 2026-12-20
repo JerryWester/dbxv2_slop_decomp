@@ -59,9 +59,9 @@ struct GameRenderPassTargetState {
     float unk04;
     float unk08;
     float unk0c;
-    float unk10;
-    float unk14;
-    float unk18;
+    int unk10;
+    int unk14;
+    int unk18;
     float unk1c;
     float unk20;
     float unk24;
