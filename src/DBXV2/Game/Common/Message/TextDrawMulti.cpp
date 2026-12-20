@@ -20,6 +20,27 @@
 
 namespace XG { namespace Game { namespace Common { namespace Message {
 
+// Local client view only. The provider object, vtable and implementation are opaque.
+struct Service7921b0Prefix {
+    struct Interface {
+        void* opaque_slots00[18];
+        void (*slot18)(Service7921b0Prefix* self, std::int32_t first, std::int32_t second);
+    };
+    const Interface* interface;
+};
+static_assert(offsetof(Service7921b0Prefix::Interface, slot18) == 0x90,
+              "observed opaque client slot");
+// C++ linkage is deliberate; the original getter name/owner is unknown.
+extern Service7921b0Prefix* sub_1407921b0();
+
+// Only the observed client parameters are declared; no middleware type/layout.
+extern "C" {
+__declspec(dllimport) void IggyPlayerDrawTilesStart(void* player);
+__declspec(dllimport) void IggyPlayerDrawTile(void* player, std::int32_t first,
+    std::int32_t second, std::int32_t third, std::int32_t fourth, std::int32_t last);
+__declspec(dllimport) void IggyPlayerDrawTilesEnd(void* player);
+}
+
 // Address-only fallback pointer; its contents and original name are unreviewed.
 extern const wchar_t* g_14148e458;
 // Observed call contract only. The helper's body and original owner are unknown.
@@ -520,6 +541,43 @@ void TextDrawMulti::ConfigureEntryCache(unsigned int kind, unsigned int slot,
         }
         entry->m_unknown70 = 0;
     }
+}
+
+void TextDrawMulti::DrawTileCallback(void* player, void* payload) {
+    // Caller supplies the initialized owner and the proved 32-byte command.
+    const DrawTileCommand* command = static_cast<const DrawTileCommand*>(payload);
+    TextDrawMulti* owner = command->owner;
+    unsigned int slot = command->slot;
+    unsigned int kind = command->kind;
+    OggyUiPrefix* movie = owner->m_movie;
+    if (!movie || player != movie->interface->get_slot34(movie)) {
+        return;
+    }
+    movie = owner->m_movie;
+    auto visible_index = owner->m_setVisibleIndex;
+    OggyUiNumberPrefix values[3];
+    values[0].type = 4;
+    values[0].number = static_cast<double>(static_cast<float>(kind) + 0.5f);
+    values[1].type = 4;
+    values[1].number = static_cast<double>(static_cast<float>(slot) + 0.5f);
+    values[2].type = 3;
+    values[2].word = 1;
+    movie->interface->set_member(movie, visible_index, nullptr, 3, values);
+
+    Afx::IFramework* framework = Afx::IFramework::GetInstance();
+    Service7921b0Prefix* service = sub_1407921b0();
+    service->interface->slot18(service, command->rect.value0, command->rect.value4);
+    IggyPlayerDrawTilesStart(player);
+    IggyPlayerDrawTile(player, command->rect.value0, command->rect.value4,
+                       command->rect.value8, command->rect.valuec, 0);
+    IggyPlayerDrawTilesEnd(player);
+    service = sub_1407921b0();
+    const Service7921b0Prefix::Interface* functions = service->interface;
+    functions->slot18(service, framework->GetViewportX(), framework->GetViewportY());
+
+    movie = owner->m_movie;
+    values[2].word = 0;
+    movie->interface->set_member(movie, owner->m_setVisibleIndex, nullptr, 3, values);
 }
 
 void TextDrawMulti::GetViewportRect(unsigned int kind, unsigned int slot,

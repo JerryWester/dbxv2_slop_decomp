@@ -30,6 +30,7 @@ struct OggyUiNumberPrefix {
     std::uintptr_t opaque08;
     union {
         double number;
+        unsigned int word;  // tag3 scalar payload observed by text drawing
         const char* string;  // same tagged payload as the borrowed string view
         const wchar_t* wide_string;
     };
@@ -37,8 +38,12 @@ struct OggyUiNumberPrefix {
     unsigned int opaque1c;
 };
 static_assert(offsetof(OggyUiNumberPrefix, number) == 0x10, "numeric UI payload offset");
+static_assert(offsetof(OggyUiNumberPrefix, word) == 0x10, "tag3 scalar payload offset");
 static_assert(offsetof(OggyUiNumberPrefix, length) == 0x18, "UTF-16 length offset");
 static_assert(sizeof(OggyUiNumberPrefix) == 0x20, "observed UI argument stride");
+// Borrowed callback: opaque player handle and client payload; void return is assumed.
+using OggyUiDrawCallback = void (*)(void* player, void* payload);
+
 struct OggyUiPrefix {
     struct Interface {
         void* unknown_slot00;
@@ -48,7 +53,8 @@ struct OggyUiPrefix {
         // slot4/slot5: Common::OggyBase::vf11 draws with the full view, or
         // with a region pair and optional rect.
         void (*draw)(OggyUiPrefix* self, Eva::EmDrawContext* ctx);
-        void (*draw_region)(OggyUiPrefix* self, Eva::EmDrawContext* ctx, int unknown2, int unknown3,
+        void (*draw_region)(OggyUiPrefix* self, Eva::EmDrawContext* ctx,
+                            OggyUiDrawCallback callback, void* payload,
                             void* region_a, void* region_b, int unknown6, int unknown7, const int* rect);
         void* unknown_slots06[3];
         int (*width)(OggyUiPrefix* self);      // slot9
@@ -67,7 +73,9 @@ struct OggyUiPrefix {
         // Message::TextDrawMulti forwards four scalar words under its Monitor.
         void (*set_slot32)(OggyUiPrefix* self, unsigned int first, unsigned int second,
                            unsigned int third, unsigned int fourth);
-        void* unknown_slots33[2];
+        void* unknown_slot33;
+        // slot34: opaque handle compared with the drawing callback player.
+        void* (*get_slot34)(OggyUiPrefix* self);
         void (*set_callback)(OggyUiPrefix* self, void (*callback)(void* context), void* context);
         std::uintptr_t (*lookup)(OggyUiPrefix* self, const char* name);
         void (*invoke)(OggyUiPrefix* self, const char* method, void* result,
@@ -84,9 +92,10 @@ struct OggyUiPrefix {
     void Advance() { interface->advance(this); }
     void Display() { interface->display(this); }
     void Draw(Eva::EmDrawContext* ctx) { interface->draw(this, ctx); }
-    void DrawRegion(Eva::EmDrawContext* ctx, int unknown2, int unknown3, void* region_a, void* region_b,
+    void DrawRegion(Eva::EmDrawContext* ctx, OggyUiDrawCallback callback, void* payload,
+                    void* region_a, void* region_b,
                     int unknown6, int unknown7, const int* rect) {
-        interface->draw_region(this, ctx, unknown2, unknown3, region_a, region_b, unknown6, unknown7, rect);
+        interface->draw_region(this, ctx, callback, payload, region_a, region_b, unknown6, unknown7, rect);
     }
     int Width() { return interface->width(this); }
     int Height() { return interface->height(this); }
@@ -103,6 +112,7 @@ static_assert(offsetof(OggyUiPrefix::Interface, set_slot17) == 0x88, "observed U
 static_assert(offsetof(OggyUiPrefix::Interface, set_slot27) == 0xd8, "observed UI slot27");
 static_assert(offsetof(OggyUiPrefix::Interface, refresh_slot31) == 0xf8, "observed UI slot31");
 static_assert(offsetof(OggyUiPrefix::Interface, set_slot32) == 0x100, "observed UI slot32");
+static_assert(offsetof(OggyUiPrefix::Interface, get_slot34) == 0x110, "observed UI slot34");
 static_assert(offsetof(OggyUiPrefix::Interface, set_callback) == 0x118, "observed UI slot35");
 static_assert(offsetof(OggyUiPrefix::Interface, invoke) == 0x128, "observed UI slot37");
 static_assert(offsetof(OggyUiPrefix::Interface, lookup) == 0x120, "observed UI slot36");
