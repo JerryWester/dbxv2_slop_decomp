@@ -31,6 +31,8 @@ namespace Battle {
 // ---------------------------------------------------------------------------
 class MobShareStateWakeup : public MobStateShareBase {
 public:
+    explicit MobShareStateWakeup(Mob* mob) : MobStateShareBase(mob, MOB_STATE_WAKEUP, -1) {}
+
     virtual void OnEnter();          // 0x140139c40 (vtable slot 1)
     virtual int OnUpdate(float dt);  // 0x140139dc0 (vtable slot 3)
 };

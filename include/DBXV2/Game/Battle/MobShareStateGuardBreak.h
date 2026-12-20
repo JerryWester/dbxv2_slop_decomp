@@ -22,6 +22,9 @@ namespace Battle {
 // ---------------------------------------------------------------------------
 class MobShareStateGuardBreak : public MobStateShareBase {
 public:
+    explicit MobShareStateGuardBreak(Mob* mob) : MobStateShareBase(mob, MOB_STATE_GUARD_BREAK, -1) {}
+
+    int OnUpdate(float dt) override;  // [3] 0x14012b160 (folded)
     void OnEnter() override;  // [1] 0x14012caa0
 };
 static_assert(sizeof(MobShareStateGuardBreak) == 0x28, "MobShareStateGuardBreak size");

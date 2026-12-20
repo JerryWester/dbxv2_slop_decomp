@@ -26,6 +26,10 @@ namespace Battle {
 // ---------------------------------------------------------------------------
 class MobShareStateJustGuard : public MobStateShareBase {
 public:
+    explicit MobShareStateJustGuard(Mob* mob)
+        : MobStateShareBase(mob, MOB_STATE_JUST_GUARD, -1), m_freezeTimer28(0) {}
+
+    void OnExit() override;           // [2] 0x14012fd50
     void OnEnter() override;          // [1] 0x14012fd70
     int OnUpdate(float dt) override;  // [3] 0x14012fff0
 
@@ -50,6 +54,9 @@ static_assert(sizeof(MobShareStateJustGuard) == 0x30, "MobShareStateJustGuard si
 // ---------------------------------------------------------------------------
 class MobShareStateJustGuardDamage : public MobStateShareBase {
 public:
+    explicit MobShareStateJustGuardDamage(Mob* mob)
+        : MobStateShareBase(mob, MOB_STATE_JUST_GUARD_DAMAGE, -1), m_phase28(0), m_hitstopTimer2c(0), m_savedAnimSpeed30(0) {}
+
     void OnEnter() override;          // [1] 0x14012ffb0
     int OnUpdate(float dt) override;  // [3] 0x140130070
 

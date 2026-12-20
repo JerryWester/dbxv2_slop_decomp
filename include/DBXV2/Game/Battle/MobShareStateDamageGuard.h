@@ -22,6 +22,8 @@ namespace Battle {
 // ---------------------------------------------------------------------------
 class MobShareStateDamageGuard : public MobStateShareBase {
 public:
+    explicit MobShareStateDamageGuard(Mob* mob) : MobStateShareBase(mob, MOB_STATE_DAMAGE_GUARD, -1) {}
+
     void OnEnter() override;          // [1] 0x140128e80
     int OnUpdate(float dt) override;  // [3] 0x140128f50
 };

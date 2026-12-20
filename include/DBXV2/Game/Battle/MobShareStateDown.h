@@ -29,6 +29,8 @@ namespace Battle {
 // ---------------------------------------------------------------------------
 class MobShareStateDown : public MobStateShareBase {
 public:
+    explicit MobShareStateDown(Mob* mob) : MobStateShareBase(mob, MOB_STATE_DOWN, -1) {}
+
     virtual void OnEnter();          // 0x1401295b0 (vtable slot 1)
     virtual int OnUpdate(float dt);  // 0x140129670 (vtable slot 3)
 };

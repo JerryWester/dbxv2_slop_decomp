@@ -20,6 +20,10 @@ namespace Battle {
 // ---------------------------------------------------------------------------
 class MobShareStateJump : public MobStateShareBase {
 public:
+    explicit MobShareStateJump(Mob* mob) : MobStateShareBase(mob, MOB_STATE_JUMP, -1) {
+        Reset();
+    }
+
     virtual void OnEnter();               // [1]  0x14012f270
     virtual int OnUpdate(float dt);       // [3]  0x14012f8b0
     virtual void OnPostUpdate(float dt);  // [4]  0x14012f880

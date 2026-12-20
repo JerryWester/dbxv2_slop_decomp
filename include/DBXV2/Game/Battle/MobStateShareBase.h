@@ -108,7 +108,8 @@ enum MobStateId {
 // ---------------------------------------------------------------------------
 class IMobState {
 public:
-    virtual ~IMobState();                 // [0] 0x1400bcfc0
+    IMobState(Mob* mob, int stateId) : m_mob08(mob), m_active10(0), m_stateId18(stateId) {}
+    virtual ~IMobState() {}               // [0] 0x1400bcfc0
     virtual void OnEnter();               // [1]
     virtual void OnExit();                // [2] 0x1400bd2c0
     virtual int OnUpdate(float dt) = 0;   // [3] _purecall (returns next MobStateId or 0)
@@ -143,6 +144,10 @@ static_assert(sizeof(IMobState) == 0x20, "IMobState size");
 class MobStateShareBase : public IMobState {
 public:
     MobStateShareBase(Mob* mob, int stateId, int flags);  // 0x1401184f0
+
+    // Makes the state object for a MobStateId. The fighter's action mapper may
+    // supply its own; unknown ids give MobStateNull.
+    static IMobState* Create(int stateId, Mob* mob);  // 0x140118f20
 
     void OnEnter() override;              // [1]  0x14011b7f0
     virtual int IsAirborne();             // [7]  0x14011af30
@@ -180,8 +185,17 @@ public:
     void FaceTargetPitchOnly();              // 0x14011be70
     void SetPosition(const Eva::EmVector& pos); // 0x14011c070
 
+    // Jump movement helpers (GUESS: names).
+    int CheckJumpLanding(int fromAir, float startY);         // 0x14011c120
+    int IsJumpMoving();                                      // 0x14011c190
+    Eva::EmVector GetJumpAccel();                            // 0x14011c200
+    int GetActionTableId(int arg1, int arg2);                // 0x14011c230
+    int GetActionGroupOffset();                              // 0x14011c240
+    Eva::EmVector GetJumpVelocity(float time);               // 0x14011c250
+    void MoveJump(float dt, float time, int fromAir, float startY);  // 0x14011c360
+
 protected:
-    int CanEnterJumpBlock();              // 0x14011c310 (external helper)
+    int CanEnterJumpBlock();              // 0x14011c310
 
     int m_stateFlags20;                   // +0x20 state awoken/cancel flags passed to Awoken3BE0 (-1 default)
     int m_jumpHoldLatch24;                // +0x24 prevents immediate jump re-trigger while held

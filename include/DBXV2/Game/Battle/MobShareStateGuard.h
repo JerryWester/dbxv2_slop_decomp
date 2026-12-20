@@ -23,6 +23,10 @@ namespace Battle {
 // ---------------------------------------------------------------------------
 class MobShareStateGuard : public MobStateShareBase {
 public:
+    explicit MobShareStateGuard(Mob* mob) : MobStateShareBase(mob, MOB_STATE_GUARD, -1) {
+        ResetDeflectState();
+    }
+
     void OnEnter() override;              // [1]  0x14012c6a0
     int OnUpdate(float dt) override;      // [3]  0x14012c780
     virtual void ResetDeflectState();     // [16] 0x14012ca80

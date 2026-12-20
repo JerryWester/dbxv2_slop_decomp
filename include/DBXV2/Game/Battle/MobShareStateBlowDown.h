@@ -32,6 +32,11 @@ namespace Battle {
 // ---------------------------------------------------------------------------
 class MobShareStateBlowDown : public MobStateShareBase {
 public:
+    explicit MobShareStateBlowDown(Mob* mob)
+        : MobStateShareBase(mob, MOB_STATE_BLOW_DOWN, -1), m_remoteGroundGrace70(0) {
+        ResetBlowDownState();
+    }
+
     void OnEnter() override;             // [1]  0x140122530
     int OnUpdate(float dt) override;     // [3]  0x140122970
     virtual void ResetBlowDownState();   // [16] 0x140122d70

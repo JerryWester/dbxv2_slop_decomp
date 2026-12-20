@@ -24,6 +24,9 @@ namespace Battle {
 // ---------------------------------------------------------------------------
 class MobShareStateStun : public MobStateShareBase {
 public:
+    explicit MobShareStateStun(Mob* mob)
+        : MobStateShareBase(mob, MOB_STATE_STUN, -1), m_stunDurationFixed28(0) {}
+
     virtual void OnEnter();          // 0x140136e20 (vtable slot 1)
     virtual int OnUpdate(float dt);  // 0x140136ed0 (vtable slot 3)
 

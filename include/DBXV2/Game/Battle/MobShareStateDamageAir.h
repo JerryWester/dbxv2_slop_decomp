@@ -28,6 +28,10 @@ namespace Battle {
 // ---------------------------------------------------------------------------
 class MobShareStateDamageAir : public MobStateShareBase {
 public:
+    explicit MobShareStateDamageAir(Mob* mob) : MobStateShareBase(mob, MOB_STATE_DAMAGE_AIR, -1) {
+        ResetAirDamageState();
+    }
+
     void OnEnter() override;              // [1]  0x140128b20
     int OnUpdate(float dt) override;      // [3]  0x140128d50
     virtual void ResetAirDamageState();   // [16] 0x140128e60

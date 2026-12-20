@@ -27,6 +27,10 @@ namespace Battle {
 // ---------------------------------------------------------------------------
 class MobShareStateFw : public MobStateShareBase {
 public:
+    explicit MobShareStateFw(Mob* mob) : MobStateShareBase(mob, MOB_STATE_FW, -1), m_hoverTiltTimer28(0) {
+        ResetFwState();
+    }
+
     virtual void OnEnter();                    // 0x14012bf00 (vtable slot 1)
     virtual int OnUpdate(float dt);            // 0x14012c110 (vtable slot 3)
     virtual void ResetFwState();               // 0x14012c4e0 (vtable slot 16)

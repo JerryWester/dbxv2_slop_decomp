@@ -19,6 +19,10 @@ namespace Battle {
 // ---------------------------------------------------------------------------
 class MobShareStateSway : public MobStateShareBase {
 public:
+    explicit MobShareStateSway(Mob* mob) : MobStateShareBase(mob, MOB_STATE_SWAY, -1) {
+        Reset();
+    }
+
     virtual void OnEnter();          // [1]  0x140137360
     virtual int OnUpdate(float dt);  // [3]  0x140137520
     virtual void Reset();            // [16] 0x140029c70 (folded)

@@ -53,6 +53,10 @@ public:
 // ---------------------------------------------------------------------------
 class MobShareStateSkill : public MobStateShareBase {
 public:
+    explicit MobShareStateSkill(Mob* mob) : MobStateShareBase(mob, MOB_STATE_SKILL, -1) {
+        vf16();
+    }
+
     void OnEnter() override;          // [1]  0x140134100
     void OnExit() override;           // [2]  0x140133ff0
     int OnUpdate(float dt) override;  // [3]  0x140134a00

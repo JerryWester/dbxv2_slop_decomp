@@ -52,9 +52,9 @@ protected:
     int m_savedAnimSpeed5c;           // +0x5c saved Mob+0x12c8
     void* m_trailHandles60[56];       // +0x60..+0x21f 0x38 trail/SE handles (0x1c0 bytes)
     int m_unk220;                     // +0x220
-    int m_pad224;                     // +0x224
+    int m_pad224[3];                  // +0x224
 };
-static_assert(sizeof(MobShareStateBoostDash) == 0x228, "MobShareStateBoostDash size");
+static_assert(sizeof(MobShareStateBoostDash) == 0x230, "MobShareStateBoostDash size");
 
 }  // namespace Battle
 }  // namespace Game

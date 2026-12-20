@@ -26,6 +26,9 @@ namespace Battle {
 // ---------------------------------------------------------------------------
 class MobShareStateStep : public MobStateShareBase {
 public:
+    explicit MobShareStateStep(Mob* mob) : MobStateShareBase(mob, MOB_STATE_STEP, -1) {}
+
+    int OnUpdate(float dt) override;  // [3] 0x14012f230 (folded)
     void OnEnter() override;  // [1] 0x140136630
 };
 static_assert(sizeof(MobShareStateStep) == 0x28, "MobShareStateStep size");

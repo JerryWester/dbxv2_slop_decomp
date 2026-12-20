@@ -2,6 +2,27 @@
 #include "Game/Battle/Command.h"
 #include "Game/Battle/Mob.h"
 #include "Game/Battle/MobAction.h"
+#include "Game/Battle/MobShareStateBlowDown.h"
+#include "Game/Battle/MobShareStateBoostDash.h"
+#include "Game/Battle/MobShareStateDamage.h"
+#include "Game/Battle/MobShareStateDamageAir.h"
+#include "Game/Battle/MobShareStateDamageGuard.h"
+#include "Game/Battle/MobShareStateDodge.h"
+#include "Game/Battle/MobShareStateDown.h"
+#include "Game/Battle/MobShareStateFall.h"
+#include "Game/Battle/MobShareStateFw.h"
+#include "Game/Battle/MobShareStateGuard.h"
+#include "Game/Battle/MobShareStateGuardBreak.h"
+#include "Game/Battle/MobShareStateJump.h"
+#include "Game/Battle/MobShareStateJustGuard.h"
+#include "Game/Battle/MobShareStateRise.h"
+#include "Game/Battle/MobShareStateRun.h"
+#include "Game/Battle/MobShareStateSkill.h"
+#include "Game/Battle/MobShareStateStep.h"
+#include "Game/Battle/MobShareStateStun.h"
+#include "Game/Battle/MobShareStateSway.h"
+#include "Game/Battle/MobShareStateWakeup.h"
+#include "Game/Battle/MobShareStates.h"
 
 namespace XG {
 namespace Game {
@@ -29,7 +50,7 @@ struct StatePadDevice {
 struct StateActionMapper {
     virtual void vf00();
     virtual void vf01();
-    virtual void vf02();
+    virtual IMobState* CreateState(Mob* mob, int stateId);  // slot 2 (+0x10)
     virtual int CheckStateOverride(Mob* mob, int checkCurrent, int allowHeld);  // slot 3 (+0x18)
     virtual void vf04();
     virtual void vf05();
@@ -69,6 +90,7 @@ StateActionMapper* MobGetActionMapper(Mob* mob);                // sub_1400c8a70
 unsigned int MobGetFlagsC8B00(Mob* mob);                        // sub_1400c8b00
 int MobCheckJumpAllowed(Mob* mob, int arg);                     // sub_1400c3b30
 int MobCheckAltCancel(Mob* mob);                                // sub_1402793e0
+Eva::EmVector* MobGetCenterPos(Mob* mob, Eva::EmVector* out);    // sub_1400c96a0
 int MobCheckHeight(Mob* mob, float minHeight);                  // sub_1400d0030
 int MobIsDeadOrInvalid(Mob* mob);                               // sub_1400d02c0
 int MobHasLockOn(void* lockComp400, Mob* target);               // sub_14010b2a0
@@ -163,16 +185,35 @@ inline Eva::EmVector Normalize3(Eva::EmVector v) {
     return v;
 }
 
+inline int IsMobInAir(const Mob* mob) { return (MobFlags54(mob) & 0x30) != 0; }
+inline Eva::EmVector JumpStep(const Eva::EmVector& v, const Eva::EmVector& a, float scale, float t) {
+    Eva::EmVector r;
+    __m128 tt = _mm_set1_ps(t);
+    __m128 half = _mm_mul_ps(tt, _mm_mul_ps(tt, _mm_mul_ps(_mm_set1_ps(0.5f), a.v)));
+    r.v = _mm_add_ps(_mm_mul_ps(tt, _mm_mul_ps(_mm_set1_ps(scale), v.v)), half);
+    return r;
+}
+inline void AddJumpStep(Eva::EmVector* p, const Eva::EmVector& v, const Eva::EmVector& a, float scale, float t) {
+    __m128 tt = _mm_set1_ps(t);
+    p->v = _mm_add_ps(p->v, _mm_add_ps(_mm_mul_ps(tt, _mm_mul_ps(_mm_set1_ps(scale), v.v)),
+                                       _mm_mul_ps(tt, _mm_mul_ps(tt, _mm_mul_ps(_mm_set1_ps(0.5f), a.v)))));
+}
+
+template <class T>
+inline T& MobField(Mob* mob, int offset) {
+    return *reinterpret_cast<T*>(reinterpret_cast<uint8_t*>(mob) + offset);
+}
+inline Eva::EmVector Scale(const Eva::EmVector& v, float s) {
+    Eva::EmVector r;
+    r.v = _mm_mul_ps(_mm_set1_ps(s), v.v);
+    return r;
+}
+
 }  // namespace
 
 // 0x1401184f0
-MobStateShareBase::MobStateShareBase(Mob* mob, int stateId, int flags) {
-    m_mob08 = mob;
-    m_active10 = 0;
-    m_jumpHoldLatch24 = 0;
-    m_stateId18 = stateId;
-    m_stateFlags20 = flags;
-}
+MobStateShareBase::MobStateShareBase(Mob* mob, int stateId, int flags)
+    : IMobState(mob, stateId), m_stateFlags20(flags), m_jumpHoldLatch24(0) {}
 
 // 0x140118640
 int MobStateShareBase::CanEnterBoostDash() {
@@ -413,6 +454,187 @@ int MobStateShareBase::CanEnterOverlimit() {
 // 0x140118c20
 int MobStateShareBase::IsStickTiltedRun() {
     return MobCommand(m_mob08)->vf29(0.6f);
+}
+
+// 0x140118f20
+IMobState* MobStateShareBase::Create(int stateId, Mob* mob) {
+    IMobState* state = MobGetActionMapper(mob)->CreateState(mob, stateId);
+    if (state != nullptr) {
+        return state;
+    }
+    switch (stateId) {
+    case MOB_STATE_NULL:
+        return XG_NEW MobStateNull(mob);
+    case MOB_STATE_FW:
+        return XG_NEW MobShareStateFw(mob);
+    case MOB_STATE_RUN:
+        return XG_NEW MobShareStateRun(mob);
+    case MOB_STATE_STEP:
+        return XG_NEW MobShareStateStep(mob);
+    case MOB_STATE_JUMP:
+        return XG_NEW MobShareStateJump(mob);
+    case MOB_STATE_RISE:
+        return XG_NEW MobShareStateRise(mob);
+    case MOB_STATE_FALL:
+        return XG_NEW MobShareStateFall(mob);
+    case MOB_STATE_SUITE_HEIGHT:
+        return XG_NEW MobShareStateSuiteHeight(mob);
+    case MOB_STATE_BOOST_DASH:
+        return XG_NEW MobShareStateBoostDash(mob);
+    case MOB_STATE_GUARD:
+        return XG_NEW MobShareStateGuard(mob);
+    case MOB_STATE_DODGE:
+        return XG_NEW MobShareStateDodge(mob);
+    case MOB_STATE_GUARD_DASH:
+        return XG_NEW MobShareStateGuardDash(mob);
+    case MOB_STATE_GUARD_RUN:
+        return XG_NEW MobShareStateGuardRun(mob);
+    case MOB_STATE_SHOOTING_FW:
+        return XG_NEW MobShareStateShootingFw(mob);
+    case MOB_STATE_BOUND:
+        return XG_NEW MobShareStateBound(mob);
+    case MOB_STATE_DOWN:
+        return XG_NEW MobShareStateDown(mob);
+    case MOB_STATE_WAKEUP:
+        return XG_NEW MobShareStateWakeup(mob);
+    case MOB_STATE_DOWN_RECOVERY:
+        return XG_NEW MobShareStateDownRecovery(mob);
+    case MOB_STATE_SKILL:
+        return XG_NEW MobShareStateSkill(mob);
+    case MOB_STATE_DAMAGE:
+        return XG_NEW MobShareStateDamage(mob);
+    case MOB_STATE_DAMAGE_AIR:
+        return XG_NEW MobShareStateDamageAir(mob);
+    case MOB_STATE_DAMAGE_GUARD:
+        return XG_NEW MobShareStateDamageGuard(mob);
+    case MOB_STATE_GUARD_BREAK:
+        return XG_NEW MobShareStateGuardBreak(mob);
+    case MOB_STATE_YOROKE_DAMAGE:
+        return XG_NEW MobShareStateYorokeDamage(mob);
+    case MOB_STATE_LARGE_SHOT_DAMAGE:
+        return XG_NEW MobShareStateLargeShotDamage(mob);
+    case MOB_STATE_FLOAT_DOWN:
+        return XG_NEW MobShareStateFloatDown(mob);
+    case MOB_STATE_BLOW_DOWN:
+        return XG_NEW MobShareStateBlowDown(mob);
+    case MOB_STATE_SPIN_DOWN:
+        return XG_NEW MobShareStateSpinDown(mob);
+    case MOB_STATE_WALL_DOWN:
+        return XG_NEW MobShareStateWallDown(mob);
+    case MOB_STATE_KUZURE_DOWN:
+        return XG_NEW MobShareStateKuzureDown(mob);
+    case MOB_STATE_SQUASH_DOWN:
+        return XG_NEW MobShareStateSquashDown(mob);
+    case MOB_STATE_STUN:
+        return XG_NEW MobShareStateStun(mob);
+    case MOB_STATE_TAIYOU:
+        return XG_NEW MobShareStateTaiyou(mob);
+    case MOB_STATE_SHOCK_DAMAGE:
+        return XG_NEW MobShareStateShockDamage(mob);
+    case MOB_STATE_SLEEP_DAMAGE:
+        return XG_NEW MobShareStateSleepDamage(mob);
+    case MOB_STATE_PARALYSIS_DAMAGE:
+        return XG_NEW MobShareStateParalysisDamage(mob);
+    case MOB_STATE_STOP_DAMAGE:
+        return XG_NEW MobShareStateStopDamage(mob);
+    case MOB_STATE_TIME_STOP_DAMAGE:
+        return XG_NEW MobShareStateTimeStopDamage(mob);
+    case MOB_STATE_TIME_STOP_DAMAGE_RELEASE:
+        return XG_NEW MobShareStateTimeStopDamageRelease(mob);
+    case MOB_STATE_CMN_REACTION:
+        return XG_NEW MobShareStateCmnReaction(mob);
+    case MOB_STATE_PROVOCATION:
+        return XG_NEW MobShareStateProvocation(mob);
+    case MOB_STATE_RECEIVE:
+        return XG_NEW MobShareStateReceive(mob);
+    case MOB_STATE_SWAY:
+        return XG_NEW MobShareStateSway(mob);
+    case MOB_STATE_SWAY_SKILL:
+        return XG_NEW MobShareStateSwaySkill(mob);
+    case MOB_STATE_SWAY_GKS:
+        return XG_NEW MobShareStateSwayGKS(mob);
+    case MOB_STATE_SWAY_FOK:
+        return XG_NEW MobShareStateSwayFOK(mob);
+    case MOB_STATE_SWAY_AVATER:
+        return XG_NEW MobShareStateSwayAvater(mob);
+    case MOB_STATE_INVINCIBLE_SWAY:
+        return XG_NEW MobShareStateInvincibleSway(mob);
+    case MOB_STATE_HYPNO_PREV:
+        return XG_NEW MobShareStateHypnoPrev(mob);
+    case MOB_STATE_HYPNO:
+        return XG_NEW MobShareStateHypno(mob);
+    case MOB_STATE_HYPNO_RECOVERY:
+        return XG_NEW MobShareStateHypnoRecovery(mob);
+    case MOB_STATE_PLAYER_RAID_HYPNO:
+        return XG_NEW MobShareStatePlayerRaidHypno(mob);
+    case MOB_STATE_PLAYER_RAID_HYPNO_RECOVERY:
+        return XG_NEW MobShareStatePlayerRaidHypnoRecovery(mob);
+    case MOB_STATE_LOCK_SKILL:
+        return XG_NEW MobShareStateLockSkill(mob);
+    case MOB_STATE_LOCK_SKILL_DAMAGE:
+        return XG_NEW MobShareStateLockSkillDamage(mob);
+    case MOB_STATE_WAIT_SSP:
+        return XG_NEW MobShareStateWaitSsp(mob);
+    case MOB_STATE_TAG_JOIN:
+        return XG_NEW MobShareStateTagJoin(mob);
+    case MOB_STATE_ULT_COMB:
+        return XG_NEW MobShareStateUltComb(mob);
+    case MOB_STATE_ULT_COMB_KURAI:
+        return XG_NEW MobShareStateUltCombKurai(mob);
+    case MOB_STATE_HIRAMEKI:
+        return XG_NEW MobShareStateHirameki(mob);
+    case MOB_STATE_EVENT:
+        return XG_NEW MobShareStateEvent(mob);
+    case MOB_STATE_REBIRTH:
+        return XG_NEW MobShareStateRebirth(mob);
+    case MOB_STATE_DEAD:
+        return XG_NEW MobShareStateDead(mob);
+    case MOB_STATE_RECOVERY:
+        return XG_NEW MobShareStateRecovery(mob);
+    case MOB_STATE_JUST_GUARD:
+        return XG_NEW MobShareStateJustGuard(mob);
+    case MOB_STATE_JUST_GUARD_DAMAGE:
+        return XG_NEW MobShareStateJustGuardDamage(mob);
+    case MOB_STATE_DOKABAKI:
+        return XG_NEW MobShareStateDokabaki(mob);
+    case MOB_STATE_USE_ITEM:
+        return XG_NEW MobShareStateUseItem(mob);
+    case MOB_STATE_USE_ITEM_ZENOH:
+        return XG_NEW MobShareStateUseItemZenoh(mob);
+    case MOB_STATE_EX_SKILL_DM2_BRG:
+        return XG_NEW MobShareStateExSkillDm2Brg(mob);
+    case MOB_STATE_EX_SKILL_DM2_BBL:
+        return XG_NEW MobShareStateExSkillDm2Bbl(mob);
+    case MOB_STATE_EX_SKILL_DM2_WARP:
+        return XG_NEW MobShareStateExSkillDm2Warp(mob);
+    case MOB_STATE_COMBI_STARTER_WAIT:
+        return XG_NEW MobShareStateCombiStarterWait(mob);
+    case MOB_STATE_COMBI_STARTER_DAMAGE:
+        return XG_NEW MobShareStateCombiStarterDamage(mob);
+    case MOB_STATE_COMBI_ACTIVATION_OWNER_WAITING:
+        return XG_NEW MobShareStateCombiActivationOwnerWaiting(mob);
+    case MOB_STATE_COMBI_ACTIVATION_OWNER:
+        return XG_NEW MobShareStateCombiActivationOwner(mob);
+    case MOB_STATE_COMBI_ACTIVATION_PARTNER_WAITING:
+        return XG_NEW MobShareStateCombiActivationPartnerWaiting(mob);
+    case MOB_STATE_COMBI_ACTIVATION_PARTNER:
+        return XG_NEW MobShareStateCombiActivationPartner(mob);
+    case MOB_STATE_COMBI_ACTIVATION_TARGET_MOVE_TO:
+        return XG_NEW MobShareStateCombiActivationTargetMoveTo(mob);
+    case MOB_STATE_COMBI_ACTIVATION_TARGET:
+        return XG_NEW MobShareStateCombiActivationTarget(mob);
+    case MOB_STATE_COMBI_ACTIVATION_BYSTANDER:
+        return XG_NEW MobShareStateCombiActivationBystander(mob);
+    case MOB_STATE_OVERLIMIT:
+        return XG_NEW MobSharedStateOverlimit(mob);
+    case MOB_STATE_FLASH_REVIVE:
+        return XG_NEW MobSharedStateFlashRevive(mob);
+    case MOB_STATE_STAGE_RETURNING_PREPARE:
+        return XG_NEW MobShareStateStageReturningPrepare(mob);
+    case MOB_STATE_STAGE_RETURNING_RECOVERY:
+        return XG_NEW MobShareStateStageReturningRecovery(mob);
+    }
+    return XG_NEW MobStateNull(mob);
 }
 
 // 0x14011af20
@@ -877,6 +1099,116 @@ void MobStateShareBase::SetPosition(const Eva::EmVector& pos) {
         *reinterpret_cast<Eva::EmVector*>(raw + 0x1a70) = pos;
         *reinterpret_cast<float*>(raw + 0x1a7c) = 1.0f;
     }
+}
+
+// 0x14011c120
+int MobStateShareBase::CheckJumpLanding(int fromAir, float startY) {
+    Mob* mob = m_mob08;
+    if (fromAir != 0) {
+        Eva::EmVector pos;
+        if (startY >= MobGetCenterPos(mob, &pos)->y - 0.25f) {
+            return 1;
+        }
+        mob = m_mob08;
+    }
+    if (MobCheckJumpAllowed(mob, 0) != 0) {
+        return 1;
+    }
+    return 0;
+}
+
+// 0x14011c190
+int MobStateShareBase::IsJumpMoving() {
+    if (!IsMobInAir(m_mob08)) {
+        return 0;
+    }
+    int table = GetActionGroupOffset();
+    if (GetMobAction()->IsCurrentActionInTable(table)) {
+        return 0;
+    }
+    if (GetMobAction()->IsCurrentActionInTable(table + 4)) {
+        return 0;
+    }
+    return 1;
+}
+
+// 0x14011c200
+Eva::EmVector MobStateShareBase::GetJumpAccel() {
+    Eva::EmVector accel = MobField<Eva::EmVector>(m_mob08, 0x1aa0);
+    if (accel.y == 0.0f) {
+        accel.y = *reinterpret_cast<float*>(MobField<uint8_t*>(m_mob08, 0x1218) + 0x20);
+    }
+    return accel;
+}
+
+// 0x14011c230
+int MobStateShareBase::GetActionTableId(int arg1, int arg2) {
+    return MobActionPtr(m_mob08)->GetActionTableId(arg1, arg2);
+}
+
+// 0x14011c240
+int MobStateShareBase::GetActionGroupOffset() {
+    return MobActionPtr(m_mob08)->GetActionGroupOffset();
+}
+
+// 0x14011c250
+Eva::EmVector MobStateShareBase::GetJumpVelocity(float time) {
+    if ((MobFlags54(m_mob08) & 0x30) == 0) {
+        return Eva::EmMathConst::vW;
+    }
+    Eva::EmVector velocity = MobField<Eva::EmVector>(m_mob08, 0x1a90);
+    Eva::EmVector accel = GetJumpAccel();
+    velocity = velocity + Scale(accel, time * 60.0f);
+    if (velocity.y < -0.2f) {
+        velocity.y = -0.2f;
+    }
+    return velocity;
+}
+
+// 0x14011c310
+int MobStateShareBase::CanEnterJumpBlock() {
+    if ((MobFlags78(m_mob08) & 0x1000) == 0 &&
+        ((MobGetFlagsC8B00(m_mob08) & 0x10) != 0 || (MobFlags54(m_mob08) & 0x30) != 0 ||
+         MobCheckHeight(m_mob08, 0.5f) != 0)) {
+        return 1;
+    }
+    return 0;
+}
+
+// 0x14011c360
+void MobStateShareBase::MoveJump(float dt, float time, int fromAir, float startY) {
+    Eva::EmVector pos;
+    MobGetCenterPos(m_mob08, &pos);
+    float scale = MobField<float>(m_mob08, 0x1e0);
+    if (fromAir != 0) {
+        if (MobActionPtr(m_mob08)->IsCurrentActionInTable(GetActionGroupOffset() + 4)) {
+            pos.y = startY;
+        } else {
+            if (!IsJumpMoving()) {
+                return;
+            }
+            Eva::EmVector accel = GetJumpAccel();
+            Eva::EmVector velocity = Scale(GetJumpVelocity(time), scale);
+            float frames = dt * 60.0f;
+            Eva::EmVector fall = Scale(Scale(Scale(accel, 0.5f), frames), frames);
+            pos = pos + (Scale(velocity, frames) + fall);
+            pos.w = 1.0f;
+            if (pos.y < startY) {
+                pos.y = startY;
+            }
+        }
+    } else {
+        if (!IsJumpMoving()) {
+            return;
+        }
+            Eva::EmVector accel = GetJumpAccel();
+            Eva::EmVector velocity = Scale(GetJumpVelocity(time), scale);
+            float frames = dt * 60.0f;
+            Eva::EmVector fall = Scale(Scale(Scale(accel, 0.5f), frames), frames);
+            pos = pos + (Scale(velocity, frames) + fall);
+        pos.w = 1.0f;
+    }
+    SetPosition(pos);
 }
 
 }  // namespace Battle

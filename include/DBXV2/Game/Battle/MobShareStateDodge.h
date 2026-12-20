@@ -14,6 +14,8 @@ namespace Battle {
 // ---------------------------------------------------------------------------
 class MobShareStateDodge : public MobStateShareBase {
 public:
+    explicit MobShareStateDodge(Mob* mob) : MobStateShareBase(mob, MOB_STATE_DODGE, -1) {}
+
     virtual void OnEnter();          // [1] 0x140129050
     virtual int OnUpdate(float dt);  // [3] 0x1401290a0
 };

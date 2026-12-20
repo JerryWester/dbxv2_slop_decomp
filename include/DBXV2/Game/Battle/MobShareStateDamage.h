@@ -28,6 +28,10 @@ namespace Battle {
 // ---------------------------------------------------------------------------
 class MobShareStateDamage : public MobStateShareBase {
 public:
+    explicit MobShareStateDamage(Mob* mob) : MobStateShareBase(mob, MOB_STATE_DAMAGE, -1) {
+        vf16();
+    }
+
     void OnEnter() override;          // [1]  0x140128650
     int OnUpdate(float dt) override;  // [3]  0x1401286e0
     virtual int vf16();               // [16] shared_vfunc_140029C70
