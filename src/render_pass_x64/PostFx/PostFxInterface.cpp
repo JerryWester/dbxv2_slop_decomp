@@ -35,6 +35,7 @@ extern "C" void sub_18007d220(PPFX::IPfxContext_Dx11* ctx, void* tex, unsigned i
 extern "C" void sub_18007d2f0(PPFX::IPfxContext_Dx11* ctx, void* tex, unsigned int w, unsigned int h, unsigned int fmt);
 extern "C" void sub_18007d400(PPFX::IPfxContext_Dx11* ctx, int slot, void* tex, unsigned int w, unsigned int h, unsigned int fmt, int a, float b, float c);
 extern "C" void sub_18007cc70(PPFX::IPfxContext_Dx11* ctx, int slot, void* tex, unsigned int w, unsigned int h, unsigned int fmt, int a, const void* b, unsigned char c);
+extern "C" PPFX::IPfxContext_Dx11* sub_18007ec20();  // opaque YEBIS context creator
 
 namespace XG {
 
@@ -225,7 +226,7 @@ void PostFxInterface::SetScreenNum(unsigned int num) {
     }
 }
 
-int PostFxInterface::checkAndResetFinalizeRequested() {
+inline int PostFxInterface::checkAndResetFinalizeRequested() {
     MonitorLock lock(m_monitor);
     int requested = 0;
     if (m_finalize_request > 0) {
@@ -263,7 +264,7 @@ inline int PostFxInterface::isOutputResultToTempBuffer() const {
     return 0;
 }
 
-void PostFxInterface::setContextInitPhase(PfxContextInitPhase phase) {
+inline void PostFxInterface::setContextInitPhase(PfxContextInitPhase phase) {
     MonitorLock lock(m_monitor);
     m_context_init_phase = phase;
 }
@@ -999,6 +1000,128 @@ void PostFxInterface::updatePostFxCameraState() {
     }
     sc->GetViewMatrix(state.view_matrix);
     m_camera_state = state;
+}
+
+void PostFxInterface::Initialize(const PostFxInitConfig& config) {
+    GE::Engine* engine = GE::Engine::GetInstance();
+    if (checkAndResetFinalizeRequested()) {
+        m_initialized = 1;
+        return;
+    }
+    finalizeImmediate();
+    m_init_config = config;
+    m_state_mgr = new (nullptr, -1, nullptr) PostFxStateMgrYebis(m_init_config.flags);
+    m_color_filter_state_mgr = new (nullptr, -1, nullptr) PostFxColorFilterStateMgrYebis(m_init_config.flags);
+    m_prev_frame_states = new (nullptr, -1, nullptr) PostFxState_Yebis[m_init_config.flags];
+    m_cur_frame_states = new (nullptr, -1, nullptr) PostFxState_Yebis[m_init_config.flags];
+    m_ybs_pfx_context = sub_18007ec20();
+    m_runtime_state = PostFxRuntimeState_Yebis();
+
+    PostFxState_Yebis state;
+    for (unsigned int i = 0; i < m_init_config.flags; ++i) {
+        if (m_state_mgr->m_states && i < m_state_mgr->m_screen_num) {
+            state = m_state_mgr->m_states[i];
+        }
+        state.unk164 = m_init_config.unkbc;
+        if (m_state_mgr->m_states && i < m_state_mgr->m_screen_num) {
+            m_state_mgr->m_states[i] = state;
+        }
+    }
+
+    unsigned int full_w = 0, full_h = 0;
+    Eva::EmDraw::GetInstance()->GetFullScreenSize(full_w, full_h);
+
+    PostFxContextInitDescDev dev_desc;
+    dev_desc.p1 = 0;
+    dev_desc.p0 = reinterpret_cast<unsigned long long>(engine->GetContext()->context);
+    if (isOutputResultToTempBuffer()) {
+        Eva::EmCanvas* c = Eva::EmCanvasPortfolio::GetInstance()->GetCanvas(config.last_result_buffer);
+        dev_desc.p2 = reinterpret_cast<unsigned long long>(c->GetTargetBuffer());
+    } else {
+        GE::RawSurface* bb = GE::Engine::GetInstance()->GetBackBuffer(0);
+        dev_desc.p2 = *reinterpret_cast<unsigned long long*>(bb);
+    }
+
+    if (m_init_config.output_to_system_flag0 == 0) {
+        for (unsigned int i = 0; i < m_init_config.flags; ++i) {
+            Eva::EmCanvasPortfolio::GetInstance();
+        }
+    }
+    if (isOutputResultToTempBuffer()) {
+        for (int i = 0; i < 8; ++i) {
+            m_screen_buffer_indices[i] = i;
+        }
+    }
+
+    PostFxContextInitDescInner inner;
+    *reinterpret_cast<unsigned int*>(inner.data + 0x00) = config.flags;
+    *reinterpret_cast<unsigned int*>(inner.data + 0x48) = 0x780;
+    m_context_init_desc.dev_desc = dev_desc;
+    m_context_init_desc.inner = inner;
+    m_context_init_desc.unk130 = 0x18a6800e;
+    m_context_init_desc.frame_rate = config.frame_rate;
+    m_runtime_state.frame_per_sec = config.frame_rate;
+
+    if (config.color_canvas != INVALID_CANVAS) {
+        Eva::EmCanvas* c = Eva::EmCanvasPortfolio::GetInstance()->GetCanvas(config.color_canvas);
+        if (c != nullptr) {
+            unsigned int w, h;
+            c->GetPixelSizeTex(w, h);
+            m_context_init_desc.unk138 = c->GetTextureBuffer();
+            m_context_init_desc.unk140 = w;
+            m_context_init_desc.unk144 = h;
+        }
+    }
+    if (config.unk04 != INVALID_CANVAS) {
+        Eva::EmCanvas* c = Eva::EmCanvasPortfolio::GetInstance()->GetCanvas(config.unk04);
+        if (c != nullptr) {
+            unsigned int w, h;
+            c->GetPixelSizeTex(w, h);
+            m_context_init_desc.unk148 = c->GetTextureBuffer();
+            m_context_init_desc.unk150 = w;
+            m_context_init_desc.unk154 = h;
+        }
+    }
+    if (config.unk08 != INVALID_CANVAS) {
+        Eva::EmCanvas* c = Eva::EmCanvasPortfolio::GetInstance()->GetCanvas(config.unk08);
+        if (c != nullptr) {
+            unsigned int w, h;
+            c->GetPixelSizeTex(w, h);
+            m_context_init_desc.unk158 = c->GetTextureBuffer();
+            m_context_init_desc.unk160 = w;
+            m_context_init_desc.unk164 = h;
+        }
+    }
+
+    m_cmd_init_context = engine->RegisterUserCommand(&ge_cmd_YbsPfxInitContext);
+    m_cmd_apply_state = engine->RegisterUserCommand(&ge_cmd_YbsPfxApplyState);
+    m_cmd_apply_effects = engine->RegisterUserCommand(&ge_cmd_YbsPfxApplyEffects);
+    m_cmd_set_destination = engine->RegisterUserCommand(&ge_cmd_YbsPfxSetDestination);
+    m_cmd_set_active_view = engine->RegisterUserCommand(&ge_cmd_YbsPfxSetActiveView);
+
+    m_camera_getter = config.get_camera;
+    m_prev_camera_getter = config.get_prev_camera;
+
+    Eva::EmSamplerMemoryPool* pool = Eva::EmSamplerMemoryPool::GetInstance();
+    if (pool != nullptr) {
+        GE::SamplerCreationDesc desc;
+        desc.address_u = 3;
+        desc.address_v = 3;
+        desc.filter_min = 1;
+        desc.filter_mag = 1;
+        desc.filter_mip = 2;
+        m_samplers[0] = pool->CreateAddSampler(desc);
+        m_samplers[1] = pool->CreateAddSampler(desc);
+        desc.address_u = 2;
+        desc.address_v = 2;
+        desc.filter_min = 1;
+        desc.filter_mag = 1;
+        desc.filter_mip = 2;
+        m_samplers[2] = pool->CreateAddSampler(desc);
+    }
+
+    m_initialized = 1;
+    setContextInitPhase(PFX_CONTEXT_INIT_REQUESTED);
 }
 
 }  // namespace PostFx

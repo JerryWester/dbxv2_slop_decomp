@@ -21,6 +21,32 @@ public:
     virtual void vf07(void* out) = 0;  // +0x38 (updateYebisPfxState 0x180070960)
 };
 
+class PostFxDataCtrlr_Yebis : public IPostFxDataCtrlr_Yebis {
+public:
+    PostFxDataCtrlr_Yebis();  // 0x180070c80
+    virtual void vf01() override {}
+    virtual void vf02() override {}
+    virtual void vf03() override {}
+    virtual void vf04() override {}
+    virtual void vf05() override {}
+    virtual void vf06() override {}
+    virtual void vf07(void*) override {}
+    unsigned char m_data[0x58];
+};
+static_assert(sizeof(PostFxDataCtrlr_Yebis) == 0x60, "PostFxDataCtrlr_Yebis");
+
+class PostFxNullDataCtrlr_Yebis : public IPostFxDataCtrlr_Yebis {
+public:
+    virtual void vf01() override {}
+    virtual void vf02() override {}
+    virtual void vf03() override {}
+    virtual void vf04() override {}
+    virtual void vf05() override {}
+    virtual void vf06() override {}
+    virtual void vf07(void*) override {}
+};
+static_assert(sizeof(PostFxNullDataCtrlr_Yebis) == 0x08, "PostFxNullDataCtrlr_Yebis");
+
 struct PostFxState_Yebis {
     PostFxState_Yebis();  // inferred: 0x1800381e0
 
@@ -54,7 +80,8 @@ struct PostFxState_Yebis {
     Eva::EmVector light_shaft_source_pos;   // 0xe0 (Get/SetLightShaftSourcePosition 0x18003aff0/0x18003e4e0)
     Eva::EmVector vf0, v100, v110, v120, v130, v140, v150;
     float full_screen_blur_strength;        // 0x160 (SetFullScreenBlur 0x18003e150)
-    unsigned int u164, u168, u16c;
+    float unk164;                           // 0x164 (Initialize 0x18006bcd0)
+    unsigned int u168, u16c;
 };
 static_assert(sizeof(PostFxState_Yebis) == 0x170, "PostFxState_Yebis");
 
@@ -78,6 +105,12 @@ static_assert(sizeof(PostFxColorFilterState_Yebis) == 0x50, "PostFxColorFilterSt
 template <class State, class ICtrlr, class Ctrlr>
 class PostFxStateMgr {
 public:
+    PostFxStateMgr(unsigned int screen_num) : m_states(nullptr), m_ctrlr(nullptr), m_screen_num(screen_num) {
+        m_ctrlr = new (nullptr, -1, nullptr) Ctrlr();
+        if (!m_states) {
+            m_states = new (nullptr, -1, nullptr) State[m_screen_num];
+        }
+    }
     ~PostFxStateMgr() {
         if (m_states) {
             XG::HeapFree(m_states);
