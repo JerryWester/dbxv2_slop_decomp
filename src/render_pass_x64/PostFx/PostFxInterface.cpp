@@ -75,27 +75,27 @@ unsigned int PostFxInterface::GetActiveScreen() {
 }
 
 unsigned int PostFxInterface::GetLastHudCharaEdgeLineBuffer() const {
-    return (m_init_config.unk90 != INVALID_CANVAS)
-        ? m_init_config.unk90
+    return (m_init_config.last_hud_chara_edge_line_buffer != INVALID_CANVAS)
+        ? m_init_config.last_hud_chara_edge_line_buffer
         : INVALID_CANVAS;
 }
 
 unsigned int PostFxInterface::GetLastHudCharaEdgeLineTexture() const {
-    return (m_init_config.unk94 != INVALID_CANVAS)
-        ? m_init_config.unk94
+    return (m_init_config.last_hud_chara_edge_line_texture != INVALID_CANVAS)
+        ? m_init_config.last_hud_chara_edge_line_texture
         : INVALID_CANVAS;
 }
 
 unsigned int PostFxInterface::GetLastPostFxResultBuffer() const {
-    if (m_init_config.unk18 != 0 && m_init_config.unk20 != INVALID_CANVAS) {
-        return m_init_config.unk1c;
+    if (m_init_config.has_result_buffer != 0 && m_init_config.last_result_texture != INVALID_CANVAS) {
+        return m_init_config.last_result_buffer;
     }
     return INVALID_CANVAS;
 }
 
 unsigned int PostFxInterface::GetLastPostFxResultTexture() const {
-    if (m_init_config.unk18 != 0 && m_init_config.unk20 != INVALID_CANVAS) {
-        return m_init_config.unk20;
+    if (m_init_config.has_result_buffer != 0 && m_init_config.last_result_texture != INVALID_CANVAS) {
+        return m_init_config.last_result_texture;
     }
     return INVALID_CANVAS;
 }
@@ -147,7 +147,7 @@ int PostFxInterface::IsContextInitialized() const {
 }
 
 int PostFxInterface::IsPostFxResultTextureAvailable() const {
-    if (m_init_config.unk18 != 0 && m_init_config.unk20 != INVALID_CANVAS) {
+    if (m_init_config.has_result_buffer != 0 && m_init_config.last_result_texture != INVALID_CANVAS) {
         return 1;
     }
     return 0;
@@ -187,8 +187,8 @@ void PostFxInterface::SetFramePerSec(float fps) {
 
 int PostFxInterface::SetLastHudCharaEdgeLineAsTexture(Eva::EmDrawContext* context, unsigned int slot) const {
     Eva::EmCanvasPortfolio* portfolio = Eva::EmCanvasPortfolio::GetInstance();
-    if (m_init_config.unk94 != INVALID_CANVAS) {
-        portfolio->SetTexture(context, slot, m_init_config.unk94);
+    if (m_init_config.last_hud_chara_edge_line_texture != INVALID_CANVAS) {
+        portfolio->SetTexture(context, slot, m_init_config.last_hud_chara_edge_line_texture);
         return 1;
     }
     portfolio->SetTexture(context, slot, 0);
@@ -197,8 +197,8 @@ int PostFxInterface::SetLastHudCharaEdgeLineAsTexture(Eva::EmDrawContext* contex
 
 int PostFxInterface::SetLastPostFxResultAsTexture(Eva::EmDrawContext* context, unsigned int slot) const {
     Eva::EmCanvasPortfolio* portfolio = Eva::EmCanvasPortfolio::GetInstance();
-    if (m_init_config.unk18 != 0 && m_init_config.unk20 != INVALID_CANVAS) {
-        portfolio->SetTexture(context, slot, m_init_config.unk20);
+    if (m_init_config.has_result_buffer != 0 && m_init_config.last_result_texture != INVALID_CANVAS) {
+        portfolio->SetTexture(context, slot, m_init_config.last_result_texture);
         return 1;
     }
     portfolio->SetTexture(context, slot, 0);
@@ -244,20 +244,20 @@ int PostFxInterface::isClearFeedbackRequested() const {
 }
 
 inline int PostFxInterface::isOutputResultToSystemBuffer() const {
-    if (m_init_config.unk24 != 0) {
+    if (m_init_config.output_to_system_flag0 != 0) {
         return 1;
     }
-    if (m_init_config.unk28 != 0 && m_screen_num == 1) {
+    if (m_init_config.output_to_system_flag1 != 0 && m_screen_num == 1) {
         return 1;
     }
     return 0;
 }
 
 inline int PostFxInterface::isOutputResultToTempBuffer() const {
-    if (m_init_config.unk8c != 0) {
+    if (m_init_config.output_to_temp_flag != 0) {
         return 1;
     }
-    if (m_init_config.unk18 != 0) {
+    if (m_init_config.has_result_buffer != 0) {
         return 1;
     }
     return 0;
@@ -290,8 +290,8 @@ PostFxInterface::PostFxInterface()
       m_cmd_init_context(0x20),
       m_cmd_apply_state(0x20),
       m_cmd_apply_effects(0x20),
-      m_cmd_set_active_view(0x20),
       m_cmd_set_destination(0x20),
+      m_cmd_set_active_view(0x20),
       m_state_mgr(nullptr),
       m_prev_frame_states(nullptr),
       m_cur_frame_states(nullptr),
@@ -341,13 +341,13 @@ void PostFxInterface::finalizeImmediate() {
         engine->UnregisterUserCommand(m_cmd_init_context);
         m_cmd_init_context = 0x20;
     }
-    if (m_cmd_set_active_view < 0x20) {
-        engine->UnregisterUserCommand(m_cmd_set_active_view);
-        m_cmd_set_active_view = 0x20;
-    }
     if (m_cmd_set_destination < 0x20) {
         engine->UnregisterUserCommand(m_cmd_set_destination);
         m_cmd_set_destination = 0x20;
+    }
+    if (m_cmd_set_active_view < 0x20) {
+        engine->UnregisterUserCommand(m_cmd_set_active_view);
+        m_cmd_set_active_view = 0x20;
     }
     m_runtime_state = PostFxRuntimeState_Yebis();
     if (m_ybs_pfx_context) {
@@ -610,7 +610,7 @@ void PostFxInterface::updatePostFx(Eva::EmTask& task) {
     RenderPass::BeginRender(dc, work);
 
     CmdSetActiveViewParam* view_cmd = static_cast<CmdSetActiveViewParam*>(
-        gdc->GetGeDevice()->SetUserCommand(inst->m_cmd_set_destination, sizeof(CmdSetActiveViewParam)));
+        gdc->GetGeDevice()->SetUserCommand(inst->m_cmd_set_active_view, sizeof(CmdSetActiveViewParam)));
     view_cmd->context = inst->m_ybs_pfx_context;
     view_cmd->active_view = inst->m_active_screen;
 
@@ -671,7 +671,7 @@ void PostFxInterface::renderPreDistortion(Eva::EmTask& task) {
 
     portfolio->GetCanvas(inst->GetLastPostFxResultTexture())->SetTexture(dc, 0);
     samplers->SetSampler(dc, static_cast<GE::ShaderStage>(4), 0, inst->m_samplers[1]);
-    if (inst->m_init_config.unk8c != 0) {
+    if (inst->m_init_config.output_to_temp_flag != 0) {
         portfolio->GetCanvas(inst->GetLastPostFxResultTexture())->SetTexture(dc, 11);
         samplers->SetSampler(dc, static_cast<GE::ShaderStage>(4), 11, inst->m_samplers[2]);
     }
@@ -938,7 +938,7 @@ void PostFxInterface::MakePostFxRenderPassTaskState(int update_arg, int render_a
     st->m_task.unk18 = 0;
     st->m_postfx.context = m_ybs_pfx_context;
     st->m_postfx.cmd_id = m_cmd_apply_effects;
-    st->m_postfx.cmd_active_view = m_cmd_set_destination;
+    st->m_postfx.cmd_active_view = m_cmd_set_active_view;
     st->m_postfx.skip_target = (!isOutputResultToTempBuffer()) ? 1 : 0;
 
     if (isOutputResultToTempBuffer()) {

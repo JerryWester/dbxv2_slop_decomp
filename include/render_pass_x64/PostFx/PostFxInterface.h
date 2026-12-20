@@ -129,14 +129,14 @@ struct PostFxInitConfig {
           unk0c(0xffffffff),
           depth_canvas(0xffffffff),
           flags(1),
-          unk18(0),
-          unk1c(0xffffffff),
-          unk20(0xffffffff),
-          unk24(1),
-          unk28(1),
-          unk8c(0),
-          unk90(0xffffffff),
-          unk94(0xffffffff),
+          has_result_buffer(0),
+          last_result_buffer(0xffffffff),
+          last_result_texture(0xffffffff),
+          output_to_system_flag0(1),
+          output_to_system_flag1(1),
+          output_to_temp_flag(0),
+          last_hud_chara_edge_line_buffer(0xffffffff),
+          last_hud_chara_edge_line_texture(0xffffffff),
           get_camera(nullptr),
           get_prev_camera(nullptr),
           frame_rate(60.0f),
@@ -170,17 +170,17 @@ struct PostFxInitConfig {
     unsigned int unk0c;                        // 0x0c
     unsigned int depth_canvas;                 // 0x10
     unsigned int flags;                        // 0x14
-    int unk18;                                 // 0x18
-    unsigned int unk1c;                        // 0x1c
-    unsigned int unk20;                        // 0x20
-    int unk24;                                 // 0x24
-    int unk28;                                 // 0x28
+    union { int has_result_buffer; int unk18; };                                    // 0x18 (inferred)
+    union { unsigned int last_result_buffer; unsigned int unk1c; };                 // 0x1c (inferred)
+    union { unsigned int last_result_texture; unsigned int unk20; };                // 0x20 (inferred)
+    union { int output_to_system_flag0; int unk24; };                               // 0x24 (inferred)
+    union { int output_to_system_flag1; int unk28; };                               // 0x28 (inferred)
     unsigned int screen_color[SCREEN_MAX];     // 0x2c
     unsigned int screen_color2[SCREEN_MAX];    // 0x4c
     unsigned int screen_depth[SCREEN_MAX];     // 0x6c
-    int unk8c;                                 // 0x8c
-    unsigned int unk90;                        // 0x90
-    unsigned int unk94;                        // 0x94
+    union { int output_to_temp_flag; int unk8c; };                                  // 0x8c (inferred)
+    union { unsigned int last_hud_chara_edge_line_buffer; unsigned int unk90; };    // 0x90 (inferred)
+    union { unsigned int last_hud_chara_edge_line_texture; unsigned int unk94; };   // 0x94 (inferred)
     const Eva::EmCamera* (*get_camera)();      // 0x98
     const Eva::EmCamera* (*get_prev_camera)(); // 0xa0
     float frame_rate;                          // 0xa8
@@ -360,11 +360,11 @@ private:
     PostFxContextInitDescAligned m_context_init_desc;            // 0x048 (0x168 bytes)
     PostFxInitConfig m_init_config;                              // 0x1b0 (0xc0 bytes)
     PPFX::IPfxContext_Dx11* m_ybs_pfx_context;                   // 0x270
-    unsigned int m_cmd_init_context;                             // 0x278
-    unsigned int m_cmd_apply_state;                              // 0x27c
-    unsigned int m_cmd_apply_effects;                            // 0x280
-    unsigned int m_cmd_set_active_view;                          // 0x284
-    unsigned int m_cmd_set_destination;                          // 0x288
+    unsigned int m_cmd_init_context;                             // 0x278 (ge_cmd_YbsPfxInitContext)
+    unsigned int m_cmd_apply_state;                              // 0x27c (ge_cmd_YbsPfxApplyState)
+    unsigned int m_cmd_apply_effects;                            // 0x280 (ge_cmd_YbsPfxApplyEffects)
+    unsigned int m_cmd_set_destination;                          // 0x284 (ge_cmd_YbsPfxSetDestination)
+    unsigned int m_cmd_set_active_view;                          // 0x288 (ge_cmd_YbsPfxSetActiveView)
     unsigned int m_unk28c;                                       // 0x28c
     PostFxStateMgrYebis* m_state_mgr;                            // 0x290
     PostFxState_Yebis* m_prev_frame_states;                      // 0x298
