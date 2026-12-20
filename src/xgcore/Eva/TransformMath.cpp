@@ -296,5 +296,15 @@ void EmMatrixLookAt(EmMatrix* out, const EmVector* eye, const EmVector* at, cons
     LookAtOf(out, eye, at, up);
 }
 
+// sub_18000f810, unexported (EmCamera, EmShaderContext).
+void EmMatrixPerspective(EmMatrix* out, float fov_y, float aspect, float near_clip, float far_clip) {
+    PerspectiveOf(out, fov_y, aspect, near_clip, far_clip);
+}
+
+// sub_18000fa00, unexported (EmCamera).
+void EmMatrixRotateZ(EmMatrix* out, const EmMatrix* in, float s, float c) {
+    RotateZOf(out, in, s, c);
+}
+
 }  // namespace Eva
 }  // namespace XG

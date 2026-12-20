@@ -222,5 +222,39 @@ static __declspec(noinline) void LookAtMatrix(EmMatrix* out, const EmVector* eye
     LookAtOf(out, eye, at, up);
 }
 
+// Left-handed perspective projection matrix (sub_18000f810; external definition
+// is EmMatrixPerspective in Eva/TransformMath).
+static __forceinline void PerspectiveOf(EmMatrix* out, float fov_y, float aspect,
+                                        float near_clip, float far_clip) {
+    *out = EmMathConst::mIdentity;
+    float y_scale = 1.0f / tanf(fov_y * 0.5f);
+    out->m[2][3] = 1.0f;
+    out->m[3][3] = 0.0f;
+    out->m[0][0] = y_scale / aspect;
+    out->m[1][1] = y_scale;
+    out->m[2][2] = far_clip / (far_clip - near_clip);
+    out->m[3][2] = -(near_clip * far_clip) / (far_clip - near_clip);
+}
+
+static __declspec(noinline) void PerspectiveMatrix(EmMatrix* out, float fov_y, float aspect,
+                                                   float near_clip, float far_clip) {
+    PerspectiveOf(out, fov_y, aspect, near_clip, far_clip);
+}
+
+// Post-multiply by Z rotation from sine and cosine (sub_18000fa00; external
+// definition is EmMatrixRotateZ in Eva/TransformMath).
+static __forceinline void RotateZOf(EmMatrix* out, const EmMatrix* in, float s, float c) {
+    EmMatrix rot = EmMathConst::mIdentity;
+    rot.m[0][0] = c;
+    rot.m[0][1] = s;
+    rot.m[1][0] = -s;
+    rot.m[1][1] = c;
+    *out = *in * rot;
+}
+
+static __declspec(noinline) void RotateZMatrix(EmMatrix* out, const EmMatrix* in, float s, float c) {
+    RotateZOf(out, in, s, c);
+}
+
 }  // namespace Eva
 }  // namespace XG
