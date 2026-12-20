@@ -3,6 +3,7 @@
 #include "Eva/EmCamera.h"
 #include "Eva/EmMotion.h"
 #include "XG/Heap.h"
+#include <cfloat>
 #include <new>
 
 namespace XG {
@@ -47,6 +48,115 @@ int EmCamera::AssignMotion(const EmMotion* motion) {
     return 1;
 }
 
+namespace {
+
+inline int radToBamInt(float rad) {
+    static const float kRadToBam = 10430.3779296875f;  // 65536 / (2 * pi)
+    static const float kHalfMinusEps = 0.4999999403953552f;
+    float s = rad * kRadToBam;
+    float r = static_cast<float>(static_cast<int>(s >= 0.0f ? s + 0.5f : s - kHalfMinusEps));
+    return static_cast<int>(r);
+}
+
+inline float length3(const EmVector& v) {
+    return sqrtf((v.y * v.y + v.x * v.x) + v.z * v.z);
+}
+
+inline EmVector lerpVec(const EmVector& a, const EmVector& b, float t) {
+    EmVector r;
+    r.v = _mm_add_ps(_mm_mul_ps(_mm_sub_ps(b.v, a.v), _mm_set1_ps(t)), a.v);
+    return r;
+}
+
+static __declspec(noinline) void matrixLookAt(EmMatrix* out, const EmVector* eye,
+                                              const EmVector* at, const EmVector* up) {
+    EmVector z = *at - *eye;
+    float len = sqrtf((z.y * z.y + z.x * z.x) + z.z * z.z);
+    if (len != 0.0f) {
+        z.v = _mm_mul_ps(z.v, _mm_set1_ps(1.0f / len));
+    }
+    EmVector x;
+    x.x = up->y * z.z - up->z * z.y;
+    x.y = up->z * z.x - up->x * z.z;
+    x.z = up->x * z.y - up->y * z.x;
+    x.w = 0.0f;
+    float xlen = sqrtf((x.y * x.y + x.x * x.x) + x.z * x.z);
+    if (xlen != 0.0f) {
+        x.v = _mm_mul_ps(x.v, _mm_set1_ps(1.0f / xlen));
+    }
+    EmVector y;
+    y.x = z.y * x.z - z.z * x.y;
+    y.y = z.z * x.x - z.x * x.z;
+    y.z = z.x * x.y - z.y * x.x;
+    y.w = 0.0f;
+    out->m[0][0] = x.x; out->m[0][1] = y.x; out->m[0][2] = z.x; out->m[0][3] = 0.0f;
+    out->m[1][0] = x.y; out->m[1][1] = y.y; out->m[1][2] = z.y; out->m[1][3] = 0.0f;
+    out->m[2][0] = x.z; out->m[2][1] = y.z; out->m[2][2] = z.z; out->m[2][3] = 0.0f;
+    out->m[3][0] = -(x.x * eye->x + x.y * eye->y + x.z * eye->z);
+    out->m[3][1] = -(y.x * eye->x + y.y * eye->y + y.z * eye->z);
+    out->m[3][2] = -(z.x * eye->x + z.y * eye->y + z.z * eye->z);
+    out->m[3][3] = 1.0f;
+}
+
+}  // namespace
+
+void EmCamera::Interpolate(const EmCamera* a, const EmCamera* b, float t) {
+    if (t <= 0.0f) {
+        SetPosition(a->m_position);
+        SetInterest(a->m_interest);
+        SetRoll(a->m_roll);
+        SetFovY(a->m_frustum.fov_y);
+        m_up = a->m_up;
+        m_dirty |= kDirtyView;
+        return;
+    }
+    if (t >= 1.0f) {
+        SetPosition(b->m_position);
+        SetInterest(b->m_interest);
+        SetRoll(b->m_roll);
+        SetFovY(b->m_frustum.fov_y);
+        m_up = b->m_up;
+        m_dirty |= kDirtyView;
+        return;
+    }
+
+    static const float kBamToRad = 9.58738019107841e-05f;  // (2 * pi) / 65536
+
+    EmVector pos = lerpVec(a->m_position, b->m_position, t);
+
+    float fov_a = static_cast<float>(static_cast<unsigned short>(radToBamInt(a->m_frustum.fov_y)));
+    float fov_b = static_cast<float>(static_cast<unsigned short>(radToBamInt(b->m_frustum.fov_y)));
+    float fov = static_cast<float>(static_cast<int>(fov_a + (fov_b - fov_a) * t)) * kBamToRad;
+
+    int roll_a = radToBamInt(a->m_roll);
+    int roll_b = radToBamInt(b->m_roll);
+    int roll_diff = (roll_b - roll_a) & 0xffff;
+    if (roll_diff > 0x8000) roll_diff -= 0x10000;
+    float roll = static_cast<float>((roll_a + static_cast<int>(static_cast<float>(roll_diff) * t)) & 0xffff) * kBamToRad;
+
+    EmVector dir_a = a->m_interest - a->m_position;
+    EmVector dir_b = b->m_interest - b->m_position;
+    EmVector dir = lerpVec(dir_a, dir_b, t);
+    float len_a = length3(dir_a);
+    float len_b = length3(dir_b);
+    float len = len_a + (len_b - len_a) * t;
+    float dir_len = length3(dir);
+    if (dir_len < FLT_EPSILON) {
+        dir.v = _mm_setr_ps(0.0f, -len, 0.0f, 0.0f);
+    } else {
+        dir.v = _mm_mul_ps(dir.v, _mm_set1_ps(len / dir_len));
+    }
+    dir.v = _mm_add_ps(dir.v, pos.v);
+    EmVector up = lerpVec(a->m_up, b->m_up, t);
+
+    SetPosition(pos);
+    SetInterest(dir);
+    SetRoll(roll);
+    m_up = up;
+    m_dirty |= kDirtyView;
+    SetFovY(fov);
+}
+
 void EmCamera::Interpolate(const EmCamera* b, float t) { Interpolate(this, b, t); }
 
 void EmCamera::Calculate() {
@@ -65,12 +175,15 @@ void EmCamera::Calculate() {
 }
 
 void EmCamera::calcViewMatrix() const {
-    EmMatrix* view = &m_view;
-    const EmVector* up = &m_up;
-    if (m_interest.x == m_position.x && m_interest.z == m_position.z) up = &EmMathConst::vZ;
-    MatrixLookAt(view, &m_position, &m_interest, up);
+    const EmVector* up;
+    if (m_position.x == m_interest.x && m_position.z == m_interest.z) {
+        up = &EmMathConst::vZ;
+    } else {
+        up = &m_up;
+    }
+    matrixLookAt(&m_view, &m_position, &m_interest, up);
     float roll = -m_roll;
-    MatrixRotateZ(view, view, sinf(roll), cosf(roll));
+    MatrixRotateZ(&m_view, &m_view, sinf(roll), cosf(roll));
 }
 
 void EmCamera::calcFrustum() const {
