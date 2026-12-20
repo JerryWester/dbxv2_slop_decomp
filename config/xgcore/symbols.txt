@@ -376,7 +376,7 @@
 0x18000f8e0 0x11f ??XEmMatrix@Eva@XG@@QEAAAEAU012@AEBU012@@Z kind=func
 0x18000fa00 0xb0 sub_18000fa00 kind=func
 0x18000fab0 0x4b sub_18000fab0 kind=leaf
-0x18000fb00 0x2ed sub_18000fb00 kind=func
+0x18000fb00 0x2ed ?EmMatrixLookAt@Eva@XG@@YAXPEAUEmMatrix@12@PEBUEmVector@12@11@Z kind=func  # private math helper
 0x18000fdf0 0x13 ?SetUpVector@EmCamera@Eva@XG@@QEAAXAEBUEmVector@23@@Z kind=leaf  # exact (export)
 0x18000fe10 0x4 ??0?$NonCopyable@VAnimation@Eva@XG@@@XG@@IEAA@XZ kind=leaf  # exact
 0x18000fe20 0x10 ?SetFovY@EmCamera@Eva@XG@@QEAAXM@Z kind=leaf  # exact (export)

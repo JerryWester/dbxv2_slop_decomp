@@ -1,4 +1,5 @@
 #pragma once
+#include <math.h>
 #include "Eva/EmMath.h"
 
 // Matrix helpers with internal linkage. Retail has one copy of each, and its
@@ -183,6 +184,42 @@ static __forceinline void InverseOf(EmMatrix* out, const EmMatrix& a, float det)
 
 static __declspec(noinline) void MatrixInverse(EmMatrix* out, const EmMatrix* in) {
     InverseOf(out, *in, MatrixDeterminant(in));
+}
+
+// Left-handed look-at view matrix (sub_18000fb00; the external definition is
+// EmMatrixLookAt in Eva/TransformMath).
+static __forceinline void LookAtOf(EmMatrix* out, const EmVector* eye, const EmVector* at, const EmVector* up) {
+    EmVector z = *at - *eye;
+    float len = sqrtf((z.y * z.y + z.x * z.x) + z.z * z.z);
+    if (len != 0.0f) {
+        z.v = _mm_mul_ps(z.v, _mm_set1_ps(1.0f / len));
+    }
+    EmVector x;
+    x.v = _mm_setr_ps(up->y * z.z - up->z * z.y,
+                      up->z * z.x - up->x * z.z,
+                      up->x * z.y - up->y * z.x,
+                      up->w);
+    float xlen = sqrtf((x.y * x.y + x.x * x.x) + x.z * x.z);
+    if (xlen != 0.0f) {
+        x.v = _mm_mul_ps(x.v, _mm_set1_ps(1.0f / xlen));
+    }
+    EmVector y;
+    y.v = _mm_setr_ps(z.y * x.z - z.z * x.y,
+                      z.z * x.x - z.x * x.z,
+                      z.x * x.y - z.y * x.x,
+                      z.w);
+    out->r[0] = _mm_setr_ps(x.x, y.x, z.x, 0.0f);
+    out->r[1] = _mm_setr_ps(x.y, y.y, z.y, 0.0f);
+    out->r[2] = _mm_setr_ps(x.z, y.z, z.z, 0.0f);
+    out->r[3] = _mm_setr_ps(-(x.y * eye->y + x.x * eye->x + x.z * eye->z),
+                            -(y.y * eye->y + y.x * eye->x + y.z * eye->z),
+                            -(z.y * eye->y + z.x * eye->x + z.z * eye->z),
+                            1.0f);
+}
+
+static __declspec(noinline) void LookAtMatrix(EmMatrix* out, const EmVector* eye,
+                                              const EmVector* at, const EmVector* up) {
+    LookAtOf(out, eye, at, up);
 }
 
 }  // namespace Eva

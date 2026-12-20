@@ -1,6 +1,7 @@
 // XG::Eva::EmCamera: look-at camera with lazily rebuilt view/projection
 // matrices and frustum.
 #include "Eva/EmCamera.h"
+#include "Eva/EmMatrixMath.h"
 #include "Eva/EmMotion.h"
 #include "XG/Heap.h"
 #include <cfloat>
@@ -66,36 +67,6 @@ inline EmVector lerpVec(const EmVector& a, const EmVector& b, float t) {
     EmVector r;
     r.v = _mm_add_ps(_mm_mul_ps(_mm_sub_ps(b.v, a.v), _mm_set1_ps(t)), a.v);
     return r;
-}
-
-static __declspec(noinline) void matrixLookAt(EmMatrix* out, const EmVector* eye,
-                                              const EmVector* at, const EmVector* up) {
-    EmVector z = *at - *eye;
-    float len = sqrtf((z.y * z.y + z.x * z.x) + z.z * z.z);
-    if (len != 0.0f) {
-        z.v = _mm_mul_ps(z.v, _mm_set1_ps(1.0f / len));
-    }
-    EmVector x;
-    x.x = up->y * z.z - up->z * z.y;
-    x.y = up->z * z.x - up->x * z.z;
-    x.z = up->x * z.y - up->y * z.x;
-    x.w = 0.0f;
-    float xlen = sqrtf((x.y * x.y + x.x * x.x) + x.z * x.z);
-    if (xlen != 0.0f) {
-        x.v = _mm_mul_ps(x.v, _mm_set1_ps(1.0f / xlen));
-    }
-    EmVector y;
-    y.x = z.y * x.z - z.z * x.y;
-    y.y = z.z * x.x - z.x * x.z;
-    y.z = z.x * x.y - z.y * x.x;
-    y.w = 0.0f;
-    out->m[0][0] = x.x; out->m[0][1] = y.x; out->m[0][2] = z.x; out->m[0][3] = 0.0f;
-    out->m[1][0] = x.y; out->m[1][1] = y.y; out->m[1][2] = z.y; out->m[1][3] = 0.0f;
-    out->m[2][0] = x.z; out->m[2][1] = y.z; out->m[2][2] = z.z; out->m[2][3] = 0.0f;
-    out->m[3][0] = -(x.x * eye->x + x.y * eye->y + x.z * eye->z);
-    out->m[3][1] = -(y.x * eye->x + y.y * eye->y + y.z * eye->z);
-    out->m[3][2] = -(z.x * eye->x + z.y * eye->y + z.z * eye->z);
-    out->m[3][3] = 1.0f;
 }
 
 }  // namespace
@@ -181,7 +152,7 @@ void EmCamera::calcViewMatrix() const {
     } else {
         up = &m_up;
     }
-    matrixLookAt(&m_view, &m_position, &m_interest, up);
+    LookAtMatrix(&m_view, &m_position, &m_interest, up);
     float roll = -m_roll;
     MatrixRotateZ(&m_view, &m_view, sinf(roll), cosf(roll));
 }

@@ -6,9 +6,6 @@
 namespace XG {
 namespace Eva {
 
-// Unexported matrix helpers (see Eva/EmCamera.h, Eva/EmObject.h, Eva/EmSpriteWork.h).
-void MatrixLookAt(EmMatrix* out, const EmVector* eye, const EmVector* at, const EmVector* up);  // sub_18000fb00
-
 namespace {
 
 enum {
@@ -488,7 +485,7 @@ EmShaderContext::~EmShaderContext() {}
 
 void EmShaderContext::ResetContext(unsigned int width, unsigned int height) {
     m_world = EmMathConst::mIdentity;
-    MatrixLookAt(&m_view, &vec(s_camera_eye), &vec(s_origin), &vec(s_axis_y));
+    LookAtMatrix(&m_view, &vec(s_camera_eye), &vec(s_origin), &vec(s_axis_y));
     // 45 degree vertical field of view, 16:9, near 0.1, far 1000.
     m_projection = EmMathConst::mIdentity;
     m_projection.m[3][2] = -0.10001f;
@@ -503,7 +500,7 @@ void EmShaderContext::ResetContext(unsigned int width, unsigned int height) {
     m_projection_prev = m_projection;
 
     // Light space: looking up from the origin, 45 degrees, square, near 1, far 20.
-    MatrixLookAt(&m_light_view_pm, &vec(s_origin), &vec(s_light_target), &vec(s_axis_z));
+    LookAtMatrix(&m_light_view_pm, &vec(s_origin), &vec(s_light_target), &vec(s_axis_z));
     m_light_projection_pm = EmMathConst::mIdentity;
     m_light_projection_pm.m[0][0] = 2.41421342f;
     m_light_projection_pm.m[1][1] = 2.41421342f;
@@ -512,7 +509,7 @@ void EmShaderContext::ResetContext(unsigned int width, unsigned int height) {
     m_light_projection_pm.m[3][2] = -1.05263162f;
     m_light_projection_pm.m[3][3] = 0.0f;
     SetLightScaleBiasMatrix_PM(1024.0f, 1024.0f);
-    MatrixLookAt(&m_light_view_sm, &vec(s_origin), &vec(s_light_target), &vec(s_axis_z));
+    LookAtMatrix(&m_light_view_sm, &vec(s_origin), &vec(s_light_target), &vec(s_axis_z));
     m_light_projection_sm = EmMathConst::mIdentity;
     m_light_projection_sm.m[0][0] = 2.41421342f;
     m_light_projection_sm.m[1][1] = 2.41421342f;

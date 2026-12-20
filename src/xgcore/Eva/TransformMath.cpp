@@ -291,5 +291,10 @@ void EmMatrixInverse(EmMatrix* out, const EmMatrix* in) {
     InverseOf(out, *in, MatrixDeterminant(in));
 }
 
+// sub_18000fb00, unexported (EmCamera, EmShaderContext).
+void EmMatrixLookAt(EmMatrix* out, const EmVector* eye, const EmVector* at, const EmVector* up) {
+    LookAtOf(out, eye, at, up);
+}
+
 }  // namespace Eva
 }  // namespace XG
