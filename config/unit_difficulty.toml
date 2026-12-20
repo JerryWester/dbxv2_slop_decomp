@@ -6983,14 +6983,14 @@ blockers = ["#267", "v140 /Ob2 inlines std::string::compare (sub_1800b1d20) and 
 scope_reviewed = false
 layout_known = false
 scope_notes = "All 10 XG::Log::Manager + Singleton<Log::Manager> functions reviewed (0x1800d40e0..0x1800d4950). Manager inherits Singleton<Manager> (+0x00), holds std::map<std::string, Logger*> m_loggers (+0x08..+0x17), an embedded 0x10-byte dual-vtable Singleton member (+0x18..+0x27, singleton pointer at 0x1805f7fc8), and XG::Monitor m_monitor (+0x28..+0x4f). Relabeled 0x1800d41f0 (deleting-dtor of the +0x18 member) from ??_GManager_1800d41f0 to sub_1800d41f0."
-scope_functions = ["0x1800d40e0", "0x1800d4170", "0x1800d4470", "0x1800d4480", "0x1800d4490", "0x1800d44b0", "0x1800d44d0", "0x1800d45b0", "0x1800d4790", "0x1800d4950"]
+scope_functions = ["0x1800d40e0", "0x1800d4170", "0x1800d4250", "0x1800d4330", "0x1800d4390", "0x1800d4470", "0x1800d4480", "0x1800d4490", "0x1800d44b0", "0x1800d44d0", "0x1800d45b0", "0x1800d4790", "0x1800d4950"]
 class_recovery = "partial"
-recovery_notes = "4/10 listed functions (59/1482 bytes) match 100% exact with verified relocation targets (??_7?$Singleton@VManager@Log@XG@@@XG@@6B@ and Singleton<Manager>::instance): Instance (8), GetInstancePtr (8), ~Singleton (22), Singleton (21). GetLogger is functionally recovered as std::map<std::string, Logger*>::find but diverges under /Ob2 inlining; embedded +0x18 member type and Logger layout remain unrecovered."
-behavior = "Singleton registry of named XG::Log::Logger instances backed by std::map<std::string, Logger*> and guarded by XG::Monitor; destructor deletes all registered Logger pointers."
-elapsed_hours = 0.04
-iterations = 1
-deferred_reason = "Land 4/10 exact (59/1482 bytes) and release #377. Remaining functions depend on #267, LTCG std::string out-of-line calls, and the embedded +0x18 dual-vtable Singleton member."
-discoveries = ["Claim #377 matched 4/10 functions (59/1482 bytes) on attempt 1 with v140: Singleton<Log::Manager>::Instance, GetInstancePtr, ~Singleton, and Singleton. Elapsed is claim-to-verification wall time, not active labor."]
+recovery_notes = "7/13 listed functions (585/2008 bytes) match 100% exact with verified relocation targets: Singleton<Log::Manager> (4/4, 59B) plus XG::Log::OutputString (213B), ClearBuffer (92B), and ClearAllBuffers (221B) (#1356). Recovered Logger layout (0x40 bytes: std::list<IAppender*> at +0x00, buffer ptr at +0x10 cleared by sub_1800d5580, Monitor at +0x18) and IAppender virtual slot [1] Output(Logger*, const char*). Remaining 6 Manager methods depend on #267, LTCG std::string out-of-line calls, and embedded +0x18 member."
+behavior = "Singleton registry of named XG::Log::Logger instances backed by std::map<std::string, Logger*> and guarded by XG::Monitor; OutputString formats with vsnprintf(1023), looks up or creates the named Logger, and dispatches to all registered IAppenders; ClearBuffer/ClearAllBuffers lock each Logger's Monitor and clear its buffer."
+elapsed_hours = 0.1
+iterations = 3
+deferred_reason = "Land 7/13 exact (+3 written exact functions, +526B in #1356). Remaining 6 Manager methods depend on #267, LTCG std::string out-of-line calls, and the embedded +0x18 dual-vtable Singleton member."
+discoveries = ["Claim #377 (0.04h, 1 iter) matched 4/10 functions (59/1482 bytes) with v140: Singleton<Log::Manager>::Instance, GetInstancePtr, ~Singleton, and Singleton.", "Claim #1356 (C-0083 part 2 #3, 0.1h, 3 compiles, 4/10 -> 7/13 exact, +3 written exact functions, +526 exact bytes): added and matched XG::Log::OutputString (0x1800d4250, 213B), ClearBuffer (0x1800d4330, 92B), and ClearAllBuffers (0x1800d4390, 221B) 100.00% exact. Recovered Logger 0x40B layout (m_appenders +0x00, m_buffer +0x10, m_monitor +0x18), IAppender::Output virtual slot [1], and implemented Manager::CreateLogger body (replacing the nullptr stub so /Ob2 no longer inlines/eliminates CreateLogger in OutputString). Declaring sub_1800d5580 as C++ (not extern C) reproduced the exact ScopedCsLock EH unwind frames."]
 
 [[unit]]
 module = "xgcore"
