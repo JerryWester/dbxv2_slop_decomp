@@ -69,12 +69,103 @@ void TextDrawCache::ResetBuffer() {
 }
 
 TextParam::TextParam()
-    : m_unknown08(nullptr), m_width10(1280.0f), m_height14(720.0f),
+    : m_unknown08(0.0f), m_unknown0c(0.0f), m_width10(1280.0f), m_height14(720.0f),
       m_unknown18(0.0f), m_unknown1c(1.0f), m_unknown20(1.0f),
       m_unknown24(1.0f), m_unknown28(1), m_unknown2c(0), m_unknown30(0),
-      m_color34(0u), m_unknown38(1), m_unknown3c(0), m_unknown40(0xff) {}
+      m_color34(0u), m_unknown38(1), m_unknown3c(0), m_changeMask40(0xff) {}
 
 TextParam::~TextParam() {}
+
+void TextParam::SetWord28(unsigned int value) {
+    if (m_unknown28 != value) {
+        m_changeMask40 |= 0x20;
+        m_unknown28 = value;
+    }
+}
+
+void TextParam::SetWord2c(unsigned int value) {
+    if (m_unknown2c != value) {
+        m_changeMask40 |= 0x20;
+        m_unknown2c = value;
+    }
+}
+
+void TextParam::SetWord38(unsigned int value) {
+    if (m_unknown38 != value) {
+        m_changeMask40 |= 0x40;
+        m_unknown38 = value;
+    }
+}
+
+void TextParam::SetPackedColor(unsigned int value) {
+    if (m_color34.value != value) {
+        m_changeMask40 |= 0x40;
+        m_color34.value = value;
+    }
+}
+
+void TextParam::SetWord30(unsigned int value) {
+    if (m_unknown30 != value) {
+        m_changeMask40 |= 0x40;
+        m_unknown30 = value;
+    }
+}
+
+void TextParam::SetHeight(float value) {
+    if (m_height14 != value) {
+        m_changeMask40 |= 0x2;
+        m_height14 = value;
+    }
+}
+
+void TextParam::SetWidth(float value) {
+    if (m_width10 != value) {
+        m_changeMask40 |= 0x2;
+        m_width10 = value;
+    }
+}
+
+void TextParam::SetFloat24(float value) {
+    if (m_unknown24 != value) {
+        m_changeMask40 |= 0x10;
+        m_unknown24 = value;
+    }
+}
+
+void TextParam::SetFloat08(float value) {
+    if (m_unknown08 != value) {
+        m_changeMask40 |= 0x1;
+        m_unknown08 = value;
+    }
+}
+
+void TextParam::SetFloat0c(float value) {
+    if (m_unknown0c != value) {
+        m_changeMask40 |= 0x1;
+        m_unknown0c = value;
+    }
+}
+
+void TextParam::SetFloat18(float value) {
+    if (m_unknown18 != value) {
+        m_changeMask40 |= 0x4;
+        m_unknown18 = value;
+    }
+}
+
+void TextParam::SetFloat1c(float value) {
+    if (m_unknown1c != value) {
+        m_changeMask40 |= 0x8;
+        m_unknown1c = value;
+    }
+}
+
+void TextParam::SetFloat20(float value) {
+    if (m_unknown20 != value) {
+        m_changeMask40 |= 0x8;
+        m_unknown20 = value;
+    }
+}
 
 TextDraw::~TextDraw() {
     ReleaseSlot();
@@ -124,7 +215,7 @@ void TextDraw::ReleaseSlot() {
         m_kind = 6;
     }
     m_slot = 0;
-    m_param.m_unknown40 = 0xff;
+    m_param.m_changeMask40 = 0xff;
 }
 
 float TextDraw::GetEntryFloat50() const {
@@ -141,6 +232,10 @@ float TextDraw::GetEntryFloat4c() const {
 
 unsigned int TextDraw::GetEntryWord74() const {
     return g_141582dc8->m_multi.m_params[m_kind][m_slot].m_unknown74;
+}
+
+int TextDraw::HasSlot() const {
+    return m_kind < 6;
 }
 
 int HasSharedTextDrawManager() {
@@ -199,6 +294,20 @@ void TextDrawMulti::Reset() {
     m_setHtmlText = 0;
     m_setVisibleIndex = 0;
     m_setFontType = 0;
+}
+
+TextDrawMulti::Entry* TextDrawMulti::GetEntry(unsigned int kind, unsigned int slot) {
+    // Initialize succeeded; the caller supplies kind < 6 and slot < m_count.
+    return &m_params[kind][slot];
+}
+
+void TextDrawMulti::CallMovieSlot32(unsigned int first, unsigned int second,
+                                    unsigned int third, unsigned int fourth) {
+    if (m_movie) {
+        m_monitor.Lock();
+        m_movie->interface->set_slot32(m_movie, first, second, third, fourth);
+        m_monitor.Unlock();
+    }
 }
 
 void TextDrawMulti::ClearEntries() {
@@ -336,6 +445,13 @@ void ReloadSharedTextDrawManager() {
         g_141582dc8 = nullptr;
     }
     g_141582dc8 = XG_NEW TextDrawManager;
+}
+
+void DestroySharedTextDrawResource() {
+    if (g_141582dc0) {
+        delete g_141582dc0;
+        g_141582dc0 = nullptr;
+    }
 }
 
 void DestroySharedTextDrawManager() {

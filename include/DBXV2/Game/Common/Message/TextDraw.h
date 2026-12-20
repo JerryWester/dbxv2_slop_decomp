@@ -16,6 +16,7 @@ public:
     float GetEntryFloat48() const;
     float GetEntryFloat4c() const;
     unsigned int GetEntryWord74() const;
+    int HasSlot() const;
 
 private:
     TextParam m_param;           // +0x08..+0x50

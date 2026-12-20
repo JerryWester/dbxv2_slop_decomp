@@ -13,7 +13,23 @@ public:
     TextParam();
     virtual ~TextParam();
 
-    void* m_unknown08;
+    void SetFloat08(float value);
+    void SetFloat0c(float value);
+    void SetWidth(float value);
+    void SetHeight(float value);
+    void SetFloat18(float value);
+    void SetFloat1c(float value);
+    void SetFloat20(float value);
+    void SetFloat24(float value);
+    void SetWord28(unsigned int value);
+    void SetWord2c(unsigned int value);
+    void SetWord30(unsigned int value);
+    void SetPackedColor(unsigned int value);
+    void SetWord38(unsigned int value);
+
+    // Independent floating-point setters identify this pair, not a pointer.
+    float m_unknown08;
+    float m_unknown0c;
     float m_width10;
     float m_height14;
     float m_unknown18;
@@ -26,11 +42,14 @@ public:
     Eva::EmColor32 m_color34;
     unsigned int m_unknown38;
     unsigned int m_unknown3c;
-    unsigned int m_unknown40;
+    // Inferred: 0xff marks all parameter groups changed.
+    unsigned int m_changeMask40;
     unsigned int m_unknown44;
 };
 
 static_assert(sizeof(TextParam) == 0x48, "TextDraw member +8 ends at +0x50");
+static_assert(offsetof(TextParam, m_unknown0c) == 0x0c, "second float setter");
 static_assert(offsetof(TextParam, m_color34) == 0x34, "packed value offset");
+static_assert(offsetof(TextParam, m_changeMask40) == 0x40, "setter change mask");
 
 }}}}  // namespace XG::Game::Common::Message

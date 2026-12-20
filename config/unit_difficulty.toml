@@ -5935,12 +5935,14 @@ discoveries = ["Claim #347 matched all 15/15 functions (2370/2370 bytes) of DBXV
 module = "DBXV2"
 name = "Game/Common/Message/TextDrawMulti"
 band = 3
-reason = "#1348/C441/C443: extend merged text TU with TextDraw handle release/lifetime and five entry/presence accessors.19/26 exact1496/4593B, adding5 exacts143B while all50 old source maps and14 old exacts remain identical. Manager slot-use bitmap layout supported by reviewed accesses; source remains a clean partial for release/inlining. Existing band3 ownership/containers retained."
+reason = "#1357/C446/C447/C453 stage1: parameter setters, slot/pool access, resource teardown and four-word movie forwarding in the merged text TU. 37/45 exact1933/5081B, adding18 exacts437B; all58 prior source maps and19 prior exacts preserved. Listed scope retains band3 ownership/containers; the separate active exploratory allocation scope is band4 for its1728B logical body."
 scope_reviewed = true
 layout_known = true
 scope_functions = [
     "0x1402ca2c0",
     "0x1402ca440",
+    "0x1402ca530",
+    "0x1402ca560",
     "0x1402ca5a0",
     "0x1402ca640",
     "0x1402ca690",
@@ -5955,24 +5957,41 @@ scope_functions = [
     "0x1402cb370",
     "0x1402cb4b0",
     "0x1402cb600",
+    "0x1402cb630",
     "0x1402cc1a0",
     "0x1402cc2a0",
     "0x1402cc2d0",
     "0x1402cc380",
     "0x1402cc3c0",
+    "0x1402cc3f0",
     "0x1402cc460",
     "0x1402cc470",
+    "0x1402cc630",
     "0x1402cc670",
     "0x1402cc730",
+    "0x1402cca10",
+    "0x1402cca20",
+    "0x1402cca30",
+    "0x1402cca40",
+    "0x1402cca50",
+    "0x1402cca60",
+    "0x1402cca70",
+    "0x1402cca80",
     "0x1402ccd60",
+    "0x1402ccda0",
+    "0x1402ccdb0",
+    "0x1402ccdc0",
+    "0x1402ccdd0",
+    "0x1402ccde0",
+    "0x1402ccdf0",
 ]
-scope_notes = "All26 listed normal roots4593B reviewed, including7 added TextDraw roots532B; inherited ClearEntries727B fragment chainscc747/cca01 remain covered. TextDraw no-base RTTI and own G81 prove vptr0/composed TextParam48 at8; kind50/slot54 extend required prefix to58, with final native allocation size unproven. Live initialized Manager and kind<6/slot<192 are native accessor/release preconditions, not added checks. Release uses Cache bitmap/count under Cache Monitor, resets selected Entry bookkeeping, reloads Manager, captures own selector/index before its Monitor and clears the matching6x6 word bit. Multi modeled prefix108, Manager bitmap110..1a0/Monitor1a0/controls1c8/1cc; no reviewed Multi method accesses the bitmap. This supports declaration ownership, not constructor proof. Entry float loads independently type4c/50 as float; private access declarations express the reviewed direct accesses, with original visibility unknown."
+scope_notes = "All45 listed normal roots5081B reviewed. New movie forwarder cca80 is135B across primary50B plus ccab2/ccaf1 fragments63B/22B, with all paths closed. TextParam independent float setters identify08/0c as floats; conditional stores mark groups in changeMask40. GetEntry requires Initialize success, kind<6 and slot<m_count; no extra checks were added. Borrowed movie slot32 has four unsigned32-bit arguments, offset100; provider/table contents and the original SDK declaration remain unreviewed. EngineLock destructor name at ca530 is an inferred/folded-alias assignment: the old source has exactly one normalized38B code/full-relocation match, the same GetInstance IAT140f5cc70 and fresh receiver vptr Unlock slotf0. This establishes behavior/identity evidence, not a unique original name. Existing layouts and previous scope evidence remain; wider lifecycle/allocation candidates stay under active claim #1357 outside this stage1 manifest."
 class_recovery = "partial"
-recovery_notes = "19/26 exact1496/4593B;5 new exact accessors143B, all14 previous exacts1353B and all50 previous source instruction/relocation maps preserved. Required TextDraw prefix58 and release logic are recovered with explicit live-handle preconditions, but its constructor/full native size/remaining API and original declarations remain unknown. Release336/308B and G370/81B remain partial: native32-bit bit-test/reset differs from source mask lowering; level2 inlines Release into G where native calls it. No unsupported noinline/flag change was made. Prior Multi/Entry/Initialize/Manager reload/ClearEntries differences remain. Manager bitmap shape/ownership is evidence from accesses; full class/native EH/runtime recovery remains partial."
-behavior = "Cache constructs/releases a sampler under the engine lock and owns a Monitor plus bitmap buffer; ResetBuffer clears seven scalar words before conditionally freeing/nulling the buffer. Multi allocates six arrays of composed98B entries, creates/refreshes its local movie and caches UI method handles, then releases those arrays/movie on reset. ClearEntries is gated by movie presence and resets the Cache buffer plus14 defaults per Entry, preserving7c, count, pointers, movie and handles. Shared Manager creation initializes192 Multi entries; reset clears its6x6 word slot-use bitmap and controls, resets entries/cache, restores scalar defaults1280/720,640/72,20/120 and creates a15-byte16-aligned Cache bitmap. Settings retain the unsigned maximum and replace the optional control only for nonzero input. TextDraw releases Cache/Entry bookkeeping when a movie is present, captures own kind/slot before the outer Monitor, clears its Manager slot-use bit, marks valid kinds6, clears slot and writes parameter40=ff; invalid kinds are retained. Accessors read selected Entry floats48/4c/50 and word74 without extra checks; presence returns32-bit0/1 for the shared Manager pointer."
-elapsed_hours = 0.4413
-iterations = 3
-deferred_reason = "19/26 exact1496/4593B. Release336/308 and G370/81 remain clean partials after supported arithmetic-width/read-order/int-return corrections; obtain evidence for the original bit-test abstraction and helper call boundary before another variant. Own cb300/caa40 allocation paths are unclaimed future leads, not read here. Existing Multi ctor378/371 and Manager reload532/525 sampler grouping, Entry ctor91/115, Initialize970/970 and ClearEntries727/727 differences remain unchanged. No equivalent mask/register/noinline grind or broad compiler-barrier claim. Native final TextDraw/Multi extent, original visibility and wider API remain partial."
+recovery_notes = "37/45 exact1933/5081B, including18 newly listed exacts437B. All58 prior source instruction/full-relocation maps and19 old exacts1496B are unchanged. Eight partial roots remain: previous seven plus ordinary TextDraw destructor352/51B, whose ReleaseSlot call is naturally inlined. TextDraw minimum prefix58, Multi108 and Manager1d0 remain modeled access-supported extents, not full native constructor/API recovery. Unknown parameter semantics, original visibility/ownership/exception contracts and wider methods remain partial. No original Iggy API or native EH recovery is asserted."
+behavior = "Cache constructs/releases a sampler under the engine lock and owns a Monitor plus bitmap buffer; ResetBuffer clears seven scalar words before conditionally freeing/nulling the buffer. Multi allocates six arrays of composed98B entries, creates/refreshes its local movie and caches UI method handles, then releases those arrays/movie on reset. ClearEntries is gated by movie presence and resets the Cache buffer plus14 defaults per Entry, preserving7c, count, pointers, movie and handles. Shared Manager creation initializes192 Multi entries; reset clears its6x6 word slot-use bitmap and controls, resets entries/cache, restores scalar defaults1280/720,640/72,20/120 and creates a15-byte16-aligned Cache bitmap. Settings retain the unsigned maximum and replace the optional control only for nonzero input. TextDraw releases Cache/Entry bookkeeping when a movie is present, captures own kind/slot before the outer Monitor, clears its Manager slot-use bit, marks valid kinds6, clears slot and writes parameter40=ff; invalid kinds are retained. Accessors read selected Entry floats48/4c/50 and word74 without extra checks; presence returns32-bit0/1 for the shared Manager pointer. Thirteen TextParam setters update five integer/packed-color and eight float fields only on change, OR-ing masks1/2/4/8/10/20/40. Two independent floats replace the former pointer guess at08. HasSlot returns32-bit0/1 for kind<6; GetEntry selects an initialized98B entry. Resource teardown virtually deletes and nulls the registered resource. Movie slot32 forwards four32-bit words only when movie exists, under its Monitor; engine-lock cleanup is identified by code/import/Unlock-slot evidence."
+elapsed_hours = 1.2226
+iterations = 1
+deferred_reason = "Stage1 is a verified partial landing under still-active #1357, not a release. Continue the reviewed cc4d0 six-array invalidation, finish cebe0, then lifecycle/allocation; movie-dependent cb690 logical1728B comes last after typed-call review. Ordinary TextDraw destructor352/51 and G370/81 inline ReleaseSlot; Release336/308 still differs in bit-reset lowering. Previous Multi ctor378/371, Entry ctor91/115, Initialize970/970, Manager reload532/525 and ClearEntries727/727 differences remain unchanged. No noinline barrier, artificial register/exception constraint, global flag change or repeated equivalent syntax variants."
 discoveries = [
     "Multi history: #1327 initial TextDraw handle G/helper was released after proving the actual Multi owner. Its manager-derived write remains unread beyond134/308B; not a contribution to this TU.",
     "Multi history: Own inlined base-vptr store initially suggested TextDrawCache; the closed ctor later installs the Multi vptr, avoiding a false new cache constructor claim. Missing-map entry constructor closes at115B before next mapped head, then own RTTI identifies TextParam.",
@@ -6044,6 +6063,11 @@ discoveries = [
     "#1348 source attempt1:18/26 exact1483/4593B;4 new accessor leaves130B, all50 prior source maps/14 old exacts unchanged. Release328/308B and G357/81B partial; bool presence12/13B. The emitted diff exposed kind/slot loads after Monitor.Lock where native captures them before; source corrected before landing.",
     "#1348 source attempt2 retained: normalized32-bit int presence becomes exact13B; capture own kind/slot before outer lock and use32-bit promoted cache byte before narrowing its write, consistent with native operations.19/26 exact1496/4593B,5 new exacts143B; all50 prior source maps identical. Release336/308B and G370/81B retain different mask lowering/automatic inlining. No unsupported noinline, flags, artificial registers, intrinsic replacement or further equivalent variants.",
     "#1348/C443/C445: slot-use bitmap6 kinds x6 unsigned32 words (192 bits/kind) atManager110..1a0 replaces opaque90B model; credits unknown reservations grow tof0B at1a68. All known accesses use Manager, none reviewed through Multi, so ownership is supported evidence rather than constructor proof. C445 source-only follow-up leads are same-toolchain render_pass SamplerManager/PortraitManager and GE/Resource.h. Sampler changes excluded from this claim.",
+    "Historical #1348 calibration preserved: elapsed_hours0.4413, iterations3, seven compiler commands. Earlier discoveries and linked claim cover that landing. New top-level measurements cover #1357 stage1 only, claim creation to 2026-12-20T11:56:17.488360+00:00; wall time includes scope triage, coordinator/verification waits and is not active labor or cumulative history.",
+    "Stage1 #1357: one natural source variant/compile-compare round, 121 compiler commands including affected-header rebuilds. Thirteen setters, HasSlot, GetEntry, shared-resource teardown and logical135B movie forwarding are exact. Existing EngineLock38B support emission is uniquely matched by normalized code/full relocation, GetInstance import140f5cc70 and fresh receiver Unlock slotf0; original name may be a folded alias. Ordinary TextDraw destructor is additionally listed but remains352/51B, with no artificial call barrier.",
+    "Stage1 #1357 float08/0c and mask40 corrections preserve all58 old source instruction/relocation maps exactly. Packed color setter takes a primitive32-bit word; EmColor32 has a nontrivial copy constructor and its foreign declaration was not changed. Fixed borrowed movie slot32 is offset100 with four32-bit words; no provider body/table read or wider SDK signature is claimed.",
+    "Stage1 #1357 full NJ and119 tooling tests pass; global8436->8454 exact functions, +18/437B, zero prior exact losses. All718 other source units/41510 instruction/full-relocation maps are identical. All121 compiler-dependency affected objects have prior EH records preserved; own records108->116, other120 code/EH maps unchanged. This checks generated metadata preservation, not native EH semantics.",
+    "Stage1 #1357 relocation review:37 matched roots,53 named references verified and8 unresolved own-vtable aliases manually resolved,61/61 physical targets identical. Existing source vtable slots and weak deleting fallbacks are unchanged. No native runtime/game/GPU/movie/exception harness is claimed. Progress and offline ranking are regenerated before push; all analysis remains ignored under build/.",
 ]
 blockers = [
     "#1348/C445: remaining sampler-default construction difference needs comparison with exact same-toolchain SamplerManager/PortraitManager source and GE/Resource.h descriptor contract in a later claim.",
