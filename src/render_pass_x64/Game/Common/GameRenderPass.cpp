@@ -11,6 +11,7 @@
 #include "Game/Common/MatrixUtil.h"
 #include "Game/Common/Scene.h"
 #include "Game/Common/System/RenderSettings.h"
+#include "RenderPass/OrthoMatrix.h"
 #include "XG/Heap.h"
 #include "XG/SingletonObj.h"
 
@@ -397,20 +398,6 @@ DynamicResolutionMgr& GameRenderPass::GetDynamicResolutionManager() { return m_d
 
 MainFrameCapture& GameRenderPass::GetMainFrameCapture() { return m_main_frame_capture; }
 
-// An orthographic projection, built like XMMatrixOrthographicOffCenterLH.
-static inline void orthoOffCenter(Eva::EmMatrix& m, float left, float right, float bottom, float top, float near_z,
-                                  float far_z) {
-    float rw = 1.0f / (right - left);
-    float rh = 1.0f / (top - bottom);
-    float range = 1.0f / (far_z - near_z);
-    m.m[0][0] = rw + rw;
-    m.m[1][1] = rh + rh;
-    m.m[2][2] = range;
-    m.m[3][0] = -(left + right) * rw;
-    m.m[3][1] = -(top + bottom) * rh;
-    m.m[3][2] = -range * near_z;
-}
-
 void GameRenderPass::DrawRectangleScreenViewPos(EmDrawContext* context, float unk0, float unk1, float width,
                                                 float height, float x, float y) {
     struct Vertex {
@@ -464,11 +451,7 @@ void GameRenderPass::DrawRectangleScreenViewPos(EmDrawContext* context, float un
     }
 
     Eva::EmMatrix m;
-    m.Row(0) = Eva::EmMathConst::mIdentity.Row(0);
-    m.Row(1) = Eva::EmMathConst::mIdentity.Row(1);
-    m.Row(2) = Eva::EmMathConst::mIdentity.Row(2);
-    m.Row(3) = Eva::EmMathConst::mIdentity.Row(3);
-    orthoOffCenter(m, 0.0f, width, height, 0.0f, 0.0f, 1.0f);
+    RenderPass::SetOrthoOffCenterLH(m, 0.0f, width, height, 0.0f, 0.0f, 1.0f);
     _MM_TRANSPOSE4_PS(m.r[0], m.r[1], m.r[2], m.r[3]);
     device->SetVertexShaderConstantF(0, &m.m[0][0], 4);
     device->DrawPrimitiveDirect((Eva::EmPrimitiveType)5, 2, vertices, sizeof(Vertex));
