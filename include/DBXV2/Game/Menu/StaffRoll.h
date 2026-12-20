@@ -62,7 +62,7 @@ private:
     float m_unk1958;                               // +0x1958
     Common::Message::TextDrawMulti m_sub1960;      // +0x1960
     // Unknown storage up to the next member; native ownership is unproven.
-    unsigned char m_opaque1af8[0x60];             // +0x1af8..+0x1b58
+    unsigned char m_opaque1a68[0xf0];             // +0x1a68..+0x1b58
     RoomPoly* m_obj1b58;                           // +0x1b58
     MenuRefObj* m_ref1b60;                         // +0x1b60
     MenuRefObj* m_ref1b68;                         // +0x1b68
