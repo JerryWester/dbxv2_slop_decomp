@@ -935,7 +935,7 @@ layout_known = true
 scope_functions = ["0x140130190", "0x1401301e0", "0x140130270"]
 scope_notes = "Vtable slots from RTTI, constructor from the state factory 0x140118f20."
 class_recovery = "partial"
-recovery_notes = ""
+recovery_notes = "All listed functions match exactly; the state has no fields beyond the base and no other members."
 behavior = "Plays action 0x126 (breaking the guard gauge first if stamina is empty), returns to idle if another action replaced it and goes to FloatDown (0x1f) when it ends; OnExit stops the mob's vfx with mask 1."
 
 [[unit]]
@@ -961,7 +961,7 @@ layout_known = true
 scope_functions = ["0x1401334d0", "0x140133530", "0x140133600"]
 scope_notes = "Vtable slots from RTTI, constructor from the state factory 0x140118f20."
 class_recovery = "partial"
-recovery_notes = ""
+recovery_notes = "All listed functions match exactly; the state has no fields beyond the base and no other members."
 behavior = "Sets bad status 0xe and the shock aura, plays action 0xb3 for the time at Mob+0x1df0, can be cancelled, and clears the status and aura on exit."
 
 [[unit]]
