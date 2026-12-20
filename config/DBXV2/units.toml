@@ -1342,18 +1342,6 @@ complete = true
 functions = ["0x1402ca5a0", "0x1402ca880"]
 
 [[unit]]
-name = "Game/Common/Message/TextDrawManager"
-complete = false
-functions = [
-    "0x1402ca8c0",
-    "0x1402cb030",
-    "0x1402cb600",
-    "0x1402cc1a0",
-    "0x1402cc2d0",
-    "0x1402cc670",
-]
-
-[[unit]]
 name = "Game/Common/Message/TextDrawMulti"
 complete = false
 functions = [
@@ -1361,11 +1349,17 @@ functions = [
     "0x1402ca440",
     "0x1402ca640",
     "0x1402ca690",
+    "0x1402ca8c0",
     "0x1402ca960",
     "0x1402caa00",
     "0x1402cac60",
+    "0x1402cb030",
     "0x1402cb240",
     "0x1402cb4b0",
+    "0x1402cb600",
+    "0x1402cc1a0",
+    "0x1402cc2d0",
+    "0x1402cc670",
 ]
 
 [[unit]]

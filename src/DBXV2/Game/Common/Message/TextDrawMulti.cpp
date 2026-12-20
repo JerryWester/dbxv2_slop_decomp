@@ -1,41 +1,21 @@
+// Combined Message compilation group inferred from symbol ordering and
+// lifetime inlining. This filename is provisional; Cache/CTextDrawResource
+// remain separate owning units until a later scope review.
 #include "Game/Common/Message/TextDrawMulti.h"
+#include "Game/Common/Message/TextDrawManager.h"
 #include "Game/Common/Message/CTextDrawResource.h"
 #include "XG/OggyManager.h"
 #include "XG/Heap.h"
 #include <cstddef>
+#include <cstring>
 #ifdef interface
 #undef interface
 #endif
 
+// Call-site ABI view only; the full Multi method remains unreviewed.
+extern "C" void sub_1402cc730(XG::Game::Common::Message::TextDrawMulti* receiver);
+
 namespace XG { namespace Game { namespace Common { namespace Message {
-
-TextDrawMulti::TextDrawMulti() : m_monitor(0) {
-    static_assert(offsetof(TextDrawMulti, m_count) == 0x60, "cache prefix");
-    static_assert(offsetof(TextDrawMulti, m_params) == 0x68, "six array slots");
-    static_assert(offsetof(TextDrawMulti, m_movie) == 0x98, "movie offset");
-    static_assert(offsetof(TextDrawMulti, m_monitor) == 0xa0, "monitor offset");
-    static_assert(offsetof(TextDrawMulti, m_setFontType) == 0x100, "last handle");
-    static_assert(offsetof(TextDrawMulti, m_opaque108) == 0x108, "reviewed prefix end");
-    static_assert(sizeof(TextDrawMulti) <= 0x198, "Manager member upper bound");
-    m_count = 0;
-    m_params[0] = nullptr;
-    m_params[1] = nullptr;
-    m_params[2] = nullptr;
-    m_params[3] = nullptr;
-    m_params[4] = nullptr;
-    m_params[5] = nullptr;
-    m_movie = nullptr;
-    m_createTextArray = 0;
-    m_setupTextL = 0;
-    m_setupTextL2 = 0;
-    m_getTextWidth = 0;
-    m_getTextHeight = 0;
-    m_setHtmlText = 0;
-    m_setVisibleIndex = 0;
-    m_setFontType = 0;
-}
-
-inline TextDrawMulti::~TextDrawMulti() { Reset(); }
 
 void TextDrawMulti::Reset() {
     if (m_movie) {
@@ -120,6 +100,69 @@ void ReloadSharedTextDrawResource() {
         g_141582dc0 = nullptr;
     }
     g_141582dc0 = XG_NEW CTextDrawResource("data/system/iggy/systext.iggy");
+}
+
+// Shared manager implementation; the original source filename is provisional.
+inline TextDrawManager::TextDrawManager() : m_monitor(0) {
+    static_assert(offsetof(TextDrawManager, m_multi) == 8, "embedded Multi");
+    static_assert(offsetof(TextDrawManager, m_monitor) == 0x1a0, "outer Monitor");
+    static_assert(offsetof(TextDrawManager, m_maximum) == 0x1c8, "first control");
+    static_assert(offsetof(TextDrawManager, m_optional) == 0x1cc, "second control");
+    // Shared inline construction is visible in this combined implementation.
+    // Standalone Multi constructor emission remains pending in other callers.
+    m_multi.Initialize(192);
+    Reset();
+}
+
+inline TextDrawManager::~TextDrawManager() {
+    Reset();
+    m_multi.Reset();
+    // Automatic Monitor and shared inline Multi destruction follows.
+}
+
+void TextDrawManager::UpdateSettings(unsigned int maximum, unsigned int optional) {
+    if (maximum > m_maximum)
+        m_maximum = maximum;
+    if (optional)
+        m_optional = optional;
+}
+
+void TextDrawManager::Reset() {
+    // GUESS: the block is represented in Multi, but the native call uses
+    // Manager+0x110, so it may actually belong to Manager.
+    std::memset(m_multi.m_opaque108, 0, sizeof(m_multi.m_opaque108));
+    m_maximum = 0;
+    m_optional = 0;
+    sub_1402cc730(&m_multi);
+    m_multi.ResetBuffer();
+    m_multi.m_unknown08 = 1280;
+    m_multi.m_unknown0c = 720;
+    m_multi.m_unknown10 = 640;
+    m_multi.m_unknown14 = 72;
+    m_multi.m_unknown18 = 20;
+    m_multi.m_unknown1c = 120;
+    m_multi.m_buffer = HeapAlloc(nullptr, -1, nullptr, 15, 16);
+    // Native dereferences this result without a null check: allocation succeeds.
+    std::memset(m_multi.m_buffer, 0, 15);
+}
+
+void ReloadSharedTextDrawManager() {
+    if (g_141582dc8) {
+        delete g_141582dc8;
+        g_141582dc8 = nullptr;
+    }
+    g_141582dc8 = XG_NEW TextDrawManager;
+}
+
+void DestroySharedTextDrawManager() {
+    if (g_141582dc8) {
+        delete g_141582dc8;
+        g_141582dc8 = nullptr;
+    }
+}
+
+TextDrawManager* GetSharedTextDrawManager() {
+    return g_141582dc8;
 }
 
 }}}}  // namespace XG::Game::Common::Message
