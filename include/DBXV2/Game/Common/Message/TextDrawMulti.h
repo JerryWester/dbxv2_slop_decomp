@@ -41,6 +41,8 @@ public:
     void RefreshEntry(unsigned int kind, unsigned int slot);
     // Nonzero after submitting parameters and measuring; cache-only work returns zero.
     int ApplyEntryParameters(unsigned int kind, unsigned int slot);
+    // Rotated measured text bounds, expanded four pixels and clamped to the canvas.
+    void UpdateEntryBounds(unsigned int kind, unsigned int slot);
     void GetViewportRect(unsigned int kind, unsigned int slot, TextRect& output);
     void GetCachePosition(unsigned int kind, unsigned int slot, float& x, float& y);
     // Behavior-derived name; draws one initialized entry through its existing movie.

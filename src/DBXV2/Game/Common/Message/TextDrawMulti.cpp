@@ -51,8 +51,6 @@ __declspec(dllimport) void IggyPlayerDrawTilesEnd(void* player);
 
 // Address-only fallback pointer; its contents and original name are unreviewed.
 extern const wchar_t* g_14148e458;
-// Opaque cache helper; only the observed caller contract is established.
-void sub_1402ce680(TextDrawMulti* self, unsigned int kind, unsigned int slot);
 // Current text language, per existing CFontManager/LawDialog callers.
 int sub_1402b9920();
 // Shared wide-to-narrow helper, identified by its import references and callers.
@@ -965,7 +963,7 @@ int TextDrawMulti::ApplyEntryParameters(unsigned int kind, unsigned int slot) {
 
     if (!(param.m_changeMask40 & mask)) {
         if (entry->m_unknown6c && (param.m_changeMask40 & 1)) {
-            sub_1402ce680(this, kind, slot);
+            UpdateEntryBounds(kind, slot);
         }
         return 0;
     }
@@ -1044,7 +1042,7 @@ int TextDrawMulti::ApplyEntryParameters(unsigned int kind, unsigned int slot) {
     }
 
     if (m_movie && m_params[kind][slot].m_index64 >= 0) {
-        sub_1402ce680(this, kind, slot);
+        UpdateEntryBounds(kind, slot);
         param.CopyChangedFrom(saved);
         int left = 0, top = 0;
         unsigned int width = 32, height = 32;
@@ -1065,11 +1063,55 @@ int TextDrawMulti::ApplyEntryParameters(unsigned int kind, unsigned int slot) {
         if (entry->m_rect54.valuec > bottom) entry->m_rect54.valuec = bottom;
     } else {
         param.CopyChangedFrom(saved);
-        sub_1402ce680(this, kind, slot);
+        UpdateEntryBounds(kind, slot);
     }
     entry->m_unknown70 = 0;
     param.m_changeMask40 = 0;
     return 1;
+}
+
+void TextDrawMulti::UpdateEntryBounds(unsigned int kind, unsigned int slot) {
+    // Initialize succeeded; kind < 6 and slot < m_count.
+    Entry* entry = &m_params[kind][slot];
+    const TextParam& param = entry->param;
+    const float width = entry->m_unknown4c * param.m_unknown1c;
+    const float height = entry->m_unknown50 * param.m_unknown20;
+    const float origin_x = param.m_unknown08;
+    const float origin_y = param.m_unknown0c;
+    float left = origin_x;
+    float top = origin_y;
+    if (param.m_unknown28 == 1) left += (param.m_width10 - width) * 0.5f;
+    else if (param.m_unknown28 == 2) left += param.m_width10 - width;
+    if (param.m_unknown2c == 1) top += (param.m_height14 - height) * 0.5f;
+    else if (param.m_unknown2c == 2) top += param.m_height14 - height;
+    const float right = left + width;
+    const float bottom = top + height;
+    const float angle = param.m_unknown18 * 0.01745329238474369f;
+    const float sine = std::sin(angle);
+    const float cosine = std::cos(angle);
+    const float corners[4][2] = {
+        {left, top}, {left, bottom}, {right, top}, {right, bottom}
+    };
+    float min_x = 0.0f, max_x = 0.0f, min_y = 0.0f, max_y = 0.0f;
+    for (unsigned int i = 0; i < 4; ++i) {
+        const float x = corners[i][0] - origin_x;
+        const float y = corners[i][1] - origin_y;
+        const float rotated_x = x * cosine - y * sine + origin_x;
+        const float rotated_y = x * sine + y * cosine + origin_y;
+        if (!i) {
+            min_x = max_x = rotated_x;
+            min_y = max_y = rotated_y;
+        } else {
+            if (rotated_x < min_x) min_x = rotated_x;
+            else if (rotated_x > max_x) max_x = rotated_x;
+            if (rotated_y < min_y) min_y = rotated_y;
+            else if (rotated_y > max_y) max_y = rotated_y;
+        }
+    }
+    entry->m_rect54.value0 = (std::min)((std::max)(static_cast<int>(min_x - 4.0f), 0), 1280);
+    entry->m_rect54.value4 = (std::min)((std::max)(static_cast<int>(min_y - 4.0f), 0), 720);
+    entry->m_rect54.value8 = (std::min)((std::max)(static_cast<int>(max_x + 4.0f), 0), 1280);
+    entry->m_rect54.valuec = (std::min)((std::max)(static_cast<int>(max_y + 4.0f), 0), 720);
 }
 
 void TextDrawMulti::SetHtmlText(unsigned int kind, unsigned int slot,

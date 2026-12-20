@@ -14330,7 +14330,7 @@
 0x1402ce600 0x28 ?RefreshEntry@TextDrawMulti@Message@Common@Game@XG@@QEAAXII@Z kind=func  # behavior-derived; claim #1357
 0x1402ce628 0x3b frag_1402ce628 kind=frag
 0x1402ce663 0x10 frag_1402ce663 kind=frag
-0x1402ce680 0x406 sub_1402ce680 kind=func
+0x1402ce680 0x406 ?UpdateEntryBounds@TextDrawMulti@Message@Common@Game@XG@@QEAAXII@Z kind=func  # behavior-derived; #1392/C523-C525 full1030B reviewed
 0x1402cea90 0x47 ?GetCachePosition@TextDrawMulti@Message@Common@Game@XG@@QEAAXIIAEAM0@Z kind=func  # #1357 behavior-derived contract; original owner/name unexported
 0x1402cead7 0x5f frag_1402cead7 kind=frag
 0x1402ceb36 0xa8 frag_1402ceb36 kind=frag
@@ -51376,7 +51376,7 @@
 0x140ab60f4 0x70 sub_140ab60f4 kind=func
 0x140ab6164 0x6b ??_M@YAXPEAX_K1P6AX0@Z@Z kind=func
 0x140ab61d0 0x61 sub_140ab61d0 kind=func
-0x140ab6250 0x56 sub_140ab6250 kind=leaf
+0x140ab6250 0x56 __libm_sse2_sincosf_ kind=leaf  # CRT helper identified by matched callers, #1392/C525; body unread
 0x140ab62a8 0x15d sub_140ab62a8 kind=func
 0x140ab6408 0x28 sub_140ab6408 kind=func
 0x140ab6430 0x30 sub_140ab6430 kind=func
