@@ -1640,6 +1640,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/MobShareStateKuzureDown"
+source = "src/DBXV2/Game/Battle/MobShareStateKuzureDown.cpp"
+complete = true
+functions = [
+  "0x140130100",
+  "0x140130110",
+]
+
+[[unit]]
 name = "Game/Battle/MobShareStateLargeShotDamage"
 source = "src/DBXV2/Game/Battle/MobShareStateLargeShotDamage.cpp"
 complete = true

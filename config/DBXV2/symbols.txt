@@ -5481,7 +5481,8 @@
 0x14012ffb0 0x33 ?OnEnter@MobShareStateJustGuardDamage@Battle@Game@XG@@UEAAXXZ kind=func  # high
 0x14012fff0 0x7d ?OnUpdate@MobShareStateJustGuard@Battle@Game@XG@@UEAAHM@Z kind=func  # high
 0x140130070 0x8c ?OnUpdate@MobShareStateJustGuardDamage@Battle@Game@XG@@UEAAHM@Z kind=func  # high
-0x140130110 0x71 XG::Game::Battle::MobShareStateKuzureDown::vf03 kind=func  # guess
+0x140130100 0x5 ?OnEnter@MobShareStateKuzureDown@Battle@Game@XG@@UEAAXXZ kind=func
+0x140130110 0x71 ?OnUpdate@MobShareStateKuzureDown@Battle@Game@XG@@UEAAHM@Z kind=func
 0x140130190 0x46 ?OnExit@MobShareStateLargeShotDamage@Battle@Game@XG@@UEAAXXZ kind=func
 0x1401301e0 0x87 ?OnEnter@MobShareStateLargeShotDamage@Battle@Game@XG@@UEAAXXZ kind=func
 0x140130270 0x54 ?OnUpdate@MobShareStateLargeShotDamage@Battle@Game@XG@@UEAAHM@Z kind=func

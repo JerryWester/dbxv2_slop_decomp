@@ -927,6 +927,19 @@ behavior = "Guard movement: plays the guard move start, loop and end actions (0x
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/MobShareStateKuzureDown"
+band = 1
+reason = "#1404: crumpling knockdown. 2/2 exact."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x140130100", "0x140130110"]
+scope_notes = "Vtable slots from RTTI, constructor from the state factory 0x140118f20."
+class_recovery = "partial"
+recovery_notes = "All listed functions match exactly; no fields or members beyond those listed."
+behavior = "Plays out the crumple animation (set by the hit), can be cancelled, then sets Mob+0x8c to 2 and goes to Down (0x0f)."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/MobShareStateLargeShotDamage"
 band = 1
 reason = "#1401: large shot knockback. 3/3 exact."
