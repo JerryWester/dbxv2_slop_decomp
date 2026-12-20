@@ -1643,7 +1643,6 @@ functions = [
 name = "Game/Battle/MobShareStateLargeShotDamage"
 source = "src/DBXV2/Game/Battle/MobShareStateLargeShotDamage.cpp"
 complete = true
-complete = false
 functions = [
   "0x140130190",
   "0x1401301e0",
@@ -1688,6 +1687,16 @@ functions = [
   "0x140133070",
   "0x140133230",
   "0x1401332e0",
+]
+
+[[unit]]
+name = "Game/Battle/MobShareStateShockDamage"
+source = "src/DBXV2/Game/Battle/MobShareStateShockDamage.cpp"
+complete = false
+functions = [
+  "0x1401334d0",
+  "0x140133530",
+  "0x140133600",
 ]
 
 [[unit]]

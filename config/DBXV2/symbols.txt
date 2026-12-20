@@ -5557,9 +5557,9 @@
 0x1401332e0 0x19 ?UpdateStrafeSound@MobShareStateRun@Battle@Game@XG@@AEAAXXZ kind=func
 0x1401332f9 0xfd frag_1401332f9 kind=frag
 0x1401333f6 0xd0 frag_1401333f6 kind=frag
-0x1401334d0 0x5d XG::Game::Battle::MobShareStateShockDamage::vf02 kind=func  # guess
-0x140133530 0xc9 XG::Game::Battle::MobShareStateShockDamage::vf01 kind=func  # guess
-0x140133600 0xb6 XG::Game::Battle::MobShareStateShockDamage::vf03 kind=func  # guess
+0x1401334d0 0x5d ?OnExit@MobShareStateShockDamage@Battle@Game@XG@@UEAAXXZ kind=func
+0x140133530 0xc9 ?OnEnter@MobShareStateShockDamage@Battle@Game@XG@@UEAAXXZ kind=func
+0x140133600 0xb6 ?OnUpdate@MobShareStateShockDamage@Battle@Game@XG@@UEAAHM@Z kind=func
 0x1401336c0 0x9b XG::Game::Battle::MobShareStateShootingFw::vf01 kind=func  # guess
 0x14013375b 0x151 frag_14013375b kind=frag
 0x1401338ac 0x55 frag_1401338ac kind=frag

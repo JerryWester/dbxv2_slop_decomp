@@ -32,6 +32,7 @@
 #include "Game/Battle/MobShareStateGuardRun.h"
 #include "Game/Battle/MobShareStateGuardDash.h"
 #include "Game/Battle/MobShareStateLargeShotDamage.h"
+#include "Game/Battle/MobShareStateShockDamage.h"
 #include "Game/Battle/MobShareStates.h"
 
 namespace XG {
