@@ -141,7 +141,7 @@ public:
     virtual void Initialize();
 
 private:
-    float m_angle;               // 0xd0
+    float m_timer;               // 0xd0
     unsigned __int64 m_emitter;  // 0xd8
 };
 
@@ -205,7 +205,7 @@ public:
     virtual void Initialize();
 
 private:
-    float m_angle;               // 0xd0
+    float m_timer;               // 0xd0
     unsigned __int64 m_emitter;  // 0xd8
 };
 
