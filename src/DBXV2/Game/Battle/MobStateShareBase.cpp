@@ -30,6 +30,7 @@
 #include "Game/Battle/MobShareStateFloatDown.h"
 #include "Game/Battle/MobShareStateRecovery.h"
 #include "Game/Battle/MobShareStateGuardRun.h"
+#include "Game/Battle/MobShareStateGuardDash.h"
 #include "Game/Battle/MobShareStates.h"
 
 namespace XG {

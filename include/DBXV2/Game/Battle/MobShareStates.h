@@ -551,24 +551,6 @@ public:
 };
 static_assert(sizeof(MobShareStateUseItemZenoh) == 0x28, "MobShareStateUseItemZenoh size");
 
-class MobShareStateGuardDash : public MobStateShareBase {
-public:
-    explicit MobShareStateGuardDash(Mob* mob);  // 0x14012cd70
-    ~MobShareStateGuardDash() override;
-    void OnEnter() override;                  // [1] 0x14012cf40
-    void OnExit() override;                   // [2] 0x14012ceb0
-    int OnUpdate(float dt) override;          // [3] 0x14012d210
-    float GetElapsedTime() override;          // [5] 0x14011b7e0
-    float vf06() override;                    // [6] 0x14012cf30
-
-private:
-    int m_value28;
-    int m_value2c;
-    float m_dir30[4];
-    unsigned char m_data40[0x1f0];
-};
-static_assert(sizeof(MobShareStateGuardDash) == 0x230, "MobShareStateGuardDash size");
-
 // Shared base of the two time stop states (0x140f720b0).
 class MobShareStateTimeStopDamageBase : public MobStateShareBase {
 public:
