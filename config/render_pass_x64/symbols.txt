@@ -1316,7 +1316,7 @@
 0x1800462b0 0x1a8 ??1CommonSceneShadow@Common@Game@XG@@QEAA@XZ kind=func  # exact
 0x180046460 0x11f ?mulMatrix@Common@Game@XG@@YAAEAUEmMatrix@Eva@3@AEAU453@AEBU453@@Z kind=func  # inferred
 0x180046580 0xfe ?mulVectorMatrix@Common@Game@XG@@YAAEAUEmVector@Eva@3@AEAU453@AEBUEmMatrix@53@@Z kind=func  # inferred
-0x180046680 0x7a sub_180046680 kind=func
+0x180046680 0x7a ?calcAABB@Common@Game@XG@@YAXAEBV?$vector@UEmVector@Eva@XG@@V?$allocator@UEmVector@Eva@XG@@@std@@@std@@AEAUEmVector@Eva@3@1PEBUEmMatrix@73@PEAV45@@Z kind=func  # inferred
 0x1800466fa 0x116 frag_1800466fa kind=frag
 0x180046810 0x1a frag_180046810 kind=frag
 0x180046830 0x4f6 sub_180046830 kind=func
@@ -1343,7 +1343,7 @@
 0x18004a7a7 0x2dd frag_18004a7a7 kind=frag
 0x18004aa84 0x19 frag_18004aa84 kind=frag
 0x18004aa9d 0x1d frag_18004aa9d kind=frag
-0x18004aac0 0x3cd sub_18004aac0 kind=func
+0x18004aac0 0x3cd ?clipRayAABB@Common@Game@XG@@YAHAEAUEmVector@Eva@3@AEBU453@111@Z kind=func  # inferred
 0x18004ae90 0x18 ?isAvailable@CommonSceneShadow@Common@Game@XG@@QEBAHXZ kind=leaf  # exact
 0x18004aeb0 0x75 ?isCullingShadow@CommonSceneShadow@Common@Game@XG@@QEBAHAEBUEmVector@Eva@4@AEBM@Z kind=func  # exact
 0x18004af25 0x54 frag_18004af25 kind=frag

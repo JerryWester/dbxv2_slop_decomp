@@ -152,6 +152,130 @@ void matrixOrthoOffCenterLH(Eva::EmMatrix& out, float l, float r, float b, float
     out.m[3][2] = -zn / (zf - zn);
 }
 
+void calcAABB(const std::vector<Eva::EmVector>& points, Eva::EmVector& out_min, Eva::EmVector& out_max,
+              const Eva::EmMatrix* transform, std::vector<Eva::EmVector>* out_transformed) {
+    if (out_transformed) {
+        out_transformed->clear();
+        out_transformed->resize(points.size());
+    }
+    out_min.Set(100000.0f, 100000.0f, 100000.0f, 1.0f);
+    out_max.Set(-100000.0f, -100000.0f, -100000.0f, 1.0f);
+    for (unsigned int i = 0; i < points.size(); ++i) {
+        Eva::EmVector p;
+        p.Set(points[i].x, points[i].y, points[i].z, points[i].w);
+        if (transform) {
+            mulVectorMatrix(p, *transform);
+            p.v = _mm_div_ps(p.v, _mm_set1_ps(p.w));
+        }
+        if (p.x < out_min.x) out_min.x = p.x;
+        if (p.y < out_min.y) out_min.y = p.y;
+        if (p.z < out_min.z) out_min.z = p.z;
+        if (out_max.x < p.x) out_max.x = p.x;
+        if (out_max.y < p.y) out_max.y = p.y;
+        if (out_max.z < p.z) out_max.z = p.z;
+        if (out_transformed) {
+            (*out_transformed)[i].x = p.x;
+            (*out_transformed)[i].y = p.y;
+            (*out_transformed)[i].z = p.z;
+            (*out_transformed)[i].w = p.w;
+        }
+    }
+}
+
+static inline int clipRayAxis(float denom, float numer, float& t0, float& t1) {
+    if (denom > 0.0f) {
+        float t = numer / denom;
+        if (t > t1 + 0.002f) return 0;
+        if (t > t0 + 0.002f) t0 = t;
+        return 1;
+    } else if (denom < 0.0f) {
+        float t = numer / denom;
+        if (t < t0 - 0.002f) return 0;
+        if (t < t1 - 0.002f) t1 = t;
+        return 1;
+    }
+    return numer >= 0.0f ? 1 : 0;
+}
+
+int clipRayAABB(Eva::EmVector& out_hit, const Eva::EmVector& origin, const Eva::EmVector& dir,
+                const Eva::EmVector& box_min, const Eva::EmVector& box_max) {
+    float t0 = 0.0f;
+    float t1 = 3.402823466e+38f;
+    int b0 = clipRayAxis(-dir.z, origin.z - box_min.z, t0, t1);
+    int b1 = clipRayAxis(dir.z, box_max.z - origin.z, t0, t1);
+    int b2 = clipRayAxis(-dir.y, origin.y - box_min.y, t0, t1);
+    int b3 = clipRayAxis(dir.y, box_max.y - origin.y, t0, t1);
+    int b4 = clipRayAxis(-dir.x, origin.x - box_min.x, t0, t1);
+    int b5 = clipRayAxis(dir.x, box_max.x - origin.x, t0, t1);
+    int hit = 0;
+    if (b0 && b1 && b2 && b3 && b4 && b5) {
+        if (t0 >= 0.0f) {
+            out_hit.v = _mm_add_ps(origin.v, _mm_mul_ps(_mm_set1_ps(t0), dir.v));
+            hit = 1;
+        }
+        if (t1 >= 0.0f) {
+            out_hit.v = _mm_add_ps(origin.v, _mm_mul_ps(_mm_set1_ps(t1), dir.v));
+            hit = 1;
+        }
+    }
+    return hit;
+}
+
+void CommonSceneShadow::calcFrustumConvex(Eva::EmVector* points, Eva::EmVector* convex, int& count) {
+    if (!points || !convex) return;
+    int sorted[8] = { -1, -1, -1, -1, -1, -1, -1, -1 };
+    for (int i = 0; i < 8; ++i) {
+        int rank = 0;
+        for (int j = 0; j < 8; ++j) {
+            if (points[i].z > points[j].z || (points[i].z == points[j].z && points[j].x > points[i].x)) {
+                ++rank;
+            }
+        }
+        if (rank >= 8) return;
+        sorted[rank] = i;
+    }
+    int num = 8;
+    for (int i = 7; i >= 0; --i) {
+        if (sorted[i] == -1) {
+            for (int k = i; k < 7; ++k) sorted[k] = sorted[k + 1];
+            sorted[7] = -1;
+            --num;
+        }
+    }
+    if (num <= 1 || sorted[0] == -1 || sorted[1] == -1) return;
+    int hull[16];
+    int* dst = hull;
+    count = 0;
+    for (int pass = 0; pass < 2; ++pass) {
+        int step = (pass == 0) ? 1 : -1;
+        int start = (pass == 0) ? 0 : (num - 1);
+        int end = (pass == 0) ? num : -1;
+        dst[0] = sorted[start];
+        dst[1] = sorted[start + step];
+        int k = 2;
+        for (int idx = start + 2 * step; idx != end; idx += step) {
+            int p = sorted[idx];
+            while (k > 1) {
+                Eva::EmVector v1 = points[dst[k - 1]] - points[dst[k - 2]];
+                Eva::EmVector v2 = points[p] - points[dst[k - 2]];
+                float cross = v1.x * v2.z - v1.z * v2.x;
+                if (cross > 0.0f) {
+                    --k;
+                } else {
+                    if (cross == 0.0f) --k;
+                    break;
+                }
+            }
+            dst[k++] = p;
+        }
+        count += k - 1;
+        dst += k - 1;
+    }
+    for (int i = 0; i < count; ++i) {
+        convex[i] = points[hull[i]];
+    }
+}
+
 }  // namespace Common
 }  // namespace Game
 }  // namespace XG
