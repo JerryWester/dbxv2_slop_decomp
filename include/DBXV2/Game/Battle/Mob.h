@@ -49,13 +49,19 @@ struct MobSubA10 {
     ~MobSubA10();                    // 0x14001f580
     void Forget(Mob* mob);           // sub_14010d950 (GUESS: name)
     unsigned char m_pad00[0x10];
-    Mob* m_mob10;                    // +0x10 (Mob +0xa20); vf61 falls back to its index
-    unsigned char m_pad18[0xe8];
+    Mob* m_mob10;                    // +0x10 (Mob +0xa20), attacker of the last hit; vf61 falls back to its index
+    unsigned char m_pad18[0x08];
+    Mob* m_mob20;                    // +0x20 (Mob +0xa30), fighter that was hit
+    unsigned char m_pad28[0x18];
+    unsigned short m_kind40;         // +0x40 (Mob +0xa50)
+    unsigned char m_pad42[0xbe];
 };
 struct MobSubB10 {
     ~MobSubB10();                    // sub_1401062f0
     void Forget(Mob* mob);           // sub_1401095c0 (GUESS: name)
     Mob* Func107470();               // sub_140107470
+    Mob* Func1074A0();               // sub_1401074a0
+    Mob* Func1074E0();               // sub_1401074e0
     Mob* Func107520();               // sub_140107520
     void Func109DD0(Mob* source, float a, float b, float c);  // observed caller ABI
     void Func108C30(int value);  // observed caller ABI,0x140108c30
@@ -259,20 +265,54 @@ struct MobList2840 {
 };
 
 struct MobSub13B0 { ~MobSub13B0(); unsigned char m_data[0x13b0]; };  // 0x14001f580
+// Which attacks a counter skill answers, by the attacker's skill slot.
+struct MobSkillCounter {
+    short m_level00;    // +0x00 highest shot level that is answered
+    int m_super04;      // +0x04 answers super skills (slots 0 to 3)
+    int m_ultimate08;   // +0x08 answers ultimate skills (slots 4 and 5)
+};
 struct MobSub6430 {
     ~MobSub6430();  // sub_140274930
     unsigned char m_pad000[0xd8];
     unsigned int m_layer_mask;  // +0xd8 (Mob +0x6508), last mask applied by Mob::vf45
     unsigned char m_pad0dc[0x88];
     unsigned char m_flag164;    // +0x164 (Mob +0x6594), cleared by vf03 for itself
-    unsigned char m_pad165[0xb3];
+    unsigned char m_pad165[0x07];
+    int m_overridden16c;         // +0x16c (Mob +0x659c)
+    unsigned char m_override170[0x74];  // +0x170 (Mob +0x65a0), a MobSkillOverride
+    unsigned char m_pad1e4[0x28];
+    MobSkillCounter m_counter20c;  // +0x20c (Mob +0x663c), status 0x16
     int m_id218;                // +0x218 (Mob +0x6648), -1 when unset; vf20 clears it
     int m_id21c;                // +0x21c (Mob +0x664c)
     float m_value220;           // +0x220 (Mob +0x6650)
     short m_value224;           // +0x224 (Mob +0x6654)
-    void* m_ptr228;             // +0x228 (Mob +0x6658)
-    unsigned char m_pad230[0x18];
+    int m_super228;             // +0x228 (Mob +0x6658)
+    int m_ultimate22c;          // +0x22c (Mob +0x665c)
+    int m_awoken230;            // +0x230 (Mob +0x6660)
+    unsigned char m_pad234[0x04];
+    MobSkillCounter m_counter238;  // +0x238 (Mob +0x6668), status 0x18
+    unsigned char m_pad244[0x04];
+
+    // Reflecting skill, status 0x17 (level at +0x224).
+    __forceinline int Reflects(int slot) const {
+        switch (slot) {
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+            return m_super228 != 0;
+        case 4:
+        case 5:
+            return m_ultimate22c != 0;
+        case 6:
+            return m_awoken230 != 0;
+        case 8:
+            return 0;
+        }
+        return 1;
+    }
 };
+static_assert(sizeof(MobSub6430) == 0x248, "MobSub6430 size");
 
 struct MobList6678 {
     ~MobList6678() {
@@ -555,17 +595,25 @@ struct MobHitTable {
     unsigned char m_pad00[0x04];
     MobHitEntry m_entries[1];  // +0x04, indexed by the vf74 result
 };
+struct MobHitShot {
+    unsigned char m_pad00[0x32];
+    short m_level32;              // +0x32
+};
 struct MobHitRecord {
     unsigned char m_pad00[0x10];
     unsigned char m_pos10[0x24];  // +0x10, passed to Mob::vf74
     int m_id34;                   // +0x34
-    unsigned char m_pad38[0x08];
+    int m_attackerLayer38;        // +0x38
+    unsigned char m_pad3c[0x04];
     class Mob* m_mob40;           // +0x40
     class Mob* m_other48;         // +0x48
-    unsigned char m_pad50[0x20];
+    unsigned char m_pad50[0x10];
+    struct MobHitShot* m_shot60;  // +0x60, the shot that hit, or null
+    unsigned char m_pad68[0x08];
     MobHitTable* m_table70;       // +0x70
     void* m_data78;               // +0x78
-    unsigned char m_pad80[0x10];
+    int m_skillSlot80;            // +0x80
+    unsigned char m_pad84[0x0c];
     unsigned int m_flags90;       // +0x90
     unsigned char m_pad94[0x30];
     int m_valuec4;                // +0xc4
@@ -594,6 +642,21 @@ struct MobHitResult {
     int m_value2b0;               // +0x2b0
 };
 
+// Entry of the skill set at Mob +0x268 (0x10 bytes per slot).
+struct MobSkillInfo {
+    unsigned char m_pad00[0x0a];
+    short m_id0a;  // +0x0a
+};
+struct MobSkillSlot {
+    const MobSkillInfo* m_info00;  // +0x00
+    unsigned char m_pad08[0x08];
+};
+// Skill in use that replaces the last command, at Mob +0x65a0 (GUESS).
+struct MobSkillOverride {
+    unsigned char m_pad00[0x70];
+    int m_slot70;  // +0x70
+};
+
 class Mob : public MobBase {
 public:
     int FuncD0210();  // observed eligibility predicate,0x1400d0210
@@ -605,8 +668,14 @@ public:
     int Func0CFFE0();  // sub_1400cffe0
     void Func0DA420(int flag);  // sub_1400da420
     void SetControl(int enable);  // sub_1400d9990 (GUESS: name)
-    // GUESS: applies a hit of the given damage (sub_1400c6ae0).
-    void Damage(float damage, float extra, int a, int b, int c, int d);
+    // Takes `damage` off the health and reports it (0x1400c6ae0). `recoverRate`
+    // is the share of it that can be recovered. Always returns 1.
+    int Damage(float damage, float recoverRate, int clearRecoverable, int keepAlive, int noCombo, int byHit);
+    void AddDamageTaken(int index, float damage);  // 0x1400c0c50 (GUESS: name)
+    void OnKnockedOut();                           // 0x1400e6de0 (GUESS: name)
+    void Func0E6FC0(Mob* victim);                  // sub_1400e6fc0
+    int Func0BAE60();                              // sub_1400bae60
+    int Func0BA9E0();                              // sub_1400ba9e0
     int GetMode40() const { return m_mode40; }
     int GetIndex() const { return m_index44; }  // player slot (+0x44)
     MobSubB10& GetCombiHudComponent() { return m_sub_b10; }
@@ -668,6 +737,11 @@ public:
     void SetPos(const Eva::EmVector* pos, int apply);  // sub_1400d9290
     void SetDir(const Eva::EmVector* dir, int apply);  // sub_1400d8e90
     void SetHeight(float height, int apply);           // sub_1400e7950 (GUESS: name)
+    // Skill slot of the attack in use, or -1 (inlined into OnKnockedOut; GUESS: name).
+    int GetUsedSkillSlot() const;
+    const struct MobSkillInfo* GetSkillInfo(int slot) const {
+        return reinterpret_cast<const MobSkillSlot*>(m_stats0b0.m_unknown178 + 0x40)[slot].m_info00;
+    }
     void ClearLink1() { m_link1e20[1] = nullptr; }
     virtual ~Mob();
     // Mob vtable 0x140f6c078 has 85 slots; unrecovered slots are placeholders.
@@ -748,7 +822,7 @@ public:
     virtual void vf75();
     virtual void vf76();
     virtual int vf77(int index);
-    virtual void vf78();
+    virtual void vf78(int index, int value);
     virtual int vf79(float damage);  // 0x1400c9910
     virtual void vf80();
     virtual int vf81();  // 0x1400e08a0
@@ -790,11 +864,14 @@ private:
     void Func0E5260();    // sub_1400e5260
     void Func0E04D0();    // sub_1400e04d0
     int Func0E2D50();     // sub_1400e2d50
-    void Func0DF7B0(MobHitEntry* entry, MobHitList* list, MobHitRecord* record, int index,
-                    int* out1, int* out2, int* code, int* out4, int* out5);  // sub_1400df7b0
+    // Decides if the current status (vf77) stops the hit, and changes the hit
+    // reaction `code` to match (0x1400df7b0; GUESS: names). Returns 1 when the
+    // status takes the hit, 0 otherwise.
+    int Func0DF7B0(MobHitEntry* entry, MobHitList* list, MobHitRecord* record, int index,
+                   int* out1, float* out2, int* code, int* out4, int* out5);
     void Func0E6AA0(MobHitEntry* entry, void* data);  // sub_1400e6aa0
     int Func1473B0();     // sub_1401473b0
-    void Func11F880(int arg);  // sub_14011f880
+    int Func11F880(int arg);  // sub_14011f880
     void Func0E5510();    // sub_1400e5510
     void Func0E56A0();    // sub_1400e56a0
     void Func0E6090();    // sub_1400e6090
@@ -857,13 +934,19 @@ private:
     unsigned short m_kind1d94;          // +0x1d94; 6 and 0x15 make vf74 return 8
     unsigned char m_pad1d96[0x8a];      // +0x1d96
     Mob* m_link1e20[3];                 // +0x1e20..+0x1e38
-    unsigned char m_pad1e38[0x1c];      // +0x1e38
-    int m_count1e54[14];                // +0x1e54..+0x1e8c
-    unsigned char m_pad1e8c[0x10];      // +0x1e8c
+    unsigned char m_pad1e38[0x14];      // +0x1e38
+    float m_lastDamage1e4c;             // +0x1e4c
+    float m_comboDamage1e50;            // +0x1e50
+    float m_comboDamageBy1e54[14];      // +0x1e54..+0x1e8c, per attacker
+    int m_comboCount1e8c;               // +0x1e8c
+    Mob* m_comboMob1e90;                // +0x1e90, attacker of the combo
+    unsigned char m_pad1e98[0x04];      // +0x1e98
     int m_code1e9c;                     // +0x1e9c, last hit code (-1: none)
     float m_time1ea0;                   // +0x1ea0
     int m_state1ea4;                    // +0x1ea4, current state that vf77 resolves against
-    unsigned char m_pad1ea8[0x128];     // +0x1ea8
+    unsigned char m_pad1ea8[0x120];     // +0x1ea8
+    int m_knockedOutBy1fc8;             // +0x1fc8
+    unsigned char m_pad1fcc[0x04];      // +0x1fcc
     MobSub1FD0 m_sub1fd0;               // +0x1fd0 (0x358B)
     MobSub577F0 m_sub2328;              // +0x2328 (0x30B)
     MobSubC0050 m_arr2358[14];          // +0x2358..+0x2518 (0x1c0B)

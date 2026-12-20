@@ -13,7 +13,7 @@ void MobStatsB0::ResetAdditive() {
 
 void MobStatsB0::ResetMultiplicative() {
     std::memset(this, 0, offsetof(MobStatsB0, m_factor054));
-    m_unknown058 = 0;
+    m_recoverable058 = 0.0f;
     m_value05c = 0.0f;
     m_unknown064[0] = 0;
     m_unknown064[1] = 0;

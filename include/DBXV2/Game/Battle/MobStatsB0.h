@@ -22,10 +22,12 @@ struct MobStatsB0 {
     // Factor fields are exactly the floats set to one by the multiplicative
     // initializer. Other fields/padding are cleared; most names are views.
     unsigned int m_flags00;  // +0x000; Mob+0xb0; bit4 checked by vf23
-    unsigned char m_pad04[0x4c];  // +0x004
-    float m_value50;  // +0x050; Mob+0x100; preserved by vf61 across sub_1400c9a20
-    float m_factor054;  // +0x054
-    unsigned int m_unknown058;  // +0x058
+    unsigned char m_pad04[0x40];  // +0x004
+    float m_damageScale44;  // +0x044; Mob+0xf4; scales damage taken while bit4 of m_flags00 is set
+    unsigned char m_pad48[0x08];  // +0x048
+    float m_value50;  // +0x050; Mob+0x100; current health (Mob::Damage); preserved by vf61 across sub_1400c9a20
+    float m_factor054;  // +0x054; Mob+0x104; maximum health
+    float m_recoverable058;  // +0x058; Mob+0x108; share of the damage taken that can be recovered
     float m_value05c;  // +0x05c; EventCastMob vf42 writes its cast value here
     float m_factor060;  // +0x060
     unsigned int m_unknown064[0x4];  // +0x064

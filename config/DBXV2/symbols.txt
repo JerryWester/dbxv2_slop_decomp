@@ -3323,7 +3323,7 @@
 0x1400c0b90 0x46 ??_GMobSupportVfxOwner@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1400c0be0 0x46 ??_GMobVfxOwner@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1400c0c30 0x11 sub_1400c0c30 kind=leaf
-0x1400c0c50 0x31 sub_1400c0c50 kind=leaf
+0x1400c0c50 0x31 ?AddDamageTaken@Mob@Battle@Game@XG@@QEAAXHM@Z kind=leaf
 0x1400c0c90 0xa9 sub_1400c0c90 kind=func
 0x1400c0d40 0x3a sub_1400c0d40 kind=func
 0x1400c0d7a 0x51 frag_1400c0d7a kind=frag
@@ -3398,7 +3398,7 @@
 0x1400c6980 0x44 sub_1400c6980 kind=leaf
 0x1400c69d0 0x51 sub_1400c69d0 kind=func
 0x1400c6a30 0xa2 ?vf34@Mob@Battle@Game@XG@@UEAAXXZ kind=func  # medium
-0x1400c6ae0 0x32 sub_1400c6ae0 kind=func
+0x1400c6ae0 0x32 ?Damage@Mob@Battle@Game@XG@@QEAAHMMHHHH@Z kind=func
 0x1400c6b12 0xdd frag_1400c6b12 kind=frag
 0x1400c6bef 0xd3 frag_1400c6bef kind=frag
 0x1400c6cc2 0xc4 frag_1400c6cc2 kind=frag
@@ -3859,7 +3859,7 @@
 0x1400df2b0 0x51 sub_1400df2b0 kind=func
 0x1400df310 0x88 sub_1400df310 kind=func
 0x1400df3a0 0x405 sub_1400df3a0 kind=func
-0x1400df7b0 0x76c sub_1400df7b0 kind=func
+0x1400df7b0 0x76c ?Func0DF7B0@Mob@Battle@Game@XG@@AEAAHPEAUMobHitEntry@234@PEAUMobHitList@234@PEAUMobHitRecord@234@HPEAHPEAM333@Z kind=func
 0x1400dff20 0xb4 sub_1400dff20 kind=func
 0x1400dffe0 0x30d sub_1400dffe0 kind=func
 0x1400e02ed 0xe3 frag_1400e02ed kind=frag
@@ -3957,7 +3957,7 @@
 0x1400e6c68 0x6 frag_1400e6c68 kind=frag
 0x1400e6c70 0x72 sub_1400e6c70 kind=func
 0x1400e6cf0 0xed sub_1400e6cf0 kind=func
-0x1400e6de0 0x8f sub_1400e6de0 kind=func
+0x1400e6de0 0x8f ?OnKnockedOut@Mob@Battle@Game@XG@@QEAAXXZ kind=func
 0x1400e6e6f 0x1e frag_1400e6e6f kind=frag
 0x1400e6e8d 0x126 frag_1400e6e8d kind=frag
 0x1400e6fc0 0x3b sub_1400e6fc0 kind=func
