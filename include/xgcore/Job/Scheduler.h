@@ -3,6 +3,7 @@
 #include "XG/ErrorCode.h"
 #include "XG/Singleton.h"
 #include <windows.h>
+#include <deque>
 #include <list>
 
 namespace XG {
@@ -10,6 +11,8 @@ namespace Job {
 
 enum ThreadEventType { };
 typedef void (*ThreadCallback)(ThreadEventType type, unsigned int index);
+
+class JobItem;
 
 class XGCORE_API ISection {
 public:
@@ -36,7 +39,9 @@ public:
     virtual void vf07();
     virtual const char* GetName() const;  // [8]
 
-    unsigned char m_unk08[0x38];
+    unsigned char m_unk08[0x08];
+    std::list<JobItem*> m_jobs;   // 0x10
+    unsigned char m_unk20[0x20];
     int m_deleted;                // 0x40
     CRITICAL_SECTION m_lock;      // 0x48
 };
@@ -64,9 +69,19 @@ public:
     };
 
     struct WorkerData {
-        unsigned int unk00;
+        unsigned int index;          // 0x00
         int state;                   // 0x04  worker index + 1 while running a section, -1 idle
-        unsigned long long unk08;
+        HANDLE thread;               // 0x08
+    };
+
+    struct WorkQueue {
+        unsigned char m_data[0x48];
+        int Steal(JobItem*& item);
+        void Push(JobItem* const& item);
+    };
+
+    struct SyncHandle {
+        HANDLE handle;
     };
 
     Scheduler();
@@ -91,6 +106,8 @@ public:
 private:
     ErrorCode createWorker(const WorkerDesc& desc);
     void releaseWorker();
+    int trySteal(JobItem*& item, WorkerData& worker);
+    void execute(Section& section);
 
 public:
     std::list<Section*> m_sections;     // 0x08
@@ -98,13 +115,18 @@ public:
     Invoker m_default_invoker;          // 0x28
     Executer* m_executer;               // 0x30
     Invoker* m_invoker;                 // 0x38
-    unsigned char m_unk40[0x58];
+    CRITICAL_SECTION m_queue_lock;      // 0x40
+    std::deque<JobItem*> m_global_queue;// 0x68
+    WorkQueue* m_queues;                // 0x90
     WorkerDesc m_worker_desc;           // 0x98
     WorkerDesc m_pending_desc;          // 0xb8
     int m_desc_dirty;                   // 0xd8
     unsigned int m_worker_count;        // 0xdc
     WorkerData* m_workers;              // 0xe0
-    unsigned char m_unke8[0x1c];
+    SyncHandle* m_start_sem;            // 0xe8
+    SyncHandle* m_done_sem;             // 0xf0
+    SyncHandle* m_sync_sem;             // 0xf8
+    volatile int m_finished_workers;    // 0x100
     volatile int m_running;             // 0x104
 };
 
@@ -113,6 +135,7 @@ XGCORE_API void DeleteSection(const char* name);
 XGCORE_API ISection* FindSection(const char* name);
 XGCORE_API void CleanupSection();
 XGCORE_API void SetThreadCallback(ThreadCallback callback);
+XGCORE_API void PA_SendSignal(int signal);
 
 }  // namespace Job
 }  // namespace XG
