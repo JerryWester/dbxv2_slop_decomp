@@ -7,6 +7,8 @@ namespace XG { namespace Game { namespace Common { namespace Message {
 // Bitmap ownership follows the reviewed Manager-relative accesses; the
 // original Multi boundary remains an inference rather than constructor proof.
 class TextDrawManager {
+    // Original access is unknown; handle release uses the bitmap and Monitor.
+    friend class TextDraw;
 public:
     TextDrawManager();
     virtual ~TextDrawManager();

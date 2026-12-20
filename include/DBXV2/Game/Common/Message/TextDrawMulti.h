@@ -14,6 +14,8 @@ namespace XG { namespace Game { namespace Common { namespace Message {
 class TextDrawMulti : public TextDrawCache {
     // Original visibility unknown; reviewed Manager reset writes this state directly.
     friend class TextDrawManager;
+    // Reviewed handle operations select and release entries directly.
+    friend class TextDraw;
 public:
     TextDrawMulti();
     virtual ~TextDrawMulti();
@@ -30,8 +32,8 @@ private:
 
         TextParam param;
         float m_scale48;
-        unsigned int m_unknown4c;
-        unsigned int m_unknown50;
+        float m_unknown4c;
+        float m_unknown50;
         Vector4 m_unknown54;
         int m_index64;
         unsigned int m_unknown68;
