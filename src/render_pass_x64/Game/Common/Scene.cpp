@@ -115,6 +115,12 @@ void Scene::Initialize() {
 }
 
 int Scene::IsBgFillEnabled() const { return getSceneParameter().bg_fill.enable; }
+int Scene::IsBgFillPeEnabled(unsigned int screen) const {
+    if (screen >= 2) return 0;
+    BgFillParam param;
+    GetBgFillPe(param, screen);
+    return param.enable;
+}
 int Scene::IsBgTransparentEnabled() const { return m_bg_transparent; }
 int Scene::IsCastReflectMap() const { return m_cast_reflect_map; }
 int Scene::IsCastRefractMap() const { return m_cast_refract_map; }
@@ -766,19 +772,76 @@ void Scene::ApplyBgFillPeParam(Eva::EmDrawContext* context, unsigned int screen)
 }
 
 void Scene::ApplyBgFillParam(Eva::EmDrawContext* context) const {
-    const BgFillStorage& src = getSceneParameter().bg_fill;
-    BgFillParam param;
-    param.enable = src.enable;
-    param.unk04 = src.unk04;
-    param.unk08 = src.unk08;
-    param.unk0c = src.unk0c;
-    param.vec0.v = _mm_loadu_ps(src.vec0);
-    param.vec1.v = _mm_loadu_ps(src.vec1);
-    param.unk30 = src.unk30;
-    param.unk34 = src.unk34;
-    param.unk38 = src.unk38;
-    param.unk3c = src.unk3c;
+    BgFillParam param = getSceneParameter().bg_fill;
     applyBgFillParam(context, param);
+}
+
+void Scene::GetBgFill(BgFillParam& param) const {
+    param = getSceneParameter().bg_fill;
+}
+
+void Scene::SetBgFill(const BgFillParam& param) {
+    getSceneParameter().bg_fill = param;
+}
+
+void Scene::GetBgFillPe(BgFillParam& param, unsigned int screen) const {
+    if (screen < 2) param = m_scene_parameters[screen].bg_fill_pe;
+}
+
+void Scene::SetBgFillPe(const BgFillParam& param, unsigned int screen) {
+    if (screen < 2) m_scene_parameters[screen].bg_fill_pe = param;
+}
+
+void Scene::applyBgFillParam(Eva::EmDrawContext* context, const BgFillParam& param) const {
+    Eva::EmGeDeviceContext* gdc = context->GetGeDeviceContext();
+    Eva::EmTechniqueContainer* tech = Eva::EmTechniqueContainer::GetInstance();
+    int is_sub = 0;
+    GE::Blend blend;
+    blend.value = 0x01220122;
+    switch (param.blend_mode) {
+    case 1: blend.value = 0x06250625; break;
+    case 2: blend.value = 0x02250225; break;
+    case 3: blend.value = 0x02650265; break;
+    case 4: blend.value = 0x02210129; break;
+    case 5: blend.value = 0x0221012a; is_sub = 1; break;
+    case 6: blend.value = 0x0221042a; is_sub = 1; break;
+    case 7: blend.value = 0x0221022a; is_sub = 1; break;
+    case 8: blend.value = 0x0221026a; is_sub = 1; break;
+    case 9: blend.value = 0x02210a21; is_sub = 1; break;
+    default: break;
+    }
+    gdc->SetBlendState(0, blend);
+    gdc->SetBlendState(1, blend);
+    if (param.mode == 1) {
+        tech->ApplyTechnique(context, RenderPass::GetTechIndex(static_cast<RenderPass::RenderTechniqueId>(0xc6)));
+        float c[8];
+        c[0] = param.f28;
+        c[1] = param.f2c;
+        float inv2 = 1.0f / (param.f24 - param.f20);
+        c[2] = inv2 * param.f24;
+        c[3] = -inv2;
+        float inv1 = 1.0f / (param.f1c - param.f18);
+        c[4] = inv1 * param.f1c;
+        c[5] = -inv1;
+        float inv0 = 1.0f / (param.f14 - param.f10);
+        c[6] = inv0 * param.f14;
+        c[7] = -inv0;
+        gdc->SetPixelShaderConstantF(0x6e, c, 2);
+
+        const float scale = 1.0f / 255.0f;
+        const Eva::EmColor32* cols = &param.color0;
+        float cf[16];
+        for (int i = 0; i < 4; ++i) {
+            unsigned int col = cols[i].value;
+            cf[i * 4 + 0] = static_cast<float>((col >> 16) & 0xff) * scale;
+            cf[i * 4 + 1] = static_cast<float>((col >> 8) & 0xff) * scale;
+            cf[i * 4 + 2] = static_cast<float>(col & 0xff) * scale;
+            cf[i * 4 + 3] = static_cast<float>(col >> 24) * scale;
+        }
+        gdc->SetPixelShaderConstantF(0x5e, cf, 4);
+    } else {
+        tech->ApplyTechnique(context, is_sub ? 0x0d : 0x32);
+    }
 }
 
 void Scene::PostRenderMain() {
@@ -798,6 +861,7 @@ void Scene::FinalizeLight() {
             m_scene_parameters[i].lights[2] = nullptr;
             for (unsigned int j = 0; j < 2; ++j) {
                 lighting->RemoveLight(m_scene_parameters[i].lights[j]);
+                // Retail clears lights[0] rather than lights[j] inside the loop; keep as-is.
                 m_scene_parameters[i].lights[0] = nullptr;
             }
             lighting->Finalize();
