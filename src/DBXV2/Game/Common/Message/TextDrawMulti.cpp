@@ -12,9 +12,6 @@
 #undef interface
 #endif
 
-// Call-site ABI view only; the full Multi method remains unreviewed.
-extern "C" void sub_1402cc730(XG::Game::Common::Message::TextDrawMulti* receiver);
-
 namespace XG { namespace Game { namespace Common { namespace Message {
 
 void TextDrawMulti::Reset() {
@@ -38,6 +35,31 @@ void TextDrawMulti::Reset() {
     m_setHtmlText = 0;
     m_setVisibleIndex = 0;
     m_setFontType = 0;
+}
+
+void TextDrawMulti::ClearEntries() {
+    if (m_movie) {
+        ResetBuffer();
+        // Initialize must have succeeded when count is nonzero.
+        for (unsigned int group = 0; group < 6; ++group) {
+            for (unsigned int i = 0; i < m_count; ++i) {
+                m_params[group][i].m_scale48 = 1.0f;
+                m_params[group][i].m_unknown4c = 0;
+                m_params[group][i].m_unknown50 = 0;
+                m_params[group][i].m_index64 = -1;
+                m_params[group][i].m_unknown68 = 0;
+                m_params[group][i].m_unknown6c = 0;
+                m_params[group][i].m_unknown70 = 0;
+                m_params[group][i].m_unknown74 = 0;
+                m_params[group][i].m_unknown78 = 0;
+                m_params[group][i].m_unknown80.x = -1.0f;
+                m_params[group][i].m_unknown80.y = -1.0f;
+                m_params[group][i].m_unknown80.z = -1.0f;
+                m_params[group][i].m_unknown80.w = -1.0f;
+                m_params[group][i].m_unknown90 = 0;
+            }
+        }
+    }
 }
 
 void TextDrawMulti::Initialize(unsigned int count) {
@@ -133,7 +155,7 @@ void TextDrawManager::Reset() {
     std::memset(m_multi.m_opaque108, 0, sizeof(m_multi.m_opaque108));
     m_maximum = 0;
     m_optional = 0;
-    sub_1402cc730(&m_multi);
+    m_multi.ClearEntries();
     m_multi.ResetBuffer();
     m_multi.m_unknown08 = 1280;
     m_multi.m_unknown0c = 720;
