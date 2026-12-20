@@ -3126,14 +3126,103 @@ module = "render_pass_x64"
 name = "MassPtcl/MassiveParticlesInterface"
 band = 4
 blockers = ["Finalize (0x18005e020, 0x248 vs 0x214): retail inlines std::vector<std::pair<int, std::string>>::clear() for m_emission_types and m_render_types while MSVC v141 19.16 /Ob1 calls it out-of-line.", "Initialize (0x18005e720, 0xa62 vs 0xb9d): retail calls std::basic_string<char>::basic_string(const char*) out-of-line across all 17 emplace_back calls while MSVC v141 19.16 /Ob1 inlines it into basic_string::assign(ptr, len) (~315 bytes larger)."]
-reason = "Issue #1306: ready queue_rank 6 (band 4, effort 48.75, medium confidence), unit 2/4 of coordinator task C-0014. Matched dispatchPtclUpdate (0x180060100, 1778 bytes), advancing from 73/76 to 74/76 exact. Remaining 2/76 (Finalize, Initialize) are blocked by STL inlining differences."
+reason = "#1391/C498-C501 narrow shared-constructor prerequisite investigation, restored with no source/header change.74/76 exact7663/10905B retained. Direct four-float member construction remains366/362B97.14%; defaulted value-initialization yields368/362B35.21%. Each lost the same ctor exact in a complete build; both rejected. Earlier #1306 dispatch match and two STL blockers preserved; no new exact credit."
 class_recovery = "partial"
-recovery_notes = "#1306: 74/76 listed functions exact (+1,778 bytes: dispatchPtclUpdate). Remaining 2 functions (Finalize 0x18005e020, Initialize 0x18005e720) have matching behavior/calls and differ on STL member inlining (vector::clear inlined in retail Finalize; basic_string(const char*) out-of-line in retail Initialize)."
+recovery_notes = "#1306: 74/76 listed functions exact (+1,778 bytes: dispatchPtclUpdate). Remaining 2 functions (Finalize 0x18005e020, Initialize 0x18005e720) have matching behavior/calls and differ on STL member inlining (vector::clear inlined in retail Finalize; basic_string(const char*) out-of-line in retail Initialize). #1391 retained state remains74/76 exact7663/10905B; all246 own source maps and orderedEH restored. Shared Vector4/Color constructors are an unlanded hypothesis, not recovered class/API. Direct member construction has no effect versus the prior project helper; value-init also fails the exact-preservation gate. Complete final rollback restores all8570 exacts. No live particle rendering or native/runtime EH equivalence certified."
 behavior = "Manages GPU massive-particle buffers, compute-shader update dispatch, emitter presets, clients, and render-pass callbacks."
-elapsed_hours = 0.1
+elapsed_hours = 0.0929
 iterations = 3
-discoveries = ["Claim #1306 (73/76 -> 74/76 exact, +1,778 bytes, 0.1h, 3 compiles): dispatchPtclUpdate (0x180060100, 0x6f2 bytes) matched 100.00% exact by changing const unsigned int args[4] to a 4-field non-array struct SetupParam (removing /GS array placement so UpdateParam sits adjacent to __security_cookie at [rbp-0x50] and SetupParam at [rbp-0x68], 94.39% -> 99.53%) and caching EmDraw* draw = EmDraw::GetInstance() before draw->GetContext(0) (fixing xor edx, edx / mov rcx, rax order, 99.53% -> 100.00%).", "Claim #1306 STL inlining audit: (1) Finalize (0x18005e020, 584B): retail inlines std::vector<std::pair<int, std::string>>::clear() for m_emission_types and m_render_types while our v141 /Ob1 emits out-of-line call clear(). (2) Initialize (0x18005e720, 2658B): retail calls std::basic_string<char>::basic_string(const char*) out-of-line (sub_18005d830) for all 17 emplace_back calls while our v141 /Ob1 inlines it into basic_string::assign(ptr, len), adding ~315 bytes (0xa62 vs 0xb9d)."]
-deferred_reason = "#1306 partial at 74/76: remaining Finalize and Initialize differ on MSVC v141 STL inlining boundaries (vector::clear and basic_string(const char*))."
+discoveries = [
+    "Claim #1306 (73/76 -> 74/76 exact, +1,778 bytes, 0.1h, 3 compiles): dispatchPtclUpdate (0x180060100, 0x6f2 bytes) matched 100.00% exact by changing const unsigned int args[4] to a 4-field non-array struct SetupParam (removing /GS array placement so UpdateParam sits adjacent to __security_cookie at [rbp-0x50] and SetupParam at [rbp-0x68], 94.39% -> 99.53%) and caching EmDraw* draw = EmDraw::GetInstance() before draw->GetContext(0) (fixing xor edx, edx / mov rcx, rax order, 99.53% -> 100.00%).",
+    "Claim #1306 STL inlining audit: (1) Finalize (0x18005e020, 584B): retail inlines std::vector<std::pair<int, std::string>>::clear() for m_emission_types and m_render_types while our v141 /Ob1 emits out-of-line call clear(). (2) Initialize (0x18005e720, 2658B): retail calls std::basic_string<char>::basic_string(const char*) out-of-line (sub_18005d830) for all 17 emplace_back calls while our v141 /Ob1 inlines it into basic_string::assign(ptr, len), adding ~315 bytes (0xa62 vs 0xb9d).",
+    "Historical #1306 calibration retained: elapsed_hours0.1,iterations3,+1778B dispatchPtclUpdate match; its SetupParam/EmDraw source changes and STL inlining investigations are prior work, not repeated. Current top-level measures #1391 only from 2026-12-20T18:18:19Z to checked final rollback 2026-12-20T18:23:53.460156+00:00, including waits, not active labor. Three compile/compare stages: direct member form, C501 value-initialization form, rollback. No cumulative unit compiler total invented.",
+    "Claim #1391 selection: C498/C499 explicit prerequisite after #1390 two completed probes. Blocked queue_rank273,band4,effort47.68,confidence medium describes the old3242B pending STL work, not this already-matched constructor correction. Selected ahead of unrelated ready DBXV2 ShenronErode rank1,band2,effort2.12,high because of the supported shared-type hypothesis. All76 starts live-raced; initial GitHub POST/listing lag recovered on same issue after44s, no duplicate claim. Fresh main60b02e77,727sourceunits42227maps/global8570 baseline,155 compiler dependencies independently confirmed and saved.",
+    "Direct form completed NJ0+no-work before snapshot, but global8570->8569 solely ctor362->366B97.14%. Its full source map equals #1390 refined makeVector4 probe: removing the project helper has no effect. Original exact source clears80..8f with xorps/one16B store; four-float ctor scalarizes to two8B zero stores. All ctor relocation identities/types preserved with offsets shifted4B. No provider body or new native image reads; only saved exact source versus generated source reviewed.",
+    "C501 authorized exactly one whole-object value-init m_render_translation(), defaulted Vector4 default unchanged. C501 prediction that value-initialization restores the exact block-clear code is refuted by the required v141 complete build; C502 closes this hypothesis, no repetition. Complete NJ0+no-work still global8570->8569 solely ctor368/362B35.21%; no other forms or makeVector4 uses touched. Both probes alter the same other three partials: CDC80810->773,target784,7.87->75.14% (owning Multi source unchanged, packed Color form retained); DrawCone929->895,target881,3.14->2.75%; ParticleManager ctor365->389,target358,17.65->19.32%. These are unretained measurements, not landed scores or matching credit. No helper maps added/removed. Device181/Shader119 maps preserved under both.",
+    "Both probes saved only under ignored build; original Math.h and own CPP restored and touched before fresh full compile. Checked rollback NJ0 and checked dry no-work precede snapshot: all8570 exacts and all727 source units42227 instruction/full-relocation maps identical to baseline; all155 affected object code/relocations/orderedEH restored, including all246 own maps. Source aliases/callee identities unchanged. Prior #1306 relocation review211 named verified/0 flagged is carried with27 unresolved physical aliases, not represented as newly proven provider/string identities. No game/native files published, no new source behavior or complete class recovery, and no live runtime/native-EH equivalence test claimed.",
+]
+deferred_reason = "#1306 partial at 74/76: remaining Finalize and Initialize differ on MSVC v141 STL inlining boundaries (vector::clear and basic_string(const char*)). #1391/C501 both constructor forms restored, Math.h unchanged. Vector4 constructors remain a documented hypothesis. No further type/initializer forms; a future investigation needs new evidence on whole-object zero-store representation. Separate particle-manager zero-vector idea is recorded only, not tested or claimed. Multi must be reclaimed before unrelated text drawing continues."
+
+scope_notes = "#1391 locks all76 existing starts but implements no new method. Narrow scope: constructor translation member zero initialization plus the exact refined Math declarations saved from #1390. Existing ctor original exact source uses xorps/one16B store; four-float form gives two8B stores and4B increase, same target identities shifted4B. Direct form equals earlier helper-form probe; value-initialization also loses exact. Both full compiler passes succeeded, both preservation gates failed. Only shared-header effects in already mapped functions compared; no provider body/native image bytes read. Old Finalize/Initialize method scope/layout were not re-reviewed, so no new ready/full-scope promotion."
+
+scope_functions = [
+    "0x18005d970",
+    "0x18005dbf0",
+    "0x18005dc10",
+    "0x18005de80",
+    "0x18005df10",
+    "0x18005df20",
+    "0x18005df30",
+    "0x18005e020",
+    "0x18005e270",
+    "0x18005e2e0",
+    "0x18005e300",
+    "0x18005e310",
+    "0x18005e370",
+    "0x18005e3d0",
+    "0x18005e410",
+    "0x18005e440",
+    "0x18005e460",
+    "0x18005e470",
+    "0x18005e490",
+    "0x18005e4a0",
+    "0x18005e4c0",
+    "0x18005e4e0",
+    "0x18005e500",
+    "0x18005e510",
+    "0x18005e570",
+    "0x18005e5a0",
+    "0x18005e5c0",
+    "0x18005e5e0",
+    "0x18005e5f0",
+    "0x18005e650",
+    "0x18005e6b0",
+    "0x18005e6f0",
+    "0x18005e720",
+    "0x18005f190",
+    "0x18005f250",
+    "0x18005f270",
+    "0x18005f280",
+    "0x18005f2e0",
+    "0x18005f330",
+    "0x18005f380",
+    "0x18005f3d0",
+    "0x18005f400",
+    "0x18005f420",
+    "0x18005f550",
+    "0x18005f5b0",
+    "0x18005f690",
+    "0x18005f6a0",
+    "0x18005f6b0",
+    "0x18005f6d0",
+    "0x18005f6e0",
+    "0x18005f710",
+    "0x18005f730",
+    "0x18005f740",
+    "0x18005f750",
+    "0x18005f760",
+    "0x18005f780",
+    "0x18005f790",
+    "0x18005f830",
+    "0x18005f8b0",
+    "0x18005f8d0",
+    "0x18005f980",
+    "0x18005f9b0",
+    "0x18005f9d0",
+    "0x18005fa00",
+    "0x18005fa10",
+    "0x18005fa30",
+    "0x18005fa40",
+    "0x180060050",
+    "0x180060100",
+    "0x180060800",
+    "0x180060890",
+    "0x1800608b0",
+    "0x1800608f0",
+    "0x180060b20",
+    "0x180060c80",
+    "0x180060e70",
+]
 
 [[unit]]
 module = "render_pass_x64"
@@ -3151,7 +3240,18 @@ recovery_notes = "50/53 listed functions match, 2402/3172 bytes. Emitter default
 behavior = "Initialize emitter positions to homogeneous origin, zero emission/motion/lifetime parameters, white color and unit size. Clear simulation flow/gravity/curl/render parameters, retaining unit curl scale while preserving elapsed time, handles, monitor, allocator and emitter map state. Copying an emitter copies its random state through EmRandom and every member, with the base/emission position pair as one block."
 elapsed_hours = 0.12
 iterations = 4
-discoveries = ["Earlier #77 implementation has no recorded elapsed time or iteration measurements. Current #236 measurements cover four hypothesis probes and the final cleanup/restoration build.", "Explicit SIMD vector stores match ClearParam immediately. Loading local origin/zero aggregates in emitter construction preserves target stores but introduces an extra home slot; direct _mm_set_ps/_mm_setzero_ps values remove that slot and match the 116-byte constructor. Only these two functions retain source changes.", "Curl vector-store probe does not match; scalar persistence load/store intrinsics improve ordering without fixing early loading/register assignment. Casting whole objects for vector loads/stores yields the same code. All setter probes were removed.", "Extracting allocator construction through an ordinary inline helper leaves two helper calls absent from target, so was removed. No force-inline annotation, shared declaration, production flag, allocator ABI or STL internal replacement was introduced.", "Both new matches have identical relocation positions/types. Imported seeded EmRandom constructor names agree. Target constants dat_1805a01f0 and dat_1805a4310 contain the exact 16-byte homogeneous-origin and unit-XYZ values in their rebuilt __xmm constants; identities reviewed independently of fncmp symbol tolerance.", "Local mapped-code harness executes rebuilt v141 function bytes and extracted original functions through Windows x64 call adapters. 10000 randomized buffer/seed comparisons agree for emitter construction and parameter clearing, including field defaults, preserved padding and byte guards. Seeded EmRandom construction is mocked identically on both paths; the harness does not test real RNG behavior, allocation, exceptions, monitor concurrency or full simulation/render integration. ASan/UBSan checks instrument the host harness, not the mapped machine code; explicit guards check its write extent.", "All 47 other listed functions retain raw bytes and full relocation identities, including all 44 previous matches. 288 other object hashes unchanged, preserving all 2710 prior project matches; total now 2712. Required v141 Ninja build and all 46 tooling tests pass; README progress regenerated.", "#756 extension: elapsed_hours/iterations now cover #756 only (claim to verification 0.12 h, 4 compile/compare probes); the #236 measurements were 0.063 h and 5 iterations. Implicit copy operations first differed in size (0xfc vs 0xb0) because explicit pad words were copied; replacing them with __declspec(align(16)) on the vector members fixed size and left only xmm0/xmm1 on the 0x40 vector. A two-element Vector4 array matched the copy constructor (memcpy) but not assignment (element loop); an aligned anonymous struct of the base/emission pair matches both. All prior exact functions and relocations preserved (4537 -> 4539 project-wide).", "#1325 extension (48/51 -> 50/53 exact, +19 bytes, 1 build): added ParticleEmitter::GetInitialVelocity (0x18005e5b0, 8 bytes) and ParticleEmitter::SetInitialVelocity (0x18005f9f0, 11 bytes), both already implemented in ParticleManager.cpp, to units.toml and scope_functions; both matched 100.00% exact with 0 relocation flags while preserving all 48 prior exact matches."]
+discoveries = [
+    "Earlier #77 implementation has no recorded elapsed time or iteration measurements. Current #236 measurements cover four hypothesis probes and the final cleanup/restoration build.",
+    "Explicit SIMD vector stores match ClearParam immediately. Loading local origin/zero aggregates in emitter construction preserves target stores but introduces an extra home slot; direct _mm_set_ps/_mm_setzero_ps values remove that slot and match the 116-byte constructor. Only these two functions retain source changes.",
+    "Curl vector-store probe does not match; scalar persistence load/store intrinsics improve ordering without fixing early loading/register assignment. Casting whole objects for vector loads/stores yields the same code. All setter probes were removed.",
+    "Extracting allocator construction through an ordinary inline helper leaves two helper calls absent from target, so was removed. No force-inline annotation, shared declaration, production flag, allocator ABI or STL internal replacement was introduced.",
+    "Both new matches have identical relocation positions/types. Imported seeded EmRandom constructor names agree. Target constants dat_1805a01f0 and dat_1805a4310 contain the exact 16-byte homogeneous-origin and unit-XYZ values in their rebuilt __xmm constants; identities reviewed independently of fncmp symbol tolerance.",
+    "Local mapped-code harness executes rebuilt v141 function bytes and extracted original functions through Windows x64 call adapters. 10000 randomized buffer/seed comparisons agree for emitter construction and parameter clearing, including field defaults, preserved padding and byte guards. Seeded EmRandom construction is mocked identically on both paths; the harness does not test real RNG behavior, allocation, exceptions, monitor concurrency or full simulation/render integration. ASan/UBSan checks instrument the host harness, not the mapped machine code; explicit guards check its write extent.",
+    "All 47 other listed functions retain raw bytes and full relocation identities, including all 44 previous matches. 288 other object hashes unchanged, preserving all 2710 prior project matches; total now 2712. Required v141 Ninja build and all 46 tooling tests pass; README progress regenerated.",
+    "#756 extension: elapsed_hours/iterations now cover #756 only (claim to verification 0.12 h, 4 compile/compare probes); the #236 measurements were 0.063 h and 5 iterations. Implicit copy operations first differed in size (0xfc vs 0xb0) because explicit pad words were copied; replacing them with __declspec(align(16)) on the vector members fixed size and left only xmm0/xmm1 on the 0x40 vector. A two-element Vector4 array matched the copy constructor (memcpy) but not assignment (element loop); an aligned anonymous struct of the base/emission pair matches both. All prior exact functions and relocations preserved (4537 -> 4539 project-wide).",
+    "#1325 extension (48/51 -> 50/53 exact, +19 bytes, 1 build): added ParticleEmitter::GetInitialVelocity (0x18005e5b0, 8 bytes) and ParticleEmitter::SetInitialVelocity (0x18005f9f0, 11 bytes), both already implemented in ParticleManager.cpp, to units.toml and scope_functions; both matched 100.00% exact with 0 relocation flags while preserving all 48 prior exact matches.",
+    "C501/#1391 untested follow-up only: m_gravity, m_curl_offset and m_render_param_vs zero vectors may need a whole-object initialization review in a separately claimed ParticleManager TU. No implementation edit, body analysis, source experiment or new credit here. Massive direct and value-init probes both failed exact preservation and were restored; Vector4/Color constructors remain unlanded. Existing #236/#756 blockers and measurements unchanged.",
+]
 
 [[unit]]
 module = "render_pass_x64"
@@ -6168,7 +6268,7 @@ recovery_notes = "48/65 exact3035/9717B retained, DrawTextCanvasRect810/784B7.87
 behavior = "Cache constructs/releases a sampler under the engine lock and owns a Monitor plus bitmap buffer; ResetBuffer clears seven scalar words before conditionally freeing/nulling the buffer. Multi allocates six arrays of composed98B entries, creates/refreshes its local movie and caches UI method handles, then releases those arrays/movie on reset. ClearEntries is gated by movie presence and resets the Cache buffer plus14 defaults per Entry, preserving7c, count, pointers, movie and handles. Shared Manager creation initializes192 Multi entries; reset clears its6x6 word slot-use bitmap and controls, resets entries/cache, restores scalar defaults1280/720,640/72,20/120 and creates a15-byte16-aligned Cache bitmap. Settings retain the unsigned maximum and replace the optional control only for nonzero input. TextDraw releases Cache/Entry bookkeeping when a movie is present, captures own kind/slot before the outer Monitor, clears its Manager slot-use bit, marks valid kinds6, clears slot and writes parameter40=ff; invalid kinds are retained. Accessors read selected Entry floats48/4c/50 and word74 without extra checks; presence returns32-bit0/1 for the shared Manager pointer. Thirteen TextParam setters update five integer/packed-color and eight float fields only on change, OR-ing masks1/2/4/8/10/20/40. Two independent floats replace the former pointer guess at08. HasSlot returns32-bit0/1 for kind<6; GetEntry selects an initialized98B entry. Resource teardown virtually deletes and nulls the registered resource. Movie slot32 forwards four32-bit words only when movie exists, under its Monitor; engine-lock cleanup is identified by code/import/Unlock-slot evidence. Invalidation marks every initialized entry changed and clears70. Text update substitutes the unread fallback pointer for null input, copies78 to7c when different, constructs two numeric arguments from float(kind/slot)+0.5 and one type6 UTF-16 argument, allocates length+1 wchar slots and copies exactly length*2 bytes without writing a terminator. Its local buffer is freed after SetHtmlText dispatch; parameter mask40 becomesff and70 becomes0. Refresh takes the Monitor, calls the neutral ced70 helper and advances the existing movie only for a nonzero32-bit result. Two address-named wrappers forward an uninterpreted64-bit word, one gated by kind<6. Changed-parameter copy updates nine float and five word/color values through all eight mask groups, returns the receiver, and preserves uncopied44/mask state. ConfigureSlot releases its previous handle, reserves the first clear one of192 kind-specific bits under Manager Monitor, copies parameters into the chosen Entry, configures its Cache index, stores words74/selector78 and movie-gated90, reloads the shared Manager and forwards UTF-16 text with scale1. Cache setup reuses/allocates a first free bit or releases an existing valid bit under Cache Monitor, updates used count and fields64/68/6c, and clears70. ConfigureText supplies selector/words74/90 zero and conditionally forwards the same text pointer through the opaque cce80 ABI. RefreshParameters, for a stored kind below6, conditionally clears selected Entry70, marks all selected parameter groups changed, rounds its own Param24 to nearest tenth through float(v*10+0.5), double floor and double*0.1, applies mask10 on change, copies differing fields and refreshes the selected entry. ConfigureTextSlot forwards seven setup inputs with selector0 and no additional cce80 call. ConfigureBuffer resets/frees the prior grid bitmap, validates nonzero/fitting dimensions, computes cells per page and six-page capacity, allocates ceil(capacity/8) bytes aligned16 and clears that same fresh extent. GetViewportRect scales four signed rectangle words by framework viewport width/1280 and height/720 in native store order0,8,4,c. GetCachePosition computes column-major cell origin with8-pixel inset, applies horizontal/vertical0/1/2 alignment against parameter width/height, subtracts parameter08/0c offsets, and clears both float outputs for absent movie or negative cache index. GetTextCanvas uses local CanvasIds7..13, GetTextureHandle and EmCanvasPortfolio to return the selected canvas. DrawTileCallback rejects absent movie or a different opaque player, packs kind/slot plus0.5 as tag4 doubles and a tag3 visible word, sets the selected member, applies command rectangle origin through an opaque service, brackets one borrowed-player tile draw, restores service viewport origin using framework X/Y, then clears the visible word through the reloaded movie. DrawTextCanvasRect selects a text canvas render target, applies it, gets page0 pixel dimensions and framework viewport dimensions, configures viewport/shader/blend and raw color-write arguments15,0, uploads a transposed orthographic matrix, draws one zero-color rectangle with framework-scaled origin and canvas-scaled extents, and resets the render target."
 elapsed_hours = 0.2326
 iterations = 4
-deferred_reason = "#1390/C498 outcome(b): both Math/CDC80 probes restored. Separately claim render_pass_x64 MassPtcl/MassiveParticlesInterface and replace its project makeVector4 helper use in the constructor with direct m_render_translation(0,0,0,0), together with the refined Math.h declaration, only if no exact is lost; then reclaim Multi. No further type variants authorized. Retained CDC80 remains810/784B7.87%; saved781/784B75.71% is an unlanded investigation. Seventeen listed partials remain. CDF901245B body unread with80B chain proof cached; cb6901668/1728 CFG bytes reviewed only for caller contracts; cce803578B stays last after typed-call scope/race; ced701926B remains outside reviewed body scope. No Multi body work during prerequisite claim."
+deferred_reason = "#1391/C501 supersedes #1390 direct-construction prerequisite: both Massive constructor forms failed exact preservation (direct366/362B97.14%, value-init368/362B35.21%), and Math.h is restored. Shared constructor contract remains an unlanded hypothesis; no further type/initializer forms without new evidence. Retained CDC80 remains810/784B7.87%; no saved probe score is landed. All17 listed partials stay incomplete. Reclaim Multi before further text work; CDF901245B body unread with80B chain proof cached, cb6901668/1728 CFG bytes only caller-contract review, cce803578B last after typed-call scope/race, ced701926B outside reviewed body scope."
 discoveries = [
     "Multi history: #1327 initial TextDraw handle G/helper was released after proving the actual Multi owner. Its manager-derived write remains unread beyond134/308B; not a contribution to this TU.",
     "Multi history: Own inlined base-vptr store initially suggested TextDrawCache; the closed ctor later installs the Multi vptr, avoiding a false new cache constructor claim. Missing-map entry constructor closes at115B before next mapped head, then own RTTI identifies TextParam.",
@@ -6292,10 +6392,11 @@ discoveries = [
     "Probe1 checked full NJ0 then no-work0, before snapshot: user-provided empty Vector4 default and four-float constructor, default/packed/four-byte Color, aggregate-form CDC80 rect and zero Color. Global8570->8569, only lost exact MassiveParticlesInterface ctor362->366B97.14%. Two new helpers appear in DynToonLightInterface (Vector4 default/array construction). CDC80810->781,target784,7.87->75.71%; DrawCone929->895,target881,3.14->2.75%; ParticleManager ctor365->389,target358,17.65->19.32%. These are failed-preservation probe results, not retained changes. Saved and restored; first rollback NJ0/no-work restores every source map.",
     "Probe2 C498 checked full NJ0 then no-work0: Vector4()=default plus same four-float constructor, Color exactly as probe1, CDC80 direct four-float rect. Cookie absent and same781/784B75.71%; same four prior maps changed and only Massive constructor exact lost. Source727units42227 maps, helper additions gone. Device181/Shader119 maps preserved. Outcome(b), no third type variant. Coordinator source review identifies project makeVector4 local-return helper in that constructor; no worker analysis/edit of its unclaimed body. Separate direct construction claim assigned before TextDraw reclaim.",
     "Final restored state: Math.h and Multi.cpp byte-identical to fresh e6537c05. Checked full NJ exit0 and checked dry no-work0 before snapshot; all8570 global exacts and all727 source units42227 maps identical, plus all155 Math-dependent object code/full-relocation/orderedEH. No new exacts/bytes or source behavior landed. Both completed probes and four-unit score diffs saved only under ignored build. No provider body, new native code/data read, type/flag/visibility/exception workaround, or runtime/native-EH equivalence claim.",
+    "#1391/C501 follow-up handoff: separately claimed MassiveParticlesInterface direct four-float member init and defaulted value-init both completed builds but lost that constructor exact. Math/particle source restored; Multi source never edited in #1391. All own98 maps/48 exacts and global8570 remain baseline. #1390 measurements/calibration/history preserved. No further shared type/initializer variants; current retained CDC80 stays810/784B7.87%.",
 ]
 blockers = [
     "#1348/C445: remaining sampler-default construction difference needs comparison with exact same-toolchain SamplerManager/PortraitManager source and GE/Resource.h descriptor contract in a later claim.",
-    "#1390/C498: refined Math constructor probe loses MassiveParticlesInterface ctor exact362->366B; separately claimed direct member construction is assigned, with complete no-lost-exact verification before Multi is reclaimed.",
+    "#1391/C501: shared Vector4/Color constructors remain unlanded; Massive constructor direct366/362 and value-init368/362 both lose an exact. All probes restored. Requires distinct new representation/lifetime evidence before another shared-type attempt; no further forms.",
 ]
 
 [[unit]]
