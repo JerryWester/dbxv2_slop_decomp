@@ -197,7 +197,11 @@ public:
     // GUESS: the GPU time of the last frame; DynamicResolutionMgr compares it
     // with a fraction of the frame time.
     virtual float GetGpuFrameTime() = 0;                                 // [31]
+    virtual ErrorCode Initialize(const EngineDesc& desc) = 0;            // [32]
+    virtual void Finalize() = 0;                                         // [33]
 };
+
+XGCORE_API void Finalize();
 
 // Holds the engine lock for a scope (the create/release paths of GPU resources).
 struct EngineLock {
