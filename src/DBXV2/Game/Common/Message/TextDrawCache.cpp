@@ -8,9 +8,12 @@ namespace Common {
 namespace Message {
 
 TextDrawCache::~TextDrawCache() {
-    m_unknown08 = nullptr;
-    m_unknown10 = nullptr;
-    m_unknown18 = nullptr;
+    m_unknown08 = 0;
+    m_unknown0c = 0;
+    m_unknown10 = 0;
+    m_unknown14 = 0;
+    m_unknown18 = 0;
+    m_unknown1c = 0;
     m_unknown20 = 0;
     if (m_buffer) {
         HeapFree(m_buffer);
