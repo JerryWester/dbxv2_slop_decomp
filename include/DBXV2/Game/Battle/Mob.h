@@ -44,7 +44,9 @@ struct MobVfxA00 {
     void Func102950();  // sub_140102950
     void Func102810();  // sub_140102810
     void Func102800();  // sub_140102800
-    unsigned char m_pad08[0x04];
+    void Func1023A0();  // sub_1401023a0
+    void Func102AF0(int arg1, int arg2);  // sub_140102af0
+    int m_value08;  // +0x08; SetupState leaves the aura alone unless it is 0
     int m_value0c;  // +0x0c; vf23 skips the two calls while negative
 };
 
@@ -63,6 +65,7 @@ struct MobSubA10 {
     ~MobSubA10();                    // 0x14001f580
     void Reset();                    // sub_14010d7c0 (GUESS: name)
     void Forget(Mob* mob);           // sub_14010d950 (GUESS: name)
+    void Func10D880();               // sub_14010d880
     unsigned char m_pad00[0x10];
     Mob* m_mob10;                    // +0x10 (Mob +0xa20), attacker of the last hit; vf61 falls back to its index
     unsigned char m_pad18[0x08];
@@ -151,6 +154,7 @@ public:
 struct MobBadStatus {
     ~MobBadStatus();          // 0x140104370
     void AddTime(unsigned int* time);  // sub_140105080 (GUESS: name)
+    void Func104800(int state);        // sub_140104800
     unsigned char m_pad000[0x1e8];
     MobRelation* m_relation1e8;  // +0x1e8 (Mob +0x1198)
     MobStatusHook* m_hook1f0;    // +0x1f0 (Mob +0x11a0)
@@ -206,7 +210,9 @@ public:
     unsigned char m_pad364[0x8c];
     int m_state3f0;   // +0x3f0 (Mob +0x15c0); 0x12 and 0x33 enable the awoken rates
     int m_previousState3f4;  // +0x3f4 (Mob +0x15c4)
-    class IMobState* m_states3f8[0x58];  // +0x3f8 (Mob +0x15c8), by MobStateId
+    class IMobState* m_states3f8[0x56];  // +0x3f8 (Mob +0x15c8), by MobStateId
+    void* m_value6a8;  // +0x6a8 (Mob +0x1878), cleared by SetupState
+    void* m_value6b0;
 };
 // Object pointed to by Mob +0x9d8; vf23 calls these resets in order.
 struct MobObj9D8 {
@@ -218,6 +224,7 @@ struct MobObj9D8 {
     void Func17610();  // sub_140117610
     void Play(int a, int b, Eva::EmVector pos, Eva::EmVector dir, int flag);  // sub_140116350 (GUESS: name)
     void Func17380();  // sub_140117380
+    void Func16210();  // sub_140116210
 };
 // Warp in progress, Mob +0x1bf0 (GUESS).
 struct MobSub1BF0 {
@@ -356,7 +363,9 @@ struct MobSub6430 {
     unsigned int m_layer_mask;  // +0xd8 (Mob +0x6508), last mask applied by Mob::vf45
     unsigned char m_pad0dc[0x50];
     int m_value12c;             // +0x12c (Mob +0x655c), returned by GetFpfValue
-    unsigned char m_pad130[0x34];
+    unsigned char m_pad130[0x04];
+    int m_value134;             // +0x134 (Mob +0x6564)
+    unsigned char m_pad138[0x2c];
     unsigned char m_flag164;    // +0x164 (Mob +0x6594), cleared by vf03 for itself
     unsigned char m_pad165[0x03];
     int m_value168;              // +0x168 (Mob +0x6598)
@@ -573,7 +582,7 @@ public:
     virtual void vf147();
     virtual void vf148();
     virtual void vf149();
-    virtual void vf150();
+    virtual void vf150(int arg);
     virtual void vf151();
     virtual void vf152();
     virtual void vf153();
@@ -621,6 +630,7 @@ public:
     void Func141240(int value);         // sub_140141240
     void Func141280(int value);         // sub_140141280
     void Func1412D0(int a, int b);      // sub_1401412d0
+    int Func141500();                   // sub_140141500
     unsigned char m_pad08[0x80];
     float m_value88;  // +0x88
     unsigned char m_pad8c[0x24];
@@ -795,7 +805,37 @@ public:
     void Teleport(const Eva::EmVector* pos);  // 0x1400e73b0 (GUESS: name)
     void SetKind22ec(int value);    // 0x1400d9270
     int Func0C30D0(int keepPitch);  // sub_1400c30d0
-    void Func0E5870(int state, int arg);  // sub_1400e5870
+    void SetupState(int state, int arg);  // 0x1400e5870 (GUESS: name)
+    // Contact counts the player slots have on this fighter (GUESS: names).
+    void RemoveContact(int index, int count) {
+        if (index >= 8) {
+            return;
+        }
+        if (index < 0) {
+            index = m_index44;
+        }
+        m_contacts1b30[index] -= count;
+        if (m_contacts1b30[index] < 0) {
+            m_contacts1b30[index] = 0;
+        }
+        for (int i = 0; i < 8; ++i) {
+            if (m_contacts1b30[i] > 0) {
+                return;
+            }
+        }
+        m_vec1b20 = Eva::EmMathConst::vZero;
+        m_value1b50 = 0;
+        m_vec1b60 = Eva::EmMathConst::vZero;
+    }
+    int GetContact(int index) const {
+        if (index >= 8) {
+            return 0;
+        }
+        if (index < 0) {
+            index = m_index44;
+        }
+        return m_contacts1b30[index];
+    }
     int DelayState(int state);      // 0x1400e2980 (GUESS: name)
     void AddKi(float amount, int notify);  // 0x1400c0c90 (GUESS: name)
     void Heal(float amount);        // 0x1400c0e00 (GUESS: name)
@@ -1066,7 +1106,7 @@ private:
     }
     Eva::EmVector& Forward() { return *reinterpret_cast<Eva::EmVector*>(&m_dir1cd0); }
     void Func0C9A20(int arg1, int arg2);  // sub_1400c9a20
-    void SetDefaultBody(int arg);  // MobSetDefaultBody (sub_1400e52f0)
+    void SetDefaultBody(int arg);  // 0x1400e52f0
     int Func0BC3F0();     // sub_1400bc3f0 (reads +0x676c)
     int Func0C8770();         // 0x1400c8770 (awoken skill +0x08, or -1)
     // Inlined into vf77 and vf79 (GUESS: name).
@@ -1146,7 +1186,8 @@ private:
     MobSub602E0 m_sub1888;              // +0x1888 (0x18B)
     MobVec18 m_vec18a0[9];              // +0x18a0..+0x1978 (0xd8B)
     MobVec18 m_vec1978[9];              // +0x1978..+0x1a50 (0xd8B)
-    unsigned char m_pad1a50[0x08];      // +0x1a50
+    int m_value1a50;                    // +0x1a50
+    unsigned char m_pad1a54[0x04];      // +0x1a54
     MobSub6F480 m_sub1a58;              // +0x1a58 (0x18B)
     Eva::EmVector m_pos1a70;            // +0x1a70
     Eva::EmVector m_previousPos1a80;    // +0x1a80
@@ -1160,10 +1201,7 @@ private:
     Eva::EmVector m_vec1b00;            // +0x1b00, up
     Eva::EmVector m_bodyOffset1b10;     // +0x1b10, what the physics body adds to the position
     Eva::EmVector m_vec1b20;            // +0x1b20
-    unsigned __int64 m_value1b30;       // +0x1b30
-    unsigned __int64 m_value1b38;       // +0x1b38
-    unsigned __int64 m_value1b40;       // +0x1b40
-    unsigned __int64 m_value1b48;       // +0x1b48
+    int m_contacts1b30[8];              // +0x1b30, pushes against each player slot (GUESS: name)
     int m_value1b50;                    // +0x1b50
     unsigned char m_pad1b54[0x0c];      // +0x1b54
     Eva::EmVector m_vec1b60;            // +0x1b60
@@ -1245,7 +1283,9 @@ private:
     Eva::EmVector m_vec1f20;            // +0x1f20
     int m_value1f30;                    // +0x1f30
     int m_value1f34;                    // +0x1f34
-    unsigned char m_pad1f38[0x0c];      // +0x1f38
+    int m_value1f38;                    // +0x1f38
+    int m_value1f3c;                    // +0x1f3c
+    int m_value1f40;                    // +0x1f40
     int m_value1f44;                    // +0x1f44
     unsigned char m_pad1f48[0x80];      // +0x1f48
     int m_knockedOutBy1fc8;             // +0x1fc8
@@ -1279,12 +1319,18 @@ private:
     void* m_unk2850;                    // +0x2850
     void* m_unk2858;                    // +0x2858
     void* m_unk2860;                    // +0x2860
-    unsigned char m_pad2868[0x10];      // +0x2868
+    unsigned char m_pad2868[0x04];      // +0x2868
+    float m_value286c;                  // +0x286c, SetupState sets 10.0f
+    unsigned char m_pad2870[0x08];      // +0x2870
     int m_value2878;                    // +0x2878, DelayState is allowed
     int m_forcedState287c;              // +0x287c, -1 for none (GUESS: name)
     int m_value2880;                    // +0x2880, 1 while action 0xcc delays a state
     int m_value2884;                    // +0x2884
-    unsigned char m_pad2888[0x48];      // +0x2888
+    int m_value2888;                    // +0x2888
+    int m_values288c[14];               // +0x288c
+    int m_value28c4;                    // +0x28c4
+    int m_value28c8;                    // +0x28c8
+    unsigned char m_pad28cc[0x04];      // +0x28cc
     MobSub13B0 m_arr28d0[3];            // +0x28d0..+0x63e0 (0x3b10B)
     int m_value63e0;                    // +0x63e0
     int m_value63e4;                    // +0x63e4
@@ -1299,7 +1345,8 @@ private:
     int m_value668c;                    // +0x668c
     unsigned char m_pad6690[0x18];      // +0x6690
     int m_value66a8;                    // +0x66a8, cleared by vf61
-    unsigned char m_pad66ac[0x2c];      // +0x66ac
+    unsigned char m_pad66ac[0x28];      // +0x66ac
+    int m_value66d4;                    // +0x66d4, effect 0x29 is wanted (GUESS)
     int m_effect29On66d8;               // +0x66d8, set while SetEffect29 has effect 0x29 playing
 };
 

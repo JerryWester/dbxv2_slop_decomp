@@ -25,7 +25,9 @@ struct MobStatsB0 {
     int m_character04;  // +0x004; Mob+0xb4
     int m_partSet08;  // +0x008; Mob+0xb8; costume, also the part set it wears
     int m_model0c;  // +0x00c; Mob+0xbc; character whose model it uses
-    unsigned char m_pad10[0x20];  // +0x010
+    unsigned char m_pad10[0x04];  // +0x010
+    int m_bodyPartSet14;  // +0x014; Mob+0xc4; part set SetDefaultBody puts back, -1 for none
+    unsigned char m_pad18[0x18];  // +0x018
     int m_idleAction30;  // +0x030; Mob+0xe0; replaces the idle action on the ground while bit4 of m_flags00 is set
     int m_idleActionAir34;  // +0x034; Mob+0xe4; the same in the air
     float m_actionRate38;  // +0x038; Mob+0xe8; speed of the actions while bit4 is set
