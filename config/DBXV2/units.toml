@@ -1153,6 +1153,11 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Vfx/ResourceContainer"
+functions = ["0x140966850", "0x1409668d0"]
+complete = true
+
+[[unit]]
 name = "Game/Vfx/Trace"
 complete = true
 functions = [

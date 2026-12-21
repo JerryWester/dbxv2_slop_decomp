@@ -121,7 +121,7 @@ public:
 
     unsigned char m_pad00[0x20];
     std::string m_name;                                // 0x20..0x40
-    unsigned char m_pad40[0x08];
+    Battle::CharacterFileHandle* m_file;               // 0x40; borrowed config file
     std::vector<ObjectResource> m_objects;             // 0x48..0x60
     std::vector<ParticleResource> m_particles;         // 0x60..0x78
     std::vector<TraceResource> m_traces;               // 0x78..0x90

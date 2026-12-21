@@ -6258,6 +6258,22 @@ blockers = ["Claims #671/#692/#1157: obtain a representative independently match
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Vfx/ResourceContainer"
+band = 2
+reason = "#1495/C613: two typed resource queries,largest147B;borrowed file-data loop and existing virtual GetData contract."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x140966850", "0x1409668d0"]
+scope_notes = "#1495: both owned bodies confirm ResourceContainer+40 file handle,virtual slot4,const data prefix count+c/offset+10 and48B records. Scope is only these two queries,not the full ResourceContainer API or allocation."
+class_recovery = "partial"
+recovery_notes = "Caller-view fields remain a minimum prefix;only borrowed file query ownership/layout reviewed. Constructor,destructor,virtual interface,full allocation and other methods remain unknown."
+behavior = "Return first type-matching particle pool config;pool size uses positive first count or fallback8. Borrowed null file-data returns null/default;existing relative-offset/bounds and unchecked record access preserved."
+discoveries = ["#1495/C613: owned two-root261B read confirms only one CharacterFileHandle::GetData() const virtual slot4 per root,no fixed callees/globals. Shared m_pad40[8] becomes borrowed file pointer with unchanged110 caller-view size;all other declarations/bodies unchanged.", "File prefix count u16+c and relative record offset u32+10;48B records have config four ints+0..f and type byte+10. GUESS names only;no native file contents,providers,constructor/destructor or other methods read.", "The scoped query prefix/layout are reviewed;full allocation/base/lifetime and original nominal file format remain unknown.", "#1495 calibration: 0.1708 claim-to-verification wall hours,3 actual C++ compiler invocations (one missing concrete handle-header include,then2 supported matching forms). Not active labor or cumulative historical work.", "#1495 first successful source matches GetPoolSize147/147B;GetParticlePoolConfig106/native114 has default-null register initialization after virtualcall. Natural result-local/assign-and-break form reflects native pre-call default lifetime and matches114/114;no register constraints,flags,visibility or exception changes.", "#1495 2/2 listed261/261B exact;both virtual slot4 call offsets22/25 reviewed with receiver+40 and existing const GetData declaration. Zero fixed-call/data relocations and zero reloc_targets findings. GUESS file-data view retains16-bit count/index,32-bit wrapped relative offset and unchecked record access;no contents read.", "#1495 full required-toolchain NJ 306.166s actual0/dry no-work;119 tooling tests pass. All8838 old exacts preserved,now8840;all42831 old source byte/reference maps preserved,now42835 across782 source units. All781 old complete COFF objects retain code/data/EH/RTTI/vtables/directives and full relocation descriptors: 768 raw-identical,13 timestamp-only,0 order-only.", "#1495 original read261code+440PEmetadata+4unique owned unwind-header bytes;no code reread or provider/data/literal. Shared-header edit is exactly one8B field split with+40/+48/+108/110-size assertions. Eight exact functions in5 prior consumer TUs retain source maps/complete objects. Initial no-reread guard stopped before duplicate shared xdata header;resumption reused cached4B and read only second147B. Read artifacts retained and readers retired.", "#1495 shared baseline.py scanned historical ignored archives and reported missing comparison targets despite exit0. That output is not the sole baseline;manifest-scoped before/after snapshots and copies of all781 then-current source objects establish preservation. Full class recovery,actual allocation/hierarchy/lifetime,file contents/nominal format,native detailed unwind semantics and game execution remain unverified."]
+elapsed_hours = 0.1708
+iterations = 3
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Vfx/Trace"
 band = 3
 reason = "Claim #662: recovered full XG::Game::Vfx::Trace TU (0x14095f8e0..0x1409601b6, 13 functions, zero gaps). 11/13 exact (including vf02 0x202B and JobDraw 0xc6B); only Update (0x16b vs 0x169, same 1-instruction mov edx,eax sfix32 regalloc diff as ColorFade::Update) and RegisterJob<Trace> (0xd7 vs 0xd9, 2B PMF regalloc) differ."

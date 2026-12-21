@@ -44622,8 +44622,8 @@
 0x1409665f0 0x193 sub_1409665f0 kind=func
 0x140966783 0xbc frag_140966783 kind=frag
 0x14096683f 0xb frag_14096683f kind=frag
-0x140966850 0x72 sub_140966850 kind=func
-0x1409668d0 0x93 sub_1409668d0 kind=func
+0x140966850 0x72 ?GetParticlePoolConfig@ResourceContainer@Vfx@Game@XG@@QEAAPEBUParticlePoolConfig@234@_N@Z kind=func
+0x1409668d0 0x93 ?GetPoolSize@ResourceContainer@Vfx@Game@XG@@QEAAIE@Z kind=func
 0x140966970 0x4e sub_140966970 kind=func
 0x1409669c0 0x13c nt_ki_blast_type_1409669C0 kind=func  # guess
 0x140966b00 0x21 sub_140966b00 kind=func
