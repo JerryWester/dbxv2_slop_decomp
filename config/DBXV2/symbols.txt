@@ -16684,7 +16684,7 @@
 0x140361360 0x3e ?SetPaused@Handle@Sound@Game@XG@@QEAAXHH@Z kind=func
 0x14036139e 0x43 frag_14036139e kind=frag
 0x1403613e1 0xb frag_1403613e1 kind=frag
-0x1403613f0 0x124 ?sub_1403613f0@Menu@Game@XG@@YAHPEAXHHHHH@Z kind=func  # inferred ABI/table binding; #403
+0x1403613f0 0x124 ?PlayCue@Handle@Sound@Game@XG@@QEAAHHHHHH@Z kind=func  # GUESS behavior name; C588 reviewed Handle fields/caller ABI  # inferred ABI/table binding; #403
 0x140361520 0x68 ?ResolveAndPlay@Handle@Sound@Game@XG@@QEAAHPEAXHHHH@Z kind=func
 0x140361590 0x8f ?PlayWithParameters@Handle@Sound@Game@XG@@QEAAHHHHHHHH@Z kind=func
 0x140361620 0x5b ?ResetFade@Handle@Sound@Game@XG@@QEAAXXZ kind=func

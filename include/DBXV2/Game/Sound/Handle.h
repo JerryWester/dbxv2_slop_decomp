@@ -30,6 +30,9 @@ public:
     void SetPaused(int paused, int fade_ms);  // 0x140361360
     void SetMuted(int muted);  // 0x140361aa0
 
+    // GUESS: cue playback routing; provider operations retain opaque call contracts.
+    int PlayCue(int cue, int attack_ms, int mode, int unused, int flags);  // 0x1403613f0
+
     int ResolveAndPlay(void* cue, int priority, int mode, int unused, int flags);  // 0x140361520
     int PlayWithParameters(int cue, int priority, int release_ms, int temporary_value, int mode, int unused, int flags);  // 0x140361590
     void ResetFade();  // 0x140361620

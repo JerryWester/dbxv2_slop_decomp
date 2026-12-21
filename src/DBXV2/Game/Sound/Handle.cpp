@@ -2,6 +2,7 @@
 #include "XG/Heap.h"
 #include "Game/Common/FrameTiming.h"
 #include <cmath>
+#include <cstddef>
 
 namespace XG {
 namespace Log { XGCORE_API void OutputString(const char* name, const char* format, ...); }
@@ -27,6 +28,13 @@ struct SoundSys81F0 {
 extern SoundSys81F0* g_sound_sys_81f0;  // dat_1415681f0
 
 extern "C" {
+// Caller-only identities; provider bodies and owner layout remain external.
+int sub_140992998(void* owner);
+int sub_140363230(SoundSys81F0* system, int cue_id);
+void sub_140996390(void* player, void* owner, int cue);
+void sub_140996754(void* player, int flags);
+int sub_140995e14(void* player);
+int sub_140996c4c(void* player);
 void* sub_14099b5e0(const int* config, void* work, int work_size);
 void* sub_14099a7c4(const int* config, void* work, int work_size);
 void sub_140997344(void* player);
@@ -248,6 +256,49 @@ void Handle::SetMuted(int muted) {
     }
 }
 #pragma float_control(pop)
+
+int Handle::PlayCue(int cue, int attack_ms, int mode, int, int flags) {
+    static_assert(sizeof(Handle) == 0x80, "Reviewed Handle extent");
+    static_assert(offsetof(Handle, m_player) == 0x18, "Observed player field");
+    static_assert(offsetof(Handle, m_owner) == 0x20, "Observed opaque owner field");
+    static_assert(offsetof(Handle, m_playback) == 0x28, "Observed cue/playback pair");
+    static_assert(offsetof(Handle, m_attack_time) == 0x3c, "Observed attack duration");
+    if (m_player == nullptr || m_owner == nullptr || !sub_140992998(m_owner)) {
+        return 0;
+    }
+    SoundSys81F0* system = g_sound_sys_81f0;
+    if (sub_140363230(system, m_cue_id)) {
+        return 0;
+    }
+    float category = system->GetCategoryVolume(m_category);
+    sub_140996c24(m_player, category * m_volume * m_fade_scale * m_mute_scale);
+    if (m_attack_time != attack_ms) {
+        sub_14099a350(m_player, attack_ms);
+        m_attack_time = attack_ms;
+    }
+    if (m_playback.low != cue) {
+        m_playback.low = cue;
+        sub_140996390(m_player, m_owner, cue);
+    }
+    sub_140996754(m_player, flags);
+    int playback = -1;
+    switch (mode) {
+    case 1:
+        StopWithReleaseTime(500);
+        // Fall through to the same provider entry as mode 0.
+    case 0:
+        playback = sub_140996c4c(m_player);
+        break;
+    case 2:
+        playback = sub_140995e14(m_player);
+        break;
+    }
+    m_playback.id = playback;
+    if (playback == -1) {
+        return 0;
+    }
+    return 1;
+}
 
 int Handle::ResolveAndPlay(void* cue, int priority, int mode, int unused, int flags) {
     if (m_player != nullptr && m_owner != nullptr && cue != nullptr) {
