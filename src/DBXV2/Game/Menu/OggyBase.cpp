@@ -74,7 +74,39 @@ void sub_1402c77e0(Common::OggyBase* self);
 void sub_1402c7810(Common::OggyBase* self);
 void* sub_1402edf90();
 void* sub_1402ed5d0();
-void sub_14066ce70(void* context);
+void sub_14066ce70(const OggyEventPrefix* event, void* second, void* context);
+
+// Caller-only event query contract; the external 47-byte helper is not recovered.
+extern "C" int sub_140661540(const OggyEventPrefix* event, int index);
+// GUESS: dialog closed without a decision; byte owner unknown.
+extern unsigned char dat_14158cf04;
+
+void sub_14066ce70(const OggyEventPrefix* event, void*, void* context) {
+    OggyBase* self = static_cast<OggyBase*>(context);
+    static_assert(offsetof(OggyBase, m_unk1b4) == 0x1b4, "Observed menu flag word");
+    if (sub_140661540(event, 0)) {
+        self->vf13(event);
+        return;
+    }
+    if (sub_140661540(event, 1)) {
+        self->vf14(event);
+        return;
+    }
+    if (sub_140661540(event, 2)) {
+        self->vf15(event);
+        return;
+    }
+    if (sub_140661540(event, 3)) {
+        self->vf16(event);
+        return;
+    }
+    if (std::strcmp(event->name, "dialog_close_nodecide") == 0) {
+        self->m_unk1b4 |= 0x40;
+        dat_14158cf04 = 1;
+    } else {
+        self->vf17(event);
+    }
+}
 
 // Existing client contract for the locale/text suffix; provider body is external.
 const char* sub_1402b9940();

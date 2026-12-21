@@ -8,15 +8,19 @@ namespace Menu {
 // GUESS: name. Only the borrowed callback record's accessed prefix is known;
 // this is not an allocation size or a recovered middleware value definition.
 struct OggyEventPrefix {
-    unsigned char opaque00[0x10];
+    const char* name;  // GUESS: borrowed name, observed by the UI callback.
+    unsigned char opaque08[8];
     int value_count;
     unsigned char opaque14[4];
     int value_type;  // Observed numeric tag checked by LobbyMenu slot14.
     unsigned char opaque1c[0x0c];
     double first_number;
 };
+static_assert(offsetof(OggyEventPrefix, name) == 0, "event name");
 static_assert(offsetof(OggyEventPrefix, value_count) == 0x10, "event count");
+static_assert(offsetof(OggyEventPrefix, value_type) == 0x18, "event type");
 static_assert(offsetof(OggyEventPrefix, first_number) == 0x28, "event number");
+static_assert(sizeof(OggyEventPrefix) == 0x30, "unchanged borrowed event prefix");
 // Two-number event view (TtlMenuTopMenu and EditComment slot17).
 struct EventNumbersPrefix {
     OggyEventPrefix first;

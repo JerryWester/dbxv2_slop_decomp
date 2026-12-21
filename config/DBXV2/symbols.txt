@@ -29617,7 +29617,7 @@
 0x14066cd90 0x36 ??1OggyBaseSe@Menu@Game@XG@@UEAA@XZ kind=func  # inferred destructor; #403
 0x14066cdd0 0x3c ??_GOggyBase@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x14066ce10 0x56 ??_GOggyBaseSe@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x14066ce70 0xf3 sub_14066ce70 kind=func
+0x14066ce70 0xf3 ?sub_14066ce70@Menu@Game@XG@@YAXPEBUOggyEventPrefix@123@PEAX1@Z kind=func  # corrected three-argument UI callback; C588/C592
 0x14066cf70 0x13 ?vf15@OggyBase@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=leaf   # inferred ABI/table binding; #403
 0x14066cf90 0x14 ?vf14@OggyBase@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=leaf   # inferred ABI/table binding; #403
 0x14066cfb0 0x8 ?vf13@OggyBase@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=leaf   # inferred ABI/table binding; #403; event arg from dispatcher sub_14066ce70 #761
@@ -69035,7 +69035,7 @@
 0x140eb0e62 0x6 sub_140eb0e62 kind=leaf
 0x140eb0e68 0x6 sub_140eb0e68 kind=leaf
 0x140eb0e6e 0x12 sub_140eb0e6e kind=leaf
-0x140eb0e80 0x6 sub_140eb0e80 kind=leaf
+0x140eb0e80 0x6 strcmp kind=leaf  # C592 coordinator verified CRT string strcmp import stub/IAT140f5ad90; provider unread
 0x140eb0e86 0x6 sub_140eb0e86 kind=leaf
 0x140eb0e8c 0x6 sub_140eb0e8c kind=leaf
 0x140eb0e92 0x6 sub_140eb0e92 kind=leaf

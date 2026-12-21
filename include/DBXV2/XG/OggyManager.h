@@ -15,7 +15,7 @@ public:
 
 // GUESS: distinct borrowed result of manager slot12. Only slots0/2 are observed;
 // slot1 is unknown. No full extent, ownership or relationship to OggyTextureSet
-// is recovered. Names/text retain the MsgData API\'s opaque pointer contract.
+// is recovered. Names/text retain the MsgData API's opaque pointer contract.
 class OggyManagerSlot12Object {
 public:
     virtual void vf00(int value) = 0;

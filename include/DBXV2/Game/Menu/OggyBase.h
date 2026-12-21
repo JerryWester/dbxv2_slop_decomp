@@ -10,6 +10,7 @@
 namespace XG {
 namespace Eva { class EmDrawContext; }
 namespace Game {
+namespace Menu { struct OggyEventPrefix; }
 namespace Common {
 
 // GUESS: borrowed UI ABI view names. Only the observed string argument and
@@ -81,7 +82,10 @@ struct OggyUiPrefix {
         void* unknown_slot33;
         // slot34: opaque handle compared with the drawing callback player.
         void* (*get_slot34)(OggyUiPrefix* self);
-        void (*set_callback)(OggyUiPrefix* self, void (*callback)(void* context), void* context);
+        void (*set_callback)(OggyUiPrefix* self,
+                             void (*callback)(const Menu::OggyEventPrefix* event,
+                                              void* second, void* context),
+                             void* context);
         std::uintptr_t (*lookup)(OggyUiPrefix* self, const char* name);
         void (*invoke)(OggyUiPrefix* self, const char* method, void* result,
                        int count, const OggyUiValuePrefix* arguments);
@@ -260,7 +264,6 @@ static_assert(sizeof(OggyBase) == 0x1b0, "common oggy size");
 }  // namespace Common
 
 namespace Menu {
-struct OggyEventPrefix;
 
 // Adds slots 12..17 to the inherited common interface. Names and event type
 // remain inferred; the rest of the object and original API are not recovered.
@@ -285,6 +288,7 @@ public:
     friend void sub_14066d850(OggyBase* self, int enabled);
     friend void sub_14066dbd0(OggyBase* self);
     friend void sub_14066d890(OggyBase* self, int first, int second, int third);
+    friend void sub_14066ce70(const OggyEventPrefix* event, void* second, void* context);
 
 protected:
     // GUESS: behavior-derived name. Updates bits in the existing menu flag word.
