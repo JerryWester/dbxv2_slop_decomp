@@ -267,3 +267,115 @@ void sub_140363bf0(void* value) {
     }
 }
 }}}
+
+
+namespace XG { namespace Game { namespace Sound {
+// GUESS names; preserve the existing free-function caller ABIs.
+// 0x140363290: report pointer membership in the active handle vector.
+void QueryHandleRegistration(int* out_status, void* handle) {
+    System* system = System::GetInstancePtr();
+    MonitorLock lock(g_sound_monitor);
+    *out_status = 0;
+    auto it = system->m_handles.begin();
+    auto end = system->m_handles.end();
+    for (; it != end; ++it) {
+        if (handle == *it) {
+            *out_status = 1;
+            break;
+        }
+    }
+}
+
+// 0x1403636d0: update the playback flag on all matching cue handles.
+void SetCuePlaybackFlag(int cue, int flag) {
+    System* system = System::GetInstancePtr();
+    MonitorLock lock(g_sound_monitor);
+    for (auto it = system->m_handles.begin(); system->m_handles.end() != it; ++it) {
+        Handle* handle = *it;
+        if (cue == handle->GetCueId()) handle->SetPlaybackFlag(flag);
+    }
+}
+}}}
+
+
+namespace XG { namespace Game { namespace Sound {
+// GUESS names and parameter names, preserving the observed free-function ABIs.
+// 0x140363770: negative bank type selects all; cue is queried in either case.
+void SetBankTypePaused(int paused, int bank_type, int fade_ms) {
+    System* system = System::GetInstancePtr();
+    MonitorLock lock(g_sound_monitor);
+    for (auto it = system->m_handles.begin(); system->m_handles.end() != it; ++it) {
+        Handle* handle = *it;
+        int cue = handle->GetCueId();
+        if (bank_type < 0 || bank_type == (cue >= 0x28b ? 0 : dat_140fd1934[cue].type))
+            handle->SetPaused(paused, fade_ms);
+    }
+}
+
+// 0x140363840: the first argument is pause mode, not the caller's guessed channel.
+void SetCuePaused(int paused, int cue, int fade_ms) {
+    System* system = System::GetInstancePtr();
+    MonitorLock lock(g_sound_monitor);
+    for (auto it = system->m_handles.begin(); system->m_handles.end() != it; ++it) {
+        Handle* handle = *it;
+        if (cue == handle->GetCueId()) handle->SetPaused(paused, fade_ms);
+    }
+}
+
+// Stop helpers release the monitor before the existing opaque provider update.
+// 0x140364060
+void StopBankType(int bank_type, int release_ms) {
+    {
+        System* system = System::GetInstancePtr();
+        MonitorLock lock(g_sound_monitor);
+        for (auto it = system->m_handles.begin(); system->m_handles.end() != it; ++it) {
+            Handle* handle = *it;
+            int cue = handle->GetCueId();
+            if (bank_type < 0 || bank_type == (cue >= 0x28b ? 0 : dat_140fd1934[cue].type))
+                handle->StopWithReleaseTime(release_ms);
+        }
+    }
+    sub_14099c4e8();
+}
+
+// 0x140364130
+void StopCue(int cue, int release_ms) {
+    {
+        System* system = System::GetInstancePtr();
+        MonitorLock lock(g_sound_monitor);
+        for (auto it = system->m_handles.begin(); system->m_handles.end() != it; ++it) {
+            Handle* handle = *it;
+            if (cue == handle->GetCueId()) handle->StopWithReleaseTime(release_ms);
+        }
+    }
+    sub_14099c4e8();
+}
+
+// 0x1403641e0: both endpoints are inclusive signed cue ids.
+void StopCueRange(int first, int last, int release_ms) {
+    {
+        System* system = System::GetInstancePtr();
+        MonitorLock lock(g_sound_monitor);
+        for (auto it = system->m_handles.begin(); system->m_handles.end() != it; ++it) {
+            Handle* handle = *it;
+            int cue = handle->GetCueId();
+            if (first <= cue && last >= cue) handle->StopWithReleaseTime(release_ms);
+        }
+    }
+    sub_14099c4e8();
+}
+
+// 0x140364290
+void StopPlayback(int cue, int playback_low, int release_ms) {
+    {
+        System* system = System::GetInstancePtr();
+        MonitorLock lock(g_sound_monitor);
+        for (auto it = system->m_handles.begin(); system->m_handles.end() != it; ++it) {
+            Handle* handle = *it;
+            if (cue == handle->GetCueId() && playback_low == handle->GetPlaybackLow())
+                handle->StopWithReleaseTime(release_ms);
+        }
+    }
+    sub_14099c4e8();
+}
+}}}

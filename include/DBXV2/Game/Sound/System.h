@@ -36,6 +36,14 @@ private:
     // Retain the existing update-helper ABI; its original nominal API is unknown.
     friend void sub_1403644c0(System* system);
     friend void Menu::sub_140363bf0(void* handle);
+    friend void QueryHandleRegistration(int* out_status, void* handle);
+    friend void SetCuePlaybackFlag(int cue, int flag);
+    friend void SetBankTypePaused(int paused, int bank_type, int fade_ms);
+    friend void SetCuePaused(int paused, int cue, int fade_ms);
+    friend void StopBankType(int bank_type, int release_ms);
+    friend void StopCue(int cue, int release_ms);
+    friend void StopCueRange(int first, int last, int release_ms);
+    friend void StopPlayback(int cue, int playback_low, int release_ms);
     struct BankRequest {
         Battle::CharacterFileHandle* file;
         void* bank;             // opaque provider handle
