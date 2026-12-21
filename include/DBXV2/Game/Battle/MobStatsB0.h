@@ -24,6 +24,8 @@ struct MobStatsB0 {
         char m_code00[4];  // short name
         unsigned char m_pad04[0x32];
         unsigned short m_kind36;  // +0x36
+        short m_voice38;  // +0x38, said when the transformation of the skill starts
+        short m_firstKind3a;  // +0x3a, the later kinds use the voices after it, -1 for none
     };
     struct Skill {
         SkillData* m_data00;
@@ -39,7 +41,9 @@ struct MobStatsB0 {
     int m_model0c;  // +0x00c; Mob+0xbc; character whose model it uses
     int m_value10;  // +0x010; Mob+0xc0; RevertForm compares it with 5 for "GHL"
     int m_bodyPartSet14;  // +0x014; Mob+0xc4; part set SetDefaultBody puts back, -1 for none
-    unsigned char m_pad18[0x18];  // +0x018
+    unsigned char m_pad18[0x10];  // +0x018
+    int m_formColor28;  // +0x028; Mob+0xd8; colour set of the transformations that have none of their own
+    float m_formRate2c;  // +0x02c; Mob+0xdc; StartForm copies it to m_factor0d8
     int m_idleAction30;  // +0x030; Mob+0xe0; replaces the idle action on the ground while bit4 of m_flags00 is set
     int m_idleActionAir34;  // +0x034; Mob+0xe4; the same in the air
     float m_actionRate38;  // +0x038; Mob+0xe8; speed of the actions while bit4 is set
@@ -118,7 +122,8 @@ struct MobStatsB0 {
     unsigned char m_unknown250[0xac];  // +0x250
     float m_factor2fc;  // +0x2fc
     int m_partner300;  // +0x300; Mob+0x3b0; partner index,-1 for none
-    unsigned char m_pad304[0x08];  // +0x304
+    int m_value304;  // +0x304; Mob+0x3b4
+    unsigned char m_pad308[0x04];  // +0x308
     int m_value30c;  // +0x30c
     unsigned char m_pad310[0x04];  // +0x310
     int m_values314[0x7];  // +0x314; Mob+0x3c4; seven values passed to battle system and zeroed by vf61
