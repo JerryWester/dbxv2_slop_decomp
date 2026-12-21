@@ -8,6 +8,12 @@
 
 namespace XG {
 namespace Eva {
+class Skeleton;
+}  // namespace Eva
+}  // namespace XG
+
+namespace XG {
+namespace Eva {
 class EmDrawContext;
 }  // namespace Eva
 namespace Game {
@@ -45,6 +51,8 @@ struct MobVfxA00 {
     void Func102810();  // sub_140102810
     void Func102800();  // sub_140102800
     void Func1023A0();  // sub_1401023a0
+    void Hide();        // sub_1401025c0 (GUESS: name)
+    void Func103570(int arg);  // sub_140103570
     void Func102AF0(int arg1, int arg2);  // sub_140102af0
     int m_value08;  // +0x08; SetupState leaves the aura alone unless it is 0
     int m_value0c;  // +0x0c; vf23 skips the two calls while negative
@@ -128,6 +136,8 @@ struct MobObj11B8 {
 struct MobObj11C0 {
     void Reset();      // sub_140114f80 (GUESS: name)
     void Func114F70();  // sub_140114f70 (sets +0x74 to 1)
+    int Func114F30(int kind);   // sub_140114f30
+    void Func115010(int kind);  // sub_140115010
     void Func115040();  // sub_140115040
 };
 struct MobObj11B0 {
@@ -315,7 +325,8 @@ struct MobSub1FD0 {
     int m_count314;     // +0x314 (Mob +0x22e4); vf21 clears it and calls body slot 43
     unsigned char m_pad318[0x04];
     int m_kind31c;      // +0x31c (Mob +0x22ec); vf19 keeps the body for some kinds
-    unsigned char m_pad320[0x08];
+    unsigned char m_pad320[0x04];
+    int m_value324;     // +0x324 (Mob +0x22f4)
     int m_partSet328;   // +0x328 (Mob +0x22f8), part set worn for the action, -1 for none
     int m_restore32c;   // +0x32c (Mob +0x22fc), the next action puts the costume back on
     int m_event_id330;  // +0x330 (Mob +0x2300), passed to QmlIdToEventCast
@@ -422,7 +433,9 @@ struct MobList6678 {
 
 // Result of MobBody slot 104; vf21 resets +0x7c to 1.0f.
 struct MobBodyAnim {
-    unsigned char m_pad00[0x48];
+    unsigned char m_pad00[0x28];
+    int m_value28;  // +0x28, RevertForm hands it back to vf21
+    unsigned char m_pad2c[0x1c];
     unsigned int m_flags48;  // +0x48
     unsigned char m_pad4c[0x30];
     float m_value7c;  // +0x7c
@@ -459,7 +472,7 @@ public:
     virtual void vf24();
     virtual void vf25();
     virtual void SetPartSet(int index);  // slot 26 (GUESS: name)
-    virtual void vf27();
+    virtual void vf27(int partSet, int arg2, int arg3);
     virtual void vf28();
     virtual int GetFpfVariant();  // slot 29 (GUESS: name)
     virtual void vf30();
@@ -497,7 +510,7 @@ public:
     virtual void vf62();
     virtual void vf63();
     virtual void vf64();
-    virtual void vf65();
+    virtual int GetRootNode(int arg);  // slot 65 (GUESS: name)
     virtual void vf66(Eva::EmVector* out, int bone);
     virtual void vf67();
     virtual void vf68();
@@ -562,9 +575,9 @@ public:
     virtual void vf127();
     virtual void vf128();
     virtual void vf129();
-    virtual void vf130();
-    virtual void vf131();
-    virtual void vf132();
+    virtual void vf130(int arg1, const char* prefix);  // slot 130, material names by prefix
+    virtual void vf131(int arg1, const char* prefix);
+    virtual void vf132(int color, int arg2, const char* prefix);
     virtual void vf133();
     virtual void vf134();
     virtual void vf135();
@@ -598,7 +611,7 @@ public:
     virtual void vf163();
     virtual void vf164();
     virtual void vf165();
-    virtual void vf166();
+    virtual Eva::Skeleton* GetSkeleton();  // slot 166 (GUESS: name)
     virtual void vf167();
     virtual void vf168();
     virtual void vf169();
@@ -804,7 +817,7 @@ public:
     int GetFpfValue();              // 0x1400cff30 (GUESS: name)
     void Teleport(const Eva::EmVector* pos);  // 0x1400e73b0 (GUESS: name)
     void SetKind22ec(int value);    // 0x1400d9270
-    int Func0C30D0(int keepPitch);  // sub_1400c30d0
+    int TurnToRoot(int keepPitch);  // 0x1400c30d0 (GUESS: name)
     void SetupState(int state, int arg);  // 0x1400e5870 (GUESS: name)
     // Contact counts the player slots have on this fighter (GUESS: names).
     void RemoveContact(int index, int count) {
@@ -857,7 +870,7 @@ public:
     void ResetDamageState();        // 0x1400e5510 (GUESS: name)
     void ReplaceAction(int bacId);  // 0x1400c4340 (GUESS: name)
     void ClearSkillOverride();      // 0x1400d55d0 (GUESS: name)
-    void Func0EAFD0(float arg);     // sub_1400eafd0
+    void ApplyPull(float seconds);  // 0x1400eafd0 (GUESS: name)
     void Func121160();              // sub_140121160
     int GetControlKind();   // 0x1400c9340; 0 and 1 local, 2 and 3 remote
     int IsLocal();          // 0x1400d0210
@@ -1105,7 +1118,10 @@ private:
         }
     }
     Eva::EmVector& Forward() { return *reinterpret_cast<Eva::EmVector*>(&m_dir1cd0); }
-    void Func0C9A20(int arg1, int arg2);  // sub_1400c9a20
+    void RevertForm(int hideAura, int keepStatus);  // 0x1400c9a20 (GUESS: name)
+    int Func0E1840(int form, int* color);  // sub_1400e1840
+    void Func0E7A00(int arg);  // nt_ki_blast_type_1400E7A00
+    void Func0D1A90(int kind, const Eva::EmVector* velocity, const Eva::EmVector* arg3, float seconds);  // sub_1400d1a90
     void SetDefaultBody(int arg);  // 0x1400e52f0
     int Func0BC3F0();     // sub_1400bc3f0 (reads +0x676c)
     int Func0C8770();         // 0x1400c8770 (awoken skill +0x08, or -1)

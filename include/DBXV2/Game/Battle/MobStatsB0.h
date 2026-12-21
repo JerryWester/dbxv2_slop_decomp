@@ -25,7 +25,7 @@ struct MobStatsB0 {
     int m_character04;  // +0x004; Mob+0xb4
     int m_partSet08;  // +0x008; Mob+0xb8; costume, also the part set it wears
     int m_model0c;  // +0x00c; Mob+0xbc; character whose model it uses
-    unsigned char m_pad10[0x04];  // +0x010
+    int m_value10;  // +0x010; Mob+0xc0; RevertForm compares it with 5 for "GHL"
     int m_bodyPartSet14;  // +0x014; Mob+0xc4; part set SetDefaultBody puts back, -1 for none
     unsigned char m_pad18[0x18];  // +0x018
     int m_idleAction30;  // +0x030; Mob+0xe0; replaces the idle action on the ground while bit4 of m_flags00 is set
@@ -102,7 +102,7 @@ struct MobStatsB0 {
     unsigned int m_unknown170;  // +0x170
     float m_factor174;  // +0x174
     unsigned char m_unknown178[0xd4];  // +0x178
-    float m_effectHeight24c;  // +0x24c; Mob+0x2fc; PlayEffect raises the effect by it (GUESS: name)
+    float m_centerHeight24c;  // +0x24c; Mob+0x2fc; middle of the body above the position
     unsigned char m_unknown250[0xac];  // +0x250
     float m_factor2fc;  // +0x2fc
     int m_partner300;  // +0x300; Mob+0x3b0; partner index,-1 for none
@@ -110,7 +110,8 @@ struct MobStatsB0 {
     int m_value30c;  // +0x30c
     unsigned char m_pad310[0x04];  // +0x310
     int m_values314[0x7];  // +0x314; Mob+0x3c4; seven values passed to battle system and zeroed by vf61
-    unsigned char m_pad330[0x10];  // +0x330
+    unsigned char m_pad330[0x0c];  // +0x330
+    int m_value33c;  // +0x33c; Mob+0x3ec
 
     // Ki an action gives (GUESS: name).
     float GetKiGain() const {

@@ -3378,9 +3378,7 @@
 0x1400c2ee0 0x27 sub_1400c2ee0 kind=leaf
 0x1400c2f10 0x16 sub_1400c2f10 kind=leaf
 0x1400c2f30 0x1a0 ?SetEffect29@Mob@Battle@Game@XG@@QEAAXHH@Z kind=func
-0x1400c30d0 0xbb sub_1400c30d0 kind=func
-0x1400c318b 0x200 frag_1400c318b kind=frag
-0x1400c338b 0x82 frag_1400c338b kind=frag
+0x1400c30d0 0x33d ?TurnToRoot@Mob@Battle@Game@XG@@QEAAHH@Z kind=func
 0x1400c3410 0x699 XG::Game::Battle::Mob::vf38 kind=func  # guess
 0x1400c3ac0 0x1b sub_1400c3ac0 kind=leaf
 0x1400c3ae0 0x4b sub_1400c3ae0 kind=func
@@ -3554,7 +3552,7 @@
 0x1400c9961 0x9f frag_1400c9961 kind=frag
 0x1400c9a00 0x10 frag_1400c9a00 kind=frag
 0x1400c9a10 0x7 sub_1400c9a10 kind=leaf
-0x1400c9a20 0x8f3 sub_1400c9a20 kind=func
+0x1400c9a20 0x8f3 ?RevertForm@Mob@Battle@Game@XG@@AEAAXHH@Z kind=func
 0x1400ca320 0xd98 nt_awoken_skills_1400CA320 kind=func  # guess
 0x1400cb0c0 0x76 ?vf63@Mob@Battle@Game@XG@@UEAAXXZ kind=func  # medium
 0x1400cb140 0x53b XG::Game::Battle::Mob::vf75 kind=func  # guess
@@ -4013,9 +4011,7 @@
 0x1400eab10 0x3c4 frag_1400eab10 kind=frag
 0x1400eaed4 0x28 frag_1400eaed4 kind=frag
 0x1400eaefc 0xc5 frag_1400eaefc kind=frag
-0x1400eafd0 0x108 sub_1400eafd0 kind=func
-0x1400eb0d8 0x70 frag_1400eb0d8 kind=frag
-0x1400eb148 0x6c frag_1400eb148 kind=frag
+0x1400eafd0 0x1e4 ?ApplyPull@Mob@Battle@Game@XG@@QEAAXM@Z kind=func
 0x1400eb1c0 0x3c sub_1400eb1c0 kind=func
 0x1400eb1fc 0x17e frag_1400eb1fc kind=frag
 0x1400eb37a 0x33 frag_1400eb37a kind=frag
