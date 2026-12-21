@@ -966,6 +966,19 @@ behavior = "Plays action 0x126 (breaking the guard gauge first if stamina is emp
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/MobShareStateLockSkill"
+band = 4
+reason = "#1419: both sides of a lock (grab type) skill. 4/9 exact, all written."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x1401302d0", "0x1401302e0", "0x140130330", "0x140130490", "0x1401306b0", "0x1401306e0", "0x1401307b0", "0x140130d10", "0x140131000"]
+scope_notes = "Vtable slots from RTTI, constructor from the state factory 0x140118f20."
+class_recovery = "partial"
+recovery_notes = "Structure checked instruction by instruction. LockSkill OnEnter 8.2%: retail tests the five throw ids with one bt mask over 0x258..0x276, ours splits off 0x276 (switch and five || orders tried). LockSkillDamage OnEnter 97.6%, OnUpdates 90.9% and 98.8%: one or two moved instructions. UpdateLockSteps 35.7% (0x55b vs 0x55e): register allocation in the inlined cone test and throw arc."
+behavior = "The link at Mob+0xa10 holds attacker, victim, next linked action, end state and step flags; both states run the linked actions through UpdateLockSteps and end with down recovery when either fighter is gone or idle. Step flag 0x8000 throws the victim in an arc at the fighter the attacker is locked on to, if that one is within a narrow cone 3 to 40 units ahead. The victim gets 60 frames of stun by default (or the link's own time) and can cancel out with CanEnterAction. Skills JBK and JBR let a knocked-out fighter fall."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/MobShareStateParalysisDamage"
 band = 1
 reason = "#1407: paralysis. 3/3 exact."

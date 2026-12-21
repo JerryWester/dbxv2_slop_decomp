@@ -161,38 +161,6 @@ public:
 };
 static_assert(sizeof(MobShareStateHypnoRecovery) == 0x28, "MobShareStateHypnoRecovery size");
 
-class MobShareStateLockSkill : public MobStateShareBase {
-public:
-    explicit MobShareStateLockSkill(Mob* mob)
-        : MobStateShareBase(mob, MOB_STATE_LOCK_SKILL, -1), m_value28(0) {}
-    void OnEnter() override;                  // [1] 0x140130330
-    void OnExit() override;                   // [2] 0x1401302d0
-    int OnUpdate(float dt) override;          // [3] 0x1401306e0
-
-private:
-    int m_value28;
-};
-static_assert(sizeof(MobShareStateLockSkill) == 0x30, "MobShareStateLockSkill size");
-
-class MobShareStateLockSkillDamage : public MobStateShareBase {
-public:
-    explicit MobShareStateLockSkillDamage(Mob* mob)
-        : MobStateShareBase(mob, MOB_STATE_LOCK_SKILL_DAMAGE, -1), m_ptr28(nullptr), m_value30(0) {
-        m_vec40.v = Eva::EmMathConst::vZero.v;
-        m_ptr50 = nullptr;
-    }
-    void OnEnter() override;                  // [1] 0x140130490
-    void OnExit() override;                   // [2] 0x1401302e0
-    int OnUpdate(float dt) override;          // [3] 0x140130d10
-
-private:
-    void* m_ptr28;
-    int m_value30;
-    Eva::EmVector m_vec40;
-    void* m_ptr50;
-};
-static_assert(sizeof(MobShareStateLockSkillDamage) == 0x60, "MobShareStateLockSkillDamage size");
-
 class MobShareStateWaitSsp : public MobStateShareBase {
 public:
     explicit MobShareStateWaitSsp(Mob* mob) : MobStateShareBase(mob, MOB_STATE_WAIT_SSP, -1) {
