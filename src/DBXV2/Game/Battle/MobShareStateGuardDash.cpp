@@ -5,6 +5,7 @@
 #include "Game/Battle/Command.h"
 #include "Game/Battle/Mob.h"
 #include "Game/Battle/MobAction.h"
+#include "Game/Battle/MobStateTuning.h"
 #include "Game/Sound/Handle.h"
 
 namespace XG {
@@ -219,9 +220,8 @@ inline float VecW(__m128 v) { return _mm_cvtss_f32(_mm_shuffle_ps(v, v, _MM_SHUF
 
 inline int Bit(std::uint32_t v, int n) { return (v & (1u << n)) ? 1 : 0; }
 
-// The vector with y cleared, scaled to unit length in the xz plane.
-inline void FlattenXZ(Eva::EmVector& v) {
-    v.y = 0.0f;
+// Scales the vector to unit length in the xz plane.
+inline void NormalizeXZ(Eva::EmVector& v) {
     float len = sqrtf(v.x * v.x + v.z * v.z);
     if (len != 0.0f) {
         v.v = _mm_mul_ps(v.v, _mm_set1_ps(1.0f / len));
@@ -278,6 +278,9 @@ inline Mob* LockTarget(Mob* mob) {
      MobGetSub1FD0A(&View(m_mob08)->m_lockOn1fd0) != nullptr ||                                  \
      MobGetSub1FD0B(&View(m_mob08)->m_lockOn1fd0) != nullptr ||                                  \
      MobGetSub1FD0C(&View(m_mob08)->m_lockOn1fd0) != nullptr)
+inline void StepTimer(int& timer, float dt) {
+    timer -= static_cast<int>(static_cast<std::int64_t>(dt * kFixedFramesPerSec));
+}
 inline int MobIsStaminaEmpty(Mob* mob) {
     typedef int (__fastcall *Fn)(Mob*, int);
     return reinterpret_cast<Fn>((*reinterpret_cast<void***>(mob))[0x100 / 8])(mob, -1);
@@ -371,12 +374,11 @@ void MobShareStateGuardDash::OnEnter() {
         }
     }
 
-    {
-        Eva::EmVector input;
-        *reinterpret_cast<Eva::EmVector*>(m_dashDir30) = *MobGetMoveInputDir(&input, m_mob08);
-    }
+    // The input direction goes through the variable that holds the target direction next.
+    Eva::EmVector targetDir;
+    *reinterpret_cast<Eva::EmVector*>(m_dashDir30) = *MobGetMoveInputDir(&targetDir, m_mob08);
 
-    Eva::EmVector targetDir = Eva::EmMathConst::vW;
+    targetDir = Eva::EmMathConst::vW;
     int hasTarget = 0;
     if (MobHasLockOn(reinterpret_cast<std::uint8_t*>(m_mob08) + 0x400, LockTarget(m_mob08)) != 0) {
         hasTarget = 1;
@@ -433,7 +435,7 @@ void MobShareStateGuardDash::UpdateTrails(float dt) {
             }
         }
     } else {
-        m_trailTimer220 -= static_cast<int>(static_cast<std::int64_t>(dt * kFixedFramesPerSec));
+        StepTimer(m_trailTimer220, dt);
         if (m_trailTimer220 < 0) {
             m_trailTimer220 = 0;
         }
@@ -463,7 +465,7 @@ void MobShareStateGuardDash::UpdateTrails(float dt) {
         }
         static_cast<Sound::Handle*>(m_trails60[i])->SetSourceTransform(&pos, &forward);
         static_cast<Sound::Handle*>(m_trails60[i])->SetListenerTransform(&cameraPos, &cameraDir);
-        static_cast<Sound::Handle*>(m_trails60[i])->UpdateDistanceControl(&pos, &cameraPos, 100.0f);
+        static_cast<Sound::Handle*>(m_trails60[i])->UpdateDistanceControl(&pos, &cameraPos, g_moveSoundRange140f6e4b8);
     }
     m_prevBac58 = bacId;
     m_savedAnimSpeed5c = View(m_mob08)->m_animSpeed12c8;
@@ -473,31 +475,30 @@ void MobShareStateGuardDash::UpdateTrails(float dt) {
 int MobShareStateGuardDash::OnUpdate(float dt) {
     UpdateTrails(dt);
     int tilted = 0;
-    if (IsStickTilted(0.6f) != 0) {
+    int guardHeld = 0;
+    if (IsStickTilted(g_stickDashTilt140f6e4f0) != 0) {
         tilted = 1;
     }
-    int stepHeld = 0;
     Command* command = View(m_mob08)->m_command4e8;
     if (command != nullptr && command->vf09() != 0) {
-        stepHeld = 1;
+        guardHeld = 1;
     }
 
     if (!IsMobReplayed(m_mob08)) {
         int next = CheckCancelTransition();
-        if (next == 0) {
-            if (GetMobAction()->m_actionIdB8 == BAC_GUARD_DASH_END && GetMobAction()->IsCurrentAnimFinished() != 0) {
-                next = CheckMovementOrIdle(0, 0);
-            } else {
-                if (GetMobAction()->m_actionIdB8 == BAC_GUARD_DASH_LOOP && tilted == 0 && stepHeld != 0) {
-                    return MOB_STATE_GUARD;
-                }
-                goto keep;
-            }
+        if (next != 0) {
+            m_exitState28 = next;
+            return next;
         }
-        m_exitState28 = next;
-        return next;
+        if (GetMobAction()->m_actionIdB8 == BAC_GUARD_DASH_END && GetMobAction()->IsCurrentAnimFinished() != 0) {
+            next = CheckMovementOrIdle(0, 0);
+            m_exitState28 = next;
+            return next;
+        }
+        if (GetMobAction()->m_actionIdB8 == BAC_GUARD_DASH_LOOP && tilted == 0 && guardHeld != 0) {
+            return MOB_STATE_GUARD;
+        }
     }
-keep:
     if (!IsMobReplayed(m_mob08) && GetMobAction()->m_actionIdB8 == BAC_GUARD_DASH_START &&
         GetMobAction()->IsCurrentAnimFinished() != 0) {
         MobSetAirborne(m_mob08);
@@ -510,7 +511,7 @@ keep:
             MobSetFaceDir(m_mob08, reinterpret_cast<const Eva::EmVector*>(m_dashDir30), 1);
             m_backDashTurn40 = 0;
         }
-        m_backDashTimer48 -= static_cast<int>(static_cast<std::int64_t>(dt * kFixedFramesPerSec));
+        StepTimer(m_backDashTimer48, dt);
     }
 
     if (IsMobLocal(m_mob08) != 0) {
@@ -523,7 +524,7 @@ keep:
         } else if (tilted == 0 && GetMobAction()->m_actionIdB8 == BAC_GUARD_DASH_LOOP) {
             stop = true;
         } else {
-            stop = stepHeld == 0 && GetMobAction()->m_actionIdB8 == BAC_GUARD_DASH_LOOP;
+            stop = guardHeld == 0 && GetMobAction()->m_actionIdB8 == BAC_GUARD_DASH_LOOP;
         }
         if (stop) {
             if (MobCheckTransformReset(m_mob08, -1.0f) != 0) {
@@ -545,7 +546,8 @@ keep:
     if (m_homingActive4c != 0) {
         View(m_mob08)->m_turnRate1ce0 = 0.5f;
     } else {
-        View(m_mob08)->m_turnRate1ce0 = GetElapsedTime();
+        float rate = GetElapsedTime();
+        View(m_mob08)->m_turnRate1ce0 = rate;
     }
 
     if (IsMobReplayed(m_mob08)) {
@@ -607,12 +609,16 @@ void MobShareStateGuardDash::UpdateSteering() {
     Eva::EmVector forward;
     MobGetForward(m_mob08, &forward);
 
-    Eva::EmVector flatTarget = toTarget;
-    FlattenXZ(flatTarget);
-    FlattenXZ(forward);
+    forward.y = 0.0f;
+    Eva::EmVector flatTarget;
+    flatTarget.x = toTarget.x;
+    flatTarget.y = 0.0f;
+    flatTarget.z = toTarget.z;
+    flatTarget.w = toTarget.w;
+    NormalizeXZ(flatTarget);
+    NormalizeXZ(forward);
     float dot = forward.x * flatTarget.x + forward.y * flatTarget.y + forward.z * flatTarget.z;
     float cone = cosf(g_guardDashHomingCone14158011c);
-    float speed = 1.0f;
     if (dot >= cone) {
         m_homingActive4c = 1;
         float dist = sqrtf(toTarget.y * toTarget.y + toTarget.x * toTarget.x + toTarget.z * toTarget.z);
@@ -625,11 +631,11 @@ void MobShareStateGuardDash::UpdateSteering() {
         float scale = (dot - cone) / (1.0f - cone);
         scale *= scale;
         m_pitchScale54 = scale;
-        if (GetMobAction()->m_actionIdB8 == BAC_GUARD_DASH_LOOP) {
-            speed = scale * near + 1.0f;
-        }
+        float speed = GetMobAction()->m_actionIdB8 == BAC_GUARD_DASH_LOOP ? scale * near + 1.0f : 1.0f;
+        MobSetAnimSpeed(m_mob08, speed);
+    } else {
+        MobSetAnimSpeed(m_mob08, 1.0f);
     }
-    MobSetAnimSpeed(m_mob08, speed);
 }
 
 // 0x14012da40
@@ -644,7 +650,7 @@ void MobShareStateGuardDash::UpdatePitchInput() {
     if (command == nullptr) {
         return;
     }
-    if (command->vf06(0x200000u) != 0) {
+    if (command->vf06(BCM_BTN_DESCEND) != 0) {
         float pitch = WrapAngleRad(View(m_mob08)->m_pitch1cb8);
         float ratio = Clamp01(FastFabs(pitch) / g_guardDashMaxPitch141487d9c);
         float ease = 1.0f - ratio;

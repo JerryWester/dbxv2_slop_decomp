@@ -994,13 +994,13 @@ behavior = "Knocked up and floating: applies the heavy stamina break for damage 
 module = "DBXV2"
 name = "Game/Battle/MobShareStateGuardDash"
 band = 4
-reason = "#1400: dash out of guard. 4/9 exact, all written."
+reason = "#1399, #1464: dashing while guarding. 7/9 exact, all written."
 scope_reviewed = true
 layout_known = true
 scope_functions = ["0x14012cd70", "0x14012cde0", "0x14012ceb0", "0x14012cf30", "0x14012cf40", "0x14012d210", "0x14012d6b0", "0x14012da40", "0x14012dc00"]
 scope_notes = "Vtable slots from RTTI, constructor from the state factory 0x140118f20."
 class_recovery = "partial"
-recovery_notes = "OnEnter 99.41%: only the stack slot of the move input temp differs. Constructor 78.57%: retail loads vW with movaps and stores +0x58 after +0x5c. OnUpdate 17% (0x499 vs 0x495): block order of the early return, -1.0f kept in xmm6, timer kept in memory. UpdateSteering 23.5% (0x387 vs 0x363): retail keeps the flattened target in memory and saves xmm11. UpdateTrails 10.8% (0x1e3 vs 0x1f4): retail keeps the trail timer in memory (sub/jns) and reloads 100.0f each iteration."
+recovery_notes = "Constructor 78.6% (same size): retail loads the start direction with an aligned load and stores +0x40 before it. UpdateSteering 98.8% equal ignoring registers: retail uses rbp for the frame and copies the target offset through a temporary."
 behavior = "Guard dash: plays start/loop/end actions 0x64-0x66 (start skipped out of Guard, DamageGuard or JustGuard), turns back toward the target after 5 frames when dashing away, homes in when the target is inside a cone (speeds the animation and follows its pitch), drains stamina 0.16 per frame in the loop, stops on empty stamina, released stick or released step button, and spawns a trail sound cue every 20 frames while the animation speed is at least 1.5. Same layout as MobShareStateBoostDash; GetElapsedTime is the shared 'return 0.125f' at 0x14011b7e0."
 
 [[unit]]
