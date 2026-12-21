@@ -1482,6 +1482,16 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/MobShareStateCmnReaction"
+source = "src/DBXV2/Game/Battle/MobShareStateCmnReaction.cpp"
+complete = true
+functions = [
+  "0x140124ce0",
+  "0x140124e00",
+  "0x140124ee0",
+]
+
+[[unit]]
 name = "Game/Battle/MobShareStateDamage"
 source = "src/DBXV2/Game/Battle/MobShareStateDamage.cpp"
 complete = false
@@ -1722,6 +1732,16 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/MobShareStateReceive"
+source = "src/DBXV2/Game/Battle/MobShareStateReceive.cpp"
+complete = true
+functions = [
+  "0x1401316b0",
+  "0x140131770",
+  "0x140131be0",
+]
+
+[[unit]]
 name = "Game/Battle/MobShareStateRecovery"
 source = "src/DBXV2/Game/Battle/MobShareStateRecovery.cpp"
 complete = true
@@ -1942,6 +1962,16 @@ source = "src/DBXV2/Game/Battle/MobShareStateUseItemZenoh.cpp"
 complete = true
 functions = [
   "0x140139a60",
+]
+
+[[unit]]
+name = "Game/Battle/MobShareStateWaitSsp"
+source = "src/DBXV2/Game/Battle/MobShareStateWaitSsp.cpp"
+complete = true
+functions = [
+  "0x140139ad0",
+  "0x140139b30",
+  "0x140139c30",
 ]
 
 [[unit]]

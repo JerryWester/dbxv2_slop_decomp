@@ -21,38 +21,6 @@ struct MobDm2BblItem {
     void* m_unk00[3];
 };
 
-class MobShareStateReceive : public MobStateShareBase {
-public:
-    explicit MobShareStateReceive(Mob* mob) : MobStateShareBase(mob, MOB_STATE_RECEIVE, -1) {
-        Reset();
-    }
-    void OnEnter() override;                  // [1] 0x1401316b0
-    int OnUpdate(float dt) override;          // [3] 0x140131770
-    virtual void Reset();                     // [16] 0x140131be0
-
-private:
-    int m_value28;
-    int m_value2c;
-    int m_value30;
-    int m_value34;
-};
-static_assert(sizeof(MobShareStateReceive) == 0x38, "MobShareStateReceive size");
-
-class MobShareStateCmnReaction : public MobStateShareBase {
-public:
-    explicit MobShareStateCmnReaction(Mob* mob) : MobStateShareBase(mob, MOB_STATE_CMN_REACTION, -1) {
-        Reset();
-    }
-    void OnEnter() override;                  // [1] 0x140124ce0
-    int OnUpdate(float dt) override;          // [3] 0x140124e00
-    virtual void Reset();                     // [16] 0x140124ee0
-
-private:
-    int m_value28;
-    int m_value2c;
-};
-static_assert(sizeof(MobShareStateCmnReaction) == 0x30, "MobShareStateCmnReaction size");
-
 class MobShareStateHypnoPrev : public MobStateShareBase {
 public:
     explicit MobShareStateHypnoPrev(Mob* mob) : MobStateShareBase(mob, MOB_STATE_HYPNO_PREV, -1) {
@@ -85,21 +53,6 @@ public:
     int OnUpdate(float dt) override;          // [3] 0x14012efd0
 };
 static_assert(sizeof(MobShareStateHypnoRecovery) == 0x28, "MobShareStateHypnoRecovery size");
-
-class MobShareStateWaitSsp : public MobStateShareBase {
-public:
-    explicit MobShareStateWaitSsp(Mob* mob) : MobStateShareBase(mob, MOB_STATE_WAIT_SSP, -1) {
-        Reset();
-    }
-    void OnEnter() override;                  // [1] 0x140139ad0
-    int OnUpdate(float dt) override;          // [3] 0x140139b30
-    virtual void Reset();                     // [16] 0x140139c30
-
-private:
-    int m_value28;
-    int m_value2c;
-};
-static_assert(sizeof(MobShareStateWaitSsp) == 0x30, "MobShareStateWaitSsp size");
 
 class MobShareStateTagJoin : public MobStateShareBase {
 public:
