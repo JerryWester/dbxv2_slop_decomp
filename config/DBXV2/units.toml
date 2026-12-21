@@ -787,6 +787,11 @@ functions = ["0x1402e0520", "0x1402e05b0", "0x1402e05e0", "0x1402e0640", "0x1402
 complete = false
 
 [[unit]]
+name = "Game/Common/TtlSoundUtil"
+complete = false
+functions = ["0x1408a4750", "0x1408a4800", "0x1408a4a70", "0x1408a4ac0", "0x1408a4b50", "0x1408a4ba0", "0x1408a4be0"]
+
+[[unit]]
 name = "Game/Corn/CTransDataBuffer"
 complete = true
 functions = ["0x140766440", "0x140766500"]
