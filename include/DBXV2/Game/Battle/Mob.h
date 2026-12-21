@@ -207,7 +207,11 @@ public:
     void SetRate(float value);   // sub_1400ef800 (GUESS: name)
     int GetSound();              // nt_xenokit_audio_library_1400EE9B0
     void Forget(unsigned short index);  // sub_1400ef500 (GUESS: name)
-    unsigned char m_pad008[0xb0];
+    unsigned char m_pad008[0x10];
+    void* m_data018;  // +0x018 (Mob +0x11e8), what slot 5 works on
+    unsigned char m_pad020[0x30];
+    void* m_sets50[9];  // +0x050 (Mob +0x1220), by skill slot
+    unsigned char m_pad098[0x20];
     int m_bacId0b8;   // +0x0b8 (Mob +0x1288), the action that runs
     unsigned char m_pad0bc[0x04];
     const unsigned int* m_entry0c0;  // +0x0c0 (Mob +0x1290), BAC entry; its flags come first
@@ -350,13 +354,21 @@ struct MobSub1FD0 {
     int m_event_id330;  // +0x330 (Mob +0x2300), passed to QmlIdToEventCast
     int m_value334;     // +0x334 (Mob +0x2304); vf43 picks the gate test by it
     float m_stamina338; // +0x338 (Mob +0x2308)
-    unsigned char m_pad33c[0x04];
+    float m_stamina33c; // +0x33c (Mob +0x230c), before it was filled up
     int m_value340;     // +0x340 (Mob +0x2310)
-    unsigned char m_pad344[0x14];
+    int m_value344;     // +0x344 (Mob +0x2314)
+    unsigned char m_pad348[0x08];
+    int m_reviveSlot350;  // +0x350 (Mob +0x2320), -1 for none (GUESS: name)
+    unsigned char m_pad354[0x04];
 };
 struct MobSub577F0 {
     ~MobSub577F0();  // 0x1400577f0
-    unsigned char m_pad00[0x20];
+    void Clear() { m_end08 = m_begin00; }
+    const int* begin() const { return m_begin00; }
+    const int* end() const { return m_end08; }
+    int* m_begin00;  // +0x00, a vector of bit numbers
+    int* m_end08;
+    unsigned char m_pad10[0x10];
     float m_scale20;  // +0x20 (Mob +0x2348)
     float m_scale24;  // +0x24 (Mob +0x234c), final factor of vf28/vf29
     float m_scale28;  // +0x28 (Mob +0x2350)
@@ -461,6 +473,8 @@ struct MobList6678 {
         XG::HeapFree(m_head);
     }
     void Clear();  // sub_1400e1000
+    struct Inner { int& Func0C0070(const int* key); };  // 0x1400c0070, operator[] of the inner map
+    Inner* Func0C0110(const int* key);  // 0x1400c0110, operator[]
     void* m_head;
     unsigned __int64 m_size;
 };
@@ -504,7 +518,7 @@ public:
     virtual void vf22();
     virtual void vf23();
     virtual void vf24();
-    virtual void vf25();
+    virtual void vf25(int motion);
     virtual void SetPartSet(int index);  // slot 26 (GUESS: name)
     virtual void vf27(int partSet, int arg2, int arg3);
     virtual void vf28();
@@ -603,7 +617,7 @@ public:
     virtual void vf121();
     virtual void vf122();
     virtual void vf123();
-    virtual void vf124();
+    virtual void vf124(int arg1, int motion, float arg3, int arg4, float arg5, int arg6, float arg7);
     virtual void vf125();
     virtual void vf126();
     virtual void vf127();
@@ -716,6 +730,16 @@ public:
     MobMessageHead* m_head08;  // +0x08
 };
 
+// Commands of a skill slot; the entries follow at an offset (GUESS: names).
+struct MobCommandTable {
+    const unsigned char* GetEntries() const {
+        return m_offset0c < 0x10 ? nullptr : reinterpret_cast<const unsigned char*>(this) + m_offset0c;
+    }
+    unsigned char m_pad00[0x08];
+    int m_count08;
+    unsigned int m_offset0c;
+};
+
 // Polymorphic (vf22 calls slot 40); the other slots are placeholders.
 class MobState4E8 {
 public:
@@ -742,6 +766,8 @@ public:
     int m_value18;  // +0x18
     unsigned char m_pad1c[0xd2c];
     void* m_padd48;  // +0xd48, the pad (ChangeController of Change/ChangeView)
+    unsigned char m_padd50[0x08];
+    const MobCommandTable* m_commandsd58[9];  // +0xd58, by skill slot
 };
 
 // Hit tables handed to Mob::vf73 (GUESS: names). Only the read fields are named.
@@ -1077,15 +1103,15 @@ public:
     virtual void vf61();  // 0x1400c7000
     virtual int vf62();
     virtual void vf63();  // 0x1400cb0c0
-    virtual void vf64(int arg);
+    virtual void vf64(int keepControl);
     virtual int vf65();  // used by vf39
     virtual void vf66(Eva::EmVector* out, int bone);
     virtual void vf67();
     virtual void vf68();
-    virtual void vf69();
+    virtual void vf69(void* data);
     virtual void vf70();
     virtual void vf71();
-    virtual void vf72();
+    virtual void vf72(MobHitList* list);
     virtual void vf73(MobHitList* list, MobHitResult* result);  // 0x1400d0f70
     virtual int vf74(const void* pos, int frame, int arg3, int arg4);  // 0x1400c8bf0
     virtual void vf75();
@@ -1282,6 +1308,47 @@ private:
     void SetValues6628(int a, int b);  // 0x1400d9e00
     int GetSkillKind(int slot) const;  // 0x1400da160
     int GetSkillSlotType(int slot) const;  // 0x1400da190
+    // Lookups and setters (names are GUESSes from their callers and fields).
+    int FindSkill(int type, int id) const;  // 0x1400c82f0
+    int GetSkillSlot() const;  // 0x1400c8700
+    int GetRunningSkillIndex() const;  // 0x1400c87f0
+    int GetFormVoice() const;  // 0x1400c8840
+    int GetVec1f20(Eva::EmVector* out) const;  // 0x1400c8a20
+    unsigned int GetIdMask2328() const;  // 0x1400c9520
+    int GetCounterAction() const;  // 0x1400c9770
+    int IsLockedOn(const Mob* mob) const;  // 0x1400cf750
+    int IsNotDefeated();  // 0x1400cf7a0
+    int IsState54InMode();  // 0x1400cfb30
+    int IsLowHealthFlag200() const;  // 0x1400cfeb0
+    int IsLowHealthFlag10() const;  // 0x1400cfef0
+    int IsUntouchable();  // 0x1400d0150
+    int IsStaminaBreakStarting();  // 0x1400d01d0
+    int HasLink(int id) const;  // 0x1400d0270
+    MobVec4 ToFrameSpeed(const MobVec4& move) const;  // 0x1400d25b0
+    void PlayBodyMotion(int motion);  // 0x1400d2f60
+    void ClearTargetSlots();  // 0x1400d50c0
+    void Func0D5110(int index);  // 0x1400d5110
+    void SetMoveSpeed(float a, float b);  // 0x1400d5350
+    void ClearList2840();  // 0x1400d5530
+    void ClearPair2850(int a, int b);  // 0x1400d5790
+    void ClearList6678(int a, int b);  // 0x1400df080
+    // The quest cast of the fighter lives on while its health is gone (GUESS: name).
+    int IsReallyDefeated();
+    Mob* FindLink(int id) const {
+        for (const MobLink* link = m_sub1d40.m_begin; link != m_sub1d40.m_end; ++link) {
+            if (link->m_id == id) {
+                return link->m_mob;
+            }
+        }
+        return nullptr;
+    }
+    // Lookups and setters (names are GUESSes from their callers and fields).
+    int IsOrdOrCkdSkill() const;  // 0x1400cfab0
+    void Revive(Mob* helper);  // 0x1400d4a20
+    void ResetForStart(int inAir);  // 0x1400d5c90
+    void Func0E5F30(int arg);  // sub_1400e5f30
+    void Func0BC8D0();             // sub_1400bc8d0
+    void Func0BADD0();             // sub_1400badd0
     int Func0E7A00(int arg);  // nt_ki_blast_type_1400E7A00
     // Transforms; `kind` -1 picks it by `partSet` or the running skill.
     void StartForm(int partSet, int showAura, int kind, int arg5, int arg6, int voiceFromSkill, float seconds);  // 0x1400ca320 (GUESS: name)
@@ -1358,7 +1425,7 @@ private:
     unsigned int m_flags74;             // +0x0074
     unsigned int m_flags78;             // +0x0078
     float m_seconds7c;                  // +0x007c; vf39 uses it at a 30 fps render rate
-    unsigned char m_pad0080[0x04];      // +0x0080
+    float m_seconds80;                  // +0x0080
     int m_startFrame84;                 // +0x0084 (GUESS: name)
     unsigned char m_pad0088[0x08];      // +0x0088
     XG::Eva::EmRandom m_rand090;        // +0x0090 (0x10B)

@@ -22,10 +22,20 @@ struct MobStatsB0 {
     // Loaded skills: 0-3 super, 4-5 ultimate, 6 evasive, 7 blast, 8 awoken.
     struct SkillData {
         char m_code00[4];  // short name
-        unsigned char m_pad04[0x32];
+        unsigned char m_pad04[0x04];
+        unsigned short m_id08;  // +0x08, counts on from a base per kind
+        unsigned short m_id0a;  // +0x0a
+        unsigned int m_flags0c;  // +0x0c, bits 8-11 hold the kind + 1
+        unsigned char m_pad10[0x26];
         unsigned short m_kind36;  // +0x36
         short m_voice38;  // +0x38, said when the transformation of the skill starts
         short m_firstKind3a;  // +0x3a, the later kinds use the voices after it, -1 for none
+        // 0 super, 1 ultimate, 2 evasive, 3 blast, 5 awoken (GUESS).
+        int GetKind() const { return (m_flags0c & 0xf00) == 0 ? 0 : static_cast<int>((m_flags0c >> 8) & 0xf) - 1; }
+        int GetType() const {
+            int kind = GetKind();
+            return kind == 5 ? 12 : kind + 5;
+        }
     };
     struct Skill {
         SkillData* m_data00;
