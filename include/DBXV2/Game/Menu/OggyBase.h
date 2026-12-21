@@ -205,6 +205,9 @@ protected:
     // because OsqArchiveUI1/2/3 also call it (sub_1402c8200).
     void sub_1402c8200();
 
+    // GUESS: name. Optionally transforms index-1 paths through the external
+    // bounded helper, then sets this base's character-file entry.
+    void SetSourceCharacterFile(int index, const char* path, int flags, int resolve);  // 0x1402c8040
     // GUESS: names. Ignore indices outside the signed slot-count range.
     void SetIntegerSlotValue(int index, int value);             // 0x1402c82a0
     // Borrowed pointers; null normalization happens during FlushSlots().

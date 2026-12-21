@@ -53,6 +53,10 @@ struct FileHandleABI {
 };
 }  // namespace
 
+// Observed bounded path-helper call contract only; implementation and its
+// transformation rules remain outside this unit.
+extern "C" void sub_1402c7f60(const char* path, char* output, unsigned int capacity);
+
 // Lazy instance accessor; concrete manager implementation is outside this TU.
 extern "C" void* sub_140790710();
 // GUESS: draws the movie into a canvas; implementation external.
@@ -311,6 +315,15 @@ void OggyBase::vf01(void* job_arg) {
     }
 }
 
+
+void OggyBase::SetSourceCharacterFile(int index, const char* path, int flags, int resolve) {
+    char resolved_path[0x104];
+    if (index == 1 && resolve) {
+        sub_1402c7f60(path, resolved_path, sizeof(resolved_path));
+        path = resolved_path;
+    }
+    Battle::SetCharacterFile(&m_files20, index, path, flags, 0x80);
+}
 
 void OggyBase::sub_1402c8200() {
     Battle::ReleaseCharacterFiles(&m_files20);

@@ -14156,7 +14156,7 @@
 0x1402c7e10 0x37 ?vf06@OggyBase@Common@Game@XG@@UEAAHXZ kind=func   # inferred ABI/table binding; #403
 0x1402c7e50 0x10f sub_1402c7e50 kind=func
 0x1402c7f60 0xd3 sub_1402c7f60 kind=func
-0x1402c8040 0x83 sub_1402c8040 kind=func
+0x1402c8040 0x83 ?SetSourceCharacterFile@OggyBase@Common@Game@XG@@IEAAXHPEBDHH@Z kind=func  # behavior-derived name; existing caller ABI aliases; C562/#1469
 0x1402c80d0 0x94 sub_1402c80d0 kind=func
 0x1402c8170 0x8b sub_1402c8170 kind=func
 0x1402c8200 0x4a ?sub_1402c8200@OggyBase@Common@Game@XG@@IEAAXXZ kind=func  # #1411 observed OggyBase ownership; helper names inferred
