@@ -286,6 +286,8 @@ struct MobSub1FD0 {
     ~MobSub1FD0();  // sub_1400bffc0
     void Forget(Mob* mob);  // sub_14010f900 (GUESS: name)
     void Func10F740();      // sub_14010f740
+    void* Func10F260();     // sub_14010f260
+    void* Func10F310();     // sub_14010f310
     // Inlined into Mob::vf43; the two early returns keep the bounds unfused.
     Mob* GetTarget() const {
         if (m_target_mode164 >= 2) {
@@ -304,7 +306,9 @@ struct MobSub1FD0 {
     };
     unsigned char m_pad000[0x50];
     Mob* m_target050;   // +0x050 (Mob +0x2020), read by vf43 while +0x164 is 0 or 1
-    unsigned char m_pad058[0x10c];
+    unsigned char m_pad058[0x40];
+    unsigned int m_value098;  // +0x098 (Mob +0x2068)
+    unsigned char m_pad09c[0xc8];
     int m_target_mode164;  // +0x164 (Mob +0x2134)
     unsigned char m_pad168[0xc8];
     int m_value230;     // +0x230 (Mob +0x2200)
@@ -1029,8 +1033,8 @@ public:
     virtual int vf54();  // 0x1400c8420
     virtual void vf55();
     virtual void vf56();
-    virtual void vf57();
-    virtual void vf58();
+    virtual int vf57(struct BcmFile* file, struct BcmEntry* entry, int slot, int arg4, int arg5);
+    virtual int vf58(unsigned int bacEntryId, struct BcmEntry* entry);
     virtual void vf59();
     virtual void vf60();
     virtual void vf61();  // 0x1400c7000
@@ -1121,7 +1125,21 @@ private:
     void RevertForm(int hideAura, int keepStatus);  // 0x1400c9a20 (GUESS: name)
     int Func0E1840(int form, int* color);  // sub_1400e1840
     void Func0E7A00(int arg);  // nt_ki_blast_type_1400E7A00
-    void Func0D1A90(int kind, const Eva::EmVector* velocity, const Eva::EmVector* arg3, float seconds);  // sub_1400d1a90
+    // Moves by a velocity and an acceleration per frame. Low four bits of the
+    // flags: 1 in the directions of the fighter, 2 of the world, 4 where the
+    // stick points, 8 sub_1400e2f80.
+    void Move(unsigned int flags, const Eva::EmVector* velocity, const Eva::EmVector* accel, float seconds);  // 0x1400d1a90 (GUESS: name)
+    void Func0C0E80(const Eva::EmVector* step);  // sub_1400c0e80
+    void Func0E2F80(unsigned int flags, const Eva::EmVector* velocity);  // sub_1400e2f80
+    int CanUseSkill(int slot, int arg);  // 0x1400d04e0 (GUESS: name)
+    Eva::EmVector GetRootMotion();       // 0x1400e1a80 (GUESS: name)
+    void RecordKnockOut(Mob* victim);    // 0x1400e6fc0 (GUESS: name)
+    void FaceMove(const Eva::EmVector* dir);
+    __forceinline int HasTarget() {
+        return (static_cast<unsigned int>(m_sub1fd0.m_target_mode164) <= 1 && m_sub1fd0.m_target050 != nullptr) ||
+               m_sub1fd0.Func10F260() != nullptr || m_sub1fd0.Func10F310() != nullptr;
+    }
+    void Integrate(const Eva::EmVector* step, const Eva::EmVector* accel, float frames);
     void SetDefaultBody(int arg);  // 0x1400e52f0
     int Func0BC3F0();     // sub_1400bc3f0 (reads +0x676c)
     int Func0C8770();         // 0x1400c8770 (awoken skill +0x08, or -1)
@@ -1221,8 +1239,9 @@ private:
     int m_value1b50;                    // +0x1b50
     unsigned char m_pad1b54[0x0c];      // +0x1b54
     Eva::EmVector m_vec1b60;            // +0x1b60
-    unsigned __int64 m_value1b70;       // +0x1b70
-    int m_value1b78;                    // +0x1b78
+    int m_ascending1b70;                // +0x1b70, the ascend button moves the fighter
+    int m_descending1b74;               // +0x1b74, the descend button does
+    int m_descendingByBoth1b78;         // +0x1b78, descends while the ascend button is held
     int m_value1b7c;                    // +0x1b7c
     int m_value1b80;                    // +0x1b80
     unsigned char m_pad1b84[0x0c];      // +0x1b84
@@ -1241,7 +1260,7 @@ private:
     unsigned char m_pad1ccc[0x04];      // +0x1ccc
     MobVec4 m_dir1cd0;                  // +0x1cd0, vf21 sets (0, 0, -1, 0)
     float m_value1ce0;                  // +0x1ce0, vf21 sets 0.5f
-    float m_value1ce4;                  // +0x1ce4
+    int m_value1ce4;                    // +0x1ce4, Move flag 0x80
     int m_value1ce8;                    // +0x1ce8
     int m_value1cec;                    // +0x1cec
     MobSub1CF0 m_sub1cf0;               // +0x1cf0 (0x14B)
@@ -1303,9 +1322,14 @@ private:
     int m_value1f3c;                    // +0x1f3c
     int m_value1f40;                    // +0x1f40
     int m_value1f44;                    // +0x1f44
-    unsigned char m_pad1f48[0x80];      // +0x1f48
+    int m_knockOutBy1f48[14];           // +0x1f48, own index, per fighter knocked out
+    int m_knockedOut1f80[14];           // +0x1f80, 1 per fighter knocked out
+    int m_knockOuts1fb8;                // +0x1fb8
+    int m_knockOutSkill1fbc;            // +0x1fbc, 0 super, 1 ultimate, -1 other
+    int m_knockOutFlag1fc0;             // +0x1fc0
+    int m_knockOutLast1fc4;             // +0x1fc4, index of the last one
     int m_knockedOutBy1fc8;             // +0x1fc8
-    unsigned char m_pad1fcc[0x04];      // +0x1fcc
+    int m_knockOutLevel1fcc;            // +0x1fcc, largest level lead of one of them
     MobSub1FD0 m_sub1fd0;               // +0x1fd0 (0x358B)
     MobSub577F0 m_sub2328;              // +0x2328 (0x30B)
     MobSubC0050 m_arr2358[14];          // +0x2358..+0x2518 (0x1c0B)
@@ -1322,7 +1346,9 @@ private:
     unsigned char m_kind2759;           // +0x2759 (0x12: charged attack)
     unsigned char m_pad275a[0x04];      // +0x275a
     unsigned short m_half275e;          // +0x275e, half float charge time
-    unsigned char m_pad2760[0x6c];      // +0x2760
+    unsigned char m_pad2760[0x58];      // +0x2760
+    int m_value27b8;                    // +0x27b8, 1 and 2 switch root motion off
+    unsigned char m_pad27bc[0x10];      // +0x27bc
     int m_slot27cc;                     // +0x27cc, compared with the local player slot
     unsigned char m_pad27d0[0x40];      // +0x27d0
     int m_value2810;                    // +0x2810
