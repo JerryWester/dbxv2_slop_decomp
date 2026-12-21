@@ -3,6 +3,7 @@
 #include "Game/Battle/Command.h"
 #include "Game/Battle/Mob.h"
 #include "Game/Battle/MobAction.h"
+#include "Game/Battle/MobStateTuning.h"
 #include "Game/Battle/Shot/Manager.h"
 #include "XG/Heap.h"
 
@@ -80,7 +81,7 @@ struct SkillBcmEntryView {
     int m_category4c;      // +0x4c (0x0a=dash attack, 0x0b/0x0c=special/throw/awoken)
     uint8_t m_pad50[0x03];
     uint8_t m_rejectId53;  // +0x53 non-zero registers CbReject lock
-    int m_staminaCost54;   // +0x54 flat Stamina cost
+    uint32_t m_staminaCost54;   // +0x54 flat Stamina cost
     float m_staminaRatio58;// +0x58 ratio of cur Stamina (Mob+0x16c)
 };
 
@@ -261,6 +262,71 @@ inline int MobVCallIsBossGuardBroken(Mob* mob) {
     return reinterpret_cast<Fn>(vtbl[0x1f0 / 8])(mob);
 }
 
+// Flags of the command result at Command+0xea0.
+struct CommandResultFlags {
+    uint32_t m_low00 : 8;
+    uint32_t m_slot08 : 4;
+    uint32_t m_high0c : 20;
+};
+inline int CommandSkillSlot(Command* cmd) {
+    return reinterpret_cast<const CommandResultFlags*>(reinterpret_cast<const uint8_t*>(cmd) + 0xea0)->m_slot08;
+}
+// Super slots (1..6) and slots above the ultimate ones (7..9) play action 0x108 first.
+inline int PlaysPreAction(int slot) {
+    if (slot > 6 && slot <= 9) {
+        return 0;
+    }
+    return 1;
+}
+inline int JumpTableId(int mode) {
+    switch (mode) {
+    case 1:
+        return 9;
+    case 2:
+        return 0x0e;
+    }
+    return 4;
+}
+inline bool IsRestBac(int bacId) {
+    switch (bacId) {
+    case 0x00:
+    case 0x01:
+    case 0xbe:
+    case 0xbf:
+    case 0xd3:
+    case 0xd4:
+    case 0xe0:
+    case 0xe1:
+    case 0x1c2:
+    case 0x1c3:
+        return true;
+    }
+    return false;
+}
+inline bool IsItemActive(const SkillBacType7Item* item) {
+    return item != nullptr && item->m_dur02 != 0 && BacCheckItemCondition(item) != 0;
+}
+inline int ResolveDirSwitch(SkillActionMapper* mapper, Mob* const& mob, int bacId) {
+    return mapper->ResolveDirSwitchBac(mob, bacId);
+}
+inline bool IsShockState(int state) {
+    return state == MOB_STATE_SHOCK_DAMAGE || state == MOB_STATE_SHOCK_DAMAGE + 1 || state == MOB_STATE_SHOCK_DAMAGE + 2;
+}
+inline int TryCustomAction(SkillActionMapper* mapper, Mob* const& mob) { return mapper->TryCustomSkillAction(mob); }
+inline bool IsReplayed(Mob* mob) { return IsMobRemote(mob) != 0 && MobVal273C(mob) == 1; }
+template <typename T>
+inline int IsGrabPhase6(T* gbb) {
+    if (gbb->m_objA00 == nullptr) {
+        return 0;
+    }
+    return gbb->m_objA00->GetMode() == 6;
+}
+inline bool IsGuardEventBac(int bacId) {
+    return bacId == 0x19a || bacId == 0x19f || bacId == 0x1a5 || bacId == 0x1aa;
+}
+inline bool IsUltimateEventBac(int bacId) {
+    return bacId == 0x258 || bacId == 0x25d || bacId == 0x262 || bacId == 0x26c || bacId == 0x276;
+}
 inline int CmdVCallCheckDirSwitch(Command* cmd, int frameA, int frameB) {
     typedef int (__fastcall *Fn)(Command*, int, int);
     void** vtbl = *reinterpret_cast<void***>(cmd);
@@ -312,13 +378,11 @@ void MobShareStateSkill::OnEnter() {
         reinterpret_cast<SkillBcmEntryView*>(reinterpret_cast<uint8_t*>(MobCommand(m_mob08)) + 0xec0);
     MobOnSkillEnterInit(m_mob08);
 
-    uint16_t seq = static_cast<uint16_t>(g_skillSeqCounter1415804f4 + 1);
-    g_skillSeqCounter1415804f4 = seq;
-    if (seq == 0) {
-        seq = 1;
-        g_skillSeqCounter1415804f4 = 1;
+    ++g_skillSeqCounter1415804f4;
+    if (g_skillSeqCounter1415804f4 == 0) {
+        ++g_skillSeqCounter1415804f4;
     }
-    MobSkillSeq6674(m_mob08) = seq;
+    MobSkillSeq6674(m_mob08) = g_skillSeqCounter1415804f4;
 
     if (IsMobLocal(m_mob08) != 0) {
         m_seqAssigned40 = AssignSkillSeqId(m_mob08);
@@ -327,23 +391,27 @@ void MobShareStateSkill::OnEnter() {
     bool playedPreAction = false;
     if (prevBac != 0x108 && (MobFlags58(m_mob08) & 0x2000000u) != 0 &&
         MobPrevStateId(m_mob08) != MOB_STATE_SKILL) {
+        int playPreAction = 0;
         Command* cmd = MobCommand(m_mob08);
         if (cmd != nullptr) {
-            uint32_t resFlags = *reinterpret_cast<const uint32_t*>(
-                reinterpret_cast<const uint8_t*>(cmd) + 0xea0);
-            int slot = (resFlags >> 8) & 0xf;
-            if (slot != 0 && (slot <= 6 || slot > 9)) {
-                MobPlayAction(m_mob08, 0x108);
-                playedPreAction = true;
+            int slot = CommandSkillSlot(cmd);
+            if (slot != 0) {
+                playPreAction = PlaysPreAction(slot);
             }
+        }
+        if (playPreAction != 0) {
+            MobPlayAction(m_mob08, 0x108);
+            playedPreAction = true;
         }
     }
 
     if (!playedPreAction) {
         if (bcmEntry != nullptr && (bcmEntry->m_category4c == 0xb || bcmEntry->m_category4c == 0xc)) {
-            int rule = MobGetBattleRuleMode(m_mob08);
-            if (rule == 1 || rule == 3) {
+            switch (MobGetBattleRuleMode(m_mob08)) {
+            case 1:
+            case 3:
                 MobStatusHookNotify70000(MobStatusHook11A0(m_mob08));
+                break;
             }
             MobFlags5C(m_mob08) |= 0x10u;
             Command* cmd = MobCommand(m_mob08);
@@ -367,7 +435,7 @@ void MobShareStateSkill::OnEnter() {
         } else if (IsMobLocal(m_mob08) != 0) {
             if ((bcmEntry->m_flags18 & 0x200u) != 0) {
                 MobSkillSpecial4FF0(this, bcmEntry);
-            } else if (MobGetActionMapper(m_mob08)->TryCustomSkillAction(m_mob08) == 0) {
+            } else if (TryCustomAction(MobGetActionMapper(m_mob08), m_mob08) == 0) {
                 int bacId = MobResolveBcmBac(m_mob08, bcmEntry);
                 MobPlayAction(m_mob08, bacId);
             }
@@ -377,15 +445,15 @@ void MobShareStateSkill::OnEnter() {
     }
 
     if ((static_cast<unsigned int>(MobLockMode(m_mob08)) > 1u || MobLockTarget(m_mob08) == nullptr) &&
-        MobPrevStateId(m_mob08) != MOB_STATE_SKILL && IsStickTilted(0.2f) != 0) {
-        bool blockedByGbb = false;
-        if (MobGetSub1FD0A(reinterpret_cast<uint8_t*>(m_mob08) + 0x1fd0) != nullptr &&
-            g_gbbMgr1415681b8 != nullptr && g_gbbMgr1415681b8->m_objA00 != nullptr) {
-            if (g_gbbMgr1415681b8->m_objA00->GetMode() == 6) {
-                blockedByGbb = true;
-            }
+        MobPrevStateId(m_mob08) != MOB_STATE_SKILL && IsStickTilted(g_stickSkillTilt140f6e500) != 0) {
+        auto* gbb = g_gbbMgr1415681b8;
+        int blocked;
+        if (MobGetSub1FD0A(reinterpret_cast<uint8_t*>(m_mob08) + 0x1fd0) != nullptr && gbb != nullptr) {
+            blocked = IsGrabPhase6(gbb);
+        } else {
+            blocked = 0;
         }
-        if (!blockedByGbb) {
+        if (!blocked) {
             Eva::EmVector tmpDir;
             Eva::EmVector faceDir = *MobGetMoveInputDir(&tmpDir, m_mob08);
             MobSetFaceDir(m_mob08, &faceDir, 0);
@@ -425,7 +493,7 @@ void MobShareStateSkill::OnEnter() {
         }
     }
 
-    if (IsMobRemote(m_mob08) != 0 && MobVal273C(m_mob08) == 1 &&
+    if (IsReplayed(m_mob08) &&
         (MobNetFlags2774(m_mob08) & 0x10u) != 0) {
         m_jumpCarryActive30 = 1;
     }
@@ -439,8 +507,8 @@ void MobShareStateSkill::OnEnter() {
     // Deduct Ki, HP, and Stamina costs.
     if (bcmEntry != nullptr) {
         int hasOverride = 0;
-        uint16_t overrideType = 0;
-        float overrideCost = 0.0f;
+        uint16_t overrideType;
+        float overrideCost;
         if (bcmEntry->m_category4c == 0xb || bcmEntry->m_category4c == 0xc) {
             uint8_t* fileData =
                 reinterpret_cast<uint8_t*>(FileLoaderGetData(g_fileLoader141568238, 2));
@@ -461,9 +529,10 @@ void MobShareStateSkill::OnEnter() {
             }
         }
 
-        int infiniteKi = (g_battleMgr1415681c0 != nullptr)
-                             ? BattleMgrIsInfiniteKi(g_battleMgr1415681c0)
-                             : 0;
+        int infiniteKi = 0;
+        if (g_battleMgr1415681c0 != nullptr) {
+            infiniteKi = BattleMgrIsInfiniteKi(g_battleMgr1415681c0);
+        }
         if ((MobFlags58(m_mob08) & 0x20000u) == 0 && infiniteKi == 0) {
             if (hasOverride != 0) {
                 if (overrideType == 0 && overrideCost > 0.0f) {
@@ -526,9 +595,7 @@ void MobShareStateSkill::OnEnter() {
         MobFlags78(m_mob08) &= ~0x1000u;
     }
 
-    int curBac = MobCurBacId(m_mob08);
-    if (static_cast<unsigned int>(curBac - 0x19a) <= 0x10u &&
-        ((0x10821u >> (curBac - 0x19a)) & 1u) != 0) {
+    if (IsGuardEventBac(MobCurBacId(m_mob08))) {
         NotifySkillEventCF0(g_guardEvent14157f0b8, m_mob08->GetIndex());
     }
 
@@ -538,9 +605,7 @@ void MobShareStateSkill::OnEnter() {
         if (static_cast<unsigned int>(bac - 0x12c) <= 0x6du) {
             NotifySkillEvent5F0(g_guardEvent14157f0b8, mobIdx);
         }
-        bac = MobCurBacId(m_mob08);
-        if (static_cast<unsigned int>(bac - 0x258) <= 0x1eu &&
-            ((0x40100421u >> (bac - 0x258)) & 1u) != 0) {
+        if (IsUltimateEventBac(MobCurBacId(m_mob08))) {
             NotifySkillEventC30(g_guardEvent14157f0b8, mobIdx);
         }
     }
@@ -565,16 +630,16 @@ void MobShareStateSkill::OnEnter() {
             m_rejectFlag44 = bcmEntry->m_rejectId53;
         }
         if (m_rejectFlag44 != 0) {
-            CbReject<MobShareStateSkill>* cb =
-                new (nullptr, -1, nullptr) CbReject<MobShareStateSkill>(
-                    this, &MobShareStateSkill::OnRejectCallback);
-            RegisterSkillRejectLock(g_skillRejectMgr14157f970, m_rejectFlag44, m_mob08->GetIndex(),
-                                    1, cb);
+            int id = m_rejectFlag44;
+            auto* mgr = g_skillRejectMgr14157f970;
+            int index = m_mob08->GetIndex();
+            RegisterSkillRejectLock(mgr, id, index, 1,
+                                    new (nullptr, -1, nullptr) CbReject<MobShareStateSkill>(
+                                        this, &MobShareStateSkill::OnRejectCallback));
         }
     }
 
-    int prev = MobPrevStateId(m_mob08);
-    if (static_cast<unsigned int>(prev - MOB_STATE_SHOCK_DAMAGE) <= 2u) {
+    if (IsShockState(MobPrevStateId(m_mob08))) {
         MobClearBadStatus(m_mob08, 0x0e);
         MobClearBadStatus(m_mob08, 0x0f);
         MobClearBadStatus(m_mob08, 0x10);
@@ -608,8 +673,8 @@ int MobShareStateSkill::AssignSkillSeqId(Mob* mob) {
     }
     if (Command::IsResultTerminal(res) != 0) {
         ++g_skillTermSeqCounter1415804f8;
-        if (g_skillTermSeqCounter1415804f8 == 0) {
-            ++g_skillTermSeqCounter1415804f8;
+        if (g_skillTermSeqCounter1415804f8 <= 0) {
+            g_skillTermSeqCounter1415804f8 += 1;
         }
     }
     MobSkillTermSeq6676(mob) = g_skillTermSeqCounter1415804f8;
@@ -632,7 +697,7 @@ int MobShareStateSkill::OnUpdate(float dt) {
     }
 
     if (MobCharaKind40(m_mob08) == 2 && MobVCallIsBossGuardBroken(m_mob08) != 0) {
-        int next = ((MobFlags54(m_mob08) & 0x30u) != 0) ? MOB_STATE_FLOAT_DOWN : MOB_STATE_GUARD_BREAK;
+        int next = (MobFlags54(m_mob08) & 0x30u) == 0 ? MOB_STATE_GUARD_BREAK : MOB_STATE_FLOAT_DOWN;
         m_exitState28 = next;
         return next;
     }
@@ -644,13 +709,7 @@ int MobShareStateSkill::OnUpdate(float dt) {
     }
 
     if (m_jumpCarryActive30 != 0) {
-        int tableId = 4;
-        if (m_jumpTableMode38 == 1) {
-            tableId = 9;
-        } else if (m_jumpTableMode38 == 2) {
-            tableId = 0x0e;
-        }
-        if (GetMobAction()->IsActionAnimFinished(tableId) != 0) {
+        if (GetMobAction()->IsActionAnimFinished(JumpTableId(m_jumpTableMode38)) != 0) {
             int next = CheckMovementOrIdle(0, 0);
             m_exitState28 = next;
             return next;
@@ -681,8 +740,7 @@ int MobShareStateSkill::OnUpdate(float dt) {
     }
 
     curBac = MobCurBacId(m_mob08);
-    if (curBac == 0 || curBac == 1 || curBac == 0xbe || curBac == 0xbf || curBac == 0xd3 ||
-        curBac == 0xd4 || curBac == 0xe0 || curBac == 0xe1 || curBac == 0x1c2 || curBac == 0x1c3) {
+    if (IsRestBac(curBac)) {
         int next = CheckMovementOrIdle(0, 0);
         m_exitState28 = next;
         return next;
@@ -690,6 +748,7 @@ int MobShareStateSkill::OnUpdate(float dt) {
 
     if (IsMobLocal(m_mob08) != 0 && static_cast<unsigned int>(MobLockMode(m_mob08)) <= 1u &&
         MobLockTarget(m_mob08) != nullptr && MobCheckDirSwitchEligible(m_mob08, curBac) != 0) {
+        int canSwitch = 0;
         MobAction* act = GetMobAction();
         Command* cmd = MobCommand(m_mob08);
         if (cmd != nullptr) {
@@ -709,10 +768,9 @@ int MobShareStateSkill::OnUpdate(float dt) {
                                 reinterpret_cast<const uint8_t*>(typeList) + 2);
                             int curFrame = *reinterpret_cast<const int16_t*>(
                                 reinterpret_cast<const uint8_t*>(act) + 0xd2);
-                            int canSwitch = 0;
                             for (int i = 0; i < count; ++i) {
                                 const SkillBacType7Item* it = &items[i];
-                                if (it->m_dur02 != 0 && BacCheckItemCondition(it) != 0 &&
+                                if (IsItemActive(it) &&
                                     static_cast<int>(it->m_start00) <= curFrame &&
                                     curFrame <= static_cast<int>(it->m_start00 + it->m_dur02)) {
                                     if ((it->m_flags08 & 0x204u) == 0x204u) {
@@ -723,8 +781,8 @@ int MobShareStateSkill::OnUpdate(float dt) {
 
                             if (canSwitch != 0) {
                                 int newBac = -1;
-                                if (IsStickTilted(0.6f) == 0) {
-                                    if (curBac >= static_cast<int>(g_dirSwitchBacFwd1415804e6) &&
+                                if (IsStickTilted(g_stickDashTilt140f6e4f0) == 0) {
+                                    if (static_cast<int>(g_dirSwitchBacFwd1415804e6) <= curBac &&
                                         curBac <= static_cast<int>(g_dirSwitchBacRight1415804f2)) {
                                         newBac = g_dirSwitchBacNeutral1415804e2;
                                     }
@@ -734,16 +792,26 @@ int MobShareStateSkill::OnUpdate(float dt) {
                                     Eva::EmVector fwd = MobForward1CD0(m_mob08);
                                     fwd.y = 0.0f;
                                     int rel = ClassifyRelativeDir4(&fwd, &inDir);
-                                    if (rel == 0) newBac = g_dirSwitchBacFwd1415804e6;
-                                    else if (rel == 1) newBac = g_dirSwitchBacBack1415804ea;
-                                    else if (rel == 2) newBac = g_dirSwitchBacLeft1415804ee;
-                                    else if (rel == 3) newBac = g_dirSwitchBacRight1415804f2;
+                                    switch (rel) {
+                                    case 0:
+                                        newBac = g_dirSwitchBacFwd1415804e6;
+                                        break;
+                                    case 1:
+                                        newBac = g_dirSwitchBacBack1415804ea;
+                                        break;
+                                    case 2:
+                                        newBac = g_dirSwitchBacLeft1415804ee;
+                                        break;
+                                    case 3:
+                                        newBac = g_dirSwitchBacRight1415804f2;
+                                        break;
+                                    }
                                 }
 
                                 if (newBac >= 0 && newBac != act->m_actionIdB8) {
                                     *reinterpret_cast<int*>(reinterpret_cast<uint8_t*>(this) + 0x14) = 0;
                                     int resolved =
-                                        MobGetActionMapper(m_mob08)->ResolveDirSwitchBac(m_mob08, newBac);
+                                        ResolveDirSwitch(MobGetActionMapper(m_mob08), m_mob08, newBac);
                                     MobPlayAction(m_mob08, resolved);
                                     SkillBody4D8* body = MobBody4D8(m_mob08);
                                     if (body != nullptr) {
@@ -768,7 +836,7 @@ int MobShareStateSkill::OnUpdate(float dt) {
     }
 
     if (m_dashAuraActive2c != 0) {
-        if (IsStickTilted(0.6f) == 0) {
+        if (IsStickTilted(g_stickDashTilt140f6e4f0) == 0) {
             SkillAuraObj* aura = MobAuraA00(m_mob08);
             if (aura != nullptr) {
                 m_dashAuraActive2c = 0;
@@ -780,13 +848,7 @@ int MobShareStateSkill::OnUpdate(float dt) {
     }
 
     if (m_jumpCarryActive30 != 0) {
-        int tableId = 4;
-        if (m_jumpTableMode38 == 1) {
-            tableId = 9;
-        } else if (m_jumpTableMode38 == 2) {
-            tableId = 0x0e;
-        }
-        if (GetMobAction()->IsCurrentActionInTable(tableId) == 0 &&
+        if (GetMobAction()->IsCurrentActionInTable(JumpTableId(m_jumpTableMode38)) == 0 &&
             MobStateCheckJumpLanding(this, m_jumpPhase34, m_jumpParam3c) != 0) {
             if (m_jumpPhase34 == 0) {
                 MobRevertTransform(m_mob08);
@@ -794,13 +856,7 @@ int MobShareStateSkill::OnUpdate(float dt) {
                 MobRevertTransform(m_mob08);
                 m_jumpPhase34 = 0;
             }
-            int tbl = 4;
-            if (m_jumpTableMode38 == 1) {
-                tbl = 9;
-            } else if (m_jumpTableMode38 == 2) {
-                tbl = 0x0e;
-            }
-            int landBac = MobActionPtr(m_mob08)->GetActionTableId(tbl, 0);
+            int landBac = MobActionPtr(m_mob08)->GetActionTableId(JumpTableId(m_jumpTableMode38), 0);
             MobPlayAction(m_mob08, landBac);
             Command* cmd = MobCommand(m_mob08);
             if (cmd != nullptr) {

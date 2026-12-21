@@ -304,3 +304,13 @@ Found while finishing the state units (#1429 to #1444), all with cl 19.16:
 - `x == a || x == b || ...` inside an inline bool helper becomes a single bit
   test. Written in the `if` itself or as a `switch`, cl splits it.
 - An inline `bool Both(p, q)` loads both pointers before testing either.
+- **An int flag from an inline helper stays an int.** `mov ecx, 0; sete cl; test ecx, ecx`
+  or `mov edi, 1; test edi, edi` is a helper that returns `int`, stored into a
+  second variable that also has a value on the other path (`MobShareStateSkill::OnEnter`).
+- **`x <= 0` on an unsigned counter** compares like `x == 0` but keeps the
+  compiler from assuming that `x` is 0 inside the branch: `add ax, 1; jne; inc ax`
+  (`MobShareStateSkill::AssignSkillSeqId`).
+- **`subps` followed by a `movdqa` store** is `_mm_store_ps` into a temporary
+  `EmVector` that is then copied, not an assignment to the `__m128` member.
+- **Tuning thresholds are `extern const float`** (`MobStateTuning.h`), read again
+  at each use. A literal is pooled in a register instead.

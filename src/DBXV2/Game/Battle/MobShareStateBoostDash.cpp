@@ -287,6 +287,18 @@ inline void StepTimer(int& timer, float dt) {
 inline bool IsDashStartBac(int bacId) {
     return bacId == 0x07 || bacId == 0x0a || bacId == 0x1c6 || bacId == 0x2c1;
 }
+inline int LoopFlag(int id) {
+    int loop = 0;
+    if (id == 0x08 || id == 0x0b || id == 0x1c7) {
+        loop = 1;
+    }
+    return loop;
+}
+inline Eva::EmVector TargetOffset(Mob* mob) {
+    Eva::EmVector offset;
+    _mm_store_ps(&offset.x, _mm_sub_ps(TargetPos440(mob).v, SelfPos430(mob).v));
+    return offset;
+}
 inline bool IsDashEndBac(int bacId) { return bacId == 0x09 || bacId == 0x0c || bacId == 0x1c8; }
 inline bool IsDashLoopBac(int bacId) { return bacId == 0x08 || bacId == 0x0b || bacId == 0x1c7; }
 // Dash steps to the front, back, left and right, normal and awoken.
@@ -796,7 +808,7 @@ int MobShareStateBoostDash::IsStopAction() {
 
 // 0x140123f30: homing on the target while it is inside the cone.
 void MobShareStateBoostDash::UpdateSteering() {
-    int isLoop = 0;
+    uint8_t isLoop = 0;
     m_homingActive4c = 0;
     if (IsReplayed(m_mob08)) {
         return;
@@ -812,7 +824,7 @@ void MobShareStateBoostDash::UpdateSteering() {
     }
 
     Eva::EmVector toTarget;
-    toTarget.v = _mm_sub_ps(TargetPos440(m_mob08).v, SelfPos430(m_mob08).v);
+    toTarget = TargetOffset(m_mob08);
     if (MobGetSub1FD0A(LockOn(m_mob08)) != nullptr) {
         toTarget = *MobGetSub1FD0VecA(LockOn(m_mob08), &toTarget);
     }
@@ -845,9 +857,7 @@ void MobShareStateBoostDash::UpdateSteering() {
         scale *= scale;
         m_pitchScale54 = scale;
         float speed = scale * near + 1.0f;
-        if (IsDashLoopBac(GetMobAction()->m_actionIdB8)) {
-            isLoop = 1;
-        }
+        isLoop = LoopFlag(GetMobAction()->m_actionIdB8);
         if (isLoop == 0) {
             speed = 1.0f;
         }
