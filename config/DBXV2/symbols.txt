@@ -6200,8 +6200,8 @@
 0x140153980 0x134 sub_140153980 kind=func
 0x140153ac0 0x19 sub_140153ac0 kind=leaf
 0x140153ae0 0x9d sub_140153ae0 kind=leaf
-0x140153b80 0x75 sub_140153b80 kind=func
-0x140153c00 0xc7 sub_140153c00 kind=func
+0x140153b80 0x75 ?Clear@Helper@Job@XG@@QEAAXXZ kind=func  # GUESS Helper cleanup binding; C595/#1492
+0x140153c00 0xc7 ?Remove@Helper@Job@XG@@QEAAXPEAUHandlePrefix@23@@Z kind=func  # GUESS Helper cleanup binding; C595/#1492
 0x140153cd0 0x86 sub_140153cd0 kind=func
 0x140153d60 0x9b sub_140153d60 kind=func
 0x140153e00 0x54 sub_140153e00 kind=func

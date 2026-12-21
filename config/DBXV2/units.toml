@@ -108,6 +108,11 @@ functions = [
 ]
 
 [[unit]]
+name = "Job/Helper"
+complete = true
+functions = ["0x140153b80", "0x140153c00"]
+
+[[unit]]
 name = "crt/exe_main"
 functions = ["0x140ab6cf4"]
 

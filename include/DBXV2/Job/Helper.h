@@ -30,6 +30,8 @@ public:
     Helper() : m_state(1) {}
     ~Helper();
     void Clear();
+    // GUESS: detaches the handle, then removes its entries from this list.
+    void Remove(HandlePrefix* handle);
     template <class T>
     HandlePrefix* RegisterJob(QueuePrefix* queue, T* receiver, void (T::*callback)(HandlePrefix*), void* owner);
     template <class T>
