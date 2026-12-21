@@ -47,7 +47,7 @@ void sub_14099af1c(void* listener);
 void sub_14099bd70(void* source, const AudioVector3* position);
 void sub_14099bcf4(void* source, const AudioVector3* velocity);
 void sub_1409968fc(void* player, int enabled);
-void sub_1409961b8(void* player, float value);
+void sub_1409961b8(void* player, int group, float value);
 void sub_140995bfc(void* player, int mode);
 int sub_140994224(int playback);
 void sub_14099475c(int playback, int flag);
@@ -202,8 +202,8 @@ int Handle::QueryOwner(void* output) {
     return -1;
 }
 int Handle::GetOwnerStatus() {
-    if (m_owner != nullptr) return sub_140992d8c(m_owner);
-    return -1;
+    if (m_owner == nullptr) return -1;
+    return sub_140992d8c(m_owner);
 }
 void* Handle::GetPlayer() { return m_player; }
 int Handle::GetPlayerValue() {
@@ -375,9 +375,9 @@ void Handle::SetSpatialEnabled(int enabled) {
         } else sub_1409968fc(m_player, 0);
     }
 }
-void Handle::SetPlayerValue(float value) {
+void Handle::SetPlayerValue(int group, float value) {
     if (m_player != nullptr) {
-        sub_1409961b8(m_player, value);
+        sub_1409961b8(m_player, group, value);
         sub_1409974a8(m_player);
     }
 }
