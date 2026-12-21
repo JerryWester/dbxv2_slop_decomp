@@ -24,12 +24,14 @@ struct CharacterFileEntry {
 class CharacterFileTable {
 public:
     CharacterFileTable() = default;
-    explicit CharacterFileTable(int unk);
+    explicit CharacterFileTable(int count);
     ~CharacterFileTable();
     CharacterFileTable(const CharacterFileTable&) = delete;
     CharacterFileTable& operator=(const CharacterFileTable&) = delete;
 
-    unsigned char unknown00[8];
+    // GUESS: name. Constructor stores the sign-extended requested count.
+    // Its relationship to entries after construction is not recovered.
+    long long initialCount;
     std::vector<CharacterFileEntry> entries;
 };
 

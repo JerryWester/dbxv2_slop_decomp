@@ -11,6 +11,8 @@ namespace XG {
 namespace Game {
 namespace Battle {
 
+static_assert(offsetof(CharacterFileTable, initialCount) == 0, "Stored constructor count offset");
+static_assert(sizeof(long long) == 8, "Stored constructor count width");
 static_assert(offsetof(CharacterFileTable, entries) == 8, "Character file vector offset");
 static_assert(sizeof(CharacterFileEntry) == 0x58, "Character file entry stride");
 static_assert(offsetof(CharacterFileEntry, handle) == 0x48, "Character file handle offset");
@@ -45,6 +47,11 @@ __forceinline Result getLoadedFileProperty(const CharacterFileTable* table, unsi
 }
 
 }  // namespace
+
+CharacterFileTable::CharacterFileTable(int count)
+    : initialCount(count) {
+    entries.reserve(count);
+}
 
 CharacterFileTable::~CharacterFileTable() {
     releaseFiles(this);
