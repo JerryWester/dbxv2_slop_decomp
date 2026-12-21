@@ -1511,6 +1511,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/MobShareStateDead"
+source = "src/DBXV2/Game/Battle/MobShareStateDead.cpp"
+complete = true
+functions = [
+  "0x140128fe0",
+  "0x140129030",
+]
+
+[[unit]]
 name = "Game/Battle/MobShareStateDodge"
 source = "src/DBXV2/Game/Battle/MobShareStateDodge.cpp"
 complete = true

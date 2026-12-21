@@ -888,6 +888,19 @@ elapsed_hours = 0.737913
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/MobShareStateDead"
+band = 1
+reason = "#1410: 2/2 exact."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x140128fe0", "0x140129030"]
+scope_notes = "Vtable slots from RTTI, constructor from the state factory 0x140118f20."
+class_recovery = "partial"
+recovery_notes = "All listed functions match exactly; no fields or members beyond those listed."
+behavior = "Knocked out: calls Mob virtual 61 on enter unless the mob is driven remotely, then never leaves by itself."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/MobShareStateFloatDown"
 band = 3
 reason = "#1397: floating knockdown state. 3/4 exact, all written."
