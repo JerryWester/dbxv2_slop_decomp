@@ -283,7 +283,12 @@ public:
     virtual void vf16(const OggyEventPrefix* event);
     virtual void vf17(const OggyEventPrefix* event);
 
-    int IsSuspended();  // sub_14066d5a0: m_flags1b4.suspended
+    // GUESS: names expose the observed flag bits and shared notification byte.
+    int GetMenuFlag2();  // 0x14066d580
+    int GetMenuFlag1();  // 0x14066d590
+    int IsSuspended();  // 0x14066d5a0: m_flags1b4.suspended
+    int GetDialogNotification();  // 0x14066d130, receiver unused
+    void SetDialogNotification(int value);  // 0x14066d820, stores the low byte
 
     friend void sub_14066d850(OggyBase* self, int enabled);
     friend void sub_14066dbd0(OggyBase* self);

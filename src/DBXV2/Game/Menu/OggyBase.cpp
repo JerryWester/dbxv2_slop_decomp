@@ -81,6 +81,28 @@ extern "C" int sub_140661540(const OggyEventPrefix* event, int index);
 // GUESS: dialog closed without a decision; byte owner unknown.
 extern unsigned char dat_14158cf04;
 
+int OggyBase::GetMenuFlag2() {
+    static_assert(offsetof(OggyBase, m_unk1b4) == 0x1b4, "Observed menu flag word");
+    static_assert(sizeof(m_unk1b4) == 4, "Observed menu flag word width");
+    return m_flags1b4.bit2;
+}
+
+int OggyBase::GetMenuFlag1() {
+    return m_flags1b4.bit1;
+}
+
+int OggyBase::IsSuspended() {
+    return m_flags1b4.suspended;
+}
+
+int OggyBase::GetDialogNotification() {
+    return dat_14158cf04;
+}
+
+void OggyBase::SetDialogNotification(int value) {
+    dat_14158cf04 = static_cast<unsigned char>(value);
+}
+
 void sub_14066ce70(const OggyEventPrefix* event, void*, void* context) {
     OggyBase* self = static_cast<OggyBase*>(context);
     static_assert(offsetof(OggyBase, m_unk1b4) == 0x1b4, "Observed menu flag word");

@@ -29630,14 +29630,14 @@
 0x14066d020 0xc7 ?vf08@OggyBase@Menu@Game@XG@@UEAAXHII@Z kind=func   # inferred ABI/table binding; #403
 0x14066d0f0 0xe ?vf11@OggyBase@Menu@Game@XG@@UEAAXPEAVEmDrawContext@Eva@4@@Z kind=leaf   # inferred ABI/table binding; #403
 0x14066d100 0x2a ?vf12@OggyBase@Menu@Game@XG@@UEAAXXZ kind=func   # inferred ABI/table binding; #403
-0x14066d130 0x8 sub_14066d130 kind=leaf
+0x14066d130 0x8 ?GetDialogNotification@OggyBase@Menu@Game@XG@@QEAAHXZ kind=leaf
 0x14066d140 0x30 sub_14066d140 kind=func
 0x14066d170 0x3cd sub_14066d170 kind=func
 0x14066d540 0x29 ?vf07@OggyBase@Menu@Game@XG@@UEAAHXZ kind=func   # inferred ABI/table binding; #403
 0x14066d570 0xd sub_14066d570 kind=leaf
-0x14066d580 0xd sub_14066d580 kind=leaf
-0x14066d590 0xc sub_14066d590 kind=leaf
-0x14066d5a0 0xa sub_14066d5a0 kind=leaf
+0x14066d580 0xd ?GetMenuFlag2@OggyBase@Menu@Game@XG@@QEAAHXZ kind=leaf
+0x14066d590 0xc ?GetMenuFlag1@OggyBase@Menu@Game@XG@@QEAAHXZ kind=leaf
+0x14066d5a0 0xa ?IsSuspended@OggyBase@Menu@Game@XG@@QEAAHXZ kind=leaf
 0x14066d5b0 0xd sub_14066d5b0 kind=leaf
 0x14066d5c0 0xd sub_14066d5c0 kind=leaf
 0x14066d5d0 0xf sub_14066d5d0 kind=leaf
@@ -29645,7 +29645,7 @@
 0x14066d620 0x1aa ?SetMessageSourceFile@OggyBase@Menu@Game@XG@@IEAAXPEBDH@Z kind=func  # GUESS localized message-file setter; C580/C585
 0x14066d7d0 0xb sub_14066d7d0 kind=leaf
 0x14066d7e0 0x37 ?PlayIndexedMenuSound@OggyBaseSe@Menu@Game@XG@@IEAAXH@Z kind=func  # GUESS cue-table forwarding name; C580/C584
-0x14066d820 0x7 sub_14066d820 kind=leaf
+0x14066d820 0x7 ?SetDialogNotification@OggyBase@Menu@Game@XG@@QEAAXH@Z kind=leaf
 0x14066d830 0x1f ?SetMenuFlagMask@OggyBase@Menu@Game@XG@@IEAAXHH@Z kind=leaf  # behavior-derived name; legacy free-helper ABI aliases; C571/#1474
 0x14066d850 0x32 ?sub_14066d850@Menu@Game@XG@@YAXPEAVOggyBase@123@H@Z kind=leaf  # existing free-helper ABI; C562/#1468
 0x14066d890 0x313 ?sub_14066d890@Menu@Game@XG@@YAXPEAVOggyBase@123@HHH@Z kind=func  # GUESS: message dispatch helper, observed caller ABI
