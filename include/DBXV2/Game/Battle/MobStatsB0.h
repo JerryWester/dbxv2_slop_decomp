@@ -22,7 +22,15 @@ struct MobStatsB0 {
     // Factor fields are exactly the floats set to one by the multiplicative
     // initializer. Other fields/padding are cleared; most names are views.
     unsigned int m_flags00;  // +0x000; Mob+0xb0; bit4 checked by vf23
-    unsigned char m_pad04[0x40];  // +0x004
+    int m_character04;  // +0x004; Mob+0xb4
+    int m_partSet08;  // +0x008; Mob+0xb8; costume, also the part set it wears
+    int m_model0c;  // +0x00c; Mob+0xbc; character whose model it uses
+    unsigned char m_pad10[0x20];  // +0x010
+    int m_idleAction30;  // +0x030; Mob+0xe0; replaces the idle action on the ground while bit4 of m_flags00 is set
+    int m_idleActionAir34;  // +0x034; Mob+0xe4; the same in the air
+    float m_actionRate38;  // +0x038; Mob+0xe8; speed of the actions while bit4 is set
+    float m_kiGainScale3c;  // +0x03c; Mob+0xec
+    unsigned char m_pad40[0x04];  // +0x040
     float m_damageScale44;  // +0x044; Mob+0xf4; scales damage taken while bit4 of m_flags00 is set
     unsigned char m_pad48[0x08];  // +0x048
     float m_value50;  // +0x050; Mob+0x100; current health (Mob::Damage); preserved by vf61 across sub_1400c9a20
@@ -98,6 +106,15 @@ struct MobStatsB0 {
     unsigned char m_pad310[0x04];  // +0x310
     int m_values314[0x7];  // +0x314; Mob+0x3c4; seven values passed to battle system and zeroed by vf61
     unsigned char m_pad330[0x10];  // +0x330
+
+    // Ki an action gives (GUESS: name).
+    float GetKiGain() const {
+        float gain = m_factor074;
+        if ((m_flags00 & 0x20) == 0 && (m_flags00 & 0x10) != 0) {
+            gain *= m_kiGainScale3c;
+        }
+        return gain;
+    }
 };
 
 static_assert(sizeof(MobStatsB0) == 0x340, "stat view size");

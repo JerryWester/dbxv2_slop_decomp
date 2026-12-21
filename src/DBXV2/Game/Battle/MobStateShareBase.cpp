@@ -1002,7 +1002,7 @@ void MobStateShareBase::OnEnter() {
     Mob* mob = m_mob08;
     m_active10 = 1;
     if (mob->IsRemote() == 0 || MobVal273C(mob) != 1) {
-        m_mob08->Awoken3BE0(m_stateFlags20);
+        m_mob08->PlayAction(m_stateFlags20);
     }
 }
 

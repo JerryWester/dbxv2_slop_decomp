@@ -512,7 +512,7 @@ void EventCastMob::vf04() {
     Battle::Mob* mob = vf37();
     if (mob != nullptr) {
         if (m_value390 == 0 && m_value394 == 0 && !(m_flags304 & 4)) {
-            mob->Awoken4570(1);
+            mob->ChangeState(1);
         }
         if (!mob->vf65()) {
             mob->vf17();
@@ -764,8 +764,8 @@ void EventCastMob::vf41() {
 void EventCastMob::vf64() {
     Battle::Mob* mob = vf37();
     if (mob != nullptr) {
-        mob->Awoken4570(0x3b);
-        mob->Awoken3BE0(0x7292);
+        mob->ChangeState(0x3b);
+        mob->PlayAction(0x7292);
     }
 }
 
@@ -1691,12 +1691,12 @@ void EventCastMob::vf19(int a, int b, int c) {
     if (b != 0) {
         if (g_1415681c0 != nullptr && g_1415681c0->IsGbb() && mob->vf62()) {
             m_flags2fc.b3 = 1;
-            mob->Awoken4570(0x53);
+            mob->ChangeState(0x53);
         } else if (mob->vf62()) {
-            mob->Awoken4570(0xf);
+            mob->ChangeState(0xf);
         } else {
-            mob->Awoken3BE0(0);
-            mob->Awoken4570(1);
+            mob->PlayAction(0);
+            mob->ChangeState(1);
         }
     }
     if (c != 0) {
@@ -2020,7 +2020,7 @@ int EventCastMob::vf136(const CastPacket* packet) {
             if (m_role2d8 == 1 || m_role2d8 == 3) {
                 Battle::Mob* mob = vf37();
                 if (mob != nullptr && g_1415681c0 != nullptr && g_1415681c0->IsGbb() && mob->vf62()) {
-                    mob->Awoken4570(0x53);
+                    mob->ChangeState(0x53);
                 }
             }
         }
@@ -2947,126 +2947,126 @@ void EventCastMob::vf27(int value) {
     case 0x12c:
     case 0x212:
         if (mob != nullptr) {
-            mob->Func0D9270(7);
+            mob->SetKind22ec(7);
             mob->AwokenCA320(-1, 1, -1, 0, 0, 0, 0.0f);
         }
         handled = 1;
         break;
     case 0x12d:
         if (mob != nullptr) {
-            mob->Func0D9270(8);
+            mob->SetKind22ec(8);
             mob->AwokenCA320(-1, 1, -1, 0, 0, 0, 0.0f);
         }
         handled = 1;
         break;
     case 0x12e:
         if (mob != nullptr) {
-            mob->Func0D9270(9);
+            mob->SetKind22ec(9);
             mob->AwokenCA320(-1, 1, -1, 0, 0, 0, 0.0f);
         }
         handled = 1;
         break;
     case 0x190:
         if (mob != nullptr) {
-            mob->Func0D9270(0xf);
+            mob->SetKind22ec(0xf);
             mob->AwokenCA320(-1, 1, -1, 0, 0, 0, 0.0f);
         }
         handled = 1;
         break;
     case 0x191:
         if (mob != nullptr) {
-            mob->Func0D9270(0x10);
+            mob->SetKind22ec(0x10);
             mob->AwokenCA320(-1, 1, -1, 0, 0, 0, 0.0f);
         }
         handled = 1;
         break;
     case 0x192:
         if (mob != nullptr) {
-            mob->Func0D9270(0x11);
+            mob->SetKind22ec(0x11);
             mob->AwokenCA320(0x64, 1, -1, 0, 0, 0, 0.0f);
         }
         handled = 1;
         break;
     case 0x193:
         if (mob != nullptr) {
-            mob->Func0D9270(0x12);
+            mob->SetKind22ec(0x12);
             mob->AwokenCA320(0x65, 1, -1, 0, 0, 0, 0.0f);
         }
         handled = 1;
         break;
     case 0x1f4:
         if (mob != nullptr) {
-            mob->Func0D9270(0x14);
+            mob->SetKind22ec(0x14);
             mob->AwokenCA320(-1, 1, -1, 0, 0, 0, 0.0f);
         }
         handled = 1;
         break;
     case 0x1f5:
         if (mob != nullptr) {
-            mob->Func0D9270(0x15);
+            mob->SetKind22ec(0x15);
             mob->AwokenCA320(-1, 1, -1, 0, 0, 0, 0.0f);
         }
         handled = 1;
         break;
     case 0x258:
         if (mob != nullptr) {
-            mob->Func0D9270(0x16);
+            mob->SetKind22ec(0x16);
             mob->AwokenCA320(-1, 1, -1, 0, 0, 0, 0.0f);
         }
         handled = 1;
         break;
     case 0x259:
         if (mob != nullptr) {
-            mob->Func0D9270(0x17);
+            mob->SetKind22ec(0x17);
             mob->AwokenCA320(-1, 1, -1, 0, 0, 0, 0.0f);
         }
         handled = 1;
         break;
     case 0x2bc:
         if (mob != nullptr) {
-            mob->Func0D9270(0x1b);
+            mob->SetKind22ec(0x1b);
             mob->AwokenCA320(-1, 1, -1, 0, 0, 0, 0.0f);
         }
         handled = 1;
         break;
     case 0x320:
         if (mob != nullptr) {
-            mob->Func0D9270(0x1d);
+            mob->SetKind22ec(0x1d);
             mob->AwokenCA320(-1, 1, -1, 0, 0, 0, 0.0f);
         }
         handled = 1;
         break;
     case 0x384:
         if (mob != nullptr) {
-            mob->Func0D9270(0x20);
+            mob->SetKind22ec(0x20);
             mob->AwokenCA320(-1, 1, -1, 0, 0, 0, 0.0f);
         }
         handled = 1;
         break;
     case 0x385:
         if (mob != nullptr) {
-            mob->Func0D9270(0x21);
+            mob->SetKind22ec(0x21);
             mob->AwokenCA320(-1, 1, -1, 0, 0, 0, 0.0f);
         }
         handled = 1;
         break;
     case 0x386:
         if (mob != nullptr) {
-            mob->Func0D9270(0x22);
+            mob->SetKind22ec(0x22);
             mob->AwokenCA320(-1, 1, -1, 0, 0, 0, 0.0f);
         }
         handled = 1;
         break;
     case 0x3e8:
         if (mob != nullptr) {
-            mob->Func0D9270(0x1f);
+            mob->SetKind22ec(0x1f);
             mob->AwokenCA320(-1, 1, -1, 0, 0, 0, 0.0f);
         }
         handled = 1;
         break;
     case 0x44c:
         if (mob != nullptr) {
-            mob->Func0D9270(0x24);
+            mob->SetKind22ec(0x24);
             mob->AwokenCA320(-1, 1, -1, 0, 0, 0, 0.0f);
         }
         handled = 1;
@@ -3078,14 +3078,14 @@ void EventCastMob::vf27(int value) {
         switch (m_value368) {
         case 0x215:
             if (mob != nullptr) {
-                mob->Func0D9270(8);
+                mob->SetKind22ec(8);
                 mob->AwokenCA320(-1, 1, -1, 0, 0, 0, 0.0f);
             }
             handled = 1;
             break;
         case 0x216:
             if (mob != nullptr) {
-                mob->Func0D9270(9);
+                mob->SetKind22ec(9);
                 mob->AwokenCA320(-1, 1, -1, 0, 0, 0, 0.0f);
             }
             handled = 1;

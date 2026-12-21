@@ -90,7 +90,11 @@ struct BcmEntry {
     unsigned int m_siblingOffset30;   // +0x30 (byte offset from BcmFile* to next sibling node)
     unsigned int m_childOffset34;     // +0x34 (byte offset from BcmFile* to first child node)
     unsigned int m_loopOffset38;      // +0x38 (byte offset from BcmFile* to continuation/loop node)
-    unsigned char m_pad3c[0x10];      // +0x3c..+0x4b
+    unsigned char m_pad3c[0x04];      // +0x3c
+    unsigned short m_kiCost40;        // +0x40
+    unsigned char m_pad42[0x02];      // +0x42
+    float m_cost44;                   // +0x44 (GUESS: stamina)
+    unsigned char m_pad48[0x04];      // +0x48
     int m_receiverType4c;             // +0x4c (1..11 switch vs m_activeCancelMaskF30; 5/12 dedup)
     unsigned short m_unk50;           // +0x50
     unsigned char m_mobCond52;        // +0x52 (passed to Mob::vf56)
@@ -146,6 +150,11 @@ struct CommandResult {
     int m_holdFrames18;               // +0x18 (recorded hold duration for holdType == 1)
     int m_mobUnk10c_1c;               // +0x1c (Mob +0x10c snapshot)
     BcmEntry m_resolvedEntry20;       // +0x20..+0x8f (copy with skill BAC offsets applied)
+
+    int GetSkillSlot() const {
+        unsigned int code = (m_flags00 >> 8) & 0xfu;
+        return code == 0u ? -1 : static_cast<int>(code) - 1;
+    }
 };
 static_assert(sizeof(CommandResult) == 0x90, "CommandResult size");
 

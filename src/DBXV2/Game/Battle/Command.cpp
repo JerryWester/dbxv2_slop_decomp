@@ -130,7 +130,7 @@ public:
     virtual int CheckBcmBacEntry(unsigned int bacEntryId, BcmEntry* entry);  // [58] +0x1d0
 #undef CMD_MOB_PAD
 
-    int GetLevelClass();           // 0x1400c87a0
+    int GetSkillType();           // 0x1400c87a0
     int GetControlKind();          // 0x1400c9340
     int IsSkillSealed(int slot);   // 0x1400cfa10
     int Func0CFFC0();              // 0x1400cffc0
@@ -1901,7 +1901,7 @@ void Command::AdvanceInputRing() {
         int tr = AsMob(m_mob08)->GetControlKind();
         if (tr == 1 || tr == 3) {
             if (AsMob(m_mob08)->m_charaIdBC == CharCodeToId("GFR") &&
-                AsMob(m_mob08)->GetLevelClass() == 1) {
+                AsMob(m_mob08)->GetSkillType() == 1) {
                 m_hasInjectedInputF34 = 0;
             }
         }
