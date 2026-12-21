@@ -74,6 +74,7 @@
 #include "Game/Battle/MobShareStateCombiActivation.h"
 #include "Game/Battle/MobShareStateCombiStarter.h"
 #include "Game/Battle/MobShareStateUltComb.h"
+#include "Game/Battle/MobShareStateUltCombKurai.h"
 #include "Game/Battle/MobShareStates.h"
 
 namespace XG {

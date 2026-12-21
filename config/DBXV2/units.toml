@@ -2170,6 +2170,14 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/MobShareStateUltCombKurai"
+source = "src/DBXV2/Game/Battle/MobShareStateUltCombKurai.cpp"
+complete = true
+functions = [
+  "0x140139980",
+]
+
+[[unit]]
 name = "Game/Battle/MobShareStateUseItem"
 source = "src/DBXV2/Game/Battle/MobShareStateUseItem.cpp"
 complete = true
