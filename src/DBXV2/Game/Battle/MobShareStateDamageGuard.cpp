@@ -37,7 +37,6 @@ inline uint32_t MobPendingDamageFlags1DF8(const Mob* mob) {
 inline int MobVal273C(const Mob* mob) {
     return *reinterpret_cast<const int*>(reinterpret_cast<const uint8_t*>(mob) + 0x273c);
 }
-
 }  // namespace
 
 // 0x140128e80
@@ -63,10 +62,10 @@ void MobShareStateDamageGuard::OnEnter() {
         bacId = 0x40;
     }
 
-    bacId += ((MobFlags54(m_mob08) & 0x30u) != 0);
-
-    DamageGuardActionMapper* mapper = MobGetActionMapper(m_mob08);
-    int resolvedId = mapper->ResolveBacId(m_mob08, bacId);
+    // The airborne variant is the next id.
+    bacId += (MobFlags54(m_mob08) & 0x30u) != 0 ? 1 : 0;
+    const int& action = bacId;
+    int resolvedId = MobGetActionMapper(m_mob08)->ResolveBacId(m_mob08, action);
     MobPlayAction(m_mob08, resolvedId);
 }
 

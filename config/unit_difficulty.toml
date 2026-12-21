@@ -1072,13 +1072,13 @@ behavior = "Plays action 0x126 (breaking the guard gauge first if stamina is emp
 module = "DBXV2"
 name = "Game/Battle/MobShareStateLockSkill"
 band = 4
-reason = "#1419: both sides of a lock (grab type) skill. 4/9 exact, all written."
+reason = "#1450: 7/9 exact. Earlier: #1419: both sides of a lock (grab type) skill. 4/9 exact, all written."
 scope_reviewed = true
 layout_known = true
 scope_functions = ["0x1401302d0", "0x1401302e0", "0x140130330", "0x140130490", "0x1401306b0", "0x1401306e0", "0x1401307b0", "0x140130d10", "0x140131000"]
 scope_notes = "Vtable slots from RTTI, constructor from the state factory 0x140118f20."
 class_recovery = "partial"
-recovery_notes = "Structure checked instruction by instruction. LockSkill OnEnter 8.2%: retail tests the five throw ids with one bt mask over 0x258..0x276, ours splits off 0x276 (switch and five || orders tried). LockSkillDamage OnEnter 97.6%, OnUpdates 90.9% and 98.8%: one or two moved instructions. UpdateLockSteps 35.7% (0x55b vs 0x55e): register allocation in the inlined cone test and throw arc."
+recovery_notes = "LockSkill OnEnter, LockSkillDamage OnEnter and OnUpdate exact through small bool helpers (basic throw hit ids, both fighters present). Left: LockSkill OnUpdate 90.9% (copy of the step result scheduled one instruction earlier), UpdateLockSteps 35.7% (0x55b vs 0x55e, vector scheduling in the throw at the target)."
 behavior = "The link at Mob+0xa10 holds attacker, victim, next linked action, end state and step flags; both states run the linked actions through UpdateLockSteps and end with down recovery when either fighter is gone or idle. Step flag 0x8000 throws the victim in an arc at the fighter the attacker is locked on to, if that one is within a narrow cone 3 to 40 units ahead. The victim gets 60 frames of stun by default (or the link's own time) and can cancel out with CanEnterAction. Skills JBK and JBR let a knocked-out fighter fall."
 
 [[unit]]
@@ -1202,13 +1202,13 @@ behavior = "Battle idle: clears the status effects, finishes the previous guard 
 module = "DBXV2"
 name = "Game/Battle/MobShareStateSleepDamage"
 band = 2
-reason = "#1408: sleep. 3/4 exact, all written."
+reason = "#1447: all exact. Earlier: #1408: sleep. 3/4 exact, all written."
 scope_reviewed = true
 layout_known = true
 scope_functions = ["0x140135460", "0x1401354d0", "0x1401355e0", "0x1401356e0"]
 scope_notes = "Vtable slots from RTTI, constructor from the state factory 0x140118f20."
 class_recovery = "partial"
-recovery_notes = "OnUpdate 64.2% (0xf9 vs 0xff bytes): retail tests and decrements the sleep timer in memory (cmp/sub on [rbx+0x28]) where cl loads it into a register; six spellings of the decrement compile the same."
+recovery_notes = "All exact: the sleep timer is stepped through an inline helper taking int&, which gives the read-modify-write on memory."
 behavior = "Sets bad status 0xf, hides the aura, plays the sleep action 0xb5 (0xb6 in the air) and levels the pitch; after frame 138 of it the Mob+0x1df0-second timer runs, then plays the wake-up action 0x53 and leaves when it ends."
 
 [[unit]]
@@ -1358,13 +1358,13 @@ behavior = "Waits for the phase of the director at battle manager +0x4b40: the f
 module = "DBXV2"
 name = "Game/Battle/MobShareStateWallDown"
 band = 3
-reason = "#1396: wall splat state. 1/3 exact, all written."
+reason = "#1448: 3/3 exact. Earlier: #1396: wall splat state. 1/3 exact, all written."
 scope_reviewed = true
 layout_known = true
 scope_functions = ["0x14013a090", "0x14013a1a0", "0x14013a290"]
 scope_notes = "Vtable slots from RTTI, constructor from the state factory 0x140118f20."
 class_recovery = "partial"
-recovery_notes = "OnUpdate 90.2%, same size: cmovbe where retail has cmova for the back/front action ids. OnPostUpdate (0xe3 vs 0xdd bytes): two extra register copies in retail's position integration; by-value helpers got closest."
+recovery_notes = "All exact: half the fall acceleration is a const reference in the jump integration, and OnUpdate keeps the front or back test in one bool."
 behavior = "Sticks to the wall on the back or the front (Mob +0x8c), flips that posture, then plays the fall action and drops along the jump curve from the state timer until it lands in Bounce or Down."
 
 [[unit]]
@@ -7126,13 +7126,13 @@ discoveries = ["Boost Dash stamina drain during dash loop BACs {0x08, 0x0b, 0x1c
 module = "DBXV2"
 name = "Game/Battle/MobShareStateBound"
 band = 3
-reason = "#1387: ground bounce state. 1/3 exact, all written."
+reason = "#1451: 1/3 exact. Earlier: #1387: ground bounce state. 1/3 exact, all written."
 scope_reviewed = true
 layout_known = true
 scope_functions = ["0x1401247b0", "0x140124920", "0x1401249f0"]
 scope_notes = "Vtable slots from RTTI, constructor from the state factory 0x140118f20."
 class_recovery = "partial"
-recovery_notes = "OnEnter (0x163 vs 0x154 bytes): retail keeps a branch for each posture where cl makes a setcc; switches, ternaries, inline helpers and posture-first nesting tried. SpawnGroundImpact (0x2ee vs 0x316 bytes): same instructions but retail saves rbx in its home slot, and one constant copy differs."
+recovery_notes = "OnEnter 62.4% (0x163 vs 0x15b): retail picks actions 0x4c/0x4d and 0x4e/0x4f with branches where cl uses setne. SpawnGroundImpact unchanged (0x2ee vs 0x316)."
 behavior = "After a launch the fighter hits the ground: breaks the ground, plays the bounce action by posture (Mob +0x8c), slows by 0.9 per update, then goes to Down, or to DownRecovery on input."
 
 [[unit]]
@@ -7156,15 +7156,14 @@ discoveries = ["Recovered the complete 3x3x4 BDM hit-reaction flag matrix in Sel
 module = "DBXV2"
 name = "Game/Battle/MobShareStateDamageAir"
 band = 2
-reason = "Claim #1286 (core combat vertical slice Pillar #4b: MobShareStateDamageAir airborne hitstun & air-tech/bound/down landing): 2/3 exact (584/849 bytes; OnEnter 100% 0x22dB, ResetAirDamageState 100% 0x1bB, OnUpdate 97.18% exact size 0x109B), 3/3 implemented with MSVC v141 (/Ob1)."
+reason = "#1445: all exact. Earlier: Claim #1286 (core combat vertical slice Pillar #4b: MobShareStateDamageAir airborne hitstun & air-tech/bound/down landing): 2/3 exact (584/849 bytes; OnEnter 100% 0x22dB, ResetAirDamageState 100% 0x1bB, OnUpdate 97.18% exact size 0x109B), 3/3 implemented with MSVC v141 (/Ob1)."
 scope_reviewed = true
 layout_known = true
 scope_notes = "Complete 3-function TU (0x140128b20..0x140128e7f) between MobShareStateDamage (..0x140128b1f) and MobShareStateDamageGuard (0x140128e80..): OnEnter (0x140128b20, 0x22dB = 557B), OnUpdate (0x140128d50, 0x109B = 265B), and ResetAirDamageState (vf16, 0x140128e60, 0x1bB leaf)."
 scope_functions = ["0x140128b20", "0x140128d50", "0x140128e60"]
 class_recovery = "reviewed"
-recovery_notes = "2/3 exact (584/849 bytes = 68.79%; 0 flagged in reloc_targets.py; 2 verified + 11 manually audited unresolved relocations mapping 1:1 to __security_cookie, IsMobRemote, AdjustDamageReactionFlags, kFallbackDamageAirBacIds 0x140f719c0, MobPlayAction, __real@3f800000, MotionObjResetBlend, MobSetHitstopFlash, MobOnDamageAirPostEnter, MobSyncDamageAirState, and __security_check_cookie). Complete 0x40-byte layout (MobStateShareBase 0x28B + m_velTimerMode28, m_velApplied2c, EmVector m_savedVel30) and 17-slot vtable (0x140f6e868) recovered. OnUpdate (97.18%, exact 0x109B) differs only by a 2-instruction swap (mov [rbx+0x2c], 1 vs movaps xmm0, [rbx+0x30])."
+recovery_notes = "All exact: a const reference to the saved velocity gives the store order of OnUpdate."
 behavior = "Implements fighter airborne hitstun (MOB_STATE_DAMAGE_AIR = 0x14): on entry picks an airborne hitstun BAC ID from adjusted Mob+0x1df8 flags (0xa4/0xa5 if entering from MOB_STATE_SPIN_DOWN 0x21; 0xa1/0xa2/0xa3 otherwise; 5-entry fallback table at 0x140f719c0), restores motion blend/speed and clears hitstop flash when transitioning out of time-stop damage (0x2c/0x2d), sets Mob+0x54 |= 0x1000, selects delayed knockback velocity release timer (Mob+0x1e38 vs Mob+0x1e3c), and caches Mob+0x1aa0. On update releases cached knockback velocity Mob+0x1aa0 and clears Mob+0x5c bit 21 once timer expires, checks BCM cancels, and handles ground contact (MobCheckGroundContact && Mob+0x1e44 <= 0 -> MOB_STATE_DOWN_RECOVERY 0x11 on tech, else MOB_STATE_DOWN 0x0f when Mob+0x1df8 bit 23 is set or MOB_STATE_BOUND 0x0e ground bounce) and mid-air recovery (CanEnterAction -> MOB_STATE_DOWN_RECOVERY 0x11)."
-deferred_reason = "OnUpdate (97.18%, exact 0x109B) differs solely by a 2-instruction schedule swap between setting m_velApplied2c = 1 and loading m_savedVel30."
 elapsed_hours = 0.08
 iterations = 3
 discoveries = ["Airborne hitstun BAC IDs: 0xa4/0xa5 when entering from MOB_STATE_SPIN_DOWN (0x21), else 0xa1/0xa2/0xa3 (5-entry fallback table at 0x140f719c0).", "Ground landing in DamageAir branches on Mob+0x1df8 bit 23 (0x800000): set -> MOB_STATE_DOWN (0x0f flat knockdown), clear -> MOB_STATE_BOUND (0x0e ground bounce), unless CanEnterAction() triggers MOB_STATE_DOWN_RECOVERY (0x11 air/ground tech).", "Delayed knockback velocity is cached from Mob+0x1aa0 on entry and re-applied (clearing Mob+0x5c bit 21) when Mob+0x1e38 or Mob+0x1e3c reaches <= 0."]
@@ -7173,15 +7172,14 @@ discoveries = ["Airborne hitstun BAC IDs: 0xa4/0xa5 when entering from MOB_STATE
 module = "DBXV2"
 name = "Game/Battle/MobShareStateDamageGuard"
 band = 2
-reason = "Claim #1284 (core combat vertical slice Pillar #4b: MobShareStateDamageGuard blockstun): 1/2 exact (135/335 bytes; OnUpdate 100% 0x87B, OnEnter 0xc8 vs 0xd4B register coloring), 2/2 implemented with MSVC v141 (/Ob1)."
+reason = "#1446: 2/2 exact. Earlier: Claim #1284 (core combat vertical slice Pillar #4b: MobShareStateDamageGuard blockstun): 1/2 exact (135/335 bytes; OnUpdate 100% 0x87B, OnEnter 0xc8 vs 0xd4B register coloring), 2/2 implemented with MSVC v141 (/Ob1)."
 scope_reviewed = true
 layout_known = true
 scope_notes = "Complete 2-function TU (0x140128e80..0x140128fdf) between MobShareStateDamageAir (..0x140128e7f) and MobShareStateDead (0x140128fe0..): OnEnter (0x140128e80, 0xc8B) and OnUpdate (0x140128f50, 0x87B)."
 scope_functions = ["0x140128e80", "0x140128f50"]
 class_recovery = "reviewed"
-recovery_notes = "1/2 exact (135/335 bytes; 0 flagged in reloc_targets.py; 4 verified + 2 manually audited unresolved relocations mapping 1:1 to IsMobRemote 0x1400d02d0 and IsMobLocal 0x1400d0210). Complete 0x28-byte layout (inherits MobStateShareBase with no extra fields) and 16-slot vtable (0x140f6e8f8) recovered. OnEnter (0xc8 vs 0xd4B) has 100% identical logic and relocations, differing only in register allocation (rbx/rdi swap and deferring airborne flag test across MobGetActionMapper)."
+recovery_notes = "A local bound to const reference (const int& action = bacId) commits the value before the next call, which finished OnEnter."
 behavior = "Implements fighter blockstun state (MOB_STATE_DAMAGE_GUARD = 0x15): on entry reverts transformation if 0x1400d00c0(-1.0f) triggers, adjusts pending damage flags (Mob+0x1df8) via 0x14011fb50, selects blockstun BAC ID from bits 8/9 (default 0x3c/0x3d light, bit 8 -> 0x3e/0x3f medium, bit 9 -> 0x40/0x41 heavy; +1 when airborne Mob+0x54 & 0x30), maps through ActionMapper::ResolveBacId (slot 6), and plays the action; on update checks BCM cancel transitions (e.g. Evasive), then upon IsCurrentAnimFinished() returns CheckMovementOrIdle(0, 0) for local Mobs or MOB_STATE_GUARD (9) otherwise."
-deferred_reason = "OnEnter (0xc8 vs 0xd4B) differs only by MSVC 19.16 register coloring (rbx/rdi swap and saving rsi across MobGetActionMapper)."
 elapsed_hours = 0.08
 iterations = 3
 discoveries = ["Blockstun BAC IDs are selected from adjusted Mob+0x1df8 flags (0x14011fb50): default 0x3c/0x3d (light), bit 8 -> 0x3e/0x3f (medium), bit 9 -> 0x40/0x41 (heavy), +1 if airborne (Mob+0x54 & 0x30), then passed through ActionMapper::ResolveBacId (slot 6).", "When blockstun finishes, local Mobs exit via CheckMovementOrIdle(0, 0) while non-local Mobs transition directly to MOB_STATE_GUARD (9)."]
@@ -7445,13 +7443,13 @@ behavior = "Plays a sway action picked by the side of the blow, pays the stamina
 module = "DBXV2"
 name = "Game/Battle/MobShareStateWakeup"
 band = 3
-reason = "Claim #1295 (core combat vertical slice Pillar #4b: MobShareStateWakeup knockdown wakeup & boss revive): 0/2 exact (OnEnter 0x174 vs 0x159B, OnUpdate 0x2c6 vs 0x2beB with exact 0x380 stack frame, /GS cookie, and 0x340-byte MobStatusBlock copy), 2/2 implemented with MSVC v141 (/Ob1)."
+reason = "#1449: 1/2 exact. Earlier: Claim #1295 (core combat vertical slice Pillar #4b: MobShareStateWakeup knockdown wakeup & boss revive): 0/2 exact (OnEnter 0x174 vs 0x159B, OnUpdate 0x2c6 vs 0x2beB with exact 0x380 stack frame, /GS cookie, and 0x340-byte MobStatusBlock copy), 2/2 implemented with MSVC v141 (/Ob1)."
 scope_reviewed = true
 layout_known = true
 scope_notes = "Complete 2-function TU (0x140139c40..0x14013a085) between MobShareStateWaitSsp (..0x140139c3f) and MobShareStateWallDown (0x14013a090..): OnEnter (0x140139c40, 0x174B) and OnUpdate (0x140139dc0, 0x2c6B)."
 scope_functions = ["0x140139c40", "0x140139dc0"]
 class_recovery = "reviewed"
-recovery_notes = "0/2 exact (2/2 fully implemented; OnEnter 0x174 vs 0x159B differs by vector subtraction and lock-mode range-check folding; OnUpdate 0x2c6 vs 0x2beB matches exact 0x380 stack frame, /GS security cookie, and 0x340-byte MobStatusBlock340 copy at Mob+0xb0, differing only in register scheduling around minss and the loop zero register). Complete 0x28-byte layout (inherits MobStateShareBase) and 16-slot vtable (0x140f6fc50) recovered."
+recovery_notes = "OnEnter exact: squared distance is x*x + y*y + z*z on a vector, action ids picked by if and else. OnUpdate 88.5% (0x2c6 vs 0x2b7): the cleared fields at +0x58 and +0x5c are floats; retail copies the maximum health register later and keeps two separate CheckMovementOrIdle calls in the exit paths where cl merges them."
 behavior = "Implements fighter Wakeup state (MOB_STATE_WAKEUP = 0x10). OnEnter notifies boss-wakeup events (0x1401793e0 / 0x1401794a0 on 0x14157f0b8) to hostile Mobs (slots 0..13) within Mob+0x1a4 distSq locked onto the boss when boss guard-broken, then plays wakeup BAC by posture (Mob+0x8c == 1 face-up -> 0x53 ground / 0xca forced hover; face-down -> 0x54 ground / 0xcb forced hover). OnUpdate checks CheckCancelTransition and waits for IsCurrentAnimFinished: if boss guard-broken and ActionMapper::vf09 returns non-zero state, calls Mob::vf60 (+0x1e0), copies MobStatusBlock (0x340B at Mob+0xb0), refills stamina (cur = max), restores boss HP (min(maxHp, maxHp * pct * 0.01f) if MobUseCustomBossReviveHp 0x1400d02c0 else maxHp * 0.2f), normalizes via 0x1401184e0, writes back Mob+0xb0, and returns that state; otherwise transitions to MOB_STATE_STUN (0x26) on Heavy Stamina Break (Mob+0x1d94 == 0x14) or (Mob+0x6c & 2 && Mob+0x68 & 2), else clears Mob+0x68 bit 1 (when Mob+0x6c & 2 == 0) and exits via CheckMovementOrIdle(0, 0)."
 deferred_reason = "OnEnter (0x174 vs 0x159B) and OnUpdate (0x2c6 vs 0x2beB) are complete structural/behavioral implementations differing only in MSVC 19.16 scheduling, lock-mode unsigned range folding, and copy-loop zero register choice."
 elapsed_hours = 0.06

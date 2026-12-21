@@ -22,9 +22,10 @@ struct MobStatusBlock340 {
     uint8_t m_pad00[0x50];
     float m_curHp50;          // Mob+0x100
     float m_maxHp54;          // Mob+0x104
-    uint64_t m_unk58;         // Mob+0x108
+    float m_unk58;            // Mob+0x108
+    float m_unk5C;            // Mob+0x10c
     uint8_t m_pad60[0x4c];
-    uint32_t m_unkAC;         // Mob+0x15c
+    float m_unkAC;            // Mob+0x15c
     uint8_t m_padB0[0x0c];
     float m_curStaminaBC;     // Mob+0x16c
     float m_maxStaminaC0;     // Mob+0x170
@@ -94,6 +95,16 @@ inline void MobVCallOnBossRevive(Mob* mob) {
     reinterpret_cast<Fn>(vtbl[0x1e0 / 8])(mob);
 }
 
+inline void ClearFlags(uint32_t& flags, uint32_t mask) {
+    flags &= ~mask;
+}
+inline bool HasFlags(const uint32_t& flags, uint32_t mask) {
+    return (flags & mask) != 0;
+}
+inline float MinOf(float a, float b) {
+    return a < b ? a : b;
+}
+
 }  // namespace
 
 // 0x140139c40
@@ -108,19 +119,17 @@ void MobShareStateWakeup::OnEnter() {
             if (m_mob08 != other && other != nullptr &&
                 BattleMgrAreHostile(battleMgr, MobIndex44(m_mob08), MobIndex44(other)) != 0) {
                 Mob* self = m_mob08;
-                __m128 selfPos = _mm_loadu_ps(
-                    reinterpret_cast<const float*>(reinterpret_cast<const uint8_t*>(self) + 0x1a70));
-                __m128 otherPos = _mm_loadu_ps(
-                    reinterpret_cast<const float*>(reinterpret_cast<const uint8_t*>(other) + 0x1a70));
-                __m128 diff = _mm_sub_ps(selfPos, otherPos);
-                float dx = _mm_cvtss_f32(diff);
-                float dy = _mm_cvtss_f32(_mm_shuffle_ps(diff, diff, 0x55));
-                float dz = _mm_cvtss_f32(_mm_shuffle_ps(diff, diff, 0xaa));
-                float distSq = dy * dy + dx * dx + dz * dz;
+                Eva::EmVector diff;
+                diff.v = _mm_sub_ps(self->GetPos1a70().v, other->GetPos1a70().v);
+                float distSq = diff.x * diff.x + diff.y * diff.y + diff.z * diff.z;
                 if (distSq <= MobAlertRangeSq1A4(other)) {
                     int lockMode = MobLockMode(other);
-                    Mob* locked = nullptr;
-                    if (lockMode < 2 && lockMode >= 0) {
+                    Mob* locked;
+                    if (lockMode >= 2) {
+                        locked = nullptr;
+                    } else if (lockMode < 0) {
+                        locked = nullptr;
+                    } else {
                         locked = MobLockTarget(other);
                     }
                     if (locked == self) {
@@ -140,9 +149,16 @@ void MobShareStateWakeup::OnEnter() {
     uint64_t hover = MobGetStatusFlags(m_mob08) & 0x10u;
     int bacId;
     if (posture == 1) {
-        bacId = (hover != 0) ? 0xca : 0x53;
+        bacId = 0x53;
+        if (hover != 0) {
+            bacId = 0xca;
+        }
     } else {
-        bacId = (hover != 0) ? 0xcb : 0x54;
+        if (hover != 0) {
+            bacId = 0xcb;
+        } else {
+            bacId = 0x54;
+        }
     }
     MobPlayAction(m_mob08, bacId);
 }
@@ -165,22 +181,19 @@ int MobShareStateWakeup::OnUpdate(float dt) {
                     MobVCallOnBossRevive(m_mob08);
                     Mob* self = m_mob08;
                     MobStatusBlock340 status = MobStatusB0(self);
-                    status.m_unk58 = 0;
+                    status.m_unk58 = 0; status.m_unk5C = 0;
                     status.m_curStaminaBC = status.m_maxStaminaC0;
                     status.m_unkAC = 0;
                     status.m_unkD8 = -1.0f;
 
-                    float maxHp = status.m_maxHp54;
-                    float heal = maxHp;
+                    float heal = status.m_maxHp54;
                     if (status.m_reviveHpPctE8 > 0.0f) {
-                        heal = status.m_reviveHpPctE8 * 0.01f * maxHp;
+                        heal = heal * (status.m_reviveHpPctE8 * 0.01f);
                     }
                     int useCustom = MobUseCustomBossReviveHp(self);
                     float cur = status.m_maxHp54;
                     if (useCustom != 0) {
-                        if (heal < cur) {
-                            cur = heal;
-                        }
+                        cur = MinOf(cur, heal);
                     } else {
                         cur *= 0.2f;
                     }
@@ -195,7 +208,7 @@ int MobShareStateWakeup::OnUpdate(float dt) {
                 return MOB_STATE_STUN;
             }
             if ((MobFlags6C(m_mob08) & 2u) == 0) {
-                MobFlags68(m_mob08) &= ~2u;
+                ClearFlags(MobFlags68(m_mob08), 2);
                 return CheckMovementOrIdle(0, 0);
             }
             if ((MobFlags68(m_mob08) & 2u) != 0) {

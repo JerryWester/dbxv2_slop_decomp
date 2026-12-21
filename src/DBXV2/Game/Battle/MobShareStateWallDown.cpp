@@ -63,15 +63,18 @@ inline Eva::EmVector Scale(float s, Eva::EmVector v) {
     r.v = _mm_mul_ps(_mm_set1_ps(s), v.v);
     return r;
 }
-inline Eva::EmVector Add(Eva::EmVector a, Eva::EmVector b) {
+inline Eva::EmVector Add(const Eva::EmVector& a, const Eva::EmVector& b) {
     Eva::EmVector r;
     r.v = _mm_add_ps(a.v, b.v);
     return r;
 }
 inline Eva::EmVector Integrate(const Eva::EmVector& p, const Eva::EmVector& v, const Eva::EmVector& a, float t) {
+    const Eva::EmVector& half = Scale(0.5f, a);
+    Eva::EmVector once = Scale(t, half);
     Eva::EmVector rise = Scale(t, v);
-    Eva::EmVector fall = Scale(t, Scale(t, Scale(0.5f, a)));
-    return Add(p, Add(rise, fall));
+    const Eva::EmVector& fall = Scale(t, once);
+    Eva::EmVector sum = Add(rise, fall);
+    return Add(p, sum);
 }
 
 }  // namespace
@@ -116,7 +119,7 @@ void MobShareStateWallDown::OnPostUpdate(float dt) {
 int MobShareStateWallDown::OnUpdate(float dt) {
     if (!IsRemoteControlled(m_mob08)) {
         int bac = GetMobAction()->m_actionIdB8;
-        int front = IsFront(bac);
+        bool isBack = static_cast<unsigned int>(bac - BAC_WALL_STICK_FRONT) > 1u;
         int current = GetMobAction()->m_actionIdB8;
         MobAction* playing = GetMobAction();
         if (GetStickAction(current) != playing->m_actionIdB8) {
@@ -127,13 +130,13 @@ int MobShareStateWallDown::OnUpdate(float dt) {
             return next;
         }
         MobAction* falling = GetMobAction();
-        int fall = (!front ? BAC_WALL_FALL_BACK : BAC_WALL_FALL_FRONT);
+        int fall = isBack ? BAC_WALL_FALL_BACK : BAC_WALL_FALL_FRONT;
         if (fall == falling->m_actionIdB8 && MobCheckGroundContact(m_mob08, 0)) {
             MobSetGrounded(m_mob08);
             return (MobField<uint32_t>(m_mob08, 0x1df8) & 0x800000) != 0 ? MOB_STATE_DOWN : MOB_STATE_BOUND;
         }
         MobAction* action = GetMobAction();
-        int stick = (!front ? BAC_WALL_STICK_BACK : BAC_WALL_STICK_FRONT);
+        int stick = isBack ? BAC_WALL_STICK_BACK : BAC_WALL_STICK_FRONT;
         if (stick == action->m_actionIdB8 && action->IsCurrentAnimFinished()) {
             MobPlayAction(m_mob08, fall);
         }

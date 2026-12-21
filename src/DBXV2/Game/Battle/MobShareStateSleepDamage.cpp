@@ -49,6 +49,9 @@ inline float ActionFrame(Mob* mob) {
     int fixed = MobField<int>(mob, 0x12a0);
     return static_cast<float>(fixed & 0xffff) * (1.0f / 65536.0f) + static_cast<float>(fixed >> 16);
 }
+inline void StepTimer(int& timer, float dt) {
+    timer -= static_cast<int>(static_cast<int64_t>(dt * 3932160.0f));
+}
 
 }  // namespace
 
@@ -108,7 +111,7 @@ int MobShareStateSleepDamage::OnUpdate(float dt) {
             MobPlayAction(m_mob08, BAC_SLEEP_WAKE);
             m_waking2c = 1;
         }
-        m_sleepTime28 -= static_cast<int>(static_cast<int64_t>(dt * 3932160.0f));
+        StepTimer(m_sleepTime28, dt);
     }
     return 0;
 }

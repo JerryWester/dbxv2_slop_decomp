@@ -89,6 +89,13 @@ inline T& MobField(Mob* mob, int offset) {
 inline LockLink* GetLink(Mob* mob) {
     return &MobField<LockLink>(mob, 0xa10);
 }
+// The connecting hits of the basic throws (GUESS).
+inline bool IsBasicThrowHit(int bac) {
+    return bac == 600 || bac == 605 || bac == 610 || bac == 620 || bac == 630;
+}
+inline bool HasPair(Mob* a, Mob* b) {
+    return a != nullptr && b != nullptr;
+}
 // Janemba's two warp-throw skills (short names JBK and JBR; GUESS).
 __forceinline bool IsJanembaLockSkill(Mob* attacker) {
     int kind = MobGetSkillSlotKind(attacker);
@@ -197,8 +204,7 @@ void MobShareStateLockSkillDamage::OnExit() {
 // 0x140130330
 void MobShareStateLockSkill::OnEnter() {
     MobStateShareBase::OnEnter();
-    int bac = MobField<int>(m_mob08, 0x1288);
-    if (bac == 0x258 || bac == 0x25d || bac == 0x262 || bac == 0x26c || bac == 0x276) {
+    if (IsBasicThrowHit(MobField<int>(m_mob08, 0x1288))) {
         Mob* victim = GetLink(m_mob08)->m_victim20;
         if (victim != nullptr) {
             MobNotifySkillHit(m_mob08, m_mob08->GetIndex(), victim->GetIndex(), 3, -1, 0);
@@ -238,7 +244,7 @@ void MobShareStateLockSkillDamage::OnEnter() {
     if (hit == nullptr || (hit[0x64 / 4] & 0x20000000) == 0) {
         Mob* attacker = GetLink(m_mob08)->m_attacker10;
         Mob* victim = GetLink(m_mob08)->m_victim20;
-        if (attacker != nullptr && victim != nullptr) {
+        if (HasPair(attacker, victim)) {
             int mode = MobField<int>(victim, 0x40);
             if (mode == 0 || mode == 3) {
                 // Lift both fighters so a taller victim does not sink in.
@@ -411,7 +417,7 @@ int MobShareStateLockSkillDamage::OnUpdate(float dt) {
         // The victim is already idle again: end the lock here.
         StopLockEffects(this);
         Mob* target = LockTargetOrNull(m_mob08);
-        if (target != nullptr && MobField<float>(target, 0x1ce0) == MobField<float>(m_mob08, 0x1ce0)) {
+        if (target != nullptr && MobField<float>(m_mob08, 0x1ce0) == MobField<float>(target, 0x1ce0)) {
             FaceBackwards(m_mob08, 1);
         }
         m_released50 = 1;

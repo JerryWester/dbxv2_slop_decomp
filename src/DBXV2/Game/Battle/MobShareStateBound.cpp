@@ -54,15 +54,15 @@ inline void* GetPhysWorld() {
     return static_cast<int>(g_physWorlds.size()) <= 0 ? nullptr : g_physWorlds[0];
 }
 // Y of the vector's direction.
-inline float NormalizedY(const Eva::EmVector& v) {
-    float y = v.y;
+inline void NormalizeTo(Eva::EmVector& v) {
     float length = std::sqrt(v.y * v.y + v.x * v.x + v.z * v.z);
     if (length != 0.0f) {
-        Eva::EmVector dir;
-        dir.v = _mm_mul_ps(_mm_set1_ps(1.0f / length), v.v);
-        y = dir.y;
+        v.v = _mm_mul_ps(_mm_set1_ps(1.0f / length), v.v);
     }
-    return y;
+}
+inline float NormalizedY(Eva::EmVector v) {
+    NormalizeTo(v);
+    return v.y;
 }
 // Mob +0x8c is 1 when the fighter lies on its back (GUESS).
 inline void PlayByPosture(Mob* mob, int onBack, int other) {
@@ -80,10 +80,9 @@ void MobShareStateBound::OnEnter() {
     MobStateShareBase::OnEnter();
     if (!IsRemoteControlled(m_mob08)) {
         int prev = MobField<int>(m_mob08, 0x15c4);
-        int bac;
         if (prev == MOB_STATE_SPIN_DOWN) {
             SpawnGroundImpact();
-            bac = 0x50;
+            MobPlayAction(m_mob08, 0x50);
         } else if (prev == MOB_STATE_BLOW_DOWN) {
             Eva::EmVector launch;
             launch.x = MobField<float>(m_mob08, 0x1dd0);
@@ -93,19 +92,34 @@ void MobShareStateBound::OnEnter() {
             float down = NormalizedY(launch);
             SpawnGroundImpact();
             if (down < -0.98f) {
-                bac = MobField<int>(m_mob08, 0x8c) == 1 ? 0x4c : 0x4d;
+                if (MobField<int>(m_mob08, 0x8c) == 1) {
+                    MobPlayAction(m_mob08, 0x4c);
+                } else {
+                    MobPlayAction(m_mob08, 0x4d);
+                }
             } else {
-                bac = MobField<int>(m_mob08, 0x8c) == 1 ? 0x4e : 0x4f;
+                if (MobField<int>(m_mob08, 0x8c) == 1) {
+                    MobPlayAction(m_mob08, 0x4e);
+                } else {
+                    MobPlayAction(m_mob08, 0x4f);
+                }
             }
         } else {
             SpawnGroundImpact();
             if ((MobField<uint32_t>(m_mob08, 0x1df8) & 0x400000) != 0) {
-                bac = MobField<int>(m_mob08, 0x8c) == 1 ? 0x4c : 0x4d;
+                if (MobField<int>(m_mob08, 0x8c) == 1) {
+                    MobPlayAction(m_mob08, 0x4c);
+                } else {
+                    MobPlayAction(m_mob08, 0x4d);
+                }
             } else {
-                bac = MobField<int>(m_mob08, 0x8c) == 1 ? 0x4a : 0x4b;
+                if (MobField<int>(m_mob08, 0x8c) == 1) {
+                    MobPlayAction(m_mob08, 0x4a);
+                } else {
+                    MobPlayAction(m_mob08, 0x4b);
+                }
             }
         }
-        MobPlayAction(m_mob08, bac);
     }
     MobField<uint32_t>(m_mob08, 0x54) |= 0x1000;
 }

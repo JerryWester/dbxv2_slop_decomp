@@ -297,3 +297,10 @@ Found while finishing the state units (#1429 to #1444), all with cl 19.16:
   `EmVector delta = Sub(a, b); EmVector dir = delta;`.
 - `cond ? f(1) : f(2)` and `f(cond ? 1 : 2)` differ: with two immediate
   arguments loaded on separate paths, write the two calls out.
+- A value that retail finishes computing before the next call, where cl delays
+  part of the work, is often read through a `const T&` (`const int& action =
+  bacId;`) or an inline helper with a reference parameter. The same helper
+  turns load, change, store into one memory instruction.
+- `x == a || x == b || ...` inside an inline bool helper becomes a single bit
+  test. Written in the `if` itself or as a `switch`, cl splits it.
+- An inline `bool Both(p, q)` loads both pointers before testing either.

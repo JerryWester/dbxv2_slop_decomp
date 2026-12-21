@@ -159,7 +159,8 @@ int MobShareStateDamageAir::OnUpdate(float /*dt*/) {
         if ((m_velTimerMode28 == 1 && MobKnockbackDelay1E38(m_mob08) <= 0.0f) ||
             MobRecoveryLock1E3C(m_mob08) <= 0.0f) {
             m_velApplied2c = 1;
-            MobKnockbackVel1AA0(m_mob08) = m_savedVel30;
+            const Eva::EmVector& vel = m_savedVel30;
+            MobKnockbackVel1AA0(m_mob08) = vel;
             MobFlags5C(m_mob08) &= ~0x200000u;
         }
     }
