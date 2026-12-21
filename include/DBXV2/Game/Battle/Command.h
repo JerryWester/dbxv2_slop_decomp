@@ -86,7 +86,8 @@ struct BcmEntry {
     unsigned int m_cancelFlags18;     // +0x18 (bits 13/14/15 checked in vf33 hold-loop)
     unsigned int m_bacEntryId1c;      // +0x1c (passed to Mob::vf58)
     short m_bacId20;                  // +0x20 (BAC action index; patched by skill base offset)
-    unsigned char m_pad22[0x0e];      // +0x22..+0x2f
+    unsigned char m_pad22[0x0c];      // +0x22..+0x2d
+    unsigned short m_value2e;         // +0x2e (2: Mob::DelayState never delays the skill)
     unsigned int m_siblingOffset30;   // +0x30 (byte offset from BcmFile* to next sibling node)
     unsigned int m_childOffset34;     // +0x34 (byte offset from BcmFile* to first child node)
     unsigned int m_loopOffset38;      // +0x38 (byte offset from BcmFile* to continuation/loop node)

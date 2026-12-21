@@ -36,8 +36,8 @@ struct MobStatsB0 {
     float m_value50;  // +0x050; Mob+0x100; current health (Mob::Damage); preserved by vf61 across sub_1400c9a20
     float m_factor054;  // +0x054; Mob+0x104; maximum health
     float m_recoverable058;  // +0x058; Mob+0x108; share of the damage taken that can be recovered
-    float m_value05c;  // +0x05c; EventCastMob vf42 writes its cast value here
-    float m_factor060;  // +0x060
+    float m_ki05c;  // +0x05c; Mob+0x10c; ki, EventCastMob vf42 writes its cast value here
+    float m_maxKi060;  // +0x060; Mob+0x110; maximum ki
     unsigned int m_unknown064[0x4];  // +0x064
     float m_factor074;  // +0x074
     int m_base78;  // +0x078; Mob+0x128; vf28 base value

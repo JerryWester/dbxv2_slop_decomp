@@ -182,11 +182,14 @@ public:
     int m_bacId0b8;   // +0x0b8 (Mob +0x1288), the action that runs
     unsigned char m_pad0bc[0x04];
     const unsigned int* m_entry0c0;  // +0x0c0 (Mob +0x1290), BAC entry; its flags come first
-    unsigned char m_pad0c8[0x08];
+    unsigned char m_pad0c8[0x04];
+    int m_previousFrame0cc;   // +0x0cc (Mob +0x129c), 16.16 frame before the current one
     int m_value0d0;   // +0x0d0 (Mob +0x12a0)
     unsigned char m_pad0d4[0x24];
     float m_rate0f8;  // +0x0f8 (Mob +0x12c8), speed of the action
-    unsigned char m_pad0fc[0x2f4];
+    unsigned char m_pad0fc[0x264];
+    unsigned int m_flags360;  // +0x360 (Mob +0x1530); 0x20 while ReplaceAction runs the entries
+    unsigned char m_pad364[0x8c];
     int m_state3f0;   // +0x3f0 (Mob +0x15c0); 0x12 and 0x33 enable the awoken rates
     int m_previousState3f4;  // +0x3f4 (Mob +0x15c4)
     class IMobState* m_states3f8[0x58];  // +0x3f8 (Mob +0x15c8), by MobStateId
@@ -341,10 +344,16 @@ struct MobSub6430 {
     int m_value12c;             // +0x12c (Mob +0x655c), returned by GetFpfValue
     unsigned char m_pad130[0x34];
     unsigned char m_flag164;    // +0x164 (Mob +0x6594), cleared by vf03 for itself
-    unsigned char m_pad165[0x07];
+    unsigned char m_pad165[0x03];
+    int m_value168;              // +0x168 (Mob +0x6598)
     int m_overridden16c;         // +0x16c (Mob +0x659c)
-    unsigned char m_override170[0x74];  // +0x170 (Mob +0x65a0), a MobSkillOverride
-    unsigned char m_pad1e4[0x28];
+    unsigned char m_override170[0x70];  // +0x170 (Mob +0x65a0), a MobSkillOverride
+    int m_overrideSlot1e0;       // +0x1e0 (Mob +0x6610), its last field
+    int m_value1e4;              // +0x1e4 (Mob +0x6614)
+    int m_value1e8;              // +0x1e8 (Mob +0x6618)
+    int m_value1ec;              // +0x1ec (Mob +0x661c)
+    unsigned __int64 m_value1f0; // +0x1f0 (Mob +0x6620)
+    unsigned char m_pad1f8[0x14];
     MobSkillCounter m_counter20c;  // +0x20c (Mob +0x663c), status 0x16
     int m_id218;                // +0x218 (Mob +0x6648), -1 when unset; vf20 clears it
     int m_id21c;                // +0x21c (Mob +0x664c)
@@ -773,9 +782,21 @@ public:
     void SetKind22ec(int value);    // 0x1400d9270
     int Func0C30D0(int keepPitch);  // sub_1400c30d0
     void Func0E5870(int state, int arg);  // sub_1400e5870
-    int Func0E2980(int state);      // sub_1400e2980
-    void AddKi(float amount, int arg);  // sub_1400c0c90 (GUESS: name)
-    void SetVelocity(const Eva::EmVector* velocity, float decay);  // sub_1400cea50 (GUESS: name)
+    int DelayState(int state);      // 0x1400e2980 (GUESS: name)
+    void AddKi(float amount, int notify);  // 0x1400c0c90 (GUESS: name)
+    void Heal(float amount);        // 0x1400c0e00 (GUESS: name)
+    void DrainHealth(float amount, float recoverRate, int clearRecoverable);  // 0x1400c7500 (GUESS: name)
+    void SetVelocity(const Eva::EmVector* velocity, float decay);  // 0x1400cea50 (GUESS: name)
+    void SetActionRate(float rate);  // 0x1400d70a0 (GUESS: name)
+    int IsInvincible();             // 0x1400e2d50 (GUESS: name)
+    void Func0D6F70();              // 0x1400d6f70
+    void Func0D7030();              // 0x1400d7030
+    void RotateToWorld(Eva::EmVector* v) const;  // 0x1400d18c0 (GUESS: name)
+    void RemoveYaw(Eva::EmVector* v) const;      // 0x1400df180 (GUESS: name)
+    Eva::EmVector GetUp() const;    // 0x1400c8950
+    void ResetMovement();           // 0x1400e56a0 (GUESS: name)
+    void ReplaceAction(int bacId);  // 0x1400c4340 (GUESS: name)
+    void ClearSkillOverride();      // 0x1400d55d0 (GUESS: name)
     void Func0EAFD0(float arg);     // sub_1400eafd0
     void Func121160();              // sub_140121160
     int GetControlKind();   // 0x1400c9340; 0 and 1 local, 2 and 3 remote
@@ -785,7 +806,7 @@ public:
     Eva::EmVector GetPos();        // 0x1400c96a0
     Eva::EmVector GetCenterPos();  // 0x1400c8550
     int GetQuestCastValue();       // 0x1400c95f0 (GUESS: name)
-    int IsTouchingGround();        // sub_1400e0900 (GUESS: name)
+    int IsTouchingGround();        // 0x1400e0900 (GUESS: name)
     int CheckGroundContact(int ignoreGroup);  // 0x1400c3b30
     float GetGroundHeight();       // 0x1400c8b40
     int IsAboveGround(float height);  // 0x1400d0030
@@ -1010,7 +1031,7 @@ private:
     __forceinline Eva::EmVector GetPosInline() {
         if (m_owned4e0 != nullptr && !IsPhysicsOff()) {
             Eva::EmVector pos = m_owned4e0->GetPos();
-            pos.y -= m_bodyOffset1b14;
+            pos.y -= m_bodyOffset1b10.y;
             return pos;
         }
         return m_pos1a70;
@@ -1049,7 +1070,7 @@ private:
     void Func0D9E10();    // sub_1400d9e10
     void Func0E5260();    // sub_1400e5260
     void Func0E04D0();    // sub_1400e04d0
-    int Func0E2D50();     // sub_1400e2d50
+    int HasInvincibleTime() const { return m_invincibleTime1e98 > 0.0f; }
     // Decides if the current status (vf77) stops the hit, and changes the hit
     // reaction `code` to match (0x1400df7b0; GUESS: names). Returns 1 when the
     // status takes the hit, 0 otherwise.
@@ -1059,7 +1080,6 @@ private:
     int Func1473B0();     // sub_1401473b0
     int Func11F880(int arg);  // sub_14011f880
     void Func0E5510();    // sub_1400e5510
-    void Func0E56A0();    // sub_1400e56a0
     void Func0E6090();    // sub_1400e6090
 
     unsigned char m_pad0030[0x10];      // +0x0030
@@ -1111,19 +1131,37 @@ private:
     Eva::EmVector m_pos1a70;            // +0x1a70
     Eva::EmVector m_previousPos1a80;    // +0x1a80
     Eva::EmVector m_velocity1a90;       // +0x1a90
-    unsigned char m_pad1aa0[0x10];      // +0x1aa0
+    Eva::EmVector m_vec1aa0;            // +0x1aa0
     Eva::EmVector m_vec1ab0;            // +0x1ab0
-    unsigned char m_pad1ac0[0x20];      // +0x1ac0
+    Eva::EmVector m_vec1ac0;            // +0x1ac0
+    Eva::EmVector m_vec1ad0;            // +0x1ad0
     Eva::EmVector m_vec1ae0;            // +0x1ae0
     Eva::EmVector m_vec1af0;            // +0x1af0
-    unsigned char m_pad1b00[0x14];      // +0x1b00
-    float m_bodyOffset1b14;             // +0x1b14, height the physics body adds
-    unsigned char m_pad1b18[0x64];      // +0x1b18
+    Eva::EmVector m_vec1b00;            // +0x1b00, up
+    Eva::EmVector m_bodyOffset1b10;     // +0x1b10, what the physics body adds to the position
+    Eva::EmVector m_vec1b20;            // +0x1b20
+    unsigned __int64 m_value1b30;       // +0x1b30
+    unsigned __int64 m_value1b38;       // +0x1b38
+    unsigned __int64 m_value1b40;       // +0x1b40
+    unsigned __int64 m_value1b48;       // +0x1b48
+    int m_value1b50;                    // +0x1b50
+    unsigned char m_pad1b54[0x0c];      // +0x1b54
+    Eva::EmVector m_vec1b60;            // +0x1b60
+    unsigned __int64 m_value1b70;       // +0x1b70
+    int m_value1b78;                    // +0x1b78
     int m_value1b7c;                    // +0x1b7c
     int m_value1b80;                    // +0x1b80
-    unsigned char m_pad1b84[0x3c];      // +0x1b84
+    unsigned char m_pad1b84[0x0c];      // +0x1b84
+    int m_value1b90;                    // +0x1b90
+    unsigned char m_pad1b94[0x0c];      // +0x1b94
+    Eva::EmVector m_vec1ba0;            // +0x1ba0
+    Eva::EmVector m_vec1bb0;            // +0x1bb0
     float m_value1bc0;                  // +0x1bc0
-    unsigned char m_pad1bc4[0x2c];      // +0x1bc4
+    int m_value1bc4;                    // +0x1bc4
+    unsigned char m_pad1bc8[0x08];      // +0x1bc8
+    Eva::EmVector m_vec1bd0;            // +0x1bd0
+    unsigned __int64 m_value1be0;       // +0x1be0
+    unsigned char m_pad1be8[0x08];      // +0x1be8
     MobSub1BF0 m_sub1bf0;               // +0x1bf0 (0xc0B)
     float m_motion1cb0[7];              // +0x1cb0..+0x1ccc: yaw, yaw to reach, pitch, pitch to reach; zeroed by vf21
     unsigned char m_pad1ccc[0x04];      // +0x1ccc
@@ -1157,14 +1195,16 @@ private:
     float m_comboDamageBy1e54[14];      // +0x1e54..+0x1e8c, per attacker
     int m_comboCount1e8c;               // +0x1e8c
     Mob* m_comboMob1e90;                // +0x1e90, attacker of the combo
-    unsigned char m_pad1e98[0x04];      // +0x1e98
+    float m_invincibleTime1e98;         // +0x1e98 (GUESS: name)
     int m_code1e9c;                     // +0x1e9c, last hit code (-1: none)
     float m_time1ea0;                   // +0x1ea0
     int m_state1ea4;                    // +0x1ea4, current state that vf77 resolves against
     float m_value1ea8;                  // +0x1ea8
     float m_value1eac;                  // +0x1eac
     float m_value1eb0;                  // +0x1eb0
-    unsigned char m_pad1eb4[0x20];      // +0x1eb4
+    unsigned char m_pad1eb4[0x0c];      // +0x1eb4
+    Eva::EmVector m_push1ec0;           // +0x1ec0, velocity SetVelocity gave
+    float m_pushDecay1ed0;              // +0x1ed0
     int m_pullInAir1ed4;                // +0x1ed4
     unsigned char m_pad1ed8[0x08];      // +0x1ed8
     MobVec4 m_pullTarget1ee0;           // +0x1ee0
@@ -1205,9 +1245,12 @@ private:
     void* m_unk2850;                    // +0x2850
     void* m_unk2858;                    // +0x2858
     void* m_unk2860;                    // +0x2860
-    unsigned char m_pad2868[0x14];      // +0x2868
+    unsigned char m_pad2868[0x10];      // +0x2868
+    int m_value2878;                    // +0x2878, DelayState is allowed
     int m_forcedState287c;              // +0x287c, -1 for none (GUESS: name)
-    unsigned char m_pad2880[0x50];      // +0x2880
+    int m_value2880;                    // +0x2880, 1 while action 0xcc delays a state
+    int m_value2884;                    // +0x2884
+    unsigned char m_pad2888[0x48];      // +0x2888
     MobSub13B0 m_arr28d0[3];            // +0x28d0..+0x63e0 (0x3b10B)
     int m_value63e0;                    // +0x63e0
     int m_value63e4;                    // +0x63e4

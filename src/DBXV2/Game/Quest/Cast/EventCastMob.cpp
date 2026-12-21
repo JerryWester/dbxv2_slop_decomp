@@ -137,7 +137,7 @@ void EventCastMob::vf42() {
     if (mob != nullptr) {
         Battle::MobStatsB0 stats = mob->GetStats();
         stats.m_value50 = m_life308;
-        stats.m_value05c = m_value30c;
+        stats.m_ki05c = m_value30c;
         stats.m_hp0bc = m_value310;
         mob->GetStats() = stats;
     }
@@ -148,7 +148,7 @@ void EventCastMob::vf43() {
     if (mob != nullptr) {
         Battle::MobStatsB0 stats = mob->GetStats();
         stats.m_factor054 = m_lifeMax314;
-        stats.m_factor060 = m_value318;
+        stats.m_maxKi060 = m_value318;
         stats.m_factor0c0 = m_value31c;
         mob->GetStats() = stats;
     }
@@ -2498,9 +2498,9 @@ void EventCastMob::vf20() {
     }
     Battle::MobStatsB0 stats = mob->GetStats();
     m_life308 = stats.m_value50;
-    m_value30c = stats.m_value05c;
+    m_value30c = stats.m_ki05c;
     m_lifeMax314 = stats.m_factor054;
-    SetLife318(stats.m_factor060);
+    SetLife318(stats.m_maxKi060);
     if (m_value394 != 0) {
         int f = mob->Func0BC3B0();
         if (f != 0) {
@@ -2705,7 +2705,7 @@ void EventCastMob::vf08(int a, int b) {
         mgr->Refresh(GetPlayerIndex());
     }
     if (a) {
-        m_value30c = mob->GetStats().m_factor060;
+        m_value30c = mob->GetStats().m_maxKi060;
         m_value310 = mob->GetStats().m_factor0c0;
         vf42();
     }

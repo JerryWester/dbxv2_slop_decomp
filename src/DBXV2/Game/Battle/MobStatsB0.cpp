@@ -14,7 +14,7 @@ void MobStatsB0::ResetAdditive() {
 void MobStatsB0::ResetMultiplicative() {
     std::memset(this, 0, offsetof(MobStatsB0, m_factor054));
     m_recoverable058 = 0.0f;
-    m_value05c = 0.0f;
+    m_ki05c = 0.0f;
     m_unknown064[0] = 0;
     m_unknown064[1] = 0;
     m_unknown064[2] = 0;
@@ -40,7 +40,7 @@ void MobStatsB0::ResetMultiplicative() {
     std::memset(reinterpret_cast<unsigned char*>(this) + offsetof(MobStatsB0, m_partner300),
                 0, sizeof(*this) - offsetof(MobStatsB0, m_partner300));
     m_factor054 = 1.0f;
-    m_factor060 = 1.0f;
+    m_maxKi060 = 1.0f;
     m_factor074 = 1.0f;
     m_factor088 = 1.0f;
     m_factor08c = 1.0f;
