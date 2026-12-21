@@ -5561,12 +5561,12 @@
 0x1401334d0 0x5d ?OnExit@MobShareStateShockDamage@Battle@Game@XG@@UEAAXXZ kind=func
 0x140133530 0xc9 ?OnEnter@MobShareStateShockDamage@Battle@Game@XG@@UEAAXXZ kind=func
 0x140133600 0xb6 ?OnUpdate@MobShareStateShockDamage@Battle@Game@XG@@UEAAHM@Z kind=func
-0x1401336c0 0x9b XG::Game::Battle::MobShareStateShootingFw::vf01 kind=func  # guess
+0x1401336c0 0x9b ?OnEnter@MobShareStateShootingFw@Battle@Game@XG@@UEAAXXZ kind=func
 0x14013375b 0x151 frag_14013375b kind=frag
 0x1401338ac 0x55 frag_1401338ac kind=frag
 0x140133901 0xb frag_140133901 kind=frag
-0x140133910 0x686 XG::Game::Battle::MobShareStateShootingFw::vf03 kind=func  # guess
-0x140133fa0 0xb shared_vfunc_140133FA0 kind=leaf  # guess
+0x140133910 0x686 ?OnUpdate@MobShareStateShootingFw@Battle@Game@XG@@UEAAHM@Z kind=func
+0x140133fa0 0xb ?Reset@MobShareStateShootingFw@Battle@Game@XG@@UEAAXXZ kind=leaf
 0x140133fb0 0x31 ??_GICbReject@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x140133ff0 0x101 ?OnExit@MobShareStateSkill@Battle@Game@XG@@UEAAXXZ kind=func  # high
 0x140134100 0xb ?OnEnter@MobShareStateSkill@Battle@Game@XG@@UEAAXXZ kind=func  # high

@@ -1018,6 +1018,19 @@ behavior = "Sets bad status 0xe and the shock aura, plays action 0xb3 for the ti
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/MobShareStateShootingFw"
+band = 3
+reason = "#1418: 3/3 exact."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x1401336c0", "0x140133910", "0x140133fa0"]
+scope_notes = "Vtable slots from RTTI, constructor from the state factory 0x140118f20."
+class_recovery = "partial"
+recovery_notes = "All listed functions match exactly; no fields or members beyond those listed."
+behavior = "Battle idle: clears the status effects, finishes the previous guard or pose action, then idles on the ground or in the air (tilted actions 0xbe/0xbf above 20 degrees of pitch). Handles the move, rise and fall transitions, landing and take-off, and starts action 0xda next to a downed ally that is locked on (sub_140156480 same team, squared distance within the target's +0x1a4). While reviving, retail builds the facing direction with the mob's own height instead of the difference."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/MobShareStateSleepDamage"
 band = 2
 reason = "#1408: sleep. 3/4 exact, all written."

@@ -21,23 +21,6 @@ struct MobDm2BblItem {
     void* m_unk00[3];
 };
 
-class MobShareStateShootingFw : public MobStateShareBase {
-public:
-    explicit MobShareStateShootingFw(Mob* mob) : MobStateShareBase(mob, MOB_STATE_SHOOTING_FW, -1) {
-        Reset();
-    }
-    void OnEnter() override;                  // [1] 0x1401336c0
-    int OnUpdate(float dt) override;          // [3] 0x140133910
-    virtual void Reset();                     // [16] 0x140133fa0
-
-private:
-    int m_value28;
-    int m_value2c;
-    int m_value30;
-    int m_value34;
-};
-static_assert(sizeof(MobShareStateShootingFw) == 0x38, "MobShareStateShootingFw size");
-
 class MobShareStateReceive : public MobStateShareBase {
 public:
     explicit MobShareStateReceive(Mob* mob) : MobStateShareBase(mob, MOB_STATE_RECEIVE, -1) {
