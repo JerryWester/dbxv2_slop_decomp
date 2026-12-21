@@ -1382,6 +1382,19 @@ behavior = "Time stop: saves and zeroes the animation speed, clears velocity and
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/MobShareStateUltComb"
+band = 3
+reason = "Twenty functions with a sub-state table; reuses the jump and run states' code"
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x140138110", "0x140138130", "0x1401381e0", "0x140138220", "0x140138380", "0x1401384f0", "0x140138540", "0x140138570", "0x1401385d0", "0x140138750", "0x140138c90", "0x140138ce0", "0x140138dc0", "0x140138e30", "0x140138f30", "0x140138fc0", "0x1401391c0", "0x140139230", "0x140139620", "0x140139770"]
+scope_notes = "Vtable slots from RTTI, constructor from the state factory 0x140118f20."
+class_recovery = "partial"
+recovery_notes = "All listed functions match exactly. The team ultimate controller at BattleManager+0x4c80 and the lock-on component at Mob+0x1fd0 are only partly described."
+behavior = "The fighter calls for a team ultimate for one second, then can move while the others answer, using cut-down idle, run, rise, fall and jump sub-states. A knocked out fighter leaves the team ultimate."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/MobShareStateUseItem"
 band = 1
 reason = "#1415: 2/2 exact."

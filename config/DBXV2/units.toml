@@ -2095,6 +2095,33 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/MobShareStateUltComb"
+source = "src/DBXV2/Game/Battle/MobShareStateUltComb.cpp"
+complete = true
+functions = [
+  "0x140138110",
+  "0x140138130",
+  "0x1401381e0",
+  "0x140138220",
+  "0x140138380",
+  "0x1401384f0",
+  "0x140138540",
+  "0x140138570",
+  "0x1401385d0",
+  "0x140138750",
+  "0x140138c90",
+  "0x140138ce0",
+  "0x140138dc0",
+  "0x140138e30",
+  "0x140138f30",
+  "0x140138fc0",
+  "0x1401391c0",
+  "0x140139230",
+  "0x140139620",
+  "0x140139770",
+]
+
+[[unit]]
 name = "Game/Battle/MobShareStateUseItem"
 source = "src/DBXV2/Game/Battle/MobShareStateUseItem.cpp"
 complete = true
