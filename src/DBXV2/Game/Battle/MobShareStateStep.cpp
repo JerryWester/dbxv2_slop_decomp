@@ -31,18 +31,19 @@ inline Eva::EmVector MobForward1CD0(const Mob* mob) {
 __forceinline Eva::EmVector RotateVecY(const Eva::EmVector& v, float angle) {
     float s = std::sin(angle);
     float c = std::cos(angle);
-    Eva::EmMatrix m = Eva::EmMathConst::mIdentity;
+    const Eva::EmMatrix& identity = Eva::EmMathConst::mIdentity;
+    Eva::EmMatrix m;
+    m.Row(0) = identity.Row(0);
+    m.Row(1) = identity.Row(1);
+    m.Row(2) = identity.Row(2);
+    m.Row(3) = identity.Row(3);
     m.m[0][0] = c;
     m.m[0][2] = -s;
     m.m[2][0] = s;
     m.m[2][2] = c;
     Eva::EmVector out;
-    out.v = _mm_add_ps(
-        _mm_add_ps(
-            _mm_add_ps(_mm_mul_ps(_mm_set1_ps(v.y), m.r[1]),
-                       _mm_mul_ps(_mm_set1_ps(v.x), m.r[0])),
-            _mm_mul_ps(_mm_set1_ps(v.z), m.r[2])),
-        m.r[3]);
+    out.v = _mm_add_ps(_mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_set1_ps(v.y), m.r[1]), _mm_mul_ps(_mm_set1_ps(v.x), m.r[0])),
+                                  _mm_mul_ps(_mm_set1_ps(v.z), m.r[2])), m.r[3]);
     return out;
 }
 
@@ -57,14 +58,13 @@ void MobShareStateStep::OnEnter() {
     Eva::EmVector tmpInput;
     Eva::EmVector inputDir = *MobGetMoveInputDir(&tmpInput, m_mob08);
     Eva::EmVector fwd = MobForward1CD0(m_mob08);
-    float dot = inputDir.y * fwd.y + inputDir.x * fwd.x + inputDir.z * fwd.z;
+    float dot = inputDir.x * fwd.x + inputDir.y * fwd.y + inputDir.z * fwd.z;
     MobWorldToLocalDir(m_mob08, &inputDir);
 
     int bacId = GetRunStartBacId();  // Forward step BAC (0x0d/0x0e)
     if (dot < g_stepCos22_5) {
         if (dot >= g_stepCos67_5) {
-            float angle = (inputDir.x > 0.0f) ? g_stepAngleNeg45 : g_stepAnglePos45;
-            fwd = RotateVecY(fwd, angle);
+            fwd = RotateVecY(fwd, inputDir.x > 0.0f ? g_stepAngleNeg45 : g_stepAnglePos45);
             MobSetFaceDir(m_mob08, &fwd, 0);
         } else if (dot <= g_stepNegCos22_5) {
             bacId = GetRunLoopBacId();  // Backward step BAC (0x0f/0x10)

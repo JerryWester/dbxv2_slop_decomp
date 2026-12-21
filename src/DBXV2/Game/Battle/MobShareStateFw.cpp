@@ -56,6 +56,12 @@ void MobSetFaceDir(Mob* mob, const Eva::EmVector* dir, int flag);           // 0
 void MobSetPitch(Mob* mob, float pitch, int flag);                          // 0x1400e7950
 }
 
+inline bool IsFinished(MobAction* a, int bac) {
+    return bac == a->m_actionIdB8 && a->IsCurrentAnimFinished() != 0;
+}
+inline bool IsPendingFinished(MobStateShareBase* s, int bac) {
+    return bac >= 0 && IsFinished(s->GetMobAction(), bac);
+}
 inline uint32_t MobFlags54(const Mob* mob) {
     return *reinterpret_cast<const uint32_t*>(reinterpret_cast<const uint8_t*>(mob) + 0x54);
 }
@@ -214,13 +220,12 @@ int MobShareStateFw::OnUpdate(float dt) {
         }
     }
 
-    if (m_pendingEndBac2c >= 0 && m_pendingEndBac2c == GetMobAction()->m_actionIdB8 &&
-        GetMobAction()->IsCurrentAnimFinished() != 0) {
+    if (m_pendingEndBac2c >= 0 && IsFinished(GetMobAction(), m_pendingEndBac2c)) {
         int idle = IsAirborne();
         MobPlayAction(m_mob08, idle);
         m_pendingEndBac2c = -1;
-    } else if ((GetMobAction()->m_actionIdB8 == 0x44 && GetMobAction()->IsCurrentAnimFinished() != 0) ||
-               (GetMobAction()->m_actionIdB8 == 0x47 && GetMobAction()->IsCurrentAnimFinished() != 0)) {
+    } else if (IsFinished(GetMobAction(), 0x44) ||
+               IsFinished(GetMobAction(), 0x47)) {
         int bac = ((MobFlags54(m_mob08) & 0x30u) != 0) ? 0x48 : 0x45;
         MobPlayAction(m_mob08, bac);
     } else if (GetMobAction()->m_actionIdB8 == 0x45 || GetMobAction()->m_actionIdB8 == 0x48) {
@@ -228,8 +233,8 @@ int MobShareStateFw::OnUpdate(float dt) {
             int bac = ((MobFlags54(m_mob08) & 0x30u) != 0) ? 0x49 : 0x46;
             MobPlayAction(m_mob08, bac);
         }
-    } else if ((GetMobAction()->m_actionIdB8 == 0x46 && GetMobAction()->IsCurrentAnimFinished() != 0) ||
-               (GetMobAction()->m_actionIdB8 == 0x49 && GetMobAction()->IsCurrentAnimFinished() != 0)) {
+    } else if (IsFinished(GetMobAction(), 0x46) ||
+               IsFinished(GetMobAction(), 0x49)) {
         int idle = IsAirborne();
         MobPlayAction(m_mob08, idle);
         m_pendingEndBac2c = -1;
@@ -263,11 +268,11 @@ int MobShareStateFw::OnUpdate(float dt) {
                 if (onGround != 0) {
                     MobSetGrounded(m_mob08);
                     float absRoll = FastFabs(WrapAngleRad(MobRoll1CB8(m_mob08)));
-                    int landBac = 0;
                     if (absRoll > g_fwLandingSlopeThresh141487d78) {
-                        landBac = MobStateSelectLandingBac(this, 4, 0);
+                        MobPlayAction(m_mob08, MobStateSelectLandingBac(this, 4, 0));
+                    } else {
+                        MobPlayAction(m_mob08, 0);
                     }
-                    MobPlayAction(m_mob08, landBac);
                 }
             } else {
                 if (onGround == 0) {
@@ -310,8 +315,12 @@ void MobShareStateFw::ResetFwState() {
 // 0x14012c4f0
 int MobShareStateFw::UpdateHoverTilt(float dt) {
     int lockMode = MobLockMode(m_mob08);
-    Mob* target = nullptr;
-    if (lockMode < 2 && lockMode >= 0) {
+    Mob* target;
+    if (lockMode >= 2) {
+        target = nullptr;
+    } else if (lockMode < 0) {
+        target = nullptr;
+    } else {
         target = MobLockTarget(m_mob08);
     }
 
@@ -325,13 +334,11 @@ int MobShareStateFw::UpdateHoverTilt(float dt) {
     }
 
     Eva::EmVector delta;
-    __m128 selfPos = _mm_loadu_ps(
-        reinterpret_cast<const float*>(reinterpret_cast<const uint8_t*>(m_mob08) + 0x430));
-    __m128 tgtPos = _mm_loadu_ps(
-        reinterpret_cast<const float*>(reinterpret_cast<const uint8_t*>(m_mob08) + 0x440));
-    _mm_store_ps(&delta.x, _mm_sub_ps(tgtPos, selfPos));
+    const uint8_t* tracking = reinterpret_cast<const uint8_t*>(m_mob08) + 0x400;
+    delta.v = _mm_sub_ps(reinterpret_cast<const Eva::EmVector*>(tracking + 0x40)->v,
+                         reinterpret_cast<const Eva::EmVector*>(tracking + 0x30)->v);
 
-    float targetPitch = 0.0f;
+    float targetPitch;
     ComputeVecPitchYaw(&delta, nullptr, &targetPitch, 0);
     targetPitch = -targetPitch;
 
@@ -350,7 +357,7 @@ int MobShareStateFw::UpdateHoverTilt(float dt) {
     if (FastFabs(targetPitch - curPitch) > g_fwHoverPitchDelta141487d84) {
         m_hoverTiltTimer28 += static_cast<int>(dt * 3932160.0f);
         if (m_hoverTiltTimer28 >= g_fwHoverTiltDelay141487d88) {
-            int bacId = 0;
+            int bacId;
             if (SelectHoverTiltBac(targetPitch, &bacId) != 0) {
                 MobPlayAction(m_mob08, bacId);
                 m_hoverTiltTimer28 = 0;

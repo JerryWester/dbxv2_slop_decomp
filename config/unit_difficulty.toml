@@ -7246,13 +7246,13 @@ discoveries = ["Descend BAC is 0x17 with SE 0x58 (mode 2), landing uses table 4 
 module = "DBXV2"
 name = "Game/Battle/MobShareStateFw"
 band = 3
-reason = "Claim #1291 (core combat vertical slice Pillar #4b: MobShareStateFw neutral idle/hover state): 2/5 exact (530/1,917 bytes; OnEnter 100% 0x204B, ResetFwState 100% 0xeB; SelectHoverTiltBac 94.12% exact size 0x78B, OnUpdate 0x350 vs 0x37bB, UpdateHoverTilt 0x1a3 vs 0x1b1B), 5/5 implemented with MSVC v141 (/Ob1)."
+reason = "#1452: 4/5 exact. Earlier: Claim #1291 (core combat vertical slice Pillar #4b: MobShareStateFw neutral idle/hover state): 2/5 exact (530/1,917 bytes; OnEnter 100% 0x204B, ResetFwState 100% 0xeB; SelectHoverTiltBac 94.12% exact size 0x78B, OnUpdate 0x350 vs 0x37bB, UpdateHoverTilt 0x1a3 vs 0x1b1B), 5/5 implemented with MSVC v141 (/Ob1)."
 scope_reviewed = true
 layout_known = true
 scope_notes = "Complete 5-function TU (0x14012bf00..0x14012c692) immediately before MobShareStateGuard (0x14012c6a0..): OnEnter (0x14012bf00, 0x204B), OnUpdate (0x14012c110, 0x350B), SelectHoverTiltBac (0x14012c460, 0x78B), ResetFwState (vf16, 0x14012c4e0, 0xeB), and UpdateHoverTilt (0x14012c4f0, 0x1a3B)."
 scope_functions = ["0x14012bf00", "0x14012c110", "0x14012c460", "0x14012c4e0", "0x14012c4f0"]
 class_recovery = "reviewed"
-recovery_notes = "2/5 exact (530/1,917 bytes; 0 flagged in reloc_targets.py; 8 verified + 10 manually audited unresolved relocations on OnEnter mapping 1:1 to MobGetIdleVariant 0x1400c92a0, IsMobRemote 0x1400d02d0, g_fwHoverTiltDelay141487d88, MobPlayAction 0x1400c3be0, MobGetStatusFlags 0x1400c8b00, MobSetAirborne 0x1400da800, WrapAngleRad 0x140278b00, __real@3d088889=1/30f, and MobCheckBodyReset 0x1400d0420). Complete 0x38-byte layout (MobStateShareBase 0x28B + m_hoverTiltTimer28, m_pendingEndBac2c, m_prevFlags68_30, m_prevIdleVariant34) and 17-slot vtable (0x140f6ec38) recovered."
+recovery_notes = "OnUpdate and UpdateHoverTilt exact: finished-action checks go through an inline helper, the pitch and action outputs start uninitialised, the lock target has separate early nulls. SelectHoverTiltBac 94.1% (same size): retail compares the pitch before storing the default action id."
 behavior = "Implements fighter Neutral Idle / Hover state (MOB_STATE_FW = 0x01). OnEnter selects ground (0) vs air (1) idle (enforcing ground on Mob+0x78 & 0x1000 and forced hover on MobGetStatusFlags & 0x10 via MobSetAirborne 0x1400da800), chains Guard-End (GetGuardEndBacId) when arriving from Guard/DamageGuard or Fatigue-End (0x46/0x49) when arriving from Fatigue-Loop (0x45/0x48), evaluates hover tilt BAC (0xbe look-up / 0xbf look-down), resets body motion (1/30s blend), and sets Mob+0x8c = 1. OnUpdate checks boss guard break (MOB_STATE_KUZURE_DOWN / FLOAT_DOWN), CheckMovementTransition, MOB_STATE_SHOOTING_FW (0x0d when Mob+0x64 & 1), Fatigue start/loop/end progression (0x44->0x45->0x46 ground, 0x47->0x48->0x49 air gated on Mob+0x68 bit 2), idle variant changes, ground<->air transitions (with >30 deg landing slope check via 0x141487d78), and locked-on hover pitch tracking (clamped +/-80 deg at 0x141487c80, triggered on >20 deg delta at 0x141487d84 after 30 frames = 0x1e0000 at 0x141487d88)."
 deferred_reason = "SelectHoverTiltBac (94.12%, exact 0x78B) differs by 2 swapped instructions (comiss vs store); OnUpdate (0x350 vs 0x37bB) and UpdateHoverTilt (0x1a3 vs 0x1b1B) have minor instruction scheduling / register-coloring differences."
 elapsed_hours = 0.06
@@ -7397,13 +7397,13 @@ behavior = "Squash knockdown: lies on the back, plays action 0xb4 on the ground 
 module = "DBXV2"
 name = "Game/Battle/MobShareStateStep"
 band = 2
-reason = "Claim #1287 (core combat vertical slice Pillar #4b: MobShareStateStep 8-way step/vanish-step classifier): 0/1 exact (OnEnter implemented with identical stack frame 0xa0, dot thresholds, and +/-45 deg Y-rotation; MSVC merges the two diagonal rotation tails 0x1cb vs 0x270B), 1/1 implemented with MSVC v141 (/Ob1)."
+reason = "#1453: 0/1 exact. Earlier: Claim #1287 (core combat vertical slice Pillar #4b: MobShareStateStep 8-way step/vanish-step classifier): 0/1 exact (OnEnter implemented with identical stack frame 0xa0, dot thresholds, and +/-45 deg Y-rotation; MSVC merges the two diagonal rotation tails 0x1cb vs 0x270B), 1/1 implemented with MSVC v141 (/Ob1)."
 scope_reviewed = true
 layout_known = true
 scope_notes = "Complete 1-function TU (0x140136630..0x14013689f) before MobShareStateStopDamage (0x1401368a0..): OnEnter (0x140136630, 0x270B = 624B). OnUpdate slot [3] is ICF-folded shared_vfunc_14012F230."
 scope_functions = ["0x140136630"]
 class_recovery = "reviewed"
-recovery_notes = "0/1 exact (1/1 implemented, identical 0xa0 stack frame, 8-way octant dot thresholds at 0x141487e2c..0x141487e40, and Y-axis +/-45 deg facing rotation; MSVC 19.16 tail-merges the forward-diagonal and backward-diagonal rotation blocks into one shared tail, shrinking 0x270B to 0x1cbB). Complete 0x28-byte layout and 16-slot vtable (0x140f6f578) recovered."
+recovery_notes = "OnEnter 26.6% (0x276 vs 0x270): the two turning branches are now separate as in retail. Left: retail builds rows 0 and 2 of the Y rotation in stack memory (movdqa copy of the identity row, scalar stores, whole reload) where cl inserts the scalars into registers; about 40 ways of copying and setting the matrix compile the same. DownRecovery has the same gap."
 behavior = "Implements fighter 8-way Step / Vanish-Step entry (MOB_STATE_STEP = 0x03): clears step flags (0x1400c30d0), computes dot(inputDir, Mob::m_forward1cd0) and transforms inputDir into Mob-local coordinates (0x1400df180), classifies into 8 octants around cos(22.5 deg)=0.923880 and cos(67.5 deg)=0.382683, selects Forward (0x0d/0x0e via vtable +0x48), Backward (0x0f/0x10 via +0x50), Right (0x11/0x12 via +0x58), or Left (0x13/0x14 via +0x60) step BAC, rotates facing +/-45 deg (pi/4 or 7pi/4) via MobSetFaceDir (0x1400d8e90) on the 4 diagonal octants, and plays the selected step BAC."
 deferred_reason = "OnEnter (0x1cb vs 0x270B) differs because MSVC 19.16 tail-merges the two identical Y-rotation + MobSetFaceDir diagonal branches that retail emitted duplicated."
 elapsed_hours = 0.06
