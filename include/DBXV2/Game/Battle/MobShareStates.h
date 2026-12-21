@@ -97,42 +97,6 @@ public:
 };
 static_assert(sizeof(MobShareStateExSkillDm2Warp) == 0x28, "MobShareStateExSkillDm2Warp size");
 
-class MobShareStateStageReturningPrepare : public MobStateShareBase {
-public:
-    explicit MobShareStateStageReturningPrepare(Mob* mob)
-        : MobStateShareBase(mob, MOB_STATE_STAGE_RETURNING_PREPARE, -1) {
-        Reset();
-    }
-    ~MobShareStateStageReturningPrepare() override {}
-    void OnEnter() override;                  // [1] 0x140135ba0
-    int OnUpdate(float dt) override;          // [3] 0x140135e00
-    virtual void Reset();                     // [16] 0x1401361e0
-
-private:
-    void* m_unk28;
-    std::string m_name30;
-    unsigned char m_data50[0x18];
-};
-static_assert(sizeof(MobShareStateStageReturningPrepare) == 0x68, "MobShareStateStageReturningPrepare size");
-
-class MobShareStateStageReturningRecovery : public MobStateShareBase {
-public:
-    explicit MobShareStateStageReturningRecovery(Mob* mob)
-        : MobStateShareBase(mob, MOB_STATE_STAGE_RETURNING_RECOVERY, -1) {
-        Reset();
-    }
-    void OnEnter() override;                  // [1] 0x140136230
-    int OnUpdate(float dt) override;          // [3] 0x1401362c0
-    virtual void Reset();                     // [16] 0x140133fa0
-
-private:
-    int m_value28;
-    int m_value2c;
-    int m_value30;
-    int m_value34;
-};
-static_assert(sizeof(MobShareStateStageReturningRecovery) == 0x38, "MobShareStateStageReturningRecovery size");
-
 // Ids shared by the states of a combination attack, -1 when unset (GUESS).
 struct MobCombiIds {
     MobCombiIds() : m_id00(-1), m_id04(-1) {}

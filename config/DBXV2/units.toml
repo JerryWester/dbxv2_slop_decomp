@@ -1920,6 +1920,25 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/MobShareStateStageReturningPrepare"
+source = "src/DBXV2/Game/Battle/MobShareStateStageReturningPrepare.cpp"
+complete = true
+functions = [
+  "0x140135ba0",
+  "0x140135e00",
+  "0x1401361e0",
+]
+
+[[unit]]
+name = "Game/Battle/MobShareStateStageReturningRecovery"
+source = "src/DBXV2/Game/Battle/MobShareStateStageReturningRecovery.cpp"
+complete = true
+functions = [
+  "0x140136230",
+  "0x1401362c0",
+]
+
+[[unit]]
 name = "Game/Battle/MobShareStateStep"
 source = "src/DBXV2/Game/Battle/MobShareStateStep.cpp"
 complete = false

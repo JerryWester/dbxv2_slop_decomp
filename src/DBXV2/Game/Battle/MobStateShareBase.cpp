@@ -66,6 +66,8 @@
 #include "Game/Battle/MobShareStatePlayerRaidHypno.h"
 #include "Game/Battle/MobShareStatePlayerRaidHypnoRecovery.h"
 #include "Game/Battle/MobShareStateDokabaki.h"
+#include "Game/Battle/MobShareStateStageReturningPrepare.h"
+#include "Game/Battle/MobShareStateStageReturningRecovery.h"
 #include "Game/Battle/MobShareStates.h"
 
 namespace XG {

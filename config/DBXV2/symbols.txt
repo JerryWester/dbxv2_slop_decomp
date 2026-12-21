@@ -5605,11 +5605,11 @@
 0x140135890 0x21a ?OnUpdate@MobShareStateSpinDown@Battle@Game@XG@@UEAAHM@Z kind=func
 0x140135ab0 0x6e ?OnEnter@MobShareStateSquashDown@Battle@Game@XG@@UEAAXXZ kind=func
 0x140135b20 0x7d ?OnUpdate@MobShareStateSquashDown@Battle@Game@XG@@UEAAHM@Z kind=func
-0x140135ba0 0x25d XG::Game::Battle::MobShareStateStageReturningPrepare::vf01 kind=func  # guess
-0x140135e00 0x3e0 XG::Game::Battle::MobShareStateStageReturningPrepare::vf03 kind=func  # guess
-0x1401361e0 0x41 XG::Game::Battle::MobShareStateStageReturningPrepare::vf16 kind=func  # guess
-0x140136230 0x90 XG::Game::Battle::MobShareStateStageReturningRecovery::vf01 kind=func  # guess
-0x1401362c0 0x36b XG::Game::Battle::MobShareStateStageReturningRecovery::vf03 kind=func  # guess
+0x140135ba0 0x25d ?OnEnter@MobShareStateStageReturningPrepare@Battle@Game@XG@@UEAAXXZ kind=func
+0x140135e00 0x3e0 ?OnUpdate@MobShareStateStageReturningPrepare@Battle@Game@XG@@UEAAHM@Z kind=func
+0x1401361e0 0x41 ?Reset@MobShareStateStageReturningPrepare@Battle@Game@XG@@UEAAXXZ kind=func
+0x140136230 0x90 ?OnEnter@MobShareStateStageReturningRecovery@Battle@Game@XG@@UEAAXXZ kind=func
+0x1401362c0 0x36b ?OnUpdate@MobShareStateStageReturningRecovery@Battle@Game@XG@@UEAAHM@Z kind=func
 0x140136630 0x270 ?OnEnter@MobShareStateStep@Battle@Game@XG@@UEAAXXZ kind=func  # high
 0x1401368a0 0x9c ?OnExit@MobShareStateStopDamage@Battle@Game@XG@@UEAAXXZ kind=func
 0x14013693c 0x79 frag_14013693c kind=frag
