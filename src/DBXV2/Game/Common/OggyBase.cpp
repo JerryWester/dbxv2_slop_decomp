@@ -6,6 +6,12 @@
 #include "Game/Common/GameRenderPass.h"
 #include "Eva/EmCanvas.h"
 #include <cstring>
+#include <cwchar>
+
+// Windows SDK defines this token as a COM declaration macro.
+#ifdef interface
+#undef interface
+#endif
 
 // The original client imports this explicit render-pass specialization's data.
 namespace XG {
@@ -302,6 +308,70 @@ void OggyBase::vf01(void* job_arg) {
     if (target) {
         float delta = GetFrameDelta();
         target->vf09(delta);
+    }
+}
+
+
+void OggyBase::sub_1402c8200() {
+    Battle::ReleaseCharacterFiles(&m_files20);
+    ClearString(m_name180);
+    m_unk1a0 = 0;
+    if (m_file1a8) {
+        ReleaseFile(m_file1a8);
+        m_file1a8 = nullptr;
+    }
+}
+
+void OggyBase::FlushSlots() {
+    if (!m_ui40) {
+        return;
+    }
+    if (m_flags54 & 1) {
+        for (unsigned int i = 0; m_slots160.size() > i; ++i) {
+            OggySlot& slot = m_slots160[i];
+            if (slot.pending) {
+                OggyUiNumberPrefix arguments[2];
+                arguments[0].type = 4;
+                arguments[0].number = static_cast<double>(i);
+                if (slot.type == 6) {
+                    arguments[1].type = 6;
+                    if (!slot.value.string) {
+                        slot.value.string = L"";
+                    }
+                    arguments[1].wide_string = static_cast<const wchar_t*>(slot.value.string);
+                    arguments[1].length = static_cast<int>(std::wcslen(arguments[1].wide_string));
+                } else if (slot.type == 5) {
+                    arguments[1].type = 5;
+                    if (!slot.value.string) {
+                        slot.value.string = "";
+                    }
+                    arguments[1].string = static_cast<const char*>(slot.value.string);
+                    arguments[1].length = static_cast<int>(std::strlen(arguments[1].string));
+                } else {
+                    arguments[1].type = 4;
+                    arguments[1].number = static_cast<double>(slot.value.integer);
+                }
+                m_ui40->interface->invoke(m_ui40, "SetUserData", nullptr, 2,
+                    reinterpret_cast<const OggyUiValuePrefix*>(arguments));
+                slot.pending = 0;
+            }
+        }
+        m_flags54 &= ~1u;
+    }
+    if (m_flags54 & 2) {
+        OggyUiNumberPrefix argument;
+        argument.type = 4;
+        argument.number = static_cast<double>(m_unk68);
+        m_ui40->interface->invoke(m_ui40, "GotoAndPlayFrame", nullptr, 1,
+            reinterpret_cast<const OggyUiValuePrefix*>(&argument));
+        m_flags54 &= ~2u;
+    } else if (m_flags54 & 4) {
+        OggyUiNumberPrefix argument;
+        argument.type = 4;
+        argument.number = static_cast<double>(m_unk68);
+        m_ui40->interface->invoke(m_ui40, "GotoAndStopFrame", nullptr, 1,
+            reinterpret_cast<const OggyUiValuePrefix*>(&argument));
+        m_flags54 &= ~4u;
     }
 }
 

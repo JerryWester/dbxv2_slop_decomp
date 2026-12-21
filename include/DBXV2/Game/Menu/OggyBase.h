@@ -191,12 +191,13 @@ public:
     virtual void vf11(Eva::EmDrawContext* ctx);
 
 protected:
-    void FlushSlots();        // sub_1402c86c0, implementation external.
+    void FlushSlots();        // sub_1402c86c0: pending values and frame controls.
     // GUESS: submits the update job (m_jobs58[0]) to job queue `queue` when
     // none is pending; implementation external.
     void sub_1402c75d0(int queue);
-    // GUESS: post-creation setup run by vf08 when its first argument is set;
-    // implementation external (sub_1402c8200).
+    // Releases character files, clears the source name and releases the extra file.
+    // Behavior-derived name: ReleaseSourceFiles. Keep this address-named entry
+    // because OsqArchiveUI1/2/3 also call it (sub_1402c8200).
     void sub_1402c8200();
 
     Battle::CharacterFileTable m_files20;    // +0x020
