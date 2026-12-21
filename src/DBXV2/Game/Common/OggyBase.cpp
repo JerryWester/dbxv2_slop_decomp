@@ -168,6 +168,48 @@ void OggyBase::SetStateMask(int mask, int enabled) {
     }
 }
 
+int* OggyBase::GetRectangle() {
+    static_assert(offsetof(OggyBase, m_rect138) == 0x138, "Observed rectangle offset");
+    return m_rect138;
+}
+
+int OggyBase::HasStateMask(int mask) {
+    static_assert(offsetof(OggyBase, m_unk48) == 0x48, "Observed Common state word");
+    return (m_unk48 & mask) != 0;
+}
+
+OggyView80* OggyBase::GetViewPrefix() {
+    static_assert(offsetof(OggyBase, m_view80) == 0x80, "Observed embedded view offset");
+    return &m_view80;
+}
+
+void OggyBase::ClearStateFlags() {
+    m_unk48 = 0;
+}
+
+void OggyBase::SetRectangleEnabled(int enabled) {
+    static_assert(offsetof(OggyBase, m_unk134) == 0x134, "Observed rectangle flag offset");
+    m_unk134 = enabled;
+}
+
+void OggyBase::SetControlWord70(int value) {
+    static_assert(offsetof(OggyBase, m_unk70) == 0x70, "Observed control word offset");
+    m_unk70 = value;
+}
+
+void OggyBase::SetFileIndices(int first, int second) {
+    static_assert(offsetof(OggyBase, m_index4c) == 0x4c, "Observed file indices offset");
+    static_assert(sizeof(m_index4c) == 8, "Observed pair of file indices");
+    m_index4c.first = first;
+    m_index4c.second = second;
+}
+
+void OggyBase::SetColorWord(const void* value) {
+    static_assert(offsetof(OggyBase, m_unk130) == 0x130, "Observed color word offset");
+    static_assert(sizeof(m_unk130) == 4, "Observed color copy width");
+    std::memcpy(&m_unk130, value, sizeof(m_unk130));
+}
+
 void OggyBase::ClearJob1() {
     Job::HandlePrefix* job = m_jobs58[1];
     if (job) {

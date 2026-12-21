@@ -202,6 +202,17 @@ public:
     virtual void vf10();
     virtual void vf11(Eva::EmDrawContext* ctx);
 
+    // GUESS: names describe only the observed fields and borrowed addresses.
+    int* GetRectangle();
+    int HasStateMask(int mask);
+    OggyView80* GetViewPrefix();
+    void ClearStateFlags();
+    void SetRectangleEnabled(int enabled);
+    void SetControlWord70(int value);
+    void SetFileIndices(int first, int second);
+    // Copies four representation bytes; existing caller color types stay distinct.
+    void SetColorWord(const void* value);
+
 protected:
     // GUESS: behavior-derived names; these leave the source files intact.
     // GUESS: updates masked bits in the existing Common state word at +0x48.
