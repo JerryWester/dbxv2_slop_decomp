@@ -7418,13 +7418,13 @@ behavior = "Runs the fighter freely or strafes around the locked target, picks t
 module = "DBXV2"
 name = "Game/Battle/MobShareStateSkill"
 band = 4
-reason = "Claim #1471 and earlier: skill state. 5/6 exact, OnEnter 99.3% apart from register choice."
+reason = "Claim #1471 and earlier: skill state. 9/10 exact, OnEnter 99.3% apart from register choice."
 scope_reviewed = true
 layout_known = true
-scope_notes = "6 core functions of MobShareStateSkill TU (0x140133fb0..0x140134feb): ??_GICbReject (0x140133fb0, 0x31B), OnExit (0x140133ff0, 0x101B), OnEnter (0x140134100, 0x851B), IsRemoteSynced (0x140134960, 0x2eB), AssignSkillSeqId (0x140134990, 0x69B), and OnUpdate (0x140134a00, 0x5ecB). Remaining trailing helpers (0x140134ff0..0x1401356cf) left for follow-up."
-scope_functions = ["0x140133fb0", "0x140133ff0", "0x140134100", "0x140134960", "0x140134990", "0x140134a00"]
+scope_notes = "6 core functions of MobShareStateSkill TU (0x140133fb0..0x140134feb): ??_GICbReject (0x140133fb0, 0x31B), OnExit (0x140133ff0, 0x101B), OnEnter (0x140134100, 0x851B), IsRemoteSynced (0x140134960, 0x2eB), AssignSkillSeqId (0x140134990, 0x69B), and OnUpdate (0x140134a00, 0x5ecB). Trailing members 0x140134ff0, 0x1401351d0, 0x1401351f0 and 0x140135270 added in claim #1471."
+scope_functions = ["0x140133fb0", "0x140133ff0", "0x140134100", "0x140134960", "0x140134990", "0x140134a00", "0x140134ff0", "0x1401351d0", "0x1401351f0", "0x140135270"]
 class_recovery = "reviewed"
-recovery_notes = "Exact: OnExit, OnUpdate, IsRemoteSynced, AssignSkillSeqId and the callback destructor. OnEnter: retail tests the skill slot with two separate comparisons (<= 6, <= 9), ours folds them into one range check."
+recovery_notes = "Exact: everything but OnEnter, including PlayLinkedAction (action variant around a locked-on target), OnRejectCallback (stops the skill when its lock is rejected) and UpdatePitchInput. OnEnter: retail tests the skill slot with two separate comparisons (<= 6, <= 9), ours folds them into one range check."
 behavior = "Implements fighter Attack/Skill execution state (MOB_STATE_SKILL = 0x12). OnEnter assigns skill sequence IDs (Mob+0x6674/+0x6676), resolves pre-action 0x108 / category 0xb-0xc (0x1db/0x1dc) / forced BAC / custom mapper / BCM BAC, applies lock-free input facing, carries over BoostDash aura (category 0x0a) and Jump landing state (BCM flags1c & 0x60), deducts exact Ki (flat bcm+0x40 & ratio bcm+0x44 * Mob+0x10c unless infinite Ki or Mob+0x58 & 0x20000), HP (flat bcm+0x42 & ratio bcm+0x48 * Mob+0x100), and Stamina (flat bcm+0x54 & ratio bcm+0x58 * Mob+0x16c scaled by GetSkillStaminaCostScale 0x140064fe0 via Mob::vf79), records skill telemetry, registers CbReject<MobShareStateSkill> skill lock on 0x14157f970 when bcm+0x53 != 0, and clears bad statuses 0x0e..0x10 when cancelling out of shock/paralysis. OnUpdate ticks state timer, checks boss guard break, CheckCancelTransition, jump-carry landing & table finish, BAC Type-7 (flags & 0x204) mid-combo 4-way directional switch (Neutral/Fwd/Back/Left/Right with motion blend via 0x1400bdc80), and dash-aura steering. OnExit cancels FSA shots via Shot::Manager::SetTimeScale(6, 0xaa, mob, 0, 0), releases reject lock, stops aura unless transitioning to BoostDash, and clears Mob+0x6674/+0x6676."
 deferred_reason = "OnEnter only: the two slot comparisons are folded into one range check (2 bytes)."
 elapsed_hours = 0.08

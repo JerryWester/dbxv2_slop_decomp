@@ -5588,10 +5588,10 @@
 0x140134c72 0x1f0 frag_140134c72 kind=frag
 0x140134e62 0xf frag_140134e62 kind=frag
 0x140134e71 0x17b frag_140134e71 kind=frag
-0x140134ff0 0x1d4 sub_140134ff0 kind=func
-0x1401351d0 0x13 XG::Game::Battle::MobShareStateSkill::vf16 kind=leaf  # guess
-0x1401351f0 0x76 sub_1401351f0 kind=func
-0x140135270 0x1a sub_140135270 kind=func
+0x140134ff0 0x1d4 ?PlayLinkedAction@MobShareStateSkill@Battle@Game@XG@@AEAAXPEBUSkillBcmEntryView@234@@Z kind=func
+0x1401351d0 0x13 ?vf16@MobShareStateSkill@Battle@Game@XG@@UEAAXXZ kind=leaf
+0x1401351f0 0x76 ?OnRejectCallback@MobShareStateSkill@Battle@Game@XG@@QEAAXH@Z kind=func
+0x140135270 0x1a ?UpdatePitchInput@MobShareStateSkill@Battle@Game@XG@@AEAAXXZ kind=func
 0x14013528a 0xe6 frag_14013528a kind=frag
 0x140135370 0x4 frag_140135370 kind=frag
 0x140135374 0xdb frag_140135374 kind=frag

@@ -20,13 +20,15 @@ static_assert(sizeof(ICbReject) == 0x08, "ICbReject size");
 template <class T>
 class CbReject : public ICbReject {
 public:
-    typedef void (T::*CallbackFn)();
+    typedef void (T::*CallbackFn)(int lockId);
 
     CbReject(T* owner, CallbackFn fn) : m_owner08(owner), m_fn10(fn) {}
 
     T* m_owner08;       // +0x08
     CallbackFn m_fn10;  // +0x10
 };
+
+struct SkillBcmEntryView;  // the BCM entry at Command+0xec0
 
 // ---------------------------------------------------------------------------
 // XG::Game::Battle::MobShareStateSkill : MobStateShareBase
@@ -60,12 +62,16 @@ public:
     void OnEnter() override;          // [1]  0x140134100
     void OnExit() override;           // [2]  0x140133ff0
     int OnUpdate(float dt) override;  // [3]  0x140134a00
-    virtual void vf16();              // [16] 0x1401351d0 (external)
+    virtual void vf16();              // [16] 0x1401351d0 clears the members
 
-    void OnRejectCallback();          // 0x1401351f0 (external)
+    void OnRejectCallback(int lockId);  // 0x1401351f0
 
     static int IsRemoteSynced(Mob* mob);    // 0x140134960
     static int AssignSkillSeqId(Mob* mob);  // 0x140134990
+
+private:
+    void PlayLinkedAction(const SkillBcmEntryView* entry);  // 0x140134ff0
+    void UpdatePitchInput();                                // 0x140135270
 
 protected:
     int m_exitState28;       // +0x28 next MobStateId (8=BoostDash preserves aura on exit)
