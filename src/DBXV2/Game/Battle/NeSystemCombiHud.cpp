@@ -27,7 +27,7 @@ int NeSystemCombiHud::vf06(NetPacketBase* packet) {
     Core::MainSystem* system = g_1415681c0;
     for (int index = 0; index < 14; ++index) {
         Mob* recipient = system->GetPlayer(static_cast<unsigned int>(index));
-        if (recipient && recipient->FuncD0210()) {
+        if (recipient && recipient->IsLocal()) {
             Mob* source = system->GetPlayer(data->m_source0c);
             if (source) {
                 recipient->GetCombiHudComponent().Func109DD0(source, data->m_value10,

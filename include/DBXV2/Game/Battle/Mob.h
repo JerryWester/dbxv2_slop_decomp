@@ -29,10 +29,17 @@ protected:
 };
 
 struct MobVfxA00 {
+#define XG_MOB_VFX_SLOT(n) virtual void vf##n();
+    XG_MOB_VFX_SLOT(00) XG_MOB_VFX_SLOT(01) XG_MOB_VFX_SLOT(02) XG_MOB_VFX_SLOT(03) XG_MOB_VFX_SLOT(04)
+    XG_MOB_VFX_SLOT(05) XG_MOB_VFX_SLOT(06) XG_MOB_VFX_SLOT(07) XG_MOB_VFX_SLOT(08) XG_MOB_VFX_SLOT(09)
+    XG_MOB_VFX_SLOT(10) XG_MOB_VFX_SLOT(11) XG_MOB_VFX_SLOT(12) XG_MOB_VFX_SLOT(13) XG_MOB_VFX_SLOT(14)
+    XG_MOB_VFX_SLOT(15) XG_MOB_VFX_SLOT(16) XG_MOB_VFX_SLOT(17)
+#undef XG_MOB_VFX_SLOT
+    virtual int GetState();  // slot 18 (GUESS: name)
     void Func102950();  // sub_140102950
     void Func102810();  // sub_140102810
     void Func102800();  // sub_140102800
-    unsigned char m_pad00[0x0c];
+    unsigned char m_pad08[0x04];
     int m_value0c;  // +0x0c; vf23 skips the two calls while negative
 };
 
@@ -116,9 +123,11 @@ struct MobBadStatus {
     MobObj11C0* m_obj210;        // +0x210 (Mob +0x11c0)
     unsigned char m_pad218[0x08];
 };
-// Record returned by MobSub11D0::FindAwokenSkill (only +0x36 is read).
+// Record returned by MobSub11D0::FindAwokenSkill.
 struct MobAwokenSkill {
-    unsigned char m_pad00[0x36];
+    unsigned char m_pad00[0x08];
+    short m_id08;     // +0x08
+    unsigned char m_pad0a[0x2c];
     short m_level36;  // +0x36 (vf28/vf29 treat 1 and 10 alike)
 };
 // Action controller at Mob +0x11d0 (vtable 0x140f6d148, symbolized as
@@ -192,7 +201,7 @@ struct MobSub6F480 {
     ~MobSub6F480();  // sub_14006f480
     MobLink* m_begin;
     MobLink* m_end;
-    unsigned char m_pad10[0x10];
+    MobLink* m_capacity;
 };
 struct MobSub1FD0 {
     ~MobSub1FD0();  // sub_1400bffc0
@@ -227,8 +236,8 @@ struct MobSub1FD0 {
     int m_id2ec;        // +0x2ec (Mob +0x22bc)
     int m_id2f0;        // +0x2f0 (Mob +0x22c0)
     int m_value2f4;     // +0x2f4 (Mob +0x22c4)
-    float m_guard2f8;   // +0x2f8 (Mob +0x22c8); with +0x2fc, both positive blocks damage
-    float m_guard2fc;   // +0x2fc (Mob +0x22cc)
+    float m_breakTime2f8;   // +0x2f8 (Mob +0x22c8) frames left of the stamina break
+    float m_breakTotal2fc;  // +0x2fc (Mob +0x22cc) its whole length
     int m_track300;     // +0x300 (Mob +0x22d0); 1 accumulates damage into +0x304
     float m_damage304;  // +0x304 (Mob +0x22d4)
     int m_value308;     // +0x308 (Mob +0x22d8)
@@ -264,7 +273,12 @@ struct MobList2840 {
     unsigned __int64 m_size;
 };
 
-struct MobSub13B0 { ~MobSub13B0(); unsigned char m_data[0x13b0]; };  // 0x14001f580
+struct MobSub13B0 {
+    ~MobSub13B0();               // 0x14001f580
+    void Func10B1F0(int value);  // sub_14010b1f0
+    void Func10B3C0(int value);  // sub_14010b3c0
+    unsigned char m_data[0x13b0];
+};
 // Which attacks a counter skill answers, by the attacker's skill slot.
 struct MobSkillCounter {
     short m_level00;    // +0x00 highest shot level that is answered
@@ -525,12 +539,18 @@ public:
     virtual void vf07();
     virtual void Deactivate();  // slot 8 (GUESS: name)
     virtual void vf09();  // slot 9; vf19 calls it after setting Mob +0x78 bit 0
+    Eva::EmVector GetPos();             // sub_14013efe0
+    void SnapToGround();                // sub_140140130 (GUESS: name)
     void Func141240(int value);         // sub_140141240
     void Func141280(int value);         // sub_140141280
     void Func1412D0(int a, int b);      // sub_1401412d0
     unsigned char m_pad08[0x80];
     int m_value88;  // +0x88
-    unsigned char m_pad8c[0x64];
+    unsigned char m_pad8c[0x24];
+    float m_groundHeightb0;  // +0xb0
+    unsigned char m_padb4[0x28];
+    int m_onGrounddc;  // +0xdc
+    unsigned char m_pade0[0x10];
     int m_valueF0;  // +0xf0; vf39 toggles body slot 53 by it
     unsigned char m_padF4[0x1c];
     int m_value110;  // +0x110, read by the quest mob cast (vf51)
@@ -659,13 +679,31 @@ struct MobSkillOverride {
 
 class Mob : public MobBase {
 public:
-    int FuncD0210();  // observed eligibility predicate,0x1400d0210
-    int FuncD0230();  // observed predicate,0x1400d0230
-    int FuncD02D0();  // observed predicate, 0x1400d02d0
+    int GetControlKind();   // 0x1400c9340; 0 and 1 local, 2 and 3 remote
+    int IsLocal();          // 0x1400d0210
+    int IsLocalPlayer();    // 0x1400d0230
+    int IsRemote();         // 0x1400d02d0
+    Eva::EmVector GetPos();        // 0x1400c96a0
+    Eva::EmVector GetCenterPos();  // 0x1400c8550
+    int GetQuestCastValue();       // 0x1400c95f0 (GUESS: name)
+    int IsTouchingGround();        // sub_1400e0900 (GUESS: name)
+    int CheckGroundContact(int ignoreGroup);  // 0x1400c3b30
+    float GetGroundHeight();       // 0x1400c8b40
+    int IsAboveGround(float height);  // 0x1400d0030
+    int IsLowInAir(float height);  // 0x1400d00c0
+    int IsStaminaEmpty();          // 0x1400d0020
+    int IsVfxState4Or5();          // 0x1400d0370
+    int IsVfxState6();             // 0x1400d03b0
+    void SetGrounded();            // 0x1400d0ed0
+    void SetAirborne();            // 0x1400da800
+    void SetAirborneOrGrounded(int airborne);  // 0x1400da850
+    void StartStaminaBreak(float seconds, int noAttacker);  // 0x1400d8f50
+    void Func0C3B90(int value);    // 0x1400c3b90
+    void Func0DA8C0(int value);    // 0x1400da8c0
     int Func120520();  // observed predicate, 0x140120520
     int Func0BC3B0();  // sub_1400bc3b0
     int Func0C7F60(int slot);  // sub_1400c7f60
-    int Func0CFFE0();  // sub_1400cffe0
+    int Func0CFFE0();  // 0x1400cffe0, the fighter is in a stamina break
     void Func0DA420(int flag);  // sub_1400da420
     void SetControl(int enable);  // sub_1400d9990 (GUESS: name)
     // Takes `damage` off the health and reports it (0x1400c6ae0). `recoverRate`
@@ -696,7 +734,6 @@ public:
     void Awoken4570(int value);    // nt_awoken_skills_1400C4570
     void Awoken3BE0(int value);    // nt_awoken_skills_1400C3BE0
     int GetGroup();                // sub_1400c8bb0
-    int GetTraining();             // nt_training_qol_1400C9340
     void FuncDA660(int a, int b);  // sub_1400da660
     int GetSlot27cc() { return m_slot27cc; }
     void SetFlag78(unsigned int bit, int on) {
@@ -725,7 +762,7 @@ public:
     MobState4E8* GetState4e8() { return m_state4e8; }
     MobVfxOwner* GetVfxOwner() { return &m_vfx9e0; }
     Eva::EmVector GetPos1a70() const {
-        return *reinterpret_cast<const Eva::EmVector*>(m_sub1a58.m_pad10 + 0x08);
+        return m_pos1a70;
     }
     const Eva::EmVector& GetDir1cd0() const {
         return *reinterpret_cast<const Eva::EmVector*>(&m_dir1cd0);
@@ -733,10 +770,11 @@ public:
     Eva::EmVector GetDir() const;  // sub_1400c8890
     unsigned char GetKind2759() { return m_kind2759; }
     unsigned short GetHalf275e() { return m_half275e; }
-    void SetTraining(int value);   // nt_training_qol_1400D9930
+    void SetControlKind(int value);  // nt_training_qol_1400D9930
     void SetPos(const Eva::EmVector* pos, int apply);  // sub_1400d9290
-    void SetDir(const Eva::EmVector* dir, int apply);  // sub_1400d8e90
-    void SetHeight(float height, int apply);           // sub_1400e7950 (GUESS: name)
+    void SetDir(const Eva::EmVector* dir, int apply);  // 0x1400d8e90
+    void SetYaw(float yaw, int apply);                 // 0x1400d8ef0
+    void SetPitch(float pitch, int apply);             // 0x1400e7950
     // Skill slot of the attack in use, or -1 (inlined into OnKnockedOut; GUESS: name).
     int GetUsedSkillSlot() const;
     const struct MobSkillInfo* GetSkillInfo(int slot) const {
@@ -833,19 +871,49 @@ public:
                       void* arg7, int* out8, int* out9);  // 0x1400e1100
 
 private:
-    int GetBattleMode();  // sub_1400c9340 (GUESS: name)
+    void ApplyDir(const Eva::EmVector* dir, int apply);  // 0x1400e7150
+    void ApplyYaw(float yaw, int apply);                 // 0x1400e72e0
+    int IsRemoteKind() {
+        switch (GetControlKind()) {
+        case 2:
+        case 3:
+            return 1;
+        }
+        return 0;
+    }
+    // Another machine sends everything this fighter does.
+    int IsReplayed() { return IsRemoteKind() && m_value273c == 1; }
+    unsigned char IsPhysicsOff() const { return static_cast<unsigned char>(m_flags78 & 1); }
+    float GroundHeight() const { return m_owned4e0 != nullptr ? m_owned4e0->m_groundHeightb0 : 0.0f; }
+    __forceinline Eva::EmVector GetPosInline() {
+        if (m_owned4e0 != nullptr && !IsPhysicsOff()) {
+            Eva::EmVector pos = m_owned4e0->GetPos();
+            pos.y -= m_bodyOffset1b14;
+            return pos;
+        }
+        return m_pos1a70;
+    }
+    void LeaveGround() {
+        if ((m_flags70 & 1) != 0 || (m_flags78 & 0x1000) != 0) {
+            return;
+        }
+        if (IsReplayed() || (m_flags54 & 0x30) == 0) {
+            m_flags54 |= 0x10;
+        }
+    }
+    Eva::EmVector& Forward() { return *reinterpret_cast<Eva::EmVector*>(&m_dir1cd0); }
     void Func0C9A20(int arg1, int arg2);  // sub_1400c9a20
     void SetDefaultBody(int arg);  // MobSetDefaultBody (sub_1400e52f0)
     int Func0BC3F0();     // sub_1400bc3f0 (reads +0x676c)
     void Func0C4570(int id);  // nt_awoken_skills_1400C4570
-    int Func0C8770();         // sub_1400c8770 (awoken skill +0x08, or -1)
+    int Func0C8770();         // 0x1400c8770 (awoken skill +0x08, or -1)
     int Func0C87A0();         // sub_1400c87a0 (level class; vf28/vf29 inline the same lookup)
     // Inlined into vf77 and vf79 (GUESS: name).
     int IsGuarded() {
         if (m_mode40 == 2) {
             return Func0BC3F0();
         }
-        if (m_sub1fd0.m_guard2f8 <= 0.0f || m_sub1fd0.m_guard2fc <= 0.0f) {
+        if (m_sub1fd0.m_breakTime2f8 <= 0.0f || m_sub1fd0.m_breakTotal2fc <= 0.0f) {
             return 0;
         }
         return 1;
@@ -860,7 +928,6 @@ private:
     void Func121040();    // sub_140121040
     void Func0D9E10();    // sub_1400d9e10
     void Func0C3BE0(int id);  // nt_awoken_skills_1400C3BE0
-    void Func0D0ED0();    // sub_1400d0ed0
     void Func0E5260();    // sub_1400e5260
     void Func0E04D0();    // sub_1400e04d0
     int Func0E2D50();     // sub_1400e2d50
@@ -879,7 +946,8 @@ private:
     unsigned char m_pad0030[0x10];      // +0x0030
     int m_mode40;                       // +0x0040
     int m_index44;                      // +0x0044
-    unsigned char m_pad0048[0x0c];      // +0x0048
+    unsigned char m_pad0048[0x08];      // +0x0048
+    int m_controlKind50;                // +0x0050, see GetControlKind
     unsigned int m_flags54;             // +0x0054
     unsigned int m_flags58;             // +0x0058 (bit 6: vf79 damage boost)
     unsigned int m_flags5c;             // +0x005c (vf77 state requests)
@@ -917,9 +985,14 @@ private:
     MobVec18 m_vec18a0[9];              // +0x18a0..+0x1978 (0xd8B)
     MobVec18 m_vec1978[9];              // +0x1978..+0x1a50 (0xd8B)
     unsigned char m_pad1a50[0x08];      // +0x1a50
-    MobSub6F480 m_sub1a58;              // +0x1a58 (0x20B)
-    unsigned char m_pad1a78[0x238];     // +0x1a78
-    float m_motion1cb0[7];              // +0x1cb0..+0x1ccc, zeroed by vf21
+    MobSub6F480 m_sub1a58;              // +0x1a58 (0x18B)
+    Eva::EmVector m_pos1a70;            // +0x1a70
+    unsigned char m_pad1a80[0x10];      // +0x1a80
+    Eva::EmVector m_velocity1a90;       // +0x1a90
+    unsigned char m_pad1aa0[0x74];      // +0x1aa0
+    float m_bodyOffset1b14;             // +0x1b14, height the physics body adds
+    unsigned char m_pad1b18[0x198];     // +0x1b18
+    float m_motion1cb0[7];              // +0x1cb0..+0x1ccc: yaw, yaw to reach, pitch, pitch to reach; zeroed by vf21
     unsigned char m_pad1ccc[0x04];      // +0x1ccc
     MobVec4 m_dir1cd0;                  // +0x1cd0, vf21 sets (0, 0, -1, 0)
     float m_value1ce0;                  // +0x1ce0, vf21 sets 0.5f
@@ -929,8 +1002,8 @@ private:
     MobSub1CF0 m_sub1cf0;               // +0x1cf0 (0x14B)
     MobSub1D04 m_sub1d04;               // +0x1d04 (0x24B)
     MobSub602E0 m_sub1d28;              // +0x1d28 (0x18B)
-    MobSub6F480 m_sub1d40;              // +0x1d40 (0x20B)
-    unsigned char m_pad1d60[0x34];      // +0x1d60
+    MobSub6F480 m_sub1d40;              // +0x1d40 (0x18B)
+    unsigned char m_pad1d58[0x3c];      // +0x1d58
     unsigned short m_kind1d94;          // +0x1d94; 6 and 0x15 make vf74 return 8
     unsigned char m_pad1d96[0x8a];      // +0x1d96
     Mob* m_link1e20[3];                 // +0x1e20..+0x1e38

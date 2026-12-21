@@ -454,10 +454,10 @@ void Hit::ForgetMob(Mob* mob) {
 
 // 0x140147c40
 void Hit::SendNetHit(const HitResultEntry* entry) {
-    if (entry->m_defender40 == nullptr || entry->m_defender40->FuncD0210() != 0) {
+    if (entry->m_defender40 == nullptr || entry->m_defender40->IsLocal() != 0) {
         return;
     }
-    if (entry->m_attacker48 == nullptr || entry->m_attacker48->FuncD02D0() != 0) {
+    if (entry->m_attacker48 == nullptr || entry->m_attacker48->IsRemote() != 0) {
         return;
     }
     if (CheckBdmNot22(entry) == 0) {

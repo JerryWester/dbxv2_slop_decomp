@@ -324,7 +324,7 @@ void EventCastMob::vf44(int value, float time, int extra) {
 
 void EventCastMob::vf26() {
     Battle::Mob* mob = vf37();
-    if (mob != nullptr && mob->FuncD0210() && !(m_flagWord2fc & 0x80000)) {
+    if (mob != nullptr && mob->IsLocal() && !(m_flagWord2fc & 0x80000)) {
         mob->vf61();
     }
 }
@@ -897,7 +897,7 @@ void EventCastMob::SetGoal(int code) {
     if (mob == nullptr) {
         return;
     }
-    switch (mob->GetTraining()) {
+    switch (mob->GetControlKind()) {
     case 1:
     case 3: {
         if (g_1415681b8 == nullptr) {
@@ -1073,7 +1073,7 @@ void EventCastMob::Revive(int value) {
     int flag = 0;
     Battle::Mob* mob = vf37();
     if (mob != nullptr) {
-        if (mob->FuncD0210()) {
+        if (mob->IsLocal()) {
             mob->vf60();
         }
         mob->ClearFlags68Low();
@@ -1144,10 +1144,10 @@ void EventCastMob::vf10(float delta) {
         return;
     }
     int want = m_role2d8;
-    if (mob->GetTraining() != want) {
-        int charging = mob->FuncD02D0();
+    if (mob->GetControlKind() != want) {
+        int charging = mob->IsRemote();
         int role = m_role2d8;
-        mob->SetTraining(role);
+        mob->SetControlKind(role);
         if (charging && static_cast<unsigned int>(role) <= 1 && mob->GetKind2759() == 0x12) {
             int charge = static_cast<int>(HalfToFloat(mob->GetHalf275e()) * 65536.0f);
             mob->GetSub11d0().SetCharge(charge);
@@ -1174,7 +1174,7 @@ void EventCastMob::SetPosition(const Eva::EmVector* pos, const Eva::EmVector* di
     if (mob != nullptr) {
         mob->SetPos(pos, 1);
         mob->SetDir(dir, 1);
-        mob->SetHeight(0.0f, 1);
+        mob->SetPitch(0.0f, 1);
         xv2p_DprintfPatched2("CastMove ID[%d], Stage[%d], x[%f] y[%f] z[%f]", GetPlayerIndex(),
                              GetCharaCode(), pos->x, pos->y, pos->z);
     }
@@ -1215,7 +1215,7 @@ void EventCastMob::vf61(int arg) {
     if (IsBusy()) {
         Battle::Mob* mob = vf37();
         if (mob != nullptr) {
-            switch (mob->GetTraining()) {
+            switch (mob->GetControlKind()) {
             case 1:
             case 3: {
                 CastBattle* battle = g_1415681c0;
@@ -1368,7 +1368,7 @@ int EventCastMob::vf78() {
                 return 1;
             }
         }
-        switch (mob->GetTraining()) {
+        switch (mob->GetControlKind()) {
         case 1:
         case 3: {
             Battle::MobStatusHook* hook = mob->GetStatusHook();
@@ -2523,12 +2523,12 @@ void EventCastMob::vf20() {
         if (IsLocal() && (m_flagWord2f8 & 0x80000)) {
             m_scale3a0 = m_life308;
         }
-        switch (mob->GetTraining()) {
+        switch (mob->GetControlKind()) {
         case 2:
-            mob->SetTraining(0);
+            mob->SetControlKind(0);
             break;
         case 3:
-            mob->SetTraining(1);
+            mob->SetControlKind(1);
             break;
         }
     }
@@ -2774,8 +2774,8 @@ void EventCastMob::vf06(void* target, void* source) {
             mob->GetBody()->SetLayerWeight(i, 1.0f, 3);
         }
     }
-    int tr = mob->GetTraining();
-    if ((tr == 1 || tr == 3) && !mob->FuncD02D0()) {
+    int tr = mob->GetControlKind();
+    if ((tr == 1 || tr == 3) && !mob->IsRemote()) {
         SetTeamSide(mob->GetSlot27cc());
     }
     m_flagWord2f8 |= 1;
@@ -2836,7 +2836,7 @@ void EventCastMob::vf03() {
         int leader = quest->m_flow930->GetLeader();
         SetTeamSide(leader);
         if (mob != nullptr) {
-            mob->SetTraining(quest->m_flow930->IsActive() ? 1 : 3);
+            mob->SetControlKind(quest->m_flow930->IsActive() ? 1 : 3);
             mob->SetSlot27cc(quest->m_flow930->GetLeader());
             CastBattle* b = g_1415681c0;
             if (b->IsGbbMode()) {

@@ -350,7 +350,7 @@ int MobStateShareBase::CanEnterFlashRevive() {
         return 0;
     }
     if (g_stateNetMgr->IsOnline() != 0) {
-        if (target->FuncD02D0() != 0 && (MobFlags5C(target) & 0x400000u) != 0) {
+        if (target->IsRemote() != 0 && (MobFlags5C(target) & 0x400000u) != 0) {
             return 0;
         }
         if (MobIsDeadOrInvalid(target) != 0) {
@@ -401,7 +401,7 @@ int MobStateShareBase::CanEnterGuard() {
     if ((MobFlags58(m_mob08) & 0x200u) != 0) {
         return 0;
     }
-    switch (m_mob08->GetTraining()) {
+    switch (m_mob08->GetControlKind()) {
     case 1:
     case 3: {
         MobStatusHook* hook = m_mob08->GetStatusHook();
@@ -429,7 +429,7 @@ int MobStateShareBase::CanEnterJumpHeld() {
     if (pad != nullptr && pad->m_btn18->IsActive() != 0 && pad->m_btnA8->IsActive() != 0) {
         return 0;
     }
-    switch (m_mob08->GetTraining()) {
+    switch (m_mob08->GetControlKind()) {
     case 1:
     case 3: {
         MobStatusHook* hook = m_mob08->GetStatusHook();
@@ -460,7 +460,7 @@ int MobStateShareBase::CanEnterJumpPressed() {
     if (pad != nullptr && pad->m_btn18->IsActive() != 0 && pad->m_btnA8->IsActive() != 0) {
         return 0;
     }
-    switch (m_mob08->GetTraining()) {
+    switch (m_mob08->GetControlKind()) {
     case 1:
     case 3: {
         MobStatusHook* hook = m_mob08->GetStatusHook();
@@ -793,7 +793,7 @@ int MobStateShareBase::GetDashBacId() {
 
 // 0x14011b170
 int MobStateShareBase::CheckCancelTransition() {
-    if (m_mob08->FuncD02D0() != 0) {
+    if (m_mob08->IsRemote() != 0) {
         return 0;
     }
     Mob* mob = m_mob08;
@@ -918,7 +918,7 @@ check_boost:
 
 // 0x14011b510
 int MobStateShareBase::CheckMovementTransition(int checkCurrent, int allowHeld, int skipRise) {
-    if (m_mob08->FuncD02D0() != 0) {
+    if (m_mob08->IsRemote() != 0) {
         return 0;
     }
     int mapped = MobGetActionMapper(m_mob08)->CheckStateOverride(m_mob08, checkCurrent, allowHeld);
@@ -1001,7 +1001,7 @@ int MobStateShareBase::CheckMovementOrIdle(int checkCurrent, int allowHeld) {
 void MobStateShareBase::OnEnter() {
     Mob* mob = m_mob08;
     m_active10 = 1;
-    if (mob->FuncD02D0() == 0 || MobVal273C(mob) != 1) {
+    if (mob->IsRemote() == 0 || MobVal273C(mob) != 1) {
         m_mob08->Awoken3BE0(m_stateFlags20);
     }
 }
@@ -1147,7 +1147,7 @@ void MobStateShareBase::FaceTargetPitchOnly() {
 // 0x14011c070
 void MobStateShareBase::SetPosition(const Eva::EmVector& pos) {
     Mob* mob = m_mob08;
-    if (mob->FuncD02D0() == 0 || MobVal273C(mob) != 1) {
+    if (mob->IsRemote() == 0 || MobVal273C(mob) != 1) {
         uint8_t* raw = reinterpret_cast<uint8_t*>(m_mob08);
         *reinterpret_cast<Eva::EmVector*>(raw + 0x1a70) = pos;
         *reinterpret_cast<float*>(raw + 0x1a7c) = 1.0f;

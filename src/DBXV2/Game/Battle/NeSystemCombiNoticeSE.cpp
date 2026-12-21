@@ -28,7 +28,7 @@ int NeSystemCombiNoticeSE::vf06(NetPacketBase* packet) {
     Core::MainSystem* system = g_1415681c0;
     for (int index = 0; index < 14; ++index) {
         Mob* recipient = system->GetPlayer(static_cast<unsigned int>(index));
-        if (recipient && recipient->FuncD0230()) {
+        if (recipient && recipient->IsLocalPlayer()) {
             if (system->IsGbbMode()) {
                 Quest::Attach::AttachChara* record = sub_1408147f0(recipient);
                 if (!record) continue;

@@ -350,7 +350,7 @@ int Command::vf37(unsigned int cancelMask, int ignoreRoot) {
     if (static_cast<unsigned int>(st - 0x2b) <= 2u) {
         return 0;
     }
-    int tr = mob->GetTraining();
+    int tr = mob->GetControlKind();
     if (tr == 1 || tr == 3) {
         CommandMobStatusHook* hook = AsMob(m_mob08)->m_status11a0;
         if (hook != nullptr && hook->m_unk214 != 0) {
@@ -792,12 +792,12 @@ void Command::vf02() {
     if (m_inputMode18 != 0) {
         return;
     }
-    int tr = AsMob(m_mob08)->GetTraining();
+    int tr = AsMob(m_mob08)->GetControlKind();
     if ((tr == 1 || tr == 3) && m_mode14 == 0) {
         m_mode14 = 1;
         return;
     }
-    int tr2 = AsMob(m_mob08)->GetTraining();
+    int tr2 = AsMob(m_mob08)->GetControlKind();
     if ((tr2 == 0 || tr2 == 2) && m_mode14 != 0) {
         m_mode14 = 0;
     }
@@ -1898,7 +1898,7 @@ void Command::AdvanceInputRing() {
             }
             idx = (idx - 1) & 0x3f;
         }
-        int tr = AsMob(m_mob08)->GetTraining();
+        int tr = AsMob(m_mob08)->GetControlKind();
         if (tr == 1 || tr == 3) {
             if (AsMob(m_mob08)->m_charaIdBC == CharCodeToId("GFR") &&
                 AsMob(m_mob08)->GetLevelClass() == 1) {

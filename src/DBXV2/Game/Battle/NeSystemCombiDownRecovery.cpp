@@ -23,7 +23,7 @@ int NeSystemCombiDownRecovery::vf06(NetPacketBase* packet) {
     Core::MainSystem* system = g_1415681c0;
     for (int index = 0; index < 14; ++index) {
         Mob* player = system->GetPlayer(static_cast<unsigned int>(index));
-        if (player && player->FuncD02D0() && player->GetIndex() == data->m_player0d &&
+        if (player && player->IsRemote() && player->GetIndex() == data->m_player0d &&
             player->Func120520() &&
             player->GetCombiHudComponent().Func108810(data->m_value08)) {
             player->GetCombiHudComponent().Func109B30(1);
