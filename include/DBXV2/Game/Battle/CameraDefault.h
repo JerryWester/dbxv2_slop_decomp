@@ -14,7 +14,8 @@ public:
     void vf01() override; // deferred: private Mob fields
     void vf02(float arg1, unsigned __int64 arg2, unsigned int arg3) override;
     void vf03(unsigned __int64 arg) override;
-    void vf04() override; // deferred: forwarded scalar-register width unresolved
+    void vf04(int effect, float time, int flags, const struct CameraActionParam* action,
+              const struct CameraFixedView* view) override; // deferred
     void vf22(const Eva::EmVector* from, const Eva::EmVector* to) override;
     void vf23(const Eva::EmVector* from) override;
     void vf26(int value) override; // own RTTI pointer only; unbounded/unread/unlisted body
