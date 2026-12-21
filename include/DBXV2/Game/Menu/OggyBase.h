@@ -63,7 +63,9 @@ struct OggyUiPrefix {
         void (*set_slot14)(OggyUiPrefix* self, float first, float second);
         void* unknown_slots15[2];
         void (*set_slot17)(OggyUiPrefix* self, float first, float second, float third, float fourth);
-        void* unknown_slots18[3];
+        void* unknown_slots18[2];
+        // GUESS: forwards the two scalar arguments from Common::OggyBase.
+        void (*set_slot20)(OggyUiPrefix* self, int first, int second);
         int (*query_slot21)(OggyUiPrefix* self);  // GUESS: observed cleanup query
         int (*query_slot22)(OggyUiPrefix* self);  // GUESS: observed 32-bit identifier
         void* unknown_slots23[4];
@@ -112,6 +114,7 @@ static_assert(offsetof(OggyUiPrefix::Interface, draw_region) == 0x28, "observed 
 static_assert(offsetof(OggyUiPrefix::Interface, width) == 0x48, "observed UI slot9");
 static_assert(offsetof(OggyUiPrefix::Interface, set_slot14) == 0x70, "observed UI slot14");
 static_assert(offsetof(OggyUiPrefix::Interface, set_slot17) == 0x88, "observed UI slot17");
+static_assert(offsetof(OggyUiPrefix::Interface, set_slot20) == 0xa0, "observed UI slot20");
 static_assert(offsetof(OggyUiPrefix::Interface, query_slot21) == 0xa8, "observed UI slot21");
 static_assert(offsetof(OggyUiPrefix::Interface, query_slot22) == 0xb0, "observed UI slot22");
 static_assert(offsetof(OggyUiPrefix::Interface, set_slot27) == 0xd8, "observed UI slot27");
@@ -196,6 +199,9 @@ public:
     virtual void vf11(Eva::EmDrawContext* ctx);
 
 protected:
+    // GUESS: behavior-derived names; these leave the source files intact.
+    void ReleaseUiMovie();                         // 0x1402c7810
+    void SetUiSlot20(int first, int second);        // 0x1402c8420
     void FlushSlots();        // sub_1402c86c0: pending values and frame controls.
     // GUESS: submits the update job (m_jobs58[0]) to job queue `queue` when
     // none is pending; implementation external.

@@ -53,9 +53,22 @@ struct FileHandleABI {
 };
 }  // namespace
 
-// Observed bounded path-helper call contract only; implementation and its
-// transformation rules remain outside this unit.
-extern "C" void sub_1402c7f60(const char* path, char* output, unsigned int capacity);
+// GUESS: language suffix identity follows existing clients; its body is external.
+const char* sub_1402b9940();
+
+// Free path helper, grouped here from its caller SetSourceCharacterFile.
+// The original does not validate capacity or recheck space before appending.
+extern "C" void sub_1402c7f60(const char* path, char* output, int capacity) {
+    std::memset(output, 0, capacity);
+    std::strncpy(output, path, capacity - 1);
+    char* extension = std::strstr(output, ".iggytex");
+    if (extension) {
+        *extension = 0;
+        std::strcat(extension, "_");
+        std::strcat(extension, sub_1402b9940());
+        std::strcat(extension, ".iggytex");
+    }
+}
 
 // Lazy instance accessor; concrete manager implementation is outside this TU.
 extern "C" void* sub_140790710();
@@ -138,6 +151,28 @@ OggyBase::~OggyBase() {
     }
     m_unk148 = nullptr;
     m_unk150 = nullptr;
+}
+
+void OggyBase::ReleaseUiMovie() {
+    if (m_ui40) {
+        for (int i = 0; i < 2; ++i) {
+            Job::HandlePrefix* job = m_jobs58[i];
+            if (job) {
+                job->Detach();
+                m_list08.remove(job);
+                m_jobs58[i] = nullptr;
+            }
+        }
+        auto* manager = static_cast<OggyManagerABI*>(sub_140790710());
+        manager->table->release(manager, m_ui40);
+        m_ui40 = nullptr;
+    }
+}
+
+void OggyBase::SetUiSlot20(int first, int second) {
+    if (m_ui40) {
+        m_ui40->interface->set_slot20(m_ui40, first, second);
+    }
 }
 
 void OggyBase::vf04() {

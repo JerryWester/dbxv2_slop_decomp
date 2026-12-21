@@ -14141,7 +14141,7 @@
 0x1402c77a7 0x8 frag_1402c77a7 kind=frag
 0x1402c77b0 0x29 sub_1402c77b0 kind=func
 0x1402c77e0 0x29 sub_1402c77e0 kind=func
-0x1402c7810 0x113 sub_1402c7810 kind=func
+0x1402c7810 0x113 ?ReleaseUiMovie@OggyBase@Common@Game@XG@@IEAAXXZ kind=func  # GUESS behavior name
 0x1402c7930 0x2d ?vf11@OggyBase@Common@Game@XG@@UEAAXPEAVEmDrawContext@Eva@4@@Z kind=func  # #556 vtable slot 11
 0x1402c795d 0x176 frag_1402c795d kind=frag
 0x1402c7ad3 0x14 frag_1402c7ad3 kind=frag
@@ -14172,7 +14172,7 @@
 0x1402c83e0 0x8 sub_1402c83e0 kind=leaf
 0x1402c83f0 0x16 sub_1402c83f0 kind=leaf
 0x1402c8410 0x9 sub_1402c8410 kind=leaf
-0x1402c8420 0x14 sub_1402c8420 kind=leaf
+0x1402c8420 0x14 ?SetUiSlot20@OggyBase@Common@Game@XG@@IEAAXHH@Z kind=leaf  # GUESS neutral dispatch name
 0x1402c8440 0x67 ?vf05@OggyBase@Common@Game@XG@@UEAAXXZ kind=func  # #556 vtable slot 5
 0x1402c84b0 0x55 sub_1402c84b0 kind=func
 0x1402c8510 0x4a ?vf09@OggyBase@Common@Game@XG@@UEAAXM@Z kind=func  # guess
@@ -69021,7 +69021,7 @@
 0x140eb0e08 0x6 sub_140eb0e08 kind=leaf
 0x140eb0e0e 0x6 sub_140eb0e0e kind=leaf
 0x140eb0e14 0x6 wcsstr kind=leaf  # FF25 import stub -> VCRUNTIME140.dll!wcsstr; #1392/C517, provider body unread
-0x140eb0e1a 0x6 sub_140eb0e1a kind=leaf
+0x140eb0e1a 0x6 strstr kind=leaf  # C574 coordinator verified import stub to VCRUNTIME140.dll strstr; worker did not read provider
 0x140eb0e20 0x6 sub_140eb0e20 kind=leaf
 0x140eb0e26 0x6 sub_140eb0e26 kind=leaf
 0x140eb0e2c 0x6 sub_140eb0e2c kind=leaf
