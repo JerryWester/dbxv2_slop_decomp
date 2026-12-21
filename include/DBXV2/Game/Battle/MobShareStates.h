@@ -422,15 +422,6 @@ private:
 };
 static_assert(sizeof(MobShareStateStageReturningRecovery) == 0x38, "MobShareStateStageReturningRecovery size");
 
-class MobShareStateUseItemZenoh : public MobStateShareBase {
-public:
-    explicit MobShareStateUseItemZenoh(Mob* mob) : MobStateShareBase(mob, MOB_STATE_USE_ITEM_ZENOH, -1) {}
-    void OnEnter() override;                  // [1] 0x140139a60
-    void OnExit() override;                   // [2] 0x14001f580
-    int OnUpdate(float dt) override;          // [3] 0x140139a00
-};
-static_assert(sizeof(MobShareStateUseItemZenoh) == 0x28, "MobShareStateUseItemZenoh size");
-
 // Ids shared by the states of a combination attack, -1 when unset (GUESS).
 struct MobCombiIds {
     MobCombiIds() : m_id00(-1), m_id04(-1) {}
