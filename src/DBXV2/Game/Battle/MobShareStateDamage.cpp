@@ -164,17 +164,16 @@ int MobShareStateDamage::SelectDamageBacId() {
         count = 127;
     }
 
+    int air = 0;
     int bacId;
     if (count > 0) {
-        int air = ((MobFlags54(m_mob08) & 0x30u) != 0) ? 1 : 0;
-        bacId = candidates[MobRandomPtr(m_mob08)->GetInt() % static_cast<unsigned int>(count)] + air;
+        air = (MobFlags54(m_mob08) & 0x30u) != 0 ? 1 : 0;
+        bacId = candidates[MobRandomPtr(m_mob08)->GetInt() % static_cast<unsigned int>(count)];
     } else {
-        int air = ((MobFlags54(m_mob08) & 0x30u) != 0) ? 1 : 0;
-        bacId = kFallbackDamageBacIds[MobRandomPtr(m_mob08)->GetInt() %
-                                      (sizeof(kFallbackDamageBacIds) / sizeof(kFallbackDamageBacIds[0]))] +
-                air;
+        air = (MobFlags54(m_mob08) & 0x30u) != 0 ? 1 : 0;
+        bacId = kFallbackDamageBacIds[MobRandomPtr(m_mob08)->GetInt() % (sizeof(kFallbackDamageBacIds) / sizeof(kFallbackDamageBacIds[0]))];
     }
-    return bacId;
+    return bacId + air;
 }
 
 }  // namespace Battle
