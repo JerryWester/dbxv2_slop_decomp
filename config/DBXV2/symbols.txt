@@ -14139,8 +14139,8 @@
 0x1402c7790 0x12 frag_1402c7790 kind=frag
 0x1402c77a2 0x5 frag_1402c77a2 kind=frag
 0x1402c77a7 0x8 frag_1402c77a7 kind=frag
-0x1402c77b0 0x29 sub_1402c77b0 kind=func
-0x1402c77e0 0x29 sub_1402c77e0 kind=func
+0x1402c77b0 0x29 ?ClearJob1@OggyBase@Common@Game@XG@@IEAAXXZ kind=func  # GUESS tracked-job slot name; C580/C581
+0x1402c77e0 0x29 ?ClearJob0@OggyBase@Common@Game@XG@@IEAAXXZ kind=func  # GUESS tracked-job slot name; C580/C581
 0x1402c7810 0x113 ?ReleaseUiMovie@OggyBase@Common@Game@XG@@IEAAXXZ kind=func  # GUESS behavior name
 0x1402c7930 0x2d ?vf11@OggyBase@Common@Game@XG@@UEAAXPEAVEmDrawContext@Eva@4@@Z kind=func  # #556 vtable slot 11
 0x1402c795d 0x176 frag_1402c795d kind=frag
@@ -14170,7 +14170,7 @@
 0x1402c83c0 0x7 sub_1402c83c0 kind=leaf
 0x1402c83d0 0x4 sub_1402c83d0 kind=leaf
 0x1402c83e0 0x8 sub_1402c83e0 kind=leaf
-0x1402c83f0 0x16 sub_1402c83f0 kind=leaf
+0x1402c83f0 0x16 ?SetStateMask@OggyBase@Common@Game@XG@@IEAAXHH@Z kind=leaf  # GUESS state-word behavior name; C580
 0x1402c8410 0x9 sub_1402c8410 kind=leaf
 0x1402c8420 0x14 ?SetUiSlot20@OggyBase@Common@Game@XG@@IEAAXHH@Z kind=leaf  # GUESS neutral dispatch name
 0x1402c8440 0x67 ?vf05@OggyBase@Common@Game@XG@@UEAAXXZ kind=func  # #556 vtable slot 5

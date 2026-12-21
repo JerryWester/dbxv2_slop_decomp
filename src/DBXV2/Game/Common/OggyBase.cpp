@@ -70,6 +70,10 @@ extern "C" void sub_1402c7f60(const char* path, char* output, int capacity) {
     }
 }
 
+// Identity and arguments only (C581). Menu/Main.h names this address
+// MenuListenerList::Remove(void*); the nominal Helper unification is separate.
+extern "C" void sub_140153c00(void* helper, void* job);
+
 // Lazy instance accessor; concrete manager implementation is outside this TU.
 extern "C" void* sub_140790710();
 // GUESS: draws the movie into a canvas; implementation external.
@@ -151,6 +155,33 @@ OggyBase::~OggyBase() {
     }
     m_unk148 = nullptr;
     m_unk150 = nullptr;
+}
+
+void OggyBase::SetStateMask(int mask, int enabled) {
+    static_assert(offsetof(OggyBase, m_unk48) == 0x48, "Common state word offset");
+    static_assert(sizeof(m_unk48) == 4, "Common state word width");
+    int state = m_unk48;
+    if (enabled) {
+        m_unk48 = state | mask;
+    } else {
+        m_unk48 = state & ~mask;
+    }
+}
+
+void OggyBase::ClearJob1() {
+    Job::HandlePrefix* job = m_jobs58[1];
+    if (job) {
+        sub_140153c00(static_cast<OggyJobHelper*>(this), job);
+        m_jobs58[1] = nullptr;
+    }
+}
+
+void OggyBase::ClearJob0() {
+    Job::HandlePrefix* job = m_jobs58[0];
+    if (job) {
+        sub_140153c00(static_cast<OggyJobHelper*>(this), job);
+        m_jobs58[0] = nullptr;
+    }
 }
 
 void OggyBase::ReleaseUiMovie() {

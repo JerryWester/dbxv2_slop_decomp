@@ -200,6 +200,11 @@ public:
 
 protected:
     // GUESS: behavior-derived names; these leave the source files intact.
+    // GUESS: updates masked bits in the existing Common state word at +0x48.
+    void SetStateMask(int mask, int enabled);       // 0x1402c83f0
+    // GUESS: remove the tracked job through the existing external helper, then clear.
+    void ClearJob1();                              // 0x1402c77b0
+    void ClearJob0();                              // 0x1402c77e0
     void ReleaseUiMovie();                         // 0x1402c7810
     void SetUiSlot20(int first, int second);        // 0x1402c8420
     void FlushSlots();        // sub_1402c86c0: pending values and frame controls.
