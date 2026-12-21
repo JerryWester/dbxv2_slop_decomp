@@ -1239,6 +1239,32 @@ behavior = "Picks a stagger action from the hit flags at Mob+0x1df8 (high 0x95-0
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/MobSharedStateFlashRevive"
+band = 2
+reason = "#1427: 2/2 exact."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x14012b980", "0x14012b9c0"]
+scope_notes = "Vtable slots from RTTI, constructor from the state factory 0x140118f20."
+class_recovery = "partial"
+recovery_notes = "All listed functions match exactly; no fields or members beyond those listed."
+behavior = "Plays action 0x2da unless the fighter is remote controlled, then goes to movement or idle when the action ends."
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/MobSharedStateOverlimit"
+band = 2
+reason = "#1428: 1/1 exact."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x140131090"]
+scope_notes = "Vtable slots from RTTI, constructor from the state factory 0x140118f20."
+class_recovery = "partial"
+recovery_notes = "All listed functions match exactly; no fields or members beyond those listed."
+behavior = "Plays the camera effect named by the equipped item (type 7 table entry, short at +0x34), then action 0x1d6. OnUpdate folds with FlashRevive."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/NeDbAction"
 band = 3
 reason = "#1102 untouched factory-expanded exploration queue_rank1 remaining eligible scope: initial six1837bytes/largest440, band3/effort19.3633/low. Automatic untouched prospective queue_rank587/band2/9.74 saw only wrapper138. No untouched ready work. Full AllstarHUD known-five1615/largest815 scope is3/21.3008, rather than narrow auto3/14.11; next expanded CombiAnnaounce3/20.4219 and NetDisconnect3/20.8789. DownRecovery expanded scope was boundary-reviewed in#1028. Existing ready EmRandom1/5.57, LobbyHudChapter1/6.07, NrtChoiceList2/3.58, MaterialUtil2/3.96, NrtChoiceRecord2/4.04 have unchanged evidence. Operator prioritizes untouched TUs. Owned producer281 and getters12 expand reviewed scope to nine2130bytes, effort20.8828; initial selection was before those body-established additions.8/9 listed instruction/relocation matches1690bytes; send remains partial."

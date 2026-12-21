@@ -1973,6 +1973,23 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/MobSharedStateFlashRevive"
+source = "src/DBXV2/Game/Battle/MobSharedStateFlashRevive.cpp"
+complete = true
+functions = [
+  "0x14012b980",
+  "0x14012b9c0",
+]
+
+[[unit]]
+name = "Game/Battle/MobSharedStateOverlimit"
+source = "src/DBXV2/Game/Battle/MobSharedStateOverlimit.cpp"
+complete = true
+functions = [
+  "0x140131090",
+]
+
+[[unit]]
 name = "Game/Battle/MobStateShareBase"
 complete = false
 inline_level = 2

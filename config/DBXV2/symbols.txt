@@ -5392,8 +5392,8 @@
 0x14012b1d0 0x56a sub_14012b1d0 kind=func
 0x14012b780 0x6d ?OnEnter@MobShareStateFall@Battle@Game@XG@@UEAAXXZ kind=func  # high
 0x14012b7f0 0x18e ?OnUpdate@MobShareStateFall@Battle@Game@XG@@UEAAHM@Z kind=func  # high
-0x14012b980 0x34 XG::Game::Battle::MobSharedStateFlashRevive::vf01 kind=func  # guess
-0x14012b9c0 0x59 shared_vfunc_14012B9C0 kind=func  # guess
+0x14012b980 0x34 ?OnEnter@MobSharedStateFlashRevive@Battle@Game@XG@@UEAAXXZ kind=func
+0x14012b9c0 0x59 ?OnUpdate@MobSharedStateFlashRevive@Battle@Game@XG@@UEAAHM@Z kind=func
 0x14012ba20 0x17a ?OnEnter@MobShareStateFloatDown@Battle@Game@XG@@UEAAXXZ kind=func
 0x14012bba0 0x257 ?OnUpdate@MobShareStateFloatDown@Battle@Game@XG@@UEAAHM@Z kind=func
 0x14012be00 0xe0 ?PlayFloatAction@MobShareStateFloatDown@Battle@Game@XG@@AEAAXXZ kind=func
@@ -5504,7 +5504,7 @@
 0x140130cfc 0xf frag_140130cfc kind=frag
 0x140130d10 0x2ef ?OnUpdate@MobShareStateLockSkillDamage@Battle@Game@XG@@UEAAHM@Z kind=func
 0x140131000 0x84 ?StopLockEffects@Battle@Game@XG@@YAXPEAVMobStateShareBase@123@@Z kind=func
-0x140131090 0x6 XG::Game::Battle::MobSharedStateOverlimit::vf01 kind=func  # guess
+0x140131090 0x10a ?OnEnter@MobSharedStateOverlimit@Battle@Game@XG@@UEAAXXZ kind=func
 0x140131096 0x1a frag_140131096 kind=frag
 0x1401310b0 0xc0 frag_1401310b0 kind=frag
 0x140131170 0x11 frag_140131170 kind=frag

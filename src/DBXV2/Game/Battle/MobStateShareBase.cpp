@@ -53,6 +53,8 @@
 #include "Game/Battle/MobShareStateSwayAvater.h"
 #include "Game/Battle/MobShareStateInvincibleSway.h"
 #include "Game/Battle/MobShareStateProvocation.h"
+#include "Game/Battle/MobSharedStateFlashRevive.h"
+#include "Game/Battle/MobSharedStateOverlimit.h"
 #include "Game/Battle/MobShareStates.h"
 
 namespace XG {
