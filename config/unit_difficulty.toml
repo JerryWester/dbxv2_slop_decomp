@@ -7405,13 +7405,13 @@ discoveries = ["Ascend BAC is 0x15 with SE 0x57 (mode 2); OnExit stops SE 0x58 a
 module = "DBXV2"
 name = "Game/Battle/MobShareStateRun"
 band = 4
-reason = "Claim #1331: 12/13 exact with MSVC v141 (/Ob1). SelectMoveBac (0x1401325f0) is implemented but not exact: 0x525 vs 0x52a bytes, 23.01%."
+reason = "Claim #1331: 12/13 exact with MSVC v141 (/Ob1). SelectMoveBac (0x1401325f0) is implemented but not exact: 0x522 vs 0x52a bytes, 23.89% (#1463)."
 scope_reviewed = true
 layout_known = true
 scope_notes = "Ground and air run state. UpdateFacing and UpdateVerticalInput are folded with MobShareStateGuardRun. The deleting destructor is at 0x140131fd0."
 scope_functions = ["0x14012e720", "0x14012e7c0", "0x140131f80", "0x140132050", "0x1401320a0", "0x140132130", "0x140132180", "0x1401322f0", "0x1401325f0", "0x140132b20", "0x140133070", "0x140133230", "0x1401332e0"]
 class_recovery = "partial"
-recovery_notes = "SelectMoveBac differs in where the Mob pointer is reloaded around the lock-on distance check and the ground contact check (retail loads it before the branch). Field names are reconstructed guesses."
+recovery_notes = "SelectMoveBac is 98.7% equal ignoring registers. What remains is where the Mob pointer is reloaded: retail loads it in each branch before the free-run check, cl once after the branches meet. Field names are reconstructed guesses."
 behavior = "Runs the fighter freely or strafes around the locked target, picks the move animation by direction, plays side steps, and handles rising, falling, pitch and the strafe sound."
 
 [[unit]]

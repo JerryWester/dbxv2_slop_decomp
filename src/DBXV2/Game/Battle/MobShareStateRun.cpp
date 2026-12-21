@@ -4,6 +4,7 @@
 #include "Game/Battle/Command.h"
 #include "Game/Battle/Mob.h"
 #include "Game/Battle/MobAction.h"
+#include "Game/Battle/MobStateTuning.h"
 #include "Game/Sound/Handle.h"
 
 namespace XG {
@@ -197,6 +198,15 @@ inline float VecX(__m128 v) { return _mm_cvtss_f32(v); }
 inline float VecZ(__m128 v) { return _mm_cvtss_f32(_mm_shuffle_ps(v, v, _MM_SHUFFLE(2, 2, 2, 2))); }
 inline float VecW(__m128 v) { return _mm_cvtss_f32(_mm_shuffle_ps(v, v, _MM_SHUFFLE(3, 3, 3, 3))); }
 
+inline Mob* LockTarget(Mob* mob) {
+    int mode = View(mob)->m_lockOn1fd0.m_mode164;
+    if (mode >= 2) {
+        return nullptr;
+    } else if (mode < 0) {
+        return nullptr;
+    }
+    return View(mob)->m_lockOn1fd0.m_target50;
+}
 inline int Bit(std::uint32_t v, int n) { return (v & (1u << n)) ? 1 : 0; }
 inline bool IsStrafeBac(int bacId) { return bacId >= 3 && bacId <= 6; }
 
@@ -401,7 +411,7 @@ int MobShareStateRun::OnUpdate(float dt) {
 
     int next = CheckMovementTransition(0, 0, 0);
     if (next != 0) {
-        IsStickTilted(0.55f);
+        IsStickTilted(g_stickKeepRunTilt140f6e4f4);
         switch (next) {
         case MOB_STATE_RISE:
             if (tilt > 0.0f) {
@@ -430,7 +440,7 @@ int MobShareStateRun::OnUpdate(float dt) {
             }
             return next;
         }
-    } else if (IsMobLocal(m_mob08) != 0 && View(m_mob08)->m_stepActive1878 == 0 && IsStickTilted(0.55f) == 0) {
+    } else if (IsMobLocal(m_mob08) != 0 && View(m_mob08)->m_stepActive1878 == 0 && IsStickTilted(g_stickKeepRunTilt140f6e4f4) == 0) {
         if (m_chargedMove28 == 0) {
             if (m_rising30 != 0) {
                 return MOB_STATE_RISE;
@@ -537,18 +547,12 @@ int MobShareStateRun::SelectMoveBac(int entering) {
         }
     } else {
         int near = (View(m_mob08)->m_flags64 & 1u) != 0 ? 1 : IsTargetWithinDistSq(-1.0f);
-        RunMob* mob = View(m_mob08);
+        Mob* mob = m_mob08;
         if (near != 0) {
-            int mode = mob->m_lockOn1fd0.m_mode164;
-            if (mode < 2) {
-                if (mode < 0 || mob->m_lockOn1fd0.m_target50 == nullptr) {
-                    m_freeRun2c = 0;
-                    m_sinceTurn48 = 0.0f;
-                } else if (m_sinceTurn48 >= 0.5f) {
-                    m_freeRun2c = 0;
-                    m_sinceTurn48 = 0.0f;
-                }
-            } else {
+            if (LockTarget(mob) == nullptr) {
+                m_freeRun2c = 0;
+                m_sinceTurn48 = 0.0f;
+            } else if (m_sinceTurn48 >= 0.5f) {
                 m_freeRun2c = 0;
                 m_sinceTurn48 = 0.0f;
             }
@@ -566,7 +570,10 @@ int MobShareStateRun::SelectMoveBac(int entering) {
                 MobSetAirborne(m_mob08);
                 bacId = 0xc1;
             } else {
-if ((MobGetStatusFlags(m_mob08) & 0x10u) == 0 && MobCheckGroundContact(m_mob08, 0) != 0) {
+                const std::uint64_t& forceAir = MobGetStatusFlags(m_mob08) & 0x10u;
+                if (forceAir != 0) {
+                    MobSetAirborne(m_mob08);
+                } else if (MobCheckGroundContact(m_mob08, 0) != 0) {
                     MobSetGrounded(m_mob08);
                 } else {
                     MobSetAirborne(m_mob08);
@@ -812,7 +819,7 @@ void MobShareStateRun::UpdatePitchInput() {
     if (command == nullptr) {
         return;
     }
-    if (command->vf06(0x200000u) != 0) {
+    if (command->vf06(BCM_BTN_DESCEND) != 0) {
         float pitch = WrapAngleRad(View(m_mob08)->m_pitch1cb8);
         float ratio = Clamp01(FastFabs(pitch) / g_runMaxPitch141487dfc);
         float ease = 1.0f - ratio;
@@ -890,7 +897,7 @@ void MobShareStateRun::UpdateStrafeSound() {
         }
         static_cast<Sound::Handle*>(m_strafeSound50)->SetSourceTransform(&pos, &forward);
         static_cast<Sound::Handle*>(m_strafeSound50)->SetListenerTransform(&cameraPos, &cameraDir);
-        static_cast<Sound::Handle*>(m_strafeSound50)->UpdateDistanceControl(&pos, &cameraPos, 100.0f);
+        static_cast<Sound::Handle*>(m_strafeSound50)->UpdateDistanceControl(&pos, &cameraPos, g_moveSoundRange140f6e4b8);
     }
     m_prevBac4c = bacId;
 }

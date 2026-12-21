@@ -401,7 +401,7 @@ inline void MobShareStateGuardRun::UpdateMoveSound() {
         }
         static_cast<Sound::Handle*>(m_moveSound40)->SetSourceTransform(&pos, &forward);
         static_cast<Sound::Handle*>(m_moveSound40)->SetListenerTransform(&cameraPos, &cameraDir);
-        static_cast<Sound::Handle*>(m_moveSound40)->UpdateDistanceControl(&pos, &cameraPos, 100.0f);
+        static_cast<Sound::Handle*>(m_moveSound40)->UpdateDistanceControl(&pos, &cameraPos, g_moveSoundRange140f6e4b8);
     }
     m_prevBac3c = bacId;
 }
