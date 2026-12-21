@@ -21,22 +21,6 @@ struct MobDm2BblItem {
     void* m_unk00[3];
 };
 
-class MobShareStateSuiteHeight : public MobStateShareBase {
-public:
-    explicit MobShareStateSuiteHeight(Mob* mob) : MobStateShareBase(mob, MOB_STATE_SUITE_HEIGHT, -1) {
-        Reset();
-    }
-    void OnEnter() override;                  // [1] 0x140137060
-    void OnExit() override;                   // [2] 0x140137010
-    int OnUpdate(float dt) override;          // [3] 0x140137140
-    virtual void Reset();                     // [16] 0x140029c70
-
-private:
-    int m_value28;
-    int m_value2c;
-};
-static_assert(sizeof(MobShareStateSuiteHeight) == 0x30, "MobShareStateSuiteHeight size");
-
 class MobShareStateShootingFw : public MobStateShareBase {
 public:
     explicit MobShareStateShootingFw(Mob* mob) : MobStateShareBase(mob, MOB_STATE_SHOOTING_FW, -1) {

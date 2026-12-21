@@ -1044,6 +1044,19 @@ behavior = "Sets bad status 0x11, stops the animation (speed 0, velocity and acc
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/MobShareStateSuiteHeight"
+band = 2
+reason = "#1417: moving to the target's height. 2/3 exact, all written."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x140137010", "0x140137060", "0x140137140"]
+scope_notes = "Vtable slots from RTTI, constructor from the state factory 0x140118f20."
+class_recovery = "partial"
+recovery_notes = "OnUpdate 89.0% (0x21c vs 0x218), one difference: the ceiling check's max(radius, height) is movss/maxss in retail and a single folded maxss in ours; 13 spellings tried. Heights only match through Mob::GetPos1a70().y."
+behavior = "Picks descend (action 0x17) or rise (0x15) by comparing heights with the lock target, at animation speed 1.5. Switches to ShootingFw once level with the target or when the action ends; leaves on reaching the ceiling (0.2 margin) or lands on the ground."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/MobShareStateTaiyou"
 band = 1
 reason = "#1414: 1/1 exact."

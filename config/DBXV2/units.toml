@@ -1809,6 +1809,16 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/MobShareStateSuiteHeight"
+source = "src/DBXV2/Game/Battle/MobShareStateSuiteHeight.cpp"
+complete = false
+functions = [
+  "0x140137010",
+  "0x140137060",
+  "0x140137140",
+]
+
+[[unit]]
 name = "Game/Battle/MobShareStateSway"
 source = "src/DBXV2/Game/Battle/MobShareStateSway.cpp"
 complete = true

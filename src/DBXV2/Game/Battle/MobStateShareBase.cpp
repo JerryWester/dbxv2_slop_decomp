@@ -44,6 +44,7 @@
 #include "Game/Battle/MobShareStateTaiyou.h"
 #include "Game/Battle/MobShareStateUseItem.h"
 #include "Game/Battle/MobShareStateUseItemZenoh.h"
+#include "Game/Battle/MobShareStateSuiteHeight.h"
 #include "Game/Battle/MobShareStates.h"
 
 namespace XG {

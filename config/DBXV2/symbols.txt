@@ -5622,11 +5622,11 @@
 0x140136ed0 0x2f ?OnUpdate@MobShareStateStun@Battle@Game@XG@@UEAAHM@Z kind=func  # high
 0x140136eff 0xed frag_140136eff kind=frag
 0x140136fec 0x18 frag_140136fec kind=frag
-0x140137010 0x46 XG::Game::Battle::MobShareStateSuiteHeight::vf02 kind=func  # guess
-0x140137060 0x39 XG::Game::Battle::MobShareStateSuiteHeight::vf01 kind=func  # guess
+0x140137010 0x46 ?OnExit@MobShareStateSuiteHeight@Battle@Game@XG@@UEAAXXZ kind=func
+0x140137060 0x39 ?OnEnter@MobShareStateSuiteHeight@Battle@Game@XG@@UEAAXXZ kind=func
 0x140137099 0x98 frag_140137099 kind=frag
 0x140137131 0xb frag_140137131 kind=frag
-0x140137140 0x3a XG::Game::Battle::MobShareStateSuiteHeight::vf03 kind=func  # guess
+0x140137140 0x3a ?OnUpdate@MobShareStateSuiteHeight@Battle@Game@XG@@UEAAHM@Z kind=func
 0x14013717a 0x6c frag_14013717a kind=frag
 0x1401371e6 0xe4 frag_1401371e6 kind=frag
 0x1401372ca 0xb frag_1401372ca kind=frag
