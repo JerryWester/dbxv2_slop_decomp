@@ -56,6 +56,11 @@ inline int IsRemoteControlled(Mob* mob) {
 }
 inline Eva::EmVector& MobVelocity(Mob* mob) { return MobField<Eva::EmVector>(mob, 0x1a90); }
 inline Eva::EmVector& MobAccel(Mob* mob) { return MobField<Eva::EmVector>(mob, 0x1aa0); }
+inline Eva::EmVector Scale(float s, Eva::EmVector v) {
+    Eva::EmVector r;
+    _mm_store_ps(&r.x, _mm_mul_ps(_mm_set1_ps(s), v.v));
+    return r;
+}
 
 }  // namespace
 
@@ -111,13 +116,10 @@ int MobShareStateFloatDown::OnUpdate(float dt) {
             if (MobField<float>(m_mob08, 0x1e38) <= 0.0f && m_damageType7c != 6 && m_damageType7c != 0x15) {
                 accel = m_launchAccel60;
             }
-            __m128 step = _mm_set1_ps(dt * 60.0f);
-            move.v = _mm_add_ps(
-                move.v, _mm_add_ps(_mm_mul_ps(step, m_ceilingVel30.v),
-                                   _mm_mul_ps(step, _mm_mul_ps(step, _mm_mul_ps(_mm_set1_ps(0.5f), accel.v)))));
-            Eva::EmVector velocity = m_ceilingVel30;
-            velocity.v = _mm_add_ps(velocity.v, _mm_mul_ps(step, accel.v));
-            m_ceilingVel30 = velocity;
+            float frames = dt * 60.0f;
+            move.v = _mm_add_ps(move.v, _mm_add_ps(Scale(frames, m_ceilingVel30).v,
+                                                   Scale(frames, Scale(frames, Scale(0.5f, accel))).v));
+            m_ceilingVel30.v = _mm_add_ps(m_ceilingVel30.v, Scale(frames, accel).v);
             move.w = 1.0f;
             m_ceilingDisp40.v = _mm_add_ps(m_ceilingDisp40.v, move.v);
         } else if (MobField<float>(m_mob08, 0x1e38) > 0.0f) {
@@ -130,8 +132,8 @@ int MobShareStateFloatDown::OnUpdate(float dt) {
             Eva::EmVector velocity = MobVelocity(m_mob08);
             Eva::EmVector accel = MobAccel(m_mob08);
             velocity.y = 0.0f;
-            MobVelocity(m_mob08) = velocity;
             accel.y = 0.0f;
+            MobVelocity(m_mob08) = velocity;
             MobAccel(m_mob08) = accel;
             m_ceilingClamped78 = 1;
         }
@@ -160,7 +162,6 @@ int MobShareStateFloatDown::OnUpdate(float dt) {
 // 0x14012be00
 void MobShareStateFloatDown::PlayFloatAction() {
     unsigned int index;
-    int bac;
     switch (m_damageType7c) {
     case 5:
         index = 0;
@@ -173,8 +174,8 @@ void MobShareStateFloatDown::PlayFloatAction() {
         index = 2;
         break;
     default:
-        bac = 0x10a;
-        goto play;
+        MobPlayAction(m_mob08, 0x10a);
+        goto played;
     }
     if (m_isBackHit74 != 0) {
         index += 6;
@@ -185,9 +186,8 @@ void MobShareStateFloatDown::PlayFloatAction() {
     if (index >= sizeof(kFloatBacIds) / sizeof(kFloatBacIds[0])) {
         return;
     }
-    bac = kFloatBacIds[index];
-play:
-    MobPlayAction(m_mob08, bac);
+    MobPlayAction(m_mob08, kFloatBacIds[index]);
+played:
 
     // Coming out of a time stop: the motion runs again at full speed.
     if (static_cast<unsigned int>(MobField<int>(m_mob08, 0x15c4) - MOB_STATE_TIME_STOP_DAMAGE) <= 1u) {

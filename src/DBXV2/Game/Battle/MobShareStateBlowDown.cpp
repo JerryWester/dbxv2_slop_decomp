@@ -266,8 +266,8 @@ int MobShareStateBlowDown::OnUpdate(float dt) {
             Eva::EmVector vel = MobKnockbackVel1A90(m_mob08);
             Eva::EmVector acc = MobKnockbackAccel1AA0(m_mob08);
             vel.y = 0.0f;
-            MobKnockbackVel1A90(m_mob08) = vel;
             acc.y = 0.0f;
+            MobKnockbackVel1A90(m_mob08) = vel;
             MobKnockbackAccel1AA0(m_mob08) = acc;
             m_ceilingClamped28 = 1;
         }

@@ -101,8 +101,8 @@ int MobShareStateSpinDown::OnUpdate(float dt) {
             Eva::EmVector velocity = MobVelocity(m_mob08);
             Eva::EmVector accel = MobAccel(m_mob08);
             velocity.y = 0.0f;
-            MobVelocity(m_mob08) = velocity;
             accel.y = 0.0f;
+            MobVelocity(m_mob08) = velocity;
             MobAccel(m_mob08) = accel;
             m_ceilingClamped28 = 1;
         }

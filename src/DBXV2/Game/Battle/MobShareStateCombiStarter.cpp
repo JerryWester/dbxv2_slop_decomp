@@ -902,8 +902,8 @@ int MobShareStateCombiStarterDamage::UpdateMotion(float dt) {
             Eva::EmVector velocity = View(m_mob08)->m_velocity1a90;
             Eva::EmVector accel = View(m_mob08)->m_accel1aa0;
             velocity.y = 0.0f;
-            View(m_mob08)->m_velocity1a90 = velocity;
             accel.y = 0.0f;
+            View(m_mob08)->m_velocity1a90 = velocity;
             View(m_mob08)->m_accel1aa0 = accel;
             m_ceilingClamped30 = 1;
         }
