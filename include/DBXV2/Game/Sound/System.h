@@ -36,8 +36,11 @@ public:
     void SetGroupEnabled(int enabled, int group, float volume);  // GUESS name; 0x140362280
 
 private:
+    inline void* AcquirePlayer(int cue, int keep_playing);  // GUESS reconstruction helper
     // Retain the existing update-helper ABI; its original nominal API is unknown.
     friend void sub_1403644c0(System* system);
+    friend Handle* CreateHandle(int cue, int keep_playing);  // GUESS name; 0x140362760
+    friend void StopAndCollectHandles();  // GUESS name; 0x140363da0
     friend void Menu::sub_140363bf0(void* handle);
     friend void PlayRegisteredCue(int cue, int play_cue, int release_ms, int priority, int temporary_value, int flags);
     friend void RetireHandle(Handle* handle, int release_ms);

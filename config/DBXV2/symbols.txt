@@ -16724,7 +16724,7 @@
 0x140362450 0x2f ?UpdateIfReady@System@Sound@Game@XG@@QEAAXXZ kind=func
 0x140362480 0x2af sub_140362480 kind=func
 0x140362730 0x2c ?FreeWork@Sound@Game@XG@@YAXPEAX0@Z kind=func  # C623/#1499 GUESS game-owned Sound/System extension
-0x140362760 0x214 ?sub_140362760@Menu@Game@XG@@YAPEAXHH@Z kind=func  # inferred ABI/table binding; #403
+0x140362760 0x214 ?CreateHandle@Sound@Game@XG@@YAPEAVHandle@123@HH@Z kind=func  # C633/#1502 GUESS System factory/drain API
 0x140362980 0x6c ?GetHandle@System@Sound@Game@XG@@QEAAPEAVHandle@234@H@Z kind=func
 0x1403629f0 0x62 ?FindHandle@System@Sound@Game@XG@@QEAAPEAVHandle@234@H@Z kind=func
 0x140362a60 0x13 ?GetHandleCount@System@Sound@Game@XG@@QEBA_KXZ kind=leaf
@@ -16747,7 +16747,7 @@
 0x140363af0 0xf4 ?CreateAndResolveCue@Sound@Game@XG@@YAHHPEAXH0000MHHH@Z kind=func  # C623/#1499 GUESS game-owned Sound/System extension
 0x140363bf0 0xcd ?sub_140363bf0@Menu@Game@XG@@YAXPEAX@Z kind=func  # inferred ABI/table binding; #403
 0x140363cc0 0xda ?RetireHandle@Sound@Game@XG@@YAXPEAVHandle@123@H@Z kind=func  # C623/#1499 GUESS game-owned Sound/System extension
-0x140363da0 0x1d7 sub_140363da0 kind=func
+0x140363da0 0x1d7 ?StopAndCollectHandles@Sound@Game@XG@@YAXXZ kind=func  # C633/#1502 GUESS System factory/drain API
 0x140363f80 0x5 sub_140363f80 kind=leaf
 0x140363f90 0xc9 ?SetCategoryVolume@System@Sound@Game@XG@@QEAAXHM@Z kind=func  # guess
 0x140364060 0xc5 ?StopBankType@Sound@Game@XG@@YAXHH@Z kind=func

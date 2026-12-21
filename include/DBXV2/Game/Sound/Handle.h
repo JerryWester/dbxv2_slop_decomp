@@ -26,6 +26,7 @@ public:
     int GetCategory();  // ICF 0x1400431a0 (returns m_category)
     int GetPlaybackLow();  // GUESS name; ICF 0x140046ee0, m_playback.low
     void SetUnknown10(int value);  // GUESS name; ICF 0x140043410, m_unk10
+    int GetUnknown10();  // GUESS name; ICF 0x1400433d0, m_unk10; declaration only
     int IsStopped();  // 0x1403612c0
     int GetPlayerParameter();  // 0x1403612f0
     int IsStatusTwo();  // 0x140361300

@@ -13,10 +13,11 @@
 extern template std::basic_string<char>::basic_string(const char*);
 
 namespace XG { namespace Game { namespace Sound {
-// C605: reviewed constant game table; names and the two unused fields are GUESS.
-struct CueInfo { int type; int unknown04; int unknown08; };
+// C633: supplied cue-table contract; row/column names are GUESS.
+struct CueInfo { int category; int type; int flag; };
 static_assert(sizeof(CueInfo) == 12, "reviewed cue-table stride");
-extern const CueInfo dat_140fd1934[0x28b];
+static_assert(offsetof(CueInfo, type) == 4 && offsetof(CueInfo, flag) == 8, "cue columns");
+extern const CueInfo dat_140fd1930[0x28b];
 
 // Existing shared sound monitor at 0x141587aa0.
 extern Monitor g_sound_monitor;
@@ -96,10 +97,15 @@ float System::GetCategoryVolume(int category) const {
 }
 int System::IsBankLoaded(int bank) const { return m_banks[bank] != nullptr; }
 int System::AreAllHandlesStopped() {
-    MonitorLock lock(g_sound_monitor);
-    for (auto it = m_handles.begin(); m_handles.end() != it; ++it)
-        if (!(*it)->IsStopped()) return 0;
+    {
+        MonitorLock lock(g_sound_monitor);
+        for (auto it = m_handles.begin(); m_handles.end() != it; ++it) {
+            if ((*it)->IsStopped() == 0) goto not_stopped;
+        }
+    }
     return 1;
+not_stopped:
+    return 0;
 }
 
 // The native helper reads the singleton rather than its incoming receiver.
@@ -107,7 +113,7 @@ int System::IsCueBankTypeDisabled(int cue) {
     System* system = GetInstancePtr();
     for (int type = 0; type < 5; ++type) {
         if (system->m_bank_types[type] != 0) {
-            if (type < 0 || type == (cue >= 0x28b ? 0 : dat_140fd1934[cue].type))
+            if (type < 0 || type == (cue >= 0x28b ? 0 : dat_140fd1930[cue].type))
                 return 1;
         }
     }
@@ -307,7 +313,7 @@ void SetBankTypePaused(int paused, int bank_type, int fade_ms) {
     for (auto it = system->m_handles.begin(); system->m_handles.end() != it; ++it) {
         Handle* handle = *it;
         int cue = handle->GetCueId();
-        if (bank_type < 0 || bank_type == (cue >= 0x28b ? 0 : dat_140fd1934[cue].type))
+        if (bank_type < 0 || bank_type == (cue >= 0x28b ? 0 : dat_140fd1930[cue].type))
             handle->SetPaused(paused, fade_ms);
     }
 }
@@ -331,7 +337,7 @@ void StopBankType(int bank_type, int release_ms) {
         for (auto it = system->m_handles.begin(); system->m_handles.end() != it; ++it) {
             Handle* handle = *it;
             int cue = handle->GetCueId();
-            if (bank_type < 0 || bank_type == (cue >= 0x28b ? 0 : dat_140fd1934[cue].type))
+            if (bank_type < 0 || bank_type == (cue >= 0x28b ? 0 : dat_140fd1930[cue].type))
                 handle->StopWithReleaseTime(release_ms);
         }
     }
@@ -383,7 +389,7 @@ void StopPlayback(int cue, int playback_low, int release_ms) {
 namespace XG { namespace Game { namespace Sound {
 // C623: names are GUESS; cue-table metadata and pending-bank bookkeeping only.
 int System::GetCueFlag(int cue) {
-    int value = cue >= 0x28b ? 0 : dat_140fd1934[cue].unknown04;
+    int value = cue >= 0x28b ? 0 : dat_140fd1930[cue].flag;
     return static_cast<unsigned char>(value) & 1;
 }
 int System::ArePendingBanksEmpty() const { return m_pending_banks.empty(); }
@@ -513,6 +519,107 @@ void System::SetGroupEnabled(int enabled, int group, float volume) {
         Handle* handle = *it;
         if (enabled) handle->SetPlayerValue(group, volume);
         else handle->SetPlayerValue(group, 0.0f);
+    }
+}
+}}}
+
+namespace XG { namespace Game { namespace Sound {
+// C633: opaque borrowed fallback value; no owner or initialization is inferred.
+extern Handle* dat_141587ac8;
+extern "C" void sub_140995f94(void* player);  // opaque provider reset boundary
+
+// GUESS reconstruction helper; C635 supports this inline acquisition boundary.
+inline void* System::AcquirePlayer(int cue, int keep_playing) {
+    if (keep_playing != 0) {
+        for (int i = 0; i < 0x100; ++i) {
+            if (m_players[i].unknown0c != 0 && m_players[i].bank == cue) {
+                ++m_players[i].references;
+                return m_players[i].player;
+            }
+        }
+    }
+    for (int i = 0; i < 0x100; ++i) {
+        if (m_players[i].bank == -1) {
+            m_players[i].player = m_runtime_players[i];
+            m_players[i].bank = cue;
+            m_players[i].unknown0c = keep_playing;
+            ++m_players[i].references;
+            sub_140995f94(m_runtime_players[i]);
+            return m_runtime_players[i];
+        }
+    }
+    return nullptr;
+}
+
+// GUESS name; 0x140362760. Player-slot references are acquired before allocation.
+Handle* CreateHandle(int cue, int keep_playing) {
+    if (static_cast<unsigned int>(cue) <= 0x28a) {
+        System* system = System::GetInstancePtr();
+        if (system->m_runtime_banks[cue] != nullptr) {
+            MonitorLock lock(g_sound_monitor);
+            void* player = system->AcquirePlayer(cue, keep_playing);
+            Handle* handle = XG_NEW Handle(cue, cue >= 0x28b ? 0 : dat_140fd1930[cue].category,
+                                         keep_playing, player, system->m_runtime_banks[cue]);
+            if (handle == nullptr) return dat_141587ac8;
+            if (system->m_handles.size() < 0x120) {
+                system->m_handles.push_back(handle);
+            } else {
+                delete handle;
+                handle = nullptr;
+            }
+            return handle;
+        }
+    }
+    return nullptr;
+}
+}}}
+
+namespace XG { namespace Game { namespace Sound {
+// GUESS name; 0x140363da0. Stop, wait for playback, then collect flagged handles.
+void StopAndCollectHandles() {
+    System* system = System::GetInstancePtr();
+    {
+        MonitorLock lock(g_sound_monitor);
+        for (auto it = system->m_handles.begin(); system->m_handles.end() != it; ++it) {
+            Handle* handle = *it;
+            handle->GetCueId();  // Native call is retained even though its result is unused.
+            handle->StopWithReleaseTime(0);
+        }
+    }
+    sub_14099c4e8();
+    for (;;) {
+        {
+            MonitorLock lock(g_sound_monitor);
+            for (auto it = system->m_handles.begin(); system->m_handles.end() != it; ++it) {
+                if ((*it)->IsStopped() == 0) goto update_handles;
+            }
+        }
+        break;
+update_handles:
+        system->Update();
+    }
+    {
+        MonitorLock lock(g_sound_monitor);
+        for (auto it = system->m_handles.begin(); system->m_handles.end() != it;) {
+            Handle* handle = *it;
+            if (handle == nullptr) { ++it; continue; }
+            if (handle->GetUnknown10() == 0) { ++it; continue; }
+            std::ptrdiff_t i = 0;
+            System::PlayerSlot* slot = system->m_players;
+            for (; i < 0x100; ++i, ++slot) {
+                if (slot->player == handle->GetPlayer()) {
+                    if (--slot->references <= 0) {
+                        slot->player = nullptr;
+                        slot->bank = -1;
+                        slot->unknown0c = 0;
+                        slot->references = 0;
+                    }
+                    break;
+                }
+            }
+            delete handle;
+            it = system->m_handles.erase(it);
+        }
     }
 }
 }}}
