@@ -42,6 +42,7 @@
 #include "Game/Battle/MobShareStateDead.h"
 #include "Game/Battle/MobShareStateRebirth.h"
 #include "Game/Battle/MobShareStateTaiyou.h"
+#include "Game/Battle/MobShareStateUseItem.h"
 #include "Game/Battle/MobShareStates.h"
 
 namespace XG {

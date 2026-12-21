@@ -1842,6 +1842,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/MobShareStateUseItem"
+source = "src/DBXV2/Game/Battle/MobShareStateUseItem.cpp"
+complete = true
+functions = [
+  "0x140139990",
+  "0x140139a00",
+]
+
+[[unit]]
 name = "Game/Battle/MobShareStateWakeup"
 source = "src/DBXV2/Game/Battle/MobShareStateWakeup.cpp"
 complete = false

@@ -5696,8 +5696,8 @@
 0x1401397e8 0x56 frag_1401397e8 kind=frag
 0x14013983e 0x53 frag_14013983e kind=frag
 0x140139891 0xe1 frag_140139891 kind=frag
-0x140139990 0x6f XG::Game::Battle::MobShareStateUseItem::vf01 kind=func  # guess
-0x140139a00 0x5e shared_vfunc_140139A00 kind=func  # guess
+0x140139990 0x6f ?OnEnter@MobShareStateUseItem@Battle@Game@XG@@UEAAXXZ kind=func
+0x140139a00 0x5e ?OnUpdate@MobShareStateUseItem@Battle@Game@XG@@UEAAHM@Z kind=func
 0x140139a60 0x6c XG::Game::Battle::MobShareStateUseItemZenoh::vf01 kind=func  # guess
 0x140139ad0 0x5d XG::Game::Battle::MobShareStateWaitSsp::vf01 kind=func  # guess
 0x140139b30 0x6e XG::Game::Battle::MobShareStateWaitSsp::vf03 kind=func  # guess
