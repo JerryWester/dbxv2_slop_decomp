@@ -1,5 +1,6 @@
 #include "XG/Heap.h"
 #include "Game/Menu/OggyBaseSe.h"
+#include "XG/OggyManager.h"
 
 namespace XG {
 namespace Game {
@@ -9,6 +10,7 @@ extern void* g_menu_singleton_141568158;
 void sub_1402f40e0(void* mgr);
 void sub_1402f36d0(void* mgr);
 void sub_14066dbd0(OggyBase* self);
+void sub_1402c8420(OggyBase* self, int first, int second);
 
 OggyBase::OggyBase(int file_count, int slot_count)
     : Common::OggyBase(file_count, slot_count),
@@ -22,6 +24,22 @@ OggyBase::~OggyBase() {
     }
     sub_14066dbd0(this);
     Battle::ReleaseCharacterFiles(&m_char_files);
+}
+
+void sub_14066d850(OggyBase* self, int enabled) {
+    if (!enabled) self->m_flags1b4.bit5 = 1;
+    else self->m_flags1b4.bit5 = 0;
+    if (self->m_ui40) {
+        self->m_ui40->interface->set_slot29(self->m_ui40, enabled);
+    }
+}
+
+void sub_14066dbd0(OggyBase* self) {
+    if (self->m_ui40 && self->m_ui40->interface->query_slot21(self->m_ui40)) {
+        int id = self->m_ui40->interface->query_slot22(self->m_ui40);
+        sub_140790710()->vf12(id)->vf00(0);
+        sub_1402c8420(self, 0, id);
+    }
 }
 
 // GUESS: helper names. Game-side handle creation/release and sound routing

@@ -29642,10 +29642,10 @@
 0x14066d7e0 0x37 sub_14066d7e0 kind=func
 0x14066d820 0x7 sub_14066d820 kind=leaf
 0x14066d830 0x1f sub_14066d830 kind=leaf
-0x14066d850 0x32 sub_14066d850 kind=leaf
+0x14066d850 0x32 ?sub_14066d850@Menu@Game@XG@@YAXPEAVOggyBase@123@H@Z kind=leaf  # existing free-helper ABI; C562/#1468
 0x14066d890 0x313 sub_14066d890 kind=func
 0x14066dbb0 0x1f ?vf05@OggyBase@Menu@Game@XG@@UEAAXXZ kind=func   # inferred ABI/table binding; #403
-0x14066dbd0 0x23 sub_14066dbd0 kind=func
+0x14066dbd0 0x23 ?sub_14066dbd0@Menu@Game@XG@@YAXPEAVOggyBase@123@@Z kind=func  # logical103 includes owned62/6B fragments; C562/#1468
 0x14066dbf3 0x3e frag_14066dbf3 kind=frag
 0x14066dc31 0x6 frag_14066dc31 kind=frag
 0x14066dc40 0xe ?vf09@OggyBase@Menu@Game@XG@@UEAAXM@Z kind=leaf   # inferred ABI/table binding; #403

@@ -13,6 +13,13 @@ public:
                             unsigned int height) = 0;  // +0x18
 };
 
+// GUESS: distinct borrowed result of manager slot12. Only this call is known;
+// no object extent, ownership or relationship to OggyTextureSet is recovered.
+class OggyManagerSlot12Object {
+public:
+    virtual void vf00(int value) = 0;
+};
+
 class OggyManager {
 public:
     virtual ~OggyManager();
@@ -27,7 +34,7 @@ public:
     virtual void vf09() = 0;
     virtual void vf10() = 0;
     virtual void vf11() = 0;
-    virtual void vf12() = 0;
+    virtual OggyManagerSlot12Object* vf12(int id) = 0;  // +0x60, GUESS contract
     virtual void vf13() = 0;
     virtual void vf14() = 0;
     virtual void vf15() = 0;

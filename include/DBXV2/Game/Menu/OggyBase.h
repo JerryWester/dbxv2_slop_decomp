@@ -63,7 +63,10 @@ struct OggyUiPrefix {
         void (*set_slot14)(OggyUiPrefix* self, float first, float second);
         void* unknown_slots15[2];
         void (*set_slot17)(OggyUiPrefix* self, float first, float second, float third, float fourth);
-        void* unknown_slots18[9];
+        void* unknown_slots18[3];
+        int (*query_slot21)(OggyUiPrefix* self);  // GUESS: observed cleanup query
+        int (*query_slot22)(OggyUiPrefix* self);  // GUESS: observed 32-bit identifier
+        void* unknown_slots23[4];
         // slots 27..29 and 35: configured by Menu::OggyBase::vf08 after creation.
         void (*set_slot27)(OggyUiPrefix* self, void* value);
         void (*set_slot28)(OggyUiPrefix* self, void* value);
@@ -109,6 +112,8 @@ static_assert(offsetof(OggyUiPrefix::Interface, draw_region) == 0x28, "observed 
 static_assert(offsetof(OggyUiPrefix::Interface, width) == 0x48, "observed UI slot9");
 static_assert(offsetof(OggyUiPrefix::Interface, set_slot14) == 0x70, "observed UI slot14");
 static_assert(offsetof(OggyUiPrefix::Interface, set_slot17) == 0x88, "observed UI slot17");
+static_assert(offsetof(OggyUiPrefix::Interface, query_slot21) == 0xa8, "observed UI slot21");
+static_assert(offsetof(OggyUiPrefix::Interface, query_slot22) == 0xb0, "observed UI slot22");
 static_assert(offsetof(OggyUiPrefix::Interface, set_slot27) == 0xd8, "observed UI slot27");
 static_assert(offsetof(OggyUiPrefix::Interface, refresh_slot31) == 0xf8, "observed UI slot31");
 static_assert(offsetof(OggyUiPrefix::Interface, set_slot32) == 0x100, "observed UI slot32");
@@ -262,6 +267,9 @@ public:
     virtual void vf17(const OggyEventPrefix* event);
 
     int IsSuspended();  // sub_14066d5a0: m_flags1b4.suspended
+
+    friend void sub_14066d850(OggyBase* self, int enabled);
+    friend void sub_14066dbd0(OggyBase* self);
 
 protected:
     bool m_unk1b0;                           // +0x1b0
