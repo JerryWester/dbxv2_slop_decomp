@@ -29641,7 +29641,7 @@
 0x14066d7d0 0xb sub_14066d7d0 kind=leaf
 0x14066d7e0 0x37 sub_14066d7e0 kind=func
 0x14066d820 0x7 sub_14066d820 kind=leaf
-0x14066d830 0x1f sub_14066d830 kind=leaf
+0x14066d830 0x1f ?SetMenuFlagMask@OggyBase@Menu@Game@XG@@IEAAXHH@Z kind=leaf  # behavior-derived name; legacy free-helper ABI aliases; C571/#1474
 0x14066d850 0x32 ?sub_14066d850@Menu@Game@XG@@YAXPEAVOggyBase@123@H@Z kind=leaf  # existing free-helper ABI; C562/#1468
 0x14066d890 0x313 sub_14066d890 kind=func
 0x14066dbb0 0x1f ?vf05@OggyBase@Menu@Game@XG@@UEAAXXZ kind=func   # inferred ABI/table binding; #403

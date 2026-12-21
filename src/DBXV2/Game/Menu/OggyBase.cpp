@@ -26,6 +26,17 @@ OggyBase::~OggyBase() {
     Battle::ReleaseCharacterFiles(&m_char_files);
 }
 
+void OggyBase::SetMenuFlagMask(int mask, int enabled) {
+    static_assert(offsetof(OggyBase, m_unk1b4) == 0x1b4, "Observed menu flag word offset");
+    static_assert(sizeof(m_unk1b4) == 4, "Observed menu flag word width");
+    int flags = m_unk1b4;
+    if (enabled) {
+        m_unk1b4 = flags | mask;
+    } else {
+        m_unk1b4 = flags & ~mask;
+    }
+}
+
 void sub_14066d850(OggyBase* self, int enabled) {
     if (!enabled) self->m_flags1b4.bit5 = 1;
     else self->m_flags1b4.bit5 = 0;

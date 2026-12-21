@@ -275,6 +275,9 @@ public:
     friend void sub_14066dbd0(OggyBase* self);
 
 protected:
+    // GUESS: behavior-derived name. Updates bits in the existing menu flag word.
+    void SetMenuFlagMask(int mask, int enabled);  // 0x14066d830
+
     bool m_unk1b0;                           // +0x1b0
     union {
         int m_unk1b4;                        // +0x1b4
