@@ -1,16 +1,18 @@
 #pragma once
 #include "XG/Singleton.h"
 #include "Eva/EmTask.h"
+#include <list>
 #include <vector>
 #include <cstddef>
+
+namespace XG { namespace Game { namespace Battle { class CharacterFileHandle; }}}
 
 namespace XG { namespace Game { namespace Sound {
 class Handle;
 
 // RTTI: System : Singleton<System>. Startup allocates 0x1a4c0 bytes.
-// Only the fields used by the recovered update/query API are typed here.
-// The bank/cache storage and both owning resource lists remain opaque;
-// constructor/destructor definitions require a separate ownership review.
+// Only reviewed game-owned fields are typed here. Provider objects stay opaque;
+// constructor/destructor definitions require a separate lifetime review.
 class System : public Singleton<System> {
 public:
     System();
@@ -23,8 +25,23 @@ public:
     float GetCategoryVolume(int category) const;
     int IsBankLoaded(int bank) const;
     int AreAllHandlesStopped();
+    int RequestBank(int bank, const char* name, int kind);  // GUESS name
 
 private:
+    // Retain the existing update-helper ABI; its original nominal API is unknown.
+    friend void sub_1403644c0(System* system);
+    struct BankRequest {
+        Battle::CharacterFileHandle* file;
+        void* bank;             // opaque provider handle
+        int references;
+    };
+    struct BankInfo {
+        char name[0x80];
+        int kind;
+        unsigned int uses;     // counter signedness is not observed
+    };
+    static_assert(sizeof(BankRequest) == 0x18, "reviewed game list value");
+    static_assert(sizeof(BankInfo) == 0x88, "reviewed game cache stride");
     struct PlayerSlot {
         void* player;       // +0x00
         int bank;           // +0x08; reset to -1
@@ -35,9 +52,17 @@ private:
     Eva::EmTask m_task;                  // +0x08
     int m_initialized;                  // +0x10
     int m_muted;                        // +0x14
-    unsigned char m_bank_cache[0x17758 - 0x18];
-    void* m_banks[0x28b];               // +0x17758
-    unsigned char m_resource_lists[0x20]; // +0x18bb0: two owning list representations
+    // Opaque span to the next reviewed field, not a recovered path-buffer extent.
+    // Only the NUL-terminated narrow-string start at +0x18 is used.
+    unsigned char m_bank_path_storage[0x100];
+    void* m_bank_context;               // +0x118, opaque provider argument
+    void* m_unknown120;                 // +0x120, opaque provider object
+    void* m_runtime_players[0x100];     // +0x128, opaque provider handles
+    void* m_runtime_banks[0x28b];       // +0x928, opaque provider handles
+    BankInfo m_bank_info[0x28b];        // +0x1d80
+    BankRequest* m_banks[0x28b];        // +0x17758, aliases into m_bank_requests
+    std::list<BankRequest> m_bank_requests;  // +0x18bb0
+    std::list<int> m_pending_banks;     // +0x18bc0
     std::vector<Handle*> m_handles;      // +0x18bd0
     std::vector<Handle*> m_retired;      // +0x18be8
     PlayerSlot m_players[0x100];         // +0x18c00

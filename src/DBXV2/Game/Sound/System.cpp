@@ -1,9 +1,16 @@
 #include "Game/Sound/System.h"
 #include "Game/Sound/Handle.h"
+#include "Game/Battle/CharacterFileHandle.h"
+#include "Game/Common/FileSystemAccess.h"
 #include "Game/Common/FrameTiming.h"
 #include "XG/Monitor.h"
 #include "XG/Heap.h"
 #include "ao/System.h"
+#include <cstring>
+#include <string>
+
+// The reviewed request caller invokes the shared narrow-string constructor.
+extern template std::basic_string<char>::basic_string(const char*);
 
 namespace XG { namespace Game { namespace Sound {
 // Existing shared sound monitor at 0x141587aa0.
@@ -13,6 +20,9 @@ extern int sub_140043140(Handle* handle);
 extern int sub_1400433d0(Handle* handle);
 extern void sub_1403644c0(System* system);
 extern "C" void sub_14099c4e8();
+// Provider boundary only: no provider object layout or implementation is used.
+extern "C" void* sub_140992e54(const void* data, unsigned int size, void* context,
+                              const char* path, void* work, unsigned int work_size);
 
 void System::UpdateIfReady() {
     if (m_initialized != 0 && Common::GetFrameDelta() > 0.0f) Update();
@@ -81,5 +91,94 @@ int System::AreAllHandlesStopped() {
     for (auto it = m_handles.begin(); m_handles.end() != it; ++it)
         if (!(*it)->IsStopped()) return 0;
     return 1;
+}
+
+int System::RequestBank(int bank, const char* name, int kind) {
+    std::string path("data/sound/");
+    path.append(name);
+    path.append(".acb", 4);
+    {
+        MonitorLock lock(g_sound_monitor);
+        if (m_banks[bank] == nullptr) {
+            Battle::CharacterFileHandle* file = Common::RequestFile(path.c_str(), 1, 0x80);
+            if (file != nullptr) {
+                for (auto it = m_bank_requests.begin(); it != m_bank_requests.end(); ++it) {
+                    BankRequest& request = *it;
+                    if (std::strcmp(request.file->GetPathBuffer(), file->GetPathBuffer()) == 0) {
+                        m_banks[bank] = &request;
+                        ++request.references;
+                        break;
+                    }
+                }
+                if (m_banks[bank] == nullptr) {
+                    BankRequest request = {file, nullptr, 1};
+                    m_bank_requests.push_back(request);
+                    m_banks[bank] = &m_bank_requests.back();
+                } else {
+                    Common::ReleaseFile(file);
+                }
+                m_pending_banks.push_back(bank);
+                std::strcpy(m_bank_info[bank].name, name);
+                m_bank_info[bank].kind = kind;
+                ++m_bank_info[bank].uses;
+            }
+        } else if (std::strcmp(m_bank_info[bank].name, name) == 0 && m_bank_info[bank].kind == kind) {
+            ++m_bank_info[bank].uses;
+            return 1;
+        }
+    }
+    return m_banks[bank] != nullptr;
+}
+
+void sub_1403644c0(System* system) {
+    for (auto it = system->m_pending_banks.begin(); it != system->m_pending_banks.end();) {
+        int bank = *it;
+        System::BankRequest* request = system->m_banks[bank];
+        if (request == nullptr) {
+            it = system->m_pending_banks.erase(it);
+            continue;
+        }
+        Battle::CharacterFileHandle* file = request->file;
+        if (file == nullptr) {
+            it = system->m_pending_banks.erase(it);
+            continue;
+        }
+        if (request->bank != nullptr) {
+            system->m_runtime_banks[bank] = request->bank;
+            it = system->m_pending_banks.erase(it);
+            continue;
+        }
+        if (file->IsLoaded()) {
+            std::string path;
+            if (system->m_bank_info[bank].kind != 0) {
+                path.append(reinterpret_cast<const char*>(system->m_bank_path_storage));
+                path.append(system->m_bank_info[bank].name);
+                path.append(".awb", 4);
+            }
+            system->m_runtime_banks[bank] = request->bank =
+                sub_140992e54(file->GetData(), file->GetSize(), system->m_bank_context,
+                             path.c_str(), nullptr, 0);
+            it = system->m_pending_banks.erase(it);
+        } else if (file->vf02() != 0) {
+            --system->m_banks[bank]->references;
+            if (system->m_banks[bank]->references <= 0) {
+                Common::ReleaseFile(system->m_banks[bank]->file);
+                for (auto request_it = system->m_bank_requests.begin();
+                     request_it != system->m_bank_requests.end(); ++request_it) {
+                    if (request_it->file == system->m_banks[bank]->file) {
+                        system->m_bank_requests.erase(request_it);
+                        break;
+                    }
+                }
+            }
+            system->m_banks[bank] = nullptr;
+            std::memset(system->m_bank_info[bank].name, 0, sizeof(system->m_bank_info[bank].name));
+            system->m_bank_info[bank].kind = 0;
+            system->m_bank_info[bank].uses = 0;
+            it = system->m_pending_banks.erase(it);
+        } else {
+            ++it;
+        }
+    }
 }
 }}}

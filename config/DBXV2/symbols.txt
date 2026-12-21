@@ -16733,7 +16733,7 @@
 0x140363220 0xd sub_140363220 kind=leaf
 0x140363230 0x5d sub_140363230 kind=leaf
 0x140363290 0x84 sub_140363290 kind=func
-0x140363320 0x3a2 nt_sound_140363320 kind=func  # guess
+0x140363320 0x3a2 ?RequestBank@System@Sound@Game@XG@@QEAAHHPEBDH@Z kind=func  # inferred, GUESS name
 0x1403636d0 0x9e sub_1403636d0 kind=func
 0x140363770 0xcd sub_140363770 kind=func
 0x140363840 0xac sub_140363840 kind=func
@@ -16750,7 +16750,7 @@
 0x1403641e0 0xa6 sub_1403641e0 kind=func
 0x140364290 0xb9 sub_140364290 kind=func
 0x140364350 0x162 sub_140364350 kind=func
-0x1403644c0 0x382 sub_1403644c0 kind=func
+0x1403644c0 0x382 ?sub_1403644c0@Sound@Game@XG@@YAXPEAVSystem@123@@Z kind=func  # existing helper ABI retained, original API unknown
 0x140364850 0x24f ?Update@System@Sound@Game@XG@@QEAAXXZ kind=func  # guess
 0x140364aa0 0x47 ??0Sprite@0Game@XG@@QEAA@XZ kind=leaf
 0x140364af0 0x3b ??_GSprite@0Game@XG@@UEAAPEAXI@Z kind=func  # medium
