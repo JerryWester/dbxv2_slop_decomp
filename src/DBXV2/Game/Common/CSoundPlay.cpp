@@ -118,12 +118,14 @@ second_bank_entries:
     if (m_entries.size() == 0) return 0;
 
     int rounds = 0;
+    int same;
     int different;
     do {
         std::random_shuffle(m_entries.begin(), m_entries.end(), PlaylistRandom{m_random});
         Entry first = m_entries.at(0);
+        same = first.bank == m_current.bank && first.cue == m_current.cue;
         different = first.bank != m_current.bank || first.cue != m_current.cue;
-        if (!different) ++rounds;
+        if (same) ++rounds;
     } while (rounds < 10 && !different);
 
     if (m_handle != nullptr) {
@@ -166,8 +168,8 @@ void CSoundPlay::Update() {
                 m_last_playback = -1;
             }
         } else if (m_handle != nullptr) {
-            // C641: the current Handle declaration returns int. Preserve that
-            // contract here; a separate Handle claim/review is required for its64-bit correction.
+            // The shared Handle contract was corrected to a 64-bit playback
+            // value in #1505; preserve its full width for wraparound detection.
             std::int64_t playback = m_handle->GetPlaybackValue();
             if (playback < m_last_playback) {
                 m_handle->StopWithReleaseTime(0);
