@@ -940,6 +940,19 @@ behavior = "Guard movement: plays the guard move start, loop and end actions (0x
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/MobShareStateInvincibleSway"
+band = 2
+reason = "#1424: 2/2 exact."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x14012f130", "0x14012f230"]
+scope_notes = "Vtable slots from RTTI, constructor from the state factory 0x140118f20."
+class_recovery = "partial"
+recovery_notes = "All listed functions match exactly; no fields or members beyond those listed."
+behavior = "Dodge action picked from the side the blow came from, alternating between two actions per side and random the first time. Actions 0x2fd..0x300, no stamina cost; ends in movement or idle."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/MobShareStateKuzureDown"
 band = 1
 reason = "#1404: crumpling knockdown. 2/2 exact."
@@ -989,6 +1002,19 @@ scope_notes = "Vtable slots from RTTI, constructor from the state factory 0x1401
 class_recovery = "partial"
 recovery_notes = "All listed functions match exactly; no fields or members beyond those listed."
 behavior = "Sets bad status 0x10 and the aura, loops action 0xb7 for Mob+0x1df0 seconds (time scaled by the voice manager's status scale), then plays 0xb8 and leaves when it ends; clears the status on exit."
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/MobShareStateProvocation"
+band = 2
+reason = "#1425: 1/1 exact."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x140131610"]
+scope_notes = "Vtable slots from RTTI, constructor from the state factory 0x140118f20."
+class_recovery = "partial"
+recovery_notes = "All listed functions match exactly; no fields or members beyond those listed."
+behavior = "Waits while a remote player controls the fighter (Mob+0x273c == 1), otherwise goes to movement or idle. OnEnter folds with KuzureDown."
 
 [[unit]]
 module = "DBXV2"
@@ -1080,6 +1106,58 @@ scope_notes = "Vtable slots from RTTI, constructor from the state factory 0x1401
 class_recovery = "partial"
 recovery_notes = "OnUpdate 89.0% (0x21c vs 0x218), one difference: the ceiling check's max(radius, height) is movss/maxss in retail and a single folded maxss in ours; 13 spellings tried. Heights only match through Mob::GetPos1a70().y."
 behavior = "Picks descend (action 0x17) or rise (0x15) by comparing heights with the lock target, at animation speed 1.5. Switches to ShootingFw once level with the target or when the action ends; leaves on reaching the ceiling (0.2 margin) or lands on the ground."
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/MobShareStateSwayAvater"
+band = 2
+reason = "#1423: 2/2 exact."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x1401375a0", "0x1401376f0"]
+scope_notes = "Vtable slots from RTTI, constructor from the state factory 0x140118f20."
+class_recovery = "partial"
+recovery_notes = "All listed functions match exactly; no fields or members beyond those listed."
+behavior = "Dodge action picked from the side the blow came from, alternating between two actions per side and random the first time. Same as SwayGKS with its own action table; ends in movement or idle, or guard break when stamina ran out."
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/MobShareStateSwayFOK"
+band = 2
+reason = "#1422: 1/1 exact."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x140137740"]
+scope_notes = "Vtable slots from RTTI, constructor from the state factory 0x140118f20."
+class_recovery = "partial"
+recovery_notes = "All listed functions match exactly; no fields or members beyond those listed."
+behavior = "Dodge action picked from the side the blow came from, alternating between two actions per side and random the first time. Same as SwayGKS with its own action table."
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/MobShareStateSwayGKS"
+band = 2
+reason = "#1421: 1/1 exact."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x140137890"]
+scope_notes = "Vtable slots from RTTI, constructor from the state factory 0x140118f20."
+class_recovery = "partial"
+recovery_notes = "All listed functions match exactly; no fields or members beyond those listed."
+behavior = "Dodge action picked from the side the blow came from, alternating between two actions per side and random the first time. Actions 0x302..0x305; costs the stamina value at Mob+0x6634 and ends in guard break if that empties the bar. OnUpdate folds with SwayAvater."
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/MobShareStateSwaySkill"
+band = 2
+reason = "#1420: 1/1 exact."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x1401379e0"]
+scope_notes = "Vtable slots from RTTI, constructor from the state factory 0x140118f20."
+class_recovery = "partial"
+recovery_notes = "All listed functions match exactly; no fields or members beyond those listed."
+behavior = "Dodge action picked from the side the blow came from, alternating between two actions per side and random the first time. Actions 0x2fd..0x300, no stamina cost. OnUpdate folds with InvincibleSway."
 
 [[unit]]
 module = "DBXV2"

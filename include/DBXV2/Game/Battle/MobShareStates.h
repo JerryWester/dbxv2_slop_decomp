@@ -38,73 +38,6 @@ private:
 };
 static_assert(sizeof(MobShareStateReceive) == 0x38, "MobShareStateReceive size");
 
-class MobShareStateSwaySkill : public MobStateShareBase {
-public:
-    explicit MobShareStateSwaySkill(Mob* mob) : MobStateShareBase(mob, MOB_STATE_SWAY_SKILL, -1) {
-        Reset();
-    }
-    void OnEnter() override;                  // [1] 0x1401379e0
-    int OnUpdate(float dt) override;          // [3] 0x14012f230
-    virtual void Reset();                     // [16] 0x14001f580
-};
-static_assert(sizeof(MobShareStateSwaySkill) == 0x28, "MobShareStateSwaySkill size");
-
-class MobShareStateSwayGKS : public MobStateShareBase {
-public:
-    explicit MobShareStateSwayGKS(Mob* mob) : MobStateShareBase(mob, MOB_STATE_SWAY_GKS, -1) {
-        Reset();
-    }
-    void OnEnter() override;                  // [1] 0x140137890
-    int OnUpdate(float dt) override;          // [3] 0x1401376f0
-    virtual void Reset();                     // [16] 0x140029c70
-
-private:
-    int m_value28;
-    int m_value2c;
-};
-static_assert(sizeof(MobShareStateSwayGKS) == 0x30, "MobShareStateSwayGKS size");
-
-class MobShareStateSwayFOK : public MobStateShareBase {
-public:
-    explicit MobShareStateSwayFOK(Mob* mob) : MobStateShareBase(mob, MOB_STATE_SWAY_FOK, -1) {
-        Reset();
-    }
-    void OnEnter() override;                  // [1] 0x140137740
-    int OnUpdate(float dt) override;          // [3] 0x1401376f0
-    virtual void Reset();                     // [16] 0x140029c70
-
-private:
-    int m_value28;
-    int m_value2c;
-};
-static_assert(sizeof(MobShareStateSwayFOK) == 0x30, "MobShareStateSwayFOK size");
-
-class MobShareStateSwayAvater : public MobStateShareBase {
-public:
-    explicit MobShareStateSwayAvater(Mob* mob) : MobStateShareBase(mob, MOB_STATE_SWAY_AVATER, -1) {
-        Reset();
-    }
-    void OnEnter() override;                  // [1] 0x1401375a0
-    int OnUpdate(float dt) override;          // [3] 0x1401376f0
-    virtual void Reset();                     // [16] 0x140029c70
-
-private:
-    int m_value28;
-    int m_value2c;
-};
-static_assert(sizeof(MobShareStateSwayAvater) == 0x30, "MobShareStateSwayAvater size");
-
-class MobShareStateInvincibleSway : public MobStateShareBase {
-public:
-    explicit MobShareStateInvincibleSway(Mob* mob) : MobStateShareBase(mob, MOB_STATE_INVINCIBLE_SWAY, -1) {
-        Reset();
-    }
-    void OnEnter() override;                  // [1] 0x14012f130
-    int OnUpdate(float dt) override;          // [3] 0x14012f230
-    virtual void Reset();                     // [16] 0x14001f580
-};
-static_assert(sizeof(MobShareStateInvincibleSway) == 0x28, "MobShareStateInvincibleSway size");
-
 class MobShareStateCmnReaction : public MobStateShareBase {
 public:
     explicit MobShareStateCmnReaction(Mob* mob) : MobStateShareBase(mob, MOB_STATE_CMN_REACTION, -1) {
@@ -119,14 +52,6 @@ private:
     int m_value2c;
 };
 static_assert(sizeof(MobShareStateCmnReaction) == 0x30, "MobShareStateCmnReaction size");
-
-class MobShareStateProvocation : public MobStateShareBase {
-public:
-    explicit MobShareStateProvocation(Mob* mob) : MobStateShareBase(mob, MOB_STATE_PROVOCATION, -1) {}
-    void OnEnter() override;                  // [1] 0x140130100
-    int OnUpdate(float dt) override;          // [3] 0x140131610
-};
-static_assert(sizeof(MobShareStateProvocation) == 0x28, "MobShareStateProvocation size");
 
 class MobShareStateHypnoPrev : public MobStateShareBase {
 public:

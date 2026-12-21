@@ -1630,6 +1630,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/MobShareStateInvincibleSway"
+source = "src/DBXV2/Game/Battle/MobShareStateInvincibleSway.cpp"
+complete = true
+functions = [
+  "0x14012f130",
+  "0x14012f230",
+]
+
+[[unit]]
 name = "Game/Battle/MobShareStateJump"
 source = "src/DBXV2/Game/Battle/MobShareStateJump.cpp"
 complete = true
@@ -1694,6 +1703,14 @@ functions = [
   "0x1401311a0",
   "0x140131210",
   "0x1401312d0",
+]
+
+[[unit]]
+name = "Game/Battle/MobShareStateProvocation"
+source = "src/DBXV2/Game/Battle/MobShareStateProvocation.cpp"
+complete = true
+functions = [
+  "0x140131610",
 ]
 
 [[unit]]
@@ -1851,6 +1868,39 @@ complete = true
 functions = [
   "0x140137360",
   "0x140137520",
+]
+
+[[unit]]
+name = "Game/Battle/MobShareStateSwayAvater"
+source = "src/DBXV2/Game/Battle/MobShareStateSwayAvater.cpp"
+complete = true
+functions = [
+  "0x1401375a0",
+  "0x1401376f0",
+]
+
+[[unit]]
+name = "Game/Battle/MobShareStateSwayFOK"
+source = "src/DBXV2/Game/Battle/MobShareStateSwayFOK.cpp"
+complete = true
+functions = [
+  "0x140137740",
+]
+
+[[unit]]
+name = "Game/Battle/MobShareStateSwayGKS"
+source = "src/DBXV2/Game/Battle/MobShareStateSwayGKS.cpp"
+complete = true
+functions = [
+  "0x140137890",
+]
+
+[[unit]]
+name = "Game/Battle/MobShareStateSwaySkill"
+source = "src/DBXV2/Game/Battle/MobShareStateSwaySkill.cpp"
+complete = true
+functions = [
+  "0x1401379e0",
 ]
 
 [[unit]]

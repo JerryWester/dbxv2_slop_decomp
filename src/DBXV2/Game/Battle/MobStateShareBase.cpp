@@ -47,6 +47,12 @@
 #include "Game/Battle/MobShareStateSuiteHeight.h"
 #include "Game/Battle/MobShareStateShootingFw.h"
 #include "Game/Battle/MobShareStateLockSkill.h"
+#include "Game/Battle/MobShareStateSwaySkill.h"
+#include "Game/Battle/MobShareStateSwayGKS.h"
+#include "Game/Battle/MobShareStateSwayFOK.h"
+#include "Game/Battle/MobShareStateSwayAvater.h"
+#include "Game/Battle/MobShareStateInvincibleSway.h"
+#include "Game/Battle/MobShareStateProvocation.h"
 #include "Game/Battle/MobShareStates.h"
 
 namespace XG {

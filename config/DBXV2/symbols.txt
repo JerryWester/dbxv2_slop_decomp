@@ -5463,8 +5463,8 @@
 0x14012ef40 0x4b XG::Game::Battle::MobShareStateHypnoRecovery::vf02 kind=func  # guess
 0x14012ef90 0x3b XG::Game::Battle::MobShareStateHypnoRecovery::vf01 kind=func  # guess
 0x14012efd0 0x153 XG::Game::Battle::MobShareStateHypnoRecovery::vf03 kind=func  # guess
-0x14012f130 0xfe XG::Game::Battle::MobShareStateInvincibleSway::vf01 kind=func  # guess
-0x14012f230 0x40 shared_vfunc_14012F230 kind=func  # guess
+0x14012f130 0xfe ?OnEnter@MobShareStateInvincibleSway@Battle@Game@XG@@UEAAXXZ kind=func
+0x14012f230 0x40 ?OnUpdate@MobShareStateInvincibleSway@Battle@Game@XG@@UEAAHM@Z kind=func
 0x14012f270 0x19 ?OnEnter@MobShareStateJump@Battle@Game@XG@@UEAAXXZ kind=func
 0x14012f289 0x22a frag_14012f289 kind=frag
 0x14012f4b3 0xb0 frag_14012f4b3 kind=frag
@@ -5519,7 +5519,7 @@
 0x140131510 0x5b XG::Game::Battle::MobShareStatePlayerRaidHypnoRecovery::vf03 kind=func  # guess
 0x14013156b 0x47 frag_14013156b kind=frag
 0x1401315b2 0x55 frag_1401315b2 kind=frag
-0x140131610 0x4a XG::Game::Battle::MobShareStateProvocation::vf03 kind=func  # guess
+0x140131610 0x4a ?OnUpdate@MobShareStateProvocation@Battle@Game@XG@@UEAAHM@Z kind=func
 0x140131660 0x43 ?OnEnter@MobShareStateRebirth@Battle@Game@XG@@UEAAXXZ kind=func
 0x1401316b0 0xb3 XG::Game::Battle::MobShareStateReceive::vf01 kind=func  # guess
 0x140131770 0xf2 XG::Game::Battle::MobShareStateReceive::vf03 kind=func  # guess
@@ -5636,11 +5636,11 @@
 0x140137340 0x1c frag_140137340 kind=frag
 0x140137360 0x1bd ?OnEnter@MobShareStateSway@Battle@Game@XG@@UEAAXXZ kind=func
 0x140137520 0x73 ?OnUpdate@MobShareStateSway@Battle@Game@XG@@UEAAHM@Z kind=func
-0x1401375a0 0x146 XG::Game::Battle::MobShareStateSwayAvater::vf01 kind=func  # guess
-0x1401376f0 0x48 shared_vfunc_1401376F0 kind=func  # guess
-0x140137740 0x146 XG::Game::Battle::MobShareStateSwayFOK::vf01 kind=func  # guess
-0x140137890 0x146 XG::Game::Battle::MobShareStateSwayGKS::vf01 kind=func  # guess
-0x1401379e0 0xfe XG::Game::Battle::MobShareStateSwaySkill::vf01 kind=func  # guess
+0x1401375a0 0x146 ?OnEnter@MobShareStateSwayAvater@Battle@Game@XG@@UEAAXXZ kind=func
+0x1401376f0 0x48 ?OnUpdate@MobShareStateSwayAvater@Battle@Game@XG@@UEAAHM@Z kind=func
+0x140137740 0x146 ?OnEnter@MobShareStateSwayFOK@Battle@Game@XG@@UEAAXXZ kind=func
+0x140137890 0x146 ?OnEnter@MobShareStateSwayGKS@Battle@Game@XG@@UEAAXXZ kind=func
+0x1401379e0 0xfe ?OnEnter@MobShareStateSwaySkill@Battle@Game@XG@@UEAAXXZ kind=func
 0x140137ae0 0x51 ?OnEnter@MobShareStateTaiyou@Battle@Game@XG@@UEAAXXZ kind=func
 0x140137b40 0x3f ??0MobShareStateTimeStopDamageBase@Battle@Game@XG@@QEAA@PEAVMob@123@HHPEBD@Z kind=func
 0x140137b80 0x196 ?SetTimeStopEffect@MobShareStateTimeStopDamage@Battle@Game@XG@@AEAAXH@Z kind=func
