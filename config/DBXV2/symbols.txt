@@ -16680,7 +16680,7 @@
 0x140361240 0x12 ?GetOwnerStatus@Handle@Sound@Game@XG@@QEAAHXZ kind=leaf
 0x140361260 0x5 ?GetPlayer@Handle@Sound@Game@XG@@QEAAPEAXXZ kind=leaf  # guess
 0x140361270 0x11 ?GetPlayerValue@Handle@Sound@Game@XG@@QEAAHXZ kind=leaf
-0x140361290 0xf ?GetPlaybackValue@Handle@Sound@Game@XG@@QEAAHXZ kind=leaf
+0x140361290 0xf ?GetPlaybackValue@Handle@Sound@Game@XG@@QEAA_JXZ kind=leaf
 0x1403612a0 0x11 ?GetStatus@Handle@Sound@Game@XG@@QEAAHXZ kind=leaf
 0x1403612c0 0x2f ?IsStopped@Handle@Sound@Game@XG@@QEAAHXZ kind=func
 0x1403612f0 0x9 ?GetPlayerParameter@Handle@Sound@Game@XG@@QEAAHXZ kind=leaf

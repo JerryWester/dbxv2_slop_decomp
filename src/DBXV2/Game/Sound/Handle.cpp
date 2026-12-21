@@ -55,7 +55,7 @@ int sub_14099587c(void* player);
 int sub_140992bb4(void* owner, void* output);
 int sub_140992d8c(void* owner);
 int sub_14099578c(void* player);
-int sub_1409942c8(int playback);
+std::int64_t sub_1409942c8(int playback);
 int sub_14099a2b8(void* player);
 int sub_140995900(void* player);
 void sub_140995c94(void* player, int flag);
@@ -210,7 +210,7 @@ int Handle::GetPlayerValue() {
     if (m_player == nullptr) return 0;
     return sub_14099578c(m_player);
 }
-int Handle::GetPlaybackValue() {
+std::int64_t Handle::GetPlaybackValue() {
     int playback = m_playback.id;
     if (playback < 0) return 0;
     return sub_1409942c8(playback);

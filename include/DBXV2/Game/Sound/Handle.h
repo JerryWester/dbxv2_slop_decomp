@@ -1,5 +1,6 @@
 #pragma once
 #include "Eva/EmMath.h"
+#include <cstdint>
 
 namespace XG {
 namespace Game {
@@ -20,7 +21,7 @@ public:
     int GetOwnerStatus();  // 0x140361240
     void* GetPlayer();  // 0x140361260
     int GetPlayerValue();  // 0x140361270
-    int GetPlaybackValue();  // 0x140361290
+    std::int64_t GetPlaybackValue();  // 0x140361290
     int GetStatus();  // 0x1403612a0
     int GetCueId();  // ICF 0x140043140 (returns m_cue_id)
     int GetCategory();  // ICF 0x1400431a0 (returns m_category)
