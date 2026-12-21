@@ -2,6 +2,7 @@
 #include "XG/Heap.h"
 #include "Game/Vfx/Effect.h"
 #include "Game/Common/FrameTiming.h"
+#include "Game/Battle/FpfMath.h"
 #include "Eva/EmCamera.h"
 
 namespace XG {
@@ -25,6 +26,7 @@ struct EffectBattle4A58 {
 };
 
 struct EffectBattle1415681C0 {
+    int Func156120(int value);  // caller-only battle pause query, 0x140156120
     int IsActive();   // sub_140156310
     int GetFlagC0();  // XG::Game::Network::CLeaderboard::vf04 (0x140156190)
 
@@ -44,7 +46,7 @@ struct EffectOwner {
     virtual void v01();
     virtual void v02();
     virtual void v03();
-    virtual void v04();
+    virtual int IsValid();  // [4] +0x20, existing owner caller ABI
     virtual void v05();
     virtual void v06();
     virtual void v07();
@@ -53,13 +55,17 @@ struct EffectOwner {
     virtual void v10();
     virtual void v11();
     virtual void v12();
-    virtual void v13();
+    virtual EffectSfix32 GetMotionStep();  // [13] +0x68, hidden 4-byte result
     virtual void v14();
     virtual void v15();
     virtual void v16();
     virtual void v17();
     virtual int IsVisible();  // [18] +0x90
 };
+
+// Existing VFX caller view; borrowed lobby pointer, no provider layout.
+struct GlobalLobby1415886C8 { int GetFlag20(); };
+extern GlobalLobby1415886C8* dat_1415886c8;
 
 extern EffectPause1415681E0* dat_1415681e0;
 extern EffectBattle1415681C0* dat_1415681c0;
@@ -69,6 +75,10 @@ extern EffectVfxManager141568368* dat_141568368;
 struct EffectBattleScale1415681C0 {
     int IsBattleScaleEnabled();  // sub_140156360
 };
+
+// Caller-only math boundaries; names are GUESS and provider bodies stay external.
+Eva::EmQuat* EffectQuatMultiply(Eva::EmQuat* value, const Eva::EmQuat* other);  // 0x140098350
+void EffectQuatToMatrix(Eva::EmMatrix* out, const Eva::EmQuat* value);  // 0x140096e50
 
 // Builds a rotation quaternion from euler angles.
 void EffectQuatFromEuler(Eva::EmQuat* out, float x, float y, float z);  // sub_140252400
@@ -399,6 +409,70 @@ void Effect::vf26() {
             }
             vf27(m_fade_timer / m_fade_duration);
         }
+    }
+}
+
+void Effect::UpdateTransform() {
+    if ((m_flags150 & 0x10) != 0) {
+        Eva::EmQuat rotation = m_rotC0;
+        rotation = *EffectQuatMultiply(&rotation, &m_rot120);
+        EffectQuatToMatrix(&m_matrix, &rotation);
+        Eva::EmVector scale = m_scaleD0 * m_scale130;
+        m_matrix.r[0] = _mm_mul_ps(_mm_set1_ps(scale.x), m_matrix.r[0]);
+        m_matrix.r[1] = _mm_mul_ps(_mm_set1_ps(scale.y), m_matrix.r[1]);
+        m_matrix.r[2] = _mm_mul_ps(_mm_set1_ps(scale.z), m_matrix.r[2]);
+        m_flags150 &= ~0x10;
+    }
+    m_matrix.Row(3) = m_pos110 + m_vecB0;
+    if (dat_141568368 == nullptr) return;
+    const Eva::EmCamera* camera = dat_141568368->GetCamera();
+    if (camera == nullptr) return;
+    Eva::EmVector difference = camera->GetPosition() - m_matrix.Row(3);
+    Eva::EmVector direction;
+    direction.x = difference.x;
+    direction.y = difference.y;
+    direction.z = difference.z;
+    direction.w = 0.0f;
+    float length = std::sqrt((difference.y * difference.y + difference.x * difference.x) +
+                             difference.z * difference.z);
+    if (length != 0.0f) direction.v = _mm_mul_ps(direction.v, _mm_set1_ps(1.0f / length));
+    direction.v = _mm_mul_ps(direction.v, _mm_set1_ps(m_entry->m_offset_scale));
+    m_matrix.Row(3) = m_matrix.Row(3) + direction;
+    const Eva::EmMatrix& view = camera->GetViewMatrix();
+    Eva::EmMatrix matrix = m_matrix;
+    Eva::EmMatrix transformed = *Battle::PostMultiplyMatrix(&matrix, &view);
+    m_depth15c = transformed.m[3][2];
+}
+
+void Effect::UpdateFrame() {
+    if ((m_flags150 & 1) != 0) {
+        m_speed = 0;
+        return;
+    }
+    float delta = Common::GetFrameDelta();
+    if ((m_flagsA4 & 0x80) == 0) {
+        EffectBattle1415681C0* battle = dat_1415681c0;
+        if (battle != nullptr && battle->Func156120(0) != 0 && battle->m_mode6f28 == 0)
+            delta = 0.0f;
+    }
+    if (dat_1415681e0->IsStopped() != 0) delta = 0.0f;
+    if (dat_1415681c0 != nullptr && dat_1415681c0->IsActive() != 0) delta = 0.0f;
+    if (dat_1415886c8 != nullptr && dat_1415886c8->GetFlag20() != 0) delta = 0.0f;
+    float rate = ((m_flags150 & 0x40) != 0 && Common::IsDoubleRateEnabled() != 0)
+                     ? 120.0f * 65536.0f : 60.0f * 65536.0f;
+    m_speed = static_cast<int>(rate * delta);
+    if ((m_flagsA4 & 0x10) != 0 && m_owner != nullptr) {
+        if (static_cast<EffectOwner*>(m_owner)->IsValid() == 0) {
+            if (m_entry->m_release_mode != 1) vf25();
+            else Release();
+            m_owner = nullptr;
+            return;
+        }
+        m_speed = static_cast<EffectOwner*>(m_owner)->GetMotionStep().value;
+        float step = static_cast<float>(static_cast<unsigned short>(m_speed)) * (1.0f / 65536.0f) +
+                     static_cast<float>(m_speed >> 16);
+        if (IsDoubleRate() != 0) step += step;
+        m_speed = static_cast<int>((Common::GetFrameDeltaScale() * step) * 65536.0f);
     }
 }
 

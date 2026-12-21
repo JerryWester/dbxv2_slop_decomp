@@ -44538,7 +44538,7 @@
 0x1409623db 0xb frag_1409623db kind=frag
 0x1409623e6 0x1e frag_1409623e6 kind=frag
 0x140962404 0x11 frag_140962404 kind=frag
-0x140962420 0x1c0 sub_140962420 kind=func
+0x140962420 0x1c0 ?UpdateTransform@Effect@Vfx@Game@XG@@QEAAXXZ kind=func  # GUESS helper name; #1494 owned-body review
 0x1409625e0 0x375 sub_1409625e0 kind=func
 0x140962955 0x6e frag_140962955 kind=frag
 0x1409629c3 0xf1 frag_1409629c3 kind=frag
@@ -44546,7 +44546,7 @@
 0x140962d90 0x6c sub_140962d90 kind=func
 0x140962dfc 0x219 frag_140962dfc kind=frag
 0x140963015 0x5dc frag_140963015 kind=frag
-0x140963600 0x1f sub_140963600 kind=func
+0x140963600 0x1f ?UpdateFrame@Effect@Vfx@Game@XG@@QEAAXXZ kind=func  # GUESS helper name; #1494 owned-body review
 0x14096361f 0x16 frag_14096361f kind=frag
 0x140963635 0x30 frag_140963635 kind=frag
 0x140963665 0xc2 frag_140963665 kind=frag
