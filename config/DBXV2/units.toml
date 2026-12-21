@@ -1088,6 +1088,11 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Vfx/Manager"
+functions = ["0x140963d40"]
+complete = false
+
+[[unit]]
 name = "Game/Vfx/MassiveParticles"
 complete = true
 functions = [
