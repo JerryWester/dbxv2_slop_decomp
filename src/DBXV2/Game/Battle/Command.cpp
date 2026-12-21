@@ -131,7 +131,7 @@ public:
 #undef CMD_MOB_PAD
 
     int GetLevelClass();           // 0x1400c87a0
-    int GetTraining();             // 0x1400c9340
+    int GetControlKind();          // 0x1400c9340
     int IsSkillSealed(int slot);   // 0x1400cfa10
     int Func0CFFC0();              // 0x1400cffc0
     int Func0CFFD0();              // 0x1400cffd0
