@@ -12,7 +12,7 @@ public:
     void vf02(float arg1, unsigned __int64 arg2, unsigned int arg3) override;
     void vf03(unsigned __int64 arg) override; // Own RTTI target only.
     void vf25() override; // Shared/folded target, unowned/unread/unlisted.
-    void vf26() override; // Own RTTI target only.
+    void vf26(int value) override; // Own RTTI target only.
 
     unsigned char m_opaque3a0[8];
     int m_state3a8;

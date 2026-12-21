@@ -20,7 +20,6 @@ float sub_140098e10(CameraEvent* self, int mode);
 void sub_1400ba0b0(Eva::EmVector* interest, Eva::EmVector* position, float factor);
 void sub_1402d1160(EventCameraRequestOwner* owner, int a, int b, int c, int d);
 void sub_1400ac9e0(CameraEvent* self, int state);
-void sub_14009c740(CameraEvent* self, unsigned __int64 word, Eva::EmCamera* camera);
 
 CameraEvent::~CameraEvent() {}
 
@@ -53,6 +52,6 @@ void CameraEvent::vf02(float, unsigned __int64, unsigned int) {
     } else {
         sub_1400ac9e0(this, m_state3a8);
     }
-    sub_14009c740(this, m_word010, m_camera008);
+    CopyCamera(m_prevCamera010, m_camera008);
 }
 }}}

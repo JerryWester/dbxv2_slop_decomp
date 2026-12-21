@@ -17,7 +17,7 @@ public:
     void vf04() override; // deferred: forwarded scalar-register width unresolved
     void vf22(const Eva::EmVector* from, const Eva::EmVector* to) override;
     void vf23(const Eva::EmVector* from) override;
-    void vf26() override; // own RTTI pointer only; unbounded/unread/unlisted body
+    void vf26(int value) override; // own RTTI pointer only; unbounded/unread/unlisted body
     void vf29() override; // deferred: incoming nominal interface unresolved
 
     Mob* m_subject3a0;

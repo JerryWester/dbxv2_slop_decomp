@@ -68,7 +68,7 @@ void CameraScouter::vf02(float, unsigned __int64 arg2, unsigned int) {
         m_camera008->SetUpVector(m_vector400);
     }
     sub_1400b6da0(this, arg2);
-    sub_14009c740(this, m_word010, m_camera008);
+    CopyCamera(m_prevCamera010, m_camera008);
     sub_1400b6b00(this, 1);
     sub_1400b6920(this);
     m_word310 = 1;

@@ -15,7 +15,7 @@ public:
     void vf03(unsigned __int64 arg) override;
     void vf22(const Eva::EmVector* from, const Eva::EmVector* to) override;
     void vf23(const Eva::EmVector* from) override;
-    void vf26() override; // own RTTI pointer only; unbounded/unread/unlisted
+    void vf26(int value) override; // own RTTI pointer only; unbounded/unread/unlisted
 
     Mob* m_subject3a0; // inherited caller ABI assumption, original type unknown
     unsigned __int64 m_word3a8;

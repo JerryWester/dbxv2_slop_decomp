@@ -713,6 +713,23 @@ discoveries = ["#1172 first source compile matches all listed bodies. Strict aud
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/CameraBase"
+band = 3
+reason = "#1509: 40 functions, largest 1149 B (vf01). Shared base of the battle cameras; vector code and five inlined shake updates."
+scope_reviewed = true
+layout_known = true
+class_recovery = "partial"
+scope_functions = ["0x140098140", "0x1400982d0", "0x140098490", "0x140098520", "0x140098bf0", "0x140098f10", "0x140098f70", "0x140098f80", "0x1400993b0", "0x140099830", "0x1400998a0", "0x14009a4f0", "0x14009a5f0", "0x14009a620", "0x14009a660", "0x14009a6b0", "0x14009a6f0", "0x14009a720", "0x14009a770", "0x14009a7c0", "0x14009a810", "0x14009a850", "0x14009a890", "0x14009a8c0", "0x14009a8d0", "0x14009a910", "0x14009aa50", "0x14009ab10", "0x14009c740", "0x14009c960", "0x14009c9c0", "0x14009ca00", "0x14009ca50", "0x14009cad0", "0x14009cb50", "0x1400a0760", "0x1400a0900", "0x1400a0ab0", "0x1400a0c60", "0x1400a0e10"]
+scope_notes = "Vtable at 0x140f68b68 (66 slots) assigns every listed virtual its slot. Slots 5-17, 26, 28 and 64 were missing from symbols.txt (vf64 was counted as part of vf19). Not listed: vf04, vf20, vf21, vf37, vf43-vf59, vf61-vf63, which are chained and mostly large, and the shared slots 23-25, 29, 65."
+recovery_notes = "Constructor, destructor, reset, update, tracks, blends and shakes are recovered. Many fields after 0xf0 are only known from the reset and keep neutral names; the size 0x3a0 is a lower bound from the derived classes."
+behavior = "Two EmCameras (current and previous frame). vf02 sets roll and FOV, blends position and interest from the previous frame (vf30-vf34), saves the result and runs the effects (vf37). vf03 does one update at full rate, so the camera jumps to its target. vf18 starts nine timed tracks from a move's camera entry. vf38-vf42 shake the camera with fixed strengths until their timer ends."
+deferred_reason = "vf38-vf42 have the original size and the same operations; only instruction order and one addps operand differ. Tried operator and intrinsic sums, unaligned loads, statement order, scoped and reused temporaries. Next evidence: the original vector add helper, e.g. from vf43-vf59, which build similar offsets."
+iterations = 9
+elapsed_hours = 0.15
+discoveries = ["bool-like entry flag at +0x4a is 16 bits wide: an 8-bit field compiles to a sign test instead of test 0x80.", "Fields 0x1d0-0x1ff are cleared by their own inline method; as separate statements the stores are scheduled differently.", "GetMob's index check must return null early (index >= 14) for the shared null exit in vf35."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/CameraDefault"
 band = 4
 reason = "#1244/C224/C226/C227: nine owned roots4066B, largest CHAIN-owned vf02 1097B; multiple opaque provider/lifetime calls and private Mob prerequisites. Generated-only initial rank394/band2/effort9.41 covered onlyG110, not this broader reviewed native scope."

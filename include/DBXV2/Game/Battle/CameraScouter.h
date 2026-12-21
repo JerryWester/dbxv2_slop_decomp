@@ -17,7 +17,7 @@ public:
     virtual void vf03(unsigned __int64 arg1) override;  // deferred: Mob private target-access contract
     virtual void vf22(const Eva::EmVector* arg1, const Eva::EmVector* arg2) override;
     // Own RTTI slot target only; unknown extent/API, body unread and unlisted.
-    virtual void vf26() override;
+    virtual void vf26(int value) override;
 
     Mob* m_subject3a0;
     unsigned __int64 m_word3a8;
