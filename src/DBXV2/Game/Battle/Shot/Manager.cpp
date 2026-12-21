@@ -98,13 +98,13 @@ void Manager::PostUpdate() {
 }
 
 // 0x14025d350
-void Manager::SpawnShot(int category, int id, int bsaIndex,
+Actor* Manager::SpawnShot(int category, int id, int bsaIndex,
                         const Eva::EmVector* pos, const Eva::EmVector* rot,
                         Mob* owner, Mob* target, const Eva::EmMatrix* mat,
                         std::uint16_t flags, int param) {
     Runtime* rt = FindRuntime(category, id);
     if (rt == nullptr) {
-        return;
+        return nullptr;
     }
     if (rt->CountByOwner(owner) >= kShotDefaultMaxPerOwner) {
         IActor* oldest = rt->FindActor(owner, 0);
@@ -112,7 +112,7 @@ void Manager::SpawnShot(int category, int id, int bsaIndex,
             oldest->vf01(owner, 0);
         }
     }
-    rt->SpawnShot(bsaIndex, pos, rot, owner, target, mat, flags, param);
+    return rt->SpawnShot(bsaIndex, pos, rot, owner, target, mat, flags, param);
 }
 
 // 0x14025d420

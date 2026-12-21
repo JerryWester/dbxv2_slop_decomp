@@ -68,6 +68,9 @@
 #include "Game/Battle/MobShareStateDokabaki.h"
 #include "Game/Battle/MobShareStateStageReturningPrepare.h"
 #include "Game/Battle/MobShareStateStageReturningRecovery.h"
+#include "Game/Battle/MobShareStateExSkillDm2Warp.h"
+#include "Game/Battle/MobShareStateExSkillDm2Brg.h"
+#include "Game/Battle/MobShareStateExSkillDm2Bbl.h"
 #include "Game/Battle/MobShareStates.h"
 
 namespace XG {

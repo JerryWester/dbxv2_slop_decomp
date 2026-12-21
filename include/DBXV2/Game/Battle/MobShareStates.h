@@ -14,13 +14,6 @@ namespace XG {
 namespace Game {
 namespace Battle {
 
-struct MobDm2BrgItem {
-    void* m_unk00[2];
-};
-struct MobDm2BblItem {
-    void* m_unk00[3];
-};
-
 class MobShareStateTagJoin : public MobStateShareBase {
 public:
     explicit MobShareStateTagJoin(Mob* mob) : MobStateShareBase(mob, MOB_STATE_TAG_JOIN, -1) {}
@@ -57,45 +50,6 @@ public:
     int OnUpdate(float dt) override;          // [3] 0x140139980
 };
 static_assert(sizeof(MobShareStateUltCombKurai) == 0x28, "MobShareStateUltCombKurai size");
-
-class MobShareStateExSkillDm2Brg : public MobStateShareBase {
-public:
-    explicit MobShareStateExSkillDm2Brg(Mob* mob)
-        : MobStateShareBase(mob, MOB_STATE_EX_SKILL_DM2_BRG, -1), m_ptr48(nullptr) {}
-    ~MobShareStateExSkillDm2Brg() override {}
-    void OnEnter() override;                  // [1] 0x14012a680
-    void OnExit() override;                   // [2] 0x14001f580
-    int OnUpdate(float dt) override;          // [3] 0x14012af60
-
-private:
-    std::list<MobDm2BrgItem> m_list28;
-    std::list<MobDm2BrgItem> m_list38;
-    void* m_ptr48;
-};
-static_assert(sizeof(MobShareStateExSkillDm2Brg) == 0x50, "MobShareStateExSkillDm2Brg size");
-
-class MobShareStateExSkillDm2Bbl : public MobStateShareBase {
-public:
-    explicit MobShareStateExSkillDm2Bbl(Mob* mob) : MobStateShareBase(mob, MOB_STATE_EX_SKILL_DM2_BBL, -1) {}
-    ~MobShareStateExSkillDm2Bbl() override {}
-    void OnEnter() override;                  // [1] 0x14012a0e0
-    void OnExit() override;                   // [2] 0x14012a040
-    int OnUpdate(float dt) override;          // [3] 0x14012ac70
-
-private:
-    Eva::EmRandom m_random28;
-    std::list<MobDm2BblItem> m_list38;
-};
-static_assert(sizeof(MobShareStateExSkillDm2Bbl) == 0x48, "MobShareStateExSkillDm2Bbl size");
-
-class MobShareStateExSkillDm2Warp : public MobStateShareBase {
-public:
-    explicit MobShareStateExSkillDm2Warp(Mob* mob) : MobStateShareBase(mob, MOB_STATE_EX_SKILL_DM2_WARP, -1) {}
-    void OnEnter() override;                  // [1] 0x14012a6a0
-    void OnExit() override;                   // [2] 0x14001f580
-    int OnUpdate(float dt) override;          // [3] 0x14012b160
-};
-static_assert(sizeof(MobShareStateExSkillDm2Warp) == 0x28, "MobShareStateExSkillDm2Warp size");
 
 // Ids shared by the states of a combination attack, -1 when unset (GUESS).
 struct MobCombiIds {

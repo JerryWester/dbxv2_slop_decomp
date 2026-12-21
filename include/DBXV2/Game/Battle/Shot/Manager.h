@@ -212,7 +212,7 @@ public:
 
     void Update(void* arg0, int arg1);                                                 // 0x14025d290
     void PostUpdate();                                                                 // 0x14025d300
-    void SpawnShot(int category, int id, int bsaIndex,
+    Actor* SpawnShot(int category, int id, int bsaIndex,
                    const Eva::EmVector* pos, const Eva::EmVector* rot,
                    Mob* owner, Mob* target, const Eva::EmMatrix* mat,
                    std::uint16_t flags, int param);                                    // 0x14025d350

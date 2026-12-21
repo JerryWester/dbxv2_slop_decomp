@@ -1576,6 +1576,35 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/MobShareStateExSkillDm2Bbl"
+source = "src/DBXV2/Game/Battle/MobShareStateExSkillDm2Bbl.cpp"
+complete = false
+functions = [
+  "0x14012a040",
+  "0x14012a0e0",
+  "0x14012ac70",
+]
+
+[[unit]]
+name = "Game/Battle/MobShareStateExSkillDm2Brg"
+source = "src/DBXV2/Game/Battle/MobShareStateExSkillDm2Brg.cpp"
+complete = false
+functions = [
+  "0x14012a680",
+  "0x14012af60",
+  "0x14012b1d0",
+]
+
+[[unit]]
+name = "Game/Battle/MobShareStateExSkillDm2Warp"
+source = "src/DBXV2/Game/Battle/MobShareStateExSkillDm2Warp.cpp"
+complete = false
+functions = [
+  "0x14012a6a0",
+  "0x14012b160",
+]
+
+[[unit]]
 name = "Game/Battle/MobShareStateFall"
 source = "src/DBXV2/Game/Battle/MobShareStateFall.cpp"
 complete = true
