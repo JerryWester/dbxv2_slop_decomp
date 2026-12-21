@@ -1511,6 +1511,36 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/MobShareStateCombiActivation"
+source = "src/DBXV2/Game/Battle/MobShareStateCombiActivation.cpp"
+complete = false
+functions = [
+  "0x140124ef0",
+  "0x1401251b0",
+  "0x1401251d0",
+  "0x140125310",
+  "0x140125340",
+  "0x1401253b0",
+  "0x140125400",
+  "0x140125460",
+  "0x1401254c0",
+  "0x140125580",
+  "0x140125790",
+  "0x140125830",
+  "0x1401259c0",
+  "0x140125a30",
+  "0x140125b70",
+  "0x140125c20",
+  "0x140125d20",
+  "0x140125d80",
+  "0x140125ef0",
+  "0x140125fd0",
+  "0x140126020",
+  "0x140126100",
+  "0x140126330",
+]
+
+[[unit]]
 name = "Game/Battle/MobShareStateDamage"
 source = "src/DBXV2/Game/Battle/MobShareStateDamage.cpp"
 complete = true

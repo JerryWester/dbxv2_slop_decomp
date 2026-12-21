@@ -22,27 +22,6 @@ public:
 };
 static_assert(sizeof(MobShareStateTagJoin) == 0x28, "MobShareStateTagJoin size");
 
-class MobShareStateUltComb : public MobStateShareBase {
-public:
-    explicit MobShareStateUltComb(Mob* mob)
-        : MobStateShareBase(mob, MOB_STATE_ULT_COMB, -1), m_value2c(0), m_value3c(0) {
-        Reset();
-    }
-    void OnEnter() override;                  // [1] 0x140138130
-    void OnExit() override;                   // [2] 0x140138110
-    int OnUpdate(float dt) override;          // [3] 0x140138220
-    void OnPostUpdate(float dt) override;     // [4] 0x1401381e0
-    virtual void Reset();                     // [16] 0x140138540
-
-private:
-    int m_value28;
-    int m_value2c;
-    int m_data30[3];
-    int m_value3c;
-    unsigned char m_data40[0x28];
-};
-static_assert(sizeof(MobShareStateUltComb) == 0x68, "MobShareStateUltComb size");
-
 class MobShareStateUltCombKurai : public MobStateShareBase {
 public:
     explicit MobShareStateUltCombKurai(Mob* mob) : MobStateShareBase(mob, MOB_STATE_ULT_COMB_KURAI, -1) {}
@@ -57,15 +36,6 @@ struct MobCombiIds {
     int m_id00;
     int m_id04;
 };
-struct MobCombiActivationIds {
-    MobCombiActivationIds() : m_id00(-1), m_id04(-1), m_id08(-1) {}
-    int m_id00;
-    int m_id04;
-    int m_id08;
-};
-struct __declspec(align(16)) MobCombiMove {
-    uint64_t m_data00[4];
-};
 class MobShareStateCombiStarterBase : public MobStateShareBase {
 public:
     MobShareStateCombiStarterBase(Mob* mob, int stateId, int flags) : MobStateShareBase(mob, stateId, flags) {}
@@ -73,16 +43,6 @@ public:
 protected:
     MobCombiIds m_ids28;
 };
-class MobShareStateCombiActivationBase : public MobStateShareBase {
-public:
-    MobShareStateCombiActivationBase(Mob* mob, int stateId, int flags)
-        : MobStateShareBase(mob, stateId, flags), m_value28(0) {}
-
-protected:
-    int m_value28;
-    MobCombiActivationIds m_ids2c;
-};
-
 class MobShareStateCombiStarterWait : public MobShareStateCombiStarterBase {
 public:
     explicit MobShareStateCombiStarterWait(Mob* mob)
@@ -122,91 +82,6 @@ private:
     void* m_ptr88;
 };
 static_assert(sizeof(MobShareStateCombiStarterDamage) == 0x90, "MobShareStateCombiStarterDamage size");
-
-class MobShareStateCombiActivationOwnerWaiting : public MobShareStateCombiActivationBase {
-public:
-    explicit MobShareStateCombiActivationOwnerWaiting(Mob* mob)
-        : MobShareStateCombiActivationBase(mob, MOB_STATE_COMBI_ACTIVATION_OWNER_WAITING, -1), m_value38(0) {}
-    void OnEnter() override;                  // [1] 0x140125790
-    void OnExit() override;                   // [2] 0x140125310
-    int OnUpdate(float dt) override;          // [3] 0x140125fd0
-
-private:
-    int m_value38;
-};
-static_assert(sizeof(MobShareStateCombiActivationOwnerWaiting) == 0x40, "MobShareStateCombiActivationOwnerWaiting size");
-
-class MobShareStateCombiActivationOwner : public MobShareStateCombiActivationBase {
-public:
-    explicit MobShareStateCombiActivationOwner(Mob* mob)
-        : MobShareStateCombiActivationBase(mob, MOB_STATE_COMBI_ACTIVATION_OWNER, -1) {}
-    void OnEnter() override;                  // [1] 0x140125580
-    void OnExit() override;                   // [2] 0x1401251d0
-    int OnUpdate(float dt) override;          // [3] 0x140125ef0
-};
-static_assert(sizeof(MobShareStateCombiActivationOwner) == 0x38, "MobShareStateCombiActivationOwner size");
-
-class MobShareStateCombiActivationPartnerWaiting : public MobShareStateCombiActivationBase {
-public:
-    explicit MobShareStateCombiActivationPartnerWaiting(Mob* mob)
-        : MobShareStateCombiActivationBase(mob, MOB_STATE_COMBI_ACTIVATION_PARTNER_WAITING, -1), m_value38(0) {}
-    void OnEnter() override;                  // [1] 0x1401259c0
-    void OnExit() override;                   // [2] 0x140125310
-    int OnUpdate(float dt) override;          // [3] 0x140125fd0
-
-private:
-    int m_value38;
-};
-static_assert(sizeof(MobShareStateCombiActivationPartnerWaiting) == 0x40, "MobShareStateCombiActivationPartnerWaiting size");
-
-class MobShareStateCombiActivationPartner : public MobShareStateCombiActivationBase {
-public:
-    explicit MobShareStateCombiActivationPartner(Mob* mob)
-        : MobShareStateCombiActivationBase(mob, MOB_STATE_COMBI_ACTIVATION_PARTNER, -1) {}
-    void OnEnter() override;                  // [1] 0x140125830
-    void OnExit() override;                   // [2] 0x140125340
-    int OnUpdate(float dt) override;          // [3] 0x140126020
-};
-static_assert(sizeof(MobShareStateCombiActivationPartner) == 0x38, "MobShareStateCombiActivationPartner size");
-
-class MobShareStateCombiActivationTargetMoveTo : public MobShareStateCombiActivationBase {
-public:
-    explicit MobShareStateCombiActivationTargetMoveTo(Mob* mob)
-        : MobShareStateCombiActivationBase(mob, MOB_STATE_COMBI_ACTIVATION_TARGET_MOVE_TO, -1), m_vectors40(), m_value60(0), m_value64(1), m_value68(0) {}
-    void OnEnter() override;                  // [1] 0x140125b70
-    void OnExit() override;                   // [2] 0x140125400
-    int OnUpdate(float dt) override;          // [3] 0x140126330
-
-private:
-    MobCombiMove m_vectors40;
-    int m_value60;
-    int m_value64;
-    int m_value68;
-};
-static_assert(sizeof(MobShareStateCombiActivationTargetMoveTo) == 0x70, "MobShareStateCombiActivationTargetMoveTo size");
-
-class MobShareStateCombiActivationTarget : public MobShareStateCombiActivationBase {
-public:
-    explicit MobShareStateCombiActivationTarget(Mob* mob)
-        : MobShareStateCombiActivationBase(mob, MOB_STATE_COMBI_ACTIVATION_TARGET, -1), m_value38(0) {}
-    void OnEnter() override;                  // [1] 0x140125a30
-    void OnExit() override;                   // [2] 0x1401253b0
-    int OnUpdate(float dt) override;          // [3] 0x140126100
-
-private:
-    int m_value38;
-};
-static_assert(sizeof(MobShareStateCombiActivationTarget) == 0x40, "MobShareStateCombiActivationTarget size");
-
-class MobShareStateCombiActivationBystander : public MobShareStateCombiActivationBase {
-public:
-    explicit MobShareStateCombiActivationBystander(Mob* mob)
-        : MobShareStateCombiActivationBase(mob, MOB_STATE_COMBI_ACTIVATION_BYSTANDER, -1) {}
-    void OnEnter() override;                  // [1] 0x1401254c0
-    void OnExit() override;                   // [2] 0x1401251b0
-    int OnUpdate(float dt) override;          // [3] 0x14001f590
-};
-static_assert(sizeof(MobShareStateCombiActivationBystander) == 0x38, "MobShareStateCombiActivationBystander size");
 
 class MobStateNull : public IMobState {
 public:

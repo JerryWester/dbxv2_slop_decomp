@@ -901,6 +901,19 @@ behavior = "The hit itself names the reaction action (float at Mob+0x1df0). Acti
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/MobShareStateCombiActivation"
+band = 4
+reason = "Seven classes in one source file; vector code in the wall check and the flight to the stage marker"
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x140124ef0", "0x1401251b0", "0x1401251d0", "0x140125310", "0x140125340", "0x1401253b0", "0x140125400", "0x140125460", "0x1401254c0", "0x140125580", "0x140125790", "0x140125830", "0x1401259c0", "0x140125a30", "0x140125b70", "0x140125c20", "0x140125d20", "0x140125d80", "0x140125ef0", "0x140125fd0", "0x140126020", "0x140126100", "0x140126330"]
+scope_notes = "Vtable slots from RTTI, constructor from the state factory 0x140118f20."
+class_recovery = "partial"
+recovery_notes = "21 of 23 match. CheckWall (0x140124ef0) keeps the ray's end point in the other register of one addition, which moves the code after it; TargetMoveTo::OnUpdate (0x140126330) differs in the register of the speed product and the order of loading the 0.5 wall distance. Component names at Mob+0xb10 and BattleManager+0x4dc8 are guesses."
+behavior = "The seven states of a combination attack: owner and partner wait and then act, the target is held or flown to a stage marker (hitting walls on the way), bystanders get the camera. All leave when a fighter is out or the combination changed."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/MobShareStateDead"
 band = 1
 reason = "#1410: 2/2 exact."

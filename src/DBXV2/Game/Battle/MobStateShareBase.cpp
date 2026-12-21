@@ -71,6 +71,8 @@
 #include "Game/Battle/MobShareStateExSkillDm2Warp.h"
 #include "Game/Battle/MobShareStateExSkillDm2Brg.h"
 #include "Game/Battle/MobShareStateExSkillDm2Bbl.h"
+#include "Game/Battle/MobShareStateCombiActivation.h"
+#include "Game/Battle/MobShareStateUltComb.h"
 #include "Game/Battle/MobShareStates.h"
 
 namespace XG {
