@@ -31,13 +31,12 @@ inline int IsRemoteControlled(Mob* mob) {
 }
 inline Eva::EmVector& MobVelocity(Mob* mob) { return MobField<Eva::EmVector>(mob, 0x1a90); }
 inline Eva::EmVector& MobAccel(Mob* mob) { return MobField<Eva::EmVector>(mob, 0x1aa0); }
-inline void Normalize(Eva::EmVector& v) {
-    float length = std::sqrt(v.y * v.y + v.x * v.x + v.z * v.z);
-    if (length != 0.0f) {
-        v.v = _mm_mul_ps(v.v, _mm_set1_ps(1.0f / length));
-    }
+inline Eva::EmVector Scale(float s, Eva::EmVector v) {
+    Eva::EmVector r;
+    _mm_store_ps(&r.x, _mm_mul_ps(_mm_set1_ps(s), v.v));
+    return r;
 }
-
+inline void AddTo(Eva::EmVector& a, const Eva::EmVector& b) { a.v = _mm_add_ps(a.v, b.v); }
 }  // namespace
 
 // 0x1401356f0
@@ -53,7 +52,13 @@ void MobShareStateSpinDown::OnEnter() {
     MobField<int>(m_mob08, 0x8c) = 1;
     // Faces against the launch direction.
     Eva::EmVector dir = MobField<Eva::EmVector>(m_mob08, 0x1d70);
-    Normalize(dir);
+    float x = dir.x;
+    float y = dir.y;
+    float z = dir.z;
+    float length = std::sqrt(y * y + x * x + z * z);
+    if (length != 0.0f) {
+        dir.v = _mm_mul_ps(dir.v, _mm_set1_ps(1.0f / length));
+    }
     dir = Eva::EmVector(-dir.x, -dir.y, -dir.z, -dir.w);
     MobSetFaceDir(m_mob08, &dir, 1);
     if (!IsRemoteControlled(m_mob08)) {
@@ -76,17 +81,14 @@ int MobShareStateSpinDown::OnUpdate(float dt) {
         if (m_ceilingClamped28 != 0 && m_ceilingDisp40.y >= 0.0f) {
             // Under the ceiling: the rise is only counted, not shown.
             Eva::EmVector move = Eva::EmMathConst::vZero;
-            __m128 step = _mm_set1_ps(dt * 60.0f);
-            const Eva::EmVector& accel =
-                MobField<float>(m_mob08, 0x1e38) > 0.0f ? m_delayAccel50 : m_launchAccel60;
-            move.v = _mm_add_ps(move.v, _mm_add_ps(_mm_mul_ps(step, m_ceilingVel30.v), _mm_mul_ps(step, _mm_mul_ps(step, _mm_mul_ps(_mm_set1_ps(0.5f), accel.v)))));
-            Eva::EmVector velocity = m_ceilingVel30;
-            velocity.v = _mm_add_ps(velocity.v, _mm_mul_ps(step, accel.v));
-            m_ceilingVel30 = velocity;
-            move.w = 1.0f;
-            Eva::EmVector total = m_ceilingDisp40;
-            total.v = _mm_add_ps(total.v, move.v);
-            m_ceilingDisp40 = total;
+            float frames = dt * 60.0f;
+            float one = 1.0f;
+            Eva::EmVector accel = MobField<float>(m_mob08, 0x1e38) > 0.0f ? m_delayAccel50 : m_launchAccel60;
+            move.v = _mm_add_ps(move.v, _mm_add_ps(Scale(frames, m_ceilingVel30).v,
+                                                   Scale(frames, Scale(frames, Scale(0.5f, accel))).v));
+            m_ceilingVel30.v = _mm_add_ps(m_ceilingVel30.v, Scale(frames, accel).v);
+            move.w = one;
+            AddTo(m_ceilingDisp40, move);
         } else {
             if (MobField<float>(m_mob08, 0x1e38) > 0.0f) {
                 MobAccel(m_mob08) = m_delayAccel50;
