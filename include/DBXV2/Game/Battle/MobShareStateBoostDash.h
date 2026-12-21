@@ -38,20 +38,28 @@ public:
     float GetElapsedTime() override;            // [5] 0x140122fa0 (turn blend rate)
     float vf06() override;                      // [6] 0x140122fd0 (turn angle limit)
 
+private:
+    int GetLoopBac();             // 0x140123e50
+    int IsStopAction();           // 0x140123eb0
+    void UpdateSteering();        // 0x140123f30
+    void UpdatePitchInput();      // 0x1401242e0
+    void UpdateTrails(float dt);  // 0x1401245e0
+    void StopEffects();
+
 protected:
     int m_exitState28;                // +0x28 next state ID recorded before exit (skip aura stop if 0x0b)
     int m_entryBacId2c;               // +0x2c MobAction BAC ID right after base OnEnter
     float m_dashDir30[4];             // +0x30 initial world dash direction (unaligned float4)
     int m_backDashTurn40;             // +0x40 1 while delaying back-dash facing snap
-    int m_pad44;                      // +0x44
+    int m_descend44;                  // +0x44 the descend button is held
     int m_backDashTimer48;            // +0x48 16.16 fixed-point frames (init 0x50000 = 5 frames)
     int m_homingActive4c;             // +0x4c non-zero enables fast turn (0.5f) & pitch tracking
-    int m_unk50;                      // +0x50
+    float m_homingDist50;             // +0x50 distance to the homing target
     float m_pitchScale54;             // +0x54 pitch multiplier when homing
     int m_prevBacId58;                // +0x58 MobAction BAC ID before base OnEnter
     int m_savedAnimSpeed5c;           // +0x5c saved Mob+0x12c8
     void* m_trailHandles60[56];       // +0x60..+0x21f 0x38 trail/SE handles (0x1c0 bytes)
-    int m_unk220;                     // +0x220
+    int m_trailTimer220;              // +0x220 16.16 frames until the next trail sound
     int m_pad224[3];                  // +0x224
 };
 static_assert(sizeof(MobShareStateBoostDash) == 0x230, "MobShareStateBoostDash size");
