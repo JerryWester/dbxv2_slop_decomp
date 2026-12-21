@@ -23709,7 +23709,7 @@
 0x1404eb950 0x57 frag_1404eb950 kind=frag
 0x1404eb9b0 0xaf sub_1404eb9b0 kind=func
 0x1404eba60 0xb8 sub_1404eba60 kind=func
-0x1404ebb20 0xd5 sub_1404ebb20 kind=func
+0x1404ebb20 0xd5 ?StateStart@DArtBookMenu@Menu@Game@XG@@AEAAXXZ kind=func  # #1412 observed initial-state ownership; inferred name
 0x1404ebc00 0x1d sub_1404ebc00 kind=func
 0x1404ebc1d 0x19 frag_1404ebc1d kind=frag
 0x1404ebc36 0x4a frag_1404ebc36 kind=frag

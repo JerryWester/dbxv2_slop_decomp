@@ -6,6 +6,14 @@ namespace XG { namespace Game { namespace Menu {
 void sub_14066d830(OggyBase* self, int first, int second);
 void sub_1402c8390(OggyBase* self);
 
+// Opaque client helpers. The shared background body stays unread.
+void sub_1404c2070(ArtBookBg* background);
+void sub_1402c83f0(OggyBase* self, int first, int second);
+struct DArtBookDataPrefix;
+extern DArtBookDataPrefix* dat_141587dd8;
+// Loads the art book message file, by its callees; implementation unread.
+void sub_1404c1dc0(DArtBookDataPrefix* data);
+
 DArtBookMenu::DArtBookMenu()
     : OggyBaseSe(0, 0),
       m_child238(nullptr),
@@ -81,5 +89,18 @@ void DArtBookMenu::vf09(float elapsed) {
     if (m_child250) m_child250->vf09(elapsed);
     if (m_child258) m_child258->vf09(elapsed);
     if (m_child260) m_child260->vf09(elapsed);
+}
+
+void DArtBookMenu::StateStart() {
+    if (GetPrevCount() == 0) {
+        m_value268 = 0;
+        static_cast<DArtBookMainUI*>(m_child248)->SetValue66D850(0);
+        sub_1404c2070(static_cast<ArtBookBg*>(m_child240));
+    }
+    if ((m_ui40 || OggyBase::vf07()) && m_child248->vf07()) {
+        sub_1404c1dc0(dat_141587dd8);
+        sub_1402c83f0(this, 1, 0);
+        SetState(&DArtBookMenu::StateAfterStart);
+    }
 }
 }}}  // namespace XG::Game::Menu

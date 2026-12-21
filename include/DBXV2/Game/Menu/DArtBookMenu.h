@@ -47,8 +47,10 @@ public:
     void vf09(float elapsed) override;
     void vf11(Eva::EmDrawContext* context) override;
 private:
-    // GUESS: name. Initial procedure state (0x1404ebb20), implementation external.
+    // GUESS: name. Initial procedure state (0x1404ebb20).
     void StateStart();
+    // GUESS: name by position, 0x1404eb280; body remains unread/external.
+    void StateAfterStart();
 
     // Owned UI children; vf07/vf09/vf11 drive them through Common::OggyBase
     // slots 7/9/11 and the destructor deletes them virtually.

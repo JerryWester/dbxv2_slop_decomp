@@ -3597,7 +3597,7 @@ functions = ["0x1404c39a0", "0x1404c3a70", "0x1404c3ac0", "0x1404c3af0", "0x1404
 [[unit]]
 name = "Game/Menu/DArtBookMenu"
 complete = true
-functions = ["0x1404eac20", "0x1404eae50", "0x1404eb060", "0x1404eb010", "0x1404eb004", "0x1404eb190", "0x1404eb230", "0x1404ec430"]
+functions = ["0x1404eac20", "0x1404eae50", "0x1404eb004", "0x1404eb010", "0x1404eb060", "0x1404eb190", "0x1404eb230", "0x1404ebb20", "0x1404ec430"]
 
 [[unit]]
 name = "Game/Menu/DArtIllustSearch"
