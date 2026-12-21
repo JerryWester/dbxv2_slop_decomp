@@ -1,4 +1,5 @@
 #include "Game/Common/System/CFontManager.h"
+#include "Game/Battle/CharacterFileHandle.h"
 #include "Game/Common/FileSystemAccess.h"
 #include "XG/Heap.h"
 
@@ -12,23 +13,6 @@ extern "C" __declspec(dllimport) void IggyFontSetFallbackFontUTF8(const char* na
 
 namespace XG {
 namespace Game {
-
-namespace Battle {
-
-// Asynchronous file request handle returned by IFileSystem::Request.
-class CharacterFileHandle {
-public:
-    virtual void vf00() = 0;
-    virtual int IsReady() = 0;          // +0x08
-    virtual void vf02() = 0;
-    virtual void vf03() = 0;
-    virtual const void* GetData() = 0;  // +0x20
-    virtual void vf05() = 0;
-    virtual void vf06() = 0;
-    virtual unsigned int GetSize() = 0;  // +0x38
-};
-
-}  // namespace Battle
 
 namespace Common {
 
@@ -309,7 +293,7 @@ void CFontManager::LoadFont(unsigned int index) {
 }
 
 void CFontManager::Update() {
-    if (m_use_common && m_common_file != nullptr && m_common_font == nullptr && m_common_file->IsReady()) {
+    if (m_use_common && m_common_file != nullptr && m_common_font == nullptr && m_common_file->IsLoaded()) {
         const void* data = m_common_file->GetData();
         unsigned int size = m_common_file->GetSize();
         m_common_font = sub_140790710()->RegisterFont("fallback", data, size, nullptr, 0);
@@ -321,9 +305,9 @@ void CFontManager::Update() {
         }
     }
     for (unsigned int i = 0; i < 2; ++i) {
-        if (IsLoading(i) && m_files[i].p0->IsReady() &&
-            (m_files[i].p1 == nullptr || m_files[i].p1->IsReady()) &&
-            (m_files[i].p2 == nullptr || m_files[i].p2->IsReady())) {
+        if (IsLoading(i) && m_files[i].p0->IsLoaded() &&
+            (m_files[i].p1 == nullptr || m_files[i].p1->IsLoaded()) &&
+            (m_files[i].p2 == nullptr || m_files[i].p2->IsLoaded())) {
             const void* data = m_files[i].p0->GetData();
             unsigned int size = m_files[i].p0->GetSize();
             const void* tex_data = nullptr;

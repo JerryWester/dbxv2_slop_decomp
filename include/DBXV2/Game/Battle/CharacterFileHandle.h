@@ -13,9 +13,12 @@ class CharacterFileHandle {
 public:
     virtual int IsFailed() const = 0;         // [0]
     virtual int IsLoaded() const = 0;         // [1]
-    virtual void vf02() = 0;                  // [2]
+    virtual int vf02() = 0;                   // [2] int result observed in Sound callers
     virtual void vf03() = 0;                  // [3]
     virtual const void* GetData() const = 0;  // [4]
+    virtual const char* GetPathBuffer() const = 0;  // [5] GUESS name, inferred path query
+    virtual void vf06() = 0;                  // [6] reserved, contract unknown
+    virtual unsigned int GetSize() const = 0;  // [7]
 };
 
 }  // namespace Battle
