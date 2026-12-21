@@ -14438,16 +14438,16 @@
 0x1402d517f 0x11 frag_1402d517f kind=frag
 0x1402d5190 0x101 sub_1402d5190 kind=func
 0x1402d55a0 0x268 sub_1402d55a0 kind=func
-0x1402d5810 0xc0 XG::Game::Common::CSoundPlay::CSoundPlay_ctor_or_dtor_1 kind=func  # guess
+0x1402d5810 0xc0 ??0CSoundPlay@Common@Game@XG@@QEAA@XZ kind=func  # guess
 0x1402d58f0 0x3c ??_G?$Singleton@VCSoundPlay@Common@Game@XG@@@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1402d5930 0x98 ??_GCSoundPlay@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1402d59d0 0x3f sub_1402d59d0 kind=func
-0x1402d5a10 0x236 sub_1402d5a10 kind=func
+0x1402d59d0 0x3f ?Stop@CSoundPlay@Common@Game@XG@@QEAAXXZ kind=func
+0x1402d5a10 0x236 ?Play@CSoundPlay@Common@Game@XG@@QEAAHHH@Z kind=func
 0x1402d5c46 0x1a5 frag_1402d5c46 kind=frag
 0x1402d5deb 0x6 frag_1402d5deb kind=frag
-0x1402d5e00 0xe sub_1402d5e00 kind=leaf
-0x1402d5e10 0x49 sub_1402d5e10 kind=func
-0x1402d5e60 0xc6 sub_1402d5e60 kind=func
+0x1402d5e00 0xe ?ApplyVolume@CSoundPlay@Common@Game@XG@@QEAAXM@Z kind=leaf
+0x1402d5e10 0x49 ?FadeOut@CSoundPlay@Common@Game@XG@@QEAAXH@Z kind=func
+0x1402d5e60 0xc6 ?Update@CSoundPlay@Common@Game@XG@@QEAAXXZ kind=func
 0x1402d5f26 0x84 frag_1402d5f26 kind=frag
 0x1402d5faa 0x43 frag_1402d5faa kind=frag
 0x1402d5fed 0x6 frag_1402d5fed kind=frag
@@ -74000,3 +74000,6 @@
 0x14148e458 0x8 ?g_14148e458@Message@Common@Game@XG@@3PEB_WEB kind=data  # inferred UTF-16 fallback pointer,contents unreviewed; claim #1357
 
 0x141587ac8 0x8 ?g_fallback_handle@Sound@Game@XG@@3PEAVHandle@123@EA kind=data  # GUESS name; #1503/C637 System-owned fallback, initialization allocation supplied, Shutdown virtual-delete/null
+0x140fa73e8 0x8 ??_7CSoundPlay@Common@Game@XG@@6B@ kind=data  # #1504/C644 supplied identity only;contents unread
+0x140fa73d8 0x8 ??_7?$Singleton@VCSoundPlay@Common@Game@XG@@@XG@@6B@ kind=data  # #1504/C644 supplied identity only;contents unread
+0x141568200 0x8 ?instance@?1??Instance@?$Singleton@VCSoundPlay@Common@Game@XG@@@XG@@CAAEAPEAVCSoundPlay@Common@Game@3@XZ@4PEAV4563@EA kind=data  # #1504/C644 supplied identity only;contents unread
