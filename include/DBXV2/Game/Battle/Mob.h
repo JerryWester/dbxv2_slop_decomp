@@ -71,6 +71,19 @@ struct MobSubA10 {
     unsigned short m_kind40;         // +0x40 (Mob +0xa50)
     unsigned char m_pad42[0xbe];
 };
+// What IgnoresHit reads from the hit that arrives (GUESS: layout of a larger record).
+struct MobHitSource {
+    unsigned char m_pad00[0x19];
+    unsigned char m_kind19;  // +0x19; 0x33, 0x34, 0x41 and 0x48..0x4d are ignored
+    unsigned char m_pad1a[0x17];
+    unsigned char m_team31;  // +0x31; compared with Mob +0x2300 in GBB mode
+};
+// The action an IsAirborne check is made for.
+struct MobActionRef {
+    unsigned char m_pad00[0x20];
+    short m_bacId20;  // +0x20
+};
+
 struct MobSubB10 {
     ~MobSubB10();                    // sub_1401062f0
     void Reset();                    // sub_140109460 (GUESS: name)
@@ -82,6 +95,7 @@ struct MobSubB10 {
     void Func109DD0(Mob* source, float a, float b, float c);  // observed caller ABI
     void Func108C30(int value);  // observed caller ABI,0x140108c30
     int Func108810(int value);   // observed caller ABI, 0x140108810
+    int Func108610();            // sub_140108610
     void Func109B30(int value);  // observed caller ABI, 0x140109b30
     unsigned char m_data[0x4a0];
 };
@@ -789,12 +803,18 @@ public:
     void SetVelocity(const Eva::EmVector* velocity, float decay);  // 0x1400cea50 (GUESS: name)
     void SetActionRate(float rate);  // 0x1400d70a0 (GUESS: name)
     int IsInvincible();             // 0x1400e2d50 (GUESS: name)
+    int IgnoresHit(const MobHitSource* source);  // 0x1400e2e10 (GUESS: name)
+    int IsAirborne(const MobActionRef* action);  // 0x1400cf600 (GUESS: name)
+    void PlayEffect(int arg, int effectId, int attach);  // 0x1400d30d0 (GUESS: name)
+    void SetEffect29(int stop, int immediate);  // 0x1400c2f30 (GUESS: name)
+    float GetBoostedFactor();       // 0x1400c9430 (GUESS: name)
     void Func0D6F70();              // 0x1400d6f70
     void Func0D7030();              // 0x1400d7030
     void RotateToWorld(Eva::EmVector* v) const;  // 0x1400d18c0 (GUESS: name)
     void RemoveYaw(Eva::EmVector* v) const;      // 0x1400df180 (GUESS: name)
     Eva::EmVector GetUp() const;    // 0x1400c8950
     void ResetMovement();           // 0x1400e56a0 (GUESS: name)
+    void ResetDamageState();        // 0x1400e5510 (GUESS: name)
     void ReplaceAction(int bacId);  // 0x1400c4340 (GUESS: name)
     void ClearSkillOverride();      // 0x1400d55d0 (GUESS: name)
     void Func0EAFD0(float arg);     // sub_1400eafd0
@@ -1174,9 +1194,11 @@ private:
     MobSub1D04 m_sub1d04;               // +0x1d04 (0x24B)
     MobSub602E0 m_sub1d28;              // +0x1d28 (0x18B)
     MobSub6F480 m_sub1d40;              // +0x1d40 (0x18B)
-    unsigned char m_pad1d58[0x18];      // +0x1d58
+    unsigned char m_pad1d58[0x08];      // +0x1d58
+    Eva::EmVector m_vec1d60;            // +0x1d60
     Eva::EmVector m_hitDir1d70;         // +0x1d70, direction the last hit pushes in
-    unsigned char m_pad1d80[0x14];      // +0x1d80
+    Eva::EmVector m_vec1d80;            // +0x1d80
+    unsigned char m_pad1d90[0x04];      // +0x1d90
     unsigned short m_kind1d94;          // +0x1d94; 6 and 0x15 make vf74 return 8
     unsigned char m_pad1d96[0x26];      // +0x1d96
     float m_hitSpeed1dbc;               // +0x1dbc
@@ -1187,9 +1209,12 @@ private:
     unsigned short m_hitTime1de2;       // +0x1de2
     unsigned char m_pad1de4[0x14];      // +0x1de4
     unsigned int m_hitFlags1df8;        // +0x1df8
-    unsigned char m_pad1dfc[0x24];      // +0x1dfc
+    unsigned char m_pad1dfc[0x1c];      // +0x1dfc
+    unsigned __int64 m_value1e18;       // +0x1e18
     Mob* m_link1e20[3];                 // +0x1e20..+0x1e38
-    unsigned char m_pad1e38[0x14];      // +0x1e38
+    unsigned __int64 m_value1e38;       // +0x1e38
+    unsigned __int64 m_value1e40;       // +0x1e40
+    int m_value1e48;                    // +0x1e48
     float m_lastDamage1e4c;             // +0x1e4c
     float m_comboDamage1e50;            // +0x1e50
     float m_comboDamageBy1e54[14];      // +0x1e54..+0x1e8c, per attacker
@@ -1213,9 +1238,16 @@ private:
     float m_pullTime1ef8;               // +0x1ef8
     unsigned char m_pad1efc[0x04];      // +0x1efc
     MobVec4 m_vec1f00;                  // +0x1f00
-    unsigned char m_pad1f10[0x20];      // +0x1f10
+    int m_value1f10;                    // +0x1f10
+    int m_value1f14;                    // +0x1f14
+    int m_value1f18;                    // +0x1f18
+    unsigned char m_pad1f1c[0x04];      // +0x1f1c
+    Eva::EmVector m_vec1f20;            // +0x1f20
     int m_value1f30;                    // +0x1f30
-    unsigned char m_pad1f34[0x94];      // +0x1f34
+    int m_value1f34;                    // +0x1f34
+    unsigned char m_pad1f38[0x0c];      // +0x1f38
+    int m_value1f44;                    // +0x1f44
+    unsigned char m_pad1f48[0x80];      // +0x1f48
     int m_knockedOutBy1fc8;             // +0x1fc8
     unsigned char m_pad1fcc[0x04];      // +0x1fcc
     MobSub1FD0 m_sub1fd0;               // +0x1fd0 (0x358B)
@@ -1223,7 +1255,9 @@ private:
     MobSubC0050 m_arr2358[14];          // +0x2358..+0x2518 (0x1c0B)
     MobSubC0050 m_arr2518[14];          // +0x2518..+0x26d8 (0x1c0B)
     int m_count26d8[14];                // +0x26d8..+0x2710
-    unsigned char m_pad2710[0x20];      // +0x2710
+    unsigned char m_pad2710[0x10];      // +0x2710
+    int m_value2720;                    // +0x2720
+    unsigned char m_pad2724[0x0c];      // +0x2724
     int m_unk2730;                      // +0x2730
     unsigned char m_pad2734[0x04];      // +0x2734
     int m_value2738;                    // +0x2738
@@ -1265,6 +1299,8 @@ private:
     int m_value668c;                    // +0x668c
     unsigned char m_pad6690[0x18];      // +0x6690
     int m_value66a8;                    // +0x66a8, cleared by vf61
+    unsigned char m_pad66ac[0x2c];      // +0x66ac
+    int m_effect29On66d8;               // +0x66d8, set while SetEffect29 has effect 0x29 playing
 };
 
 }  // namespace Battle

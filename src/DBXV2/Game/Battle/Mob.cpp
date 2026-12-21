@@ -119,6 +119,7 @@ struct MobBattleSys {
     void Func153AC0(int index);  // sub_140153ac0
     int Func155F70();            // sub_140155f70
     int Func156190();            // sub_140156190
+    int Func155F80();            // sub_140155f80
     int Func156360();            // sub_140156360
     int Func156500();            // sub_140156500
     void Func157D70(int index);  // sub_140157d70
@@ -168,6 +169,7 @@ extern MobQuestSys* g_mob_quest_sys;  // dat_1415681b8
 extern const float g_mob_forward[4];   // dat_140f62cb0 (0, 0, -1)
 extern const XG::Eva::EmVector g_mob_forwardv;  // the same vector
 extern const XG::Eva::EmVector g_mob_upv;       // dat_140f62cd0 (0, 1, 0)
+extern const float g_mob_round_down;  // dat_140f66f80 (0.99999988)
 extern const float g_mob_low_height;  // dat_140f6e508 (1.0)
 extern float g_mob_base_stamina;      // dat_1414878b0 (300.0)
 extern float g_mob_pitch_max;         // dat_141487c80 (80 degrees)
@@ -198,7 +200,51 @@ struct MobTraining {
 };
 extern MobTraining* g_mob_training;  // dat_141568188
 
+// Effect request handed to the VFX system (0x80 bytes).
+struct MobVfxParam {
+    MobVfxParam() {
+        m_effectId00 = 0;
+        m_owner08 = nullptr;
+        m_pos10 = XG::Eva::EmMathConst::vW;
+        m_dir20 = XG::Eva::EmMathConst::vY;
+        m_rot30 = XG::Eva::EmMathConst::vW;
+        m_scale40 = XG::Eva::EmMathConst::vOne;
+        m_value54 = 0.0f;
+        m_value50 = 0;
+        m_value58 = 0;
+        m_value5c = 0;
+        m_value60 = 0;
+        m_value64 = -1;
+        m_value68 = 0;
+        XG::Eva::EmVector zero;
+        zero.x = 0.0f;
+        zero.y = 0.0f;
+        zero.z = 0.0f;
+        zero.w = 0.0f;
+        m_value70 = zero;
+    }
+    int m_effectId00;
+    int m_pad04;
+    XG::Game::Vfx::IVfxOwner* m_owner08;
+    XG::Eva::EmVector m_pos10;
+    XG::Eva::EmVector m_dir20;
+    XG::Eva::EmVector m_rot30;
+    XG::Eva::EmVector m_scale40;
+    int m_value50;
+    float m_value54;
+    unsigned short m_value58;
+    unsigned short m_pad5a;
+    unsigned int m_value5c;
+    unsigned int m_value60;
+    int m_value64;
+    int m_value68;
+    int m_pad6c;
+    XG::Eva::EmVector m_value70;
+};
+
 struct MobVfxSystem {
+    void Play(const MobVfxParam* param, int arg3, int arg4, int arg5, int arg6, int arg7);  // nt_effects_and_vfx_140965080
+    void Stop(const MobVfxParam* param, int arg3, int arg4);  // sub_140964230
     void Func963CF0(XG::Game::Vfx::IVfxOwner* owner);  // sub_140963cf0
     void Func963930(XG::Game::Vfx::IVfxOwner* owner, unsigned int mask, int arg3);  // sub_140963930 (mask is a bit set)
 };
@@ -230,6 +276,8 @@ void MobFunc105290(XG::Game::Battle::Mob* mob);          // sub_140105290
 void MobBodyAnimSetFrame(XG::Game::Battle::MobBodyAnim* anim, float frame);  // sub_14028b8f0
 int MobCheckAltCancel(XG::Game::Battle::Mob* mob);       // sub_1402793e0
 int MobFunc120520(XG::Game::Battle::Mob* mob);           // sub_140120520
+int MobFunc1205B0(XG::Game::Battle::Mob* mob);           // sub_1401205b0
+int MobQuestFlagTest(int flag);
 int MobFunc10BB20(XG::Game::Battle::Mob* mob, XG::Game::Battle::MobHitRecord* record);  // sub_14010bb20
 int MobIsKind1(int kind);                                // sub_140279ac0
 
@@ -3209,6 +3257,203 @@ void Mob::ClearSkillOverride() {
     m_sub6430.m_value1e8 = 0;
     m_sub6430.m_value1ec = -1;
     m_sub6430.m_value1f0 = 0;
+}
+
+}  // namespace Battle
+}  // namespace Game
+}  // namespace XG
+
+namespace XG {
+namespace Game {
+namespace Battle {
+
+// 0x1400e5510: forgets the last hit, the combo, the push and the pull.
+void Mob::ResetDamageState() {
+    m_vec1d60 = Eva::EmMathConst::vZero;
+    m_hitDir1d70 = Eva::EmMathConst::vZero;
+    m_vec1d80 = Eva::EmMathConst::vZero;
+    m_value2720 = 0;
+    std::memset(&m_kind1d94, 0, 0x80);
+    m_value1e18 = 0;
+    m_link1e20[0] = nullptr;
+    m_link1e20[1] = nullptr;
+    m_link1e20[2] = nullptr;
+    m_value1e38 = 0;
+    m_value1e40 = 0;
+    m_value1e48 = 0;
+    m_lastDamage1e4c = 0.0f;
+    m_comboDamage1e50 = 0.0f;
+    m_comboCount1e8c = 0;
+    m_comboMob1e90 = nullptr;
+    m_invincibleTime1e98 = 0.0f;
+    m_code1e9c = -1;
+    m_time1ea0 = 0.0f;
+    vf78(-1, 0);
+    m_value1ea8 = -1.0f;
+    m_value1eac = -1.0f;
+    m_value1eb0 = -1.0f;
+    m_push1ec0 = Eva::EmMathConst::vZero;
+    m_pushDecay1ed0 = 0.0f;
+    m_pullInAir1ed4 = 0;
+    reinterpret_cast<Eva::EmVector&>(m_pullTarget1ee0) = Eva::EmMathConst::vZero;
+    m_pullSpeed1ef0 = 0.0f;
+    m_pullDecay1ef4 = 0.0f;
+    m_pullTime1ef8 = 0.0f;
+    reinterpret_cast<Eva::EmVector&>(m_vec1f00) = Eva::EmMathConst::vZero;
+    m_value1f10 = -1;
+    m_value1f14 = -1;
+    m_value1f18 = -1;
+    m_vec1f20 = Eva::EmMathConst::vW;
+    m_value2720 = 0;
+    m_value1f34 = 0;
+    m_value1f44 = 0;
+}
+
+// 0x1400e2e10: 1 when this hit has no effect on the fighter.
+int Mob::IgnoresHit(const MobHitSource* source) {
+    MobBattleSys* system = g_mob_battle_sys;
+    if (system == nullptr || system->Func156120(nullptr) != 0) {
+        return 1;
+    }
+    if (system->IsGbbMode() && source != nullptr &&
+        source->m_team31 != m_sub1fd0.m_event_id330) {
+        return 1;
+    }
+    if (source != nullptr) {
+        unsigned char kind = source->m_kind19;
+        if (kind >= 0x33 && (kind <= 0x34 || kind == 0x41 || static_cast<unsigned char>(kind - 0x48) <= 5)) {
+            return 1;
+        }
+    }
+    if (m_sub11d0.m_state3f0 == 0x41) {
+        return 1;
+    }
+    if (MobFunc120BD0(this) != 0) {
+        float time = m_invincibleTime1e98;
+        m_invincibleTime1e98 = 0.0f;
+        int invincible = IsInvincible();
+        m_invincibleTime1e98 = time;
+        if (invincible != 0) {
+            return 1;
+        }
+    }
+    if (MobFunc120520(this) != 0) {
+        if (MobFunc1205B0(this) == 0 || m_sub_b10.Func108610() == 0) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// 0x1400cf600: 1 while the fighter counts as in the air for this action.
+int Mob::IsAirborne(const MobActionRef* action) {
+    if ((m_flags78 & 0x1000) == 0) {
+    unsigned __int64 ground;
+    if (MobCheckAltCancel(this) != 0) {
+        ground = 0x10;
+    } else if (m_owned4e0 != nullptr) {
+        ground = m_owned4e0->m_groundFlagsb8;
+    } else {
+        ground = 0;
+    }
+    if ((ground & 0x10) != 0) {
+        return 1;
+    }
+    if ((m_flags54 & 0x30) != 0) {
+        float height = g_mob_low_height * 0.5f;
+        if (height < 0.0f) {
+            height = g_mob_low_height;
+        }
+        if (IsAboveGround(height) != 0) {
+            return 1;
+        }
+    }
+    if ((m_mode40 == 0 || m_mode40 == 3) && action != nullptr &&
+        static_cast<unsigned int>(m_sub1fd0.m_target_mode164) <= 1) {
+        Mob* target = m_sub1fd0.m_target050;
+        if (target != nullptr && (target->m_flags54 & 0x30) != 0 &&
+            target->IsAboveGround(g_mob_low_height) != 0 &&
+            MobStateFunc120BB0(m_sub1fd0.GetTarget()->m_sub11d0.m_state3f0) == 0 &&
+            reinterpret_cast<MobAction&>(m_sub11d0).HasType0EFlag2(action->m_bacId20) == 0) {
+            return 1;
+        }
+    }
+        if (IsAboveGround(0.5f) != 0) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// 0x1400d30d0: plays an effect at the fighter's feet.
+void Mob::PlayEffect(int arg, int effectId, int attach) {
+    MobVfxSystem* vfx = g_mob_vfx_system;
+    MobVfxParam param;
+    Eva::EmVector pos;
+    if (m_owned4e0 != nullptr && !IsPhysicsOff()) {
+        Eva::EmVector ground = m_owned4e0->GetPos();
+        ground.y = ground.y - m_bodyOffset1b10.y;
+        pos = ground;
+    } else {
+        pos = m_pos1a70;
+    }
+    param.m_effectId00 = effectId;
+    param.m_owner08 = &m_vfx9e0;
+    pos.y = pos.y + m_stats0b0.m_effectHeight24c;
+    param.m_pos10 = pos;
+    param.m_dir20 = Eva::EmMathConst::vW;
+    vfx->Play(&param, arg, 0, attach != 0, -1, -1);
+}
+
+// 0x1400c2f30: starts or ends effect 0x29 for the local fighter.
+void Mob::SetEffect29(int stop, int immediate) {
+    MobBattleSys* system = g_mob_battle_sys;
+    if (system->Func156190() == 0 && system->Func155F80() == 0) {
+        if (g_mob_battle_sys == nullptr || !g_mob_battle_sys->IsLocalPlayer(m_index44)) {
+            return;
+        }
+    }
+    MobVfxSystem* vfx = g_mob_vfx_system;
+    MobVfxParam param;
+    param.m_owner08 = &m_vfx9e0;
+    param.m_effectId00 = 0x29;
+    param.m_dir20 = Eva::EmMathConst::vW;
+    if (stop != 0) {
+        if (m_effect29On66d8 != 0) {
+            if (immediate == 0) {
+                vfx->Play(&param, 0, 6, 1, -1, -1);
+            } else {
+                vfx->Stop(&param, 0, 6);
+            }
+            m_effect29On66d8 = 0;
+        }
+    } else if (m_effect29On66d8 == 0) {
+        vfx->Play(&param, 0, 6, 0, -1, -1);
+        m_effect29On66d8 = 1;
+    }
+}
+
+// 0x1400c9430: factor +0xec, raised by level and stars in two quest modes.
+float Mob::GetBoostedFactor() {
+    float value = m_stats0b0.m_factor0ec;
+    if (xv2p_ProtectIsGbbMode() && (MobQuestFlagTest(0xc) != 0 || MobQuestFlagTest(0xd) != 0)) {
+        float level = static_cast<float>(m_stats0b0.m_level04c) * 0.125f + 1.25f;
+        level = level * level;
+        unsigned char stars = m_sub6430.m_flag164;
+        float extra;
+        if (stars > 1) {
+            float count = static_cast<float>(stars - 1);
+            extra = count * level * 0.005f + count * 0.5f;
+        } else {
+            extra = 0.0f;
+        }
+        float result = (level * 0.005f + extra + 0.5f) * value;
+        if (!(result >= 0.0f)) {
+            result -= g_mob_round_down;
+        }
+        return static_cast<float>(static_cast<int>(result));
+    }
+    return value;
 }
 
 }  // namespace Battle

@@ -32,7 +32,8 @@ struct MobStatsB0 {
     float m_kiGainScale3c;  // +0x03c; Mob+0xec
     unsigned char m_pad40[0x04];  // +0x040
     float m_damageScale44;  // +0x044; Mob+0xf4; scales damage taken while bit4 of m_flags00 is set
-    unsigned char m_pad48[0x08];  // +0x048
+    unsigned char m_pad48[0x04];  // +0x048
+    int m_level04c;  // +0x04c; Mob+0xfc; GetBoostedFactor scales with it (GUESS: name)
     float m_value50;  // +0x050; Mob+0x100; current health (Mob::Damage); preserved by vf61 across sub_1400c9a20
     float m_factor054;  // +0x054; Mob+0x104; maximum health
     float m_recoverable058;  // +0x058; Mob+0x108; share of the damage taken that can be recovered
@@ -98,7 +99,9 @@ struct MobStatsB0 {
     float m_factor16c;  // +0x16c
     unsigned int m_unknown170;  // +0x170
     float m_factor174;  // +0x174
-    unsigned char m_unknown178[0x184];  // +0x178
+    unsigned char m_unknown178[0xd4];  // +0x178
+    float m_effectHeight24c;  // +0x24c; Mob+0x2fc; PlayEffect raises the effect by it (GUESS: name)
+    unsigned char m_unknown250[0xac];  // +0x250
     float m_factor2fc;  // +0x2fc
     int m_partner300;  // +0x300; Mob+0x3b0; partner index,-1 for none
     unsigned char m_pad304[0x08];  // +0x304
