@@ -1007,13 +1007,13 @@ behavior = "Guard dash: plays start/loop/end actions 0x64-0x66 (start skipped ou
 module = "DBXV2"
 name = "Game/Battle/MobShareStateGuardRun"
 band = 4
-reason = "#1399: moving while guarding. 7/10 exact, all written."
+reason = "#1399, #1462: moving while guarding. 10/10 exact."
 scope_reviewed = true
 layout_known = true
 scope_functions = ["0x14012ddf0", "0x14012de40", "0x14012dec0", "0x14012df10", "0x14012df80", "0x14012dfa0", "0x14012e110", "0x14012e490", "0x14012e8a0", "0x14012ea60"]
 scope_notes = "Vtable slots from RTTI, constructor from the state factory 0x140118f20."
 class_recovery = "partial"
-recovery_notes = "OnUpdate (0x373 vs 0x371 bytes): retail restores xmm6 early and reloads the 0.55 stick threshold, cl keeps it in xmm6. SelectMoveBac (0x283 vs 0x29c bytes): retail merges the m_sinceTurn38 resets and tail-calls MobSetGrounded. UpdateVerticalMove (0x94 vs 0xa1 bytes): cl keeps &m_mob08 in rbx where retail reloads this->m_mob08; same as the Run version without its step check."
+recovery_notes = "All listed functions match exactly. The 0.55 stick threshold is read from the tuning table at 0x140f6e4f0 (MobStateTuning.h), so it is reloaded at each use. The hover status bit is held through a const reference."
 behavior = "Guard movement: plays the guard move start, loop and end actions (0x69-0x6b), circles the lock-on target or moves freely like Run, rises and falls with the stick, and switches to GuardDash in move mode 0x0b. Layout and two helpers are shared with MobShareStateRun (folded at 0x14012e720 and 0x14012e7c0)."
 
 [[unit]]

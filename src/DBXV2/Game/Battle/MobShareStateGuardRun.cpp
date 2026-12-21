@@ -413,8 +413,8 @@ int MobShareStateGuardRun::OnUpdate(float dt) {
     if (IsMobRemote(m_mob08) != 0) {
         tilt = 1.0f;
     }
-    m_sinceTurn38 += dt;
     m_stateTimer14 += dt;
+    m_sinceTurn38 += dt;
     UpdateMoveSound();
     UpdateVerticalInput();
     UpdateFacing();
