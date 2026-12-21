@@ -13,6 +13,11 @@
 extern template std::basic_string<char>::basic_string(const char*);
 
 namespace XG { namespace Game { namespace Sound {
+// C605: reviewed constant game table; names and the two unused fields are GUESS.
+struct CueInfo { int type; int unknown04; int unknown08; };
+static_assert(sizeof(CueInfo) == 12, "reviewed cue-table stride");
+extern const CueInfo dat_140fd1934[0x28b];
+
 // Existing shared sound monitor at 0x141587aa0.
 extern Monitor g_sound_monitor;
 // Opaque game-side entry points; names and owning APIs remain unreviewed.
@@ -91,6 +96,18 @@ int System::AreAllHandlesStopped() {
     for (auto it = m_handles.begin(); m_handles.end() != it; ++it)
         if (!(*it)->IsStopped()) return 0;
     return 1;
+}
+
+// The native helper reads the singleton rather than its incoming receiver.
+int System::IsCueBankTypeDisabled(int cue) {
+    System* system = GetInstancePtr();
+    for (int type = 0; type < 5; ++type) {
+        if (system->m_bank_types[type] != 0) {
+            if (type < 0 || type == (cue >= 0x28b ? 0 : dat_140fd1934[cue].type))
+                return 1;
+        }
+    }
+    return 0;
 }
 
 int System::RequestBank(int bank, const char* name, int kind) {
@@ -178,6 +195,24 @@ void sub_1403644c0(System* system) {
             it = system->m_pending_banks.erase(it);
         } else {
             ++it;
+        }
+    }
+}
+}}}
+
+namespace XG { namespace Game { namespace Menu {
+// Existing caller ABI. GUESS behavior: retire the first active sound handle.
+void sub_140363bf0(void* value) {
+    if (value == nullptr) return;
+    Sound::Handle* handle = static_cast<Sound::Handle*>(value);
+    Sound::System* system = Sound::System::GetInstancePtr();
+    MonitorLock lock(Sound::g_sound_monitor);
+    for (auto it = system->m_handles.begin(); system->m_handles.end() != it; ++it) {
+        if (handle == *it) {
+            handle->StopWithReleaseTime(500);
+            system->m_retired.push_back(handle);
+            system->m_handles.erase(it);
+            break;
         }
     }
 }

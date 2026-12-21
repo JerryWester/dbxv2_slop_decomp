@@ -16736,7 +16736,7 @@
 0x140363160 0x96 ?AreAllHandlesStopped@System@Sound@Game@XG@@QEAAHXZ kind=func
 0x140363200 0x11 sub_140363200 kind=leaf
 0x140363220 0xd sub_140363220 kind=leaf
-0x140363230 0x5d sub_140363230 kind=leaf
+0x140363230 0x5d ?IsCueBankTypeDisabled@System@Sound@Game@XG@@QEAAHH@Z kind=func  # GUESS behavior/API; C601/C605 owned helper review
 0x140363290 0x84 sub_140363290 kind=func
 0x140363320 0x3a2 ?RequestBank@System@Sound@Game@XG@@QEAAHHPEBDH@Z kind=func  # inferred, GUESS name
 0x1403636d0 0x9e sub_1403636d0 kind=func

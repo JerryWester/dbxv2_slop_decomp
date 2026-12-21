@@ -6,6 +6,7 @@
 #include <cstddef>
 
 namespace XG { namespace Game { namespace Battle { class CharacterFileHandle; }}}
+namespace XG { namespace Game { namespace Menu { void sub_140363bf0(void* handle); }}}
 
 namespace XG { namespace Game { namespace Sound {
 class Handle;
@@ -26,10 +27,12 @@ public:
     int IsBankLoaded(int bank) const;
     int AreAllHandlesStopped();
     int RequestBank(int bank, const char* name, int kind);  // GUESS name
+    int IsCueBankTypeDisabled(int cue);  // GUESS name; receiver is unused
 
 private:
     // Retain the existing update-helper ABI; its original nominal API is unknown.
     friend void sub_1403644c0(System* system);
+    friend void Menu::sub_140363bf0(void* handle);
     struct BankRequest {
         Battle::CharacterFileHandle* file;
         void* bank;             // opaque provider handle
