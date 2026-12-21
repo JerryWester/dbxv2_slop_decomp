@@ -33,6 +33,7 @@ public:
     void ReleaseBank(int bank);  // GUESS name
     int GetCueFlag(int cue);  // GUESS name; 0x140363110, metadata bit 0
     int ArePendingBanksEmpty() const;  // GUESS name; 0x140363220
+    void SetGroupEnabled(int enabled, int group, float volume);  // GUESS name; 0x140362280
 
 private:
     // Retain the existing update-helper ABI; its original nominal API is unknown.

@@ -497,3 +497,22 @@ int CreateAndResolveCue(int bank, void* cue, int tag, void* source, void* veloci
     return handle->ResolveAndPlay(cue, priority, 0, 0, flags);
 }
 }}}
+
+namespace XG { namespace Game { namespace Sound {
+// GUESS name; 0x140362280. Group arrays are updated before entering the monitor.
+void System::SetGroupEnabled(int enabled, int group, float volume) {
+    if (enabled == 0 && m_group_enabled[group] == 0) return;
+    if (volume == -1.0f) {
+        if (enabled) volume = 1.0f;
+        else volume = 0.0f;
+    }
+    m_group_enabled[group] = enabled;
+    m_group_volumes[group] = volume;
+    MonitorLock lock(g_sound_monitor);
+    for (auto it = m_handles.begin(); m_handles.end() != it; ++it) {
+        Handle* handle = *it;
+        if (enabled) handle->SetPlayerValue(group, volume);
+        else handle->SetPlayerValue(group, 0.0f);
+    }
+}
+}}}

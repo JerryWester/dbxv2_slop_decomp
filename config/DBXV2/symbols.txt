@@ -16719,7 +16719,7 @@
 0x140362180 0x3c ??_G?$Singleton@VSystem@Sound@Game@XG@@@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1403621c0 0x8f ??_GSystem@Sound@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x140362250 0x2c ?AllocateWork@Sound@Game@XG@@YAPEAXPEAXI@Z kind=func  # C623/#1499 GUESS game-owned Sound/System extension
-0x140362280 0xe0 sub_140362280 kind=func
+0x140362280 0xe0 ?SetGroupEnabled@System@Sound@Game@XG@@QEAAXHHM@Z kind=func  # C625c/#1501 GUESS group-control member
 0x140362360 0xe5 ?PlayRegisteredCue@Sound@Game@XG@@YAXHHHHHH@Z kind=func  # C623/#1499 GUESS game-owned Sound/System extension
 0x140362450 0x2f ?UpdateIfReady@System@Sound@Game@XG@@QEAAXXZ kind=func
 0x140362480 0x2af sub_140362480 kind=func
