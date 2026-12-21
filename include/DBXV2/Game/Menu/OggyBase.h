@@ -284,10 +284,13 @@ public:
 
     friend void sub_14066d850(OggyBase* self, int enabled);
     friend void sub_14066dbd0(OggyBase* self);
+    friend void sub_14066d890(OggyBase* self, int first, int second, int third);
 
 protected:
     // GUESS: behavior-derived name. Updates bits in the existing menu flag word.
     void SetMenuFlagMask(int mask, int enabled);  // 0x14066d830
+    // GUESS: registers <path>_<text suffix>.msg in the secondary file table.
+    void SetMessageSourceFile(const char* path, int flags);  // 0x14066d620
 
     bool m_unk1b0;                           // +0x1b0
     union {

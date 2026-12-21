@@ -29637,13 +29637,13 @@
 0x14066d5c0 0xd sub_14066d5c0 kind=leaf
 0x14066d5d0 0xf sub_14066d5d0 kind=leaf
 0x14066d5e0 0x31 sub_14066d5e0 kind=func
-0x14066d620 0x1aa sub_14066d620 kind=func
+0x14066d620 0x1aa ?SetMessageSourceFile@OggyBase@Menu@Game@XG@@IEAAXPEBDH@Z kind=func  # GUESS localized message-file setter; C580/C585
 0x14066d7d0 0xb sub_14066d7d0 kind=leaf
-0x14066d7e0 0x37 sub_14066d7e0 kind=func
+0x14066d7e0 0x37 ?PlayIndexedMenuSound@OggyBaseSe@Menu@Game@XG@@IEAAXH@Z kind=func  # GUESS cue-table forwarding name; C580/C584
 0x14066d820 0x7 sub_14066d820 kind=leaf
 0x14066d830 0x1f ?SetMenuFlagMask@OggyBase@Menu@Game@XG@@IEAAXHH@Z kind=leaf  # behavior-derived name; legacy free-helper ABI aliases; C571/#1474
 0x14066d850 0x32 ?sub_14066d850@Menu@Game@XG@@YAXPEAVOggyBase@123@H@Z kind=leaf  # existing free-helper ABI; C562/#1468
-0x14066d890 0x313 sub_14066d890 kind=func
+0x14066d890 0x313 ?sub_14066d890@Menu@Game@XG@@YAXPEAVOggyBase@123@HHH@Z kind=func  # GUESS: message dispatch helper, observed caller ABI
 0x14066dbb0 0x1f ?vf05@OggyBase@Menu@Game@XG@@UEAAXXZ kind=func   # inferred ABI/table binding; #403
 0x14066dbd0 0x23 ?sub_14066dbd0@Menu@Game@XG@@YAXPEAVOggyBase@123@@Z kind=func  # logical103 includes owned62/6B fragments; C562/#1468
 0x14066dbf3 0x3e frag_14066dbf3 kind=frag
@@ -69014,7 +69014,7 @@
 0x140eb0dde 0x6 sub_140eb0dde kind=leaf
 0x140eb0de4 0x6 sub_140eb0de4 kind=leaf
 0x140eb0dea 0x6 __CxxFrameHandler3 kind=leaf  # C464 identified CxxFrameHandler3 import jump thunk; provider not followed
-0x140eb0df0 0x6 sub_140eb0df0 kind=leaf
+0x140eb0df0 0x6 memmove kind=leaf  # C585 coordinator verified VCRUNTIME140.dll memmove import stub; worker did not read provider
 0x140eb0df6 0x6 sub_140eb0df6 kind=leaf
 0x140eb0dfc 0x6 sub_140eb0dfc kind=leaf
 0x140eb0e02 0x6 sub_140eb0e02 kind=leaf

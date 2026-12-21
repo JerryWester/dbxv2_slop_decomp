@@ -1,6 +1,11 @@
 #include "XG/Heap.h"
 #include "Game/Menu/OggyBaseSe.h"
 #include "XG/OggyManager.h"
+#include "Game/Common/Message/File.h"
+#include <string>
+#include <cstring>
+#include <cwchar>
+
 
 namespace XG {
 namespace Game {
@@ -70,6 +75,76 @@ void sub_1402c7810(Common::OggyBase* self);
 void* sub_1402edf90();
 void* sub_1402ed5d0();
 void sub_14066ce70(void* context);
+
+// Existing client contract for the locale/text suffix; provider body is external.
+const char* sub_1402b9940();
+
+void OggyBase::SetMessageSourceFile(const char* path, int flags) {
+    std::string file(path);
+    file += "_";
+    file += sub_1402b9940();
+    file += ".msg";
+    Battle::SetCharacterFile(&m_char_files, 0, file.c_str(), flags, 0x80);
+}
+
+// GUESS: caller-only contracts. Providers stay external. C586 reviews the
+// generic +8 getter ICF alias at this MsgData callsite, not an account object.
+extern "C" unsigned int sub_140043140(const Common::Message::MsgData* data);
+int sub_1402baa00(int arg);
+std::size_t sub_14066dc50(std::wstring* value, const wchar_t* pattern,
+                         std::size_t position);
+
+void sub_14066d890(OggyBase* self, int first, int, int third) {
+    static_assert(offsetof(OggyBase, m_ui40) == 0x40, "Observed UI pointer offset");
+    static_assert(offsetof(OggyBase, m_char_files) == 0x1b8, "Observed message file table offset");
+    if (!self->m_ui40) {
+        return;
+    }
+    sub_14066dbd0(self);
+    const Common::Message::MsgData* data = static_cast<const Common::Message::MsgData*>(
+        Battle::GetLoadedCharacterFile(&self->m_char_files, 0));
+    if (!data) {
+        return;
+    }
+    OggyManagerSlot12Object* target = sub_140790710()->vf12(first);
+    int count = static_cast<int>(sub_140043140(data));
+    target->vf00(count);
+    for (int i = 0; i < count; ++i) {
+        int mapped = i;
+        const void* name = Common::Message::MsgData::GetName(data, i);
+        const void* text = Common::Message::MsgData::GetText(data, i, 0);
+        if (third && sub_1402baa00(0)) {
+            std::wstring full_name(static_cast<const wchar_t*>(name));
+            std::size_t position = sub_14066dc50(&full_name, L"_LITE", std::wstring::npos);
+            if (position != std::wstring::npos) {
+                std::wstring prefix(static_cast<const wchar_t*>(name));
+                prefix.erase(position);
+                for (int j = 0; j < count; ++j) {
+                    const wchar_t* candidate = static_cast<const wchar_t*>(
+                        Common::Message::MsgData::GetName(data, j));
+                    if (prefix.size() != std::wcslen(candidate)) {
+                        continue;
+                    }
+                    const wchar_t* prefix_chars = prefix.c_str();
+                    bool equal = true;
+                    for (std::size_t k = 0; k < prefix.size(); ++k) {
+                        if (prefix_chars[k] != candidate[k]) {
+                            equal = false;
+                            break;
+                        }
+                    }
+                    if (equal) {
+                        mapped = j;
+                        name = Common::Message::MsgData::GetName(data, j);
+                        break;
+                    }
+                }
+            }
+        }
+        target->vf02(mapped, name, text);
+    }
+    self->SetUiSlot20(1, first);
+}
 
 void OggyBase::vf05() {
     Common::OggyBase::vf05();
@@ -151,6 +226,15 @@ inline OggyBaseSe::~OggyBaseSe() {
 static const int s_menu_event_cues[13] = {
     0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12
 };
+
+void OggyBaseSe::PlayIndexedMenuSound(int index) {
+    static_assert(offsetof(OggyBaseSe, m_se_fields) + offsetof(FieldView, service_handle) == 0x1e0,
+                  "Observed service handle offset");
+    void* handle = m_se_fields.service_handle;
+    if (handle) {
+        sub_1403613f0(handle, s_menu_event_cues[index], 0, 0, 0, 0);
+    }
+}
 
 void OggyBaseSe::vf16(const OggyEventPrefix* event) {
     if (event->value_count < 1) return;

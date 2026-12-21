@@ -32,6 +32,9 @@ public:
     void vf16(const OggyEventPrefix* event) override;
 
 protected:
+    // GUESS: uses the existing cue table with an unchecked signed index.
+    void PlayIndexedMenuSound(int index);  // 0x14066d7e0
+
     // Required access prefix, not a recovered complete base layout. The
     // service handle occupies +0x1e0..+0x1e7. DArtBookMenu's RTTI places a
     // separate nonempty procedure base at +0x1f0 (#452), bounding this view.

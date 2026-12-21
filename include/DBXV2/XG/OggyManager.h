@@ -13,12 +13,16 @@ public:
                             unsigned int height) = 0;  // +0x18
 };
 
-// GUESS: distinct borrowed result of manager slot12. Only this call is known;
-// no object extent, ownership or relationship to OggyTextureSet is recovered.
+// GUESS: distinct borrowed result of manager slot12. Only slots0/2 are observed;
+// slot1 is unknown. No full extent, ownership or relationship to OggyTextureSet
+// is recovered. Names/text retain the MsgData API\'s opaque pointer contract.
 class OggyManagerSlot12Object {
 public:
     virtual void vf00(int value) = 0;
+    virtual void vf01() = 0;  // Unreviewed placeholder, +0x08.
+    virtual void vf02(int mapped, const void* name, const void* text) = 0;  // +0x10
 };
+static_assert(sizeof(OggyManagerSlot12Object) == 8, "Observed vptr-only borrowed prefix");
 
 class OggyManager {
 public:
