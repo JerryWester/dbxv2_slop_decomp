@@ -5640,7 +5640,7 @@
 0x140137740 0x146 XG::Game::Battle::MobShareStateSwayFOK::vf01 kind=func  # guess
 0x140137890 0x146 XG::Game::Battle::MobShareStateSwayGKS::vf01 kind=func  # guess
 0x1401379e0 0xfe XG::Game::Battle::MobShareStateSwaySkill::vf01 kind=func  # guess
-0x140137ae0 0x51 XG::Game::Battle::MobShareStateTaiyou::vf01 kind=func  # guess
+0x140137ae0 0x51 ?OnEnter@MobShareStateTaiyou@Battle@Game@XG@@UEAAXXZ kind=func
 0x140137b40 0x3f ??0MobShareStateTimeStopDamageBase@Battle@Game@XG@@QEAA@PEAVMob@123@HHPEBD@Z kind=func
 0x140137b80 0x196 ?SetTimeStopEffect@MobShareStateTimeStopDamage@Battle@Game@XG@@AEAAXH@Z kind=func
 0x140137d20 0xaf ?OnExit@MobShareStateTimeStopDamage@Battle@Game@XG@@UEAAXXZ kind=func

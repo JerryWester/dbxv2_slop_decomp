@@ -1818,6 +1818,14 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/MobShareStateTaiyou"
+source = "src/DBXV2/Game/Battle/MobShareStateTaiyou.cpp"
+complete = true
+functions = [
+  "0x140137ae0",
+]
+
+[[unit]]
 name = "Game/Battle/MobShareStateTimeStopDamage"
 source = "src/DBXV2/Game/Battle/MobShareStateTimeStopDamage.cpp"
 complete = false

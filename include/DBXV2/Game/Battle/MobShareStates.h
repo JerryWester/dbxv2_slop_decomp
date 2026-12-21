@@ -138,14 +138,6 @@ public:
 };
 static_assert(sizeof(MobShareStateInvincibleSway) == 0x28, "MobShareStateInvincibleSway size");
 
-class MobShareStateTaiyou : public MobStateShareBase {
-public:
-    explicit MobShareStateTaiyou(Mob* mob) : MobStateShareBase(mob, MOB_STATE_TAIYOU, -1) {}
-    void OnEnter() override;                  // [1] 0x140137ae0
-    int OnUpdate(float dt) override;          // [3] 0x14012b160
-};
-static_assert(sizeof(MobShareStateTaiyou) == 0x28, "MobShareStateTaiyou size");
-
 class MobShareStateCmnReaction : public MobStateShareBase {
 public:
     explicit MobShareStateCmnReaction(Mob* mob) : MobStateShareBase(mob, MOB_STATE_CMN_REACTION, -1) {
