@@ -2,6 +2,7 @@
 #include "Game/Sound/Handle.h"
 #include "Game/Battle/CharacterFileHandle.h"
 #include "Game/Common/FileSystemAccess.h"
+#include "Game/Common/CSoundPlay.h"
 #include "Game/Common/FrameTiming.h"
 #include "XG/Monitor.h"
 #include "XG/Heap.h"
@@ -24,6 +25,8 @@ extern Monitor g_sound_monitor;
 // Opaque game-side entry points; names and owning APIs remain unreviewed.
 extern int sub_140043140(Handle* handle);
 extern int sub_1400433d0(Handle* handle);
+// Existing filesystem existence query; same caller contract as QSTResourceManager.
+extern int sub_1402dca90(const char* path);
 extern void sub_1403644c0(System* system);
 extern "C" void sub_14099c4e8();
 // Opaque provider boundaries: only arguments explicitly passed by ReleaseBank.
@@ -164,6 +167,13 @@ void System::ReleaseBank(int bank) {
         m_bank_info[bank].kind = 0;
         m_bank_info[bank].uses = 0;
     }
+}
+
+int System::BankFileExists(const char* name) {
+    std::string path("data/sound/");
+    path.append(name);
+    path.append(".acb", 4);
+    return sub_1402dca90(path.c_str());
 }
 
 int System::RequestBank(int bank, const char* name, int kind) {
@@ -524,8 +534,9 @@ void System::SetGroupEnabled(int enabled, int group, float volume) {
 }}}
 
 namespace XG { namespace Game { namespace Sound {
-// C633: opaque borrowed fallback value; no owner or initialization is inferred.
-extern Handle* dat_141587ac8;
+// C637: System-owned fallback. Supplied initialization allocates Handle(0,0,0,0,0);
+// the independently reviewed Shutdown deletes it and clears this pointer.
+extern Handle* g_fallback_handle;
 extern "C" void sub_140995f94(void* player);  // opaque provider reset boundary
 
 // GUESS reconstruction helper; C635 supports this inline acquisition boundary.
@@ -560,7 +571,7 @@ Handle* CreateHandle(int cue, int keep_playing) {
             void* player = system->AcquirePlayer(cue, keep_playing);
             Handle* handle = XG_NEW Handle(cue, cue >= 0x28b ? 0 : dat_140fd1930[cue].category,
                                          keep_playing, player, system->m_runtime_banks[cue]);
-            if (handle == nullptr) return dat_141587ac8;
+            if (handle == nullptr) return g_fallback_handle;
             if (system->m_handles.size() < 0x120) {
                 system->m_handles.push_back(handle);
             } else {
@@ -622,4 +633,70 @@ update_handles:
         }
     }
 }
+// Opaque provider boundaries observed only in this game shutdown caller.
+extern "C" void sub_14099513c(void* player);
+extern "C" void sub_1409a1960(void* object);
+extern "C" void sub_1409932cc();
+extern "C" void sub_1409a1270();
+extern "C" void sub_14099fa1c();
+extern "C" void sub_14099cfb4(int state);
+extern "C" void sub_1409a2be8();
+
+void System::Shutdown() {
+    if (m_initialized == 0) return;
+    {
+        MonitorLock lock(g_sound_monitor);
+        Singleton<Common::CSoundPlay>::GetInstancePtr()->Stop();
+        for (auto it = m_handles.begin(); m_handles.end() != it; ++it) {
+            Handle* handle = *it;
+            if (handle->GetUnknown10() != 0) delete handle;
+        }
+        m_handles.clear();
+        for (auto it = m_retired.begin(); m_retired.end() != it; ++it) delete *it;
+        m_retired.clear();
+        sub_14099ef74();
+        void** runtime_player = m_runtime_players;
+        PlayerSlot* slot = m_players;
+        for (std::size_t remaining = 0x100; remaining != 0;
+             --remaining, ++runtime_player, ++slot) {
+            sub_14099513c(*runtime_player);
+            *runtime_player = nullptr;
+            slot->player = nullptr;
+            slot->bank = -1;
+            slot->unknown0c = 0;
+            slot->references = 0;
+        }
+        sub_14099ef98();
+    }
+    if (g_fallback_handle != nullptr) {
+        delete g_fallback_handle;
+        g_fallback_handle = nullptr;
+    }
+    if (m_unknown120 != nullptr) {
+        sub_1409a1960(m_unknown120);
+        m_unknown120 = nullptr;
+    }
+    std::memset(m_runtime_banks, 0, sizeof(m_runtime_banks));
+    std::memset(m_banks, 0, sizeof(m_banks));
+    BankInfo* info = m_bank_info;
+    for (std::size_t remaining = 0x28b; remaining != 0; --remaining, ++info) {
+        std::memset(info->name, 0, sizeof(info->name));
+        info->kind = 0;
+        info->uses = 0;
+    }
+    sub_14099ef74();
+    sub_1409932cc();
+    sub_14099ef98();
+    for (auto it = m_bank_requests.begin(); it != m_bank_requests.end(); ++it) {
+        if (it->file != nullptr) Common::ReleaseFile(it->file);
+    }
+    m_bank_requests.clear();
+    m_pending_banks.clear();
+    sub_1409a1270();
+    sub_14099fa1c();
+    sub_14099cfb4(m_state);
+    sub_1409a2be8();
+    m_initialized = 0;
+}
+
 }}}

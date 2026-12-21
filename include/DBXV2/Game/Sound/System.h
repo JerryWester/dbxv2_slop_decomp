@@ -18,6 +18,7 @@ class System : public Singleton<System> {
 public:
     System();
     ~System() override;
+    void Shutdown();  // GUESS name; 0x140362480
     void UpdateIfReady();
     void Update();
     Handle* GetHandle(int index);
@@ -26,6 +27,7 @@ public:
     float GetCategoryVolume(int category) const;
     int IsBankLoaded(int bank) const;
     int AreAllHandlesStopped();
+    int BankFileExists(const char* name);  // GUESS name; 0x140363030, receiver unused
     int RequestBank(int bank, const char* name, int kind);  // GUESS name
     int IsCueBankTypeDisabled(int cue);  // GUESS name; receiver is unused
     int IsRuntimeBankLoaded(int bank) const;  // GUESS name; runtime handle presence

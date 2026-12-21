@@ -16722,7 +16722,7 @@
 0x140362280 0xe0 ?SetGroupEnabled@System@Sound@Game@XG@@QEAAXHHM@Z kind=func  # C625c/#1501 GUESS group-control member
 0x140362360 0xe5 ?PlayRegisteredCue@Sound@Game@XG@@YAXHHHHHH@Z kind=func  # C623/#1499 GUESS game-owned Sound/System extension
 0x140362450 0x2f ?UpdateIfReady@System@Sound@Game@XG@@QEAAXXZ kind=func
-0x140362480 0x2af sub_140362480 kind=func
+0x140362480 0x2af ?Shutdown@System@Sound@Game@XG@@QEAAXXZ kind=func
 0x140362730 0x2c ?FreeWork@Sound@Game@XG@@YAXPEAX0@Z kind=func  # C623/#1499 GUESS game-owned Sound/System extension
 0x140362760 0x214 ?CreateHandle@Sound@Game@XG@@YAPEAVHandle@123@HH@Z kind=func  # C633/#1502 GUESS System factory/drain API
 0x140362980 0x6c ?GetHandle@System@Sound@Game@XG@@QEAAPEAVHandle@234@H@Z kind=func
@@ -16730,7 +16730,7 @@
 0x140362a60 0x13 ?GetHandleCount@System@Sound@Game@XG@@QEBA_KXZ kind=leaf
 0x140362a80 0x1a ?GetCategoryVolume@System@Sound@Game@XG@@QEBAMH@Z kind=leaf
 0x140362aa0 0x58d sub_140362aa0 kind=func
-0x140363030 0xdc sub_140363030 kind=func
+0x140363030 0xdc ?BankFileExists@System@Sound@Game@XG@@QEAAHPEBD@Z kind=func
 0x140363110 0x29 ?GetCueFlag@System@Sound@Game@XG@@QEAAHH@Z kind=func  # C623/#1499 GUESS game-owned Sound/System extension
 0x140363140 0x11 ?IsBankLoaded@System@Sound@Game@XG@@QEBAHH@Z kind=leaf
 0x140363160 0x96 ?AreAllHandlesStopped@System@Sound@Game@XG@@QEAAHXZ kind=func
@@ -73998,3 +73998,5 @@
 0x141582dc0 0x8 ?g_141582dc0@Message@Common@Game@XG@@3PEAVCTextDrawResource@1234@EA kind=data  # #1321 C374: neutral CTextDrawResource* registration; contents unread
 0x141582dc8 0x8 ?g_141582dc8@Message@Common@Game@XG@@3PEAVTextDrawManager@1234@EA kind=data  # #1333/#1338: exact typed registration from owned creation; contents unread
 0x14148e458 0x8 ?g_14148e458@Message@Common@Game@XG@@3PEB_WEB kind=data  # inferred UTF-16 fallback pointer,contents unreviewed; claim #1357
+
+0x141587ac8 0x8 ?g_fallback_handle@Sound@Game@XG@@3PEAVHandle@123@EA kind=data  # GUESS name; #1503/C637 System-owned fallback, initialization allocation supplied, Shutdown virtual-delete/null
