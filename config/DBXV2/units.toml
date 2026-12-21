@@ -1539,6 +1539,16 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/MobShareStateDokabaki"
+source = "src/DBXV2/Game/Battle/MobShareStateDokabaki.cpp"
+complete = true
+functions = [
+  "0x140129100",
+  "0x140129110",
+  "0x140129320",
+]
+
+[[unit]]
 name = "Game/Battle/MobShareStateDown"
 source = "src/DBXV2/Game/Battle/MobShareStateDown.cpp"
 complete = true
@@ -1554,6 +1564,15 @@ complete = false
 functions = [
   "0x140129760",
   "0x140129c50",
+]
+
+[[unit]]
+name = "Game/Battle/MobShareStateEvent"
+source = "src/DBXV2/Game/Battle/MobShareStateEvent.cpp"
+complete = true
+functions = [
+  "0x140129d10",
+  "0x140129d90",
 ]
 
 [[unit]]
@@ -1601,7 +1620,7 @@ functions = [
 [[unit]]
 name = "Game/Battle/MobShareStateGuardBreak"
 source = "src/DBXV2/Game/Battle/MobShareStateGuardBreak.cpp"
-complete = false
+complete = true
 functions = [
   "0x14012caa0",
 ]
@@ -1640,6 +1659,44 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/MobShareStateHirameki"
+source = "src/DBXV2/Game/Battle/MobShareStateHirameki.cpp"
+complete = true
+functions = [
+  "0x14012eb00",
+  "0x14012eb60",
+]
+
+[[unit]]
+name = "Game/Battle/MobShareStateHypno"
+source = "src/DBXV2/Game/Battle/MobShareStateHypno.cpp"
+complete = true
+functions = [
+  "0x14012ec10",
+  "0x14012ecb0",
+]
+
+[[unit]]
+name = "Game/Battle/MobShareStateHypnoPrev"
+source = "src/DBXV2/Game/Battle/MobShareStateHypnoPrev.cpp"
+complete = false
+functions = [
+  "0x14012edb0",
+  "0x14012edc0",
+  "0x14012ee20",
+]
+
+[[unit]]
+name = "Game/Battle/MobShareStateHypnoRecovery"
+source = "src/DBXV2/Game/Battle/MobShareStateHypnoRecovery.cpp"
+complete = true
+functions = [
+  "0x14012ef40",
+  "0x14012ef90",
+  "0x14012efd0",
+]
+
+[[unit]]
 name = "Game/Battle/MobShareStateInvincibleSway"
 source = "src/DBXV2/Game/Battle/MobShareStateInvincibleSway.cpp"
 complete = true
@@ -1662,7 +1719,7 @@ functions = [
 [[unit]]
 name = "Game/Battle/MobShareStateJustGuard"
 source = "src/DBXV2/Game/Battle/MobShareStateJustGuard.cpp"
-complete = false
+complete = true
 functions = [
   "0x14012fd70",
   "0x14012ffb0",
@@ -1713,6 +1770,25 @@ functions = [
   "0x1401311a0",
   "0x140131210",
   "0x1401312d0",
+]
+
+[[unit]]
+name = "Game/Battle/MobShareStatePlayerRaidHypno"
+source = "src/DBXV2/Game/Battle/MobShareStatePlayerRaidHypno.cpp"
+complete = true
+functions = [
+  "0x1401313d0",
+  "0x140131420",
+]
+
+[[unit]]
+name = "Game/Battle/MobShareStatePlayerRaidHypnoRecovery"
+source = "src/DBXV2/Game/Battle/MobShareStatePlayerRaidHypnoRecovery.cpp"
+complete = true
+functions = [
+  "0x140131480",
+  "0x1401314d0",
+  "0x140131510",
 ]
 
 [[unit]]
@@ -1854,7 +1930,7 @@ functions = [
 [[unit]]
 name = "Game/Battle/MobShareStateStopDamage"
 source = "src/DBXV2/Game/Battle/MobShareStateStopDamage.cpp"
-complete = false
+complete = true
 functions = [
   "0x1401368a0",
   "0x1401369e0",

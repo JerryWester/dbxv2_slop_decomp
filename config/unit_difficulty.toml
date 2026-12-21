@@ -914,6 +914,32 @@ behavior = "Knocked out: calls Mob virtual 61 on enter unless the mob is driven 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/MobShareStateDokabaki"
+band = 3
+reason = "#1439: 3/3 exact."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x140129100", "0x140129110", "0x140129320"]
+scope_notes = "Vtable slots from RTTI, constructor from the state factory 0x140118f20."
+class_recovery = "partial"
+recovery_notes = "All listed functions match exactly; no fields or members beyond those listed."
+behavior = "Melee clash with the fighter at Mob+0x2714: spark halfway between the two, action 0xd7 or 0xd8 by side, then 0xd9. Ends when either is out of health."
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/MobShareStateEvent"
+band = 2
+reason = "#1432: 2/2 exact."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x140129d10", "0x140129d90"]
+scope_notes = "Vtable slots from RTTI, constructor from the state factory 0x140118f20."
+class_recovery = "partial"
+recovery_notes = "All listed functions match exactly; no fields or members beyond those listed."
+behavior = "Stops the fighter's effects, then waits for one of the scripted actions 0xd6, 0x72ae, 0x7292 or 0x125 to end and goes back to state 1."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/MobShareStateFloatDown"
 band = 3
 reason = "#1397: floating knockdown state. 3/4 exact, all written."
@@ -950,6 +976,58 @@ scope_notes = "Vtable slots from RTTI, constructor from the state factory 0x1401
 class_recovery = "partial"
 recovery_notes = "OnUpdate (0x373 vs 0x371 bytes): retail restores xmm6 early and reloads the 0.55 stick threshold, cl keeps it in xmm6. SelectMoveBac (0x283 vs 0x29c bytes): retail merges the m_sinceTurn38 resets and tail-calls MobSetGrounded. UpdateVerticalMove (0x94 vs 0xa1 bytes): cl keeps &m_mob08 in rbx where retail reloads this->m_mob08; same as the Run version without its step check."
 behavior = "Guard movement: plays the guard move start, loop and end actions (0x69-0x6b), circles the lock-on target or moves freely like Run, rises and falls with the stick, and switches to GuardDash in move mode 0x0b. Layout and two helpers are shared with MobShareStateRun (folded at 0x14012e720 and 0x14012e7c0)."
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/MobShareStateHirameki"
+band = 2
+reason = "#1433: 2/2 exact."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x14012eb00", "0x14012eb60"]
+scope_notes = "Vtable slots from RTTI, constructor from the state factory 0x140118f20."
+class_recovery = "partial"
+recovery_notes = "All listed functions match exactly; no fields or members beyond those listed."
+behavior = "When the current action ends, enters the skill slot named by Mob+0x22e0 as if the player had input it."
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/MobShareStateHypno"
+band = 2
+reason = "#1434: 2/2 exact."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x14012ec10", "0x14012ecb0"]
+scope_notes = "Vtable slots from RTTI, constructor from the state factory 0x140118f20."
+class_recovery = "partial"
+recovery_notes = "All listed functions match exactly; no fields or members beyond those listed."
+behavior = "Hypnotised: start 0x122, loop 0x123 for 5 s or until released, end 0x124."
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/MobShareStateHypnoPrev"
+band = 3
+reason = "#1435: 2/3 exact."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x14012edb0", "0x14012edc0", "0x14012ee20"]
+scope_notes = "Vtable slots from RTTI, constructor from the state factory 0x140118f20."
+class_recovery = "partial"
+recovery_notes = "OnUpdate 96.25%: same size and instructions; only the order of the three saved-register reloads differs. Seven spellings of the step choice and four of the locals tried."
+behavior = "Steps through the actions 0x11d..0x121 on the way into hypnosis; a tapped face button changes which step comes next."
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/MobShareStateHypnoRecovery"
+band = 2
+reason = "#1436: 3/3 exact."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x14012ef40", "0x14012ef90", "0x14012efd0"]
+scope_notes = "Vtable slots from RTTI, constructor from the state factory 0x140118f20."
+class_recovery = "partial"
+recovery_notes = "All listed functions match exactly; no fields or members beyond those listed."
+behavior = "Plays 0x11c with camera 0x1b for the victim; the player who caused it watches the victim."
 
 [[unit]]
 module = "DBXV2"
@@ -1015,6 +1093,32 @@ scope_notes = "Vtable slots from RTTI, constructor from the state factory 0x1401
 class_recovery = "partial"
 recovery_notes = "All listed functions match exactly; no fields or members beyond those listed."
 behavior = "Sets bad status 0x10 and the aura, loops action 0xb7 for Mob+0x1df0 seconds (time scaled by the voice manager's status scale), then plays 0xb8 and leaves when it ends; clears the status on exit."
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/MobShareStatePlayerRaidHypno"
+band = 2
+reason = "#1437: 2/2 exact."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x1401313d0", "0x140131420"]
+scope_notes = "Vtable slots from RTTI, constructor from the state factory 0x140118f20."
+class_recovery = "partial"
+recovery_notes = "All listed functions match exactly; no fields or members beyond those listed."
+behavior = "Raid version of the hypnosis: action 0x307, then the recovery state."
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/MobShareStatePlayerRaidHypnoRecovery"
+band = 2
+reason = "#1438: 3/3 exact."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x140131480", "0x1401314d0", "0x140131510"]
+scope_notes = "Vtable slots from RTTI, constructor from the state factory 0x140118f20."
+class_recovery = "partial"
+recovery_notes = "All listed functions match exactly; no fields or members beyond those listed."
+behavior = "Raid version of the hypnosis recovery: action 0x30c and camera 0x1b."
 
 [[unit]]
 module = "DBXV2"
@@ -1111,13 +1215,13 @@ behavior = "Sets bad status 0xf, hides the aura, plays the sleep action 0xb5 (0x
 module = "DBXV2"
 name = "Game/Battle/MobShareStateStopDamage"
 band = 3
-reason = "#1405: frozen by a stopping hit. 1/4 exact, all written."
+reason = "#1443: 4/4 exact. Earlier: #1405: frozen by a stopping hit. 1/4 exact, all written."
 scope_reviewed = true
 layout_known = true
 scope_functions = ["0x1401368a0", "0x1401369e0", "0x140136d00", "0x140136e00"]
 scope_notes = "Vtable slots from RTTI, constructor from the state factory 0x140118f20."
 class_recovery = "partial"
-recovery_notes = "OnExit 94.6% and OnEnter 94.6% (same size): retail copies vW and the mob vectors with aligned movaps/movdqa where cl uses movups/movdqu, and orders two stack stores differently. OnUpdate 69.9% (0xfc vs 0xfd): retail tail-calls CheckMovementOrIdle on the time-out path; four control-flow variants compile identically."
+recovery_notes = "All exact: the zero vector of the vfx parameter block is assigned component by component (x, y, z, w = 0) and then copied, which gives the movdqa store; 0x140116350 takes its position and direction vectors by value (OnExit); the two time-out exits of OnUpdate are separate early returns."
 behavior = "Sets bad status 0x11, stops the animation (speed 0, velocity and acceleration cleared, body frozen) and the aura and vfx, then waits Mob+0x1df0 seconds; the player can mash out (Command GetMashMeter) and the CPU mashes at random*0.166 when the hit allows it (Mob+0x1df4). On exit restores the speed, unfreezes and has the attacker play its release voice when the hit came from attack kind 0x5aa."
 
 [[unit]]
@@ -1202,13 +1306,13 @@ behavior = "Blinded by solar flare: plays action 0xb0 (0xb1 in the air) unless t
 module = "DBXV2"
 name = "Game/Battle/MobShareStateTimeStopDamage"
 band = 3
-reason = "#1409: frozen by a time-stop attack and the release after it. 7/9 exact, all written."
+reason = "#1444: 8/9 exact. Earlier: #1409: frozen by a time-stop attack and the release after it. 7/9 exact, all written."
 scope_reviewed = true
 layout_known = true
 scope_functions = ["0x140137b40", "0x140137b80", "0x140137d20", "0x140137dd0", "0x140137df0", "0x140137f30", "0x140137f60", "0x140138040", "0x140138100"]
 scope_notes = "Vtable slots from RTTI, constructor from the state factory 0x140118f20."
 class_recovery = "partial"
-recovery_notes = "Base ctor 46.7% (same size): retail stores the vtable after the pulse-time multiply; four orderings compile the same. SetTimeStopEffect 91.8% (0x196 vs 0x195): the vfx parameter block loads vW/vY/vOne with movups where retail uses movaps (same as StopDamage). Splitting an 'a || b' into two ifs fixed both OnUpdates."
+recovery_notes = "Base ctor 46.7% (same size): retail stores the vtable after the pulse-time multiply; four orderings compile the same. SetTimeStopEffect: the zero vector of the vfx parameter block is assigned component by component (x, y, z, w = 0) and then copied, which gives the movdqa store."
 behavior = "Time stop: saves and zeroes the animation speed, clears velocity and acceleration, freezes the body, hides the aura, spawns the time-stop vfx and sets bad status 0x1f, then waits Mob+0x1df0 seconds. Release: plays action 0x8e and leaves when it ends. Both pulse Mob+0x70 bit 0x1000000 every g_141487e70 seconds; leaving clears Mob+0x6690 to -1 unless m_keepStopped38 is set."
 
 [[unit]]
@@ -7178,15 +7282,14 @@ discoveries = ["IMobState::OnUpdate (vf03) returns int (next MobStateId or 0 to 
 module = "DBXV2"
 name = "Game/Battle/MobShareStateGuardBreak"
 band = 2
-reason = "Claim #1282 (core combat vertical slice Pillar #4b: MobShareStateGuardBreak): 0/1 exact (OnEnter 95.27%, 715/716 bytes; differs solely by movups vs movaps on EmVector copies), 1/1 implemented with MSVC v141 (/Ob1)."
+reason = "#1441: 1/1 exact. Earlier: Claim #1282 (core combat vertical slice Pillar #4b: MobShareStateGuardBreak): 0/1 exact (OnEnter 95.27%, 715/716 bytes; differs solely by movups vs movaps on EmVector copies), 1/1 implemented with MSVC v141 (/Ob1)."
 scope_reviewed = true
 layout_known = true
 scope_notes = "Complete 1-function TU (0x14012caa0..0x14012cd6f) between MobShareStateGuard (..0x14012ca9f) and MobShareStateGuardDash (0x14012cd70..): OnEnter (0x14012caa0, 0x2ccB = 716B). OnUpdate slot [3] is ICF-folded shared_vfunc_14012B160."
 scope_functions = ["0x14012caa0"]
 class_recovery = "reviewed"
-recovery_notes = "0/1 exact (OnEnter 95.27%, 0x2cc vs 0x2cb bytes: 100% identical control flow, stack frame 0xd0, register allocation, and relocations; differs only by MSVC 19.16 emitting movups vs movaps on 7 EmVector loads from EmMathConst/MobGetCenterPos and movaps vs movdqa on m_unk70 zero-store). Complete 0x28-byte layout (inherits MobStateShareBase with no extra fields) and 16-slot vtable (0x140f6ede0) recovered, along with GuardBreakVfxParam (0x80B) and GuardBreakCamEffectParam (0x40B) stack layouts."
+recovery_notes = "All exact: the zero vector of the vfx parameter block is assigned component by component (x, y, z, w = 0) and then copied, which gives the movdqa store."
 behavior = "Implements fighter stamina-break entry (MOB_STATE_GUARD_BREAK = 0x16): spawns Guard-Break shatter VFX (ID 0x22) at Mob center position attached to Mob+0x9e0, triggers camera shake/screen effect (ID 0x2a, split-screen routed via mobIndex % GameRenderPassStateMgr::GetRenderingScreenNum), plays SE 0x44 on Mob+0x9d8, records attacker (Mob+0x1e20) and victim guard-break stats on 0x14157f0b8, triggers battle voice event 0x22, applies Giant (charaKind==3 -> 0x1400bafe0) or standard stamina-break/awoken-revert penalty (0x1400d8f50 with -1.0f), reverts active transformation if 0x1400d00c0(-1.0f) triggers, and plays BAC 0x42 (ground) / 0x43 (air) or Awoken slot-8 base + 0x0a/0x0b when Mob+0x60 bit 1 is set."
-deferred_reason = "OnEnter (95.27%, 715 vs 716 bytes) differs solely by MSVC 19.16 emitting movups vs movaps on EmVector copies (shared EmMath.h representation nuance)."
 elapsed_hours = 0.08
 iterations = 3
 discoveries = ["Guard Break BAC IDs: 0x42 (ground) and 0x43 (air), or MobAction::GetSkillSlotBaseId(8) + 0x0a/0x0b when Mob+0x60 bit 1 is set.", "Guard Break spawns VFX ID 0x22 (0x80-byte VfxSpawnParam), camera effect ID 0x2a (0x40-byte CamEffectParam with split-screen index mobIndex % GameRenderPassStateMgr::GetRenderingScreenNum), SE 0x44, and battle voice event 0x22.", "Mob+0x1e20 holds the last attacker Mob* credited for dealing the Guard Break (0x1401786f0), while Mob+0x40 == 3 identifies Giant/Great Ape characters using the separate 0x1400bafe0 path."]
@@ -7208,15 +7311,14 @@ behavior = "Picks a neutral, forward or back jump, sets launch velocity and grav
 module = "DBXV2"
 name = "Game/Battle/MobShareStateJustGuard"
 band = 2
-reason = "Claim #1283 (core combat vertical slice Pillar #4b: MobShareStateJustGuard + MobShareStateJustGuardDamage): 3/4 exact (316/878 bytes; JustGuardDamage::OnEnter 100%, JustGuard::OnUpdate 100%, JustGuardDamage::OnUpdate 100%, JustGuard::OnEnter 93.86% 561/562B), 4/4 implemented with MSVC v141 (/Ob1)."
+reason = "#1442: 4/4 exact. Earlier: Claim #1283 (core combat vertical slice Pillar #4b: MobShareStateJustGuard + MobShareStateJustGuardDamage): 3/4 exact (316/878 bytes; JustGuardDamage::OnEnter 100%, JustGuard::OnUpdate 100%, JustGuardDamage::OnUpdate 100%, JustGuard::OnEnter 93.86% 561/562B), 4/4 implemented with MSVC v141 (/Ob1)."
 scope_reviewed = true
 layout_known = true
 scope_notes = "4 interleaved functions in one TU (0x14012fd70..0x14013010f): MobShareStateJustGuard::OnEnter (0x14012fd70, 0x232B), MobShareStateJustGuardDamage::OnEnter (0x14012ffb0, 0x33B), MobShareStateJustGuard::OnUpdate (0x14012fff0, 0x7dB), and MobShareStateJustGuardDamage::OnUpdate (0x140130070, 0x8cB). JustGuard::OnExit (0x14012fd50) is currently merged into leaf MobShareStateJump::vf16 (0x14012fd30) and left unclaimed."
 scope_functions = ["0x14012fd70", "0x14012ffb0", "0x14012fff0", "0x140130070"]
 class_recovery = "reviewed"
-recovery_notes = "3/4 exact (316/878 bytes; 0 flagged in reloc_targets.py; 4 verified + 4 manually audited unresolved relocations mapping 1:1 to IsMobRemote 0x1400d02d0 and __real@4a700000 = 3932160.0f = 60*65536). Complete layouts recovered for both MobShareStateJustGuard (0x30B, vtable 0x140f70008) and MobShareStateJustGuardDamage (0x38B, vtable 0x140f70090). JustGuard::OnEnter (93.86%, 0x232 vs 0x231 bytes) has 100% identical control flow, registers, stack frame, and relocations, differing only by MSVC 19.16 movups vs movaps on EmVector copies."
+recovery_notes = "All exact: the zero vector of the vfx parameter block is assigned component by component (x, y, z, w = 0) and then copied, which gives the movdqa store."
 behavior = "Implements Perfect Block (Just Guard, MOB_STATE_JUST_GUARD = 0x3f) and its attacker stagger counterpart (MOB_STATE_JUST_GUARD_DAMAGE = 0x40). On Just Guard entry: spawns VFX 0x20 and 0x244 at Mob center pos, plays SE 0x35, records telemetry on 0x14157f0b8 when Mob+0x1e20 is non-null, sets invuln flag Mob+0x78 |= 0x100, applies 4.0f hitstop flash (0x1400d5390), sets Mob+0x1e98 grace timer to 20.0f (local) / 25.0f (remote), and for local Mobs awards +100.0f Ki (1 full bar, 0x1400c0c90), plays guard-loop BAC, and runs a 4-frame (0x40000 in 16.16 fixed-point frames at 60 FPS) freeze before returning MOB_STATE_GUARD (9) if guard is held or CheckMovementOrIdle(0, 0). On JustGuardDamage entry: saves and zeroes Mob+0x12c8 (MobAction+0xf8 time scale) for a 20-frame (0x140000) hitstop freeze, then restores Mob+0x12c8 and waits for IsCurrentAnimFinished before exiting via CheckMovementOrIdle."
-deferred_reason = "JustGuard::OnEnter (93.86%, 561 vs 562 bytes) differs solely by MSVC 19.16 emitting movups vs movaps on EmVector copies (shared EmMath.h representation nuance)."
 elapsed_hours = 0.05
 iterations = 1
 discoveries = ["Perfect Block (Just Guard) awards +100.0f Ki (1 full bar via 0x1400c0c90), spawns VFX 0x20 + 0x244, plays SE 0x35, sets Mob+0x78 |= 0x100 and Mob+0x1e98 grace = 20.0f (local) / 25.0f (remote), and freezes the defender for 4 frames (0x40000 in 16.16 fixed-point frames).", "JustGuardDamage freezes the attacker's animation time scale (Mob+0x12c8 = MobAction+0xf8) to 0 for 20 frames (0x140000 in 16.16 fixed-point frames at 60 FPS: dt * 3932160.0f), then restores it and waits for the stagger animation to finish."]

@@ -27,7 +27,12 @@ struct JustGuardVfxParam {
         m_unk60 = 0;
         m_unk64 = -1;
         m_unk68 = 0;
-        m_unk70 = Eva::EmVector(0.0f, 0.0f, 0.0f, 0.0f);
+        Eva::EmVector zero;
+        zero.x = 0.0f;
+        zero.y = 0.0f;
+        zero.z = 0.0f;
+        zero.w = 0.0f;
+        m_unk70 = zero;
     }
 
     int m_effectId00;         // +0x00

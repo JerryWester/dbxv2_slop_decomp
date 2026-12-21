@@ -21,39 +21,6 @@ struct MobDm2BblItem {
     void* m_unk00[3];
 };
 
-class MobShareStateHypnoPrev : public MobStateShareBase {
-public:
-    explicit MobShareStateHypnoPrev(Mob* mob) : MobStateShareBase(mob, MOB_STATE_HYPNO_PREV, -1) {
-        Reset();
-    }
-    void OnEnter() override;                  // [1] 0x14012edc0
-    void OnExit() override;                   // [2] 0x14012edb0
-    int OnUpdate(float dt) override;          // [3] 0x14012ee20
-    virtual void Reset();                     // [16] 0x140029c70
-
-private:
-    int m_value28;
-    int m_value2c;
-};
-static_assert(sizeof(MobShareStateHypnoPrev) == 0x30, "MobShareStateHypnoPrev size");
-
-class MobShareStateHypno : public MobStateShareBase {
-public:
-    explicit MobShareStateHypno(Mob* mob) : MobStateShareBase(mob, MOB_STATE_HYPNO, -1) {}
-    void OnEnter() override;                  // [1] 0x14012ec10
-    int OnUpdate(float dt) override;          // [3] 0x14012ecb0
-};
-static_assert(sizeof(MobShareStateHypno) == 0x28, "MobShareStateHypno size");
-
-class MobShareStateHypnoRecovery : public MobStateShareBase {
-public:
-    explicit MobShareStateHypnoRecovery(Mob* mob) : MobStateShareBase(mob, MOB_STATE_HYPNO_RECOVERY, -1) {}
-    void OnEnter() override;                  // [1] 0x14012ef90
-    void OnExit() override;                   // [2] 0x14012ef40
-    int OnUpdate(float dt) override;          // [3] 0x14012efd0
-};
-static_assert(sizeof(MobShareStateHypnoRecovery) == 0x28, "MobShareStateHypnoRecovery size");
-
 class MobShareStateTagJoin : public MobStateShareBase {
 public:
     explicit MobShareStateTagJoin(Mob* mob) : MobStateShareBase(mob, MOB_STATE_TAG_JOIN, -1) {}
@@ -90,38 +57,6 @@ public:
     int OnUpdate(float dt) override;          // [3] 0x140139980
 };
 static_assert(sizeof(MobShareStateUltCombKurai) == 0x28, "MobShareStateUltCombKurai size");
-
-class MobShareStateHirameki : public MobStateShareBase {
-public:
-    explicit MobShareStateHirameki(Mob* mob) : MobStateShareBase(mob, MOB_STATE_HIRAMEKI, -1) {}
-    void OnEnter() override;                  // [1] 0x14012eb00
-    int OnUpdate(float dt) override;          // [3] 0x14012eb60
-};
-static_assert(sizeof(MobShareStateHirameki) == 0x28, "MobShareStateHirameki size");
-
-class MobShareStateEvent : public MobStateShareBase {
-public:
-    explicit MobShareStateEvent(Mob* mob) : MobStateShareBase(mob, MOB_STATE_EVENT, -1) {}
-    void OnEnter() override;                  // [1] 0x140129d10
-    int OnUpdate(float dt) override;          // [3] 0x140129d90
-};
-static_assert(sizeof(MobShareStateEvent) == 0x28, "MobShareStateEvent size");
-
-class MobShareStateDokabaki : public MobStateShareBase {
-public:
-    explicit MobShareStateDokabaki(Mob* mob) : MobStateShareBase(mob, MOB_STATE_DOKABAKI, -1) {
-        Reset();
-    }
-    void OnEnter() override;                  // [1] 0x140129110
-    void OnExit() override;                   // [2] 0x140129100
-    int OnUpdate(float dt) override;          // [3] 0x140129320
-    virtual void Reset();                     // [16] 0x140124ee0
-
-private:
-    int m_value28;
-    int m_value2c;
-};
-static_assert(sizeof(MobShareStateDokabaki) == 0x30, "MobShareStateDokabaki size");
 
 class MobShareStateExSkillDm2Brg : public MobStateShareBase {
 public:
@@ -161,26 +96,6 @@ public:
     int OnUpdate(float dt) override;          // [3] 0x14012b160
 };
 static_assert(sizeof(MobShareStateExSkillDm2Warp) == 0x28, "MobShareStateExSkillDm2Warp size");
-
-class MobShareStatePlayerRaidHypno : public MobStateShareBase {
-public:
-    explicit MobShareStatePlayerRaidHypno(Mob* mob)
-        : MobStateShareBase(mob, MOB_STATE_PLAYER_RAID_HYPNO, -1) {}
-    void OnEnter() override;                  // [1] 0x1401313d0
-    void OnExit() override;                   // [2] 0x14012edb0
-    int OnUpdate(float dt) override;          // [3] 0x140131420
-};
-static_assert(sizeof(MobShareStatePlayerRaidHypno) == 0x28, "MobShareStatePlayerRaidHypno size");
-
-class MobShareStatePlayerRaidHypnoRecovery : public MobStateShareBase {
-public:
-    explicit MobShareStatePlayerRaidHypnoRecovery(Mob* mob)
-        : MobStateShareBase(mob, MOB_STATE_PLAYER_RAID_HYPNO_RECOVERY, -1) {}
-    void OnEnter() override;                  // [1] 0x1401314d0
-    void OnExit() override;                   // [2] 0x140131480
-    int OnUpdate(float dt) override;          // [3] 0x140131510
-};
-static_assert(sizeof(MobShareStatePlayerRaidHypnoRecovery) == 0x28, "MobShareStatePlayerRaidHypnoRecovery size");
 
 class MobShareStateStageReturningPrepare : public MobStateShareBase {
 public:

@@ -280,3 +280,20 @@ destructor and deleting wrapper without changing flags or inline keywords.
 This is an observation from this unit, not a general compiler rule: an oversized
 caller can indicate missing call sites elsewhere in the compilation group.
 Implement the other reviewed callers before experimenting with inline keywords.
+
+## Vectors and exits in the fighter states (DBXV2 `MobShareState*`)
+
+Found while finishing the state units (#1429 to #1444), all with cl 19.16:
+
+- A zero vector stored with `movdqa` was filled component by component and
+  then copied (`EmVector zero; zero.x = 0.0f; ... out = zero;`). Assigning
+  `EmVector(0, 0, 0, 0)` stores with `movaps`. This was the only difference in
+  every user of the 0x80-byte battle vfx parameter block.
+- Two vectors loaded first and stored to stack temporaries afterwards, with
+  their addresses passed on, are by-value `EmVector` arguments.
+- Several exits that each tail-call the same function are separate
+  `if (a) return f(); if (b) return f();`. A combined `a || b` shares one call.
+- A direction that retail reads back from a second stack copy is written
+  `EmVector delta = Sub(a, b); EmVector dir = delta;`.
+- `cond ? f(1) : f(2)` and `f(cond ? 1 : 2)` differ: with two immediate
+  arguments loaded on separate paths, write the two calls out.

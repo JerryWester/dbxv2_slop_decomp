@@ -58,6 +58,14 @@
 #include "Game/Battle/MobShareStateCmnReaction.h"
 #include "Game/Battle/MobShareStateReceive.h"
 #include "Game/Battle/MobShareStateWaitSsp.h"
+#include "Game/Battle/MobShareStateEvent.h"
+#include "Game/Battle/MobShareStateHirameki.h"
+#include "Game/Battle/MobShareStateHypno.h"
+#include "Game/Battle/MobShareStateHypnoPrev.h"
+#include "Game/Battle/MobShareStateHypnoRecovery.h"
+#include "Game/Battle/MobShareStatePlayerRaidHypno.h"
+#include "Game/Battle/MobShareStatePlayerRaidHypnoRecovery.h"
+#include "Game/Battle/MobShareStateDokabaki.h"
 #include "Game/Battle/MobShareStates.h"
 
 namespace XG {

@@ -27,7 +27,12 @@ struct StopVfxParam {
         m_unk60 = 0;
         m_unk64 = -1;
         m_unk68 = 0;
-        m_unk70 = Eva::EmVector(0.0f, 0.0f, 0.0f, 0.0f);
+        Eva::EmVector zero;
+        zero.x = 0.0f;
+        zero.y = 0.0f;
+        zero.z = 0.0f;
+        zero.w = 0.0f;
+        m_unk70 = zero;
     }
 
     int m_effectId00;         // +0x00
@@ -96,7 +101,7 @@ void MobAuraShow(StopAura* aura);                                     // 0x14010
 void MobStatusEnd(StopStatusObj* obj);                                // 0x14011cc80
 void MobStatusBegin(StopStatusObj* obj);                              // 0x14011cc90
 void MobStatusClear(StopStatusObj* obj);                              // 0x14011ccb0
-void MobSoundPlayAt(StopSoundMgr* sound, int a2, int a3, const Eva::EmVector* pos, const Eva::EmVector* dir, int a6);  // 0x140116350
+void MobSoundPlayAt(StopSoundMgr* sound, int a2, int a3, Eva::EmVector pos, Eva::EmVector dir, int a6);  // 0x140116350
 }
 
 template <class T>
@@ -141,9 +146,8 @@ void MobShareStateStopDamage::OnExit() {
             StopSoundMgr* sound = MobField<StopSoundMgr*>(other, 0x9d8);
             if (sound != nullptr) {
                 sound->m_voice178 = m_attackerVoice3c;
-                Eva::EmVector dir = MobField<Eva::EmVector>(m_mob08, 0x1cd0);
-                Eva::EmVector pos = MobField<Eva::EmVector>(m_mob08, 0x1a70);
-                MobSoundPlayAt(sound, 0xa, 3, &pos, &dir, 0);
+                MobSoundPlayAt(sound, 0xa, 3, MobField<Eva::EmVector>(m_mob08, 0x1a70),
+                               MobField<Eva::EmVector>(m_mob08, 0x1cd0), 0);
                 sound->m_voice178 = -1;
             }
         }
@@ -232,11 +236,14 @@ int MobShareStateStopDamage::OnUpdate(float dt) {
             return CheckMovementOrIdle(0, 0);
         }
     }
-    if (timeLeft > 0 && m_mob08->vf62() == 0) {
-        m_stopTime28 -= static_cast<int>(static_cast<int64_t>(dt * 3932160.0f));
-        return 0;
+    if (timeLeft <= 0) {
+        return CheckMovementOrIdle(0, 0);
     }
-    return CheckMovementOrIdle(0, 0);
+    if (m_mob08->vf62() != 0) {
+        return CheckMovementOrIdle(0, 0);
+    }
+    m_stopTime28 -= static_cast<int>(static_cast<int64_t>(dt * 3932160.0f));
+    return 0;
 }
 
 // 0x140136e00
