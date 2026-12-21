@@ -8,7 +8,7 @@ class TtlMenuCamera : public CameraBase {
 public:
     TtlMenuCamera(); // Declaration only; guessed lifetime anchor remains unproved.
     ~TtlMenuCamera() override; // Auxiliary source lifetime, no ordinary native VA.
-    void vf02(float elapsed, unsigned __int64 arg2, unsigned int arg3) override;
+    void vf02(float elapsed, unsigned __int64 arg2, void* arg3) override;
 
     unsigned char m_opaque3a0[8];
     int m_index3a8;

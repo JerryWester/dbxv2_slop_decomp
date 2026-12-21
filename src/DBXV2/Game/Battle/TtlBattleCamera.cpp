@@ -17,7 +17,7 @@ void TtlBattleCamera::vf01() {
     m_word3f8 = 0;
 }
 
-void TtlBattleCamera::vf02(float elapsed, unsigned __int64 word, unsigned int arg3) {
+void TtlBattleCamera::vf02(float elapsed, unsigned __int64 word, void* arg3) {
     Eva::EmVector queried;
     Eva::EmVector vector = m_provider3a0
         ? *sub_1400c8550(m_provider3a0, &queried)

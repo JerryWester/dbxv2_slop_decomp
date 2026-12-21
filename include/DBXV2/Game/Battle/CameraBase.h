@@ -70,7 +70,7 @@ public:
     CameraBase();
     virtual ~CameraBase();
     virtual void vf01();
-    virtual void vf02(float arg1, unsigned __int64 arg2, unsigned int arg3);
+    virtual void vf02(float arg1, unsigned __int64 arg2, void* arg3);
     virtual void vf03(unsigned __int64 arg1);
     // Starts one of the effects vf38 to vf59 for a time; not above 0 ends it.
     virtual void vf04(int effect, float time, int flags, const struct CameraActionParam* action,
@@ -99,7 +99,7 @@ public:
     virtual void vf26(int value);
     virtual int vf27();
     virtual int vf28();
-    virtual void vf29();
+    virtual void vf29(CameraBase* other);
     virtual void vf30();
     virtual void vf31();
     virtual void vf32();
@@ -139,6 +139,12 @@ public:
 
     // Copies position, interest, roll, FOV, aspect and clip planes.
     void CopyCamera(Eva::EmCamera* dst, const Eva::EmCamera* src);  // 0x14009c740
+    // Take the target view at once instead of a share of the way.
+    void SnapRates(int arg);         // 0x140098560 (GUESS: name)
+    float GetWallDistance(int arg);  // 0x140098e10 (GUESS: name)
+    Mob* GetLinkedMob();             // 0x140098f20 (GUESS: name); the one of m_mobIndex2f4
+    void UpdateTracks(float dt);     // 0x14009b350 (GUESS: name)
+    void HideNearMobs();             // 0x1400a1390 (GUESS: name)
 
     Eva::EmCamera* m_camera008;
     Eva::EmCamera* m_prevCamera010;  // last frame's result; the blends start from it

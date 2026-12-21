@@ -10,7 +10,7 @@ public:
     TtlBattleCamera(); // Declaration only; guessed lifetime anchor remains unproved.
     ~TtlBattleCamera() override; // Auxiliary source lifetime, no ordinary native VA.
     void vf01() override;
-    void vf02(float arg1, unsigned __int64 arg2, unsigned int arg3) override;
+    void vf02(float arg1, unsigned __int64 arg2, void* arg3) override;
     void vf03(unsigned __int64 arg) override; // Folded target, unowned/unread/unlisted.
 
     TtlCameraVectorProvider* m_provider3a0;

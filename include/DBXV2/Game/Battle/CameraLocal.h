@@ -11,7 +11,7 @@ public:
     CameraLocal(); // declaration only; constructor role/address/body unrecovered
     ~CameraLocal() override; // auxiliary ordinary source lifetime, no native VA
     void vf01() override; // deferred: private Mob pointee contract
-    void vf02(float arg1, unsigned __int64 arg2, unsigned int arg3) override;
+    void vf02(float arg1, unsigned __int64 arg2, void* arg3) override;
     void vf03(unsigned __int64 arg) override;
     void vf22(const Eva::EmVector* from, const Eva::EmVector* to) override;
     void vf23(const Eva::EmVector* from) override;

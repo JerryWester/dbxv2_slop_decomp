@@ -1066,6 +1066,7 @@ public:
 
 private:
     friend int IsIdleAction(int bacId, const Mob* mob);
+    friend class CameraDefault;
     int IsNtgInline() const;
 
     class Command* GetCommand() const { return reinterpret_cast<class Command*>(m_state4e8); }

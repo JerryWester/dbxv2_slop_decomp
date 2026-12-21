@@ -13,7 +13,7 @@ extern const TtlMenuCameraFrame dat_14111c4c0[];
 
 TtlMenuCamera::~TtlMenuCamera() {}
 
-void TtlMenuCamera::vf02(float elapsed, unsigned __int64, unsigned int) {
+void TtlMenuCamera::vf02(float elapsed, unsigned __int64, void*) {
     Eva::EmVector position;
     Eva::EmVector interest;
     if (m_index3a8 < 1) {

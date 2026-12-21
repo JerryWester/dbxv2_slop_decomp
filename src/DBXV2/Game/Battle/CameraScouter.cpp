@@ -49,7 +49,7 @@ void CameraScouter::vf01() {
     m_word438 = 0;
 }
 
-void CameraScouter::vf02(float, unsigned __int64 arg2, unsigned int) {
+void CameraScouter::vf02(float, unsigned __int64 arg2, void*) {
     if (m_subject3a0 == nullptr) return;
     Eva::EmMatrix matrix;
     m_subject3a0->GetBody()->vf72(matrix, 2);

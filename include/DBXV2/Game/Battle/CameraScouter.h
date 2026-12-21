@@ -13,7 +13,7 @@ public:
     // No separate native ordinary-destructor address or matching credit.
     virtual ~CameraScouter() {}
     virtual void vf01() override;
-    virtual void vf02(float arg1, unsigned __int64 arg2, unsigned int arg3) override;
+    virtual void vf02(float arg1, unsigned __int64 arg2, void* arg3) override;
     virtual void vf03(unsigned __int64 arg1) override;  // deferred: Mob private target-access contract
     virtual void vf22(const Eva::EmVector* arg1, const Eva::EmVector* arg2) override;
     // Own RTTI slot target only; unknown extent/API, body unread and unlisted.

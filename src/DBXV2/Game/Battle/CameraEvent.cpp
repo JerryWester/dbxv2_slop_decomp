@@ -23,7 +23,7 @@ void sub_1400ac9e0(CameraEvent* self, int state);
 
 CameraEvent::~CameraEvent() {}
 
-void CameraEvent::vf02(float, unsigned __int64, unsigned int) {
+void CameraEvent::vf02(float, unsigned __int64, void*) {
     Eva::EmVector interest = m_camera008->GetInterest();
     Eva::EmVector position = m_camera008->GetPosition();
     if (!(g_1415681b8->m_flags0c8 & 0x8000) &&
