@@ -314,3 +314,13 @@ Found while finishing the state units (#1429 to #1444), all with cl 19.16:
   `EmVector` that is then copied, not an assignment to the `__m128` member.
 - **Tuning thresholds are `extern const float`** (`MobStateTuning.h`), read again
   at each use. A literal is pooled in a register instead.
+- Under-the-ceiling code (#1483 to #1485): scale vectors with
+  `Scale(float s, EmVector v)` taking the vector by value and storing the result
+  with `_mm_store_ps(&r.x, ...)`; `_mm_mul_ps` on members directly lets cl fold
+  the loads differently.
+- Two vectors edited and stored back: set both `y` components first, then store
+  both. Store, edit, store swaps the registers.
+- A length computed from `float x = v.x; float y = v.y; float z = v.z;` locals
+  in the function body differs from the same expression in an inline helper.
+- `float ticks = 1.0f / rate * 60.0f;` used as `ticks * 2.0f` in two branches:
+  cl folds one branch to `* 120.0f` and keeps an `addss` in the other.
