@@ -501,6 +501,155 @@ void LoadVs::PrepareJob(Job::HandlePrefix*) {
     scene->UpdateSystemTime(delta);
 }
 
+
+void LoadVs::DrawLayer(Eva::EmDrawContext* context, int layer) {
+    float constants[4];
+    Eva::EmGeDeviceContext* device = context->GetGeDeviceContext();
+    Eva::EmCanvasPortfolio* portfolio = Eva::EmCanvasPortfolio::GetInstance();
+    context->GetShaderContext();
+    Common::GameRenderPassTargetState target_state =
+        Common::GameRenderPass::GetInstancePtr()->GetCurrentTargetStateCopy();
+    GE::Blend blend = {0x6250625};
+    device->SetBlendState(0, blend);
+    device->SetZBufferState(0, 0);
+    device->SetColorBufferMask(0xf);
+    device->SetColorBufferMaskMrt(0, 1);
+
+    Common::GameRenderPass::MenuLoadVSConfig config =
+        Common::GameRenderPass::GetInstancePtr()->GetMenuLoadVSConfig();
+    unsigned int target = config.color_a[layer];
+    portfolio->SetRenderTarget(context, 0, target);
+    portfolio->SetRenderTarget(context, 1, 0);
+    portfolio->SetDepthStencil(context, 0);
+    unsigned int width;
+    unsigned int height;
+    portfolio->GetCanvas(target)->GetPixelSizeTex(width, height);
+
+    device->SetBlendState(0, blend);
+    device->SetZBufferState(0, 0);
+    device->SetColorBufferMask(0xf);
+    device->SetColorBufferMaskMrt(0, 1);
+    {
+        Eva::EmViewportRange viewport;
+        viewport.x = 0;
+        viewport.y = 0;
+        viewport.width = width;
+        viewport.height = height;
+        viewport.min_z = 0.0f;
+        viewport.max_z = 1.0f;
+        device->SetViewport(viewport);
+    }
+    device->ApplyRenderTarget();
+
+    float screen_width;
+    float screen_height;
+    float quad_width;
+    float quad_height;
+    {
+        RenderPass::PostParam post;
+        post.mode = portfolio->GetCanvas(target)->GetCanvasMode();
+        post.width = post.target_width = static_cast<float>(width);
+        post.height = post.target_height = static_cast<float>(height);
+        RenderPass::GetScreenSizeByMode(screen_width, screen_height, quad_width, quad_height, &post);
+    }
+    Eva::EmTechniqueContainer* techniques = Eva::EmTechniqueContainer::GetInstance();
+    techniques->ApplyTechnique(context,
+        RenderPass::GetTechIndex(static_cast<RenderPass::RenderTechniqueId>(0x50)));
+    constants[0] = target_state.unk00;
+    constants[1] = target_state.unk04;
+    constants[2] = target_state.unk08;
+    constants[3] = target_state.unk0c;
+    device->SetPixelShaderConstantF(0x6e, constants, 1);
+    constants[0] = target_state.unk00 / quad_width;
+    constants[1] = target_state.unk00 / quad_height;
+    constants[2] = 0.0f;
+    constants[3] = 0.0f;
+    device->SetPixelShaderConstantF(0x6f, constants, 1);
+    portfolio->SetTexture(context, 0, config.color_b[layer + 3]);
+    m_sampler.SetSampler(context, 0, 0, static_cast<GE::ShaderStage>(4));
+    RenderPass::DrawRectangleBase(context, screen_width, screen_height, quad_width, quad_height, 0.0f, 0.0f);
+    GE::Blend opaque = {0x1220122};
+    device->SetBlendState(0, opaque);
+    device->SetZBufferState(1, 1);
+    device->SetColorBufferMaskMrt(0xf, 1);
+}
+
+void LoadVs::DrawLayerOverlay(Eva::EmDrawContext* context, int layer) {
+    float constants[4];
+    Eva::EmGeDeviceContext* device = context->GetGeDeviceContext();
+    Eva::EmCanvasPortfolio* portfolio = Eva::EmCanvasPortfolio::GetInstance();
+    Eva::EmTechniqueContainer* techniques = Eva::EmTechniqueContainer::GetInstance();
+    Common::GameRenderPass::MenuLoadVSConfig config =
+        Common::GameRenderPass::GetInstancePtr()->GetMenuLoadVSConfig();
+    unsigned int target = config.c13;
+    portfolio->SetRenderTarget(context, 0, target);
+    portfolio->SetRenderTarget(context, 1, 0);
+    portfolio->SetDepthStencil(context, 0);
+    unsigned int width;
+    unsigned int height;
+    portfolio->GetCanvas(target)->GetPixelSizeTex(width, height);
+    device->ApplyRenderTarget();
+
+    GE::Blend opaque = {0x1220122};
+    device->SetBlendState(0, opaque);
+    device->SetZBufferState(0, 0);
+    device->SetColorBufferMask(0xf);
+    device->SetColorBufferMaskMrt(0, 1);
+    {
+        Eva::EmViewportRange viewport;
+        viewport.x = 0;
+        viewport.y = 0;
+        viewport.width = width;
+        viewport.height = height;
+        viewport.min_z = 0.0f;
+        viewport.max_z = 1.0f;
+        device->SetViewport(viewport);
+    }
+
+    float screen_width;
+    float screen_height;
+    float quad_width;
+    float quad_height;
+    {
+        RenderPass::PostParam post;
+        post.mode = portfolio->GetCanvas(target)->GetCanvasMode();
+        post.width = post.target_width = static_cast<float>(width);
+        post.height = post.target_height = static_cast<float>(height);
+        RenderPass::GetScreenSizeByMode(screen_width, screen_height, quad_width, quad_height, &post);
+    }
+    portfolio->SetTexture(context, 0, config.color_a[layer + 3]);
+    m_sampler.SetSampler(context, 0, 0, static_cast<GE::ShaderStage>(4));
+    techniques->ApplyTechnique(context,
+        RenderPass::GetTechIndex(static_cast<RenderPass::RenderTechniqueId>(0xb5)));
+    constants[0] = 0.45f;
+    constants[1] = 1.0f;
+    constants[2] = 0.0f;
+    constants[3] = 0.0f;
+    device->SetPixelShaderConstantF(0x6e, constants, 1);
+
+    // GUESS: names. Exact rows used by the two- and three-layer callers.
+    static const float kTwoLayerRectangles[2][8] = {
+        {0.0f, 0.0f, 0.0f, 1.0f, 0.5f, 0.0f, 0.5f, 1.0f},
+        {0.5f, 0.0f, 0.5f, 1.0f, 1.0f, 0.0f, 1.0f, 1.0f},
+    };
+    static const float kThreeLayerRectangles[3][8] = {
+        {0.0f, 0.0f, 0.0f, 1.0f, 0.333f, 0.0f, 0.333f, 1.0f},
+        {0.333f, 0.0f, 0.333f, 1.0f, 0.666f, 0.0f, 0.666f, 1.0f},
+        {0.666f, 0.0f, 0.666f, 1.0f, 1.0f, 0.0f, 1.0f, 1.0f},
+    };
+    const float* rect = (m_modef04 != 2 ? kThreeLayerRectangles : kTwoLayerRectangles)[layer];
+    RenderPass::DrawRectangleFine(context, screen_width, screen_height,
+        quad_width * rect[0], quad_height * rect[1],
+        quad_width * rect[2], quad_height * rect[3],
+        quad_width * rect[4], quad_height * rect[5],
+        quad_width * rect[6], quad_height * rect[7],
+        1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f, 0.0f, 0.0f);
+    portfolio->GetCanvas(target);
+    device->SetBlendState(0, opaque);
+    device->SetZBufferState(1, 1);
+    device->SetColorBufferMaskMrt(0xf, 1);
+}
+
 }  // namespace Menu
 }  // namespace Game
 }  // namespace XG

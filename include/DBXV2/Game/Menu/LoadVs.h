@@ -91,10 +91,9 @@ private:
     void ReleaseParts();  // GUESS: name. sub_140566ca0
     void DrawPlayers(Eva::EmDrawContext* context);  // GUESS: name. sub_140564c30
     void StartJobs();                               // GUESS: name. sub_1405647e0
-    // GUESS: names. Per-layer draw passes run by FinishJob (implementations
-    // not decompiled yet).
-    void DrawLayer(Eva::EmDrawContext* context, unsigned int layer);         // sub_1405683c0
-    void DrawLayerOverlay(Eva::EmDrawContext* context, unsigned int layer);  // sub_140568b30
+    // GUESS: names. Per-layer draw passes run by FinishJob; indices are signed.
+    void DrawLayer(Eva::EmDrawContext* context, int layer);         // sub_1405683c0
+    void DrawLayerOverlay(Eva::EmDrawContext* context, int layer);  // sub_140568b30
     // GUESS: names. Player passes run by PlayerDrawJob (not decompiled yet).
     void DrawPlayerModel(Eva::EmDrawContext* context, int player);    // sub_140568760
     void DrawPlayerOutline(Eva::EmDrawContext* context, int player);  // sub_140567ff0

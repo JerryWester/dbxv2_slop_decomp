@@ -25580,12 +25580,12 @@
 0x140568035 0x164 frag_140568035 kind=frag
 0x140568199 0x208 frag_140568199 kind=frag
 0x1405683a1 0x1c frag_1405683a1 kind=frag
-0x1405683c0 0x39e sub_1405683c0 kind=func
+0x1405683c0 0x39e ?DrawLayer@LoadVs@Menu@Game@XG@@AEAAXPEAVEmDrawContext@Eva@4@H@Z kind=func  # #1440 own layer pass; inferred name, observed signed index
 0x140568760 0x45 sub_140568760 kind=func
 0x1405687a5 0x164 frag_1405687a5 kind=frag
 0x140568909 0x201 frag_140568909 kind=frag
 0x140568b0a 0x1c frag_140568b0a kind=frag
-0x140568b30 0x3c7 sub_140568b30 kind=func
+0x140568b30 0x3c7 ?DrawLayerOverlay@LoadVs@Menu@Game@XG@@AEAAXPEAVEmDrawContext@Eva@4@H@Z kind=func  # #1440 own layer pass; inferred name, observed signed index
 0x140568f00 0x4c0 sub_140568f00 kind=func
 0x1405693c0 0x37 sub_1405693c0 kind=func
 0x1405693f7 0x54 frag_1405693f7 kind=frag
