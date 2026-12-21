@@ -14159,9 +14159,9 @@
 0x1402c8200 0x4a ?sub_1402c8200@OggyBase@Common@Game@XG@@IEAAXXZ kind=func  # #1411 observed OggyBase ownership; helper names inferred
 0x1402c8250 0x3e sub_1402c8250 kind=func
 0x1402c8290 0x10 sub_1402c8290 kind=leaf
-0x1402c82a0 0x4e sub_1402c82a0 kind=leaf
-0x1402c82f0 0x4e sub_1402c82f0 kind=leaf
-0x1402c8340 0x4e sub_1402c8340 kind=leaf
+0x1402c82a0 0x4e ?SetIntegerSlotValue@OggyBase@Common@Game@XG@@IEAAXHH@Z kind=leaf  # #1426 observed Common slot producer; inferred name
+0x1402c82f0 0x4e ?SetStringSlotValue@OggyBase@Common@Game@XG@@IEAAXHPEBD@Z kind=leaf  # #1426 observed Common slot producer; inferred name
+0x1402c8340 0x4e ?SetWideStringSlotValue@OggyBase@Common@Game@XG@@IEAAXHPEB_W@Z kind=leaf  # #1426 observed Common slot producer; inferred name
 0x1402c8390 0x8 sub_1402c8390 kind=leaf
 0x1402c83a0 0x14 sub_1402c83a0 kind=leaf
 0x1402c83c0 0x7 sub_1402c83c0 kind=leaf

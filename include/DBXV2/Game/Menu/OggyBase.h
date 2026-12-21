@@ -200,6 +200,12 @@ protected:
     // because OsqArchiveUI1/2/3 also call it (sub_1402c8200).
     void sub_1402c8200();
 
+    // GUESS: names. Ignore indices outside the signed slot-count range.
+    void SetIntegerSlotValue(int index, int value);             // 0x1402c82a0
+    // Borrowed pointers; null normalization happens during FlushSlots().
+    void SetStringSlotValue(int index, const char* value);      // 0x1402c82f0
+    void SetWideStringSlotValue(int index, const wchar_t* value);  // 0x1402c8340
+
     Battle::CharacterFileTable m_files20;    // +0x020
     OggyUiPrefix* m_ui40;                    // Borrowed dispatch view, +0x040.
     int m_unk48;                             // +0x048

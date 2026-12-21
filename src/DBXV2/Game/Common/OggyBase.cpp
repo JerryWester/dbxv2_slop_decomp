@@ -375,6 +375,34 @@ void OggyBase::FlushSlots() {
     }
 }
 
+
+void OggyBase::SetIntegerSlotValue(int index, int value) {
+    if (index >= 0 && index < static_cast<int>(m_slots160.size())) {
+        m_slots160[index].value.integer = value;
+        m_slots160[index].type = 4;
+        m_slots160[index].pending = 1;
+        m_flags54 |= 1;
+    }
+}
+
+void OggyBase::SetStringSlotValue(int index, const char* value) {
+    if (index >= 0 && index < static_cast<int>(m_slots160.size())) {
+        m_slots160[index].value.string = value;
+        m_slots160[index].type = 5;
+        m_slots160[index].pending = 1;
+        m_flags54 |= 1;
+    }
+}
+
+void OggyBase::SetWideStringSlotValue(int index, const wchar_t* value) {
+    if (index >= 0 && index < static_cast<int>(m_slots160.size())) {
+        m_slots160[index].value.string = value;
+        m_slots160[index].type = 6;
+        m_slots160[index].pending = 1;
+        m_flags54 |= 1;
+    }
+}
+
 }  // namespace Common
 }  // namespace Game
 }  // namespace XG
