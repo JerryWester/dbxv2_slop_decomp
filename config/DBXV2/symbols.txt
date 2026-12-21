@@ -16706,7 +16706,7 @@
 0x140361c40 0x31 ?SetPlaybackFlag@Handle@Sound@Game@XG@@QEAAXH@Z kind=func
 0x140361c80 0x4 ?SetTag@Handle@Sound@Game@XG@@QEAAXH@Z kind=leaf
 0x140361c90 0x6a ?ApplyVolume@Handle@Sound@Game@XG@@QEAAXM@Z kind=func
-0x140361d00 0x63 ?sub_140361d00@Menu@Game@XG@@YAXPEAXH@Z kind=func  # inferred ABI/table binding; #403
+0x140361d00 0x63 ?StopWithReleaseTime@Handle@Sound@Game@XG@@QEAAXH@Z kind=func  # GUESS behavior name; C571 own-body review
 0x140361d70 0x57 ?StopImmediately@Handle@Sound@Game@XG@@QEAAXXZ kind=func
 0x140361dd0 0xed ?UpdateFade@Handle@Sound@Game@XG@@QEAAXXZ kind=func
 0x140361ec0 0x72 ?EnsureSpatialObjects@Handle@Sound@Game@XG@@QEAAXXZ kind=func

@@ -147,6 +147,12 @@ inline void Handle::StopWithRelease(int release_ms) {
     }
 }
 
+// Both entries implement the same observed operation. The original probably
+// used one function; this public/private split belongs to the reconstruction.
+void Handle::StopWithReleaseTime(int release_ms) {
+    StopWithRelease(release_ms);
+}
+
 Handle::~Handle() {
     if (IsPlaying()) {
         if (m_player != nullptr) {

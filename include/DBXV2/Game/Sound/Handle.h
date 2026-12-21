@@ -47,6 +47,8 @@ public:
     void UpdateDirectionControl(const Eva::EmVector* position, const Eva::EmVector* origin, const Eva::EmVector* direction);  // 0x1403618d0
     void UpdateDistanceControl(const Eva::EmVector* position, const Eva::EmVector* origin, float maximum);  // 0x140361a40
     void SetAisacControl(int control, float value);  // 0x140361b60
+    // GUESS: public reconstruction entry for the same private release-stop operation.
+    void StopWithReleaseTime(int release_ms);  // 0x140361d00
     void StopImmediately();  // 0x140361d70
     void UpdateFade();  // 0x140361dd0
     void EnsureSpatialObjects();  // 0x140361ec0
