@@ -4,6 +4,7 @@
 #include "Game/Battle/Command.h"
 #include "Game/Battle/Mob.h"
 #include "Game/Battle/MobAction.h"
+#include "Game/Battle/MobStateTuning.h"
 #include "Game/Sound/Handle.h"
 
 namespace XG {
@@ -197,6 +198,15 @@ inline float VecX(__m128 v) { return _mm_cvtss_f32(v); }
 inline float VecZ(__m128 v) { return _mm_cvtss_f32(_mm_shuffle_ps(v, v, _MM_SHUFFLE(2, 2, 2, 2))); }
 inline float VecW(__m128 v) { return _mm_cvtss_f32(_mm_shuffle_ps(v, v, _MM_SHUFFLE(3, 3, 3, 3))); }
 
+inline Mob* LockTarget(Mob* mob) {
+    int mode = View(mob)->m_lockOn1fd0.m_mode164;
+    if (mode >= 2) {
+        return nullptr;
+    } else if (mode < 0) {
+        return nullptr;
+    }
+    return View(mob)->m_lockOn1fd0.m_target50;
+}
 inline int Bit(std::uint32_t v, int n) { return (v & (1u << n)) ? 1 : 0; }
 inline bool IsStrafeBac(int bacId) { return bacId >= 3 && bacId <= 6; }
 
@@ -398,7 +408,8 @@ inline void MobShareStateGuardRun::UpdateMoveSound() {
 
 // 0x14012e110
 int MobShareStateGuardRun::OnUpdate(float dt) {
-    float tilt = View(m_mob08)->m_command4e8->GetStickTilt();
+    Command* command = View(m_mob08)->m_command4e8;
+    float tilt = command->GetStickTilt();
     if (IsMobRemote(m_mob08) != 0) {
         tilt = 1.0f;
     }
@@ -419,7 +430,7 @@ int MobShareStateGuardRun::OnUpdate(float dt) {
 
     int next = CheckMovementTransition(0, 0, 0);
     if (next != 0) {
-        IsStickTilted(0.55f);
+        IsStickTilted(g_stickKeepRunTilt140f6e4f4);
         switch (next) {
         case MOB_STATE_RISE:
             if (tilt > 0.0f) {
@@ -442,7 +453,7 @@ int MobShareStateGuardRun::OnUpdate(float dt) {
         }
     }
     if (IsMobLocal(m_mob08) != 0) {
-        if (IsStickTilted(0.55f) == 0) {
+        if (IsStickTilted(g_stickKeepRunTilt140f6e4f4) == 0) {
             if (m_chargedMove28 != 0 && next != 0) {
                 return next;
             }
@@ -539,18 +550,11 @@ void MobShareStateGuardRun::SelectMoveBac(int entering) {
         }
     } else {
         int near = (View(m_mob08)->m_flags64 & 1u) != 0 ? 1 : IsTargetWithinDistSq(-1.0f);
-        RunMob* mob = View(m_mob08);
         if (near != 0) {
-            int mode = mob->m_lockOn1fd0.m_mode164;
-            if (mode < 2) {
-                if (mode < 0 || mob->m_lockOn1fd0.m_target50 == nullptr) {
-                    m_freeRun2c = 0;
-                    m_sinceTurn38 = 0.0f;
-                } else if (m_sinceTurn38 >= 0.5f) {
-                    m_freeRun2c = 0;
-                    m_sinceTurn38 = 0.0f;
-                }
-            } else {
+            if (LockTarget(m_mob08) == nullptr) {
+                m_freeRun2c = 0;
+                m_sinceTurn38 = 0.0f;
+            } else if (m_sinceTurn38 >= 0.5f) {
                 m_freeRun2c = 0;
                 m_sinceTurn38 = 0.0f;
             }
@@ -560,29 +564,35 @@ void MobShareStateGuardRun::SelectMoveBac(int entering) {
     if (m_freeRun2c != 0) {
         if (View(m_mob08)->m_flags78 & 0x1000u) {
             MobSetGrounded(m_mob08);
-        } else if (m_rising30 == 0 && m_falling34 == 0 && (MobGetStatusFlags(m_mob08) & 0x10u) == 0 &&
-                   MobCheckGroundContact(m_mob08, 0) != 0) {
-            MobSetGrounded(m_mob08);
-        } else {
+        } else if (m_rising30 != 0 || m_falling34 != 0) {
             MobSetAirborne(m_mob08);
+        } else {
+            const std::uint64_t& forceAir = MobGetStatusFlags(m_mob08) & 0x10u;
+            if (forceAir != 0) {
+                MobSetAirborne(m_mob08);
+            } else if (MobCheckGroundContact(m_mob08, 0) != 0) {
+                MobSetGrounded(m_mob08);
+            } else {
+                MobSetAirborne(m_mob08);
+            }
         }
-        return;
+    } else {
+        if (IsMobRemote(m_mob08) != 0) {
+            return;
+        }
+        Eva::EmVector dir;
+        MobGetMoveInputDir(&dir, m_mob08);
+        if (MobGetSub1FD0A(&View(m_mob08)->m_lockOn1fd0) != nullptr) {
+            MobGetSub1FD0VecA(&View(m_mob08)->m_lockOn1fd0, &dir);
+        }
+        if (MobGetSub1FD0B(&View(m_mob08)->m_lockOn1fd0) != nullptr) {
+            MobGetSub1FD0VecB(&View(m_mob08)->m_lockOn1fd0, &dir);
+        }
+        if (MobGetSub1FD0C(&View(m_mob08)->m_lockOn1fd0) != nullptr) {
+            MobGetSub1FD0VecC(&View(m_mob08)->m_lockOn1fd0, &dir);
+        }
+        MobSetAirborne(m_mob08);
     }
-    if (IsMobRemote(m_mob08) != 0) {
-        return;
-    }
-    Eva::EmVector dir;
-    MobGetMoveInputDir(&dir, m_mob08);
-    if (MobGetSub1FD0A(&View(m_mob08)->m_lockOn1fd0) != nullptr) {
-        MobGetSub1FD0VecA(&View(m_mob08)->m_lockOn1fd0, &dir);
-    }
-    if (MobGetSub1FD0B(&View(m_mob08)->m_lockOn1fd0) != nullptr) {
-        MobGetSub1FD0VecB(&View(m_mob08)->m_lockOn1fd0, &dir);
-    }
-    if (MobGetSub1FD0C(&View(m_mob08)->m_lockOn1fd0) != nullptr) {
-        MobGetSub1FD0VecC(&View(m_mob08)->m_lockOn1fd0, &dir);
-    }
-    MobSetAirborne(m_mob08);
 }
 
 // 0x14012e8a0
@@ -597,7 +607,7 @@ void MobShareStateGuardRun::UpdatePitchInput() {
     if (command == nullptr) {
         return;
     }
-    if (command->vf06(0x200000u) != 0) {
+    if (command->vf06(BCM_BTN_DESCEND) != 0) {
         float pitch = WrapAngleRad(View(m_mob08)->m_pitch1cb8);
         float ratio = Clamp01(FastFabs(pitch) / g_guardRunMaxPitch141487da4);
         float ease = 1.0f - ratio;
@@ -622,14 +632,16 @@ void MobShareStateGuardRun::UpdatePitchInput() {
 
 // 0x14012ea60
 void MobShareStateGuardRun::UpdateVerticalMove() {
-    if (m_rising30 == 0 && (m_falling34 == 0 || MobCheckGroundContact(m_mob08, 0) != 0)) {
-        View(m_mob08)->m_flags54 &= ~0x1000u;
-        View(m_mob08)->m_velocity1a90 = Eva::EmMathConst::vZero;
-    } else {
-        View(m_mob08)->m_flags54 |= 0x1000u;
-        View(m_mob08)->m_velocity1a90 =
-            m_rising30 != 0 ? Eva::EmVector(0.0f, 0.125f, 0.0f, 0.0f) : Eva::EmVector(-0.0f, -0.125f, -0.0f, -0.0f);
+    if (m_rising30 == 0) {
+        if (m_falling34 == 0 || MobCheckGroundContact(m_mob08, 0) != 0) {
+            View(m_mob08)->m_flags54 &= ~0x1000u;
+            View(m_mob08)->m_velocity1a90 = Eva::EmMathConst::vZero;
+            View(m_mob08)->m_accel1aa0 = Eva::EmMathConst::vZero;
+            return;
+        }
     }
+    View(m_mob08)->m_flags54 |= 0x1000u;
+    View(m_mob08)->m_velocity1a90 = m_rising30 != 0 ? Eva::EmVector(0.0f, 0.125f, 0.0f, 0.0f) : Eva::EmVector(-0.0f, -0.125f, -0.0f, -0.0f);
     View(m_mob08)->m_accel1aa0 = Eva::EmMathConst::vZero;
 }
 

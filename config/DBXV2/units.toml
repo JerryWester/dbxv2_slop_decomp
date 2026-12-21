@@ -1673,7 +1673,7 @@ functions = [
 [[unit]]
 name = "Game/Battle/MobShareStateGuardRun"
 source = "src/DBXV2/Game/Battle/MobShareStateGuardRun.cpp"
-complete = false
+complete = true
 functions = [
   "0x14012ddf0",
   "0x14012de40",
