@@ -379,3 +379,121 @@ void StopPlayback(int cue, int playback_low, int release_ms) {
     sub_14099c4e8();
 }
 }}}
+
+namespace XG { namespace Game { namespace Sound {
+// C623: names are GUESS; cue-table metadata and pending-bank bookkeeping only.
+int System::GetCueFlag(int cue) {
+    int value = cue >= 0x28b ? 0 : dat_140fd1934[cue].unknown04;
+    return static_cast<unsigned char>(value) & 1;
+}
+int System::ArePendingBanksEmpty() const { return m_pending_banks.empty(); }
+
+// Game-owned allocation callbacks. Context is unused; header/counter are 32-bit.
+// The shared allocator's name/file arguments are null and line is -1.
+extern unsigned int g_work_bytes;  // GUESS name; 0x141587a98
+void* AllocateWork(void* context, unsigned int bytes) {
+    unsigned int total = bytes + sizeof(unsigned int);
+    unsigned int* allocation = static_cast<unsigned int*>(
+        ::operator new[](total, nullptr, -1, nullptr));
+    g_work_bytes += total;
+    *allocation = total;
+    return allocation + 1;
+}
+void FreeWork(void* context, void* value) {
+    if (value == nullptr) return;
+    unsigned int* allocation = static_cast<unsigned int*>(value) - 1;
+    unsigned int total = *allocation;
+    delete[] allocation;
+    g_work_bytes -= total;
+}
+
+// GUESS: retire one registered handle with a caller-selected release duration.
+void RetireHandle(Handle* handle, int release_ms) {
+    if (handle == nullptr) return;
+    System* system = System::GetInstancePtr();
+    MonitorLock lock(g_sound_monitor);
+    for (auto it = system->m_handles.begin(); system->m_handles.end() != it; ++it) {
+        if (handle == *it) {
+            handle->StopWithReleaseTime(release_ms);
+            system->m_retired.push_back(handle);
+            system->m_handles.erase(it);
+            break;
+        }
+    }
+}
+}}}
+
+namespace XG { namespace Game { namespace Menu {
+// Existing factory declaration/ownership retained; body is outside this claim.
+void* sub_140362760(int bank, int flags);
+}}}
+namespace XG { namespace Game { namespace Sound {
+// GUESS: replay every registered handle with the selected cue identifier.
+void PlayRegisteredCue(int cue, int play_cue, int release_ms, int priority,
+                       int temporary_value, int flags) {
+    System* system = System::GetInstancePtr();
+    {
+        MonitorLock lock(g_sound_monitor);
+        for (auto it = system->m_handles.begin(); system->m_handles.end() != it; ++it) {
+            Handle* handle = *it;
+            if (cue == handle->GetCueId())
+                handle->PlayWithParameters(play_cue, priority, release_ms,
+                                           temporary_value, 0, 0, flags);
+        }
+    }
+    sub_14099c4e8();
+}
+
+// C623/C626: names are GUESS. Existing Menu/Quest aliases ignore the return.
+int CreateAndPlayCue(int bank, int cue, int tag, void* source, void* velocity,
+                     void* listener, void* forward, float maximum,
+                     int attack_ms, int bypass, int flags) {
+    if (bypass != 0) return 1;
+    Handle* handle = static_cast<Handle*>(Menu::sub_140362760(bank, 0));
+    if (handle == nullptr) return 0;
+    handle->SetUnknown10(1);
+    handle->SetSourceTransform(static_cast<Eva::EmVector*>(source),
+                               static_cast<Eva::EmVector*>(velocity));
+    handle->SetListenerTransform(static_cast<Eva::EmVector*>(listener),
+                                 static_cast<Eva::EmVector*>(forward));
+    if (source && listener && maximum >= 0.0f)
+        handle->UpdateDistanceControl(static_cast<Eva::EmVector*>(source),
+                                       static_cast<Eva::EmVector*>(listener), maximum);
+    handle->SetTag(tag);
+    return handle->PlayCue(cue, attack_ms, 0, 0, flags);
+}
+int PlayExistingCue(int /* unused first argument */, int cue, void* value, int tag,
+                    void* source, void* velocity, void* listener, void* forward,
+                    float maximum, int attack_ms, int bypass, int flags) {
+    if (bypass != 0) return 1;
+    Handle* handle = static_cast<Handle*>(value);
+    if (handle == nullptr) return 0;
+    handle->SetUnknown10(1);
+    handle->SetSourceTransform(static_cast<Eva::EmVector*>(source),
+                               static_cast<Eva::EmVector*>(velocity));
+    handle->SetListenerTransform(static_cast<Eva::EmVector*>(listener),
+                                 static_cast<Eva::EmVector*>(forward));
+    if (source && listener && maximum >= 0.0f)
+        handle->UpdateDistanceControl(static_cast<Eva::EmVector*>(source),
+                                       static_cast<Eva::EmVector*>(listener), maximum);
+    handle->SetTag(tag);
+    return handle->PlayCue(cue, attack_ms, 0, 0, flags);
+}
+int CreateAndResolveCue(int bank, void* cue, int tag, void* source, void* velocity,
+                        void* listener, void* forward, float maximum,
+                        int priority, int bypass, int flags) {
+    if (bypass != 0) return 1;
+    Handle* handle = static_cast<Handle*>(Menu::sub_140362760(bank, 0));
+    if (handle == nullptr) return 0;
+    handle->SetUnknown10(1);
+    handle->SetSourceTransform(static_cast<Eva::EmVector*>(source),
+                               static_cast<Eva::EmVector*>(velocity));
+    handle->SetListenerTransform(static_cast<Eva::EmVector*>(listener),
+                                 static_cast<Eva::EmVector*>(forward));
+    if (source && listener && maximum >= 0.0f)
+        handle->UpdateDistanceControl(static_cast<Eva::EmVector*>(source),
+                                       static_cast<Eva::EmVector*>(listener), maximum);
+    handle->SetTag(tag);
+    return handle->ResolveAndPlay(cue, priority, 0, 0, flags);
+}
+}}}

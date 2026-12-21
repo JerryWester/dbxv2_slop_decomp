@@ -31,11 +31,15 @@ public:
     int IsRuntimeBankLoaded(int bank) const;  // GUESS name; runtime handle presence
     void SetCategoryVolume(int category, float volume);  // GUESS name
     void ReleaseBank(int bank);  // GUESS name
+    int GetCueFlag(int cue);  // GUESS name; 0x140363110, metadata bit 0
+    int ArePendingBanksEmpty() const;  // GUESS name; 0x140363220
 
 private:
     // Retain the existing update-helper ABI; its original nominal API is unknown.
     friend void sub_1403644c0(System* system);
     friend void Menu::sub_140363bf0(void* handle);
+    friend void PlayRegisteredCue(int cue, int play_cue, int release_ms, int priority, int temporary_value, int flags);
+    friend void RetireHandle(Handle* handle, int release_ms);
     friend void QueryHandleRegistration(int* out_status, void* handle);
     friend void SetCuePlaybackFlag(int cue, int flag);
     friend void SetBankTypePaused(int paused, int bank_type, int fade_ms);
