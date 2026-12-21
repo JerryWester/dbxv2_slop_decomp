@@ -19,6 +19,18 @@ struct MobStatsB0 {
     float Func18350(int index);  // sub_140118350
     void Func118470(int type, void* slots, int slotVal);  // 0x140118470
 
+    // Loaded skills: 0-3 super, 4-5 ultimate, 6 evasive, 7 blast, 8 awoken.
+    struct SkillData {
+        char m_code00[4];  // short name
+        unsigned char m_pad04[0x32];
+        unsigned short m_kind36;  // +0x36
+    };
+    struct Skill {
+        SkillData* m_data00;
+        void* m_unk08;
+    };
+    const Skill* GetSkills() const { return reinterpret_cast<const Skill*>(m_unknown178 + 0x40); }  // Mob+0x268
+
     // Factor fields are exactly the floats set to one by the multiplicative
     // initializer. Other fields/padding are cleared; most names are views.
     unsigned int m_flags00;  // +0x000; Mob+0xb0; bit4 checked by vf23
