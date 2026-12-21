@@ -85,6 +85,14 @@ inline int MobVal273C(const Mob* mob) {
     return *reinterpret_cast<const int*>(reinterpret_cast<const uint8_t*>(mob) + 0x273c);
 }
 
+inline float LengthSq(const Eva::EmVector& v) { return v.y * v.y + v.x * v.x + v.z * v.z; }
+inline Eva::EmVector Scale(float s, Eva::EmVector v) {
+    Eva::EmVector r;
+    _mm_store_ps(&r.x, _mm_mul_ps(_mm_set1_ps(s), v.v));
+    return r;
+}
+inline void AddTo(Eva::EmVector& a, const Eva::EmVector& b) { a.v = _mm_add_ps(a.v, b.v); }
+
 }  // namespace
 
 // 0x140122530
@@ -96,23 +104,25 @@ void MobShareStateBlowDown::OnEnter() {
     m_ceilingVel30 = Eva::EmMathConst::vZero;
     m_ceilingDisp40 = Eva::EmMathConst::vZero;
 
-    uint32_t flags = MobPendingDamageFlags1DF8(m_mob08);
-    int backHit = AdjustDamageReactionFlags(&flags, m_mob08, 0);
-
     int bacId;
-    switch (MobBdmType1D94(m_mob08)) {
-        case 0x19:
-            bacId = (backHit != 0 ? 1 : 0) + 0x115;
-            break;
-        case 0x1a:
-            bacId = (backHit != 0 ? 1 : 0) + 0x117;
-            break;
-        case 0x1b:
-            bacId = (backHit != 0 ? 1 : 0) + 0x119;
-            break;
-        default:
-            bacId = (backHit != 0 ? 1 : 0) + 0xa8;
-            break;
+    {
+        uint32_t flags = MobPendingDamageFlags1DF8(m_mob08);
+        int backHit = AdjustDamageReactionFlags(&flags, m_mob08, 0);
+
+        switch (MobBdmType1D94(m_mob08)) {
+            case 0x19:
+                bacId = (backHit != 0 ? 1 : 0) + 0x115;
+                break;
+            case 0x1a:
+                bacId = (backHit != 0 ? 1 : 0) + 0x117;
+                break;
+            case 0x1b:
+                bacId = (backHit != 0 ? 1 : 0) + 0x119;
+                break;
+            default:
+                bacId = (backHit != 0 ? 1 : 0) + 0xa8;
+                break;
+        }
     }
 
     m_remoteGroundGrace70 = 0;
@@ -127,7 +137,7 @@ void MobShareStateBlowDown::OnEnter() {
         float vz = *reinterpret_cast<const float*>(bdm + 0x44);
         float speed = std::sqrt(vy * vy + vx * vx + vz * vz);
         if (speed < 0.05f) {
-            float invFps = 1.0f / Common::GetNominalFrameRate();
+            float ticks = 1.0f / Common::GetNominalFrameRate() * 60.0f;
             uint32_t lowFlags = MobPendingDamageFlags1DF8(m_mob08);
             int lowBack = AdjustDamageReactionFlags(&lowFlags, m_mob08, 0);
             if (lowBack != 0) {
@@ -135,7 +145,7 @@ void MobShareStateBlowDown::OnEnter() {
                 if ((lowFlags & 0x100u) != 0) {
                     bacId = 0xc6;
                 } else if ((lowFlags & 0x200u) == 0) {
-                    int mod = static_cast<int>(invFps * 60.0f + invFps * 60.0f);
+                    int mod = static_cast<int>(ticks * 2.0f);
                     bacId = ((static_cast<int>(MobAnimTime4C0(m_mob08)) % mod) != 0 ? 1 : 0) + 0xc5;
                 }
             } else {
@@ -143,7 +153,7 @@ void MobShareStateBlowDown::OnEnter() {
                 if ((lowFlags & 0x100u) != 0) {
                     bacId = 0xc4;
                 } else if ((lowFlags & 0x200u) == 0) {
-                    int mod = static_cast<int>(invFps * 120.0f);
+                    int mod = static_cast<int>(ticks * 2.0f);
                     bacId = ((static_cast<int>(MobAnimTime4C0(m_mob08)) % mod) != 0 ? 1 : 0) + 0xc3;
                 }
             }
@@ -190,7 +200,7 @@ void MobShareStateBlowDown::OnEnter() {
     MobSyncDamageAirState(m_mob08);
 
     m_launchAccel60 = MobKnockbackAccel1AA0(m_mob08);
-    m_delayAccel50 = Eva::EmVector(0.0f, MobBdmGravity1DDC(m_mob08), 0.0f, 0.0f);
+    m_delayAccel50.v = Eva::EmVector(0.0f, MobBdmGravity1DDC(m_mob08), 0.0f, 0.0f).v;
 
     switch (GetMobAction()->m_actionIdB8) {
         case 0xa8:
@@ -226,8 +236,7 @@ int MobShareStateBlowDown::OnUpdate(float dt) {
             }
             if (vel.y > -0.9f) {
                 Eva::EmVector curVel = MobKnockbackVel1A90(m_mob08);
-                float len = std::sqrt(curVel.x * curVel.x + curVel.y * curVel.y + curVel.z * curVel.z);
-                if (len < 0.05f) {
+                if (std::sqrt(LengthSq(curVel)) < 0.05f) {
                     curVel.y = 0.0f;
                     MobKnockbackVel1A90(m_mob08) = curVel;
                 }
@@ -236,22 +245,20 @@ int MobShareStateBlowDown::OnUpdate(float dt) {
         }
 
         if (m_ceilingClamped28 != 0 && m_ceilingDisp40.y >= 0.0f) {
-            __m128 step = _mm_set1_ps(dt * 60.0f);
-            __m128 half = _mm_set1_ps(0.5f);
-            const Eva::EmVector& accel =
-                (MobKnockbackDelay1E38(m_mob08) > 0.0f) ? m_delayAccel50 : m_launchAccel60;
-            __m128 disp = _mm_add_ps(
-                Eva::EmMathConst::vZero.v,
-                _mm_add_ps(_mm_mul_ps(step, m_ceilingVel30.v),
-                           _mm_mul_ps(step, _mm_mul_ps(step, _mm_mul_ps(half, accel.v)))));
-            m_ceilingVel30.v = _mm_add_ps(m_ceilingVel30.v, _mm_mul_ps(step, accel.v));
-            Eva::EmVector delta;
-            delta.v = disp;
-            delta.w = 1.0f;
-            m_ceilingDisp40.v = _mm_add_ps(m_ceilingDisp40.v, delta.v);
+            // Under the ceiling: the rise is only counted, not shown.
+            Eva::EmVector move = Eva::EmMathConst::vZero;
+            float frames = dt * 60.0f;
+            float one = 1.0f;
+            Eva::EmVector accel = MobKnockbackDelay1E38(m_mob08) > 0.0f ? m_delayAccel50 : m_launchAccel60;
+            move.v = _mm_add_ps(move.v, _mm_add_ps(Scale(frames, m_ceilingVel30).v,
+                                                   Scale(frames, Scale(frames, Scale(0.5f, accel))).v));
+            AddTo(m_ceilingVel30, Scale(frames, accel));
+            move.w = one;
+            AddTo(m_ceilingDisp40, move);
+        } else if (MobKnockbackDelay1E38(m_mob08) > 0.0f) {
+            MobKnockbackAccel1AA0(m_mob08) = m_delayAccel50;
         } else {
-            MobKnockbackAccel1AA0(m_mob08) =
-                (MobKnockbackDelay1E38(m_mob08) > 0.0f) ? m_delayAccel50 : m_launchAccel60;
+            MobKnockbackAccel1AA0(m_mob08) = m_launchAccel60;
         }
 
         if (m_ceilingClamped28 == 0 && MobCheckCeilingContact(m_mob08, 2.0f) != 0) {
@@ -295,7 +302,7 @@ int MobShareStateBlowDown::OnUpdate(float dt) {
     Mob* mob2 = m_mob08;
     if (IsMobRemote(mob2) == 0 || MobVal273C(mob2) != 1) {
         Eva::EmVector vel = MobKnockbackVel1A90(m_mob08);
-        float pitch = 0.0f;
+        float pitch;
         DirToAngles(&vel, nullptr, &pitch, nullptr);
         int curBac = GetMobAction()->m_actionIdB8;
         if (curBac == 0xa9 || curBac == 0x116 || curBac == 0x118) {
