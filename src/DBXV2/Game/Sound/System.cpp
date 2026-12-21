@@ -25,6 +25,10 @@ extern int sub_140043140(Handle* handle);
 extern int sub_1400433d0(Handle* handle);
 extern void sub_1403644c0(System* system);
 extern "C" void sub_14099c4e8();
+// Opaque provider boundaries: only arguments explicitly passed by ReleaseBank.
+extern "C" void sub_14099ef74();
+extern "C" void sub_1409930e8(void* bank);
+extern "C" void sub_14099ef98();
 // Provider boundary only: no provider object layout or implementation is used.
 extern "C" void* sub_140992e54(const void* data, unsigned int size, void* context,
                               const char* path, void* work, unsigned int work_size);
@@ -108,6 +112,52 @@ int System::IsCueBankTypeDisabled(int cue) {
         }
     }
     return 0;
+}
+
+// C613: game-side controls; names are GUESS, existing caller ABIs are retained.
+int System::IsRuntimeBankLoaded(int bank) const {
+    return m_runtime_banks[bank] != nullptr;
+}
+
+void System::SetCategoryVolume(int category, float volume) {
+    MonitorLock lock(g_sound_monitor);
+    if (category < 0) {
+        for (int i = 0; i < 5; ++i) m_category_volumes[i] = volume;
+    } else {
+        m_category_volumes[category] = volume;
+    }
+    for (auto it = m_handles.begin(); m_handles.end() != it; ++it) {
+        Handle* handle = *it;
+        if (handle->GetCategory() == category) handle->ApplyVolume(-1.0f);
+    }
+}
+
+void System::ReleaseBank(int bank) {
+    MonitorLock lock(g_sound_monitor);
+    for (auto it = m_handles.begin(); m_handles.end() != it; ++it) {
+        Handle* handle = *it;
+        if (handle && sub_140043140(handle) == bank) handle->DetachOwner();
+    }
+    if (--m_bank_info[bank].uses <= 0) {
+        for (auto it = m_bank_requests.begin(); it != m_bank_requests.end(); ++it) {
+            BankRequest& request = *it;
+            if (&request == m_banks[bank]) {
+                if (--request.references <= 0) {
+                    sub_14099ef74();
+                    if (request.bank) sub_1409930e8(request.bank);
+                    sub_14099ef98();
+                    Common::ReleaseFile(request.file);
+                    m_bank_requests.erase(it);
+                }
+                break;
+            }
+        }
+        m_runtime_banks[bank] = nullptr;
+        m_banks[bank] = nullptr;
+        std::memset(m_bank_info[bank].name, 0, sizeof(m_bank_info[bank].name));
+        m_bank_info[bank].kind = 0;
+        m_bank_info[bank].uses = 0;
+    }
 }
 
 int System::RequestBank(int bank, const char* name, int kind) {

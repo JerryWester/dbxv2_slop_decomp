@@ -28,6 +28,9 @@ public:
     int AreAllHandlesStopped();
     int RequestBank(int bank, const char* name, int kind);  // GUESS name
     int IsCueBankTypeDisabled(int cue);  // GUESS name; receiver is unused
+    int IsRuntimeBankLoaded(int bank) const;  // GUESS name; runtime handle presence
+    void SetCategoryVolume(int category, float volume);  // GUESS name
+    void ReleaseBank(int bank);  // GUESS name
 
 private:
     // Retain the existing update-helper ABI; its original nominal API is unknown.
@@ -41,7 +44,7 @@ private:
     struct BankInfo {
         char name[0x80];
         int kind;
-        unsigned int uses;     // counter signedness is not observed
+        int uses;              // +0x84; signed release comparison
     };
     static_assert(sizeof(BankRequest) == 0x18, "reviewed game list value");
     static_assert(sizeof(BankInfo) == 0x88, "reviewed game cache stride");
