@@ -1681,6 +1681,14 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/MobShareStateRebirth"
+source = "src/DBXV2/Game/Battle/MobShareStateRebirth.cpp"
+complete = true
+functions = [
+  "0x140131660",
+]
+
+[[unit]]
 name = "Game/Battle/MobShareStateRecovery"
 source = "src/DBXV2/Game/Battle/MobShareStateRecovery.cpp"
 complete = true

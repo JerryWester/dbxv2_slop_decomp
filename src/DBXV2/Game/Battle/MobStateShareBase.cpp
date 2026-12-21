@@ -40,6 +40,7 @@
 #include "Game/Battle/MobShareStateSleepDamage.h"
 #include "Game/Battle/MobShareStateTimeStopDamage.h"
 #include "Game/Battle/MobShareStateDead.h"
+#include "Game/Battle/MobShareStateRebirth.h"
 #include "Game/Battle/MobShareStates.h"
 
 namespace XG {

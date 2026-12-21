@@ -5519,7 +5519,7 @@
 0x14013156b 0x47 frag_14013156b kind=frag
 0x1401315b2 0x55 frag_1401315b2 kind=frag
 0x140131610 0x4a XG::Game::Battle::MobShareStateProvocation::vf03 kind=func  # guess
-0x140131660 0x43 XG::Game::Battle::MobShareStateRebirth::vf01 kind=func  # guess
+0x140131660 0x43 ?OnEnter@MobShareStateRebirth@Battle@Game@XG@@UEAAXXZ kind=func
 0x1401316b0 0xb3 XG::Game::Battle::MobShareStateReceive::vf01 kind=func  # guess
 0x140131770 0xf2 XG::Game::Battle::MobShareStateReceive::vf03 kind=func  # guess
 0x140131862 0xa frag_140131862 kind=frag

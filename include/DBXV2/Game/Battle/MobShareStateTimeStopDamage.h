@@ -7,6 +7,7 @@ namespace Battle {
 
 extern "C" float g_timeStopPulseInterval141487e70;  // seconds between time-stop pulses
 
+// Shared base of the two time stop states (0x140f720b0).
 class MobShareStateTimeStopDamageBase : public MobStateShareBase {
 public:
     MobShareStateTimeStopDamageBase(Mob* mob, int stateId, int flags, const char* name);  // 0x140137b40
