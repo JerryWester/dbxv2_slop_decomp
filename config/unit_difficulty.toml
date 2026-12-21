@@ -914,6 +914,19 @@ behavior = "The seven states of a combination attack: owner and partner wait and
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/MobShareStateCombiStarter"
+band = 4
+reason = "vector launch calculation with ray casts and candidate directions (#1482)"
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x140126780", "0x140127560", "0x1401275f0", "0x140127660", "0x140127aa0", "0x140127b00", "0x140127bc0", "0x140127df0", "0x140127fd0", "0x140128120", "0x140128460"]
+scope_notes = "Vtable slots from RTTI, constructor from the state factory 0x140118f20."
+class_recovery = "partial"
+recovery_notes = "7/11 exact. UpdateMotion differs only in where the constant 1.0 is loaded and the registers that follow. Damage::OnUpdate has the same size, with two home slots exchanged. PlayHitEffects differs in register allocation. CalcLaunch (7.47%, 0xe1c vs 0xdda bytes, about 91% of the instructions ignoring registers) still differs in vector load order, float copies kept in registers and frame size; the order of the inline vector helper operands is the next thing to test."
+behavior = "The states of a fighter hit by, or waiting for, a combination attack starter: launch velocity from the combination record, wall search over eleven angles, ceiling and wall reactions, hit effects and the hud."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/MobShareStateDead"
 band = 1
 reason = "#1410: 2/2 exact."
