@@ -21,6 +21,11 @@ struct GrassActionResourceLoader {
 // then the virtual destructor in slot 9). The same shape as ILobby.
 class IMatchingLobby {
 public:
+    // GUESS: names. The one lobby object, owned by Event::MatchingLobbyPhase.
+    static void Create();                  // 0x140447fe0
+    static void Destroy();                 // 0x140448060
+    static IMatchingLobby* GetInstance();  // 0x140448090
+
     virtual void Load() = 0;            // [0]
     virtual void Release() = 0;         // [1]
     virtual int IsLoaded() = 0;         // [2]

@@ -30,6 +30,9 @@ public:
     CLobbyNetControl();  // 0x14046df10
     void FuncE4E0(int* arg);  // sub_14046e4e0
     void FuncE4F0(const signed char* index);  // 0x14046e4f0
+    // GUESS: names. Both are folded or leaf bodies.
+    int IsStarted();  // 0x1402df4a0
+    void Start();     // 0x14037e1a0
 
     static CLobbyNetControl* GetInstance() {
         if (s_instance == nullptr) {

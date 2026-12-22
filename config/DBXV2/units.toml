@@ -3804,6 +3804,14 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Event/MatchingLobbyPhase"
+complete = true
+functions = [
+  "0x1403a3070", "0x1403a30c0", "0x1403a3110", "0x1403a3270",
+  "0x1403a3290", "0x1403a33c0",
+]
+
+[[unit]]
 name = "Game/Event/Room"
 complete = true
 functions = [

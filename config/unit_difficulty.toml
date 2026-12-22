@@ -10714,6 +10714,22 @@ discoveries = ["The factory needs a user-provided constructor: with an implicit 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Event/MatchingLobbyPhase"
+band = 1
+reason = "Claim #1625: class expansion through the RTTI and vtables of the event phases (vtable 0x140fda670); no eligible ready unit in the assigned Game/Event area."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Vtable 0x140fda670, direct base IPhase, no data members (8 bytes by the factory's allocation). Slot 4 (0x1403a3110) is shared with a TTL phase. Slot 5 (GetNextPhase, 0x1403a3130) is left out because it uses the invite service (0x140778840)."
+scope_functions = ["0x1403a3070", "0x1403a30c0", "0x1403a3110", "0x1403a3270", "0x1403a3290", "0x1403a33c0"]
+class_recovery = "partial"
+recovery_notes = "6/6 listed functions are exact (0x20e bytes). Slot 5 is not listed. The relocations map one-to-one; CLobbyNetControl::IsStarted and the two Refresh calls go to folded bodies (0x1402df4a0, 0x14001f580). The services at 0x1404bdbd0 and 0x140690f10 keep guessed or address-based names."
+behavior = "Phase of the matching lobby: creating and destroying the phase creates and destroys the lobby object behind IMatchingLobby. Start forbids the reset, starts the lobby preload, selects the named start position _initPos, starts the lobby's network control if needed and initializes the lobby; Update and IsFinished forward to the lobby; Finish allows the reset again."
+elapsed_hours = 0.15
+iterations = 1
+discoveries = ["0x140447fe0, 0x140448060 and 0x140448090 are the create, destroy and get functions of the one IMatchingLobby object (this phase is the only creator)."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Event/Room"
 band = 1
 reason = "Claim #1621: class expansion through the RTTI and vtables of the event phases (vtable 0x140fdad28), five small bodies; no eligible ready unit in the assigned Game/Event area."
