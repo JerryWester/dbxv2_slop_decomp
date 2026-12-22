@@ -18651,9 +18651,9 @@
 0x1403c2996 0x7b XG::Game::ILobby::ILobby_ctor_or_dtor_1 kind=frag  # guess
 0x1403c2a20 0xb ??1ILobby@Game@XG@@UEAA@XZ kind=leaf  # RTTI ILobby; vtable 0x141084370
 0x1403c2a30 0x31 ??_GILobby@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1403c2a70 0x79 sub_1403c2a70 kind=func
-0x1403c2af0 0x2b sub_1403c2af0 kind=func
-0x1403c2b20 0x65 sub_1403c2b20 kind=func
+0x1403c2a70 0x79 ?Create@ILobby@Game@XG@@SAXXZ kind=func
+0x1403c2af0 0x2b ?Destroy@ILobby@Game@XG@@SAXXZ kind=func
+0x1403c2b20 0x65 ?GetInstance@ILobby@Game@XG@@SAPEAV123@XZ kind=func
 0x1403c2b90 0xd sub_1403c2b90 kind=leaf
 0x1403c2ba0 0xc8 sub_1403c2ba0 kind=func
 0x1403c2c70 0x62 XG::Game::Lobby::CActionCursor::CActionCursor_ctor_or_dtor_1 kind=func  # guess
@@ -19231,7 +19231,7 @@
 0x1403f2030 0x80 sub_1403f2030 kind=func
 0x1403f20b0 0x4c sub_1403f20b0 kind=func
 0x1403f2100 0xe sub_1403f2100 kind=leaf
-0x1403f2110 0x88a sub_1403f2110 kind=func
+0x1403f2110 0x88a ??0CMain@Lobby@Game@XG@@QEAA@XZ kind=func  # allocation in ILobby::Create, #1644
 0x1403f29b0 0x7b8 ??1CMain@Lobby@Game@XG@@UEAA@XZ kind=func  # medium
 0x1403f3180 0x46 ??_G?$CProc@VCMain@Lobby@Game@XG@@@Lobby@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1403f31d0 0x3c ??_GCMain@Lobby@Game@XG@@UEAAPEAXI@Z kind=func  # medium

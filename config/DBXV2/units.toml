@@ -869,7 +869,12 @@ functions = ["0x140766440", "0x140766500"]
 
 [[unit]]
 name = "Game/ILobby"
-functions = ["0x1403c2a20", "0x1403c2a30"]
+complete = true
+inline_level = 2
+functions = [
+  "0x1403c2a20", "0x1403c2a30", "0x1403c2a70", "0x1403c2af0",
+  "0x1403c2b20",
+]
 
 [[unit]]
 name = "Game/Network/CNetworkIfReward"
