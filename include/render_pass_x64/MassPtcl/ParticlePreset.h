@@ -11,6 +11,7 @@
 #include <functional>
 #include <string>
 #include <vector>
+#include "XG/Math.h"
 
 namespace XG {
 namespace MassPtcl {
@@ -18,6 +19,11 @@ namespace MassPtcl {
 class ParticleManager;
 
 struct PresetControlParam {
+    // SetControlParam copies the four floats without the alignment of the member.
+    PresetControlParam& operator=(const PresetControlParam& rhs) {
+        *reinterpret_cast<Vector4*>(this) = *reinterpret_cast<const Vector4*>(&rhs);
+        return *this;
+    }
     union {
         __m128 v;
         struct {
@@ -124,6 +130,8 @@ protected:
 };
 
 // The presets keep the handle of the emitter they deployed (-1 until then).
+// GUESS: the State structs. Retail stores these members after the vtable
+// pointer, which v141 does only for a member with its own constructor.
 class PresetEmberParticles : public ParticlePresetBase {
 public:
     PresetEmberParticles();
@@ -131,7 +139,12 @@ public:
     virtual void Initialize();
 
 private:
-    unsigned __int64 m_emitter;  // 0xd0
+    struct State {
+        State() : emitter(~0ull) {}
+        unsigned __int64 emitter;  // 0xd0
+    };
+
+    State m_state;
 };
 
 class PresetWelding : public ParticlePresetBase {
@@ -141,8 +154,13 @@ public:
     virtual void Initialize();
 
 private:
-    float m_timer;               // 0xd0
-    unsigned __int64 m_emitter;  // 0xd8
+    struct State {
+        State() : timer(0.0f), emitter(~0ull) {}
+        float timer;               // 0xd0
+        unsigned __int64 emitter;  // 0xd8
+    };
+
+    State m_state;
 };
 
 class PresetFriction : public ParticlePresetBase {
@@ -152,8 +170,13 @@ public:
     virtual void Initialize();
 
 private:
-    float m_angle;               // 0xd0
-    unsigned __int64 m_emitter;  // 0xd8
+    struct State {
+        State() : angle(0.0f), emitter(~0ull) {}
+        float angle;               // 0xd0
+        unsigned __int64 emitter;  // 0xd8
+    };
+
+    State m_state;
 };
 
 class PresetSnowfall : public ParticlePresetBase {
@@ -163,7 +186,12 @@ public:
     virtual void Initialize();
 
 private:
-    unsigned __int64 m_emitter;  // 0xd0
+    struct State {
+        State() : emitter(~0ull) {}
+        unsigned __int64 emitter;  // 0xd0
+    };
+
+    State m_state;
 };
 
 class PresetConfettiFall : public ParticlePresetBase {
@@ -173,7 +201,12 @@ public:
     virtual void Initialize();
 
 private:
-    unsigned __int64 m_emitter;  // 0xd0
+    struct State {
+        State() : emitter(~0ull) {}
+        unsigned __int64 emitter;  // 0xd0
+    };
+
+    State m_state;
 };
 
 class PresetGrassFlow : public ParticlePresetBase {
@@ -194,7 +227,12 @@ public:
     virtual void Initialize();
 
 private:
-    unsigned __int64 m_emitter;  // 0xd0
+    struct State {
+        State() : emitter(~0ull) {}
+        unsigned __int64 emitter;  // 0xd0
+    };
+
+    State m_state;
     LorenzAttractor m_lorenz;    // 0xd8 (size 0x30, + 8 bytes tail pad = 0x110)
 };
 
@@ -205,8 +243,13 @@ public:
     virtual void Initialize();
 
 private:
-    float m_timer;               // 0xd0
-    unsigned __int64 m_emitter;  // 0xd8
+    struct State {
+        State() : timer(0.0f), emitter(~0ull) {}
+        float timer;               // 0xd0
+        unsigned __int64 emitter;  // 0xd8
+    };
+
+    State m_state;
 };
 
 class PresetEnergyEmission : public ParticlePresetBase {
@@ -216,8 +259,13 @@ public:
     virtual void Initialize();
 
 private:
-    float m_angle;               // 0xd0
-    unsigned __int64 m_emitter;  // 0xd8
+    struct State {
+        State() : angle(0.0f), emitter(~0ull) {}
+        float angle;               // 0xd0
+        unsigned __int64 emitter;  // 0xd8
+    };
+
+    State m_state;
 };
 
 class PresetFireball : public ParticlePresetBase {
@@ -227,8 +275,13 @@ public:
     virtual void Initialize();
 
 private:
-    float m_angle;               // 0xd0
-    unsigned __int64 m_emitter;  // 0xd8
+    struct State {
+        State() : angle(0.0f), emitter(~0ull) {}
+        float angle;               // 0xd0
+        unsigned __int64 emitter;  // 0xd8
+    };
+
+    State m_state;
 };
 
 }  // namespace MassPtcl
