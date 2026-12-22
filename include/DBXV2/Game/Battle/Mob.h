@@ -3,6 +3,7 @@
 #include "Eva/EmMath.h"
 #include "Game/Battle/MobStatsB0.h"
 #include "Eva/EmRandom.h"
+#include "Game/Battle/MobTarget.h"
 #include "Game/Lobby/CharaPet.h"
 #include "XG/Heap.h"
 #include "XG/Monitor.h"
@@ -472,40 +473,14 @@ struct MobSub6F480 {
     MobLink* m_end;
     MobLink* m_capacity;
 };
-struct MobSub1FD0 {
+// What the fighter aims at, and values the game keeps next to it.
+struct MobSub1FD0 : MobTarget {
     MobSub1FD0();
-    ~MobSub1FD0();  // sub_1400bffc0
-    void Forget(Mob* mob);  // sub_14010f900 (GUESS: name)
-    void Func10F740();      // sub_14010f740
-    void Func10FBA0();      // sub_14010fba0
-    int Func10F490();       // sub_14010f490
-    Eva::EmVector* Func10F2D0(Eva::EmVector* out);  // sub_14010f2d0
-    void Func10F940();      // sub_14010f940
-    int Func10F1F0();       // sub_14010f1f0
-    Eva::EmVector Func10EEF0();  // sub_14010eef0
-    void* Func10F260();     // sub_14010f260
-    void Func110E60();      // sub_140110e60, forgets the target
     int HasRequest() const { return *reinterpret_cast<const int*>(&m_ptr238); }
     void ClearRequest() {
         m_value230 = 0;
         m_id234 = -1;
         m_ptr238 = nullptr;
-    }
-    int Func10F430();  // shared_vfunc_14010F430
-    struct MobPointSource* Func10F420();  // shared_vfunc_14010F420
-    Eva::EmVector Func10E900();  // sub_14010e900
-    Eva::EmVector Func10EA70();  // sub_14010ea70
-    Eva::EmVector Func10E870();  // sub_14010e870
-    void* Func10F310();     // sub_14010f310
-    // Inlined into Mob::vf43; the two early returns keep the bounds unfused.
-    Mob* GetTarget() const {
-        if (m_target_mode164 >= 2) {
-            return nullptr;
-        }
-        if (m_target_mode164 < 0) {
-            return nullptr;
-        }
-        return m_target050;
     }
     // Entry of the table at +0x240 (Mob +0x2210), cleared by vf23.
     struct Slot {
@@ -519,21 +494,6 @@ struct MobSub1FD0 {
             m_id = -1;
         }
     };
-    unsigned char m_pad000[0x14];
-    int m_value014;     // +0x014 (Mob +0x1fe4)
-    unsigned char m_pad018[0x38];
-    Mob* m_target050;   // +0x050 (Mob +0x2020), read by vf43 while +0x164 is 0 or 1
-    int m_value058;     // +0x058 (Mob +0x2028)
-    unsigned char m_pad05c[0x3c];
-    unsigned int m_value098;  // +0x098 (Mob +0x2068)
-    unsigned char m_pad09c[0x3c];
-    int m_value0d8;  // +0x0d8 (Mob +0x20a8), slot given to SetTargetSlot
-    unsigned char m_pad0dc[0x88];
-    int m_target_mode164;  // +0x164 (Mob +0x2134)
-    unsigned char m_pad168[0x08];
-    int m_value170;  // +0x170 (Mob +0x2140)
-    int m_value174;  // +0x174 (Mob +0x2144)
-    unsigned char m_pad178[0xb8];
     int m_value230;     // +0x230 (Mob +0x2200)
     int m_id234;        // +0x234 (Mob +0x2204)
     union {
@@ -849,7 +809,7 @@ public:
     virtual void vf64();
     virtual int GetRootNode(int arg);  // slot 65 (GUESS: name)
     virtual void vf66(Eva::EmVector* out, int bone);
-    virtual void vf67();
+    virtual void vf67(Eva::EmVector* out, int bone);  // the same for another kind of bone (GUESS)
     virtual Eva::EmQuat vf68(unsigned short bone);
     virtual void vf69();
     virtual Eva::EmVector vf70(int arg);  // slot 70, a size: z is the height (GUESS)
@@ -880,7 +840,7 @@ public:
     virtual void SetRotation(const Eva::EmQuat& rotation);  // slot 95 (GUESS: name)
     virtual void vf96();
     virtual float vf97();
-    virtual void vf98();
+    virtual float vf98();  // how high it stands (GUESS)
     virtual void vf99();
     virtual void vf100();
     virtual float vf101();
@@ -1052,7 +1012,7 @@ public:
     XG_MOB_STATE_SLOT(12) XG_MOB_STATE_SLOT(13) XG_MOB_STATE_SLOT(14) XG_MOB_STATE_SLOT(15)
     XG_MOB_STATE_SLOT(16) XG_MOB_STATE_SLOT(17) XG_MOB_STATE_SLOT(18) XG_MOB_STATE_SLOT(19)
     XG_MOB_STATE_SLOT(20) XG_MOB_STATE_SLOT(21) XG_MOB_STATE_SLOT(22) XG_MOB_STATE_SLOT(23)
-    XG_MOB_STATE_SLOT(24) XG_MOB_STATE_SLOT(25) XG_MOB_STATE_SLOT(26) XG_MOB_STATE_SLOT(27)
+    XG_MOB_STATE_SLOT(24) XG_MOB_STATE_SLOT(25) virtual int vf26(); XG_MOB_STATE_SLOT(27)
     XG_MOB_STATE_SLOT(28) XG_MOB_STATE_SLOT(29) XG_MOB_STATE_SLOT(30) XG_MOB_STATE_SLOT(31)
     XG_MOB_STATE_SLOT(32) virtual int vf33(int arg1, int arg2); XG_MOB_STATE_SLOT(34) XG_MOB_STATE_SLOT(35)
     XG_MOB_STATE_SLOT(36) XG_MOB_STATE_SLOT(37) XG_MOB_STATE_SLOT(38) XG_MOB_STATE_SLOT(39)
@@ -1393,17 +1353,6 @@ struct MobSnapshot {
     float m_framec0;           // frame of the action
     int m_idlec4;              // standing or walking (GUESS: name)
     unsigned char m_padc8[0x08];
-};
-// Something with a position that the fighter aims at (GUESS).
-struct MobPointSource {
-    virtual void vf00(); virtual void vf01(); virtual void vf02(); virtual void vf03();
-    virtual void vf04(); virtual void vf05(); virtual void vf06(); virtual void vf07();
-    virtual void vf08(); virtual void vf09(); virtual void vf10();
-    virtual const Eva::EmVector* vf11();
-};
-struct MobLockOnTarget {
-    unsigned char m_pad00[0xd0];
-    Eva::EmVector m_posd0;
 };
 // What a fighter is told about a hit it landed.
 struct MobHitReport {
@@ -1755,6 +1704,8 @@ public:
 
 private:
     friend int IsIdleAction(int bacId, const Mob* mob);
+    friend class MobTarget;
+    friend struct MobTargetEntry;
     friend class CameraDefault;
     friend struct MobShareMotion;
     friend struct ::MobPortraitAccess;
@@ -2014,14 +1965,14 @@ private:
         if (target == this) {
             m_sub1fd0.m_target_mode164 = -1;
             m_sub1fd0.m_target050 = nullptr;
-            m_sub1fd0.m_value058 = -1;
+            m_sub1fd0.m_part058 = -1;
             m_sub1fd0.m_value170 = 0;
         } else {
             m_sub1fd0.m_value170 = 1;
             m_sub1fd0.m_value174 = 1;
             m_sub1fd0.m_target_mode164 = 0;
             m_sub1fd0.m_target050 = target;
-            m_sub1fd0.m_value058 = 0;
+            m_sub1fd0.m_part058 = 0;
         }
     }
     // Lookups and setters (names are GUESSes from their callers and fields).
@@ -2188,7 +2139,7 @@ private:
     void FaceMove(const Eva::EmVector* dir);
     __forceinline int HasTarget() {
         return (static_cast<unsigned int>(m_sub1fd0.m_target_mode164) <= 1 && m_sub1fd0.m_target050 != nullptr) ||
-               m_sub1fd0.Func10F260() != nullptr || m_sub1fd0.Func10F310() != nullptr;
+               m_sub1fd0.GetMarker() != nullptr || m_sub1fd0.GetQuestObject() != nullptr;
     }
     void Integrate(const Eva::EmVector* step, const Eva::EmVector* accel, float frames);
     void SetDefaultBody(int arg);  // 0x1400e52f0

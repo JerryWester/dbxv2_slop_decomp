@@ -1579,6 +1579,32 @@ behavior = "Plays the camera effect named by the equipped item (type 7 table ent
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/MobTarget"
+band = 4
+reason = "Claim #1522: targeting and lock-on of a fighter. All 41 functions written, 12 exact; the rest differ in inlining, block order and register choice."
+scope_reviewed = true
+layout_known = true
+scope_notes = "The object at Mob+0x1fd0, 0x230 bytes, from 0x14010e760 to 0x140112900 plus the destructor 0x1400bffc0. The vector instantiations 0x14010e580, 0x140112bd0 and 0x140112eb0 are left out as STL."
+scope_functions = ["0x1400bffc0", "0x14010e760", "0x14010e870", "0x14010e900", "0x14010ea70", "0x14010ec60", "0x14010ed60", "0x14010ee70", "0x14010eef0", "0x14010f130", "0x14010f190", "0x14010f1f0", "0x14010f260", "0x14010f2d0", "0x14010f310", "0x14010f360", "0x14010f440", "0x14010f490", "0x14010f670", "0x14010f740", "0x14010f900", "0x14010f940", "0x14010f990", "0x14010fad0", "0x14010fba0", "0x14010fca0", "0x1401101d0", "0x1401103e0", "0x140110450", "0x140110580", "0x140110640", "0x140110850", "0x140110e60", "0x140110e90", "0x140111470", "0x140111530", "0x1401118c0", "0x140112050", "0x1401121a0", "0x1401123c0", "0x140112900"]
+class_recovery = "partial"
+recovery_notes = "Layout complete; class and member names are guesses. Select compares a near ally that is down with the nearest other fighter, and IsGateInView overwrites the radius of its bounding ball: both are kept as the game has them."
+behavior = "Finds what a fighter can aim at (fighters, parts of a giant, gates and goal markers, points), picks the nearest or the one the stick points to, keeps or drops the target each frame, and handles the lock-on button and requests for a target."
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/MobTargetList"
+band = 2
+reason = "Claim #1522: the entries and the list MobTarget picks from. All 16 functions written, 13 exact."
+scope_reviewed = true
+layout_known = true
+scope_notes = "MobTargetEntry (0x38 bytes) and the list that reuses its entries between searches, 0x140112f80..0x140113830. 0x140113890 (vector destructor) is left out as STL."
+scope_functions = ["0x140112f80", "0x140112fc0", "0x140112ff0", "0x140113110", "0x140113140", "0x1401131a0", "0x1401131b0", "0x1401132f0", "0x140113370", "0x140113480", "0x140113580", "0x1401136b0", "0x1401137b0", "0x1401137e0", "0x140113800", "0x140113830"]
+class_recovery = "partial"
+recovery_notes = "Layout complete; names are guesses. The destructor of the list, AddMob and GetPos differ in inlining or instruction order."
+behavior = "Holds the candidates of one search: a fighter (or one of its parts), marker, quest object or point, and the position of each."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/NeDbAction"
 band = 3
 reason = "#1102 untouched factory-expanded exploration queue_rank1 remaining eligible scope: initial six1837bytes/largest440, band3/effort19.3633/low. Automatic untouched prospective queue_rank587/band2/9.74 saw only wrapper138. No untouched ready work. Full AllstarHUD known-five1615/largest815 scope is3/21.3008, rather than narrow auto3/14.11; next expanded CombiAnnaounce3/20.4219 and NetDisconnect3/20.8789. DownRecovery expanded scope was boundary-reviewed in#1028. Existing ready EmRandom1/5.57, LobbyHudChapter1/6.07, NrtChoiceList2/3.58, MaterialUtil2/3.96, NrtChoiceRecord2/4.04 have unchanged evidence. Operator prioritizes untouched TUs. Owned producer281 and getters12 expand reviewed scope to nine2130bytes, effort20.8828; initial selection was before those body-established additions.8/9 listed instruction/relocation matches1690bytes; send remains partial."
