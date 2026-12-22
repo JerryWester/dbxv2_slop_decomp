@@ -18,6 +18,8 @@ public:
         return s_instance;
     }
 
+    static bool HasInstance() { return s_instance != nullptr; }  // GUESS: name
+
 private:
     static T* s_instance;
 };
