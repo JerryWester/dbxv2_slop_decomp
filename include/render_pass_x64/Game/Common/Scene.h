@@ -39,7 +39,12 @@ struct ShimmerDOFParam {
     int enable;
     float v;
 };  // an int: copied with mov rax
-struct SoftParticleParam { int enable; float v[2]; };
+struct SoftParticleParam {
+    SoftParticleParam() : enable(0), range(1.0f), unk08(0.0f) {}
+    int enable;
+    float range;  // GUESS
+    float unk08;
+};
 struct DfdAaParam {
     DfdAaParam() : enable(0), v0(0.0f), v1(0.0f), v2(0.0f), v3(0.0f) {}
     int enable;
@@ -50,7 +55,12 @@ struct ScreenDivisionParam {
     unsigned int num;  // screens
     float angle;       // of the dividing line, in radians
 };
-struct CharaSubBufferDrawLegacyParam { int v[3]; };
+struct CharaSubBufferDrawLegacyParam {
+    CharaSubBufferDrawLegacyParam() : mode(0), blend(1.0f), unk08(0.0f) {}
+    int mode;     // 0x00 GUESS: the edge line task draws with technique 0x76 (0) or 0x77 (1)
+    float blend;  // 0x04 GUESS
+    float unk08;
+};
 struct CharaSubBufferDrawParam {
     enum DrawType {
         DRAW_TYPE_NONE = 0,
@@ -100,7 +110,21 @@ struct CharaSubBufferDrawParam {
     Figure figure;            // 0x50
     Statue statue;            // 0x70
 };
-struct EffectEdgeCommonParam { float v[8]; };
+// GUESS: names. The defaults are the ones the low resolution edge task
+// (0x180035820) constructs before GetEffectEdgeCommonParam.
+struct EffectEdgeCommonParam {
+    EffectEdgeCommonParam()
+        : unk00(0), offset0_x(4.0f), offset0_y(4.0f), offset1_x(1.0f), offset1_y(1.0f), unk14(1.0f), unk18(0.0f),
+          unk1c(10.0f) {}
+    int unk00;
+    float offset0_x;  // 0x04 in pixels
+    float offset0_y;
+    float offset1_x;
+    float offset1_y;
+    float unk14;
+    float unk18;
+    float unk1c;
+};
 struct EffectEdgeParam {
     EffectEdgeParam() : type(0), unk04(0) {
         v[0] = 10.0f;
@@ -112,7 +136,23 @@ struct EffectEdgeParam {
     int unk04;
     float v[4];
 };
-struct FarBgParam { int enable; float v[9]; };
+// GUESS: names. The far background has its own projection; the defaults are
+// the ones its tasks (0x18002f010, 0x180032750) construct it with.
+struct FarBgParam {
+    FarBgParam()
+        : enable(0), projection_enable(0), fov_y(45.0f), aspect(1.7777999639511108f), near_clip(1000.0f),
+          far_clip(40000.0f), merge_enable(0), unk1c(0.9999960064888f), unk20(1.0f), unk24(0.9583299160003662f) {}
+    int enable;             // 0x00
+    int projection_enable;  // 0x04
+    float fov_y;            // 0x08
+    float aspect;           // 0x0c
+    float near_clip;        // 0x10
+    float far_clip;         // 0x14
+    int merge_enable;       // 0x18
+    float unk1c;
+    float unk20;
+    float unk24;
+};
 // Offset evidence: GetBgFill/SetBgFill (0x18003a7c0/0x18003da90) copy 16 dwords at SceneParameters+0x2c4;
 // GetBgFillPe/SetBgFillPe (0x18003a880/0x18003db50) copy 16 dwords at SceneParameters+0x304;
 // ApplyBgFillPeParam (0x1800398a0) constructs default fields; applyBgFillParam (0x18003f130) reads
@@ -122,6 +162,7 @@ struct BgFillParam {
     BgFillParam() {
         enable = 0;
         mode = 0;
+        unk0c = 0;
         f10 = -1.0f;
         f14 = -1.0f;
         f18 = -9999.0f;
@@ -131,7 +172,6 @@ struct BgFillParam {
         f28 = 1.0f;
         f2c = 1.0f;
         blend_mode = 1;
-        unk0c = 0;
         color0.value = 0xffffffff;
         color1.value = 0;
         color2.value = 0xffffffff;
@@ -159,8 +199,8 @@ struct BgFillParam {
 // Scene::GetHUDCharaEdge overwrites it. 0xb0 bytes, as in the scene parameters.
 struct HUDCharaEdgeParam {
     HUDCharaEdgeParam()
-        : enable(0), mode(0), unk08(3.0f), unk0c(6.0f), unk10(5.0f), unk14(50.0f),
-          color(0.698f, 1.0f, 0.292f, 1.0f) {
+        : enable(0), mode(0), unk08(3.0f), unk0c(6.0f), unk10(5.0f), unk14(50.0f) {
+        color.Set(0.698f, 1.0f, 0.292f, 1.0f);
         for (int i = 0; i < 32; ++i) flags[i] = 0;
     }
     HUDCharaEdgeParam& operator=(const HUDCharaEdgeParam& rhs);
@@ -171,7 +211,7 @@ struct HUDCharaEdgeParam {
     float unk0c;
     float unk10;
     float unk14;
-    Eva::EmVector color;  // 0x20
+    Eva::EmColor color;   // 0x20
     int flags[32];        // 0x30 mode 1: draw the edge when any is set
 };
 

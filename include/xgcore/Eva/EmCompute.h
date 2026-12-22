@@ -50,6 +50,7 @@ public:
     EmComputeDispatcher& AddRWGenericBuffer(unsigned int slot, GE::GenericBufferType type,
                                             EmComputePooledResource<EmGenericBufferMemoryPool> buffer,
                                             unsigned int initial_count);
+    EmComputeDispatcher& AddRWTexture(unsigned int slot, EmComputePooledResource<EmCanvasPortfolio> canvas);
     EmComputeDispatcher& AddConstantBufferByCopy(unsigned int slot, const void* data, unsigned int size);
     void Dispatch(EmDrawContext* context, unsigned int x, unsigned int y, unsigned int z);
 
@@ -67,7 +68,6 @@ public:
     EmComputeDispatcher& AddTexture(unsigned int slot, EmComputePooledResource<EmCanvasPortfolio> canvas);
     EmComputeDispatcher& NullTexture(unsigned int slot);
     EmComputeDispatcher& AddRWTexture(unsigned int slot, EmTexture* texture);
-    EmComputeDispatcher& AddRWTexture(unsigned int slot, EmComputePooledResource<EmCanvasPortfolio> canvas);
     EmComputeDispatcher& NullRWTexture(unsigned int slot);
     EmComputeDispatcher& AddSampler(unsigned int slot, EmComputePooledResource<EmSamplerMemoryPool> sampler);
     EmComputeDispatcher& NullSampler(unsigned int slot);

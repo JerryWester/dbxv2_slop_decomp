@@ -68,7 +68,7 @@ public:
         m_color[1] = g;
         m_color[2] = b;
     }
-    void Call(Eva::EmDrawContext* context, Eva::EmMaterial* material) override;
+    void Call(Eva::EmDrawContext* context, Eva::EmMaterial* material, Eva::EmMaterialCallbackId id) override;
 
     std::array<float, 4> m_color;  // 0x08..0x18
 };

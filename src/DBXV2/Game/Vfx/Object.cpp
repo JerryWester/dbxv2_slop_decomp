@@ -112,7 +112,8 @@ Object::~Object() {
     DestroySelf();
 }
 
-void VfxObjectMaterialColorMCbFunctor::Call(Eva::EmDrawContext* context, Eva::EmMaterial*) {
+void VfxObjectMaterialColorMCbFunctor::Call(Eva::EmDrawContext* context, Eva::EmMaterial*,
+                                           Eva::EmMaterialCallbackId) {
     context->GetGDC()->SetPixelShaderConstantF(0x6b, m_color.data(), 1);
 }
 

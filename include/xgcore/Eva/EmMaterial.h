@@ -314,11 +314,10 @@ struct EmObjectCompiledPair;
 class IEmMaterialCallbackFunctor {
 public:
     virtual ~IEmMaterialCallbackFunctor() {}
-    // EmMaterial passes the EmMaterialCallbackId as one more argument to both
-    // slots (edx for [1], r9d for [2]); no override found so far reads it, and
-    // the overrides in other modules are declared without it.
-    virtual int vf01() const { return 0; }  // GUESS; the priority RegisterCallback sorts by
-    virtual void Call(EmDrawContext* context, EmMaterial* material) = 0;  // GUESS name
+    // EmMaterial passes the EmMaterialCallbackId to both slots; so do the render
+    // tasks that call a functor themselves. No override found so far reads it.
+    virtual int vf01(EmMaterialCallbackId id) const { return 0; }  // GUESS; the priority RegisterCallback sorts by
+    virtual void Call(EmDrawContext* context, EmMaterial* material, EmMaterialCallbackId id) = 0;  // GUESS name
 };
 
 class XGCORE_API EmMaterial {

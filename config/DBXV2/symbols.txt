@@ -44445,7 +44445,7 @@
 0x1409594a0 0xf8 ??0Object@Vfx@Game@XG@@QEAA@XZ kind=func
 0x1409595a0 0x2c ??1DecalMaterialRevertInfo@DecalManager@Common@Game@XG@@QEAA@XZ kind=func
 0x1409595d0 0x10e ??1Object@Vfx@Game@XG@@UEAA@XZ kind=func
-0x1409596f0 0x2f ?Call@VfxObjectMaterialColorMCbFunctor@Vfx@Game@XG@@UEAAXPEAVEmDrawContext@Eva@4@PEAVEmMaterial@64@@Z kind=func
+0x1409596f0 0x2f ?Call@VfxObjectMaterialColorMCbFunctor@Vfx@Game@XG@@UEAAXPEAVEmDrawContext@Eva@4@PEAVEmMaterial@64@W4EmMaterialCallbackId@64@@Z kind=func
 0x140959720 0x31 ??_GIEmObjectTraverser@Eva@XG@@UEAAPEAXI@Z kind=func  # medium
 0x140959760 0x1d6 ?Create@Object@Vfx@Game@XG@@QEAAXPEBUObjectDesc@234@@Z kind=func
 0x140959940 0x23 ?InitPool@Object@Vfx@Game@XG@@QEAAXHHH@Z kind=func

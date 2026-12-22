@@ -12,7 +12,7 @@ namespace Common {
 class SceneMaskStencilTestMCbFunctor : public Eva::IEmMaterialCallbackFunctor {
 public:
     SceneMaskStencilTestMCbFunctor() {}
-    virtual void Call(Eva::EmDrawContext* context, Eva::EmMaterial* material) {
+    virtual void Call(Eva::EmDrawContext* context, Eva::EmMaterial* material, Eva::EmMaterialCallbackId id) {
         Eva::EmGeDeviceContext* gdc = context->GetGeDeviceContext();
         context->SetStencilObjectModeEnable(1);
         gdc->SetStencilBufferState(1);
@@ -21,10 +21,20 @@ public:
     }
 };
 
+// GUESS: name and field. Defined in GameRenderPassTasks.
+class SceneMaskStencilApplyingMCbFunctor : public Eva::IEmMaterialCallbackFunctor {
+public:
+    explicit SceneMaskStencilApplyingMCbFunctor(int chara) : m_chara(chara) {}
+    virtual void Call(Eva::EmDrawContext* context, Eva::EmMaterial* material, Eva::EmMaterialCallbackId id);  // sub_180024230
+
+private:
+    int m_chara;  // 0x08 GUESS: 1 where characters are drawn, 0 for the stage
+};
+
 class SceneMaskStencilResetMCbFunctor : public Eva::IEmMaterialCallbackFunctor {
 public:
     SceneMaskStencilResetMCbFunctor() {}
-    virtual void Call(Eva::EmDrawContext* context, Eva::EmMaterial* material);  // sub_1800242d0
+    virtual void Call(Eva::EmDrawContext* context, Eva::EmMaterial* material, Eva::EmMaterialCallbackId id);  // sub_1800242d0
 };
 
 }  // namespace Common

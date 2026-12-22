@@ -1185,7 +1185,7 @@ void Scene::Initialize(const InitConfig& config) {
     m_light_index = 0;
     m_env_map = nullptr;
     m_large_scene_type = static_cast<LargeSceneType>(0);
-    m_effect_edge_common.v[0] = *reinterpret_cast<const float*>(&m_unk1ad8);
+    m_effect_edge_common.unk00 = m_unk1ad8;
     for (unsigned int i = 0; i < 32; ++i) {
         m_effect_edges[i].enabled = 0;
         m_effect_edges[i].param = i;

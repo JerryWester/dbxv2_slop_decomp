@@ -38,6 +38,13 @@ struct PostParam {
 
 // A task the render pass runs: function, name for the profiler, argument. GUESS names.
 struct TaskEntry {
+    void Set(void (*func_)(Eva::EmTask&), const char* name_, int arg_, int priority_, int unk18_) {
+        func = func_;
+        name = name_;
+        arg = arg_;
+        priority = priority_;
+        unk18 = unk18_;
+    }
     void (*func)(Eva::EmTask& task);    // 0x00
     const char* name;                   // 0x08
     int arg;                            // 0x10
@@ -87,6 +94,13 @@ struct TextureDesc {
 
 // How a task clears its target first (State flag 2). GUESS: names.
 struct ClearDesc {
+    // GUESS: the defaults; callers replace the color and the flags.
+    ClearDesc() {
+        unk00 = 0;
+        color = 0;
+        depth = 1.0f;
+        flags = 0x3f;
+    }
     // StateBlock construction (0x180074f50) stores depth before flags.
     ClearDesc(int unk00_, unsigned int color_, unsigned int flags_, float depth_) {
         unk00 = unk00_;
@@ -132,6 +146,20 @@ class StateBlock {
 public:
     StateBlock();                      // sub_180074f50
 
+    // GUESS: names of the inline setters.
+    void SetTarget(const TargetDesc& target) {
+        m_flags |= 1;
+        m_target = target;
+    }
+    void SetClear(const ClearDesc& clear) {
+        m_flags |= 2;
+        m_clear = clear;
+    }
+    void SetTextures(const TextureDesc& textures) {
+        m_flags |= 4;
+        m_textures = textures;
+    }
+
     unsigned int m_flags;               // 0x000 which of the descs below are set
     TargetDesc m_target;                // 0x004
     TextureDesc m_textures;             // 0x01c
@@ -148,17 +176,38 @@ public:
     unsigned int m_samplers[8];         // 0x13c made from m_textures
 };
 
-// Per-task render state. Only the fields used so far are named.
-class State : public StateBlock {
-public:
-    void CreateSamplers();              // sub_1800717f0; existing caller ABI retained
-    // GUESS: names. Apply and restore this state around a task's drawing
-    // (BeginRender/EndRender forward to them).
-    void Begin(Eva::EmDrawContext* context);  // sub_180074590
-    void End(Eva::EmDrawContext* context);    // sub_1800749c0
+// The second block of a State; sub_180071930 resets it. GUESS: a StateBlock.
+struct SecondaryStateBlock {
+    unsigned int m_secondary_flags;     // 0x000
+    unsigned char m_unk160[0x158];      // 0x004
+};
 
-    unsigned int m_secondary_flags;     // 0x15c, reset before sub_180071930
-    unsigned char m_unk160[0x158];
+// The render states of a task. GUESS: names. The setters are members of an
+// object of their own: the callers' stores keep that order.
+class RenderStateBlock {
+public:
+    void SetRaster(const RasterDesc& raster) {
+        m_render_flags |= 1;
+        m_raster = raster;
+    }
+    void SetDepthStencil(const DepthStencilDesc& depth_stencil) {
+        m_render_flags |= 2;
+        m_depth_stencil = depth_stencil;
+    }
+    void SetBlend(unsigned int blend) {
+        m_render_flags |= 4;
+        m_blend = blend;
+    }
+    void SetUnk2e8(int value) {
+        m_render_flags |= 8;
+        m_unk2e8 = value;
+    }
+    void SetWriteMask(const WriteMaskDesc& mask) {
+        m_render_flags |= 0x10;
+        m_write_mask = mask;
+    }
+
+    // Offsets are those in State.
     unsigned int m_render_flags;        // 0x2b8 which of the states below are set
     union {
         int m_unk2bc[2];                // 0x2bc
@@ -169,6 +218,17 @@ public:
     int m_unk2e8;
     WriteMaskDesc m_write_mask;         // 0x2ec
     unsigned int m_unk2f4;
+};
+
+// Per-task render state. Only the fields used so far are named.
+class State : public StateBlock, public SecondaryStateBlock, public RenderStateBlock {
+public:
+    void CreateSamplers();              // sub_1800717f0; existing caller ABI retained
+    // GUESS: names. Apply and restore this state around a task's drawing
+    // (BeginRender/EndRender forward to them).
+    void Begin(Eva::EmDrawContext* context);  // sub_180074590
+    void End(Eva::EmDrawContext* context);    // sub_1800749c0
+
     int m_state_index;                  // 0x2f8, assigned by GetNextTaskState
     unsigned int m_unk2fc;
     TaskEntry m_task;                   // 0x300 (0x20 bytes) set by the Make*RenderPassTaskState functions
@@ -299,6 +359,11 @@ void MakeCommonTaskStates(unsigned int screen_num);
 void MakeSceneTaskStates(unsigned int screen_num);
 void MakePostTaskStates(unsigned int screen_num);
 void MakeMenuTaskStates(unsigned int screen_num);
+// The scene image for the reflections (sub_18002ec30).
+void MakeSSReflexImageTaskState(int arg, int priority, unsigned int source, unsigned int target_id, float width,
+                                float height);
+// Applies the state's targets and clears them (sub_180074390).
+void taskProcChangeRenderTarget(Eva::EmTask& task);
 
 // A sampler the render pass creates at Start. GUESS: names.
 struct SamplerSetting {
@@ -332,6 +397,26 @@ struct SamplerDesc {
 };
 void ClearSamplerSettings();
 void AddSampler(const SamplerDesc& desc);
+// GUESS: name and arguments (sub_180075de0). Binds one of the render pass's
+// samplers to a texture slot.
+void SetSampler(Eva::EmDrawContext* context, unsigned int slot, unsigned int sampler, unsigned int count);
+
+// The color filter of the last pass (sub_180073f30 constructs one). GUESS: names.
+struct ColorFilterParam {
+    ColorFilterParam();
+    int enable;    // 0x00
+    float unk04;
+    float unk08;
+    float unk0c;
+    float unk10;
+    float unk14;
+    float unk18;
+    float unk1c;
+    float unk20;
+    float unk24;
+    float unk28;
+};
+extern ColorFilterParam g_color_filter;  // dat_181663168
 
 // Index of a render pass technique (see GetTechIndex). Values are not named yet.
 enum RenderTechniqueId { };
