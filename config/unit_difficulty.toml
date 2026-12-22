@@ -10681,6 +10681,22 @@ discoveries = ["Claim #516: e000 matched once the message format lookup was stor
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Event/Logo"
+band = 1
+reason = "Claim #1623: class expansion through the RTTI and vtables of the event phases (vtable 0x140fda6f8); no eligible ready unit in the assigned Game/Event area."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Vtable 0x140fda6f8, direct base IPhase. Layout: Menu::Logo by value at +0x08 (0x80 bytes); 0x88 bytes by the factory's allocation. Slot 4 is the shared empty body 0x14001f580. Slot 5 (GetNextPhase, 0x1403a34a0) is left out because it uses the invite service (0x140778840)."
+scope_functions = ["0x1403a33e0", "0x1403a3440", "0x1403a34e0", "0x1403a3500", "0x1403a3540"]
+class_recovery = "partial"
+recovery_notes = "5/5 listed functions are exact (0x216 bytes). Slot 5 is not listed. The relocations map one-to-one, with the xgcore imports by name; the folded getter 0x1402b7240 and setter 0x14007d760 and the shared step 0x1404d2510 carry guessed names."
+behavior = "Phase of the logos at the start: Start resets a scene service and stops and disables the screen fade; Update steps the logo sequence, sets the full-screen, 2D and context screen sizes to the window's client size and draws the logos in their own priority set; the phase ends with the sequence."
+elapsed_hours = 0.15
+iterations = 2
+discoveries = ["The factory needs a user-provided constructor: with an implicit one, new T() zeroes the object first."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Event/Room"
 band = 1
 reason = "Claim #1621: class expansion through the RTTI and vtables of the event phases (vtable 0x140fdad28), five small bodies; no eligible ready unit in the assigned Game/Event area."
