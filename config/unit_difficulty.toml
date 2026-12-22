@@ -5288,6 +5288,23 @@ discoveries = ["Four semantic source hypotheses: first8exact541B; removing unint
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Common/Chat/LogWindow"
+band = 2
+reason = "#1667: ten owned roots715 B implemented; nine exact493 B on first compile. Initialize90.57% is a221/222B register/scheduling partial, no syntax retries."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x1402a53f0", "0x1402a5410", "0x1402a5470", "0x1402a5560", "0x1402a55b0", "0x1402a55c0", "0x1402a5610", "0x1402a5620", "0x1402a5670", "0x1402a5750"]
+scope_notes = "C665/C666/C671/C678/C679: no-base polymorphic allocation0x28/alignment8, one destructor slot5470. Ten caller/RTTI-proven roots reviewed after own-present >=25s race and saved full pre-edit baseline. Shared2680 and callback54f0 stay external, no extra credit."
+class_recovery = "partial"
+recovery_notes = "Asserted handle+8, opaque uint64 open/close identifiers+0x10/+0x18, state int+0x20, tail padding4. Local non-owning provider ABI views cover manager slots21(create)/25(release), object1(tick)/35(callback address)/36(identifier)/38(invoke). Complete provider types, callback callable signature and original identifier data/encoding remain unknown; address-only declarations. Existing LogWindowEx public base layout stays0x108."
+behavior = "Construct/reset/release handle and identifiers; open sets state1 with handle or2 without, close sets3 with handle or0 without; query open2/closed0; initialize by reset/create/two opaque identifiers/callback registration; tick non-null handle through slot1."
+elapsed_hours = 0.117
+iterations = 1
+deferred_reason = "Initialize90.57%,native222/source221 B, differs only in first identifier lookup block: independent handle store/moves and RAX versus R8 table register. Symbolic block execution proves identical memory writes, target, RCX/RDX arguments; remaining normalized prefix120 B/suffix78 B identical, caller-saved registers are not preserved. Keep clean partial without retries. Callback54f0, shared2680, derived/provider/CRT/STL bodies and original data contents unread; native game/EH execution unverified."
+discoveries = ["C679 fresh main b5eae157a6d61e0ccbf5524242ebf763148ed9dc plus verified a60da0d6 dependency cherry-picked as c69111c0cac6c7e5fb4478df85145aee3e5f1e6f. Generated README-only conflict resolved by full NJ/progress. Full pre-edit dependency NJ16.621s exit0/dry no work; baseline10914exact/49968maps/878source+target copies saved.", "First successful source compile8.895s gives9/10exact493/715B; constructor31,dtor91,G122,reset69,open predicate10,open72,closed predicate9,close72,tick17. One natural source hypothesis; private inline cleanup shares owned reset/dtor/init behavior, no external definition changes or flags.", "Initialize partially matches90.57%: source221/native222, only five-instruction first lookup block differs. Symbolic all-input equivalence holds under observed two-argument slot36 ABI; only unused volatile RAX/R8 values differ. All surrounding instructions RAW-normalized identical after one-byte call encoding shift.", "Provider callback registered by opaque function address54f0 and this pointer; no callback body or signature inferred. Dataf9f040/f9f050 remain unsigned-byte external arrays with no contents/encoding read. No Message::File::Load call in these ten bodies, so C679 size-parameter heads-up adds no dependency here."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Common/Chat/ScrollView"
 band = 3
 blockers = ["StateOpened has only register allocation, member-address hoisting and independent scheduling differences. Resume its matching only with new type/call-boundary or matched analogue evidence; no equivalent syntax retries."]

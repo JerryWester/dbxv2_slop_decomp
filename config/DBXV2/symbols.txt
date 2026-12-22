@@ -13420,13 +13420,13 @@
 0x1402a54ff 0x34 frag_1402a54ff kind=frag
 0x1402a5533 0x22 frag_1402a5533 kind=frag
 0x1402a5555 0x6 frag_1402a5555 kind=frag
-0x1402a5560 0x45 sub_1402a5560 kind=func
-0x1402a55b0 0xa sub_1402a55b0 kind=leaf
-0x1402a55c0 0x48 sub_1402a55c0 kind=func
-0x1402a5610 0x9 sub_1402a5610 kind=leaf
-0x1402a5620 0x48 sub_1402a5620 kind=func
-0x1402a5670 0xde sub_1402a5670 kind=func
-0x1402a5750 0x11 sub_1402a5750 kind=leaf
+0x1402a5560 0x45 ?sub_1402a5560@LogWindow@Chat@Common@Game@XG@@QEAAXXZ kind=func
+0x1402a55b0 0xa ?sub_1402a55b0@LogWindow@Chat@Common@Game@XG@@QEAAHXZ kind=leaf
+0x1402a55c0 0x48 ?sub_1402a55c0@LogWindow@Chat@Common@Game@XG@@QEAAXXZ kind=func
+0x1402a5610 0x9 ?sub_1402a5610@LogWindow@Chat@Common@Game@XG@@QEAAHXZ kind=leaf
+0x1402a5620 0x48 ?sub_1402a5620@LogWindow@Chat@Common@Game@XG@@QEAAXXZ kind=func
+0x1402a5670 0xde ?sub_1402a5670@LogWindow@Chat@Common@Game@XG@@QEAAXPEAXH0H@Z kind=func
+0x1402a5750 0x11 ?sub_1402a5750@LogWindow@Chat@Common@Game@XG@@QEAAXXZ kind=leaf
 0x1402a5770 0xad ??0LogWindowEx@Chat@Common@Game@XG@@QEAA@XZ kind=func  # guess
 0x1402a5820 0x60 ??1LogWindowEx@Chat@Common@Game@XG@@UEAA@XZ kind=func  # guess
 0x1402a5880 0x80 ??_GLogWindowEx@Chat@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
@@ -74202,3 +74202,4 @@
 0x141587ac8 0x8 ?g_fallback_handle@Sound@Game@XG@@3PEAVHandle@123@EA kind=data  # GUESS name; #1503/C637 System-owned fallback, initialization allocation supplied, Shutdown virtual-delete/null
 0x140f9ed00 0x8 ??_7LogScrollView@Chat@Common@Game@XG@@6B@ kind=data # C665/C666/C677 owned caller vtable identity, contents unread
 0x140f9ece0 0x8 ??_7LogOggy@Chat@Common@Game@XG@@6B@ kind=data # C665/C666/C677 owned caller vtable identity, contents unread
+0x140f9f038 0x8 ??_7LogWindow@Chat@Common@Game@XG@@6B@ kind=data # C665/C666 owned ctor and RTTI vtable identity; contents unread
