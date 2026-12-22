@@ -1,6 +1,7 @@
 // The Clone functions allocate inside a terminate region.
 #define XG_HEAP_NEW_NOEXCEPT noexcept
 #include "XG/MapObject.h"
+#include "XG/MapWorld.h"
 
 #include "Game/Battle/FpfMath.h"
 #include "Game/Common/Chara.h"

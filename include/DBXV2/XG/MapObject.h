@@ -1,5 +1,6 @@
 #pragma once
 #include <cstddef>
+#include <string>
 #include "Eva/EmMath.h"
 #include "XG/MapCallbackFunctor.h"
 
@@ -10,12 +11,7 @@ struct MapPhysicsWorld {
     void* AllocCommand(int kind);  // 0x1403030c0
 };
 
-// GUESS: names. Only the world's own matrix is used here.
-class MapWorld {
-public:
-    unsigned char m_unknown000[0x1b0];
-    Eva::EmMatrix m_matrix;  // +0x1b0
-};
+class MapWorld;
 
 // Head of a part's record in the map file.
 struct MapPartData {
@@ -149,6 +145,13 @@ struct MapObjectData {
     unsigned int m_offset10;  // +0x10, from the start of the record
 };
 
+namespace Job { struct HandlePrefix; }
+
+// The running jobs of an object, by kind. GUESS: names. Called only.
+struct MapObjectJobs {
+    unsigned char m_unknown00[8];
+};
+
 // An object placed on a map: its models, its collision bodies and the
 // callbacks of the game. The name comes from the RTTI of
 // Job::Functor<MapObject> and HavokCommandCallbackFunctor<MapObject>.
@@ -184,6 +187,10 @@ public:
     void SetUpdateCallback(MapUpdateCallbackFunctor<void>::Callback callback);  // 0x140338980
     void ClearFlag10000(int with_parts);      // 0x140338a60
 
+    void OnAnimationJob(Job::HandlePrefix* job);  // 0x1403392c0, called only
+    void OnUpdateJob(Job::HandlePrefix* job);     // 0x14033a090, called only
+    void OnFirstUpdateJob(Job::HandlePrefix* job);  // 0x14033a200, called only
+
     MapObjectPart* GetPart(int index) const { return &m_parts[index]; }
     MapObjectModel* GetModel(int index) const { return &m_models[index]; }
 
@@ -192,7 +199,9 @@ public:
     unsigned char m_unknown010[8];
     MapPhysicsWorld* m_physics;  // +0x018
     int m_unknown020;            // +0x020
-    unsigned char m_unknown024[0x26];
+    int m_unknown024;
+    std::string m_name;  // +0x028
+    unsigned short m_unknown048;
     unsigned short m_unknown04a;  // +0x04a
     unsigned short m_unknown04c;  // +0x04c
     unsigned short m_unknown04e;
@@ -211,9 +220,13 @@ public:
     int m_unknown250;                              // +0x250
     int m_model_num;                               // +0x254
     MapObjectModel* m_models;                      // +0x258
+    unsigned char m_unknown260[0x18];
+    MapObjectJobs m_jobs;                          // +0x278
 };
 static_assert(offsetof(MapObject, m_matrix) == 0xa0, "MapObject::m_matrix");
 static_assert(offsetof(MapObject, m_has_unknown228) == 0x220, "MapObject::m_has_unknown228");
+static_assert(offsetof(MapObject, m_name) == 0x28, "MapObject::m_name");
+static_assert(offsetof(MapObject, m_jobs) == 0x278, "MapObject::m_jobs");
 static_assert(offsetof(MapObject, m_models) == 0x258, "MapObject::m_models");
 
 }  // namespace XG
