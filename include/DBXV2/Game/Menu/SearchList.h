@@ -41,7 +41,7 @@ public:
     virtual int GetDialogMessage(int message);                                 // [32]
 
     int Add(const SearchSource1ce0* source);
-    int Add(const SearchSource1ee0* source);
+    int Add(const SearchSource1ee0* source, unsigned __int64 leader_id);
     int Add(const SearchSource1fc0* source);
     int Add(const SearchSource2130* source);
     int Add(const SearchSource2200* source);
@@ -50,6 +50,7 @@ public:
     int GetSelectedValue68();
     unsigned __int64 GetSelectedId();
     int GetSelectedValue70();
+    int sub_14029ae80();  // folded getter; GUESS: 0 = record, 1 and 2 = other ends of the member list
     void Close(int clear);
     void SetTitle(const wchar_t* title);
     void RegisterLibrary();

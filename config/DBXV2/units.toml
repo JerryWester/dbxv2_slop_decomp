@@ -4979,6 +4979,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Menu/FlowPartyMemberList"
+complete = true
+inline_level = 2
+functions = [
+  "0x14052d940", "0x14052d9b0", "0x14052da30", "0x14052db80",
+  "0x14052dbd0", "0x14052dcf0", "0x14052dde0",
+]
+
+[[unit]]
 name = "Game/Menu/FlowPartySearch"
 complete = true
 inline_level = 2

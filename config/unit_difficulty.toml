@@ -13190,6 +13190,21 @@ discoveries = ["Listener slot 5 receives the vector of favorites (record size 0x
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/FlowPartyMemberList"
+band = 3
+reason = "#1595: exploration queue, class expansion on top of FlowBase (#1580). 7/7 functions exact with MSVC v141 and inline_level 2."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Primary vtable 0x1410b5930 (31 slots) and listener vtable 0x1410b5a30. Slots 9, 11 and 23 are folded with FlowFavoriteList (#1592) and slot 18 with FlowAvatarSearch::Start 0x14052cbe0."
+scope_functions = ["0x14052d940", "0x14052d9b0", "0x14052da30", "0x14052db80", "0x14052dbd0", "0x14052dcf0", "0x14052dde0"]
+class_recovery = "partial"
+recovery_notes = "PartyInfo (0x2d0 bytes) is known only as far as this class reads it: up to three member records of 0xe0 bytes at 0x10, their number at 0x2b0 and the leader id at 0x2b8. NonRealTimeObserver.h models the same type as NrtSub0008. Its constructor and copy are external. The word at 0x218 is unknown."
+behavior = "Member list of the current party: copies the party state from the session, fills the list with the members (with another list mode for the leader), opens the record screen of the selected member and reports the two other ways to leave the list."
+iterations = 4
+discoveries = ["The caller passes the leader id as a second argument of SearchList::Add(const SearchSource1ee0*), so that forwarder and SearchItemManager::Add take one more parameter.", "Deleting the list separately in every branch, instead of once after them, gives the shared zero register and the shared tail of UpdateList.", "A reference to the whole party, not to its member array, gives the register use of the fill loop."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/FlowPartySearch"
 band = 3
 reason = "#1586: exploration queue, class expansion on top of FlowBase (#1580). 8/8 listed functions exact with MSVC v141 and inline_level 2."
