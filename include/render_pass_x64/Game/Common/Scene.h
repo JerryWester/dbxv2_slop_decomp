@@ -540,6 +540,10 @@ private:
     void applyBgFillParam(Eva::EmDrawContext* context, const BgFillParam& param) const;
     int getPostFxState(PostFx::PostFxState_Yebis& state, unsigned int screen) const;
     int updatePostFxState(const PostFx::PostFxState_Yebis& state, unsigned int screen);
+    // Not copyable: the DLL exports neither of these two for this class.
+    Scene(const Scene&) = delete;
+    Scene& operator=(const Scene&) = delete;
+
     SceneParameters& getSceneParameter() { return m_scene_parameters[m_scene_parameter_id]; }
     const SceneParameters& getSceneParameter() const { return m_scene_parameters[m_scene_parameter_id]; }
 

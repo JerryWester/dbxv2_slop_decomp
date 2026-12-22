@@ -30,6 +30,10 @@ public:
     const DynToonCluster& GetDynToonCluster() const { return m_cluster; }
 
 private:
+    // Not copyable: the DLL exports neither of these two for this class.
+    DynToonCustomColor(const DynToonCustomColor&) = delete;
+    DynToonCustomColor& operator=(const DynToonCustomColor&) = delete;
+
     void setup();
     void clear();
     void reset();

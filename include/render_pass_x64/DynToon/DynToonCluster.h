@@ -58,6 +58,10 @@ public:
     const DynToonBlock& GetBlock(unsigned int index) const { return m_blocks[index]; }
 
 private:
+    // Not copyable: the DLL exports neither of these two for this class.
+    DynToonCluster(const DynToonCluster&) = delete;
+    DynToonCluster& operator=(const DynToonCluster&) = delete;
+
     DynToonBlock m_blocks[NUM_OF_TOON_BLOCKS];  // 0x00
 
     friend class DynToonCustomColor;

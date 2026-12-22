@@ -108,6 +108,10 @@ public:
     void SetMainCharaLight(Eva::EmLight* light) { m_main_chara_light = light; }
 
 private:
+    // Not copyable: the DLL exports neither of these two for this class.
+    LightingInterface(const LightingInterface&) = delete;
+    LightingInterface& operator=(const LightingInterface&) = delete;
+
     unsigned int getLightAttribute(int group);
     void assignLightChara(Eva::EmDrawContext* context, const Eva::EmVector& target,
                           unsigned int id, unsigned int filter);
