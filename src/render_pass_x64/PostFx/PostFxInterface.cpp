@@ -428,7 +428,7 @@ void PostFxInterface::updateYebisPfxState() {
     m_runtime_state.clear_feedback_requested = (prev.feedback_enable && !cur.feedback_enable) ? 1 : 0;
     m_runtime_state.uses_opt_depth_factor = (UsesOptimizedDepthFactor() != 0) ? 1 : 0;
     if (m_state_mgr->m_ctrlr) {
-        m_state_mgr->m_ctrlr->vf07(&m_runtime_state.ctrlr_data_ptr);
+        m_state_mgr->m_ctrlr->Swap(&m_runtime_state.ctrlr_data);
     }
     m_current_depth_factor_constant = nullptr;
     m_cur_frame_states[m_active_screen] = cur;
@@ -581,18 +581,18 @@ void PostFxInterface::setupCommandParamApplyState(PostFxStateBufferAligned* out,
     out->camera_state = m_camera_state;
     Eva::EmGeDeviceContext* gdc = context->GetGeDeviceContext();
     out->runtime_state = m_runtime_state;
-    unsigned int bytes = m_runtime_state.ctrlr_data_count * 0x38;
+    unsigned int bytes = m_runtime_state.ctrlr_data.num * 0x38;
     void* buf = nullptr;
     if (bytes != 0) {
         buf = gdc->AllocCommandBuffer(bytes, 8);
     }
     if (buf != nullptr) {
-        std::memcpy(buf, m_runtime_state.ctrlr_data_ptr, bytes);
+        std::memcpy(buf, m_runtime_state.ctrlr_data.data, bytes);
     } else {
-        out->runtime_state.ctrlr_data_count = 0;
+        out->runtime_state.ctrlr_data.num = 0;
         buf = nullptr;
     }
-    out->runtime_state.ctrlr_data_ptr = buf;
+    out->runtime_state.ctrlr_data.data = static_cast<PostFxData_Yebis*>(buf);
     out->depth_factor_constant = static_cast<PostFxDepthFactorShaderConstant*>(
         context->GetGeDeviceContext()->AllocCommandBuffer(0x10, 0x10));
 }

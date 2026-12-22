@@ -15179,6 +15179,23 @@ discoveries = ["Claim #752: the level-label helper is out of line for vf17 but i
 
 [[unit]]
 module = "render_pass_x64"
+name = "PostFx/PostFxDataCtrlr_Yebis"
+band = 3
+reason = "Issue #1646: the three-buffer controller of the elements handed to YEBIS; the largest function is the constructor (0x14c)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1646: all members of the vtable 0x1805a5c80, the constructor and two private helpers. The names of the functions and of the element type are guesses from behavior."
+scope_functions = ["0x180070c80", "0x180070dd0", "0x180070ed0", "0x180070f70", "0x180070fc0", "0x180071090", "0x1800710d0", "0x180071130", "0x1800711a0", "0x180071220", "0x1800712a0"]
+behavior = "Collects elements for the current frame under a lock, limits them to a capacity, and hands out one of three buffers per frame while starting the next."
+class_recovery = "partial"
+recovery_notes = "#1646: 10/11 exact, class layout complete (0x60). The meaning of the 0x38-byte element is not identified."
+elapsed_hours = 0.3
+iterations = 65
+deferred_reason = "#1646 partial at 10/11. The constructor (80.72%) has all instructions but exchanges rsi, r14 and rbp (capacity 0x40, capacity pointer, loop counter)."
+discoveries = ["The loop over new elements is not unrolled when their constructor contains a loop itself. The base register of the element loop points at the third element of that array: this located the four-float member at 0x10.", "resize stores the new buffer and size in both branches; one common store after the branches copies the sign-extended index to another register.", "The capacity limit is written as capacity < max ? capacity : max, the count limit as value <= limit ? value : limit.", "Swap compares a local of the capacity with m_max: exact.", "Constructor: twelve forms (local capacity, loop conditions, explicit limits, member initializers, store order in resize) keep the same three registers exchanged."]
+
+[[unit]]
+module = "render_pass_x64"
 name = "PostFx/PostFxInterface"
 band = 3
 reason = "Issue #546: implemented and matched 46/46 claimed PostFxInterface + Singleton<PostFxInterface> functions (100% exact, 1,297 bytes, all 33 relocations audited) using v141. Remaining 42 functions depend on full PostFxState_Yebis / PPFX::IPfxContext_Dx11 YEBIS 3 interface layouts."

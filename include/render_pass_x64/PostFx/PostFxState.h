@@ -6,46 +6,92 @@
 #include "Eva/EmMath.h"
 #include "XG/Heap.h"
 #include "XG/HeapManager.h"
+#include "XG/Monitor.h"
 
 namespace XG {
 namespace PostFx {
 
+// GUESS: name. One element the pass hands to YEBIS each frame (0x38 bytes).
+struct PostFxData_Yebis {
+    struct Color {
+        explicit Color(float value) {
+            for (int i = 0; i < 4; ++i) v[i] = value;
+        }
+        float v[4];
+    };
+    PostFxData_Yebis()
+        : unk00(nullptr), unk08(0), unk0c(1.0f), unk10(1.0f), unk20(1.0f), unk24(1.0f), unk28(0.0f),
+          unk2c(0.0f), unk30(0.0f), unk34(1.0f) {}
+    void* unk00;
+    int unk08;
+    float unk0c;
+    Color unk10;
+    float unk20, unk24;
+    float unk28, unk2c, unk30, unk34;
+};
+static_assert(sizeof(PostFxData_Yebis) == 0x38, "PostFxData_Yebis");
+
+// GUESS: name. The elements of one frame.
+struct PostFxDataList_Yebis {
+    PostFxDataList_Yebis() : data(nullptr), num(0) {}
+    PostFxData_Yebis* data;
+    int num;
+};
+
+// Collects the elements of a frame. GUESS: the names of the functions.
 class IPostFxDataCtrlr_Yebis {
 public:
     virtual ~IPostFxDataCtrlr_Yebis() {}
-    virtual void vf01() = 0;
-    virtual void vf02() = 0;
-    virtual void vf03() = 0;
-    virtual void vf04() = 0;
-    virtual void vf05() = 0;
-    virtual void vf06() = 0;
-    virtual void vf07(void* out) = 0;  // +0x38 (updateYebisPfxState 0x180070960)
+    virtual void SetCapacity(int num) = 0;                          // [1]
+    virtual int GetCapacity() = 0;                                  // [2]
+    virtual int Add(const PostFxData_Yebis& data) = 0;              // [3] whether it was added
+    virtual int AddArray(const PostFxData_Yebis* data, int num) = 0;  // [4] the number added
+    virtual void Set(const PostFxData_Yebis* data, int num) = 0;    // [5]
+    virtual void Clear() = 0;                                       // [6]
+    virtual void Swap(PostFxDataList_Yebis* out) = 0;               // [7] hands out the frame, starts the next
 };
 
+// Keeps the elements of three frames in turn.
 class PostFxDataCtrlr_Yebis : public IPostFxDataCtrlr_Yebis {
 public:
-    PostFxDataCtrlr_Yebis();  // 0x180070c80
-    virtual void vf01() override;
-    virtual void vf02() override;
-    virtual void vf03() override;
-    virtual void vf04() override;
-    virtual void vf05() override;
-    virtual void vf06() override;
-    virtual void vf07(void*) override;
-    unsigned char m_data[0x58];
+    enum { BUFFER_NUM = 3, DEFAULT_CAPACITY = 0x40 };
+
+    PostFxDataCtrlr_Yebis();
+    virtual ~PostFxDataCtrlr_Yebis();
+    virtual void SetCapacity(int num) override;
+    virtual int GetCapacity() override;
+    virtual int Add(const PostFxData_Yebis& data) override;
+    virtual int AddArray(const PostFxData_Yebis* data, int num) override;
+    virtual void Set(const PostFxData_Yebis* data, int num) override;
+    virtual void Clear() override;
+    virtual void Swap(PostFxDataList_Yebis* out) override;
+
+private:
+    int append(const PostFxData_Yebis* data, int num);
+    int resize(int index, int num, int discard);
+    static int clamp(int value, int limit) { return value < 0 ? 0 : (value <= limit ? value : limit); }
+    void setMax(int max) { m_max = max < 0 ? 0 : (m_capacity[m_index] < max ? m_capacity[m_index] : max); }
+    void setNum(int num) { m_num = clamp(num, m_max); }
+
+    Monitor m_monitor;                       // 0x08
+    PostFxData_Yebis* m_buffers[BUFFER_NUM];  // 0x30
+    int m_capacity[BUFFER_NUM];              // 0x48
+    int m_index;                             // 0x54
+    int m_max;                               // 0x58
+    int m_num;                               // 0x5c
 };
 static_assert(sizeof(PostFxDataCtrlr_Yebis) == 0x60, "PostFxDataCtrlr_Yebis");
 
 // Vtable at 0x1805a59b0 (slots 1,5,6,7 empty ret; slots 2,3,4 return 0).
 class PostFxNullDataCtrlr_Yebis : public IPostFxDataCtrlr_Yebis {
 public:
-    virtual void vf01() override;
-    virtual void vf02() override;
-    virtual void vf03() override;
-    virtual void vf04() override;
-    virtual void vf05() override;
-    virtual void vf06() override;
-    virtual void vf07(void*) override;
+    virtual void SetCapacity(int num) override;
+    virtual int GetCapacity() override;
+    virtual int Add(const PostFxData_Yebis& data) override;
+    virtual int AddArray(const PostFxData_Yebis* data, int num) override;
+    virtual void Set(const PostFxData_Yebis* data, int num) override;
+    virtual void Clear() override;
+    virtual void Swap(PostFxDataList_Yebis* out) override;
 };
 static_assert(sizeof(PostFxNullDataCtrlr_Yebis) == 0x08, "PostFxNullDataCtrlr_Yebis");
 

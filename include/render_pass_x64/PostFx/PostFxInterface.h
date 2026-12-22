@@ -94,8 +94,7 @@ struct PostFxRuntimeState_Yebis {
           tex_height(0),
           clear_feedback_requested(0),
           uses_opt_depth_factor(0),
-          ctrlr_data_ptr(nullptr),
-          ctrlr_data_count(0),
+          ctrlr_data(),
           frame_per_sec(60.0f),
           rendering_enable(true) {}
     void* tex_buf;                           // 0x00 (+0x2b0)
@@ -104,9 +103,7 @@ struct PostFxRuntimeState_Yebis {
     unsigned char clear_feedback_requested;  // 0x10 (+0x2c0)
     unsigned char uses_opt_depth_factor;     // 0x11 (+0x2c1)
     unsigned char pad12[6];                  // 0x12 (+0x2c2)
-    void* ctrlr_data_ptr;                    // 0x18 (+0x2c8)
-    unsigned int ctrlr_data_count;           // 0x20 (+0x2d0)
-    unsigned int pad24;                      // 0x24 (+0x2d4)
+    PostFxDataList_Yebis ctrlr_data;         // 0x18 (+0x2c8) the elements of the frame
     float frame_per_sec;                     // 0x28 (+0x2d8)
     bool rendering_enable;                   // 0x2c (+0x2dc)
     unsigned char pad2d[3];                  // 0x2d (+0x2dd)
