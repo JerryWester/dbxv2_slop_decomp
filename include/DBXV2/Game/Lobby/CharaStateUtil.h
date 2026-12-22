@@ -17,6 +17,8 @@ Eva::EmVector sub_1404a50a0(ILobbyChara* chara, float maxTurn);  // 0x1404a50a0
 
 int sub_1404a5a80(int action);  // 0x1404a5a80 GUESS: whether the action has an end part
 
+int sub_1404a5ba0(int action);  // 0x1404a5ba0
+
 const int RIDE_ID_OWN_ACTIONS = 3;  // this ride has actions of its own
 
 inline Eva::EmVector Scale(float s, const Eva::EmVector& v) {

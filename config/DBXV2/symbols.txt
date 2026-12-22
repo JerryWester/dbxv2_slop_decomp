@@ -21633,7 +21633,7 @@
 0x14048b12b 0x99 frag_14048b12b kind=frag
 0x14048b1d0 0x7a sub_14048b1d0 kind=leaf
 0x14048b250 0xb sub_14048b250 kind=leaf
-0x14048b260 0xd sub_14048b260 kind=leaf
+0x14048b260 0xd ?sub_14048b260@ILobbyChara@Lobby@Game@XG@@QEAAXXZ kind=leaf
 0x14048b270 0x1d sub_14048b270 kind=leaf
 0x14048b290 0x1b3 XG::Game::Lobby::ILobbyChara::vf21 kind=func  # guess
 0x14048b450 0x12b XG::Game::Lobby::ILobbyChara::vf22 kind=leaf  # guess
@@ -21646,7 +21646,7 @@
 0x14048ba40 0x80 sub_14048ba40 kind=leaf
 0x14048bac0 0x319 sub_14048bac0 kind=func
 0x14048bde0 0x11a sub_14048bde0 kind=func
-0x14048bf00 0x21 sub_14048bf00 kind=leaf
+0x14048bf00 0x21 ?sub_14048bf00@ILobbyChara@Lobby@Game@XG@@QEAAXH@Z kind=leaf
 0x14048bf30 0x7 sub_14048bf30 kind=leaf
 0x14048bf40 0x7 sub_14048bf40 kind=leaf
 0x14048bf50 0x7 sub_14048bf50 kind=leaf
@@ -22244,7 +22244,7 @@
 0x1404a58e0 0x39 sub_1404a58e0 kind=leaf
 0x1404a5920 0x155 ?sub_1404a5920@Lobby@Game@XG@@YAHPEBUEmVector@Eva@3@0M@Z kind=func
 0x1404a5a80 0x111 ?sub_1404a5a80@Lobby@Game@XG@@YAHH@Z kind=leaf
-0x1404a5ba0 0x162 sub_1404a5ba0 kind=leaf
+0x1404a5ba0 0x162 ?sub_1404a5ba0@Lobby@Game@XG@@YAHH@Z kind=leaf
 0x1404a5d10 0x40 XG::Game::Lobby::CharaVfxOwner::vf10 kind=func  # guess
 0x1404a5da0 0x50 shared_vfunc_1404A5DA0 kind=func  # guess
 0x1404a5df0 0x51 shared_vfunc_1404A5DF0 kind=func  # guess
@@ -22370,7 +22370,7 @@
 0x1404aaaa0 0x7 sub_1404aaaa0 kind=leaf
 0x1404aaab0 0x8 sub_1404aaab0 kind=leaf
 0x1404aaac0 0x8 sub_1404aaac0 kind=leaf
-0x1404aaad0 0x8 sub_1404aaad0 kind=leaf
+0x1404aaad0 0x8 ?sub_1404aaad0@ILobbyChara@Lobby@Game@XG@@QEAAAEBUEmVector@Eva@4@XZ kind=leaf
 0x1404aaae0 0x8 sub_1404aaae0 kind=leaf
 0x1404aaaf0 0x8 sub_1404aaaf0 kind=leaf
 0x1404aab00 0x10 sub_1404aab00 kind=leaf
@@ -22386,7 +22386,7 @@
 0x1404aad60 0x1d XG::Game::Lobby::ILobbyObject::vf05 kind=func  # guess
 0x1404aad80 0x78 sub_1404aad80 kind=func
 0x1404aae00 0x78 sub_1404aae00 kind=func
-0x1404aae80 0xf sub_1404aae80 kind=leaf
+0x1404aae80 0xf ?sub_1404aae80@ILobbyChara@Lobby@Game@XG@@QEAAXXZ kind=leaf
 0x1404aae90 0x11c sub_1404aae90 kind=func
 0x1404aafb0 0x9 sub_1404aafb0 kind=leaf
 0x1404aafc0 0x9 sub_1404aafc0 kind=leaf
@@ -22731,11 +22731,9 @@
 0x1404ba750 0x1f ?StopSound@CharaShareStateRun@Lobby@Game@XG@@AEAAXXZ kind=leaf
 0x1404ba770 0x81 ?UpdateVerticalInput@CharaShareStateRun@Lobby@Game@XG@@AEAAXXZ kind=func
 0x1404ba800 0xb3 ?UpdateVerticalMove@CharaShareStateRun@Lobby@Game@XG@@AEAAXXZ kind=func
-0x1404ba8c0 0x48 XG::Game::Lobby::CharaShareStateScript::vf02 kind=func  # guess
-0x1404ba910 0xbd XG::Game::Lobby::CharaShareStateScript::vf01 kind=func  # guess
-0x1404ba9d0 0x4e XG::Game::Lobby::CharaShareStateScript::vf03 kind=func  # guess
-0x1404baa1e 0xe8 frag_1404baa1e kind=frag
-0x1404bab06 0x74 frag_1404bab06 kind=frag
+0x1404ba8c0 0x48 ?vf02@CharaShareStateScript@Lobby@Game@XG@@UEAAXXZ kind=func
+0x1404ba910 0xbd ?vf01@CharaShareStateScript@Lobby@Game@XG@@UEAAXXZ kind=func
+0x1404ba9d0 0x1aa ?vf03@CharaShareStateScript@Lobby@Game@XG@@UEAAHM@Z kind=func
 0x1404bab80 0x94 ?vf01@CharaShareStateSuiteHeight@Lobby@Game@XG@@UEAAXXZ kind=func
 0x1404bac20 0x14b ?vf03@CharaShareStateSuiteHeight@Lobby@Game@XG@@UEAAHM@Z kind=func
 0x1404bad70 0x15c XG::Game::Lobby::CharaShareStateTalk::vf01 kind=func  # guess

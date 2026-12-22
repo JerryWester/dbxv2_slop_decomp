@@ -3126,6 +3126,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Lobby/CharaShareStateScript"
+complete = true
+functions = [
+    "0x1404ba8c0",
+    "0x1404ba910",
+    "0x1404ba9d0",
+]
+
+[[unit]]
 name = "Game/Lobby/CharaShareStateSuiteHeight"
 complete = true
 functions = [

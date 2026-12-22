@@ -315,13 +315,13 @@ static_assert(sizeof(CharaShareStateTeleport) == 0x80, "CharaShareStateTeleport 
 
 class CharaShareStateTalk : public CharaStateShareBase {
 public:
-    explicit CharaShareStateTalk(ILobbyChara* chara) : CharaStateShareBase(chara, LOBBY_STATE_TALK, -1), m_unknown38(0), m_unknown3c(-1) {}
-    void vf01() override;
-    int vf03(float elapsed) override;
+    explicit CharaShareStateTalk(ILobbyChara* chara) : CharaStateShareBase(chara, LOBBY_STATE_TALK, -1), m_unknown38(0), m_action3c(-1) {}
+    void vf01() override;              // 0x1404bad70
+    int vf03(float elapsed) override;  // 0x1404baed0
 
 private:
     int m_unknown38;
-    int m_unknown3c;
+    int m_action3c;  // -1, or the action to leave when it has ended
 };
 static_assert(sizeof(CharaShareStateTalk) == 0x40, "CharaShareStateTalk size");
 
@@ -342,10 +342,10 @@ static_assert(sizeof(CharaShareStateEmotion) == 0x48, "CharaShareStateEmotion si
 class CharaShareStateScript : public CharaStateShareBase {
 public:
     explicit CharaShareStateScript(ILobbyChara* chara) : CharaStateShareBase(chara, LOBBY_STATE_SCRIPT, -1), m_unknown38(0), m_unknown3c(-1) {}
-    void vf01() override;
-    void vf02() override;
-    int vf03(float elapsed) override;
-    float vf05() override;
+    void vf01() override;              // 0x1404ba910
+    void vf02() override;              // 0x1404ba8c0
+    int vf03(float elapsed) override;  // 0x1404ba9d0
+    float vf05() override;             // 0x14011b7e0 (folded)
 
 private:
     int m_unknown38;
