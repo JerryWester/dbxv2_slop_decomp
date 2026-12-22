@@ -89,7 +89,7 @@ __forceinline void StartMotionBlend(Common::IChara* model) {
         float rate = 0.05f;
         sub_140480420(&blend, &rate);
         motion->m_blend7c = blend;
-        motion->m_blendRate44 = rate;
+        motion->m_play.blend_rate = rate;
     }
 }
 

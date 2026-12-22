@@ -184,6 +184,16 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Common/CharaAnimation"
+complete = true
+inline_level = 2
+functions = [
+  "0x14028b4c0", "0x14028b600", "0x14028b690", "0x14028b6c0",
+  "0x14028b6e0", "0x14028b7f0", "0x14028b8f0", "0x14028b950",
+  "0x14028b960", "0x14028b9c0", "0x14028ba10", "0x14028ba70",
+]
+
+[[unit]]
 name = "Game/Common/CharaCustomDefault"
 functions = [
   "0x1402c5da0", "0x1402c5dd0", "0x1402c5e00", "0x1402c5e10",

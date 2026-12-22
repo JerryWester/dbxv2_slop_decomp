@@ -259,7 +259,7 @@ int CharaShareStateRun::UpdateAction(int entering) {
             GetAction()->sub_1404914e0();
             Common::CharaAnimation* motion = m_unknown28->vf104(-1);
             if (motion != nullptr) {
-                motion->m_blend7c = Clamp01(motion->m_unk40 - motion->m_blendRate44);
+                motion->m_blend7c = Clamp01(motion->m_play.blend - motion->m_play.blend_rate);
             }
             m_unknown28->vf02(0.0f);
         } else {

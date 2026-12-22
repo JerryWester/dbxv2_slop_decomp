@@ -5286,6 +5286,20 @@ discoveries = ["Marking local MakePath::operator() __declspec(noinline) matched 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Common/CharaAnimation"
+band = 2
+reason = "Claim #1681: whole class; state of one animation with loop, hold and blend logic."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Vtable 0x140f9c280 with only the destructor. Allocated with 0x138 bytes by Chara; layout from the constructor and the two Play methods (two copies of the 0x28-byte play parameters at +0x28 and +0x50)."
+scope_functions = ["0x14028b4c0", "0x14028b600", "0x14028b690", "0x14028b6c0", "0x14028b6e0", "0x14028b7f0", "0x14028b8f0", "0x14028b950", "0x14028b960", "0x14028b9c0", "0x14028ba10", "0x14028ba70"]
+class_recovery = "partial"
+recovery_notes = "12/12 listed functions are exact. Only the class name comes from RTTI. +0x10, +0x4c and most play flags are unidentified. Mob units keep local views of this class."
+behavior = "Plays one animation of a character on an AnimationSequencer: advances the frame by rate and speed, stops at the end or jumps back by the loop length (own loop or one set from outside), repeats a section while a hold runs, and raises the blend from its start value to 1."
+discoveries = ["Play(id, frame) constructs the parameters in place; an assignment from a temporary and separate member assignments give other code.", "Chara.h now takes the class from its own header; its callers use the member names of the play parameters."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Common/CharaCustomDefault"
 band = 2
 blockers = ["Only local register/scheduling/block-order differences remain after the documented hypotheses; needs new evidence (a matched sibling with the same pattern, or the call-boundary evidence named in deferred_reason) before another attempt."]
