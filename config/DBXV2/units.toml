@@ -1011,7 +1011,7 @@ name = "Game/Pe/Manager"
 complete = true
 functions = [
   "0x14079c1f0", "0x14079c230", "0x14079c270", "0x14079c2d0",
-  "0x14079c2e0", "0x14079c2f0", "0x14079c300", "0x14079c360",
+  "0x14079c2e0", "0x14079c2f0", "0x14079c300", "0x14079c350", "0x14079c360",
   "0x14079c370", "0x14079c390", "0x14079c3f0", "0x14079c460",
   "0x14079c4b0", "0x14079c4e0", "0x14079c570", "0x14079c5f0",
 ]
@@ -1020,6 +1020,17 @@ functions = [
 name = "Game/Pe/Resource"
 complete = false
 functions = ["0x14079c600", "0x14079c620", "0x14079c670"]
+
+[[unit]]
+name = "Game/Pe/Runtime"
+complete = true
+functions = [
+  "0x1401524a0", "0x140154ba0",
+  "0x14079c7d0", "0x14079ca00", "0x14079cb30", "0x14079cb70",
+  "0x14079cbf0", "0x14079ccf0", "0x14079cd70", "0x14079cdf0",
+  "0x14079cfe0", "0x14079d010", "0x14079d1d0", "0x14079d210",
+  "0x14079d300",
+]
 
 [[unit]]
 name = "Game/Quest/ArchiveFlowScript"

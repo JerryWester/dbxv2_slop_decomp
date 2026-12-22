@@ -1,13 +1,22 @@
 #pragma once
+#include <list>
+#include <vector>
+
 #include "Eva/EmMath.h"
+#include "Job/Helper.h"
+#include "XG/Monitor.h"
 
 namespace XG {
+namespace PostFx {
+struct PostFxState_Yebis;
+}
 namespace Game {
 namespace Vfx {
 class IVfxOwner;
 }
 namespace Pe {
 
+class Actor;
 class Resource;
 
 // GUESS: field names, from the callers in Game/Battle.
@@ -22,24 +31,38 @@ struct EffectParam {
 };
 static_assert(sizeof(EffectParam) == 0x40, "Pe::EffectParam size");
 
-// Size 0x80. The name comes from the RTTI of its job functor. GUESS: names of
-// the functions; the layout is not declared yet.
-class Runtime {
+// Plays the effects: a pool of 32 actors, the list of those in use ordered by
+// priority, and a copy of the post effect states the actors change. The name
+// comes from the RTTI of its job functor. GUESS: names of the functions.
+class Runtime : public Job::Helper {
 public:
-    explicit Runtime(Resource* resource);                      // 0x14079c7d0
-    ~Runtime();                                                // 0x14079ca00
-    void StopAll();                                            // 0x14079cb30
-    void Stop(Vfx::IVfxOwner* owner);                          // 0x14079cb70
-    void Stop(Vfx::IVfxOwner* owner, int id);                  // 0x14079cbf0
-    void Detach(Vfx::IVfxOwner* owner);                        // 0x14079cd70
-    void RegisterJobs(void* queue0, void* queue1, void* queue2);  // 0x14079cdf0
-    void SetActive(int active);                                // 0x14079cfe0
-    void Play(const EffectParam& param);                              // 0x14079d010
+    enum { kActorCount = 32 };
+
+    explicit Runtime(Resource* resource);
+    ~Runtime();
+    void Apply();
+    void Stop(Vfx::IVfxOwner* owner);
+    void Reset();
+    void sub_14079ccf0(Vfx::IVfxOwner* owner);
+    void Detach(Vfx::IVfxOwner* owner);
+    void RegisterJobs(Job::QueuePrefix* actor_queue0, Job::QueuePrefix* queue, Job::QueuePrefix* actor_queue1);
+    void SetActive(int active);
+    void Play(const EffectParam& param);
     void sub_14079d1d0();
 
 private:
-    unsigned char m_unk00[0x80];
+    void Update(Job::HandlePrefix* job);
+    void RestoreStates();
+    void ReleaseActors();  // GUESS: inlined twice
+
+    Actor* m_actors;                       // 0x18
+    std::vector<Actor*> m_free;            // 0x20 the first m_used entries are taken
+    unsigned short m_used;                 // 0x38
+    std::list<Actor*> m_playing;           // 0x40
+    PostFx::PostFxState_Yebis* m_states;   // 0x50 one for every screen
+    Monitor m_monitor;                     // 0x58
 };
+static_assert(sizeof(Runtime) == 0x80, "Pe::Runtime size");
 
 }  // namespace Pe
 }  // namespace Game

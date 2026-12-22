@@ -9,9 +9,9 @@ namespace Pe {
 
 Manager::Manager() : m_resource(nullptr), m_runtime(nullptr), m_queue0(nullptr), m_queue1(nullptr), m_queue2(nullptr), m_active(1), m_unk34(0) {}
 
-void Manager::StopAll() {
+void Manager::Apply() {
     if (m_runtime != nullptr) {
-        m_runtime->StopAll();
+        m_runtime->Apply();
     }
 }
 
@@ -21,9 +21,9 @@ void Manager::Stop(Vfx::IVfxOwner* owner) {
     }
 }
 
-void Manager::Stop(Vfx::IVfxOwner* owner, int id) {
+void Manager::Reset() {
     if (m_runtime != nullptr) {
-        m_runtime->Stop(owner, id);
+        m_runtime->Reset();
     }
 }
 
@@ -31,6 +31,12 @@ void Manager::DestroyRuntime() {
     if (m_runtime != nullptr) {
         delete m_runtime;
         m_runtime = nullptr;
+    }
+}
+
+void Manager::sub_14079c350(Vfx::IVfxOwner* owner) {
+    if (m_runtime != nullptr) {
+        m_runtime->sub_14079ccf0(owner);
     }
 }
 
@@ -59,7 +65,7 @@ void Manager::Release() {
     m_resource = nullptr;
 }
 
-void Manager::RegisterJobs(void* queue0, void* queue1, void* queue2) {
+void Manager::RegisterJobs(Job::QueuePrefix* queue0, Job::QueuePrefix* queue1, Job::QueuePrefix* queue2) {
     if (m_runtime != nullptr) {
         m_runtime->RegisterJobs(queue0, queue1, queue2);
     }

@@ -3,6 +3,8 @@
 // Only proven fields and offsets are declared here (evidence: Scene::GetLightShaftSourcePosition
 // 0x18003aff0, SetFullScreenBlur 0x18003e150, SetLightShaftSourcePosition 0x18003e4e0,
 // getPostFxState 0x18003f7e0, updatePostFxState 0x18003f830).
+#include <cstring>
+
 #include "Eva/EmMath.h"
 #include "XG/Heap.h"
 #include "XG/HeapManager.h"
@@ -97,13 +99,13 @@ static_assert(sizeof(PostFxNullDataCtrlr_Yebis) == 0x08, "PostFxNullDataCtrlr_Ye
 
 struct __declspec(align(16)) PostFxColorFilterState_Yebis {
     PostFxColorFilterState_Yebis()
-        : enable(0),
+        : enable(0.0f),
           f04(1.0f), f08(1.0f), f0c(1.0f),
           f10(1.0f), f14(1.0f), f18(1.0f), f1c(1.0f),
           f20(0.0f), f24(0.0f), f28(0.0f), color_temp(6500.0f),
           f30(1.0f),
           f40(1.0f), f44(1.0f), f48(1.0f), f4c(0.0f) {}
-    unsigned int enable;
+    float enable;  // a float: the game stores it in one vector with the next three (Pe::Runtime 0x14079d300)
     float f04, f08, f0c;
     float f10, f14, f18, f1c;
     float f20, f24, f28, color_temp;
@@ -114,7 +116,8 @@ static_assert(sizeof(PostFxColorFilterState_Yebis) == 0x50, "PostFxColorFilterSt
 
 struct PostFxState_Yebis {
     // GUESS: the values are those of the constructor 0x1800381e0; only the
-    // named fields have known readers.
+    // named fields have known readers. Matches 0x1401524a0 in DBXV2 as well; with
+    // the body visible cl orders the code of the callers as the game does.
     PostFxState_Yebis()
         : u14(3.0f), u18(0.0f), u1c(1.0f), u20(1), unk24_enable(1), depth_factor_range_near(6.1f), u2c(1.4f), depth_factor_mode(-1),
           u34(-1), velocity_scale(1.0f), u3c(1.0f), u40(0.15f), u44(-1), u48(0),
@@ -123,28 +126,12 @@ struct PostFxState_Yebis {
           uf0(0), u110(1.0f), u114(1.0f), u118(0.25f), u11c(1.0f),
           u120(1.0f), u124(1.0f), u128(0.0f), u12c(0.0f), u140(0), u144(1.0f), u148(1.0f), u14c(1.0f), u150(0.0f),
           u154(0.5f), u158(0.5f), u15c(0.0f), full_screen_blur_strength(0.0f), unk164(1.0f) {
-        u01 = 0;
-        u02 = 0;
-        u03 = 0;
-        u04 = 0;
-        u05 = 0;
-        u06 = 0;
-        u07 = 0;
-        u08 = 0;
-        u09 = 0;
+        std::memset(enables, 0, sizeof(enables));
         u0a = 1;
-        u0b = 0;
-        u0c = 0;
-        feedback_enable = 0;
-        u0e = 0;
-        u0f = 0;
-        u10 = 0;
-        u11 = 0;
-        full_screen_blur_enable = false;
         u00 = 1;
-        u50.Set(0.0f, 0.0f, 0.0f, 1.0f);
+        _mm_storeu_ps(&u50.x, _mm_setr_ps(0.0f, 0.0f, 0.0f, 1.0f));
         ub0.Set(1.0f, 1.0f, 1.0f, 0.0f);
-        light_shaft_source_pos.Set(0.0f, 0.0f, 0.0f, 1.0f);
+        _mm_storeu_ps(&light_shaft_source_pos.x, _mm_setr_ps(0.0f, 0.0f, 0.0f, 1.0f));
         u100.Set(1.0f, 1.0f, 1.0f, 1.0f);
         u130.Set(1.0f, 1.0f, 1.0f, 1.0f);
     }

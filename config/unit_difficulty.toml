@@ -5865,11 +5865,11 @@ deferred_reason = "Listed lifetime matching is verified. Original data schema/ow
 module = "DBXV2"
 name = "Game/Pe/Manager"
 band = 1
-reason = "Claim #1661: prospective class from RTTI and vtable 0x141105fb0. 16/16 exact with MSVC v141."
+reason = "Claim #1661: prospective class from RTTI and vtable 0x141105fb0. 17/17 exact with MSVC v141."
 scope_reviewed = true
 layout_known = true
 scope_notes = "All functions of the singleton between 0x14079c1f0 and 0x14079c5fe. The interpolation function 0x14079c000 in front belongs to another file."
-scope_functions = ["0x14079c1f0", "0x14079c230", "0x14079c270", "0x14079c2d0", "0x14079c2e0", "0x14079c2f0", "0x14079c300", "0x14079c360", "0x14079c370", "0x14079c390", "0x14079c3f0", "0x14079c460", "0x14079c4b0", "0x14079c4e0", "0x14079c570", "0x14079c5f0"]
+scope_functions = ["0x14079c1f0", "0x14079c230", "0x14079c270", "0x14079c2d0", "0x14079c2e0", "0x14079c2f0", "0x14079c300", "0x14079c350", "0x14079c360", "0x14079c370", "0x14079c390", "0x14079c3f0", "0x14079c460", "0x14079c4b0", "0x14079c4e0", "0x14079c570", "0x14079c5f0"]
 class_recovery = "reviewed"
 recovery_notes = "Complete layout (0x38 bytes), virtual interface and ownership of the resource and the runtime. Function names and the meaning of the three queues are guesses."
 behavior = "Owner of the screen effects: loads the shared resource, creates the runtime once the job queues are known, and passes play, stop and detach requests on to it; nothing new starts while time stands still."
@@ -5891,6 +5891,21 @@ recovery_notes = "Complete layout (0x10 bytes) and ownership. The class name is 
 behavior = "Requests data/pe/cmn.bpe and creates its sampler (filter 1, address mode 3); releases both."
 discoveries = ["std::string(literal, length) inlines the short assignment, std::string(literal) calls assign."]
 elapsed_hours = 0.5
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Pe/Runtime"
+band = 3
+reason = "Claim #1669: class owned by Pe::Manager, named by the RTTI of its job functor. 15/15 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All members of Pe::Runtime from 0x14079c7d0 to 0x14079d59a, plus two header functions of the post effect states compiled here: the constructor of PostFxState_Yebis (0x1401524a0) and PostFxStateMgr::GetState (0x140154ba0)."
+scope_functions = ["0x1401524a0", "0x140154ba0", "0x14079c7d0", "0x14079ca00", "0x14079cb30", "0x14079cb70", "0x14079cbf0", "0x14079ccf0", "0x14079cd70", "0x14079cdf0", "0x14079cfe0", "0x14079d010", "0x14079d1d0", "0x14079d210", "0x14079d300"]
+class_recovery = "reviewed"
+recovery_notes = "Complete layout (0x80 bytes) and ownership. Pe::Actor is declared with its size, interface and the fields used here only. Function names are guesses."
+behavior = "Plays the screen effects: takes an actor from a pool of 32, keeps the actors in use ordered by priority, updates them in a job, gives finished ones back, and restores the post effect state of every screen before each update."
+discoveries = ["The constructor of PostFxState_Yebis is a header function: with its body visible cl orders the loads and stores of the callers as the game does, with a declaration only it does not. About 45 functions of DBXV2.exe construct one.", "The first field of PostFxColorFilterState_Yebis is a float.", "The state constructor clears its flag bytes with memset, after the initializer list, and stores its two unit vectors unaligned; both copies (0x1800381e0 in render_pass) match that way.", "Calling GetInstancePtr for every use instead of keeping a local changes the register allocation of the constructor to that of the game."]
+elapsed_hours = 1.0
 
 [[unit]]
 module = "DBXV2"
