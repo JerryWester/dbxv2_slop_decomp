@@ -14454,6 +14454,23 @@ discoveries = ["Clear is memset of 0x20 bytes; member-wise zeros keep the zero r
 
 [[unit]]
 module = "DBXV2"
+name = "XG/MapObject"
+band = 3
+reason = "Claim #1626: MapObject and its callback functors, prospective from RTTI. 43/44 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "The six IMap*CallbackFunctor interfaces with their function pointer templates (0x140329ff0 to 0x140332280) and the MapObject members that install or forward (0x1403377c0 to 0x140338a60). Slot 2 of the break-off and break-parts templates is one folded body, 0x140326140. 0x140338ac0 (0x54a bytes, transform chain) and the part and model methods called by address are not in this unit. Havok stays opaque."
+scope_functions = ["0x140326140", "0x140326520", "0x140329ff0", "0x14032a030", "0x14032b4a0", "0x140331280", "0x1403312d0", "0x140331300", "0x140331310", "0x140331350", "0x140331390", "0x1403313d0", "0x140331410", "0x140332100", "0x140332160", "0x1403321c0", "0x140332220", "0x140332280", "0x1403377c0", "0x1403379a0", "0x1403379b0", "0x140337a10", "0x140337a70", "0x140337af0", "0x140337bd0", "0x140337cb0", "0x140337d90", "0x140337df0", "0x140337e60", "0x140337ec0", "0x140337f50", "0x1403382a0", "0x140338450", "0x1403384d0", "0x1403385b0", "0x140338660", "0x140338700", "0x1403387b0", "0x140338850", "0x140338870", "0x1403388d0", "0x140338930", "0x140338980", "0x140338a60"]
+class_recovery = "partial"
+recovery_notes = "MapObject is known in the parts these members use: parts (0x1d0 bytes each), models (0x2c0 bytes each), flags, matrices and the two trigger volume callbacks. All member names are guesses. Which of the two phantom callbacks is the enter side is not proven."
+behavior = "Resets a map object to its state in the map file, at once or through a command queued for the next physics step; sets flags on the object and optionally its parts; installs the game's break, contact, update and trigger volume callbacks; sets the clip, frame and rate of both animation channels of every model."
+elapsed_hours = 0.6
+iterations = 14
+discoveries = ["138 of the 204 DBXV2 call sites of the five-argument HeapAlloc are in a terminate region, so the plain operator new was noexcept there. XG/Heap.h now has XG_HEAP_NEW_NOEXCEPT, which a unit defines before its first include; the default is unchanged.", "A named local for the result of an inline getter (const void* data = GetBreakData(); if (data)) reserves one more home slot than testing the call directly. This moved the saved registers to the game's slots in the three break callback setters.", "Writing a member through an inline method of the element (GetPart(i)->AddFlags(x)) gives the game's base and index order; GetPart(i)->m_flags |= x swaps them.", "Two new expressions in an if and else are merged above the test by cl, as in SetPhantomEnterCallback."]
+deferred_reason = "SetAnimation has all operations and differs in two stores: the game adds the model offset to the array pointer first, cl adds the channel offset first (0x1ab against 0x1ad bytes). Named model pointers, a channel accessor, a channel method and a range check were tried. Another attempt needs the inline setter as used by a second caller of the model class (0x14031ea90 and neighbors)."
+
+[[unit]]
+module = "DBXV2"
 name = "XG/UserApp"
 band = 3
 reason = "Claim #1567: class expansion from the RTTI vtable 0x140f63a68. 64/64 listed functions exact with MSVC v141; resolves the registration difference documented in #186."

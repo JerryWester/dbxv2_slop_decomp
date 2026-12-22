@@ -31,7 +31,13 @@ inline void operator delete[](void* p) { xgHeapFree(p); }
 // render_pass replaces the global operator new: std::_Allocate (sub_180017ff0)
 // calls XG::HeapAlloc(nullptr, 0, nullptr, size, 16) directly.
 #pragma warning(disable : 4595)
-inline void* operator new(unsigned __int64 size) { return XG::HeapAlloc(nullptr, 0, nullptr, size, 16); }
+// In most DBXV2 functions that expand this form, the HeapAlloc call sits in a
+// terminate region, so the original was noexcept there (138 of 204 call sites;
+// #1626). A TU with that evidence defines the macro before its first include.
+#ifndef XG_HEAP_NEW_NOEXCEPT
+#define XG_HEAP_NEW_NOEXCEPT
+#endif
+inline void* operator new(unsigned __int64 size) XG_HEAP_NEW_NOEXCEPT { return XG::HeapAlloc(nullptr, 0, nullptr, size, 16); }
 // render_pass routes plain delete[] straight to XG::HeapFree (inlined at the
 // call sites, with the noexcept terminate region MSVC adds around it).
 inline void operator delete(void* p) { XG::HeapFree(p); }
