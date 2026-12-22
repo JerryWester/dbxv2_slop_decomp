@@ -15001,6 +15001,22 @@ deferred_reason = "Needs a way to have basic_string::assign inlined while _Reall
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/ImageList"
+band = 4
+reason = "#1730: 23 functions; the largest are the cursor movement and the picture update with 700 and 862 bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1730: RTTI names Procedure::Single<ImageList> and Menu::OggyBaseSe as the parents; vtables 0x1410b7b28 and 0x1410b7b40. All functions of the class. The adjustor thunk 0x1405392c8 is not listed; vf07 and vf11 (0x1404c28c0, 0x1404c2740) and the wait state (0x1404c3210) are folded with DArtImageList."
+scope_functions = ["0x140538fc0", "0x140539250", "0x1405392e0", "0x140539330", "0x1405393d0", "0x1405394b0", "0x140539530", "0x140539540", "0x140539550", "0x1405395a0", "0x1405395f0", "0x140539640", "0x140539690", "0x1405396f0", "0x140539750", "0x1405397b0", "0x140539810", "0x1405398a0", "0x140539910", "0x1405399f0", "0x140539d50", "0x140539db0", "0x14053a070"]
+class_recovery = "partial"
+recovery_notes = "All members and functions are written. The meaning of two values per picture (0x04 and 0x08) that go to the movie is open. Names are guesses, those of the movie functions come from the movie."
+behavior = "Scrolling grid of gallery pictures: loads the movie, looks up its functions, fills twelve pictures with number, texture and state, moves the cursor by picture, row and page edge with wrapping, and drives the scroll bar, the filter text and the check marks."
+elapsed_hours = 0.09
+iterations = 10
+discoveries = ["#1730: the constructor matches with std::string file = pointer although the same line in ImageFull (#1702) inlines assign; here retail calls it.", "#1730: a named result of lookup keeps the vtable load of set_member after the call; nesting lookup in the argument list loads it before.", "#1730: the sizeof(OggyBase) alignment of #1702 also places the members of this class at 0x240."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/ItemExplain"
 band = 2
 blockers = ["Shared STL inlining question (#882, #952): needs evidence of what makes the original inline or out-of-line these basic_string members (e.g. a matched function showing the retail form); see deferred_reason."]
@@ -15812,19 +15828,17 @@ discoveries = ["Claim #878: in one function retail expands wstring::append(const
 module = "DBXV2"
 name = "Game/Menu/XV1Kokuzouko"
 band = 4
-blockers = ["Needs the source of the class's 16-byte alignment before another attempt; see deferred_reason."]
 reason = "Issue #493: DBXV2 prospective exploration rank 1165 (band 4, effort 20.79, low confidence). Twin of Game/Menu/Kokuzouko (#492); both listed destructor functions match 100% exact (2/2, 1110/1110 bytes, 42/42 relocations verified) in 3 compiles."
 scope_reviewed = true
 layout_known = true
 scope_notes = "Reviewed 0x140550770 (~XV1Kokuzouko, 1050B) and 0x140550b90 (??_GXV1Kokuzouko, 60B). Inherits OggyBaseSe (+0x00..+0x1f0); structurally identical to Kokuzouko (#492) with members shifted -0x08 (+0x210..+0x500) and -0x10 (+0x510..+0x590). Claim #613 adds the constructor 0x140550470 and vf03/vf09/vf11/vf14/vf15/vf17, confirmed against vtable dat_1410b9b60. Slot 13 (0x14054b9e0) is shared with Kokuzouko and is not owned here. Its layout is Kokuzouko's shifted by -8 after +0x1fc (four ctor parameters, no +0x200 word). The PMF state proc is at +0x200, three per-mode values at +0x500, and the popups at +0x560/+0x578/+0x588. The constructor keeps m_values500[mode] only in mode 2 (otherwise it resets mode and value) and also calls sub_14084a7b0(sub_140828c10(dat_141568310, -1), 0). The page switch (sub_1405521e0/sub_140552740/sub_140552440, page 2 always given 0) is inlined into slot 17."
 scope_functions = ["0x140550470", "0x140550770", "0x140550b90", "0x140550bd0", "0x140550c20", "0x140550ca0", "0x140551120", "0x1405511b0", "0x1405515c0"]
 class_recovery = "partial"
-recovery_notes = "Claim #672: 8/9 listed functions exact; vf17 now matches after declaring sub_140858470/sub_140859850 as (unsigned short, unsigned short, int), the correction found in #669 (relocations reviewed 1-to-1). vf09 is unchanged at 96.67% (16-byte alignment question). Earlier: Claim #613: 7/9 functions are exact (2297/3492 bytes). The remaining two have the same size and corresponding relocations: vf17 is 93.88% (0x47c), with the same first-argument order difference as Kokuzouko #610. vf09 is 96.67% (0x71): retail loads the +0x200 PMF with movaps, so it knows XV1Kokuzouko is 16-byte aligned; our class is 8-aligned, which points to an unrecovered SIMD member in a shared or opaque region. 2/2 listed functions exact (1110/1110 bytes, 42/42 relocations verified). Full constructor, virtual methods, and exact fields of KokuzoukoElem90 remain outside this TU's scope."
+recovery_notes = "#1702: 9/9 listed functions exact, see discoveries. Claim #672: 8/9 listed functions exact; vf17 now matches after declaring sub_140858470/sub_140859850 as (unsigned short, unsigned short, int), the correction found in #669 (relocations reviewed 1-to-1). vf09 is unchanged at 96.67% (16-byte alignment question). Earlier: Claim #613: 7/9 functions are exact (2297/3492 bytes). The remaining two have the same size and corresponding relocations: vf17 is 93.88% (0x47c), with the same first-argument order difference as Kokuzouko #610. vf09 is 96.67% (0x71): retail loads the +0x200 PMF with movaps, so it knows XV1Kokuzouko is 16-byte aligned; our class is 8-aligned, which points to an unrecovered SIMD member in a shared or opaque region. 2/2 listed functions exact (1110/1110 bytes, 42/42 relocations verified). Full constructor, virtual methods, and exact fields of KokuzoukoElem90 remain outside this TU's scope."
 behavior = "Identical destructor behavior to Kokuzouko: calls XV1Kokuzouko::vf03(), Func66DBD0(), Func2C7810(); deletes and nulls owned KokuzoukoSub260 (+0x258) and 7 polymorphic pointers (+0x558/+0x550/+0x560/+0x570/+0x578/+0x588/+0x590); calls sub_1402e3550()->vf04(1); swaps m_vec210/m_vec228 and m_vec240 into local vectors; releases CharacterFileTable (+0x260); destroys local swap vectors and all embedded members; and tail-calls ~OggyBaseSe. Same menu flow as Kokuzouko for the XV1 shop: constructor (mode-2 value restore and a lobby table refresh), string clear, state proc tick, popup drawing, per-mode selection, input-mask reset and the 0-7 command dispatcher. vf14 always stores the online flag dat_14158c1c8 and re-enables mask 4."
 elapsed_hours = 0.3
 iterations = 3
-deferred_reason = "vf09 0x1405515c0 needs the source of the class's 16-byte alignment (find a 16-aligned member in OggyBase/OggyBaseSe or another OggyBase-derived class showing movaps on this)."
-discoveries = ["Claim #493 (3 compiles): 2/2 exact (1110/1110 bytes, 42/42 relocations verified at exact offsets, types, and targets), reusing Kokuzouko (#492) types with adjusted padding at +0x1f0 (0x20B) and +0x500 (0x10B).", "Claim #613 (class expansion, 0.3 h claim-to-verification wall time, 3 iterations): Kokuzouko's recovered bodies transferred directly. The differences were the layout shift, the inline page helper whose page-2 call always takes 0, the vf15 mode-0-only check and vf14's unconditional flag store.", "Claim #672 (about 0.1 h claim-to-verification, 1 compile/compare iteration): applied #669's callee declaration fix (the lookups' first parameter is unsigned short; the callee zero-extends cx). vf17 0x140550ca0 is exact. Retained. vf09 was not attempted: the movaps on the +0x200 PMF needs evidence of a 16-byte-aligned member, which this hypothesis does not address."]
+discoveries = ["Claim #493 (3 compiles): 2/2 exact (1110/1110 bytes, 42/42 relocations verified at exact offsets, types, and targets), reusing Kokuzouko (#492) types with adjusted padding at +0x1f0 (0x20B) and +0x500 (0x10B).", "Claim #613 (class expansion, 0.3 h claim-to-verification wall time, 3 iterations): Kokuzouko's recovered bodies transferred directly. The differences were the layout shift, the inline page helper whose page-2 call always takes 0, the vf15 mode-0-only check and vf14's unconditional flag store.", "Claim #672 (about 0.1 h claim-to-verification, 1 compile/compare iteration): applied #669's callee declaration fix (the lookups' first parameter is unsigned short; the callee zero-extends cx). vf17 0x140550ca0 is exact. Retained. vf09 was not attempted: the movaps on the +0x200 PMF needs evidence of a 16-byte-aligned member, which this hypothesis does not address.", "#1702/#1730: the 16-byte alignment came from Menu::OggyBase; since it is declared there vf09 matches and all nine listed functions are exact. This resolves the former blocker (find a 16-aligned member behind the movaps on the member pointer at 0x200)."]
 
 [[unit]]
 module = "DBXV2"
