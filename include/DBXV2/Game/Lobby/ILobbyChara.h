@@ -446,7 +446,7 @@ public:
     virtual void vf45();                                      // 0x14048ca50 records position and rotation
     virtual void vf46();                                      // 0x1404884c0 takes the input away
     virtual void vf47(int noInput);                               // 0x140486100
-    virtual void vf48();
+    virtual int vf48();                                       // 0x14045f190
     virtual ICharaState* vf49(int stateId);                   // 0x14048f1e0 creates a state
     virtual void vf50();
     virtual void vf51();                                      // 0x14048f260

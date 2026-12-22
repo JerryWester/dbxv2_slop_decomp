@@ -3650,6 +3650,27 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Lobby/CharaVfxOwner"
+functions = [
+    "0x1404a5cc0",
+    "0x1404a5ce0",
+    "0x1404a5d10",
+    "0x1404a5d50",
+    "0x1404a5d70",
+    "0x1404a5da0",
+    "0x1404a5df0",
+    "0x1404a5e50",
+    "0x1404a5ee0",
+    "0x1404a5f00",
+    "0x1404a5f20",
+    "0x1404a5f60",
+    "0x1404a5fb0",
+    "0x1404a6020",
+    "0x1404a6060",
+    "0x1404a6130",
+]
+
+[[unit]]
 name = "Game/Lobby/Command"
 complete = true
 inline_level = 2
