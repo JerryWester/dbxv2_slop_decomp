@@ -7067,6 +7067,21 @@ scope_functions = ["0x1404b91c0", "0x1404b9310"]
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/CharaShareStateRideReboost"
+band = 2
+reason = "Issue #1584: exploration, lobby ride state. Both functions exact."
+scope_reviewed = true
+layout_known = true
+scope_notes = "The own slots of the vtable. The deleting destructor is emitted by the factory in Game/Lobby/CharaStateShareBase (#1611). Slot 4 is folded with CharaShareStateRideBoost."
+class_recovery = "partial"
+recovery_notes = "Size 0xa0. Members +0x3c, +0x40, the vector +0x48 and the update +0x60 follow the layout of the other states; only their start values are used here."
+behavior = "After a boost: plays the run action, starts ride effect 3 and moves the ride until a transition applies or it stands still, then returns to the standing ride state."
+elapsed_hours = 0.4
+discoveries = []
+scope_functions = ["0x1404b9400", "0x1404b94c0"]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Lobby/CharaShareStateRideRun"
 band = 2
 reason = "Issue #1579: exploration, lobby ride state. All 5 functions exact."

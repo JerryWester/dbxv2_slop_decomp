@@ -22617,8 +22617,8 @@
 0x1404b90b0 0x10b std::_Func_impl_no_alloc<class_std::_Binder<struct_std::_Unforced,_void_(__cdecl_XG::Game::Lobby::CharaShareStateRideFw::*)(float),_class_XG::Game::Lobby::CharaShareStateRideFw_*,_struct_std::_Ph<1>_const_&>,_void,_float>::_Ph_ctor_or_dtor_1 kind=func  # guess
 0x1404b91c0 0x14f ?vf01@CharaShareStateRideFw@Lobby@Game@XG@@UEAAXXZ kind=func
 0x1404b9310 0xa8 ?vf03@CharaShareStateRideFw@Lobby@Game@XG@@UEAAHM@Z kind=func
-0x1404b9400 0xba XG::Game::Lobby::CharaShareStateRideReboost::vf01 kind=func  # guess
-0x1404b94c0 0xc8 XG::Game::Lobby::CharaShareStateRideReboost::vf03 kind=func  # guess
+0x1404b9400 0xba ?vf01@CharaShareStateRideReboost@Lobby@Game@XG@@UEAAXXZ kind=func
+0x1404b94c0 0xc8 ?vf03@CharaShareStateRideReboost@Lobby@Game@XG@@UEAAHM@Z kind=func
 0x1404b9590 0x41 ?vf02@CharaShareStateRideRun@Lobby@Game@XG@@UEAAXXZ kind=func
 0x1404b95e0 0x1d ?vf05@CharaShareStateRideRun@Lobby@Game@XG@@UEAAMXZ kind=leaf
 0x1404b9600 0x33 ?vf06@CharaShareStateRideRun@Lobby@Game@XG@@UEAAMXZ kind=func
