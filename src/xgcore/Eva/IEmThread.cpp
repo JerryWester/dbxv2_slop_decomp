@@ -9,7 +9,8 @@
 namespace XG {
 namespace Eva {
 
-namespace {
+// Named rather than anonymous: the hash of an anonymous namespace depends on
+// the build path, so its symbols cannot be listed.
 // Windows thread implementation, vtable0x180352fd8, extent0x48.
 class EmThreadImpl : public IEmThread {
 public:
@@ -41,7 +42,7 @@ static_assert(offsetof(EmThreadImpl, m_control) == 0x30, "worker control block")
 static_assert(offsetof(EmThreadSetup, task) == 0x10, "setup task");
 static_assert(offsetof(EmThreadSetup, name) == 0x28, "setup debugger name");
 
-void setThreadName(unsigned int id, const char* name) {
+void SetThreadDebugName(unsigned int id, const char* name) {
     if (name) {
         struct NameInfo { DWORD kind; const char* name; DWORD id; DWORD flags; };
         NameInfo info = {0x1000, name, id, 0};
@@ -67,7 +68,7 @@ int EmThreadImpl::vf10(const EmThreadSetup* setup) {
     m_handle = reinterpret_cast<void*>(_beginthreadex(nullptr, setup->stack_size,
                                Entry, this, CREATE_SUSPENDED, &m_threadId));
     if (!m_handle || m_handle == INVALID_HANDLE_VALUE) return 0;
-    setThreadName(m_threadId, setup->name);
+    SetThreadDebugName(m_threadId, setup->name);
     SetThreadPriority(m_handle, setup->priority);
     m_task = setup->task;
     m_control.data = setup->data;
@@ -115,7 +116,6 @@ unsigned int __stdcall EmThreadImpl::Entry(void* instance) {
     _endthreadex(self->m_control.exit_code);
     return self->m_control.exit_code;
 }
-}  // namespace
 
 IEmThread::IEmThread() {}
 IEmThread::~IEmThread() {}

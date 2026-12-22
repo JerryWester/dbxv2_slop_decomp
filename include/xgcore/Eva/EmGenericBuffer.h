@@ -62,6 +62,8 @@ private:
     friend class EmDraw;
     friend class EmComputeDispatcher;
     friend class EmComputeBatchDispatcher;
+    template <class Pool>
+    friend class EmComputePooledResource;
     static EmGenericBufferMemoryPool* m_pInstance;
 };
 

@@ -9,6 +9,7 @@ int CreateAndPlayCue(int bank, int cue, int tag, void* source, void* velocity,
                      int attack_ms, int bypass, int flags);
 void StopBankType(int bank_type, int release_ms);
 void StopCue(int cue, int release_ms);
+void StopPlayback(int cue, int playback_low, int release_ms);
 }}}
 
 namespace XG { namespace Game { namespace Common {
@@ -79,6 +80,15 @@ void StopTitleSound() {
 void FadeTitleSound(int release_ms) {
     CSoundPlay::GetInstancePtr()->FadeOut(release_ms);
     Sound::StopBankType(1, release_ms);
+}
+
+// GUESS names; C663 identifies both independent tail wrappers.
+void StopSoundPlayback(int cue, int playback_low) {
+    Sound::StopPlayback(cue, playback_low, 0);
+}
+
+void StopFixedTitleCue() {
+    Sound::StopCue(0x1a2, 0);
 }
 
 }}}

@@ -147,14 +147,11 @@ inline void applyMaterial(EmMaterial* material, EmDrawContext* context) {
 inline void applyVertexDeclaration(const EmVsDeclContainer* container, EmDrawContext* context, int index,
                                    int instance) {
     const EmVertexDeclaration* declaration = container->m_decls[index];
-    GE::InputLayout* layout;
     if (instance == -1) {
-        layout = declaration->m_layout;
-    } else {
-        if (instance < 0 || static_cast<unsigned long long>(instance) >= declaration->m_instanced.size()) return;
-        layout = declaration->m_instanced[instance];
+        setResource(context->m_ge_device_context, CMD_INPUT_LAYOUT, declaration->m_layout);
+    } else if (instance >= 0 && static_cast<unsigned long long>(instance) < declaration->m_instanced.size()) {
+        setResource(context->m_ge_device_context, CMD_INPUT_LAYOUT, declaration->m_instanced[instance]);
     }
-    setResource(context->m_ge_device_context, CMD_INPUT_LAYOUT, layout);
 }
 
 }  // namespace

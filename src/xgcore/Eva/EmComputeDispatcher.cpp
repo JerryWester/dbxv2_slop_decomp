@@ -46,50 +46,90 @@ inline unsigned long long* newCommand(GE::DeviceBase* device, unsigned int id, u
     return cmd;
 }
 
-inline unsigned long long computeStage() {
+inline unsigned long long stageArg(GE::ShaderStage stage) {
     GE::CommandArg arg;
-    arg.stage = STAGE_COMPUTE;
+    arg.stage = stage;
     return arg.u64;
 }
 
-inline unsigned long long noBufferType() {
+inline unsigned long long typeArg(GE::GenericBufferType type) {
     GE::CommandArg arg;
-    arg.buffer_type = static_cast<GE::GenericBufferType>(0);
+    arg.buffer_type = type;
     return arg.u64;
+}
+
+inline void setGenericBuffer(GE::DeviceBase* device, GE::ShaderStage stage, unsigned int slot,
+                             GE::GenericBufferType type, GE::GenericBuffer* buffer) {
+    if (buffer) buffer->AddRef();
+    unsigned long long* cmd = device->m_command_list->Allocate(5, 8);
+    cmd[0] = (CMD_GENERIC_BUFFER << 16) | 5;
+    cmd[1] = stageArg(stage);
+    cmd[2] = slot;
+    cmd[3] = typeArg(type);
+    cmd[4] = reinterpret_cast<unsigned long long>(buffer);
+}
+
+inline void setRWGenericBuffer(GE::DeviceBase* device, GE::ShaderStage stage, unsigned int slot,
+                               GE::GenericBufferType type, GE::GenericBuffer* buffer, unsigned int initial_count) {
+    if (buffer) buffer->AddRef();
+    unsigned long long* cmd = device->m_command_list->Allocate(6, 8);
+    cmd[0] = (CMD_RW_GENERIC_BUFFER << 16) | 6;
+    cmd[1] = stageArg(stage);
+    cmd[2] = slot;
+    cmd[3] = typeArg(type);
+    cmd[4] = reinterpret_cast<unsigned long long>(buffer);
+    cmd[5] = initial_count;
 }
 
 inline void nullGenericBuffer(GE::DeviceBase* device, unsigned int slot) {
-    unsigned long long* cmd = newCommand(device, CMD_GENERIC_BUFFER, 5);
-    cmd[1] = computeStage();
-    cmd[2] = slot;
-    cmd[3] = noBufferType();
-    cmd[4] = 0;
+    setGenericBuffer(device, STAGE_COMPUTE, slot, static_cast<GE::GenericBufferType>(0), nullptr);
 }
 
 inline void nullRWGenericBuffer(GE::DeviceBase* device, unsigned int slot) {
-    unsigned long long* cmd = newCommand(device, CMD_RW_GENERIC_BUFFER, 6);
-    cmd[1] = computeStage();
+    setRWGenericBuffer(device, STAGE_COMPUTE, slot, static_cast<GE::GenericBufferType>(0), nullptr, 0xffffffff);
+}
+
+inline void setTexture(GE::DeviceBase* device, unsigned int id, GE::ShaderStage stage, unsigned int slot,
+                       GE::Texture2D* texture) {
+    if (texture) texture->AddRef();
+    unsigned long long* cmd = device->m_command_list->Allocate(4, 8);
+    cmd[0] = (id << 16) | 4;
+    cmd[1] = stageArg(stage);
     cmd[2] = slot;
-    cmd[3] = noBufferType();
-    cmd[4] = 0;
-    cmd[5] = 0xffffffff;
+    cmd[3] = reinterpret_cast<unsigned long long>(texture);
+}
+
+inline void setSampler(GE::DeviceBase* device, GE::ShaderStage stage, unsigned int slot, GE::Sampler* sampler) {
+    if (slot >= 16) return;
+    if (sampler) sampler->AddRef();
+    unsigned long long* cmd = device->m_command_list->Allocate(4, 8);
+    cmd[0] = (CMD_SAMPLER << 16) | 4;
+    cmd[1] = stageArg(stage);
+    cmd[2] = slot;
+    cmd[3] = reinterpret_cast<unsigned long long>(sampler);
+}
+
+inline void setConstantBuffer(GE::DeviceBase* device, GE::ShaderStage stage, unsigned int slot,
+                              GE::ConstantBuffer* buffer) {
+    if (slot >= 14) return;
+    if (buffer) buffer->AddRef();
+    unsigned long long* cmd = device->m_command_list->Allocate(4, 8);
+    cmd[0] = (CMD_CONSTANT_BUFFER << 16) | 4;
+    cmd[1] = stageArg(stage);
+    cmd[2] = slot;
+    cmd[3] = reinterpret_cast<unsigned long long>(buffer);
 }
 
 inline void nullTexture(GE::DeviceBase* device, unsigned int id, unsigned int slot) {
-    unsigned long long* cmd = newCommand(device, id, 4);
-    cmd[1] = computeStage();
-    cmd[2] = slot;
-    cmd[3] = 0;
+    setTexture(device, id, STAGE_COMPUTE, slot, nullptr);
 }
 
 inline void nullSampler(GE::DeviceBase* device, unsigned int slot) {
-    if (slot >= 16) return;
-    nullTexture(device, CMD_SAMPLER, slot);
+    setSampler(device, STAGE_COMPUTE, slot, nullptr);
 }
 
 inline void nullConstantBuffer(GE::DeviceBase* device, unsigned int slot) {
-    if (slot >= 14) return;
-    nullTexture(device, CMD_CONSTANT_BUFFER, slot);
+    setConstantBuffer(device, STAGE_COMPUTE, slot, nullptr);
 }
 
 inline void setComputeShader(GE::DeviceBase* device, GE::ComputeShader* shader) {
@@ -106,6 +146,21 @@ inline void dispatch(GE::DeviceBase* device, unsigned int x, unsigned int y, uns
     cmd[3] = z;
 }
 
+inline void setConstantBufferRawData(GE::DeviceBase* device, GE::ShaderStage stage, unsigned int slot,
+                                     const void* data, unsigned int size) {
+    if (slot >= 14 || !data || !size) return;
+    unsigned long long* cmd = newCommand(device, CMD_CONSTANT_BUFFER_RAW_DATA, 5);
+    cmd[1] = stageArg(stage);
+    cmd[2] = slot;
+    cmd[3] = reinterpret_cast<unsigned long long>(data);
+    cmd[4] = size;
+}
+
+inline void* allocateBuffer(GE::DeviceBase* device, unsigned int size) {
+    if (!device->m_command_list) return nullptr;
+    return device->m_command_list->AllocateBuffer(size, 8);
+}
+
 inline void dispatchIndirect(GE::DeviceBase* device, GE::GenericBuffer* args, unsigned int offset) {
     args->AddRef();
     unsigned long long* cmd = newCommand(device, CMD_DISPATCH_INDIRECT, 3);
@@ -114,6 +169,70 @@ inline void dispatchIndirect(GE::DeviceBase* device, GE::GenericBuffer* args, un
 }
 
 }  // namespace
+
+// The deferred bindings of EmComputeDispatcher that are not plain member calls.
+struct EmComputeNullGenericBuffer {
+    unsigned int m_slot;  // 0x00
+
+    void operator()(EmDrawContext* context) const { nullGenericBuffer(&deviceOf(context), m_slot); }
+};
+
+struct EmComputeNullRWGenericBuffer {
+    unsigned int m_slot;  // 0x00
+
+    void operator()(EmDrawContext* context) const { nullRWGenericBuffer(&deviceOf(context), m_slot); }
+};
+
+struct EmComputeNullTexture {
+    unsigned int m_slot;  // 0x00
+
+    void operator()(EmDrawContext* context) const { nullTexture(&deviceOf(context), CMD_TEXTURE, m_slot); }
+};
+
+struct EmComputeNullRWTexture {
+    unsigned int m_slot;  // 0x00
+
+    void operator()(EmDrawContext* context) const { nullTexture(&deviceOf(context), CMD_RW_TEXTURE, m_slot); }
+};
+
+struct EmComputeNullSampler {
+    unsigned int m_slot;  // 0x00
+
+    void operator()(EmDrawContext* context) const { nullSampler(&deviceOf(context), m_slot); }
+};
+
+struct EmComputeNullConstantBuffer {
+    unsigned int m_slot;  // 0x00
+
+    void operator()(EmDrawContext* context) const { nullConstantBuffer(&deviceOf(context), m_slot); }
+};
+
+// The buffer is looked up when the dispatch runs.
+struct EmComputeRWGenericBuffer {
+    EmComputePooledResource<EmGenericBufferMemoryPool> m_buffer;  // 0x00
+    unsigned int m_slot;                                          // 0x04
+    GE::GenericBufferType m_type;                                 // 0x08
+    unsigned int m_initial_count;                                 // 0x0c
+
+    void operator()(EmDrawContext* context) const {
+        deviceOf(context).SetRWGenericBuffer(STAGE_COMPUTE, m_slot, m_type, m_buffer.Get<EmGenericBuffer>()->m_buffer,
+                                             m_initial_count);
+    }
+};
+
+// The data is copied into the command list when the dispatch runs.
+struct EmComputeConstantBufferCopy {
+    unsigned int m_size;  // 0x00
+    const void* m_data;   // 0x08
+    unsigned int m_slot;  // 0x10
+
+    void operator()(EmDrawContext* context) const {
+        GE::DeviceBase* device = &deviceOf(context);
+        void* copy = allocateBuffer(device, m_size);
+        memcpy(copy, m_data, m_size);
+        setConstantBufferRawData(device, STAGE_COMPUTE, m_slot, copy, m_size);
+    }
+};
 
 // Unbinds every compute slot after a dispatch (sub_180013c00).
 __declspec(noinline) void unbindComputeResources(GE::DeviceBase* device) {
@@ -125,8 +244,8 @@ __declspec(noinline) void unbindComputeResources(GE::DeviceBase* device) {
         nullRWGenericBuffer(device, i);
         nullTexture(device, CMD_RW_TEXTURE, i);
     }
-    for (unsigned int i = 0; i < 16; i++) nullSampler(device, i);
-    for (unsigned int i = 0; i < 14; i++) nullConstantBuffer(device, i);
+    for (int i = 0; i < 16; i++) nullSampler(device, i);
+    for (int i = 0; i < 14; i++) nullConstantBuffer(device, i);
 }
 
 // EmComputeDispatcher ---------------------------------------------------------
@@ -143,8 +262,7 @@ EmComputeDispatcher::~EmComputeDispatcher() {}
 
 EmComputeDispatcher& EmComputeDispatcher::AddGenericBuffer(unsigned int slot, GE::GenericBufferType type,
                                                            EmComputePooledResource<EmGenericBufferMemoryPool> buffer) {
-    EmGenericBuffer* resource =
-        buffer.m_handle ? EmGenericBufferMemoryPool::m_pInstance->m_pool.Find(buffer.m_handle) : nullptr;
+    EmGenericBuffer* resource = buffer.Get<EmGenericBuffer>();
     m_resources.push_back(std::bind(&EmGenericBuffer::SetGenericBuffer, resource, std::placeholders::_1,
                                     STAGE_COMPUTE, slot, type));
     return *this;
@@ -160,22 +278,14 @@ EmComputeDispatcher& EmComputeDispatcher::AddGenericBuffer(unsigned int slot,
 }
 
 EmComputeDispatcher& EmComputeDispatcher::NullGenericBuffer(unsigned int slot) {
-    m_resources.push_back([slot](EmDrawContext* context) {
-        nullGenericBuffer(&deviceOf(context), slot);
-    });
+    m_resources.push_back(EmComputeNullGenericBuffer{slot});
     return *this;
 }
 
 EmComputeDispatcher& EmComputeDispatcher::AddRWGenericBuffer(unsigned int slot, GE::GenericBufferType type,
                                                              EmComputePooledResource<EmGenericBufferMemoryPool> buffer,
                                                              unsigned int initial_count) {
-    // The buffer is looked up when the dispatch runs.
-    unsigned int handle = buffer.m_handle;
-    m_resources.push_back([handle, slot, type, initial_count](EmDrawContext* context) {
-        EmGenericBuffer* resource =
-            handle ? EmGenericBufferMemoryPool::m_pInstance->m_pool.Find(handle) : nullptr;
-        deviceOf(context).SetRWGenericBuffer(STAGE_COMPUTE, slot, type, resource->m_buffer, initial_count);
-    });
+    m_resources.push_back(EmComputeRWGenericBuffer{buffer, slot, type, initial_count});
     return *this;
 }
 
@@ -189,9 +299,7 @@ EmComputeDispatcher& EmComputeDispatcher::AddRWGenericBuffer(unsigned int slot,
 }
 
 EmComputeDispatcher& EmComputeDispatcher::NullRWGenericBuffer(unsigned int slot) {
-    m_resources.push_back([slot](EmDrawContext* context) {
-        nullRWGenericBuffer(&deviceOf(context), slot);
-    });
+    m_resources.push_back(EmComputeNullRWGenericBuffer{slot});
     return *this;
 }
 
@@ -214,8 +322,7 @@ EmComputeDispatcher& EmComputeDispatcher::AddTexture(unsigned int slot,
 }
 
 EmComputeDispatcher& EmComputeDispatcher::NullTexture(unsigned int slot) {
-    m_resources.push_back(
-        [slot](EmDrawContext* context) { nullTexture(&deviceOf(context), CMD_TEXTURE, slot); });
+    m_resources.push_back(EmComputeNullTexture{slot});
     return *this;
 }
 
@@ -235,8 +342,7 @@ EmComputeDispatcher& EmComputeDispatcher::AddRWTexture(unsigned int slot,
 }
 
 EmComputeDispatcher& EmComputeDispatcher::NullRWTexture(unsigned int slot) {
-    m_resources.push_back(
-        [slot](EmDrawContext* context) { nullTexture(&deviceOf(context), CMD_RW_TEXTURE, slot); });
+    m_resources.push_back(EmComputeNullRWTexture{slot});
     return *this;
 }
 
@@ -250,8 +356,7 @@ EmComputeDispatcher& EmComputeDispatcher::AddSampler(unsigned int slot,
 }
 
 EmComputeDispatcher& EmComputeDispatcher::NullSampler(unsigned int slot) {
-    m_resources.push_back(
-        [slot](EmDrawContext* context) { nullSampler(&deviceOf(context), slot); });
+    m_resources.push_back(EmComputeNullSampler{slot});
     return *this;
 }
 
@@ -265,26 +370,13 @@ EmComputeDispatcher& EmComputeDispatcher::AddConstantBuffer(unsigned int slot,
 }
 
 EmComputeDispatcher& EmComputeDispatcher::NullConstantBuffer(unsigned int slot) {
-    m_resources.push_back(
-        [slot](EmDrawContext* context) { nullConstantBuffer(&deviceOf(context), slot); });
+    m_resources.push_back(EmComputeNullConstantBuffer{slot});
     return *this;
 }
 
-// The data is copied into the command list when the dispatch runs.
 EmComputeDispatcher& EmComputeDispatcher::AddConstantBufferByCopy(unsigned int slot, const void* data,
                                                                   unsigned int size) {
-    m_resources.push_back([size, data, slot](EmDrawContext* context) {
-        GE::DeviceBase* device = &deviceOf(context);
-        GE::CmdUnit* unit = device->m_command_list;
-        void* copy = unit ? unit->AllocateBuffer(size, 8) : nullptr;
-        memcpy(copy, data, size);
-        if (slot >= 14 || !copy || !size) return;
-        unsigned long long* cmd = newCommand(device, CMD_CONSTANT_BUFFER_RAW_DATA, 5);
-        cmd[1] = computeStage();
-        cmd[2] = slot;
-        cmd[3] = reinterpret_cast<unsigned long long>(copy);
-        cmd[4] = size;
-    });
+    m_resources.push_back(EmComputeConstantBufferCopy{size, data, slot});
     return *this;
 }
 
@@ -309,11 +401,9 @@ void EmComputeDispatcher::DispatchIndirect(EmDrawContext* context,
                                            EmComputePooledResource<EmGenericBufferMemoryPool> args,
                                            unsigned int offset) {
     GE::DeviceBase* device = &deviceOf(context);
+    EmGenericBuffer* resource = args.Get<EmGenericBuffer>();
     GE::GenericBuffer* buffer = nullptr;
-    if (args.m_handle) {
-        if (EmGenericBuffer* resource = EmGenericBufferMemoryPool::m_pInstance->m_pool.Find(args.m_handle))
-            buffer = resource->m_buffer;
-    }
+    if (resource) buffer = resource->m_buffer;
     bindResources(context);
     dispatchIndirect(device, buffer, offset);
     unbindComputeResources(device);
@@ -340,22 +430,32 @@ EmComputeBatchDispatcher& EmComputeBatchDispatcher::AppendDispatcher(EmComputeDi
 
 EmComputeBatchDispatcher& EmComputeBatchDispatcher::AppendIndirectDispatcher(
     EmComputeDispatcher&& dispatcher, EmComputePooledResource<EmGenericBufferMemoryPool> args, unsigned int offset) {
-    EmGenericBuffer* resource =
-        args.m_handle ? EmGenericBufferMemoryPool::m_pInstance->m_pool.Find(args.m_handle) : nullptr;
+    EmGenericBuffer* resource = args.Get<EmGenericBuffer>();
     m_entries->emplace_back(std::move(dispatcher), resource, offset);
     return *this;
 }
 
+// Runs one queued entry of a batch.
+struct EmComputeBatchDispatch {
+    EmDrawContext*& m_context;  // 0x00
+    GE::DeviceBase*& m_device;  // 0x08
+
+    void operator()(EmComputeBatchEntry& entry) const {
+        entry.m_dispatcher.bindResources(m_context);
+        if (entry.m_indirect) {
+            if (entry.m_args) {
+                GE::GenericBuffer* args = entry.m_args->m_buffer;
+                dispatchIndirect(m_device, args, entry.m_offset);
+            }
+        } else {
+            dispatch(m_device, entry.m_x, entry.m_y, entry.m_z);
+        }
+    }
+};
+
 void EmComputeBatchDispatcher::DispatchAll(EmDrawContext* context) {
     GE::DeviceBase* device = &deviceOf(context);
-    std::for_each(m_entries->begin(), m_entries->end(), [&context, &device](EmComputeBatchEntry& entry) {
-        entry.m_dispatcher.bindResources(context);
-        if (entry.m_indirect) {
-            if (entry.m_args) dispatchIndirect(device, entry.m_args->m_buffer, entry.m_offset);
-        } else {
-            dispatch(device, entry.m_x, entry.m_y, entry.m_z);
-        }
-    });
+    std::for_each(m_entries->begin(), m_entries->end(), EmComputeBatchDispatch{context, device});
     unbindComputeResources(device);
 }
 
