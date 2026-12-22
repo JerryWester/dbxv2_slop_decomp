@@ -1659,6 +1659,19 @@ behavior = "Plays the camera effect named by the equipped item (type 7 table ent
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/MobSkillSeal"
+band = 1
+reason = "Claim #1709: skills a fighter cannot use for a while. 10/10 exact."
+scope_reviewed = true
+layout_known = true
+scope_notes = "No vtable; made by Mob::vf14 and kept at Mob+0x11c0. Names are guesses, from Mob::IsSkillSealed."
+scope_functions = ["0x140114e60", "0x140114f10", "0x140114f30", "0x140114f50", "0x140114f70", "0x140114f80", "0x140115010", "0x140115040", "0x140115050", "0x140115080"]
+class_recovery = "reviewed"
+recovery_notes = "All methods and the whole 0x78 bytes are known; the destructor is empty and folded with others."
+behavior = "Counts down a 16.16 frame time for each of the nine skills; a skill is sealed while time is left. Can be paused."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/MobSound"
 band = 4
 reason = "Claim #1707: sounds and voices of a fighter. 23/28 exact; GetHitCue and GetBank differ only in which registers two values get, PlayHit and PlayHitAt in where the zero for the flags is made, PlayAt in register use and the order of loads."
