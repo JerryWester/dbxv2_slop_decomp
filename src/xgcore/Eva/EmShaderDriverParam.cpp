@@ -102,6 +102,12 @@ __forceinline void writeParam(void* file, int id, const int& value, int swap) {
 inline GE::DeviceBase* device(EmDrawContext* context) { return context->m_shader_context.m_device; }
 
 // EmShaderContext getters, inlined.
+
+// The animated colours and texture scrolls of EmShaderContext.
+__forceinline void getMaterialAnimation(EmVector& v, const EmVector* table, int index) {
+    if (static_cast<unsigned int>(index) <= 3) v = table[index];
+}
+
 __forceinline void getLightDiffuse(EmVector& v, const EmShaderContext& shader, int index) {
     if (static_cast<unsigned int>(index) <= 3) {
         v = shader.m_light_diffuse[index];
@@ -119,21 +125,16 @@ __forceinline void getLightSpecular(EmVector& v, const EmShaderContext& shader, 
 }
 
 __forceinline EmVector premultiplied(const EmVector& c) {
-    EmVector r;
-    __m128 v = c.v;
-    r.v = _mm_mul_ps(v, _mm_set1_ps(_mm_cvtss_f32(_mm_shuffle_ps(v, v, _MM_SHUFFLE(3, 3, 3, 3)))));
+    EmVector r = c;
+    r.v = _mm_mul_ps(_mm_set1_ps(r.w), r.v);
     return r;
 }
 
 __forceinline void getHemiSphereCoeffA(EmVector& v, const EmShaderContext& shader) {
     if (shader.m_light_dirty & 1) {
         EmVector c;
-        c.v = _mm_mul_ps(
-            _mm_sub_ps(_mm_add_ps(premultiplied(shader.m_hemisphere_lower).v, premultiplied(shader.m_hemisphere_upper).v),
-                       _mm_mul_ps(premultiplied(shader.m_hemisphere_middle).v, _mm_set1_ps(2.0f))),
-            _mm_set1_ps(0.25f));
-        c = EmVector(c.x, c.y, c.z, 1.0f);
-        shader.m_hemisphere_coeff[0] = c;
+        c.v = _mm_mul_ps(_mm_sub_ps(_mm_add_ps(premultiplied(shader.m_hemisphere_lower).v, premultiplied(shader.m_hemisphere_upper).v), _mm_mul_ps(premultiplied(shader.m_hemisphere_middle).v, _mm_set1_ps(2.0f))), _mm_set1_ps(0.25f));
+        shader.m_hemisphere_coeff[0].v = _mm_setr_ps(c.x, c.y, c.z, 1.0f);
         shader.m_light_dirty &= ~1;
     }
     v = shader.m_hemisphere_coeff[0];
@@ -142,10 +143,8 @@ __forceinline void getHemiSphereCoeffA(EmVector& v, const EmShaderContext& shade
 __forceinline void getHemiSphereCoeffB(EmVector& v, const EmShaderContext& shader) {
     if (shader.m_light_dirty & 2) {
         EmVector c;
-        c.v = _mm_mul_ps(_mm_sub_ps(premultiplied(shader.m_hemisphere_upper).v, premultiplied(shader.m_hemisphere_lower).v),
-                         _mm_set1_ps(0.5f));
-        c = EmVector(c.x, c.y, c.z, 1.0f);
-        shader.m_hemisphere_coeff[1] = c;
+        c.v = _mm_mul_ps(_mm_sub_ps(premultiplied(shader.m_hemisphere_upper).v, premultiplied(shader.m_hemisphere_lower).v), _mm_set1_ps(0.5f));
+        shader.m_hemisphere_coeff[1].v = _mm_setr_ps(c.x, c.y, c.z, 1.0f);
         shader.m_light_dirty &= ~2;
     }
     v = shader.m_hemisphere_coeff[1];
@@ -154,12 +153,10 @@ __forceinline void getHemiSphereCoeffB(EmVector& v, const EmShaderContext& shade
 __forceinline void getHemiSphereCoeffC(EmVector& v, const EmShaderContext& shader) {
     if (shader.m_light_dirty & 4) {
         EmVector c;
-        c.v = _mm_mul_ps(
-            _mm_add_ps(_mm_mul_ps(premultiplied(shader.m_hemisphere_middle).v, _mm_set1_ps(2.0f)),
-                       _mm_add_ps(premultiplied(shader.m_hemisphere_lower).v, premultiplied(shader.m_hemisphere_upper).v)),
-            _mm_set1_ps(0.25f));
-        c = EmVector(c.x, c.y, c.z, 1.0f);
-        shader.m_hemisphere_coeff[2] = c;
+        c.v = _mm_mul_ps(_mm_add_ps(_mm_mul_ps(premultiplied(shader.m_hemisphere_middle).v, _mm_set1_ps(2.0f)),
+                                    _mm_add_ps(premultiplied(shader.m_hemisphere_lower).v, premultiplied(shader.m_hemisphere_upper).v)),
+                         _mm_set1_ps(0.25f));
+        shader.m_hemisphere_coeff[2].v = _mm_setr_ps(c.x, c.y, c.z, 1.0f);
         shader.m_light_dirty &= ~4;
     }
     v = shader.m_hemisphere_coeff[2];
@@ -301,11 +298,12 @@ int EmShaderDriverParamMatSpcBase::Save(void* file, int swap) {
         virtual void Apply(EmDrawContext* context);                                           \
     };                                                                                        \
     void Name::Apply(EmDrawContext* context) {                                                \
+        const EmShaderContext& shader = context->m_shader_context;                            \
         EmVector light;                                                                       \
-        getLight(light, context->m_shader_context, m_index);                                  \
+        getLight(light, shader, m_index);                                                     \
         float color[4];                                                                       \
         s_light_color[m_index](color, light, m_values);                                       \
-        device(context)->SetConstant(reg, color, 1);                                          \
+        shader.m_device->SetConstant(reg, color, 1);                                          \
     }
 
 EM_LIGHT_COLOR_DRIVER(EmShaderDriverParamMatDif0_VS, EmShaderDriverParamMatDifBase, getLightDiffuse, SetVertexShaderConstantFloat, 0x3b)
@@ -790,16 +788,13 @@ EM_VECTOR_PARAM_BASE(EmShaderDriverParamMatOffsetBase, PARAM_ALL_MAT_OFFSET, s_m
     EM_INDEXED_DRIVER_CLASS(Name, Base)                                                             \
     void Name::Apply(EmDrawContext* context) {                                                      \
         const EmShaderContext& shader = context->m_shader_context;                                  \
-        const float* values;                                                                        \
-        EmVector v;                                                                                 \
         if (context->m_state.m_material_animation_channel & channels[m_index]) {                    \
-            if (static_cast<unsigned int>(m_index) <= 3)                                            \
-                v = reinterpret_cast<const EmVector&>(shader.table[m_index]);                       \
-            values = &v.x;                                                                          \
+            EmVector v;                                                                             \
+            getMaterialAnimation(v, reinterpret_cast<const EmVector*>(shader.table), m_index);      \
+            shader.m_device->SetConstant(reg, &v.x, 1);                                             \
         } else {                                                                                    \
-            values = m_values;                                                                      \
+            shader.m_device->SetConstant(reg, m_values, 1);                                         \
         }                                                                                           \
-        shader.m_device->SetConstant(reg, values, 1);                                               \
     }
 
 #define EM_TEX_SCRL_DRIVER(Name, SetConstant, reg) \
