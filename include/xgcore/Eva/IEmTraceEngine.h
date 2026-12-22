@@ -39,12 +39,21 @@ struct TraceCounts {
     unsigned int pool3;
 };
 
+// GUESS: capacities for Initialize.
+struct EmTraceEngineDesc {
+    unsigned int trace_max;    // 0x00
+    unsigned int emitter_max;  // 0x04
+    unsigned int node_max;     // 0x08
+    unsigned int element_max;  // 0x0c
+    int unk10;                 // 0x10 new traces start without a node
+};
+
 class XGCORE_API IEmTraceEngine {
 public:
     IEmTraceEngine();
     IEmTraceEngine(const IEmTraceEngine&);
 
-    virtual void Initialize() = 0;                                                             // [0]  +0x00
+    virtual void Initialize(const EmTraceEngineDesc* desc) = 0;                                // [0]  +0x00
     virtual void Finalize() = 0;                                                               // [1]  +0x08
     virtual TraceObject* CreateTrace(const void* data, EmMaterialContainer* material,
                                      void* owner, float scale, int flags) = 0;                 // [2]  +0x10

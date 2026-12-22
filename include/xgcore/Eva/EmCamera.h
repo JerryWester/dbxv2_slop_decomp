@@ -80,6 +80,7 @@ public:
     void SetClip(float near_clip, float far_clip);
 
 protected:
+    friend class EmTraceEngine;
     void calcViewMatrix() const;
     void calcProjectionMatrix() const;
     void calcFrustum() const;
