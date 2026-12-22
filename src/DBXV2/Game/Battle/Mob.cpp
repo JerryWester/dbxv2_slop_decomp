@@ -591,59 +591,6 @@ struct MobTraining {
 };
 extern MobTraining* g_mob_training;  // dat_141568188
 
-// Effect request handed to the VFX system (0x80 bytes).
-struct MobVfxParam {
-    MobVfxParam() {
-        m_effectId00 = 0;
-        m_owner08 = nullptr;
-        m_pos10 = XG::Eva::EmMathConst::vW;
-        m_dir20 = XG::Eva::EmMathConst::vY;
-        m_rot30 = XG::Eva::EmMathConst::vW;
-        m_scale40 = XG::Eva::EmMathConst::vOne;
-        m_value50 = 0;
-        m_value54 = 0.0f;
-        m_value58 = 0;
-        m_value5c = 0;
-        m_value60 = 0;
-        m_value64 = -1;
-        m_value68 = 0;
-        XG::Eva::EmVector zero;
-        zero.x = 0.0f;
-        zero.y = 0.0f;
-        zero.z = 0.0f;
-        zero.w = 0.0f;
-        m_value70 = zero;
-    }
-    int m_effectId00;
-    int m_pad04;
-    XG::Game::Vfx::IVfxOwner* m_owner08;
-    XG::Eva::EmVector m_pos10;
-    XG::Eva::EmVector m_dir20;
-    XG::Eva::EmVector m_rot30;
-    XG::Eva::EmVector m_scale40;
-    int m_value50;
-    float m_value54;
-    unsigned short m_value58;
-    unsigned short m_pad5a;
-    unsigned int m_value5c;
-    unsigned int m_value60;
-    int m_value64;
-    int m_value68;
-    int m_pad6c;
-    XG::Eva::EmVector m_value70;
-};
-
-struct MobVfxSystem {
-    void Play(const MobVfxParam* param, int arg3, int arg4, int arg5, int arg6, int arg7);  // nt_effects_and_vfx_140965080
-    void Stop(const MobVfxParam* param, int arg3, int arg4);  // sub_140964230
-    void Func963CF0(XG::Game::Vfx::IVfxOwner* owner);  // sub_140963cf0
-    void Func964270(XG::Game::Vfx::IVfxOwner* owner);  // sub_140964270
-    void Func963A60(XG::Game::Vfx::IVfxOwner* owner);  // sub_140963a60
-    int Func963B70(XG::Game::Vfx::IVfxOwner* owner, int effect, int arg3, int arg4, int arg5);  // sub_140963b70
-    int Func963B00(XG::Game::Vfx::IVfxOwner* owner, int arg2, int arg3, int arg4);  // sub_140963b00
-    void Func963930(XG::Game::Vfx::IVfxOwner* owner, unsigned int mask, int arg3);  // sub_140963930 (mask is a bit set)
-};
-extern MobVfxSystem* g_mob_vfx_system;  // dat_141568368
 // A camera effect of a fighter.
 struct MobCameraEffectParam {
     int m_id00;
@@ -1814,7 +1761,7 @@ void Mob::vf22() {
         }
     }
     m_value1cec = 0;
-    m_sub1cf0.Reset();
+    m_water1cf0.Reset();
     m_sub1d04.Reset();
     if (m_sub1fd0.m_slot_count2e8 != 0) {
         for (MobSub1FD0::Slot& slot : m_sub1fd0.m_slots240) {
@@ -1907,7 +1854,7 @@ void Mob::vf23() {
         m_vfx9e0.m_obj20->Func102810();
     }
     m_value1cec = 0;
-    m_sub1cf0.Reset();
+    m_water1cf0.Reset();
     m_sub1d04.Reset();
     if (m_sub1fd0.m_slot_count2e8 != 0) {
         for (MobSub1FD0::Slot& slot : m_sub1fd0.m_slots240) {
@@ -2066,7 +2013,7 @@ void Mob::vf20() {
         Func0E6090();
     }
     m_value1cec = 0;
-    m_sub1cf0.Reset();
+    m_water1cf0.Reset();
     m_sub1d04.Reset();
     Func0E5260();
     m_sub1fd0.Reset();
@@ -3210,14 +3157,14 @@ int Mob::CheckGroundContact(int ignoreGroup) {
 // 0x1400c3b90
 void Mob::Func0C3B90(int value) {
     for (int i = 0; i < 3; ++i) {
-        m_arr28d0[i].Func10B1F0(value);
+        m_hitEffects28d0[i].Stop(value);
     }
 }
 
 // 0x1400da8c0
 void Mob::Func0DA8C0(int value) {
     for (int i = 0; i < 3; ++i) {
-        m_arr28d0[i].Func10B3C0(value);
+        m_hitEffects28d0[i].PlayAgain(value);
     }
 }
 
@@ -6146,8 +6093,8 @@ int Mob::GetValue66d0() const {
 
 // 0x1400c98e0
 float Mob::GetFloorHeight() const {
-    if ((m_sub1cf0.m_flags04 & 2) != 0) {
-        return m_sub1cf0.m_height00;
+    if ((m_water1cf0.m_flags04 & 2) != 0) {
+        return m_water1cf0.m_height00;
     }
     return m_owned4e0 != nullptr ? m_owned4e0->m_floorHeightd8 : -9999.0f;
 }
@@ -6280,7 +6227,7 @@ int Mob::GetValue6558() const {
 
 // 0x1400d0e60
 int Mob::IsOverFloor() const {
-    if ((m_sub1cf0.m_flags04 & 2) != 0) {
+    if ((m_water1cf0.m_flags04 & 2) != 0) {
         return 1;
     }
     return m_owned4e0 != nullptr ? m_owned4e0->m_hasFloord4 : 0;
@@ -6535,8 +6482,8 @@ void Mob::SetValue66d0(int value) {
 }
 
 // 0x1400d9df0
-void Mob::Func0D9DF0() {
-    m_sub1d04.Func10B3A0();
+void Mob::SetRepeatedEffect(int on, int effect, int frames) {
+    m_sub1d04.Set(on, effect, frames);
 }
 
 // 0x1400d9e00
@@ -7056,7 +7003,7 @@ void Mob::ResetForStart(int inAir) {
     g_mob_vfx_system2->Func79C2E0(&m_vfx9e0);
     m_vfx9e0.m_obj20->Func102800();
     m_value1cec = 0;
-    m_sub1cf0.Reset();
+    m_water1cf0.Reset();
     m_sub1d04.Reset();
     Func0E5260();
     m_sub1fd0.Reset();
@@ -7690,7 +7637,7 @@ void Mob::ResetForDemo(int inAir) {
         m_vfx9e0.m_obj20->Func102810();
     }
     m_value1cec = 0;
-    m_sub1cf0.Reset();
+    m_water1cf0.Reset();
     m_sub1d04.Reset();
     Func0E5260();
     m_sub1fd0.Reset();
@@ -9073,7 +9020,7 @@ void Mob::vf41() {
         action->Func0F6C90();
     }
     int frame = m_startFrame84;
-    m_sub1cf0.Update(this, frame);
+    m_water1cf0.Update(this, frame);
     frame = m_startFrame84;
     m_sub1d04.Update(this, frame);
     if (Common::Scene::GetInstancePtr() != nullptr) {
@@ -12369,7 +12316,7 @@ void Mob::vf14() {
         m_body4d8->SetRotation(Eva::EmMathConst::qIdentity);
     }
     m_value1cec = 0;
-    m_sub1cf0.Reset();
+    m_water1cf0.Reset();
     m_sub1d04.Reset();
     m_sub1d04.m_splashFrames10 = 0;
     m_sub1d04.m_splashed14 = 0;
@@ -13584,7 +13531,7 @@ void Mob::Func0E1C30(const MobHitRecord* record, const MobStatusEffects* effects
             break;
         default: {
             for (int k = 0; k < 3; ++k) {
-                m_arr28d0[k].Func10B1F0(status);
+                m_hitEffects28d0[k].Stop(status);
             }
             int show = 1;
             if (effects->m_status00 == 3) {
@@ -13615,20 +13562,20 @@ void Mob::Func0E1C30(const MobHitRecord* record, const MobStatusEffects* effects
                 continue;
             }
             if (state == row.m_state08 && effects->m_status00 == row.m_status00) {
-                m_arr28d0[i].Func10B1F0(effects->m_status00);
-                m_arr28d0[i].Func10B320(effects->m_status00, param, effects->m_entries10[i].m_place04, effects->m_entries10[i].m_bone02);
+                m_hitEffects28d0[i].Stop(effects->m_status00);
+                m_hitEffects28d0[i].Keep(effects->m_status00, param, effects->m_entries10[i].m_place04, effects->m_entries10[i].m_bone02);
                 int started = effects->m_status00;
                 for (int n = 0; n < 3; ++n) {
-                    MobSub13B0& other = m_arr28d0[n];
+                    MobHitEffects& other = m_hitEffects28d0[n];
                     if (i >= 0 && i == n) {
                         continue;
                     }
-                    if (other.Func10B2C0(started) == 0 && other.Func10B280(started) == 0) {
-                        other.Func10B3C0(started);
+                    if (other.IsStarted(started) == 0 && other.IsShared(started) == 0) {
+                        other.PlayAgain(started);
                     }
                 }
             } else {
-                m_arr28d0[i].Func10B320(effects->m_status00, param, effects->m_entries10[i].m_place04, effects->m_entries10[i].m_bone02);
+                m_hitEffects28d0[i].Keep(effects->m_status00, param, effects->m_entries10[i].m_place04, effects->m_entries10[i].m_bone02);
             }
         }
     }
@@ -16873,13 +16820,15 @@ inline MobSub1BF0::MobSub1BF0() {
     Reset();
 }
 
-inline MobSub1CF0::MobSub1CF0() {
-    std::memset(m_pad08, 0, sizeof(m_pad08));
+inline MobWaterSurface::MobWaterSurface() {
+    m_splashTime08 = 0;
+    m_idleTime0c = 0;
+    m_moveTime10 = 0;
     Reset();
 }
 
 inline MobSub1D04::MobSub1D04() {
-    *reinterpret_cast<int*>(m_pad00 + 0x0c) = 0;
+    m_time0c = 0;
     Reset();
     m_splashFrames10 = 0;
 }

@@ -5,6 +5,7 @@
 #include "Eva/EmRandom.h"
 #include "Game/Battle/MobBadStatus.h"
 #include "Game/Battle/MobGrab.h"
+#include "Game/Battle/MobHitEffect.h"
 #include "Game/Battle/MobTarget.h"
 #include "Game/Lobby/CharaPet.h"
 #include "XG/Heap.h"
@@ -13,7 +14,6 @@
 struct MobLockerSearch;
 struct MobPortraitAccess;
 struct MobNetStateDelta;
-struct MobVfxParam;
 struct MobVfxSystem2;
 namespace XG {
 namespace Eva {
@@ -389,20 +389,8 @@ struct MobSub63F0 {
     int m_value24;
     int m_flags28;   // +0x28 (Mob +0x6418)
 };
-struct MobSub1CF0 {
-    MobSub1CF0();
-    void Reset();  // sub_14010b300 (GUESS: name)
-    void Update(class Mob* mob, const int& frame);  // sub_14010b5d0 (GUESS: name)
-    float m_height00;  // +0x00 (Mob +0x1cf0), floor used instead of the one below while bit 1 is set
-    unsigned int m_flags04;  // +0x04 (Mob +0x1cf4)
-    unsigned char m_pad08[0x0c];
-};
-struct MobSub1D04 {
+struct MobSub1D04 : MobRepeatedEffect {
     MobSub1D04();
-    void Reset();  // sub_14010b2f0 (GUESS: name)
-    void Func10B3A0();  // 0x14010b3a0
-    void Update(class Mob* mob, const int& frame);  // sub_14010b430 (GUESS: name)
-    unsigned char m_pad00[0x10];
     int m_splashFrames10;  // +0x10 (Mob +0x1d14), 16.16 frames until the next splash (GUESS: names)
     int m_splashed14;      // +0x14 (Mob +0x1d18), the last look found water
     float m_value18;  // +0x18 (Mob +0x1d1c), the quest cast's value 370
@@ -551,16 +539,6 @@ struct MobList2840 {
     unsigned __int64 m_size;
 };
 
-struct MobSub13B0 {
-    MobSub13B0();                // sub_1400bec20
-    ~MobSub13B0();               // 0x14001f580
-    void Func10B1F0(int value);  // sub_14010b1f0
-    void Func10B3C0(int value);  // sub_14010b3c0
-    int Func10B280(int value);   // sub_14010b280
-    int Func10B2C0(int value);   // sub_14010b2c0
-    void Func10B320(int value, const struct ::MobVfxParam& param, int kind, int arg);  // sub_14010b320, keeps the effect
-    unsigned char m_data[0x13b0];
-};
 // Which attacks a counter skill answers, by the attacker's skill slot.
 struct MobSkillCounter {
     short m_level00;    // +0x00 highest shot level that is answered
@@ -1305,6 +1283,7 @@ struct MobSnapshot {
         : m_pos00(Eva::EmMathConst::vW), m_previous10(Eva::EmMathConst::vW), m_body20(Eva::EmMathConst::vW), m_center30(Eva::EmMathConst::vW),
           m_target40(Eva::EmMathConst::vZero), m_targetCenter50(Eva::EmMathConst::vZero), m_dir60(g_mob_forwardv),
           m_rotation70(Eva::EmMathConst::mIdentity), m_flagsb0(0), m_bacIdb4(0), m_stateb8(0), m_targetIndexbc(-1), m_framec0(0.0f), m_idlec4(0) {}
+    int IsTarget(const class Mob* mob) const;  // 0x14010b2a0
     Eva::EmVector m_pos00;
     Eva::EmVector m_previous10;
     Eva::EmVector m_body20;    // position of the physics body
@@ -1551,7 +1530,7 @@ public:
         return *reinterpret_cast<const float*>(reinterpret_cast<const unsigned char*>(this) + 0x672c);
     }
     void ClearFlags68Low() { m_flags68_lo = 0; }
-    MobSub1CF0& GetSub1cf0() { return m_sub1cf0; }
+    MobWaterSurface& GetWater() { return m_water1cf0; }
     MobSub11D0& GetSub11d0() { return m_sub11d0; }
     int GetLevel() { return m_sub11d0.m_bacId0b8; }
     MobObj9D8* GetObj9d8() { return m_obj9d8; }
@@ -1690,6 +1669,9 @@ private:
     friend class BadStatusProvocation;
     friend class BadStatusStun;
     friend struct MobBadStatus;
+    friend struct MobSnapshot;
+    friend struct MobWaterSplash;
+    friend struct MobWaterSurface;
     int IsNtgInline() const;
 
     class Command* GetCommand() const { return reinterpret_cast<class Command*>(m_state4e8); }
@@ -1864,7 +1846,7 @@ private:
     void SetValue6558(int value);  // 0x1400d9dc0
     void SetValue6630(int value);  // 0x1400d9dd0
     void SetValue66d0(int value);  // 0x1400d9de0
-    void Func0D9DF0();  // 0x1400d9df0
+    void SetRepeatedEffect(int on, int effect, int frames);  // 0x1400d9df0
     void SetValues6628(int a, int b);  // 0x1400d9e00
     int GetSkillKind(int slot) const;  // 0x1400da160
     int GetSkillSlotType(int slot) const;  // 0x1400da190
@@ -2267,7 +2249,7 @@ private:
     int m_value1ce4;                    // +0x1ce4, Move flag 0x80
     int m_value1ce8;                    // +0x1ce8
     int m_value1cec;                    // +0x1cec
-    MobSub1CF0 m_sub1cf0;               // +0x1cf0 (0x14B)
+    MobWaterSurface m_water1cf0;            // +0x1cf0 (0x14B)
     MobSub1D04 m_sub1d04;               // +0x1d04 (0x24B)
     MobSub602E0 m_sub1d28;              // +0x1d28 (0x18B)
     MobSub6F480 m_sub1d40;              // +0x1d40 (0x18B)
@@ -2411,7 +2393,7 @@ private:
     int m_value28c4;                    // +0x28c4
     int m_value28c8;                    // +0x28c8
     unsigned char m_pad28cc[0x04];      // +0x28cc
-    MobSub13B0 m_arr28d0[3];            // +0x28d0..+0x63e0 (0x3b10B)
+    MobHitEffects m_hitEffects28d0[3];            // +0x28d0..+0x63e0 (0x3b10B)
     int m_value63e0;                    // +0x63e0
     int m_value63e4;                    // +0x63e4
     float m_value63e8;                  // +0x63e8, seconds

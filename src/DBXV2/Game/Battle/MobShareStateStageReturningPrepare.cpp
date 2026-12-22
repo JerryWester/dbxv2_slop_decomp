@@ -250,7 +250,7 @@ int MobShareStateStageReturningPrepare::OnUpdate(float dt) {
             cast->ResetMotion();
         }
         MobField<ReturnLockOn>(m_mob08, 0x1fd0).Reset();
-        MobField<MobSub1CF0>(m_mob08, 0x1cf0).Reset();
+        MobField<MobWaterSurface>(m_mob08, 0x1cf0).Reset();
         MobField<MobSub1D04>(m_mob08, 0x1d04).Reset();
         ReturnCameraManager* manager = g_cameraManager;
         if (manager != nullptr && manager->GetMode(0) == 0) {

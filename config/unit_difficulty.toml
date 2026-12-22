@@ -981,6 +981,19 @@ behavior = "Starts the linked actions of an attacker and the fighter it grabs, t
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/MobHitEffect"
+band = 3
+reason = "Claim #1565: effects a fighter keeps. 11/12 exact; MobWaterSurface::Update differs in the place of one register copy."
+scope_reviewed = true
+layout_known = true
+scope_notes = "The objects at Mob+0x1cf0, +0x1d04 and +0x28d0 (three), and MobSnapshot::IsTarget. 0x14010b2e0 zeroes one int, is folded with others and belongs to the object at Mob+0x1880."
+scope_functions = ["0x14010b1f0", "0x14010b280", "0x14010b2a0", "0x14010b2c0", "0x14010b2f0", "0x14010b300", "0x14010b320", "0x14010b3a0", "0x14010b3c0", "0x14010b430", "0x14010b5d0", "0x14010b960"]
+class_recovery = "partial"
+recovery_notes = "Layouts are complete, names are guesses. MobHitEffects constructor (0x1400bec20) is in the scope of Mob."
+behavior = "Keeps the effect of each status a hit gave, to stop it or play it again. Follows the water surface: which parts of the fighter are under it, ripples while it stands or moves near it, a splash and a sound when it goes in or out. Plays a repeated effect at bone 2."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/MobShareStateCmnReaction"
 band = 2
 reason = "#1429: 3/3 exact."
