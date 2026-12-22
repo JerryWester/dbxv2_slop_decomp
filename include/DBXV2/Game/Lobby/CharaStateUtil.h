@@ -1,6 +1,7 @@
 #pragma once
 #include <math.h>
 #include "Eva/EmMath.h"
+#include "Game/Common/Chara.h"
 #include "Game/Lobby/CharaRide.h"
 #include "Game/Lobby/ILobbyChara.h"
 
@@ -9,6 +10,9 @@
 namespace XG {
 namespace Game {
 namespace Lobby {
+
+void sub_140480420(float* blend, float* rate);  // 0x140480420
+Eva::EmVector sub_1404a4d70(ILobbyChara* chara);  // 0x1404a4d70 the direction of the input
 
 const int RIDE_ID_OWN_ACTIONS = 3;  // this ride has actions of its own
 
@@ -47,6 +51,24 @@ inline int SelectRideAction(ILobbyChara* chara, int action, int ownAction) {
         return ownAction;
     }
     return action;
+}
+
+inline float Clamp01(float x) {
+    if (x < 0.0f) {
+        return 0.0f;
+    }
+    return x > 1.0f ? 1.0f : x;
+}
+
+__forceinline void StartMotionBlend(Common::IChara* model) {
+    Common::CharaAnimation* motion = model->vf104(-1);
+    if (motion != nullptr) {
+        float blend = 0.0f;
+        float rate = 0.05f;
+        sub_140480420(&blend, &rate);
+        motion->m_blend7c = blend;
+        motion->m_blendRate44 = rate;
+    }
 }
 
 inline void MarkRideMoving(ILobbyChara* chara) {

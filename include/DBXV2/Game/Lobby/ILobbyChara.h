@@ -29,9 +29,11 @@ struct LobbyMoveParams {
 
 // GUESS: name. The action (animation) a lobby character plays, ILobbyChara +0x630.
 struct LobbyCharaAction {
+    void sub_1404914e0();             // 0x1404914e0
     int sub_140491590();              // 0x140491590
     int IsFinished();                 // 0x140491600 GUESS: name
     int sub_140491630(int id);        // 0x140491630
+    void sub_1404916b0(int arg);      // 0x1404916b0
 
     unsigned char m_pad00[0x10];
     const LobbyMoveParams* m_params;  // +0x10
@@ -43,6 +45,7 @@ struct LobbyCharaAction {
 // argument is a cue number.
 class LobbyCharaSound {
 public:
+    int sub_1404a1810(int arg1, int cue);                     // 0x1404a1810 whether it plays
     void sub_1404a1870(int arg1, int cue, int arg3);          // 0x1404a1870 plays
     void sub_1404a1d70(int arg1, int cue, int releaseMs);     // 0x1404a1d70 stops
 };
@@ -67,6 +70,11 @@ struct LobbyGround {
     float m_water_height; // +0xe8
 };
 
+// GUESS: name. What a character follows, ILobbyChara +0x608.
+struct LobbyFollow {
+    Eva::EmVector sub_1401a69a0();  // 0x1401a69a0 (folded) the direction to move in
+};
+
 // GUESS: name. What ILobbyChara +0x600 points to; only this chain is known.
 struct LobbyCharaUnk600 {
     struct Item {
@@ -82,6 +90,7 @@ enum LobbyCharaFlags {
     LOBBY_CHARA_NO_CAMERA_STICK = 0x10,    // in m_flags3c8
     LOBBY_CHARA_NO_INPUT = 0x40,           // in m_flags3c8
     LOBBY_CHARA_AIRBORNE = 0xc,            // in m_flags3b4
+    LOBBY_CHARA_OWN_VELOCITY = 0x80,       // in m_flags3b4, moves up or down while running
     LOBBY_CHARA_NO_AIR = 0x1000,           // in m_flags3c8, as are the rest
     LOBBY_CHARA_NO_JUMP = 0x4000,
     LOBBY_CHARA_NO_DASH = 0x8000,
@@ -136,6 +145,7 @@ public:
     int sub_140489100();                                      // 0x140489100
     int sub_140489560();                                      // 0x140489560
     void sub_1404899e0();                                     // 0x1404899e0
+    void sub_14048bf70(const Eva::EmVector* direction, int arg);  // 0x14048bf70
     void sub_14048c4a0();                                     // 0x14048c4a0
     void sub_14048f820(float value);                          // 0x14048f820
     int GetActionId();                                        // 0x1404a53b0
@@ -160,7 +170,9 @@ public:
     unsigned int m_flags3b4;           // +0x3b4 0xc = airborne
     unsigned char m_pad3b8[0x10];      // +0x3b8
     unsigned int m_flags3c8;           // +0x3c8 LobbyCharaFlags
-    unsigned char m_pad3cc[0x14];      // +0x3cc
+    unsigned char m_pad3cc[0x8];       // +0x3cc
+    int m_unk3d4;                      // +0x3d4
+    unsigned char m_pad3d8[0x8];       // +0x3d8
     Eva::EmRandom m_random3e0;         // +0x3e0
     unsigned char m_pad3f0[0x24];      // +0x3f0
     float m_scale414;                  // +0x414
@@ -173,7 +185,7 @@ public:
     unsigned char m_vfxOwner5e0[0x18]; // +0x5e0 the owner given to the Vfx manager
     void* m_unk5f8;                    // +0x5f8
     LobbyCharaUnk600* m_unk600;        // +0x600
-    void* m_follow608;                 // +0x608 GUESS: what the character follows
+    LobbyFollow* m_follow608;          // +0x608
     CharaRide* m_ride610;              // +0x610
     unsigned char m_pad618[0x10];      // +0x618
     Command* m_command628;             // +0x628

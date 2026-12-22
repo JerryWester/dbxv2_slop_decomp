@@ -345,7 +345,12 @@ public:
     void FuncBA70(float rate);  // sub_14028ba70 (vf05)
     unsigned char m_pad008[0x20];
     int m_motion28;    // +0x028 motion id (QuestNpcModel compares it)
-    unsigned char m_pad02c[0x58];
+    unsigned char m_pad02c[0x14];
+    float m_unk40;     // +0x040
+    float m_blendRate44;  // +0x044 GUESS: name, set with the blend below
+    unsigned char m_pad048[0x34];
+    float m_blend7c;   // +0x07c GUESS: name, 0 to 1
+    unsigned char m_pad080[0x4];
     float m_speed84;   // +0x084 (vf83/vf84; default 1.0f)
     unsigned char m_pad088[0x1c];
     unsigned char m_flagsa4;  // +0x0a4 (bit 0: vf05 forwards the rate; bit 2: finished)

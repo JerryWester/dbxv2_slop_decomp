@@ -41,58 +41,68 @@ static_assert(sizeof(CharaShareStateFw) == 0xa8, "CharaShareStateFw size");
 
 class CharaShareStateWalk : public CharaStateShareBase {
 public:
-    explicit CharaShareStateWalk(ILobbyChara* chara) : CharaStateShareBase(chara, LOBBY_STATE_WALK, -1), m_unknown38(0), m_unknown3c(0), m_unknown40(0), m_unknown44(0), m_unknown48(0), m_unknown4c(0), m_unknown50(0), m_unknown54(0), m_unknown58(-1), m_unknown60(0), m_unknown64(0), m_unknown68(0) {}
-    ~CharaShareStateWalk() override { sub_1404ba750(); }  // 0x1404a2670 (deleting)
-    void vf01() override;
-    void vf02() override;
-    int vf03(float elapsed) override;
-    float vf05() override;
+    explicit CharaShareStateWalk(ILobbyChara* chara) : CharaStateShareBase(chara, LOBBY_STATE_WALK, -1), m_moving38(0), m_rising3c(0), m_falling40(0), m_unknown44(0), m_unknown48(0), m_unknown4c(0), m_unknown50(0), m_time54(0.0f), m_previousAction58(-1), m_unknown60(nullptr), m_toRun68(0) {}
+    ~CharaShareStateWalk() override { StopSound(); }  // 0x1404a2670 (deleting)
+    void vf01() override;              // 0x1404bb5f0
+    void vf02() override;              // 0x1404b9e90 (folded with Run)
+    int vf03(float elapsed) override;  // 0x1404bb750
+    float vf05() override;             // 0x14011b7e0 (folded)
 
 private:
-    void sub_1404ba750();  // 0x1404ba750, one body for Walk and Run; not slot 2
+    void StopSound();                // 0x1404ba750 (folded with Run)
+    void UpdateVerticalInput();      // 0x1404bbe30
+    int UpdateAction(int entering);  // 0x1404bbad0
+    void UpdateVerticalMove();       // 0x1404ba800 (folded with Run)
+    void UpdateSound(int action);
+    void PlayLoopSound();
+    void StopLoopSound();
+    int IsLoopSoundPlaying();
 
-    int m_unknown38;
-    int m_unknown3c;
-    int m_unknown40;
+    int m_moving38;          // 1 on the ground or after half a second
+    int m_rising3c;
+    int m_falling40;
     int m_unknown44;
     int m_unknown48;
     int m_unknown4c;
     int m_unknown50;
-    int m_unknown54;
-    int m_unknown58;
-    int m_pad5c;
-    int m_unknown60;
-    int m_unknown64;
-    int m_unknown68;
+    float m_time54;          // seconds
+    int m_previousAction58;
+    void* m_unknown60;
+    int m_toRun68;  // the next state is run, which keeps the sound
 };
 static_assert(sizeof(CharaShareStateWalk) == 0x70, "CharaShareStateWalk size");
 
 class CharaShareStateRun : public CharaStateShareBase {
 public:
-    explicit CharaShareStateRun(ILobbyChara* chara) : CharaStateShareBase(chara, LOBBY_STATE_RUN, -1), m_unknown38(0), m_unknown3c(0), m_unknown40(0), m_unknown44(0), m_unknown48(0), m_unknown4c(0), m_unknown50(0), m_unknown54(0), m_unknown58(-1), m_unknown60(0), m_unknown64(0), m_unknown68(0) {}
-    ~CharaShareStateRun() override { sub_1404ba750(); }  // 0x1404a25a0 (deleting)
-    void vf01() override;
-    void vf02() override;
-    int vf03(float elapsed) override;
-    float vf05() override;
-    float vf06() override;
+    explicit CharaShareStateRun(ILobbyChara* chara) : CharaStateShareBase(chara, LOBBY_STATE_RUN, -1), m_moving38(0), m_rising3c(0), m_falling40(0), m_unknown44(0), m_unknown48(0), m_unknown4c(0), m_unknown50(0), m_time54(0.0f), m_previousAction58(-1), m_unknown60(nullptr), m_toWalk68(0) {}
+    ~CharaShareStateRun() override { StopSound(); }  // 0x1404a25a0 (deleting)
+    void vf01() override;              // 0x1404b9f40
+    void vf02() override;              // 0x1404b9e90 (folded with Walk)
+    int vf03(float elapsed) override;  // 0x1404ba0a0
+    float vf05() override;             // 0x1404b9f00
+    float vf06() override;             // 0x1404b9f20
 
 private:
-    void sub_1404ba750();  // 0x1404ba750, one body for Walk and Run; not slot 2
+    void StopSound();                // 0x1404ba750 (folded with Walk)
+    void UpdateVerticalInput();      // 0x1404ba770
+    int UpdateAction(int entering);  // 0x1404ba3f0
+    void UpdateVerticalMove();       // 0x1404ba800 (folded with Walk)
+    void UpdateSound(int action);
+    void PlayLoopSound();
+    void StopLoopSound();
+    int IsLoopSoundPlaying();
 
-    int m_unknown38;
-    int m_unknown3c;
-    int m_unknown40;
+    int m_moving38;          // 1 on the ground or after half a second
+    int m_rising3c;
+    int m_falling40;
     int m_unknown44;
     int m_unknown48;
     int m_unknown4c;
     int m_unknown50;
-    int m_unknown54;
-    int m_unknown58;
-    int m_pad5c;
-    int m_unknown60;
-    int m_unknown64;
-    int m_unknown68;
+    float m_time54;          // seconds
+    int m_previousAction58;
+    void* m_unknown60;
+    int m_toWalk68;  // the next state is walk, which keeps the sound
 };
 static_assert(sizeof(CharaShareStateRun) == 0x70, "CharaShareStateRun size");
 
