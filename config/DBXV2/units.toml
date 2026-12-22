@@ -4886,6 +4886,19 @@ complete = true
 functions = ["0x1405130d0", "0x140513320", "0x1405132d0", "0x1405132c4", "0x140513390", "0x1405147e0"]
 
 [[unit]]
+name = "Game/Menu/FesRankingList"
+inline_level = 2
+functions = [
+  "0x14051b140", "0x14051b400", "0x14051b5a0", "0x14051b630",
+  "0x14051b6c0", "0x14051ba30", "0x14051bb80", "0x14051bbb0",
+  "0x14051bc10", "0x14051bdb0", "0x14051be90", "0x14051bf50",
+  "0x14051c470", "0x14051c950", "0x14051c990", "0x14051ccb0",
+  "0x14051cd30", "0x14051cdc0", "0x14051ce10", "0x14051ceb0",
+  "0x14051cf30", "0x14051d1e0", "0x14051d240", "0x14051d2d0",
+  "0x14051d320", "0x14051d9e0",
+]
+
+[[unit]]
 name = "Game/Menu/FesReceptionState"
 complete = false
 functions = ["0x14068c7d0", "0x14068c720", "0x14068f040"]

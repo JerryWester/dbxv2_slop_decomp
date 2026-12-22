@@ -13092,6 +13092,21 @@ discoveries = ["#465 queue1187/band3/effort14.34/low selected as highest availab
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/FesRankingList"
+band = 4
+reason = "#1547: exploration queue, class expansion on top of SearchList (#1534), the festival sibling of RankingList (#1538). 22/26 listed functions exact with MSVC v141 and inline_level 2."
+scope_reviewed = true
+layout_known = true
+scope_notes = "The constructor, the deleting destructor, the overrides, vf33, the private helpers and the template functions emitted for its records (vector _Tidy, operator=, _Ucopy, _Copy_unchecked, _Assign_range). Slot 18 (0x14051c980) is shared with RankingList and stays in that unit. The object is 0x598 bytes."
+scope_functions = ["0x14051b140", "0x14051b400", "0x14051b5a0", "0x14051b630", "0x14051b6c0", "0x14051ba30", "0x14051bb80", "0x14051bbb0", "0x14051bc10", "0x14051bdb0", "0x14051be90", "0x14051bf50", "0x14051c470", "0x14051c950", "0x14051c990", "0x14051ccb0", "0x14051cd30", "0x14051cdc0", "0x14051ce10", "0x14051ceb0", "0x14051cf30", "0x14051d1e0", "0x14051d240", "0x14051d2d0", "0x14051d320", "0x14051d9e0"]
+class_recovery = "partial"
+recovery_notes = "The festival network client is a local view of its vtable slots; record names, SearchItemManager methods 0x1406818f0 and 0x1406823a0 and the lobby control accessor are external views with inferred or address-based names."
+behavior = "Festival ranking screen for individuals and teams: requests a window of rows around the cursor from the festival client, shows the wait dialog, copies the reply into the item store, moves the cursor to the player when asked, and picks the button guide for the selected row."
+discoveries = ["A helper with a nullable output pointer (if (direction) *direction = ...) keeps the retail branches where a plain output argument gives setge or cmov.", "A break after each guide call keeps the calls separate; with else-if chains the compiler merges their tails.", "The string destructor must not be declared extern template for basic_string<char>: only then does the implicit SearchItem destructor get the retail EH frame.", "The item source record is filled by code expanded in the loops; as a constructor it stays out of line in the second loop.", "UpdateItems: a conditional expression with the bottom row written in both arms gives the retail compare and cmov order; assigning end in an if statement does not.", "UpdateTeamItems: member and helper forms of the fill, constructor forms, std::max, a local index and a returned record were compared; none changes the prologue."]
+deferred_reason = "OnEvent (0x14051cf30, 0x2ab vs 0x29e): the compiler shares the argument setup of the last two guide calls, retail repeats it after the profile test. UpdateItems (0x14051bf50, equal size): position of one register copy and the operand order of one lea. UpdateTeamItems (0x14051c470, 0x4d8 vs 0x4de): retail pushes rsi and rdi, the compiler saves them through rax, plus the cmov direction of the clamped rank. UpdateRanking (0x14051d320, equal size): r9 and r10 are exchanged and one zero argument is loaded earlier. A retry needs evidence for the helper boundaries, for example from another list class with the same bodies."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/FesReceptionState"
 band = 3
 reason = "#466 highest-ranked untouched prospective exploration queue_rank1185/band3/effort11.97/low after #465 identified its external game-side328-byte teardown. Implements genuine shared menu texture-state lifecycle/configuration, not a generated fragment.2/3 listed instructions/direct calls match861/1034 target bytes; constructor171 versus173 remains incomplete. #467 fixes two extraction relocation cases needed for honest comparison."

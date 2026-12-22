@@ -12,9 +12,13 @@ struct SearchItemProfile {
 };
 static_assert(sizeof(SearchItemProfile) == 0xa0, "observed profile storage");
 
+struct FesRankingAvatar;
+struct FesSearchSource;
+
 struct SearchItemAccount {
     SearchItemAccount();                   // 0x1406165f0
     SearchItemProfile GetProfile() const;  // 0x140618620
+    void SetAvatar(FesRankingAvatar avatar);  // 0x14061a3b0
     unsigned char unknown00[0x94];
     int is_valid;
 };
@@ -109,8 +113,10 @@ public:
     void Refresh(int enable);                        // 0x140684100
     SearchItem* GetItem(int index);                  // 0x140684210
     SearchItem* GetStoredItem(int index);            // 0x140684240
+    int sub_1406818f0(const FesSearchSource* source, int is_empty);
     int sub_1406819d0(const RankingEntry* entry, int is_empty);
     void sub_140682810(SearchItem* out, const RankingEntry* entry, int is_empty);
+    void sub_1406823a0(SearchItem* out, const FesSearchSource* source, int is_empty);
     void SetStoredItem(int index, const SearchItem* item);  // 0x140684750
     int GetItemNum();                                // 0x140684230
     int GetStoredNum();                               // 0x140684250
