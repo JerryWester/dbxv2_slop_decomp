@@ -646,11 +646,11 @@ unsigned int COggyManager::SyncCommand(const unsigned __int64* command) {
     return 0;
 }
 
-void COggyManager::vf39() {
+void COggyManager::OnLostDevice() {
     sub_1407921b0()->vf15();
 }
 
-int COggyManager::vf40() {
+int COggyManager::OnResetDevice() {
     sub_1407921b0()->vf16();
     return 0;
 }

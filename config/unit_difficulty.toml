@@ -1854,19 +1854,17 @@ deferred_reason = "Clean partial for #1001; preserve15 exact functions. Further 
 module = "DBXV2"
 name = "Game/Common/TtlCommonTimer"
 band = 2
-reason = "Issue #186: ready queue rank 1, effort 5.65, medium confidence. Shared started/remaining-time helpers exactly recover both query branches with v141, preserving eight prior matches. Registration remains unmatched."
+reason = "Issue #186: ready queue rank 1, effort 5.65, medium confidence. Shared started/remaining-time helpers exactly recover both query branches with v141, preserving eight prior matches. Claim #1567 moved the registration to XG/UserApp; 10/10 exact."
 scope_reviewed = true
 layout_known = true
-scope_notes = "Reviewed all eleven listed functions: singleton base/vtable, flags at 8/0x10/0x14, unsigned duration at 0x0c, elapsed float at 0x18, and registration's nested allocation and vector insertion. Only registration lacks exact matching evidence."
-scope_functions = ["0x1408a4c10", "0x14003e6f0", "0x14003fe10", "0x1408a4c60", "0x1408a4c90", "0x1408a4cd0", "0x1408a4cf0", "0x1408a4d20", "0x1408a4d50", "0x1408a4d70", "0x1408a4da0", "0x1408a4e00"]
-blockers = ["RegisterCommonTimer still differs in nested-allocation exception handling and stack lifetimes with v141; ordinary factory-helper and constructor-definition-order changes do not resolve it (issue #186)."]
-deferred_reason = "Released with 10/11 listed functions matching. Registration needs further allocation/exception-context evidence; the manifest remains incomplete."
+scope_notes = "Reviewed the listed functions: singleton base/vtable, flags at 8/0x10/0x14, unsigned duration at 0x0c, elapsed float at 0x18. The registration and its SingletonObj belong to XG/UserApp."
+scope_functions = ["0x1408a4c10", "0x1408a4c60", "0x1408a4c90", "0x1408a4cd0", "0x1408a4cf0", "0x1408a4d20", "0x1408a4d50", "0x1408a4d70", "0x1408a4da0", "0x1408a4e00"]
 class_recovery = "partial"
-recovery_notes = "Countdown state and singleton lifetime operations are implemented and behavior checked. Registration is not an exact match; external duration/pause configuration and broader game lifecycle are not recovered here."
-behavior = "Start, reset, pause-aware update, elapsed and bounded remaining-frame queries, completion status, and singleton registration/cleanup."
+recovery_notes = "Countdown state and singleton lifetime operations are implemented and behavior checked. External duration/pause configuration and broader game lifecycle are not recovered here."
+behavior = "Start, reset, pause-aware update, elapsed and bounded remaining-frame queries, completion status, and singleton cleanup."
 elapsed_hours = 0.045
 iterations = 4
-discoveries = ["GetRemaining tests duration again on the not-started path; IsFinished combines the started check with zero remaining time.", "Two remaining query functions now exactly match 67 target bytes.", "A rebuilt local harness agrees with 16,384 controlled retail steps per timer and singleton registration/release; behavioral agreement does not certify registration's code match.", "#585: 0x1408a4c10 (35 bytes, symbol guessed as a TtlCommonTimer ctor/dtor) is actually a free helper placed just before the timer methods. It calls sub_140364060(2, 0), then tail-calls sub_140363840(1, 0x19a, 0) (sound channel and cue, by analogy with SelectSoundSys). Added as PlayCommonTimerCue (name GUESS); exact on the first build, about 0.1 h."]
+discoveries = ["GetRemaining tests duration again on the not-started path; IsFinished combines the started check with zero remaining time.", "Two remaining query functions now exactly match 67 target bytes.", "A rebuilt local harness agrees with 16,384 controlled retail steps per timer and singleton registration/release; behavioral agreement does not certify registration's code match.", "#585: 0x1408a4c10 (35 bytes, symbol guessed as a TtlCommonTimer ctor/dtor) is actually a free helper placed just before the timer methods. It calls sub_140364060(2, 0), then tail-calls sub_140363840(1, 0x19a, 0) (sound channel and cue, by analogy with SelectSoundSys). Added as PlayCommonTimerCue (name GUESS); exact on the first build, about 0.1 h.", "#1567: the registration is exact when the timer constructor is external to its TU, so it was never part of this unit."]
 
 [[unit]]
 module = "xgcore"
@@ -13771,6 +13769,22 @@ behavior = "Array of typed script values with owned copies of narrow and wide st
 elapsed_hours = 0.3
 iterations = 20
 discoveries = ["Clear is memset of 0x20 bytes; member-wise zeros keep the zero register alive across the string frees.", "A boolean stored or returned through if/else, not a comparison result, gives the retail registers.", "SetFormat indexes format[i]; advancing the pointer changes the operand order of the inlined stores.", "The setters of SetFormat are expanded in place while Clear stays a call."]
+
+[[unit]]
+module = "DBXV2"
+name = "XG/UserApp"
+band = 3
+reason = "Claim #1567: class expansion from the RTTI vtable 0x140f63a68. 64/64 listed functions exact with MSVC v141; resolves the registration difference documented in #186."
+scope_reviewed = true
+layout_known = true
+scope_notes = "The singleton creators and SingletonObj holders of the application unit, and the small UserApp events. Left out on purpose, bodies unread: the creators and holders of save data, transfer save data and the EOS manager, the start-up function 0x140041c90, and UserApp slots 1, 2, 4 and 9. Also not listed: the GameData creator 0x14003e170 and holder 0x14003f240, the vector helper 0x14003e8b0, 0x14003e9b0 and 0x140040050."
+scope_functions = ["0x14003e010", "0x14003e0c0", "0x14003e220", "0x14003e2d0", "0x14003e590", "0x14003e640", "0x14003e6f0", "0x14003e7a0", "0x14003e850", "0x14003e9f0", "0x14003ea60", "0x14003ead0", "0x14003eb40", "0x14003ebb0", "0x14003ec20", "0x14003ec90", "0x14003ed00", "0x14003ed70", "0x14003ede0", "0x14003ee50", "0x14003eec0", "0x14003ef30", "0x14003efa0", "0x14003f010", "0x14003f080", "0x14003f0f0", "0x14003f1d0", "0x14003f2b0", "0x14003f320", "0x14003f390", "0x14003f400", "0x14003f470", "0x14003f4e0", "0x14003f550", "0x14003f5c0", "0x14003f630", "0x14003f6a0", "0x14003f710", "0x14003f780", "0x14003f940", "0x14003f9b0", "0x14003fa20", "0x14003fa90", "0x14003fb00", "0x14003fb70", "0x14003fbe0", "0x14003fc50", "0x14003fcc0", "0x14003fd30", "0x14003fe10", "0x14003fe80", "0x14003ff30", "0x14003ffb0", "0x14003fff0", "0x1400400a0", "0x140040120", "0x140040130", "0x140041280", "0x1400412d0", "0x140041370", "0x1400413b0", "0x140041450", "0x1400414b0", "0x1400418c0"]
+class_recovery = "partial"
+recovery_notes = "UserApp is 0x10 bytes and its events follow Afx::IEvent. Four events are declared only. The singleton classes declared in the source have only their base, destructor and, for the created ones, their size."
+behavior = "Creates start-up singletons and adds them to the global list; forwards application events to the render pass, movie manager, file system, text and vfx managers; attaches worker threads to the file system."
+elapsed_hours = 1.0
+iterations = 8
+discoveries = ["A creator is exact only when the class constructor is external to the TU.", "XG_NEW matches both nested allocations.", "OggyManager slots 39 and 40 are the lost-device and reset-device events."]
 
 [[unit]]
 module = "DBXV2"

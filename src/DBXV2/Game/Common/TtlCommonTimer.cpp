@@ -13,17 +13,13 @@ __declspec(dllimport) void HeapFree(void* p);
 inline void operator delete(void* p) { XG::HeapFree(p); }
 inline void operator delete(void* p, std::size_t) { XG::HeapFree(p); }
 
-#include "render_pass_x64/XG/SingletonObj.h"
 
 namespace XG {
 
 template class Singleton<Game::Common::TtlCommonTimer>;
-template class SingletonObj<Game::Common::TtlCommonTimer>;
 
 namespace Game {
 namespace Common {
-
-extern SingletonObjList* g_singleton_objects;
 
 void sub_140364060(int channel, int value);
 void sub_140363840(int channel, int cue, int value);
@@ -37,12 +33,6 @@ void PlayCommonTimerCue() {
 
 __declspec(noinline) TtlCommonTimer::TtlCommonTimer()
     : m_started(0), m_duration(0), m_running(0), m_paused(0), m_elapsed(0.0f) {}
-
-void RegisterCommonTimer() {
-    auto* singletons = g_singleton_objects;
-    singletons->push_back(new (nullptr, -1, nullptr) SingletonObj<TtlCommonTimer>(
-        new (nullptr, -1, nullptr) TtlCommonTimer()));
-}
 
 void TtlCommonTimer::Reset() {
     m_started = 0;

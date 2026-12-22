@@ -79,8 +79,8 @@ public:
     virtual void BeginDraw(GE::DeviceWin32Dx11* device) = 0;
     virtual void SetDevice(GE::DeviceWin32Dx11* device) = 0;
     virtual void QueueSync(Eva::EmDrawContext* context) = 0;
-    virtual void vf39() = 0;
-    virtual int vf40() = 0;
+    virtual void OnLostDevice() = 0;
+    virtual int OnResetDevice() = 0;
     virtual void CollectGarbage() = 0;
     virtual void SetTickListenersEnabled(int enable) = 0;
     virtual ~OggyManager() {}
@@ -162,8 +162,8 @@ public:
     void BeginDraw(GE::DeviceWin32Dx11* device) override;
     void SetDevice(GE::DeviceWin32Dx11* device) override;
     void QueueSync(Eva::EmDrawContext* context) override;
-    void vf39() override;
-    int vf40() override;
+    void OnLostDevice() override;
+    int OnResetDevice() override;
     void CollectGarbage() override;
     void SetTickListenersEnabled(int enable) override;
     virtual ~COggyManager();
