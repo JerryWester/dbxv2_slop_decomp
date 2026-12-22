@@ -153,18 +153,18 @@ public:
     Eva::EmVector sub_140488430();                            // 0x140488430
     Eva::EmVector sub_140488440();                            // 0x140488440
     int sub_140488f70();                                      // 0x140488f70
-    int sub_140488f80(float height);                          // 0x140488f80
+    int sub_140488f80(float height);                          // 0x140488f80 whether it is at least this high above the ground
     int sub_140489080();                                      // 0x140489080
     int sub_140489100();                                      // 0x140489100
     int IsMuted();                                            // 0x1404892e0 (+0xbc8)
     int sub_1404893a0();                                      // 0x1404893a0
     int sub_140489560();                                      // 0x140489560
-    void sub_1404899e0();                                     // 0x1404899e0
+    void sub_1404899e0();                                     // 0x1404899e0 lands: clears LOBBY_CHARA_AIRBORNE
     void sub_140489ad0(int arg1, const Eva::EmVector* position, const Eva::EmVector* arg3, float elapsed);  // 0x140489ad0
     void sub_14048b260();                                     // 0x14048b260
     void sub_14048bf00(int arg);                              // 0x14048bf00
     void sub_14048bf70(const Eva::EmVector& direction, int arg);  // 0x14048bf70
-    void sub_14048c4a0();                                     // 0x14048c4a0
+    void sub_14048c4a0();                                     // 0x14048c4a0 takes off: sets LOBBY_CHARA_AIRBORNE
     void sub_14048f820(float value);                          // 0x14048f820
     const Eva::EmVector& sub_1404aaad0();                     // 0x1404aaad0 GUESS: the velocity set by a script
     void sub_1404aae80();                                     // 0x1404aae80

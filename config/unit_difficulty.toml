@@ -7485,10 +7485,10 @@ layout_known = true
 scope_notes = "The own slots of the vtable. vf03 was cut into a function and two fragments in symbols.txt and is one function of 0x166 bytes."
 class_recovery = "partial"
 recovery_notes = "Size 0x40. Known: action to leave when it has ended +0x3c. The member +0x38 is only initialized."
-behavior = "Talking. Entering plays the standing action for the ground or the air, or the levelling action when the character is tilted by more than 30 degrees in the air. Each update leaves for a movement state if there is input, and otherwise keeps the standing action right for the height above the ground."
+behavior = "Talking. Entering plays the standing action for the ground or the air, or the landing action when the character lands tilted by more than 30 degrees. Each update leaves for a movement state if there is input, and otherwise lands or takes off according to the height above the ground and the kind of ground."
 elapsed_hours = 0.1
 iterations = 1
-discoveries = ["The code is that of CharaShareStateFw (vf01 and PlayStandAction) with constants of its own and without the idle motions."]
+discoveries = ["The code is that of CharaShareStateFw (vf01 and PlayStandAction) with constants of its own and without the idle motions.", "#1693: names corrected with those of CharaShareStateFw: action 0 is standing on the ground, 1 standing in the air."]
 scope_functions = ["0x1404bad70", "0x1404baed0"]
 
 [[unit]]
@@ -9133,10 +9133,10 @@ layout_known = true
 scope_notes = "The own slots of the vtable. The deleting destructor is emitted by the factory in Game/Lobby/CharaStateShareBase (#1611). The std::function instantiations stay out of the unit."
 class_recovery = "partial"
 recovery_notes = "Size 0xa8. Known: action to leave +0x3c, idle time +0x40, idle actions +0x44/+0x48, idle motions +0x50, update +0x68. Not exact: UpdateIdleMotion."
-behavior = "Standing. Chooses the stand, stop or tilt action from the ground, height and angle. After three seconds without input the own character plays one of six idle motions, never the same twice in a row, or a fixed one in the air. It leaves for free fall when the lobby forbids flying and for every state the movement transitions allow."
+behavior = "Standing. Lands or takes off according to the height above the ground and the kind of ground, and plays the matching action: standing on the ground or in the air, the end of a walk or run in the air, or landing when the character is tilted by more than 30 degrees. After three seconds without input the own character plays one of six idle motions, never the same twice in a row, or a fixed one in the air. It leaves for free fall when the lobby forbids flying and for every state the movement transitions allow."
 elapsed_hours = 0.4
 deferred_reason = "UpdateIdleMotion (0xee bytes, ours 0xec): retail computes the address of m_update once at the start and keeps it in rsi; about ten source variants did not reproduce that. Worth another attempt with evidence from another state that assigns its update in several arms."
-discoveries = ["Clearing the sign bit through an unsigned int pointer reproduces the retail and on memory of the absolute value.", "Setting the time and the update in both arms of vf01 keeps the reload that retail has after the join.", "UpdateIdleMotion: a reference to the update, a helper, duplicated blocks and the order of the statements were tried; none makes cl hold the address of the update from the start."]
+discoveries = ["Clearing the sign bit through an unsigned int pointer reproduces the retail and on memory of the absolute value.", "Setting the time and the update in both arms of vf01 keeps the reload that retail has after the join.", "UpdateIdleMotion: a reference to the update, a helper, duplicated blocks and the order of the statements were tried; none makes cl hold the address of the update from the start.", "#1693: 0x1404899e0 clears the airborne bits of +0x3b4 and 0x14048c4a0 sets one, so action 0 is standing on the ground and 1 standing in the air; the names were swapped before."]
 scope_functions = ["0x1404b6ab0", "0x1404b6cf0", "0x1404b6e70", "0x1404b6f80", "0x1404b7120"]
 
 [[unit]]
