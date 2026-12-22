@@ -64,7 +64,11 @@ public:
     void GetDefaultPadConfig(PadConfig& out);
     KeyConfig& GetKeys(int player);
     KeyConfig& GetScanKeys(int player);
+    void ReadScanKeys(int player, KeyConfig& out);  // 0x1402f22b0, from key_config.ini
     int GetCurrentPadType();
+    int GetControlType();  // 0x1402f2460, 2: keyboard
+    int GetCurrentPad() const { return m_current_pad; }
+    int IsChanged() const { return m_is_changed; }
     const char* const* GetPadNames(int index);
     PadConfig& GetPadConfig(int player, int pad);
     int GetPadNum();  // pads of the second kind

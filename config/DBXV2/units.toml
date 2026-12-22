@@ -6100,6 +6100,16 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Menu/ButtonGuide"
+complete = false
+inline_level = 2
+functions = [
+  "0x1406562d0", "0x1406563c0", "0x140656400", "0x140656460",
+  "0x140656490", "0x1406564c0", "0x1406564f0", "0x140656690",
+  "0x140656c30",
+]
+
+[[unit]]
 name = "Game/Menu/CQuestSort"
 complete = true
 functions = [
