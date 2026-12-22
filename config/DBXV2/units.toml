@@ -290,6 +290,16 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Common/LoadIllustManager"
+complete = true
+inline_level = 2
+functions = [
+  "0x1403b03c0", "0x1403b03f0", "0x1403b0430", "0x1403b0860",
+  "0x1403b0880", "0x1403b09a0", "0x1403b09b0", "0x1403b09c0",
+  "0x1403b09e0", "0x1403b0ab0",
+]
+
+[[unit]]
 name = "Game/Common/MaterialModifier"
 functions = [
   "0x1402c8d80", "0x1402c8da0", "0x1402c8e20", "0x1402c8e30",

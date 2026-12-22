@@ -10704,6 +10704,19 @@ discoveries = ["Claim #407 matched 2/2 functions (472/472 bytes) on attempt 4 wi
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Common/LoadIllustManager"
+band = 1
+reason = "Claim #1685: small singleton with one array."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Singleton with vtables 0x140fdbac8 and 0x140fdbab8, 0x20 bytes: five illustration ids from +0x08."
+scope_functions = ["0x1403b03c0", "0x1403b03f0", "0x1403b0430", "0x1403b0860", "0x1403b0880", "0x1403b09a0", "0x1403b09b0", "0x1403b09c0", "0x1403b09e0", "0x1403b0ab0"]
+class_recovery = "partial"
+recovery_notes = "10/10 listed functions are exact. Left out on purpose: 0x1403b0490 and 0x1403b0a00 (reach excluded code) and 0x1403b0890 (item table lookup). XG/UserApp.cpp keeps a local view of the class; Quest/AreaChange.cpp calls 0x1403b0880 and 0x1403b09a0 under other names."
+behavior = "Holds the five illustrations picked for the loading screens (-1: none), which Menu::LoadNormal reads and rotates, and tells the number of illustrations (2048) and the ranges of their ids."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Common/MaterialCallbackCaller"
 band = 3
 reason = "Issue #660 (released): class review shows MaterialCallbackCaller is an inline helper of Game::Common::ModelResourceBase, whose TU emits its constructor/destructor through the eh vector iterators of a 4-element member array."
