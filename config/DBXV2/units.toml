@@ -2624,6 +2624,15 @@ complete = true
 functions = ["0x1400bd300", "0x1400bd2c0", "0x14001f580", "0x1400bd2f0", "0x1400ba9f0", "0x14001f590"]
 
 [[unit]]
+name = "XG/COggyAllocator"
+functions = [
+  "0x1407918e0", "0x140791900", "0x140791920", "0x140791960",
+  "0x1407919a0", "0x140791a00", "0x140791a60", "0x140791a80",
+  "0x140791ac0", "0x140791b00", "0x140791af0",
+]
+complete = true
+
+[[unit]]
 name = "XG/COggyManager"
 functions = [
   "0x140092950", "0x140792960", "0x1407929f0", "0x140792a80",

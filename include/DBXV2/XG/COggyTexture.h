@@ -4,7 +4,7 @@ namespace XG {
 namespace Eva { class EmTexture; }
 
 // The buffer a resource file of the movie library is copied to. GUESS: method
-// names. The bodies are not recovered here.
+// names.
 class OggyTextureHeap {
 public:
     OggyTextureHeap();           // 0x140791900
@@ -13,11 +13,13 @@ public:
     void Allocate(unsigned int size);  // 0x140791a00
     void Free();                       // 0x140791a80
     void* GetData() const;             // 0x140098f00
-    int IsAllocated() const;           // folded into 0x1400433d0
+    unsigned int GetSize() const;      // folded into 0x1400433d0
 
 private:
-    int m_allocated;  // +0x08
-    void* m_data;     // +0x10
+    void Clear();
+
+    char* m_data;         // +0x08
+    unsigned int m_size;  // +0x10
 };
 static_assert(sizeof(OggyTextureHeap) == 0x18, "OggyTextureHeap size");
 

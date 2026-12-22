@@ -154,6 +154,6 @@ void COggyTexture::Release() {
     m_heap.Free();
 }
 
-int COggyTexture::IsLoaded() const { return m_entries != nullptr || m_heap.IsAllocated(); }
+int COggyTexture::IsLoaded() const { return m_entries != nullptr || m_heap.GetSize(); }
 
 }  // namespace XG

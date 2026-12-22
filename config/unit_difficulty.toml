@@ -13820,6 +13820,22 @@ discoveries = ["In Load, the null test of the shared image must sit inside the e
 
 [[unit]]
 module = "DBXV2"
+name = "XG/COggyAllocator"
+band = 1
+reason = "Claim #1582: class expansion from RTTI, vtables 0x141104b40 and 0x141104b50. 11/11 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "COggyAllocator with its two library callbacks and OggyTextureHeap, 0x1407918e0-0x140791b17. OggyTextureHeap::GetData and GetSize fold into 0x140098f00 and 0x1400433d0."
+scope_functions = ["0x1407918e0", "0x140791900", "0x140791920", "0x140791960", "0x1407919a0", "0x140791a00", "0x140791a60", "0x140791a80", "0x140791ac0", "0x140791af0", "0x140791b00"]
+class_recovery = "reviewed"
+recovery_notes = "Complete layouts, virtual interfaces and ownership of both classes. Method and member names are guesses."
+behavior = "Memory callbacks of the movie library, which count live blocks, and the buffer a movie's resource file is copied to."
+elapsed_hours = 0.2
+iterations = 3
+discoveries = ["OggyTextureHeap holds the data pointer at +0x08 and the size at +0x10; the earlier declaration had an allocated flag and the pointer the other way round.", "The destructor clears the counters only when the allocator was never initialized."]
+
+[[unit]]
+module = "DBXV2"
 name = "XG/COggyManager"
 band = 3
 reason = "Claim #1553: prospective class from RTTI vtable 0x1411052d8 (44 slots) and its neighbors 0x140792960-0x1407942f0. 49/49 exact with MSVC v141."
