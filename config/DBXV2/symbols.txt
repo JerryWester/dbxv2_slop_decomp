@@ -18133,12 +18133,12 @@
 0x1403a25c0 0x33 sub_1403a25c0 kind=func
 0x1403a2600 0x44 sub_1403a2600 kind=func
 0x1403a2650 0x5d ??_GLobbyPhase@Event@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1403a26b0 0x75 XG::Game::Event::LobbyPhase::LobbyPhase_ctor_or_dtor_1 kind=func  # guess
+0x1403a26b0 0x75 ?Create@LobbyPhase@Event@Game@XG@@SAPEAVIPhase@234@H@Z kind=func
 0x1403a2730 0x318 XG::Game::Event::LobbyPhase::vf04 kind=func  # guess
-0x1403a2a50 0x168 XG::Game::Event::LobbyPhase::vf05 kind=func  # guess
-0x1403a2bc0 0x17 XG::Game::Event::LobbyPhase::vf03 kind=func  # guess
+0x1403a2a50 0x168 ?GetNextPhase@LobbyPhase@Event@Game@XG@@UEAAHXZ kind=func
+0x1403a2bc0 0x17 ?IsFinished@LobbyPhase@Event@Game@XG@@UEAAHXZ kind=func
 0x1403a2be0 0x465 XG::Game::Event::LobbyPhase::vf01 kind=func  # guess
-0x1403a3050 0x17 XG::Game::Event::LobbyPhase::vf02 kind=func  # guess
+0x1403a3050 0x17 ?Update@LobbyPhase@Event@Game@XG@@UEAAXXZ kind=func
 0x1403a3070 0x50 ??_GMatchingLobbyPhase@Event@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1403a30c0 0x4f ?Create@MatchingLobbyPhase@Event@Game@XG@@SAPEAVIPhase@234@H@Z kind=func
 0x1403a3110 0x1a ?Finish@MatchingLobbyPhase@Event@Game@XG@@UEAAXXZ kind=func

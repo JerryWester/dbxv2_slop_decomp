@@ -4543,6 +4543,14 @@ complete = false
 functions = ["0x14057d910", "0x14057da40", "0x14057dbe0", "0x14057dc20", "0x14057dc70", "0x14057de30", "0x14057e000"]
 
 [[unit]]
+name = "Game/Event/LobbyPhase"
+complete = true
+functions = [
+  "0x1403a2650", "0x1403a26b0", "0x1403a2a50", "0x1403a2bc0",
+  "0x1403a3050",
+]
+
+[[unit]]
 name = "Game/Event/Logo"
 complete = true
 functions = [
