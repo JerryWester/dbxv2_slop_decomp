@@ -104,6 +104,7 @@ class_recovery = "reviewed"
 recovery_notes = "#524: 8/9 exact. Layout, virtual interface and every exported member are recovered; the class has no ownership."
 behavior = "Default ctor seeds 0 and the seeded ctor stores the seed; GetInt/GetFlt advance a rotated LCG (1664525, 1013904223)."
 deferred_reason = "The vector deleting dtor 0x18003e720 (renamed from ??_G) matches instruction for instruction except for the documented g_heap rcx load before each heap Free (0x89 vs 0x7b)."
+discoveries = ["Claim #1664: the default constructor and the destructor moved to the header for xgcore only, where every user has them inlined; the exact functions of this unit stay exact."]
 
 [[unit]]
 module = "xgcore"
@@ -8788,6 +8789,22 @@ discoveries = ["#1541: the copy constructor and operator= are the implicit ones;
 
 [[unit]]
 module = "xgcore"
+name = "Eva/EmParticle"
+band = 4
+reason = "Issue #1664: the particle object of the particle engine, 7/20 exact and the other 13 written. Exploration, assigned by the coordinator; it is what the engine (#1638) and the pools (#1652) work on."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x18003d440", "0x18003d450", "0x18003d510", "0x18003d6b0", "0x18003d860", "0x18003d900", "0x18003db10", "0x18003dc70", "0x18003dd20", "0x18003dd50", "0x18003dec0", "0x18003ded0", "0x18003def0", "0x18003df50", "0x18003e0a0", "0x18003e250", "0x18003e400", "0x18003e4e0", "0x18003e590", "0x18003e620"]
+scope_notes = "EmParticle (0x110 bytes) with both of its interfaces, its batches and the conversion of older particle files. Left out: the deleting destructors 0x18003d620, 0x18003e670 and 0x18003e6d0 (heap receiver, #267)."
+class_recovery = "partial"
+recovery_notes = "All ten slots of the particle interface are known. vf02 (a float at +0x88) and vf08 are not identified, nor are the emitter functions it calls at 0x18005d3e0-0x18005d870; all names are guesses."
+behavior = "Builds a tree of emitters from an EMP file, or adds an instance to the nodes of another particle. Updates the emitters by speed and time, drops the finished ones, counts the elements of every batch and adds the batches to a draw list by order. Moving it moves its first instances and, on a jump, the emitters below. Files older than version 0x92c0 get their texture flags converted in place, children first."
+deferred_reason = "13 of 20 differ. Sizes are equal and only registers differ in InitializeInstance, convert, addElements, updateBatches and CollectBatch (the last also in branch layout), almost only registers in Release and Update; #738 in the constructor; a float load placed before a store in convertNode and its inlined copy; registers left alone by LTCG callees in SetMatrix and vf08; the devirtualised first call of the iterator in Initialize."
+elapsed_hours = 0.24
+discoveries = ["Claim #1664: compile rounds were not counted.", "The random numbers of a particle are a pair: its own EmRandom and a pointer to the one in use, which SetRandom can direct elsewhere. The create and update contexts hold the same pair.", "The speed is a number with 16 bits behind the point.", "The second argument of EmParticlePools::CreateEmitter is an index into the samplers that the emitters advance, not a source emitter.", "EmRandom: nothing in xgcore calls its default constructor or destructor, both are inlined everywhere, while DBXV2 imports them. They are inline in the header inside xgcore only.", "Written and dropped without effect: splitting Erase into Next and Remove, a local for the pools, the delete before the step of the loop. None changes the register of the loop variable in Release and Update."]
+
+[[unit]]
+module = "xgcore"
 name = "Eva/EmParticlePools"
 band = 4
 reason = "Issue #1652: the nine object pools of the particle engine and what they create, 31/42 exact. Exploration, assigned by the coordinator after #1638 left the pools as the missing dependency."
@@ -10328,7 +10345,7 @@ behavior = "Particle engine interface and lightweight state/config/stats/pool-co
 deferred_reason = "#1638: 25 of 48 functions differ. Heap receiver (#267) in the deleting destructors, Instantiate, Initialize and Finalize; arguments that LTCG drops in RemoveParticles, StopParticles, UpdateParticles, RegisterResource and CreateParticle; the identity matrix copy (#738) in the three draw methods; register choice in the four forEach instances (sizes equal); grouping of the sum in GetMemorySize. Revisit after the LTCG decision and after EmParticle (0x18003d510-0x18003e670) and the pools (0x1800465e0-0x180048c00) are written."
 elapsed_hours = 0.12
 iterations = 1
-discoveries = ["Claim #677 matched 17/19 functions 100.00% exact on attempt 1 with v140.", "SetDebugConfig (0x18003e870, 0x30B) confirmed ParticleDebugConfig layout is m_flags (+0x00), m_f04 (+0x04), and a 12-element uint32 array (+0x08..+0x38).", "Claim #1638: 0.25 h from claim to verification and about 14 compile rounds; the first disassembly of the range came before the claim was filed. elapsed_hours and iterations above are those of #677.", "#1638: a list keeps its head as a node, and linking is a method of the node that is linked in front of (End()->InsertPrevious(item)). Written the other way, the compiler adds a second null test for the conversion of End().", "#1638: the loops that change the list test End() on every pass and test the link before the conversion; that gives the sizes of all four forEach instances.", "#1638: the samplers of resources are in the pool at engine +0x170, not +0x1a0, with their own critical section at +0x280.", "#1638: clearResources reaches 61% (from 2%) if the destructor of EmParticleSamplers may throw, but its retail deleting destructor (0x18005dd90) has EHFlags 5, so it is noexcept and that declaration was not kept. What makes retail keep an unwind state for the lock there is open.", "#1638: the third argument of CreateParticle is a set of 32-bit flags. The interface still declares a pointer because DBXV2 Game/Vfx/ParticleContainer passes nullptr; change both under a claim on that unit."]
+discoveries = ["Claim #677 matched 17/19 functions 100.00% exact on attempt 1 with v140.", "SetDebugConfig (0x18003e870, 0x30B) confirmed ParticleDebugConfig layout is m_flags (+0x00), m_f04 (+0x04), and a 12-element uint32 array (+0x08..+0x38).", "Claim #1638: 0.25 h from claim to verification and about 14 compile rounds; the first disassembly of the range came before the claim was filed. elapsed_hours and iterations above are those of #677.", "#1638: a list keeps its head as a node, and linking is a method of the node that is linked in front of (End()->InsertPrevious(item)). Written the other way, the compiler adds a second null test for the conversion of End().", "#1638: the loops that change the list test End() on every pass and test the link before the conversion; that gives the sizes of all four forEach instances.", "#1638: the samplers of resources are in the pool at engine +0x170, not +0x1a0, with their own critical section at +0x280.", "#1638: clearResources reaches 61% (from 2%) if the destructor of EmParticleSamplers may throw, but its retail deleting destructor (0x18005dd90) has EHFlags 5, so it is noexcept and that declaration was not kept. What makes retail keep an unwind state for the lock there is open.", "#1638: the third argument of CreateParticle is a set of 32-bit flags. The interface still declares a pointer because DBXV2 Game/Vfx/ParticleContainer passes nullptr; change both under a claim on that unit.", "Claim #1664: UpdateStep, declared here on ParticleObject, is EmParticle::Update (0x18003db10); the interface has ten slots, with SetMatrix, SetRandom and ResetNodes among them."]
 
 [[unit]]
 module = "xgcore"
