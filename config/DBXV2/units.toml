@@ -5853,6 +5853,16 @@ complete = false
 functions = ["0x140540d10", "0x140540fd0", "0x140541710", "0x1405422d0"]
 
 [[unit]]
+name = "Game/Menu/TTLRecordStats"
+complete = true
+inline_level = 2
+functions = [
+  "0x1408ca030", "0x1408ca380", "0x1408ca4a0", "0x1408ca4c0",
+  "0x1408ca4d0", "0x1408ca4e0", "0x1408ca530", "0x1408caf30",
+  "0x1408cb000",
+]
+
+[[unit]]
 name = "Game/Menu/ThankYouMenu"
 complete = true
 functions = ["0x1405f9b90", "0x1405f9bf0", "0x1405f9c80", "0x1405f9ca0", "0x1405f9d00", "0x1405f9d70", "0x1405f9e30", "0x1405f9ea0"]

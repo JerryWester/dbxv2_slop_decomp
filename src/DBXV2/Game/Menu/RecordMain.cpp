@@ -52,17 +52,6 @@ static_assert(offsetof(RecordPlayerInfo, figure_type0f8) == 0xf8, "figure type")
 static_assert(offsetof(RecordPlayerInfo, duel_amount15e) == 0x15e, "duel amount");
 static_assert(offsetof(RecordPlayerInfo, target_type6f4) == 0x6f4, "record type");
 
-// GUESS: names. Unpacked blocks of the record; the sizes follow the stack
-// layout of RecordMain::vf00.
-struct TTLRecordData {
-    explicit TTLRecordData(const void* packed);  // 0x14071ea20
-    unsigned char unknown[0x90];
-};
-struct TTLRecordRank {
-    explicit TTLRecordRank(const void* packed);  // 0x14071df40
-    unsigned char unknown[8];
-};
-
 // GUESS: views of the global menu service (0x1415681d0) and of the figures it
 // draws.
 struct RecordFigure {

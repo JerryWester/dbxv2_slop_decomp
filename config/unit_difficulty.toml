@@ -14767,6 +14767,22 @@ discoveries = ["Claim #801: Open matches only with the message getter behind an 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/TTLRecordStats"
+band = 3
+reason = "#1699: nine functions of one class, largest 846 bytes with seven allocations."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1699: RTTI names Menu::OggyBaseSe as the only parent; vtable 0x141125660. Constructor, deleting destructor, vf09, vf17 (0x1408ca4a0, missing from the generated map) and five helpers. Only declared: 0x1408ca670 and 0x1408ca920 (account) and 0x1408cb0b0 (save system and account), and the two functions that fill in the local player's values (0x140655a70, 0x140655ae0, save system)."
+scope_functions = ["0x1408ca030", "0x1408ca380", "0x1408ca4a0", "0x1408ca4c0", "0x1408ca4d0", "0x1408ca4e0", "0x1408ca530", "0x1408caf30", "0x1408cb000"]
+class_recovery = "partial"
+recovery_notes = "All members are declared; the contents of the two record blocks, the figure texts (55 strings, constructor 0x140616620) and of the three unwritten functions are open. Names are guesses."
+behavior = "Hero colosseum page of the record screen: copies the record blocks of a player, or of the local player when it gets none, loads the shared movie library and the textures, looks up eleven functions of the movie, and shows either the results or the deck when that player lets others see it."
+elapsed_hours = 0.3
+iterations = 20
+discoveries = ["#1699: ShowPage matches only when 0x1408cb0b0 takes the rank block as second argument; the block then stays in r8. The body of 0x1408cb0b0 was not read.", "#1699: a loop over a global array with an unsigned index counts down; with a signed index v141 compares the pointer with the end of the array.", "#1699: TTLRecordData is 0x88 and TTLRecordRank 2 bytes by the allocations here; both moved from RecordMain.cpp to TTLRecordStats.h without loss there (its partial vf00 is one byte longer).", "#1699: TTLRecordStats ends at 0x27c, so its 0x280 allocation says nothing about the alignment of Menu::OggyBase."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/ThankYouMenu"
 band = 2
 reason = "Issue #743: class expansion of the generated deleting-destructor-only group Game/Menu/ThankYouMenu (DBXV2 non-generated prospective/extension queues exhausted). RTTI/vtable/ctor/xref review found a 0x200-byte Menu::OggyBase subclass with 8 own functions (constructor, ??_G, vf09, Quit and four member-function-pointer states); 8/8 (976/976 bytes) match exact with MSVC v141."
