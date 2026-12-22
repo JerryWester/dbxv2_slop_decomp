@@ -225,10 +225,6 @@ public:
     // GUESS: names. Callers copy the whole state and then check one field of it.
     GameRenderPassState GetCurrentStateCopy() const { return m_current_state; }
     GameRenderPassTargetState GetCurrentTargetStateCopy() const { return m_current_target_state; }
-    // GUESS: name. x is the edge width the portrait edge filter uses.
-    const Eva::EmVector& GetPortraitEdge() const {
-        return *reinterpret_cast<const Eva::EmVector*>(&m_current_target_state);
-    }
 
     static void DrawRectangleScreenViewPos(Eva::EmDrawContext* context, float x, float y, float w, float h,
                                            float u, float v);
