@@ -9077,6 +9077,22 @@ discoveries = ["Claim #381 matched 4/4 functions (571/571 bytes) across 2 attemp
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/CharaShareStateEmotion"
+band = 2
+reason = "Issue #1689: exploration, lobby state found by RTTI and vtable. 2/2 exact."
+scope_reviewed = true
+layout_known = true
+scope_notes = "The own slots of the vtable, vf01 and vf03. The calls of both were checked first: only action and movement helpers."
+class_recovery = "partial"
+recovery_notes = "Size 0x48. Known: the emotion +0x40 and the action that ends it +0x44. The members +0x38 and +0x3c are only initialized."
+behavior = "An emotion, which is the action already playing when the state is entered; the next action id ends it. The end action plays when there is input or the emotion is over. Emotions without an end action, among them ids 0x19a to 0x19d, go to standing when they are over. A character that is talked to and at least 0.5 above the ground goes to standing at once."
+elapsed_hours = 0.3
+iterations = 3
+discoveries = ["The test of the end action is written with its two calls of GetAction in place; with the inline helper that takes the action as an argument cl shares the call and the block order differs."]
+scope_functions = ["0x1404b6260", "0x1404b62a0"]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Lobby/CharaShareStateFall"
 band = 2
 reason = "Issue #1605: exploration, state on foot. All 3 functions exact."

@@ -327,15 +327,15 @@ static_assert(sizeof(CharaShareStateTalk) == 0x40, "CharaShareStateTalk size");
 
 class CharaShareStateEmotion : public CharaStateShareBase {
 public:
-    explicit CharaShareStateEmotion(ILobbyChara* chara) : CharaStateShareBase(chara, LOBBY_STATE_EMOTION, -1), m_unknown38(0), m_unknown3c(-1), m_unknown40(-1), m_unknown44(-1) {}
-    void vf01() override;
-    int vf03(float elapsed) override;
+    explicit CharaShareStateEmotion(ILobbyChara* chara) : CharaStateShareBase(chara, LOBBY_STATE_EMOTION, -1), m_unknown38(0), m_unknown3c(-1), m_action40(-1), m_endAction44(-1) {}
+    void vf01() override;              // 0x1404b6260
+    int vf03(float elapsed) override;  // 0x1404b62a0
 
 private:
     int m_unknown38;
     int m_unknown3c;
-    int m_unknown40;
-    int m_unknown44;
+    int m_action40;     // the emotion
+    int m_endAction44;  // the action that ends it, the next id
 };
 static_assert(sizeof(CharaShareStateEmotion) == 0x48, "CharaShareStateEmotion size");
 
