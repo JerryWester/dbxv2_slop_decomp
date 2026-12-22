@@ -32,7 +32,7 @@ void sub_1402c83f0(OggyBase* self, int index, int value);
 
 void EditChara::vf11(Eva::EmDrawContext* ctx) {
     OggyBase::vf11(ctx);
-    m_obj6b8->Draw(ctx);
+    m_obj6b8->vf11(ctx);
     if (m_obj6c0 != nullptr) m_obj6c0->Draw(ctx);
     if (m_obj6c8 != nullptr) m_obj6c8->Draw(ctx);
     if (m_obj6d0 != nullptr) m_obj6d0->Draw(ctx);
@@ -45,7 +45,7 @@ void EditChara::vf11(Eva::EmDrawContext* ctx) {
 
 void EditChara::vf13(const OggyEventPrefix*) {
     sub_1402c83f0(this, 4, 1);
-    m_obj6b8->Func56490(0, 0, 0);
+    m_obj6b8->SetGuide(0, 0, 0);
 }
 
 void EditChara::vf17(const OggyEventPrefix* event) {

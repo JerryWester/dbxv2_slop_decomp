@@ -1,5 +1,6 @@
 #pragma once
 #include "Game/Battle/CharacterFileTable.h"
+#include "Game/Menu/ButtonGuide.h"
 #include "Game/Menu/OggyBaseSe.h"
 #include "XG/Heap.h"
 
@@ -16,7 +17,6 @@ public:
     virtual void vf07(); virtual void vf08(); virtual void vf09();
     virtual void vf10();
     virtual void Draw(Eva::EmDrawContext* ctx);  // [11]
-    void Func56490(int a, int b, int c);        // sub_140656490
 };
 
 struct EditCharaStr {
@@ -80,7 +80,7 @@ private:
     EditCharaSub18 m_arr548[7];                     // +0x548
     EditCharaSub18 m_arr5f0[8];                     // +0x5f0
     unsigned char m_pad6b0[0x08];                   // +0x6b0
-    EditCharaPoly* m_obj6b8;                        // +0x6b8
+    ButtonGuide* m_obj6b8;                          // +0x6b8
     EditCharaPoly* m_obj6c0;                        // +0x6c0
     EditCharaPoly* m_obj6c8;                        // +0x6c8
     EditCharaPoly* m_obj6d0;                        // +0x6d0

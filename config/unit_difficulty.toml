@@ -16037,7 +16037,7 @@ recovery_notes = "2/2 listed functions exact (861/861 bytes, 36/36 relocations v
 behavior = "Deletes and nulls polymorphic pointers +0x6b8..+0x6e8, owned EditCharaSub718 (+0x718), polymorphic pointers +0x6f0/+0xb70, and owned CharacterFileTable (+0xb78); calls Func66DBD0() and Func4FDED0(); releases and nulls sound handle m_snd708 (+0x708) via sub_140363bf0; destroys all embedded arrays and sub-objects in reverse order; and tail-calls ~OggyBaseSe. #631: vf11 draws the base and the owned parts (part +0x6b8 unconditionally, +0xb70 between +0x6e8 and +0x6f0); vf13 sets UI slot 4 and restarts part +0x6b8; vf17 forwards the two event numbers to the event handler."
 elapsed_hours = 0.03
 iterations = 1
-discoveries = ["Claim #488 (1 compile): 2/2 exact on attempt 1 (861/861 bytes, 36/36 relocations verified at exact offsets, types, and targets).", "#631 (repeat claim, class expansion; ready queue only previously attempted residuals): +3 functions listed, all exact on the first compile (+0x11f bytes). About 0.2 h claim-to-verification and 1 compile/compare iteration; measurements cover #631 only."]
+discoveries = ["Claim #488 (1 compile): 2/2 exact on attempt 1 (861/861 bytes, 36/36 relocations verified at exact offsets, types, and targets).", "#631 (repeat claim, class expansion; ready queue only previously attempted residuals): +3 functions listed, all exact on the first compile (+0x11f bytes). About 0.2 h claim-to-verification and 1 compile/compare iteration; measurements cover #631 only.", "#1774: part +0x6b8 is a ButtonGuide (vf13 calls SetGuide(0, 0, 0) on it); the member uses the real class now, 5/5 still exact. The other eight parts keep the view EditCharaPoly."]
 
 [[unit]]
 module = "DBXV2"
