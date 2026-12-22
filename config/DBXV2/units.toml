@@ -4727,6 +4727,17 @@ complete = true
 functions = ["0x140464180", "0x140464230", "0x140464240", "0x14046424c", "0x140464260", "0x140464310", "0x140464350"]
 
 [[unit]]
+name = "Game/MatchingLobby/NetworkManager"
+inline_level = 2
+complete = true
+functions = [
+  "0x14046ae80", "0x14046b090", "0x14046b0d0", "0x14046b200",
+  "0x14046b260", "0x14046b2a0", "0x14046b2e0", "0x14046b300",
+  "0x14046b3d0", "0x14046b3f0", "0x14046b4b0", "0x14046b550",
+  "0x14046b580",
+]
+
+[[unit]]
 name = "Game/Menu/ArtBookBg"
 complete = true
 functions = ["0x1404c1f60", "0x1404c2010", "0x1404c20b0"]
