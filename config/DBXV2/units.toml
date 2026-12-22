@@ -3070,6 +3070,14 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Lobby/AIBehaviorFw"
+complete = true
+functions = [
+    "0x140480f70",
+    "0x140480f90",
+]
+
+[[unit]]
 name = "Game/Lobby/AIBehaviorMove"
 inline_level = 2
 functions = [
@@ -3083,6 +3091,25 @@ functions = [
     "0x140481650",
     "0x1404821d0",
     "0x1404822e0",
+]
+
+[[unit]]
+name = "Game/Lobby/AIBehaviorNpcMove"
+functions = [
+    "0x140482490",
+    "0x140482510",
+    "0x140482580",
+]
+
+[[unit]]
+name = "Game/Lobby/AIBehaviorRun"
+complete = true
+inline_level = 2
+functions = [
+    "0x140482d40",
+    "0x140482e90",
+    "0x140482f00",
+    "0x140482fe0",
 ]
 
 [[unit]]

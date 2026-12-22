@@ -7485,6 +7485,22 @@ scope_functions = ["0x140480950", "0x1404809c0", "0x140480a30", "0x140480a70", "
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/AIBehaviorFw"
+band = 1
+reason = "Issue #1777: the lobby AI behaviour that only turns a character. 2/2 exact."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Constructor and slot 1 of vtable 0x14109cb58. Slot 0 is the folded deleting destructor of IAiBehavior, slot 2 the folded 0x14001f590."
+class_recovery = "partial"
+recovery_notes = "Layout complete, +0x08 is only cleared. Names other than those from RTTI are guesses."
+behavior = "Releases the input of an AI character, turns it to the ordered angle and reports that it is finished."
+elapsed_hours = 0.1
+iterations = 6
+discoveries = ["The word at +0x08 is a member with its own constructor: only then does cl store it after the vtable."]
+scope_functions = ["0x140480f70", "0x140480f90"]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Lobby/AIBehaviorMove"
 band = 4
 reason = "Issue #1763: the lobby AI behaviour that moves a character through its input. 9/10 exact; Move (0xb7c bytes) is partial."
@@ -7498,6 +7514,38 @@ elapsed_hours = 0.7
 iterations = 24
 discoveries = ["Vector difference: Subtract(EmVector a, const EmVector& b) with the left side by value gives retail's separate load per use; with both by reference cl shares the load. This made IsArrived exact.", "The stop sequence at the start of Move has no null check of the character, so it is written out there and is not a call of Stop.", "SetDirection does not take its vectors by value: that form loses the two locals from the frame of StartTeleport."]
 scope_functions = ["0x140481150", "0x1404811e0", "0x140481250", "0x1404813e0", "0x140481500", "0x1404815a0", "0x1404815f0", "0x140481650", "0x1404821d0", "0x1404822e0"]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Lobby/AIBehaviorNpcMove"
+band = 2
+reason = "Issue #1773: the lobby AI behaviour that moves an NPC. 2/3 exact."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Constructor, deleting destructor and slot 1 of vtable 0x14109ccf8. Slot 2 is the folded 0x14001fa10; the std::function assignment 0x140482360 is an STL instance. The step 0x140482650 is only declared and not listed: it follows the player and creates the CLobbyPlayer singleton, which is out of scope."
+class_recovery = "partial"
+recovery_notes = "Layout complete up to 0x68; +0x08 is only cleared. Names of members and methods are guesses. Constructor: all statements agree, but retail calls the assignment of std::function (0x140482360, this constructor is its only caller) while cl has it inline when the unit uses it once, with /Ob1 and /Ob2. The original source must have had a second user that the linker dropped; none was invented."
+behavior = "Runs the step that moves an NPC of the lobby to its place; stops the input when the NPC has no Command or is in the states 0x13 to 0x15."
+elapsed_hours = 0.2
+iterations = 4
+discoveries = ["Stop is the same body as AIBehaviorMove::Stop (0x140481500, folded): both classes have the two times at +0x14 and +0x18."]
+scope_functions = ["0x140482490", "0x140482510", "0x140482580"]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Lobby/AIBehaviorRun"
+band = 2
+reason = "Issue #1775: the lobby AI behaviour that runs without an end. 4/4 exact."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Constructor, deleting destructor, slot 1 of vtable 0x14109cda8 and the step 0x140482fe0. Slot 2 is the folded 0x14001fa10. inline_level 2: retail has IsArrived, a function that AIBehaviorMove calls, inline in the step."
+class_recovery = "partial"
+recovery_notes = "Layout complete, +0x08 is only cleared. Class names, BehaviorResultType and the signature of the step come from RTTI, other names are guesses."
+behavior = "Pushes the stick of an AI character towards its place in every frame, with rising or falling when the place is more than 1 above or below; it never ends by itself."
+elapsed_hours = 0.1
+iterations = 1
+discoveries = ["The vector helpers and IsArrived are shared with AIBehaviorMove (AIBehaviorMoveMath.h); their form with the left side by value made the step exact at the first build."]
+scope_functions = ["0x140482d40", "0x140482e90", "0x140482f00", "0x140482fe0"]
 
 [[unit]]
 module = "xgcore"
