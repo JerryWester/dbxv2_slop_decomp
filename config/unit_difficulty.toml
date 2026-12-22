@@ -8612,6 +8612,22 @@ discoveries = ["#1541: the copy constructor and operator= are the implicit ones;
 
 [[unit]]
 module = "xgcore"
+name = "Eva/EmTrace"
+band = 3
+reason = "Claim #1589: the live trace instance behind XG::Eva::TraceObject (vtable 0x18034fa80, EmTrace object 0xc0) with its emitters, nodes and shared samplers. 10/19 exact."
+blockers = ["#267: ??_EEmTrace and ??_GTraceObject differ by the heap receiver", "#738: GetBaseMatrix and GetNodeMatrix copy the identity matrix with alternating movaps/movdqa rows"]
+scope_reviewed = false
+layout_known = false
+scope_functions = ["0x180094390", "0x180094930", "0x180094970", "0x180094990", "0x180094a90", "0x180094b60", "0x180094be0", "0x180094c80", "0x180094c90", "0x180094d80", "0x180094db0", "0x180094e10", "0x180094e60", "0x180094eb0", "0x180094ee0", "0x180094f30", "0x180095070", "0x1800950d0", "0x180095170"]
+class_recovery = "partial"
+recovery_notes = "Sizes from the pools of the engine: EmTrace 0xc0, EmTraceEmitter 0xb0, EmTraceNode 0x140, EmTraceElement 0x50, EmTraceSamplers 0x28. The resource records (EMT_HEADER, EMT_EMITTER 0xb0, EMT_NODE_PARAM, EMT_ANIMATION, EMT_TRACK, EMT_TEXTURE, EMT_UV_SEQUENCE) are read through offsets relative to each record. All member and type names are guesses; fields named unk are not understood."
+behavior = "A trace moves its emitters with an owner object that supplies node matrices and positions. It reports its duration and end, skips time, shows or hides emitters, and rebases existing nodes when the owner or matrix changes. EmTraceSamplers creates one plain and one material-adjusted sampler per texture slot."
+elapsed_hours = 0.6
+iterations = 14
+discoveries = ["The default SamplerCreationDesc uses linear filters and wrap addressing (value 1): EmTraceSamplers::Create builds one with the constants of 0x180357aa0 and overwrites single fields. No previously exact user of the constructor changed.", "Slot 10 multiplies by -65536 and subtracts, so it moves the emitter clocks forward. fncmp scores the opposite sign as exact; const_check found it.", "SetVisible reuses its parameter as the loop counter.", "SetOwner has the right size and only exchanges rbx, rsi and rdi. EmTraceSamplers::Create keeps locals in the home space of an argument the callers no longer pass."]
+
+[[unit]]
+module = "xgcore"
 name = "Eva/IEmFileHandle"
 band = 4
 reason = "Issue #379: xgcore prospective exploration candidate (band 4, effort 26.10, 4 functions), companion to Eva/IEmFile (#341). Fixed ??1IEmFileHandle size in config/xgcore/symbols.txt from 0x22 to 0xb (0x22 ran past int3 padding into a separate function at 0x180021640). 2/4 functions (25/1593 bytes) match 100% exact on attempt 1 with v140: ~IEmFileHandle (11) and IEmFileHandle (14). Remaining deleting-dtor (0x1800215b0) and Open factory (0x1800243b0, 1445B) depend on #267."

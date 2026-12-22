@@ -7,20 +7,26 @@ namespace Eva {
 class EmCamera;
 class EmDrawContext;
 class EmMaterialContainer;
+class ITraceOwner;
 struct EmMatrix;
+struct EmVector;
 
-// GUESS: concrete trace instance interface (observed from DBXV2 Game/Vfx/Trace).
+// GUESS: names. The trace instance interface (vtable 0x18034fa80, EmTrace implements it).
 class TraceObject {
 public:
-    virtual void SetDelta(float delta) = 0;               // [0] +0x00
-    virtual void vf01() = 0;                              // [1] +0x08
-    virtual void SetMatrix(const EmMatrix& matrix) = 0;   // [2] +0x10
-    virtual const EmMatrix& GetWorldMatrix() const = 0;   // [3] +0x18
-    virtual int GetDuration() const = 0;                  // [4] +0x20
-    virtual void vf05() = 0;                              // [5] +0x28
-    virtual void vf06() = 0;                              // [6] +0x30
-    virtual void vf07() = 0;                              // [7] +0x38
-    virtual int IsFinished() const = 0;                   // [8] +0x40
+    virtual void SetDelta(float delta) = 0;                                  // [0] +0x00
+    virtual void vf01(const EmVector& position, int move_nodes) = 0;         // [1] +0x08
+    virtual void SetMatrix(const EmMatrix& matrix) = 0;                      // [2] +0x10
+    virtual const EmMatrix& GetWorldMatrix() const = 0;                      // [3] +0x18
+    virtual int GetDuration() const = 0;                                     // [4] +0x20
+    virtual void GetBaseMatrix(EmMatrix* out) const = 0;                     // [5] +0x28
+    virtual void GetNodeMatrix(EmMatrix* out, int node) const = 0;           // [6] +0x30
+    virtual void GetNodePosition(EmVector* out, int node) const = 0;         // [7] +0x38
+    virtual int IsFinished() const = 0;                                      // [8] +0x40
+    virtual void SetOwner(ITraceOwner* owner) = 0;                           // [9] +0x48
+    virtual void SkipTime(float frames) = 0;                                 // [10] +0x50
+    virtual void SetVisible(int emitter, int visible) = 0;                   // [11] +0x58
+    virtual ~TraceObject() {}                                                // [12] +0x60
 };
 
 struct TraceCreateDesc;
