@@ -77,8 +77,8 @@ void SearchList::UpdateFesTextures() {
 }
 
 int SearchList::ShowProfile(const SearchItem* item) {
-    if (item->has_account && !item->account.GetProfile().is_hidden) {
-        if (item->has_account) {
+    if (item->account.is_valid && !item->account.GetProfile().is_hidden) {
+        if (item->account.is_valid) {
             const SearchItemProfile& profile = item->account.GetProfile();
             sub_14077a7e0(sub_14077a750(), &profile);
             return 1;
@@ -219,7 +219,7 @@ void SearchList::vf17(const OggyEventPrefix* event) {
     OnEvent(static_cast<int>(numbers->first.first_number), static_cast<int>(numbers->second_number));
 }
 
-int SearchList::sub_1405deda0(const void* argument) { return m_items208->sub_1406840c0(argument); }
+int SearchList::sub_1405deda0() { return m_items208->sub_1406840c0(); }
 
 void SearchList::vf11(Eva::EmDrawContext* ctx) {
     if (IsSuspended()) return;
@@ -390,7 +390,7 @@ int SearchList::GetDialogValue() { return m_dialog228 ? m_dialog228->GetMessageV
 void SearchList::OnEvent(int kind, int value) {
     switch (kind) {
     case 0:
-        if (m_items208->HasChanged()) SetRows(value >= 0 ? value : 0);
+        if (m_items208->GetStoredNum()) SetRows(value >= 0 ? value : 0);
         break;
     case 1:
         m_filter1fc = value;

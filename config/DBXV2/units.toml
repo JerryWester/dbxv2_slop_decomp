@@ -4873,6 +4873,16 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Menu/RankingList"
+inline_level = 2
+functions = [
+  "0x14051c980", "0x1405ae580", "0x1405ae6b0", "0x1405ae7d0",
+  "0x1405ae840", "0x1405aead0", "0x1405aeb20", "0x1405aee50",
+  "0x1405aeee0", "0x1405aef20", "0x1405af250", "0x1405af2e0",
+  "0x1405af380", "0x1405af3d0", "0x1405af970",
+]
+
+[[unit]]
 name = "Game/Menu/RecordEmblem"
 complete = false
 functions = ["0x1405b3e00", "0x1405b4150", "0x1405b4190", "0x1405b41c0", "0x1405b41e0", "0x1405b4a30"]

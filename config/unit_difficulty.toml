@@ -13733,6 +13733,22 @@ discoveries = ["#1254 only: C247 explicitly permits parent taking this separate 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/RankingList"
+band = 4
+reason = "#1538: exploration queue, class expansion on top of SearchList (#1534). 13/15 listed functions exact with MSVC v141 and inline_level 2."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Vtable dat_1410c7128 (34 slots); both constructors, the deleting destructor, the nine overrides, vf33 and the private helpers. Slot 18 (0x14051c980) is shared with FesRankingList. The object is 0x4a0 bytes."
+scope_functions = ["0x14051c980", "0x1405ae580", "0x1405ae6b0", "0x1405ae7d0", "0x1405ae840", "0x1405aead0", "0x1405aeb20", "0x1405aee50", "0x1405aeee0", "0x1405aef20", "0x1405af250", "0x1405af2e0", "0x1405af380", "0x1405af3d0", "0x1405af970"]
+class_recovery = "partial"
+recovery_notes = "RankingBase, RankingEntry, RankingKey and SearchItemManager methods are external views with inferred names. The implicit destructor is only expanded in the deleting destructor in retail."
+behavior = "Ranking screen: requests a window of rows around the cursor, shows the wait dialog, copies the reply into the item store, moves the cursor to the player when asked, and picks the button guide for the selected row."
+iterations = 14
+discoveries = ["A default member constructor (RankingResult) gives the retail zero stores; value-initialization materializes a second zero register.", "A ternary written with the negated test gives the retail cmov direction for a value chosen by a call result.", "OnEvent: a separate function for the own position (-1 if none) gives the retail reuse of the first-row load; 16 combinations of if and ternary for the guide calls were compared, the best is kept.", "UpdateRanking: member access, local copies and an inline helper with an output argument were compared; all give setge for the covered flag."]
+deferred_reason = "OnEvent (0x1405aef20) and UpdateRanking (0x1405af3d0) differ. OnEvent: retail keeps separate guide calls where the compiler merges their tails. UpdateRanking: retail branches around the covered flag and the direction, while the compiler turns both into setge/cmov, which also moves rbp into the prologue. A retry needs evidence for the helper boundaries, for example the same two bodies in FesRankingList (0x14051cf30, 0x14051d320)."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/RecordEmblem"
 band = 3
 reason = "Issue #489: DBXV2 prospective exploration rank 1166 (band 3, effort 18.25, low confidence). Both listed destructor functions match 100% exact (2/2, 893/893 bytes, 36/36 relocations verified) in 3 compiles."

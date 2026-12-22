@@ -46,7 +46,7 @@ public:
     int Add(const SearchSource2130* source);
     int Add(const SearchSource2200* source);
     int Add(const SearchSource22d0* source);
-    int sub_1405deda0(const void* argument);
+    int sub_1405deda0();
     int GetSelectedValue68();
     unsigned __int64 GetSelectedId();
     int GetSelectedValue70();
