@@ -4,6 +4,7 @@
 #include "Game/Battle/MobStatsB0.h"
 #include "Eva/EmRandom.h"
 #include "Game/Battle/MobBadStatus.h"
+#include "Game/Battle/MobCharge.h"
 #include "Game/Battle/MobGrab.h"
 #include "Game/Battle/MobHitEffect.h"
 #include "Game/Battle/MobTarget.h"
@@ -59,16 +60,6 @@ protected:
     XG::Monitor m_monitor;  // +0x008 (0x28B)
 };
 
-// Effect handles of the action in progress (Mob +0x9f0 and +0x9f8).
-struct MobVfx9F0 {
-    void Reset();  // sub_140105820 (GUESS: name)
-    virtual void vf00();
-    virtual void vf01(int ticks);  // slot 1, 16.16 frames
-    unsigned char m_pad08[0x08];
-    unsigned int m_flags10;  // +0x10
-    unsigned char m_pad14[0x04];
-    int m_frame18;  // +0x18, 16.16 frame it started on, -1 for none (GUESS)
-};
 struct MobVfxA00 {
     ~MobVfxA00();       // sub_140102240
     static void operator delete(void* p) { XG::HeapFree(p); }
@@ -99,8 +90,8 @@ public:
     virtual ~MobVfxOwner() {}
     unsigned char m_pad08[0x08];
     void Func121360();  // sub_140121360
-    MobVfx9F0* m_obj10;  // +0x10 (Mob +0x9f0)
-    MobVfx9F0* m_obj18;  // +0x18 (Mob +0x9f8)
+    MobCharge* m_obj10;  // +0x10 (Mob +0x9f0)
+    MobCancelCharge* m_obj18;  // +0x18 (Mob +0x9f8)
     MobVfxA00* m_obj20;  // +0x20 (Mob +0xa00)
     unsigned char m_pad28[0x08];  // total 0x30
 };
@@ -1674,6 +1665,8 @@ private:
     friend class BadStatusProvocation;
     friend class BadStatusStun;
     friend struct MobBadStatus;
+    friend class MobCharge;
+    friend class MobCancelCharge;
     friend struct MobSnapshot;
     friend struct MobStateUtil;
     friend struct MobWaterSplash;
