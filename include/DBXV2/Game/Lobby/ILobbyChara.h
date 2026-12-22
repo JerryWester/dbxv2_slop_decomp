@@ -1,9 +1,14 @@
 #pragma once
 #include <string>
 #include "Eva/EmMath.h"
+#include "Eva/EmRandom.h"
 
 namespace XG {
 namespace Game {
+namespace Common {
+class IChara;
+}
+
 namespace Lobby {
 
 class CharaRide;
@@ -24,12 +29,22 @@ struct LobbyMoveParams {
 
 // GUESS: name. The action (animation) a lobby character plays, ILobbyChara +0x630.
 struct LobbyCharaAction {
+    int sub_140491590();              // 0x140491590
     int IsFinished();                 // 0x140491600 GUESS: name
+    int sub_140491630(int id);        // 0x140491630
 
     unsigned char m_pad00[0x10];
     const LobbyMoveParams* m_params;  // +0x10
     unsigned char m_pad18[0x38];
     int m_id;                         // +0x50
+};
+
+// GUESS: name. The sounds of a character, ILobbyChara +0x5c0. The second
+// argument is a cue number.
+class LobbyCharaSound {
+public:
+    void sub_1404a1870(int arg1, int cue, int arg3);          // 0x1404a1870 plays
+    void sub_1404a1d70(int arg1, int cue, int releaseMs);     // 0x1404a1d70 stops
 };
 
 // GUESS: name. Heights under the character, ILobbyChara +0x5b0.
@@ -114,6 +129,15 @@ public:
     long long GetGroundKind();                                // 0x140488230
     float GetGroundHeight();                                  // 0x1404882d0
     int sub_1404890f0();                                      // 0x1404890f0
+    void sub_1404871e0(int arg);                              // 0x1404871e0
+    Eva::EmVector sub_140487df0();                            // 0x140487df0
+    int sub_140488f80(float height);                          // 0x140488f80
+    int sub_140489080();                                      // 0x140489080
+    int sub_140489100();                                      // 0x140489100
+    int sub_140489560();                                      // 0x140489560
+    void sub_1404899e0();                                     // 0x1404899e0
+    void sub_14048c4a0();                                     // 0x14048c4a0
+    void sub_14048f820(float value);                          // 0x14048f820
     int GetActionId();                                        // 0x1404a53b0
     void* sub_1404ac880();                                    // 0x1404ac880
 
@@ -122,6 +146,10 @@ public:
     void SetVelocity(const Eva::EmVector& velocity) {
         m_velocity810 = velocity;
         m_velocity810.w = 1.0f;
+    }
+    void SetAccel(const Eva::EmVector& accel) {
+        m_accel820 = accel;
+        m_accel820.w = 1.0f;
     }
     int CanMoveCamera() const { return ~(m_flags3c8 >> 4) & 1; }
     int IsAirborne() const { return (m_flags3b4 & LOBBY_CHARA_AIRBORNE) != 0; }
@@ -132,12 +160,17 @@ public:
     unsigned int m_flags3b4;           // +0x3b4 0xc = airborne
     unsigned char m_pad3b8[0x10];      // +0x3b8
     unsigned int m_flags3c8;           // +0x3c8 LobbyCharaFlags
-    unsigned char m_pad3cc[0x48];      // +0x3cc
+    unsigned char m_pad3cc[0x14];      // +0x3cc
+    Eva::EmRandom m_random3e0;         // +0x3e0
+    unsigned char m_pad3f0[0x24];      // +0x3f0
     float m_scale414;                  // +0x414
     unsigned char m_pad418[0x190];     // +0x418
-    void* m_unk5a8;                    // +0x5a8, copied into every state
+    Common::IChara* m_unk5a8;          // +0x5a8, copied into every state
     LobbyGround* m_ground5b0;          // +0x5b0
-    unsigned char m_pad5b8[0x40];      // +0x5b8
+    unsigned char m_pad5b8[0x8];       // +0x5b8
+    LobbyCharaSound* m_unk5c0;         // +0x5c0
+    unsigned char m_pad5c8[0x18];      // +0x5c8
+    unsigned char m_vfxOwner5e0[0x18]; // +0x5e0 the owner given to the Vfx manager
     void* m_unk5f8;                    // +0x5f8
     LobbyCharaUnk600* m_unk600;        // +0x600
     void* m_follow608;                 // +0x608 GUESS: what the character follows
@@ -146,16 +179,19 @@ public:
     Command* m_command628;             // +0x628
     LobbyCharaAction m_action630;      // +0x630
     unsigned char m_pad688[0x38];      // +0x688
-    int m_unk6c0;                      // +0x6c0
+    float m_unk6c0;                    // +0x6c0
     unsigned char m_pad6c4[0x5c];      // +0x6c4
     int m_state_id720;                 // +0x720 current LobbyCharaStateId
-    int m_unk724;                      // +0x724
+    int m_unk724;                      // +0x724 GUESS: the state before the current one
     unsigned char m_pad728[0xc8];      // +0x728
     Eva::EmVector m_position7f0;       // +0x7f0
     unsigned char m_pad800[0x10];      // +0x800
     Eva::EmVector m_velocity810;       // +0x810
     Eva::EmVector m_accel820;          // +0x820
-    unsigned char m_pad830[0x100];     // +0x830
+    unsigned char m_pad830[0xe8];      // +0x830
+    float m_angle918;                  // +0x918 radians
+    float m_angle91c;                  // +0x91c radians
+    unsigned char m_pad920[0x10];      // +0x920
     Eva::EmVector m_forward930;        // +0x930
     float m_unk940;                    // +0x940
     unsigned char m_pad944[0x29c];     // +0x944..+0xbdf (total base size 0xbe0)

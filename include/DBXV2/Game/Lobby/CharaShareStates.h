@@ -1,6 +1,7 @@
 #pragma once
 #include <string.h>
 #include <functional>
+#include <vector>
 #include "Game/Lobby/CharaStateShareBase.h"
 #include "Game/Lobby/CharaShareStateBoostDash.h"
 
@@ -18,36 +19,38 @@ namespace Lobby {
 
 class CharaShareStateFw : public CharaStateShareBase {
 public:
-    explicit CharaShareStateFw(ILobbyChara* chara) : CharaStateShareBase(chara, LOBBY_STATE_FW, -1), m_unknown38(0), m_unknown3c(-1), m_unknown40(0), m_unknown44(-1), m_unknown48(-1), m_unknown50(0), m_unknown54(0), m_unknown58(0), m_unknown5c(0), m_unknown60(0), m_unknown64(0) {}
-    void vf01() override;
-    int vf03(float elapsed) override;
+    explicit CharaShareStateFw(ILobbyChara* chara) : CharaStateShareBase(chara, LOBBY_STATE_FW, -1), m_unknown38(0), m_action3c(-1), m_time40(0.0f), m_idleAction44(-1), m_idleAction48(-1) {}
+    ~CharaShareStateFw() override {}  // 0x1404a2240 (deleting)
+    void vf01() override;              // 0x1404b6ab0
+    int vf03(float elapsed) override;  // 0x1404b6cf0
 
 private:
+    void PlayStandAction();                 // 0x1404b6e70
+    void UpdateIdle(float elapsed);         // 0x1404b6f80
+    void UpdateIdleMotion(float elapsed);   // 0x1404b7120
+
     int m_unknown38;
-    int m_unknown3c;
-    int m_unknown40;
-    int m_unknown44;
-    int m_unknown48;
-    int m_pad4c;
-    int m_unknown50;
-    int m_unknown54;
-    int m_unknown58;
-    int m_unknown5c;
-    int m_unknown60;
-    int m_unknown64;
-    std::function<void(float)> m_func;  // 0x68
+    int m_action3c;                      // -1, or the action to leave when it has ended
+    float m_time40;
+    int m_idleAction44;                  // start of the idle motion
+    int m_idleAction48;                  // its second part
+    std::vector<int> m_idleMotions50;    // the motions to choose from
+    std::function<void(float)> m_update;  // 0x68
 };
 static_assert(sizeof(CharaShareStateFw) == 0xa8, "CharaShareStateFw size");
 
 class CharaShareStateWalk : public CharaStateShareBase {
 public:
     explicit CharaShareStateWalk(ILobbyChara* chara) : CharaStateShareBase(chara, LOBBY_STATE_WALK, -1), m_unknown38(0), m_unknown3c(0), m_unknown40(0), m_unknown44(0), m_unknown48(0), m_unknown4c(0), m_unknown50(0), m_unknown54(0), m_unknown58(-1), m_unknown60(0), m_unknown64(0), m_unknown68(0) {}
+    ~CharaShareStateWalk() override { sub_1404ba750(); }  // 0x1404a2670 (deleting)
     void vf01() override;
     void vf02() override;
     int vf03(float elapsed) override;
     float vf05() override;
 
 private:
+    void sub_1404ba750();  // 0x1404ba750, one body for Walk and Run; not slot 2
+
     int m_unknown38;
     int m_unknown3c;
     int m_unknown40;
@@ -67,6 +70,7 @@ static_assert(sizeof(CharaShareStateWalk) == 0x70, "CharaShareStateWalk size");
 class CharaShareStateRun : public CharaStateShareBase {
 public:
     explicit CharaShareStateRun(ILobbyChara* chara) : CharaStateShareBase(chara, LOBBY_STATE_RUN, -1), m_unknown38(0), m_unknown3c(0), m_unknown40(0), m_unknown44(0), m_unknown48(0), m_unknown4c(0), m_unknown50(0), m_unknown54(0), m_unknown58(-1), m_unknown60(0), m_unknown64(0), m_unknown68(0) {}
+    ~CharaShareStateRun() override { sub_1404ba750(); }  // 0x1404a25a0 (deleting)
     void vf01() override;
     void vf02() override;
     int vf03(float elapsed) override;
@@ -74,6 +78,8 @@ public:
     float vf06() override;
 
 private:
+    void sub_1404ba750();  // 0x1404ba750, one body for Walk and Run; not slot 2
+
     int m_unknown38;
     int m_unknown3c;
     int m_unknown40;
@@ -108,23 +114,23 @@ static_assert(sizeof(CharaShareStateJump) == 0x50, "CharaShareStateJump size");
 
 class CharaShareStateRise : public CharaStateShareBase {
 public:
-    explicit CharaShareStateRise(ILobbyChara* chara) : CharaStateShareBase(chara, LOBBY_STATE_RISE, -1), m_unknown38(0) {}
-    void vf01() override;
-    void vf02() override;
-    int vf03(float elapsed) override;
-    float vf05() override;
+    explicit CharaShareStateRise(ILobbyChara* chara) : CharaStateShareBase(chara, LOBBY_STATE_RISE, -1), m_started38(0) {}
+    void vf01() override;              // 0x1404b9c80
+    void vf02() override;              // 0x1404b9c30
+    int vf03(float elapsed) override;  // 0x1404b9ce0
+    float vf05() override;             // 0x14011b7e0 (folded)
 
 private:
-    int m_unknown38;
+    int m_started38;  // the rise action plays
 };
 static_assert(sizeof(CharaShareStateRise) == 0x40, "CharaShareStateRise size");
 
 class CharaShareStateFall : public CharaStateShareBase {
 public:
     explicit CharaShareStateFall(ILobbyChara* chara) : CharaStateShareBase(chara, LOBBY_STATE_FALL, -1) {}
-    void vf01() override;
-    void vf02() override;
-    int vf03(float elapsed) override;
+    void vf01() override;              // 0x1404b63c0
+    void vf02() override;              // 0x1404b6390 (folded with SuiteHeight)
+    int vf03(float elapsed) override;  // 0x1404b6450
 };
 static_assert(sizeof(CharaShareStateFall) == 0x38, "CharaShareStateFall size");
 
@@ -147,9 +153,9 @@ static_assert(sizeof(CharaShareStateFreeFall) == 0x50, "CharaShareStateFreeFall 
 class CharaShareStateSuiteHeight : public CharaStateShareBase {
 public:
     explicit CharaShareStateSuiteHeight(ILobbyChara* chara) : CharaStateShareBase(chara, LOBBY_STATE_SUITE_HEIGHT, -1) {}
-    void vf01() override;
-    void vf02() override;
-    int vf03(float elapsed) override;
+    void vf01() override;              // 0x1404bab80
+    void vf02() override;              // 0x1404b6390 (folded with Fall)
+    int vf03(float elapsed) override;  // 0x1404bac20
 };
 static_assert(sizeof(CharaShareStateSuiteHeight) == 0x38, "CharaShareStateSuiteHeight size");
 
@@ -166,39 +172,40 @@ static_assert(sizeof(CharaShareStateRideStart) == 0x40, "CharaShareStateRideStar
 
 class CharaShareStateRideFw : public CharaStateShareBase {
 public:
-    explicit CharaShareStateRideFw(ILobbyChara* chara) : CharaStateShareBase(chara, LOBBY_STATE_FW, -1), m_unknown38(0), m_unknown3c(-1), m_unknown40(0), m_unknown44(-1), m_unknown48(-1), m_unknown50(0), m_unknown54(0), m_unknown58(0), m_unknown5c(0), m_unknown60(0), m_unknown64(0) {}
-    void vf01() override;
-    int vf03(float elapsed) override;
-    void vf04(float elapsed) override;
+    explicit CharaShareStateRideFw(ILobbyChara* chara) : CharaStateShareBase(chara, LOBBY_STATE_FW, -1), m_unknown38(0), m_action3c(-1), m_time40(0.0f), m_idleAction44(-1), m_idleAction48(-1) {}
+    ~CharaShareStateRideFw() override {}  // 0x1404a2430 (deleting)
+    void vf01() override;               // 0x1404b91c0
+    int vf03(float elapsed) override;   // 0x1404b9310
+    void vf04(float elapsed) override;  // 0x1404b8650 (folded with RideBoost)
 
 private:
+    void UpdateNone(float elapsed);     // 0x14001f580 (folded, empty)
+    void UpdateIdleMotion(float elapsed);  // GUESS: not in retail, see the definition
+
     int m_unknown38;
-    int m_unknown3c;
-    int m_unknown40;
-    int m_unknown44;
-    int m_unknown48;
-    int m_pad4c;
-    int m_unknown50;
-    int m_unknown54;
-    int m_unknown58;
-    int m_unknown5c;
-    int m_unknown60;
-    int m_unknown64;
-    std::function<void(float)> m_func;  // 0x68
+    int m_action3c;                      // -1, or the action to leave when it has ended
+    float m_time40;
+    int m_idleAction44;                  // start of the idle motion
+    int m_idleAction48;                  // its second part
+    std::vector<int> m_idleMotions50;    // the motions to choose from
+    std::function<void(float)> m_update;  // 0x68
 };
 static_assert(sizeof(CharaShareStateRideFw) == 0xa8, "CharaShareStateRideFw size");
 
 class CharaShareStateRideRun : public CharaStateShareBase {
 public:
-    explicit CharaShareStateRideRun(ILobbyChara* chara) : CharaStateShareBase(chara, LOBBY_STATE_RUN, -1), m_unknown38(0), m_unknown3c(0), m_unknown40(0), m_unknown44(0), m_unknown48(0), m_unknown4c(0), m_unknown50(0), m_unknown54(0), m_unknown58(-1), m_unknown60(0), m_unknown64(0) {}
-    void vf01() override;
-    void vf02() override;
-    int vf03(float elapsed) override;
-    void vf04(float elapsed) override;
-    float vf05() override;
-    float vf06() override;
+    explicit CharaShareStateRideRun(ILobbyChara* chara) : CharaStateShareBase(chara, LOBBY_STATE_RUN, -1), m_unknown38(0), m_unknown3c(0), m_unknown40(0), m_unknown44(0), m_unknown48(0), m_unknown4c(0), m_unknown50(0), m_time54(0.0f), m_unknown58(-1), m_sound60(nullptr) {}
+    ~CharaShareStateRideRun() override { vf02(); }  // 0x1404a2550 (deleting)
+    void vf01() override;                           // 0x1404b9640
+    void vf02() override;                           // 0x1404b9590
+    int vf03(float elapsed) override;               // 0x1404b9810
+    void vf04(float elapsed) override;              // 0x1404b8650 (folded with RideBoost)
+    float vf05() override;                          // 0x1404b95e0
+    float vf06() override;                          // 0x1404b9600
 
 private:
+    void UpdateSound();
+
     int m_unknown38;
     int m_unknown3c;
     int m_unknown40;
@@ -206,74 +213,59 @@ private:
     int m_unknown48;
     int m_unknown4c;
     int m_unknown50;
-    int m_unknown54;
-    int m_unknown58;
-    int m_pad5c;
-    int m_unknown60;
-    int m_unknown64;
+    float m_time54;     // seconds since the action started
+    int m_unknown58;    // the last action
+    Sound::Handle* m_sound60;
 };
 static_assert(sizeof(CharaShareStateRideRun) == 0x68, "CharaShareStateRideRun size");
 
 class CharaShareStateRideReboost : public CharaStateShareBase {
 public:
-    explicit CharaShareStateRideReboost(ILobbyChara* chara) : CharaStateShareBase(chara, LOBBY_STATE_FW, -1), m_unknown38(0), m_unknown3c(-1), m_unknown40(0), m_unknown48(0), m_unknown4c(0), m_unknown50(0), m_unknown54(0), m_unknown58(0), m_unknown5c(0) {}
+    explicit CharaShareStateRideReboost(ILobbyChara* chara) : CharaStateShareBase(chara, LOBBY_STATE_FW, -1), m_unknown38(0), m_action3c(-1), m_time40(0.0f) {}
+    ~CharaShareStateRideReboost() override {}  // 0x1404a24c0 (deleting)
     void vf01() override;
     int vf03(float elapsed) override;
     void vf04(float elapsed) override;
 
 private:
     int m_unknown38;
-    int m_unknown3c;
-    int m_unknown40;
-    int m_pad44;
-    int m_unknown48;
-    int m_unknown4c;
-    int m_unknown50;
-    int m_unknown54;
-    int m_unknown58;
-    int m_unknown5c;
-    std::function<void(float)> m_func;  // 0x60
+    int m_action3c;
+    float m_time40;
+    std::vector<int> m_idleMotions48;
+    std::function<void(float)> m_update;  // 0x60
 };
 static_assert(sizeof(CharaShareStateRideReboost) == 0xa0, "CharaShareStateRideReboost size");
 
 class CharaShareStateRideBrake : public CharaStateShareBase {
 public:
-    explicit CharaShareStateRideBrake(ILobbyChara* chara) : CharaStateShareBase(chara, LOBBY_STATE_FW, -1), m_unknown38(0), m_unknown3c(-1), m_unknown40(0), m_unknown48(0), m_unknown4c(0), m_unknown50(0), m_unknown54(0), m_unknown58(0), m_unknown5c(0) {}
+    explicit CharaShareStateRideBrake(ILobbyChara* chara) : CharaStateShareBase(chara, LOBBY_STATE_FW, -1), m_unknown38(0), m_action3c(-1), m_time40(0.0f) {}
+    ~CharaShareStateRideBrake() override {}  // 0x1404a2310 (deleting)
     void vf01() override;
     int vf03(float elapsed) override;
     void vf04(float elapsed) override;
 
 private:
+    int GetBrakeAction();
+
     int m_unknown38;
-    int m_unknown3c;
-    int m_unknown40;
-    int m_pad44;
-    int m_unknown48;
-    int m_unknown4c;
-    int m_unknown50;
-    int m_unknown54;
-    int m_unknown58;
-    int m_unknown5c;
-    std::function<void(float)> m_func;  // 0x60
+    int m_action3c;
+    float m_time40;
+    std::vector<int> m_idleMotions48;
+    std::function<void(float)> m_update;  // 0x60
 };
 static_assert(sizeof(CharaShareStateRideBrake) == 0xa0, "CharaShareStateRideBrake size");
 
 class CharaShareStateRideCrash : public CharaStateShareBase {
 public:
-    explicit CharaShareStateRideCrash(ILobbyChara* chara) : CharaStateShareBase(chara, LOBBY_STATE_FW, -1), m_unknown38(0), m_unknown40(0), m_unknown44(0), m_unknown48(0), m_unknown4c(0), m_unknown50(0), m_unknown54(0) {}
+    explicit CharaShareStateRideCrash(ILobbyChara* chara) : CharaStateShareBase(chara, LOBBY_STATE_FW, -1), m_unknown38(0) {}
+    ~CharaShareStateRideCrash() override {}  // 0x1404a23a0 (deleting)
     void vf01() override;
     int vf03(float elapsed) override;
 
 private:
     int m_unknown38;
-    int m_pad3c;
-    int m_unknown40;
-    int m_unknown44;
-    int m_unknown48;
-    int m_unknown4c;
-    int m_unknown50;
-    int m_unknown54;
-    std::function<void(float)> m_func;  // 0x58
+    std::vector<int> m_idleMotions40;
+    std::function<void(float)> m_update;  // 0x58
 };
 static_assert(sizeof(CharaShareStateRideCrash) == 0x98, "CharaShareStateRideCrash size");
 
@@ -291,6 +283,7 @@ public:
         m_func = nullptr;
         m_unknown78 = 0;
     }
+    ~CharaShareStateTeleport() override {}  // 0x1404a25f0 (deleting)
     void vf01() override;
     void vf02() override;
     int vf03(float elapsed) override;
@@ -366,7 +359,7 @@ public:
         m_timer5c.m_value = 0;
         m_unknown60 = 0;
         m_unknown64 = -1;
-        m_unknown68 = 0;
+        m_unknown68 = 0.0f;
         m_timer190.m_value = 0;
     }
     ~CharaShareStateRideBoost() override;  // 0x1404b8330
@@ -391,7 +384,7 @@ private:
     LobbyFrameTimer m_timer5c;
     int m_unknown60;
     int m_unknown64;
-    int m_unknown68;
+    float m_unknown68;
     int m_pad6c;
     Sound::Handle* m_effects[36];  // 0x70
     LobbyFrameTimer m_timer190;

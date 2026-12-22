@@ -11,7 +11,7 @@ class ILobbyChara;
 class ICharaState {
 public:
     ICharaState(ILobbyChara* chara, int stateId)
-        : m_chara(chara), m_active(0), m_unknown14(0), m_state_id(stateId) {}
+        : m_chara(chara), m_active(0), m_time14(0.0f), m_state_id(stateId) {}
     virtual ~ICharaState() {}
     virtual void vf01();
     virtual void vf02();
@@ -23,7 +23,7 @@ public:
 protected:
     ILobbyChara* m_chara;      // 0x08
     unsigned int m_active;     // 0x10, set/cleared by vf01/vf02.
-    unsigned int m_unknown14;  // 0x14, cleared by vf01; meaning/type unreviewed.
+    float m_time14;            // 0x14 seconds in the state, cleared by vf01.
     int m_state_id;            // 0x18 LobbyCharaStateId
 };
 

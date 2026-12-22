@@ -27,7 +27,7 @@ public:
         m_unk58.m_value = 0;
         m_unk5c = 0;
         m_unk60 = -1;
-        m_unk64 = 0;
+        m_unk64 = 0.0f;
         m_unk188.m_value = 0;
     }
     virtual ~CharaShareStateBoostDash();
@@ -42,7 +42,7 @@ private:
     LobbyFrameTimer m_unk58; // 0x58 dash time left, in 1/0x3c0000 s
     unsigned int m_unk5c;    // 0x5c
     int m_unk60;             // 0x60
-    int m_unk64;             // 0x64
+    float m_unk64;           // 0x64
     void* m_effects[36];     // 0x68..0x187 (0x120 bytes)
     LobbyFrameTimer m_unk188;  // 0x188
 };

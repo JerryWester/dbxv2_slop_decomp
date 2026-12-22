@@ -7050,6 +7050,21 @@ discoveries = ["Claim #348 initial untouched scope review only: approximately 1.
 scope_functions = ["0x1404a22d0", "0x1404b8330", "0x1404b83b0", "0x1404b8410", "0x1404b8430", "0x1404b8470", "0x1404b8650", "0x1404b8660"]
 
 [[unit]]
+module = "DBXV2"
+name = "Game/Lobby/CharaShareStateRideRun"
+band = 2
+reason = "Issue #1579: exploration, lobby ride state. All 5 functions exact."
+scope_reviewed = true
+layout_known = true
+scope_notes = "The own slots of the vtable. The deleting destructor is emitted by the factory in Game/Lobby/CharaStateShareBase (#1611). Slot 4 (0x1404b8650) is folded and listed with CharaShareStateRideBoost."
+class_recovery = "partial"
+recovery_notes = "Size 0x68. Known: time since the action started +0x54, last action +0x58, sound handle +0x60. The words +0x38..+0x50 are only cleared here."
+behavior = "Riding at speed. Entering it plays the run action, brings a slow ride up to its normal speed and starts the ride effect for normal or fast speed. While running it places the ride sound relative to the camera, returns to teleport after a crash and passes the stick tilt to the model. Leaving it releases the sound over 500 ms."
+elapsed_hours = 0.7
+discoveries = ["An inline helper SetVelocity(chara, speed, direction), whose arguments are evaluated right to left, gives the register use of the retail scale.", "Writing ride->GetFastSpeed() < Length(v) with the call on the left delays the length computation until after the call.", "The destructor calls the same body as slot 2 (0x1404b9590)."]
+scope_functions = ["0x1404b9590", "0x1404b95e0", "0x1404b9600", "0x1404b9640", "0x1404b9810"]
+
+[[unit]]
 module = "xgcore"
 name = "GE/Surface"
 band = 3
