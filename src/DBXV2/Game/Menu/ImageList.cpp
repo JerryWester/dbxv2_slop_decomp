@@ -140,6 +140,13 @@ void ImageList::Open(int start, int mode) {
     SetState(&ImageList::StateLoad);
 }
 
+int ImageList::vf07() { return OggyBase::vf07() && HasStateMask(kMaskReady); }
+
+void ImageList::vf11(Eva::EmDrawContext* context) {
+    if (IsSuspended() || !HasStateMask(kMaskStart)) return;
+    OggyBase::vf11(context);
+}
+
 void ImageList::vf09(float elapsed) {
     if (IsSuspended()) return;
     Update();

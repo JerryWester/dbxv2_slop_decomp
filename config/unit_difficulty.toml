@@ -11756,7 +11756,7 @@ recovery_notes = "All functions are written. Eight bytes at 0x1d8 are unknown; t
 behavior = "Button guide of the photo menus: builds the line of button icons and captions for one of fourteen guides, with other icons for the keyboard, when the guide or the controller changes."
 elapsed_hours = 0.16
 iterations = 29
-discoveries = ["#1720: tried for the inlined clearing: clear, erase, resize, assign with a count or a string, replace, insert, and /Ob1; clear and erase store the length before they take the pointer, retail does it the other way round as assign(pointer, count) does.", "#1720: a case with the body of the default keeps its own entry in the jump table; case 0 grouped with default is dropped from it."]
+discoveries = ["#1720: tried for the inlined clearing: clear, erase, resize, assign with a count or a string, replace, insert, and /Ob1; clear and erase store the length before they take the pointer, retail does it the other way round as assign(pointer, count) does.", "#1720: a case with the body of the default keeps its own entry in the jump table; case 0 grouped with default is dropped from it.", "#1735 (no source change): the number of uses of assign does not decide it. Our objects of PhotoButton, ImageFull, AutoTalk and ImageList each have one call of assign, and a file with a single assignment from a pointer still calls it, also with /Ob1, /O1, /Os, /std:c++17 and /permissive-. cl folds _Reallocate_for into assign (0x11a bytes for char, 0x144 for wchar_t). Retail ImageFull has assign inline but calls _Reallocate_for (0x14025e020, five callers); retail AutoTalk has both inline. The open question is what kept that helper apart."]
 deferred_reason = "#1720: UpdateGuide has the right behaviour, branches and calls, but retail inlines std::wstring::assign(L\"\", 0) after the swap and cl calls it here. Retry when a unit shows how retail inlines assign(pointer, count); the constructor of ImageFull (#1702) has the same difference."
 
 [[unit]]
@@ -14236,6 +14236,23 @@ iterations = 22
 blockers = ["Shared std::map::find investigation: retail keeps the find result in rcx where v141 here uses rax (also DArtMovieSearch); IsRecordVisible and ??_G need the evidence in deferred_reason."]
 deferred_reason = "Register-allocation-only differences in the inlined std::map::find for nine slots after the loop shapes (range-for, cached end) were fixed; IsRecordVisible's bitset-building loop shape and ??_G inline-vs-out-of-line dtor remain."
 discoveries = ["#1142 made DArtSearchSystem::m_data a void* read through an inline Data() accessor (movie search uses a different data layout); all #1135 results unchanged.", "Claim #1135: range-for over the map and vectors was required for vf15 (exact) and fixed size of vf11/vf04; an explicit iterator loop reloads end() every iteration.", "Trying const_iterator, lower_bound+compare, a pointer-returning helper and size_t return for vf08 did not reproduce retail's find register choice; the pointer helper did reproduce the find part, so the difference lies in how the result is consumed."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Menu/DArtImageList"
+band = 4
+reason = "#1733: 31 functions; the largest is the picture update with 804 bytes, the cursor movement has 644."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1733: RTTI names Procedure::Single<DArtImageList> and Menu::OggyBaseSe as the parents; vtables 0x1410a6e08 and 0x1410a6e20. All functions of the class and Single<DArtImageList>::Finish. vf07, vf11, the wait state and Finish are folded with ImageList (#1730) and other lists."
+scope_functions = ["0x1404c21c0", "0x1404c2450", "0x1404c24e0", "0x1404c2530", "0x1404c25d0", "0x1404c2740", "0x1404c2780", "0x1404c2800", "0x1404c2820", "0x1404c2840", "0x1404c2860", "0x1404c2870", "0x1404c28c0", "0x1404c2900", "0x1404c2950", "0x1404c2a20", "0x1404c2cb0", "0x1404c2d10", "0x1404c2d70", "0x1404c3210", "0x1404c3250", "0x1404c3300", "0x1404c3320", "0x1404c33b0", "0x1404c3400", "0x1404c3460", "0x1404c34b0", "0x1404c3500", "0x1404c3590", "0x1404c3600", "0x1404c3930"]
+class_recovery = "partial"
+recovery_notes = "#1733: 30/31 functions exact. Created by DArtIllustViewer and DArtMovieViewer. MoveCursor (0x1404c2a20) is written completely and has the retail size; see discoveries. The meaning of three values per picture (0x84 to 0x8c) is open. Names are guesses, those of the movie functions come from the movie."
+behavior = "Scrolling grid of the art book: loads the movie, looks up its functions, keeps one cursor per filter in a state owned by the caller, fills twelve pictures with number, texture and flags, moves by picture, row, page and edge with wrapping, and drives the scroll bar, the filters and the icons."
+elapsed_hours = 0.15
+iterations = 11
+discoveries = ["#1733: two int members set to zero one after the other through a reference become one 8-byte store; assigning Cursor() goes through a stack copy.", "#1733: ResetCursors contains the two movie calls of SendCursor inline while the other callers call SendCursor; no inline keyword reproduces both, so the calls are written out there.", "#1733: in MoveCursor an inlined scroll helper that returns 1 early when nothing scrolls gives the retail order of the wrap branches, but the function still differs and no such helper is known, so it was left out. The row count is computed inside the loop, after the reference to the cursor."]
+deferred_reason = "MoveCursor 0x1404c2a20: retail puts the full step before the single step after the wrap test, loads the cursor array before the row count is computed and holds index and filter in other registers."
 
 [[unit]]
 module = "DBXV2"

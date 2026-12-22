@@ -22,7 +22,9 @@ public:
 
     ImageList();                        // 0x140538fc0
     ~ImageList() override;              // 0x140539250, ??_G 0x140539330
+    int vf07() override;                // folded, 0x1404c28c0
     void vf09(float elapsed) override;  // 0x1405398a0
+    void vf11(Eva::EmDrawContext* context) override;  // folded, 0x1404c2740
 
     void AddFilterText(const wchar_t* text);  // 0x1405393d0
     void End();                               // 0x1405394b0
