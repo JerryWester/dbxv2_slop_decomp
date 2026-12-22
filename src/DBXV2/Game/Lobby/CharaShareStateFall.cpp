@@ -13,7 +13,7 @@ const int ACTION_FALL = 0xe;
 const int ACTION_FALL_END = 0x12;
 const int CUE_FALL_LOOP = 0x58;
 const int CUE_FALL_END = 0x5b;
-const long long GROUND_NO_FLY = 0x10;  // in GetGroundKind
+const long long GROUND_NO_LANDING = 0x10;  // in GetGroundKind; the character takes off again there
 
 }  // namespace
 
@@ -59,7 +59,7 @@ int CharaShareStateFall::vf03(float) {
         return CheckMovementOrIdle(0, 0);
     }
     if (GetAction()->m_id != ACTION_FALL_END && m_chara->CheckGroundContact() != 0) {
-        if ((m_chara->GetGroundKind() & GROUND_NO_FLY) != 0) {
+        if ((m_chara->GetGroundKind() & GROUND_NO_LANDING) != 0) {
             return LOBBY_STATE_FW;
         }
         m_chara->sub_1404899e0();

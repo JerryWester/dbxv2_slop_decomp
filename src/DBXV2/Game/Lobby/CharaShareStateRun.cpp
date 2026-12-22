@@ -25,7 +25,7 @@ const float GROUND_MARGIN = 0.01f;
 const float MIN_ACTION_TIME = 4.0f / 30.0f;
 const float LEAVE_GROUND_TIME = 0.5f;
 const float LAND_HEIGHT = 0.7f;
-const long long GROUND_NO_FLY = 0x10;  // in GetGroundKind
+const long long GROUND_NO_LANDING = 0x10;  // in GetGroundKind; the character takes off again there
 const unsigned int FLAG_KEEP_RUNNING = 0x1000000;  // in m_flags3c8
 
 inline int IsAirAction(int action) {
@@ -213,7 +213,7 @@ inline long long CharaShareStateRun::IsFlightWanted() {
     if (m_rising3c != 0 || m_falling40 != 0) {
         return 1;
     }
-    return m_chara->GetGroundKind() & GROUND_NO_FLY;
+    return m_chara->GetGroundKind() & GROUND_NO_LANDING;
 }
 
 // Not exact: rax and rcx are exchanged around the last call, and retail loads

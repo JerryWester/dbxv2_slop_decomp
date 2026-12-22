@@ -16,7 +16,7 @@ extern LobbyUnk588678* dat_141588678;
 namespace {
 
 enum ScriptAction {
-    ACTION_STAND = 0xc,
+    ACTION_BOOST_DASH_END = 0xc,
     // Waiting, as in CharaShareStateNone.
     ACTION_WAIT_START = 0x5a,
     ACTION_WAIT_MOTION = 0x5b,
@@ -53,7 +53,7 @@ void CharaShareStateScript::vf02() {
 }
 
 int CharaShareStateScript::vf03(float elapsed) {
-    if ((GetAction()->m_id == ACTION_STAND || sub_1404a5ba0(GetAction()->m_id) != 0) && GetAction()->sub_140491590() != 0) {
+    if ((GetAction()->m_id == ACTION_BOOST_DASH_END || sub_1404a5ba0(GetAction()->m_id) != 0) && GetAction()->sub_140491590() != 0) {
         m_chara->sub_1404871e0(1);
     }
     if (m_chara->m_unk39c == 0 && dat_141588678 != nullptr) {

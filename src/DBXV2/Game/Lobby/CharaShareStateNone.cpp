@@ -13,7 +13,7 @@ extern int dat_1414b95c0;  // the waiting motion chosen last, by any character
 namespace {
 
 enum NoneAction {
-    ACTION_STAND = 0xc,
+    ACTION_BOOST_DASH_END = 0xc,
     ACTION_JUMP_DOWN = 0x11,
     ACTION_LEAVE = 0x13,
     ACTION_ARRIVE = 0x14,
@@ -35,7 +35,7 @@ enum NoneAction {
 
 const float MAX_ACTION_TIME = 3.0f;
 const int WAIT_MOTION_COUNT = 2;
-const long long GROUND_KIND_NO_FLOOR = 0x10;  // GUESS: name; the state teleports the character back
+const long long GROUND_NO_LANDING = 0x10;  // in GetGroundKind; the state teleports the character back
 
 }  // namespace
 
@@ -66,7 +66,7 @@ void CharaShareStateNone::vf01() {
                 m_chara->sub_1404871e0(1);
             }
         } else if (m_previousAction38 == 0xa || m_previousAction38 == 0xb) {
-            m_chara->PlayAction(ACTION_STAND, 1, 0);
+            m_chara->PlayAction(ACTION_BOOST_DASH_END, 1, 0);
         } else if (CControlAdaptor::GetInstance()->sub_1403b1270() != 0) {
             if (m_chara->IsAirborne()) {
                 m_chara->PlayAction(ACTION_AIR_WAIT_START, 1, 0);
@@ -125,14 +125,14 @@ int CharaShareStateNone::UpdateJump(float elapsed) {
     m_time14 += elapsed;
     if ((m_chara->m_flags3c8 & LOBBY_CHARA_NO_AIR) != 0 && m_chara->IsAirborne()) {
         if (CheckJumpLanding(0, m_startY44) != 0 &&
-            ((m_chara->GetGroundKind() & GROUND_KIND_NO_FLOOR) == 0 || m_chara->GetGroundKind() == GROUND_KIND_NO_FLOOR) &&
+            ((m_chara->GetGroundKind() & GROUND_NO_LANDING) == 0 || m_chara->GetGroundKind() == GROUND_NO_LANDING) &&
             (GetAction()->m_id == ACTION_JUMP_DOWN || GetAction()->m_id == ACTION_JUMP_DOWN_WALK_ONLY)) {
             m_chara->sub_1404899e0();
             m_chara->sub_1404871e0(1);
             m_chara->m_flags3b4 &= ~LOBBY_CHARA_OWN_VELOCITY;
             m_chara->SetVelocity(Eva::EmMathConst::vZero);
             m_chara->SetAccel(Eva::EmMathConst::vZero);
-            if (m_chara->GetGroundKind() == GROUND_KIND_NO_FLOOR) {
+            if (m_chara->GetGroundKind() == GROUND_NO_LANDING) {
                 m_time14 = 0.0f;
                 int action = SelectTeleportAction(m_chara, ACTION_LEAVE, ACTION_LEAVE_WALK_ONLY, ACTION_LEAVE_RIDE, ACTION_LEAVE_RIDE3);
                 m_chara->PlayAction(action, 1, 0);
