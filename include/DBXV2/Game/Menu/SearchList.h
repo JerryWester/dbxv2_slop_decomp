@@ -8,6 +8,7 @@
 #include <string>
 
 namespace XG { namespace Game { namespace Menu {
+struct SearchSourceDea40;
 
 // Scrolling list of avatars or parties (SEARCH_LIST.iggy): search results,
 // favorites, recent players, party members and, in derived classes, rankings.
@@ -46,6 +47,7 @@ public:
     int Add(const SearchSource2130* source);
     int Add(const SearchSource2200* source);
     int Add(const SearchSource22d0* source);
+    int sub_1405dea40(const SearchSourceDea40* source);  // adds a recent player
     int sub_1405deda0();
     int GetSelectedValue68();
     unsigned __int64 GetSelectedId();

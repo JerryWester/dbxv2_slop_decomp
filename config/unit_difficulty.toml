@@ -13219,6 +13219,21 @@ iterations = 1
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/FlowRecentList"
+band = 3
+reason = "#1597: exploration queue, class expansion next to the matched Flow units. 5/5 functions exact with MSVC v141 and inline_level 2."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Vtable 0x1410b5d48 (18 slots): own slots are the deleting destructor, vf09 and vf11. RTTI names OggyBaseSe as the only parent, not FlowBase. 0x14052e5e0 is the destructor of the vector of recent players that the constructor fills; only cleanup code calls it."
+scope_functions = ["0x14052e440", "0x14052e5e0", "0x14052e670", "0x14052e700", "0x14052e750"]
+class_recovery = "partial"
+recovery_notes = "The records of the recent players are opaque (0xc8 bytes). The session calls, SearchList 0x1405dea40 and RecordMain are external. The object size was not checked against its allocations."
+behavior = "List of recently met players: the constructor opens the list and fills it from the session, vf09 opens the record screen of the selected player, returns to the list afterwards and passes on the result of the record screen."
+iterations = 2
+discoveries = ["The fill loop compares end() with the iterator, not the iterator with end()."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/GaugeSatiety"
 band = 1
 reason = "Issue #724: class expansion of the generated deleting-destructor-only group Game/Menu/GaugeSatiety (DBXV2 non-generated prospective/extension queues exhausted). RTTI/vtable/ctor review found a 0x200-byte Menu::OggyBaseSe subclass with 6 own functions; 6/6 (515/515 bytes) match exact with MSVC v141."

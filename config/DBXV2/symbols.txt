@@ -24778,11 +24778,11 @@
 0x14052e1b0 0xdf ?OpenList@FlowPartySearch@Menu@Game@XG@@UEAAXXZ kind=func
 0x14052e290 0xe5 ?StartSearch@FlowPartySearch@Menu@Game@XG@@UEAAXXZ kind=func
 0x14052e380 0xb1 ?OpenSetting@FlowPartySearch@Menu@Game@XG@@UEAAXXZ kind=func
-0x14052e440 0x19b XG::Game::Menu::FlowRecentList::FlowRecentList_ctor_or_dtor_1 kind=func  # guess
-0x14052e5e0 0x83 sub_14052e5e0 kind=func
+0x14052e440 0x19b ??0FlowRecentList@Menu@Game@XG@@QEAA@XZ kind=func
+0x14052e5e0 0x83 ??1?$vector@USearchSourceDea40@Menu@Game@XG@@V?$allocator@USearchSourceDea40@Menu@Game@XG@@@std@@@std@@QEAA@XZ kind=func
 0x14052e670 0x8e ??_GFlowRecentList@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x14052e700 0x4a XG::Game::Menu::FlowRecentList::vf11 kind=func  # guess
-0x14052e750 0x263 XG::Game::Menu::FlowRecentList::vf09 kind=func  # guess
+0x14052e700 0x4a ?vf11@FlowRecentList@Menu@Game@XG@@UEAAXPEAVEmDrawContext@Eva@4@@Z kind=func
+0x14052e750 0x263 ?vf09@FlowRecentList@Menu@Game@XG@@UEAAXM@Z kind=func
 0x14052e9c0 0x18a XG::Game::Menu::FoodSelect::FoodSelect_ctor_or_dtor_1 kind=func  # guess
 0x14052eb50 0x103 XG::Game::Menu::FoodSelect::vf00 kind=func  # guess
 0x14052ec60 0x5f XG::Game::Menu::FoodSelect::vf11 kind=func  # guess

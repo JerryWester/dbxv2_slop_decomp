@@ -1,10 +1,16 @@
 #pragma once
 #include "Game/Menu/FlowBase.h"
+#include <vector>
 
 namespace XG { namespace Game { namespace Menu {
 struct AvatarSearchParam;
 struct PartySearchParam;
 struct PartyInfo;
+
+// GUESS: names. Record of a recently met player; only its size is used.
+struct SearchSourceDea40 {
+    unsigned char unknown[0xc8];
+};
 
 // GUESS: names. Listeners of the finished searches.
 class SearchListenerList {
@@ -17,6 +23,7 @@ public:
 // search and list flows use. The functions are external.
 struct SearchSession {
     PartyInfo* sub_1407301b0();                         // current party
+    void sub_140730520(std::vector<SearchSourceDea40>* out);  // recent players
     int sub_140730d10();
     int sub_140730e80();
     int sub_140730ec0(unsigned __int64 id);

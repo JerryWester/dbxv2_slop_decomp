@@ -4997,6 +4997,12 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Menu/FlowRecentList"
+complete = true
+inline_level = 2
+functions = ["0x14052e440", "0x14052e5e0", "0x14052e670", "0x14052e700", "0x14052e750"]
+
+[[unit]]
 name = "Game/Menu/GaugeSatiety"
 complete = true
 functions = ["0x14052f420", "0x14052f500", "0x14052f550", "0x14052f580", "0x14052f5a0", "0x14052f5f0"]
