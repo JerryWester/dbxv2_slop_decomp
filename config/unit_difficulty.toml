@@ -7192,6 +7192,23 @@ discoveries = []
 scope_functions = ["0x1404bab80", "0x1404bac20"]
 
 [[unit]]
+module = "DBXV2"
+name = "Game/Lobby/CharaShareStateWalk"
+band = 3
+reason = "Issue #1628: exploration, lobby walk state found by RTTI and vtable. 3/4 functions exact."
+scope_reviewed = true
+layout_known = true
+scope_notes = "The slots of vtable 0x14109f7f8 that are not shared, and two helpers. Slot 2, StopSound and UpdateVerticalMove are folded with CharaShareStateRun and listed there; slot 5 is the folded return of 0.125 at 0x14011b7e0."
+class_recovery = "partial"
+recovery_notes = "Size 0x70, laid out like CharaShareStateRun with next state is run at +0x68. Not exact: UpdateAction."
+behavior = "Walking. Works like the run state with the walk actions and a stick threshold of 0.05. Where the lobby allows only walking, a jump input or bit 0x800000 of the character flags sets bit 0x40000, as in the standing state."
+elapsed_hours = 0.2
+iterations = 1
+deferred_reason = "UpdateAction (0x353 bytes, ours 0x343) has the same open difference as CharaShareStateRun::UpdateAction, see there."
+discoveries = ["Compared with CharaShareStateRun, the vertical input and the action change test ILobbyChara +0x39c (own character) where run calls 0x140489080."]
+scope_functions = ["0x1404bb5f0", "0x1404bb750", "0x1404bbad0", "0x1404bbe30"]
+
+[[unit]]
 module = "xgcore"
 name = "GE/Surface"
 band = 3
