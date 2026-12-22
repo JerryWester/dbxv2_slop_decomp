@@ -1,6 +1,7 @@
 #pragma once
 #include <list>
 #include <vector>
+#include "Game/Common/CharaAnimation.h"
 #include "XG/Api.h"
 #include "XG/Heap.h"
 #include "XG/Monitor.h"
@@ -334,23 +335,6 @@ struct CharaDataFile {
     float unk34;                      // +0x34
     unsigned char m_pad38[0x08];
     float unk40;                      // +0x40 (vf107)
-};
-
-// Element type of the +0x58 array (0x138 bytes, constructor 0x14028b4c0).
-class CharaAnimation {
-public:
-    explicit CharaAnimation(void* resource);  // 0x14028b4c0
-    virtual ~CharaAnimation() {}
-    void Func8B690();  // sub_14028b690 (vf22)
-    void FuncBA70(float rate);  // sub_14028ba70 (vf05)
-    unsigned char m_pad008[0x20];
-    int m_motion28;    // +0x028 motion id (QuestNpcModel compares it)
-    unsigned char m_pad02c[0x58];
-    float m_speed84;   // +0x084 (vf83/vf84; default 1.0f)
-    unsigned char m_pad088[0x1c];
-    unsigned char m_flagsa4;  // +0x0a4 (bit 0: vf05 forwards the rate; bit 2: finished)
-    unsigned char m_pad0a5[0x8f];
-    float m_unk134;    // +0x134 (vf85; default 1.0f)
 };
 
 // Element type of the +0x3c0 part array (0x1b0 bytes; the last four entries,

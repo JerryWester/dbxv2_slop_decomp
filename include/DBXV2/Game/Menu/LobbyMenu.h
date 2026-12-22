@@ -3,22 +3,12 @@
 #include "Game/Menu/CmnGuideWindow.h"
 #include "Game/Menu/LobbyMenuBg.h"
 #include "Game/Menu/LobbyMenuHud.h"
+#include "Game/Menu/RecordStatus.h"
 #include "Job/Helper.h"
 #include <string>
 
 namespace XG { namespace Game { namespace Menu {
 class ButtonGuide;
-// External allocation view. RTTI establishes the actual primary base;
-// the opaque storage bound comes from the owning constructor's allocation.
-class RecordStatus : public OggyBase {
-public:
-    explicit RecordStatus(const char* name);
-    ~RecordStatus() override;
-private:
-    unsigned char m_unknown1d8[0xc8];
-};
-static_assert(sizeof(RecordStatus) == 0x2a0, "observed record allocation");
-
 // Required source prefix only. Unnamed field roles, complete allocation and
 // the remaining update/event API are not recovered. OggyBase pointer fields
 // are primary menu-interface views; concrete classes remain unknown.

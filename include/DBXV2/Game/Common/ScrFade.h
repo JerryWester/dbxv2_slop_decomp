@@ -30,6 +30,11 @@ public:
     void SetAlpha(unsigned int alpha);
     void SetColor(const Color& color);
     void SetSubScene(unsigned int sub_scene);  // ICF 0x14017ab20 (+0x14 setter); GUESS: name
+    unsigned int GetSubScene() const;          // ICF 0x1400431e0; GUESS: name
+    void SetPriorityUser(unsigned int user);   // ICF 0x14017ab80; GUESS: name
+    unsigned int GetPriorityUser() const;      // ICF 0x14017aae0; GUESS: name
+    void SetEnable(int enable);                // ICF 0x14007d760; GUESS: name
+    int GetMode() const;                       // ICF 0x1401131a0; GUESS: name
     void SetDuration(float duration);
     void SetAlphaFloat(float alpha);
     void StartFadeIn();

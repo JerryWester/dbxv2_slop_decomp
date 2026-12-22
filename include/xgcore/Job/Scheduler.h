@@ -137,5 +137,27 @@ XGCORE_API void CleanupSection();
 XGCORE_API void SetThreadCallback(ThreadCallback callback);
 XGCORE_API void PA_SendSignal(int signal);
 
+#ifdef XGCORE_EXPORTS
+struct PA_Stats {
+    unsigned char data[0x12000];
+    unsigned long long unk12000;
+    unsigned int unk12008;
+    unsigned int worker_count;
+    LARGE_INTEGER start_time;
+    unsigned long long unk12018;
+};
+
+struct PA_StatsBuffer {
+    PA_Stats stats[2];
+    unsigned int current;
+};
+
+extern PA_StatsBuffer g_pa_buffer;  // dat_1805d3dc0 (current at dat_1805f7e00)
+
+// PA_SendSignal(4); a function of its own because LTCG inlined that case
+// into the frame function of the application framework.
+inline void PA_FlipStats() { g_pa_buffer.current = (g_pa_buffer.current == 0); }
+#endif
+
 }  // namespace Job
 }  // namespace XG

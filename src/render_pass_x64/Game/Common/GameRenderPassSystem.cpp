@@ -11,6 +11,7 @@
 #include "Eva/EmShaderContext.h"
 #include "Eva/EmTask.h"
 #include "GE/Device.h"
+#include "Game/Common/MatrixProduct.h"
 #include "Game/Common/Scene.h"
 #include "Game/Common/LightingInterface.h"
 #include "Game/Common/System/RenderSettings.h"
@@ -131,7 +132,7 @@ void GameRenderPass::Start(unsigned int screen_num) {
             desc.unk40 = 4.0f;
             desc.unk44 = 1.0f;
             desc.unk48 = 400.0f;
-            std::memset(&desc.unk10, 0, 16);  // unk10..unk1c
+            std::memset(&desc.time, 0, 16);  // time..unk1c
             desc.unk04 = 0;
             desc.unk08 = 1;
             desc.enable = true;
@@ -446,11 +447,6 @@ void GameRenderPass::FinalizeMenuLoadVS() {
     m_menu_load_vs_config = MenuLoadVSConfig();
 }
 
-float GameRenderPass::GetElapsedTime() const {
-    if (m_elapsed_time) return m_elapsed_time();
-    return 0.0f;
-}
-
 unsigned int GameRenderPass::GetTextureHandle(CanvasId id) {
     RenderPass::CanvasInfoList& list = RenderPass::g_canvas_helper.m_list;
     RenderPass::CanvasInfo* info;
@@ -573,29 +569,6 @@ HUD_CHARA_EDGE_PROC(subSceneProc01, 1, false, 0x3f, 0x40, 0x41, 0x42)
 
 #undef HUD_CHARA_EDGE_PROC
 
-static inline __m128 splatX(__m128 v) { return _mm_set1_ps(_mm_cvtss_f32(v)); }
-static inline __m128 splatY(__m128 v) { return _mm_set1_ps(_mm_cvtss_f32(_mm_shuffle_ps(v, v, 0x55))); }
-static inline __m128 splatZ(__m128 v) { return _mm_set1_ps(_mm_cvtss_f32(_mm_shuffle_ps(v, v, 0xaa))); }
-static inline __m128 splatW(__m128 v) { return _mm_set1_ps(_mm_cvtss_f32(_mm_shuffle_ps(v, v, 0xff))); }
-
-static inline __m128 mulRow(__m128 row, const Eva::EmMatrix& m) {
-    return _mm_add_ps(_mm_add_ps(_mm_mul_ps(splatX(row), m.r[0]), _mm_mul_ps(splatY(row), m.r[1])),
-                      _mm_add_ps(_mm_mul_ps(splatZ(row), m.r[2]), _mm_mul_ps(splatW(row), m.r[3])));
-}
-
-static inline Eva::EmMatrix operator*(const Eva::EmMatrix& a, const Eva::EmMatrix& b) {
-    __m128 r0 = a.r[0];
-    __m128 r1 = a.r[1];
-    __m128 r2 = a.r[2];
-    __m128 r3 = a.r[3];
-    Eva::EmMatrix r;
-    r.r[0] = mulRow(r0, b);
-    r.r[1] = mulRow(r1, b);
-    r.r[2] = mulRow(r2, b);
-    r.r[3] = mulRow(r3, b);
-    return r;
-}
-
 // Draws the sky: no fog, the view matrix without translation, no culling.
 void drawSky(EmDrawContext* context, SubSceneCallback proc, void* user) {
     EmGeDeviceContext* device = context->GetGeDeviceContext();
@@ -619,11 +592,11 @@ void drawSky(EmDrawContext* context, SubSceneCallback proc, void* user) {
     shader->SetHeightFog(-900.0f, -1000.0f, 0.0f, 10000000.0f);
     shader->ApplyFogParameter();
     GameRenderPassState state = GameRenderPass::GetInstancePtr()->GetCurrentStateCopy();
+    Eva::EmMatrix model;
     if (!state.unk1c) {
         Eva::EmVector up(0.0f, 1.0f, 0.0f, 0.0f);
-        Eva::EmMatrix model;
         sub_180025b60(model, up);
-        model = model * view;
+        model = MatrixProduct(model, view);
         shader->SetViewMatrix(model);
     }
     scene->ApplySystemTimeShaderConstant(context);

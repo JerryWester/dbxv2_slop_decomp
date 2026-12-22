@@ -58,7 +58,16 @@ public:
 XGCORE_API IEngine* GetEngine();
 XGCORE_API ErrorCode Initialize(const EngineDesc& desc);
 XGCORE_API void Finalize();
+#ifdef XGCORE_EXPORTS
+// LTCG inlined Sync into the frame function of the application framework.
+extern IEngine* s_engine;  // dat_1805c2d48
+XGCORE_API inline ErrorCode Sync() {
+    if (s_engine) s_engine->Sync();
+    return kErrorCode_Success;
+}
+#else
 XGCORE_API ErrorCode Sync();
+#endif
 XGCORE_API EngineStatus GetStatus();
 XGCORE_API ErrorCode CreateStream(IStream*& stream, StreamCallback callback, void* arg);
 XGCORE_API void ReleaseStream(IStream* stream);

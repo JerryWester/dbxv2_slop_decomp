@@ -18,7 +18,17 @@ public:
 XGCORE_API void AttachProfiler(IProfiler* profiler);
 // Notifies the installed profiler, then deletes it.
 XGCORE_API void DetachProfiler();
+#ifdef XGCORE_EXPORTS
+// LTCG inlined Sync into the frame function of the application framework.
+extern IProfiler* s_profiler;  // dat_1805d2d68
+XGCORE_API inline void Sync() {
+    if (s_profiler) {
+        s_profiler->OnSync();
+    }
+}
+#else
 XGCORE_API void Sync();
+#endif
 XGCORE_API IProfiler* GetProfiler();
 
 }  // namespace Profiler

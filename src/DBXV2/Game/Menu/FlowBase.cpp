@@ -1,47 +1,13 @@
 #include "XG/Heap.h"
 #include "Game/Menu/FlowBase.h"
+#include "Game/Menu/RecordMain.h"
+#include "Game/Menu/SearchSession.h"
 
 namespace XG {
 namespace Game {
 namespace Menu {
-// GUESS: only the size, the constructor and the result are known here.
-class RecordMain : public OggyBaseSe {
-public:
-    RecordMain(int type, unsigned __int64 target_id, int target_type, int value4, int value5, int value6,
-               int value7, int value8);  // 0x1405ba790
-    ~RecordMain() override;
-    int GetResult();                     // 0x140554da0
-private:
-    unsigned char m_unknown[0x3f0 - sizeof(OggyBaseSe)];
-};
-static_assert(sizeof(RecordMain) == 0x3f0, "record screen allocation");
-
-// GUESS: names. Listeners of the finished searches.
-class SearchListenerList {
-public:
-    void sub_1406b70c0(Agent::Client::ISearchListener* listener);
-};
-
-// View of the network session; only its search listeners are used here.
-struct SearchSession {
-    unsigned char unknown0000[0x7ca8];
-    SearchListenerList listeners7ca8;
-};
-extern SearchSession* g_14158d110;
 
 int sub_14066d5c0(OggyBase* menu);
-void sub_1406a3b90();
-void sub_1406a3f20();
-int sub_140731050(SearchSession* session);
-void sub_140732ae0(SearchSession* session);
-
-namespace {
-// Scoped session lock.
-struct SessionLock {
-    SessionLock() { sub_1406a3b90(); }
-    ~SessionLock() { sub_1406a3f20(); }
-};
-}
 
 FlowBase::FlowBase()
     : FlowOggyBase(0, 0), m_state1e8(nullptr), m_target_id1f8(0), m_target_type200(3), m_result204(5),
@@ -78,13 +44,13 @@ void FlowBase::vf09(float elapsed) {
 
 int FlowBase::IsAvailable() {
     SessionLock lock;
-    return sub_140731050(g_14158d110);
+    return g_14158d110->sub_140731050();
 }
 
 void FlowBase::StopSearch() {
     SessionLock lock;
     RemoveListener();
-    sub_140732ae0(g_14158d110);
+    g_14158d110->sub_140732ae0();
 }
 
 void FlowBase::RemoveListener() {

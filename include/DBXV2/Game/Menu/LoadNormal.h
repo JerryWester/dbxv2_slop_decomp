@@ -26,5 +26,7 @@ private:
     Eva::EmTextureContainer* m_textures;   // +0x1f8
     wchar_t m_name[kNameSize];             // +0x200, texture name of the illustration
     int m_illust;                          // +0x240, -1 = none
+    unsigned char m_unknown248[8];         // +0x248, tail storage of unknown meaning, never set
 };
+static_assert(sizeof(LoadNormal) == 0x250, "allocation in Event::SingleRoom::Start");
 }}}  // namespace XG::Game::Menu

@@ -102,14 +102,14 @@ public:
     // GUESS: names. Start fills in the defaults unless the game set them.
     struct NGGDesc {
         NGGDesc()
-            : enable(false), unk04(0), unk08(0), unk0c(0.0f), unk10(0), unk14(0), unk18(0), unk1c(0),
+            : enable(false), unk04(0), unk08(0), unk0c(0.0f), time(0.0f), unk14(0), unk18(0), unk1c(0),
               unk24(0), unk28(0.0f), unk2c(0.0f), unk30(0.0f), unk34(0.0f), unk38(0.0f), unk3c(0.0f), unk40(0.0f),
               unk44(0.0f), unk48(0.0f) {}
         bool enable;   // 0x00
         int unk04;
         int unk08;
         float unk0c;
-        int unk10;
+        float time;    // 0x10 in seconds; the noise task (0x180032c10) wraps it after two hours
         int unk14;
         int unk18;
         int unk1c;
@@ -199,7 +199,10 @@ public:
     MenuLoadVSConfig GetMenuLoadVSConfig() const { return m_menu_load_vs_config; }
     NGGDesc GetNGGDesc() const { return m_ngg_desc; }
     void SetNGGDesc(const NGGDesc& desc) { m_ngg_desc = desc; }
-    float GetElapsedTime() const;
+    float GetElapsedTime() const {
+        if (m_elapsed_time) return m_elapsed_time();
+        return 0.0f;
+    }
     float GetFrameRate();
     void SetFrameRate(float rate);
     void AppendRenderingLoad(unsigned int load);
@@ -223,6 +226,7 @@ public:
     unsigned int GetTextureHandle(CanvasId id);
 
     // GUESS: names. Callers copy the whole state and then check one field of it.
+    GameRenderPassState GetInitialStateCopy() const { return m_initial_state; }
     GameRenderPassState GetCurrentStateCopy() const { return m_current_state; }
     GameRenderPassTargetState GetCurrentTargetStateCopy() const { return m_current_target_state; }
 

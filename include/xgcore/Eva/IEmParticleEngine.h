@@ -6,6 +6,8 @@ namespace Eva {
 
 class EmDrawContext;
 class EmMaterialContainer;
+class EmRandom;
+struct EmMatrix;
 
 // GUESS: 0x38-byte debug config returned/set by IEmParticleEngine slots 24/28.
 // Only m_flags bit 0 is reviewed (ParticleContainer::vf22). The 0x38-byte copy
@@ -51,16 +53,19 @@ struct ParticleStats {
 // GUESS: particle instance interface (observed from DBXV2 Game/Vfx/Particle).
 class ParticleObject {
 public:
-    virtual void vf00() = 0;                          // [0] +0x00
-    virtual void vf01() = 0;                          // [1] +0x08
-    virtual void vf02() = 0;                          // [2] +0x10
+    virtual ~ParticleObject() {}                      // [0] +0x00
+    // Moves the particle; a jump also moves what it already emitted.
+    virtual void SetMatrix(const EmMatrix* matrix, int jump) = 0;  // [1] +0x08
+    virtual void vf02(float value) = 0;               // [2] +0x10
     virtual void SetDelta(float delta) = 0;           // [3] +0x18
-    virtual void vf04() = 0;                          // [4] +0x20
+    // Null selects the numbers of the particle itself.
+    virtual void SetRandom(const EmRandom* random) = 0;  // [4] +0x20
     virtual void SetFlags(unsigned int flags) = 0;    // [5] +0x28
     virtual unsigned int GetFlags() const = 0;        // [6] +0x30
     virtual int IsFinished() const = 0;               // [7] +0x38
-
-    void UpdateStep(float dt);                        // 0x18003db10
+    virtual void vf08(void* arg0, int arg1) = 0;      // [8] +0x40
+    // Resets the nodes of the emitter with this name, or of all without one.
+    virtual void ResetNodes(const char* name) = 0;    // [9] +0x48
 };
 
 // GUESS: particle engine interface (33 slots; calls observed from DBXV2 Game/Vfx/Particle + ParticleContainer).
@@ -70,29 +75,29 @@ public:
 
     virtual void Uninstantiate();                                                      // [0]  +0x00
     virtual ~IEmParticleEngine();                                                      // [1]  +0x08
-    virtual void vf02() = 0;                                                           // [2]  +0x10
-    virtual void vf03() = 0;                                                           // [3]  +0x18
-    virtual void vf04() = 0;                                                           // [4]  +0x20
-    virtual void vf05() = 0;                                                           // [5]  +0x28
+    virtual int Initialize(const ParticleCounts* counts, void* memory) = 0;            // [2]  +0x10
+    virtual void Finalize() = 0;                                                       // [3]  +0x18
+    virtual void Clear() = 0;                                                          // [4]  +0x20
+    virtual void ClearSources() = 0;                                                   // [5]  +0x28
     virtual ParticleObject* CreateParticle(const void* data, EmMaterialContainer* mat,
-                                           void* unk, float scale) = 0;                // [6]  +0x30
+                                           void* flags, float scale) = 0;              // [6]  +0x30 32-bit flags
     virtual void RemoveParticle(ParticleObject* particle) = 0;                         // [7]  +0x38
-    virtual void vf08() = 0;                                                           // [8]  +0x40
+    virtual void RemoveParticles(unsigned int flags, int match) = 0;                   // [8]  +0x40
     virtual void StopParticle(ParticleObject* particle) = 0;                           // [9]  +0x48
-    virtual void vf10() = 0;                                                           // [10] +0x50
+    virtual void StopParticles(unsigned int flags, int match) = 0;                     // [10] +0x50
     virtual void UpdateParticle(ParticleObject* particle) = 0;                         // [11] +0x58
-    virtual void vf12() = 0;                                                           // [12] +0x60
+    virtual void UpdateParticles(unsigned int flags, int match) = 0;                   // [12] +0x60
     virtual void DrawParticle(ParticleObject* particle, EmDrawContext* ctx) = 0;       // [13] +0x68
-    virtual void DrawAll(EmDrawContext* ctx, int a, int b) = 0;                        // [14] +0x70
-    virtual void vf15() = 0;                                                           // [15] +0x78
+    virtual void DrawAll(EmDrawContext* ctx, int flags, int match) = 0;                // [14] +0x70
+    virtual unsigned int GetMemorySize(const ParticleCounts* counts) const = 0;        // [15] +0x78
     virtual void SetMode(int mode) = 0;                                                // [16] +0x80
     virtual void SetFrameRate(float fps) = 0;                                          // [17] +0x88
     virtual void SetRandomSeed(unsigned int seed) = 0;                                 // [18] +0x90
     virtual unsigned int GetRandomSeed() const = 0;                                    // [19] +0x98
     virtual int IsInitialized() const = 0;                                             // [20] +0xa0
-    virtual void RegisterResource(int flag, EmMaterialContainer* mat,
+    virtual void RegisterResource(int type, EmMaterialContainer* mat,
                                   const void* data) = 0;                               // [21] +0xa8
-    virtual void vf22() = 0;                                                           // [22] +0xb0
+    virtual void UnregisterResources() = 0;                                            // [22] +0xb0
     virtual void DebugDrawParticle(ParticleObject* particle, EmDrawContext* ctx) = 0;  // [23] +0xb8
     virtual void SetDebugConfig(const ParticleDebugConfig* config) = 0;                // [24] +0xc0
     virtual void GetUsedCounts(ParticleCounts* counts) const = 0;                      // [25] +0xc8

@@ -1,5 +1,6 @@
 #pragma once
 #include "Game/Menu/OggyBaseSe.h"
+#include "Game/Menu/EditList.h"
 #include "Game/Common/Message/File.h"
 #include <string>
 #include <vector>
@@ -42,17 +43,8 @@ public:
     virtual void vf11(Eva::EmDrawContext* context);
 };
 
-// Children created by the constructor (RTTI: EditList derives OggyBaseSe,
-// ButtonGuide derives OggyBase). They are stored through the opaque
-// EditCommentOwned view used by the update/draw code.
-class EditList : public OggyBaseSe {
-public:
-    EditList();  // sub_1405041e0
-    ~EditList() override;
-private:
-    unsigned char m_unknown1f0[0x30];
-};
-static_assert(sizeof(EditList) == 0x220, "observed list allocation");
+// The constructor creates an EditList and a ButtonGuide. They are stored
+// through the opaque EditCommentOwned view used by the update/draw code.
 
 // Copy of one save slot's comment block (0x33d0 bytes, copied by value).
 // Only the out-of-line member destructors and the comment-id lookup are

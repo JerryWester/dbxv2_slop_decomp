@@ -23,7 +23,7 @@ class DecalZTestFuncSettingMCbFunctor : public Eva::IEmMaterialCallbackFunctor {
 public:
     DecalZTestFuncSettingMCbFunctor(Eva::EmCmpType func, int always_greater_equal)
         : m_func(func), m_force(always_greater_equal) {}
-    virtual void Call(Eva::EmDrawContext* context, Eva::EmMaterial* material) {
+    virtual void Call(Eva::EmDrawContext* context, Eva::EmMaterial* material, Eva::EmMaterialCallbackId id) {
         if (!material->GetContextParameter()->IsZMask()) {
             Eva::EmGeDeviceContext* gdc = context->GetGeDeviceContext();
             if (m_force) {

@@ -54,9 +54,12 @@ struct EditCharaSub718 {
 };
 
 void sub_140363bf0(void* handle);
+struct EditMenuAvatar;
 
 class EditChara : public OggyBaseSe {
 public:
+    // 0x1404f7280. GUESS: `avatar` is the data to edit for kind 8, else null.
+    EditChara(int kind, int figure, int unknown, EditMenuAvatar* avatar);
     ~EditChara() override;
     void vf11(Eva::EmDrawContext* ctx) override;
     void vf13(const OggyEventPrefix* event) override;
@@ -92,7 +95,9 @@ private:
     unsigned char m_pad720[0x450];                  // +0x720
     EditCharaPoly* m_objb70;                        // +0xb70
     Battle::CharacterFileTable* m_char_files_ptr;   // +0xb78
+    unsigned char m_padb80[0x20];                   // +0xb80
 };
+static_assert(sizeof(EditChara) == 0xba0, "allocation in EditMenu::vf17");
 
 }  // namespace Menu
 }  // namespace Game

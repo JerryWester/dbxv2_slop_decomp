@@ -412,7 +412,7 @@ int EmMaterial::RegisterCallback(EmMaterialCallbackId id, IEmMaterialCallbackFun
     for (it = callbacks.begin(); it != callbacks.end(); ++it)
         if (it->second == functor) break;
     if (it != callbacks.end()) return 0;
-    callbacks.insert(CallbackMap::value_type(functor->vf01(), functor));
+    callbacks.insert(CallbackMap::value_type(functor->vf01(id), functor));
     return 1;
 }
 
@@ -431,7 +431,7 @@ void EmMaterial::callMaterialCallback(EmDrawContext* context, EmMaterialCallback
     if ((unsigned int)id > 3) return;
     CallbackMap& callbacks = m_callbacks[id];
     for (CallbackMap::iterator it = callbacks.begin(), end = callbacks.end(); it != end; ++it)
-        it->second->Call(context, this);
+        it->second->Call(context, this, id);
 }
 
 // Drawing ----------------------------------------------------------------------

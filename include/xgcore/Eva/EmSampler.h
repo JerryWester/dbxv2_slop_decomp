@@ -45,6 +45,8 @@ private:
     friend class EmSpriteContext;
     friend class EmSpriteSamplerTable;
     friend struct EmSpriteWork;
+    friend struct EmTraceSamplers;
+    friend class EmTraceEngine;
     friend class ModelMeshGroup;
     friend class ModelSamplerArray;
     friend class EmMeshGroup;

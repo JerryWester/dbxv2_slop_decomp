@@ -113,7 +113,7 @@ class ModuleBase : public ModuleInterface {
 public:
     virtual void ResetInput() = 0;                       // [8]
     virtual void vf09() = 0;
-    virtual void vf10() = 0;
+    virtual void SetScreenSize(int width, int height) = 0;  // [10] GUESS name
     virtual Device* GetDevice(unsigned int device) = 0;  // [11]
     virtual void vf12() = 0;
     virtual void vf13() = 0;

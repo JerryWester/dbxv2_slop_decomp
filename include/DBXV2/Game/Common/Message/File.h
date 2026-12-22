@@ -65,7 +65,10 @@ public:
     const void* GetText(unsigned int index, unsigned int sub_index) const;
     const char* ResolveTextA(const char* name, unsigned int sub_index) const;
     const wchar_t* ResolveTextW(const wchar_t* name, unsigned int sub_index) const;
-    int Load(const void* data);
+    int IsLoaded() const;  // ICF 0x14024b8d0
+    // The body ignores the size. Every call in the game sets it: to zero or to
+    // the result of an earlier call (in Menu::EditComment the size of the loaded file).
+    int Load(const void* data, unsigned int size);
     unsigned int FindEntryA(const char* name) const;
     unsigned int FindEntryW(const wchar_t* name) const;
 

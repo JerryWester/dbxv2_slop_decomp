@@ -104,7 +104,7 @@ public:
     explicit SearchItemManager(int capacity);        // 0x1406811c0
     virtual ~SearchItemManager();
     int Add(const SearchSource1ce0* source);         // 0x140681ce0
-    int Add(const SearchSource1ee0* source);         // 0x140681ee0
+    int Add(const SearchSource1ee0* source, unsigned __int64 leader_id);  // 0x140681ee0
     int Add(const SearchSource1fc0* source);         // 0x140681fc0
     int Add(const SearchSource2130* source);         // 0x140682130
     int Add(const SearchSource2200* source);         // 0x140682200

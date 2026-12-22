@@ -1,10 +1,12 @@
 #pragma once
 #include <stddef.h>
+#include <string.h>
 #include "XG/Api.h"
 #include "XG/Singleton.h"
 #include "Eva/EmMath.h"
 #include "Eva/EmDrawContext.h"
 #include "Eva/EmSprite.h"
+#include "Eva/EmCamera.h"
 #include "Game/Common/SceneParts.h"
 #include "Game/Common/CommonSceneShadow.h"
 #include "Game/Common/SamplerManager.h"
@@ -28,7 +30,15 @@ struct ShadowParam;  // CommonSceneShadow.h
 
 // Parameter structs. Sizes come from the copy code in Scene's accessors;
 // member names are GUESSES unless noted.
-struct FilterParam { float v[4]; };
+struct FilterParam {
+    FilterParam() {
+        v[0] = 0.0f;
+        v[1] = 0.0f;
+        v[2] = 0.0f;
+        v[3] = 1.0f;
+    }
+    float v[4];
+};
 // Offset evidence: SetFullScreenBlur (0x18003e150) reads int enable at +0x00 and float strength at +0x04.
 struct FullScreenBlurParam {
     int enable;      // 0x00
@@ -39,7 +49,12 @@ struct ShimmerDOFParam {
     int enable;
     float v;
 };  // an int: copied with mov rax
-struct SoftParticleParam { int enable; float v[2]; };
+struct SoftParticleParam {
+    SoftParticleParam() : enable(0), range(1.0f), unk08(0.0f) {}
+    int enable;
+    float range;  // GUESS
+    float unk08;
+};
 struct DfdAaParam {
     DfdAaParam() : enable(0), v0(0.0f), v1(0.0f), v2(0.0f), v3(0.0f) {}
     int enable;
@@ -47,10 +62,17 @@ struct DfdAaParam {
 };
 // GUESS: names. GameRenderPass asks for it with num 1 and a vertical line.
 struct ScreenDivisionParam {
+    ScreenDivisionParam() : num(1), angle(1.57079637f) {}
+    ScreenDivisionParam(unsigned int num_, float angle_) : num(num_), angle(angle_) {}
     unsigned int num;  // screens
     float angle;       // of the dividing line, in radians
 };
-struct CharaSubBufferDrawLegacyParam { int v[3]; };
+struct CharaSubBufferDrawLegacyParam {
+    CharaSubBufferDrawLegacyParam() : mode(0), blend(1.0f), unk08(0.0f) {}
+    int mode;     // 0x00 GUESS: the edge line task draws with technique 0x76 (0) or 0x77 (1)
+    float blend;  // 0x04 GUESS
+    float unk08;
+};
 struct CharaSubBufferDrawParam {
     enum DrawType {
         DRAW_TYPE_NONE = 0,
@@ -70,21 +92,20 @@ struct CharaSubBufferDrawParam {
     // Offset evidence: applyCharaSubBufferDrawStatueParam (0x18003f5a0) uploads
     // +0x10 to PS const 0x63 and +0x00 to PS const 0x64.
     struct Statue {
-        Statue() {
-            unk00.Set(0.0f, 0.0f, 0.0f, 0.0f);
-            unk10.Set(0.0f, 0.0f, 0.0f, 0.0f);
-        }
-        Eva::EmColor unk00;  // 0x00
-        Eva::EmColor unk10;  // 0x10
+        Statue() : unk00(0.0f, 0.0f, 0.0f, 0.0f), unk10(0.0f, 0.0f, 0.0f, 0.0f) {}
+        SceneColor unk00;  // 0x00
+        SceneColor unk10;  // 0x10
+    };
+
+    struct __declspec(align(16)) Float3 {
+        Float3() {}
+        Float3(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
+        float x, y, z;
     };
 
     CharaSubBufferDrawParam()
-        : draw_type(0), back_type(BACK_TYPE_NONE) {
-        unk10.Set(1.0f, 1.0f, 1.0f, 1.0f);
-        unk20[0] = 0.0f; unk20[1] = 0.0f; unk20[2] = 1.0f;
-        unk30.Set(1.0f, 1.0f, 1.0f, 1.0f);
-        unk40.Set(1.0f, 0.0f, 0.0f, 1.0f);
-    }
+        : draw_type(0), back_type(BACK_TYPE_NONE), unk10(1.0f, 1.0f, 1.0f, 1.0f), unk20(0.0f, 0.0f, 1.0f),
+          unk30(1.0f, 1.0f, 1.0f, 1.0f), unk40(1.0f, 0.0f, 0.0f, 1.0f) {}
 
     // Offset evidence: Scene::m_chara_sub_buffer_params[32] at +0x820..0x1a20 (0x90 stride),
     // ApplyCharaSubBufferDrawParam (0x180039bf0), IsCharaSubBufferDrawBack (0x18003be60),
@@ -92,15 +113,28 @@ struct CharaSubBufferDrawParam {
     unsigned int draw_type;   // 0x00
     BackType back_type;       // 0x04
     unsigned char unk08[8];   // 0x08
-    Eva::EmColor unk10;       // 0x10 (PS const 0x62)
-    float unk20[3];           // 0x20 (PS const 0x76 xyz, w=1.0f)
-    unsigned char unk2c[4];   // 0x2c
-    Eva::EmColor unk30;       // 0x30 (PS const 0x77)
-    Eva::EmColor unk40;       // 0x40 (PS const 0x78)
+    SceneColor unk10;         // 0x10 (PS const 0x62)
+    Float3 unk20;             // 0x20 (PS const 0x76 xyz, w=1.0f)
+    SceneColor unk30;         // 0x30 (PS const 0x77)
+    SceneColor unk40;         // 0x40 (PS const 0x78)
     Figure figure;            // 0x50
     Statue statue;            // 0x70
 };
-struct EffectEdgeCommonParam { float v[8]; };
+// GUESS: names. The defaults are the ones the low resolution edge task
+// (0x180035820) constructs before GetEffectEdgeCommonParam.
+struct EffectEdgeCommonParam {
+    EffectEdgeCommonParam()
+        : unk00(0), offset0_x(4.0f), offset0_y(4.0f), offset1_x(1.0f), offset1_y(1.0f), unk14(1.0f), unk18(0.0f),
+          unk1c(10.0f) {}
+    int unk00;
+    float offset0_x;  // 0x04 in pixels
+    float offset0_y;
+    float offset1_x;
+    float offset1_y;
+    float unk14;
+    float unk18;
+    float unk1c;
+};
 struct EffectEdgeParam {
     EffectEdgeParam() : type(0), unk04(0) {
         v[0] = 10.0f;
@@ -112,16 +146,33 @@ struct EffectEdgeParam {
     int unk04;
     float v[4];
 };
-struct FarBgParam { int enable; float v[9]; };
+// GUESS: names. The far background has its own projection; the defaults are
+// the ones its tasks (0x18002f010, 0x180032750) construct it with.
+struct FarBgParam {
+    FarBgParam()
+        : enable(0), projection_enable(0), fov_y(45.0f), aspect(1.7777999639511108f), near_clip(1000.0f),
+          far_clip(40000.0f), merge_enable(0), unk1c(0.9999960064888f), unk20(1.0f), unk24(0.9583299160003662f) {}
+    int enable;             // 0x00
+    int projection_enable;  // 0x04
+    float fov_y;            // 0x08
+    float aspect;           // 0x0c
+    float near_clip;        // 0x10
+    float far_clip;         // 0x14
+    int merge_enable;       // 0x18
+    float unk1c;
+    float unk20;
+    float unk24;
+};
 // Offset evidence: GetBgFill/SetBgFill (0x18003a7c0/0x18003da90) copy 16 dwords at SceneParameters+0x2c4;
 // GetBgFillPe/SetBgFillPe (0x18003a880/0x18003db50) copy 16 dwords at SceneParameters+0x304;
 // ApplyBgFillPeParam (0x1800398a0) constructs default fields; applyBgFillParam (0x18003f130) reads
 // blend_mode (+0x08), mode (+0x04), 8 floats (+0x10..+0x2c), and 4 BGRA32 colors (+0x30..+0x3c).
 struct BgFillParam {
-    // The blend mode is set after the ranges (the order of the stores shows it).
+    // The order of the stores in the constructor of SceneParameters shows this order.
     BgFillParam() {
         enable = 0;
         mode = 0;
+        blend_mode = 1;
         f10 = -1.0f;
         f14 = -1.0f;
         f18 = -9999.0f;
@@ -130,7 +181,6 @@ struct BgFillParam {
         f24 = -1.0f;
         f28 = 1.0f;
         f2c = 1.0f;
-        blend_mode = 1;
         unk0c = 0;
         color0.value = 0xffffffff;
         color1.value = 0;
@@ -159,8 +209,8 @@ struct BgFillParam {
 // Scene::GetHUDCharaEdge overwrites it. 0xb0 bytes, as in the scene parameters.
 struct HUDCharaEdgeParam {
     HUDCharaEdgeParam()
-        : enable(0), mode(0), unk08(3.0f), unk0c(6.0f), unk10(5.0f), unk14(50.0f),
-          color(0.698f, 1.0f, 0.292f, 1.0f) {
+        : enable(0), mode(0), unk08(3.0f), unk0c(6.0f), unk10(5.0f), unk14(50.0f) {
+        color.Set(0.698f, 1.0f, 0.292f, 1.0f);
         for (int i = 0; i < 32; ++i) flags[i] = 0;
     }
     HUDCharaEdgeParam& operator=(const HUDCharaEdgeParam& rhs);
@@ -171,26 +221,75 @@ struct HUDCharaEdgeParam {
     float unk0c;
     float unk10;
     float unk14;
-    Eva::EmVector color;  // 0x20
+    Eva::EmColor color;   // 0x20
     int flags[32];        // 0x30 mode 1: draw the edge when any is set
 };
 
-struct FogParam { Eva::EmVector v[4]; };
-struct HeightFogParam { Eva::EmVector v[4]; };
-struct GlareParam { Eva::EmVector v[3]; };
+// GUESS: names. The defaults are those of the constructor of SceneParameters.
+struct FogParam {
+    FogParam() : enable(0), color(Eva::EmMathConst::vOne), unk20(Eva::EmMathConst::vZero), near_z(10.0f), far_z(1000.0f) {}
+    int enable;           // 0x00
+    Eva::EmVector color;  // 0x10
+    Eva::EmVector unk20;
+    float near_z;         // 0x30
+    float far_z;          // 0x34
+};
+struct HeightFogParam {
+    HeightFogParam()
+        : enable(0), unk04(0), unk08(-999.0f), unk0c(-1000.0f), near_z(10.0f), far_z(1000.0f),
+          color(Eva::EmMathConst::vOne), unk30(Eva::EmMathConst::vZero) {}
+    int enable;           // 0x00
+    int unk04;
+    float unk08;
+    float unk0c;
+    float near_z;         // 0x10
+    float far_z;          // 0x14
+    Eva::EmVector color;  // 0x20
+    Eva::EmVector unk30;
+};
+// The three values SetMrtGlare hands to EmShaderContext::SetMrtGlareEnable.
+struct GlareParam {
+    GlareParam() : unk00(1.0f), unk20(1.0f) { color.Set(1.0f, 1.0f, 1.0f, 1.0f); }
+    float unk00;         // 0x00
+    Eva::EmColor color;  // 0x10
+    float unk20;         // 0x20
+};
 
 // Direction of one light, kept per parameter set. 0x30 bytes.
 struct SceneLightDir {
+    SceneLightDir()
+        : direction(-Eva::EmMathConst::vY), rot_dir(Eva::EmMathConst::vZero), unk20(Eva::EmMathConst::vOne) {}
     Eva::EmVector direction;  // 0x00
     Eva::EmVector rot_dir;    // 0x10
     Eva::EmVector unk20;
 };
 
-// Current and previous camera of one view (main or dev).
+// The cameras of one view (main or dev). They belong to this object.
 struct SceneCamera {
+    SceneCamera() : camera(nullptr), prev_camera(nullptr), unk10(nullptr) {
+        int flags = 1;
+        camera = Eva::EmCamera::Instantiate(nullptr, -1, nullptr, &flags);
+        prev_camera = Eva::EmCamera::Instantiate(nullptr, -1, nullptr, &flags);
+        unk10 = Eva::EmCamera::Instantiate(nullptr, -1, nullptr, &flags);
+    }
+    ~SceneCamera() {
+        if (camera) {
+            camera->Uninstantiate();
+            camera = nullptr;
+        }
+        if (prev_camera) {
+            prev_camera->Uninstantiate();
+            prev_camera = nullptr;
+        }
+        if (unk10) {
+            unk10->Uninstantiate();
+            unk10 = nullptr;
+        }
+    }
+
     Eva::EmCamera* camera;       // 0x00
     Eva::EmCamera* prev_camera;  // 0x08
-    void* unk10;
+    Eva::EmCamera* unk10;
 
     // Copies the view settings of src into dst. NAME GUESSED (unnamed in the
     // symbol map; sub_18003f700).
@@ -200,31 +299,34 @@ struct SceneCamera {
 // One parameter set (the scene keeps two and switches with
 // ChangeSceneParameter). 0x430 bytes.
 struct SceneParameters {
+    SceneParameters()
+        : amb_ocl_color(Eva::EmMathConst::vOne), bg_light(nullptr),
+          screen_division_dirty(0) {
+        memset(lights, 0, sizeof(lights));
+    }
+
     Eva::EmVector amb_ocl_color;            // 0x000
-    SceneLightDir light_dirs[3];            // 0x010  [2] is the BG light
-    Eva::EmVector vfx_light_dir;            // 0x0a0
-    Eva::EmVector vfx_light_rot_dir;        // 0x0b0
-    Eva::EmVector diffuse_vfx;              // 0x0c0
-    Eva::EmLight* lights[3];                // 0x0d0  [2] is the BG light
+    SceneLightDir light_dirs[2];            // 0x010
+    SceneLightDir bg_light_dir;             // 0x070
+    SceneLightDir vfx_light;                // 0x0a0  unk20 is the diffuse colour
+    Eva::EmLight* lights[2];                // 0x0d0
+    Eva::EmLight* bg_light;                 // 0x0e0
     FogParam fog;                           // 0x0f0
     HeightFogParam height_fog;              // 0x130
     ShadowParam shadow_param;               // 0x170 (MakeLightMatrix 0x18003c290 -> ApplyShadowParam, SetShadowParameter 0x18003eb60 -> +0x1b4/+0x1b8)
     SceneCamera main_camera;                // 0x200
     SceneCamera dev_camera;                 // 0x218
     int screen_division_dirty;              // 0x230 GUESS
-    unsigned char unk234[0xc];
     GlareParam glare;                       // 0x240
     GlareParam glare_vfx;                   // 0x270
     Eva::EmColor glare_chara;               // 0x2a0
     DfdAaParam dfd_auto_adjustment;         // 0x2b0
     BgFillParam bg_fill;                    // 0x2c4 (Get/Set/ApplyBgFill 0x18003a7c0/0x18003da90/0x180039800)
     BgFillParam bg_fill_pe;                 // 0x304 (Get/SetBgFillPe 0x18003a880/0x18003db50)
-    unsigned char unk344[0xc];
     HUDCharaEdgeParam hud_chara_edge;       // 0x350 (Set/Get/IsHUDCharaEdge 0x18003e2b0/0x18003aee0/0x18003c120 -> 0x180039570)
     ShimmerDOFParam shimmer_dof;            // 0x400
     FilterParam filter;                     // 0x408
     SoftParticleParam soft_particle;        // 0x418
-    unsigned char unk424[0xc];
 };
 
 // A callback the game installs to add an object to the shadow casters.
@@ -234,8 +336,16 @@ RENDERPASS_API void* GetProcAddShadowObject();
 RENDERPASS_API void ResetProcAddShadowObject();
 RENDERPASS_API void CallProcAddShadowObject(void* object);
 
-class RENDERPASS_API Scene : public Singleton<Scene> {
+class SceneLayoutFixer {
 public:
+    virtual ~SceneLayoutFixer() {}
+};
+
+class RENDERPASS_API Scene : public Singleton<Scene>, public SceneLayoutFixer {
+public:
+    Scene();
+    virtual ~Scene();
+
     enum SmallSceneType { };
     enum LargeSceneType { };
     enum CharaSubBufferDrawType { };
@@ -435,7 +545,6 @@ private:
     const SceneParameters& getSceneParameter() const { return m_scene_parameters[m_scene_parameter_id]; }
 
 public:
-    unsigned char m_unk008[0x8];
     RenderPass::IRenderingFunctor* m_rendering_functor;     // 0x010
     int m_rendering_functor_owned;                          // 0x018
     int m_init_flags;                                       // 0x01c
@@ -452,6 +561,7 @@ public:
     EffectEdgeCommonParam m_effect_edge_common;             // 0x3f4
     EffectEdgeParam m_effect_edge_params[32];               // 0x414
     struct EffectEdge {
+        EffectEdge() : enabled(0), param(0) {}
         int enabled;
         unsigned int param;
     } m_effect_edges[32];                                   // 0x714
@@ -495,6 +605,7 @@ public:
 
 #define XG_CHECK_OFFSET(T, m, off) static_assert(offsetof(T, m) == off, #m)
 XG_CHECK_OFFSET(SceneParameters, lights, 0xd0);
+XG_CHECK_OFFSET(SceneParameters, bg_light, 0xe0);
 XG_CHECK_OFFSET(SceneParameters, fog, 0xf0);
 XG_CHECK_OFFSET(SceneParameters, shadow_param, 0x170);
 XG_CHECK_OFFSET(SceneParameters, main_camera, 0x200);

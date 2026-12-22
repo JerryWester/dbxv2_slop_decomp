@@ -84,6 +84,11 @@ protected:
     // The call passes no float, so it takes only `this`.
     int checkInterrupt();
 
+    // GUESS: names, from Battle::MobStateShareBase. Both are folded with other
+    // functions: 0x14001f590 returns 0, 0x1400be0d0 returns its argument.
+    int GetActionGroupOffset();
+    int FilterAction(int action);
+
     int CanEnterTeleport();
     int CanEnterSuiteHeight();
     int IsFollowFallInput();
@@ -96,7 +101,7 @@ protected:
 
     int m_action;             // 0x20 action vf01 plays, -1 for none
     int m_unknown24;          // 0x24
-    void* m_unknown28;        // 0x28 copy of ILobbyChara +0x5a8
+    Common::IChara* m_unknown28;  // 0x28 the model, copy of ILobbyChara +0x5a8
     int m_unknown30;          // 0x30, 0
 };
 static_assert(sizeof(CharaStateShareBase) == 0x38, "CharaStateShareBase size");

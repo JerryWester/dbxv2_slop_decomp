@@ -7,7 +7,7 @@ namespace Lobby {
 
 void ICharaState::vf01() {
     m_active = 1;
-    m_unknown14 = 0;
+    m_time14 = 0.0f;
 }
 
 void ICharaState::vf02() {

@@ -9,17 +9,118 @@
 namespace XG {
 namespace Eva {
 
-// Out of line helpers of the sprite code that no unit owns yet. GUESS: what
-// they do, from the call sites.
-extern "C" void sub_180078b40(EMS_ACTION_TRANS* out, const EMS_ACTION_TRANS* v0, const EMS_ACTION_TRANS* v1,
-                              const EMS_ACTION_TRANS* v2, const EMS_ACTION_TRANS* v3, float t);  // spline
-extern "C" void sub_1800787b0(EMS_ACTION_MATERIAL* out, const EMS_ACTION_MATERIAL* a, const EMS_ACTION_MATERIAL* b,
-                              float t);  // material lerp
-extern "C" void sub_18002a2f0(EmColor* color, const EmColor* target, float t);       // color lerp
-extern "C" void sub_180078810(EmColor32* fade, const EmColor32* target, float t);    // fade lerp
-extern "C" void sub_1800789b0(EMS_ACTION_MATERIAL* out, const EMS_ACTION_MATERIAL* a, const EMS_ACTION_MATERIAL* b,
-                              EMS_ACTION_MATERIAL_EX* out_ex, const EMS_ACTION_MATERIAL_EX* a_ex,
-                              const EMS_ACTION_MATERIAL_EX* b_ex, float t);  // four-corner material lerp
+// The interpolation helpers. GUESS: names. Retail has one copy of each and its
+// callers keep pointers in volatile registers across the calls, so they are
+// called through copies with internal linkage here (see Eva/EmMatrixMath.h).
+static __forceinline void LerpColorOf(EmColor* color, const EmColor* target, float t) {
+    if (t == 0.0f) return;
+    const float s = 1.0f - t;
+    const float a = color->a * s + target->a * t;
+    const float b = color->b * s + target->b * t;
+    const float g = color->g * s + target->g * t;
+    const float r = color->r * s + target->r * t;
+    color->r = r < 0.0f ? 0.0f : r;
+    color->g = g < 0.0f ? 0.0f : g;
+    color->b = b < 0.0f ? 0.0f : b;
+    color->a = a < 0.0f ? 0.0f : a;
+}
+static __declspec(noinline) void LerpColorLocal(EmColor* color, const EmColor* target, float t) {
+    LerpColorOf(color, target, t);
+}
+void LerpColor(EmColor* color, const EmColor* target, float t) { LerpColorOf(color, target, t); }
+
+static __forceinline void LerpFadeOf(EmColor32* fade, const EmColor32* target, float t) {
+    if (t == 0.0f) return;
+    const float s = 1.0f - t;
+    const float k = 1.0f / 255.0f;
+    EmColor c;
+    c.a = ((fade->value >> 24) & 0xff) * k * s + ((target->value >> 24) & 0xff) * k * t;
+    c.b = fade->GetB() * k * s + target->GetB() * k * t;
+    c.g = fade->GetG() * k * s + target->GetG() * k * t;
+    c.r = fade->GetR() * k * s + target->GetR() * k * t;
+    fade->Set(c.r, c.g, c.b, c.a);
+}
+static __declspec(noinline) void LerpFadeLocal(EmColor32* fade, const EmColor32* target, float t) {
+    LerpFadeOf(fade, target, t);
+}
+void LerpFade(EmColor32* fade, const EmColor32* target, float t) { LerpFadeOf(fade, target, t); }
+
+static __forceinline void LerpMaterialOf(EMS_ACTION_MATERIAL* out, const EMS_ACTION_MATERIAL* a,
+                                         const EMS_ACTION_MATERIAL* b, float t) {
+    out->color.r = a->color.r;
+    out->color.g = a->color.g;
+    out->color.b = a->color.b;
+    out->color.a = a->color.a;
+    LerpColorLocal(&out->color, &b->color, t);
+    out->fade = a->fade;
+    LerpFadeLocal(&out->fade, &b->fade, t);
+    out->blend = a->blend;
+}
+void LerpMaterial(EMS_ACTION_MATERIAL* out, const EMS_ACTION_MATERIAL* a, const EMS_ACTION_MATERIAL* b, float t) {
+    LerpMaterialOf(out, a, b, t);
+}
+
+static __forceinline void LerpCorner(EmColor* out, const EmColor* a, const EmColor* b, float t) {
+    out->r = a->r;
+    out->g = a->g;
+    out->b = a->b;
+    out->a = a->a;
+    LerpColorLocal(out, b, t);
+}
+
+// The material with its corner colors and alpha test; without extra values the
+// corners take the main color.
+static __forceinline void LerpMaterialExOf(EMS_ACTION_MATERIAL* out, const EMS_ACTION_MATERIAL* a,
+                                           const EMS_ACTION_MATERIAL* b, EMS_ACTION_MATERIAL_EX* out_ex,
+                                           const EMS_ACTION_MATERIAL_EX* a_ex, const EMS_ACTION_MATERIAL_EX* b_ex,
+                                           float t) {
+    LerpCorner(&out->color, &a->color, &b->color, t);
+    if (out_ex) {
+        if (a_ex && b_ex) {
+            LerpCorner(&out_ex->color[0], &a_ex->color[0], &b_ex->color[0], t);
+            LerpCorner(&out_ex->color[1], &a_ex->color[1], &b_ex->color[1], t);
+            LerpCorner(&out_ex->color[2], &a_ex->color[2], &b_ex->color[2], t);
+        } else {
+            out_ex->color[2] = out->color;
+            out_ex->color[1] = out->color;
+            out_ex->color[0] = out->color;
+        }
+    }
+    out->fade = a->fade;
+    LerpFadeLocal(&out->fade, &b->fade, t);
+    out->blend = a->blend;
+    if (out_ex) {
+        if (a_ex && b_ex) {
+            out_ex->alpha_test_enable = a_ex->alpha_test_enable;
+            out_ex->alpha_test_value = static_cast<int>(static_cast<unsigned int>(a_ex->alpha_test_value) * (1.0f - t) +
+                                                        static_cast<unsigned int>(b_ex->alpha_test_value) * t);
+        } else {
+            out_ex->alpha_test_enable = 0;
+            out_ex->alpha_test_value = 0;
+        }
+    }
+}
+
+void LerpMaterialEx(EMS_ACTION_MATERIAL* out, const EMS_ACTION_MATERIAL* a, const EMS_ACTION_MATERIAL* b,
+                    EMS_ACTION_MATERIAL_EX* out_ex, const EMS_ACTION_MATERIAL_EX* a_ex,
+                    const EMS_ACTION_MATERIAL_EX* b_ex, float t) {
+    LerpMaterialExOf(out, a, b, out_ex, a_ex, b_ex, t);
+}
+
+// Catmull-Rom spline from v1 to v2.
+void SplineTrans(EMS_ACTION_TRANS* out, const EMS_ACTION_TRANS* v0, const EMS_ACTION_TRANS* v1,
+                 const EMS_ACTION_TRANS* v2, const EMS_ACTION_TRANS* v3, float t) {
+    const float t2 = t * t;
+    const float t3 = t2 * t;
+    const float w0 = t2 - (t3 * 0.5f + t * 0.5f);
+    const float w1 = t3 * 1.5f - t2 * 2.5f + 1.0f;
+    const float w2 = t2 + t2 - t3 * 1.5f + t * 0.5f;
+    const float w3 = (t3 - t2) * 0.5f;
+    out->translate.x = v0->translate.x * w0 + v1->translate.x * w1 + v2->translate.x * w2 + v3->translate.x * w3;
+    out->translate.y = v0->translate.y * w0 + v1->translate.y * w1 + v2->translate.y * w2 + v3->translate.y * w3;
+    out->translate.z = v0->translate.z * w0 + v1->translate.z * w1 + v2->translate.z * w2 + v3->translate.z * w3;
+    out->translate.w = 1.0f;
+}
 
 static __forceinline EmSpriteObjectPool<EmSpriteAction>* GetActionPool() {
     return &GetSpriteWork()->m_action_pool;
@@ -408,7 +509,7 @@ static __forceinline void EvalTrans(const EmSpriteActionControl& control, const 
         short k1 = control.KeyId(0);
         short k0 = control.KeyId(-1);
         float t = control.GetInterpolationRate();
-        sub_180078b40(out, &values[k0], &values[k1], &values[k2], &values[k3], t);
+        SplineTrans(out, &values[k0], &values[k1], &values[k2], &values[k3], t);
     }
         break;
     }
@@ -437,26 +538,16 @@ static __forceinline void EvalMotion(const EmSpriteActionControl& control, const
     }
 }
 
-// sub_1800787b0, which LTCG inlined into the evaluators.
-static __forceinline void LerpMaterial(EMS_ACTION_MATERIAL* out, const EMS_ACTION_MATERIAL* a,
-                                       const EMS_ACTION_MATERIAL* b, float t) {
-    out->color.r = a->color.r;
-    out->color.g = a->color.g;
-    out->color.b = a->color.b;
-    out->color.a = a->color.a;
-    sub_18002a2f0(&out->color, &b->color, t);
-    out->fade = a->fade;
-    sub_180078810(&out->fade, &b->fade, t);
-    out->blend = a->blend;
-}
-
 // Newer files store four corner colors and an alpha test after the material keys.
 static __forceinline int HasMaterialEx(const EMS_HEADER* header) {
     const unsigned short* version = reinterpret_cast<const unsigned short*>(header) + 4;
     unsigned short v = version[0];
     if (v < 0x8000) v = static_cast<unsigned short>(((v | 0xfff0) << 5 | (version[1] & 0x1f)) << 6);
     unsigned short major = (v >> 11) & 0xf;
-    return major > 2 || (major == 2 && (v & 0x7c0) >= 0x280);
+    if (major > 2) return 1;
+    if (major < 2) return 0;
+    if ((v & 0x7c0) >= 0x280) return 1;
+    return 0;
 }
 
 static __forceinline void EvalMaterial(const EmSpriteActionControl& control, const EMS_ACTION_MATERIAL* values,
@@ -478,22 +569,18 @@ static __forceinline void EvalMaterial(const EmSpriteActionControl& control, con
         if (ex) {
             float t = control.GetInterpolationRate();
             if (ex_values) {
-                sub_1800789b0(out, &values[control.GetKeyId(0)], &values[control.GetKeyId(1)], ex,
+                LerpMaterialEx(out, &values[control.GetKeyId(0)], &values[control.GetKeyId(1)], ex,
                               &ex_values[control.GetKeyId(0)], &ex_values[control.GetKeyId(1)], t);
             } else {
                 const EMS_ACTION_MATERIAL* b = &values[control.GetKeyId(1)];
                 const EMS_ACTION_MATERIAL* a = &values[control.GetKeyId(0)];
-                LerpMaterial(out, a, b, t);
-                ex->color[2] = out->color;
-                ex->color[1] = out->color;
-                ex->color[0] = out->color;
-                ex->alpha_test_enable = 0;
-                ex->alpha_test_value = 0;
+                LerpMaterialExOf(out, a, b, ex, nullptr, nullptr, t);
             }
         } else {
-            const EMS_ACTION_MATERIAL* b = &values[control.KeyId(1)];
-            const EMS_ACTION_MATERIAL* a = &values[control.KeyId(0)];
-            sub_1800787b0(out, a, b, control.GetInterpolationRate());
+            short next = control.KeyId(1);
+            short current = control.KeyId(0);
+            float t = control.GetInterpolationRate();
+            LerpMaterial(out, &values[current], &values[next], t);
         }
         break;
     }
@@ -560,7 +647,8 @@ void EmSpriteAction::GetMaterial(EMS_ACTION_MATERIAL* out, EMS_ACTION_MATERIAL_E
     const EMS_ACTION_GROUP2* group = reinterpret_cast<const EMS_ACTION_GROUP2*>(data(m_record->group_cell));
     const EMS_ACTION_MATERIAL* values = reinterpret_cast<const EMS_ACTION_MATERIAL*>(data(group->values0));
     const EMS_ACTION_MATERIAL_EX* ex_values =
-        HasMaterialEx(m_header) ? reinterpret_cast<const EMS_ACTION_MATERIAL_EX*>(values + group->count0) : 0;
+        HasMaterialEx(m_header) ? reinterpret_cast<const EMS_ACTION_MATERIAL_EX*>(
+                                    reinterpret_cast<const EMS_ACTION_MATERIAL*>(data(group->values0)) + group->count0) : 0;
     EvalMaterial(control, values, ex_values, out, ex);
 }
 
@@ -597,7 +685,9 @@ void EmSpriteAction::GetLocalMaterial(EMS_ACTION_MATERIAL* out, EMS_ACTION_MATER
         reinterpret_cast<const EMS_ACTION_GROUP_LOCAL*>(data(m_record->group_local));
     const EMS_ACTION_MATERIAL* values = reinterpret_cast<const EMS_ACTION_MATERIAL*>(data(group->material_values));
     const EMS_ACTION_MATERIAL_EX* ex_values =
-        HasMaterialEx(m_header) ? reinterpret_cast<const EMS_ACTION_MATERIAL_EX*>(values + group->material_count)
+        HasMaterialEx(m_header) ? reinterpret_cast<const EMS_ACTION_MATERIAL_EX*>(
+                                    reinterpret_cast<const EMS_ACTION_MATERIAL*>(data(group->material_values)) +
+                                    group->material_count)
                                 : 0;
     EvalMaterial(control, values, ex_values, out, ex);
 }

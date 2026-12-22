@@ -101,6 +101,7 @@ public:
     virtual void SetStickTilt(float tilt);          // 0x1403c0d70 slot 23
 
     void SetEnabled(int enabled);                   // 0x1403c0140
+    void sub_14001f580();                           // 0x14001f580 (folded, empty)
     Eva::EmVector GetMoveStick();                   // 0x1403c0820
     float GetStickTilt();                           // 0x1403c0830
     Eva::EmVector GetCameraStick();                 // 0x1403c0840

@@ -277,6 +277,7 @@ private:
     int m_unk_a50;                     // +0xa50
     int m_unk_a54[4];                  // +0xa54
     int m_unk_a64[8];                  // +0xa64..+0xa84
+    void* m_unk_a88;                   // +0xa88, unread so far; Event::Room allocates 0xa90 bytes
 };
 
 }  // namespace Menu

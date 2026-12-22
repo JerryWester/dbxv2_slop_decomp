@@ -1,0 +1,301 @@
+// The Clone functions allocate inside a terminate region.
+#define XG_HEAP_NEW_NOEXCEPT noexcept
+#include "XG/MapObject.h"
+
+#include "Game/Battle/FpfMath.h"
+#include "Game/Common/Chara.h"
+
+namespace XG {
+
+// Bodies that are not part of this unit; the names carry the address.
+void* sub_1403030c0(MapPhysicsWorld* world, int kind);
+void sub_14031cc90(MapObjectModel* model, MapObject* object);
+void sub_14031ea90(MapObjectModel* model, int channel, int arg1, int arg2);
+void sub_140326590(MapWorld* world, void* arg1, int arg2, MapObject* object, void* arg3, void* arg4, int arg5);
+void sub_140326690(MapWorld* world, void* arg1, int arg2, MapObject* object, void* arg3, void* arg4, int arg5, int arg6);
+void sub_14032dcb0(MapObjectPart* parts, int arg);
+void sub_14032e160(MapObjectPart* part, const void* arg1, int arg2);
+void sub_14032e440(MapObjectPart* part, MapContactPointCallbackFunctor<void>::Callback callback);
+void sub_14032e730(MapObjectPart* part, int arg1, int arg2);
+void sub_14032ec80(MapObjectPart* part, void* arg1, void* arg2, int arg3);
+void sub_14032ee70(MapObjectPart* part, void* arg1, int arg2);
+void sub_1403334b0(MapObject* object, MapPhysicsWorld* world, int arg);
+void sub_1403338f0(MapObject* object, MapPhysicsWorld* world);
+void sub_140333ae0(MapObject* object, int arg);
+void sub_14033e420(void* arg1, const void* arg2);
+
+// Havok command that calls a functor back between two steps.
+struct MapCallbackCommand {
+    MapCallbackCommand(MapPhysicsWorld* world_, int arg_, IHavokCommandCallbackFunctor* callback_, void* user_)
+        : world(world_), arg(arg_), callback(callback_), user(user_) {}
+
+    MapPhysicsWorld* world;
+    int arg;
+    IHavokCommandCallbackFunctor* callback;
+    void* user;
+};
+#pragma pack(push, 4)
+struct MapTaggedCommand {
+    unsigned int tag;
+    MapCallbackCommand body;
+};
+#pragma pack(pop)
+
+// The contact functor is created by the part (0x14032e440), outside this unit.
+template class MapContactPointCallbackFunctor<void>;
+
+// 0x140326520: the phantom callback of an object the game gave none.
+void DefaultPhantomCallback(MapObject* object, int arg2, void* arg3, int arg4) {
+    MapWorld* world = object->m_world;
+    sub_140326590(world, object->GetUnknown7490(), arg2, object, nullptr, arg3, arg4);
+}
+
+// Puts the object back to its state in the map file, or queues that for the
+// next step of the physics world.
+void MapObject::Reset(int deferred) {
+    MapPhysicsWorld* physics = m_physics;
+    if (!physics) {
+        return;
+    }
+    if (deferred) {
+        MapCallbackCommand command(
+            physics, 0,
+            new (nullptr, -1, nullptr) HavokCommandCallbackFunctor<MapObject>(this, &MapObject::OnResetCommand), nullptr);
+        MapTaggedCommand* slot = static_cast<MapTaggedCommand*>(physics->AllocCommand(9));
+        if (slot) {
+            slot->tag = 0x80000008;
+            slot->body = command;
+        }
+    } else {
+        m_unknown04c = m_unknown04a;
+        Eva::EmMatrix matrix = m_local;
+        m_matrix = *Game::Battle::PostMultiplyMatrix(&matrix, &m_world->m_matrix);
+        if (m_has_unknown228) {
+            sub_14033e420(m_unknown228, m_data->GetUnknown10());
+        }
+        if (m_flags & 0x40) {
+            if (!(m_flags & 0x10)) {
+                sub_1403334b0(this, m_physics, 0);
+            }
+        } else {
+            sub_140333ae0(this, 0);
+            if (m_parts) {
+                sub_14032dcb0(m_parts, 0);
+            }
+            sub_1403338f0(this, m_physics);
+        }
+        for (int i = 0; i < m_model_num; ++i) {
+            sub_14031cc90(GetModel(i), this);
+        }
+    }
+}
+
+void MapObject::OnResetCommand(void* arg) {
+    Reset(0);
+}
+
+void MapObject::Notify(int arg) {
+    if (static_cast<int>(m_flags) >= 0 && m_physics && m_unknown020 && m_unknown228) {
+        sub_140326690(m_world, m_unknown228, 4, this, nullptr, nullptr, -1, arg);
+    }
+}
+
+void MapObject::ClearFlag10000000(int with_parts) {
+    m_flags &= ~0x10000000;
+    if (with_parts && m_parts) {
+        for (int i = 0; i < m_part_num; ++i) {
+            GetPart(i)->ClearFlags(0x20000000);
+        }
+    }
+}
+
+void MapObject::ForwardToParts7a70(const void* arg1, int arg2) {
+    if (m_parts) {
+        for (int i = 0; i < m_part_num; ++i) {
+            sub_14032e160(GetPart(i), arg1, arg2);
+        }
+    }
+}
+
+void MapObject::SetBreakCheckCallback(MapBreakCheckCallbackFunctor<void>::Callback callback) {
+    for (int i = 0; i < m_part_num; ++i) {
+        GetPart(i)->SetBreakCheckCallback(callback);
+    }
+}
+
+void MapObject::SetBreakOffCallback(MapBreakOffCallbackFunctor<void>::Callback callback) {
+    for (int i = 0; i < m_part_num; ++i) {
+        GetPart(i)->SetBreakOffCallback(callback);
+    }
+}
+
+void MapObject::SetBreakPartsCallback(MapBreakPartsCallbackFunctor<void>::Callback callback) {
+    for (int i = 0; i < m_part_num; ++i) {
+        GetPart(i)->SetBreakPartsCallback(callback);
+    }
+}
+
+void MapObject::SetContactPointCallback(MapContactPointCallbackFunctor<void>::Callback callback) {
+    for (int i = 0; i < m_part_num; ++i) {
+        sub_14032e440(GetPart(i), callback);
+    }
+}
+
+void MapObject::ForwardToParts7df0(int arg1, int arg2) {
+    if (m_parts) {
+        for (int i = 0; i < m_part_num; ++i) {
+            sub_14032e730(GetPart(i), arg1, arg2);
+        }
+    }
+}
+
+void MapObject::SetFlag10000(int with_parts) {
+    m_flags |= 0x10000;
+    if (with_parts && m_parts) {
+        for (int i = 0; i < m_part_num; ++i) {
+            GetPart(i)->AddFlags(0x10000);
+        }
+    }
+}
+
+void MapObject::ForwardToParts7ec0(void* arg1, void* arg2, int arg3) {
+    if (m_parts) {
+        for (int i = 0; i < m_part_num; ++i) {
+            sub_14032ec80(GetPart(i), arg1, arg2, arg3);
+        }
+    }
+}
+
+void MapObject::ForwardToParts7f50(void* arg1, int arg2) {
+    if (m_parts) {
+        for (int i = 0; i < m_part_num; ++i) {
+            sub_14032ee70(GetPart(i), arg1, arg2);
+        }
+    }
+}
+
+void MapObject::SetAnimation(int clip, float frame, float rate, int next_clip, float arg5) {
+    for (int i = 0; i < m_model_num; ++i) {
+        for (int j = 0; j < 2; ++j) {
+            GetModel(i)->SetClip(j, clip);
+            if (frame >= 0.0f) {
+                GetModel(i)->SetFrame(j, frame);
+            }
+            GetModel(i)->SetUnknown0c(j, arg5);
+            GetModel(i)->SetRate(j, rate);
+            GetModel(i)->SetNextClip(j, next_clip);
+        }
+    }
+}
+
+void MapObject::SetAnimationArgs(int arg1, int arg2) {
+    for (int i = 0; i < m_model_num; ++i) {
+        for (int j = 0; j < 2; ++j) {
+            sub_14031ea90(GetModel(i), j, arg1, arg2);
+        }
+    }
+}
+
+void MapObject::SetAnimationArgs(int channel, int arg1, int arg2) {
+    if (channel < 0) {
+        for (int i = 0; i < m_model_num; ++i) {
+            for (int j = 0; j < 2; ++j) {
+                sub_14031ea90(GetModel(i), j, arg1, arg2);
+            }
+        }
+    } else {
+        for (int i = 0; i < m_model_num; ++i) {
+            sub_14031ea90(GetModel(i), channel, arg1, arg2);
+        }
+    }
+}
+
+void MapObject::SetPhantomEnterCallback(MapPhantomCallbackFunctor<void>::Callback callback) {
+    delete m_phantom_enter;
+    if (!callback) {
+        m_phantom_enter = new (nullptr, -1, nullptr) MapPhantomCallbackFunctor<void>(DefaultPhantomCallback);
+    } else {
+        m_phantom_enter = new (nullptr, -1, nullptr) MapPhantomCallbackFunctor<void>(callback);
+    }
+}
+
+void MapObject::SetPhantomEnterFunctor(IMapPhantomCallbackFunctor* functor) {
+    delete m_phantom_enter;
+    if (!functor) {
+        m_phantom_enter = new (nullptr, -1, nullptr) MapPhantomCallbackFunctor<void>(DefaultPhantomCallback);
+    } else {
+        m_phantom_enter = functor;
+    }
+}
+
+void MapObject::SetPhantomLeaveCallback(MapPhantomCallbackFunctor<void>::Callback callback) {
+    delete m_phantom_leave;
+    if (!callback) {
+        m_phantom_leave = new (nullptr, -1, nullptr) MapPhantomCallbackFunctor<void>(DefaultPhantomCallback);
+    } else {
+        m_phantom_leave = new (nullptr, -1, nullptr) MapPhantomCallbackFunctor<void>(callback);
+    }
+}
+
+void MapObject::SetPhantomLeaveFunctor(IMapPhantomCallbackFunctor* functor) {
+    delete m_phantom_leave;
+    if (!functor) {
+        m_phantom_leave = new (nullptr, -1, nullptr) MapPhantomCallbackFunctor<void>(DefaultPhantomCallback);
+    } else {
+        m_phantom_leave = functor;
+    }
+}
+
+void MapObject::SetFlag20000(int enable) {
+    if (enable) {
+        m_flags |= 0x20000;
+    } else {
+        m_flags &= ~0x20000;
+    }
+}
+
+void MapObject::ClearFlag20000000(int with_parts) {
+    m_flags &= ~0x20000000;
+    if (with_parts && m_parts) {
+        for (int i = 0; i < m_part_num; ++i) {
+            GetPart(i)->ClearFlags(0x40000000);
+        }
+    }
+}
+
+void MapObject::SetFlag20000000(int with_parts) {
+    m_flags |= 0x20000000;
+    if (with_parts && m_parts) {
+        for (int i = 0; i < m_part_num; ++i) {
+            GetPart(i)->AddFlags(0x40000000);
+        }
+    }
+}
+
+void MapObject::SetFlag200000() {
+    m_flags |= 0x200000;
+    if (m_parts) {
+        for (int i = 0; i < m_part_num; ++i) {
+            GetPart(i)->AddFlags(0x400000);
+        }
+    }
+}
+
+void MapObject::SetUpdateCallback(MapUpdateCallbackFunctor<void>::Callback callback) {
+    if (m_parts) {
+        for (int i = 0; i < m_part_num; ++i) {
+            GetPart(i)->SetUpdateCallback(callback);
+        }
+    }
+}
+
+void MapObject::ClearFlag10000(int with_parts) {
+    m_flags &= ~0x10000;
+    if (with_parts && m_parts) {
+        for (int i = 0; i < m_part_num; ++i) {
+            GetPart(i)->ClearFlags(0x10000);
+        }
+    }
+}
+
+}  // namespace XG

@@ -32,6 +32,7 @@ public:
     void GetConfig(MenuTrainingConfig* config);        // 0x140698310
     // Stores the cursor row and returns its help text.
     const wchar_t* GetHelpText(int* row);              // 0x1406983a0
+    int sub_14001fa10();                               // folded, returns 1
     void ClearState();                                 // 0x1406983e0
     void SetConfig(const MenuTrainingConfig* config);  // 0x1406983f0
     void SetSlot27(unsigned int index);                // 0x140698530

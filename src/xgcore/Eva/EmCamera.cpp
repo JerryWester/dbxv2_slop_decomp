@@ -30,6 +30,8 @@ EmCamera::EmCamera(void* owner) {
     if (owner) m_flags = *static_cast<const unsigned int*>(owner);
 }
 
+void EmCamera::Uninstantiate() { delete this; }
+
 EmCamera* EmCamera::Instantiate(const char* name, int line, const char* file, void* owner) {
     return new (XG::g_heap.Alloc(sizeof(EmCamera), 16, name, line, file)) EmCamera(owner);
 }

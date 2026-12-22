@@ -355,8 +355,6 @@ void EmShaderDriverGlobalElapsed_VS::Apply(EmDrawContext* context) {
 
 EmShaderDriverChain::EmShaderDriverChain() : m_drivers(nullptr), m_params(nullptr) {}
 
-EmShaderDriverChain::~EmShaderDriverChain() { Release(); }
-
 void EmShaderDriverChain::Create(const EmShaderDriverFlagSet& flags) {
     IEmShaderDriver* tail = nullptr;
     if (flags.m_matrix) {
@@ -386,7 +384,7 @@ int EmShaderDriverChain::Save(void* data, int size) {
     return total;
 }
 
-void EmShaderDriverChain::Release() {
+void EmShaderDriverChain::Release() throw() {
     if (m_drivers) {
         releaseDriverGlobal(m_drivers);
         m_drivers = nullptr;
