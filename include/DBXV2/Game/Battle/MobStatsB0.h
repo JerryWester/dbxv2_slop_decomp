@@ -11,6 +11,13 @@ struct MobStatsB0 {
     void ResetAdditive();        // 0x14006a720
     void ResetMultiplicative();  // 0x14006ad30
 
+    // Factors of the damage and the stamina of a hit (GUESS: names).
+    float Func117E00(int index, int isEcho);            // sub_140117e00
+    float Func118080(int index, int slot, int isEcho);  // sub_140118080
+    float Func117F90(int index, int isEcho);            // sub_140117f90
+    float Func118220(int index, int slot, int isEcho);  // sub_140118220
+    float Func117F40();                                 // sub_140117f40
+    float Func117EF0();                                 // sub_140117ef0
     int HasPartner();            // sub_140118440: m_partner300 >= 0 (GUESS)
     class Mob* GetPartner();     // sub_1401183c0 (GUESS)
     float Func17E80(int index);  // sub_140117e80
@@ -76,7 +83,7 @@ struct MobStatsB0 {
     int m_idleActionAir34;  // +0x034; Mob+0xe4; the same in the air
     float m_actionRate38;  // +0x038; Mob+0xe8; speed of the actions while bit4 is set
     float m_kiGainScale3c;  // +0x03c; Mob+0xec
-    unsigned char m_pad40[0x04];  // +0x040
+    float m_staminaScale40;  // +0x040; Mob+0xf0; scales the stamina its hits take while bit4 is set
     float m_damageScale44;  // +0x044; Mob+0xf4; scales damage taken while bit4 of m_flags00 is set
     unsigned char m_pad48[0x04];  // +0x048
     int m_level04c;  // +0x04c; Mob+0xfc; GetBoostedFactor scales with it (GUESS: name)
@@ -147,7 +154,9 @@ struct MobStatsB0 {
     float m_factor174;  // +0x174
     unsigned char m_unknown178[0xd4];  // +0x178
     float m_centerHeight24c;  // +0x24c; Mob+0x2fc; middle of the body above the position
-    unsigned char m_unknown250[0xac];  // +0x250
+    float m_radius250;  // +0x250; Mob+0x300 (GUESS: names)
+    float m_height254;  // +0x254; Mob+0x304
+    unsigned char m_unknown258[0xa4];  // +0x258
     float m_factor2fc;  // +0x2fc
     int m_partner300;  // +0x300; Mob+0x3b0; partner index,-1 for none
     int m_value304;  // +0x304; Mob+0x3b4
@@ -155,7 +164,9 @@ struct MobStatsB0 {
     int m_value30c;  // +0x30c
     unsigned char m_pad310[0x04];  // +0x310
     int m_values314[0x7];  // +0x314; Mob+0x3c4; seven values passed to battle system and zeroed by vf61
-    unsigned char m_pad330[0x0c];  // +0x330
+    float m_causedDamage330;  // +0x330; Mob+0x3e0; damage caused in the battle
+    int m_partnerChara334;  // +0x334; Mob+0x3e4
+    int m_partnerCostume338;  // +0x338; Mob+0x3e8
     int m_value33c;  // +0x33c; Mob+0x3ec
 
     // Ki an action gives (GUESS: name).
