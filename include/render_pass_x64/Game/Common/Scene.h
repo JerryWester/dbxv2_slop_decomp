@@ -70,17 +70,20 @@ struct CharaSubBufferDrawParam {
     // Offset evidence: applyCharaSubBufferDrawStatueParam (0x18003f5a0) uploads
     // +0x10 to PS const 0x63 and +0x00 to PS const 0x64.
     struct Statue {
-        Statue() : unk00(0.0f, 0.0f, 0.0f, 0.0f), unk10(0.0f, 0.0f, 0.0f, 0.0f) {}
-        Eva::EmVector unk00;  // 0x00
-        Eva::EmVector unk10;  // 0x10
+        Statue() {
+            unk00.Set(0.0f, 0.0f, 0.0f, 0.0f);
+            unk10.Set(0.0f, 0.0f, 0.0f, 0.0f);
+        }
+        Eva::EmColor unk00;  // 0x00
+        Eva::EmColor unk10;  // 0x10
     };
 
     CharaSubBufferDrawParam()
         : draw_type(0), back_type(BACK_TYPE_NONE) {
-        unk10[0] = 1.0f; unk10[1] = 1.0f; unk10[2] = 1.0f; unk10[3] = 1.0f;
+        unk10.Set(1.0f, 1.0f, 1.0f, 1.0f);
         unk20[0] = 0.0f; unk20[1] = 0.0f; unk20[2] = 1.0f;
-        unk30[0] = 1.0f; unk30[1] = 1.0f; unk30[2] = 1.0f; unk30[3] = 1.0f;
-        unk30[4] = 1.0f; unk30[5] = 0.0f; unk30[6] = 0.0f; unk30[7] = 1.0f;
+        unk30.Set(1.0f, 1.0f, 1.0f, 1.0f);
+        unk40.Set(1.0f, 0.0f, 0.0f, 1.0f);
     }
 
     // Offset evidence: Scene::m_chara_sub_buffer_params[32] at +0x820..0x1a20 (0x90 stride),
@@ -89,24 +92,25 @@ struct CharaSubBufferDrawParam {
     unsigned int draw_type;   // 0x00
     BackType back_type;       // 0x04
     unsigned char unk08[8];   // 0x08
-    float unk10[4];           // 0x10 (PS const 0x62)
+    Eva::EmColor unk10;       // 0x10 (PS const 0x62)
     float unk20[3];           // 0x20 (PS const 0x76 xyz, w=1.0f)
     unsigned char unk2c[4];   // 0x2c
-    float unk30[8];           // 0x30 (PS const 0x77, 2 regs)
+    Eva::EmColor unk30;       // 0x30 (PS const 0x77)
+    Eva::EmColor unk40;       // 0x40 (PS const 0x78)
     Figure figure;            // 0x50
     Statue statue;            // 0x70
 };
 struct EffectEdgeCommonParam { float v[8]; };
 struct EffectEdgeParam {
-    EffectEdgeParam() : type(0) {
-        v[0] = 0.0f;
-        v[1] = 10.0f;
-        v[2] = 1000.0f;
-        v[3] = 1.0f;
-        v[4] = 0.0f;
+    EffectEdgeParam() : type(0), unk04(0) {
+        v[0] = 10.0f;
+        v[1] = 1000.0f;
+        v[2] = 1.0f;
+        v[3] = 0.0f;
     }
     int type;
-    float v[5];
+    int unk04;
+    float v[4];
 };
 struct FarBgParam { int enable; float v[9]; };
 // Offset evidence: GetBgFill/SetBgFill (0x18003a7c0/0x18003da90) copy 16 dwords at SceneParameters+0x2c4;
@@ -114,11 +118,25 @@ struct FarBgParam { int enable; float v[9]; };
 // ApplyBgFillPeParam (0x1800398a0) constructs default fields; applyBgFillParam (0x18003f130) reads
 // blend_mode (+0x08), mode (+0x04), 8 floats (+0x10..+0x2c), and 4 BGRA32 colors (+0x30..+0x3c).
 struct BgFillParam {
-    BgFillParam()
-        : enable(0), mode(0), blend_mode(1), unk0c(0),
-          f10(-1.0f), f14(-1.0f), f18(-9999.0f), f1c(-9999.0f),
-          f20(-1.0f), f24(-1.0f), f28(1.0f), f2c(1.0f),
-          color0(0xffffffff), color1(0), color2(0xffffffff), color3(0) {}
+    // The blend mode is set after the ranges (the order of the stores shows it).
+    BgFillParam() {
+        enable = 0;
+        mode = 0;
+        f10 = -1.0f;
+        f14 = -1.0f;
+        f18 = -9999.0f;
+        f1c = -9999.0f;
+        f20 = -1.0f;
+        f24 = -1.0f;
+        f28 = 1.0f;
+        f2c = 1.0f;
+        blend_mode = 1;
+        unk0c = 0;
+        color0.value = 0xffffffff;
+        color1.value = 0;
+        color2.value = 0xffffffff;
+        color3.value = 0;
+    }
     int enable;           // 0x00
     int mode;             // 0x04
     int blend_mode;       // 0x08

@@ -179,7 +179,9 @@ SearchList::~SearchList() {
 
 int SearchList::Add(const SearchSource1ce0* source) { return m_items208->Add(source); }
 
-int SearchList::Add(const SearchSource1ee0* source) { return m_items208->Add(source); }
+int SearchList::Add(const SearchSource1ee0* source, unsigned __int64 leader_id) {
+    return m_items208->Add(source, leader_id);
+}
 
 int SearchList::Add(const SearchSource1fc0* source) { return m_items208->Add(source); }
 

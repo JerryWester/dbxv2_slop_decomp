@@ -194,6 +194,16 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Common/Chat/ScrollView"
+complete = false
+functions = [
+  "0x1402a4710", "0x1402a4850", "0x1402a4870", "0x1402a4910",
+  "0x1402a49f0", "0x1402a4a90", "0x1402a4b10", "0x1402a4bf0",
+  "0x1402a4d40", "0x1402a4de0", "0x1402a4e40", "0x1402a5000",
+  "0x1402a51e0",
+]
+
+[[unit]]
 name = "Game/Common/Chat/View"
 complete = true
 functions = [
@@ -2682,6 +2692,23 @@ complete = true
 functions = ["0x1400bd300", "0x1400bd2c0", "0x14001f580", "0x1400bd2f0", "0x1400ba9f0", "0x14001f590"]
 
 [[unit]]
+name = "XG/COggyAllocator"
+functions = [
+  "0x1407918e0", "0x140791900", "0x140791920", "0x140791960",
+  "0x1407919a0", "0x140791a00", "0x140791a60", "0x140791a80",
+  "0x140791ac0", "0x140791b00", "0x140791af0",
+]
+complete = true
+
+[[unit]]
+name = "XG/COggyLibrary"
+functions = [
+  "0x1407926b0", "0x1407927b0", "0x140792830", "0x1407928c0",
+  "0x140792900", "0x140792920", "0x140792930", "0x140792950",
+]
+complete = true
+
+[[unit]]
 name = "XG/COggyManager"
 functions = [
   "0x140092950", "0x140792960", "0x1407929f0", "0x140792a80",
@@ -2725,6 +2752,34 @@ functions = [
   "0x140795540", "0x140795550", "0x1407957b0", "0x1407959d0",
 ]
 complete = false
+
+[[unit]]
+name = "XG/COggyTextTranslate"
+functions = [
+  "0x1402df300", "0x140795b90", "0x140795bb0", "0x140795c00",
+  "0x140795c40", "0x140795d10", "0x140795d20", "0x140795d30",
+  "0x140795db0", "0x140795e20",
+]
+complete = false
+
+[[unit]]
+name = "XG/COggyTexture"
+functions = [
+  "0x1407964d0", "0x140796500", "0x140796530", "0x140796580",
+  "0x1407967e0", "0x140796990", "0x1407969a0", "0x140796a60",
+  "0x140796a70",
+]
+complete = false
+
+[[unit]]
+name = "XG/COggyTextureSubstitution"
+functions = [
+  "0x140796ad0", "0x140796b40", "0x140796ca0", "0x140796ce0",
+  "0x140796d90", "0x140796ff0", "0x140797000", "0x140797010",
+  "0x140797030", "0x140797050", "0x140797070", "0x1407970f0",
+  "0x140797200", "0x140797300",
+]
+complete = true
 
 [[unit]]
 name = "XG/IkCharacter"
@@ -4708,6 +4763,14 @@ complete = true
 functions = ["0x14046ad20", "0x14046ad50", "0x14046ad60", "0x14046adb0"]
 
 [[unit]]
+name = "Game/MatchingLobby/NeMobStateReqEvent"
+complete = true
+functions = [
+  "0x140465c00", "0x140465cf0", "0x140465d30", "0x140465db0",
+  "0x140465e40", "0x140465ee0",
+]
+
+[[unit]]
 name = "Game/MatchingLobby/NetPacketBase"
 inline_level = 2
 complete = true
@@ -4972,6 +5035,61 @@ complete = false
 functions = ["0x14068c7d0", "0x14068c720", "0x14068f040"]
 
 [[unit]]
+name = "Game/Menu/FlowAvatarSearch"
+complete = true
+inline_level = 2
+functions = [
+  "0x14052c420", "0x14052c4a0", "0x14052c540", "0x14052c590",
+  "0x14052c610", "0x14052c690", "0x14052c6e0", "0x14052c7e0",
+  "0x14052c830", "0x14052c950", "0x14052ca50", "0x14052ca90",
+  "0x14052cb00", "0x14052cbe0",
+]
+
+[[unit]]
+name = "Game/Menu/FlowBase"
+inline_level = 2
+functions = [
+  "0x14052cc20", "0x14052cce0", "0x14052cdb0", "0x14052ce80",
+  "0x14052cec0", "0x14052cee0", "0x14052cef0", "0x14052cf00",
+  "0x14052cf70", "0x14052cfb0", "0x14052cff0", "0x14052d040",
+  "0x14052d050", "0x14052d0a0", "0x14052d0f0", "0x14052d1d0",
+]
+
+[[unit]]
+name = "Game/Menu/FlowFavoriteList"
+complete = true
+inline_level = 2
+functions = [
+  "0x14052d2a0", "0x14052d2f0", "0x14052d370", "0x14052d3b0",
+  "0x14052d430", "0x14052d470", "0x14052d500", "0x14052d630",
+  "0x14052d6d0", "0x14052d770", "0x14052d800", "0x14052d840",
+]
+
+[[unit]]
+name = "Game/Menu/FlowPartyMemberList"
+complete = true
+inline_level = 2
+functions = [
+  "0x14052d940", "0x14052d9b0", "0x14052da30", "0x14052db80",
+  "0x14052dbd0", "0x14052dcf0", "0x14052dde0",
+]
+
+[[unit]]
+name = "Game/Menu/FlowPartySearch"
+complete = true
+inline_level = 2
+functions = [
+  "0x14052dee0", "0x14052df50", "0x14052dff0", "0x14052e070",
+  "0x14052e0c0", "0x14052e1b0", "0x14052e290", "0x14052e380",
+]
+
+[[unit]]
+name = "Game/Menu/FlowRecentList"
+complete = true
+inline_level = 2
+functions = ["0x14052e440", "0x14052e5e0", "0x14052e670", "0x14052e700", "0x14052e750"]
+
+[[unit]]
 name = "Game/Menu/GaugeSatiety"
 complete = true
 functions = ["0x14052f420", "0x14052f500", "0x14052f550", "0x14052f580", "0x14052f5a0", "0x14052f5f0"]
@@ -5128,6 +5246,16 @@ functions = ["0x1406766e0", "0x1406767d0", "0x140676840", "0x140676870", "0x1406
 name = "Game/Menu/PopupPhotoUI"
 complete = true
 functions = ["0x1407af090", "0x1407af260", "0x1407af2c0", "0x1407af380", "0x1407af3a0", "0x1407af4d0"]
+
+[[unit]]
+name = "Game/Menu/PopupSort"
+complete = true
+inline_level = 2
+functions = [
+  "0x14058e5d0", "0x14058e6c0", "0x14058e740", "0x14058e780",
+  "0x14058e7c0", "0x14058e810", "0x14058e850", "0x14058e860",
+  "0x14058e9d0", "0x14058ea10",
+]
 
 [[unit]]
 name = "Game/Menu/PopupVoice"

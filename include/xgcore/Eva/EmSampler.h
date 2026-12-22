@@ -42,6 +42,9 @@ public:
     EmHandlePool<EmSampler> m_pool;  // 0x08
 
 private:
+    friend class EmSpriteContext;
+    friend class EmSpriteSamplerTable;
+    friend struct EmSpriteWork;
     friend class ModelMeshGroup;
     friend class ModelSamplerArray;
     friend class EmMeshGroup;

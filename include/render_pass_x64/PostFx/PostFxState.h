@@ -131,5 +131,15 @@ public:
     unsigned int m_screen_num;  // 0x10 (SetLightShaftSourcePosition 0x18003e4e0)
 };
 
+template <class State, class ICtrlr, class Ctrlr>
+void PostFxStateMgr<State, ICtrlr, Ctrlr>::GetState(State& out, unsigned int screen) {
+    if (m_states && screen < m_screen_num) out = m_states[screen];
+}
+
+template <class State, class ICtrlr, class Ctrlr>
+void PostFxStateMgr<State, ICtrlr, Ctrlr>::UpdateState(const State& state, unsigned int screen) {
+    if (m_states && screen < m_screen_num) m_states[screen] = state;
+}
+
 }  // namespace PostFx
 }  // namespace XG
