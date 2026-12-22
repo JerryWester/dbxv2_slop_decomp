@@ -18,7 +18,9 @@ public:
     int sub_1402a55b0();
 private:
     inline void Clear();
+protected:
     void* m_handle;                   // +0x08, borrowed provider object
+private:
     unsigned __int64 m_open_id;       // +0x10, opaque identifier
     unsigned __int64 m_close_id;      // +0x18, opaque identifier
     int m_window_state;               // +0x20: 0 closed, 1 opening, 2 open, 3 closing

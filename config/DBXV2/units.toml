@@ -230,6 +230,23 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Common/Chat/LogWindowEx"
+complete = false
+functions = [
+  "0x1402a5770",
+  "0x1402a5820",
+  "0x1402a5880",
+  "0x1402a5900",
+  "0x1402a5910",
+  "0x1402a5980",
+  "0x1402a5ad0",
+  "0x1402a5b30",
+  "0x1402a5f30",
+  "0x1402a5fe0",
+  "0x1402a6200",
+]
+
+[[unit]]
 name = "Game/Common/Chat/ScrollView"
 complete = false
 functions = [
