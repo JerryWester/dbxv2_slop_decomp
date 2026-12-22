@@ -12750,6 +12750,22 @@ discoveries = ["#1190 one local scratch lifetime compile matched49byte G but did
 
 [[unit]]
 module = "DBXV2"
+name = "Game/MatchingLobby/INetworkEvent"
+band = 1
+reason = "Claim #1632: class expansion, the shared base of the matched events of the matching lobby; Game/MatchingLobby area assigned by the coordinator."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Vtable 0x141098d38, 12 slots of which 3 to 8 are pure. 0x40 bytes: XG::Monitor at +0x08, own sequence +0x30, received sequence +0x34, an unknown int at +0x38. The slots with bodies are folded with other classes and not listed."
+scope_functions = ["0x14045f050", "0x14046ae40"]
+class_recovery = "partial"
+recovery_notes = "2/2 listed functions are exact (0x7c bytes); the relocations map one-to-one."
+behavior = "Base of the network events of the matching lobby: the constructor makes the monitor and clears the sequence numbers; the destructor releases the monitor."
+elapsed_hours = 0.1
+iterations = 2
+discoveries = ["Retail clears +0x34 and +0x38 together before +0x30, so the constructor assigns them in that order in its body."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/MatchingLobby/NeMobStateRecvEvent"
 band = 2
 reason = "#1618: exploration queue, prospective (band 2). Class expansion of the deleting-destructor-only group NeMobStateRecvEvent / Singleton<NeMobStateRecvEvent>: the answering side of #1594, same shape as #1617; its packet class was matched in #1179."

@@ -4905,6 +4905,13 @@ complete = true
 functions = ["0x14046ad20", "0x14046ad50", "0x14046ad60", "0x14046adb0"]
 
 [[unit]]
+name = "Game/MatchingLobby/INetworkEvent"
+complete = true
+functions = [
+  "0x14045f050", "0x14046ae40",
+]
+
+[[unit]]
 name = "Game/MatchingLobby/NeMobStateRecvEvent"
 complete = true
 functions = [

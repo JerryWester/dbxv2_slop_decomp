@@ -20884,7 +20884,7 @@
 0x14046ad50 0xf ??1CPacketRoomEvent@MatchingLobby@Game@XG@@UEAA@XZ kind=leaf  # CPacketRoomEvent; #1188
 0x14046ad60 0x46 ??_GCPacketRoomEvent@MatchingLobby@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x14046adb0 0x83 ?Create@CPacketRoomEvent@MatchingLobby@Game@XG@@SAPEAV1234@PEBXH@Z kind=func  # CPacketRoomEvent; #1188
-0x14046ae40 0x31 XG::Game::MatchingLobby::INetworkEvent::INetworkEvent_ctor_or_dtor_1 kind=func  # guess
+0x14046ae40 0x31 ??0INetworkEvent@MatchingLobby@Game@XG@@QEAA@XZ kind=func
 0x14046ae80 0x1e4 ??0NetworkManager@MatchingLobby@Game@XG@@QEAA@XZ kind=func
 0x14046b090 0x31 ??_G?$CSingleton@VNetworkManager@MatchingLobby@Game@XG@@@Lobby@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x14046b0d0 0x123 ??_GNetworkManager@MatchingLobby@Game@XG@@UEAAPEAXI@Z kind=func
