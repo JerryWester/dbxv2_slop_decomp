@@ -343,6 +343,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Common/CmnDemoStage"
+functions = [
+  "0x1402b4870", "0x1402b4940", "0x1402b4960", "0x1402b49a0",
+  "0x1402b4a20", "0x1402b4a40", "0x1402b4b30", "0x1402b4b50",
+  "0x1402b4b70", "0x1402b4b90", "0x1402b4bb0", "0x1402b4bd0",
+  "0x1402b4bf0", "0x1402b4cf0", "0x1402b4d10", "0x1402b4d20",
+]
+
+[[unit]]
 name = "Game/Common/EgcConverter"
 functions = [
   "0x1402da620", "0x1402da640", "0x1402da660", "0x1402da6a0",

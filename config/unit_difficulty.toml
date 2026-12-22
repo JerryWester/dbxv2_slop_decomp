@@ -5572,6 +5572,21 @@ discoveries = ["All 7 functions matched on the first compile."]
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Common/CmnDemoStage"
+band = 3
+reason = "Claim #1748: 16 functions, the largest 0xf6 bytes, with a job registration through std::list and a teardown with cleanup states."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x1402b4870..0x1402b4d27: constructor, destructors, seven forwarders to the drawn stage, RegisterJob, Release and three getters. Six forwarders and the Singleton destructor (0x1402b4940) were missing from the symbol map. The loading job starting at 0x1402b4d30 and the functions after it belong to the class too but create Havok objects and are not claimed."
+scope_functions = ["0x1402b4870", "0x1402b4940", "0x1402b4960", "0x1402b49a0", "0x1402b4a20", "0x1402b4a40", "0x1402b4b30", "0x1402b4b50", "0x1402b4b70", "0x1402b4b90", "0x1402b4bb0", "0x1402b4bd0", "0x1402b4bf0", "0x1402b4cf0", "0x1402b4d10", "0x1402b4d20"]
+class_recovery = "partial"
+recovery_notes = "Class name and bases (Singleton, Job::Helper) from the RTTI. Member and method names are guesses. The stage map, the collision and the settings of 0x188 bytes stay opaque; the battle cameras read the clip distances at +0x12c."
+behavior = "Owns the stage behind the demo scenes: registers its loading jobs with a section of the job manager, forwards the draw calls, and releases the map, the collision and the files."
+discoveries = ["RegisterJobImpl must get the section as an argument expression: the callback is copied before GetSection is called."]
+deferred_reason = "Release (0x1402b4bf0) is 3 bytes shorter: the target loads m_stage_map into rdi before the first call, the rebuild into rcx. Ten forms were tried (local pointer, reference, loop, lambda, try block, single delete). Retry when the owner of the same object in MainSystem shows how it is released."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Common/EgcConverter"
 band = 2
 blockers = ["Only local register/scheduling/block-order differences remain after the documented hypotheses; needs new evidence (a matched sibling with the same pattern, or the call-boundary evidence named in deferred_reason) before another attempt."]

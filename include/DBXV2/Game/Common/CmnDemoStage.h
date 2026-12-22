@@ -1,0 +1,91 @@
+#pragma once
+#include "Game/Battle/CharacterFileTable.h"
+#include "Job/Functor.h"
+#include "XG/Singleton.h"
+
+namespace XG {
+namespace Game {
+namespace Common {
+
+// The drawn stage. GUESS: name; Battle's MainSystem owns the same object. Only
+// its calls from CmnDemoStage are known, the names are the addresses.
+class StageMap {
+public:
+    ~StageMap();        // 0x140266b40
+
+    void Func66F00();   // 0x140266f00
+    void Func67F60();   // 0x140267f60
+    void Func68090();   // 0x140268090
+    void Func680C0();   // 0x1402680c0
+    void Func681C0();   // 0x1402681c0
+    void Func68450();   // 0x140268450
+    void Func684B0();   // 0x1402684b0
+    void Release();     // 0x14026b430
+
+    unsigned char m_unk00[0x70];
+    void* m_unk70;      // +0x70
+};
+
+// The collision of the stage. GUESS: name.
+class StageCollision {
+public:
+    void Clear();    // 0x1403085b0
+    void Destroy();  // 0x140308290
+};
+
+// What ReleaseMap (0x140348520) takes the handle of; Quest's QstMap has it at
+// the same offset.
+struct DemoMap {
+    unsigned char m_unk00[0x18];
+    int m_handle;  // +0x18
+};
+
+// The settings of the stage. The cameras of the battle read the clip
+// distances from m_camera. GUESS: names.
+struct DemoStageSettings {
+    unsigned char m_unk00[0xfc];
+    unsigned char m_camera[0x8c];  // +0xfc
+};
+
+// The stage behind the demo scenes. Its methods are the draw jobs of
+// CmnDemoPlayer and the callbacks of its own loading jobs.
+class CmnDemoStage : public Singleton<CmnDemoStage>, public Job::Helper {
+public:
+    CmnDemoStage();                         // 0x1402b4870
+    virtual ~CmnDemoStage() { Release(); }  // deleting: 0x1402b49a0
+
+    // GUESS: names. Each forwards to the map when there is one.
+    void Func4A20();                        // 0x1402b4a20
+    void Func4B30();                        // 0x1402b4b30
+    void Func4B50();                        // 0x1402b4b50
+    void Func4B70();                        // 0x1402b4b70
+    void Func4B90();                        // 0x1402b4b90
+    void Func4BB0();                        // 0x1402b4bb0
+    void Func4BD0();                        // 0x1402b4bd0
+    void Release();                         // 0x1402b4bf0
+    void* GetUnknown4CF0();                 // 0x1402b4cf0
+    void* GetUnknown4D10();                 // 0x1402b4d10
+    const void* GetCameraSettings() const;  // 0x1402b4d20
+
+private:
+    typedef void (CmnDemoStage::*JobCallback)(Job::HandlePrefix* job);
+    enum LoadState { STATE_NONE, STATE_2 = 2 };
+
+    Job::HandlePrefix* RegisterJob(int section, JobCallback callback, void* owner);  // 0x1402b4a40
+    void ReleaseSettings();                 // 0x1402b54f0 GUESS
+
+    int m_stage;                            // +0x020 -1: none
+    int m_unk24;                            // +0x024
+    void* m_unk28;                          // +0x028
+    DemoStageSettings m_settings;           // +0x030
+    DemoMap* m_map;                         // +0x1b8
+    StageMap* m_stage_map;                  // +0x1c0
+    int m_state;                            // +0x1c8 LoadState
+    Battle::CharacterFileTable m_files;     // +0x1d0
+    void* m_unk1f0;                         // +0x1f0
+    StageCollision* m_collision;            // +0x1f8
+};
+
+}  // namespace Common
+}  // namespace Game
+}  // namespace XG
