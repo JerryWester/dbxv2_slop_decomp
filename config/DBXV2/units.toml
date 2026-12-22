@@ -287,6 +287,21 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Common/SceneResourceManager"
+inline_level = 2
+functions = [
+  "0x1402a9ba0", "0x1402a9bd0", "0x1402a9c10", "0x1402a9cc0",
+  "0x1402a9d80", "0x1402a9db0", "0x1402a9de0", "0x1402aa1a0",
+  "0x1402aa3a0", "0x1402aa3f0", "0x1402aa470", "0x1402aa4f0",
+  "0x1402aa510", "0x1402aa530", "0x1402aa550", "0x1402aa570",
+  "0x1402aa580", "0x1402aa590", "0x1402aa5a0", "0x1402aa5b0",
+  "0x1402aa5c0", "0x1402aa5d0", "0x1402aa5e0", "0x1402aa600",
+  "0x1402aa610", "0x1402aa640", "0x1402aa650", "0x1402aa680",
+  "0x1402aa6d0", "0x1402aa840", "0x1402aaa00", "0x1402aab70",
+  "0x1402aabc0", "0x1402aac20", "0x1402aac90", "0x1402aad00",
+]
+
+[[unit]]
 name = "Game/Common/ScrFade"
 functions = [
   "0x1402c4ff0", "0x1402c5000", "0x1402c5040", "0x1402c5080",

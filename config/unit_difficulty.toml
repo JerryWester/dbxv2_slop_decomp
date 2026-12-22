@@ -5440,6 +5440,21 @@ discoveries = ["TechniqueTable::Add returns int (not bool), matching the xor eax
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Common/SceneResourceManager"
+band = 3
+reason = "Claim #1672: 32 slots, three tables of std::function, file requests with path strings."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Vtable 0x140fa3428 with only the destructor. Size 0x408: 32 slots of 0x20 bytes from +0x08 (file, load parameter, two texture ids, state)."
+scope_functions = ["0x1402a9ba0", "0x1402a9bd0", "0x1402a9c10", "0x1402a9cc0", "0x1402a9d80", "0x1402a9db0", "0x1402a9de0", "0x1402aa1a0", "0x1402aa3a0", "0x1402aa3f0", "0x1402aa470", "0x1402aa4f0", "0x1402aa510", "0x1402aa530", "0x1402aa550", "0x1402aa570", "0x1402aa580", "0x1402aa590", "0x1402aa5a0", "0x1402aa5b0", "0x1402aa5c0", "0x1402aa5d0", "0x1402aa5e0", "0x1402aa600", "0x1402aa610", "0x1402aa640", "0x1402aa650", "0x1402aa680", "0x1402aa6d0", "0x1402aa840", "0x1402aaa00", "0x1402aab70", "0x1402aabc0", "0x1402aac20", "0x1402aac90", "0x1402aad00"]
+class_recovery = "partial"
+recovery_notes = "35/36 listed functions are exact. ResourceSlot and LoadParameter are RTTI names, the others are guesses. IsSame*, IsValid* and _Do_call have identical twins that the linker folded; each address is listed once, under one of the names."
+behavior = "Loads the lighting, environment and noise textures of the scenes: Request finds the resource or a free slot and requests its file, Update polls the files, SetUp hands the data to Scene and releases the file, GetTextureIds returns the ids Scene gave."
+discoveries = ["The tables of std::function show which entries are the same function: entries that share a register name one function, entries that load the same address again name identical functions that the linker folded.", "A default constructor with member initializers makes cl copy the temporary through the stack; one that calls memset stores the constant directly."]
+deferred_reason = "SetUp 0x1402aa1a0 (0x200 against 0x201 bytes): retail bases the loop pointer over the slots on the state (+0x18), cl on the file (+0x00); 20 forms of the checks and the call tried."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Common/ScrFade"
 band = 2
 blockers = ["Needs the flag accessor or proxy/copy boundary shared with BattleNormal::vf32 (#915) before another attempt; see deferred_reason."]
