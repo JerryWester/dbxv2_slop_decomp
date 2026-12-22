@@ -8773,6 +8773,23 @@ deferred_reason = "The Add*/Null* methods differ only in one `mov edx, 1` per _R
 
 [[unit]]
 module = "xgcore"
+name = "Eva/EmFileArchive"
+band = 3
+reason = "Issue #1673: the archives of the Eva file system and the list of them, 8/11 exact. Exploration, assigned by the coordinator as the unnamed code around IEmThread; the guessed IEmThread names in the map were wrong."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x180021640", "0x180021670", "0x1800219d0", "0x180021be0", "0x180021db0", "0x180021e60", "0x180021ec0", "0x180021f10", "0x180022260", "0x1800222d0", "0x180022310"]
+scope_notes = "EmFileArchive (0x260 bytes) and EmFileArchiveList (0x58 bytes, table 0x180340b50 with seven slots). Not written: reading an archive (0x180022480), the constructor 0x1800216a0, the destructor 0x180021950 and the deleting destructors 0x180021870 and 0x1800218b0, all with the heap receiver (#267), and Close (0x180022a20), which was not looked at. The file system that owns the list starts at 0x180026950."
+class_recovery = "partial"
+recovery_notes = "Both layouts are known except five words at the end of an archive entry. All names are guesses except EmArchiveInfo."
+behavior = "Keeps the open archives in the order of their opening and finds a file by name in the first archive that has it: the directory of the archive must be a prefix, the rest is searched by bisection without regard to case. Lock hands out the file handle of one archive and keeps the list locked until Unlock."
+deferred_reason = "Add, Remove and GetInfo differ. All three free strings, and retail calls std::_Deallocate out of line and knows that it does not throw (#193, #870); the rest is register choice and where the start of a string is read."
+elapsed_hours = 0.06
+iterations = 5
+discoveries = ["Lock enters the critical section of the list and returns null with it held when there is no such archive; Unlock leaves it in both cases.", "The lower-case copy of the path is a second string assigned from the first, not a function that returns one: the empty target is constructed first."]
+
+[[unit]]
+module = "xgcore"
 name = "Eva/EmLightSystem"
 band = 5
 reason = "Claim #1541: 8/14 exact. AssignMergeLight is over 1 KiB, and four bodies need the heap receiver (#267)."
