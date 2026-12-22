@@ -100,8 +100,8 @@ void Archive::StateSelect() {
 // Back from a demo.
 void Archive::StateReturn() {
     if (GetPrevCount() == 0) {
-        m_sound.SetVolume(0);
         m_sound.PlayBgm(0);
+        m_sound.PlaySe(0);
     }
     if (m_demo.IsReturned()) {
         m_demo.Finish();
@@ -141,7 +141,7 @@ void Archive::StateStartDemo() {
 
 // The demo could not be started: back to the list after a moment.
 void Archive::StateRestart() {
-    if (GetPrevCount() == 0) m_sound.PlayBgm(0);
+    if (GetPrevCount() == 0) m_sound.PlaySe(0);
     if (static_cast<unsigned int>(GetPrevCount()) >= 20) {
         m_scenario.Open(-1);
         SetState(&Archive::StateSelect);
@@ -170,8 +170,8 @@ void Archive::StateFadeIn() {
     if (GetPrevCount() == 0) {
         Common::ScrFade::GetInstancePtr()->SetDuration(kFadeTime);
         Common::ScrFade::GetInstancePtr()->StartFadeIn();
-        m_sound.SetVolume(0);
         m_sound.PlayBgm(0);
+        m_sound.PlaySe(0);
     }
     if (Common::ScrFade::GetInstancePtr()->IsFadeInFinished()) {
         m_scenario.Open(-1);

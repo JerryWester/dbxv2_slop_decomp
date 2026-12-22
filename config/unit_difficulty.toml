@@ -15393,6 +15393,22 @@ discoveries = ["Claim #844: sub_1407973d0 is the default constructor of OggyData
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/OsqSound"
+band = 2
+reason = "#1788: 11 functions, all below 0x6c bytes; two sound banks, music and one sound handle."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1788: RTTI gives the class without a parent; vtable 0x1410db798 with the destructor only. All functions from the constructor 0x14063ae60 to 0x14063b130. The next functions (0x14063b170, 0x14063b360, 0x14063b3e0) are vector instances used by OsqViewParam and stay out."
+scope_functions = ["0x14063ae60", "0x14063ae80", "0x14063aeb0", "0x14063af00", "0x14063af70", "0x14063af90", "0x14063aff0", "0x14063b040", "0x14063b0a0", "0x14063b110", "0x14063b130"]
+class_recovery = "partial"
+recovery_notes = "#1788: 11/11 functions exact. Event/Archive.h uses the class instead of its own view. Two method names of that view were wrong and are corrected: SetVolume starts the music (PlayBgm), PlayBgm plays a menu sound (PlaySe). All names are guesses."
+behavior = "Sounds of the archive: requests the music bank and the lobby menu bank, starts the music at a block, stops it with a release time, and plays the opening or closing sound of the window by its cue name on an own handle."
+elapsed_hours = 0.1
+iterations = 2
+discoveries = ["#1788: the table 0x1414bf2c8 has two cue names, ..._30_tokipedia_1_open and ..._31_tokipedia_2_close.", "#1788: inline_level 2 is only needed for the destructor inside the deleting destructor; the neighbour OsqArchiveBack needs it for more."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/PartnerCustomize"
 band = 3
 reason = "Issue #476: DBXV2 prospective exploration rank 1165 (band 3, effort 16.57, low confidence). Both listed destructor functions match 100% exact (2/2, 731/731 bytes, 20/20 relocations verified) in 4 compiles."

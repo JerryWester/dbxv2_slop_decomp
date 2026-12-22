@@ -4,6 +4,7 @@
 #include "Game/Event/IPhase.h"
 #include "Game/Menu/OggyBase.h"
 #include "Game/Menu/OsqArchiveBack.h"
+#include "Game/Menu/OsqSound.h"
 #include "Job/Functor.h"
 
 namespace XG {
@@ -12,8 +13,6 @@ class EmDrawContext;
 }
 namespace Game {
 namespace Menu {
-
-class OsqSound;
 
 // The list of the online scenarios. GUESS: all method names.
 class OnlineScenario {
@@ -57,24 +56,6 @@ public:
     int GetDemoSetting();                    // folded: 0x1402b3150
 
     void* m_unk000[0x44];
-};
-
-// Sound banks and music of the archive. GUESS: all method names.
-class OsqSound {
-public:
-    OsqSound();   // 0x14063ae60
-    ~OsqSound();  // 0x14063ae80
-
-    void SetVolume(int index);  // 0x14063af00
-    void StopBgm(int time);     // 0x14063af70
-    void Create();              // 0x14063af90
-    int IsLoaded();             // 0x14063aff0
-    void Request();             // 0x14063b040
-    void Release();             // 0x14063b0a0
-    int IsStopped();            // 0x14063b110
-    void PlayBgm(int index);    // 0x14063b130
-
-    void* m_unk00[4];
 };
 
 }  // namespace Menu
