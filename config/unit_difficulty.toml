@@ -9371,6 +9371,38 @@ discoveries = ["Claim #380 matched 4/4 functions (455/455 bytes) across 2 attemp
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/PetEffectVfxOwner"
+band = 2
+reason = "Issue #1746: the effect owner for effects on the model of a pet. 15/17 exact."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Slots 0 to 4, 7 to 11 and 13 to 18 of vtable 0x14109ecb0 and the helper 0x1404ae750. Slots 6, 12 and 19 to 21 are defaults. The destructor 0x14049a9b0 is built with CharaPet, which contains the object at +0x3c0. CharaPet.h now uses this class and PetVfxOwner in place of two placeholders."
+class_recovery = "partial"
+recovery_notes = "Layout: CharaPet at +0x08, the model effect (Vfx::Object) at +0x10. Not exact: vf16 (retail passes the node on to slot 71 of IChara, but slot 16 of Game/Vfx/IVfxOwner.h has one parameter, see #1737) and GetMotionStep (the product of the two 16.16 values is built in the other register, as in CharaVfxOwner)."
+behavior = "Effects that hang on the pet of a lobby character take their nodes and matrices from the pet's model, and direction, scale, speed and visibility from the character that rides it."
+elapsed_hours = 0.8
+iterations = 10
+discoveries = ["The three getters of CharaPet at 0x14049ad40..0x14049ad60 leave rax alone, so they write through a reference instead of returning the vector.", "A normalized vector stored through a reference matches when the vector is assigned as __m128 and its three parts are read back first."]
+scope_functions = ["0x1404ae040", "0x1404ae080", "0x1404ae0b0", "0x1404ae370", "0x1404ae390", "0x1404ae3d0", "0x1404ae410", "0x1404ae420", "0x1404ae460", "0x1404ae4a0", "0x1404ae500", "0x1404ae560", "0x1404ae5e0", "0x1404ae630", "0x1404ae6f0", "0x1404ae710", "0x1404ae750"]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Lobby/PetVfxOwner"
+band = 3
+reason = "Issue #1747: the effect owner of a lobby character that rides. 7/10 exact."
+scope_reviewed = true
+layout_known = true
+scope_notes = "The slots of vtable 0x14109ebf8 that have bodies of their own (0, 2, 8, 10, 12, 18) and four helpers. Slots 1, 3, 4, 6, 7, 9, 11 and 13 to 17 have the same addresses as in CharaVfxOwner and are only declared. The destructors 0x14049a8e0 and 0x14049aaf0 are built with CharaPet."
+class_recovery = "partial"
+recovery_notes = "Layout: character +0x08, base matrix +0x20, node matrices +0x60 with their count at +0x68, switch +0x6c, list of effects +0x70. +0x10..+0x20 is not used by these functions. The list is an opaque container with an external destructor (0x14006f480): with std::vector the destructor of CharaPet no longer inlines this class. Not exact: vf10 (order of two of the products), vf02 and vf12 (order of the products in the three inlined matrix multiplications; vf12 also in the inlined turn between two directions)."
+behavior = "Seats the rider of a lobby vehicle: position from three offsets of the pet plus the movement of its pelvis node under the pet's angles, rotation from those angles and the character's yaw. Copies the node matrices of the pet's model every update for the effects that hang on it."
+elapsed_hours = 1.0
+iterations = 40
+discoveries = ["The array of node matrices is allocated without a constructor call, so the game's EmMatrix has a trivial default constructor; ours declares an empty one, which adds a stack slot to array allocations.", "vf02 and vf12 multiply with the left matrix passed by value.", "Slot 12 gives a rotation here."]
+scope_functions = ["0x1404ae7a0", "0x1404ae8c0", "0x1404ae930", "0x1404ae9b0", "0x1404ae9f0", "0x1404aee70", "0x1404af020", "0x1404af6d0", "0x1404af780", "0x1404af7b0"]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Lobby/CharaShareStateBoostDash"
 band = 2
 reason = "Issue #381: DBXV2 prospective exploration rank 1 (non-generated; ready=0; band 2, effort 10.28). All 4 listed functions (deleting-dtor, dtor, vf02, vf01; 571/571 bytes) match 100% exact across 2 attempts with MSVC v141 (19.16.27054, /Ob1). vf03 (0x1404b5b90, multi-fragment state update) left unassigned for a follow-up."

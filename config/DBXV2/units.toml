@@ -3398,6 +3398,43 @@ complete = true
 functions = ["0x1404a8e90", "0x1404a8f40", "0x1404a9020", "0x1404a9060"]
 
 [[unit]]
+name = "Game/Lobby/PetEffectVfxOwner"
+functions = [
+    "0x1404ae040",
+    "0x1404ae080",
+    "0x1404ae0b0",
+    "0x1404ae370",
+    "0x1404ae390",
+    "0x1404ae3d0",
+    "0x1404ae410",
+    "0x1404ae420",
+    "0x1404ae460",
+    "0x1404ae4a0",
+    "0x1404ae500",
+    "0x1404ae560",
+    "0x1404ae5e0",
+    "0x1404ae630",
+    "0x1404ae6f0",
+    "0x1404ae710",
+    "0x1404ae750",
+]
+
+[[unit]]
+name = "Game/Lobby/PetVfxOwner"
+functions = [
+    "0x1404ae7a0",
+    "0x1404ae8c0",
+    "0x1404ae930",
+    "0x1404ae9b0",
+    "0x1404ae9f0",
+    "0x1404aee70",
+    "0x1404af020",
+    "0x1404af6d0",
+    "0x1404af780",
+    "0x1404af7b0",
+]
+
+[[unit]]
 name = "Game/Lobby/CharaShareStateBoostDash"
 complete = true
 functions = ["0x1404a21c0", "0x1404b5980", "0x1404b5a20", "0x1404b5a90", "0x1404b5b90"]

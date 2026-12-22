@@ -1,4 +1,5 @@
 #include "Game/Lobby/CharaPet.h"
+#include "Game/Lobby/ILobbyChara.h"
 
 namespace XG {
 namespace Game {
