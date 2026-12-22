@@ -11781,6 +11781,20 @@ iterations = 1
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Event/TtlPhaseMain"
+band = 2
+reason = "Claim #1768: four methods of the main phase of the figure battles, the largest 0x1c1 bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Vtable 0x141129ef8: slots 5, 8, 9 and 10. Create (0x1409052d0), Start, Update, Finish and slots 7, 11 and 12 reach the save system within three calls or directly and were left out unread. The deleting destructor (0x140905240) can only be emitted with the constructor from Create. 0x140906500 belongs to TtlSubSystem."
+scope_functions = ["0x140905720", "0x140905f50", "0x140906200", "0x140906330"]
+class_recovery = "partial"
+recovery_notes = "Class name and base (IPhase) from the RTTI, the other names are guesses. The members between +0x28 and +0x3c and the size of the class are open."
+behavior = "Waits until the figure battle and its characters are loaded, closes the loading screen and turns off the character edge of the HUD, sets up the fourteen characters, and starts the battle once the screen is gone."
+discoveries = ["The drawing section is fetched before the loading screen is read again, so it is a local in the source."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Event/TtlRoomControl"
 band = 3
 reason = "Issue #422: DBXV2 prospective exploration rank 1186 (band 3, effort 15.01, low confidence; ready=0, rebuild=0; skipped Game/Menu/* and Game/Battle/TtlBtlHudResult while OggyBaseSe extent is being finalized alongside #417). Both functions (~TtlRoomControl 557B, ??_GTtlRoomControl 60B; 617/617 bytes) match 100% exact on attempt 3 with MSVC v141 (19.16.27054, /Ob1)."
