@@ -5286,6 +5286,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Menu/EditMenu"
+complete = false
+inline_level = 2
+functions = [
+  "0x140504b30", "0x140504c80", "0x140504d40", "0x140504dc0",
+  "0x140504ef0", "0x140505690", "0x140505a00",
+]
+
+[[unit]]
 name = "Game/Menu/FesGeneralReception"
 complete = true
 functions = ["0x1405130d0", "0x140513320", "0x1405132d0", "0x1405132c4", "0x140513390", "0x1405147e0"]

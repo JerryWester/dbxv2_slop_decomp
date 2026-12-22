@@ -13660,6 +13660,23 @@ discoveries = ["A local reference to the row vector gives the operand order of t
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/EditMenu"
+band = 3
+reason = "#1642: 7 of 16 claimed functions of the menu written; the largest converts a character table entry."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1642: RTTI names OggyBaseSe as the parent; vtable 0x1410aee20. Written: deleting destructor, vf11, vf14, vf15, vf17, ShowBackground 0x140505690 and RefreshFigure 0x140505a00. Left out: the constructor 0x1405048a0, vf09 0x140504f50, 0x1405054b0, 0x140505710, 0x140505cf0, 0x140505de0 and 0x140506090 use the save system; 0x140504760 (copy of ten checked integers) is only called by 0x140505710; 0x140506120 is the reallocation of a std::vector shared by many units."
+scope_functions = ["0x140504b30", "0x140504c80", "0x140504d40", "0x140504dc0", "0x140504ef0", "0x140505690", "0x140505a00"]
+class_recovery = "partial"
+recovery_notes = "Members up to +0x240 are declared from the constructor and destructor; the data at +0x240 is opaque and the size of the class is not known. Method names are guesses."
+behavior = "Entry menu of the avatar editor: a movie event opens the editor for one of two items or the dialog of an item; cancelling runs a save-side step that is not implemented here, restores the look of the figure from the character table and steps the background."
+elapsed_hours = 0.12
+iterations = 16
+discoveries = ["#1642: vf15 contains the statements of ShowBackground while vf14 calls it as a tail call. With /Ob1 (the module default) vf14 and vf15 are both exact, but the deleting destructor then needs a destructor defined in the class, which this unit cannot emit because the constructor (save system) is not implemented. inline_level = 2 keeps the destructor (0x147) exact and inlines ShowBackground into vf14 (0x75), its only caller.", "#1642: EditChara is allocated with 0xba0 bytes in vf17; its header now ends there and declares the constructor 0x1404f7280 (kind, figure, unknown, data).", "#1642: RefreshFigure converts shorts of a LobbyCharaEntry into integers: +0x0c (10 values), +0x20 (one) and +0x32 (32 values). LobbyCharaBlock00 declares +0x0c..+0x20 as five integers; it was not changed."]
+deferred_reason = "vf14 (0x75 vs 0x72): see the first discovery; it needs evidence for a second caller of ShowBackground or a constructor in this unit. RefreshFigure (0x2f0 vs 0x24d): the game keeps the loop test around the fully unrolled loops over 10, 10 and 32 values, cl removes it for index, pointer, nested, sub-object and helper forms; evidence from a matched copy of this conversion would justify another attempt."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/FesGeneralReception"
 band = 3
 reason = "#465 highest-ranked untouched prospective exploration queue_rank1187/band3/effort14.34/low after #464 release. All6 functions1009 bytes match with original v141, physical identities and full runtime unwind/EH verified after4 evidence-driven compiles."
