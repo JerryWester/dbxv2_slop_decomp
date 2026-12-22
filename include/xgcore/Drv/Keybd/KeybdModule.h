@@ -38,7 +38,7 @@ public:
     virtual ErrorCode vf01(int) { return kErrorCode_Success; }
     virtual void vf02() {}
     virtual ErrorCode vf03(float) { return kErrorCode_Success; }
-    virtual int vf04() { return 1; }
+    virtual ModuleType GetModuleType() { return MODULE_KEYBD; }
     virtual ModuleStatus GetModuleStatus() { return m_status; }
     virtual int GetDeviceNum() { return m_device_num; }
     virtual LRESULT HookWindowMessage(HWND, UINT, WPARAM, LPARAM) { return 0; }

@@ -1,6 +1,8 @@
 #pragma once
+#include <list>
 #include <string>
 #include <vector>
+#include <string.h>
 #include <windows.h>
 #include "XG/Api.h"
 #include "XG/ErrorCode.h"
@@ -17,14 +19,14 @@ class Gesture;
 struct GestureCreationDesc;
 
 // Common part of the input modules (pad, keyboard, mouse, touch). GUESS:
-// names of the unused slots.
+// the names of slots 1 to 4.
 class ModuleInterface {
 public:
     virtual ~ModuleInterface();
     virtual ErrorCode vf01(int param) = 0;
     virtual void vf02() = 0;
     virtual ErrorCode vf03(float seconds) = 0;
-    virtual int vf04() = 0;
+    virtual ModuleType GetModuleType() = 0;                                        // [4]
     virtual ModuleStatus GetModuleStatus() = 0;                                    // [5]
     virtual int GetDeviceNum() = 0;                                                // [6]
     virtual LRESULT HookWindowMessage(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) = 0;  // [7]
@@ -79,45 +81,112 @@ XGCORE_API unsigned int GetVirtualFromScan(unsigned int scan);
 }  // namespace Keybd
 
 namespace Mouse {
-enum CursorMode { };
-
-// The empty Event and Input returned for a missing device are function
-// statics with a guard, so these have constructors (defined after their
-// users in Drv.cpp, so the guard is kept as in the original LTCG build).
-struct Event {
-    Event();
-    int x, y, z;
-    unsigned int button;
-    unsigned int type;
+enum CursorMode {
+    CURSOR_NORMAL,
+    CURSOR_HIDDEN,  // over the window
+    CURSOR_LOCKED,  // stays where it is
 };
 
+enum EventType {
+    EVENT_MOVE,
+    EVENT_BUTTON_DOWN,
+    EVENT_BUTTON_UP,
+    EVENT_WHEEL,
+};
+
+enum Button {
+    BUTTON_LEFT = 0x1,
+    BUTTON_RIGHT = 0x2,
+    BUTTON_MIDDLE = 0x4,
+    BUTTON_X1 = 0x8,
+    BUTTON_X2 = 0x10,
+};
+
+// The empty Event and Input returned for a missing device are function
+// statics with a guard in the original.
+struct Event {
+    Event() {
+        type = 0;
+        buttons = 0;
+        position.x = 0;
+        position.y = 0;
+        wheel = 0;
+    }
+
+    int type;               // 0x00 EventType
+    unsigned int buttons;   // 0x04 the button of a button event, else all that are down
+    POINT position;         // 0x08
+    int wheel;              // 0x10
+};
+static_assert(sizeof(Event) == 0x14, "Event size");
+
 struct Input {
-    Input();
+    Input() {
+        position.x = 0;
+        position.y = 0;
+        movement.x = 0;
+        movement.y = 0;
+        buttons = 0;
+        pressed = 0;
+        released = 0;
+        wheel = 0;
+    }
+    void Clear() { memset(this, 0, sizeof(*this)); }
+
+    POINT position;         // 0x00
+    POINT movement;         // 0x08 since the last update
+    union {
+        struct {
+            unsigned int buttons;  // 0x10
+            unsigned int pressed;  // 0x14 since the last update
+        };
+        unsigned __int64 unk10;    // the name that Game/Battle uses
+    };
+    unsigned int released;  // 0x18
+    int wheel;              // 0x1c
+};
+static_assert(sizeof(Input) == 0x20, "Input size");
+
+class EventSource;
+
+// What a source reports, before the device adds it up.
+struct RawEvent {
+    enum Type {
+        MOVE_BY,          // x and y count as movement only
+        MOVE_TO,
+        MOVE_CURSOR_BY,   // moves the position too
+        SET_BUTTONS,      // x is the new state
+        TURN_WHEEL,       // x is the distance
+    };
+    RawEvent(int type_) : type(type_) {}
+
+    int type;  // Type
     int x, y;
-    int wheel;
-    unsigned int buttons;
-    unsigned __int64 unk10;
-    unsigned __int64 unk18;
 };
 
 struct Device {
-    unsigned char unk00[0x20];
-    std::vector<Event> events;  // 0x20
-    Input input;                // 0x38
-    unsigned char unk58[0x20];
-    CursorMode cursor_mode;     // 0x78
-    float cursor_timeout;       // 0x7c
+    Device() : cursor_mode(CURSOR_NORMAL), cursor_timeout(0.0f) {}
+
+    std::list<EventSource*> sources;
+    std::list<RawEvent> raw_events;  // 0x10
+    std::vector<Event> events;       // 0x20
+    Input input;                     // 0x38
+    Input last_input;                // 0x58
+    CursorMode cursor_mode;          // 0x78
+    float cursor_timeout;            // 0x7c
 };
+static_assert(sizeof(Device) == 0x80, "Device size");
 
 class ModuleBase : public ModuleInterface {
 public:
-    virtual void ResetInput() = 0;                       // [8]
-    virtual void vf09() = 0;
-    virtual void SetScreenSize(int width, int height) = 0;  // [10] GUESS name
-    virtual Device* GetDevice(unsigned int device) = 0;  // [11]
-    virtual void vf12() = 0;
-    virtual void vf13() = 0;
-    virtual const Input& GetWInput() = 0;                // [14]
+    virtual void ResetInput() = 0;                           // [8]
+    virtual int IsCursorVisible() = 0;                       // [9]
+    virtual void SetScreenSize(int width, int height) = 0;   // [10] GUESS name
+    // A device by its number or its window.
+    virtual Device* GetDevice(ULONG_PTR device) = 0;         // [11]
+    virtual Device* AddDevice(ULONG_PTR device) = 0;         // [12]
+    virtual void vf13(float seconds) = 0;
+    virtual const Input& GetWInput() = 0;                    // [14]
     virtual DeviceStatus GetStatus(unsigned int device) = 0;  // [15]
 };
 
