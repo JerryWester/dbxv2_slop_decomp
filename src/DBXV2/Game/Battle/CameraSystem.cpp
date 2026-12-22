@@ -3,6 +3,7 @@
 #include "Game/Battle/CameraEvent.h"
 #include "Game/Battle/CameraLocal.h"
 #include "Game/Battle/CameraMotion.h"
+#include "Game/Battle/CameraPhoto.h"
 #include "Game/Battle/CameraScouter.h"
 #include "Game/Battle/CameraSsp.h"
 #include "Game/Battle/TtlBattleCamera.h"
@@ -16,13 +17,6 @@ extern XG::Game::Common::ScrFade* g_141568230;
 namespace XG { namespace Game { namespace Battle {
 
 // Partial views of other classes; names are GUESSES.
-class CameraPhoto : public CameraBase {
-public:
-    CameraPhoto(Mob* mob, int arg);                       // 0x14079d5a0
-    void SetCenter(const Eva::EmVector& center);          // 0x14079f440
-
-    unsigned char m_unknown3a0[0x660 - 0x3a0];
-};
 struct CameraStageArea {
     unsigned char unk000[0x928];
     int m_stage928;

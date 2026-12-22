@@ -154,6 +154,7 @@ public:
     void GetVector030(Eva::EmVector* out) const;  // 0x1400a2210 (GUESS: name)
     int UpdateTracks(float dt);      // 0x14009b350 (GUESS: name)
     void HideNearMobs();             // 0x1400a1390 (GUESS: name)
+    void ShowMob(Mob* mob);          // 0x14009cbd0 (GUESS: name)
 
     Eva::EmCamera* m_camera008;
     Eva::EmCamera* m_prevCamera010;  // last frame's result; the blends start from it
