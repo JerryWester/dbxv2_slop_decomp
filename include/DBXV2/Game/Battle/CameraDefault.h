@@ -52,6 +52,7 @@ public:
     Mob* GetTarget();                                 // 0x1400a21d0
     int IsAnyCommandKind7();                          // 0x1400a2220
     void ClearUnderGround();                          // 0x1400a25e0
+    void SetTurnGoal(const Eva::EmVector* goal);      // 0x1400a2910
     void SetSubject(Mob* mob);                        // 0x1400a2950
     void SetSubjectPosition(const Eva::EmVector* position);  // 0x1400a2b10
     void SetTargetPosition(const Eva::EmVector* position);   // 0x1400a2bf0

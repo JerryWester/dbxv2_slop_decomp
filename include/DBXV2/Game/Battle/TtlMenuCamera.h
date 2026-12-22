@@ -8,6 +8,7 @@ class TtlMenuCamera : public CameraBase {
 public:
     TtlMenuCamera(); // Declaration only; guessed lifetime anchor remains unproved.
     ~TtlMenuCamera() override; // Auxiliary source lifetime, no ordinary native VA.
+    void SetSubject(Mob* mob);  // folded with CameraScouter::SetSubject, 0x1400b5fd0
     void vf02(float elapsed, unsigned __int64 arg2, void* arg3) override;
 
     unsigned char m_opaque3a0[8];

@@ -8,6 +8,7 @@ struct TtlCameraVectorProvider;
 class TtlBattleCamera : public CameraBase {
 public:
     TtlBattleCamera(); // Declaration only; guessed lifetime anchor remains unproved.
+    explicit TtlBattleCamera(Mob* mob);  // 0x140872f70
     ~TtlBattleCamera() override; // Auxiliary source lifetime, no ordinary native VA.
     void vf01() override;
     void vf02(float arg1, unsigned __int64 arg2, void* arg3) override;

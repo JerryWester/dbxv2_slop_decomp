@@ -1,4 +1,4 @@
-#include "Game/Battle/CameraManager.h"
+#include "Game/Battle/CameraSystem.h"
 #include "Game/Battle/CameraMotion.h"
 #include "Game/Common/Scene.h"
 #include "XG/Heap.h"
@@ -7,74 +7,7 @@
 
 namespace XG { namespace Game { namespace Battle {
 
-// The class at 0x1400accd0: the ten cameras of one screen and the change from
-// one to another. It has no source yet, so this is only what is used here.
-// Names of all members are GUESSES.
-class CameraSystem {
-public:
-    CameraSystem();                                        // 0x1400accd0
-    ~CameraSystem();                                       // 0x1400acde0
-    void Init(const CameraManager::InitParam* param);      // 0x1400ad3e0
-    void Release();                                        // 0x1400ad240
-    void AddFlags(unsigned int flags, float a, float b);   // 0x1400ace20
-    void UpdateScouter();                                  // 0x1400acf10
-    void Calculate();                                      // 0x1400acf20
-    void Play(const MobCameraItem* item, Mob* mob);        // 0x1400acf30
-    void StopActions();                                    // 0x1400ad0b0
-    void StopShake();                                      // 0x1400ad0f0
-    void SetCamera(unsigned int index, CameraFixed blend); // 0x1400ad160
-    void SetSubject(Mob* mob);                             // 0x1400ad1a0
-    void RemoveFlags(unsigned int flags);                  // 0x1400ad210
-    float GetTime();                                       // 0x1400ad2e0
-    Eva::EmCamera* GetCamera();                            // 0x1400ad310
-    void Func1400ad360();
-    Mob* GetTarget();                                      // 0x1400ad370
-    int GetIndex(const CameraBase* camera);                // 0x1400ad3a0, null: the current one
-    int IsPlaying(int kind);                               // 0x1400ad9d0
-    int IsFlag10();                                        // 0x1400ad9f0
-    int IsSet(unsigned int flags);                         // 0x1400ada00
-    int GetValue9c();                                      // 0x1400ada10
-    void* Get08();                                         // 0x140098f00
-    void Update();                                         // 0x1400ada20
-    void Func1400adaa0();
-    void Func1400adb50(int player);
-    void Func1400adc60(int player);
-    void Reset();                                          // 0x1400adcb0
-    void ResetCamera();                                    // 0x1400add00
-    void Func1400add10(void* arg);
-    void ClearViewOffset();                                // 0x1400aded0
-    void SetViewOffset(float x, float y);                  // 0x1400ae620
-    void BlendTo(CameraBase* camera, CameraFixed blend);   // 0x1400adef0
-    void Func1400ae500();
-    void Func1400ae5d0();
-    void Func1400ae5e0();
-    void Func1400ae5f0();
-    void Func1400ae610();
-    void Func1400ae640();
-    void Func1400ae720();
-    void Shake(int kind, float time);                      // 0x1400ae8b0
-    void StartEvent(const CameraEffectParam* param, Mob* mob, void* arg3, int arg4, void* arg5, void* arg6,
-                    void* arg7, void* arg8, void* arg9);   // 0x1400ae8e0
-    void EndEvent(float time);                             // 0x1400aee80
-
-    unsigned char unk00[0x10];
-    CameraBase* m_current10;
-    CameraBase* m_last18;
-    unsigned char unk20[0x10];
-    CameraBase* m_cameras30[CameraManager::kCameraCount];
-    unsigned char unk80[0x10];
-    Mob* m_subject90;
-    int m_value98;
-    int m_value9c;
-    unsigned char unka0[0x160 - 0xa0];
-};
-static_assert(sizeof(CameraSystem) == 0x160, "CameraSystem size");
-
 // Partial views of other classes; names are GUESSES.
-struct MobCameraItem {
-    unsigned char unk00[0x4a];
-    unsigned short m_flags4a;
-};
 // The line between the two screens, in the cockpit.
 struct CameraDivideLine {
     void Hide();             // 0x1401c9110
@@ -128,8 +61,8 @@ void CameraManager::AddFlags(unsigned int flags, float a, float b) {
     if (m_system08) m_system08->AddFlags(flags, a, b);
 }
 
-void CameraManager::UpdateScouter() {
-    if (m_system08) m_system08->UpdateScouter();
+void CameraManager::SetScouterFilterFlag(int flag) {
+    if (m_system08) m_system08->SetScouterFilterFlag(flag);
 }
 
 void CameraManager::Calculate() {
@@ -158,8 +91,8 @@ void CameraManager::StopActions() {
     }
 }
 
-void CameraManager::StopShake() {
-    if (m_system08) m_system08->StopShake();
+void CameraManager::StopWatching() {
+    if (m_system08) m_system08->StopWatching();
 }
 
 void CameraManager::SetCamera(unsigned int index, const CameraFixed& blend) {
@@ -259,7 +192,7 @@ Mob* CameraManager::GetScreenMob(int screen) const {
 }
 
 float CameraManager::GetTime() const {
-    return m_system08 ? m_system08->GetTime() : 0.0f;
+    return m_system08 ? m_system08->GetBlend() : 0.0f;
 }
 
 Eva::EmCamera* CameraManager::GetCamera() const {
@@ -282,8 +215,8 @@ Mob* CameraManager::GetOtherMob() const {
     return battle ? battle->GetMob(m_versus28.m_other10) : nullptr;
 }
 
-void CameraManager::Func1400b9200() {
-    if (m_system08) m_system08->Func1400ad360();
+void CameraManager::GetDefaultVector030(Eva::EmVector* out) {
+    if (m_system08) m_system08->GetDefaultVector030(out);
 }
 
 Mob* CameraManager::GetSubject() const {
@@ -375,23 +308,23 @@ int CameraManager::GetValue9c() const {
     return m_system08 ? m_system08->GetValue9c() : 0;
 }
 
-void CameraManager::Update() {
-    if (m_system08) m_system08->Update();
+void CameraManager::Snap() {
+    if (m_system08) m_system08->Snap();
     for (int i = 0; i < kScreenCount; ++i) {
-        if (m_screens18[i] && m_versus28.m_active00) m_screens18[i]->Update();
+        if (m_screens18[i] && m_versus28.m_active00) m_screens18[i]->Snap();
     }
 }
 
-void CameraManager::Func1400b9570() {
-    if (m_system08) m_system08->Func1400adaa0();
+void CameraManager::UpdatePhoto(float dt) {
+    if (m_system08) m_system08->UpdatePhoto(dt);
 }
 
-void CameraManager::Func1400b9580(int player) {
-    if (m_system08) m_system08->Func1400adb50(player);
+void CameraManager::WatchMob(int player) {
+    if (m_system08) m_system08->WatchMob(player);
 }
 
-void CameraManager::Func1400b9590(int player) {
-    if (m_system08) m_system08->Func1400adc60(player);
+void CameraManager::SetLinkedMob(int player) {
+    if (m_system08) m_system08->SetLinkedMob(player);
 }
 
 void CameraManager::Reset() {
@@ -418,20 +351,20 @@ void CameraManager::ResetCamera(Mob* mob) {
     if (system) system->ResetCamera();
 }
 
-void CameraManager::Func1400b9790(void* arg) {
-    if (m_system08) m_system08->Func1400add10(arg);
+void CameraManager::SetView(const Eva::EmCamera* camera) {
+    if (m_system08) m_system08->SetView(camera);
 }
 
 void CameraManager::BlendTo(CameraBase* camera, CameraFixed blend) {
     if (m_system08) m_system08->BlendTo(camera, blend);
 }
 
-void CameraManager::Func1400b97d0() {
-    if (m_system08) m_system08->Func1400ae500();
+void CameraManager::UpdateInputDirection() {
+    if (m_system08) m_system08->UpdateInputDirection();
 }
 
-void CameraManager::Func1400b97e0() {
-    if (m_system08) m_system08->Func1400ae5d0();
+void CameraManager::SetLocalTarget(const void* target) {
+    if (m_system08) m_system08->SetLocalTarget(target);
 }
 
 void CameraManager::AddIgnored(int player, int action) {
@@ -439,24 +372,24 @@ void CameraManager::AddIgnored(int player, int action) {
     if (std::find(m_ignored58.begin(), m_ignored58.end(), item) == m_ignored58.end()) m_ignored58.push_back(item);
 }
 
-void CameraManager::Func1400b98a0() {
-    if (m_system08) m_system08->Func1400ae5e0();
+void CameraManager::SetDefaultTurn(const Eva::EmVector* goal) {
+    if (m_system08) m_system08->SetDefaultTurn(goal);
 }
 
-void CameraManager::Func1400b98b0() {
-    if (m_system08) m_system08->Func1400ae5f0();
+void CameraManager::ResetDefault() {
+    if (m_system08) m_system08->ResetDefault();
 }
 
-void CameraManager::Func1400b98c0() {
-    if (m_system08) m_system08->Func1400ae610();
+void CameraManager::SetScouterFilter(int filter) {
+    if (m_system08) m_system08->SetScouterFilter(filter);
 }
 
-void CameraManager::Func1400b98d0() {
-    if (m_system08) m_system08->Func1400ae640();
+void CameraManager::UpdateInputRate() {
+    if (m_system08) m_system08->UpdateInputRate();
 }
 
-void CameraManager::Func1400b98e0() {
-    if (m_system08) m_system08->Func1400ae720();
+void CameraManager::UpdateClip() {
+    if (m_system08) m_system08->UpdateClip();
 }
 
 void CameraManager::ShakeAll(int kind, float time) {
@@ -476,7 +409,7 @@ void CameraManager::Shake(int kind, float time, Mob* mob) {
     }
 }
 
-void CameraManager::StartEvent(const CameraEffectParam* param, Mob* mob, void* arg3, int arg4) {
+void CameraManager::StartEvent(const CameraEffectParam* param, Mob* mob, Mob* other, int blendFrames) {
     if (!param || !m_system08) return;
     CameraSystem* system = m_system08;
     if (IsWatching(mob)) {
@@ -484,7 +417,7 @@ void CameraManager::StartEvent(const CameraEffectParam* param, Mob* mob, void* a
         if (!screen) return;
         system = screen;
     }
-    if (system) system->StartEvent(param, mob, arg3, arg4, nullptr, nullptr, nullptr, nullptr, nullptr);
+    if (system) system->StartEvent(param, mob, other, blendFrames, nullptr, nullptr, nullptr, nullptr, nullptr);
 }
 
 void CameraManager::Divide(float angle, float x, float y, float x2, float y2) {
@@ -531,10 +464,10 @@ void CameraManager::EndDivide() {
     }
 }
 
-void CameraManager::EndEvent(float time) {
-    if (m_system08) m_system08->EndEvent(time);
+void CameraManager::Update(float dt) {
+    if (m_system08) m_system08->Update(dt);
     for (int i = 0; i < kScreenCount; ++i) {
-        if (m_screens18[i] && m_versus28.m_active00) m_screens18[i]->EndEvent(time);
+        if (m_screens18[i] && m_versus28.m_active00) m_screens18[i]->Update(dt);
     }
 }
 
@@ -548,15 +481,16 @@ void CameraManager::PlayBoth(const MobCameraItem* item, Mob* mob) {
     PlayOn(item, mob, system);
 }
 
-void CameraManager::StartEventBoth(const CameraEffectParam* param, Mob* mob, void* arg3, int arg4, void* arg5, void* arg6,
-                                   void* arg7, void* arg8) {
+void CameraManager::StartEventBoth(const CameraEffectParam* param, Mob* mob, Mob* other, int blendFrames,
+                                   const void* actionParam, CameraMobBody* body,
+                                   Eva::AnimationSequencer* animation, MobAction* action) {
     CameraSystem* system = m_system08;
     if (IsWatching(mob)) {
         system = GetSystem(mob);
         if (!system) return;
-        if (IsSubject(mob)) StartEventOn(param, mob, arg3, arg4, m_system08, arg5, arg6, arg7, arg8);
+        if (IsSubject(mob)) StartEventOn(param, mob, other, blendFrames, m_system08, actionParam, body, animation, action);
     }
-    StartEventOn(param, mob, arg3, arg4, system, arg5, arg6, arg7, arg8);
+    StartEventOn(param, mob, other, blendFrames, system, actionParam, body, animation, action);
 }
 
 CameraBase* CameraManager::GetSlot(int index) const {
@@ -568,20 +502,21 @@ CameraBase* CameraManager::GetSlot(int index) const {
 void CameraManager::PlayOn(const MobCameraItem* item, Mob* mob, CameraSystem* system) {
     if (!system) return;
     system->Play(item, mob);
-    if (!(item->m_flags4a & 2)) return;
+    if (!(item->flags4a & 2)) return;
     if (system->GetIndex(nullptr) != 2) return;
     CameraMotion* motion = static_cast<CameraMotion*>(system->m_cameras30[2]);
     if (motion && motion->m_subject3c0 == mob) system->SetCamera(0, CameraFixed(0));
 }
 
-void CameraManager::StartEventOn(const CameraEffectParam* param, Mob* mob, void* arg3, int arg4, CameraSystem* system, void* arg5,
-                                 void* arg6, void* arg7, void* arg8) {
+void CameraManager::StartEventOn(const CameraEffectParam* param, Mob* mob, Mob* other, int blendFrames,
+                                 CameraSystem* system, const void* actionParam, CameraMobBody* body,
+                                 Eva::AnimationSequencer* animation, MobAction* action) {
     if (!system) return;
     if (system->GetIndex(nullptr) == 2) {
         CameraBase* motion = system->m_cameras30[2];
-        if (motion && !motion->vf25()) system->EndEvent(0.0f);
+        if (motion && !motion->vf25()) system->Update(0.0f);
     }
-    system->StartEvent(param, mob, arg3, arg4, arg5, nullptr, arg6, arg7, arg8);
+    system->StartEvent(param, mob, other, blendFrames, actionParam, nullptr, body, animation, action);
 }
 
 int StopAtWall(const Eva::EmVector* from, Eva::EmVector* to, Eva::EmVector* normal, float radius) {

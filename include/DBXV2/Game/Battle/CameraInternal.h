@@ -222,7 +222,9 @@ struct CameraMobView {
     int m_index44;
     unsigned char unk0048[0x54 - 0x48];
     unsigned int m_flags54;            // 0x2000 stops the camera effects
-    unsigned char unk0058[0xb0 - 0x58];
+    unsigned char unk0058[0x78 - 0x58];
+    unsigned int m_flags78;            // 0x10: no camera input while the screen is faded
+    unsigned char unk007c[0xb0 - 0x7c];
     unsigned int m_flags0b0;           // 0x10: the camera looks at m_viewKind22ec
     unsigned char unk00b4[0xbc - 0xb4];
     int m_charaId0bc;
@@ -262,7 +264,9 @@ struct CameraMobView {
     Eva::EmVector m_vector1d70;
     unsigned char unk1d80[0x1e20 - 0x1d80];
     Mob* m_link1e20;
-    unsigned char unk1e28[0x1fd0 - 0x1e28];
+    unsigned char unk1e28[0x1e8c - 0x1e28];
+    int m_comboCount1e8c;
+    unsigned char unk1e90[0x1fd0 - 0x1e90];
     unsigned char m_lookObject1fd0[0x2020 - 0x1fd0];  // CameraLookObject
     CameraMobView* m_target2020;
     unsigned char unk2028[0x2134 - 0x2028];
@@ -356,7 +360,9 @@ struct CameraCommandState {
     int m_kind4c;
 };
 struct CameraCommand {
-    unsigned char unk000[0xda8];
+    unsigned char unk000[0xd48];
+    unsigned __int64 m_padD48;
+    unsigned char unkd50[0xda8 - 0xd50];
     CameraCommandState* m_stateDa8;
 
     void ShakeWeak(float time, int arg);    // 0x1401f6390
@@ -376,6 +382,7 @@ int IsVectorNear(const Eva::EmVector* a, const Eva::EmVector* b, float limit);  
 // Camera kept as it is, or the given one.
 struct CameraFixedView {
     CameraFixedView();                    // 0x1400ba680
+    ~CameraFixedView();                   // empty, 0x14001f580
     void Reset();                         // 0x1400ba6d0
     void Capture(Eva::EmCamera* camera);  // 0x1400ba750
     void Update(float dt);                // 0x1400ba800

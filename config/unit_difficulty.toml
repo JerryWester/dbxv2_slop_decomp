@@ -787,7 +787,7 @@ layout_known = true
 class_recovery = "partial"
 scope_functions = ["0x1400b8990", "0x1400b8a80", "0x1400b8ac0", "0x1400b8b30", "0x1400b8b40", "0x1400b8b50", "0x1400b8bb0", "0x1400b8c10", "0x1400b8c60", "0x1400b8c70", "0x1400b8ca0", "0x1400b8cb0", "0x1400b8d30", "0x1400b8d40", "0x1400b8e90", "0x1400b8fb0", "0x1400b90a0", "0x1400b90e0", "0x1400b9120", "0x1400b9160", "0x1400b9180", "0x1400b9190", "0x1400b91a0", "0x1400b91d0", "0x1400b9200", "0x1400b9210", "0x1400b9230", "0x1400b9250", "0x1400b9260", "0x1400b9280", "0x1400b9360", "0x1400b9380", "0x1400b93a0", "0x1400b93e0", "0x1400b9400", "0x1400b9420", "0x1400b9450", "0x1400b9460", "0x1400b9480", "0x1400b94b0", "0x1400b94e0", "0x1400b94f0", "0x1400b9500", "0x1400b9510", "0x1400b9570", "0x1400b9580", "0x1400b9590", "0x1400b95a0", "0x1400b9740", "0x1400b9790", "0x1400b97a0", "0x1400b97d0", "0x1400b97e0", "0x1400b97f0", "0x1400b98a0", "0x1400b98b0", "0x1400b98c0", "0x1400b98d0", "0x1400b98e0", "0x1400b98f0", "0x1400b9960", "0x1400b9a00", "0x1400b9a90", "0x1400b9bc0", "0x1400b9c80", "0x1400b9cf0", "0x1400b9d90", "0x1400b9ec0", "0x1400b9ee0", "0x1400b9f60", "0x1400ba030", "0x1400ba0b0", "0x1400ba130", "0x1400ba600", "0x1400ba640", "0x1400ba680", "0x1400ba6d0", "0x1400ba720", "0x1400ba730", "0x1400ba750", "0x1400ba800"]
 scope_notes = "0x1400b8990-0x1400ba826: CameraManager (RTTI, with its Singleton base), the sphere tests against the stage, the projection to the screen and CameraFixedView. 0x1400b8b40 was hidden in the symbol of 0x1400b8b30."
-recovery_notes = "All listed functions have source. Names are guesses from use, except those of the class and its base. The class of the three camera systems it holds (0x1400accd0-0x1400af270) has no source yet, so several calls to it keep names by address."
+recovery_notes = "All listed functions have source. Names are guesses from use, except those of the class and its base. The class of the three camera systems it holds is CameraSystem."
 behavior = "Holds the camera system of the player and two more for a versus scene, in which the screen can be divided by a line at any angle. Hands on camera changes, shakes, action cameras and flags to the right system, and keeps the camera actions that are left out per mob."
 deferred_reason = "74 of 81 exact. Play and Divide have the exact size and differ in registers or the order of stores; IsIgnored and AddIgnored in the form of the search in the list; both StopAtWall in the order of one vector addition; ProjectToScreen in the order of the matrix product. Next evidence: the original matrix product, as in CameraBase and CameraEvent."
 discoveries = ["The time of a camera change is a class with a copy constructor (16.16 fixed point), so it is passed by reference to a copy."]
@@ -838,6 +838,21 @@ recovery_notes = "All listed functions have source. Member and method names othe
 behavior = "Plays one of three sequences of steps for an Ssp attack: turn from the old camera to the line from the attacker to the target, or move along the members of the attack and then turn around them. Step lengths are shares of the whole time in 16.16 fixed point."
 deferred_reason = "7 of 8 exact. vf02 has the same steps, calls, member offsets and constants (85% of its instructions align); it differs in the order in which vectors are loaded and added. Next evidence: the original form of the vector helpers, as in CameraLocal and CameraEvent."
 discoveries = ["The elements of the step vectors have their own copy constructor: the growth function copies them member by member in a loop, and with it the constructor of the class is exact."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/CameraSystem"
+band = 4
+reason = "#1523: 45 functions, largest 1896 B (AddViews), Init and BlendTo over 1500 B. Calls to the ten cameras, two switches on the kind of action, and vector code."
+scope_reviewed = true
+layout_known = true
+class_recovery = "partial"
+scope_functions = ["0x1400accd0", "0x1400acdc0", "0x1400acde0", "0x1400ace20", "0x1400acf10", "0x1400acf20", "0x1400acf30", "0x1400ad0b0", "0x1400ad0f0", "0x1400ad160", "0x1400ad1a0", "0x1400ad210", "0x1400ad240", "0x1400ad2e0", "0x1400ad310", "0x1400ad360", "0x1400ad370", "0x1400ad3a0", "0x1400ad3e0", "0x1400ad9d0", "0x1400ad9f0", "0x1400ada00", "0x1400ada10", "0x1400ada20", "0x1400adaa0", "0x1400adb50", "0x1400adc60", "0x1400adcb0", "0x1400add00", "0x1400add10", "0x1400aded0", "0x1400adef0", "0x1400ae500", "0x1400ae5d0", "0x1400ae5e0", "0x1400ae5f0", "0x1400ae610", "0x1400ae620", "0x1400ae640", "0x1400ae720", "0x1400ae8b0", "0x1400ae8e0", "0x1400aee80", "0x1400af1a0", "0x1400af270"]
+scope_notes = "0x1400accd0-0x1400af9d8: the class that CameraManager holds three of, between CameraEvent and CameraLocal. No RTTI, the class name is a guess. Thirteen small functions were missing from the symbols."
+recovery_notes = "All listed functions have source and all fields have a use or a neutral name. Names are guesses from use."
+behavior = "Holds the ten cameras of one screen and blends from the last to the current one. Starts the camera actions of moves on the current camera or on the motion camera, keeps the default camera in line with the view on a change, moves the view for the centre of the subject and for the divided screen, and sets clip planes per stage and the direction and speed of the camera input from the options."
+deferred_reason = "40 of 45 exact. Play has the exact size and differs in the place of one block; Update in the registers of the pad pointer; StartEvent in registers and one repeated comparison; AddViews in registers and the order of vector operations; GetCamera in one jump target."
+discoveries = ["The time of a camera change is kept as a CameraFixed also in locals; an int there changes the registers of the whole function."]
 
 [[unit]]
 module = "DBXV2"

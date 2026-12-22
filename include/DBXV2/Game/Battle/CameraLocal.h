@@ -28,7 +28,8 @@ public:
     void vf23(const Eva::EmVector* from) override;    // 0x1400b00c0
     void vf26(int value) override;                    // 0x1400b0410
 
-    void ShakePad(Mob* mob, int effect, float time);  // 0x1400b0370
+    void ShakePad(Mob* mob, int effect, float time, int flags);  // 0x1400b0370
+    void SetTarget(const void* target);               // 0x1400b0670
     void SetSubject(Mob* mob);                        // 0x1400b0430
     void UpdateBlends();                              // 0x1400b0990
     void StopEffects();                               // 0x1400b0b40

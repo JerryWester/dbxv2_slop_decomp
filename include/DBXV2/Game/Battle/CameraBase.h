@@ -29,7 +29,14 @@ struct CameraTrack {
 // Camera entry of a move (GUESS: BAC type 10), names included. The track order is
 // taken from CameraBase::vf18, which passes entry i to track i.
 struct CameraActionEntry {
-    unsigned char unk00[0x12];
+    unsigned short startFrame00;
+    unsigned short frames02;
+    int unk04;
+    unsigned short kind08;       // 0 to 26
+    unsigned short bone0a;       // these for a camera animation
+    unsigned short animation0c;
+    unsigned short frame0e;
+    unsigned short unk10;
     unsigned short blendFrames12;
     float values14[9];
     unsigned short frames38[9];
@@ -143,6 +150,8 @@ public:
     void SnapRates(int arg);         // 0x140098560 (GUESS: name)
     float GetWallDistance(int arg);  // 0x140098e10 (GUESS: name)
     Mob* GetLinkedMob();             // 0x140098f20 (GUESS: name); the one of m_mobIndex2f4
+    int IsEffectRunning(int effect) const;  // 0x140098f60 (GUESS: name)
+    void GetVector030(Eva::EmVector* out) const;  // 0x1400a2210 (GUESS: name)
     int UpdateTracks(float dt);      // 0x14009b350 (GUESS: name)
     void HideNearMobs();             // 0x1400a1390 (GUESS: name)
 

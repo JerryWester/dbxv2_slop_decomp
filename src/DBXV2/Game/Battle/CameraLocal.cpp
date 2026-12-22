@@ -155,7 +155,7 @@ void CameraLocal::vf23(const Eva::EmVector* from) {
     m_angle480 = (dot > 0.0f ? -0.5f : 0.5f) * m_angleLimit484;
 }
 
-void CameraLocal::ShakePad(Mob* mob, int effect, float time) {
+void CameraLocal::ShakePad(Mob* mob, int effect, float time, int /*flags*/) {
     if (time <= 0.0f) {
         m_effectFlags0e4 &= ~(1 << effect);
         vf05(0);
