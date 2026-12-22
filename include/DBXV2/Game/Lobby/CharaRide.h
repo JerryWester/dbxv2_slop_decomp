@@ -46,6 +46,8 @@ class CharaRide {
 public:
     float GetVerticalSpeed();         // 0x1402cc1c0 (folded)
     int GetUnk38();                   // 0x140047790 (folded)
+    void ClearUnk38();                // 0x1400474b0 (folded)
+    int GetRideId();                  // 0x140043140 (folded)
     float GetUnk18();                 // 0x1404a01c0
     float GetUnk10();                 // 0x1404a01e0
     CharaPet* GetPet();               // 0x1404a0200
@@ -86,6 +88,7 @@ public:
     void PlayMotion(int motion, int arg);  // 0x1404966b0
     void PlayEffect(int kind);             // 0x1404a0e60
     void UpdateTransform();                // 0x1404a1490
+    void sub_14049fd60(int arg);           // 0x14049fd60
     void UpdateNone(float dt);             // 0x14001f580 (folded, empty)
 
     int GetParamsRow() const {

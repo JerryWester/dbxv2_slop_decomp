@@ -22127,8 +22127,8 @@
 0x1404a3730 0x31 ?GetActionVf08@CharaStateShareBase@Lobby@Game@XG@@UEAAHXZ kind=leaf
 0x1404a3770 0x5bc ?CheckMovementTransition@CharaStateShareBase@Lobby@Game@XG@@QEAAHHH@Z kind=func
 0x1404a3d30 0x1a ?CheckMovementOrIdle@CharaStateShareBase@Lobby@Game@XG@@QEAAHHH@Z kind=func
-0x1404a3d50 0x22d ?CheckRideTransition@CharaStateShareBase@Lobby@Game@XG@@QEAAHH@Z kind=func
-0x1404a3f80 0x1a ?CheckRideOrIdle@CharaStateShareBase@Lobby@Game@XG@@QEAAHH@Z kind=func
+0x1404a3d50 0x22d ?CheckRideTransition@CharaStateShareBase@Lobby@Game@XG@@QEAAHHH@Z kind=func
+0x1404a3f80 0x1a ?CheckRideOrIdle@CharaStateShareBase@Lobby@Game@XG@@QEAAHHH@Z kind=func
 0x1404a3fa0 0x37 ?vf01@CharaStateShareBase@Lobby@Game@XG@@UEAAXXZ kind=func
 0x1404a3fe0 0x66 ?AlignToGround@CharaStateShareBase@Lobby@Game@XG@@QEAAXXZ kind=func
 0x1404a4050 0x89 ?SetRideVelocity@CharaStateShareBase@Lobby@Game@XG@@QEAAXXZ kind=func
@@ -22596,10 +22596,12 @@
 0x1404b7ec0 0x1ca sub_1404b7ec0 kind=func
 0x1404b8090 0x2a0 sub_1404b8090 kind=func
 0x1404b8330 0x7e ??1CharaShareStateRideBoost@Lobby@Game@XG@@UEAA@XZ kind=func  # medium
-0x1404b83b0 0x57 XG::Game::Lobby::CharaShareStateRideBoost::vf02 kind=func  # guess
-0x1404b8430 0x33 XG::Game::Lobby::CharaShareStateRideBoost::vf06 kind=func  # guess
-0x1404b8470 0x1d6 XG::Game::Lobby::CharaShareStateRideBoost::vf01 kind=func  # guess
-0x1404b8660 0xd9 XG::Game::Lobby::CharaShareStateRideBoost::vf03 kind=func  # guess
+0x1404b83b0 0x57 ?vf02@CharaShareStateRideBoost@Lobby@Game@XG@@UEAAXXZ kind=func
+0x1404b8410 0x1d ?vf05@CharaShareStateRideBoost@Lobby@Game@XG@@UEAAMXZ kind=leaf
+0x1404b8430 0x33 ?vf06@CharaShareStateRideBoost@Lobby@Game@XG@@UEAAMXZ kind=func
+0x1404b8470 0x1d6 ?vf01@CharaShareStateRideBoost@Lobby@Game@XG@@UEAAXXZ kind=func
+0x1404b8650 0x5 ?vf04@CharaShareStateRideBoost@Lobby@Game@XG@@UEAAXM@Z kind=leaf  # folded with RideFw and RideRun
+0x1404b8660 0xd9 ?vf03@CharaShareStateRideBoost@Lobby@Game@XG@@UEAAHM@Z kind=func
 0x1404b8739 0x46 frag_1404b8739 kind=frag
 0x1404b877f 0x34 frag_1404b877f kind=frag
 0x1404b87b3 0x9d frag_1404b87b3 kind=frag

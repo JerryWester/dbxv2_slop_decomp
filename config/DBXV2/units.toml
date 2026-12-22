@@ -2722,6 +2722,20 @@ complete = true
 functions = ["0x1404a21c0", "0x1404b5980", "0x1404b5a20", "0x1404b5a90", "0x1404b5b90"]
 
 [[unit]]
+name = "Game/Lobby/CharaShareStateRideBoost"
+complete = true
+functions = [
+    "0x1404a22d0",
+    "0x1404b8330",
+    "0x1404b83b0",
+    "0x1404b8410",
+    "0x1404b8430",
+    "0x1404b8470",
+    "0x1404b8650",
+    "0x1404b8660",
+]
+
+[[unit]]
 name = "Game/Lobby/CharaStateShareBase"
 inline_level = 2
 functions = [

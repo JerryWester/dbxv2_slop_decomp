@@ -52,6 +52,17 @@ struct LobbyGround {
     float m_water_height; // +0xe8
 };
 
+// GUESS: name. What ILobbyChara +0x600 points to; only this chain is known.
+struct LobbyCharaUnk600 {
+    struct Item {
+        unsigned char m_pad000[0x254];
+        int m_unk254;  // +0x254 set to 1 on every frame of a ride boost
+    };
+
+    void* m_unk00;
+    Item** m_unk08;  // +0x08
+};
+
 enum LobbyCharaFlags {
     LOBBY_CHARA_NO_CAMERA_STICK = 0x10,    // in m_flags3c8
     LOBBY_CHARA_NO_INPUT = 0x40,           // in m_flags3c8
@@ -108,6 +119,10 @@ public:
 
     CharaRide* GetRide() const { return m_ride610; }
     const LobbyGround* GetGround() const { return m_ground5b0; }
+    void SetVelocity(const Eva::EmVector& velocity) {
+        m_velocity810 = velocity;
+        m_velocity810.w = 1.0f;
+    }
     int CanMoveCamera() const { return ~(m_flags3c8 >> 4) & 1; }
     int IsAirborne() const { return (m_flags3b4 & LOBBY_CHARA_AIRBORNE) != 0; }
 
@@ -124,7 +139,7 @@ public:
     LobbyGround* m_ground5b0;          // +0x5b0
     unsigned char m_pad5b8[0x40];      // +0x5b8
     void* m_unk5f8;                    // +0x5f8
-    unsigned char m_pad600[0x8];       // +0x600
+    LobbyCharaUnk600* m_unk600;        // +0x600
     void* m_follow608;                 // +0x608 GUESS: what the character follows
     CharaRide* m_ride610;              // +0x610
     unsigned char m_pad618[0x10];      // +0x618

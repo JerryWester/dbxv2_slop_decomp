@@ -68,8 +68,8 @@ public:
     // character is already in.
     int CheckMovementTransition(int checkCurrent, int allowHeld);  // 0x1404a3770
     int CheckMovementOrIdle(int checkCurrent, int allowHeld);      // 0x1404a3d30
-    int CheckRideTransition(int checkCurrent);                     // 0x1404a3d50
-    int CheckRideOrIdle(int checkCurrent);                         // 0x1404a3f80
+    int CheckRideTransition(int checkCurrent, int allowHeld);      // 0x1404a3d50
+    int CheckRideOrIdle(int checkCurrent, int allowHeld);          // 0x1404a3f80
 
     void AlignToGround();                                          // 0x1404a3fe0
     void SetRideVelocity();                                        // 0x1404a4050
