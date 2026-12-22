@@ -13850,6 +13850,22 @@ discoveries = ["OggyTextureHeap holds the data pointer at +0x08 and the size at 
 
 [[unit]]
 module = "DBXV2"
+name = "XG/COggyLibrary"
+band = 2
+reason = "Claim #1585: class expansion from RTTI and vtable 0x141104ea0. 8/8 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Every body of COggyLibrary and the deleting destructor of its interface, 0x1407926b0-0x14079295d. Slots 1 and 2 fold into the shared empty function 0x14007ce90. The movie library is called through its imports only."
+scope_functions = ["0x1407926b0", "0x1407927b0", "0x140792830", "0x1407928c0", "0x140792900", "0x140792920", "0x140792930", "0x140792950"]
+class_recovery = "reviewed"
+recovery_notes = "Complete layout, virtual interface and ownership. Slots 1 and 2 are empty and keep address-style names."
+behavior = "A movie that others import from: opens it under a name, gives it its textures and destroys it four frames after its release was requested."
+elapsed_hours = 0.1
+iterations = 2
+discoveries = ["symbols.txt gave 0x140792900 the size of three functions; 0x140792920 and 0x140792930 were hidden in it."]
+
+[[unit]]
+module = "DBXV2"
 name = "XG/COggyManager"
 band = 3
 reason = "Claim #1553: prospective class from RTTI vtable 0x1411052d8 (44 slots) and its neighbors 0x140792960-0x1407942f0. 49/49 exact with MSVC v141."

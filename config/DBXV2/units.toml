@@ -2633,6 +2633,14 @@ functions = [
 complete = true
 
 [[unit]]
+name = "XG/COggyLibrary"
+functions = [
+  "0x1407926b0", "0x1407927b0", "0x140792830", "0x1407928c0",
+  "0x140792900", "0x140792920", "0x140792930", "0x140792950",
+]
+complete = true
+
+[[unit]]
 name = "XG/COggyManager"
 functions = [
   "0x140092950", "0x140792960", "0x1407929f0", "0x140792a80",
