@@ -51,6 +51,7 @@ protected:
     void destroyWindows();
     void updateCursor();
     LRESULT onSetCursor(WPARAM wparam, LPARAM lparam);
+    static LRESULT CALLBACK windowProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
     static bool registerDeviceNotification(HWND window);
 
     HWND m_external_window;       // 0x1968

@@ -3378,14 +3378,14 @@ band = 3
 reason = "Issue #1682: the Windows class of the application framework, 22/26 exact. Exploration, assigned by the coordinator. No RTTI and no export names it, so the class name is a guess."
 scope_reviewed = true
 layout_known = true
-scope_functions = ["0x1800c97a0", "0x1800ca020", "0x1800ca090", "0x1800ca0a0", "0x1800ca0e0", "0x1800ca110", "0x1800ca130", "0x1800ca140", "0x1800ca240", "0x1800ca250", "0x1800ca260", "0x1800ca3a0", "0x1800ca410", "0x1800ca420", "0x1800ca430", "0x1800cbeb0", "0x1800cc330", "0x1800cc4e0", "0x1800cc5b0", "0x1800cc630", "0x1800cc700", "0x1800cc7a0", "0x1800ccfb0", "0x1800cd040", "0x1800cd0d0", "0x1800cd160"]
+scope_functions = ["0x1800c96c0", "0x1800c98a0", "0x1800c97a0", "0x1800ca020", "0x1800ca090", "0x1800ca0a0", "0x1800ca0e0", "0x1800ca110", "0x1800ca130", "0x1800ca140", "0x1800ca240", "0x1800ca250", "0x1800ca260", "0x1800ca3a0", "0x1800ca410", "0x1800ca420", "0x1800ca430", "0x1800cbeb0", "0x1800cc330", "0x1800cc4e0", "0x1800cc5b0", "0x1800cc630", "0x1800cc700", "0x1800cc7a0", "0x1800ccfb0", "0x1800cd040", "0x1800cd0d0", "0x1800cd160"]
 scope_notes = "Tables 0x1803553c8 and 0x180355710. Not written: the constructor 0x1800c99c0, the destructors 0x1800c9a90 and 0x1800c9ad0 (heap receiver, #267), creating the windows (0x1800cc920, read but long and full of strings), and unread: 0x1800c9b60, 0x1800ca4d0, 0x1800caa80, 0x1800cbbe0, 0x1800cbfa0 and the message handler 0x1800cd1f0."
 class_recovery = "partial"
 recovery_notes = "The size 0x1dd0 and the members used here are known; about 0x60 bytes are not. Both framework tables were compared with a probe build slot by slot and differ only in folded and unwritten functions."
 behavior = "Window style, size and placement for windowed, full-screen and borderless mode, with a fall back to a window when full screen fails; cursor shape, visibility and centering; saving the profile and its directory; the error box at the end; notification of input devices."
 deferred_reason = "vf51 frees strings (std::_Deallocate, #193, #870). updateCursor sets an argument that onSetCursor does not use, which LTCG drops. destroyWindows counts down in our build and up in retail; four spellings of the loop gave the same code. vf46 (5.77%) is complete and short: ours tail-calls SHCreateDirectoryExW and compares with 0 where retail keeps a zero in edi."
 elapsed_hours = 0.14
-discoveries = ["System/Windows/CommandLineMode is a key of the profile that hides the window and the error box; nothing here reads the command line.", "Compile rounds were not counted."]
+discoveries = ["System/Windows/CommandLineMode is a key of the profile that hides the window and the error box; nothing here reads the command line.", "Compile rounds were not counted.", "Claim #1718: the window procedure 0x1800c98a0 is exact. Utf8ToWide 0x1800c96c0 (2%) is complete; retail calls std::wstring::assign without its fill character (LTCG), which frees a register. Blocked and not written: the constructor of the window members 0x1800c97c0 (needs 0x1800c9770 and 0x1800c9780, not read) and IFramework::GetInstance 0x1800c9950, a static local whose constructor call 0x1800c99c0 lost this."]
 
 [[unit]]
 module = "xgcore"
@@ -5199,7 +5199,7 @@ recovery_notes = "Layouts and slot order are known; the tables of StringProfileK
 behavior = "A key keeps its value as text and converts on access. Integer and number keys clamp to their limits, a list key maps the chosen name to a value."
 deferred_reason = "Every function left frees a string or searches a map. Retail knows that std::_Deallocate does not throw and drops the frames (#193, #870), and it inlines std::map::find and calls operator[] where cl /Ob2 does the opposite. The bodies are short, so they stay as written."
 elapsed_hours = 0.06
-discoveries = ["The destructor of a key is implicit: retail does not store the own table again.", "The key inside Profile::Impl that is returned when a key cannot be created is a plain StringProfileKey, not a class of its own.", "Compile rounds were not counted."]
+discoveries = ["The destructor of a key is implicit: retail does not store the own table again.", "The key inside Profile::Impl that is returned when a key cannot be created is a plain StringProfileKey, not a class of its own.", "Compile rounds were not counted.", "Claim #1718: the other functions up to 0x1800c9660 are STL or CRT code: 0x1800c85a0, 0x1800c8670, 0x1800c86e0, 0x1800c8960, 0x1800c89b0 and 0x1800c8c70 belong to std::map, 0x1800c8e10, 0x1800c8f60 and 0x1800c9660 are printf functions, 0x1800c8e70 is std::string, 0x1800c8fc0, 0x1800c90b0, 0x1800c90e0 and 0x1800c91d0 are std::to_string."]
 
 [[unit]]
 module = "DBXV2"
@@ -9044,6 +9044,22 @@ elapsed_hours = 0.06
 iterations = 2
 deferred_reason = "4/10 exact (158/4179 bytes) plus full directory-helper reconstructions (#378, #1363). Remaining: deleting-dtor (#267), LTCG std::string move-assign EH diff in the 3 dir helpers, and Read/Write XML serialization."
 discoveries = ["Claim #378 matched 3/9 functions (51/4072 bytes) with v140: ProfileStream(Profile&), ~ProfileStream(), and ProfileStream(const ProfileStream&). Reconstructed GetBootDir, GetCurrentDir, and GetAppLocalDir (Win32 APIs + sub_1800cedf0 UTF-16->UTF-8) where every Win32 call and stack layout agrees, differing only on LTCG noexcept/dead-store elimination of std::string::_Tidy after move-assignment (sub_1800255a0). Elapsed is claim-to-verification wall time, not active labor.", "Claim #1363 (C-0083/C-0087): added adjacent exported free function XG::Afx::GetProfilePath (0x1800d0010, 107 B) — 100.00% exact on attempt 1 (4/10 exact, 158/4179 bytes); looks up System/Profile/Path and System/Profile/RootDir via sub_1800c6360, reads IProfileKey slot 2 (GetString), and tail-calls sub_1800ceec0.", "Claim #1366 (C-0092 item 2): removed local ProfileKeyStringView cast in GetProfilePath after typing IProfileKey::GetString() in Profile.h; 4/10 exact preserved.", "Claim #1682: constructors and destructor are inline for xgcore, where LTCG inlined them; the export still emits them here."]
+
+[[unit]]
+module = "xgcore"
+name = "Afx/SystemSettings"
+band = 2
+reason = "Issue #1718: the settings of Windows that the framework saves and changes, 2/4 exact. Exploration, assigned by the coordinator. The names are guesses."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x1800c91f0", "0x1800c9270", "0x1800c9370", "0x1800c9450"]
+scope_notes = "The constructor and the three functions that use the object at 0x1805d2e20; nothing else refers to it."
+class_recovery = "partial"
+recovery_notes = "All 0x48 bytes of the object at 0x1805d2e20 are known."
+behavior = "Saves the sticky, toggle and filter keys, mouse trails, screen saver, beep, mouse thresholds and mouse speed. The game mode turns off their shortcuts (unless the user has the function itself on), the trails, the screen saver, the beep and the mouse acceleration, and sets the default mouse speed; leaving it or ending the program puts the saved values back."
+deferred_reason = "The constructor (3.85%) addresses the one object directly in retail (LTCG knew this). SetGameMode (97.48%) loads the flags of the filter keys from the saved copy in retail and from the local copy in ours; six spellings of the copies and tests did not change that."
+elapsed_hours = 0.08
+discoveries = ["Release of the framework is exact without setting rcx, so the three functions are static.", "Compile rounds were not counted."]
 
 [[unit]]
 module = "xgcore"

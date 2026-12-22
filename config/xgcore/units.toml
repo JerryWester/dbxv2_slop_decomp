@@ -836,6 +836,7 @@ functions = [
 [[unit]]
 name = "Afx/FrameworkWindows"
 functions = [
+    "0x1800c96c0", "0x1800c98a0",
     "0x1800c97a0", "0x1800ca020", "0x1800ca090", "0x1800ca0a0", "0x1800ca0e0",
     "0x1800ca110", "0x1800ca130", "0x1800ca140", "0x1800ca240", "0x1800ca250",
     "0x1800ca260", "0x1800ca3a0", "0x1800ca410", "0x1800ca420", "0x1800ca430",
@@ -1088,6 +1089,10 @@ functions = [
     "0x1800cf0b0", "0x1800cf830", "0x1800cfc10", "0x1800cfd80",
     "0x1800cfec0", "0x1800d0010",
 ]
+
+[[unit]]
+name = "Afx/SystemSettings"
+functions = ["0x1800c91f0", "0x1800c9270", "0x1800c9370", "0x1800c9450"]
 
 [[unit]]
 name = "Eva/IEmFileHandle"
