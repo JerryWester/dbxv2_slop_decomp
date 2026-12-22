@@ -5762,6 +5762,15 @@ complete = false
 functions = ["0x14058bd80", "0x14058be90", "0x14058bf20", "0x14058bf60", "0x14058c000", "0x14058c160", "0x14058c1e0", "0x14058c290", "0x14058c670"]
 
 [[unit]]
+name = "Game/Menu/PhotoButton"
+complete = false
+inline_level = 2
+functions = [
+  "0x1407a3250", "0x1407a3330", "0x1407a33a0", "0x1407a33c0",
+  "0x1407a3460", "0x1407a35d0",
+]
+
+[[unit]]
 name = "Game/Menu/PhotoFilter"
 complete = false
 inline_level = 2

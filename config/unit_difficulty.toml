@@ -11603,6 +11603,23 @@ deferred_reason = "Only GetParam remains: same 159-byte instruction sequence exc
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/PhotoButton"
+band = 3
+reason = "#1720: six functions; the largest is a switch of 1220 bytes over fourteen guides."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1720: RTTI names Menu::OggyBase as the only parent; vtable 0x141106a60. All functions of the class."
+scope_functions = ["0x1407a3250", "0x1407a3330", "0x1407a33a0", "0x1407a33c0", "0x1407a3460", "0x1407a35d0"]
+class_recovery = "partial"
+recovery_notes = "All functions are written. Eight bytes at 0x1d8 are unknown; the constructor leaves them unset, as in OggyBaseSe. Names are guesses."
+behavior = "Button guide of the photo menus: builds the line of button icons and captions for one of fourteen guides, with other icons for the keyboard, when the guide or the controller changes."
+elapsed_hours = 0.4
+iterations = 29
+discoveries = ["#1720: tried for the inlined clearing: clear, erase, resize, assign with a count or a string, replace, insert, and /Ob1; clear and erase store the length before they take the pointer, retail does it the other way round as assign(pointer, count) does.", "#1720: a case with the body of the default keeps its own entry in the jump table; case 0 grouped with default is dropped from it."]
+deferred_reason = "#1720: UpdateGuide has the right behaviour, branches and calls, but retail inlines std::wstring::assign(L\"\", 0) after the swap and cl calls it here. Retry when a unit shows how retail inlines assign(pointer, count); the constructor of ImageFull (#1702) has the same difference."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/PhotoFilter"
 band = 4
 reason = "#1660: eighteen functions of one class, largest 1183 bytes; per-parameter switches over the post effect state."
