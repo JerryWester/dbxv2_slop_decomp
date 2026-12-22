@@ -13743,6 +13743,22 @@ discoveries = ["OggyManager's destructor is the last slot (43); the shared heade
 
 [[unit]]
 module = "DBXV2"
+name = "XG/OggyDataValues"
+band = 2
+reason = "Claim #1564: class expansion from RTTI vtable 0x141105ce0; a shared prerequisite of nearly every menu that calls into its movie. 13/13 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All functions 0x140797390-0x140797bfd. GetCount and GetData are folded into bodies listed by other units; the next function, 0x140797c00, is only called by Game::Pe::Actor."
+scope_functions = ["0x140797390", "0x1407973d0", "0x1407973f0", "0x140797420", "0x140797470", "0x140797770", "0x140797790", "0x1407977b0", "0x140797800", "0x1407979a0", "0x140797a30", "0x140797a80", "0x140797b80"]
+class_recovery = "reviewed"
+recovery_notes = "Complete layout, virtual interface and ownership. Names are guesses. SetInt stores a boolean; its name is kept because other units use it."
+behavior = "Array of typed script values with owned copies of narrow and wide strings; filled by index or from a format string with one letter per value (w, s, i, d, b)."
+elapsed_hours = 0.3
+iterations = 20
+discoveries = ["Clear is memset of 0x20 bytes; member-wise zeros keep the zero register alive across the string frees.", "A boolean stored or returned through if/else, not a comparison result, gives the retail registers.", "SetFormat indexes format[i]; advancing the pointer changes the operand order of the inlined stores.", "The setters of SetFormat are expanded in place while Clear stays a call."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/PopupVoice"
 band = 2
 blockers = ["Needs evidence about the save-record setter's call boundary before another attempt; see deferred_reason."]

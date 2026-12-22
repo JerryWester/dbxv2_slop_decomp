@@ -2650,6 +2650,16 @@ complete = false
 functions = ["0x14030b350", "0x14030aea0", "0x14030cce0", "0x14030cd90", "0x14030c750", "0x14030ca20", "0x14030c580", "0x14030d190"]
 
 [[unit]]
+name = "XG/OggyDataValues"
+functions = [
+  "0x140797390", "0x1407973d0", "0x1407973f0", "0x140797420",
+  "0x140797470", "0x140797770", "0x140797790", "0x1407977b0",
+  "0x140797800", "0x1407979a0", "0x140797a30", "0x140797a80",
+  "0x140797b80",
+]
+complete = true
+
+[[unit]]
 name = "Game/Lobby/ILobbyNpc"
 complete = true
 functions = ["0x1404a8e90", "0x1404a8f40", "0x1404a9020", "0x1404a9060"]
