@@ -10842,6 +10842,22 @@ discoveries = ["SetCharacter confirms the memberwise copy of LobbyCharaEntry (Ga
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Event/System"
+band = 2
+reason = "Claim #1641: class expansion, the object that runs the event phases; Game/Event area assigned by the coordinator."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: Event::System derives from Singleton<System> (vtables 0x140fdb990 and 0x140fdb980, instance dat_1415681f8, constructed by the game setup 0x140041c90). Layout: phase table +0x08 (entries of 0x10 bytes: factory and mode) and its size +0x10, running phase +0x18, flags +0x20, three phase numbers +0x24 to +0x2c, five release-queue capacities +0x30. Left out unread: the phase change 0x1403afb70, 0x1403afdc0 and later functions, which reach the save system. 0x1403afb20 is not a member: it returns a thread-local object to the middleware."
+scope_functions = ["0x1403af920", "0x1403af960", "0x1403af9a0", "0x1403afa30", "0x1403afa40", "0x1403afa70", "0x1403afab0"]
+class_recovery = "partial"
+recovery_notes = "7/7 listed functions are exact (0x1f8 bytes). The relocations map one-to-one. The numbers at +0x24 and +0x28 are used only by the functions left out, so they stay unnamed."
+behavior = "Runs the event phases: SetTable stores the table of phase factories and records the capacities of the drawing context's release queues, Request asks for a phase by number, Update changes the phase if needed and updates it, Clear and the destructor finish and delete the running phase."
+elapsed_hours = 0.2
+iterations = 2
+discoveries = ["The phase table gives the factory of every phase; each event class of this directory has its static Create there."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Event/TtlRoomControl"
 band = 3
 reason = "Issue #422: DBXV2 prospective exploration rank 1186 (band 3, effort 15.01, low confidence; ready=0, rebuild=0; skipped Game/Menu/* and Game/Battle/TtlBtlHudResult while OggyBaseSe extent is being finalized alongside #417). Both functions (~TtlRoomControl 557B, ??_GTtlRoomControl 60B; 617/617 bytes) match 100% exact on attempt 3 with MSVC v141 (19.16.27054, /Ob1)."
