@@ -3031,6 +3031,19 @@ complete = true
 functions = ["0x14079d820", "0x14079d950"]
 
 [[unit]]
+name = "Game/Lobby/AIBehaviorAction"
+functions = [
+    "0x140480950",
+    "0x1404809c0",
+    "0x140480a30",
+    "0x140480a70",
+    "0x140480ba0",
+    "0x140480d90",
+    "0x140480de0",
+    "0x140480f10",
+]
+
+[[unit]]
 name = "Game/Lobby/ICharaState"
 complete = true
 functions = ["0x1400bd300", "0x1400bd2c0", "0x14001f580", "0x1400bd2f0", "0x1400ba9f0", "0x14001f590"]

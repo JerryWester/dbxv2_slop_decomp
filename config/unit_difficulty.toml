@@ -7468,6 +7468,22 @@ discoveries = ["Claim #345 initial scope triage only: approximately 1.6 minutes 
 deferred_reason = "#1235 resolves only the missing ancestor declaration prerequisite. IVfxOwner ordinary/destructor implementations and remaining original API/service semantics stay incomplete; the historical downstream PointRally declaration prerequisite was addressed in #1237 without recovering these base lifetime bodies. #1240 resolves only the slot2/3/8/9 opaque-output/unsigned-node caller argument prerequisite; ItemDb and GBBItem implementations remain incomplete and require separate follow-up owning-TU claims after this lands."
 
 [[unit]]
+module = "DBXV2"
+name = "Game/Lobby/AIBehaviorAction"
+band = 2
+reason = "Issue #1761: the lobby AI behaviour that plays one action, with its base IAiBehavior. 7/8 exact."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Constructor, both deleting destructors, slot 1 of vtable 0x14109cb00 and the four steps 0x140480ba0, 0x140480d90, 0x140480de0 and 0x140480f10. Slot 2 is the folded 0x140088800. The functions of std::function around them (0x140480830, 0x140480b30..0x140480b90) are STL instances and not listed. 0x140480f10 had the name of a constructor of AIBehaviorFw in the symbol map; it is the last step of this class."
+class_recovery = "partial"
+recovery_notes = "Layout: a word at +0x08 that these functions only clear, the current step (std::function) at +0x10. AiOrderParam is known up to +0x2c. The class names, BehaviorResultType and the signature of the steps come from RTTI, other names are guesses. Not exact: Teleport (three vector registers in the turned direction)."
+behavior = "Lets an AI character of the lobby play an action: releases its stick and buttons, turns it to the ordered angle, plays the action and changes its state; action 0x15 first sends the character to the ordered place (state 0x12). Actions 0x1c, 0x1d, 0x1f, 0x20, 0x5d and 0x61 are waited for, after the last two the character goes to state 1."
+elapsed_hours = 0.5
+iterations = 9
+discoveries = ["ILobbyChara 0x14048c470 gets a place and a direction here, so its parameters, called forward and up, are most likely the target of the teleport.", "The destructor of the class is implicit: the deleting destructor does not store the vtable of the class."]
+scope_functions = ["0x140480950", "0x1404809c0", "0x140480a30", "0x140480a70", "0x140480ba0", "0x140480d90", "0x140480de0", "0x140480f10"]
+
+[[unit]]
 module = "xgcore"
 name = "GE/CmdPool"
 band = 3
