@@ -2844,6 +2844,14 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Lobby/CharaShareStateRideBrake"
+complete = true
+functions = [
+    "0x1404b88a0",
+    "0x1404b89b0",
+]
+
+[[unit]]
 name = "Game/Lobby/CharaShareStateRideFw"
 functions = [
     "0x1404b91c0",

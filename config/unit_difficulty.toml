@@ -7051,6 +7051,21 @@ scope_functions = ["0x1404a22d0", "0x1404b8330", "0x1404b83b0", "0x1404b8410", "
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/CharaShareStateRideBrake"
+band = 2
+reason = "Issue #1598: exploration, lobby ride state. Both functions exact."
+scope_reviewed = true
+layout_known = true
+scope_notes = "The own slots of the vtable. The deleting destructor is emitted by the factory in Game/Lobby/CharaStateShareBase (#1611). Slot 4 is folded with CharaShareStateRideBoost."
+class_recovery = "partial"
+recovery_notes = "Size 0xa0, laid out like CharaShareStateRideReboost."
+behavior = "Braking a ride. Plays the brake action, or the idle action when the ride already stands, and starts ride effect 5. It stays while the rise input is held, otherwise follows the ride transitions and returns to the standing ride state when the ride has stopped."
+elapsed_hours = 0.2
+discoveries = []
+scope_functions = ["0x1404b88a0", "0x1404b89b0"]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Lobby/CharaShareStateRideFw"
 band = 2
 reason = "Issue #1581: exploration, lobby ride state. 1/2 exact; vf01 is a partial."

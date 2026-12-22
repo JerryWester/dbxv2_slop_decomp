@@ -22608,8 +22608,8 @@
 0x1404b877f 0x34 frag_1404b877f kind=frag
 0x1404b87b3 0x9d frag_1404b87b3 kind=frag
 0x1404b8850 0x4e frag_1404b8850 kind=frag
-0x1404b88a0 0x109 XG::Game::Lobby::CharaShareStateRideBrake::vf01 kind=func  # guess
-0x1404b89b0 0x1af XG::Game::Lobby::CharaShareStateRideBrake::vf03 kind=func  # guess
+0x1404b88a0 0x109 ?vf01@CharaShareStateRideBrake@Lobby@Game@XG@@UEAAXXZ kind=func
+0x1404b89b0 0x1af ?vf03@CharaShareStateRideBrake@Lobby@Game@XG@@UEAAHM@Z kind=func
 0x1404b8b60 0x270 XG::Game::Lobby::CharaShareStateRideCrash::vf01 kind=func  # guess
 0x1404b8dd0 0x95 XG::Game::Lobby::CharaShareStateRideCrash::vf03 kind=func  # guess
 0x1404b8e70 0x126 XG::Game::Lobby::CharaShareStateRideEnd::vf01 kind=func  # guess
