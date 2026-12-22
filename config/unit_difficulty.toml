@@ -15309,7 +15309,7 @@ recovery_notes = "Partial: the constructor 0x1405380d0 (0x27e instead of 0x2ab b
 behavior = "Large picture of the gallery and loading screen menus: loads its movie, looks up the functions of the movie, and forwards start, end, push in and push out, and the visible parts, mode, colour filter and favourite mark to it."
 elapsed_hours = 0.9
 iterations = 30
-discoveries = ["#1702: Menu::OggyBase is 16-byte aligned: Single<ImageFull> ends at 0x48 and OggyBaseSe starts at 0x50. With the alignment in the header no function is lost and two more match, TtlMenuTopMenu::vf15 and XV1Kokuzouko::vf09. The explicit tail padding of FlowBase's children, EditList and RecordMain is no longer needed.", "#1702: /Ob1 fits: Single<T>::Finish stays a call and the inline destructor is still emitted."]
+discoveries = ["#1702: Menu::OggyBase is 16-byte aligned: Single<ImageFull> ends at 0x48 and OggyBaseSe starts at 0x50. With the alignment in the header no function is lost and two more match, TtlMenuTopMenu::vf15 and XV1Kokuzouko::vf09. The explicit tail padding of FlowBase's children, EditList and RecordMain is no longer needed.", "#1702: /Ob1 fits: Single<T>::Finish stays a call and the inline destructor is still emitted.", "#1780: slot 11 is written now (draws nothing while suspended or before the start request). Its compiled code equals DArtImageList::vf11 0x1404c2740 including the call targets, which confirms the folding; the address stays listed in DArtImageList."]
 deferred_reason = "Needs a way to have basic_string::assign inlined while _Reallocate_for stays a call."
 
 [[unit]]

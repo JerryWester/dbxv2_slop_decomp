@@ -81,6 +81,11 @@ void ImageFull::vf09(float elapsed) {
     OggyBase::vf09(elapsed);
 }
 
+void ImageFull::vf11(Eva::EmDrawContext* context) {
+    if (IsSuspended() || !HasStateMask(kMaskStart)) return;
+    OggyBase::vf11(context);
+}
+
 void ImageFull::SendMode(int mode) {
     if (!HasStateMask(kMaskMode)) return;
     Common::OggyUiNumberPrefix argument;

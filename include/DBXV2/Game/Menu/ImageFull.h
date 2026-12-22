@@ -12,6 +12,7 @@ public:
     ImageFull();                        // 0x1405380d0
     ~ImageFull() override {}           // 0x140538390, ??_G 0x140538430
     void vf09(float elapsed) override;  // 0x1405389b0
+    void vf11(Eva::EmDrawContext* context) override;  // folded with 0x1404c2740
 
     void End();                         // 0x1405384a0
     int IsEndComp();                    // 0x140538520
