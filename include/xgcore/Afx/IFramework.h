@@ -65,7 +65,7 @@ public:
     virtual void vf24() = 0;
     virtual const ScreenInfo* DoGetScreenInfo(int window) const = 0;  // [25]
     virtual const FrameCounter* vf26() = 0;
-    virtual void vf27() = 0;
+    virtual int vf27(int window) = 0;  // GUESS: gets the aspect mode (ContontoTV::Screen)
     virtual int vf28(int window) = 0;
     virtual void vf29() = 0;
     virtual void vf30() = 0;

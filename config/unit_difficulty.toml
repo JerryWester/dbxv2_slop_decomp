@@ -5412,6 +5412,22 @@ iterations = 1
 
 [[unit]]
 module = "DBXV2"
+name = "Game/ContontoTV/Screen"
+band = 3
+reason = "Claim #1601: prospective class from RTTI vtables 0x140fcca10 and 0x140fcc9f8. 17/17 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Every body from the constructor 0x1402fd010 to the open state 0x1402fd9f0. Slot 1 is the shared Procedure::Single callback 0x1402fa670. The television itself (Singleton<MainSystem>), the button guide's page setter and the input queries are called by address-based name and were not read; DLCDownloadSession is not used here."
+scope_functions = ["0x1402fd010", "0x1402fd0a0", "0x1402fd0f0", "0x1402fd140", "0x1402fd1b0", "0x1402fd410", "0x1402fd470", "0x1402fd510", "0x1402fd520", "0x1402fd550", "0x1402fd590", "0x1402fd630", "0x1402fd730", "0x1402fd780", "0x1402fd880", "0x1402fd930", "0x1402fd9f0"]
+class_recovery = "reviewed"
+recovery_notes = "Complete layout (0x60 bytes) and ownership: the button guide is owned. The player's constructor 0x1402fb380 creates it. Names are guesses from use. The step inside a state is SingleBase's member at +0x10."
+behavior = "Full screen view of a television programme: fades the game out, draws the programme letterboxed for the framework's aspect mode, shows the button guide for a while after a key press, and fades back when closed, restoring the fade's draw priority."
+elapsed_hours = 0.4
+iterations = 6
+discoveries = ["Reset destroys the object and constructs it again in place, with the constructor inlined there but called by the owner; inline_level 2 gives both.", "IFramework slot 27 takes a window index and returns the mode that selects the letterbox."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Corn/CTransDataBuffer"
 band = 2
 reason = "Issue #321: untouched DBXV2 prospective exploration rank 833, band 2, effort 9.68/low confidence; earlier entries are generated-only scopes without reviewed boundaries, TextureResource is blocked by #317, and allocation policy by #267/#268. Operator fresh-TU preference; required v141 compiler installed. Review establishes real one-slot virtual destructor class and two owned raw buffers, without opaque shared-cache prerequisites."

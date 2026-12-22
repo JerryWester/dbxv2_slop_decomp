@@ -839,6 +839,18 @@ complete = false
 functions = ["0x1408a4750", "0x1408a4800", "0x1408a4a70", "0x1408a4ac0", "0x1408a4b50", "0x1408a4ba0", "0x1408a4be0", "0x1408a4c40", "0x1408a4c50"]
 
 [[unit]]
+name = "Game/ContontoTV/Screen"
+functions = [
+  "0x1402fd010", "0x1402fd0a0", "0x1402fd0f0", "0x1402fd140",
+  "0x1402fd1b0", "0x1402fd410", "0x1402fd470", "0x1402fd510",
+  "0x1402fd520", "0x1402fd550", "0x1402fd590", "0x1402fd630",
+  "0x1402fd730", "0x1402fd780", "0x1402fd880", "0x1402fd930",
+  "0x1402fd9f0",
+]
+inline_level = 2
+complete = true
+
+[[unit]]
 name = "Game/Corn/CTransDataBuffer"
 complete = true
 functions = ["0x140766440", "0x140766500"]
