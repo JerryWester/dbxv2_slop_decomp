@@ -12570,6 +12570,22 @@ discoveries = ["#1190 one local scratch lifetime compile matched49byte G but did
 
 [[unit]]
 module = "DBXV2"
+name = "Game/MatchingLobby/NeMobStateRecvEvent"
+band = 2
+reason = "#1618: exploration queue, prospective (band 2). Class expansion of the deleting-destructor-only group NeMobStateRecvEvent / Singleton<NeMobStateRecvEvent>: the answering side of #1594, same shape as #1617; its packet class was matched in #1179."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1618: vtable 0x141099cd0 (12 slots), Singleton vtable 0x141099d38 at +0x40, instance dat_14158b378. Own bodies: constructor 0x140464de0, Singleton ??_G 0x140465000, ??_G 0x140465040, vf05 (receive) 0x1404650c0, vf01 0x140465270, SendData 0x140465310, the three requests 0x1404657d0, 0x140465800, 0x140465820 and vf03 (send) 0x140465850 with its two fragments. GetPacketType is the ICF body 0x140088f10. Not listed: 0x140465500 (fills the entry from the save system, out of scope, declared only) and the generated vector members 0x140464bd0, 0x140464ed0, 0x140464f70 and 0x1404659b0."
+scope_functions = ["0x140464de0", "0x140465000", "0x140465040", "0x1404650c0", "0x140465270", "0x140465310", "0x1404657d0", "0x140465800", "0x140465820", "0x140465850"]
+class_recovery = "partial"
+recovery_notes = "10/10 exact. Layout 0x60 bytes with a vector of 0x170-byte entries (target, flag, mode, 0x160-byte payload at +0x10). The payload holds the blocks of MemberProfile.h in another order than the room event, with a valid bit for each. Method names are GUESS; the block contents and the meaning of the value argument of the requests are unknown."
+behavior = "Matching-lobby event that distributes the own profile blocks. RequestTo sends all three blocks to one session (the answer to NeMobStateReqEvent); RequestBlock5c and RequestBlock14 send one block to everybody and are called from the character and preset edit menus and 0x1405bd440. The per-frame slot 3 passes each queued entry to SendData, which adds the own session slot and the next sequence and uses the manager's Queue for mode 1 and Send otherwise. On receive the sender is registered in the member table and each block whose bit is set is stored."
+elapsed_hours = 0.1
+iterations = 1
+discoveries = ["#1618: all ten bodies matched on the first compile with the structure of #1617 (nested null check, GetInstance written out in the receiver, inline vf01).", "#1618: the payload of this event and of the room event have the same size and blocks but a different order; they are separate types."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/MatchingLobby/NeMobStateReqEvent"
 band = 2
 reason = "#1594: exploration queue, prospective (band 2). Class expansion of the deleting-destructor-only group NeMobStateReqEvent / Singleton<NeMobStateReqEvent>; its packet class CPacketMobStatusReq was matched in #1180."

@@ -44,10 +44,10 @@ struct MemberProfile {
 };
 static_assert(sizeof(MemberProfile) == 0x710, "observed local extent");
 
-// Payload (0x160 bytes) of the member state and room event packets.
+// Payload (0x160 bytes) of the room event packet (type 1).
 struct MemberProfileData {
     NetPacketHead m_head;
-    short m_flags08;  // bit 0: the blocks are valid (room event)
+    short m_flags08;  // bit 0: the blocks are valid
     ProfileStatus m_status10;
     ProfileBlock14 m_blockf0;
     ProfileBlock5c m_block104;

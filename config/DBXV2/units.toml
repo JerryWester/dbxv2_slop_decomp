@@ -4821,6 +4821,15 @@ complete = true
 functions = ["0x14046ad20", "0x14046ad50", "0x14046ad60", "0x14046adb0"]
 
 [[unit]]
+name = "Game/MatchingLobby/NeMobStateRecvEvent"
+complete = true
+functions = [
+  "0x140464de0", "0x140465000", "0x140465040", "0x1404650c0",
+  "0x140465270", "0x140465310", "0x1404657d0", "0x140465800",
+  "0x140465820", "0x140465850",
+]
+
+[[unit]]
 name = "Game/MatchingLobby/NeMobStateReqEvent"
 complete = true
 functions = [
