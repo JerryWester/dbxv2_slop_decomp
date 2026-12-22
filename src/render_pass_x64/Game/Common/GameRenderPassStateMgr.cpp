@@ -12,6 +12,14 @@ using Eva::EmVector;
 
 namespace {
 
+inline EmVector scaled(const EmVector& v, float f) {
+    EmVector r;
+    r.v = _mm_mul_ps(_mm_set_ps1(f), v.v);
+    return r;
+}
+
+inline void addTo(EmVector& a, const EmVector& b) { a.v = _mm_add_ps(a.v, b.v); }
+
 inline int isInUnitRange(float value) { return value >= 0.0f && value <= 1.0f; }
 
 // Centres the texture coordinates along one axis: a and c are the ends of
@@ -19,20 +27,54 @@ inline int isInUnitRange(float value) { return value >= 0.0f && value <= 1.0f; }
 // and the other keeps its offset from it.
 __forceinline void calcTexcoord(DividedScreenRect::Vertex& a, DividedScreenRect::Vertex& b,
                                 DividedScreenRect::Vertex& c, DividedScreenRect::Vertex& d, int axis) {
+    float pa = a.position[axis];
+    float pb = b.position[axis];
+    float pc = c.position[axis];
+    float pd = d.position[axis];
+    float ta, tb, tc, td;
+    float first = pc - pa;
+    float second = pd - pb;
+    if (first > second) {
+        float half = first * 0.5f;
+        ta = 0.5f - half;
+        tc = half + 0.5f;
+        tb = ta - (pa - pb);
+        td = tc - (pc - pd);
+    } else {
+        float half = second * 0.5f;
+        tb = 0.5f - half;
+        td = half + 0.5f;
+        ta = tb - (pb - pa);
+        tc = td - (pd - pc);
+    }
+    a.texcoord[axis] = ta;
+    c.texcoord[axis] = tc;
+    b.texcoord[axis] = tb;
+    d.texcoord[axis] = td;
+}
+
+// The same, written straight to the vertices. GUESS: retail keeps the values of
+// the first rectangle in registers but reads those of the second back.
+__forceinline void calcTexcoordDirect(DividedScreenRect::Vertex& a, DividedScreenRect::Vertex& b,
+                                      DividedScreenRect::Vertex& c, DividedScreenRect::Vertex& d, int axis) {
     float first = c.position[axis] - a.position[axis];
     float second = d.position[axis] - b.position[axis];
     if (first > second) {
         float half = first * 0.5f;
-        a.texcoord[axis] = 0.5f - half;
-        c.texcoord[axis] = half + 0.5f;
-        b.texcoord[axis] = a.texcoord[axis] - (a.position[axis] - b.position[axis]);
-        d.texcoord[axis] = c.texcoord[axis] - (c.position[axis] - d.position[axis]);
+        float ta = 0.5f - half;
+        float tc = half + 0.5f;
+        a.texcoord[axis] = ta;
+        c.texcoord[axis] = tc;
+        b.texcoord[axis] = ta - (a.position[axis] - b.position[axis]);
+        d.texcoord[axis] = tc - (c.position[axis] - d.position[axis]);
     } else {
         float half = second * 0.5f;
-        b.texcoord[axis] = 0.5f - half;
-        d.texcoord[axis] = half + 0.5f;
-        a.texcoord[axis] = b.texcoord[axis] - (b.position[axis] - a.position[axis]);
-        c.texcoord[axis] = d.texcoord[axis] - (d.position[axis] - c.position[axis]);
+        float tb = 0.5f - half;
+        float td = half + 0.5f;
+        a.texcoord[axis] = tb - (b.position[axis] - a.position[axis]);
+        c.texcoord[axis] = td - (d.position[axis] - c.position[axis]);
+        b.texcoord[axis] = tb;
+        d.texcoord[axis] = td;
     }
 }
 
@@ -47,7 +89,8 @@ GameRenderPassStateMgr::GameRenderPassStateMgr()
       m_rendering_screen_num(1),
       m_present_screen_num(1),
       m_current_render_target_index(0),
-      m_divide_line_angle(1.5707964f) {
+      m_divide_line_angle(1.5707964f),
+      m_rects{DividedScreenRect(), DividedScreenRect()} {
     m_buffer_indices[1].present = 1;
     m_buffer_indices[0].render = 0;
     m_buffer_indices[1].render = 1;
@@ -100,11 +143,10 @@ void GameRenderPassStateMgr::UpdateScreenState(unsigned int screen_num, float an
     if (screen_num <= SCREEN_NUM_MAX && rendering != screen_num) {
         // The screen count changed: restart the buffer rotation.
         current = 0;
-        m_state.divided = screen_num == 2;
+        m_state.divided = (int)screen_num >= 2 && (int)screen_num <= SCREEN_NUM_MAX;
         rendering = screen_num;
         for (unsigned int i = 0; i < screen_num; ++i) {
-            m_buffer_indices[i].render = i;
-            m_buffer_indices[i].present = 3 - rendering + i;
+            m_buffer_indices[i].Set(3 - rendering + i, i);
         }
         m_buffer_indices[0].present = 0;
         m_buffer_indices[0].render = 0;
@@ -156,16 +198,16 @@ void GameRenderPassStateMgr::calcDividedScreenRect(unsigned int screen_num, floa
 
     // Where the line crosses the top and bottom edges...
     float inv_sin = 1.0f / s;
-    EmVector top;
-    top.v = _mm_add_ps(center.v, _mm_mul_ps(_mm_set1_ps(-(inv_sin * center.y)), dir.v));
+    EmVector top = center;
+    addTo(top, scaled(dir, -(inv_sin * center.y)));
     if (isInUnitRange(top.x)) {
         m_rects[0].vertices[2].position[0] = top.x;
         m_rects[0].vertices[2].position[1] = top.y;
         m_rects[1].vertices[0].position[0] = top.x;
         m_rects[1].vertices[0].position[1] = top.y;
     }
-    EmVector bottom;
-    bottom.v = _mm_add_ps(center.v, _mm_mul_ps(_mm_set1_ps((1.0f - center.y) * inv_sin), dir.v));
+    EmVector bottom = center;
+    addTo(bottom, scaled(dir, (1.0f - center.y) * inv_sin));
     if (isInUnitRange(bottom.x)) {
         m_rects[0].vertices[3].position[0] = bottom.x;
         m_rects[0].vertices[3].position[1] = bottom.y;
@@ -174,16 +216,16 @@ void GameRenderPassStateMgr::calcDividedScreenRect(unsigned int screen_num, floa
     }
     // ...and the left and right edges, used when it misses the other pair.
     float inv_cos = 1.0f / c;
-    EmVector left;
-    left.v = _mm_add_ps(center.v, _mm_mul_ps(_mm_set1_ps(-(inv_cos * center.x)), dir.v));
+    EmVector left = center;
+    addTo(left, scaled(dir, -(inv_cos * center.x)));
     if (isInUnitRange(left.y) && !isInUnitRange(top.x)) {
         m_rects[0].vertices[1].position[0] = left.x;
         m_rects[0].vertices[1].position[1] = left.y;
         m_rects[1].vertices[0].position[0] = left.x;
         m_rects[1].vertices[0].position[1] = left.y;
     }
-    EmVector right;
-    right.v = _mm_add_ps(center.v, _mm_mul_ps(_mm_set1_ps((1.0f - center.x) * inv_cos), dir.v));
+    EmVector right = center;
+    addTo(right, scaled(dir, (1.0f - center.x) * inv_cos));
     if (isInUnitRange(right.y) && !isInUnitRange(bottom.x)) {
         m_rects[0].vertices[3].position[0] = right.x;
         m_rects[0].vertices[3].position[1] = right.y;
@@ -193,8 +235,8 @@ void GameRenderPassStateMgr::calcDividedScreenRect(unsigned int screen_num, floa
 
     calcTexcoord(m_rects[0].vertices[0], m_rects[0].vertices[1], m_rects[0].vertices[2], m_rects[0].vertices[3], 0);
     calcTexcoord(m_rects[0].vertices[0], m_rects[0].vertices[2], m_rects[0].vertices[1], m_rects[0].vertices[3], 1);
-    calcTexcoord(m_rects[1].vertices[0], m_rects[1].vertices[1], m_rects[1].vertices[2], m_rects[1].vertices[3], 0);
-    calcTexcoord(m_rects[1].vertices[0], m_rects[1].vertices[2], m_rects[1].vertices[1], m_rects[1].vertices[3], 1);
+    calcTexcoordDirect(m_rects[1].vertices[0], m_rects[1].vertices[1], m_rects[1].vertices[2], m_rects[1].vertices[3], 0);
+    calcTexcoordDirect(m_rects[1].vertices[0], m_rects[1].vertices[2], m_rects[1].vertices[1], m_rects[1].vertices[3], 1);
 }
 
 }  // namespace Common
