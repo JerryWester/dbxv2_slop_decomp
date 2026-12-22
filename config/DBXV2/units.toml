@@ -5034,6 +5034,21 @@ complete = true
 functions = ["0x14046ad20", "0x14046ad50", "0x14046ad60", "0x14046adb0"]
 
 [[unit]]
+name = "Game/MatchingLobby/CResource"
+inline_level = 2
+functions = [
+  "0x14045f4e0", "0x14045f640", "0x14045f680", "0x14045f740",
+  "0x14045f750", "0x14045f760", "0x14045f7a0", "0x14045f900",
+  "0x14045f940", "0x14045f990", "0x14045f9e0", "0x14045fa50",
+  "0x14045fa70", "0x14045fa90", "0x14045fad0", "0x14045faf0",
+  "0x14045fb10", "0x14045fb30", "0x14045fb70", "0x14045fbb0",
+  "0x14045fbf0", "0x14045fc90", "0x14045fcf0", "0x14045fd90",
+  "0x14045fda0", "0x14045fdb0", "0x14045fdc0", "0x14045fdd0",
+  "0x14045fe20", "0x14045fff0", "0x140461260", "0x140461320",
+  "0x140461c00", "0x140461df0",
+]
+
+[[unit]]
 name = "Game/MatchingLobby/INetworkEvent"
 complete = true
 functions = [

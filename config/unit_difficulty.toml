@@ -12872,6 +12872,23 @@ discoveries = ["#1188 first source compile matches all4 methods,255 listed bytes
 
 [[unit]]
 module = "DBXV2"
+name = "Game/MatchingLobby/CResource"
+band = 3
+reason = "Claim #1658: whole class around the generated destructor found by the ranking (vtable 0x1410992b0); area assigned by the coordinator."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: MatchingLobby::CResource derives from Lobby::CSingleton<CResource> and Job::Helper. Layout: two map entries +0x20, one event map +0x40, six owned file tables +0x50 to +0x78, a file table of 0x34 entries +0x80, file indices +0xa4 to +0xf8, character map +0x108 (id to an entry of 0x28 bytes, state at +4), monitor +0x148, message file +0x170, parsed tables +0x178. Not listed: 0x140460000, 0x140460910, 0x140461590, 0x140461930 and 0x140461e00."
+scope_functions = ["0x14045f4e0", "0x14045f640", "0x14045f680", "0x14045f740", "0x14045f750", "0x14045f760", "0x14045f7a0", "0x14045f900", "0x14045f940", "0x14045f990", "0x14045f9e0", "0x14045fa50", "0x14045fa70", "0x14045fa90", "0x14045fad0", "0x14045faf0", "0x14045fb10", "0x14045fb30", "0x14045fb70", "0x14045fbb0", "0x14045fbf0", "0x14045fc90", "0x14045fcf0", "0x14045fd90", "0x14045fda0", "0x14045fdb0", "0x14045fdc0", "0x14045fdd0", "0x14045fe20", "0x14045fff0", "0x140461260", "0x140461320", "0x140461c00", "0x140461df0"]
+class_recovery = "partial"
+recovery_notes = "32/34 listed functions are exact. The relocations of the exact ones map one-to-one, except the folded list destructor 0x140046b10. All member and method names are guesses."
+behavior = "Files of the matching lobby: requests the texts of the current language, 19 system files and the lobby maps, reports when each group is ready, hands out loaded files and character entries, and releases everything in Finalize. A map that the shared stage files already hold is borrowed, not owned."
+elapsed_hours = 0.9
+iterations = 14
+discoveries = ["Loops over a fixed array keep their upward counter and an unsigned compare only when an int counter is compared with sizeof(a) / sizeof(a[0]); an unsigned counter or a literal bound is turned into a countdown.", "SetupMessage 0x14045fbf0 (0x92 against 0x95 bytes): retail passes a zero as a second argument to Message::File::Load, which ignores it. With that parameter in the header the function is exact; the header belongs to another unit."]
+deferred_reason = "SetupMessage needs the second parameter of Message::File::Load. GetStageName 0x14045f9e0: retail stores the capacity 15 of the returned string before the comparison, cl stores it in each branch; 12 forms of the branch (if, else, conditional operator, helper function, local variable) did not move it."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/MatchingLobby/INetPacketFactory"
 band = 2
 reason = "#1190 historical generated-only factory exploration released with a concrete builder boundary blocker. #1192/C-0050-C-0052 resolves that boundary:8byte two-slot interface and its nondeleting11/deleting49 lifetime roots are owned/verified in Game/MatchingLobby/NetworkEventBuilder,not a new destructor-only TU."
