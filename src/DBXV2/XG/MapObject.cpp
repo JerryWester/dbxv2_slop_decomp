@@ -10,16 +10,11 @@ namespace XG {
 
 // Bodies that are not part of this unit; the names carry the address.
 void* sub_1403030c0(MapPhysicsWorld* world, int kind);
+void sub_140319420(MapObjectModel* model, int deferred);
 void sub_14031cc90(MapObjectModel* model, MapObject* object);
 void sub_14031ea90(MapObjectModel* model, int channel, int arg1, int arg2);
-void sub_140326590(MapWorld* world, void* arg1, int arg2, MapObject* object, void* arg3, void* arg4, int arg5);
+void sub_140c80c50(MapPhysicsWorld* physics, const MapBodyId* body, int arg3, int arg4, int arg5);
 void sub_140326690(MapWorld* world, void* arg1, int arg2, MapObject* object, void* arg3, void* arg4, int arg5, int arg6);
-void sub_14032dcb0(MapObjectPart* parts, int arg);
-void sub_14032e160(MapObjectPart* part, const void* arg1, int arg2);
-void sub_14032e440(MapObjectPart* part, MapContactPointCallbackFunctor<void>::Callback callback);
-void sub_14032e730(MapObjectPart* part, int arg1, int arg2);
-void sub_14032ec80(MapObjectPart* part, void* arg1, void* arg2, int arg3);
-void sub_14032ee70(MapObjectPart* part, void* arg1, int arg2);
 void sub_1403334b0(MapObject* object, MapPhysicsWorld* world, int arg);
 void sub_1403338f0(MapObject* object, MapPhysicsWorld* world);
 void sub_140333ae0(MapObject* object, int arg);
@@ -42,13 +37,39 @@ struct MapTaggedCommand {
 };
 #pragma pack(pop)
 
-// The contact functor is created by the part (0x14032e440), outside this unit.
+// The contact functor is created by the node (0x14032e440), outside this unit.
 template class MapContactPointCallbackFunctor<void>;
 
 // 0x140326520: the phantom callback of an object the game gave none.
 void DefaultPhantomCallback(MapObject* object, int arg2, void* arg3, int arg4) {
     MapWorld* world = object->m_world;
     sub_140326590(world, object->GetUnknown7490(), arg2, object, nullptr, arg3, arg4);
+}
+
+// Makes the object take part in the Havok world. Without force only an object
+// that starts awake does.
+void MapObject::Wake(int force, int deferred) {
+    if ((m_flags & 0x80000000) || !m_physics || m_unknown020) return;
+    if (!force && !(m_flags & 1)) return;
+    m_unknown020 = 1;
+    if (m_parts) {
+        if (m_flags & 0x40) {
+            if (m_body.IsValid()) {
+                if (deferred) {
+                    sub_1403082a0(m_physics, m_body);
+                } else {
+                    sub_140c80c50(m_physics, &m_body, 1, 2, 0);
+                }
+            }
+        } else {
+            m_parts->WakeAll(1, deferred);
+        }
+    }
+    if (m_unknown228) sub_140326590(m_world, m_unknown228, 4, this, nullptr, nullptr, -1);
+    if (!(m_flags & 0x40)) {
+        for (int i = 0; i < m_model_num; ++i) sub_140319420(GetModel(i), deferred);
+    }
+    m_world->m_flags |= 0xc0000000;
 }
 
 // Puts the object back to its state in the map file, or queues that for the
@@ -81,7 +102,7 @@ void MapObject::Reset(int deferred) {
         } else {
             sub_140333ae0(this, 0);
             if (m_parts) {
-                sub_14032dcb0(m_parts, 0);
+                m_parts->CreatePhysicsAll(nullptr);
             }
             sub_1403338f0(this, m_physics);
         }
@@ -113,7 +134,7 @@ void MapObject::ClearFlag10000000(int with_parts) {
 void MapObject::ForwardToParts7a70(const void* arg1, int arg2) {
     if (m_parts) {
         for (int i = 0; i < m_part_num; ++i) {
-            sub_14032e160(GetPart(i), arg1, arg2);
+            GetPart(i)->SetVelocity(static_cast<const Eva::EmVector*>(arg1), arg2);
         }
     }
 }
@@ -138,14 +159,14 @@ void MapObject::SetBreakPartsCallback(MapBreakPartsCallbackFunctor<void>::Callba
 
 void MapObject::SetContactPointCallback(MapContactPointCallbackFunctor<void>::Callback callback) {
     for (int i = 0; i < m_part_num; ++i) {
-        sub_14032e440(GetPart(i), callback);
+        GetPart(i)->SetContactPointCallback(callback);
     }
 }
 
 void MapObject::ForwardToParts7df0(int arg1, int arg2) {
     if (m_parts) {
         for (int i = 0; i < m_part_num; ++i) {
-            sub_14032e730(GetPart(i), arg1, arg2);
+            GetPart(i)->SetUnknownE730(arg1, arg2);
         }
     }
 }
@@ -162,7 +183,7 @@ void MapObject::SetFlag10000(int with_parts) {
 void MapObject::ForwardToParts7ec0(void* arg1, void* arg2, int arg3) {
     if (m_parts) {
         for (int i = 0; i < m_part_num; ++i) {
-            sub_14032ec80(GetPart(i), arg1, arg2, arg3);
+            GetPart(i)->SetVelocities(static_cast<const Eva::EmVector*>(arg1), static_cast<const Eva::EmVector*>(arg2), arg3);
         }
     }
 }
@@ -170,7 +191,7 @@ void MapObject::ForwardToParts7ec0(void* arg1, void* arg2, int arg3) {
 void MapObject::ForwardToParts7f50(void* arg1, int arg2) {
     if (m_parts) {
         for (int i = 0; i < m_part_num; ++i) {
-            sub_14032ee70(GetPart(i), arg1, arg2);
+            GetPart(i)->SetUnknownEe70(static_cast<const Eva::EmVector*>(arg1), arg2);
         }
     }
 }

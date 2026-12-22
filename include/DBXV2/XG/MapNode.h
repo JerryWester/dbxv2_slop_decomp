@@ -1,0 +1,289 @@
+#pragma once
+// XG::MapNode: one collision body of a map object, with the fragments it
+// breaks into below it. The class name comes from the RTTI of the Havok signal
+// slot MemberSlot<MapNode, ...> and the name string "MapNode" given to that
+// slot; all member and method names are GUESSES. Havok objects stay opaque.
+#include <cstddef>
+
+#include "Eva/EmMath.h"
+#include "XG/MapCallbackFunctor.h"
+#include "XG/Monitor.h"
+
+namespace XG {
+
+// A vector of the Havok world.
+struct MapVector4 {
+    __m128 v;
+};
+
+// Handle of a body in the Havok world.
+struct MapBodyId {
+    MapBodyId() : value(0xffffff) {}
+    bool IsValid() const { return (value & 0xffffff) != 0xffffff; }
+
+    unsigned int value;
+};
+
+// One body of the Havok world, as far as it is read here.
+struct MapPhysicsBody {
+    unsigned char m_unknown00[0x44];
+    unsigned int m_flags;  // +0x44
+    unsigned char m_unknown48[0x28];
+    unsigned int m_id;  // +0x70
+    unsigned char m_unknown74[0x1c];
+    void* m_user_data;  // +0x90
+    unsigned char m_unknown98[0x18];
+};
+static_assert(sizeof(MapPhysicsBody) == 0xb0, "MapPhysicsBody");
+
+struct MapShapeTable;
+
+// The Havok world of a map, as far as it is used here.
+struct MapPhysicsWorld {
+    void* AllocCommand(int kind);  // 0x1403030c0
+
+    // 0 for a fixed body, 1 for a keyframed one and 2 for a free one.
+    int GetMotionType(MapBodyId body) const {
+        unsigned int flags = m_bodies[body.value & 0xffffff].m_flags;
+        if (flags & 1) return 0;
+        return (flags & 4) ? 1 : 2;
+    }
+    void* GetUserData(unsigned int id) const {
+        void* result = nullptr;
+        unsigned int index = id & 0xffffff;
+        if (index != 0xffffff && index < m_body_num && (m_bodies[index].m_flags & 3) && m_bodies[index].m_id == id) {
+            result = m_bodies[id & 0xffffff].m_user_data;
+        }
+        return result;
+    }
+
+    unsigned char m_unknown000[0x20];
+    MapPhysicsBody* m_bodies;  // +0x020
+    unsigned int m_body_num;   // +0x028
+    unsigned char m_unknown02c[0xa24];
+    Monitor m_monitor;        // +0xa50
+    MapShapeTable* m_shapes;  // +0xa78
+};
+static_assert(offsetof(MapPhysicsWorld, m_shapes) == 0xa78, "MapPhysicsWorld::m_shapes");
+
+// The shape of a body. A reference counted Havok object.
+struct MapShape {
+    // Whether the shape was built for the map and is known to its world.
+    bool IsRegistered() const { return (m_flags & 4) && m_unknown58 != -1; }
+
+    unsigned char m_unknown00[0x10];
+    unsigned char m_flags;  // +0x10
+    unsigned char m_unknown11[2];
+    unsigned char m_key_bits;  // +0x13, of a compound shape
+    unsigned char m_unknown14[0x44];
+    int m_unknown58;  // +0x58
+};
+
+// The event a node reports to the map, and the kinds it is reported for.
+struct MapEventData {
+    int m_unknown0;
+    unsigned int m_flags;  // +0x4
+};
+
+// Head of a node's record in the map file.
+struct MapNodeData {
+    const void* GetBreakData() const {
+        return m_break_offset ? reinterpret_cast<const char*>(this) + m_break_offset : nullptr;
+    }
+    const void* GetUnknown10() const {
+        return m_offset10 ? reinterpret_cast<const char*>(this) + m_offset10 : nullptr;
+    }
+
+    unsigned char m_unknown00[0x0c];
+    unsigned int m_break_offset;  // +0x0c, from the start of the record
+    unsigned int m_offset10;      // +0x10, from the start of the record
+    unsigned char m_unknown14[8];
+    float m_break_time;  // +0x1c
+};
+
+// What the Havok world passes to a signal slot.
+struct MapPhysicsInput {
+    const MapPhysicsWorld* m_world;  // +0x00
+    unsigned char m_unknown08[0x18];
+    unsigned int m_body_index;  // +0x20, which of the two bodies the slot belongs to
+};
+struct MapContactEvent {
+    unsigned int m_unknown00;
+    unsigned short m_type;    // +0x04
+    unsigned int m_bodies[2];  // +0x08
+    union {
+        const void* m_manifold;  // +0x10, for type 2
+        struct {
+            unsigned int m_unknown10;
+            unsigned int m_shape_keys[2];  // +0x14
+        };
+    };
+};
+struct MapPhantomEvent {
+    unsigned char m_unknown00[8];
+    unsigned int m_bodies[2];  // +0x08
+    unsigned char m_unknown10;
+    unsigned char m_status;  // +0x11, 0 for entering and 1 for leaving
+    unsigned char m_unknown12[2];
+    unsigned int m_shape_keys[2];  // +0x14
+};
+
+// Bodies of the Havok wrapper that are not written yet; the names carry the address.
+void sub_140326590(MapWorld* world, void* event, int kind, MapObject* object, void* node, void* user, int index);
+void sub_1403082a0(MapPhysicsWorld* physics, MapBodyId body);
+void sub_1403086f0(MapPhysicsWorld* physics, MapBodyId body, int arg3);
+void sub_140c815a0(MapPhysicsWorld* physics, const MapBodyId* body, int arg3, int arg4);
+void sub_140303920(MapPhysicsWorld* physics, MapBodyId body);
+void sub_140308560(MapPhysicsWorld* physics, MapBodyId body, int arg3);
+void sub_140308e40(MapPhysicsWorld* physics, MapShape* shape);
+void sub_14030ae00(MapShapeTable* shapes, MapShape* shape);
+void sub_140ab7e60(void* object);  // removes a reference
+
+// GUESS: a flag word in a class of its own, returned through memory.
+struct MapUpdateResult {
+    MapUpdateResult() {}
+    int value;
+};
+
+class MapNode {
+public:
+    // Something attached to the node; found by index.
+    struct Attachment {
+        unsigned char m_unknown00[0x20];
+    };
+
+    void Wake(int notify, int deferred);                 // 0x14032a740
+    void WakeAll(int notify, int deferred);              // 0x14032a8e0
+    void ApplyImpulse(const Eva::EmVector* impulse, const Eva::EmVector* position, int deferred);  // 0x14032ae30
+    void ApplyImpulseAll(const Eva::EmVector* impulse, const Eva::EmVector* position, int deferred,
+                         int siblings);                  // 0x14032af80
+    void Break(int deferred, const Eva::EmVector* arg2, const Eva::EmVector* arg3);  // 0x14032b100
+    void ReleaseBreakBody(int deferred);                 // 0x14032c470
+    void ReleasePhysics(int deferred);                   // 0x14032c510
+    void SendEventAll(int kind, void* user);             // 0x14032c670
+    void Forward7450();                                  // 0x14032c710
+    Attachment* GetAttachment(int index) const;          // 0x14032c720
+    int IsMoving() const;                                // 0x14032c740
+    void OnContact(const MapPhysicsInput& input, const MapContactEvent& event);  // 0x14032cbe0
+    void OnPhantom(const MapPhysicsInput& input, const MapPhantomEvent& event);  // 0x14032cdb0
+    void CreatePhysics(MapPhysicsWorld* physics);        // 0x14032cf50, called only
+    void CreatePhysicsAll(MapPhysicsWorld* physics);     // 0x14032dcb0
+    void Sleep(int woken, int slept, int deferred);  // 0x14032dce0
+    void SleepAll(int woken, int slept, int deferred);   // 0x14032dea0
+    void SetLimit(int limit, int siblings);              // 0x14032e080
+    void SetFlag20000000(int siblings);                  // 0x14032e110
+    void SetVelocity(const Eva::EmVector* velocity, int deferred);   // 0x14032e160
+    void Transform(const Eva::EmMatrix* matrix, int deferred);       // 0x14032e230
+    void SetContactPointCallback(MapContactPointCallbackFunctor<void>::Callback callback);  // 0x14032e440
+    void SetFlag40000(int siblings);                     // 0x14032e630
+    void RemoveUnbroken(int siblings);  // 0x14032e680
+    void SetUnknownE730(int value, int deferred);        // 0x14032e730
+    void SetFlag10000(int siblings);                     // 0x14032e7d0
+    void SetFlag10000Unbroken(int siblings) {            // 0x14032e820
+        if (!m_attachments && !m_breakable) {
+            m_flags |= 0x10000;
+            if (m_child) m_child->SetFlag10000Unbroken(1);
+        }
+        if (m_next && siblings) m_next->SetFlag10000Unbroken(1);
+    }
+    void SetVelocities(const Eva::EmVector* linear, const Eva::EmVector* angular, int deferred);  // 0x14032ec80
+    void SetUnknownEe70(const Eva::EmVector* value, int deferred);  // 0x14032ee70
+    void SetMotionType(int type, int deferred);          // 0x14032ef40
+    MapUpdateResult UpdateOne(float dt, int arg2, MapUpdateResult arg3, int arg4);  // 0x14032f6c0, called only
+    void Update(float dt, int arg2, MapUpdateResult arg3, int arg4);    // 0x140330420
+
+    void SetUpdateCallback(MapUpdateCallbackFunctor<void>::Callback callback) {
+        if (m_update_callback) {
+            delete m_update_callback;
+            m_update_callback = nullptr;
+        }
+        if (callback) {
+            m_update_callback = new (nullptr, -1, nullptr) MapUpdateCallbackFunctor<void>(callback);
+        }
+    }
+    void SetBreakCheckCallback(MapBreakCheckCallbackFunctor<void>::Callback callback) {
+        const void* data = m_data->GetBreakData();
+        if (data) {
+            if (m_break_check_callback) {
+                delete m_break_check_callback;
+                m_break_check_callback = nullptr;
+            }
+            if (callback) {
+                m_break_check_callback = new (nullptr, -1, nullptr) MapBreakCheckCallbackFunctor<void>(callback);
+            }
+        }
+    }
+    void SetBreakPartsCallback(MapBreakPartsCallbackFunctor<void>::Callback callback) {
+        const void* data = m_data->GetBreakData();
+        if (data) {
+            if (m_break_parts_callback) {
+                delete m_break_parts_callback;
+                m_break_parts_callback = nullptr;
+            }
+            if (callback) {
+                m_break_parts_callback = new (nullptr, -1, nullptr) MapBreakPartsCallbackFunctor<void>(callback);
+            }
+        }
+    }
+    void SetBreakOffCallback(MapBreakOffCallbackFunctor<void>::Callback callback) {
+        const void* data = m_data->GetBreakData();
+        if (data) {
+            if (m_break_off_callback) {
+                delete m_break_off_callback;
+                m_break_off_callback = nullptr;
+            }
+            if (callback) {
+                m_break_off_callback = new (nullptr, -1, nullptr) MapBreakOffCallbackFunctor<void>(callback);
+            }
+        }
+    }
+
+    void AddFlags(unsigned int flags) { m_flags |= flags; }
+    void ClearFlags(unsigned int flags) { m_flags &= ~flags; }
+
+private:
+    // Not yet removed from the map.
+    int IsPresent() const { return ~(m_flags >> 18) & 1; }
+
+public:
+    MapObject* m_object;         // +0x000
+    MapPhysicsWorld* m_physics;  // +0x008
+    unsigned char m_unknown010[8];
+    const MapNodeData* m_data;  // +0x018
+    unsigned char m_unknown020[8];
+    MapNode* m_child;           // +0x028, the first fragment
+    MapNode* m_next;            // +0x030
+    int m_attachment_num;       // +0x038
+    int m_unknown03c;
+    Attachment* m_attachments;  // +0x040
+    int m_awake;                // +0x048
+    int m_body_awake;           // +0x04c
+    MapShape* m_shape;          // +0x050
+    MapBodyId m_body;           // +0x058
+    unsigned int m_flags;       // +0x05c
+    int m_breakable;            // +0x060, held together by the body of its fragments
+    int m_break_awake;          // +0x064
+    MapShape* m_break_shape;    // +0x068
+    MapBodyId m_break_body;     // +0x070
+    float m_break_time;         // +0x074
+    unsigned char m_unknown078[8];
+    unsigned int m_limit;       // +0x080
+    int m_has_event;            // +0x084
+    MapEventData* m_event;      // +0x088
+    IMapUpdateCallbackFunctor* m_update_callback;  // +0x090
+    unsigned char m_unknown098[0x10];
+    IMapBreakCheckCallbackFunctor* m_break_check_callback;      // +0x0a8
+    IMapBreakPartsCallbackFunctor* m_break_parts_callback;      // +0x0b0
+    IMapBreakOffCallbackFunctor* m_break_off_callback;          // +0x0b8
+    IMapContactPointCallbackFunctor* m_contact_point_callback;  // +0x0c0
+    unsigned char m_unknown0c8[0x48];
+    Eva::EmMatrix m_local;   // +0x110
+    Eva::EmMatrix m_matrix;  // +0x150
+    unsigned char m_unknown190[0x40];
+};
+static_assert(sizeof(MapNode) == 0x1d0, "MapNode");
+static_assert(offsetof(MapNode, m_flags) == 0x5c, "MapNode::m_flags");
+static_assert(offsetof(MapNode, m_event) == 0x88, "MapNode::m_event");
+static_assert(offsetof(MapNode, m_matrix) == 0x150, "MapNode::m_matrix");
+
+}  // namespace XG

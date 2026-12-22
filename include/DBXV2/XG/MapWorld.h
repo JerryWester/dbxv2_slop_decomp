@@ -16,16 +16,8 @@ namespace XG {
 
 namespace Job { class IFunctor; }
 
-class MapNode;
-struct MapPhysicsWorld;
-
-// Handle of a body in the Havok world.
-struct MapBodyId {
-    MapBodyId() : value(0xffffff) {}
-    bool IsValid() const { return (value & 0xffffff) != 0xffffff; }
-
-    unsigned int value;
-};
+// What is drawn once for all objects that share it.
+class MapModelNode;
 
 // Index of a child shape; 0x7fff is no child.
 struct MapShapeId {
@@ -33,12 +25,6 @@ struct MapShapeId {
     bool IsValid() const { return value != 0x7fff; }
 
     short value;
-};
-
-// The compound shape of all fixed objects.
-struct MapCompoundShape {
-    unsigned char m_unknown00[0x13];
-    unsigned char m_key_bits;  // +0x13
 };
 
 // A named list of objects in the map file.
@@ -111,7 +97,7 @@ struct MapTimer {
 
 // What is drawn together: a node of a model and the state of its animation.
 struct MapDrawKey {
-    MapDrawKey(MapNode* node_, unsigned short animation_, unsigned short clip_, float frame_) : node(node_) {
+    MapDrawKey(MapModelNode* node_, unsigned short animation_, unsigned short clip_, float frame_) : node(node_) {
         animation = animation_;
         clip = clip_;
         frame = frame_;
@@ -120,7 +106,7 @@ struct MapDrawKey {
         return node < other.node || (node == other.node && bits < other.bits);
     }
 
-    MapNode* node;
+    MapModelNode* node;
     union {
         struct {
             unsigned short animation;
@@ -167,8 +153,8 @@ public:
     void* GetNode258(int index) const;                        // 0x1403456b0
     const MapWorldEntry* GetEntry(int index) const;           // 0x140345700
     MapObjectList* FindList(const char* name) const;          // 0x140345790
-    std::vector<void*>* FindDrawList390(MapNode* node, unsigned short animation, float frame, unsigned short clip);  // 0x140345810
-    std::vector<void*>* FindDrawList3a0(MapNode* node, unsigned short animation, float frame, unsigned short clip);  // 0x140345890
+    std::vector<void*>* FindDrawList390(MapModelNode* node, unsigned short animation, float frame, unsigned short clip);  // 0x140345810
+    std::vector<void*>* FindDrawList3a0(MapModelNode* node, unsigned short animation, float frame, unsigned short clip);  // 0x140345890
     MapObject* GetObject(int index) const;                    // 0x140345d00
     MapObject* FindObject(const char* name) const;            // 0x140345d30
     MapObject* FindObjectOrList(const char* name, MapObjectList** list);  // 0x140345dc0
@@ -231,11 +217,11 @@ public:
     void* m_unknown1f8;                      // +0x1f8
     MapTimer m_timers[4];                    // +0x200
     MapBodyId m_body;                        // +0x230
-    MapCompoundShape* m_shape;               // +0x238
+    MapShape* m_shape;                       // +0x238, the compound shape of all fixed objects
     std::vector<MapObject**> m_shape_objects;  // +0x240, by child of the compound shape
     std::vector<void*> m_unknown258;         // +0x258
     std::vector<MapObject*> m_objects;       // +0x270
-    std::vector<MapNode*> m_nodes;           // +0x288
+    std::vector<MapModelNode*> m_nodes;           // +0x288
     unsigned char m_unknown2a0[0xe4];
     int m_unknown384;                        // +0x384
     int m_draw_num390;                       // +0x388

@@ -40,29 +40,16 @@ struct MapShapeTable {
     Map m_map;  // +0x40
 };
 
-// The parts of the Havok world used here.
-struct MapPhysicsView {
-    unsigned char m_unknown000[0xa50];
-    Monitor m_monitor;       // +0xa50
-    MapShapeTable* m_shapes;  // +0xa78
-};
-static_assert(offsetof(MapPhysicsView, m_shapes) == 0xa78, "MapPhysicsView::m_shapes");
-
-inline MapPhysicsView* View(MapPhysicsWorld* physics) { return reinterpret_cast<MapPhysicsView*>(physics); }
-
 // Bodies that are not part of this unit; the names carry the address.
 void* sub_1403030c0(MapPhysicsWorld* world, int kind);
 void sub_14020ef00(MapPhysicsWorld* world);
 void sub_1403085b0(MapPhysicsWorld* world);
 void sub_140308740(MapPhysicsWorld* world);
 void sub_140308290(MapPhysicsWorld* world);
-void sub_140303920(MapPhysicsWorld* world, MapBodyId body);
-void sub_14030ae00(MapShapeTable* shapes, MapCompoundShape* shape);
-void sub_140ab7e60(void* object);  // removes a reference
 int sub_140309f50(int arg);
 void sub_140309230(EmMatrix* out, const EmMatrix* matrix);  // inverse of a rigid transform
 int sub_1403311b0(const EmMatrix& a, const EmMatrix& b);   // equal
-void sub_140323960(MapNode* node);
+void sub_140323960(MapModelNode* node);
 void sub_140326e60(void* object, float dt);
 void sub_140333950(MapObject* object, int arg);
 void sub_140333b40(MapObject* object, void* arg1, int arg2, void* arg3);
@@ -186,13 +173,13 @@ MapObjectList* MapWorld::FindList(const char* name) const {
     return nullptr;
 }
 
-std::vector<void*>* MapWorld::FindDrawList390(MapNode* node, unsigned short animation, float frame,
+std::vector<void*>* MapWorld::FindDrawList390(MapModelNode* node, unsigned short animation, float frame,
                                               unsigned short clip) {
     DrawLists::iterator it = m_draw_lists390.find(MapDrawKey(node, clip, animation, frame));
     return it != m_draw_lists390.end() ? &it->second : nullptr;
 }
 
-std::vector<void*>* MapWorld::FindDrawList3a0(MapNode* node, unsigned short animation, float frame,
+std::vector<void*>* MapWorld::FindDrawList3a0(MapModelNode* node, unsigned short animation, float frame,
                                               unsigned short clip) {
     DrawLists::iterator it = m_draw_lists3a0.find(MapDrawKey(node, clip, animation, frame));
     return it != m_draw_lists3a0.end() ? &it->second : nullptr;
@@ -295,7 +282,7 @@ void MapWorld::StartAnimation(MapJobQueue* queue, void* animation, void* arg3) {
     for (int i = 0; i < count; ++i) {
         MapWorld* world = g_141587a58[i];
         if (world && !world->m_unknown384) {
-            std::for_each(world->m_nodes.begin(), world->m_nodes.end(), [](MapNode* node) { sub_140323960(node); });
+            std::for_each(world->m_nodes.begin(), world->m_nodes.end(), [](MapModelNode* node) { sub_140323960(node); });
         }
     }
 }
@@ -324,7 +311,7 @@ void MapWorld::ReleasePhysics(int deferred) {
         return;
     }
     sub_1403085b0(m_physics);
-    View(m_physics)->m_monitor.Lock();
+    m_physics->m_monitor.Lock();
     int count = static_cast<int>(m_objects.size());
     for (int i = 0; i < count; ++i) {
         if (m_objects[i]) sub_140333950(m_objects[i], 0);
@@ -334,13 +321,13 @@ void MapWorld::ReleasePhysics(int deferred) {
         m_body = MapBodyId();
     }
     if (m_shape) {
-        sub_14030ae00(View(m_physics)->m_shapes, m_shape);
+        sub_14030ae00(m_physics->m_shapes, m_shape);
         sub_140ab7e60(m_shape);
         m_shape = nullptr;
     }
     ReleaseShapes();
     ReleaseBodies();
-    View(m_physics)->m_monitor.Unlock();
+    m_physics->m_monitor.Unlock();
     sub_140308290(m_physics);
     m_physics = nullptr;
     m_shape_objects.clear();
@@ -358,8 +345,8 @@ void MapWorld::OnReleasePhysics(void* arg) {
         m_body = MapBodyId();
     }
     if (m_shape) {
-        MapShapeTable* shapes = View(physics)->m_shapes;
-        MapCompoundShape* shape = m_shape;
+        MapShapeTable* shapes = physics->m_shapes;
+        MapShape* shape = m_shape;
         void* key = shape;
         int index = shapes->m_map.FindKey(&key);
         void* value = index <= shapes->m_map.m_last ? shapes->m_map.m_entries[index].value : nullptr;
@@ -400,12 +387,12 @@ void MapWorld::SetObjectsEnabled(int enable) {
 
 void MapWorld::NotifyObjects(int arg) {
     if (!m_physics) return;
-    View(m_physics)->m_monitor.Lock();
+    m_physics->m_monitor.Lock();
     int count = static_cast<int>(m_objects.size());
     for (int i = 0; i < count; ++i) {
         if (m_objects[i]) m_objects[i]->Notify(arg);
     }
-    View(m_physics)->m_monitor.Unlock();
+    m_physics->m_monitor.Unlock();
 }
 
 void MapWorld::SetBreakOffCallback(MapBreakOffCallbackFunctor<void>::Callback callback) {

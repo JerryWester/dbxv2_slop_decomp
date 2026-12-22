@@ -8800,6 +8800,23 @@ discoveries = ["Closing and releasing are defined inside the class: both are inl
 
 [[unit]]
 module = "DBXV2"
+name = "XG/MapNode"
+band = 4
+reason = "Largest function 0x39a bytes; two bodies per node, recursion over fragments and siblings, and calls through the Havok wrapper. Claim #1739."
+scope_reviewed = true
+layout_known = true
+scope_notes = "32 members and helpers of XG::MapNode, 0x14032a740 to 0x140330420, with the slot remover 0x140329b80. The class is named by the Havok signal slot MemberSlot<MapNode, ...> and by the slot name string; it is the 0x1d0 byte part of MapObject. CreatePhysics (0x14032cf50) and UpdateOne (0x14032f6c0) are called only."
+scope_functions = ["0x140329b80", "0x14032a740", "0x14032a8e0", "0x14032ae30", "0x14032af80", "0x14032b100", "0x14032c470", "0x14032c510", "0x14032c670", "0x14032c710", "0x14032c720", "0x14032c740", "0x14032cbe0", "0x14032cdb0", "0x14032dcb0", "0x14032dce0", "0x14032dea0", "0x14032e080", "0x14032e110", "0x14032e160", "0x14032e230", "0x14032e440", "0x14032e630", "0x14032e680", "0x14032e730", "0x14032e7d0", "0x14032e820", "0x14032ec80", "0x14032ee70", "0x14032ef40", "0x14032f5f0", "0x140330420"]
+class_recovery = "partial"
+recovery_notes = "Known: object, Havok world, record of the map file, child and sibling links, attachments, both bodies and shapes, flags, limit, event, five callbacks and two matrices. Gaps are opaque; member and method names are guesses."
+behavior = "Wakes, stops and frees the bodies of a node and its fragments, breaks a node into its fragments, applies impulses, velocities and motion types at once or through the command queue, places a node, reports contacts and trigger volumes to the callbacks and to the map events."
+elapsed_hours = 0.5
+iterations = 45
+discoveries = ["Sleep/SleepAll, ReleaseBreakBody/ReleasePhysics and ApplyImpulse/ApplyImpulseAll match with the body written out in both functions, not with a call.", "RemoveUnbroken is inline: Break contains one level of it. It needs the complete MapObject and is defined in MapObject.h.", "The third argument of Update is a four byte struct passed by value, returned by UpdateOne through a hidden pointer; with an int three registers differ.", "The Havok vectors are temporaries bound to const references; named locals take the stack slots in the other order.", "A tail recursion over siblings peels the first test when the function starts with a call; do/while matches Update and CreatePhysicsAll."]
+deferred_reason = "Transform has all operations but saves rdi and rsi by push where the game uses the home slots; helpers for the conversion, scopes and an early return do not change that. OnContact and OnPhantom have the same calls and order of tests and differ in registers and a few loads after five forms each. Read UpdateOne and CreatePhysics first: they use the same bodies and may show the real helpers."
+
+[[unit]]
+module = "DBXV2"
 name = "XG/MapFile"
 band = 2
 reason = "Claim #1249/C240: necessary shared abstract-interface/lifetime prerequisite for released StageFile #1247, following #1235. Fresh exploration/prospective queue_rank103, band2/effort8.70/low/generated-only. Ready75 candidates include excluded Quest ranks1/2 and separately assigned StoreTitle rank3 (#1248). Header-only contribution; no arbitrary deleting-destructor-only TU, listed source match or matching-byte credit."
@@ -15610,17 +15627,17 @@ discoveries = ["Clear is memset of 0x20 bytes; member-wise zeros keep the zero r
 module = "DBXV2"
 name = "XG/MapObject"
 band = 3
-reason = "Claim #1626: MapObject and its callback functors, prospective from RTTI. 43/44 exact with MSVC v141."
+reason = "Claim #1626: MapObject and its callback functors, prospective from RTTI. 43/44 exact with MSVC v141; Wake added by #1739, 44/45."
 scope_reviewed = true
 layout_known = true
 scope_notes = "The six IMap*CallbackFunctor interfaces with their function pointer templates (0x140329ff0 to 0x140332280) and the MapObject members that install or forward (0x1403377c0 to 0x140338a60). Slot 2 of the break-off and break-parts templates is one folded body, 0x140326140. 0x140338ac0 (0x54a bytes, transform chain) and the part and model methods called by address are not in this unit. Havok stays opaque."
-scope_functions = ["0x140326140", "0x140326520", "0x140329ff0", "0x14032a030", "0x14032b4a0", "0x140331280", "0x1403312d0", "0x140331300", "0x140331310", "0x140331350", "0x140331390", "0x1403313d0", "0x140331410", "0x140332100", "0x140332160", "0x1403321c0", "0x140332220", "0x140332280", "0x1403377c0", "0x1403379a0", "0x1403379b0", "0x140337a10", "0x140337a70", "0x140337af0", "0x140337bd0", "0x140337cb0", "0x140337d90", "0x140337df0", "0x140337e60", "0x140337ec0", "0x140337f50", "0x1403382a0", "0x140338450", "0x1403384d0", "0x1403385b0", "0x140338660", "0x140338700", "0x1403387b0", "0x140338850", "0x140338870", "0x1403388d0", "0x140338930", "0x140338980", "0x140338a60"]
+scope_functions = ["0x140326140", "0x140326520", "0x140329ff0", "0x14032a030", "0x14032b4a0", "0x140331280", "0x1403312d0", "0x140331300", "0x140331310", "0x140331350", "0x140331390", "0x1403313d0", "0x140331410", "0x140331c90", "0x140332100", "0x140332160", "0x1403321c0", "0x140332220", "0x140332280", "0x1403377c0", "0x1403379a0", "0x1403379b0", "0x140337a10", "0x140337a70", "0x140337af0", "0x140337bd0", "0x140337cb0", "0x140337d90", "0x140337df0", "0x140337e60", "0x140337ec0", "0x140337f50", "0x1403382a0", "0x140338450", "0x1403384d0", "0x1403385b0", "0x140338660", "0x140338700", "0x1403387b0", "0x140338850", "0x140338870", "0x1403388d0", "0x140338930", "0x140338980", "0x140338a60"]
 class_recovery = "partial"
 recovery_notes = "MapObject is known in the parts these members use: parts (0x1d0 bytes each), models (0x2c0 bytes each), flags, matrices and the two trigger volume callbacks. All member names are guesses. Which of the two phantom callbacks is the enter side is not proven."
 behavior = "Resets a map object to its state in the map file, at once or through a command queued for the next physics step; sets flags on the object and optionally its parts; installs the game's break, contact, update and trigger volume callbacks; sets the clip, frame and rate of both animation channels of every model."
 elapsed_hours = 0.6
 iterations = 14
-discoveries = ["138 of the 204 DBXV2 call sites of the five-argument HeapAlloc are in a terminate region, so the plain operator new was noexcept there. XG/Heap.h now has XG_HEAP_NEW_NOEXCEPT, which a unit defines before its first include; the default is unchanged.", "A named local for the result of an inline getter (const void* data = GetBreakData(); if (data)) reserves one more home slot than testing the call directly. This moved the saved registers to the game's slots in the three break callback setters.", "Writing a member through an inline method of the element (GetPart(i)->AddFlags(x)) gives the game's base and index order; GetPart(i)->m_flags |= x swaps them.", "Two new expressions in an if and else are merged above the test by cl, as in SetPhantomEnterCallback."]
+discoveries = ["#1739: Wake (0x140331c90) added; the part class is XG::MapNode, and the break-parts callback returns int because MapNode::Break tests it.", "138 of the 204 DBXV2 call sites of the five-argument HeapAlloc are in a terminate region, so the plain operator new was noexcept there. XG/Heap.h now has XG_HEAP_NEW_NOEXCEPT, which a unit defines before its first include; the default is unchanged.", "A named local for the result of an inline getter (const void* data = GetBreakData(); if (data)) reserves one more home slot than testing the call directly. This moved the saved registers to the game's slots in the three break callback setters.", "Writing a member through an inline method of the element (GetPart(i)->AddFlags(x)) gives the game's base and index order; GetPart(i)->m_flags |= x swaps them.", "Two new expressions in an if and else are merged above the test by cl, as in SetPhantomEnterCallback."]
 deferred_reason = "SetAnimation has all operations and differs in two stores: the game adds the model offset to the array pointer first, cl adds the channel offset first (0x1ab against 0x1ad bytes). Named model pointers, a channel accessor, a channel method and a range check were tried. Another attempt needs the inline setter as used by a second caller of the model class (0x14031ea90 and neighbors)."
 
 [[unit]]

@@ -3,91 +3,11 @@
 #include <string>
 #include "Eva/EmMath.h"
 #include "XG/MapCallbackFunctor.h"
+#include "XG/MapNode.h"
 
 namespace XG {
 
-// The Havok world of a map; opaque here.
-struct MapPhysicsWorld {
-    void* AllocCommand(int kind);  // 0x1403030c0
-};
-
 class MapWorld;
-
-// Head of a part's record in the map file.
-struct MapPartData {
-    const void* GetBreakData() const {
-        return m_break_offset ? reinterpret_cast<const char*>(this) + m_break_offset : nullptr;
-    }
-
-    unsigned char m_unknown00[0x0c];
-    unsigned int m_break_offset;  // +0x0c, from the start of the record
-};
-
-// One collision body of a map object. GUESS: names.
-class MapObjectPart {
-public:
-    void SetUpdateCallback(MapUpdateCallbackFunctor<void>::Callback callback) {
-        if (m_update_callback) {
-            delete m_update_callback;
-            m_update_callback = nullptr;
-        }
-        if (callback) {
-            m_update_callback = new (nullptr, -1, nullptr) MapUpdateCallbackFunctor<void>(callback);
-        }
-    }
-    void SetBreakCheckCallback(MapBreakCheckCallbackFunctor<void>::Callback callback) {
-        const void* data = m_data->GetBreakData();
-        if (data) {
-            if (m_break_check_callback) {
-                delete m_break_check_callback;
-                m_break_check_callback = nullptr;
-            }
-            if (callback) {
-                m_break_check_callback = new (nullptr, -1, nullptr) MapBreakCheckCallbackFunctor<void>(callback);
-            }
-        }
-    }
-    void SetBreakPartsCallback(MapBreakPartsCallbackFunctor<void>::Callback callback) {
-        const void* data = m_data->GetBreakData();
-        if (data) {
-            if (m_break_parts_callback) {
-                delete m_break_parts_callback;
-                m_break_parts_callback = nullptr;
-            }
-            if (callback) {
-                m_break_parts_callback = new (nullptr, -1, nullptr) MapBreakPartsCallbackFunctor<void>(callback);
-            }
-        }
-    }
-    void SetBreakOffCallback(MapBreakOffCallbackFunctor<void>::Callback callback) {
-        const void* data = m_data->GetBreakData();
-        if (data) {
-            if (m_break_off_callback) {
-                delete m_break_off_callback;
-                m_break_off_callback = nullptr;
-            }
-            if (callback) {
-                m_break_off_callback = new (nullptr, -1, nullptr) MapBreakOffCallbackFunctor<void>(callback);
-            }
-        }
-    }
-
-    void AddFlags(unsigned int flags) { m_flags |= flags; }
-    void ClearFlags(unsigned int flags) { m_flags &= ~flags; }
-
-    unsigned char m_unknown000[0x18];
-    const MapPartData* m_data;  // +0x018
-    unsigned char m_unknown020[0x3c];
-    unsigned int m_flags;  // +0x05c
-    unsigned char m_unknown060[0x30];
-    IMapUpdateCallbackFunctor* m_update_callback;  // +0x090
-    unsigned char m_unknown098[0x10];
-    IMapBreakCheckCallbackFunctor* m_break_check_callback;  // +0x0a8
-    IMapBreakPartsCallbackFunctor* m_break_parts_callback;  // +0x0b0
-    IMapBreakOffCallbackFunctor* m_break_off_callback;      // +0x0b8
-    unsigned char m_unknown0c0[0x110];
-};
-static_assert(sizeof(MapObjectPart) == 0x1d0, "MapObjectPart");
 
 // One model of a map object with its two animations. GUESS: names.
 class MapObjectModel {
@@ -160,6 +80,7 @@ class MapObject {
 public:
     void* GetUnknown7490() const;  // 0x140337490, called only
 
+    void Wake(int force, int deferred);          // 0x140331c90
     void Reset(int deferred);                    // 0x1403377c0
     void OnResetCommand(void* arg);              // 0x1403379a0
     void Notify(int arg);                        // 0x1403379b0
@@ -191,7 +112,7 @@ public:
     void OnUpdateJob(Job::HandlePrefix* job);     // 0x14033a090, called only
     void OnFirstUpdateJob(Job::HandlePrefix* job);  // 0x14033a200, called only
 
-    MapObjectPart* GetPart(int index) const { return &m_parts[index]; }
+    MapNode* GetPart(int index) const { return &m_parts[index]; }
     MapObjectModel* GetModel(int index) const { return &m_models[index]; }
 
     const MapObjectData* m_data;  // +0x000
@@ -209,14 +130,16 @@ public:
     unsigned char m_unknown054[0xc];
     Eva::EmMatrix m_local;  // +0x060
     Eva::EmMatrix m_matrix;  // +0x0a0
-    unsigned char m_unknown0e0[0x140];
+    unsigned char m_unknown0e0[0xe8];
+    MapBodyId m_body;  // +0x1c8, of an object that is one trigger volume
+    unsigned char m_unknown1cc[0x54];
     int m_has_unknown228;  // +0x220
     int m_unknown224;
     void* m_unknown228;                            // +0x228
     IMapPhantomCallbackFunctor* m_phantom_enter;   // +0x230
     IMapPhantomCallbackFunctor* m_phantom_leave;   // +0x238
     int m_part_num;                                // +0x240
-    MapObjectPart* m_parts;                        // +0x248
+    MapNode* m_parts;                              // +0x248
     int m_unknown250;                              // +0x250
     int m_model_num;                               // +0x254
     MapObjectModel* m_models;                      // +0x258
@@ -228,5 +151,17 @@ static_assert(offsetof(MapObject, m_has_unknown228) == 0x220, "MapObject::m_has_
 static_assert(offsetof(MapObject, m_name) == 0x28, "MapObject::m_name");
 static_assert(offsetof(MapObject, m_jobs) == 0x278, "MapObject::m_jobs");
 static_assert(offsetof(MapObject, m_models) == 0x258, "MapObject::m_models");
+
+// Declared in MapNode.h; needs the object.
+inline void MapNode::RemoveUnbroken(int siblings) {
+    if (!m_attachments && !m_breakable) {
+        if (m_event && (m_flags & 0x80000) && IsPresent()) {
+            sub_140326590(m_object->m_world, m_event, 8, m_object, this, nullptr, -1);
+        }
+        m_flags |= 0x40000;
+        if (m_child) m_child->RemoveUnbroken(1);
+    }
+    if (m_next && siblings) m_next->RemoveUnbroken(1);
+}
 
 }  // namespace XG
