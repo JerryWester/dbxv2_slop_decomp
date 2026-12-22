@@ -12919,6 +12919,22 @@ iterations = 1
 
 [[unit]]
 module = "DBXV2"
+name = "Game/MatchingLobby/NeProfileRecordEvent"
+band = 2
+reason = "Claim #1650: class expansion through RTTI and vtables, same model as NeProfileEvent (#1645); area assigned by the coordinator."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Vtables 0x14109a4c8 and 0x14109a530 (Singleton base at +0x40, instance dat_14158b360), base INetworkBroadcast. Queue at +0x48 with entries of 0x1e0 bytes: target, flag and a payload of 0x1d8 bytes. The record block stays opaque: only its copy is known. Left out unread: slot 5 (0x1404673d0), 0x1404662b0 and 0x1404681a0. The other slots are folded bodies."
+scope_functions = ["0x1404668b0", "0x140466b00", "0x140466d00", "0x140466e1c", "0x140466e80", "0x140466f80", "0x140467110", "0x140467ed0", "0x140468c60"]
+class_recovery = "partial"
+recovery_notes = "9/9 listed functions are exact. The relocations map one-to-one. The block's copy constructor 0x140466b00 is defined out of line as defaulted; that is a stand-in, not a recovered declaration (see discoveries)."
+behavior = "Sends queued record profile packets once per frame with the own session slot and the next sequence number, then empties the queue. Slot 9 returns 1 for a sender without a session value or a subtype other than 10."
+elapsed_hours = 0.5
+iterations = 14
+discoveries = ["An implicit copy constructor of the block is inlined into the payload's one while this file has a single use of it (slot 3 then differs, 0x2fb against 0x24c bytes). With further uses in the same file cl keeps it out of line and slot 3 is exact; a temporary probe showed this and was removed. In retail the other users are slot 5, 0x1404662b0 and 0x1404681a0, so the original constructor is probably implicit and the three profile events probably share one source file."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/MatchingLobby/NeProfileRequestEvent"
 band = 2
 reason = "Claim #1633: class expansion like Game/MatchingLobby/NeRoomEvent; Game/MatchingLobby area assigned by the coordinator."

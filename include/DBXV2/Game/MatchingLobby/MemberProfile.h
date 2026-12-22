@@ -91,6 +91,32 @@ struct ProfileTournamentData {
 };
 static_assert(sizeof(ProfileTournamentData) == 0x100, "observed payload size");
 
+// The record block is opaque: only its copy is known.
+struct ProfileRecordItem {
+    ProfileRecordItem(const ProfileRecordItem& other);  // 0x1406a5df0
+
+    unsigned char m_data00[4];
+};
+
+struct ProfileRecordBlock {
+    ProfileRecordBlock(const ProfileRecordBlock& other);  // 0x140466b00
+
+    ProfileRecordItem m_items00[40];
+    unsigned char m_dataa0[0x118];
+    int m_unknown1b8;
+    short m_unknown1bc;
+    short m_unknown1be;
+    unsigned char m_unknown1c0;
+};
+
+// Payload (0x1d8 bytes) of the record profile packet.
+struct ProfileRecordData {
+    NetPacketHead m_head;
+    unsigned __int64 m_unknown08;
+    ProfileRecordBlock m_block10;
+};
+static_assert(sizeof(ProfileRecordData) == 0x1d8, "observed payload size");
+
 }  // namespace MatchingLobby
 }  // namespace Game
 }  // namespace XG

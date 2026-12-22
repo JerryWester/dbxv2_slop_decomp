@@ -5028,6 +5028,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/MatchingLobby/NeProfileRecordEvent"
+complete = true
+functions = [
+  "0x1404668b0", "0x140466b00", "0x140466d00", "0x140466e1c",
+  "0x140466e80", "0x140466f80", "0x140467110", "0x140467ed0",
+  "0x140468c60",
+]
+
+[[unit]]
 name = "Game/MatchingLobby/NeProfileRequestEvent"
 complete = true
 functions = [
