@@ -7484,6 +7484,22 @@ discoveries = ["ILobbyChara 0x14048c470 gets a place and a direction here, so it
 scope_functions = ["0x140480950", "0x1404809c0", "0x140480a30", "0x140480a70", "0x140480ba0", "0x140480d90", "0x140480de0", "0x140480f10"]
 
 [[unit]]
+module = "DBXV2"
+name = "Game/Lobby/AIBehaviorMove"
+band = 4
+reason = "Issue #1763: the lobby AI behaviour that moves a character through its input. 9/10 exact; Move (0xb7c bytes) is partial."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Constructor, deleting destructor, slot 1 of vtable 0x14109cbf8, the test IsArrived, the helpers Stop and ReleaseInput and the four steps. Slot 2 is the folded 0x14001fa10. The std::function assignment 0x140481020 is an STL instance and not listed. inline_level 2: retail calls IsArrived where wide or flat is a variable and has it inline where both are constants, and Stop has ReleaseInput inline although other places call it; none of that happens with /Ob1."
+class_recovery = "partial"
+recovery_notes = "Layout complete, uses of +0x08 and +0x20 unknown (only cleared). Class names, BehaviorResultType and the signature of the steps come from RTTI, other names are guesses. Move: same calls, conditions and constants, the first part is identical; open are the register that keeps the airborne bits (a second test of a value known to be zero), the operand order of two vector lengths, and cl joins the two arrival tests of the switch that retail has twice."
+behavior = "Walks, dashes, jumps, flies or rides an AI character of the lobby to the ordered place by feeding buttons and stick into its Command, and chooses rising or falling from the direction. After 5 seconds (10 while talking) it gives up and teleports: it presses the teleport button, or sets state 0x12 itself after 3 more seconds. LobbyFollow gets the direction, a speed near the place and a short brake at the end."
+elapsed_hours = 0.7
+iterations = 24
+discoveries = ["Vector difference: Subtract(EmVector a, const EmVector& b) with the left side by value gives retail's separate load per use; with both by reference cl shares the load. This made IsArrived exact.", "The stop sequence at the start of Move has no null check of the character, so it is written out there and is not a call of Stop.", "SetDirection does not take its vectors by value: that form loses the two locals from the frame of StartTeleport."]
+scope_functions = ["0x140481150", "0x1404811e0", "0x140481250", "0x1404813e0", "0x140481500", "0x1404815a0", "0x1404815f0", "0x140481650", "0x1404821d0", "0x1404822e0"]
+
+[[unit]]
 module = "xgcore"
 name = "GE/CmdPool"
 band = 3

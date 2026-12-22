@@ -3070,6 +3070,22 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Lobby/AIBehaviorMove"
+inline_level = 2
+functions = [
+    "0x140481150",
+    "0x1404811e0",
+    "0x140481250",
+    "0x1404813e0",
+    "0x140481500",
+    "0x1404815a0",
+    "0x1404815f0",
+    "0x140481650",
+    "0x1404821d0",
+    "0x1404822e0",
+]
+
+[[unit]]
 name = "Game/Lobby/ICharaState"
 complete = true
 functions = ["0x1400bd300", "0x1400bd2c0", "0x14001f580", "0x1400bd2f0", "0x1400ba9f0", "0x14001f590"]

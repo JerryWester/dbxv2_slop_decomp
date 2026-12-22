@@ -1,42 +1,10 @@
 #pragma once
 #include <functional>
-#include "XG/Heap.h"
-#include "Eva/EmMath.h"
+#include "Game/Lobby/IAiBehavior.h"
 
 namespace XG {
 namespace Game {
 namespace Lobby {
-
-class ILobbyChara;
-
-namespace AiConst {
-// The name comes from RTTI; the names of the values are GUESSES.
-enum BehaviorResultType {
-    BEHAVIOR_RUNNING = 1,
-    BEHAVIOR_FINISHED = 2,
-};
-}  // namespace AiConst
-
-// What the AI wants a character to do. The name comes from RTTI, those of the members are GUESSES.
-class AiOrderParam {
-public:
-    int m_type;                   // +0x00, 0: no order
-    unsigned char m_pad04[0xc];
-    Eva::EmVector m_position;     // +0x10
-    float m_yaw;                  // +0x20, radians
-    int m_action;                 // +0x24, see ILobbyChara::PlayAction
-    int m_state;                  // +0x28, a LobbyCharaStateId
-    // GUESS: more follows
-};
-
-// RTTI: XG::Game::Lobby::IAiBehavior, vtable 0x14109cae0.
-class IAiBehavior {
-public:
-    IAiBehavior() {}
-    virtual ~IAiBehavior() {}  // deleting 0x140480a30
-    virtual AiConst::BehaviorResultType Update(float elapsed, const AiOrderParam& order, ILobbyChara* chara) = 0;
-    virtual int GetId() const = 0;  // GUESS: name
-};
 
 // Lets an AI character play one action: move to its place, turn, play it and wait for its end.
 // RTTI: XG::Game::Lobby::AIBehaviorAction, vtable 0x14109cb00.

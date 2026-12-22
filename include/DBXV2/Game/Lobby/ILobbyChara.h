@@ -164,6 +164,10 @@ struct LobbyFollow {
     ~LobbyFollow();                 // 0x140494750
     Eva::EmVector sub_1401a69a0();  // 0x1401a69a0 (folded) the direction to move in
     float sub_140494860();          // 0x140494860 a factor for the speed
+    void sub_140494900();           // 0x140494900 the AI stops moving the character
+    void sub_140494910(Eva::EmVector direction);  // 0x140494910 the AI sets the direction
+    void sub_140494950(int arg);    // 0x140494950 the AI brakes
+    void sub_140494960(float speed);  // 0x140494960 the AI sets the speed near the place
 };
 
 // GUESS: name. What ILobbyChara +0x600 points to; only this chain is known.
