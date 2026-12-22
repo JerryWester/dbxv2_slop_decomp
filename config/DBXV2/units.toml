@@ -326,6 +326,14 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Common/CmnCharaResource"
+complete = true
+functions = [
+  "0x14029a840", "0x14029a900", "0x14029a940", "0x14029a9e0",
+  "0x14029ab30", "0x14029ab40", "0x14029ab50",
+]
+
+[[unit]]
 name = "Game/Common/EgcConverter"
 functions = [
   "0x1402da620", "0x1402da640", "0x1402da660", "0x1402da6a0",

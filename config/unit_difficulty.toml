@@ -5543,6 +5543,20 @@ discoveries = ["#1542 calibration: 2026-12-22T13:36:25+00:00 -> 2026-12-22T14:51
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Common/CmnCharaResource"
+band = 2
+reason = "Claim #1736: 7 functions, the largest 0x143 bytes, a file table and a loop."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x14029a840..0x14029ab6f is the whole class: vtable 0x140f9dd68, Singleton vtable 0x140f9dd58. IsLoaded and Load are folded with the same two forwarders of Game::FileLoaderAdapter."
+scope_functions = ["0x14029a840", "0x14029a900", "0x14029a940", "0x14029a9e0", "0x14029ab30", "0x14029ab40", "0x14029ab50"]
+class_recovery = "partial"
+recovery_notes = "Class name from the RTTI, member and method names are guesses. The member at +0x28 (0x14085f390, 0x14085f650, 0x140861a30, 0x140861a70) is opaque and its size is not known."
+behavior = "Requests ten system files (model specs, skills, combination skills, throw branches, custom lists, transformations) and hands each loaded table to the module that keeps it."
+discoveries = ["All 7 functions matched on the first compile."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Common/EgcConverter"
 band = 2
 blockers = ["Only local register/scheduling/block-order differences remain after the documented hypotheses; needs new evidence (a matched sibling with the same pattern, or the call-boundary evidence named in deferred_reason) before another attempt."]
