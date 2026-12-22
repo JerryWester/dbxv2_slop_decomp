@@ -10697,6 +10697,22 @@ discoveries = ["Claim #422 matched 2/2 functions (617/617 bytes) on attempt 3 wi
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Event/Vote"
+band = 1
+reason = "Claim #1622: class expansion through the RTTI and vtables of the event phases (vtable 0x140fdb868), four small bodies; no eligible ready unit in the assigned Game/Event area."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Vtable 0x140fdb868, direct base IPhase. Layout as in Game/Event/Room: +0x08 owned Menu::VoteControl (0xd0 bytes by its allocation), +0x10 number of the next phase; 0x18 bytes. Slots 3 and 4 are folded with Room's (0x1403a6290, 0x14007b590), slot 5 with 0x1400433d0."
+scope_functions = ["0x1403af680", "0x1403af6f0", "0x1403af740", "0x1403af7b0"]
+class_recovery = "partial"
+recovery_notes = "4/4 listed functions are exact (0x159 bytes). The relocations map one-to-one; VoteControl::IsFinished is the folded body 0x1402ecdc0, so its name is a guess."
+behavior = "Phase of the vote menu: Start opens a new vote controller; Update deletes it once it reports that it is finished and continues with phase 12."
+elapsed_hours = 0.2
+iterations = 1
+discoveries = ["The class has the same shape as Room; the phase table entry 0x140fd9210 points at its factory."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/FileLoaderAdapter"
 band = 1
 reason = "Issue #659: class expansion of the generated deleting-destructor-only group Game/FileLoaderAdapter (exploration, band 2, low confidence; DBXV2 prospective/extension queues exhausted). RTTI/vtable review showed a 0x28-byte class with one constructor and a single own non-thunk virtual; 3/3 listed functions (139/139 bytes) match exact with MSVC v141."

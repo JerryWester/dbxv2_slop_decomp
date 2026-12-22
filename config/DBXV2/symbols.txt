@@ -18232,9 +18232,9 @@
 0x1403af4b0 0xf0 XG::Game::Event::Title::vf01 kind=func  # guess
 0x1403af5a0 0xd3 XG::Game::Event::Title::vf02 kind=func  # guess
 0x1403af680 0x67 ??_GVote@Event@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1403af6f0 0x43 XG::Game::Event::Vote::Vote_ctor_or_dtor_1 kind=func  # guess
-0x1403af740 0x6c XG::Game::Event::Vote::vf01 kind=func  # guess
-0x1403af7b0 0x43 XG::Game::Event::Vote::vf02 kind=func  # guess
+0x1403af6f0 0x43 ?Create@Vote@Event@Game@XG@@SAPEAVIPhase@234@H@Z kind=func
+0x1403af740 0x6c ?Start@Vote@Event@Game@XG@@UEAAXXZ kind=func
+0x1403af7b0 0x43 ?Update@Vote@Event@Game@XG@@UEAAXXZ kind=func
 0x1403af800 0x67 ??_GWaitInstall@Event@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1403af870 0x72 sub_1403af870 kind=func
 0x1403af920 0x3f sub_1403af920 kind=leaf
@@ -28300,7 +28300,7 @@
 0x14061cfd0 0x2aa sub_14061cfd0 kind=func
 0x14061d280 0x31d sub_14061d280 kind=func
 0x14061d5a0 0x3d5 sub_14061d5a0 kind=func
-0x14061d980 0x265 XG::Game::Menu::VoteControl::VoteControl_ctor_or_dtor_1 kind=func  # guess
+0x14061d980 0x265 ??0VoteControl@Menu@Game@XG@@QEAA@XZ kind=func  # allocation in Event::Vote::Start, #1622
 0x14061dc00 0xc5 sub_14061dc00 kind=func
 0x14061dcd0 0xd2 sub_14061dcd0 kind=func
 0x14061ddb0 0x36 sub_14061ddb0 kind=func

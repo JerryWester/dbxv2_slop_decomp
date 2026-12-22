@@ -3795,6 +3795,13 @@ complete = true
 functions = ["0x1408d8c10", "0x1408d8d00", "0x1408d9310", "0x1408d9580", "0x1408d95d0"]
 
 [[unit]]
+name = "Game/Event/Vote"
+complete = true
+functions = [
+  "0x1403af680", "0x1403af6f0", "0x1403af740", "0x1403af7b0",
+]
+
+[[unit]]
 name = "Game/FileLoaderAdapter"
 complete = true
 functions = ["0x1402cf500", "0x1402cf530", "0x1402cf570"]
