@@ -680,7 +680,6 @@ int MobFunc120BD0(XG::Game::Battle::Mob* mob);           // sub_140120bd0
 int MobStateFunc1208D0(int state);                       // sub_1401208d0, states 0x13 to 0x15
 int MobStateFunc121000(int state);                       // sub_140121000, states 0x12 and 0x33
 int MobCharCodeToId(const char* code);                   // sub_140290000
-void MobFunc105290(XG::Game::Battle::Mob* mob);          // sub_140105290
 void MobBodyAnimSetFrame(XG::Game::Battle::MobBodyAnim* anim, float frame);  // sub_14028b8f0
 int MobCheckAltCancel(XG::Game::Battle::Mob* mob);       // sub_1402793e0
 int MobFunc120520(XG::Game::Battle::Mob* mob);           // sub_140120520
@@ -780,7 +779,6 @@ struct MobStageEffect {
     void* m_work70;
 };
 extern std::vector<MobStageEffect*> g_mob_stage_effects;  // dat_141587a58
-void MobFunc1051B0(XG::Game::Battle::Mob* mob);          // sub_1401051b0
 int MobFunc1206F0(XG::Game::Battle::Mob* mob);           // sub_1401206f0
 float MobFunc1203A0(XG::Game::Battle::Mob* mob);         // sub_1401203a0, health per frame
 int MobStateFunc1206D0(int state);                       // sub_1401206d0
@@ -1345,8 +1343,8 @@ void Mob::vf34() {
 }
 
 void Mob::vf36(float seconds) {
-    unsigned int time = static_cast<unsigned int>(seconds * 3932160.0f);
-    m_bad_status.AddTime(&time);
+    MobStatusTime time(static_cast<int>(static_cast<unsigned int>(seconds * 3932160.0f)));
+    m_bad_status.Update(&time);
 }
 
 void Mob::vf63() {
@@ -4170,7 +4168,7 @@ void Mob::Func0D6F70() {
     if (g_mob_battle_sys != nullptr && g_mob_battle_sys->IsLocalPlayer(m_index44)) {
         m_flags74 &= ~1u;
         if ((m_flags68 & 1) != 0) {
-            MobFunc105290(this);
+            MobRestartStatusVfx(this);
         }
         if (m_sub1fd0.m_value334 != 0) {
             m_vfx9e0.m_obj20->Func102810();
@@ -4590,7 +4588,7 @@ void Mob::SetupState(int state, int arg) {
     if (state != 0x12 && static_cast<unsigned int>(state - 0x33) > 2 && GetCommand() != nullptr) {
         GetCommand()->ResetBcmState();
     }
-    m_bad_status.Func104800(state);
+    m_bad_status.OnStateChange(state);
     if (state != 0x13 && state != 0x14 && state != 0x17 && state != 0x34) {
         if (state != 1 && state != 0xd) {
             m_obj9d8->Func16210();
@@ -4616,7 +4614,7 @@ void Mob::SetupState(int state, int arg) {
             g_mob_vfx_system2->Func79C2E0(&m_vfx9e0);
         }
         if ((m_flags68 & 1) != 0) {
-            MobFunc105290(this);
+            MobRestartStatusVfx(this);
         }
         MobBattleSys* system = g_mob_battle_sys;
         if (system->Func156190() != 0 || system->Func155F80() != 0 ||
@@ -7948,7 +7946,7 @@ void Mob::ApplyHitStatus() {
     unsigned int status = hit.m_status54;
     if ((status & 1) != 0) {
         if ((m_flags68 & 1) != 0) {
-            m_bad_status.Func1047A0(0);
+            m_bad_status.Cancel(0);
             status = hit.m_status54;
         }
         if ((m_immune6c & 1) == 0) {
@@ -7957,7 +7955,7 @@ void Mob::ApplyHitStatus() {
     }
     if ((status & 0x10000) != 0) {
         if ((m_flags68 & 2) != 0) {
-            m_bad_status.Func1047A0(1);
+            m_bad_status.Cancel(1);
             status = hit.m_status54;
         }
         if ((m_immune6c & 2) == 0) {
@@ -7966,7 +7964,7 @@ void Mob::ApplyHitStatus() {
     }
     if ((status & 0x20000) != 0) {
         if ((m_flags68 & 4) != 0) {
-            m_bad_status.Func1047A0(2);
+            m_bad_status.Cancel(2);
             status = hit.m_status54;
         }
         if ((m_immune6c & 4) == 0) {
@@ -7975,7 +7973,7 @@ void Mob::ApplyHitStatus() {
     }
     if ((status & 0x40000) != 0) {
         if ((m_flags68 & 8) != 0) {
-            m_bad_status.Func1047A0(3);
+            m_bad_status.Cancel(3);
             status = hit.m_status54;
         }
         if ((m_immune6c & 8) == 0) {
@@ -7984,7 +7982,7 @@ void Mob::ApplyHitStatus() {
     }
     if ((status & 0x80000) != 0) {
         if ((m_flags68 & 0x10) != 0) {
-            m_bad_status.Func1047A0(4);
+            m_bad_status.Cancel(4);
             status = hit.m_status54;
         }
         if ((m_immune6c & 0x10) == 0) {
@@ -7993,12 +7991,12 @@ void Mob::ApplyHitStatus() {
     }
     if ((status & 0x100000) != 0) {
         if ((m_flags68 & 0x20) != 0) {
-            m_bad_status.Func1047A0(5);
+            m_bad_status.Cancel(5);
         }
         if ((m_immune6c & 0x20) == 0) {
             m_flags68 |= 0x20;
             int time = static_cast<int>(hit.m_statusTime5c * 65536.0f);
-            m_bad_status.Func1049A0(5, &time);
+            m_bad_status.SetTime(5, &time);
         }
     }
 }
@@ -9594,7 +9592,7 @@ void Mob::vf37(float seconds) {
                 m_flags74 |= 1;
             }
             if ((m_flags68 & 1) != 0) {
-                MobFunc1051B0(this);
+                MobStopStatusVfx(this);
             }
         }
         int down = 0;
@@ -9613,7 +9611,7 @@ void Mob::vf37(float seconds) {
             if (g_mob_battle_sys != nullptr && g_mob_battle_sys->IsLocalPlayer(m_index44)) {
                 m_flags74 &= ~1u;
                 if ((m_flags68 & 1) != 0) {
-                    MobFunc105290(this);
+                    MobRestartStatusVfx(this);
                 }
                 if (m_sub1fd0.m_value334 != 0) {
                     m_vfx9e0.m_obj20->Func102810();
@@ -12341,7 +12339,7 @@ void Mob::vf14() {
     m_sub_b10.Func1099C0();
     m_sub_b10.SetOwner(this);
     m_sub6430.m_value200 = 1;
-    m_bad_status.Func104820();
+    m_bad_status.Clear();
     m_bad_status.SetOwner(this);
     if (m_bad_status.m_obj1f8 == nullptr) {
         m_bad_status.m_obj1f8 = reinterpret_cast<MobObj11A8*>(new (nullptr, -1, nullptr) MobNew11A8(this));

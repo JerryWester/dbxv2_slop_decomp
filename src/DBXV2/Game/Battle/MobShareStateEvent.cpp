@@ -17,7 +17,6 @@ extern void* g_14157f980;  // camera effect manager
 
 void MobPlayAction(Mob* mob, int bacId);  // 0x1400c3be0
 void MobOnDamageAirPostEnter(Mob* mob);   // 0x1400da800
-void sub_1401051b0(Mob* mob);
 void sub_14079c2e0(void* manager, MobVfxOwner* owner);
 void sub_140963930(void* manager, MobVfxOwner* owner, unsigned int mask, int arg3);
 }
@@ -41,7 +40,7 @@ void MobShareStateEvent::OnEnter() {
     }
     if ((MobField<unsigned int>(m_mob08, 0x68) & 1) != 0) {
         MobField<unsigned int>(m_mob08, 0x68) &= ~1u;
-        sub_1401051b0(m_mob08);
+        MobStopStatusVfx(m_mob08);
     }
 }
 
