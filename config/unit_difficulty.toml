@@ -7272,6 +7272,22 @@ scope_functions = ["0x1404b8b60", "0x1404b8dd0"]
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/CharaShareStateRideEnd"
+band = 2
+reason = "Issue #1666: exploration, lobby ride state found by RTTI and vtable. 2/2 exact."
+scope_reviewed = true
+layout_known = true
+scope_notes = "The own slots of the vtable, vf01 and vf03."
+class_recovery = "partial"
+recovery_notes = "Size 0x38, no members of its own. The meaning of CharaPet 0x14049af40 and of flag 0x10000000 of the character (+0x3c8) is a guess."
+behavior = "Getting off a ride. Clears the ride flag, stops the character and plays the first end action, or the pet action when the ride is a pet. The first end action is followed by a second one, during which the ride is taken away; then the state goes to standing."
+elapsed_hours = 0.3
+iterations = 1
+discoveries = ["vf01 calls a folded empty function (0x14001f580) on the Command of the character; its real name is not known."]
+scope_functions = ["0x1404b8e70", "0x1404b8fa0"]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Lobby/CharaShareStateRideFw"
 band = 2
 reason = "Issue #1581: exploration, lobby ride state. 1/2 exact; vf01 is a partial."
