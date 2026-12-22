@@ -14667,6 +14667,22 @@ deferred_reason = "9 of 57 listed functions differ. RemoveListener, vf05, vf06: 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/RecordStats"
+band = 3
+reason = "#1676: nine functions of one class, largest 1232 bytes with fourteen formatted texts."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1676: RTTI names Menu::OggyBaseSe as the only parent; vtable 0x1410c9020. Constructor, deleting destructor, vf09, vf17 (0x1405c12a0, missing from the generated map) and the helpers 0x1405c12c0..0x1405c1700. Left out and only declared: 0x1405c1bd0, the texts of the second page, uses the save system."
+scope_functions = ["0x1405c1020", "0x1405c1210", "0x1405c12a0", "0x1405c12c0", "0x1405c12d0", "0x1405c1350", "0x1405c1410", "0x1405c1660", "0x1405c1700"]
+class_recovery = "partial"
+recovery_notes = "All members are declared. The counters in RecordStatsData are named by offset; their meaning is not known. Method and member names are guesses."
+behavior = "Statistics page of the record screen: copies the record of a player or builds the own one, formats the counters of the chosen sub page into two columns of twelve texts and sends them to the movie."
+elapsed_hours = 0.3
+iterations = 8
+discoveries = ["#1676: 0x14071d310 is the default constructor and 0x14071d140 the copy constructor of the 0x508-byte record (RecordStatsData); RecordMain and LobbyMenuHud use the same type.", "#1676: the class ends at 0x508 and RecordMain allocates 0x510, more evidence for a 16-byte aligned Menu::OggyBase.", "#1676: the lines with two numbers match only when both are read into locals before the formatting helper; as arguments cl reads the second one first."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/RecordStatus"
 band = 3
 reason = "#1656: ten functions of one class, largest 588 bytes with string temporaries."

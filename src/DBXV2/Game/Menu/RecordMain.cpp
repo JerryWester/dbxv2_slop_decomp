@@ -10,6 +10,7 @@
 #include "Game/Menu/RecordEmotion.h"
 #include "Game/Menu/RecordMaster.h"
 #include "Game/Menu/RecordStats.h"
+#include "Game/Menu/RecordStatsData.h"
 #include "Game/Menu/RecordStatus.h"
 #include "Game/Menu/RecordTenkaichi.h"
 #include "Game/Menu/RecordTop.h"
@@ -42,7 +43,7 @@ struct RecordPlayerInfo {
     unsigned char unknown15f[3];
     unsigned char ttl_rank162;
     unsigned char duel_flag163;
-    unsigned char stats164[0x508];
+    RecordStatsData stats164;
     unsigned char ttl_stats66c[0x88];
     int target_type6f4;
     int unknown6f8;
@@ -53,10 +54,6 @@ static_assert(offsetof(RecordPlayerInfo, target_type6f4) == 0x6f4, "record type"
 
 // GUESS: names. Unpacked blocks of the record; the sizes follow the stack
 // layout of RecordMain::vf00.
-struct RecordStatsData {
-    explicit RecordStatsData(const void* packed);  // 0x14071d140
-    unsigned char unknown[0x518];
-};
 struct TTLRecordData {
     explicit TTLRecordData(const void* packed);  // 0x14071ea20
     unsigned char unknown[0x90];
