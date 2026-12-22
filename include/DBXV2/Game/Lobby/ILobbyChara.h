@@ -24,6 +24,8 @@ struct LobbyMoveParams {
 
 // GUESS: name. The action (animation) a lobby character plays, ILobbyChara +0x630.
 struct LobbyCharaAction {
+    int IsFinished();                 // 0x140491600 GUESS: name
+
     unsigned char m_pad00[0x10];
     const LobbyMoveParams* m_params;  // +0x10
     unsigned char m_pad18[0x38];
@@ -95,6 +97,12 @@ public:
     int HasFollowTarget();                                    // 0x1404890e0
     int CanRise();                                            // 0x1404892f0
     void SetDirection(const Eva::EmVector* forward, const Eva::EmVector* up);  // 0x14048c470
+
+    long long GetGroundKind();                                // 0x140488230
+    float GetGroundHeight();                                  // 0x1404882d0
+    int sub_1404890f0();                                      // 0x1404890f0
+    int GetActionId();                                        // 0x1404a53b0
+    void* sub_1404ac880();                                    // 0x1404ac880
 
     CharaRide* GetRide() const { return m_ride610; }
     const LobbyGround* GetGround() const { return m_ground5b0; }
