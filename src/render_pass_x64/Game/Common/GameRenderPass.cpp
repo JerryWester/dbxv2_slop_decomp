@@ -321,10 +321,13 @@ void GameRenderPass::FinalizeDecal() {
 
 int GameRenderPass::BuildInstancedVertexDeclarations() {
     std::vector<Eva::EmInstancedVertexDeclDesign> designs;
-    Eva::EmInstancedVertexDeclDesign design = {};
-    Eva::EmInstancedVertexElement element = {0xd, 0, true};
-    design.elements.insert(design.elements.begin(), element);
-    designs.push_back(design);
+    {
+        Eva::EmInstancedVertexDeclDesign design;
+        design.unk18 = 0;
+        Eva::EmInstancedVertexElement element = {0xd, 0, true};
+        design.elements.push_back(element);
+        designs.push_back(design);
+    }
     return Eva::EmVsDeclContainer::GetInstance()->BuildInstancedVertexDeclarations(designs) >= 0;
 }
 
