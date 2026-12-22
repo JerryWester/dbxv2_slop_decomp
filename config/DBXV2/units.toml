@@ -4626,6 +4626,22 @@ complete = true
 functions = ["0x1403f4900", "0x1403f4c40", "0x1403f5390"]
 
 [[unit]]
+name = "Game/Lobby/CMapFile"
+complete = true
+inline_level = 2
+functions = [
+    "0x1403fe700",
+    "0x1403fe750",
+    "0x1403fe7b0",
+    "0x1403fe7e0",
+    "0x1403fe800",
+    "0x1403fe820",
+    "0x1403fe840",
+    "0x1403fe890",
+    "0x1403fe8b0",
+]
+
+[[unit]]
 name = "Game/Agent/Client/InformationListenerContainer"
 functions = [
   "0x1406ab850", "0x1406ab900", "0x1406abc30", "0x1406abd00",

@@ -11922,6 +11922,22 @@ discoveries = ["Claim #425 matched 2/2 functions (629/629 bytes) on attempt 1 wi
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/CMapFile"
+band = 1
+reason = "Issue #1756: the map file of a lobby. 9/9 exact."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Constructor, deleting destructor and all slots of vtable 0x141089f48 with bodies of their own. Slots 2 and 3 are the folded 0x14019b2f0 and only declared. 0x1403fe920 and 0x1403fe960 after the class are a list node and a formatted 16-byte string of other code."
+class_recovery = "reviewed"
+recovery_notes = "The whole class: base XG::MapFile and the file handle at +0x08, which the constructor requests and the destructor releases; all ten slots are known. Method names are missing. The view of this class in MatchingLobby/CResource.h is replaced by it."
+behavior = "Reads a map file through the file system of the game: data, path and size, status (1 failed, 6 loaded, 0 otherwise), error -7 and whether loading is complete. Slot 1 opens another file with the same class."
+elapsed_hours = 0.3
+iterations = 4
+discoveries = ["Slots 4 and 5 of XG::MapFile return the loaded data."]
+scope_functions = ["0x1403fe700", "0x1403fe750", "0x1403fe7b0", "0x1403fe7e0", "0x1403fe800", "0x1403fe820", "0x1403fe840", "0x1403fe890", "0x1403fe8b0"]
+
+[[unit]]
+module = "DBXV2"
 name = "Afx/IEvent"
 band = 2
 reason = "#933: untouched prospective exploration rank 1, band 2, effort 8.70, low confidence. Generated wrapper is a real IEvent vptr/HeapFree boundary, but no independent non-generated implementation scope was found. Do not promote a wrapper-only TU."

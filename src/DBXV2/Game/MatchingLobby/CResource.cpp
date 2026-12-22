@@ -219,7 +219,7 @@ void CResource::SetupFiles78() {
 int CResource::AreMapsLoaded() const {
     for (int i = 0; i < sizeof(m_maps20) / sizeof(m_maps20[0]); ++i) {
         Lobby::CMapFile* file = m_maps20[i].m_file;
-        if (file != nullptr && !file->IsLoaded()) {
+        if (file != nullptr && !file->vf10()) {
             return 0;
         }
     }
@@ -228,7 +228,7 @@ int CResource::AreMapsLoaded() const {
     }
     for (int i = 0; i < sizeof(m_event_maps40) / sizeof(m_event_maps40[0]); ++i) {
         Lobby::CMapFile* file = m_event_maps40[i].m_file;
-        if (file != nullptr && !file->IsLoaded()) {
+        if (file != nullptr && !file->vf10()) {
             return 0;
         }
     }
