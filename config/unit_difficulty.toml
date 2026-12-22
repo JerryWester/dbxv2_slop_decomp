@@ -11736,6 +11736,22 @@ discoveries = ["Claim #420 matched ??_GCLobbyScript (60/60 bytes) 100% exact and
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/CLobbyBGObject"
+band = 3
+reason = "Issue #1782: a background object of the lobby and its effect owner. 23/24 exact."
+scope_reviewed = false
+layout_known = false
+scope_notes = "0x140483870..0x1404842a0 and the slots 10, 14 and 18 of BgObjVfxOwner (0x140485640..0x140485680). Not listed: 0x140484030 and 0x140484a80 create the lobby CameraManager and belong to another area; 0x1404843d0 (slot 10, 0x6ac bytes) is not written. The manager CLobbyBgObjManager starts at 0x140484e50."
+class_recovery = "partial"
+recovery_notes = "Layout known from +0x360 (Job::Helper) to 0x400; the base ILobbyObject (0x360 bytes) is only an interface so far. The meaning of +0x3a0, +0x3b0, +0x3c0, +0x3d0 and +0x3e0 is open. PlayVfx has the same instructions except the order of four stores of the MobVfxParam."
+behavior = "Loads a named object into the background of the lobby map, registers its update in job section 7, and shows it only while the current map is its own; hiding it or leaving the map stops its effect and frees the effect owner. Muting sets the volume of its sound."
+elapsed_hours = 0.6
+iterations = 13
+discoveries = ["PlayVfx has a fourth parameter that it does not use: retail keeps its home slot free.", "The value at +0x3a0 is not an EmVector: it is copied unaligned.", "Setting m_value54 of MobVfxParam before m_value50, as CameraVfxParam does, does not change PlayVfx."]
+scope_functions = ["0x140483870", "0x140483970", "0x1404839c0", "0x140483a30", "0x140483b10", "0x140483c80", "0x140483c90", "0x140483da0", "0x140483e40", "0x140483ea0", "0x140483ec0", "0x140483ed0", "0x140483f00", "0x140483f10", "0x140483f60", "0x140483f90", "0x140483fa0", "0x140483fb0", "0x140483fc0", "0x140484280", "0x1404842a0", "0x140485640", "0x140485660", "0x140485680"]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/TrainingEvent"
 band = 3
 reason = "Issue #421: DBXV2 prospective exploration rank 1192 (band 3, effort 15.01, low confidence; ready=0, rebuild=0; skipped Game/Menu/* and Game/Battle/TtlBtlHudResult while OggyBaseSe extent is being finalized alongside #417). Both functions (~TrainingEvent 557B, ??_GTrainingEvent 60B; 617/617 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."
