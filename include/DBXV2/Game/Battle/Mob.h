@@ -321,6 +321,13 @@ struct MobSub1FD0 {
     void Func10F740();      // sub_14010f740
     void Func10F940();      // sub_14010f940
     void* Func10F260();     // sub_14010f260
+    void Func110E60();      // sub_140110e60, forgets the target
+    int HasRequest() const { return *reinterpret_cast<const int*>(&m_ptr238); }
+    void ClearRequest() {
+        m_value230 = 0;
+        m_id234 = -1;
+        m_ptr238 = nullptr;
+    }
     struct MobPointSource* Func10F420();  // shared_vfunc_14010F420
     Eva::EmVector Func10E900();  // sub_14010e900
     Eva::EmVector Func10EA70();  // sub_14010ea70
@@ -338,9 +345,15 @@ struct MobSub1FD0 {
     }
     // Entry of the table at +0x240 (Mob +0x2210), cleared by vf23.
     struct Slot {
-        int m_lo;
-        int m_hi;
+        int m_lo;  // 1 while the fighter aims at this one
+        int m_hi;  // frames left, a float
         int m_id;
+        float& Time() { return reinterpret_cast<float&>(m_hi); }
+        void Clear() {
+            m_lo = 0;
+            m_hi = 0;
+            m_id = -1;
+        }
     };
     unsigned char m_pad000[0x50];
     Mob* m_target050;   // +0x050 (Mob +0x2020), read by vf43 while +0x164 is 0 or 1
@@ -403,6 +416,8 @@ struct MobSub577F0 {
 struct MobSubC0050 {
     ~MobSubC0050();         // loc_1400c0050
     void Forget(Mob* mob);  // sub_14011e110 (GUESS: name)
+    void SetFirst(Mob* mob) { *reinterpret_cast<Mob**>(m_data + 0x10) = mob; }
+    void SetSecond(Mob* mob) { *reinterpret_cast<Mob**>(m_data + 0x18) = mob; }
     unsigned char m_data[0x20];
 };
 
@@ -436,7 +451,9 @@ struct MobSub6430 {
     unsigned int m_layer_mask;  // +0xd8 (Mob +0x6508), last mask applied by Mob::vf45
     unsigned char m_pad0dc[0x04];
     int m_value0e0;             // +0xe0 (Mob +0x6510)
-    unsigned char m_pad0e4[0x44];
+    int m_portraitState0e4[4][3];  // +0xe4 (Mob +0x6514), 1 once the portrait is prepared
+    int m_portraitWait114;         // +0x114 (Mob +0x6544), frames until the next step
+    int m_portraitsDone118[4];     // +0x118 (Mob +0x6548)
     int m_value128;             // +0x128 (Mob +0x6558)
     int m_value12c;             // +0x12c (Mob +0x655c), returned by GetFpfValue
     int m_value130;             // +0x130 (Mob +0x6560)
@@ -557,7 +574,7 @@ public:
     virtual void vf33();
     virtual void vf34();
     virtual void vf35();
-    virtual void vf36();
+    virtual void vf36(int arg);
     virtual void vf37();
     virtual void vf38();
     virtual void vf39(int color);
@@ -703,7 +720,7 @@ class PhysVarChar {
 public:
     PhysVarChar(void* world, class Mob* owner);  // 0x140141040
     virtual ~PhysVarChar();
-    virtual void vf01();
+    virtual int vf01();  // 1 keeps a list of bodies, 2 is asked for them
     virtual void Activate();  // slot 2 (GUESS: name)
     virtual void vf03();
     virtual void vf04();
@@ -721,6 +738,11 @@ public:
     void Func141280(int value);         // sub_140141280
     void Func1412D0(int a, int b);      // sub_1401412d0
     int Func141500();                   // sub_140141500
+    void GetBodyIds(std::vector<unsigned int>* out);  // sub_140141440 (GUESS: name)
+    struct Shape { unsigned char m_pad00[0x50]; int m_priority50; unsigned char m_pad54[0x04]; };
+    struct Shapes { Shape* m_entries00; };
+    const Shapes* GetShapes() const { return *reinterpret_cast<Shapes* const*>(m_padF4 + 0x0c); }
+    const std::vector<unsigned int>& BodyIds() const { return *reinterpret_cast<const std::vector<unsigned int>*>(m_padF4 + 0x14); }
     unsigned char m_pad08[0x80];
     float m_value88;  // +0x88
     unsigned char m_pad8c[0x24];
@@ -1086,6 +1108,7 @@ public:
     int Func0BA9E0();                              // sub_1400ba9e0
     int GetMode40() const { return m_mode40; }
     int GetIndex() const { return m_index44; }  // player slot (+0x44)
+    std::vector<int>& GetVolumeIds() { return reinterpret_cast<std::vector<int>&>(m_sub1d28); }
     MobSubB10& GetCombiHudComponent() { return m_sub_b10; }
     MobStatsB0& GetStats() { return m_stats0b0; }
     MobStatusHook* GetStatusHook() { return m_bad_status.m_hook1f0; }
@@ -1217,7 +1240,7 @@ public:
     virtual int vf65();  // used by vf39
     virtual void vf66(Eva::EmVector* out, int bone);
     virtual void vf67();
-    virtual void vf68();
+    virtual void vf68(class Hit* hit);
     virtual void vf69(void* data);
     virtual void vf70();
     virtual void vf71();
@@ -1502,6 +1525,12 @@ private:
             m_sub1fd0.m_value058 = 0;
         }
     }
+    // Lookups and setters (names are GUESSes from their callers and fields).
+    void PlayEntranceEffects();  // 0x1400d2fa0
+    void GiveSupport(int from, int to, int kind);  // 0x1400e7500
+    void UpdateLockers(float frames);  // 0x1400e8220
+    void ShowSupport(int from, int to, int kind);
+    void Func0D3250(Mob* mob, int kind, int form);  // sub_1400d3250
     int Func0E7A00(int arg);  // nt_ki_blast_type_1400E7A00
     void Func0E0B80();        // sub_1400e0b80
     // Transforms; `kind` -1 picks it by `partSet` or the running skill.
@@ -1610,7 +1639,7 @@ private:
     MobSequencer* m_sequencer5a0;       // +0x05a0
     MobSequencer* m_sequencer5a8;       // +0x05a8
     MobSequencer* m_borrowedSequencers5b0[14][9];  // +0x05b0, by fighter and skill slot
-    unsigned char m_pad09a0[0x04];      // +0x09a0
+    int m_portraitFrames9a0;            // +0x09a0, vf42 waits 30 of them
     unsigned int m_portrait9a4[4];      // +0x09a4 portrait unit ids (0xffffffff: none)
     unsigned int m_portrait9b4[4];      // +0x09b4
     unsigned int m_portrait9c4[4];      // +0x09c4

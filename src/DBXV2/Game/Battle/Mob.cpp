@@ -326,6 +326,7 @@ struct MobBattleStats {
     void Func179560(int mob_index, float stamina);         // sub_140179560
     void Func177F10(int mob_index);                        // sub_140177f10
     void Func178940(int mob_index, float damage);          // sub_140178940
+    void Func179B50(int mob_index, float seconds);         // sub_140179b50
 };
 extern MobBattleStats* g_mob_battle_stats;  // dat_14157f0b8
 
@@ -394,10 +395,23 @@ struct MobVfxSystem {
     void Play(const MobVfxParam* param, int arg3, int arg4, int arg5, int arg6, int arg7);  // nt_effects_and_vfx_140965080
     void Stop(const MobVfxParam* param, int arg3, int arg4);  // sub_140964230
     void Func963CF0(XG::Game::Vfx::IVfxOwner* owner);  // sub_140963cf0
+    void Func964270(XG::Game::Vfx::IVfxOwner* owner);  // sub_140964270
+    void Func963A60(XG::Game::Vfx::IVfxOwner* owner);  // sub_140963a60
     void Func963930(XG::Game::Vfx::IVfxOwner* owner, unsigned int mask, int arg3);  // sub_140963930 (mask is a bit set)
 };
 extern MobVfxSystem* g_mob_vfx_system;  // dat_141568368
+// A camera effect of a fighter.
+struct MobCameraEffectParam {
+    int m_id00;
+    XG::Game::Vfx::IVfxOwner* m_owner08;
+    int m_value10;
+    XG::Eva::EmVector m_pos20;
+    unsigned __int64 m_value30;
+    unsigned int m_screen38;  // of the split screen
+    int m_value3c;
+};
 struct MobVfxSystem2 {
+    void Play(const MobCameraEffectParam* param);      // sub_14079c570
     void Func79C2E0(XG::Game::Vfx::IVfxOwner* owner);  // sub_14079c2e0
 };
 extern MobVfxSystem2* g_mob_vfx_system2;  // dat_14157f980 (Lobby::VfxSystem2)
@@ -442,6 +456,76 @@ extern const float g_mob_move_turn;  // dat_141487ccc (GUESS: name)
 extern const float g_mob_turn_min;  // dat_141487c7c
 extern int g_mob_form_color_frames;  // dat_1414877ec (GUESS: name)
 int MobQuestFlagTest(int flag);
+XG::Game::Battle::Mob* MobGetByIndex(int index);         // sub_1402799e0
+int MobIsInBattle(XG::Game::Battle::Mob* mob);           // sub_1402798f0 (GUESS: name)
+void MobAimAt(XG::Game::Battle::Mob* mob, XG::Game::Battle::Mob* target, int arg);  // sub_140078380 (GUESS: name)
+
+extern void* g_mob_physics;  // dat_1415827e8 (GUESS: name)
+
+// A sphere of the fighter's body (Mob +0x310).
+struct MobBodySphere {
+    int m_bone00;  // -1 for none
+    unsigned char m_pad04[0x0c];
+    XG::Eva::EmVector m_pos10;
+    float m_radius20;
+    int m_priority24;
+    unsigned char m_pad28[0x08];
+};
+
+// Numbers the volumes that a fighter gives to the hit system.
+struct MobVolumeIds {
+    // The number of a volume stays the same while the layer does.
+    __forceinline void Fill(XG::Game::Battle::HitAttackVolume* volume) {
+        std::vector<int>& ids = m_mob->GetVolumeIds();
+        int id;
+        if (ids.size() > static_cast<unsigned __int64>(*m_count)) {
+            id = ids[*m_count];
+        } else {
+            reinterpret_cast<unsigned int&>(volume->m_padD4) |= 6;
+            id = (m_mob->GetIndex() << 7) + *m_count;
+            ids.push_back(id);
+        }
+        volume->m_hitId74 = id;
+        volume->m_layer78 = *m_layer;
+        volume->m_ownerMobSlot7c = m_mob->GetIndex();
+        ++*m_count;
+    }
+    XG::Game::Battle::Mob* m_mob;
+    int* m_count;
+    int* m_layer;
+};
+// Gives the shape of a physics body to the hit system.
+struct MobBodyVolumes {
+    void Add(void* world, const unsigned int* id, int priority);  // sub_1400c0250 (GUESS: name)
+    MobVolumeIds* m_ids;
+    XG::Game::Battle::Hit** m_hit;
+};
+
+inline XG::Eva::EmVector MobTransform(const XG::Eva::EmVector& pos, const XG::Eva::EmMatrix& matrix) {
+    const __m128* rows = matrix.r;
+    XG::Eva::EmVector out;
+    out.v = _mm_add_ps(_mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_set1_ps(pos.x), rows[0]), _mm_mul_ps(_mm_set1_ps(pos.y), rows[1])),
+                                  _mm_mul_ps(_mm_set1_ps(pos.z), rows[2])), rows[3]);
+    return out;
+}
+
+// Callbacks of the portrait drawing, the first argument is the fighter.
+void MobPortraitPrepare(void* mob, XG::Game::Common::PortraitRenderingSetupParam& param);  // nt_boot_and_camera_1400E4140
+void MobPortraitFinish(void* mob, XG::Game::Common::PortraitRenderingSetupParam& param);   // sub_1400e40f0
+void MobPortraitDrawColor(void* mob, XG::Eva::EmDrawContext* context);                     // 0x1400e4010
+void MobPortraitDrawNormal(void* mob, XG::Eva::EmDrawContext* context);                    // 0x1400e4030
+void MobPortraitSetLight(void* mob, const XG::Eva::EmVector& a, const XG::Eva::EmVector& b, XG::Eva::EmVector& c);  // sub_1400e4a50
+void MobPortraitGetLight(void* mob, XG::Eva::EmVector& a, XG::Eva::EmVector& b, XG::Eva::EmVector& c);              // sub_1400e4050
+
+// Finds the nearest fighter that aims at m_self and notes all of them in its slots.
+struct MobLockerSearch {
+    XG::Game::Battle::Mob* Find();  // sub_1400c0510 (GUESS: name)
+    XG::Game::Battle::Mob* m_self;
+    XG::Game::Battle::Mob** m_self08;
+};
+
+extern const int g_mob_support_effects[6];         // dat_140f6b3a8
+extern const int g_mob_support_target_effects[6];  // dat_140f6b3c0
 int MobQuestFunc816B70();                                // sub_140816b70, stage of the quest
 int MobBodyCastRay(void* body, const XG::Eva::EmVector* from, const XG::Eva::EmVector* to, int layers, void* arg5, void* arg6, void* arg7);  // 0x140143d10
 void* MobGetStagePoint(const char* name, void* markers, XG::Eva::EmVector* pos, XG::Eva::EmVector* dir);  // sub_140279a10
@@ -7233,6 +7317,318 @@ void Mob::UpdateDelayedState() {
             m_value2880 = 0;
             m_value2884 = 0;
             m_forcedState287c = -1;
+        }
+    }
+}
+
+// 0x1400d2fa0: plays effects 0x456 to 0x45b on the fighter and the camera effect 10.
+void Mob::PlayEntranceEffects() {
+    PlayEffect(0, 0x45b, 0);
+    PlayEffect(0, 0x456, 1);
+    PlayEffect(0, 0x457, 1);
+    PlayEffect(0, 0x458, 1);
+    PlayEffect(0, 0x459, 1);
+    PlayEffect(0, 0x45a, 1);
+    MobVfxSystem2* cameraEffects = g_mob_vfx_system2;
+    MobCameraEffectParam param;
+    param.m_owner08 = &m_vfx9e0;
+    param.m_screen38 = 0;
+    param.m_value3c = -1;
+    param.m_id00 = 10;
+    param.m_value10 = 1;
+    param.m_pos20 = Eva::EmMathConst::vZero;
+    param.m_value30 = 0;
+    if (g_mob_battle_sys != nullptr && g_mob_battle_sys->Func155F80() != 0) {
+        unsigned int screens = 1;
+        Common::GameRenderPass* pass = Common::GameRenderPass::GetInstancePtr();
+        if (pass != nullptr) {
+            Common::GameRenderPassStateMgr* state = pass->GetGRPStateMgr();
+            if (state != nullptr) {
+                screens = state->GetRenderingScreenNum();
+            }
+        }
+        param.m_screen38 = static_cast<unsigned int>(m_index44) % screens;
+    }
+    cameraEffects->Play(&param);
+}
+
+// 0x1400d4c50: gives the volumes of the fighter's body to the hit system.
+void Mob::vf68(Hit* hit) {
+    if (IsInvincible() || m_owned4e0 == nullptr) {
+        return;
+    }
+    int layer;
+    if (m_sub11d0.m_state3f0 == 0x30) {
+        layer = Hit::GetShotDefendLayer(this);
+    } else if (m_sub11d0.m_state3f0 == 0x51) {
+        layer = Hit::GetAuxLayer34_35(this);
+    } else {
+        layer = Hit::GetShotAttackLayer(this);
+    }
+    if (m_sub1d04.m_value1c != layer) {
+        m_sub1d04.m_value1c = layer;
+        m_sub1d28.Clear();
+    }
+    int count = 0;
+    MobVolumeIds ids = {this, &count, &layer};
+    MobBodyVolumes volumes = {&ids, &hit};
+    switch (m_owned4e0->vf01()) {
+    case 1: {
+        void* world = g_mob_physics != nullptr ? GetPhysWorld() : nullptr;
+        if (world != nullptr) {
+            PhysVarChar* physics = m_owned4e0;
+            if (physics != nullptr) {
+                const PhysVarChar::Shapes* shapes = physics->GetShapes();
+                for (unsigned int i = 0; i < static_cast<unsigned int>(static_cast<int>(physics->BodyIds().size())); ++i) {
+                    unsigned int id = physics->BodyIds().at(i);
+                    volumes.Add(world, &id, shapes->m_entries00[i].m_priority50);
+                }
+            }
+        }
+        break;
+    }
+    case 2: {
+        void* world = g_mob_physics != nullptr ? GetPhysWorld() : nullptr;
+        if (world != nullptr) {
+            PhysVarChar* physics = m_owned4e0;
+            if (physics != nullptr) {
+                std::vector<unsigned int> bodies;
+                physics->GetBodyIds(&bodies);
+                int priority = 0;
+                for (unsigned int id : bodies) {
+                    volumes.Add(world, &id, priority++);
+                }
+            }
+        }
+        break;
+    }
+    }
+    const MobBodySphere* spheres = reinterpret_cast<const MobBodySphere*>(m_stats0b0.m_unknown250 + 0x10);
+    for (__int64 i = 0; i < 3; ++i) {
+        const MobBodySphere& sphere = spheres[i];
+        if (sphere.m_bone00 == -1) {
+            continue;
+        }
+        Eva::EmMatrix matrix = Eva::EmMathConst::mIdentity;
+        m_body4d8->vf72(matrix, sphere.m_bone00);
+        HitAttackVolume volume;
+        ids.Fill(&volume);
+        volume.m_shape00.m_type00 = 0;
+        Eva::EmVector center;
+        center.v = _mm_loadu_ps(&sphere.m_pos10.x);
+        reinterpret_cast<Eva::EmVector&>(volume.m_shape00.m_pos10) = MobTransform(center, matrix);
+        reinterpret_cast<float&>(volume.m_shape00.m_size20) = sphere.m_radius20;
+        volume.m_priority70 = sphere.m_priority24;
+        hit->AddAttack(volume, 0);
+    }
+}
+
+// 0x1400ddfe0: renders the portraits of the forms one after the other, a few frames apart.
+void Mob::vf42() {
+    MobBody* body = m_body4d8;
+    if (body == nullptr) {
+        return;
+    }
+    Common::PortraitManager* manager = Common::PortraitManager::GetInstancePtr();
+    if (manager != nullptr && manager->IsInitialized() && m_portraitFrames9a0++ > 30) {
+        for (int i = 0; i < 4; ++i) {
+            unsigned int ids[4] = {m_portrait9a4[i], m_portrait9b4[i], m_portrait9c4[i], 0xfffffffe};
+            for (unsigned int j = 0; j < 4; ++j) {
+                unsigned int id = ids[j];
+                if (id == 0xfffffffe) {
+                    if (m_sub6430.m_portraitsDone118[i] == 0) {
+                        int rendered = 1;
+                        if (j != 0) {
+                            for (unsigned int k = 0; k < j - 1; ++k) {
+                                if (!manager->IsPortraitRendered(ids[k])) {
+                                    rendered = 0;
+                                }
+                            }
+                        }
+                        if (rendered != 0) {
+                            if ((m_stats0b0.m_flags00 & 0x90) == 0x90) {
+                                RevertForm(0, 0);
+                            }
+                            m_sub6430.m_portraitsDone118[i] = 1;
+                        }
+                    }
+                    continue;
+                }
+                if (id == Common::PortraitManager::PORTRAIT_UNIT_HANDLE_INVALID) {
+                    continue;
+                }
+                if (m_sub6430.m_value0e0 == 1) {
+                    m_vfx9e0.m_obj20->Hide();
+                    MobVfxSystem* vfx = g_mob_vfx_system;
+                    vfx->Func964270(&m_vfx9e0);
+                    vfx->Func963A60(&m_vfx9e0);
+                    if ((m_stats0b0.m_flags00 & 0x10) != 0 || m_vfx9e0.m_obj20->m_value0c >= 0) {
+                        if (g_mob_battle_sys == nullptr || !g_mob_battle_sys->IsLocalPlayer(m_index44) ||
+                            m_sub1fd0.m_value334 == 0) {
+                            if ((m_flags68 & 1) == 0) {
+                                m_vfx9e0.m_obj20->Func102810();
+                            }
+                        }
+                    }
+                    body->vf37();
+                    m_sub6430.m_value0e0 = 0;
+                }
+                if (m_sub6430.m_portraitWait114 != 0) {
+                    break;
+                }
+                int state = m_sub6430.m_portraitState0e4[i][j];
+                if (state == 0) {
+                    Func0D3250(this, j, i);
+                    m_sub6430.m_portraitState0e4[i][j] = 1;
+                    m_sub6430.m_portraitWait114 = 2;
+                    return;
+                }
+                if (state == 1 && !manager->IsPortraitRendered(id)) {
+                    m_sub6430.m_portraitWait114 = 2;
+                    Common::PortraitRenderingSetupParam param;
+                    param.prepare_user = this;
+                    param.prepare = MobPortraitPrepare;
+                    reinterpret_cast<int&>(param.edge_unk) = i;
+                    param.finish_user = this;
+                    param.finish = MobPortraitFinish;
+                    param.draw_color_user = this;
+                    param.draw_color = MobPortraitDrawColor;
+                    param.draw_normal_user = this;
+                    param.draw_normal = MobPortraitDrawNormal;
+                    param.set_light_user = this;
+                    param.set_light = MobPortraitSetLight;
+                    param.get_light_user = this;
+                    param.get_light = MobPortraitGetLight;
+                    if (manager->SetupPortraitRendering(id, param)) {
+                        body->vf36(m_index44 + 1);
+                        return;
+                    }
+                }
+            }
+        }
+    }
+    if (m_sub6430.m_portraitWait114 > 0) {
+        --m_sub6430.m_portraitWait114;
+    }
+}
+
+// Shows the effects of a support on both fighters, at most once in 8 seconds.
+__forceinline void Mob::ShowSupport(int from, int to, int kind) {
+    MobBattleSys* sys = g_mob_battle_sys;
+    Mob* target = sys != nullptr && static_cast<unsigned int>(to) < 14 ? sys->m_mobs3a58[to] : nullptr;
+    Mob* giver = sys != nullptr && static_cast<unsigned int>(from) < 14 ? sys->m_mobs3a58[from] : nullptr;
+    if (MobIsInBattle(giver) == 0 || MobIsInBattle(target) == 0 || sys->Func155E40() != 0) {
+        return;
+    }
+    float* timer = &reinterpret_cast<float&>(giver->m_count26d8[to]);
+    if (*timer <= 0.0f) {
+        MobVfxSystem* vfx = g_mob_vfx_system;
+        MobVfxParam param;
+        param.m_effectId00 = g_mob_support_effects[kind];
+        giver->m_arr2358[to].SetFirst(target);
+        param.m_owner08 = reinterpret_cast<Vfx::IVfxOwner*>(&giver->m_arr2358[to]);
+        vfx->Play(&param, 0, 0, 0, -1, -1);
+        param.m_effectId00 = g_mob_support_target_effects[kind];
+        param.m_owner08 = reinterpret_cast<Vfx::IVfxOwner*>(&giver->m_arr2518[to]);
+        giver->m_arr2518[to].SetSecond(target);
+        vfx->Play(&param, 0, 0, 0, -1, -1);
+        *timer = 8.0f;
+    }
+}
+
+// 0x1400e7500: gives another fighter ki, stamina, health or a factor from the support values of this one.
+void Mob::GiveSupport(int from, int to, int kind) {
+    MobBattleSys* sys = g_mob_battle_sys;
+    Mob* target = sys != nullptr && static_cast<unsigned int>(to) < 14 ? sys->m_mobs3a58[to] : nullptr;
+    Mob* giver = sys != nullptr && static_cast<unsigned int>(from) < 14 ? sys->m_mobs3a58[from] : nullptr;
+    if (target == nullptr || giver == nullptr) {
+        return;
+    }
+    MobStatsB0 stats = target->m_stats0b0;
+    switch (kind) {
+    case 0:
+        target->AddKi(m_stats0b0.m_factor0fc, 1);
+        break;
+    case 1: {
+        float value = stats.m_hp0bc + m_stats0b0.m_factor100;
+        stats.m_hp0bc = value < stats.m_factor0c0 ? value : stats.m_factor0c0;
+        target->m_stats0b0 = stats;
+        break;
+    }
+    case 2:
+        target->Heal(m_stats0b0.m_factor104);
+        break;
+    case 3:
+        target->m_sub2328.m_scale20 = m_stats0b0.m_factor108;
+        break;
+    case 4:
+        target->m_sub2328.m_scale24 = m_stats0b0.m_factor10c;
+        break;
+    case 5:
+        target->m_sub2328.m_scale28 = m_stats0b0.m_factor110;
+        break;
+    }
+    if (kind < 0) {
+        return;
+    }
+    ShowSupport(from, to, kind);
+    if (kind < 6) {
+        g_mob_battle_stats->Func179B50(giver->m_index44, m_seconds7c);
+    }
+}
+
+// 0x1400e8220: keeps the list of the fighters that aim at this one and lets go of the one it answers.
+void Mob::UpdateLockers(float frames) {
+    Mob* self = this;
+    MobLockerSearch search = {this, &self};
+    Mob* locker = search.Find();
+    if (locker != nullptr) {
+        int own = m_sub1fd0.m_value230 == 3 && (m_sub1fd0.m_id234 < 0 || locker->m_index44 == m_sub1fd0.m_id234);
+        int index = (own ? this : locker)->m_index44;
+        if (index >= 0 && static_cast<unsigned int>(index) < 14 && m_sub1fd0.m_slot_count2e8 == 0) {
+            m_sub1fd0.m_id2ec = index;
+            m_sub1fd0.m_slot_count2e8 = 1;
+            m_sub1fd0.Func110E60();
+            MobAimAt(this, locker, 0);
+        }
+    }
+    for (unsigned int i = 0; i < 14; ++i) {
+        MobSub1FD0::Slot& slot = m_sub1fd0.m_slots240[i];
+        Mob* owner = MobGetByIndex(i);
+        Mob* other = MobGetByIndex(slot.m_id);
+        if (slot.m_lo != 0) {
+            slot.Time() -= frames;
+            if (slot.Time() < 0.0f) {
+                slot.Clear();
+                if (owner != nullptr && owner->m_sub1fd0.HasRequest()) {
+                    owner->m_sub1fd0.ClearRequest();
+                }
+            }
+            if (other == nullptr || other->vf62() != 0) {
+                slot.Clear();
+                if (owner != nullptr) {
+                    owner->m_sub1fd0.ClearRequest();
+                }
+            }
+        }
+        if (slot.m_lo == 0 && (m_sub1fd0.m_id2ec < 0 || static_cast<int>(i) == m_sub1fd0.m_id2ec) && m_sub1fd0.m_slot_count2e8 != 0) {
+            m_sub1fd0.m_slot_count2e8 = 0;
+            m_sub1fd0.m_id2ec = -1;
+        }
+    }
+    if (m_sub1fd0.m_slot_count2e8 != 0) {
+        Mob* target = static_cast<unsigned int>(m_sub1fd0.m_target_mode164) <= 1 ? m_sub1fd0.m_target050 : nullptr;
+        if (target == nullptr || target->vf62() != 0) {
+            int index = m_sub1fd0.m_id2ec;
+            m_sub1fd0.m_slot_count2e8 = 0;
+            if (index >= 0 && static_cast<unsigned int>(index) < 14) {
+                m_sub1fd0.m_slots240[index].Clear();
+                Mob* owner = MobGetByIndex(m_sub1fd0.m_id2ec);
+                if (owner != nullptr) {
+                    owner->m_sub1fd0.ClearRequest();
+                }
+            }
+            m_sub1fd0.m_id2ec = -1;
         }
     }
 }

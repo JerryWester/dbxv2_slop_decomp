@@ -3664,7 +3664,7 @@
 0x1400d26b0 0x1cd sub_1400d26b0 kind=func
 0x1400d2880 0x6d8 XG::Game::Battle::Mob::vf06 kind=func  # guess
 0x1400d2f60 0x3a ?PlayBodyMotion@Mob@Battle@Game@XG@@AEAAXH@Z kind=func
-0x1400d2fa0 0x12b sub_1400d2fa0 kind=func
+0x1400d2fa0 0x12b ?PlayEntranceEffects@Mob@Battle@Game@XG@@AEAAXXZ kind=func
 0x1400d30d0 0x177 ?PlayEffect@Mob@Battle@Game@XG@@QEAAXHHH@Z kind=func
 0x1400d3250 0x3d sub_1400d3250 kind=func
 0x1400d328d 0x18 frag_1400d328d kind=frag
@@ -3694,7 +3694,7 @@
 0x1400d4b76 0x4b frag_1400d4b76 kind=frag
 0x1400d4bc1 0x10 frag_1400d4bc1 kind=frag
 0x1400d4be0 0x64 ?vf69@Mob@Battle@Game@XG@@UEAAXPEAX@Z kind=func
-0x1400d4c50 0x468 XG::Game::Battle::Mob::vf68 kind=func  # guess
+0x1400d4c50 0x468 ?vf68@Mob@Battle@Game@XG@@UEAAXPEAVHit@234@@Z kind=func
 0x1400d50c0 0x45 ?ClearTargetSlots@Mob@Battle@Game@XG@@AEAAXXZ kind=leaf
 0x1400d5110 0x8a ?Func0D5110@Mob@Battle@Game@XG@@AEAAXH@Z kind=func
 0x1400d51a0 0x110 ?ReleaseSkills@Mob@Battle@Game@XG@@AEAAXXZ kind=func
@@ -3861,7 +3861,7 @@
 0x1400dd8c4 0x42a frag_1400dd8c4 kind=frag
 0x1400ddcee 0xa frag_1400ddcee kind=frag
 0x1400ddd00 0x2db ?vf55@Mob@Battle@Game@XG@@UEAAXXZ kind=func
-0x1400ddfe0 0x4d2 XG::Game::Battle::Mob::vf42 kind=func  # guess
+0x1400ddfe0 0x4d2 ?vf42@Mob@Battle@Game@XG@@UEAAXXZ kind=func
 0x1400de029 0x46f frag_1400de029 kind=frag
 0x1400de498 0x1a frag_1400de498 kind=frag
 0x1400de4c0 0xb24 XG::Game::Battle::Mob::vf04 kind=func  # guess
@@ -3963,12 +3963,12 @@
 0x1400e72e0 0xc9 ?ApplyYaw@Mob@Battle@Game@XG@@AEAAXMH@Z kind=func
 0x1400e73b0 0xa1 ?Teleport@Mob@Battle@Game@XG@@QEAAXPEBUEmVector@Eva@4@@Z kind=func
 0x1400e7460 0x99 sub_1400e7460 kind=func
-0x1400e7500 0x224 sub_1400e7500 kind=func
+0x1400e7500 0x224 ?GiveSupport@Mob@Battle@Game@XG@@AEAAXHHH@Z kind=func
 0x1400e7724 0x1e1 frag_1400e7724 kind=frag
 0x1400e7905 0x47 frag_1400e7905 kind=frag
 0x1400e7950 0xaa ?SetPitch@Mob@Battle@Game@XG@@QEAAXMH@Z kind=func
 0x1400e7a00 0x81d nt_ki_blast_type_1400E7A00 kind=func  # guess
-0x1400e8220 0x247 sub_1400e8220 kind=func
+0x1400e8220 0x247 ?UpdateLockers@Mob@Battle@Game@XG@@AEAAXM@Z kind=func
 0x1400e8470 0x377 ?UpdateDelayedState@Mob@Battle@Game@XG@@AEAAXXZ kind=func
 0x1400e87f0 0x5f sub_1400e87f0 kind=func
 0x1400e884f 0x258 frag_1400e884f kind=frag
