@@ -4,6 +4,7 @@
 #include "Game/MatchingLobby/CMap.h"
 #include "XG/Heap.h"
 #include "ao/CThreadBase.h"
+#include "Game/Vfx/Manager.h"
 
 namespace XG {
 namespace Game {
@@ -30,17 +31,8 @@ public:
     int m_unk60;                     // +0x60
 };
 
-// Size 0xa0; its constructor (0x1409637b0) publishes itself in g_vfx_sys1.
-class VfxSystem1 {
-public:
-    VfxSystem1();  // sub_1409637b0
-    virtual ~VfxSystem1() {}
-    void Unregister(VfxEntry* entry);  // sub_140964270
-    void Func39D0(int arg);            // sub_1409639d0
-    void Func49A0();                   // sub_1409649a0
-
-    unsigned char m_pad08[0x98];
-};
+// Same 0xa0 object and singleton address, with its recovered owning type.
+using VfxSystem1 = Vfx::Manager;
 
 // Size 0x38; its constructor (0x14079c1f0) publishes itself in g_vfx_sys2.
 class VfxSystem2 {

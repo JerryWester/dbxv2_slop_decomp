@@ -301,7 +301,7 @@ static inline bool equalsVec(Eva::EmVector a, const Eva::EmVector& b) {
     return a.x == b.x && a.y == b.y && a.z == b.z && a.w == b.w;
 }
 
-int ColorFadeContainer::vf18() {
+int ColorFadeContainer::vf18(void*) {
     MonitorLock lock(m_monitor);
     for (std::list<ColorFade*>::iterator it = m_active_list.begin(); it != m_active_list.end(); ++it) {
         ColorFade* cf = *it;

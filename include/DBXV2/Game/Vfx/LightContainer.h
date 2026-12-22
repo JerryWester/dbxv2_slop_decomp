@@ -114,8 +114,11 @@ struct ColorFadeResource {
     Battle::CharacterFileHandle* m_file;            // 0x08
 };
 
+// This 0x110 caller prefix is not the complete allocation. Its external
+// destructor also owns later members; full storage recovery is separate.
 class ResourceContainer {
 public:
+    ~ResourceContainer();  // 0x140966560; body remains external
     const ParticlePoolConfig* GetParticlePoolConfig(bool flag);  // sub_140966850
     unsigned int GetPoolSize(unsigned char type);                // sub_1409668d0
 
@@ -155,7 +158,7 @@ public:
     virtual Effect* vf15(void* owner) = 0;                                      // [15] +0x78
     virtual void vf16() {}                                                      // [16] +0x80
     virtual int vf17(void* owner, int id) = 0;                                  // [17] +0x88
-    virtual int vf18() = 0;                                                     // [18] +0x90
+    virtual int vf18(void* owner) = 0;                                                     // [18] +0x90
     virtual void vf19(Job::QueuePrefix* q1, Job::QueuePrefix* q2, void* arg) = 0;  // [19] +0x98
     virtual void vf20(ResourceContainer* resource) = 0;                         // [20] +0xa0
     virtual void vf21(int value) = 0;                                           // [21] +0xa8
@@ -194,7 +197,7 @@ public:
     EffectSfix32 vf14(void* a, int b) override;
     Effect* vf15(void* owner) override;
     int vf17(void* owner, int id) override;
-    int vf18() override;
+    int vf18(void* owner) override;
     void vf19(Job::QueuePrefix* q1, Job::QueuePrefix* q2, void* arg) override;
     void vf20(ResourceContainer* resource) override;
     void vf21(int value) override;
