@@ -8427,6 +8427,22 @@ deferred_reason = "The Add*/Null* methods differ only in one `mov edx, 1` per _R
 
 [[unit]]
 module = "xgcore"
+name = "Eva/EmLightSystem"
+band = 5
+reason = "Claim #1541: 8/14 exact. AssignMergeLight is over 1 KiB, and four bodies need the heap receiver (#267)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1541 read all 14 functions. The object is 0x40 bytes: storage 0x08, count of used lights 0x10, capacity 0x14, lights per draw 0x18, light array 0x20, free list 0x28, used list 0x30/0x38. One allocation holds the EmLight array and the free list behind it."
+scope_functions = ["0x180029550", "0x1800296c0", "0x1800296f0", "0x180029750", "0x180029820", "0x180029870", "0x180029cc0", "0x180029d10", "0x18002a260", "0x18002a270", "0x18002a290", "0x18002a410", "0x18009a490", "0x18009a4e0"]
+class_recovery = "partial"
+recovery_notes = "Layout and all methods are written. The union at 0x10 is a guess from the implicit copies, which store that word twice. The copies are shallow in the original: both objects then own the same storage."
+behavior = "Owns a pool of lights. AssignLight picks the strongest lights for a target, flagged ones first, and writes direction, diffuse and specular to the shader context. AssignMergeLight blends all lights into slot 0 and clears the others."
+deferred_reason = "The constructor, destructor, deleting destructor and Instantiate need the heap receiver (#267). AssignLight and AssignMergeLight follow the original structure but differ in stack layout, saved registers and float evaluation order."
+iterations = 11
+discoveries = ["#1541: the copy constructor and operator= are the implicit ones; the earlier hand-written deep copy did not match the original behavior.", "#1541: ReleaseLight inlines EmLight::EmLight, so that body is now inline in EmLight.h for xgcore. The exported copy in EmLight stays exact.", "#1541: the original assigns nothing for light types above 3; the earlier source treated every nonzero type as positional."]
+
+[[unit]]
+module = "xgcore"
 name = "Eva/IEmFileHandle"
 band = 4
 reason = "Issue #379: xgcore prospective exploration candidate (band 4, effort 26.10, 4 functions), companion to Eva/IEmFile (#341). Fixed ??1IEmFileHandle size in config/xgcore/symbols.txt from 0x22 to 0xb (0x22 ran past int3 padding into a separate function at 0x180021640). 2/4 functions (25/1593 bytes) match 100% exact on attempt 1 with v140: ~IEmFileHandle (11) and IEmFileHandle (14). Remaining deleting-dtor (0x1800215b0) and Open factory (0x1800243b0, 1445B) depend on #267."
