@@ -326,7 +326,11 @@ struct EmParticleFixed {
     explicit EmParticleFixed(int bits_) : bits(bits_) {}
 
     void Set(float value) { bits = static_cast<int>(value * 65536.0f); }
-    float ToFloat() const { return static_cast<unsigned short>(bits) * (1.0f / 65536.0f) + (bits >> 16); }
+    // Written like Sfix::ToFloat; the local copy decides the registers.
+    float ToFloat() const {
+        int value = bits;
+        return static_cast<float>(value & 0xffff) / static_cast<float>(1 << 16) + static_cast<float>(value >> 16);
+    }
 
     int bits;
 };
