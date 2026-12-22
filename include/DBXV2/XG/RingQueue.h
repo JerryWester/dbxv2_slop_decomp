@@ -114,7 +114,7 @@ public:
 
     // The entry at a position whose index is computed in each branch, as in
     // Push and Pop (seen in MatchingLobby::NetworkManager::AddEvent).
-    T& Entry(unsigned int position) {
+    __forceinline T& Entry(unsigned int position) {
         unsigned int index;
         if (m_pow2) {
             index = (m_head + 1 + position) & (m_capacity - 1);
