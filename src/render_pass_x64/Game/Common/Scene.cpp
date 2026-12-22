@@ -200,18 +200,15 @@ void sub_18003e920(Eva::EmMatrix* matrix, float pitch, float yaw, float roll) {
 }
 
 namespace {
+inline void normalizeScene(Eva::EmVector& v) {
+    float len = std::sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+    if (len != 0.0f) {
+        v.v = _mm_mul_ps(v.v, _mm_set1_ps(1.0f / len));
+    }
+}
 inline Eva::EmVector normalizedSceneDirection(float x, float y, float z) {
     Eva::EmVector direction(x, y, z, 0.0f);
-    __m128 xx = _mm_mul_ss(direction.v, direction.v);
-    __m128 yy = _mm_shuffle_ps(direction.v, direction.v, _MM_SHUFFLE(1, 1, 1, 1));
-    yy = _mm_mul_ss(yy, yy);
-    __m128 zz = _mm_shuffle_ps(direction.v, direction.v, _MM_SHUFFLE(2, 2, 2, 2));
-    zz = _mm_mul_ss(zz, zz);
-    __m128 length = _mm_sqrt_ss(_mm_add_ss(_mm_add_ss(xx, yy), zz));
-    if (_mm_ucomigt_ss(length, _mm_setzero_ps())) {
-        __m128 scale = _mm_div_ss(_mm_set_ss(1.0f), length);
-        direction.v = _mm_mul_ps(direction.v, _mm_shuffle_ps(scale, scale, 0));
-    }
+    normalizeScene(direction);
     return direction;
 }
 }  // namespace
@@ -228,14 +225,21 @@ void Scene::SetBGLightDir(float x, float y, float z) {
 }
 
 namespace {
+inline Eva::EmVector rotateScene(const Eva::EmVector& v, const Eva::EmMatrix& m) {
+    __m128 vx = _mm_set1_ps(v.x);
+    __m128 vy = _mm_set1_ps(v.y);
+    __m128 vz = _mm_set1_ps(v.z);
+    Eva::EmVector out;
+    out.v = _mm_add_ps(_mm_add_ps(_mm_mul_ps(vx, m.r[0]), _mm_mul_ps(vy, m.r[1])), _mm_mul_ps(vz, m.r[2]));
+    return out;
+}
+inline Eva::EmVector transformPoint(const Eva::EmVector& v, const Eva::EmMatrix& m) {
+    Eva::EmVector out = rotateScene(v, m);
+    out.v = _mm_add_ps(out.v, m.r[3]);
+    return out;
+}
 inline Eva::EmVector rotatedSceneLightDirection(const Eva::EmMatrix& rotation) {
-    const Eva::EmVector axis(0.0f, -1.0f, 0.0f, 0.0f);
-    Eva::EmVector result;
-    __m128 x = _mm_mul_ps(_mm_shuffle_ps(axis.v, axis.v, _MM_SHUFFLE(0, 0, 0, 0)), rotation.r[0]);
-    __m128 y = _mm_mul_ps(_mm_shuffle_ps(axis.v, axis.v, _MM_SHUFFLE(1, 1, 1, 1)), rotation.r[1]);
-    __m128 z = _mm_mul_ps(_mm_shuffle_ps(axis.v, axis.v, _MM_SHUFFLE(2, 2, 2, 2)), rotation.r[2]);
-    result.v = _mm_add_ps(_mm_add_ps(x, y), z);
-    return result;
+    return rotateScene(Eva::EmVector(0.0f, -1.0f, 0.0f, 0.0f), rotation);
 }
 }  // namespace
 
@@ -351,8 +355,10 @@ int Scene::SetResourceLighting(const void* resource, unsigned int size) {
 }
 
 void Scene::SetScreenDivision(const ScreenDivisionParam& param) {
-    for (unsigned int i = m_screen_division.num; i < param.num; ++i) {
-        m_scene_parameters[i].screen_division_dirty = 1;
+    if (m_screen_division.num < param.num) {
+        for (unsigned int i = m_screen_division.num; i < param.num; ++i) {
+            m_scene_parameters[i].screen_division_dirty = 1;
+        }
     }
     m_screen_division = param;
 }
@@ -432,8 +438,8 @@ void Scene::applyCharaSubBufferDrawStatueParam(
     const CharaSubBufferDrawParam::Statue& param, Eva::EmDrawContext* context) {
     if (!context) return;
     Eva::EmGeDeviceContext* gdc = context->GetGeDeviceContext();
-    gdc->SetPixelShaderConstantF(0x63, &param.unk10.x, 1);
-    gdc->SetPixelShaderConstantF(0x64, &param.unk00.x, 1);
+    gdc->SetPixelShaderConstantF(0x63, &param.unk10.r, 1);
+    gdc->SetPixelShaderConstantF(0x64, &param.unk00.r, 1);
 }
 
 void Scene::SetMainCameraWorldPositionVS(Eva::EmDrawContext* context, Eva::EmVshConst reg) const {
@@ -520,10 +526,14 @@ inline int Scene::IsCharaSubBufferDrawBack(unsigned int index, CharaSubBufferDra
 }
 
 int Scene::IsCharaSubBufferDrawBack(CharaSubBufferDrawParam::BackType type) const {
+    int result = 0;
     for (unsigned int i = 0; i < 32; ++i) {
-        if (IsCharaSubBufferDrawBack(i, type)) return 1;
+        if (IsCharaSubBufferDrawBack(i, type)) {
+            result = 1;
+            break;
+        }
     }
-    return 0;
+    return result;
 }
 
 inline int Scene::IsCharaSubBufferDrawType(unsigned int index, CharaSubBufferDrawParam::DrawType type) const {
@@ -534,19 +544,27 @@ inline int Scene::IsCharaSubBufferDrawType(unsigned int index, CharaSubBufferDra
 }
 
 int Scene::IsCharaSubBufferDrawType(CharaSubBufferDrawParam::DrawType type) const {
+    int result = 0;
     for (unsigned int i = 0; i < 32; ++i) {
-        if (IsCharaSubBufferDrawType(i, type)) return 1;
+        if (IsCharaSubBufferDrawType(i, type)) {
+            result = 1;
+            break;
+        }
     }
-    return 0;
+    return result;
 }
 
 int Scene::IsCharaSubBufferDraw() const {
+    int result = 0;
     for (unsigned int i = 0; i < 32; ++i) {
         CharaSubBufferDrawParam param;
         GetCharaSubBufferDraw(i, param);
-        if (param.draw_type != 0 || param.back_type != CharaSubBufferDrawParam::BACK_TYPE_NONE) return 1;
+        if (param.draw_type != 0 || param.back_type != CharaSubBufferDrawParam::BACK_TYPE_NONE) {
+            result = 1;
+            break;
+        }
     }
-    return 0;
+    return result;
 }
 
 inline void Scene::GetCharaSubBufferDrawType(const CharaSubBufferDrawParam& param, CharaSubBufferDrawType& type) const {
@@ -619,15 +637,15 @@ void Scene::ApplyCharaSubBufferDrawParam(unsigned int index, Eva::EmDrawContext*
     const CharaSubBufferDrawParam& param =
         m_chara_sub_buffer_params[m_chara_sub_buffer_assignments[index]];
     if ((param.draw_type & 3) || param.back_type == 2) {
-        float c62[4] = { param.unk10[0], param.unk10[1], param.unk10[2], param.unk10[3] };
+        float c62[4] = { param.unk10.r, param.unk10.g, param.unk10.b, param.unk10.a };
         gdc->SetPixelShaderConstantF(0x62, c62, 1);
         float c76[4] = { param.unk20[0], param.unk20[1], param.unk20[2], 1.0f };
         gdc->SetPixelShaderConstantF(0x76, c76, 1);
     }
     if (param.draw_type & 6) {
         float c77[8] = {
-            param.unk30[0], param.unk30[1], param.unk30[2], param.unk30[3],
-            param.unk30[4], param.unk30[5], param.unk30[6], param.unk30[7],
+            param.unk30.r, param.unk30.g, param.unk30.b, param.unk30.a,
+            param.unk40.r, param.unk40.g, param.unk40.b, param.unk40.a,
         };
         gdc->SetPixelShaderConstantF(0x77, c77, 2);
     }
@@ -798,6 +816,13 @@ void Scene::SetBgFillPe(const BgFillParam& param, unsigned int screen) {
     if (screen < 2) m_scene_parameters[screen].bg_fill_pe = param;
 }
 
+// Scale and offset that map [near_z, far_z] to a fill weight.
+static inline void calcBgFillRange(float* out, float near_z, float far_z) {
+    float inv = 1.0f / (far_z - near_z);
+    out[0] = inv * far_z;
+    out[1] = -inv;
+}
+
 void Scene::applyBgFillParam(Eva::EmDrawContext* context, const BgFillParam& param) const {
     Eva::EmGeDeviceContext* gdc = context->GetGeDeviceContext();
     Eva::EmTechniqueContainer* tech = Eva::EmTechniqueContainer::GetInstance();
@@ -805,6 +830,7 @@ void Scene::applyBgFillParam(Eva::EmDrawContext* context, const BgFillParam& par
     GE::Blend blend;
     blend.value = 0x01220122;
     switch (param.blend_mode) {
+    case 0: blend.value = 0x01220122; break;
     case 1: blend.value = 0x06250625; break;
     case 2: blend.value = 0x02250225; break;
     case 3: blend.value = 0x02650265; break;
@@ -823,30 +849,33 @@ void Scene::applyBgFillParam(Eva::EmDrawContext* context, const BgFillParam& par
         float c[8];
         c[0] = param.f28;
         c[1] = param.f2c;
-        float inv2 = 1.0f / (param.f24 - param.f20);
-        c[2] = inv2 * param.f24;
-        c[3] = -inv2;
-        float inv1 = 1.0f / (param.f1c - param.f18);
-        c[4] = inv1 * param.f1c;
-        c[5] = -inv1;
-        float inv0 = 1.0f / (param.f14 - param.f10);
-        c[6] = inv0 * param.f14;
-        c[7] = -inv0;
+        calcBgFillRange(&c[2], param.f20, param.f24);
+        calcBgFillRange(&c[4], param.f18, param.f1c);
+        calcBgFillRange(&c[6], param.f10, param.f14);
         gdc->SetPixelShaderConstantF(0x6e, c, 2);
 
         const float scale = 1.0f / 255.0f;
-        const Eva::EmColor32* cols = &param.color0;
         float cf[16];
-        for (int i = 0; i < 4; ++i) {
-            unsigned int col = cols[i].value;
-            cf[i * 4 + 0] = static_cast<float>((col >> 16) & 0xff) * scale;
-            cf[i * 4 + 1] = static_cast<float>((col >> 8) & 0xff) * scale;
-            cf[i * 4 + 2] = static_cast<float>(col & 0xff) * scale;
-            cf[i * 4 + 3] = static_cast<float>(col >> 24) * scale;
-        }
+        cf[0] = static_cast<float>(static_cast<int>(param.color0.GetR())) * scale;
+        cf[1] = static_cast<float>(static_cast<int>(param.color0.GetG())) * scale;
+        cf[2] = static_cast<float>(param.color0.GetB()) * scale;
+        cf[3] = static_cast<float>(static_cast<int>(param.color0.GetA())) * scale;
+        cf[4] = static_cast<float>(static_cast<int>(param.color1.GetR())) * scale;
+        cf[5] = static_cast<float>(static_cast<int>(param.color1.GetG())) * scale;
+        cf[6] = static_cast<float>(param.color1.GetB()) * scale;
+        cf[7] = static_cast<float>(static_cast<int>(param.color1.GetA())) * scale;
+        cf[8] = static_cast<float>(static_cast<int>(param.color2.GetR())) * scale;
+        cf[9] = static_cast<float>(static_cast<int>(param.color2.GetG())) * scale;
+        cf[10] = static_cast<float>(param.color2.GetB()) * scale;
+        cf[11] = static_cast<float>(static_cast<int>(param.color2.GetA())) * scale;
+        cf[12] = static_cast<float>(static_cast<int>(param.color3.GetR())) * scale;
+        cf[13] = static_cast<float>(static_cast<int>(param.color3.GetG())) * scale;
+        cf[14] = static_cast<float>(param.color3.GetB()) * scale;
+        cf[15] = static_cast<float>(static_cast<int>(param.color3.GetA())) * scale;
         gdc->SetPixelShaderConstantF(0x5e, cf, 4);
     } else {
-        tech->ApplyTechnique(context, is_sub ? 0x0d : 0x32);
+        if (is_sub) tech->ApplyTechnique(context, 0x0d);
+        else tech->ApplyTechnique(context, 0x32);
     }
 }
 
@@ -879,14 +908,7 @@ void Scene::SetUniqueCameraWorldPositionVS(Eva::EmDrawContext* context, Eva::EmV
     Eva::EmVector pos(0.0f, 0.0f, 0.0f, 1.0f);
     Eva::EmMatrix inv = Eva::EmMathConst::mIdentity;
     inv.Inverse(view);
-    Eva::EmVector zero(0.0f, 0.0f, 0.0f, 1.0f);
-    __m128 vx = _mm_set1_ps(zero.x);
-    __m128 vy = _mm_set1_ps(zero.y);
-    __m128 vz = _mm_set1_ps(zero.z);
-    __m128 res = _mm_add_ps(_mm_mul_ps(vx, inv.r[0]), _mm_mul_ps(vy, inv.r[1]));
-    res = _mm_add_ps(res, _mm_mul_ps(vz, inv.r[2]));
-    res = _mm_add_ps(res, inv.r[3]);
-    pos.v = res;
+    pos = transformPoint(Eva::EmVector(0.0f, 0.0f, 0.0f, 1.0f), inv);
     context->GetGDC()->SetVertexShaderConstantF(reg, &pos.x, 1);
 }
 
@@ -937,12 +959,7 @@ void Scene::UpdateLightMatrix(const Eva::EmMatrix& view, const Eva::EmMatrix& pr
         for (int i = 0; i < 2; ++i) {
             if (sp.lights[i]) {
                 Eva::EmVector d = sp.light_dirs[i].direction;
-                __m128 vx = _mm_set1_ps(d.x);
-                __m128 vy = _mm_set1_ps(d.y);
-                __m128 vz = _mm_set1_ps(d.z);
-                Eva::EmVector out;
-                out.v = _mm_add_ps(_mm_add_ps(_mm_mul_ps(vx, inv_view.r[0]), _mm_mul_ps(vy, inv_view.r[1])),
-                                   _mm_mul_ps(vz, inv_view.r[2]));
+                Eva::EmVector out = rotateScene(d, inv_view);
                 sp.lights[i]->m_direction = out;
             }
         }
@@ -972,15 +989,15 @@ void Scene::ApplyCharaEdgeParam(Eva::EmDrawContext* context, unsigned int a, uns
     float f4 = 1.0f;
     if (a < 32 && b < 32 && c < 32) {
         if (m_effect_edges[a].enabled) {
-            unsigned int slot = m_effect_edges[a].param;
-            edge_type = static_cast<unsigned int>(m_effect_edge_params[slot].type);
-            f0 = m_effect_edge_params[slot].v[1];
-            f1 = m_effect_edge_params[slot].v[2];
-            f2 = m_effect_edge_params[slot].v[3];
-            f3 = m_effect_edge_params[slot].v[4];
+            const EffectEdgeParam& edge = m_effect_edge_params[m_effect_edges[a].param];
+            edge_type = static_cast<unsigned int>(edge.type);
+            f0 = edge.v[0];
+            f1 = edge.v[1];
+            f2 = edge.v[2];
+            f3 = edge.v[3];
         }
         HUDCharaEdgeParam hud;
-        GetHUDCharaEdge(hud);
+        hud = getSceneParameter().hud_chara_edge;
         if (hud.mode == 1 && hud.flags[b]) {
             hud_id = b + 33;
         }
@@ -1002,7 +1019,7 @@ void Scene::ApplyCharaEdgeParam(Eva::EmDrawContext* context, unsigned int a, uns
     context->GetGeDeviceContext()->SetPixelShaderConstantF(0x70, ps, 2);
 }
 
-static unsigned int floatToByte(float v) {
+static inline unsigned int floatToByte(float v) {
     float scaled = v * 255.0f;
     if (scaled < 0.0f) scaled = 0.0f;
     unsigned int u = static_cast<unsigned int>(scaled);
@@ -1021,10 +1038,10 @@ void Scene::ClearMainScene() {
     gdc->SetColorBufferMask(7);
     gdc->SetColorBufferMaskMrt(7, 1);
     unsigned int r = floatToByte(scene->m_clear_color.x);
-    unsigned int b = floatToByte(scene->m_clear_color.z);
     unsigned int g = floatToByte(scene->m_clear_color.y);
+    unsigned int b = floatToByte(scene->m_clear_color.z);
     unsigned int a = floatToByte(scene->m_clear_color.w);
-    unsigned int col = (a << 24) | (r << 16) | (g << 8) | b;
+    unsigned int col = (a << 24) | (((((r << 8) | g) << 8) | b) & 0xffffff);
     if (col & 0xffffff) {
         Eva::EmDrawUtil::DrawFullScreenRect2D(ctx, col, 0.0f);
     }
@@ -1296,24 +1313,14 @@ void Scene::ResetEffectEdgeParam() {
 
 void Scene::SetVFXLightDir(float x, float y, float z) {
     Eva::EmVector dir(x, y, z, 0.0f);
-    float len = std::sqrt(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);
-    if (len != 0.0f) {
-        float inv = 1.0f / len;
-        dir.v = _mm_mul_ps(dir.v, _mm_set1_ps(inv));
-    }
+    normalizeScene(dir);
     getSceneParameter().vfx_light_dir.v = dir.v;
 }
 
 void Scene::SetVFXLightRotDir(float pitch, float yaw) {
     Eva::EmMatrix rotation;
     sub_18003e920(&rotation, pitch * 0.017453292f, yaw * 0.017453292f, 0.0f);
-    Eva::EmVector neg_y(0.0f, -1.0f, 0.0f, 0.0f);
-    __m128 vx = _mm_set1_ps(neg_y.x);
-    __m128 vy = _mm_set1_ps(neg_y.y);
-    __m128 vz = _mm_set1_ps(neg_y.z);
-    getSceneParameter().vfx_light_dir.v = _mm_add_ps(
-        _mm_add_ps(_mm_mul_ps(vx, rotation.r[0]), _mm_mul_ps(vy, rotation.r[1])),
-        _mm_mul_ps(vz, rotation.r[2]));
+    getSceneParameter().vfx_light_dir.v = rotatedSceneLightDirection(rotation).v;
     getSceneParameter().vfx_light_rot_dir.Set(pitch, yaw, 0.0f, 0.0f);
 }
 

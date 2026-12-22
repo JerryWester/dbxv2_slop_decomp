@@ -26,6 +26,7 @@ struct SSPLSource {
     SSPLSource()
         : enable(0), constant_attenuation(1.0f), quadratic_attenuation(1.0f), range_start(0.0f), range_end(0.0f),
           position(0.0f, 0.0f, 0.0f, 1.0f) {
+        color.Set(0.0f, 0.0f, 0.0f, 0.0f);  // GUESS: retail's colour starts cleared
         color.Set(0.0f, 0.0f, 0.0f, 1.0f);
     }
     void Reset();  // GUESS: name; back to the defaults

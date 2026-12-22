@@ -144,6 +144,10 @@ public:
 private:
     struct BufferIndex {
         BufferIndex() : present(0), render(0) {}
+        void Set(unsigned int present_, unsigned int render_) {  // GUESS: name
+            present = present_;
+            render = render_;
+        }
 
         unsigned int present;
         unsigned int render;

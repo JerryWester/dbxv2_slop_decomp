@@ -240,11 +240,10 @@ ErrorCode Texture2D::Map(const TextureMapIndex& index, TextureMap& map) {
     if ((desc->flags & 0x10001) != 0x10000) return kErrorCode_InvalidArg;
     ID3D11DeviceContext* ctx = Engine::s_instance->GetEngineDevice()->context;
     if (!ctx) return kErrorCode_InvalidArg;
-    D3D11_MAPPED_SUBRESOURCE mapped;
-    ZeroMemory(&mapped, sizeof(mapped));
-    HRESULT hr = ctx->Map(static_cast<ID3D11Resource*>(m_desc->platform->texture),
-                          D3D11CalcSubresource(index.mip, index.slice, index.mip_levels), D3D11_MAP_WRITE_DISCARD, 0,
-                          &mapped);
+    D3D11_MAPPED_SUBRESOURCE mapped = {0};
+    ID3D11Resource* resource = static_cast<ID3D11Resource*>(m_desc->platform->texture);
+    HRESULT hr = ctx->Map(resource, D3D11CalcSubresource(index.mip, index.slice, index.mip_levels),
+                          D3D11_MAP_WRITE_DISCARD, 0, &mapped);
     if (FAILED(hr)) {
         switch (hr) {
             case E_OUTOFMEMORY:

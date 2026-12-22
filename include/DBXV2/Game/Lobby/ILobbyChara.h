@@ -24,6 +24,8 @@ struct LobbyMoveParams {
 
 // GUESS: name. The action (animation) a lobby character plays, ILobbyChara +0x630.
 struct LobbyCharaAction {
+    int IsFinished();                 // 0x140491600 GUESS: name
+
     unsigned char m_pad00[0x10];
     const LobbyMoveParams* m_params;  // +0x10
     unsigned char m_pad18[0x38];
@@ -50,7 +52,20 @@ struct LobbyGround {
     float m_water_height; // +0xe8
 };
 
+// GUESS: name. What ILobbyChara +0x600 points to; only this chain is known.
+struct LobbyCharaUnk600 {
+    struct Item {
+        unsigned char m_pad000[0x254];
+        int m_unk254;  // +0x254 set to 1 on every frame of a ride boost
+    };
+
+    void* m_unk00;
+    Item** m_unk08;  // +0x08
+};
+
 enum LobbyCharaFlags {
+    LOBBY_CHARA_NO_CAMERA_STICK = 0x10,    // in m_flags3c8
+    LOBBY_CHARA_NO_INPUT = 0x40,           // in m_flags3c8
     LOBBY_CHARA_AIRBORNE = 0xc,            // in m_flags3b4
     LOBBY_CHARA_NO_AIR = 0x1000,           // in m_flags3c8, as are the rest
     LOBBY_CHARA_NO_JUMP = 0x4000,
@@ -96,8 +111,19 @@ public:
     int CanRise();                                            // 0x1404892f0
     void SetDirection(const Eva::EmVector* forward, const Eva::EmVector* up);  // 0x14048c470
 
+    long long GetGroundKind();                                // 0x140488230
+    float GetGroundHeight();                                  // 0x1404882d0
+    int sub_1404890f0();                                      // 0x1404890f0
+    int GetActionId();                                        // 0x1404a53b0
+    void* sub_1404ac880();                                    // 0x1404ac880
+
     CharaRide* GetRide() const { return m_ride610; }
     const LobbyGround* GetGround() const { return m_ground5b0; }
+    void SetVelocity(const Eva::EmVector& velocity) {
+        m_velocity810 = velocity;
+        m_velocity810.w = 1.0f;
+    }
+    int CanMoveCamera() const { return ~(m_flags3c8 >> 4) & 1; }
     int IsAirborne() const { return (m_flags3b4 & LOBBY_CHARA_AIRBORNE) != 0; }
 
     unsigned char m_pad008[0x394];     // +0x008
@@ -113,7 +139,7 @@ public:
     LobbyGround* m_ground5b0;          // +0x5b0
     unsigned char m_pad5b8[0x40];      // +0x5b8
     void* m_unk5f8;                    // +0x5f8
-    unsigned char m_pad600[0x8];       // +0x600
+    LobbyCharaUnk600* m_unk600;        // +0x600
     void* m_follow608;                 // +0x608 GUESS: what the character follows
     CharaRide* m_ride610;              // +0x610
     unsigned char m_pad618[0x10];      // +0x618

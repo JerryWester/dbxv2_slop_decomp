@@ -48,5 +48,7 @@ private:
     int m_mode;             // +0x1e0, Mode
     CmnSetting* m_setting;  // +0x1e8
     ButtonGuide* m_guide;   // +0x1f0
+    unsigned char m_unknown1f8[8];
 };
+static_assert(sizeof(SearchSetting) == 0x200, "allocation in FlowAvatarSearch");
 }}}  // namespace XG::Game::Menu

@@ -126,20 +126,6 @@ public:
         float unk48;
     };
 
-    // GUESS: names. SceneSSPLManager copies the first 16 bytes of the
-    // current state and checks only `enable`.
-    struct SSPLConfig {
-        union {
-            __m128 v;
-            struct {
-                int enable;
-                int unk04;
-                int unk08;
-                int unk0c;
-            };
-        };
-    };
-
     typedef std::function<float()> ElapsedTimeFunc;
     typedef std::function<std::unique_ptr<FileLoaderInterface>(int)> FileLoaderFactory;
 
@@ -236,18 +222,9 @@ public:
     MainFrameCapture& GetMainFrameCapture();
     unsigned int GetTextureHandle(CanvasId id);
 
-    SSPLConfig GetSSPLConfig() const { return *reinterpret_cast<const SSPLConfig*>(&m_current_state); }  // GUESS: name
-    // GUESS: names. The sub scene procedures copy these 16 bytes of the
-    // current (target) state and check one word of them.
-    SSPLConfig GetCurrentState10() const { return *reinterpret_cast<const SSPLConfig*>(&m_current_state.unk10); }
-    SSPLConfig GetCurrentTargetState10() const {
-        return *reinterpret_cast<const SSPLConfig*>(&m_current_target_state.unk10);
-    }
-    GameRenderPassTargetState GetCurrentTargetStateCopy() const { return m_current_target_state; }  // GUESS: name
-    // GUESS: name. x is the edge width the portrait edge filter uses.
-    const Eva::EmVector& GetPortraitEdge() const {
-        return *reinterpret_cast<const Eva::EmVector*>(&m_current_target_state);
-    }
+    // GUESS: names. Callers copy the whole state and then check one field of it.
+    GameRenderPassState GetCurrentStateCopy() const { return m_current_state; }
+    GameRenderPassTargetState GetCurrentTargetStateCopy() const { return m_current_target_state; }
 
     static void DrawRectangleScreenViewPos(Eva::EmDrawContext* context, float x, float y, float w, float h,
                                            float u, float v);
@@ -263,7 +240,7 @@ protected:
         if (state.unk50) {
             RenderPass::MakeMenuTaskStates(screen_num);
         } else {
-            RenderPass::MakeCommonTaskStates();
+            RenderPass::MakeCommonTaskStates(screen_num);
             RenderPass::MakeSceneTaskStates(screen_num);
             RenderPass::MakePostTaskStates(screen_num);
         }

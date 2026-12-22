@@ -5,7 +5,6 @@
 #include <algorithm>
 #include <cmath>
 #include <new>
-#include <utility>
 
 namespace XG {
 namespace Eva {
@@ -21,103 +20,87 @@ struct SelectedLight {
     float attenuation;
 };
 
-void insertLight(SelectedLight* lights, int& count, int capacity, const SelectedLight& entry) {
+inline int clampLights(int count) {
+    if (count < 1) return 1;
+    return count > shader_light_slots ? shader_light_slots : count;
+}
+
+// Keeps lights sorted by falling intensity; the weakest one drops out of a full list.
+inline void insertLight(SelectedLight* lights, int& count, const int& capacity, const EmLight* light, float intensity,
+                        float attenuation) {
     int index = 0;
-    while (index < count && !(entry.intensity >= lights[index].intensity))
-        ++index;
-    if (index == capacity)
-        return;
-    for (int i = (std::min)(count, capacity - 1); i > index; --i)
-        lights[i] = lights[i - 1];
-    lights[index] = entry;
-    if (count < capacity)
-        ++count;
+    for (; index < count; ++index) {
+        if (!lights[index].light) break;
+        if (intensity >= lights[index].intensity) {
+            for (int i = (std::min)(count, capacity - 1); i > index; --i) lights[i] = lights[i - 1];
+            break;
+        }
+    }
+    count = count >= capacity ? count : count + 1;
+    if (index < capacity) {
+        lights[index].intensity = intensity;
+        lights[index].attenuation = attenuation;
+        lights[index].light = light;
+    }
 }
 
-EmVector normalizeLightDirection(EmVector direction) {
-    const float length = sqrtf((direction.y * direction.y + direction.x * direction.x) + direction.z * direction.z);
-    if (length != 0.0f)
-        direction.v = _mm_mul_ps(direction.v, _mm_set1_ps(1.0f / length));
-    return direction;
+// EmLight::IsEnable, inlined.
+inline int isEnable(const EmLight* light, unsigned int mask) {
+    return (mask & (light->m_enable_mask & ~light->m_disable_mask)) != 0;
 }
 
-EmVector lightDirection(const EmLight& light, const EmLightTarget& target) {
-    if (light.m_type == 0)
-        return light.m_direction;
-    return normalizeLightDirection(target.sphere - light.m_position);
+inline EmVector normalize(const EmVector& v) {
+    EmVector r = v;
+    const float length = sqrtf((r.x * r.x + r.y * r.y) + r.z * r.z);
+    if (length != 0.0f) r.v = _mm_mul_ps(r.v, _mm_set1_ps(1.0f / length));
+    return r;
 }
 
-void mergeColor(EmVector& accumulated, const EmColor& color, float attenuation) {
-    const float intensity = color.a * attenuation;
-    if (!(intensity > 0.0f))
-        return;
-    const float weight = intensity / (intensity + accumulated.w);
-    if (weight == 0.0f)
-        return;
-    const auto value = _mm_setr_ps(color.r, color.g, color.b, intensity);
-    const auto weighted = _mm_mul_ps(value, _mm_set1_ps(weight));
-    const auto previous = _mm_mul_ps(accumulated.v, _mm_set1_ps(1.0f - weight));
-    accumulated.v = _mm_max_ps(_mm_add_ps(weighted, previous), _mm_setzero_ps());
+inline void setLightDirection(EmShaderContext& shader, const EmVector& direction, unsigned int slot) {
+    if (slot <= 3) shader.m_light_direction[slot] = direction;
+}
+
+inline void setLightDiffuse(EmShaderContext& shader, const EmColor& color, unsigned int slot) {
+    if (slot <= 3) reinterpret_cast<EmColor&>(shader.m_light_diffuse[slot]) = color;
+}
+
+inline void setLightSpecular(EmShaderContext& shader, const EmColor& color, unsigned int slot) {
+    if (slot <= 3) reinterpret_cast<EmColor&>(shader.m_light_specular[slot]) = color;
+}
+
+// Blends color into merged, weighted by the alpha values.
+inline void mergeColor(EmColor& merged, const EmColor& color) {
+    if (!(color.a > 0.0f)) return;
+    const float weight = color.a / (color.a + merged.a);
+    if (weight == 0.0f) return;
+    const float rest = 1.0f - weight;
+    EmColor c;
+    c.Set(color.r * weight + merged.r * rest, color.g * weight + merged.g * rest,
+          color.b * weight + merged.b * rest, color.a * weight + merged.a * rest);
+    merged.r = c.r >= 0.0f ? c.r : 0.0f;
+    merged.g = c.g >= 0.0f ? c.g : 0.0f;
+    merged.b = c.b >= 0.0f ? c.b : 0.0f;
+    merged.a = c.a >= 0.0f ? c.a : 0.0f;
 }
 
 }  // namespace
 
 const EmLightSystemDesc EmLightSystem::s_DefaultDesc = {4, 32};
 
-EmLightSystem::EmLightSystem(void* work)
-    : m_storage(nullptr), m_active_count(0), m_lights(nullptr), m_free_lights(nullptr),
-      m_first(nullptr), m_last(nullptr) {
-    const auto& desc = work ? *static_cast<const EmLightSystemDesc*>(work) : s_DefaultDesc;
-    m_capacity = (std::max)(1, desc.virtual_lights);
-    m_assigned_count = (std::max)(1, (std::min)(shader_light_slots, desc.assigned_lights));
-    const auto light_bytes = static_cast<std::size_t>(m_capacity) * sizeof(EmLight);
-    m_storage = xgHeapAlloc(light_bytes + static_cast<std::size_t>(m_capacity) * sizeof(EmLight*), 16);
-    if (!m_storage) {
-        m_capacity = 0;
-        return;
-    }
-    m_lights = new (m_storage) EmLight[m_capacity];
-    m_free_lights = reinterpret_cast<EmLight**>(static_cast<unsigned char*>(m_storage) + light_bytes);
+EmLightSystem::EmLightSystem(void* work) {
+    const EmLightSystemDesc* desc = work ? static_cast<const EmLightSystemDesc*>(work) : &s_DefaultDesc;
+    m_active_count = 0;
+    m_capacity = (std::max)(1, desc->virtual_lights);
+    m_assigned_count = clampLights(desc->assigned_lights);
+    const std::size_t light_bytes = (sizeof(EmLight) * m_capacity + 7) & ~static_cast<std::size_t>(7);
+    unsigned char* storage = static_cast<unsigned char*>(xgHeapAlloc(light_bytes + sizeof(EmLight*) * m_capacity, 16));
+    m_storage = storage;
+    m_lights = new (storage) EmLight[m_capacity];
+    m_free_lights = reinterpret_cast<EmLight**>(storage + light_bytes);
     for (int i = 0; i < m_capacity; ++i)
-        m_free_lights[i] = m_lights + i;
-}
-
-EmLightSystem::EmLightSystem(const EmLightSystem& other)
-    : m_storage(nullptr), m_active_count(0), m_capacity(0), m_assigned_count(other.m_assigned_count),
-      m_lights(nullptr), m_free_lights(nullptr), m_first(nullptr), m_last(nullptr) {
-    *this = other;
-}
-
-EmLightSystem& EmLightSystem::operator=(const EmLightSystem& other) {
-    if (this != &other) {
-        EmLightSystemDesc desc{other.m_assigned_count, other.m_capacity};
-        EmLightSystem copy(&desc);
-        if (other.m_capacity && !copy.m_storage)
-            return *this;
-        copy.m_capacity = other.m_capacity;
-        copy.m_active_count = other.m_active_count;
-        const auto remap = [&](const EmLight* light) {
-            return light ? copy.m_lights + (light - other.m_lights) : nullptr;
-        };
-        for (int i = 0; i < other.m_capacity; ++i) {
-            copy.m_lights[i] = other.m_lights[i];
-            copy.m_lights[i].m_previous = remap(other.m_lights[i].m_previous);
-            copy.m_lights[i].m_next = remap(other.m_lights[i].m_next);
-            copy.m_free_lights[i] = remap(other.m_free_lights[i]);
-        }
-        copy.m_first = remap(other.m_first);
-        copy.m_last = remap(other.m_last);
-
-        std::swap(m_storage, copy.m_storage);
-        std::swap(m_active_count, copy.m_active_count);
-        std::swap(m_capacity, copy.m_capacity);
-        std::swap(m_assigned_count, copy.m_assigned_count);
-        std::swap(m_lights, copy.m_lights);
-        std::swap(m_free_lights, copy.m_free_lights);
-        std::swap(m_first, copy.m_first);
-        std::swap(m_last, copy.m_last);
-    }
-    return *this;
+        m_free_lights[i] = &m_lights[i];
+    m_first = nullptr;
+    m_last = nullptr;
 }
 
 EmLightSystem::~EmLightSystem() {
@@ -175,45 +158,52 @@ void EmLightSystem::AssignLight(const EmLightTarget& target, unsigned int mask) 
     AssignLight(EmDraw::GetInstance()->m_contexts[0], target, mask);
 }
 
-__declspec(noinline) void EmLightSystem::AssignLight(EmDrawContext* context, const EmLightTarget& target,
-                                                   unsigned int mask) {
-    SelectedLight preferred[shader_light_slots]{};
-    SelectedLight remaining[shader_light_slots]{};
+void EmLightSystem::AssignLight(EmDrawContext* context, const EmLightTarget& target,
+                                unsigned int mask) {
+    SelectedLight preferred[shader_light_slots] = {};
+    SelectedLight remaining[shader_light_slots] = {};
     int preferred_count = 0;
     int remaining_count = 0;
-    for (auto* light = m_first; light; light = light->m_next) {
-        SelectedLight entry{light, 0.0f, 0.0f};
-        if (!(mask & (light->m_enable_mask & ~light->m_disable_mask)) ||
-            !light->CalcLuminance(target, entry.intensity, entry.attenuation))
-            continue;
+    for (const EmLight* light = m_first; light; light = light->m_next) {
+        if (!isEnable(light, mask)) continue;
+        float intensity, attenuation;
+        if (!light->CalcLuminance(target, intensity, attenuation)) continue;
         if (light->m_flag & priority_light)
-            insertLight(preferred, preferred_count, m_assigned_count, entry);
+            insertLight(preferred, preferred_count, m_assigned_count, light, intensity, attenuation);
         else
-            insertLight(remaining, remaining_count, m_assigned_count, entry);
+            insertLight(remaining, remaining_count, m_assigned_count, light, intensity, attenuation);
     }
-    for (int i = 0; i < remaining_count && preferred_count < m_assigned_count; ++i)
+    for (int i = 0; preferred_count < m_assigned_count && i < remaining_count; ++i)
         preferred[preferred_count++] = remaining[i];
 
-    if (!context)
-        context = EmDraw::GetInstance()->m_contexts[0];
-    auto& shader = context->m_shader_context;
+    if (!context) context = EmDraw::GetInstance()->m_contexts[0];
+    EmShaderContext& shader = context->m_shader_context;
     for (int i = 0; i < preferred_count; ++i) {
-        const auto& entry = preferred[i];
-        const auto& light = *entry.light;
-        EmVector diffuse, specular;
-        diffuse.v = light.m_diffuse.v;
-        specular.v = light.m_specular.v;
-        if (light.m_type != 0) {
-            diffuse.w *= entry.attenuation;
-            specular.w *= entry.attenuation;
+        const EmLight* light = preferred[i].light;
+        switch (light->m_type) {
+        case 0:
+            setLightDirection(shader, light->m_direction, i);
+            setLightDiffuse(shader, light->m_diffuse, i);
+            setLightSpecular(shader, light->m_specular, i);
+            break;
+        case 1:
+        case 2:
+        case 3: {
+            EmVector direction = normalize(target.sphere - light->m_position);
+            EmColor diffuse = light->m_diffuse;
+            EmColor specular = light->m_specular;
+            diffuse.a *= preferred[i].attenuation;
+            specular.a *= preferred[i].attenuation;
+            setLightDiffuse(shader, diffuse, i);
+            setLightSpecular(shader, specular, i);
+            setLightDirection(shader, direction, i);
+            break;
         }
-        shader.m_light_direction[i] = lightDirection(light, target);
-        shader.m_light_diffuse[i] = diffuse;
-        shader.m_light_specular[i] = specular;
+        }
     }
     for (int i = preferred_count; i < m_assigned_count; ++i) {
-        shader.m_light_diffuse[i].v = EmMathConst::cZero.v;
-        shader.m_light_specular[i].v = EmMathConst::cZero.v;
+        setLightDiffuse(shader, EmMathConst::cZero, i);
+        setLightSpecular(shader, EmMathConst::cZero, i);
     }
 }
 
@@ -221,33 +211,52 @@ void EmLightSystem::AssignMergeLight(const EmLightTarget& target, unsigned int m
     AssignMergeLight(EmDraw::GetInstance()->m_contexts[0], target, mask);
 }
 
-__declspec(noinline) void EmLightSystem::AssignMergeLight(EmDrawContext* context, const EmLightTarget& target,
-                                                        unsigned int mask) {
+void EmLightSystem::AssignMergeLight(EmDrawContext* context, const EmLightTarget& target,
+                                unsigned int mask) {
+    EmVector sum = EmMathConst::vZero;
     EmVector direction = EmMathConst::vZero;
-    EmVector diffuse(0.0f, 0.0f, 0.0f, 0.0f);
-    EmVector specular(0.0f, 0.0f, 0.0f, 0.0f);
-    for (auto* light = m_first; light; light = light->m_next) {
+    EmColor diffuse, specular;
+    diffuse.Set(0.0f, 0.0f, 0.0f, 0.0f);
+    specular.Set(0.0f, 0.0f, 0.0f, 0.0f);
+    for (const EmLight* light = m_first; light; light = light->m_next) {
+        if (!isEnable(light, mask)) continue;
         float intensity, attenuation;
-        if (!(mask & (light->m_enable_mask & ~light->m_disable_mask)) ||
-            !light->CalcLuminance(target, intensity, attenuation))
-            continue;
-        direction.v = _mm_add_ps(direction.v, _mm_mul_ps(lightDirection(*light, target).v, _mm_set1_ps(intensity)));
-        mergeColor(diffuse, light->m_diffuse, attenuation);
-        mergeColor(specular, light->m_specular, attenuation);
+        if (!light->CalcLuminance(target, intensity, attenuation)) continue;
+        switch (light->m_type) {
+        case 0:
+            direction.v = _mm_mul_ps(light->m_direction.v, _mm_set1_ps(intensity));
+            break;
+        case 1:
+        case 2:
+        case 3:
+            direction = normalize(target.sphere - light->m_position);
+            direction.v = _mm_mul_ps(direction.v, _mm_set1_ps(intensity));
+            break;
+        }
+        sum = sum + direction;
+        EmColor light_diffuse = light->m_diffuse;
+        EmColor light_specular = light->m_specular;
+        light_diffuse.a *= attenuation;
+        light_specular.a *= attenuation;
+        mergeColor(diffuse, light_diffuse);
+        mergeColor(specular, light_specular);
     }
-    direction.w = 0.0f;
-    if (direction.x == 0.0f && direction.y == 0.0f && direction.z == 0.0f)
-        direction.Set(-EmMathConst::vY.x, -EmMathConst::vY.y, -EmMathConst::vY.z, -EmMathConst::vY.w);
-    else
-        direction = normalizeLightDirection(direction);
+    sum.w = 0.0f;
+    const EmVector& zero = EmMathConst::vZero;
+    if (sum.x == zero.x && sum.y == zero.y && sum.z == zero.z && sum.w == zero.w) {
+        const EmVector& up = EmMathConst::vY;
+        direction = EmVector(-up.x, -up.y, -up.z, -up.w);
+    } else {
+        direction = normalize(sum);
+    }
 
-    auto& shader = context->m_shader_context;
-    shader.m_light_diffuse[0] = diffuse;
-    shader.m_light_specular[0] = specular;
-    shader.m_light_direction[0] = direction;
+    EmShaderContext& shader = context->m_shader_context;
+    setLightDiffuse(shader, diffuse, 0);
+    setLightSpecular(shader, specular, 0);
+    setLightDirection(shader, direction, 0);
     for (int i = 1; i < m_assigned_count; ++i) {
-        shader.m_light_diffuse[i].v = EmMathConst::cZero.v;
-        shader.m_light_specular[i].v = EmMathConst::cZero.v;
+        setLightDiffuse(shader, EmMathConst::cZero, i);
+        setLightSpecular(shader, EmMathConst::cZero, i);
     }
 }
 

@@ -10,6 +10,10 @@
 
 namespace XG {
 namespace Game {
+namespace Sound {
+class Handle;
+}
+
 namespace Lobby {
 
 class CharaShareStateFw : public CharaStateShareBase {
@@ -365,15 +369,21 @@ public:
         m_unknown68 = 0;
         m_timer190.m_value = 0;
     }
-    ~CharaShareStateRideBoost() override;
-    void vf01() override;
-    void vf02() override;
-    int vf03(float elapsed) override;
-    void vf04(float elapsed) override;
-    float vf05() override;
-    float vf06() override;
+    ~CharaShareStateRideBoost() override;  // 0x1404b8330
+    void vf01() override;                  // 0x1404b8470
+    void vf02() override;                  // 0x1404b83b0
+    int vf03(float elapsed) override;      // 0x1404b8660
+    void vf04(float elapsed) override;     // 0x1404b8650 (folded with RideFw and RideRun)
+    float vf05() override;                 // 0x1404b8410
+    float vf06() override;                 // 0x1404b8430
 
 private:
+    int GetStartAction();
+    int GetLoopAction();
+    int IsReadyToBoost();
+    void StopEffects();
+    void MarkBoosting();
+
     Eva::EmVector m_vec40;  // 0x40
     int m_unknown50;
     int m_unknown54;
@@ -383,7 +393,7 @@ private:
     int m_unknown64;
     int m_unknown68;
     int m_pad6c;
-    void* m_effects[36];    // 0x70
+    Sound::Handle* m_effects[36];  // 0x70
     LobbyFrameTimer m_timer190;
 };
 static_assert(sizeof(CharaShareStateRideBoost) == 0x1a0, "CharaShareStateRideBoost size");

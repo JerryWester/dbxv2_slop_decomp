@@ -132,6 +132,109 @@ class ImageRelativeTests(unittest.TestCase):
         self.assertIn((15, "symbol_%x" % (self.base + 0x3500), IMAGE_REL_AMD64_ADDR32NB), section.relocs)
         self.assertEqual(len(section.relocs), 3)
 
+    # Image base facts follow the control flow, not the address order.
+    def volatile_load(self, position=0):
+        # lea rcx, [rip + __ImageBase] at the given offset
+        return bytes.fromhex("488d0d") + struct.pack("<i", -self.rva - position - 7)
+
+    def external_call(self, position):
+        return b"\xe8" + struct.pack("<i", 0x4000 - (self.rva + position + 5))
+
+    def table_read(self):
+        # mov eax, dword ptr [rcx + rax*4 + RVA]
+        return bytes.fromhex("8b8481") + struct.pack("<I", 0x3500)
+
+    def nonvolatile_read(self):
+        # mov eax, dword ptr [r13 + rax*4 + RVA]
+        return bytes.fromhex("418b8485") + struct.pack("<I", 0x3500)
+
+    def image_relocations(self, code):
+        return [offset for offset, symbol, kind in self.extract(code).relocs
+                if kind == IMAGE_REL_AMD64_ADDR32NB and symbol == "symbol_%x" % (self.base + 0x3500)]
+
+    def test_call_on_another_path_does_not_clobber_the_image_base(self):
+        # lea; jne read; call external; ret; read:
+        code = (self.volatile_load() + b"\x75\x06" + self.external_call(9) + b"\xc3"
+                + self.table_read() + b"\xc3")
+        self.assertEqual(self.image_relocations(code), [18])
+
+    def test_image_base_loaded_on_one_path_only_is_not_known_at_the_join(self):
+        # jne read; lea; read:
+        code = b"\x75\x07" + self.volatile_load(2) + self.table_read() + b"\xc3"
+        self.assertEqual(self.image_relocations(code), [])
+
+    def test_call_on_one_path_clobbers_the_image_base_at_the_join(self):
+        # lea; jne read; call external; read:
+        code = (self.volatile_load() + b"\x75\x05" + self.external_call(9)
+                + self.table_read() + b"\xc3")
+        self.assertEqual(self.image_relocations(code), [])
+
+    def test_image_base_loaded_on_both_paths_is_known_at_the_join(self):
+        # jne second; lea; jmp read; second: lea; read:
+        code = (b"\x75\x09" + self.volatile_load(2) + b"\xeb\x07" + self.volatile_load(11)
+                + self.table_read() + b"\xc3")
+        self.assertEqual(self.image_relocations(code), [21])
+
+    def test_loop_backedge_decides_whether_the_image_base_survives(self):
+        # lea; loop: read; call external; jne loop; ret
+        volatile = (self.volatile_load() + self.table_read() + self.external_call(14)
+                    + b"\x75\xf2\xc3")
+        self.assertEqual(self.image_relocations(volatile), [])
+        nonvolatile = (self.image_base_load() + self.nonvolatile_read() + self.external_call(15)
+                       + b"\x75\xf1\xc3")
+        self.assertEqual(self.image_relocations(nonvolatile), [11])
+
+    def test_code_without_a_known_path_has_no_image_base(self):
+        code = self.volatile_load() + b"\xc3" + self.table_read() + b"\xc3"
+        self.assertEqual(self.image_relocations(code), [])
+
+    def test_second_function_under_one_symbol_loads_its_own_image_base(self):
+        # ret; padding; lea; read; ret
+        code = (b"\xc3" + b"\xcc" * 15 + self.volatile_load(16)
+                + self.table_read() + b"\xc3")
+        self.assertEqual(self.image_relocations(code), [26])
+
+    def test_image_base_register_copy(self):
+        # lea r13; mov rcx, r13; read
+        code = self.image_base_load() + bytes.fromhex("4c89e9") + self.table_read() + b"\xc3"
+        self.assertEqual(self.image_relocations(code), [13])
+
+    def switch(self, table):
+        # mov ecx, [r13 + rax*4 + table]; add rcx, r13; jmp rcx
+        return (bytes.fromhex("418b8c85") + struct.pack("<I", self.rva + table)
+                + bytes.fromhex("4c01e9ffe1"))
+
+    def test_image_base_reaches_the_cases_of_a_switch(self):
+        # The call in the first case is on another path than the second case.
+        first, second, table = 20, 26, 35
+        code = (self.image_base_load() + self.switch(table)
+                + self.external_call(first) + b"\xc3"
+                + self.nonvolatile_read() + b"\xc3"
+                + struct.pack("<2I", self.rva + first, self.rva + second))
+        section = self.extract(code)
+        self.assertEqual(self.image_relocations(code), [second + 4])
+        self.assertIn((table, "$L14@synthetic", IMAGE_REL_AMD64_ADDR32NB), section.relocs)
+        self.assertIn((table + 4, "$L1a@synthetic", IMAGE_REL_AMD64_ADDR32NB), section.relocs)
+
+    def test_adjacent_tables_belong_to_their_own_switch(self):
+        # The second switch follows a load of its own base register, which the
+        # cases of the first do not have. Its case must not become a target
+        # of the first switch, whose table ends where the second one starts.
+        second_switch, last, tables = 20, 40, 48
+        code = (self.image_base_load() + self.switch(tables)
+                # case of the first switch: lea rcx; mov ebx, [rcx + rax*4 + T2];
+                # add rbx, rcx; jmp rbx
+                + self.volatile_load(second_switch)
+                + bytes.fromhex("8b9c81") + struct.pack("<I", self.rva + tables + 4)
+                + bytes.fromhex("4801cbffe3") + b"\xcc"
+                # case of the second switch, which still has the base in rcx
+                + self.table_read() + b"\xc3"
+                + struct.pack("<2I", self.rva + second_switch, self.rva + last))
+        self.assertEqual(len(code), tables + 8)
+        section = self.extract(code)
+        self.assertEqual(self.image_relocations(code), [last + 3])
+        self.assertIn((tables, "$L14@synthetic", IMAGE_REL_AMD64_ADDR32NB), section.relocs)
+        self.assertIn((tables + 4, "$L28@synthetic", IMAGE_REL_AMD64_ADDR32NB), section.relocs)
 
     def indexed_lea(self, displacement=0x3500):
         # lea rsi, [rcx*4 + RVA]

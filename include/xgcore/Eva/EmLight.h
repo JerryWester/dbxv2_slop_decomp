@@ -85,6 +85,22 @@ public:
 
 // Retain canonical exports while allowing ordinary pair-setter inlining in xgcore.
 #ifdef XGCORE_EXPORTS
+inline EmLight::EmLight() : m_position(0.0f, 0.0f, 0.0f, 1.0f), m_direction(0.0f, -1.0f, 0.0f, 0.0f) {
+    m_diffuse.Set(1.0f, 1.0f, 1.0f, 1.0f);
+    m_specular.Set(0.0f, 0.0f, 0.0f, 0.0f);
+    m_type = 0;
+    m_flag = 0;
+    m_enable_mask = 0xffffffff;
+    m_disable_mask = 0;
+    m_attenuation_c = 1.0f;
+    m_attenuation_start = 0.0f;
+    m_attenuation_end = 0.0f;
+    m_inner_cone_angle = 0.0f;
+    m_outer_cone_angle = 0.0f;
+    m_previous = nullptr;
+    m_next = nullptr;
+}
+
 inline void EmLight::SetAttenuationRange(float start, float end) {
     m_attenuation_start = start;
     m_attenuation_end = end;
@@ -105,8 +121,6 @@ class XGCORE_API EmLightSystem {
 public:
     static EmLightSystem* Instantiate(const char* name, int line, const char* file, void* work);
     explicit EmLightSystem(void* work);
-    EmLightSystem(const EmLightSystem& other);
-    EmLightSystem& operator=(const EmLightSystem& other);
     virtual void Release();
     virtual ~EmLightSystem();
 
@@ -124,7 +138,10 @@ private:
     static const EmLightSystemDesc s_DefaultDesc;
 
     void* m_storage;          // 0x08
-    int m_active_count;       // 0x10
+    union {
+        int m_active_count;   // 0x10  lights in use
+        int m_free_index;     // 0x10  next entry of m_free_lights (GUESS: the implicit copies store this word twice)
+    };
     int m_capacity;           // 0x14
     int m_assigned_count;     // 0x18
     EmLight* m_lights;        // 0x20

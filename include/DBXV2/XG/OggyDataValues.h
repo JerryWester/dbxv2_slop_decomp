@@ -2,31 +2,62 @@
 #include <cstdarg>
 
 namespace XG {
-// Game-side value-array wrapper, called externally. RTTI and constructor give
-// a virtual destructor and this required 0x28-byte prefix. Value representation,
-// array stride and remaining API/ownership details are not recovered here.
+
+// One argument or result of a script call, in the form the movie library
+// takes it. GUESS: names.
+struct OggyDataValue {
+    enum Type {
+        kBoolean = 3,
+        kNumber = 4,
+        kString = 5,
+        kWideString = 6,
+    };
+
+    int type;
+    int unknown04;
+    void* unknown08;
+    union {
+        int boolean;
+        double number;
+        const char* string;
+        const wchar_t* wide_string;
+    };
+    int length;  // of a string, in characters
+    int unknown1c;
+};
+static_assert(sizeof(OggyDataValue) == 0x20, "OggyDataValue size");
+
+// The arguments of a script call; owns copies of its strings.
 class OggyDataValues {
 public:
     OggyDataValues();  // 0x1407973d0, empty until SetFormat
     explicit OggyDataValues(int count);
     virtual ~OggyDataValues();
-    void SetInt(int index, int value);
-    void SetWideString(int index, const wchar_t* value);
-    // GUESS: names (StoreTitle, #706). sub_140797a30 stores the value as a
-    // number (type 4, converted to double); sub_140797b80 copies a 32-byte UI
-    // value of type 3 or 4; sub_140797770 tests the number at +0x10.
-    void SetInt64(int index, long long value);
-    void SetValue(int index, const void* value);
-    int IsNonzero(int index) const;
-    // GUESS: name (OsqArchiveUI2, #844). sub_140797470 builds one value per
-    // format letter: i integer, b boolean, w wide string. Zero on failure.
-    int SetFormat(const char* format, va_list arguments);
+    void SetCount(unsigned int count);  // 0x140797800, frees the old values
+    void SetInt(unsigned int index, int value);  // 0x1407977b0, stores a boolean
+    void SetWideString(unsigned int index, const wchar_t* value);
+    // GUESS: names (StoreTitle, #706).
+    void SetInt64(unsigned int index, long long value);     // 0x140797a30
+    void SetValue(unsigned int index, const void* value);  // 0x140797b80, booleans and numbers only
+    int IsNonzero(unsigned int index) const;               // 0x140797770, of a boolean
+    long long GetInt64(unsigned int index) const;          // 0x140797790
+    // GUESS: name (OsqArchiveUI2, #844). Builds one value per format letter:
+    // b boolean, d double, i integer, s string, w wide string. Zero on failure.
+    int SetFormat(const char* format, va_list arguments);  // 0x140797470
     int GetCount() const;
     const void* GetData() const;
+
 private:
-    // Opaque words, not a byte buffer: retail callers carry no /GS cookie
-    // for this local (TtlDeckSelect::vf09, #568).
-    void* m_unknown08[4];
+    void Clear(unsigned int index);   // 0x1407979a0
+    void StoreBoolean(unsigned int index, int value);
+    void StoreNumber(unsigned int index, double value);
+    void StoreString(unsigned int index, const char* value);
+    void StoreWideString(unsigned int index, const wchar_t* value);
+
+    unsigned int m_count;      // +0x08
+    OggyDataValue* m_values;   // +0x10
+    wchar_t** m_wide_strings;  // +0x18
+    char** m_strings;          // +0x20
 };
 static_assert(sizeof(OggyDataValues) == 0x28, "observed local storage extent");
 }  // namespace XG

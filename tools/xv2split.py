@@ -414,6 +414,190 @@ def indexed_rva_fields(img, cs, code, va, roots, volatile):
     return found
 
 
+def image_relative_memory(mem, bases):
+    """True when exactly one term of the memory operand is an image base."""
+    if mem.base in bases:
+        return mem.index not in bases
+    return mem.index in bases and mem.scale == 1
+
+
+def case_offsets(img, code, va, starts, table):
+    """Offsets of the case labels in the dword table at offset TABLE.
+
+    STARTS are the offsets where some table may start: the table ends before
+    the next one, or at the first entry that is not a label in the code.
+    """
+    stop = min([t for t in starts if t > table] + [len(code)])
+    labels = set()
+    for entry in range(table, stop - 3, 4):
+        label = img.base + struct.unpack_from("<I", code, entry)[0] - va
+        if not 0 <= label < table:
+            break
+        labels.add(label)
+    return labels
+
+
+def image_base_flow(img, cs, code, va, roots, volatile):
+    """Find the registers that hold the image base before each instruction.
+
+    Returns ({address: registers}, {table offset: scale}): the second map has
+    the tables embedded in the function that image-relative operands index.
+
+    This is a forward data-flow pass over the control-flow graph. States are
+    intersected at joins, so a register counts only when it holds the image
+    base on every known path. Instructions without a known path to them are
+    absent from the first map: a missing relocation is better than a wrong one.
+    A symbol can span several leaf functions, so aligned code after padding
+    that nothing reaches is entered as a function of its own.
+    The targets of `switch` jumps come from the tables that the pass finds. It
+    repeats until it finds no further table, because a register jump that it
+    cannot trace to one table may go to the cases of any of them.
+    """
+    def loads_image_base(ins):
+        if ins.id != X.X86_INS_LEA:
+            return False
+        dst, src = ins.operands
+        return dst.size == 8 and src.mem.base == X.X86_REG_RIP \
+            and ins.address + ins.size + src.mem.disp == img.base
+
+    by_address = {ins.address: ins for ins in cs.disasm(code, va)}
+    if not any(map(loads_image_base, by_address.values())):
+        return {}, {}
+
+    # An operand may index a later table that the pass has not reached yet.
+    # Reading one table into the next would invent edges to the wrong switch.
+    starts = {img.base + (op.mem.disp & 0xFFFFFFFF) - va
+              for ins in by_address.values() for op in ins.operands
+              if op.type == X.X86_OP_MEM and op.mem.base != X.X86_REG_RIP
+              and op.mem.index and ins.disp_size == 4}
+
+    def root(reg):
+        return roots.get(reg, reg)
+
+    def held(state):
+        return {reg for reg, value in state.items() if value == "base"}
+
+    def table_operand(ins, state):
+        """(offset, scale) of the embedded table that INS indexes, if any."""
+        bases = held(state)
+        for op in ins.operands:
+            if op.type == X.X86_OP_MEM and image_relative_memory(op.mem, bases) \
+                    and (op.mem.index if op.mem.base in bases else op.mem.base):
+                offset = img.base + (op.mem.disp & 0xFFFFFFFF) - va
+                if 0 <= offset < len(code):
+                    return offset, op.mem.scale
+        return None
+
+    writes = {}
+
+    def transfer(ins, state):
+        """State after INS. Values: "base", or what a switch computes from it:
+        ("entry", table) and, once the image base is added, ("case", table)."""
+        fact = None
+        ops = ins.operands
+        if loads_image_base(ins):
+            fact = "base"
+        elif len(ops) == 2 and ops[0].type == X.X86_OP_REG:
+            dst, src = ops
+            if ins.id == X.X86_INS_MOV and src.type == X.X86_OP_REG and dst.size == 8:
+                fact = state.get(src.reg)
+            elif ins.id == X.X86_INS_MOV and src.type == X.X86_OP_MEM and dst.size == 4:
+                table = table_operand(ins, state)
+                if table and table[1] == 4:
+                    fact = ("entry", table[0])
+            elif ins.id == X.X86_INS_ADD and src.type == X.X86_OP_REG and dst.size == 8:
+                values = state.get(dst.reg), state.get(src.reg)
+                entry = next((v for v in values if v and v[0] == "entry"), None)
+                if entry and "base" in values:
+                    fact = ("case", entry[1])
+        # Include subregister writes: writing EAX also destroys an image base
+        # held in RAX. Calls preserve only the x64 nonvolatile registers.
+        if ins.address not in writes:
+            writes[ins.address] = {root(reg) for reg in ins.regs_access()[1]}
+            if ins.id == X.X86_INS_CALL:
+                writes[ins.address] |= volatile
+        result = {reg: value for reg, value in state.items() if reg not in writes[ins.address]}
+        if fact:
+            result[root(ops[0].reg)] = fact
+        return result
+
+    def successors(ins, state, tables):
+        fallthrough = ins.address + ins.size
+        if ins.group(X.X86_GRP_RET):
+            return []
+        if not ins.group(X.X86_GRP_JUMP) and not (
+                ins.group(X.X86_GRP_BRANCH_RELATIVE) and ins.id != X.X86_INS_CALL):
+            return [fallthrough]
+        op = ins.operands[0]
+        if op.type == X.X86_OP_IMM:
+            return [op.imm] if ins.id == X.X86_INS_JMP else [op.imm, fallthrough]
+        if op.type == X.X86_OP_MEM:
+            return []                     # tail call through a pointer
+        # A register jump that is not understood may be any of the switches.
+        value = state.get(op.reg)
+        used = [value[1]] if value and value[0] == "case" else [
+            table for table, scale in tables.items() if scale == 4]
+        return [va + label for table in used
+                for label in case_offsets(img, code, va, starts, table)]
+
+    def spread(address, incoming, tables):
+        """Enter a function at ADDRESS with no facts and update all it reaches."""
+        incoming[address] = {}
+        pending = [address]
+        while pending:
+            address = pending.pop()
+            ins = by_address.get(address)
+            if ins is None:
+                # Data decoded in address order hid the start of this one.
+                ins = next(cs.disasm(code[address - va:address - va + 15], address, 1), None)
+                if ins is None:
+                    continue
+                by_address[address] = ins
+            state = transfer(ins, incoming[address])
+            for target in successors(ins, incoming[address], tables):
+                if not va <= target < va + len(code):
+                    continue
+                previous = incoming.get(target)
+                merged = state if previous is None else {
+                    reg: value for reg, value in previous.items() if state.get(reg) == value}
+                if merged != previous:
+                    incoming[target] = merged
+                    pending.append(target)
+
+    def indexed_tables(incoming):
+        operands = (table_operand(by_address[address], state)
+                    for address, state in incoming.items() if address in by_address)
+        return dict(filter(None, operands))
+
+    def next_function(incoming, tables):
+        """The first aligned code after padding that nothing reaches yet."""
+        padding = False
+        for address, ins in sorted(by_address.items()):
+            if address - va >= min(tables, default=len(code)):
+                break
+            if padding and address % 16 == 0 and address not in incoming \
+                    and ins.id != X.X86_INS_INT3:
+                return address
+            padding = ins.id == X.X86_INS_INT3
+        return None
+
+    entries = [va]
+    tables = {}
+    while True:
+        incoming = {}
+        for entry in entries:
+            if entry not in incoming:
+                spread(entry, incoming, tables)
+        found = indexed_tables(incoming)
+        if not found.keys() <= tables.keys():
+            tables = {**tables, **found}
+            continue
+        entry = next_function(incoming, found)
+        if entry is None:
+            return {address: held(state) for address, state in incoming.items()}, found
+        entries.append(entry)
+
+
 def cut_function(img, cs, namer, va, size, name):
     B = img.base
     data = bytearray(img.mem[va - B: va - B + size])
@@ -430,8 +614,6 @@ def cut_function(img, cs, namer, va, size, name):
     # A static address may omit the dynamic index. For scale-one SIB forms,
     # x64 can also encode the image base as the index and the dynamic register
     # as the base. Other large displacements can still be object offsets.
-    base_regs = set()
-    bases_at = {}
     roots = {}
     groups = ["RAX EAX AX AL AH", "RBX EBX BX BL BH", "RCX ECX CX CL CH",
               "RDX EDX DX DL DH", "RSI ESI SI SIL", "RDI EDI DI DIL",
@@ -442,38 +624,14 @@ def cut_function(img, cs, namer, va, size, name):
         roots.update((reg, registers[0]) for reg in registers)
     volatile = {getattr(X, "X86_REG_" + reg)
                 for reg in ("RAX", "RCX", "RDX", "R8", "R9", "R10", "R11")}
-    for ins in cs.disasm(bytes(data), va):
-        bases_at[ins.address] = base_regs.copy()
-        # Include subregister writes: writing EAX also destroys an image base
-        # held in RAX. Calls preserve only the x64 nonvolatile registers.
-        base_regs.difference_update(roots.get(reg, reg) for reg in ins.regs_access()[1])
-        if ins.id == X.X86_INS_CALL:
-            base_regs.difference_update(volatile)
-        if ins.id == X.X86_INS_LEA and ins.operands[1].mem.base == X.X86_REG_RIP \
-                and ins.operands[0].size == 8 \
-                and ins.address + ins.size + ins.operands[1].mem.disp == B:
-            base_regs.add(ins.operands[0].reg)
 
-    def image_relative_memory(mem, address):
-        bases = bases_at[address]
-        if mem.base in bases:
-            return mem.index not in bases
-        return mem.index in bases and mem.scale == 1
+    # Pass 1: follow the image base along every path, and find the start of
+    # embedded data (jump tables at the tail).
+    bases_at, tables = image_base_flow(img, cs, bytes(data), va, roots, volatile)
+    code_end = min(tables, default=size)
 
-    def has_dynamic_index(mem, address):
-        return bool(mem.index if mem.base in bases_at[address] else mem.base)
-
-    # Pass 1: find the start of embedded data (jump tables at the tail).
-    tables = {}   # offset -> scale
-    code_end = size
-    for ins in cs.disasm(bytes(data), va):
-        for op in ins.operands:
-            if op.type == X.X86_OP_MEM and image_relative_memory(op.mem, ins.address) \
-                    and has_dynamic_index(op.mem, ins.address) \
-                    and va <= B + (op.mem.disp & 0xFFFFFFFF) < va + size:
-                tables[(op.mem.disp & 0xFFFFFFFF) + B - va] = op.mem.scale
-    if tables:
-        code_end = min(tables)
+    def is_image_relative(mem, address):
+        return image_relative_memory(mem, bases_at.get(address, ()))
 
     # Pass 2: code relocations.
     for ins in cs.disasm(bytes(data[:code_end]), va):
@@ -498,7 +656,7 @@ def cut_function(img, cs, namer, va, size, name):
                     sym, add = namer(t)
                 struct.pack_into("<i", data, off + disp_off, add)
                 sec.relocs.append((off + disp_off, sym, IMAGE_REL_AMD64_REL32 + tail))
-            elif op.type == X.X86_OP_MEM and image_relative_memory(op.mem, ins.address) \
+            elif op.type == X.X86_OP_MEM and is_image_relative(op.mem, ins.address) \
                     and img.text[0] <= (op.mem.disp & 0xFFFFFFFF) < img.size and op.mem.disp > 0x1000:
                 # Image-base-relative jump tables, static arrays and addresses.
                 t = B + (op.mem.disp & 0xFFFFFFFF)

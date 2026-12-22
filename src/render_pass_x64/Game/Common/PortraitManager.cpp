@@ -47,7 +47,7 @@ inline EmVector cross3(const EmVector& a, const EmVector& b) {
 }
 
 // Push a priority with the given sub scene and pass.
-inline void pushPriority(EmGeDeviceContext* device, unsigned int sub, int pass) {
+__forceinline void pushPriority(EmGeDeviceContext* device, unsigned int sub, int pass) {
     device->PushPriority();
     device->SetPrioritySubScene(sub);
     device->SetPriorityPass((EmPriorityPass)pass);
@@ -280,13 +280,14 @@ int PortraitUnit::Render(EmDrawContext* context) {
     DfdAaParam saved_dfd;
     scene->GetDfdAutoAdjustment(saved_dfd);
     DfdAaParam dfd;
-    dfd.enable = 1;
     if (params.use_dfd) {
+        dfd.enable = 1;
         dfd.v0 = params.dfd_unk0;
         dfd.v1 = params.dfd_unk1;
         dfd.v2 = params.dfd_unk2;
         dfd.v3 = params.dfd_unk3;
     } else {
+        dfd.enable = 1;
         dfd.v0 = 0.0f;
         dfd.v1 = 20.0f;
         dfd.v2 = 0.07f;
@@ -509,7 +510,9 @@ int PortraitManager::renderEdgeFilterForPortrait(EmDrawContext* context, Portrai
     EmGeDeviceContext* device = context->GetGeDeviceContext();
     EmCanvasPortfolio* portfolio = EmCanvasPortfolio::GetInstance();
     const PortraitTypeParams& params = m_config.types[unit.type];
-    EmVector edge = GameRenderPass::GetInstancePtr()->GetPortraitEdge();
+    GameRenderPassTargetState state = GameRenderPass::GetInstancePtr()->GetCurrentTargetStateCopy();
+    // GUESS: name. x is the edge width.
+    const EmVector& edge = *reinterpret_cast<const EmVector*>(&state);
     GE::Blend blend = {0x6250625};
     device->SetBlendState(0, blend);
     device->SetZBufferState(0, 0);
@@ -524,10 +527,10 @@ int PortraitManager::renderEdgeFilterForPortrait(EmDrawContext* context, Portrai
     unsigned int width;
     unsigned int height;
     portfolio->GetCanvas(source)->GetPixelSizeTex(width, height);
-    post.width = (float)width;
-    post.height = (float)height;
     post.target_width = (float)width;
+    post.width = (float)width;
     post.target_height = (float)height;
+    post.height = (float)height;
     float x;
     float y;
     float w;
