@@ -803,7 +803,7 @@ complete = false
 [[unit]]
 name = "Game/Common/TtlSoundUtil"
 complete = false
-functions = ["0x1408a4750", "0x1408a4800", "0x1408a4a70", "0x1408a4ac0", "0x1408a4b50", "0x1408a4ba0", "0x1408a4be0"]
+functions = ["0x1408a4750", "0x1408a4800", "0x1408a4a70", "0x1408a4ac0", "0x1408a4b50", "0x1408a4ba0", "0x1408a4be0", "0x1408a4c40", "0x1408a4c50"]
 
 [[unit]]
 name = "Game/Corn/CTransDataBuffer"

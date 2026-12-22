@@ -8,6 +8,8 @@ void FadeToSoundCue(int bank, int cue, int release_ms);  // 0x1408a4ac0
 void PlayIndexedSoundCue(int index, int cue);  // 0x1408a4b50
 void StopTitleSound();  // 0x1408a4ba0
 void FadeTitleSound(int release_ms);  // 0x1408a4be0
+void StopSoundPlayback(int cue, int playback_low);  // GUESS, 0x1408a4c40
+void StopFixedTitleCue();  // GUESS, 0x1408a4c50
 }}}
 namespace XG { namespace Game { namespace Menu {
 // Retain the existing TtlCmnList caller's declaration. Return contract remains
