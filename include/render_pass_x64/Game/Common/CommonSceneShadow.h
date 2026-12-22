@@ -12,6 +12,12 @@ namespace Eva { class EmCamera; }
 namespace Game {
 namespace Common {
 
+// An EmColor with a constructor. Retail sets these colours in member order, one float at a time. xgcore
+// initializes EmColor with braces, so EmColor itself stays an aggregate.
+struct SceneColor : Eva::EmColor {
+    SceneColor(float r_, float g_, float b_, float a_) { Set(r_, g_, b_, a_); }
+};
+
 // GUESS: names of the fields no setter covers.
 struct ShadowParam {
     // Defaults as expanded in DBXV2 (LoadQuest 0x140562f40).
@@ -24,8 +30,8 @@ struct ShadowParam {
           scene_aabb_min(10000.0f, 10000.0f, 10000.0f, 1.0f), scene_aabb_max(-10000.0f, -10000.0f, -10000.0f, 1.0f),
           force_scene_min_y(0), scene_min_y(-10000.0f), aabb_floor_height(-10000.0f), aabb_ceiling_height(10000.0f) {}
 
-    Eva::EmVector unk00;                 // 0x00, GUESS: two shadow colours
-    Eva::EmVector unk10;                 // 0x10
+    SceneColor unk00;                    // 0x00, GUESS: two shadow colours
+    SceneColor unk10;                    // 0x10
     int perspective;                     // 0x20
     int lispsm;                          // 0x24
     int moving_aabb;                     // 0x28

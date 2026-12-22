@@ -64,20 +64,20 @@ struct GameRenderPassTargetState {
     int unk18;
     float unk1c;
     float unk20;
-    float unk24;
+    int unk24;
     float unk28;
     float unk2c;
     Eva::EmColor color;  // 0x30
-    float unk40;
+    int unk40;
     float unk44;
     float unk48;
     float unk4c;
     float unk50;
     float unk54;
-    float unk58;
+    int unk58;
     float unk5c;
     float unk60;
-    float unk64;
+    int unk64;
     float unk68;
     float unk6c;
     float unk70;

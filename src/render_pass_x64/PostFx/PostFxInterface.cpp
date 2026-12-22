@@ -87,14 +87,14 @@ unsigned int PostFxInterface::GetLastHudCharaEdgeLineTexture() const {
         : INVALID_CANVAS;
 }
 
-unsigned int PostFxInterface::GetLastPostFxResultBuffer() const {
+inline unsigned int PostFxInterface::GetLastPostFxResultBuffer() const {
     if (m_init_config.has_result_buffer != 0 && m_init_config.last_result_texture != INVALID_CANVAS) {
         return m_init_config.last_result_buffer;
     }
     return INVALID_CANVAS;
 }
 
-unsigned int PostFxInterface::GetLastPostFxResultTexture() const {
+inline unsigned int PostFxInterface::GetLastPostFxResultTexture() const {
     if (m_init_config.has_result_buffer != 0 && m_init_config.last_result_texture != INVALID_CANVAS) {
         return m_init_config.last_result_texture;
     }
@@ -228,12 +228,11 @@ void PostFxInterface::SetScreenNum(unsigned int num) {
 
 inline int PostFxInterface::checkAndResetFinalizeRequested() {
     MonitorLock lock(m_monitor);
-    int requested = 0;
     if (m_finalize_request > 0) {
         m_finalize_request = 0;
-        requested = 1;
+        return 1;
     }
-    return requested;
+    return 0;
 }
 
 unsigned int PostFxInterface::getAdditionalOutputBuffer() {
@@ -255,13 +254,7 @@ inline int PostFxInterface::isOutputResultToSystemBuffer() const {
 }
 
 inline int PostFxInterface::isOutputResultToTempBuffer() const {
-    if (m_init_config.output_to_temp_flag != 0) {
-        return 1;
-    }
-    if (m_init_config.has_result_buffer != 0) {
-        return 1;
-    }
-    return 0;
+    return m_init_config.output_to_temp_flag || m_init_config.has_result_buffer;
 }
 
 inline void PostFxInterface::setContextInitPhase(PfxContextInitPhase phase) {
@@ -280,6 +273,41 @@ void PostFxInterface::setFinalizeRequest(int req) {
 
 int PostFxInterface::testContextInitPhase(PfxContextInitPhase phase) const {
     return m_context_init_phase == phase;
+}
+
+PostFxInitConfig& PostFxInitConfig::operator=(const PostFxInitConfig& other) {
+    Copy(other);
+    return *this;
+}
+
+void PostFxInitConfig::Copy(const PostFxInitConfig& other) {
+    color_canvas = other.color_canvas;
+    unk04 = other.unk04;
+    unk08 = other.unk08;
+    unk0c = other.unk0c;
+    depth_canvas = other.depth_canvas;
+    has_result_buffer = other.has_result_buffer;
+    last_result_buffer = other.last_result_buffer;
+    last_result_texture = other.last_result_texture;
+    flags = other.flags;
+    output_to_system_flag0 = other.output_to_system_flag0;
+    output_to_system_flag1 = other.output_to_system_flag1;
+    for (int i = 0; i < SCREEN_MAX; ++i) {
+        screen_color[i] = other.screen_color[i];
+        screen_color2[i] = other.screen_color2[i];
+        screen_depth[i] = other.screen_depth[i];
+    }
+    output_to_temp_flag = other.output_to_temp_flag;
+    last_hud_chara_edge_line_buffer = other.last_hud_chara_edge_line_buffer;
+    last_hud_chara_edge_line_texture = other.last_hud_chara_edge_line_texture;
+    get_camera = other.get_camera;
+    get_prev_camera = other.get_prev_camera;
+    frame_rate = other.frame_rate;
+    unkac = other.unkac;
+    unkb0 = other.unkb0;
+    unkb4 = other.unkb4;
+    unkb8 = other.unkb8;
+    unkbc = other.unkbc;
 }
 
 PostFxInterface::PostFxInterface()
@@ -301,11 +329,11 @@ PostFxInterface::PostFxInterface()
       m_prev_camera_getter(nullptr),
       m_current_depth_factor_constant(nullptr),
       m_screen_num(1),
-      m_active_screen(0),
-      m_additional_output_buffer(INVALID_CANVAS) {
+      m_active_screen(0) {
     m_samplers[0] = INVALID_CANVAS;
     m_samplers[1] = INVALID_CANVAS;
     m_samplers[2] = INVALID_CANVAS;
+    m_additional_output_buffer = INVALID_CANVAS;
 }
 
 PostFxInterface::~PostFxInterface() {
@@ -428,7 +456,7 @@ void PostFxInterface::updateYebisPfxState() {
     m_runtime_state.clear_feedback_requested = (prev.feedback_enable && !cur.feedback_enable) ? 1 : 0;
     m_runtime_state.uses_opt_depth_factor = (UsesOptimizedDepthFactor() != 0) ? 1 : 0;
     if (m_state_mgr->m_ctrlr) {
-        m_state_mgr->m_ctrlr->vf07(&m_runtime_state.ctrlr_data_ptr);
+        m_state_mgr->m_ctrlr->Swap(&m_runtime_state.ctrlr_data);
     }
     m_current_depth_factor_constant = nullptr;
     m_cur_frame_states[m_active_screen] = cur;
@@ -495,12 +523,14 @@ struct CmdSetDestinationParam {
     unsigned int format;
 };
 
+// D3D11_RENDER_TARGET_VIEW_DESC.
 struct D3D11RtvDescMin {
     unsigned int Format;
     unsigned int ViewDimension;
-    unsigned int u08;
-    unsigned int u0c;
-    unsigned int u10;
+    union {
+        struct { unsigned int first, num; } Buffer;
+        struct { unsigned int mip, first, num; } Array;
+    };
 };
 
 struct ID3D11RtvMin {
@@ -552,20 +582,23 @@ unsigned int PostFxInterface::ge_cmd_YbsPfxInitContext(const unsigned long long*
     return 0;
 }
 
+inline void PostFxInterface::calcDepthMapDepthFactorShaderConstant(PostFxDepthFactorShaderConstant* out,
+                                                            PPFX::IPfxContext_Dx11* context) {
+    Eva::EmVector range;
+    sub_18007ba20(context, &range);
+    float val = sub_18007ba70(context);
+    out->data[0] = range.x;
+    out->data[1] = range.y;
+    out->data[2] = val;
+    out->data[3] = 0.0f;
+}
+
 unsigned int PostFxInterface::ge_cmd_YbsPfxApplyState(const unsigned long long* data) {
     const CmdApplyStateParam* p = reinterpret_cast<const CmdApplyStateParam*>(data + 2);
     PostFxStateBufferAligned* buf = p->state;
     applyYebisPfxState(p->context, buf->init_config, buf->cur_state, buf->color_filter, buf->prev_state,
                        buf->camera_state, buf->runtime_state);
-    struct Float2 { float x, y; } range;
-    PPFX::IPfxContext_Dx11* ctx = p->context;
-    PostFxDepthFactorShaderConstant* out_const = p->state->depth_factor_constant;
-    sub_18007ba20(ctx, &range);
-    float val = sub_18007ba70(ctx);
-    out_const->data[0] = range.x;
-    out_const->data[1] = range.y;
-    out_const->data[2] = val;
-    out_const->data[3] = 0.0f;
+    calcDepthMapDepthFactorShaderConstant(p->state->depth_factor_constant, p->context);
     return 0;
 }
 
@@ -574,25 +607,23 @@ void PostFxInterface::setupCommandParamInitContext(PostFxContextInitDescAligned*
 }
 
 void PostFxInterface::setupCommandParamApplyState(PostFxStateBufferAligned* out, Eva::EmDrawContext* context) {
-    out->init_config = m_init_config;
+    out->init_config.Copy(m_init_config);
     GetCurFrameYebisPostFxState(out->cur_state);
     GetPostFxColorFilterState(out->color_filter, m_active_screen);
     GetPrevFrameYebisPostFxState(out->prev_state);
     out->camera_state = m_camera_state;
     Eva::EmGeDeviceContext* gdc = context->GetGeDeviceContext();
     out->runtime_state = m_runtime_state;
-    unsigned int bytes = m_runtime_state.ctrlr_data_count * 0x38;
-    void* buf = nullptr;
-    if (bytes != 0) {
-        buf = gdc->AllocCommandBuffer(bytes, 8);
-    }
-    if (buf != nullptr) {
-        std::memcpy(buf, m_runtime_state.ctrlr_data_ptr, bytes);
+    unsigned int bytes = m_runtime_state.ctrlr_data.num * 0x38;
+    PostFxData_Yebis* data = nullptr;
+    if (bytes != 0) data = static_cast<PostFxData_Yebis*>(gdc->AllocCommandBuffer(bytes, 8));
+    if (data) {
+        std::memcpy(data, m_runtime_state.ctrlr_data.data, bytes);
+        out->runtime_state.ctrlr_data.data = data;
     } else {
-        out->runtime_state.ctrlr_data_count = 0;
-        buf = nullptr;
+        out->runtime_state.ctrlr_data.num = 0;
+        out->runtime_state.ctrlr_data.data = nullptr;
     }
-    out->runtime_state.ctrlr_data_ptr = buf;
     out->depth_factor_constant = static_cast<PostFxDepthFactorShaderConstant*>(
         context->GetGeDeviceContext()->AllocCommandBuffer(0x10, 0x10));
 }
@@ -619,7 +650,7 @@ void PostFxInterface::updatePostFx(Eva::EmTask& task) {
         gdc->GetGeDevice()->SetUserCommand(inst->m_cmd_apply_state, sizeof(CmdApplyStateParam)));
     state_cmd->context = inst->m_ybs_pfx_context;
     void* buf = gdc->AllocCommandBuffer(sizeof(PostFxStateBufferAligned), 0x10);
-    PostFxStateBufferAligned* dst = new (buf) PostFxStateBufferAligned();
+    PostFxStateBufferAligned* dst = new (buf) PostFxStateBufferAligned;
     state_cmd->state = dst;
     inst->setupCommandParamApplyState(dst, dc);
     inst->m_current_depth_factor_constant = state_cmd->state->depth_factor_constant;
@@ -654,13 +685,13 @@ void PostFxInterface::renderPreDistortion(Eva::EmTask& task) {
         RenderPass::MakeDefaultViewport(vp, si->viewport_x, si->viewport_y, si->viewport_width, si->viewport_height);
         gdc->SetViewport(vp);
         Eva::EmCanvas* depth_canvas = portfolio->GetCanvas(inst->m_init_config.depth_canvas);
-        if (fw->vf28(0) == 1) {
-            depth_canvas->SetDepthStencil(dc);
-            gdc->SetZBufferState(1, 0);
-        } else {
+        if (fw->vf28(0) != 1) {
             depth_canvas->SetTexture(dc, 10);
             samplers->SetSampler(dc, static_cast<GE::ShaderStage>(4), 10, inst->m_samplers[0]);
             gdc->SetZBufferState(1, 1);
+        } else {
+            depth_canvas->SetDepthStencil(dc);
+            gdc->SetZBufferState(1, 0);
         }
         gdc->ApplyRenderTarget();
     } else {
@@ -737,10 +768,10 @@ void PostFxInterface::renderPostFx(Eva::EmTask& task) {
         unsigned int w, h;
         canvas->GetPixelSizeRT(w, h);
         canvas->GetMultiSampleType();
+        cmd->target_buf = rtv;
         cmd->width = w;
         cmd->height = h;
         cmd->format = rtv_desc.Format;
-        cmd->target_buf = rtv;
         cmd->sample_count = 1;
         cmd->sample_quality = 0;
     }
@@ -781,7 +812,12 @@ void PostFxInterface::renderSyncFinalOutputAndAdditionalOutput(Eva::EmTask& task
     } else {
         const Afx::ScreenInfo* si = Afx::IFramework::GetInstance()->DoGetScreenInfo(0);
         Eva::EmViewportRange vp;
-        std::memset(&vp, 0, sizeof(vp));
+        vp.x = 0;
+        vp.y = 0;
+        vp.width = 0;
+        vp.height = 0;
+        vp.min_z = 0.0f;
+        vp.max_z = 0.0f;
         RenderPass::MakeDefaultViewport(vp, si->viewport_x, si->viewport_y, si->viewport_width, si->viewport_height);
         gdc->SetViewport(vp);
         portfolio->GetCanvas(inst->GetScreenOutputCBuffer())->SetTexture(dc, 0);
@@ -815,24 +851,24 @@ float PostFxInterface::calcDepthFactorRangeNear(const PostFxCameraState& camera,
     return (v < state.depth_factor_range_near) ? v : state.depth_factor_range_near;
 }
 
-void PostFxInterface::calcDepthMapDepthFactorShaderConstant(PostFxDepthFactorShaderConstant* out,
-                                                            PPFX::IPfxContext_Dx11* context) {
-    struct Float2 { float x, y; } range;
-    sub_18007ba20(context, &range);
-    float val = sub_18007ba70(context);
-    out->data[0] = range.x;
-    out->data[1] = range.y;
-    out->data[2] = val;
-    out->data[3] = 0.0f;
+// a * b, reading the elements of a one by one.
+static __forceinline Eva::EmMatrix mulProj(const Eva::EmMatrix& a, const Eva::EmMatrix& b) {
+    Eva::EmMatrix r;
+    r.r[0] = _mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_set1_ps(a.m[0][3]), b.r[3]), _mm_mul_ps(_mm_set1_ps(a.m[0][2]), b.r[2])), _mm_add_ps(_mm_mul_ps(_mm_set1_ps(a.m[0][1]), b.r[1]), _mm_mul_ps(_mm_set1_ps(a.m[0][0]), b.r[0])));
+    r.r[1] = _mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_set1_ps(a.m[1][3]), b.r[3]), _mm_mul_ps(_mm_set1_ps(a.m[1][2]), b.r[2])), _mm_add_ps(_mm_mul_ps(_mm_set1_ps(a.m[1][1]), b.r[1]), _mm_mul_ps(_mm_set1_ps(a.m[1][0]), b.r[0])));
+    r.r[2] = _mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_set1_ps(a.m[2][3]), b.r[3]), _mm_mul_ps(_mm_set1_ps(a.m[2][2]), b.r[2])), _mm_add_ps(_mm_mul_ps(_mm_set1_ps(a.m[2][1]), b.r[1]), _mm_mul_ps(_mm_set1_ps(a.m[2][0]), b.r[0])));
+    r.r[3] = _mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_set1_ps(a.m[3][3]), b.r[3]), _mm_mul_ps(_mm_set1_ps(a.m[3][2]), b.r[2])), _mm_add_ps(_mm_mul_ps(_mm_set1_ps(a.m[3][1]), b.r[1]), _mm_mul_ps(_mm_set1_ps(a.m[3][0]), b.r[0])));
+    return r;
 }
 
 void PostFxInterface::convertToClipCoordinate(Eva::EmVector& out, const Eva::EmVector& in, PfxCoordinateSys coord_sys,
                                               const PostFxCameraState& camera) {
     Eva::EmMatrix m = Eva::EmMathConst::mIdentity;
-    if (coord_sys == PFX_COORD_WORLD) {
+    switch (coord_sys) {
+    case PFX_COORD_WORLD:
         Game::Common::mulMatrix(m, camera.view_matrix);
-    }
-    if (coord_sys == PFX_COORD_WORLD || coord_sys == PFX_COORD_VIEW) {
+        // fall through
+    case PFX_COORD_VIEW: {
         Eva::EmMatrix proj = Eva::EmMathConst::mIdentity;
         float ys = 1.0f / std::tanf(camera.fovy * 0.5f);
         float xs = ys / camera.aspect;
@@ -843,14 +879,11 @@ void PostFxInterface::convertToClipCoordinate(Eva::EmVector& out, const Eva::EmV
         proj.m[2][3] = 1.0f;
         proj.m[3][2] = -(camera.near_clip * camera.far_clip * inv_range);
         proj.m[3][3] = 0.0f;
-        Eva::EmMatrix res;
-        for (int i = 0; i < 4; ++i) {
-            for (int j = 0; j < 4; ++j) {
-                res.m[i][j] = m.m[i][0] * proj.m[0][j] + m.m[i][1] * proj.m[1][j] +
-                              m.m[i][2] * proj.m[2][j] + m.m[i][3] * proj.m[3][j];
-            }
-        }
-        m = res;
+        m = mulProj(m, proj);
+        break;
+    }
+    default:
+        break;
     }
     float x = in.x * m.m[0][0] + in.y * m.m[1][0] + in.z * m.m[2][0] + m.m[3][0];
     float y = in.x * m.m[0][1] + in.y * m.m[1][1] + in.z * m.m[2][1] + m.m[3][1];
@@ -925,49 +958,29 @@ void PostFxInterface::MakePostFxRenderPassTaskState(int update_arg, int render_a
                                                     RenderPass::SubScenePriority distortion_prio,
                                                     void (*pre_distortion_cb)(Eva::EmDrawContext*)) {
     RenderPass::State* st = RenderPass::GetNextTaskState();
-    st->m_task.func = &updatePostFx;
-    st->m_task.name = "Update PostEffect";
-    st->m_task.arg = update_arg;
-    st->m_task.priority = update_prio;
-    st->m_task.unk18 = 0;
+    st->m_task.Set(&updatePostFx, "Update PostEffect", update_arg, update_prio, 0);
 
     st = RenderPass::GetNextTaskState();
-    st->m_task.func = &renderPostFx;
-    st->m_task.name = "Render PostEffect";
-    st->m_task.arg = render_arg;
-    st->m_task.priority = render_prio;
-    st->m_task.unk18 = 0;
+    st->m_task.Set(&renderPostFx, "Render PostEffect", render_arg, render_prio, 0);
     st->m_postfx.context = m_ybs_pfx_context;
     st->m_postfx.cmd_id = m_cmd_apply_effects;
     st->m_postfx.cmd_active_view = m_cmd_set_active_view;
-    st->m_postfx.skip_target = (!isOutputResultToTempBuffer()) ? 1 : 0;
+    st->m_postfx.skip_target = isOutputResultToTempBuffer() ? 0 : 1;
 
     if (isOutputResultToTempBuffer()) {
         st = RenderPass::GetNextTaskState();
-        st->m_task.func = &renderPreDistortion;
-        st->m_task.name = "Pre Distortion";
-        st->m_task.arg = render_arg;
-        st->m_task.priority = static_cast<int>(distortion_prio) - 1;
-        st->m_task.unk18 = 0xb;
+        st->m_task.Set(&renderPreDistortion, "Pre Distortion", render_arg, static_cast<int>(distortion_prio) - 1, 0xb);
         st->m_pre_distortion_cb = pre_distortion_cb;
 
         st = RenderPass::GetNextTaskState();
         st->m_render_flags |= 4;
-        st->m_task.func = &renderDistortionGround;
-        st->m_task.name = "Render Distortion Ground";
-        st->m_task.arg = render_arg;
-        st->m_task.priority = distortion_prio;
-        st->m_task.unk18 = 0;
+        st->m_task.Set(&renderDistortionGround, "Render Distortion Ground", render_arg, distortion_prio, 0);
         st->m_blend = 0x1220122;
         st->m_post.mode = 1;
 
         st = RenderPass::GetNextTaskState();
         st->m_render_flags |= 4;
-        st->m_task.func = &renderSyncFinalOutputAndAdditionalOutput;
-        st->m_task.name = "Draw Back Additional Output Buffer to System";
-        st->m_task.arg = render_arg;
-        st->m_task.priority = distortion_prio;
-        st->m_task.unk18 = 2;
+        st->m_task.Set(&renderSyncFinalOutputAndAdditionalOutput, "Draw Back Additional Output Buffer to System", render_arg, distortion_prio, 2);
         st->m_blend = 0x1220122;
         st->m_post.mode = 1;
     }
@@ -1009,7 +1022,7 @@ void PostFxInterface::Initialize(const PostFxInitConfig& config) {
         return;
     }
     finalizeImmediate();
-    m_init_config = config;
+    m_init_config.Copy(config);
     m_state_mgr = XG_NEW PostFxStateMgrYebis(m_init_config.flags);
     m_color_filter_state_mgr = XG_NEW PostFxColorFilterStateMgrYebis(m_init_config.flags);
     m_prev_frame_states = XG_NEW PostFxState_Yebis[m_init_config.flags];

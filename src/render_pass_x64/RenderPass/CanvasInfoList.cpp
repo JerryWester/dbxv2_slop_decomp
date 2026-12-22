@@ -4,9 +4,8 @@
 namespace XG {
 namespace RenderPass {
 
-// The buffer constructor is out of line in the original (sub_180074ed0).
 struct CanvasInfoList::BufferInfo {
-    explicit BufferInfo(int count);
+    explicit BufferInfo(unsigned int count);
 
     ~BufferInfo() {
         if (entries)
@@ -17,10 +16,21 @@ struct CanvasInfoList::BufferInfo {
     unsigned int count;
 };
 
+CanvasInfoList::BufferInfo::BufferInfo(unsigned int count_) {
+    entries = XG_NEW CanvasInfo[count_];
+    count = count_;
+}
+
 void CanvasInfoList::Create(int color_count, int depth_count) {
     Release();
-    m_color = color_count > 0 ? XG_NEW BufferInfo(color_count) : nullptr;
-    m_depth = depth_count > 0 ? XG_NEW BufferInfo(depth_count) : nullptr;
+    if (color_count > 0)
+        m_color = XG_NEW BufferInfo(color_count);
+    else
+        m_color = nullptr;
+    if (depth_count > 0)
+        m_depth = XG_NEW BufferInfo(depth_count);
+    else
+        m_depth = nullptr;
 }
 
 void CanvasInfoList::Release() {

@@ -60,7 +60,7 @@ void NeMobStateReqEvent::vf03(Job::HandlePrefix* job) {
         Entry entry = m_queue48[i];
         int target = entry.m_target00;
         int flag = entry.m_flag04;
-        NetworkManager::GetInstance()->Func46B550();
+        NetworkManager::GetInstance()->UpdateSession();
         MobStateReqData data = entry.m_data08;
         data.m_head.SetSession(NetworkManager::GetInstance()->m_session50);
         data.m_head.m_sequence04 = NextSequence();

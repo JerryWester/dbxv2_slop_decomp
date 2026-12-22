@@ -2,6 +2,7 @@
 #include <list>
 #include <vector>
 #include "Game/Battle/CharacterFileTable.h"
+#include "Game/Common/SceneResourceManager.h"
 #include "XG/Heap.h"
 #include "XG/Monitor.h"
 #include "XG/Singleton.h"
@@ -19,16 +20,6 @@ struct QueuePrefix;
 struct HandlePrefix;
 }
 namespace Game {
-
-namespace Common {
-
-struct SceneResourceManager {
-    SceneResourceManager();   // 0x1402a9bd0
-    ~SceneResourceManager();  // 0x1402a9c10
-    unsigned char m_data[0x408];
-};
-
-}  // namespace Common
 
 namespace Menu {
 

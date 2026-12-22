@@ -550,7 +550,7 @@ int CharaStateShareBase::CheckRideOrIdle(int checkCurrent, int allowHeld) {
 
 void CharaStateShareBase::vf01() {
     m_active = 1;
-    m_unknown14 = 0;
+    m_time14 = 0.0f;
     m_chara->PlayAction(m_action, 0, 0);
     m_chara->m_flags3c8 &= 0xefffffff;
 }

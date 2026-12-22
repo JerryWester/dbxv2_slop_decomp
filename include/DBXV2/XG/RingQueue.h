@@ -87,6 +87,10 @@ public:
         ++m_count;
     }
 
+    // Retail's push for pointer entries (0x1401fdba0) takes the entry by value.
+    // Declaration only: the body is shared and not reviewed. GUESS: name.
+    void PushValue(T item);
+
     // The first storage slot when the queue is empty, as in xgcore.
     T* Pop() {
         MonitorLock lock(m_monitor);
@@ -106,6 +110,18 @@ public:
     T& At(unsigned int position) {
         unsigned int index = m_head + 1 + position;
         return m_data[Wrap(index)];
+    }
+
+    // The entry at a position whose index is computed in each branch, as in
+    // Push and Pop (seen in MatchingLobby::NetworkManager::AddEvent).
+    T& Entry(unsigned int position) {
+        unsigned int index;
+        if (m_pow2) {
+            index = (m_head + 1 + position) & (m_capacity - 1);
+        } else {
+            index = (m_head + 1 + position) % m_capacity;
+        }
+        return m_data[index];
     }
 
 private:

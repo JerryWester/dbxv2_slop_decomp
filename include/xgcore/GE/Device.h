@@ -9,6 +9,9 @@ struct ID3D11DeviceContext;
 struct ID3D11Resource;
 
 namespace XG {
+namespace Afx {
+struct DisplayDesc;  // Afx/IFramework.h
+}
 namespace GE {
 
 struct RawSurface;
@@ -163,6 +166,15 @@ struct EngineDesc {
     int depth_texture;  // 0x20 1: the main depth buffer can be read as a texture
 };
 
+// Slot 6 of the engine; collects the command units of a frame. GUESS: the name.
+class ICommandQueue {
+public:
+    virtual void vf00() = 0;
+    virtual void vf01() = 0;                                  // when the mode is reset
+    virtual void vf02(CmdUnit* unit, unsigned int unk) = 0;   // at the start of a frame
+    virtual void vf03() = 0;                                  // at the end of a frame
+};
+
 class XGCORE_API Engine {
 public:
 #ifdef XGCORE_EXPORTS
@@ -176,19 +188,26 @@ public:
     Engine();
     virtual ~Engine();
     // Slots 1..23 are pure virtual and not named yet.
-    virtual void vf01() = 0; virtual void vf02() = 0; virtual void vf03() = 0;
-    virtual void vf04() = 0; virtual void vf05() = 0; virtual void vf06() = 0;
-    virtual void vf07() = 0; virtual void vf08() = 0; virtual void vf09() = 0;
+    virtual void vf01() = 0; virtual void vf02() = 0;
+    virtual ErrorCode Reset() = 0;           // [3] GUESS name
+    virtual void vf04() = 0;
+    virtual void vf05(float elapsed) = 0;    // [5] end of a frame
+    virtual ICommandQueue* vf06() = 0;
+    virtual void vf07() = 0;
+    virtual int NeedsReset() = 0;            // [8] GUESS name
+    virtual void vf09() = 0;
     virtual const EngineDesc* GetDesc() = 0;  // [10] GUESS name
-    virtual void vf11() = 0; virtual void vf12() = 0;
-    virtual void vf13() = 0;
+    virtual void vf11() = 0;
+    virtual const Afx::DisplayDesc* GetDisplayDesc() = 0;           // [12] GUESS name
+    virtual void SetDisplayDesc(const Afx::DisplayDesc& desc) = 0;  // [13] GUESS name
     virtual const void* vf14() = 0;  // Returns at least 16 bytes used by RenderSettings.
     virtual void vf15() = 0;
     virtual void vf16() = 0; virtual void vf17() = 0; virtual void vf18() = 0;
     virtual void vf19() = 0;
     virtual EngineContext* GetContext() = 0;  // [20] GUESS name
     virtual RawSurface* GetBackBuffer(unsigned int index) = 0;  // [21] GUESS name
-    virtual void vf22() = 0; virtual void vf23() = 0;
+    virtual RawSurface* vf22(unsigned int index) = 0;  // GUESS: the depth buffer of a window
+    virtual void vf23() = 0;
     virtual unsigned int RegisterUserCommand(UserCommandFunc func) = 0;  // [24] GUESS name
     virtual void UnregisterUserCommand(unsigned int id) = 0;             // [25] GUESS name
     virtual void vf26() = 0; virtual void vf27() = 0; virtual void vf28() = 0;
@@ -199,6 +218,10 @@ public:
     virtual float GetGpuFrameTime() = 0;                                 // [31]
     virtual ErrorCode Initialize(const EngineDesc& desc) = 0;            // [32]
     virtual void Finalize() = 0;                                         // [33]
+
+    unsigned char unk008[0x62c];
+    int m_frame_count;  // 0x634 GUESS names: frames in flight and the current one
+    int m_frame_index;  // 0x638
 };
 
 XGCORE_API void Finalize();

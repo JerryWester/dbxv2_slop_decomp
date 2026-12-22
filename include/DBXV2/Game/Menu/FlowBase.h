@@ -5,6 +5,7 @@
 namespace XG {
 namespace Game {
 namespace Menu {
+struct RecordPlayerInfo;
 struct SearchSource1ce0;
 struct SearchSource2130;
 struct SearchSource2200;
@@ -14,18 +15,19 @@ struct SearchSource22d0;
 namespace Agent {
 namespace Client {
 // Receiver of finished searches of the network client (vtable 0x1410b5520).
-// GUESS: slot names. Slots 1 and 2 get a list of found avatars, slot 3 a list
-// of found parties and slot 5 the list of favorites; the arguments of the
-// other slots are not known.
+// GUESS: slot names. Slot 0 gets the record of one player, slots 1 and 2 a list
+// of found avatars, slot 3 a list of found parties, slot 5 the list of
+// favorites and slot 6 the result of a change to the favorites; the arguments
+// of slots 4 and 7 are not known.
 class ISearchListener {
 public:
-    virtual void vf00(const void* result) = 0;
+    virtual void vf00(const Menu::RecordPlayerInfo* player, int is_found) = 0;
     virtual void vf01(const std::vector<Menu::SearchSource2130>& found) = 0;
     virtual void vf02(const std::vector<Menu::SearchSource2200>& found) = 0;
     virtual void vf03(const std::vector<Menu::SearchSource22d0>& found) = 0;
     virtual void vf04(const void* result) = 0;
     virtual void vf05(const std::vector<Menu::SearchSource1ce0>& found) = 0;
-    virtual void vf06(const void* result) = 0;
+    virtual void vf06(int is_done) = 0;
     virtual void vf07(const void* result) = 0;
     virtual ~ISearchListener() {}
 };
@@ -65,13 +67,13 @@ public:
     virtual void StopSearch();       // [25]
     virtual int IsAvailable();       // [26]
 
-    void vf00(const void* result) override {}
+    void vf00(const RecordPlayerInfo* player, int is_found) override {}
     void vf01(const std::vector<Menu::SearchSource2130>& found) override {}
     void vf02(const std::vector<Menu::SearchSource2200>& found) override {}
     void vf03(const std::vector<Menu::SearchSource22d0>& found) override {}
     void vf04(const void* result) override {}
     void vf05(const std::vector<Menu::SearchSource1ce0>& found) override {}
-    void vf06(const void* result) override {}
+    void vf06(int is_done) override {}
     void vf07(const void* result) override {}
 
     int GetResult();

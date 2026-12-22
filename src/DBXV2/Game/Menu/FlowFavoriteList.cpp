@@ -6,11 +6,6 @@
 namespace XG {
 namespace Game {
 namespace Menu {
-// GUESS: names. Record of a favorite player; only its size is used.
-struct SearchSource1ce0 {
-    unsigned char unknown[0xd0];
-};
-
 FlowFavoriteList::FlowFavoriteList() : m_list220(nullptr), m_keep_list228(0) {}
 
 FlowFavoriteList::~FlowFavoriteList() {

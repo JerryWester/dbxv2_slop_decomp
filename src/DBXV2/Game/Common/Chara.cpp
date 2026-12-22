@@ -666,7 +666,7 @@ void Chara::vf173(int value) {
 // [22] 0x14027e490
 void Chara::vf22(short index) {
     if (static_cast<unsigned short>(index) <= 0x62 && m_arr58[index] != nullptr) {
-        m_arr58[index]->Func8B690();
+        m_arr58[index]->Stop();
     }
 }
 
@@ -942,7 +942,7 @@ void Chara::vf05(float rate) {
     for (int i = 0; i < 0x63; ++i) {
         CharaAnimation* anim = m_arr58[i];
         if (anim != nullptr && (anim->m_flagsa4 & 1) != 0) {
-            anim->FuncBA70(rate);
+            anim->Update(rate);
         }
     }
 }

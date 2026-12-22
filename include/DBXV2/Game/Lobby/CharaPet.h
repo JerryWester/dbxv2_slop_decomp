@@ -9,6 +9,8 @@ namespace Game {
 
 namespace Lobby {
 
+class ILobbyChara;
+
 struct PetSlot {
     int unk0;
     int id;  // +0x04
@@ -30,6 +32,9 @@ public:
     CLobbyNetControl();  // 0x14046df10
     void FuncE4E0(int* arg);  // sub_14046e4e0
     void FuncE4F0(const signed char* index);  // 0x14046e4f0
+    // GUESS: names. Both are folded or leaf bodies.
+    int IsStarted();  // 0x1402df4a0
+    void Start();     // 0x14037e1a0
 
     static CLobbyNetControl* GetInstance() {
         if (s_instance == nullptr) {
@@ -79,14 +84,18 @@ public:
 
 class CharaPet : public ICharaPetBase {
 public:
+    explicit CharaPet(ILobbyChara* chara);  // 0x140499ff0
     virtual ~CharaPet();
 
     // Called by CharaRide; the names are GUESSES.
     int IsRiding();         // 0x14049aea0
     int IsEnding();         // 0x14049aec0
     int IsReady();          // 0x14049aed0
+    int sub_14049af40();    // 0x14049af40
+    int sub_14049afb0();    // 0x14049afb0
     int Select(int index);  // 0x14049b130
-    void End();             // 0x14049b2c0
+    void End(int arg);      // 0x14049b2c0
+    void sub_14049ab60(int arg);  // 0x14049ab60
     void Start();           // 0x14049b2e0
     void Update(float dt);  // 0x14049b680
     int GetCount() const { return m_count18; }
@@ -117,6 +126,7 @@ private:
     PetVfxOwner20 m_vfx3c0;            // +0x3c0 (0x20B)
     PetVfxOwner90 m_vfx3e0;            // +0x3e0 (0x90B)
     PetVfxOwner90 m_vfx470;            // +0x470 (0x90B)
+    unsigned char m_pad500[0x30];      // +0x500
 };
 
 }  // namespace Lobby

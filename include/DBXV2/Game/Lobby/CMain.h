@@ -9,6 +9,11 @@ namespace Game {
 // virtual destructor in slot 9).
 class ILobby {
 public:
+    // GUESS: names. The one lobby object.
+    static void Create();          // 0x1403c2a70
+    static void Destroy();         // 0x1403c2af0
+    static ILobby* GetInstance();  // 0x1403c2b20
+
     virtual void Load() = 0;            // [0]
     virtual void Release() = 0;         // [1]
     virtual int IsLoaded() = 0;         // [2]
@@ -19,12 +24,16 @@ public:
     virtual int IsFinalized() = 0;      // [7]
     virtual int vf08() = 0;             // [8]
     virtual ~ILobby();                  // [9] 0x1403c2a20
+
+private:
+    static ILobby* s_instance;  // dat_141588288
 };
 
 namespace Lobby {
 
 class CMain : public CProc<CMain>, public ILobby {
 public:
+    CMain();  // 0x1403f2110
     virtual ~CMain();
     virtual void Finalize();  // primary slot 2 (0x1403f4020)
 

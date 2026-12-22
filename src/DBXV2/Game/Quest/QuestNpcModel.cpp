@@ -432,7 +432,7 @@ void QuestNpcModel::UpdateMotion(float elapsed) {
         }
     }
     if ((m_chara10->vf162() != m_motionKind20 ||
-         (animation && (animation->m_motion28 != m_motion24 || (animation->m_flagsa4 & 4)))) &&
+         (animation && (animation->m_play.id != m_motion24 || (animation->m_flagsa4 & 4)))) &&
         m_playMotion7c) {
         m_chara10->vf21(m_motionKind20, m_motion24, 0.0f, 0);
     }

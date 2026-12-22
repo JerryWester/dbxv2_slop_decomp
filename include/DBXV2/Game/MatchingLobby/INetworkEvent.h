@@ -44,7 +44,7 @@ public:
     virtual int vf06() = 0;
     virtual int GetPacketType() = 0;     // slot 7
     virtual int vf08() = 0;
-    virtual int vf09();                  // ICF 0x14001f590 (returns 0)
+    virtual int vf09(NetPacketBase* packet);  // ICF 0x14001f590 (returns 0)
     virtual int vf10(int value);         // ICF 0x1400bade0 (value == 0)
     virtual int vf11() const;            // ICF 0x140047790 (+0x38)
 
@@ -59,6 +59,11 @@ protected:
     int m_unknown38;          // +0x38
 };
 static_assert(sizeof(INetworkEvent) == 0x40, "second base of the events at +0x40");
+
+// RTTI: INetworkBroadcast : INetworkEvent. No vtable of its own survives in
+// the image.
+class INetworkBroadcast : public INetworkEvent {
+};
 
 }  // namespace MatchingLobby
 }  // namespace Game

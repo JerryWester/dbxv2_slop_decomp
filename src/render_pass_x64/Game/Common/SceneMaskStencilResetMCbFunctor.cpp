@@ -5,7 +5,7 @@ namespace Game {
 namespace Common {
 
 void SceneMaskStencilResetMCbFunctor::Call(Eva::EmDrawContext* context,
-                                          Eva::EmMaterial*) {
+                                           Eva::EmMaterial*, Eva::EmMaterialCallbackId) {
     Eva::EmGeDeviceContext* gdc = context->GetGeDeviceContext();
     gdc->SetStencilBufferState(0);
     gdc->SetStencilTestFunc(0, (Eva::EmCmpType)8, ~0u, ~0u);

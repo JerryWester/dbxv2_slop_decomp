@@ -5,11 +5,7 @@
 namespace XG {
 namespace Eva {
 
-EmRandom::EmRandom() : m_seed(0) {}
-
 EmRandom::EmRandom(unsigned int seed) : m_seed(seed) {}
-
-EmRandom::~EmRandom() {}
 
 void EmRandom::SetSeed(unsigned int seed) { m_seed = seed; }
 

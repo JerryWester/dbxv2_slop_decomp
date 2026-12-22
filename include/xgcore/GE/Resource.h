@@ -481,7 +481,7 @@ public:
 // alone; the constructor is why render_pass builds one without a /GS cookie.
 struct SamplerCreationDesc {
     SamplerCreationDesc()
-        : filter_min(0), filter_mag(0), filter_mip(0), unk0c(0), address_u(0), address_v(0), address_w(1),
+        : filter_min(1), filter_mag(1), filter_mip(0), unk0c(0), address_u(1), address_v(1), address_w(1),
           mip_lod_bias(0.0f), max_anisotropy(1), comparison(1), border_color(0xffffffff),
           min_lod(-3.402823466e+38f), max_lod(3.402823466e+38f) {}
     unsigned int filter_min;      // 0x00

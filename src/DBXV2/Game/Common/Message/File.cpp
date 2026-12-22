@@ -232,7 +232,7 @@ const wchar_t* File::ResolveTextW(const wchar_t* name, unsigned int sub_index) c
     return reinterpret_cast<const wchar_t*>(base + entries[sub_index].offset);
 }
 
-int File::Load(const void* data) {
+int File::Load(const void* data, unsigned int size) {
     m_data = static_cast<const MsgData*>(data);
     return 1;
 }
