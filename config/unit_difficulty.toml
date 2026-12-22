@@ -851,7 +851,7 @@ scope_functions = ["0x1400accd0", "0x1400acdc0", "0x1400acde0", "0x1400ace20", "
 scope_notes = "0x1400accd0-0x1400af9d8: the class that CameraManager holds three of, between CameraEvent and CameraLocal. No RTTI, the class name is a guess. Thirteen small functions were missing from the symbols."
 recovery_notes = "All listed functions have source and all fields have a use or a neutral name. Names are guesses from use."
 behavior = "Holds the ten cameras of one screen and blends from the last to the current one. Starts the camera actions of moves on the current camera or on the motion camera, keeps the default camera in line with the view on a change, moves the view for the centre of the subject and for the divided screen, and sets clip planes per stage and the direction and speed of the camera input from the options."
-deferred_reason = "39 of 45 exact. Play has the exact size and differs in the place of one block; Update in the registers of the pad pointer; StartEvent in registers and one repeated comparison; AddViews in registers and the order of vector operations. UpdateClip and Init only differ in how the stage table is addressed."
+deferred_reason = "40 of 45 exact. Play has the exact size and differs in the place of one block; Update in the registers of the pad pointer; StartEvent in registers and one repeated comparison; AddViews in registers and the order of vector operations; GetCamera in one jump target."
 discoveries = ["The time of a camera change is kept as a CameraFixed also in locals; an int there changes the registers of the whole function."]
 
 [[unit]]
