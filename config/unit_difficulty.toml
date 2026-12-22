@@ -13125,6 +13125,21 @@ discoveries = ["Highest-ranked non-generated untouched prospective candidate sel
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/EditList"
+band = 2
+reason = "#1604: exploration queue, class expansion of the deleting-destructor-only class. 15/15 functions exact with MSVC v141 and inline_level 2."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Vtable 0x1410aec40 (18 slots): own slots are the deleting destructor, vf09, vf14, vf15 and vf17. OptionList and PhotoOptionList share vf14 0x1405043a0 and vf15 0x140504380 through folding. 0x1405042c0 and 0x1405045c0 are library helpers instantiated for the rows. 0x140504760 belongs to another class (its only caller is 0x140505710)."
+scope_functions = ["0x1405041e0", "0x1405042c0", "0x140504300", "0x140504320", "0x140504380", "0x1405043a0", "0x1405043d0", "0x140504420", "0x140504430", "0x140504440", "0x140504450", "0x140504530", "0x140504550", "0x1405045c0", "0x140504680"]
+class_recovery = "partial"
+recovery_notes = "The owners EditChara and EditComment allocate 0x220 bytes, eight more than the last known member. EditCommentGroup in EditComment.h is another view of EditListContents. The meaning of the value at 0x214 (slot 18 of the movie) is not known; the second word of a row is an id according to EditComment."
+behavior = "Option list of the avatar edit menus (AVATAR_LIST.iggy): Open copies the rows and shows the current one, movie events scroll the eight visible rows and move the cursor over the enabled ones, cancel restores the row that was current."
+iterations = 3
+discoveries = ["A local reference to the row vector gives the operand order of the indexed load in SetRows.", "A comparison with the constant on the left (0 <= x) gives cmp/setge; x >= 0 gives not/shr."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/FesGeneralReception"
 band = 3
 reason = "#465 highest-ranked untouched prospective exploration queue_rank1187/band3/effort14.34/low after #464 release. All6 functions1009 bytes match with original v141, physical identities and full runtime unwind/EH verified after4 evidence-driven compiles."

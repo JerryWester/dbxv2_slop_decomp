@@ -4956,6 +4956,17 @@ complete = true
 functions = ["0x14057d610", "0x14057d6c0", "0x14057d740", "0x14057d710", "0x14057d730", "0x14057d8b0"]
 
 [[unit]]
+name = "Game/Menu/EditList"
+complete = true
+inline_level = 2
+functions = [
+  "0x1405041e0", "0x1405042c0", "0x140504300", "0x140504320",
+  "0x140504380", "0x1405043a0", "0x1405043d0", "0x140504420",
+  "0x140504430", "0x140504440", "0x140504450", "0x140504530",
+  "0x140504550", "0x1405045c0", "0x140504680",
+]
+
+[[unit]]
 name = "Game/Menu/FesGeneralReception"
 complete = true
 functions = ["0x1405130d0", "0x140513320", "0x1405132d0", "0x1405132c4", "0x140513390", "0x1405147e0"]
