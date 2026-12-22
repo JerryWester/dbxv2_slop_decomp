@@ -809,6 +809,20 @@ discoveries = ["CameraBase::UpdateTracks returns an int: vf02 ends the animation
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/CameraPhoto"
+band = 4
+reason = "#1560: 19 functions, five over 1500 B (Update 2222 B). Calls to the render pass, the physics library and the lobby, and vector code."
+scope_reviewed = true
+layout_known = true
+class_recovery = "partial"
+scope_functions = ["0x14079d5a0", "0x14079d8d0", "0x14079d990", "0x14079dd90", "0x14079de10", "0x14079deb0", "0x14079dfe0", "0x14079e1e0", "0x14079e390", "0x14079ec40", "0x14079ec60", "0x14079ecd0", "0x14079ed10", "0x14079f0b0", "0x14079f430", "0x14079f440", "0x14079f760", "0x14079fe10", "0x1407a0460"]
+scope_notes = "0x14079d5a0-0x1407a0b17 without the two functions of PhotoModeSwitcher. The class name is a guess kept from the symbols, there is no RTTI."
+recovery_notes = "All listed functions have source and all fields have a use. Names of functions and fields are guesses from use, and the classes of the lobby and of the physics library are partial views in the source file."
+behavior = "The free camera of the photo mode. It reads the pad, the keys and the mouse, turns and moves the camera with rates that grow while the input is held, keeps it 60 degrees away from straight up and down, off the walls, and in the lobby inside a sphere and a range of heights. It hides the fighters or lobby characters that the camera is inside of, and large ones from further away, and switches the modes of the render pass."
+deferred_reason = "9 of 19 exact. ShowLobbyCharas has the exact size and differs in registers. vf01, SetCenter, LimitPitch, Update, UpdateInput and MoveInLobby differ in the order of vector operations and in registers. FindLargeLobbyCharas has an inlined copy of a string where ours calls it, HideNearLobbyCharas has a stack cookie that ours lacks, and HideNearMobs keeps another constant in a register."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/CameraScouter"
 band = 4
 reason = "#1517: 15 functions, largest 957 B (LimitPitch). Camera at the eyes of a mob: vector and quaternion code, screen filter states."
