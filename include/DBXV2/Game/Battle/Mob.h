@@ -6,6 +6,7 @@
 #include "XG/Heap.h"
 #include "XG/Monitor.h"
 
+struct MobLockerSearch;
 namespace XG {
 namespace Eva {
 struct EAN_HEADER;
@@ -84,6 +85,8 @@ struct MobSubA10 {
     void Forget(Mob* mob);           // sub_14010d950 (GUESS: name)
     void Func10D880();               // sub_14010d880
     void Func10D3D0();               // sub_14010d3d0
+    void Func10D7A0();               // sub_14010d7a0
+    void Func10DAD0(const Eva::EmVector* pos);  // sub_14010dad0
     int Func10D760();                // sub_14010d760
     Eva::EmVector Func10D4B0();      // sub_14010d4b0
     unsigned char m_pad00[0x10];
@@ -183,6 +186,7 @@ public:
     void SetTint(int on, int a, int b, float x, float y, float z);  // sub_1400700e0
     int GetSkin();  // shared_vfunc_14006F880
     int Func06FA10(int arg);  // sub_14006fa10
+    void Func0700C0(void* file);  // sub_1400700c0
 
     unsigned char m_pad08[0x70];
     int m_state78;  // +0x78; 0x18..0x1a keep the quest mob cast busy (vf78)
@@ -238,9 +242,16 @@ public:
     void Forget(unsigned short index);  // sub_1400ef500 (GUESS: name)
     unsigned char m_pad008[0x10];
     void* m_data018;  // +0x018 (Mob +0x11e8), what slot 5 works on
-    unsigned char m_pad020[0x30];
-    void* m_sets50[9];  // +0x050 (Mob +0x1220), by skill slot
-    unsigned char m_pad098[0x20];
+    unsigned char m_pad020[0x08];
+    union {
+        void* m_sets28[14];  // +0x028 (Mob +0x11f8), BAC files
+        struct {
+            void* m_common28[5];
+            void* m_sets50[9];  // +0x050 (Mob +0x1220), by skill slot
+        };
+    };
+    void* m_set98;    // +0x098 (Mob +0x1268)
+    unsigned char m_pad0a0[0x18];
     int m_bacId0b8;   // +0x0b8 (Mob +0x1288), the action that runs
     unsigned char m_pad0bc[0x04];
     const unsigned int* m_entry0c0;  // +0x0c0 (Mob +0x1290), BAC entry; its flags come first
@@ -406,7 +417,13 @@ struct MobSub1FD0 {
     unsigned char m_pad178[0xb8];
     int m_value230;     // +0x230 (Mob +0x2200)
     int m_id234;        // +0x234 (Mob +0x2204)
-    void* m_ptr238;     // +0x238 (Mob +0x2208)
+    union {
+        void* m_ptr238;  // +0x238 (Mob +0x2208)
+        struct {
+            int m_value238;
+            int m_time23c;  // +0x23c (Mob +0x220c), given to the slot of the fighter aimed at
+        };
+    };
     Slot m_slots240[14];  // +0x240..+0x2e8 (Mob +0x2210)
     int m_slot_count2e8;  // +0x2e8 (Mob +0x22b8)
     int m_id2ec;        // +0x2ec (Mob +0x22bc)
@@ -432,7 +449,9 @@ struct MobSub1FD0 {
     float m_stamina33c; // +0x33c (Mob +0x230c), before it was filled up
     int m_value340;     // +0x340 (Mob +0x2310)
     int m_value344;     // +0x344 (Mob +0x2314)
-    unsigned char m_pad348[0x08];
+    int GetEventId() const { return m_event_id330; }
+    int m_value348;     // +0x348 (Mob +0x2318), the effects of the gauge play while it is positive
+    int m_value34c;     // +0x34c (Mob +0x231c)
     int m_reviveSlot350;  // +0x350 (Mob +0x2320), -1 for none (GUESS: name)
     unsigned char m_pad354[0x04];
 };
@@ -583,7 +602,7 @@ struct MobBodyAnim {
 // recovered signatures; the rest are placeholders that keep the slot order.
 class MobBody {
 public:
-    virtual void vf00();
+    virtual void vf00(struct MobBcsFile* file);
     virtual void vf01(float arg1, int arg2);
     virtual void vf02();
     virtual void vf03();
@@ -617,7 +636,7 @@ public:
     virtual void vf31();
     virtual void vf32();
     virtual void vf33();
-    virtual void vf34();
+    virtual void vf34(void* arg);
     virtual void vf35();
     virtual void vf36(int arg);
     virtual void vf37();
@@ -706,7 +725,7 @@ public:
     virtual void vf120();
     virtual void vf121();
     virtual void vf122();
-    virtual void vf123();
+    virtual void vf123(int arg1, void* arg2);
     virtual void vf124(int arg1, int motion, float arg3, int arg4, float arg5, int arg6, float arg7);
     virtual void vf125();
     virtual void vf126();
@@ -1054,8 +1073,13 @@ struct MobBcsHeader {
 struct MobBcsFile {
     void* m_unk00;
     MobBcsHeader* m_header08;
+    unsigned char m_pad10[0xc0];
+    int m_modeld0;  // +0xd0
 };
 struct MobCharacterFiles {
+    void* Func113D20();  // sub_140113d20
+    void* Func113DB0();  // sub_140113db0
+    void* Func113D70();  // sub_140113d70
     void* Func113D30();  // 0x140113d30
     void* Func113D40(int index);  // 0x140113d40
     const MobCommandTable* Func113D80(int index);  // 0x140113d80
@@ -1271,7 +1295,7 @@ public:
     virtual float vf29();  // 0x1400c8130
     virtual void vf30();
     virtual void vf31();
-    virtual void vf32();
+    virtual int vf32(int arg);
     virtual void vf33();
     virtual void vf34();  // 0x1400c6a30
     virtual void vf35();  // 0x1400c75d0
@@ -1318,7 +1342,7 @@ public:
     virtual void vf76();
     virtual int vf77(int index);
     virtual void vf78(int index, int value);
-    virtual int vf79(float damage);  // 0x1400c9910
+    virtual int vf79(float damage, Mob* attacker, int arg3, int arg4, int arg5);  // 0x1400c9910
     virtual class IMobState* vf80(unsigned int state);
     virtual int vf81();  // 0x1400e08a0
     virtual void vf82();
@@ -1330,6 +1354,7 @@ public:
 private:
     friend int IsIdleAction(int bacId, const Mob* mob);
     friend class CameraDefault;
+    friend struct ::MobLockerSearch;
     friend class CameraLocal;
     friend class CameraScouter;
     int IsNtgInline() const;
@@ -1647,6 +1672,11 @@ private:
     int Func0C8590(const MobActionRef* action);  // 0x1400c8590
     void Func0D9390(Mob* mob, int arg);  // sub_1400d9390
     void Func0BB400();             // sub_1400bb400
+    void SetCharacterFiles(MobCharacterFiles* files);  // 0x1400c2b10
+    void SendDamageStats(int value);  // 0x1400e60f0
+    void SendFinish(int value);  // 0x1400e62b0
+    int Func0D0A10(Mob* mob, int kind, int index, int arg4);  // sub_1400d0a10
+    friend void MobNoteSkillUse(Mob* mob, int mobIdx, int statC, int statB, int slot);
     int Func0E7A00(int arg);  // nt_ki_blast_type_1400E7A00
     int Func0E0B80();        // 0x1400e0b80
     // Transforms; `kind` -1 picks it by `partSet` or the running skill.
@@ -1748,7 +1778,7 @@ private:
     MobBody* m_body4d8;                 // +0x04d8
     PhysVarChar* m_owned4e0;            // +0x04e0
     MobState4E8* m_state4e8;            // +0x04e8
-    unsigned char m_pad04f0[0x10];      // +0x04f0
+    void* m_files4f0[2];                // +0x04f0
     void* m_skillFiles500[9];           // +0x0500
     MobSequencer* m_sequencer548;       // +0x0548, the character's own animations
     MobSequencer* m_skillSequencers550[9];       // +0x0550, by skill slot

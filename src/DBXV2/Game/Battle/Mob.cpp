@@ -1,5 +1,8 @@
 #include "Game/Battle/Mob.h"
 #include "Game/Battle/Command.h"
+#include "Game/Battle/CPacketMobState.h"
+#include "Game/Battle/CPacketMobStateDamageStats.h"
+#include "Game/Battle/CPacketMobStateFinish.h"
 #include "Game/Battle/CPacketSystemUlt.h"
 #include "Game/Battle/MobActionVibration.h"
 #include "Game/Battle/FpfFile.h"
@@ -11,14 +14,19 @@
 #include "Game/Battle/FpfMath.h"
 #include "Eva/Animation.h"
 #include "Eva/Skeleton.h"
+#include "Game/Common/Chara.h"
 #include "Game/Common/FrameTiming.h"
 #include "Game/Common/GameRenderPass.h"
 #include "Game/Common/PortraitManager.h"
 #include "Game/Common/Scene.h"
 #include "Game/Common/System/RenderSettings.h"
+#include "Game/System/UserLog.h"
 #include <algorithm>
 #include <cmath>
+#include <cfloat>
 #include <cstring>
+#include <list>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -421,6 +429,10 @@ struct MobBattleStats {
     void Func177F10(int mob_index);                        // sub_140177f10
     void Func178940(int mob_index, float damage);          // sub_140178940
     void Func179B50(int mob_index, float seconds);         // sub_140179b50
+    int Func1799D0(int mob_index, int stat, int slot);     // sub_1401799d0
+    void Func177CB0(int mob_index, int type, int skill);   // sub_140177cb0
+    void Func177D90(int mob_index, int slot);              // sub_140177d90
+    void Func177B00(int mob_index, int stat);              // sub_140177b00
 };
 extern MobBattleStats* g_mob_battle_stats;  // dat_14157f0b8
 
@@ -434,6 +446,10 @@ struct MobNetwork {
     int Func1FD910();  // sub_1401fd910
     void Send(XG::Game::Battle::NetPacketBase* packet, int arg2, int arg3);  // sub_1401fdee0 (GUESS: name)
     int Func1FDA40();  // sub_1401fda40
+    int GetSession() const { return m_session50; }
+    static unsigned int Func1FD890();  // sub_1401fd890, number of sessions
+    static int Func1FDA90(int session);  // sub_1401fda90
+    void SendTo(XG::Game::Battle::NetPacketBase* packet, int session, int arg3);  // sub_1401fdf00 (GUESS: name)
     int Func1FD9C0(int session);  // sub_1401fd9c0
     unsigned char m_pad00[0x50];
     int m_session50;  // +0x50, the own one
@@ -555,6 +571,8 @@ extern const float g_mob_move_turn;  // dat_141487ccc (GUESS: name)
 extern const float g_mob_turn_min;  // dat_141487c7c
 extern int g_mob_form_color_frames;  // dat_1414877ec (GUESS: name)
 int MobQuestFlagTest(int flag);
+int MobFormStep(int kind);                               // sub_1401201a0, 1 to 3 (GUESS: name)
+extern "C" __declspec(dllimport) unsigned long __stdcall timeGetTime();
 extern const char* const g_mob_stamina_skills[1];         // dat_141487b40, "GKS"
 extern float g_mob_support_time;                          // dat_141487b30, 0.2 seconds
 int MobFunc120630(XG::Game::Battle::Mob* mob);           // sub_140120630
@@ -711,6 +729,7 @@ struct MobNetHit {
         m_slot3b = -1;
     }
     void Read(const void* data);  // sub_14021db10
+    void Apply(const MobNetHit* base, const struct MobNetStateDelta* delta);  // sub_14021d540 (GUESS: name)
     MobNetHead m_head;
     int m_value08;
     int m_value0c;
@@ -731,6 +750,28 @@ struct MobNetHit {
     short m_value38;
     signed char m_slot3a;
     signed char m_slot3b;
+};
+typedef std::list<std::unique_ptr<MobNetHit>> MobStateList;
+// A state as the difference to the one with number m_base08 (0x44 bytes).
+struct MobNetStateDelta {
+    MobNetStateDelta() {
+        std::memset(this, 0, sizeof(*this));
+        m_head.m_type00 = 0x22;
+        m_head.m_subType01 = 0x24;
+        m_head.m_session02 = -1;
+    }
+    MobNetHead m_head;
+    int m_base08;
+    unsigned char m_data0c[0x38];
+};
+// Health that comes back, Mob +0x66e0 (GUESS: names).
+struct MobRegain {
+    float m_most00;
+    float m_value04;
+    unsigned char m_pad08[0x30];
+    int m_active38;
+    float m_left3c;  // frames
+    float m_total40;
 };
 int MobIsAvatar(int chara);                              // sub_1402900c0 (GUESS: name)
 extern XG::Game::Battle::MobStatsB0 g_mob_default_stats;  // dat_1414877f0
@@ -820,6 +861,7 @@ struct MobVolumeIds {
         volume->m_ownerMobSlot7c = m_mob->GetIndex();
         ++*m_count;
     }
+    void FillVolume(XG::Game::Battle::HitAttackVolume* volume);  // sub_1400c0720, the same out of line
     XG::Game::Battle::Mob* m_mob;
     int* m_count;
     int* m_layer;
@@ -850,6 +892,8 @@ void MobPortraitGetLight(void* mob, XG::Eva::EmVector& a, XG::Eva::EmVector& b, 
 // Finds the nearest fighter that aims at m_self and notes all of them in its slots.
 struct MobLockerSearch {
     XG::Game::Battle::Mob* Find();  // sub_1400c0510 (GUESS: name)
+    // 1 when the fighter is an opponent that aims at the one searched for, or the other way round.
+    __forceinline int Aims(XG::Game::Battle::Mob* mob);
     XG::Game::Battle::Mob* m_self;
     XG::Game::Battle::Mob** m_self08;
 };
@@ -1156,6 +1200,41 @@ void Mob::vf84(int enable, void*, void*, void*, void*, void*, void*, int* out8, 
 
 // Kind of skill in each equipped slot (dat_140f6c340): 0 super, 1 ultimate,
 // 2 awoken, 4 blast, 5 evasive. vf29 skips the blast.
+// Payloads of the two packets about defeats and damage (GUESS: names).
+struct MobStateDamageStatsData {
+    unsigned char m_type00;
+    unsigned char m_subType01;
+    signed char m_index02;
+    unsigned char m_pad03;
+    int m_value04;
+    signed char m_mask08;  // the slots that follow, bit 6: the total is there
+    unsigned char m_pad09[0x03];
+    int m_damage0c[3];
+    float m_total18;
+};
+struct MobStateFinishData {
+    MobStateFinishData() {
+        std::memset(this, 0, sizeof(*this));
+        m_type00 = 0x22;
+        m_subType01 = 0x29;
+    }
+    unsigned char m_type00;
+    unsigned char m_subType01;
+    signed char m_index02;
+    unsigned char m_pad03;
+    int m_value04;
+    short m_by08;
+    short m_cast0a;
+    short m_event0c;
+    short m_pad0e;
+};
+
+// The fighter of a slot, or null.
+inline Mob* MobOfSlot(int index) {
+    MobBattleSys* sys = g_mob_battle_sys;
+    return sys != nullptr ? sys->GetMob(index) : nullptr;
+}
+
 static const int s_skill_types[9] = {0, 0, 0, 0, 1, 1, 2, 4, 5};
 
 // [28] 0x1400c7fe0
@@ -1265,7 +1344,7 @@ float Mob::vf29() {
 }
 
 // [79] 0x1400c9910
-int Mob::vf79(float damage) {
+int Mob::vf79(float damage, Mob* attacker, int arg3, int arg4, int arg5) {
     switch (GetControlKind()) {
     case 2:
     case 3:
@@ -10164,8 +10243,8 @@ void Mob::Func0EB3B0(float frames) {
     MobVfxSystem* vfx = g_mob_vfx_system;
     int off = 0;
     int effect = 0;
-    int& shown = reinterpret_cast<int*>(m_sub1fd0.m_pad348)[0];
-    int& phase = reinterpret_cast<int*>(m_sub1fd0.m_pad348)[1];
+    int& shown = m_sub1fd0.m_value348;
+    int& phase = m_sub1fd0.m_value34c;
     if (vf62() != 0 && m_sub11d0.m_state3f0 == 0xf) {
         // 0x19 while nobody helps, 0x1a while the gauge fills.
         if (phase == 0) {
@@ -10352,6 +10431,651 @@ void Mob::Func0EBAD0(float seconds) {
     }
 }
 
+// 0x1400bb400: health that comes back after a break ends, in step with the frames left.
+void Mob::Func0BB400() {
+    MobRegain& regain = *reinterpret_cast<MobRegain*>(reinterpret_cast<unsigned char*>(this) + 0x66e0);
+    if (regain.m_active38 == 0) {
+        return;
+    }
+    float raw = regain.m_total40 != 0.0f ? regain.m_left3c / regain.m_total40 : 0.0f;
+    float share = raw < 0.0f ? 0.0f : MobMin(raw, 1.0f);
+    float most = regain.m_most00;
+    float value = (1.0f - share) * most;
+    regain.m_value04 = value < 0.0f ? 0.0f : MobMin(most, value);
+    if (regain.m_left3c <= 0.0f) {
+        regain.m_active38 = 0;
+    }
+}
+
+// 0x1400c2b10: gives the fighter its model, animations, commands and skills.
+void Mob::SetCharacterFiles(MobCharacterFiles* files) {
+    if (files == nullptr) {
+        return;
+    }
+    if (m_body4d8 != nullptr) {
+        m_body4d8->vf00(files->m_bcs00);
+    } else {
+        const Eva::EmMatrix& identity = Eva::EmMathConst::mIdentity;
+        Eva::EmMatrix place;
+        place.r[0] = identity.r[0];
+        place.r[1] = identity.r[1];
+        place.r[2] = identity.r[2];
+        place.r[3] = m_pos1a70.v;
+        m_body4d8 = reinterpret_cast<MobBody*>(new (nullptr, -1, nullptr) Common::Chara(reinterpret_cast<Common::CharaUnk30*>(files->m_bcs00), place, 1, 0));
+    }
+    if (m_body4d8 != nullptr) {
+        Common::CharaWorldOwner* world = static_cast<int>(Common::g_chara_worlds.size()) > 0 ? Common::g_chara_worlds[0] : nullptr;
+        m_body4d8->vf34(world != nullptr ? *reinterpret_cast<void**>(reinterpret_cast<unsigned char*>(world) + 0x70) : nullptr);
+        m_body4d8->vf23();
+    }
+    const Eva::EAN_HEADER* animations = files->Func113D60(3);
+    if (animations != nullptr) {
+        if (m_sequencer548 != nullptr) {
+            delete m_sequencer548;
+            m_sequencer548 = nullptr;
+        }
+        m_sequencer548 = reinterpret_cast<MobSequencer*>(Eva::CreateAnimationSequencer(animations));
+    }
+    animations = files->Func113D60(0);
+    if (animations != nullptr) {
+        if (m_sequencer598 != nullptr) {
+            delete m_sequencer598;
+            m_sequencer598 = nullptr;
+        }
+        m_sequencer598 = reinterpret_cast<MobSequencer*>(Eva::CreateAnimationSequencer(animations));
+    }
+    animations = files->Func113D60(1);
+    if (animations != nullptr) {
+        if (m_sequencer5a0 != nullptr) {
+            delete m_sequencer5a0;
+            m_sequencer5a0 = nullptr;
+        }
+        m_sequencer5a0 = reinterpret_cast<MobSequencer*>(Eva::CreateAnimationSequencer(animations));
+    }
+    if (g_mob_battle_sys != nullptr && g_mob_battle_sys->Func156360() != 0) {
+        animations = files->Func113D60(2);
+        if (animations != nullptr) {
+            if (m_sequencer5a8 != nullptr) {
+                delete m_sequencer5a8;
+                m_sequencer5a8 = nullptr;
+            }
+            m_sequencer5a8 = reinterpret_cast<MobSequencer*>(Eva::CreateAnimationSequencer(animations));
+        }
+    }
+    for (int i = 0; i < 14; ++i) {
+        void* actions = files->Func113D40(i);
+        if (actions != nullptr) {
+            m_sub11d0.m_sets28[i] = actions;
+        }
+    }
+    const MobCommandTable* commands = files->Func113D80(0);
+    if (commands != nullptr && m_state4e8 != nullptr) {
+        reinterpret_cast<Command*>(m_state4e8)->SetBaseBcm(reinterpret_cast<BcmFile*>(const_cast<MobCommandTable*>(commands)));
+    }
+    for (int i = 0; i < 11; ++i) {
+        void* file = files->Func113D90(i);
+        switch (i) {
+        case 0:
+            m_files4f0[0] = file;
+            break;
+        case 1:
+            m_files4f0[1] = file;
+            break;
+        default:
+            if (static_cast<unsigned int>(i - 2) <= 8) {
+                m_skillFiles500[i - 2] = file;
+            }
+            break;
+        }
+    }
+    void* skin = files->Func113D20();
+    if (skin != nullptr && m_bad_status.m_hook1f0 != nullptr) {
+        MobBattleSys* sys = g_mob_battle_sys;
+        if (sys == nullptr || (sys->Func156500() == 0 && sys->Func156190() == 0)) {
+            m_bad_status.m_hook1f0->Func0700C0(skin);
+        }
+    }
+    void* extra = files->Func113DB0();
+    if (extra != nullptr) {
+        m_sub11d0.m_set98 = extra;
+    }
+    void* shape = files->Func113D70();
+    if (shape != nullptr) {
+        m_body4d8->vf123(0, shape);
+    }
+    if (files->m_bcs00 != nullptr) {
+        m_stats0b0.m_model0c = files->m_bcs00->m_modeld0;
+    }
+    m_files4d0 = files;
+}
+
+// 0x1400d3250: puts another fighter into its transformation of a step from 1 to 3.
+void Mob::Func0D3250(Mob* mob, int kind, int form) {
+    mob->m_body4d8->vf30();
+    if ((m_stats0b0.m_flags00 & 1) != 0 || kind == 1) {
+        return;
+    }
+    int step = form - 1;
+    if (static_cast<unsigned int>(step) > 2) {
+        return;
+    }
+    if ((m_stats0b0.m_flags00 & 0x90) == 0x90) {
+        mob->RevertForm(0, 0);
+    }
+    int partSet = 0;
+    const MobStatsB0::SkillData* skill = mob->m_stats0b0.GetSkills()[8].m_data00;
+    if (skill != nullptr) {
+        if ((skill->m_flags58 & 4) != 0) {
+            int count = skill->m_count3c;
+            int first = skill->m_firstKind3a;
+            const short* partSets = skill->GetPartSets();
+            for (__int64 i = 0; i < count; ++i, ++first, ++partSets) {
+                if (MobFormStep(first) == form && *partSets >= 0) {
+                    partSet = 1;
+                    break;
+                }
+            }
+        } else {
+            int base = skill->m_partSet40;
+            int first = skill->m_firstKind3a;
+            if (base >= 0 && first >= 0) {
+                int count = skill->m_count3c;
+                for (int i = 0; i < count; ++i) {
+                    if (MobFormStep(i + first) == form) {
+                        partSet = i + base;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    if (partSet > 0) {
+        const MobStatsB0::SkillData* data = mob->m_stats0b0.GetSkills()[8].m_data00;
+        if (data != nullptr && (data->m_flags58 & 4) != 0) {
+            mob->StartForm(-1, 0, data->m_firstKind3a + step, 1, step, 0, 0.0f);
+            return;
+        }
+    } else {
+        int id = mob->Func0D0A10(mob, 8, step, 1);
+        if (id <= 0) {
+            id = mob->Func0D0A10(mob, 4, 0, 1);
+            if (id <= 0) {
+                id = mob->Func0D0A10(mob, 5, 0, 1);
+            }
+        }
+        switch (form) {
+        case 1:
+            if (id < 0x64) {
+                return;
+            }
+            partSet = 0x64;
+            break;
+        case 2:
+            if (static_cast<unsigned int>(id - 0x65) > 1) {
+                return;
+            }
+            partSet = 0x65;
+            break;
+        case 3:
+            if (static_cast<unsigned int>(id - 0x66) > 2) {
+                return;
+            }
+            partSet = 0x66;
+            break;
+        default:
+            return;
+        }
+    }
+    mob->StartForm(partSet, 0, -1, 1, 0, 0, 0.0f);
+}
+
+// 0x1400d9390: slows the fighter down and pushes it away as another one starts a clash with it.
+void Mob::Func0D9390(Mob* mob, int arg) {
+    if ((m_flags54 & 0x100) != 0 && m_rateFrames2728 > 0) {
+        return;
+    }
+    if (mob == nullptr) {
+        return;
+    }
+    Eva::EmVector way = mob->m_pos1a70 - m_pos1a70;
+    float distance = way.y * way.y + way.x * way.x + way.z * way.z;
+    float rate = 0.25f;
+    int action = m_sub11d0.m_bacId0b8;
+    if (static_cast<unsigned int>(action - 300) <= 109 && static_cast<unsigned int>(action - 360) <= 2) {
+        rate = 1.0f;
+    }
+    m_rateAfter272c = m_rateFrames2728 > 0 ? m_rateAfter272c : m_sub11d0.m_rate0f8;
+    m_sub11d0.m_rate0f8 = rate;
+    m_rateFrames2728 = static_cast<int>(30.0f * 65536.0f);
+    if (distance <= 9.0f) {
+        Eva::EmVector push = m_pos1a70 - mob->m_pos1a70;
+        float length = std::sqrt(push.y * push.y + push.x * push.x + push.z * push.z);
+        if (length != 0.0f) {
+            push = push * (1.0f / length);
+        }
+        push = push * 0.5f;
+        ResetPitchTarget();
+        m_flags54 |= 0x4000;
+        m_push1ec0 = push;
+        m_velocity1a90 = push;
+        m_pushDecay1ed0 = 0.6f;
+    }
+    if (arg == 0 && m_mode40 != 2) {
+        vf79(100.0f, mob, -1, -1, -1);
+        if (vf32(-1) != 0 && !HasBreak()) {
+            ChangeState(0x16);
+        }
+    }
+    m_flags54 |= 0x100;
+}
+
+// 0x1400e4b20: takes over the state of the fighter that another machine sent.
+int Mob::Func0E4B20(NetPacketBase* packet) {
+    const MobNetHit* state = static_cast<const MobNetHit*>(MobGetPacketData(packet));
+    switch (GetControlKind()) {
+    case 1:
+    case 3:
+        if (state->m_slot3a != m_slot27cc) {
+            return 0;
+        }
+        break;
+    }
+    Func0DF3A0(state, 0);
+    m_value2838 = 0;
+    m_flags70 &= 0xedffffff;
+    m_sub_a10.Func10D7A0();
+    if (IgnoresHit(static_cast<const MobHitSource*>(MobGetPacketData(packet))) != 0) {
+        MobNetHit& held = reinterpret_cast<MobNetHit&>(m_pad2740[0]);
+        if (MobFunc120BD0(this) != 0 && IsInvincible() && (m_flags70 & 0x40000) != 0) {
+            if ((state->m_value34 & 8) == 0) {
+                m_flags70 |= 0x2000000;
+            }
+            if ((held.m_value34 & 8) != 0 && (m_flags70 & 0x8000000) != 0 && (held.m_value34 & 0x40000000) == 0) {
+                m_flags70 |= 0x10000000;
+            }
+        }
+        if (MobFunc120BD0(this) != 0) {
+            Eva::EmVector pos = Eva::EmMathConst::vW;
+            HalfToVector(&pos, reinterpret_cast<const unsigned short*>(&state->m_value08));
+            m_sub_a10.Func10DAD0(&pos);
+        }
+        const MobNetHit* sent = static_cast<const MobNetHit*>(MobGetPacketData(packet));
+        if (sent != nullptr) {
+            unsigned char kind = sent->m_kind19;
+            if (kind == 0x33) {
+                m_value2838 = 1;
+            } else if (kind == 0x34) {
+                m_value2838 = 2;
+            } else if (kind >= 0x48 && kind <= 0x4d) {
+                m_value2838 = 3;
+            }
+        }
+        m_value273c = 0;
+        m_value2834 = 0;
+        m_flags70 &= 0xff557ffa;
+        m_flags54 &= 0xfffffffb;
+        return 0;
+    }
+    if (static_cast<unsigned int>(GetControlKind()) <= 1) {
+        return 0;
+    }
+    const MobNetHit* sent = static_cast<const MobNetHit*>(MobGetPacketData(packet));
+    if (g_mob_battle_sys->Func156120(nullptr) != 0) {
+        return 0;
+    }
+    if (m_value2734 == 1) {
+        m_value2734 = 0;
+    } else if (m_unk2730 == static_cast<unsigned short>(sent->m_value1a) && sent->m_kind19 != m_sub11d0.m_state3f0) {
+        return 0;
+    }
+    MobNetHit& last = reinterpret_cast<MobNetHit&>(m_pad2740[0]);
+    reinterpret_cast<MobNetHit&>(m_pad2760[0x1c]) = last;
+    last = *state;
+    m_value273c = 1;
+    SetSequence34(static_cast<const MobNetHead*>(packet->m_data08)->m_sequence04);
+    m_flags70 |= 0x100002;
+    reinterpret_cast<MobStateList&>(m_list2840).push_back(std::unique_ptr<MobNetHit>(new (nullptr, -1, nullptr) MobNetHit(last)));
+    return 1;
+}
+
+// 0x1400e4f10: the same for a state sent as the difference to an earlier one.
+int Mob::Func0E4F10(NetPacketBase* packet) {
+    if (g_mob_battle_sys->Func156210(g_mob_network->GetSession(), m_index44) == 0) {
+        return 0;
+    }
+    MobStateList& states = reinterpret_cast<MobStateList&>(m_list2840);
+    states.erase(std::remove_if(states.begin(), states.end(), [this](const std::unique_ptr<MobNetHit>& state) {
+        return state->m_slot3a != m_slot27cc;
+    }), states.end());
+    MobNetStateDelta delta;
+    std::memcpy(&delta, packet->GetData(), static_cast<unsigned int>(packet->GetSize()));
+    MobNetHit state;
+    int& missed = reinterpret_cast<int&>(m_pad2868[0]);
+    const MobNetHit* base;
+    if (m_list2840.m_size != 0) {
+        MobStateList::iterator it = std::find_if(states.begin(), states.end(), [&delta](const std::unique_ptr<MobNetHit>& state) {
+            return state->m_head.m_sequence04 == delta.m_base08;
+        });
+        if (it == states.end()) {
+            if (reinterpret_cast<const MobNetHit&>(m_pad2740[0]).m_slot3a != m_slot27cc) {
+                m_flags70 |= 0x4100000;
+            }
+            ++missed;
+            if (missed >= 60) {
+                m_flags70 |= 0x4100000;
+            }
+            return 0;
+        }
+        if (static_cast<unsigned int>(states.back()->m_head.m_sequence04) > static_cast<unsigned int>(delta.m_head.m_sequence04)) {
+            return 0;
+        }
+        base = it->get();
+    } else {
+        int own = m_slot27cc;
+        int slot = reinterpret_cast<const MobNetHit&>(m_pad2740[0]).m_slot3a;
+        if (reinterpret_cast<const MobNetHit&>(m_pad2740[0]).m_head.m_sequence04 != delta.m_base08 || slot != own) {
+            m_flags70 |= 0x100000;
+            if (slot != own) {
+                m_flags70 |= 0x4000000;
+            }
+            return 0;
+        }
+        base = &reinterpret_cast<const MobNetHit&>(m_pad2740[0]);
+    }
+    state.Apply(base, &delta);
+    missed = 0;
+    CPacketMobState full(&state);
+    int taken = Func0E4B20(&full);
+    if (taken != 0) {
+        states.erase(std::remove_if(states.begin(), states.end(), [&delta](const std::unique_ptr<MobNetHit>& state) {
+            return static_cast<unsigned int>(state->m_head.m_sequence04) < static_cast<unsigned int>(delta.m_base08);
+        }), states.end());
+    }
+    return taken;
+}
+
+// 0x1400e5f30: ends the effects of the revive gauge, and empties it unless `arg` is set.
+void Mob::Func0E5F30(int arg) {
+    if (m_sub1fd0.m_value348 > 0) {
+        MobVfxSystem* vfx = g_mob_vfx_system;
+        MobVfxParam param;
+        param.m_owner08 = &m_vfx9e0;
+        param.m_effectId00 = 0x19;
+        vfx->Play(&param, 0, 0, 1, -1, -1);
+        param.m_effectId00 = 0x1a;
+        vfx->Play(&param, 0, 0, 1, -1, -1);
+    }
+    m_sub1fd0.m_value348 = 0;
+    m_sub1fd0.m_value34c = 0;
+    if (arg == 0) {
+        m_sub1fd0.m_stamina338 = 0.0f;
+        m_sub1fd0.m_stamina33c = 0.0f;
+        m_sub1fd0.m_value340 = 0;
+        m_sub1fd0.m_value344 = 0;
+    }
+}
+
+// 0x1400e60f0: tells the other machines the damage done to each opponent.
+void Mob::SendDamageStats(int value) {
+    if (IsRemoteKind()) {
+        return;
+    }
+    MobBattleSys* sys = g_mob_battle_sys;
+    if (sys->Func155F70() == 0) {
+        return;
+    }
+    ++m_value66a8;
+    unsigned int& wait = reinterpret_cast<unsigned int&>(m_pad27c0[4]);
+    unsigned int& last = reinterpret_cast<unsigned int&>(m_pad27c0[8]);
+    if (wait > 0) {
+        unsigned int now = timeGetTime();
+        if (now - last < wait) {
+            return;
+        }
+        last = now;
+    }
+    if (g_mob_network == nullptr) {
+        return;
+    }
+    unsigned int own = g_mob_network->m_session50;
+    MobNetwork::Func1FD890();
+    MobStateDamageStatsData data;
+    std::memset(&data, 0, sizeof(data));
+    data.m_type00 = 0x22;
+    data.m_subType01 = 0x2e;
+    data.m_value04 = value;
+    data.m_index02 = static_cast<signed char>(GetIndex());
+    int count = 0;
+    for (int i = 0; i < 6; ++i) {
+        if (sys->Func156480(m_index44, i) == 0) {
+            data.m_mask08 |= 1 << i;
+            data.m_damage0c[count++] = m_stats0b0.m_values314[i];
+            if (count >= 3) {
+                break;
+            }
+        }
+    }
+    data.m_mask08 |= 0x40;
+    data.m_total18 = reinterpret_cast<const float&>(m_stats0b0.m_values314[6]);
+    for (unsigned int session = 0; session < 6; ++session) {
+        if (session != own && MobNetwork::Func1FDA90(session) != 0 && sys->Func156210(own, session) != 0) {
+            CPacketMobStateDamageStats packet(&data);
+            g_mob_network->SendTo(&packet, session, 0);
+        }
+    }
+}
+
+// 0x1400e62b0: tells the other machines who defeated the fighter.
+void Mob::SendFinish(int value) {
+    if (IsRemoteKind() || vf62() == 0) {
+        return;
+    }
+    MobStateFinishData data;
+    data.m_value04 = value;
+    data.m_index02 = static_cast<signed char>(GetIndex());
+    data.m_by08 = -1;
+    data.m_cast0a = static_cast<short>(GetQuestCastValue());
+    data.m_event0c = static_cast<short>(m_sub1fd0.GetEventId());
+    if (m_sub_a10.m_mob10 != nullptr) {
+        data.m_by08 = static_cast<short>(m_sub_a10.m_mob10->GetIndex());
+    } else if (m_sub_b10.Func107520() != nullptr) {
+        data.m_by08 = static_cast<short>(m_sub_b10.Func107520()->m_index44);
+    } else if (m_link1e20[0] != nullptr) {
+        data.m_by08 = static_cast<short>(m_link1e20[0]->m_index44);
+    }
+    if (data.m_by08 < 0) {
+        return;
+    }
+    CPacketMobStateFinish packet(&data);
+    g_mob_network->Send(&packet, 3, 1);
+    Mob* winner = MobOfSlot(data.m_by08);
+    if (winner != nullptr) {
+        winner->RecordKnockOut(this);
+        m_knockedOutBy1fc8 = winner->m_index44;
+    }
+    int side = 0;
+    switch (g_mob_battle_sys->GetPlayerSigned(m_index44)->m_side0f8) {
+    case 0:
+    case 1:
+        side = 0;
+        break;
+    case 2:
+        side = -1;
+        break;
+    }
+    g_mob_battle_sys->GetKoCounter()->Func17AA60(side + 1);
+}
+
+// 0x1400d26b0: notes the use of a skill in the battle statistics, once per action.
+void MobNoteSkillUse(Mob* mob, int mobIdx, int statC, int statB, int slot) {
+    const MobStatsB0::Skill* skills = mob->m_stats0b0.GetSkills();
+    if (slot != -1) {
+        int id = static_cast<short>(skills[slot].m_data00->m_id0a);
+        if (mob->m_value668c == id) {
+            return;
+        }
+        mob->m_value668c = id;
+        const std::vector<MobHitObject*>& objects = reinterpret_cast<const std::vector<MobHitObject*>&>(mob->m_vec18a0[slot]);
+        if (objects.size() > 0) {
+            int used = objects[0]->vf31();
+            if (static_cast<short>(skills[slot].m_data00->m_id0a) == used) {
+                return;
+            }
+        }
+    }
+    if (mob->m_value2888 == 0 && g_mob_battle_stats->Func1799D0(mobIdx, statB, slot) != 0 && slot != -1) {
+        const MobStatsB0::SkillData* skill = skills[slot].m_data00;
+        if (skill != nullptr) {
+            int id = static_cast<short>(skill->m_id0a);
+            g_mob_battle_stats->Func177CB0(mobIdx, static_cast<unsigned int>(slot) <= 8 ? s_skill_types[slot] : -1, id);
+            g_mob_battle_stats->Func177D90(mobIdx, slot);
+            g_mob_battle_stats->Func177B00(mobIdx, statC);
+            mob->m_value2888 = 1;
+        }
+    }
+    if (slot == 8 && g_mob_battle_sys != nullptr && g_mob_battle_sys->IsLocalPlayer(mob->m_index44) &&
+        (mob->GetControlKind() & ~2) == 0 && (mob->m_stats0b0.m_flags00 & 0x10) == 0) {
+        const char* code = static_cast<const char*>(reinterpret_cast<const MobAction&>(mob->m_sub11d0).GetActiveSkillData());
+        if (code != nullptr && std::strncmp(code, "SGS", 3) == 0) {
+            System::UserLog::Send(12, 35, 0, 1);
+            System::UserLog::Send(13, 23, 0, 0);
+        }
+    }
+}
+
+// Length 1, or the vector itself when it has none.
+__forceinline Eva::EmVector MobUnit(const Eva::EmVector& v) {
+    float length = std::sqrt(v.y * v.y + v.x * v.x + v.z * v.z);
+    if (length != 0.0f) {
+        return v * (1.0f / length);
+    }
+    return v;
+}
+__forceinline Eva::EmVector MobCross(const Eva::EmVector& a, const Eva::EmVector& b) {
+    Eva::EmVector r;
+    r.v = _mm_setr_ps(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x, a.w);
+    return r;
+}
+__forceinline float MobDot(const Eva::EmVector& a, const Eva::EmVector& b) { return a.y * b.y + a.x * b.x + a.z * b.z; }
+
+// 0x1400d9620: view matrix from `eye` towards `at`.
+extern "C" void MobMatrixLookAt(Eva::EmMatrix* out, const Eva::EmVector* eye, const Eva::EmVector* at, const Eva::EmVector* up) {
+    Eva::EmVector front = MobUnit(*at - *eye);
+    Eva::EmVector side = MobUnit(MobCross(*up, front));
+    Eva::EmVector top = MobCross(front, side);
+    out->r[0] = _mm_setr_ps(side.x, top.x, front.x, 0.0f);
+    out->r[1] = _mm_setr_ps(side.y, top.y, front.y, 0.0f);
+    out->r[2] = _mm_setr_ps(side.z, top.z, front.z, 0.0f);
+    out->r[3] = _mm_setr_ps(-MobDot(*eye, side), -MobDot(*eye, top), -MobDot(*eye, front), 1.0f);
+}
+
+// 0x1400dff20: point on the curve from a to c that b pulls, t from 0 to 1.
+void MobBezier(Eva::EmVector* out, const Eva::EmVector* a, const Eva::EmVector* b, const Eva::EmVector* c, float t) {
+    float s = t < 0.0f ? 0.0f : MobMin(t, 1.0f);
+    float rest = 1.0f - s;
+    float mid = (rest + rest) * s;
+    float first = rest * rest;
+    float last = s * s;
+    out->x = b->x * mid + a->x * first + c->x * last;
+    out->y = b->y * mid + a->y * first + c->y * last;
+    out->z = b->z * mid + a->z * first + c->z * last;
+    out->w = 1.0f;
+}
+
 }  // namespace Battle
 }  // namespace Game
 }  // namespace XG
+
+// 0x1400c0250: adds the shape of one physics body.
+void MobBodyVolumes::Add(void* world, const unsigned int* id, int priority) {
+    // Views of the physics world (GUESS: names).
+    struct Body {
+        unsigned char m_pad00[0x44];
+        unsigned char m_flags44;
+        unsigned char m_pad45[0x2b];
+        unsigned int m_id70;
+        unsigned char m_pad74[0x04];
+        int m_shape78;
+        unsigned char m_pad7c[0x34];
+    };
+    struct World {
+        unsigned char m_pad00[0x20];
+        Body* m_bodies20;
+        unsigned int m_count28;
+        const Body& GetBody(unsigned int index) const { return m_bodies20[index]; }
+    };
+    const World* bodies = static_cast<const World*>(world);
+    unsigned int index = *id & 0xffffff;
+    if (index == 0xffffff || index >= bodies->m_count28 || (bodies->GetBody(index).m_flags44 & 3) == 0 ||
+        bodies->GetBody(index).m_id70 != *id) {
+        return;
+    }
+    if (bodies->GetBody(*id & 0xffffff).m_shape78 + 1 == 0) {
+        return;
+    }
+    XG::Game::Battle::HitAttackVolume volume;
+    volume.m_isShotDC = 0;
+    m_ids->FillVolume(&volume);
+    XG::Game::Battle::Hit::BuildShapeFromBodyId(&volume.m_shape00, *id);
+    volume.m_priority70 = priority;
+    (*m_hit)->AddAttack(volume, 0);
+}
+
+__forceinline int MobLockerSearch::Aims(XG::Game::Battle::Mob* mob) {
+    XG::Game::Battle::Mob** self = m_self08;
+    MobBattleSys* sys = g_mob_battle_sys;
+    if (MobIsInBattle(mob) == 0 || mob->m_index44 == (*self)->m_index44) {
+        return 0;
+    }
+    if (MobFunc120BD0(*self) != 0 && (*self)->m_sub_a10.m_mob10 != mob && (*self)->m_sub_a10.m_mob20 != mob) {
+        return 0;
+    }
+    if (MobFunc1205D0(*self) != 0 && (*self)->m_sub_b10.Func107470() != mob && (*self)->m_sub_b10.Func1074E0() != mob) {
+        return 0;
+    }
+    if (sys->Func156480(mob->m_index44, (*self)->m_index44) != 0) {
+        return 0;
+    }
+    XG::Game::Battle::Mob* aimed = *self;
+    if (mob->m_sub1fd0.m_value230 == 1) {
+        int id = mob->m_sub1fd0.m_id234;
+        if (id < 0 || (aimed != nullptr && aimed->m_index44 == id)) {
+            return 1;
+        }
+    }
+    return mob->IsLockedOn(aimed) != 0 || aimed->IsLockedOn(mob) != 0;
+}
+
+// 0x1400c0510
+XG::Game::Battle::Mob* MobLockerSearch::Find() {
+    using XG::Game::Battle::Mob;
+    Mob* best = nullptr;
+    float nearest = FLT_MAX;
+    for (int i = 0; i < 14; ++i) {
+        Mob* mob = MobGetByIndex(i);
+        if (mob == nullptr || !Aims(mob)) {
+            continue;
+        }
+        Mob* aimer = m_self;
+        if (aimer->m_sub1fd0.m_value230 != 3 || (aimer->m_sub1fd0.m_id234 >= 0 && mob->m_index44 != aimer->m_sub1fd0.m_id234)) {
+            aimer = mob;
+        }
+        int index = aimer->m_index44;
+        if (index < 0 || static_cast<unsigned int>(index) >= 14 || mob->vf62() != 0) {
+            continue;
+        }
+        auto& slot = m_self->m_sub1fd0.m_slots240[index];
+        if (slot.m_lo == 0) {
+            slot.m_lo = 1;
+            slot.m_hi = aimer->m_sub1fd0.m_time23c;
+            slot.m_id = i;
+        }
+        XG::Eva::EmVector way = mob->m_pos1a70 - m_self->m_pos1a70;
+        float distance = std::sqrt(way.x * way.x + way.y * way.y + way.z * way.z);
+        if (nearest > distance) {
+            nearest = distance;
+            best = mob;
+        }
+    }
+    return best;
+}
