@@ -26,7 +26,8 @@ struct MobStatsB0 {
         unsigned short m_id08;  // +0x08, counts on from a base per kind
         unsigned short m_id0a;  // +0x0a
         unsigned int m_flags0c;  // +0x0c, bits 8-11 hold the kind + 1
-        unsigned char m_pad10[0x26];
+        unsigned char m_percent10;  // +0x10
+        unsigned char m_pad11[0x25];
         unsigned short m_kind36;  // +0x36
         short m_voice38;  // +0x38, said when the transformation of the skill starts
         short m_firstKind3a;  // +0x3a, the later kinds use the voices after it, -1 for none
@@ -39,9 +40,18 @@ struct MobStatsB0 {
     };
     struct Skill {
         SkillData* m_data00;
-        void* m_unk08;
+        float m_rate08;  // 0 to 1, from m_percent10
+        Skill() : m_data00(nullptr), m_rate08(0.0f) {}
     };
     const Skill* GetSkills() const { return reinterpret_cast<const Skill*>(m_unknown178 + 0x40); }  // Mob+0x268
+
+    void SetSkillRate(int slot, float rate) {
+        float value = 0.0f;
+        if (rate >= 0.0f) {
+            value = rate < 1.0f ? rate : 1.0f;
+        }
+        reinterpret_cast<Skill*>(m_unknown178 + 0x40)[slot].m_rate08 = value;
+    }
 
     // Factor fields are exactly the floats set to one by the multiplicative
     // initializer. Other fields/padding are cleared; most names are views.
