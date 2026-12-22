@@ -4,6 +4,7 @@
 #include "Game/Battle/CameraBase.h"
 #include "Game/Battle/Mob.h"
 #include "Eva/EmDrawContext.h"
+#include "Eva/Skeleton.h"
 #include <math.h>
 
 struct EventCameraRequestOwner;
@@ -115,9 +116,9 @@ struct CameraMobBody {
     virtual int GetPartBone(int part);                          // slot 65 (GUESS: name)
     virtual void GetBonePosition(Eva::EmVector* out, int bone);  // slot 66
     virtual void GetPartPosition(Eva::EmVector* out, int bone);  // slot 67 (GUESS: name)
-    virtual void v68();
+    virtual void GetBoneRotation(Eva::EmQuat* out, int bone);   // slot 68 (GUESS: name)
     virtual void v69();
-    virtual void v70();
+    virtual void GetBoneScale(Eva::EmVector* out, int bone);    // slot 70 (GUESS: name)
     virtual void v71();
     virtual void GetBoneMatrix(Eva::EmMatrix* out, int bone);  // slot 72
     virtual void v73();
@@ -129,15 +130,15 @@ struct CameraMobBody {
     virtual void v79();
     virtual void v80();
     virtual void v81();
-    virtual void v82();
+    virtual const Eva::EmVector* GetFlatOffset();  // slot 82 (GUESS: name)
     virtual void v83();
     virtual float GetSpeed();   // slot 84
     virtual void v85();
     virtual void v86();
     virtual void v87();
     virtual void v88();
-    virtual void v89();
-    virtual void v90();
+    virtual int GetSkillOwner();    // slot 89 (GUESS: name); index of a player or -1
+    virtual int GetSkillSlot();     // slot 90 (GUESS: name)
     virtual void v91();
     virtual void v92();
     virtual void v93();
@@ -147,6 +148,74 @@ struct CameraMobBody {
     virtual float GetCameraScale();  // slot 97 (GUESS: name)
     virtual float GetHeight();  // slot 98
     virtual float GetScale();   // slot 99
+    virtual void v100();
+    virtual float GetBaseHeight();   // slot 101 (GUESS: name)
+    virtual void v102();
+    virtual int IsScaled();        // slot 103 (GUESS: name)
+    virtual void v104();
+    virtual void v105();
+    virtual int IsPartScaled(int part);  // slot 106 (GUESS: name)
+    virtual void v107();
+    virtual void v108();
+    virtual void v109();
+    virtual void v110();
+    virtual void v111();
+    virtual void v112();
+    virtual void v113();
+    virtual void v114();
+    virtual void v115();
+    virtual void v116();
+    virtual void v117();
+    virtual void v118();
+    virtual void v119();
+    virtual void v120();
+    virtual void v121();
+    virtual void v122();
+    virtual void v123();
+    virtual void v124();
+    virtual void v125();
+    virtual void v126();
+    virtual void v127();
+    virtual void v128();
+    virtual void v129();
+    virtual void v130();
+    virtual void v131();
+    virtual void v132();
+    virtual void v133();
+    virtual void v134();
+    virtual void v135();
+    virtual void v136();
+    virtual void v137();
+    virtual void v138();
+    virtual void v139();
+    virtual void v140();
+    virtual void v141();
+    virtual void v142();
+    virtual void v143();
+    virtual void v144();
+    virtual void v145();
+    virtual void v146();
+    virtual void v147();
+    virtual void v148();
+    virtual void v149();
+    virtual void v150();
+    virtual void v151();
+    virtual void v152();
+    virtual void v153();
+    virtual void v154();
+    virtual void v155();
+    virtual void v156();
+    virtual void v157();
+    virtual void v158();
+    virtual void v159();
+    virtual void v160();
+    virtual void v161();
+    virtual short GetBodySize();    // slot 162 (GUESS: name)
+    virtual void v163();
+    virtual void v164();
+    virtual void v165();
+    virtual void v166();
+    virtual Eva::Skeleton* GetSkeleton();  // slot 167
 };
 struct CameraMobView {
     unsigned char unk0000[0x44];

@@ -1143,7 +1143,8 @@ struct MobBcsHeader {
     unsigned char m_pad1c[0x10];
     unsigned char m_value2c;
     unsigned char m_value2d;
-    unsigned char m_pad2e[0x16];
+    unsigned char m_pad2e[0x12];
+    float m_value40;  // +0x40
     float m_value44;  // +0x44, a height
 };
 struct MobBcsFile {
@@ -1433,6 +1434,7 @@ private:
     friend class CameraDefault;
     friend struct ::MobLockerSearch;
     friend class CameraLocal;
+    friend class CameraMotion;
     friend class CameraScouter;
     int IsNtgInline() const;
 

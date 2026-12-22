@@ -779,6 +779,21 @@ discoveries = ["#1245: six functions, 1 exact, 4.04 hours, 2 iterations; its ope
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/CameraMotion"
+band = 5
+reason = "#1519: 16 functions, largest 3578 B (vf02). Plays camera animations relative to a fighter: vector code, wall and ground queries, cases for single characters."
+scope_reviewed = true
+layout_known = true
+class_recovery = "partial"
+scope_functions = ["0x1400b3d30", "0x1400b3ec0", "0x1400b3f30", "0x1400b4120", "0x1400b4130", "0x1400b4230", "0x1400b4270", "0x1400b42a0", "0x1400b42b0", "0x1400b42c0", "0x1400b4330", "0x1400b43b0", "0x1400b4440", "0x1400b5240", "0x1400b5480", "0x1400b58a0"]
+scope_notes = "0x1400b3d30-0x1400b5c18, between CameraLocal and CameraScouter. vf25 (0x1400b4120) and vf26 (0x1400b42a0) were hidden in the symbols of their neighbours."
+recovery_notes = "All listed functions have source. Member and method names other than vfNN are guesses from their use. What the owned object at 0x3d8 is and what sets the skill ids at 0x248 of a player's record have not been read."
+behavior = "Plays the recorded camera of a move at 30 frames per second, placed and scaled for the fighter's size, with an optional half turn. It ends with the action, or when a wall moves the camera too far or into the fighter. Also changes fog, shadows and particles while the camera is below the ground."
+deferred_reason = "11 of 16 exact. The other five have the same calls, member offsets and constants. Start differs in two registers, UpdateUnderGround (98% aligned) in the store order of one vector, StopAtStage (94%) and IsNearSubject (73%) in the registers of a normalized vector, vf02 (82%) also in block order and spills. Next evidence: the helper that normalizes a vector, as in CameraLocal."
+discoveries = ["CameraBase::UpdateTracks returns an int: vf02 ends the animation when it is not zero.", "A range check written as index >= 0 followed by an unsigned comparison keeps the two branches the game has; index < 0 || index >= 9 is folded into one.", "A matrix chosen with if and else into a local that is never passed on stays in registers, as in the game."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/CameraScouter"
 band = 4
 reason = "#1517: 15 functions, largest 957 B (LimitPitch). Camera at the eyes of a mob: vector and quaternion code, screen filter states."

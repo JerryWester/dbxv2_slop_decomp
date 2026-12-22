@@ -39,6 +39,12 @@ inline_level = 2
 functions = ["0x1400af9e0", "0x1400afac0", "0x1400afb10", "0x1400afda0", "0x1400afea0", "0x1400b00c0", "0x1400b0370", "0x1400b0410", "0x1400b0430", "0x1400b0570", "0x1400b0680", "0x1400b0990", "0x1400b0b40", "0x1400b0e90", "0x1400b1090", "0x1400b1320", "0x1400b1390", "0x1400b1410", "0x1400b1470", "0x1400b14e0", "0x1400b1620", "0x1400b16f0", "0x1400b17e0", "0x1400b1d50", "0x1400b2190", "0x1400b2260", "0x1400b2620", "0x1400b2ee0", "0x1400b3640", "0x1400b3a90"]
 
 [[unit]]
+name = "Game/Battle/CameraMotion"
+complete = false
+inline_level = 2
+functions = ["0x1400b3d30", "0x1400b3ec0", "0x1400b3f30", "0x1400b4120", "0x1400b4130", "0x1400b4230", "0x1400b4270", "0x1400b42a0", "0x1400b42b0", "0x1400b42c0", "0x1400b4330", "0x1400b43b0", "0x1400b4440", "0x1400b5240", "0x1400b5480", "0x1400b58a0"]
+
+[[unit]]
 name = "Game/Battle/CameraScouter"
 complete = false
 inline_level = 2
