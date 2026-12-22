@@ -46,7 +46,9 @@ struct DisplayDesc {
     int window_mode;     // 0x14 above 1: every window has its own surfaces
     int width;           // 0x18
     int height;          // 0x1c
-    unsigned char unk20[0x58];
+    unsigned char unk20[0x50];  // the sizes of windows 1 to 3 start here, 16 bytes each
+    int fullscreen;      // 0x70
+    int unk74;
 
     // Refreshes per frame, 1 unless the rates divide evenly.
     int GetInterval() const;
@@ -113,23 +115,23 @@ public:
     virtual int vf37() = 0;
     virtual void* GetDevice() = 0;   // [38] GE::DeviceWin32Dx11
     virtual void* GetCmdUnit() = 0;  // [39] GE::SharedCmdUnit
-    virtual void vf40() = 0;
-    virtual void vf41(int value) = 0;
+    virtual void vf40() = 0;            // saves the profile
+    virtual void vf41(int value) = 0;   // shape of the mouse cursor, 0 to 5
     virtual int vf42() = 0;
     virtual ErrorCode vf43(IEvent* event) = 0;  // adds a listener unless the list is locked
-    virtual void vf44() = 0;
-    virtual void vf45() = 0;
+    virtual void vf44(int show) = 0;  // two independent requests to show the cursor
+    virtual void vf45(int show) = 0;
     virtual void vf46(wchar_t* path) = 0;  // GUESS: the directory of the settings files
-    virtual void vf47() = 0;
-    virtual void vf48() = 0;
-    virtual void vf49() = 0;
-    virtual void vf50() = 0;
-    virtual void vf51() = 0;
+    virtual void vf47() = 0;      // centers the hidden cursor
+    virtual int vf48() = 0;       // whether the cursor is shown
+    virtual void* vf49() = 0;     // HINSTANCE
+    virtual void* vf50() = 0;     // HWND of the main window
+    virtual void vf51(const char* title) = 0;
     virtual int vf52() = 0;  // GUESS: nonzero while the app should be audible (AE::Engine::Sync)
     virtual int IsAppActive() = 0;  // [53]
-    virtual void vf54() = 0;
-    virtual void vf55() = 0;
-    virtual void vf56() = 0;
+    virtual void vf54(const wchar_t* message, const wchar_t* title) = 0;  // text shown at the end, the first one stays
+    virtual void vf55(void* window) = 0;               // uses a window of the caller
+    virtual void vf56(void* unk0, void* unk1) = 0;
     virtual void vf57() = 0;
     virtual int vf58() = 0;
     virtual int vf59() = 0;

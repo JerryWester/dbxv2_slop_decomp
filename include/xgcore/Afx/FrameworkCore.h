@@ -28,7 +28,7 @@ struct FrameStamps {
     }
 };
 
-// Table 0x1803544f0. The Windows class with table 0x1803553c8 derives from it.
+// Table 0x1803544f0; slots 61 to 66 are its own. FrameworkWindows derives from it.
 class FrameworkCore : public IFramework {
 public:
     virtual ~FrameworkCore();
@@ -71,12 +71,23 @@ public:
     virtual int vf37();
     virtual void* GetDevice();
     virtual void* GetCmdUnit();
+    virtual void vf40() {}
     virtual void vf41(int value);
     virtual int vf42();
     virtual ErrorCode vf43(IEvent* event);
+    virtual void vf44(int) {}
+    virtual void vf45(int) {}
+    virtual void vf46(wchar_t*) {}
+    virtual void vf47() {}
+    virtual int vf48() { return 0; }
     virtual int vf58();
     virtual int vf59();
     virtual void vf60(int enable);
+    virtual void vf61();
+    virtual ErrorCode vf62();         // GUESS: the result type
+    virtual ErrorCode vf63();
+    virtual ErrorCode Create();       // [64]
+    virtual void Release();           // [65]
     virtual ErrorCode ResetDevice();  // [66]
 
     static DWORD WINAPI RenderThread(void* framework);

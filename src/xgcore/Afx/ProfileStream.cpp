@@ -13,12 +13,6 @@ extern std::string sub_1800cedf0(const std::wstring& src);
 extern void sub_1800ceec0(std::string& out, const char* root_dir, const char* path);
 extern IProfileKey* sub_1800c6360(Profile::Impl* impl, const char* name);
 
-ProfileStream::ProfileStream(Profile& profile) : m_profile(&profile) {}
-
-ProfileStream::ProfileStream(const ProfileStream& other) : m_profile(other.m_profile) {}
-
-ProfileStream::~ProfileStream() {}
-
 // NON_MATCHING: large XML/profile serializer/deserializer pending sub-helper recovery.
 ErrorCode ProfileStream::Read(const char* dir, const char* filename) {
     (void)dir;

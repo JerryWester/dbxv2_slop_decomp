@@ -3328,7 +3328,23 @@ recovery_notes = "Every member has a place, 0x518 bytes at 0x110 are unknown. Al
 behavior = "Holds the state machine of the application (mode, reset, exit code), pause and single step, three timers, up to four windows with aspect and scaling mode, the display description and sixteen time stamps per frame. ResetDevice applies a changed display and resets the device around the lost-device events."
 deferred_reason = "SetRefreshRate keeps the third field of its argument in r8 where ours uses eax; five spellings of the copy did not change that. ResetDevice has one lea two instructions early."
 elapsed_hours = 0.12
-discoveries = ["ResetDevice gives the mouse module the height as the first argument and the width as the second; the frame function 0x1800c1220 passes them the other way round.", "updateFrameCounter is marked noinline because retail calls it from both of its callers.", "Compile rounds were not counted."]
+discoveries = ["ResetDevice gives the mouse module the height as the first argument and the width as the second; the frame function 0x1800c1220 passes them the other way round.", "updateFrameCounter is marked noinline because retail calls it from both of its callers.", "Compile rounds were not counted.", "Claim #1682: the header of #1679 left out slots 61 to 65 and the empty slots 40 and 44 to 48, so ResetDevice was not at slot 66. A probe build now agrees with the table 0x1803544f0 slot by slot. No matched function used the wrong slot."]
+
+[[unit]]
+module = "xgcore"
+name = "Afx/FrameworkWindows"
+band = 3
+reason = "Issue #1682: the Windows class of the application framework, 22/26 exact. Exploration, assigned by the coordinator. No RTTI and no export names it, so the class name is a guess."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x1800c97a0", "0x1800ca020", "0x1800ca090", "0x1800ca0a0", "0x1800ca0e0", "0x1800ca110", "0x1800ca130", "0x1800ca140", "0x1800ca240", "0x1800ca250", "0x1800ca260", "0x1800ca3a0", "0x1800ca410", "0x1800ca420", "0x1800ca430", "0x1800cbeb0", "0x1800cc330", "0x1800cc4e0", "0x1800cc5b0", "0x1800cc630", "0x1800cc700", "0x1800cc7a0", "0x1800ccfb0", "0x1800cd040", "0x1800cd0d0", "0x1800cd160"]
+scope_notes = "Tables 0x1803553c8 and 0x180355710. Not written: the constructor 0x1800c99c0, the destructors 0x1800c9a90 and 0x1800c9ad0 (heap receiver, #267), creating the windows (0x1800cc920, read but long and full of strings), and unread: 0x1800c9b60, 0x1800ca4d0, 0x1800caa80, 0x1800cbbe0, 0x1800cbfa0 and the message handler 0x1800cd1f0."
+class_recovery = "partial"
+recovery_notes = "The size 0x1dd0 and the members used here are known; about 0x60 bytes are not. Both framework tables were compared with a probe build slot by slot and differ only in folded and unwritten functions."
+behavior = "Window style, size and placement for windowed, full-screen and borderless mode, with a fall back to a window when full screen fails; cursor shape, visibility and centering; saving the profile and its directory; the error box at the end; notification of input devices."
+deferred_reason = "vf51 frees strings (std::_Deallocate, #193, #870). updateCursor sets an argument that onSetCursor does not use, which LTCG drops. destroyWindows counts down in our build and up in retail; four spellings of the loop gave the same code. vf46 (5.77%) is complete and short: ours tail-calls SHCreateDirectoryExW and compares with 0 where retail keeps a zero in edi."
+elapsed_hours = 0.14
+discoveries = ["System/Windows/CommandLineMode is a key of the profile that hides the window and the error box; nothing here reads the command line.", "Compile rounds were not counted."]
 
 [[unit]]
 module = "xgcore"
@@ -8905,7 +8921,7 @@ behavior = "Profile persistence stream bound to a Profile&: static directory hel
 elapsed_hours = 0.06
 iterations = 2
 deferred_reason = "4/10 exact (158/4179 bytes) plus full directory-helper reconstructions (#378, #1363). Remaining: deleting-dtor (#267), LTCG std::string move-assign EH diff in the 3 dir helpers, and Read/Write XML serialization."
-discoveries = ["Claim #378 matched 3/9 functions (51/4072 bytes) with v140: ProfileStream(Profile&), ~ProfileStream(), and ProfileStream(const ProfileStream&). Reconstructed GetBootDir, GetCurrentDir, and GetAppLocalDir (Win32 APIs + sub_1800cedf0 UTF-16->UTF-8) where every Win32 call and stack layout agrees, differing only on LTCG noexcept/dead-store elimination of std::string::_Tidy after move-assignment (sub_1800255a0). Elapsed is claim-to-verification wall time, not active labor.", "Claim #1363 (C-0083/C-0087): added adjacent exported free function XG::Afx::GetProfilePath (0x1800d0010, 107 B) — 100.00% exact on attempt 1 (4/10 exact, 158/4179 bytes); looks up System/Profile/Path and System/Profile/RootDir via sub_1800c6360, reads IProfileKey slot 2 (GetString), and tail-calls sub_1800ceec0.", "Claim #1366 (C-0092 item 2): removed local ProfileKeyStringView cast in GetProfilePath after typing IProfileKey::GetString() in Profile.h; 4/10 exact preserved."]
+discoveries = ["Claim #378 matched 3/9 functions (51/4072 bytes) with v140: ProfileStream(Profile&), ~ProfileStream(), and ProfileStream(const ProfileStream&). Reconstructed GetBootDir, GetCurrentDir, and GetAppLocalDir (Win32 APIs + sub_1800cedf0 UTF-16->UTF-8) where every Win32 call and stack layout agrees, differing only on LTCG noexcept/dead-store elimination of std::string::_Tidy after move-assignment (sub_1800255a0). Elapsed is claim-to-verification wall time, not active labor.", "Claim #1363 (C-0083/C-0087): added adjacent exported free function XG::Afx::GetProfilePath (0x1800d0010, 107 B) — 100.00% exact on attempt 1 (4/10 exact, 158/4179 bytes); looks up System/Profile/Path and System/Profile/RootDir via sub_1800c6360, reads IProfileKey slot 2 (GetString), and tail-calls sub_1800ceec0.", "Claim #1366 (C-0092 item 2): removed local ProfileKeyStringView cast in GetProfilePath after typing IProfileKey::GetString() in Profile.h; 4/10 exact preserved.", "Claim #1682: constructors and destructor are inline for xgcore, where LTCG inlined them; the export still emits them here."]
 
 [[unit]]
 module = "xgcore"
