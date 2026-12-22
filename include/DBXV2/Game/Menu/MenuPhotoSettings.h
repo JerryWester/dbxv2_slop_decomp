@@ -17,7 +17,7 @@ public:
     ~MenuPhotoSettings() override;                  // inlined in ??_G 0x1407adac0
     void vf09(float elapsed) override;              // 0x1407add60
     void vf11(Eva::EmDrawContext* ctx) override;    // 0x1407adbb0
-    void vf12() override;                           // 0x14060d100, folded
+    void vf12() override { m_hud1f0->vf12(); }      // folded with MenuTraining 0x14060d100
     void vf16(const OggyEventPrefix* event) override {}
     void vf17(const OggyEventPrefix* event) override {}
     virtual void vf18();                            // 0x1407adc20

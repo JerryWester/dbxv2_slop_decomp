@@ -13392,6 +13392,22 @@ discoveries = ["Claim #449 matched 3/3 functions (547/547 bytes) on attempt 3 wi
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/MenuTraining"
+band = 3
+reason = "#1653: eleven functions of one class, largest 684 bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1653: RTTI names Menu::OggyBase as the only parent; vtable 0x1410d43e0 adds slot 18. Written: constructor, deleting destructor, vf09, vf11, vf12, vf18 and the helpers 0x14060d1c0..0x14060d320. 0x14060d5d0 (second player setup, works on the account object) is left out and only declared. vf12 at 0x14060d100 was missing from the generated split and is folded with MenuPhotoSettings."
+scope_functions = ["0x14060cd70", "0x14060cf80", "0x14060d080", "0x14060d100", "0x14060d110", "0x14060d1c0", "0x14060d1d0", "0x14060d210", "0x14060d230", "0x14060d310", "0x14060d320"]
+class_recovery = "partial"
+recovery_notes = "All members from +0x1e0 to +0x26c are declared; +0x1f8, +0x214 and +0x264 have no known use and +0x25c, +0x260 and +0x268 are used by the omitted 0x14060d5d0. Method and member names are guesses."
+behavior = "Settings menu of the training mode: reads six values from the training mode of the battle, shows them in the option popup, runs the step for the second player and writes the values back."
+elapsed_hours = 0.1
+iterations = 4
+discoveries = ["#1653: same structure as MenuPhotoSettings (#1649), with the same inline int getters. The message table load in the constructor needs an inline getter or a local pointer; a direct member chain uses rcx for both loads.", "#1653: the training mode is the object at +0xd540 of the battle and the photo mode the one at +0xd548; both share 0x14018c610, 0x14018c650 and 0x14018c690."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/MenuTrainingHud"
 band = 3
 blockers = ["Shared STL inlining question (#882, #952): needs evidence of what makes the original inline or out-of-line these basic_string members (e.g. a matched function showing the retail form); see deferred_reason."]
