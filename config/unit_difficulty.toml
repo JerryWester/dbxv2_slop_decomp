@@ -5284,6 +5284,21 @@ deferred_reason = "#1256: update remains219/native219 at63.27%; local register a
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Common/AvatarDataManager"
+band = 3
+reason = "Claim #1686: 13 functions, largest 0x2ed, a table behind a monitor and std::string paths."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Singleton with vtables 0x140f9aeb8 and 0x140f9aea8, 0x60 bytes: character file table at +0x08, entries at +0x28, capacity 0x400 at +0x30, number used at +0x34, monitor at +0x38. 0x140279ca0 is the entry constructor that Setup hands to the vector constructor iterator."
+scope_functions = ["0x140279ca0", "0x140279ce0", "0x140279d60", "0x140279da0", "0x140279e60", "0x140279f00", "0x14027a070", "0x14027a0d0", "0x14027a130", "0x14027a150", "0x14027a330", "0x14027a370", "0x14027a660"]
+class_recovery = "partial"
+recovery_notes = "10/13 exact. The contents of the 0xe0-byte entries stay opaque. Other units (NeAvater, EditMenu, SingleRoom, CastViews, Lobby/CMain, MatchingLobby/CMain) still call the class through the address-based Lobby::LobbyCharaTable in LobbyCharaEntry.h."
+behavior = "Keeps the avatars of up to 1024 players by id (entry 0 is made at set-up, -1 marks a free entry) behind a monitor, with add, remove, find, copy in and copy out, and loads the .bcs files of the eight avatar races (HUM, HUF, HUM, HUF, NMC, FRI, MAM, MAF), which callers pick by race numbers from 100."
+discoveries = ["Clear stores +0x74 as a dword first, then +0x78, +0x80 and +0x88 as qwords. About 3500 orders of seven int or float stores in a scratch file never give that; cl always joins +0x74 with +0x78 or stores +0x74 last. Three 8-byte values do give it, but the constructor (zeroes +0x7c..+0x88) and the copy (0x18 bytes from +0x74) contradict that layout.", "GetEntry is exact only with an early return for id -1 and one result variable or two returns; the condition around the loop adds an alignment nop."]
+deferred_reason = "The entry constructor 0x140279ca0 and both RemoveEntry (0x140279f00, 0x14027a070) need the body of Clear in view: retail inlines it into RemoveEntry(int) and knows elsewhere that it cannot throw. With Clear inline in the header the constructor and RemoveEntry(entry) are exact, but cl then also inlines it into NeAvater::vf06, which is exact today with a call. So the header is unchanged."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Common/BindPathInfoList"
 band = 2
 blockers = ["Shared STL inlining question (#882, #952): needs evidence of what makes the original inline or out-of-line these basic_string members (e.g. a matched function showing the retail form); see deferred_reason."]

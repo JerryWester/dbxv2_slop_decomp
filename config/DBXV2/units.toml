@@ -176,6 +176,16 @@ complete = false
 functions = ["0x140873880", "0x140873940"]
 
 [[unit]]
+name = "Game/Common/AvatarDataManager"
+inline_level = 2
+functions = [
+  "0x140279ca0", "0x140279ce0", "0x140279d60", "0x140279da0",
+  "0x140279e60", "0x140279f00", "0x14027a070", "0x14027a0d0",
+  "0x14027a130", "0x14027a150", "0x14027a330", "0x14027a370",
+  "0x14027a660",
+]
+
+[[unit]]
 name = "Game/Common/BindPathInfoList"
 functions = [
   "0x1402daaf0", "0x1402dab30", "0x1402dab70", "0x1402dad10",
