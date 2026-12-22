@@ -8848,6 +8848,23 @@ deferred_reason = "Transform has all operations but saves rdi and rsi by push wh
 
 [[unit]]
 module = "DBXV2"
+name = "XG/MapLight"
+band = 3
+reason = "Claim #1762: 16 functions, the largest 0x176 bytes (Add); a std::list of entries that hold a string."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All of XG::MapLight (vtable 0x140fcf570), its list helpers and the two methods of a list entry, 0x140326780 to 0x140327157. Slots 1 and 2 of the vtable are empty functions folded with others. The entry destructor is the folded 0x14017fac0, which is only called."
+scope_functions = ["0x140326780", "0x1403268a0", "0x140326900", "0x140326970", "0x1403269c0", "0x140326b40", "0x140326c00", "0x140326cd0", "0x140326ce0", "0x140326d50", "0x140326d70", "0x140326dc0", "0x140326e60", "0x140326f40", "0x140326ff0", "0x1403270f0"]
+class_recovery = "partial"
+recovery_notes = "Layout complete: used count, std::list of 0x90 byte entries, functor MapLightUpdate (RTTI name), reference count. Colour and distances of an entry are read from their defaults and checks only; names are guesses."
+behavior = "Lends out the point lights of a map by name: adding (a free place is used again), removing by name or index, finding, clearing, reference counted release; per frame each used light follows its map node or object and is passed to the update functor."
+elapsed_hours = 0.3
+iterations = 45
+discoveries = ["Update contains the body of Remove(int) while Remove(const char*) calls it: written out twice here, as other classes of this engine do.", "std::advance(it, index) keeps the int counter; std::next widens it to 64 bits.", "Add returns -1 when it reuses a free place, not the index of that place."]
+deferred_reason = "The entry constructor needs string::assign(\"\", 0) inlined and _Buynode the string copy constructor; both are calls in one object (LTCG is suspected, not proven). name.erase() brings the constructor to 75% but stores in another order. Add differs in how rbx and rbp are saved and in one exchanged register pair; Find has the same size with four registers exchanged after eight loop forms. Next step: evidence of how the original inlines string members in one object."
+
+[[unit]]
+module = "DBXV2"
 name = "XG/MapFile"
 band = 2
 reason = "Claim #1249/C240: necessary shared abstract-interface/lifetime prerequisite for released StageFile #1247, following #1235. Fresh exploration/prospective queue_rank103, band2/effort8.70/low/generated-only. Ready75 candidates include excluded Quest ranks1/2 and separately assigned StoreTitle rank3 (#1248). Header-only contribution; no arbitrary deleting-destructor-only TU, listed source match or matching-byte credit."

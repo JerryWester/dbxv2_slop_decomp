@@ -3320,6 +3320,16 @@ functions = [
 ]
 
 [[unit]]
+name = "XG/MapLight"
+complete = false
+functions = [
+  "0x140326780", "0x1403268a0", "0x140326900", "0x140326970",
+  "0x1403269c0", "0x140326b40", "0x140326c00", "0x140326cd0",
+  "0x140326ce0", "0x140326d50", "0x140326d70", "0x140326dc0",
+  "0x140326e60", "0x140326f40", "0x140326ff0", "0x1403270f0",
+]
+
+[[unit]]
 name = "XG/MapNode"
 complete = false
 functions = [

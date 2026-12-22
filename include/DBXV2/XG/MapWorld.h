@@ -18,6 +18,7 @@ namespace Eva { class EmDrawContext; }
 namespace Job { class IFunctor; }
 
 class MapFile;
+class MapLight;
 
 // What is drawn once for all objects that share it. Opaque but for the counts.
 class MapModelNode {
@@ -260,7 +261,7 @@ public:
     Eva::EmMatrix m_matrix;                  // +0x1b0
     int m_unknown1f0;                        // +0x1f0
     int m_unknown1f4;
-    void* m_unknown1f8;                      // +0x1f8
+    MapLight* m_light;                       // +0x1f8
     MapTimer m_timers[4];                    // +0x200
     MapBodyId m_body;                        // +0x230
     MapShape* m_shape;                       // +0x238, the compound shape of all fixed objects

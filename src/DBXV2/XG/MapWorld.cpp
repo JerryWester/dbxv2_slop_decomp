@@ -1,5 +1,6 @@
 // XG::MapWorld: one loaded map with its objects.
 #include "XG/MapWorld.h"
+#include "XG/MapLight.h"
 
 #include <string.h>
 #include <algorithm>
@@ -56,7 +57,6 @@ int sub_140309f50(int arg);
 void sub_140309230(EmMatrix* out, const EmMatrix* matrix);  // inverse of a rigid transform
 int sub_1403311b0(const EmMatrix& a, const EmMatrix& b);   // equal
 void sub_140323960(MapModelNode* node);
-void sub_140326e60(void* object, float dt);
 void sub_140333950(MapObject* object, int arg);
 void sub_140333b40(MapObject* object, void* arg1, int arg2, void* arg3);
 void sub_140334d10(MapObject* object, void* arg1, int arg2, int arg3);
@@ -544,7 +544,7 @@ void MapWorld::UpdatePhysicsEffects(float dt) {
     if (m_physics) sub_14020ef00(m_physics);
 }
 
-void MapWorld::Update1f8(float dt) { sub_140326e60(m_unknown1f8, dt); }
+void MapWorld::Update1f8(float dt) { m_light->Update(dt); }
 
 void MapWorld::UpdateTimers(float dt, int arg) {
     m_timer_flags = 0;
