@@ -15330,6 +15330,22 @@ discoveries = ["The value for UI slot 27 is fetched into a local before the call
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/OsqArchiveBack"
+band = 2
+reason = "#1784: 11 functions, the largest with 403 bytes; two files, a sprite tree and its batch."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1784: RTTI gives the class without a parent; vtable 0x1410da4f8 with the destructor only. All functions from the constructor 0x140633320 up to OsqArchiveMenu (0x140633830); the query for loaded files is folded with 0x14050eee0. Event::Archive owns the only object."
+scope_functions = ["0x140633320", "0x140633350", "0x140633380", "0x1406333d0", "0x140633570", "0x140633680", "0x140633690", "0x1406336f0", "0x140633720", "0x140633770", "0x1406337f0"]
+class_recovery = "partial"
+recovery_notes = "#1784: 11/11 functions exact. Event/Archive.h uses the class instead of its own view; Archive stays 20/20. Method and member names are guesses, the public ones were chosen in #1760."
+behavior = "Moving background picture of the archive: requests the sprite and texture files, builds the sprite tree, starts it 1000 frames in, updates and draws it. When all nine animation tracks of a sprite action have reached its frame count, the action that its record names as the next one starts with the remaining frames, for all children and siblings as well."
+elapsed_hours = 0.1
+iterations = 1
+discoveries = ["#1784: member +0x1c of the EMS action record (unk1c in xgcore EmSpriteAction.h) is a header-relative offset to the record of the action that follows; 0 = none.", "#1784: inline_level 2 is needed: retail expands Release in Create and in the function that also releases the files, and the destructor in the deleting destructor. All functions matched on the first compile.", "#1784: cl turns the last recursive call for the next sibling into the loop retail has."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/OsqArchiveUI1"
 band = 2
 reason = "Issue #851: class expansion of a generated deleting-destructor-only group. RTTI/vtable review found an OggyBaseSe subclass with three lifetime functions and a run of movie method wrappers, built like OsqArchiveUI2 (#844). All match exactly with MSVC v141."

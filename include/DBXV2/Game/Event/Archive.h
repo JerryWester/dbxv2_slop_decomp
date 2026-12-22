@@ -3,6 +3,7 @@
 #include "Game/Common/ScrFade.h"
 #include "Game/Event/IPhase.h"
 #include "Game/Menu/OggyBase.h"
+#include "Game/Menu/OsqArchiveBack.h"
 #include "Job/Functor.h"
 
 namespace XG {
@@ -13,24 +14,6 @@ namespace Game {
 namespace Menu {
 
 class OsqSound;
-
-// The background picture of the archive (OSQ_BG). Constructor and destructor
-// names from the RTTI of its neighbours, the other names are guesses.
-class OsqArchiveBack {
-public:
-    OsqArchiveBack();   // 0x140633320
-    ~OsqArchiveBack();  // 0x140633350
-
-    void Create();                          // 0x140633570
-    int IsCreated();                        // 0x140633680
-    void Release();                         // 0x140633690
-    void Draw(Eva::EmDrawContext* context);  // 0x1406336f0
-    void Request();                         // 0x140633720
-    void Update(float delta);               // 0x1406337f0
-    int IsLoaded();                         // 0x14050eee0
-
-    void* m_unk00[7];
-};
 
 // The list of the online scenarios. GUESS: all method names.
 class OnlineScenario {
@@ -189,6 +172,7 @@ private:
     int m_selected;                    // +0x0070 the scenario that was started
     int m_unk74;                       // +0x0074
     Menu::OsqArchiveBack m_back;       // +0x0078
+    void* m_unka8;                     // GUESS: alignment of m_scenario
     Menu::OnlineScenario m_scenario;   // +0x00b0
     Menu::OsqArchiveMenu m_menu;       // +0x48b0
     Menu::OsqSound m_sound;            // +0x4ad0
