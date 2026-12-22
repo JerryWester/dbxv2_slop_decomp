@@ -194,6 +194,16 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Common/Chat/View"
+complete = true
+functions = [
+  "0x1402a47b0", "0x1402a4860", "0x1402a48c0", "0x1402a4980",
+  "0x1402a4a40", "0x1402a4ad0", "0x1402a4b80", "0x1402a4ca0",
+  "0x1402a4d20", "0x1402a4d30", "0x1402a4d90", "0x1402a4e10",
+  "0x1402a4f30", "0x1402a5100", "0x1402a5390",
+]
+
+[[unit]]
 name = "Game/Common/EgcConverter"
 functions = [
   "0x1402da620", "0x1402da640", "0x1402da660", "0x1402da6a0",
