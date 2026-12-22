@@ -18,6 +18,11 @@
 #include "Eva/EmVertexBuffer.h"
 #include "Game/Common/System/RenderSettings.h"
 
+// Retail calls the shared out-of-line string constructor (sub_18005d830) and
+// destructor (ICF-folded with _Tidy_deallocate), as in ParticlePreset.cpp.
+extern template std::basic_string<char>::basic_string(const char*);
+extern template std::basic_string<char>::~basic_string();
+
 namespace XG {
 namespace MassPtcl {
 
@@ -71,6 +76,11 @@ unsigned short s_quad_indices[4] = {0, 1, 2, 3};
 inline Vector4 makeVector4(float x, float y, float z, float w) {
     Vector4 v = {x, y, z, w};
     return v;
+}
+
+// EmVector and Vector4 are both four floats.
+inline const Vector4& asVector4(const EmVector& v) {
+    return *reinterpret_cast<const Vector4*>(&v);
 }
 
 }  // namespace
@@ -209,9 +219,9 @@ void MassiveParticlesInterface::Initialize() {
 
     m_particle_manager->SetFlowVelocity(5.0f);
     m_particle_manager->SetFlowAttenuation(0.0f, 5.0f);
-    m_particle_manager->SetCurlParameter(makeVector4(1.0f, 1.0f, 1.0f, 0.0f), makeVector4(0.0f, -100.0f, 0.0f, 0.0f),
-                                         4, 0x80, 1.0f);
-    m_particle_manager->SetGravity(makeVector4(0.0f, 0.0f, 0.0f, 0.0f));
+    m_particle_manager->SetCurlParameter(asVector4(EmVector(1.0f, 1.0f, 1.0f, 0.0f)),
+                                         asVector4(EmVector(0.0f, -100.0f, 0.0f, 0.0f)), 4, 0x80, 1.0f);
+    m_particle_manager->SetGravity(asVector4(EmVector(0.0f, 0.0f, 0.0f, 0.0f)));
 
     m_presets.emplace_back(XG_NEW PresetEmberParticles, "EmberParticles");
     m_presets.emplace_back(XG_NEW PresetWelding, "Welding");
@@ -222,6 +232,7 @@ void MassiveParticlesInterface::Initialize() {
     m_presets.emplace_back(XG_NEW PresetExplosion, "Explosion");
     m_presets.emplace_back(XG_NEW PresetEnergyEmission, "EnergyEmission");
     m_presets.emplace_back(XG_NEW PresetFireball, "Fireball");
+    for (PresetEntry& preset : m_presets) preset.first->Initialize();
 
     m_emission_types.emplace_back(cs->GetIndex("GPUParticleEmitSphere_CS"), "Sphere");
     m_emission_types.emplace_back(cs->GetIndex("GPUParticleEmitCylinder_CS"), "Cylinder");
@@ -324,7 +335,7 @@ void MassiveParticlesInterface::SetPreset(int enable, unsigned int index) {
 }
 
 void MassiveParticlesInterface::SetRenderType(const char* name) {
-    std::vector<ShaderEntry>::iterator it = std::find_if(m_render_types.begin(), m_render_types.end(), [&](const ShaderEntry& entry) {
+    std::vector<RenderEntry>::iterator it = std::find_if(m_render_types.begin(), m_render_types.end(), [&](const RenderEntry& entry) {
         return entry.second.compare(name) == 0;
     });
     m_render_type_index = (unsigned int)std::distance(m_render_types.begin(), it);

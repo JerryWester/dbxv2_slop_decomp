@@ -97,6 +97,10 @@ private:
 
     typedef std::pair<std::unique_ptr<ParticlePresetBase>, std::string> PresetEntry;
     typedef std::pair<int, std::string> ShaderEntry;
+    // GUESS: which of the two lists holds the unsigned index. The element types
+    // must differ: Finalize inlines clear() for each list, and v141 /Ob1 only
+    // does that when a list type has a single clear() call.
+    typedef std::pair<unsigned int, std::string> RenderEntry;
 
     ParticleManager* GetParticleManager() { return m_particle_manager.get(); }
     void ResetParticles() { m_reset_request = 1; }
@@ -197,7 +201,7 @@ private:
     std::unique_ptr<ParticleManager> m_particle_manager;  // 0x118
     std::vector<PresetEntry> m_presets;                 // 0x120
     std::vector<ShaderEntry> m_emission_types;          // 0x138 compute shader per emitter shape
-    std::vector<ShaderEntry> m_render_types;            // 0x150 technique per particle look
+    std::vector<RenderEntry> m_render_types;            // 0x150 technique per particle look
     unsigned __int64 m_client_handle;                   // 0x168
     unsigned __int64 m_released_client_handle;          // 0x170
     std::unique_ptr<MassiveParticlesClient> m_client;   // 0x178
