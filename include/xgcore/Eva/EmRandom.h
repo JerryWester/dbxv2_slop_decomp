@@ -20,5 +20,11 @@ public:
     mutable unsigned int m_seed;  // 0x08
 };
 
+#ifdef XGCORE_EXPORTS
+// Link-time inlining puts these into every user inside xgcore; the game imports them.
+inline EmRandom::EmRandom() : m_seed(0) {}
+inline EmRandom::~EmRandom() {}
+#endif
+
 }  // namespace Eva
 }  // namespace XG

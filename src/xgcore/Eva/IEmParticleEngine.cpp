@@ -32,7 +32,7 @@ inline EmVector transform(EmVector v, const EmMatrix& m) {
 
 const EMP_NODE* EmParticleNodeIterator::Next() {
     if (m_current == m_start && m_start) {
-        m_current = m_start->GetChild(0);
+        m_current = m_start->GetFirstChild();
         return m_current;
     }
     if (m_current) m_current = m_current->GetNext();
@@ -262,7 +262,7 @@ void EmParticleEngine::StopParticles(unsigned int flags, int match) {
 
 void EmParticleEngine::UpdateParticle(ParticleObject* particle) {
     if (particle != nullptr) {
-        particle->UpdateStep(m_frame_step);
+        static_cast<EmParticle*>(particle)->Update(m_frame_step);
     }
 }
 

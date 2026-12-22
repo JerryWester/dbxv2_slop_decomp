@@ -8788,6 +8788,22 @@ discoveries = ["#1541: the copy constructor and operator= are the implicit ones;
 
 [[unit]]
 module = "xgcore"
+name = "Eva/EmParticlePools"
+band = 4
+reason = "Issue #1652: the nine object pools of the particle engine and what they create, 31/42 exact. Exploration, assigned by the coordinator after #1638 left the pools as the missing dependency."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x180046200", "0x180046410", "0x180046560", "0x1800465e0", "0x180046730", "0x1800467e0", "0x180046940", "0x180046b10", "0x180046c00", "0x180046d20", "0x180046f00", "0x1800473e0", "0x180047490", "0x180047500", "0x1800476c0", "0x180047730", "0x180047870", "0x180047a70", "0x180047df0", "0x180047ea0", "0x180047f50", "0x180048000", "0x1800480b0", "0x180048160", "0x180048210", "0x1800482c0", "0x180048370", "0x1800483f0", "0x180048470", "0x180048500", "0x180048580", "0x180048600", "0x180048690", "0x180048710", "0x1800487a0", "0x180048830", "0x1800488c0", "0x180048950", "0x1800489c0", "0x180048a40", "0x180048b50", "0x18005d820"]
+scope_notes = "EmParticlePools (0x228 bytes, engine +0x80), the Create and Clear instances of its pool template, the three constructors of the node classes, EmParticleAnimation::Initialize and the node count of an emitter (0x18005d820). Left out: seven Initialize instances of the pool template and four deleting destructors (0x180046300, 0x180046370, 0x180046500, 0x180048af0), whose obstacle is the heap receiver (#267); the Euler matrix 0x180045f10 (#738) and the rotation between two directions 0x1800460a0, which belong to the node code that calls them."
+class_recovery = "partial"
+recovery_notes = "Pool sizes, strides and the classes by node type are read from the constructors and the switch over the type. What the fields of the node classes mean is open, as are their virtual methods; all names are guesses."
+behavior = "Takes objects from fixed-capacity pools and gives them back under three critical sections: particles, emitters and nodes by the type in the flags of an EMP_NODE, samplers and batches. A node gets a texture for each layer, an animation for each EMP_ANIMATION and one instance, or copies of those of its source. An animation starts from the first key of every track and a random part of its range."
+deferred_reason = "11 of 42 differ. The identity matrix copy (#738) is all that differs in the node constructor and the Create of instances; the constructors 0x180046410 and 0x180046560 differ in how 1.0 is loaded and in the order of one store; register choice in DeleteNode, CreateNode and three Create instances; a tail call in the destructor, because the release of a pool is not known not to throw; CreateInstance relies on the registers its LTCG callee leaves alone."
+elapsed_hours = 0.57
+discoveries = ["Claim #1652: compile rounds were not counted.", "The constructors load the table of a list node again for every list in an object. One EmListNode class for all lists shares the load; EmListNode<T> gives the retail code for all seven emitter Create instances and the batch one.", "Create is written with a placement new that has no matching placement delete: with one, the compiler keeps the item for the unwinding and the frame differs.", "Working data at the end of a node is cleared by value-initialisation in the initialiser list; a memset in the constructor body puts the call before the vector stores.", "CreateParticle became exact when the constructor of EmParticle, which only stores, was declared nothrow; LTCG saw that in the original.", "Emitter classes of the types 0x100-0x104 and 0x200-0x202 have equal tables that the linker joined, with their Create instances."]
+
+[[unit]]
+module = "xgcore"
 name = "Eva/EmTrace"
 band = 3
 reason = "Claim #1589: the live trace instance behind XG::Eva::TraceObject (vtable 0x18034fa80, EmTrace object 0xc0) with its emitters, nodes and shared samplers. 10/19 exact."

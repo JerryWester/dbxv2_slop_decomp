@@ -6,6 +6,8 @@ namespace Eva {
 
 class EmDrawContext;
 class EmMaterialContainer;
+class EmRandom;
+struct EmMatrix;
 
 // GUESS: 0x38-byte debug config returned/set by IEmParticleEngine slots 24/28.
 // Only m_flags bit 0 is reviewed (ParticleContainer::vf22). The 0x38-byte copy
@@ -52,15 +54,18 @@ struct ParticleStats {
 class ParticleObject {
 public:
     virtual ~ParticleObject() {}                      // [0] +0x00
-    virtual void vf01() = 0;                          // [1] +0x08
-    virtual void vf02() = 0;                          // [2] +0x10
+    // Moves the particle; a jump also moves what it already emitted.
+    virtual void SetMatrix(const EmMatrix* matrix, int jump) = 0;  // [1] +0x08
+    virtual void vf02(float value) = 0;               // [2] +0x10
     virtual void SetDelta(float delta) = 0;           // [3] +0x18
-    virtual void vf04() = 0;                          // [4] +0x20
+    // Null selects the numbers of the particle itself.
+    virtual void SetRandom(const EmRandom* random) = 0;  // [4] +0x20
     virtual void SetFlags(unsigned int flags) = 0;    // [5] +0x28
     virtual unsigned int GetFlags() const = 0;        // [6] +0x30
     virtual int IsFinished() const = 0;               // [7] +0x38
-
-    void UpdateStep(float dt);                        // 0x18003db10
+    virtual void vf08(void* arg0, int arg1) = 0;      // [8] +0x40
+    // Resets the nodes of the emitter with this name, or of all without one.
+    virtual void ResetNodes(const char* name) = 0;    // [9] +0x48
 };
 
 // GUESS: particle engine interface (33 slots; calls observed from DBXV2 Game/Vfx/Particle + ParticleContainer).
