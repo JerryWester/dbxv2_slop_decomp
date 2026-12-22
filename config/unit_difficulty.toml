@@ -15197,6 +15197,21 @@ discoveries = ["Claim #546 matched 46/46 PostFxInterface + Singleton<PostFxInter
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Common/FileBind"
+band = 2
+reason = "Claim #1657: whole class around the generated destructor found by the ranking (vtable 0x140fa8ed0); Game/Common area assigned by the coordinator."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Vtable 0x140fa8ed0 with only the destructor. Layout: binder +0x08, bind id +0x10, path of 0x100 bytes +0x14, type +0x114, priority +0x118, completed +0x11c, failed +0x120. Used by FileSystem slot 1 (0x1402dfa50). The four small getters are folded with other classes' getters."
+scope_functions = ["0x1402dcac0", "0x1402dcb20", "0x1402dcb80", "0x1402dcc10", "0x1402dcc70", "0x1402dcc80", "0x1402dcc90", "0x1402dccc0", "0x1402dccd0", "0x1402dcd00", "0x1402dcda0", "0x1402dcdf0"]
+class_recovery = "partial"
+recovery_notes = "12/12 listed functions are exact. The relocations map one-to-one; method names and the CRI function names in the comments are guesses, the CRI bodies stay unread."
+behavior = "One bind of a CPK archive or a directory to a CRI binder: Setup stores the parameters, Start binds and sets the priority, Update polls the status (2 completes, 5 and 6 fail), Clear and the destructor unbind and reset everything."
+elapsed_hours = 0.1
+iterations = 2
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Common/FileRequest"
 band = 3
 reason = "#542 historical per-class evidence; functions now compile under Game/Common/FileRequestManager. Previous class-scope measurements/claims retained below."
