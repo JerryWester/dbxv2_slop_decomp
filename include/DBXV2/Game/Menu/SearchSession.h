@@ -1,0 +1,46 @@
+#pragma once
+#include "Game/Menu/FlowBase.h"
+
+namespace XG { namespace Game { namespace Menu {
+struct AvatarSearchParam;
+struct PartySearchParam;
+struct PartyInfo;
+
+// GUESS: names. Listeners of the finished searches.
+class SearchListenerList {
+public:
+    void sub_1406b52f0(Agent::Client::ISearchListener* listener);  // adds it
+    void sub_1406b70c0(Agent::Client::ISearchListener* listener);  // removes it
+};
+
+// View of the network session (global 0x14158d110) with the parts that the
+// search and list flows use. The functions are external.
+struct SearchSession {
+    PartyInfo* sub_1407301b0();                         // current party
+    int sub_140730d10();
+    int sub_140730e80();
+    int sub_140730ec0(unsigned __int64 id);
+    int sub_140730f00();
+    int sub_140731050();
+    int sub_140731a30();                                // requests the favorites
+    int sub_140732a80();                                // avatar search without conditions
+    int sub_140732a90(const AvatarSearchParam* param);  // avatar search with conditions
+    void sub_140732ae0();                               // stops the search
+    int sub_140732af0(const PartySearchParam* param);   // party search
+
+    unsigned char unknown0000[0x6530];
+    unsigned __int64 own_id6530;
+    unsigned char unknown6538[0x7ca8 - 0x6538];
+    SearchListenerList listeners7ca8;
+};
+extern SearchSession* g_14158d110;
+
+void sub_1406a3b90();
+void sub_1406a3f20();
+
+// Scoped session lock.
+struct SessionLock {
+    SessionLock() { sub_1406a3b90(); }
+    ~SessionLock() { sub_1406a3f20(); }
+};
+}}}

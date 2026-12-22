@@ -1,5 +1,6 @@
 #include "XG/Heap.h"
 #include "Game/Menu/FlowAvatarSearch.h"
+#include "Game/Menu/SearchSession.h"
 
 namespace XG {
 namespace Game {
@@ -12,33 +13,7 @@ struct SearchSource2200 {
     unsigned char unknown[0xe0];
 };
 
-// GUESS: names. Listeners of the finished searches.
-class SearchListenerList {
-public:
-    void sub_1406b52f0(Agent::Client::ISearchListener* listener);  // adds it
-    void sub_1406b70c0(Agent::Client::ISearchListener* listener);  // removes it
-};
-
-// View of the network session; only its avatar searches are used here.
-struct SearchSession {
-    int sub_140732a80();                                // search without conditions
-    int sub_140732a90(const AvatarSearchParam* param);  // search with conditions
-    unsigned char unknown0000[0x7ca8];
-    SearchListenerList listeners7ca8;
-};
-extern SearchSession* g_14158d110;
-
 int sub_14061b6d0();  // the avatar search conditions exist only while this is nonzero
-void sub_1406a3b90();
-void sub_1406a3f20();
-
-namespace {
-// Scoped session lock.
-struct SessionLock {
-    SessionLock() { sub_1406a3b90(); }
-    ~SessionLock() { sub_1406a3f20(); }
-};
-}
 
 FlowAvatarSearch::FlowAvatarSearch() : m_setting220(nullptr), m_list228(nullptr) {
     m_param230.scope = 1;

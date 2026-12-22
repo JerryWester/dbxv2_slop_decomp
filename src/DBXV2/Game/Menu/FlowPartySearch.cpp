@@ -1,5 +1,6 @@
 #include "XG/Heap.h"
 #include "Game/Menu/FlowPartySearch.h"
+#include "Game/Menu/SearchSession.h"
 
 namespace XG {
 namespace Game {
@@ -8,34 +9,6 @@ namespace Menu {
 struct SearchSource22d0 {
     unsigned char unknown[0xe0];
 };
-
-// GUESS: names. Listeners of the finished searches.
-class SearchListenerList {
-public:
-    void sub_1406b52f0(Agent::Client::ISearchListener* listener);  // adds it
-    void sub_1406b70c0(Agent::Client::ISearchListener* listener);  // removes it
-};
-
-// View of the network session; only its party search is used here.
-struct SearchSession {
-    int sub_140730d10();
-    int sub_140730e80();
-    int sub_140732af0(const PartySearchParam* param);  // starts the search
-    unsigned char unknown0000[0x7ca8];
-    SearchListenerList listeners7ca8;
-};
-extern SearchSession* g_14158d110;
-
-void sub_1406a3b90();
-void sub_1406a3f20();
-
-namespace {
-// Scoped session lock.
-struct SessionLock {
-    SessionLock() { sub_1406a3b90(); }
-    ~SessionLock() { sub_1406a3f20(); }
-};
-}
 
 FlowPartySearch::FlowPartySearch() : m_setting220(nullptr), m_list228(nullptr) {
     m_param230.kind = 1;

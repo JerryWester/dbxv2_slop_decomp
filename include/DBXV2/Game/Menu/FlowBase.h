@@ -5,6 +5,7 @@
 namespace XG {
 namespace Game {
 namespace Menu {
+struct SearchSource1ce0;
 struct SearchSource2130;
 struct SearchSource2200;
 struct SearchSource22d0;
@@ -14,7 +15,8 @@ namespace Agent {
 namespace Client {
 // Receiver of finished searches of the network client (vtable 0x1410b5520).
 // GUESS: slot names. Slots 1 and 2 get a list of found avatars, slot 3 a list
-// of found parties; the arguments of the other slots are not known.
+// of found parties and slot 5 the list of favorites; the arguments of the
+// other slots are not known.
 class ISearchListener {
 public:
     virtual void vf00(const void* result) = 0;
@@ -22,7 +24,7 @@ public:
     virtual void vf02(const std::vector<Menu::SearchSource2200>& found) = 0;
     virtual void vf03(const std::vector<Menu::SearchSource22d0>& found) = 0;
     virtual void vf04(const void* result) = 0;
-    virtual void vf05(const void* result) = 0;
+    virtual void vf05(const std::vector<Menu::SearchSource1ce0>& found) = 0;
     virtual void vf06(const void* result) = 0;
     virtual void vf07(const void* result) = 0;
     virtual ~ISearchListener() {}
@@ -68,7 +70,7 @@ public:
     void vf02(const std::vector<Menu::SearchSource2200>& found) override {}
     void vf03(const std::vector<Menu::SearchSource22d0>& found) override {}
     void vf04(const void* result) override {}
-    void vf05(const void* result) override {}
+    void vf05(const std::vector<Menu::SearchSource1ce0>& found) override {}
     void vf06(const void* result) override {}
     void vf07(const void* result) override {}
 

@@ -4969,6 +4969,16 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Menu/FlowFavoriteList"
+complete = true
+inline_level = 2
+functions = [
+  "0x14052d2a0", "0x14052d2f0", "0x14052d370", "0x14052d3b0",
+  "0x14052d430", "0x14052d470", "0x14052d500", "0x14052d630",
+  "0x14052d6d0", "0x14052d770", "0x14052d800", "0x14052d840",
+]
+
+[[unit]]
 name = "Game/Menu/FlowPartySearch"
 complete = true
 inline_level = 2
