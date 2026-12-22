@@ -1,4 +1,5 @@
 #pragma once
+#include "Game/Menu/CmnList.h"
 #include "Game/Menu/OggyBaseSe.h"
 #include <string>
 #include <vector>
@@ -41,15 +42,6 @@ struct MenuOptionValues {
 static_assert(sizeof(MenuOptionValues) == 0x3c, "MenuOption+0x1f0..0x22b");
 
 // Child menus MenuOption creates; only their constructors are referenced here.
-class CmnList : public MenuOptionChild {
-public:
-    explicit CmnList(std::size_t count);
-
-private:
-    unsigned char m_opaque08[0x238];  // layout not recovered here
-};
-static_assert(sizeof(CmnList) == 0x240, "MenuOption::vf18 allocation size");
-
 class CmnMenuFade : public MenuOptionChild {
 public:
     CmnMenuFade();
@@ -89,7 +81,7 @@ private:
     int m_unk298;                  // 0x298
     unsigned char m_pad29c[0x04];  // 0x29c..0x29f
     void* m_unk2a0;                // 0x2a0
-    MenuOptionChild* m_unk2a8;     // 0x2a8
+    CmnList* m_unk2a8;             // 0x2a8
     ButtonGuide* m_unk2b0;     // 0x2b0
     CmnGuideWindow* m_unk2b8;     // 0x2b8
     MenuOptionChild* m_unk2c0;     // 0x2c0

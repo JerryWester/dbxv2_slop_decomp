@@ -14586,6 +14586,22 @@ deferred_reason = "SetText needs evidence of how the original TU got basic_strin
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/CmnList"
+band = 3
+reason = "#1713: five functions with three vectors; the largest is the event handler with 419 bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1713: RTTI names Menu::OggyBaseSe as the only parent; vtable 0x1410e05a0. Constructor, deleting destructor, vf17, AddItem and Refresh, that is all functions between 0x14065fc20 and 0x140660178; vf09 is folded with 0x14055ce00. The free function 0x140660180 behind them selects the controller for MenuOption and was not assigned."
+scope_functions = ["0x14065fc20", "0x14065fd90", "0x14065fe00", "0x14065feb0", "0x140660060"]
+class_recovery = "partial"
+recovery_notes = "All members and functions of the class are written; the names are guesses. MenuOption now uses this class instead of its own stand-in."
+behavior = "Seven-row selection list shared by about thirty menus: texts with a value and a mark per row, sent to the movie when it scrolls, plus the scroll marker and the cursor."
+elapsed_hours = 0.2
+iterations = 2
+discoveries = ["#1713: CmnList is TtlCmnList (#684) with one more vector, the marks in UI slots 17..23; event 3 sends the value of the chosen row to slot 27 instead of playing a sound."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/CmnMenuFade"
 band = 1
 reason = "Issue #700: class expansion of the generated deleting-destructor-only group Game/Menu/CmnMenuFade (DBXV2 non-generated prospective/extension queues exhausted; earlier rejected only because vtable slots 11/17 were missing from symbols.txt). RTTI/vtable/ctor review found a 0x1f0-byte Menu::OggyBase subclass with 6 own functions; 6/6 (409/409 bytes) match exact with MSVC v141."
