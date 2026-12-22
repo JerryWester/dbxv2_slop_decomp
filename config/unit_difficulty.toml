@@ -14821,6 +14821,23 @@ discoveries = ["#1656: the strings, numbers and flag of the page form one member
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/RecordTop"
+band = 4
+reason = "#1680: thirteen functions of one class, three of them above 1000 bytes with inlined string and vector code."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1680: RTTI names Menu::OggyBaseSe as the only parent; vtable 0x1410c9a60. Deleting destructor, vf09, vf11, vf17 (0x1405c47f0, missing from the generated map) and the helpers 0x1405c4840..0x1405c60d0. Not written and only declared: the constructor 0x1405c4310 and 0x1405c4890 (save system) and 0x1405c4ff0 (equipment names through the user state)."
+scope_functions = ["0x1405c46c0", "0x1405c47f0", "0x1405c4810", "0x1405c4840", "0x1405c49d0", "0x1405c4e20", "0x1405c4ef0", "0x1405c50c0", "0x1405c5140", "0x1405c53b0", "0x1405c5880", "0x1405c5a40", "0x1405c60d0"]
+class_recovery = "partial"
+recovery_notes = "Partial: SetMark 0x1405c49d0 (same size and calls, two registers swapped and the entry address of the image archive in another register), MakeStatTexts 0x1405c5a40 and SetSkills 0x1405c60d0. The last two push a local string: retail drops the stores that empty it after the move, which v141 only does when it can see that basic_string::assign(const wchar_t*) keeps no pointer. With the extern declaration it cannot; without it v141 inlines the length loop, which retail does not. Conditions and their directions were compared by hand and agree."
+behavior = "First page of the record screen: titles, two ranks, and one of three lists of eight lines (equipment, skills, battle counts limited to 50000 and percentages limited to 100). Loads the three mark images from an .emb archive by name and gives them to the movie, keeping the previous image until the next change."
+elapsed_hours = 0.9
+iterations = 60
+discoveries = ["#1680: an explicit instantiation of assign with __declspec(noinline) gives the same code as extern template; the visible body is only analysed when it may be inlined.", "#1680: the archive with the mark images is read without a test of the entry table, unlike EMB_HEADER::GetData and GetSize of xgcore.", "#1680: RecordTop ends at 0x360, a multiple of 16, so it says nothing about the alignment of Menu::OggyBase."]
+deferred_reason = "Needs a way to get basic_string::assign(const wchar_t*) out of line while its body stays visible to v141."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/Result"
 band = 3
 reason = "Issue #478: untouched DBXV2 prospective exploration queue_rank1165 (band 3, low confidence) from a fresh 7717cba rebuild, after the BaseSe extent was bounded at +0x1f0 (#452/#453). All three functions (~Result 689B, ??_GResult 60B, implicit ResultSlot60 element dtor 53B; 802/802 bytes) match 100% exact with MSVC v141 (19.16.27054, /Ob1)."

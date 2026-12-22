@@ -5837,6 +5837,17 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Menu/RecordTop"
+complete = false
+inline_level = 2
+functions = [
+  "0x1405c46c0", "0x1405c47f0", "0x1405c4810", "0x1405c4840",
+  "0x1405c49d0", "0x1405c4e20", "0x1405c4ef0", "0x1405c50c0",
+  "0x1405c5140", "0x1405c53b0", "0x1405c5880", "0x1405c5a40",
+  "0x1405c60d0",
+]
+
+[[unit]]
 name = "Game/Menu/Result"
 complete = false
 functions = ["0x1405c8850", "0x1405c88d0", "0x1405c8f80", "0x1405c8fc0", "0x1405c9510", "0x1405c9550", "0x1405c9760"]
