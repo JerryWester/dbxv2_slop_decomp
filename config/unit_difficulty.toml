@@ -8370,6 +8370,19 @@ elapsed_hours = 0.17
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/MobStateUtil"
+band = 3
+reason = "Claim #1568: small helpers over the state of a fighter. 55/62 exact; the vector ones differ in registers and stack slots."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x14011f1f0..0x140121210, the free helpers between Mob and the MobShareState units. No class owns them in the symbols; MobStateUtil is a name of ours."
+scope_functions = ["0x14011f1f0", "0x14011f210", "0x14011f340", "0x14011f410", "0x14011f7b0", "0x14011f880", "0x14011f940", "0x14011f950", "0x14011fb00", "0x14011fb50", "0x14011fe00", "0x14011ff30", "0x140120030", "0x140120040", "0x140120050", "0x140120060", "0x140120070", "0x140120080", "0x140120120", "0x140120140", "0x1401201a0", "0x140120220", "0x1401202c0", "0x140120330", "0x1401203a0", "0x140120410", "0x1401204f0", "0x140120500", "0x140120520", "0x140120540", "0x140120560", "0x140120580", "0x1401205b0", "0x1401205d0", "0x1401205f0", "0x140120610", "0x140120630", "0x140120650", "0x1401206d0", "0x1401206f0", "0x140120790", "0x1401207c0", "0x140120830", "0x140120850", "0x140120880", "0x1401208d0", "0x1401208e0", "0x140120b00", "0x140120b10", "0x140120b90", "0x140120bb0", "0x140120bd0", "0x140120bf0", "0x140120ce0", "0x140120d30", "0x140120d90", "0x140121000", "0x140121020", "0x140121040", "0x140121120", "0x140121160", "0x1401211c0"]
+class_recovery = "partial"
+recovery_notes = "Names are guesses from what the callers do. The two rule objects of the battle at +0xd540 and +0xd548, and the linked moves table at 0x14157fd20, belong to other units."
+behavior = "Which side a direction is on, the stick and jump direction in the world, the sides a guard covers after it is turned to a hit, the nearest ally and the nearest enemy in view, the target's position, form steps, recovery rates in training, and the groups of states and actions that the battle code asks about."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/MobStatsB0"
 band = 3
 reason = "#1146: concrete shared stat-initializer prerequisite exposed by#1143 AllstarBuff hierarchy scope, after untouched ready0 and822 generated-only prospective groups. Two unassigned game roots696bytes/largest683, initial effort16.3046875; no previous claim history."
