@@ -66,30 +66,77 @@ inline int IsSelfAt(const RankingResult& result, int index) {
     return row >= 0 && row < result.count && self_index == result.entries[row].index;
 }
 
+inline int HasVisibleProfile(const RankingEntry& entry) {
+    if (entry.account.is_valid && !entry.account.GetProfile().is_hidden) return 1;
+    return 0;
+}
+
 // True when the entry at the ranking position index has a visible profile.
 inline int HasProfileAt(const RankingResult& result, int index) {
     const int row = index - result.first;
-    if (row < 0 || row >= result.count) return 0;
-    const RankingEntry& entry = result.entries[row];
-    return entry.account.is_valid && !entry.account.GetProfile().is_hidden;
+    if (row >= 0 && row < result.count) return HasVisibleProfile(result.entries[row]);
+    return 0;
 }
 
-// True when the downloaded window already holds the requested rows; direction
-// is the side on which it does not.
-inline int Covers(const RankingResult& result, int top, int num, int* direction) {
-    int covered = 1;
+// Reports whether the downloaded window already holds the requested rows, and
+// the side on which it does not. GUESS: covered is an optional output.
+inline void Covers(const RankingResult& result, int* covered, int* direction, int top, int num) {
+    *covered = 1;
     *direction = 0;
-    if (!result.valid) return 0;
+    if (!result.valid) {
+        if (covered) *covered = 0;
+        return;
+    }
     if (top < result.first) {
-        covered = 0;
+        if (covered) *covered = 0;
         *direction = -1;
     }
     if (ClipRows(num, top, result.total) + ClipTop(top) > result.count + result.first) {
-        covered = 0;
+        if (covered) *covered = 0;
         ++*direction;
     }
     if (result.count == 0) *direction = 0;
-    return covered || result.total <= 0;
+}
+
+// Widens a request around the cursor on the side that is not downloaded yet.
+inline void ExpandRows(int mode, int direction, int* top, int* num) {
+    int rows;
+    if (SearchList::IsRankingMode(mode)) {
+        if (direction < 0) {
+            *top -= 11;
+            rows = 0x14;
+        } else {
+            if (direction <= 0) *top -= 5;
+            rows = 0x14;
+        }
+    } else {
+        rows = *num;
+        *top += -((0x1b - rows) / 2);
+        rows += 0x1b;
+    }
+    *num = rows;
+}
+
+// Cuts a request to the rows that lie inside the ranking.
+inline void ClipRequest(const RankingResult& result, int top, int* num) {
+    if (!result.valid) return;
+    int over = 0;
+    if (top + *num > result.total) over = top + *num - result.total;
+    *num -= over;
+    if (*num < 0) *num = 0;
+}
+
+// First row of the page that shows the row index.
+inline int GetPage(int index, int first, int count) {
+    if (count < 9) return first;
+    if (first + count < index + 9) return first + count - 9;
+    return index;
+}
+
+// Splits a ranking position into the first row of its page and the row on it.
+inline void SplitRow(int first, int count, int* page, int* row) {
+    *page = GetPage(*row, first, count);
+    *row -= *page;
 }
 }
 
@@ -250,26 +297,32 @@ void RankingList::OnEvent(int kind, int value) {
         if (m_guide238 == nullptr) break;
         if (m_result468.valid && m_result468.total > 0 && m_result468.count > 0) {
             if (IsSelfAt(m_result468, cursor)) {
-                sub_140656490(m_guide238, m_mode1f4 != 0xa ? 0x55 : 0x58, 0, 0);
-            } else if (HasProfileAt(m_result468, cursor)) {
                 if (m_mode1f4 == 0xa) {
-                    sub_140656490(m_guide238, 0x56, 0, 0);
+                    sub_140656490(m_guide238, 0x58, 0, 0);
                 } else {
-                    sub_140656490(m_guide238, 0x53, 0, 0);
+                    sub_140656490(m_guide238, 0x55, 0, 0);
                 }
-            } else {
+                break;
+            }
+            if (!HasProfileAt(m_result468, cursor)) {
                 if (m_mode1f4 == 0xa) {
                     sub_140656490(m_guide238, 0x57, 0, 0);
                 } else {
                     sub_140656490(m_guide238, 0x54, 0, 0);
                 }
+                break;
             }
-        } else {
             if (m_mode1f4 == 0xa) {
-                sub_140656490(m_guide238, 0x59, 0, 0);
-            } else {
-                sub_140656490(m_guide238, 0x1e, 0, 0);
+                sub_140656490(m_guide238, 0x56, 0, 0);
+                break;
             }
+            sub_140656490(m_guide238, 0x53, 0, 0);
+            break;
+        }
+        if (m_mode1f4 == 0xa) {
+            sub_140656490(m_guide238, 0x59, 0, 0);
+        } else {
+            sub_140656490(m_guide238, 0x1e, 0, 0);
         }
         break;
     }
@@ -316,25 +369,14 @@ void RankingList::Refresh() {
 void RankingList::UpdateRanking(float elapsed) {
     if (m_state448 == kIdle) {
         int direction;
-        if (Covers(m_result468, m_request_top454, m_request_num458, &direction)) return;
+        int covered;
+        Covers(m_result468, &covered, &direction, m_request_top454, m_request_num458);
+        if (covered || (m_result468.valid && m_result468.total <= 0)) return;
         switch (m_filter1fc) {
         case 0:
             m_range460 = m_request45c == 2;
-            if (IsRankingMode(m_mode1f4)) {
-                if (direction < 0) {
-                    m_request_top454 -= 11;
-                    m_request_num458 = 0x14;
-                } else {
-                    if (direction <= 0) m_request_top454 -= 5;
-                    m_request_num458 = 0x14;
-                }
-            } else {
-                m_request_top454 += -((0x1b - m_request_num458) / 2);
-                m_request_num458 += 0x1b;
-            }
-            if (m_result468.valid) {
-                m_request_num458 = ClipRows(m_request_num458, m_request_top454, m_result468.total);
-            }
+            ExpandRows(m_mode1f4, direction, &m_request_top454, &m_request_num458);
+            ClipRequest(m_result468, m_request_top454, &m_request_num458);
             if (m_request_top454 < 0) m_request_top454 = 0;
             break;
         case 1:
@@ -418,27 +460,13 @@ void RankingList::UpdateRanking(float elapsed) {
                     const int count = m_result468.count;
                     int page;
                     if (m_range460 == 2) {
-                        if (count < 9) {
-                            page = 0;
-                        } else if (count < row + 9) {
-                            page = count - 9;
-                        } else {
-                            page = row;
-                        }
+                        SplitRow(0, count, &page, &row);
                     } else {
-                        page = m_result468.first;
                         row = index;
-                        if (count >= 9) {
-                            page += count;
-                            if (page < index + 9) {
-                                page -= 9;
-                            } else {
-                                page = index;
-                            }
-                        }
+                        SplitRow(m_result468.first, count, &page, &row);
                     }
                     SetIntegerSlotValue(0xb, page);
-                    SetIntegerSlotValue(0xc, row - page);
+                    SetIntegerSlotValue(0xc, row);
                 }
                 m_request_top454 = m_result468.first;
                 m_request_num458 = m_result468.count;
