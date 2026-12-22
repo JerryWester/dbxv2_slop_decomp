@@ -147,7 +147,9 @@ struct MobStatsB0 {
     float m_factor174;  // +0x174
     unsigned char m_unknown178[0xd4];  // +0x178
     float m_centerHeight24c;  // +0x24c; Mob+0x2fc; middle of the body above the position
-    unsigned char m_unknown250[0xac];  // +0x250
+    float m_radius250;  // +0x250; Mob+0x300 (GUESS: names)
+    float m_height254;  // +0x254; Mob+0x304
+    unsigned char m_unknown258[0xa4];  // +0x258
     float m_factor2fc;  // +0x2fc
     int m_partner300;  // +0x300; Mob+0x3b0; partner index,-1 for none
     int m_value304;  // +0x304; Mob+0x3b4

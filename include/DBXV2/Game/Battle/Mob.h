@@ -9,6 +9,8 @@
 struct MobLockerSearch;
 struct MobPortraitAccess;
 struct MobNetStateDelta;
+struct MobVfxParam;
+struct MobVfxSystem2;
 namespace XG {
 namespace Eva {
 struct EAN_HEADER;
@@ -50,6 +52,8 @@ struct MobVfx9F0 {
     virtual void vf01(int ticks);  // slot 1, 16.16 frames
     unsigned char m_pad08[0x08];
     unsigned int m_flags10;  // +0x10
+    unsigned char m_pad14[0x04];
+    int m_frame18;  // +0x18, 16.16 frame it started on, -1 for none (GUESS)
 };
 struct MobVfxA00 {
     ~MobVfxA00();       // sub_140102240
@@ -205,6 +209,7 @@ public:
     // GUESS: names; the quest mob cast sets its skin and tint (vf05).
     void SetSkin(int skin);  // sub_140070070
     void SetTint(int on, int a, int b, float x, float y, float z);  // sub_1400700e0
+    void Func070090(int value);  // sub_140070090
     int GetSkin();  // shared_vfunc_14006F880
     int Func06FA10(int arg);  // sub_14006fa10
     void Func0700C0(void* file);  // sub_1400700c0
@@ -490,7 +495,10 @@ struct MobSub577F0 {
     const int* end() const { return m_end08; }
     int* m_begin00;  // +0x00, a vector of bit numbers
     int* m_end08;
-    unsigned char m_pad10[0x10];
+    unsigned char m_pad10[0x08];
+    short m_command18;  // +0x18 (Mob +0x2340), command another machine gave
+    unsigned char m_pad1a[0x02];
+    float m_time1c;  // +0x1c (Mob +0x2344), how long it holds (GUESS)
     float m_scale20;  // +0x20 (Mob +0x2348)
     float m_scale24;  // +0x24 (Mob +0x234c), final factor of vf28/vf29
     float m_scale28;  // +0x28 (Mob +0x2350)
@@ -527,6 +535,9 @@ struct MobSub13B0 {
     ~MobSub13B0();               // 0x14001f580
     void Func10B1F0(int value);  // sub_14010b1f0
     void Func10B3C0(int value);  // sub_14010b3c0
+    int Func10B280(int value);   // sub_14010b280
+    int Func10B2C0(int value);   // sub_14010b2c0
+    void Func10B320(int value, const struct ::MobVfxParam& param, int kind, int arg);  // sub_14010b320, keeps the effect
     unsigned char m_data[0x13b0];
 };
 // Which attacks a counter skill answers, by the attacker's skill slot.
@@ -633,7 +644,8 @@ struct MobBodyAnim {
     int m_value28;  // +0x28, RevertForm hands it back to vf21
     unsigned char m_pad2c[0x04];
     float m_value30;  // +0x30, the last frame (GUESS)
-    unsigned char m_pad34[0x08];
+    float m_first34;  // +0x34, frames that are repeated (GUESS)
+    float m_last38;  // +0x38
     float m_value3c;  // +0x3c
     unsigned char m_pad40[0x04];
     float m_value44;  // +0x44
@@ -1000,13 +1012,30 @@ struct MobHitRecord {
     int m_skillSlot80;            // +0x80
     unsigned char m_pad84[0x0c];
     unsigned int m_flags90;       // +0x90
-    unsigned char m_pad94[0x30];
+    unsigned char m_pad94[0x1c];
+    int m_kindb0;                 // +0xb0 (GUESS: name)
+    unsigned char m_padb4[0x10];
     int m_valuec4;                // +0xc4
     unsigned char m_padc8[0x10];
     int m_kindd8;                 // +0xd8
     unsigned char m_paddc[0x04];
 };
 static_assert(sizeof(MobHitRecord) == 0xe0, "record stride");
+// The effects of a bad status: three on the fighter and two of the camera (GUESS: names).
+struct MobStatusEffects {
+    struct Entry {
+        short m_effect00;  // negative for none
+        short m_bone02;
+        signed char m_place04;
+        unsigned char m_pad05[0x03];
+    };
+    unsigned short m_status00;
+    unsigned char m_pad02[0x0e];
+    Entry m_entries10[3];
+    unsigned char m_pad28[0x44];
+    short m_cameraEffect6c;  // for the player that landed the hit
+    short m_cameraEffect6e;  // for the player that took it
+};
 struct MobNetHead {
     unsigned char m_type00;
     unsigned char m_subType01;
@@ -1872,6 +1901,20 @@ private:
     void Func0BB260(void* state);  // sub_1400bb260
     int NextSequence();    // sub_1401fd1e0
     void Func01F580();     // an empty function
+    void Func0C1BC0();  // 0x1400c1bc0
+    void Func0E1C30(const MobHitRecord* record, const MobStatusEffects* effects);  // 0x1400e1c30
+    int IsAnswered(const MobHitRecord* record) const;  // inlined (GUESS: name)
+    static void PlayStatusCameraEffect(struct ::MobVfxSystem2* effects, int id, Mob* owner, const Mob* watched, const Eva::EmVector& pos);
+    void Func0BC410();  // sub_1400bc410
+    void Func0BC430();  // sub_1400bc430
+    class MobAction& Action() { return reinterpret_cast<class MobAction&>(m_sub11d0); }
+    // Forgets the state that came from another machine.
+    void DropNetState() {
+        m_flags70 &= 0xff557ffa;
+        m_flags54 &= ~4u;
+        m_value273c = 0;
+        m_value2834 = 0;
+    }
     int Func0E7A00(int arg);  // nt_ki_blast_type_1400E7A00
     int Func0E0B80();        // 0x1400e0b80
     // Transforms; `kind` -1 picks it by `partSet` or the running skill.
