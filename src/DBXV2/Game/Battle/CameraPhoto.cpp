@@ -239,11 +239,11 @@ struct PhotoCharaManager {
     virtual void v00(); virtual void v01(); virtual void v02(); virtual void v03(); virtual void v04();
     virtual unsigned int GetCount();       // slot 5
     virtual void v06();
-    virtual int GetId(unsigned int index); // slot 7
+    virtual unsigned int GetId(unsigned int index); // slot 7
     virtual void v08();
-    virtual int IsValid(int id);           // slot 9
+    virtual int IsValid(unsigned int id);           // slot 9
     virtual void v10();
-    virtual Lobby::ILobbyChara* Get(int id);  // slot 11
+    virtual Lobby::ILobbyChara* Get(unsigned int id);  // slot 11
 };
 
 template <class T>
@@ -515,7 +515,7 @@ void CameraPhoto::FindLargeLobbyCharas() {
     PhotoLargeTable* table = reinterpret_cast<PhotoDataManager*>(g_141568308)->GetLargeTable();
     for (unsigned int i = 0; i < count; i++) {
         Lobby::ILobbyChara* chara = manager->Get(manager->GetId(i));
-        int id = manager->GetId(i);
+        const unsigned int id = manager->GetId(i);
         PhotoLobbyChara* view = PhotoView(chara);
         if (IsMasterChara(view->m_charaId380)) {
             const PhotoCharaData data = *reinterpret_cast<const PhotoCharaData*>(chara->GetData());
@@ -994,12 +994,12 @@ void CameraPhoto::HideNearLobbyCharas() {
     }
     for (int i = 0; i < m_largeCharas5e0.size(); i++) {
         if (!manager->IsValid(m_largeCharaIds5f8[i])) {
-            m_largeCharaIds5f8[i] = -1;
+            m_largeCharaIds5f8[i] = 0xffffffff;
             continue;
         }
         Lobby::ILobbyChara* found = manager->Get(m_largeCharaIds5f8[i]);
         if (m_largeCharas5e0[i] != found) {
-            m_largeCharaIds5f8[i] = -1;
+            m_largeCharaIds5f8[i] = 0xffffffff;
             continue;
         }
         PhotoLobbyChara* chara = PhotoView(found);

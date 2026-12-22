@@ -55,7 +55,7 @@ private:
     int m_moved5c0;                  // whether there was any input yet
     std::vector<int> m_large5c8;     // for each mob: hidden from further away
     std::vector<Lobby::ILobbyChara*> m_largeCharas5e0;
-    std::vector<int> m_largeCharaIds5f8;
+    std::vector<unsigned int> m_largeCharaIds5f8;
     int m_lobby610;
     Eva::EmVector m_center620;
     float m_radius630;               // 0 for no limit
