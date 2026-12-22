@@ -18,6 +18,21 @@ struct SceneColor : Eva::EmColor {
     SceneColor(float r_, float g_, float b_, float a_) { Set(r_, g_, b_, a_); }
 };
 
+// GUESS: name. A point of the lists the shadow bounds are clipped with. Four
+// plain floats: retail copies them unaligned, unlike EmVector. The clearing
+// constructor is why vector copies them in a loop and not with memmove.
+struct ShadowPoint {
+    ShadowPoint() : x(0.0f), y(0.0f), z(0.0f), w(0.0f) {}
+    void Set(float x_, float y_, float z_, float w_) {
+        x = x_;
+        y = y_;
+        z = z_;
+        w = w_;
+    }
+
+    float x, y, z, w;
+};
+
 // GUESS: names of the fields no setter covers.
 struct ShadowParam {
     // Defaults as expanded in DBXV2 (LoadQuest 0x140562f40).
@@ -143,8 +158,8 @@ private:
     char m_unk32c[0x24];                    // 0x32c
     int m_unk350;                           // 0x350
     int m_unk354;                           // 0x354
-    std::vector<std::vector<Eva::EmVector> > m_unk358;  // 0x358
-    std::vector<Eva::EmVector> m_unk370;    // 0x370
+    std::vector<std::vector<ShadowPoint> > m_unk358;  // 0x358
+    std::vector<ShadowPoint> m_unk370;    // 0x370
 };
 
 }  // namespace Common

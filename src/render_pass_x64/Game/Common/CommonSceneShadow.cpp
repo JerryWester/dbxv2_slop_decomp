@@ -2,6 +2,7 @@
 #include "Game/Common/CommonSceneShadow.h"
 #include "RenderPass/OrthoMatrix.h"
 #include <math.h>
+#include <algorithm>
 #include "XG/Heap.h"
 
 namespace XG {
@@ -10,6 +11,26 @@ namespace Common {
 
 using Eva::EmMathConst;
 using Eva::EmVector;
+
+namespace {
+
+// The point lists hold plain Vector4s; the arithmetic uses EmVector.
+inline float dot3(const EmVector& a, const EmVector& b) {
+    return a.x * b.x + a.y * b.y + a.z * b.z;
+}
+
+inline ShadowPoint toPoint(const EmVector& v) {
+    ShadowPoint r;
+    _mm_storeu_ps(&r.x, v.v);
+    return r;
+}
+
+}  // namespace
+
+// Releases the memory of a point list.
+void freePoints(std::vector<ShadowPoint>& points) {
+    std::vector<ShadowPoint>().swap(points);
+}
 
 CommonSceneShadow::CommonSceneShadow() {
     m_ortho_proj_scale = 1.0f;
@@ -46,9 +67,9 @@ CommonSceneShadow::CommonSceneShadow() {
 }
 
 CommonSceneShadow::~CommonSceneShadow() {
-    for (unsigned int i = 0; i < m_unk358.size(); ++i) std::vector<EmVector>().swap(m_unk358[i]);
-    std::vector<std::vector<EmVector> >().swap(m_unk358);
-    std::vector<EmVector>().swap(m_unk370);
+    for (unsigned int i = 0; i < m_unk358.size(); ++i) std::vector<ShadowPoint>().swap(m_unk358[i]);
+    std::vector<std::vector<ShadowPoint> >().swap(m_unk358);
+    std::vector<ShadowPoint>().swap(m_unk370);
 }
 
 int CommonSceneShadow::isAvailable() const { return m_scene_aabb_enable && m_lispsm ? 1 : 0; }
@@ -76,8 +97,7 @@ void CommonSceneShadow::setShadowParameter(const ShadowParam& param) {
     setOrthoProjScale(param.ortho_proj_scale);
     setAdjustNearClipCoeff(param.adjust_near_clip_coeff);
     setAdjustNearClipThreshold(param.adjust_near_clip_threshold);
-    m_scene_min_y = param.scene_min_y;
-    m_force_scene_min_y = param.force_scene_min_y;
+    setForce_sceneMin_Y(param.force_scene_min_y, param.scene_min_y);
     setSceneAABB(param.scene_aabb_enable, param.scene_aabb_min, param.scene_aabb_max);
     setAABBFloorHeight(param.aabb_floor_height);
     setAABBCeilingHeight(param.aabb_ceiling_height);
@@ -143,10 +163,10 @@ void matrixOrthoOffCenterLH(Eva::EmMatrix& out, float l, float r, float b, float
     RenderPass::SetOrthoOffCenterLH(out, l, r, b, t, zn, zf);
 }
 
-void calcAABB(const std::vector<Eva::EmVector>& points, Eva::EmVector& out_min, Eva::EmVector& out_max,
-              const Eva::EmMatrix* transform, std::vector<Eva::EmVector>* out_transformed) {
+void calcAABB(const std::vector<ShadowPoint>& points, Eva::EmVector& out_min, Eva::EmVector& out_max,
+              const Eva::EmMatrix* transform, std::vector<ShadowPoint>* out_transformed) {
     if (out_transformed) {
-        out_transformed->clear();
+        freePoints(*out_transformed);
         out_transformed->resize(points.size());
     }
     out_min.Set(100000.0f, 100000.0f, 100000.0f, 1.0f);
@@ -155,20 +175,17 @@ void calcAABB(const std::vector<Eva::EmVector>& points, Eva::EmVector& out_min, 
         Eva::EmVector p;
         p.Set(points[i].x, points[i].y, points[i].z, points[i].w);
         if (transform) {
-            mulVectorMatrix(p, *transform);
+            p = mulVectorMatrix(p, *transform);
             p.v = _mm_div_ps(p.v, _mm_set1_ps(p.w));
         }
-        if (p.x < out_min.x) out_min.x = p.x;
-        if (p.y < out_min.y) out_min.y = p.y;
-        if (p.z < out_min.z) out_min.z = p.z;
-        if (out_max.x < p.x) out_max.x = p.x;
-        if (out_max.y < p.y) out_max.y = p.y;
-        if (out_max.z < p.z) out_max.z = p.z;
+        out_min.x = (std::min)(out_min.x, p.x);
+        out_min.y = (std::min)(out_min.y, p.y);
+        out_min.z = (std::min)(out_min.z, p.z);
+        out_max.x = (std::max)(out_max.x, p.x);
+        out_max.y = (std::max)(out_max.y, p.y);
+        out_max.z = (std::max)(out_max.z, p.z);
         if (out_transformed) {
-            (*out_transformed)[i].x = p.x;
-            (*out_transformed)[i].y = p.y;
-            (*out_transformed)[i].z = p.z;
-            (*out_transformed)[i].w = p.w;
+            (*out_transformed)[i].Set(p.x, p.y, p.z, p.w);
         }
     }
 }
@@ -267,12 +284,24 @@ void CommonSceneShadow::calcFrustumConvex(Eva::EmVector* points, Eva::EmVector* 
     }
 }
 
-void extrudePolygonsToAABB(std::vector<Eva::EmVector>& out_points,
-                           const std::vector<std::vector<Eva::EmVector> >& polys,
+// Adds a point unless the list already has one at that place.
+static inline void addUniquePoint(std::vector<ShadowPoint>& points, ShadowPoint p) {
+    const float eps = 0.0001f;
+    int unique = 1;
+    for (unsigned int i = 0; i < points.size() && unique; ++i) {
+        const ShadowPoint& q = points[i];
+        unique = !(q.x - eps < p.x && p.x < q.x + eps && q.y - eps < p.y && p.y < q.y + eps &&
+                   q.z - eps < p.z && p.z < q.z + eps && q.w - eps < p.w && p.w < q.w + eps);
+    }
+    if (unique) points.push_back(p);
+}
+
+void extrudePolygonsToAABB(std::vector<ShadowPoint>& out_points,
+                           const std::vector<std::vector<ShadowPoint> >& polys,
                            const Eva::EmVector& light_dir,
                            const Eva::EmVector& aabb_min,
                            const Eva::EmVector& aabb_max) {
-    out_points.clear();
+    freePoints(out_points);
     Eva::EmVector centroid;
     centroid.Set(0.0f, 0.0f, 0.0f, 0.0f);
     for (unsigned int i = 0; i < polys.size(); ++i) {
@@ -286,108 +315,113 @@ void extrudePolygonsToAABB(std::vector<Eva::EmVector>& out_points,
     centroid.v = _mm_div_ps(centroid.v, _mm_set1_ps(centroid.w));
     centroid.w = 1.0f;
 
-    const float eps = 0.0001f;
     for (unsigned int pass = 0; pass < 2; ++pass) {
         for (unsigned int i = 0; i < polys.size(); ++i) {
             for (unsigned int j = 0; j < polys[i].size(); ++j) {
-                Eva::EmVector pt = polys[i][j];
+                ShadowPoint pt = polys[i][j];
                 Eva::EmVector p1;
                 p1.Set(pt.x, pt.y, pt.z, 1.0f);
-                Eva::EmVector d = p1 - centroid;
-                float len = sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
+                Eva::EmVector hit = p1 - centroid;
+                float len = sqrtf(hit.x * hit.x + hit.y * hit.y + hit.z * hit.z);
                 if (len != 0.0f) {
-                    d.v = _mm_mul_ps(d.v, _mm_set1_ps(1.0f / len));
+                    hit.v = _mm_mul_ps(hit.v, _mm_set1_ps(1.0f / len));
                 }
-                Eva::EmVector candidate = EmMathConst::vZero;
+                hit = EmMathConst::vZero;
                 if (pass == 1) {
                     Eva::EmVector neg_dir;
                     neg_dir.Set(-light_dir.x, -light_dir.y, -light_dir.z, -light_dir.w);
-                    if (!clipRayAABB(candidate, p1, neg_dir, aabb_min, aabb_max)) continue;
-                } else {
-                    candidate = pt;
+                    if (clipRayAABB(hit, p1, neg_dir, aabb_min, aabb_max)) addUniquePoint(out_points, toPoint(hit));
+                } else if (pass == 0) {
+                    addUniquePoint(out_points, pt);
                 }
-                int unique = 1;
-                for (unsigned int k = 0; k < out_points.size() && unique; ++k) {
-                    const Eva::EmVector& q = out_points[k];
-                    if (q.x - eps < candidate.x && candidate.x < q.x + eps &&
-                        q.y - eps < candidate.y && candidate.y < q.y + eps &&
-                        q.z - eps < candidate.z && candidate.z < q.z + eps &&
-                        q.w - eps < candidate.w && candidate.w < q.w + eps) {
-                        unique = 0;
-                    }
-                }
-                if (unique) out_points.push_back(candidate);
             }
         }
     }
 }
 
-void buildCapPolygon(std::vector<std::vector<Eva::EmVector> >& polys,
-                     std::vector<std::vector<Eva::EmVector> >& edges) {
+// Finds the end point of a segment that is at p. Returns its index or -1.
+static inline int findSamePoint(const std::vector<ShadowPoint>& points, const ShadowPoint& p) {
+    const float eps = 0.001f;
+    for (unsigned int i = 0; i < points.size(); ++i) {
+        const ShadowPoint& q = points[i];
+        if (q.x - eps <= p.x && p.x <= q.x + eps && q.y - eps <= p.y && p.y <= q.y + eps &&
+            q.z - eps <= p.z && p.z <= q.z + eps) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+void swapPoints(std::vector<ShadowPoint>* a, std::vector<ShadowPoint>* b);
+
+// Moves the segment that touches p to the end of the list. Returns which of
+// its two points is at p, or -1.
+static inline int findSamePointAndSwapWithLast(std::vector<std::vector<ShadowPoint> >& edges, ShadowPoint p) {
+    if (edges.size() < 1) return -1;
+    for (int i = static_cast<int>(edges.size()); i > 0; --i) {
+        std::vector<ShadowPoint>& edge = edges[i - 1];
+        if (edge.size() == 2) {
+            int found = findSamePoint(edge, p);
+            if (found >= 0) {
+                swapPoints(&edge, &edges.back());
+                return found;
+            }
+        }
+    }
+    return -1;
+}
+
+// Joins the cut segments to the polygon that closes the clipped body.
+// The shipped code shrinks the list to one entry before the second size
+// check, so it always returns there and never adds the polygon.
+void buildCapPolygon(std::vector<std::vector<ShadowPoint> >& polys,
+                     std::vector<std::vector<ShadowPoint> >& edges) {
     unsigned int base_idx = static_cast<unsigned int>(polys.size());
     if (edges.size() < 3) return;
+    edges.resize(1);
     if (edges.size() < 3) return;
     polys.resize(base_idx + 1);
-    std::vector<Eva::EmVector>& cap = polys[base_idx];
-    std::vector<Eva::EmVector>& last = edges.back();
+    std::vector<ShadowPoint>& cap = polys[base_idx];
+    std::vector<ShadowPoint>& last = edges[edges.size() - 1];
     if (last.size() < 2) return;
     cap.push_back(last[0]);
     cap.push_back(last[1]);
     edges.pop_back();
-    const float eps = 0.001f;
-    while (!edges.empty()) {
-        Eva::EmVector tail = cap.back();
-        int found_edge = -1;
-        int found_v = -1;
-        for (int i = static_cast<int>(edges.size()) - 1; i >= 0; --i) {
-            if (edges[i].size() != 2) continue;
-            for (int v = 0; v < 2; ++v) {
-                const Eva::EmVector& p = edges[i][v];
-                if (p.x - eps <= tail.x && tail.x <= p.x + eps &&
-                    p.y - eps <= tail.y && tail.y <= p.y + eps &&
-                    p.z - eps <= tail.z && tail.z <= p.z + eps) {
-                    found_edge = i;
-                    found_v = v;
-                    break;
-                }
-            }
-            if (found_edge >= 0) break;
-        }
-        if (found_edge >= 0) {
-            edges[found_edge].swap(edges.back());
-            cap.push_back(edges.back()[(found_v + 1) % 2]);
+    while (edges.size() > 0) {
+        int found = findSamePointAndSwapWithLast(edges, cap[static_cast<int>(cap.size()) - 1]);
+        if (found >= 0) {
+            cap.push_back(edges[static_cast<int>(edges.size()) - 1][(found + 1) % 2]);
         }
         edges.pop_back();
     }
-    if (!cap.empty()) cap.pop_back();
+    cap.pop_back();
 }
 
-void clipPolygonByPlane(const std::vector<Eva::EmVector>& poly,
+void clipPolygonByPlane(const std::vector<ShadowPoint>& poly,
                         const Eva::EmVector& plane,
-                        std::vector<Eva::EmVector>* out_poly,
-                        std::vector<Eva::EmVector>* out_intersections) {
+                        std::vector<ShadowPoint>* out_poly,
+                        std::vector<ShadowPoint>* out_intersections) {
     if (poly.size() < 3 || !out_poly || !out_intersections) return;
     int outside[64];
     for (unsigned int i = 0; i < poly.size(); ++i) {
         Eva::EmVector p;
         p.Set(poly[i].x, poly[i].y, poly[i].z, 1.0f);
-        float d = p.x * plane.x + p.y * plane.y + p.z * plane.z;
+        float d = dot3(p, plane);
         outside[i] = (d > plane.w) ? 1 : 0;
     }
     for (unsigned int i = 0; i < poly.size(); ++i) {
-        unsigned int next = (i + 1) % poly.size();
+        int next = (i + 1) % poly.size();
         if (outside[i] && outside[next]) continue;
         Eva::EmVector p0, p1;
         p0.Set(poly[i].x, poly[i].y, poly[i].z, 1.0f);
         p1.Set(poly[next].x, poly[next].y, poly[next].z, 1.0f);
         if (outside[i]) {
             Eva::EmVector dir = p1 - p0;
-            float denom = dir.x * plane.x + dir.y * plane.y + dir.z * plane.z;
+            float denom = dot3(dir, plane);
             if (denom != 0.0f) {
-                float t = (plane.w - (p0.x * plane.x + p0.y * plane.y + p0.z * plane.z)) / denom;
+                float t = (plane.w - dot3(p0, plane)) / denom;
                 if (t >= 0.0f && t <= 1.0f) {
-                    Eva::EmVector hit;
-                    hit.v = _mm_add_ps(p0.v, _mm_mul_ps(dir.v, _mm_set1_ps(t)));
+                    ShadowPoint hit = toPoint(p0 + dir * EmVector(t, t, t, t));
                     out_poly->push_back(hit);
                     out_intersections->push_back(hit);
                 }
@@ -395,12 +429,11 @@ void clipPolygonByPlane(const std::vector<Eva::EmVector>& poly,
             out_poly->push_back(poly[next]);
         } else if (outside[next]) {
             Eva::EmVector dir = p1 - p0;
-            float denom = dir.x * plane.x + dir.y * plane.y + dir.z * plane.z;
+            float denom = dot3(dir, plane);
             if (denom != 0.0f) {
-                float t = (plane.w - (p0.x * plane.x + p0.y * plane.y + p0.z * plane.z)) / denom;
+                float t = (plane.w - dot3(p0, plane)) / denom;
                 if (t >= 0.0f && t <= 1.0f) {
-                    Eva::EmVector hit;
-                    hit.v = _mm_add_ps(p0.v, _mm_mul_ps(dir.v, _mm_set1_ps(t)));
+                    ShadowPoint hit = toPoint(p0 + dir * EmVector(t, t, t, t));
                     out_poly->push_back(hit);
                     out_intersections->push_back(hit);
                 }
@@ -411,12 +444,12 @@ void clipPolygonByPlane(const std::vector<Eva::EmVector>& poly,
     }
 }
 
-void clipBodyByPlane(std::vector<std::vector<Eva::EmVector> > polys,
+void clipBodyByPlane(std::vector<std::vector<ShadowPoint> > polys,
                      const Eva::EmVector& plane,
-                     std::vector<std::vector<Eva::EmVector> >* out_polys) {
-    if (polys.empty() || !out_polys) return;
-    std::vector<std::vector<Eva::EmVector> > edges;
-    std::vector<std::vector<Eva::EmVector> > copy;
+                     std::vector<std::vector<ShadowPoint> >* out_polys) {
+    if (polys.size() == 0 || !out_polys) return;
+    std::vector<std::vector<ShadowPoint> > edges;
+    std::vector<std::vector<ShadowPoint> > copy;
     copy.resize(polys.size());
     for (unsigned int i = 0; i < polys.size(); ++i) {
         copy[i] = polys[i];
@@ -429,16 +462,63 @@ void clipBodyByPlane(std::vector<std::vector<Eva::EmVector> > polys,
         out_polys->resize(idx + 1);
         edges.resize(idx + 1);
         clipPolygonByPlane(copy[i], plane_copy, &(*out_polys)[idx], &edges[idx]);
-        if ((*out_polys)[idx].empty()) {
+        if ((*out_polys)[idx].size() == 0) {
             out_polys->pop_back();
             edges.pop_back();
         }
     }
     buildCapPolygon(*out_polys, edges);
-    for (unsigned int i = 0; i < edges.size(); ++i) std::vector<Eva::EmVector>().swap(edges[i]);
-    std::vector<std::vector<Eva::EmVector> >().swap(edges);
-    for (unsigned int i = 0; i < copy.size(); ++i) std::vector<Eva::EmVector>().swap(copy[i]);
-    std::vector<std::vector<Eva::EmVector> >().swap(copy);
+    // Release the memory of all three bodies, the by-value argument included.
+    for (unsigned int i = 0; i < edges.size(); ++i) {
+        std::vector<ShadowPoint> empty;
+        edges[i].clear();
+        edges[i].swap(empty);
+    }
+    {
+        std::vector<std::vector<ShadowPoint> > empty;
+        edges.clear();
+        edges.swap(empty);
+    }
+    for (unsigned int i = 0; i < copy.size(); ++i) {
+        std::vector<ShadowPoint> empty;
+        copy[i].clear();
+        copy[i].swap(empty);
+    }
+    {
+        std::vector<std::vector<ShadowPoint> > empty;
+        copy.clear();
+        copy.swap(empty);
+    }
+    for (unsigned int i = 0; i < polys.size(); ++i) {
+        std::vector<ShadowPoint> empty;
+        polys[i].clear();
+        polys[i].swap(empty);
+    }
+    {
+        std::vector<std::vector<ShadowPoint> > empty;
+        polys.clear();
+        polys.swap(empty);
+    }
+}
+
+// Swaps two point lists through a copy. Every w becomes 1.
+void swapPoints(std::vector<ShadowPoint>* a, std::vector<ShadowPoint>* b) {
+    if (!a || !b || a == b) return;
+    std::vector<ShadowPoint> tmp;
+    tmp.resize(a->size());
+    for (unsigned int i = 0; i < a->size(); ++i) {
+        tmp[i].Set((*a)[i].x, (*a)[i].y, (*a)[i].z, 1.0f);
+    }
+    a->resize(b->size());
+    for (unsigned int i = 0; i < b->size(); ++i) {
+        (*a)[i].Set((*b)[i].x, (*b)[i].y, (*b)[i].z, 1.0f);
+    }
+    b->resize(tmp.size());
+    for (unsigned int i = 0; i < tmp.size(); ++i) {
+        (*b)[i].Set(tmp[i].x, tmp[i].y, tmp[i].z, 1.0f);
+    }
+    std::vector<ShadowPoint> empty;
+    tmp.swap(empty);
 }
 
 }  // namespace Common
