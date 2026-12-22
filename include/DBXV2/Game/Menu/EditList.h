@@ -44,7 +44,6 @@ private:
     EditListContents m_contents1f0;
     int m_selected210;  // -1 = none
     int m_value214;
-    unsigned char m_unknown218[8];
 };
 static_assert(sizeof(EditList) == 0x220, "observed list allocation");
 }}}

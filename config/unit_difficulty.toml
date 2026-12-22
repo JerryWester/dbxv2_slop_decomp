@@ -3391,14 +3391,14 @@ band = 3
 reason = "Issue #1682: the Windows class of the application framework, 22/26 exact. Exploration, assigned by the coordinator. No RTTI and no export names it, so the class name is a guess."
 scope_reviewed = true
 layout_known = true
-scope_functions = ["0x1800c97a0", "0x1800ca020", "0x1800ca090", "0x1800ca0a0", "0x1800ca0e0", "0x1800ca110", "0x1800ca130", "0x1800ca140", "0x1800ca240", "0x1800ca250", "0x1800ca260", "0x1800ca3a0", "0x1800ca410", "0x1800ca420", "0x1800ca430", "0x1800cbeb0", "0x1800cc330", "0x1800cc4e0", "0x1800cc5b0", "0x1800cc630", "0x1800cc700", "0x1800cc7a0", "0x1800ccfb0", "0x1800cd040", "0x1800cd0d0", "0x1800cd160"]
+scope_functions = ["0x1800c96c0", "0x1800c98a0", "0x1800c97a0", "0x1800ca020", "0x1800ca090", "0x1800ca0a0", "0x1800ca0e0", "0x1800ca110", "0x1800ca130", "0x1800ca140", "0x1800ca240", "0x1800ca250", "0x1800ca260", "0x1800ca3a0", "0x1800ca410", "0x1800ca420", "0x1800ca430", "0x1800cbeb0", "0x1800cc330", "0x1800cc4e0", "0x1800cc5b0", "0x1800cc630", "0x1800cc700", "0x1800cc7a0", "0x1800ccfb0", "0x1800cd040", "0x1800cd0d0", "0x1800cd160"]
 scope_notes = "Tables 0x1803553c8 and 0x180355710. Not written: the constructor 0x1800c99c0, the destructors 0x1800c9a90 and 0x1800c9ad0 (heap receiver, #267), creating the windows (0x1800cc920, read but long and full of strings), and unread: 0x1800c9b60, 0x1800ca4d0, 0x1800caa80, 0x1800cbbe0, 0x1800cbfa0 and the message handler 0x1800cd1f0."
 class_recovery = "partial"
 recovery_notes = "The size 0x1dd0 and the members used here are known; about 0x60 bytes are not. Both framework tables were compared with a probe build slot by slot and differ only in folded and unwritten functions."
 behavior = "Window style, size and placement for windowed, full-screen and borderless mode, with a fall back to a window when full screen fails; cursor shape, visibility and centering; saving the profile and its directory; the error box at the end; notification of input devices."
 deferred_reason = "vf51 frees strings (std::_Deallocate, #193, #870). updateCursor sets an argument that onSetCursor does not use, which LTCG drops. destroyWindows counts down in our build and up in retail; four spellings of the loop gave the same code. vf46 (5.77%) is complete and short: ours tail-calls SHCreateDirectoryExW and compares with 0 where retail keeps a zero in edi."
 elapsed_hours = 0.14
-discoveries = ["System/Windows/CommandLineMode is a key of the profile that hides the window and the error box; nothing here reads the command line.", "Compile rounds were not counted."]
+discoveries = ["System/Windows/CommandLineMode is a key of the profile that hides the window and the error box; nothing here reads the command line.", "Compile rounds were not counted.", "Claim #1718: the window procedure 0x1800c98a0 is exact. Utf8ToWide 0x1800c96c0 (2%) is complete; retail calls std::wstring::assign without its fill character (LTCG), which frees a register. Blocked and not written: the constructor of the window members 0x1800c97c0 (needs 0x1800c9770 and 0x1800c9780, not read) and IFramework::GetInstance 0x1800c9950, a static local whose constructor call 0x1800c99c0 lost this."]
 
 [[unit]]
 module = "xgcore"
@@ -4023,10 +4023,10 @@ discoveries = ["Current #235 measurements cover one TU compile/compare attempt. 
 module = "render_pass_x64"
 name = "MassPtcl/MassiveParticlesInterface"
 band = 4
-blockers = ["Finalize (0x18005e020, 0x248 vs 0x214): retail inlines std::vector<std::pair<int, std::string>>::clear() for m_emission_types and m_render_types while MSVC v141 19.16 /Ob1 calls it out-of-line.", "Initialize (0x18005e720, 0xa62 vs 0xb9d): retail calls std::basic_string<char>::basic_string(const char*) out-of-line across all 17 emplace_back calls while MSVC v141 19.16 /Ob1 inlines it into basic_string::assign(ptr, len) (~315 bytes larger)."]
+blockers = []
 reason = "#1391/C498-C501 narrow shared-constructor prerequisite investigation, restored with no source/header change.74/76 exact7663/10905B retained. Direct four-float member construction remains366/362B97.14%; defaulted value-initialization yields368/362B35.21%. Each lost the same ctor exact in a complete build; both rejected. Earlier #1306 dispatch match and two STL blockers preserved; no new exact credit."
 class_recovery = "partial"
-recovery_notes = "#1306: 74/76 listed functions exact (+1,778 bytes: dispatchPtclUpdate). Remaining 2 functions (Finalize 0x18005e020, Initialize 0x18005e720) have matching behavior/calls and differ on STL member inlining (vector::clear inlined in retail Finalize; basic_string(const char*) out-of-line in retail Initialize). #1391 retained state remains74/76 exact7663/10905B; all246 own source maps and orderedEH restored. Shared Vector4/Color constructors are an unlanded hypothesis, not recovered class/API. Direct member construction has no effect versus the prior project helper; value-init also fails the exact-preservation gate. Complete final rollback restores all8570 exacts. No live particle rendering or native/runtime EH equivalence certified."
+recovery_notes = "#1306: 74/76 listed functions exact (+1,778 bytes: dispatchPtclUpdate). Remaining 2 functions (Finalize 0x18005e020, Initialize 0x18005e720) have matching behavior/calls and differ on STL member inlining (vector::clear inlined in retail Finalize; basic_string(const char*) out-of-line in retail Initialize). #1391 retained state remains74/76 exact7663/10905B; all246 own source maps and orderedEH restored. Shared Vector4/Color constructors are an unlanded hypothesis, not recovered class/API. Direct member construction has no effect versus the prior project helper; value-init also fails the exact-preservation gate. Complete final rollback restores all8570 exacts. No live particle rendering or native/runtime EH equivalence certified. #1716: 76/76 listed functions exact; Finalize and Initialize were the last two. GUESS: which of the two shader lists has the unsigned index."
 behavior = "Manages GPU massive-particle buffers, compute-shader update dispatch, emitter presets, clients, and render-pass callbacks."
 elapsed_hours = 0.0929
 iterations = 3
@@ -4038,8 +4038,9 @@ discoveries = [
     "Direct form completed NJ0+no-work before snapshot, but global8570->8569 solely ctor362->366B97.14%. Its full source map equals #1390 refined makeVector4 probe: removing the project helper has no effect. Original exact source clears80..8f with xorps/one16B store; four-float ctor scalarizes to two8B zero stores. All ctor relocation identities/types preserved with offsets shifted4B. No provider body or new native image reads; only saved exact source versus generated source reviewed.",
     "C501 authorized exactly one whole-object value-init m_render_translation(), defaulted Vector4 default unchanged. C501 prediction that value-initialization restores the exact block-clear code is refuted by the required v141 complete build; C502 closes this hypothesis, no repetition. Complete NJ0+no-work still global8570->8569 solely ctor368/362B35.21%; no other forms or makeVector4 uses touched. Both probes alter the same other three partials: CDC80810->773,target784,7.87->75.14% (owning Multi source unchanged, packed Color form retained); DrawCone929->895,target881,3.14->2.75%; ParticleManager ctor365->389,target358,17.65->19.32%. These are unretained measurements, not landed scores or matching credit. No helper maps added/removed. Device181/Shader119 maps preserved under both.",
     "Both probes saved only under ignored build; original Math.h and own CPP restored and touched before fresh full compile. Checked rollback NJ0 and checked dry no-work precede snapshot: all8570 exacts and all727 source units42227 instruction/full-relocation maps identical to baseline; all155 affected object code/relocations/orderedEH restored, including all246 own maps. Source aliases/callee identities unchanged. Prior #1306 relocation review211 named verified/0 flagged is carried with27 unresolved physical aliases, not represented as newly proven provider/string identities. No game/native files published, no new source behavior or complete class recovery, and no live runtime/native-EH equivalence test claimed.",
+    "#1716: (1) The emission and render lists have different element types: v141 /Ob1 inlined vector::clear here only when a list type had one clear call in the TU, and retail inlines both. (2) The string constructor and destructor are the shared out-of-line ones, declared as extern templates as in ParticlePreset.cpp. (3) The source lacked a loop: Initialize calls Initialize on every preset after filling m_presets. The size gap had been put down to STL inlining. (4) The vector arguments are EmVector temporaries in aligned slots. Wall time was not recorded.",
 ]
-deferred_reason = "#1306 partial at 74/76: remaining Finalize and Initialize differ on MSVC v141 STL inlining boundaries (vector::clear and basic_string(const char*)). #1391/C501 both constructor forms restored, Math.h unchanged. Vector4 constructors remain a documented hypothesis. No further type/initializer forms; a future investigation needs new evidence on whole-object zero-store representation. Separate particle-manager zero-vector idea is recorded only, not tested or claimed. Multi must be reclaimed before unrelated text drawing continues."
+deferred_reason = "#1306 partial at 74/76: remaining Finalize and Initialize differ on MSVC v141 STL inlining boundaries (vector::clear and basic_string(const char*)). #1391/C501 both constructor forms restored, Math.h unchanged. Vector4 constructors remain a documented hypothesis. No further type/initializer forms; a future investigation needs new evidence on whole-object zero-store representation. Separate particle-manager zero-vector idea is recorded only, not tested or claimed. Multi must be reclaimed before unrelated text drawing continues. #1716: nothing is left in this unit. The two STL differences named above are solved."
 
 scope_notes = "#1391 locks all76 existing starts but implements no new method. Narrow scope: constructor translation member zero initialization plus the exact refined Math declarations saved from #1390. Existing ctor original exact source uses xorps/one16B store; four-float form gives two8B stores and4B increase, same target identities shifted4B. Direct form equals earlier helper-form probe; value-initialization also loses exact. Both full compiler passes succeeded, both preservation gates failed. Only shared-header effects in already mapped functions compared; no provider body/native image bytes read. Old Finalize/Initialize method scope/layout were not re-reviewed, so no new ready/full-scope promotion."
 
@@ -4131,10 +4132,10 @@ scope_reviewed = true
 layout_known = true
 scope_notes = "Reviewed the five pending functions and existing matched operations. ParticleEmitter is 0xb0 bytes: random at 0, seed/timer/count/emission seed/rate at 0x10..0x20, position vectors at 0x30/0x40, radius at 0x50, area at 0x60, direction range at 0x70, velocity at 0x80 and lifetime/color/glare/size/resistance at 0x90..0xa0. Manager parameters occupy 0x20..0x8f, handle array 0x90..0x48f, counters 0x490/0x494, monitor 0x498, allocator pointers 0x4c0/0x4c8 and map 0x4d0. Target uses 0xb0 emitter blocks, 0x38 map nodes and 128/130 pool counts. Broad simulation/render integration is not recovered. #756 reviewed the exported implicit ParticleEmitter copy constructor 0x18001a8c0 and copy assignment 0x18001bc10 (0xb0 each): EmRandom copy import, then member-only copies that skip the alignment gaps at 0x24, 0x54, 0x74 and 0xa4, so the vectors are 16-byte aligned members, not explicit pad words. GetInitialVelocity/SetInitialVelocity and GetCurlScale share ICF bodies with MassiveParticlesInterface/Scene/ParticleEmitter getters (export table) and stay unassigned."
 scope_functions = ["0x180061350", "0x1800613d0", "0x180061640", "0x180061650", "0x1800616e0", "0x180061710", "0x180061840", "0x1800618a0", "0x1800618b0", "0x1800618c0", "0x1800618d0", "0x1800618e0", "0x1800618f0", "0x180061900", "0x180061910", "0x180061920", "0x180061930", "0x180061940", "0x180061950", "0x1800619f0", "0x180061a40", "0x180061a50", "0x180061a60", "0x180061a70", "0x180061a80", "0x180061a90", "0x180061aa0", "0x180061ab0", "0x180061b40", "0x180061cc0", "0x180061cf0", "0x180061db0", "0x180061dc0", "0x180061de0", "0x180061e10", "0x180061e20", "0x180061e30", "0x180061e40", "0x180061e50", "0x180061e60", "0x180061e70", "0x180061e80", "0x180061ea0", "0x180061eb0", "0x180061ec0", "0x180061fa0", "0x180062260", "0x1800624e0", "0x1800624f0", "0x18001a8c0", "0x18001bc10", "0x18005e5b0", "0x18005f9f0"]
-blockers = ["Manager constructor needs original temporary lifetime and vector-initialization context: target reuses descriptor/pool-buffer stack storage and packs node count/alignment constants; source creates separate temporary slots (380 versus 358 bytes). An inline public-API allocation helper remains outlined and adds calls, so was removed. Obtain original inlined construction context or a supported lifetime reproducer before altering declarations (#236).", "ReleaseEmitter has the same 371-byte structure, cleanup/import targets and generation recycling, but different register assignment and branch padding in the inlined keyed map equal-range search. Preserve the standard map implementation; establish original caller/inlining context with a source-only public-API reproducer before more syntax variants (#236).", "SetCurlParameter is 41 bytes in both objects but source loads persistence early and reuses vector registers differently. Vector intrinsics, scalar load/store intrinsics and whole-object pointer forms do not match. Seek evidence for the original Vector4 copy/assignment implementation and alias/lifetime contract before changing the shared type (#236)."]
-deferred_reason = "Released at 46/49 with two verified matches. Remaining work needs constructor temporary reuse and original vector/map inlining context; no global compiler barrier or production flag change is established."
+blockers = ["Constructor: find what makes v141 pack count and align of the second FixedSizeAllocatorDesc into one constant while the first one is stored apart (#1712).", "ReleaseEmitter has the same size, calls and generation recycling, but other registers and padding in the inlined keyed map equal-range search (#236).", "SetCurlParameter: retail loads persistence after both vectors into the register of the first vector; plain, SIMD and memcpy copies do not give that order (#236, #1712)."]
+deferred_reason = "Released at 46/49 with two verified matches. Remaining work needs constructor temporary reuse and original vector/map inlining context; no global compiler barrier or production flag change is established. #1712: the zero-register part of the constructor is solved. Left: the packed {130, 8} store of the node pool descriptor, ReleaseEmitter (registers in the inlined equal_range) and SetCurlParameter (load order)."
 class_recovery = "partial"
-recovery_notes = "50/53 listed functions match, 2402/3172 bytes. Emitter defaults, the exported implicit emitter copy operations, GetInitialVelocity/SetInitialVelocity, and manager parameter reset match alongside existing deployment, lookup, update and handle operations. Manager construction, individual release and curl parameter assignment remain unmatched; the 0x30 position pair is an unnamed aggregate inferred from copy codegen; full random/pool concurrency and shader integration are not certified."
+recovery_notes = "50/53 listed functions match, 2402/3172 bytes. Emitter defaults, the exported implicit emitter copy operations, GetInitialVelocity/SetInitialVelocity, and manager parameter reset match alongside existing deployment, lookup, update and handle operations. Manager construction, individual release and curl parameter assignment remain unmatched; the 0x30 position pair is an unnamed aggregate inferred from copy codegen; full random/pool concurrency and shader integration are not certified. #1712: still 50/53 exact. The constructor rose from 17.65% to 96.43% (0x16a against 0x166 bytes). The shader parameters are now a nested Param struct with its own constructor (GUESS)."
 behavior = "Initialize emitter positions to homogeneous origin, zero emission/motion/lifetime parameters, white color and unit size. Clear simulation flow/gravity/curl/render parameters, retaining unit curl scale while preserving elapsed time, handles, monitor, allocator and emitter map state. Copying an emitter copies its random state through EmRandom and every member, with the base/emission position pair as one block."
 elapsed_hours = 0.12
 iterations = 4
@@ -4149,6 +4150,7 @@ discoveries = [
     "#756 extension: elapsed_hours/iterations now cover #756 only (claim to verification 0.12 h, 4 compile/compare probes); the #236 measurements were 0.063 h and 5 iterations. Implicit copy operations first differed in size (0xfc vs 0xb0) because explicit pad words were copied; replacing them with __declspec(align(16)) on the vector members fixed size and left only xmm0/xmm1 on the 0x40 vector. A two-element Vector4 array matched the copy constructor (memcpy) but not assignment (element loop); an aligned anonymous struct of the base/emission pair matches both. All prior exact functions and relocations preserved (4537 -> 4539 project-wide).",
     "#1325 extension (48/51 -> 50/53 exact, +19 bytes, 1 build): added ParticleEmitter::GetInitialVelocity (0x18005e5b0, 8 bytes) and ParticleEmitter::SetInitialVelocity (0x18005f9f0, 11 bytes), both already implemented in ParticleManager.cpp, to units.toml and scope_functions; both matched 100.00% exact with 0 relocation flags while preserving all 48 prior exact matches.",
     "C501/#1391 untested follow-up only: m_gravity, m_curl_offset and m_render_param_vs zero vectors may need a whole-object initialization review in a separately claimed ParticleManager TU. No implementation edit, body analysis, source experiment or new credit here. Massive direct and value-init probes both failed exact preservation and were restored; Vector4/Color constructors remain unlanded. Existing #236/#756 blockers and measurements unchanged.",
+    "#1712: the constructor differed because plain Vector4 members took a second zero register. Writing the vectors in the constructor of a member object, as in the presets (#1697), removes that. The rest is one constant: retail stores count and align of the node pool descriptor as one packed 16-byte constant, but not for the emitter pool. Eight ways to build the descriptor (derived class, template, helper functions, copy, alignof) do not give the packed store. SetCurlParameter: SIMD copies reach 50%, plain and memcpy copies 40%; not kept. Wall time was not recorded.",
 ]
 
 [[unit]]
@@ -5210,7 +5212,7 @@ recovery_notes = "Layouts and slot order are known; the tables of StringProfileK
 behavior = "A key keeps its value as text and converts on access. Integer and number keys clamp to their limits, a list key maps the chosen name to a value."
 deferred_reason = "Every function left frees a string or searches a map. Retail knows that std::_Deallocate does not throw and drops the frames (#193, #870), and it inlines std::map::find and calls operator[] where cl /Ob2 does the opposite. The bodies are short, so they stay as written."
 elapsed_hours = 0.06
-discoveries = ["The destructor of a key is implicit: retail does not store the own table again.", "The key inside Profile::Impl that is returned when a key cannot be created is a plain StringProfileKey, not a class of its own.", "Compile rounds were not counted."]
+discoveries = ["The destructor of a key is implicit: retail does not store the own table again.", "The key inside Profile::Impl that is returned when a key cannot be created is a plain StringProfileKey, not a class of its own.", "Compile rounds were not counted.", "Claim #1718: the other functions up to 0x1800c9660 are STL or CRT code: 0x1800c85a0, 0x1800c8670, 0x1800c86e0, 0x1800c8960, 0x1800c89b0 and 0x1800c8c70 belong to std::map, 0x1800c8e10, 0x1800c8f60 and 0x1800c9660 are printf functions, 0x1800c8e70 is std::string, 0x1800c8fc0, 0x1800c90b0, 0x1800c90e0 and 0x1800c91d0 are std::to_string."]
 
 [[unit]]
 module = "DBXV2"
@@ -9058,6 +9060,22 @@ discoveries = ["Claim #378 matched 3/9 functions (51/4072 bytes) with v140: Prof
 
 [[unit]]
 module = "xgcore"
+name = "Afx/SystemSettings"
+band = 2
+reason = "Issue #1718: the settings of Windows that the framework saves and changes, 2/4 exact. Exploration, assigned by the coordinator. The names are guesses."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x1800c91f0", "0x1800c9270", "0x1800c9370", "0x1800c9450"]
+scope_notes = "The constructor and the three functions that use the object at 0x1805d2e20; nothing else refers to it."
+class_recovery = "partial"
+recovery_notes = "All 0x48 bytes of the object at 0x1805d2e20 are known."
+behavior = "Saves the sticky, toggle and filter keys, mouse trails, screen saver, beep, mouse thresholds and mouse speed. The game mode turns off their shortcuts (unless the user has the function itself on), the trails, the screen saver, the beep and the mouse acceleration, and sets the default mouse speed; leaving it or ending the program puts the saved values back."
+deferred_reason = "The constructor (3.85%) addresses the one object directly in retail (LTCG knew this). SetGameMode (97.48%) loads the flags of the filter keys from the saved copy in retail and from the local copy in ours; six spellings of the copies and tests did not change that."
+elapsed_hours = 0.08
+discoveries = ["Release of the framework is exact without setting rcx, so the three functions are static.", "Compile rounds were not counted."]
+
+[[unit]]
+module = "xgcore"
 name = "Eva/EmComputeDispatcher"
 band = 4
 reason = "Issue #1527 (after #90): 26 deferred-binding and container helpers follow the exported dispatcher methods; the largest pending body is a 0x1c9-byte unbind loop."
@@ -9156,7 +9174,23 @@ recovery_notes = "Sizes from the pools of the engine: EmTrace 0xc0, EmTraceEmitt
 behavior = "A trace moves its emitters with an owner object that supplies node matrices and positions. It reports its duration and end, skips time, shows or hides emitters, and rebases existing nodes when the owner or matrix changes. EmTraceSamplers creates one plain and one material-adjusted sampler per texture slot."
 elapsed_hours = 0.6
 iterations = 14
-discoveries = ["The default SamplerCreationDesc uses linear filters and wrap addressing (value 1): EmTraceSamplers::Create builds one with the constants of 0x180357aa0 and overwrites single fields. No previously exact user of the constructor changed.", "Slot 10 multiplies by -65536 and subtracts, so it moves the emitter clocks forward. fncmp scores the opposite sign as exact; const_check found it.", "SetVisible reuses its parameter as the loop counter.", "SetOwner has the right size and only exchanges rbx, rsi and rdi. EmTraceSamplers::Create keeps locals in the home space of an argument the callers no longer pass."]
+discoveries = ["The default SamplerCreationDesc uses linear filters and wrap addressing (value 1): EmTraceSamplers::Create builds one with the constants of 0x180357aa0 and overwrites single fields. No previously exact user of the constructor changed.", "Slot 10 multiplies by -65536 and subtracts, so it moves the emitter clocks forward. fncmp scores the opposite sign as exact; const_check found it.", "SetVisible reuses its parameter as the loop counter.", "SetOwner has the right size and only exchanges rbx, rsi and rdi. EmTraceSamplers::Create keeps locals in the home space of an argument the callers no longer pass.", "Claim #1700: EMT_EMITTER +0x58 is a byte (inversion) followed by the signed divisions at +0x59, and +0x74 is the offset of the curve table; EMT_NODE_PARAM +0x24 is the number of sides of the outline."]
+
+[[unit]]
+module = "xgcore"
+name = "Eva/EmTraceVertex"
+band = 4
+reason = "Issue #1700: the vertices of the trace engine, 1/40 exact. Exploration, assigned by the coordinator. The names are guesses: neither exports nor RTTI name these functions."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x180089e20", "0x18008a150", "0x18008a610", "0x18008ab10", "0x18008b060", "0x18008b5e0", "0x18008bbb0", "0x18008c0b0", "0x18008c690", "0x18008cca0", "0x18008cf60", "0x18008d4c0", "0x18008db30", "0x18008e280", "0x18008e8c0", "0x18008f000", "0x18008f810", "0x180090020", "0x1800908d0", "0x1800909b0", "0x180090aa0", "0x180090bf0", "0x180092670", "0x1800927d0", "0x180092930", "0x180092a90", "0x180092bf0", "0x180092d50", "0x180092eb0", "0x180093010", "0x180093170", "0x180093270", "0x180093370", "0x180093470", "0x180093570", "0x180093670", "0x180093770", "0x180093870", "0x180093990", "0x180093af0"]
+scope_notes = "Nine shapes (vertex formats), each with a straight and a curved builder and draw, and four helpers. Not listed: 0x180092420 (the deleting destructor of EmTraceSamplers without its flag; the destructor is in Eva/IEmTraceEngine) and the STL functions 0x1800924b0, 0x180092510, 0x180092570 and 0x180093970."
+class_recovery = "partial"
+recovery_notes = "The vertex formats, the strip layouts, the weights and outline points behind EMT_EMITTER::curve, the divisions at +0x59 and the flag 0x40000 are recovered."
+behavior = "Straight strips interpolate the two edges between nodes with four weights per division. Curved strips sweep an outline along the nodes, with a section computed from the interpolated center and edge. Positions, normals, packed colors, two uv sets and tangents are written depending on the shape and drawn as a triangle strip, the curved ones with an index buffer."
+deferred_reason = "Retail calls the builders and blendColor without setting this (LTCG), so the 18 draws and the builders with color cannot be exact with cl /c; the draws otherwise differ in registers only. buildStrip<1> has no calls and is one byte too long: cl keeps a second pointer for the unrolled loop. calcSection for one node is 4 bytes too long and orders the cross product differently. blendColor is packed with masks in one register in retail and through memory here. The other builders are complete, but their scores are low."
+elapsed_hours = 2.39
+discoveries = ["Reading the four products of a section as one nested _mm_add_ps with _mm_store_ps brought the interpolated section to 7 bytes from the size of retail; operators and a by-value scale did not.", "Assigning each coordinate directly instead of passing three values to a helper brought buildStrip<1> from 0x34d to 0x325 bytes (retail 0x324): the weights are read again after each store.", "Compile rounds were not counted."]
 
 [[unit]]
 module = "xgcore"
@@ -10900,18 +10934,18 @@ discoveries = ["Claim #406 matched 2/2 functions (463/463 bytes) on attempt 1 wi
 [[unit]]
 module = "DBXV2"
 name = "Game/Lobby/ILobbyChara"
-band = 2
-reason = "Issue #1691: exploration, the accessors of the lobby character that the lobby states call. 49/56 exact at inline_level 2."
+band = 3
+reason = "Issues #1691 (accessors, 49/56) and #1711 (second portion, 0x140489a30 to 0x14048fbf0): the lobby character. 88/101 exact at inline_level 2."
 scope_reviewed = true
 layout_known = true
-scope_notes = "The functions from 0x140488010 to 0x140489560 and the two that set and clear the airborne bits (0x1404899e0, 0x14048c4a0). Left out: vf18 (0x140488530) and 0x140489120, whose bodies were not read, the folded 0x140488020, and vf34 (0x140488c50), which needs the right signature of slot 108 (view, scale, two ints; returns int) in Game/Common/Chara.h."
+scope_notes = "The accessors from 0x140488010 to 0x140489560 and 45 functions from 0x1404899e0 to 0x14048fbf0. Left out: vf34 (0x140488c50, slot 108 of IChara), vf31 (0x14048b080, slot 53) and 0x14048a5e0 (slot 124), which need argument lists that Game/Common/Chara.h does not declare yet (#1710); vf18 (0x140488530) and 0x140489120 and the functions whose call lists lead to accounts or avatar entries, whose bodies were not read: vf05 0x14048ad40, 0x14048bde0, 0x14048d5f0, 0x14048e060, vf51 0x14048f260, vf10 0x140490d10, vf16 0x140491140. The std::function instances of this class are not listed."
 class_recovery = "partial"
-recovery_notes = "The virtual functions are declared as plain members under their slot numbers (vf26, vf28, vf29, vf46, vf52), because the header still has only nine slots. Many names are guesses. Not exact: GetForward and GetUp (order of the shuffles, the same difference as Battle::Mob::GetUp), GetHeightAboveGround, GetPosition and 0x140489560 (retail loads the flags, masks bit 0 and tests the low byte, we get one test instruction), IsNearGround (cl expands 0x140488f80, which has no other caller here yet), 0x140488d90 (retail branches where cl uses conditional moves)."
-behavior = "Position, height above the ground, velocity and water height of a lobby character; its place in the character manager; tests for groups of actions (talking, jumping, landing, riding, walk only), for the kind of character and for what the current map allows. 0x1404899e0 lands the character: it clears the airborne bits and can put the character on the ground height. 0x14048c4a0 makes it airborne."
-elapsed_hours = 1.2
-iterations = 45
-discoveries = ["The unit is built with /Ob2 like the ride: 0x140489560 contains the bodies of other accessors.", "The map tests are switches; cl turns them into one bit test, and the order of the two returns shows whether the test of 0x1415880a0 is in the default branch or after the switch.", "A comparison of two enumerators with an explicit else gives the return of a constant that is loaded before the jump (0x140488e30).", "The flag test in GetPosition was tried as bool, char and int helpers, a cast, a shift and a bit field; all give test byte.", "cl expands a function that has only one caller in the unit much more readily: GetHeightAboveGround stays a call in 0x140488f80 only while 0x140489560 calls it as well. IsNearGround should therefore match once the unit holds another caller of 0x140488f80."]
-scope_functions = ["0x140488010", "0x140488030", "0x140488040", "0x1404880a0", "0x140488160", "0x140488220", "0x140488230", "0x140488250", "0x1404882d0", "0x1404882f0", "0x140488300", "0x140488310", "0x1404883b0", "0x140488430", "0x140488440", "0x140488450", "0x1404884c0", "0x140488b80", "0x140488bc0", "0x140488c40", "0x140488d80", "0x140488d90", "0x140488e00", "0x140488e20", "0x140488e30", "0x140488e50", "0x140488f00", "0x140488f30", "0x140488f50", "0x140488f70", "0x140488f80", "0x140488fe0", "0x140489040", "0x140489050", "0x140489060", "0x140489080", "0x140489090", "0x1404890a0", "0x1404890e0", "0x1404890f0", "0x140489100", "0x140489220", "0x140489240", "0x140489280", "0x1404892e0", "0x1404892f0", "0x140489330", "0x140489370", "0x1404893a0", "0x1404893e0", "0x1404894a0", "0x1404894b0", "0x140489510", "0x140489560", "0x1404899e0", "0x14048c4a0"]
+recovery_notes = "All 53 virtual slots are declared; those without a comment have placeholder signatures. Many names are guesses. Not exact from #1691: GetForward and GetUp (order of the shuffles, the same difference as Battle::Mob::GetUp), GetHeightAboveGround, GetPosition and 0x140489560 (retail loads the flags, masks bit 0 and tests the low byte, we get one test instruction), IsNearGround (cl expands 0x140488f80, which has no other caller here yet), 0x140488d90 (retail branches where cl uses conditional moves). Not exact from #1711: 0x140489a30 (cl moves one compare above a store), 0x14048f360 and vf45 (the same test of bit 0 as GetPosition; in 0x14048f360 bits 1 and 2 of the same word are tested with one instruction, as we get), vf21, vf17 and 0x14048c0f0 (cl expands 0x14048f6b0, IsOnCurrentMap and 0x14048bf70, which have no other caller in the unit yet; in retail 0x14048b580, 0x14048c4c0 and 0x140489ad0 call them as well)."
+behavior = "Position, height above the ground, velocity and water height of a lobby character; its place in the character manager; tests for groups of actions (talking, jumping, landing, riding, walk only), for the kind of character and for what the current map allows. 0x1404899e0 lands the character: it clears the airborne bits and can put the character on the ground height. 0x14048c4a0 makes it airborne. #1711: resetting and placing the character, turning it to a direction or an angle, limiting the pitch, the root motion of an action scaled by the state and turned into the world, taking the position over from the ground object, input on and off, what the current map forbids (air, dash, jump, ride), creating the states, and recording position and rotation (vf45)."
+elapsed_hours = 1.6
+iterations = 65
+discoveries = ["The unit is built with /Ob2 like the ride: 0x140489560 contains the bodies of other accessors.", "The map tests are switches; cl turns them into one bit test, and the order of the two returns shows whether the test of 0x1415880a0 is in the default branch or after the switch.", "A comparison of two enumerators with an explicit else gives the return of a constant that is loaded before the jump (0x140488e30).", "The flag test in GetPosition was tried as bool, char and int helpers, a cast, a shift and a bit field; all give test byte.", "cl expands a function that has only one caller in the unit much more readily: GetHeightAboveGround stays a call in 0x140488f80 only while 0x140489560 calls it as well. IsNearGround should therefore match once the unit holds another caller of 0x140488f80.", "#1711 took 0.4 hours and 20 iterations; elapsed_hours and iterations are the sums of both claims.", "0x14048b900 sets the four NO_ flags from the same maps as 0x140489330, CanRise, 0x140489370 and 0x1404893a0, but its code has setne where those functions branch, so it is written with inline tests of its own.", "The member at +0x5b0 has a virtual table of at least eight slots; a class with an EmVector member pads the table pointer to 16 bytes, which is why it has a layout fixer as base.", "0x141585210, which vf17 tests, is the instance of CMapAdaptor.", "0x14048bf70 is the lobby copy of Battle::Mob::ApplyDir, and 0x14048f820 that of Mob::SetPitch; a reference to the member makes cl reload it after the vector store."]
+scope_functions = ["0x140488010", "0x140488030", "0x140488040", "0x1404880a0", "0x140488160", "0x140488220", "0x140488230", "0x140488250", "0x1404882d0", "0x1404882f0", "0x140488300", "0x140488310", "0x1404883b0", "0x140488430", "0x140488440", "0x140488450", "0x1404884c0", "0x140488b80", "0x140488bc0", "0x140488c40", "0x140488d80", "0x140488d90", "0x140488e00", "0x140488e20", "0x140488e30", "0x140488e50", "0x140488f00", "0x140488f30", "0x140488f50", "0x140488f70", "0x140488f80", "0x140488fe0", "0x140489040", "0x140489050", "0x140489060", "0x140489080", "0x140489090", "0x1404890a0", "0x1404890e0", "0x1404890f0", "0x140489100", "0x140489220", "0x140489240", "0x140489280", "0x1404892e0", "0x1404892f0", "0x140489330", "0x140489370", "0x1404893a0", "0x1404893e0", "0x1404894a0", "0x1404894b0", "0x140489510", "0x140489560", "0x1404899e0", "0x140489a30", "0x140489a70", "0x14048a490", "0x14048ab30", "0x14048b1d0", "0x14048b250", "0x14048b260", "0x14048b270", "0x14048b290", "0x14048b450", "0x14048b8c0", "0x14048b8f0", "0x14048b900", "0x14048ba40", "0x14048bf00", "0x14048bf30", "0x14048bf40", "0x14048bf50", "0x14048bf60", "0x14048bf70", "0x14048c0f0", "0x14048c1c0", "0x14048c280", "0x14048c2a0", "0x14048c2c0", "0x14048c340", "0x14048c3d0", "0x14048c460", "0x14048c470", "0x14048c490", "0x14048c4a0", "0x14048ca50", "0x14048d670", "0x14048f1f0", "0x14048f360", "0x14048f4e0", "0x14048f500", "0x14048f540", "0x14048f660", "0x14048f6b0", "0x14048f810", "0x14048f820", "0x14048f8c0", "0x14048fbb0", "0x14048fbd0", "0x14048fbf0"]
 
 [[unit]]
 module = "DBXV2"
@@ -14583,6 +14617,22 @@ deferred_reason = "SetText needs evidence of how the original TU got basic_strin
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/CmnList"
+band = 3
+reason = "#1713: five functions with three vectors; the largest is the event handler with 419 bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1713: RTTI names Menu::OggyBaseSe as the only parent; vtable 0x1410e05a0. Constructor, deleting destructor, vf17, AddItem and Refresh, that is all functions between 0x14065fc20 and 0x140660178; vf09 is folded with 0x14055ce00. The free function 0x140660180 behind them selects the controller for MenuOption and was not assigned."
+scope_functions = ["0x14065fc20", "0x14065fd90", "0x14065fe00", "0x14065feb0", "0x140660060"]
+class_recovery = "partial"
+recovery_notes = "All members and functions of the class are written; the names are guesses. MenuOption now uses this class instead of its own stand-in."
+behavior = "Seven-row selection list shared by about thirty menus: texts with a value and a mark per row, sent to the movie when it scrolls, plus the scroll marker and the cursor."
+elapsed_hours = 0.2
+iterations = 2
+discoveries = ["#1713: CmnList is TtlCmnList (#684) with one more vector, the marks in UI slots 17..23; event 3 sends the value of the chosen row to slot 27 instead of playing a sound."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/CmnMenuFade"
 band = 1
 reason = "Issue #700: class expansion of the generated deleting-destructor-only group Game/Menu/CmnMenuFade (DBXV2 non-generated prospective/extension queues exhausted; earlier rejected only because vtable slots 11/17 were missing from symbols.txt). RTTI/vtable/ctor review found a 0x1f0-byte Menu::OggyBase subclass with 6 own functions; 6/6 (409/409 bytes) match exact with MSVC v141."
@@ -14832,6 +14882,23 @@ behavior = "Frees four heap buffers (+0x268/+0x260/+0x248/+0x240), finalizes and
 elapsed_hours = 0.08
 iterations = 4
 discoveries = ["Claim #476 (4 compiles): 2/2 exact (731/731 bytes, 20/20 relocations verified at exact offsets, types, and targets).", "Using two sequential null-checks for m_sub2f8 (if (m_sub2f8) m_sub2f8->Finalize(); if (m_sub2f8) { delete m_sub2f8; m_sub2f8 = nullptr; }) reproduced the exact mov rbx, [rdi+0x2f8] / test rbx, rbx / mov rcx, rbx register allocation before Finalize(), closing the final 3-byte diff (0x29c -> 0x29f).", "#581 (repeat claim; earlier measurements unchanged): about 0.1 h, 1 iteration, vf09 exact on the first build."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Menu/ImageFull"
+band = 3
+reason = "#1702: 22 functions of one class, most below 0x90 bytes; largest 734 bytes (lookup of 19 movie functions)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1702: RTTI names Single<ImageFull> at 0 and OggyBaseSe at 0x50; vtables 0x1410b78c0 and 0x1410b78d8. All functions of the class except the ones that show a price, 0x140538840 and 0x1405389f0, which stay unread, and the adjustor thunk 0x1405383d0. Its vf11 is folded with 0x1404c2740."
+scope_functions = ["0x1405380d0", "0x140538390", "0x1405383e0", "0x140538430", "0x1405384a0", "0x140538520", "0x140538570", "0x1405385c0", "0x140538610", "0x140538660", "0x1405386b0", "0x140538700", "0x140538750", "0x1405387a0", "0x1405387f0", "0x1405388a0", "0x140538930", "0x140538970", "0x1405389b0", "0x140538bb0", "0x140538c40", "0x140538f20"]
+class_recovery = "partial"
+recovery_notes = "Partial: the constructor 0x1405380d0 (0x27e instead of 0x2ab bytes). Retail inlines basic_string<char>::assign(const char*, size_t) there and calls _Reallocate_for (0x14025e020); v141 calls the assign, or inlines both when assign is called with the length. Game/Battle/Shot/Manager FindBoneIndex has the same difference. Everything else in the constructor agrees apart from registers."
+behavior = "Large picture of the gallery and loading screen menus: loads its movie, looks up the functions of the movie, and forwards start, end, push in and push out, and the visible parts, mode, colour filter and favourite mark to it."
+elapsed_hours = 0.9
+iterations = 30
+discoveries = ["#1702: Menu::OggyBase is 16-byte aligned: Single<ImageFull> ends at 0x48 and OggyBaseSe starts at 0x50. With the alignment in the header no function is lost and two more match, TtlMenuTopMenu::vf15 and XV1Kokuzouko::vf09. The explicit tail padding of FlowBase's children, EditList and RecordMain is no longer needed.", "#1702: /Ob1 fits: Single<T>::Finish stays a call and the inline destructor is still emitted."]
+deferred_reason = "Needs a way to have basic_string::assign inlined while _Reallocate_for stays a call."
 
 [[unit]]
 module = "DBXV2"
@@ -15592,6 +15659,22 @@ behavior = "Calls Kokuzouko::vf03(), Func66DBD0(), Func2C7810(); deletes and nul
 elapsed_hours = 0.6
 iterations = 14
 discoveries = ["Claim #492 (1 compile): 2/2 exact on attempt 1 (1110/1110 bytes, 42/42 relocations verified at exact offsets, types, and targets). Naming the two swap-to-clear local vectors (std::vector<int> tmp_int; std::vector<KokuzoukoElem90> tmp_90;) before ReleaseCharacterFiles reproduced the exact 1050-byte body including both inlined >=0x1000 HeapFree checks and _invalid_parameter_noinfo_noreturn calls.", "Claim #610 (class expansion, 0.6 h claim-to-verification wall time, 14 iterations): aggregate ZenySelectRange locals got a /GS cookie that retail lacks. A user-declared empty default ctor plus in-order field stores removes it and matches the store order. Popup deletes use the dtor's if-block style. The dialog text is found ? found : key.", "Claim #669 (about 0.2 h claim-to-verification, 3 compile/compare iterations): hypothesis 1, narrow or wrong callee parameter types, applied to vf17. The callee body of sub_140858470 zero-extends its first and second parameters (movzx edx,cx / movzx r8d,dx), so its first parameter is unsigned short, not int. Declaring both lookups as (unsigned short, unsigned short, int) makes vf17 exact. Retained. vf14: retail's 0x14054b950 jumps to the sub_14066d830 call on both branches and stores edi (0 or 1) into dat_14158c198, so the earlier 'clamp zero reuse' reading was wrong. The XV1Kokuzouko form `g = (cond) ? 1 : 0; sub_14066d830(this, 4, 1);` is exact. Retained."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Menu/TvHud"
+band = 2
+reason = "#1717: six functions of one class, five below 0x100 bytes; the update builds one text."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1717: RTTI names Menu::OggyBaseSe as the only parent; vtable 0x1410d6898. All functions of the class: constructor, deleting destructor, vf09, vf17 (0x140615570, missing from the generated map), Close and Open. vf11 and vf13 are folded with other classes."
+scope_functions = ["0x140615410", "0x140615510", "0x140615570", "0x1406155b0", "0x1406155e0", "0x140615620"]
+class_recovery = "partial"
+recovery_notes = "All members and functions are written. The two lobby objects are opaque views (0x140446900 and 0x1403b3d80 are their constructors); names are guesses."
+behavior = "Button guide over the television of the lobby: opens and closes its movie, and rebuilds the guide text from the lobby's message file when the mode or the buttons change."
+elapsed_hours = 0.2
+iterations = 10
+discoveries = ["#1717: text.assign(f()) inlines the move of a returned std::wstring at /Ob2, text = f() calls operator=(basic_string&&).", "#1717: a store of the terminator without a change of the length is an append of an empty literal."]
 
 [[unit]]
 module = "DBXV2"

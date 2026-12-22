@@ -462,7 +462,7 @@ void EmTraceEngine::DrawTrace(TraceObject* object, EmDrawContext* context) {
             }
         }
         setTextures(context, emitter);
-        if (emitter->m_data->node.unk24 > 2) {
+        if (emitter->m_data->node.sides > 2) {
             switch (emitter->m_data->shape) {
             default: drawCurvedStrip<0x41>(context, emitter); break;
             case 0x45: drawCurvedStrip<0x45>(context, emitter); break;

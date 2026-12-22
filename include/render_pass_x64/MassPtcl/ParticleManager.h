@@ -2,6 +2,7 @@
 // XG::MassPtcl::ParticleManager: the emitters of one massive particles client,
 // in a map keyed by handle, with the flow and curl noise parameters the
 // simulation shader reads.
+#include <xmmintrin.h>
 #include <map>
 #include <memory>
 #include <utility>
@@ -155,18 +156,38 @@ private:
     Eva::EmRandom m_random;                             // 0x000
     float m_elapsed_time;                               // 0x010
     int m_pad14[3];
-    float m_flow_velocity;                              // 0x020
-    float m_flow_attenuation_start;                     // 0x024
-    float m_flow_attenuation_end;                       // 0x028
-    int m_pad2c;
-    __declspec(align(16)) Vector4 m_gravity;                       // 0x030
-    Vector4 m_curl_scale;                               // 0x040
-    Vector4 m_curl_offset;                              // 0x050
-    unsigned short m_curl_octaves;                      // 0x060
-    unsigned short m_curl_wavelength;                   // 0x062
-    float m_curl_persistence;                           // 0x064
-    int m_pad68[2];
-    Vector4 m_render_param_vs[2];                       // 0x070
+    // What the simulation and render shaders read. GUESS: a member object with
+    // its own constructor. The manager's constructor writes the vectors with
+    // one shared zero register, which plain vector members do not give.
+    struct Param {
+        Param()
+            : flow_velocity(0.0f),
+              flow_attenuation_start(0.0f),
+              flow_attenuation_end(0.0f) {
+            _mm_storeu_ps(&gravity.x, _mm_setzero_ps());
+            _mm_storeu_ps(&curl_scale.x, _mm_set_ps(0.0f, 1.0f, 1.0f, 1.0f));
+            _mm_storeu_ps(&curl_offset.x, _mm_setzero_ps());
+            curl_octaves = 0;
+            curl_wavelength = 0;
+            curl_persistence = 0.0f;
+            _mm_storeu_ps(&render_param_vs[0].x, _mm_setzero_ps());
+            _mm_storeu_ps(&render_param_vs[1].x, _mm_setzero_ps());
+        }
+
+        float flow_velocity;                      // 0x020 in the manager
+        float flow_attenuation_start;             // 0x024
+        float flow_attenuation_end;               // 0x028
+        int pad2c;
+        __declspec(align(16)) Vector4 gravity;    // 0x030
+        Vector4 curl_scale;                       // 0x040
+        Vector4 curl_offset;                      // 0x050
+        unsigned short curl_octaves;              // 0x060
+        unsigned short curl_wavelength;           // 0x062
+        float curl_persistence;                   // 0x064
+        int pad68[2];
+        Vector4 render_param_vs[2];               // 0x070
+    };
+    Param m_param;                                      // 0x020
     unsigned __int64 m_free_handles[EMITTER_NUM_MAX];   // 0x090
     unsigned int m_free_handle_num;                     // 0x490
     unsigned int m_next_handle_index;                   // 0x494

@@ -89,7 +89,7 @@ protected:
     RecordMain* m_record208;
     int m_value210;
 };
-static_assert(sizeof(FlowBase) == 0x218, "flow base extent");
+static_assert(sizeof(FlowBase) == 0x220, "flow base extent");
 }
 }
 }

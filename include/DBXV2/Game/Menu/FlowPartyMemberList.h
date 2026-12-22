@@ -46,7 +46,6 @@ public:
     virtual void UpdateList();                   // [30]
 
 private:
-    unsigned char m_unknown218[8];
     SearchList* m_list220;
     PartyInfo m_party228;
     unsigned __int64 m_own_id4f8;
