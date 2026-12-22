@@ -2237,6 +2237,7 @@
 0x140088ec4 0x14 frag_140088ec4 kind=frag
 0x140088ed8 0xd XG::Game::Battle::AIBehaviorFootwork::AIBehaviorFootwork_ctor_or_dtor_1 kind=frag  # guess
 0x140088ef0 0x26 sub_140088ef0 kind=leaf
+0x140088f10 0x6 ?GetNextPhase@WaitInstall@Event@Game@XG@@UEAAHXZ kind=func
 0x140088f20 0x2a XG::Game::Battle::AIBehaviorFootwork::vf01 kind=func  # guess
 0x140088f4a 0x20 frag_140088f4a kind=frag
 0x140088f6a 0x22 frag_140088f6a kind=frag
@@ -18241,7 +18242,10 @@
 0x1403af740 0x6c ?Start@Vote@Event@Game@XG@@UEAAXXZ kind=func
 0x1403af7b0 0x43 ?Update@Vote@Event@Game@XG@@UEAAXXZ kind=func
 0x1403af800 0x67 ??_GWaitInstall@Event@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1403af870 0x72 sub_1403af870 kind=func
+0x1403af870 0x72 ?Create@WaitInstall@Event@Game@XG@@SAPEAVIPhase@234@H@Z kind=func
+0x1403af8f0 0x9 ?Finish@WaitInstall@Event@Game@XG@@UEAAXXZ kind=func
+0x1403af900 0x9 ?IsFinished@WaitInstall@Event@Game@XG@@UEAAHXZ kind=func
+0x1403af910 0x9 ?Start@WaitInstall@Event@Game@XG@@UEAAXXZ kind=func
 0x1403af920 0x3f sub_1403af920 kind=leaf
 0x1403af960 0x3c ??_G?$Singleton@VSystem@Event@Game@XG@@@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1403af9a0 0x82 ??_GSystem@Event@Game@XG@@UEAAPEAXI@Z kind=func  # medium
@@ -28466,7 +28470,7 @@
 0x14062b9d0 0xc9 sub_14062b9d0 kind=func
 0x14062baa0 0x80 sub_14062baa0 kind=func
 0x14062bb20 0xee XG::Job::Functor<class_XG::Game::Menu::WaitInstall>::WaitInstall>_ctor_or_dtor_1 kind=func  # guess
-0x14062bc10 0xff XG::Game::Menu::WaitInstall::WaitInstall_ctor_or_dtor_1 kind=func  # guess
+0x14062bc10 0xff ??0WaitInstall@Menu@Game@XG@@QEAA@XZ kind=func  # allocation in Event::WaitInstall, #1639
 0x14062bd20 0x46 ??_G?$Single@VWaitInstall@Menu@Game@XG@@@Procedure@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x14062bd70 0x78 ??_GWaitInstall@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x14062bdf0 0x84 nt_boot_and_camera_14062BDF0 kind=func  # guess

@@ -3884,6 +3884,14 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Event/WaitInstall"
+complete = true
+functions = [
+  "0x140088f10", "0x1403af800", "0x1403af870", "0x1403af8f0",
+  "0x1403af900", "0x1403af910",
+]
+
+[[unit]]
 name = "Game/FileLoaderAdapter"
 complete = true
 functions = ["0x1402cf500", "0x1402cf530", "0x1402cf570"]

@@ -10859,6 +10859,21 @@ discoveries = ["The class has the same shape as Room; the phase table entry 0x14
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Event/WaitInstall"
+band = 1
+reason = "Claim #1639: class expansion through the RTTI and vtables of the event phases (vtable 0x140fdb8f8); Game/Event area assigned by the coordinator."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Vtable 0x140fdb8f8, direct base IPhase; +0x08 owned Menu::WaitInstall (0x80 bytes by its allocation), 0x10 bytes in all. Slot 2 is the shared empty body 0x14001f580. The bodies at 0x140088f10 (slot 5, shared with BattleBlank), 0x1403af8f0, 0x1403af900 and 0x1403af910 were missing from symbols.txt."
+scope_functions = ["0x140088f10", "0x1403af800", "0x1403af870", "0x1403af8f0", "0x1403af900", "0x1403af910"]
+class_recovery = "partial"
+recovery_notes = "6/6 listed functions are exact (0xfa bytes). The relocations map one-to-one; the menu's method names are guesses."
+behavior = "Phase that waits for the installation: it owns the waiting screen, forwards Start, IsFinished and Finish to it and continues with phase 3."
+elapsed_hours = 0.1
+iterations = 1
+
+[[unit]]
+module = "DBXV2"
 name = "Game/FileLoaderAdapter"
 band = 1
 reason = "Issue #659: class expansion of the generated deleting-destructor-only group Game/FileLoaderAdapter (exploration, band 2, low confidence; DBXV2 prospective/extension queues exhausted). RTTI/vtable review showed a 0x28-byte class with one constructor and a single own non-thunk virtual; 3/3 listed functions (139/139 bytes) match exact with MSVC v141."
