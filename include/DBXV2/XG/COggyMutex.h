@@ -6,6 +6,8 @@ namespace XG {
 // The lock every call into the movie library runs under. Lock and Unlock fold
 // with ao::CMutex, whose layout is the same.
 class COggyMutex {
+    friend class COggyMutexLocker;
+
 public:
     COggyMutex();           // 0x1407944b0
     virtual ~COggyMutex();  // 0x140794520

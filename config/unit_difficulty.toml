@@ -13756,6 +13756,22 @@ discoveries = ["OggyManager's destructor is the last slot (43); the shared heade
 
 [[unit]]
 module = "DBXV2"
+name = "XG/COggyMutex"
+band = 1
+reason = "Claim #1577: class expansion from RTTI and vtables 0x1411054d8 and 0x1411054e8. 6/6 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All functions between XG/COggyManager and 0x140794630. COggyMutex::Lock and Unlock fold with ao::CMutex (0x140047f50, 0x140048090)."
+scope_functions = ["0x1407944b0", "0x1407944e0", "0x140794520", "0x140794540", "0x140794580", "0x1407945d0"]
+class_recovery = "reviewed"
+recovery_notes = "Complete layout, virtual interface and ownership. The locker reads the monitor directly; the friend declaration is a guess."
+behavior = "Critical section around the movie library and its scope lock."
+elapsed_hours = 0.1
+iterations = 2
+discoveries = ["Destructors declared inline in the source file give both the plain and the expanded deleting destructor."]
+
+[[unit]]
+module = "DBXV2"
 name = "XG/OggyDataValues"
 band = 2
 reason = "Claim #1564: class expansion from RTTI vtable 0x141105ce0; a shared prerequisite of nearly every menu that calls into its movie. 13/13 exact with MSVC v141."

@@ -2633,6 +2633,14 @@ functions = [
 complete = true
 
 [[unit]]
+name = "XG/COggyMutex"
+functions = [
+  "0x1407944b0", "0x1407944e0", "0x140794520", "0x140794540",
+  "0x140794580", "0x1407945d0",
+]
+complete = true
+
+[[unit]]
 name = "XG/COggyPlayer"
 functions = [
   "0x14017aae0", "0x1401fd680", "0x1402a6bb0", "0x1402b53c0",
