@@ -1,5 +1,6 @@
 #pragma once
 #include "Game/Battle/CameraInternal.h"
+#include "Eva/Animation.h"
 #include "XG/Singleton.h"
 #include <stddef.h>
 #include <list>
@@ -9,13 +10,16 @@ namespace XG { namespace Game { namespace Battle {
 class CameraBase;
 class CameraSystem;
 class Mob;
+class MobAction;
 struct CameraEffectParam;
 struct MobCameraItem;
 
 // 16.16 fixed point, passed by value as a class.
 struct CameraFixed {
+    CameraFixed() {}
     explicit CameraFixed(int raw) : value(raw) {}
     CameraFixed(const CameraFixed& other) : value(other.value) {}
+    float ToFloat() const { return (value & 0xffff) * (1.0f / 65536.0f) + (value >> 16); }
     int value;
 };
 
@@ -27,8 +31,10 @@ public:
     enum Mode { MODE_NORMAL = 1, MODE_VERSUS = 2 };
 
     struct InitParam {
-        int m_value00;
+        int m_camera00;         // index of the first one
+        unsigned int m_flags04;
         Mob* m_mob08;
+        int m_flip10;           // 1: input to the side, 2: up and down
     };
     // A mob whose camera action is left out, with the number of the action.
     struct Ignored {
@@ -78,8 +84,8 @@ public:
 
     void Init(const InitParam* param);                       // 0x1400b9280
     void Release();                                          // 0x1400b8fb0
-    void Update();                                           // 0x1400b9510
-    void UpdateScouter();                                    // 0x1400b8b40
+    void Snap();                                             // 0x1400b9510
+    void SetScouterFilterFlag(int flag);                     // 0x1400b8b40
     void Calculate();                                        // 0x1400b8b50
 
     // Versus scene
@@ -105,7 +111,7 @@ public:
     Eva::EmCamera* GetCamera() const;                        // 0x1400b9180
     CameraBase* GetSlot(int index) const;                    // 0x1400b9ec0
     float GetTime() const;                                   // 0x1400b9160
-    void Func1400b9200();
+    void GetDefaultVector030(Eva::EmVector* out);            // 0x1400b9200
     Mob* GetSubject() const;                                 // 0x1400b9210
     int GetLastIndex() const;                                // 0x1400b9230
     Mob* GetTarget() const;                                  // 0x1400b9250
@@ -130,29 +136,31 @@ public:
     // Actions and shakes
     void Play(const MobCameraItem* item, Mob* mob);          // 0x1400b8bb0
     void PlayBoth(const MobCameraItem* item, Mob* mob);      // 0x1400b9cf0
-    void StartEvent(const CameraEffectParam* param, Mob* mob, void* arg3, int arg4);  // 0x1400b9a00
-    void StartEventBoth(const CameraEffectParam* param, Mob* mob, void* arg3, int arg4, void* arg5, void* arg6,
-                        void* arg7, void* arg8);             // 0x1400b9d90
+    void StartEvent(const CameraEffectParam* param, Mob* mob, Mob* other, int blendFrames);  // 0x1400b9a00
+    void StartEventBoth(const CameraEffectParam* param, Mob* mob, Mob* other, int blendFrames,
+                        const void* actionParam, CameraMobBody* body,
+                        Eva::AnimationSequencer* animation, MobAction* action);  // 0x1400b9d90
     void StopActions();                                      // 0x1400b8c10
-    void StopShake();                                        // 0x1400b8c60
-    void EndEvent(float time);                               // 0x1400b9c80
+    void StopWatching();                                     // 0x1400b8c60
+    void Update(float dt);                                   // 0x1400b9c80
     void ShakeAll(int kind, float time);                     // 0x1400b98f0
     void Shake(int kind, float time, Mob* mob);              // 0x1400b9960
     int IsIgnored(int player, int action) const;             // 0x1400b94b0
     void AddIgnored(int player, int action);                 // 0x1400b97f0
     void RemoveIgnored(int player);                          // 0x1400b8cb0
 
-    void Func1400b9570();
-    void Func1400b9580(int player);
-    void Func1400b9590(int player);
-    void Func1400b9790(void* arg);
-    void Func1400b97d0();
-    void Func1400b97e0();
-    void Func1400b98a0();
-    void Func1400b98b0();
-    void Func1400b98c0();
-    void Func1400b98d0();
-    void Func1400b98e0();
+    // Handed on to the player's camera system, see CameraSystem
+    void UpdatePhoto(float dt);                              // 0x1400b9570
+    void WatchMob(int player);                               // 0x1400b9580
+    void SetLinkedMob(int player);                           // 0x1400b9590
+    void SetView(const Eva::EmCamera* camera);               // 0x1400b9790
+    void UpdateInputDirection();                             // 0x1400b97d0
+    void SetLocalTarget(const void* target);                 // 0x1400b97e0
+    void SetDefaultTurn(const Eva::EmVector* goal);          // 0x1400b98a0
+    void ResetDefault();                                     // 0x1400b98b0
+    void SetScouterFilter(int filter);                       // 0x1400b98c0
+    void UpdateInputRate();                                  // 0x1400b98d0
+    void UpdateClip();                                       // 0x1400b98e0
 
     CameraSystem* m_system08;
     int m_player10;
@@ -164,8 +172,9 @@ private:
     CameraSystem* GetSystem(Mob* mob) const;
     CameraSystem* GetSystem(int screen) const;
     void PlayOn(const MobCameraItem* item, Mob* mob, CameraSystem* system);  // 0x1400b9ee0
-    void StartEventOn(const CameraEffectParam* param, Mob* mob, void* arg3, int arg4, CameraSystem* system, void* arg5,
-                      void* arg6, void* arg7, void* arg8);   // 0x1400b9f60
+    void StartEventOn(const CameraEffectParam* param, Mob* mob, Mob* other, int blendFrames,
+                      CameraSystem* system, const void* actionParam, CameraMobBody* body,
+                      Eva::AnimationSequencer* animation, MobAction* action);  // 0x1400b9f60
 };
 static_assert(offsetof(CameraManager, m_versus28) == 0x28, "CameraManager versus");
 static_assert(offsetof(CameraManager, m_ignored58) == 0x58, "CameraManager ignored");

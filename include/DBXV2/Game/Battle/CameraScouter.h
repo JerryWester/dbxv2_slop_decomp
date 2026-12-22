@@ -17,6 +17,8 @@ public:
     virtual void vf22(const Eva::EmVector* position, const Eva::EmVector* interest) override;
     virtual void vf26(int underGround) override;
 
+    void SetFilterFlag(int flag);                     // 0x1400b5dd0
+    void SetFilter(int filter);                       // 0x1400b6150
     void SetSubject(Mob* mob);                        // 0x1400b5fd0
     int UpdateTarget();                               // 0x1400b6280
     void GetTargetPosition(Eva::EmVector* position);  // 0x1400b6460
