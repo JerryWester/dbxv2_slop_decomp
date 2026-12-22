@@ -10781,6 +10781,22 @@ discoveries = ["Claim #406 matched 2/2 functions (463/463 bytes) on attempt 1 wi
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/ILobbyChara"
+band = 2
+reason = "Issue #1691: exploration, the accessors of the lobby character that the lobby states call. 49/56 exact at inline_level 2."
+scope_reviewed = true
+layout_known = true
+scope_notes = "The functions from 0x140488010 to 0x140489560 and the two that set and clear the airborne bits (0x1404899e0, 0x14048c4a0). Left out: vf18 (0x140488530) and 0x140489120, whose bodies were not read, the folded 0x140488020, and vf34 (0x140488c50), which needs the right signature of slot 108 (view, scale, two ints; returns int) in Game/Common/Chara.h."
+class_recovery = "partial"
+recovery_notes = "The virtual functions are declared as plain members under their slot numbers (vf26, vf28, vf29, vf46, vf52), because the header still has only nine slots. Many names are guesses. Not exact: GetForward and GetUp (order of the shuffles, the same difference as Battle::Mob::GetUp), GetHeightAboveGround, GetPosition and 0x140489560 (retail loads the flags, masks bit 0 and tests the low byte, we get one test instruction), IsNearGround (cl expands 0x140488f80, which has no other caller here yet), 0x140488d90 (retail branches where cl uses conditional moves)."
+behavior = "Position, height above the ground, velocity and water height of a lobby character; its place in the character manager; tests for groups of actions (talking, jumping, landing, riding, walk only), for the kind of character and for what the current map allows. 0x1404899e0 lands the character: it clears the airborne bits and can put the character on the ground height. 0x14048c4a0 makes it airborne."
+elapsed_hours = 1.2
+iterations = 45
+discoveries = ["The unit is built with /Ob2 like the ride: 0x140489560 contains the bodies of other accessors.", "The map tests are switches; cl turns them into one bit test, and the order of the two returns shows whether the test of 0x1415880a0 is in the default branch or after the switch.", "A comparison of two enumerators with an explicit else gives the return of a constant that is loaded before the jump (0x140488e30).", "The flag test in GetPosition was tried as bool, char and int helpers, a cast, a shift and a bit field; all give test byte.", "cl expands a function that has only one caller in the unit much more readily: GetHeightAboveGround stays a call in 0x140488f80 only while 0x140489560 calls it as well. IsNearGround should therefore match once the unit holds another caller of 0x140488f80."]
+scope_functions = ["0x140488010", "0x140488030", "0x140488040", "0x1404880a0", "0x140488160", "0x140488220", "0x140488230", "0x140488250", "0x1404882d0", "0x1404882f0", "0x140488300", "0x140488310", "0x1404883b0", "0x140488430", "0x140488440", "0x140488450", "0x1404884c0", "0x140488b80", "0x140488bc0", "0x140488c40", "0x140488d80", "0x140488d90", "0x140488e00", "0x140488e20", "0x140488e30", "0x140488e50", "0x140488f00", "0x140488f30", "0x140488f50", "0x140488f70", "0x140488f80", "0x140488fe0", "0x140489040", "0x140489050", "0x140489060", "0x140489080", "0x140489090", "0x1404890a0", "0x1404890e0", "0x1404890f0", "0x140489100", "0x140489220", "0x140489240", "0x140489280", "0x1404892e0", "0x1404892f0", "0x140489330", "0x140489370", "0x1404893a0", "0x1404893e0", "0x1404894a0", "0x1404894b0", "0x140489510", "0x140489560", "0x1404899e0", "0x14048c4a0"]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Common/CharaCustomSpec"
 band = 3
 reason = "Claim #999: exploration/prospective class expansion, initial queue_rank260/band2/8.95/low generated-wrapper estimate. Fresh Ninja passed; untouched ready=0 and untouched prospective candidates generated-only. Earlier interface/listener groups lacked concrete constructor/class boundaries. Recently released #996 supplies candidate member addresses beyond its wrapper and explicitly had no code written. No old source probe is repeated. Ready EmRandom/LobbyHudChapter retain documented differences without new evidence; sole non-generated extension LoadVs needs unanswered #624 contracts. Reviewed609-byte Apply with chained unwind and shared payload fields raises scope to band3;3/4 exact118/727bytes."

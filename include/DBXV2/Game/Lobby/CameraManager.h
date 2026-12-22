@@ -28,6 +28,7 @@ class CameraManager : public CSingleton<CameraManager> {
 public:
     CameraManager();             // 0x1403b92f0
     virtual ~CameraManager();    // 0x1403b94b0
+    const Eva::EmVector* sub_140251ed0();  // 0x140251ed0 (folded)
     Eva::EmCamera* GetCamera();  // +0x20 (folded into 0x140022660)
 
 private:
