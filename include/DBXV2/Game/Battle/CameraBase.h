@@ -95,7 +95,7 @@ public:
     virtual void vf22(const Eva::EmVector* arg1, const Eva::EmVector* arg2);
     virtual void vf23(const Eva::EmVector* arg);
     virtual Eva::EmCamera* vf24();
-    virtual void vf25();
+    virtual int vf25();
     virtual void vf26(int value);
     virtual int vf27();
     virtual int vf28();
@@ -143,7 +143,7 @@ public:
     void SnapRates(int arg);         // 0x140098560 (GUESS: name)
     float GetWallDistance(int arg);  // 0x140098e10 (GUESS: name)
     Mob* GetLinkedMob();             // 0x140098f20 (GUESS: name); the one of m_mobIndex2f4
-    void UpdateTracks(float dt);     // 0x14009b350 (GUESS: name)
+    int UpdateTracks(float dt);      // 0x14009b350 (GUESS: name)
     void HideNearMobs();             // 0x1400a1390 (GUESS: name)
 
     Eva::EmCamera* m_camera008;
