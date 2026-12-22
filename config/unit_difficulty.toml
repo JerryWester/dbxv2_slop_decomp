@@ -15301,6 +15301,23 @@ discoveries = ["#1699: ShowPage matches only when 0x1408cb0b0 takes the rank blo
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/Talk"
+band = 5
+reason = "#1750: 30 functions; the largest is the drawing of the face with 1429 bytes, the update of the open window has 1203."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1750: RTTI names Menu::OggyBaseSe as the only parent; vtable 0x1410cf220. All functions from the constructor 0x1405f3ff0 up to TalkWin (0x1405f6e30). AutoTalk owns a Talk and gives the allocation size 0x7a0."
+scope_functions = ["0x1405f3ff0", "0x1405f4290", "0x1405f43a0", "0x1405f44c0", "0x1405f44e0", "0x1405f4a80", "0x1405f4b20", "0x1405f4d50", "0x1405f4d80", "0x1405f4e10", "0x1405f4e20", "0x1405f4e50", "0x1405f4e60", "0x1405f4f30", "0x1405f5050", "0x1405f5120", "0x1405f5180", "0x1405f51a0", "0x1405f5420", "0x1405f57c0", "0x1405f5bc0", "0x1405f5ee0", "0x1405f6010", "0x1405f6040", "0x1405f6270", "0x1405f6330", "0x1405f6430", "0x1405f6710", "0x1405f6bd0", "0x1405f6db0"]
+class_recovery = "partial"
+recovery_notes = "#1750: 24/30 functions exact. Users are AutoTalk, TalkWin and the battle HUD. All functions are written completely; Start, Reset, SelectChoice, UpdateChoices, UpdateOpen and vf09 differ, see deferred_reason. Names are guesses. TextDraw 0x1402cb5c0 is called through an address-named declaration."
+behavior = "Talk window of a character: binds nineteen sprites, places name, text and up to five choices on the animated parts, draws the face from a texture list or a rendered portrait through a mask, turns pages, waits 30 frames before the choices react, marks the selected choice in black, plays the menu cues and closes with an animation."
+elapsed_hours = 0.6
+iterations = 31
+discoveries = ["#1750: a loop of wstring::erase(0) or resize(0) over an array stays rolled, a loop of clear() is unrolled.", "#1750: 'int* part = m_parts; for (...) *part++ = -1;' lets cl schedule the argument of the following call between the stores; indexing and memset do not.", "#1750: 'EmVector p = a; p = p + b;' fixes the load order of the two vectors, while 'a + b' in one expression always loads the member at the lower offset first.", "#1750: DrawFace copies the whole ScreenInfo (0x50 bytes) although it uses two members; the unused part of the copy only shows in the stack size. The four corner colors are built from bytes in the order r, g, b, a.", "#1750: state bit 0x80 hides the mark for the next page, bit 0x200 hides the window."]
+deferred_reason = "Reset and Start: retail keeps the loops over seven texts and five choices rolled (count down in rcx), cl unrolls them in about a dozen loop forms tried; in Start retail also expands wmemcmp of the name comparison. vf09: order of the first two visible flags. SelectChoice: retail compares the choice count in memory twice, ours keeps it in edx. UpdateChoices: retail loads the wait counter before the branch, and two increments at the end of the loop are swapped. UpdateOpen: the shared page step and the shared StartClosing call are placed at other branches."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/ThankYouMenu"
 band = 2
 reason = "Issue #743: class expansion of the generated deleting-destructor-only group Game/Menu/ThankYouMenu (DBXV2 non-generated prospective/extension queues exhausted). RTTI/vtable/ctor/xref review found a 0x200-byte Menu::OggyBase subclass with 8 own functions (constructor, ??_G, vf09, Quit and four member-function-pointer states); 8/8 (976/976 bytes) match exact with MSVC v141."

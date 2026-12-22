@@ -12,6 +12,7 @@ class TextDraw {
 public:
     TextDraw();
     virtual ~TextDraw();
+    TextParam* GetParam();  // 0x14004b9b0, folded getter
     void ReleaseSlot();
     void RefreshParameters();
     float GetEntryFloat50() const;
@@ -34,6 +35,7 @@ public:
     // Address-named forwarding only; the argument's meaning is unreviewed.
     void CallCb690(std::uintptr_t argument);
     void CallCce80(std::uintptr_t argument);
+    void CallCb5c0();  // 0x1402cb5c0, declaration only
 
 private:
     TextParam m_param;           // +0x08..+0x50

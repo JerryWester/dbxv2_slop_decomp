@@ -6398,6 +6398,20 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Menu/Talk"
+complete = false
+functions = [
+  "0x1405f3ff0", "0x1405f4290", "0x1405f43a0", "0x1405f44c0",
+  "0x1405f44e0", "0x1405f4a80", "0x1405f4b20", "0x1405f4d50",
+  "0x1405f4d80", "0x1405f4e10", "0x1405f4e20", "0x1405f4e50",
+  "0x1405f4e60", "0x1405f4f30", "0x1405f5050", "0x1405f5120",
+  "0x1405f5180", "0x1405f51a0", "0x1405f5420", "0x1405f57c0",
+  "0x1405f5bc0", "0x1405f5ee0", "0x1405f6010", "0x1405f6040",
+  "0x1405f6270", "0x1405f6330", "0x1405f6430", "0x1405f6710",
+  "0x1405f6bd0", "0x1405f6db0",
+]
+
+[[unit]]
 name = "Game/Menu/ThankYouMenu"
 complete = true
 functions = ["0x1405f9b90", "0x1405f9bf0", "0x1405f9c80", "0x1405f9ca0", "0x1405f9d00", "0x1405f9d70", "0x1405f9e30", "0x1405f9ea0"]

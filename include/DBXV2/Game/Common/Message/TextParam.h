@@ -23,6 +23,7 @@ public:
     void SetFloat1c(float value);
     void SetFloat20(float value);
     void SetFloat24(float value);
+    unsigned int GetWord28() const;  // 0x140046ee0, folded getter
     void SetWord28(unsigned int value);
     void SetWord2c(unsigned int value);
     void SetWord30(unsigned int value);
