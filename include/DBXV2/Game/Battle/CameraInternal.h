@@ -620,8 +620,8 @@ struct CameraRayBody {
         m_key04 = 0xffff;
         m_unk08 = -1;
         m_surface0c = 0;
-        m_unk10 = -1;
         m_unk18 = nullptr;
+        m_unk10 = -1;
     }
     unsigned int m_body00;
     unsigned short m_key04;

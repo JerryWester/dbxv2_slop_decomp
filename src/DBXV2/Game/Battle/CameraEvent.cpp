@@ -1001,10 +1001,8 @@ void CameraEvent::UpdateUnderGround(int force) {
     Eva::EmVector stop = Eva::EmMathConst::vZero;
     const Eva::EmVector from = position;
     Eva::EmVector to;
-    to.x = position.x;
+    to = position;
     to.y = -200.0f;
-    to.z = position.z;
-    to.w = position.w;
     if (sub_1401441f0(&from, &to, 0x1b, &stop, nullptr, &hit)) GetHitSurface(&hit);
     to.y = 200.0f;
     int under = 0;
@@ -1016,12 +1014,11 @@ void CameraEvent::UpdateUnderGround(int force) {
             sub_1402d1160(owner, 0, 0, -1, 0);
         }
     }
-    Common::Scene* scene = Common::Scene::GetInstancePtr();
-    if (scene) {
+    if (Common::Scene::GetInstancePtr()) {
         Common::ShadowParam param;
-        scene->GetShadowParam(param);
+        Common::Scene::GetInstancePtr()->GetShadowParam(param);
         param.force_scene_min_y = under ^ 1;
-        scene->SetShadowParam(param);
+        Common::Scene::GetInstancePtr()->SetShadowParam(param);
     }
     if (under) {
         MassPtcl::MassiveParticlesInterface* particles = MassPtcl::MassiveParticlesInterface::GetInstancePtr();
