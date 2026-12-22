@@ -12798,6 +12798,22 @@ discoveries = ["#1594: a byte array in NetPacketBase (the explicit tail padding 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/MatchingLobby/NeProfileRequestEvent"
+band = 2
+reason = "Claim #1633: class expansion like Game/MatchingLobby/NeRoomEvent; Game/MatchingLobby area assigned by the coordinator."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Vtable 0x14109a868 (12 slots) and Singleton vtable 0x14109a8d0 at +0x40, instance dat_14158b350. 0x60 bytes: INetworkEvent 0x40, Singleton 0x8, vector of 0x14-byte entries (target, flag, 12-byte payload of packet type 7). Slot 1 is the ICF body 0x140222b60, slot 7 (returns 7) is 0x140087050. Slot 5 (receive, 0x140469980) is left out unread because it takes the shared save reference."
+scope_functions = ["0x1404697b0", "0x1404698a8", "0x1404698c0", "0x140469900", "0x140469bb0", "0x140469c70", "0x140469c80", "0x140469c90", "0x140469ca0"]
+class_recovery = "partial"
+recovery_notes = "9/9 listed functions are exact (0x421 bytes). Slot 5 is not listed. The relocations map one-to-one. The method names are guesses."
+behavior = "Matching-lobby event of packet type 7, which asks another session for profile blocks. Three small functions queue a request for bit 1, 2 or 4 under the monitor; the per-frame slot 3 fills in the own session and the next sequence, queues each packet in the network manager and empties the list."
+elapsed_hours = 0.2
+iterations = 1
+discoveries = ["Unlike the room and member state events, this one uses NetworkManager::Queue (0x14046b3f0) and not Send."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/MatchingLobby/NeRoomEvent"
 band = 2
 reason = "#1617: exploration queue, prospective (band 2). Class expansion of the deleting-destructor-only group NeRoomEvent / Singleton<NeRoomEvent> on the bases of #1594 and #1602; its packet class was matched in #1188."
