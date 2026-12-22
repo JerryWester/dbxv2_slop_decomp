@@ -15635,9 +15635,10 @@
 0x14030fa20 0x2f sub_14030fa20 kind=func
 0x14030fa50 0xc7 sub_14030fa50 kind=func
 0x14030fb20 0xc7 sub_14030fb20 kind=func
-0x14030fbf0 0x31 XG::MapAction::MapAction_ctor_or_dtor_1 kind=func  # guess
+0x14030fbf0 0x31 ??0MapAction@XG@@QEAA@PEAVMapNode@1@PEBUMapProperties@1@@Z kind=func  # guess
 0x14030fc30 0x4d ??_GMapAction@XG@@UEAAPEAXI@Z kind=func  # medium
-0x14030fca0 0x659 sub_14030fca0 kind=func
+0x14030fc80 0x14 ?OnRemoved@MapAction@XG@@UEAAXPEAX@Z kind=func  # guess
+0x14030fca0 0x659 ?Create@MapAction@XG@@QEAAPEAUMapSpring@2@XZ kind=func  # guess
 0x140310300 0x9d XG::MapAllHitCollector::vf03 kind=func  # guess
 0x1403103a0 0xe sub_1403103a0 kind=leaf
 0x1403103b0 0x64 ??_GhknpModifier@@UEAAPEAXI@Z kind=func  # medium

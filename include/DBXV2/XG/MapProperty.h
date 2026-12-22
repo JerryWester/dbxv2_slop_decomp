@@ -5,7 +5,13 @@
 
 namespace XG {
 
-struct MapProperties;
+// The head of a set of named values.
+struct MapProperties {
+    unsigned int GetKind() const { return m_kind & 0xffff0000; }
+
+    int m_unknown0;
+    unsigned int m_kind;  // +0x04, the high half says what the set describes
+};
 
 struct MapProperty {
     // The value follows the record at an offset; no value is offset 0.
@@ -23,6 +29,11 @@ extern const char* g_14148a240;  // points to an empty string
 inline float GetMapFloat(const MapProperties* properties, const char* name, float fallback) {
     const MapProperty* property = sub_14033e240(properties, name);
     return property ? *static_cast<const float*>(property->GetData()) : fallback;
+}
+
+inline int GetMapInt(const MapProperties* properties, const char* name, int fallback) {
+    const MapProperty* property = sub_14033e240(properties, name);
+    return property ? *static_cast<const int*>(property->GetData()) : fallback;
 }
 
 inline const char* GetMapString(const MapProperties* properties, const char* name, const char* fallback) {

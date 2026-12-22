@@ -59,6 +59,8 @@ struct MapConstraintTable {
     MapPhysicsConstraint* m_constraints;  // +0x08
 };
 
+struct MapActionTable;  // opaque
+
 // The Havok world of a map, as far as it is used here.
 struct MapPhysicsWorld {
     void* AllocCommand(int kind);  // 0x1403030c0
@@ -90,7 +92,9 @@ struct MapPhysicsWorld {
     unsigned int m_body_num;   // +0x028
     unsigned char m_unknown02c[0x40c];
     MapConstraintTable* m_constraints;  // +0x438
-    unsigned char m_unknown440[0x610];
+    unsigned char m_unknown440[0x5d8];
+    MapActionTable* m_actions;  // +0xa18
+    unsigned char m_unknowna20[0x30];
     Monitor m_monitor;        // +0xa50
     MapShapeTable* m_shapes;  // +0xa78
 };
