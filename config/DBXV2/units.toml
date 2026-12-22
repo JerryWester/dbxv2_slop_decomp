@@ -5882,6 +5882,16 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Menu/RecordTenkaichi"
+complete = true
+inline_level = 2
+functions = [
+  "0x1405c35f0", "0x1405c37d0", "0x1405c38c0", "0x1405c3920",
+  "0x1405c3b60", "0x1405c3be0", "0x1405c3c20", "0x1405c3c80",
+  "0x1405c4150", "0x1405c4200",
+]
+
+[[unit]]
 name = "Game/Menu/RecordTop"
 complete = false
 inline_level = 2

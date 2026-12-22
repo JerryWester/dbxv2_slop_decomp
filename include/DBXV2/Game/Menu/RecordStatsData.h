@@ -12,17 +12,25 @@ struct RecordMasterProgress {
     unsigned int bits;
 };
 
+// GUESS: names. Packed result of one tournament.
+struct RecordTournament {
+    unsigned char packed[0x10];
+};
+
 // GUESS: names. Counters of a player's record, as the search service sends them.
 struct RecordStatsData {
     RecordStatsData();                             // 0x14071d310, clears it
     RecordStatsData(const RecordStatsData& data);  // 0x14071d140
+    RecordStatsData& operator=(const RecordStatsData& data);  // 0x140721180
 
     enum { kMasterCount = 40, kLastMaster = kMasterCount - 1 };
     RecordMasterProgress masters000[kMasterCount];
-    unsigned char unknown0a0[0x3d0 - 0xa0];
+    RecordTournament tournaments0a0[50];           // GUESS: length
+    unsigned char unknown3c0[0x3d0 - 0x3c0];
     int rank3d0, rank3d4;                          // RecordTop shows them plus one, negative: none
     short title3d8, sub_title3da;                  // numbers of the names under the player
-    unsigned char unknown3dc[0x420 - 0x3dc];
+    int tournament_count3dc;
+    unsigned char unknown3e0[0x420 - 0x3e0];
     int count420;
     int count424;
     unsigned char unknown428[0x44c - 0x428];

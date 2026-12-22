@@ -14917,6 +14917,22 @@ discoveries = ["#1656: the strings, numbers and flag of the page form one member
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/RecordTenkaichi"
+band = 3
+reason = "#1694: ten functions of one class, largest 1225 bytes with two inlined string assignments in a loop."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1694: RTTI names Menu::OggyBaseSe as the only parent; vtable 0x1410c9668. All functions of the class are listed: constructor, deleting destructor, vf03, vf09, vf17 and the helpers 0x1405c3b60..0x1405c4200. No callee uses the save system."
+scope_functions = ["0x1405c35f0", "0x1405c37d0", "0x1405c38c0", "0x1405c3920", "0x1405c3b60", "0x1405c3be0", "0x1405c3c20", "0x1405c3c80", "0x1405c4150", "0x1405c4200"]
+class_recovery = "partial"
+recovery_notes = "All members are declared. The packed form of a tournament result stays opaque; its constructor 0x14071eae0 is external. Method and member names are guesses."
+behavior = "Tournament page of the record screen: ten rows with the name of a tournament and the place the player reached, starting at the row that the movie reports, plus the number of tournaments."
+elapsed_hours = 0.3
+iterations = 22
+discoveries = ["#1694: RecordStatsData holds the tournament results at 0x0a0 (16 bytes each) and their number at 0x3dc; 0x140721180 is its copy assignment.", "#1694: the row names match only as assign(text, wcslen(text)), which v141 inlines; assign(text) and operator= stay calls of 0x14019d500. With assign the argument is evaluated before the address of the string, with operator= after it.", "#1694: RecordTenkaichi ends at 0x9ec, so its 0x9f0 allocation says nothing about the alignment of Menu::OggyBase."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/RecordTop"
 band = 4
 reason = "#1680: thirteen functions of one class, three of them above 1000 bytes with inlined string and vector code."
