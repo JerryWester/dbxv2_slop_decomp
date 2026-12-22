@@ -1659,6 +1659,19 @@ behavior = "Plays the camera effect named by the equipped item (type 7 table ent
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/MobSound"
+band = 4
+reason = "Claim #1707: sounds and voices of a fighter. 23/28 exact; GetHitCue and GetBank differ only in which registers two values get, PlayHit and PlayHitAt in where the zero for the flags is made, PlayAt in register use and the order of loads."
+scope_reviewed = true
+layout_known = true
+scope_notes = "No vtable; the class is made by Mob::vf14 and its size 0xa48 is the size allocated there. Names are guesses."
+scope_functions = ["0x140115250", "0x140115660", "0x140115680", "0x1401157b0", "0x1401158d0", "0x140115cc0", "0x140115d70", "0x140115e30", "0x140116030", "0x140116210", "0x1401162c0", "0x140116350", "0x140117050", "0x1401170d0", "0x140117270", "0x140117380", "0x1401173e0", "0x140117440", "0x140117480", "0x1401174d0", "0x140117540", "0x140117590", "0x140117610", "0x140117660", "0x1401176c0", "0x140117710", "0x140117760", "0x140117a60"]
+class_recovery = "partial"
+recovery_notes = "All methods are written. Some of the flags of Play and PlayAt are named after their bit only. The banks of kinds 6 to 8 come from fixed ids."
+behavior = "Picks the bank for a cue (battle, fighter, voice, ground, skill, skill voice, ultimate), plays it at the place of the fighter relative to the camera or without a place, and keeps up to four sounds of each kind that can be stopped or go on until a hit ends. Loads and unloads the banks of the nine skills, also those of the other players for borrowed actions."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/MobTarget"
 band = 4
 reason = "Claim #1522: targeting and lock-on of a fighter. All 41 functions written, 12 exact; the rest differ in inlining, block order and register choice."

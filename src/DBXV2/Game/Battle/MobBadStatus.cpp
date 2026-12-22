@@ -2,6 +2,7 @@
 #include "Eva/EmCamera.h"
 #include "Game/Battle/CameraManager.h"
 #include "Game/Battle/Mob.h"
+#include "Game/Battle/MobSound.h"
 #include "Game/Battle/MobStateTuning.h"
 #include "Game/Sound/Handle.h"
 #include "Game/Sound/System.h"
@@ -369,11 +370,11 @@ void MobBadStatus::UpdateSound(int status) {
         if (mob != nullptr) {
             Mob* by = mob->m_link1e20[0];
             if (by != nullptr) {
-                MobObj9D8* sounds = by->m_obj9d8;
+                MobSound* sounds = by->m_sound9d8;
                 if (sounds != nullptr) {
                     int slot = by->GetSkillSlot();
                     if (static_cast<unsigned int>(slot) <= 8) {
-                        int bank = reinterpret_cast<const int*>(reinterpret_cast<const unsigned char*>(sounds) + 0x10)[slot];
+                        int bank = sounds->m_skillBanks010[slot];
                         if (bank >= 0) {
                             m_sound1e0.m_handle00 = Sound::CreateHandle(bank, 0);
                         }

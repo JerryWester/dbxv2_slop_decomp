@@ -1,5 +1,6 @@
 #include "Game/Battle/MobHitEffect.h"
 #include "Game/Battle/Mob.h"
+#include "Game/Battle/MobSound.h"
 #include <cstring>
 #include <xmmintrin.h>
 
@@ -12,7 +13,6 @@ struct MobWaterListener {
     void sub_140267000(int in);
 };
 extern MobWaterListener* dat_1415827e8;
-void MobSoundPlay(void* sounds, int channel, int cue, int mode);  // sub_1401162c0
 
 namespace XG {
 namespace Game {
@@ -169,8 +169,8 @@ inline MobWaterSplash::~MobWaterSplash() {
     }
     param.m_owner08 = nullptr;
     vfx->Play(&param, 1, -1, 0, -1, -1);
-    if (m_mob00->m_obj9d8 != nullptr) {
-        MobSoundPlay(m_mob00->m_obj9d8, 0, entered != 0 ? 0x68 : 0x69, 0);
+    if (m_mob00->m_sound9d8 != nullptr) {
+        m_mob00->m_sound9d8->Play(0, entered != 0 ? 0x68 : 0x69, 0);
         int in = entered != 0 ? 1 : 0;
         if (dat_1415827e8 != nullptr) {
             dat_1415827e8->sub_140267000(in);

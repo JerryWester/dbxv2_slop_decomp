@@ -2,6 +2,7 @@
 
 #include "Game/Battle/Mob.h"
 #include "Game/Battle/MobAction.h"
+#include "Game/Battle/MobSound.h"
 
 namespace XG {
 namespace Game {
@@ -27,8 +28,6 @@ int IsMobRemote(Mob* mob);                                    // 0x1400d02d0
 void MobSetGrounded(Mob* mob);                                // 0x1400d0ed0
 void MobSetAirborne(Mob* mob);                                // 0x1400da800
 void MobSetPitch(Mob* mob, float pitch, int flag);            // 0x1400e7950
-void MobSoundPlay(void* sndMgr, int ch, int seId, int mode);  // 0x1401162c0
-void MobSoundStop(void* sndMgr, int ch, int seId);            // 0x1401173e0
 }
 
 template <class T>
@@ -70,10 +69,10 @@ inline bool IsAtCeiling(Mob* mob) {
 // 0x140137010
 void MobShareStateSuiteHeight::OnExit() {
     int descending = m_descending28;
-    void* sound = MobField<void*>(m_mob08, 0x9d8);
-    MobSoundStop(sound, 0, SE_DESCEND);
+    MobSound* sound = m_mob08->GetSound();
+    sound->StopFollowing(0, SE_DESCEND);
     if (descending == 0) {
-        MobSoundPlay(sound, 0, SE_LAND, 0);
+        sound->Play(0, SE_LAND, 0);
     }
 }
 
@@ -89,7 +88,7 @@ void MobShareStateSuiteHeight::OnEnter() {
     if (target != nullptr) {
         if (m_mob08->GetPos1a70().y < target->GetPos1a70().y) m_descending28 = 0;
     }
-    void* sound = MobField<void*>(m_mob08, 0x9d8);
+    MobSound* sound = m_mob08->GetSound();
     int se;
     if (m_descending28 != 0) {
         se = SE_DESCEND;
@@ -99,7 +98,7 @@ void MobShareStateSuiteHeight::OnEnter() {
         se = SE_RISE;
         MobPlayAction(m_mob08, BAC_RISE);
     }
-    MobSoundPlay(sound, 0, se, 2);
+    sound->Play(0, se, 2);
     MobField<float>(m_mob08, 0x12c8) = 1.5f;
 }
 
@@ -139,7 +138,7 @@ int MobShareStateSuiteHeight::OnUpdate(float) {
             }
             MobSetGrounded(m_mob08);
             MobPlayAction(m_mob08, GetActionTableId(4, 0));
-            MobSoundPlay(MobField<void*>(m_mob08, 0x9d8), 0, SE_LAND, 0);
+            m_mob08->GetSound()->Play(0, SE_LAND, 0);
         }
     } else if (IsAtCeiling(m_mob08)) {
         return CheckMovementOrIdle(0, 0);

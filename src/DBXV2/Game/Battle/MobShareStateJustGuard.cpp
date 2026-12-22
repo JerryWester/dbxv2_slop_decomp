@@ -2,6 +2,7 @@
 #include "Game/Battle/Command.h"
 #include "Game/Battle/Mob.h"
 #include "Game/Battle/MobAction.h"
+#include "Game/Battle/MobSound.h"
 
 namespace XG {
 namespace Game {
@@ -61,7 +62,6 @@ extern void* g_guardEvent14157f0b8;                                             
 
 Eva::EmVector* MobGetCenterPos(Mob* mob, Eva::EmVector* outPos);                      // 0x1400c8550
 void SpawnBattleVfx(void* vfxMgr, const JustGuardVfxParam* param, int a3, int a4, int a5, int a6, int a7);  // 0x140965080
-void MobSoundPlay(void* sound9d8, int a2, int seId, int a4);                          // 0x1401162c0
 void NotifyJustGuard(void* mgr, int mobIndex);                                        // 0x140178c80
 void MobOnJustGuardStart(Mob* mob);                                                   // 0x1400d9910
 void MobSetHitstopFlash(Mob* mob, float frames);                                      // 0x1400d5390
@@ -75,9 +75,6 @@ inline uint32_t& MobFlags78(Mob* mob) {
 }
 inline Command* MobCommand(Mob* mob) {
     return *reinterpret_cast<Command**>(reinterpret_cast<uint8_t*>(mob) + 0x4e8);
-}
-inline void* MobSound9D8(Mob* mob) {
-    return *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(mob) + 0x9d8);
 }
 inline void* MobVfxOwner9E0(Mob* mob) {
     return reinterpret_cast<uint8_t*>(mob) + 0x9e0;
@@ -113,7 +110,7 @@ void MobShareStateJustGuard::OnEnter() {
     vfxParam.m_effectId00 = 0x244;
     SpawnBattleVfx(vfxMgr, &vfxParam, 1, -1, 0, -1, -1);
 
-    MobSoundPlay(MobSound9D8(m_mob08), 0, 0x35, 0);
+    m_mob08->GetSound()->Play(0, 0x35, 0);
 
     if (MobLastAttacker1E20(m_mob08) != nullptr) {
         NotifyJustGuard(g_guardEvent14157f0b8, m_mob08->GetIndex());

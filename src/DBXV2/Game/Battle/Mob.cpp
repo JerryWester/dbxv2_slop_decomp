@@ -18,6 +18,7 @@
 #include "Game/Battle/Hit.h"
 #include "Game/Battle/HitCheck.h"
 #include "Game/Battle/MobAction.h"
+#include "Game/Battle/MobSound.h"
 #include "Game/Battle/MobStateShareBase.h"
 #include "Game/Battle/MobStateUtil.h"
 #include "Game/Battle/NeGbbCauseDamageStats.h"
@@ -1391,10 +1392,6 @@ struct MobCommandRun {
     const void* m_entryeb0;
 };
 // The helpers vf14 makes, by where the fighter keeps them.
-struct MobNew9D8 {
-    explicit MobNew9D8(Mob* mob);  // sub_140115250
-    unsigned char m_data[0xa48];
-};
 struct MobNewA00 {
     explicit MobNewA00(Mob* mob);  // sub_140101e80
     unsigned char m_data[0x3a0];
@@ -1695,13 +1692,13 @@ void Mob::vf22() {
     if (anim != nullptr) {
         anim->m_value7c = 1.0f;
     }
-    m_obj9d8->Func17440();
-    m_obj9d8->Func17480();
-    m_obj9d8->Func17710();
-    m_obj9d8->Func17540();
-    m_obj9d8->Func176C0();
-    m_obj9d8->Func17610();
-    m_obj9d8->Func17380();
+    m_sound9d8->StopAllFollowing();
+    m_sound9d8->StopAll08();
+    m_sound9d8->StopAll40();
+    m_sound9d8->StopAll100();
+    m_sound9d8->StopAll800();
+    m_sound9d8->StopAllSkills();
+    m_sound9d8->StopHolds();
     MobSetValueInRange(0x24, 0xaf, 10);
     MobFunc364130(2, 0);
     m_flags78 &= ~0x300u;
@@ -1804,13 +1801,13 @@ void Mob::vf23() {
         id = 1;
     }
     ChangeState(id);
-    m_obj9d8->Func17440();
-    m_obj9d8->Func17480();
-    m_obj9d8->Func17710();
-    m_obj9d8->Func17540();
-    m_obj9d8->Func176C0();
-    m_obj9d8->Func17610();
-    m_obj9d8->Func17380();
+    m_sound9d8->StopAllFollowing();
+    m_sound9d8->StopAll08();
+    m_sound9d8->StopAll40();
+    m_sound9d8->StopAll100();
+    m_sound9d8->StopAll800();
+    m_sound9d8->StopAllSkills();
+    m_sound9d8->StopHolds();
     MobSetValueInRange(0x24, 0xaf, 10);
     m_flags78 &= ~0x300u;
     if (m_owned4e0 != nullptr) {
@@ -1868,13 +1865,13 @@ inline int MobCanResetBody(unsigned int flags) {
 void Mob::vf19() {
     m_flags78 |= 0x10;
     m_state4e8->Reset(0);
-    m_obj9d8->Func17440();
-    m_obj9d8->Func17480();
-    m_obj9d8->Func17710();
-    m_obj9d8->Func17540();
-    m_obj9d8->Func176C0();
-    m_obj9d8->Func17610();
-    m_obj9d8->Func17380();
+    m_sound9d8->StopAllFollowing();
+    m_sound9d8->StopAll08();
+    m_sound9d8->StopAll40();
+    m_sound9d8->StopAll100();
+    m_sound9d8->StopAll800();
+    m_sound9d8->StopAllSkills();
+    m_sound9d8->StopHolds();
     MobSetValueInRange(0x24, 0xaf, 10);
     SetGrounded();
     ChangeState(0);
@@ -3610,8 +3607,8 @@ void Mob::PlayAction(int bacId) {
     m_value1ce4 = 0;
     m_value1ce8 = 0;
     vf78(-1, 0);
-    m_obj9d8->Func17440();
-    m_obj9d8->Func17480();
+    m_sound9d8->StopAllFollowing();
+    m_sound9d8->StopAll08();
     m_vfx9e0.m_obj10->Reset();
     m_vfx9e0.m_obj18->Reset();
     m_sub_a10.Reset();
@@ -3779,9 +3776,9 @@ void Mob::ChangeState(int state) {
     if (m_forcedState287c < 0) {
         SetupState(state, reinterpret_cast<const unsigned char*>(&GetCommand()->m_bufferedResultEA0.m_resolvedEntry20)[0x6b] & 1);
     }
-    m_obj9d8->Func17710();
+    m_sound9d8->StopAll40();
     if (state != 0x12) {
-        m_obj9d8->Func176C0();
+        m_sound9d8->StopAll800();
     }
     g_shotManager14157f960->SetAlphaAll(this, 0.0f);
     MobBattleSys* sys = g_mob_battle_sys;
@@ -4507,9 +4504,9 @@ void Mob::SetupState(int state, int arg) {
     m_bad_status.OnStateChange(state);
     if (state != 0x13 && state != 0x14 && state != 0x17 && state != 0x34) {
         if (state != 1 && state != 0xd) {
-            m_obj9d8->Func16210();
+            m_sound9d8->PlayHoldEnd();
         }
-        m_obj9d8->Func17380();
+        m_sound9d8->StopHolds();
     }
     if (m_vfx9e0.m_obj20->m_value08 == 0 && state != 8 && state != 0xb && state != 0x12) {
         m_vfx9e0.m_obj20->Func1023A0();
@@ -6202,13 +6199,13 @@ int Mob::IsOverFloor() const {
 }
 
 // 0x1400d18a0
-void Mob::Func0D18A0() {
-    m_obj9d8->Func1158D0();
+void Mob::Func0D18A0(int player, const MobPlayerSetup* setup) {
+    m_sound9d8->LoadSkillSet(player, setup);
 }
 
 // 0x1400d18b0
 void Mob::Func0D18B0() {
-    m_obj9d8->Func115D70();
+    m_sound9d8->LoadSkills();
 }
 
 // 0x1400d5390
@@ -6364,7 +6361,7 @@ void Mob::SetValue6560(int value) {
 
 // 0x1400d9280
 void Mob::Func0D9280(int value) {
-    m_obj9d8->m_value260 = value;
+    m_sound9d8->m_noPlace260 = value;
 }
 
 // 0x1400d95d0
@@ -7359,7 +7356,7 @@ void Mob::ReleaseSkills() {
             m_skillSequencers550[i] = nullptr;
         }
         MobStatsB0::Skill& skill = const_cast<MobStatsB0::Skill&>(m_stats0b0.GetSkills()[i]);
-        m_obj9d8->Func117050(i, skill.m_data00);
+        m_sound9d8->UnloadSkill(i, skill.m_data00);
         skill = MobStatsB0::Skill();
     }
 }
@@ -8883,8 +8880,8 @@ void Mob::vf16(int start, int keep) {
                 voiceBank = file->GetVoiceBank(1);
             }
         }
-        reinterpret_cast<int*>(m_obj9d8)[2] = soundBank;
-        reinterpret_cast<int*>(m_obj9d8)[3] = voiceBank;
+        m_sound9d8->m_bank008 = soundBank;
+        m_sound9d8->m_voiceBank00c = voiceBank;
     }
     if (start != 0) {
         vf34();
@@ -9201,8 +9198,8 @@ void Mob::vf37(float seconds) {
         m_comboCount1e8c = 0;
         m_comboMob1e90 = nullptr;
     }
-    if (m_obj9d8 != nullptr) {
-        m_obj9d8->Func117760();
+    if (m_sound9d8 != nullptr) {
+        m_sound9d8->Update();
     }
     if (m_vfx9e0.m_obj20 != nullptr) {
         m_vfx9e0.m_obj20->Func102DD0(frames);
@@ -9418,7 +9415,7 @@ void Mob::vf37(float seconds) {
         case 0xf:
         case 0x16:
         case 0x1f:
-            m_obj9d8->Func117270(0, 0x36);
+            m_sound9d8->EndHold(0, 0x36);
             break;
         }
     }
@@ -11400,7 +11397,7 @@ void Mob::vf15() {
         }
     }
     MobDestroy(m_bad_status.m_obj210);
-    MobDestroy(m_obj9d8);
+    MobDestroy(m_sound9d8);
     MobRelease(m_vfx9e0.m_obj18);
     MobRelease(m_vfx9e0.m_obj10);
     MobDestroy(m_vfx9e0.m_obj20);
@@ -11556,7 +11553,7 @@ void Mob::vf76(const MobHitReaction* hit) {
     if (hit->m_shake14 == 8 && m_bad_status.m_obj200 != nullptr) {
         reinterpret_cast<MobActionVibration*>(m_bad_status.m_obj200)->StartExtra(this, 8);
     }
-    m_obj9d8->Func17540();
+    m_sound9d8->StopAll100();
     if (static_cast<unsigned int>(GetControlKind()) <= 1 && (hit->m_flags04 & 0x400) == 0) {
         ApplyHitStatus();
     }
@@ -12004,7 +12001,7 @@ int Mob::Func0E7A00(int arg) {
                             body->vf24(static_cast<short>(part), motion);
                         }
                     }
-                    m_obj9d8->Func115D70();
+                    m_sound9d8->LoadSkills();
                     changed = 1;
                 }
             }
@@ -12237,8 +12234,8 @@ void Mob::vf14() {
             }
         }
     }
-    if (m_obj9d8 == nullptr) {
-        m_obj9d8 = reinterpret_cast<MobObj9D8*>(new (nullptr, -1, nullptr) MobNew9D8(this));
+    if (m_sound9d8 == nullptr) {
+        m_sound9d8 = new (nullptr, -1, nullptr) MobSound(this);
     }
     if (m_vfx9e0.m_obj10 == nullptr) {
         m_vfx9e0.m_obj10 = new (nullptr, -1, nullptr) MobCharge(this);
@@ -12479,7 +12476,7 @@ int Mob::Func0DA420(int set) {
             }
             sys->Func157C90(index, i, MobSkillFunc262CA0(i, id, m_stats0b0.m_model0c));
             sys->Func157C60(index, i, MobSkillFunc262930(i, id, m_stats0b0.m_model0c));
-            m_obj9d8->Func115D70();
+            m_sound9d8->LoadSkills();
             MobBody* body = m_body4d8;
             if (body != nullptr) {
                 MobBcsFile* bcs = files->m_bcs00;
@@ -14468,13 +14465,6 @@ int Mob::vf57(BcmFile* file, BcmEntry* entry, int slot, int arg4, int arg5) {
     return 1;
 }
 
-// The action a hit belongs to (GUESS: names).
-struct MobHitAction {
-    unsigned char m_pad00[0x20];
-    short m_bacId20;
-    unsigned char m_pad22[0x2a];
-    int m_kind4c;
-};
 struct MobQuestHitCast {
     virtual void vf00(); virtual void vf01(); virtual void vf02(); virtual void vf03(); virtual void vf04();
     virtual void vf05(); virtual void vf06(); virtual void vf07(); virtual void vf08(); virtual void vf09();
@@ -16076,8 +16066,8 @@ int Mob::SetUltimate(int slot, const MobSkillFiles* files) {
         }
         const_cast<MobStatsB0::Skill*>(m_stats0b0.GetSkills())[slot].m_data00 = files->m_data00;
         const_cast<MobStatsB0::Skill*>(m_stats0b0.GetSkills())[slot].m_rate08 = files->m_rate08;
-        m_obj9d8->Func115CC0(slot, files->m_data00);
-        m_obj9d8->Func115D70();
+        m_sound9d8->LoadSkill(slot, files->m_data00);
+        m_sound9d8->LoadSkills();
         if (m_body4d8 != nullptr) {
             m_body4d8->vf24(static_cast<short>(slot + 12), files->m_motions80[index]);
         }
@@ -16097,7 +16087,7 @@ int Mob::SetUltimate(int slot, const MobSkillFiles* files) {
             m_skillSequencers550[slot] = nullptr;
             const_cast<MobStatsB0::Skill*>(m_stats0b0.GetSkills())[slot].m_data00 = nullptr;
             const_cast<MobStatsB0::Skill*>(m_stats0b0.GetSkills())[slot].m_rate08 = 0.0f;
-            m_obj9d8->Func117050(slot, old);
+            m_sound9d8->UnloadSkill(slot, old);
             if (m_body4d8 != nullptr) {
                 m_body4d8->vf25(slot + 12);
             }
@@ -16134,7 +16124,7 @@ int Mob::FuncDA660(int slot, int set) {
         }
         sys->Func157C90(index, slot, MobSkillFunc262CA0(slot, id, m_stats0b0.m_model0c));
         sys->Func157C60(index, slot, MobSkillFunc262930(slot, id, m_stats0b0.m_model0c));
-        m_obj9d8->Func115D70();
+        m_sound9d8->LoadSkills();
         MobBody* body = m_body4d8;
         if (body != nullptr) {
             MobBcsFile* bcs = files->m_bcs00;
@@ -16370,20 +16360,20 @@ void Mob::Func0E2620(MobHitRecord* record, unsigned __int64 command, MobHitEntry
         } else {
             Mob* attacker = record->m_other48;
             if (attacker != nullptr) {
-                MobObj9D8* obj = attacker->m_obj9d8;
+                MobSound* obj = attacker->m_sound9d8;
                 if (obj != nullptr) {
                     obj->m_skillSlot178 = record->m_skillSlot80;
                     Eva::EmVector dir;
                     dir.v = _mm_loadu_ps(reinterpret_cast<const float*>(&m_dir1cd0));
-                    obj->Func116030(entry, command, m_pos1a70, dir);
+                    obj->PlayHitAt(entry, reinterpret_cast<const MobHitAction*>(command), m_pos1a70, dir);
                     obj->m_skillSlot178 = -1;
                 }
             }
         }
     } else {
-        m_obj9d8->m_skillSlot178 = record->m_skillSlot80;
-        m_obj9d8->Func115E30(entry, command);
-        m_obj9d8->m_skillSlot178 = -1;
+        m_sound9d8->m_skillSlot178 = record->m_skillSlot80;
+        m_sound9d8->PlayHit(entry, reinterpret_cast<const MobHitAction*>(command));
+        m_sound9d8->m_skillSlot178 = -1;
     }
     MobStatusEffects* effects = reinterpret_cast<MobStatusEffects*>(entry);
     for (int i = 0; i < 3; ++i) {
@@ -16880,7 +16870,7 @@ Mob::Mob(const MobPlace& place, int controlKind) {
     m_sequencer5a8 = nullptr;
     m_portraitFrames9a0 = 0;
     m_portrait_drawn9d4 = 0;
-    m_obj9d8 = nullptr;
+    m_sound9d8 = nullptr;
     m_vfx9e0.m_obj10 = nullptr;
     m_vfx9e0.m_obj18 = nullptr;
     m_vfx9e0.m_obj20 = nullptr;

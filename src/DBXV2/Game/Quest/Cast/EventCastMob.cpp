@@ -6,6 +6,7 @@
 #include "XG/Heap.h"
 #include "Game/Battle/AllstarBuffSetting.h"
 #include "Game/Battle/Mob.h"
+#include "Game/Battle/MobSound.h"
 #include "Game/Quest/Cast/CastViews.h"
 
 namespace XG {
@@ -1254,9 +1255,9 @@ void EventCastMob::vf60(int a, int b, const Eva::EmVector& pos, const Eva::EmVec
     if (mob == nullptr) {
         return;
     }
-    Battle::MobObj9D8* obj = mob->GetObj9d8();
-    if (obj != nullptr) {
-        obj->Play(a, b, pos, dir, 0);
+    Battle::MobSound* sound = mob->GetSound();
+    if (sound != nullptr) {
+        sound->PlayAt(a, b, pos, dir, 0);
     }
 }
 

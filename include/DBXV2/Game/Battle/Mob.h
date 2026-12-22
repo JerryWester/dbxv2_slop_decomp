@@ -97,6 +97,7 @@ public:
 };
 
 class Mob;
+class MobSound;
 // What IsBusy() is asked with (GUESS).
 struct MobBusyArg {
     unsigned char m_pad00[0x4c];
@@ -308,32 +309,6 @@ public:
         void* m_pointer6b0;
         int m_value6b0;
     };
-};
-// Object pointed to by Mob +0x9d8; vf23 calls these resets in order.
-struct MobObj9D8 {
-    ~MobObj9D8();        // sub_140115660
-    static void operator delete(void* p) { XG::HeapFree(p); }
-    void Func17440();  // sub_140117440
-    void Func117760();  // sub_140117760
-    void Func117270(int arg1, int arg2);  // sub_140117270
-    void Func17480();  // sub_140117480
-    void Func17710();  // sub_140117710
-    void Func17540();  // sub_140117540
-    void Func176C0();  // sub_1401176c0
-    void Func17610();  // sub_140117610
-    void Play(int a, int b, Eva::EmVector pos, Eva::EmVector dir, int flag);  // sub_140116350 (GUESS: name)
-    void Func17380();  // sub_140117380
-    void Func117050(int slot, const void* skill);  // sub_140117050
-    void Func16210();  // sub_140116210
-    void Func1158D0();  // sub_1401158d0
-    void Func115D70();  // sub_140115d70
-    void Func115CC0(int slot, const void* skill);  // sub_140115cc0
-    void Func115E30(const struct MobHitEntry* entry, unsigned __int64 command);  // sub_140115e30
-    void Func116030(const struct MobHitEntry* entry, unsigned __int64 command, Eva::EmVector pos, Eva::EmVector dir);  // sub_140116030
-    unsigned char m_pad000[0x178];
-    int m_skillSlot178;  // +0x178, slot of the skill the effects belong to, -1 for none
-    unsigned char m_pad17c[0xe4];
-    int m_value260;  // +0x260
 };
 // Warp in progress, Mob +0x1bf0 (GUESS).
 // What starts such a way, the entry of the action fills it.
@@ -714,7 +689,7 @@ public:
     virtual void vf28();
     virtual int GetFpfVariant();  // slot 29 (GUESS: name)
     virtual int vf30();  // slot 30, the kind of body (GUESS)
-    virtual void vf31();
+    virtual int vf31();  // slot 31, variant of the sounds (GUESS)
     virtual void vf32();
     virtual void vf33();
     virtual void vf34(void* arg);
@@ -1529,7 +1504,7 @@ public:
     MobWaterSurface& GetWater() { return m_water1cf0; }
     MobSub11D0& GetSub11d0() { return m_sub11d0; }
     int GetLevel() { return m_sub11d0.m_bacId0b8; }
-    MobObj9D8* GetObj9d8() { return m_obj9d8; }
+    MobSound* GetSound() { return m_sound9d8; }
     void SetSlot27cc(int slot) { m_slot27cc = slot; }
     MobBody* GetBody() { return m_body4d8; }
     PhysVarChar* GetOwned() { return m_owned4e0; }
@@ -1665,6 +1640,7 @@ private:
     friend class BadStatusProvocation;
     friend class BadStatusStun;
     friend struct MobBadStatus;
+    friend class MobSound;
     friend class MobCharge;
     friend class MobCancelCharge;
     friend struct MobSnapshot;
@@ -1803,7 +1779,7 @@ private:
     int GetValue2354() const;  // 0x1400d0410
     int GetValue6558() const;  // 0x1400d0420
     int IsOverFloor() const;  // 0x1400d0e60
-    void Func0D18A0();  // 0x1400d18a0
+    void Func0D18A0(int player, const MobPlayerSetup* setup);  // 0x1400d18a0
     void Func0D18B0();  // 0x1400d18b0
     void SetHitstopFlash(float frames);  // 0x1400d5390
     int EndSsp(int bacId);  // 0x1400d53c0
@@ -2191,7 +2167,7 @@ private:
     unsigned int m_portrait9b4[4];      // +0x09b4
     unsigned int m_portrait9c4[4];      // +0x09c4
     int m_portrait_drawn9d4;            // +0x09d4, set when vf50 renders a portrait
-    MobObj9D8* m_obj9d8;                // +0x09d8
+    MobSound* m_sound9d8;               // +0x09d8
     MobVfxOwner m_vfx9e0;               // +0x09e0 (0x30B)
     MobGrab m_sub_a10;                  // +0x0a10 (0x100B)
     MobSubB10 m_sub_b10;                // +0x0b10 (0x4a0B)

@@ -5,6 +5,7 @@
 
 #include "Game/Battle/Mob.h"
 #include "Game/Battle/MobAction.h"
+#include "Game/Battle/MobSound.h"
 
 namespace XG {
 namespace Game {
@@ -56,9 +57,6 @@ struct LockBody {
     }
 };
 
-struct LockSound {
-    void Func17540();  // 0x140117540
-};
 
 extern "C" {
 extern void* g_141568368;  // vfx manager
@@ -237,7 +235,7 @@ void MobShareStateLockSkillDamage::OnEnter() {
     m_stunApplied2c = 0;
     GetLink(m_mob08)->Begin();
     MobSetFlag1f34(m_mob08, 0);
-    MobField<LockSound*>(m_mob08, 0x9d8)->Func17540();
+    m_mob08->GetSound()->StopAll100();
 
     unsigned int* hit = &MobField<unsigned int>(m_mob08, 0x1d94);
     if (hit == nullptr || (hit[0x64 / 4] & 0x20000000) == 0) {

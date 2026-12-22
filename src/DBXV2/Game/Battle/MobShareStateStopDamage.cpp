@@ -3,6 +3,7 @@
 #include "Game/Battle/Command.h"
 #include "Game/Battle/Mob.h"
 #include "Game/Battle/MobAction.h"
+#include "Game/Battle/MobSound.h"
 
 namespace XG {
 namespace Game {
@@ -71,10 +72,6 @@ struct StopBattleMgr {
     Mob* m_mobs3a58[14];  // +0x3a58
 };
 
-struct StopSoundMgr {
-    std::uint8_t m_pad000[0x178];
-    int m_voice178;  // +0x178
-};
 
 extern "C" {
 extern void* g_141568368;              // vfx manager
@@ -101,7 +98,6 @@ void MobAuraShow(StopAura* aura);                                     // 0x14010
 void MobStatusEnd(StopStatusObj* obj);                                // 0x14011cc80
 void MobStatusBegin(StopStatusObj* obj);                              // 0x14011cc90
 void MobStatusClear(StopStatusObj* obj);                              // 0x14011ccb0
-void MobSoundPlayAt(StopSoundMgr* sound, int a2, int a3, Eva::EmVector pos, Eva::EmVector dir, int a6);  // 0x140116350
 }
 
 template <class T>
@@ -143,12 +139,12 @@ void MobShareStateStopDamage::OnExit() {
         static_cast<unsigned int>(attacker) < 14u) {
         Mob* other = g_1415681c0->m_mobs3a58[attacker];
         if (other != nullptr) {
-            StopSoundMgr* sound = MobField<StopSoundMgr*>(other, 0x9d8);
+            MobSound* sound = other->GetSound();
             if (sound != nullptr) {
-                sound->m_voice178 = m_attackerVoice3c;
-                MobSoundPlayAt(sound, 0xa, 3, MobField<Eva::EmVector>(m_mob08, 0x1a70),
+                sound->m_skillSlot178 = m_attackerVoice3c;
+                sound->PlayAt(0xa, 3, MobField<Eva::EmVector>(m_mob08, 0x1a70),
                                MobField<Eva::EmVector>(m_mob08, 0x1cd0), 0);
-                sound->m_voice178 = -1;
+                sound->m_skillSlot178 = -1;
             }
         }
     }

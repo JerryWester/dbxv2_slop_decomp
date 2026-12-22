@@ -6,6 +6,7 @@
 #include "Game/Battle/CPacketSystemCombiHud.h"
 #include "Game/Battle/Mob.h"
 #include "Game/Battle/MobAction.h"
+#include "Game/Battle/MobSound.h"
 #include "Game/Battle/MobStateTuning.h"
 #include "Game/Common/FrameTiming.h"
 #include "Game/Common/GameRenderPass.h"
@@ -138,10 +139,6 @@ static_assert(sizeof(CombiHudPayload) == 0x1c, "CombiHudPayload size");
 
 struct CombiNetManager {
     void Send(NetPacketBase* packet, int target, int reliable);  // 0x1401fdee0
-};
-struct CombiSound {
-    void StopLoops();                                   // 0x140117540 (GUESS: name)
-    void Play(int channel, int seId, int mode);         // 0x1401162c0
 };
 struct CombiMotion {
     void SetRange(int kind, float start, float end);    // 0x14028b9c0 (GUESS: name)
@@ -290,7 +287,7 @@ struct CombiMob {
     std::uint8_t m_pad04c4[0x14];
     CombiBody* m_body4d8;           // +0x04d8
     std::uint8_t m_pad04e0[0x4f8];
-    CombiSound* m_sound9d8;         // +0x09d8
+    MobSound* m_sound9d8;         // +0x09d8
     std::uint8_t m_vfxOwner9e0[0x130];  // +0x09e0
     MobCombi m_combi0b10;           // +0x0b10
     std::uint8_t m_pad0ccc[0x54c];
@@ -617,7 +614,7 @@ void MobShareStateCombiStarterDamage::OnEnter() {
     KeepPlayers();
     CombiRecord* record = Combi(m_mob08).GetRecord();
     Mob* owner = record->GetPlayer(0);
-    View(m_mob08)->m_sound9d8->StopLoops();
+    View(m_mob08)->m_sound9d8->StopAll100();
     m_floatAccel60 = Eva::EmMathConst::vZero;
     m_launchAccel70 = Eva::EmMathConst::vZero;
     m_remoteGroundGrace80 = 0;
