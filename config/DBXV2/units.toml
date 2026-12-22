@@ -51,6 +51,12 @@ inline_level = 2
 functions = ["0x1400b5c20", "0x1400b5d80", "0x1400b5de0", "0x1400b5e70", "0x1400b5fa0", "0x1400b5fd0", "0x1400b5fe0", "0x1400b6160", "0x1400b6280", "0x1400b6460", "0x1400b6560", "0x1400b6920", "0x1400b6b00", "0x1400b6da0", "0x1400b70f0"]
 
 [[unit]]
+name = "Game/Battle/CameraSsp"
+complete = false
+inline_level = 2
+functions = ["0x1400b7670", "0x1400b7900", "0x1400b7970", "0x1400b7990", "0x1400b79a0", "0x1400b7a20", "0x1400b7ad0", "0x1400b86d0"]
+
+[[unit]]
 name = "Game/Battle/HudScouter/GateInfo"
 functions = ["0x1401defc0", "0x1401df880", "0x1401dfc00", "0x1401dff90", "0x1401e0b80", "0x1401e2240", "0x1401e2d20"]
 complete = false
