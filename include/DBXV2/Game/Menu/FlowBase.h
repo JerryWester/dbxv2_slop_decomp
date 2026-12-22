@@ -1,17 +1,24 @@
 #pragma once
 #include "Game/Menu/OggyBaseSe.h"
+#include <vector>
 
 namespace XG {
 namespace Game {
+namespace Menu {
+struct SearchSource2130;
+struct SearchSource2200;
+}
+
 namespace Agent {
 namespace Client {
 // Receiver of finished searches of the network client (vtable 0x1410b5520).
-// GUESS: slot names and the argument type; the dispatcher is not reviewed.
+// GUESS: slot names. Slots 1 and 2 get a list of found avatars; the arguments
+// of the other slots are not known.
 class ISearchListener {
 public:
     virtual void vf00(const void* result) = 0;
-    virtual void vf01(const void* result) = 0;
-    virtual void vf02(const void* result) = 0;
+    virtual void vf01(const std::vector<Menu::SearchSource2130>& found) = 0;
+    virtual void vf02(const std::vector<Menu::SearchSource2200>& found) = 0;
     virtual void vf03(const void* result) = 0;
     virtual void vf04(const void* result) = 0;
     virtual void vf05(const void* result) = 0;
@@ -53,11 +60,11 @@ public:
     virtual void CloseRecord() = 0;  // [23]
     virtual void RemoveListener();   // [24]
     virtual void StopSearch();       // [25]
-    virtual int IsSearching();       // [26]
+    virtual int IsAvailable();       // [26]
 
     void vf00(const void* result) override {}
-    void vf01(const void* result) override {}
-    void vf02(const void* result) override {}
+    void vf01(const std::vector<Menu::SearchSource2130>& found) override {}
+    void vf02(const std::vector<Menu::SearchSource2200>& found) override {}
     void vf03(const void* result) override {}
     void vf04(const void* result) override {}
     void vf05(const void* result) override {}
@@ -65,13 +72,13 @@ public:
     void vf07(const void* result) override {}
 
     int GetResult();
-    const void* GetTarget();
+    unsigned __int64 GetTargetId();
 
 protected:
     void SetState(const State& state);
 
     State m_state1e8;
-    const void* m_target1f8;  // record the opened screen shows
+    unsigned __int64 m_target_id1f8;  // player the record screen shows
     int m_target_type200;
     int m_result204;
     RecordMain* m_record208;

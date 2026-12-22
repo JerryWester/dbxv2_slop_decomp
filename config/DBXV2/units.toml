@@ -4922,6 +4922,17 @@ complete = false
 functions = ["0x14068c7d0", "0x14068c720", "0x14068f040"]
 
 [[unit]]
+name = "Game/Menu/FlowAvatarSearch"
+complete = true
+inline_level = 2
+functions = [
+  "0x14052c420", "0x14052c4a0", "0x14052c540", "0x14052c590",
+  "0x14052c610", "0x14052c690", "0x14052c6e0", "0x14052c7e0",
+  "0x14052c830", "0x14052c950", "0x14052ca50", "0x14052ca90",
+  "0x14052cb00", "0x14052cbe0",
+]
+
+[[unit]]
 name = "Game/Menu/FlowBase"
 inline_level = 2
 functions = [

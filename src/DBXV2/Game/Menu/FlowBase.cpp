@@ -7,7 +7,7 @@ namespace Menu {
 // GUESS: only the size, the constructor and the result are known here.
 class RecordMain : public OggyBaseSe {
 public:
-    RecordMain(int type, const void* target, int target_type, int value4, int value5, int value6,
+    RecordMain(int type, unsigned __int64 target_id, int target_type, int value4, int value5, int value6,
                int value7, int value8);  // 0x1405ba790
     ~RecordMain() override;
     int GetResult();                     // 0x140554da0
@@ -44,7 +44,7 @@ struct SessionLock {
 }
 
 FlowBase::FlowBase()
-    : FlowOggyBase(0, 0), m_state1e8(nullptr), m_target1f8(nullptr), m_target_type200(3), m_result204(5),
+    : FlowOggyBase(0, 0), m_state1e8(nullptr), m_target_id1f8(0), m_target_type200(3), m_result204(5),
       m_record208(nullptr), m_value210(2) {
     SetMenuFlagMask(8, 1);
     SetState(&FlowBase::Start);
@@ -65,7 +65,7 @@ void FlowBase::vf11(Eva::EmDrawContext* ctx) {
 
 int FlowBase::GetResult() { return m_result204; }
 
-const void* FlowBase::GetTarget() { return m_target1f8; }
+unsigned __int64 FlowBase::GetTargetId() { return m_target_id1f8; }
 
 void FlowBase::vf09(float elapsed) {
     if (IsSuspended()) return;
@@ -76,7 +76,7 @@ void FlowBase::vf09(float elapsed) {
     }
 }
 
-int FlowBase::IsSearching() {
+int FlowBase::IsAvailable() {
     SessionLock lock;
     return sub_140731050(g_14158d110);
 }
@@ -112,7 +112,7 @@ void FlowBase::UpdateRecord() {
         m_result204 = m_record208->GetResult();
         SetState(&FlowBase::Cancel);
     } else {
-        m_target1f8 = nullptr;
+        m_target_id1f8 = 0;
         m_target_type200 = 3;
         m_result204 = 5;
         SetState(&FlowBase::CloseRecord);
@@ -131,7 +131,7 @@ void FlowBase::OpenRecord() {
         m_record208 = nullptr;
     }
     m_record208 = new (nullptr, -1, nullptr)
-        RecordMain(0, m_target1f8, m_target_type200, 0, 0, 0, 0, -1);
+        RecordMain(0, m_target_id1f8, m_target_type200, 0, 0, 0, 0, -1);
     SetMenuFlagMask(8, 0);
     SetState(&FlowBase::UpdateRecord);
 }
