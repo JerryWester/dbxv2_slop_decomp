@@ -100,7 +100,8 @@ enum LobbyCharaFlags {
     LOBBY_CHARA_NO_JUMP = 0x4000,
     LOBBY_CHARA_NO_DASH = 0x8000,
     LOBBY_CHARA_WALK_ONLY = 0x20000,
-    LOBBY_CHARA_NO_RIDE = 0x402000
+    LOBBY_CHARA_NO_RIDE = 0x402000,
+    LOBBY_CHARA_PET_CHANGE = 0x10000000    // GUESS: set while the pet of a ride appears or leaves
 };
 
 class ILobbyObjectLayoutFixer {

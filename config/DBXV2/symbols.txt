@@ -22004,8 +22004,8 @@
 0x14049ad70 0x12a sub_14049ad70 kind=func
 0x14049aea0 0x2a ?IsRiding@CharaPet@Lobby@Game@XG@@QEAAHXZ kind=leaf
 0x14049aed0 0x65 ?IsReady@CharaPet@Lobby@Game@XG@@QEAAHXZ kind=leaf
-0x14049af40 0x65 sub_14049af40 kind=leaf
-0x14049afb0 0x65 sub_14049afb0 kind=leaf
+0x14049af40 0x65 ?sub_14049af40@CharaPet@Lobby@Game@XG@@QEAAHXZ kind=leaf
+0x14049afb0 0x65 ?sub_14049afb0@CharaPet@Lobby@Game@XG@@QEAAHXZ kind=leaf
 0x14049b020 0x53 sub_14049b020 kind=func
 0x14049b080 0xa4 sub_14049b080 kind=func
 0x14049b130 0x89 ?Select@CharaPet@Lobby@Game@XG@@QEAAHH@Z kind=func
@@ -22687,8 +22687,8 @@
 0x1404b89b0 0x1af ?vf03@CharaShareStateRideBrake@Lobby@Game@XG@@UEAAHM@Z kind=func
 0x1404b8b60 0x270 ?vf01@CharaShareStateRideCrash@Lobby@Game@XG@@UEAAXXZ kind=func
 0x1404b8dd0 0x95 ?vf03@CharaShareStateRideCrash@Lobby@Game@XG@@UEAAHM@Z kind=func
-0x1404b8e70 0x126 XG::Game::Lobby::CharaShareStateRideEnd::vf01 kind=func  # guess
-0x1404b8fa0 0x101 XG::Game::Lobby::CharaShareStateRideEnd::vf03 kind=func  # guess
+0x1404b8e70 0x126 ?vf01@CharaShareStateRideEnd@Lobby@Game@XG@@UEAAXXZ kind=func
+0x1404b8fa0 0x101 ?vf03@CharaShareStateRideEnd@Lobby@Game@XG@@UEAAHM@Z kind=func
 0x1404b90b0 0x10b std::_Func_impl_no_alloc<class_std::_Binder<struct_std::_Unforced,_void_(__cdecl_XG::Game::Lobby::CharaShareStateRideFw::*)(float),_class_XG::Game::Lobby::CharaShareStateRideFw_*,_struct_std::_Ph<1>_const_&>,_void,_float>::_Ph_ctor_or_dtor_1 kind=func  # guess
 0x1404b91c0 0x14f ?vf01@CharaShareStateRideFw@Lobby@Game@XG@@UEAAXXZ kind=func
 0x1404b9310 0xa8 ?vf03@CharaShareStateRideFw@Lobby@Game@XG@@UEAAHM@Z kind=func
@@ -22703,8 +22703,8 @@
 0x1404b97d3 0x1b frag_1404b97d3 kind=frag
 0x1404b97ee 0x20 frag_1404b97ee kind=frag
 0x1404b9810 0x201 ?vf03@CharaShareStateRideRun@Lobby@Game@XG@@UEAAHM@Z kind=func
-0x1404b9a20 0x147 XG::Game::Lobby::CharaShareStateRideStart::vf01 kind=func  # guess
-0x1404b9b70 0xc0 XG::Game::Lobby::CharaShareStateRideStart::vf03 kind=func  # guess
+0x1404b9a20 0x147 ?vf01@CharaShareStateRideStart@Lobby@Game@XG@@UEAAXXZ kind=func
+0x1404b9b70 0xc0 ?vf03@CharaShareStateRideStart@Lobby@Game@XG@@UEAAHM@Z kind=func
 0x1404b9c30 0x46 ?vf02@CharaShareStateRise@Lobby@Game@XG@@UEAAXXZ kind=func
 0x1404b9c80 0x5b ?vf01@CharaShareStateRise@Lobby@Game@XG@@UEAAXXZ kind=func
 0x1404b9ce0 0x80 ?vf03@CharaShareStateRise@Lobby@Game@XG@@UEAAHM@Z kind=func

@@ -91,6 +91,8 @@ public:
     int IsRiding();         // 0x14049aea0
     int IsEnding();         // 0x14049aec0
     int IsReady();          // 0x14049aed0
+    int sub_14049af40();    // 0x14049af40
+    int sub_14049afb0();    // 0x14049afb0
     int Select(int index);  // 0x14049b130
     void End(int arg);      // 0x14049b2c0
     void sub_14049ab60(int arg);  // 0x14049ab60

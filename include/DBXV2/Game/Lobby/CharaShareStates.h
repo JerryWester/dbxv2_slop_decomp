@@ -177,12 +177,12 @@ static_assert(sizeof(CharaShareStateSuiteHeight) == 0x38, "CharaShareStateSuiteH
 
 class CharaShareStateRideStart : public CharaStateShareBase {
 public:
-    explicit CharaShareStateRideStart(ILobbyChara* chara) : CharaStateShareBase(chara, LOBBY_STATE_FW, -1), m_unknown38(0) {}
-    void vf01() override;
-    int vf03(float elapsed) override;
+    explicit CharaShareStateRideStart(ILobbyChara* chara) : CharaStateShareBase(chara, LOBBY_STATE_FW, -1), m_delay38(0.0f) {}
+    void vf01() override;              // 0x1404b9a20
+    int vf03(float elapsed) override;  // 0x1404b9b70
 
 private:
-    int m_unknown38;
+    float m_delay38;  // seconds before the state looks at the action
 };
 static_assert(sizeof(CharaShareStateRideStart) == 0x40, "CharaShareStateRideStart size");
 
@@ -287,8 +287,8 @@ static_assert(sizeof(CharaShareStateRideCrash) == 0x98, "CharaShareStateRideCras
 class CharaShareStateRideEnd : public CharaStateShareBase {
 public:
     explicit CharaShareStateRideEnd(ILobbyChara* chara) : CharaStateShareBase(chara, LOBBY_STATE_FW, -1) {}
-    void vf01() override;
-    int vf03(float elapsed) override;
+    void vf01() override;              // 0x1404b8e70
+    int vf03(float elapsed) override;  // 0x1404b8fa0
 };
 static_assert(sizeof(CharaShareStateRideEnd) == 0x38, "CharaShareStateRideEnd size");
 

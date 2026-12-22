@@ -152,6 +152,7 @@ public:
         return g_lobbyRideParams[static_cast<unsigned int>(row)];
     }
     int IsFast();
+    // GUESS: name; inline helper, needed for the call boundary in PlayEffect.
     int FindFreeSound() const {
         for (int i = 0; i < LOBBY_RIDE_SOUND_COUNT; i++) {
             if (m_sounds60[i].m_handle == nullptr) {
