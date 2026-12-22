@@ -2950,6 +2950,21 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Lobby/CharaShareStateNone"
+complete = true
+functions = [
+    "0x1404b7840",
+    "0x1404b78b0",
+    "0x1404b7930",
+    "0x1404b7b70",
+    "0x1404b7be0",
+    "0x1404b7c70",
+    "0x1404b7e10",
+    "0x1404b7ec0",
+    "0x1404b8090",
+]
+
+[[unit]]
 name = "Game/Lobby/CharaShareStateRideBoost"
 complete = true
 functions = [

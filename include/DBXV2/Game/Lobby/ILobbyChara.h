@@ -147,6 +147,7 @@ public:
     Eva::EmVector sub_140487df0();                            // 0x140487df0
     Eva::EmVector sub_140488430();                            // 0x140488430
     Eva::EmVector sub_140488440();                            // 0x140488440
+    int sub_140488f70();                                      // 0x140488f70
     int sub_140488f80(float height);                          // 0x140488f80
     int sub_140489080();                                      // 0x140489080
     int sub_140489100();                                      // 0x140489100

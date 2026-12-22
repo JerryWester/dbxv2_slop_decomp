@@ -353,17 +353,26 @@ private:
 };
 static_assert(sizeof(CharaShareStateScript) == 0x40, "CharaShareStateScript size");
 
-// Its constructor and destructor are in the unit of the state (0x1404b7840).
+// Its constructor is in the unit of the state.
 class CharaShareStateNone : public CharaStateShareBase {
 public:
-    explicit CharaShareStateNone(ILobbyChara* chara);
-    ~CharaShareStateNone() override;
-    void vf01() override;
-    int vf03(float elapsed) override;
-    void vf04(float elapsed) override;
+    explicit CharaShareStateNone(ILobbyChara* chara);  // 0x1404b7840
+    ~CharaShareStateNone() override {}                 // 0x1404b78b0 (deleting)
+    void vf01() override;                              // 0x1404b7930
+    int vf03(float elapsed) override;                  // 0x1404b7be0
+    void vf04(float elapsed) override;                 // 0x1404b7b70
 
 private:
-    unsigned char m_unknown38[0x50];
+    int UpdateJump(float elapsed);    // 0x1404b7c70
+    int UpdateArrive(float elapsed);  // 0x1404b7e10
+    int UpdateLeave(float elapsed);   // 0x1404b7ec0
+    int UpdateStand(float elapsed);   // 0x1404b8090
+
+    int m_previousAction38;           // the action before this state
+    int m_loopAction3c;               // the chosen waiting motion
+    int m_endAction40;                // and the one that follows it
+    float m_startY44;                 // height at the start
+    std::function<int(float)> m_func;  // 0x48
 };
 static_assert(sizeof(CharaShareStateNone) == 0x88, "CharaShareStateNone size");
 

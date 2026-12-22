@@ -8855,6 +8855,22 @@ scope_functions = ["0x1404b7210", "0x1404b73b0", "0x1404b7410"]
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/CharaShareStateNone"
+band = 4
+reason = "Issue #1659: exploration, first lobby state found by RTTI and vtable. All 9 functions exact."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Constructor, deleting destructor, all slots of vtable 0x1410a2ce8 that the class overrides and the four functions it binds. The std::function instantiations (0x1404b7730, 0x1404b7c20, 0x1404b7c50, 0x1404b7c60) stay out of the unit."
+class_recovery = "reviewed"
+recovery_notes = "Size 0x88. Known: previous action +0x38, waiting motions +0x3c and +0x40, start height +0x44, update +0x48. What the query 0x1403b1270 of CControlAdaptor means is not known; its body was not read."
+behavior = "Standing of a lobby character without input. Keeps falling where the lobby has no flying, ends the action before it, or plays a waiting motion while CControlAdaptor asks for one (a start, one of two motions that is not the last one, and an end). After a fall to a place without a floor it teleports back."
+elapsed_hours = 0.4
+iterations = 14
+discoveries = ["The constructor builds the std::function from the binder in the initializer list; an assignment calls operator=(Binder) instead.", "vf01 stops the character through local copies of vZero. Passing vZero directly makes cl load m_chara before the branch.", "Two calls in if and else give cmove with the first value as default, a conditional expression in one call gives cmovne."]
+scope_functions = ["0x1404b7840", "0x1404b78b0", "0x1404b7930", "0x1404b7b70", "0x1404b7be0", "0x1404b7c70", "0x1404b7e10", "0x1404b7ec0", "0x1404b8090"]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Lobby/CharaStateShareBase"
 band = 3
 reason = "Issues #1530, #1611: shared base of the lobby character states with the factory; 38/41 functions exact at inline_level 2 (as Battle/MobStateShareBase)."

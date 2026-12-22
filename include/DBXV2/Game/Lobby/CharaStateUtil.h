@@ -15,6 +15,8 @@ void sub_140480420(float* blend, float* rate);  // 0x140480420
 Eva::EmVector sub_1404a4d70(ILobbyChara* chara);  // 0x1404a4d70 the direction of the input
 Eva::EmVector sub_1404a50a0(ILobbyChara* chara, float maxTurn);  // 0x1404a50a0
 
+int sub_1404a5a80(int action);  // 0x1404a5a80 GUESS: whether the action has an end part
+
 const int RIDE_ID_OWN_ACTIONS = 3;  // this ride has actions of its own
 
 inline Eva::EmVector Scale(float s, const Eva::EmVector& v) {
@@ -54,6 +56,21 @@ inline int SelectRideAction(ILobbyChara* chara, int action, int ownAction) {
     CharaRide* ride = chara->GetRide();
     if (ride != nullptr && ride->GetRideId() == RIDE_ID_OWN_ACTIONS) {
         return ownAction;
+    }
+    return action;
+}
+
+// The teleport action for foot, walk only, ride or the ride with its own set.
+inline int SelectTeleportAction(ILobbyChara* chara, int action, int walkOnly, int ride, int ride3) {
+    if ((chara->m_flags3b4 & LOBBY_CHARA_ON_RIDE) != 0) {
+        int id = chara->GetRide()->GetRideId();
+        if (id == RIDE_ID_OWN_ACTIONS) {
+            return ride3;
+        }
+        return ride;
+    }
+    if ((chara->m_flags3c8 & LOBBY_CHARA_WALK_ONLY) != 0) {
+        return walkOnly;
     }
     return action;
 }
