@@ -1,7 +1,20 @@
 #include "Game/Battle/CameraInternal.h"
+#include "Game/Battle/CameraHits.h"
 #include "Afx/IFramework.h"
+#include <string.h>
 
 namespace XG { namespace Game { namespace Battle {
+
+// The part of a mob that HideNearMobs needs.
+struct CameraHitMobView {
+    unsigned char unk0000[0x40];
+    int m_kind40;
+    unsigned int m_index44;
+    unsigned char unk0048[0x74 - 0x48];
+    unsigned int m_flags74;  // 8: hidden, too near to the camera
+};
+const char* MobGetSkillCode(Mob* mob);  // 0x1400c86f0
+static inline CameraHitMobView* HitView(Mob* mob) { return reinterpret_cast<CameraHitMobView*>(mob); }
 
 CameraBase::CameraBase() {
     m_skillPositionOffset280 = Eva::EmMathConst::vZero;
@@ -233,6 +246,11 @@ void CameraBase::vf22(const Eva::EmVector* position, const Eva::EmVector* intere
 void CameraBase::vf26(int value) { m_word2f8 = value; }
 int CameraBase::vf27() { return m_word2f8; }
 int CameraBase::vf28() { return m_word364; }
+int CameraBase::IsEffectRunning(int effect) const { return (m_effectFlags0e4 & (1 << effect)) != 0; }
+void CameraBase::GetVector030(Eva::EmVector* out) const { *out = m_vector030; }
+void CameraBase::ShowMob(Mob* mob) {
+    if (mob) HitView(mob)->m_flags74 &= ~8;
+}
 
 void CameraBase::vf30() {
     vf31();
@@ -1667,5 +1685,173 @@ void CameraBase::CopyCamera(Eva::EmCamera* dst, const Eva::EmCamera* src) {
     dst->SetAspect(src->GetAspect());
     const float farClip = src->GetFarClip();
     dst->SetClip(src->GetNearClip(), farClip);
+}
+
+static inline Eva::EmQuat TurnAround(const Eva::EmVector& axis, float angle) {
+    const float half = angle * 0.5f;
+    const float s = sinf(half);
+    const float c = cosf(half);
+    Eva::EmQuat q;
+    q.v = _mm_setr_ps(axis.x * s, axis.y * s, axis.z * s, c);
+    return q;
+}
+// The matrix of a turn around one axis and then another.
+static __forceinline Eva::EmVector TurnTwice(const Eva::EmVector& v, const Eva::EmVector& axis1, const CameraTrack& angle1,
+                                             const Eva::EmVector& axis2, const CameraTrack& angle2) {
+    const Eva::EmQuat first = TurnAround(axis1, angle1.GetValue());
+    Eva::EmQuat turn = TurnAround(axis2, angle2.GetValue());
+    Eva::EmQuat product = first;
+    turn = *MultiplyQuat(&product, &turn);
+    Eva::EmMatrix matrix = Eva::EmMathConst::mIdentity;
+    MatrixFromQuat(&matrix, &turn);
+    return Transform(v, matrix);
+}
+static const float kTiny = 1.1920929e-07f;
+
+static inline Eva::EmVector NormalizedRef(const Eva::EmVector& v) {
+    const float length = Length(v);
+    if (length != 0.0f) return Mul(1.0f / length, v);
+    return v;
+}
+
+// 0x14009b350: moves the camera away from its place by the nine tracks: along
+// the view, around the camera, around the point it looks at, aside, up, and the
+// field of view and roll. Returns whether the tracks have ended.
+int CameraBase::UpdateTracks(float dt) {
+    if (!m_tracksEnabled0cc) {
+        vf21();
+        return 0;
+    }
+    int ended = 0;
+    Eva::EmVector position = m_camera008->GetPosition();
+    Eva::EmVector interest = m_camera008->GetInterest();
+    const Eva::EmVector up = m_camera008->GetUpVector();
+    const Eva::EmVector back = NormalizedRef(Sub(position, interest));
+    const Eva::EmVector side = Normalized(Cross(up, back));
+    const Eva::EmVector front(-back.x, -back.y, -back.z, -back.w);
+
+    position = Add(position, Mul(m_tracks060[0].GetValue(), back));
+    const float distance = Length(Sub(interest, position));
+    if (g_14157f168 && g_14157f168->IsActive()) {
+        const Eva::EmVector center = interest;
+        interest = Add(Mul(distance, TurnTwice(front, up, m_tracks060[1], side, m_tracks060[2])), position);
+        position = Add(Mul(distance, TurnTwice(back, up, m_tracks060[3], side, m_tracks060[4])), center);
+    } else {
+        interest = Add(position, Mul(distance, TurnTwice(front, up, m_tracks060[1], side, m_tracks060[2])));
+        position = Add(interest, Mul(distance, TurnTwice(back, up, m_tracks060[3], side, m_tracks060[4])));
+    }
+    if (g_14157f168 && g_14157f168->IsActive()) {
+        const Eva::EmVector aside = NormalizedRef(Cross(up, Sub(position, interest)));
+        position = Add(position, Mul(m_tracks060[5].GetValue(), aside));
+        interest = Add(interest, Mul(m_tracks060[5].GetValue(), aside));
+        position = Add(position, Mul(m_tracks060[6].GetValue(), up));
+        interest = Add(interest, Mul(m_tracks060[6].GetValue(), up));
+    } else {
+        position = Add(position, Mul(m_tracks060[5].GetValue(), side));
+        interest = Add(interest, Mul(m_tracks060[5].GetValue(), side));
+        position = Add(position, Mul(m_tracks060[6].GetValue(), up));
+        interest = Add(interest, Mul(m_tracks060[6].GetValue(), up));
+    }
+    m_camera008->SetFovY(m_tracks060[7].GetValue() + m_fovY048);
+    m_camera008->SetRoll(m_tracks060[8].GetValue());
+
+    Mob* mob = vf35();
+    float speed = 1.0f;
+    if (mob) speed = View(mob)->m_body4d8->GetSpeed();
+    const float step = speed * dt;
+    m_blendOutElapsed058 = Min(step + m_blendOutElapsed058, m_blendOutDuration05c);
+    if (Abs(m_blendOutDuration05c) > kTiny) {
+        const Eva::EmVector fromPosition = m_camera008->GetPosition();
+        const Eva::EmVector fromInterest = m_camera008->GetInterest();
+        const float roll = m_camera008->GetRoll();
+        const float rate = m_blendOutElapsed058 / m_blendOutDuration05c;
+        position = Add(Mul(rate, Sub(position, fromPosition)), fromPosition);
+        interest = Add(Mul(rate, Sub(interest, fromInterest)), fromInterest);
+        m_camera008->SetFovY(m_tracks060[7].GetValue() * rate + m_fovY048);
+        m_camera008->SetRoll(roll * rate);
+    }
+    if (Abs(m_blendOutElapsed058 - m_blendOutDuration05c) < kTiny) {
+        for (int i = 0; i < 9; i++) {
+            m_tracks060[i].elapsed = Min(step + m_tracks060[i].elapsed, m_tracks060[i].duration);
+        }
+    }
+    m_blendInElapsed050 += step;
+    if (Abs(m_blendInDuration054) > kTiny) {
+        Eva::EmVector way = Sub(interest, position);
+        const float length = Length(way);
+        if (length != 0.0f) way = Mul(1.0f / length, way);
+        const Eva::EmVector middle = Add(position, Mul(length * 0.5f, way));
+        if (sub_1401441f0(&position, &middle, 0x16, nullptr, nullptr, nullptr)) ended = 1;
+        if (m_blendInElapsed050 > m_blendInDuration054) ended = 1;
+    }
+    position.w = 1.0f;
+    interest.w = 1.0f;
+    if (position.x == interest.x && position.y == interest.y && position.z == interest.z) {
+        ended = 1;
+        position = Add(Eva::EmVector(position.x, position.y, position.z, 1.0f), Mul(1.7f, Eva::EmMathConst::vZ));
+    }
+    m_camera008->SetPosition(position);
+    m_camera008->SetInterest(interest);
+    if (ended) {
+        m_inputTime2f0 = 0.0f;
+        m_mobIndex2f4 = -1;
+        ResetTracks();
+    }
+    vf21();
+    return ended;
+}
+
+// 0x1400a1390: hides the mobs that touch the camera, and shows the others.
+void CameraBase::HideNearMobs() {
+    const Eva::EmVector position = m_camera008->GetPosition();
+    if (!g_1415827e8 || static_cast<int>(g_141587a58.size()) <= 0) return;
+    PhotoMap* map = g_141587a58[0];
+    if (!map) return;
+    PhotoWorld* world = map->m_world70;
+    if (!world) return;
+    int hidden[14];
+    memset(hidden, 0, sizeof(hidden));
+    Eva::EmVector zero;
+    zero.v = _mm_setzero_ps();
+    PhotoShape* shape = CreateShape(&zero, 0.01f);
+    Eva::EmMatrix matrix;
+    SetTranslation(&matrix, position);
+    PhotoHits hits;
+    if (CollectHits(world, shape, &matrix, &position, 0xe, &hits)) {
+        for (int i = 0; i < hits.m_size08; i++) {
+            const PhotoHit& hit = hits.m_data00[i];
+            const unsigned int body = hit.m_body48 & 0xffffff;
+            if (body == 0xffffff) continue;
+            const unsigned __int64 part = hit.m_part60;
+            void** owner = world->GetOwner(body, 100);
+            if (!owner) continue;
+            Mob* mob = static_cast<Mob*>(*owner);
+            hidden[HitView(mob)->m_index44] = 1;
+            if (g_14157f168) {
+                CameraMobView* subject = g_14157f168->GetMob();
+                if (subject) {
+                    const int index = subject->m_index44;
+                    if (index == View(mob)->m_index44) continue;
+                }
+            }
+            const char* code = MobGetSkillCode(mob);
+            if (code && strncmp(code, "TOM", 3) == 0) continue;
+            const int kind = HitView(mob)->m_kind40;
+            if (kind == 1) {
+                if (static_cast<int>(part) == 7) continue;
+            } else if (kind == 2) {
+                if (static_cast<int>(part) == 7) continue;
+            }
+            if (!mob->vf65()) HitView(mob)->m_flags74 |= 8;
+        }
+    }
+    CameraBattleSystem* battle = g_1415681c0;
+    if (battle) {
+        for (int i = 0; i < 14; i++) {
+            Mob* mob = battle->GetMob(i);
+            if (mob && !hidden[i]) ShowMob(mob);
+        }
+    }
+    shape->RemoveReference();
 }
 }}}
