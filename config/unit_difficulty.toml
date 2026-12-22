@@ -8583,6 +8583,22 @@ discoveries = ["Claim #381 matched 4/4 functions (571/571 bytes) across 2 attemp
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/CharaShareStateFw"
+band = 3
+reason = "Issue #1591: exploration, standing state on foot. 4/5 functions exact."
+scope_reviewed = true
+layout_known = true
+scope_notes = "The own slots of the vtable. The deleting destructor is emitted by the factory in Game/Lobby/CharaStateShareBase (#1611). The std::function instantiations stay out of the unit."
+class_recovery = "partial"
+recovery_notes = "Size 0xa8. Known: action to leave +0x3c, idle time +0x40, idle actions +0x44/+0x48, idle motions +0x50, update +0x68. Not exact: UpdateIdleMotion."
+behavior = "Standing. Chooses the stand, stop or tilt action from the ground, height and angle. After three seconds without input the own character plays one of six idle motions, never the same twice in a row, or a fixed one in the air. It leaves for free fall when the lobby forbids flying and for every state the movement transitions allow."
+elapsed_hours = 0.4
+deferred_reason = "UpdateIdleMotion (0xee bytes, ours 0xec): retail computes the address of m_update once at the start and keeps it in rsi; about ten source variants did not reproduce that. Worth another attempt with evidence from another state that assigns its update in several arms."
+discoveries = ["Clearing the sign bit through an unsigned int pointer reproduces the retail and on memory of the absolute value.", "Setting the time and the update in both arms of vf01 keeps the reload that retail has after the join.", "UpdateIdleMotion: a reference to the update, a helper, duplicated blocks and the order of the statements were tried; none makes cl hold the address of the update from the start."]
+scope_functions = ["0x1404b6ab0", "0x1404b6cf0", "0x1404b6e70", "0x1404b6f80", "0x1404b7120"]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Lobby/CharaStateShareBase"
 band = 3
 reason = "Issue #1530: exploration class expansion. Shared base of the lobby character states, a prerequisite for the 22 CharaShareState* classes; 29/32 functions exact at inline_level 2 (as Battle/MobStateShareBase)."
