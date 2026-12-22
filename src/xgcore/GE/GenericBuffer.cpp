@@ -97,9 +97,9 @@ ErrorCode GenericBuffer::Map(void** data, unsigned int) {
     if (!ctx) {
         return kErrorCode_InvalidArg;
     }
-    D3D11_MAPPED_SUBRESOURCE mapped;
-    ZeroMemory(&mapped, sizeof(mapped));
-    HRESULT hr = ctx->Map(reinterpret_cast<GenericBufferImpl*>(m_desc)->platform->buffer, 0, D3D11_MAP_WRITE, 0, &mapped);
+    D3D11_MAPPED_SUBRESOURCE mapped = {0};
+    ID3D11Buffer* buffer = reinterpret_cast<GenericBufferImpl*>(m_desc)->platform->buffer;
+    HRESULT hr = ctx->Map(buffer, 0, D3D11_MAP_WRITE, 0, &mapped);
     if (FAILED(hr)) {
         switch (hr) {
             case E_OUTOFMEMORY:
