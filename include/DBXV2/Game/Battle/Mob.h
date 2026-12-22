@@ -133,6 +133,7 @@ struct MobSubB10 {
     ~MobSubB10();                    // sub_1401062f0
     void Reset();                    // sub_140109460 (GUESS: name)
     void Func10A1D0();               // sub_14010a1d0
+    int Func1088F0();                // sub_1401088f0
     void Func1099C0();               // sub_1401099c0, clears it
     void SetOwner(Mob* mob);         // folded, 0x140104980
     void Forget(Mob* mob);           // sub_1401095c0 (GUESS: name)
@@ -1914,6 +1915,11 @@ private:
         m_flags54 &= ~4u;
         m_value273c = 0;
         m_value2834 = 0;
+    }
+    int FindCommandSlot(const struct BcmFile* file);  // inlined (GUESS: names)
+    const MobLink* FindLinkEntry(int slot) const;
+    Mob* GetAimed() const {
+        return static_cast<unsigned int>(m_sub1fd0.m_target_mode164) <= 1 ? m_sub1fd0.m_target050 : nullptr;
     }
     int Func0E7A00(int arg);  // nt_ki_blast_type_1400E7A00
     int Func0E0B80();        // 0x1400e0b80

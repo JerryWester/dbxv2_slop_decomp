@@ -80,7 +80,8 @@ struct BcmEntry {
     unsigned short m_holdType0c;      // +0x0c (BcmHoldType 0..4)
     unsigned short m_loopMode0e;      // +0x0e (vf33/vf34: 2=hold, 3=tap, 5=rapid-tap, 6=dir+hold)
     unsigned short m_activatorState10;// +0x10 (matched against pass/state in CanExecuteBcmEntry)
-    unsigned short m_unk12;           // +0x12
+    unsigned char m_targetChara12;    // +0x12 (only against this one, 0 for any; GUESS: name)
+    unsigned char m_level13;          // +0x13 (skill level it needs)
     short m_holdFrames14;             // +0x14 (required hold duration in 60fps frames)
     short m_maxLoopFrames16;          // +0x16 (copied to Command::m_maxLoopFramesDCC on commit)
     unsigned int m_cancelFlags18;     // +0x18 (bits 13/14/15 checked in vf33 hold-loop)
@@ -93,15 +94,26 @@ struct BcmEntry {
     unsigned int m_loopOffset38;      // +0x38 (byte offset from BcmFile* to continuation/loop node)
     unsigned char m_pad3c[0x04];      // +0x3c
     unsigned short m_kiCost40;        // +0x40
-    unsigned char m_pad42[0x02];      // +0x42
+    unsigned short m_healthCost42;    // +0x42
     float m_cost44;                   // +0x44 (GUESS: stamina)
     unsigned char m_pad48[0x04];      // +0x48
     int m_receiverType4c;             // +0x4c (1..11 switch vs m_activeCancelMaskF30; 5/12 dedup)
-    unsigned short m_unk50;           // +0x50
+    short m_healthLimit50;            // +0x50 (health it needs, negative: at most)
     unsigned char m_mobCond52;        // +0x52 (passed to Mob::vf56)
-    unsigned char m_pad53[0x15];      // +0x53..+0x67
-    unsigned char m_extraFlags68;     // +0x68 (bit 0x40 checked in vf33)
-    unsigned char m_pad69[0x07];      // +0x69..+0x6f
+    unsigned char m_exclusion53;      // +0x53
+    unsigned int m_staminaCost54;     // +0x54
+    unsigned char m_pad58[0x04];      // +0x58
+    short m_kiLimit5c;                // +0x5c (ki it needs, negative: at most)
+    unsigned char m_pad5e[0x02];      // +0x5e
+    float m_healthRate60;             // +0x60 (the same as a share of the health)
+    short m_formLevel64;              // +0x64
+    short m_form66;                   // +0x66 (-1 for any)
+    union {
+        unsigned char m_extraFlags68; // +0x68 (bit 0x40 checked in vf33)
+        unsigned int m_flags68;
+    };
+    unsigned char m_model6c;          // +0x6c (1: created characters, 2..9: models 0x64..0x6b)
+    unsigned char m_pad6d[0x03];      // +0x6d
 };
 static_assert(sizeof(BcmEntry) == 0x70, "BcmEntry size");
 

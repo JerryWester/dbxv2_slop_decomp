@@ -39,6 +39,7 @@
 #include <map>
 #include <memory>
 #include <string>
+#include <unordered_set>
 #include <vector>
 
 namespace XG {
@@ -154,6 +155,7 @@ struct MobBattleSubD5E0 {
     void Func1A2DA0(int index, int mob_index, int kind);    // sub_1401a2da0
     void Func1A0FC0(int mob_index, int index, int* values);  // sub_1401a0fc0
     int Func1A2660(int form);       // sub_1401a2660
+    int Func1A24B0(int mob_index, int slot);  // sub_1401a24b0
     int Func1A27C0(int index);      // sub_1401a27c0
     int Func1A1530(int index);      // sub_1401a1530
     void Func1A3160(XG::Game::Battle::Mob* mob);  // sub_1401a3160
@@ -292,6 +294,7 @@ struct MobBattleSys {
     void Func153AC0(int index);  // sub_140153ac0
     int Func155F70();            // sub_140155f70
     int Func155E60();            // sub_140155e60
+    int Func155E80();            // sub_140155e80
     int Func156190();            // sub_140156190
     int Func156590();            // sub_140156590
     int Func155D50();            // sub_140155d50
@@ -323,6 +326,7 @@ struct MobBattleObj4AB8 {
     void Func660C0(XG::Game::Battle::Mob* mob);  // sub_1400660c0
     void Func664C0(XG::Game::Battle::Mob* mob, float amount);  // sub_1400664c0
     int Func64CE0(XG::Game::Battle::Mob* mob);   // sub_140064ce0
+    float Func64FE0(XG::Game::Battle::Mob* mob);  // sub_140064fe0
     void Func64E60(XG::Game::Battle::Mob* mob, float* scale);  // sub_140064e60
     void Func66AD0(int index);                   // sub_140066ad0
     void Func65E50(XG::Game::Battle::Mob* mob, XG::Game::Battle::MobHitRecord* record);  // sub_140065e50
@@ -500,6 +504,9 @@ extern float g_mob_pitch_max;         // dat_141487c80 (80 degrees)
 extern float g_mob_pitch_min;         // dat_141487c84 (280 degrees)
 float MobNearestAngle(float from, float to);  // sub_140278b90
 
+struct MobUsedSkills {
+    void Func1771B0(int kind, std::unordered_set<int>* out);  // sub_1401771b0 (GUESS: name)
+};
 struct MobBattleStats {
     void Report(int mob_index, int kind, int index);  // sub_140177fd0 (GUESS: name)
     void Func177A90(int mob_index, int combo);             // sub_140177a90
@@ -513,6 +520,7 @@ struct MobBattleStats {
     void Func177D90(int mob_index, int slot);              // sub_140177d90
     void Func177B00(int mob_index, int stat);              // sub_140177b00
     int Func179E90(int mob_index);                         // sub_140179e90
+    MobUsedSkills* Func177050(int mob_index);              // sub_140177050
 };
 extern MobBattleStats* g_mob_battle_stats;  // dat_14157f0b8
 
@@ -933,6 +941,16 @@ struct MobWorldHit {
 void MobWorldCastAll(void* world, const XG::Eva::EmVector* from, const XG::Eva::EmVector* to, int layers, std::vector<MobWorldHit>* hits);  // sub_140144560
 XG::Game::Battle::Mob* MobFindTarget(XG::Game::Battle::Mob* mob);  // sub_14011ff30 (GUESS: name)
 void MobFuncBDC80(float* from, float* seconds);  // sub_1400bdc80
+int MobGetSkillLevel(XG::Game::Battle::Mob* mob, int id, int kind);  // sub_1400c97e0 (GUESS: name)
+int MobActionGetFrame(XG::Game::Battle::MobAction* action);          // 0x1400f4b80, 16.16
+void MobGetTargetPos(XG::Game::Battle::MobSub1FD0* aim, XG::Eva::EmVector* out);  // sub_14010eef0 (GUESS: name)
+int MobFunc818520(int index);  // sub_140818520
+int MobIsExcluded(void* exclusions, int kind, int session);  // sub_140212a10 (GUESS: name)
+extern void* g_mob_exclusions;  // dat_14157f970
+struct MobUltBlocker {
+    int IsBlocked();  // folded, 0x140043140
+};
+extern MobUltBlocker* g_mob_ult_blocker;  // dat_1415681e0
 extern float g_mob_command_time;  // dat_141487b30, 0.2
 
 // A sphere of the fighter's body (Mob +0x310).
@@ -13842,6 +13860,666 @@ void Mob::Func0E2F80(unsigned int flags, const Eva::EmVector* velocity) {
         return;
     }
     SetPos(&pos, 0);
+}
+
+// The slot the command file of a skill is in, -1 for none.
+__forceinline int Mob::FindCommandSlot(const BcmFile* file) {
+    int slot = -1;
+    for (int i = 0; i < 9; ++i) {
+        if (file == GetCommand()->m_skillBcmD58[i]) {
+            slot = i;
+            break;
+        }
+    }
+    return slot;
+}
+__forceinline const MobLink* Mob::FindLinkEntry(int slot) const {
+    for (const MobLink* link = m_sub1d40.m_begin; link != m_sub1d40.m_end; ++link) {
+        if (link->m_id == slot) {
+            return link;
+        }
+    }
+    return nullptr;
+}
+// The prices of the combined attacks (GUESS: names).
+struct MobPriceFile {
+    struct Price {
+        unsigned short m_kind00;  // 0 ki, 1 health, 2 stamina
+        short m_amount02;
+    };
+    const Price* GetPrices() const {
+        return reinterpret_cast<const Price*>(reinterpret_cast<const unsigned char*>(this) + m_offset0c);
+    }
+    unsigned char m_pad00[0x0c];
+    int m_offset0c;
+};
+// Distances of a fighter's attacks (GUESS: names).
+struct MobReach {
+    unsigned char m_pad00[0x38];
+    float m_near38;
+    unsigned char m_pad3c[0x0c];
+    float m_far48;
+    float m_nearBig4c;  // from a very large fighter
+};
+
+// 0x1400c4bf0: whether the fighter may use an entry of its command list now.
+int Mob::vf57(BcmFile* file, BcmEntry* entry, int slot, int arg4, int arg5) {
+    if (entry == nullptr) {
+        return 0;
+    }
+    switch (entry->m_model6c) {
+    case 1:
+        if ((m_stats0b0.m_flags00 & 1) == 0) {
+            return 0;
+        }
+        break;
+    case 2:
+        if (m_stats0b0.m_model0c != 0x64) {
+            return 0;
+        }
+        break;
+    case 3:
+        if (m_stats0b0.m_model0c != 0x65) {
+            return 0;
+        }
+        break;
+    case 4:
+        if (m_stats0b0.m_model0c != 0x66) {
+            return 0;
+        }
+        break;
+    case 5:
+        if (m_stats0b0.m_model0c != 0x67) {
+            return 0;
+        }
+        break;
+    case 6:
+        if (m_stats0b0.m_model0c != 0x68) {
+            return 0;
+        }
+        break;
+    case 7:
+        if (m_stats0b0.m_model0c != 0x69) {
+            return 0;
+        }
+        break;
+    case 8:
+        if (m_stats0b0.m_model0c != 0x6a) {
+            return 0;
+        }
+        break;
+    case 9:
+        if (m_stats0b0.m_model0c != 0x6b) {
+            return 0;
+        }
+        break;
+    }
+    if ((m_flags54 & 0x2000) != 0 && arg5 != 0 && entry->m_buttonMask08 != 0x8000 && arg4 == 0) {
+        return 0;
+    }
+    unsigned int flags = entry->m_cancelFlags18;
+    unsigned int more = entry->m_flags68;
+
+    // Only on the ground or only in the air, unless more of the entry follows.
+    if ((file == nullptr || file->ResolveOffset(entry->m_loopOffset38) == nullptr) && (flags & 3) != 0) {
+        int airborne = IsAirborne(reinterpret_cast<const MobActionRef*>(entry));
+        if ((flags & 1) != 0 && airborne != 0) {
+            return 0;
+        }
+        if ((flags & 2) != 0 && airborne == 0) {
+            return 0;
+        }
+    }
+    if ((flags & 0x40004) != 0) {
+        if ((Func0C8B00() & 0x10) != 0 || IsTouchingGround() == 0) {
+            if ((Func0C8B00() & 0x10) == 0 || IsTouchingGround() == 0) {
+                return 0;
+            }
+        }
+    }
+    if (g_mob_battle_sys != nullptr) {
+        Mob* target = GetAimed();
+        if (target != nullptr && g_mob_battle_sys->Func156480(m_index44, target->m_index44) == 0 && (more & 6) != 0) {
+            if ((target->Func0C8B00() & 0x10) != 0 || target->IsTouchingGround() == 0) {
+                if ((target->Func0C8B00() & 0x10) == 0 || target->IsTouchingGround() == 0) {
+                    return 0;
+                }
+            }
+        }
+    }
+
+    // The combined attacks take their price from a file: ki, health or stamina.
+    int priced = 0;
+    unsigned short priceKind;
+    float price;
+    if (entry->m_receiverType4c == 11 || entry->m_receiverType4c == 12) {
+        if (MobFunc120520(this) == 0) {
+            const MobPriceFile* prices = reinterpret_cast<const MobPriceFile*>(g_mob_files->Func113D60(2));
+            if (prices != nullptr && prices->GetPrices() != nullptr) {
+                priced = 1;
+                if (entry->m_receiverType4c == 11) {
+                    priceKind = prices->GetPrices()[0].m_kind00;
+                    price = static_cast<float>(prices->GetPrices()[0].m_amount02);
+                } else {
+                    priceKind = prices->GetPrices()[1].m_kind00;
+                    price = static_cast<float>(prices->GetPrices()[1].m_amount02);
+                }
+            }
+        }
+        int stage = GetQuestCastValue();
+        if (stage < 0 && g_mob_battle_sys != nullptr) {
+            stage = g_mob_battle_sys->GetGoal()->m_stage928;
+        }
+        if (stage == 7) {
+            return 0;
+        }
+        if (m_sub6430.m_value200 == 0) {
+            return 0;
+        }
+        if (g_mob_battle_sys != nullptr && g_mob_battle_sys->GetLocalPlayers()->Func092800() != 0 && MobFunc818520(m_index44) != 0) {
+            return 0;
+        }
+        MobBattleSys* sys = g_mob_battle_sys;
+        if (sys != nullptr) {
+            for (int i = 0; i < 14; ++i) {
+                Mob* mob = sys->GetMob(i);
+                if (mob != nullptr && std::strcmp(reinterpret_cast<const char*>(mob->m_obj3f0) + 4, "DM2") == 0) {
+                    return 0;
+                }
+            }
+        }
+    }
+
+    // A state that is asked for already cannot be asked for again.
+    if ((m_flags5c & 8) != 0 && m_sub11d0.m_state3f0 == 0x1a && entry->m_receiverType4c == 5) {
+        return 0;
+    }
+    if ((m_flags5c & 0x100) != 0 && m_sub11d0.m_state3f0 == 0x1b && entry->m_receiverType4c == 5) {
+        return 0;
+    }
+    if (IsLowHealthFlag10() != 0 && m_sub11d0.m_state3f0 == 0x1c && entry->m_receiverType4c == 5) {
+        return 0;
+    }
+    if (IsLowHealthFlag200() != 0 && m_sub11d0.m_state3f0 == 0x1d && entry->m_receiverType4c == 5) {
+        return 0;
+    }
+    if ((m_flags5c & 0x1000) != 0 && m_sub11d0.m_state3f0 == 0x1e && entry->m_receiverType4c == 5) {
+        return 0;
+    }
+
+    // What it costs: ki, health and stamina.
+    int awoken = 0;
+    if (slot > -1) {
+        awoken = slot == 8;
+    } else if ((entry->m_buttonMask08 & 0x4000) != 0) {
+        awoken = 1;
+    }
+    int freeKi = 0;
+    if (g_mob_battle_sys != nullptr) {
+        freeKi = g_mob_battle_sys->Func155E80();
+    }
+    if (((m_flags58 & 0x20000) == 0 || awoken != 0) && freeKi == 0) {
+        if (priced != 0) {
+            if (priceKind == 0 && price > 0.0f && price > m_stats0b0.m_ki05c) {
+                return 0;
+            }
+        } else {
+            if (entry->m_kiCost40 != 0) {
+                float cost = static_cast<float>(entry->m_kiCost40);
+                if (cost < 0.0f || cost > m_stats0b0.m_ki05c) {
+                    return 0;
+                }
+            }
+            short limit = entry->m_kiLimit5c;
+            if (limit != 0) {
+                // Needs at least so much ki, or with a negative number at most.
+                if (limit > 0) {
+                    if (m_stats0b0.m_ki05c < static_cast<float>(limit)) {
+                        return 0;
+                    }
+                } else if (m_stats0b0.m_ki05c > static_cast<float>(-limit)) {
+                    return 0;
+                }
+            }
+        }
+    }
+    if ((m_flags58 & 0x40000) == 0) {
+        if (priced != 0) {
+            if (priceKind == 1 && price > 0.0f && price >= m_stats0b0.m_value50) {
+                return 0;
+            }
+        } else {
+            if (entry->m_healthCost42 != 0 && static_cast<float>(entry->m_healthCost42) >= m_stats0b0.m_value50) {
+                return 0;
+            }
+            short limit = entry->m_healthLimit50;
+            if (limit != 0) {
+                if (limit > 0) {
+                    if (static_cast<float>(limit) > m_stats0b0.m_value50) {
+                        return 0;
+                    }
+                } else if (static_cast<float>(-limit) < m_stats0b0.m_value50) {
+                    return 0;
+                }
+            } else if (entry->m_healthRate60 != 0.0f) {
+                float rate = MobFunc0C90D0(&m_stats0b0) * 0.01f;
+                if (entry->m_healthRate60 > 0.0f) {
+                    if (rate < entry->m_healthRate60) {
+                        return 0;
+                    }
+                } else if (rate > -entry->m_healthRate60) {
+                    return 0;
+                }
+            }
+        }
+    }
+    float scale = 1.0f;
+    if ((m_flags58 & 0x80000) == 0) {
+        float cost = static_cast<float>(entry->m_staminaCost54);
+        if (entry->m_buttonMask08 != 0x8000) {
+            MobBattleObj4AB8* rules = MobGetBattleObj4AB8();
+            if (rules != nullptr) {
+                scale = rules->Func64FE0(this);
+            }
+        }
+        if (priced != 0) {
+            cost = priceKind == 2 ? price : 0.0f;
+        }
+        cost *= scale;
+        if (cost > 0.0f && (cost >= m_stats0b0.m_hp0bc || Func0CFFE0() != 0)) {
+            return 0;
+        }
+    }
+    if (Timer1e38(4) > 0.0f && entry->m_receiverType4c == 7) {
+        return 0;
+    }
+    if (m_sub11d0.m_state3f0 == 0x34) {
+        if (entry->m_receiverType4c == 7) {
+            if (m_value1f40 == 0 && m_value1f38 != 0 && m_value1f3c <= 0.0f) {
+                return 0;
+            }
+        } else if ((m_value1f38 == 0 || m_value1f3c > 0.0f) && m_value1f40 != 0) {
+            return 0;
+        }
+    }
+
+    // The fighter the skill is linked to.
+    if ((more & 8) != 0 && (flags & 0x18) != 0) {
+        const MobLink* link = FindLinkEntry(GetSkillSlot());
+        if (link == nullptr) {
+            return 0;
+        }
+        Mob* mob = link->m_mob;
+        if (mob == nullptr) {
+            return 0;
+        }
+        if (g_mob_battle_sys != nullptr && g_mob_battle_sys->Func156480(m_index44, mob->m_index44) != 0) {
+            return 0;
+        }
+        if (static_cast<unsigned int>(mob->m_sub11d0.m_state3f0 - 0x2c) > 1) {
+            return 0;
+        }
+    }
+    if ((more & 0x10) != 0 && (m_flags60 & 0x40000) == 0) {
+        return 0;
+    }
+    if ((flags & 0x40000000) != 0 && (flags & 0x18) != 0 && FindLinkEntry(GetSkillSlot()) == nullptr) {
+        return 0;
+    }
+    if ((flags & 0x18) == 0x18) {
+        if ((m_flags54 & 0x10000) == 0 && (m_flags54 & 0x80000000) == 0 && (m_flags54 & 0x20000) == 0 && (m_flags5c & 0x4000) == 0) {
+            return 0;
+        }
+    } else if ((flags & 8) != 0) {
+        if ((m_flags54 & 0x10000) == 0 && (m_flags54 & 0x80000000) == 0 && (m_flags5c & 0x4000) == 0) {
+            return 0;
+        }
+    } else if ((flags & 0x10) != 0 && (m_flags54 & 0x20000) == 0) {
+        return 0;
+    }
+    if ((flags & 0x200000) != 0 && (m_flags58 & 0x1000000) == 0) {
+        return 0;
+    }
+    if ((flags & 0x100000) != 0) {
+        Mob* target = GetAimed();
+        if (target == nullptr || MobStateFunc120BB0(target->m_sub11d0.m_state3f0) == 0) {
+            return 0;
+        }
+    }
+
+    // The distance to the target: 0x40 far, 0x20 near, 0x80000 not too far.
+    if ((flags & 0x80020) == 0 || (flags & 0x40) == 0) {
+        if (GetAimed() != nullptr || m_sub1fd0.Func10F260() != nullptr) {
+            float nearBy = 4.0f;
+            float farOff = 4.0f;
+            const MobReach* reach = reinterpret_cast<const MobReach*>(Action().m_bacSlots28[4]);
+            if (reach != nullptr) {
+                nearBy = reach->m_near38;
+                farOff = reach->m_far48;
+                Mob* target = GetAimed();
+                if (target != nullptr && (target->m_mode40 == 1 || target->m_mode40 == 2)) {
+                    nearBy = reach->m_nearBig4c;
+                }
+            }
+            nearBy *= nearBy;
+            farOff *= farOff;
+            Eva::EmVector from = Eva::EmMathConst::vW;
+            Eva::EmVector to;
+            MobGetTargetPos(&m_sub1fd0, &to);
+            if (m_body4d8 != nullptr) {
+                m_body4d8->vf66(&from, 1);
+            }
+            Mob* target = GetAimed();
+            if (target != nullptr && (target->m_mode40 == 0 || target->m_mode40 == 3) && m_sub1fd0.m_kind31c != 0xc &&
+                target->m_sub1fd0.m_kind31c != 0xc) {
+                from = m_pos1a70;
+                to = target->m_pos1a70;
+            }
+            float distance = MobLengthSquared(from - to);
+            if ((flags & 0x40) != 0) {
+                if (distance <= nearBy) {
+                    return 0;
+                }
+            } else if ((flags & 0x20) != 0) {
+                if (distance > nearBy) {
+                    return 0;
+                }
+            } else if ((flags & 0x80000) != 0 && distance > farOff) {
+                return 0;
+            }
+        } else if ((flags & 0x20) != 0 || (flags & 0x80000) != 0) {
+            return 0;
+        }
+    }
+
+    // Only while transformed, or only while not.
+    if ((flags & 0x180) != 0x180) {
+        if ((flags & 0x80) != 0 && (m_stats0b0.m_flags00 & 0x10) != 0) {
+            return 0;
+        }
+        if ((flags & 0x100) != 0) {
+            if ((m_stats0b0.m_flags00 & 0x10) == 0) {
+                return 0;
+            }
+            int own = FindCommandSlot(file);
+            short level = entry->m_formLevel64;
+            if (level > 0) {
+                int next = 0;
+                int last = 0;
+                int later = 0;
+                if (own > -1) {
+                    const MobStatsB0::SkillData* data = m_stats0b0.GetSkills()[own].m_data00;
+                    if (data != nullptr) {
+                        next = level + data->m_firstKind3a;
+                        later = data->m_firstKind3a < m_sub1fd0.m_kind31c;
+                        last = data->m_firstKind3a + data->m_count3c;
+                    }
+                }
+                // The game compares the result of the comparison above, not the kind.
+                if (next <= m_sub1fd0.m_kind31c && later <= m_sub1fd0.m_kind31c && m_sub1fd0.m_kind31c < last) {
+                    return 0;
+                }
+            }
+            if (entry->m_form66 > -1 && m_sub1fd0.m_kind31c != entry->m_form66) {
+                return 0;
+            }
+        }
+    }
+    if ((flags & 0x200) != 0 && (m_flags64 & 1) == 0) {
+        return 0;
+    }
+    if ((flags & 0x400) != 0 && (m_flags58 & 1) != 0) {
+        return 0;
+    }
+    if ((flags & 0x800) != 0 && (m_flags58 & 2) != 0) {
+        return 0;
+    }
+    if ((flags & 0x1000) != 0) {
+        int frame = static_cast<short>(MobActionGetFrame(&Action()) >> 16);
+        if ((m_flags54 & 0x80000) == 0 || Action().IsInCancelWindow(0x10, frame) == 0) {
+            return 0;
+        }
+    }
+    if ((flags & 0x10000) != 0 && (m_flags54 & 0x20000000) == 0) {
+        return 0;
+    }
+    if ((flags & 0x20000) != 0 && (m_flags54 & 0x40000000) == 0) {
+        return 0;
+    }
+    if ((flags & 0x400000) != 0) {
+        Mob* target = GetAimed();
+        if (target == nullptr) {
+            return 0;
+        }
+        if (g_mob_battle_sys != nullptr && g_mob_battle_sys->Func156480(m_index44, target->m_index44) != 0) {
+            return 0;
+        }
+    }
+    if ((more & 0x20) != 0 && m_sub1fd0.Func10F260() == nullptr) {
+        return 0;
+    }
+    if ((flags & 0x800000) != 0 && (m_flags58 & 0x4000000) != 0) {
+        return 0;
+    }
+
+    // Only while shots of the skill are out, or only while there are none.
+    if ((flags & 0x1000000) != 0) {
+        int own = FindCommandSlot(file);
+        if (own <= -1) {
+            return 0;
+        }
+        const MobStatsB0::SkillData* data = m_stats0b0.GetSkills()[own].m_data00;
+        if (entry->m_value2e == 3) {
+            int type = -1;
+            int id = 0;
+            int level = 0;
+            if (data != nullptr) {
+                type = data->GetType();
+                id = static_cast<short>(data->m_id0a);
+                level = MobGetSkillLevel(this, id, data->GetKind());
+            }
+            Shot::Manager* shots = g_shotManager14157f960;
+            int count = shots->CountActiveByOwner(type, id, this);
+            int ready = 0;
+            for (int i = 0; i < count; ++i) {
+                if (static_cast<unsigned int>(shots->FindActor(type, id, this, i)->vf32() - 0x15) <= 0xb) {
+                    ++ready;
+                }
+            }
+            if (type != 5) {
+                return 0;
+            }
+            if (id != 0x461 && id != 0x94e) {
+                return 0;
+            }
+            if (ready < (level <= 3 ? 1 : (level >= 8 ? 3 : 2))) {
+                return 0;
+            }
+        } else {
+            const std::vector<Shot::IActor*>& actors = reinterpret_cast<const std::vector<Shot::IActor*>*>(m_vec18a0)[own];
+            if (actors.size() == 0) {
+                return 0;
+            }
+            int type = -1;
+            int id = 0;
+            if (data != nullptr) {
+                type = data->GetType();
+                id = static_cast<short>(data->m_id0a);
+            }
+            if (type != actors[0]->vf30()) {
+                return 0;
+            }
+            if (id != actors.at(0)->vf31()) {
+                return 0;
+            }
+        }
+    } else if (entry->m_value2e == 3) {
+        int own = FindCommandSlot(file);
+        int type = -1;
+        int id = 0;
+        if (own != -1) {
+            const MobStatsB0::SkillData* data = m_stats0b0.GetSkills()[own].m_data00;
+            if (data != nullptr) {
+                type = data->GetType();
+                id = static_cast<short>(data->m_id0a);
+            }
+        }
+        // Small, middle or large, by the last two digits of the action.
+        int size = 0;
+        int action = entry->m_bacId20 % 100;
+        int ground[3] = {60, 30, 0};
+        int air[3] = {65, 35, 5};
+        for (int i = 0; i < 3; ++i) {
+            if (action == ground[i] || action == air[i]) {
+                size = i;
+                break;
+            }
+        }
+        Shot::Manager* shots = g_shotManager14157f960;
+        int count = shots->CountActiveByOwner(type, id, this);
+        int first[3] = {201, 101, 1};
+        int last[3] = {212, 112, 12};
+        for (int i = 0; i < count; ++i) {
+            int entryId = shots->FindActor(type, id, this, i)->vf32();
+            if (entryId >= first[size] && entryId <= last[size]) {
+                return 0;
+            }
+        }
+    }
+    if ((flags & 0x2000000) != 0 && Func0CFFE0() != 0) {
+        return 0;
+    }
+
+    // Room above the fighter, and between the ground and the ceiling.
+    if ((flags & 0x4000000) != 0) {
+        float ceiling = m_owned4e0 != nullptr ? m_owned4e0->m_ceilingHeightb4 : 0.0f;
+        if (ceiling - m_pos1a70.y < 11.5f) {
+            return 0;
+        }
+    }
+    if ((flags & 0x8000000) != 0) {
+        float ceiling = m_owned4e0 != nullptr ? m_owned4e0->m_ceilingHeightb4 : 0.0f;
+        float ground = m_owned4e0 != nullptr ? m_owned4e0->m_groundHeightb0 : 0.0f;
+        if (ceiling - ground < 11.5f) {
+            return 0;
+        }
+    }
+
+    // Skills that work once only.
+    if ((flags & 0x10000000) != 0) {
+        MobUsedSkills* record = g_mob_battle_stats->Func177050(m_index44);
+        int kind = 0;
+        int own = -1;
+        if (slot > -1) {
+            switch (slot) {
+            case 0:
+            case 1:
+            case 2:
+            case 3:
+            case 7:
+                kind = 0;
+                break;
+            case 4:
+            case 5:
+                kind = 1;
+                break;
+            case 6:
+                kind = 2;
+                break;
+            case 8:
+                kind = 5;
+                break;
+            }
+            own = slot;
+        } else {
+            switch (entry->m_buttonMask08) {
+            case 0x100:
+                own = 0;
+                break;
+            case 0x200:
+                own = 1;
+                break;
+            case 0x400:
+                own = 2;
+                break;
+            case 0x800:
+                own = 3;
+                break;
+            case 0x1000:
+                own = 4;
+                kind = 1;
+                break;
+            case 0x2000:
+                own = 5;
+                kind = 1;
+                break;
+            case 0x4000:
+                own = 8;
+                kind = 5;
+                break;
+            case 0x8000:
+                own = 6;
+                kind = 2;
+                break;
+            }
+        }
+        std::unordered_set<int> used;
+        record->Func1771B0(kind, &used);
+        if (own > -1 && used.find(static_cast<short>(m_stats0b0.GetSkills()[own].m_data00->m_id0a)) != used.end()) {
+            return 0;
+        }
+    }
+    if ((flags & 0x20000000) != 0) {
+        Mob* target = GetAimed();
+        if (target == nullptr || target->m_stats0b0.m_value50 / target->m_stats0b0.m_factor054 > 0.25f) {
+            return 0;
+        }
+    }
+    if ((flags & 0x80000000) != 0) {
+        Mob* target = GetAimed();
+        if (target == nullptr || (target->m_flags68 & 0x20) == 0) {
+            return 0;
+        }
+    }
+    if ((more & 1) != 0) {
+        int own = FindCommandSlot(file);
+        int id = 0;
+        int kind = 0;
+        if (own != -1) {
+            const MobStatsB0::SkillData* data = m_stats0b0.GetSkills()[own].m_data00;
+            if (data != nullptr) {
+                kind = data->GetKind();
+                id = static_cast<short>(data->m_id0a);
+            }
+        }
+        if (entry->m_level13 > MobGetSkillLevel(this, id, kind)) {
+            return 0;
+        }
+    }
+    if (entry->m_targetChara12 != 0) {
+        Mob* target = GetAimed();
+        if (target != nullptr && target->m_obj3f0 != nullptr &&
+            entry->m_targetChara12 != reinterpret_cast<const unsigned char*>(target->m_obj3f0)[0x1b]) {
+            return 0;
+        }
+    }
+    if (entry->m_exclusion53 != 0 && MobIsExcluded(g_mob_exclusions, entry->m_exclusion53, -1) != 0) {
+        return 0;
+    }
+    if (entry->m_receiverType4c == 6 && g_mob_ult_blocker->IsBlocked() != 0) {
+        return 0;
+    }
+    if (entry->m_receiverType4c == 12 && m_sub_b10.Func1088F0() == 0) {
+        return 0;
+    }
+    MobBattleSys* battle = g_mob_battle_sys;
+    if (battle != nullptr && battle->GetLocalPlayers()->Func0928D0() != 0 && battle->m_subd5e0.Func1A2660(m_sub1fd0.m_kind31c) != 0) {
+        int own = slot != -1 ? slot : FindCommandSlot(file);
+        if (battle->m_subd5e0.Func1A24B0(m_index44, own) == 0) {
+            return 0;
+        }
+    }
+    return 1;
 }
 
 }  // namespace Battle
