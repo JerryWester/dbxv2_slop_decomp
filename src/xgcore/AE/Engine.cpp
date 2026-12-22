@@ -81,7 +81,6 @@ static_assert(sizeof(Stream) == 0xf090, "Stream size");
 
 namespace {
 
-Engine* s_engine = nullptr;
 
 class ScopedCS {
 public:
@@ -93,6 +92,8 @@ private:
 };
 
 }  // namespace
+
+IEngine* s_engine = nullptr;
 
 IEngine* GetEngine() { return s_engine; }
 
@@ -115,11 +116,6 @@ void Finalize() {
         if (s_engine) delete s_engine;
         s_engine = nullptr;
     }
-}
-
-ErrorCode Sync() {
-    if (s_engine) s_engine->Sync();
-    return kErrorCode_Success;
 }
 
 EngineStatus GetStatus() { return s_engine ? kEngineStatus_Running : kEngineStatus_Stopped; }
@@ -154,9 +150,9 @@ float AmpRatioToDecibels(float ratio) {
     return log10f(ratio) * 20.0f;
 }
 
-IXAudio2* GetXAudio2() { return s_engine ? s_engine->GetXAudio2() : nullptr; }
+IXAudio2* GetXAudio2() { return s_engine ? static_cast<Engine*>(s_engine)->GetXAudio2() : nullptr; }
 
-IXAudio2MasteringVoice* GetXAudio2MasteringVoice() { return s_engine ? s_engine->GetMasteringVoice() : nullptr; }
+IXAudio2MasteringVoice* GetXAudio2MasteringVoice() { return s_engine ? static_cast<Engine*>(s_engine)->GetMasteringVoice() : nullptr; }
 
 inline Engine::Engine() : m_xaudio2(nullptr), m_mastering(nullptr), m_module(nullptr) {
     m_module = LoadLibraryExW(L"XAudio2_7.dll", nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32);

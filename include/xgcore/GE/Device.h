@@ -166,6 +166,15 @@ struct EngineDesc {
     int depth_texture;  // 0x20 1: the main depth buffer can be read as a texture
 };
 
+// Slot 6 of the engine; collects the command units of a frame. GUESS: the name.
+class ICommandQueue {
+public:
+    virtual void vf00() = 0;
+    virtual void vf01() = 0;                                  // when the mode is reset
+    virtual void vf02(CmdUnit* unit, unsigned int unk) = 0;   // at the start of a frame
+    virtual void vf03() = 0;                                  // at the end of a frame
+};
+
 class XGCORE_API Engine {
 public:
 #ifdef XGCORE_EXPORTS
@@ -181,7 +190,9 @@ public:
     // Slots 1..23 are pure virtual and not named yet.
     virtual void vf01() = 0; virtual void vf02() = 0;
     virtual ErrorCode Reset() = 0;           // [3] GUESS name
-    virtual void vf04() = 0; virtual void vf05() = 0; virtual void vf06() = 0;
+    virtual void vf04() = 0;
+    virtual void vf05(float elapsed) = 0;    // [5] end of a frame
+    virtual ICommandQueue* vf06() = 0;
     virtual void vf07() = 0;
     virtual int NeedsReset() = 0;            // [8] GUESS name
     virtual void vf09() = 0;
@@ -195,7 +206,8 @@ public:
     virtual void vf19() = 0;
     virtual EngineContext* GetContext() = 0;  // [20] GUESS name
     virtual RawSurface* GetBackBuffer(unsigned int index) = 0;  // [21] GUESS name
-    virtual void vf22() = 0; virtual void vf23() = 0;
+    virtual RawSurface* vf22(unsigned int index) = 0;  // GUESS: the depth buffer of a window
+    virtual void vf23() = 0;
     virtual unsigned int RegisterUserCommand(UserCommandFunc func) = 0;  // [24] GUESS name
     virtual void UnregisterUserCommand(unsigned int id) = 0;             // [25] GUESS name
     virtual void vf26() = 0; virtual void vf27() = 0; virtual void vf28() = 0;

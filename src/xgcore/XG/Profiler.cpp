@@ -3,7 +3,7 @@
 namespace XG {
 namespace Profiler {
 
-static IProfiler* s_profiler;  // dat_1805d2d68
+IProfiler* s_profiler;  // dat_1805d2d68
 
 void AttachProfiler(IProfiler* profiler) {
     s_profiler = profiler;
@@ -17,12 +17,6 @@ void DetachProfiler() {
         s_profiler->OnDetach();
         delete s_profiler;
         s_profiler = nullptr;
-    }
-}
-
-void Sync() {
-    if (s_profiler) {
-        s_profiler->OnSync();
     }
 }
 

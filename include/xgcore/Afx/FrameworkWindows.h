@@ -35,8 +35,8 @@ public:
     virtual void vf55(void* window);
     virtual void vf56(void* unk0, void* unk1);
     virtual void vf57();
-    virtual ErrorCode vf62();
-    virtual ErrorCode vf63();
+    virtual void vf62();
+    virtual void vf63();
     virtual ErrorCode Create();
     virtual void Release();
     virtual ErrorCode ResetDevice();

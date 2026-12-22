@@ -10,17 +10,39 @@ namespace Afx {
 class Profile;
 class AppEvent;
 class IEvent;
+
+// Size and refresh rate of one window; 0 is the current one. GUESS: field names.
+struct WindowMode {
+    unsigned int width;
+    unsigned int height;
+    int refresh_numerator;
+    int refresh_denominator;
+};
+
 struct FrameCounter {
     int index;
     int count;
 };
-enum AspectMode { };
-enum ScalingMode { };
+// The values are those of System/AspectMode and System/ScalingMode. GUESS: names.
+enum AspectMode {
+    ASPECT_SCREEN = 0,
+    ASPECT_4_3 = 1,
+    ASPECT_16_9 = 2,
+    ASPECT_16_10 = 3,
+    ASPECT_21_9 = 4,
+};
+enum ScalingMode {
+    SCALING_FIXED = 0,
+    SCALING_FULL_SCREEN = 1,
+    SCALING_LETTER_BOX = 2,
+};
 
 // Sizes of one window. GUESS: field names.
 struct ScreenInfo {
-    unsigned char unk00[0x18];
-    int screen_width;     // 0x18
+    int unk00[2];
+    void* color_surface;  // 0x08 back buffer and depth buffer of this frame
+    void* depth_surface;  // 0x10
+    int screen_width;      // 0x18
     int screen_height;    // 0x1c
     int client_x;         // 0x20
     int client_y;         // 0x24
@@ -36,20 +58,32 @@ struct ScreenInfo {
     float aspect_ratio;   // 0x4c
 };
 
+// Indices into a table of 60 and 30 frames per second.
+struct RefreshRate {
+    int refresh_index;
+    int frame_index;
+    int unk08;
+};
+
 // How the swap chain is set up. GUESS: field names.
 struct DisplayDesc {
     float refresh_rate;  // 0x00 twice frame_rate while the framework doubles it
     float frame_rate;    // 0x04
-    int unk08;
-    int unk0c;
+    int drop_frames;     // 0x08
+    int unk0c;           // vsync
     int unk10;
     int window_mode;     // 0x14 above 1: every window has its own surfaces
-    int width;           // 0x18
-    int height;          // 0x1c
-    unsigned char unk20[0x50];  // the sizes of windows 1 to 3 start here, 16 bytes each
+    WindowMode windows[4];    // 0x18 1 to 3 are used with Graphics/MultiDisplay
+    int multisample_count;    // 0x58
+    int multisample_quality;  // 0x5c
+    int has_size;        // 0x60 width and height were set
+    int scaling;         // 0x64 1 for System/ScalingMode LetterBox, else 0
+    float gamma;         // 0x68
+    int vsync_threshold; // 0x6c
     int fullscreen;      // 0x70
     int unk74;
 
+    void SetRefreshRate(RefreshRate rate);
     // Refreshes per frame, 1 unless the rates divide evenly.
     int GetInterval() const;
 };
@@ -59,14 +93,9 @@ struct DisplayState {
     int y;       // 0x04
     int width;   // 0x08
     int height;  // 0x0c
-    int unk10[3];
-};
-
-// Indices into a table of 60 and 30 frames per second.
-struct RefreshRate {
-    int refresh_index;
-    int frame_index;
-    int unk08;
+    int split;     // 0x10 System/SplitScreenMode, 0 to 7
+    float split_x; // 0x14 position of the split, -1 to 1
+    float split_y; // 0x18
 };
 
 // Application framework. GUESS: the names of the virtual slots (only the
@@ -76,7 +105,7 @@ class XGCORE_API IFramework {
 public:
     IFramework();
     virtual ~IFramework();
-    virtual void vf01() = 0;
+    virtual ErrorCode vf01(int argc, void* argv, IEvent* event) = 0;  // GUESS: names; starts everything
     virtual void vf02(void* listener) = 0;  // GUESS: adds a listener (HudCockpit ctor)
     virtual void vf03(void* listener) = 0;
     virtual void vf04() = 0;

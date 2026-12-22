@@ -213,22 +213,6 @@ void Scheduler::execute(Section& section) {
 
 // ---- profiling stats ----
 
-struct PA_Stats {
-    unsigned char data[0x12000];
-    unsigned long long unk12000;
-    unsigned int unk12008;
-    unsigned int worker_count;
-    LARGE_INTEGER start_time;
-    unsigned long long unk12018;
-};
-
-struct PA_StatsBuffer {
-    PA_Stats stats[2];
-    unsigned int current;
-};
-
-extern PA_StatsBuffer g_pa_buffer;  // dat_1805d3dc0 (current at dat_1805f7e00)
-
 XGCORE_API PA_Stats& PA_GetCurrentStats() { return g_pa_buffer.stats[g_pa_buffer.current]; }
 
 XGCORE_API const PA_Stats& PA_GetStats() { return g_pa_buffer.stats[g_pa_buffer.current == 0]; }
@@ -261,7 +245,7 @@ void PA_SendSignal(int signal) {
         break;
     }
     case 4:
-        g_pa_buffer.current = (g_pa_buffer.current == 0);
+        PA_FlipStats();
         break;
     }
 }

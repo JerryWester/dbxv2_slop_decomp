@@ -146,8 +146,8 @@ ErrorCode FrameworkWindows::ResetDevice() {
     }
     if (changed) {
         if (!before.fullscreen && !wanted.fullscreen) {
-            if (before.width != wanted.width || before.height != wanted.height) {
-                resizeWindow(wanted.width, wanted.height);
+            if (before.windows[0].width != wanted.windows[0].width || before.windows[0].height != wanted.windows[0].height) {
+                resizeWindow(wanted.windows[0].width, wanted.windows[0].height);
             }
         } else if (before.fullscreen != wanted.fullscreen) {
             applyWindowStyle(false);
@@ -215,7 +215,7 @@ void FrameworkWindows::applyWindowStyle(bool restore) {
     DWORD style = getWindowStyle();
     SetWindowLongW(m_windows[0], GWL_STYLE, style);
     RECT rect;
-    SetRect(&rect, 0, 0, m_display.width, m_display.height);
+    SetRect(&rect, 0, 0, m_display.windows[0].width, m_display.windows[0].height);
     AdjustWindowRect(&rect, style, FALSE);
     if (m_profile.GetImpl()->FindKey("Graphics/Display/FullScreen").GetInt() == 2) {
         rect.right = GetSystemMetrics(SM_CXSCREEN);

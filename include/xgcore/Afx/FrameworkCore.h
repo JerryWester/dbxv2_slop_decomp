@@ -2,9 +2,13 @@
 // The part of the application framework that does not depend on the platform.
 // GUESS: the class name and all member names.
 #include <windows.h>
+#ifndef XG_GE_CMDUNIT_EXPORT_NAMES
+#define XG_GE_CMDUNIT_EXPORT_NAMES
+#endif
 #include "Afx/AppEvent.h"
 #include "Afx/IFramework.h"
 #include "Afx/Profile.h"
+#include "GE/Device.h"
 
 namespace XG {
 namespace Afx {
@@ -32,7 +36,7 @@ struct FrameStamps {
 class FrameworkCore : public IFramework {
 public:
     virtual ~FrameworkCore();
-    virtual void vf01();
+    virtual ErrorCode vf01(int argc, void* argv, IEvent* event);
     virtual void vf02(void* listener);
     virtual void vf03(void* listener);
     virtual void vf04();
@@ -83,9 +87,9 @@ public:
     virtual int vf58();
     virtual int vf59();
     virtual void vf60(int enable);
-    virtual void vf61();
-    virtual ErrorCode vf62();         // GUESS: the result type
-    virtual ErrorCode vf63();
+    virtual void vf61(int, void*) {}
+    virtual void vf62();              // creates the keys of the profile
+    virtual void vf63();              // reads the profile
     virtual ErrorCode Create();       // [64]
     virtual void Release();           // [65]
     virtual ErrorCode ResetDevice();  // [66]
@@ -96,10 +100,12 @@ protected:
     void flipStamps();
     void pushStamp(int point);
     void updateFrameCounter();
-    void updateScreens();  // 0x1800c3240
+    void updateScreens();
+    void resetScreen(ScreenInfo& screen);
+    int getInt(const char* name) const;
 
-    int m_unk08;
-    void* m_unk10;
+    int m_argc;
+    void* m_argv;               // 0x10
     AppEvent m_event;           // 0x18
     HANDLE m_thread;            // 0x40
     HANDLE m_events[3];         // 0x48
@@ -129,11 +135,11 @@ protected:
     int m_interval;             // 0x81c
     int m_unk820;
     int m_unk824;
-    __int64 m_device[3];        // 0x828 a GE::DeviceWin32Dx11
-    __int64 m_cmd_unit[2];      // 0x840 a GE::SharedCmdUnit
+    GE::DeviceWin32Dx11 m_device;  // 0x828
+    GE::SharedCmdUnit m_cmd_unit;  // 0x840
     FrameStamps m_stamps[16];   // 0x850
-    int m_unk1950;
-    int m_unk1954;
+    int m_frames;               // 0x1950 since the last whole frame
+    int m_last_frames;          // 0x1954
     int m_double_allowed;       // 0x1958
     int m_doubled;              // 0x195c
 };
