@@ -4695,6 +4695,14 @@ complete = true
 functions = ["0x14046ad20", "0x14046ad50", "0x14046ad60", "0x14046adb0"]
 
 [[unit]]
+name = "Game/MatchingLobby/NeMobStateReqEvent"
+complete = true
+functions = [
+  "0x140465c00", "0x140465cf0", "0x140465d30", "0x140465db0",
+  "0x140465e40", "0x140465ee0",
+]
+
+[[unit]]
 name = "Game/MatchingLobby/NetPacketBase"
 inline_level = 2
 complete = true

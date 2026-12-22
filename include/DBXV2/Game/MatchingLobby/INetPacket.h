@@ -26,7 +26,6 @@ public:
 
     const void* m_data08;
     int m_size10;
-    unsigned char m_unknown14[4];
 };
 static_assert(sizeof(NetPacketBase) == 0x18, "observed wrapper/getter contract");
 

@@ -12398,6 +12398,22 @@ discoveries = ["#1190 one local scratch lifetime compile matched49byte G but did
 
 [[unit]]
 module = "DBXV2"
+name = "Game/MatchingLobby/NeMobStateReqEvent"
+band = 2
+reason = "#1594: exploration queue, prospective (band 2). Class expansion of the deleting-destructor-only group NeMobStateReqEvent / Singleton<NeMobStateReqEvent>; its packet class CPacketMobStatusReq was matched in #1180."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1594: vtable 0x141099eb0 (12 slots) and Singleton vtable 0x141099f18 at +0x40, instance dat_14158b370. Own bodies: constructor 0x140465c00, Singleton ??_G 0x140465cf0, ??_G 0x140465d30, vf05 (receive) 0x140465db0, Request 0x140465e40 (called from 0x14046cb70), vf03 (send) 0x140465ee0. Slot 1 is the ICF body shared_vfunc_140203AC0 (inlined into the constructor), slots 2, 4, 6, 8..11 and GetPacketType 0x140088800 (returns 2) are ICF bodies and stay unassigned. Functions from 0x140466090 on have callers near the profile events and are not part of this class."
+scope_functions = ["0x140465c00", "0x140465cf0", "0x140465d30", "0x140465db0", "0x140465e40", "0x140465ee0"]
+class_recovery = "partial"
+recovery_notes = "6/6 exact. Layout (0x60 bytes: INetworkEvent 0x40, Singleton 0x8, vector of 16-byte entries), virtual interface and ownership reviewed. The object at dat_1415851d8, the meaning of entry field +0x04 (3) and the result of NetworkManager 0x14046b550 are unknown; Request, RequestTo and vfNN are placeholder names."
+behavior = "Matching-lobby event of packet type 2. Request(session) queues a request under the monitor; the per-frame slot 3 fills in the own session slot and the next sequence, sends each queued request through the network manager and empties the queue. On receive (slot 5) it records the sequence and, when the object at dat_1415851d8 exists and its slot 1 allows it, passes the own character entry (id 0) to NeMobStateRecvEvent for the sender's session."
+elapsed_hours = 0.3
+iterations = 8
+discoveries = ["#1594: a byte array in NetPacketBase (the explicit tail padding m_unknown14[4]) gave every sender with a local packet a /GS cookie; retail has none. The member was removed, the size stays 0x18 by alignment.", "#1594: NetPacketHead has a constructor that clears +0x03 and +0x04; the payload constructor then clears the whole payload and writes type and session. Retail keeps the dead stores.", "#1594: the sender reads the entry's target and flag into locals right after copying the entry; reading them at the Send call loads them from the stack."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/MatchingLobby/NetPacketBase"
 band = 2
 reason = "#1189 C-0041 necessary manually scoped shared prerequisite for eight MatchingLobby packet TUs.65 ready entries outside authorized scope; generated INetPacket rank88/G49 and Factory89 do not establish standalone TU boundaries. Initial five-start229byte scope reviewed; unrelated57byte46c3f0 dropped with claim comment. Real four-root172bytes/largest90,band2,implementation1.875/setup8/total9.875; class/header provider boundaries now known. No bare deleting-destructor-only TU."
