@@ -3801,6 +3801,14 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Event/Boot"
+complete = true
+functions = [
+  "0x14038a6c0", "0x140396aa0", "0x140396ae0", "0x140396b00",
+  "0x140396b20", "0x140396bc0",
+]
+
+[[unit]]
 name = "Game/Event/EditCharacter"
 functions = [
   "0x1403977d0", "0x1403979d8", "0x1403979f0", "0x140397b00",

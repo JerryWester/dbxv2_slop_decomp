@@ -10644,6 +10644,21 @@ discoveries = ["Claim #560 expanded RichPresenceServer from 3/3 to 7/10 exact (+
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Event/Boot"
+band = 1
+reason = "Claim #1637: class expansion through the RTTI and vtables of the event phases (vtable 0x140fd8eb8); Game/Event area assigned by the coordinator."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Vtable 0x140fd8eb8, direct base IPhase; +0x08 number of the next phase, 0x10 bytes by the factory's allocation. Slot 0 is the deleting destructor of IPhase itself (0x14038a6c0), listed here; slot 5 is a folded getter (0x140043140)."
+scope_functions = ["0x14038a6c0", "0x140396aa0", "0x140396ae0", "0x140396b00", "0x140396b20", "0x140396bc0"]
+class_recovery = "partial"
+recovery_notes = "6/6 listed functions are exact (0x143 bytes). The relocations map one-to-one. The object behind 0x14004b310 (next to CAppInitialize) has guessed names."
+behavior = "First phase after a start or a reset. Start picks the next phase (1, 0x22, 0x1a or 0x1b) and the kind of initialization (1 to 3) from the reset mode; Update and IsFinished forward to the initializer; Finish marks the reset as finished."
+elapsed_hours = 0.1
+iterations = 1
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Event/EditCharacter"
 band = 3
 blockers = ["Only local register/scheduling/block-order differences remain after the documented hypotheses; needs new evidence (a matched sibling with the same pattern, or the call-boundary evidence named in deferred_reason) before another attempt."]

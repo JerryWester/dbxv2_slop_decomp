@@ -17871,11 +17871,11 @@
 0x1403967b1 0x5 frag_1403967b1 kind=frag
 0x1403967b6 0xb frag_1403967b6 kind=frag
 0x1403967d0 0x2c4 sub_1403967d0 kind=func
-0x140396aa0 0x3b XG::SingletonObj<class_XG::Game::Menu::MenuDArtSound>::vf01 kind=func  # guess
-0x140396ae0 0x15 XG::Game::Event::Boot::vf04 kind=func  # guess
-0x140396b00 0x17 XG::Game::Event::Boot::vf03 kind=func  # guess
-0x140396b20 0x94 XG::Game::Event::Boot::vf01 kind=func  # guess
-0x140396bc0 0x17 XG::Game::Event::Boot::vf02 kind=func  # guess
+0x140396aa0 0x3b ?Create@Boot@Event@Game@XG@@SAPEAVIPhase@234@H@Z kind=func
+0x140396ae0 0x15 ?Finish@Boot@Event@Game@XG@@UEAAXXZ kind=func
+0x140396b00 0x17 ?IsFinished@Boot@Event@Game@XG@@UEAAHXZ kind=func
+0x140396b20 0x94 ?Start@Boot@Event@Game@XG@@UEAAXXZ kind=func
+0x140396bc0 0x17 ?Update@Boot@Event@Game@XG@@UEAAXXZ kind=func
 0x140396be0 0x67 ??_G?$SingletonObj@VDArtBookResource@Menu@Game@XG@@@XG@@UEAAPEAXI@Z kind=func  # medium
 0x140396c50 0x67 ??_G?$SingletonObj@VMenuDArtSound@Menu@Game@XG@@@XG@@UEAAPEAXI@Z kind=func  # medium
 0x140396cc0 0x167 XG::Game::Event::DArtBook::vf00 kind=func  # guess
