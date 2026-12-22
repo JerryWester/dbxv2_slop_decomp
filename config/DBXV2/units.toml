@@ -3327,6 +3327,14 @@ complete = false
 functions = ["0x14030b350", "0x14030aea0", "0x14030cce0", "0x14030cd90", "0x14030c750", "0x14030ca20", "0x14030c580", "0x14030d190"]
 
 [[unit]]
+name = "XG/MapConstraint"
+complete = false
+functions = [
+  "0x140316630", "0x140316670", "0x140316710", "0x140316720",
+  "0x140316740", "0x1403169a0", "0x140316d30",
+]
+
+[[unit]]
 name = "XG/MapFileEva"
 complete = true
 functions = [

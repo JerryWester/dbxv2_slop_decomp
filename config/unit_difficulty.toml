@@ -8847,6 +8847,23 @@ discoveries = ["Closing and releasing are defined inside the class: both are inl
 
 [[unit]]
 module = "DBXV2"
+name = "XG/MapConstraint"
+band = 3
+reason = "Claim #1769: 7 functions, the largest 0x384 bytes (GetBodies); reads named values of the map file and hands joint data to the physics library."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All of XG::MapConstraint: constructor, deleting destructor, the virtual slots (1 and 2 are one folded function, 3 is 0x140316710), Create, GetBodies and the entry into the delete queue. The five callers that build the joint data (0x140314a60 to 0x140315af0) and the owners (0x140324550, 0x140325ee0) are not read."
+scope_functions = ["0x140316630", "0x140316670", "0x140316710", "0x140316720", "0x140316740", "0x1403169a0", "0x140316d30"]
+class_recovery = "partial"
+recovery_notes = "Layout complete (0x28 bytes): physics world, node, named values, joint handle. Which of slots 1 and 2 means what is not known; names are guesses."
+behavior = "A joint of a map: finds its two nodes by the values Object, Node, PositionA and PositionB (@self and @parent are special), climbs to the nearest breakable parent that has a body and moves the points along, adds the joint at once or by the command queue, optionally with a Max Impulse at which it breaks, forgets its handle when the world drops it and queues itself for deletion."
+elapsed_hours = 0.4
+iterations = 45
+discoveries = ["MapNode +0x20 is the parent node and +0xd0 the matrix to it.", "The value reader for vectors must be one conditional expression: it then builds a temporary in memory.", "AddConstraint and QueueConstraint are member functions: the returned handle goes through a hidden pointer in rdx."]
+deferred_reason = "GetBodies: three registers are exchanged and x and y are loaded in the other order in the inlined point transform (eight forms). Create: cl skips the comparison when Max Impulse is missing and so places the breakable branch first; the game compares in every case. Thirteen forms of the test, the branch order and the reader were tried; a bool in between keeps the order but adds a seta. Next step: another user of the float reader 0x14033e240, to see how it is written."
+
+[[unit]]
+module = "DBXV2"
 name = "XG/MapNode"
 band = 4
 reason = "Largest function 0x39a bytes; two bodies per node, recursion over fragments and siblings, and calls through the Havok wrapper. Claim #1739."

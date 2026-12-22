@@ -37,12 +37,35 @@ struct MapPhysicsBody {
 static_assert(sizeof(MapPhysicsBody) == 0xb0, "MapPhysicsBody");
 
 struct MapBodyInfo;
+struct MapConstraintInfo;
+class MapConstraint;
 struct MapShapeTable;
+
+// Handle of a joint in the Havok world.
+struct MapConstraintId {
+    MapConstraintId() {}
+
+    unsigned int value;
+};
+
+// One joint of the Havok world, as far as it is used here.
+struct MapPhysicsConstraint {
+    unsigned char m_unknown00[0x30];
+    void* m_owner;  // +0x30
+};
+static_assert(sizeof(MapPhysicsConstraint) == 0x38, "MapPhysicsConstraint");
+struct MapConstraintTable {
+    unsigned char m_unknown00[8];
+    MapPhysicsConstraint* m_constraints;  // +0x08
+};
 
 // The Havok world of a map, as far as it is used here.
 struct MapPhysicsWorld {
     void* AllocCommand(int kind);  // 0x1403030c0
     MapBodyId AddBody(const MapBodyInfo& info, int arg2, int arg3);  // 0x140303490
+    MapConstraintId AddConstraint(const MapConstraintInfo& info);    // 0x140303510
+    // Adds the joint by the command queue and stores its handle in `id`.
+    void QueueConstraint(const MapConstraintInfo& info, MapConstraint* owner, unsigned int* id);  // 0x140308430
 
     // 0 for a fixed body, 1 for a keyframed one and 2 for a free one.
     int GetMotionType(MapBodyId body) const {
@@ -59,10 +82,15 @@ struct MapPhysicsWorld {
         return result;
     }
 
+    void* GetConstraintOwner(unsigned int id) const { return m_constraints->m_constraints[id].m_owner; }
+    void SetConstraintOwner(unsigned int id, void* owner) { m_constraints->m_constraints[id].m_owner = owner; }
+
     unsigned char m_unknown000[0x20];
     MapPhysicsBody* m_bodies;  // +0x020
     unsigned int m_body_num;   // +0x028
-    unsigned char m_unknown02c[0xa24];
+    unsigned char m_unknown02c[0x40c];
+    MapConstraintTable* m_constraints;  // +0x438
+    unsigned char m_unknown440[0x610];
     Monitor m_monitor;        // +0xa50
     MapShapeTable* m_shapes;  // +0xa78
 };
@@ -243,16 +271,15 @@ public:
     void AddFlags(unsigned int flags) { m_flags |= flags; }
     void ClearFlags(unsigned int flags) { m_flags &= ~flags; }
 
-private:
+    int IsShown() const { return ~(m_flags >> 16) & 1; }
     // Not yet removed from the map.
     int IsPresent() const { return ~(m_flags >> 18) & 1; }
 
-public:
     MapObject* m_object;         // +0x000
     MapPhysicsWorld* m_physics;  // +0x008
     unsigned char m_unknown010[8];
     const MapNodeData* m_data;  // +0x018
-    unsigned char m_unknown020[8];
+    MapNode* m_parent;          // +0x020, the node this is a fragment of
     MapNode* m_child;           // +0x028, the first fragment
     MapNode* m_next;            // +0x030
     int m_attachment_num;       // +0x038
@@ -278,7 +305,8 @@ public:
     IMapBreakPartsCallbackFunctor* m_break_parts_callback;      // +0x0b0
     IMapBreakOffCallbackFunctor* m_break_off_callback;          // +0x0b8
     IMapContactPointCallbackFunctor* m_contact_point_callback;  // +0x0c0
-    unsigned char m_unknown0c8[0x48];
+    unsigned char m_unknown0c8[8];
+    Eva::EmMatrix m_to_parent;  // +0x0d0
     Eva::EmMatrix m_local;   // +0x110
     Eva::EmMatrix m_matrix;  // +0x150
     unsigned char m_unknown190[0x40];
