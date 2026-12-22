@@ -1,6 +1,9 @@
 #pragma once
 #include <windows.h>
+#include <new>
 #include "Eva/EmSprite.h"
+#include "Eva/EmHandlePool.h"
+#include "Eva/IEmSpriteSystem.h"
 
 // Internal sprite system state shared by the EmSprite* units. Nothing here is
 // exported; names and layouts are GUESSES from how the exported functions use
@@ -53,40 +56,82 @@ struct EmSpriteSamplerHandle {
     unsigned int index;
 };
 
-// Screen area sprites are laid out in.
-struct EmSpriteScreen {
-    float width;   // 0x00
-    float height;  // 0x04
-    float x;       // 0x08
-    float y;       // 0x0c
+// Fixed pool of sprite objects inside the sprite system. GUESS: name.
+template <class T>
+struct EmSpriteObjectPool {
+    void* m_unk00;
+    T* m_data;                // 0x08
+    T** m_free;               // 0x10
+    unsigned char* m_used;    // 0x18
+    unsigned int m_capacity;  // 0x20
+    unsigned int m_count;     // 0x24
+    unsigned int m_peak;      // 0x28
+    CRITICAL_SECTION m_cs;    // 0x30
+
+    __declspec(noinline) T* Alloc() {
+        EmScopedLock lock(m_cs);
+        if (m_count >= m_capacity) return nullptr;
+        T* object = new (m_free[m_count++]) T;
+        m_used[static_cast<size_t>(reinterpret_cast<char*>(object) - reinterpret_cast<char*>(m_data)) / sizeof(T)] = 1;
+        if (m_peak < m_count) m_peak = m_count;
+        return object;
+    }
+
+    __declspec(noinline) void Free(T* object) { FreeInline(object); }
+    __forceinline void FreeInline(T* object) {
+        if (!object) return;
+        EnterCriticalSection(&m_cs);
+        if (m_count > 0) {
+            object->~T();
+            m_free[--m_count] = object;
+            m_used[static_cast<size_t>(reinterpret_cast<char*>(object) - reinterpret_cast<char*>(m_data)) / sizeof(T)] = 0;
+        }
+        LeaveCriticalSection(&m_cs);
+    }
 };
 
-struct EmSpriteWork {
-    virtual void vf00();
-    virtual void vf01();
-    virtual void vf02();
-    virtual void vf03();
-    virtual void vf04();
-    virtual EmSpriteScreen GetScreen();  // [5] GUESS
-    virtual void vf06();
-    virtual void vf07();
-    virtual int GetDefaultTechnique(int slot);                  // [8] GUESS
-    virtual void vf09();
-    virtual void vf10();
-    virtual class IEmSpriteFunction* FindFunction(int id);      // [11] GUESS
-    virtual void vf12();
-    virtual int IsTransform3DEnable();                          // [13] GUESS
-    virtual EmSpriteTransform3D* GetTransform3D();              // [14] GUESS
+class EmSpriteAction;
+class EmSpriteNode;
+struct EmSpriteBatchEntry;
 
+// Actions collected for one Draw of a sprite batch (Eva/IEmSpriteBatch.cpp).
+class EmSpriteDrawQueue {
+public:
+    void Sort(int sort);
+    void Draw(EmDrawContext* context);
+
+    EmSpriteAction** m_actions;  // 0x00
+    EmSpriteAction** m_work;     // 0x08: second array of the merge sort
+    unsigned int m_capacity;     // 0x10
+    unsigned int m_count;        // 0x14
+
+private:
+    struct CompareDescending;
+    struct CompareAscending;
+    struct CompareTexture;
+
+    template <class Compare>
+    void sortRange(unsigned int first, unsigned int last);
+    template <class Compare>
+    void sort(unsigned int first, unsigned int last);
+    template <class Compare>
+    void merge(unsigned int first, unsigned int middle, unsigned int last);
+    void drawStrip(EmDrawContext* context, unsigned int first, unsigned int last);
+};
+
+// The concrete sprite system.
+struct EmSpriteWork : public IEmSpriteSystem {
     void Begin(EmDrawContext* context);
     void End(EmDrawContext* context);
     void DebugBegin(EmDrawContext* context);
     void DebugEnd(EmDrawContext* context);
 
-    // m_matrix makes the struct 16-byte aligned, so MSVC pads the vfptr to 0x10.
-    char m_unk010[0x100];
+    EmSpriteObjectPool<EmSpriteAction> m_action_pool;      // 0x008
+    EmSpriteObjectPool<EmSpriteNode> m_node_pool;          // 0x060
+    EmSpriteObjectPool<EmSpriteBatchEntry> m_entry_pool;   // 0x0b8
     EmFixedStack<EmSpriteAccum> m_accum_stack;  // 0x110
-    char m_unk128[0x28];
+    char m_unk128[0x10];
+    EmSpriteDrawQueue m_draw_queue;             // 0x138
     unsigned int* m_sampler_ids;                // 0x150
     char m_unk158[8];
     int m_sampler_enable;                       // 0x160
@@ -95,7 +140,10 @@ struct EmSpriteWork {
     char m_unk1a0[0x90];
     EmMatrix m_matrix;                          // 0x230: default sprite matrix
 };
+static_assert(offsetof(EmSpriteWork, m_action_pool) == 0x8, "EmSpriteWork layout");
 static_assert(offsetof(EmSpriteWork, m_accum_stack) == 0x110, "EmSpriteWork layout");
+static_assert(offsetof(EmSpriteWork, m_draw_queue) == 0x138, "EmSpriteWork layout");
+static_assert(offsetof(EmSpriteWork, m_step_scale) == 0x198, "EmSpriteWork layout");
 static_assert(offsetof(EmSpriteWork, m_matrix) == 0x230, "EmSpriteWork layout");
 
 // Per-action draw hook the sprite system looks up by the function track's id.
