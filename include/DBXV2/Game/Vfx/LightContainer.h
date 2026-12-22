@@ -1,4 +1,5 @@
 #pragma once
+#include "Game/Vfx/ResourceContainer.h"
 #include <list>
 #include <string>
 #include <vector>
@@ -44,98 +45,6 @@ struct alignas(16) SpawnParams {
     unsigned int m_pad6c;                       // 0x6c
     void* m_unk70;                              // 0x70
     std::vector<CreatedEffectRef>* m_created;   // 0x78
-};
-
-struct ObjectResource {
-    ObjectResource();
-    ~ObjectResource();
-    void Init();
-    void Update();
-    int IsReady() const;
-    void Request(const char* path, int type);
-    void Release();
-
-    Eva::EmObject* m_object;               // 0x00
-    Eva::EmMaterialContainer* m_material;  // 0x08
-    Eva::EmTextureContainer* m_texture;    // 0x10
-    Eva::EmMotion* m_motions[2];           // 0x18..0x28
-    Battle::CharacterFileHandle* m_files[5];  // 0x28..0x50
-    Common::TextureResource m_tex_resource;   // 0x50..0x98
-};
-
-struct LightMotionResource {
-    ~LightMotionResource();
-    Eva::EmResult Create(const Eva::EMA_HEADER* header);
-    void Release();
-
-    Eva::EmMotion* m_motion;               // 0x00
-    Battle::CharacterFileHandle* m_file;   // 0x08
-};
-
-struct ParticleResource {
-    ~ParticleResource();
-    void Init(Eva::EmMaterialContainer* material, Eva::EmTextureContainer* texture, const void* data);
-    int IsReady() const;
-    void Request(const char* path);
-    void Release();
-
-    const void* m_data;                     // 0x00
-    Eva::EmMaterialContainer* m_material;   // 0x08
-    Eva::EmTextureContainer* m_texture;     // 0x10
-    Battle::CharacterFileHandle* m_file;    // 0x18
-};
-
-struct ParticlePoolConfig {
-    int m_count0;  // 0x00
-    int m_count1;  // 0x04
-    int m_count2;  // 0x08
-    int m_count3;  // 0x0c
-};
-
-struct TraceResource {
-    ~TraceResource();
-    void Init(Eva::EmMaterialContainer* material, Eva::EmTextureContainer* texture, const void* data);
-    void Release();
-
-    const void* m_data;                     // 0x00
-    Eva::EmMaterialContainer* m_material;   // 0x08
-    Eva::EmTextureContainer* m_texture;     // 0x10
-    Battle::CharacterFileHandle* m_file;    // 0x18
-};
-
-struct ColorFadeResource {
-    ~ColorFadeResource();
-    void Init(const Eva::ColorFadeEffectDescription* data);
-    int IsReady() const;
-    void Request(const char* path);
-    void Release();
-
-    const Eva::ColorFadeEffectDescription* m_data;  // 0x00
-    Battle::CharacterFileHandle* m_file;            // 0x08
-};
-
-// This 0x110 caller prefix is not the complete allocation. Its external
-// destructor also owns later members; full storage recovery is separate.
-class ResourceContainer {
-public:
-    ~ResourceContainer();  // 0x140966560; body remains external
-    const ParticlePoolConfig* GetParticlePoolConfig(bool flag);  // sub_140966850
-    unsigned int GetPoolSize(unsigned char type);                // sub_1409668d0
-
-    unsigned char m_pad00[0x20];
-    std::string m_name;                                // 0x20..0x40
-    Battle::CharacterFileHandle* m_file;               // 0x40; borrowed config file
-    std::vector<ObjectResource> m_objects;             // 0x48..0x60
-    std::vector<ParticleResource> m_particles;         // 0x60..0x78
-    std::vector<TraceResource> m_traces;               // 0x78..0x90
-    std::vector<LightMotionResource> m_light_motions;  // 0x90..0xa8
-    std::vector<ColorFadeResource> m_color_fades;      // 0xa8..0xc0
-    unsigned char m_padC0[0x20];
-    Eva::EmMaterialContainer* m_material;              // 0xe0
-    Eva::EmTextureContainer* m_texture;                // 0xe8
-    unsigned char m_padF0[0x18];
-    int m_pool_count_a;                                // 0x108
-    int m_pool_count_b;                                // 0x10c
 };
 
 class IContainer : public Job::Helper {

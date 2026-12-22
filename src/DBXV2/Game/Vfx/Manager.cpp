@@ -1,5 +1,6 @@
 #include "XG/Heap.h"
 #include "Game/Vfx/Manager.h"
+#include "Game/Vfx/ResourceContainer.h"
 #include "Game/Common/FileSystemAccess.h"
 #include "Game/Common/FrameTiming.h"
 #include "Game/Vfx/LightContainer.h"
@@ -33,23 +34,6 @@ namespace Game {
 namespace Vfx {
 
 namespace {
-// A read-only projection beyond the older ResourceContainer caller prefix.
-// Its complete owning representation and lifetime are a separate unit.
-struct ResourceRoutingView {
-    unsigned char unknown00[0x100];
-    int type;
-    int id;
-    unsigned char unknown108[0x18];
-    int alternate;
-};
-static_assert(offsetof(ResourceRoutingView, type) == 0x100, "owned routing category");
-static_assert(offsetof(ResourceRoutingView, id) == 0x104, "owned routing id");
-static_assert(offsetof(ResourceRoutingView, alternate) == 0x120, "owned alternate flag");
-
-inline const ResourceRoutingView* Routing(const ResourceContainer* resource) {
-    return reinterpret_cast<const ResourceRoutingView*>(resource);
-}
-
 inline int SelectId(int type, int id, int current, int fallback) {
     if (type == 1) id = -1;
     if (id >= 0) return id;
@@ -83,9 +67,9 @@ struct ManagerEntry {
     void Dispatch(const MobVfxParam* param, int type);
 
     bool Selected(unsigned int mask) const {
-        const ResourceRoutingView* routing = Routing(resource);
-        if (!routing || routing->type == -1) return false;
-        return (mask & (1u << (static_cast<unsigned int>(routing->type) & 31u))) != 0;
+        const ResourceContainer* routing = resource;
+        if (!routing || routing->m_type == -1) return false;
+        return (mask & (1u << (static_cast<unsigned int>(routing->m_type) & 31u))) != 0;
     }
 };
 
@@ -251,10 +235,10 @@ void ManagerEntry::RemoveColorFade(void* owner) {
 }
 
 int ManagerEntry::Matches(int type, int id, int mode) const {
-    const ResourceRoutingView* routing = Routing(resource);
+    const ResourceContainer* routing = resource;
     if (!routing) return 0;
-    if (mode == 0) return routing->type == type && routing->id == id && routing->alternate == 0;
-    if (mode == 1) return routing->type == type && routing->id == id && routing->alternate != 0;
+    if (mode == 0) return routing->m_type == type && routing->m_id == id && routing->m_alternate == 0;
+    if (mode == 1) return routing->m_type == type && routing->m_id == id && routing->m_alternate != 0;
     return 0;
 }
 

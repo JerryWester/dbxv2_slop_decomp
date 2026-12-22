@@ -1515,8 +1515,24 @@ functions = [
 
 [[unit]]
 name = "Game/Vfx/ResourceContainer"
-functions = ["0x140966850", "0x1409668d0"]
-complete = true
+functions = [
+  "0x140965fc0",
+  "0x140966560",
+  "0x1409665f0",
+  "0x140966850",
+  "0x1409668d0",
+  "0x140966970",
+  "0x1409669c0",
+  "0x140966c20",
+  "0x140967010",
+  "0x140967370",
+  "0x140967680",
+  "0x140967990",
+  "0x140967cb0",
+  "0x140968170",
+  "0x140968640",
+]
+complete = false
 
 [[unit]]
 name = "Game/Vfx/Trace"
