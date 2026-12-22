@@ -8629,6 +8629,22 @@ discoveries = ["Claim #381 matched 4/4 functions (571/571 bytes) across 2 attemp
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/CharaShareStateFall"
+band = 2
+reason = "Issue #1605: exploration, state on foot. All 3 functions exact."
+scope_reviewed = true
+layout_known = true
+scope_notes = "The own slots of the vtable. The deleting destructor is emitted by the factory in Game/Lobby/CharaStateShareBase (#1611). Slot 2 (0x1404b6390) is folded with CharaShareStateSuiteHeight and was named here."
+class_recovery = "partial"
+recovery_notes = "Size 0x38, no members of its own."
+behavior = "Falling on request. Plays the fall action and its looping sound, and ends when the button is released, when run or walk take over, or after the landing action. Over a forbidden ground it returns to standing."
+elapsed_hours = 0.1
+iterations = 1
+discoveries = []
+scope_functions = ["0x1404b6390", "0x1404b63c0", "0x1404b6450"]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Lobby/CharaShareStateFw"
 band = 3
 reason = "Issue #1591: exploration, standing state on foot. 4/5 functions exact."

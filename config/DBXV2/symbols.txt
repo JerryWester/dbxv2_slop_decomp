@@ -22549,8 +22549,9 @@
 0x1404b5ff0 0x267 sub_1404b5ff0 kind=func
 0x1404b6260 0x34 XG::Game::Lobby::CharaShareStateEmotion::vf01 kind=func  # guess
 0x1404b62a0 0xe3 XG::Game::Lobby::CharaShareStateEmotion::vf03 kind=func  # guess
-0x1404b63c0 0x86 XG::Game::Lobby::CharaShareStateFall::vf01 kind=func  # guess
-0x1404b6450 0x186 XG::Game::Lobby::CharaShareStateFall::vf03 kind=func  # guess
+0x1404b6390 0x22 ?vf02@CharaShareStateFall@Lobby@Game@XG@@UEAAXXZ kind=leaf  # folded with SuiteHeight
+0x1404b63c0 0x86 ?vf01@CharaShareStateFall@Lobby@Game@XG@@UEAAXXZ kind=func
+0x1404b6450 0x186 ?vf03@CharaShareStateFall@Lobby@Game@XG@@UEAAHM@Z kind=func
 0x1404b65e0 0x157 XG::Game::Lobby::CharaShareStateFreeFall::vf01 kind=func  # guess
 0x1404b6740 0x54 XG::Game::Lobby::CharaShareStateFreeFall::vf04 kind=func  # guess
 0x1404b67a0 0xa XG::Game::Lobby::CharaShareStateFreeFall::vf03 kind=func  # guess
