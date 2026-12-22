@@ -1951,7 +1951,7 @@
 0x14007b353 0x158 frag_14007b353 kind=frag
 0x14007b4ab 0x23 frag_14007b4ab kind=frag
 0x14007b4d0 0xbc sub_14007b4d0 kind=func
-0x14007b590 0x2a shared_vfunc_14007B590 kind=func  # guess
+0x14007b590 0x2a ?Finish@Room@Event@Game@XG@@UEAAXXZ kind=func
 0x14007b5c0 0x77 sub_14007b5c0 kind=func
 0x14007b637 0x368 frag_14007b637 kind=frag
 0x14007b99f 0x2e frag_14007b99f kind=frag
@@ -18128,9 +18128,9 @@
 0x1403a6140 0x8 XG::Game::Event::QuestTMQDemo::vf03 kind=leaf  # guess
 0x1403a6150 0x7b XG::Game::Event::QuestTMQDemo::vf02 kind=func  # guess
 0x1403a61d0 0x67 ??_GRoom@Event@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1403a6240 0x43 XG::Game::Event::Room::Room_ctor_or_dtor_1 kind=func  # guess
-0x1403a6290 0xa shared_vfunc_1403A6290 kind=leaf  # guess
-0x1403a62a0 0x6c XG::Game::Event::Room::vf01 kind=func  # guess
+0x1403a6240 0x43 ?Create@Room@Event@Game@XG@@SAPEAVIPhase@234@H@Z kind=func
+0x1403a6290 0xa ?IsFinished@Room@Event@Game@XG@@UEAAHXZ kind=leaf
+0x1403a62a0 0x6c ?Start@Room@Event@Game@XG@@UEAAXXZ kind=func
 0x1403a6310 0x88 XG::Game::Event::Room::vf02 kind=func  # guess
 0x1403a63c0 0x46 ??_G?$CProc@VSearchRankmatch@Event@Game@XG@@@ao@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1403a6410 0xae ??_GSearchRankmatch@Event@Game@XG@@UEAAPEAXI@Z kind=func  # medium

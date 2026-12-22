@@ -10665,6 +10665,22 @@ discoveries = ["Claim #516: e000 matched once the message format lookup was stor
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Event/Room"
+band = 1
+reason = "Claim #1621: class expansion through the RTTI and vtables of the event phases (vtable 0x140fdad28), five small bodies; no eligible ready unit in the assigned Game/Event area."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Vtable 0x140fdad28, direct base IPhase (0x140fd8268, five pure slots after the destructor). Layout: +0x08 owned Menu::RoomControl (0xa90 bytes by its allocation), +0x10 number of the next phase, -1 at first; 0x18 bytes by the factory's allocation. Slot 5 is folded with a getter in ao/CProcBase (0x1400433d0). Slot 2 (Update, 0x1403a6310) is left out because it uses the invite service (0x140778840)."
+scope_functions = ["0x14007b590", "0x1403a61d0", "0x1403a6240", "0x1403a6290", "0x1403a62a0"]
+class_recovery = "partial"
+recovery_notes = "5/5 listed functions are exact (0x14a bytes). Slot 2 is not listed. The relocations map one-to-one: IPhase and Room vtables, operator new, HeapFree and the RoomControl constructor."
+behavior = "Phase of the online room menu: Start replaces the menu controller with a new one, Finish and the destructor delete it, and the phase counts as finished when there is no controller."
+elapsed_hours = 0.4
+iterations = 3
+discoveries = ["Finish (slot 4) is the shared body 0x14007b590, called at twelve other places as an 'owned pointer reset' of an object with a pointer at +0x08; IsFinished (0x1403a6290) is shared as well.", "Menu::RoomControl is 0xa90 bytes: the header was 8 bytes short at the end. IPhase.h gives the interface that EditCharacter.h and BattleNormal.h still declare as their own bases."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Event/TtlRoomControl"
 band = 3
 reason = "Issue #422: DBXV2 prospective exploration rank 1186 (band 3, effort 15.01, low confidence; ready=0, rebuild=0; skipped Game/Menu/* and Game/Battle/TtlBtlHudResult while OggyBaseSe extent is being finalized alongside #417). Both functions (~TtlRoomControl 557B, ??_GTtlRoomControl 60B; 617/617 bytes) match 100% exact on attempt 3 with MSVC v141 (19.16.27054, /Ob1)."
