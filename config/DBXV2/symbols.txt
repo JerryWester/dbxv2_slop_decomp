@@ -13346,15 +13346,15 @@
 0x1402a2697 0x5a frag_1402a2697 kind=frag
 0x1402a26f1 0xb frag_1402a26f1 kind=frag
 0x1402a2700 0x9 ?sub_1402a2700@LogScrollView@Chat@Common@Game@XG@@QEAAXPEAX@Z kind=leaf
-0x1402a2710 0x9 sub_1402a2710 kind=leaf
+0x1402a2710 0x9 ?sub_1402a2710@LogView@Chat@Common@Game@XG@@QEAAXPEAX@Z kind=leaf
 0x1402a2720 0x83 ?sub_1402a2720@LogScrollView@Chat@Common@Game@XG@@QEAAXXZ kind=func
-0x1402a27b0 0x62 sub_1402a27b0 kind=func
+0x1402a27b0 0x62 ?sub_1402a27b0@LogView@Chat@Common@Game@XG@@QEAAXXZ kind=func
 0x1402a2820 0x5c ?sub_1402a2820@LogScrollView@Chat@Common@Game@XG@@QEBAPEB_WXZ kind=func
 0x1402a2880 0x5c ?sub_1402a2880@LogScrollView@Chat@Common@Game@XG@@QEBAPEB_WXZ kind=func
 0x1402a28e0 0x2e ?sub_1402a28e0@LogScrollView@Chat@Common@Game@XG@@QEBAIXZ kind=func
 0x1402a2910 0x157 sub_1402a2910 kind=func
 0x1402a2a70 0x58 ?sub_1402a2a70@LogScrollView@Chat@Common@Game@XG@@QEAAXPEAXHPEAVScrollContext@2345@H@Z kind=func
-0x1402a2ad0 0x1e8 sub_1402a2ad0 kind=func
+0x1402a2ad0 0x1e8 ?sub_1402a2ad0@LogView@Chat@Common@Game@XG@@QEAAXPEAXH0@Z kind=func
 0x1402a2cc0 0x4a ?sub_1402a2cc0@LogScrollView@Chat@Common@Game@XG@@QEBAHXZ kind=func
 0x1402a2d10 0x17 ?sub_1402a2d10@LogScrollView@Chat@Common@Game@XG@@QEAAXXZ kind=func
 0x1402a2d27 0x45 frag_1402a2d27 kind=frag
@@ -13363,7 +13363,7 @@
 0x1402a2da0 0x519 ?sub_1402a2da0@LogScrollView@Chat@Common@Game@XG@@QEAAXI@Z kind=func
 0x1402a32c0 0x37e sub_1402a32c0 kind=func
 0x1402a3640 0x146 ?sub_1402a3640@LogScrollView@Chat@Common@Game@XG@@QEAAXH@Z kind=func
-0x1402a3790 0x667 sub_1402a3790 kind=func
+0x1402a3790 0x667 ?sub_1402a3790@LogView@Chat@Common@Game@XG@@QEAAXM@Z kind=func
 0x1402a3e00 0x17e XG::Game::Common::Chat::Logger::Logger_ctor_or_dtor_1 kind=func  # guess
 0x1402a3f80 0x27 ??0Logger@Chat@Common@Game@XG@@QEAA@XZ kind=leaf
 0x1402a3fb0 0x65 ??1Logger@Chat@Common@Game@XG@@UEAA@XZ kind=func  # guess
@@ -74228,3 +74228,4 @@
 0x140f9ece0 0x8 ??_7LogOggy@Chat@Common@Game@XG@@6B@ kind=data # C665/C666/C677 owned caller vtable identity, contents unread
 0x140f9f038 0x8 ??_7LogWindow@Chat@Common@Game@XG@@6B@ kind=data # C665/C666 owned ctor and RTTI vtable identity; contents unread
 0x140f9f138 0x8 ??_7LogWindowEx@Chat@Common@Game@XG@@6B@ kind=data # C665/C666/C680 owned ctor and RTTI vtable identity; contents unread
+0x140f9ecf0 0x8 ??_7LogView@Chat@Common@Game@XG@@6B@ kind=data # C665/C666/C682 owned ctor and RTTI vtable identity; contents unread

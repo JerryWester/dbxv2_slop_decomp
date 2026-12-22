@@ -17,6 +17,7 @@ public:
     Logger();
     virtual ~Logger();
     void sub_1402a4480();
+    unsigned int sub_1402a44e0() const;
     unsigned int sub_1402a4550() const;
     int sub_1402a46d0(int index) const;
     const wchar_t* sub_1402a4590(int index) const;
