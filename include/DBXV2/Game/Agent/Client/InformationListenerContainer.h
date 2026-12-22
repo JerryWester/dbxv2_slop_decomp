@@ -8,7 +8,10 @@ namespace Agent {
 namespace Client {
 
 // GUESS: slot names. The 50 notification slots precede the destructor
-// (vtable 0x1410eb4e8); each container slot k forwards to m_slot<k>.
+// (vtable 0x1410eb4e8); each container slot k forwards to m_slot<k>. Slots 2, 3
+// and 5 really take an integer and a pointer (their container functions are
+// folded with ones in PartyListenerContainer.h). They keep one argument here
+// because the Network classes that override them still declare it that way.
 class IInformationListener {
 public:
     virtual void vf00(const void* arg) = 0;
@@ -105,6 +108,16 @@ struct ListenerSlot20 {
         }
     }
 
+    // Delivers a private copy of the text.
+    void NotifyText(const void* arg, std::string text) {
+        typedef void (*Func)(void* receiver, const void* arg, const std::string& text);
+        for (m_cursor = m_listeners.begin(); m_listeners.end() != m_cursor;) {
+            reinterpret_cast<Func>(m_cursor->m_func)(m_cursor->m_receiver, arg, text);
+            if (m_listeners.end() == m_cursor) break;
+            ++m_cursor;
+        }
+    }
+
     std::vector<ListenerEntry> m_listeners;            // +0x00..+0x17 (noexcept dtor sub_14006f480)
     std::vector<ListenerEntry>::iterator m_cursor;     // +0x18..+0x1f
 };
@@ -113,7 +126,20 @@ class InformationListenerContainer : public IInformationListener {
 public:
     InformationListenerContainer();
     virtual ~InformationListenerContainer();
+    void vf00(const void* arg) override;
+    void vf01(const void* arg) override;
+    void vf04(const void* arg) override;
+    void vf06(const void* arg) override;
+    void vf07(const void* arg) override;
+    void vf08(const void* arg) override;
     void vf09(const std::string& text) override;
+    void vf10(const void* arg) override;
+    void vf11(const void* arg) override;
+    void vf12(const void* arg) override;
+    void vf13(const void* arg) override;
+    void vf14(const void* arg) override;
+    void vf15(const void* arg) override;
+    void vf16(const void* arg) override;
     void vf17(const void* arg) override;
     void vf18(const void* arg) override;
     void vf19(const void* arg) override;
@@ -199,6 +225,209 @@ private:
     ListenerSlot20 m_slot47;  // +0x5e8
     ListenerSlot20 m_slot48;  // +0x608
     ListenerSlot20 m_slot49;  // +0x628
+};
+
+// The other containers of this TU follow the same pattern. The argument types
+// show only the width that is passed on.
+
+// GUESS: slot names. Interface vtable 0x14109b268, container vtable 0x1410eb418.
+class IDuelListener {
+public:
+    virtual void vf00(const void* arg1, bool arg2, int arg3) = 0;
+    virtual void vf01(int arg) = 0;
+    virtual void vf02(const void* arg) = 0;
+    virtual void vf03(int arg) = 0;
+    virtual void vf04(const void* arg) = 0;
+    virtual void vf05(int arg1, int arg2) = 0;
+    virtual void vf06(int arg1, int arg2, unsigned short arg3) = 0;
+    virtual void vf07(int arg1, int arg2) = 0;
+    virtual void vf08(int arg1, bool arg2, int arg3) = 0;
+    virtual void vf09(const void* arg1, bool arg2) = 0;
+    virtual void vf10(int arg) = 0;
+    virtual void vf11(const void* arg) = 0;
+    virtual void vf12(int arg) = 0;
+    virtual void vf13(const void* arg) = 0;
+    virtual ~IDuelListener() {}
+};
+
+class DuelListenerContainer : public IDuelListener {
+public:
+    DuelListenerContainer();
+    virtual ~DuelListenerContainer();
+    void vf00(const void* arg1, bool arg2, int arg3) override;
+    void vf01(int arg) override;
+    void vf02(const void* arg) override;
+    void vf03(int arg) override;
+    void vf04(const void* arg) override;
+    void vf05(int arg1, int arg2) override;
+    void vf06(int arg1, int arg2, unsigned short arg3) override;
+    void vf07(int arg1, int arg2) override;
+    void vf08(int arg1, bool arg2, int arg3) override;
+    void vf09(const void* arg1, bool arg2) override;
+    void vf10(int arg) override;
+    void vf11(const void* arg) override;
+    void vf12(int arg) override;
+    void vf13(const void* arg) override;
+
+private:
+    ListenerSlot20 m_slot00;  // +0x008
+    ListenerSlot20 m_slot01;  // +0x028
+    ListenerSlot20 m_slot02;  // +0x048
+    ListenerSlot20 m_slot03;  // +0x068
+    ListenerSlot20 m_slot04;  // +0x088
+    ListenerSlot20 m_slot05;  // +0x0a8
+    ListenerSlot20 m_slot06;  // +0x0c8
+    ListenerSlot20 m_slot07;  // +0x0e8
+    ListenerSlot20 m_slot08;  // +0x108
+    ListenerSlot20 m_slot09;  // +0x128
+    ListenerSlot20 m_slot10;  // +0x148
+    ListenerSlot20 m_slot11;  // +0x168
+    ListenerSlot20 m_slot12;  // +0x188
+    ListenerSlot20 m_slot13;  // +0x1a8
+};
+
+// GUESS: slot names. Interface vtable 0x14109b500, container vtable 0x1410eb688.
+class IEventListener {
+public:
+    virtual void vf00(int arg1, const void* arg2) = 0;
+    virtual void vf01(int arg) = 0;
+    virtual void vf02() = 0;
+    virtual void vf03() = 0;
+    virtual void vf04(const void* arg) = 0;
+    virtual void vf05(const void* arg) = 0;
+    virtual void vf06(const void* arg) = 0;
+    virtual void vf07(const void* arg) = 0;
+    virtual void vf08(const void* arg) = 0;
+    virtual void vf09(const void* arg) = 0;
+    virtual void vf10(const void* arg) = 0;
+    virtual void vf11(const void* arg1, int arg2) = 0;
+    virtual void vf12(unsigned short arg) = 0;
+    virtual ~IEventListener() {}
+};
+
+class EventListenerContainer : public IEventListener {
+public:
+    EventListenerContainer();
+    virtual ~EventListenerContainer();
+    void vf00(int arg1, const void* arg2) override;
+    void vf01(int arg) override;
+    void vf02() override;
+    void vf03() override;
+    void vf04(const void* arg) override;
+    void vf05(const void* arg) override;
+    void vf06(const void* arg) override;
+    void vf07(const void* arg) override;
+    void vf08(const void* arg) override;
+    void vf09(const void* arg) override;
+    void vf10(const void* arg) override;
+    void vf11(const void* arg1, int arg2) override;
+    void vf12(unsigned short arg) override;
+
+private:
+    ListenerSlot20 m_slot00;  // +0x008
+    ListenerSlot20 m_slot01;  // +0x028
+    ListenerSlot20 m_slot02;  // +0x048
+    ListenerSlot20 m_slot03;  // +0x068
+    ListenerSlot20 m_slot04;  // +0x088
+    ListenerSlot20 m_slot05;  // +0x0a8
+    ListenerSlot20 m_slot06;  // +0x0c8
+    ListenerSlot20 m_slot07;  // +0x0e8
+    ListenerSlot20 m_slot08;  // +0x108
+    ListenerSlot20 m_slot09;  // +0x128
+    ListenerSlot20 m_slot10;  // +0x148
+    ListenerSlot20 m_slot11;  // +0x168
+    ListenerSlot20 m_slot12;  // +0x188
+};
+
+// GUESS: slot names. Interface vtable 0x1410eb3b8, container vtable 0x1410eb700.
+class IGimmickListener {
+public:
+    virtual void vf00(const void* arg1, const void* arg2, int arg3) = 0;
+    virtual void vf01() = 0;
+    virtual ~IGimmickListener() {}
+};
+
+class GimmickListenerContainer : public IGimmickListener {
+public:
+    GimmickListenerContainer();
+    virtual ~GimmickListenerContainer();
+    void vf00(const void* arg1, const void* arg2, int arg3) override;
+    void vf01() override;
+
+private:
+    ListenerSlot20 m_slot00;  // +0x008
+    ListenerSlot20 m_slot01;  // +0x028
+    ListenerSlot20 m_slot02;  // +0x048 (not used by either slot)
+};
+
+// GUESS: slot names. Interface vtable 0x1410b5520, container vtable 0x1410eb498.
+class ISearchListener {
+public:
+    virtual void vf00(const void* arg1, int arg2) = 0;
+    virtual void vf01(const void* arg) = 0;
+    virtual void vf02(const void* arg) = 0;
+    virtual void vf03(const void* arg) = 0;
+    virtual void vf04(const void* arg) = 0;
+    virtual void vf05(const void* arg) = 0;
+    virtual void vf06(int arg) = 0;
+    virtual void vf07(int arg) = 0;
+    virtual ~ISearchListener() {}
+};
+
+class SearchListenerContainer : public ISearchListener {
+public:
+    SearchListenerContainer();
+    virtual ~SearchListenerContainer();
+    void vf00(const void* arg1, int arg2) override;
+    void vf01(const void* arg) override;
+    void vf02(const void* arg) override;
+    void vf03(const void* arg) override;
+    void vf04(const void* arg) override;
+    void vf05(const void* arg) override;
+    void vf06(int arg) override;
+    void vf07(int arg) override;
+
+private:
+    ListenerSlot20 m_slot00;  // +0x008
+    ListenerSlot20 m_slot01;  // +0x028
+    ListenerSlot20 m_slot02;  // +0x048
+    ListenerSlot20 m_slot03;  // +0x068
+    ListenerSlot20 m_slot04;  // +0x088
+    ListenerSlot20 m_slot05;  // +0x0a8
+    ListenerSlot20 m_slot06;  // +0x0c8
+    ListenerSlot20 m_slot07;  // +0x0e8
+};
+
+// GUESS: slot names. Interface vtable 0x1410eb3d8, container vtable 0x1410eb720.
+class ISynQuestListener {
+public:
+    virtual void vf00(int arg1, int arg2, const void* arg3) = 0;
+    virtual void vf01(int arg1, const void* arg2, const void* arg3) = 0;
+    virtual void vf02(const void* arg) = 0;
+    virtual void vf03(int arg1, const void* arg2) = 0;
+    virtual void vf04(int arg1, const void* arg2) = 0;
+    virtual void vf05(const void* arg) = 0;
+    virtual ~ISynQuestListener() {}
+};
+
+class SynQuestListenerContainer : public ISynQuestListener {
+public:
+    SynQuestListenerContainer();
+    virtual ~SynQuestListenerContainer();
+    void vf00(int arg1, int arg2, const void* arg3) override;
+    void vf01(int arg1, const void* arg2, const void* arg3) override;
+    void vf02(const void* arg) override;
+    void vf03(int arg1, const void* arg2) override;
+    void vf04(int arg1, const void* arg2) override;
+    void vf05(const void* arg) override;
+
+private:
+    ListenerSlot20 m_slot00;  // +0x008
+    ListenerSlot20 m_slot01;  // +0x028
+    ListenerSlot20 m_slot02;  // +0x048
+    ListenerSlot20 m_slot03;  // +0x068
+    ListenerSlot20 m_slot04;  // +0x088
+    ListenerSlot20 m_slot05;  // +0x0a8
 };
 
 }  // namespace Client
