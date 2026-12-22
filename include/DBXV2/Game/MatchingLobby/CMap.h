@@ -1,4 +1,5 @@
 #pragma once
+#include <vector>
 #include "ao/SysMsg.h"
 #include "XG/Heap.h"
 #include "XG/Monitor.h"
@@ -48,10 +49,12 @@ struct MMapSub41A50 {
     unsigned char m_data[0x20];
 };
 
+// A number, -1 when unset, and a list. Both bodies are in another file than CMap.
 struct MMapSub3FE2E0 {
-    MMapSub3FE2E0();   // sub_1403fe2c0
-    ~MMapSub3FE2E0();  // sub_1403fe2e0
-    unsigned char m_data[0x08];
+    MMapSub3FE2E0();   // 0x1403fe2c0
+    ~MMapSub3FE2E0();  // 0x1403fe2e0
+    int m_index;                            // +0x00
+    std::vector<unsigned __int64> m_items;  // +0x08, GUESS: element type
 };
 
 class MMapOwnedObj {
