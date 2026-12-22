@@ -57,10 +57,20 @@ public:
 };
 
 class COggyMutex;
+class COggyPlayer;
+struct OggyRect;
 
 class COggyManager : public OggyManager {
 public:
     COggyMutex* GetMutex();  // 0x140793b80
+    // GUESS: names, from the calls COggyPlayer makes.
+    const void* GetPlayerConfig();            // 0x140793b60
+    void SelectTextTranslate(int index);      // 0x1407940b0
+    void ClearTextTranslate();                // 0x140792bb0
+    void SelectTextureSet(int index);         // 0x1407941b0
+    void ClearTextureSet();                   // 0x140792bd0
+    void QueueDraw(void* context, COggyPlayer* player, void (*callback)(void* player, void* payload), void* payload,
+                   void* region_a, void* region_b, int unknown6, int unknown7, const OggyRect* clip);  // 0x140793490
 };
 
 class COggyMutexLocker {

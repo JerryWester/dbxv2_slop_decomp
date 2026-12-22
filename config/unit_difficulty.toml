@@ -13680,6 +13680,22 @@ discoveries = ["Untouched real base scope established by #475 before selecting i
 
 [[unit]]
 module = "DBXV2"
+name = "XG/COggyPlayer"
+band = 3
+reason = "Claim #1544: prospective class from RTTI vtable 0x1411057d8 (46 slots) and its neighbors 0x140794630-0x140795540; 48 functions, largest 0x318. 45/48 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Two constructors, both deleting destructors, every slot not folded into another class, and four non-virtual helpers. Slots 10, 15, 19, 33 and 34 are folded into bodies listed by other units; 0x14017aae0, 0x1401fd680, 0x1402a6bb0, 0x1402b53c0 and 0x1403b5640 are shared leaves listed here first. The movie library is called only through its imports; COggyManager and COggyTexture callees are declared by address and were not read."
+scope_functions = ["0x14017aae0", "0x1401fd680", "0x1402a6bb0", "0x1402b53c0", "0x1403b5640", "0x1403d0e30", "0x14045a7d0", "0x140794630", "0x140794950", "0x140794c00", "0x140794d00", "0x140794d40", "0x140794d60", "0x140794e00", "0x140794f30", "0x140794f80", "0x140795120", "0x140795130", "0x140795140", "0x140795180", "0x1407951a0", "0x140795220", "0x140795250", "0x140795280", "0x1407952b0", "0x1407952c0", "0x1407952e0", "0x1407952f0", "0x140795310", "0x140795330", "0x140795340", "0x1407953c0", "0x1407953f0", "0x140795420", "0x140795430", "0x140795460", "0x140795480", "0x1407954a0", "0x1407954c0", "0x1407954e0", "0x1407954f0", "0x140795500", "0x140795510", "0x140795520", "0x140795540", "0x140795550", "0x1407957b0", "0x1407959d0"]
+class_recovery = "partial"
+recovery_notes = "All 0x100 bytes have a member and the slot table is complete. Method and member names are guesses from use. Unknown: arguments 4 to 7 of DrawRegion, the four font caching values, and COggyTexture storage. Game::Common::OggyUiPrefix is a second view of the same object used by the menu units; it was not merged."
+behavior = "Wraps one playing movie: creation from memory, frame advance at the movie frame rate with garbage collection once per second of movie time, script calls under the manager mutex with the text and texture selection installed around them, clip rectangles scaled from stage to viewport, and release delayed until queued draws have counted down."
+elapsed_hours = 0.2
+iterations = 17
+discoveries = ["Both constructors differ only in the sampler description: retail loads filter_mip, unk0c, address_u and address_v as one 16-byte constant (0, 0, 1, 1). Not reproduced by defaults of 1 in the initializer list, in the constructor body or as member initializers, nor by later assignment.", "DrawRegion (slot 5): width and height exchange edi and r11d (2 bytes shorter). Computing the four edges as locals before clamping gave the retail shape; declaration and assignment order do not change the registers.", "Advance, AdvanceTicks and Display copy the whole ScreenInfo by value, which accounts for 0x50 bytes of frame.", "A rectangle with a constructor has no /GS cookie; the aggregate form has one.", "IFramework slot 20 returns a Timer, declared so in the shared header."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/PopupVoice"
 band = 2
 blockers = ["Needs evidence about the save-record setter's call boundary before another attempt; see deferred_reason."]
