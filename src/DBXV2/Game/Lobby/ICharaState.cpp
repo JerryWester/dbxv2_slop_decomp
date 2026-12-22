@@ -24,12 +24,6 @@ float ICharaState::vf06() {
     return 0.0f;
 }
 
-CharaStateNull::CharaStateNull(void* context) : m_unknown18(0) {
-    m_unknown08 = context;
-    m_active = 0;
-    m_unknown14 = 0;
-}
-
 int CharaStateNull::vf03(float) {
     return 0;
 }
