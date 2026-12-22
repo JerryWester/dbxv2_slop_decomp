@@ -56,15 +56,39 @@ public:
     }
     virtual ~EmList() {}
 
+    // The loops of the original use a class like this one: with plain pointers the
+    // compiler picks other registers for the loop variable (#1758).
+    class Iterator {
+    public:
+        explicit Iterator(T* item) : m_item(item) {}
+        T* operator*() const { return m_item; }
+        T* operator->() const { return m_item; }
+        Iterator& operator++() {
+            m_item = Next(m_item);
+            return *this;
+        }
+        Iterator operator++(int) {
+            Iterator previous = *this;
+            ++*this;
+            return previous;
+        }
+        bool operator!=(const Iterator& other) const { return m_item != other.m_item; }
+
+        T* m_item;
+    };
+    Iterator First() { return Iterator(Begin()); }
+    Iterator Last() { return Iterator(End()); }
+    // Takes the item out and returns the one after it.
+    Iterator Erase(Iterator it) {
+        Iterator next = it;
+        ++next;
+        Remove(*it);
+        return next;
+    }
+
     T* Begin() const { return static_cast<T*>(m_head.m_next); }
     T* End() { return static_cast<T*>(&m_head); }
     static T* Next(T* item) { return static_cast<T*>(item->m_next); }
-    // The same with a test of the link, as the loops that change the list have it.
-    static T* NextOrNull(T* item) {
-        EmListNode<T>* next = item->m_next;
-        if (next) return static_cast<T*>(next);
-        return nullptr;
-    }
 
     void PushBack(T* item) {
         T* end = End();
@@ -74,12 +98,6 @@ public:
     void Remove(T* item) {
         item->Unlink();
         --m_count;
-    }
-    // Takes an item out and returns the one after it.
-    T* Erase(T* item) {
-        T* next = Next(item);
-        Remove(item);
-        return next;
     }
     void Clear() {
         m_head.LinkToSelf();
@@ -134,6 +152,7 @@ struct EMP_ANIMATION {
 // Node of a particle file; offsets are from the node itself.
 struct EMP_NODE {
     enum { FLAG_TEXTURE = 0x200 };
+    enum { NODE_FLAG_HIDDEN = 0x800 };
 
     const EMP_NODE* GetNext() const {
         if (!next) return nullptr;
@@ -167,13 +186,29 @@ struct EMP_NODE {
     }
 
     char name[0x20];           // 0x00
-    unsigned int unk20 : 13;   // 0x20
-    unsigned int unk20_13 : 1;
-    unsigned int unk20_14 : 1;
-    unsigned int unk20_15 : 3;
-    unsigned int unk20_18 : 14;
+    union {
+        unsigned int node_flags;  // 0x20
+        struct {
+            unsigned int unk20 : 13;
+            unsigned int unk20_13 : 1;
+            unsigned int unk20_14 : 1;
+            unsigned int unk20_15 : 3;
+            unsigned int unk20_18 : 14;
+        };
+    };
     unsigned short flags;      // 0x24 also the type of the node
-    unsigned char unk26[0x6a];
+    unsigned char unk26[2];
+    // Each pair is a least value and how much a random number may add to it.
+    short life;                // 0x28
+    short life_random;         // 0x2a
+    unsigned char unk2c;       // 0x2c
+    unsigned char unk2d;       // 0x2d
+    unsigned char interval;    // 0x2e between two bursts, 0: a rate instead
+    unsigned char interval_random;  // 0x2f
+    unsigned char unk30[4];
+    short amount;              // 0x34 nodes of a burst or for each frame
+    short amount_random;       // 0x36
+    unsigned char unk38[0x58];
     short animation_count;     // 0x90
     short child_count;         // 0x92
     unsigned int animations;   // 0x94
@@ -301,6 +336,8 @@ struct EmParticleRandom {
     EmParticleRandom() : source(&own) {}
 
     void SetSource(const EmRandom* random) { source = random ? random : &own; }
+    // From 0 to range.
+    unsigned int GetInt(int range) const { return source->GetInt() % (range + 1); }
 
     EmRandom own;            // 0x00
     const EmRandom* source;  // 0x10
@@ -332,7 +369,7 @@ struct EmParticleCreateContext {
     EmVector unk30;                   // 0x30
     EmVector unk40;                   // 0x40
     const EMP_NODE* node;             // 0x50
-    int unk58;                        // 0x58
+    int unk58;                        // 0x58 time before the node starts
     int unk5c;                        // 0x5c not set by the constructor
     int unk60;                        // 0x60
     int unk64;                        // 0x64 not set by the constructor
@@ -421,6 +458,12 @@ public:
         : m_position(EmMathConst::vW), m_velocity(EmMathConst::vZero), m_unk80(nullptr), m_buffer(nullptr) {
         m_matrix = EmMathConst::mIdentity;
     }
+    // Moves the position by as much as the place moves.
+    void SetMatrix(const EmMatrix& matrix) {
+        const __m128 moved = _mm_sub_ps(matrix.r[3], m_matrix.r[3]);
+        m_position.v = _mm_add_ps(m_position.v, moved);
+        m_matrix = matrix;
+    }
     ~EmParticleInstance() override {
         if (m_buffer) {
             delete[] m_buffer;
@@ -447,15 +490,29 @@ public:
     virtual void vf04();
     virtual void vf05();
     virtual void vf06();
-    virtual void vf07();
-    virtual void Reset(const EmParticleUpdateContext* context);  // [8]
+    virtual unsigned int AddInstance(EmParticleInstance* instance);  // [7] returns its index
+    virtual void Reset(const EmParticleUpdateContext* context);      // [8]
 
-    void* m_unk18;                             // 0x18
-    void* m_unk20;                             // 0x20
-    void* m_unk28;                             // 0x28
-    void* m_unk30;                             // 0x30
-    short m_unk38;                             // 0x38
-    short m_unk3a;                             // 0x3a
+    // How many nodes start now. sub_18005cdc0
+    int Emit(const EmParticleUpdateContext* context);
+
+    // The copy with this index, the first one if there is none.
+    EmParticleInstance* GetInstance(unsigned int index) {
+        unsigned int i = 0;
+        for (EmList<EmParticleInstance>::Iterator it = m_instances.First(); it != m_instances.Last(); ++it, ++i) {
+            if (i == index) return *it;
+        }
+        return *m_instances.First();
+    }
+
+    EmParticleNode* m_source;                  // 0x18
+    const EMP_NODE* m_data;                    // 0x20
+    int m_unk28;                               // 0x28
+    float m_emit_time;                         // 0x2c time until the next one starts
+    int m_time;                                // 0x30 negative before the start
+    EmParticleFixed m_life;                    // 0x34
+    EmParticleFixed m_life_step;               // 0x38 1 / (life - 1)
+    unsigned int m_flags;                      // 0x3c
     EmVector m_unk40;                          // 0x40
     EmVector m_unk50;                          // 0x50
     EmMatrix m_matrix;                         // 0x60
@@ -603,7 +660,7 @@ static_assert(sizeof(EmParticleNodeDefault) == 0x1e0 && sizeof(EmParticleNode000
 class EmParticleEmitter : public EmListNode<EmParticleEmitter> {
 public:
     EmParticleEmitter()
-        : m_data(nullptr), m_unk20(nullptr), m_unk28(0), m_unk30(nullptr), m_unk38(0), m_flags(0) {}
+        : m_data(nullptr), m_pools(nullptr), m_unk28(0), m_unk30(nullptr), m_unk38(0), m_flags(0) {}
     virtual int Initialize(EmParticleCreateContext* context, unsigned int* samplers_index);  // [1]
     virtual void Finalize();                                                                  // [2]
     virtual void vf03();
@@ -625,17 +682,29 @@ public:
     unsigned int AddInstance(EmParticle* instance);                                 // sub_18005d750
     void SetInstanceMatrix(const EmMatrix* matrix, unsigned int instance, int jump);  // sub_18005d490
     void SetMatrix(const EmMatrix* matrix, int jump);                               // sub_18005d3e0
-    int vf580(void* arg0, int arg1);                                                // sub_18005d580
+    // These two return 1 once the emitter with the name was found.
+    int SetVisible(const char* name, int visible);                                   // sub_18005d580
     int ResetNodes(const char* name, const EmParticleUpdateContext* context);       // sub_18005d670
 
-    enum { FLAG_FINISHED = 0x20 };
+    // Tells whether this emitter and all below it have finished. sub_18005d2e0
+    int UpdateFinished();
+    // Finishes every emitter below that has no children. sub_18005d3a0
+    void FinishLeaves();
+
+    enum {
+        FLAG_AUTO_FINISH = 1 << 0,
+        FLAG_STOPPED = 1 << 3,
+        FLAG_UNK10 = 1 << 4,
+        FLAG_FINISHED = 0x20,
+        FLAG_HIDDEN = 1 << 16,
+    };
     unsigned int IsVisible() const { return ~(m_flags >> 16) & 1; }
 
     const EMP_NODE* m_data;               // 0x18
-    void* m_unk20;                        // 0x20
+    EmParticlePools* m_pools;             // 0x20
     int m_unk28;                          // 0x28
     void* m_unk30;                        // 0x30
-    int m_unk38;                          // 0x38
+    EmParticleFixed m_unk38;              // 0x38
     unsigned int m_flags;                 // 0x3c
     EmList<EmParticleNode> m_nodes;       // 0x40
     EmList<EmParticleEmitter> m_children; // 0x68
@@ -845,6 +914,10 @@ public:
     __forceinline void DeleteSamplers(EmParticleSamplers* samplers) {
         EmScopedLock lock(m_samplers_cs);
         m_samplers.Delete(samplers);
+    }
+    __forceinline EmParticleInstance* CreateInstanceItem() {
+        EmScopedLock lock(m_samplers_cs);
+        return m_pool5.Create<EmParticleInstance>();
     }
     __forceinline void ResetDrawBatches() {
         m_cs.Enter();
