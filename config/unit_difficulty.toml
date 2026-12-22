@@ -13175,6 +13175,20 @@ deferred_reason = "RemoveListener (0x14052cff0, equal size): retail loads the se
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/FlowPartySearch"
+band = 3
+reason = "#1586: exploration queue, class expansion on top of FlowBase (#1580). 8/8 listed functions exact with MSVC v141 and inline_level 2."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Primary vtable 0x1410b5b48 (33 slots) and listener vtable 0x1410b5c58; the constructor, the deleting destructor and the overrides that are not folded with FlowAvatarSearch (#1583), which owns 0x14052c540, 0x14052c690, 0x14052c7e0, 0x14052ca50, 0x14052ca90 and 0x14052cbe0."
+scope_functions = ["0x14052dee0", "0x14052df50", "0x14052dff0", "0x14052e070", "0x14052e0c0", "0x14052e1b0", "0x14052e290", "0x14052e380"]
+class_recovery = "partial"
+recovery_notes = "The records passed to the listener are opaque (0xe0 bytes). The word at 0x218 is unknown. The session calls are external."
+behavior = "Party search: opens the condition menu, then the list, registers the listener and starts the search, adds the found parties to the list, opens the record screen of the selected one and returns to the list or the conditions."
+iterations = 1
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/GaugeSatiety"
 band = 1
 reason = "Issue #724: class expansion of the generated deleting-destructor-only group Game/Menu/GaugeSatiety (DBXV2 non-generated prospective/extension queues exhausted). RTTI/vtable/ctor review found a 0x200-byte Menu::OggyBaseSe subclass with 6 own functions; 6/6 (515/515 bytes) match exact with MSVC v141."

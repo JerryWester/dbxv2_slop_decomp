@@ -4952,6 +4952,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Menu/FlowPartySearch"
+complete = true
+inline_level = 2
+functions = [
+  "0x14052dee0", "0x14052df50", "0x14052dff0", "0x14052e070",
+  "0x14052e0c0", "0x14052e1b0", "0x14052e290", "0x14052e380",
+]
+
+[[unit]]
 name = "Game/Menu/GaugeSatiety"
 complete = true
 functions = ["0x14052f420", "0x14052f500", "0x14052f550", "0x14052f580", "0x14052f5a0", "0x14052f5f0"]
