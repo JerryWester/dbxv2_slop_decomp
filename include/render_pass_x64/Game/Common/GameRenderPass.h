@@ -126,20 +126,6 @@ public:
         float unk48;
     };
 
-    // GUESS: names. SceneSSPLManager copies the first 16 bytes of the
-    // current state and checks only `enable`.
-    struct SSPLConfig {
-        union {
-            __m128 v;
-            struct {
-                int enable;
-                int unk04;
-                int unk08;
-                int unk0c;
-            };
-        };
-    };
-
     typedef std::function<float()> ElapsedTimeFunc;
     typedef std::function<std::unique_ptr<FileLoaderInterface>(int)> FileLoaderFactory;
 
@@ -236,14 +222,9 @@ public:
     MainFrameCapture& GetMainFrameCapture();
     unsigned int GetTextureHandle(CanvasId id);
 
-    SSPLConfig GetSSPLConfig() const { return *reinterpret_cast<const SSPLConfig*>(&m_current_state); }  // GUESS: name
-    // GUESS: names. The sub scene procedures copy the current state or the
-    // current target state and check one word of it.
+    // GUESS: names. Callers copy the whole state and then check one field of it.
     GameRenderPassState GetCurrentStateCopy() const { return m_current_state; }
-    SSPLConfig GetCurrentTargetState10() const {
-        return *reinterpret_cast<const SSPLConfig*>(&m_current_target_state.unk10);
-    }
-    GameRenderPassTargetState GetCurrentTargetStateCopy() const { return m_current_target_state; }  // GUESS: name
+    GameRenderPassTargetState GetCurrentTargetStateCopy() const { return m_current_target_state; }
     // GUESS: name. x is the edge width the portrait edge filter uses.
     const Eva::EmVector& GetPortraitEdge() const {
         return *reinterpret_cast<const Eva::EmVector*>(&m_current_target_state);
