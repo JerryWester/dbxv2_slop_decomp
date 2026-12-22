@@ -1,0 +1,141 @@
+#pragma once
+#include <string>
+#include "Eva/EmMath.h"
+
+namespace XG {
+namespace Game {
+namespace Lobby {
+
+class CharaRide;
+class Command;
+class ICharaState;
+
+// GUESS: object returned by ILobbyChara::GetData(); only the name string is known.
+struct ILobbyCharaData {
+    unsigned char m_pad00[0xb0];
+    std::string m_name;  // +0xb0
+};
+
+// The values the action mover reads when a character has no acceleration.
+struct LobbyMoveParams {
+    unsigned char m_pad00[0x20];
+    float m_gravity;  // +0x20
+};
+
+// GUESS: name. The action (animation) a lobby character plays, ILobbyChara +0x630.
+struct LobbyCharaAction {
+    unsigned char m_pad00[0x10];
+    const LobbyMoveParams* m_params;  // +0x10
+    unsigned char m_pad18[0x38];
+    int m_id;                         // +0x50
+};
+
+// GUESS: name. Heights under the character, ILobbyChara +0x5b0.
+struct LobbyGround {
+    float GetFloorHeight() const {
+        float height = m_height;
+        if (m_has_water != 0) {
+            if (height >= m_water_height) {
+                return height;
+            }
+            return m_water_height;
+        }
+        return height;
+    }
+
+    unsigned char m_pad00[0xc0];
+    float m_height;       // +0xc0
+    unsigned char m_padc4[0x20];
+    int m_has_water;      // +0xe4
+    float m_water_height; // +0xe8
+};
+
+enum LobbyCharaFlags {
+    LOBBY_CHARA_AIRBORNE = 0xc,            // in m_flags3b4
+    LOBBY_CHARA_NO_AIR = 0x1000,           // in m_flags3c8, as are the rest
+    LOBBY_CHARA_NO_JUMP = 0x4000,
+    LOBBY_CHARA_NO_DASH = 0x8000,
+    LOBBY_CHARA_WALK_ONLY = 0x20000,
+    LOBBY_CHARA_NO_RIDE = 0x402000
+};
+
+class ILobbyObjectLayoutFixer {
+public:
+    virtual ~ILobbyObjectLayoutFixer() {}
+};
+
+// Retail puts Job::Helper and ILobbyObject between these two classes.
+class ILobbyChara : public ILobbyObjectLayoutFixer {
+public:
+    ILobbyChara();
+    virtual ~ILobbyChara();
+    virtual void vf01();
+    virtual void vf02();
+    virtual void vf03();
+    virtual void vf04();
+    virtual void vf05();
+    virtual void vf06();
+    virtual void vf07();
+    virtual int vf08();  // slot 8 (+0x40), polled by ILobbyCharaManager::RemoveFinished
+
+    void vf19();
+    // Out-of-line getters; their retail bodies are ICF-folded with other classes'
+    // identical one-instruction accessors.
+    int GetState() const;               // +0x14 (folded into 0x1400431e0)
+    int GetUnk18() const;               // +0x18 (folded into 0x14017aae0)
+    int* GetUnk1c();                    // &+0x1c (0x1404aaa60)
+    ILobbyCharaData* GetData() const;   // +0x510 (0x140488010)
+
+    // GUESS: names of the calls below.
+    int CheckGroundContact();                                 // 0x140486ba0
+    void PlayAction(int id, int arg1, int arg2);              // 0x140486c90
+    Eva::EmVector GetPosition();                              // 0x1404883b0
+    int IsTalking();                                          // 0x140488e00
+    int IsNearGround(float height);                           // 0x140488fe0
+    int HasFollowTarget();                                    // 0x1404890e0
+    int CanRise();                                            // 0x1404892f0
+    void SetDirection(const Eva::EmVector* forward, const Eva::EmVector* up);  // 0x14048c470
+
+    CharaRide* GetRide() const { return m_ride610; }
+    const LobbyGround* GetGround() const { return m_ground5b0; }
+    int IsAirborne() const { return (m_flags3b4 & LOBBY_CHARA_AIRBORNE) != 0; }
+
+    unsigned char m_pad008[0x394];     // +0x008
+    int m_unk39c;                      // +0x39c
+    unsigned char m_pad3a0[0x14];      // +0x3a0
+    unsigned int m_flags3b4;           // +0x3b4 0xc = airborne
+    unsigned char m_pad3b8[0x10];      // +0x3b8
+    unsigned int m_flags3c8;           // +0x3c8 LobbyCharaFlags
+    unsigned char m_pad3cc[0x48];      // +0x3cc
+    float m_scale414;                  // +0x414
+    unsigned char m_pad418[0x190];     // +0x418
+    void* m_unk5a8;                    // +0x5a8, copied into every state
+    LobbyGround* m_ground5b0;          // +0x5b0
+    unsigned char m_pad5b8[0x40];      // +0x5b8
+    void* m_unk5f8;                    // +0x5f8
+    unsigned char m_pad600[0x8];       // +0x600
+    void* m_follow608;                 // +0x608 GUESS: what the character follows
+    CharaRide* m_ride610;              // +0x610
+    unsigned char m_pad618[0x10];      // +0x618
+    Command* m_command628;             // +0x628
+    LobbyCharaAction m_action630;      // +0x630
+    unsigned char m_pad688[0x38];      // +0x688
+    int m_unk6c0;                      // +0x6c0
+    unsigned char m_pad6c4[0x5c];      // +0x6c4
+    int m_state_id720;                 // +0x720 current LobbyCharaStateId
+    int m_unk724;                      // +0x724
+    unsigned char m_pad728[0xc8];      // +0x728
+    Eva::EmVector m_position7f0;       // +0x7f0
+    unsigned char m_pad800[0x10];      // +0x800
+    Eva::EmVector m_velocity810;       // +0x810
+    Eva::EmVector m_accel820;          // +0x820
+    unsigned char m_pad830[0x100];     // +0x830
+    Eva::EmVector m_forward930;        // +0x930
+    float m_unk940;                    // +0x940
+    unsigned char m_pad944[0x29c];     // +0x944..+0xbdf (total base size 0xbe0)
+};
+static_assert(sizeof(ILobbyChara) == 0xbe0, "ILobbyChara size");
+
+}  // namespace Lobby
+}  // namespace Game
+}  // namespace XG

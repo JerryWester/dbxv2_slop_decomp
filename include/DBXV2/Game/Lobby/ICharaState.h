@@ -4,10 +4,14 @@ namespace XG {
 namespace Game {
 namespace Lobby {
 
+class ILobbyChara;
+
 // Observed seven-slot state interface. Names are inferred from slot positions;
-// construction, full layout and the wider character/state API are unreviewed.
+// the states of XG::Game::Battle (IMobState) have the same shape.
 class ICharaState {
 public:
+    ICharaState(ILobbyChara* chara, int stateId)
+        : m_chara(chara), m_active(0), m_unknown14(0), m_state_id(stateId) {}
     virtual ~ICharaState() {}
     virtual void vf01();
     virtual void vf02();
@@ -17,22 +21,17 @@ public:
     virtual float vf06();
 
 protected:
-    // The game fallback initializer and shared-state override write this prefix.
-    void* m_unknown08;
+    ILobbyChara* m_chara;      // 0x08
     unsigned int m_active;     // 0x10, set/cleared by vf01/vf02.
     unsigned int m_unknown14;  // 0x14, cleared by vf01; meaning/type unreviewed.
+    int m_state_id;            // 0x18 LobbyCharaStateId
 };
 
-// The game's fallback for an out-of-range state kind. Its initializer is
-// observed in the factory; precise field ownership beyond the root prefix is
-// unreviewed, so this records the 32-byte object rather than a complete API.
+// The fallback for an unknown state id: a state that never changes (32 bytes).
 class CharaStateNull : public ICharaState {
 public:
-    explicit CharaStateNull(void* context);
+    explicit CharaStateNull(ILobbyChara* chara) : ICharaState(chara, 0) {}
     int vf03(float elapsed) override;
-
-private:
-    unsigned int m_unknown18;  // 0x18, initialized to zero by the fallback factory.
 };
 
 }  // namespace Lobby

@@ -27,6 +27,15 @@ class EmComputePooledResource {
 public:
     EmComputePooledResource(unsigned int handle) : m_handle(handle) {}
 
+#ifdef XGCORE_EXPORTS
+    // The pool entry; a zero handle is no resource.
+    template <class Resource>
+    Resource* Get() const {
+        if (!m_handle) return nullptr;
+        return Pool::m_pInstance->m_pool.Find(m_handle);
+    }
+#endif
+
     unsigned int m_handle;  // 0x00
 };
 
@@ -72,6 +81,7 @@ public:
 
 private:
     friend class EmComputeBatchDispatcher;
+    friend struct EmComputeBatchDispatch;
     __declspec(noinline) void bindResources(EmDrawContext* context);
 
     EmComputeShader* m_shader;          // 0x00 from EmCsContainer
