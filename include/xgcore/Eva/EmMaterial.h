@@ -171,11 +171,11 @@ XGCORE_API const EmShaderParamInfo* emGetShaderPrameterInfo(EmShaderParamId id);
 class XGCORE_API EmShaderDriverChain {
 public:
     EmShaderDriverChain();
-    ~EmShaderDriverChain();
+    ~EmShaderDriverChain() { Release(); }
 
     void Create(const EmShaderDriverFlagSet& flags);
     int Save(void* data, int size);
-    void Release();
+    void Release() throw();  // only runs destructors; retail tail-calls it from ~EmMaterial
     void Apply(EmDrawContext* context, unsigned int flags);
     int GetParameter(EmShaderParamId id, float* values, int count) const;
     int SetParameter(EmShaderParamId id, const float* values, int count);
