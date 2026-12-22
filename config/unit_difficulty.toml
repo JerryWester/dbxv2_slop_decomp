@@ -13754,6 +13754,23 @@ discoveries = ["Both constructors differ only in the sampler description: retail
 
 [[unit]]
 module = "DBXV2"
+name = "XG/COggyTexture"
+band = 3
+reason = "Claim #1578: class expansion from the RTTI vtable 0x141105a60. 7/8 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All members of COggyTexture, 0x1407964d0-0x140796a96. 0x140796aa0 is a std::list node helper and is not listed."
+scope_functions = ["0x1407964d0", "0x140796500", "0x140796530", "0x140796580", "0x1407967e0", "0x140796990", "0x1407969a0", "0x140796a70"]
+deferred_reason = "Release (0x1407969a0) keeps separate copies of m_entries for the wrapped test, the texture test and HeapFree; ours shares two. About 60 forms gave the same code or worse: accessors, references, locals, element types, inline helpers, delete[] and operator delete. Retry only with evidence of the original release macros or helper boundary."
+class_recovery = "partial"
+recovery_notes = "Complete layout and members. The OggyTextureHeap interface is declared from its calls; its bodies belong to another unit."
+behavior = "Creates the textures listed in an oggytex file, or in a name file that refers to a shared one, and gives them to a movie by resource id; any other file is copied and installed as a resource file."
+elapsed_hours = 0.3
+iterations = 14
+discoveries = ["In Load, the null test of the shared image must sit inside the else branch, after the search loop.", "The loaders call the renderer wrapper directly; WrapTexture is only called by the texture substitution."]
+
+[[unit]]
+module = "DBXV2"
 name = "XG/COggyManager"
 band = 3
 reason = "Claim #1553: prospective class from RTTI vtable 0x1411052d8 (44 slots) and its neighbors 0x140792960-0x1407942f0. 49/49 exact with MSVC v141."

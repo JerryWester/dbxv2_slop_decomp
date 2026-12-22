@@ -2659,6 +2659,14 @@ functions = [
 complete = false
 
 [[unit]]
+name = "XG/COggyTexture"
+functions = [
+  "0x1407964d0", "0x140796500", "0x140796530", "0x140796580",
+  "0x1407967e0", "0x140796990", "0x1407969a0", "0x140796a70",
+]
+complete = false
+
+[[unit]]
 name = "XG/IkCharacter"
 complete = false
 functions = ["0x14029f530", "0x14029f610", "0x14030d700", "0x14030d750", "0x14030d8c0", "0x14030d990", "0x14030da70", "0x14030db70", "0x14030dc20", "0x14030dc80", "0x14030dd10"]
