@@ -123,6 +123,10 @@ private:
         DynTRUCInfo truc;
     };
 
+    // Not copyable: the DLL exports neither of these two for this class.
+    SceneDynToonLightManager(const SceneDynToonLightManager&) = delete;
+    SceneDynToonLightManager& operator=(const SceneDynToonLightManager&) = delete;
+
     int m_initialized;                           // 0x08
     SingletonObjList* m_singletons;                // 0x10
     int m_num;                                   // 0x18

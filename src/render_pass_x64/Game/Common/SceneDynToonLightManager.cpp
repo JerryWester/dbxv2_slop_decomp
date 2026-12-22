@@ -129,12 +129,6 @@ void SceneDynToonLightManager::Finalize() {
     XG_SAFE_DELETE_ARRAY(m_controllers);
     XG_SAFE_DELETE_ARRAY(m_used);
     if (SingletonObjList* singletons = m_singletons) {
-        for (int i = (int)singletons->size() - 1; i >= 0; --i) {
-            if (SingletonObjBase* obj = singletons->at(i)) {
-                delete obj;
-                singletons->at(i) = nullptr;
-            }
-        }
         delete singletons;
         m_singletons = nullptr;
     }

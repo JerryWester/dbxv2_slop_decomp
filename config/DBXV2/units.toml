@@ -4120,7 +4120,7 @@ functions = [
 
 [[unit]]
 name = "Game/Battle/SceneCtrl"
-complete = false
+complete = true
 functions = [
   "0x140240410", "0x140240430", "0x140240470", "0x1402404e0",
   "0x140240540", "0x140240620", "0x140240730", "0x140240750",

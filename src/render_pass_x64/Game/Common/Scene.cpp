@@ -1137,10 +1137,6 @@ void Scene::Finalize() {
     m_noise.Finalize();
     m_sampler.Finalize();
     if (SingletonObjList* singletons = m_singletons) {
-        for (int i = static_cast<int>(singletons->size()) - 1; i >= 0; --i) {
-            if (singletons->at(i)) delete singletons->at(i);
-            singletons->at(i) = nullptr;
-        }
         delete singletons;
         m_singletons = nullptr;
     }

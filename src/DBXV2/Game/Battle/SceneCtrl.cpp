@@ -13,13 +13,6 @@ void SceneCtrl::Finalize() {
         SceneCtrlStage::GetInstancePtr()->Release();
         SingletonObjList* objs = m_objs10;
         if (objs != nullptr) {
-            for (int i = static_cast<int>(objs->size()) - 1; i >= 0; --i) {
-                SingletonObjBase* item = objs->at(i);
-                if (item != nullptr) {
-                    delete item;
-                    objs->at(i) = nullptr;
-                }
-            }
             delete objs;
             m_objs10 = nullptr;
         }
