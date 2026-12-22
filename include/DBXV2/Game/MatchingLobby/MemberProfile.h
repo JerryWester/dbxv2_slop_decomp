@@ -32,6 +32,24 @@ struct ProfileBlock14 {
     unsigned char m_data00[0x14];
 };
 
+struct ProfileBlock12 {
+    ProfileBlock12(const ProfileBlock12& other);             // 0x14071e980
+
+    unsigned char m_data00[0x12];
+};
+
+struct ProfileBlock02 {
+    ProfileBlock02(const ProfileBlock02& other);             // 0x14071df40
+
+    unsigned char m_data00[2];
+};
+
+struct ProfileBlock8c {
+    ProfileBlock8c(const ProfileBlock8c& other);             // 0x14071ea20
+
+    unsigned char m_data00[0x8c];
+};
+
 // The 0x710-byte record that the receivers unpack the blocks into.
 struct MemberProfile {
     MemberProfile();  // 0x14071d9a0
@@ -53,6 +71,18 @@ struct MemberProfileData {
     ProfileBlock5c m_block104;
 };
 static_assert(sizeof(MemberProfileData) == 0x160, "observed payload size");
+
+// Payload (0x120 bytes) of the profile packet (type 8).
+struct ProfileData {
+    NetPacketHead m_head;
+    unsigned __int64 m_unknown08;
+    ProfileBlock5c m_block10;
+    ProfileBlock12 m_block6c;
+    ProfileBlock14 m_block7e;
+    ProfileBlock02 m_block92;
+    ProfileBlock8c m_block94;
+};
+static_assert(sizeof(ProfileData) == 0x120, "observed payload size");
 
 }  // namespace MatchingLobby
 }  // namespace Game
