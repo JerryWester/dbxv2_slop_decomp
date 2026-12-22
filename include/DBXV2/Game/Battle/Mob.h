@@ -17,6 +17,11 @@ struct MobNetStateDelta;
 struct MobVfxSystem2;
 namespace XG {
 namespace Eva {
+class EmCamera;
+}
+}
+namespace XG {
+namespace Eva {
 struct EAN_HEADER;
 }
 }  // namespace XG
@@ -166,7 +171,8 @@ class MobRelation {
 public:
     virtual void vf00();
     virtual void Forget(Mob* self, Mob* mob);  // slot 1 (GUESS: name)
-    virtual void vf02(); virtual void vf03(); virtual void vf04(); virtual void vf05();
+    virtual void vf02(); virtual void vf03(); virtual void vf04();
+    virtual int GetLinkedAction(int bacId) const;  // slot 5 (GUESS: name)
     virtual void vf06(); virtual void vf07(); virtual void vf08(); virtual void vf09();
     virtual void vf10();
     virtual void Update(Mob* mob);  // slot 11 (GUESS: name)
@@ -1458,7 +1464,6 @@ public:
     void ReplaceAction(int bacId);  // 0x1400c4340 (GUESS: name)
     void ClearSkillOverride();      // 0x1400d55d0 (GUESS: name)
     void ApplyPull(float seconds);  // 0x1400eafd0 (GUESS: name)
-    void Func121160();              // sub_140121160
     int GetControlKind();   // 0x1400c9340; 0 and 1 local, 2 and 3 remote
     int IsLocal();          // 0x1400d0210
     int IsLocalPlayer();    // 0x1400d0230
@@ -1614,7 +1619,7 @@ public:
     virtual void vf51(void* arg);  // 0x1400c7980
     virtual void vf52(void* arg);  // 0x1400c7a20
     virtual void vf53(void* arg);  // 0x1400c79d0
-    virtual int vf54();  // 0x1400c8420
+    virtual Eva::EmCamera* vf54();  // 0x1400c8420, the camera that turns its stick, or null
     virtual void vf55();
     virtual void vf56();
     virtual int vf57(struct BcmFile* file, struct BcmEntry* entry, int slot, int arg4, int arg5);
@@ -1670,6 +1675,7 @@ private:
     friend class BadStatusStun;
     friend struct MobBadStatus;
     friend struct MobSnapshot;
+    friend struct MobStateUtil;
     friend struct MobWaterSplash;
     friend struct MobWaterSurface;
     int IsNtgInline() const;
@@ -2131,7 +2137,6 @@ private:
         }
         return -1;
     }
-    void Func121040();    // sub_140121040
     void Func0D9E10();    // sub_1400d9e10
     void Func0E5260();    // sub_1400e5260
     void Func0E04D0();    // sub_1400e04d0
@@ -2143,7 +2148,6 @@ private:
                    int* out1, float* out2, int* code, int* out4, int* out5);
     void Func0E6AA0(MobHitEntry* entry, void* data);  // sub_1400e6aa0
     int Func1473B0();     // sub_1401473b0
-    int Func11F880(int arg);  // sub_14011f880
     void Func0E5510();    // sub_1400e5510
     void Func0E6090();    // sub_1400e6090
 
