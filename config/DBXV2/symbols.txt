@@ -14254,7 +14254,7 @@
 0x1402c9c30 0x21 ?GetText@File@Message@Common@Game@XG@@QEBAPEBXII@Z kind=leaf  # inferred
 0x1402c9c60 0x1b2 ?ResolveTextA@File@Message@Common@Game@XG@@QEBAPEBDPEBDI@Z kind=func  # inferred
 0x1402c9e20 0x82 ?ResolveTextW@File@Message@Common@Game@XG@@QEBAPEB_WPEB_WI@Z kind=func  # inferred
-0x1402c9eb0 0xa ?Load@File@Message@Common@Game@XG@@QEAAHPEBX@Z kind=leaf  # inferred
+0x1402c9eb0 0xa ?Load@File@Message@Common@Game@XG@@QEAAHPEBXI@Z kind=leaf  # inferred
 0x1402c9ec0 0x9 ?FindEntryA@File@Message@Common@Game@XG@@QEBAIPEBD@Z kind=leaf  # inferred
 0x1402c9ed0 0x9 ?FindEntryW@File@Message@Common@Game@XG@@QEBAIPEB_W@Z kind=leaf  # inferred
 0x1402c9ee0 0x37 ?_Buyheadnode@?$_Tree_comp_alloc@V?$_Tmap_traits@V?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@std@@V12@U?$less@V?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@std@@V12@@std@@@2@$0A@@std@@@std@@QEAAPEAU?$_Tree_node@U?$pair@$$CBV?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@std@@V12@@std@@PEAX@2@XZ kind=func  # inferred

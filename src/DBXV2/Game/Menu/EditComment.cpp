@@ -13,7 +13,6 @@ const wchar_t* sub_14066d170(OggyBase* self, const wchar_t* key, std::uintptr_t 
 void sub_1402c82a0(OggyBase* self, int index, unsigned int value);
 void sub_1402c8340(OggyBase* self, int index, const wchar_t* text);
 void sub_14066d830(OggyBase* self, int first, int second);
-void sub_1402c9eb0(Common::Message::File* message, const void* data, unsigned int size);
 void sub_1405018f0(EditComment* self);
 void sub_140500a50(EditComment* self);
 int sub_140500450(EditComment* self, int group);
@@ -141,7 +140,7 @@ void EditComment::vf09(float elapsed) {
             if (!Battle::AreCharacterFilesReady(m_files438)) break;
             OggyBase::vf08(1, -1, -1);
             unsigned int size = Battle::GetLoadedCharacterFileSize(m_files438, 1);
-            sub_1402c9eb0(&m_message440, Battle::GetLoadedCharacterFile(m_files438, 1), size);
+            m_message440.Load(Battle::GetLoadedCharacterFile(m_files438, 1), size);
             sub_1405018f0(this);
             sub_1402c82a0(this, 0, m_column1f4);
             sub_1402c82a0(this, 1, m_row1f8);

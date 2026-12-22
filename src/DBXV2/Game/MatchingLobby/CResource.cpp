@@ -203,7 +203,7 @@ int CResource::CountLoadedCharas() const {
 
 void CResource::SetupMessage() {
     m_message170 = XG_NEW Common::Message::File();
-    m_message170->Load(GetLobbyText());
+    m_message170->Load(GetLobbyText(), 0);
     m_tables178.Setup();
 }
 
