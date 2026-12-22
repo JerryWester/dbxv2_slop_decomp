@@ -52,7 +52,9 @@ struct SearchSession {
 
     unsigned char unknown0000[0x6530];
     unsigned __int64 own_id6530;
-    unsigned char unknown6538[0x7ca8 - 0x6538];
+    unsigned char unknown6538[0x69ce - 0x6538];
+    unsigned char value69ce;  // icon number shown by RecordStatus
+    unsigned char unknown69cf[0x7ca8 - 0x69cf];
     SearchListenerList listeners7ca8;
 };
 extern SearchSession* g_14158d110;

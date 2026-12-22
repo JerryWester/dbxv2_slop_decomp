@@ -14455,6 +14455,22 @@ deferred_reason = "9 of 57 listed functions differ. RemoveListener, vf05, vf06: 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/RecordStatus"
+band = 3
+reason = "#1656: ten functions of one class, largest 588 bytes with string temporaries."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1656: RTTI names Menu::OggyBase as the only parent; vtable 0x1410c94d8. Written: both constructors, the destructor of the data member 0x1405c2480, the deleting destructor, vf09 and the helpers 0x1405c2570, 0x1405c25a0, 0x1405c25e0, 0x1405c2b30 and 0x1405c2d80. Left out and only declared: 0x1405c2870, 0x1405c2e00 and 0x1405c31b0 use the save system."
+scope_functions = ["0x1405c22b0", "0x1405c23a0", "0x1405c2480", "0x1405c24d0", "0x1405c2570", "0x1405c25a0", "0x1405c25e0", "0x1405c26c0", "0x1405c2b30", "0x1405c2d80"]
+class_recovery = "partial"
+recovery_notes = "The layout is complete up to 0x298; the meaning of most texts and numbers is set by the three omitted functions and not known. Method and member names are guesses."
+behavior = "Header of the record screen: loads PLAYERDATA_PLF.iggy, passes the name, texts and numbers of a player to the movie, shows an icon of the session's player and closes and opens again with the pages."
+elapsed_hours = 0.05
+iterations = 2
+discoveries = ["#1656: the strings, numbers and flag of the page form one member at +0x1e0; its destructor 0x1405c2480 exists as a function for the cleanup of the constructors.", "#1656: the page ends at 0x298 and is allocated with 0x2a0 bytes, more evidence for a 16-byte aligned Menu::OggyBase.", "#1656: LobbyMenu.h had its own opaque RecordStatus; it now includes the shared header. The constructor with a name (0x1405c23a0) is the one LobbyMenu uses."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/Result"
 band = 3
 reason = "Issue #478: untouched DBXV2 prospective exploration queue_rank1165 (band 3, low confidence) from a fresh 7717cba rebuild, after the BaseSe extent was bounded at +0x1f0 (#452/#453). All three functions (~Result 689B, ??_GResult 60B, implicit ResultSlot60 element dtor 53B; 802/802 bytes) match 100% exact with MSVC v141 (19.16.27054, /Ob1)."
