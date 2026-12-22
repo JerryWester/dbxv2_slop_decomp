@@ -6,6 +6,10 @@
 #include "Eva/EmDrawContext.h"
 #include <math.h>
 
+struct EventCameraRequestOwner;
+extern EventCameraRequestOwner* g_14157f5b8;
+void sub_1402d1160(EventCameraRequestOwner* owner, int a, int b, int c, int d);  // sets the fog (GUESS)
+
 namespace XG { namespace Game { namespace Battle {
 
 // Partial views of other classes; names are GUESSES.
@@ -106,9 +110,9 @@ struct CameraMobBody {
     virtual void v62();
     virtual void v63();
     virtual void v64();
-    virtual void v65();
+    virtual int GetPartBone(int part);                          // slot 65 (GUESS: name)
     virtual void GetBonePosition(Eva::EmVector* out, int bone);  // slot 66
-    virtual void v67();
+    virtual void GetPartPosition(Eva::EmVector* out, int bone);  // slot 67 (GUESS: name)
     virtual void v68();
     virtual void v69();
     virtual void v70();
@@ -497,6 +501,15 @@ static inline Eva::EmVector Normalized(Eva::EmVector v) {
     return v;
 }
 static inline float LengthSquared(const Eva::EmVector& v) { return v.x * v.x + v.y * v.y + v.z * v.z; }
+// Without the height.
+static inline Eva::EmVector Flat(const Eva::EmVector& v) {
+    Eva::EmVector r;
+    r.x = v.x;
+    r.y = 0.0f;
+    r.z = v.z;
+    r.w = v.w;
+    return r;
+}
 static inline Eva::EmVector Cross(const Eva::EmVector& a, const Eva::EmVector& b) {
     return Eva::EmVector(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x, a.w);
 }
@@ -580,4 +593,122 @@ static inline Eva::EmVector Lerp(const Eva::EmVector& a, const Eva::EmVector& b,
     return r;
 }
 
+static const float kDegToRad = 0.01745329238474369f;
+
+// Mob +0x1fd0: what the mob looks at in place of its target. Names are GUESSES.
+struct CameraLookObject {
+    void* GetFirst();                    // 0x14010f260
+    Eva::EmVector GetFirstPosition();    // 0x14010f2d0
+    void* GetSecond();                   // 0x14010f310
+    Eva::EmVector GetSecondPosition();   // 0x14010f360
+    void* GetThird();                    // 0x14010f420
+    Eva::EmVector GetThirdPosition();    // 0x14010f440
+};
+static inline CameraLookObject* GetLookObject(Mob* mob) {
+    return reinterpret_cast<CameraLookObject*>(View(mob)->m_lookObject1fd0);
+}
+
+// What a ray hit, filled by the physics library.
+struct CameraRayBody {
+    void Reset() {
+        m_body00 = 0xffffff;
+        m_key04 = 0xffff;
+        m_unk08 = -1;
+        m_surface0c = 0;
+        m_unk10 = -1;
+        m_unk18 = nullptr;
+    }
+    unsigned int m_body00;
+    unsigned short m_key04;
+    int m_unk08;
+    int m_surface0c;  // kind of ground
+    int m_unk10;
+    void* m_unk18;
+};
+struct CameraRayHit {
+    CameraRayHit() : m_unk68(nullptr) {
+        m_pos00.v = _mm_setzero_ps();
+        m_normal10.v = _mm_setzero_ps();
+        m_fraction20 = 3.40282e+38f;
+        m_bodies28[0].Reset();
+        m_bodies28[1].Reset();
+    }
+    Eva::EmVector m_pos00;
+    Eva::EmVector m_normal10;
+    float m_fraction20;
+    CameraRayBody m_bodies28[2];
+    void* m_unk68;
+};
+
+int GetBacId(Mob* mob);           // 0x140120030 (GUESS: name)
+int IsBacFrom300(Mob* mob);       // 0x1401204f0 (GUESS: name)
+int IsState51Or52(Mob* mob);      // 0x140120bd0 (GUESS: name)
+
+// Sphere tests against the stage. All move the end point to where the sphere stops.
+int StopAtWall(const Eva::EmVector* from, Eva::EmVector* to, Eva::EmVector* normal, float radius);  // 0x1400ba030
+int StopAtWall(const Eva::EmVector* from, Eva::EmVector* to, float radius);     // 0x1400ba0b0
+int StopAtHit(const Eva::EmVector* from, Eva::EmVector* to, Eva::EmVector* normal, float radius);   // 0x1400ba600
+int StopAtHit(const Eva::EmVector* from, Eva::EmVector* to, float radius);      // 0x1400ba640
+void ApplyCameraView(void* view, Eva::EmCamera* camera);  // 0x1400ba750 (GUESS: name)
+
+void GetAxisAngle(const Eva::EmQuat* q, Eva::EmVector* axis, float* angle);     // 0x140279130 (GUESS: name)
+void InvertMatrix(Eva::EmMatrix* out, const Eva::EmMatrix* matrix);             // 0x140096320
+void SetRotationAxis(Eva::EmMatrix* out, const Eva::EmVector* axis, float s, float c);  // 0x140096ce0
+
+// Normalize with the parts read into locals first.
+static inline void NormalizeParts(Eva::EmVector* v) {
+    const float x = v->x, y = v->y, z = v->z;
+    const float length = sqrtf(y * y + x * x + z * z);
+    if (length != 0.0f) v->v = _mm_mul_ps(_mm_set1_ps(1.0f / length), v->v);
+}
+
+// The product with an angle that is known when compiling is not rounded to a float.
+static inline void SetRotationYDegrees(Eva::EmMatrix* m, float degrees) {
+    const float s = sinf(degrees * kDegToRad);
+    const float c = cosf(degrees * kDegToRad);
+    *m = Eva::EmMathConst::mIdentity;
+    m->m[0][0] = c;
+    m->m[0][2] = -s;
+    m->m[2][0] = s;
+    m->m[2][2] = c;
+}
+
+static __forceinline void RotationAxis(Eva::EmMatrix* out, const Eva::EmVector* axis, float angle) {
+    const float s = sinf(angle);
+    const float c = cosf(angle);
+    SetRotationAxis(out, axis, s, c);
+}
+
+// The first is nearer than the limit to the second in x, y and z.
+static __forceinline int IsSamePoint(const Eva::EmVector& a, const Eva::EmVector& b, float limit) {
+    Eva::EmVector first;
+    first.x = a.x;
+    first.y = a.y;
+    first.z = a.z;
+    first.w = 0.0f;
+    Eva::EmVector second;
+    second.x = b.x;
+    second.y = b.y;
+    second.z = b.z;
+    second.w = 0.0f;
+    return IsNear(first, second, limit);
+}
+
+// Where a distance is between those of the two sets.
+static __forceinline void SetBlend(float* blend, float value, const float& nearest, const float& farthest) {
+    if (value <= nearest) {
+        *blend = 0.0f;
+    } else if (value >= farthest) {
+        *blend = 1.0f;
+    } else {
+        float range = farthest - nearest;
+        if (range <= 0.0f) range = value;
+        *blend = (value - nearest) / range;
+        if (IsInfinite(*blend)) *blend = 0.0f;
+        if (IsNan(*blend)) *blend = 0.0f;
+    }
+}
+
+// A target up to 5 above is moved towards the subject's height, all the way up to 1.
+void LowerTarget(float height, float* target);  // 0x1400a3070, in CameraDefault.cpp
 }}}
