@@ -797,6 +797,11 @@ void MobActionFunc0F41D0(XG::Game::Battle::MobAction* action);  // sub_1400f41d0
 int MobFunc06D1B0(int id);                               // sub_14006d1b0, returns its argument
 int MobFunc279600(XG::Game::Battle::Mob* mob);           // sub_140279600
 extern const int g_mob_no_skill;                         // dat_140f6dcf8, -1
+int MobFunc120D30(XG::Game::Battle::Mob* mob, int action);  // sub_140120d30
+void MobGetVelocity(XG::Game::Battle::Mob* mob, XG::Eva::EmVector* velocity, XG::Eva::EmVector* accel);  // sub_14011e370 (GUESS: name)
+void MobAimHistoryInit(void* history);  // sub_140112fc0 (GUESS: name)
+void MobAimSlotsInit(void* slots, int count);  // sub_140112f80 (GUESS: name)
+int MobSweepPoint(const XG::Eva::EmVector* from, XG::Eva::EmVector* to, int layers);  // sub_1401441a0 (GUESS: name)
 int MobSkillFunc262CA0(int slot, int id, int chara);     // sub_140262ca0
 int MobSkillFunc262930(int slot, int id, int chara);     // sub_140262930
 short MobAngleToShort(float angle);                      // sub_1400e1310 (GUESS: name)
@@ -8865,8 +8870,8 @@ void Mob::vf16(int start, int keep) {
         m_stats0b0.m_character04 = chara;
         m_stats0b0.m_partSet08 = costume;
         if (keep != 0) {
-            reinterpret_cast<int*>(m_stats0b0.m_pad330)[1] = chara;
-            reinterpret_cast<int*>(m_stats0b0.m_pad330)[2] = costume;
+            m_stats0b0.m_partnerChara334 = chara;
+            m_stats0b0.m_partnerCostume338 = costume;
         }
         m_stats0b0.m_bodyPartSet14 = file->m_bodyPartSet160;
         m_stats0b0.m_partner300 = partner;
@@ -11992,8 +11997,8 @@ int Mob::Func0E7A00(int arg) {
         m_stats0b0.m_ki05c = stats.m_ki05c;
         m_stats0b0.m_factor0c0 = stats.m_factor0c0;
         m_stats0b0.m_hp0bc = stats.m_hp0bc;
-        reinterpret_cast<int*>(m_stats0b0.m_pad330)[1] = reinterpret_cast<int*>(stats.m_pad330)[1];
-        reinterpret_cast<int*>(m_stats0b0.m_pad330)[2] = reinterpret_cast<int*>(stats.m_pad330)[2];
+        m_stats0b0.m_partnerChara334 = stats.m_partnerChara334;
+        m_stats0b0.m_partnerCostume338 = stats.m_partnerCostume338;
         if (xv2p_ProtectIsGbbMode() != 0) {
             MobQuestCastSlots* cast = reinterpret_cast<MobQuestCastSlots*>(MobFindQuestChara(this));
             if (cast != nullptr) {
@@ -12289,20 +12294,6 @@ void Mob::vf14() {
     m_stats0b0 = g_mob_default_stats;
     m_obj3f0 = nullptr;
     MobSnapshot snapshot;
-    snapshot.m_pos00 = Eva::EmMathConst::vW;
-    snapshot.m_previous10 = Eva::EmMathConst::vW;
-    snapshot.m_body20 = Eva::EmMathConst::vW;
-    snapshot.m_center30 = Eva::EmMathConst::vW;
-    snapshot.m_target40 = Eva::EmMathConst::vZero;
-    snapshot.m_targetCenter50 = Eva::EmMathConst::vZero;
-    snapshot.m_dir60 = g_mob_forwardv;
-    snapshot.m_rotation70 = Eva::EmMathConst::mIdentity;
-    snapshot.m_flagsb0 = 0;
-    snapshot.m_bacIdb4 = 0;
-    snapshot.m_stateb8 = 0;
-    snapshot.m_targetIndexbc = -1;
-    snapshot.m_framec0 = 0.0f;
-    snapshot.m_idlec4 = 0;
     m_snapshot400 = snapshot;
     m_files4d0 = nullptr;
     m_body4d8 = nullptr;
@@ -16793,6 +16784,622 @@ void Mob::Func0E8EC0(float frames) {
     UpdateGrounded();
 }
 
+void SetRotationXYZ(Eva::EmMatrix* m, float x, float y, float z);  // 0x1400a85b0, CameraEvent
+
+// Makes a level direction one long (GUESS: name).
+__forceinline void MobNormalizeFlat(Eva::EmVector* v) {
+    float length = _mm_cvtss_f32(_mm_sqrt_ss(_mm_set_ss(v->x * v->x + v->z * v->z)));
+    if (length != 0.0f) {
+        *v = *v * (1.0f / length);
+    }
+}
+
+// The rotation a, then b (GUESS: name).
+__forceinline __m128 MobMultiplyRow(const __m128& row, const Eva::EmMatrix& m) {
+    return _mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_shuffle_ps(row, row, 0xff), m.r[3]), _mm_mul_ps(_mm_shuffle_ps(row, row, 0xaa), m.r[2])),
+                      _mm_add_ps(_mm_mul_ps(_mm_shuffle_ps(row, row, 0x55), m.r[1]), _mm_mul_ps(_mm_shuffle_ps(row, row, 0x00), m.r[0])));
+}
+__forceinline Eva::EmMatrix MobMultiply(const Eva::EmMatrix& a, const Eva::EmMatrix& b) {
+    Eva::EmMatrix out;
+    out.r[0] = MobMultiplyRow(a.r[0], b);
+    out.r[1] = MobMultiplyRow(a.r[1], b);
+    out.r[2] = MobMultiplyRow(a.r[2], b);
+    out.r[3] = MobMultiplyRow(a.r[3], b);
+    return out;
+}
+
+// 0x1400c73e0: the fighter nearest to the own one.
+void MobNearestSearch::Find() {
+    Mob* self = m_self00;
+    if (self == nullptr) {
+        return;
+    }
+    float best = 1e+07f;
+    for (int i = 0; i < 14; ++i) {
+        Mob* mob = m_mobs08[i];
+        if (mob == nullptr || mob == self) {
+            continue;
+        }
+        float distance = MobLengthSquared(self->m_pos1a70 - mob->m_pos1a70);
+        if (distance >= best) {
+            continue;
+        }
+        best = distance;
+        m_nearest78 = mob;
+    }
+}
+
+// 0x1400c7460: the same, among those that aim at the own one.
+void MobNearestSearch::FindAiming() {
+    Mob* self = m_self00;
+    if (self == nullptr) {
+        return;
+    }
+    float best = 1e+07f;
+    for (int i = 0; i < 14; ++i) {
+        Mob* mob = m_mobs08[i];
+        if (mob == nullptr || mob == self) {
+            continue;
+        }
+        if (mob->m_sub1fd0.GetTarget() != self) {
+            continue;
+        }
+        float distance = MobLengthSquared(self->m_pos1a70 - mob->m_pos1a70);
+        if (distance >= best) {
+            continue;
+        }
+        best = distance;
+        m_nearest78 = mob;
+    }
+}
+
+// The way that a path is offset along: the given one, or else where the target looks or the goal lies (GUESS: name).
+__forceinline Eva::EmVector MobPathWay(Eva::EmVector way, const MobVec4* targetDir, const Eva::EmVector* goalDir) {
+    if (MobLengthSquared(way) <= 0.0f) {
+        if (targetDir != nullptr) {
+            way = *reinterpret_cast<const Eva::EmVector*>(targetDir);
+        }
+        if (goalDir != nullptr) {
+            way = *goalDir;
+        }
+    }
+    MobNormalize(&way, MobLength(way));
+    return way;
+}
+
+inline MobSub1BF0::MobSub1BF0() {
+    m_kind00 = 0;
+    m_flags02 = 0;
+    m_value04 = 0;
+    m_lead08 = 0;
+    m_bone0c = 0;
+    m_targetBone10 = 0;
+    m_offset20 = Eva::EmMathConst::vZero;
+    Reset();
+}
+
+inline MobSub1CF0::MobSub1CF0() {
+    std::memset(m_pad08, 0, sizeof(m_pad08));
+    Reset();
+}
+
+inline MobSub1D04::MobSub1D04() {
+    *reinterpret_cast<int*>(m_pad00 + 0x0c) = 0;
+    Reset();
+    m_splashFrames10 = 0;
+}
+
+inline MobSub1FD0::MobSub1FD0() {
+    *reinterpret_cast<Mob**>(m_pad000) = nullptr;
+    unsigned char* self = reinterpret_cast<unsigned char*>(this);
+    new (self + 0x28) XG::Monitor(0);
+    *reinterpret_cast<void**>(self + 0x08) = ::operator new[](0x40, nullptr, -1, nullptr);
+    *reinterpret_cast<unsigned __int64*>(self + 0x10) = 0x10;
+    *reinterpret_cast<unsigned __int64*>(self + 0x18) = 0xf;
+    *reinterpret_cast<int*>(self + 0x20) = 1;
+    m_target050 = nullptr;
+    m_value058 = -1;
+    *reinterpret_cast<Mob**>(self + 0x60) = nullptr;
+    *reinterpret_cast<int*>(self + 0x68) = -1;
+    std::memset(self + 0xe0, 0, 0x48);
+    MobAimHistoryInit(self + 0x178);
+    MobAimSlotsInit(self + 0x1b0, 9);
+    std::memset(self + 0x1e8, 0, 0x18);
+    new (self + 0x200) XG::Monitor(0);
+    Func10F740();
+    m_count314 = 0;
+    m_value324 = 0;
+}
+
+inline MobSub6430::MobSub6430() {
+    Func274710();
+    *reinterpret_cast<int*>(m_pad0dc) = -1;
+    m_value0e0 = 0;
+    m_portraitWait114 = 0;
+    m_value128 = 0;
+    m_value12c = 0;
+    m_value130 = 0;
+    m_value134 = 1;
+    m_value138 = -1;
+    *reinterpret_cast<int*>(m_pad13c) = 1;
+    m_value140 = 1.0f;
+    m_vec150.Set(Eva::EmMathConst::vZero);
+    *reinterpret_cast<int*>(m_pad160) = 0;
+    m_flag164 = 0;
+    m_value168 = 0;
+    m_overridden16c = 0;
+    std::memset(m_override170, 0, sizeof(m_override170));
+    m_overrideSlot1e0 = -1;
+    m_value1e4 = -1;
+    m_value1e8 = 0;
+    m_value1ec = -1;
+    m_value1f0 = 0;
+    m_value1f8 = -1;
+    m_value1fc = -1;
+    m_value200 = 1;
+    m_swayCost204 = 0.0f;
+    m_value208 = 0.0f;
+    m_counter20c.m_level00 = 0;
+    m_counter20c.m_super04 = 0;
+    m_counter20c.m_ultimate08 = 0;
+    m_id218 = -1;
+    m_id21c = -1;
+    m_value220 = 0.0f;
+    m_value224 = 0;
+    m_super228 = 0;
+    m_ultimate22c = 0;
+    m_awoken230 = 0;
+    m_value234 = 0;
+    m_counter238.m_level00 = 0;
+    m_counter238.m_super04 = 0;
+    m_counter238.m_ultimate08 = 0;
+    *reinterpret_cast<int*>(m_pad244) = 0;
+}
+
+// 0x1400bf180: the starting values. What another reset sets again is set by vf14, which runs last.
+Mob::Mob(const MobPlace& place, int controlKind) {
+    m_mode40 = place.m_mode00;
+    m_index44 = place.m_index04;
+    m_setupFlags48 = place.m_setupFlags08;
+    *reinterpret_cast<int*>(m_pad004c) = place.m_value0c;
+    m_controlKind50 = controlKind;
+    m_startFrame84 = 0;
+    *reinterpret_cast<int*>(m_pad0088) = 0;
+    MobStatsB0::Skill* skills = const_cast<MobStatsB0::Skill*>(m_stats0b0.GetSkills());
+    for (int i = 0; i < 9; ++i) {
+        skills[i].m_data00 = nullptr;
+        skills[i].m_rate08 = 0.0f;
+    }
+    m_files4d0 = nullptr;
+    m_body4d8 = nullptr;
+    m_owned4e0 = nullptr;
+    m_state4e8 = nullptr;
+    m_sequencer548 = nullptr;
+    m_sequencer598 = nullptr;
+    m_sequencer5a0 = nullptr;
+    m_sequencer5a8 = nullptr;
+    m_portraitFrames9a0 = 0;
+    m_portrait_drawn9d4 = 0;
+    m_obj9d8 = nullptr;
+    m_vfx9e0.m_obj10 = nullptr;
+    m_vfx9e0.m_obj18 = nullptr;
+    m_vfx9e0.m_obj20 = nullptr;
+    m_bad_status.m_relation1e8 = nullptr;
+    m_bad_status.m_hook1f0 = nullptr;
+    m_bad_status.m_obj1f8 = nullptr;
+    m_bad_status.m_obj200 = nullptr;
+    m_bad_status.m_obj208 = nullptr;
+    m_bad_status.m_obj210 = nullptr;
+    m_sub11d0.m_pointer6b0 = nullptr;
+    m_value1a50 = 0;
+    m_value1b50 = 0;
+    m_value1b90 = 0;
+    m_vec1ba0 = Eva::EmMathConst::vW;
+    m_vec1bb0 = Eva::EmMathConst::vW;
+    m_value1bc0 = 0.0f;
+    m_value1bc4 = 0;
+    m_vec1bd0 = Eva::EmMathConst::vW;
+    m_value1be0 = 0;
+    m_rateFrames2728 = 0;
+    new (&m_netHit2740) MobNetHit();
+    new (&m_netHit277c) MobNetHit();
+    m_sendWait27c4 = 30;
+    m_lastStats27c8 = 0;
+    m_slot27cc = -1;
+    m_lostSessions280c = 0;
+    m_value2810 = 0;
+    m_value2814 = 1.0f;
+    m_value2830 = 1.0f;
+    m_value2834 = 0;
+    m_value2838 = 0;
+    m_value286c = 0.0f;
+    *reinterpret_cast<int*>(m_pad6688) = -1;
+    m_value668c = -1;
+    m_value6690 = -1;
+    m_value6694 = 0.0f;
+    *reinterpret_cast<int*>(m_pad6698) = -1;
+    m_stageReturning669c = 0;
+    m_stageReturnTime66a0 = 0.0f;
+    m_stageReturnTotal66a4 = 0.0f;
+    std::memset(m_pad66ac, 0, 0x10);
+    reinterpret_cast<MobVec4*>(m_pad66ac + 0x14)->Set(Eva::EmMathConst::vZero);
+    m_value66d0 = -1;
+    m_value66d4 = 0;
+    m_effect29On66d8 = 0;
+    std::memset(m_sub11d0.m_states3f8, 0, sizeof(m_sub11d0.m_states3f8));
+    std::memset(m_skillSequencers550, 0, sizeof(m_skillSequencers550));
+    std::memset(m_borrowedSequencers5b0, 0, sizeof(m_borrowedSequencers5b0));
+    for (int i = 0; i < 4; ++i) {
+        m_portrait9a4[i] = 0xffffffff;
+        m_portrait9b4[i] = 0xffffffff;
+        m_portrait9c4[i] = 0xffffffff;
+        m_sub6430.m_portraitState0e4[i][0] = 0;
+        m_sub6430.m_portraitState0e4[i][1] = 0;
+        m_sub6430.m_portraitState0e4[i][2] = 0;
+        m_sub6430.m_portraitsDone118[i] = 0;
+    }
+    *reinterpret_cast<Mob**>(m_vfx9e0.m_pad08) = this;
+    *reinterpret_cast<Mob**>(m_sub1fd0.m_pad000) = this;
+    for (int i = 0; i < 14; ++i) {
+        m_arr2358[i].SetOwner(this);
+        m_arr2518[i].SetOwner(this);
+        m_count26d8[i] = 0;
+        m_comboDamageBy1e54[i] = 0.0f;
+    }
+    std::memset(m_bases2850, 0, sizeof(m_bases2850));
+    *reinterpret_cast<int*>(m_pad2868) = 0;
+    m_sub1888.Clear();
+    for (int i = 0; i < 9; ++i) {
+        m_vec18a0[i].Reserve(0x18, &m_vec18a0[i]);
+        m_vec1978[i].Reserve(0x18, &m_vec1978[i]);
+        m_vec18a0[i].m_end = m_vec18a0[i].m_begin;
+        m_vec1978[i].m_end = m_vec1978[i].m_begin;
+    }
+    m_sub1d40.Clear();
+    std::memset(m_stats0b0.m_values314, 0, sizeof(m_stats0b0.m_values314));
+    m_value66a8 = 0;
+    Mob::vf14();
+}
+
+// 0x1400c0c30: adds to the damage that the fighter caused.
+void Mob::AddCausedDamage(float damage) {
+    m_stats0b0.m_causedDamage330 += damage;
+}
+
+// 0x1400c1160: puts the fighter on the ground or in the air as the command wants it and returns the action to run; GUESS: name.
+int Mob::ResolveAction(const MobActionRef* action) {
+    if (action->m_airBacId2a < 0) {
+        if ((action->m_flags18 & 1) != 0) {
+            SetGrounded();
+        } else if ((action->m_flags18 & 2) != 0) {
+            SetAirborne();
+        }
+    } else if (IsAirborne(action) != 0) {
+        SetAirborne();
+    } else {
+        SetGrounded();
+    }
+    return Func0C8590(action);
+}
+
+// 0x1400c1aa0: moves the body to the position of the fighter; GUESS: name.
+void Mob::PlaceBody() {
+    GetBody()->vf59(&static_cast<const Eva::EmVector&>(m_pos1a70 - m_bodyOffset1b10));
+}
+
+// 0x1400c3ac0: shakes the camera and the controller; GUESS: name.
+void Mob::StartShake(int kind) {
+    if (m_bad_status.m_obj200 != nullptr) {
+        reinterpret_cast<MobActionVibration*>(m_bad_status.m_obj200)->StartExtra(this, kind);
+    }
+}
+
+// 0x1400cfb70: for a fighter that another player controls, what the network says about that player; GUESS: name.
+int Mob::IsSessionLost() {
+    if (static_cast<unsigned int>(GetControlKind()) > 1) {
+        int session = m_index44;
+        switch (GetControlKind()) {
+        case 1:
+        case 3:
+            session = m_slot27cc;
+            break;
+        }
+        if (g_mob_network->Func1FD9C0(session) != 0) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// 0x1400d2470: moves the fighter as the movement entry of an action says, at the speed that its values give; GUESS: name.
+void Mob::ApplyMovement(const BacType02Movement* movement, float seconds) {
+    if (movement == nullptr) {
+        return;
+    }
+    int state = m_sub11d0.m_state3f0;
+    Eva::EmVector velocity(movement->m_velX0c, movement->m_velY10, movement->m_velZ14, 0.0f);
+    Eva::EmVector accel(movement->m_accelX18, movement->m_accelY1c, movement->m_accelZ20, 0.0f);
+    float rate = 1.0f;
+    if (state == 2 || MobFunc120D30(this, m_sub11d0.m_bacId0b8) != 0) {
+        if ((m_flags54 & 0x30) != 0) {
+            rate = m_stats0b0.m_factor12c;
+        } else {
+            rate = m_stats0b0.m_factor128;
+        }
+    } else {
+        state = m_sub11d0.m_state3f0;
+        if (state == 4) {
+            rate = m_stats0b0.m_factor12c;
+        } else if (state == 6) {
+            rate = m_stats0b0.m_factor12c;
+        } else if (state == 5) {
+            rate = m_stats0b0.m_factor12c;
+        } else if (state == 8 || state == 0xb) {
+            if (static_cast<unsigned int>(m_sub11d0.m_bacId0b8 - 0xd) <= 7) {
+                rate = m_stats0b0.m_factor140;
+            } else {
+                rate = m_stats0b0.m_factor13c;
+            }
+        }
+    }
+    velocity = velocity * rate;
+    Move(movement->m_flags08, &velocity, &accel, seconds - reinterpret_cast<const float&>(m_value2834));
+}
+
+// 0x1400d25f0: counts a hit of a skill for the statistics, once for each fighter that it hits; GUESS: names.
+void Mob::NotifySkillHit(int index, int victim, int kind, int slot, unsigned short id) {
+    if (static_cast<unsigned int>(victim) > 0xd) {
+        return;
+    }
+    if (slot == 7) {
+        m_values288c[victim] = 0;
+    }
+    if (m_values288c[victim] != 0) {
+        return;
+    }
+    if (g_mob_battle_stats->Func179810(index, victim, kind, slot, id) == 0) {
+        return;
+    }
+    if (slot != -1) {
+        if (m_values288c[victim] == 0) {
+            g_mob_battle_stats->Func1773A0(index, slot);
+            m_values288c[victim] = 1;
+        }
+    } else {
+        g_mob_battle_stats->Func1773A0(index, -1);
+    }
+}
+
+// 0x1400d6f00: the same as Func0E5F30; GUESS: name.
+void Mob::ResetBody(int flag) {
+    Func0E5F30(flag);
+}
+
+// 0x1400d72e0: starts the way to the target that a homing movement follows: where it begins and ends and what bends it; GUESS: names.
+void Mob::StartPath(const MobPathParam* param) {
+    if (IsRemoteKind() && MobFunc120BD0(this) == 0) {
+        return;
+    }
+    m_sub1bf0.Reset();
+    if ((m_flags5c & 0x10) != 0 && m_sub_b10.Func108630() != 0) {
+        if (Mob* held = m_sub_b10.Func107570()) {
+            if ((m_flags68 & 0x10) != 0) {
+                m_flags68 &= ~0x10u;
+            }
+            m_sub1fd0.Func110E60();
+            MobAimAt(this, held, 0);
+        }
+    }
+    MobPathGoal* goal = nullptr;
+    Mob* target = m_sub1fd0.GetTarget();
+    if (target == nullptr) {
+        if ((param->m_flags02 & 0x40) == 0) {
+            return;
+        }
+        if (g_mob_quest_sys == nullptr || g_mob_quest_sys->IsRule6() == 0) {
+            return;
+        }
+        if (m_sub1fd0.Func10F260() == nullptr) {
+            return;
+        }
+        goal = static_cast<MobPathGoal*>(m_sub1fd0.Func10F260());
+        if (goal == nullptr) {
+            return;
+        }
+    }
+    static_cast<MobPathParam&>(m_sub1bf0) = *param;
+    if (target != nullptr) {
+        if ((param->m_flags02 & 8) != 0) {
+            if (m_body4d8 != nullptr) {
+                m_body4d8->vf66(&m_sub1bf0.m_start30, param->m_bone0c);
+            }
+            if (target->m_body4d8 != nullptr) {
+                target->m_body4d8->vf66(&m_sub1bf0.m_dest60, param->m_targetBone10);
+            }
+        } else {
+            if (param->m_kind00 == 3 || (param->m_flags02 & 0x20) != 0) {
+                m_sub1bf0.m_start30 = GetPos();
+            } else {
+                m_sub1bf0.m_start30 = GetCenterInline();
+            }
+            if (static_cast<unsigned int>(target->m_mode40 - 1) <= 1 || target->m_sub1fd0.m_kind31c == 0xc) {
+                m_sub1bf0.m_dest60 = m_sub1fd0.Func10EEF0();
+            } else {
+                m_sub1bf0.m_dest60 = target->GetCenterInline();
+            }
+        }
+        m_sub1bf0.m_value54 = target->m_sub11d0.m_bacId0b8;
+        m_sub1bf0.m_value58 = target->m_sub11d0.m_state3f0;
+        m_sub1bf0.m_warps5c = target->m_unk2730;
+        m_sub1bf0.m_velocity90 = target->m_velocity1a90;
+        m_sub1bf0.m_dira0 = reinterpret_cast<const Eva::EmVector&>(target->m_dir1cd0);
+        Eva::EmVector still = m_sub1bf0.m_velocity90;
+        still.w = 0.0f;
+        const Eva::EmVector& zero = Eva::EmMathConst::vZero;
+        if (still.x == zero.x && still.y == zero.y && still.z == zero.z && still.w == zero.w) {
+            still = zero;
+            MobGetVelocity(target, &m_sub1bf0.m_velocity90, &still);
+        }
+        m_sub1bf0.m_ceilingb0 = target->m_owned4e0 != nullptr ? target->m_owned4e0->m_ceilingHeightb4 : 0.0f;
+    }
+    if (goal != nullptr) {
+        if ((param->m_flags02 & 8) != 0) {
+            if (m_body4d8 != nullptr) {
+                m_body4d8->vf66(&m_sub1bf0.m_start30, param->m_bone0c);
+            }
+        } else if (param->m_kind00 == 3 || (param->m_flags02 & 0x20) != 0) {
+            m_sub1bf0.m_start30 = GetPos();
+        } else {
+            m_sub1bf0.m_start30 = GetCenterInline();
+        }
+        m_sub1bf0.m_dest60 = goal->m_posd0;
+        m_sub1bf0.m_value54 = -1;
+        m_sub1bf0.m_value58 = -1;
+        m_sub1bf0.m_warps5c = 0;
+        m_sub1bf0.m_velocity90 = Eva::EmMathConst::vZero;
+        m_sub1bf0.m_dira0 = m_sub1bf0.m_start30 - m_sub1bf0.m_dest60;
+        MobNormalize(&m_sub1bf0.m_dira0, MobLength(m_sub1bf0.m_dira0));
+        Eva::EmVector from = goal->m_posd0;
+        Eva::EmVector to = goal->m_posd0;
+        from.y += 0.5f;
+        to.y += 200.0f;
+        Eva::EmVector pos;
+        Eva::EmVector normal;
+        MobRayHit hit;
+        m_sub1bf0.m_ceilingb0 = MobCastRay(&from, &to, 0x1f, &pos, &normal, &hit) != 0 ? pos.y : to.y;
+    }
+    switch (param->m_kind00) {
+    case 0: {
+        float lead = static_cast<float>(m_sub1bf0.m_lead08);
+        float left = lead - m_sub1bf0.m_time50;
+        left = left < 0.0f ? 0.0f : MobMin(left, lead);
+        m_sub1bf0.m_end40 = m_sub1bf0.m_velocity90 * left + m_sub1bf0.m_dest60;
+        m_sub1bf0.m_end40.w = 1.0f;
+        Eva::EmVector to = m_sub1bf0.m_end40;
+        Eva::EmVector from = m_sub1bf0.m_start30;
+        float share = 0.0f;
+        if (MobBodyCastRay(m_owned4e0->GetBody(), &from, &to, 0x1f, nullptr, nullptr, &share) != 0) {
+            m_sub1bf0.m_end40 = (to - from) * (share * 0.9f) + from;
+        }
+        break;
+    }
+    case 1:
+    case 3:
+        m_sub1bf0.m_end40 = m_sub1bf0.m_dest60;
+        break;
+    case 2:
+        m_sub1bf0.m_end40 = m_sub1bf0.m_dest60;
+        m_sub1bf0.m_end40.w = 1.0f;
+        break;
+    }
+    const Eva::EmVector& none = Eva::EmMathConst::vZero;
+    if (none.x != m_sub1bf0.m_offset20.x || none.y != m_sub1bf0.m_offset20.y || none.z != m_sub1bf0.m_offset20.z || none.w != m_sub1bf0.m_offset20.w) {
+        Eva::EmVector offset = m_sub1bf0.m_offset20;
+        const MobVec4* targetDir = target != nullptr ? &target->m_dir1cd0 : nullptr;
+        const Eva::EmVector* goalDir = goal != nullptr ? &m_sub1bf0.m_dira0 : nullptr;
+        if ((param->m_flags02 & 0x10) != 0) {
+            offset = MobPathOffset(offset, MobPathWay(m_sub1bf0.m_dest60 - GetCenterInline(), targetDir, goalDir));
+        } else {
+            offset = MobPathOffset(offset, MobPathWay(m_sub1bf0.m_velocity90, targetDir, goalDir));
+        }
+        m_sub1bf0.m_end40 = m_sub1bf0.m_end40 + offset;
+    }
+    if (param->m_kind00 == 0) {
+        Eva::EmVector start = m_sub1bf0.m_start30;
+        Eva::EmVector way = m_sub1bf0.m_end40 - start;
+        Eva::EmVector control = Eva::EmMathConst::vW;
+        Eva::EmMatrix turn = Eva::EmMathConst::mIdentity;
+        MobRotateY(&turn, &turn, 0.34202015f, 0.9396926f);
+        control = ::MobTransform(way, turn) * 1.1f + start;
+        if (MobSweepPoint(&start, &control, 0x1f) != 0) {
+            turn = Eva::EmMathConst::mIdentity;
+            MobRotateY(&turn, &turn, -0.34202015f, 0.9396926f);
+            control = ::MobTransform(m_sub1bf0.m_end40 - start, turn) * 1.1f + start;
+            MobSweepPoint(&start, &control, 0x1f);
+        }
+        m_sub1bf0.m_control70 = control;
+    } else if (param->m_kind00 == 2) {
+        Eva::EmVector start = m_sub1bf0.m_start30;
+        const Eva::EmVector& ahead = Eva::EmMathConst::vZ;
+        Eva::EmVector way = Eva::EmVector(-ahead.x, -ahead.y, -ahead.z, -ahead.w) * MobLength(m_sub1bf0.m_end40 - start);
+        Eva::EmVector control = Eva::EmMathConst::vW;
+        Eva::EmMatrix facing = Eva::EmMathConst::mIdentity;
+        SetRotationFromAngles(&facing, m_motion1cb0[2], m_motion1cb0[0], m_motion1cb0[4]);
+        Eva::EmMatrix turn = Eva::EmMathConst::mIdentity;
+        SetRotationXYZ(&turn, 0.2617994f, 0.2617994f, 0.0f);
+        control = ::MobTransform(way, MobMultiply(turn, facing)) * 1.1f + start;
+        if (MobSweepPoint(&start, &control, 0x1f) != 0) {
+            SetRotationXYZ(&turn, 0.2617994f, 0.2617994f, 0.0f);
+            control = ::MobTransform(way, MobMultiply(turn, facing)) * 1.1f + start;
+            MobSweepPoint(&start, &control, 0x1f);
+        }
+        m_sub1bf0.m_control70 = control;
+    }
+}
+
+// 0x1400deff0: adds to the level of a skill, which stays at 0 or more; GUESS: name.
+void Mob::AddSkillLevel(int id, int kind, int amount) {
+    m_list6678.Func0C0110(&id)->Func0C0070(&kind) += amount;
+    if (m_list6678.Func0C0110(&id)->Func0C0070(&kind) < 0) {
+        m_list6678.Func0C0110(&id)->Func0C0070(&kind) = 0;
+    }
+}
+
+// 0x1400ea1b0: in state 0x41, places the fighter against the one it holds and turns it there.
+void Mob::Func0EA1B0() {
+    if (m_sub11d0.m_state3f0 != 0x41) {
+        m_flags70 &= ~0x40u;
+        m_value271c = 0;
+        return;
+    }
+    if (static_cast<unsigned int>(m_sub1fd0.m_target_mode164) > 1) {
+        return;
+    }
+    Mob* target = m_sub1fd0.m_target050;
+    if (target == nullptr) {
+        return;
+    }
+    if (m_value271c == 0 && static_cast<unsigned int>(m_sub11d0.m_bacId0b8 - 0xd7) <= 1) {
+        Eva::EmVector own = Eva::EmMathConst::vW;
+        Eva::EmVector ownFoot = Eva::EmMathConst::vW;
+        Eva::EmVector other = Eva::EmMathConst::vW;
+        Eva::EmVector otherFoot = Eva::EmMathConst::vW;
+        if (target != nullptr) {
+            m_body4d8->vf66(&own, 0);
+            m_body4d8->vf66(&ownFoot, 1);
+            target->m_body4d8->vf66(&other, 0);
+            target->m_body4d8->vf66(&otherFoot, 1);
+            Eva::EmVector way = own - other;
+            way.y = 0.0f;
+            way.w = 0.0f;
+            MobNormalizeFlat(&way);
+            Eva::EmVector pos = (own + other) / 2.0f + way * 0.65f;
+            pos.y = ownFoot.y > otherFoot.y ? ownFoot.y : otherFoot.y;
+            pos = pos + (own - ownFoot);
+            pos.w = 1.0f;
+            if (m_owned4e0 != nullptr) {
+                Eva::EmVector from = m_snapshot400.m_pos00;
+                Eva::EmVector to(pos.x, pos.y, pos.z, 1.0f);
+                Eva::EmVector normal = Eva::EmMathConst::vW;
+                float share = 0.0f;
+                if (MobBodyCastRay(m_owned4e0->GetBody(), &from, &to, 0x1f, nullptr, &normal, &share) != 0) {
+                    pos = (to - from) * (share * 0.9f) + from;
+                }
+            }
+            SetPos(&pos, 0);
+            SetPitch(0.0f, 0);
+            m_value271c = 1;
+        }
+    }
+    Eva::EmVector dir = target->m_pos1a70 - m_pos1a70;
+    dir.y = 0.0f;
+    MobNormalizeFlat(&dir);
+    if (m_sub11d0.m_bacId0b8 == 0xd8) {
+        dir = Eva::EmVector(-dir.x, -dir.y, -dir.z, -dir.w);
+    }
+    SetDirInline(&dir, 1);
+}
+
 }  // namespace Battle
 }  // namespace Game
 }  // namespace XG
@@ -17136,4 +17743,68 @@ void MobHalvesToFloats(float* out, const unsigned short* in, int count) {
 int MobIsZero(const XG::Eva::EmVector* v) {
     const XG::Eva::EmVector& zero = XG::Eva::EmMathConst::vZero;
     return v->x == zero.x && v->y == zero.y && v->z == zero.z && v->w == zero.w ? 1 : 0;
+}
+
+// 0x1400c82a0: the hit table with an id in a BDM file.
+const XG::Game::Battle::MobHitTable* MobFindHitTable(const void* file, int id) {
+    struct Header {
+        int m_magic00;
+        int m_unk04;
+        int m_count08;
+        unsigned int m_offset0c;
+    };
+    struct Table {
+        int m_id00;
+        unsigned char m_pad04[0x500];
+    };
+    const Header* header = static_cast<const Header*>(file);
+    int count = header->m_count08;
+    if (count <= 0 || header->m_offset0c < 0x10) {
+        return nullptr;
+    }
+    const Table* tables = reinterpret_cast<const Table*>(reinterpret_cast<const unsigned char*>(header) + header->m_offset0c);
+    if (tables == nullptr) {
+        return nullptr;
+    }
+    for (int i = 0; i < count; ++i) {
+        if (id == tables[i].m_id00) {
+            return reinterpret_cast<const XG::Game::Battle::MobHitTable*>(&tables[i]);
+        }
+    }
+    return nullptr;
+}
+
+// 0x1400c90d0: health in percent, from the values as the network sends them.
+float MobFunc0C90D0(const XG::Game::Battle::MobStatsB0* stats) {
+    if (stats->m_factor054 <= 0.0f) {
+        return 0.0f;
+    }
+    float maximum = HalfToFloat(static_cast<unsigned short>(FloatToHalf(stats->m_factor054)));
+    return HalfToFloat(static_cast<unsigned short>(FloatToHalf(stats->m_value50))) / maximum * 100.0f;
+}
+
+// 0x1400c97e0: the level of a skill that AddSkillLevel counts, 0 for one that is not there.
+int MobGetSkillLevel(XG::Game::Battle::Mob* mob, int id, int kind) {
+    typedef std::map<int, int> Levels;
+    const std::map<int, Levels>& skills = mob->GetSkillLevels();
+    for (std::map<int, Levels>::const_iterator skill = skills.begin(); skill != skills.end(); ++skill) {
+        if (skill->first == id) {
+            for (Levels::const_iterator level = skill->second.begin(); level != skill->second.end(); ++level) {
+                if (level->first == kind) {
+                    return level->second;
+                }
+            }
+            return 0;
+        }
+    }
+    return 0;
+}
+
+inline float MobRound(float value) {
+    return static_cast<float>(static_cast<int>(value >= 0.0f ? value + 0.5f : value - 0.49999994f));
+}
+
+// 0x1400e1310: an angle in radians as 16 bits for a whole turn.
+short MobAngleToShort(float angle) {
+    return static_cast<short>(static_cast<int>(MobRound(angle * 10430.378f)));
 }

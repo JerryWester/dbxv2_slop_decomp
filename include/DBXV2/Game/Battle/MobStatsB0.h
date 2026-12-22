@@ -164,7 +164,9 @@ struct MobStatsB0 {
     int m_value30c;  // +0x30c
     unsigned char m_pad310[0x04];  // +0x310
     int m_values314[0x7];  // +0x314; Mob+0x3c4; seven values passed to battle system and zeroed by vf61
-    unsigned char m_pad330[0x0c];  // +0x330
+    float m_causedDamage330;  // +0x330; Mob+0x3e0; damage caused in the battle
+    int m_partnerChara334;  // +0x334; Mob+0x3e4
+    int m_partnerCostume338;  // +0x338; Mob+0x3e8
     int m_value33c;  // +0x33c; Mob+0x3ec
 
     // Ki an action gives (GUESS: name).

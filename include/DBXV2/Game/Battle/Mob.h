@@ -1,4 +1,5 @@
 #pragma once
+#include <map>
 #include "Eva/EmMath.h"
 #include "Game/Battle/MobStatsB0.h"
 #include "Eva/EmRandom.h"
@@ -16,6 +17,8 @@ namespace Eva {
 struct EAN_HEADER;
 }
 }  // namespace XG
+
+extern const XG::Eva::EmVector g_mob_forwardv;  // dat_140f62cb0
 
 namespace XG {
 namespace Eva {
@@ -111,6 +114,7 @@ struct MobSkillFiles {
     void* m_file170;
 };
 struct MobSubA10 {
+    MobSubA10();                     // sub_14010d2d0
     ~MobSubA10();                    // 0x14001f580
     void Reset();                    // sub_14010d7c0 (GUESS: name)
     void Forget(Mob* mob);           // sub_14010d950 (GUESS: name)
@@ -142,8 +146,11 @@ struct MobHitSource {
     unsigned char m_team31;  // +0x31; compared with Mob +0x2300 in GBB mode
 };
 // The action an IsAirborne check is made for.
+struct BacType02Movement;
 struct MobActionRef {
-    unsigned char m_pad00[0x20];
+    unsigned char m_pad00[0x18];
+    unsigned int m_flags18;  // +0x18, 1 on the ground, 2 in the air
+    unsigned char m_pad1c[0x04];
     short m_bacId20;  // +0x20
     unsigned char m_pad22[0x08];
     short m_airBacId2a;  // +0x2a, negative without one
@@ -152,6 +159,7 @@ struct MobActionRef {
 };
 
 struct MobSubB10 {
+    MobSubB10();                     // sub_140105fd0
     ~MobSubB10();                    // sub_1401062f0
     void Reset();                    // sub_140109460 (GUESS: name)
     void Func10A1D0();               // sub_14010a1d0
@@ -162,6 +170,8 @@ struct MobSubB10 {
     Mob* Func107470();               // sub_140107470
     Mob* Func1074A0();               // sub_1401074a0
     Mob* Func1074E0();               // sub_1401074e0
+    int Func108630();                // sub_140108630
+    Mob* Func107570();               // sub_140107570
     Mob* Func107520();               // sub_140107520
     void Func109DD0(Mob* source, float a, float b, float c);  // observed caller ABI
     void Func108C30(int value);  // observed caller ABI,0x140108c30
@@ -242,6 +252,7 @@ public:
 };
 
 struct MobBadStatus {
+    MobBadStatus();           // sub_1401040f0
     ~MobBadStatus();          // 0x140104370
     void AddTime(unsigned int* time);  // sub_140105080 (GUESS: name)
     void Func104800(int state);        // sub_140104800
@@ -270,6 +281,7 @@ struct MobAwokenSkill {
 // several slots that way. The remaining slots are placeholders.
 class MobSub11D0 {
 public:
+    MobSub11D0();   // 0x1400ed660
     ~MobSub11D0();  // sub_1400edbe0
 #define XG_MOB_ACTION_SLOT(n) virtual void vf##n();
     XG_MOB_ACTION_SLOT(00) XG_MOB_ACTION_SLOT(01) XG_MOB_ACTION_SLOT(02)
@@ -360,8 +372,8 @@ struct MobObj9D8 {
     int m_value260;  // +0x260
 };
 // Warp in progress, Mob +0x1bf0 (GUESS).
-struct MobSub1BF0 {
-    void Reset();  // sub_1400d5430 (GUESS: name)
+// What starts such a way, the entry of the action fills it.
+struct MobPathParam {
     short m_kind00;            // 0 ahead of the target, 1 at an offset, 2, 3 stops at the ground (GUESS)
     unsigned short m_flags02;  // 1 turns to the target, 2 constant speed, 4 pitches to it, 8 bone to bone, 0x40 quest object
     union {
@@ -373,6 +385,10 @@ struct MobSub1BF0 {
     int m_targetBone10;   // +0x10
     unsigned char m_pad14[0x0c];
     Eva::EmVector m_offset20;    // +0x20
+};
+struct MobSub1BF0 : MobPathParam {
+    MobSub1BF0();
+    void Reset();  // 0x1400d5430 (GUESS: name)
     Eva::EmVector m_start30;     // +0x30
     Eva::EmVector m_end40;       // +0x40
     float m_time50;              // +0x50
@@ -390,6 +406,7 @@ struct MobSub1BF0 {
 };
 // Mob +0x63f0 (GUESS).
 struct MobSub63F0 {
+    MobSub63F0() { Reset(); }
     int IsActive();  // sub_1402a22b0 (GUESS: name)
     void Advance(float seconds);  // sub_1402a22c0 (GUESS: name)
     void Reset();    // sub_1402a2290 (GUESS: name)
@@ -406,6 +423,7 @@ struct MobSub63F0 {
     int m_flags28;   // +0x28 (Mob +0x6418)
 };
 struct MobSub1CF0 {
+    MobSub1CF0();
     void Reset();  // sub_14010b300 (GUESS: name)
     void Update(class Mob* mob, const int& frame);  // sub_14010b5d0 (GUESS: name)
     float m_height00;  // +0x00 (Mob +0x1cf0), floor used instead of the one below while bit 1 is set
@@ -413,6 +431,7 @@ struct MobSub1CF0 {
     unsigned char m_pad08[0x0c];
 };
 struct MobSub1D04 {
+    MobSub1D04();
     void Reset();  // sub_14010b2f0 (GUESS: name)
     void Func10B3A0();  // 0x14010b3a0
     void Update(class Mob* mob, const int& frame);  // sub_14010b430 (GUESS: name)
@@ -425,19 +444,28 @@ struct MobSub1D04 {
 };
 // Vector of 4-byte elements (sub_1400602e0 frees it through XG::HeapFree).
 struct MobSub602E0 {
+    MobSub602E0() : m_begin(nullptr), m_end(nullptr), m_capacity(nullptr) {}
     ~MobSub602E0();  // sub_1400602e0
     void Clear() { m_end = m_begin; }
     int* m_begin;
     int* m_end;
     int* m_capacity;
 };
-struct MobVec18 { ~MobVec18(); unsigned char m_data[0x18]; };        // 0x14003e8b0
+struct MobVec18 {
+    MobVec18();   // sub_14004c200
+    ~MobVec18();  // 0x14003e8b0
+    void Reserve(unsigned __int64 count, MobVec18* self);  // sub_1400be940 (GUESS: name)
+    void* m_begin;
+    void* m_end;
+    void* m_capacity;
+};
 // Vector of {id, mob} links (sub_14006f480 destroys it).
 struct MobLink {
     int m_id;
     Mob* m_mob;
 };
 struct MobSub6F480 {
+    MobSub6F480() : m_begin(nullptr), m_end(nullptr), m_capacity(nullptr) {}
     ~MobSub6F480();  // sub_14006f480
     void Clear() { m_end = m_begin; }
     MobLink* m_begin;
@@ -445,6 +473,7 @@ struct MobSub6F480 {
     MobLink* m_capacity;
 };
 struct MobSub1FD0 {
+    MobSub1FD0();
     ~MobSub1FD0();  // sub_1400bffc0
     void Forget(Mob* mob);  // sub_14010f900 (GUESS: name)
     void Func10F740();      // sub_14010f740
@@ -549,6 +578,7 @@ struct MobSub1FD0 {
     unsigned char m_pad354[0x04];
 };
 struct MobSub577F0 {
+    MobSub577F0() : m_begin00(nullptr), m_end08(nullptr) { *reinterpret_cast<int**>(m_pad10) = nullptr; }
     ~MobSub577F0();  // 0x1400577f0
     void Clear() { m_end08 = m_begin00; }
     const int* begin() const { return m_begin00; }
@@ -565,6 +595,8 @@ struct MobSub577F0 {
     int m_value2c;  // +0x2c (Mob +0x2354)
 };
 struct MobSubC0050 {
+    MobSubC0050();          // 0x1400bfbf0
+    void SetOwner(Mob* mob) { *reinterpret_cast<Mob**>(m_data + 0x08) = mob; }
     ~MobSubC0050();         // loc_1400c0050
     void Forget(Mob* mob);  // sub_14011e110 (GUESS: name)
     void SetFirst(Mob* mob) { *reinterpret_cast<Mob**>(m_data + 0x10) = mob; }
@@ -579,6 +611,8 @@ struct MobListIterator {
 // std::remove over the list (0x1400bea80).
 MobListIterator MobListRemove(MobListIterator first, MobListIterator last, class Mob* mob);
 struct MobList2840 {
+    MobList2840() : m_head(nullptr), m_size(0) { m_head = NewNode(nullptr, nullptr); }
+    void* NewNode(void* next, void* previous);  // sub_140047200 (GUESS: name)
     MobListIterator Begin() { return *static_cast<void**>(m_head); }
     MobListIterator End() { return m_head; }
     MobListIterator Erase(MobListIterator first, MobListIterator last);  // 0x1400e14e0
@@ -592,6 +626,7 @@ struct MobList2840 {
 };
 
 struct MobSub13B0 {
+    MobSub13B0();                // sub_1400bec20
     ~MobSub13B0();               // 0x14001f580
     void Func10B1F0(int value);  // sub_14010b1f0
     void Func10B3C0(int value);  // sub_14010b3c0
@@ -623,6 +658,8 @@ struct MobSkillCounter {
     }
 };
 struct MobSub6430 {
+    MobSub6430();
+    void Func274710();  // sub_140274710
     ~MobSub6430();  // sub_140274930
     unsigned char m_pad000[0x1c];
     int m_hasHitPos01c;         // +0x1c (Mob +0x644c)
@@ -696,6 +733,8 @@ struct MobSub6430 {
 static_assert(sizeof(MobSub6430) == 0x248, "MobSub6430 size");
 
 struct MobList6678 {
+    MobList6678() : m_head(nullptr), m_size(0) { m_head = NewHead(); }
+    void* NewHead();  // sub_1400df230 (GUESS: name)
     ~MobList6678() {
         Clear();
         XG::HeapFree(m_head);
@@ -1319,7 +1358,26 @@ struct MobSkillOverride {
 };
 
 // Where the fighter was and what it did at the end of the last frame.
+// Where a fighter goes in the battle; the constructor copies it to Mob +0x40 (GUESS: names).
+struct MobPlace {
+    int m_mode00;
+    int m_index04;
+    int m_setupFlags08;
+    int m_value0c;
+};
+// Looks for the nearest of the fighters it is given (GUESS: names).
+struct MobNearestSearch {
+    void Find();        // 0x1400c73e0
+    void FindAiming();  // 0x1400c7460
+    class Mob* m_self00;
+    class Mob* m_mobs08[14];
+    class Mob* m_nearest78;
+};
 struct MobSnapshot {
+    MobSnapshot()
+        : m_pos00(Eva::EmMathConst::vW), m_previous10(Eva::EmMathConst::vW), m_body20(Eva::EmMathConst::vW), m_center30(Eva::EmMathConst::vW),
+          m_target40(Eva::EmMathConst::vZero), m_targetCenter50(Eva::EmMathConst::vZero), m_dir60(g_mob_forwardv),
+          m_rotation70(Eva::EmMathConst::mIdentity), m_flagsb0(0), m_bacIdb4(0), m_stateb8(0), m_targetIndexbc(-1), m_framec0(0.0f), m_idlec4(0) {}
     Eva::EmVector m_pos00;
     Eva::EmVector m_previous10;
     Eva::EmVector m_body20;    // position of the physics body
@@ -2094,6 +2152,23 @@ private:
         }
         return 0x23;
     }
+public:
+    void AddCausedDamage(float damage);  // 0x1400c0c30
+    int ResolveAction(const MobActionRef* action);  // 0x1400c1160
+    void PlaceBody();  // 0x1400c1aa0
+    void StartShake(int kind);  // 0x1400c3ac0
+    int IsSessionLost();  // 0x1400cfb70
+    void ApplyMovement(const BacType02Movement* movement, float seconds);  // 0x1400d2470
+    void NotifySkillHit(int index, int victim, int kind, int slot, unsigned short id);  // 0x1400d25f0
+    void ResetBody(int flag);  // 0x1400d6f00
+    void StartPath(const MobPathParam* param);  // 0x1400d72e0
+    void AddSkillLevel(int id, int kind, int amount);  // 0x1400deff0
+    Mob(const MobPlace& place, int controlKind);  // 0x1400bf180
+    const std::map<int, std::map<int, int>>& GetSkillLevels() const {
+        return reinterpret_cast<const std::map<int, std::map<int, int>>&>(m_list6678);
+    }
+    friend struct MobNearestSearch;
+private:
     int Func0E7A00(int arg);  // nt_ki_blast_type_1400E7A00
     int Func0E0B80();        // 0x1400e0b80
     // Transforms; `kind` -1 picks it by `partSet` or the running skill.
