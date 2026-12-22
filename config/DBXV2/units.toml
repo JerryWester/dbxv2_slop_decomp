@@ -6531,6 +6531,19 @@ complete = true
 functions = ["0x1408bfa00", "0x1408bfaf0", "0x1408bfb60", "0x1408bfba0", "0x1408bfcb0", "0x1408bff30"]
 
 [[unit]]
+name = "Game/Common/ModelResourceBase"
+functions = [
+  "0x14029d990", "0x14029d9b0", "0x14029dad0", "0x14029db00",
+  "0x14029db80", "0x14029dc10", "0x14029dc90", "0x14029dd00",
+  "0x14029dd30", "0x14029dd90", "0x14029de70", "0x14029df10",
+  "0x14029df60", "0x14029df70", "0x14029df80", "0x14029df90",
+  "0x14029dfa0", "0x14029dfb0", "0x14029e000", "0x14029e010",
+  "0x14029e020", "0x14029e060", "0x14029e080", "0x14029e090",
+  "0x14029e0e0", "0x14029e370", "0x14029e3d0", "0x14029e420",
+  "0x14029e5e0", "0x14029e630",
+]
+
+[[unit]]
 name = "Game/Common/OggyBase"
 complete = false
 functions = [

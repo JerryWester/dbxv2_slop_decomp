@@ -61,12 +61,16 @@ public:
         *block = (unsigned int)(float)(int)(value >= 0.0f ? value + 0.5f : value - 0.49999997f);
         return 1;
     }
+#ifdef RENDERPASS_EXPORTS
     static int AssignBlockIndexToMaterial(Eva::EmMaterial* material, unsigned int block) {
         if (!HasAssignedBlockIndexInMaterial(material)) return 0;
         float value = (float)block;
         if (!material->SetParameter(BLOCK_INDEX_PARAM, &value, 1)) return 0;
         return 1;
     }
+#else
+    static int AssignBlockIndexToMaterial(Eva::EmMaterial* material, unsigned int block);
+#endif
 
 private:
     typedef std::unordered_map<int, unsigned int> MatBlockTable;
