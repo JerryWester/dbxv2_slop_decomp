@@ -916,6 +916,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Drv/Pad/PadModule"
+functions = [
+    "0x1800daa50", "0x1800dab00", "0x1800dab20", "0x1800dab60", "0x1800dabc0",
+    "0x1800dabd0", "0x1800dabe0", "0x1800dabf0", "0x1800dac00", "0x1800dac20",
+    "0x1800dacb0", "0x1800dad40", "0x1800dadd0", "0x1800dae60", "0x1800daf20",
+    "0x1800daf90", "0x1800db0e0", "0x1800db180", "0x1800db200", "0x1800db2a0",
+]
+
+[[unit]]
 name = "Drv/Pad/RemapManager"
 functions = [
     "0x1800befd0", "0x1800bf030", "0x1800bf0a0", "0x1800dfe50",

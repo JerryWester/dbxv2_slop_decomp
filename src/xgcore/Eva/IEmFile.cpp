@@ -15,8 +15,8 @@ struct EmFile : public IEmFile {
     virtual void vf18() override;
     virtual void vf20() override;
     virtual void vf28() override;
-    virtual void vf30() override;
-    virtual void vf38() override;
+    virtual int vf30() override;
+    virtual const char* vf38() override;
     virtual int GetStatus() const override;
     virtual int GetError() const override;
     unsigned char m_data[0x148];

@@ -7300,7 +7300,7 @@ behavior = "Singleton manager tracking all live GE::Resource instances in an int
 elapsed_hours = 0.08
 iterations = 4
 deferred_reason = "Land 7/12 exact (827/1370 bytes) and release #339. Remaining 5 functions depend on #267 (XG::g_heap.Alloc/Free ABI)."
-discoveries = ["Claim #339 matched 7/12 functions (827/1370 bytes) across 4 attempts with v140: Finalize (115), Collect (184), LostDevice (123), ResetDevice (133), Add (99), Release (158), and GetNext (15). Elapsed is claim-to-verification wall time, not active labor.", "Recovered GE::Resource intrusive doubly-linked list pointers m_next (+0x18) and m_prev (+0x20), replacing the 16-byte m_unk18 padding across Texture2D/VertexBuffer/IndexBuffer/ConstantBuffer/GenericBuffer/InputLayout, plus virtual slots [5] OnLostDevice and [6] OnResetDevice."]
+discoveries = ["Claim #339 matched 7/12 functions (827/1370 bytes) across 4 attempts with v140: Finalize (115), Collect (184), LostDevice (123), ResetDevice (133), Add (99), Release (158), and GetNext (15). Elapsed is claim-to-verification wall time, not active labor.", "Recovered GE::Resource intrusive doubly-linked list pointers m_next (+0x18) and m_prev (+0x20), replacing the 16-byte m_unk18 padding across Texture2D/VertexBuffer/IndexBuffer/ConstantBuffer/GenericBuffer/InputLayout, plus virtual slots [5] OnLostDevice and [6] OnResetDevice.", "Claim #1721 (released after triage): the 15 exported GE::Create functions 0x1800ec170 to 0x1800eccc0 are one pattern: allocate 0x30 bytes from the heap (alignment 16), construct, Create, then ResourceManager::Add or delete, and return kErrorCode_Success or -6. All of them are blocked by the heap receiver (#267): retail calls 0x1800d17f0 without loading rcx. The vertex and index buffer versions inline Create; CreateSampler first looks up an equal sampler in the pool of the platform manager under its lock. Worth writing together once #267 is resolved."]
 
 [[unit]]
 module = "xgcore"
@@ -8722,6 +8722,22 @@ deferred_reason = "Release #360 with missing external collector/allocator ABI an
 
 [[unit]]
 module = "DBXV2"
+name = "XG/MapFileEva"
+band = 2
+reason = "Claim #1724: prospective class from RTTI vtable 0x140fd0d20. 10/10 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Constructor, deleting destructor and every slot with its own body. Slots 4 and 5 share the folded body 0x14019b350, which was not read. The map loader 0x140346c70, which creates these files, is not part of the unit."
+scope_functions = ["0x1403420a0", "0x1403429d0", "0x140343be0", "0x1403456e0", "0x140345740", "0x140345770", "0x1403460b0", "0x140346490", "0x140346c20", "0x14034a330"]
+class_recovery = "partial"
+recovery_notes = "Complete layout (0x30 bytes) and ownership: the Eva file is released by the object. What slots 4 and 5 do is unknown. Slot 6 is the Eva file's slot 6, probably its size. Names are guesses."
+behavior = "A map file read through the Eva file system: starts the load when it is created, answers status, error and path from the loaded file, and requests a closed file again when it is asked whether loading is complete."
+elapsed_hours = 0.4
+iterations = 3
+discoveries = ["Closing and releasing are defined inside the class: both are inlined into the destructor and still have their own vtable bodies.", "Slots 6 to 10 of XG::MapFile return values; the placeholder prototypes in MapFile.h and StageFile.h now say so."]
+
+[[unit]]
+module = "DBXV2"
 name = "XG/MapFile"
 band = 2
 reason = "Claim #1249/C240: necessary shared abstract-interface/lifetime prerequisite for released StageFile #1247, following #1235. Fresh exploration/prospective queue_rank103, band2/effort8.70/low/generated-only. Ready75 candidates include excluded Quest ranks1/2 and separately assigned StoreTitle rank3 (#1248). Header-only contribution; no arbitrary deleting-destructor-only TU, listed source match or matching-byte credit."
@@ -9073,6 +9089,22 @@ behavior = "Saves the sticky, toggle and filter keys, mouse trails, screen saver
 deferred_reason = "The constructor (3.85%) addresses the one object directly in retail (LTCG knew this). SetGameMode (97.48%) loads the flags of the filter keys from the saved copy in retail and from the local copy in ours; six spellings of the copies and tests did not change that."
 elapsed_hours = 0.08
 discoveries = ["Release of the framework is exact without setting rcx, so the three functions are static.", "Compile rounds were not counted."]
+
+[[unit]]
+module = "xgcore"
+name = "Drv/Pad/PadModule"
+band = 2
+reason = "Issue #1723: the common part of the pad module, 18/20 exact. Exploration: unnamed functions between parts of Drv/Drv. The names are guesses."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x1800daa50", "0x1800dab00", "0x1800dab20", "0x1800dab60", "0x1800dabc0", "0x1800dabd0", "0x1800dabe0", "0x1800dabf0", "0x1800dac00", "0x1800dac20", "0x1800dacb0", "0x1800dad40", "0x1800dadd0", "0x1800dae60", "0x1800daf20", "0x1800daf90", "0x1800db0e0", "0x1800db180", "0x1800db200", "0x1800db2a0"]
+scope_notes = "Table 0x180355c08; the module that talks to the devices derives from it (table 0x180356388). Not written: creating that module (0x1800da9c0, heap receiver, #267), the object that holds all modules (0x1800db360, 0x1800db400, 0x1800db5a0), the gesture manager (0x1800db2c0, 0x1800db300) and a std::map release (0x1800db560)."
+class_recovery = "partial"
+recovery_notes = "All 0x308 bytes are laid out; the two pointers at the end and the motion values of an input are not identified."
+behavior = "Merges the inputs of 16 devices, answers which device has a button down, pressed, released or repeated, turns sticks beyond half their range and the cross into direction buttons, applies round and square dead zones, and repeats a held button after 0.5 seconds and then every twelfth of a second."
+deferred_reason = "mergeInput (76.74%): retail keeps a branch with a store on both sides where cl uses maxss for the triggers; several spellings of the clamp tried. Constructor (0.00%, complete): retail fills the 32 timers with rep stosd and keeps the call of the array constructor helper; cl calls memset, or expands the helper when the timers are filled by a loop."
+elapsed_hours = 0.13
+discoveries = ["Dividing x and y by the length, not multiplying by a reciprocal, made both dead zones exact.", "The symbol map had one symbol for the square dead zone and the constructor of the motion values, and lacked six slots.", "Compile rounds were not counted."]
 
 [[unit]]
 module = "xgcore"
@@ -11613,6 +11645,23 @@ iterations = 0
 discoveries = ["Binding the constant table record to a reference (const OptionGroup& options = kOptionGroups[group]) makes v141 turn the inlined push loops into counted-down loops; indexing the table in the loop keeps the index. The standalone copy does not change.", "A wrapper function holding the save-reference guard and returning the value keeps the result in a register across the guard's destructor; assigning the member inside the guard's scope stores it before.", "Storing 0 to the member and then conditionally 1 gives the cmove form and keeps the constant 1 in a register; a local, a ternary or if/else gives sete.", "CmnSetting 0x1406607c0 returns the flag test result, so Close became int IsEnded.", "GetParam: a local kind, iterators, references to the rows and a ternary map lookup were tested; storing kind in each branch fixes the order of the entry pointer load, the epilogue order remains.", "Claim #929 with tooling #930: 0.326 hours claim-to-final-verification wall time, zero MSVC compiler invocations (iterations=0 for this tooling-only revisit). Prior #891 measured 0.2 hours/34 compiler iterations, preserved separately. Two complete 457-target regeneration cycles plus focused extraction/comparison checks; 85 tooling tests pass. A new negative case exposed a mixed-index join that must remain unrelocated; final must/may provenance handles it. Baseline extractor fails all seven new positive regression cases as expected. All 5,547 prior exact instruction bodies/full physical relocation identities preserved, all 459 saved compiler objects byte-identical, all 457 extraction receipts fresh. Comparing all 460 local target snapshots finds exactly one changed function, with two added ADDR32NB fields; all prior relocations/other instruction bytes unchanged. Full option/text-table and native unwind audit passes. One existing source function/162 bytes newly verifies after corrected target representation; no new game implementation or class/API expansion asserted."]
 deferred_reason = "Only GetParam remains: same 159-byte instruction sequence except RBX restore before/after the sete/store pair. Existing #891 kind/row locals, iterators, branch stores and map-lookup forms are documented; revisit with new lifetime/call-boundary evidence rather than equivalent syntax. AddOptions extraction blocker is resolved by #930."
 
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Menu/PhotoButton"
+band = 3
+reason = "#1720: six functions; the largest is a switch of 1220 bytes over fourteen guides."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1720: RTTI names Menu::OggyBase as the only parent; vtable 0x141106a60. All functions of the class."
+scope_functions = ["0x1407a3250", "0x1407a3330", "0x1407a33a0", "0x1407a33c0", "0x1407a3460", "0x1407a35d0"]
+class_recovery = "partial"
+recovery_notes = "All functions are written. Eight bytes at 0x1d8 are unknown; the constructor leaves them unset, as in OggyBaseSe. Names are guesses."
+behavior = "Button guide of the photo menus: builds the line of button icons and captions for one of fourteen guides, with other icons for the keyboard, when the guide or the controller changes."
+elapsed_hours = 0.4
+iterations = 29
+discoveries = ["#1720: tried for the inlined clearing: clear, erase, resize, assign with a count or a string, replace, insert, and /Ob1; clear and erase store the length before they take the pointer, retail does it the other way round as assign(pointer, count) does.", "#1720: a case with the body of the default keeps its own entry in the jump table; case 0 grouped with default is dropped from it."]
+deferred_reason = "#1720: UpdateGuide has the right behaviour, branches and calls, but retail inlines std::wstring::assign(L\"\", 0) after the swap and cl calls it here. Retry when a unit shows how retail inlines assign(pointer, count); the constructor of ImageFull (#1702) has the same difference."
 
 [[unit]]
 module = "DBXV2"
@@ -15429,6 +15478,23 @@ elapsed_hours = 0.6
 iterations = 14
 discoveries = ["138 of the 204 DBXV2 call sites of the five-argument HeapAlloc are in a terminate region, so the plain operator new was noexcept there. XG/Heap.h now has XG_HEAP_NEW_NOEXCEPT, which a unit defines before its first include; the default is unchanged.", "A named local for the result of an inline getter (const void* data = GetBreakData(); if (data)) reserves one more home slot than testing the call directly. This moved the saved registers to the game's slots in the three break callback setters.", "Writing a member through an inline method of the element (GetPart(i)->AddFlags(x)) gives the game's base and index order; GetPart(i)->m_flags |= x swaps them.", "Two new expressions in an if and else are merged above the test by cl, as in SetPhantomEnterCallback."]
 deferred_reason = "SetAnimation has all operations and differs in two stores: the game adds the model offset to the array pointer first, cl adds the channel offset first (0x1ab against 0x1ad bytes). Named model pointers, a channel accessor, a channel method and a range check were tried. Another attempt needs the inline setter as used by a second caller of the model class (0x14031ea90 and neighbors)."
+
+[[unit]]
+module = "DBXV2"
+name = "XG/MapShadow"
+band = 4
+reason = "Claim #1703: prospective class from RTTI vtables 0x140fd0350 and 0x140fd0340. 7/13 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Constructor, destructor, base deleting destructor, all virtual functions that are not folded, and the hull helper 0x140340c10. Slots 4, 6 and 9 are folded short bodies (return 1, return 0, address of the view matrix). 0x14033e7b0 was in the claim but belongs to other code: it destroys callback parts of an animation event file."
+scope_functions = ["0x14033e970", "0x14033e9f0", "0x14033ea00", "0x14033ea40", "0x14033ebd0", "0x14033f050", "0x14033f560", "0x140340030", "0x140340c10", "0x140341080", "0x140341090", "0x1403410a0", "0x1403410b0"]
+class_recovery = "partial"
+recovery_notes = "Complete layout (0x210 bytes) and virtual interface; the class owns nothing. Names are guesses, partly from render_pass CommonSceneShadow. The owner CustomMapShadow and MapShadowManager are not written."
+behavior = "Light camera of the stage shadow map. It bounds the camera frustum in light space, keeps the convex outline of its corners on the light's ground plane, rejects casters outside that outline while widening a box around the accepted ones, and then builds either a light space perspective (with a near distance that grows when the view turns towards the light) or an orthographic projection."
+elapsed_hours = 1.5
+iterations = 45
+discoveries = ["The three caster tests are separate names, not overloads: MSVC groups overloaded virtual functions in the vtable, and the game's slots 2, 3 and 5 are not grouped.", "min and max that take and return references give the game's code for the caster box; the versions by value swap the operands.", "Copying mIdentity row by row as EmVector gives the game's movdqa stores; a copy of the whole EmMatrix gives movups."]
+deferred_reason = "Six bodies are written completely but not exact. addCaster differs only in the outline loop: the game keeps a pointer to the previous corner and reads it from memory again; cl keeps the loaded corner in a register for a pointer and uses index arithmetic for an index (nine forms tried). addObjectCaster and addSkeletonCaster differ in the point transform: the game multiplies with matrix elements in memory, cl loads them into registers first (scalar, shuffled, intrinsic and in-place forms tried). calcBegin and calcEnd (0xac7 and 0xbdb bytes) contain the same transform and inline matrix products; calcBegin's corner loop is unrolled four times instead of twice. calcFrustumConvex has the same difference as the sibling in CommonSceneShadow. An exact form of the point transform in another unit would justify another attempt."
 
 [[unit]]
 module = "DBXV2"

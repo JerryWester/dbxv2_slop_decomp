@@ -12,6 +12,8 @@ class ModelMeshGroup;
 class XGCORE_API ModelGeometry {
 public:
     ~ModelGeometry();
+    int GetNodeIndex() const;
+    unsigned int GetMeshGroupNum() const;
     const ModelMeshGroup* GetMeshGroup(unsigned int index) const;
 
     ModelGeometryCore* core;

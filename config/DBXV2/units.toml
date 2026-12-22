@@ -3188,6 +3188,15 @@ complete = false
 functions = ["0x14030b350", "0x14030aea0", "0x14030cce0", "0x14030cd90", "0x14030c750", "0x14030ca20", "0x14030c580", "0x14030d190"]
 
 [[unit]]
+name = "XG/MapFileEva"
+complete = true
+functions = [
+  "0x1403420a0", "0x1403429d0", "0x140343be0", "0x1403456e0",
+  "0x140345740", "0x140345770", "0x1403460b0", "0x140346490",
+  "0x140346c20", "0x14034a330",
+]
+
+[[unit]]
 name = "XG/MapObject"
 complete = false
 functions = [
@@ -3202,6 +3211,16 @@ functions = [
   "0x140338450", "0x1403384d0", "0x1403385b0", "0x140338660",
   "0x140338700", "0x1403387b0", "0x140338850", "0x140338870",
   "0x1403388d0", "0x140338930", "0x140338980", "0x140338a60",
+]
+
+[[unit]]
+name = "XG/MapShadow"
+complete = false
+functions = [
+  "0x14033e970", "0x14033e9f0", "0x14033ea00", "0x14033ea40",
+  "0x14033ebd0", "0x14033f050", "0x14033f560", "0x140340030",
+  "0x140340c10", "0x140341080", "0x140341090", "0x1403410a0",
+  "0x1403410b0",
 ]
 
 [[unit]]
@@ -5766,6 +5785,15 @@ functions = ["0x140589360", "0x140589550", "0x140589830", "0x1405898d0", "0x1405
 name = "Game/Menu/PartySetting"
 complete = false
 functions = ["0x14058bd80", "0x14058be90", "0x14058bf20", "0x14058bf60", "0x14058c000", "0x14058c160", "0x14058c1e0", "0x14058c290", "0x14058c670"]
+
+[[unit]]
+name = "Game/Menu/PhotoButton"
+complete = false
+inline_level = 2
+functions = [
+  "0x1407a3250", "0x1407a3330", "0x1407a33a0", "0x1407a33c0",
+  "0x1407a3460", "0x1407a35d0",
+]
 
 [[unit]]
 name = "Game/Menu/PhotoFilter"
