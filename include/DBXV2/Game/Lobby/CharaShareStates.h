@@ -180,7 +180,6 @@ public:
 
 private:
     void UpdateNone(float elapsed);     // 0x14001f580 (folded, empty)
-    void UpdateIdleMotion(float elapsed);  // GUESS: not in retail, see the definition
 
     int m_unknown38;
     int m_action3c;                      // -1, or the action to leave when it has ended
