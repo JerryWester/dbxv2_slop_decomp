@@ -7239,6 +7239,22 @@ scope_functions = ["0x1404bab80", "0x1404bac20"]
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/CharaShareStateTeleport"
+band = 3
+reason = "Issue #1655: exploration, lobby teleport state found by RTTI and vtable. All 5 functions exact."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All slots of vtable 0x14109f978 that the class overrides and the two functions it binds. The std::function instantiations (0x1404bb040, 0x1404bb2e0, 0x1404bb310) stay out of the unit."
+class_recovery = "reviewed"
+recovery_notes = "Size 0x80. Known: update +0x38, pet waiting +0x78."
+behavior = "Teleport of a lobby character. Stops it, plays the leave action for foot, walk only, ride or ride 3 and stops the pet of its ride. When that action has ended, or after three seconds, it takes over the target position and direction, plays the matching arrive action and then returns to the ride or foot transitions; a waiting pet is started again."
+elapsed_hours = 0.3
+iterations = 3
+discoveries = ["The action is chosen by an inline function with a return for each of the four cases; conditional expressions there change the registers.", "cl calls std::function::operator=(Binder) (0x1404bb040) here because the class assigns the same binder type twice."]
+scope_functions = ["0x1404bb150", "0x1404bb160", "0x1404bb2a0", "0x1404bb320", "0x1404bb450"]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Lobby/CharaShareStateWalk"
 band = 3
 reason = "Issue #1628: exploration, lobby walk state found by RTTI and vtable. 3/4 functions exact."

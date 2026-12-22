@@ -3008,6 +3008,17 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Lobby/CharaShareStateTeleport"
+complete = true
+functions = [
+    "0x1404bb150",
+    "0x1404bb160",
+    "0x1404bb2a0",
+    "0x1404bb320",
+    "0x1404bb450",
+]
+
+[[unit]]
 name = "Game/Lobby/CharaShareStateWalk"
 functions = [
     "0x1404bb5f0",

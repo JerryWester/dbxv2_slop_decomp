@@ -22720,12 +22720,13 @@
 0x1404baeeb 0x5b frag_1404baeeb kind=frag
 0x1404baf46 0xf0 frag_1404baf46 kind=frag
 0x1404bb040 0x10b std::_Func_impl_no_alloc<class_std::_Binder<struct_std::_Unforced,_int_(__cdecl_XG::Game::Lobby::CharaShareStateTeleport::*)(float),_class_XG::Game::Lobby::CharaShareStateTeleport_*,_struct_std::_Ph<1>_const_&>,_int,_float>::_Ph_ctor_or_dtor_1 kind=func  # guess
-0x1404bb160 0x140 XG::Game::Lobby::CharaShareStateTeleport::vf01 kind=func  # guess
-0x1404bb2a0 0x37 XG::Game::Lobby::CharaShareStateTeleport::vf03 kind=func  # guess
-0x1404bb320 0x5d sub_1404bb320 kind=func
+0x1404bb150 0xc ?vf02@CharaShareStateTeleport@Lobby@Game@XG@@UEAAXXZ kind=leaf
+0x1404bb160 0x140 ?vf01@CharaShareStateTeleport@Lobby@Game@XG@@UEAAXXZ kind=func
+0x1404bb2a0 0x37 ?vf03@CharaShareStateTeleport@Lobby@Game@XG@@UEAAHM@Z kind=func
+0x1404bb320 0x5d ?UpdateArrive@CharaShareStateTeleport@Lobby@Game@XG@@AEAAHM@Z kind=func
 0x1404bb37d 0x46 frag_1404bb37d kind=frag
 0x1404bb3c3 0x89 frag_1404bb3c3 kind=frag
-0x1404bb450 0x19f sub_1404bb450 kind=func
+0x1404bb450 0x19f ?UpdateLeave@CharaShareStateTeleport@Lobby@Game@XG@@AEAAHM@Z kind=func
 0x1404bb5f0 0xb7 ?vf01@CharaShareStateWalk@Lobby@Game@XG@@UEAAXXZ kind=func
 0x1404bb6a7 0x57 frag_1404bb6a7 kind=frag
 0x1404bb6fe 0x4d frag_1404bb6fe kind=frag

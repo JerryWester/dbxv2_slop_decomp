@@ -89,9 +89,11 @@ struct LobbyCharaUnk600 {
 };
 
 enum LobbyCharaFlags {
+    LOBBY_CHARA_TELEPORT = 0x4,            // in m_flags3c8, set between the two teleport actions
     LOBBY_CHARA_NO_CAMERA_STICK = 0x10,    // in m_flags3c8
     LOBBY_CHARA_NO_INPUT = 0x40,           // in m_flags3c8
     LOBBY_CHARA_AIRBORNE = 0xc,            // in m_flags3b4
+    LOBBY_CHARA_ON_RIDE = 0x8000,          // in m_flags3b4
     LOBBY_CHARA_OWN_VELOCITY = 0x80,       // in m_flags3b4, moves up or down while running
     LOBBY_CHARA_NO_AIR = 0x1000,           // in m_flags3c8, as are the rest
     LOBBY_CHARA_NO_JUMP = 0x4000,
@@ -143,11 +145,15 @@ public:
     int sub_1404890f0();                                      // 0x1404890f0
     void sub_1404871e0(int arg);                              // 0x1404871e0
     Eva::EmVector sub_140487df0();                            // 0x140487df0
+    Eva::EmVector sub_140488430();                            // 0x140488430
+    Eva::EmVector sub_140488440();                            // 0x140488440
     int sub_140488f80(float height);                          // 0x140488f80
     int sub_140489080();                                      // 0x140489080
     int sub_140489100();                                      // 0x140489100
+    int sub_1404893a0();                                      // 0x1404893a0
     int sub_140489560();                                      // 0x140489560
     void sub_1404899e0();                                     // 0x1404899e0
+    void sub_140489ad0(int arg1, const Eva::EmVector* position, const Eva::EmVector* arg3, float elapsed);  // 0x140489ad0
     void sub_14048bf70(const Eva::EmVector& direction, int arg);  // 0x14048bf70
     void sub_14048c4a0();                                     // 0x14048c4a0
     void sub_14048f820(float value);                          // 0x14048f820

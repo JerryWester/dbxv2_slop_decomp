@@ -296,16 +296,20 @@ class CharaShareStateTeleport : public CharaStateShareBase {
 public:
     explicit CharaShareStateTeleport(ILobbyChara* chara) : CharaStateShareBase(chara, LOBBY_STATE_TELEPORT, -1) {
         m_func = nullptr;
-        m_unknown78 = 0;
+        m_petWaiting78 = 0;
     }
     ~CharaShareStateTeleport() override {}  // 0x1404a25f0 (deleting)
-    void vf01() override;
-    void vf02() override;
-    int vf03(float elapsed) override;
+    void vf01() override;              // 0x1404bb160
+    void vf02() override;              // 0x1404bb150
+    int vf03(float elapsed) override;  // 0x1404bb2a0
 
 private:
+    int UpdateLeave(float elapsed);   // 0x1404bb450
+    int UpdateArrive(float elapsed);  // 0x1404bb320
+    int SelectAction(int action, int walkOnly, int ride, int ride3);
+
     std::function<int(float)> m_func;  // 0x38
-    int m_unknown78;
+    int m_petWaiting78;                // the pet of the ride starts again after the teleport
 };
 static_assert(sizeof(CharaShareStateTeleport) == 0x80, "CharaShareStateTeleport size");
 

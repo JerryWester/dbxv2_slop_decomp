@@ -89,6 +89,7 @@ public:
     void PlayEffect(int kind);             // 0x1404a0e60
     void UpdateTransform();                // 0x1404a1490
     void sub_14049fd60(int arg);           // 0x14049fd60
+    void sub_1404a0080(int arg);           // 0x1404a0080
     void UpdateNone(float dt);             // 0x14001f580 (folded, empty)
 
     int GetParamsRow() const {
