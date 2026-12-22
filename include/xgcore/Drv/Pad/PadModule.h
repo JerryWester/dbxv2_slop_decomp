@@ -60,7 +60,7 @@ public:
     PadModule();
     virtual ~PadModule() {}
     virtual void vf02();
-    virtual ErrorCode vf03();
+    virtual ErrorCode vf03(float seconds);
     virtual ModuleStatus GetModuleStatus() { return m_status; }
     virtual int GetDeviceNum() { return m_device_num; }
     virtual int GetConnectedDeviceCount();

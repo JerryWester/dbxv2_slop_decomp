@@ -21,10 +21,10 @@ struct GestureCreationDesc;
 class ModuleInterface {
 public:
     virtual ~ModuleInterface();
-    virtual void vf01() = 0;
+    virtual ErrorCode vf01(int param) = 0;
     virtual void vf02() = 0;
-    virtual ErrorCode vf03() = 0;
-    virtual void vf04() = 0;
+    virtual ErrorCode vf03(float seconds) = 0;
+    virtual int vf04() = 0;
     virtual ModuleStatus GetModuleStatus() = 0;                                    // [5]
     virtual int GetDeviceNum() = 0;                                                // [6]
     virtual LRESULT HookWindowMessage(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) = 0;  // [7]

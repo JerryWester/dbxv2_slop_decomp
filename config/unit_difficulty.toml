@@ -9109,6 +9109,22 @@ discoveries = ["Release of the framework is exact without setting rcx, so the th
 
 [[unit]]
 module = "xgcore"
+name = "Drv/Keybd/KeybdModule"
+band = 3
+reason = "Issue #1728: the keyboard module, 20/22 exact. Exploration, assigned by the coordinator: unnamed functions after the gesture classes. The names are guesses."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x1800d7f30", "0x1800d7f70", "0x1800d7f80", "0x1800d7f90", "0x1800d7fa0", "0x1800ddb30", "0x1800ddc00", "0x1800ddd10", "0x1800dddd0", "0x1800dded0", "0x1800ddf60", "0x1800ddf90", "0x1800de210", "0x1800de250", "0x1800de2c0", "0x1800de2e0", "0x1800de320", "0x1800de330", "0x1800de370", "0x1800de380", "0x1800de480", "0x1800de7c0"]
+scope_notes = "Table 0x180355a40 is a keyboard without keys, table 0x180355db0 the Windows one that StartKeybdModule creates. Not written: the destructors 0x1800ddcd0 and 0x1800ddd40 (heap receiver, #267). STL code of this unit: 0x1800deb10 vector::push_back, 0x1800debd0, 0x1800dec10 and 0x1800dee20 insertion into the map."
+class_recovery = "partial"
+recovery_notes = "All 0xf30 bytes are laid out. The key action classes that read this module (tables 0x180355b40 and 0x180355e70) are not part of the unit."
+behavior = "Polls the state of 256 scan codes per update, with a repeat after 0.5 seconds and then every eighth of a second; tracks left and right control, shift and alt; collects key and character messages per window in two buffers that change places at each update; converts between virtual keys and scan codes, where extended keys have 0x80 added and mouse buttons have codes from 0xee."
+deferred_reason = "Constructor (54.35%): one instruction more, the unused this of the map node allocation, which LTCG dropped. vf01 (17.39%): LTCG dropped the tag argument of the map node constructor and the stack frame is smaller. Both are complete."
+elapsed_hours = 0.15
+discoveries = ["An event with a constructor that clears it, then set field by field, gives the retail code without a security cookie; an aggregate of three integers gets a cookie.", "Slot 3 of the common module interface takes the seconds since the last update; PadModule ignores them.", "Compile rounds were not counted."]
+
+[[unit]]
+module = "xgcore"
 name = "Drv/Pad/PadModule"
 band = 2
 reason = "Issue #1723: the common part of the pad module, 18/20 exact. Exploration: unnamed functions between parts of Drv/Drv. The names are guesses."

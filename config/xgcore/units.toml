@@ -916,6 +916,16 @@ functions = [
 ]
 
 [[unit]]
+name = "Drv/Keybd/KeybdModule"
+functions = [
+    "0x1800d7f30", "0x1800d7f70", "0x1800d7f80", "0x1800d7f90", "0x1800d7fa0",
+    "0x1800ddb30", "0x1800ddc00", "0x1800ddd10", "0x1800dddd0", "0x1800dded0",
+    "0x1800ddf60", "0x1800ddf90", "0x1800de210", "0x1800de250", "0x1800de2c0",
+    "0x1800de2e0", "0x1800de320", "0x1800de330", "0x1800de370", "0x1800de380",
+    "0x1800de480", "0x1800de7c0",
+]
+
+[[unit]]
 name = "Drv/Pad/PadModule"
 functions = [
     "0x1800daa50", "0x1800dab00", "0x1800dab20", "0x1800dab60", "0x1800dabc0",

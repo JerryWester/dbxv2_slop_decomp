@@ -19,7 +19,7 @@ void PadModule::vf02() {
     m_unk300 = nullptr;
 }
 
-ErrorCode PadModule::vf03() {
+ErrorCode PadModule::vf03(float) {
     mergeInput(&m_merged[0], 0);
     mergeInput(&m_merged[1], 1);
     return kErrorCode_Success;
