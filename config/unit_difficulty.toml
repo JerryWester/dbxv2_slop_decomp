@@ -7142,6 +7142,22 @@ discoveries = ["The height above the ground is an inline helper that takes the c
 scope_functions = ["0x1404b9c30", "0x1404b9c80", "0x1404b9ce0"]
 
 [[unit]]
+module = "DBXV2"
+name = "Game/Lobby/CharaShareStateSuiteHeight"
+band = 2
+reason = "Issue #1608: exploration, state on foot. Both functions exact."
+scope_reviewed = true
+layout_known = true
+scope_notes = "The own slots of the vtable. The deleting destructor is emitted by the factory in Game/Lobby/CharaStateShareBase (#1611). Slot 2 is folded and listed with CharaShareStateFall."
+class_recovery = "partial"
+recovery_notes = "Size 0x38, no members of its own."
+behavior = "Descends to the permitted height. Like the fall state, but sets ILobbyChara +0x6c0 to 1.5, does not look at the button and changes to teleport when the check at 0x140489560 succeeds during the fall."
+elapsed_hours = 0.1
+iterations = 1
+discoveries = []
+scope_functions = ["0x1404bab80", "0x1404bac20"]
+
+[[unit]]
 module = "xgcore"
 name = "GE/Surface"
 band = 3

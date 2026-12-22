@@ -22660,8 +22660,8 @@
 0x1404ba9d0 0x4e XG::Game::Lobby::CharaShareStateScript::vf03 kind=func  # guess
 0x1404baa1e 0xe8 frag_1404baa1e kind=frag
 0x1404bab06 0x74 frag_1404bab06 kind=frag
-0x1404bab80 0x94 XG::Game::Lobby::CharaShareStateSuiteHeight::vf01 kind=func  # guess
-0x1404bac20 0x14b XG::Game::Lobby::CharaShareStateSuiteHeight::vf03 kind=func  # guess
+0x1404bab80 0x94 ?vf01@CharaShareStateSuiteHeight@Lobby@Game@XG@@UEAAXXZ kind=func
+0x1404bac20 0x14b ?vf03@CharaShareStateSuiteHeight@Lobby@Game@XG@@UEAAHM@Z kind=func
 0x1404bad70 0x15c XG::Game::Lobby::CharaShareStateTalk::vf01 kind=func  # guess
 0x1404baed0 0x1b XG::Game::Lobby::CharaShareStateTalk::vf03 kind=func  # guess
 0x1404baeeb 0x5b frag_1404baeeb kind=frag

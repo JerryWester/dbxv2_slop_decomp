@@ -2904,6 +2904,14 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Lobby/CharaShareStateSuiteHeight"
+complete = true
+functions = [
+    "0x1404bab80",
+    "0x1404bac20",
+]
+
+[[unit]]
 name = "Game/Lobby/CharaStateShareBase"
 inline_level = 2
 functions = [
