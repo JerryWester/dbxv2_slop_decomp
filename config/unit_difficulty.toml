@@ -9645,6 +9645,21 @@ discoveries = ["Claim #651: the symbols.txt constructor guess for this class was
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Event/BattleBlank"
+band = 1
+reason = "Claim #1640: class expansion through the RTTI and vtables of the event phases (vtable 0x140fd86c8); Game/Event area assigned by the coordinator."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Vtable 0x140fd86c8, direct base IPhase, no data (8 bytes by the factory's allocation). Slots 1, 2 and 4 are the shared empty body, slot 3 returns 0, slot 5 returns 3 (0x140088f10, listed in Game/Event/WaitInstall), slot 0 is IPhase's deleting destructor (Game/Event/Boot)."
+scope_functions = ["0x14038e970"]
+class_recovery = "partial"
+recovery_notes = "1/1 exact (0x34 bytes); the relocations map one-to-one."
+behavior = "Empty battle phase: the factory creates it, no slot does anything, and it never reports that it is finished."
+elapsed_hours = 0.05
+iterations = 1
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Event/BattleNormal"
 band = 3
 reason = "Issue #387 originally matched 4/5 functions (230/615 bytes). Claim #634 extended the TU to 27 functions (18 exact, 1481/4307 bytes) with MSVC v141 (19.16.27054, /Ob1). The largest listed function is vf19 (474 bytes), and the remaining partials are dominated by the shared UserLog::Send argument-order difference and loop codegen."

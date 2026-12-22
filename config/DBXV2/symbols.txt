@@ -17759,7 +17759,7 @@
 0x14038e4e0 0x4a sub_14038e4e0 kind=func
 0x14038e530 0x33c sub_14038e530 kind=func
 0x14038e870 0xf6 XG::Game::Event::BattleAfter::vf01 kind=func  # guess
-0x14038e970 0x34 XG::Game::Event::BattleBlank::BattleBlank_ctor_or_dtor_1 kind=func  # guess
+0x14038e970 0x34 ?Create@BattleBlank@Event@Game@XG@@SAPEAVIPhase@234@H@Z kind=func
 0x14038e9b0 0x23e sub_14038e9b0 kind=func
 0x14038ebf0 0xb2 sub_14038ebf0 kind=func
 0x14038ecb0 0xce sub_14038ecb0 kind=func

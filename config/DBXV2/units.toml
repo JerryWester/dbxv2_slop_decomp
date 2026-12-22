@@ -3442,6 +3442,13 @@ complete = true
 functions = ["0x1403791b0", "0x140379220"]
 
 [[unit]]
+name = "Game/Event/BattleBlank"
+complete = true
+functions = [
+  "0x14038e970",
+]
+
+[[unit]]
 name = "Game/Event/BattleNormal"
 functions = [
   "0x14038f290", "0x14038f430", "0x14038f910", "0x14038ffd0",
