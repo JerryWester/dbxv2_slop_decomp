@@ -92,6 +92,24 @@ public:
 };
 
 class Mob;
+// What IsBusy() is asked with (GUESS).
+struct MobBusyArg {
+    unsigned char m_pad00[0x4c];
+    int m_kind4c;
+};
+// An ultimate skill that is put in place during the battle; the arrays are by player (GUESS: names).
+struct MobSkillFiles {
+    MobStatsB0::SkillData* m_data00;
+    float m_rate08;
+    int m_values0c[14];
+    int m_values44[14];
+    unsigned char m_pad7c[0x04];
+    void* m_motions80[14];
+    const Eva::EAN_HEADER* m_animationsf0[14];
+    void* m_actions160;
+    const struct MobCommandTable* m_commands168;
+    void* m_file170;
+};
 struct MobSubA10 {
     ~MobSubA10();                    // 0x14001f580
     void Reset();                    // sub_14010d7c0 (GUESS: name)
@@ -110,7 +128,11 @@ struct MobSubA10 {
     Mob* m_mob20;                    // +0x20 (Mob +0xa30), fighter that was hit
     unsigned char m_pad28[0x18];
     unsigned short m_kind40;         // +0x40 (Mob +0xa50)
-    unsigned char m_pad42[0xbe];
+    unsigned char m_pad42[0x0e];
+    int m_value50;                   // +0x50 (Mob +0xa60)
+    unsigned char m_pad54[0x2c];
+    int m_value80;                   // +0x80 (Mob +0xa90)
+    unsigned char m_pad84[0x7c];
 };
 // What IgnoresHit reads from the hit that arrives (GUESS: layout of a larger record).
 struct MobHitSource {
@@ -329,15 +351,42 @@ struct MobObj9D8 {
     void Func16210();  // sub_140116210
     void Func1158D0();  // sub_1401158d0
     void Func115D70();  // sub_140115d70
-    unsigned char m_pad000[0x260];
+    void Func115CC0(int slot, const void* skill);  // sub_140115cc0
+    void Func115E30(const struct MobHitEntry* entry, unsigned __int64 command);  // sub_140115e30
+    void Func116030(const struct MobHitEntry* entry, unsigned __int64 command, Eva::EmVector pos, Eva::EmVector dir);  // sub_140116030
+    unsigned char m_pad000[0x178];
+    int m_skillSlot178;  // +0x178, slot of the skill the effects belong to, -1 for none
+    unsigned char m_pad17c[0xe4];
     int m_value260;  // +0x260
 };
 // Warp in progress, Mob +0x1bf0 (GUESS).
 struct MobSub1BF0 {
     void Reset();  // sub_1400d5430 (GUESS: name)
-    int m_value00;
-    int m_value04;  // +0x04 (Mob +0x1bf4)
-    unsigned char m_pad08[0xb8];
+    short m_kind00;            // 0 ahead of the target, 1 at an offset, 2, 3 stops at the ground (GUESS)
+    unsigned short m_flags02;  // 1 turns to the target, 2 constant speed, 4 pitches to it, 8 bone to bone, 0x40 quest object
+    union {
+        int m_value04;  // +0x04 (Mob +0x1bf4), frames
+        float m_speed04;  // with flag 2
+    };
+    int m_lead08;         // +0x08, frames before the path ends that the target is followed
+    int m_bone0c;         // +0x0c
+    int m_targetBone10;   // +0x10
+    unsigned char m_pad14[0x0c];
+    Eva::EmVector m_offset20;    // +0x20
+    Eva::EmVector m_start30;     // +0x30
+    Eva::EmVector m_end40;       // +0x40
+    float m_time50;              // +0x50
+    int m_value54;
+    int m_value58;
+    int m_warps5c;               // +0x5c, compared with Mob +0x2730 of the target
+    Eva::EmVector m_dest60;      // +0x60
+    Eva::EmVector m_control70;   // +0x70, what pulls the curve
+    unsigned int m_step80;       // +0x80
+    unsigned char m_pad84[0x0c];
+    Eva::EmVector m_velocity90;  // +0x90, last movement of the target
+    Eva::EmVector m_dira0;       // +0xa0
+    float m_ceilingb0;           // +0xb0
+    unsigned char m_padb4[0x0c];
 };
 // Mob +0x63f0 (GUESS).
 struct MobSub63F0 {
@@ -404,6 +453,7 @@ struct MobSub1FD0 {
     Eva::EmVector* Func10F2D0(Eva::EmVector* out);  // sub_14010f2d0
     void Func10F940();      // sub_14010f940
     int Func10F1F0();       // sub_14010f1f0
+    Eva::EmVector Func10EEF0();  // sub_14010eef0
     void* Func10F260();     // sub_14010f260
     void Func110E60();      // sub_140110e60, forgets the target
     int HasRequest() const { return *reinterpret_cast<const int*>(&m_ptr238); }
@@ -461,7 +511,7 @@ struct MobSub1FD0 {
         void* m_ptr238;  // +0x238 (Mob +0x2208)
         struct {
             int m_value238;
-            int m_time23c;  // +0x23c (Mob +0x220c), given to the slot of the fighter aimed at
+            union { int m_time23c; float m_requestTime23c; };  // +0x23c (Mob +0x220c), given to the slot of the fighter aimed at
         };
     };
     Slot m_slots240[14];  // +0x240..+0x2e8 (Mob +0x2210)
@@ -790,7 +840,7 @@ public:
     virtual const int* vf94();
     virtual void SetRotation(const Eva::EmQuat& rotation);  // slot 95 (GUESS: name)
     virtual void vf96();
-    virtual void vf97();
+    virtual float vf97();
     virtual void vf98();
     virtual void vf99();
     virtual void vf100();
@@ -1072,7 +1122,8 @@ struct MobHitRecord {
     int m_valueb8;                // +0xb8
     short m_valuebc;              // +0xbc
     short m_shotIdbe;             // +0xbe (GUESS: name)
-    unsigned char m_padc0[0x04];
+    unsigned short m_valuec0;     // +0xc0
+    unsigned char m_padc2[0x02];
     int m_valuec4;                // +0xc4
     unsigned char m_padc8[0x08];
     int m_valued0;                // +0xd0
@@ -1182,7 +1233,8 @@ struct MobPlayerSetup {
     short m_skills34[9];   // +0x34, by skill slot
     short m_skills46[9];   // +0x46, the ones of file set 4
     int m_values58[9];     // +0x58, by skill slot
-    unsigned char m_pad7c[0x174];
+    int m_values7c[9];     // +0x7c, the same for the borrowed animations
+    unsigned char m_pada0[0x150];
 };
 static_assert(sizeof(MobPlayerSetup) == 0x1f0, "one player slot");
 // What a hit does to the fighter (GUESS: names).
@@ -1507,7 +1559,7 @@ public:
     void Func9A20(int a, int b);   // sub_1400c9a20
     int FuncCFB30();               // sub_1400cfb30
     int GetGroup();                // sub_1400c8bb0
-    void FuncDA660(int a, int b);  // sub_1400da660
+    int FuncDA660(int slot, int set);  // 0x1400da660
     int GetSlot27cc() { return m_slot27cc; }
     void SetFlag78(unsigned int bit, int on) {
         if (on) {
@@ -1638,10 +1690,10 @@ public:
     virtual class IMobState* vf80(unsigned int state);
     virtual int vf81();  // 0x1400e08a0
     virtual int vf82(int part, const void* pos);
-    virtual void vf83(int enable, void* arg2, void* arg3, void* arg4, unsigned char* out5,
+    virtual void vf83(int blocked, int broken, int stays, int where, unsigned char* out5,
                       short* out6, short* out7);  // 0x1400e10d0
-    virtual void vf84(int enable, void* arg2, void* arg3, void* arg4, void* arg5, void* arg6,
-                      void* arg7, int* out8, int* out9);  // 0x1400e1100
+    virtual void vf84(int blocked, int broken, int stays, unsigned __int64 command, const MobHitEntry* entry, int where,
+                      int code, int* out8, int* out9);  // 0x1400e1100
 
 private:
     friend int IsIdleAction(int bacId, const Mob* mob);
@@ -2013,6 +2065,35 @@ private:
     int IsUnshaken();  // inlined (GUESS: names)
     unsigned int GetAbsorbFlags(const MobHitEntry* entry, const MobHitRecord* record);
     float GetHitStamina(const MobHitRecord* record, int where, int isShot, int code);
+    void SetRequest(int on, int value, float time);  // 0x1400c2ee0
+    void SetAimRequest(int on, float time);  // 0x1400c2f10
+    int StartState35(int id);  // 0x1400c4ba0
+    int IsBusy(unsigned int mask, const MobBusyArg* arg);  // 0x1400c6120
+    void ApplyLevel(int always);  // 0x1400c6480
+    int HasKi(float amount);  // 0x1400c66a0
+    int FindWall(float distance, const Eva::EmVector* way, Eva::EmVector* normal);  // 0x1400c66c0
+    void EmptyList6678();  // 0x1400c69d0
+    void Func0C7F90(int arg1, int arg2);  // 0x1400c7f90
+    void SetBorrowedUltimates(const MobPlayerSetup* setup, MobCharacterFiles* files, int index, const MobPlayerSetup* owner, MobCharacterFiles* otherFiles);  // 0x1400d8950
+    int SetUltimate(int slot, const MobSkillFiles* files);  // 0x1400da1b0
+    void TryClash();  // 0x1400dd130
+    int HasBadStatus();  // 0x1400e2b30
+    void Func0E87F0(float frames);  // sub_1400e87f0, moves by a push (GUESS)
+    void Func0E8EC0(float frames);  // sub_1400e8ec0, moves by a warp (GUESS)
+    Eva::EmVector GetCenterInline();  // GetCenterPos, inlined
+    void ClearDash();                 // inlined (GUESS: names)
+    int SweepStep(const Eva::EmVector* from, Eva::EmVector* to, int layers, float away);  // shortens a step that meets a wall
+    void UpdateGrounded();
+    void SetDirInline(const Eva::EmVector* dir, int apply);  // SetDir and SetPitch, inlined
+    void SetPitchInline(float pitch);
+    void Func0EA1B0();              // sub_1400ea1b0
+    // The state when a hit meets a guard (GUESS: name).
+    __forceinline int GetGuardedState(unsigned __int64 command, MobHitEntry* entry) {
+        if ((m_flags54 & 0x30) != 0) {
+            return StartGuardedHit(command, entry);
+        }
+        return 0x23;
+    }
     int Func0E7A00(int arg);  // nt_ki_blast_type_1400E7A00
     int Func0E0B80();        // 0x1400e0b80
     // Transforms; `kind` -1 picks it by `partSet` or the running skill.
@@ -2103,7 +2184,8 @@ private:
     float m_seconds7c;                  // +0x007c; vf39 uses it at a 30 fps render rate
     float m_seconds80;                  // +0x0080
     int m_startFrame84;                 // +0x0084 (GUESS: name)
-    unsigned char m_pad0088[0x08];      // +0x0088
+    unsigned char m_pad0088[0x04];      // +0x0088
+    int m_dashBackwards8c;              // +0x008c, 1 looks away from the end of the dash (GUESS: name)
     XG::Eva::EmRandom m_rand090;        // +0x0090 (0x10B)
     XG::Eva::EmRandom m_rand0a0;        // +0x00a0 (0x10B)
     MobStatsB0 m_stats0b0;              // +0x00b0 (0x340B)
@@ -2166,7 +2248,10 @@ private:
     Eva::EmVector m_vec1ba0;            // +0x1ba0
     Eva::EmVector m_vec1bb0;            // +0x1bb0
     float m_value1bc0;                  // +0x1bc0
-    int m_value1bc4;                    // +0x1bc4
+    union {
+        int m_value1bc4;                // +0x1bc4
+        float m_dashTime1bc4;
+    };
     unsigned char m_pad1bc8[0x08];      // +0x1bc8
     Eva::EmVector m_vec1bd0;            // +0x1bd0
     unsigned __int64 m_value1be0;       // +0x1be0
@@ -2253,7 +2338,8 @@ private:
     int m_count26d8[14];                // +0x26d8..+0x2710
     int m_clash2710;                    // +0x2710, both hit each other at once (GUESS: name)
     int m_clashIndex2714;               // +0x2714, the other fighter of state 0x41 (GUESS: name)
-    unsigned char m_pad2718[0x08];      // +0x2718
+    int m_clashPartner2718;             // +0x2718, sent to the other machines (GUESS: name)
+    int m_value271c;                    // +0x271c
     int m_value2720;                    // +0x2720
     unsigned short m_sendFlags2724;     // +0x2724, 1 and 2 as in vf76, 4 (GUESS: name)
     unsigned char m_pad2726[0x02];      // +0x2726
