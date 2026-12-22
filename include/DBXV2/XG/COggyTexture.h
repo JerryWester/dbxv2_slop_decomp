@@ -37,7 +37,8 @@ public:
     void Release();                                                   // 0x1407969a0
     int IsLoaded() const;                                             // 0x140796a70
 
-    static void* WrapTexture(void* texture);  // 0x140796990
+    static void* WrapTexture(void* texture);    // 0x140796990
+    static void UnwrapTexture(void* wrapped);  // 0x140796a60
 
 private:
     struct Entry {

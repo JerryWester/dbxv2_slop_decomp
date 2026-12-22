@@ -13881,11 +13881,11 @@ discoveries = ["FindTexts matches only without a local for the start index (i + 
 module = "DBXV2"
 name = "XG/COggyTexture"
 band = 3
-reason = "Claim #1578: class expansion from the RTTI vtable 0x141105a60. 7/8 exact with MSVC v141."
+reason = "Claim #1578: class expansion from the RTTI vtable 0x141105a60. 7/8 exact with MSVC v141; claim #1596 added UnwrapTexture (8/9)."
 scope_reviewed = true
 layout_known = true
 scope_notes = "All members of COggyTexture, 0x1407964d0-0x140796a96. 0x140796aa0 is a std::list node helper and is not listed."
-scope_functions = ["0x1407964d0", "0x140796500", "0x140796530", "0x140796580", "0x1407967e0", "0x140796990", "0x1407969a0", "0x140796a70"]
+scope_functions = ["0x1407964d0", "0x140796500", "0x140796530", "0x140796580", "0x1407967e0", "0x140796990", "0x1407969a0", "0x140796a60", "0x140796a70"]
 deferred_reason = "Release (0x1407969a0) keeps separate copies of m_entries for the wrapped test, the texture test and HeapFree; ours shares two. About 60 forms gave the same code or worse: accessors, references, locals, element types, inline helpers, delete[] and operator delete. Retry only with evidence of the original release macros or helper boundary."
 class_recovery = "partial"
 recovery_notes = "Complete layout and members. The OggyTextureHeap interface is declared from its calls; its bodies belong to another unit."
@@ -13893,6 +13893,22 @@ behavior = "Creates the textures listed in an oggytex file, or in a name file th
 elapsed_hours = 0.3
 iterations = 14
 discoveries = ["In Load, the null test of the shared image must sit inside the else branch, after the search loop.", "The loaders call the renderer wrapper directly; WrapTexture is only called by the texture substitution."]
+
+[[unit]]
+module = "DBXV2"
+name = "XG/COggyTextureSubstitution"
+band = 3
+reason = "Claim #1596: class expansion from RTTI and vtable 0x141105be8. 14/14 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Every body of COggyTextureSubstitution and the deleting destructor of its interface. Slots 5 and 6 share 0x140797010; slot 2 folds into 0x140043140; the vector deleting destructor belongs to XG/COggyManager. The std::list node helpers (0x1401018f0, 0x140046b10, 0x140796aa0) are library code and not listed."
+scope_functions = ["0x140796ad0", "0x140796b40", "0x140796ca0", "0x140796ce0", "0x140796d90", "0x140796ff0", "0x140797000", "0x140797010", "0x140797030", "0x140797050", "0x140797070", "0x1407970f0", "0x140797200", "0x140797300"]
+class_recovery = "reviewed"
+recovery_notes = "Complete layout, slot table and ownership: names are owned copies, textures are borrowed, the renderer's wrappers are flushed one frame after they are replaced. Method and member names are guesses."
+behavior = "Gives a movie game textures by name. The library's callback looks in the selected set, or in every set when none is selected, and wraps the texture for the movie renderer."
+elapsed_hours = 0.3
+iterations = 6
+discoveries = ["The context must be cast in the branch that uses it; one variable shared with the search over all sets swaps base and index of two addresses.", "The destructor and the per-frame update share an inlined flush loop."]
 
 [[unit]]
 module = "DBXV2"

@@ -29,8 +29,9 @@ extern "C" {
 typedef int (*IggyTranslateFunction)(void* context, const XG::OggyText* text, XG::OggyText* result,
                                      const XG::OggyTextFormat* format);
 typedef void (*IggyFreeTextFunction)(void* context, void* text);
-typedef void* (*IggyCreateTextureFunction)(void* context, void* name, int* width, int* height, void** destroy);
-typedef void (*IggyDestroyTextureFunction)(void* context, void* texture);
+typedef void* (*IggyCreateTextureFunction)(void* context, const wchar_t* name, int* width, int* height,
+                                             void** destroy);
+typedef void (*IggyDestroyTextureFunction)(void* context, void* destroy, void* texture);
 typedef void (*IggyMessageFunction)(void* context, Iggy* player, const char* message);
 typedef int (*IggyExternalFunction)(void* context, Iggy* player, OggyExternalCall* call);
 

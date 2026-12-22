@@ -133,6 +133,10 @@ void COggyTexture::Load(const void* textures, unsigned int size, void* movie) {
 
 void* COggyTexture::WrapTexture(void* texture) { return sub_140039810(texture); }
 
+void COggyTexture::UnwrapTexture(void* wrapped) {
+    if (wrapped != nullptr) sub_1400398e0(wrapped);
+}
+
 // Not exact (0xaf of 0xb5 bytes): the game keeps m_entries in three registers
 // across the loop where this keeps it in two.
 void COggyTexture::Release() {

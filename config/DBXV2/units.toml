@@ -2698,9 +2698,20 @@ complete = false
 name = "XG/COggyTexture"
 functions = [
   "0x1407964d0", "0x140796500", "0x140796530", "0x140796580",
-  "0x1407967e0", "0x140796990", "0x1407969a0", "0x140796a70",
+  "0x1407967e0", "0x140796990", "0x1407969a0", "0x140796a60",
+  "0x140796a70",
 ]
 complete = false
+
+[[unit]]
+name = "XG/COggyTextureSubstitution"
+functions = [
+  "0x140796ad0", "0x140796b40", "0x140796ca0", "0x140796ce0",
+  "0x140796d90", "0x140796ff0", "0x140797000", "0x140797010",
+  "0x140797030", "0x140797050", "0x140797070", "0x1407970f0",
+  "0x140797200", "0x140797300",
+]
+complete = true
 
 [[unit]]
 name = "XG/IkCharacter"
