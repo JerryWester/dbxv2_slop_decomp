@@ -66,6 +66,20 @@ public:
 
 // A registered callback: an opaque receiver and the function invoked with it.
 struct ListenerEntry {
+    ListenerEntry(void* receiver, void* func) : m_receiver(receiver), m_func(func) {}
+    ListenerEntry(const ListenerEntry& other)
+        : m_receiver(other.m_receiver), m_func(other.m_func) {}
+    ListenerEntry& operator=(const ListenerEntry& other) {
+        if (this != &other) {
+            m_receiver = other.m_receiver;
+            m_func = other.m_func;
+        }
+        return *this;
+    }
+    bool operator==(const ListenerEntry& other) const {
+        return m_receiver == other.m_receiver && m_func == other.m_func;
+    }
+
     void* m_receiver;
     void* m_func;
 };
@@ -73,24 +87,19 @@ struct ListenerEntry {
 // Registered callbacks for one notification. m_cursor is a member so that
 // callbacks may unregister entries while a notification is being delivered.
 struct ListenerSlot20 {
-    typedef void (*Func1)(void* receiver, const void* arg);
-    typedef void (*Func2)(void* receiver, const void* arg, const void* extra);
-
     ListenerSlot20() : m_listeners(), m_cursor() {
         m_listeners.reserve(4);
         m_cursor = m_listeners.end();
     }
 
-    void Notify(const void* arg) {
+    ListenerSlot20& operator+=(const ListenerEntry& entry);  // 0x1406aad60
+    ListenerSlot20& operator-=(const ListenerEntry& entry);  // 0x1406aae00
+
+    template <typename... Args>
+    void Notify(Args... args) {
+        typedef void (*Func)(void* receiver, Args... args);
         for (m_cursor = m_listeners.begin(); m_listeners.end() != m_cursor;) {
-            reinterpret_cast<Func1>(m_cursor->m_func)(m_cursor->m_receiver, arg);
-            if (m_listeners.end() == m_cursor) break;
-            ++m_cursor;
-        }
-    }
-    void Notify(const void* arg, const void* extra) {
-        for (m_cursor = m_listeners.begin(); m_listeners.end() != m_cursor;) {
-            reinterpret_cast<Func2>(m_cursor->m_func)(m_cursor->m_receiver, arg, extra);
+            reinterpret_cast<Func>(m_cursor->m_func)(m_cursor->m_receiver, args...);
             if (m_listeners.end() == m_cursor) break;
             ++m_cursor;
         }

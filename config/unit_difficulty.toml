@@ -10727,6 +10727,22 @@ deferred_reason = "Prefix assignment0x140721b60 remains249native/245source with 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Agent/Client/PartyListenerContainer"
+band = 3
+reason = "Claim #1529: prospective class expansion of the generated ??_G groups for the Chat, Matching, Party, Player and Present listener containers; 57 functions, largest 0x545. 56/57 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "One TU 0x1406a98c0-0x1406ac730: constructors, destructors, ListenerSlot20 operator+=/-=, deleting destructors and every notification slot of five containers (vtables 0x1410eafe8, 0x1410eb0c8, 0x1410eb018, 0x1410eaf48, 0x1410eafa8). Folded slots are listed under the first container that uses them. The LoginListenerContainer functions in the same range are not listed and were not read. 0x1406abc30, 0x1406ac560, 0x1406ab850, 0x1406abd00 and 0x1406ab900 are used only by containers of the InformationListenerContainer TU and stay out."
+scope_functions = ["0x1406a98c0", "0x1406a9e00", "0x1406aa000", "0x1406aa550", "0x1406aa810", "0x1406aa9d0", "0x1406aaaf0", "0x1406aab60", "0x1406aac70", "0x1406aad00", "0x1406aad60", "0x1406aae00", "0x1406aaee0", "0x1406ab070", "0x1406ab110", "0x1406ab260", "0x1406ab320", "0x1406ab3b0", "0x1406ab410", "0x1406ab480", "0x1406ab4c0", "0x1406ab520", "0x1406ab570", "0x1406ab5c0", "0x1406ab620", "0x1406ab680", "0x1406ab6e0", "0x1406ab750", "0x1406ab7e0", "0x1406ab8b0", "0x1406ab9b0", "0x1406aba00", "0x1406aba70", "0x1406abb30", "0x1406abb90", "0x1406abbe0", "0x1406abc90", "0x1406abd60", "0x1406abdd0", "0x1406abe40", "0x1406abea0", "0x1406abef0", "0x1406abf50", "0x1406abfa0", "0x1406ac110", "0x1406ac160", "0x1406ac1c0", "0x1406ac230", "0x1406ac2a0", "0x1406ac310", "0x1406ac3a0", "0x1406ac400", "0x1406ac470", "0x1406ac500", "0x1406ac610", "0x1406ac660", "0x1406ac6c0"]
+class_recovery = "partial"
+recovery_notes = "Layout (list k at +0x8+0x20*k) and the complete slot tables are reviewed. Argument types show only the width passed on; event meanings and concrete payload types are unknown. 0x1406aae00 was a 0xde-byte leaf that included two vcall thunks; symbols.txt now splits them off."
+behavior = "Each container forwards interface slot k to a list of registered receiver/function pairs, tolerating removal during delivery. operator+= registers a pair once and keeps an end cursor at the end; operator-= erases it and looks the entry at the cursor up again, reading through the old position after the erase."
+elapsed_hours = 0.3
+iterations = 14
+discoveries = ["The two registration functions sit between the destructors (??1) and the deleting destructors (??_G), where cl sorts ??Y and ??Z, which identifies them as operator+= and operator-=.", "ListenerEntry has its own copy operations: retail copies two pointers separately and its assignment tests for self-assignment.", "Destructors defined inline in the .cpp give both the out-of-line copy and the expansion in ??_G. InformationListenerContainer with 50 lists is too large for that expansion.", "operator+= (0x91, same size) differs only in the rbx/rdi/rsi assignment of this, old end and cursor. Eight spellings were tried; comparing against a named end iterator is the closest."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/Mob"
 band = 3
 reason = "Issue #436: DBXV2 prospective exploration rank 1210 (band 3, effort 19.86, low confidence; skipping Game/Menu/*, TtlBtlHudResult, TtlLoadVsCore, and Game/Common/OggyBase pending #423). Both actual lifetime functions (~Mob 465B, ??_GMob 60B; 525/525 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1); mislabeled 0x1400c6120 (3-arg combat method) relabeled to sub_1400c6120."
