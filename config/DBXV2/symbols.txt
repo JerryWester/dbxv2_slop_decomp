@@ -22630,9 +22630,9 @@
 0x1404b9810 0x201 ?vf03@CharaShareStateRideRun@Lobby@Game@XG@@UEAAHM@Z kind=func
 0x1404b9a20 0x147 XG::Game::Lobby::CharaShareStateRideStart::vf01 kind=func  # guess
 0x1404b9b70 0xc0 XG::Game::Lobby::CharaShareStateRideStart::vf03 kind=func  # guess
-0x1404b9c30 0x46 XG::Game::Lobby::CharaShareStateRise::vf02 kind=func  # guess
-0x1404b9c80 0x5b XG::Game::Lobby::CharaShareStateRise::vf01 kind=func  # guess
-0x1404b9ce0 0x80 XG::Game::Lobby::CharaShareStateRise::vf03 kind=func  # guess
+0x1404b9c30 0x46 ?vf02@CharaShareStateRise@Lobby@Game@XG@@UEAAXXZ kind=func
+0x1404b9c80 0x5b ?vf01@CharaShareStateRise@Lobby@Game@XG@@UEAAXXZ kind=func
+0x1404b9ce0 0x80 ?vf03@CharaShareStateRise@Lobby@Game@XG@@UEAAHM@Z kind=func
 0x1404b9d60 0x20 frag_1404b9d60 kind=frag
 0x1404b9d80 0x50 frag_1404b9d80 kind=frag
 0x1404b9dd0 0x32 frag_1404b9dd0 kind=frag

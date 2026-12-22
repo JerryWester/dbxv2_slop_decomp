@@ -7126,6 +7126,22 @@ discoveries = ["An inline helper SetVelocity(chara, speed, direction), whose arg
 scope_functions = ["0x1404b9590", "0x1404b95e0", "0x1404b9600", "0x1404b9640", "0x1404b9810"]
 
 [[unit]]
+module = "DBXV2"
+name = "Game/Lobby/CharaShareStateRise"
+band = 2
+reason = "Issue #1603: exploration, state on foot. All 3 functions exact."
+scope_reviewed = true
+layout_known = true
+scope_notes = "The own slots of the vtable. The deleting destructor is emitted by the factory in Game/Lobby/CharaStateShareBase (#1611). Slot 5 is the folded return of 0.125 at 0x14011b7e0, which is not listed."
+class_recovery = "partial"
+recovery_notes = "Size 0x40. Known: flag +0x38, set once the rise action plays."
+behavior = "Rising. Plays the rise action and its looping sound once. Near a height of one unit above the ground the rise continues without the button; elsewhere releasing it ends the state. Run, walk, fall and free fall take over when their conditions hold. Leaving it stops the loop over 500 ms and plays the end sound."
+elapsed_hours = 0.1
+iterations = 2
+discoveries = ["The height above the ground is an inline helper that takes the character."]
+scope_functions = ["0x1404b9c30", "0x1404b9c80", "0x1404b9ce0"]
+
+[[unit]]
 module = "xgcore"
 name = "GE/Surface"
 band = 3

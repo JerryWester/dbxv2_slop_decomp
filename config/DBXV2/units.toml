@@ -2886,6 +2886,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Lobby/CharaShareStateRise"
+complete = true
+functions = [
+    "0x1404b9c30",
+    "0x1404b9c80",
+    "0x1404b9ce0",
+]
+
+[[unit]]
 name = "Game/Lobby/CharaStateShareBase"
 inline_level = 2
 functions = [
