@@ -4869,6 +4869,14 @@ complete = false
 functions = ["0x14058bd80", "0x14058be90", "0x14058bf20", "0x14058bf60", "0x14058c000", "0x14058c160", "0x14058c1e0", "0x14058c290", "0x14058c670"]
 
 [[unit]]
+name = "Game/Menu/PhotoOptionList"
+complete = true
+inline_level = 2
+functions = [
+  "0x1407ad750", "0x1407ad830", "0x1407ad890",
+]
+
+[[unit]]
 name = "Game/Menu/PhotoShop"
 complete = true
 functions = ["0x1407ae8a0", "0x1407aea20", "0x1407aebc0"]

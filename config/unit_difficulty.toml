@@ -10626,6 +10626,21 @@ deferred_reason = "Only GetParam remains: same 159-byte instruction sequence exc
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/PhotoOptionList"
+band = 1
+reason = "#1616: exploration queue, class expansion of the deleting-destructor-only class, sibling of OptionList (#1614). 3/3 functions exact with MSVC v141 and inline_level 2."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Vtable 0x141107fd8 (18 slots). Only the constructor, the deleting destructor and vf17 are separate; vf09 0x140675150 and SetRows 0x1406752a0 are folded with OptionList, vf14 0x1405043a0 and vf15 0x140504380 with EditList. PhotoDecoMenu creates it."
+scope_functions = ["0x1407ad750", "0x1407ad830", "0x1407ad890"]
+class_recovery = "partial"
+recovery_notes = "RTTI names OggyBaseSe as the parent, so the class repeats the members of OptionList. The object size was not checked against its allocation."
+behavior = "Option list of the photo mode settings: movie events scroll the eight visible rows and move the cursor, without the enabled check of OptionList."
+iterations = 2
+discoveries = ["The photo menu code (0x1407a82d0) calls the folded Open, so the class has its own copy; with that second caller SetRows stays out of line in vf17."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/PhotoShop"
 band = 3
 reason = "#454 implements untouched source after #423 scope triage and #453 storage-prefix correction. Constructor375/destructor403/deleting wrapper60 all normal instruction bytes exact on first canonical-v141 compile,838/838 bytes; second compile recovers original grouped string construction/cleanup EH boundary with public SDK std::array."

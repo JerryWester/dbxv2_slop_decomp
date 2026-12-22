@@ -36090,9 +36090,9 @@
 0x1407ad210 0x1aa sub_1407ad210 kind=func
 0x1407ad3c0 0x332 sub_1407ad3c0 kind=func
 0x1407ad700 0x4f sub_1407ad700 kind=func
-0x1407ad750 0xd1 XG::Game::Menu::PhotoOptionList::PhotoOptionList_ctor_or_dtor_1 kind=func  # guess
+0x1407ad750 0xd1 ??0PhotoOptionList@Menu@Game@XG@@QEAA@XZ kind=func
 0x1407ad830 0x56 ??_GPhotoOptionList@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1407ad890 0x2b sub_1407ad890 kind=leaf
+0x1407ad890 0x2b ?vf17@PhotoOptionList@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=leaf
 0x1407ad8c0 0x1f6 XG::Game::Menu::MenuPhotoSettings::MenuPhotoSettings_ctor_or_dtor_1 kind=func  # guess
 0x1407adac0 0xe6 ??_GMenuPhotoSettings@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1407adbb0 0x67 XG::Game::Menu::MenuPhotoSettings::vf11 kind=func  # guess
