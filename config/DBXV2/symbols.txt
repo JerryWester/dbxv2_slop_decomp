@@ -22736,10 +22736,8 @@
 0x1404ba9d0 0x1aa ?vf03@CharaShareStateScript@Lobby@Game@XG@@UEAAHM@Z kind=func
 0x1404bab80 0x94 ?vf01@CharaShareStateSuiteHeight@Lobby@Game@XG@@UEAAXXZ kind=func
 0x1404bac20 0x14b ?vf03@CharaShareStateSuiteHeight@Lobby@Game@XG@@UEAAHM@Z kind=func
-0x1404bad70 0x15c XG::Game::Lobby::CharaShareStateTalk::vf01 kind=func  # guess
-0x1404baed0 0x1b XG::Game::Lobby::CharaShareStateTalk::vf03 kind=func  # guess
-0x1404baeeb 0x5b frag_1404baeeb kind=frag
-0x1404baf46 0xf0 frag_1404baf46 kind=frag
+0x1404bad70 0x15c ?vf01@CharaShareStateTalk@Lobby@Game@XG@@UEAAXXZ kind=func
+0x1404baed0 0x166 ?vf03@CharaShareStateTalk@Lobby@Game@XG@@UEAAHM@Z kind=func
 0x1404bb040 0x10b std::_Func_impl_no_alloc<class_std::_Binder<struct_std::_Unforced,_int_(__cdecl_XG::Game::Lobby::CharaShareStateTeleport::*)(float),_class_XG::Game::Lobby::CharaShareStateTeleport_*,_struct_std::_Ph<1>_const_&>,_int,_float>::_Ph_ctor_or_dtor_1 kind=func  # guess
 0x1404bb150 0xc ?vf02@CharaShareStateTeleport@Lobby@Game@XG@@UEAAXXZ kind=leaf
 0x1404bb160 0x140 ?vf01@CharaShareStateTeleport@Lobby@Game@XG@@UEAAXXZ kind=func

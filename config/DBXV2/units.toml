@@ -3143,6 +3143,14 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Lobby/CharaShareStateTalk"
+complete = true
+functions = [
+    "0x1404bad70",
+    "0x1404baed0",
+]
+
+[[unit]]
 name = "Game/Lobby/CharaShareStateTeleport"
 complete = true
 functions = [

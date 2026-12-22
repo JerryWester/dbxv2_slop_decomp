@@ -7461,6 +7461,22 @@ scope_functions = ["0x1404bab80", "0x1404bac20"]
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/CharaShareStateTalk"
+band = 2
+reason = "Issue #1684: exploration, lobby state found by RTTI and vtable. 2/2 exact."
+scope_reviewed = true
+layout_known = true
+scope_notes = "The own slots of the vtable. vf03 was cut into a function and two fragments in symbols.txt and is one function of 0x166 bytes."
+class_recovery = "partial"
+recovery_notes = "Size 0x40. Known: action to leave when it has ended +0x3c. The member +0x38 is only initialized."
+behavior = "Talking. Entering plays the standing action for the ground or the air, or the levelling action when the character is tilted by more than 30 degrees in the air. Each update leaves for a movement state if there is input, and otherwise keeps the standing action right for the height above the ground."
+elapsed_hours = 0.1
+iterations = 1
+discoveries = ["The code is that of CharaShareStateFw (vf01 and PlayStandAction) with constants of its own and without the idle motions."]
+scope_functions = ["0x1404bad70", "0x1404baed0"]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Lobby/CharaShareStateTeleport"
 band = 3
 reason = "Issue #1655: exploration, lobby teleport state found by RTTI and vtable. All 5 functions exact."
