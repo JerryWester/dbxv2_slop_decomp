@@ -22610,8 +22610,8 @@
 0x1404b8850 0x4e frag_1404b8850 kind=frag
 0x1404b88a0 0x109 ?vf01@CharaShareStateRideBrake@Lobby@Game@XG@@UEAAXXZ kind=func
 0x1404b89b0 0x1af ?vf03@CharaShareStateRideBrake@Lobby@Game@XG@@UEAAHM@Z kind=func
-0x1404b8b60 0x270 XG::Game::Lobby::CharaShareStateRideCrash::vf01 kind=func  # guess
-0x1404b8dd0 0x95 XG::Game::Lobby::CharaShareStateRideCrash::vf03 kind=func  # guess
+0x1404b8b60 0x270 ?vf01@CharaShareStateRideCrash@Lobby@Game@XG@@UEAAXXZ kind=func
+0x1404b8dd0 0x95 ?vf03@CharaShareStateRideCrash@Lobby@Game@XG@@UEAAHM@Z kind=func
 0x1404b8e70 0x126 XG::Game::Lobby::CharaShareStateRideEnd::vf01 kind=func  # guess
 0x1404b8fa0 0x101 XG::Game::Lobby::CharaShareStateRideEnd::vf03 kind=func  # guess
 0x1404b90b0 0x10b std::_Func_impl_no_alloc<class_std::_Binder<struct_std::_Unforced,_void_(__cdecl_XG::Game::Lobby::CharaShareStateRideFw::*)(float),_class_XG::Game::Lobby::CharaShareStateRideFw_*,_struct_std::_Ph<1>_const_&>,_void,_float>::_Ph_ctor_or_dtor_1 kind=func  # guess
