@@ -12,6 +12,18 @@ struct SearchSourceDea40 {
     unsigned char unknown[0xc8];
 };
 
+// GUESS: names. Entry of the favorite players.
+struct SearchSource1ce0 {
+    SearchSource1ce0();                                  // 0x14071b690
+    SearchSource1ce0(const SearchSource1ce0& other);     // 0x14071b650
+    void sub_140727660(const RecordPlayerInfo* player);  // fills it from a record
+    const char* sub_140726a10(int index);                // name
+    unsigned char unknown00[0xa8];
+    unsigned __int64 id;
+    unsigned char unknownb0[0x20];
+};
+static_assert(sizeof(SearchSource1ce0) == 0xd0, "favorite allocation");
+
 // GUESS: names. Listeners of the finished searches.
 class SearchListenerList {
 public:
@@ -29,7 +41,10 @@ struct SearchSession {
     int sub_140730ec0(unsigned __int64 id);
     int sub_140730f00();
     int sub_140731050();
+    int sub_140731200(const SearchSource1ce0* favorite);  // adds a favorite
     int sub_140731a30();                                // requests the favorites
+    int sub_140732550(unsigned __int64 id);             // requests the record of a player
+    int sub_140732970(unsigned __int64 id);             // removes a favorite
     int sub_140732a80();                                // avatar search without conditions
     int sub_140732a90(const AvatarSearchParam* param);  // avatar search with conditions
     void sub_140732ae0();                               // stops the search

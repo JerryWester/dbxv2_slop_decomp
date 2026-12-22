@@ -26,6 +26,7 @@ public:
     void vf09(float elapsed) override;               // 0x1408c9db0
     void vf11(Eva::EmDrawContext* ctx) override;     // 0x1408c9cb0
 
+    int GetResult() const { return m_result; }
     int IsReady();                                   // 0x1408c9b70
     void RaisePopupSlot13();                         // 0x1408c9c90
     void Open(int amount, int second_allowed);       // 0x1408c9d40

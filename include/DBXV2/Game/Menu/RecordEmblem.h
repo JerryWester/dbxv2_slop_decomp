@@ -71,6 +71,8 @@ extern EmblemSaveSystem* g_emblem_sys_8310;  // dat_141568310
 class RecordEmblem : public OggyBaseSe {
 public:
     ~RecordEmblem() override;
+    void sub_1405b4990();  // closes it
+    void sub_1405b49a0();  // opens it
     void vf09(float elapsed) override;
     void vf14(const OggyEventPrefix* event) override;
     void vf15(const OggyEventPrefix* event) override;
