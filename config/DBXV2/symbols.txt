@@ -3356,7 +3356,7 @@
 0x1400c0e80 0x1ef ?MoveLocal@Mob@Battle@Game@XG@@AEAAXPEBUEmVector@Eva@4@@Z kind=func
 0x1400c1070 0xf0 ?vf64@Mob@Battle@Game@XG@@UEAAXH@Z kind=func
 0x1400c1160 0x51 sub_1400c1160 kind=func
-0x1400c11c0 0x9d sub_1400c11c0 kind=func
+0x1400c11c0 0x9d ?SetUltMotions@Mob@Battle@Game@XG@@AEAAXPEBUMobPlayerSetup@234@PEAUMobCharacterFiles@234@H01@Z kind=func
 0x1400c125d 0x2d frag_1400c125d kind=frag
 0x1400c128a 0x1cf frag_1400c128a kind=frag
 0x1400c1459 0x8 frag_1400c1459 kind=frag
@@ -3458,7 +3458,7 @@
 0x1400c79d0 0x45 ?vf53@Mob@Battle@Game@XG@@UEAAXPEAX@Z kind=func  # medium
 0x1400c7a20 0x45 ?vf52@Mob@Battle@Game@XG@@UEAAXPEAX@Z kind=func  # medium
 0x1400c7a70 0x42 ?vf49@Mob@Battle@Game@XG@@UEAAXPEAX@Z kind=func  # medium
-0x1400c7ac0 0x4a0 XG::Game::Battle::Mob::vf15 kind=func  # guess
+0x1400c7ac0 0x4a0 ?vf15@Mob@Battle@Game@XG@@UEAAXXZ kind=func
 0x1400c7f60 0x24 sub_1400c7f60 kind=leaf
 0x1400c7f90 0x2a sub_1400c7f90 kind=leaf
 0x1400c7fc0 0xc ?Func0C7FC0@Mob@Battle@Game@XG@@AEAAPEAXXZ kind=leaf
@@ -3572,7 +3572,7 @@
 0x1400cb573 0xb3 frag_1400cb573 kind=frag
 0x1400cb626 0x55 frag_1400cb626 kind=frag
 0x1400cb680 0x2e34 XG::Game::Battle::Mob::vf70 kind=func  # guess
-0x1400ce4c0 0x586 XG::Game::Battle::Mob::vf76 kind=func  # guess
+0x1400ce4c0 0x586 ?vf76@Mob@Battle@Game@XG@@UEAAXPEBUMobHitReaction@234@@Z kind=func
 0x1400ce4d1 0xf frag_1400ce4d1 kind=frag
 0x1400ce4e0 0x334 frag_1400ce4e0 kind=frag
 0x1400ce814 0xa6 frag_1400ce814 kind=frag
@@ -3637,7 +3637,7 @@
 0x1400d0430 0xa6 ?CanUseUltSlot@Mob@Battle@Game@XG@@AEAAHH@Z kind=func
 0x1400d04e0 0x4b0 ?CanUseSkill@Mob@Battle@Game@XG@@AEAAHHH@Z kind=func
 0x1400d0990 0x7c ?CanTransform@Mob@Battle@Game@XG@@AEAAHH@Z kind=func
-0x1400d0a10 0x441 sub_1400d0a10 kind=func
+0x1400d0a10 0x441 ?Func0D0A10@Mob@Battle@Game@XG@@AEAAHPEAV1234@HHH@Z kind=func
 0x1400d0e60 0x23 ?IsOverFloor@Mob@Battle@Game@XG@@AEBAHXZ kind=leaf
 0x1400d0e90 0x3d sub_1400d0e90 kind=leaf
 0x1400d0ed0 0x9b ?SetGrounded@Mob@Battle@Game@XG@@QEAAXXZ kind=func
@@ -3648,7 +3648,7 @@
 0x1400d12ac 0x10 frag_1400d12ac kind=frag
 0x1400d12bc 0x8 frag_1400d12bc kind=frag
 0x1400d12c4 0xc frag_1400d12c4 kind=frag
-0x1400d12d0 0x5cf XG::Game::Battle::Mob::vf71 kind=func  # guess
+0x1400d12d0 0x5cf ?vf71@Mob@Battle@Game@XG@@UEAAXPEAUMobHitList@234@PEAUMobGrabResult@234@@Z kind=func
 0x1400d1343 0x17 frag_1400d1343 kind=frag
 0x1400d135a 0x38 frag_1400d135a kind=frag
 0x1400d1392 0x4e8 frag_1400d1392 kind=frag
@@ -3880,7 +3880,7 @@
 0x1400df270 0x3f sub_1400df270 kind=func
 0x1400df2b0 0x51 sub_1400df2b0 kind=func
 0x1400df310 0x88 sub_1400df310 kind=func
-0x1400df3a0 0x405 sub_1400df3a0 kind=func
+0x1400df3a0 0x405 ?Func0DF3A0@Mob@Battle@Game@XG@@AEAAXPEBXH@Z kind=func
 0x1400df7b0 0x76c ?Func0DF7B0@Mob@Battle@Game@XG@@AEAAHPEAUMobHitEntry@234@PEAUMobHitList@234@PEAUMobHitRecord@234@HPEAHPEAM333@Z kind=func
 0x1400dff20 0xb4 ?MobBezier@Battle@Game@XG@@YAXPEAUEmVector@Eva@3@PEBU453@11M@Z kind=func
 0x1400dffe0 0x30d ?UpdateBodyOffset@Mob@Battle@Game@XG@@AEAAXXZ kind=func
@@ -3974,7 +3974,7 @@
 0x1400e7724 0x1e1 frag_1400e7724 kind=frag
 0x1400e7905 0x47 frag_1400e7905 kind=frag
 0x1400e7950 0xaa ?SetPitch@Mob@Battle@Game@XG@@QEAAXMH@Z kind=func
-0x1400e7a00 0x81d nt_ki_blast_type_1400E7A00 kind=func  # guess
+0x1400e7a00 0x81d ?Func0E7A00@Mob@Battle@Game@XG@@AEAAHH@Z kind=func
 0x1400e8220 0x247 ?UpdateLockers@Mob@Battle@Game@XG@@AEAAXM@Z kind=func
 0x1400e8470 0x377 ?UpdateDelayedState@Mob@Battle@Game@XG@@AEAAXXZ kind=func
 0x1400e87f0 0x5f sub_1400e87f0 kind=func
