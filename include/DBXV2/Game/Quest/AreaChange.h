@@ -30,7 +30,6 @@ public:
 
         void vf11(Eva::EmDrawContext* context) override;  // 0x1407ca2a0
 
-        unsigned char m_unknown248[0x250 - 0x248];
         int m_hold250;  // +0x250
         unsigned char m_unknown254[0x260 - 0x254];
     };

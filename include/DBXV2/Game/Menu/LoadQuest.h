@@ -22,7 +22,6 @@ private:
     void LightingJob(Job::HandlePrefix* job);    // 0x140562f20
     void ShadowJob(Job::HandlePrefix* job);      // 0x140562f40
 
-    unsigned char m_unknown248[8];         // +0x248, not set by the constructor
     int m_state;                           // +0x250
     Job::HandlePrefix* m_jobs[kJobCount];  // +0x258
 };
