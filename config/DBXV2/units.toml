@@ -3189,6 +3189,16 @@ functions = [
 ]
 
 [[unit]]
+name = "XG/MapShadow"
+complete = false
+functions = [
+  "0x14033e970", "0x14033e9f0", "0x14033ea00", "0x14033ea40",
+  "0x14033ebd0", "0x14033f050", "0x14033f560", "0x140340030",
+  "0x140340c10", "0x140341080", "0x140341090", "0x1403410a0",
+  "0x1403410b0",
+]
+
+[[unit]]
 name = "XG/MapSoundSource"
 complete = false
 functions = [

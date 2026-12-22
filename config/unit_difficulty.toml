@@ -15419,6 +15419,23 @@ deferred_reason = "SetAnimation has all operations and differs in two stores: th
 
 [[unit]]
 module = "DBXV2"
+name = "XG/MapShadow"
+band = 4
+reason = "Claim #1703: prospective class from RTTI vtables 0x140fd0350 and 0x140fd0340. 7/13 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Constructor, destructor, base deleting destructor, all virtual functions that are not folded, and the hull helper 0x140340c10. Slots 4, 6 and 9 are folded short bodies (return 1, return 0, address of the view matrix). 0x14033e7b0 was in the claim but belongs to other code: it destroys callback parts of an animation event file."
+scope_functions = ["0x14033e970", "0x14033e9f0", "0x14033ea00", "0x14033ea40", "0x14033ebd0", "0x14033f050", "0x14033f560", "0x140340030", "0x140340c10", "0x140341080", "0x140341090", "0x1403410a0", "0x1403410b0"]
+class_recovery = "partial"
+recovery_notes = "Complete layout (0x210 bytes) and virtual interface; the class owns nothing. Names are guesses, partly from render_pass CommonSceneShadow. The owner CustomMapShadow and MapShadowManager are not written."
+behavior = "Light camera of the stage shadow map. It bounds the camera frustum in light space, keeps the convex outline of its corners on the light's ground plane, rejects casters outside that outline while widening a box around the accepted ones, and then builds either a light space perspective (with a near distance that grows when the view turns towards the light) or an orthographic projection."
+elapsed_hours = 1.5
+iterations = 45
+discoveries = ["The three caster tests are separate names, not overloads: MSVC groups overloaded virtual functions in the vtable, and the game's slots 2, 3 and 5 are not grouped.", "min and max that take and return references give the game's code for the caster box; the versions by value swap the operands.", "Copying mIdentity row by row as EmVector gives the game's movdqa stores; a copy of the whole EmMatrix gives movups."]
+deferred_reason = "Six bodies are written completely but not exact. addCaster differs only in the outline loop: the game keeps a pointer to the previous corner and reads it from memory again; cl keeps the loaded corner in a register for a pointer and uses index arithmetic for an index (nine forms tried). addObjectCaster and addSkeletonCaster differ in the point transform: the game multiplies with matrix elements in memory, cl loads them into registers first (scalar, shuffled, intrinsic and in-place forms tried). calcBegin and calcEnd (0xac7 and 0xbdb bytes) contain the same transform and inline matrix products; calcBegin's corner loop is unrolled four times instead of twice. calcFrustumConvex has the same difference as the sibling in CommonSceneShadow. An exact form of the point transform in another unit would justify another attempt."
+
+[[unit]]
+module = "DBXV2"
 name = "XG/MapSoundSource"
 band = 2
 reason = "Claim #1651: prospective class from RTTI and vtable 0x140fd0480. 8/10 exact with MSVC v141."

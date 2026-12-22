@@ -53,6 +53,7 @@ class XGCORE_API ModelMeshGroup {
 public:
     ~ModelMeshGroup() noexcept(false);
     const ModelMesh* GetMesh(unsigned int index) const;
+    const ModelMeshGroupCore* GetCore() const;
 
     ModelMeshGroupCore* core;
     int material_index;

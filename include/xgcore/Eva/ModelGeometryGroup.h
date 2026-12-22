@@ -14,6 +14,8 @@ class Skeleton;
 class XGCORE_API ModelGeometryGroup {
 public:
     ~ModelGeometryGroup();
+    unsigned int GetGeometryNum() const;
+    const ModelGeometry* GetGeometry(unsigned int index) const;
 
 private:
     friend class Model;

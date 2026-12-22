@@ -25,6 +25,8 @@ public:
     EmMaterialContainer* GetMaterial();
     const EmMaterialContainer* GetMaterial() const;
     const EmTextureContainer* GetTexture() const;
+    unsigned int GetGeometryGroupNum() const;
+    const ModelGeometryGroup* GetGeometryGroup(unsigned int index) const;
     void AssignMaterial(EmMaterialContainer* container, int owned);
     void UnassignMaterial();
     void AssignTexture(EmTextureContainer* container, int owned);
