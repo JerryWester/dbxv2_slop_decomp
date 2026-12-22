@@ -313,7 +313,9 @@ struct MobSub1D04 {
     void Reset();  // sub_14010b2f0 (GUESS: name)
     void Func10B3A0();  // 0x14010b3a0
     void Update(class Mob* mob, const int& frame);  // sub_14010b430 (GUESS: name)
-    unsigned char m_pad00[0x18];
+    unsigned char m_pad00[0x10];
+    int m_splashFrames10;  // +0x10 (Mob +0x1d14), 16.16 frames until the next splash (GUESS: names)
+    int m_splashed14;      // +0x14 (Mob +0x1d18), the last look found water
     float m_value18;  // +0x18 (Mob +0x1d1c), the quest cast's value 370
     int m_value1c;  // +0x1c (Mob +0x1d20), set to 0x39 by vf21
     unsigned char m_pad20[0x04];
@@ -1635,8 +1637,9 @@ private:
         m_value1b50 = 0;
         m_vec1b60 = Eva::EmMathConst::vZero;
     }
+    // Lookups and setters (names are GUESSes from their callers and fields).
     int Func0E7A00(int arg);  // nt_ki_blast_type_1400E7A00
-    void Func0E0B80();        // sub_1400e0b80
+    int Func0E0B80();        // 0x1400e0b80
     // Transforms; `kind` -1 picks it by `partSet` or the running skill.
     void StartForm(int partSet, int showAura, int kind, int arg5, int arg6, int voiceFromSkill, float seconds);  // 0x1400ca320 (GUESS: name)
     int IsEvolvedSkill();  // 0x1400cfa40 (GUESS: name)

@@ -545,6 +545,36 @@ extern const float g_mob_move_turn;  // dat_141487ccc (GUESS: name)
 extern const float g_mob_turn_min;  // dat_141487c7c
 extern int g_mob_form_color_frames;  // dat_1414877ec (GUESS: name)
 int MobQuestFlagTest(int flag);
+// What a ray hit (CameraRayHit of the cameras).
+struct MobRayBody {
+    MobRayBody() : m_body00(0xffffff), m_key04(0xffff), m_unk08(-1), m_surface0c(0), m_unk10(-1), m_unk18(nullptr) {}
+    unsigned int m_body00;
+    unsigned short m_key04;
+    int m_unk08;
+    int m_surface0c;  // kind of ground, 3 for water (GUESS)
+    int m_unk10;
+    void* m_unk18;
+};
+struct MobRayHit {
+    MobRayHit() : m_unk68(nullptr) {
+        m_pos00.v = _mm_setzero_ps();
+        m_normal10.v = _mm_setzero_ps();
+        m_fraction20 = 3.40282e+38f;
+    }
+    int GetSurface();  // folded, 0x1402df4a0
+    XG::Eva::EmVector m_pos00;
+    XG::Eva::EmVector m_normal10;
+    float m_fraction20;
+    MobRayBody m_bodies28[2];
+    void* m_unk68;
+};
+int MobCastRay(const XG::Eva::EmVector* from, const XG::Eva::EmVector* to, int layers, XG::Eva::EmVector* pos,
+               XG::Eva::EmVector* normal, MobRayHit* hit);  // sub_1401441f0
+struct MobStageEffect {
+    unsigned char m_pad00[0x70];
+    void* m_work70;
+};
+extern std::vector<MobStageEffect*> g_mob_stage_effects;  // dat_141587a58
 void MobFunc1051B0(XG::Game::Battle::Mob* mob);          // sub_1401051b0
 int MobFunc1206F0(XG::Game::Battle::Mob* mob);           // sub_1401206f0
 float MobFunc1203A0(XG::Game::Battle::Mob* mob);         // sub_1401203a0, health per frame
@@ -9406,6 +9436,60 @@ void Mob::vf37(float seconds) {
             }
         }
     }
+}
+
+// 0x1400e0b80: splashes where the fighter flies low over water or towards it, at most every 10 frames.
+int Mob::Func0E0B80() {
+    m_sub1d04.m_splashFrames10 -= m_startFrame84;
+    int splashed = 0;
+    if (m_sub1d04.m_splashFrames10 >= 0) {
+        return splashed;
+    }
+    m_sub1d04.m_splashFrames10 = 0;
+    Eva::EmVector dir = m_vec1ad0;
+    float reach = std::sqrt(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z) + 1.0f;
+    const Eva::EmVector& zero = Eva::EmMathConst::vZero;
+    if (dir.x == zero.x && dir.y == zero.y && dir.z == zero.z && 0.0f == zero.w) {
+        Eva::EmMatrix m;
+        SetRotationFromAngles(&m, m_motion1cb0[2], m_motion1cb0[0], m_motion1cb0[4]);
+        dir.v = _mm_mul_ps(_mm_set1_ps(-1.0f), m.r[2]);
+    }
+    float length = std::sqrt(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);
+    if (length != 0.0f) {
+        dir = dir * (1.0f / length);
+    }
+    Eva::EmVector ahead(dir.x, 0.0f, dir.z, 1.0f);
+    MobRayHit hit;
+    if (g_mob_battle_sys == nullptr || g_mob_battle_sys->GetGoal() == nullptr) {
+        return 0;
+    }
+    if (static_cast<int>(g_mob_stage_effects.size()) <= 0 || g_mob_stage_effects[0] == nullptr ||
+        g_mob_stage_effects[0]->m_work70 == nullptr) {
+        return 0;
+    }
+    Eva::EmVector to = m_pos1a70 - Eva::EmMathConst::vY * 1.0f + ahead * reach * 2.0f;
+    Eva::EmVector from = m_pos1a70 + ahead * reach * 2.0f + Eva::EmMathConst::vY * 0.3f;
+    Eva::EmVector pos;
+    if (!(MobCastRay(&from, &to, 0x1f, &pos, &dir, &hit) != 0 && hit.m_bodies28[1].m_surface0c == 3)) {
+        from = m_pos1a70 + dir * reach * 5.0f;
+        if (MobCastRay(&m_pos1a70, &from, 0x1f, &pos, &dir, &hit) == 0 || hit.GetSurface() != 3) {
+            m_sub1d04.m_splashed14 = 0;
+            return splashed;
+        }
+    }
+    MobVfxParam param;
+    param.m_effectId00 = m_sub1fd0.m_kind31c == 0xc ? 0x1b : 0x17;
+    if (m_sub1d04.m_splashed14 != 0) {
+        ++param.m_effectId00;
+    }
+    param.m_owner08 = &m_vfx9e0;
+    param.m_pos10 = pos;
+    param.m_dir20 = Eva::EmVector(-dir.x, -dir.y, -dir.z, -dir.w);
+    g_mob_vfx_system->Play(&param, 0, 0, 0, -1, -1);
+    m_sub1d04.m_splashFrames10 = 10 << 16;
+    splashed = 1;
+    m_sub1d04.m_splashed14 = 1;
+    return splashed;
 }
 
 }  // namespace Battle
