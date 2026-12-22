@@ -779,6 +779,21 @@ discoveries = ["#1245: six functions, 1 exact, 4.04 hours, 2 iterations; its ope
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/CameraManager"
+band = 4
+reason = "#1521: 81 functions, largest 1228 B (ProjectToScreen). Mostly calls handed on to the camera system, a std::list, and vector code."
+scope_reviewed = true
+layout_known = true
+class_recovery = "partial"
+scope_functions = ["0x1400b8990", "0x1400b8a80", "0x1400b8ac0", "0x1400b8b30", "0x1400b8b40", "0x1400b8b50", "0x1400b8bb0", "0x1400b8c10", "0x1400b8c60", "0x1400b8c70", "0x1400b8ca0", "0x1400b8cb0", "0x1400b8d30", "0x1400b8d40", "0x1400b8e90", "0x1400b8fb0", "0x1400b90a0", "0x1400b90e0", "0x1400b9120", "0x1400b9160", "0x1400b9180", "0x1400b9190", "0x1400b91a0", "0x1400b91d0", "0x1400b9200", "0x1400b9210", "0x1400b9230", "0x1400b9250", "0x1400b9260", "0x1400b9280", "0x1400b9360", "0x1400b9380", "0x1400b93a0", "0x1400b93e0", "0x1400b9400", "0x1400b9420", "0x1400b9450", "0x1400b9460", "0x1400b9480", "0x1400b94b0", "0x1400b94e0", "0x1400b94f0", "0x1400b9500", "0x1400b9510", "0x1400b9570", "0x1400b9580", "0x1400b9590", "0x1400b95a0", "0x1400b9740", "0x1400b9790", "0x1400b97a0", "0x1400b97d0", "0x1400b97e0", "0x1400b97f0", "0x1400b98a0", "0x1400b98b0", "0x1400b98c0", "0x1400b98d0", "0x1400b98e0", "0x1400b98f0", "0x1400b9960", "0x1400b9a00", "0x1400b9a90", "0x1400b9bc0", "0x1400b9c80", "0x1400b9cf0", "0x1400b9d90", "0x1400b9ec0", "0x1400b9ee0", "0x1400b9f60", "0x1400ba030", "0x1400ba0b0", "0x1400ba130", "0x1400ba600", "0x1400ba640", "0x1400ba680", "0x1400ba6d0", "0x1400ba720", "0x1400ba730", "0x1400ba750", "0x1400ba800"]
+scope_notes = "0x1400b8990-0x1400ba826: CameraManager (RTTI, with its Singleton base), the sphere tests against the stage, the projection to the screen and CameraFixedView. 0x1400b8b40 was hidden in the symbol of 0x1400b8b30."
+recovery_notes = "All listed functions have source. Names are guesses from use, except those of the class and its base. The class of the three camera systems it holds (0x1400accd0-0x1400af270) has no source yet, so several calls to it keep names by address."
+behavior = "Holds the camera system of the player and two more for a versus scene, in which the screen can be divided by a line at any angle. Hands on camera changes, shakes, action cameras and flags to the right system, and keeps the camera actions that are left out per mob."
+deferred_reason = "74 of 81 exact. Play and Divide have the exact size and differ in registers or the order of stores; IsIgnored and AddIgnored in the form of the search in the list; both StopAtWall in the order of one vector addition; ProjectToScreen in the order of the matrix product. Next evidence: the original matrix product, as in CameraBase and CameraEvent."
+discoveries = ["The time of a camera change is a class with a copy constructor (16.16 fixed point), so it is passed by reference to a copy."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/CameraMotion"
 band = 5
 reason = "#1519: 16 functions, largest 3578 B (vf02). Plays camera animations relative to a fighter: vector code, wall and ground queries, cases for single characters."
