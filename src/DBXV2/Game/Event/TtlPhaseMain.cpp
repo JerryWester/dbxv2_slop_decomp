@@ -4,6 +4,7 @@
 #include "Game/Common/CmnCharaResource.h"
 #include "Game/Common/JobManager.h"
 #include "Game/Common/Scene.h"
+#include "Game/Event/TtlBattleCommon.h"
 
 namespace XG {
 
@@ -19,43 +20,6 @@ int CreateAndPlayCue(int bank, int cue, int tag, void* source, void* velocity,
 
 namespace Event {
 
-// Views of the battle system. GUESS: all names.
-struct TtlFadeTimer {
-    void SetTime(float time);  // folded: 0x14017ab00
-};
-struct TtlBattleScene {
-    void Func1B4240(int mode);           // 0x1401b4240
-    void Func1B8430(int unk0, int unk1);  // 0x1401b8430
-};
-struct TtlBattleSystem {
-    enum { kMobCount = 14 };
-    enum Flag { FLAG_LOADED = 0x10, FLAG_20 = 0x20, FLAG_READY = 0x40, FLAG_CONNECTED = 0x400 };
-
-    void SetupMob(int index);      // 0x140169910
-    void ActivateMob(int index);   // 0x140153e60
-    int IsWaiting();               // 0x140169cd0
-
-    unsigned char m_unk0000[0x24];
-    unsigned int m_flags;           // +0x0024
-    unsigned char m_unk0028[0x30];
-    TtlFadeTimer m_fade;            // +0x0058
-    unsigned char m_unk0059[0x2b];
-    float m_fade_time;              // +0x0084
-    unsigned char m_unk0088[0x49d0];
-    TtlBattleScene* m_scene;        // +0x4a58
-};
-extern TtlBattleSystem* g_1415681c0;
-
-struct TtlLoadState {
-    int IsReady();  // folded: 0x14001fa10, returns 1
-};
-
-// Owner of the rules and resources of the figure battle.
-struct TtlBattleLogic {
-    Common::CmnCharaResource* GetCharaResource();  // 0x140918480
-    TtlLoadState* Func918AB0();                    // 0x140918ab0
-};
-extern TtlBattleLogic* g_141581440;
 extern Battle::NetworkErrorManager* g_141580d00;
 
 int TtlPhaseMain::GetNextPhase() {

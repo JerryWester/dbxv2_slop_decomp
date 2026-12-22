@@ -5748,7 +5748,7 @@ scope_functions = ["0x1408a0410", "0x1408a0630", "0x1408a0740", "0x1408a0800", "
 class_recovery = "partial"
 recovery_notes = "Class names and bases (NonCopyable, Procedure::Single) from the RTTI, the other names are guesses. The state functions of SingleProc and the meaning of the table values and of +0x48, +0x50 and +0x80 are open."
 behavior = "Keeps one procedure per figure of a figure battle, ten in all, with a position and rotation offset each; creates the instance on first use and has the bounce easing and the constants the actions share."
-discoveries = ["The instance must be a static data member: with internal linkage cl stores it before the constructor's own stores.", "An extern template declaration of std::_Allocate keeps the allocation out of _Emplace_reallocate as in the target.", "Untested: EventCast and EventCastMob (Game/Quest/Cast) have an unmatched _Emplace_reallocate where the same declaration of std::_Allocate may help."]
+discoveries = ["The table constructor is implicit in the header (#1772): the phases of the figure battle expand the accessor of the table without a cleanup state for it.", "The instance must be a static data member: with internal linkage cl stores it before the constructor's own stores.", "An extern template declaration of std::_Allocate keeps the allocation out of _Emplace_reallocate as in the target.", "Untested: EventCast and EventCastMob (Game/Quest/Cast) have an unmatched _Emplace_reallocate where the same declaration of std::_Allocate may help."]
 deferred_reason = "GetInstance (0x1408a1430) stores the new pointer to an exception cleanup slot that the target lacks. Expanding the body from an inlined helper removes it, but nothing shows that the game has one. Retry when another lazily created instance shows how the getter is written."
 
 [[unit]]
@@ -11892,6 +11892,21 @@ recovery_notes = "4/4 listed functions are exact (0x154 bytes). Slots 1 and 2 ar
 behavior = "Phase of the title screen: Finish and the destructor delete the title menu, stop the sound bank type 1 and allow the reset again if this phase had forbidden it; phase 1 follows unless another one was chosen."
 elapsed_hours = 0.15
 iterations = 1
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Event/TtlBattleMinigame_1"
+band = 3
+reason = "Claim #1772: 28 functions, a state machine with two vtables; the largest have 0x2a1 and 0x28d bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x1408f0560..0x1408f276a without the deque::erase at 0x1408f2770. No call reaches the save system, items or sessions within two levels; the camera name found at the third level is a call by address."
+scope_functions = ["0x1408f0560", "0x1408f0720", "0x1408f0770", "0x1408f0870", "0x1408f0b00", "0x1408f0b40", "0x1408f0c70", "0x1408f0ed0", "0x1408f0fc0", "0x1408f11c0", "0x1408f1230", "0x1408f14e0", "0x1408f1580", "0x1408f1600", "0x1408f16f0", "0x1408f18d0", "0x1408f1a50", "0x1408f1c90", "0x1408f1da0", "0x1408f1f30", "0x1408f1fb0", "0x1408f2030", "0x1408f2100", "0x1408f21a0", "0x1408f2380", "0x1408f23f0", "0x1408f2560", "0x1408f2690"]
+class_recovery = "partial"
+recovery_notes = "Class names, bases and the sync units and HUD classes from the RTTI, all other names are guesses. Open: the types of the two vectors in TtlEventAction, the player object at +0x230 and the arguments of several helpers."
+behavior = "Both players stop a moving energy gauge. The score is the team's score times the rate of the hit; online it is sent to the other player and its gauge is moved locally until the answer comes. The better score wins, the host wins a draw. Then the actions that follow are collected in two queues and played one by one."
+discoveries = ["The sync units are used in three steps in the source: Update, IsFinished, Stop. Written as one method cl keeps the unit's address in a register.", "The loop over the local deque is a range-for.", "StateStartCharge and Create are called directly, the other states only through SetState.", "TtlBattleCommon.h has the shared views for the next TtlBattle phases."]
+deferred_reason = "StateBegin (0x1408f0c70): the target keeps the choice of the winning team and of its action (31 or 32) as branches, cl turns both into setle and lea. The same helper matches in StateDecide. Seven ways to write the comparison and the choice gave the same code. Retry with the first state of TtlBattleMinigame_2 or another phase with the same comparison."
 
 [[unit]]
 module = "DBXV2"

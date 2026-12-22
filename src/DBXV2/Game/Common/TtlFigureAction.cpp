@@ -15,8 +15,6 @@ static_assert(sizeof(TtlFigureAction::Table) == 0x330, "guard variable follows t
 
 TtlFigureAction* TtlFigureAction::s_instance;
 
-TtlFigureAction::Table::Table() {}
-
 void TtlFigureAction::Create() {
     if (s_instance != nullptr) {
         delete s_instance;
@@ -47,8 +45,7 @@ float TtlFigureAction::SingleProc::EaseOutBounce(float t) {
 }
 
 const TtlFigureAction::Table& TtlFigureAction::SingleProc::GetTable() {
-    static const Table s_table;
-    return s_table;
+    return Table::Get();
 }
 
 TtlFigureAction* TtlFigureAction::GetInstance() {

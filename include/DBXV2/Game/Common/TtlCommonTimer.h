@@ -16,6 +16,7 @@ public:
     void Start();
     void Update();
     float GetElapsed() const;
+    void SetDuration(unsigned int seconds);  // 0x140684770 (GUESS: name)
 
     int m_started;            // 0x08
     unsigned int m_duration;  // 0x0c, frames

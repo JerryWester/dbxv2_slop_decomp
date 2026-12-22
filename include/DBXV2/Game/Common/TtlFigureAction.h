@@ -23,7 +23,12 @@ public:
     // Constant values of the actions, built on first use. Only the values and
     // their types are known, not what they stand for.
     struct Table {
-        Table();  // 0x1408a0800
+        // The values themselves (0x14158f460), shared by all users. Their implicit
+        // constructor is 0x1408a0800.
+        static const Table& Get() {
+            static const Table s_table;
+            return s_table;
+        }
 
         Pair m_unk000[16];
         int m_unk080 = 10;

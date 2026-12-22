@@ -4757,6 +4757,18 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Event/TtlBattleMinigame_1"
+functions = [
+  "0x1408f0560", "0x1408f0720", "0x1408f0770", "0x1408f0870",
+  "0x1408f0b00", "0x1408f0b40", "0x1408f0c70", "0x1408f0ed0",
+  "0x1408f0fc0", "0x1408f11c0", "0x1408f1230", "0x1408f14e0",
+  "0x1408f1580", "0x1408f1600", "0x1408f16f0", "0x1408f18d0",
+  "0x1408f1a50", "0x1408f1c90", "0x1408f1da0", "0x1408f1f30",
+  "0x1408f1fb0", "0x1408f2030", "0x1408f2100", "0x1408f21a0",
+  "0x1408f2380", "0x1408f23f0", "0x1408f2560", "0x1408f2690",
+]
+
+[[unit]]
 name = "Game/Event/TtlPhaseMain"
 complete = true
 functions = [
