@@ -105,5 +105,17 @@ private:
 };
 static_assert(sizeof(EmSpriteNode) == 0xc0, "sprite node pool stride");
 
+// Inline body of IEmSpriteNode::Instantiate: the original inlines it in the
+// sprite container (link-time inlining).
+__forceinline EmSpriteNode* CreateSpriteNode(const EMS_HEADER* header, int index, EmTextureContainer* textures) {
+    EmSpriteNode* node = GetSpriteWork()->m_node_pool.Alloc();
+    if (!node) return nullptr;
+    if (node->Initialize(header, index, textures) < 0) {
+        node->Uninstantiate();
+        return nullptr;
+    }
+    return node;
+}
+
 }  // namespace Eva
 }  // namespace XG

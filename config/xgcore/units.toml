@@ -1081,7 +1081,11 @@ functions = [
 
 [[unit]]
 name = "Eva/IEmSpriteContainer"
-functions = ["0x18007cec0", "0x18007cfe0", "0x18007cff0", "0x18007d070", "0x18007caf0", "0x18007d080"]
+functions = [
+    "0x18007ca20", "0x18007cac0", "0x18007caf0", "0x18007cb30", "0x18007cb80",
+    "0x18007cbb0", "0x18007cbc0", "0x18007cc10", "0x18007cd50", "0x18007cde0",
+    "0x18007cec0", "0x18007cfe0", "0x18007cff0", "0x18007d070", "0x18007d080",
+]
 
 [[unit]]
 name = "Eva/IEmColorFadeEngine"
