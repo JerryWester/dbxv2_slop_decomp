@@ -42,6 +42,16 @@ inline void releaseResource(T*& member) {
     }
 }
 
+// DeviceBase::SetInputLayout, inlined. The two calls of ApplyVertexDeclaration
+// are merged into one again by the compiler.
+inline void setInputLayout(GE::DeviceBase* device, GE::InputLayout* layout) {
+    if (!layout) return;
+    layout->AddRef();
+    unsigned long long* cmd = device->m_command_list->Allocate(2, 8);
+    cmd[0] = (CMD_SET_INPUT_LAYOUT << 16) | 2;
+    cmd[1] = reinterpret_cast<unsigned long long>(layout);
+}
+
 __forceinline void createInputLayout(const EmVertexElement* elements, unsigned int count, GE::InputLayout** out) {
     GE::InputLayout* layout = XG_NEW_ALIGNED(16) GE::InputLayout;
     if (layout) {
@@ -161,18 +171,12 @@ void EmVertexDeclaration::Release() {
 }
 
 void EmVertexDeclaration::ApplyVertexDeclaration(EmDrawContext* context, int instance) {
-    GE::InputLayout* layout;
+    GE::DeviceBase* device = &context->m_ge_device_context.m_device;
     if (instance == -1) {
-        layout = m_layout;
-    } else {
-        if (instance < 0 || (size_t)instance >= m_instanced.size()) return;
-        layout = m_instanced[instance];
+        setInputLayout(device, m_layout);
+    } else if (instance >= 0 && (size_t)instance < m_instanced.size()) {
+        setInputLayout(device, m_instanced[instance]);
     }
-    if (!layout) return;
-    layout->AddRef();
-    unsigned long long* cmd = context->m_ge_device_context.m_device.m_command_list->Allocate(2, 8);
-    cmd[1] = reinterpret_cast<unsigned long long>(layout);
-    cmd[0] = (CMD_SET_INPUT_LAYOUT << 16) | 2;
 }
 
 unsigned short EmVertexDeclaration::GetOffset(EmVertexDeclUsage usage) const {
