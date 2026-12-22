@@ -89,7 +89,7 @@ void MapObject::Reset(int deferred) {
             slot->body = command;
         }
     } else {
-        m_unknown04c = m_unknown04a;
+        m_shown_model = m_unknown04a;
         Eva::EmMatrix matrix = m_local;
         m_matrix = *Game::Battle::PostMultiplyMatrix(&matrix, &m_world->m_matrix);
         if (m_has_unknown228) {

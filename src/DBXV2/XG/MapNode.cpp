@@ -221,7 +221,7 @@ void MapNode::Break(int deferred, const EmVector* arg2, const EmVector* arg3) {
         m_body_awake = 1;
     }
     if (!deferred) m_physics->m_monitor.Unlock();
-    m_object->m_unknown04c = 0;
+    m_object->m_shown_model = 0;
 }
 
 void MapNode::ReleaseBreakBody(int deferred) {

@@ -36,11 +36,13 @@ struct MapPhysicsBody {
 };
 static_assert(sizeof(MapPhysicsBody) == 0xb0, "MapPhysicsBody");
 
+struct MapBodyInfo;
 struct MapShapeTable;
 
 // The Havok world of a map, as far as it is used here.
 struct MapPhysicsWorld {
     void* AllocCommand(int kind);  // 0x1403030c0
+    MapBodyId AddBody(const MapBodyInfo& info, int arg2, int arg3);  // 0x140303490
 
     // 0 for a fixed body, 1 for a keyframed one and 2 for a free one.
     int GetMotionType(MapBodyId body) const {

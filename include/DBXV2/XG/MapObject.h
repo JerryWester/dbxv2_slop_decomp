@@ -1,4 +1,5 @@
 #pragma once
+#include <vector>
 #include <cstddef>
 #include <string>
 #include "Eva/EmMath.h"
@@ -8,6 +9,9 @@
 namespace XG {
 
 class MapWorld;
+
+// What is drawn once for all objects that share it.
+class MapModelNode;
 
 // One model of a map object with its two animations. GUESS: names.
 class MapObjectModel {
@@ -20,14 +24,26 @@ public:
     };
 
     struct Channel {
-        float speed;       // +0x00
-        int clip;          // +0x04
-        float frame;       // +0x08
-        float unknown0c;   // +0x0c
-        float base_speed;  // +0x10
-        int next_clip;     // +0x14
-        int unknown18;     // +0x18
+        int flags;         // +0x00, 1 for whole frames only
+        float speed;       // +0x04
+        int clip;          // +0x08
+        float frame;       // +0x0c
+        float unknown10;   // +0x10
+        float base_speed;  // +0x14
+        int next_clip;     // +0x18
     };
+
+    // The frame to show, rounded down when the channel has whole frames only.
+    float GetFrame(int channel) const {  // 0x140345af0
+        const Channel& source = m_channels[channel];
+        float frame = source.frame;
+        if (source.flags & 1) return static_cast<float>(static_cast<int>(frame < 0.0f ? frame - 0.99999988f : frame));
+        return frame;
+    }
+    int IsUnknownB9a0() const;  // 0x14031b9a0, called only
+    int IsUnknownB9b0() const;  // 0x14031b9b0, called only
+    int IsUnknownB9c0() const;  // 0x14031b9c0, called only
+    MapModelNode* GetNode(unsigned int index) const { return index < m_nodes.size() ? m_nodes[index] : nullptr; }
 
     void SetClip(int channel, int clip) {
         if (clip >= 0 && clip < m_clips[channel].GetNum()) {
@@ -39,7 +55,7 @@ public:
         Channel* target = &m_channels[channel];
         target->frame = frame;
     }
-    void SetUnknown0c(int channel, float value) { m_channels[channel].unknown0c = value; }
+    void SetUnknown0c(int channel, float value) { m_channels[channel].unknown10 = value; }
     void SetRate(int channel, float rate) { m_channels[channel].speed = m_channels[channel].base_speed * rate; }
     void SetNextClip(int channel, int clip) {
         if (clip < m_clips[channel].GetNum()) {
@@ -47,11 +63,17 @@ public:
         }
     }
 
-    unsigned char m_unknown000[0x130];
+    void* m_unknown000;
+    std::vector<MapModelNode*> m_nodes;  // +0x008
+    unsigned char m_unknown020[0x20];
+    MapModelNode* m_node;  // +0x040, drawn instead of the single nodes in the second pass
+    unsigned char m_unknown048[0xe8];
     Clips m_clips[2];  // +0x130
-    unsigned char m_unknown180[4];
-    Channel m_channels[2];  // +0x184
-    unsigned char m_unknown1bc[0x104];
+    Channel m_channels[2];  // +0x180
+    unsigned char m_unknown1b8[0x50];
+    int m_node_index;             // +0x208
+    std::vector<int> m_node_ids;  // +0x210
+    unsigned char m_unknown228[0x98];
 };
 static_assert(sizeof(MapObjectModel) == 0x2c0, "MapObjectModel");
 
@@ -78,6 +100,9 @@ struct MapObjectJobs {
 // GUESS: member names. Havok objects stay opaque.
 class MapObject {
 public:
+    ~MapObject();  // 0x140330ec0, called only
+
+    MapObjectModel* GetShownModel(int index) const;  // 0x140335a60, called only
     void* GetUnknown7490() const;  // 0x140337490, called only
 
     void Wake(int force, int deferred);          // 0x140331c90
@@ -108,11 +133,15 @@ public:
     void SetUpdateCallback(MapUpdateCallbackFunctor<void>::Callback callback);  // 0x140338980
     void ClearFlag10000(int with_parts);      // 0x140338a60
 
+    void OnCollectJob(Job::HandlePrefix* job);      // 0x140333c60, called only
+    void OnCollectListJob(Job::HandlePrefix* job);  // 0x140334900, called only
+    void OnFirstAnimationJob(Job::HandlePrefix* job);  // 0x140339380, called only
     void OnAnimationJob(Job::HandlePrefix* job);  // 0x1403392c0, called only
     void OnUpdateJob(Job::HandlePrefix* job);     // 0x14033a090, called only
     void OnFirstUpdateJob(Job::HandlePrefix* job);  // 0x14033a200, called only
 
     MapNode* GetPart(int index) const { return &m_parts[index]; }
+    int IsShown() const { return ~(m_flags >> 16) & 1; }
     MapObjectModel* GetModel(int index) const { return &m_models[index]; }
 
     const MapObjectData* m_data;  // +0x000
@@ -124,7 +153,7 @@ public:
     std::string m_name;  // +0x028
     unsigned short m_unknown048;
     unsigned short m_unknown04a;  // +0x04a
-    unsigned short m_unknown04c;  // +0x04c
+    short m_shown_model;          // +0x04c, index of the model that is drawn
     unsigned short m_unknown04e;
     unsigned int m_flags;  // +0x050
     unsigned char m_unknown054[0xc];
@@ -143,7 +172,9 @@ public:
     int m_unknown250;                              // +0x250
     int m_model_num;                               // +0x254
     MapObjectModel* m_models;                      // +0x258
-    unsigned char m_unknown260[0x18];
+    unsigned char m_unknown260[0x10];
+    int m_in_draw_list390;                         // +0x270
+    int m_in_draw_list3a0;                         // +0x274
     MapObjectJobs m_jobs;                          // +0x278
 };
 static_assert(offsetof(MapObject, m_matrix) == 0xa0, "MapObject::m_matrix");
