@@ -12918,6 +12918,21 @@ discoveries = ["Unlike the room and member state events, this one uses NetworkMa
 
 [[unit]]
 module = "DBXV2"
+name = "Game/MatchingLobby/NeProfileTournamentEvent"
+band = 2
+reason = "Claim #1647: class expansion through RTTI and vtables, same model as NeProfileEvent (#1645); area assigned by the coordinator."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Vtables 0x14109a550 and 0x14109a5b8 (Singleton base at +0x40, instance dat_14158b358), base INetworkBroadcast. Queue at +0x48 with entries of 0x108 bytes: target, flag and a payload of 0x100 bytes that is copied as raw memory and stays opaque. Left out unread: slot 5 (0x140467be0). The other slots are folded bodies."
+scope_functions = ["0x1404669a0", "0x140466d90", "0x140466e28", "0x140466ec0", "0x140467000", "0x1404671a0", "0x140467f70", "0x140468eb0"]
+class_recovery = "partial"
+recovery_notes = "8/8 listed functions are exact. The relocations map one-to-one."
+behavior = "Sends queued tournament profile packets once per frame with the own session slot and the next sequence number, then empties the queue. Slot 9 returns 1 for a sender without a session value or a subtype other than 11."
+elapsed_hours = 0.1
+iterations = 1
+
+[[unit]]
+module = "DBXV2"
 name = "Game/MatchingLobby/NeRoomEvent"
 band = 2
 reason = "#1617: exploration queue, prospective (band 2). Class expansion of the deleting-destructor-only group NeRoomEvent / Singleton<NeRoomEvent> on the bases of #1594 and #1602; its packet class was matched in #1188."

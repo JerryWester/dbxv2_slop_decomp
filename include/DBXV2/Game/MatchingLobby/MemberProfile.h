@@ -84,6 +84,13 @@ struct ProfileData {
 };
 static_assert(sizeof(ProfileData) == 0x120, "observed payload size");
 
+// Payload (0x100 bytes) of the tournament profile packet.
+struct ProfileTournamentData {
+    NetPacketHead m_head;
+    unsigned char m_block08[0xf8];
+};
+static_assert(sizeof(ProfileTournamentData) == 0x100, "observed payload size");
+
 }  // namespace MatchingLobby
 }  // namespace Game
 }  // namespace XG
