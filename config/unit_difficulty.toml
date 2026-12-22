@@ -9143,7 +9143,23 @@ recovery_notes = "Sizes from the pools of the engine: EmTrace 0xc0, EmTraceEmitt
 behavior = "A trace moves its emitters with an owner object that supplies node matrices and positions. It reports its duration and end, skips time, shows or hides emitters, and rebases existing nodes when the owner or matrix changes. EmTraceSamplers creates one plain and one material-adjusted sampler per texture slot."
 elapsed_hours = 0.6
 iterations = 14
-discoveries = ["The default SamplerCreationDesc uses linear filters and wrap addressing (value 1): EmTraceSamplers::Create builds one with the constants of 0x180357aa0 and overwrites single fields. No previously exact user of the constructor changed.", "Slot 10 multiplies by -65536 and subtracts, so it moves the emitter clocks forward. fncmp scores the opposite sign as exact; const_check found it.", "SetVisible reuses its parameter as the loop counter.", "SetOwner has the right size and only exchanges rbx, rsi and rdi. EmTraceSamplers::Create keeps locals in the home space of an argument the callers no longer pass."]
+discoveries = ["The default SamplerCreationDesc uses linear filters and wrap addressing (value 1): EmTraceSamplers::Create builds one with the constants of 0x180357aa0 and overwrites single fields. No previously exact user of the constructor changed.", "Slot 10 multiplies by -65536 and subtracts, so it moves the emitter clocks forward. fncmp scores the opposite sign as exact; const_check found it.", "SetVisible reuses its parameter as the loop counter.", "SetOwner has the right size and only exchanges rbx, rsi and rdi. EmTraceSamplers::Create keeps locals in the home space of an argument the callers no longer pass.", "Claim #1700: EMT_EMITTER +0x58 is a byte (inversion) followed by the signed divisions at +0x59, and +0x74 is the offset of the curve table; EMT_NODE_PARAM +0x24 is the number of sides of the outline."]
+
+[[unit]]
+module = "xgcore"
+name = "Eva/EmTraceVertex"
+band = 4
+reason = "Issue #1700: the vertices of the trace engine, 1/40 exact. Exploration, assigned by the coordinator. The names are guesses: neither exports nor RTTI name these functions."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x180089e20", "0x18008a150", "0x18008a610", "0x18008ab10", "0x18008b060", "0x18008b5e0", "0x18008bbb0", "0x18008c0b0", "0x18008c690", "0x18008cca0", "0x18008cf60", "0x18008d4c0", "0x18008db30", "0x18008e280", "0x18008e8c0", "0x18008f000", "0x18008f810", "0x180090020", "0x1800908d0", "0x1800909b0", "0x180090aa0", "0x180090bf0", "0x180092670", "0x1800927d0", "0x180092930", "0x180092a90", "0x180092bf0", "0x180092d50", "0x180092eb0", "0x180093010", "0x180093170", "0x180093270", "0x180093370", "0x180093470", "0x180093570", "0x180093670", "0x180093770", "0x180093870", "0x180093990", "0x180093af0"]
+scope_notes = "Nine shapes (vertex formats), each with a straight and a curved builder and draw, and four helpers. Not listed: 0x180092420 (the deleting destructor of EmTraceSamplers without its flag; the destructor is in Eva/IEmTraceEngine) and the STL functions 0x1800924b0, 0x180092510, 0x180092570 and 0x180093970."
+class_recovery = "partial"
+recovery_notes = "The vertex formats, the strip layouts, the weights and outline points behind EMT_EMITTER::curve, the divisions at +0x59 and the flag 0x40000 are recovered."
+behavior = "Straight strips interpolate the two edges between nodes with four weights per division. Curved strips sweep an outline along the nodes, with a section computed from the interpolated center and edge. Positions, normals, packed colors, two uv sets and tangents are written depending on the shape and drawn as a triangle strip, the curved ones with an index buffer."
+deferred_reason = "Retail calls the builders and blendColor without setting this (LTCG), so the 18 draws and the builders with color cannot be exact with cl /c; the draws otherwise differ in registers only. buildStrip<1> has no calls and is one byte too long: cl keeps a second pointer for the unrolled loop. calcSection for one node is 4 bytes too long and orders the cross product differently. blendColor is packed with masks in one register in retail and through memory here. The other builders are complete, but their scores are low."
+elapsed_hours = 2.39
+discoveries = ["Reading the four products of a section as one nested _mm_add_ps with _mm_store_ps brought the interpolated section to 7 bytes from the size of retail; operators and a by-value scale did not.", "Assigning each coordinate directly instead of passing three values to a helper brought buildStrip<1> from 0x34d to 0x325 bytes (retail 0x324): the weights are read again after each store.", "Compile rounds were not counted."]
 
 [[unit]]
 module = "xgcore"
