@@ -84,7 +84,7 @@ public:
     virtual void vf43() = 0;
     virtual void vf44() = 0;
     virtual void vf45() = 0;
-    virtual void vf46() = 0;
+    virtual void vf46(wchar_t* path) = 0;  // GUESS: the directory of the settings files
     virtual void vf47() = 0;
     virtual void vf48() = 0;
     virtual void vf49() = 0;
