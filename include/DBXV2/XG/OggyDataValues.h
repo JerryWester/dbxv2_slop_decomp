@@ -10,6 +10,7 @@ public:
     OggyDataValues();  // 0x1407973d0, empty until SetFormat
     explicit OggyDataValues(int count);
     virtual ~OggyDataValues();
+    void SetCount(int count);  // 0x140797800
     void SetInt(int index, int value);
     void SetWideString(int index, const wchar_t* value);
     // GUESS: names (StoreTitle, #706). sub_140797a30 stores the value as a

@@ -12465,6 +12465,22 @@ discoveries = ["Claim #693: CharacterFileHandle slot calls must be real virtual 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/SearchList"
+band = 3
+reason = "#1534: exploration queue, class expansion around the RankingList and FesRankingList vtables; SearchList is their list base. 45/45 listed functions exact with MSVC v141 and inline_level 2."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Vtable dat_1410cbab8 (33 slots). The unit runs from the constructor 0x1405de400 to vf27 0x1405e0320. Not listed: 0x1405dea40, which decodes one party member into a list item; it builds the 0x1b8-byte item with its own constructor and needs that layout first. 0x14051c980 (slot 18 of the ranking lists) belongs to the derived lists. The object is 0x3a0 bytes."
+scope_functions = ["0x1405de400", "0x1405de7e0", "0x1405de8d0", "0x1405de9e0", "0x1405de9f0", "0x1405dea00", "0x1405dea10", "0x1405dea20", "0x1405dea30", "0x1405dec30", "0x1405dec50", "0x1405ded40", "0x1405ded80", "0x1405deda0", "0x1405dedb0", "0x1405dee00", "0x1405dee20", "0x1405dee40", "0x1405dee60", "0x1405dee80", "0x1405deec0", "0x1405def70", "0x1405df020", "0x1405df030", "0x1405df060", "0x1405df520", "0x1405df5a0", "0x1405df5c0", "0x1405df5e0", "0x1405df790", "0x1405df7b0", "0x1405df7d0", "0x1405df800", "0x1405df820", "0x1405df840", "0x1405df960", "0x1405df970", "0x1405dfc80", "0x1405e0070", "0x1405e0080", "0x1405e00d0", "0x1405e01b0", "0x1405e01e0", "0x1405e0280", "0x1405e0320"]
+class_recovery = "partial"
+recovery_notes = "Relocations and callees were checked one to one. SearchItemManager, SearchItem and OggyLibraryBase are external views with inferred names. The meaning of most item values is not known, so they keep offset names. Folded callees: OggyDataValues::GetCount and SearchItemManager::GetResult08 with the CAccount getter 0x140043140."
+behavior = "List of avatars or parties used by the search, favorites, recent player and ranking screens: loads SEARCH_LIST.iggy with the shared ranking library, fills 6 or 9 visible rows from the item store, handles filter, order and cursor events, shows the search dialog and picks the menu title."
+elapsed_hours = 0.8
+iterations = 12
+discoveries = ["inline_level 2 is needed: ShowProfile, UpdateFesTextures, SplitCursor and the library helpers exist as functions and are also expanded in vf09, vf14 and OnEvent, and the destructor is expanded in ??_G.", "A mode test over constants up to 0x22 written as an || chain gives one 64-bit bit test; a switch gives a byte table.", "Choosing between two title objects after an if/else chain, with an int flag set in one branch only, keeps the shared join; testing the flag inside that branch duplicates the tail into every case."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/SearchSetting"
 band = 3
 reason = "#946: class expansion of the deleting-destructor-only group; PartySetting (#891) was the structural template. All ten functions exact."
