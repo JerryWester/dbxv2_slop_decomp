@@ -375,6 +375,10 @@ int IsVectorNear(const Eva::EmVector* a, const Eva::EmVector* b, float limit);  
 
 // Camera kept as it is, or the given one.
 struct CameraFixedView {
+    CameraFixedView();                    // 0x1400ba680
+    void Reset();                         // 0x1400ba6d0
+    void Capture(Eva::EmCamera* camera);  // 0x1400ba750
+    void Update(float dt);                // 0x1400ba800
     int GetKind() const;      // sub_1400ba720
     int IsRunning() const;    // sub_1400ba730
     int m_kind00;
@@ -725,7 +729,7 @@ int StopAtWall(const Eva::EmVector* from, Eva::EmVector* to, Eva::EmVector* norm
 int StopAtWall(const Eva::EmVector* from, Eva::EmVector* to, float radius);     // 0x1400ba0b0
 int StopAtHit(const Eva::EmVector* from, Eva::EmVector* to, Eva::EmVector* normal, float radius);   // 0x1400ba600
 int StopAtHit(const Eva::EmVector* from, Eva::EmVector* to, float radius);      // 0x1400ba640
-void ApplyCameraView(void* view, Eva::EmCamera* camera);  // 0x1400ba750 (GUESS: name)
+void ApplyCameraView(void* view, Eva::EmCamera* camera);  // 0x1400ba750, CameraFixedView::Capture
 
 void GetAxisAngle(const Eva::EmQuat* q, Eva::EmVector* axis, float* angle);     // 0x140279130 (GUESS: name)
 void InvertMatrix(Eva::EmMatrix* out, const Eva::EmMatrix* matrix);             // 0x140096320
