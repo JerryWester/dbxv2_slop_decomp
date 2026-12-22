@@ -4155,6 +4155,17 @@ complete = true
 functions = ["0x1403791b0", "0x140379220"]
 
 [[unit]]
+name = "Game/Event/Archive"
+complete = true
+functions = [
+  "0x14038a490", "0x14038a4a0", "0x14038a4ac", "0x14038a4c0",
+  "0x14038a700", "0x14038a860", "0x14038a940", "0x14038a950",
+  "0x14038ab30", "0x14038ac40", "0x14038ad00", "0x14038aef0",
+  "0x14038af90", "0x14038b050", "0x14038b0d0", "0x14038b1a0",
+  "0x14038b2c0", "0x14038b330", "0x14038b620", "0x14038b7b0",
+]
+
+[[unit]]
 name = "Game/Event/BattleBlank"
 complete = true
 functions = [

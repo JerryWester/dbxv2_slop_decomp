@@ -10430,6 +10430,20 @@ discoveries = ["Claim #651: the symbols.txt constructor guess for this class was
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Event/Archive"
+band = 3
+reason = "Claim #1760: 20 functions, the largest a draw job of 0x1d5 bytes; a state machine over opaque menu objects."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x14038a490..0x14038b907. Left out unread: the deleting destructor (0x14038a510, destroys a menu that also holds a reward view), the state that starts a quest (0x14038b440) and Start (0x14038b660), both of which use the save system. 0x14038a470 is an unrelated helper; the symbol map had merged it with the two base destructors and the thunk behind it."
+scope_functions = ["0x14038a490", "0x14038a4a0", "0x14038a4ac", "0x14038a4c0", "0x14038a700", "0x14038a860", "0x14038a940", "0x14038a950", "0x14038ab30", "0x14038ac40", "0x14038ad00", "0x14038aef0", "0x14038af90", "0x14038b050", "0x14038b0d0", "0x14038b1a0", "0x14038b2c0", "0x14038b330", "0x14038b620", "0x14038b7b0"]
+class_recovery = "partial"
+recovery_notes = "Class names and bases (IPhase, Procedure::Single, Job::Helper) from the RTTI, member and method names are guesses. The background, list, menu, sound and demo launcher are opaque by size."
+behavior = "Runs the archive of the online scenarios: loads its menus behind the fade, lets the player pick a scenario, plays its demo scenes with the music and title bar taken down and put back, and leaves with a fade."
+discoveries = ["Single<T>::vf01 is written here for the first time: it resets the step on a state change and calls the state (folded for all phases with the base at +8).", "The draw job hands a local copy of the handle to list::remove."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Event/BattleBlank"
 band = 1
 reason = "Claim #1640: class expansion through the RTTI and vtables of the event phases (vtable 0x140fd86c8); Game/Event area assigned by the coordinator."
