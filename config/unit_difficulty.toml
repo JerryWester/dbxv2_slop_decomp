@@ -13642,6 +13642,21 @@ discoveries = ["Claim #739: the symbol sub_14057f740 (0x34) actually covered two
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/OptionList"
+band = 2
+reason = "#1614: exploration queue, class expansion of the deleting-destructor-only class, sibling of EditList (#1604). 10/10 functions exact with MSVC v141 and inline_level 2."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Vtable 0x1410e2640 (18 slots): own slots are the deleting destructor, vf09 and vf17; vf14 and vf15 are folded with EditList. PhotoOptionList shares vf09, SetRows and the row vector cleanup through folding. 0x140674f20 and 0x1406751e0 are library helpers instantiated for the rows."
+scope_functions = ["0x140674e40", "0x140674f20", "0x140674f60", "0x140674f80", "0x140674fe0", "0x140675030", "0x140675110", "0x140675150", "0x1406751e0", "0x1406752a0"]
+class_recovery = "partial"
+recovery_notes = "Of a row (0x30 bytes) only the text and the enabled flag are used here. The word at 0x214 is never written here. The value that 0x1402edf70 returns for the index at 0x218 goes to UI slot 27; its meaning is a guess. The object size was not checked against its allocation."
+behavior = "Option list of the setting menus (OPTION_LIST.iggy): like EditList, and it also passes one of nine indexed values to the movie when the movie is created or the index changes."
+iterations = 2
+discoveries = ["The value for UI slot 27 is fetched into a local before the call, as in MenuTrainingHud."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/OsqArchiveUI1"
 band = 2
 reason = "Issue #851: class expansion of a generated deleting-destructor-only group. RTTI/vtable review found an OggyBaseSe subclass with three lifetime functions and a run of movie method wrappers, built like OsqArchiveUI2 (#844). All match exactly with MSVC v141."
