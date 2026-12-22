@@ -1,5 +1,6 @@
 #pragma once
 #include <string>
+#include <vector>
 #include "Eva/EmMath.h"
 #include "Eva/EmRandom.h"
 
@@ -144,13 +145,16 @@ public:
     const Eva::EmVector& GetVelocity();                       // 0x140488300
     int sub_1404890f0();                                      // 0x1404890f0
     void sub_1404871e0(int arg);                              // 0x1404871e0
+    void sub_140487330(int arg);                              // 0x140487330
     Eva::EmVector sub_140487df0();                            // 0x140487df0
+    const std::vector<Eva::EmVector>& sub_140488030() const;  // 0x140488030 places, +0x8e0
     Eva::EmVector sub_140488430();                            // 0x140488430
     Eva::EmVector sub_140488440();                            // 0x140488440
     int sub_140488f70();                                      // 0x140488f70
     int sub_140488f80(float height);                          // 0x140488f80
     int sub_140489080();                                      // 0x140489080
     int sub_140489100();                                      // 0x140489100
+    int IsMuted();                                            // 0x1404892e0 (+0xbc8)
     int sub_1404893a0();                                      // 0x1404893a0
     int sub_140489560();                                      // 0x140489560
     void sub_1404899e0();                                     // 0x1404899e0
@@ -180,7 +184,8 @@ public:
     unsigned int m_flags3b4;           // +0x3b4 0xc = airborne
     unsigned char m_pad3b8[0x10];      // +0x3b8
     unsigned int m_flags3c8;           // +0x3c8 LobbyCharaFlags
-    unsigned char m_pad3cc[0x8];       // +0x3cc
+    float m_unk3cc;                    // +0x3cc
+    unsigned char m_pad3d0[0x4];       // +0x3d0
     int m_unk3d4;                      // +0x3d4
     unsigned char m_pad3d8[0x8];       // +0x3d8
     Eva::EmRandom m_random3e0;         // +0x3e0

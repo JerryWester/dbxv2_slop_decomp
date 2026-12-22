@@ -4,6 +4,10 @@
 
 namespace XG {
 namespace Game {
+namespace Sound {
+class Handle;
+}
+
 namespace Lobby {
 
 class CharaPet;
@@ -21,7 +25,13 @@ struct LobbyRideParams {
     float m_turn1c;           // +0x1c
     float m_accel20;          // +0x20 in state 0xe
     float m_accel24;          // +0x24 in state 0xf
-    unsigned char m_pad28[0x1c];
+    float m_verticalAccel28;  // +0x28
+    float m_unk2c;            // +0x2c the ground effect needs this speed
+    float m_unk30;            // +0x30 range of the ground effect
+    float m_unk34;            // +0x34 height above the ground up to which it plays
+    float m_unk38;            // +0x38
+    float m_unk3c;            // +0x3c
+    float m_unk40;            // +0x40 seconds before it can play again
     float m_speed_rate;       // +0x44
     float m_height;           // +0x48
     float m_unk4c;            // +0x4c
@@ -36,6 +46,37 @@ const unsigned int LOBBY_RIDE_COUNT = 5;
 const unsigned int LOBBY_RIDE_LAST = LOBBY_RIDE_COUNT - 1;
 const int LOBBY_RIDE_PET_BASE = 0x14;  // ids from here on are CharaPet indices
 
+const size_t LOBBY_RIDE_SOUND_COUNT = 28;
+const int LOBBY_RIDE_SOUND_KINDS = 6;
+
+// GUESS: names. Steps of CharaRide::SetStep, which select the update function.
+enum LobbyRideStep {
+    RIDE_STEP_STOP = 0,
+    RIDE_STEP_RUN = 1,
+    RIDE_STEP_BOOST = 2,
+    RIDE_STEP_SLOW = 3,
+    RIDE_STEP_REBOOST = 4,
+    RIDE_STEP_BRAKE = 5,
+    RIDE_STEP_NONE = 6
+};
+
+// GUESS: names. Kinds of CharaRide::PlayEffect.
+enum LobbyRideSoundKind {
+    RIDE_SOUND_ENGINE = 0,  // its AISAC control follows the speed
+    RIDE_SOUND_GROUND = 3,
+    RIDE_SOUND_BRAKE = 4,
+    RIDE_SOUND_CRASH = 5
+};
+
+// GUESS: name. A sound that plays on the ride.
+struct LobbyRideSound {
+    int m_kind;               // +0x00 -1 = none
+    Sound::Handle* m_handle;  // +0x08
+    int m_muted;              // +0x10
+};
+static_assert(sizeof(LobbyRideSound) == 0x18, "LobbyRideSound size");
+
+extern const int g_lobbyRideCues[LOBBY_RIDE_COUNT][LOBBY_RIDE_SOUND_KINDS];  // 0x14109f130
 extern const LobbyRideParams g_lobbyRideParams[LOBBY_RIDE_COUNT];  // 0x14109ee40
 extern const int g_lobbyRideMotions[LOBBY_RIDE_COUNT];             // 0x14109f028
 
@@ -44,6 +85,8 @@ extern const int g_lobbyRideMotions[LOBBY_RIDE_COUNT];             // 0x14109f02
 // GUESSES.
 class CharaRide {
 public:
+    explicit CharaRide(ILobbyChara* chara);  // 0x14049f980
+    ~CharaRide();                            // 0x14049fcb0
     float GetVerticalSpeed();         // 0x1402cc1c0 (folded)
     int GetUnk38();                   // 0x140047790 (folded)
     void ClearUnk38();                // 0x1400474b0 (folded)
@@ -76,7 +119,7 @@ public:
     int IsEnding();                   // 0x1404a06e0
     int IsPetReady();                 // 0x1404a06f0
     int IsMovingFast();               // 0x1404a0700
-    void EndPet();                    // 0x1404a0780
+    void EndPet(int arg);             // 0x1404a0780
     int ToRideId(int petIndex);       // 0x1404a07a0
     void StopEffects();               // 0x1404a07c0
     void PlayCrashEffect();           // 0x1404a07f0
@@ -88,31 +131,52 @@ public:
     void PlayMotion(int motion, int arg);  // 0x1404966b0
     void PlayEffect(int kind);             // 0x1404a0e60
     void UpdateTransform();                // 0x1404a1490
-    void sub_14049fd60(int arg);           // 0x14049fd60
-    void sub_1404a0080(int arg);           // 0x1404a0080
+    void UpdateMute(LobbyRideSound* sound);  // 0x140496650
+    void sub_14049fd60(int step);          // 0x14049fd60 sets the step
+    void sub_1404a0080(int arg);           // 0x1404a0080 ends the ride
+    void UpdateGroundEffect(float dt);     // 0x1404a0ad0
+    void UpdateBoost(float dt);            // 0x1404a0f90
+    void UpdateReboost(float dt);          // 0x1404a1010
+    void UpdateBrake(float dt);            // 0x1404a1100
+    void UpdateVertical(float dt);         // 0x1404a11d0
+    void UpdateSlow(float dt);             // 0x1404a1370
+    void UpdateRun(float dt);              // 0x1404a1400
+    void UpdateStop(float dt);             // 0x1404a1480
     void UpdateNone(float dt);             // 0x14001f580 (folded, empty)
 
-    int GetParamsRow() const {
+    const LobbyRideParams& GetParams() const {
         int row = 0;
         if (static_cast<unsigned int>(m_ride_id) <= LOBBY_RIDE_LAST) {
             row = m_ride_id;
         }
-        return row;
-    }
-    const LobbyRideParams& GetParams() const {
-        return g_lobbyRideParams[static_cast<unsigned int>(GetParamsRow())];
+        return g_lobbyRideParams[static_cast<unsigned int>(row)];
     }
     int IsFast();
+    int FindFreeSound() const {
+        for (int i = 0; i < LOBBY_RIDE_SOUND_COUNT; i++) {
+            if (m_sounds60[i].m_handle == nullptr) {
+                return i;
+            }
+        }
+        return -1;
+    }
+    void StopSounds(int kind);
 
     ILobbyChara* m_chara;                  // +0x000
     int m_ride_id;                         // +0x008
     int m_active_id;                       // +0x00c -1 = none
-    unsigned char m_pad010[0x20];          // +0x010
+    float m_speed10;                       // +0x010
+    float m_vertical14;                    // +0x014 speed up or down
+    int m_unk18;                           // +0x018
+    Eva::EmVector m_unk20;                 // +0x020
     int m_step;                            // +0x030
     int m_fast;                            // +0x034
-    unsigned char m_pad038[0x18];          // +0x038
-    Eva::EmVector m_unk50;                 // +0x050
-    unsigned char m_pad060[0x2a0];         // +0x060
+    int m_unk38;                           // +0x038 the ground effect hit something behind
+    float m_groundEffectWait3c;            // +0x03c seconds
+    int m_unk40;                           // +0x040
+    int m_unk44;                           // +0x044
+    Eva::EmVector m_unk50;                 // +0x050 the place the ground effect hit
+    LobbyRideSound m_sounds60[LOBBY_RIDE_SOUND_COUNT];  // +0x060
     std::function<void(float)> m_update;   // +0x300
     float m_change_wait;                   // +0x340
     CharaPet* m_pet;                       // +0x348

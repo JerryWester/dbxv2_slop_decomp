@@ -9,6 +9,8 @@ namespace Game {
 
 namespace Lobby {
 
+class ILobbyChara;
+
 struct PetSlot {
     int unk0;
     int id;  // +0x04
@@ -82,6 +84,7 @@ public:
 
 class CharaPet : public ICharaPetBase {
 public:
+    explicit CharaPet(ILobbyChara* chara);  // 0x140499ff0
     virtual ~CharaPet();
 
     // Called by CharaRide; the names are GUESSES.
@@ -89,7 +92,8 @@ public:
     int IsEnding();         // 0x14049aec0
     int IsReady();          // 0x14049aed0
     int Select(int index);  // 0x14049b130
-    void End();             // 0x14049b2c0
+    void End(int arg);      // 0x14049b2c0
+    void sub_14049ab60(int arg);  // 0x14049ab60
     void Start();           // 0x14049b2e0
     void Update(float dt);  // 0x14049b680
     int GetCount() const { return m_count18; }
@@ -120,6 +124,7 @@ private:
     PetVfxOwner20 m_vfx3c0;            // +0x3c0 (0x20B)
     PetVfxOwner90 m_vfx3e0;            // +0x3e0 (0x90B)
     PetVfxOwner90 m_vfx470;            // +0x470 (0x90B)
+    unsigned char m_pad500[0x30];      // +0x500
 };
 
 }  // namespace Lobby
