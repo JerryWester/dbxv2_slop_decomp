@@ -5738,6 +5738,21 @@ discoveries = ["Claim #320 covers both exported static Capture overloads of XG::
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Common/TtlFigureAction"
+band = 2
+reason = "Claim #1752: 13 functions; the largest are a plain constant table and two vector instantiations."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x1408a0410..0x1408a156d. 0x1408a0640 was a fragment of 0x1408a0630 in the symbol map. 0x1408a1000 (applies position and rotation to a Battle::Mob) and the state functions from 0x1408a1570 on are not claimed. The call lists reach no item, shop or save code."
+scope_functions = ["0x1408a0410", "0x1408a0630", "0x1408a0740", "0x1408a0800", "0x1408a0ea0", "0x1408a0f60", "0x1408a0fb0", "0x1408a1290", "0x1408a1300", "0x1408a1330", "0x1408a13c0", "0x1408a1430", "0x1408a1490"]
+class_recovery = "partial"
+recovery_notes = "Class names and bases (NonCopyable, Procedure::Single) from the RTTI, the other names are guesses. The state functions of SingleProc and the meaning of the table values and of +0x48, +0x50 and +0x80 are open."
+behavior = "Keeps one procedure per figure of a figure battle, ten in all, with a position and rotation offset each; creates the instance on first use and has the bounce easing and the constants the actions share."
+discoveries = ["The instance must be a static data member: with internal linkage cl stores it before the constructor's own stores.", "An extern template declaration of std::_Allocate keeps the allocation out of _Emplace_reallocate as in the target."]
+deferred_reason = "GetInstance (0x1408a1430) stores the new pointer to an exception cleanup slot that the target lacks. Expanding the body from an inlined helper removes it, but nothing shows that the game has one. Retry when another lazily created instance shows how the getter is written."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Common/TtlSoundUtil"
 band = 2
 reason = "#1507/C655/C658: coherent seven game-owned free sound helpers610B,6/7listed exact434B;largest176B Reset partial92.31% differs only pure subtraction scheduling. Band2 retained for ordinary wrappers/signedthresholds;GUESS freefunction TU,not a recovered class or compiler barrier. #1531/C663 adds two independent exact tail wrappers20B and splits the coarse28B symbol entry into8B/12B starts,excluding8Balignment padding. Now8/9listed454/630B;all7oldfunction maps preserved on firstcompile,Resetpartialunchanged. Band2 retained."

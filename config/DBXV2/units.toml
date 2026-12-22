@@ -1026,6 +1026,15 @@ functions = ["0x1402e0520", "0x1402e05b0", "0x1402e05e0", "0x1402e0640", "0x1402
 complete = false
 
 [[unit]]
+name = "Game/Common/TtlFigureAction"
+functions = [
+  "0x1408a0410", "0x1408a0630", "0x1408a0740", "0x1408a0800",
+    "0x1408a0ea0",
+  "0x1408a0f60", "0x1408a0fb0", "0x1408a1290", "0x1408a1300",
+  "0x1408a1330", "0x1408a13c0", "0x1408a1430", "0x1408a1490",
+]
+
+[[unit]]
 name = "Game/Common/TtlSoundUtil"
 complete = false
 functions = ["0x1408a4750", "0x1408a4800", "0x1408a4a70", "0x1408a4ac0", "0x1408a4b50", "0x1408a4ba0", "0x1408a4be0", "0x1408a4c40", "0x1408a4c50"]
