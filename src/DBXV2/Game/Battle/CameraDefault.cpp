@@ -13,20 +13,6 @@ extern float g_slideDegrees141486d34;    // 0.0174533, one degree
 extern float g_slidePitch141486d3c;      // 0.002618, 0.15 degrees
 extern float g_nearAngleLimit141486d40;  // 3.14159
 
-// The player's input for the camera.
-struct CameraStick {
-    unsigned char unk000[0x110];
-    Eva::EmVector m_stick110;
-};
-
-// Drv::Mouse::Input as used here: the movement follows the position.
-struct CameraMouse {
-    int m_x00;
-    int m_y04;
-    int m_moveX08;
-    int m_moveY0c;
-};
-
 CameraDefault::CameraDefault()
     : m_subject3a0(nullptr), m_target3a8(nullptr), m_kind3b0(2), m_distanceBlend3b4(0.5f), m_heightBlend3b8(0.0f),
       m_data3c0(nullptr), m_dataSubject3c8(nullptr), m_dataCommon3d0(nullptr), m_dataKind5_3d8(nullptr),

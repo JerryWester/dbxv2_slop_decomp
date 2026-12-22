@@ -655,6 +655,29 @@ void GetAxisAngle(const Eva::EmQuat* q, Eva::EmVector* axis, float* angle);     
 void InvertMatrix(Eva::EmMatrix* out, const Eva::EmMatrix* matrix);             // 0x140096320
 void SetRotationAxis(Eva::EmMatrix* out, const Eva::EmVector* axis, float s, float c);  // 0x140096ce0
 
+// The player's input for the camera.
+struct CameraStick {
+    unsigned char unk000[0x110];
+    Eva::EmVector m_stick110;
+};
+
+// Drv::Mouse::Input as used here: the movement follows the position.
+struct CameraMouse {
+    int m_x00;
+    int m_y04;
+    int m_moveX08;
+    int m_moveY0c;
+};
+
+void MatrixFromQuat(Eva::EmMatrix* out, const Eva::EmQuat* q);                  // 0x140096e50 (GUESS: name)
+Eva::EmQuat* MultiplyQuat(Eva::EmQuat* a, const Eva::EmQuat* b);                // 0x140098350, in CameraBase.cpp
+
+static inline Eva::EmVector TransformPoint(Eva::EmVector v, const Eva::EmMatrix& m) {
+    Eva::EmVector r = TransformNormal(v, m);
+    r.v = _mm_add_ps(r.v, m.r[3]);
+    return r;
+}
+
 // Normalize with the parts read into locals first.
 static inline void NormalizeParts(Eva::EmVector* v) {
     const float x = v->x, y = v->y, z = v->z;

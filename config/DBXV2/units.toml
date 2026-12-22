@@ -42,7 +42,8 @@ functions = ["0x1400af9e0", "0x1400afac0", "0x1400afb10", "0x1400afda0", "0x1400
 [[unit]]
 name = "Game/Battle/CameraScouter"
 complete = false
-functions = ["0x1400b5c20", "0x1400b5d80", "0x1400b5de0", "0x1400b5e70", "0x1400b5fe0", "0x1400b6160"]
+inline_level = 2
+functions = ["0x1400b5c20", "0x1400b5d80", "0x1400b5de0", "0x1400b5e70", "0x1400b5fa0", "0x1400b5fd0", "0x1400b5fe0", "0x1400b6160", "0x1400b6280", "0x1400b6460", "0x1400b6560", "0x1400b6920", "0x1400b6b00", "0x1400b6da0", "0x1400b70f0"]
 
 [[unit]]
 name = "Game/Battle/HudScouter/GateInfo"
