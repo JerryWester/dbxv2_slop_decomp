@@ -7,6 +7,8 @@
 #include "XG/Monitor.h"
 
 struct MobLockerSearch;
+struct MobPortraitAccess;
+struct MobNetStateDelta;
 namespace XG {
 namespace Eva {
 struct EAN_HEADER;
@@ -44,6 +46,10 @@ protected:
 // Effect handles of the action in progress (Mob +0x9f0 and +0x9f8).
 struct MobVfx9F0 {
     void Reset();  // sub_140105820 (GUESS: name)
+    virtual void vf00();
+    virtual void vf01(int ticks);  // slot 1, 16.16 frames
+    unsigned char m_pad08[0x08];
+    unsigned int m_flags10;  // +0x10
 };
 struct MobVfxA00 {
     ~MobVfxA00();       // sub_140102240
@@ -87,12 +93,14 @@ struct MobSubA10 {
     void Reset();                    // sub_14010d7c0 (GUESS: name)
     void Forget(Mob* mob);           // sub_14010d950 (GUESS: name)
     void Func10D880();               // sub_14010d880
+    void Func10D990();               // sub_14010d990, clears it
     void Func10D3D0();               // sub_14010d3d0
     void Func10D7A0();               // sub_14010d7a0
     void Func10DAD0(const Eva::EmVector* pos);  // sub_14010dad0
     int Func10D760();                // sub_14010d760
     Eva::EmVector Func10D4B0();      // sub_14010d4b0
-    unsigned char m_pad00[0x10];
+    Mob* m_owner00;
+    unsigned char m_pad08[0x08];
     Mob* m_mob10;                    // +0x10 (Mob +0xa20), attacker of the last hit; vf61 falls back to its index
     unsigned char m_pad18[0x08];
     Mob* m_mob20;                    // +0x20 (Mob +0xa30), fighter that was hit
@@ -121,6 +129,8 @@ struct MobSubB10 {
     ~MobSubB10();                    // sub_1401062f0
     void Reset();                    // sub_140109460 (GUESS: name)
     void Func10A1D0();               // sub_14010a1d0
+    void Func1099C0();               // sub_1401099c0, clears it
+    void SetOwner(Mob* mob);         // folded, 0x140104980
     void Forget(Mob* mob);           // sub_1401095c0 (GUESS: name)
     Mob* Func107470();               // sub_140107470
     Mob* Func1074A0();               // sub_1401074a0
@@ -207,6 +217,8 @@ struct MobBadStatus {
     ~MobBadStatus();          // 0x140104370
     void AddTime(unsigned int* time);  // sub_140105080 (GUESS: name)
     void Func104800(int state);        // sub_140104800
+    void Func104820();                 // sub_140104820, clears it
+    void SetOwner(Mob* mob);           // folded, 0x140104980
     void Func1047A0(int status);       // sub_1401047a0
     void Func1049A0(int status, const int* time);  // sub_1401049a0
     unsigned char m_pad000[0x1e8];
@@ -279,6 +291,8 @@ public:
     unsigned char m_pad364[0x1c];
     float m_turn380;  // +0x380 (Mob +0x1550), share of the turn made in one step, 0 for the usual one (GUESS: name)
     unsigned char m_pad384[0x6c];
+    int GetStateId() const { return m_state3f0; }
+    int GetBacId() const { return m_bacId0b8; }
     int m_state3f0;   // +0x3f0 (Mob +0x15c0); 0x12 and 0x33 enable the awoken rates
     int m_previousState3f4;  // +0x3f4 (Mob +0x15c4)
     class IMobState* m_states3f8[0x56];  // +0x3f8 (Mob +0x15c8), by MobStateId
@@ -386,6 +400,7 @@ struct MobSub1FD0 {
         m_id234 = -1;
         m_ptr238 = nullptr;
     }
+    int Func10F430();  // shared_vfunc_14010F430
     struct MobPointSource* Func10F420();  // shared_vfunc_14010F420
     Eva::EmVector Func10E900();  // sub_14010e900
     Eva::EmVector Func10EA70();  // sub_14010ea70
@@ -616,11 +631,20 @@ struct MobList6678 {
 struct MobBodyAnim {
     unsigned char m_pad00[0x28];
     int m_value28;  // +0x28, RevertForm hands it back to vf21
-    unsigned char m_pad2c[0x1c];
+    unsigned char m_pad2c[0x04];
+    float m_value30;  // +0x30, the last frame (GUESS)
+    unsigned char m_pad34[0x08];
+    float m_value3c;  // +0x3c
+    unsigned char m_pad40[0x04];
+    float m_value44;  // +0x44
     unsigned int m_flags48;  // +0x48
     unsigned char m_pad4c[0x2c];
     float m_value78;  // +0x78, the frame (GUESS)
     float m_value7c;  // +0x7c
+    unsigned char m_pad80[0x04];
+    float m_value84;  // +0x84
+    unsigned char m_pad88[0xac];
+    float m_value134;  // +0x134
 };
 
 // Polymorphic body object at Mob +0x4d8. Only the called slots have
@@ -629,8 +653,8 @@ class MobBody {
 public:
     virtual void vf00(struct MobBcsFile* file);
     virtual void vf01(float arg1, int arg2);
-    virtual void vf02();
-    virtual void vf03();
+    virtual void vf02(float seconds);
+    virtual void vf03(float seconds);
     virtual void vf04(float seconds, int still);
     virtual void vf05();
     virtual void vf06();
@@ -657,7 +681,7 @@ public:
     virtual void vf27(int partSet, int arg2, int arg3);
     virtual void vf28();
     virtual int GetFpfVariant();  // slot 29 (GUESS: name)
-    virtual void vf30();
+    virtual int vf30();  // slot 30, the kind of body (GUESS)
     virtual void vf31();
     virtual void vf32();
     virtual void vf33();
@@ -687,7 +711,7 @@ public:
     virtual void vf57();
     virtual void vf58(int arg1, int arg2, float arg3);
     virtual void vf59(const Eva::EmVector* pos);  // slot 59
-    virtual void vf60();
+    virtual void vf60(const Eva::EmMatrix* rotation);
     virtual void vf61();
     virtual void vf62();
     virtual void vf63();
@@ -697,13 +721,13 @@ public:
     virtual void vf67();
     virtual Eva::EmQuat vf68(unsigned short bone);
     virtual void vf69();
-    virtual void vf70();
+    virtual Eva::EmVector vf70(int arg);  // slot 70, a size: z is the height (GUESS)
     virtual void vf71();
     virtual void vf72(Eva::EmMatrix& out, unsigned int arg2);  // CameraScouter caller-ABI view; original types/names unproved
     virtual void vf73();
     virtual void vf74();
-    virtual void vf75();
-    virtual void vf76();
+    virtual void vf75(const Eva::EmVector* value);
+    virtual const Eva::EmVector* vf76();
     virtual void vf77(const Eva::EmVector* value);
     virtual const Eva::EmVector* vf78();
     virtual int vf79(float damage);  // 0x1400c9910
@@ -728,7 +752,7 @@ public:
     virtual void vf98();
     virtual void vf99();
     virtual void vf100();
-    virtual void vf101();
+    virtual float vf101();
     virtual void vf102();
     virtual void vf103();
     virtual struct MobBodyAnim* vf104(int index);  // slot 104; vf21 passes -1
@@ -766,8 +790,8 @@ public:
     virtual void vf136();
     virtual void vf137();
     virtual void vf138();
-    virtual void vf139();
-    virtual void vf140();
+    virtual void vf139(const Eva::EmMatrix* world);
+    virtual const Eva::EmMatrix* vf140();
     virtual void vf141();
     virtual void vf142();
     virtual void vf143();
@@ -899,7 +923,7 @@ public:
     XG_MOB_STATE_SLOT(20) XG_MOB_STATE_SLOT(21) XG_MOB_STATE_SLOT(22) XG_MOB_STATE_SLOT(23)
     XG_MOB_STATE_SLOT(24) XG_MOB_STATE_SLOT(25) XG_MOB_STATE_SLOT(26) XG_MOB_STATE_SLOT(27)
     XG_MOB_STATE_SLOT(28) XG_MOB_STATE_SLOT(29) XG_MOB_STATE_SLOT(30) XG_MOB_STATE_SLOT(31)
-    XG_MOB_STATE_SLOT(32) virtual void vf33(int arg1, int arg2); XG_MOB_STATE_SLOT(34) XG_MOB_STATE_SLOT(35)
+    XG_MOB_STATE_SLOT(32) virtual int vf33(int arg1, int arg2); XG_MOB_STATE_SLOT(34) XG_MOB_STATE_SLOT(35)
     XG_MOB_STATE_SLOT(36) XG_MOB_STATE_SLOT(37) XG_MOB_STATE_SLOT(38) XG_MOB_STATE_SLOT(39)
 #undef XG_MOB_STATE_SLOT
     virtual void Func40(float arg1, float arg2);  // slot 40; vf22 passes 0.0f, 0.0f
@@ -983,13 +1007,91 @@ struct MobHitRecord {
     unsigned char m_paddc[0x04];
 };
 static_assert(sizeof(MobHitRecord) == 0xe0, "record stride");
+struct MobNetHead {
+    unsigned char m_type00;
+    unsigned char m_subType01;
+    signed char m_session02;
+    unsigned char m_index03;
+    int m_sequence04;
+};
+struct MobNetHit {
+    MobNetHit() {
+        std::memset(this, 0, 0x3c);
+        m_head.m_type00 = 0x22;
+        m_head.m_subType01 = 0x23;
+        m_head.m_session02 = -1;
+        m_attacker18 = -1;
+        m_kind19 = 1;
+        m_target22 = -1;
+        m_slot3a = -1;
+        m_slot3b = -1;
+    }
+    void Read(const void* data);  // sub_14021db10
+    void Apply(const MobNetHit* base, const MobNetStateDelta* delta);  // sub_14021d540 (GUESS: name)
+    MobNetHead m_head;
+    int m_value08;
+    int m_value0c;
+    int m_value10;
+    int m_value14;
+    signed char m_attacker18;
+    unsigned char m_kind19;
+    short m_value1a;
+    short m_value1c;
+    short m_value1e;
+    short m_value20;
+    short m_target22;
+    int m_value24;
+    int m_value28;
+    int m_value2c;
+    int m_value30;
+    int m_value34;
+    short m_value38;
+    signed char m_slot3a;
+    signed char m_slot3b;
+};
+// The same packet, read as the state of a fighter (GUESS: names).
+struct MobNetState {
+    unsigned char m_type00;
+    unsigned char m_subType01;
+    signed char m_index02;
+    signed char m_session03;
+    int m_sequence04;
+    unsigned short m_pos08[3];   // half floats
+    unsigned short m_velocity0e[3];
+    short m_pitch14;             // pitch and yaw to reach, 0x10000 to a turn
+    short m_yaw16;
+    signed char m_target18;      // the fighter aimed at plus ten times its part, -1 for none
+    unsigned char m_state19;
+    unsigned short m_actions1a;  // how many actions it has started
+    short m_bacId1c;
+    unsigned short m_frame1e;
+    unsigned short m_previousFrame20;  // frame the action before ended on
+    short m_command22;
+    float m_health24;
+    unsigned char m_pad28;
+    unsigned char m_value29;
+    unsigned short m_ki2a;       // half floats
+    unsigned short m_value2c;
+    unsigned short m_stamina2e;
+    unsigned char m_combo30;
+    unsigned char m_team31;
+    unsigned short m_rate32;
+    unsigned int m_flags34;
+    unsigned short m_replays38;
+    signed char m_slot3a;
+    unsigned char m_status3b;
+};
+static_assert(sizeof(MobNetState) == 0x3c, "size of the packet");
 // What a player picked for a fighter, 0x1f0 bytes per slot (GUESS: names).
 struct MobPlayerSetup {
     int m_chara00;
     int m_costume04;
-    unsigned char m_pad08[0x2c];
+    unsigned char m_pad08[0x14];
+    unsigned int m_flags1c;
+    int m_kind20;
+    unsigned char m_pad24[0x10];
     short m_skills34[9];   // +0x34, by skill slot
-    unsigned char m_pad46[0x12];
+    short m_skills46[9];   // +0x46, the ones of file set 4
     int m_values58[9];     // +0x58, by skill slot
     unsigned char m_pad7c[0x174];
 };
@@ -1378,7 +1480,7 @@ public:
     virtual void vf35();  // 0x1400c75d0
     virtual void vf36(float seconds);  // 0x1400dd330
     virtual void vf37(float seconds);
-    virtual void vf38();
+    virtual void vf38(float seconds);  // 0x1400c3410
     virtual void vf39(float seconds);  // 0x1400d4730
     virtual void vf40();
     virtual void vf41();
@@ -1431,6 +1533,8 @@ public:
 private:
     friend int IsIdleAction(int bacId, const Mob* mob);
     friend class CameraDefault;
+    friend struct MobShareMotion;
+    friend struct ::MobPortraitAccess;
     friend struct ::MobLockerSearch;
     friend class CameraLocal;
     friend class CameraScouter;
@@ -1760,6 +1864,12 @@ private:
     void Func0BBCB0Of2(const void* state);  // the same code, folded with it (GUESS)
     void Func0BA960(const void* state);  // sub_1400ba960
     void Func0D86E0(MobCharacterFiles* files, int slot, int id);  // nt_ki_blast_type_1400D86E0
+    void Func0E6460(const void* state, int arg2, int options);  // 0x1400e6460
+    void Func0BCC20(void* state);  // sub_1400bcc20
+    void Func0BCC20Of2(void* state);  // the same code, folded with it (GUESS)
+    void Func0BB260(void* state);  // sub_1400bb260
+    int NextSequence();    // sub_1401fd1e0
+    void Func01F580();     // an empty function
     int Func0E7A00(int arg);  // nt_ki_blast_type_1400E7A00
     int Func0E0B80();        // 0x1400e0b80
     // Transforms; `kind` -1 picks it by `partSet` or the running skill.
@@ -2010,6 +2120,8 @@ private:
     int m_value2734;                    // +0x2734
     int m_value2738;                    // +0x2738
     int m_value273c;                    // +0x273c
+    union {
+        struct {
     unsigned char m_pad2740[0x08];      // +0x2740
     unsigned short m_halfPos2748[3];    // +0x2748, half floats: where another machine has the fighter
     unsigned short m_halfVelocity274e[3];  // +0x274e, its velocity
@@ -2018,11 +2130,24 @@ private:
     unsigned char m_pad275a[0x04];      // +0x275a
     unsigned short m_half275e;          // +0x275e, half float charge time
     unsigned char m_pad2760[0x58];      // +0x2760
+        };
+        struct {
+            MobNetState m_net2740;      // +0x2740, the state to send, or the last one that came
+            MobNetState m_net277c;      // +0x277c, the one before
+        };
+        struct {
+            MobNetHit m_netHit2740;
+            MobNetHit m_netHit277c;
+        };
+    };
     int m_value27b8;                    // +0x27b8, 1 and 2 switch root motion off
     int m_ultRequests27bc;              // +0x27bc, team attacks asked for over the network (GUESS: name)
-    unsigned char m_pad27c0[0x0c];      // +0x27c0
+    unsigned int m_sendFlags27c0;       // +0x27c0, flags for the next state (GUESS: names)
+    unsigned int m_sendWait27c4;        // +0x27c4, milliseconds
+    unsigned int m_lastStats27c8;       // +0x27c8
     int m_slot27cc;                     // +0x27cc, compared with the local player slot
-    unsigned char m_pad27d0[0x3c];      // +0x27d0
+    unsigned char m_pad27d0[0x04];      // +0x27d0
+    unsigned int m_lastSent27d4[14];    // +0x27d4, when each session last got a state
     int m_lostSessions280c;             // +0x280c, bit per player slot
     int m_value2810;                    // +0x2810
     float m_value2814;                  // +0x2814, vf19 sets 1.0f
@@ -2032,9 +2157,14 @@ private:
     int m_value2838;                    // +0x2838
     unsigned char m_pad283c[0x04];      // +0x283c
     MobList2840 m_list2840;             // +0x2840 (0x10B)
+    union {
+        int m_bases2850[6];             // number of the last state each session has
+        struct {
     void* m_unk2850;                    // +0x2850
     void* m_unk2858;                    // +0x2858
     void* m_unk2860;                    // +0x2860
+        };
+    };
     unsigned char m_pad2868[0x04];      // +0x2868
     float m_value286c;                  // +0x286c, SetupState sets 10.0f
     unsigned char m_pad2870[0x08];      // +0x2870
@@ -2059,7 +2189,8 @@ private:
     MobList6678 m_list6678;             // +0x6678 (0x10B)
     unsigned char m_pad6688[0x04];      // +0x6688
     int m_value668c;                    // +0x668c
-    unsigned char m_pad6690[0x04];      // +0x6690
+    int m_value6690;                    // +0x6690
+    int GetValue6690() const { return m_value6690; }
     float m_value6694;                  // +0x6694
     unsigned char m_pad6698[0x04];      // +0x6698
     int m_stageReturning669c;           // +0x669c, on the way back to the stage (GUESS: names)
