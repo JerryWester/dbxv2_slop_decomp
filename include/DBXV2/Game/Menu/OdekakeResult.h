@@ -1,4 +1,5 @@
 #pragma once
+#include "Game/Menu/ButtonGuide.h"
 #include "Game/Menu/OggyBaseSe.h"
 #include "XG/Heap.h"
 
@@ -17,7 +18,6 @@ public:
     virtual void Update(float elapsed);         // [9]
     virtual void vf10();
     virtual void Draw(Eva::EmDrawContext* ctx);  // [11]
-    void Func56490(int a, int b, int c);        // sub_140656490
     void Func55CCC0(int a, int b);              // sub_14055ccc0
 };
 
@@ -110,7 +110,7 @@ private:
     int m_unk86c;                   // +0x86c
     OdekakeSub870* m_sub870;        // +0x870
     OdekakePoly* m_obj878;          // +0x878
-    OdekakePoly* m_obj880;          // +0x880
+    ButtonGuide* m_obj880;          // +0x880
     int m_unk888;                   // +0x888
     int m_unk88c;                   // +0x88c
     float m_unk890;                 // +0x890
