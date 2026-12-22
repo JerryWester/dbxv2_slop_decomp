@@ -8,6 +8,8 @@ namespace XG {
 namespace Afx {
 
 class Profile;
+class AppEvent;
+class IEvent;
 struct FrameCounter {
     int index;
     int count;
@@ -28,8 +30,41 @@ struct ScreenInfo {
     int viewport_y;       // 0x34
     int viewport_width;   // 0x38
     int viewport_height;  // 0x3c
-    unsigned char unk40[0xc];
+    AspectMode aspect_mode;    // 0x40
+    ScalingMode scaling_mode;  // 0x44
+    Color clear_color;         // 0x48
     float aspect_ratio;   // 0x4c
+};
+
+// How the swap chain is set up. GUESS: field names.
+struct DisplayDesc {
+    float refresh_rate;  // 0x00 twice frame_rate while the framework doubles it
+    float frame_rate;    // 0x04
+    int unk08;
+    int unk0c;
+    int unk10;
+    int window_mode;     // 0x14 above 1: every window has its own surfaces
+    int width;           // 0x18
+    int height;          // 0x1c
+    unsigned char unk20[0x58];
+
+    // Refreshes per frame, 1 unless the rates divide evenly.
+    int GetInterval() const;
+};
+
+struct DisplayState {
+    int x;       // 0x00
+    int y;       // 0x04
+    int width;   // 0x08
+    int height;  // 0x0c
+    int unk10[3];
+};
+
+// Indices into a table of 60 and 30 frames per second.
+struct RefreshRate {
+    int refresh_index;
+    int frame_index;
+    int unk08;
 };
 
 // Application framework. GUESS: the names of the virtual slots (only the
@@ -47,41 +82,41 @@ public:
     virtual void vf06() = 0;
     virtual void vf07() = 0;
     virtual void vf08() = 0;
-    virtual void vf09() = 0;
+    virtual AppEvent* GetAppEvent() = 0;  // [9]
     virtual int DoGetState() = 0;  // [10]
-    virtual void vf11() = 0;
-    virtual void vf12() = 0;
-    virtual void vf13() = 0;
-    virtual void vf14() = 0;
-    virtual int vf15() = 0;
-    virtual void vf16(int) = 0;
-    virtual void vf17() = 0;
+    virtual int GetMode() = 0;     // [11] GUESS: Mode of the listeners' events
+    virtual int GetModeArg() = 0;  // [12]
+    virtual void Exit(int code) = 0;                // [13]
+    virtual void ChangeMode(int mode, int arg) = 0;  // [14] starts mode 0 or 1 or resets to it
+    virtual int vf15() = 0;           // 1 while paused, unless one step is due
+    virtual void vf16(int push) = 0;  // counts pause requests
+    virtual void vf17() = 0;          // while paused: one step
     virtual Profile* DoGetProfile() = 0;  // [18]
     virtual Timer* DoGetTimer() = 0;  // [19]
     virtual Timer* vf20() = 0;
     virtual Timer* vf21() = 0;
-    virtual void vf22() = 0;
-    virtual void vf23() = 0;
-    virtual void vf24() = 0;
+    virtual const DisplayDesc* GetDisplayDesc() = 0;  // [22]
+    virtual const DisplayState* GetDisplayState() = 0;  // [23]
+    virtual int GetWindowCount() = 0;                  // [24]
     virtual const ScreenInfo* DoGetScreenInfo(int window) const = 0;  // [25]
     virtual const FrameCounter* vf26() = 0;
     virtual int vf27(int window) = 0;  // GUESS: gets the aspect mode (ContontoTV::Screen)
     virtual int vf28(int window) = 0;
-    virtual void vf29() = 0;
-    virtual void vf30() = 0;
-    virtual void vf31() = 0;
-    virtual void vf32() = 0;
+    virtual Color GetClearColor(int window) = 0;  // [29]
+    virtual void SetRefreshRate(const RefreshRate& rate) = 0;    // [30]
+    virtual void SetDisplayDesc(const DisplayDesc& desc) = 0;    // [31]
+    virtual void SetDisplayState(const DisplayState& state) = 0;  // [32]
     virtual void DoChangeViewportSize(int window, int width, int height) = 0;  // [33]
     virtual void DoSetAspectMode(int window, AspectMode mode) = 0;  // [34]
     virtual void DoSetScalingMode(int window, ScalingMode mode) = 0;  // [35]
-    virtual ErrorCode DoSetClearColor(int window, Color color) = 0;  // [36]
-    virtual void vf37() = 0;
-    virtual void vf38() = 0;
-    virtual void vf39() = 0;
+    virtual void DoSetClearColor(int window, Color color) = 0;  // [36]
+    virtual int vf37() = 0;
+    virtual void* GetDevice() = 0;   // [38] GE::DeviceWin32Dx11
+    virtual void* GetCmdUnit() = 0;  // [39] GE::SharedCmdUnit
     virtual void vf40() = 0;
-    virtual void vf41() = 0;
-    virtual void vf42() = 0;
-    virtual void vf43() = 0;
+    virtual void vf41(int value) = 0;
+    virtual int vf42() = 0;
+    virtual ErrorCode vf43(IEvent* event) = 0;  // adds a listener unless the list is locked
     virtual void vf44() = 0;
     virtual void vf45() = 0;
     virtual void vf46(wchar_t* path) = 0;  // GUESS: the directory of the settings files
