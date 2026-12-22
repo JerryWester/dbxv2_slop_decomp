@@ -8162,12 +8162,12 @@ layout_known = true
 scope_notes = "All 9 XG::GE::ConstantBuffer functions reviewed (0x1800f4570..0x1800f4ca0). ConstantBuffer inherits Resource (type 7) and is 0x30 bytes: Resource base (+0x00..+0x27) and ConstantBufferImpl* m_desc (+0x28). ConstantBufferImpl is 0x18 bytes: ConstantBufferCreationDesc desc (+0x00..+0x0f: size, usage, data) and PlatformConstantBuffer* platform (+0x10, wrapping ID3D11Buffer*)."
 scope_functions = ["0x1800f4570", "0x1800f45f0", "0x1800f4680", "0x1800f4720", "0x1800f47f0", "0x1800f4850", "0x1800f4860", "0x1800f48c0", "0x1800f4ca0"]
 class_recovery = "partial"
-recovery_notes = "3/9 listed functions (187/991 bytes) match 100% exact with verified relocation targets (Engine::s_instance, __security_cookie, __security_check_cookie): Unmap (85), GetPlatformResource (9), and QuerySize (93). Map (0xcf vs 0xd0/0xd3) matches preamble, HRESULT switch (E_OUTOFMEMORY -> -6, DXGI_ERROR_INVALID_CALL -> -3, default -> -1), and output write, differing only on xorps+movdqu vs scalar zeroing of D3D11_MAPPED_SUBRESOURCE; ctor, dtor, deleting-dtor, Create, and ReleaseResource depend on #267 (XG::g_heap.Alloc/Free ABI)."
+recovery_notes = "3/9 listed functions (187/991 bytes) match 100% exact with verified relocation targets (Engine::s_instance, __security_cookie, __security_check_cookie): Unmap (85), GetPlatformResource (9), and QuerySize (93). Map is exact since #1559; ctor, dtor, deleting-dtor, Create, and ReleaseResource depend on #267 (XG::g_heap.Alloc/Free ABI)."
 behavior = "D3D11 constant buffer resource: ctor allocates 0x18-byte impl; Create delegates to sub_1800f3830 and swaps the owned ID3D11Buffer wrapper; Map/Unmap map/unmap with D3D11_MAP_WRITE through Engine::s_instance->GetEngineDevice()->context (+0xa0); GetPlatformResource returns the platform wrapper; QuerySize queries ID3D11Buffer::GetDesc().ByteWidth; ReleaseResource releases the ID3D11Buffer and frees the wrapper."
 elapsed_hours = 0.08
 iterations = 4
-deferred_reason = "Land 3/9 exact (187/991 bytes) and release #357. Remaining 5 heap functions depend on #267; Map differs only on 16-byte D3D11_MAPPED_SUBRESOURCE zeroing idiom."
-discoveries = ["Claim #357 matched 3/9 functions (187/991 bytes) on attempt 1 with v140: Unmap (85), GetPlatformResource (9), and QuerySize (93). Elapsed is claim-to-verification wall time, not active labor."]
+deferred_reason = "4/9 exact since #1559. The remaining functions need the heap receiver (#267)."
+discoveries = ["#1559: 4/9 exact. Map clears the mapping with = {0} (movdqu; ZeroMemory gives two scalar stores) and reads the buffer into a local before the call. The earlier numbers in this block are from before this change.", "Claim #357 matched 3/9 functions (187/991 bytes) on attempt 1 with v140: Unmap (85), GetPlatformResource (9), and QuerySize (93). Elapsed is claim-to-verification wall time, not active labor."]
 
 [[unit]]
 module = "xgcore"
