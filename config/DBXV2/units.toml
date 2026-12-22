@@ -4922,6 +4922,16 @@ complete = false
 functions = ["0x14068c7d0", "0x14068c720", "0x14068f040"]
 
 [[unit]]
+name = "Game/Menu/FlowBase"
+inline_level = 2
+functions = [
+  "0x14052cc20", "0x14052cce0", "0x14052cdb0", "0x14052ce80",
+  "0x14052cec0", "0x14052cee0", "0x14052cef0", "0x14052cf00",
+  "0x14052cf70", "0x14052cfb0", "0x14052cff0", "0x14052d040",
+  "0x14052d050", "0x14052d0a0", "0x14052d0f0", "0x14052d1d0",
+]
+
+[[unit]]
 name = "Game/Menu/GaugeSatiety"
 complete = true
 functions = ["0x14052f420", "0x14052f500", "0x14052f550", "0x14052f580", "0x14052f5a0", "0x14052f5f0"]

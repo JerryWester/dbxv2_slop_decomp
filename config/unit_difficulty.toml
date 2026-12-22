@@ -13144,6 +13144,22 @@ discoveries = ["Highest-ranked available non-generated untouched prospective1185
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/FlowBase"
+band = 3
+reason = "#1580: exploration queue, class expansion. 15/16 listed functions exact with MSVC v141 and inline_level 2."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Primary vtable 0x1410b5570 (27 slots, 18 and 23 pure), listener vtable 0x1410b5650 at 0x1e0 and the ISearchListener root vtable 0x1410b5520. All own bodies from the constructor to slot 21 are listed. The object is 0x218 bytes."
+scope_functions = ["0x14052cc20", "0x14052cce0", "0x14052cdb0", "0x14052ce80", "0x14052cec0", "0x14052cee0", "0x14052cef0", "0x14052cf00", "0x14052cf70", "0x14052cfb0", "0x14052cff0", "0x14052d040", "0x14052d050", "0x14052d0a0", "0x14052d0f0", "0x14052d1d0"]
+class_recovery = "partial"
+recovery_notes = "The current step is a pointer to member function at 0x1e8, the owned record screen lies at 0x208. The argument types of the eight ISearchListener callbacks are guesses, the dispatcher is not reviewed (see #473). RecordMain, the network session and its listener list are external views. The meaning of the word at 0x210 is unknown."
+behavior = "Base of the menu flows that search or list players and parties: runs the current step each frame, opens the record screen for a selected target, takes over its result or returns to the list when it closes, and removes its listener and stops the search when it ends."
+iterations = 6
+discoveries = ["The second base lies at 0x1e0 while the known OggyBase ends at 0x1d8. Several other menus keep the same eight bytes as a first member, so the tail probably belongs to OggyBase (its size would be 0x1e0). An intermediate class carries it here, without a user-written destructor, which would store its vtable.", "StopSearch is expanded in the destructor and keeps its virtual call of RemoveListener."]
+deferred_reason = "RemoveListener (0x14052cff0, equal size): retail loads the session pointer before it converts this to the listener base, the compiler after it. Member and free function forms, a local session, an accessor and an explicit cast give the same order."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/GaugeSatiety"
 band = 1
 reason = "Issue #724: class expansion of the generated deleting-destructor-only group Game/Menu/GaugeSatiety (DBXV2 non-generated prospective/extension queues exhausted). RTTI/vtable/ctor review found a 0x200-byte Menu::OggyBaseSe subclass with 6 own functions; 6/6 (515/515 bytes) match exact with MSVC v141."
