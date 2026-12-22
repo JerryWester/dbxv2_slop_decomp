@@ -2686,6 +2686,15 @@ functions = [
 complete = false
 
 [[unit]]
+name = "XG/COggyTextTranslate"
+functions = [
+  "0x1402df300", "0x140795b90", "0x140795bb0", "0x140795c00",
+  "0x140795c40", "0x140795d10", "0x140795d20", "0x140795d30",
+  "0x140795db0", "0x140795e20",
+]
+complete = false
+
+[[unit]]
 name = "XG/COggyTexture"
 functions = [
   "0x1407964d0", "0x140796500", "0x140796530", "0x140796580",
