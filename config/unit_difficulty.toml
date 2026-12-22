@@ -8774,6 +8774,22 @@ scope_functions = ["0x1404b6390", "0x1404b63c0", "0x1404b6450"]
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/CharaShareStateFreeFall"
+band = 3
+reason = "Issue #1654: exploration, lobby free fall state found by RTTI and vtable. All 3 functions exact."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All slots of vtable 0x14109f9d8 that the class overrides."
+class_recovery = "reviewed"
+recovery_notes = "Size 0x50, laid out like CharaShareStateJump. +0x40 is only cleared."
+behavior = "Falling without flight, entered where the lobby forbids it. Plays the fall action, or a separate one where only walking is allowed, turns into the direction of the input and falls with the jump gravity of the character's parameters until it lands. Landing where only walking is allowed sets bit 0x40000 of the character flags for the own character; others return to standing."
+elapsed_hours = 0.2
+iterations = 2
+discoveries = ["vf01 sets +0x3c, chooses the action, then sets +0x40: the two stores are not merged as they are in the jump state."]
+scope_functions = ["0x1404b65e0", "0x1404b6740", "0x1404b67a0"]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Lobby/CharaShareStateFw"
 band = 3
 reason = "Issue #1591: exploration, standing state on foot. 4/5 functions exact."

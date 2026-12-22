@@ -150,17 +150,19 @@ static_assert(sizeof(CharaShareStateFall) == 0x38, "CharaShareStateFall size");
 
 class CharaShareStateFreeFall : public CharaStateShareBase {
 public:
-    explicit CharaShareStateFreeFall(ILobbyChara* chara) : CharaStateShareBase(chara, LOBBY_STATE_FREE_FALL, -1), m_unknown38(0), m_unknown3c(0), m_unknown40(0), m_unknown44(0), m_unknown48(0) {}
-    void vf01() override;
-    int vf03(float elapsed) override;
-    void vf04(float elapsed) override;
+    explicit CharaShareStateFreeFall(ILobbyChara* chara) : CharaStateShareBase(chara, LOBBY_STATE_FREE_FALL, -1), m_held38(0), m_fromAir3c(0), m_unknown40(0), m_startY44(0.0f), m_heldTime48(0.0f) {}
+    void vf01() override;               // 0x1404b65e0
+    int vf03(float elapsed) override;   // 0x1404b67a0
+    void vf04(float elapsed) override;  // 0x1404b6740
 
 private:
-    int m_unknown38;
-    int m_unknown3c;
+    void Land(int action);
+
+    int m_held38;        // the jump button is held
+    int m_fromAir3c;
     int m_unknown40;
-    int m_unknown44;
-    int m_unknown48;
+    float m_startY44;    // height at the start
+    float m_heldTime48;  // seconds
 };
 static_assert(sizeof(CharaShareStateFreeFall) == 0x50, "CharaShareStateFreeFall size");
 

@@ -22603,9 +22603,9 @@
 0x1404b6390 0x22 ?vf02@CharaShareStateFall@Lobby@Game@XG@@UEAAXXZ kind=leaf  # folded with SuiteHeight
 0x1404b63c0 0x86 ?vf01@CharaShareStateFall@Lobby@Game@XG@@UEAAXXZ kind=func
 0x1404b6450 0x186 ?vf03@CharaShareStateFall@Lobby@Game@XG@@UEAAHM@Z kind=func
-0x1404b65e0 0x157 XG::Game::Lobby::CharaShareStateFreeFall::vf01 kind=func  # guess
-0x1404b6740 0x54 XG::Game::Lobby::CharaShareStateFreeFall::vf04 kind=func  # guess
-0x1404b67a0 0xa XG::Game::Lobby::CharaShareStateFreeFall::vf03 kind=func  # guess
+0x1404b65e0 0x157 ?vf01@CharaShareStateFreeFall@Lobby@Game@XG@@UEAAXXZ kind=func
+0x1404b6740 0x54 ?vf04@CharaShareStateFreeFall@Lobby@Game@XG@@UEAAXM@Z kind=func
+0x1404b67a0 0xa ?vf03@CharaShareStateFreeFall@Lobby@Game@XG@@UEAAHM@Z kind=func
 0x1404b67aa 0x74 frag_1404b67aa kind=frag
 0x1404b681e 0x2e frag_1404b681e kind=frag
 0x1404b684c 0x5d frag_1404b684c kind=frag

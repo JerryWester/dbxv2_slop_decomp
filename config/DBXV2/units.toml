@@ -2893,6 +2893,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Lobby/CharaShareStateFreeFall"
+complete = true
+functions = [
+    "0x1404b65e0",
+    "0x1404b6740",
+    "0x1404b67a0",
+]
+
+[[unit]]
 name = "Game/Lobby/CharaShareStateFw"
 functions = [
     "0x1404b6ab0",
