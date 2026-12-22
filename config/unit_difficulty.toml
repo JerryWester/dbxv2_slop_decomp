@@ -14822,6 +14822,23 @@ discoveries = ["Claim #476 (4 compiles): 2/2 exact (731/731 bytes, 20/20 relocat
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/ImageFull"
+band = 3
+reason = "#1702: 22 functions of one class, most below 0x90 bytes; largest 734 bytes (lookup of 19 movie functions)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1702: RTTI names Single<ImageFull> at 0 and OggyBaseSe at 0x50; vtables 0x1410b78c0 and 0x1410b78d8. All functions of the class except the ones that show a price, 0x140538840 and 0x1405389f0, which stay unread, and the adjustor thunk 0x1405383d0. Its vf11 is folded with 0x1404c2740."
+scope_functions = ["0x1405380d0", "0x140538390", "0x1405383e0", "0x140538430", "0x1405384a0", "0x140538520", "0x140538570", "0x1405385c0", "0x140538610", "0x140538660", "0x1405386b0", "0x140538700", "0x140538750", "0x1405387a0", "0x1405387f0", "0x1405388a0", "0x140538930", "0x140538970", "0x1405389b0", "0x140538bb0", "0x140538c40", "0x140538f20"]
+class_recovery = "partial"
+recovery_notes = "Partial: the constructor 0x1405380d0 (0x27e instead of 0x2ab bytes). Retail inlines basic_string<char>::assign(const char*, size_t) there and calls _Reallocate_for (0x14025e020); v141 calls the assign, or inlines both when assign is called with the length. Game/Battle/Shot/Manager FindBoneIndex has the same difference. Everything else in the constructor agrees apart from registers."
+behavior = "Large picture of the gallery and loading screen menus: loads its movie, looks up the functions of the movie, and forwards start, end, push in and push out, and the visible parts, mode, colour filter and favourite mark to it."
+elapsed_hours = 0.9
+iterations = 30
+discoveries = ["#1702: Menu::OggyBase is 16-byte aligned: Single<ImageFull> ends at 0x48 and OggyBaseSe starts at 0x50. With the alignment in the header no function is lost and two more match, TtlMenuTopMenu::vf15 and XV1Kokuzouko::vf09. The explicit tail padding of FlowBase's children, EditList and RecordMain is no longer needed.", "#1702: /Ob1 fits: Single<T>::Finish stays a call and the inline destructor is still emitted."]
+deferred_reason = "Needs a way to have basic_string::assign inlined while _Reallocate_for stays a call."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/ItemExplain"
 band = 2
 blockers = ["Shared STL inlining question (#882, #952): needs evidence of what makes the original inline or out-of-line these basic_string members (e.g. a matched function showing the retail form); see deferred_reason."]

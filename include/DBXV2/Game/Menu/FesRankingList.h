@@ -191,5 +191,5 @@ private:
     int m_self_missing590;
     int m_value594;
 };
-static_assert(sizeof(FesRankingList) == 0x598, "festival ranking list extent");
+static_assert(sizeof(FesRankingList) == 0x5a0, "festival ranking list extent");
 }}}

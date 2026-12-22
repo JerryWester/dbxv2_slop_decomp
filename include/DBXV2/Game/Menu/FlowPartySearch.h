@@ -28,7 +28,6 @@ public:
 private:
     int BeginSearch();  // GUESS: always inlined
 
-    unsigned char m_unknown218[8];
     SearchSetting* m_setting220;
     SearchList* m_list228;
     PartySearchParam m_param230;

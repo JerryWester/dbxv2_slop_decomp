@@ -278,7 +278,10 @@ namespace Menu {
 
 // Adds slots 12..17 to the inherited common interface. Names and event type
 // remain inferred; the rest of the object and original API are not recovered.
-class OggyBase : public Common::OggyBase {
+// The 16-byte alignment shows in the layout of the derived classes: ImageFull
+// has this base at 0x50 behind a base of 0x48 bytes, and the members of classes
+// derived from FlowBase start at 0x220 instead of 0x214. Its cause is unknown.
+class __declspec(align(16)) OggyBase : public Common::OggyBase {
 public:
     OggyBase(int file_count, int slot_count);
     ~OggyBase() override;
