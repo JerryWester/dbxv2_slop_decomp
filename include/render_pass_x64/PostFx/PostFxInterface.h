@@ -41,12 +41,98 @@ struct PostFxCameraState {
 };
 static_assert(sizeof(PostFxCameraState) == 0xa0, "PostFxCameraState");
 
+// GUESS: fields; only the values the constructor 0x18006b230 stores are known.
 struct PostFxContextInitDescInner {
-    PostFxContextInitDescInner();  // sub_18006b230
-    unsigned int unk00;            // 0x00 (set to config.flags in Initialize)
-    unsigned char unk04[0x44];     // 0x04
-    unsigned int unk48;            // 0x48 (set to 1920 / 0x780 in Initialize)
-    unsigned char unk4c[0xcc];     // 0x4c
+    struct Range {
+        Range() { Set(-1, -1); }
+        void Set(int first_, int last_) {
+            first = first_;
+            last = last_;
+        }
+        int first, last;
+    };
+
+    PostFxContextInitDescInner() {
+        unk00 = 1;
+        unk04 = 0;
+        unk08 = nullptr;
+        unk10 = nullptr;
+        unk18 = nullptr;
+        unk20 = nullptr;
+        unk28 = nullptr;
+        unk30 = true;
+        unk34 = -1;
+        unk38 = 1;
+        unk3c = 0;
+        unk40 = 0;
+        unk44 = 0;
+        unk48 = 0;
+        unk4c = 0;
+        unk50 = nullptr;
+        unk58 = nullptr;
+        unk60 = 0.25f;
+        unk64 = 0.0f;
+        unk68 = true;
+        unk69 = true;
+        unk6c = 8;
+        unk70 = 0.25f;
+        unk74 = 0.0f;
+        unk78 = 1;
+        unk7c = 0;
+        unk80 = nullptr;
+        unk88 = -1;
+        unk8c = -1;
+        unkc8 = 0;
+        unkcc = -1;
+        unkd0 = 0.85f;
+        unkd4 = 0.75f;
+        unkd8 = 0.0f;
+        unkdc = 1.0f;
+        unke0 = 1.0f;
+        unke4 = 0.0f;
+        unke8 = 0;
+        unkec = false;
+        for (int i = 0; i < 7; ++i) unk90[i].Set(-1, -1);
+        unkf0 = nullptr;
+        unkf8 = nullptr;
+        unk100 = nullptr;
+        unk108 = 0;
+        unk10c = 0x100;
+        unk110 = false;
+        unk114 = 0;
+    }
+
+    unsigned int unk00;  // set to config.flags in Initialize
+    int unk04;
+    void* unk08;
+    void* unk10;
+    void* unk18;
+    void* unk20;
+    void* unk28;
+    bool unk30;
+    int unk34, unk38, unk3c, unk40, unk44;
+    unsigned int unk48;  // set to 1920 in Initialize
+    int unk4c;
+    void* unk50;
+    void* unk58;
+    float unk60, unk64;
+    bool unk68, unk69;
+    int unk6c;
+    float unk70, unk74;
+    int unk78, unk7c;
+    void* unk80;
+    int unk88, unk8c;
+    Range unk90[7];
+    int unkc8, unkcc;
+    float unkd0, unkd4, unkd8, unkdc, unke0, unke4;
+    int unke8;
+    bool unkec;
+    void* unkf0;
+    void* unkf8;
+    void* unk100;
+    int unk108, unk10c;
+    bool unk110;
+    int unk114;
 };
 static_assert(sizeof(PostFxContextInitDescInner) == 0x118, "PostFxContextInitDescInner");
 
@@ -151,7 +237,8 @@ struct PostFxInitConfig {
             screen_depth[i] = 0xffffffff;
         }
     }
-    PostFxInitConfig& operator=(const PostFxInitConfig& other);  // out of line in the DLL
+    PostFxInitConfig& operator=(const PostFxInitConfig& other);
+    void Copy(const PostFxInitConfig& other);  // GUESS: name; the assignment calls it
 
     // GUESS: an inline setter; the callers check the index against the array size.
     void SetScreenCanvases(unsigned int screen, unsigned int color, unsigned int depth) {

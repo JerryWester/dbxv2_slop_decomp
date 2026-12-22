@@ -95,44 +95,6 @@ public:
 };
 static_assert(sizeof(PostFxNullDataCtrlr_Yebis) == 0x08, "PostFxNullDataCtrlr_Yebis");
 
-struct PostFxState_Yebis {
-    PostFxState_Yebis();  // inferred: 0x1800381e0
-
-    // Scalar padding fields (avoid char arrays which trigger /GS security cookies).
-    unsigned char u00;
-    unsigned char u01;
-    unsigned char u02;                      // 0x02 (UsesOptimizedDepthFactor, calcDepthFactorRangeNear)
-    unsigned char u03;                      // 0x03 (UsesVelocity, UsesOptimizedDepthFactor, calcDepthFactorRangeNear)
-    unsigned char u04;                      // 0x04 (calcDepthFactorRangeNear)
-    unsigned char u05, u06, u07;
-    unsigned int u08;
-    unsigned char u0c;
-    unsigned char feedback_enable;          // 0x0d (updateYebisPfxState 0x180070960)
-    unsigned char u0e;                      // 0x0e (calcDepthFactorRangeNear)
-    unsigned char u0f;                      // 0x0f (calcDepthFactorRangeNear)
-    unsigned short u10;
-    bool full_screen_blur_enable;           // 0x12 (SetFullScreenBlur 0x18003e150)
-    unsigned char u13;
-    unsigned int u14;
-    unsigned long long u18;
-    unsigned int u20;
-    unsigned char unk24_enable;             // 0x24 (updateYebisPfxState 0x180070960)
-    unsigned char u25, u26, u27;
-    float depth_factor_range_near;          // 0x28 (calcDepthFactorRangeNear)
-    unsigned int u2c;
-    int depth_factor_mode;                  // 0x30 (calcDepthFactorRangeNear)
-    unsigned int u34;
-    float velocity_scale;                   // 0x38 (SetVelocityMapShaderConstant)
-    unsigned int u3c;
-    Eva::EmVector v40, v50, v60, v70, v80, v90, va0, vb0, vc0, vd0;
-    Eva::EmVector light_shaft_source_pos;   // 0xe0 (Get/SetLightShaftSourcePosition 0x18003aff0/0x18003e4e0)
-    Eva::EmVector vf0, v100, v110, v120, v130, v140, v150;
-    float full_screen_blur_strength;        // 0x160 (SetFullScreenBlur 0x18003e150)
-    float unk164;                           // 0x164 (Initialize 0x18006bcd0)
-    unsigned int u168, u16c;
-};
-static_assert(sizeof(PostFxState_Yebis) == 0x170, "PostFxState_Yebis");
-
 struct __declspec(align(16)) PostFxColorFilterState_Yebis {
     PostFxColorFilterState_Yebis()
         : enable(0),
@@ -150,6 +112,87 @@ struct __declspec(align(16)) PostFxColorFilterState_Yebis {
 };
 static_assert(sizeof(PostFxColorFilterState_Yebis) == 0x50, "PostFxColorFilterState_Yebis");
 
+struct PostFxState_Yebis {
+    // GUESS: the values are those of the constructor 0x1800381e0; only the
+    // named fields have known readers.
+    PostFxState_Yebis()
+        : u14(3.0f), u18(0.0f), u1c(1.0f), u20(1), unk24_enable(1), depth_factor_range_near(6.1f), u2c(1.4f), depth_factor_mode(-1),
+          u34(-1), velocity_scale(1.0f), u3c(1.0f), u40(0.15f), u44(-1), u48(0.0f),
+          u60(0.0f), u64(1.0f), u68(32.0f), u6c(0.18f), u70(0.0f), u74(1.0f), u78(1.0f), u7c(1.0f),
+          u80(1.0f), u84(1.0f), u88(1.0f), u8c(1.0f), u90(0.0f), u94(0.0f), u98(0.0f), u9c(6500.0f), ua0(1.0f), uc0(1.0f), uc4(1.0f), uc8(0.2f), ucc(0.8f), ud0(0.4f),
+          uf0(0), u110(1.0f), u114(1.0f), u118(0.25f), u11c(1.0f),
+          u120(1.0f), u124(1.0f), u128(0.0f), u12c(0.0f), u140(0), u144(1.0f), u148(1.0f), u14c(1.0f), u150(0.0f),
+          u154(0.5f), u158(0.5f), u15c(0.0f), full_screen_blur_strength(0.0f), unk164(1.0f) {
+        u01 = 0;
+        u02 = 0;
+        u03 = 0;
+        u04 = 0;
+        u05 = 0;
+        u06 = 0;
+        u07 = 0;
+        u08 = 0;
+        u09 = 0;
+        u0a = 1;
+        u0b = 0;
+        u0c = 0;
+        feedback_enable = 0;
+        u0e = 0;
+        u0f = 0;
+        u10 = 0;
+        u11 = 0;
+        full_screen_blur_enable = false;
+        u00 = 1;
+        u50.Set(0.0f, 0.0f, 0.0f, 1.0f);
+        ub0.Set(1.0f, 1.0f, 1.0f, 0.0f);
+        light_shaft_source_pos.Set(0.0f, 0.0f, 0.0f, 1.0f);
+        u100.Set(1.0f, 1.0f, 1.0f, 1.0f);
+        u130.Set(1.0f, 1.0f, 1.0f, 1.0f);
+    }
+
+    unsigned char u00;
+    unsigned char u01;
+    unsigned char u02;                      // 0x02 (UsesOptimizedDepthFactor, calcDepthFactorRangeNear)
+    unsigned char u03;                      // 0x03 (UsesVelocity, UsesOptimizedDepthFactor, calcDepthFactorRangeNear)
+    unsigned char u04;                      // 0x04 (calcDepthFactorRangeNear)
+    unsigned char u05, u06, u07, u08, u09, u0a, u0b, u0c;
+    unsigned char feedback_enable;          // 0x0d (updateYebisPfxState 0x180070960)
+    unsigned char u0e;                      // 0x0e (calcDepthFactorRangeNear)
+    unsigned char u0f;                      // 0x0f (calcDepthFactorRangeNear)
+    unsigned char u10, u11;
+    bool full_screen_blur_enable;           // 0x12 (SetFullScreenBlur 0x18003e150)
+    float u14, u18, u1c;
+    int u20;
+    unsigned char unk24_enable;             // 0x24 (updateYebisPfxState 0x180070960)
+    float depth_factor_range_near;          // 0x28 (calcDepthFactorRangeNear)
+    float u2c;
+    int depth_factor_mode;                  // 0x30 (calcDepthFactorRangeNear)
+    int u34;
+    float velocity_scale;                   // 0x38 (SetVelocityMapShaderConstant)
+    float u3c;
+    float u40;
+    int u44;
+    float u48;
+    Eva::EmVector u50;
+    float u60, u64, u68, u6c;
+    // 0x70..0xc0 have the layout and values of PostFxColorFilterState_Yebis.
+    float u70, u74, u78, u7c;
+    float u80, u84, u88, u8c;
+    float u90, u94, u98, u9c;
+    float ua0;
+    Eva::EmColor ub0;
+    float uc0, uc4, uc8, ucc, ud0;
+    Eva::EmVector light_shaft_source_pos;   // 0xe0 (Get/SetLightShaftSourcePosition 0x18003aff0/0x18003e4e0)
+    unsigned char uf0;
+    Eva::EmColor u100;
+    float u110, u114, u118, u11c, u120, u124, u128, u12c;
+    Eva::EmColor u130;
+    unsigned char u140;
+    float u144, u148, u14c, u150, u154, u158, u15c;
+    float full_screen_blur_strength;        // 0x160 (SetFullScreenBlur 0x18003e150)
+    float unk164;                           // 0x164 (Initialize 0x18006bcd0)
+};
+static_assert(sizeof(PostFxState_Yebis) == 0x170, "PostFxState_Yebis");
+
 template <class State, class ICtrlr, class Ctrlr>
 class PostFxStateMgr {
 public:
@@ -161,7 +204,7 @@ public:
     }
     ~PostFxStateMgr() {
         if (m_states) {
-            XG::HeapFree(m_states);
+            delete[] m_states;
             m_states = nullptr;
         }
         if (m_ctrlr) {
