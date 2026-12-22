@@ -95,7 +95,7 @@ public:
     virtual void vf22(const Eva::EmVector* arg1, const Eva::EmVector* arg2);
     virtual void vf23(const Eva::EmVector* arg);
     virtual Eva::EmCamera* vf24();
-    virtual void vf25();
+    virtual int vf25();
     virtual void vf26(int value);
     virtual int vf27();
     virtual int vf28();

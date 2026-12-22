@@ -38,6 +38,8 @@ struct CameraBattleSystem {
     Mob* m_mobs3a58[14];
     unsigned char unk3ac8[0x6f28 - 0x3ac8];
     int m_word6f28;
+    unsigned char unk6f2c[0xf3f8 - 0x6f2c];
+    struct CameraStageViews* m_stageViewsf3f8;
 
     Mob* GetMob(int index) {
         if ((unsigned int)index >= 14) return nullptr;
@@ -142,7 +144,7 @@ struct CameraMobBody {
     virtual void v94();
     virtual void v95();
     virtual void v96();
-    virtual void v97();
+    virtual float GetCameraScale();  // slot 97 (GUESS: name)
     virtual float GetHeight();  // slot 98
     virtual float GetScale();   // slot 99
 };
@@ -402,6 +404,9 @@ struct CameraSlot {
     virtual Eva::EmCamera* GetCamera();  // slot 24
 };
 struct CameraMobManager {
+    void* unk00;
+    void* m_system08;  // holds the ten cameras
+
     CameraMobView* GetMob();  // sub_1400b9210
     Eva::EmCamera* GetCamera();      // sub_1400b9180
     int IsActive();                  // sub_1400b9450
@@ -625,6 +630,8 @@ struct CameraRayBody {
     int m_unk10;
     void* m_unk18;
 };
+struct CameraRayHit;
+int GetHitSurface(const CameraRayHit* hit);  // 0x1402df4a0 (GUESS: name); kind of ground
 struct CameraRayHit {
     CameraRayHit() : m_unk68(nullptr) {
         m_pos00.v = _mm_setzero_ps();
