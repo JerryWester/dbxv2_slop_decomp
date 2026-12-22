@@ -32,8 +32,8 @@ public:
     virtual void vf18() = 0;           // [3] +0x18
     virtual void vf20() = 0;           // [4] +0x20
     virtual void vf28() = 0;           // [5] +0x28
-    virtual void vf30() = 0;           // [6] +0x30
-    virtual void vf38() = 0;           // [7] +0x38
+    virtual int vf30() = 0;            // [6] +0x30
+    virtual const char* vf38() = 0;    // [7] +0x38
     virtual int GetStatus() const = 0; // [8] +0x40
     virtual int GetError() const = 0;  // [9] +0x48
     virtual ~IEmFile();                // [10] +0x50

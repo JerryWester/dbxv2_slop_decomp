@@ -66,6 +66,7 @@ public:
 
     static IEmFileSystem* Instantiate(const char* file, int line, const char* name);
     static void Initialize(const EmFileSystemCaps* caps);
+    static IEmFileSystem* GetInstance();
     static void Finalize();
     static void SetDefaultPath(const char* path);
     static IEmFilePathList* SetPathList(IEmFilePathList* list);

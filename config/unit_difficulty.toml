@@ -8709,6 +8709,22 @@ deferred_reason = "Release #360 with missing external collector/allocator ABI an
 
 [[unit]]
 module = "DBXV2"
+name = "XG/MapFileEva"
+band = 2
+reason = "Claim #1724: prospective class from RTTI vtable 0x140fd0d20. 10/10 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Constructor, deleting destructor and every slot with its own body. Slots 4 and 5 share the folded body 0x14019b350, which was not read. The map loader 0x140346c70, which creates these files, is not part of the unit."
+scope_functions = ["0x1403420a0", "0x1403429d0", "0x140343be0", "0x1403456e0", "0x140345740", "0x140345770", "0x1403460b0", "0x140346490", "0x140346c20", "0x14034a330"]
+class_recovery = "partial"
+recovery_notes = "Complete layout (0x30 bytes) and ownership: the Eva file is released by the object. What slots 4 and 5 do is unknown. Slot 6 is the Eva file's slot 6, probably its size. Names are guesses."
+behavior = "A map file read through the Eva file system: starts the load when it is created, answers status, error and path from the loaded file, and requests a closed file again when it is asked whether loading is complete."
+elapsed_hours = 0.4
+iterations = 3
+discoveries = ["Closing and releasing are defined inside the class: both are inlined into the destructor and still have their own vtable bodies.", "Slots 6 to 10 of XG::MapFile return values; the placeholder prototypes in MapFile.h and StageFile.h now say so."]
+
+[[unit]]
+module = "DBXV2"
 name = "XG/MapFile"
 band = 2
 reason = "Claim #1249/C240: necessary shared abstract-interface/lifetime prerequisite for released StageFile #1247, following #1235. Fresh exploration/prospective queue_rank103, band2/effort8.70/low/generated-only. Ready75 candidates include excluded Quest ranks1/2 and separately assigned StoreTitle rank3 (#1248). Header-only contribution; no arbitrary deleting-destructor-only TU, listed source match or matching-byte credit."
