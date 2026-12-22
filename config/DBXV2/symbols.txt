@@ -20447,7 +20447,7 @@
 0x140447ed0 0x8f XG::Game::IMatchingLobby::IMatchingLobby_ctor_or_dtor_1 kind=func  # guess
 0x140447f60 0x10 sub_140447f60 kind=leaf
 0x140447f70 0x11 sub_140447f70 kind=leaf
-0x140447f90 0xb sub_140447f90 kind=leaf
+0x140447f90 0xb ??1IMatchingLobby@Game@XG@@UEAA@XZ kind=leaf
 0x140447fa0 0x31 ??_GIMatchingLobby@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x140447fe0 0x79 ?Create@IMatchingLobby@Game@XG@@SAXXZ kind=func  # GUESS name; used by Event::MatchingLobbyPhase, #1625
 0x140448060 0x2b ?Destroy@IMatchingLobby@Game@XG@@SAXXZ kind=func  # GUESS name; used by Event::MatchingLobbyPhase, #1625
@@ -20531,7 +20531,7 @@
 0x1404549c0 0x18c sub_1404549c0 kind=func
 0x140454b50 0x74f sub_140454b50 kind=func
 0x1404552a0 0x28a sub_1404552a0 kind=func
-0x140455530 0x736 sub_140455530 kind=func
+0x140455530 0x736 ??0CMain@MatchingLobby@Game@XG@@QEAA@XZ kind=func  # allocation in IMatchingLobby::Create, #1630
 0x140455c80 0x697 ??1CMain@MatchingLobby@Game@XG@@UEAA@XZ kind=func  # medium
 0x140456330 0x46 ??_G?$CProc@VCMain@MatchingLobby@Game@XG@@@Lobby@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x140456380 0x3c ??_GCMain@MatchingLobby@Game@XG@@UEAAPEAXI@Z kind=func  # medium

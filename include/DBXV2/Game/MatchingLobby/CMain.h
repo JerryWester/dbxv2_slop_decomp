@@ -35,7 +35,10 @@ public:
     virtual void vf06() = 0;            // [6]
     virtual int IsFinalized() = 0;      // [7]
     virtual int vf08() = 0;             // [8]
-    virtual ~IMatchingLobby();          // [9] sub_140447f90 (non-deleting body)
+    virtual ~IMatchingLobby();          // [9] 0x140447f90 (non-deleting body)
+
+private:
+    static IMatchingLobby* s_instance;  // dat_14158b248
 };
 
 namespace MatchingLobby {
@@ -48,6 +51,7 @@ public:
 // Matching-lobby counterpart of Lobby::CMain (same bases and interface).
 class CMain : public Lobby::CProc<CMain>, public IMatchingLobby {
 public:
+    CMain();  // 0x140455530
     virtual ~CMain();
     virtual void Finalize();  // primary slot 2 (0x1404572d0)
 

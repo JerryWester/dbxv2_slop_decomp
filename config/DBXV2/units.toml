@@ -1103,6 +1103,15 @@ name = "Game/Quest/SubjugationRaidInfo"
 functions = ["0x1407c8680", "0x1407c86b0", "0x1407c86f0"]
 
 [[unit]]
+name = "Game/IMatchingLobby"
+complete = true
+inline_level = 2
+functions = [
+  "0x140447f90", "0x140447fa0", "0x140447fe0", "0x140448060",
+  "0x140448090",
+]
+
+[[unit]]
 name = "Game/SystemProgressData"
 complete = true
 functions = [

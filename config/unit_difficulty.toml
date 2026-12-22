@@ -6234,6 +6234,22 @@ discoveries = []
 
 [[unit]]
 module = "DBXV2"
+name = "Game/IMatchingLobby"
+band = 1
+reason = "Claim #1630: class expansion, callees of Game/Event/MatchingLobbyPhase (#1625); no eligible ready unit in the assigned area."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Vtable 0x141097a48: nine pure slots, then the virtual destructor in slot 9 (byte offset 0x48). The one instance is a MatchingLobby::CMain (0x70 bytes, constructor 0x140455530), whose IMatchingLobby base is at +0x40; the pointer is dat_14158b248."
+scope_functions = ["0x140447f90", "0x140447fa0", "0x140447fe0", "0x140448060", "0x140448090"]
+class_recovery = "partial"
+recovery_notes = "5/5 listed functions are exact (0x145 bytes). The relocations map one-to-one."
+behavior = "Interface and lifetime of the matching lobby object: Create replaces the object, Destroy deletes it, GetInstance creates it on first use."
+elapsed_hours = 0.1
+iterations = 1
+discoveries = ["The deleting destructor contains the plain destructor inline, while ~CMain in another unit calls it: the destructor is defined out of line in this file and the unit needs inline_level = 2. The open question in Game/ILobby (#622), the same 60 against 49 bytes, should have the same answer."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/SystemProgressData"
 band = 2
 reason = "Issue #327: prospective exploration candidate DBXV2/Game/SystemProgressData (originally only the 49-byte deleting destructor was grouped). Full TU boundary review recovered all 11 contiguous methods (0x14084fc10..0x14084fd00, 181 bytes); all 11/11 match 100% exact with MSVC v141 on attempt 2."
