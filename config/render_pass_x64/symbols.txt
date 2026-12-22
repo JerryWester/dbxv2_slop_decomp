@@ -2359,7 +2359,7 @@
 0x18007140e 0x2da frag_18007140e kind=frag
 0x1800716e8 0xf4 frag_1800716e8 kind=frag
 0x1800717dc 0xd frag_1800717dc kind=frag
-0x1800717f0 0x3b ?CreateSamplers@State@RenderPass@XG@@QEAAXXZ kind=func  # guess: retained existing caller declaration
+0x1800717f0 0x3b ?CreateSamplers@StateBlock@RenderPass@XG@@QEAAXXZ kind=func  # guess: MakeSceneTaskStates calls it on the second block
 0x18007182b 0x43 frag_18007182b kind=frag
 0x18007186e 0xbe frag_18007186e kind=frag
 0x180071930 0x3b sub_180071930 kind=func

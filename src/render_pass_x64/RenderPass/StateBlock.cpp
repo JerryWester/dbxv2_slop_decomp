@@ -16,7 +16,7 @@ StateBlock::StateBlock()
     sub_180071930(this);
 }
 
-void State::CreateSamplers() {
+void StateBlock::CreateSamplers() {
     for (unsigned int i = 0; i < 8; ++i) {
         if (m_samplers[i] != 0xffffffff) {
             Eva::EmSamplerMemoryPool* pool = Eva::EmSamplerMemoryPool::GetInstance();

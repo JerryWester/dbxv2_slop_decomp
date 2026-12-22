@@ -196,6 +196,9 @@ public:
     unsigned int m_unk138;
     unsigned int m_samplers[8];         // 0x13c made from m_textures
 
+    // Makes the samplers of m_textures. The scene states call it on the second
+    // block of a State too, so it belongs to the block (sub_1800717f0).
+    void CreateSamplers();
     // Sets the targets, viewport and textures and clears. GUESS: name.
     void Apply(Eva::EmDrawContext* context);
 };
@@ -247,11 +250,12 @@ public:
 // Per-task render state. Only the fields used so far are named.
 class State : public StateBlock, public SecondaryStateBlock, public RenderStateBlock {
 public:
-    void CreateSamplers();              // sub_1800717f0; existing caller ABI retained
     // GUESS: names. Apply and restore this state around a task's drawing
     // (BeginRender/EndRender forward to them).
     void Begin(Eva::EmDrawContext* context);
     void End(Eva::EmDrawContext* context);
+    // The targets EndRender restores for the tasks that follow. GUESS: name.
+    StateBlock& SecondaryBlock() { return *reinterpret_cast<StateBlock*>(&m_secondary_flags); }
 
     int m_state_index;                  // 0x2f8, assigned by GetNextTaskState
     unsigned int m_unk2fc;
@@ -390,6 +394,9 @@ void MakeSSReflexImageTaskState(int arg, int priority, unsigned int source, unsi
                                 float height);
 // Applies the state's targets and clears them.
 void taskProcChangeRenderTarget(Eva::EmTask& task);
+void taskProcSSReflectionMerge(Eva::EmTask& task);
+void taskProcLowRezBlur(Eva::EmTask& task);
+void taskProcDepthToDepth(Eva::EmTask& task);
 
 // A sampler the render pass creates at Start. GUESS: names.
 struct SamplerSetting {

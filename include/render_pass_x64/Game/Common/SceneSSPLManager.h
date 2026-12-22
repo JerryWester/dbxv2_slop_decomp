@@ -42,6 +42,10 @@ struct SSPLSource {
 
 // GUESS: field names. The canvases are RenderPass canvas handles.
 struct SSPLRenderPassDesc {
+    // MakePostTaskStates shows that the type has a constructor of its own (its
+    // local shares a stack slot with the other descs). What it sets is not
+    // known: the caller overwrites every member and no store is left.
+    SSPLRenderPassDesc() {}
     int update_arg;                   // 0x00
     int render_arg;                   // 0x04
     int priority;                     // 0x08
