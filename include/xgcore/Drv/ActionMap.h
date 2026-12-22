@@ -18,6 +18,10 @@ public:
 };
 
 class XGCORE_API ActionMap : public IActionMap {
+    // The DLL exports no copy members.
+    ActionMap(const ActionMap&) = delete;
+    ActionMap& operator=(const ActionMap&) = delete;
+
 public:
     ActionMap(const char* name, int input_level);
     virtual ~ActionMap();

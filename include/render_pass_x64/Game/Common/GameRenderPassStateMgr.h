@@ -3,7 +3,6 @@
 // hands to the render pass, the per-target settings, and the split-screen
 // layout (which screen renders into which buffer, and the screen rectangles).
 #include "XG/Api.h"
-#include "XG/NonCopyable.h"
 #include "Eva/EmMath.h"
 
 namespace XG {
@@ -112,7 +111,7 @@ struct DividedScreenRect {
     Vertex vertices[4];  // corners (0,0) (0,1) (1,0) (1,1)
 };
 
-class RENDERPASS_API GameRenderPassStateMgr : public NonCopyable<GameRenderPassStateMgr> {
+class RENDERPASS_API GameRenderPassStateMgr {
 public:
     enum { SCREEN_NUM_MAX = 2 };
 

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Eva/EmMath.h"
+#include "XG/NonCopyable.h"
 
 namespace XG {
 namespace Eva {
@@ -13,7 +14,9 @@ struct ModelTextureInfo {
     unsigned int words[3];
 };
 
-class XGCORE_API ModelMeshGroupCore {
+class XGCORE_API ModelMeshGroupCore : public NonCopyable<ModelMeshGroupCore> {
+    ModelMeshGroupCore& operator=(const ModelMeshGroupCore&) = delete;  // not exported
+
 public:
     ~ModelMeshGroupCore();
     unsigned int GetPrimitiveType() const;

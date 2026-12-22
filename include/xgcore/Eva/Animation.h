@@ -1,6 +1,7 @@
 #pragma once
 #include "XG/Api.h"
 #include "Eva/Skeleton.h"
+#include "XG/NonCopyable.h"
 
 namespace XG {
 namespace Eva {
@@ -39,7 +40,9 @@ struct EAN_TRACK {
 };
 
 // Per-node pose buffer that can be blended with others of the same type.
-class XGCORE_API Animation {
+class XGCORE_API Animation : public NonCopyable<Animation> {
+    Animation& operator=(const Animation&) = delete;  // not exported
+
 public:
     struct XGCORE_API MergeSpec {
         static const unsigned int PRESERVE_NODE_FLAG = 1;

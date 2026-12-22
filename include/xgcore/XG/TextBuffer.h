@@ -5,6 +5,8 @@
 namespace XG {
 
 class XGCORE_API TextBuffer : public NonCopyable<TextBuffer> {
+    TextBuffer& operator=(const TextBuffer&) = delete;  // not exported
+
 public:
     explicit TextBuffer(unsigned int max_lines = 80);
     ~TextBuffer();

@@ -106,6 +106,10 @@ struct TextureMap {
 };
 
 class XGCORE_API Texture2D : public Resource {
+    // The DLL exports no copy members.
+    Texture2D(const Texture2D&) = delete;
+    Texture2D& operator=(const Texture2D&) = delete;
+
 public:
     Texture2D();
     virtual ~Texture2D();
@@ -291,6 +295,10 @@ struct GenericBufferCreationDesc {
 class GenericBuffer;
 
 class XGCORE_API VertexBuffer : public Resource {
+    // The DLL exports no copy members.
+    VertexBuffer(const VertexBuffer&) = delete;
+    VertexBuffer& operator=(const VertexBuffer&) = delete;
+
 public:
     VertexBuffer();
     virtual ~VertexBuffer();
@@ -306,6 +314,10 @@ public:
 };
 
 class XGCORE_API IndexBuffer : public Resource {
+    // The DLL exports no copy members.
+    IndexBuffer(const IndexBuffer&) = delete;
+    IndexBuffer& operator=(const IndexBuffer&) = delete;
+
 public:
     IndexBuffer();
     virtual ~IndexBuffer();
@@ -324,6 +336,10 @@ struct InputLayoutCreationDesc;
 XGCORE_API ErrorCode CreateIndexBuffer(const IndexBufferCreationDesc& desc, IndexBuffer** buffer, const char* name);
 class XGCORE_API InputLayout : public Resource {
 public:
+    // Only the copies are exported, no moves.
+    InputLayout(const InputLayout&) = default;
+    InputLayout& operator=(const InputLayout&) = default;
+
 #ifdef XGCORE_EXPORTS
     InputLayout() : Resource(4) {
         m_platform = nullptr;
@@ -339,6 +355,10 @@ public:
 #endif
 };
 class XGCORE_API VertexShader : public Resource {
+    // The DLL exports no copy members.
+    VertexShader(const VertexShader&) = delete;
+    VertexShader& operator=(const VertexShader&) = delete;
+
 public:
     VertexShader();
     virtual ~VertexShader();
@@ -356,6 +376,10 @@ public:
 #endif
 };
 class XGCORE_API PixelShader : public Resource {
+    // The DLL exports no copy members.
+    PixelShader(const PixelShader&) = delete;
+    PixelShader& operator=(const PixelShader&) = delete;
+
 public:
     PixelShader();
     virtual ~PixelShader();
@@ -373,6 +397,10 @@ public:
 #endif
 };
 class XGCORE_API ComputeShader : public Resource {
+    // The DLL exports no copy members.
+    ComputeShader(const ComputeShader&) = delete;
+    ComputeShader& operator=(const ComputeShader&) = delete;
+
 public:
     ComputeShader();
     virtual ~ComputeShader();
@@ -403,6 +431,10 @@ struct ConstantBufferCreationDesc {
 };
 
 class XGCORE_API ConstantBuffer : public Resource {
+    // The DLL exports no copy members.
+    ConstantBuffer(const ConstantBuffer&) = delete;
+    ConstantBuffer& operator=(const ConstantBuffer&) = delete;
+
 public:
     ConstantBuffer();
     virtual ~ConstantBuffer();
@@ -420,6 +452,10 @@ public:
 XGCORE_API ErrorCode CreateConstantBuffer(const ConstantBufferCreationDesc& desc, ConstantBuffer** buffer,
                                           const char* name);
 class XGCORE_API GenericBuffer : public Resource {
+    // The DLL exports no copy members.
+    GenericBuffer(const GenericBuffer&) = delete;
+    GenericBuffer& operator=(const GenericBuffer&) = delete;
+
 public:
     GenericBuffer();
     virtual ~GenericBuffer();
@@ -441,6 +477,10 @@ XGCORE_API ErrorCode CreateVertexBufferFromGenericBuffer(GenericBuffer* generic,
                                                          VertexBuffer** buffer, const char* name);
 struct SamplerCreationDesc;
 class XGCORE_API Sampler : public Resource {
+    // The DLL exports no copy members.
+    Sampler(const Sampler&) = delete;
+    Sampler& operator=(const Sampler&) = delete;
+
 public:
     Sampler();
     virtual ~Sampler();
@@ -515,6 +555,10 @@ struct SurfaceCreationDesc {
 struct SurfaceImpl;
 
 class XGCORE_API Surface : public Resource {
+    // The DLL exports no copy members.
+    Surface(const Surface&) = delete;
+    Surface& operator=(const Surface&) = delete;
+
 public:
     Surface();
     virtual ~Surface();

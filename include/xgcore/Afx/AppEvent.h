@@ -4,6 +4,7 @@
 #include "XG/Api.h"
 #include "XG/ErrorCode.h"
 #include "XG/Singleton.h"
+#include "XG/NonCopyable.h"
 
 namespace XG {
 namespace Afx {
@@ -36,7 +37,9 @@ public:
 };
 
 // Forwards every event to the registered listeners.
-class XGCORE_API AppEvent : public IEvent, public Singleton<AppEvent> {
+class XGCORE_API AppEvent : public IEvent, public Singleton<AppEvent>, public NonCopyable<AppEvent> {
+    AppEvent& operator=(const AppEvent&) = delete;  // not exported
+
 public:
     AppEvent();
     virtual ~AppEvent();

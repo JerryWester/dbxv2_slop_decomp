@@ -7,6 +7,8 @@ namespace Eva {
 
 // Recursive thread-ID lock using the original Windows interlocked operations.
 class XGCORE_API EmLockFreeSync : public NonCopyable<EmLockFreeSync> {
+    EmLockFreeSync& operator=(const EmLockFreeSync&) = delete;  // not exported
+
 public:
     explicit EmLockFreeSync(int yield = 0);
     void Lock();

@@ -28,6 +28,8 @@ public:
 };
 
 class XGCORE_API Profile : public NonCopyable<Profile> {
+    Profile& operator=(const Profile&) = delete;  // not exported
+
 public:
     struct Impl;
 

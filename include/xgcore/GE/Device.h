@@ -3,6 +3,7 @@
 #include "GE/Resource.h"
 #include "XG/ErrorCode.h"
 #include "XG/Math.h"
+#include "XG/NonCopyable.h"
 
 struct ID3D11Device;
 struct ID3D11DeviceContext;
@@ -35,7 +36,9 @@ union Priority {
     };
 };
 
-class XGCORE_API DeviceBase {
+class XGCORE_API DeviceBase : public NonCopyable<DeviceBase> {
+    DeviceBase& operator=(const DeviceBase&) = delete;  // not exported
+
 public:
     DeviceBase();
     // Its vtable folds with DeviceWin32Dx11's (identical contents).

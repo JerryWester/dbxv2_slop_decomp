@@ -5,6 +5,10 @@ namespace XG {
 
 // Owns the Windows critical section used by the exported locking methods.
 class XGCORE_API Monitor {
+    // The DLL exports no copy members.
+    Monitor(const Monitor&) = delete;
+    Monitor& operator=(const Monitor&) = delete;
+
 public:
     explicit Monitor(unsigned int spin_count = 0);
     ~Monitor();

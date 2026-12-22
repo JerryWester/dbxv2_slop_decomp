@@ -11,6 +11,10 @@ public:
     static T* GetInstancePtr() { return Instance(); }
 
 private:
+    // Neither DLL exports copy members of any instantiation.
+    Singleton(const Singleton&) = delete;
+    Singleton& operator=(const Singleton&) = delete;
+
     static T*& Instance() {
         static T* instance;
         return instance;

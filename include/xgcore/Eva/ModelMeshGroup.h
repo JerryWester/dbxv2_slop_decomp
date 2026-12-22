@@ -15,6 +15,10 @@ class ModelMeshGroup;
 class EmDrawContext;
 
 class XGCORE_API ModelSamplerArray {
+    // The DLL exports no copy members.
+    ModelSamplerArray(const ModelSamplerArray&) = delete;
+    ModelSamplerArray& operator=(const ModelSamplerArray&) = delete;
+
 public:
     // MSVC v140 treats this specification as a no-throw declaration without an EH frame.
     ~ModelSamplerArray() throw();
@@ -36,6 +40,10 @@ private:
 };
 
 class XGCORE_API ModelMesh {
+    // The DLL exports no copy members.
+    ModelMesh(const ModelMesh&) = delete;
+    ModelMesh& operator=(const ModelMesh&) = delete;
+
 public:
     int GetNodeIndex(unsigned int index) const;
     void SetNodeIndex(unsigned int index, int node_index);
@@ -49,7 +57,13 @@ private:
     explicit ModelMesh(ModelMeshCore* mesh);
 };
 
+// The DLL also exports NonCopyable<ModelMeshGroup>, but with that base our
+// destructor gets an unwind frame that the original does not have.
 class XGCORE_API ModelMeshGroup {
+    // The DLL exports no copy members.
+    ModelMeshGroup(const ModelMeshGroup&) = delete;
+    ModelMeshGroup& operator=(const ModelMeshGroup&) = delete;
+
 public:
     ~ModelMeshGroup() noexcept(false);
     const ModelMesh* GetMesh(unsigned int index) const;

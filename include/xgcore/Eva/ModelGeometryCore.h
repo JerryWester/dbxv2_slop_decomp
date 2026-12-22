@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Eva/EmMath.h"
+#include "XG/NonCopyable.h"
 
 namespace XG {
 namespace Eva {
@@ -19,7 +20,9 @@ class ModelGeometryGroupCore;
 class ModelMeshGroupCore;
 class Skeleton;
 
-class XGCORE_API ModelGeometryCore {
+class XGCORE_API ModelGeometryCore : public NonCopyable<ModelGeometryCore> {
+    ModelGeometryCore& operator=(const ModelGeometryCore&) = delete;  // not exported
+
 public:
     // Buffer-release exceptions propagate in the target (no termination handler).
     ~ModelGeometryCore() noexcept(false);

@@ -1,11 +1,14 @@
 #pragma once
 
 #include "Eva/EmSprite.h"
+#include "XG/NonCopyable.h"
 
 namespace XG {
 namespace Eva {
 
-class XGCORE_API BoundingVolume {
+class XGCORE_API BoundingVolume : public NonCopyable<BoundingVolume> {
+    BoundingVolume& operator=(const BoundingVolume&) = delete;  // not exported
+
 public:
     enum ShapeType { SPHERE, BOX };
     enum ColorType { POSITIVE, NEUTRAL, NEGATIVE };

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "XG/Api.h"
+#include "XG/NonCopyable.h"
 
 namespace XG {
 namespace Eva {
@@ -22,7 +23,9 @@ struct EMD_MESH {
 
 class ModelMeshGroupCore;
 
-class XGCORE_API ModelMeshCore {
+class XGCORE_API ModelMeshCore : public NonCopyable<ModelMeshCore> {
+    ModelMeshCore& operator=(const ModelMeshCore&) = delete;  // not exported
+
 public:
     ~ModelMeshCore() noexcept(false);
     unsigned int GetVertexIndexBufferHandle() const;

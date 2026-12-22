@@ -1,6 +1,7 @@
 #pragma once
 
 #include "XG/Api.h"
+#include "XG/NonCopyable.h"
 
 namespace XG {
 namespace Eva {
@@ -17,7 +18,7 @@ class Skeleton;
 XGCORE_API Model* CreateModel(const EMD_HEADER* header, unsigned int flags);
 XGCORE_API Model* DuplicateModel(Model* model);
 
-class XGCORE_API Model {
+class XGCORE_API Model : public NonCopyable<Model> {
 public:
     ~Model();
 

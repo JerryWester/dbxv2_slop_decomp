@@ -68,7 +68,7 @@ inline EmVector operator-(const EmVector& a, const EmVector& b) { EmVector r; r.
 inline EmVector operator*(const EmVector& a, const EmVector& b) { EmVector r; r.v = _mm_mul_ps(a.v, b.v); return r; }
 inline EmVector operator/(const EmVector& a, const EmVector& b) { EmVector r; r.v = _mm_div_ps(a.v, b.v); return r; }
 
-class XGCORE_API EmMathConst {
+struct XGCORE_API EmMathConst {
 public:
     static const EmVector& vZero;
     static const EmVector& vX;

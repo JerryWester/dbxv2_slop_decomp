@@ -1,6 +1,7 @@
 #pragma once
 #include "XG/Api.h"
 #include "XG/ErrorCode.h"
+#include "XG/NonCopyable.h"
 
 namespace XG {
 namespace Afx {
@@ -8,7 +9,9 @@ namespace Afx {
 enum InputCompressMode : int;
 class InputCodec;
 
-class XGCORE_API InputRecorder {
+class XGCORE_API InputRecorder : public NonCopyable<InputRecorder> {
+    InputRecorder& operator=(const InputRecorder&) = delete;  // not exported
+
 public:
     InputRecorder();
     virtual ~InputRecorder();

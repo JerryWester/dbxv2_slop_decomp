@@ -8,6 +8,9 @@ namespace XG {
 namespace Afx {
 
 class XGCORE_API ProfileStream {
+    // The DLL exports no assignment.
+    ProfileStream& operator=(const ProfileStream&) = delete;
+
 public:
 #ifdef XGCORE_EXPORTS
     // LTCG inlined these inside xgcore; the export still emits them.
