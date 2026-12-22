@@ -317,7 +317,7 @@ void EmParticleEngine::DrawAll(EmDrawContext* ctx, int flags, int match) {
 }
 
 // Bytes Initialize takes from its memory argument; every pool also keeps a
-// pointer for each item. The samplers are not counted.
+// pointer for each item. The items of pool5 are not counted.
 unsigned int EmParticleEngine::GetMemorySize(const ParticleCounts* counts) const {
     const unsigned int kPointer = sizeof(void*);
     return counts->pool0 * (0x110 + kPointer) + counts->pool1 * (0x90 + kPointer) +
@@ -366,7 +366,7 @@ void EmParticleEngine::createSamplers(unsigned int* index, EmMaterialContainer* 
                                       EmParticleNodeIterator* nodes) {
     if (!materials) return;
     for (const EMP_NODE* node = nodes->Next(); node; node = nodes->Next()) {
-        if (!(node->flags & EMP_NODE::FLAG_NO_TEXTURE)) {
+        if (node->flags & EMP_NODE::FLAG_TEXTURE) {
             const short count = node->texture_count;
             for (short i = 0; i < count; ++i) {
                 const int layer = i;

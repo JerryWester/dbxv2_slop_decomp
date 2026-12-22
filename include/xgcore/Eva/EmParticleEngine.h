@@ -93,7 +93,7 @@ struct EMP_TEXTURE;
 
 // Node of a particle file; offsets are from the node itself.
 struct EMP_NODE {
-    enum { FLAG_NO_TEXTURE = 0x200 };
+    enum { FLAG_TEXTURE = 0x200 };
 
     const EMP_NODE* GetNext() const {
         if (!next) return nullptr;
@@ -280,8 +280,8 @@ public:
         m_samplers.Release();
         m_pool4.Release();
         m_pool5.Release();
-        m_batches.Release();
         m_draw_batches.Release();
+        m_batches.Release();
     }
     __forceinline void DeleteParticle(EmParticle* particle) {
         EmScopedLock lock(m_particle_cs);
