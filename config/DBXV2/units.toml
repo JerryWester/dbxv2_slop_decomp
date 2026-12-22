@@ -194,6 +194,16 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Common/Chat/LogScrollView"
+complete = false
+functions = [
+  "0x1402a2300", "0x1402a2450", "0x1402a2500", "0x1402a2700",
+  "0x1402a2720", "0x1402a2820", "0x1402a2880", "0x1402a28e0",
+  "0x1402a2a70", "0x1402a2cc0", "0x1402a2d10", "0x1402a2d80",
+  "0x1402a2da0", "0x1402a3640",
+]
+
+[[unit]]
 name = "Game/Common/Chat/ScrollView"
 complete = false
 functions = [

@@ -5271,6 +5271,23 @@ discoveries = ["Both CharaCustomDefault (stride 0x38) and CharaCustomDefaultEx (
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Common/Chat/LogScrollView"
+band = 3
+reason = "#1593: all fourteen owned bodies recovered; nine exact (659/2,548 B). Four partials differ only by equivalent signed CMP/CMOV pairs; SetPos remains a register/loop-scheduling partial after final C678 real standard-member declaration."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x1402a2300", "0x1402a2450", "0x1402a2500", "0x1402a2700", "0x1402a2720", "0x1402a2820", "0x1402a2880", "0x1402a28e0", "0x1402a2a70", "0x1402a2cc0", "0x1402a2d10", "0x1402a2d80", "0x1402a2da0", "0x1402a3640"]
+scope_notes = "C665/C666/C671/C674-C678: fourteen roots, full2,548 B. C676 confirms InputChanged owns98 B in three unwind chunks; shared0ada10 remains external/canonical with zero new credit. All own bodies reviewed after claim/race/full baseline."
+class_recovery = "partial"
+recovery_notes = "Polymorphic no-base0xb0/alignment8 allocation asserted: Logger0x40 at+8, LogOggy0x50 at+0x48, line count+0x98, signed index+0x9c, cache+a0/fallback+a4/pending+a8. Logger prefix stores external context+0x38; internals/API and callee bodies remain opaque. C677 adds only friend LogScrollView to existing LogOggy; no field/type/implicit-ctor/body changes. Public payload return contracts are const wchar_t* from owned UTF16 loops."
+behavior = "Construct/reset logger and display lifetimes; forward update/init; clamp index and query value/payload; detect context/control changes and pending requests; assemble colored UTF16 text through public std::wstring and invoke opaque slot38; optionally copy146-byte record by value and tick handle slot1."
+elapsed_hours = 1.443
+iterations = 4
+deferred_reason = "Five clean partials remain. PayloadA/B93.33%,Value91.30%,Enable94.67% have only equivalent CMP operand order/dual CMOV; SetPos6.29% native1305/source1304 has loop induction/register/scheduling differences. Final matching round used C678 extern template real std::wstring::assign declaration, no SDK body/flag/stub; all9 exact preserved. External game/provider/member/CRT bodies and original literal/string/table contents unread; native game/EH execution unverified."
+discoveries = ["Four semantic source hypotheses: first8exact541B; removing unintended LogOggy value-init memset gives exact118-byte ctor and9exact659B; record146-byte by-value argument naturally reproduces aligned temporary and removes named-local GS frame. Five compiler invocations on original base: one min-macro spelling error plus four successful; fresh-main validation compile is not another matching round.", "C676 InputChanged chunks23+69+6 are one98-byte root; external141568158 assignment context,2f2460 control getter,2a44e0 folded getter remain declarations only. Total2548B, no truncation/padding or new roots.", "C678 standard extern template real wchar assign(const wchar_t*) fixes physical158980 helper without renaming it or inventing std implementation; natural assignment retained. Previous operator= trial was byte-identical to assign(ptr). No further clamp/Enable/SetPos retries.", "Four clamp partials prove all remaining bytes RAW-identical except five reversed signed-CMP/dual-CMOV pairs; signed comparison equivalence holds across full32-bit domain, and flags are dead/overwritten. Includes unchanged146-byte record copy and argument call sites.", "SetPos owned native/source deterministic mocked execution:1152 cases,12592 semantic call events,558384 instructions. Synthetic UTF16 SSO/heap/growth, unsigned wrapping/signed boundaries, line counts0/1/2/4, opaque slot38 doubles/tags and stack/nonvolatile restoration agree; caller-saved registers poisoned. No original data/provider execution.", "C678 fresh-main branch cef392ebcafc3159a7252bc4b870fe1ae8f00c6a; pre-apply full NJ163.608 s exit0/dry no work; authoritative baseline 10860 exact/49844 maps/872 source and target units copied. Original stacked9377 baseline/fourth source evidence retained. Stash apply only tail append conflict; preserved both upstream globals and own vtable symbols, source/header hashes unchanged."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Common/Chat/ScrollView"
 band = 3
 blockers = ["StateOpened has only register allocation, member-address hoisting and independent scheduling differences. Resume its matching only with new type/call-boundary or matched analogue evidence; no equivalent syntax retries."]

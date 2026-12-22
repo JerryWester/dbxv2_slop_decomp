@@ -11,6 +11,7 @@ public:
     virtual ~LogOggy();
 
 private:
+    friend class LogScrollView;  // C677: owned caller's inlined reset/handle access
     void* m_handle;  // 0x08, passed to the manager's slot 25 before clearing.
     unsigned __int64 m_unknown10;
     unsigned __int64 m_unknown18;
