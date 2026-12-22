@@ -811,6 +811,21 @@ discoveries = ["#1232: six functions, 1 exact, 3.94 hours, 2 iterations; its ope
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/CameraSsp"
+band = 4
+reason = "#1520: 8 functions, largest 2953 B (vf02). Camera sequences of an Ssp attack: vector code and fixed point times."
+scope_reviewed = true
+layout_known = true
+class_recovery = "partial"
+scope_functions = ["0x1400b7670", "0x1400b7900", "0x1400b7970", "0x1400b7990", "0x1400b79a0", "0x1400b7a20", "0x1400b7ad0", "0x1400b86d0"]
+scope_notes = "0x1400b7670-0x1400b8989 without 0x1400b7880 and 0x1400b8680, which are the destructor and the memory release of std::vector (as is 0x1400b7400, its growth). vf25 (0x1400b7990) was hidden in the symbol of 0x1400b7970."
+recovery_notes = "All listed functions have source. Member and method names other than vfNN are guesses from their use. What m_value3c4 is for has not been read."
+behavior = "Plays one of three sequences of steps for an Ssp attack: turn from the old camera to the line from the attacker to the target, or move along the members of the attack and then turn around them. Step lengths are shares of the whole time in 16.16 fixed point."
+deferred_reason = "7 of 8 exact. vf02 has the same steps, calls, member offsets and constants (85% of its instructions align); it differs in the order in which vectors are loaded and added. Next evidence: the original form of the vector helpers, as in CameraLocal and CameraEvent."
+discoveries = ["The elements of the step vectors have their own copy constructor: the growth function copies them member by member in a loop, and with it the constructor of the class is exact."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/CPacketSystemCombination"
 band = 2
 reason = "#1107 concrete shared packet prerequisite for#1104, manual exploration queue_rank1; full nine604bytes/largest131, band2/effort12.5078/medium. Actual RTTI in#1105 disproves initial Announce pairing: four actual Combination starts were already reviewed there, so not genuinely untouched. Changed evidence establishes actual CombinationNtc/Req provider used by event and shared validator bound by25 RTTI-validated packet vtables (nine local Combi/Combination plus16 other Gbb/Hit wrappers). No untouched ready work; remaining expanded NetDisconnect3/20.8789/full AllstarHUD3/21.3008 are larger. Ordinary ready EmRandom1/5.57,LobbyHudChapter1/6.07,NrtChoiceList2/3.58,MaterialUtil2/3.96,NrtChoiceRecord2/4.04 retain prior boundaries.9/9 listed exact604bytes under approved packet-only inline_level2 (#806)."
