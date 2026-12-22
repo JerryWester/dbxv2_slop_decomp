@@ -66,6 +66,7 @@ private:
     int m_unk448;                                     // +0x448
     float m_unk44c;                                   // +0x44c
     MatchingLobby::MMapSub3FE2E0 m_sub450;            // +0x450
+    unsigned char m_unk458[0x20];                     // +0x458, GetInstance allocates 0x478 bytes
 };
 
 }  // namespace Lobby

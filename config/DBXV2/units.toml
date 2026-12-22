@@ -851,6 +851,18 @@ inline_level = 2
 complete = true
 
 [[unit]]
+name = "Game/ContontoTV/Volume"
+functions = [
+  "0x1402fdbe0", "0x1402fdcf0", "0x1402fdd30", "0x1402fdd80",
+  "0x1402fdde0", "0x1402fdea0", "0x1402fdf50", "0x1402fe050",
+  "0x1402fe0a0", "0x1402fe0b0", "0x1402fe100", "0x1402fe300",
+  "0x1402fe410", "0x1402fe4d0", "0x1402fe550", "0x1402fe8a0",
+  "0x1402fe930", "0x1402febb0", "0x1402feed0", "0x1402ff030",
+]
+inline_level = 2
+complete = false
+
+[[unit]]
 name = "Game/Corn/CTransDataBuffer"
 complete = true
 functions = ["0x140766440", "0x140766500"]

@@ -11,6 +11,13 @@ template <class T>
 class CSingleton {
 public:
     virtual ~CSingleton() {}
+
+    // Creates the object on first use (0x1402fe050 for Lobby::CMap).
+    static T* GetInstance() {
+        if (!s_instance) s_instance = new (nullptr, -1, nullptr) T;
+        return s_instance;
+    }
+    static T* s_instance;
 };
 }  // namespace Lobby
 

@@ -5428,6 +5428,23 @@ discoveries = ["Reset destroys the object and constructs it again in place, with
 
 [[unit]]
 module = "DBXV2"
+name = "Game/ContontoTV/Volume"
+band = 4
+reason = "Claim #1609: prospective class from RTTI vtables 0x140fccb60 and 0x140fccb48. 12/20 exact with MSVC v141; the other eight are written out and documented."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Every body from the constructor 0x1402fdbe0 to the hold state 0x1402ff030. 0x1402fe050 is the lobby map's CSingleton::GetInstance, emitted here first. Map lookups are called by address-based name and were not read; DLCDownloadSession is not used here."
+scope_functions = ["0x1402fdbe0", "0x1402fdcf0", "0x1402fdd30", "0x1402fdd80", "0x1402fdde0", "0x1402fdea0", "0x1402fdf50", "0x1402fe050", "0x1402fe0a0", "0x1402fe0b0", "0x1402fe100", "0x1402fe300", "0x1402fe410", "0x1402fe4d0", "0x1402fe550", "0x1402fe8a0", "0x1402fe930", "0x1402febb0", "0x1402feed0", "0x1402ff030"]
+class_recovery = "partial"
+recovery_notes = "Complete layout (0xe8 bytes) and ownership. Names are guesses from use; the meaning of the third and fourth gain is unknown. GetMainCamera and the parameter file LBY.ctvvmpd fix the meaning of the ranges."
+behavior = "Balance between a television in the lobby and the lobby's own music: collects the televisions of the map, takes the nearest one's distance and two angles, turns them into gains through the ranges and curves of LBY.ctvvmpd, and fades to fixed gains for the full screen view and back."
+elapsed_hours = 1.0
+iterations = 30
+discoveries = ["inline_level 2 is needed: Reset inlines the constructor, and GetGains calls MakeRate once and inlines the other three uses.", "A struct returned through a hidden pointer although it has 8 bytes (MakeRate) has a user-declared constructor.", "A local reference to next_phase moves its store after the fade's copy as in the game.", "SetPhase, Stop and Start save rbx one home slot lower than the game, which suggests an unused 8-byte local whose address is taken; lambdas, reference parameters, tuple and pair were tried without effect."]
+deferred_reason = "LeaveScreen, EnterScreen, Stop, Start and SetPhase have the exact size and differ in one store's position or the register save slot; GetGains has the exact size and differs in where the measured value is loaded. CollectSources (0x30c of 0x350 bytes) and UpdateListener (0x29e of 0x313 bytes) have the same operations but the vector components are kept in other registers. Another attempt needs the game's vector helper types, for example from another matched unit that builds vectors by component."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Corn/CTransDataBuffer"
 band = 2
 reason = "Issue #321: untouched DBXV2 prospective exploration rank 833, band 2, effort 9.68/low confidence; earlier entries are generated-only scopes without reviewed boundaries, TextureResource is blocked by #317, and allocation policy by #267/#268. Operator fresh-TU preference; required v141 compiler installed. Review establishes real one-slot virtual destructor class and two owned raw buffers, without opaque shared-cache prerequisites."
