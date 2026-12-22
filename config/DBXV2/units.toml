@@ -5841,6 +5841,16 @@ complete = true
 functions = ["0x1407ae8a0", "0x1407aea20", "0x1407aebc0"]
 
 [[unit]]
+name = "Game/Menu/AutoTalk"
+complete = false
+functions = [
+  "0x1404ddc90", "0x1404ddd70", "0x1404dddc0", "0x1404dde30",
+  "0x1404dde80", "0x1404dded0", "0x1404ddef0", "0x1404ddf20",
+  "0x1404de0f0", "0x1404de1c0", "0x1404de1d0", "0x1404de320",
+  "0x1404de440", "0x1404de500", "0x1404de520", "0x1404de690",
+]
+
+[[unit]]
 name = "Game/Menu/CQuestSort"
 complete = true
 functions = [

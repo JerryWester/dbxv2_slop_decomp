@@ -10842,6 +10842,23 @@ discoveries = ["Claim #398 is the first action attempt. Chose untouched explorat
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/AutoTalk"
+band = 3
+reason = "#1726: sixteen functions, the largest with 464 bytes; file loading, a state machine and one owned window."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1726: RTTI names ao::CProc<AutoTalk> as the only parent; vtables 0x1410aa408 and 0x1410aa420, Proc is folded with 0x1402a53c0. All functions of the class are listed. 0x1404ddc00 (destroys a range of strings) and 0x1404de800 (vector of CSAvaterEffect) are STL instances and stay out."
+scope_functions = ["0x1404ddc90", "0x1404ddd70", "0x1404dddc0", "0x1404dde30", "0x1404dde80", "0x1404dded0", "0x1404ddef0", "0x1404ddf20", "0x1404de0f0", "0x1404de1c0", "0x1404de1d0", "0x1404de320", "0x1404de440", "0x1404de500", "0x1404de520", "0x1404de690"]
+class_recovery = "partial"
+recovery_notes = "All members and functions are written. Menu::Talk is only an interface here: its functions 0x1405f3ff0..0x1405f6db0 stay unread, so the arguments of its start function 0x1405f5420 have no meaning yet. Names are guesses."
+behavior = "Talk window without input: loads the talk sprites and optionally the face texture of a character, creates the window, shows one text, replaces the text while it is open, and deletes the window when it has closed."
+elapsed_hours = 0.11
+iterations = 30
+discoveries = ["#1726: std::string path(literal, 16) inlines the whole construction as retail does, path(literal) calls assign; whether the original gave the length is not proven.", "#1726: a named pointer to the record keeps lea of the name before the length loop; a pointer to the name itself folds the offset into the loop.", "#1726: tried for SetText: operator=, assign with and without the length, at and front, /Ob1 and /Ob2; for DeleteTalk: swap in both directions, std::swap, move assignment, /Ob1 and /Ob2."]
+deferred_reason = "#1726: DeleteTalk and SetText have the right behaviour and differ only in inlining. Retail calls the helper 0x1404ddc00 that destroys the strings after the swap, cl inlines it; retail inlines std::wstring::assign(pointer, count) with its reallocation in SetText, cl calls it. Retry when a unit shows what decides the inlining of assign; ImageFull (#1702) and PhotoButton (#1720) have the same difference."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/CQuestSort"
 band = 2
 reason = "#1528: class expansion of the prospective Game/Menu/QuestSort (exploration, band 2). 46-slot vtable with small own bodies; 47/47 listed functions exact with MSVC v141."
@@ -11675,7 +11692,7 @@ scope_functions = ["0x1407a3250", "0x1407a3330", "0x1407a33a0", "0x1407a33c0", "
 class_recovery = "partial"
 recovery_notes = "All functions are written. Eight bytes at 0x1d8 are unknown; the constructor leaves them unset, as in OggyBaseSe. Names are guesses."
 behavior = "Button guide of the photo menus: builds the line of button icons and captions for one of fourteen guides, with other icons for the keyboard, when the guide or the controller changes."
-elapsed_hours = 0.4
+elapsed_hours = 0.16
 iterations = 29
 discoveries = ["#1720: tried for the inlined clearing: clear, erase, resize, assign with a count or a string, replace, insert, and /Ob1; clear and erase store the length before they take the pointer, retail does it the other way round as assign(pointer, count) does.", "#1720: a case with the body of the default keeps its own entry in the jump table; case 0 grouped with default is dropped from it."]
 deferred_reason = "#1720: UpdateGuide has the right behaviour, branches and calls, but retail inlines std::wstring::assign(L\"\", 0) after the swap and cl calls it here. Retry when a unit shows how retail inlines assign(pointer, count); the constructor of ImageFull (#1702) has the same difference."
@@ -14693,7 +14710,7 @@ scope_functions = ["0x14065fc20", "0x14065fd90", "0x14065fe00", "0x14065feb0", "
 class_recovery = "partial"
 recovery_notes = "All members and functions of the class are written; the names are guesses. MenuOption now uses this class instead of its own stand-in."
 behavior = "Seven-row selection list shared by about thirty menus: texts with a value and a mark per row, sent to the movie when it scrolls, plus the scroll marker and the cursor."
-elapsed_hours = 0.2
+elapsed_hours = 0.04
 iterations = 2
 discoveries = ["#1713: CmnList is TtlCmnList (#684) with one more vector, the marks in UI slots 17..23; event 3 sends the value of the chosen row to slot 27 instead of playing a sound."]
 
@@ -15755,7 +15772,7 @@ scope_functions = ["0x140615410", "0x140615510", "0x140615570", "0x1406155b0", "
 class_recovery = "partial"
 recovery_notes = "All members and functions are written. The two lobby objects are opaque views (0x140446900 and 0x1403b3d80 are their constructors); names are guesses."
 behavior = "Button guide over the television of the lobby: opens and closes its movie, and rebuilds the guide text from the lobby's message file when the mode or the buttons change."
-elapsed_hours = 0.2
+elapsed_hours = 0.06
 iterations = 10
 discoveries = ["#1717: text.assign(f()) inlines the move of a returned std::wstring at /Ob2, text = f() calls operator=(basic_string&&).", "#1717: a store of the terminator without a change of the length is an append of an empty literal."]
 
