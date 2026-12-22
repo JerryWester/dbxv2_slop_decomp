@@ -14853,6 +14853,23 @@ deferred_reason = "9 of 57 listed functions differ. RemoveListener, vf05, vf06: 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/RecordMaster"
+band = 4
+reason = "#1688: eleven functions of one class, largest 2126 bytes with four row loops and a local vector."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1688: RTTI names Menu::OggyBaseSe as the only parent; vtable 0x1410c8e68. Deleting destructor, vf09, vf11, vf17 (0x1405bfcd0, missing from the generated map) and the helpers 0x1405bfd40..0x1405c0d10. Not written and only declared: the constructor 0x1405bf930 and 0x1405bff80 (save system) and 0x1405c0f60 (tests content requirements)."
+scope_functions = ["0x1405bfbf0", "0x1405bfcd0", "0x1405bfd10", "0x1405bfd40", "0x1405bfd70", "0x1405bfe10", "0x1405c01c0", "0x1405c0a10", "0x1405c0ae0", "0x1405c0be0", "0x1405c0d10"]
+class_recovery = "partial"
+recovery_notes = "Partial: SendTexts 0x1405c01c0 (2117 of 2126 bytes; same calls and branch directions, the row count and the spilled slot bases are in other registers, and v141 multiplies the second level by -2.5 and subtracts it from one where retail multiplies by 2.5 and adds one) and GetQuests 0x1405c0ae0 (same size, two registers swapped)."
+behavior = "Master page of the record screen: twelve rows with state, name, portrait, training level in percent, second level above 100 percent and the four quests of each master, plus the percentage of all master quests. The movie reports a new first row through vf17."
+elapsed_hours = 0.6
+iterations = 45
+discoveries = ["#1688: the 0x508-byte RecordStatsData starts with 40 packed four-byte master records and holds the training points at 0x4fc, the current master at 0x500 and the training step at 0x504.", "#1688: `value / total * 100.0f` with total 100 and an int value keeps the conversion to float and back in v141; with an unsigned short value it is folded away.", "#1688: an early return for a negative index makes GetMasterName exact; the same test around the loop gives a tail call.", "#1688: RecordMaster ends at 0xad0, a multiple of 16, so it says nothing about the alignment of Menu::OggyBase."]
+deferred_reason = "Register assignment only in GetQuests; SendTexts needs the source form that keeps the factor 2.5 positive."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/RecordStats"
 band = 3
 reason = "#1676: nine functions of one class, largest 1232 bytes with fourteen formatted texts."

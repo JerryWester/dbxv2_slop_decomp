@@ -22,6 +22,7 @@ public:
     // Shows the gauge kind, the level and the progress (percent) of
     // `experience` towards the next level threshold.
     void SetLevel(int level, int experience);  // 0x14060dbc0
+    void sub_14060dbb0();                      // sets UI slot 3, folded
 
 public:
     int m_kind1f0;                            // +0x1f0, UI slot 0
