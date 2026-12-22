@@ -3574,7 +3574,7 @@
 0x1400cb3f0 0x183 frag_1400cb3f0 kind=frag
 0x1400cb573 0xb3 frag_1400cb573 kind=frag
 0x1400cb626 0x55 frag_1400cb626 kind=frag
-0x1400cb680 0x2e34 XG::Game::Battle::Mob::vf70 kind=func  # guess
+0x1400cb680 0x2e34 ?vf70@Mob@Battle@Game@XG@@UEAA?AUMobHitReaction@234@PEAUMobHitList@234@PEAUMobHitReport@234@@Z kind=func
 0x1400ce4c0 0x586 ?vf76@Mob@Battle@Game@XG@@UEAAXPEBUMobHitReaction@234@@Z kind=func
 0x1400ce4d1 0xf frag_1400ce4d1 kind=frag
 0x1400ce4e0 0x334 frag_1400ce4e0 kind=frag

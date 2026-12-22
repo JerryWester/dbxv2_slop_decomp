@@ -11,6 +11,13 @@ struct MobStatsB0 {
     void ResetAdditive();        // 0x14006a720
     void ResetMultiplicative();  // 0x14006ad30
 
+    // Factors of the damage and the stamina of a hit (GUESS: names).
+    float Func117E00(int index, int isEcho);            // sub_140117e00
+    float Func118080(int index, int slot, int isEcho);  // sub_140118080
+    float Func117F90(int index, int isEcho);            // sub_140117f90
+    float Func118220(int index, int slot, int isEcho);  // sub_140118220
+    float Func117F40();                                 // sub_140117f40
+    float Func117EF0();                                 // sub_140117ef0
     int HasPartner();            // sub_140118440: m_partner300 >= 0 (GUESS)
     class Mob* GetPartner();     // sub_1401183c0 (GUESS)
     float Func17E80(int index);  // sub_140117e80
@@ -76,7 +83,7 @@ struct MobStatsB0 {
     int m_idleActionAir34;  // +0x034; Mob+0xe4; the same in the air
     float m_actionRate38;  // +0x038; Mob+0xe8; speed of the actions while bit4 is set
     float m_kiGainScale3c;  // +0x03c; Mob+0xec
-    unsigned char m_pad40[0x04];  // +0x040
+    float m_staminaScale40;  // +0x040; Mob+0xf0; scales the stamina its hits take while bit4 is set
     float m_damageScale44;  // +0x044; Mob+0xf4; scales damage taken while bit4 of m_flags00 is set
     unsigned char m_pad48[0x04];  // +0x048
     int m_level04c;  // +0x04c; Mob+0xfc; GetBoostedFactor scales with it (GUESS: name)
