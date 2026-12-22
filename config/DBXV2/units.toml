@@ -224,6 +224,19 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Common/Chat/LogView"
+complete = false
+functions = [
+  "0x1402a2380",
+  "0x1402a2490",
+  "0x1402a2560",
+  "0x1402a2710",
+  "0x1402a27b0",
+  "0x1402a2ad0",
+  "0x1402a3790",
+]
+
+[[unit]]
 name = "Game/Common/Chat/LogWindow"
 complete = false
 functions = [
@@ -254,6 +267,22 @@ functions = [
   "0x1402a5f30",
   "0x1402a5fe0",
   "0x1402a6200",
+]
+
+[[unit]]
+name = "Game/Common/Chat/Logger"
+complete = false
+functions = [
+  "0x1402a3e00",
+  "0x1402a3f80",
+  "0x1402a3fb0",
+  "0x1402a4020",
+  "0x1402a4480",
+  "0x1402a44f0",
+  "0x1402a4560",
+  "0x1402a4590",
+  "0x1402a45c0",
+  "0x1402a46d0",
 ]
 
 [[unit]]
