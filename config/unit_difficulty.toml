@@ -14024,6 +14024,21 @@ discoveries = ["A creator is exact only when the class constructor is external t
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/PopupSort"
+band = 2
+reason = "#1600: exploration queue, class expansion of the deleting-destructor-only class. 10/10 functions exact with MSVC v141 and inline_level 2."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Vtable 0x1410c3478 (18 slots): own slots are the deleting destructor, vf09, vf11, vf13 and vf14. The constructor and the four other methods are called only by ItemList code. The neighbors are a vector instantiation (0x14058e3f0) and the PopupVoice constructor 0x14058ead0."
+scope_functions = ["0x14058e5d0", "0x14058e6c0", "0x14058e740", "0x14058e780", "0x14058e7c0", "0x14058e810", "0x14058e850", "0x14058e860", "0x14058e9d0", "0x14058ea10"]
+class_recovery = "partial"
+recovery_notes = "The type of the owned menu at 0x1f0 is a guess from the page call 0x140656490; nothing here creates it. The table of sort orders (20 kinds of 10 orders) and the text keys were read from the image; the meaning of the kinds and orders is not known. The object size (0x218 here) was not checked against its allocation in ItemList. The push_back in Open calls 0x14058e3f0, the growth function of a vector of four-byte elements; it inlines the allocator that our instantiation calls, so it is a separate copy from 0x14004bce0 and stays unlisted as library code."
+behavior = "Sort dialog of the item lists: Open collects the sort orders that the item kind offers and writes title, names and count to the movie, the select event stores the picked row, GetOrder translates it to the sort order."
+iterations = 2
+discoveries = ["A copy of the loop counter is pushed into the vector; pushing the counter itself keeps it in memory."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/PopupVoice"
 band = 2
 blockers = ["Needs evidence about the save-record setter's call boundary before another attempt; see deferred_reason."]

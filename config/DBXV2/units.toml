@@ -5180,6 +5180,16 @@ complete = true
 functions = ["0x1407af090", "0x1407af260", "0x1407af2c0", "0x1407af380", "0x1407af3a0", "0x1407af4d0"]
 
 [[unit]]
+name = "Game/Menu/PopupSort"
+complete = true
+inline_level = 2
+functions = [
+  "0x14058e5d0", "0x14058e6c0", "0x14058e740", "0x14058e780",
+  "0x14058e7c0", "0x14058e810", "0x14058e850", "0x14058e860",
+  "0x14058e9d0", "0x14058ea10",
+]
+
+[[unit]]
 name = "Game/Menu/PopupVoice"
 complete = false
 functions = ["0x14058ead0", "0x14058ebc0", "0x14058ec10", "0x14058ec90", "0x14058ecc0", "0x14058ecd0", "0x14058ecf0"]
