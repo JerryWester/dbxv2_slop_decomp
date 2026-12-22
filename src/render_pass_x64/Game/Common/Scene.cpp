@@ -44,10 +44,10 @@ void Scene::EnablePrevCamera(int enable) { m_prev_camera_enabled = enable; }
 void Scene::EnablePrevCameraManaging(int enable) { m_prev_camera_managed = enable; }
 void Scene::EnableUpdateLightUI(int enable) { m_update_light_ui = enable; }
 
-Eva::EmLight* Scene::GetBGLight() { return getSceneParameter().lights[2]; }
+Eva::EmLight* Scene::GetBGLight() { return getSceneParameter().bg_light; }
 
 void Scene::GetBGLightRotDir(Eva::EmVector& dir) const {
-    dir = getSceneParameter().light_dirs[2].rot_dir;
+    dir = getSceneParameter().bg_light_dir.rot_dir;
 }
 
 unsigned int Scene::GetCharaSubBufferDrawAssignment(unsigned int index) const {
@@ -67,7 +67,7 @@ void Scene::GetDfdAutoAdjustment(DfdAaParam& param) const {
     param = getSceneParameter().dfd_auto_adjustment;
 }
 
-void Scene::GetDiffuseVFX(Eva::EmVector& color) const { color = getSceneParameter().diffuse_vfx; }
+void Scene::GetDiffuseVFX(Eva::EmVector& color) const { color = getSceneParameter().vfx_light.unk20; }
 
 void Scene::GetEffectEdgeCommonParam(EffectEdgeCommonParam& param) const {
     param = m_effect_edge_common;
@@ -111,8 +111,8 @@ void Scene::GetScreenDivision(ScreenDivisionParam& param) const { param = m_scre
 void Scene::GetShimmerDof(ShimmerDOFParam& param) const { param = getSceneParameter().shimmer_dof; }
 Scene::SmallSceneType Scene::GetSmallSceneType() const { return m_small_scene_type; }
 void Scene::GetSoftParticle(SoftParticleParam& param) const { param = getSceneParameter().soft_particle; }
-Eva::EmVector Scene::GetVFXLightDir() const { return getSceneParameter().vfx_light_dir; }
-Eva::EmVector Scene::GetVFXLightRotDir() const { return getSceneParameter().vfx_light_rot_dir; }
+Eva::EmVector Scene::GetVFXLightDir() const { return getSceneParameter().vfx_light.direction; }
+Eva::EmVector Scene::GetVFXLightRotDir() const { return getSceneParameter().vfx_light.rot_dir; }
 
 void Scene::Initialize() {
     InitConfig config;
@@ -171,7 +171,23 @@ void Scene::Render(Eva::EmDrawContext* context, unsigned int pass) {
     if (m_rendering_functor) m_rendering_functor->Render(context, pass);
 }
 
-void Scene::ResetRenderingFunctor() {
+Scene::Scene()
+    : m_rendering_functor(nullptr), m_rendering_functor_owned(0), m_init_flags(0),
+      m_clear_color(Eva::EmMathConst::vZero), m_light_index(0), m_update_light_ui(0), m_env_map(nullptr),
+      m_system_time(0.0f), m_prev_camera_enabled(0), m_prev_camera_managed(0), m_chara_sub_buffer_assignments(),
+      m_bg_transparent(0), m_unk1ad8(1), m_small_scene_type(static_cast<SmallSceneType>(0)),
+      m_large_scene_type(static_cast<LargeSceneType>(0)), m_large_scene_texture(0), m_unk1ae8(1), m_cast_shadow_map(1),
+      m_cast_reflect_map(1), m_cast_refract_map(0), m_cast_velocity_map(0), m_frustum_culling(1), m_disp_axes(0),
+      m_disp_grid(0), m_grid_num(10), m_projection_offset_x(0.0f), m_projection_offset_y(0.0f), m_not_draw_fog(0),
+      m_env_toon_enabled(0), m_env_toon_texture_id(-1), m_unlit_env_toon_created(0), m_noise_texture_id(-1),
+      m_scene_parameter_id(0), m_singletons(nullptr) {}
+
+Scene::~Scene() {
+    Finalize();
+    ResetRenderingFunctor();
+}
+
+inline void Scene::ResetRenderingFunctor() {
     if (m_rendering_functor) {
         if (m_rendering_functor_owned) delete m_rendering_functor;
         m_rendering_functor = nullptr;
@@ -219,7 +235,7 @@ void Scene::SetLightDir(int index, float x, float y, float z) {
 }
 
 void Scene::SetBGLightDir(float x, float y, float z) {
-    Eva::EmLight* light = getSceneParameter().lights[2];
+    Eva::EmLight* light = getSceneParameter().bg_light;
     if (light)
         light->m_direction = normalizedSceneDirection(x, y, z);
 }
@@ -256,12 +272,12 @@ void Scene::SetLightRotDir(int index, float pitch, float yaw) {
 }
 
 void Scene::SetBGLightRotDir(float pitch, float yaw) {
-    Eva::EmLight* light = getSceneParameter().lights[2];
+    Eva::EmLight* light = getSceneParameter().bg_light;
     if (light) {
         Eva::EmMatrix rotation;
         sub_18003e920(&rotation, pitch * 0.017453292f, yaw * 0.017453292f, 0.0f);
         light->m_direction = rotatedSceneLightDirection(rotation);
-        getSceneParameter().light_dirs[2].rot_dir.Set(pitch, yaw, 0.0f, 0.0f);
+        getSceneParameter().bg_light_dir.rot_dir.Set(pitch, yaw, 0.0f, 0.0f);
     }
 }
 
@@ -290,7 +306,7 @@ void Scene::SetDfdAutoAdjustment(const DfdAaParam& param) {
     getSceneParameter().dfd_auto_adjustment = param;
 }
 
-void Scene::SetDiffuseVFX(const Eva::EmVector& color) { getSceneParameter().diffuse_vfx = color; }
+void Scene::SetDiffuseVFX(const Eva::EmVector& color) { getSceneParameter().vfx_light.unk20 = color; }
 
 void Scene::SetEffectEdgeCommonParam(const EffectEdgeCommonParam& param) {
     m_effect_edge_common = param;
@@ -427,10 +443,10 @@ void Scene::ChangeSceneParameter(const unsigned int& id) {
     m_scene_parameter_id = id;
     for (unsigned int i = 0; i < 2; ++i) {
         for (unsigned int j = 0; j < 2; ++j) lighting->DisableLight(m_scene_parameters[i].lights[j], 0);
-        lighting->DisableLight(m_scene_parameters[i].lights[2], 1);
+        lighting->DisableLight(m_scene_parameters[i].bg_light, 1);
     }
     for (unsigned int j = 0; j < 2; ++j) lighting->EnableLight(getSceneParameter().lights[j], 0);
-    lighting->EnableLight(getSceneParameter().lights[2], 1);
+    lighting->EnableLight(getSceneParameter().bg_light, 1);
     lighting->SetMainCharaLight(getSceneParameter().lights[0]);
 }
 
@@ -639,7 +655,7 @@ void Scene::ApplyCharaSubBufferDrawParam(unsigned int index, Eva::EmDrawContext*
     if ((param.draw_type & 3) || param.back_type == 2) {
         float c62[4] = { param.unk10.r, param.unk10.g, param.unk10.b, param.unk10.a };
         gdc->SetPixelShaderConstantF(0x62, c62, 1);
-        float c76[4] = { param.unk20[0], param.unk20[1], param.unk20[2], 1.0f };
+        float c76[4] = { param.unk20.x, param.unk20.y, param.unk20.z, 1.0f };
         gdc->SetPixelShaderConstantF(0x76, c76, 1);
     }
     if (param.draw_type & 6) {
@@ -714,7 +730,7 @@ extern int sub_18003c250(const Eva::EmVector* dir);
 
 void Scene::MakeLightMatrix(Eva::EmMatrix& out_view, Eva::EmMatrix& out_proj) {
     SceneParameters& sp = getSceneParameter();
-    Eva::EmVector dir = sp.lights[2]->m_direction;
+    Eva::EmVector dir = sp.bg_light->m_direction;
     if (sub_18003c250(&dir)) return;
     ApplyShadowParam(sp.shadow_param);
     m_shadow.calcBegin(sp.main_camera.camera, dir);
@@ -892,8 +908,8 @@ void Scene::FinalizeLight() {
     LightingInterface* lighting = LightingInterface::GetInstancePtr();
     for (unsigned int i = 0; i < 2; ++i) {
         if (lighting) {
-            lighting->RemoveLight(m_scene_parameters[i].lights[2]);
-            m_scene_parameters[i].lights[2] = nullptr;
+            lighting->RemoveLight(m_scene_parameters[i].bg_light);
+            m_scene_parameters[i].bg_light = nullptr;
             for (unsigned int j = 0; j < 2; ++j) {
                 lighting->RemoveLight(m_scene_parameters[i].lights[j]);
                 // Retail clears lights[0] rather than lights[j] inside the loop; keep as-is.
@@ -920,7 +936,7 @@ void Scene::applyCharaSubBufferDrawFigureParam(const CharaSubBufferDrawParam::Fi
     c[1] = param.f1;
     c[2] = param.f2;
     c[3] = param.f3;
-    Eva::EmVector dir = getSceneParameter().lights[2]->m_direction;
+    Eva::EmVector dir = getSceneParameter().bg_light->m_direction;
     c[4] = -dir.x;
     c[5] = -dir.y;
     c[6] = -dir.z;
@@ -1077,11 +1093,11 @@ void Scene::PreRenderMain() {
     System::RenderSettingDesc desc;
     System::RenderSettings::GetDesc(desc);
     if (desc.unk0c <= 0) {
-        sp.shadow_param.unk10.x = 1.0f;
-        sp.shadow_param.unk10.y = 1.0f;
-        sp.shadow_param.unk10.z = 1.0f;
+        sp.shadow_param.unk10.r = 1.0f;
+        sp.shadow_param.unk10.g = 1.0f;
+        sp.shadow_param.unk10.b = 1.0f;
     }
-    gdc->SetVertexShaderConstantF(0x31, &sp.shadow_param.unk10.x, 1);
+    gdc->SetVertexShaderConstantF(0x31, &sp.shadow_param.unk10.r, 1);
     float shadow_far = m_shadow.getShadowFar();
     float sf[4] = { shadow_far * sp.shadow_param.unk40, shadow_far, 0.0f, 0.0f };
     ctx->GetGDC()->SetPixelShaderConstantF(0x82, sf, 1);
@@ -1091,7 +1107,7 @@ void Scene::PreRenderMain() {
         Eva::EmShaderContext* sc2 = ctx->GetShaderContext();
         const GlareParam* g = &getSceneParameter().glare;
         if (g) {
-            sc2->SetMrtGlareEnable(1, &g->v[0].x, reinterpret_cast<const Eva::EmColor*>(&g->v[1]), &g->v[2].x, 0);
+            sc2->SetMrtGlareEnable(1, &g->unk00, &g->color, &g->unk20, 0);
         } else {
             sc2->SetMrtGlareEnable(0, nullptr, nullptr, nullptr, 0);
         }
@@ -1133,8 +1149,9 @@ void Scene::Finalize() {
 void Scene::Initialize(const InitConfig& config) {
     Eva::EmShaderContext* sc = Eva::EmDraw::GetInstance()->GetContext(0)->GetShaderContext();
     m_init_flags = config.flags;
-    m_singletons = XG_NEW SingletonObjList(8);
-    m_singletons->push_back(XG_NEW SingletonObj<LightingInterface>(XG_NEW LightingInterface()));
+    SingletonObjList* singletons = XG_NEW SingletonObjList(8);
+    m_singletons = singletons;
+    singletons->push_back(XG_NEW SingletonObj<LightingInterface>(XG_NEW LightingInterface()));
     LightingInterface::InitConfig light_cfg;
     light_cfg.value = config.flags;
     LightingInterface::GetInstancePtr()->Initialize(light_cfg);
@@ -1143,10 +1160,10 @@ void Scene::Initialize(const InitConfig& config) {
     lighting->SetHemiSphere(0, one, one, one);
     lighting->SetRimColor(one, 0.0f, 1.0f);
     lighting->SetHemiSphere(1, one, one, one);
-    lighting->SetHemiSphere(2,
-                            Eva::EmVector(0.5f, 0.65f, 0.75f, 0.6f),
-                            Eva::EmVector(0.826f, 0.697f, 0.573f, 0.6f),
-                            Eva::EmVector(1.0f, 0.789f, 0.642f, 1.2f));
+    Eva::EmVector sky(0.5f, 0.65f, 0.75f, 0.6f);
+    Eva::EmVector side(0.826f, 0.697f, 0.573f, 0.6f);
+    Eva::EmVector ground(1.0f, 0.789f, 0.642f, 1.2f);
+    lighting->SetHemiSphere(2, sky, side, ground);
     m_grass_action.Initialize();
     m_env_toon.Initialize();
     m_env_toon_enabled = 1;
@@ -1202,7 +1219,7 @@ void Scene::Initialize(const InitConfig& config) {
         sp.lights[0] = l0;
         sp.lights[1] = nullptr;
         lighting->SetMainCharaLight(l0);
-        sp.lights[2] = lighting->AddLight(1, 0, 0);
+        sp.bg_light = lighting->AddLight(1, 0, 0);
         Eva::EmColor white;
         white.r = 1.0f; white.g = 1.0f; white.b = 1.0f; white.a = 1.0f;
         for (int j = 0; j < 2; ++j) {
@@ -1213,23 +1230,20 @@ void Scene::Initialize(const InitConfig& config) {
                 sp.light_dirs[j].direction = dir;
             }
         }
-        if (sp.lights[2]) {
-            sp.lights[2]->m_direction = dir;
-            sp.lights[2]->m_diffuse = white;
-            sp.lights[2]->m_specular = white;
-        }
-        sp.fog.v[0].x = *reinterpret_cast<const float*>(&m_unk1ad8);
-        sp.fog.v[1] = one;
-        sp.fog.v[2] = one;
-        sp.fog.v[3].x = 10.0f;
-        sp.fog.v[3].y = 20.0f;
-        int i1 = 1;
-        sp.height_fog.v[0].x = *reinterpret_cast<const float*>(&i1);
-        sp.height_fog.v[0].y = *reinterpret_cast<const float*>(&i1);
-        sp.height_fog.v[0].z = 10.0f;
-        sp.height_fog.v[0].w = 0.0f;
-        sp.height_fog.v[1].x = 10.0f;
-        sp.height_fog.v[1].y = 20.0f;
+        sp.bg_light->m_direction = dir;
+        sp.bg_light->m_diffuse = white;
+        sp.bg_light->m_specular = white;
+        sp.fog.enable = 1;
+        sp.fog.color = one;
+        sp.fog.unk20 = one;
+        sp.fog.near_z = 10.0f;
+        sp.fog.far_z = 20.0f;
+        sp.height_fog.enable = 1;
+        sp.height_fog.unk04 = 1;
+        sp.height_fog.unk08 = 10.0f;
+        sp.height_fog.unk0c = 0.0f;
+        sp.height_fog.near_z = 10.0f;
+        sp.height_fog.far_z = 20.0f;
         sp.shadow_param.unk44 = 0.00006f;
         sp.shadow_param.perspective = 1;
         sp.shadow_param.lispsm = 0;
@@ -1240,22 +1254,32 @@ void Scene::Initialize(const InitConfig& config) {
         sp.shadow_param.adjust_near_clip_coeff = 0.0f;
         sp.shadow_param.adjust_near_clip_threshold = 0.85f;
         sp.shadow_param.scene_aabb_enable = 0;
-        sp.shadow_param.scene_aabb_min = Eva::EmVector(10000.0f, 10000.0f, 10000.0f, 1.0f);
-        sp.shadow_param.scene_aabb_max = Eva::EmVector(-10000.0f, -10000.0f, -10000.0f, 1.0f);
+        sp.shadow_param.scene_aabb_min.Set(10000.0f, 10000.0f, 10000.0f, 1.0f);
+        sp.shadow_param.scene_aabb_max.Set(-10000.0f, -10000.0f, -10000.0f, 1.0f);
         sp.shadow_param.force_scene_min_y = 0;
         sp.shadow_param.scene_min_y = -10000.0f;
         Eva::EmVector z = Eva::EmMathConst::vZero;
         sp.glare_chara = *reinterpret_cast<const Eva::EmColor*>(&z);
-        sp.dfd_auto_adjustment = DfdAaParam();
+        sp.dfd_auto_adjustment.enable = 0;
+        sp.dfd_auto_adjustment.v0 = 0.0f;
+        sp.dfd_auto_adjustment.v1 = 0.0f;
+        sp.dfd_auto_adjustment.v2 = 0.0f;
+        sp.dfd_auto_adjustment.v3 = 0.0f;
         sp.bg_fill = BgFillParam();
         sp.bg_fill_pe = BgFillParam();
-        sp.hud_chara_edge = HUDCharaEdgeParam();
-        sp.shimmer_dof.enable = 0;
-        sp.shimmer_dof.v = 0.0f;
-        sp.filter.v[0] = 0.0f;
+        sp.hud_chara_edge.enable = 0;
+        sp.hud_chara_edge.mode = 0;
+        sp.hud_chara_edge.unk08 = 3.0f;
+        sp.hud_chara_edge.unk0c = 6.0f;
+        sp.hud_chara_edge.unk10 = 5.0f;
+        sp.hud_chara_edge.unk14 = 50.0f;
+        sp.hud_chara_edge.color.Set(0.698f, 1.0f, 0.292f, 1.0f);
+        for (int j = 0; j < 32; ++j) sp.hud_chara_edge.flags[j] = 0;
+        sp.shimmer_dof = ShimmerDOFParam();
         sp.filter.v[1] = 0.99945f;
         sp.filter.v[2] = 1.0f;
         sp.filter.v[3] = 1.0f;
+        sp.filter.v[0] = 0.0f;
     }
     ScreenDivisionParam sdiv;
     sdiv.num = 1;
@@ -1283,7 +1307,7 @@ void Scene::SetMrtGlare(Eva::EmDrawContext* context, GlareTarget target) {
     default: break;
     }
     if (g) {
-        sc->SetMrtGlareEnable(1, &g->v[0].x, reinterpret_cast<const Eva::EmColor*>(&g->v[1]), &g->v[2].x, 0);
+        sc->SetMrtGlareEnable(1, &g->unk00, &g->color, &g->unk20, 0);
     } else {
         sc->SetMrtGlareEnable(0, nullptr, nullptr, nullptr, 0);
     }
@@ -1314,14 +1338,14 @@ void Scene::ResetEffectEdgeParam() {
 void Scene::SetVFXLightDir(float x, float y, float z) {
     Eva::EmVector dir(x, y, z, 0.0f);
     normalizeScene(dir);
-    getSceneParameter().vfx_light_dir.v = dir.v;
+    getSceneParameter().vfx_light.direction.v = dir.v;
 }
 
 void Scene::SetVFXLightRotDir(float pitch, float yaw) {
     Eva::EmMatrix rotation;
     sub_18003e920(&rotation, pitch * 0.017453292f, yaw * 0.017453292f, 0.0f);
-    getSceneParameter().vfx_light_dir.v = rotatedSceneLightDirection(rotation).v;
-    getSceneParameter().vfx_light_rot_dir.Set(pitch, yaw, 0.0f, 0.0f);
+    getSceneParameter().vfx_light.direction.v = rotatedSceneLightDirection(rotation).v;
+    getSceneParameter().vfx_light.rot_dir.Set(pitch, yaw, 0.0f, 0.0f);
 }
 
 }  // namespace Common

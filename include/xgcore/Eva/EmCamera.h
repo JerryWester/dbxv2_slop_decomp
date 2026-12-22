@@ -47,7 +47,8 @@ public:
     enum { kDirtyView = 1, kDirtyProjection = 2, kDirtyFrustum = 4 };
 
     explicit EmCamera(void* owner);
-    virtual ~EmCamera() {}
+    virtual void Uninstantiate();  // [0]
+    virtual ~EmCamera() {}         // [1]
 
     static EmCamera* Instantiate(const char* name, int line, const char* file, void* owner);
 

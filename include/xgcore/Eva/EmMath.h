@@ -62,6 +62,7 @@ struct EmQuat {
 };
 
 // GUESS: EmVector arithmetic is written with operators.
+inline EmVector operator-(const EmVector& a) { return EmVector(-a.x, -a.y, -a.z, -a.w); }
 inline EmVector operator+(const EmVector& a, const EmVector& b) { EmVector r; r.v = _mm_add_ps(a.v, b.v); return r; }
 inline EmVector operator-(const EmVector& a, const EmVector& b) { EmVector r; r.v = _mm_sub_ps(a.v, b.v); return r; }
 inline EmVector operator*(const EmVector& a, const EmVector& b) { EmVector r; r.v = _mm_mul_ps(a.v, b.v); return r; }
