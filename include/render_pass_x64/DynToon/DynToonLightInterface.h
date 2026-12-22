@@ -51,6 +51,10 @@ protected:
     void clearLightSrc(IDynToonLightSource* source) { source->Clear(); }
 
 private:
+    // Not copyable: the DLL exports neither of these two for this class.
+    DynToonLightInterface(const DynToonLightInterface&) = delete;
+    DynToonLightInterface& operator=(const DynToonLightInterface&) = delete;
+
     int m_initialized;                                           // 0x0010
     DynToonLightSourceBasic m_basic[kPoolSize];                  // 0x0020
     DynToonLightSourceEmLight m_emlight[kPoolSize];              // 0x0c20

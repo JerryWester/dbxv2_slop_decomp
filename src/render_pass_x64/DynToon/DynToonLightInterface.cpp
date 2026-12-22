@@ -105,7 +105,7 @@ void DynToonLightInterface::setupLightSrcManagement() {
     for (int type = 0; type < kNumImplType; ++type) {
         std::deque<IDynToonLightSource*>().swap(m_free[type]);
         m_used[type].clear();
-        for (unsigned int i = 0; i < kPoolSize; ++i) {
+        for (int i = 0; i < kPoolSize; ++i) {
             IDynToonLightSource* source = getLightSrcPoolElement(static_cast<LightSourceImplType>(type), i);
             clearLightSrc(source);
             m_free[type].push_back(source);
