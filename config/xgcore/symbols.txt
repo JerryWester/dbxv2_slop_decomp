@@ -1154,7 +1154,7 @@
 0x18002a260 0x4 ?GetVirtualLightMax@EmLightSystem@Eva@XG@@QEBAHXZ kind=leaf  # exact (export)
 0x18002a270 0x18 ?GetVirtualLight@EmLightSystem@Eva@XG@@QEBAPEBVEmLight@23@H@Z kind=leaf  # exact (export)
 0x18002a290 0x59 ?Instantiate@EmLightSystem@Eva@XG@@SAPEAV123@PEBDH0PEAX@Z kind=func  # exact
-0x18002a2f0 0x90 sub_18002a2f0 kind=func
+0x18002a2f0 0x90 ?LerpColor@Eva@XG@@YAXPEAUEmColor@12@PEBU312@M@Z kind=func
 0x18002a380 0x19 ?SetLightSpecularColor@EmShaderContext@Eva@XG@@QEAAXHAEBUEmVector@23@@Z kind=leaf  # exact (export)
 0x18002a3a0 0x19 ?SetLightDiffuseColor@EmShaderContext@Eva@XG@@QEAAXHAEBUEmVector@23@@Z kind=leaf  # exact (export)
 0x18002a3c0 0x19 ?SetLightDirection@EmShaderContext@Eva@XG@@QEAAXHAEBUEmVector@23@@Z kind=leaf  # exact (export)
@@ -3209,12 +3209,12 @@
 0x180078750 0x26 ?SetMotion@EmSpriteAccum@Eva@XG@@QEAAXPEBUEMS_MOTION@23@@Z kind=leaf  # exact (export)
 0x180078780 0x10 ?SetTranslate@EmSpriteAccum@Eva@XG@@QEAAXMMM@Z kind=leaf  # exact (export)
 0x180078790 0x1a ?SetTrans@EmSpriteAccum@Eva@XG@@QEAAXPEBUEMS_TRANS@23@@Z kind=leaf  # exact (export)
-0x1800787b0 0x5e sub_1800787b0 kind=func
-0x180078810 0x37 sub_180078810 kind=func
+0x1800787b0 0x5e ?LerpMaterial@Eva@XG@@YAXPEAUEMS_ACTION_MATERIAL@12@PEBU312@1M@Z kind=func
+0x180078810 0x194 ?LerpFade@Eva@XG@@YAXPEAUEmColor32@12@PEBU312@M@Z kind=func
 0x180078847 0x153 frag_180078847 kind=frag
 0x18007899a 0xa frag_18007899a kind=frag
-0x1800789b0 0x182 sub_1800789b0 kind=func
-0x180078b40 0x133 sub_180078b40 kind=func
+0x1800789b0 0x182 ?LerpMaterialEx@Eva@XG@@YAXPEAUEMS_ACTION_MATERIAL@12@PEBU312@1PEAUEMS_ACTION_MATERIAL_EX@12@PEBU412@3M@Z kind=func
+0x180078b40 0x133 ?SplineTrans@Eva@XG@@YAXPEAUEMS_ACTION_TRANS@12@PEBU312@111M@Z kind=func
 0x180078c80 0x1b ?GetInterpolationRate@EmSpriteControl@Eva@XG@@QEBAMXZ kind=func  # exact
 0x180078c9b 0x50 frag_180078c9b kind=frag
 0x180078ceb 0x7c frag_180078ceb kind=frag
