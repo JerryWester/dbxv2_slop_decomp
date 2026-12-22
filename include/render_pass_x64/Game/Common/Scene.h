@@ -112,7 +112,6 @@ struct CharaSubBufferDrawParam {
     // IsCharaSubBufferDrawType (0x18003bf40).
     unsigned int draw_type;   // 0x00
     BackType back_type;       // 0x04
-    unsigned char unk08[8];   // 0x08
     SceneColor unk10;         // 0x10 (PS const 0x62)
     Float3 unk20;             // 0x20 (PS const 0x76 xyz, w=1.0f)
     SceneColor unk30;         // 0x30 (PS const 0x77)

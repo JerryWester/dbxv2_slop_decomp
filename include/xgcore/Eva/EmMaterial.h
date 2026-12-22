@@ -57,6 +57,9 @@ enum EmShaderDriverPsId { };
 // Bit sets of the shader constants a technique uses.
 class XGCORE_API EmShaderDriverFlagSet {
 public:
+#if !defined(XGCORE_EXPORTS) && !defined(RENDERPASS_EXPORTS)
+    EmShaderDriverFlagSet();  // DBXV2 imports it; xgcore's own is trivial
+#endif
     void Clear() { memset(this, 0, sizeof(*this)); }
 
     void SetEnableMatrixId(EmShaderDriverMatrixId id);

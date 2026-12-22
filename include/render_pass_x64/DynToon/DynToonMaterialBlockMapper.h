@@ -3,6 +3,8 @@
 // EmMaterialContainer to the toon blocks they use. A toon material keeps its
 // block index in a shader parameter; the mapper reads those into a table that
 // can be edited and written back (to the same container or to another one).
+// DBXV2 calls the constructor, the destructor and GetBlockIndex(int) through
+// their imports, so clients see plain declarations.
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -19,23 +21,14 @@ public:
     // GUESS: name. The shader parameter that holds the block index of a material.
     static const Eva::EmShaderParamId BLOCK_INDEX_PARAM = (Eva::EmShaderParamId)0x3f;
 
-    DynToonMaterialBlockMapper() : m_built(0), m_container(nullptr) {}
-    ~DynToonMaterialBlockMapper() {
-        m_built = 0;
-        destroyMatBlockTable();
-        m_container = nullptr;
-    }
+    DynToonMaterialBlockMapper();
+    ~DynToonMaterialBlockMapper();
 
     void Build(const Eva::EmMaterialContainer* container);
     void Destroy();
     int CheckValidity(const Eva::EmMaterialContainer* container) const;
 
-    unsigned int GetBlockIndex(int material) const {
-        if (!m_built) return INVALID_BLOCK_INDEX;
-        MatBlockTable::const_iterator it = m_table.find(material);
-        if (it != m_table.end()) return it->second;
-        return INVALID_BLOCK_INDEX;
-    }
+    unsigned int GetBlockIndex(int material) const;
     unsigned int GetBlockIndex(const char* material_name) const;
     void GetMaterialIndices(std::vector<int>* materials, unsigned int block) const;
     unsigned int FindBlockIndexByPrefix(const char* prefix, unsigned int start) const;
@@ -85,6 +78,23 @@ private:
     const Eva::EmMaterialContainer* m_container; // 0x08
     MatBlockTable m_table;                      // 0x10 material index -> block index
 };
+
+#ifdef RENDERPASS_EXPORTS
+inline DynToonMaterialBlockMapper::DynToonMaterialBlockMapper() : m_built(0), m_container(nullptr) {}
+
+inline DynToonMaterialBlockMapper::~DynToonMaterialBlockMapper() {
+    m_built = 0;
+    destroyMatBlockTable();
+    m_container = nullptr;
+}
+
+inline unsigned int DynToonMaterialBlockMapper::GetBlockIndex(int material) const {
+    if (!m_built) return INVALID_BLOCK_INDEX;
+    MatBlockTable::const_iterator it = m_table.find(material);
+    if (it != m_table.end()) return it->second;
+    return INVALID_BLOCK_INDEX;
+}
+#endif
 
 }  // namespace DynToon
 }  // namespace XG

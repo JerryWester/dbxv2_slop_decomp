@@ -98,6 +98,7 @@ public:
     float GetFrame() const;
     float GetFrameNum() const;
     int IsLooped() const;
+    void IsLooped(int loop);
     int IsMirrored() const;
     const char* GetAnimationName(unsigned int index) const;
     unsigned int GetAnimationFrameNum(unsigned int index) const;

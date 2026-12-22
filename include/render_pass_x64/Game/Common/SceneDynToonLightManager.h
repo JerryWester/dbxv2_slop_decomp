@@ -86,7 +86,11 @@ public:
 #else
     void ReleaseUnlitLightSource();
 #endif
+#ifdef RENDERPASS_EXPORTS
     const DynToon::IDynToonLightSource* GetUnlitLightSource() { return m_unlit; }
+#else
+    const DynToon::IDynToonLightSource* GetUnlitLightSource();  // DBXV2 imports it
+#endif
 
 protected:
     int addLightSource(DynToon::IDynToonLightSource* source, IDynTCAcquirer& tc_acquirer,

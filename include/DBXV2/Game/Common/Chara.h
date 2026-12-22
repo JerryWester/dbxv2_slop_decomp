@@ -2,6 +2,7 @@
 #include <list>
 #include <vector>
 #include "Game/Common/CharaAnimation.h"
+#include "Game/Common/CharaAttach.h"
 #include "XG/Api.h"
 #include "XG/Heap.h"
 #include "XG/Monitor.h"
@@ -70,7 +71,6 @@ struct CharaRange7a8;
 struct CharaPartModel;
 struct CharaDataAttach;
 class CharaAnimation;
-class CharaPolyObj;
 
 // Pure interface: 174 virtuals (all purecall in the IChara vtable 0x140f9b580)
 // followed by the virtual destructor in slot 174. Unrecovered slots keep
@@ -335,39 +335,6 @@ struct CharaDataFile {
     float unk34;                      // +0x34
     unsigned char m_pad38[0x08];
     float unk40;                      // +0x40 (vf107)
-};
-
-// Element type of the +0x3c0 part array (0x1b0 bytes; the last four entries,
-// +0x4b0, form a separate group). Members by address.
-class CharaPolyObj {
-public:
-    CharaPolyObj();  // sub_14028bf00
-    virtual ~CharaPolyObj() {}
-    void FuncE700(XG::Eva::Skeleton* skeleton);          // sub_14028e700
-    void FuncCB50(int value);                            // sub_14028cb50
-    void FuncDBC0();                                     // sub_14028dbc0
-    void FuncDA20();                                     // sub_14028da20
-    void FuncDFC0(void* arg, CharaWorld778* world);      // sub_14028dfc0
-    void FuncC440();                                     // sub_14028c440
-    void FuncD9A0();                                     // sub_14028d9a0
-    void FuncDD50();                                     // sub_14028dd50
-    void FuncCC70(int node);                             // sub_14028cc70 (vf110)
-    CharaPartModel* FuncD990();                          // sub_14028d990 (vf158; returns +0xe8)
-    void FuncCB60();                                     // sub_14028cb60 (vf49)
-    void FuncDFA0(void* arg, float value);               // sub_14028dfa0 (vf50)
-    void FuncDDE0(float value);                          // sub_14028dde0 (vf51)
-    void FuncE650(int value);                            // sub_14028e650 (vf52)
-    void FuncE670(int value);                            // sub_14028e670 (vf54)
-    void FuncDE00();                                     // sub_14028de00 (vf55)
-    void FuncCB70(int cluster);                          // sub_14028cb70 (vf39)
-    void FuncCBB0(int cluster);                          // sub_14028cbb0 (vf41)
-    void FuncCBF0(int cluster, int fallback);            // sub_14028cbf0 (vf40)
-    void FuncDF60(float ratio);                          // sub_14028df60 (vf42)
-    void FuncDBD0();                                     // sub_14028dbd0 (vf43)
-    void FuncE780();                                     // sub_14028e780 (vf118)
-    unsigned char m_pad008[0x124];
-    int m_unk12c;                                        // +0x12c (nonzero = active)
-    unsigned char m_pad130[0x80];
 };
 
 struct CharaSub798 {
