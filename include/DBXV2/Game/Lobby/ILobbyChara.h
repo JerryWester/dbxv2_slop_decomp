@@ -53,6 +53,8 @@ struct LobbyGround {
 };
 
 enum LobbyCharaFlags {
+    LOBBY_CHARA_NO_CAMERA_STICK = 0x10,    // in m_flags3c8
+    LOBBY_CHARA_NO_INPUT = 0x40,           // in m_flags3c8
     LOBBY_CHARA_AIRBORNE = 0xc,            // in m_flags3b4
     LOBBY_CHARA_NO_AIR = 0x1000,           // in m_flags3c8, as are the rest
     LOBBY_CHARA_NO_JUMP = 0x4000,
@@ -106,6 +108,7 @@ public:
 
     CharaRide* GetRide() const { return m_ride610; }
     const LobbyGround* GetGround() const { return m_ground5b0; }
+    int CanMoveCamera() const { return ~(m_flags3c8 >> 4) & 1; }
     int IsAirborne() const { return (m_flags3b4 & LOBBY_CHARA_AIRBORNE) != 0; }
 
     unsigned char m_pad008[0x394];     // +0x008

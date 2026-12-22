@@ -511,7 +511,7 @@ int CharaStateShareBase::CheckRideTransition(int checkCurrent) {
                     boost = IsStickTilted(threshold);
                 } else if (command->IsBoostDash() != 0) {
                     if (m_chara->m_command628 != nullptr) {
-                        boost = m_chara->m_command628->IsStickReleased(threshold);
+                        boost = m_chara->m_command628->IsStickPushed(threshold);
                     }
                 }
             }
