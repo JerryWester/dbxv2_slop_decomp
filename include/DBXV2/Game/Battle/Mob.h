@@ -3,6 +3,7 @@
 #include "Eva/EmMath.h"
 #include "Game/Battle/MobStatsB0.h"
 #include "Eva/EmRandom.h"
+#include "Game/Battle/MobBadStatus.h"
 #include "Game/Battle/MobGrab.h"
 #include "Game/Battle/MobTarget.h"
 #include "Game/Lobby/CharaPet.h"
@@ -232,24 +233,6 @@ public:
     int m_state78;  // +0x78; 0x18..0x1a keep the quest mob cast busy (vf78)
 };
 
-struct MobBadStatus {
-    MobBadStatus();           // sub_1401040f0
-    ~MobBadStatus();          // 0x140104370
-    void AddTime(unsigned int* time);  // sub_140105080 (GUESS: name)
-    void Func104800(int state);        // sub_140104800
-    void Func104820();                 // sub_140104820, clears it
-    void SetOwner(Mob* mob);           // folded, 0x140104980
-    void Func1047A0(int status);       // sub_1401047a0
-    void Func1049A0(int status, const int* time);  // sub_1401049a0
-    unsigned char m_pad000[0x1e8];
-    MobRelation* m_relation1e8;  // +0x1e8 (Mob +0x1198)
-    MobStatusHook* m_hook1f0;    // +0x1f0 (Mob +0x11a0)
-    MobObj11A8* m_obj1f8;        // +0x1f8 (Mob +0x11a8)
-    MobObj11B0* m_obj200;        // +0x200 (Mob +0x11b0)
-    MobObj11B8* m_obj208;        // +0x208 (Mob +0x11b8)
-    MobObj11C0* m_obj210;        // +0x210 (Mob +0x11c0)
-    unsigned char m_pad218[0x08];
-};
 // Record returned by MobSub11D0::FindAwokenSkill.
 struct MobAwokenSkill {
     unsigned char m_pad00[0x08];
@@ -1700,6 +1683,13 @@ private:
     friend class CameraLocal;
     friend class CameraMotion;
     friend class CameraScouter;
+    friend class BadStatusCandy;
+    friend class BadStatusMarking;
+    friend class BadStatusMoveDown;
+    friend class BadStatusPoison;
+    friend class BadStatusProvocation;
+    friend class BadStatusStun;
+    friend struct MobBadStatus;
     int IsNtgInline() const;
 
     class Command* GetCommand() const { return reinterpret_cast<class Command*>(m_state4e8); }
@@ -2294,7 +2284,9 @@ private:
     float m_hitTarget1dd0[3];           // +0x1dd0, point the hit pulls the fighter to
     unsigned char m_pad1ddc[0x06];      // +0x1ddc
     unsigned short m_hitTime1de2;       // +0x1de2
-    unsigned char m_pad1de4[0x14];      // +0x1de4
+    unsigned char m_pad1de4[0x0c];      // +0x1de4
+    float m_stunFrames1df0;             // +0x1df0, length of a stamina break
+    float m_stunFrames1df4;             // +0x1df4, length of a stun, 0 to take the other
     unsigned int m_hitFlags1df8;        // +0x1df8
     unsigned char m_pad1dfc[0x1c];      // +0x1dfc
     unsigned __int64 m_value1e18;       // +0x1e18

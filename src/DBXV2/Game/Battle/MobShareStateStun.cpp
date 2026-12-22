@@ -29,11 +29,6 @@ struct StunActionMapper {
     virtual FixedFrameVal GetStunDuration(Mob* mob);  // +0x50
 };
 
-// The fighter's bad-status block at Mob +0xfb0.
-struct StunBadStatus {
-    FixedFrameVal GetStunDuration();  // 0x140104760
-};
-
 int IsMobRemote(Mob* mob);                  // 0x1400d02d0
 StunActionMapper* MobGetActionMapper(Mob* mob);  // 0x1400c8a70
 uint64_t MobGetStatusFlags(Mob* mob);       // 0x1400c8b00
@@ -57,8 +52,8 @@ struct StunMobFlags {
 inline StunMobFlags* MobFlags(Mob* mob) {
     return reinterpret_cast<StunMobFlags*>(reinterpret_cast<uint8_t*>(mob) + 0x54);
 }
-inline StunBadStatus* MobStunStatus(Mob* mob) {
-    return reinterpret_cast<StunBadStatus*>(reinterpret_cast<uint8_t*>(mob) + 0xfb0);
+inline MobBadStatus* MobStunStatus(Mob* mob) {
+    return reinterpret_cast<MobBadStatus*>(reinterpret_cast<uint8_t*>(mob) + 0xfb0);
 }
 
 }  // namespace
@@ -77,7 +72,7 @@ void MobShareStateStun::OnEnter() {
     }
 
     if (*(reinterpret_cast<uint8_t*>(m_mob08) + 0x68) & 2u) {
-        m_stunDurationFixed28 = MobStunStatus(m_mob08)->GetStunDuration().m_raw;
+        m_stunDurationFixed28 = MobStunStatus(m_mob08)->GetStunTime().m_raw00;
     } else {
         m_stunDurationFixed28 = MobGetActionMapper(m_mob08)->GetStunDuration(m_mob08).m_raw;
     }

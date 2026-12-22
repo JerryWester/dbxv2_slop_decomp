@@ -78,7 +78,6 @@ void MobSetFaceDir(Mob* mob, const Eva::EmVector* dir, int flag);  // 0x1400d8e9
 void MobSetPosition(Mob* mob, const Eva::EmVector* pos, int flag);  // 0x1400d9290
 void MobSetFlag1f34(Mob* mob, int value);                          // 0x1400d9600
 void MobAuraUpdate810(LockAura* aura);                             // 0x140102810
-void MobStopLoopVfx(Mob* mob);                                     // 0x140105290
 int IsTargetMobAlive(Mob* mob);                                    // 0x1402798f0
 }
 
@@ -439,7 +438,7 @@ void StopLockEffects(MobStateShareBase* state) {
         MobAuraUpdate810(aura);
     }
     if ((MobField<std::uint8_t>(state->m_mob08, 0x68) & 1) != 0) {
-        MobStopLoopVfx(state->m_mob08);
+        MobRestartStatusVfx(state->m_mob08);
     }
 }
 
