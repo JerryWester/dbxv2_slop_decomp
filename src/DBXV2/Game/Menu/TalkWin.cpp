@@ -7,10 +7,12 @@
 #include "Game/Battle/CharacterFileHandle.h"
 #include "Game/Common/FileSystemAccess.h"
 #include "Game/Common/InputMgr.h"
+#include "Game/Common/Message/File.h"
 #include "Game/Common/Message/TextDrawManager.h"
 
 namespace std {
 extern template basic_string<wchar_t>::~basic_string();  // 0x140049330
+extern template basic_string<wchar_t>& basic_string<wchar_t>::assign(const wchar_t*);  // 0x140158980
 }
 namespace XG { namespace Game { namespace Menu {
 extern Common::InputMgr* g_141568158;
@@ -59,7 +61,7 @@ void TalkWin::Load() {
 }
 
 void TalkWin::Release() {
-    Func5f7500();
+    DeleteTalk();
     if (m_textures78) {
         m_textures78->Uninstantiate();
         m_textures78 = nullptr;
@@ -131,8 +133,73 @@ void TalkWin::StateTalk(int) {
                 m_selecteddc = -1;
             }
         }
-        Func5f7500();
+        DeleteTalk();
         SetProc(nullptr);
     }
+}
+
+void TalkWin::DeleteTalk() {
+    if (m_talkd0) {
+        delete m_talkd0;
+        m_talkd0 = nullptr;
+    }
+    {
+        std::vector<std::wstring> empty;
+        m_pages80.swap(empty);
+    }
+    {
+        std::vector<std::wstring> empty;
+        m_choices98.swap(empty);
+    }
+}
+
+void TalkWin::SetEnabled(int enabled) {
+    if (m_talkd0) sub_14066d850(m_talkd0, enabled);
+}
+
+void TalkWin::SetChoiceCount(unsigned int count) { m_choices98.resize(count); }
+
+void TalkWin::SetChoice(unsigned int index, const wchar_t* text) {
+    if (index < static_cast<unsigned int>(m_choices98.size())) m_choices98[index] = text;
+}
+
+void TalkWin::SetPageCount(unsigned int count) { m_pages80.resize(count); }
+
+void TalkWin::SetPage(unsigned int index, const wchar_t* text) {
+    if (index < static_cast<unsigned int>(m_pages80.size())) m_pages80[index] = text;
+}
+
+void TalkWin::SetPages(const Common::Message::MsgData* messages, unsigned int index) {
+    typedef Common::Message::MsgData MsgData;
+    if (messages && MsgData::IsValid(messages, 0) && index < MsgData::GetCount(messages)) {
+        const unsigned int count = MsgData::GetTextCount(messages, index);
+        std::vector<std::wstring>& pages = m_pages80;
+        pages.resize(count);
+        for (unsigned int i = 0; i < count; ++i) {
+            const wchar_t* text = static_cast<const wchar_t*>(MsgData::GetText(messages, index, i));
+            if (i < static_cast<unsigned int>(pages.size())) pages[i] = text;
+        }
+    } else {
+        DeleteTalk();
+    }
+}
+
+void TalkWin::SetName(const wchar_t* name) { m_nameb0 = name; }
+
+void TalkWin::Open() {
+    if (!IsLoaded() || m_talkd0) return;
+    m_paged8 = 0;
+    m_selecteddc = -1;
+    if (static_cast<int>(m_pages80.size()) == 0) return;
+    m_talkd0 = XG_NEW Talk();
+    m_talkd0->vf03();
+    for (unsigned int i = 0; i < Talk::kSpriteCount; ++i) m_talkd0->BindSprite(i, m_sprites70, m_textures78);
+    m_talkd0->Start(static_cast<int>(m_pages80.size()), 2, -1, 0, static_cast<int>(m_choices98.size()), 0,
+                    m_nameb0.c_str(), nullptr, -1, -1, 0, 0);
+    m_talkd0->SetText(static_cast<int>(m_pages80.size()) == 0 ? nullptr : m_pages80[0].c_str());
+    for (unsigned int i = 0; i < static_cast<unsigned int>(m_choices98.size()); ++i) {
+        m_talkd0->SetChoice(i, i >= static_cast<unsigned int>(m_choices98.size()) ? nullptr : m_choices98[i].c_str());
+    }
+    SetProc(&TalkWin::StateTalk);
 }
 }}}  // namespace XG::Game::Menu

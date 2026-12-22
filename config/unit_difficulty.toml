@@ -15480,17 +15480,18 @@ deferred_reason = "Reset and Start: retail keeps the loops over seven texts and 
 module = "DBXV2"
 name = "Game/Menu/TalkWin"
 band = 3
-reason = "#1771: 12 functions, the largest with 617 bytes; file loading, a state machine and one owned window."
-scope_reviewed = false
+reason = "#1771, #1781: 21 functions, the largest with 617 bytes; file loading, a state machine and one owned window."
+scope_reviewed = true
 layout_known = true
-scope_notes = "#1771: RTTI names ao::CProc<TalkWin> as the only parent; vtables 0x1410cf3d8 and 0x1410cf3f0, Proc is folded with 0x1402a53c0. Listed are the functions from the constructor 0x1405f6e30 to 0x1405f7290. 0x1405f7500..0x1405f7a40 belong to the class as well and are not listed and not read; 0x1405f7c30 starts Teleport."
-scope_functions = ["0x1405f6e30", "0x1405f6f20", "0x1405f6f70", "0x1405f6ff0", "0x1405f7010", "0x1405f7030", "0x1405f7050", "0x1405f7070", "0x1405f70f0", "0x1405f71a0", "0x1405f71b0", "0x1405f7290"]
+scope_notes = "#1771: RTTI names ao::CProc<TalkWin> as the only parent; vtables 0x1410cf3d8 and 0x1410cf3f0, Proc is folded with 0x1402a53c0. #1781: listed are all functions of the class, 0x1405f6e30 to 0x1405f7800. 0x1405f7a40 is a vector reallocation for elements of 40 bytes, used by Teleport and others, and stays out; 0x1405f7c30 starts Teleport."
+scope_functions = ["0x1405f6e30", "0x1405f6f20", "0x1405f6f70", "0x1405f6ff0", "0x1405f7010", "0x1405f7030", "0x1405f7050", "0x1405f7070", "0x1405f70f0", "0x1405f71a0", "0x1405f71b0", "0x1405f7290", "0x1405f7500", "0x1405f7660", "0x1405f7680", "0x1405f76a0", "0x1405f76d0", "0x1405f76e0", "0x1405f7710", "0x1405f77f0", "0x1405f7800"]
 class_recovery = "partial"
-recovery_notes = "#1771: 12/12 listed functions exact. The class is only partly recovered: the functions that fill the texts and start the window (0x1405f7500..0x1405f7a40) are missing. 0x1405f7500 is declared by address; both callers use it before the sprites are released or when the window has closed, as AutoTalk uses DeleteTalk. Names are guesses."
-behavior = "Talk window controlled by the player: loads the talk sprites, passes the next page of the text to the window, turns pressed buttons and the configured key into requests of the window (decide, cancel, previous, next), stores the selected choice when the window has closed and removes it."
+recovery_notes = "#1771: 12/12 exact. #1781: 20/21 exact, all functions and members are written; Open differs in two registers. Names are guesses."
+behavior = "Talk window controlled by the player: takes the pages (one by one or from an entry of a message file), up to five choices and the name, loads the talk sprites, creates the window with them, passes the next page of the text to the window, turns pressed buttons and the configured key into requests of the window (decide, cancel, previous, next), stores the selected choice when the window has closed and removes it with its texts."
 elapsed_hours = 0.1
-iterations = 1
-discoveries = ["#1771: 0x140043140 (mov eax,[rcx+8]) is called with a CProc here, so it is also CProcBase::GetCount: the first frame of a state reads 0.", "#1771: 0x1406195a0, 0x1406195d0, 0x1406196d0 and 0x140619a90 combine two input predicates each; TalkWin maps them to cancel, decide, next and previous."]
+iterations = 24
+discoveries = ["#1771: 0x140043140 (mov eax,[rcx+8]) is called with a CProc here, so it is also CProcBase::GetCount: the first frame of a state reads 0.", "#1771: 0x1406195a0, 0x1406195d0, 0x1406196d0 and 0x140619a90 combine two input predicates each; TalkWin maps them to cancel, decide, next and previous.", "#1771 measured 0.1 h and 1 compile for the first 12 functions; the fields above cover #1781.", "#1781: a local empty vector in its own block, swapped with the member, gives retail's release of a vector of strings in DeleteTalk; the temporary std::vector<std::wstring>().swap(member) reverses the address comparison and moves one instruction.", "#1781: MsgData has two more static functions, IsValid (always 1, folded with 0x14001fa10) and GetCount (folded with 0x140043140)."]
+deferred_reason = "#1781: Open 0x1405f7800 has the same size and instructions; for the arguments of Talk::Start retail loads the name in rcx and the choice count in rdx, cl the other way round. Fourteen forms of the arguments, locals and loop variables give the same code."
 
 [[unit]]
 module = "DBXV2"

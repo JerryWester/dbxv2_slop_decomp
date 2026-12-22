@@ -38,6 +38,8 @@ struct MsgData {
     // Static accessors taking the table explicitly: the leaf bodies zero-extend
     // the index in place (mov edx, edx), which v141 only emits when the table
     // pointer is an ordinary parameter rather than an implicit `this`.
+    static int IsValid(const MsgData* data, unsigned int size);  // GUESS, folded with 0x14001fa10: always 1
+    static unsigned int GetCount(const MsgData* data);          // folded with 0x140043140
     static const void* GetName(const MsgData* data, unsigned int index);
     static int IsUtf16(const MsgData* data);
     static const wchar_t* GetTextW(const MsgData* data, const wchar_t* name, unsigned int sub_index);

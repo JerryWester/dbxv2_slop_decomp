@@ -6532,11 +6532,14 @@ functions = [
 
 [[unit]]
 name = "Game/Menu/TalkWin"
-complete = true
+complete = false
 functions = [
   "0x1405f6e30", "0x1405f6f20", "0x1405f6f70", "0x1405f6ff0",
   "0x1405f7010", "0x1405f7030", "0x1405f7050", "0x1405f7070",
   "0x1405f70f0", "0x1405f71a0", "0x1405f71b0", "0x1405f7290",
+  "0x1405f7500", "0x1405f7660",
+  "0x1405f7680", "0x1405f76a0", "0x1405f76d0", "0x1405f76e0",
+  "0x1405f7710", "0x1405f77f0", "0x1405f7800",
 ]
 
 [[unit]]

@@ -11,14 +11,13 @@ class IEmSpriteContainer;
 }
 namespace Game {
 namespace Battle { class CharacterFileHandle; }
+namespace Common { namespace Message { struct MsgData; } }
 namespace Menu {
 class Talk;
 
 // Talk window that is controlled by the player: loads its sprites, shows the
 // pages of a text and reports the selected choice. RTTI names CProc<TalkWin>
-// as the only parent; vtable 0x1410cf3f0. The functions from 0x1405f7500 on,
-// which fill the texts and start the window, are not recovered. GUESS: method
-// and member names.
+// as the only parent; vtable 0x1410cf3f0. GUESS: method and member names.
 class TalkWin : public ao::CProc<TalkWin> {
 public:
     TalkWin();                         // 0x1405f6e30
@@ -31,7 +30,15 @@ public:
     void Load();                                    // 0x1405f7070
     void Release();                                 // 0x1405f70f0
     int IsClosed() const;                           // 0x1405f71a0
-    void Func5f7500();                              // 0x1405f7500, unread; called when the window is closed
+    void DeleteTalk();                              // 0x1405f7500, also drops the texts and the choices
+    void SetEnabled(int enabled);                   // 0x1405f7660
+    void SetChoiceCount(unsigned int count);        // 0x1405f7680
+    void SetChoice(unsigned int index, const wchar_t* text);  // 0x1405f76a0
+    void SetPageCount(unsigned int count);          // 0x1405f76d0
+    void SetPage(unsigned int index, const wchar_t* text);    // 0x1405f76e0
+    void SetPages(const Common::Message::MsgData* messages, unsigned int index);  // 0x1405f7710
+    void SetName(const wchar_t* name);              // 0x1405f77f0
+    void Open();                                    // 0x1405f7800
 
 private:
     void StateLoad(int);                            // 0x1405f71b0
@@ -43,7 +50,7 @@ private:
     Eva::EmTextureContainer* m_textures78;
     std::vector<std::wstring> m_pages80;
     std::vector<std::wstring> m_choices98;
-    std::wstring m_textb0;                          // GUESS: the name; not used in the recovered part
+    std::wstring m_nameb0;
     Talk* m_talkd0;
     int m_paged8;
     int m_selecteddc;                               // -1 = none
