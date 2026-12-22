@@ -29967,10 +29967,10 @@
 0x140675150 0x86 ?vf09@OptionList@Menu@Game@XG@@UEAAXM@Z kind=func
 0x1406751e0 0xb9 ?_Tidy@?$vector@UOptionListItem@Menu@Game@XG@@V?$allocator@UOptionListItem@Menu@Game@XG@@@std@@@std@@AEAAXXZ kind=func
 0x1406752a0 0xd9 ?SetRows@OptionList@Menu@Game@XG@@AEAAXH@Z kind=func
-0x140675380 0xa1 XG::Game::Menu::PopupEventScore::PopupEventScore_ctor_or_dtor_1 kind=func  # guess
+0x140675380 0xa1 ??0PopupEventScore@Menu@Game@XG@@QEAA@XZ kind=func
 0x140675430 0x46 ??_GPopupEventScore@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x140675480 0xf4 sub_140675480 kind=func
-0x140675580 0x4d shared_vfunc_140675580 kind=func  # guess
+0x140675480 0xf4 ?SetScore@PopupEventScore@Menu@Game@XG@@QEAAXHHHPEBUMsgData@Message@Common@34@@Z kind=func
+0x140675580 0x4d ?vf09@PopupEventScore@Menu@Game@XG@@UEAAXM@Z kind=func
 0x1406755d0 0xf1 XG::Game::Menu::PopupGetItem::PopupGetItem_ctor_or_dtor_1 kind=func  # guess
 0x1406756d0 0x154 XG::Game::Menu::PopupGetItem::vf00 kind=func  # guess
 0x140675830 0xe sub_140675830 kind=leaf

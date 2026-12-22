@@ -14166,6 +14166,22 @@ discoveries = ["Claim #442 matched 2/2 functions (603/603 bytes) in 4 compiles w
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/PopupEventScore"
+band = 2
+reason = "#1790: 4 functions, the largest with 244 bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1790: RTTI names Menu::OggyBaseSe as the only parent; vtable 0x1410e2770 overrides the destructor and vf09. All functions of the class are listed; the next one is the constructor of PopupGetItem, which shares vf09 (0x140675580, also in vtable 0x1410e2900) and stays unread. Menu::Result creates the only object and gives its size."
+scope_functions = ["0x140675380", "0x140675430", "0x140675480", "0x140675580"]
+class_recovery = "partial"
+recovery_notes = "#1790: 4/4 functions exact. Result.h uses the class instead of its own view. Names are guesses; the end padding 0x1f4..0x200 comes from the alignment of OggyBase."
+behavior = "Popup of the result screen: loads its movie, gets three values of an event with the labels RES_STR_26 to RES_STR_28, and runs the movie from then on."
+elapsed_hours = 0.1
+iterations = 1
+discoveries = ["#1790: vf09 waits for the files, starts the movie and runs it only after SetScore; PopupGetItem has the same function at the same address."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/PopupPause"
 band = 2
 reason = "Issue #793: class expansion of the generated deleting-destructor-only group Game/Menu/PopupPause (prospective exploration rank 589, band 2; no Menu ready work). RTTI/vtable/caller review found a 0x2c0-byte Menu::OggyBaseSe subclass; all 9 listed functions match exactly with MSVC v141."
