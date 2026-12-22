@@ -2304,14 +2304,12 @@ module = "render_pass_x64"
 name = "RenderPass/CanvasInfoList"
 band = 3
 reason = "Issue #198: ready queue rank 1, effort 6.96, medium confidence. Exposed the existing destructor cleanup inline to resolve #194's visibility prerequisite, preserving all eight listed matches and all previously matched callers. Create remains unmatched."
-blockers = ["Create requires allocator/deallocator declaration and BufferInfo constructor exception-context evidence; Heap.h's matching placement-delete prototype differs from mapped exports (investigation #199, claim #198)."]
-deferred_reason = "Released with 8/9 listed functions matching and the cleanup visibility dependency resolved. An allocation-only declaration experiment removed an extra handler but did not match the complete Create function; original allocation source restored."
 class_recovery = "partial"
-recovery_notes = "Lookup, counts, entry copies, release and destruction match. Create is unmatched, and BufferInfo construction, allocation-failure behavior and broader canvas ownership remain partially recovered."
+recovery_notes = "#1636: 10/10 exact, with Create and the constructor of the buffer list. Broader canvas ownership remains partially recovered."
 behavior = "Own separate color/depth canvas-info buffers, expose indexed entries/counts, copy entries and release buffers; make the same cleanup body available for legitimate caller inlining."
 elapsed_hours = 0.12
 iterations = 4
-discoveries = ["Moving the already recovered destructor body into the class preserves its standalone bytes and relocation target.", "Nineteen affected objects were rebuilt; no prior matched instruction bytes or relocation targets changed.", "Allocation-only declarations remove Create's extra failure-cleanup handler but not its other differences; the existing allocation code was restored.", "Investigation #199 records the placement-delete declaration/export discrepancy without changing shared heap interfaces."]
+discoveries = ["Moving the already recovered destructor body into the class preserves its standalone bytes and relocation target.", "Nineteen affected objects were rebuilt; no prior matched instruction bytes or relocation targets changed.", "Allocation-only declarations remove Create's extra failure-cleanup handler but not its other differences; the existing allocation code was restored.", "Investigation #199 records the placement-delete declaration/export discrepancy without changing shared heap interfaces.", "Claim #1636 (8/9 -> 10/10; 9 builds): Create is exact when the constructor of BufferInfo (0x180074ed0) is defined in the same file and Create uses if/else instead of the conditional operator. This resolves the exception-context blocker of #198 without changing Heap.h."]
 
 [[unit]]
 module = "xgcore"
@@ -3554,6 +3552,23 @@ behavior = "Gate viewport LOD enable at full-screen height720, snapshot the view
 elapsed_hours = 0.3566
 iterations = 2
 discoveries = ["#584 attempt1: four getters exact46 bytes; enable query53 vs51 bytes because negative early return loads the flag then conditionally selects zero. Output scale values explicitly snapshotted before stores, matching original alias/order behavior.", "#584 attempt2: default-zero result followed by positive height>=720 assignment reproduces original xor/cmov-from-memory; all5/5 exact97 bytes. No constraints, flag changes, opaque layouts or fake ABI attributes introduced.", "Full Ninja passes; all3590 saved earlier instruction/relocation matches preserved. All8 import/data relocation names, offsets, types and addends identical for the five new functions. Added5 functions/97 bytes; producers/reset lifetime not changed. Elapsed includes shared-header rebuild waiting, not active labor.", "Final integration onto43fd79a includes upstream TLS SECREL extraction correction#579 (+3 DBXV2 matches) and timer cue helper#585 (+1), counted separately from our5 queries/97 bytes. Re-extracted all targets and repeated full Ninja, unit relocation audit and all3590 old instruction/relocation comparisons with zero regressions. Elapsed is claim-to-final integrated verification including rebuild waiting, not active labor; two source experiments remain the iteration count."]
+
+[[unit]]
+module = "render_pass_x64"
+name = "RenderPass/RenderPassSystem"
+band = 3
+reason = "Issue #1631: task state begin/end, samplers, technique table, frame start and four task procedures; the largest function is StateBlock::Apply (0x409)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1631: every listed function was reviewed and written. The names SamplerList, SubSceneDesc, SetTargetViewport and the task procedures are guesses; the file boundary is a guess."
+scope_functions = ["0x1800713e0", "0x1800719b0", "0x180073e60", "0x180073eb0", "0x180073f30", "0x180074050", "0x180074140", "0x180074280", "0x180074390", "0x1800743e0", "0x180074520", "0x180074590", "0x180074810", "0x180074890", "0x1800749c0", "0x180074c00", "0x180074c70", "0x180074e70", "0x1800751d0", "0x180075540", "0x180075670", "0x1800756a0", "0x1800756b0", "0x180075a50", "0x180075ca0", "0x180075d40", "0x180075d60", "0x180075dd0", "0x180075de0", "0x180075e10"]
+behavior = "Applies and restores the targets, viewport, clear, textures and render states of a task; owns the shared samplers and the technique index table; assigns the sub scenes of a frame and the blend states of its translucent passes."
+class_recovery = "partial"
+recovery_notes = "#1631: 27/30 exact. The fields of ColorFilterParam and the meaning of the sub scene flags are not identified."
+elapsed_hours = 0.3
+iterations = 40
+deferred_reason = "#1631 partial at 27/30. StateBlock::Apply (98.08%) and SetTargetViewport (92.91%) differ in the choice of rsi/rdi for the device and the canvas or portfolio. The SamplerDesc constructor (60.47%) differs in the registers of the converted values, although its inlined copy in SamplerList::Reset is exact."
+discoveries = ["Reads of a TargetDesc through the reference parameter of an inline helper keep the address of the member out of a register: StateBlock::Apply rose from 86.15% to 98.08% with it.", "The sampler conversion takes its values by reference: SamplerList::Reset, which inlines it, loads each value only when it is converted.", "BeginFrame indexes the table inside the loop (arg != 0 ? B[i] : A[i]) and tests the LOD viewport in an inline function with its own locals.", "Initialize inlines the reset of all task states: the pool and the reset are in the private header TaskStatePool.h.", "Tried without gain: five forms of the locals and helpers for the device/canvas registers in SetTargetViewport; four forms of the target helper in Apply; six forms of the SamplerDesc constructor (value and reference parameters, result variables, assignment inside the switch, member order).", "0x180073f80 (constructor of a structure with four corners of a quad, called from a static initializer) was tried in ten forms, best 13.89%, and removed from the unit: its class is not known."]
 
 [[unit]]
 module = "render_pass_x64"
