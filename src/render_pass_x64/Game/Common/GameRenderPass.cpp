@@ -389,7 +389,6 @@ PostFx::PostFxStateMgrYebis* GameRenderPass::GetPostFxStateMgr() const {
     return nullptr;
 }
 
-SceneColorPaletteManager& GameRenderPass::GetColorPaletteManager() { return m_color_palette_manager; }
 
 DisposableBufferManager& GameRenderPass::GetDisposableBufferManager() { return m_disposable_buffer_manager; }
 

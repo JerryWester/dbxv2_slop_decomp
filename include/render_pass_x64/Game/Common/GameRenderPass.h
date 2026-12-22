@@ -218,7 +218,7 @@ public:
     PostFx::PostFxStateMgr<PostFx::PostFxState_Yebis, PostFx::IPostFxDataCtrlr_Yebis, PostFx::PostFxDataCtrlr_Yebis>*
     GetPostFxStateMgr() const;
     int IsPostFxInitialized() const { return m_postfx_initialized; }
-    SceneColorPaletteManager& GetColorPaletteManager();
+    SceneColorPaletteManager& GetColorPaletteManager() { return m_color_palette_manager; }
     DisposableBufferManager& GetDisposableBufferManager();
     DisposableBufferManager& DisposableBufferMgr() { return m_disposable_buffer_manager; }
     DynamicResolutionMgr& GetDynamicResolutionManager();

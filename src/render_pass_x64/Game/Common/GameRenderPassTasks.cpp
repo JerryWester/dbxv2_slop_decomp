@@ -1890,9 +1890,9 @@ void MakeSSReflexImageTaskState(int arg, int priority, unsigned int source, unsi
         entry.unk04 = 0;
         unsigned int canvas = colorBuffer(source);
         entry.canvas = canvas;
-        entry.filter_min = 2;
-        entry.filter_mag = 2;
-        entry.filter_mip = 2;
+        entry.filter_min = TextureFilter_Linear;
+        entry.filter_mag = TextureFilter_Linear;
+        entry.filter_mip = TextureFilter_Linear;
         textures.Add(entry);
         state->SetTextures(textures);
         state->CreateSamplers();
@@ -1914,11 +1914,11 @@ void MakeMenuTaskStates(unsigned int) {
             entry.unk04 = 9;
             unsigned int canvas = colorBuffer(0xab);
             entry.canvas = canvas;
-            entry.address_u = 1;
-            entry.address_v = 1;
-            entry.filter_mag = 1;
-            entry.filter_min = 1;
-            entry.filter_mip = 1;
+            entry.address_u = TextureAddress_Wrap;
+            entry.address_v = TextureAddress_Wrap;
+            entry.filter_mag = TextureFilter_Point;
+            entry.filter_min = TextureFilter_Point;
+            entry.filter_mip = TextureFilter_Point;
             textures.Add(entry);
         }
         {
@@ -1926,11 +1926,11 @@ void MakeMenuTaskStates(unsigned int) {
             entry.unk04 = 11;
             unsigned int canvas = colorBuffer(2);
             entry.canvas = canvas;
-            entry.address_u = 1;
-            entry.address_v = 1;
-            entry.filter_mag = 1;
-            entry.filter_min = 1;
-            entry.filter_mip = 1;
+            entry.address_u = TextureAddress_Wrap;
+            entry.address_v = TextureAddress_Wrap;
+            entry.filter_mag = TextureFilter_Point;
+            entry.filter_min = TextureFilter_Point;
+            entry.filter_mip = TextureFilter_Point;
             textures.Add(entry);
         }
         state->SetTextures(textures);
@@ -1968,9 +1968,9 @@ void MakeMenuTaskStates(unsigned int) {
         entry.unk04 = 0;
         unsigned int canvas = colorBuffer(0xa);
         entry.canvas = canvas;
-        entry.filter_min = 2;
-        entry.filter_mag = 2;
-        entry.filter_mip = 2;
+        entry.filter_min = TextureFilter_Linear;
+        entry.filter_mag = TextureFilter_Linear;
+        entry.filter_mip = TextureFilter_Linear;
         textures.Add(entry);
         state->SetTextures(textures);
         state->CreateSamplers();
