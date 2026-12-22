@@ -4,6 +4,7 @@
 #include "Game/Battle/Command.h"
 #include "Game/Battle/Mob.h"
 #include "Game/Battle/MobAction.h"
+#include "Game/Battle/MobSound.h"
 #include "Game/Battle/MobStateTuning.h"
 #include "Game/Sound/Handle.h"
 
@@ -113,7 +114,6 @@ Eva::EmVector* MobGetSub1FD0VecC(void* sub1fd0, Eva::EmVector* out);           /
 void* MobGetSub1FD0A(void* sub1fd0);                                           // 0x14010f260
 void* MobGetSub1FD0B(void* sub1fd0);                                           // 0x14010f310
 void* MobGetSub1FD0C(void* sub1fd0);                                           // 0x14010f420
-void MobSoundPlay(void* sndMgr, int ch, int seId, int mode);                   // 0x1401162c0
 Eva::EmVector* MobGetMoveInputDir(Eva::EmVector* outDir, Mob* mob);            // 0x14011f340
 int MobIsLinkedMoveBac(Mob* mob, int bacId);                                   // 0x140120d30
 float WrapAngleRad(float angle);                                               // 0x140278b00
@@ -140,7 +140,7 @@ struct RunMob {
     std::uint64_t m_pad04e0;
     Command* m_command4e8;           // +0x04e8
     std::uint8_t m_pad04f0[0x4e8];
-    void* m_soundMgr9d8;             // +0x09d8
+    MobSound* m_sound9d8;            // +0x09d8
     std::uint8_t m_pad09e0[0x7c0];
     RunSubState* m_subState11a0;     // +0x11a0
     std::uint8_t m_pad11a8[0x28];
@@ -170,7 +170,7 @@ struct RunMob {
 static_assert(offsetof(RunMob, m_flags78) == 0x78, "RunMob::m_flags78");
 static_assert(offsetof(RunMob, m_selfPos430) == 0x430, "RunMob::m_selfPos430");
 static_assert(offsetof(RunMob, m_command4e8) == 0x4e8, "RunMob::m_command4e8");
-static_assert(offsetof(RunMob, m_soundMgr9d8) == 0x9d8, "RunMob::m_soundMgr9d8");
+static_assert(offsetof(RunMob, m_sound9d8) == 0x9d8, "RunMob::m_sound9d8");
 static_assert(offsetof(RunMob, m_subState11a0) == 0x11a0, "RunMob::m_subState11a0");
 static_assert(offsetof(RunMob, m_actionId1288) == 0x1288, "RunMob::m_actionId1288");
 static_assert(offsetof(RunMob, m_prevState15c4) == 0x15c4, "RunMob::m_prevState15c4");
@@ -316,7 +316,7 @@ inline MobShareStateGuardRun::~MobShareStateGuardRun() {
 // 0x14012dec0
 void MobShareStateGuardRun::OnExit() {
     StopMoveSound();
-    MobSoundPlay(View(m_mob08)->m_soundMgr9d8, 0, 0x5b, 0);
+    m_mob08->GetSound()->Play(0, 0x5b, 0);
 }
 
 // 0x14012df10

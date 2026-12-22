@@ -1,6 +1,7 @@
 #include "Game/Battle/MobShareStateGuardBreak.h"
 #include "Game/Battle/Mob.h"
 #include "Game/Battle/MobAction.h"
+#include "Game/Battle/MobSound.h"
 #include "Game/Common/GameRenderPass.h"
 
 namespace XG {
@@ -79,7 +80,6 @@ Eva::EmVector* MobGetCenterPos(Mob* mob, Eva::EmVector* outPos);                
 void SpawnBattleVfx(void* vfxMgr, const GuardBreakVfxParam* param, int a3, int a4, int a5, int a6, int a7);  // 0x140965080
 int BattleMgrIsLocalSplitScreen(void* mgr);                                           // 0x140155f80
 void PlayCamEffect(void* camMgr, const GuardBreakCamEffectParam* param);              // 0x14079c570
-void MobSoundPlay(void* sound9d8, int a2, int seId, int a4);                          // 0x1401162c0
 void NotifyGuardBreakDealt(void* mgr, int attackerIdx);                               // 0x1401786f0
 void NotifyGuardBreakTaken(void* mgr, int victimIdx);                                 // 0x1401787b0
 void* GetBattleVoiceMgr();                                                            // 0x140064940
@@ -103,9 +103,6 @@ inline uint8_t MobFlags60Byte(const Mob* mob) {
 }
 inline uint16_t MobFlags62Word(const Mob* mob) {
     return *reinterpret_cast<const uint16_t*>(reinterpret_cast<const uint8_t*>(mob) + 0x62);
-}
-inline void* MobSound9D8(Mob* mob) {
-    return *reinterpret_cast<void**>(reinterpret_cast<uint8_t*>(mob) + 0x9d8);
 }
 inline void* MobVfxOwner9E0(Mob* mob) {
     return reinterpret_cast<uint8_t*>(mob) + 0x9e0;
@@ -162,7 +159,7 @@ void MobShareStateGuardBreak::OnEnter() {
         PlayCamEffect(camMgr, &camParam);
     }
 
-    MobSoundPlay(MobSound9D8(m_mob08), 0, 0x44, 0);
+    m_mob08->GetSound()->Play(0, 0x44, 0);
 
     Mob* attacker = MobLastAttacker1E20(m_mob08);
     if (attacker != nullptr) {

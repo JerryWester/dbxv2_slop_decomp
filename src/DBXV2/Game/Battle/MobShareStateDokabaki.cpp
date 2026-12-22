@@ -4,6 +4,7 @@
 
 #include "Game/Battle/Mob.h"
 #include "Game/Battle/MobAction.h"
+#include "Game/Battle/MobSound.h"
 
 namespace XG {
 namespace Game {
@@ -72,8 +73,6 @@ extern BattleManagerView* g_1415681c0;
 extern void* g_vfxMgr141568368;  // 0x141568368
 
 void SpawnBattleVfx(void* vfxMgr, const BattleVfxParam* param, int a3, int a4, int a5, int a6, int a7);  // 0x140965080
-void MobSoundPlay(void* sound9d8, int a2, int seId, int a4);       // 0x1401162c0
-void sub_140117540(void* sound9d8);
 void MobPlayAction(Mob* mob, int bacId);                           // 0x1400c3be0
 void MobSetHitstopFlash(Mob* mob, float frames);                   // 0x1400d5390
 void MobStopFreezeEnd(Mob* mob);                                   // 0x1400d5630
@@ -125,8 +124,8 @@ void MobShareStateDokabaki::OnEnter() {
     if (opponent != nullptr) {
         SpawnClashSpark(this, opponent);
     }
-    MobSoundPlay(MobField<void*>(m_mob08, 0x9d8), 0, 0x4d, 0);
-    sub_140117540(MobField<void*>(m_mob08, 0x9d8));
+    m_mob08->GetSound()->Play(0, 0x4d, 0);
+    m_mob08->GetSound()->StopAll100();
 }
 
 // 0x140129320

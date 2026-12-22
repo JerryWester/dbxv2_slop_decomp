@@ -5,6 +5,7 @@
 #include "Game/Battle/Command.h"
 #include "Game/Battle/Mob.h"
 #include "Game/Battle/MobAction.h"
+#include "Game/Battle/MobSound.h"
 #include "Game/Battle/MobStateTuning.h"
 #include "Game/Sound/Handle.h"
 
@@ -118,7 +119,6 @@ Eva::EmVector* MobGetSub1FD0VecC(void* sub1fd0, Eva::EmVector* out);           /
 void* MobGetSub1FD0A(void* sub1fd0);                                           // 0x14010f260
 void* MobGetSub1FD0B(void* sub1fd0);                                           // 0x14010f310
 void* MobGetSub1FD0C(void* sub1fd0);                                           // 0x14010f420
-void MobSoundPlay(void* sndMgr, int ch, int seId, int mode);                   // 0x1401162c0
 Eva::EmVector* MobGetForward(Mob* mob, Eva::EmVector* out);                    // 0x1400c8890
 void MobSetAnimSpeed(Mob* mob, float speed);                                   // 0x1400d70a0
 void MobApplyStaminaBreak(Mob* mob, float value, int flag);                    // 0x1400d8f50
@@ -151,7 +151,7 @@ struct RunMob {
     std::uint64_t m_pad04e0;
     Command* m_command4e8;           // +0x04e8
     std::uint8_t m_pad04f0[0x4e8];
-    void* m_soundMgr9d8;             // +0x09d8
+    MobSound* m_sound9d8;            // +0x09d8
     std::uint8_t m_pad09e0[0x20];
     GuardDashAura* m_auraA00;        // +0x0a00
     std::uint8_t m_pad0a08[0x798];
@@ -187,7 +187,7 @@ struct RunMob {
 static_assert(offsetof(RunMob, m_flags78) == 0x78, "RunMob::m_flags78");
 static_assert(offsetof(RunMob, m_selfPos430) == 0x430, "RunMob::m_selfPos430");
 static_assert(offsetof(RunMob, m_command4e8) == 0x4e8, "RunMob::m_command4e8");
-static_assert(offsetof(RunMob, m_soundMgr9d8) == 0x9d8, "RunMob::m_soundMgr9d8");
+static_assert(offsetof(RunMob, m_sound9d8) == 0x9d8, "RunMob::m_sound9d8");
 static_assert(offsetof(RunMob, m_subState11a0) == 0x11a0, "RunMob::m_subState11a0");
 static_assert(offsetof(RunMob, m_actionId1288) == 0x1288, "RunMob::m_actionId1288");
 static_assert(offsetof(RunMob, m_prevState15c4) == 0x15c4, "RunMob::m_prevState15c4");
