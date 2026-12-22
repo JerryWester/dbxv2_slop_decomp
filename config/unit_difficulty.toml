@@ -13698,17 +13698,33 @@ discoveries = ["Untouched real base scope established by #475 before selecting i
 module = "DBXV2"
 name = "XG/COggyPlayer"
 band = 3
-reason = "Claim #1544: prospective class from RTTI vtable 0x1411057d8 (46 slots) and its neighbors 0x140794630-0x140795540; 48 functions, largest 0x318. 45/48 exact with MSVC v141."
+reason = "Claim #1544: prospective class from RTTI vtable 0x1411057d8 (46 slots) and its neighbors 0x140794630-0x140795540; 49 functions, largest 0x318. 46/49 exact with MSVC v141."
 scope_reviewed = true
 layout_known = true
-scope_notes = "Two constructors, both deleting destructors, every slot not folded into another class, and four non-virtual helpers. Slots 10, 15, 19, 33 and 34 are folded into bodies listed by other units; 0x14017aae0, 0x1401fd680, 0x1402a6bb0, 0x1402b53c0 and 0x1403b5640 are shared leaves listed here first. The movie library is called only through its imports; COggyManager and COggyTexture callees are declared by address and were not read."
-scope_functions = ["0x14017aae0", "0x1401fd680", "0x1402a6bb0", "0x1402b53c0", "0x1403b5640", "0x1403d0e30", "0x14045a7d0", "0x140794630", "0x140794950", "0x140794c00", "0x140794d00", "0x140794d40", "0x140794d60", "0x140794e00", "0x140794f30", "0x140794f80", "0x140795120", "0x140795130", "0x140795140", "0x140795180", "0x1407951a0", "0x140795220", "0x140795250", "0x140795280", "0x1407952b0", "0x1407952c0", "0x1407952e0", "0x1407952f0", "0x140795310", "0x140795330", "0x140795340", "0x1407953c0", "0x1407953f0", "0x140795420", "0x140795430", "0x140795460", "0x140795480", "0x1407954a0", "0x1407954c0", "0x1407954e0", "0x1407954f0", "0x140795500", "0x140795510", "0x140795520", "0x140795540", "0x140795550", "0x1407957b0", "0x1407959d0"]
+scope_notes = "0x140795300 was added with claim #1553. Two constructors, both deleting destructors, every slot not folded into another class, and four non-virtual helpers. Slots 10, 15, 19, 33 and 34 are folded into bodies listed by other units; 0x14017aae0, 0x1401fd680, 0x1402a6bb0, 0x1402b53c0 and 0x1403b5640 are shared leaves listed here first. The movie library is called only through its imports; COggyManager and COggyTexture callees are declared by address and were not read."
+scope_functions = ["0x14017aae0", "0x1401fd680", "0x1402a6bb0", "0x1402b53c0", "0x1403b5640", "0x1403d0e30", "0x14045a7d0", "0x140794630", "0x140794950", "0x140794c00", "0x140794d00", "0x140794d40", "0x140794d60", "0x140794e00", "0x140794f30", "0x140794f80", "0x140795120", "0x140795130", "0x140795140", "0x140795180", "0x1407951a0", "0x140795220", "0x140795250", "0x140795280", "0x1407952b0", "0x1407952c0", "0x1407952e0", "0x1407952f0", "0x140795300", "0x140795310", "0x140795330", "0x140795340", "0x1407953c0", "0x1407953f0", "0x140795420", "0x140795430", "0x140795460", "0x140795480", "0x1407954a0", "0x1407954c0", "0x1407954e0", "0x1407954f0", "0x140795500", "0x140795510", "0x140795520", "0x140795540", "0x140795550", "0x1407957b0", "0x1407959d0"]
 class_recovery = "partial"
 recovery_notes = "All 0x100 bytes have a member and the slot table is complete. Method and member names are guesses from use. Unknown: arguments 4 to 7 of DrawRegion, the four font caching values, and COggyTexture storage. Game::Common::OggyUiPrefix is a second view of the same object used by the menu units; it was not merged."
 behavior = "Wraps one playing movie: creation from memory, frame advance at the movie frame rate with garbage collection once per second of movie time, script calls under the manager mutex with the text and texture selection installed around them, clip rectangles scaled from stage to viewport, and release delayed until queued draws have counted down."
 elapsed_hours = 0.2
 iterations = 17
 discoveries = ["Both constructors differ only in the sampler description: retail loads filter_mip, unk0c, address_u and address_v as one 16-byte constant (0, 0, 1, 1). Not reproduced by defaults of 1 in the initializer list, in the constructor body or as member initializers, nor by later assignment.", "DrawRegion (slot 5): width and height exchange edi and r11d (2 bytes shorter). Computing the four edges as locals before clamping gave the retail shape; declaration and assignment order do not change the registers.", "Advance, AdvanceTicks and Display copy the whole ScreenInfo by value, which accounts for 0x50 bytes of frame.", "A rectangle with a constructor has no /GS cookie; the aggregate form has one.", "IFramework slot 20 returns a Timer, declared so in the shared header."]
+
+[[unit]]
+module = "DBXV2"
+name = "XG/COggyManager"
+band = 3
+reason = "Claim #1553: prospective class from RTTI vtable 0x1411052d8 (44 slots) and its neighbors 0x140792960-0x1407942f0. 49/49 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Constructor, both deleting destructors, every slot not folded into another class, seven non-virtual helpers and the four callbacks. Slots 1, 3, 10, 15, 33 and 36 are folded into bodies listed by other units. Also emits the vector deleting destructors of the two array element classes. The movie library is called only through its imports; the renderer (COggyGDraw), COggyLibrary, COggyAllocator, COggyTextTranslate and COggyTextureSubstitution bodies were not read for this claim."
+scope_functions = ["0x140092950", "0x140792960", "0x1407929f0", "0x140792a80", "0x140792b10", "0x140792b70", "0x140792bb0", "0x140792bd0", "0x140792bf0", "0x140792c20", "0x140792d40", "0x140792e30", "0x140792e60", "0x140792f70", "0x140793160", "0x1407931a0", "0x140793290", "0x140793440", "0x140793450", "0x140793460", "0x140793490", "0x1407935a0", "0x140793610", "0x1407937e0", "0x140793870", "0x1407938e0", "0x140793b30", "0x140793b60", "0x140793b70", "0x140793b80", "0x140793b90", "0x140793ba0", "0x140793bb0", "0x140793bc0", "0x140793cd0", "0x140793f60", "0x140793f80", "0x140793fa0", "0x140793fc0", "0x140793fd0", "0x140793fe0", "0x140793ff0", "0x140794030", "0x140794090", "0x1407940b0", "0x1407940e0", "0x1407941b0", "0x1407941e0", "0x1407942f0"]
+class_recovery = "partial"
+recovery_notes = "All 0x110 bytes have a member and the slot table is complete. Method and member names are guesses from use. Unknown: most members of the player configuration copied into +0x68, the float at +0xc8, and slots 39 and 40, which forward to renderer slots 15 and 16."
+behavior = "Starts and stops the Iggy movie library, owns the arrays of movies and shared libraries with release delayed until queued draws are done, creates movies under the library lock with a text and a texture selection installed, forwards script calls to a hook and then the movie they came from, and records and plays back the device command that draws one movie as tiles."
+elapsed_hours = 0.4
+iterations = 8
+discoveries = ["OggyManager's destructor is the last slot (43); the shared header had put it in slot 0, where Initialize is.", "The player configuration is 0x60 bytes; including the float at +0xc8 pads it to 0x68 and moves the command ids.", "ExternalAS3Callback: storing the comparison through a local bool gives the retail branch; assigning it to the global directly makes the compiler store 1 first.", "0x14158ceac is set from the script call entering_name_input_mode; it is read near 0x1402ed701 and 0x140659545."]
 
 [[unit]]
 module = "DBXV2"

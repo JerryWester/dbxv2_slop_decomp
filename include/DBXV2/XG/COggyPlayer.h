@@ -140,6 +140,7 @@ public:
     virtual ~COggyPlayer();
 
     void OnEvent(void* event);      // 0x140794d40
+    void RequestRelease();          // 0x140795300
     int IsReleasable() const;       // 0x1407952c0
     void CountDownDraw();           // 0x140795520
     int IsReleaseRequested() const; // 0x140795540

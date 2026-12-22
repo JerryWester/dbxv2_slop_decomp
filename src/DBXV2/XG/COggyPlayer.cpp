@@ -479,6 +479,10 @@ void COggyPlayer::SetViewport(int x, int y, int width, int height) {
     m_viewport = OggyRect(x, y, width, height);
 }
 
+void COggyPlayer::RequestRelease() {
+    m_release_requested = 1;
+}
+
 int COggyPlayer::IsReleasable() const {
     return m_release_requested && m_draw_countdown == 0;
 }
