@@ -96,6 +96,7 @@ public:
     void SetFrame(float frame);
     void AddFrame(float delta);
     float GetFrame() const;
+    float GetFrameNum() const;
     int IsLooped() const;
     int IsMirrored() const;
     const char* GetAnimationName(unsigned int index) const;

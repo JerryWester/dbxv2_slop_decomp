@@ -3840,7 +3840,7 @@
 0x1400da800 0x50 ?SetAirborne@Mob@Battle@Game@XG@@QEAAXXZ kind=func
 0x1400da850 0x64 ?SetAirborneOrGrounded@Mob@Battle@Game@XG@@QEAAXH@Z kind=func
 0x1400da8c0 0x47 ?Func0DA8C0@Mob@Battle@Game@XG@@QEAAXH@Z kind=func
-0x1400da910 0x17b XG::Game::Battle::Mob::vf37 kind=func  # guess
+0x1400da910 0x17b ?vf37@Mob@Battle@Game@XG@@UEAAXM@Z kind=func
 0x1400daa8b 0x2696 frag_1400daa8b kind=frag
 0x1400dd130 0x6d sub_1400dd130 kind=func
 0x1400dd19d 0x17c frag_1400dd19d kind=frag
