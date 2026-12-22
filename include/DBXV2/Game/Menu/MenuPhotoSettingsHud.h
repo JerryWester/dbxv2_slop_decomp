@@ -32,6 +32,8 @@ public:
     void GetConfig(MenuPhotoSettingsConfig* config);        // 0x1407ae240
     // Stores the cursor row and returns its help text.
     const wchar_t* GetHelpText(int* row);                   // 0x1407ae2b0
+    int sub_14001fa10();                                    // folded, returns 1
+    void SetSlot27(unsigned int value);                     // folded with MenuTrainingHud 0x140698530
     void ClearState();                                      // 0x1407ae2f0
     void SetConfig(const MenuPhotoSettingsConfig* config);  // 0x1407ae300
 

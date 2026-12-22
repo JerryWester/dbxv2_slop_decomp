@@ -14424,6 +14424,22 @@ discoveries = ["Claim #483 (2 compiles): 2/2 exact (809/809 bytes, 43/43 relocat
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/MenuPhotoSettings"
+band = 3
+reason = "#1649: nine functions of one class, largest 548 bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1649: RTTI names Menu::OggyBase as the only parent; vtable 0x1411080c8 adds slot 18. Constructor, deleting destructor, vf09, vf11, vf18 and the helpers 0x1407adcf0..0x1407ade40. Slot 12 (0x14060d100) is folded with MenuTraining and only declared."
+scope_functions = ["0x1407ad8c0", "0x1407adac0", "0x1407adbb0", "0x1407adc20", "0x1407adcf0", "0x1407add00", "0x1407add40", "0x1407add60", "0x1407ade40"]
+class_recovery = "partial"
+recovery_notes = "All members from +0x1e0 to +0x250 are declared; the use of +0x1f8, +0x20c and +0x250 is not known and no code creates the fade at +0x248 in this class. Method and member names are guesses."
+behavior = "Settings menu of the photo mode: reads eight values from the photo mode of the battle, shows them in the option popup, and writes them back when the popup closes."
+elapsed_hours = 0.1
+iterations = 4
+discoveries = ["#1649: the constructor calls vf18 and cl inlines it (inline_level = 2). Its full-width loads of the photo mode values appear only with inline getters that return int; with plain member reads both copies load words.", "#1649: the members start at +0x1e0 and 0x1d8..0x1e0 is unused, more evidence for a 16-byte aligned Menu::OggyBase."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/MenuPhotoSettingsHud"
 band = 3
 blockers = ["Shared STL inlining question (#882, #952): needs evidence of what makes the original inline or out-of-line these basic_string members (e.g. a matched function showing the retail form); see deferred_reason."]
