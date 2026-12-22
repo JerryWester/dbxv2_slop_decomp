@@ -10858,6 +10858,21 @@ discoveries = ["The phase table gives the factory of every phase; each event cla
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Event/Title"
+band = 1
+reason = "Claim #1643: class expansion through the RTTI and vtables of the event phases (vtable 0x140fdb7e0); Game/Event area assigned by the coordinator."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Vtable 0x140fdb7e0, direct base IPhase. Layout: factory argument +0x08, owned Menu::TitleMenu +0x10, reset lock +0x18, finished flag +0x1c, next phase +0x20; 0x28 bytes by the factory's allocation. Left out: slot 1 (0x1403af4b0, save system) and slot 2 (0x1403af5a0, which calls the getter 0x1402d6fc0 next to CAccount). Slot 3 is a folded getter."
+scope_functions = ["0x1403af340", "0x1403af3e0", "0x1403af440", "0x1403af4a0"]
+class_recovery = "partial"
+recovery_notes = "4/4 listed functions are exact (0x154 bytes). Slots 1 and 2 are not listed. The relocations map one-to-one."
+behavior = "Phase of the title screen: Finish and the destructor delete the title menu, stop the sound bank type 1 and allow the reset again if this phase had forbidden it; phase 1 follows unless another one was chosen."
+elapsed_hours = 0.15
+iterations = 1
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Event/TtlRoomControl"
 band = 3
 reason = "Issue #422: DBXV2 prospective exploration rank 1186 (band 3, effort 15.01, low confidence; ready=0, rebuild=0; skipped Game/Menu/* and Game/Battle/TtlBtlHudResult while OggyBaseSe extent is being finalized alongside #417). Both functions (~TtlRoomControl 557B, ??_GTtlRoomControl 60B; 617/617 bytes) match 100% exact on attempt 3 with MSVC v141 (19.16.27054, /Ob1)."

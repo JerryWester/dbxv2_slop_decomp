@@ -18233,8 +18233,9 @@
 0x1403aecd0 0x13f sub_1403aecd0 kind=func
 0x1403aee10 0x528 nt_multi_accessory_1403AEE10 kind=func  # guess
 0x1403af340 0x9a ??_GTitle@Event@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1403af3e0 0x52 XG::Game::Event::Title::Title_ctor_or_dtor_1 kind=func  # guess
-0x1403af440 0x5a XG::Game::Event::Title::vf04 kind=func  # guess
+0x1403af3e0 0x52 ?Create@Title@Event@Game@XG@@SAPEAVIPhase@234@H@Z kind=func
+0x1403af440 0x5a ?Finish@Title@Event@Game@XG@@UEAAXXZ kind=func
+0x1403af4a0 0xe ?GetNextPhase@Title@Event@Game@XG@@UEAAHXZ kind=func
 0x1403af4b0 0xf0 XG::Game::Event::Title::vf01 kind=func  # guess
 0x1403af5a0 0xd3 XG::Game::Event::Title::vf02 kind=func  # guess
 0x1403af680 0x67 ??_GVote@Event@Game@XG@@UEAAPEAXI@Z kind=func  # medium
