@@ -199,8 +199,16 @@ int CharaShareStateWalk::vf03(float elapsed) {
     return 0;
 }
 
-// Not exact: retail duplicates the end of the block that follows the clamp and
-// saves two registers with push instead of in the parameter area.
+// The bit of the ground kind stays in a 64-bit value.
+inline long long CharaShareStateWalk::IsFlightWanted() {
+    if (m_rising3c != 0 || m_falling40 != 0) {
+        return 1;
+    }
+    return m_chara->GetGroundKind() & GROUND_NO_FLY;
+}
+
+// Not exact: rax and rcx are exchanged around the last call, and retail loads
+// m_chara before it tests the ground kind.
 int CharaShareStateWalk::UpdateAction(int entering) {
     if (entering == 0 && m_time14 < MIN_ACTION_TIME) {
         return 0;
@@ -245,46 +253,42 @@ int CharaShareStateWalk::UpdateAction(int entering) {
                 motion->m_blend7c = Clamp01(motion->m_unk40 - motion->m_blendRate44);
             }
             m_unknown28->vf02(0.0f);
-            return 1;
+        } else {
+            int arg = m_chara->m_unk3d4;
+            GetAction()->sub_1404916b0(arg);
+        }
+    } else {
+        if (((m_chara->m_flags3c8 & LOBBY_CHARA_NO_AIR) == 0 && IsFlightWanted() != 0) ||
+            (!m_chara->IsAirborne() && m_chara->sub_140488f80(LAND_HEIGHT) != 0)) {
+            m_chara->sub_14048c4a0();
+        }
+        int action = GetActionVf08();
+        if (action == GetAction()->m_id) {
+            return 0;
+        }
+        m_time14 = 0.0f;
+        if (m_chara->m_unk39c != 0 && m_chara->m_follow608 == nullptr) {
+            return 0;
+        }
+        if (action == ACTION_WALK_AIR) {
+            if (m_chara->m_action630.m_id == ACTION_WALK_AIR_TURN && GetAction()->sub_140491590() == 0) {
+                return 0;
+            }
+            if (CanTurnVf10() != 0) {
+                action = ACTION_WALK_AIR_TURN;
+            }
+        }
+        m_chara->PlayAction(action, 0, IsLoopSoundPlaying());
+        if (m_chara->m_unk39c == 0) {
+            Eva::EmVector direction;
+            direction = sub_1404a4d70(m_chara);
+            m_chara->sub_14048bf70(direction, 0);
+        } else {
+            m_chara->sub_14048bf70(m_chara->m_follow608->sub_1401a69a0(), 0);
         }
         int arg = m_chara->m_unk3d4;
         GetAction()->sub_1404916b0(arg);
-        return 1;
     }
-
-    if ((m_chara->m_flags3c8 & LOBBY_CHARA_NO_AIR) == 0 &&
-        (m_rising3c != 0 || m_falling40 != 0 || (m_chara->GetGroundKind() & GROUND_NO_FLY) != 0)) {
-        m_chara->sub_14048c4a0();
-    } else if (!m_chara->IsAirborne() && m_chara->sub_140488f80(LAND_HEIGHT) != 0) {
-        m_chara->sub_14048c4a0();
-    }
-    int action = GetActionVf08();
-    if (action == GetAction()->m_id) {
-        return 0;
-    }
-    m_time14 = 0.0f;
-    if (m_chara->m_unk39c != 0 && m_chara->m_follow608 == nullptr) {
-        return 0;
-    }
-    if (action == ACTION_WALK_AIR) {
-        if (m_chara->m_action630.m_id == ACTION_WALK_AIR_TURN && GetAction()->sub_140491590() == 0) {
-            return 0;
-        }
-        if (CanTurnVf10() != 0) {
-            action = ACTION_WALK_AIR_TURN;
-        }
-    }
-    m_chara->PlayAction(action, 0, IsLoopSoundPlaying());
-    if (m_chara->m_unk39c == 0) {
-        Eva::EmVector direction;
-        direction = sub_1404a4d70(m_chara);
-        m_chara->sub_14048bf70(&direction, 0);
-    } else {
-        const Eva::EmVector& direction = m_chara->m_follow608->sub_1401a69a0();
-        m_chara->sub_14048bf70(&direction, 0);
-    }
-    int arg = m_chara->m_unk3d4;
-    GetAction()->sub_1404916b0(arg);
     return 1;
 }
 

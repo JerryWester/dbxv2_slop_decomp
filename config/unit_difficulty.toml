@@ -7215,10 +7215,10 @@ scope_notes = "All slots of vtable 0x14109f858 that the class overrides, and its
 class_recovery = "partial"
 recovery_notes = "Size 0x70. Known: moving +0x38, rising +0x3c, falling +0x40, time +0x54, previous action +0x58, next state is walk +0x68. +0x44 to +0x50 and +0x60 are only cleared. The state is the lobby counterpart of Battle::MobShareStateRun; the names of the shared helpers follow it. Not exact: UpdateAction."
 behavior = "Running on the ground or in the air. Chooses the ground action or, in the air, one of two flight actions; keeps rising or falling while the button is held at 0.125 units; plays and stops the wind sound; hands over to rise, fall, stand or any state the movement transitions allow. A change to walk keeps the sound."
-elapsed_hours = 0.7
-iterations = 14
-deferred_reason = "UpdateAction (0x35b bytes, ours 0x34e): same calls and order. Retail duplicates the code after the clamp of the blend for the negative case, computes the ground kind test with and eax instead of test al, and saves rsi and rdi with push, which suggests two address-taken locals that were optimized away. Clamp by value, by reference, by pointer, std::min/std::max and an early return were tried. MobShareStateRun::SelectMoveBac is the battle counterpart and has the same open question; a match of either should settle the other."
-discoveries = ["The test of the flight action must be a range (id >= 7 && id <= 8): cl then computes id - 7 once for all uses, with == it does not.", "A transition that is cancelled by the stick is written as next = 0 before a common return.", "Slot 2 sets the walk flag to 0 separately in both arms."]
+elapsed_hours = 1.6
+iterations = 30
+deferred_reason = "UpdateAction (0x35b bytes, same size, 94.6%): every call and relocation agrees. Left: retail loads m_chara between the ground kind call and its test, and rax and rcx are exchanged around the shared call of 0x1404916b0. With an early return in the first block the registers are right, but cl then keeps the first copy of the shared tail instead of the second. About ten structures were compared. Battle::MobShareStateRun::SelectMoveBac is the counterpart and is open too; the findings below may help there."
+discoveries = ["The test of the flight action must be a range (id >= 7 && id <= 8): cl then computes id - 7 once for all uses, with == it does not.", "A transition that is cancelled by the stick is written as next = 0 before a common return.", "Slot 2 sets the walk flag to 0 separately in both arms.", "UpdateAction: the clamp duplicates the code after it only when the two arms of the test (synchronise, or pass the argument) are written as if and else without an own return.", "UpdateAction: saved registers that are pushed instead of stored in the parameter area point to an inlined helper with several returns; a 64-bit return value of the flight test gives the retail frame."]
 scope_functions = ["0x1404b9e90", "0x1404b9f00", "0x1404b9f20", "0x1404b9f40", "0x1404ba0a0", "0x1404ba3f0", "0x1404ba750", "0x1404ba770", "0x1404ba800"]
 
 [[unit]]
@@ -7250,7 +7250,7 @@ recovery_notes = "Size 0x70, laid out like CharaShareStateRun with next state is
 behavior = "Walking. Works like the run state with the walk actions and a stick threshold of 0.05. Where the lobby allows only walking, a jump input or bit 0x800000 of the character flags sets bit 0x40000, as in the standing state."
 elapsed_hours = 0.2
 iterations = 1
-deferred_reason = "UpdateAction (0x353 bytes, ours 0x343) has the same open difference as CharaShareStateRun::UpdateAction, see there."
+deferred_reason = "UpdateAction (0x353 bytes, same size, 94.6%) has the same open difference as CharaShareStateRun::UpdateAction, see there."
 discoveries = ["Compared with CharaShareStateRun, the vertical input and the action change test ILobbyChara +0x39c (own character) where run calls 0x140489080."]
 scope_functions = ["0x1404bb5f0", "0x1404bb750", "0x1404bbad0", "0x1404bbe30"]
 
@@ -8787,6 +8787,22 @@ elapsed_hours = 0.4
 deferred_reason = "UpdateIdleMotion (0xee bytes, ours 0xec): retail computes the address of m_update once at the start and keeps it in rsi; about ten source variants did not reproduce that. Worth another attempt with evidence from another state that assigns its update in several arms."
 discoveries = ["Clearing the sign bit through an unsigned int pointer reproduces the retail and on memory of the absolute value.", "Setting the time and the update in both arms of vf01 keeps the reload that retail has after the join.", "UpdateIdleMotion: a reference to the update, a helper, duplicated blocks and the order of the statements were tried; none makes cl hold the address of the update from the start."]
 scope_functions = ["0x1404b6ab0", "0x1404b6cf0", "0x1404b6e70", "0x1404b6f80", "0x1404b7120"]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Lobby/CharaShareStateJump"
+band = 3
+reason = "Issue #1629: exploration, lobby jump state found by RTTI and vtable. All 3 functions exact."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All slots of vtable 0x14109f738 that the class overrides."
+class_recovery = "reviewed"
+recovery_notes = "Size 0x50. Known: button held +0x38, from the air +0x3c, start height +0x44, held time +0x48; +0x40 is only cleared. Lobby counterpart of Battle::MobShareStateJump, whose names are used."
+behavior = "Jumping. Turns into the direction of the input, starts with the vertical speed and gravity of the character's parameters and plays start, up, down and landing actions. Holding the button longer than the character's limit (0.2 s by default) changes to the rise state; falling, landing and the movement transitions end it."
+elapsed_hours = 1.2
+iterations = 5
+discoveries = ["The held flag is set in an if and else; a conditional expression gives the same code with rsi and rbp exchanged.", "The offset of the action group is a call to a function that returns 0, folded with others at 0x14001f590, as in the battle state.", "A direction taken by reference reproduces the returned temporary passed on in rdx.", "The elapsed time overlaps with work on CharaShareStateRun."]
+scope_functions = ["0x1404b7210", "0x1404b73b0", "0x1404b7410"]
 
 [[unit]]
 module = "DBXV2"

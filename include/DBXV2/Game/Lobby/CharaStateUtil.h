@@ -13,6 +13,7 @@ namespace Lobby {
 
 void sub_140480420(float* blend, float* rate);  // 0x140480420
 Eva::EmVector sub_1404a4d70(ILobbyChara* chara);  // 0x1404a4d70 the direction of the input
+Eva::EmVector sub_1404a50a0(ILobbyChara* chara, float maxTurn);  // 0x1404a50a0
 
 const int RIDE_ID_OWN_ACTIONS = 3;  // this ride has actions of its own
 
@@ -38,6 +39,10 @@ inline float Length(const Eva::EmVector& v) {
 
 inline void SetVelocity(ILobbyChara* chara, float speed, const Eva::EmVector& direction) {
     chara->SetVelocity(Scale(speed, direction));
+}
+
+inline int IsAction(LobbyCharaAction* action, int id) {
+    return id == action->m_id;
 }
 
 inline int IsActionDone(LobbyCharaAction* action, int id) {

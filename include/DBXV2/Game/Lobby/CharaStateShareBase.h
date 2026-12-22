@@ -84,6 +84,11 @@ protected:
     // The call passes no float, so it takes only `this`.
     int checkInterrupt();
 
+    // GUESS: names, from Battle::MobStateShareBase. Both are folded with other
+    // functions: 0x14001f590 returns 0, 0x1400be0d0 returns its argument.
+    int GetActionGroupOffset();
+    int FilterAction(int action);
+
     int CanEnterTeleport();
     int CanEnterSuiteHeight();
     int IsFollowFallInput();

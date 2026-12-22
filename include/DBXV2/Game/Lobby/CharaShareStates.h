@@ -57,6 +57,7 @@ private:
     void PlayLoopSound();
     void StopLoopSound();
     int IsLoopSoundPlaying();
+    long long IsFlightWanted();
 
     int m_moving38;          // 1 on the ground or after half a second
     int m_rising3c;
@@ -91,6 +92,7 @@ private:
     void PlayLoopSound();
     void StopLoopSound();
     int IsLoopSoundPlaying();
+    long long IsFlightWanted();
 
     int m_moving38;          // 1 on the ground or after half a second
     int m_rising3c;
@@ -108,17 +110,19 @@ static_assert(sizeof(CharaShareStateRun) == 0x70, "CharaShareStateRun size");
 
 class CharaShareStateJump : public CharaStateShareBase {
 public:
-    explicit CharaShareStateJump(ILobbyChara* chara) : CharaStateShareBase(chara, LOBBY_STATE_JUMP, -1), m_unknown38(0), m_unknown3c(0), m_unknown40(0), m_unknown44(0), m_unknown48(0) {}
-    void vf01() override;
-    int vf03(float elapsed) override;
-    void vf04(float elapsed) override;
+    explicit CharaShareStateJump(ILobbyChara* chara) : CharaStateShareBase(chara, LOBBY_STATE_JUMP, -1), m_held38(0), m_fromAir3c(0), m_unknown40(0), m_startY44(0.0f), m_heldTime48(0.0f) {}
+    void vf01() override;               // 0x1404b7210
+    int vf03(float elapsed) override;   // 0x1404b7410
+    void vf04(float elapsed) override;  // 0x1404b73b0
 
 private:
-    int m_unknown38;
-    int m_unknown3c;
+    void Land(int action);
+
+    int m_held38;        // the jump button is held
+    int m_fromAir3c;
     int m_unknown40;
-    int m_unknown44;
-    int m_unknown48;
+    float m_startY44;    // height at the start
+    float m_heldTime48;  // seconds
 };
 static_assert(sizeof(CharaShareStateJump) == 0x50, "CharaShareStateJump size");
 

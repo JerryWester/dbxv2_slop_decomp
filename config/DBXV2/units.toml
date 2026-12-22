@@ -2903,6 +2903,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Lobby/CharaShareStateJump"
+complete = true
+functions = [
+    "0x1404b7210",
+    "0x1404b73b0",
+    "0x1404b7410",
+]
+
+[[unit]]
 name = "Game/Lobby/CharaShareStateRideBoost"
 complete = true
 functions = [

@@ -24,7 +24,9 @@ struct ILobbyCharaData {
 // The values the action mover reads when a character has no acceleration.
 struct LobbyMoveParams {
     unsigned char m_pad00[0x20];
-    float m_gravity;  // +0x20
+    float m_gravity;      // +0x20
+    float m_jumpSpeed;    // +0x24 upward
+    float m_jumpGravity;  // +0x28
 };
 
 // GUESS: name. The action (animation) a lobby character plays, ILobbyChara +0x630.
@@ -137,6 +139,7 @@ public:
 
     long long GetGroundKind();                                // 0x140488230
     float GetGroundHeight();                                  // 0x1404882d0
+    const Eva::EmVector& GetVelocity();                       // 0x140488300
     int sub_1404890f0();                                      // 0x1404890f0
     void sub_1404871e0(int arg);                              // 0x1404871e0
     Eva::EmVector sub_140487df0();                            // 0x140487df0
@@ -145,7 +148,7 @@ public:
     int sub_140489100();                                      // 0x140489100
     int sub_140489560();                                      // 0x140489560
     void sub_1404899e0();                                     // 0x1404899e0
-    void sub_14048bf70(const Eva::EmVector* direction, int arg);  // 0x14048bf70
+    void sub_14048bf70(const Eva::EmVector& direction, int arg);  // 0x14048bf70
     void sub_14048c4a0();                                     // 0x14048c4a0
     void sub_14048f820(float value);                          // 0x14048f820
     int GetActionId();                                        // 0x1404a53b0
@@ -192,7 +195,8 @@ public:
     LobbyCharaAction m_action630;      // +0x630
     unsigned char m_pad688[0x38];      // +0x688
     float m_unk6c0;                    // +0x6c0
-    unsigned char m_pad6c4[0x5c];      // +0x6c4
+    float m_riseHoldTime6c4;           // +0x6c4 seconds a jump is held before it becomes a rise, 0 = default
+    unsigned char m_pad6c8[0x58];      // +0x6c8
     int m_state_id720;                 // +0x720 current LobbyCharaStateId
     int m_unk724;                      // +0x724 GUESS: the state before the current one
     unsigned char m_pad728[0xc8];      // +0x728

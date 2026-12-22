@@ -22626,9 +22626,9 @@
 0x1404b70bd 0x4d frag_1404b70bd kind=frag
 0x1404b710a 0x12 frag_1404b710a kind=frag
 0x1404b7120 0xee ?UpdateIdleMotion@CharaShareStateFw@Lobby@Game@XG@@AEAAXM@Z kind=func
-0x1404b7210 0x192 XG::Game::Lobby::CharaShareStateJump::vf01 kind=func  # guess
-0x1404b73b0 0x54 XG::Game::Lobby::CharaShareStateJump::vf04 kind=func  # guess
-0x1404b7410 0x10b XG::Game::Lobby::CharaShareStateJump::vf03 kind=func  # guess
+0x1404b7210 0x192 ?vf01@CharaShareStateJump@Lobby@Game@XG@@UEAAXXZ kind=func
+0x1404b73b0 0x54 ?vf04@CharaShareStateJump@Lobby@Game@XG@@UEAAXM@Z kind=func
+0x1404b7410 0x10b ?vf03@CharaShareStateJump@Lobby@Game@XG@@UEAAHM@Z kind=func
 0x1404b751b 0x13c frag_1404b751b kind=frag
 0x1404b7657 0xb4 frag_1404b7657 kind=frag
 0x1404b770b 0x7 frag_1404b770b kind=frag
