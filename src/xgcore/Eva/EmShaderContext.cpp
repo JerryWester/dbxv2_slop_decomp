@@ -76,18 +76,34 @@ inline const EmVector& vec(const float* f) { return *reinterpret_cast<const EmVe
 
 // GE::DeviceBase::SetVertexShaderConstantFloat / SetPixelShaderConstantFloat for one
 // register, inlined by LTCG.
-inline void setVsConst(GE::DeviceBase* d, unsigned int reg, const void* value) {
-    unsigned long long* cmd = d->m_command_list->Allocate(6, 16);
-    cmd[0] = (CMD_VS_CONSTANT_FLOAT << 16) | 6;
-    cmd[1] = reg;
-    memcpy(&cmd[4], value, 16);
+// DeviceBase::Set*ShaderConstantFloat for a constant count. The size must come
+// from count: a fixed 16-byte copy moves the payload store before the header.
+inline void setVsConst(GE::DeviceBase* d, unsigned int reg, const void* value, unsigned int count = 1) {
+    unsigned __int64 size = static_cast<unsigned __int64>(count) * 16;
+    unsigned __int64 qwords = ((size + 7) >> 3) + 4;
+    unsigned long long* cmd = d->m_command_list->Allocate(qwords, 16);
+    if (count == 1) {
+        cmd[0] = (CMD_VS_CONSTANT_FLOAT << 16) | qwords;
+        cmd[1] = reg;
+    } else {
+        cmd[0] = ((CMD_VS_CONSTANT_FLOAT - 1) << 16) | qwords;
+        cmd[1] = (reg << 16) | static_cast<unsigned long long>(count);
+    }
+    memcpy(&cmd[4], value, size);
 }
 
-inline void setPsConst(GE::DeviceBase* d, unsigned int reg, const void* value) {
-    unsigned long long* cmd = d->m_command_list->Allocate(6, 16);
-    cmd[0] = (CMD_PS_CONSTANT_FLOAT << 16) | 6;
-    cmd[1] = reg;
-    memcpy(&cmd[4], value, 16);
+inline void setPsConst(GE::DeviceBase* d, unsigned int reg, const void* value, unsigned int count = 1) {
+    unsigned __int64 size = static_cast<unsigned __int64>(count) * 16;
+    unsigned __int64 qwords = ((size + 7) >> 3) + 4;
+    unsigned long long* cmd = d->m_command_list->Allocate(qwords, 16);
+    if (count == 1) {
+        cmd[0] = (CMD_PS_CONSTANT_FLOAT << 16) | qwords;
+        cmd[1] = reg;
+    } else {
+        cmd[0] = ((CMD_PS_CONSTANT_FLOAT - 1) << 16) | qwords;
+        cmd[1] = (reg << 16) | static_cast<unsigned long long>(count);
+    }
+    memcpy(&cmd[4], value, size);
 }
 
 // GE::DeviceBase::SetPixelShaderConstantBool for one register.
@@ -857,18 +873,14 @@ void EmShaderContext::ApplyFogParameter() {
     float fog[4];
     fog[0] = m_fog_near;
     fog[1] = m_fog_far;
-    fog[3] = 1.0f / (m_fog_far - m_fog_near);
-    fog[2] = fog[3] * m_fog_far;
-    fog[3] = -fog[3];
+    fog[2] = m_fog_far / (m_fog_far - m_fog_near);
+    fog[3] = -1.0f / (m_fog_far - m_fog_near);
     setVsConst(m_device, VS_FOG, fog);
-    float height[4];
-    height[1] = 1.0f / (m_height_fog[1] - m_height_fog[0]);
-    height[0] = height[1] * m_height_fog[1];
-    height[1] = -height[1];
-    height[3] = 1.0f / (m_height_fog[3] - m_height_fog[2]);
-    height[2] = height[3] * m_height_fog[3];
-    height[3] = -height[3];
-    setVsConst(m_device, VS_HEIGHT_FOG, height);
+    fog[0] = m_height_fog[1] / (m_height_fog[1] - m_height_fog[0]);
+    fog[1] = -1.0f / (m_height_fog[1] - m_height_fog[0]);
+    fog[2] = m_height_fog[3] / (m_height_fog[3] - m_height_fog[2]);
+    fog[3] = -1.0f / (m_height_fog[3] - m_height_fog[2]);
+    setVsConst(m_device, VS_HEIGHT_FOG, fog);
     setPsConst(m_device, PS_FOG_COLOR, &m_fog_color);
     setPsConst(m_device, PS_FOG_PARAM, &m_fog_param);
 }
