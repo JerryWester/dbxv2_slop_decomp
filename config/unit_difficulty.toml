@@ -983,6 +983,19 @@ behavior = "Starts, updates and ends stun, poison, move-down, provocation, marki
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/MobCharge"
+band = 2
+reason = "Claim #1706: charging of a fighter. 5/10 exact; the others differ in how a flag is tested (retail loads it, masks it and tests the low byte) and in instruction order. Bitfields, byte casts and inline getters all gave the shorter test."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Vtables 0x140f6db80 and 0x140f6dba0 name both classes; MobCancelCharge derives from MobCharge, because its deleting destructor leaves the vtable of MobCharge and is folded with it."
+scope_functions = ["0x140105760", "0x1401057a0", "0x1401057e0", "0x140105820", "0x140105840", "0x140105950", "0x140105a40", "0x140105bf0", "0x140105d30", "0x140105eb0"]
+class_recovery = "partial"
+recovery_notes = "All methods are written. m_rate14 is set to 1 and never read here. GetFrameAfter (0x1400eea90) belongs to MobAction and is only declared."
+behavior = "Repeats a part of an action while its button is held: slows the animation down to last for the whole charge, shows an effect after six frames, and goes on with an action that is further from the current one the longer the charge was, or with another command for the cancelling kind."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/MobGrab"
 band = 4
 reason = "Claim #1524: the grab between two fighters. 18/20 exact; Start and MoveTogether differ in register choice and block layout."

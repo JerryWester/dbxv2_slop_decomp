@@ -1,5 +1,6 @@
 // XG::Game::Battle::MobAction (Core Combat Pillar #2: BAC timeline & type-flag dispatcher)
 #include "Game/Battle/MobAction.h"
+#include "Game/Battle/MobCharge.h"
 #include "Game/Battle/FpfMath.h"
 #include "Game/Battle/Hit.h"
 
@@ -160,17 +161,6 @@ struct MobBodyView {
     }
 };
 
-struct MobChargeCtrlView {
-    unsigned char m_pad00[0x10];
-    std::uint32_t m_flags10;   // +0x10 (bit 0 = active, bit 1 = mode1)
-    std::uint32_t m_pad14;
-    int m_startFrame18;        // +0x18 (16.16 fixed-point)
-    int m_endFrame1c;          // +0x1c (16.16 fixed-point)
-    int m_loopFrame20;         // +0x20 (16.16 fixed-point)
-    unsigned char m_pad24[0x08];
-    std::uint32_t m_param2c;   // +0x2c
-};
-
 struct MobSkillSlotView {
     unsigned char m_pad00[0x0a];
     std::uint16_t m_id0a;      // +0x0a
@@ -263,8 +253,8 @@ struct MobView {
     const BdmFile* m_charaBdm4f8;            // +0x04f8
     const BdmFile* m_skillBdm500[9];         // +0x0500
     unsigned char m_pad0548[0x4a8];
-    MobChargeCtrlView* m_chargeA9f0;         // +0x09f0
-    MobChargeCtrlView* m_chargeB9f8;         // +0x09f8
+    XG::Game::Battle::MobCharge* m_chargeA9f0;         // +0x09f0
+    XG::Game::Battle::MobCharge* m_chargeB9f8;         // +0x09f8
     void* m_auraCtrlA00;                     // +0x0a00
     unsigned char m_pad0a08[0x08];
     MobThrowLink m_throwLinkA10;             // +0x0a10
@@ -1773,11 +1763,11 @@ void MobAction::vf11() {
             int startFixed = static_cast<int>(item->m_hdr.m_startTime00) << 16;
             int endFixed = static_cast<int>(
                 static_cast<std::int16_t>(item->m_hdr.m_startTime00 + item->m_hdr.m_duration02)) << 16;
-            reinterpret_cast<MobView*>(m_mob10)->m_chargeA9f0->m_startFrame18 = startFixed;
-            reinterpret_cast<MobView*>(m_mob10)->m_chargeA9f0->m_endFrame1c = endFixed;
-            reinterpret_cast<MobView*>(m_mob10)->m_chargeA9f0->m_loopFrame20 =
+            reinterpret_cast<MobView*>(m_mob10)->m_chargeA9f0->m_start18 = startFixed;
+            reinterpret_cast<MobView*>(m_mob10)->m_chargeA9f0->m_end1c = endFixed;
+            reinterpret_cast<MobView*>(m_mob10)->m_chargeA9f0->m_length20 =
                 static_cast<int>(item->m_loopFrame0c) << 16;
-            reinterpret_cast<MobView*>(m_mob10)->m_chargeA9f0->m_param2c = item->m_param0a;
+            reinterpret_cast<MobView*>(m_mob10)->m_chargeA9f0->m_bone2c = item->m_param0a;
             return;
         }
     }
@@ -2209,11 +2199,11 @@ void MobAction::vf35() {
             int startFixed = static_cast<int>(item->m_hdr.m_startTime00) << 16;
             int endFixed = static_cast<int>(
                 static_cast<std::int16_t>(item->m_hdr.m_startTime00 + item->m_hdr.m_duration02)) << 16;
-            reinterpret_cast<MobView*>(m_mob10)->m_chargeB9f8->m_startFrame18 = startFixed;
-            reinterpret_cast<MobView*>(m_mob10)->m_chargeB9f8->m_endFrame1c = endFixed;
-            reinterpret_cast<MobView*>(m_mob10)->m_chargeB9f8->m_loopFrame20 =
+            reinterpret_cast<MobView*>(m_mob10)->m_chargeB9f8->m_start18 = startFixed;
+            reinterpret_cast<MobView*>(m_mob10)->m_chargeB9f8->m_end1c = endFixed;
+            reinterpret_cast<MobView*>(m_mob10)->m_chargeB9f8->m_length20 =
                 static_cast<int>(item->m_loopFrame0c) << 16;
-            reinterpret_cast<MobView*>(m_mob10)->m_chargeB9f8->m_param2c = item->m_param0a;
+            reinterpret_cast<MobView*>(m_mob10)->m_chargeB9f8->m_bone2c = item->m_param0a;
             return;
         }
     }

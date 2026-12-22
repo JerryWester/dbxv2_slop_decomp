@@ -1395,14 +1395,6 @@ struct MobNew9D8 {
     explicit MobNew9D8(Mob* mob);  // sub_140115250
     unsigned char m_data[0xa48];
 };
-struct MobNew9F0 {
-    explicit MobNew9F0(Mob* mob);  // sub_1401057a0
-    unsigned char m_data[0x38];
-};
-struct MobNew9F8 {
-    explicit MobNew9F8(Mob* mob);  // sub_140105760
-    unsigned char m_data[0x38];
-};
 struct MobNewA00 {
     explicit MobNewA00(Mob* mob);  // sub_140101e80
     unsigned char m_data[0x3a0];
@@ -12156,10 +12148,10 @@ void Mob::vf38(float seconds) {
         m_vec1ab0.y *= scale.y;
         m_vec1ab0.z *= scale.z;
     }
-    MobVfx9F0* trail = m_vfx9e0.m_obj10;
+    MobCharge* charge = m_vfx9e0.m_obj10;
     unsigned int ticks = static_cast<unsigned int>(full * 3932160.0f);
-    trail->vf01(ticks);
-    m_vfx9e0.m_obj18->vf01(ticks);
+    charge->Update(ticks);
+    m_vfx9e0.m_obj18->Update(ticks);
     if (GetFpfValue() == 1 && m_files4d0 != nullptr) {
         const FpfHeader* fpf = GetLoadedFpf(reinterpret_cast<const BattleCharacterFiles*>(m_files4d0));
         if (fpf != nullptr && m_body4d8 != nullptr &&
@@ -12249,10 +12241,10 @@ void Mob::vf14() {
         m_obj9d8 = reinterpret_cast<MobObj9D8*>(new (nullptr, -1, nullptr) MobNew9D8(this));
     }
     if (m_vfx9e0.m_obj10 == nullptr) {
-        m_vfx9e0.m_obj10 = reinterpret_cast<MobVfx9F0*>(new (nullptr, -1, nullptr) MobNew9F0(this));
+        m_vfx9e0.m_obj10 = new (nullptr, -1, nullptr) MobCharge(this);
     }
     if (m_vfx9e0.m_obj18 == nullptr) {
-        m_vfx9e0.m_obj18 = reinterpret_cast<MobVfx9F0*>(new (nullptr, -1, nullptr) MobNew9F8(this));
+        m_vfx9e0.m_obj18 = new (nullptr, -1, nullptr) MobCancelCharge(this);
     }
     if (m_vfx9e0.m_obj20 == nullptr) {
         m_vfx9e0.m_obj20 = reinterpret_cast<MobVfxA00*>(new (nullptr, -1, nullptr) MobNewA00(this));
@@ -13285,13 +13277,13 @@ void Mob::Func0C1BC0() {
         m_value2810 = steps;
         m_value2814 = 1.0f - static_cast<float>(steps) * 0.01f;
     }
-    MobVfx9F0* trail = m_vfx9e0.m_obj10;
-    if ((trail->m_flags10 & 1) != 0 && trail->m_frame18 != -1 && frame > FixedToFloat(trail->m_frame18) && (m_net2740.m_flags34 & 0x400000) == 0) {
-        trail->Reset();
+    MobCharge* charge = m_vfx9e0.m_obj10;
+    if ((charge->m_flags10 & 1) != 0 && charge->m_start18 != -1 && frame > FixedToFloat(charge->m_start18) && (m_net2740.m_flags34 & 0x400000) == 0) {
+        charge->Reset();
     }
-    MobVfx9F0* trail2 = reinterpret_cast<MobVfx9F0*>(m_vfx9e0.m_obj18);
-    if ((trail2->m_flags10 & 1) != 0 && trail2->m_frame18 != -1 && frame > FixedToFloat(trail2->m_frame18) && (m_net2740.m_flags34 & 0x400000) == 0) {
-        trail2->Reset();
+    MobCharge* cancel = m_vfx9e0.m_obj18;
+    if ((cancel->m_flags10 & 1) != 0 && cancel->m_start18 != -1 && frame > FixedToFloat(cancel->m_start18) && (m_net2740.m_flags34 & 0x400000) == 0) {
+        cancel->Reset();
     }
     if (m_body4d8 != nullptr && m_body4d8->vf104(-1) != nullptr && Action().m_unk10c != 0 && m_sub11d0.m_value114 != -1 &&
         frame > FixedToFloat(m_sub11d0.m_value114) && (m_net2740.m_flags34 & 0x100000) == 0) {

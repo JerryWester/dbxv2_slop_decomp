@@ -1798,6 +1798,22 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/MobCharge"
+complete = false
+functions = [
+    "0x140105760",
+    "0x1401057a0",
+    "0x1401057e0",
+    "0x140105820",
+    "0x140105840",
+    "0x140105950",
+    "0x140105a40",
+    "0x140105bf0",
+    "0x140105d30",
+    "0x140105eb0",
+]
+
+[[unit]]
 name = "Game/Battle/MobGrab"
 complete = false
 functions = [

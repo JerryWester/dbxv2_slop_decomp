@@ -453,6 +453,7 @@ public:
     void StartActionThunk(int actionId);                   // 0x1400f41c0 (tail jump to StartAction)
 
     // Frame / timeline helpers
+    int GetFrameAfter(int step, int frame, float* rate) const;  // 0x1400eea90 (GUESS: name)
     int ComputeLocalAnimFrame(int fixedFrame) const;       // 0x1400ee4c0
     int GetCurrentLocalAnimFrame() const;                  // 0x1400ee500
     void AdvanceFrameVoid(float dt);                       // 0x1400ef800
