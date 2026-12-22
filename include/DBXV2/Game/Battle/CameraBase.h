@@ -21,6 +21,12 @@ struct CameraTrack {
         elapsed = 0.0f;
         duration = frames ? frames * (1.0f / 60.0f) : 0.0f;
     }
+    float GetValue() const {
+        float length = duration;
+        *reinterpret_cast<int*>(&length) &= 0x7fffffff;
+        if (length > 1.1920929e-07f) return elapsed / duration * value;
+        return value;
+    }
     float value;
     float elapsed;
     float duration;
