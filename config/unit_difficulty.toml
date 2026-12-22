@@ -15380,6 +15380,22 @@ deferred_reason = "Reset and Start: retail keeps the loops over seven texts and 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/TalkWin"
+band = 3
+reason = "#1771: 12 functions, the largest with 617 bytes; file loading, a state machine and one owned window."
+scope_reviewed = false
+layout_known = true
+scope_notes = "#1771: RTTI names ao::CProc<TalkWin> as the only parent; vtables 0x1410cf3d8 and 0x1410cf3f0, Proc is folded with 0x1402a53c0. Listed are the functions from the constructor 0x1405f6e30 to 0x1405f7290. 0x1405f7500..0x1405f7a40 belong to the class as well and are not listed and not read; 0x1405f7c30 starts Teleport."
+scope_functions = ["0x1405f6e30", "0x1405f6f20", "0x1405f6f70", "0x1405f6ff0", "0x1405f7010", "0x1405f7030", "0x1405f7050", "0x1405f7070", "0x1405f70f0", "0x1405f71a0", "0x1405f71b0", "0x1405f7290"]
+class_recovery = "partial"
+recovery_notes = "#1771: 12/12 listed functions exact. The class is only partly recovered: the functions that fill the texts and start the window (0x1405f7500..0x1405f7a40) are missing. 0x1405f7500 is declared by address; both callers use it before the sprites are released or when the window has closed, as AutoTalk uses DeleteTalk. Names are guesses."
+behavior = "Talk window controlled by the player: loads the talk sprites, passes the next page of the text to the window, turns pressed buttons and the configured key into requests of the window (decide, cancel, previous, next), stores the selected choice when the window has closed and removes it."
+elapsed_hours = 0.1
+iterations = 1
+discoveries = ["#1771: 0x140043140 (mov eax,[rcx+8]) is called with a CProc here, so it is also CProcBase::GetCount: the first frame of a state reads 0.", "#1771: 0x1406195a0, 0x1406195d0, 0x1406196d0 and 0x140619a90 combine two input predicates each; TalkWin maps them to cancel, decide, next and previous."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/ThankYouMenu"
 band = 2
 reason = "Issue #743: class expansion of the generated deleting-destructor-only group Game/Menu/ThankYouMenu (DBXV2 non-generated prospective/extension queues exhausted). RTTI/vtable/ctor/xref review found a 0x200-byte Menu::OggyBase subclass with 8 own functions (constructor, ??_G, vf09, Quit and four member-function-pointer states); 8/8 (976/976 bytes) match exact with MSVC v141."

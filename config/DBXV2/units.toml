@@ -6473,6 +6473,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Menu/TalkWin"
+complete = true
+functions = [
+  "0x1405f6e30", "0x1405f6f20", "0x1405f6f70", "0x1405f6ff0",
+  "0x1405f7010", "0x1405f7030", "0x1405f7050", "0x1405f7070",
+  "0x1405f70f0", "0x1405f71a0", "0x1405f71b0", "0x1405f7290",
+]
+
+[[unit]]
 name = "Game/Menu/ThankYouMenu"
 complete = true
 functions = ["0x1405f9b90", "0x1405f9bf0", "0x1405f9c80", "0x1405f9ca0", "0x1405f9d00", "0x1405f9d70", "0x1405f9e30", "0x1405f9ea0"]
