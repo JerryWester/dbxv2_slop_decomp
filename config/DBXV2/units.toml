@@ -5350,6 +5350,18 @@ complete = false
 functions = ["0x14058bd80", "0x14058be90", "0x14058bf20", "0x14058bf60", "0x14058c000", "0x14058c160", "0x14058c1e0", "0x14058c290", "0x14058c670"]
 
 [[unit]]
+name = "Game/Menu/PhotoFilter"
+complete = false
+inline_level = 2
+functions = [
+  "0x1407ab9d0", "0x1407aba90", "0x1407abae0", "0x1407abf90",
+  "0x1407ac0d0", "0x1407ac200", "0x1407ac2d0", "0x1407ac310",
+  "0x1407ac360", "0x1407ac380", "0x1407ac3d0", "0x1407ac5d0",
+  "0x1407aca30", "0x1407acbb0", "0x1407ace90", "0x1407ad210",
+  "0x1407ad3c0", "0x1407ad700",
+]
+
+[[unit]]
 name = "Game/Menu/PhotoOptionList"
 complete = true
 inline_level = 2

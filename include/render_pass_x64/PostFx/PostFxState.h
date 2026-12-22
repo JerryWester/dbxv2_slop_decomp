@@ -117,7 +117,7 @@ struct PostFxState_Yebis {
     // named fields have known readers.
     PostFxState_Yebis()
         : u14(3.0f), u18(0.0f), u1c(1.0f), u20(1), unk24_enable(1), depth_factor_range_near(6.1f), u2c(1.4f), depth_factor_mode(-1),
-          u34(-1), velocity_scale(1.0f), u3c(1.0f), u40(0.15f), u44(-1), u48(0.0f),
+          u34(-1), velocity_scale(1.0f), u3c(1.0f), u40(0.15f), u44(-1), u48(0),
           u60(0.0f), u64(1.0f), u68(32.0f), u6c(0.18f), u70(0.0f), u74(1.0f), u78(1.0f), u7c(1.0f),
           u80(1.0f), u84(1.0f), u88(1.0f), u8c(1.0f), u90(0.0f), u94(0.0f), u98(0.0f), u9c(6500.0f), ua0(1.0f), uc0(1.0f), uc4(1.0f), uc8(0.2f), ucc(0.8f), ud0(0.4f),
           uf0(0), u110(1.0f), u114(1.0f), u118(0.25f), u11c(1.0f),
@@ -149,17 +149,24 @@ struct PostFxState_Yebis {
         u130.Set(1.0f, 1.0f, 1.0f, 1.0f);
     }
 
-    unsigned char u00;
-    unsigned char u01;
-    unsigned char u02;                      // 0x02 (UsesOptimizedDepthFactor, calcDepthFactorRangeNear)
-    unsigned char u03;                      // 0x03 (UsesVelocity, UsesOptimizedDepthFactor, calcDepthFactorRangeNear)
-    unsigned char u04;                      // 0x04 (calcDepthFactorRangeNear)
-    unsigned char u05, u06, u07, u08, u09, u0a, u0b, u0c;
-    unsigned char feedback_enable;          // 0x0d (updateYebisPfxState 0x180070960)
-    unsigned char u0e;                      // 0x0e (calcDepthFactorRangeNear)
-    unsigned char u0f;                      // 0x0f (calcDepthFactorRangeNear)
-    unsigned char u10, u11;
-    bool full_screen_blur_enable;           // 0x12 (SetFullScreenBlur 0x18003e150)
+    enum { ENABLE_NUM = 0x13 };
+    // DBXV2 compares the flags in one loop (PhotoFilter, 0x1407abae0).
+    union {
+        bool enables[ENABLE_NUM];
+        struct {
+            unsigned char u00;
+            unsigned char u01;
+            unsigned char u02;                      // 0x02 (UsesOptimizedDepthFactor, calcDepthFactorRangeNear)
+            unsigned char u03;                      // 0x03 (UsesVelocity, UsesOptimizedDepthFactor, calcDepthFactorRangeNear)
+            unsigned char u04;                      // 0x04 (calcDepthFactorRangeNear)
+            unsigned char u05, u06, u07, u08, u09, u0a, u0b, u0c;
+            unsigned char feedback_enable;        // 0x0d (updateYebisPfxState 0x180070960)
+            unsigned char u0e;                      // 0x0e (calcDepthFactorRangeNear)
+            unsigned char u0f;                      // 0x0f (calcDepthFactorRangeNear)
+            unsigned char u10, u11;
+            bool full_screen_blur_enable;           // 0x12 (SetFullScreenBlur 0x18003e150)
+        };
+    };
     float u14, u18, u1c;
     int u20;
     unsigned char unk24_enable;             // 0x24 (updateYebisPfxState 0x180070960)
@@ -171,7 +178,7 @@ struct PostFxState_Yebis {
     float u3c;
     float u40;
     int u44;
-    float u48;
+    int u48;                                // compared as an integer in DBXV2 (0x1407abae0)
     Eva::EmVector u50;
     float u60, u64, u68, u6c;
     // 0x70..0xc0 have the layout and values of PostFxColorFilterState_Yebis.

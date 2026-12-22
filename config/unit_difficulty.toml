@@ -11231,6 +11231,23 @@ deferred_reason = "Only GetParam remains: same 159-byte instruction sequence exc
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/PhotoFilter"
+band = 4
+reason = "#1660: eighteen functions of one class, largest 1183 bytes; per-parameter switches over the post effect state."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1660: RTTI names Menu::OggyBaseSe as the only parent; vtable 0x141107c30. Written: the deleting destructor, vf11 and the helpers 0x1407abae0..0x1407ad700. Left out and only declared: the constructor 0x1407ab6c0 and vf09 0x1407ac050, which use the account object. 0x1407ab070 is called only by other photo menus and is not part of this class."
+scope_functions = ["0x1407ab9d0", "0x1407aba90", "0x1407abae0", "0x1407abf90", "0x1407ac0d0", "0x1407ac200", "0x1407ac2d0", "0x1407ac310", "0x1407ac360", "0x1407ac380", "0x1407ac3d0", "0x1407ac5d0", "0x1407aca30", "0x1407acbb0", "0x1407ace90", "0x1407ad210", "0x1407ad3c0", "0x1407ad700"]
+class_recovery = "partial"
+recovery_notes = "All members except +0x25c are named; what the constructor stores is not known. The meaning of most effect parameters is open. Method, member and enumerator names are guesses."
+behavior = "Filter menu of the photo mode: chooses one of the filter presets or changes eight parameters, writes them to the post effect state of the screen and restores the original state when the menu ends."
+elapsed_hours = 1.2
+iterations = 33
+discoveries = ["#1660: 0x1407abae0 compares two PostFxState_Yebis field by field; 19 flags in one loop, five vectors, the rest floats and integers. It agrees with the types from the constructor (#1648) except +0x48, which it compares as an integer.", "#1660: 0x1401524a0 is the constructor of PostFxState_Yebis, 0x140154ba0 and 0x140158670 are PostFxStateMgr::GetState and UpdateState.", "#1660: a plain bool array in the state gives the /GS cookies of ApplyParams and LoadPreset but also adds them to three exact getters of Scene in render_pass; inside a union it does not. The header uses the union. The inline constructor of #1648 changes neither function.", "#1660: copies between a local state and memory load two values ahead in the game (also in CameraPhoto::Update and PostFxInterface::updateYebisPfxState), while cl stores each value first for our declaration. Tried without effect: visible or missing constructor, visible GetState, memcpy, float or __m128 members.", "#1660: the clamp of the parameters matches as Max(Min(value, 100), 0) with templates that return const T& through if statements; with ternaries cl uses maxss/minss.", "#1660: if/else with one store per branch lets cl keep the scale constants of ReadState in registers; conditional expressions do not."]
+deferred_reason = "Two functions with a local copy of the post effect state differ in the /GS cookie and in the order of loads and stores (#1660)."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/PhotoOptionList"
 band = 1
 reason = "#1616: exploration queue, class expansion of the deleting-destructor-only class, sibling of OptionList (#1614). 3/3 functions exact with MSVC v141 and inline_level 2."
