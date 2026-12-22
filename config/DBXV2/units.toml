@@ -1531,6 +1531,11 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/HitCheck"
+complete = false
+functions = ["0x14010bb20", "0x14010bb60"]
+
+[[unit]]
 name = "Game/Battle/MobGrab"
 complete = false
 functions = [
@@ -3206,7 +3211,7 @@ functions = ["0x140291500", "0x1402919b0"]
 [[unit]]
 name = "Game/Battle/Core/MainSystem"
 complete = true
-functions = ["0x140152860", "0x140153580"]
+functions = ["0x140152860", "0x140153580", "0x14015db50", "0x14015de20"]
 
 [[unit]]
 name = "Game/Quest/EventTable"

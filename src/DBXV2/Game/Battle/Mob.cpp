@@ -16,6 +16,7 @@
 #include "Game/Battle/FpfFile.h"
 #include "Game/Battle/FpfOperator.h"
 #include "Game/Battle/Hit.h"
+#include "Game/Battle/HitCheck.h"
 #include "Game/Battle/MobAction.h"
 #include "Game/Battle/MobStateShareBase.h"
 #include "Game/Battle/NeGbbCauseDamageStats.h"
@@ -1153,7 +1154,6 @@ int MobBcmEntryIndex(const void* file, const void* entry);  // sub_140195e60
 int MobBcmEntryStat(const void* entry);                  // sub_1401771d0
 XG::Game::Battle::MobStatsB0::SkillData* MobFindSkillData(int slot, int id);  // sub_140262880
 int MobSkillFunc2C5B70(int kind);                        // sub_1402c5b70, first id of a kind of skill
-int MobFunc10BB20(XG::Game::Battle::Mob* mob, XG::Game::Battle::MobHitRecord* record);  // sub_14010bb20
 int MobFunc120880(int model);                            // sub_140120880, "BRL", "BUL" or "ZMD"
 void MobTranslate(XG::Eva::EmMatrix* m, const XG::Eva::EmVector* offset);  // sub_140079ff0
 int MobIsKind1(int kind);                                // sub_140279ac0
@@ -2838,7 +2838,7 @@ void Mob::vf73(MobHitList* list, MobHitResult* result) {
                 continue;
             }
             result->m_value2b0 = record->m_valuec4;
-            if (record->m_table70 == nullptr || MobFunc10BB20(this, record)) {
+            if (record->m_table70 == nullptr || HitCheck::IsFromLinked(this, record)) {
                 continue;
             }
             if (record->m_mob40 != nullptr && MobFunc120BD0(record->m_mob40)) {
@@ -11763,7 +11763,7 @@ void Mob::vf71(MobHitList* list, MobGrabResult* result) {
         if (record->m_mob40 != this || record->m_id34 != layer || record->m_table70 == nullptr) {
             continue;
         }
-        if (MobFunc10BB20(this, record) != 0) {
+        if (HitCheck::IsFromLinked(this, record) != 0) {
             continue;
         }
         if (record->m_mob40 != nullptr && MobFunc120BD0(record->m_mob40) != 0) {
@@ -14780,7 +14780,7 @@ MobHitReaction Mob::vf70(MobHitList* list, MobHitReport* report) {
         if (record->m_mob40 != this || record->m_id34 != layer || record->m_table70 == nullptr) {
             continue;
         }
-        if (MobFunc10BB20(this, record) != 0) {
+        if (HitCheck::IsFromLinked(this, record) != 0) {
             continue;
         }
         if (m_value1f14 == 0x87a && record->m_other48 != nullptr) {

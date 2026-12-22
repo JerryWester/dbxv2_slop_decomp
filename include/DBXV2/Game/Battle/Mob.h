@@ -34,6 +34,9 @@ class EmDrawContext;
 }  // namespace Eva
 namespace Game {
 namespace Battle {
+namespace Core {
+class MainSystem;
+}
 
 // GUESS: an unaligned float4 filled from an Eva vector (retail: movaps
 // constant load, movups store), like HudVec4.
@@ -1242,9 +1245,10 @@ struct MobGrabResult {
     };
     class Mob* m_mob00;
     class Mob* m_others08[14];
-    unsigned char m_pad78[0x08];
+    class Mob* m_nearest78;
     Hit m_hits80[14];
-    unsigned char m_pad240[0x08];
+    int m_attackerAction240;  // these two replace the ones of the command, -1 for none
+    int m_victimAction244;
     int m_category248;
 };
 struct MobHitList {
@@ -1684,6 +1688,8 @@ public:
 
 private:
     friend int IsIdleAction(int bacId, const Mob* mob);
+    friend class Core::MainSystem;
+    friend class HitCheck;
     friend class MobGrab;
     friend class MobTarget;
     friend struct MobTargetEntry;

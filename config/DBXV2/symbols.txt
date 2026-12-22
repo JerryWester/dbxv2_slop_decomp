@@ -4772,8 +4772,8 @@
 0x14010b5ae 0x15 frag_14010b5ae kind=frag
 0x14010b5d0 0x390 sub_14010b5d0 kind=func
 0x14010b960 0x1b5 sub_14010b960 kind=func
-0x14010bb20 0x37 sub_14010bb20 kind=leaf
-0x14010bb60 0x176d sub_14010bb60 kind=func
+0x14010bb20 0x37 ?IsFromLinked@HitCheck@Battle@Game@XG@@SAHPEBVMob@234@PEBUMobHitRecord@234@@Z kind=leaf
+0x14010bb60 0x176d ?Run@HitCheck@Battle@Game@XG@@SAXXZ kind=func
 0x14010d2d0 0xd1 ??0MobGrab@Battle@Game@XG@@QEAA@XZ kind=leaf
 0x14010d3b0 0x10 ?IsNotAttacking@MobGrab@Battle@Game@XG@@QEAAHXZ kind=leaf
 0x14010d3c0 0x10 ?IsNotHeld@MobGrab@Battle@Game@XG@@QEAAHXZ kind=leaf
@@ -6412,8 +6412,8 @@
 0x14015d710 0x352 nt_boot_and_camera_14015D710 kind=func  # guess
 0x14015da70 0x7b sub_14015da70 kind=func
 0x14015daf0 0x60 sub_14015daf0 kind=func
-0x14015db50 0x2c5 sub_14015db50 kind=func
-0x14015de20 0x4ce sub_14015de20 kind=func
+0x14015db50 0x2c5 ?UpdateMobs@MainSystem@Core@Battle@Game@XG@@QEAAXXZ kind=func
+0x14015de20 0x4ce ?UpdateHits@MainSystem@Core@Battle@Game@XG@@QEAAXXZ kind=func
 0x14015e2f0 0x513c nt_boot_and_camera_14015E2F0 kind=func  # guess
 0x140163430 0x29 sub_140163430 kind=func
 0x140163459 0xc9 frag_140163459 kind=frag
