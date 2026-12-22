@@ -37,6 +37,8 @@ struct MobStatsB0 {
         unsigned char m_pad42[0x16];
         unsigned int m_flags58;  // +0x58; bit 2: each kind has its own entry from +0x40 on
         const short* GetPartSets() const { return &m_partSet40; }
+        const short* GetFormCharas() const { return reinterpret_cast<const short*>(m_pad42 + 0x04); }  // +0x46, model of each kind
+        const short* GetSkillSets() const { return reinterpret_cast<const short*>(m_pad42 + 0x0a); }   // +0x4c, skills of each kind
         // 0 super, 1 ultimate, 2 evasive, 3 blast, 5 awoken (GUESS).
         int GetKind() const { return (m_flags0c & 0xf00) == 0 ? 0 : static_cast<int>((m_flags0c >> 8) & 0xf) - 1; }
         int GetType() const {
