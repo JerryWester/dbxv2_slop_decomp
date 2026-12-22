@@ -8325,6 +8325,27 @@ discoveries = ["Claim #378 matched 3/9 functions (51/4072 bytes) with v140: Prof
 
 [[unit]]
 module = "xgcore"
+name = "Eva/EmComputeDispatcher"
+band = 4
+reason = "Issue #1527 (after #90): 26 deferred-binding and container helpers follow the exported dispatcher methods; the largest pending body is a 0x1c9-byte unbind loop."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x180013c00..0x180016b43. EmComputeDispatcher is {EmComputeShader*, std::vector<std::function<void(EmDrawContext*)>>}; a batch entry is 0x40 bytes. Helpers are std::function call slots of the bindings and the vector members they use. 0x180015ee0 is vector::_Destroy (arguments in rdx and r8), 0x180015f40 the identical _Destroy_range, 0x180015ca0 push_back(const T&), 0x180015db0 and 0x180016020 the two _Reserve, 0x180015e40 and 0x1800160b0 the two _Reallocate, 0x1800169b0 the function move constructor."
+scope_functions = ["0x180013c00", "0x180013dd0", "0x180013e10", "0x180013e50", "0x180013ea0", "0x180014030", "0x1800141d0", "0x180014300", "0x180014440", "0x1800145e0", "0x180014710", "0x180014860", "0x180014a00", "0x180014b30", "0x180014c80", "0x180014e20", "0x180014f50", "0x1800150f0", "0x180015220", "0x1800153c0", "0x1800154f0", "0x180015630", "0x1800156e0", "0x180015700", "0x180015780", "0x1800157f0", "0x1800158a0", "0x180015940", "0x1800159a0", "0x180015a00", "0x180015ac0", "0x180015bc0", "0x180015c20", "0x180015ca0", "0x180015d70", "0x180015db0", "0x180015e40", "0x180015ee0", "0x180015f40", "0x180015fa0", "0x180016020", "0x1800160b0", "0x180016150", "0x180016230", "0x1800162d0", "0x180016320", "0x1800163a0", "0x180016460", "0x180016540", "0x1800165c0", "0x1800166e0", "0x180016760", "0x1800167b0", "0x180016860", "0x180016940", "0x1800169b0", "0x180016a30", "0x180016a90"]
+class_recovery = "partial"
+recovery_notes = "#1527: 19/58 listed functions exact (6 before). Layouts, bindings and dispatch flow are recovered. The bindings are written as named function objects with the captures seen in retail; whether the original used lambdas is unknown."
+behavior = "Every Add/Null method stores a deferred binding; dispatch runs them, sets the compute shader, records the dispatch command and unbinds 128 buffers/textures, 8 RW slots, 16 samplers and 14 constant buffers. A copied constant buffer is written to the command list when the dispatch runs, and RW generic buffers are looked up at that time too."
+elapsed_hours = 0.4
+iterations = 8
+discoveries = [
+  "Lambda names contain a hash that depends on the build path, so functions instantiated on a lambda cannot be listed by name. Named function objects compile to the same code and have stable names.",
+  "Inline copies of the device setters must keep the original's stage, slot and resource parameters. Hand-folded null versions move the store of the command header.",
+  "DispatchIndirect: the pool entry in a local, a null buffer, then `if (resource) buffer = ...`. A conditional expression or a declaration in the condition gives other branches.",
+]
+deferred_reason = "The Add*/Null* methods differ only in one `mov edx, 1` per _Reserve call: retail dropped the constant count parameter at link time (and one nop after the last call). Constructors, destructors, ClearResources, _Delete_this and the vector helpers depend on the same link-time parameter removal, on the heap receiver (#267) or on nothrow analysis across objects. 0x1800167b0 (the RW buffer binding) expands its lookup in _Do_call in retail while cl keeps operator() out of line."
+
+[[unit]]
+module = "xgcore"
 name = "Eva/IEmFileHandle"
 band = 4
 reason = "Issue #379: xgcore prospective exploration candidate (band 4, effort 26.10, 4 functions), companion to Eva/IEmFile (#341). Fixed ??1IEmFileHandle size in config/xgcore/symbols.txt from 0x22 to 0xb (0x22 ran past int3 padding into a separate function at 0x180021640). 2/4 functions (25/1593 bytes) match 100% exact on attempt 1 with v140: ~IEmFileHandle (11) and IEmFileHandle (14). Remaining deleting-dtor (0x1800215b0) and Open factory (0x1800243b0, 1445B) depend on #267."
