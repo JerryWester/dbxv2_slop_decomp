@@ -942,6 +942,21 @@ functions = ["0x14077a930", "0x14077a940", "0x14077a94c", "0x14077a960", "0x1407
 complete = true
 
 [[unit]]
+name = "Game/Pe/Manager"
+complete = true
+functions = [
+  "0x14079c1f0", "0x14079c230", "0x14079c270", "0x14079c2d0",
+  "0x14079c2e0", "0x14079c2f0", "0x14079c300", "0x14079c360",
+  "0x14079c370", "0x14079c390", "0x14079c3f0", "0x14079c460",
+  "0x14079c4b0", "0x14079c4e0", "0x14079c570", "0x14079c5f0",
+]
+
+[[unit]]
+name = "Game/Pe/Resource"
+complete = false
+functions = ["0x14079c600", "0x14079c620", "0x14079c670"]
+
+[[unit]]
 name = "Game/Quest/ArchiveFlowScript"
 functions = ["0x1407fbf50", "0x1407fbf80", "0x1407fbfd0"]
 complete = true

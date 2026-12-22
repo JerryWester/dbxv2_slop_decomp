@@ -5769,6 +5769,37 @@ deferred_reason = "Listed lifetime matching is verified. Original data schema/ow
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Pe/Manager"
+band = 1
+reason = "Claim #1661: prospective class from RTTI and vtable 0x141105fb0. 16/16 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All functions of the singleton between 0x14079c1f0 and 0x14079c5fe. The interpolation function 0x14079c000 in front belongs to another file."
+scope_functions = ["0x14079c1f0", "0x14079c230", "0x14079c270", "0x14079c2d0", "0x14079c2e0", "0x14079c2f0", "0x14079c300", "0x14079c360", "0x14079c370", "0x14079c390", "0x14079c3f0", "0x14079c460", "0x14079c4b0", "0x14079c4e0", "0x14079c570", "0x14079c5f0"]
+class_recovery = "reviewed"
+recovery_notes = "Complete layout (0x38 bytes), virtual interface and ownership of the resource and the runtime. Function names and the meaning of the three queues are guesses."
+behavior = "Owner of the screen effects: loads the shared resource, creates the runtime once the job queues are known, and passes play, stop and detach requests on to it; nothing new starts while time stands still."
+discoveries = ["The constructor writes the active flag and the unused int after it as one eight byte constant."]
+elapsed_hours = 0.5
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Pe/Resource"
+band = 2
+reason = "Claim #1661: helper class owned by Pe::Manager. 2/3 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Constructor, destructor and loader of the resource, called by Pe::Manager only. A separate file: the caller treats the constructor as one that may throw."
+scope_functions = ["0x14079c600", "0x14079c620", "0x14079c670"]
+deferred_reason = "Load (0x14079c670) differs in two places: the game builds the path string inline and merges the four filter fields of the sampler description into one vector store. Passing the length 15 gives the string code but changes the frame. Different orders of the description fields and a header default of 1 for the filters were tried. Retry with evidence of how SamplerCreationDesc is filled in another exact function of DBXV2.exe."
+class_recovery = "reviewed"
+recovery_notes = "Complete layout (0x10 bytes) and ownership. The class name is a guess."
+behavior = "Requests data/pe/cmn.bpe and creates its sampler (filter 1, address mode 3); releases both."
+discoveries = ["std::string(literal, length) inlines the short assignment, std::string(literal) calls assign."]
+elapsed_hours = 0.5
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/ArchiveFlowScript"
 band = 1
 reason = "Claim #1139: Three small functions, largest 0x6a (#1139). 3/3 exact with MSVC v141."
