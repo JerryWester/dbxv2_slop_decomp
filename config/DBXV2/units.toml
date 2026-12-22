@@ -1614,6 +1614,24 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/MobHitEffect"
+complete = false
+functions = [
+    "0x14010b1f0",
+    "0x14010b280",
+    "0x14010b2a0",
+    "0x14010b2c0",
+    "0x14010b2f0",
+    "0x14010b300",
+    "0x14010b320",
+    "0x14010b3a0",
+    "0x14010b3c0",
+    "0x14010b430",
+    "0x14010b5d0",
+    "0x14010b960",
+]
+
+[[unit]]
 name = "Game/Battle/MobShareStateBlowDown"
 source = "src/DBXV2/Game/Battle/MobShareStateBlowDown.cpp"
 complete = false

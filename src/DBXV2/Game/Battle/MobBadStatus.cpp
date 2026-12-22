@@ -26,47 +26,6 @@ extern MobStatusBattle* dat_1415681c0;
 extern XG::Game::Battle::CameraManager* dat_14157f168;
 void sub_140078380(XG::Game::Battle::Mob* mob, XG::Game::Battle::Mob* target, int arg);  // aims at the target
 
-struct MobStatusVfxParam {
-    MobStatusVfxParam() {
-        m_effectId00 = 0;
-        m_owner08 = nullptr;
-        m_pos10 = XG::Eva::EmMathConst::vW;
-        m_dir20 = XG::Eva::EmMathConst::vY;
-        m_rot30 = XG::Eva::EmMathConst::vW;
-        m_scale40 = XG::Eva::EmMathConst::vOne;
-        m_value50 = 0;
-        m_value54 = 0.0f;
-        m_value58 = 0;
-        m_value5c = 0;
-        m_value60 = 0;
-        m_value64 = -1;
-        m_value68 = 0;
-        XG::Eva::EmVector zero;
-        zero.x = 0.0f;
-        zero.y = 0.0f;
-        zero.z = 0.0f;
-        zero.w = 0.0f;
-        m_value70 = zero;
-    }
-    int m_effectId00;
-    void* m_owner08;
-    XG::Eva::EmVector m_pos10;
-    XG::Eva::EmVector m_dir20;
-    XG::Eva::EmVector m_rot30;
-    XG::Eva::EmVector m_scale40;
-    int m_value50;
-    float m_value54;
-    unsigned short m_value58;
-    unsigned int m_value5c;
-    unsigned int m_value60;
-    int m_value64;
-    int m_value68;
-    XG::Eva::EmVector m_value70;
-};
-struct MobStatusVfx {
-    void nt_effects_and_vfx_140965080(const MobStatusVfxParam* param, int arg3, int arg4, int stop, int arg6, int arg7);
-};
-extern MobStatusVfx* dat_141568368;
 struct MobStatusTrail {
     void sub_140102810();
 };
@@ -110,10 +69,10 @@ MobBadStatus::~MobBadStatus() {}
 
 void BadStatusCandy::End(Mob* mob) {
     MobPlayStatusVfx(mob, 1);
-    MobStatusVfxParam param;
+    MobVfxParam param;
     param.m_effectId00 = 0x4f;
     param.m_owner08 = &mob->m_vfx9e0;
-    dat_141568368->nt_effects_and_vfx_140965080(&param, 0, 0, 0, -1, -1);
+    g_mob_vfx_system->Play(&param, 0, 0, 0, -1, -1);
     MobStatusTrail* trail = *reinterpret_cast<MobStatusTrail**>(reinterpret_cast<unsigned char*>(&mob->m_vfx9e0) + 0x20);
     if (trail != nullptr) {
         trail->sub_140102810();
@@ -124,10 +83,10 @@ void BadStatusCandy::End(Mob* mob) {
 void BadStatusMarking::End(Mob* mob) {
     if (mob != nullptr && mob->m_bad_status.m_obj1f8 != nullptr) {
         ShowIcon(mob->m_bad_status.m_obj1f8, kIconMarking, 0, 0);
-        MobStatusVfxParam param;
+        MobVfxParam param;
         param.m_effectId00 = 0x15;
-        param.m_owner08 = *reinterpret_cast<void**>(reinterpret_cast<unsigned char*>(mob->m_bad_status.m_obj1f8) + 0xc0);
-        dat_141568368->nt_effects_and_vfx_140965080(&param, 0, 6, 0, -1, -1);
+        param.m_owner08 = *reinterpret_cast<Vfx::IVfxOwner**>(reinterpret_cast<unsigned char*>(mob->m_bad_status.m_obj1f8) + 0xc0);
+        g_mob_vfx_system->Play(&param, 0, 6, 0, -1, -1);
     }
 }
 
@@ -456,33 +415,33 @@ void MobBadStatus::UpdateSound(int status) {
 }  // namespace XG
 
 void MobStopStatusVfx(XG::Game::Battle::Mob* mob) {
-    MobStatusVfxParam param;
+    MobVfxParam param;
     param.m_effectId00 = 0x4d;
     param.m_owner08 = mob->GetVfxOwner();
-    dat_141568368->nt_effects_and_vfx_140965080(&param, 0, 0, 1, -1, -1);
+    g_mob_vfx_system->Play(&param, 0, 0, 1, -1, -1);
 }
 
 void MobRestartStatusVfx(XG::Game::Battle::Mob* mob) {
-    MobStatusVfx* vfx = dat_141568368;
-    MobStatusVfxParam param;
+    MobVfxSystem* vfx = g_mob_vfx_system;
+    MobVfxParam param;
     param.m_effectId00 = 0x4d;
     param.m_owner08 = mob->GetVfxOwner();
-    vfx->nt_effects_and_vfx_140965080(&param, 0, 0, 1, -1, -1);
-    vfx->nt_effects_and_vfx_140965080(&param, 0, 0, 0, -1, -1);
+    vfx->Play(&param, 0, 0, 1, -1, -1);
+    vfx->Play(&param, 0, 0, 0, -1, -1);
 }
 
 void MobPlayStatusVfx(XG::Game::Battle::Mob* mob, int stop) {
-    MobStatusVfx* vfx = dat_141568368;
+    MobVfxSystem* vfx = g_mob_vfx_system;
     {
-        MobStatusVfxParam param;
+        MobVfxParam param;
         param.m_effectId00 = 0x4d;
         param.m_owner08 = mob->GetVfxOwner();
-        vfx->nt_effects_and_vfx_140965080(&param, 0, 0, stop, -1, -1);
+        vfx->Play(&param, 0, 0, stop, -1, -1);
     }
     if (stop == 0) {
-        MobStatusVfxParam param;
+        MobVfxParam param;
         param.m_effectId00 = 0x4e;
         param.m_owner08 = mob->GetVfxOwner();
-        vfx->nt_effects_and_vfx_140965080(&param, 0, 0, 0, -1, -1);
+        vfx->Play(&param, 0, 0, 0, -1, -1);
     }
 }

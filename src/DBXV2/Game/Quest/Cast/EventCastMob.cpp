@@ -1077,7 +1077,7 @@ void EventCastMob::Revive(int value) {
             mob->vf60();
         }
         mob->ClearFlags68Low();
-        mob->GetSub1cf0().Reset();
+        mob->GetWater().Reset();
         Battle::MobStatsB0 stats = mob->GetStats();
         flag = (stats.m_flags00 >> 5) & 1;
     } else {
