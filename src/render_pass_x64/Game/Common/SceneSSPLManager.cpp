@@ -165,12 +165,24 @@ void SceneSSPLManager::MakeSSPLRenderPassTaskState(const SSPLRenderPassDesc& des
         state->m_target = target;
     }
     {
-        RenderPass::DepthStencilDesc depth_stencil(1, 1, 6, 1, 1, 1, 1, 3);
-        state->m_render_flags |= 7;
-        state->m_unk2bc[0] = 0;
-        state->m_unk2bc[1] = 0;
+        RenderPass::RasterDesc raster;
+        raster.unk00 = 0;
+        raster.unk04 = 0;
+        state->m_render_flags |= 1;
+        state->m_raster = raster;
+    }
+    state->m_render_flags |= 4;
+    state->m_blend = 0x6210625;
+    {
+        RenderPass::DepthStencilDesc depth_stencil;
+        depth_stencil.unk00 = 1;
+        depth_stencil.unk04 = 1;
+        depth_stencil.unk0c = 1;
+        depth_stencil.unk10 = 1;
+        depth_stencil.unk08 = 6;
+        depth_stencil.unk1c = 3;
+        state->m_render_flags |= 2;
         state->m_depth_stencil = depth_stencil;
-        state->m_blend = 0x6210625;
     }
     {
         RenderPass::ClearDesc clear(0, 0xff000000, 0x2f, 1.0f);
@@ -195,14 +207,31 @@ void SceneSSPLManager::MakeSSPLRenderPassTaskState(const SSPLRenderPassDesc& des
     state->m_task.priority = desc.priority;
     state->m_task.unk18 = 0;
     {
-        RenderPass::DepthStencilDesc depth_stencil(1, 0x80, 6, 0x80, 0x80, 1, 1, 3);
-        state->m_render_flags |= 0x17;
-        state->m_unk2bc[0] = 0;
-        state->m_unk2bc[1] = 0;
+        RenderPass::RasterDesc raster;
+        raster.unk00 = 0;
+        raster.unk04 = 0;
+        state->m_render_flags |= 1;
+        state->m_raster = raster;
+    }
+    {
+        RenderPass::WriteMaskDesc mask;
+        mask.unk00 = 0xf;
+        mask.unk04 = 0;
+        state->m_render_flags |= 0x10;
+        state->m_write_mask = mask;
+    }
+    state->m_render_flags |= 4;
+    state->m_blend = 0x1220222;
+    {
+        RenderPass::DepthStencilDesc depth_stencil;
+        depth_stencil.unk00 = 1;
+        depth_stencil.unk04 = 0x80;
+        depth_stencil.unk0c = 0x80;
+        depth_stencil.unk10 = 0x80;
+        depth_stencil.unk08 = 6;
+        depth_stencil.unk1c = 3;
+        state->m_render_flags |= 2;
         state->m_depth_stencil = depth_stencil;
-        state->m_blend = 0x1220222;
-        state->m_write_mask[0] = 0xf;
-        state->m_write_mask[1] = 0;
     }
     {
         RenderPass::TextureDesc textures;
@@ -229,14 +258,31 @@ void SceneSSPLManager::MakeSSPLRenderPassTaskState(const SSPLRenderPassDesc& des
         state->m_target = target;
     }
     {
-        RenderPass::DepthStencilDesc depth_stencil(1, 0x80, 6, 0x80, 0x80, 1, 1, 1);
-        state->m_render_flags |= 0x17;
-        state->m_unk2bc[0] = 0;
-        state->m_unk2bc[1] = 0;
+        RenderPass::RasterDesc raster;
+        raster.unk00 = 0;
+        raster.unk04 = 0;
+        state->m_render_flags |= 1;
+        state->m_raster = raster;
+    }
+    {
+        RenderPass::WriteMaskDesc mask;
+        mask.unk00 = 0xf;
+        mask.unk04 = 0;
+        state->m_render_flags |= 0x10;
+        state->m_write_mask = mask;
+    }
+    state->m_render_flags |= 4;
+    state->m_blend = 0x2210222;
+    {
+        RenderPass::DepthStencilDesc depth_stencil;
+        depth_stencil.unk00 = 1;
+        depth_stencil.unk04 = 0x80;
+        depth_stencil.unk0c = 0x80;
+        depth_stencil.unk10 = 0x80;
+        depth_stencil.unk08 = 6;
+        depth_stencil.unk1c = 1;
+        state->m_render_flags |= 2;
         state->m_depth_stencil = depth_stencil;
-        state->m_blend = 0x2210222;
-        state->m_write_mask[0] = 0xf;
-        state->m_write_mask[1] = 0;
     }
     {
         RenderPass::TextureDesc textures;
