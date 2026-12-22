@@ -250,7 +250,7 @@ __declspec(safebuffers) void EmSpriteContext::applySampler(EmDrawContext* contex
     EmSpriteSamplerHandle handle;
     handle.Find(key);
     if (handle.IsValid())
-        EmSamplerMemoryPool::m_pInstance->SetSampler(context, STAGE_PIXEL, 0, work->m_sampler_ids[handle.index]);
+        EmSamplerMemoryPool::m_pInstance->SetSampler(context, STAGE_PIXEL, 0, work->m_samplers.m_ids[handle.index]);
 }
 
 __declspec(safebuffers) void EmSpriteContext::createSampler() {

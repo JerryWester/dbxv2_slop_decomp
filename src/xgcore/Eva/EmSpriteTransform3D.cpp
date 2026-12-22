@@ -106,7 +106,8 @@ void EmSpriteTransform3D::Calc() {
     flipY(m_matrix);
     TranslateMatrix(&m_matrix, &m_matrix, m_center_x, m_center_y, 0.0f);
 
-    EmSpriteScreen screen = GetSpriteWork()->GetScreen();
+    EmSpriteScreen screen;
+    GetSpriteWork()->GetScreen(&screen);
     float half_height = screen.height * 0.5f;
     float distance = half_height / tanf(m_fovy * 0.5f);
     if (distance < 2.0f) distance = 2.0f;
