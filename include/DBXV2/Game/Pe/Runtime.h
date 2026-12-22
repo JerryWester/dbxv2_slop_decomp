@@ -17,6 +17,7 @@ class IVfxOwner;
 namespace Pe {
 
 class Actor;
+struct EffectFile;
 class Resource;
 
 // GUESS: field names, from the callers in Game/Battle.
@@ -25,7 +26,7 @@ struct EffectParam {
     Vfx::IVfxOwner* owner;  // 0x08
     int bone;               // 0x10
     Eva::EmVector position; // 0x20
-    unsigned __int64 value30;
+    const EffectFile* file; // 0x30 the shared file when it is null
     unsigned int screen;    // 0x38 of the split screen
     int value3c;
 };

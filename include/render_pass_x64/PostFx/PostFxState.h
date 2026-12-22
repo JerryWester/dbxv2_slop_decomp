@@ -22,10 +22,9 @@ struct PostFxData_Yebis {
         float v[4];
     };
     PostFxData_Yebis()
-        : unk00(nullptr), unk08(0), unk0c(1.0f), unk10(1.0f), unk20(1.0f), unk24(1.0f), unk28(0.0f),
+        : x(0.0f), y(0.0f), z(0.0f), unk0c(1.0f), unk10(1.0f), unk20(1.0f), unk24(1.0f), unk28(0.0f),
           unk2c(0.0f), unk30(0.0f), unk34(1.0f) {}
-    void* unk00;
-    int unk08;
+    float x, y, z;
     float unk0c;
     Color unk10;
     float unk20, unk24;

@@ -5911,6 +5911,23 @@ deferred_reason = "Listed lifetime matching is verified. Original data schema/ow
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Pe/Actor"
+band = 4
+reason = "Claim #1687: classes from RTTI vtables 0x141105e20 and 0x141105dd8 and the two classes behind them. 29/35 exact with MSVC v141; the other six are written out and documented."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Actor and IActor (0x140799cc0 to 0x14079a7cf), the shape 0x14079a7d0 to 0x14079ba2f and the emitter 0x14079ba30 to 0x14079c1ef. The last two have no RTTI; they sit between Actor and Manager and use Actor. The vector deleting destructor 0x14079caa0 is in Game/Pe/Runtime. The class Player (Actor + 0x30, code 0x140797c00 to 0x140799cbb) is declared only."
+scope_functions = ["0x140799cc0", "0x140799da0", "0x140799ea0", "0x140799f30", "0x140799f70", "0x140799fd0", "0x14079a1c0", "0x14079a1e0", "0x14079a200", "0x14079a210", "0x14079a220", "0x14079a240", "0x14079a280", "0x14079a2b0", "0x14079a2c0", "0x14079a340", "0x14079a350", "0x14079a420", "0x14079a5b0", "0x14079a7c0", "0x14079a7d0", "0x14079a830", "0x14079a910", "0x14079a980", "0x14079b020", "0x14079b570", "0x14079b6a0", "0x14079b850", "0x14079ba30", "0x14079ba70", "0x14079bc20", "0x14079bc60", "0x14079bda0", "0x14079bed0", "0x14079c000"]
+class_recovery = "partial"
+recovery_notes = "Complete layouts of Actor (0x170), Shape (0x50) and Emitter with ownership and virtual interface. Player is opaque behind its first field. The file layout in EffectData.h covers the fields read here. All names except Actor and IActor are guesses."
+behavior = "One screen effect: looks up its data in the effect file, runs a 16.16 frame clock that stops with the battle or follows the motion of its owner, tracks a node of the owner, and draws in a job. Shapes are a ring or a wave grid that shows the screen texture distorted, with key frame interpolation. Emitters keep a ring buffer of particles that are handed to YEBIS."
+elapsed_hours = 0.6
+iterations = 45
+discoveries = ["PostFxData_Yebis starts with three floats, the position: the game writes them one by one, and the constructor clears them as a pair and one.", "0x14079a7c0 is a job callback that forwards to the virtual Update; its jump has a REX prefix, unlike a virtual call thunk.", "IActor derives from Job::Helper, so one destructor chain clears the jobs twice.", "A branch that passes 0x39 or 0x3a needs two calls in if and else; a conditional expression becomes sbb.", "A local array cleared with memset after the initializer list explains the second zero register in the constructor of Shape.", "The position of a particle is loaded with movups and not folded into addps, which an aligned load would be."]
+deferred_reason = "Start (offset in eax instead of edx) and Shape::Update (time in r9 instead of r8) differ in one register. Emitter::Draw and Emitter::Update have the exact size and differ in the order of two loads and the direction of one addps. DrawRing (0x538 of 0x54f bytes) and DrawWave (0x6a8 of 0x6a0) have the same operations; the game finishes the three camera axes before GetWVP is called while cl sinks the third behind the call here, and all registers after that differ. Another attempt needs the vector and camera axis helpers of the game, for example from another unit that draws with DrawPrimitiveDirect."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Pe/Manager"
 band = 1
 reason = "Claim #1661: prospective class from RTTI and vtable 0x141105fb0. 17/17 exact with MSVC v141."
@@ -5944,11 +5961,11 @@ elapsed_hours = 0.5
 module = "DBXV2"
 name = "Game/Pe/Runtime"
 band = 3
-reason = "Claim #1669: class owned by Pe::Manager, named by the RTTI of its job functor. 15/15 exact with MSVC v141."
+reason = "Claim #1669: class owned by Pe::Manager, named by the RTTI of its job functor. 16/16 exact with MSVC v141."
 scope_reviewed = true
 layout_known = true
-scope_notes = "All members of Pe::Runtime from 0x14079c7d0 to 0x14079d59a, plus two header functions of the post effect states compiled here: the constructor of PostFxState_Yebis (0x1401524a0) and PostFxStateMgr::GetState (0x140154ba0)."
-scope_functions = ["0x1401524a0", "0x140154ba0", "0x14079c7d0", "0x14079ca00", "0x14079cb30", "0x14079cb70", "0x14079cbf0", "0x14079ccf0", "0x14079cd70", "0x14079cdf0", "0x14079cfe0", "0x14079d010", "0x14079d1d0", "0x14079d210", "0x14079d300"]
+scope_notes = "All members of Pe::Runtime from 0x14079c7d0 to 0x14079d59a, the vector deleting destructor of Actor (0x14079caa0, because this file deletes an array of them), plus two header functions of the post effect states compiled here: the constructor of PostFxState_Yebis (0x1401524a0) and PostFxStateMgr::GetState (0x140154ba0)."
+scope_functions = ["0x1401524a0", "0x140154ba0", "0x14079c7d0", "0x14079ca00", "0x14079caa0", "0x14079cb30", "0x14079cb70", "0x14079cbf0", "0x14079ccf0", "0x14079cd70", "0x14079cdf0", "0x14079cfe0", "0x14079d010", "0x14079d1d0", "0x14079d210", "0x14079d300"]
 class_recovery = "reviewed"
 recovery_notes = "Complete layout (0x80 bytes) and ownership. Pe::Actor is declared with its size, interface and the fields used here only. Function names are guesses."
 behavior = "Plays the screen effects: takes an actor from a pool of 32, keeps the actors in use ordered by priority, updates them in a job, gives finished ones back, and restores the post effect state of every screen before each update."

@@ -97,7 +97,7 @@ void Manager::Play(const EffectParam& param) {
         copy.owner = param.owner;
         copy.bone = param.bone;
         copy.position = param.position;
-        copy.value30 = param.value30;
+        copy.file = param.file;
         copy.screen = param.screen;
         copy.value3c = param.value3c;
         m_runtime->Play(copy);

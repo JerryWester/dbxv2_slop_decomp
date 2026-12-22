@@ -138,7 +138,7 @@ void Runtime::Play(const EffectParam& param) {
         start.owner = param.owner;
         start.bone = param.bone;
         start.position = param.position;
-        start.value30 = param.value30;
+        start.file = param.file;
         start.screen = param.screen;
         start.value3c = param.value3c;
         Actor* idle = m_free[m_used++];
@@ -158,7 +158,7 @@ void Runtime::Play(const EffectParam& param) {
 
 void Runtime::sub_14079d1d0() {
     for (Actor* actor : m_playing) {
-        actor->vf00();
+        actor->Update();
     }
 }
 
