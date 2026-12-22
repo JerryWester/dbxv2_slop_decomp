@@ -53,8 +53,15 @@ static const RenderPass::RenderTechniqueId s_tech_instanced_low_rez[SceneSSPLMan
     (RenderPass::RenderTechniqueId)174, (RenderPass::RenderTechniqueId)175, (RenderPass::RenderTechniqueId)176,
 };
 
+// GUESS: name. s_default is built at run time from this value; a directly
+// constructed one is folded into the data segment.
+static inline SSPLSource defaultLightSource() {
+    SSPLSource source;
+    return source;
+}
+
 void SSPLSource::Reset() {
-    static const SSPLSource s_default;
+    static const SSPLSource s_default = defaultLightSource();
     *this = s_default;
 }
 
@@ -91,25 +98,25 @@ void SceneSSPLManager::ChangeCullingMode(SSPLSourceCullingMode mode) {
 // GUESS: name. The first free id, now used, or SSPLS_ID_NONE.
 template <class Used>
 inline int allocLightSourceId(Used& used) {
+    int id = SceneSSPLManager::SSPLS_ID_NONE;
     for (int i = 0; i < SceneSSPLManager::SSPLS_ID_NUM; ++i) {
         if (!used.test(i)) {
             used.set(i);
-            return i;
+            id = i;
+            break;
         }
     }
-    return SceneSSPLManager::SSPLS_ID_NONE;
+    return id;
 }
 
 int SceneSSPLManager::CreateAddLightSource() {
     MonitorLock lock(m_monitor);
-    int id = SSPLS_ID_NONE;
-    if (m_initialized) {
-        id = allocLightSourceId(m_used);
-        if (id != SSPLS_ID_NONE) {
-            SSPLSource* source = &m_sources[id];
-            source->Reset();
-            m_id_map.insert(std::make_pair(id, source));
-        }
+    if (!m_initialized) return SSPLS_ID_NONE;
+    int id = allocLightSourceId(m_used);
+    if (id != SSPLS_ID_NONE) {
+        SSPLSource* source = &m_sources[id];
+        source->Reset();
+        m_id_map.insert(std::make_pair(id, source));
     }
     return id;
 }
@@ -158,12 +165,24 @@ void SceneSSPLManager::MakeSSPLRenderPassTaskState(const SSPLRenderPassDesc& des
         state->m_target = target;
     }
     {
-        RenderPass::DepthStencilDesc depth_stencil(1, 1, 6, 1, 1, 1, 1, 3);
-        state->m_render_flags |= 7;
-        state->m_unk2bc[0] = 0;
-        state->m_unk2bc[1] = 0;
+        RenderPass::RasterDesc raster;
+        raster.unk00 = 0;
+        raster.unk04 = 0;
+        state->m_render_flags |= 1;
+        state->m_raster = raster;
+    }
+    state->m_render_flags |= 4;
+    state->m_blend = 0x6210625;
+    {
+        RenderPass::DepthStencilDesc depth_stencil;
+        depth_stencil.unk00 = 1;
+        depth_stencil.unk04 = 1;
+        depth_stencil.unk0c = 1;
+        depth_stencil.unk10 = 1;
+        depth_stencil.unk08 = 6;
+        depth_stencil.unk1c = 3;
+        state->m_render_flags |= 2;
         state->m_depth_stencil = depth_stencil;
-        state->m_blend = 0x6210625;
     }
     {
         RenderPass::ClearDesc clear(0, 0xff000000, 0x2f, 1.0f);
@@ -188,14 +207,31 @@ void SceneSSPLManager::MakeSSPLRenderPassTaskState(const SSPLRenderPassDesc& des
     state->m_task.priority = desc.priority;
     state->m_task.unk18 = 0;
     {
-        RenderPass::DepthStencilDesc depth_stencil(1, 0x80, 6, 0x80, 0x80, 1, 1, 3);
-        state->m_render_flags |= 0x17;
-        state->m_unk2bc[0] = 0;
-        state->m_unk2bc[1] = 0;
+        RenderPass::RasterDesc raster;
+        raster.unk00 = 0;
+        raster.unk04 = 0;
+        state->m_render_flags |= 1;
+        state->m_raster = raster;
+    }
+    {
+        RenderPass::WriteMaskDesc mask;
+        mask.unk00 = 0xf;
+        mask.unk04 = 0;
+        state->m_render_flags |= 0x10;
+        state->m_write_mask = mask;
+    }
+    state->m_render_flags |= 4;
+    state->m_blend = 0x1220222;
+    {
+        RenderPass::DepthStencilDesc depth_stencil;
+        depth_stencil.unk00 = 1;
+        depth_stencil.unk04 = 0x80;
+        depth_stencil.unk0c = 0x80;
+        depth_stencil.unk10 = 0x80;
+        depth_stencil.unk08 = 6;
+        depth_stencil.unk1c = 3;
+        state->m_render_flags |= 2;
         state->m_depth_stencil = depth_stencil;
-        state->m_blend = 0x1220222;
-        state->m_write_mask[0] = 0xf;
-        state->m_write_mask[1] = 0;
     }
     {
         RenderPass::TextureDesc textures;
@@ -222,14 +258,31 @@ void SceneSSPLManager::MakeSSPLRenderPassTaskState(const SSPLRenderPassDesc& des
         state->m_target = target;
     }
     {
-        RenderPass::DepthStencilDesc depth_stencil(1, 0x80, 6, 0x80, 0x80, 1, 1, 1);
-        state->m_render_flags |= 0x17;
-        state->m_unk2bc[0] = 0;
-        state->m_unk2bc[1] = 0;
+        RenderPass::RasterDesc raster;
+        raster.unk00 = 0;
+        raster.unk04 = 0;
+        state->m_render_flags |= 1;
+        state->m_raster = raster;
+    }
+    {
+        RenderPass::WriteMaskDesc mask;
+        mask.unk00 = 0xf;
+        mask.unk04 = 0;
+        state->m_render_flags |= 0x10;
+        state->m_write_mask = mask;
+    }
+    state->m_render_flags |= 4;
+    state->m_blend = 0x2210222;
+    {
+        RenderPass::DepthStencilDesc depth_stencil;
+        depth_stencil.unk00 = 1;
+        depth_stencil.unk04 = 0x80;
+        depth_stencil.unk0c = 0x80;
+        depth_stencil.unk10 = 0x80;
+        depth_stencil.unk08 = 6;
+        depth_stencil.unk1c = 1;
+        state->m_render_flags |= 2;
         state->m_depth_stencil = depth_stencil;
-        state->m_blend = 0x2210222;
-        state->m_write_mask[0] = 0xf;
-        state->m_write_mask[1] = 0;
     }
     {
         RenderPass::TextureDesc textures;
@@ -278,8 +331,8 @@ void SceneSSPLManager::chooseCandidates(const EmDrawContext* context) {
     EmMatrix view, projection;
     shader->GetViewMatrix(view);
     shader->GetProjectionMatrix(projection);
-    for (int i = 0; i < SSPLS_ID_NUM; ++i) {
-        if (m_used.test(i)) {
+    for (int i = 0, slot = 0; i < SSPLS_ID_NUM; slot = ++i) {
+        if (m_used.test(slot)) {
             SSPLSource* source = GetLightSource(i);
             if (source) m_candidates.push_back(Candidate(i, getLightSourceSquareRadius(*source, m_attenuation_mode)));
         }
@@ -325,14 +378,15 @@ void SceneSSPLManager::releaseResources() {
 
 int SceneSSPLManager::renderScreenSpacePointLightingDirect(EmTask& task) {
     RenderPass::RenderTaskWork* work = static_cast<RenderPass::RenderTaskWork*>(task.GetWork());
-    EmDrawContext* context = EmDraw::GetInstance()->GetContext(0);
+    EmDraw* draw = EmDraw::GetInstance();
+    EmDrawContext* context = draw->GetContext(0);
     EmGeDeviceContext* device = context->GetGeDeviceContext();
     EmShaderContext* shader = context->GetShaderContext();
     SceneSSPLManager* manager = GetInstancePtr();
     if (!manager || !manager->IsInitialized() || !manager->needsRendering()) return 0;
-    GameRenderPass::SSPLConfig config = GameRenderPass::GetInstancePtr()->GetSSPLConfig();
+    GameRenderPassState state = GameRenderPass::GetInstancePtr()->GetCurrentStateCopy();
     PostFx::PostFxInterface* postfx = PostFx::PostFxInterface::GetInstancePtr();
-    if (!postfx || !postfx->IsInitialized() || !postfx->UsesOptimizedDepthFactor() || !config.enable) return 0;
+    if (!postfx || !postfx->IsInitialized() || !postfx->UsesOptimizedDepthFactor() || !state.unk00) return 0;
 
     RenderPass::BeginRender(context, work);
     RenderPass::PostParam* post = &RenderPass::GetTaskState(work->state_index)->m_post;
@@ -344,18 +398,19 @@ int SceneSSPLManager::renderScreenSpacePointLightingDirect(EmTask& task) {
     int tech;
     switch (manager->GetAttenuationMode()) {
     case SSPLSourceAttenuationMode_Range:
-    default:
         tech = RenderPass::GetTechIndex((RenderPass::RenderTechniqueId)0x82);
         break;
     case SSPLSourceAttenuationMode_Linear:
         tech = RenderPass::GetTechIndex((RenderPass::RenderTechniqueId)0x83);
         break;
     case SSPLSourceAttenuationMode_Instanced: {
-        int index = num - 1;
-        if (index < 0) {
+        unsigned int index;
+        if ((int)(num - 1) < 0) {
             index = 0;
-        } else if (index > SSPL_SOURCE_RENDER_NUM_MAX - 1) {
+        } else if ((int)(num - 1) > SSPL_SOURCE_RENDER_NUM_MAX - 1) {
             index = SSPL_SOURCE_RENDER_NUM_MAX - 1;
+        } else {
+            index = num - 1;
         }
         if (post->mode == 1) {
             tech = RenderPass::GetTechIndex(s_tech_instanced_full[index]);
@@ -368,23 +423,31 @@ int SceneSSPLManager::renderScreenSpacePointLightingDirect(EmTask& task) {
     case SSPLSourceAttenuationMode_Physical:
         tech = RenderPass::GetTechIndex((RenderPass::RenderTechniqueId)0xb1);
         break;
+    default:
+        tech = RenderPass::GetTechIndex((RenderPass::RenderTechniqueId)0x82);
+        break;
     }
     techniques->ApplyTechnique(context, tech);
 
-    float near_clip, far_clip;
-    context->GetShaderContext()->GetNearFar(near_clip, far_clip);
-    float screen[4] = {x, y, near_clip, far_clip};
-    context->GetGeDeviceContext()->SetVertexShaderConstantF(0x2b, screen, 1);
+    {
+        float near_clip, far_clip;
+        EmShaderContext* clip_shader = context->GetShaderContext();
+        clip_shader->GetNearFar(near_clip, far_clip);
+        float screen[4] = {x, y, near_clip, far_clip};
+        context->GetGeDeviceContext()->SetVertexShaderConstantF(0x2b, screen, 1);
+    }
     manager->setSSPLShaderConstants(context, 1);
     postfx->SetDepthMapDepthFactorShaderConstant(context, (EmPshConst)0x7d);
-    EmSamplerMemoryPool::GetInstance()->SetSampler(context, (GE::ShaderStage)4, 0, manager->m_sampler);
+    EmSamplerMemoryPool* samplers = EmSamplerMemoryPool::GetInstance();
+    samplers->SetSampler(context, (GE::ShaderStage)4, 0, manager->m_sampler);
     if (instanced) {
         shader->SetWorldMatrix(EmMathConst::mIdentity);
         context->SetCommonMaterial(tech);
         context->ApplyCommonMaterial(3);
         EmVertexBufferMemoryPool::GetInstance()->SetVertexBuffer(context, manager->m_vertex_buffer);
         EmIndexBufferMemoryPool::GetInstance()->SetIndexBuffer(context, manager->m_index_buffer);
-        EmVsDeclContainer::GetInstance()->ApplyVertexDeclaration(context, 0, -1);
+        EmVsDeclContainer* declarations = EmVsDeclContainer::GetInstance();
+        declarations->ApplyVertexDeclaration(context, 0, -1);
         device->SetCullMode((EmCullMode)0);
         device->DrawIndexedInstancedPrimitive((EmPrimitiveType)4, 36, 12, num, 0, 0);
         device->SetCullMode((EmCullMode)2);
@@ -405,14 +468,21 @@ void SceneSSPLManager::renderScreenSpacePointLightingLowRez(EmTask& task) {
     }
 }
 
+static inline void addTo(EmVector& a, const EmVector& b) { a.v = _mm_add_ps(a.v, b.v); }
+static inline EmVector scaled(const EmVector& v, float f) {
+    EmVector r;
+    r.v = _mm_mul_ps(v.v, _mm_set_ps1(f));
+    return r;
+}
+
 void SceneSSPLManager::setSSPLShaderConstants(EmDrawContext* context, int set_vertex_constants) {
     MonitorLock lock(m_monitor);
     EmShaderContext* shader = context->GetShaderContext();
     EmGeDeviceContext* device = context->GetGeDeviceContext();
     EmMatrix view;
     shader->GetViewMatrix(view);
-    std::vector<Candidate>::const_iterator it = m_candidates.begin();
-    std::vector<Candidate>::const_iterator end = m_candidates.end();
+    std::vector<Candidate>::iterator it = m_candidates.begin();
+    std::vector<Candidate>::iterator end = m_candidates.end();
     for (int i = 0; i < SSPL_SOURCE_RENDER_NUM_MAX; ++i) {
         SSPLSource* source = nullptr;
         if (it != end) {
@@ -424,11 +494,12 @@ void SceneSSPLManager::setSSPLShaderConstants(EmDrawContext* context, int set_ve
             getShaderConstantsAttn(attn0, attn1, *source, m_attenuation_mode);
             float color[4] = {source->color.a * source->color.r, source->color.a * source->color.g,
                               source->color.a * source->color.b, attn1};
-            EmVector p;
-            p.v = _mm_add_ps(view.r[3],
-                             _mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_set_ps1(source->position.y), view.r[1]),
-                                                   _mm_mul_ps(_mm_set_ps1(source->position.x), view.r[0])),
-                                        _mm_mul_ps(_mm_set_ps1(source->position.z), view.r[2])));
+            EmVector pz = scaled(view.Row(2), source->position.z);
+            EmVector py = scaled(view.Row(1), source->position.y);
+            addTo(py, scaled(view.Row(0), source->position.x));
+            addTo(py, pz);
+            EmVector p = view.Row(3);
+            addTo(p, py);
             float position[4] = {p.x, p.y, p.z, attn0};
             device->SetPixelShaderConstantF(0x5e + i, color, 1);
             device->SetPixelShaderConstantF(0x6e + i, position, 1);

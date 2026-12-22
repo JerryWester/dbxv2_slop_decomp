@@ -71,7 +71,7 @@ void ExtendedInputCodec<2>::Capture(unsigned int input) {
     if (entry >= m_buffer + m_capacity)
         return;
 
-    if (input == m_last_input) {
+    if (m_last_input == input) {
         ++m_repeats;
     } else {
         if (m_repeats)
@@ -150,7 +150,7 @@ void ExtendedInputCodec<3>::Capture(unsigned int input) {
     if (entry >= m_buffer + m_capacity)
         return;
 
-    if (input == m_last_input) {
+    if (m_last_input == input) {
         if (++m_run_length == 0xff) {
             WriteRun(entry, m_cursor, 0xff, m_last_input);
             ++m_count;
@@ -211,7 +211,7 @@ void ExtendedInputCodec<4>::Capture(unsigned int input) {
     if (entry >= m_buffer + m_capacity)
         return;
 
-    if (input == m_last_input) {
+    if (m_last_input == input) {
         ++m_repeats;
     } else {
         if (m_repeats)

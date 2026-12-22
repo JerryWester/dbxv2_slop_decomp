@@ -29,6 +29,7 @@ class CLobbyNetControl {
 public:
     CLobbyNetControl();  // 0x14046df10
     void FuncE4E0(int* arg);  // sub_14046e4e0
+    void FuncE4F0(const signed char* index);  // 0x14046e4f0
 
     static CLobbyNetControl* GetInstance() {
         if (s_instance == nullptr) {
@@ -80,6 +81,16 @@ class CharaPet : public ICharaPetBase {
 public:
     virtual ~CharaPet();
 
+    // Called by CharaRide; the names are GUESSES.
+    int IsRiding();         // 0x14049aea0
+    int IsEnding();         // 0x14049aec0
+    int IsReady();          // 0x14049aed0
+    int Select(int index);  // 0x14049b130
+    void End();             // 0x14049b2c0
+    void Start();           // 0x14049b2e0
+    void Update(float dt);  // 0x14049b680
+    int GetCount() const { return m_count18; }
+
 private:
     void ReleasePart1(int arg);  // sub_14049bcf0
     void ReleasePart2(int arg);  // sub_14049bf60
@@ -89,7 +100,8 @@ private:
 
     unsigned char m_pad008[0x08];      // +0x008
     PetOwner10* m_owner10;             // +0x010
-    unsigned char m_pad018[0x0c];      // +0x018
+    int m_count18;                     // +0x018
+    unsigned char m_pad01c[0x08];      // +0x01c
     int m_idx24;                       // +0x024
     int m_idx28;                       // +0x028
     unsigned char m_pad02c[0xf4];      // +0x02c

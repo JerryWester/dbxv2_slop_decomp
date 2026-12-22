@@ -2,6 +2,8 @@
 
 #include "Eva/NodeMapManager.h"
 
+#include <cstddef>
+
 namespace XG {
 namespace Eva {
 
@@ -12,6 +14,8 @@ public:
     explicit MaterialMotionNodeHead(const EMO_NODE_HEAD* head) : m_head(head) {}
     virtual ~MaterialMotionNodeHead() = default;
     // The caller owns this placement storage.
+    static void* operator new(std::size_t, void* storage) { return storage; }
+    static void operator delete(void*, void*) {}
     static void operator delete(void*) {}
     void Release() override { delete this; }
 

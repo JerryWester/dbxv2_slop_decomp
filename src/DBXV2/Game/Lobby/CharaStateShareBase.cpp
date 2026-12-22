@@ -490,7 +490,7 @@ int CharaStateShareBase::CheckMovementOrIdle(int checkCurrent, int allowHeld) {
     return next != 0 ? next : LOBBY_STATE_FW;
 }
 
-int CharaStateShareBase::CheckRideTransition(int checkCurrent) {
+int CharaStateShareBase::CheckRideTransition(int checkCurrent, int) {
     if (m_chara->m_state_id720 != LOBBY_STATE_TELEPORT) {
         if (CanEnterTeleport() != 0) {
             return LOBBY_STATE_TELEPORT;
@@ -511,7 +511,7 @@ int CharaStateShareBase::CheckRideTransition(int checkCurrent) {
                     boost = IsStickTilted(threshold);
                 } else if (command->IsBoostDash() != 0) {
                     if (m_chara->m_command628 != nullptr) {
-                        boost = m_chara->m_command628->IsStickReleased(threshold);
+                        boost = m_chara->m_command628->IsStickPushed(threshold);
                     }
                 }
             }
@@ -543,8 +543,8 @@ int CharaStateShareBase::CheckRideTransition(int checkCurrent) {
     return 0;
 }
 
-int CharaStateShareBase::CheckRideOrIdle(int checkCurrent) {
-    int next = CheckRideTransition(checkCurrent);
+int CharaStateShareBase::CheckRideOrIdle(int checkCurrent, int allowHeld) {
+    int next = CheckRideTransition(checkCurrent, allowHeld);
     return next != 0 ? next : LOBBY_STATE_RIDE_FW;
 }
 

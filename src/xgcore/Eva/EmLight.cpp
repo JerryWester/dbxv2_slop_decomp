@@ -8,22 +8,6 @@
 namespace XG {
 namespace Eva {
 
-EmLight::EmLight() : m_position(0.0f, 0.0f, 0.0f, 1.0f), m_direction(0.0f, -1.0f, 0.0f, 0.0f) {
-    m_diffuse.Set(1.0f, 1.0f, 1.0f, 1.0f);
-    m_specular.Set(0.0f, 0.0f, 0.0f, 0.0f);
-    m_type = 0;
-    m_flag = 0;
-    m_enable_mask = 0xffffffff;
-    m_disable_mask = 0;
-    m_attenuation_c = 1.0f;
-    m_attenuation_start = 0.0f;
-    m_attenuation_end = 0.0f;
-    m_inner_cone_angle = 0.0f;
-    m_outer_cone_angle = 0.0f;
-    m_previous = nullptr;
-    m_next = nullptr;
-}
-
 int EmLight::AssignMotion(const EmMotion* motion) {
     if (!motion || !motion->m_info || motion->m_info->kind != 2) return 0;
     const EmMotionValue* key = motion->m_values->data;

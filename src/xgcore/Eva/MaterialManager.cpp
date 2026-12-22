@@ -30,6 +30,8 @@ public:
     explicit MaterialNodeHead(EmMaterialContainer* container) : m_container(container) {}
     virtual ~MaterialNodeHead() = default;
     // The caller owns this placement storage.
+    static void* operator new(std::size_t, void* storage) { return storage; }
+    static void operator delete(void*, void*) {}
     static void operator delete(void*) {}
     void Release() override { delete this; }
 
@@ -48,17 +50,23 @@ private:
     EmMaterialContainer* m_container;
 };
 
+// EmMaterialContainer::GetMaterial, inlined.
+inline const EmMaterial* getMaterial(const EmMaterialContainer* container, int index) {
+    if (index < 0 || index >= static_cast<int>(container->m_impl->m_materials.m_count)) return nullptr;
+    return container->m_impl->m_materials[index]->m_material;
+}
+
 unsigned int MaterialNodeHead::GetNodeNum() const { return m_container->m_impl->m_materials.m_count; }
 
 const char* MaterialNodeHead::GetNodeName(unsigned int index) const {
-    const auto* material = m_container->m_impl->GetMaterial(static_cast<int>(index));
+    const auto* material = getMaterial(m_container, static_cast<int>(index));
     return material ? material->m_name : nullptr;
 }
 
 unsigned long long MaterialNodeHead::GetSize() const { return sizeof(MaterialNodeHead); }
 
 NodeHead* MaterialNodeHead::Clone(void* storage) const {
-    return storage ? ::new (storage) MaterialNodeHead(m_container) : nullptr;
+    return new (storage) MaterialNodeHead(m_container);
 }
 
 unsigned int MaterialMotionNodeHead::GetNodeNum() const { return m_head->node_count; }
@@ -75,7 +83,7 @@ unsigned int MaterialMotionNodeHead::GetCRC32() const { return m_head->crc32; }
 unsigned int MaterialMotionNodeHead::GetAdler32() const { return m_head->crc32_2; }
 
 NodeHead* MaterialMotionNodeHead::Clone(void* storage) const {
-    return storage ? ::new (storage) MaterialMotionNodeHead(m_head) : nullptr;
+    return new (storage) MaterialMotionNodeHead(m_head);
 }
 
 MaterialManager::MaterialManager(EmMaterialContainer* source, int owned)
@@ -138,10 +146,12 @@ void MaterialManager::ResetAnimation() {
 }
 
 int MaterialAnimator::Visit(MaterialManager* manager) {
-    if (!m_animation || m_animation->m_type != 3)
+    const Animation* animation = m_animation;
+    if (!animation || animation->m_type != 3)
         return 0;
 
-    const auto* map = sub_1800adbb0(manager->material_data, *m_animation->m_node_map->m_head);
+    const NodeHead& head = *animation->m_node_map->m_head;
+    const auto* map = sub_1800adbb0(manager->material_data, head);
     const auto count = manager->material_count;
     const auto* flags = m_animation->m_node_flags;
     const auto* values = static_cast<const char*>(m_animation->m_data);
@@ -173,7 +183,7 @@ int MaterialMotioner::Visit(MaterialManager* manager) {
     for (unsigned int i = 0; i < count; ++i) {
         auto* material = const_cast<Material*>(manager->GetMaterial(i));
         const int node = map->Map(i);
-        const auto* value = node < 0 || !values ? nullptr : values + node;
+        const auto* value = node < 0 ? nullptr : &values[node];
         if (!value || !value->flags) {
             material->animation_flags = 0;
             continue;

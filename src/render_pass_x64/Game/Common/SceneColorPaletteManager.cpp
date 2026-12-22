@@ -154,7 +154,8 @@ void SceneColorPaletteManager::MakeColorPaletteRenderPassTaskState(int arg, Rend
         state->m_flags |= 1;
         state->m_target = target;
     }
-    state->m_color_palette = this;
+    SceneColorPaletteManager** task_data = &state->m_color_palette;
+    *task_data = this;
 }
 
 void SceneColorPaletteManager::RegisterCanvas(unsigned int canvas) {

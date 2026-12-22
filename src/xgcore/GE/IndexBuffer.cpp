@@ -84,24 +84,23 @@ ErrorCode IndexBuffer::Map(void** data, unsigned int) {
     }
     ID3D11DeviceContext* ctx = Engine::s_instance->GetEngineDevice()->context;
     IndexBufferImpl* impl = reinterpret_cast<IndexBufferImpl*>(m_desc);
-    D3D11_MAPPED_SUBRESOURCE mapped;
-    ZeroMemory(&mapped, sizeof(mapped));
-    if ((impl->desc.usage & 0x10001) != 0x10000) {
-        return kErrorCode_InvalidArg;
-    }
-    HRESULT hr = ctx->Map(impl->buffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped);
-    if (FAILED(hr)) {
-        switch (hr) {
-            case E_OUTOFMEMORY:
-                return kErrorCode_Failed;
-            case DXGI_ERROR_INVALID_CALL:
-                return kErrorCode_InvalidArg;
-            default:
-                return kErrorCode_Error;
+    D3D11_MAPPED_SUBRESOURCE mapped = {0};
+    if ((impl->desc.usage & 0x10001) == 0x10000) {
+        HRESULT hr = ctx->Map(impl->buffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped);
+        if (FAILED(hr)) {
+            switch (hr) {
+                case E_OUTOFMEMORY:
+                    return kErrorCode_Failed;
+                case DXGI_ERROR_INVALID_CALL:
+                    return kErrorCode_InvalidArg;
+                default:
+                    return kErrorCode_Error;
+            }
         }
+        *data = mapped.pData;
+        return kErrorCode_Success;
     }
-    *data = mapped.pData;
-    return kErrorCode_Success;
+    return kErrorCode_InvalidArg;
 }
 
 void IndexBuffer::Unmap() {

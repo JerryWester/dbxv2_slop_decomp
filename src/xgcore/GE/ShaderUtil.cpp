@@ -1,5 +1,7 @@
 #include "GE/ShaderUtil.h"
 
+#include <string.h>
+
 namespace XG {
 namespace GE {
 
@@ -27,18 +29,20 @@ inline void setResource(DeviceWin32Dx11& device, unsigned int id, Resource* reso
 
 // Payloads are copied as plain floats (the command buffer is only 8-byte
 // aligned).
-struct Float4 {
-    float v[4];
-};
 struct Float16 {
     float v[16];
 };
 
-inline void setVector(DeviceWin32Dx11& device, unsigned int id, unsigned long long arg, const Vector4& v) {
-    unsigned long long* cmd = device.m_command_list->Allocate(6, 16);
+// DeviceBase::Set*ShaderConstantFloat with a constant count. The payload size
+// has to come from count, as in the setters: a fixed-size copy is stored before
+// the command header when the vector is already in a register.
+inline void setVector(DeviceWin32Dx11& device, unsigned int id, unsigned long long arg, const Vector4& v,
+                      unsigned int count = 1) {
+    unsigned __int64 size = static_cast<unsigned __int64>(count) * 16;
+    unsigned long long* cmd = device.m_command_list->Allocate(((size + 7) >> 3) + 4, 16);
     cmd[0] = (id << 16) | 6;
     cmd[1] = arg;
-    *reinterpret_cast<Float4*>(cmd + 4) = reinterpret_cast<const Float4&>(v);
+    memcpy(cmd + 4, &v, size);
 }
 
 inline void setMatrix(DeviceWin32Dx11& device, unsigned long long arg, const Matrix4& m) {

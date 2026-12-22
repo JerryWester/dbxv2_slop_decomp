@@ -100,10 +100,11 @@ struct ClearDesc {
     float depth;                        // 0x0c
 };
 
-// Depth and stencil state of a task (State render flag 2). GUESS: names.
+// Stencil state of a task (State render flag 2). GUESS: names and meaning.
+// Callers set the enable flag, the reference, the compare function, both masks
+// and the pass operation. Only the defaults of unk14 and unk18 are confirmed.
 struct DepthStencilDesc {
-    DepthStencilDesc(int a, int b, int c, int d, int e, int f, int g, int h)
-        : unk00(a), unk04(b), unk08(c), unk0c(d), unk10(e), unk14(f), unk18(g), unk1c(h) {}
+    DepthStencilDesc() : unk00(0), unk04(0), unk08(8), unk0c(0xff), unk10(0xff), unk14(1), unk18(1), unk1c(1) {}
     int unk00;
     int unk04;
     int unk08;
@@ -116,6 +117,12 @@ struct DepthStencilDesc {
 
 // The state of State render flag 1. GUESS: names; only zeroes are stored so far.
 struct RasterDesc {
+    int unk00;
+    int unk04;
+};
+
+// Color write masks of a task (State render flag 0x10). GUESS: names.
+struct WriteMaskDesc {
     int unk00;
     int unk04;
 };
@@ -160,7 +167,7 @@ public:
     DepthStencilDesc m_depth_stencil;   // 0x2c4
     unsigned int m_blend;               // 0x2e4
     int m_unk2e8;
-    int m_write_mask[2];                // 0x2ec
+    WriteMaskDesc m_write_mask;         // 0x2ec
     unsigned int m_unk2f4;
     int m_state_index;                  // 0x2f8, assigned by GetNextTaskState
     unsigned int m_unk2fc;
@@ -288,7 +295,7 @@ void DestroySamplers();
 CanvasHelperBase* GetCanvasHelper();
 void SetCanvasHelper(CanvasHelperBase* helper);
 void CreateCanvases(int config);
-void MakeCommonTaskStates();
+void MakeCommonTaskStates(unsigned int screen_num);
 void MakeSceneTaskStates(unsigned int screen_num);
 void MakePostTaskStates(unsigned int screen_num);
 void MakeMenuTaskStates(unsigned int screen_num);

@@ -14,6 +14,7 @@
 #include "Game/Common/Scene.h"
 #include "Game/Common/LightingInterface.h"
 #include "Game/Common/System/RenderSettings.h"
+#include <cstring>
 
 namespace XG {
 namespace Game {
@@ -59,14 +60,20 @@ static inline unsigned int getInitialFrameArg() {
     return arg;
 }
 
+// GUESS: canvas lookup helpers with !info ? 0xffffffff : info->m_handle branch sense.
+static inline unsigned int menuColorBuffer(unsigned int id) {
+    RenderPass::CanvasInfo* info = RenderPass::g_canvas_helper.m_list.GetColorBufferInfo(id);
+    return !info ? 0xffffffff : info->m_handle;
+}
+static inline unsigned int menuDepthBuffer(unsigned int id) {
+    RenderPass::CanvasInfo* info = RenderPass::g_canvas_helper.m_list.GetDepthBufferInfo(id);
+    return !info ? 0xffffffff : info->m_handle;
+}
+
 // The shadow map canvases follow the shadow map size of the render settings.
 inline void GameRenderPass::SwapShadowMaps() {
-    RenderPass::CanvasInfo* info = RenderPass::g_canvas_helper.m_list.GetColorBufferInfo(0xf1);
-    unsigned int color = 0xffffffff;
-    if (info) color = info->m_handle;
-    info = RenderPass::g_canvas_helper.m_list.GetDepthBufferInfo(4);
-    unsigned int depth = 0xffffffff;
-    if (info) depth = info->m_handle;
+    unsigned int color = menuColorBuffer(0xf1);
+    unsigned int depth = menuDepthBuffer(4);
     if (color == 0xffffffff || depth == 0xffffffff) return;
 
     System::RenderSettingDesc settings;
@@ -113,14 +120,7 @@ void GameRenderPass::Start(unsigned int screen_num) {
     if (GameRenderPass* grp = GetInstancePtr()) {
         NGGDesc desc = grp->GetNGGDesc();
         if (!desc.enable) {
-            desc.enable = true;
-            desc.unk04 = 0;
-            desc.unk08 = 1;
             desc.unk0c = 20.0f;
-            desc.unk10 = 0;
-            desc.unk14 = 0;
-            desc.unk18 = 0;
-            desc.unk1c = 0;
             desc.unk24 = 0xb4;
             desc.unk28 = 0.05f;
             desc.unk2c = 0.1f;
@@ -131,6 +131,10 @@ void GameRenderPass::Start(unsigned int screen_num) {
             desc.unk40 = 4.0f;
             desc.unk44 = 1.0f;
             desc.unk48 = 400.0f;
+            std::memset(&desc.unk10, 0, 16);  // unk10..unk1c
+            desc.unk04 = 0;
+            desc.unk08 = 1;
+            desc.enable = true;
             grp->SetNGGDesc(desc);
         }
     }
@@ -253,16 +257,6 @@ void GameRenderPass::FinalizeDynToonRenderer() {
         renderer->Finalize();
     }
     m_dyntoon_config = DynToonRendererInterface::InitConfig();
-}
-
-// GUESS: canvas lookup helpers with !info ? 0xffffffff : info->m_handle branch sense.
-static inline unsigned int menuColorBuffer(unsigned int id) {
-    RenderPass::CanvasInfo* info = RenderPass::g_canvas_helper.m_list.GetColorBufferInfo(id);
-    return !info ? 0xffffffff : info->m_handle;
-}
-static inline unsigned int menuDepthBuffer(unsigned int id) {
-    RenderPass::CanvasInfo* info = RenderPass::g_canvas_helper.m_list.GetDepthBufferInfo(id);
-    return !info ? 0xffffffff : info->m_handle;
 }
 
 void GameRenderPass::InitializePostFx(float frame_rate, unsigned int flags) {
@@ -624,8 +618,8 @@ void drawSky(EmDrawContext* context, SubSceneCallback proc, void* user) {
     shader->SetFogEnable(0, &sky_near, &sky_far, &Eva::EmMathConst::vOne, &Eva::EmMathConst::vZero, 0);
     shader->SetHeightFog(-900.0f, -1000.0f, 0.0f, 10000000.0f);
     shader->ApplyFogParameter();
-    GameRenderPass::SSPLConfig config = GameRenderPass::GetInstancePtr()->GetCurrentState10();
-    if (!config.unk0c) {
+    GameRenderPassState state = GameRenderPass::GetInstancePtr()->GetCurrentStateCopy();
+    if (!state.unk1c) {
         Eva::EmVector up(0.0f, 1.0f, 0.0f, 0.0f);
         Eva::EmMatrix model;
         sub_180025b60(model, up);
