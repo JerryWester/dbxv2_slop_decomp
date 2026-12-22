@@ -3829,6 +3829,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Event/SingleRoom"
+complete = true
+functions = [
+  "0x14008bd10", "0x1403ae6dc", "0x1403ae6f0", "0x1403ae740",
+  "0x1403ae7e0", "0x1403ae940", "0x1403ae980", "0x1403aea20",
+  "0x1403aeb00",
+]
+
+[[unit]]
 name = "Game/Event/TtlRoomControl"
 complete = true
 functions = ["0x1408d8c10", "0x1408d8d00", "0x1408d9310", "0x1408d9580", "0x1408d95d0"]

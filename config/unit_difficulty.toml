@@ -10763,6 +10763,22 @@ discoveries = ["Finish (slot 4) is the shared body 0x14007b590, called at twelve
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Event/SingleRoom"
+band = 2
+reason = "Claim #1627: class expansion through the RTTI and vtables of the event phases (vtables 0x140fdb738 and 0x140fdb770); no eligible ready unit in the assigned Game/Event area."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: SingleRoom derives from IPhase and, at +0x08, from ao::CProc<SingleRoom>. Layout: +0x68 loading screen (LoadNormal), +0x70 finished flag, +0x74 seconds since the start; 0x78 bytes by the factory's allocation. Left out: slot 4 (Finish, 0x1403ae8d0), which works inside the shared save reference, the state functions 0x1403aecd0 (save system) and 0x1403aeca0 (invite service), and 0x1403aea70, a vector instantiation that the agent client also uses."
+scope_functions = ["0x14008bd10", "0x1403ae6dc", "0x1403ae6f0", "0x1403ae740", "0x1403ae7e0", "0x1403ae940", "0x1403ae980", "0x1403aea20", "0x1403aeb00"]
+class_recovery = "partial"
+recovery_notes = "9/9 listed functions are exact (0x474 bytes). The relocations map one-to-one."
+behavior = "Phase that prepares a room for one player: Start opens a loading screen and installs the first step, Update advances the screen and the current step and adds up the time, SetCharacter replaces an entry of the shared character table, IsFinished closes the loading screen once the steps are done and waits until it is suspended; phase 6 follows."
+elapsed_hours = 0.4
+iterations = 3
+discoveries = ["SetCharacter confirms the memberwise copy of LobbyCharaEntry (Game/Lobby/LobbyCharaEntry.h).", "Menu::LoadNormal is 0x250 bytes: the 8 bytes at +0x248 that LoadQuest and Quest::AreaChange::LoadAreaChange declared belong to it."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Event/TtlRoomControl"
 band = 3
 reason = "Issue #422: DBXV2 prospective exploration rank 1186 (band 3, effort 15.01, low confidence; ready=0, rebuild=0; skipped Game/Menu/* and Game/Battle/TtlBtlHudResult while OggyBaseSe extent is being finalized alongside #417). Both functions (~TtlRoomControl 557B, ??_GTtlRoomControl 60B; 617/617 bytes) match 100% exact on attempt 3 with MSVC v141 (19.16.27054, /Ob1)."
