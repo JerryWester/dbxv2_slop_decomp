@@ -438,6 +438,9 @@ public:
     void Init(int mode, HitHavokWorld* world);                 // 0x140147590
     void ResetAll();                                           // 0x140147760
     void ResetFrame();                                         // 0x1401478a0
+    void ClearResults();                                       // 0x1401479b0 (GUESS: name)
+    int GetResultCount(int category) const { return m_resultCount18068[category]; }
+    const HitResultEntry* GetResults(int category) const { return m_results18080[category]; }
     void ForgetMob(Mob* mob);                                  // 0x1401479e0
     void SendNetHit(const HitResultEntry* entry);              // 0x140147c40
 

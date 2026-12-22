@@ -1543,6 +1543,37 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/HitCheck"
+complete = false
+functions = ["0x14010bb20", "0x14010bb60"]
+
+[[unit]]
+name = "Game/Battle/MobGrab"
+complete = false
+functions = [
+    "0x14010d2d0",
+    "0x14010d3b0",
+    "0x14010d3c0",
+    "0x14010d3d0",
+    "0x14010d430",
+    "0x14010d4b0",
+    "0x14010d4e0",
+    "0x14010d5a0",
+    "0x14010d620",
+    "0x14010d760",
+    "0x14010d7a0",
+    "0x14010d7c0",
+    "0x14010d880",
+    "0x14010d950",
+    "0x14010d990",
+    "0x14010da60",
+    "0x14010dad0",
+    "0x14010daf0",
+    "0x14010db00",
+    "0x14010ddc0",
+]
+
+[[unit]]
 name = "Game/Battle/MobShareStateBlowDown"
 source = "src/DBXV2/Game/Battle/MobShareStateBlowDown.cpp"
 complete = false
@@ -3203,7 +3234,7 @@ functions = ["0x140291500", "0x1402919b0"]
 [[unit]]
 name = "Game/Battle/Core/MainSystem"
 complete = true
-functions = ["0x140152860", "0x140153580"]
+functions = ["0x140152860", "0x140153580", "0x14015db50", "0x14015de20"]
 
 [[unit]]
 name = "Game/Quest/EventTable"

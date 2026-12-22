@@ -16,6 +16,7 @@
 #include "Game/Battle/FpfFile.h"
 #include "Game/Battle/FpfOperator.h"
 #include "Game/Battle/Hit.h"
+#include "Game/Battle/HitCheck.h"
 #include "Game/Battle/MobAction.h"
 #include "Game/Battle/MobStateShareBase.h"
 #include "Game/Battle/NeGbbCauseDamageStats.h"
@@ -1153,7 +1154,6 @@ int MobBcmEntryIndex(const void* file, const void* entry);  // sub_140195e60
 int MobBcmEntryStat(const void* entry);                  // sub_1401771d0
 XG::Game::Battle::MobStatsB0::SkillData* MobFindSkillData(int slot, int id);  // sub_140262880
 int MobSkillFunc2C5B70(int kind);                        // sub_1402c5b70, first id of a kind of skill
-int MobFunc10BB20(XG::Game::Battle::Mob* mob, XG::Game::Battle::MobHitRecord* record);  // sub_14010bb20
 int MobFunc120880(int model);                            // sub_140120880, "BRL", "BUL" or "ZMD"
 void MobTranslate(XG::Eva::EmMatrix* m, const XG::Eva::EmVector* offset);  // sub_140079ff0
 int MobIsKind1(int kind);                                // sub_140279ac0
@@ -2179,8 +2179,8 @@ void Mob::vf61() {
     }
     if (!vf62()) {
         int index = GetLinkIndex();
-        if (index < 0 && m_sub_a10.m_mob10 != nullptr) {
-            index = m_sub_a10.m_mob10->m_index44;
+        if (index < 0 && m_sub_a10.m_plan10.m_attackers00[0] != nullptr) {
+            index = m_sub_a10.m_plan10.m_attackers00[0]->m_index44;
         }
         Mob* mob = m_sub_b10.Func107520();
         if (mob != nullptr) {
@@ -2364,8 +2364,8 @@ int Mob::Damage(float damage, float recoverRate, int clearRecoverable, int keepA
     MobPair attackers = {{nullptr, nullptr}};
     damage = damage > 0.0f ? damage : 0.0f;
     if (byHit != 0) {
-        Mob* attacker = m_sub_a10.m_mob10;
-        Mob* target = m_sub_a10.m_mob20;
+        Mob* attacker = m_sub_a10.m_plan10.m_attackers00[0];
+        Mob* target = m_sub_a10.m_plan10.m_victims10[0];
         attackers.m_mobs[0] = attacker;
         if (attacker != nullptr) {
             g_mob_battle_stats->Func178940(attacker->m_index44, damage);
@@ -2375,10 +2375,10 @@ int Mob::Damage(float damage, float recoverRate, int clearRecoverable, int keepA
             counted = 1;
         }
         if (attacker != nullptr && target != nullptr) {
-            if (ClampHitKind(m_sub_a10.m_kind40) == 0) {
+            if (ClampHitKind(m_sub_a10.m_plan10.m_kind30) == 0) {
                 g_14157f958->Func7F9670(target->GetEventId(), attacker->GetEventId(), damage);
             }
-            if (m_sub_a10.m_kind40 == 1) {
+            if (m_sub_a10.m_plan10.m_kind30 == 1) {
                 g_14157f958->Func7F9670(target->GetEventId(), attacker->GetEventId(), damage);
             }
         }
@@ -2391,10 +2391,10 @@ int Mob::Damage(float damage, float recoverRate, int clearRecoverable, int keepA
                 if (mob != nullptr) {
                     g_mob_battle_stats->Func178940(mob->m_index44, damage);
                     if (victim != nullptr) {
-                        if (ClampHitKind(m_sub_a10.m_kind40) == 0) {
+                        if (ClampHitKind(m_sub_a10.m_plan10.m_kind30) == 0) {
                             g_14157f958->Func7F9670(mob->GetEventId(), victim->GetEventId(), damage);
                         }
-                        if (m_sub_a10.m_kind40 == 1) {
+                        if (m_sub_a10.m_plan10.m_kind30 == 1) {
                             g_14157f958->Func7F9670(mob->GetEventId(), victim->GetEventId(), damage);
                         }
                     }
@@ -2533,7 +2533,7 @@ inline int IsPlayerIndex(MobLocalPlayers* players, int index) { return players->
 // 0x1400e6de0
 void Mob::OnKnockedOut() {
     int attacker = -1;
-    Mob* mob = m_sub_a10.m_mob10;
+    Mob* mob = m_sub_a10.m_plan10.m_attackers00[0];
     if (mob == nullptr) {
         mob = m_sub_b10.Func107520();
     }
@@ -2838,7 +2838,7 @@ void Mob::vf73(MobHitList* list, MobHitResult* result) {
                 continue;
             }
             result->m_value2b0 = record->m_valuec4;
-            if (record->m_table70 == nullptr || MobFunc10BB20(this, record)) {
+            if (record->m_table70 == nullptr || HitCheck::IsFromLinked(this, record)) {
                 continue;
             }
             if (record->m_mob40 != nullptr && MobFunc120BD0(record->m_mob40)) {
@@ -4694,7 +4694,7 @@ void Mob::SetupState(int state, int arg) {
     m_sub11d0.m_value6a8 = nullptr;
     m_sub1888.Clear();
     if (MobFunc120BD0(this) != 0) {
-        m_sub_a10.Func10D880();
+        m_sub_a10.ResetPlan();
         if (static_cast<unsigned int>(state - 0x33) <= 1 && m_sub11d0.m_state3f0 != state) {
             m_value286c = 10.0f;
         }
@@ -9146,7 +9146,7 @@ void Mob::vf41() {
         }
         ended.clear();
     }
-    m_sub_a10.Func10D3D0();
+    m_sub_a10.DropHolds();
     if (static_cast<unsigned int>(GetControlKind()) <= 1 && (m_flags68 & 0x10) != 0 &&
         static_cast<unsigned int>(m_sub1fd0.m_target_mode164) <= 1) {
         Mob* target = m_sub1fd0.m_target050;
@@ -9342,7 +9342,7 @@ void Mob::vf37(float seconds) {
         if (MobFunc120BD0(this) == 0 || !IsInvincible()) {
             HalfToVector(&m_velocity1a90, m_halfVelocity274e);
         }
-        if ((m_value273c != 0 && ((m_flags70 >> 19) & 1) != 0 && ((m_flags70 >> 21) & 1) == 0) || m_sub_a10.Func10D760() != 0) {
+        if ((m_value273c != 0 && ((m_flags70 >> 19) & 1) != 0 && ((m_flags70 >> 21) & 1) == 0) || m_sub_a10.HasSentPos() != 0) {
             Eva::EmVector& from = reinterpret_cast<Eva::EmVector&>(m_pad2818[8]);
             from = m_pos1a70;
             Eva::EmVector way = sent - m_pos1a70;
@@ -9355,9 +9355,9 @@ void Mob::vf37(float seconds) {
             } else {
                 jump = distance > g_mob_far_distance ? 1 : 0;
             }
-            if (m_sub_a10.Func10D760() != 0) {
+            if (m_sub_a10.HasSentPos() != 0) {
                 jump = 1;
-                sent = m_sub_a10.Func10D4B0();
+                sent = m_sub_a10.GetSentPos();
             }
             if (jump != 0) {
                 m_flags70 |= 0x2000;
@@ -11027,7 +11027,7 @@ int Mob::Func0E4B20(NetPacketBase* packet) {
     Func0DF3A0(state, 0);
     m_value2838 = 0;
     m_flags70 &= 0xedffffff;
-    m_sub_a10.Func10D7A0();
+    m_sub_a10.ClearSentPos();
     if (IgnoresHit(static_cast<const MobHitSource*>(MobGetPacketData(packet))) != 0) {
         MobNetHit& held = reinterpret_cast<MobNetHit&>(m_pad2740[0]);
         if (MobFunc120BD0(this) != 0 && IsInvincible() && (m_flags70 & 0x40000) != 0) {
@@ -11041,7 +11041,7 @@ int Mob::Func0E4B20(NetPacketBase* packet) {
         if (MobFunc120BD0(this) != 0) {
             Eva::EmVector pos = Eva::EmMathConst::vW;
             HalfToVector(&pos, reinterpret_cast<const unsigned short*>(&state->m_value08));
-            m_sub_a10.Func10DAD0(&pos);
+            m_sub_a10.SetSentPos(&pos);
         }
         const MobNetHit* sent = static_cast<const MobNetHit*>(MobGetPacketData(packet));
         if (sent != nullptr) {
@@ -11220,8 +11220,8 @@ void Mob::SendFinish(int value) {
     data.m_by08 = -1;
     data.m_cast0a = static_cast<short>(GetQuestCastValue());
     data.m_event0c = static_cast<short>(m_sub1fd0.GetEventId());
-    if (m_sub_a10.m_mob10 != nullptr) {
-        data.m_by08 = static_cast<short>(m_sub_a10.m_mob10->GetIndex());
+    if (m_sub_a10.m_plan10.m_attackers00[0] != nullptr) {
+        data.m_by08 = static_cast<short>(m_sub_a10.m_plan10.m_attackers00[0]->GetIndex());
     } else if (m_sub_b10.Func107520() != nullptr) {
         data.m_by08 = static_cast<short>(m_sub_b10.Func107520()->m_index44);
     } else if (m_link1e20[0] != nullptr) {
@@ -11763,7 +11763,7 @@ void Mob::vf71(MobHitList* list, MobGrabResult* result) {
         if (record->m_mob40 != this || record->m_id34 != layer || record->m_table70 == nullptr) {
             continue;
         }
-        if (MobFunc10BB20(this, record) != 0) {
+        if (HitCheck::IsFromLinked(this, record) != 0) {
             continue;
         }
         if (record->m_mob40 != nullptr && MobFunc120BD0(record->m_mob40) != 0) {
@@ -12009,7 +12009,7 @@ int Mob::Func0E7A00(int arg) {
             }
         }
         MobAction& action = reinterpret_cast<MobAction&>(m_sub11d0);
-        const int* entry = MobFindBacEntry(&m_sub11d0, m_sub11d0.m_bacId0b8, m_sub11d0.m_pad0a0 + 0x10, 0, nullptr);
+        const int* entry = MobFindBacEntry(&m_sub11d0, m_sub11d0.m_bacId0b8, reinterpret_cast<unsigned char*>(&m_sub11d0.m_currentSet0b0), 0, nullptr);
         if (entry != nullptr && entry[1] > 0) {
             int frame = action.GetCurrentLocalAnimFrame();
             PlayAction(m_sub11d0.m_bacId0b8);
@@ -12336,7 +12336,7 @@ void Mob::vf14() {
     if (m_vfx9e0.m_obj20 == nullptr) {
         m_vfx9e0.m_obj20 = reinterpret_cast<MobVfxA00*>(new (nullptr, -1, nullptr) MobNewA00(this));
     }
-    m_sub_a10.Func10D990();
+    m_sub_a10.Clear();
     m_sub_a10.m_owner00 = this;
     m_sub_b10.Func1099C0();
     m_sub_b10.SetOwner(this);
@@ -14780,7 +14780,7 @@ MobHitReaction Mob::vf70(MobHitList* list, MobHitReport* report) {
         if (record->m_mob40 != this || record->m_id34 != layer || record->m_table70 == nullptr) {
             continue;
         }
-        if (MobFunc10BB20(this, record) != 0) {
+        if (HitCheck::IsFromLinked(this, record) != 0) {
             continue;
         }
         if (m_value1f14 == 0x87a && record->m_other48 != nullptr) {
@@ -16307,7 +16307,7 @@ void Mob::Func0E04D0() {
     }
     MobBodyAnim* anim = m_body4d8->vf104(-1);
     if (anim != nullptr && (anim->m_flags48 & 7) != 0 &&
-        (m_sub11d0.m_state3f0 != 0x34 || (m_sub_a10.m_value50 == 0 && m_sub_a10.m_value80 == 0))) {
+        (m_sub11d0.m_state3f0 != 0x34 || (m_sub_a10.m_holds50[0].m_active00 == 0 && m_sub_a10.m_holds50[1].m_active00 == 0))) {
         m_vec1ad0 = (m_pos1a70 - m_previousPos1a80) + GetRootMotion();
     } else {
         m_vec1ad0 = m_pos1a70 - m_previousPos1a80;
@@ -17430,7 +17430,7 @@ __forceinline int MobLockerSearch::Aims(XG::Game::Battle::Mob* mob) {
     if (MobIsInBattle(mob) == 0 || mob->m_index44 == (*self)->m_index44) {
         return 0;
     }
-    if (MobFunc120BD0(*self) != 0 && (*self)->m_sub_a10.m_mob10 != mob && (*self)->m_sub_a10.m_mob20 != mob) {
+    if (MobFunc120BD0(*self) != 0 && (*self)->m_sub_a10.m_plan10.m_attackers00[0] != mob && (*self)->m_sub_a10.m_plan10.m_victims10[0] != mob) {
         return 0;
     }
     if (MobFunc1205D0(*self) != 0 && (*self)->m_sub_b10.Func107470() != mob && (*self)->m_sub_b10.Func1074E0() != mob) {

@@ -3,6 +3,7 @@
 #include "Eva/EmMath.h"
 #include "Game/Battle/MobStatsB0.h"
 #include "Eva/EmRandom.h"
+#include "Game/Battle/MobGrab.h"
 #include "Game/Battle/MobTarget.h"
 #include "Game/Lobby/CharaPet.h"
 #include "XG/Heap.h"
@@ -33,6 +34,9 @@ class EmDrawContext;
 }  // namespace Eva
 namespace Game {
 namespace Battle {
+namespace Core {
+class MainSystem;
+}
 
 // GUESS: an unaligned float4 filled from an Eva vector (retail: movaps
 // constant load, movups store), like HudVec4.
@@ -114,31 +118,6 @@ struct MobSkillFiles {
     const struct MobCommandTable* m_commands168;
     void* m_file170;
 };
-struct MobSubA10 {
-    MobSubA10();                     // sub_14010d2d0
-    ~MobSubA10();                    // 0x14001f580
-    void Reset();                    // sub_14010d7c0 (GUESS: name)
-    void Forget(Mob* mob);           // sub_14010d950 (GUESS: name)
-    void Func10D880();               // sub_14010d880
-    void Func10D990();               // sub_14010d990, clears it
-    void Func10D3D0();               // sub_14010d3d0
-    void Func10D7A0();               // sub_14010d7a0
-    void Func10DAD0(const Eva::EmVector* pos);  // sub_14010dad0
-    int Func10D760();                // sub_14010d760
-    Eva::EmVector Func10D4B0();      // sub_14010d4b0
-    Mob* m_owner00;
-    unsigned char m_pad08[0x08];
-    Mob* m_mob10;                    // +0x10 (Mob +0xa20), attacker of the last hit; vf61 falls back to its index
-    unsigned char m_pad18[0x08];
-    Mob* m_mob20;                    // +0x20 (Mob +0xa30), fighter that was hit
-    unsigned char m_pad28[0x18];
-    unsigned short m_kind40;         // +0x40 (Mob +0xa50)
-    unsigned char m_pad42[0x0e];
-    int m_value50;                   // +0x50 (Mob +0xa60)
-    unsigned char m_pad54[0x2c];
-    int m_value80;                   // +0x80 (Mob +0xa90)
-    unsigned char m_pad84[0x7c];
-};
 // What IgnoresHit reads from the hit that arrives (GUESS: layout of a larger record).
 struct MobHitSource {
     unsigned char m_pad00[0x19];
@@ -191,6 +170,7 @@ public:
     virtual void vf10();
     virtual void Update(Mob* mob);  // slot 11 (GUESS: name)
     virtual void OnHit(Mob* mob, const struct MobHitReaction* hit);  // slot 12 (GUESS: name)
+    virtual void OnGrabbed(Mob* mob, const MobGrabPlan* plan);  // slot 13 (GUESS: name)
 };
 struct MobShadowState {
     unsigned char m_pad000[0x10];
@@ -315,7 +295,10 @@ public:
         };
     };
     void* m_set98;    // +0x098 (Mob +0x1268)
-    unsigned char m_pad0a0[0x18];
+    void* m_borrowedSet0a0;  // +0x0a0 (Mob +0x1270), actions of the fighter that grabs this one (GUESS: name)
+    int m_borrowedBase0a8;   // +0x0a8 (Mob +0x1278), and what their ids start from (GUESS: name)
+    unsigned char m_pad0ac[0x04];
+    void* m_currentSet0b0;   // +0x0b0 (Mob +0x1280)
     int m_bacId0b8;   // +0x0b8 (Mob +0x1288), the action that runs
     unsigned char m_pad0bc[0x04];
     const unsigned int* m_entry0c0;  // +0x0c0 (Mob +0x1290), BAC entry; its flags come first
@@ -828,7 +811,7 @@ public:
     virtual void vf83(float arg);
     virtual void vf84();
     virtual void vf85();
-    virtual void vf86();
+    virtual void vf86(int index);  // the fighter whose animations it plays, -1 for its own (GUESS)
     virtual void vf87();
     virtual void vf88();
     virtual void vf89();
@@ -1262,9 +1245,10 @@ struct MobGrabResult {
     };
     class Mob* m_mob00;
     class Mob* m_others08[14];
-    unsigned char m_pad78[0x08];
+    class Mob* m_nearest78;
     Hit m_hits80[14];
-    unsigned char m_pad240[0x08];
+    int m_attackerAction240;  // these two replace the ones of the command, -1 for none
+    int m_victimAction244;
     int m_category248;
 };
 struct MobHitList {
@@ -1704,6 +1688,9 @@ public:
 
 private:
     friend int IsIdleAction(int bacId, const Mob* mob);
+    friend class Core::MainSystem;
+    friend class HitCheck;
+    friend class MobGrab;
     friend class MobTarget;
     friend struct MobTargetEntry;
     friend class CameraDefault;
@@ -2237,7 +2224,7 @@ private:
     int m_portrait_drawn9d4;            // +0x09d4, set when vf50 renders a portrait
     MobObj9D8* m_obj9d8;                // +0x09d8
     MobVfxOwner m_vfx9e0;               // +0x09e0 (0x30B)
-    MobSubA10 m_sub_a10;                // +0x0a10 (0x100B)
+    MobGrab m_sub_a10;                  // +0x0a10 (0x100B)
     MobSubB10 m_sub_b10;                // +0x0b10 (0x4a0B)
     MobBadStatus m_bad_status;          // +0x0fb0 (0x220B)
     MobSub11D0 m_sub11d0;               // +0x11d0 (0x6b8B)
