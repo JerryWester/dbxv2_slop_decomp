@@ -1,4 +1,5 @@
 #include "Eva/EmSpriteBatch.h"
+#include "Eva/EmSpriteNode.h"
 #include "Eva/EmDrawContext.h"
 #include <string.h>
 #include "XG/Heap.h"
@@ -7,9 +8,6 @@ namespace XG {
 namespace Eva {
 
 static const EmPrimitiveType triangle_strip = static_cast<EmPrimitiveType>(5);
-
-// Queues the visible actions of a node tree (sub_18007c270). GUESS: name.
-void CollectSpriteActions(IEmSpriteNode* node);
 
 IEmSpriteBatch::IEmSpriteBatch(const IEmSpriteBatch&) {}
 
@@ -53,7 +51,7 @@ struct EmSpriteBatch::UpdateFunction {
 
 struct EmSpriteBatch::CollectFunction {
     void operator()(EmSpriteBatchEntry* entry) const {
-        if (entry->time.value >= entry->delay.value) CollectSpriteActions(entry->node);
+        if (entry->time.value >= entry->delay.value) static_cast<EmSpriteNode*>(entry->node)->Collect();
     }
 };
 

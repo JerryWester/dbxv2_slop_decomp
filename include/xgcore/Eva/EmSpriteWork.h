@@ -80,13 +80,12 @@ struct EmSpriteObjectPool {
     __declspec(noinline) void Free(T* object) { FreeInline(object); }
     __forceinline void FreeInline(T* object) {
         if (!object) return;
-        EnterCriticalSection(&m_cs);
+        EmScopedLock lock(m_cs);
         if (m_count > 0) {
             object->~T();
             m_free[--m_count] = object;
             m_used[static_cast<size_t>(reinterpret_cast<char*>(object) - reinterpret_cast<char*>(m_data)) / sizeof(T)] = 0;
         }
-        LeaveCriticalSection(&m_cs);
     }
 };
 
@@ -97,6 +96,7 @@ struct EmSpriteBatchEntry;
 // Actions collected for one Draw of a sprite batch (Eva/IEmSpriteBatch.cpp).
 class EmSpriteDrawQueue {
 public:
+    __forceinline void Add(EmSpriteAction* action);
     void Sort(int sort);
     void Draw(EmDrawContext* context);
 
@@ -119,6 +119,11 @@ private:
     void drawStrip(EmDrawContext* context, unsigned int first, unsigned int last);
 };
 
+// Screen position a node can be laid out from.
+struct EmSpriteOrigin {
+    float x, y;
+};
+
 // The concrete sprite system.
 struct EmSpriteWork : public IEmSpriteSystem {
     void Begin(EmDrawContext* context);
@@ -139,11 +144,13 @@ struct EmSpriteWork : public IEmSpriteSystem {
     EmSpriteControl::Fix m_step_scale;          // 0x198: action frame step
     char m_unk1a0[0x90];
     EmMatrix m_matrix;                          // 0x230: default sprite matrix
+    EmSpriteOrigin m_origins[3];                // 0x270: left/top, right/bottom, centre (GUESS)
 };
 static_assert(offsetof(EmSpriteWork, m_action_pool) == 0x8, "EmSpriteWork layout");
 static_assert(offsetof(EmSpriteWork, m_accum_stack) == 0x110, "EmSpriteWork layout");
 static_assert(offsetof(EmSpriteWork, m_draw_queue) == 0x138, "EmSpriteWork layout");
 static_assert(offsetof(EmSpriteWork, m_step_scale) == 0x198, "EmSpriteWork layout");
+static_assert(offsetof(EmSpriteWork, m_origins) == 0x270, "EmSpriteWork layout");
 static_assert(offsetof(EmSpriteWork, m_matrix) == 0x230, "EmSpriteWork layout");
 
 // Per-action draw hook the sprite system looks up by the function track's id.
@@ -158,6 +165,32 @@ public:
 EmSpriteWork* GetSpriteWork();
 EmSpriteAccum* GetDefaultSpriteAccum();
 extern CRITICAL_SECTION g_sprite_lock;
+
+__forceinline void EmSpriteDrawQueue::Add(EmSpriteAction* action) {
+    EnterCriticalSection(&g_sprite_lock);
+    m_actions[m_count] = action;
+    m_count++;
+    LeaveCriticalSection(&g_sprite_lock);
+}
+
+// Inline bodies of EmSpriteAccum::GetTop, Push(nullptr) and Pop: the original
+// inlines them in other units (link-time inlining).
+__forceinline EmSpriteAccum* GetTopSpriteAccum() {
+    EmSpriteWork* work = GetSpriteWork();
+    if (work->m_accum_stack.m_count == 0) return GetDefaultSpriteAccum();
+    return &work->m_accum_stack.m_data[work->m_accum_stack.m_count - 1];
+}
+__forceinline void PushSpriteAccum() {
+    EnterCriticalSection(&g_sprite_lock);
+    EmFixedStack<EmSpriteAccum>& stack = GetSpriteWork()->m_accum_stack;
+    stack.Push(stack.m_count == 0 ? *GetDefaultSpriteAccum() : stack.m_data[stack.m_count - 1]);
+}
+__forceinline void PopSpriteAccum() {
+    EmSpriteWork* work = GetSpriteWork();
+    if (work->m_accum_stack.m_count == 0) GetDefaultSpriteAccum();
+    else work->m_accum_stack.m_count--;
+    LeaveCriticalSection(&g_sprite_lock);
+}
 
 // Out of line in the original (not exported).
 int IsEqualMatrix(const EmMatrix* a, const EmMatrix* b);

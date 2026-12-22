@@ -7,10 +7,11 @@ namespace XG {
 namespace Eva {
 
 class EmTextureContainer;
+class IEmSpriteAction;
 
 // A tree of sprite actions. The slot order is the exported table's
 // (0x18034f388); names are GUESSES, most of them after the slots IEmSpriteAction
-// shares. The vfNN slots are not identified yet.
+// shares.
 class XGCORE_API IEmSpriteNode {
 public:
     typedef Sfix<SfixPolicy64> Fix;
@@ -22,28 +23,28 @@ public:
     virtual void Reset() = 0;                                         // 2
     virtual void Update() = 0;                                        // 3
     virtual void Draw(EmDrawContext* context) = 0;                    // 4
-    virtual void vf05() = 0;
-    virtual void vf06() = 0;
-    virtual void vf07() = 0;
-    virtual void vf08() = 0;
-    virtual void vf09() = 0;
-    virtual void vf10() = 0;
-    virtual void vf11() = 0;
-    virtual void vf12() = 0;
-    virtual void vf13() = 0;
-    virtual void vf14() = 0;
-    virtual void vf15() = 0;
-    virtual void vf16() = 0;
-    virtual void vf17() = 0;
-    virtual void vf18() = 0;
-    virtual void vf19() = 0;
-    virtual void vf20() = 0;
-    virtual void vf21() = 0;
-    virtual void vf22() = 0;
-    virtual void vf23() = 0;
-    virtual void vf24() = 0;
-    virtual void vf25() = 0;
-    virtual void vf26() = 0;
+    virtual void SetUserData(int value, void* pointer) = 0;           // 5
+    virtual int GetUserValue() const = 0;                             // 6
+    virtual void* GetUserPointer() const = 0;                         // 7
+    virtual int GetChildCount() const = 0;                            // 8
+    virtual IEmSpriteNode* GetChild(unsigned int index) = 0;          // 9
+    virtual const IEmSpriteNode* GetChildConst(unsigned int index) const = 0; // 10
+    virtual IEmSpriteNode* GetChildByName(const char* name) = 0;      // 11
+    virtual const IEmSpriteNode* GetChildByNameConst(const char* name) const = 0; // 12
+    virtual IEmSpriteNode* Find(const char* name) = 0;                // 13
+    virtual const IEmSpriteNode* FindConst(const char* name) const = 0; // 14
+    virtual IEmSpriteNode* GetNext() = 0;                             // 15
+    virtual const IEmSpriteNode* GetNextConst() const = 0;            // 16
+    virtual IEmSpriteNode* GetParent() = 0;                           // 17
+    virtual const IEmSpriteNode* GetParentConst() const = 0;          // 18
+    virtual IEmSpriteAction* GetAction() = 0;                         // 19
+    virtual const IEmSpriteAction* GetActionConst() const = 0;        // 20
+    virtual EmSpriteAccum* GetAccum() = 0;                            // 21
+    virtual const EmSpriteAccum* GetAccumConst() const = 0;           // 22
+    virtual const char* GetName() const = 0;                          // 23
+    virtual const EMS_HEADER* GetHeader() const = 0;                  // 24
+    virtual const void* GetRecord() const = 0;                        // 25
+    virtual void SetTextureContainer(EmTextureContainer* textures) = 0; // 26
     virtual void SetTechniqueByName(const char* name, int slot) = 0;  // 27
     virtual void SetTechnique(int technique, int slot) = 0;           // 28
     virtual void AddFrameFix(const Fix& frame) = 0;                   // 29
@@ -72,6 +73,7 @@ public:
                                       EmTextureContainer* textures);
 
 protected:
+    IEmSpriteNode() {}
     virtual ~IEmSpriteNode();  // 46
 };
 

@@ -18,7 +18,8 @@ struct EMS_ACTION {
     unsigned int group_local;   // 0x0c: local translation, motion and material tracks
     unsigned int group_func;    // 0x10: function track
     unsigned int group_coll;    // 0x14: collision track
-    unsigned int unk18[2];
+    int index;                  // 0x18: own index in the file
+    unsigned int unk1c;
     int frame_count;            // 0x20
     EMS_RECT rect;              // 0x24
     char name[32];              // 0x34
@@ -228,6 +229,19 @@ private:
     void* m_user_pointer;                       // 0x448
 };
 static_assert(sizeof(EmSpriteAction) == 0x450, "sprite action pool stride");
+
+// Inline body of IEmSpriteAction::Instantiate: the original inlines it in the
+// sprite node (link-time inlining).
+__forceinline EmSpriteAction* CreateSpriteAction(const EMS_HEADER* header, int index, EmTextureContainer* textures) {
+    EmSpriteAction* action = GetSpriteWork()->m_action_pool.Alloc();
+    if (!action) return nullptr;
+    if (action->Initialize(index, header) < 0) {
+        action->Uninstantiate();
+        return nullptr;
+    }
+    action->SetTextureContainer(textures);
+    return action;
+}
 
 }  // namespace Eva
 }  // namespace XG
