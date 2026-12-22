@@ -927,6 +927,19 @@ elapsed_hours = 0.737913
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/MobGrab"
+band = 4
+reason = "Claim #1524: the grab between two fighters. 18/20 exact; Start and MoveTogether differ in register choice and block layout."
+scope_reviewed = true
+layout_known = true
+scope_notes = "The object at Mob+0xa10, 0x100 bytes, 0x14010d2d0..0x14010e574. Its destructor is folded with other empty ones (0x14001f580)."
+scope_functions = ["0x14010d2d0", "0x14010d3b0", "0x14010d3c0", "0x14010d3d0", "0x14010d430", "0x14010d4b0", "0x14010d4e0", "0x14010d5a0", "0x14010d620", "0x14010d760", "0x14010d7a0", "0x14010d7c0", "0x14010d880", "0x14010d950", "0x14010d990", "0x14010da60", "0x14010dad0", "0x14010daf0", "0x14010db00", "0x14010ddc0"]
+class_recovery = "partial"
+recovery_notes = "Layout complete except +0x08 and the plan's +0x24; names are guesses."
+behavior = "Starts the linked actions of an attacker and the fighter it grabs, tells when a step ends (action over, landed), and each frame moves one of the two so that its bone stays on the other's: the one that leads depends on reach, height or a wall in front."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/MobShareStateCmnReaction"
 band = 2
 reason = "#1429: 3/3 exact."
