@@ -179,19 +179,29 @@ void SceneSSPLManager::MakeSSPLRenderPassTaskState(const SSPLRenderPassDesc& des
             depth_stencil.unk08 = (Eva::EmCmpType)6;
             depth_stencil.unk0c = 1;
             depth_stencil.unk10 = 1;
+            depth_stencil.unk14 = (Eva::EmStencilOp)1;
+            depth_stencil.unk18 = (Eva::EmStencilOp)1;
             depth_stencil.unk1c = (Eva::EmStencilOp)3;
             render.SetDepthStencil(depth_stencil);
         }
     }
     {
         RenderPass::ClearDesc clear;
-        clear.color = 0xff000000;
         clear.flags = 0x2f;
+        clear.color = 0xff000000;
         state->SetClear(clear);
     }
     {
         RenderPass::TextureDesc textures;
-        textures.Add(RenderPass::TextureDesc::Entry(desc.depth_texture));
+        RenderPass::TextureDesc::Entry entry;
+        entry.canvas = desc.depth_texture;
+        entry.address_u = RenderPass::TextureAddress_Wrap;
+        entry.address_v = RenderPass::TextureAddress_Wrap;
+        entry.unk04 = 0;
+        entry.filter_min = RenderPass::TextureFilter_Linear;
+        entry.filter_mag = RenderPass::TextureFilter_Linear;
+        entry.filter_mip = RenderPass::TextureFilter_Linear;
+        textures.Add(entry);
         state->SetTextures(textures);
         state->CreateSamplers();
     }
@@ -227,13 +237,18 @@ void SceneSSPLManager::MakeSSPLRenderPassTaskState(const SSPLRenderPassDesc& des
             depth_stencil.unk08 = (Eva::EmCmpType)6;
             depth_stencil.unk0c = 0x80;
             depth_stencil.unk10 = 0x80;
+            depth_stencil.unk14 = (Eva::EmStencilOp)1;
+            depth_stencil.unk18 = (Eva::EmStencilOp)1;
             depth_stencil.unk1c = (Eva::EmStencilOp)3;
             render.SetDepthStencil(depth_stencil);
         }
     }
     {
         RenderPass::TextureDesc textures;
-        textures.Add(RenderPass::TextureDesc::Entry(desc.depth_texture));
+        RenderPass::TextureDesc::Entry entry;
+        entry.unk04 = 0;
+        entry.canvas = desc.depth_texture;
+        textures.Add(entry);
         state->SetTextures(textures);
         state->CreateSamplers();
     }
@@ -275,13 +290,18 @@ void SceneSSPLManager::MakeSSPLRenderPassTaskState(const SSPLRenderPassDesc& des
             depth_stencil.unk08 = (Eva::EmCmpType)6;
             depth_stencil.unk0c = 0x80;
             depth_stencil.unk10 = 0x80;
+            depth_stencil.unk14 = (Eva::EmStencilOp)1;
+            depth_stencil.unk18 = (Eva::EmStencilOp)1;
             depth_stencil.unk1c = (Eva::EmStencilOp)1;
             render.SetDepthStencil(depth_stencil);
         }
     }
     {
         RenderPass::TextureDesc textures;
-        textures.Add(RenderPass::TextureDesc::Entry(desc.low_rez_texture));
+        RenderPass::TextureDesc::Entry entry;
+        entry.unk04 = 0;
+        entry.canvas = desc.low_rez_texture;
+        textures.Add(entry);
         state->SetTextures(textures);
         state->CreateSamplers();
     }
