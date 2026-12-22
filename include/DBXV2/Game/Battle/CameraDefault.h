@@ -80,6 +80,9 @@ public:
     void UpdateInput(float dt, const struct CameraStick* stick);  // 0x1400a6d60
 
     float GetFovDegrees();                            // inlined into vf02
+    float GetHeightOffset();                          // inlined into UpdatePosition, as the next two
+    float GetDistanceRate();
+    float GetInterestRate();
 
     Mob* m_subject3a0;
     const void* m_target3a8;             // a mob or one of the objects a mob can look at

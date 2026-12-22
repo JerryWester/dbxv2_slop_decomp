@@ -173,7 +173,6 @@ void CameraBase::vf07(unsigned int frames) {
     m_blendOutDuration05c = frames ? frames * (1.0f / 60.0f) : 0.0f;
 }
 
-static const float kDegToRad = 0.01745329238474369f;
 
 void CameraBase::vf08(float value, int frames) { m_tracks060[0].Start(value, frames); }
 void CameraBase::vf09(float value, int frames) { m_tracks060[1].Start(value * kDegToRad, frames); }

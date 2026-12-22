@@ -7,17 +7,11 @@
 #include "Game/Common/Scene.h"
 #include "MassPtcl/MassiveParticlesInterface.h"
 
-struct EventCameraRequestOwner;
-extern EventCameraRequestOwner* g_14157f5b8;
-void sub_1402d1160(EventCameraRequestOwner* owner, int a, int b, int c, int d);  // sets the fog (GUESS)
-
 namespace XG { namespace Game { namespace Battle {
 
 extern float g_slideDegrees141486d34;    // 0.0174533, one degree
 extern float g_slidePitch141486d3c;      // 0.002618, 0.15 degrees
 extern float g_nearAngleLimit141486d40;  // 3.14159
-
-static const float kDegToRad = 0.01745329238474369f;
 
 // The player's input for the camera.
 struct CameraStick {
@@ -32,109 +26,6 @@ struct CameraMouse {
     int m_moveX08;
     int m_moveY0c;
 };
-
-// Mob +0x1fd0: what the mob looks at in place of its target. Names are GUESSES.
-struct CameraLookObject {
-    void* GetFirst();                    // 0x14010f260
-    Eva::EmVector GetFirstPosition();    // 0x14010f2d0
-    void* GetSecond();                   // 0x14010f310
-    Eva::EmVector GetSecondPosition();   // 0x14010f360
-    void* GetThird();                    // 0x14010f420
-    Eva::EmVector GetThirdPosition();    // 0x14010f440
-};
-static inline CameraLookObject* GetLookObject(Mob* mob) {
-    return reinterpret_cast<CameraLookObject*>(View(mob)->m_lookObject1fd0);
-}
-
-// What a ray hit, filled by the physics library.
-struct CameraRayBody {
-    void Reset() {
-        m_body00 = 0xffffff;
-        m_key04 = 0xffff;
-        m_unk08 = -1;
-        m_surface0c = 0;
-        m_unk10 = -1;
-        m_unk18 = nullptr;
-    }
-    unsigned int m_body00;
-    unsigned short m_key04;
-    int m_unk08;
-    int m_surface0c;  // kind of ground
-    int m_unk10;
-    void* m_unk18;
-};
-struct CameraRayHit {
-    CameraRayHit() : m_unk68(nullptr) {
-        m_pos00.v = _mm_setzero_ps();
-        m_normal10.v = _mm_setzero_ps();
-        m_fraction20 = 3.40282e+38f;
-        m_bodies28[0].Reset();
-        m_bodies28[1].Reset();
-    }
-    Eva::EmVector m_pos00;
-    Eva::EmVector m_normal10;
-    float m_fraction20;
-    CameraRayBody m_bodies28[2];
-    void* m_unk68;
-};
-
-int GetViewKind(Mob* mob);        // 0x1400c8360 (GUESS: name)
-int GetKind22ec(Mob* mob);        // 0x1400c8bb0 (GUESS: name)
-int HasGround(Mob* mob);          // 0x1400d0e60 (GUESS: name)
-float GetGroundHeight(Mob* mob);  // 0x1400c98e0 (GUESS: name)
-int GetBacId(Mob* mob);           // 0x140120030 (GUESS: name)
-int IsBacFrom300(Mob* mob);       // 0x1401204f0 (GUESS: name)
-int IsState51Or52(Mob* mob);      // 0x140120bd0 (GUESS: name)
-
-// Sphere tests against the stage. All move the end point to where the sphere stops.
-int StopAtWall(const Eva::EmVector* from, Eva::EmVector* to, Eva::EmVector* normal, float radius);  // 0x1400ba030
-int StopAtWall(const Eva::EmVector* from, Eva::EmVector* to, float radius);     // 0x1400ba0b0
-int StopAtHit(const Eva::EmVector* from, Eva::EmVector* to, Eva::EmVector* normal, float radius);   // 0x1400ba600
-int StopAtHit(const Eva::EmVector* from, Eva::EmVector* to, float radius);      // 0x1400ba640
-void ApplyCameraView(void* view, Eva::EmCamera* camera);  // 0x1400ba750 (GUESS: name)
-
-void GetAxisAngle(const Eva::EmQuat* q, Eva::EmVector* axis, float* angle);     // 0x140279130 (GUESS: name)
-void InvertMatrix(Eva::EmMatrix* out, const Eva::EmMatrix* matrix);             // 0x140096320
-void SetRotationAxis(Eva::EmMatrix* out, const Eva::EmVector* axis, float s, float c);  // 0x140096ce0
-
-// Normalize with the parts read into locals first.
-static inline void NormalizeParts(Eva::EmVector* v) {
-    const float x = v->x, y = v->y, z = v->z;
-    const float length = sqrtf(y * y + x * x + z * z);
-    if (length != 0.0f) v->v = _mm_mul_ps(_mm_set1_ps(1.0f / length), v->v);
-}
-
-// The product with an angle that is known when compiling is not rounded to a float.
-static inline void SetRotationYDegrees(Eva::EmMatrix* m, float degrees) {
-    const float s = sinf(degrees * kDegToRad);
-    const float c = cosf(degrees * kDegToRad);
-    *m = Eva::EmMathConst::mIdentity;
-    m->m[0][0] = c;
-    m->m[0][2] = -s;
-    m->m[2][0] = s;
-    m->m[2][2] = c;
-}
-
-static __forceinline void RotationAxis(Eva::EmMatrix* out, const Eva::EmVector* axis, float angle) {
-    const float s = sinf(angle);
-    const float c = cosf(angle);
-    SetRotationAxis(out, axis, s, c);
-}
-
-// The first is nearer than the limit to the second in x, y and z.
-static __forceinline int IsSamePoint(const Eva::EmVector& a, const Eva::EmVector& b, float limit) {
-    Eva::EmVector first;
-    first.x = a.x;
-    first.y = a.y;
-    first.z = a.z;
-    first.w = 0.0f;
-    Eva::EmVector second;
-    second.x = b.x;
-    second.y = b.y;
-    second.z = b.z;
-    second.w = 0.0f;
-    return IsNear(first, second, limit);
-}
 
 CameraDefault::CameraDefault()
     : m_subject3a0(nullptr), m_target3a8(nullptr), m_kind3b0(2), m_distanceBlend3b4(0.5f), m_heightBlend3b8(0.0f),
@@ -297,10 +188,8 @@ void CameraDefault::vf01() {
 void CameraDefault::ClearUnderGround() { m_word2f8 = 0; }
 
 void CameraDefault::vf23(const Eva::EmVector* from) {
-    Eva::EmVector way = Sub(m_position400, m_target420);
-    way.y = 0.0f;
-    Eva::EmVector to = Sub(*from, m_camera008->GetInterest());
-    to.y = 0.0f;
+    Eva::EmVector way = Flat(Sub(m_position400, m_target420));
+    Eva::EmVector to = Flat(Sub(*from, m_camera008->GetInterest()));
     NormalizeParts(&way);
     NormalizeParts(&to);
     Eva::EmVector side = Cross(way, Eva::EmMathConst::vY);
@@ -439,8 +328,7 @@ void CameraDefault::UpdateHover() {
         const float height = cosf(m_hoverTime830) * 0.06f;
         Eva::EmVector up = Eva::EmMathConst::vY;
         const Eva::EmVector& from = m_camera008->GetPosition();
-        Eva::EmVector dir = Sub(m_camera008->GetInterest(), from);
-        dir.y = 0.0f;
+        Eva::EmVector dir = Flat(Sub(m_camera008->GetInterest(), from));
         NormalizeParts(&dir);
         Eva::EmMatrix matrix;
         SetRotationYDegrees(&matrix, 90.0f);
@@ -471,8 +359,7 @@ int CameraDefault::SlideAlongWall(float, float distance, const Eva::EmVector* no
     const Eva::EmVector& zero = Eva::EmMathConst::vZero;
     if (wall.x == zero.x && wall.y == zero.y && wall.z == zero.z && 0.0f == zero.w) return 0;
     if (!m_sliding800) {
-        Eva::EmVector way = Sub(m_camera008->GetPosition(), m_position400);
-        way.y = 0.0f;
+        Eva::EmVector way = Flat(Sub(m_camera008->GetPosition(), m_position400));
         NormalizeParts(&way);
         Eva::EmVector side = Cross(Eva::EmMathConst::vY, way);
         NormalizeParts(&side);
@@ -522,21 +409,6 @@ void CameraDefault::TurnPosition(Eva::EmVector* out, const Eva::EmVector* center
     out->w = 1.0f;
 }
 
-// Where a distance is between those of the two sets.
-static __forceinline void SetBlend(float* blend, float value, const float& nearest, const float& farthest) {
-    if (value <= nearest) {
-        *blend = 0.0f;
-    } else if (value >= farthest) {
-        *blend = 1.0f;
-    } else {
-        float range = farthest - nearest;
-        if (range <= 0.0f) range = value;
-        *blend = (value - nearest) / range;
-        if (IsInfinite(*blend)) *blend = 0.0f;
-        if (IsNan(*blend)) *blend = 0.0f;
-    }
-}
-
 void CameraDefault::UpdateBlends() {
     const CameraSkillData* data = m_data3c0;
     if (!data) {
@@ -555,7 +427,7 @@ int CameraDefault::UpdateSubjectView() {
     const int previous = m_subjectIs12_7e8;
     if (m_subject3a0) {
         if (View(m_subject3a0)->m_flags0b0 & 0x10) {
-            m_subjectIs12_7e8 = GetKind22ec(m_subject3a0) == 12;
+            m_subjectIs12_7e8 = m_subject3a0->GetFormKind() == 12;
         } else if (m_subjectIs12_7e8) {
             m_subjectIs12_7e8 = 0;
         }
@@ -590,14 +462,14 @@ int CameraDefault::UpdateTarget() {
         changed = m_target3a8 != GetTarget();
         Mob* mob = GetTarget();
         m_target3a8 = mob;
-        if (mob) m_kind3b0 = GetViewKind(mob);
+        if (mob) m_kind3b0 = mob->Func0C8360();
         if (!m_subjectIs12_7e8) {
             const int previous = m_targetIs12_7ec;
             Mob* target = GetTarget();
             if (target) {
                 if (View(target)->m_flags0b0 & 0x10) {
-                    m_targetIs12_7ec = GetKind22ec(target) == 12;
-                    if (GetKind22ec(target) == 12) m_kind3b0 = 5;
+                    m_targetIs12_7ec = target->GetFormKind() == 12;
+                    if (target->GetFormKind() == 12) m_kind3b0 = 5;
                 } else if (m_targetIs12_7ec) {
                     m_targetIs12_7ec = 0;
                 }
@@ -872,7 +744,7 @@ void CameraDefault::KeepAboveGround() {
     if (m_word310 || !m_subject3a0) return;
     Eva::EmVector position = m_camera008->GetPosition();
     m_camera008->GetInterest();
-    const float ground = HasGround(m_subject3a0) ? GetGroundHeight(m_subject3a0) : -9999.0f;
+    const float ground = m_subject3a0->IsOverFloor() ? m_subject3a0->GetFloorHeight() : -9999.0f;
     if (position.y > ground && position.y < ground + 0.1f) {
         position.y = ground + 0.1f;
     } else if (position.y < ground && position.y > ground - 0.3f) {
@@ -894,7 +766,7 @@ void CameraDefault::UpdateUnderGround() {
     if (m_word310 || !m_subject3a0) return;
     const Eva::EmVector position = m_camera008->GetPosition();
     m_camera008->GetInterest();
-    const float ground = HasGround(m_subject3a0) ? GetGroundHeight(m_subject3a0) : -9999.0f;
+    const float ground = m_subject3a0->IsOverFloor() ? m_subject3a0->GetFloorHeight() : -9999.0f;
     const float height = position.y;
     int under = ground > height;
     if (IsState51Or52(m_subject3a0)) {
@@ -939,7 +811,7 @@ void CameraDefault::ResetTarget(const Eva::EmVector* dir) {
     m_lastTarget430 = m_target420;
     m_angle490 = 0.0f;
     m_angleLimit494 = 0.0f;
-    m_kind3b0 = GetViewKind(m_subject3a0);
+    m_kind3b0 = m_subject3a0->Func0C8360();
     m_vector030.x = 0.0f;
     m_vector030.y = 0.0f;
     }
@@ -992,10 +864,8 @@ void CameraDefault::UpdateAngle(float dt) {
             m_direction440 = Sub(interest, m_lastPosition410);
             NormalizeParts(&m_direction440);
         }
-        Eva::EmVector flat = Sub(m_target420, m_position400);
-        Eva::EmVector lastFlat = Sub(m_lastTarget430, m_lastPosition410);
-        flat.y = 0.0f;
-        lastFlat.y = 0.0f;
+        Eva::EmVector flat = Flat(Sub(m_target420, m_position400));
+        Eva::EmVector lastFlat = Flat(Sub(m_lastTarget430, m_lastPosition410));
         NormalizeParts(&flat);
         NormalizeParts(&lastFlat);
         Eva::EmVector middle = Add(flat, lastFlat);
@@ -1036,6 +906,27 @@ void CameraDefault::UpdateAngle(float dt) {
     }
 }
 
+inline float CameraDefault::GetHeightOffset() {
+    const CameraSkillData* data = m_data3c0;
+    if (!data) return -0.25f;
+    const float nearest = data->m_near004.kinds2c[m_kind3b0].height08;
+    const float farthest = data->m_far084.kinds2c[m_kind3b0].height08;
+    return Blend(nearest, farthest, m_heightBlend3b8);
+}
+
+inline float CameraDefault::GetDistanceRate() {
+    const CameraSkillData* data = m_data3c0;
+    if (!data) return 1.0f;
+    const float nearest = data->m_near004.kinds2c[m_kind3b0].distanceRate00;
+    return (data->m_far084.kinds2c[m_kind3b0].distanceRate00 - nearest) * m_distanceBlend3b4 + nearest;
+}
+
+inline float CameraDefault::GetInterestRate() {
+    const CameraSkillData* data = m_data3c0;
+    if (!data) return 0.5f;
+    return BlendRef(data->m_near004.interestRate04, data->m_far084.interestRate04, m_distanceBlend3b4);
+}
+
 void CameraDefault::UpdatePosition(float dt) {
     if (!m_subject3a0) return;
     UpdateSubjectView();
@@ -1071,9 +962,7 @@ void CameraDefault::UpdatePosition(float dt) {
     const float extra = LimitPitch(&m_direction440);
     const Eva::EmVector middle = Add(m_position400, half);
     const CameraSkillData* data = m_data3c0;
-    const float height = data ? Blend(data->m_near004.kinds2c[m_kind3b0].height08,
-                                      data->m_far084.kinds2c[m_kind3b0].height08, m_heightBlend3b8)
-                              : -0.25f;
+    const float height = GetHeightOffset();
     distance = distance * 1.2f + 3.0f + extra;
     Eva::EmVector center;
     center.x = middle.x;
@@ -1087,19 +976,17 @@ void CameraDefault::UpdatePosition(float dt) {
     position.y = behind.y;
     position.z = behind.z;
     position.w = 1.0f;
-    const float distanceRate = data ? (data->m_far084.kinds2c[m_kind3b0].distanceRate00 -
-                                       data->m_near004.kinds2c[m_kind3b0].distanceRate00) * m_distanceBlend3b4 +
-                                          data->m_near004.kinds2c[m_kind3b0].distanceRate00
-                                    : 1.0f;
+    const float distanceRate = GetDistanceRate();
     Eva::EmVector back = Sub(position, m_position400);
     const float length = Length(back);
     NormalizeParts(&back);
     position = Add(m_position400, Mul(length * distanceRate, back));
     m_lastInterest4b0 = m_interest4c0;
-    const float interestRate = data ? Blend(data->m_near004.interestRate04, data->m_far084.interestRate04,
-                                            m_distanceBlend3b4)
-                                    : 0.5f;
-    Eva::EmVector interest = Add(m_position400, Mul(interestRate, way));
+    const Eva::EmVector point = Add(m_position400, Mul(GetInterestRate(), way));
+    Eva::EmVector interest;
+    interest.x = point.x;
+    interest.y = point.y;
+    interest.z = point.z;
     interest.w = 1.0f;
     if (m_target3a8) {
         Eva::EmVector toCamera = Sub(position, interest);
@@ -1117,8 +1004,8 @@ void CameraDefault::UpdatePosition(float dt) {
         position.y -= above * heightRate;
     }
     const Eva::EmVector& zero = Eva::EmMathConst::vZero;
-    if (zero.x == m_lastInterest4b0.x && zero.y == m_lastInterest4b0.y && zero.z == m_lastInterest4b0.z &&
-        zero.w == m_lastInterest4b0.w) {
+    if (m_lastInterest4b0.x == zero.x && m_lastInterest4b0.y == zero.y && m_lastInterest4b0.z == zero.z &&
+        m_lastInterest4b0.w == zero.w) {
         m_lastInterest4b0 = interest;
     }
     m_interest4c0 = interest;
