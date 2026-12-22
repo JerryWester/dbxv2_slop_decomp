@@ -7287,7 +7287,7 @@ behavior = "Singleton manager tracking all live GE::Resource instances in an int
 elapsed_hours = 0.08
 iterations = 4
 deferred_reason = "Land 7/12 exact (827/1370 bytes) and release #339. Remaining 5 functions depend on #267 (XG::g_heap.Alloc/Free ABI)."
-discoveries = ["Claim #339 matched 7/12 functions (827/1370 bytes) across 4 attempts with v140: Finalize (115), Collect (184), LostDevice (123), ResetDevice (133), Add (99), Release (158), and GetNext (15). Elapsed is claim-to-verification wall time, not active labor.", "Recovered GE::Resource intrusive doubly-linked list pointers m_next (+0x18) and m_prev (+0x20), replacing the 16-byte m_unk18 padding across Texture2D/VertexBuffer/IndexBuffer/ConstantBuffer/GenericBuffer/InputLayout, plus virtual slots [5] OnLostDevice and [6] OnResetDevice."]
+discoveries = ["Claim #339 matched 7/12 functions (827/1370 bytes) across 4 attempts with v140: Finalize (115), Collect (184), LostDevice (123), ResetDevice (133), Add (99), Release (158), and GetNext (15). Elapsed is claim-to-verification wall time, not active labor.", "Recovered GE::Resource intrusive doubly-linked list pointers m_next (+0x18) and m_prev (+0x20), replacing the 16-byte m_unk18 padding across Texture2D/VertexBuffer/IndexBuffer/ConstantBuffer/GenericBuffer/InputLayout, plus virtual slots [5] OnLostDevice and [6] OnResetDevice.", "Claim #1721 (released after triage): the 15 exported GE::Create functions 0x1800ec170 to 0x1800eccc0 are one pattern: allocate 0x30 bytes from the heap (alignment 16), construct, Create, then ResourceManager::Add or delete, and return kErrorCode_Success or -6. All of them are blocked by the heap receiver (#267): retail calls 0x1800d17f0 without loading rcx. The vertex and index buffer versions inline Create; CreateSampler first looks up an equal sampler in the pool of the platform manager under its lock. Worth writing together once #267 is resolved."]
 
 [[unit]]
 module = "xgcore"
@@ -9076,6 +9076,22 @@ behavior = "Saves the sticky, toggle and filter keys, mouse trails, screen saver
 deferred_reason = "The constructor (3.85%) addresses the one object directly in retail (LTCG knew this). SetGameMode (97.48%) loads the flags of the filter keys from the saved copy in retail and from the local copy in ours; six spellings of the copies and tests did not change that."
 elapsed_hours = 0.08
 discoveries = ["Release of the framework is exact without setting rcx, so the three functions are static.", "Compile rounds were not counted."]
+
+[[unit]]
+module = "xgcore"
+name = "Drv/Pad/PadModule"
+band = 2
+reason = "Issue #1723: the common part of the pad module, 18/20 exact. Exploration: unnamed functions between parts of Drv/Drv. The names are guesses."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x1800daa50", "0x1800dab00", "0x1800dab20", "0x1800dab60", "0x1800dabc0", "0x1800dabd0", "0x1800dabe0", "0x1800dabf0", "0x1800dac00", "0x1800dac20", "0x1800dacb0", "0x1800dad40", "0x1800dadd0", "0x1800dae60", "0x1800daf20", "0x1800daf90", "0x1800db0e0", "0x1800db180", "0x1800db200", "0x1800db2a0"]
+scope_notes = "Table 0x180355c08; the module that talks to the devices derives from it (table 0x180356388). Not written: creating that module (0x1800da9c0, heap receiver, #267), the object that holds all modules (0x1800db360, 0x1800db400, 0x1800db5a0), the gesture manager (0x1800db2c0, 0x1800db300) and a std::map release (0x1800db560)."
+class_recovery = "partial"
+recovery_notes = "All 0x308 bytes are laid out; the two pointers at the end and the motion values of an input are not identified."
+behavior = "Merges the inputs of 16 devices, answers which device has a button down, pressed, released or repeated, turns sticks beyond half their range and the cross into direction buttons, applies round and square dead zones, and repeats a held button after 0.5 seconds and then every twelfth of a second."
+deferred_reason = "mergeInput (76.74%): retail keeps a branch with a store on both sides where cl uses maxss for the triggers; several spellings of the clamp tried. Constructor (0.00%, complete): retail fills the 32 timers with rep stosd and keeps the call of the array constructor helper; cl calls memset, or expands the helper when the timers are filled by a loop."
+elapsed_hours = 0.13
+discoveries = ["Dividing x and y by the length, not multiplying by a reciprocal, made both dead zones exact.", "The symbol map had one symbol for the square dead zone and the constructor of the motion values, and lacked six slots.", "Compile rounds were not counted."]
 
 [[unit]]
 module = "xgcore"

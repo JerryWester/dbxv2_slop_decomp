@@ -23,7 +23,7 @@ public:
     virtual ~ModuleInterface();
     virtual void vf01() = 0;
     virtual void vf02() = 0;
-    virtual void vf03() = 0;
+    virtual ErrorCode vf03() = 0;
     virtual void vf04() = 0;
     virtual ModuleStatus GetModuleStatus() = 0;                                    // [5]
     virtual int GetDeviceNum() = 0;                                                // [6]
@@ -162,7 +162,7 @@ public:
     virtual void EnableVibration(unsigned int device, int enable) = 0;  // [16]
     virtual void SetVibration(unsigned int device, const Vibration& vibration) = 0;  // [17]
     virtual void vf18() = 0;
-    virtual void vf19() = 0;
+    virtual void vf19(void* unk0, void* unk1) = 0;
     virtual const char* GetDeviceName(unsigned int device) = 0;         // [20]
     virtual void vf21() = 0;
     virtual void SetRemap(unsigned int device, const Remap* remap) = 0;  // [22]
