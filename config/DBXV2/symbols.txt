@@ -28230,11 +28230,12 @@
 0x140614740 0x770 sub_140614740 kind=func
 0x140614eb0 0x5a XG::Game::Menu::CSTutorialList::vf11 kind=func  # guess
 0x140614f10 0x500 XG::Game::Menu::CSTutorialList::vf09 kind=func  # guess
-0x140615410 0xff XG::Game::Menu::TvHud::TvHud_ctor_or_dtor_1 kind=func  # guess
+0x140615410 0xff ??0TvHud@Menu@Game@XG@@QEAA@XZ kind=func
 0x140615510 0x5c ??_GTvHud@Menu@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1406155b0 0x27 sub_1406155b0 kind=func
-0x1406155e0 0x26 sub_1406155e0 kind=func
-0x140615620 0x31c XG::Game::Menu::TvHud::vf09 kind=func  # guess
+0x140615570 0x3a ?vf17@TvHud@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=leaf  # slot 17; missing from generated split
+0x1406155b0 0x27 ?Close@TvHud@Menu@Game@XG@@QEAAXXZ kind=func
+0x1406155e0 0x26 ?Open@TvHud@Menu@Game@XG@@QEAAXXZ kind=func
+0x140615620 0x31c ?vf09@TvHud@Menu@Game@XG@@UEAAXM@Z kind=func
 0x140615940 0xca3 sub_140615940 kind=func
 0x1406165f0 0x29 sub_1406165f0 kind=func
 0x140616620 0x552 sub_140616620 kind=func

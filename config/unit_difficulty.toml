@@ -15631,6 +15631,22 @@ discoveries = ["Claim #492 (1 compile): 2/2 exact on attempt 1 (1110/1110 bytes,
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/TvHud"
+band = 2
+reason = "#1717: six functions of one class, five below 0x100 bytes; the update builds one text."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1717: RTTI names Menu::OggyBaseSe as the only parent; vtable 0x1410d6898. All functions of the class: constructor, deleting destructor, vf09, vf17 (0x140615570, missing from the generated map), Close and Open. vf11 and vf13 are folded with other classes."
+scope_functions = ["0x140615410", "0x140615510", "0x140615570", "0x1406155b0", "0x1406155e0", "0x140615620"]
+class_recovery = "partial"
+recovery_notes = "All members and functions are written. The two lobby objects are opaque views (0x140446900 and 0x1403b3d80 are their constructors); names are guesses."
+behavior = "Button guide over the television of the lobby: opens and closes its movie, and rebuilds the guide text from the lobby's message file when the mode or the buttons change."
+elapsed_hours = 0.2
+iterations = 10
+discoveries = ["#1717: text.assign(f()) inlines the move of a returned std::wstring at /Ob2, text = f() calls operator=(basic_string&&).", "#1717: a store of the terminator without a change of the length is an append of an empty literal."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/VoteSelectUI"
 band = 3
 reason = "Issue #878: class expansion of a generated deleting-destructor-only group. RTTI/vtable review found an OggyBaseSe subclass with a constructor, three own virtuals and one own member. All match exactly with MSVC v141."
