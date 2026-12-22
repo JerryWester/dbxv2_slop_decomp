@@ -4566,6 +4566,14 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Event/DArtBook"
+complete = true
+functions = [
+  "0x140396c50", "0x140396cc0", "0x140396e30", "0x140396e90",
+  "0x140396f20", "0x140397150",
+]
+
+[[unit]]
 name = "Game/Event/EditCharacter"
 functions = [
   "0x1403977d0", "0x1403979d8", "0x1403979f0", "0x140397b00",

@@ -17955,11 +17955,12 @@
 0x140396bc0 0x17 ?Update@Boot@Event@Game@XG@@UEAAXXZ kind=func
 0x140396be0 0x67 ??_G?$SingletonObj@VDArtBookResource@Menu@Game@XG@@@XG@@UEAAPEAXI@Z kind=func  # medium
 0x140396c50 0x67 ??_G?$SingletonObj@VMenuDArtSound@Menu@Game@XG@@@XG@@UEAAPEAXI@Z kind=func  # medium
-0x140396cc0 0x167 XG::Game::Event::DArtBook::vf00 kind=func  # guess
-0x140396e30 0x51 XG::Game::Event::DArtBook::DArtBook_ctor_or_dtor_1 kind=func  # guess
-0x140396e90 0x84 XG::Game::Event::DArtBook::vf04 kind=func  # guess
+0x140396cc0 0x167 ??_GDArtBook@Event@Game@XG@@UEAAPEAXI@Z kind=func
+0x140396e30 0x51 ?Create@DArtBook@Event@Game@XG@@SAPEAVIPhase@234@H@Z kind=func
+0x140396e90 0x84 ?Finish@DArtBook@Event@Game@XG@@UEAAXXZ kind=func
+0x140396f20 0xe ?GetNextPhase@DArtBook@Event@Game@XG@@UEAAHXZ kind=func
 0x140396f30 0x212 XG::Game::Event::DArtBook::vf01 kind=func  # guess
-0x140397150 0x91 XG::Game::Event::DArtBook::vf02 kind=func  # guess
+0x140397150 0x91 ?Update@DArtBook@Event@Game@XG@@UEAAXXZ kind=func
 0x1403971f0 0x6e sub_1403971f0 kind=func
 0x140397260 0x2e sub_140397260 kind=func
 0x140397290 0x34 sub_140397290 kind=func

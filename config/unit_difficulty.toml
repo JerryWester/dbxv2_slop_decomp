@@ -11520,6 +11520,20 @@ iterations = 1
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Event/DArtBook"
+band = 2
+reason = "Claim #1764: six functions; the largest is a deleting destructor of 0x167 bytes with everything inlined."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Deleting destructor, factory, Update, Finish and GetNextPhase of the phase with vtable 0x140fd8fc0, and the SingletonObj wrapper of its sounds (0x140396c50). Start (0x140396f30) uses the save system and was left out unread. 0x1403971f0 and the two functions after it belong to the disconnection handling and are not part of this class."
+scope_functions = ["0x140396c50", "0x140396cc0", "0x140396e30", "0x140396e90", "0x140396f20", "0x140397150"]
+class_recovery = "partial"
+recovery_notes = "Class names and bases from the RTTI, the other names are guesses. The menu is only known by its destructor."
+behavior = "Runs the digital art book: calls the current state, drives the sounds, forbids the reset of the game while a system screen is open, and on the end deletes the menu and what it needs from last to first."
+discoveries = ["The vector's _Tidy must stay a separate instantiation: inlined, it uses up the inline budget and the destructor is no longer expanded in its deleting wrapper.", "A call written in both branches of an if is hoisted above it and becomes call rdx with the function pointer loaded first."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Event/EditCharacter"
 band = 3
 blockers = ["Only local register/scheduling/block-order differences remain after the documented hypotheses; needs new evidence (a matched sibling with the same pattern, or the call-boundary evidence named in deferred_reason) before another attempt."]
