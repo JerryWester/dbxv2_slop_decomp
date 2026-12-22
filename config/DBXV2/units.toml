@@ -176,6 +176,15 @@ complete = false
 functions = ["0x140873880", "0x140873940"]
 
 [[unit]]
+name = "Game/Common/AttachResource"
+functions = [
+  "0x14029ab70", "0x14029abf0", "0x14029ad40", "0x14029ae20",
+  "0x14029ae70", "0x14029ae80", "0x14029ae90", "0x14029aeb0",
+  "0x14029aed0", "0x14029aee0", "0x14029aef0", "0x14029b480",
+  "0x14029b540", "0x14029b600", "0x14029b670", "0x14029b760",
+]
+
+[[unit]]
 name = "Game/Common/AvatarDataManager"
 inline_level = 2
 functions = [

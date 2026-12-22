@@ -1,6 +1,7 @@
 #pragma once
 #include <bitset>
 #include <list>
+#include <string>
 #include <vector>
 #include "DynToon/DynToonMCbFunctors.h"
 #include "DynToon/DynToonRUController.h"
@@ -20,6 +21,11 @@ namespace Game {
 namespace Common {
 
 class CharaMaterialController;
+
+// Level of detail of the models. GUESS: names, from the callers.
+const char* GetLodSuffix(int lod);          // 0x14029f000 "", "_LOD01", ...
+int GetLodOfQuality(int quality);           // 0x14029f020
+int GetToonOfQuality(int quality, int lod);  // 0x14029f050, bit 0: simplified toon rendering
 
 // How the toon shader draws a model. GUESS: names.
 struct ToonFlags {
@@ -100,7 +106,7 @@ public:
     explicit ModelResourceBase(int file_count);              // 0x14029d9b0
     virtual ~ModelResourceBase() = 0;                        // 0x14029db00
     virtual void Release();                                  // [1] 0x14029e420
-    virtual void vf02();                                     // [2] empty (folded)
+    virtual void ReleaseLod(int lod) {}                      // [2] empty (folded)
     virtual void AttachToon();                               // [3] 0x14029dd90
     virtual void DetachToon();                               // [4] 0x14029e020
     virtual void Update();                                   // [5] 0x14029df10
@@ -112,7 +118,7 @@ public:
     Eva::AnimationSequencer* GetSequencer();                 // 0x14029df60
     const ToonFlags* GetToonFlags();                         // 0x14029df70
     int GetUnknownDF90();                                    // 0x14029df90
-    int GetUnknownDFA0();                                    // 0x14029dfa0
+    int GetUnknownDFA0();                                    // 0x14029dfa0 the level of detail
     Eva::IEmMaterialCallbackFunctor* GetFunctor(int index);  // 0x14029dfb0 FunctorIndex
     int GetUnknownE000();                                    // 0x14029e000
     int GetDefaultCluster();                                 // 0x14029e010
@@ -124,6 +130,9 @@ public:
     void SetupModel(Eva::Model* model, unsigned int material_file, unsigned int animation_file);  // 0x14029e630
 
 protected:
+    // GUESS: names, from the callers.
+    void SetDefaultToonFlags(int toon, int unk);             // 0x14029ea30
+    int BuildFilePath(std::string* path, const char* name, const char* file);  // 0x14029ea80, 0: no file
     void ClearCustomProfile();
 
     Battle::CharacterFileTable m_files;            // +0x008
@@ -133,7 +142,7 @@ protected:
     CharaMaterialController* m_material_controller;  // +0x080
     TextureResource m_toon_texture;                // +0x088
     DynToon::DynToonRUController m_toon_controller;  // +0x0d0
-    int m_unke8;                                   // +0x0e8
+    int m_lod;                                     // +0x0e8 level of detail, 0 to 3
     int m_toon_simplified;                         // +0x0ec PrepareToonRenderingUnit's option
     ToonFlags m_toon_flags;                        // +0x0f0
     int m_default_profile;                         // +0x0fc of m_toon_flags, -1: none

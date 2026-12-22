@@ -5341,6 +5341,21 @@ deferred_reason = "#1256: update remains219/native219 at63.27%; local register a
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Common/AttachResource"
+band = 4
+reason = "Claim #1738: 16 functions, the largest 0x58d bytes (Load) with many inlined std::string copies and cleanup states."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x14029ab70..0x14029ba1a is the whole class, vtable 0x140f9de70, base ModelResourceBase (#1729). 0x14029ae80 and 0x14029ae90 were one entry in the symbol map; the second is vtable slot 6. 0x14029abf0 is the lambda of Load: its closure holds this and references to data, path and request flags."
+scope_functions = ["0x14029ab70", "0x14029abf0", "0x14029ad40", "0x14029ae20", "0x14029ae70", "0x14029ae80", "0x14029ae90", "0x14029aeb0", "0x14029aed0", "0x14029aee0", "0x14029aef0", "0x14029b480", "0x14029b540", "0x14029b600", "0x14029b670", "0x14029b760"]
+class_recovery = "partial"
+recovery_notes = "Class name from the RTTI, member, method and struct names are guesses. AttachModelData is the model entry of a costume file; +0x00, +0x06 and +0x08 are not read here. GetLodOfQuality, GetToonOfQuality, GetLodSuffix and two methods of ModelResourceBase are declared from their callers only."
+behavior = "Builds the paths of an attached model from its costume entry and requests its skeleton, model, material, animation, physics and texture files; keeps up to four skeletons, one per level of detail; switches the level of detail when the quality changes; can use the toon controller of another model."
+discoveries = ["The texture requests go through a helper that takes the path by value (a second copy that the callee destroys); /Ob1 does not inline it here without __forceinline.", "The texture path needs its own block, otherwise the destructor keeps dead stores and the two strings trade stack slots."]
+deferred_reason = "Load is 97.5%: same size, calls and order, r14 and r15 are exchanged in one inlined std::string copy. Eight other spellings of the copy, the assignment and the append did not change it."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Common/AvatarDataManager"
 band = 3
 reason = "Claim #1686: 13 functions, largest 0x2ed, a table behind a monitor and std::string paths."

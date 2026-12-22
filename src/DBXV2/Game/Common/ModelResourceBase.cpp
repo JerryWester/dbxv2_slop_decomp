@@ -50,7 +50,7 @@ ModelResourceBase::ModelResourceBase(int file_count)
       m_materials(nullptr),
       m_sequencer(nullptr),
       m_material_controller(nullptr),
-      m_unke8(0),
+      m_lod(0),
       m_toon_simplified(0),
       m_default_profile(-1),
       m_custom_profile(-1),
@@ -135,7 +135,7 @@ DynToon::DynToonRUController* ModelResourceBase::GetController() { return &m_too
 
 int ModelResourceBase::GetUnknownDF90() { return m_unk10c; }
 
-int ModelResourceBase::GetUnknownDFA0() { return m_unke8; }
+int ModelResourceBase::GetUnknownDFA0() { return m_lod; }
 
 Eva::IEmMaterialCallbackFunctor* ModelResourceBase::GetFunctor(int index) {
     switch (index) {
@@ -227,7 +227,7 @@ void ModelResourceBase::Release() {
         m_sequencer = nullptr;
     }
     Battle::ReleaseCharacterFiles(&m_files);
-    m_unke8 = 0;
+    m_lod = 0;
     m_toon_simplified = 0;
     m_default_cluster = 0;
     m_unk108 = 0;
