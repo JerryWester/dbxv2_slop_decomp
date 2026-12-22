@@ -14735,6 +14735,22 @@ deferred_reason = "SetAnimation has all operations and differs in two stores: th
 
 [[unit]]
 module = "DBXV2"
+name = "XG/MapSoundSource"
+band = 2
+reason = "Claim #1651: prospective class from RTTI and vtable 0x140fd0480. 8/10 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Constructor, destructor, all seven virtual functions of MapSoundSource and the deleting destructor of its base. The deleting destructor 0x140266d60 was emitted in the battle stage file."
+scope_functions = ["0x140341100", "0x1403411f0", "0x140341250", "0x140341290", "0x1403412b0", "0x140341390", "0x1403413f0", "0x140341430", "0x140341570", "0x1403415b0"]
+deferred_reason = "The constructor (0x140341100) and SetParam (0x140341430) differ only in how a std::string is emptied: the game addresses size and capacity from the owning object, the compiler here takes the address of the string first. clear, erase, resize(0), assign of nothing and = \"\" were tried, with inline_level 1 and 2. Retry with evidence of how another matched function empties a string this way."
+class_recovery = "reviewed"
+recovery_notes = "Complete layout (0xd0 bytes), virtual interface and ownership; the followed owner and node are borrowed and only their positions are declared. All names are guesses."
+behavior = "A sound placed in a map: follows its owner or node, remembers the direction of the last movement and gets louder with the square of the nearness between a far and a near distance, measured from a point or a plane."
+discoveries = ["The volume is negative beyond the far distance (far squared minus distance squared); UpdateVolume clamps it to 0..1.", "A flag set through a reference to the member compiles to one or-instruction on memory."]
+elapsed_hours = 0.4
+
+[[unit]]
+module = "DBXV2"
 name = "XG/NaviPath"
 band = 4
 reason = "Claim #1634: prospective class from RTTI and vtable 0x140fd0f50. 52/59 exact with MSVC v141; the other seven are written out and documented."

@@ -2789,6 +2789,15 @@ functions = [
 ]
 
 [[unit]]
+name = "XG/MapSoundSource"
+complete = false
+functions = [
+  "0x140341100", "0x1403411f0", "0x140341250", "0x140341290",
+  "0x1403412b0", "0x140341390", "0x1403413f0", "0x140341430",
+  "0x140341570", "0x1403415b0",
+]
+
+[[unit]]
 name = "XG/NaviPath"
 complete = false
 functions = [
