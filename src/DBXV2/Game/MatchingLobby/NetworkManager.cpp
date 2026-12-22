@@ -97,7 +97,7 @@ void NetworkManager::Finalize() {
     m_active4c = 0;
     m_events290.Clear();
     m_jobs2d8.Clear();
-    m_sub68.Clear();
+    m_members68.Clear();
 }
 
 NetworkManager::~NetworkManager() {

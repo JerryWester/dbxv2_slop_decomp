@@ -12586,6 +12586,22 @@ discoveries = ["#1594: a byte array in NetPacketBase (the explicit tail padding 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/MatchingLobby/NeRoomEvent"
+band = 2
+reason = "#1617: exploration queue, prospective (band 2). Class expansion of the deleting-destructor-only group NeRoomEvent / Singleton<NeRoomEvent> on the bases of #1594 and #1602; its packet class was matched in #1188."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1617: vtable 0x14109ab10 (12 slots), Singleton vtable 0x14109ab78 at +0x40, instance dat_14158b348. Own bodies: constructor 0x14046a190, Singleton ??_G 0x14046a390, ??_G 0x14046a3d0, vf05 (receive) 0x14046a450, vf01 0x14046a5f0, Request 0x14046a970, vf03 (send) 0x14046a980. GetPacketType is the ICF body 0x14001fa10 (returns 1). Not listed: 0x14046a690 (fills the entry from the save system, out of scope, declared only) and the generated vector members 0x140469f90, 0x14046a270, 0x14046a300 and 0x14046ac10, which only that function's push_back needs apart from the vector destructor."
+scope_functions = ["0x14046a190", "0x14046a390", "0x14046a3d0", "0x14046a450", "0x14046a5f0", "0x14046a970", "0x14046a980"]
+class_recovery = "partial"
+recovery_notes = "7/7 exact. Layout 0x60 bytes with a vector of 0x168-byte entries (target, flag, 0x160-byte payload). The payload blocks (0xe0, 0x14 and 0x5c bytes) and the 0x710-byte profile record are GUESS-named views in MemberProfile.h with external copies and assignments; their contents were not read. When the event is raised is unknown."
+behavior = "Matching-lobby event of packet type 1 that carries a member's profile blocks. The per-frame slot 3 sends each queued entry with the own session slot and the next sequence. On receive the blocks are unpacked into a local profile; when bit 0 of the payload flags is set, the member is registered in the network manager's table under its key with the sender's session, followed by its three blocks."
+elapsed_hours = 0.2
+iterations = 6
+discoveries = ["#1617: the receiver needs NetworkManager::GetInstance() written out. As an inline call cl 19.16 keeps this single use out of line, while the three uses in the sender are expanded.", "#1617: the setters of the member table take the profile blocks by value: the caller copies each block into a temporary and passes its address.", "#1617: MatchingLobby::NeMobStateRecvEvent and the three NeProfile events unpack the same 0x710-byte record; MemberProfile.h is meant to be shared with them."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/MatchingLobby/NetPacketBase"
 band = 2
 reason = "#1189 C-0041 necessary manually scoped shared prerequisite for eight MatchingLobby packet TUs.65 ready entries outside authorized scope; generated INetPacket rank88/G49 and Factory89 do not establish standalone TU boundaries. Initial five-start229byte scope reviewed; unrelated57byte46c3f0 dropped with claim comment. Real four-root172bytes/largest90,band2,implementation1.875/setup8/total9.875; class/header provider boundaries now known. No bare deleting-destructor-only TU."

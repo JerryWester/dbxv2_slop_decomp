@@ -5,6 +5,7 @@
 #include "Job/Helper.h"
 #include "Game/MatchingLobby/CMap.h"
 #include "Game/MatchingLobby/INetPacket.h"
+#include "Game/MatchingLobby/MemberProfile.h"
 
 namespace XG {
 namespace Game {
@@ -12,12 +13,16 @@ namespace MatchingLobby {
 
 class INetworkEvent;
 
-// GUESS: name. Member of the manager with an external constructor,
-// destructor and an 8-byte reset; contents unknown.
-struct NetworkManagerSub68 {
-    NetworkManagerSub68();   // sub_14046c880
-    ~NetworkManagerSub68();  // sub_14046c9c0
+// GUESS: name. The manager's table of member profiles; contents unknown.
+struct MemberProfileTable {
+    MemberProfileTable();   // sub_14046c880
+    ~MemberProfileTable();  // sub_14046c9c0
     void Clear();            // ICF sub_14014fa70
+    // GUESS: names. Store the blocks of the member with this key.
+    void SetMember(unsigned __int64 unknown, unsigned __int64 key, int session);  // sub_14046c9f0
+    void SetStatus(unsigned __int64 key, ProfileStatus status);                   // sub_14046dbf0
+    void SetBlock5c(unsigned __int64 key, ProfileBlock5c block);                  // sub_14046db30
+    void SetBlock14(unsigned __int64 key, ProfileBlock14 block);                  // sub_14046dcc0
     unsigned char m_data[0x228];
 };
 
@@ -67,7 +72,7 @@ public:
     int m_value5c;                              // argument of Start, passed to INetworkEvent::vf10
     int m_unknown60;
     int m_unknown64;
-    NetworkManagerSub68 m_sub68;                // +0x68
+    MemberProfileTable m_members68;             // +0x68
     RingQueue<INetworkEvent*> m_events290;      // +0x290
     RingQueue<Job::HandlePrefix*> m_jobs2d8;    // +0x2d8, one per event
     void* m_unknown320;                         // +0x320

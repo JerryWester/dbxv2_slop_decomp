@@ -4829,6 +4829,14 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/MatchingLobby/NeRoomEvent"
+complete = true
+functions = [
+  "0x14046a190", "0x14046a390", "0x14046a3d0", "0x14046a450",
+  "0x14046a5f0", "0x14046a970", "0x14046a980",
+]
+
+[[unit]]
 name = "Game/MatchingLobby/NetPacketBase"
 inline_level = 2
 complete = true
