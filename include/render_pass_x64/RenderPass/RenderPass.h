@@ -288,7 +288,7 @@ void DestroySamplers();
 CanvasHelperBase* GetCanvasHelper();
 void SetCanvasHelper(CanvasHelperBase* helper);
 void CreateCanvases(int config);
-void MakeCommonTaskStates();
+void MakeCommonTaskStates(unsigned int screen_num);
 void MakeSceneTaskStates(unsigned int screen_num);
 void MakePostTaskStates(unsigned int screen_num);
 void MakeMenuTaskStates(unsigned int screen_num);

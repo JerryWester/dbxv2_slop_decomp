@@ -237,9 +237,9 @@ public:
     unsigned int GetTextureHandle(CanvasId id);
 
     SSPLConfig GetSSPLConfig() const { return *reinterpret_cast<const SSPLConfig*>(&m_current_state); }  // GUESS: name
-    // GUESS: names. The sub scene procedures copy these 16 bytes of the
-    // current (target) state and check one word of them.
-    SSPLConfig GetCurrentState10() const { return *reinterpret_cast<const SSPLConfig*>(&m_current_state.unk10); }
+    // GUESS: names. The sub scene procedures copy the current state or the
+    // current target state and check one word of it.
+    GameRenderPassState GetCurrentStateCopy() const { return m_current_state; }
     SSPLConfig GetCurrentTargetState10() const {
         return *reinterpret_cast<const SSPLConfig*>(&m_current_target_state.unk10);
     }
@@ -263,7 +263,7 @@ protected:
         if (state.unk50) {
             RenderPass::MakeMenuTaskStates(screen_num);
         } else {
-            RenderPass::MakeCommonTaskStates();
+            RenderPass::MakeCommonTaskStates(screen_num);
             RenderPass::MakeSceneTaskStates(screen_num);
             RenderPass::MakePostTaskStates(screen_num);
         }
