@@ -58,6 +58,7 @@ struct MobVfxA00 {
     void Func102950();  // sub_140102950
     void Func102810();  // sub_140102810
     void Func102800();  // sub_140102800
+    void Func1028A0();  // sub_1401028a0
     void Func1023A0();  // sub_1401023a0
     void Hide();        // sub_1401025c0 (GUESS: name)
     void Func103570(int arg);  // sub_140103570
@@ -106,6 +107,8 @@ struct MobActionRef {
     short m_bacId20;  // +0x20
     unsigned char m_pad22[0x08];
     short m_airBacId2a;  // +0x2a, negative without one
+    short m_targetBacId2c;  // +0x2c, the same with a target
+    short m_perBody2e;  // +0x2e, 1 when the size of the body picks the entry (GUESS: names)
 };
 
 struct MobSubB10 {
@@ -179,6 +182,7 @@ public:
     void SetSkin(int skin);  // sub_140070070
     void SetTint(int on, int a, int b, float x, float y, float z);  // sub_1400700e0
     int GetSkin();  // shared_vfunc_14006F880
+    int Func06FA10(int arg);  // sub_14006fa10
 
     unsigned char m_pad08[0x70];
     int m_state78;  // +0x78; 0x18..0x1a keep the quest mob cast busy (vf78)
@@ -647,7 +651,7 @@ public:
     virtual int GetRootNode(int arg);  // slot 65 (GUESS: name)
     virtual void vf66(Eva::EmVector* out, int bone);
     virtual void vf67();
-    virtual void vf68();
+    virtual Eva::EmQuat vf68(unsigned short bone);
     virtual void vf69();
     virtual void vf70();
     virtual void vf71();
@@ -657,7 +661,7 @@ public:
     virtual void vf75();
     virtual void vf76();
     virtual void vf77(const Eva::EmVector* value);
-    virtual void vf78();
+    virtual const Eva::EmVector* vf78();
     virtual int vf79(float damage);  // 0x1400c9910
     virtual void vf80();
     virtual void vf81();
@@ -1606,7 +1610,7 @@ private:
     void HandOver(int kind);
     int GetCommandAction(const struct BcmEntry* entry);  // sub_1400c8590 (GUESS: name)
     // Lookups and setters (names are GUESSes from their callers and fields).
-    void Func0DD5A0();             // sub_1400dd5a0
+    int Func0DD5A0();              // 0x1400dd5a0
     void Func0EA5A0(float frames);  // sub_1400ea5a0
     void Func0EAA10(float frames);  // sub_1400eaa10
     void Func0DD360(float seconds);  // sub_1400dd360
@@ -1639,6 +1643,10 @@ private:
         m_vec1b60 = Eva::EmMathConst::vZero;
     }
     // Lookups and setters (names are GUESSes from their callers and fields).
+    // Lookups and setters (names are GUESSes from their callers and fields).
+    int Func0C8590(const MobActionRef* action);  // 0x1400c8590
+    void Func0D9390(Mob* mob, int arg);  // sub_1400d9390
+    void Func0BB400();             // sub_1400bb400
     int Func0E7A00(int arg);  // nt_ki_blast_type_1400E7A00
     int Func0E0B80();        // 0x1400e0b80
     // Transforms; `kind` -1 picks it by `partSet` or the running skill.

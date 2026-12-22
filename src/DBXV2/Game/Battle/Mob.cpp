@@ -141,6 +141,7 @@ struct MobLocalPlayers {
     int Func92050();  // nt_training_qol_140092050
     int Func928F0();  // sub_1400928f0
     int Func0928D0();  // sub_1400928d0
+    int Func092800();  // sub_140092800
     int Func092960();  // folded, 0x140092960 (+0x40)
     int Func0433E0();  // folded, 0x1400433e0
 };
@@ -150,6 +151,7 @@ struct MobKoCounter {
 };
 struct MobStageGates {
     int Find(XG::Game::Battle::Mob* mob, int arg);  // sub_14014db10 (GUESS: name)
+    void Func14EB00(int index, int arg);  // sub_14014eb00
 };
 struct MobStageMarker {
     unsigned char m_pad00[0x28];
@@ -209,6 +211,7 @@ struct MobBattleSys {
     }
     int GetStageOf(int index);                    // sub_140155020 (GUESS: name)
     int Func156480(int index1, int index2);       // sub_140156480
+    int Func155EC0();                             // nt_training_qol_140155EC0
     MobTagTeams* GetTagTeams() { return reinterpret_cast<MobTagTeams*>(reinterpret_cast<unsigned char*>(this) + 0x4d78); }
     MobTagRequests* GetTagRequests() { return reinterpret_cast<MobTagRequests*>(reinterpret_cast<unsigned char*>(this) + 0x4c80); }
     XG::Game::Battle::Mob* GetLocalMob() { return GetMob(GetLocalPlayers()->Func92050()); }
@@ -286,6 +289,8 @@ struct MobBattleObj4AB8 {
     void Func66AD0(int index);                   // sub_140066ad0
     void Func65E50(XG::Game::Battle::Mob* mob, XG::Game::Battle::MobHitRecord* record);  // sub_140065e50
     void Func65910(XG::Game::Battle::Mob* mob);  // sub_140065910
+    void Func65F50(XG::Game::Battle::Mob* mob, XG::Game::Battle::Mob* other);  // sub_140065f50
+    void Func64DB0(XG::Game::Battle::Mob* mob, float* scale);  // sub_140064db0
     void Func69B60(XG::Game::Battle::Mob* mob, int attacker);  // sub_140069b60
     void Func653C0(XG::Game::Battle::Mob* mob, int kind, int arg3, int arg4);  // sub_1400653c0
     void Func64C30(XG::Game::Battle::Mob* mob, float* seconds);  // sub_140064c30
@@ -383,6 +388,9 @@ struct MobQuestCasts {
 };
 struct MobQuestSys {
     int Func80F310(int mob_index);  // sub_14080f310
+    int Func80DBA0(int cast);       // sub_14080dba0
+    int Func0D03B0();               // folded with Mob::IsVfxState6 (0x1400d03b0)
+    XG::Game::Vfx::IVfxOwner* GetOwner958() { return *reinterpret_cast<XG::Game::Vfx::IVfxOwner**>(m_pad938 + 0x20); }
     int Func80F3C0(int kind, XG::Game::Battle::Mob* mob, int arg3);  // sub_14080f3c0
     struct MobQuestTalk* GetTalk() { return *reinterpret_cast<struct MobQuestTalk**>(reinterpret_cast<unsigned char*>(this) + 0x918); }
     int Func0D0370();  // folded with Mob::IsVfxState4Or5 (0x1400d0370)
@@ -486,6 +494,8 @@ struct MobVfxSystem {
     void Func963CF0(XG::Game::Vfx::IVfxOwner* owner);  // sub_140963cf0
     void Func964270(XG::Game::Vfx::IVfxOwner* owner);  // sub_140964270
     void Func963A60(XG::Game::Vfx::IVfxOwner* owner);  // sub_140963a60
+    int Func963B70(XG::Game::Vfx::IVfxOwner* owner, int effect, int arg3, int arg4, int arg5);  // sub_140963b70
+    int Func963B00(XG::Game::Vfx::IVfxOwner* owner, int arg2, int arg3, int arg4);  // sub_140963b00
     void Func963930(XG::Game::Vfx::IVfxOwner* owner, unsigned int mask, int arg3);  // sub_140963930 (mask is a bit set)
 };
 extern MobVfxSystem* g_mob_vfx_system;  // dat_141568368
@@ -545,6 +555,47 @@ extern const float g_mob_move_turn;  // dat_141487ccc (GUESS: name)
 extern const float g_mob_turn_min;  // dat_141487c7c
 extern int g_mob_form_color_frames;  // dat_1414877ec (GUESS: name)
 int MobQuestFlagTest(int flag);
+extern const char* const g_mob_stamina_skills[1];         // dat_141487b40, "GKS"
+extern float g_mob_support_time;                          // dat_141487b30, 0.2 seconds
+int MobFunc120630(XG::Game::Battle::Mob* mob);           // sub_140120630
+int MobStateFunc120830(int state);                       // sub_140120830
+int MobFunc279B00(XG::Game::Battle::Mob* mob);           // sub_140279b00
+float MobFunc279940(int kind);                           // sub_140279940
+float MobFunc0C90D0(const XG::Game::Battle::MobStatsB0* stats);            // sub_1400c90d0
+extern XG::Game::Battle::MobCharacterFiles* g_mob_files;  // dat_141568238
+// Tells the other machines about an owner that is gone (GUESS: names).
+struct MobOwnerNews {
+    void Send(unsigned short to, unsigned short cast, unsigned short from, unsigned short count, unsigned char elsewhere);  // sub_140201e40
+};
+extern MobOwnerNews* g_mob_owner_news;                   // dat_14157f968
+// Object a fighter hit or threw, in the lists at Mob +0x18a0 (GUESS: names).
+class MobHitObject {
+public:
+    virtual void vf00(); virtual void vf01(); virtual void vf02(); virtual void vf03(); virtual void vf04();
+    virtual void vf05(); virtual void vf06(); virtual void vf07(); virtual void vf08(); virtual void vf09();
+    virtual void vf10(); virtual const XG::Eva::EmVector* vf11(); virtual void vf12(); virtual void vf13(); virtual int vf14();
+    virtual void vf15(); virtual void vf16(); virtual void vf17(); virtual void vf18(); virtual void vf19();
+    virtual void vf20(); virtual void vf21(); virtual void vf22(); virtual void vf23(); virtual void vf24();
+    virtual void vf25(); virtual void vf26(); virtual void vf27(); virtual void vf28(); virtual void vf29();
+    virtual int vf30(); virtual int vf31();
+};
+// Action that follows once such an object is near, in the list at Mob +0x1a58 (GUESS: names).
+struct MobFollowUpData {
+    unsigned char m_pad00[0x08];
+    unsigned char m_kind08;  // 0 any object, 1 the one named below
+    unsigned char m_pad09[0x03];
+    int m_bacId0c;
+    unsigned short m_bone10;
+    unsigned char m_pad12;
+    signed char m_group13;
+    int m_id14;
+    float m_distance18;
+    float m_angle1c;  // degrees, negative for behind the bone
+};
+struct MobFollowUp {
+    int m_once00;
+    const MobFollowUpData* m_data08;
+};
 // What a ray hit (CameraRayHit of the cameras).
 struct MobRayBody {
     MobRayBody() : m_body00(0xffffff), m_key04(0xffff), m_unk08(-1), m_surface0c(0), m_unk10(-1), m_unk18(nullptr) {}
@@ -715,8 +766,12 @@ struct MobBodyScale {
 struct MobBodyScales {
     const MobBodyScale* Find(int chara, int costume);  // sub_14085c850
 };
+struct MobBodyActions {
+    int Find(int height, float size);  // sub_140862670 (GUESS: names)
+};
 struct MobCharaDb {
     MobBodyScales* GetBodyScales();  // sub_14086a7d0
+    struct MobBodyActions* GetBodyActions();  // sub_14086ad20
 };
 extern MobCharaDb* g_mob_chara_db;  // dat_141568308
 struct MobSoundBanks {
@@ -2998,6 +3053,8 @@ float SnapAngle(float angle) {
 }
 
 // 0x1400d9ba0: turns by roll, then pitch, then yaw.
+Eva::EmQuat* MultiplyQuat(Eva::EmQuat* a, const Eva::EmQuat* b);  // 0x140098350, in CameraBase
+
 void SetRotationFromAngles(Eva::EmMatrix* out, float pitch, float yaw, float roll) {
     const Eva::EmMatrix& identity = Eva::EmMathConst::mIdentity;
     out->Row(0) = identity.Row(0);
@@ -8785,6 +8842,14 @@ __forceinline void Mob::UpdateGoalMarker(Eva::EmVector* pos) {
     }
 }
 
+static const char s_skill_mgq[] = "MGQ";  // 0x140f6c424
+
+// The button at pad +0x10 that asks an ally for help.
+struct MobSupportButton {
+    virtual void vf00(); virtual void vf01(); virtual void vf02(); virtual void vf03(); virtual void vf04();
+    virtual int IsPressed();  // slot 5
+};
+
 // 0x1400da910: the step of every frame: place, timers, state, movement, turning, ki and effects.
 void Mob::vf37(float seconds) {
     Func0DD5A0();
@@ -9490,6 +9555,801 @@ int Mob::Func0E0B80() {
     splashed = 1;
     m_sub1d04.m_splashed14 = 1;
     return splashed;
+}
+
+// 0x1400c0d40: stamina that comes back; the skill GKS adds to the rate.
+void Mob::AddStamina(float amount, int notify) {
+    if (amount < 0.0f) {
+        return;
+    }
+    float bonus = 0.0f;
+    const char* skill = reinterpret_cast<const char*>(m_obj3f0);
+    if (skill != nullptr && amount >= 1.1f) {
+        for (unsigned int i = 0; i < 1; ++i) {
+            if (std::strcmp(skill + 4, g_mob_stamina_skills[i]) == 0) {
+                bonus = 0.375f;
+            }
+        }
+    }
+    m_stats0b0.m_hp0bc = MobMin((bonus + m_stats0b0.m_factor0c4) * amount + m_stats0b0.m_hp0bc, m_stats0b0.m_factor0c0);
+}
+
+// 0x1400c8590: the BAC entry an action plays: on the ground, in the air or with a target.
+int Mob::Func0C8590(const MobActionRef* action) {
+    int id = action->m_bacId20;
+    if (action->m_airBacId2a >= 0 && IsAirborne(action)) {
+        id = action->m_airBacId2a;
+    }
+    if (action->m_targetBacId2c >= 0 && m_sub1fd0.GetTarget() != nullptr) {
+        id = action->m_targetBacId2c;
+    }
+    if (action->m_perBody2e == 1) {
+        MobBodyActions* actions = g_mob_chara_db->GetBodyActions();
+        if (actions != nullptr) {
+            return actions->Find(static_cast<int>(m_snapshot400.m_framec0), MobFunc0C90D0(&m_stats0b0)) + id;
+        }
+    }
+    return id;
+}
+
+// 0x1400dd360: starts or ends effect 0x29 of the local fighter as the scene allows.
+void Mob::Func0DD360(float seconds) {
+    MobBattleSys* sys = g_mob_battle_sys;
+    if (sys->Func156190() == 0 && sys->Func155F80() == 0) {
+        if (g_mob_battle_sys == nullptr || !g_mob_battle_sys->IsLocalPlayer(m_index44)) {
+            return;
+        }
+    }
+    if (m_value66d4 == 0) {
+        return;
+    }
+    int stop = 1;
+    do {
+        if (sys->Func156190() != 0 && (g_mob_battle_sys == nullptr || !g_mob_battle_sys->IsLocalPlayer(m_index44))) {
+            break;
+        }
+        if (xv2p_ProtectIsGbbMode() != 0) {
+            MobQuestSys* quest = g_mob_quest_sys;
+            if (quest != nullptr) {
+                const int* scene = reinterpret_cast<const int* const&>(quest->m_pad910[0]);
+                if (scene != nullptr && scene[2] != 0) {
+                    break;
+                }
+                MobVfxSystem* vfx = g_mob_vfx_system;
+                if (IsLocalPlayer() != 0 && quest->Func0D03B0() != 0 && vfx->Func963B70(&m_vfx9e0, 0xf1, 0, 6, -1) != 0) {
+                    break;
+                }
+                if (IsLocalPlayer() != 0) {
+                    if (vfx->Func963B00(quest->GetOwner958(), 0, 0, -1) != 0) {
+                        break;
+                    }
+                    if (vfx->Func963B00(quest->GetOwner958(), 0, 6, -1) != 0) {
+                        break;
+                    }
+                }
+            }
+        }
+        MobBattleObj4A80* scene = sys->m_obj4a80;
+        if (scene != nullptr && scene->m_kind34 == 1 && scene->Func182870() == 0) {
+            break;
+        }
+        if (sys->m_value6f28 != 0 || MobFunc120630(this) != 0) {
+            break;
+        }
+        if (sys->Func155F80() != 0) {
+            // Only the first of the fighters that are played here shows it.
+            int i = 0;
+            for (; i < 6; ++i) {
+                if (i < m_index44) {
+                    Mob* mob = sys->GetMob(i);
+                    if (mob != nullptr && static_cast<unsigned int>(mob->GetControlKind()) <= 1 &&
+                        (mob->GetControlKind() & ~2) == 0 && mob->m_value66d4 != 0) {
+                        break;
+                    }
+                }
+            }
+            if (i < 6) {
+                break;
+            }
+        }
+        stop = 0;
+    } while (0);
+    SetEffect29(stop, 0);
+}
+
+// 0x1400dd5a0: tells the other machines when the fighter lost its owner or aims at somebody elsewhere, 1 if it did.
+int Mob::Func0DD5A0() {
+    if (g_mob_network->Func1FDA40() == 0 || (g_mob_quest_sys->m_pad000[0xc8] & 0xc4) != 0) {
+        return 0;
+    }
+    MobBattleSys* sys = g_mob_battle_sys;
+    if (sys->m_value6f28 == 1) {
+        return 0;
+    }
+    int sent = 0;
+    int (Mob::*checks[2])() = {&Mob::IsOwnerLost, &Mob::IsTargetElsewhere};
+    for (unsigned int i = 0; i < 2; ++i) {
+        if ((this->*checks[i])() == 1) {
+            switch (i) {
+            case 1:
+                if (sys->Func156590() == 0 && sys->GetLocalPlayers()->Func092800() == 0) {
+                    Mob* mob = g_mob_battle_sys->GetMob(g_mob_network->m_session50);
+                    Mob* target = m_sub1fd0.GetTarget();
+                    if (mob != nullptr && target != nullptr) {
+                        int own = m_index44;
+                        int other = target->m_index44;
+                        MobOwnerNews* news = g_mob_owner_news;
+                        news->Send(other, mob->GetQuestCastValue(), own, 1, 1);
+                        sent = 1;
+                    }
+                }
+                break;
+            case 0: {
+                Mob* mob = nullptr;
+                if (static_cast<unsigned int>(m_slot27cc) < 14) {
+                    mob = g_mob_battle_sys->m_mobs3a58[m_slot27cc];
+                }
+                if (mob != nullptr) {
+                    if (g_mob_battle_sys->Func155D50() != 0) {
+                        sys->Func1535C0(this);
+                    } else if (sys->IsGbbMode() != 0) {
+                        if (g_mob_network->m_isHost54 != 0) {
+                            MobQuestSys* quest = g_mob_quest_sys;
+                            if (quest->Func80DBA0(GetQuestCastValue()) != -1) {
+                                int own = m_index44;
+                                quest = g_mob_quest_sys;
+                                MobOwnerNews* news = g_mob_owner_news;
+                                int cast = mob->GetQuestCastValue();
+                                news->Send(quest->Func80DBA0(GetQuestCastValue()), cast, own, 1, 0);
+                            }
+                        }
+                    } else {
+                        int own = m_index44;
+                        int session = g_mob_network->m_session50;
+                        MobOwnerNews* news = g_mob_owner_news;
+                        news->Send(session, mob->GetQuestCastValue(), own, 1, 0);
+                    }
+                    sys->GetStageGates()->Func14EB00(m_index44, m_index44);
+                    sent = 1;
+                }
+                break;
+            }
+            }
+            break;
+        }
+    }
+    return sent;
+}
+
+// 0x1400dd890: plays the action that follows once a hit object is near enough and in front.
+void Mob::Func0DD890() {
+    if (static_cast<unsigned int>(GetControlKind()) > 1 || m_sub1a58.m_begin == m_sub1a58.m_end) {
+        return;
+    }
+    for (int slot = 0; slot < 9; ++slot) {
+        std::vector<MobHitObject*>& objects = reinterpret_cast<std::vector<MobHitObject*>&>(m_vec18a0[slot]);
+        for (std::vector<MobHitObject*>::iterator it = objects.begin(); it != objects.end(); ++it) {
+            MobHitObject* object = *it;
+            if (object == nullptr || object->vf14() != 1) {
+                continue;
+            }
+            std::vector<MobFollowUp>& links = reinterpret_cast<std::vector<MobFollowUp>&>(m_sub1a58);
+            std::vector<MobFollowUp>::iterator link = links.begin();
+            while (link != links.end()) {
+                const MobFollowUpData* data = link->m_data08;
+                int close = 0;
+                switch (data->m_kind08) {
+                case 0:
+                    close = 1;
+                    break;
+                case 1:
+                    if (object->vf30() == data->m_group13 && object->vf31() == data->m_id14) {
+                        close = 1;
+                    }
+                    break;
+                }
+                if (close != 0) {
+                    MobBody* body = m_body4d8;
+                    Eva::EmVector bone;
+                    body->vf66(&bone, link->m_data08->m_bone10);
+                    const Eva::EmVector* place = object->vf11();
+                    Eva::EmVector way = bone - *place;
+                    if (std::sqrt(way.x * way.x + way.y * way.y + way.z * way.z) <= link->m_data08->m_distance18) {
+                        Eva::EmQuat turn = body->vf68(link->m_data08->m_bone10);
+                        Eva::EmQuat back;
+                        back.v = _mm_setr_ps(-turn.x, -turn.y, -turn.z, turn.w);
+                        Eva::EmQuat front;
+                        front.v = _mm_setr_ps(g_mob_forward[0], g_mob_forward[1], g_mob_forward[2], 0.0f);
+                        Eva::EmQuat first = turn;
+                        front = *MultiplyQuat(&first, &front);
+                        front = *MultiplyQuat(&front, &back);
+                        float angle = link->m_data08->m_angle1c;
+                        if (angle < 0.0f) {
+                            front.v = _mm_mul_ps(front.v, _mm_set1_ps(-1.0f));
+                        }
+                        way = *place - bone;
+                        float length = std::sqrt(way.x * way.x + way.y * way.y + way.z * way.z);
+                        if (length != 0.0f) {
+                            way = way * (1.0f / length);
+                        }
+                        float dot = front.x * way.x + front.y * way.y + front.z * way.z;
+                        dot = dot < -1.0f ? -1.0f : MobMin(dot, 1.0f);
+                        if (std::acos(dot) * 57.29578f <= std::fabs(angle)) {
+                            int base = reinterpret_cast<const MobAction&>(m_sub11d0).GetCurrentBacBaseId();
+                            PlayAction(link->m_data08->m_bacId0c + base);
+                            return;
+                        }
+                    }
+                }
+                if (link->m_once00 == 1) {
+                    link = links.erase(link);
+                } else {
+                    ++link;
+                }
+            }
+        }
+    }
+}
+
+// 0x1400e7460: starts state 0x3f against another fighter.
+void Mob::Func0E7460(Mob* other, int hold, int arg, int keep) {
+    if (m_sub11d0.m_state3f0 == 0x3f || other == nullptr) {
+        return;
+    }
+    if ((m_flags54 & 0x40000) == 0 && hold == 0) {
+        other->Func0D9390(this, arg);
+    } else {
+        other->m_flags60 |= 0x100000;
+    }
+    if (keep != 0) {
+        m_flags60 |= 0x40000;
+        return;
+    }
+    ChangeState(0x3f);
+    if (static_cast<unsigned int>(GetControlKind()) <= 1) {
+        MobBattleObj4AB8* skills = MobGetBattleObj4AB8();
+        if (skills != nullptr) {
+            skills->Func65F50(this, other);
+        }
+    }
+}
+
+// 0x1400ea5a0: the ki and stamina of the frame.
+void Mob::Func0EA5A0(float frames) {
+    if (IsRemoteKind() || frames <= 0.0f) {
+        return;
+    }
+    if (g_mob_battle_sys != nullptr && g_mob_battle_sys->Func155EC0() != 0) {
+        return;
+    }
+    float mostKi = m_stats0b0.m_maxKi060;
+    if (MobFunc279B00(this) != 0) {
+        mostKi += MobFunc279940(2);
+    }
+    float ki = m_stats0b0.m_ki05c;
+    m_stats0b0.m_ki05c = ki < 0.0f ? 0.0f : MobMin(ki, mostKi);
+    if (m_mode40 == 3) {
+        Func0BB400();
+    }
+    if (!HasBreak()) {
+        int regains = 1;
+        if ((m_stats0b0.m_flags00 & 0x20) == 0) {
+            switch (m_sub1fd0.m_kind31c) {
+            case 4:
+            case 5:
+            case 6:
+            case 0xc:
+            case 0xe:
+            case 0x14:
+            case 0x15:
+            case 0x1b:
+                regains = 0;
+                break;
+            }
+        }
+        int state = m_sub11d0.m_state3f0;
+        if (state == 8) {
+            switch (m_sub11d0.m_bacId0b8) {
+            case 0xd:
+            case 0xe:
+            case 0xf:
+            case 0x10:
+            case 0x11:
+            case 0x12:
+            case 0x13:
+            case 0x14:
+            case 0x2c4:
+            case 0x2c7:
+            case 0x2ca:
+            case 0x2cd:
+                break;
+            default:
+                regains = 0;
+                break;
+            }
+        }
+        regains = state != 0xb ? regains : 0;
+        regains = state != 0x12 ? regains : 0;
+        regains = state != 0x33 ? regains : 0;
+        if (regains != 0 && MobStateFunc120830(state) != 0) {
+            float gain = m_stats0b0.m_factor0c4;
+            int bacId = m_sub11d0.m_bacId0b8;
+            int idle = IsIdleAction(bacId, this);
+            if (idle == 0) {
+                switch (bacId) {
+                case 0xd3:
+                case 0xd4:
+                case 0xe0:
+                case 0xe1:
+                case 0x1c2:
+                case 0x1c3:
+                    idle = 1;
+                    break;
+                }
+            }
+            if (idle != 0) {
+                gain = (m_flags54 & 0x30) != 0 ? m_stats0b0.m_factor0c8 : m_stats0b0.m_factor0cc;
+            }
+            float most = m_stats0b0.m_factor0c0;
+            gain = MobMax(gain, 0.0f) * frames;
+            if (MobFunc279B00(this) != 0) {
+                most += MobFunc279940(3);
+            }
+            m_stats0b0.m_hp0bc = MobMin(gain + m_stats0b0.m_hp0bc, most);
+        }
+        if (m_sub1fd0.m_track300 != 0) {
+            m_stats0b0.m_hp0bc = m_stats0b0.m_factor0c0 - m_sub1fd0.m_damage304;
+            m_sub1fd0.m_track300 = 0;
+            m_sub1fd0.m_damage304 = 0.0f;
+        }
+    } else {
+        // The gauge fills up again while the stamina break runs out.
+        float total = m_sub1fd0.m_breakTotal2fc;
+        float raw = total != 0.0f ? m_sub1fd0.m_breakTime2f8 / total : 0.0f;
+        float share = raw < 0.0f ? 0.0f : MobMin(raw, 1.0f);
+        if (m_mode40 == 1) {
+            float most = GetVal6728();
+            float value = (1.0f - share) * most;
+            const_cast<float&>(reinterpret_cast<const float&>(reinterpret_cast<const unsigned char*>(this)[0x672c])) =
+                value < 0.0f ? 0.0f : MobMin(most, value);
+        } else if (m_mode40 != 2) {
+            float most = m_stats0b0.m_factor0c0;
+            float value = (1.0f - share) * most;
+            m_stats0b0.m_hp0bc = value < 0.0f ? 0.0f : MobMin(most, value);
+        }
+    }
+    float& left = reinterpret_cast<float&>(m_stats0b0.m_unknown0a8[1]);
+    left = MobMax(left - m_stats0b0.m_factor0b8 * frames, 0.0f);
+}
+
+// 0x1400eaa10: ends a transformation that ran out of stamina or ki, or goes on to the next one.
+void Mob::Func0EAA10(float frames) {
+    if ((m_stats0b0.m_flags00 & 0x20) != 0 || (m_stats0b0.m_flags00 & 0x10) == 0) {
+        return;
+    }
+    Common::PortraitManager* manager = Common::PortraitManager::GetInstancePtr();
+    if (manager != nullptr && manager->IsInitialized()) {
+        for (int i = 0; i < 4; ++i) {
+            unsigned int ids[3] = {m_portrait9a4[i], m_portrait9b4[i], m_portrait9c4[i]};
+            for (unsigned int j = 0; j < 3; ++j) {
+                if (ids[j] != 0xffffffff && !manager->IsPortraitRendered(ids[j])) {
+                    return;
+                }
+            }
+        }
+    }
+    MobBattleSys* sys = g_mob_battle_sys;
+    if (sys != nullptr && (sys->Func156500() != 0 || sys->Func156190() != 0) && g_mob_training != nullptr &&
+        g_mob_training->Func278550(m_index44) != 0) {
+        return;
+    }
+    int next = -1;
+    int revert = 0;
+    int endsInBreak = 0;
+    int endsWhenDown = 0;
+    int endsInState2e = 0;
+    int timed = 0;
+    if (!IsRemoteKind()) {
+        if (GetSkillType() == 5) {
+            return;
+        }
+        int busy = 0;
+        switch (m_sub11d0.m_state3f0) {
+        case 1:
+        case 2:
+        case 0xd:
+            revert = (m_flags58 & 0x8010000) != 0;
+            break;
+        case 0x18:
+        case 0x33:
+        case 0x34:
+            busy = 1;
+            break;
+        case 0x30:
+        case 0x31:
+        case 0x51:
+            revert = 1;
+            break;
+        }
+        int usesStamina = 0;
+        switch (m_sub1fd0.m_kind31c) {
+        case 0xb:
+            endsInBreak = 1;
+            endsWhenDown = 1;
+            endsInState2e = 1;
+            break;
+        case 0xc:
+            if (busy != 0) {
+                return;
+            }
+            endsInBreak = 1;
+            endsWhenDown = 1;
+            usesStamina = 1;
+            if (m_body4d8 != nullptr && m_body4d8->vf155() == m_stats0b0.m_bodyPartSet14) {
+                revert = 1;
+            }
+            break;
+        case 0xe:
+            if (busy != 0) {
+                return;
+            }
+            endsInBreak = 1;
+            usesStamina = 1;
+            break;
+        case 4:
+        case 5:
+        case 6:
+        case 0x14:
+        case 0x15:
+        case 0x1b:
+            usesStamina = 1;
+            break;
+        case 0x1e: {
+            const MobStatsB0::SkillData* skill;
+            if (g_mob_files->Func113D60(1) == nullptr || (skill = m_stats0b0.GetSkills()[8].m_data00) == nullptr ||
+                std::strcmp(static_cast<const char*>(static_cast<const void*>(skill)), s_skill_mgq) != 0) {
+                endsInBreak = 1;
+            }
+            break;
+        }
+        case 0x28:
+            timed = 1;
+            next = 0x27;
+            break;
+        case 0x18:
+        case 0x19:
+            if (m_stats0b0.m_ki05c <= 0.0f) {
+                revert = 1;
+            }
+            break;
+        }
+        if (usesStamina != 0 && m_stats0b0.m_hp0bc <= 0.0f) {
+            if (Func0CFFE0() == 0) {
+                int hard = MobStateFunc120650(m_sub11d0.m_state3f0);
+                if (hard == 0) {
+                    int state = m_sub11d0.m_state3f0;
+                    hard = state == 0x33 || state == 0x34 || state == 0x41 || state == 0x48 || state == 0x49 || state == 0x4a ||
+                           state == 0x4b || state == 0x4c || state == 0x4d;
+                }
+                if (hard != 0) {
+                    StartStaminaBreak(-1.0f, 0);
+                } else {
+                    m_flags60 |= 0x10000;
+                    if (m_sub1fd0.m_kind31c == 0x1b) {
+                        m_flags60 |= 2;
+                    }
+                    ChangeState(0x16);
+                    m_flags60 &= 0xfffefffd;
+                }
+            }
+            revert = 1;
+        }
+        if (endsInBreak != 0 && Func0CFFE0() != 0) {
+            revert = 1;
+        }
+        if (endsWhenDown != 0 && MobStateFunc120650(m_sub11d0.m_state3f0) != 0) {
+            revert = 1;
+        }
+        if (endsInState2e != 0 && m_sub11d0.m_state3f0 == 0x2e) {
+            revert = 1;
+        }
+        if ((g_mob_battle_sys == nullptr || xv2p_ProtectIsGbbMode() == 0) && (m_flags68 & 0x20) != 0) {
+            revert = 1;
+        }
+        if (timed != 0 && g_mob_battle_sys != nullptr && g_mob_battle_sys->m_value6f28 == 0 && m_sub1fd0.m_value324 > 0) {
+            m_sub1fd0.m_value324 -= static_cast<int>(frames * 65536.0f);
+            if (m_sub1fd0.m_value324 <= 0) {
+                m_sub1fd0.m_value324 = 0;
+                revert = 1;
+            }
+        }
+    }
+    if (m_stats0b0.m_value33c == 1 || (next >= 0 && revert != 0)) {
+        if (m_stats0b0.m_value33c != 0) {
+            next = 0x27;
+            m_stats0b0.m_value33c = 0;
+        }
+        const MobStatsB0::SkillData* skill = m_stats0b0.GetSkills()[8].m_data00;
+        if (skill != nullptr) {
+            int partSet = skill->m_partSet40;
+            if (partSet > -1) {
+                partSet += next - skill->m_firstKind3a;
+            }
+            StartForm(partSet, 1, next, 0, 0, 1, 0.0f);
+            revert = 0;
+        }
+    }
+    if (m_stats0b0.m_factor0d8 == 0.0f || revert != 0) {
+        int kind = m_sub1fd0.m_kind31c;
+        m_stats0b0.m_factor0d8 = -1.0f;
+        RevertForm(1, 0);
+        SetDefaultBody(0);
+        if (m_sub11d0.m_state3f0 == 8) {
+            m_vfx9e0.m_obj20->Func102800();
+            m_vfx9e0.m_obj20->Func1028A0();
+        } else if ((m_stats0b0.m_flags00 & 0x10) != 0 || m_vfx9e0.m_obj20->m_value0c >= 0) {
+            m_vfx9e0.m_obj20->Func102950();
+            m_vfx9e0.m_obj20->Func102810();
+        }
+        if (kind == 0xb && (endsWhenDown != 0 || endsInState2e != 0) && m_state4e8 != nullptr) {
+            m_state4e8->Func1F78D0();
+        }
+    }
+}
+
+// 0x1400eb1c0: takes the hit stop off the frames and shakes the body meanwhile.
+float Mob::Func0EB1C0(float frames) {
+    if (m_value1ea8 <= 0.0f) {
+        m_flags54 &= ~0x2000u;
+        return frames;
+    }
+    if (m_sub11d0.m_value0d0 != -1) {
+        m_value1ea8 -= frames;
+    } else if (frames > 1.0f && m_value1ea8 > 1.0f) {
+        m_value1ea8 -= frames - 1.0f;
+    }
+    if ((m_flags54 & 0x8000) != 0) {
+        Eva::EmVector offset = *m_body4d8->vf78();
+        if (offset.x * offset.x + offset.y * offset.y + offset.z * offset.z == 0.0f) {
+            Eva::EmVector dir = m_velocity1a90;
+            if (dir.x * dir.x + dir.y * dir.y + dir.z * dir.z == 0.0f) {
+                dir = m_hitDir1d70;
+            }
+            float length = std::sqrt(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);
+            if (length != 0.0f) {
+                dir = dir * (1.0f / length);
+            }
+            dir = dir * ((MobMin(m_value1ea8 * (1.0f / 60.0f), 1.0f) + 1.0f) * 0.05f);
+            m_body4d8->vf77(&dir);
+        } else {
+            offset = offset * -0.9f;
+            m_body4d8->vf77(&offset);
+        }
+    }
+    m_flags54 |= 0x2000;
+    if (Common::IsRenderRate60() == 0 && m_value1ea8 < 0.0f) {
+        m_flags54 &= ~0x2000u;
+        frames = -m_value1ea8;
+    }
+    return frames;
+}
+
+// 0x1400eb3b0: fills the gauge of a defeated fighter while others stand by it.
+void Mob::Func0EB3B0(float frames) {
+    MobBattleSys* sys = g_mob_battle_sys;
+    Mob* local = sys->GetLocalMob();
+    if (sys->GetMode80() == 1 && (g_mob_quest_sys->Func80F310(m_index44) == 0 ||
+                                  (local != nullptr && sys->Func156210(local->m_index44, m_index44) == 0))) {
+        Func0E5F30(0);
+        return;
+    }
+    if (sys->Func155F80() != 0 || sys->Func156200() != 0 || sys->Func155E70() != 0 || sys->Func1564F0() != 0) {
+        return;
+    }
+    if (xv2p_ProtectIsGbbMode() != 0 && MobQuestPermits(0xd) != 0 && MobQuestFunc818900(this, 0) == 1) {
+        Func0E5F30(0);
+        return;
+    }
+    if (xv2p_ProtectIsGbbMode() != 0 && sys->Func155F70() != 0) {
+        Func0E5F30(0);
+        return;
+    }
+    if (sys->Func156360() != 0) {
+        return;
+    }
+    if (static_cast<unsigned int>(m_sub1fd0.m_kind31c - 0xb) <= 1) {
+        Func0E5F30(0);
+        return;
+    }
+    MobVfxSystem* vfx = g_mob_vfx_system;
+    int off = 0;
+    int effect = 0;
+    int& shown = reinterpret_cast<int*>(m_sub1fd0.m_pad348)[0];
+    int& phase = reinterpret_cast<int*>(m_sub1fd0.m_pad348)[1];
+    if (vf62() != 0 && m_sub11d0.m_state3f0 == 0xf) {
+        // 0x19 while nobody helps, 0x1a while the gauge fills.
+        if (phase == 0) {
+            effect = 0x1a;
+            shown = effect;
+            if (m_sub1fd0.m_stamina338 == 0.0f && m_sub1fd0.m_stamina33c == 0.0f) {
+                effect = 0x19;
+                shown = effect;
+            }
+            phase = 1;
+        } else if (phase == 1) {
+            if (shown == 0x19) {
+                if (m_sub1fd0.m_stamina338 != m_sub1fd0.m_stamina33c) {
+                    effect = 0x1a;
+                    shown = effect;
+                }
+            } else if (shown == 0x1a) {
+                if (m_sub1fd0.m_stamina338 == m_sub1fd0.m_stamina33c) {
+                    effect = 0x19;
+                    shown = effect;
+                }
+            }
+        }
+    } else if (phase != 0) {
+        off = 1;
+        shown = 0x19;
+        phase = 0;
+        effect = 0x19;
+    }
+    if (effect != 0) {
+        int other = 0x19 + (effect == 0x19);
+        if (local != nullptr && sys->Func156480(local->m_index44, m_index44) != 0) {
+            float size = reinterpret_cast<const float&>(local->m_stats0b0.m_unknown0f4);
+            MobVfxParam param;
+            param.m_effectId00 = effect;
+            param.m_owner08 = &m_vfx9e0;
+            param.m_scale40 = Eva::EmVector(size, size, size, 1.0f);
+            vfx->Play(&param, 0, 0, off, -1, -1);
+            param.m_effectId00 = other;
+            vfx->Play(&param, 0, 0, 1, -1, -1);
+        }
+        if (off != 0) {
+            shown = 0;
+        }
+    }
+    if ((IsRemoteKind() && vf62() == 0) || vf62() == 0) {
+        Func0E5F30(0);
+        return;
+    }
+    float gained = 0.0f;
+    std::vector<int> helpers;
+    helpers.reserve(14);
+    for (int i = 0; i < 14; ++i) {
+        MobBattleSys* battle = g_mob_battle_sys;
+        Mob* mob = battle != nullptr ? battle->GetMob(i) : nullptr;
+        if (mob == nullptr || mob->m_sub11d0.m_state3f0 == 0x30 || mob->m_sub11d0.m_state3f0 == 0x51 || mob->vf65() != 0) {
+            continue;
+        }
+        if (this == mob && (mob->m_flags58 & 8) == 0) {
+            continue;
+        }
+        float scale = 1.0f;
+        if (this == mob) {
+            MobBattleObj4AB8* skills = MobGetBattleObj4AB8();
+            if (skills != nullptr) {
+                skills->Func64DB0(this, &scale);
+            }
+        } else {
+            if (battle->Func156480(m_index44, mob->m_index44) == 0) {
+                continue;
+            }
+            Eva::EmVector way = m_pos1a70 - mob->m_pos1a70;
+            if (way.x * way.x + way.y * way.y + way.z * way.z > reinterpret_cast<const float&>(mob->m_stats0b0.m_unknown0f4)) {
+                continue;
+            }
+            if (mob->m_sub1fd0.GetTarget() != this) {
+                continue;
+            }
+        }
+        float gain = scale * mob->m_stats0b0.m_factor0f0;
+        gained += gain;
+        MobBattleObj4AB8* skills = MobGetBattleObj4AB8();
+        if (skills != nullptr) {
+            int id = skills->Func64CE0(mob);
+            if (id >= 0) {
+                helpers.push_back(id);
+            }
+        }
+        g_14157f958->Func7FAC50(mob->m_sub1fd0.m_event_id330, gain);
+        g_mob_battle_stats->Func179560(mob->m_index44, gain);
+    }
+    if (IsRemoteKind()) {
+        return;
+    }
+    float most = GetBoostedFactor();
+    m_sub1fd0.m_value344 = gained > 0.0f;
+    m_sub1fd0.m_stamina33c = m_sub1fd0.m_stamina338;
+    std::vector<int>& last = reinterpret_cast<std::vector<int>&>(m_sub2328);
+    last.swap(helpers);
+    if (m_sub1fd0.m_reviveSlot350 >= 0) {
+        last.push_back(m_sub1fd0.m_reviveSlot350);
+    }
+    m_sub1fd0.m_stamina338 += gained * frames;
+    if (m_sub1fd0.m_stamina338 >= most) {
+        m_sub1fd0.m_stamina338 = most;
+        m_sub1fd0.m_value340 = 1;
+    }
+}
+
+// 0x1400ebad0: asks for help while the fighter is down, and gives it to the one it asked for.
+void Mob::Func0EBAD0(float seconds) {
+    short& request = reinterpret_cast<short&>(m_sub2328.m_pad10[8]);
+    float& left = reinterpret_cast<float&>(m_sub2328.m_pad10[12]);
+    if (vf62() == 0) {
+        left = 0.0f;
+        request = -1;
+        return;
+    }
+    MobBattleSys* sys = g_mob_battle_sys;
+    if (sys != nullptr) {
+        if (xv2p_ProtectIsGbbMode() != 0) {
+            MobQuestChara* chara = MobFindQuestChara(this);
+            if (chara != nullptr) {
+                switch (GetControlKind()) {
+                case 1:
+                case 3:
+                    if (chara->m_state2dc == 2) {
+                        left = 0.0f;
+                        request = -1;
+                        return;
+                    }
+                    break;
+                }
+            }
+            if (sys->Func155F70() != 0) {
+                left = 0.0f;
+                request = -1;
+                return;
+            }
+        }
+        if (g_mob_battle_sys != nullptr && g_mob_battle_sys->Func156360() != 0) {
+            return;
+        }
+    }
+    if (request >= 0) {
+        // Three digits: who gets it, who gives it and what.
+        int code = request;
+        short taker = static_cast<short>(code / 100);
+        if (static_cast<unsigned short>(taker) > 13) {
+            return;
+        }
+        short giver = static_cast<short>((code - taker * 100) / 10);
+        GiveSupport(giver, taker, code - (giver + taker * 10) * 10);
+    } else {
+        Mob* target = m_sub1fd0.GetTarget();
+        if (target != nullptr) {
+            unsigned short taker = static_cast<unsigned short>(target->m_index44);
+            unsigned short giver = static_cast<unsigned short>(m_index44);
+            unsigned short kind = static_cast<unsigned short>(reinterpret_cast<const int*>(&m_stats0b0)[0x5c]);
+            unsigned short code = static_cast<unsigned short>((taker * 10 + giver) * 10 + kind);
+            if (taker > 9 || giver > 9 || kind > 9) {
+                return;
+            }
+            const unsigned char* pad = m_state4e8 != nullptr ? static_cast<const unsigned char*>(m_state4e8->m_padd48) : nullptr;
+            if ((*reinterpret_cast<MobSupportButton* const*>(pad + 0x10))->IsPressed() != 0) {
+                left = g_mob_support_time;
+                request = code;
+            }
+            switch (GetControlKind()) {
+            case 1:
+            case 3:
+                if (m_bad_status.m_hook1f0 != nullptr && m_bad_status.m_hook1f0->Func06FA10(4) != 0) {
+                    left = g_mob_support_time;
+                    request = code;
+                }
+                break;
+            }
+        }
+    }
+    left -= seconds;
+    if (left <= 0.0f) {
+        left = 0.0f;
+        request = -1;
+    }
 }
 
 }  // namespace Battle
