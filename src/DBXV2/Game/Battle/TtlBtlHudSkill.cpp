@@ -54,8 +54,8 @@ __forceinline void TtlBtlHudSkill::ShowState(int state) {
         case STATE_OFF: {
             Event::TtlBattleScene* scene = Event::g_1415681c0->m_scene;
             if (scene != nullptr) {
-                TtlHudActionList* list = &scene->m_action_list;
-                if (list->IsBusy()) list->Close();
+                TtlHudDetailWindow* window = &scene->m_detail_window;
+                if (window->IsBusy()) window->Close();
             }
             break;
         }
@@ -218,8 +218,8 @@ void TtlBtlHudSkill::UpdateState(float seconds) {
                     ShowState(STATE_CLOSE);
                     Event::TtlBattleScene* scene = Event::g_1415681c0->m_scene;
                     if (scene != nullptr) {
-                        TtlHudActionList* list = &scene->m_action_list;
-                        if (list->IsBusy()) list->Func877840();
+                        TtlHudDetailWindow* window = &scene->m_detail_window;
+                        if (window->IsBusy()) window->RequestClose();
                     }
                     m_time_over40 = 0;
                 } else {

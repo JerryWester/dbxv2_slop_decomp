@@ -35,6 +35,7 @@
 #include "Game/Battle/TtlHudCommand.h"
 #include "Game/Battle/TtlHudCutIn.h"
 #include "Game/Battle/TtlHudDamage.h"
+#include "Game/Battle/TtlHudDetailWindow.h"
 #include "Game/Battle/TtlHudEmotion.h"
 #include "XG/Heap.h"
 #include <string>
@@ -193,7 +194,8 @@ struct HudSub_46 { HudSub_46(); ~HudSub_46(); unsigned char m_data[0x480]; };  /
 struct HudSub_47 { HudSub_47(); ~HudSub_47(); unsigned char m_data[0xa0]; };  // sub_140894840
 struct HudSub_48 { HudSub_48(); ~HudSub_48(); unsigned char m_data[0x40]; };  // XG::Game::Battle::TtlHudTurn::TtlHudTurn_ctor_or_dtor_2
 struct HudSub_49 { HudSub_49(); ~HudSub_49(); unsigned char m_data[0xc0]; };  // XG::Game::Battle::TtlHudWindow::TtlHudWindow_ctor_or_dtor_2
-struct HudSub_50 { HudSub_50(); ~HudSub_50(); unsigned char m_data[0x2e0]; };  // XG::Game::Battle::TtlHudDetailWindow::TtlHudDetailWindow_ctor_or_dtor_2
+typedef TtlHudDetailWindow HudSub_50;
+static_assert(sizeof(HudSub_50) == 0x2e0, "member size");
 struct HudSub_51 { HudSub_51(); ~HudSub_51(); unsigned char m_data[0xdf0]; };  // XG::Game::Battle::TtlBtlHudFigureInfo::TtlBtlHudFigureInfo_ctor_or_dtor_2
 typedef TtlBtlHudProjection HudSub_52;
 static_assert(sizeof(HudSub_52) == 0x90, "member size");

@@ -494,6 +494,18 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/TtlHudDetailWindow"
+complete = false
+inline_level = 2
+functions = [
+  "0x1408771b0", "0x1408772d0", "0x140877340", "0x1408773d0",
+  "0x1408774b0", "0x140877530", "0x140877650", "0x140877700",
+  "0x1408777a0", "0x140877840", "0x140877860", "0x1408778b0",
+  "0x1408779a0", "0x140877ac0", "0x140877cc0", "0x140878010",
+  "0x1408782f0",
+]
+
+[[unit]]
 name = "Game/Battle/TtlHudEmotion"
 complete = false
 inline_level = 2

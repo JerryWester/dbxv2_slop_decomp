@@ -13,6 +13,7 @@
 #include "Game/Battle/TtlHudCommandSkip.h"
 #include "Game/Battle/TtlHudCutIn.h"
 #include "Game/Battle/TtlHudDamage.h"
+#include "Game/Battle/TtlHudDetailWindow.h"
 #include "Game/Common/Procedure/Single.h"
 #include "Game/Common/TtlFigureAction.h"
 #include "Game/TtlSystemLogicRandom.h"
@@ -116,19 +117,6 @@ private:
     void* m_unk00[19];
 };
 static_assert(sizeof(TtlHudTeamBoard) == 0x98, "element size");
-
-// The list of the actions that take place.
-class TtlHudActionList {
-public:
-    void Close();       // 0x1408773d0
-    void Func877840();  // 0x140877840
-    int IsBusy() const { return m_busy; }
-
-private:
-    void* m_unk00[2];
-    int m_unk10;
-    int m_busy;  // +0x14
-};
 
 // The figures that fight and their values.
 class TtlHudFight {
@@ -715,8 +703,7 @@ struct TtlBattleScene {
     unsigned char m_unk24a68[0x38];
     Battle::TtlHudWindow m_window;                  // +0x24aa0
     unsigned char m_unk24ac0[0xa0];
-    Battle::TtlHudActionList m_action_list;         // +0x24b60
-    unsigned char m_unk24b78[0x2c8];
+    Battle::TtlHudDetailWindow m_detail_window;     // +0x24b60
     Battle::TtlHudFigureInfo m_figure_info;         // +0x24e40
     unsigned char m_unk24e48[0xde8];
     Battle::TtlBtlHudProjection m_projection;       // +0x25c30

@@ -704,10 +704,10 @@ int TtlBattleAction::UpdateAction(Side* attacker, Side* target, int timing) {
             }
             TtlBattleScene* scene = m_scene;
             if (m_skip == SKIP_RUN) {
-                scene->m_action_list.Close();
+                scene->m_detail_window.Close();
                 scene->m_action_card.Close();
             }
-            if (!scene->m_action_list.IsBusy() && scene->m_action_card.IsFinished()) return 1;
+            if (!scene->m_detail_window.IsBusy() && scene->m_action_card.IsFinished()) return 1;
         }
     }
     return 0;

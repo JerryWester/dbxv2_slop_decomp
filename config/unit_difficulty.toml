@@ -2306,6 +2306,22 @@ deferred_reason = "15/16 exact. Show (0x39b against 0x39a): the start value and 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/TtlHudDetailWindow"
+band = 3
+reason = "Claim #2105: 17 functions, vtable 0x14111cfb8; the largest has 0x342 bytes, strings and a vector of strings."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x1408771b0..0x140878597, from the vtable, the callers and the call lists two levels deep. The getters 0x140677f70, 0x140678010, 0x140678bc0 and 0x140678c80 of the text table of the menu service (returned by 0x140668cb0) are only called, their bodies are unread."
+scope_functions = ["0x1408771b0", "0x1408772d0", "0x140877340", "0x1408773d0", "0x1408774b0", "0x140877530", "0x140877650", "0x140877700", "0x1408777a0", "0x140877840", "0x140877860", "0x1408778b0", "0x1408779a0", "0x140877ac0", "0x140877cc0", "0x140878010", "0x1408782f0"]
+class_recovery = "partial"
+recovery_notes = "15/17 exact. Class name from the RTTI; the size 0x2e0 agrees with the member of HudCockpit. All other names are guesses. What the two lists of ShowEntry0 and ShowEntry1 hold was not looked up."
+behavior = "A window with a name and a description of up to four lines, split at line breaks. The frames 0 to 5 open it, it stays until a close is asked for, and the frames 100 to 105 close it. A missing text shows as a dash. An entry comes from one of two text lists, each with its own sound (0x24, 0x25), and the caller picks one of two pictures for the window."
+elapsed_hours = 0.3
+discoveries = ["Draw: the loop keeps an int counter and two pointers when m_nodes48[i] and m_sprites18[i] are written out at each use; with locals for them cl uses one 64-bit index.", "The destructor ends in a jump to the wstring destructor only when that is declared as extern template."]
+deferred_reason = "UpdateTexts: retail expands the string destructor for the separator, which the extern template declaration prevents; without that declaration the function has all instructions of retail plus one nop after the destructor call in the vector loop, but then the destructor of the class has the same nop and no longer matches. Split: retail expands wmemchr and wmemcmp in wstring::find, while the wchar.h of the SDK in the build gives calls (same as TtlMessageData::GetLines)."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/TtlHudEmotion"
 band = 3
 reason = "16 functions of up to 0x32a bytes: sprites, texts and input; claim #2036"
