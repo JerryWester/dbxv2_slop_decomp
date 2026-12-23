@@ -82,9 +82,14 @@ constructor from a pointer too, and it expands the destructor of a local string 
 
 - Exact only without `<string>`: `AddItem` of `OptionForGallery` and `OptionForStandAlone`,
   `MakeTextKey` of `MenuTrainingHud` and `MenuPhotoSettingsHud`, `CmnGuideWindow::SetText`,
-  `Menu/OggyBase::SetMessageSourceFile`, `TtlHudDetailWindow::UpdateTexts` (#2207, #2162).
+  `Menu/OggyBase::SetMessageSourceFile`, `TtlHudDetailWindow::UpdateTexts` (#2207, #2162),
+  `AutoTalk::SetText` and `DeleteTalk` (#2222).
 - Exact only with `<string>`: the constructor and destructor of `MenuOption`,
   `StringUtil::EscapeMarkup`, two map functions of `Message/OverrideMgr`.
+
+The effect goes by file, not by class or header. `CmnDemoPlayer`, `Menu/Result`, `CMap`,
+`LoadVs` and `EditMenu` also lose exact functions without `<string>`. Our sources get it
+there through a header; if that header drops it, include it in the `.cpp` of the unit.
 
 GUESS on the cause: `<string>` holds inline functions such as `to_wstring`, which use the
 members of the string before the file does. If the game expands a string function and ours

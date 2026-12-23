@@ -4,7 +4,7 @@
 #include "Game/Common/SamplerManager.h"
 #include "Eva/EmMath.h"
 #include <cstddef>
-#include <string>
+#include <stdexcept>  // std::wstring without <string>, see docs/matching_idioms.md
 
 namespace XG {
 namespace Eva {

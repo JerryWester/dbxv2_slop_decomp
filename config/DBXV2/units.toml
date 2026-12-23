@@ -8565,7 +8565,7 @@ functions = ["0x1407ae8a0", "0x1407aea20", "0x1407aebc0"]
 
 [[unit]]
 name = "Game/Menu/AutoTalk"
-complete = false
+complete = true
 functions = [
   "0x1404ddc90", "0x1404ddd70", "0x1404dddc0", "0x1404dde30",
   "0x1404dde80", "0x1404dded0", "0x1404ddef0", "0x1404ddf20",

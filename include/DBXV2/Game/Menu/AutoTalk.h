@@ -1,7 +1,6 @@
 #pragma once
 #include "ao/CProcBase.h"
-#include <string>
-#include <vector>
+#include <vector>  // also std::wstring, without <string>: docs/matching_idioms.md
 
 namespace XG {
 namespace Eva {
