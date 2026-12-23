@@ -13835,6 +13835,22 @@ discoveries = ["#1952: the state changes had to be four small inline functions; 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/HudSub_05"
+band = 4
+reason = "eight fighters with name, icon and gauge; SetFighter has 0x2ea bytes (#1958)"
+deferred_reason = "#1958: the constructor, SetFighter, UpdateGauge and UpdateName differ in the code that cl chooses, see the discoveries; the behavior is complete."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1958: member 05 of HudCockpit, 0x600 bytes, no RTTI. All 17 functions of 0x1401dd130-0x1401de00b. 0x1401dc910, 0x1401dc990, 0x1401dcbd0 and 0x1401dce40 are std::sort of its entry pointers, 0x1401dccc0 is vector::resize (shared with other classes): noted only."
+scope_functions = ["0x1401dd130", "0x1401dd360", "0x1401dd3c0", "0x1401dd410", "0x1401dd430", "0x1401dd470", "0x1401dd760", "0x1401dd7e0", "0x1401dd800", "0x1401dd8a0", "0x1401dd8c0", "0x1401dd8e0", "0x1401ddbd0", "0x1401ddc90", "0x1401ddcf0", "0x1401ddd00", "0x1401dddc0"]
+class_recovery = "partial"
+recovery_notes = "#1958: all members are typed, one word of the entry (+0x08) is never read. Class, member and method names are guesses."
+behavior = "Keeps the names, icons and gauges above eight fighters: projects the head of a fighter to the screen, hides what is off the screen, shows life or revival as a gauge from 0 to 100 and draws from far to near."
+elapsed_hours = 0.13
+discoveries = ["#1958: constructor: retail keeps the loop that fills the order, ours unrolls it; index, pointer and reference forms all unroll.", "#1958: SetFighter: retail repeats the code that hides a fighter in the middle and at the end, ours merges both places and picks other registers.", "#1958: UpdateGauge: same instructions, only the registers of the sprite, the visible flag and the index differ.", "#1958: UpdateName: the rest agrees, but retail expands wmemcmp in the comparison of the name and ours calls it, as in HudSub_13::UpdateCounts.", "#1958: inline_level 2 is needed for the constructor, where retail expands Release and Reset; the exact functions do not depend on it."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/HudSub_11"
 band = 3
 reason = "#1929: 13 functions, the largest with 1079 bytes; sprites, one table and matrix code."
