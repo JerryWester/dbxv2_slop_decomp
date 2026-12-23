@@ -13,17 +13,31 @@
 #include <windows.h>
 
 namespace std {
-extern template basic_string<wchar_t>& basic_string<wchar_t>::operator+=(const wchar_t*);  // 0x1401b4000
+extern template void basic_string<char>::push_back(char);                                   // 0x1402749d0
+extern template void basic_string<wchar_t>::push_back(wchar_t);                             // 0x1402ab920
 }
 
 namespace XG {
 namespace Game {
 namespace Common {
 
+namespace {
+// A null `dst` only measures. Both lengths include the closing zero.
+inline int ConvertUtf8(wchar_t* dst, unsigned int count, const char* src) {
+    if (!dst) count = 0;
+    return MultiByteToWideChar(CP_UTF8, 0, src, -1, dst, count);
+}
+
+inline int ConvertWide(char* dst, unsigned int count, const wchar_t* src) {
+    if (!dst) count = 0;
+    return WideCharToMultiByte(CP_UTF8, 0, src, -1, dst, count, nullptr, nullptr);
+}
+}  // namespace
+
 std::wstring Utf8ToWide(const std::string& text) {
-    const unsigned int count = MultiByteToWideChar(CP_UTF8, 0, text.c_str(), -1, nullptr, 0);
+    const unsigned int count = ConvertUtf8(nullptr, 0, text.c_str());
     wchar_t* buffer = new (nullptr, -1, nullptr) wchar_t[count];
-    MultiByteToWideChar(CP_UTF8, 0, text.c_str(), -1, buffer, buffer ? count : 0);
+    ConvertUtf8(buffer, count, text.c_str());
     std::wstring result(buffer);
     delete[] buffer;
     return result;
@@ -58,9 +72,9 @@ std::string EscapeMarkup(const char* text) {
 std::wstring EscapeMarkup(const wchar_t* text) {
     std::wstring result;
     for (; *text; ++text) {
-        if (*text == L'<') result.append(L"&lt;");
-        else if (*text == L'>') result.append(L"&gt;");
-        else if (*text == L'&') result.append(L"&amp;");
+        if (*text == L'<') result += L"&lt;";
+        else if (*text == L'>') result += L"&gt;";
+        else if (*text == L'&') result += L"&amp;";
         else if (*text == L'"') result += L"&quot;";
         else if (*text == L'\'') result += L"&apos;";
         else result.push_back(*text);
@@ -157,9 +171,9 @@ unsigned int FormatString(wchar_t* dst, unsigned int count, const wchar_t* forma
 }
 
 std::string WideToUtf8(const std::wstring& text) {
-    const unsigned int count = WideCharToMultiByte(CP_UTF8, 0, text.c_str(), -1, nullptr, 0, nullptr, nullptr);
+    const unsigned int count = ConvertWide(nullptr, 0, text.c_str());
     char* buffer = new (nullptr, -1, nullptr) char[count];
-    WideCharToMultiByte(CP_UTF8, 0, text.c_str(), -1, buffer, buffer ? count : 0, nullptr, nullptr);
+    ConvertWide(buffer, count, text.c_str());
     std::string result(buffer);
     delete[] buffer;
     return result;
