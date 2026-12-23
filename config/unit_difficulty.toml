@@ -2166,6 +2166,20 @@ discoveries = ["#1255 attempt1 natural defaultOb1: vf0183 exact, G60 calls auxil
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/TtlBtlHudCmnDialog"
+band = 2
+reason = "Claim #2100: 7 functions, vtable 0x14111ca88; the largest has 0xd9 bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x1408749e0..0x140874c34, from the vtable, the callers and the call lists two levels deep. 0x140874973 before it is a fragment of TtlBtlHudCharaTexture."
+scope_functions = ["0x1408749e0", "0x140874a00", "0x140874a40", "0x140874ab0", "0x140874ac0", "0x140874b00", "0x140874be0"]
+class_recovery = "partial"
+recovery_notes = "7/7 exact. Class name from the RTTI; the size 0x20 agrees with the member of HudCockpit. All other names are guesses. IsFinished and IsAccepted are folded with 0x1403a6290 and 0x1400433d0 and not listed. Open: +0x14 to +0x1f, which no function here touches."
+behavior = "A dialog with a question during a figure battle. The table has one entry, TB_SET_PARA_004: TtlBattleSetFigure asks with it whether the places are final. The answer stays until the dialog opens again."
+elapsed_hours = 0.1
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/TtlBtlHudHint"
 band = 2
 reason = "Claim #2097: 9 functions, vtable 0x14111d628; the largest has 0x116 bytes."

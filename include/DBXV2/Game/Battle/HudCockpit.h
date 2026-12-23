@@ -24,6 +24,7 @@
 #include "Game/Battle/HudSub_34.h"
 #include "Game/Battle/HudSub_39.h"
 #include "Game/Battle/HudText.h"
+#include "Game/Battle/TtlBtlHudCmnDialog.h"
 #include "Game/Battle/TtlBtlHudHint.h"
 #include "Game/Battle/TtlBtlHudMiniGame.h"
 #include "Game/Battle/TtlBtlHudProjection.h"
@@ -215,7 +216,8 @@ struct HudSub_64 { HudSub_64(); ~HudSub_64(); unsigned char m_data[0x38]; };  //
 typedef TtlBtlHudHint HudSub_65;
 static_assert(sizeof(HudSub_65) == 0x18, "member size");
 struct HudSub_66 { HudSub_66(); ~HudSub_66(); unsigned char m_data[0x20]; };  // XG::Game::Battle::TtlBtlHudTutorial::TtlBtlHudTutorial_ctor_or_dtor_2
-struct HudSub_67 { HudSub_67(); ~HudSub_67(); unsigned char m_data[0x20]; };  // XG::Game::Battle::TtlBtlHudCmnDialog::TtlBtlHudCmnDialog_ctor_or_dtor_2
+typedef TtlBtlHudCmnDialog HudSub_67;
+static_assert(sizeof(HudSub_67) == 0x20, "member size");
 
 // GUESS: names. Trivially destructible blocks the constructor initializes
 // inline between the out-of-line member constructors.

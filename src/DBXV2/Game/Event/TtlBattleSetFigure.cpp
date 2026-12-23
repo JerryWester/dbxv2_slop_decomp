@@ -395,7 +395,7 @@ void TtlBattleSetFigure::StateConfirm() {
         return;
     }
     if (GetPrevCount() == 0) m_confirm_step = 0;
-    Battle::TtlHudDialog& dialog = scene->m_dialog;
+    Battle::TtlBtlHudCmnDialog& dialog = scene->m_dialog;
     switch (m_confirm_step) {
         case 0:
             dialog.Open(0);

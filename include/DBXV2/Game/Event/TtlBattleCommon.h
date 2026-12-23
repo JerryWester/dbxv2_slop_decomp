@@ -2,6 +2,7 @@
 #include <deque>
 #include <vector>
 #include "Game/Battle/INetworkEvent.h"
+#include "Game/Battle/TtlBtlHudCmnDialog.h"
 #include "Game/Battle/TtlBtlHudHint.h"
 #include "Game/Battle/TtlBtlHudMiniGame.h"
 #include "Game/Battle/TtlBtlHudProjection.h"
@@ -69,18 +70,6 @@ public:
     void Func8961E0(int unk0);  // 0x1408961e0
     void Func8962F0();          // 0x1408962f0
     void Func8963F0();          // 0x1408963f0
-
-private:
-    void* m_unk00[1];
-};
-
-// The dialog that ends the placing of the figures.
-class TtlHudDialog {
-public:
-    void Close();             // 0x140874ab0
-    void Open(int unk0);      // 0x140874b00
-    int IsFinished();         // folded: 0x1403a6290
-    int IsAccepted();         // folded: 0x1400433d0
 
 private:
     void* m_unk00[1];
@@ -751,7 +740,7 @@ struct TtlBattleScene {
     unsigned char m_unk27c78[0x30];
     Battle::TtlBtlHudHint m_hint;                   // +0x27ca8
     unsigned char m_unk27cc0[0x20];
-    Battle::TtlHudDialog m_dialog;                  // +0x27ce0
+    Battle::TtlBtlHudCmnDialog m_dialog;            // +0x27ce0
 };
 
 struct TtlFadeTimer {

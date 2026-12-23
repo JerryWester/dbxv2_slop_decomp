@@ -5110,6 +5110,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/TtlBtlHudCmnDialog"
+complete = true
+inline_level = 2
+functions = [
+  "0x1408749e0", "0x140874a00", "0x140874a40", "0x140874ab0",
+  "0x140874ac0", "0x140874b00", "0x140874be0",
+]
+
+[[unit]]
 name = "Game/Battle/TtlBtlHudHint"
 complete = true
 inline_level = 2
