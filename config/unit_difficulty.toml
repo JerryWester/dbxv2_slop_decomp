@@ -11333,6 +11333,22 @@ discoveries = ["Claim #406 matched 2/2 functions (463/463 bytes) on attempt 1 wi
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/ILobbyObject"
+band = 4
+reason = "Issue #1800: the base class of everything that stands in the lobby map. All but Release, Update and GetMarkedText exact."
+scope_reviewed = false
+layout_known = true
+scope_notes = "0x1404aa380..0x1404abd70 without 0x1404ab2a0, which uses the online session, and its caller 0x1404ab040. The class CLobbyObjectManager starts at 0x1404abdc0."
+class_recovery = "partial"
+recovery_notes = "The whole layout to 0x360 is typed; RTTI makes the class the base of ILobbyChara, so the address-named calls 0x1404aa5d0..0x1404ab0c0 of ILobbyChara.h are methods of this class. Release: retail calls ReleasePhysics and ReleaseNotify and inlines only ReleaseModel, our compiler inlines all three. GetMarkedText: retail stops inlining the string destructor after the third icon. Update: the order of the loads for the two ends of the ray and of the operands of the last sum."
+behavior = "Numbers the object, holds its name, the text shown over it with icons and one of twenty marks, its place, velocity and angle, moves it through its physics body or by its velocity, and tests whether it is near or in view."
+elapsed_hours = 0.7
+iterations = 16
+discoveries = ["The unit is built with automatic inlining (inline_level 2): SetMark contains UpdateNameText, CreateNameText contains ShowNameText.", "GetText has to be written with two returns; a conditional expression makes cl add the offset last."]
+scope_functions = ["0x1404aa380", "0x1404aa440", "0x1404aa4a0", "0x1404aa510", "0x1404aa550", "0x1404aa5d0", "0x1404aa7d0", "0x1404aa860", "0x1404aaa60", "0x1404aaa70", "0x1404aaa80", "0x1404aaa90", "0x1404aaaa0", "0x1404aaab0", "0x1404aaac0", "0x1404aaad0", "0x1404aaae0", "0x1404aaaf0", "0x1404aab00", "0x1404aab10", "0x1404aab40", "0x1404aab50", "0x1404aabc0", "0x1404aabe0", "0x1404aabf0", "0x1404aac00", "0x1404aad30", "0x1404aad40", "0x1404aad50", "0x1404aad60", "0x1404aad80", "0x1404aae00", "0x1404aae80", "0x1404aae90", "0x1404aafb0", "0x1404aafc0", "0x1404aafd0", "0x1404aafe0", "0x1404aaff0", "0x1404ab000", "0x1404ab030", "0x1404ab050", "0x1404ab060", "0x1404ab070", "0x1404ab080", "0x1404ab090", "0x1404ab0a0", "0x1404ab0b0", "0x1404ab0c0", "0x1404ab0d0", "0x1404ab240", "0x1404ab270", "0x1404ab6b0", "0x1404ab820", "0x1404abce0", "0x1404abd70"]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Lobby/ILobbyChara"
 band = 4
 reason = "Issues #1691 (accessors, 49/56), #1711 (0x140489a30 to 0x14048fbf0, 88/101) and #1725 (0x140485ee0 to 0x140490a40, 102/130): the lobby character. The largest pending function has 0x9b1 bytes. 102/130 exact at inline_level 2."
