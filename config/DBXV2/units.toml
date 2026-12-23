@@ -6195,6 +6195,26 @@ functions = ["0x1402c6560", "0x1402c6590", "0x1402c65a0", "0x1402c65f0"]
 complete = false
 
 [[unit]]
+name = "Game/Common/CharaIk"
+inline_level = 2
+functions = [
+    "0x1402a0790",
+    "0x1402a07b0",
+    "0x1402a0800",
+    "0x1402a08c0",
+    "0x1402a08e0",
+]
+
+[[unit]]
+name = "Game/Common/CharaGaze"
+functions = [
+    "0x1402a1fe0",
+    "0x1402a2290",
+    "0x1402a22b0",
+    "0x1402a22c0",
+]
+
+[[unit]]
 name = "Game/Common/CharaImage"
 functions = [
     "0x1402a0bd0",

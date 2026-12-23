@@ -1,0 +1,41 @@
+#include "Game/Common/CharaIk.h"
+#include <cstddef>
+
+namespace XG {
+namespace Game {
+namespace Common {
+
+static_assert(sizeof(CharaIk) == 0x10, "size of Mob's allocation");
+
+CharaIk::CharaIk() : m_unk00(1), m_unk04(0), m_holder08(nullptr) {}
+
+CharaIk::~CharaIk() {
+    if (m_holder08 != nullptr) {
+        delete m_holder08;
+        m_holder08 = nullptr;
+    }
+}
+
+void CharaIk::Setup(IChara* chara, int kind) {
+    m_unk00 = 1;
+    if (m_holder08 != nullptr) {
+        delete m_holder08;
+        m_holder08 = nullptr;
+    }
+    m_holder08 = new (nullptr, -1, nullptr) Holder;
+    m_holder08->Setup(chara);
+    if (kind == 1) ChangeIkState(m_holder08->m_state00);
+    Restart();
+}
+
+void CharaIk::Restart() {
+    if (m_holder08 != nullptr) m_holder08->m_state00->m_restart254 = 1;
+}
+
+void CharaIk::SetEnable(int enable) {
+    if (m_holder08 != nullptr && m_holder08->m_state00 != nullptr) m_holder08->m_state00->m_enable04 = enable;
+}
+
+}  // namespace Common
+}  // namespace Game
+}  // namespace XG
