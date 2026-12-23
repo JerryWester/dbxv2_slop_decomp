@@ -64,7 +64,7 @@ HudSub_13::HudSub_13() : m_sprites(), m_plays(), m_texts(), m_written(), m_count
 HudSub_13::~HudSub_13() { Release(); }
 
 void HudSub_13::DrawTexts(Eva::EmDrawContext* context) {
-    for (HudText& text : m_texts) text.Draw(context);
+    for (HudText& text : m_texts.items) text.Draw(context);
 }
 
 void HudSub_13::DrawSprites() {
@@ -79,8 +79,8 @@ void HudSub_13::DrawSprites() {
 
 void HudSub_13::Release() {
     for (int i = 0; i < COUNT_NUM; ++i) {
-        m_texts[i].Release();
-        m_written[i].text = L"";
+        m_texts.items[i].Release();
+        m_written.items[i] = L"";
     }
     for (Sprite::Sprite*& sprite : m_sprites) {
         if (sprite) {
@@ -107,7 +107,7 @@ void HudSub_13::Init() {
     }
     SetShown(m_sprites[24], 1);
     for (int i = 0; i < COUNT_NUM; ++i) {
-        m_texts[i].SetVisible(1);
+        m_texts.items[i].SetVisible(1);
         m_counts[i] = 0;
     }
     for (Time& time : m_times) time.Clear();
@@ -130,7 +130,7 @@ void HudSub_13::Reset() {
     }
     SetShown(m_sprites[24], 1);
     for (int i = 0; i < COUNT_NUM; ++i) {
-        m_texts[i].SetVisible(1);
+        m_texts.items[i].SetVisible(1);
         m_counts[i] = 0;
     }
     for (Time& time : m_times) time.Clear();
@@ -223,17 +223,17 @@ void HudSub_13::UpdateCounts() {
         }
         const int index = kSources[i].text;
         if (index >= 0) {
-            HudText& text = m_texts[index];
+            HudText& text = m_texts.items[index];
             wchar_t buffer[8];
             Menu::sub_1402ab5d0(buffer, 8, L"%d", m_counts[index]);
             const unsigned int align = kSources[i].align < 0 ? 0 : kSources[i].align;
             if (text.IsReady()) {
                 text.SetAlign(align, 2);
-                if (m_written[index].text != buffer) text.SetHtmlText(buffer, 1);
+                if (m_written.items[index] != buffer) text.SetHtmlText(buffer, 1);
             } else {
                 text.InitHtml(buffer, 1, align, 2, 2048.0f, 32.0f, 1, 1, 0);
             }
-            m_written[index].text = buffer;
+            m_written.items[index] = buffer;
             if (m_sprites[i]) {
                 text.PlaceHtml(m_sprites[i], kNodes[i], EmMathConst::vZero, 1.0f, EmMathConst::vOne, 1);
             }

@@ -13804,7 +13804,7 @@ module = "DBXV2"
 name = "Game/Battle/HudSub_13"
 band = 3
 reason = "#1941: 14 functions, the largest with 975 bytes; sprite tables, three texts and a small state machine."
-deferred_reason = "#1941: the constructor clears the three HudText with memset before it constructs them, which cl does for a class whose default constructor is implicit; HudText has a written one (unit HudText, #1931). UpdateCounts (31.7% since the position of HudText::PlaceHtml is a reference, #1944): retail expands wmemcmp of the string comparison. Release: the order of the two pointer steps. UpdateTimes: rax and rcx exchanged in the last part of the unrolled loop."
+deferred_reason = "#1948: the constructor has the size and all instructions of retail (85.8%), but cl keeps this in rsi and the count 3 in rbp, retail the other way round; other forms of the loops in its body are worse. UpdateCounts (31.7% since the position of HudText::PlaceHtml is a reference, #1944): retail expands wmemcmp of the string comparison. Release: the order of the two pointer steps. UpdateTimes: rax and rcx exchanged in the last part of the unrolled loop."
 scope_reviewed = true
 layout_known = true
 scope_notes = "#1941: member of HudCockpit at +0x1a8d0, 0x368 bytes, no RTTI. The functions 0x1401d9700-0x1401daa5c; 0x1401d99f0 and 0x1401d9a20 are the array destructor calls that the compiler makes for the unwinding of the constructor."
@@ -13813,7 +13813,7 @@ class_recovery = "partial"
 recovery_notes = "#1941: 12 bodies written, 8 exact. All names are guesses; what the two counts are is not known from this class. The owner sets counts, times and sprites elsewhere."
 behavior = "Battle display for two sides with a count each: bars for the share of each count in the full count, the three numbers, bars for the time left, and marks that light up one after the other at 1/8, 1/4, 3/8 and 1/2 of the full count and once more when a fifth of the time is left."
 elapsed_hours = 0.15
-discoveries = ["#1941: one inline helper with the value as a parameter (SetShown(sprite, is_shown)) is expanded at all ten places of UpdateState; two helpers Show and Hide are expanded only once, cl calls them after that.", "#1941: a loop over two float pairs keeps the pointer comparison of retail when a member function Clear stores the two floats; assigning a new object gives a counted loop, memset another register for the zero.", "#1941: memset before an array of strings is constructed: the strings are members of a small struct with an implicit constructor."]
+discoveries = ["#1941: one inline helper with the value as a parameter (SetShown(sprite, is_shown)) is expanded at all ten places of UpdateState; two helpers Show and Hide are expanded only once, cl calls them after that.", "#1941: a loop over two float pairs keeps the pointer comparison of retail when a member function Clear stores the two floats; assigning a new object gives a counted loop, memset another register for the zero.", "#1941: memset before an array of strings is constructed: the strings are members of a small struct with an implicit constructor.", "#1948: the memset before the three HudText does not need an implicit constructor of HudText: the texts are the array member of a struct with an implicit constructor (43% to 79%), and the strings too, one struct with an array instead of an array of structs (85.8%). An implicit constructor of HudText itself gives the memset as well, but not the stored address of the array, and ObjectInfo, which calls 0x1406630e0, falls from 57% to 7%."]
 
 [[unit]]
 module = "DBXV2"

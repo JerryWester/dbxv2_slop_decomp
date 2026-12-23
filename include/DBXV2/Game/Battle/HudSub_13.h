@@ -47,7 +47,12 @@ private:
         int align;
     };
     struct Written {
-        std::wstring text;
+        std::wstring items[COUNT_NUM];
+    };
+    // Retail clears the texts before it constructs them, which cl does for the
+    // implicit constructor of a struct.
+    struct Texts {
+        HudText items[COUNT_NUM];
     };
     static const Source kSources[SPRITE_NUM];  // 0x140f878c0
     static const int kNodes[SPRITE_NUM];       // 0x140f879f0
@@ -66,8 +71,8 @@ private:
 
     Sprite::Sprite* m_sprites[SPRITE_NUM];  // +0x000
     Play m_plays[SPRITE_NUM];               // +0x0c8
-    HudText m_texts[COUNT_NUM];             // +0x190
-    Written m_written[COUNT_NUM];           // +0x2e0, what the texts show
+    Texts m_texts;                          // +0x190
+    Written m_written;                      // +0x2e0, what the texts show
     int m_counts[COUNT_NUM];                // +0x340
     Time m_times[SIDE_NUM];                 // +0x34c
     int m_states[SIDE_NUM];                 // +0x35c
