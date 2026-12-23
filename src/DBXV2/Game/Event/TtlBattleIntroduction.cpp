@@ -188,7 +188,7 @@ void TtlBattleIntroduction::Update() {
             if (TtlBattleScene* scene = g_1415681c0->m_scene) {
                 scene->Func1B9170();
                 scene->Func1B8FC0();
-                scene->m_image.Func880180();
+                scene->m_image.Load();
                 m_loading = 1;
             }
         }
@@ -402,7 +402,7 @@ void TtlBattleIntroduction::ShowFirstTeam() {
         if (TtlBattleScene* scene = system->m_scene) {
             scene->Func1B9170();
             scene->Func1B8FC0();
-            scene->m_image.Func880180();
+            scene->m_image.Load();
             m_loading = 1;
         }
     }
@@ -609,7 +609,7 @@ void TtlBattleIntroduction::StateLoad() {
         if (!scene->Func1B8FB0()) return;
         scene->Func1B8FE0();
         if (!scene->m_image.IsLoaded()) return;
-        scene->m_image.Func880290();
+        scene->m_image.CreateTextures();
         if (!scene->m_team_decision.Func891160()) return;
     }
     m_finished = 1;

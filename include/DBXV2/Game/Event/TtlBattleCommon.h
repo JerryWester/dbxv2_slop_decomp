@@ -4,6 +4,7 @@
 #include "Game/Battle/INetworkEvent.h"
 #include "Game/Battle/TtlBtlHudCmnDialog.h"
 #include "Game/Battle/TtlBtlHudHint.h"
+#include "Game/Battle/TtlBtlHudImage.h"
 #include "Game/Battle/TtlBtlHudMiniGame.h"
 #include "Game/Battle/TtlBtlHudProjection.h"
 #include "Game/Battle/TtlBtlHudPursuit.h"
@@ -154,16 +155,6 @@ class TtlBtlHudLoadVs {
 public:
     int IsReady();  // 0x140880850
     void Finish();  // folded: 0x14007b590
-
-private:
-    void* m_unk00[1];
-};
-
-class TtlBtlHudImage {
-public:
-    int IsLoaded();      // folded: 0x14029ab30
-    void Func880180();   // 0x140880180
-    void Func880290();   // 0x140880290
 
 private:
     void* m_unk00[1];
@@ -728,7 +719,6 @@ struct TtlBattleScene {
     Battle::TtlHudCommandTimer m_command_timer;     // +0x27a28
     unsigned char m_unk27a30[0x80];
     Battle::TtlBtlHudImage m_image;                 // +0x27ab0
-    unsigned char m_unk27ab8[0x1b8];
     Battle::TtlBtlHudTeamDecision m_team_decision;  // +0x27c70
     unsigned char m_unk27c78[0x30];
     Battle::TtlBtlHudHint m_hint;                   // +0x27ca8

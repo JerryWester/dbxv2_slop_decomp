@@ -5209,6 +5209,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/TtlBtlHudImage"
+complete = false
+functions = [
+  "0x14087fe50", "0x14087ff40", "0x14087ff70", "0x14087ffc0",
+  "0x140880090", "0x140880150", "0x140880180", "0x140880280",
+  "0x140880290", "0x140880300",
+]
+
+[[unit]]
 name = "Game/Battle/TtlBtlHudMiniGamePanel"
 complete = false
 inline_level = 2

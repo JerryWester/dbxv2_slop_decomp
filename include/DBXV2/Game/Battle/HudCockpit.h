@@ -27,6 +27,7 @@
 #include "Game/Battle/TtlBtlHudCharaTexture.h"
 #include "Game/Battle/TtlBtlHudCmnDialog.h"
 #include "Game/Battle/TtlBtlHudHint.h"
+#include "Game/Battle/TtlBtlHudImage.h"
 #include "Game/Battle/TtlBtlHudMiniGame.h"
 #include "Game/Battle/TtlBtlHudProjection.h"
 #include "Game/Battle/TtlBtlHudPursuit.h"
@@ -215,7 +216,8 @@ typedef TtlBtlHudSkill HudSub_61;
 static_assert(sizeof(HudSub_61) == 0x58, "member size");
 typedef TtlBtlHudPursuitTimer HudSub_62;
 static_assert(sizeof(HudSub_62) == 0x88, "member size");
-struct HudSub_63 { HudSub_63(); ~HudSub_63(); unsigned char m_data[0x1c0]; };  // XG::Game::Battle::TtlBtlHudImage::TtlBtlHudImage_ctor_or_dtor_2
+typedef TtlBtlHudImage HudSub_63;
+static_assert(sizeof(HudSub_63) == 0x1c0, "member size");
 struct HudSub_64 { HudSub_64(); ~HudSub_64(); unsigned char m_data[0x38]; };  // XG::Game::Battle::TtlBtlHudTeamDecision::TtlBtlHudTeamDecision_ctor_or_dtor_2
 typedef TtlBtlHudHint HudSub_65;
 static_assert(sizeof(HudSub_65) == 0x18, "member size");

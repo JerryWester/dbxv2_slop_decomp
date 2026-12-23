@@ -2211,6 +2211,22 @@ discoveries = ["std::wstring::assign(const wchar_t*) is out of line (0x140158980
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/TtlBtlHudImage"
+band = 3
+reason = "Claim #2119: 10 functions, vtable 0x14111d6d8; the largest has 0x298 bytes and searches an .emb archive by name."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x14087fe50..0x140880597, from the vtable, the callers and the call lists two levels deep."
+scope_functions = ["0x14087fe50", "0x14087ff40", "0x14087ff70", "0x14087ffc0", "0x140880090", "0x140880150", "0x140880180", "0x140880280", "0x140880290", "0x140880300"]
+class_recovery = "partial"
+recovery_notes = "7/10 exact. Class name from the RTTI; the size 0x1c0 agrees with the member of HudCockpit. All other names are guesses, the names of the effects come from the names of the icons."
+behavior = "The icons of the skill effects in a figure battle. There are three archives (skill_icon_p, _c and _e) with the same 17 icons: up and down for eight effects and one for the ninth. An icon is found in its archive by the name with the suffix of the set and .dds."
+elapsed_hours = 0.3
+discoveries = ["inline_level = 1 with an inline destructor, as in TtlBtlHudCharaTexture (#2111)."]
+deferred_reason = "CreateSet: retail expands string::assign(pointer, count) for the name in the loop, cl calls it in all forms tried (constructor, empty string with assign, nested conditions, search in a helper). GetEffectIcon: same size, only the registers of this and the jump table base are swapped. GetIcon: same size, retail sets the null result before the choice of the set."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/TtlBtlHudProjection"
 band = 3
 reason = "13 functions of up to 0x181 bytes: three panels with an animation table and a state machine; claim #2046"
