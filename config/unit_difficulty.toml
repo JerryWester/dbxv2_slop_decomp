@@ -10278,6 +10278,22 @@ deferred_reason = "Native lifetime bodies, complete virtual prototypes, original
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/FesTVManager"
+band = 3
+reason = "#2266: exploration; new class next to Menu/FesTVHUD (#1804), approved by the coordinator from the range scan of the lobby."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x1403ee1a0", "0x1403ee1b0", "0x1403ee320", "0x1403ee5a0", "0x1403ee5f0", "0x1403ee630", "0x1403ee6f0", "0x1403ee750", "0x1403ee790", "0x1403ee7b0", "0x1403ee7d0", "0x1403ee7e0", "0x1403ee820", "0x1403ee8d0", "0x1403ee8e0", "0x1403eea40", "0x1403eeb00", "0x1403eec30", "0x1403eecb0", "0x1403eef00", "0x1403eef80", "0x1403eefe0", "0x1403ef080"]
+scope_notes = "#2266: RTTI XG::Game::Lobby::FesTVManager : Singleton<FesTVManager> (+0x00) and Lobby::CProc<FesTVManager> (+0x08), vtables 0x141088928, 0x141088938, 0x141088950, 0x141088960; allocation 0xc0 in UserApp. All functions from 0x1403ee1a0 to 0x1403ef138. 0x1403ee1a0 (procedure of sub scene 0x13) and 0x1403ee7b0 (second condition) are only used as addresses."
+class_recovery = "partial"
+recovery_notes = "#2266: 23/23 functions exact, layout complete. The three data blocks at +0x58 to +0x68 (std::unique_ptr, freed without a destructor) are opaque; Menu::FesTV is declared here with only what the class calls."
+behavior = "The festival screen of the lobby maps 13 to 15 and of battle stage 0x40. Start takes over the data of one movie and restarts the steps: release everything, wait until the map or stage has the screen, make the button guide if asked for, then either make the FesTV movie from the data or load illust_496.emb, make its last texture and a sampler and set the procedure that draws it into the large scene canvas; then switch on the large scene texture and update movie and guide each frame until the player leaves the place, which releases everything again."
+elapsed_hours = 0.1
+iterations = 6
+discoveries = ["#2266: `if (p == nullptr) return 0; return p->F();` gives `jne L; xor eax,eax; ret; L: jmp F`; `if (p) return p->F(); return 0;` and the conditional expression give a direct `jne F`, one byte shorter.", "#2266: two SetProc calls in an if/else (not one call with a conditional expression) give the shared tail with only the address chosen before it.", "#2266: the viewport and the PostParam of a full screen rectangle have separate stack slots in retail: no block scopes around them.", "#2266: IsScreenMap and IsScreenStage are inlined in ProcWaitPlace and DrawPicture and still exist out of line, so the unit uses /Ob2 (inline_level = 2)."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Lobby/ICharaState"
 band = 2
 reason = "Issue #361: untouched prerequisite for #348, initial generated-only exploration rank 108/band 2/effort 8.70/low confidence. Full review establishes a coherent root interface plus actual CharaStateNull fallback, rather than a deleting-wrapper fragment. All seven listed functions match, 85/85 bytes; real null-state initialization provides the lifetime emission context. Constructor logic recovered from the factory is not counted as a separately matched function."

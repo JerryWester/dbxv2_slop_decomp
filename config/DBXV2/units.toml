@@ -4370,6 +4370,36 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Lobby/FesTVManager"
+complete = true
+inline_level = 2
+functions = [
+    "0x1403ee1a0",
+    "0x1403ee1b0",
+    "0x1403ee320",
+    "0x1403ee5a0",
+    "0x1403ee5f0",
+    "0x1403ee630",
+    "0x1403ee6f0",
+    "0x1403ee750",
+    "0x1403ee790",
+    "0x1403ee7b0",
+    "0x1403ee7d0",
+    "0x1403ee7e0",
+    "0x1403ee820",
+    "0x1403ee8d0",
+    "0x1403ee8e0",
+    "0x1403eea40",
+    "0x1403eeb00",
+    "0x1403eec30",
+    "0x1403eecb0",
+    "0x1403eef00",
+    "0x1403eef80",
+    "0x1403eefe0",
+    "0x1403ef080",
+]
+
+[[unit]]
 name = "Game/Lobby/ICharaState"
 complete = true
 functions = ["0x1400bd300", "0x1400bd2c0", "0x14001f580", "0x1400bd2f0", "0x1400ba9f0", "0x14001f590"]
