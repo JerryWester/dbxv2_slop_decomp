@@ -2,6 +2,7 @@
 #include <deque>
 #include <vector>
 #include "Game/Battle/INetworkEvent.h"
+#include "Game/Battle/TtlBtlHudMiniGame.h"
 #include "Game/Battle/TtlBtlHudProjection.h"
 #include "Game/Battle/TtlHudAnnounce.h"
 #include "Game/Battle/TtlHudCommandSkip.h"
@@ -44,34 +45,6 @@ private:
     void* m_unk00[3];
     int m_open;  // +0x18
     int m_unk1c;
-};
-
-// What the energy gauge of one player shows.
-struct TtlGaugeParam {
-    enum { kValueCount = 5 };
-
-    TtlGaugeParam() : m_values(), m_frame(0), m_frame_count(0), m_remote(0) {}
-
-    short m_values[kValueCount];
-    int m_frame;        // +0x0c
-    int m_frame_count;  // +0x10
-    int m_remote;       // +0x14 the values come from the other player
-};
-
-class TtlBtlHudMiniGame {
-public:
-    void SetScore(int team, int score);                   // 0x140889850
-    int Func889C80(int team);                             // 0x140889c80
-    int IsBusy();                                         // 0x140889cb0
-    int IsStopping(int team);                             // 0x140889cc0
-    int IsReady();                                        // 0x140889cd0
-    int IsWinnerShown();                                  // 0x140889ce0
-    int IsStopped(int team);                              // 0x140889cf0
-    int IsFinished();                                     // 0x140889d10
-    void Start(int score0, int score1);                   // 0x140889db0
-    void Close();                                         // 0x140889de0
-    void SetGauge(int team, const TtlGaugeParam* param);  // 0x14088a340
-    void ShowWinner(int team);                            // 0x14088aa50
 };
 
 // The energy ball of each team.
@@ -805,7 +778,6 @@ struct TtlBattleScene {
     Battle::TtlHudCardDetail m_card;                // +0x26518
     unsigned char m_unk26520[0x20];
     Battle::TtlBtlHudMiniGame m_minigame;           // +0x26540
-    unsigned char m_unk26541[0xbbf];
     Battle::TtlHudTeamBoard m_boards[2];            // +0x27100
     Battle::TtlBtlHudGenkiAtk m_genki;              // +0x27230
     unsigned char m_unk27238[0x528];

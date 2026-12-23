@@ -251,7 +251,7 @@ void TtlBattleMinigame_1::StateCharge() {
             if (Battle::g_14157f0b0->IsConnected() && team == 1) param.m_remote = 1;
             hud.SetGauge(team, &param);
             if (!hud.IsStopping(team)) {
-                if (m_charge.IsStopRequested(team) || (Func6195D0() && hud.Func889C80(0))) {
+                if (m_charge.IsStopRequested(team) || (Func6195D0() && hud.IsFull(0))) {
                     int rate = m_charge.GetRate(team);
                     int score = m_scores[team] * rate / 100;
                     hud.SetScore(team, score);
