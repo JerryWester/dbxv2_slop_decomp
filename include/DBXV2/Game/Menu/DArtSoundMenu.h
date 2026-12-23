@@ -13,6 +13,7 @@ public:
     ~DArtSoundMenu() override;                        // ??_G 0x1404dc340
     void vf09(float elapsed) override;                // folded: 0x1404dcad0
     void vf11(Eva::EmDrawContext* context) override;  // folded: 0x1404dc3e0
+    int IsFinished();                                 // folded: 0x1403bdba0
 
 private:
     void StateOpen();    // 0x1404dc4c0: uses the save system, not written

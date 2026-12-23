@@ -39,6 +39,7 @@ public:
     int vf07() override;
     void vf09(float elapsed) override;
     void vf11(Eva::EmDrawContext* context) override;
+    void sub_1404ec410(int visible);  // GUESS: 0 while a movie covers the book
 private:
     // GUESS: name. Initial procedure state (0x1404ebb20).
     void StateStart();

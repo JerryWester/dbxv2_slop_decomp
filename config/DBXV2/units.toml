@@ -7086,6 +7086,20 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Menu/DArtMovieViewer"
+complete = false
+functions = [
+  "0x1404d4ad0", "0x1404d4d10", "0x1404d4f20", "0x1404d4f70",
+  "0x1404d4fb0", "0x1404d5180", "0x1404d51e0", "0x1404d5230",
+  "0x1404d55d0", "0x1404d5c00", "0x1404d5d60", "0x1404d61b0",
+  "0x1404d6380", "0x1404d64d0", "0x1404d6620", "0x1404d66b0",
+  "0x1404d6720", "0x1404d6830", "0x1404d69b0", "0x1404d6af0",
+  "0x1404d6f60", "0x1404d70d0", "0x1404d7230", "0x1404d74d0",
+  "0x1404d7640", "0x1404d77c0", "0x1404d7990", "0x1404d7a40",
+  "0x1404d7cf0", "0x1404d8120", "0x1404d8360", "0x1404d8660",
+]
+
+[[unit]]
 name = "Game/Menu/DArtOptionMenu"
 complete = true
 inline_level = 2

@@ -25,6 +25,8 @@ ImageFull::ImageFull()
     sub_140790710()->GetTextureSet(20)->SetCount(0);
 }
 
+inline ImageFull::~ImageFull() {}
+
 inline void ImageFull::CallMovie(std::uintptr_t member) {
     if (m_ui40) m_ui40->interface->set_member(m_ui40, member, nullptr, 0, nullptr);
 }

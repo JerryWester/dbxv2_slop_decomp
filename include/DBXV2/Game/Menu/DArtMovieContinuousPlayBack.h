@@ -53,6 +53,10 @@ public:
     void ShowGuide();    // 0x1404d0e60
     void HideGuide();    // 0x1404d0d90
     void ToggleGuide();  // 0x1404d1ea0
+    // Folded with functions of the slide show. GUESS: the meaning is open; the
+    // viewer takes no input while the first is not 0.
+    int sub_1404cb5f0();
+    int sub_1404cae90();
 
 private:
     enum {  // for SetStateMask
