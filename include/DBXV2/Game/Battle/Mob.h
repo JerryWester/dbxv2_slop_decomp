@@ -43,6 +43,7 @@ class EmDrawContext;
 namespace Game {
 namespace Battle {
 namespace Core {
+class BtlStats;
 class MainSystem;
 }
 
@@ -1596,6 +1597,7 @@ public:
 
 private:
     friend int IsIdleAction(int bacId, const Mob* mob);
+    friend class Core::BtlStats;
     friend class Core::MainSystem;
     friend class HitCheck;
     friend class MobGrab;

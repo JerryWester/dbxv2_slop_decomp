@@ -11407,6 +11407,19 @@ deferred_reason = "Released in #660 during triage: a standalone MaterialCallback
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/Core/BtlStats"
+band = 3
+reason = "#1794: statistics of a battle, mostly small counters under a lock; lists and hash maps in the record, which has compiler-generated constructor, destructor and assignment."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x140175db0", "0x140175e90", "0x140175ff0", "0x140175d10", "0x140176ed0", "0x140176f10", "0x140176fb0", "0x140176fd0", "0x140177040", "0x140177050", "0x1401770b0", "0x140177190", "0x1401771b0", "0x1401771d0", "0x140177250", "0x140177280", "0x1401773a0", "0x140177530", "0x1401775f0", "0x1401776b0", "0x140177770", "0x1401777d0", "0x1401778d0", "0x140177930", "0x140177a90", "0x140177b00", "0x140177c30", "0x140177cb0", "0x140177d90", "0x140177f10", "0x140177fd0", "0x140178130", "0x1401781f0", "0x1401782b0", "0x140178370", "0x140178430", "0x1401784f0", "0x1401785b0", "0x1401786f0", "0x1401787b0", "0x140178810", "0x140178880", "0x140178940", "0x140178a10", "0x140178b10", "0x140178bc0", "0x140178c80", "0x140178d90", "0x140178df0", "0x140178e70", "0x140178ed0", "0x140179000", "0x140179060", "0x1401790d0", "0x140179140", "0x1401791b0", "0x140179220", "0x140179290", "0x140179300", "0x140179370", "0x1401793e0", "0x1401794a0", "0x140179560", "0x1401795d0", "0x140179690", "0x140179750", "0x140179810", "0x1401799d0", "0x140179b50", "0x140179c30", "0x140179cf0", "0x140179db0", "0x140179e90", "0x140179f70", "0x14017a050", "0x14017a2d0"]
+scope_notes = "#1794: RTTI class XG::Game::Battle::Core::BtlStats, a Singleton at dat_14157f0b8 with a Monitor and two sets of 14 records of 0xbd8 bytes. Record layout from the constructor, the assignment operator and both resets. The operator= of a hash map at 0x140175f00 is STL and left out."
+class_recovery = "partial"
+recovery_notes = "#1794: all 76 listed functions written. Not exact: GetHits, AddDefeat, UpdateTotals and AddHit differ in register choice or the order of two loads only; AddUsedSkill has std::unordered_map::find inlined where the game calls it. The class and layout sizes are checked; many counters are only named by their offset, and the second set of records has no known reader yet."
+behavior = "Counts attacks, hits by kind, slot and target, defeats, combos, damage, stamina, guards, items, skills used and combination attacks for each of 14 fighters, and sends what the local player did to the user log."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/Core/MainSystem"
 band = 4
 reason = "Issue #408: DBXV2 prospective exploration rank 1174 (band 3, effort 13.34, low confidence; ready=0, rebuild=0; skipped Game/Menu/{LoginBonus,PhotoShop,ShopPopup} ranks 1168/1171/1172 while #403 Game/Menu/OggyBase is open). Both functions (~MainSystem 414B, ??_GMainSystem 60B; 474/474 bytes) match 100% exact on attempt 3 with MSVC v141 (19.16.27054, /Ob1)."
