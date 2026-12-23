@@ -5,6 +5,7 @@
 #include "Eva/EmModel.h"
 #include "Eva/Skeleton.h"
 #include "Game/Common/Chara.h"
+#include "Game/Lobby/CConfig.h"
 #include "Game/Lobby/CMapAdaptor.h"
 #include "Game/Lobby/CameraManager.h"
 #include "Game/Lobby/CharaRide.h"
@@ -44,24 +45,6 @@ namespace Lobby {
 
 void sub_1404a5130(const Eva::EmVector* rotation, float* pitch, float* yaw);  // 0x1404a5130
 int sub_1404a4bc0(const Eva::EmVector* move, const Eva::EmVector* normal);    // 0x1404a4bc0
-
-// XG::Game::Lobby::CConfig. GUESS: the meaning of the members.
-class CConfig : public CSingleton<CConfig> {
-public:
-    CConfig();  // 0x1403d0da0
-    int sub_14029dfa0();                  // 0x14029dfa0 (folded) GUESS: whether models may be simplified
-    float sub_1403d0e80(bool is_second);  // 0x1403d0e80 GUESS: where the second or third level begins
-
-    unsigned char m_pad08[0x74];
-    int m_unk7c;  // +0x7c whether characters outside of the view are left out
-    int m_unk80;  // +0x80 and those behind the map
-    unsigned char m_pad84[0x10];
-    float m_unk94;  // +0x94 GUESS: players further away are hidden
-    unsigned char m_pad98[0x54];
-    int m_unkec;  // +0xec whether the level of detail is used
-    unsigned char m_padf0[0x40];
-};
-static_assert(sizeof(CConfig) == 0x130, "CConfig size");
 
 // XG::Game::Lobby::CLobbyObjNameView. Only the call below is known.
 class CLobbyObjNameView : public CSingleton<CLobbyObjNameView> {
@@ -2439,11 +2422,11 @@ void ILobbyChara::sub_14048fcd0() {
     if (m_data510 == nullptr || sub_1404a58e0(m_data510->m_id) == 0) {
         return;
     }
-    if (config->sub_14029dfa0() == 0 || config->m_unkec == 0) {
+    if (config->IsLodAllowed() == 0 || config->m_uses_lod == 0) {
         return;
     }
-    float second = config->sub_1403d0e80(false);
-    float third = config->sub_1403d0e80(true);
+    float second = config->GetLodDistance(0);
+    float third = config->GetLodDistance(1);
     Common::CharaLodParam param;
     param.camera = CameraManager::GetInstance()->GetCamera();
     param.interval = 0.0f;

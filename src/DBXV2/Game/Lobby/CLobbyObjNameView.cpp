@@ -4,6 +4,7 @@
 #include "Eva/EmSprite.h"
 #include "Eva/EmTextureContainer.h"
 #include "Eva/IEmSpriteNode.h"
+#include "Game/Lobby/CConfig.h"
 #include "Game/Lobby/CLobbyObjectManager.h"
 #include "Game/Lobby/ILobbyObject.h"
 #include "XG/OggyManager.h"
@@ -13,20 +14,6 @@ namespace Game {
 namespace Lobby {
 
 extern const int dat_14109dbb8;  // -1
-
-// XG::Game::Lobby::CConfig. GUESS: the meaning of the members.
-class CConfig : public CSingleton<CConfig> {
-public:
-    CConfig();             // 0x1403d0da0
-    int* sub_1403d0ed0();  // 0x1403d0ed0 whether names are shown
-
-    unsigned char m_pad08[0x54];
-    unsigned int m_name_max;  // +0x5c, names drawn at once
-    unsigned char m_pad60[0x70];
-    int m_unkd0;              // +0xd0 whether the names of hidden characters are shown too
-    unsigned char m_padd4[0x5c];
-};
-static_assert(sizeof(CConfig) == 0x130, "CConfig size");
 
 // XG::Game::Lobby::CResourceAdaptor, vtable 0x141082800.
 class CResourceAdaptor : public CSingleton<CResourceAdaptor> {
@@ -94,7 +81,7 @@ void CLobbyObjNameView::Release() {
 }
 
 void CLobbyObjNameView::Draw(Eva::EmDrawContext* context) {
-    if (*CConfig::GetInstance()->sub_1403d0ed0() == 0) {
+    if (CConfig::GetInstance()->AreNamesShown() == 0) {
         return;
     }
     CConfig* config = CConfig::GetInstance();
@@ -179,7 +166,7 @@ void CLobbyObjNameView::sub_1404047c0(Common::Message::TextDraw* text) {
 }
 
 void CLobbyObjNameView::ShowNames() {
-    if (*CConfig::GetInstance()->sub_1403d0ed0() == 0) {
+    if (CConfig::GetInstance()->AreNamesShown() == 0) {
         return;
     }
     CLobbyObjectManager* objects = CLobbyObjectManager::GetInstance();

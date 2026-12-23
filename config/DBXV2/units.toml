@@ -4314,6 +4314,17 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Lobby/CConfig"
+complete = true
+functions = [
+  "0x1403d0da0", "0x1403d0de0", "0x1403d0e20",
+  "0x1403d0e40", "0x1403d0e50", "0x1403d0e60", "0x1403d0e80",
+  "0x1403d0ea0", "0x1403d0eb0", "0x1403d0ec0", "0x1403d0ed0",
+  "0x1403d0ee0", "0x1403d1190", "0x1403d11a0", "0x1403d11b0",
+  "0x1403d11c0", "0x1403d1260",
+]
+
+[[unit]]
 name = "Game/Lobby/CControlAdaptor"
 complete = true
 functions = [

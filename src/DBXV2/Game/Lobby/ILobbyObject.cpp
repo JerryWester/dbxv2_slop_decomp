@@ -7,6 +7,7 @@
 #include "Afx/Profile.h"
 #include "Game/Common/FrameTiming.h"
 #include "Game/Common/Message/TextDraw.h"
+#include "Game/Lobby/CConfig.h"
 #include "Game/Lobby/CLobbyObjectManager.h"
 #include "Game/Lobby/CMapAdaptor.h"
 #include "Game/Lobby/CPhysicsManager.h"
@@ -30,19 +31,6 @@ namespace Lobby {
 float sub_1404474e0(float angle, float target, float step);  // 0x1404474e0 turns an angle towards another
 
 class CMap;
-
-// XG::Game::Lobby::CConfig. GUESS: the meaning of the members.
-class CConfig : public CSingleton<CConfig> {
-public:
-    CConfig();              // 0x1403d0da0
-    int* sub_1403d0ed0();   // 0x1403d0ed0 whether names are shown
-
-    unsigned char m_pad08[0x100];
-    float m_view_distance;  // +0x108
-    float m_view_cosine;    // +0x10c
-    unsigned char m_pad110[0x20];
-};
-static_assert(sizeof(CConfig) == 0x130, "CConfig size");
 
 // XG::Game::Lobby::CLobbyObjNameView, which draws the names.
 class CLobbyObjNameView : public CSingleton<CLobbyObjNameView> {
@@ -91,7 +79,7 @@ ILobbyObject::ILobbyObject() {
 ILobbyObject::~ILobbyObject() { Release(); }
 
 void ILobbyObject::ShowNameText() {
-    if (*CConfig::GetInstance()->sub_1403d0ed0() && m_name_text) {
+    if (CConfig::GetInstance()->AreNamesShown() && m_name_text) {
         vf10();
     }
 }

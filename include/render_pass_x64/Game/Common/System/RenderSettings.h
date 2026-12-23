@@ -35,6 +35,7 @@ struct RENDERPASS_API RenderSettingDesc {
     int GetDoFQuality(int quality) const;
     int GetGlareQuality() const;
     float GetMapLODMul() const;
+    unsigned int GetCharaDrawLimitNum() const;
 
     unsigned int unk00;
     unsigned int unk04;  // map LOD level

@@ -13357,6 +13357,22 @@ scope_functions = ["0x1403b2740", "0x1403b2750", "0x1403b2790", "0x1403b2910", "
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/CConfig"
+band = 2
+reason = "#2264: 17 functions, one of 673 bytes that only sets defaults, the others small."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#2264: 0x1403d0da0-0x1403d1265, RTTI vtable 0x1410861b0, base CSingleton<CConfig>. 0x1403d0e30 (+0x2c) is folded with COggyPlayer::GetPositionY and listed there; +0xe8 is read through the folded 0x14029dfa0. 0x1403d1270 behind the class is Job::Functor code for CControl; 0x1403d1360-0x1403d1a35 are string vectors that other classes share. Both stay out."
+scope_functions = ["0x1403d0da0", "0x1403d0de0", "0x1403d0e20", "0x1403d0e40", "0x1403d0e50", "0x1403d0e60", "0x1403d0e80", "0x1403d0ea0", "0x1403d0eb0", "0x1403d0ec0", "0x1403d0ed0", "0x1403d0ee0", "0x1403d1190", "0x1403d11a0", "0x1403d11b0", "0x1403d11c0", "0x1403d1260"]
+class_recovery = "partial"
+recovery_notes = "#2264: 17/17 exact. Size 0x130 from the object; all members typed from the defaults, whose meaning is known only for those that CLobbyObjNameView, ILobbyObject and ILobbyChara use. The two clip distances are a guess from their values and the cameras that read them. All names are guesses."
+behavior = "Settings of the lobby: defaults for camera, names, culling and levels of detail, with the number of characters from the render settings. The distances of the two levels of detail keep their order when one is set."
+elapsed_hours = 0.3
+iterations = 4
+discoveries = ["#2264: SetLodDistance is expanded in Reset and called by itself, so it is an inline function in front of Reset at /Ob1; inline_level 2 also expands Reset in the constructor. Reset asks for the number of characters twice and drops the second result."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Lobby/CControlAdaptor"
 band = 2
 reason = "Issue #1874: hands questions on to the control of the lobby that runs. All 16 listed functions exact."
