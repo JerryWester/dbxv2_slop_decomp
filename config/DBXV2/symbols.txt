@@ -40626,11 +40626,11 @@
 0x140878fa0 0x5e ?UpdatePosition@TtlHudEmotion@Battle@Game@XG@@AEAAXXZ kind=func
 0x140879000 0x32a ?UpdateState@TtlHudEmotion@Battle@Game@XG@@AEAAXM@Z kind=func
 0x140879330 0x2b0 ?UpdateInput@TtlHudEmotion@Battle@Game@XG@@AEAAXXZ kind=func
-0x1408795e0 0x14 sub_1408795e0 kind=leaf
-0x140879600 0xb sub_140879600 kind=leaf
+0x1408795e0 0x14 ??0TtlHudFader@Battle@Game@XG@@QEAA@XZ kind=leaf
+0x140879600 0xb ??1TtlHudFader@Battle@Game@XG@@UEAA@XZ kind=leaf
 0x140879610 0x31 ??_GTtlHudFader@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x140879650 0x7 sub_140879650 kind=leaf
-0x140879660 0x76 sub_140879660 kind=leaf
+0x140879650 0x7 ?Reset@TtlHudFader@Battle@Game@XG@@QEAAXXZ kind=leaf
+0x140879660 0x76 ?Update@TtlHudFader@Battle@Game@XG@@QEAAXM@Z kind=leaf
 0x1408796e0 0x1b sub_1408796e0 kind=leaf
 0x140879700 0x56 XG::Game::Battle::TtlBtlHudFigureDetail::TtlBtlHudFigureDetail_ctor_or_dtor_1 kind=func  # guess
 0x140879760 0x80 ??_GTtlBtlHudFigureDetail@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium

@@ -505,6 +505,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/TtlHudFader"
+complete = true
+inline_level = 2
+functions = [
+  "0x1408795e0", "0x140879600", "0x140879610", "0x140879650",
+  "0x140879660",
+]
+
+[[unit]]
 name = "Game/Common/CmnDemoRender"
 complete = false
 functions = [

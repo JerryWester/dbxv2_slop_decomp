@@ -2293,6 +2293,20 @@ deferred_reason = "14/16 exact. The constructor differs only because cl expands 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/TtlHudFader"
+band = 1
+reason = "Claim #2088: 5 functions, vtable 0x14111d120; the largest has 0x76 bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x1408795e0..0x1408796d5. The function after it, 0x1408796e0, belongs to another class (its own vtable)."
+scope_functions = ["0x1408795e0", "0x140879600", "0x140879610", "0x140879650", "0x140879660"]
+class_recovery = "partial"
+recovery_notes = "5/5 exact. Class name from the RTTI, all other names are guesses. FadeIn, FadeOut, IsHidden and GetAlpha of the header are only known expanded in TtlBtlHudPursuitTimer."
+behavior = "Blends a display of the battle in and out: hidden, fade in, shown, fade out. The way takes a sixth of a second. TtlBtlHudPursuitTimer, TtlHudTeamGauge and TtlHudTimer have one."
+elapsed_hours = 0.1
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Common/CmnDemoRender"
 band = 4
 reason = "constructor of 0x55b bytes with the whole post effect state, four jobs and the render pass (#2049)"
