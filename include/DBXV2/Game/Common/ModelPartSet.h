@@ -59,7 +59,7 @@ public:
     void ReleaseLod(int lod);                      // 0x14029d910
 
 private:
-    friend struct CharaUnk30;  // the materials of all parts, 0x14027abd0 and 0x14027ad60
+    friend struct CharaResourceBase;  // the materials of all parts, 0x14027abd0 and 0x14027ad60
 
     ModelPartResource* m_parts[PART_NUM];      // +0x00 owned
     std::list<AttachResource*> m_attachments;  // +0x50 owned

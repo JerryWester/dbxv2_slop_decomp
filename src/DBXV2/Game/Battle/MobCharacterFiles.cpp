@@ -68,7 +68,7 @@ int sub_140195d60(const void* file);
 
 namespace {
 
-inline FilesResource* Resource(Common::CharaUnk30* resource) {
+inline FilesResource* Resource(Common::CharaResourceBase* resource) {
     return reinterpret_cast<FilesResource*>(resource);
 }
 
@@ -108,7 +108,7 @@ __forceinline void MobCharacterFiles::ResetInline(int slot) {
 
 // 0x140113ba0
 MobCharacterFiles::MobCharacterFiles(int kind)
-    : m_resource00(new (nullptr, -1, nullptr) Common::CharaUnk30()), m_table08(SLOT_COUNT), m_state28(0), m_owns2c(1), m_monitor30(0) {
+    : m_resource00(new (nullptr, -1, nullptr) Common::CharaResourceBase()), m_table08(SLOT_COUNT), m_state28(0), m_owns2c(1), m_monitor30(0) {
     if (m_resource00 != nullptr) {
         m_resource00->m_unkc8 = kind;
     }

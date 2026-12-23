@@ -44,11 +44,11 @@ namespace Game {
 namespace Common {
 
 // 0x14027bd40
-Chara::Chara(CharaUnk30* owner, const XG::Eva::EmMatrix& world, int attach, int world_index)
+Chara::Chara(CharaResourceBase* owner, const XG::Eva::EmMatrix& world, int attach, int world_index)
     : m_monitor(0),
       m_unk30(owner),
       m_skeleton(owner->m_skeletons[owner->m_index]),
-      m_unk40(owner->m_has_unka8 ? owner->m_unka8[owner->m_index] : nullptr),
+      m_unk40(owner->m_param.m_unk2c ? owner->m_unka8[owner->m_index] : nullptr),
       m_obj48(nullptr),
       m_obj50(nullptr),
       m_unk5a0(1),
@@ -224,7 +224,7 @@ Chara::Chara(CharaUnk30* owner, const XG::Eva::EmMatrix& world, int attach, int 
     if (g_chara_costume_db != nullptr) {
         CharaCostumeTable* table = g_chara_costume_db->GetTable();
         if (table != nullptr) {
-            const CharaCostumeEntry* entry = table->Find(m_unk30->m_chara_code, m_unk30->m_costume);
+            const CharaCostumeEntry* entry = table->Find(m_unk30->m_param.m_chara00, m_unk30->m_costume);
             if (entry != nullptr) {
                 m_unk720 = entry->unk18;
             }
@@ -245,7 +245,7 @@ Chara::Chara(CharaUnk30* owner, const XG::Eva::EmMatrix& world, int attach, int 
 
     XG::Eva::IEmColorFadeEngineHolder* holder = XG::Eva::IEmColorFadeEngineHolder::GetInstance();
     CharaColorFadeDesc desc = {0x10, 0x20};
-    m_color_fade_engine = holder->CreateEngine(XG::Game::GetCharacterCode(owner->m_chara_code), &desc, nullptr);
+    m_color_fade_engine = holder->CreateEngine(XG::Game::GetCharacterCode(owner->m_param.m_chara00), &desc, nullptr);
     if (m_color_fade_engine != nullptr) {
         XG::Eva::IEmColorFadeEngine* engine = static_cast<XG::Eva::IEmColorFadeEngine*>(m_color_fade_engine);
         m_unk30->AddColorFade(engine);
@@ -475,7 +475,7 @@ int Chara::vf30() {
     if (m_unk30 == nullptr) {
         return -1;
     }
-    return m_unk30->m_chara_code;
+    return m_unk30->m_param.m_chara00;
 }
 
 // [31] 0x140281610
@@ -702,7 +702,7 @@ int Chara::vf32() {
     if (m_unk30 == nullptr || m_unk30->m_data == nullptr) {
         return -1;
     }
-    int code = m_unk30->m_chara_code;
+    int code = m_unk30->m_param.m_chara00;
     return code == 0x66 || code == 0x67 ? 1 : m_unk30->m_data->unk2c;
 }
 
@@ -1018,7 +1018,7 @@ void Chara::vf28() {
         }
     }
     std::memset(m_arr370, 0, sizeof(m_arr370));
-    vf26(m_unk30->m_unkd4);
+    vf26(m_unk30->m_param.m_costume04);
 }
 
 // [34] 0x140284020 Moves every part to another world.
@@ -1818,7 +1818,7 @@ int Chara::vf108(const XG::Eva::EmCamera* camera, float scale, int fixed, int ne
 // Takes the skeleton of the resource, which has just been loaded.
 __forceinline void Chara::LoadSkeleton() {
     m_skeleton = m_unk30->m_skeletons[m_unk30->m_index];
-    m_unk40 = m_unk30->m_has_unka8 ? m_unk30->m_unka8[m_unk30->m_index] : nullptr;
+    m_unk40 = m_unk30->m_param.m_unk2c ? m_unk30->m_unka8[m_unk30->m_index] : nullptr;
     for (int i = 0; i < 0x23; ++i) {
         m_node_slot4e0[i] = vf64(XG::Game::GetCharaNodeSlotName(i));
     }
@@ -3137,7 +3137,7 @@ void Chara::vf02(float dt) {
         const CharaAnimation* anim = m_arr58[12 + i];
         if (anim != nullptr && (anim->m_flagsa4 & CharaAnimation::FLAG_PLAYING)) {
             int chara = m_unk5c8;
-            const CharaUnk30* owner = m_unk30;
+            const CharaResourceBase* owner = m_unk30;
             if (chara < 0) {
                 chara = owner->m_unkc8;
             }
@@ -3150,7 +3150,7 @@ void Chara::vf02(float dt) {
         const CharaAnimation* anim = m_arr58[66 + i];
         if (anim != nullptr && (anim->m_flagsa4 & CharaAnimation::FLAG_PLAYING)) {
             int chara = m_unk5c8;
-            const CharaUnk30* owner = m_unk30;
+            const CharaResourceBase* owner = m_unk30;
             if (chara < 0) {
                 chara = owner->m_unkc8;
             }
@@ -3179,7 +3179,7 @@ void Chara::vf02(float dt) {
                         continue;
                     }
                 }
-            } else if (!IsTransformedCode(m_unk30->m_chara_code) && m_arr58[0] != nullptr && m_arr58[5] != nullptr) {
+            } else if (!IsTransformedCode(m_unk30->m_param.m_chara00) && m_arr58[0] != nullptr && m_arr58[5] != nullptr) {
                 continue;
             }
         }
@@ -3323,7 +3323,7 @@ extern float g_chara_body_step_scale;  // dat_14148a290 0.5 (GUESS: name)
 // ---- setup ----
 
 // [0] 0x14027d1d0 Gives the character another resource and builds everything again.
-void Chara::vf00(CharaUnk30* owner) {
+void Chara::vf00(CharaResourceBase* owner) {
     if (m_color_fade_engine != nullptr) {
         XG::Eva::IEmColorFadeEngine* engine = static_cast<XG::Eva::IEmColorFadeEngine*>(m_color_fade_engine);
         m_unk30->RemoveColorFade(engine);
@@ -3363,7 +3363,7 @@ void Chara::vf00(CharaUnk30* owner) {
 
     m_unk30 = owner;
     m_skeleton = owner->m_skeletons[owner->m_index];
-    m_unk40 = owner->m_has_unka8 ? owner->m_unka8[owner->m_index] : nullptr;
+    m_unk40 = owner->m_param.m_unk2c ? owner->m_unka8[owner->m_index] : nullptr;
     m_unk5a0 = 1;
     m_unk5a4 = 0;
     m_body_shape5b8 = 0;
@@ -3452,7 +3452,7 @@ void Chara::vf00(CharaUnk30* owner) {
     if (g_chara_costume_db != nullptr) {
         CharaCostumeTable* table = g_chara_costume_db->GetTable();
         if (table != nullptr) {
-            const CharaCostumeEntry* entry = table->Find(m_unk30->m_chara_code, m_unk30->m_costume);
+            const CharaCostumeEntry* entry = table->Find(m_unk30->m_param.m_chara00, m_unk30->m_costume);
             if (entry != nullptr) {
                 m_unk720 = entry->unk18;
             }
@@ -3473,7 +3473,7 @@ void Chara::vf00(CharaUnk30* owner) {
     {
         XG::Eva::IEmColorFadeEngineHolder* holder = XG::Eva::IEmColorFadeEngineHolder::GetInstance();
         CharaColorFadeDesc desc = {0x10, 0x20};
-        m_color_fade_engine = holder->CreateEngine(XG::Game::GetCharacterCode(owner->m_chara_code), &desc, nullptr);
+        m_color_fade_engine = holder->CreateEngine(XG::Game::GetCharacterCode(owner->m_param.m_chara00), &desc, nullptr);
         if (m_color_fade_engine != nullptr) {
             XG::Eva::IEmColorFadeEngine* engine = static_cast<XG::Eva::IEmColorFadeEngine*>(m_color_fade_engine);
             m_unk30->AddColorFade(engine);
@@ -4099,7 +4099,7 @@ void Chara::CalcBodyHeight() {
     if (anim == nullptr || !(anim->m_flagsa4 & CharaAnimation::FLAG_PLAYING)) {
         return;
     }
-    const CharaUnk30* owner = m_unk30;
+    const CharaResourceBase* owner = m_unk30;
     int own = m_unk5c8;
     int shared = owner->m_unkc8;
     int chara = own < 0 ? shared : own;
@@ -4371,7 +4371,7 @@ void Chara::FindStainTechniques() {
 int Chara::IsCompatiblePart(int part, int by, int variant) {
     int part_set = -1;
     int by_set = -1;
-    if (IsTransformedCode(m_unk30->m_chara_code)) {
+    if (IsTransformedCode(m_unk30->m_param.m_chara00)) {
         if (m_arr370[by] != nullptr) {
             by_set = m_arr370[by]->m_part_set218;
         }
@@ -4935,7 +4935,7 @@ void Chara::UpdateHiddenMaterials() {
     }
 
     // The hair (part 5) of a transformed character can come with its own one.
-    if (!IsTransformedCode(m_unk30->m_chara_code)) {
+    if (!IsTransformedCode(m_unk30->m_param.m_chara00)) {
         return;
     }
     const CharaDataFile* data = m_unk30->m_data;

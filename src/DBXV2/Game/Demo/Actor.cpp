@@ -466,7 +466,7 @@ void Actor::Load(const FileHeader* file) {
                 actor->m_created34 = sub_1402900c0(actor->m_code24);
                 actor->m_second38 = second;
                 actor->m_third3c = third;
-                actor->m_resource18 = new (nullptr, -1, nullptr) Common::CharaUnk30;
+                actor->m_resource18 = new (nullptr, -1, nullptr) Common::CharaResourceBase;
                 actor->m_chara08 = chara;
                 actor->m_given20 = 1;
             }
@@ -510,7 +510,7 @@ void Actor::Load(const FileHeader* file) {
             actor->m_created34 = sub_1402900c0(code);
             actor->m_second38 = second;
             actor->m_third3c = third;
-            actor->m_resource18 = new (nullptr, -1, nullptr) Common::CharaUnk30;
+            actor->m_resource18 = new (nullptr, -1, nullptr) Common::CharaResourceBase;
             actor->m_given20 = 0;
             actor->m_avatar30 = avatar;
             if (actor->m_second38 || actor->m_third3c) {

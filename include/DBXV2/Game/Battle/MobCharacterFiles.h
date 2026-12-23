@@ -10,7 +10,7 @@ struct EAN_HEADER;
 namespace Game {
 namespace Common {
 struct CharaResourceParam;
-struct CharaUnk30;
+struct CharaResourceBase;
 }
 namespace Battle {
 
@@ -85,7 +85,7 @@ private:
     void SetFile(int slot, const char* path);     // inlined
     void SetAic(const char* path);                // inlined
 
-    Common::CharaUnk30* m_resource00;  // model and motions
+    Common::CharaResourceBase* m_resource00;  // model and motions
     CharacterFileTable m_table08;
     int m_state28;  // 1 loading, 2 ready
     int m_owns2c;   // deletes the resource

@@ -5,7 +5,7 @@ namespace XG { namespace Game {
 namespace Demo { struct FileHeader; }
 namespace Common {
 class IChara;
-struct CharaUnk30;
+struct CharaResourceBase;
 struct DemoActorOwnedView;
 
 // Demo actor; RTTI proves Job::Helper at +8, table 0x140fa4060.
@@ -31,7 +31,7 @@ public:
 private:
     int m_slot20;
     IChara* m_chara28;
-    CharaUnk30* m_resource30;
+    CharaResourceBase* m_resource30;
     int m_unknown38;
     int m_unknown3c;
     void* m_unknown40;

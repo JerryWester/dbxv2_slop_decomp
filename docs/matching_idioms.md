@@ -597,7 +597,7 @@ Five functions became exact (#2062) when the source was written plainly:
   (`SkeletonWalk::WalkAll`, #2115: from 97% to exact in two units).
 - **A pointer that walks up beside a counter that runs down** came from an index
   loop that reads the element twice, once for the null test and once for the
-  local (`CharaUnk30::AddColorFade`, #2115). With a single read cl keeps the index.
+  local (`CharaResourceBase::AddColorFade`, #2115). With a single read cl keeps the index.
 
 ## Locals in blocks, rectangles and colors (DBXV2 `Message/TextDrawMulti`)
 

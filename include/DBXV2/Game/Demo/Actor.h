@@ -16,7 +16,7 @@ namespace Game {
 namespace Common {
 class IChara;
 class CharaWorld778;
-struct CharaUnk30;
+struct CharaResourceBase;
 }
 namespace Lobby { struct LobbyCharaEntry; }
 namespace Demo {
@@ -172,7 +172,7 @@ struct ActorChara {
     int m_id00;
     Common::IChara* m_chara08;
     Lobby::LobbyCharaEntry* m_entry10;
-    Common::CharaUnk30* m_resource18;
+    Common::CharaResourceBase* m_resource18;
     int m_given20;  // 1: the character belongs to somebody else
     int m_code24;  // for GetCharacterCode
     int m_unknown28;

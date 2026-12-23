@@ -24,7 +24,7 @@ int DrawModel(Eva::Skeleton* skeleton, const ModelDrawParam& param) {
     return Eva::SkeletonWalk::WalkSlots(skeleton, renderer);
 }
 
-int CharaUnk30::AddColorFade(Eva::IEmColorFadeEngine* const& engine) {
+int CharaResourceBase::AddColorFade(Eva::IEmColorFadeEngine* const& engine) {
     for (std::pair<const int, ModelPartSet*> entry : m_part_sets) {
         ModelPartSet* set = entry.second;
         if (set == nullptr) continue;
@@ -61,7 +61,7 @@ int CharaUnk30::AddColorFade(Eva::IEmColorFadeEngine* const& engine) {
     return 1;
 }
 
-int CharaUnk30::RemoveColorFade(Eva::IEmColorFadeEngine* const& engine) {
+int CharaResourceBase::RemoveColorFade(Eva::IEmColorFadeEngine* const& engine) {
     for (std::pair<const int, ModelPartSet*> entry : m_part_sets) {
         ModelPartSet* set = entry.second;
         if (set == nullptr) continue;

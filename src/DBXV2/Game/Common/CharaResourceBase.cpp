@@ -91,14 +91,14 @@ inline const char* GetText(const void* table, unsigned int offset) {
 
 }  // namespace
 
-struct CharaUnk30::PartLoad {
+struct CharaResourceBase::PartLoad {
     PartLoad() : m_data00(nullptr), m_quality08(0), m_request0c(0) {}
     const CharaDataPart* m_data00;
     int m_quality08;
     int m_request0c;
 };
 
-struct CharaUnk30::AttachLoad {
+struct CharaResourceBase::AttachLoad {
     const CharaDataPartVariant* m_data00;
     int m_part08;
     int m_quality0c;
@@ -107,7 +107,7 @@ struct CharaUnk30::AttachLoad {
     const ToonFlags* m_flags20;
 };
 
-CharaUnk30::CharaUnk30()
+CharaResourceBase::CharaResourceBase()
     : m_data(nullptr),
       m_files(FILE_NUM),
       m_extra_parts(nullptr),
@@ -128,12 +128,12 @@ CharaUnk30::CharaUnk30()
     for (int i = 0; i < 0x20; ++i) m_colors120[i] = -1;
 }
 
-CharaUnk30::~CharaUnk30() {
+CharaResourceBase::~CharaResourceBase() {
     m_instance_count = 0;
-    CharaUnk30::Unload();
+    CharaResourceBase::Unload();
 }
 
-void CharaUnk30::Setup(const CharaResourceParam* param) {
+void CharaResourceBase::Setup(const CharaResourceParam* param) {
     if (m_state16c != STATE_EMPTY) return;
     if (m_data != nullptr) {
         if ((m_param.m_unk08 & QUALITY_SHARED) && m_instance_count != 0) return;
@@ -168,7 +168,7 @@ void CharaUnk30::Setup(const CharaResourceParam* param) {
 }
 
 // Changes to the level of detail of a quality.
-void CharaUnk30::vf01(int quality, int request) {
+void CharaResourceBase::vf01(int quality, int request) {
     if (m_state16c != STATE_LOADED) return;
     m_quality = quality;
     m_request = request;
@@ -196,7 +196,7 @@ void CharaUnk30::vf01(int quality, int request) {
     m_state16c = STATE_CHANGE_LOD;
 }
 
-void CharaUnk30::SetFile(int slot, const char* path, int request) {
+void CharaResourceBase::SetFile(int slot, const char* path, int request) {
     if (path != nullptr && slot < MOTION_NUM) {
         Battle::SetCharacterFile(&m_files, slot + FILE_MOTION, path, 1, request);
         Battle::RequestCharacterFiles(&m_files);
@@ -204,11 +204,11 @@ void CharaUnk30::SetFile(int slot, const char* path, int request) {
     }
 }
 
-void CharaUnk30::vf04(int slot) {
+void CharaResourceBase::vf04(int slot) {
     if (slot < MOTION_NUM) Battle::ResetCharacterFile(&m_files, slot + FILE_MOTION);
 }
 
-void CharaUnk30::Unload() {
+void CharaResourceBase::Unload() {
     if ((m_param.m_unk08 & QUALITY_SHARED) && m_instance_count > 0) {
         m_state16c = STATE_UNLOAD_LATER;
         return;
@@ -246,12 +246,12 @@ void CharaUnk30::Unload() {
     m_state16c = STATE_EMPTY;
 }
 
-void CharaUnk30::Release() {
+void CharaResourceBase::Release() {
     --m_instance_count;
     if (m_state16c == STATE_UNLOAD_LATER) Unload();
 }
 
-void CharaUnk30::ReleaseSoundBanks() {
+void CharaResourceBase::ReleaseSoundBanks() {
     Sound::System* sound = Sound::System::GetInstancePtr();
     if (m_sound_bank >= 0 && sound->IsBankLoaded(m_sound_bank)) {
         MonitorLock lock(m_monitor);
@@ -266,7 +266,7 @@ void CharaUnk30::ReleaseSoundBanks() {
 }
 
 // Every frame: goes on with the loading.
-void CharaUnk30::Poll() {
+void CharaResourceBase::Poll() {
     switch (m_state16c) {
         case STATE_LOAD:
             if (const Battle::CharacterFileHandle* file = Battle::GetCharacterFileHandle(&m_files, FILE_BCS)) {
@@ -345,7 +345,7 @@ void CharaUnk30::Poll() {
     }
 }
 
-inline void CharaUnk30::ChangeAvatarPartQuality() {
+inline void CharaResourceBase::ChangeAvatarPartQuality() {
     if (!sub_1402900c0(m_param.m_chara00) || m_part_sets.empty()) return;
     if (FindLook(m_unkc8) == nullptr) return;
     for (std::pair<const int, ModelPartSet*> item : m_part_sets) {
@@ -361,7 +361,7 @@ inline void CharaUnk30::ChangeAvatarPartQuality() {
     }
 }
 
-inline void CharaUnk30::ChangePartQuality() {
+inline void CharaResourceBase::ChangePartQuality() {
     if (sub_1402900c0(m_param.m_chara00)) return;
     for (std::pair<const int, ModelPartSet*> item : m_part_sets) {
         if (item.second != nullptr) {
@@ -372,7 +372,7 @@ inline void CharaUnk30::ChangePartQuality() {
     }
 }
 
-int CharaUnk30::IsLoaded() {
+int CharaResourceBase::IsLoaded() {
     if (!Battle::AreCharacterFilesReady(&m_files)) {
         for (unsigned int i = 0; i < Battle::GetCharacterFileCount(&m_files); ++i) {
             Battle::CharacterFileHandle* file = Battle::GetCharacterFileHandle(&m_files, i);
@@ -391,7 +391,7 @@ int CharaUnk30::IsLoaded() {
     return 1;
 }
 
-int CharaUnk30::CreateSkeletons() {
+int CharaResourceBase::CreateSkeletons() {
     Eva::Skeleton** skeleton;
     Eva::Skeleton** extra;
     if (m_wanted_lod >= 0) {
@@ -420,7 +420,7 @@ int CharaUnk30::CreateSkeletons() {
 }
 
 // Loads what an avatar wears: each body part can come from another part set.
-int CharaUnk30::CreateAvatarParts() {
+int CharaResourceBase::CreateAvatarParts() {
     if (!sub_1402900c0(m_param.m_chara00)) return 0;
     if (!m_part_sets.empty()) return 0;
     AvatarDataManager* manager = AvatarDataManager::GetInstancePtr();
@@ -472,7 +472,7 @@ int CharaUnk30::CreateAvatarParts() {
 }
 
 // Loads the part sets of a character that is no avatar.
-int CharaUnk30::CreateParts() {
+int CharaResourceBase::CreateParts() {
     if (sub_1402900c0(m_param.m_chara00)) return 0;
     if (!m_part_sets.empty()) return 0;
 
@@ -497,7 +497,7 @@ int CharaUnk30::CreateParts() {
 }
 
 // The accessories an avatar keeps whatever its parts are.
-void CharaUnk30::FindAttachments(std::vector<AttachLoad>* out, ModelPartSet* set, int quality, int request) {
+void CharaResourceBase::FindAttachments(std::vector<AttachLoad>* out, ModelPartSet* set, int quality, int request) {
     if (set == nullptr) return;
     const AvatarLook* look = FindLook(m_unkc8);
     if (look == nullptr || look->m_accessories20 < 0) return;
@@ -524,7 +524,7 @@ void CharaUnk30::FindAttachments(std::vector<AttachLoad>* out, ModelPartSet* set
 }
 
 // Which part an avatar wears on a part of the body.
-void CharaUnk30::GetAvatarPart(PartLoad* out, unsigned int part, int quality, int request) {
+void CharaResourceBase::GetAvatarPart(PartLoad* out, unsigned int part, int quality, int request) {
     AvatarDataManager* manager = AvatarDataManager::GetInstancePtr();
     if (manager == nullptr) return;
     const AvatarLook* look = reinterpret_cast<const AvatarLook*>(manager->FindEntry(m_unkc8));
@@ -546,7 +546,7 @@ void CharaUnk30::GetAvatarPart(PartLoad* out, unsigned int part, int quality, in
     out->m_quality08 = flags;
 }
 
-int CharaUnk30::Func7910(int index, CharaSub370** models) {
+int CharaResourceBase::Func7910(int index, CharaSub370** models) {
     std::unordered_map<int, ModelPartSet*>::iterator it = m_part_sets.find(index);
     if (it != m_part_sets.end() && it->second != nullptr) {
         it->second->Show(reinterpret_cast<ModelPartResource**>(models));
@@ -555,7 +555,7 @@ int CharaUnk30::Func7910(int index, CharaSub370** models) {
     return 0;
 }
 
-int CharaUnk30::Func79E0(int index, CharaSub370** models, int a, int b) {
+int CharaResourceBase::Func79E0(int index, CharaSub370** models, int a, int b) {
     std::unordered_map<int, ModelPartSet*>::iterator it = m_part_sets.find(index);
     if (it != m_part_sets.end() && it->second != nullptr) {
         it->second->ShowReplaced(reinterpret_cast<ModelPartResource**>(models), a, b);
@@ -564,24 +564,24 @@ int CharaUnk30::Func79E0(int index, CharaSub370** models, int a, int b) {
     return 0;
 }
 
-ModelPartSet* CharaUnk30::Func8150(int index) {
+ModelPartSet* CharaResourceBase::Func8150(int index) {
     std::unordered_map<int, ModelPartSet*>::iterator it = m_part_sets.find(index);
     return it != m_part_sets.end() ? it->second : nullptr;
 }
 
-void* CharaUnk30::Func8090(int motion) {
+void* CharaResourceBase::Func8090(int motion) {
     if (static_cast<unsigned int>(motion) <= MOTION_NUM - 1) {
         return const_cast<void*>(Battle::GetLoadedCharacterFile(&m_files, motion + FILE_MOTION));
     }
     return nullptr;
 }
 
-const CharaModelSpec* CharaUnk30::FindModelSpec() {
+const CharaModelSpec* CharaResourceBase::FindModelSpec() {
     const CharaModelSpecFile* table = GetModelSpecs();
     return table != nullptr ? FindCharaModelSpec(table, m_param.m_chara00) : nullptr;
 }
 
-const void* CharaUnk30::GetAmkFile() {
+const void* CharaResourceBase::GetAmkFile() {
     const void* file = Battle::GetLoadedCharacterFile(&m_files, FILE_AMK);
     if (file != nullptr && *static_cast<const char*>(file) != '!') {
         SetCharaLipFile(const_cast<void*>(Battle::GetLoadedCharacterFile(&m_files, FILE_AMK)));
@@ -589,11 +589,11 @@ const void* CharaUnk30::GetAmkFile() {
     return file;
 }
 
-void* CharaUnk30::Func8140() {
+void* CharaResourceBase::Func8140() {
     return const_cast<void*>(Battle::GetLoadedCharacterFile(&m_files, FILE_LIP));
 }
 
-int CharaUnk30::GetSoundBank(int plain) {
+int CharaResourceBase::GetSoundBank(int plain) {
     if (m_sound_bank >= 0) return m_sound_bank;
     if (m_unkc8 < 0) return -1;
     if (plain == 0 && m_param.m_unk38 != 0) {
@@ -610,7 +610,7 @@ int CharaUnk30::GetSoundBank(int plain) {
     return m_unkc8 * 2 + 3;
 }
 
-int CharaUnk30::GetVoiceBank(int plain) {
+int CharaResourceBase::GetVoiceBank(int plain) {
     if (m_voice_bank >= 0) return m_voice_bank;
     if (m_unkc8 < 0) return -1;
     if (plain == 0 && m_param.m_unk38 != 0) {
@@ -627,7 +627,7 @@ int CharaUnk30::GetVoiceBank(int plain) {
     return m_unkc8 * 2 + 4;
 }
 
-void CharaUnk30::LoadLipAnimation(int chara) {
+void CharaResourceBase::LoadLipAnimation(int chara) {
     const std::string code = GetCharacterCode(chara);
     std::string path = "data/chara/";
     path += code;
@@ -641,7 +641,7 @@ void CharaUnk30::LoadLipAnimation(int chara) {
     }
 }
 
-void CharaUnk30::LoadAmkFile() {
+void CharaResourceBase::LoadAmkFile() {
     std::string name = "";
     if (const void* table = SystemResourceManager::GetInstancePtr()->GetFile5()) {
         if (const CharaSoundRow* row = sub_14085ca20(table, m_param.m_chara00, m_param.m_costume04)) {
@@ -657,7 +657,7 @@ void CharaUnk30::LoadAmkFile() {
     if (m_state16c != STATE_LOAD) m_state16c = STATE_WAIT;
 }
 
-void CharaUnk30::LoadSoundBank(int bank) {
+void CharaResourceBase::LoadSoundBank(int bank) {
     Sound::System* sound = Sound::System::GetInstancePtr();
     if (bank < 0) bank = GetSoundBank(0);
     if (bank < 0 || sound->IsBankLoaded(bank)) return;

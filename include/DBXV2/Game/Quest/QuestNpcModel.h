@@ -66,7 +66,7 @@ private:
 
 public:
 
-    Common::CharaUnk30* m_resource08;  // +0x08
+    Common::CharaResourceBase* m_resource08;  // +0x08
     Common::IChara* m_chara10;         // +0x10
     int m_chara18;                     // +0x18
     int m_costume1c;                   // +0x1c

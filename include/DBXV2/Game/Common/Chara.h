@@ -85,7 +85,7 @@ struct CharaDataPart;
 struct CharaDataPartSet;
 struct CharaDataPartVariant;
 struct CharaColor;
-struct CharaUnk30;
+struct CharaResourceBase;
 class ModelPartSet;
 struct CharaModelSpec;
 struct ToonFlags;
@@ -106,7 +106,7 @@ struct CharaLodParam {
 // placeholder signatures.
 class IChara {
 public:
-    virtual void vf00(CharaUnk30* owner) = 0;  // [0] +0x0
+    virtual void vf00(CharaResourceBase* owner) = 0;  // [0] +0x0
     virtual void vf01(float dt, int arg) = 0;  // [1] +0x8
     virtual void vf02(float dt) = 0;  // [2] +0x10
     virtual void vf03(float dt) = 0;  // [3] +0x18
@@ -287,7 +287,7 @@ public:
 // Character resource (the constructor's owner argument).
 struct CharaResourceParam;
 
-// Load request passed to CharaUnk30 slot 0 (QuestNpcModel builds it on the
+// Load request passed to CharaResourceBase slot 0 (QuestNpcModel builds it on the
 // stack). GUESS: names.
 struct CharaResourceParam {
     CharaResourceParam(int chara = -1, int costume = 0, int flags = 0)
@@ -306,17 +306,17 @@ struct CharaResourceParam {
     int m_unk3c;
 };
 
-// RTTI CharaResourceBase (vtable dat_140f9da88, 0x1a0 bytes): the character
-// files a Chara is built from. GUESS: slot names.
-struct CharaUnk30 {
-    CharaUnk30();                                                  // sub_1402975b0
+// The character files a Chara is built from (named by the RTTI, vtable
+// dat_140f9da88, 0x1a0 bytes). GUESS: slot names.
+struct CharaResourceBase {
+    CharaResourceBase();                                           // sub_1402975b0
     virtual void Setup(const CharaResourceParam* param);           // [0] 0x140298300
     virtual void vf01(int flags, int arg);                         // [1] loads the model of a detail level
     virtual void SetFile(int slot, const char* path, int length);  // [2] 0x140298650
     virtual void Unload();                                         // [3] 0x140299490
     virtual void vf04(int index);                                  // [4] resets one of slot 2's files
     virtual void Poll();                                           // [5] 0x140297ac0
-    virtual ~CharaUnk30();                                         // [6] deleting 0x140297880
+    virtual ~CharaResourceBase();                                  // [6] deleting 0x140297880
 
     // For the materials of all part sets.
     int AddColorFade(XG::Eva::IEmColorFadeEngine* const& engine);     // 0x14027abd0
@@ -375,14 +375,11 @@ public:
     int m_unkc8;                                // +0x0c8 number of the fighter, -1: none; avatars: the entry
     unsigned char m_pad0cc[0x04];
     CharaResourceParam m_param;                 // +0x0d0 of Setup
-    // Older names of three members of m_param that Chara.cpp and
-    // MainSystem.cpp still use.
+    // Older names of two members of m_param that MainSystem.cpp still uses.
     __declspec(property(get = GetCharaCode)) int m_chara_code;
     __declspec(property(get = GetCostume)) int m_unkd4;
-    __declspec(property(get = GetHasExtraParts)) int m_has_unka8;
     int GetCharaCode() const { return m_param.m_chara00; }
     int GetCostume() const { return m_param.m_costume04; }
-    int GetHasExtraParts() const { return m_param.m_unk2c; }
     int m_quality;                              // +0x110 flags of the models
     int m_request;                              // +0x114
     int m_wanted_lod;                           // +0x118
@@ -395,6 +392,9 @@ public:
     int m_instance_count;                       // +0x170
     XG::Monitor m_monitor;                      // +0x178
 };
+// The name of this class before its RTTI name was known. MainSystem.cpp,
+// Mob.cpp and QuestNpcModel.cpp still use it.
+typedef CharaResourceBase CharaUnk30;
 
 // Offset-addressed character data (owner +0x08). Zero offsets mean "absent".
 struct CharaDataNodeOffset {
@@ -969,7 +969,7 @@ struct CharaColorFadeDesc {
 
 class Chara : public IChara {
 public:
-    Chara(CharaUnk30* owner, const XG::Eva::EmMatrix& world, int attach, int world_index);
+    Chara(CharaResourceBase* owner, const XG::Eva::EmMatrix& world, int attach, int world_index);
     virtual void vf01(float dt, int arg);  // [1] +0x8
     virtual void vf19();  // [19] +0x98
     virtual void vf35(CharaWorld778* world);  // [35] +0x118
@@ -1091,7 +1091,7 @@ public:
     virtual ~Chara();
     // Slots Chara overrides but that are not recovered yet; declared so that
     // the class is concrete for its creators (QuestNpcModel::CreateChara).
-    void vf00(CharaUnk30* owner) override;
+    void vf00(CharaResourceBase* owner) override;
     void vf02(float dt) override;
     void vf03(float dt) override;
     void vf04(float dt, int arg) override;
@@ -1216,7 +1216,7 @@ private:
     void UpdateToonFlags();                // sub_1402887d0 (vf118)
 
     XG::Monitor m_monitor;                    // +0x008 (0x28B)
-    CharaUnk30* m_unk30;                      // +0x030
+    CharaResourceBase* m_unk30;               // +0x030
     XG::Eva::Skeleton* m_skeleton;            // +0x038
     XG::Eva::Skeleton* m_unk40;               // +0x040 (secondary skeleton, vf06)
     XG::Eva::AnimationSequencer* m_obj48;     // +0x048
