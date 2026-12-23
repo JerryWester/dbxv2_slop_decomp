@@ -16667,8 +16667,8 @@
 0x140355406 0x2f9 frag_140355406 kind=frag
 0x1403556ff 0x561 frag_1403556ff kind=frag
 0x140355c60 0x14 frag_140355c60 kind=frag
-0x140355c80 0xc ?UpdateNodes@CharaAttachPhysics@Common@Game@XG@@QEAAXH@Z kind=leaf  # #1904
-0x140355c90 0x1bf ?UpdateNodes@CharaAttachPhysics@Common@Game@XG@@QEAAXPEAVSkeleton@Eva@4@H@Z kind=func  # #1904
+0x140355c80 0xc ?UpdateNodes@CharaAttachPhysics@Common@Game@XG@@QEAAHH@Z kind=leaf  # #1904
+0x140355c90 0x1bf ?UpdateNodes@CharaAttachPhysics@Common@Game@XG@@QEAAHPEAVSkeleton@Eva@4@H@Z kind=func  # #1904
 0x140355e4f 0x1769 frag_140355e4f kind=frag
 0x1403575b8 0x43 frag_1403575b8 kind=frag
 0x140357600 0x34 ?MoveToNodes@CharaAttachPhysics@Common@Game@XG@@QEAAXH@Z kind=func  # #1904

@@ -81,6 +81,7 @@ public:
     static const EmColor& cZero;
     static const EmColor& cOne;
     static const EmMatrix mIdentity;
+    static const EmMatrix mZero;
 };
 
 class EmLight;
