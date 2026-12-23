@@ -113,12 +113,22 @@ void CharaVfxOwner::vf15(Eva::EmVector& out) {
     }
 }
 
+namespace {
+
+// A factor in 16.16 fixed point, like Battle::MobStatusTime.
+struct Rate16 {
+    explicit Rate16(float rate) : value(static_cast<int>(rate * 65536.0f)) {}
+    int value;
+};
+
+}  // namespace
+
 Vfx::EffectSfix32 CharaVfxOwner::GetMotionStep() {
     Vfx::EffectSfix32 step;
     step.value = static_cast<int>(Common::GetFrameDelta() * (60.0f * 65536.0f));
     if (m_chara != nullptr && m_chara->m_unk5a8 != nullptr) {
-        long long rate = static_cast<int>(m_chara->m_unk5a8->vf84() * 65536.0f);
-        step.value = static_cast<int>((rate * step.value) >> 16);
+        const Rate16 rate(m_chara->m_unk5a8->vf84());
+        step.value = static_cast<int>((static_cast<long long>(rate.value) * step.value) >> 16);
     }
     return step;
 }

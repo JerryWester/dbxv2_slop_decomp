@@ -10173,16 +10173,16 @@ discoveries = ["Claim #380 matched 4/4 functions (455/455 bytes) across 2 attemp
 module = "DBXV2"
 name = "Game/Lobby/PetEffectVfxOwner"
 band = 2
-reason = "Issue #1746: the effect owner for effects on the model of a pet. 15/17 exact."
+reason = "Issue #1746: the effect owner for effects on the model of a pet. 17/17 exact since #1972."
 scope_reviewed = true
 layout_known = true
 scope_notes = "Slots 0 to 4, 7 to 11 and 13 to 18 of vtable 0x14109ecb0 and the helper 0x1404ae750. Slots 6, 12 and 19 to 21 are defaults. The destructor 0x14049a9b0 is built with CharaPet, which contains the object at +0x3c0. CharaPet.h now uses this class and PetVfxOwner in place of two placeholders."
 class_recovery = "partial"
-recovery_notes = "Layout: CharaPet at +0x08, the model effect (Vfx::Object) at +0x10. Not exact: vf16 (retail passes the node on to slot 71 of IChara, but slot 16 of Game/Vfx/IVfxOwner.h has one parameter, see #1737) and GetMotionStep (the product of the two 16.16 values is built in the other register, as in CharaVfxOwner)."
+recovery_notes = "Layout: CharaPet at +0x08, the model effect (Vfx::Object) at +0x10. All listed functions are exact."
 behavior = "Effects that hang on the pet of a lobby character take their nodes and matrices from the pet's model, and direction, scale, speed and visibility from the character that rides it."
 elapsed_hours = 0.8
-iterations = 10
-discoveries = ["The three getters of CharaPet at 0x14049ad40..0x14049ad60 leave rax alone, so they write through a reference instead of returning the vector.", "A normalized vector stored through a reference matches when the vector is assigned as __m128 and its three parts are read back first."]
+iterations = 11
+discoveries = ["The three getters of CharaPet at 0x14049ad40..0x14049ad60 leave rax alone, so they write through a reference instead of returning the vector.", "A normalized vector stored through a reference matches when the vector is assigned as __m128 and its three parts are read back first.", "#1972: the factor of GetMotionStep is a 16.16 type with a constructor from float; with an int the product is built in the other register."]
 scope_functions = ["0x1404ae040", "0x1404ae080", "0x1404ae0b0", "0x1404ae370", "0x1404ae390", "0x1404ae3d0", "0x1404ae410", "0x1404ae420", "0x1404ae460", "0x1404ae4a0", "0x1404ae500", "0x1404ae560", "0x1404ae5e0", "0x1404ae630", "0x1404ae6f0", "0x1404ae710", "0x1404ae750"]
 
 [[unit]]
@@ -10334,16 +10334,16 @@ scope_functions = ["0x1404a2190", "0x1404a2200", "0x1404a2240", "0x1404a2310", "
 module = "DBXV2"
 name = "Game/Lobby/CharaVfxOwner"
 band = 2
-reason = "Issue #1737: the effect owner of a lobby character. 14/16 exact."
+reason = "Issue #1737: the effect owner of a lobby character. 16/16 exact since #1972."
 scope_reviewed = true
 layout_known = true
 scope_notes = "The slots 0 to 18 of the class. Slot 4 (0x14024b8d0) is a body shared with other classes and only declared; slots 12 and 19 to 21 are the defaults of IVfxOwner. The deleting destructor 0x140485db0 lies between the functions of ILobbyChara, which contains two of these objects as opaque members."
 class_recovery = "partial"
-recovery_notes = "Layout: owner character at +0x08, a switch at +0x10. Not exact: vf16 (retail passes its third argument register on to slot 71 of IChara; so slot 16 of IVfxOwner most likely takes the node as well, like slots 2, 3, 7, 8 and 9, but Game/Vfx/IVfxOwner.h declares one parameter) and GetMotionStep (the product of the two 16.16 values is built in the other register)."
+recovery_notes = "Layout: owner character at +0x08, a switch at +0x10. All listed functions are exact."
 behavior = "Gives the effects of a lobby character its model matrices, node positions and rotations, scale, direction, speed and visibility. During the actions 0x5a to 0x61 the node of slot 0x18 is moved up by the length of the body."
 elapsed_hours = 0.4
-iterations = 14
-discoveries = ["PetVfxOwner shares slots 1, 3, 4, 6, 7, 9, 11 and 13 to 17 with this class, so its owner pointer is at +0x08 too.", "The frame time is converted with one constant (60 * 65536).", "Nine operand orders of the fixed-point product were tried; rate * step is closest."]
+iterations = 20
+discoveries = ["PetVfxOwner shares slots 1, 3, 4, 6, 7, 9, 11 and 13 to 17 with this class, so its owner pointer is at +0x08 too.", "The frame time is converted with one constant (60 * 65536).", "Nine operand orders of the fixed-point product were tried; rate * step is closest.", "#1972: the factor of GetMotionStep is a 16.16 type with a constructor from float; with an int the product is built in the other register."]
 scope_functions = ["0x1404a5cc0", "0x1404a5ce0", "0x1404a5d10", "0x1404a5d50", "0x1404a5d70", "0x1404a5da0", "0x1404a5df0", "0x1404a5e50", "0x1404a5ee0", "0x1404a5f00", "0x1404a5f20", "0x1404a5f60", "0x1404a5fb0", "0x1404a6020", "0x1404a6060", "0x1404a6130"]
 
 [[unit]]

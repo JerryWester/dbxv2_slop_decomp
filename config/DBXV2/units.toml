@@ -4322,6 +4322,7 @@ functions = [
 
 [[unit]]
 name = "Game/Lobby/PetEffectVfxOwner"
+complete = true
 functions = [
     "0x1404ae040",
     "0x1404ae080",
@@ -4628,6 +4629,7 @@ functions = [
 
 [[unit]]
 name = "Game/Lobby/CharaVfxOwner"
+complete = true
 functions = [
     "0x1404a5cc0",
     "0x1404a5ce0",
