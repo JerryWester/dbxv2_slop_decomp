@@ -35,18 +35,6 @@ struct MapDrawFlags {
     unsigned char m_unknown3;
     unsigned char m_unknown4;
 };
-struct MapAttributeNode;
-// A value found in the attributes of a map object.
-struct MapAttributeValue {
-    const void* GetData() const {
-        return m_offset ? reinterpret_cast<const char*>(this) + m_offset : nullptr;
-    }
-
-    unsigned char m_unknown00[8];
-    unsigned int m_offset;  // +0x8, from the start of the value
-};
-MapAttributeNode* sub_14033e370(void* attributes, const char* name, int index);
-MapAttributeValue* sub_14033e240(MapAttributeNode* node, const char* name);
 MapObject* sub_14033a370(MapObjectList* list, int index, MapWorld* world);
 void sub_140333b40(MapObject* object, void* context, int flags, void* color);
 void sub_140333db0(MapObject* object, Eva::EmDrawContext* context, int flags, const MapDrawColor* color, int count);
@@ -127,23 +115,15 @@ CMap::~CMap() {
 
 namespace {
 
-inline Eva::EmVector GetVectorAttribute(MapObject* object, const char* name, const Eva::EmVector& other) {
-    MapAttributeNode* node = sub_14033e370(object->GetUnknown7490(), "Camera", 0);
-    MapAttributeValue* value = sub_14033e240(node, name);
-    if (value) {
-        const float* data = static_cast<const float*>(value->GetData());
-        return Eva::EmVector(data[0], data[1], data[2], data[3]);
-    }
-    return other;
+// The values of the set "Camera" that the map file has for an object.
+inline const MapProperties* GetCameraValues(MapObject* object) {
+    return sub_14033e370(static_cast<const MapEventData*>(object->GetUnknown7490()), "Camera", nullptr);
 }
-
-inline float GetFloatAttribute(MapObject* object, const char* name, float other) {
-    MapAttributeNode* node = sub_14033e370(object->GetUnknown7490(), "Camera", 0);
-    MapAttributeValue* value = sub_14033e240(node, name);
-    if (value) {
-        return *static_cast<const float*>(value->GetData());
-    }
-    return other;
+inline Eva::EmVector GetCameraVector(MapObject* object, const char* name, const Eva::EmVector& fallback) {
+    return GetMapVector(GetCameraValues(object), name, fallback);
+}
+inline float GetCameraFloat(MapObject* object, const char* name, float fallback) {
+    return GetMapFloat(GetCameraValues(object), name, fallback);
 }
 
 inline float LengthOf(const Eva::EmVector& v) {
@@ -257,11 +237,11 @@ int CMap::GetCamera(const int& id, const char* name, Eva::EmVector* position, Ev
         }
     }
     MapObject* object = world->FindObject(name);
-    if (!object || !object->GetUnknown7490() || !sub_14033e370(object->GetUnknown7490(), "Camera", 0)) {
+    if (!object || !object->GetUnknown7490() || !GetCameraValues(object)) {
         return 0;
     }
-    const Eva::EmVector direction = GetVectorAttribute(object, "Direction", Eva::EmMathConst::vZero);
-    const float angle = GetFloatAttribute(object, "FovY", 0.0f);
+    const Eva::EmVector direction = GetCameraVector(object, "Direction", Eva::EmMathConst::vZero);
+    const float angle = GetCameraFloat(object, "FovY", 0.0f);
     *position = object->m_matrix.Row(3);
     target->v = _mm_add_ps(direction.v, object->m_matrix.r[3]);
     *fov = angle;

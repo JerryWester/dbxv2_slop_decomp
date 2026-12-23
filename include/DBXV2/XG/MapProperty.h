@@ -5,6 +5,8 @@
 
 namespace XG {
 
+struct MapEventData;  // XG/MapNode.h
+
 // A set of named values. The high half of `m_kind` says what it describes.
 struct MapProperties {
     unsigned int GetKind() const { return m_kind & 0xffff0000; }
@@ -32,6 +34,7 @@ const MapProperty* sub_14033e240(const MapProperties* properties, const char* na
 
 const MapProperty* sub_14033e1c0(const MapProperties* properties, int index);           // a value by its place
 int sub_14033e2c0(const MapProperties* properties, const char* name);                   // the place of a value
+const MapProperties* sub_14033e370(const MapEventData* data, const char* name, const MapProperties* last);  // finds a set
 
 extern const char* g_14148a240;  // points to an empty string
 
