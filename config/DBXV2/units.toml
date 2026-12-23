@@ -6855,6 +6855,10 @@ complete = false
 functions = ["0x1407f9000", "0x1407f92d0", "0x1407f9520"]
 
 [[unit]]
+name = "Game/Quest/QuestGate"
+functions = ["0x140810c10", "0x1408155d0", "0x140815c00", "0x140817950"]
+
+[[unit]]
 name = "Game/Quest/QuestManager"
 functions = ["0x14080ad00", "0x14080b6a0", "0x14080bae0"]
 

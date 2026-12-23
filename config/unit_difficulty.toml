@@ -13299,6 +13299,22 @@ discoveries = ["Claim #418 matched 2/2 functions (580/580 bytes) on attempt 4 wi
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/QuestGate"
+band = 3
+reason = "Four functions between the quest and its warp gates; all exact (#2345)."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x140810c10", "0x1408155d0", "0x140815c00", "0x140817950"]
+scope_notes = "Claim #2345. QuestManager::SetGate and three free functions; callees stay external, the GBB mode check 0x140086cb0 and the bonus goal behind QuestGambitCategory::Unlock are not read."
+class_recovery = "partial"
+recovery_notes = "4/4 functions; the views hold only the members that these functions use."
+behavior = "Lets the quest script open or close a warp gate, with a demo and a message on request; names the gate where a fighter arrives; finds a named point of the stage; tells whether a gate is open."
+elapsed_hours = 0.1
+iterations = 4
+discoveries = ["4/4 exact (#2345). The local player must be read in nested conditions; an inline helper that returns null adds a zero in rdi.", "The stages at +0x458 are a std::array<int, 3> read with at()."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/QuestManager"
 band = 3
 reason = "Issue #419: DBXV2 prospective exploration rank 1187 (band 3, effort 14.89, low confidence; ready=0, rebuild=0; skipped Game/Menu/* and Game/Battle/TtlBtlHudResult while OggyBaseSe extent is being finalized alongside #417). 1/2 functions (??_GQuestManager 60/607 bytes) matches 100% exact with MSVC v141; ~QuestManager (68.79%, 0x223 vs 0x226 bytes) emits the exact instruction sequence and all 25 relocations, differing only by a 3-register coloring permutation (r14/rsi/rbp)."

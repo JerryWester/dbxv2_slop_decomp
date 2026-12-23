@@ -98,6 +98,9 @@ public:
     virtual ~QuestManager();
     void Finalize();  // sub_14080d4d0
     void SetMode(int mode);  // sub_14080be60
+    // Opens or closes the warp gate between two stages, with a demo if it is
+    // on the current stage. 0 if there is no such stage. GUESS: names.
+    int SetGate(int stage, int target, int open, int demo, int message);  // 0x140810c10
 
 private:
     QuestMgrSub70770 m_sub20;          // +0x20..+0x37 (19 entries)
