@@ -17904,6 +17904,21 @@ discoveries = ["#1864: the order was read from the std::sort instantiation 0x140
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Demo/SceneParam"
+band = 2
+reason = "#1913: ten functions of at most 0x26a bytes over the setters of Common::Scene."
+deferred_reason = "#1913: Start, ShadowFade::Update and SetPerspective have the retail size and differ only in the order of two or three stores in the expanded constructor of ShadowParam. The same constructor is exact in LoadVs::PrepareJob, so the header is not changed."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1913: all functions between 0x140380050 and 0x1403804b0; the call lists reach only imports of render_pass and SceneCtrl::SetupStage."
+scope_functions = ["0x140380050", "0x1403800c0", "0x1403800f0", "0x140380100", "0x140380160", "0x1403802d0", "0x140380340", "0x140380440", "0x140380460", "0x1403804b0"]
+recovery_notes = "#1913: 7/10 exact. No RTTI, so all names are guesses. Which of the two classes the functions belong to that do not use this (EnableShimmerDof, SetShimmerDof, SetPerspective) is not known, nor the twelve bytes before the shadow and the size."
+behavior = "Changes the shadow and the shimmer depth of field of the scene for a cutscene, at once or over a number of frames, updates the grass and gives the settings back to the stage."
+elapsed_hours = 0.04
+discoveries = ["#1913: a rate computed as 1 - rest / frames has to be compared in a conditional expression; as a plain comparison /fp:fast turns it into rest > 0."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/DArtBookSearchData"
 band = 3
 reason = "#1864: 9 functions, the loader has 1177 bytes with maps and vectors."

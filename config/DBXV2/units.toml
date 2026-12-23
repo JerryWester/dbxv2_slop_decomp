@@ -4779,6 +4779,15 @@ complete = true
 functions = ["0x1403791b0", "0x140379220"]
 
 [[unit]]
+name = "Game/Demo/SceneParam"
+complete = false
+functions = [
+  "0x140380050", "0x1403800c0", "0x1403800f0", "0x140380100",
+  "0x140380160", "0x1403802d0", "0x140380340", "0x140380440",
+  "0x140380460", "0x1403804b0",
+]
+
+[[unit]]
 name = "Game/Event/Archive"
 complete = true
 functions = [
@@ -8240,4 +8249,3 @@ functions = [
   "0x14090cd30", "0x14090cd50", "0x14090cd60", "0x14090cd80",
   "0x14090cda0",
 ]
-
