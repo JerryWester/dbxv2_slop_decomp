@@ -624,6 +624,21 @@ discoveries = ["The three action ids are case labels: add eax, -0x108 instead of
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/AIBehaviorMove"
+band = 4
+reason = "#1935: five functions of 1000 to 1600 bytes with ray casts and vector arithmetic."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1935: 0x140089860-0x14008bcaf, all functions of the class. The fragment 0x14008980f belongs to AIBehaviorGrateApe::Update; 0x14008bcd0 is past the range. GetId 0x1400898f0 is a shared body."
+scope_functions = ["0x140089860", "0x1400898f0", "0x140089900", "0x140089dd0", "0x140089e40", "0x140089ef0", "0x140089f20", "0x140089fa0", "0x14008a3a0", "0x14008a8b0", "0x14008aee0", "0x14008b160", "0x14008b5c0", "0x14008ba30"]
+class_recovery = "partial"
+recovery_notes = "#1935: 9/14 exact. All fields of the 0xa0 bytes have a place and a use; +0x70 is only known by its offset. All names but that of the class are guesses, and the callees in BattleAIMemory are only declared by address."
+behavior = "#1935: carries out the movement orders of the battle AI: walk to a target, a place or the nearest or farthest map object AI_MOVE_*, dash aside, circle the target, change the height, dash and then attack or give the next order. It presses the buttons and tilts the stick of the fighter's Command."
+deferred_reason = "#1935: DashAside 91.63%, MoveToPoint 89.71%, DashAndAttack 97.82% (all of the size of retail), Approach 17.93% (0x629 vs 0x62b, mostly registers), DashAndOrder 31.25% (0x456 vs 0x479). Common difference: for the end of a ray, from + way * reach, retail multiplies in the register of the reach and adds into the loaded start; about eight forms of the source did not give that. In DashAndOrder the order record and the start of the ray also share one stack slot in retail (frame 0x90 vs 0xb0). Next step: find an exact function elsewhere that computes such an end point and take over its operator form."
+discoveries = ["#1935: inner switch cases that break to one shared return 1 avoid the merged call tails of cl (DashAndAttack 60 to 97.8%).", "#1935: writing the height before the check of the ring index keeps the first store of the index (ChangeHeight exact).", "#1935: a record without constructor and pointers gets the /GS cookie, one with a constructor does not.", "#1935: a helper with two normalizations is too big to be expanded at /Ob1; the side computation is written out four times.", "#1935: Round subtracts 0x3efffffe (0.49999994f) for negative values, not one half."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/AllstarBuff"
 band = 4
 reason = "#1143: manual shared-prerequisite exploration after untouched ready/extensions0 and827 generated-only prospective groups. Real base/derived hierarchy unblocks AllstarBuffSetting constructor#1130.13 scoped roots3092bytes/largest1875, initial reviewed-size effort36.3515625 before unresolved-callee costs."

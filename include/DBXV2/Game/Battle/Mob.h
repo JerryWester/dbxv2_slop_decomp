@@ -1657,6 +1657,7 @@ private:
     friend class AIBehaviorCommonCombo;
     friend class AIBehaviorFootwork;
     friend class AIBehaviorGrateApe;
+    friend class AIBehaviorMove;
     int IsNtgInline() const;
 
     class Command* GetCommand() const { return reinterpret_cast<class Command*>(m_state4e8); }
