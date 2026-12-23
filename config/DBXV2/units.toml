@@ -840,6 +840,19 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Demo/Player"
+complete = false
+functions = [
+  "0x14037d140", "0x14037d1d0", "0x14037d260", "0x14037d2b0",
+  "0x14037d300", "0x14037d350", "0x14037d390", "0x14037d6d0",
+  "0x14037d9d0", "0x14037d9e0", "0x14037dad0", "0x14037db00",
+  "0x14037db90", "0x14037dc20", "0x14037dc80", "0x14037dce0",
+  "0x14037dd40", "0x14037dd90", "0x14037dde0", "0x14037e020",
+  "0x14037e1a0", "0x14037e390", "0x14037e3a0", "0x14037e570",
+  "0x14037f4b0", "0x14037f5c0", "0x14037f650",
+]
+
+[[unit]]
 name = "Game/Demo/PostEffect"
 inline_level = 2
 complete = false

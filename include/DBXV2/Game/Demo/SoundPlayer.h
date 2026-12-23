@@ -39,6 +39,8 @@ class SoundPlayer {
 public:
     enum { NUM_TYPES = 3 };
 
+    void OnStop();  // 0x14001f580, folded: does nothing
+
     SoundPlayer();   // 0x140380be0
     ~SoundPlayer();  // 0x140380d10
 

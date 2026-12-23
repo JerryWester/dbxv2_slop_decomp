@@ -7013,6 +7013,21 @@ discoveries = ["The block was listed as sound cues; the global 0x1415681c8 is th
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Demo/Player"
+band = 3
+reason = "#2318: jobs and small methods of the cutscene player, 27 functions of at most 0x238 bytes"
+deferred_reason = "#2318: 25/27 exact, the other two complete in behaviour. RequestFile has the size of the game; cl loads the pointer of the folder name before it builds the empty string, the game after it. UpdateLights: the game uses minss with the member as memory operand and keeps the ratio in xmm2; helpers for Min and Lerp, a ternary and an if were tried."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x14037d140", "0x14037d1d0", "0x14037d260", "0x14037d2b0", "0x14037d300", "0x14037d350", "0x14037d390", "0x14037d6d0", "0x14037d9d0", "0x14037d9e0", "0x14037dad0", "0x14037db00", "0x14037db90", "0x14037dc20", "0x14037dc80", "0x14037dce0", "0x14037dd40", "0x14037dd90", "0x14037dde0", "0x14037e020", "0x14037e1a0", "0x14037e390", "0x14037e3a0", "0x14037e570", "0x14037f4b0", "0x14037f5c0", "0x14037f650"]
+scope_notes = "RTTI names only Player::CallbackUpdatePhys. Left out unread, as they reach the camera of the cutscene: 0x14037c5d0 (constructor), 0x14037cac0 (destructor), 0x14037d3d0, 0x14037d710, 0x14037d890, 0x14037da40, 0x14037e1b0, 0x14037e590, 0x14037ed80, 0x14037f800. 0x140366c60, 0x140366e00 and 0x14018a530 are only called."
+class_recovery = "partial"
+recovery_notes = "Members from +0x18 to +0x148 as far as these functions use them. Names are guesses besides Player and CallbackUpdatePhys. The class of 0x14037d6d0 is not known."
+behavior = "Player of a cutscene: one job per part (characters, stage, captions, movies, pictures, screen effects, scene settings) that hands on the time of the frame, or 0 while paused, and does nothing once the file has ended or the player is stopped. The render job drives the passes of the scene. Loads data/demo/<name>.dem unless the caller gave the data. Turns the two lights and the background light of the scene from one direction to another within a number of frames."
+discoveries = ["The parameter of command 0x140367740 is a LightMove: light 0, 1 or 2 (background), two directions, frames.", "0x14018a530 is the out-of-line copy of LightMove::Update; UpdateLights calls it for the background light and has it expanded in the loop over the two others."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Demo/PostEffect"
 band = 4
 reason = "three interpolated groups of post effect values with a large state copied on the stack (#2067)"

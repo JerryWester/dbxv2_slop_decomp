@@ -3,6 +3,7 @@
 #include <vector>
 
 namespace XG {
+namespace Eva { class EmDrawContext; }
 namespace Game {
 namespace Demo {
 
@@ -17,6 +18,7 @@ public:
         MODE_SMALL = 1         // sets the small scene type 2
     };
 
+    void Draw(Eva::EmDrawContext* context);     // 0x140379bc0
     int IsLoaded();                             // 0x140379be0 also starts loading the file
     void Load(const FileHeader* file);          // 0x140379ca0
     void Pause(int pause);                      // 0x14037a040

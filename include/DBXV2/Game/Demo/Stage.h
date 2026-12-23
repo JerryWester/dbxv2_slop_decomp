@@ -66,6 +66,7 @@ public:
     void QueueDraw();                    // 0x140382df0
     void QueueDraw16();                  // 0x140383290, sub scene 16
     void QueueDrawModels();              // 0x140383500
+    void Draw7(Eva::EmDrawContext* context);  // 0x14001f580, folded: does nothing
     void QueueDraw18();                  // 0x140383900, sub scene 18
 
     void SetupShadow();            // 0x140382a40

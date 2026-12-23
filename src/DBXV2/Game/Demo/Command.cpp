@@ -108,7 +108,7 @@ typedef unsigned __int64 CommandArg;
 
 void CommandMorph(const char* texts, const CommandArg* args, int count);  // 0x1403673a0
 void CommandFade(const char* texts, const CommandArg* args, int count);  // 0x140367540
-void CommandPlayer37e3a0(const char* texts, const CommandArg* args, int count);  // 0x140367740
+void CommandLight(const char* texts, const CommandArg* args, int count);  // 0x140367740
 void CommandPlayMovie(const char* texts, const CommandArg* args, int count);  // 0x1403679a0
 void CommandJump(const char* texts, const CommandArg* args, int count);  // 0x140367a30
 void CommandPauseMovie(const char* texts, const CommandArg* args, int count);  // 0x140367a80
@@ -540,7 +540,7 @@ void CommandFade(const char* texts, const CommandArg* args, int count) {
     }
 }
 
-void CommandPlayer37e3a0(const char* texts, const CommandArg* args, int count) {
+void CommandLight(const char* texts, const CommandArg* args, int count) {
     const int index = GetInt(texts, args, count, 0);
     const float x = GetFloat(texts, args, count, 1);
     const float y = GetFloat(texts, args, count, 2);
@@ -551,14 +551,14 @@ void CommandPlayer37e3a0(const char* texts, const CommandArg* args, int count) {
     const int frames = GetInt(texts, args, count, 7);
     const Eva::EmVector from = MakePoint(x, y, z);
     const Eva::EmVector to = MakePoint(end_x, end_y, end_z);
-    Player::Unknown14037e3a0 move;
-    move.m_index00 = index;
+    LightMove move;
+    move.m_light00 = index;
     move.m_from10 = from;
     move.m_to20 = to;
     move.m_frames30 = static_cast<float>(frames);
     if (IsZero(x, y, z) || IsZero(end_x, end_y, end_z)) return;
     Player* player = Player::GetCurrent();
-    if (player != nullptr) player->sub_14037e3a0(index, move);
+    if (player != nullptr) player->MoveLight(index, move);
 }
 
 void CommandPlayMovie(const char* texts, const CommandArg* args, int count) {
