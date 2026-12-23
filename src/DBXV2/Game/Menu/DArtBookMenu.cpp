@@ -1,5 +1,6 @@
 #include "XG/Heap.h"
 #include "Game/Menu/DArtBookMenu.h"
+#include "Game/Menu/DArtBookResource.h"
 #include "Job/Helper.h"
 
 namespace XG { namespace Game { namespace Menu {
@@ -9,10 +10,6 @@ void sub_1402c8390(OggyBase* self);
 // Opaque client helpers. The shared background body stays unread.
 void sub_1404c2070(ArtBookBg* background);
 void sub_1402c83f0(OggyBase* self, int first, int second);
-struct DArtBookDataPrefix;
-extern DArtBookDataPrefix* dat_141587dd8;
-// Loads the art book message file, by its callees; implementation unread.
-void sub_1404c1dc0(DArtBookDataPrefix* data);
 
 DArtBookMenu::DArtBookMenu()
     : OggyBaseSe(0, 0),
@@ -98,7 +95,7 @@ void DArtBookMenu::StateStart() {
         sub_1404c2070(static_cast<ArtBookBg*>(m_child240));
     }
     if ((m_ui40 || OggyBase::vf07()) && m_child248->vf07()) {
-        sub_1404c1dc0(dat_141587dd8);
+        DArtBookResource::GetInstancePtr()->SetupMessages();
         sub_1402c83f0(this, 1, 0);
         SetState(&DArtBookMenu::StateAfterStart);
     }

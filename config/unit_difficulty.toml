@@ -14597,6 +14597,22 @@ discoveries = ["Claim #510: all three child-forwarding overrides matched on the 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/DArtBookResource"
+band = 2
+reason = "#1797: 9 functions, the largest with 430 bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1797: RTTI names Singleton<DArtBookResource> (vtable 0x1410a6910) and Job::Helper at +0x08 as the parents; vtable 0x1410a6920 has only the destructor. All functions between CharaCustomDefault and ArtBookBg are listed. The size 0x80 is the end of the last member; the allocation is not checked."
+scope_functions = ["0x1404c1980", "0x1404c1aa0", "0x1404c1ae0", "0x1404c1b70", "0x1404c1b90", "0x1404c1bd0", "0x1404c1c10", "0x1404c1dc0", "0x1404c1e70"]
+class_recovery = "partial"
+recovery_notes = "#1797: 9/9 functions exact. DArtBookMainUI and DArtBookMenu use the class instead of their own views. Method and member names are guesses; the names of the files come from their paths."
+behavior = "Loads the ten tables of the digital art book (sorting, pictures, movies, music) and three message files in the language of the game, and gives out the loaded data."
+elapsed_hours = 0.2
+iterations = 5
+discoveries = ["#1797: 0x1402b9940 gives the language part of a file name (as in OggyBase.cpp), 0x1402ab540 is a formatted print with a capacity (as in MobCharacterFiles.cpp), 0x140047200 is the node allocation of std::list and 0x140046b10 its destructor.", "#1797: the counted loops over the path tables need an unsigned index; with int cl compares the pointer with the end of the table. The arrays are initialized from a temporary (`member({})`), and set to -1 with a range-for, which gives the guarded rep stosd."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/DArtIllustSearch"
 band = 3
 reason = "#1135: std::map<int, std::vector<int>> lookups and std::bitset<256> range-checked bit operations in every slot; largest function IsRecordVisible 0x22f bytes."
