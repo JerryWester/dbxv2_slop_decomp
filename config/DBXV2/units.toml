@@ -9373,6 +9373,15 @@ complete = false
 functions = ["0x1404ff430", "0x1404ff840", "0x1404ffa40", "0x1404ffa80", "0x1404ffaa0", "0x1404ffdc0"]
 
 [[unit]]
+name = "Game/Menu/PartnerCustomizePalette"
+complete = false
+functions = [
+  "0x14064f640", "0x14064f7a0", "0x14064f800", "0x14064f820",
+  "0x14064f840", "0x14064f870", "0x14064f8e0", "0x14064f9a0",
+  "0x14064fa50", "0x14064fb80",
+]
+
+[[unit]]
 name = "Game/Menu/PartnerCustomizeStatus"
 complete = true
 functions = ["0x1406515c0", "0x140651780", "0x1406519b0", "0x140651960", "0x140651948"]

@@ -2,32 +2,15 @@
 #include "Game/Menu/OggyBaseSe.h"
 #include <vector>
 
-namespace XG { namespace Game { namespace Menu {
-
-// GUESS: names. A colour file: records of 0x50 bytes with four colours each.
-struct PartColorRecord {
-    float colors[4][4];
-    unsigned char unknown40[0x10];
-};
-static_assert(sizeof(PartColorRecord) == 0x50, "observed record stride");
-struct PartColorFile {
-    unsigned char unknown00[0x0a];
-    unsigned short count;
-    unsigned int offset;  // of the records, from the start of the file
-
-    const PartColorRecord* GetRecord(unsigned int index) const {
-        if (index >= count) return nullptr;
-        const unsigned int position = index * sizeof(PartColorRecord) + offset;
-        return position ? reinterpret_cast<const PartColorRecord*>(reinterpret_cast<const char*>(this) + position)
-                        : nullptr;
-    }
-};
+namespace XG { namespace Game {
+namespace Common { struct CharaColorSet; }
+namespace Menu {
 
 // GUESS: names. One colour that can be picked.
 struct EditPaletteEntry {
-    EditPaletteEntry() : is_enabled(0), file(nullptr) {}
+    EditPaletteEntry() : is_enabled(0), colors(nullptr) {}
     int is_enabled;
-    const PartColorFile* file;
+    const Common::CharaColorSet* colors;
 };
 static_assert(sizeof(EditPaletteEntry) == 0x10, "observed entry stride");
 

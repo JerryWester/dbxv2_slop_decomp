@@ -17570,6 +17570,18 @@ discoveries = ["#459 exploration prospective queue_rank1189/band3/effort13.78/lo
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/PartnerCustomizePalette"
+band = 3
+reason = "#2355: 10 functions, the largest 0x1bb bytes; a vector, nested loops over a file and expanded helpers."
+scope_reviewed = false
+layout_known = true
+scope_notes = "#2355: vtable 0x1410dd598; slots 9, 14, 15 and 17 are folded with EditList and EditPalette (written here, not listed). Getters that EditPalette has too are folded with those. Not read: 0x14064f980 (jumps to 0x14064fd40) and 0x14064f990 (jumps to 0x1406500a0, which by its calls collects materials of a model), helpers used by PartnerCustomizeColor."
+class_recovery = "partial"
+recovery_notes = "#2355: 8/10 exact. GetEnabledRowNum 20.69% (0.46 aligned): the same difference as in EditPalette. GetEntryColor 83.33% (0.92 aligned): retail computes green before red here, but red first where Show expands the same code; four ways to write it give one or the other, and Show is kept exact. GUESS: all names. The first word of the state is not understood."
+behavior = "Colour palette of the partner customize menus (AVATAR_PALLET.iggy): 22 entries in five kinds; opens on a row, looks up the colour that part set 50 of the character uses for it and sends up to 112 colours to the movie."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/PartnerCustomizeStatus"
 band = 3
 reason = "#460 implements untouched lifetime scope: ordinary destructor455, primary deleting wrapper60, associated Single<T> wrapper70 and secondary deleting adjustor12 match597/597 normal bytes on canonical-v141. Second owner compile preserves actual shared external string-destructor boundary rather than emitting an extra local SDK wrapper."

@@ -1,5 +1,6 @@
 #include "XG/Heap.h"
 #include "Game/Menu/EditPalette.h"
+#include "Game/Common/Chara.h"
 #include <cstring>
 
 namespace XG { namespace Game { namespace Menu {
@@ -89,9 +90,9 @@ void EditPalette::SetValue204(int value) {
 unsigned int EditPalette::GetEntryColor(int entry, unsigned int color) {
     if (entry >= 0) {
         if (!m_entries228[entry].is_enabled) return 0x40000000;
-        if (const PartColorFile* file = m_entries228[entry].file) {
-            if (const PartColorRecord* record = file->GetRecord(color)) {
-                const float* rgb = entry == kEntryEye ? record->colors[3] : record->colors[0];
+        if (const Common::CharaColorSet* colors = m_entries228[entry].colors) {
+            if (const Common::CharaColor* record = colors->GetColor(color)) {
+                const float* rgb = entry == kEntryEye ? &record->lines[3].r : &record->lines[0].r;
                 return ((static_cast<unsigned char>(rgb[1] * 255.0f) |
                          static_cast<unsigned char>(rgb[0] * 255.0f) << 8) << 8) |
                        static_cast<unsigned char>(rgb[2] * 255.0f);
