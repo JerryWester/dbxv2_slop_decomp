@@ -172,7 +172,7 @@ void MapObjectModel::CreatePhysics(MapPhysicsWorld* physics) {
     }
     if (physics && m_physics_data && m_skeletons.size() && m_skeletons[0]) {
         m_physics = MAP_NEW Game::Common::CharaAttachPhysics(
-            reinterpret_cast<Game::Common::CharaWorld778*>(physics), m_skeletons[0], nullptr, 0, 0);
+            reinterpret_cast<Game::Common::CharaWorld778*>(physics), m_skeletons[0], 0, 0, 0);
         m_physics->Setup(m_physics_data->m_container, 1.0f, 0);
         SetPhysicsMatrix(m_physics, m_matrix);
     }
