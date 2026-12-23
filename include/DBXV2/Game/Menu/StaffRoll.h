@@ -16,7 +16,9 @@ class PopupPause;
 // The credits file: a head with the number of lines, and the lines.
 struct StaffRollHead {
     int m_unknown00;
-    int m_num;  // +0x04
+    int m_num;         // +0x04
+    int m_speed;       // +0x08, in 1/10000
+    int m_line_space;  // +0x0c, in 1/10000
 };
 struct StaffRollLine {
     int m_id;
@@ -35,8 +37,7 @@ union StaffRollColor {
         unsigned char b, g, r, a;
     };
     void SetA(unsigned int v) {
-        value &= 0x00ffffff;
-        value |= v << 24;
+        value = (value & 0x00ffffff) | (v << 24);
     }
 };
 

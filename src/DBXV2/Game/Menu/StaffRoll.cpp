@@ -197,8 +197,8 @@ void StaffRoll::Draw(Job::HandlePrefix* job) {
         fade_device->SetBlendState(0, blend);
         fade_device->ApplyAlphaTestFunc();
         const unsigned int level = ToByte(m_fade_color * 255.0f);
-        Eva::EmColor32 color(0);
         const unsigned int alpha = ToByte(m_fade_alpha * 255.0f);
+        Eva::EmColor32 color(0);
         color.SetR(level);
         color.SetG(level);
         color.SetB(level);

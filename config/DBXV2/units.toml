@@ -8787,8 +8787,11 @@ functions = [
 
 [[unit]]
 name = "Game/Menu/StaffRoll_FS"
-complete = true
-functions = ["0x140689710", "0x140689920", "0x140689b20"]
+complete = false
+functions = [
+  "0x140689710", "0x140689920", "0x140689b20", "0x140689b60",
+  "0x140689e20", "0x14068a840", "0x14068ac00", "0x14068ae80",
+]
 
 [[unit]]
 name = "Game/Menu/StampList"
