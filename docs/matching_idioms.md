@@ -456,3 +456,28 @@ set the same 36 members:
   bytes.
 - **A local `float[32]` lies above the other locals**, a struct of 32 floats does
   not. The stack place shows which of the two the source has.
+
+## Order of large locals on the stack (`DBXV2`, MSVC v141)
+
+Measured with small test functions (`/O2 /Ob1 /EHsc`), not yet checked against
+a set of exact functions:
+
+- **Not the declaration.** Declaration order, scope depth and the order of first
+  use do not change the place. Within a group, the locals lie from the lowest
+  address up by **falling references / size**. Every `lea` of the address and
+  every direct load or store in the generated code counts once; loops and
+  conditional blocks have no extra weight. A tie keeps the order of appearance.
+- **Locals that share a slot count together:** their references are added up and
+  divided by the size of the slot. Which locals share follows from the same
+  ranking, so one reference more or less can change the partner.
+- **Buffers form a second group above the others**, whatever their count. An
+  array of numbers or characters makes its struct a buffer, also inside a member
+  or a union. So does a struct whose scalars all have one type (five `int`), and
+  a struct of one `__m128`. An array of pointers, or scalars of mixed types,
+  does not. With `/GS` a buffer usually brings the security cookie with it.
+- **An opaque `unsigned char m_unknown[N]` is therefore not neutral:** it moves
+  the local up. If retail has such a struct among the plain locals, its members
+  are of mixed types. Changing the stand-in shows this, but does not show what
+  the members are.
+- Open: a buffer struct with a pointer member that is read and passed to a call
+  was placed below a `std::string` with more references. The cause is unknown.
