@@ -13,6 +13,7 @@
 #include "Eva/EmDrawContext.h"
 #include "Eva/EmMaterial.h"
 #include "Eva/EmMaterialContainer.h"
+#include "Eva/ModelRenderer.h"
 #include "GE/Resource.h"
 #include "render_pass_x64/Game/Common/System/RenderSettings.h"
 #undef GetObject
@@ -58,7 +59,6 @@ void sub_14001f580(MapObjectModel* model, Eva::EmDrawContext* context, MapObject
 void sub_14031d100(MapObjectModel* model, MapObject* object, int arg3, int arg4);
 void sub_14032a3c0(MapNode* node, void* arg2, void* arg3, void* arg4, void* arg5);
 void sub_140331db0(MapObject* object, void* arg2, void* arg3, void* arg4, void* arg5, const Eva::EmMatrix* matrix);
-void sub_140333db0(MapObject* object, Eva::EmDrawContext* context, int flags, const MapDrawColor* color, int node);
 // Whether the camera cannot see the points or the sphere around them.
 int sub_14033b3b0(const Eva::EmVector* points, int num, const Eva::EmVector& center, float radius, float far_z);
 int sub_140342b10(int kind);  // the bit of a material flag
@@ -146,7 +146,7 @@ MapObject::MapObject() : m_body(MapBodyId::NoInit()) {
     m_phantom_leave = NewDefaultPhantomFunctor();
     m_in_draw_list390 = 1;
     m_in_draw_list3a0 = 1;
-    for (int i = 0; i < 4; ++i) m_unknown1d0[i] = nullptr;
+    for (int i = 0; i < 4; ++i) m_draw_buffers[i] = nullptr;
     for (int i = 0; i < 4; ++i) m_instance_buffers[i] = nullptr;
 }
 
@@ -177,7 +177,7 @@ MapObject::~MapObject() {
     delete m_unknown218;
     delete m_phantom_enter;
     delete m_phantom_leave;
-    for (GE::VertexBuffer*& buffer : m_unknown1d0) {
+    for (GE::VertexBuffer*& buffer : m_draw_buffers) {
         if (buffer) {
             buffer->Release();
             buffer = nullptr;
@@ -732,11 +732,12 @@ void MapObject::OnCollectListJob(Job::HandlePrefix* job) {
     } else if (FindModel(m_shown_model)) {
         node = FindModel(m_shown_model)->m_node_index;
     }
-    sub_140333db0(this, context, pass->flags, pass->color, node);
+    DrawList(context, pass->flags, pass->color, node);
     job->Detach();
 }
 
-void MapObject::Draw(Eva::EmDrawContext* context, int custom, void* arg3) {
+// The body of Draw. The game has it once more in DrawList, which also calls Draw.
+__forceinline void MapObject::DrawModel(Eva::EmDrawContext* context, int custom, void* arg3) {
     if ((m_flags & 0x10000) || !(m_flags & 0x40000000) || !m_unknown020) return;
     if (!arg3) context->SetFrustumCullingEnable(0, nullptr, nullptr);
     int has_flag = HasMaterialFlag(sub_140342b10(1));
@@ -755,6 +756,8 @@ void MapObject::Draw(Eva::EmDrawContext* context, int custom, void* arg3) {
         break;
     }
 }
+
+void MapObject::Draw(Eva::EmDrawContext* context, int custom, void* arg3) { DrawModel(context, custom, arg3); }
 
 // A mirror image is drawn through the object it was made for.
 void MapObject::DrawSingle(Eva::EmDrawContext* context, int custom) {
@@ -1947,6 +1950,340 @@ void MapObject::UpdateSteps() {
         if (moved) object->UpdateModelMatrix();
         object = object->m_next_update;
     } while (object);
+}
+
+// The buffer of a level of detail for the instances that are drawn in color.
+inline GE::VertexBuffer* MapObject::UpdateDrawBuffer(Eva::EmDrawContext* context, unsigned int count, const void* data,
+                                                     int index) {
+    GE::VertexBuffer** slot = &m_draw_buffers[index];
+    unsigned int old_count = 0;
+    if (*slot) old_count = (*slot)->GetCreationDesc().size / sizeof(Eva::EmMatrix);
+    if (old_count != count) {
+        if (*slot) {
+            sub_140342be0(m_world, context, *slot);
+            *slot = nullptr;
+        }
+        GE::VertexBufferCreationDesc desc;
+        desc.size = count * sizeof(Eva::EmMatrix);
+        desc.stride = sizeof(Eva::EmMatrix);
+        desc.usage = 0x10000;
+        desc.data = nullptr;
+        GE::CreateVertexBuffer(desc, slot, "InstanceBuffer");
+    }
+    if (data) {
+        void* target = nullptr;
+        (*slot)->Map(&target, 0);
+        memcpy(target, data, count * sizeof(Eva::EmMatrix));
+        (*slot)->Unmap();
+    }
+    return *slot;
+}
+
+// Draws the objects with the same model node and animation as instances in one call; `lod` is
+// the level of detail, or that of the model for -1. Without memory each is drawn by itself.
+// The list of the map has the number of the node after each object with instances.
+void MapObject::DrawList(Eva::EmDrawContext* context, int flags, const MapDrawColor* color, int lod) {
+    Game::Common::System::RenderSettingDesc desc;
+    Game::Common::System::RenderSettings::GetDesc(desc);
+    if ((m_flags & 0x1000) && !desc.grass_action) return;
+    MapWorld* world = m_world;
+    Eva::EmDraw::GetInstance();
+    context->GetGeDeviceContext();
+    if (!m_in_draw_list390) return;
+    MapObjectModel* model = FindModel(m_shown_model);
+    if (!model) return;
+    const int shadow = flags & 0x100;
+    MapModelNode* node;
+    if (shadow) {
+        node = model->m_node;
+    } else {
+        if (!(m_flags & 0x40) && lod < 0) lod = model->m_node_index;
+        if (model->m_nodes.size() <= static_cast<unsigned int>(lod)) return;
+        node = model->m_nodes[lod];
+    }
+    if (!node) return;
+
+    std::vector<MapObject*> single;
+    std::vector<MapObject*>* list;
+    if (model->GetUnknown190(0) > 0.0f) {
+        single.push_back(this);
+        list = &single;
+    } else {
+        list = world->FindDrawList390(node, m_models ? m_models[m_shown_model].m_channels[0].clip : 0, GetFrame(0), 0);
+        if (!list) return;
+    }
+    const unsigned int num = static_cast<unsigned int>(list->size());
+    int total = 0;
+    std::vector<MapObject*> items;
+    items.reserve(num * 2);
+    for (unsigned int i = 0; i < num; ++i) {
+        MapObject* object = (*list)[i];
+        if ((object->m_flags & 0x10000) || (shadow && !(object->m_flags & 0x40000000)) ||
+            (!(flags & 0x200) && !object->m_unknown020) || !object->IsKindInPass(flags)) {
+            if (object->m_flags & 0x40) ++i;
+            continue;
+        }
+        if (object->m_flags & 0x40) {
+            ++i;
+            const int index = static_cast<int>(reinterpret_cast<ptrdiff_t>((*list)[i]));
+            if (index >= 0 && index < static_cast<int>(object->m_draws390.size())) {
+                int instance_num = 0;
+                for (auto end = object->m_draws390[index].end(), it = object->m_draws390[index].begin(); it != end; ++it) {
+                    instance_num += static_cast<const MapDataBound*>(*it)->m_num;
+                }
+                if (instance_num > 0) {
+                    items.push_back(object);
+                    items.push_back(reinterpret_cast<MapObject*>(static_cast<ptrdiff_t>(index)));
+                    total += instance_num;
+                }
+            }
+        } else {
+            items.push_back(object);
+            ++total;
+        }
+    }
+    if (total) {
+        GE::VertexBuffer* buffer = nullptr;
+        Eva::EmMatrix* matrices = nullptr;
+        if (!m_world->m_unknown384) {
+            buffer = node->GetDrawBuffer(total, nullptr, 0);
+            if (buffer) buffer->Map(reinterpret_cast<void**>(&matrices), 0);
+        } else {
+            matrices = new (nullptr, -1, nullptr) Eva::EmMatrix[static_cast<unsigned int>(total)];
+        }
+        if (matrices) {
+            Eva::EmMatrix* out = matrices;
+            const unsigned int item_num = static_cast<unsigned int>(items.size());
+            for (unsigned int i = 0; i < item_num; ++i) {
+                MapObject* object = items[i];
+                if (object->m_flags & 0x40) {
+                    ++i;
+                    const int index = static_cast<int>(reinterpret_cast<ptrdiff_t>(items[i]));
+                    if (index >= 0 && index < static_cast<int>(object->m_draws390.size())) {
+                        for (auto end = object->m_draws390[index].end(), it = object->m_draws390[index].begin(); it != end; ++it) {
+                            const MapDataBound* bound = static_cast<const MapDataBound*>(*it);
+                            const Eva::EmMatrix* instance = &object->m_instances[bound->m_first];
+                            const int num = bound->m_num;
+                            for (int j = 0; j < num; ++j) *out++ = *instance++;
+                        }
+                    }
+                } else if (object->m_flags & 0x20) {
+                    const MapNode* part = nullptr;
+                    if (object->m_part_num > 0) part = object->m_parts;
+                    *out++ = part->m_matrix;
+                } else {
+                    *out++ = object->m_matrix;
+                }
+            }
+            if (!m_world->m_unknown384) {
+                buffer->Unmap();
+                Eva::InstancedRenderingParam param = {buffer, static_cast<unsigned int>(total), 0};
+                MapModelInstances instances = {&param, lod};
+                if (shadow) {
+                    DrawModel(context, 0, &instances);
+                } else {
+                    DrawPass(context, flags, color, &instances);
+                }
+            } else if (m_world->m_unknown384 == 1) {
+                if (shadow) {
+                    UpdateInstanceBuffer(context, &buffer, total, matrices, lod);
+                } else {
+                    buffer = UpdateDrawBuffer(context, total, matrices, lod);
+                }
+                Eva::InstancedRenderingParam param = {buffer, static_cast<unsigned int>(total), 0};
+                MapModelInstances instances = {&param, lod};
+                if (shadow) {
+                    Draw(context, 0, &instances);
+                } else {
+                    DrawPass(context, flags, color, &instances);
+                }
+                delete[] matrices;
+            } else {
+                GE::VertexBufferCreationDesc buffer_desc;
+                buffer_desc.size = total * sizeof(Eva::EmMatrix);
+                buffer_desc.stride = sizeof(Eva::EmMatrix);
+                buffer_desc.usage = 0;
+                buffer_desc.data = matrices;
+                if (GE::CreateVertexBuffer(buffer_desc, &buffer, "Temp VertexBuffer") == 0) {
+                    Eva::InstancedRenderingParam param = {buffer, static_cast<unsigned int>(total), 0};
+                    MapModelInstances instances = {&param, lod};
+                    if (shadow) {
+                        Draw(context, 0, &instances);
+                    } else {
+                        DrawPass(context, flags, color, &instances);
+                    }
+                    delete[] matrices;
+                    sub_140342be0(world, context, param.buffer);
+                } else {
+                    delete[] matrices;
+                    matrices = nullptr;
+                }
+            }
+        }
+        if (!matrices) {
+            const unsigned int object_num = static_cast<unsigned int>(list->size());
+            if (shadow) {
+                for (unsigned int i = 0; i < object_num; ++i) {
+                    MapObject* object = (*list)[i];
+                    if (static_cast<int>(reinterpret_cast<ptrdiff_t>(object)) > 2) object->Draw(context, 0, nullptr);
+                }
+            } else {
+                for (unsigned int i = 0; i < object_num; ++i) {
+                    MapObject* object = (*list)[i];
+                    if (static_cast<int>(reinterpret_cast<ptrdiff_t>(object)) > 2) {
+                        object->DrawPass(context, flags, color, nullptr);
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Room for a number of matrices on the stack, and on the heap for more. GUESS: names.
+struct MapMatrixBuffer {
+    enum { kNum = 0x80 };
+
+    Eva::EmMatrix* Allocate(size_t num) {
+        m_num = num;
+        return num <= kNum ? m_matrices : new (nullptr, -1, nullptr) Eva::EmMatrix[num];
+    }
+    void Free(Eva::EmMatrix* matrices) {
+        if (m_num > kNum) delete[] matrices;
+    }
+
+    size_t m_num;
+    Eva::EmMatrix m_matrices[kNum];
+};
+static_assert(sizeof(MapMatrixBuffer) == 0x2010, "MapMatrixBuffer");
+
+// The same for the objects that throw a shadow.
+void MapObject::DrawShadowList(Eva::EmDrawContext* context, int custom, const MapDrawColor* color, int lod) {
+    Game::Common::System::RenderSettingDesc desc;
+    Game::Common::System::RenderSettings::GetDesc(desc);
+    if ((m_flags & 0x1000) && !desc.grass_action) return;
+    m_flags |= 0x40000000;
+    MapWorld* world = m_world;
+    Eva::EmDraw::GetInstance();
+    context->GetGeDeviceContext();
+    if (!m_in_draw_list3a0) return;
+    MapObjectModel* model = FindModel(m_shown_model);
+    if (!model) return;
+    MapModelNode* node = model->m_node;
+    if (lod >= 0 && !node) {
+        if (model->m_nodes.size() <= static_cast<unsigned int>(lod)) return;
+        node = model->m_nodes[lod];
+    }
+    if (!node) return;
+
+    std::vector<MapObject*> single;
+    std::vector<MapObject*>* list;
+    if (model->GetUnknown190(0) > 0.0f) {
+        single.push_back(this);
+        list = &single;
+    } else {
+        list = world->FindDrawList3a0(node, m_models ? m_models[m_shown_model].m_channels[0].clip : 0, GetFrame(0), 0);
+        if (!list) return;
+    }
+    const unsigned int num = static_cast<unsigned int>(list->size());
+    int total = 0;
+    std::vector<MapObject*> items;
+    items.reserve(num * 2);
+    for (unsigned int i = 0; i < num; ++i) {
+        MapObject* object = (*list)[i];
+        if (!object) break;
+        if (object->m_flags & 0x40) {
+            ++i;
+            const int index = static_cast<int>(reinterpret_cast<ptrdiff_t>((*list)[i]));
+            if (index >= 0 && index < static_cast<int>(object->m_draws3a0.size())) {
+                int instance_num = 0;
+                for (auto end = object->m_draws3a0[index].end(), it = object->m_draws3a0[index].begin(); it != end; ++it) {
+                    instance_num += static_cast<const MapDataBound*>(*it)->m_num;
+                }
+                if (instance_num > 0) {
+                    items.push_back(object);
+                    items.push_back(reinterpret_cast<MapObject*>(static_cast<ptrdiff_t>(index)));
+                    total += instance_num;
+                }
+            }
+        } else {
+            items.push_back(object);
+            ++total;
+        }
+    }
+    if (total) {
+        MapMatrixBuffer room;
+        memset(&room, 0, sizeof(room));
+        GE::VertexBuffer* buffer = nullptr;
+        Eva::EmMatrix* matrices = nullptr;
+        if (!m_world->m_unknown384) {
+            buffer = node->GetDrawBuffer(total, nullptr, 0);
+            if (buffer) buffer->Map(reinterpret_cast<void**>(&matrices), 0);
+        } else {
+            matrices = room.Allocate(static_cast<unsigned int>(total));
+        }
+        context->SetFrustumCullingEnable(0, nullptr, nullptr);
+        if (matrices) {
+            Eva::EmMatrix* out = matrices;
+            const unsigned int item_num = static_cast<unsigned int>(items.size());
+            for (unsigned int i = 0; i < item_num; ++i) {
+                MapObject* object = items[i];
+                if (object->m_flags & 0x40) {
+                    ++i;
+                    const int index = static_cast<int>(reinterpret_cast<ptrdiff_t>(items[i]));
+                    if (index >= 0 && index < static_cast<int>(object->m_draws3a0.size())) {
+                        for (auto end = object->m_draws3a0[index].end(), it = object->m_draws3a0[index].begin(); it != end; ++it) {
+                            const MapDataBound* bound = static_cast<const MapDataBound*>(*it);
+                            const Eva::EmMatrix* instance = &object->m_instances[bound->m_first];
+                            const int num = bound->m_num;
+                            for (int j = 0; j < num; ++j) *out++ = *instance++;
+                        }
+                    }
+                } else if (object->m_flags & 0x20) {
+                    const MapNode* part = nullptr;
+                    if (object->m_part_num > 0) part = object->m_parts;
+                    *out++ = part->m_matrix;
+                } else {
+                    *out++ = object->m_matrix;
+                }
+            }
+            if (!m_world->m_unknown384) {
+                Eva::InstancedRenderingParam param = {buffer, static_cast<unsigned int>(total), 0};
+                MapModelInstances instances = {&param, lod};
+                buffer->Unmap();
+                Draw(context, custom, &instances);
+            } else if (m_world->m_unknown384 == 1) {
+                UpdateInstanceBuffer(context, &buffer, total, matrices, lod);
+                Eva::InstancedRenderingParam param = {buffer, static_cast<unsigned int>(total), 0};
+                MapModelInstances instances = {&param, lod};
+                Draw(context, custom, &instances);
+                room.Free(matrices);
+            } else {
+                GE::VertexBuffer* temporary = nullptr;
+                GE::VertexBufferCreationDesc buffer_desc;
+                buffer_desc.size = total * sizeof(Eva::EmMatrix);
+                buffer_desc.stride = sizeof(Eva::EmMatrix);
+                buffer_desc.usage = 0;
+                buffer_desc.data = matrices;
+                if (GE::CreateVertexBuffer(buffer_desc, &temporary, "Temp VertexBuffer") == 0) {
+                    Eva::InstancedRenderingParam param = {temporary, static_cast<unsigned int>(total), 0};
+                    MapModelInstances instances = {&param, lod};
+                    Draw(context, custom, &instances);
+                    room.Free(matrices);
+                    sub_140342be0(world, context, param.buffer);
+                } else {
+                    room.Free(matrices);
+                    matrices = nullptr;
+                }
+            }
+        }
+        if (!matrices) {
+            const unsigned int object_num = static_cast<unsigned int>(list->size());
+            for (unsigned int i = 0; i < object_num; ++i) {
+                MapObject* object = (*list)[i];
+                if (object && static_cast<int>(reinterpret_cast<ptrdiff_t>(object)) > 2) object->Draw(context, 0, nullptr);
+            }
+        }
+    }
 }
 
 }  // namespace XG

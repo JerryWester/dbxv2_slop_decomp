@@ -16017,7 +16017,7 @@
 0x140333ae0 0x52 ?ReleaseModelPhysics@MapObject@XG@@QEAAXH@Z kind=func  # guess
 0x140333b40 0x118 ?Collect@MapObject@XG@@QEAAXPEAVEmDrawContext@Eva@2@HPEBUMapDrawColor@2@@Z kind=func  # guess
 0x140333c60 0x147 ?OnCollectJob@MapObject@XG@@QEAAXPEAUHandlePrefix@Job@2@@Z kind=func  # guess
-0x140333db0 0xb47 sub_140333db0 kind=func
+0x140333db0 0xb47 ?DrawList@MapObject@XG@@QEAAXPEAVEmDrawContext@Eva@2@HPEBUMapDrawColor@2@H@Z kind=func  # guess
 0x140334900 0x119 ?OnCollectListJob@MapObject@XG@@QEAAXPEAUHandlePrefix@Job@2@@Z kind=func  # guess
 0x140334a20 0x66 ?DrawPass@MapObject@XG@@QEAAXPEAVEmDrawContext@Eva@2@HPEBUMapDrawColor@2@PEAX@Z kind=func  # guess
 0x140334a86 0x34 frag_140334a86 kind=frag
@@ -16025,7 +16025,7 @@
 0x140334cf3 0x5 frag_140334cf3 kind=frag
 0x140334cf8 0xb frag_140334cf8 kind=frag
 0x140334d10 0xf8 ?Draw@MapObject@XG@@QEAAXPEAVEmDrawContext@Eva@2@HPEAX@Z kind=func  # guess
-0x140334e10 0x857 sub_140334e10 kind=func
+0x140334e10 0x857 ?DrawShadowList@MapObject@XG@@QEAAXPEAVEmDrawContext@Eva@2@HPEBUMapDrawColor@2@H@Z kind=func  # guess
 0x140335670 0x86 ?DrawSingle@MapObject@XG@@QEAAXPEAVEmDrawContext@Eva@2@H@Z kind=func  # guess
 0x140335700 0xab ?DrawInstanced@MapObject@XG@@QEAAXPEAVEmDrawContext@Eva@2@HPEAX@Z kind=func  # guess
 0x1403357b0 0x9b ?DrawAlways@MapObject@XG@@QEAAXPEAVEmDrawContext@Eva@2@@Z kind=func  # guess

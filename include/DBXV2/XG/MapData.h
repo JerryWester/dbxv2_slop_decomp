@@ -46,7 +46,8 @@ struct MapDataBound {
     float m_radius;  // +0x0c
     float m_min[3];  // +0x10
     float m_max[3];  // +0x1c
-    int m_unknown28[2];
+    int m_num;       // +0x28, the instances from m_first on
+    unsigned int m_first;
 };
 static_assert(sizeof(MapDataBound) == 0x30, "MapDataBound");
 

@@ -164,6 +164,7 @@ public:
     MapObjectModel();  // 0x1403185c0
 
     // The frame to show, rounded down when the channel has whole frames only.
+    float GetUnknown190(int channel) const { return m_channels[channel].unknown10; }
     float GetFrame(int channel) const {  // 0x140345af0
         const Channel& source = m_channels[channel];
         float frame = source.frame;
@@ -391,6 +392,26 @@ public:
     static MapObject* Create(MapWorld* world, const MapData* map, int index);  // 0x1403328b0
     MapObject* Clone(const char* name, int arg);                                    // 0x1403322e0
     void DrawPass(Eva::EmDrawContext* context, int flags, const MapDrawColor* color, void* instances);  // 0x140334a20
+    void DrawList(Eva::EmDrawContext* context, int flags, const MapDrawColor* color, int lod);  // 0x140333db0
+    void DrawShadowList(Eva::EmDrawContext* context, int custom, const MapDrawColor* color, int lod);  // 0x140334e10
+    void DrawModel(Eva::EmDrawContext* context, int custom, void* arg3);  // inline only
+    GE::VertexBuffer* UpdateDrawBuffer(Eva::EmDrawContext* context, unsigned int count, const void* data,
+                                       int index);  // inline only
+    // Whether the pass draws objects of its kind.
+    int IsKindInPass(int flags) const {
+        switch (m_unknown048) {
+        case 0:
+            if (flags & 0x10) break;
+            return 0;
+        case 1:
+            if (flags & 0x20) break;
+            return 0;
+        default:
+            if (flags & 0x40) break;
+            return 0;
+        }
+        return 1;
+    }
     int GetIndex() const;                               // 0x140337480, in the list of its map
     void SetMatrix(const Eva::EmMatrix& matrix, int deferred);      // 0x140338ac0
     void SetPosition(const Eva::EmVector& position, int deferred);  // 0x140339010
@@ -489,7 +510,7 @@ public:
     MapShape* m_shape;  // +0x1c0, of an object that is one trigger volume
     MapBodyId m_body;  // +0x1c8, of an object that is one trigger volume
     unsigned char m_unknown1cc[4];
-    GE::VertexBuffer* m_unknown1d0[4];         // +0x1d0. GUESS: type
+    GE::VertexBuffer* m_draw_buffers[4];      // +0x1d0, by level of detail
     GE::VertexBuffer* m_instance_buffers[4];  // +0x1f0
     IMapUpdateCallbackFunctor* m_update;  // +0x210
     IMapDrawCallbackFunctor* m_unknown218;  // +0x218, the draw callback; Demo/Stage.cpp sets it
