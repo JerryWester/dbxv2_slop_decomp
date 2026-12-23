@@ -94,7 +94,7 @@ void ModelPartResource::DetachToon() {
 }
 
 // Requests the files of a part and of the models attached to it.
-void ModelPartResource::Load(int chara, const ModelPartData* data, int quality, int request_flags) {
+void ModelPartResource::Load(int part, const ModelPartData* data, int quality, int request_flags) {
     if (data == nullptr) return;
     if (m_state != STATE_NONE) Release();
     const int lod = GetLodOfQuality(quality);
@@ -103,7 +103,7 @@ void ModelPartResource::Load(int chara, const ModelPartData* data, int quality, 
     {
         std::string path("");
         found = BuildFilePath(&path, data->m_name, data->GetPath(data->m_model));
-        if (!found) found = BuildNumberedFilePath(&path, data->m_name, data->m_model_number, chara);
+        if (!found) found = BuildNumberedFilePath(&path, data->m_name, data->m_model_number, part);
         if (found) {
             // Materials without a path of their own lie beside the model; an
             // animation is only requested with a path.
@@ -126,7 +126,7 @@ void ModelPartResource::Load(int chara, const ModelPartData* data, int quality, 
             {
                 std::string texture("");
                 if (BuildFilePath(&texture, data->m_name, data->GetPath(data->m_texture)) ||
-                    BuildNumberedFilePath(&texture, data->m_name, data->m_texture_number, chara)) {
+                    BuildNumberedFilePath(&texture, data->m_name, data->m_texture_number, part)) {
                     {
                         std::string file(texture);
                         file += ".emb";
@@ -177,7 +177,7 @@ void ModelPartResource::Load(int chara, const ModelPartData* data, int quality, 
 }
 
 // Loads the models of another level of detail when the quality asks for one.
-void ModelPartResource::ChangeQuality(int chara, const ModelPartData* data, int quality, int request_flags) {
+void ModelPartResource::ChangeQuality(int part, const ModelPartData* data, int quality, int request_flags) {
     if (data == nullptr) return;
     if (m_state == STATE_READY) {
         const int lod = GetLodOfQuality(quality);
@@ -186,7 +186,7 @@ void ModelPartResource::ChangeQuality(int chara, const ModelPartData* data, int 
             if (!(quality & QUALITY_NO_MODEL) && m_models[lod] == nullptr) {
                 std::string path("");
                 if (BuildFilePath(&path, data->m_name, data->GetPath(data->m_model)) ||
-                    BuildNumberedFilePath(&path, data->m_name, data->m_model_number, chara)) {
+                    BuildNumberedFilePath(&path, data->m_name, data->m_model_number, part)) {
                     std::string file(path);
                     file += GetLodSuffix(lod);
                     file += ".emd";

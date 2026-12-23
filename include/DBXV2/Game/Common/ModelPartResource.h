@@ -83,8 +83,8 @@ public:
     float GetUnknownC0C0(int index);                               // 0x14029c0c0
     unsigned int GetFlags();                                       // 0x14029c0d0
     Eva::Model* GetModel();                                        // 0x14029aee0, folded with AttachResource::GetSkeleton
-    void Load(int chara, const ModelPartData* data, int quality, int request_flags);           // 0x14029c130
-    void ChangeQuality(int chara, const ModelPartData* data, int quality, int request_flags);  // 0x14029c8a0
+    void Load(int part, const ModelPartData* data, int quality, int request_flags);           // 0x14029c130
+    void ChangeQuality(int part, const ModelPartData* data, int quality, int request_flags);  // 0x14029c8a0
 
 private:
     friend struct CharaResourceBase;  // GUESS: it reads m_attachments directly
