@@ -187,27 +187,32 @@ __forceinline void SetYawPitchRoll(Eva::EmMatrix* out, float pitch, float yaw, f
 }
 
 // Turns about x, then y, then z.
-inline void SetRotation(Eva::EmMatrix* out, float x, float y, float z) {
+inline Eva::EmMatrix MakeRotation(float x, float y, float z) {
     const Eva::EmMatrix& identity = Eva::EmMathConst::mIdentity;
-    out->Row(0) = identity.Row(0);
-    out->Row(1) = identity.Row(1);
-    out->Row(2) = identity.Row(2);
-    out->Row(3) = identity.Row(3);
-    float sx = sinf(x);
-    float cx = cosf(x);
-    float sy = sinf(y);
-    float cy = cosf(y);
-    float sz = sinf(z);
-    float cz = cosf(z);
-    out->m[0][0] = cz * cy;
-    out->m[0][1] = sz * cy;
-    out->m[0][2] = -sy;
-    out->m[1][0] = sy * sx * cz - sz * cx;
-    out->m[1][1] = cz * cx + sy * sx * sz;
-    out->m[1][2] = cy * sx;
-    out->m[2][0] = sy * cx * cz + sz * sx;
-    out->m[2][1] = sz * sy * cx - cz * sx;
-    out->m[2][2] = cy * cx;
+    const float sx = sinf(x);
+    const float cx = cosf(x);
+    const float sy = sinf(y);
+    const float cy = cosf(y);
+    const float sz = sinf(z);
+    const float cz = cosf(z);
+    Eva::EmVector row0 = identity.Row(0);
+    row0.x = cz * cy;
+    row0.y = sz * cy;
+    row0.z = -sy;
+    Eva::EmVector row1 = identity.Row(1);
+    row1.x = sy * sx * cz - sz * cx;
+    row1.y = cz * cx + sy * sx * sz;
+    row1.z = cy * sx;
+    Eva::EmVector row2 = identity.Row(2);
+    row2.x = sy * cx * cz + sz * sx;
+    row2.y = sz * sy * cx - cz * sx;
+    row2.z = cy * cx;
+    Eva::EmMatrix out;
+    out.r[0] = row0.v;
+    out.r[1] = row1.v;
+    out.r[2] = row2.v;
+    out.r[3] = identity.r[3];
+    return out;
 }
 
 }  // namespace
@@ -674,11 +679,13 @@ void LobbyCharaAction::sub_140492340() {
                 continue;
             }
         }
-        Eva::EmMatrix place;
-        body->vf72(place, bone);
-        Eva::EmVector offset;
-        offset.v = _mm_setr_ps(item->m_posX14, item->m_posY18, item->m_posZ1c, 1.0f);
-        param.m_pos10 = AddTo(place.Row(3), Turn(offset, place));
+        {
+            Eva::EmMatrix place;
+            body->vf72(place, bone);
+            Eva::EmVector offset;
+            offset.v = _mm_setr_ps(item->m_posX14, item->m_posY18, item->m_posZ1c, 1.0f);
+            param.m_pos10 = AddTo(place.Row(3), Turn(offset, place));
+        }
         param.m_effectId00 = item->m_effectId10;
         param.m_owner08 = reinterpret_cast<Vfx::IVfxOwner*>(chara->m_vfxOwner5c8);
 
@@ -687,8 +694,7 @@ void LobbyCharaAction::sub_140492340() {
         param.m_dir20.v = direction.v;
         Eva::EmMatrix world;
         SetYawPitchRoll(&world, chara->m_angle918, chara->m_yaw910, chara->m_roll920);
-        Eva::EmMatrix rotation;
-        SetRotation(&rotation, item->m_rotX20, item->m_rotY24, item->m_rotZ28);
+        const Eva::EmMatrix rotation = MakeRotation(item->m_rotX20, item->m_rotY24, item->m_rotZ28);
         Eva::EmMatrix turned;
         turned.r[0] = MultiplyRow(world.m[0], rotation);
         turned.r[1] = MultiplyRow(world.m[1], rotation);
