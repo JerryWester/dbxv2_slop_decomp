@@ -4039,7 +4039,7 @@
 0x1400ecd50 0x17e sub_1400ecd50 kind=func
 0x1400eced0 0x1f5 std::collate<char>::collate_ctor_or_dtor_1 kind=func  # guess
 0x1400ed0d0 0x183 std::_Root_node::_Root_node_ctor_or_dtor_1 kind=func  # guess
-0x1400ed260 0x1ae sub_1400ed260 kind=func
+0x1400ed260 0x1ae ??0?$basic_regex@DV?$regex_traits@D@std@@@std@@QEAA@PEBDW4syntax_option_type@regex_constants@1@@Z kind=func
 0x1400ed410 0xb6 sub_1400ed410 kind=func
 0x1400ed4d0 0xb2 sub_1400ed4d0 kind=func
 0x1400ed590 0xb0 sub_1400ed590 kind=func
