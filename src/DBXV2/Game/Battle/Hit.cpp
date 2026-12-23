@@ -604,7 +604,6 @@ void Hit::ForgetMob(Mob* mob) {
     for (int i = 0; i < m_attackCount0c; ++i) {
         if (m_attacks10[i].m_ownerMobSlot7c == mob->GetIndex()) {
             HitAttackVolume empty;
-            empty.m_isShotDC = 0;
             m_attacks10[i] = empty;
         }
     }

@@ -233,14 +233,15 @@ struct HitAttackVolume {
         std::memset(this, 0, sizeof(*this));
         m_priority70 = -1;
         m_hitId74 = -1;
-        m_unkD0 = 0xffff;
         m_layer78 = HIT_LAYER_NONE;
         m_bcmEntryIndexA0 = -1;
         m_skillSlotA4 = -1;
         m_unkD8 = -1;
         m_targetMobSlotDA = -1;
+        m_isShotDC = 0;
         m_shotOwnerB8 = -1;
         m_shotIndexBC = -1;
+        m_unkD0 = 0xffff;
     }
     explicit HitAttackVolume(const HitShape& shape)
         : m_shape00(shape), m_priority70(-1), m_hitId74(-1), m_layer78(HIT_LAYER_NONE), m_ownerMobSlot7c(0),
