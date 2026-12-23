@@ -1602,6 +1602,7 @@ public:
 private:
     friend int IsIdleAction(int bacId, const Mob* mob);
     friend class Core::BtlStats;
+    friend struct BattleUtil;
     friend class Core::MainSystem;
     friend class Hit;
     friend class HitCheck;

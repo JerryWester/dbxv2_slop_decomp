@@ -634,6 +634,19 @@ discoveries = ["#1121 only: source-free scope triage, no compiler attempts/new m
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/BattleUtil"
+band = 3
+reason = "#1795: 21 small shared helpers of the battle code; vector math, two ray casts and simple questions."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x140278b00", "0x140278b90", "0x140278bd0", "0x140278d80", "0x140278eb0", "0x140279070", "0x140279130", "0x1402792a0", "0x1402793e0", "0x140279600", "0x140279620", "0x140279860", "0x1402798f0", "0x140279940", "0x1402799e0", "0x140279a10", "0x140279ac0", "0x140279ad0", "0x140279b00", "0x140279b50", "0x140279ba0"]
+scope_notes = "#1795: free functions between TraningManager and AvatarDataManager, called from many battle units. They have no RTTI or strings of their own, so the grouping as one helper class and all names are guesses."
+class_recovery = "partial"
+recovery_notes = "#1795: all 21 functions written. Not exact: GetAllstarBuff (two registers swapped), Func279AD0 (one jump goes to a second null test), QuatToAngles (operand order of one product), GetStagePoint, StickToWorld, IsOverVoid and HitsCeiling (instruction order and registers around vector copies). Many units still declare these functions under other names."
+behavior = "Finds a fighter by its index, turns directions into angles and sides, turns a stick into a direction of the camera, tells how a hit meets a fighter, and checks ceilings, the ground of one event and the kind of battle."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/BcmSkillOffsets"
 band = 1
 reason = "#1922: one function of 101 bytes without a call or a loop."

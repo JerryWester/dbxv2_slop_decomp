@@ -21,6 +21,33 @@ complete = true
 functions = ["0x140195db0"]
 
 [[unit]]
+name = "Game/Battle/BattleUtil"
+complete = false
+functions = [
+    "0x140278b00",
+    "0x140278b90",
+    "0x140278bd0",
+    "0x140278d80",
+    "0x140278eb0",
+    "0x140279070",
+    "0x140279130",
+    "0x1402792a0",
+    "0x1402793e0",
+    "0x140279600",
+    "0x140279620",
+    "0x140279860",
+    "0x1402798f0",
+    "0x140279940",
+    "0x1402799e0",
+    "0x140279a10",
+    "0x140279ac0",
+    "0x140279ad0",
+    "0x140279b00",
+    "0x140279b50",
+    "0x140279ba0",
+]
+
+[[unit]]
 name = "Game/Battle/CameraBase"
 complete = false
 inline_level = 2
