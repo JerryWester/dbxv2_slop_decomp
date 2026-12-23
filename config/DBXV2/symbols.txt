@@ -20032,10 +20032,10 @@
 0x14042cea0 0x31 ??_G?$CSingleton@VCLobbyScriptDataManager@Lobby@Game@XG@@@Lobby@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x14042cee0 0x3c ??_GCLobbyScriptDataManager@Lobby@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x14042cf20 0x6c ??_GCLobbyScriptFileLoader@Lobby@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x14042cf90 0x1d6 sub_14042cf90 kind=func
-0x14042d170 0xb6 sub_14042d170 kind=leaf
+0x14042cf90 0x1d6 ?Clear@CLobbyScriptDataManager@Lobby@Game@XG@@QEAAXXZ kind=func
+0x14042d170 0xb6 ?sub_14042d170@CLobbyScriptDataManager@Lobby@Game@XG@@QEAAPEBULobbyScriptData@234@H@Z kind=leaf
 0x14042d230 0x8 sub_14042d230 kind=leaf
-0x14042d240 0xa7 sub_14042d240 kind=leaf
+0x14042d240 0xa7 ?sub_14042d240@CLobbyScriptDataManager@Lobby@Game@XG@@QEAAPEBULobbyScriptData@234@H@Z kind=leaf
 0x14042d2f0 0x9c5 XG::Game::Lobby::CUniValue::CUniValue_ctor_or_dtor_40 kind=func  # guess
 0x14042dcc0 0x5 sub_14042dcc0 kind=leaf
 0x14042dcd0 0x8 sub_14042dcd0 kind=leaf
