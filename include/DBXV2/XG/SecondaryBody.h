@@ -28,11 +28,16 @@ struct SecondaryBodyShape {
         for (int i = 0; i < 7; ++i) words[i] = 0;
     }
 
-    int kind;  // 1 to 4
+    // 1: a box; size[0..2] are half of its edges.
+    // 2: a sphere; size[0] is the radius.
+    // 3: a convex shape made from the point size[1..3]; not understood.
+    // 4: a capsule along the y axis; size[0] is the radius, size[2] and size[5] are
+    //    the heights of the two ends.
+    int kind;
     float offset[3];
-    float rotation[3];
-    float radius;   // +0x1c
-    union {         // +0x20
+    float rotation[3];  // degrees; turns about x first, then y, then z
+    float radius;       // +0x1c, by which a box is rounded; kind 3 has it too
+    union {             // +0x20
         float size[7];
         int words[7];
     };
@@ -42,16 +47,20 @@ struct SecondaryBodyParam {
     SecondaryBodyParam() : motion(0), unknown24(0), unknown28(0) {}
 
     int motion;  // see MapPhysicsWorld::GetMotionType
-    int unknown04;
-    int unknown08;
-    float mass;  // +0x0c
+    int unknown04;  // to the body info, +0x16; GUESS: quality
+    int unknown08;  // to the body info, +0x10; GUESS: collision filter
+    float mass;     // +0x0c; a negative one is a density
+    // Friction of a moving body, friction of a resting one, restitution, and a
+    // number of the motion properties (+0x18; GUESS: damping).
     float unknown10[4];
-    float unknown20;
+    float unknown20;  // motion properties, +0x1c; GUESS: damping of turns
     int unknown24;
     int unknown28;
+    // Motion properties +0x08 and +0x0c (GUESS: factors of gravity and time), then
+    // SecondaryBody +0x260 and +0x264.
     float unknown2c[4];
-    float unknown3c[3];  // length
-    float unknown48;
+    float unknown3c[3];  // length, moves the center of mass
+    float unknown48;     // factors of the moments of inertia about x, y and z
     float unknown4c;
     float unknown50;
 };
@@ -71,7 +80,7 @@ public:
     void Add(int deferred);  // 0x1403586e0
     void ApplyImpulse(const Eva::EmVector* impulse, int deferred);  // 0x140358950
     void Stop(int deferred);                                        // 0x140358b30
-    int Create(const Eva::EmMatrix* matrix, const void* shape, const void* param, int deferred);  // 0x140358cb0
+    void Create(const Eva::EmMatrix* matrix, const void* shape, const void* param, int deferred);  // 0x140358cb0
     void GetVelocities(Eva::EmVector* linear, Eva::EmVector* angular) const;                      // 0x1403599d0
     void GetLinearVelocity(Eva::EmVector* velocity) const;                                        // 0x140359a90
     void GetScale(float* scale) const;                       // 0x140359af0, the lengths of the rows of m_local
@@ -95,6 +104,8 @@ public:
     void SetMatrix(const Eva::EmMatrix* matrix, int deferred);                      // 0x14035b1e0
 
     void OnAdd(MapPhysicsWorld* world, int arg, void* user);            // 0x140358830
+    void OnCreate(MapPhysicsWorld* world, int arg, void* user);         // 0x1403598b0
+    void FreeCreateData(MapPhysicsWorld* world, int arg, void* user);   // 0x140359940
     void OnMoveTo(MapPhysicsWorld* world, int arg, void* user);         // 0x1403588e0
     void OnApplyImpulse(MapPhysicsWorld* world, int arg, void* user);   // 0x140358ad0
     void OnStop(MapPhysicsWorld* world, int arg, void* user);           // 0x140358c00
@@ -115,7 +126,7 @@ public:
     void* m_shape;                   // +0x160, a counted object of the physics library
     BodyHandle m_id;                 // +0x168
     MapPhysicsWorld* m_world;        // +0x170
-    float m_unknown178;              // +0x178
+    float m_unknown178;              // +0x178, what the mass of the parameters was multiplied by
     int m_created;                   // +0x17c
     int m_added;                     // +0x180
     int m_unknown184;                // +0x184
@@ -130,7 +141,8 @@ public:
     Eva::EmVector m_side;            // +0x1d0, at right angles to m_axis
     Eva::EmMatrix m_min_matrix;      // +0x1e0, the turn by m_min
     Eva::EmMatrix m_max_matrix;      // +0x220
-    void* m_unknown260;              // +0x260
+    float m_unknown260;              // +0x260
+    float m_unknown264;              // +0x264
 };
 static_assert(sizeof(SecondaryBody) == 0x270, "SecondaryBody");
 

@@ -3,10 +3,14 @@
 #include "XG/SecondaryBody.h"
 
 #include <math.h>
+#include <string.h>
+#include <algorithm>
 
 #include "Game/Battle/FpfMath.h"
 #include "XG/HavokCommand.h"
 #include "XG/HeapManager.h"
+
+extern "C" __declspec(dllimport) void* __stdcall TlsGetValue(unsigned long index);
 
 namespace XG {
 
@@ -18,15 +22,22 @@ using Eva::EmVector;
 namespace Game {
 namespace Battle {
 void MatrixFromQuat(EmMatrix* out, const EmQuat* q);  // 0x140096e50
+void InvertMatrix(EmMatrix* out, const EmMatrix* matrix);  // 0x140096320
 }
 }  // namespace Game
 
 void SetMatrixFromPhysics(EmMatrix* matrix, const float (*transform)[4]);  // 0x14032f5f0
 
 // What the physics library gives; the types stay opaque.
+void sub_140ab7df0(void* object);  // adds a reference
 struct MapPhysicsRef {
     ~MapPhysicsRef() {
         if (object) sub_140ab7e60(object);
+    }
+    void Set(void* new_object) {
+        sub_140ab7df0(new_object);
+        if (object) sub_140ab7e60(object);
+        object = new_object;
     }
 
     void* object;
@@ -40,18 +51,147 @@ struct MapPhysicsName {
 struct MapBodyInfo {
     MapBodyInfo();  // 0x140c7df50
 
-    unsigned char m_unknown00[0x14];
-    unsigned short m_material;  // +0x14
-    MapPhysicsName m_name;      // +0x18
-    unsigned char m_unknown20[0x50];
-    float m_mass;               // +0x70
-    MapPhysicsRef m_unknown78;  // +0x78
+    void* m_shape;
+    unsigned char m_unknown08[8];
+    int m_unknown10;               // GUESS: collision filter
+    unsigned short m_material;     // +0x14
+    unsigned char m_unknown16;     // GUESS: quality
+    MapPhysicsName m_name;         // +0x18
+    unsigned char m_unknown20[8];
+    unsigned char m_motion_type;   // +0x28
+    MapVector4 m_position;         // +0x30
+    MapVector4 m_rotation;         // +0x40
+    unsigned char m_unknown50[0x20];
+    float m_mass;                  // +0x70
+    MapPhysicsRef m_mass_properties;  // +0x78
     unsigned short m_motion_properties;  // +0x80
     unsigned char m_unknown88[8];
     MapPhysicsRef m_unknown90;  // +0x90
     unsigned char m_unknown98[8];
 };
 static_assert(sizeof(MapBodyInfo) == 0xa0, "MapBodyInfo");
+
+// The counted objects of the library and their memory.
+struct MapPhysicsAllocator {
+    virtual void vf00();
+    virtual void* BlockAlloc(int size);
+};
+struct MapPhysicsThreadMemory {
+    unsigned char m_unknown00[0x58];
+    MapPhysicsAllocator* m_heap;  // +0x58
+};
+extern unsigned long g_1418873e4;  // TLS index
+inline void* AllocPhysics(int size) {
+    return static_cast<MapPhysicsThreadMemory*>(TlsGetValue(g_1418873e4))->m_heap->BlockAlloc(size);
+}
+struct MapPhysicsBaseObject {
+    virtual ~MapPhysicsBaseObject();  // 0x140ab7dd0
+};
+struct MapPhysicsObject : MapPhysicsBaseObject {
+    virtual ~MapPhysicsObject() {}
+
+    unsigned int m_size_and_references;  // +0x08
+
+protected:
+    MapPhysicsObject() : m_size_and_references(0x1ffff) {}
+};
+struct MapMaterial : MapPhysicsObject {
+    MapMaterial();  // 0x140ca6ec0
+
+    MapPhysicsName m_name;            // +0x10
+    int m_unknown18;
+    unsigned char m_unknown1c[6];
+    unsigned short m_dynamic_friction;  // +0x22, the upper halves of floats
+    unsigned short m_static_friction;   // +0x24
+    unsigned short m_restitution;       // +0x26
+    unsigned char m_unknown28[0x38];
+};
+static_assert(sizeof(MapMaterial) == 0x60, "MapMaterial");
+struct MapMotionProperties {
+    MapMotionProperties() : m_unknown00(0) { sub_140ca9a80(1, 9.81f, 1.0f); }
+    void sub_140ca9a80(int arg1, float gravity, float arg3);
+
+    int m_unknown00;
+    unsigned char m_unknown04[4];
+    float m_unknown08;  // GUESS: factor of gravity
+    float m_unknown0c;  // GUESS: factor of time
+    unsigned char m_unknown10[8];
+    float m_unknown18;  // GUESS: damping
+    float m_unknown1c;  // GUESS: damping of turns
+    unsigned char m_unknown20[0x20];
+};
+static_assert(sizeof(MapMotionProperties) == 0x40, "MapMotionProperties");
+struct MapMassProperties {
+    float center[3];
+    float volume;
+    float axes[4];
+    float inertia[3];
+    float mass;
+};
+struct MapMassPropertiesObject : MapPhysicsObject {
+    static void* operator new(size_t size) noexcept { return AllocPhysics(static_cast<int>(size)); }
+    static void operator delete(void*, size_t) {}
+    MapMassPropertiesObject() {
+        sub_140ab9340(&m_properties, 0xff, sizeof(m_properties));
+    }
+    static void sub_140ab9340(void* data, int value, int size);  // fills
+
+    __declspec(align(16)) MapMassProperties m_properties;  // +0x10
+};
+static_assert(sizeof(MapMassPropertiesObject) == 0x40, "allocation size");
+
+struct MapSphereShape {
+    static void* operator new(size_t size) noexcept { return AllocPhysics(static_cast<int>(size)); }
+    static void operator delete(void*, size_t) {}
+    MapSphereShape(const EmVector& center, float radius);  // 0x140c7de00
+
+    unsigned char m_unknown00[8];
+    unsigned short m_size;  // +0x08
+    unsigned char m_unknown0a[0x46];
+};
+static_assert(sizeof(MapSphereShape) == 0x50, "allocation size");
+struct MapCapsuleShape {
+    static void* operator new(size_t, int size) noexcept { return AllocPhysics(size); }
+    static void operator delete(void*, int) {}
+    MapCapsuleShape(const EmVector& a, const EmVector& b, float radius);  // 0x140c8cca0
+
+    unsigned char m_unknown00[8];
+    unsigned short m_size;  // +0x08
+};
+int sub_140c899e0(int arg1, int arg2, int arg3, int arg4);  // the size of a shape
+struct MapShapeConfig {
+    MapShapeConfig();  // 0x140c9ff20
+
+    unsigned char m_unknown00[0x20];  // GUESS: size
+};
+void* sub_140ca06d0(const EmVector& half_edges, float radius, const MapShapeConfig& config);
+void* sub_140ca0b10(const EmVector& point, int arg2, float radius, const MapShapeConfig& config);
+void sub_140ca9720(MapMassProperties* properties, const void* shape, const MapVector4* transform);
+
+// All that a new body needs.
+struct SecondaryBodyCreateData {
+    MapBodyInfo info;
+    MapMaterial material;                    // +0x0a0
+    MapMotionProperties motion_properties;  // +0x100
+};
+static_assert(sizeof(SecondaryBodyCreateData) == 0x140, "allocation size");
+
+struct MapMaterialId {
+    MapMaterialId() {}
+
+    unsigned short value;
+};
+struct MapMotionPropertiesId {
+    MapMotionPropertiesId() {}
+
+    unsigned short value;
+};
+// More of the world than MapNode.h has.
+struct MapPhysicsTables : MapPhysicsWorld {
+    MapMaterialId AddMaterial(const void* material);                    // 0x140303590
+    MapMotionPropertiesId AddMotionProperties(const void* properties);  // 0x140303610
+};
+void sub_140c9d770(MapPhysicsWorld* physics, BodyHandle body, int motion_type, int arg4);
 
 void sub_140303920(MapPhysicsWorld* physics, BodyHandle body);
 void sub_140307ef0(MapPhysicsWorld* physics, BodyHandle body);  // takes the body out of the simulation
@@ -160,6 +300,22 @@ inline EmMatrix Multiply(const EmMatrix& a, const EmMatrix& b) {
     EmMatrix copy = a;
     return *Game::Battle::PostMultiplyMatrix(&copy, &b);
 }
+inline __m128 MultiplyRow(__m128 row, const EmMatrix& m) {
+    return _mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_set1_ps(row.m128_f32[0]), m.r[0]),
+                                 _mm_mul_ps(_mm_set1_ps(row.m128_f32[1]), m.r[1])),
+                      _mm_add_ps(_mm_mul_ps(_mm_set1_ps(row.m128_f32[2]), m.r[2]),
+                                 _mm_mul_ps(_mm_set1_ps(row.m128_f32[3]), m.r[3])));
+}
+inline __m128 SetXyz(__m128 row, float x, float y, float z) {
+    row.m128_f32[0] = x;
+    row.m128_f32[1] = y;
+    row.m128_f32[2] = z;
+    return row;
+}
+inline float GetLength(const EmVector& v) { return sqrtf(v.y * v.y + v.x * v.x + v.z * v.z); }
+inline unsigned short ToHalf(float value) {
+    return static_cast<unsigned short>(*reinterpret_cast<const int*>(&value) >> 16);
+}
 inline void SetRows(Transform* out, const EmMatrix& matrix) {
     out->m[0][0] = matrix.m[0][0];
     out->m[0][1] = matrix.m[0][1];
@@ -189,6 +345,11 @@ inline void Normalize(EmQuat* out, const EmQuat& q) {
     } else {
         out->v = _mm_div_ps(q.v, _mm_set1_ps(sqrtf(squared)));
     }
+}
+inline EmQuat Divide(const EmQuat& q, float divisor) {
+    EmQuat result;
+    result.v = _mm_div_ps(q.v, _mm_set1_ps(divisor));
+    return result;
 }
 inline EmQuat MakeTurn(const EmVector& axis, float angle) {
     const float s = sinf(angle * 0.5f);
@@ -223,7 +384,8 @@ SecondaryBody::SecondaryBody(MapPhysicsWorld* world, int kind, const EmMatrix* m
     m_min = -180.0f;
     m_max = 180.0f;
     m_side = EmMathConst::vX;
-    m_unknown260 = nullptr;
+    m_unknown260 = 0.0f;
+    m_unknown264 = 0.0f;
     Create(matrix, shape, param, deferred);
 }
 
@@ -310,6 +472,195 @@ void SecondaryBody::OnStop(MapPhysicsWorld* world, int, void* user) {
         zero.v = _mm_setzero_ps();
         sub_140c9ca70(world, id, zero);
     }
+}
+
+void SecondaryBody::Create(const EmMatrix* matrix, const void* shape_param, const void* body_param, int deferred) {
+    const SecondaryBodyShape* shape = static_cast<const SecondaryBodyShape*>(shape_param);
+    const SecondaryBodyParam* param = static_cast<const SecondaryBodyParam*>(body_param);
+    Release(deferred, 0);
+    if (m_shape) {
+        sub_140ab7e60(m_shape);
+        m_shape = nullptr;
+    }
+
+    const float sx = sinf(shape->rotation[0] * DEGREE);
+    const float cx = cosf(shape->rotation[0] * DEGREE);
+    const float sy = sinf(shape->rotation[1] * DEGREE);
+    const float cy = cosf(shape->rotation[1] * DEGREE);
+    const float sz = sinf(shape->rotation[2] * DEGREE);
+    const float cz = cosf(shape->rotation[2] * DEGREE);
+    const float turn_xx = cz * cy;
+    const float turn_xy = sz * cy;
+    const float turn_xz = -sy;
+    const float turn_yx = sy * sx * cz - sz * cx;
+    const float turn_yy = cz * cx + sy * sx * sz;
+    const float turn_yz = cy * sx;
+    const float turn_zx = sy * cx * cz + sz * sx;
+    const float turn_zy = sz * sy * cx - cz * sx;
+    const float turn_zz = cy * cx;
+    EmMatrix local;
+    local.r[0] = SetXyz(EmMathConst::mIdentity.r[0], turn_xx, turn_xy, turn_xz);
+    local.r[1] = SetXyz(EmMathConst::mIdentity.r[1], turn_yx, turn_yy, turn_yz);
+    local.r[2] = SetXyz(EmMathConst::mIdentity.r[2], turn_zx, turn_zy, turn_zz);
+    local.Row(3) = EmVector(shape->offset[0], shape->offset[1], shape->offset[2], 1.0f);
+
+    // The body itself has no scale: its shape takes it.
+    float scale_x, scale_y, scale_z;
+    {
+        EmMatrix world = *Game::Battle::PostMultiplyMatrix(&local, matrix);
+        scale_x = GetLength(world.Row(0));
+        scale_y = GetLength(world.Row(1));
+        scale_z = GetLength(world.Row(2));
+        const float inverse_x = 1.0f / scale_x;
+        const float inverse_y = 1.0f / scale_y;
+        const float inverse_z = 1.0f / scale_z;
+        const __m128 row_z = _mm_mul_ps(_mm_set1_ps(inverse_z), world.r[2]);
+        const __m128 row_y = _mm_mul_ps(_mm_set1_ps(inverse_y), world.r[1]);
+        const __m128 row_x = _mm_mul_ps(_mm_set1_ps(inverse_x), world.r[0]);
+        m_local.r[0] = row_x;
+        m_local.r[1] = row_y;
+        m_local.r[2] = row_z;
+        m_local.r[3] = world.r[3];
+        Game::Battle::InvertMatrix(&world, matrix);
+        EmMatrix product;
+        product.r[0] = MultiplyRow(m_local.r[0], world);
+        product.r[1] = MultiplyRow(m_local.r[1], world);
+        product.r[2] = MultiplyRow(m_local.r[2], world);
+        product.r[3] = MultiplyRow(m_local.r[3], world);
+        m_local = product;
+    }
+    Game::Battle::InvertMatrix(&m_local_inverse, &m_local);
+
+    switch (shape->kind) {
+        case 1: {
+            const float scale = std::min(scale_z, std::min(scale_y, scale_x));
+            const EmVector half_edges(shape->size[0] * scale_x, shape->size[1] * scale_y, shape->size[2] * scale_z, 0.0f);
+            m_shape = sub_140ca06d0(half_edges, scale * shape->radius, MapShapeConfig());
+            break;
+        }
+        case 2: {
+            const EmVector center(0.0f, 0.0f, 0.0f, 0.0f);
+            const float radius = (scale_y + scale_x + scale_z) * shape->size[0] * (1.0f / 3.0f);
+            MapSphereShape* sphere = new MapSphereShape(center, radius);
+            sphere->m_size = sizeof(MapSphereShape);
+            m_shape = sphere;
+            break;
+        }
+        case 3: {
+            const float middle = (shape->size[5] + shape->size[2]) * 0.5f;
+            const EmVector point(0.0f, (shape->size[2] - middle) * scale_y + middle, 0.0f, 0.0f);
+            m_shape = sub_140ca0b10(point, 16, shape->radius, MapShapeConfig());
+            break;
+        }
+        case 4: {
+            // The scale of the height goes to the ends, that of the width to the radius.
+            float a = shape->size[2];
+            float b = shape->size[5];
+            const float middle = (b + a) * 0.5f;
+            float radius = (scale_z + scale_x) * shape->size[0] * 0.5f;
+            const float distance = fabsf(a - b);
+            const float length = (shape->size[0] + shape->size[0] + distance) * scale_y - (radius + radius);
+            if (length <= 0.0f) {
+                a = middle;
+                b = middle;
+                radius = shape->size[0] * scale_y;
+            } else {
+                const float factor = distance > 0.0f ? length / distance : 0.0f;
+                a = (a - middle) * factor + middle;
+                b = (b - middle) * factor + middle;
+            }
+            const EmVector end_b(0.0f, b, 0.0f, 0.0f);
+            const EmVector end_a(0.0f, a, 0.0f, 0.0f);
+            const int size = sub_140c899e0(8, 6, 0x18, 0x80);
+            MapCapsuleShape* capsule = new (size) MapCapsuleShape(end_a, end_b, radius);
+            capsule->m_size = static_cast<unsigned short>(size);
+            m_shape = capsule;
+            break;
+        }
+    }
+
+    MapMassPropertiesObject* mass_properties = new MapMassPropertiesObject;
+    MapMassProperties& properties = mass_properties->m_properties;
+    sub_140ca9720(&properties, m_shape, g_1414c6b90);
+    float mass = param->mass;
+    if (mass <= 0.0f) {
+        m_unknown178 = -properties.volume;
+    } else {
+        m_unknown178 = scale_y * scale_x * scale_z;
+    }
+    mass *= m_unknown178;
+    properties.center[0] += param->unknown3c[0];
+    properties.center[1] += param->unknown3c[1];
+    properties.center[2] += param->unknown3c[2];
+    properties.inertia[0] *= param->unknown48;
+    properties.inertia[1] *= param->unknown4c;
+    properties.inertia[2] *= param->unknown50;
+
+    const EmMatrix world = Multiply(m_local_inverse, *matrix);
+    EmQuat rotation;
+    Game::Battle::SetRotationFromBasis(reinterpret_cast<EmVector*>(&rotation), &world);
+    const float squared = rotation.x * rotation.x + rotation.y * rotation.y + rotation.z * rotation.z +
+                          rotation.w * rotation.w;
+    if (squared == 0.0f) {
+        rotation.v = EmMathConst::qIdentity.v;
+    } else {
+        rotation = Divide(rotation, sqrtf(squared));
+    }
+
+    SecondaryBodyCreateData* data = new SecondaryBodyCreateData;
+    data->info.m_shape = m_shape;
+    data->info.m_mass = mass;
+    data->info.m_unknown10 = param->unknown08;
+    data->info.m_motion_type = static_cast<unsigned char>(param->motion);
+    data->info.m_unknown16 = static_cast<unsigned char>(param->unknown04);
+    data->info.m_mass_properties.Set(mass_properties);
+    data->info.m_position.v = _mm_setr_ps(world.m[3][0], world.m[3][1], world.m[3][2], 0.0f);
+    data->info.m_rotation.v = _mm_setr_ps(rotation.x, rotation.y, rotation.z, rotation.w);
+    sub_140ab7e60(mass_properties);
+    data->material.m_unknown18 = 1;
+    data->material.m_dynamic_friction = ToHalf(param->unknown10[0]);
+    data->material.m_static_friction = ToHalf(param->unknown10[1]);
+    data->material.m_restitution = ToHalf(param->unknown10[2]);
+    data->motion_properties.m_unknown00 = 1;
+    data->motion_properties.m_unknown18 = param->unknown10[3];
+    data->motion_properties.m_unknown1c = param->unknown20;
+    data->motion_properties.m_unknown08 = param->unknown2c[0];
+    data->motion_properties.m_unknown0c = param->unknown2c[1];
+    m_unknown260 = param->unknown2c[2];
+    m_unknown264 = param->unknown2c[3];
+
+    if (deferred) {
+        sub_140ab7df0(m_shape);
+        MapPhysicsWorld* physics = m_world;
+        SendHavokCommand(HavokCallbackCommand(
+            physics, 0,
+            new (nullptr, -1, nullptr) HavokCommandCallbackFunctor<SecondaryBody>(
+                this, &SecondaryBody::OnCreate, &SecondaryBody::FreeCreateData),
+            data));
+    } else {
+        MapPhysicsTables* tables = static_cast<MapPhysicsTables*>(m_world);
+        data->info.m_material = tables->AddMaterial(&data->material).value;
+        data->info.m_motion_properties =
+            static_cast<MapPhysicsTables*>(m_world)->AddMotionProperties(&data->motion_properties).value;
+        m_id = m_world->AddBody(data->info, 0, 0);
+        sub_140c9d770(m_world, m_id, param->motion, 0);
+        delete data;
+    }
+    m_created = 1;
+}
+
+void SecondaryBody::OnCreate(MapPhysicsWorld*, int, void* user) {
+    SecondaryBodyCreateData* data = static_cast<SecondaryBodyCreateData*>(user);
+    data->info.m_material = static_cast<MapPhysicsTables*>(m_world)->AddMaterial(&data->material).value;
+    data->info.m_motion_properties =
+        static_cast<MapPhysicsTables*>(m_world)->AddMotionProperties(&data->motion_properties).value;
+    m_id = m_world->AddBody(data->info, 0, 0);
+}
+
+void SecondaryBody::FreeCreateData(MapPhysicsWorld*, int, void* user) {
+    SecondaryBodyCreateData* data = static_cast<SecondaryBodyCreateData*>(user);
+    sub_140ab7e60(data->info.m_shape);
+    delete data;
 }
 
 void SecondaryBody::GetVelocities(EmVector* linear, EmVector* angular) const {

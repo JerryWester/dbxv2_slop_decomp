@@ -146,21 +146,21 @@ int CharaAttachPhysics::ReadBody1_0(const ScdChunk* chunk, int swap, int deferre
     SecondaryBodyParam param;
     param.motion = GetMotionOfFile(data.motion);
     param.unknown04 = param.motion ? 3 : 0;
-    param.unknown08 = data.unknown54;
+    param.unknown08 = data.filter;
     param.mass = data.mass * m_scale * m_scale * m_scale;
-    param.unknown10[0] = data.unknown5c;
-    param.unknown10[1] = data.unknown5c;
-    param.unknown10[2] = data.unknown60;
-    param.unknown10[3] = data.unknown68;
-    param.unknown20 = data.unknown6c;
-    param.unknown2c[0] = data.unknown70;
+    param.unknown10[0] = data.friction;
+    param.unknown10[1] = data.friction;
+    param.unknown10[2] = data.restitution;
+    param.unknown10[3] = data.damping;
+    param.unknown20 = data.turn_damping;
+    param.unknown2c[0] = data.gravity_factor;
     param.unknown2c[1] = 1.0f;
     param.unknown2c[2] = 0.0f;
     param.unknown2c[3] = 0.0f;
-    for (int i = 0; i < 3; ++i) param.unknown3c[i] = m_scale * data.unknown74[i];
-    param.unknown48 = data.unknown80;
-    param.unknown4c = data.unknown84;
-    param.unknown50 = data.unknown88;
+    for (int i = 0; i < 3; ++i) param.unknown3c[i] = m_scale * data.center_offset[i];
+    param.unknown48 = data.inertia_factor_x;
+    param.unknown4c = data.inertia_factor_y;
+    param.unknown50 = data.inertia_factor_z;
 
     SecondaryBody* body = AddBody(node, &shape, &param, deferred);
     if (body) {
@@ -209,21 +209,21 @@ int CharaAttachPhysics::ReadBody1_1(const ScdChunk* chunk, int swap, int deferre
     SecondaryBodyParam param;
     param.motion = GetMotionOfFile(data.motion);
     param.unknown04 = param.motion ? 3 : 0;
-    param.unknown08 = data.unknown54;
+    param.unknown08 = data.filter;
     param.mass = data.mass * m_scale * m_scale * m_scale;
-    param.unknown10[0] = data.unknown5c;
-    param.unknown10[1] = data.unknown5c;
-    param.unknown10[2] = data.unknown60;
-    param.unknown10[3] = data.unknown68;
-    param.unknown20 = data.unknown6c;
-    param.unknown2c[0] = data.unknown70;
+    param.unknown10[0] = data.friction;
+    param.unknown10[1] = data.friction;
+    param.unknown10[2] = data.restitution;
+    param.unknown10[3] = data.damping;
+    param.unknown20 = data.turn_damping;
+    param.unknown2c[0] = data.gravity_factor;
     param.unknown2c[1] = 1.0f;
     param.unknown2c[2] = data.unknown74;
     param.unknown2c[3] = 0.0f;
-    for (int i = 0; i < 3; ++i) param.unknown3c[i] = m_scale * data.unknown78[i];
-    param.unknown48 = data.unknown84;
-    param.unknown4c = data.unknown88;
-    param.unknown50 = data.unknown8c;
+    for (int i = 0; i < 3; ++i) param.unknown3c[i] = m_scale * data.center_offset[i];
+    param.unknown48 = data.inertia_factor_x;
+    param.unknown4c = data.inertia_factor_y;
+    param.unknown50 = data.inertia_factor_z;
 
     SecondaryBody* body = AddBody(node, &shape, &param, deferred);
     if (body) {
@@ -272,21 +272,21 @@ int CharaAttachPhysics::ReadBody1_2(const ScdChunk* chunk, int swap, int deferre
     SecondaryBodyParam param;
     param.motion = GetMotionOfFile(data.motion);
     param.unknown04 = param.motion ? 3 : 0;
-    param.unknown08 = data.unknown58;
+    param.unknown08 = data.filter;
     param.mass = data.mass * m_scale * m_scale * m_scale;
-    param.unknown10[0] = data.unknown60;
-    param.unknown10[1] = data.unknown60;
-    param.unknown10[2] = data.unknown64;
-    param.unknown10[3] = data.unknown6c;
-    param.unknown20 = data.unknown70;
-    param.unknown2c[0] = data.unknown74;
+    param.unknown10[0] = data.friction;
+    param.unknown10[1] = data.friction;
+    param.unknown10[2] = data.restitution;
+    param.unknown10[3] = data.damping;
+    param.unknown20 = data.turn_damping;
+    param.unknown2c[0] = data.gravity_factor;
     param.unknown2c[1] = 1.0f;
     param.unknown2c[2] = data.unknown78;
     param.unknown2c[3] = 0.0f;
-    for (int i = 0; i < 3; ++i) param.unknown3c[i] = m_scale * data.unknown7c[i];
-    param.unknown48 = data.unknown88;
-    param.unknown4c = data.unknown8c;
-    param.unknown50 = data.unknown90;
+    for (int i = 0; i < 3; ++i) param.unknown3c[i] = m_scale * data.center_offset[i];
+    param.unknown48 = data.inertia_factor_x;
+    param.unknown4c = data.inertia_factor_y;
+    param.unknown50 = data.inertia_factor_z;
 
     SecondaryBody* body = AddBody(node, &shape, &param, deferred);
     if (body) {
@@ -336,21 +336,21 @@ int CharaAttachPhysics::ReadBody1_3(const ScdChunk* chunk, int swap, int deferre
     SecondaryBodyParam param;
     param.motion = GetMotionOfFile(data.motion);
     param.unknown04 = param.motion ? 3 : 0;
-    param.unknown08 = data.unknown60;
+    param.unknown08 = data.filter;
     param.mass = data.mass * m_scale * m_scale * m_scale;
-    param.unknown10[0] = data.unknown68;
-    param.unknown10[1] = data.unknown68;
-    param.unknown10[2] = data.unknown6c;
-    param.unknown10[3] = data.unknown74;
-    param.unknown20 = data.unknown78;
-    param.unknown2c[0] = data.unknown7c;
+    param.unknown10[0] = data.friction;
+    param.unknown10[1] = data.friction;
+    param.unknown10[2] = data.restitution;
+    param.unknown10[3] = data.damping;
+    param.unknown20 = data.turn_damping;
+    param.unknown2c[0] = data.gravity_factor;
     param.unknown2c[1] = 1.0f;
     param.unknown2c[2] = data.unknown80;
     param.unknown2c[3] = 0.0f;
-    for (int i = 0; i < 3; ++i) param.unknown3c[i] = m_scale * data.unknown84[i];
-    param.unknown48 = data.unknown90;
-    param.unknown4c = data.unknown94;
-    param.unknown50 = data.unknown98;
+    for (int i = 0; i < 3; ++i) param.unknown3c[i] = m_scale * data.center_offset[i];
+    param.unknown48 = data.inertia_factor_x;
+    param.unknown4c = data.inertia_factor_y;
+    param.unknown50 = data.inertia_factor_z;
 
     SecondaryBody* body = AddBody(node, &shape, &param, deferred);
     if (body) {
@@ -400,21 +400,21 @@ int CharaAttachPhysics::ReadBody1_4(const ScdChunk* chunk, int swap, int deferre
     SecondaryBodyParam param;
     param.motion = GetMotionOfFile(data.motion);
     param.unknown04 = param.motion ? 3 : 0;
-    param.unknown08 = data.unknown64;
+    param.unknown08 = data.filter;
     param.mass = data.mass * m_scale * m_scale * m_scale;
-    param.unknown10[0] = data.unknown6c;
-    param.unknown10[1] = data.unknown6c;
-    param.unknown10[2] = data.unknown70;
-    param.unknown10[3] = data.unknown78;
-    param.unknown20 = data.unknown7c;
-    param.unknown2c[0] = data.unknown80;
+    param.unknown10[0] = data.friction;
+    param.unknown10[1] = data.friction;
+    param.unknown10[2] = data.restitution;
+    param.unknown10[3] = data.damping;
+    param.unknown20 = data.turn_damping;
+    param.unknown2c[0] = data.gravity_factor;
     param.unknown2c[1] = 1.0f;
     param.unknown2c[2] = data.unknown84;
     param.unknown2c[3] = data.unknown88;
-    for (int i = 0; i < 3; ++i) param.unknown3c[i] = m_scale * data.unknown8c[i];
-    param.unknown48 = data.unknown98;
-    param.unknown4c = data.unknown9c;
-    param.unknown50 = data.unknowna0;
+    for (int i = 0; i < 3; ++i) param.unknown3c[i] = m_scale * data.center_offset[i];
+    param.unknown48 = data.inertia_factor_x;
+    param.unknown4c = data.inertia_factor_y;
+    param.unknown50 = data.inertia_factor_z;
 
     SecondaryBody* body = AddBody(node, &shape, &param, deferred);
     if (body) {
@@ -464,21 +464,21 @@ int CharaAttachPhysics::ReadBody1_5(const ScdChunk* chunk, int swap, int deferre
     SecondaryBodyParam param;
     param.motion = GetMotionOfFile(data.motion);
     param.unknown04 = param.motion ? 3 : 0;
-    param.unknown08 = data.unknown70;
+    param.unknown08 = data.filter;
     param.mass = data.mass * m_scale * m_scale * m_scale;
-    param.unknown10[0] = data.unknown78;
-    param.unknown10[1] = data.unknown78;
-    param.unknown10[2] = data.unknown7c;
-    param.unknown10[3] = data.unknown84;
-    param.unknown20 = data.unknown88;
-    param.unknown2c[0] = data.unknown8c;
+    param.unknown10[0] = data.friction;
+    param.unknown10[1] = data.friction;
+    param.unknown10[2] = data.restitution;
+    param.unknown10[3] = data.damping;
+    param.unknown20 = data.turn_damping;
+    param.unknown2c[0] = data.gravity_factor;
     param.unknown2c[1] = 1.0f;
     param.unknown2c[2] = data.unknown90;
     param.unknown2c[3] = data.unknown94;
-    for (int i = 0; i < 3; ++i) param.unknown3c[i] = m_scale * data.unknown98[i];
-    param.unknown48 = data.unknowna4;
-    param.unknown4c = data.unknowna8;
-    param.unknown50 = data.unknownac;
+    for (int i = 0; i < 3; ++i) param.unknown3c[i] = m_scale * data.center_offset[i];
+    param.unknown48 = data.inertia_factor_x;
+    param.unknown4c = data.inertia_factor_y;
+    param.unknown50 = data.inertia_factor_z;
 
     SecondaryBody* body = AddBody(node, &shape, &param, deferred);
     if (body) {
@@ -738,15 +738,15 @@ int CharaAttachPhysics::ReadBody0(const ScdChunk* chunk, int swap, int deferred)
     SecondaryBodyParam param;
     param.motion = data.motion;
     param.unknown04 = 0;
-    param.unknown08 = data.unknown74;
+    param.unknown08 = data.filter;
     param.mass = data.mass * m_scale * m_scale * m_scale;
     for (int i = 0; i < 4; ++i) param.unknown10[i] = data.unknown7c[i];
-    param.unknown20 = data.unknown8c;
+    param.unknown20 = data.turn_damping;
     for (int i = 0; i < 4; ++i) param.unknown2c[i] = data.unknown90[i];
-    for (int i = 0; i < 3; ++i) param.unknown3c[i] = m_scale * data.unknowna0[i];
-    param.unknown48 = data.unknownac;
-    param.unknown4c = data.unknownb0;
-    param.unknown50 = data.unknownb4;
+    for (int i = 0; i < 3; ++i) param.unknown3c[i] = m_scale * data.center_offset[i];
+    param.unknown48 = data.inertia_factor_x;
+    param.unknown4c = data.inertia_factor_y;
+    param.unknown50 = data.inertia_factor_z;
 
     SecondaryBody* body = AddBody(node, &shape, &param, deferred);
     if (body) {
@@ -797,16 +797,16 @@ int CharaAttachPhysics::ReadBody1(const ScdChunk* chunk, int swap, int deferred)
 
     SecondaryBodyParam param;
     param.motion = data.motion;
-    param.unknown04 = data.unknown70;
-    param.unknown08 = data.unknown74;
+    param.unknown04 = data.quality;
+    param.unknown08 = data.filter;
     param.mass = data.mass * m_scale * m_scale * m_scale;
     for (int i = 0; i < 4; ++i) param.unknown10[i] = data.unknown7c[i];
-    param.unknown20 = data.unknown8c;
+    param.unknown20 = data.turn_damping;
     for (int i = 0; i < 4; ++i) param.unknown2c[i] = data.unknown90[i];
-    for (int i = 0; i < 3; ++i) param.unknown3c[i] = m_scale * data.unknowna0[i];
-    param.unknown48 = data.unknownac;
-    param.unknown4c = data.unknownb0;
-    param.unknown50 = data.unknownb4;
+    for (int i = 0; i < 3; ++i) param.unknown3c[i] = m_scale * data.center_offset[i];
+    param.unknown48 = data.inertia_factor_x;
+    param.unknown4c = data.inertia_factor_y;
+    param.unknown50 = data.inertia_factor_z;
 
     SecondaryBody* body = AddBody(node, &shape, &param, deferred);
     if (body) {

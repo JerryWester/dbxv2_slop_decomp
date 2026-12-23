@@ -38,18 +38,21 @@ struct ScdConfig : ScdChunk {
 };
 
 // The shape of a body.
-//   kind 1: size[0..2]
-//   kind 2: size[0]
-//   kind 3 and 4: size[0..6]
+//   kind 1: a box; size[0..2] are half of its edges
+//   kind 2: a sphere; size[0] is the radius
+//   kind 3: a convex shape made from the point size[1..3]; not understood
+//   kind 4: a capsule along the y axis; size[0] is the radius, size[2] and size[5]
+//           are the heights of its two ends
+// The scale of the node goes into the size.
 struct ScdShape {
     int kind;
     float offset[3];    // length
-    float rotation[3];  // not scaled
+    float rotation[3];  // degrees
     float size[7];      // length
 };
 struct ScdShapeRadius {
     int kind;
-    float radius;  // not scaled; ScdShape stands for 0.05
+    float radius;  // by which a box is rounded, not scaled; ScdShape stands for 0.05
     float offset[3];
     float rotation[3];
     float size[7];
@@ -61,6 +64,14 @@ enum {
     SCD_BODY_UNKNOWN4 = 4,  // to SecondaryBody +0x184
 };
 
+// What SecondaryBody::Create does with the numbers of a body:
+//   mass            a negative one is a density
+//   friction        of a moving and a resting body, restitution: the material
+//   center_offset   moves the center of mass
+//   inertia_factor  multiplies the moments of inertia
+//   filter, quality, damping, turn_damping and gravity_factor go to the physics
+//                   library; the names are guesses from their places there
+
 // Bodies of version 1. Each kind adds fields to the one before. The mass is
 // multiplied by the third power of the scale. `motion`: 4 and 5 stand for the
 // kinds 1 and 0 of SecondaryBodyParam, all others for 2.
@@ -71,18 +82,18 @@ struct ScdBody1_0 : ScdChunk {
     float axis[3];   // +0x0c, the limits of the turn are -180 and 180 degrees
     ScdShape shape;  // +0x18
     int motion;      // +0x50
-    int unknown54;
+    int filter;
     float mass;  // +0x58
-    float unknown5c;
-    float unknown60;
+    float friction;
+    float restitution;
     float unread64;
-    float unknown68;
-    float unknown6c;
-    float unknown70;
-    float unknown74[3];  // length
-    float unknown80;
-    float unknown84;
-    float unknown88;
+    float damping;
+    float turn_damping;
+    float gravity_factor;
+    float center_offset[3];  // length
+    float inertia_factor_x;
+    float inertia_factor_y;
+    float inertia_factor_z;
 };
 static_assert(sizeof(ScdBody1_0) == 0x8c, "ScdBody1_0");
 
@@ -92,19 +103,19 @@ struct ScdBody1_1 : ScdChunk {
     float axis[3];   // +0x0c
     ScdShape shape;  // +0x18
     int motion;      // +0x50
-    int unknown54;
+    int filter;
     float mass;  // +0x58
-    float unknown5c;
-    float unknown60;
+    float friction;
+    float restitution;
     float unread64;
-    float unknown68;
-    float unknown6c;
-    float unknown70;
+    float damping;
+    float turn_damping;
+    float gravity_factor;
     float unknown74;     // new
-    float unknown78[3];  // length
-    float unknown84;
-    float unknown88;
-    float unknown8c;
+    float center_offset[3];  // length
+    float inertia_factor_x;
+    float inertia_factor_y;
+    float inertia_factor_z;
 };
 static_assert(sizeof(ScdBody1_1) == 0x90, "ScdBody1_1");
 
@@ -115,19 +126,19 @@ struct ScdBody1_2 : ScdChunk {
     float axis[3];       // +0x10
     ScdShape shape;      // +0x1c
     int motion;          // +0x54
-    int unknown58;
+    int filter;
     float mass;  // +0x5c
-    float unknown60;
-    float unknown64;
+    float friction;
+    float restitution;
     float unread68;
-    float unknown6c;
-    float unknown70;
-    float unknown74;
+    float damping;
+    float turn_damping;
+    float gravity_factor;
     float unknown78;
-    float unknown7c[3];  // length
-    float unknown88;
-    float unknown8c;
-    float unknown90;
+    float center_offset[3];  // length
+    float inertia_factor_x;
+    float inertia_factor_y;
+    float inertia_factor_z;
 };
 static_assert(sizeof(ScdBody1_2) == 0x94, "ScdBody1_2");
 
@@ -140,19 +151,19 @@ struct ScdBody1_3 : ScdChunk {
     float min_angle;     // +0x20, degrees, new
     ScdShape shape;      // +0x24
     int motion;          // +0x5c
-    int unknown60;
+    int filter;
     float mass;  // +0x64
-    float unknown68;
-    float unknown6c;
+    float friction;
+    float restitution;
     float unread70;
-    float unknown74;
-    float unknown78;
-    float unknown7c;
+    float damping;
+    float turn_damping;
+    float gravity_factor;
     float unknown80;
-    float unknown84[3];  // length
-    float unknown90;
-    float unknown94;
-    float unknown98;
+    float center_offset[3];  // length
+    float inertia_factor_x;
+    float inertia_factor_y;
+    float inertia_factor_z;
 };
 static_assert(sizeof(ScdBody1_3) == 0x9c, "ScdBody1_3");
 
@@ -165,20 +176,20 @@ struct ScdBody1_4 : ScdChunk {
     float min_angle;       // +0x20, degrees
     ScdShapeRadius shape;  // +0x24
     int motion;            // +0x60
-    int unknown64;
+    int filter;
     float mass;  // +0x68
-    float unknown6c;
-    float unknown70;
+    float friction;
+    float restitution;
     float unread74;
-    float unknown78;
-    float unknown7c;
-    float unknown80;
+    float damping;
+    float turn_damping;
+    float gravity_factor;
     float unknown84;
     float unknown88;     // new
-    float unknown8c[3];  // length
-    float unknown98;
-    float unknown9c;
-    float unknowna0;
+    float center_offset[3];  // length
+    float inertia_factor_x;
+    float inertia_factor_y;
+    float inertia_factor_z;
 };
 static_assert(sizeof(ScdBody1_4) == 0xa4, "ScdBody1_4");
 
@@ -192,20 +203,20 @@ struct ScdBody1_5 : ScdChunk {
     float min_angle;       // +0x2c, degrees
     ScdShapeRadius shape;  // +0x30
     int motion;            // +0x6c
-    int unknown70;
+    int filter;
     float mass;  // +0x74
-    float unknown78;
-    float unknown7c;
+    float friction;
+    float restitution;
     float unread80;
-    float unknown84;
-    float unknown88;
-    float unknown8c;
+    float damping;
+    float turn_damping;
+    float gravity_factor;
     float unknown90;
     float unknown94;
-    float unknown98[3];  // length
-    float unknowna4;
-    float unknowna8;
-    float unknownac;
+    float center_offset[3];  // length
+    float inertia_factor_x;
+    float inertia_factor_y;
+    float inertia_factor_z;
 };
 static_assert(sizeof(ScdBody1_5) == 0xb0, "ScdBody1_5");
 
@@ -220,16 +231,16 @@ struct ScdBody : ScdChunk {
     float min_angle;       // +0x2c, degrees
     ScdShapeRadius shape;  // +0x30
     int motion;            // +0x6c
-    int unknown70;
-    int unknown74;
+    int quality;
+    int filter;
     float mass;          // +0x78
-    float unknown7c[4];
-    float unknown8c;
-    float unknown90[4];
-    float unknowna0[3];  // length
-    float unknownac;
-    float unknownb0;
-    float unknownb4;
+    float unknown7c[4];  // friction, that of a resting body, restitution, damping
+    float turn_damping;
+    float unknown90[4];  // gravity_factor, a factor that is 1 in version 1, two unknown ones
+    float center_offset[3];  // length
+    float inertia_factor_x;
+    float inertia_factor_y;
+    float inertia_factor_z;
 };
 static_assert(sizeof(ScdBody) == 0xb8, "ScdBody");
 

@@ -16692,7 +16692,7 @@
 0x1403583d0 0xac ??$QueueHavokCallback@VSecondaryBody@XG@@@XG@@YAXPEAUMapPhysicsWorld@0@HPEAVSecondaryBody@0@P820@EAAX0HPEAX@Z2@Z kind=func  # #1875
 0x140358480 0x176 ??0SecondaryBody@XG@@QEAA@PEAUMapPhysicsWorld@1@HPEBUEmMatrix@Eva@1@PEBX2H@Z kind=func  # #1875
 0x140358600 0x40 ??1SecondaryBody@XG@@QEAA@XZ kind=func  # #1875
-0x140358640 0x94 hkReferencedObject::hkReferencedObject_ctor_or_dtor_7 kind=func  # guess
+0x140358640 0x94 ??_GSecondaryBodyCreateData@XG@@QEAAPEAXI@Z kind=func  # #1888
 0x1403586e0 0x147 ?Add@SecondaryBody@XG@@QEAAXH@Z kind=func  # #1875
 0x140358830 0xae ?OnAdd@SecondaryBody@XG@@QEAAXPEAUMapPhysicsWorld@2@HPEAX@Z kind=func  # #1875
 0x1403588e0 0x6c ?OnMoveTo@SecondaryBody@XG@@QEAAXPEAUMapPhysicsWorld@2@HPEAX@Z kind=func  # #1875
@@ -16704,9 +16704,9 @@
 0x140358c00 0x5c ?OnStop@SecondaryBody@XG@@QEAAXPEAUMapPhysicsWorld@2@HPEAX@Z kind=func  # #1875
 0x140358c5c 0x35 frag_140358c5c kind=frag
 0x140358c91 0x18 frag_140358c91 kind=frag
-0x140358cb0 0xbf6 sub_140358cb0 kind=func
-0x1403598b0 0x83 sub_1403598b0 kind=func
-0x140359940 0x86 hkReferencedObject::hkReferencedObject_ctor_or_dtor_8 kind=func  # guess
+0x140358cb0 0xbf6 ?Create@SecondaryBody@XG@@QEAAXPEBUEmMatrix@Eva@2@PEBX1H@Z kind=func  # #1888
+0x1403598b0 0x83 ?OnCreate@SecondaryBody@XG@@QEAAXPEAUMapPhysicsWorld@2@HPEAX@Z kind=func  # #1888
+0x140359940 0x86 ?FreeCreateData@SecondaryBody@XG@@QEAAXPEAUMapPhysicsWorld@2@HPEAX@Z kind=func  # #1888
 0x1403599d0 0xb3 ?GetVelocities@SecondaryBody@XG@@QEBAXPEAUEmVector@Eva@2@0@Z kind=func  # #1875
 0x140359a90 0x52 ?GetLinearVelocity@SecondaryBody@XG@@QEBAXPEAUEmVector@Eva@2@@Z kind=func  # #1875
 0x140359af0 0x8d ?GetScale@SecondaryBody@XG@@QEBAXPEAM@Z kind=leaf  # #1875
