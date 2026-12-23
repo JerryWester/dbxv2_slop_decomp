@@ -668,6 +668,7 @@ discoveries = ["#1935: inner switch cases that break to one shared return 1 avoi
   "#1981: the end of a ray: Scale(EmVector v, float scale) takes the vector by value, multiplies _mm_set1_ps(scale) by _mm_load_ps(&v.x) and stores the result with _mm_store_ps; the addition copies the start first. This gives the registers of retail in all users and makes DashAndAttack exact.",
   "#1981: DashAside: the pointer after the two bodies of the hit record is cleared before the bodies. MoveToPoint: the battle system is read before the point is set, and the two searches are if/else with continue.",
   "#1981: Approach is at 78.8% when the normalization also uses this Scale, but MoveToPoint then falls from 94.2% to 61.5%. In both, retail keeps the way in memory next to its register.",
+  "#2011: tried without gain and not kept: GetDashButton in Approach (cl then calls it, 24.3 to 13.9%; retail has its two branches in place), the same with the length written out in NormalizeWay, a normalization by value (Approach 17.9%, MoveToPoint unchanged), the order of DashAndOrder in an inline method (7.7%), and its ray part in one (cl then calls it).",
 ]
 
 [[unit]]
