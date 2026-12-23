@@ -18,6 +18,10 @@ public:
     void UpdateSettings(unsigned int maximum, unsigned int optional);
 
 private:
+    // Inferred inline helpers of the slot bitmap; both take the Monitor.
+    unsigned int UseSlot(unsigned int kind);
+    void FreeSlot(unsigned int kind, unsigned int slot);
+
     TextDrawMulti m_multi;       // +0x008; modeled prefix ends at +0x110.
     unsigned int m_slotUse[6][6]; // +0x110: six kinds, 192 slot bits per kind.
     Monitor m_monitor;          // +0x1a0

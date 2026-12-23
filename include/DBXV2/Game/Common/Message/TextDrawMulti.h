@@ -5,7 +5,7 @@
 #include "Game/Common/Message/TextParam.h"
 #include <cstdint>
 
-namespace XG { namespace Eva { class EmCanvas; }}
+namespace XG { class OggyPlayer; namespace Eva { class EmCanvas; }}
 
 namespace XG { namespace Game { namespace Common { namespace Message {
 
@@ -58,6 +58,13 @@ public:
                          unsigned int third, unsigned int fourth);
 
 private:
+    // Inferred inline setters of one entry.
+    void MarkChanged(unsigned int kind, unsigned int slot);
+    void SetWord70(unsigned int kind, unsigned int slot, unsigned int value);
+    void SetWord74(unsigned int kind, unsigned int slot, unsigned int value);
+    void SetWord78(unsigned int kind, unsigned int slot, unsigned int value);
+    void SetWord90(unsigned int kind, unsigned int slot, unsigned int value);
+
     // Observed callback payload; its lifetime belongs to the command service.
     struct DrawTileCommand {
         TextDrawMulti* owner;
@@ -106,7 +113,7 @@ private:
 
     unsigned int m_count;              // +0x60
     Entry* m_params[6];                 // +0x68
-    OggyUiPrefix* m_movie;              // +0x98, released by OggyManager
+    OggyPlayer* m_movie;                // +0x98, released by OggyManager
     Monitor m_monitor;                 // +0xa0
     std::uintptr_t m_createTextArray;   // +0xc8
     std::uintptr_t m_setupTextL;

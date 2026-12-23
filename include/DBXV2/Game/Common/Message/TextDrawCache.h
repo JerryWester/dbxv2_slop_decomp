@@ -28,6 +28,11 @@ public:
                            unsigned int cell_width, unsigned int cell_height);
 
 private:
+    // Inferred inline helpers of the cell bitmap; both take the Monitor.
+    bool IsCellUsed(unsigned int index) const;
+    int UseCell();
+    void FreeCell(unsigned int index);
+
     // Manager reset writes each word independently; grouped lifetime clears
     // alone did not identify their types. Exact field meanings remain opaque.
     unsigned int m_unknown08;   // grid width

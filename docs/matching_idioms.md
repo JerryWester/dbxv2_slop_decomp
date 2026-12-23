@@ -536,3 +536,28 @@ Five functions became exact (#2062) when the source was written plainly:
   is `std::strcmp(text, "Opened") == 0`, not a loop of the source.
 - **A member pointer that is built before another argument is computed:** put the
   call that computes it into the argument list, not into a local before it.
+
+## Locals in blocks, rectangles and colors (DBXV2 `Message/TextDrawMulti`)
+
+- **Two large locals in separate blocks share a slot, and then dead stores
+  stay.** `DrawTextCanvasDecal` copies a whole `ScreenInfo`, reads four words
+  of it, and later builds a matrix in the same stack slot. With both locals at
+  function level cl drops the unread part of the copy and the frame grows by
+  the size of the matrix. One block is not enough: the copy and the matrix each
+  need their own.
+- **`unpcklps` for a rectangle** is `__m128 rect = _mm_set_ps(bottom, right, top, left)`.
+  A `Vector4` initializer stores four floats and brings a stack cookie.
+  `_mm_setr_ps` gives the same instructions but evaluates the other way round.
+- **A color written by bytes** (`mov word [c+1]`, `mov byte [c]`, `mov byte [c+3]`)
+  is a small function that stores red, green, blue and alpha one by one. The
+  local may lie in the home slot of a dead parameter.
+- **`delete[] buffer`** calls the inline, non-throwing `operator delete`, which
+  adds an unwind state whose action is `std::terminate` and a `nop` after
+  `HeapFree`. A guard object or a plain `HeapFree` has neither.
+- **`shl`/`test`/`not` against `bt`/`btr`/`bts`:** a local for the mask gives the
+  first group, the mask written in the expression gives the second.
+- **A helper that is called in one place and expanded with constants in
+  another** hides as a long function with impossible branches removed
+  (`ReleaseSlot` = `ConfigureEntryCache(kind, slot, 0, 0, 0)` + `FreeSlot`).
+- **Tail padding:** a copy of a class leaves out padding. A copy that skips the
+  last word shows that the word is no member (`TextParam`, +0x44).

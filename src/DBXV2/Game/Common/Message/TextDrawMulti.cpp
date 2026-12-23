@@ -5,6 +5,8 @@
 #include "Game/Common/Message/TextDraw.h"
 #include "Game/Common/Message/TextDrawManager.h"
 #include "Game/Common/Message/CTextDrawResource.h"
+#include "XG/COggyGDraw.h"
+#include "XG/COggyPlayer.h"
 #include "XG/OggyManager.h"
 #include "XG/Heap.h"
 #include <cstddef>
@@ -27,19 +29,6 @@
 #endif
 
 namespace XG { namespace Game { namespace Common { namespace Message {
-
-// Local client view only. The provider object, vtable and implementation are opaque.
-struct Service7921b0Prefix {
-    struct Interface {
-        void* opaque_slots00[18];
-        void (*slot18)(Service7921b0Prefix* self, std::int32_t first, std::int32_t second);
-    };
-    const Interface* interface;
-};
-static_assert(offsetof(Service7921b0Prefix::Interface, slot18) == 0x90,
-              "observed opaque client slot");
-// C++ linkage is deliberate; the original getter name/owner is unknown.
-extern Service7921b0Prefix* sub_1407921b0();
 
 // Only the observed client parameters are declared; no middleware type/layout.
 extern "C" {
@@ -72,8 +61,6 @@ TextDrawCache::TextDrawCache() : m_monitor(0) {
     GE::SamplerCreationDesc desc;
     desc.filter_min = 2;
     desc.filter_mag = 2;
-    desc.address_u = 1;
-    desc.address_v = 1;
     GE::CreateSampler(desc, &m_resource, nullptr);
 }
 
@@ -140,11 +127,115 @@ void TextDrawCache::ConfigureBuffer(unsigned int width, unsigned int height,
     }
 }
 
+// Inferred helpers of the two bitmaps.
+inline bool TextDrawCache::IsCellUsed(unsigned int index) const {
+    return (static_cast<unsigned char*>(m_buffer)[index >> 3] & (1u << (index & 7))) != 0;
+}
+
+inline int TextDrawCache::UseCell() {
+    MonitorLock lock(m_monitor);
+    int result = -1;
+    if (m_unknown20 < m_unknown1c) {
+        for (unsigned int i = 0; i < m_unknown1c; ++i) {
+            if (!IsCellUsed(i)) {
+                static_cast<unsigned char*>(m_buffer)[i >> 3] |= 1u << (i & 7);
+                result = static_cast<int>(i);
+                ++m_unknown20;
+                break;
+            }
+        }
+    }
+    return result;
+}
+
+inline void TextDrawCache::FreeCell(unsigned int index) {
+    MonitorLock lock(m_monitor);
+    if (index < m_unknown1c) {
+        unsigned int cells = static_cast<unsigned char*>(m_buffer)[index >> 3];
+        if (cells & (1u << (index & 7))) {
+            static_cast<unsigned char*>(m_buffer)[index >> 3] = static_cast<unsigned char>(cells & ~(1u << (index & 7)));
+            --m_unknown20;
+        }
+    }
+}
+
+inline unsigned int TextDrawManager::UseSlot(unsigned int kind) {
+    MonitorLock lock(m_monitor);
+    // Exhausting the scan gives slot zero.
+    unsigned int result = 0;
+    for (unsigned int i = 0; i < 192; ++i) {
+        unsigned int word = i >> 5;
+        unsigned int bit = i & 31;
+        unsigned int mask = 1u << bit;
+        if (!(m_slotUse[kind][word] & mask)) {
+            m_slotUse[kind][word] |= mask;
+            return i;
+        }
+    }
+    return result;
+}
+
+inline void TextDrawManager::FreeSlot(unsigned int kind, unsigned int slot) {
+    MonitorLock lock(m_monitor);
+    unsigned int word = slot >> 5;
+    unsigned int bit = slot & 31;
+    unsigned int& use = m_slotUse[kind][word];
+    unsigned int mask = 1u << bit;
+    if (use & mask) {
+        use &= ~mask;
+    }
+}
+
+TextDrawMulti::Entry* TextDrawMulti::GetEntry(unsigned int kind, unsigned int slot) {
+    // Initialize succeeded; the caller supplies kind < 6 and slot < m_count.
+    return &m_params[kind][slot];
+}
+
+inline void TextDrawMulti::MarkChanged(unsigned int kind, unsigned int slot) {
+    m_params[kind][slot].param.m_changeMask40 = 0xff;
+}
+
+inline void TextDrawMulti::SetWord70(unsigned int kind, unsigned int slot, unsigned int value) {
+    if (!m_movie) {
+        return;
+    }
+    GetEntry(kind, slot)->m_unknown70 = value;
+}
+
+inline void TextDrawMulti::SetWord74(unsigned int kind, unsigned int slot, unsigned int value) {
+    m_params[kind][slot].m_unknown74 = value;
+}
+
+inline void TextDrawMulti::SetWord78(unsigned int kind, unsigned int slot, unsigned int value) {
+    m_params[kind][slot].m_unknown78 = value;
+}
+
+inline void TextDrawMulti::SetWord90(unsigned int kind, unsigned int slot, unsigned int value) {
+    if (m_movie) {
+        GetEntry(kind, slot)->m_unknown90 = value;
+    }
+}
+
+// Inferred: retail writes the four bytes of a local color and copies it.
+static inline Eva::EmColor32 MakeColor(unsigned char r, unsigned char g, unsigned char b, unsigned char a) {
+    union {
+        unsigned char bytes[4];
+        unsigned int value;
+    } color;
+    color.bytes[2] = r;
+    color.bytes[1] = g;
+    color.bytes[0] = b;
+    color.bytes[3] = a;
+    return Eva::EmColor32(color.value);
+}
+
 TextParam::TextParam()
     : m_unknown08(0.0f), m_unknown0c(0.0f), m_width10(1280.0f), m_height14(720.0f),
       m_unknown18(0.0f), m_unknown1c(1.0f), m_unknown20(1.0f),
       m_unknown24(1.0f), m_unknown28(1), m_unknown2c(0), m_unknown30(0),
-      m_color34(0u), m_unknown38(1), m_unknown3c(0.0f), m_changeMask40(0xff) {}
+      m_unknown38(1), m_unknown3c(0.0f), m_changeMask40(0xff) {
+    m_color34 = MakeColor(0, 0, 0, 0);
+}
 
 TextParam::~TextParam() {}
 
@@ -207,57 +298,57 @@ void TextParam::SetWord30(unsigned int value) {
 
 void TextParam::SetHeight(float value) {
     if (m_height14 != value) {
-        m_changeMask40 |= 0x2;
         m_height14 = value;
+        m_changeMask40 |= 0x2;
     }
 }
 
 void TextParam::SetWidth(float value) {
     if (m_width10 != value) {
-        m_changeMask40 |= 0x2;
         m_width10 = value;
+        m_changeMask40 |= 0x2;
     }
 }
 
 void TextParam::SetFloat24(float value) {
     if (m_unknown24 != value) {
-        m_changeMask40 |= 0x10;
         m_unknown24 = value;
+        m_changeMask40 |= 0x10;
     }
 }
 
 void TextParam::SetFloat08(float value) {
     if (m_unknown08 != value) {
-        m_changeMask40 |= 0x1;
         m_unknown08 = value;
+        m_changeMask40 |= 0x1;
     }
 }
 
 void TextParam::SetFloat0c(float value) {
     if (m_unknown0c != value) {
-        m_changeMask40 |= 0x1;
         m_unknown0c = value;
+        m_changeMask40 |= 0x1;
     }
 }
 
 void TextParam::SetFloat18(float value) {
     if (m_unknown18 != value) {
-        m_changeMask40 |= 0x4;
         m_unknown18 = value;
+        m_changeMask40 |= 0x4;
     }
 }
 
 void TextParam::SetFloat1c(float value) {
     if (m_unknown1c != value) {
-        m_changeMask40 |= 0x8;
         m_unknown1c = value;
+        m_changeMask40 |= 0x8;
     }
 }
 
 void TextParam::SetFloat20(float value) {
     if (m_unknown20 != value) {
-        m_changeMask40 |= 0x8;
         m_unknown20 = value;
+        m_changeMask40 |= 0x8;
     }
 }
 
@@ -270,42 +361,8 @@ void TextDraw::ReleaseSlot() {
     static_assert(offsetof(TextDraw, m_kind) == 0x50, "kind selector");
     static_assert(offsetof(TextDraw, m_slot) == 0x54, "entry slot");
     if (m_kind < 6) {
-        TextDrawManager* manager = g_141582dc8;
-        if (manager->m_multi.m_movie) {
-            TextDrawMulti::Entry& entry = manager->m_multi.m_params[m_kind][m_slot];
-            int index = entry.m_index64;
-            if (index >= 0) {
-                TextDrawCache& cache = manager->m_multi;
-                {
-                    MonitorLock lock(cache.m_monitor);
-                    if (static_cast<unsigned int>(index) < cache.m_unknown1c) {
-                        unsigned char* bits = static_cast<unsigned char*>(cache.m_buffer);
-                        unsigned char& word = bits[static_cast<unsigned int>(index) >> 3];
-                        unsigned int value = word;
-                        unsigned int mask = 1u << (index & 7);
-                        if (value & mask) {
-                            value &= ~mask;
-                            word = static_cast<unsigned char>(value);
-                            --cache.m_unknown20;
-                        }
-                    }
-                }
-                entry.m_index64 = -1;
-            }
-            entry.m_unknown68 = 0;
-            entry.m_unknown6c = 0;
-            entry.m_unknown70 = 0;
-            manager = g_141582dc8;
-        }
-        unsigned int slot = m_slot;
-        unsigned int kind = m_kind;
-        {
-            MonitorLock lock(manager->m_monitor);
-            unsigned int& word = manager->m_slotUse[kind][slot >> 5];
-            unsigned int mask = 1u << (slot & 31);
-            if (word & mask)
-                word &= ~mask;
-        }
+        g_141582dc8->m_multi.ConfigureEntryCache(m_kind, m_slot, 0, 0, 0);
+        g_141582dc8->FreeSlot(m_kind, m_slot);
         m_kind = 6;
     }
     m_slot = 0;
@@ -334,7 +391,8 @@ int TextDraw::HasSlot() const {
 
 void TextDraw::SetHtmlText(const wchar_t* text) {
     // Live shared Manager; Initialize succeeded, kind < 6 and slot < count.
-    g_141582dc8->m_multi.SetHtmlTextWithDefaultScale(m_kind, m_slot, text);
+    TextDrawManager* manager = g_141582dc8;
+    manager->m_multi.SetHtmlTextWithDefaultScale(m_kind, m_slot, text);
 }
 
 void TextDraw::CallCb690(std::uintptr_t argument) {
@@ -354,10 +412,8 @@ void TextDraw::RefreshParameters() {
     if (m_kind < 6) {
         // Live initialized Manager; the stored slot is below its entry count.
         TextDrawManager* manager = g_141582dc8;
-        if (manager->m_multi.m_movie) {
-            manager->m_multi.m_params[m_kind][m_slot].m_unknown70 = 0;
-        }
-        manager->m_multi.m_params[m_kind][m_slot].param.m_changeMask40 = 0xff;
+        manager->m_multi.SetWord70(m_kind, m_slot, 0);
+        manager->m_multi.MarkChanged(m_kind, m_slot);
         manager = g_141582dc8;
         float rounded = static_cast<float>(
             std::floor(static_cast<double>(m_param.m_unknown24 * 10.0f + 0.5f)) * 0.1);
@@ -375,31 +431,15 @@ void TextDraw::ConfigureSlot(unsigned int kind, unsigned int selector,
     ReleaseSlot();
     m_kind = kind;
     TextDrawManager* manager = g_141582dc8;
-    unsigned int selected = 0;
-    {
-        MonitorLock lock(manager->m_monitor);
-        // Exhausting the scan leaves the native default index zero.
-        for (unsigned int i = 0; i < 192; ++i) {
-            unsigned int& word = manager->m_slotUse[kind][i >> 5];
-            unsigned int mask = 1u << (i & 31);
-            if (!(word & mask)) {
-                word |= mask;
-                selected = i;
-                break;
-            }
-        }
-    }
-    m_slot = selected;
+    m_slot = manager->UseSlot(kind);
     manager = g_141582dc8;
     manager->m_multi.m_params[m_kind][m_slot].param.CopyChangedFrom(m_param);
     manager->m_multi.ConfigureEntryCache(m_kind, m_slot, requested,
                                           cache_value, fallback_value);
-    manager->m_multi.m_params[m_kind][m_slot].m_unknown74 = word74;
-    manager->m_multi.m_params[m_kind][m_slot].m_unknown78 = selector;
-    if (manager->m_multi.m_movie) {
-        manager->m_multi.m_params[m_kind][m_slot].m_unknown90 = word90;
-    }
-    g_141582dc8->m_multi.SetHtmlTextWithDefaultScale(m_kind, m_slot, text);
+    manager->m_multi.SetWord74(m_kind, m_slot, word74);
+    manager->m_multi.SetWord78(m_kind, m_slot, selector);
+    manager->m_multi.SetWord90(m_kind, m_slot, word90);
+    SetHtmlText(text);
 }
 
 void TextDraw::ConfigureText(unsigned int kind, const wchar_t* text,
@@ -449,13 +489,18 @@ TextDrawMulti::TextDrawMulti() : m_monitor(0) {
 
 TextDrawMulti::~TextDrawMulti() { Reset(); }
 
-TextDrawMulti::Entry::Entry() : m_rect54() {}
+TextDrawMulti::Entry::Entry() {
+    m_rect54.value0 = 0;
+    m_rect54.value4 = 0;
+    m_rect54.value8 = 0;
+    m_rect54.valuec = 0;
+}
 
 TextDrawMulti::Entry::~Entry() {}
 
 void TextDrawMulti::Reset() {
     if (m_movie) {
-        sub_140790710()->ReleaseMovie(m_movie);
+        sub_140790710()->ReleaseMovie(reinterpret_cast<OggyUiPrefix*>(m_movie));
         m_movie = nullptr;
     }
     m_count = 0;
@@ -476,16 +521,11 @@ void TextDrawMulti::Reset() {
     m_setFontType = 0;
 }
 
-TextDrawMulti::Entry* TextDrawMulti::GetEntry(unsigned int kind, unsigned int slot) {
-    // Initialize succeeded; the caller supplies kind < 6 and slot < m_count.
-    return &m_params[kind][slot];
-}
-
 void TextDrawMulti::CallMovieSlot32(unsigned int first, unsigned int second,
                                     unsigned int third, unsigned int fourth) {
     if (m_movie) {
         m_monitor.Lock();
-        m_movie->interface->set_slot32(m_movie, first, second, third, fourth);
+        m_movie->SetFontCaching(first, second, third, fourth);
         m_monitor.Unlock();
     }
 }
@@ -499,53 +539,17 @@ void TextDrawMulti::ConfigureEntryCache(unsigned int kind, unsigned int slot,
         // cache bitmap owns ceil(capacity/8) bytes whenever capacity is nonzero.
         Entry* entry = &m_params[kind][slot];
         if (requested && !fallback_value) {
-            int index = entry->m_index64;
-            if (index < 0) {
-                {
-                    MonitorLock lock(TextDrawCache::m_monitor);
-                    index = -1;
-                    unsigned int capacity = m_unknown1c;
-                    if (m_unknown20 < capacity) {
-                        unsigned char* bits = static_cast<unsigned char*>(m_buffer);
-                        for (unsigned int i = 0; i < capacity; ++i) {
-                            unsigned int value = bits[i >> 3];
-                            if (!(value & (1u << (i & 7)))) {
-                                bits[i >> 3] = static_cast<unsigned char>(
-                                    value | (1u << (i & 7)));
-                                index = static_cast<int>(i);
-                                ++m_unknown20;
-                                break;
-                            }
-                        }
-                    }
-                }
-                entry->m_index64 = index;
+            if (entry->m_index64 < 0) {
+                entry->m_index64 = UseCell();
             }
-            if (index >= 0) {
-                entry->m_unknown68 = cache_value;
-                entry->m_unknown6c = 0;
-            } else {
-                entry->m_unknown68 = 0;
-                entry->m_unknown6c = fallback_value;
-            }
+        } else if (entry->m_index64 >= 0) {
+            FreeCell(entry->m_index64);
+            entry->m_index64 = -1;
+        }
+        if (entry->m_index64 >= 0) {
+            entry->m_unknown68 = cache_value;
+            entry->m_unknown6c = 0;
         } else {
-            int index = entry->m_index64;
-            if (index >= 0) {
-                {
-                    MonitorLock lock(TextDrawCache::m_monitor);
-                    if (static_cast<unsigned int>(index) < m_unknown1c) {
-                        unsigned int bit = static_cast<unsigned int>(index) & 7;
-                        unsigned char* byte = static_cast<unsigned char*>(m_buffer)
-                                              + (static_cast<unsigned int>(index) >> 3);
-                        unsigned int value = *byte;
-                        if (value & (1u << bit)) {
-                            *byte = static_cast<unsigned char>(value & ~(1u << bit));
-                            --m_unknown20;
-                        }
-                    }
-                }
-                entry->m_index64 = -1;
-            }
             entry->m_unknown68 = 0;
             entry->m_unknown6c = fallback_value;
         }
@@ -559,12 +563,10 @@ void TextDrawMulti::DrawTileCallback(void* player, void* payload) {
     TextDrawMulti* owner = command->owner;
     unsigned int slot = command->slot;
     unsigned int kind = command->kind;
-    OggyUiPrefix* movie = owner->m_movie;
-    if (!movie || player != movie->interface->get_slot34(movie)) {
+    if (!owner->m_movie || player != owner->m_movie->GetHandle34()) {
         return;
     }
-    movie = owner->m_movie;
-    auto visible_index = owner->m_setVisibleIndex;
+    OggyPlayer* movie = owner->m_movie;
     OggyUiNumberPrefix values[3];
     values[0].type = 4;
     values[0].number = static_cast<double>(static_cast<float>(kind) + 0.5f);
@@ -572,22 +574,19 @@ void TextDrawMulti::DrawTileCallback(void* player, void* payload) {
     values[1].number = static_cast<double>(static_cast<float>(slot) + 0.5f);
     values[2].type = 3;
     values[2].word = 1;
-    movie->interface->set_member(movie, visible_index, nullptr, 3, values);
+    movie->InvokeMember(owner->m_setVisibleIndex, nullptr, 3, values);
 
     Afx::IFramework* framework = Afx::IFramework::GetInstance();
-    Service7921b0Prefix* service = sub_1407921b0();
-    service->interface->slot18(service, command->rect.value0, command->rect.value4);
+    sub_1407921b0()->SetTileOrigin(command->rect.value0, command->rect.value4);
     IggyPlayerDrawTilesStart(player);
     IggyPlayerDrawTile(player, command->rect.value0, command->rect.value4,
                        command->rect.value8, command->rect.valuec, 0);
     IggyPlayerDrawTilesEnd(player);
-    service = sub_1407921b0();
-    const Service7921b0Prefix::Interface* functions = service->interface;
-    functions->slot18(service, framework->GetViewportX(), framework->GetViewportY());
+    sub_1407921b0()->SetTileOrigin(framework->GetViewportX(), framework->GetViewportY());
 
     movie = owner->m_movie;
     values[2].word = 0;
-    movie->interface->set_member(movie, owner->m_setVisibleIndex, nullptr, 3, values);
+    movie->InvokeMember(owner->m_setVisibleIndex, nullptr, 3, values);
 }
 
 void TextDrawMulti::DrawDirectCallback(void* player, void* payload) {
@@ -596,12 +595,10 @@ void TextDrawMulti::DrawDirectCallback(void* player, void* payload) {
     TextDrawMulti* owner = command->owner;
     unsigned int slot = command->slot;
     unsigned int kind = command->kind;
-    OggyUiPrefix* movie = owner->m_movie;
-    if (!movie || player != movie->interface->get_slot34(movie)) {
+    if (!owner->m_movie || player != owner->m_movie->GetHandle34()) {
         return;
     }
-    movie = owner->m_movie;
-    auto visible_index = owner->m_setVisibleIndex;
+    OggyPlayer* movie = owner->m_movie;
     OggyUiNumberPrefix values[3];
     values[0].type = 4;
     values[0].number = static_cast<double>(static_cast<float>(kind) + 0.5f);
@@ -609,36 +606,31 @@ void TextDrawMulti::DrawDirectCallback(void* player, void* payload) {
     values[1].number = static_cast<double>(static_cast<float>(slot) + 0.5f);
     values[2].type = 3;
     values[2].word = 1;
-    movie->interface->set_member(movie, visible_index, nullptr, 3, values);
+    movie->InvokeMember(owner->m_setVisibleIndex, nullptr, 3, values);
 
     Afx::IFramework* framework = Afx::IFramework::GetInstance();
-    Service7921b0Prefix* service = sub_1407921b0();
-    const Service7921b0Prefix::Interface* functions = service->interface;
-    std::int32_t origin_y = framework->GetViewportY();
-    origin_y += command->rect.value4;
-    functions->slot18(service, framework->GetViewportX() + command->rect.value0, origin_y);
+    sub_1407921b0()->SetTileOrigin(framework->GetViewportX() + command->rect.value0,
+                                framework->GetViewportY() + command->rect.value4);
     IggyPlayerDrawTilesStart(player);
     IggyPlayerDrawTile(player, command->rect.value0, command->rect.value4,
                        command->rect.value8, command->rect.valuec, 0);
     IggyPlayerDrawTilesEnd(player);
-    service = sub_1407921b0();
-    functions = service->interface;
-    functions->slot18(service, framework->GetViewportX(), framework->GetViewportY());
+    sub_1407921b0()->SetTileOrigin(framework->GetViewportX(), framework->GetViewportY());
 
     movie = owner->m_movie;
     values[2].word = 0;
-    movie->interface->set_member(movie, owner->m_setVisibleIndex, nullptr, 3, values);
+    movie->InvokeMember(owner->m_setVisibleIndex, nullptr, 3, values);
 }
 
 void TextDrawMulti::GetViewportRect(unsigned int kind, unsigned int slot,
                                      TextRect& output) {
     // Initialize succeeded; kind < 6 and slot < m_count. Output owns 16 bytes.
-    Entry* entry = GetEntry(kind, slot);
+    const TextRect& rect = m_params[kind][slot].m_rect54;
     Afx::IFramework* framework = Afx::IFramework::GetInstance();
-    output.value0 = framework->GetViewportWidth() * entry->m_rect54.value0 / 1280;
-    output.value8 = framework->GetViewportWidth() * entry->m_rect54.value8 / 1280;
-    output.value4 = framework->GetViewportHeight() * entry->m_rect54.value4 / 720;
-    output.valuec = framework->GetViewportHeight() * entry->m_rect54.valuec / 720;
+    output.value0 = framework->GetViewportWidth() * rect.value0 / 1280;
+    output.value8 = framework->GetViewportWidth() * rect.value8 / 1280;
+    output.value4 = framework->GetViewportHeight() * rect.value4 / 720;
+    output.valuec = framework->GetViewportHeight() * rect.valuec / 720;
 }
 
 void TextDrawMulti::GetCachePosition(unsigned int kind, unsigned int slot,
@@ -700,12 +692,12 @@ void DrawTextCanvasRect(Eva::EmDrawContext* context, unsigned int page,
     unsigned int canvas_height;
     GetTextCanvas(0)->GetPixelSizeRT(canvas_width, canvas_height);
     Afx::IFramework* framework = Afx::IFramework::GetInstance();
-    float viewport_x_scale = static_cast<float>(framework->GetViewportWidth()) * (1.0f / 1280.0f);
-    float viewport_y_scale = static_cast<float>(framework->GetViewportHeight()) * (1.0f / 720.0f);
-    float canvas_x_scale = static_cast<float>(canvas_width) * (1.0f / 1280.0f);
-    float canvas_y_scale = static_cast<float>(canvas_height) * (1.0f / 720.0f);
-    x *= viewport_x_scale;
-    y *= viewport_y_scale;
+    float viewport_x_scale = static_cast<float>(framework->GetViewportWidth()) / 1280.0f;
+    float viewport_y_scale = static_cast<float>(framework->GetViewportHeight()) / 720.0f;
+    float canvas_x_scale = static_cast<float>(canvas_width) / 1280.0f;
+    float canvas_y_scale = static_cast<float>(canvas_height) / 720.0f;
+    x = x * viewport_x_scale;
+    y = y * viewport_y_scale;
     device->SetViewport(0, 0, canvas_width, canvas_height, 0.0f, 1.0f);
     GE::ShaderUtil::SetShader(*device, 0);
     GE::Blend blend = {0x01220122};
@@ -718,9 +710,9 @@ void DrawTextCanvasRect(Eva::EmDrawContext* context, unsigned int page,
     _MM_TRANSPOSE4_PS(transform.r[0], transform.r[1], transform.r[2], transform.r[3]);
     device->SetVertexShaderConstantFloat(0, &transform.m[0][0], 4);
 
-    Vector4 rect = {x, y, x + canvas_x_scale * width, y + canvas_y_scale * height};
-    Color color = {0};
-    GE::DrawUtil::DrawFillRect2D(*device, rect, color, 0.0f);
+    __m128 rect = _mm_set_ps(y + canvas_y_scale * height, x + canvas_x_scale * width, y, x);
+    Color color = {MakeColor(0, 0, 0, 0).value};
+    GE::DrawUtil::DrawFillRect2D(*device, reinterpret_cast<const Vector4&>(rect), color, 0.0f);
     context->GetGeDeviceContext()->ResetRenderTarget();
 }
 
@@ -734,9 +726,14 @@ void DrawTextCanvasDecal(Eva::EmDrawContext* context, unsigned int page,
     // are nonzero. The optional sampler is borrowed from the owning Cache.
     GE::DeviceWin32Dx11* device = context->GetGeDevice();
     device->ResetSurface(0);
-    Afx::ScreenInfo screen = *Afx::IFramework::GetInstance()->DoGetScreenInfo(0);
-    device->SetViewport(screen.viewport_x, screen.viewport_y,
-                        screen.viewport_width, screen.viewport_height, 0.0f, 1.0f);
+    int screen_width;
+    int screen_height;
+    {
+        Afx::ScreenInfo screen = *Afx::IFramework::GetInstance()->DoGetScreenInfo(0);
+        screen_width = screen.viewport_width;
+        screen_height = screen.viewport_height;
+        device->SetViewport(screen.viewport_x, screen.viewport_y, screen_width, screen_height, 0.0f, 1.0f);
+    }
     device->SetRawTexture(0, GetTextCanvas(page)->GetTextureBuffer());
     if (sampler) device->SetSampler(static_cast<GE::ShaderStage>(4), 0, sampler);
     GE::Blend blend = {alpha >= 1.0f ? 0x06220622u : 0x06250625u};
@@ -746,35 +743,37 @@ void DrawTextCanvasDecal(Eva::EmDrawContext* context, unsigned int page,
     unsigned int canvas_height;
     GetTextCanvas(0)->GetPixelSizeRT(canvas_width, canvas_height);
     Afx::IFramework* framework = Afx::IFramework::GetInstance();
-    float viewport_x_scale = static_cast<float>(framework->GetViewportWidth()) * (1.0f / 1280.0f);
-    float viewport_y_scale = static_cast<float>(framework->GetViewportHeight()) * (1.0f / 720.0f);
-    float canvas_x_scale = static_cast<float>(canvas_width) * (1.0f / 1280.0f);
-    float canvas_y_scale = static_cast<float>(canvas_height) * (1.0f / 720.0f);
+    float viewport_x_scale = static_cast<float>(framework->GetViewportWidth()) / 1280.0f;
+    float viewport_y_scale = static_cast<float>(framework->GetViewportHeight()) / 720.0f;
+    float canvas_x_scale = static_cast<float>(canvas_width) / 1280.0f;
+    float canvas_y_scale = static_cast<float>(canvas_height) / 720.0f;
     source_x *= viewport_x_scale;
     source_y *= viewport_y_scale;
     x *= viewport_x_scale;
     y *= viewport_y_scale;
 
-    Eva::EmMatrix transform;
-    RenderPass::SetOrthoOffCenterLH(transform, 0.0f, static_cast<float>(screen.viewport_width),
-                                  static_cast<float>(screen.viewport_height), 0.0f, 0.0f, 1.0f);
-    _MM_TRANSPOSE4_PS(transform.r[0], transform.r[1], transform.r[2], transform.r[3]);
-    device->SetVertexShaderConstantFloat(0, &transform.m[0][0], 4);
+    {
+        Eva::EmMatrix transform;
+        RenderPass::SetOrthoOffCenterLH(transform, 0.0f, static_cast<float>(screen_width),
+                                      static_cast<float>(screen_height), 0.0f, 0.0f, 1.0f);
+        _MM_TRANSPOSE4_PS(transform.r[0], transform.r[1], transform.r[2], transform.r[3]);
+        device->SetVertexShaderConstantFloat(0, &transform.m[0][0], 4);
+    }
 
     float inv_width = 1.0f / static_cast<float>(canvas_width);
     float inv_height = 1.0f / static_cast<float>(canvas_height);
-    Vector4 rect = {x, y, x + canvas_x_scale * width, y + canvas_y_scale * height};
-    Vector4 uv = {source_x * inv_width, source_y * inv_height,
-                 (source_x + canvas_x_scale * source_width) * inv_width,
-                 (source_y + canvas_y_scale * source_height) * inv_height};
+    __m128 rect = _mm_set_ps(y + canvas_y_scale * height, x + canvas_x_scale * width, y, x);
+    __m128 uv = _mm_set_ps((source_y + canvas_y_scale * source_height) * inv_height,
+                          (source_x + canvas_x_scale * source_width) * inv_width,
+                          source_y * inv_height, source_x * inv_width);
     if (alpha >= 1.0f) {
         GE::ShaderUtil::SetShader(*device, 1);
-        GE::DrawUtil::DrawDecalRect2D(*device, rect, uv, 0.0f);
+        GE::DrawUtil::DrawDecalRect2D(*device, reinterpret_cast<const Vector4&>(rect), reinterpret_cast<const Vector4&>(uv), 0.0f);
     } else {
         GE::ShaderUtil::SetShader(*device, 2);
         int alpha_byte = static_cast<int>(alpha * 255.0f);
-        Color color = {0x00ffffffu | (static_cast<unsigned int>(alpha_byte) << 24)};
-        GE::DrawUtil::DrawDecalRect2D(*device, rect, uv, color, 0.0f);
+        Color color = {MakeColor(255, 255, 255, static_cast<unsigned char>(alpha_byte)).value};
+        GE::DrawUtil::DrawDecalRect2D(*device, reinterpret_cast<const Vector4&>(rect), reinterpret_cast<const Vector4&>(uv), color, 0.0f);
     }
 }
 
@@ -783,15 +782,14 @@ void DrawTextCanvasDecal(Eva::EmDrawContext* context, unsigned int page,
 void TextDrawMulti::DrawEntry(unsigned int kind, unsigned int slot,
                              Eva::EmDrawContext* context) {
     if (!m_movie) return;
-    Entry* entry = m_params[kind] + slot;
-    if (entry->m_index64 >= 0) {
-        unsigned int index = static_cast<unsigned int>(entry->m_index64);
+    if (m_params[kind][slot].m_index64 >= 0) {
+        unsigned int index = static_cast<unsigned int>(m_params[kind][slot].m_index64);
         unsigned int page = index / m_unknown18;
         unsigned int within_page = index % m_unknown18;
         unsigned int rows = m_unknown0c / m_unknown14;
         unsigned int cell_x = (within_page / rows) * m_unknown10;
         unsigned int cell_y = (within_page % rows) * m_unknown14;
-        if (!entry->m_unknown70) {
+        if (!m_params[kind][slot].m_unknown70) {
             DrawTextCanvasRect(context, page, static_cast<float>(cell_x),
                                static_cast<float>(cell_y), static_cast<float>(m_unknown10),
                                static_cast<float>(m_unknown14));
@@ -803,12 +801,12 @@ void TextDrawMulti::DrawEntry(unsigned int kind, unsigned int slot,
             GetViewportRect(kind, slot, command->rect);
             void* target = GetTextCanvas(page)->GetTargetBuffer();
             m_movie->DrawRegion(context, DrawTileCallback, command, target, nullptr, 0, 0, nullptr);
-            entry->m_unknown70 = 1;
+            m_params[kind][slot].m_unknown70 = 1;
         }
-        float left = static_cast<float>(entry->m_rect54.value0);
-        float top = static_cast<float>(entry->m_rect54.value4);
-        float text_width = static_cast<float>(entry->m_rect54.value8 - entry->m_rect54.value0);
-        float text_height = static_cast<float>(entry->m_rect54.valuec - entry->m_rect54.value4);
+        float left = static_cast<float>(m_params[kind][slot].m_rect54.value0);
+        float top = static_cast<float>(m_params[kind][slot].m_rect54.value4);
+        float text_width = static_cast<float>(m_params[kind][slot].m_rect54.value8 - m_params[kind][slot].m_rect54.value0);
+        float text_height = static_cast<float>(m_params[kind][slot].m_rect54.valuec - m_params[kind][slot].m_rect54.value4);
         unsigned int adjusted = 0;
         if (m_movie && m_params[kind][slot].m_index64 >= 0)
             adjusted = m_params[kind][slot].m_unknown68;
@@ -822,23 +820,22 @@ void TextDrawMulti::DrawEntry(unsigned int kind, unsigned int slot,
             float scale_x = 1.0f;
             float scale_y = 1.0f;
             if (m_movie && m_params[kind][slot].m_index64 >= 0) {
-                Entry* scaled = m_params[kind] + slot;
                 float cache_x;
                 float cache_y;
                 GetCachePosition(kind, slot, cache_x, cache_y);
-                float bounds_width = static_cast<float>(scaled->m_rect54.value8 - scaled->m_rect54.value0);
-                float bounds_height = static_cast<float>(scaled->m_rect54.valuec - scaled->m_rect54.value4);
-                scale_x = scaled->param.m_unknown1c * (4.0f / 3.0f);
-                scale_y = scaled->param.m_unknown20 * (4.0f / 3.0f);
-                switch (scaled->param.m_unknown28) {
+                float bounds_width = static_cast<float>(m_params[kind][slot].m_rect54.value8 - m_params[kind][slot].m_rect54.value0);
+                float bounds_height = static_cast<float>(m_params[kind][slot].m_rect54.valuec - m_params[kind][slot].m_rect54.value4);
+                scale_x = m_params[kind][slot].param.m_unknown1c * (4.0f / 3.0f);
+                scale_y = m_params[kind][slot].param.m_unknown20 * (4.0f / 3.0f);
+                switch (m_params[kind][slot].param.m_unknown28) {
                 case 1: offset_x = (bounds_width - bounds_width * scale_x) * 0.5f - cache_x; break;
                 case 2: offset_x = bounds_width - bounds_width * scale_x - cache_x; break;
-                default: offset_x = -cache_x; break;
+                case 0: offset_x = -cache_x; break;
                 }
-                switch (scaled->param.m_unknown2c) {
+                switch (m_params[kind][slot].param.m_unknown2c) {
                 case 1: offset_y = (bounds_height - bounds_height * scale_y) * 0.5f - cache_y; break;
                 case 2: offset_y = bounds_height - bounds_height * scale_y - cache_y; break;
-                default: offset_y = -cache_y; break;
+                case 0: offset_y = -cache_y; break;
                 }
             }
             draw_x = left + offset_x;
@@ -857,14 +854,14 @@ void TextDrawMulti::DrawEntry(unsigned int kind, unsigned int slot,
         DrawTextCanvasDecal(context, page, left, top, text_width, text_height,
                             draw_x, draw_y, draw_width, draw_height,
                             m_params[kind][slot].param.m_unknown24, m_resource);
-    } else if (entry->m_unknown6c) {
-        float left = static_cast<float>(entry->m_rect54.value0);
-        float top = static_cast<float>(entry->m_rect54.value4);
-        float text_width = static_cast<float>(entry->m_rect54.value8 - entry->m_rect54.value0);
-        float text_height = static_cast<float>(entry->m_rect54.valuec - entry->m_rect54.value4);
+    } else if (m_params[kind][slot].m_unknown6c) {
+        float left = static_cast<float>(m_params[kind][slot].m_rect54.value0);
+        float top = static_cast<float>(m_params[kind][slot].m_rect54.value4);
+        float text_width = static_cast<float>(m_params[kind][slot].m_rect54.value8 - m_params[kind][slot].m_rect54.value0);
+        float text_height = static_cast<float>(m_params[kind][slot].m_rect54.valuec - m_params[kind][slot].m_rect54.value4);
         float source_x;
         float source_y;
-        if (!entry->m_unknown70) {
+        if (!m_params[kind][slot].m_unknown70) {
             float clear_x = 0.0f;
             float clear_y = 0.0f;
             float clear_width;
@@ -894,20 +891,19 @@ void TextDrawMulti::DrawEntry(unsigned int kind, unsigned int slot,
             GetViewportRect(kind, slot, command->rect);
             void* target = GetTextCanvas(6)->GetTargetBuffer();
             m_movie->DrawRegion(context, DrawTileCallback, command, target, nullptr, 0, 0, nullptr);
-            entry->m_unknown80.x = left;
-            entry->m_unknown80.y = top;
-            entry->m_unknown80.z = entry->param.m_unknown08;
-            entry->m_unknown80.w = entry->param.m_unknown0c;
-            entry->m_unknown70 = 1;
+            m_params[kind][slot].m_unknown80.x = left;
+            m_params[kind][slot].m_unknown80.y = top;
+            m_params[kind][slot].m_unknown80.z = m_params[kind][slot].param.m_unknown08;
+            m_params[kind][slot].m_unknown80.w = m_params[kind][slot].param.m_unknown0c;
+            m_params[kind][slot].m_unknown70 = 1;
             source_x = left;
             source_y = top;
-            entry = m_params[kind] + slot;
         } else {
-            source_x = entry->m_unknown80.x;
-            source_y = entry->m_unknown80.y;
+            source_x = m_params[kind][slot].m_unknown80.x;
+            source_y = m_params[kind][slot].m_unknown80.y;
         }
         DrawTextCanvasDecal(context, 6, source_x, source_y, text_width, text_height,
-                            left, top, text_width, text_height, entry->param.m_unknown24, m_resource);
+                            left, top, text_width, text_height, m_params[kind][slot].param.m_unknown24, m_resource);
     } else {
         DrawTileCommand* command = static_cast<DrawTileCommand*>(
             context->GetGeDevice()->AllocCommandBuffer(sizeof(DrawTileCommand), 8));
@@ -935,7 +931,7 @@ void TextDrawMulti::RefreshEntry(unsigned int kind, unsigned int slot) {
     if (m_movie) {
         m_monitor.Lock();
         if (ApplyEntryParameters(kind, slot)) {
-            m_movie->interface->advance(m_movie);
+            m_movie->Advance();
         }
         m_monitor.Unlock();
     }
@@ -948,145 +944,161 @@ int TextDrawMulti::ApplyEntryParameters(unsigned int kind, unsigned int slot) {
     TextParam& param = entry->param;
     unsigned int mask = 0xff;
     if (m_movie && entry->m_index64 >= 0) {
-        mask = entry->m_unknown68 ? 0xe6 : 0xee;
+        mask = 0xe6;
+        if (!entry->m_unknown68) mask = 0xee;
     } else if (entry->m_unknown6c) {
         mask = 0xef;
         const float previous_x = entry->m_unknown80.z;
         const float previous_y = entry->m_unknown80.w;
+        const float width = param.m_width10;
+        const float height = param.m_height14;
         if ((previous_x == param.m_unknown08 ||
-             (previous_x >= 0.0f && previous_x + param.m_width10 < 1280.0f)) &&
+             (previous_x >= 0.0f && previous_x + width < 1280.0f)) &&
             (previous_y == param.m_unknown0c ||
-             (previous_y >= 0.0f && previous_y + param.m_height14 < 720.0f))) {
+             (previous_y >= 0.0f && previous_y + height < 720.0f))) {
             mask = 0xee;
         }
     }
 
-    if (!(param.m_changeMask40 & mask)) {
-        if (entry->m_unknown6c && (param.m_changeMask40 & 1)) {
-            UpdateEntryBounds(kind, slot);
-        }
-        return 0;
-    }
-
-    TextParam saved = param;
-    OggyUiNumberPrefix values[16];
-    values[0].type = 4;
-    values[0].number = static_cast<double>(static_cast<float>(kind) + 0.5f);
-    values[1].type = 4;
-    values[1].number = static_cast<double>(static_cast<float>(slot) + 0.5f);
-    if (m_movie && entry->m_index64 >= 0) {
-        float x, y;
-        GetCachePosition(kind, slot, x, y);
-        param.SetFloat08(param.m_unknown08 + x);
-        param.SetFloat0c(param.m_unknown0c + y);
-        if (m_movie && m_params[kind][slot].m_index64 >= 0 &&
-            m_params[kind][slot].m_unknown68) {
-            param.SetFloat1c(entry->m_scale48 * 0.75f);
-            param.SetFloat20(0.75f);
+    if (param.m_changeMask40 & mask) {
+        TextParam saved = param;
+        OggyUiNumberPrefix values[16];
+        values[0].type = 4;
+        values[0].number = static_cast<double>(static_cast<float>(kind) + 0.5f);
+        values[1].type = 4;
+        values[1].number = static_cast<double>(static_cast<float>(slot) + 0.5f);
+        if (m_movie && entry->m_index64 >= 0) {
+            float x, y;
+            GetCachePosition(kind, slot, x, y);
+            param.SetFloat08(param.m_unknown08 + x);
+            param.SetFloat0c(param.m_unknown0c + y);
+            if (m_movie && m_params[kind][slot].m_index64 >= 0 &&
+                m_params[kind][slot].m_unknown68) {
+                param.SetFloat1c(entry->m_scale48 * 0.75f);
+                param.SetFloat20(0.75f);
+            } else {
+                param.SetFloat1c(param.m_unknown1c * entry->m_scale48);
+            }
+            param.SetFloat24(1.0f);
         } else {
             param.SetFloat1c(param.m_unknown1c * entry->m_scale48);
+            if (m_params[kind][slot].m_unknown6c) param.SetFloat24(1.0f);
         }
-        param.SetFloat24(1.0f);
-    } else {
-        param.SetFloat1c(param.m_unknown1c * entry->m_scale48);
-        if (m_params[kind][slot].m_unknown6c) param.SetFloat24(1.0f);
-    }
 
-    // The native caller clears these thirteen slots, leaving the two leading
-    // numeric arguments and final numeric argument separately initialized.
-    std::memset(values + 2, 0, 13 * sizeof(values[0]));
-    values[2].type = 4;
-    values[2].number = static_cast<double>(param.m_unknown08);
-    values[3].type = 4;
-    values[3].number = static_cast<double>(param.m_unknown0c);
-    values[4].type = 4;
-    values[4].number = static_cast<double>(param.m_width10);
-    values[5].type = 4;
-    values[5].number = static_cast<double>(param.m_height14);
-    values[6].type = 4;
-    values[6].number = static_cast<double>(param.m_unknown18);
-    values[7].type = 4;
-    values[7].number = static_cast<double>(param.m_unknown1c);
-    values[8].type = 4;
-    values[8].number = static_cast<double>(param.m_unknown20);
-    values[9].type = 4;
-    values[9].number = static_cast<double>(param.m_unknown24);
-    values[10].type = 4;
-    values[10].number = param.m_unknown28 == 0 ? -1.0 :
-                           param.m_unknown28 == 2 ? 1.0 : 0.0;
-    values[11].type = 4;
-    values[11].number = param.m_unknown2c == 0 ? -1.0 :
-                           param.m_unknown2c == 2 ? 1.0 : 0.0;
-    values[12].type = 3;
-    values[12].word = param.m_unknown30;
-    values[13].type = 4;
-    const unsigned int rgb = (param.m_color34.GetR() << 16) |
-                              (param.m_color34.GetG() << 8) | param.m_color34.GetB();
-    values[13].number = static_cast<double>(static_cast<float>(rgb));
-    values[14].type = 3;
-    values[14].word = param.m_unknown38;
-    const int language = sub_1402b9920();
-    const float base = language == 8 || language == 9 || language == 10 ? -6.0f : 2.0f;
-    values[15].type = 4;
-    values[15].number = static_cast<double>(base + param.m_unknown3c);
-    const std::uintptr_t setup = entry->m_unknown74 ? m_setupTextL2 : m_setupTextL;
-    m_movie->interface->set_member(m_movie, setup, nullptr, 16, values);
-    OggyUiNumberPrefix result;
-    m_movie->interface->set_member(m_movie, m_getTextWidth, &result, 2, values);
-    entry->m_unknown4c = static_cast<float>(result.number);
-    m_movie->interface->set_member(m_movie, m_getTextHeight, &result, 2, values);
-    entry->m_unknown50 = static_cast<float>(result.number);
-    if (entry->m_unknown90 == 1) {
-        entry->m_unknown4c += 10.0f;
-        entry->m_unknown50 += 10.0f;
-    }
-
-    if (m_movie && m_params[kind][slot].m_index64 >= 0) {
-        UpdateEntryBounds(kind, slot);
-        param.CopyChangedFrom(saved);
-        int left = 0, top = 0;
-        unsigned int width = 32, height = 32;
-        const int index = m_params[kind][slot].m_index64;
-        if (index >= 0) {
-            const unsigned int in_page = static_cast<unsigned int>(index) % m_unknown18;
-            const unsigned int rows = m_unknown0c / m_unknown14;
-            left = m_unknown10 * (in_page / rows);
-            top = m_unknown14 * (in_page % rows);
-            width = m_unknown10;
-            height = m_unknown14;
+        // The native caller clears these thirteen slots, leaving the two leading
+        // numeric arguments and final numeric argument separately initialized.
+        std::memset(values + 2, 0, 13 * sizeof(values[0]));
+        values[2].type = 4;
+        values[2].number = static_cast<double>(param.m_unknown08);
+        values[3].type = 4;
+        values[3].number = static_cast<double>(param.m_unknown0c);
+        values[4].type = 4;
+        values[4].number = static_cast<double>(param.m_width10);
+        values[5].type = 4;
+        values[5].number = static_cast<double>(param.m_height14);
+        values[6].type = 4;
+        values[6].number = static_cast<double>(param.m_unknown18);
+        values[7].type = 4;
+        values[7].number = static_cast<double>(param.m_unknown1c);
+        values[8].type = 4;
+        values[8].number = static_cast<double>(param.m_unknown20);
+        values[9].type = 4;
+        values[9].number = static_cast<double>(param.m_unknown24);
+        values[10].type = 4;
+        if (param.m_unknown28 == 0) values[10].number = -1.0;
+        else if (param.m_unknown28 == 2) values[10].number = 1.0;
+        else values[10].number = 0.0;
+        values[11].type = 4;
+        if (param.m_unknown2c == 0) values[11].number = -1.0;
+        else if (param.m_unknown2c == 2) values[11].number = 1.0;
+        else values[11].number = 0.0;
+        values[12].type = 3;
+        values[12].word = param.m_unknown30;
+        values[13].type = 4;
+        const unsigned int color = param.m_color34.value;
+        const unsigned int rgb = (((static_cast<unsigned char>(color >> 16) << 8) |
+                                   static_cast<unsigned char>(color >> 8)) << 8) | static_cast<unsigned char>(color);
+        values[13].number = static_cast<double>(static_cast<float>(rgb));
+        values[14].type = 3;
+        values[14].word = param.m_unknown38;
+        float base;
+        switch (sub_1402b9920()) {
+        case 8: base = -6.0f; break;
+        case 9: base = -6.0f; break;
+        case 10: base = -6.0f; break;
+        default: base = 2.0f; break;
         }
-        const int right = left + width;
-        const int bottom = top + height;
-        if (entry->m_rect54.value0 < left) entry->m_rect54.value0 = left;
-        if (entry->m_rect54.value4 < top) entry->m_rect54.value4 = top;
-        if (entry->m_rect54.value8 > right) entry->m_rect54.value8 = right;
-        if (entry->m_rect54.valuec > bottom) entry->m_rect54.valuec = bottom;
-    } else {
-        param.CopyChangedFrom(saved);
-        UpdateEntryBounds(kind, slot);
+        values[15].type = 4;
+        values[15].number = static_cast<double>(base + param.m_unknown3c);
+        std::uintptr_t setup = m_setupTextL;
+        if (entry->m_unknown74) setup = m_setupTextL2;
+        m_movie->InvokeMember(setup, nullptr, 16, values);
+        OggyUiNumberPrefix result;
+        m_movie->InvokeMember(m_getTextWidth, &result, 2, values);
+        entry->m_unknown4c = static_cast<float>(result.number);
+        m_movie->InvokeMember(m_getTextHeight, &result, 2, values);
+        entry->m_unknown50 = static_cast<float>(result.number);
+        if (entry->m_unknown90 == 1) {
+            entry->m_unknown4c += 10.0f;
+            entry->m_unknown50 += 10.0f;
+        }
+
+        if (m_movie && m_params[kind][slot].m_index64 >= 0) {
+            UpdateEntryBounds(kind, slot);
+            param.CopyChangedFrom(saved);
+            int left, top;
+            unsigned int width, height;
+            const int index = m_params[kind][slot].m_index64;
+            if (index >= 0) {
+                const unsigned int in_page = static_cast<unsigned int>(index) % m_unknown18;
+                const unsigned int rows = m_unknown0c / m_unknown14;
+                left = m_unknown10 * (in_page / rows);
+                top = m_unknown14 * (in_page % rows);
+                width = m_unknown10;
+                height = m_unknown14;
+            } else {
+                left = 0;
+                top = 0;
+                width = 32;
+                height = 32;
+            }
+            const int right = left + width;
+            const int bottom = top + height;
+            if (entry->m_rect54.value0 < left) entry->m_rect54.value0 = left;
+            if (entry->m_rect54.value4 < top) entry->m_rect54.value4 = top;
+            if (entry->m_rect54.value8 > right) entry->m_rect54.value8 = right;
+            if (entry->m_rect54.valuec > bottom) entry->m_rect54.valuec = bottom;
+        } else {
+            param.CopyChangedFrom(saved);
+            UpdateEntryBounds(kind, slot);
+        }
+        entry->m_unknown70 = 0;
+        param.m_changeMask40 = 0;
+        return 1;
     }
-    entry->m_unknown70 = 0;
-    param.m_changeMask40 = 0;
-    return 1;
+    if (entry->m_unknown6c && (param.m_changeMask40 & 1)) UpdateEntryBounds(kind, slot);
+    return 0;
 }
 
 void TextDrawMulti::UpdateEntryBounds(unsigned int kind, unsigned int slot) {
     // Initialize succeeded; kind < 6 and slot < m_count.
-    Entry* entry = &m_params[kind][slot];
-    const TextParam& param = entry->param;
-    const float width = entry->m_unknown4c * param.m_unknown1c;
-    const float height = entry->m_unknown50 * param.m_unknown20;
-    const float origin_x = param.m_unknown08;
-    const float origin_y = param.m_unknown0c;
-    float left = origin_x;
-    float top = origin_y;
-    if (param.m_unknown28 == 1) left += (param.m_width10 - width) * 0.5f;
-    else if (param.m_unknown28 == 2) left += param.m_width10 - width;
-    if (param.m_unknown2c == 1) top += (param.m_height14 - height) * 0.5f;
-    else if (param.m_unknown2c == 2) top += param.m_height14 - height;
-    const float right = left + width;
+    const float width = m_params[kind][slot].m_unknown4c * m_params[kind][slot].param.m_unknown1c;
+    const float height = m_params[kind][slot].m_unknown50 * m_params[kind][slot].param.m_unknown20;
+    const float origin_x = m_params[kind][slot].param.m_unknown08;
+    const float origin_y = m_params[kind][slot].param.m_unknown0c;
+    float left = m_params[kind][slot].param.m_unknown08;
+    switch (m_params[kind][slot].param.m_unknown28) {
+    case 1: left += (m_params[kind][slot].param.m_width10 - width) * 0.5f; break;
+    case 2: left += m_params[kind][slot].param.m_width10 - width; break;
+    }
+    float top = m_params[kind][slot].param.m_unknown0c;
+    switch (m_params[kind][slot].param.m_unknown2c) {
+    case 1: top += (m_params[kind][slot].param.m_height14 - height) * 0.5f; break;
+    case 2: top += m_params[kind][slot].param.m_height14 - height; break;
+    }
     const float bottom = top + height;
-    const float angle = param.m_unknown18 * 0.01745329238474369f;
+    const float right = left + width;
+    const float angle = m_params[kind][slot].param.m_unknown18 * 0.01745329238474369f;
     const float sine = std::sin(angle);
     const float cosine = std::cos(angle);
     const float corners[4][2] = {
@@ -1097,7 +1109,7 @@ void TextDrawMulti::UpdateEntryBounds(unsigned int kind, unsigned int slot) {
         const float x = corners[i][0] - origin_x;
         const float y = corners[i][1] - origin_y;
         const float rotated_x = x * cosine - y * sine + origin_x;
-        const float rotated_y = x * sine + y * cosine + origin_y;
+        const float rotated_y = origin_y + x * sine + y * cosine;
         if (!i) {
             min_x = max_x = rotated_x;
             min_y = max_y = rotated_y;
@@ -1108,10 +1120,15 @@ void TextDrawMulti::UpdateEntryBounds(unsigned int kind, unsigned int slot) {
             else if (rotated_y > max_y) max_y = rotated_y;
         }
     }
-    entry->m_rect54.value0 = (std::min)((std::max)(static_cast<int>(min_x - 4.0f), 0), 1280);
-    entry->m_rect54.value4 = (std::min)((std::max)(static_cast<int>(min_y - 4.0f), 0), 720);
-    entry->m_rect54.value8 = (std::min)((std::max)(static_cast<int>(max_x + 4.0f), 0), 1280);
-    entry->m_rect54.valuec = (std::min)((std::max)(static_cast<int>(max_y + 4.0f), 0), 720);
+    const int first_x = (std::min)((std::max)(static_cast<int>(min_x - 4.0f), 0), 1280);
+    const int last_x = (std::min)((std::max)(static_cast<int>(max_x + 4.0f), 0), 1280);
+    const int first_y = (std::min)((std::max)(static_cast<int>(min_y - 4.0f), 0), 720);
+    const int last_y = (std::min)((std::max)(static_cast<int>(max_y + 4.0f), 0), 720);
+    TextRect& rect = m_params[kind][slot].m_rect54;
+    rect.value0 = first_x;
+    rect.value8 = last_x;
+    rect.value4 = first_y;
+    rect.valuec = last_y;
 }
 
 void TextDrawMulti::SetHtmlText(unsigned int kind, unsigned int slot,
@@ -1131,18 +1148,12 @@ void TextDrawMulti::SetHtmlText(unsigned int kind, unsigned int slot,
     values[1].number = static_cast<double>(static_cast<float>(slot) + 0.5f);
     values[2].type = 6;
     values[2].length = static_cast<int>(std::wcslen(text));
-    {
-        // Local ownership only; no middleware value lifetime is inferred.
-        struct TextBuffer {
-            wchar_t* data;
-            ~TextBuffer() { HeapFree(data); }
-        } buffer = {XG_NEW wchar_t[values[2].length + 1]};
-        // Native copies exactly this length and writes no terminator.
-        std::memcpy(buffer.data, text,
-                    static_cast<std::size_t>(values[2].length) * sizeof(wchar_t));
-        values[2].wide_string = buffer.data;
-        m_movie->interface->set_member(m_movie, m_setHtmlText, nullptr, 3, values);
-    }
+    wchar_t* buffer = XG_NEW wchar_t[values[2].length + 1];
+    // Native copies exactly this length and writes no terminator.
+    std::memcpy(buffer, text, static_cast<std::size_t>(values[2].length) * sizeof(wchar_t));
+    values[2].wide_string = buffer;
+    m_movie->InvokeMember(m_setHtmlText, nullptr, 3, values);
+    delete[] buffer;
     m_params[kind][slot].param.m_changeMask40 = 0xff;
     entry->m_unknown70 = 0;
     RefreshEntry(kind, slot);
@@ -1313,27 +1324,27 @@ void TextDrawMulti::Initialize(unsigned int count) {
     }
     unsigned int size = resource->GetSize();
     const void* data = resource->GetData();
-    m_movie = manager->CreateMovie(data, size, nullptr, 0);
-    OggyUiPrefix* movie = nullptr;
+    m_movie = reinterpret_cast<OggyPlayer*>(manager->CreateMovie(data, size, nullptr, 0));
+    OggyPlayer* movie = nullptr;
     if (m_movie) {
         m_monitor.Lock();
-        m_movie->interface->refresh_slot31(m_movie);
+        m_movie->ResetFontCaching();
         m_monitor.Unlock();
         movie = m_movie;
     }
     // The native caller requires allocation and movie creation to succeed.
-    m_createTextArray = movie->interface->lookup(movie, "CreateTextArray");
-    m_setupTextL = m_movie->interface->lookup(m_movie, "SetupTextL");
-    m_setupTextL2 = m_movie->interface->lookup(m_movie, "SetupTextL2");
-    m_getTextWidth = m_movie->interface->lookup(m_movie, "GetTextWidth");
-    m_getTextHeight = m_movie->interface->lookup(m_movie, "GetTextHeight");
-    m_setHtmlText = m_movie->interface->lookup(m_movie, "SetHtmlText");
-    m_setVisibleIndex = m_movie->interface->lookup(m_movie, "SetVisibleIndex");
-    m_setFontType = m_movie->interface->lookup(m_movie, "SetFontType");
+    m_createTextArray = movie->Lookup("CreateTextArray");
+    m_setupTextL = m_movie->Lookup("SetupTextL");
+    m_setupTextL2 = m_movie->Lookup("SetupTextL2");
+    m_getTextWidth = m_movie->Lookup("GetTextWidth");
+    m_getTextHeight = m_movie->Lookup("GetTextHeight");
+    m_setHtmlText = m_movie->Lookup("SetHtmlText");
+    m_setVisibleIndex = m_movie->Lookup("SetVisibleIndex");
+    m_setFontType = m_movie->Lookup("SetFontType");
     OggyUiNumberPrefix value;
     value.type = 4;
     value.number = static_cast<double>(static_cast<float>(count) + 0.5f);
-    m_movie->interface->set_member(m_movie, m_createTextArray, nullptr, 1, &value);
+    m_movie->InvokeMember(m_createTextArray, nullptr, 1, &value);
 }
 
 void ReloadSharedTextDrawResource() {

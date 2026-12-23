@@ -55,7 +55,7 @@ public:
     float m_unknown3c;
     // Inferred: 0xff marks all parameter groups changed.
     unsigned int m_changeMask40;
-    unsigned int m_unknown44;
+    // Four bytes of tail padding: copies of the class leave them out.
 };
 
 static_assert(sizeof(TextParam) == 0x48, "TextDraw member +8 ends at +0x50");
