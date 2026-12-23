@@ -37,6 +37,8 @@ struct BattleAIRules;  // its word +0x388 has a bit for each skill slot
 // method names.
 class BattleAI : public BattleAILayoutFixer {
 public:
+    friend class AIBehaviorMove;
+
     explicit BattleAI(Mob* mob);  // 0x14006f240
     virtual ~BattleAI();          // 0x14006f550
     virtual void vf01();                 // 0x140070050

@@ -129,7 +129,7 @@ void HudText::SetText(const wchar_t* text, int is_padded) {
     m_draw00.CallCce80(reinterpret_cast<std::uintptr_t>(buffer.c_str()));
 }
 
-void HudText::PlaceHtml(const Sprite::Sprite* sprite, int index, Eva::EmVector position, float alpha,
+void HudText::PlaceHtml(const Sprite::Sprite* sprite, int index, const Eva::EmVector& position, float alpha,
                         const Eva::EmVector& scale, int is_animated) {
     if (!m_is_ready60 || !m_is_visible5c || !m_has_text64 || !m_draw00.HasSlot()) return;
     Eva::EmVector node_position(Eva::EmMathConst::vZero);

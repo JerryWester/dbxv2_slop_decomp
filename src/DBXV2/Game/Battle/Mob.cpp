@@ -1,4 +1,5 @@
 #include "Game/Battle/Mob.h"
+#include "Game/Battle/Core/BtlStats.h"
 #include "Game/Battle/Command.h"
 #include "Game/Battle/CPacketMobState.h"
 #include "Game/Battle/CPacketMobStateDamageStats.h"
@@ -44,7 +45,6 @@
 #include <map>
 #include <memory>
 #include <string>
-#include <unordered_set>
 #include <vector>
 
 namespace XG {
@@ -538,32 +538,7 @@ extern float g_mob_pitch_max;         // dat_141487c80 (80 degrees)
 extern float g_mob_pitch_min;         // dat_141487c84 (280 degrees)
 float MobNearestAngle(float from, float to);  // sub_140278b90
 
-struct MobUsedSkills {
-    void Func1771B0(int kind, std::unordered_set<int>* out);  // sub_1401771b0 (GUESS: name)
-};
-struct MobBattleStats {
-    void Report(int mob_index, int kind, int index);  // sub_140177fd0 (GUESS: name)
-    void Func177A90(int mob_index, int combo);             // sub_140177a90
-    void Func177C30(int mob_index, int kind, int skill);   // sub_140177c30
-    void Func179560(int mob_index, float stamina);         // sub_140179560
-    void Func177F10(int mob_index);                        // sub_140177f10
-    void Func178940(int mob_index, float damage);          // sub_140178940
-    void Func179B50(int mob_index, float seconds);         // sub_140179b50
-    int Func1799D0(int mob_index, int stat, int slot);     // sub_1401799d0
-    void Func177CB0(int mob_index, int type, int skill);   // sub_140177cb0
-    void Func177D90(int mob_index, int slot);              // sub_140177d90
-    void Func177B00(int mob_index, int stat);              // sub_140177b00
-    int Func179E90(int mob_index);                         // sub_140179e90
-    void Func178810(int mob_index);                        // sub_140178810
-    int Func179DB0(int mob_index);                         // sub_140179db0
-    void Func178BC0(int mob_index);                        // sub_140178bc0
-    void Func177530(int mob_index);                        // sub_140177530
-    int Func179810(int mob_index, int target, int stat, int slot, short id);  // sub_140179810
-    void Func1773A0(int mob_index, int slot);              // sub_1401773a0
-    void Func178DF0(int mob_index, float damage);          // sub_140178df0
-    MobUsedSkills* Func177050(int mob_index);              // sub_140177050
-};
-extern MobBattleStats* g_mob_battle_stats;  // dat_14157f0b8
+extern XG::Game::Battle::Core::BtlStats* g_mob_battle_stats;  // dat_14157f0b8
 
 struct MobQuestDamage {
     void Func7F9670(int event1, int event2, float damage);  // sub_1407f9670
@@ -2103,7 +2078,7 @@ void Mob::vf61() {
                 kind = 2;
             }
         }
-        g_mob_battle_stats->Report(m_index44, kind, index);
+        g_mob_battle_stats->AddDefeat(m_index44, kind, index);
         MobBattleSys* sys = g_mob_battle_sys;
         if (sys != nullptr && xv2p_ProtectIsGbbMode() && sys->Func155F70()) {
             sys->m_subd5e0.Func1A2DA0(index, m_index44, kind);
@@ -2276,10 +2251,10 @@ int Mob::Damage(float damage, float recoverRate, int clearRecoverable, int keepA
         Mob* target = m_sub_a10.m_plan10.m_victims10[0];
         attackers.m_mobs[0] = attacker;
         if (attacker != nullptr) {
-            g_mob_battle_stats->Func178940(attacker->m_index44, damage);
+            g_mob_battle_stats->AddDamage(attacker->m_index44, damage);
         }
         if (target != nullptr && damage > 0.0f) {
-            g_mob_battle_stats->Func177F10(target->m_index44);
+            g_mob_battle_stats->Clear8EC(target->m_index44);
             counted = 1;
         }
         if (attacker != nullptr && target != nullptr) {
@@ -2297,7 +2272,7 @@ int Mob::Damage(float damage, float recoverRate, int clearRecoverable, int keepA
             for (int i = 0; i < 2; ++i, ++it) {
                 Mob* mob = *it;
                 if (mob != nullptr) {
-                    g_mob_battle_stats->Func178940(mob->m_index44, damage);
+                    g_mob_battle_stats->AddDamage(mob->m_index44, damage);
                     if (victim != nullptr) {
                         if (ClampHitKind(m_sub_a10.m_plan10.m_kind30) == 0) {
                             g_14157f958->Func7F9670(mob->GetEventId(), victim->GetEventId(), damage);
@@ -2309,7 +2284,7 @@ int Mob::Damage(float damage, float recoverRate, int clearRecoverable, int keepA
                 }
             }
             if (victim != nullptr && damage > 0.0f) {
-                g_mob_battle_stats->Func177F10(victim->m_index44);
+                g_mob_battle_stats->Clear8EC(victim->m_index44);
                 counted = 1;
             }
             attackers.m_mobs[0] = pair.m_mobs[0];
@@ -2339,10 +2314,10 @@ int Mob::Damage(float damage, float recoverRate, int clearRecoverable, int keepA
         ++m_comboCount1e8c;
         m_comboMob1e90 = attacker1;
         if (attacker1 != nullptr) {
-            g_mob_battle_stats->Func177A90(attacker1->m_index44, m_comboCount1e8c);
+            g_mob_battle_stats->SetCombo(attacker1->m_index44, m_comboCount1e8c);
         }
         if (attacker2 != nullptr) {
-            g_mob_battle_stats->Func177A90(attacker2->m_index44, m_comboCount1e8c);
+            g_mob_battle_stats->SetCombo(attacker2->m_index44, m_comboCount1e8c);
         }
     }
 
@@ -2467,7 +2442,7 @@ void Mob::OnKnockedOut() {
             if (info != nullptr) {
                 skill = info->m_id0a;
             }
-            g_mob_battle_stats->Func177C30(winner->m_index44, kKnockoutKinds[slot], skill);
+            g_mob_battle_stats->SetLastSkill(winner->m_index44, kKnockoutKinds[slot], skill);
         }
     }
 
@@ -6888,7 +6863,7 @@ void Mob::Revive(Mob* helper) {
     float stamina = m_sub1fd0.m_stamina338;
     float missing = full - stamina;
     g_14157f958->Func7FAC50(helper->m_sub1fd0.m_event_id330, missing);
-    g_mob_battle_stats->Func179560(helper->m_index44, missing);
+    g_mob_battle_stats->AddStamina(helper->m_index44, missing);
     if (!IsRemoteKind()) {
         m_sub1fd0.m_stamina33c = stamina;
         m_sub1fd0.m_stamina338 = full;
@@ -8247,7 +8222,7 @@ void Mob::GiveSupport(int from, int to, int kind) {
     }
     ShowSupport(from, to, kind);
     if (kind < 6) {
-        g_mob_battle_stats->Func179B50(giver->m_index44, m_seconds7c);
+        g_mob_battle_stats->AddSeconds(giver->m_index44, m_seconds7c);
     }
 }
 
@@ -10585,7 +10560,7 @@ void Mob::Func0EB3B0(float frames) {
             }
         }
         g_14157f958->Func7FAC50(mob->m_sub1fd0.m_event_id330, gain);
-        g_mob_battle_stats->Func179560(mob->m_index44, gain);
+        g_mob_battle_stats->AddStamina(mob->m_index44, gain);
     }
     if (IsRemoteKind()) {
         return;
@@ -11174,13 +11149,13 @@ void MobNoteSkillUse(Mob* mob, int mobIdx, int statC, int statB, int slot) {
             }
         }
     }
-    if (mob->m_value2888 == 0 && g_mob_battle_stats->Func1799D0(mobIdx, statB, slot) != 0 && slot != -1) {
+    if (mob->m_value2888 == 0 && g_mob_battle_stats->AddAttack(mobIdx, statB, slot) != 0 && slot != -1) {
         const MobStatsB0::SkillData* skill = skills[slot].m_data00;
         if (skill != nullptr) {
             int id = static_cast<short>(skill->m_id0a);
-            g_mob_battle_stats->Func177CB0(mobIdx, static_cast<unsigned int>(slot) <= 8 ? s_skill_types[slot] : -1, id);
-            g_mob_battle_stats->Func177D90(mobIdx, slot);
-            g_mob_battle_stats->Func177B00(mobIdx, statC);
+            g_mob_battle_stats->AddUsedSkill(mobIdx, static_cast<unsigned int>(slot) <= 8 ? s_skill_types[slot] : -1, id);
+            g_mob_battle_stats->AddSkillUse(mobIdx, slot);
+            g_mob_battle_stats->AddSkillType(mobIdx, statC);
             mob->m_value2888 = 1;
         }
     }
@@ -13296,7 +13271,7 @@ void Mob::Func0C1BC0() {
     m_flags70 |= 1;
     if ((m_net2740.m_flags34 & 0x400) != 0) {
         m_flags64 |= 0x10;
-        if (m_value28c4 == 0 && g_mob_battle_stats->Func179E90(m_index44) != 0) {
+        if (m_value28c4 == 0 && g_mob_battle_stats->Add898(m_index44) != 0) {
             m_value28c4 = 1;
         }
     } else {
@@ -14347,7 +14322,7 @@ int Mob::vf57(BcmFile* file, BcmEntry* entry, int slot, int arg4, int arg5) {
 
     // Skills that work once only.
     if ((flags & 0x10000000) != 0) {
-        MobUsedSkills* record = g_mob_battle_stats->Func177050(m_index44);
+        Core::BtlStatsRecord* record = g_mob_battle_stats->GetRecord(m_index44);
         int kind = 0;
         int own = -1;
         if (slot > -1) {
@@ -14403,8 +14378,8 @@ int Mob::vf57(BcmFile* file, BcmEntry* entry, int slot, int arg4, int arg5) {
                 break;
             }
         }
-        std::unordered_set<int> used;
-        record->Func1771B0(kind, &used);
+        std::unordered_map<int, int> used;
+        record->GetSkills(kind, &used);
         if (own > -1 && used.find(static_cast<short>(m_stats0b0.GetSkills()[own].m_data00->m_id0a)) != used.end()) {
             return 0;
         }
@@ -15376,26 +15351,26 @@ MobHitReaction Mob::vf70(MobHitList* list, MobHitReport* report) {
         Mob* target = bestRecord->m_mob40;
         if (target != nullptr) {
             if (damage > 0.0f) {
-                g_mob_battle_stats->Func177F10(target->m_index44);
+                g_mob_battle_stats->Clear8EC(target->m_index44);
             }
             if (state == 0x15) {
-                g_mob_battle_stats->Func178810(target->m_index44);
+                g_mob_battle_stats->AddGuard940(target->m_index44);
             }
         }
         Mob* attacker = bestRecord->m_other48;
         if (attacker != nullptr) {
             if (state != 0 && state != 0x15) {
-                if (attacker->m_value28c8 == 0 && g_mob_battle_stats->Func179DB0(attacker->m_index44) != 0) {
+                if (attacker->m_value28c8 == 0 && g_mob_battle_stats->Add89C(attacker->m_index44) != 0) {
                     attacker->m_value28c8 = 1;
                 }
                 if (attacker->m_sub11d0.m_value6b0 != 0) {
-                    g_mob_battle_stats->Func178BC0(attacker->m_index44);
+                    g_mob_battle_stats->Add8D4(attacker->m_index44);
                 }
                 if (bestKind == 3) {
-                    g_mob_battle_stats->Func177530(attacker->m_index44);
+                    g_mob_battle_stats->Add8DC(attacker->m_index44);
                 }
             }
-            g_mob_battle_stats->Func178940(attacker->m_index44, damage);
+            g_mob_battle_stats->AddDamage(attacker->m_index44, damage);
         }
         target = bestRecord->m_mob40;
         attacker = bestRecord->m_other48;
@@ -15434,11 +15409,11 @@ MobHitReaction Mob::vf70(MobHitList* list, MobHitReport* report) {
                     if (slot == 7) {
                         attacker->m_values288c[self] = 0;
                     }
-                    if (attacker->m_values288c[self] == 0 && g_mob_battle_stats->Func179810(source, self, stat, slot, shotId) != 0) {
+                    if (attacker->m_values288c[self] == 0 && g_mob_battle_stats->AddHit(source, self, stat, slot, shotId) != 0) {
                         if (slot == -1) {
-                            g_mob_battle_stats->Func1773A0(source, -1);
+                            g_mob_battle_stats->AddCharged(source, -1);
                         } else if (attacker->m_values288c[self] == 0) {
-                            g_mob_battle_stats->Func1773A0(source, slot);
+                            g_mob_battle_stats->AddCharged(source, slot);
                             attacker->m_values288c[self] = 1;
                         }
                     }
@@ -15467,14 +15442,14 @@ MobHitReaction Mob::vf70(MobHitList* list, MobHitReport* report) {
             if (bestRecord != nullptr) {
                 m_comboMob1e90 = bestRecord->m_other48;
                 if (bestRecord->m_kindd8 != 1 && bestRecord->m_other48 != nullptr) {
-                    g_mob_battle_stats->Func177A90(bestRecord->m_other48->m_index44, m_comboCount1e8c);
+                    g_mob_battle_stats->SetCombo(bestRecord->m_other48->m_index44, m_comboCount1e8c);
                 }
             }
         }
     }
     if (m_link1e20[0] != nullptr) {
         __int64 index = m_link1e20[0]->m_index44;
-        g_mob_battle_stats->Func178DF0(static_cast<int>(index), m_comboDamageBy1e54[index]);
+        g_mob_battle_stats->SetMaxDamage(static_cast<int>(index), m_comboDamageBy1e54[index]);
     }
     if (IsRemoteKind()) {
         return reaction;
@@ -17044,16 +17019,16 @@ void Mob::NotifySkillHit(int index, int victim, int kind, int slot, unsigned sho
     if (m_values288c[victim] != 0) {
         return;
     }
-    if (g_mob_battle_stats->Func179810(index, victim, kind, slot, id) == 0) {
+    if (g_mob_battle_stats->AddHit(index, victim, kind, slot, id) == 0) {
         return;
     }
     if (slot != -1) {
         if (m_values288c[victim] == 0) {
-            g_mob_battle_stats->Func1773A0(index, slot);
+            g_mob_battle_stats->AddCharged(index, slot);
             m_values288c[victim] = 1;
         }
     } else {
-        g_mob_battle_stats->Func1773A0(index, -1);
+        g_mob_battle_stats->AddCharged(index, -1);
     }
 }
 

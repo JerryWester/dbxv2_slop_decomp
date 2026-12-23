@@ -18,6 +18,10 @@
 #include <vector>
 #include <xmmintrin.h>
 
+// The target keeps the constructor of the expression as a function of its own
+// (0x1400ed260).
+extern template std::basic_regex<char>::basic_regex(const char*, std::regex_constants::syntax_option_type);
+
 namespace XG {
 namespace Eva {
 
@@ -2937,36 +2941,45 @@ static __forceinline void MultiplyAxes(Eva::EmMatrix& out, const Eva::EmMatrix& 
 }
 
 static __forceinline __m128 TurnVector(const Eva::EmVector& v, const Eva::EmMatrix& m) {
-    const __m128 z = _mm_mul_ps(m.r[2], _mm_set1_ps(VecZ(v)));
-    const __m128 y = _mm_mul_ps(m.r[1], _mm_set1_ps(VecY(v)));
-    const __m128 x = _mm_mul_ps(m.r[0], _mm_set1_ps(VecX(v)));
+    const __m128 z = _mm_mul_ps(_mm_load_ps(m.m[2]), _mm_set1_ps(v.z));
+    const __m128 y = _mm_mul_ps(_mm_load_ps(m.m[1]), _mm_set1_ps(v.y));
+    const __m128 x = _mm_mul_ps(_mm_load_ps(m.m[0]), _mm_set1_ps(v.x));
     return _mm_add_ps(_mm_add_ps(x, y), z);
 }
 
 static __forceinline float LengthSquared(const Eva::EmVector& v) {
-    return VecX(v) * VecX(v) + VecY(v) * VecY(v) + VecZ(v) * VecZ(v);
+    return v.y * v.y + v.x * v.x + v.z * v.z;
 }
 
-static __forceinline Eva::EmVector Subtract(const Eva::EmVector& a, const Eva::EmVector& b) {
+static __forceinline float Dot(const Eva::EmVector& a, const Eva::EmVector& b) {
+    return a.x * b.x + a.y * b.y + a.z * b.z;
+}
+
+static __forceinline Eva::EmVector Cross(const Eva::EmVector& a, const Eva::EmVector& b) {
     Eva::EmVector r;
-    r.v = _mm_sub_ps(a.v, b.v);
+    _mm_store_ps(&r.x, _mm_setr_ps(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x, a.w));
     return r;
 }
 
-static __forceinline Eva::EmVector Add(const Eva::EmVector& a, const Eva::EmVector& b) {
+static __forceinline Eva::EmVector Subtract(const Eva::EmVector& a, Eva::EmVector b) {
     Eva::EmVector r;
-    r.v = _mm_add_ps(a.v, b.v);
+    _mm_store_ps(&r.x, _mm_sub_ps(_mm_load_ps(&a.x), _mm_load_ps(&b.x)));
     return r;
+}
+
+static __forceinline Eva::EmVector Add(Eva::EmVector a, const Eva::EmVector& b) {
+    a.v = _mm_add_ps(_mm_load_ps(&a.x), b.v);
+    return a;
 }
 
 static __forceinline Eva::EmVector Scale(const Eva::EmVector& a, float scale) {
     Eva::EmVector r;
-    r.v = _mm_mul_ps(a.v, _mm_set1_ps(scale));
+    _mm_store_ps(&r.x, _mm_mul_ps(_mm_load_ps(&a.x), _mm_set1_ps(scale)));
     return r;
 }
 
 static __forceinline float Normalize(Eva::EmVector& v) {
-    const float length = sqrtf(LengthSquared(v));
+    const float length = sqrtf(v.x * v.x + v.y * v.y + v.z * v.z);
     if (length != 0.0f) {
         v.v = _mm_mul_ps(v.v, _mm_set1_ps(1.0f / length));
     }
@@ -2975,6 +2988,10 @@ static __forceinline float Normalize(Eva::EmVector& v) {
 
 static __forceinline bool IsCollectingEffects(AwokenSub4A80* awoken) {
     return awoken != nullptr && awoken->m_active34 == 1 && sub_1401827e0(awoken) != 0;
+}
+
+static __forceinline void AddEffects(EffectList* list) {
+    sub_140182900(g_battleManager_1415681c0->m_awoken4a80, &list);
 }
 
 static __forceinline MobView* FindMob(int slot) {
@@ -3050,8 +3067,8 @@ void MobAction::vf13() {
         Eva::EmMatrix bone = Eva::EmMathConst::mIdentity;
         body->GetBoneMatrix240(&bone, item->m_bone0a);
         Eva::EmVector offset;
-        offset.v = _mm_set_ps(1.0f, item->m_posZ1c, item->m_posY18, item->m_posX14);
-        param.m_pos10.v = _mm_add_ps(bone.r[3], TurnVector(offset, bone));
+        _mm_store_ps(&offset.x, _mm_set_ps(1.0f, item->m_posZ1c, item->m_posY18, item->m_posX14));
+        param.m_pos10.v = _mm_add_ps(_mm_load_ps(bone.m[3]), TurnVector(offset, bone));
         param.m_effectId00 = item->m_effectId10;
         param.m_owner08 = &owner->m_vfxOwner9e0;
 
@@ -3073,7 +3090,7 @@ void MobAction::vf13() {
 
         Eva::EmVector dir;
         dir.v = _mm_setr_ps(0.0f, 0.0f, -1.0f, 1.0f);
-        param.m_dir20 = dir;
+        param.m_dir20.v = dir.v;
         Eva::EmMatrix world;
         sub_140096150(owner, &world);
         Eva::EmMatrix rotation;
@@ -3082,13 +3099,8 @@ void MobAction::vf13() {
         MultiplyAxes(turned, world, rotation);
         param.m_dir20.v = TurnVector(dir, turned);
         if (item->m_flags2c & 2u) {
-            const float y = param.m_dir20.y + owner->m_effectTilt22d8;
-            param.m_dir20.y = y;
-            const float length = sqrtf(param.m_dir20.x * param.m_dir20.x + y * y +
-                                 param.m_dir20.z * param.m_dir20.z);
-            if (length != 0.0f) {
-                param.m_dir20.v = _mm_mul_ps(param.m_dir20.v, _mm_set1_ps(1.0f / length));
-            }
+            param.m_dir20.y += owner->m_effectTilt22d8;
+            Normalize(param.m_dir20);
         }
 
         if (item->m_bank08 == 0xa && item->m_effectId10 == 0xa) {
@@ -3136,8 +3148,7 @@ void MobAction::vf13() {
         }
         vfx->Play(&param, bank, id, item->m_flags2c, -1, -1);
         if (IsCollectingEffects(awoken) && created != nullptr) {
-            EffectList* list = created;
-            sub_140182900(g_battleManager_1415681c0->m_awoken4a80, &list);
+            AddEffects(created);
         }
     }
 }
@@ -3275,15 +3286,13 @@ void MobAction::vf32() {
                 continue;
             }
             float nearest = FLT_MAX;
-            const int count = static_cast<int>(map->m_objects.size());
-            for (int j = 0; j < count; ++j) {
+            for (int j = 0, count = static_cast<int>(map->m_objects.size()); j < count; ++j) {
                 const MapObject* object = map->GetObject(j);
                 if (object == nullptr) {
                     continue;
                 }
-                Eva::EmVector center;
-                center.v = object->m_matrix.r[3];
-                const Eva::EmVector toMob = Subtract(reinterpret_cast<MobView*>(m_mob10)->GetPos(), center);
+                const Eva::EmVector center = object->m_matrix.Row(3);
+                const Eva::EmVector toMob = Subtract(reinterpret_cast<MobView*>(m_mob10)->m_pos1a70, center);
                 const float distance = LengthSquared(toMob);
                 if (distance > nearest) {
                     continue;
@@ -3325,8 +3334,9 @@ void MobAction::vf32() {
             const float length = Normalize(way);
             const float step = item->m_step0c;
             if (length >= (step > 1.0f ? step : 1.0f)) {
+                const Eva::EmVector move = Scale(way, step);
                 MobView* mob = reinterpret_cast<MobView*>(m_mob10);
-                mob->m_pos1a70 = Add(mob->GetPos(), Scale(way, step));
+                mob->m_pos1a70 = Add(mob->GetPos(), move);
                 mob->m_pos1a70.w = 1.0f;
             }
             sub_1400d8e90(reinterpret_cast<MobView*>(m_mob10), &dir, 0);
@@ -3340,24 +3350,25 @@ void MobAction::vf32() {
             if (rest < 1.0f) {
                 rest = 1.0f;
             }
-            const float length = Normalize(way);
+            Eva::EmVector step;
+            _mm_store_ps(&step.x, way.v);
+            const float length = Normalize(step);
             const float rate = 1.0f / rest;
-            pos = Add(reinterpret_cast<MobView*>(m_mob10)->GetPos(), Scale(way, length * rate));
+            const Eva::EmVector move = Scale(step, length * rate);
+            pos = Add(reinterpret_cast<MobView*>(m_mob10)->GetPos(), move);
             sub_1400d9290(reinterpret_cast<MobView*>(m_mob10), &pos, 0);
 
             MobView* mob = reinterpret_cast<MobView*>(m_mob10);
             const Eva::EmVector& look = mob->m_dir1cd0;
-            float cosine = dir.x * look.x + look.y * dir.y + dir.z * look.z;
+            float cosine = Dot(look, dir);
             if (cosine < -1.0f) {
                 cosine = -1.0f;
             } else if (cosine > 1.0f) {
                 cosine = 1.0f;
             }
             float angle = acosf(cosine);
-            Eva::EmVector cross;
-            cross.v = _mm_setr_ps(dir.z * look.y - look.z * dir.y, dir.x * look.z - dir.z * look.x,
-                                  look.x * dir.y - dir.x * look.y, look.w);
-            if (VecY(cross) < 0.0f) {
+            const Eva::EmVector cross = Cross(look, dir);
+            if (cross.y < 0.0f) {
                 angle = -angle;
             }
             sub_1400d8ef0(mob, rate * angle + mob->m_yaw1cb0, 1);

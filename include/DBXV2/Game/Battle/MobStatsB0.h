@@ -12,7 +12,7 @@ struct MobStatsB0 {
     void ResetMultiplicative();  // 0x14006ad30
 
     // Whether rule 7 of the quest runs (GUESS: name).
-    static int IsRule7();        // 0x140117db0
+    int IsRule7();               // 0x140117db0
 
     // Factors of the damage and the stamina of a hit (GUESS: names). The ones with
     // isEcho are for a target, the others for an attacker; m_boost178 adds a rate of

@@ -578,6 +578,36 @@ discoveries = ["#1004: verified purecall through the original import thunk, all9
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/AIBehaviorCellMax"
+band = 3
+reason = "Claim #1945: 3 functions; the largest are Update (0x280) and Combo (0x24f)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x1400882b0..0x1400887be: slot 1 of the vtable 0x140f67d90 and its two helpers; no guard hits within two levels. The constructor is only expanded, GetId is in Game/Battle/IAiBehavior."
+scope_functions = ["0x1400882b0", "0x140088530", "0x140088570"]
+class_recovery = "partial"
+recovery_notes = "Class name from the RTTI, member names from their use. Open: BattleAIMemory +0xd0 and the full layout of the action file entries."
+behavior = "Carries out the orders 107 to 117 of Cell Max. The first ten give one input, the stick to a side or back or a set of buttons. The last one is a row of two blows: it waits until the fighter is free, presses the first, reads from the entries of type 7 in the action when the next one may follow, waits that long and presses the chosen or a random button."
+elapsed_hours = 0.2
+discoveries = ["A shift kept in an int before the cast to short gives cwde; the cast of the whole expression gives movsx.", "A loop over items[i] keeps the counter; a pointer that is counted up lets cl count down."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/AIBehaviorCommonCombo"
+band = 4
+reason = "Claim #1938: 4 functions, the largest is vf03 (0x6b5)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x1400887c0..0x140088ee4, from the vtable 0x140f67e00; no guard hits within two levels. 0x140088530 and 0x140088570 before them belong to AIBehaviorCellMax."
+scope_functions = ["0x1400887c0", "0x140088800", "0x140088810", "0x140088830"]
+class_recovery = "partial"
+recovery_notes = "Class name from the RTTI, member names from their use. Open: the actions 0x1b3 and 0x14a, and the members +0x18, +0x34 and +0x50 of BattleAIQueue."
+behavior = "Plays one of nine fixed combos of at most nine blows. A table gives light or heavy for every blow, another one the blow that can be charged. The next button is pressed when the last blow hit and the command tree has a blow after it; the order can limit the number of blows, set the time between two presses and the time of a charge. The combo ends when the target answers, the fighter is hit or the last blow is done."
+elapsed_hours = 0.2
+discoveries = ["Two early returns in a small helper keep the comparisons with 0 and 2 apart; written as one condition cl merges them into an unsigned one.", "The order of the branches at the end of the function decides the registers of a comparison in the middle."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/AIBehaviorFootwork"
 band = 3
 reason = "Claim #1933: 3 functions; the largest are Walk (0x4a0) and Update (0x159)."
@@ -606,6 +636,21 @@ recovery_notes = "Class name from the RTTI. Open: the meaning of the single orde
 behavior = "Carries out the orders 35 to 48 of a great ape: each gives one input to its Command, the stick to a side or back, one of three buttons or a button with a direction. It then stays active while the fighter is in the states 2 (actions 0x108 to 0x10a), 8 (action 0x10) or 18, and ends the order afterwards."
 elapsed_hours = 0.0
 discoveries = ["The three action ids are case labels: add eax, -0x108 instead of sub."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/AIBehaviorMove"
+band = 4
+reason = "#1935: five functions of 1000 to 1600 bytes with ray casts and vector arithmetic."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1935: 0x140089860-0x14008bcaf, all functions of the class. The fragment 0x14008980f belongs to AIBehaviorGrateApe::Update; 0x14008bcd0 is past the range. GetId 0x1400898f0 is a shared body."
+scope_functions = ["0x140089860", "0x1400898f0", "0x140089900", "0x140089dd0", "0x140089e40", "0x140089ef0", "0x140089f20", "0x140089fa0", "0x14008a3a0", "0x14008a8b0", "0x14008aee0", "0x14008b160", "0x14008b5c0", "0x14008ba30"]
+class_recovery = "partial"
+recovery_notes = "#1935: 9/14 exact. All fields of the 0xa0 bytes have a place and a use; +0x70 is only known by its offset. All names but that of the class are guesses, and the callees in BattleAIMemory are only declared by address."
+behavior = "#1935: carries out the movement orders of the battle AI: walk to a target, a place or the nearest or farthest map object AI_MOVE_*, dash aside, circle the target, change the height, dash and then attack or give the next order. It presses the buttons and tilts the stick of the fighter's Command."
+deferred_reason = "#1935: DashAside 91.63%, MoveToPoint 89.71%, DashAndAttack 97.82% (all of the size of retail), Approach 17.93% (0x629 vs 0x62b, mostly registers), DashAndOrder 31.25% (0x456 vs 0x479). Common difference: for the end of a ray, from + way * reach, retail multiplies in the register of the reach and adds into the loaded start; about eight forms of the source did not give that. In DashAndOrder the order record and the start of the ray also share one stack slot in retail (frame 0x90 vs 0xb0). Next step: find an exact function elsewhere that computes such an end point and take over its operator form."
+discoveries = ["#1935: inner switch cases that break to one shared return 1 avoid the merged call tails of cl (DashAndAttack 60 to 97.8%).", "#1935: writing the height before the check of the ring index keeps the first store of the index (ChangeHeight exact).", "#1935: a record without constructor and pointers gets the /GS cookie, one with a constructor does not.", "#1935: a helper with two normalizations is too big to be expanded at /Ob1; the side computation is written out four times.", "#1935: Round subtracts 0x3efffffe (0.49999994f) for negative values, not one half."]
 
 [[unit]]
 module = "DBXV2"
@@ -662,6 +707,19 @@ behavior = "All-Star HUD initializes two UI files and value/profile records, reg
 elapsed_hours = 1.2314
 iterations = 10
 discoveries = ["#1121 only: source-free scope triage, no compiler attempts/new matching bytes. All7067 prior exact body/reference baselines and588 compiler-object hashes saved; all old objects remain byte-identical. Existing AllstarHUD class declaration in StyleAllstarBattle.h was a caller placeholder, not a recovered base/interface. Shared existing Menu OggyBaseSe and ButtonGuide contracts avoid invented external ownership/lifetime adapters.", "The caller float-argument bug is a concrete declaration prerequisite despite9/9 exact source code: unconsumed incoming XMM1 survives the17-byte tail wrapper by accident. Do not preserve the wrong declaration using a default argument, an opaque duplicate HUD class, inline assembly, register constraints or an unclaimed caller edit. Layout/phase evidence remains available locally under ignored build/claims/allstar-hud.", "Native helpers8f640/90180 are kept in the same reviewed HUD scope. First helper includes inline switch data; label leaf includes its complete20-target/107-index map. No method body was inferred solely from adjacency; quest helper8f5e0 is excluded because its this is the quest system.", "#1122 resolved the concrete float-update prerequisite: placeholder vf09(float) and explicit dt forwarding, caller9/9 exact733 with complete42-function/116-section runtime unchanged and all7067 preexisting exact entries preserved.60 Windows-ABI mock cases validate float bits/null/callback dispatch. No HUD matching byte or API completion credit; original#1121 source-free calibration remains unchanged.", "Historical#1121 source-free scope calibration preserved: elapsed_hours0.2176, iterations0, no matching contribution. #1122 shared caller correction has its own StyleAllstarBattle calibration and preserves9/9. Current elapsed_hours/iterations cover only#1123 HUD implementation, not cumulative historical work.", "#1123 fresh canonical Ninja/live ranking: untouched ready0,835 prospective groups all generated-only. Current ready EmRandom1/5.57,LobbyHudChapter1/6.07,NrtChoiceList2/3.58,MaterialUtil2/3.96,NrtChoiceRecord2/4.04 unchanged. Smaller untouched expanded Avater3/21.3516/DbState3/21.8516 deferred under explicit resolved-prerequisite revisit rule after#1122; full HUD band4/41.3828 retained.", "First source all nine, six narrow methods exact823bytes after correcting callback decoration to actual Menu namespace. Assumed nested data constructor introduced absent native call (HUD210 plus data555); removed that unproven boundary. Bulk profile clearing in owning constructor unrolled to800 bytes; native scalar float initialization with64-bit five-row loop supports element assignments/size_t, yielding exact464-byte constructor. Seven exact1287 total. No forceinline or width/packed constraints.", "Provider IDs are passed as full32-bit sign/zero-extended values in native callers; declarations use int with signed16-bit queued IDs and unsigned16-bit vector elements. Explicit group selection preserves observed read boundary. Unsigned stored-ID probe altered constructor to496 and left update799, restored. Setup mask argument corrected from1 to observed0 after paired fixture caught the source error. Common formatted-value computation then one UI setter follows native join, reducing setup1890->1869 without changing match count. Inline int quest predicate wrapper tested the observed normalization hypothesis but generated identical partial code, restored. Ten compiler passes include restorations; no equivalent scheduling grind.", "#1123 all7067 prior exact bodies/relocation identities preserved;587 other old compiler objects byte-identical. Sole affected StyleAllstarBattle object retains all42 emitted functions and116 entire runtime sections including constants/RTTI/cleanup/unwind; only COFF section order changed, compared as exact section-content/reference/flags multiset. Existing nine caller733bytes remain exact after replacing placeholder HUD declaration with proper shared class header.", "Canonical Ninja/progress and118 tooling tests pass.712 paired native/canonical-MSVC lifecycle/callback/draw/update/profile cases plus complete label-range coverage pass under ASan/UBSan host mocks. Cases include null/absent services, all profile-kind branches, both profile sets, aliased/external data, late input/callback mutation, float timing boundaries, guide readiness/allocation failure, selection/control flags, empty/normal/large vector release and source-word sign/zero promotion. Mapped bodies uninstrumented; providers/allocator/UI/base services mocked, no real game/middleware/provider/concurrency/Windows EH execution or full dynamic lifetime proof.", "Seven exact methods have strict native/source unwind/FuncInfo/cleanup/IP metadata. All exact call/data/import/literal/local jump-table identities and18 vtable slots/weak scalar-vector wrapper binding checked. Both partials use same native/source callee/import/global identities; source constant folding and absent image-base reference reflect its non-table classifier, not an exact instruction assertion. Partial cleanup thunks and frame30 guide-placement-delete/frame28 SDK-u16-vector references agree, with per-callee cleanup action scopes checked at all calls; differing setup frame/IP counts and source/native IP offsets documented. SDK vector destructor target6f460 inferred from owned word-stride/three-pointer caller and canonical SDK cleanup ABI; native library body not analyzed."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/BattleUtil"
+band = 3
+reason = "#1795: 21 small shared helpers of the battle code; vector math, two ray casts and simple questions."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x140278b00", "0x140278b90", "0x140278bd0", "0x140278d80", "0x140278eb0", "0x140279070", "0x140279130", "0x1402792a0", "0x1402793e0", "0x140279600", "0x140279620", "0x140279860", "0x1402798f0", "0x140279940", "0x1402799e0", "0x140279a10", "0x140279ac0", "0x140279ad0", "0x140279b00", "0x140279b50", "0x140279ba0"]
+scope_notes = "#1795: free functions between TraningManager and AvatarDataManager, called from many battle units. They have no RTTI or strings of their own, so the grouping as one helper class and all names are guesses."
+class_recovery = "partial"
+recovery_notes = "#1795: all 21 functions written. Not exact: GetAllstarBuff (two registers swapped), Func279AD0 (one jump goes to a second null test), QuatToAngles (operand order of one product), GetStagePoint, StickToWorld, IsOverVoid and HitsCeiling (instruction order and registers around vector copies). Many units still declare these functions under other names."
+behavior = "Finds a fighter by its index, turns directions into angles and sides, turns a stick into a direction of the camera, tells how a hit meets a fighter, and checks ceilings, the ground of one event and the kind of battle."
 
 [[unit]]
 module = "DBXV2"
@@ -8462,7 +8520,7 @@ recovery_notes = "#1925: 43/80 exact, 80/80 written; GetFrameAfter, vf16 (camera
 behavior = "Executes Xenoverse 2 BAC (Battle Action) timelines for fighters: resolves action IDs across 15 BAC slots (CMN, char, char2, and 9 skill slots with base IDs 0/1000/1100/1500..2400), tracks 16.16 fixed-point animation frames and replay/substep passes, evaluates 5-bit BAC condition flags and Enter/Stay/Exit/EnterAndExit window transitions, populates 20 cancel-category frame-range vectors from BAC Type 0x07 for BCM cancel evaluation, and dispatches BAC Type 0x00..0x1f handlers for animations, hitboxes, movement, invulnerability, timescale, tracking, charge loops, projectiles (BSA Shot), status flags, part invisibility, aura, homing, and Type 0x0f script functions."
 elapsed_hours = 0.55
 iterations = 4
-deferred_reason = "Clean core combat vertical slice partial (40/72 exact, 72/72 implemented) with full BAC structs, 43-slot vtable map, and MobAction 0x3f0B layout documented; remaining register-coloring/inline-order diffs left for follow-up. #1925: vf34 (55%) differs in which registers hold the side, its bit and the flags; vf36 (55%) keeps a second 16-bit copy of the frame count for the first call; vf38 has the same arithmetic but no frame pointer; vf13 (31%) has the owner and the body in exchanged registers and loads the bone matrix before each product; vf32 (8%) calls the std::regex constructor for a C string where our build expands it, and keeps copies of its vectors on the stack."
+deferred_reason = "Clean core combat vertical slice partial (40/72 exact, 72/72 implemented) with full BAC structs, 43-slot vtable map, and MobAction 0x3f0B layout documented; remaining register-coloring/inline-order diffs left for follow-up. #1925: vf34 (55%) differs in which registers hold the side, its bit and the flags; vf36 (55%) keeps a second 16-bit copy of the frame count for the first call; vf38 has the same arithmetic but no frame pointer; vf13 and vf32 (88%): see the entries of #1942."
 discoveries = [
   "MobAction (0x3f0 bytes, 43 virtual slots [0]..[42] at 0x140f6d148) has NO virtual destructor (~MobAction at 0x1400edbe0 is non-virtual); 0x1400fb990 was mislabeled ??_GMobAction and is actually vtable slot [18] (BAC Type 0x0e MobStatusFlags).",
   "MobAction has alignof == 16 due to EmVector members at +0x160/+0x170, placing m_mob10 at +0x10 right after vptr without explicit padding and rounding derived ShenronAction size to 0x410 (preserving 9/12 exact on ShenronAction).",
@@ -8472,6 +8530,11 @@ discoveries = [
   "#1925: vf38 copies both material values in one `for (j < 4)` loop. cl joins the first group into one unaligned move and leaves the second as four floats, which is what retail has; struct copies become two moves.",
   "#1925: vf32 builds a pattern string (name + .*) and never uses it: the std::regex is made from the name of the item alone.",
   "#1925: the last eight bytes of MobVfxParam (+0x78) are a pointer to a 0x18-byte list that vf13 allocates while the object at BattleManager+0x4a80 collects effects.",
+  "#1942: vf32 went from 8% to 88%. (1) Retail has the C-string constructor of std::regex as a function of its own (0x1400ed260); `extern template` for this one member gives the call. (2) Retail keeps every vector copy on the stack: Subtract takes its second operand by value, Add its first one, both read with _mm_load_ps, and results are written with _mm_store_ps. (3) LengthSquared as y, x, z in its own function and x, y, z written out in Normalize give the two orders retail has.",
+  "#1942: with the copies in place cl indexes the items of vf32 like retail (r14 = this, r15 = item) without a change to the loop. Wrong registers in a loop can come from missing copies in its body.",
+  "#1942: left in vf32 are the dot product of the two directions (retail starts with y and copies look.y, dir.x and dir.z; six orders tried), the registers that follow from it, an alignment nop, and one movdqu instead of movups at the new position in mode 0.",
+  "#1942: left in vf13: cl loads the battle manager once before the test of the slot, retail loads it separately for the search and for the object at +0x4a80; owner and body stay in exchanged registers and the effect manager is spilled. The matrix products read rows and vector with _mm_load_ps.",
+  "#1942: the call and data relocations of the eight functions of #1925 were compared by hand with the symbol map; all of them agree, 0x14006f480 and 0x1400f3920 are folded std::vector cleanups.",
   "MSVC /Ob2 (inline_level = 2) is required so MobAction::MobAction inlines InitBacSlotTable, vf00 inlines GetCurrentLocalAnimFrame, and vf10 inlines SaveMobPosAndDir.",
 ]
 
@@ -11898,6 +11961,19 @@ deferred_reason = "Released in #660 during triage: a standalone MaterialCallback
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/Core/BtlStats"
+band = 3
+reason = "#1794: statistics of a battle, mostly small counters under a lock; lists and hash maps in the record, which has compiler-generated constructor, destructor and assignment."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x140175db0", "0x140175e90", "0x140175ff0", "0x140175d10", "0x140176ed0", "0x140176f10", "0x140176fb0", "0x140176fd0", "0x140177040", "0x140177050", "0x1401770b0", "0x140177190", "0x1401771b0", "0x1401771d0", "0x140177250", "0x140177280", "0x1401773a0", "0x140177530", "0x1401775f0", "0x1401776b0", "0x140177770", "0x1401777d0", "0x1401778d0", "0x140177930", "0x140177a90", "0x140177b00", "0x140177c30", "0x140177cb0", "0x140177d90", "0x140177f10", "0x140177fd0", "0x140178130", "0x1401781f0", "0x1401782b0", "0x140178370", "0x140178430", "0x1401784f0", "0x1401785b0", "0x1401786f0", "0x1401787b0", "0x140178810", "0x140178880", "0x140178940", "0x140178a10", "0x140178b10", "0x140178bc0", "0x140178c80", "0x140178d90", "0x140178df0", "0x140178e70", "0x140178ed0", "0x140179000", "0x140179060", "0x1401790d0", "0x140179140", "0x1401791b0", "0x140179220", "0x140179290", "0x140179300", "0x140179370", "0x1401793e0", "0x1401794a0", "0x140179560", "0x1401795d0", "0x140179690", "0x140179750", "0x140179810", "0x1401799d0", "0x140179b50", "0x140179c30", "0x140179cf0", "0x140179db0", "0x140179e90", "0x140179f70", "0x14017a050", "0x14017a2d0"]
+scope_notes = "#1794: RTTI class XG::Game::Battle::Core::BtlStats, a Singleton at dat_14157f0b8 with a Monitor and two sets of 14 records of 0xbd8 bytes. Record layout from the constructor, the assignment operator and both resets. The operator= of a hash map at 0x140175f00 is STL and left out."
+class_recovery = "partial"
+recovery_notes = "#1794: all 76 listed functions written. Not exact: GetHits, AddDefeat, UpdateTotals and AddHit differ in register choice or the order of two loads only; AddUsedSkill has std::unordered_map::find inlined where the game calls it. The class and layout sizes are checked; many counters are only named by their offset, and the second set of records has no known reader yet."
+behavior = "Counts attacks, hits by kind, slot and target, defeats, combos, damage, stamina, guards, items, skills used and combination attacks for each of 14 fighters, and sends what the local player did to the user log."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/Core/MainSystem"
 band = 4
 reason = "Issue #408: DBXV2 prospective exploration rank 1174 (band 3, effort 13.34, low confidence; ready=0, rebuild=0; skipped Game/Menu/{LoginBonus,PhotoShop,ShopPopup} ranks 1168/1171/1172 while #403 Game/Menu/OggyBase is open). Both functions (~MainSystem 414B, ??_GMainSystem 60B; 474/474 bytes) match 100% exact on attempt 3 with MSVC v141 (19.16.27054, /Ob1)."
@@ -13676,6 +13752,40 @@ deferred_reason = "Constructor, Draw and Show are partial; see the discoveries."
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/HudCutinSspEnemy"
+band = 2
+reason = "#1939: 19 functions, the largest with 373 bytes; no containers."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1939: RTTI names OggyBase as the parent of HudCutinSspEnemy (vtable 0x140f86b60, allocation 0x1d0) and no base for HudCutinSspEnemyManager (vtable 0x140f86bc8, member of HudCockpit at +0x1b0e0, 0x80 bytes). All functions from 0x1401c78c0 to 0x1401c82ea."
+scope_functions = ["0x1401c78c0", "0x1401c7a20", "0x1401c7a80", "0x1401c7ad0", "0x1401c7b60", "0x1401c7b90", "0x1401c7ba0", "0x1401c7c00", "0x1401c7c20", "0x1401c7c70", "0x1401c7cb0", "0x1401c7de0", "0x1401c7e30", "0x1401c7eb0", "0x1401c7fa0", "0x1401c8040", "0x1401c81c0", "0x1401c8220", "0x1401c82a0"]
+class_recovery = "partial"
+recovery_notes = "#1939: all functions of the range are written. The constructor and the destructor of HudCutinSspEnemy are only seen expanded. The last eight bytes of both classes are not written here; 14 used flags are cleared but only 8 are used. The meaning of 0x1402c8290 and of value 5 of the movie is open. That the mark is for a super attack is a guess from the class name."
+behavior = "Marks at the edge of the screen that point to enemies: eight movies, one per player. The offset of the enemy, on the screen or on the ground relative to the view, gives one of eight directions; marks of the same direction are spread over three pages. A mark stays until it is stopped and changes its state after one second."
+elapsed_hours = 0.11
+iterations = 20
+discoveries = ["#1939: cl (/fp:fast) folds (angle + a) / b + 8 into one product and one sum. An inline helper that takes the sum by const float& keeps the three operations of retail; the same text by value, in one expression or in double does not.", "#1939: 0x1401c7b90 (slot 11) was missing in the symbol map; the size of 0x1401c7b60 is corrected from 0x3e to 0x26."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/HudSub_09"
+band = 2
+reason = "#1940: nine functions2046B, full0xc8 numeric HUD member; five exact672B and four readable partials."
+deferred_reason = "Constructor272/313B uses an unrolled final initialization loop; Draw91.97%608/608B exchanges r12/r15 and member-load order; Show8.22%242/247B changes initialization branches/registers/spills; Update77.97%252/253B uses a counted loop rather than the static-table end address. No register or scheduling grind."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x1401d3b60", "0x1401d3c70", "0x1401d3cc0", "0x1401d3f20", "0x1401d3f90", "0x1401d3fc0", "0x1401d40d0", "0x1401d4190", "0x1401d4290"]
+scope_notes = "C723/C724/C726: nine core functions only; 0x1401d4390 and HudSub_29 helpers excluded. No RTTI/vtable in the owned constructor. Caller extent0xc8 and constructor/destructor bindings from HudCockpit; nine Sprite pointers, two nine-int arrays, flags/state/style, animation frame, two sets of three digits, comparison value and alpha. Extract only this placeholder into HudSub_09.h; preserve out-of-line lifetime boundaries and all caller matches."
+class_recovery = "partial"
+recovery_notes = "All nine behaviors implemented; five exact: destructor79B, Hide99B, Reset47B, SetCount260B, Bind187B. Two source compiles: first independent five methods with default inline level1; complete class uses inline_level2 for the observed Reset expansion, like the sibling HUD units. Complete layout known; names inferred. No existing unit flag changes. Actual owned native/source audit109886cases compares full guarded object/sprite state, traces, constructor return and FP flags; first audit fixture was corrected to retain the shared address of the static table end and adjacent69.0f operand, with no source behavior change."
+behavior = "Binds up to nine sprites. Splits the count and comparison into decimal digits with an upper clamp of999, preserving signed negative division; selects one of four styles by the original count. Draw omits zero leading digits and uses unsigned style-weighted frames. Show chooses either the first five or last four sprites; immediate Hide clears visibility, animated Hide starts at50. Update advances at60 frames per second and clamps stages at19,49 and69, marking hidden on completion while still finishing that update pass."
+elapsed_hours = 0.35
+iterations = 2
+blockers = ["Four functions retain compiler lowering/register differences; actual external Sprite/allocation/SDK/CRT/EH/error behavior is not executed or verified."]
+discoveries = ["C727-approved static node table0x140f87548,36B: nine entries. Its end0x140f8756c is also the69.0f animation operand. The owned Draw contains an eight-entry local switch table0x1401d3f00,32B. C713 direct FP operands read24B total; no original instance/global contents or external native bodies read.", "Audit109886cases: constructor3, destructor3584, Draw32256, Hide980, Reset3, SetCount400, Bind1260, Show840, Update70560. Includes all512 sprite-presence masks for cleanup, integer bounds and negative counts, nullable allocation, callbacks changing live pointers/flags/frame/digits, timing boundaries, infinities and NaNs under synthetic external contracts. All state/returns/traces/FP flags agree."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/HudSub_11"
 band = 3
 reason = "#1929: 13 functions, the largest with 1079 bytes; sprites, one table and matrix code."
@@ -13688,6 +13798,39 @@ class_recovery = "partial"
 recovery_notes = "#1929: size 0x270 and all fields known, 9/13 functions exact, all written. All names are guesses; the mode at +0x1b8 is only stored here. inline_level 2 because retail expands Reset, which also exists for the calls, into the constructor."
 behavior = "A round radar of the battle display: up to seven marks of others and one of the target around a point of the world, turned with the view. It switches between a near and a wide range over seven frames, holds the target at the edge when it is outside, leaves out others that are outside, and plays a sound with the beat of the marks."
 elapsed_hours = 0.13
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/HudSub_13"
+band = 3
+reason = "#1941: 14 functions, the largest with 975 bytes; sprite tables, three texts and a small state machine."
+deferred_reason = "#1941: the constructor clears the three HudText with memset before it constructs them, which cl does for a class whose default constructor is implicit; HudText has a written one (unit HudText, #1931). UpdateCounts (31.7% since the position of HudText::PlaceHtml is a reference, #1944): retail expands wmemcmp of the string comparison. Release: the order of the two pointer steps. UpdateTimes: rax and rcx exchanged in the last part of the unrolled loop."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1941: member of HudCockpit at +0x1a8d0, 0x368 bytes, no RTTI. The functions 0x1401d9700-0x1401daa5c; 0x1401d99f0 and 0x1401d9a20 are the array destructor calls that the compiler makes for the unwinding of the constructor."
+scope_functions = ["0x1401d9700", "0x1401d99f0", "0x1401d9a20", "0x1401d9a50", "0x1401d9ab0", "0x1401d9b00", "0x1401d9be0", "0x1401d9c80", "0x1401d9e30", "0x1401da000", "0x1401da030", "0x1401da080", "0x1401da450", "0x1401da780"]
+class_recovery = "partial"
+recovery_notes = "#1941: 12 bodies written, 8 exact. All names are guesses; what the two counts are is not known from this class. The owner sets counts, times and sprites elsewhere."
+behavior = "Battle display for two sides with a count each: bars for the share of each count in the full count, the three numbers, bars for the time left, and marks that light up one after the other at 1/8, 1/4, 3/8 and 1/2 of the full count and once more when a fifth of the time is left."
+elapsed_hours = 0.15
+discoveries = ["#1941: one inline helper with the value as a parameter (SetShown(sprite, is_shown)) is expanded at all ten places of UpdateState; two helpers Show and Hide are expanded only once, cl calls them after that.", "#1941: a loop over two float pairs keeps the pointer comparison of retail when a member function Clear stores the two floats; assigning a new object gives a counted loop, memset another register for the zero.", "#1941: memset before an array of strings is constructed: the strings are members of a small struct with an implicit constructor."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/HudSub_12"
+band = 2
+reason = "#1943: 9 functions, the largest with 525 bytes; sprite loops, no containers."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1943: member of HudCockpit at +0x1a720, 0x1b0 bytes, no RTTI. All functions from 0x1401ca000 to 0x1401ca949."
+scope_functions = ["0x1401ca000", "0x1401ca210", "0x1401ca260", "0x1401ca3b0", "0x1401ca440", "0x1401ca4b0", "0x1401ca4c0", "0x1401ca6a0", "0x1401ca760"]
+class_recovery = "partial"
+recovery_notes = "#1943: 9 bodies written, 8 exact. The real class name is unknown; the unit has the name of the placeholder. Who sets +0x00 and +0x08 is open, they are written by the caller."
+behavior = "A row of up to seven marks of the battle display: a frame that moves in and out, one sprite for the number of places, seven marks that show a value and seven lights. A mark that is lit for the first time takes its place from a node and plays a sound."
+elapsed_hours = 0.21
+iterations = 30
+discoveries = ["#1943: Draw is exact with an __int64 loop counter and unsigned range tests; an int counter gives stepped pointers.", "#1943: seven copies of vZero in a loop need an unsigned char counter, as in HudCutinKo."]
+deferred_reason = "Update is complete in behavior: retail sets the visible flag to zero with an instruction of its own and keeps it in edi and the frame sprite in rbp; cl reuses the zero of the finished loop counter in ebp and has the sprite in rdi. Nothing else differs. Order of the declarations, scopes, types, inline helpers and the form of the loops were tried without effect; the source of the frame function needs another hint, for example a similar function that is exact."
 
 [[unit]]
 module = "DBXV2"
@@ -13704,6 +13847,27 @@ behavior = "Line between the two halves of the divided screen: two sprites, one 
 elapsed_hours = 0.19
 iterations = 8
 discoveries = ["#1928: sprite loops of these HUD classes: a combined test (parts[i] < 0 || sprites[i] == nullptr) before the sprite is read, with the part read again where it is used, gives the stepped pointers of retail; early reads of part and sprite do not.", "#1928: HudCockpit.h now uses HudCutinKo (0x318 bytes) and HudSub_21 instead of placeholders; two words at +0x1b478 belong to the cockpit."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/HudSub_39"
+band = 3
+reason = "Claim #1946: 7 functions, the largest with 654 and 387 bytes; a deque and an unordered_map."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x1401c8600..0x1401c8c8e, member of HudCockpit at +0x235b0, size 0x90. The constructor 0x1401c8330 is left out and unread: two of its callees (0x140859510, 0x140857200) use the save-system global. 0x1401c82f0, 0x1401c84d0, 0x1401c85b0, 0x1401c8c90, 0x1401c8e30, 0x1401c8e50 and 0x1401c8f00 are members of the standard containers."
+scope_functions = ["0x1401c8600", "0x1401c8690", "0x1401c8760", "0x1401c87d0", "0x1401c8820", "0x1401c89b0", "0x1401c8a00"]
+class_recovery = "partial"
+recovery_notes = "Layout and seven methods are written; the constructor is only declared. All names are guesses."
+behavior = "Queue of sounds for the battle display. A request has a cue, a kind and a time. It is dropped if it waited too long or if it repeats the last cue of its kind too early; the others are played one after the other with a pause of 0.1 between them."
+discoveries = [
+  "The destructor is exact when the destructors of deque, list and vector and operator[] of the map are declared `extern template`; retail has each of them as a function of its own.",
+  "Skip and Update: retail has unordered_map::find expanded with the end of the list loaded first. A test with the lookup in an inline helper that takes the request by reference and copies it gave 93% for Skip and 65% for Update. The helpers are not in the source, because nothing in retail shows that they exist.",
+  "In Update the assignment to the map reads the original request, not the copy on the stack.",
+  "What that test left in Update: the pair returned by emplace shares the stack slot of the copied request in retail (0x10 bytes less frame), and the two tests of the sound handle compare in memory. In Skip: the order of two moves. Left in Push: the registers of the two arguments and the player.",
+  "The first cue is 110 in mode 1 of the battle and 157 in all others.",
+]
+deferred_reason = "Push (73%), Skip (22%) and Update (15%) are partial, see the discoveries; the constructor needs a decision about the save system."
 
 [[unit]]
 module = "DBXV2"
@@ -13734,7 +13898,7 @@ recovery_notes = "#1931: 12 bodies written, 10 exact. The real class name is unk
 behavior = "A text of the battle HUD placed at a sprite node: takes position, color and scale of the node, limits the width to the polygon of the node, applies the alignment and draws it through the movie library. The text can be plain or with markup and padded with a space on both sides."
 elapsed_hours = 0.2
 iterations = 30
-discoveries = ["#1931: tried for Init without effect on the inlining: append against +=, nested conditions, a switch over the kind, a helper that returns the string, /Ob1. None is kept.", "#1931: a local copy of the vertex coordinate and an unsigned char counter give the retail loop over the four polygon vertices; with an int counter cl unrolls it.", "#1931: replaces the caller view TtlHudText; HudCockpit.h has the alias HudSub_33. EmSpritePolygon::GetVertices is an export of xgcore and is only declared."]
+discoveries = ["#1944: the position of PlaceHtml is a const reference: the callers 0x1401da780, 0x1401d8940 and HudSub_14 (two calls, read by xw-3) pass it by address. That of Place stays a value (TtlHudCommandSkip::UpdateState). Both stay exact.", "#1931: tried for Init without effect on the inlining: append against +=, nested conditions, a switch over the kind, a helper that returns the string, /Ob1. None is kept.", "#1931: a local copy of the vertex coordinate and an unsigned char counter give the retail loop over the four polygon vertices; with an int counter cl unrolls it.", "#1931: replaces the caller view TtlHudText; HudCockpit.h has the alias HudSub_33. EmSpritePolygon::GetVertices is an export of xgcore and is only declared."]
 deferred_reason = "InitHtml and Init differ only in what cl inlines: retail calls wstring::append(const wchar_t*) and the destructor there, but expands both in SetHtmlText and SetText. With extern template declarations of the two members InitHtml and Init are exact, but SetHtmlText and SetText are lost. A source form is needed that makes cl decide differently within one unit."
 
 [[unit]]
