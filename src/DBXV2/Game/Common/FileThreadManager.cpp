@@ -44,6 +44,10 @@ FileThreadManager::FileThreadManager() : monitor20(0), monitor80(0) {
     Cleanup();
 }
 
+FileThreadManager::~FileThreadManager() {
+    Cleanup();
+}
+
 void FileThreadManager::RegisterThread(unsigned long thread_id) {
     MonitorLock lock(monitor20);
     Entry* replacement = XG_NEW Entry[count + 1];

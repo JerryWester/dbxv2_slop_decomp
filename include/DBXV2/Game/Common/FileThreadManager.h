@@ -9,7 +9,7 @@ namespace XG { namespace Game { namespace Common {
 class FileThreadManager {
 public:
     FileThreadManager();
-    virtual ~FileThreadManager() { Cleanup(); }
+    virtual ~FileThreadManager();
     void RegisterThread(unsigned long thread_id);
     void UnregisterThread(unsigned long thread_id);
     void Flush();
