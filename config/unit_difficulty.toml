@@ -6749,6 +6749,22 @@ discoveries = ["Claim #327 recovered the full 11-function TU of XG::Game::System
 
 [[unit]]
 module = "DBXV2"
+name = "Game/TtlMessageData"
+band = 3
+reason = "Claim #1895: six functions, one vtable (0x14112a848); the largest has 0x403 bytes and works with std::wstring and a vector of strings."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x14090bd10..0x14090c333, from the vtable, the symbols and the call lists. No function reaches the save system, items or sessions within two levels. The functions before it belong to the figures and the board, those after it to TtlResultData."
+scope_functions = ["0x14090bd10", "0x14090bd90", "0x14090bdf0", "0x14090be70", "0x14090bed0", "0x14090bf30"]
+class_recovery = "partial"
+recovery_notes = "Class name from the RTTI, all other names are guesses. Open: which ten files the table holds and what the ten vectors at +0x28 are for (their elements have four bytes); both are used by code outside of the class."
+behavior = "Holds the message files of the figure battles. A text is found by file number and by its name, narrow or wide; without the file or the entry the result is null. One function gives the text as a list of lines."
+elapsed_hours = 0.2
+discoveries = ["The ten vectors are an std::array: the constructor has one unwind state that only calls terminate, which is the inlined noexcept constructor of the array.", "GetTextW is expanded in GetLines and also exists as a function, which needs inline_level 2 here."]
+deferred_reason = "5/6 exact. GetLines (0x403 against 0x423): retail expands wmemchr and wmemcmp as simple loops, while wchar.h of the Windows SDK 10.0.26100 used by the build has longer bodies that cl calls. In a scratch compile with the headers of SDK 10.0.10240 and unchanged flags the function has 284 instructions as in retail plus one nop after the destructor call in lines.clear(). Retry when the build uses an older SDK."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/TtlSystemLogicRandom"
 band = 1
 reason = "Claim #835: recovered full XG::Game::TtlSystemLogicRandom TU (0x140952f70..0x1409530d2, 8 functions, zero gaps). All 8/8 match 100.00% exact (15/15 relocations audited 1-to-1) on attempt 1."
@@ -7662,6 +7678,22 @@ elapsed_hours = 0.2
 iterations = 2
 discoveries = ["0x1402ca240 is the constructor of TextDraw: besides its two destructors it is the only function that refers to the TextDraw vtable."]
 scope_functions = ["0x1403c2c70", "0x1403c2ce0", "0x1403c2db0", "0x1403c2e90", "0x1403c2ed0", "0x1403c3040", "0x1403c32c0"]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Lobby/CLobbyObjNameView"
+band = 3
+reason = "Issue #1902: the view that draws the names of the lobby objects. All 13 listed functions exact."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Lifetime, drawing and the simple methods. Class name from RTTI (vtable 0x14108b010), other names are guesses. Not listed and not read: 0x140404b80, 0x140405270 and 0x1404054e0 use the player object, 0x140404860 and 0x140404a30 (they make a name for ILobbyObject) call 0x1403b4c70, which is not identified."
+class_recovery = "partial"
+recovery_notes = "Layout 0x4068 bytes: 100 names of 0x68 bytes, 746 pairs of unknown use at 0x28b0, the names to draw, a texture container, a vector of ints at 0x4020 (guess: the element is a trivial 4 byte type), a monitor and two ids."
+behavior = "Initialize loads the textures (system file 12) and sets up a text for each of 100 names. Draw shows at most the number of names that the configuration allows, from the end of the list; a name can have a sprite in front of its text, which is placed at the centre of the text and takes its scale. ShowNames sets the names of all used entries again. Giving a text back releases its sprite."
+elapsed_hours = 0.2
+iterations = 14
+discoveries = ["The first text of every name is \"none\"; the comparison of instructions does not show a wrong string, the review of the relocations does.", "The TextDraw that ILobbyObject holds is the first part of a name entry; the sprite follows it at 0x58.", "ILobbyObject.cpp and ILobbyChara.cpp keep their own opaque declarations of this class; the names of the two functions they call are kept."]
+scope_functions = ["0x140403b00", "0x1404040b0", "0x1404040e0", "0x1404040f0", "0x140404130", "0x1404041d0", "0x1404042d0", "0x140404690", "0x1404046a0", "0x1404046b0", "0x1404046c0", "0x1404047c0", "0x140405180"]
 
 [[unit]]
 module = "xgcore"
@@ -9131,18 +9163,19 @@ deferred_reason = "The entry constructor needs string::assign(\"\", 0) inlined a
 [[unit]]
 module = "DBXV2"
 name = "XG/MapResource"
-band = 2
-reason = "Claim #1889: 10 constructors, the largest 0xd5 bytes; ownership of a file and creation of Eva objects."
+band = 4
+reason = "Claim #1890: the four functions left are 0xc6 to 0x5be bytes; the largest walks all bounds of a model with SSE code. Claim #1889 wrote the 10 constructors."
 scope_reviewed = true
 layout_known = true
-scope_notes = "The constructors of the shared resources of a map, called only by the map loader 0x140346c70. Not part of the unit: the destructors 0x1403217d0, 0x140321830, 0x140321950 and 0x1403219f0, which MapWorld.h still knows by the offset of their list, and the members of the model node (0x140322a10, 0x140321db0 and others)."
-scope_functions = ["0x140321130", "0x1403211d0", "0x140321240", "0x1403212d0", "0x1403213b0", "0x140321430", "0x140321490", "0x140321540", "0x1403215e0", "0x140321660"]
+scope_notes = "The shared resources of a map: constructors (called only by the map loader 0x140346c70), destructors, the functions that finish a resource when its file has loaded, and the members of the model node. Not part of the unit: the instantiations of std::vector at 0x140320ca0 and 0x140320e70."
+scope_functions = ["0x1403210e0", "0x140321130", "0x1403211d0", "0x140321240", "0x1403212d0", "0x1403213b0", "0x140321430", "0x140321490", "0x140321540", "0x1403215e0", "0x140321660", "0x1403216c0", "0x140321770", "0x1403217a0", "0x1403217d0", "0x140321830", "0x140321950", "0x1403219b0", "0x1403219f0", "0x140321a60", "0x140321ab0", "0x140321ae0", "0x140321b70", "0x140321db0", "0x140322370", "0x140322520", "0x1403228e0", "0x1403229c0", "0x140322a10", "0x140322b30", "0x140322bc0", "0x140323260", "0x1403232d0", "0x140323310", "0x140323360", "0x140323430", "0x140323480", "0x140323940", "0x140323960"]
 class_recovery = "partial"
-recovery_notes = "Common base of 0x18 bytes: owned file, data, an unknown int. Materials, motions and plain data 0x20 bytes, textures 0x70, model node 0xc0. No RTTI: that they share a base class is inferred from the constructor 0x140321490 and the same first members; all names are guesses. The element types of the vectors of the model node are unknown. The lists +0x2a0 (textures), +0x2b8 (materials) and +0x2d0 (motions) of MapWorld are assigned by the order and size of the destructors only."
-behavior = "Creates materials, a motion, an EmObject or textures from data in memory, or from a file of its own as soon as that has loaded; textures from a path go through Game::Common::TextureResource. A model node made from a file starts empty."
-elapsed_hours = 0.1
-iterations = 3
-discoveries = ["MapFile slots 5, 7 and 10 (data, path, loaded) are used as MapFile.h describes them.", "SetFile with a branch of its own for a file that has not loaded gives the two ends of the function that the game has.", "The destructor of the base must not be trivial: the constructors keep an unwind state. That it deletes the file is a guess from the member."]
+recovery_notes = "Common base of 0x18 bytes: owned file, data, a count of users. Materials, motions and plain data 0x20 bytes, textures 0x70, model node 0xc0. No RTTI: that they share a base class is inferred from 0x140321490, 0x1403219b0 and 0x140323430 and the same first members; all names are guesses. Who raises the count of users is not known; the loader 0x140346c70 is unread. The parts of a model node (0x40 bytes: node, name, geometry) and its lists of draw buffers (two passes, two lists each, 0x10 bytes per buffer) are recovered."
+behavior = "Creates materials, a motion, an EmObject, a skeleton or textures from data in memory, or from a file of its own as soon as that has loaded, and gives them back unless the global 0x1415877c8 is set. A model node takes an EmObject from a file with the extension emo and a skeleton from any other, collects the geometry under each node below the root as a part, finds nodes by the middle part of prefix_name_suffix, computes bounds, and keeps vertex buffers for instanced drawing in two lists per pass that change places every frame."
+elapsed_hours = 0.9
+iterations = 20
+discoveries = ["MapFile slots 5, 7 and 10 (data, path, loaded) are used as MapFile.h describes them.", "SetFile with a branch of its own for a file that has not loaded gives the two ends of the function that the game has.", "The destructor of the base must not be trivial: the constructors keep an unwind state. That it deletes the file is a guess from the member.", "#1890: the null check for the name table in EMO_NODE_HEAD::GetNodeName survives in FindNode, like in EMO_MODEL_GROUP_HEAD::GetName; there the caller passes the table it looked up.", "#1890: an inline helper with two callers in the unit is no longer expanded at /Ob1, so constructor and Update each hold the code. With inline_level = 2 both can share Update, but then Unload is expanded in MapModelNode::Update, which the game calls.", "#1890: loops that step a pointer along with the index (++i, ++node) keep the 32-bit count; indexing makes cl count down in 64 bits.", "#1890: one variable for the margin and the radius of a mesh in CalcBounds gives the register and the frame size of the game."]
+blockers = ["ClearDraws, FindNode: same instructions, two saved registers change places. HasBones, CalcBounds: the game computes the address of a model first and then replaces it by null for an offset of 0 (a branch over one move); five spellings of the accessor give a test before the address or a conditional move."]
 
 [[unit]]
 module = "DBXV2"
@@ -15562,16 +15595,16 @@ module = "DBXV2"
 name = "Game/Common/CharaAttachPhysics"
 band = 3
 reason = "#1878: 14 functions, the largest with 1053 bytes, a list and two vectors of owned parts, matrix code."
-deferred_reason = "AddBody has the logic of retail with another frame and other registers (the product of the matrices written as rows, as a loop and with both orders was tried); AddConstraint moves one register copy before a branch; the destructor returns after the string destructor where retail jumps to it."
+deferred_reason = "AddBody has the logic of retail with another frame and other registers (the product of the matrices written as rows, as a loop and with both orders was tried); AddConstraint moves one register copy before a branch; the destructor returns after the string destructor where retail jumps to it. #1904: MoveToNodes and SetNodeMatrix have all instructions of retail with exchanged registers; BlendMatrix reads the parts of the first row in another order; Carry and Update are complete with other registers, frames and load order. Helpers by value and by reference, both operand orders and both orders of the quaternion product were tried."
 scope_reviewed = true
 layout_known = true
-scope_notes = "#1878: the owner of XG/SecondaryBody, XG/SecondaryConstraint and XG/SecondaryAction, created by CharaAttach::CreatePhysics. The twelve functions that make the parts of one kind of chunk each (0x140350750 to 0x1403540c0) are called by address and were not read, nor were the update functions from 0x140354e20 on and 0x14034fe30. Two functions are instantiations of the standard list for this class."
-scope_functions = ["0x14034fb70", "0x14034fba0", "0x14034fd30", "0x140350070", "0x140350490", "0x140350590", "0x140350670", "0x1403506b0", "0x1403544f0", "0x1403547d0", "0x140354860", "0x140354950", "0x1403549e0", "0x140354ad0"]
+scope_notes = "#1878: the owner of XG/SecondaryBody, XG/SecondaryConstraint and XG/SecondaryAction, created by CharaAttach::CreatePhysics. The twelve functions that make the parts of one kind of chunk each (0x140350750 to 0x1403540c0) are called by address and were not read, nor were the update functions from 0x140354e20 on and 0x14034fe30. Two functions are instantiations of the standard list for this class. #1904: the updates are listed now, but for UpdateNodes(Skeleton*, int) 0x140355c90 (6.4 KB), which takes the nodes from the bodies; its call list is clean and it was not read."
+scope_functions = ["0x14034fb70", "0x14034fba0", "0x14034fd30", "0x140350070", "0x140350490", "0x140350590", "0x140350670", "0x1403506b0", "0x1403544f0", "0x1403547d0", "0x140354860", "0x140354950", "0x1403549e0", "0x140354ad0", "0x14034fe30", "0x140354bc0", "0x140354e20", "0x1403553c0", "0x140355c80", "0x140357600"]
 class_recovery = "partial"
-recovery_notes = "#1878: size 0x160 and all containers known; +0x80 to +0x108 without meaning. inline_level 2 because retail expands ClearBodies into the destructor."
-behavior = "Reads the file of secondary motion of an attached model (\"#SCD\" with chunks up to \"END0\", either byte order), keeps its bodies sorted by node, its joints and its forces, and starts, stops and clears them at once or through the command queue of the physics world."
+recovery_notes = "#1878: size 0x160 and all containers known; +0x80 to +0x108 without meaning. inline_level 2 because retail expands ClearBodies into the destructor. #1904: 12/20 listed functions exact, all written. The fields from +0x80 to +0x114 are named by their use in Carry and Update."
+behavior = "Reads the file of secondary motion of an attached model (\"#SCD\" with chunks up to \"END0\", either byte order), keeps its bodies sorted by node, its joints and its forces, and starts, stops and clears them at once or through the command queue of the physics world. Moves the bodies along with the model: hands them a share of its change of speed and turn, brakes them against the air, carries them along when the model jumps, or blends them back to their nodes."
 elapsed_hours = 0.09
-discoveries = ["#1878: the first argument of SecondaryBody::Create after this is the matrix; the order in the header of #1875 was wrong and is corrected.", "#1878: a class with a base without constructor sets the fields of the base first with a braced base initialiser."]
+discoveries = ["#1878: the first argument of SecondaryBody::Create after this is the matrix; the order in the header of #1875 was wrong and is corrected.", "#1878: a class with a base without constructor sets the fields of the base first with a braced base initialiser.", "#1904: Update gives every free body the change of the velocity of the model times the second number of CFG1. From 3 length units per second on, drag works against the speed of the model, capped by the first number of CFG0 or CFG1; below that it works against the own speed of a body when this is above 3. An impulse is factor x mass x 30 / rate.", "#1904: a reference to the current element of an array before a loop body makes cl widen the index once for the whole body."]
 
 [[unit]]
 module = "DBXV2"
@@ -17085,6 +17118,22 @@ discoveries = ["The input is loaded with an unaligned load and the result is sto
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/PopupRule"
+band = 3
+reason = "#1901: 16 functions, the largest with 405 bytes; vector and string helpers."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1901: RTTI names Single<PopupRule> and Job::Helper (+0x48) as the parents, vtable 0x1410c31a8. The unit has all functions from 0x14058d230 to 0x14058ddc4 except 0x14058d6c0, the copy assignment of std::wstring, which many classes use."
+scope_functions = ["0x14058d230", "0x14058d3d0", "0x14058d460", "0x14058d4f0", "0x14058d650", "0x14058d6a0", "0x14058d820", "0x14058d870", "0x14058d930", "0x14058d950", "0x14058dae0", "0x14058db90", "0x14058dc10", "0x14058dc90", "0x14058dcd0", "0x14058dd20"]
+class_recovery = "partial"
+recovery_notes = "#1901: all functions of the class are written. What the two texts of an entry are is open. Names are guesses."
+behavior = "Popup with the rules of a battle: loads the movie, passes on title and entries, waits for decide or cancel, closes the movie and keeps the answer."
+elapsed_hours = 0.06
+iterations = 4
+discoveries = ["#1901: 0x14058d6c0 is std::wstring::operator=(const std::wstring&), not expanded in retail; declared as an extern template and not listed, because the unit does not emit it.", "#1901: the constructor assigns title and entries in the body, after the members were made empty."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/PopupRuleUI"
 band = 2
 reason = "#1899: 9 functions, the largest with 209 bytes."
@@ -17842,20 +17891,33 @@ discoveries = ["#1859: one checked getter in the header explains all others. It 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/TtlTdbData"
+band = 1
+reason = "Claim #1903: nine small functions, one vtable (0x14112ac50)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x14090ccb0..0x14090cdb1, from the vtable, the symbols and the call lists. The generated map gave 0x14090cda0 0x7f bytes; it has 0x11, and 0x14090cdc0 is a constructor of the next class, which is not part of this unit."
+scope_functions = ["0x14090ccb0", "0x14090ccc0", "0x14090ccd0", "0x14090cd10", "0x14090cd30", "0x14090cd50", "0x14090cd60", "0x14090cd80", "0x14090cda0"]
+class_recovery = "partial"
+recovery_notes = "Class name from the RTTI, the method names are guesses. Open: what each of the six files holds, and whether the readers are static in the game; none of them uses the object."
+behavior = "Gives access to the six table files of the figure battles that the system resources keep loaded. The object has no data of its own."
+
+[[unit]]
+module = "DBXV2"
 name = "XG/SecondaryAction"
 band = 3
 reason = "#1869: 13 functions, the largest with 391 bytes, ownership through a command queue."
-deferred_reason = "The deleting destructor has the logic of retail with the action in another register; helper functions, a local, a call of Remove and inline_level 2 (loses Destroy) were tried."
+deferred_reason = "The deleting destructor has the logic of retail with the action in another register; helper functions, a local, a call of Remove and inline_level 2 (loses Destroy) were tried. #1900: CreateSpring has the size of retail and all of its instructions; two registers are exchanged between the last row of the first matrix and the second row of the second one. A helper by handle and one by transform were tried."
 scope_reviewed = true
 layout_known = true
-scope_notes = "#1869: RTTI class without a parent, vtable 0x140fd1368. The function that builds the action of kind 0 (0x1403577b0, by the table 0x141495220) belongs to the code that sets the motion up and is not listed. The physics library stays opaque."
-scope_functions = ["0x140357cd0", "0x140357d80", "0x140357e30", "0x140357fc0", "0x140358050", "0x140358060", "0x1403580d0", "0x140358100", "0x1403581a0", "0x1403581c0", "0x140358230", "0x140358280", "0x1403582f0"]
+scope_notes = "#1869: RTTI class without a parent, vtable 0x140fd1368. The function that builds the action of kind 0 (0x1403577b0, by the table 0x141495220) belongs to the code that sets the motion up and is not listed. The physics library stays opaque. #1900: 0x1403577b0 is the only entry of the table 0x141495220 and a static member of this class."
+scope_functions = ["0x140357cd0", "0x140357d80", "0x140357e30", "0x140357fc0", "0x140358050", "0x140358060", "0x1403580d0", "0x140358100", "0x1403581a0", "0x1403581c0", "0x140358230", "0x140358280", "0x1403582f0", "0x1403577b0"]
 class_recovery = "partial"
-recovery_notes = "#1869: 12/13 listed functions exact. Layout complete (0x20 bytes); the two pointers of the constructor and the values of the parameter block are only passed on. HavokCommandCallbackFunctor is declared in XG/HavokCommand.h with both of its callbacks; Game/Common/Chara.h has an older declaration with one."
+recovery_notes = "#1869: 12/13 listed functions exact. Layout complete (0x20 bytes); the two pointers of the constructor and the values of the parameter block are only passed on. HavokCommandCallbackFunctor is declared in XG/HavokCommand.h with both of its callbacks; Game/Common/Chara.h has an older declaration with one. #1900: 12/14 listed functions exact, all written. The two pointers are SecondaryBody; the parameter block is named by its use. The names of the strength, the damping and the two switches are guesses from the order of the members of the library class hknpSpringAction."
 behavior = "One force of the secondary motion of a model. Creates, adds, removes and releases its physics action at once or through the command queue of the physics world, which then calls it back."
 elapsed_hours = 0.07
 iterations = 7
-discoveries = ["#1869: the last member of the functor (+0x18) is a second callback, called for the cleanup.", "#1869: the kind is checked as a signed range; a comparison with 0 folds the table access."]
+discoveries = ["#1869: the last member of the functor (+0x18) is a second callback, called for the cleanup.", "#1869: the kind is checked as a signed range; a comparison with 0 folds the table access.", "#1900: a length below 0 asks for the present distance; the game then hands the points over in world space instead of body space, and scales nothing. Otherwise the length is multiplied by the mean of the six scales of both bodies. Strength and damping are multiplied by the mean mass factor of the bodies."]
 
 [[unit]]
 module = "DBXV2"

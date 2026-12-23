@@ -287,6 +287,7 @@ public:
     const EMO_HEADER* GetResource() const;
     const EMO_NODE_HEAD* GetNodeHead() const;
     const EMO_NODE* GetNodeList() const;
+    int GetBaseNodeIndex() const;
     const EmTRSNode* GetTRSNodeList() const;
     const EmTRS* GetTransformList() const;
     const EmObjectValue* GetValueList() const;

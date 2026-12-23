@@ -22,11 +22,6 @@ namespace Job { class IFunctor; }
 class MapFile;
 class MapLight;
 
-// Resources of the map, held by the map in lists. Opaque.
-struct MapResource2a0 { ~MapResource2a0(); };  // 0x1403219f0
-struct MapResource2b8 { ~MapResource2b8(); };  // 0x1403217d0
-struct MapResource2d0 { ~MapResource2d0(); };  // 0x140321950
-
 // A named list of objects in the map file.
 struct MapObjectList {
     const char* GetName() const {
@@ -273,10 +268,10 @@ public:
     std::vector<MapCollisionFile*> m_unknown258;       // +0x258
     std::vector<MapObject*> m_objects;       // +0x270
     std::vector<MapModelNode*> m_nodes;           // +0x288
-    std::vector<MapResource2a0*> m_unknown2a0;  // +0x2a0
-    std::vector<MapResource2b8*> m_unknown2b8;  // +0x2b8
-    std::vector<MapResource2d0*> m_unknown2d0;  // +0x2d0
-    std::vector<MapResource2b8*> m_unknown2e8;  // +0x2e8, physics data of the models. GUESS: type
+    std::vector<MapTextureResource*> m_textures;  // +0x2a0
+    std::vector<MapMaterialResource*> m_materials;  // +0x2b8
+    std::vector<MapMotionResource*> m_motions;  // +0x2d0
+    std::vector<MapDataResource*> m_physics_data;  // +0x2e8, of the models. GUESS: type
     unsigned char m_unknown300[0x84];
     int m_unknown384;                        // +0x384
     int m_draw_num390;                       // +0x388
