@@ -140,7 +140,6 @@ void sub_140654910(const RecordPlayerInfo* player, Lobby::LobbyCharaEntry* entry
 int sub_1402aaf50(wchar_t* dst, int count, const char* src, int size);  // UTF-8 to wide
 void sub_1402ab5d0(wchar_t* output, std::size_t count, const wchar_t* format, ...);
 int sub_1402b9970();  // installed content level
-void sub_1404e94c0(CmnDialog* dialog);  // asks the movie to close
 int sub_14061b6d0();
 int sub_14061bc40();
 
@@ -249,7 +248,7 @@ std::wstring RecordMain::GetDialogText(int id) {
 }
 
 void RecordMain::vf06(int is_done) {
-    sub_1404e94c0(m_dialog398);
+    m_dialog398->Close();
     if (!is_done) {
         if (m_is_favorite200) {
             OpenDialog(kDialogRemoveFailed);
@@ -281,7 +280,7 @@ void RecordMain::vf05(const std::vector<SearchSource1ce0>& found) {
         m_has_first_reply20c = 1;
         return;
     }
-    sub_1404e94c0(m_dialog398);
+    m_dialog398->Close();
     RemoveListener();
 }
 
@@ -322,7 +321,7 @@ void RecordMain::vf00(const RecordPlayerInfo* player, int is_found) {
         return;
     }
     m_has_first_reply20c = 1;
-    sub_1404e94c0(m_dialog398);
+    m_dialog398->Close();
     RemoveListener();
 }
 
@@ -375,7 +374,7 @@ void RecordMain::OpenDialog(int id) {
     m_dialog398 = new (nullptr, -1, nullptr) CmnDialog();
     const RecordDialogEntry& entry = g_record_dialogs_1410c8670[id];
     if (!IsConnected() && id == kDialogWait) {
-        sub_1404e94c0(m_dialog398);
+        m_dialog398->Close();
         m_dialog398->vf12();
     } else {
         m_dialog398->Open(entry.mode, text.c_str(), entry.buttons, nullptr, nullptr, 0, -1, -1);
@@ -429,7 +428,7 @@ void RecordMain::ClosePages() {
     if (m_emblem370) m_emblem370->sub_1405b4990();
     if (m_ttl_stats380) m_ttl_stats380->sub_1408ca4d0();
     if (m_xvs388) m_xvs388->sub_1405c6d00();
-    if (m_dialog398) sub_1404e94c0(m_dialog398);
+    if (m_dialog398) m_dialog398->Close();
     if (m_value1fc) g_1415681d0->sub_140668cc0()->SetTitleEnd();
     sub_140656490(m_guide3a0, 0, 0, 0);
     if (m_is_own1f8 && (m_values338[0] || m_values338[1])) sub_1402d6fc0()->vf13();

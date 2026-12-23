@@ -16,8 +16,6 @@ const wchar_t* sub_14066d170(OggyBase* self, const wchar_t* key, int first, int 
 int sub_14066d580(OggyBase* self);
 int sub_14066d5a0(OggyBase* self);
 void sub_14066d830(OggyBase* self, int mask, int enabled);
-void sub_1404e94c0(CmnDialog* dialog);
-float sub_1404e94d0(CmnDialog* dialog);                                 // GUESS: time since opening
 std::string sub_1402ab010(const char* text);                            // GUESS: display form of a name
 int sub_1402aaf50(wchar_t* dst, int count, const char* src, int size);  // UTF-8 to wide
 void sub_1402ab5d0(wchar_t* output, std::size_t count, const wchar_t* format, ...);
@@ -181,7 +179,7 @@ int PartyDialog::CanClose() {
     if (kDialogModes[m_message] == 2) {
         return 0;
     }
-    if (IsWaitMessage() && m_dialog != nullptr && sub_1404e94d0(m_dialog) > 0.0f) {
+    if (IsWaitMessage() && m_dialog != nullptr && m_dialog->GetTime() > 0.0f) {
         return 0;
     }
     return 1;
@@ -207,7 +205,7 @@ int PartyDialog::ChangeMessage(int message) {
     if (m_dialog == nullptr) {
         return 1;
     }
-    if (sub_1404e94d0(m_dialog) <= 0.0f) {
+    if (m_dialog->GetTime() <= 0.0f) {
         if (m_dialog != nullptr) {
             delete m_dialog;
             m_dialog = nullptr;
@@ -222,7 +220,7 @@ int PartyDialog::ChangeMessage(int message) {
 void PartyDialog::Cancel() {
     if (m_message == 2 || m_message == 7) {
         if (m_dialog != nullptr) {
-            sub_1404e94c0(m_dialog);
+            m_dialog->Close();
         }
         sub_14066d830(this, 4, 1);
     }
@@ -250,7 +248,7 @@ void PartyDialog::vf09(float elapsed) {
         break;
     case kStateShown:
         if (m_delay > 0.0f) {
-            if (sub_1404e94d0(m_dialog) >= m_delay) {
+            if (m_dialog->GetTime() >= m_delay) {
                 if (GetMessageText(0) != nullptr) {
                     if (m_dialog != nullptr) {
                         delete m_dialog;
@@ -258,7 +256,7 @@ void PartyDialog::vf09(float elapsed) {
                     }
                     m_state = kStateLoad;
                 } else {
-                    sub_1404e94c0(m_dialog);
+                    m_dialog->Close();
                     sub_14066d830(this, 4, 1);
                     m_state = kStateDone;
                 }

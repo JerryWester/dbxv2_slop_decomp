@@ -16,6 +16,7 @@ public:
     int GetDecideKey() const;  // 0x140043140, folded
     int GetCancelKey() const;  // 0x1400431a0, folded
     int GetUnk10() const { return m_unk10; }
+    void SetUnk10(int value) { m_unk10 = value; }
 
 private:
     int m_decide_key;  // +0x08 scan code

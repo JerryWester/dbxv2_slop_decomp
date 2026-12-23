@@ -192,10 +192,7 @@ void LoginBonus::sub_14057e000() {
     wchar_t message[0x200];
     sub_1402ab5d0(message, 0x200, format, m_parameters.value38, first_line, m_parameters.entries00[0].value06,
                   second_line, m_parameters.entries18[0].value06);
-    // The dialog text is the wide message buffer; CmnDialog::Open's shared
-    // declaration still names the parameter const char*.
-    static_cast<CmnDialog*>(m_primary)->Open(1, reinterpret_cast<const char*>(message), 0,
-                                             nullptr, nullptr, 0, -1, -1);
+    static_cast<CmnDialog*>(m_primary)->Open(1, message, 0, nullptr, nullptr, 0, -1, -1);
 }
 }  // namespace Menu
 }  // namespace Game

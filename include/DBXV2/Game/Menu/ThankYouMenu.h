@@ -2,7 +2,6 @@
 #include "Game/Menu/CmnDialog.h"
 
 namespace XG { namespace Game { namespace Menu {
-void sub_1404e9480(CmnDialog* dialog);  // GUESS: invokes the dialog movie's CallQuitMenu
 
 // Lobby "thank the player who helped you" prompt. RTTI names Menu::OggyBase
 // as the only parent; lobby owners allocate 0x200 bytes and construct it.
@@ -33,7 +32,7 @@ public:
 private:
     void CallQuitMenu() {
         if (m_dialog != nullptr) {
-            sub_1404e9480(m_dialog);
+            m_dialog->CallQuitMenu();
         }
     }
     int StateInit();      // 0x1405f9d70

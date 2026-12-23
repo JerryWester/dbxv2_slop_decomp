@@ -11,7 +11,6 @@ void sub_14066d620(OggyBase* self, const char* path, int flags);
 const wchar_t* sub_14066d170(OggyBase* self, const wchar_t* key, int first, int second);
 int sub_14066d5a0(OggyBase* self);
 void sub_14066d830(OggyBase* self, int mask, int enabled);
-void sub_1404e9480(CmnDialog* dialog);  // invokes the movie's CallQuitMenu
 
 extern const wchar_t* g_logout_dialog_keys[4];  // dat_1414bc460: GNL_DLG_00_000, _00_004, _99_000, _31_000
 extern const int g_logout_dialog_modes[4];      // dat_1410bfb08: 2, 1, 1, 2
@@ -23,7 +22,7 @@ LogoutDialog::LogoutDialog(int type) : OggyBase(0, 0), m_type(type), m_dialog(nu
 
 void LogoutDialog::CallQuitMenu() {
     if (m_dialog != nullptr) {
-        sub_1404e9480(m_dialog);
+        m_dialog->CallQuitMenu();
     }
 }
 
@@ -51,8 +50,8 @@ void LogoutDialog::vf09(float elapsed) {
     if (!m_dialog->vf07()) {
         return;
     }
-    if (m_dialog->IsDone()) {
-        sub_14066d830(this, 4, m_dialog->IsOk());
+    if (m_dialog->IsSuspended()) {
+        sub_14066d830(this, 4, m_dialog->GetMenuFlag2());
         sub_14066d830(this, 1, 1);
     } else {
         m_dialog->vf09(elapsed);

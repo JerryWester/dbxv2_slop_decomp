@@ -17,7 +17,6 @@ float GetFrameDelta();  // 0x1402a70b0
 namespace Menu {
 
 const char* sub_1402b9940();  // language suffix
-void sub_1404e94c0(CmnDialog* dialog);  // asks the movie to close
 
 // Its meaning is open; Logo only asks slot 2 whether to leave out the notice.
 class Object140778840 {
@@ -105,13 +104,13 @@ void Logo::StateNotice() {
     m_dialog70->vf09(Common::GetFrameDelta());
     m_isDialogDrawn78 = 1;
     if (Drv::Keybd::IsKeyDown(0x1c) || Common::Pad::IsDecidePressed()) {
-        sub_1404e94c0(m_dialog70);
+        m_dialog70->Close();
         SetState(&Logo::StateClose);
     }
     if (GetElapsed() >= 1000 &&
         (GetElapsed() >= 7000 ||
          Common::Pad::FindPadPressed(Common::Pad::CSystem::GetInstancePtr()->GetDecideButton()) >= 0)) {
-        sub_1404e94c0(m_dialog70);
+        m_dialog70->Close();
         SetState(&Logo::StateClose);
     }
 }

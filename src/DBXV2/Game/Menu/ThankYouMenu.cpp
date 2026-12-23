@@ -60,7 +60,7 @@ int ThankYouMenu::StateWait() {
     if (m_dialog == nullptr) {
         return 0;
     }
-    if (!m_dialog->IsDone()) {
+    if (!m_dialog->IsSuspended()) {
         if (m_quit) {
             CallQuitMenu();
         }
@@ -71,10 +71,10 @@ int ThankYouMenu::StateWait() {
 }
 
 int ThankYouMenu::StateAsk() {
-    if (m_dialog == nullptr || !m_dialog->IsDone()) {
+    if (m_dialog == nullptr || !m_dialog->IsSuspended()) {
         return 0;
     }
-    m_result = m_dialog->IsOk();
+    m_result = m_dialog->GetMenuFlag2();
     if (m_result) {
         const wchar_t* name = L"";
         if (sub_14061aa00(6, 25)) {

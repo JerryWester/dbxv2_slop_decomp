@@ -209,7 +209,7 @@ void TitleMenu::vf14(const OggyEventPrefix* event) {
         }
         m_dialog->Open(2, m_msg_files[0].ResolveTextW(L"QLOC_LBS_DLG_QUIT_MSG", 0), 1, nullptr,
                        nullptr, 0, -1, -1);
-        m_dialog->SetLayer(0x17, 1);
+        m_dialog->SubmitDrawJob(0x17, 1);
         m_proc = &TitleMenu::Proc60AFB0;
         m_sel = 3;
     } else if (sel == 4) {

@@ -38,8 +38,8 @@ void PrivateSpaceDialog::vf09(float elapsed) {
     if (!m_dialog->vf07()) {
         return;
     }
-    if (m_dialog->IsDone()) {
-        sub_14066d830(this, 4, m_dialog->IsOk());
+    if (m_dialog->IsSuspended()) {
+        sub_14066d830(this, 4, m_dialog->GetMenuFlag2());
         sub_14066d830(this, 1, 1);
     } else {
         m_dialog->vf09(elapsed);

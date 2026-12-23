@@ -91,7 +91,7 @@ void SysMsg::Open(const wchar_t* text, unsigned int type) {
         break;
     }
     m_dialog->Open(mode, m_text.c_str(), 0, nullptr, nullptr, default_btn, -1, -1);
-    m_dialog->SetLayer(0x17, 0xfffff);
+    m_dialog->SubmitDrawJob(0x17, 0xfffff);
 }
 
 void SysMsg::Update() {
@@ -99,10 +99,10 @@ void SysMsg::Update() {
         return;
     }
     if (m_dialog != nullptr) {
-        m_dialog->SetInputTarget(-1);
+        m_dialog->SetPad(-1);
         m_dialog->vf09(Common::GetFrameDelta());
-        if (m_dialog->IsDone()) {
-            if (m_dialog->IsOk()) {
+        if (m_dialog->IsSuspended()) {
+            if (m_dialog->GetMenuFlag2()) {
                 m_result = (m_type > 1) ? 2 : 0;
             } else {
                 m_result = (m_type <= 1) ? 1 : 3;

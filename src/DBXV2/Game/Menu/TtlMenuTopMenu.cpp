@@ -22,7 +22,7 @@ int sub_14066d5a0(OggyBase* self);
 int sub_14066d580(OggyBase* self);
 void sub_1408d4810(void* self, int enabled);
 void sub_14066d830(OggyBase* self, int mask, int enabled);
-const char* sub_140668d10(TopMenuManagerPrefix* self, const char* key, int flags);
+const wchar_t* sub_140668d10(TopMenuManagerPrefix* self, const char* key, int flags);
 void sub_14065f550(OggyBase* self);
 void sub_1402c82a0(Common::OggyBase* self, int index, int enabled);
 void sub_1408cd760(TtlMenuTopMenu* self, int first, int second);

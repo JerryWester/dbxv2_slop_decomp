@@ -9,8 +9,6 @@ void sub_14066d620(OggyBase* self, const char* path, int flags);
 const wchar_t* sub_14066d170(OggyBase* self, const wchar_t* key, int first, int second);
 int sub_14066d5a0(OggyBase* self);
 void sub_14066d830(OggyBase* self, int mask, int enabled);
-void sub_1404e94c0(CmnDialog* dialog);   // asks the movie to close
-float sub_1404e94d0(CmnDialog* dialog);  // seconds since the dialog opened
 int sub_1402aaf50(wchar_t* dst, int count, const char* src, int size);              // UTF-8 to wide
 std::string sub_1405f2fe0(int value);  // std::to_string(int), shared out of line in retail
 void sub_1402ab5d0(wchar_t* output, std::size_t count, const wchar_t* format, ...);
@@ -90,13 +88,13 @@ void StpDialog::vf09(float elapsed) {
     if (m_ui40 == nullptr) {
         return;
     }
-    if (m_timeout_enabled && g_stp_messages[m_message].timeout && sub_1404e94d0(this) >= 10.0f) {
+    if (m_timeout_enabled && g_stp_messages[m_message].timeout && GetTime() >= 10.0f) {
         sub_14066d830(this, 2, 1);
         m_timeout_enabled = 0;
     }
     if (m_close_requested &&
-        (!m_delayed_close || sub_1404e94d0(this) >= 1.0f || !(sub_1404e94d0(this) > 0.0f))) {
-        sub_1404e94c0(this);
+        (!m_delayed_close || GetTime() >= 1.0f || !(GetTime() > 0.0f))) {
+        CmnDialog::Close();
         m_close_requested = 0;
         m_closed = 1;
     }

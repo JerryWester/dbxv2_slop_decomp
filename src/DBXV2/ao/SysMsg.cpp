@@ -62,7 +62,7 @@ void CSysMsg::Close() {
         m_callback->OnClose();
     }
     if (m_dialog) {
-        m_dialog->Close();
+        m_dialog->ClearJob1();
         if (m_dialog) {
             delete m_dialog;
             m_dialog = nullptr;
@@ -91,7 +91,7 @@ int CSysMsg::IsClosed() const {
 }
 
 int CSysMsg::IsShowing() const {
-    if (m_dialog && !m_dialog->IsDone()) {
+    if (m_dialog && !m_dialog->IsSuspended()) {
         return 1;
     }
     return 0;
@@ -139,18 +139,18 @@ void CSysMsg::Update() {
     }
     if (m_dialog->vf07() && !m_dialog_opened) {
         m_dialog->Unk178() = 0;
-        m_dialog->SetLayer(0x17, 0xfffff);
+        m_dialog->SubmitDrawJob(0x17, 0xfffff);
         int mode = (m_type >= 1 && m_type <= 3) ? 2 : 1;
-        m_dialog->Open(mode, m_text, 0, nullptr, nullptr, 0, -1, -1);
+        m_dialog->Open(mode, reinterpret_cast<const wchar_t*>(m_text), 0, nullptr, nullptr, 0, -1, -1);
         m_dialog_opened = 1;
     }
-    if (m_dialog->IsDone()) {
-        if (m_dialog->IsOk()) {
+    if (m_dialog->IsSuspended()) {
+        if (m_dialog->GetMenuFlag2()) {
             m_result = (m_type == 0 || m_type > 3) ? 0 : 2;
         } else {
             m_result = 3;
         }
-        m_dialog->Close();
+        m_dialog->ClearJob1();
         if (m_dialog) {
             delete m_dialog;
             m_dialog = nullptr;

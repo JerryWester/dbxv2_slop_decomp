@@ -4,6 +4,7 @@
 #include <array>
 #include <string>
 #include <unordered_map>
+#undef interface  // a macro of the Windows headers, a member name below
 
 namespace XG { namespace Game { namespace Menu {
 // GUESS: names. Only these owned references' release dispatch is observed;

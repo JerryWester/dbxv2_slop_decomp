@@ -17804,6 +17804,21 @@ discoveries = ["GetFrame checks the sprite index but always reads the first spri
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/CmnDialog"
+band = 3
+reason = "#2296: the common message box of the menus. 13/13 exact, 2825 bytes; the largest function has 840 bytes with its fragments."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI: CmnDialog : Menu::OggyBaseSe, vtable 0x1410ac5b8; only the destructor and slot 9 are its own. Functions from the constructor 0x1404e9010 to the text getter 0x1404e9b30. The functions behind it, 0x1404e9b90-0x1404ea980, are called only by the television player and are not part of the class; 0x1404eb0a0 is called only by DArtBookMenu."
+scope_functions = ["0x1404e9010", "0x1404e92c0", "0x1404e9390", "0x1404e9480", "0x1404e94c0", "0x1404e94d0", "0x1404e94e0", "0x1404e95a0", "0x1404e95e0", "0x1404e9600", "0x1404e9640", "0x1404e97e0", "0x1404e9b30"]
+class_recovery = "partial"
+recovery_notes = "All members up to the allocation size 0x3a0 are known, the last 8 bytes are padding. Names of methods and members are guesses. Open: the meaning of +0x370 and +0x374 (passed on to 0x1402e5260 with the text) and of the values for the movie slots 4 and 5. SelectCharacter and TtlBtlHudResult still have their own views of the class."
+behavior = "Opens the movie CMNWIN with a text and up to two buttons, takes the common button texts from data/msg/dialog_*.msg, sends the text again every frame so that button marks follow the current pad, and in modes 4 and 5 shows a picture."
+iterations = 2
+discoveries = ["The old names IsDone, IsOk and SetLayer were the known methods IsSuspended, GetMenuFlag2 and SubmitDrawJob of OggyBase; 0x1404e9640 is the only Open, and it takes wide text."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/CmnGuideWindow"
 band = 2
 reason = "Issue #807: class expansion of a generated deleting-destructor-only group (prospective exploration rank 492, band 2). RTTI/vtable review found a shared Menu::OggyBaseSe help window with ten own functions. 9/10 match exactly with MSVC v141. SetText differs only because retail inlines the wide string assignment."
