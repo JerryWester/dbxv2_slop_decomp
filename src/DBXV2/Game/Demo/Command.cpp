@@ -940,20 +940,7 @@ void CommandAddPicture(const char* texts, const CommandArg* args, int count) {
     const int frames = GetInt(texts, args, count, 4);
     CutTexture* texture = GetCutTexture();
     if (texture == nullptr) return;
-    CutTextureDraw draw;
-    draw.m_index = index;
-    draw.m_type = type;
-    draw.m_position = Eva::EmMathConst::vW;
-    draw.m_uv.left = 0.0f;
-    draw.m_uv.top = 0.0f;
-    draw.m_uv.right = 1.0f;
-    draw.m_uv.bottom = 1.0f;
-    draw.m_color = 0xffffffff;
-    draw.m_scaleX = 1.0f;
-    draw.m_scaleY = 1.0f;
-    draw.m_mode = mode;
-    draw.m_restFrames = static_cast<float>(frames);
-    texture->Add(name, draw);
+    texture->Add(name, CutTextureDraw(index, type, mode, static_cast<float>(frames)));
 }
 
 void CommandMovePicture(const char* texts, const CommandArg* args, int count) {

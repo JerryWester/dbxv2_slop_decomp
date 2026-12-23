@@ -26,11 +26,13 @@ struct CutTextureClock {
     int m_cut;
 };
 struct CutTexturePlayer {
+    CutTextureClock* GetClock() const { return m_clock; }
+
     unsigned char m_pad00[0x80];
     CutTextureClock* m_clock;
 };
 struct CutTextureSystem {
-    const CutTextureClock* GetClock() const { return m_player != nullptr ? m_player->m_clock : nullptr; }
+    const CutTextureClock* GetClock() const { return m_player != nullptr ? m_player->GetClock() : nullptr; }
 
     unsigned char m_pad00[0x18];
     CutTexturePlayer* m_player;
@@ -113,7 +115,7 @@ void CutTexture::Request(const FileHeader* file) {
     }
     const char* name = GetName38(record, reinterpret_cast<const char*>(file));
     if (name != nullptr) {
-        std::string path("data/demo/EMB/");
+        std::string path("data/demo/EMB/", 14);
         path += name;
         path += ".emb";
         if (m_resource.m_file == nullptr) {

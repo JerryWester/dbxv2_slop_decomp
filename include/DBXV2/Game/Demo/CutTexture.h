@@ -31,7 +31,23 @@ struct CutTextureDraw {
         MODE_TIME = 1  // for a number of frames
     };
 
-    CutTextureDraw() {}
+    CutTextureDraw() : m_uv(0.0f, 0.0f, 0.0f, 0.0f) {}
+    // The whole texture in its own colors. GUESS: a constructor; Demo/Command
+    // sets these values without the null of the default constructor.
+    CutTextureDraw(int index, int type, int mode, float restFrames) {
+        m_index = index;
+        m_type = type;
+        m_position = Eva::EmMathConst::vW;
+        m_uv.left = 0.0f;
+        m_uv.top = 0.0f;
+        m_uv.right = 1.0f;
+        m_uv.bottom = 1.0f;
+        m_color = 0xffffffff;
+        m_scaleX = 1.0f;
+        m_scaleY = 1.0f;
+        m_mode = mode;
+        m_restFrames = restFrames;
+    }
     CutTextureDraw(const CutTextureDraw& other)
         : m_index(other.m_index), m_type(other.m_type), m_position(other.m_position), m_uv(other.m_uv),
           m_color(other.m_color), m_scaleX(other.m_scaleX), m_scaleY(other.m_scaleY), m_mode(other.m_mode),
