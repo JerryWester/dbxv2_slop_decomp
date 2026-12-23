@@ -12278,6 +12278,21 @@ deferred_reason = "32/36 exact. StateBegin and StateGrow: the target multiplies 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Event/TtlBattleSetFigure"
+band = 4
+reason = "Claim #1842: 53 functions, a state machine with two vtables (0x141128a18, 0x141128a50); the largest have 0x664, 0x596 and 0x441 bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x1408f6ae0..0x1408fc7d2. Left out unread: 0x1408f8530, which evaluates the places received from the other side, and 0x1408fa2f0, which works with the net service directly; both are declared as states only. Calls into the net service, the sync units and the placement chooser are by address."
+scope_functions = ["0x1408f6ae0", "0x1408f6d40", "0x1408f6dd0", "0x1408f6ef0", "0x1408f6f40", "0x1408f7070", "0x1408f7310", "0x1408f7350", "0x1408f7470", "0x1408f74f0", "0x1408f7670", "0x1408f77c0", "0x1408f7890", "0x1408f7920", "0x1408f7be0", "0x1408f7da0", "0x1408f8200", "0x1408f8290", "0x1408f86b0", "0x1408f8890", "0x1408f8ad0", "0x1408f8c60", "0x1408f8ea0", "0x1408f8fd0", "0x1408f9060", "0x1408f90d0", "0x1408f9480", "0x1408f9a20", "0x1408f9ae0", "0x1408f9bc0", "0x1408f9d10", "0x1408f9fd0", "0x1408fa180", "0x1408fa200", "0x1408fa280", "0x1408fa410", "0x1408fa480", "0x1408fa600", "0x1408fa6e0", "0x1408fa760", "0x1408fa7f0", "0x1408fa880", "0x1408fa940", "0x1408fac60", "0x1408faf10", "0x1408fafe0", "0x1408fb1d0", "0x1408fb3d0", "0x1408fba40", "0x1408fbb50", "0x1408fbfe0", "0x1408fc1e0", "0x1408fc630"]
+class_recovery = "partial"
+recovery_notes = "Class name and bases from the RTTI, all other names are guesses. Open: the two states left out, the layout of the placement chooser and the meaning of several helpers of the logic."
+behavior = "The players place their figures. A cursor moves over 24 places by four neighbor tables; a figure is picked up, carried above its place and put down, or put back on cancel. Six positions of a team carry marks for skills that need a complete row or column, and a sound tells when one more skill starts to work. When the time runs out or the player decides, the places go to the other side, the complete rows and columns are shown one after the other with a camera move, and the actions that the setup triggers are played, those of kind 0 first."
+discoveries = ["Three small helpers (place a figure, find the figure on a place, is a place occupied) are expanded in some callers, while others call members of the same content. __forceinline free functions wrapped by the members reproduce both.", "The tail symbol 0x1408fc7c0, which the map gave to TtlBattleStart, is the end of 0x1408fc630.", "The class derives from TtlSingle, a Single without the update of its own, and from Job::Helper."]
+deferred_reason = "49/53 exact. StateMove (0x596 against 0x583): cl joins the null check of the scene in the last two message branches, retail keeps both. StateConfirm: size and relocations agree, r12, r15 and rbp are assigned differently in the time calculation. ShowMarks (0x441 against 0x437): logic agrees, xmm7 and xmm8 are swapped and three registers are saved differently. UpdateActive (0x664 against 0x644): logic agrees, retail addresses the frame by rsp and uses rbp as a register. Retry when another TtlBattle phase shows the same message branch or the time calculation in an exact function."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Event/TtlBattleStart"
 band = 3
 reason = "Claim #1808: eleven functions, a state machine with two vtables (0x141128b38, 0x141128b70); the largest have 0x43d, 0x3ad and 0x2ef bytes."

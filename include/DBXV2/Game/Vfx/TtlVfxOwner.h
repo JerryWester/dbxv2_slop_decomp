@@ -42,6 +42,7 @@ public:
     void SetScale(float x, float y, float z);
 
     // Out-of-line (ICF-folded) accessors called by TtlVfxUtil.
+    void SetPosition(const Eva::EmVector& position);  // folded: 0x140431bd0
     Eva::EmVector GetPosition() const;
     void SetFlag0C();
     void SetVisible(int visible);
