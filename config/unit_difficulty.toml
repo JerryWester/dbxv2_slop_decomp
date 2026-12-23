@@ -6250,6 +6250,22 @@ discoveries = ["Claim #326 (0.08h, 2 probes) analyzed both CalcOrtho and CalcLsp
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Demo/FileName"
+band = 2
+reason = "small accessors of a file format and one string search (#1966)"
+deferred_reason = "HasTag: retail expands string::assign(pointer, count) in the constructor of the string, ours calls it; the code after it agrees except for its placement."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All 18 functions of 0x14038a060-0x14038a484. The block after it (0x14038a490) is Game/Event."
+scope_functions = ["0x14038a060", "0x14038a0a0", "0x14038a290", "0x14038a2b0", "0x14038a2d0", "0x14038a2f0", "0x14038a310", "0x14038a330", "0x14038a350", "0x14038a370", "0x14038a390", "0x14038a3b0", "0x14038a3d0", "0x14038a3f0", "0x14038a410", "0x14038a430", "0x14038a450", "0x14038a470"]
+class_recovery = "partial"
+recovery_notes = "The header is typed except for +0x06, +0x08 and +0x10. The records are only known by the place of their names; Game/Common/CmnDemo* and Game/Demo walk them. Names are guesses."
+behavior = "Checks a cutscene file (#DEM), finds its four sections and the names of its records in the text block, and tells whether a name starts with a tag _S, _L, _R or _A."
+elapsed_hours = 0.04
+discoveries = ["HasTag: inline_level 2 changes nothing, so the unit keeps the default"]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Demo/VfxOwner"
 band = 3
 reason = "#1847/C708-C714: borrowed-character VFX owner, seven owned roots1092B. Three exact207B (deleting wrapper70 and skeleton queries68/69); four clean partials. C714 per-unit inline_level2 makes the wrapper exact without losing either query. Nine Battle-folded overrides remain declaration-only; constructor/allocation open."

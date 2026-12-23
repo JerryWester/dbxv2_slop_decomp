@@ -361,6 +361,17 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Demo/FileName"
+complete = false
+functions = [
+  "0x14038a060", "0x14038a0a0", "0x14038a290", "0x14038a2b0",
+  "0x14038a2d0", "0x14038a2f0", "0x14038a310", "0x14038a330",
+  "0x14038a350", "0x14038a370", "0x14038a390", "0x14038a3b0",
+  "0x14038a3d0", "0x14038a3f0", "0x14038a410", "0x14038a430",
+  "0x14038a450", "0x14038a470",
+]
+
+[[unit]]
 name = "Game/Demo/VfxOwner"
 complete = false
 inline_level = 2 # #1847/C714: deleting wrapper60->70B exact; preserve both exact node queries
