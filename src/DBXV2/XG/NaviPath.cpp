@@ -617,11 +617,13 @@ void NaviPath::SetAreaEnabled(const void* area, int enable) {
     m_mesh->CollectPolygons(area, &polygons);
     // The original takes the mesh object itself for its data here, unlike everywhere else.
     if (enable) {
-        for (const NaviPolygon* const& polygon : polygons) {
+        for (auto it = polygons.begin(), end = polygons.end(); it != end; ++it) {
+            const NaviPolygon* const& polygon = *it;
             m_nodes[reinterpret_cast<const NaviMeshData*>(m_mesh)->GetIndex(polygon)].flags &= ~Node::kFlag_Disabled;
         }
     } else {
-        for (const NaviPolygon* const& polygon : polygons) {
+        for (auto it = polygons.begin(), end = polygons.end(); it != end; ++it) {
+            const NaviPolygon* const& polygon = *it;
             m_nodes[reinterpret_cast<const NaviMeshData*>(m_mesh)->GetIndex(polygon)].flags |= Node::kFlag_Disabled;
         }
     }
