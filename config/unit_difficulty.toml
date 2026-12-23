@@ -17827,6 +17827,22 @@ discoveries = ["Claim #841: Show and UpdateAmounts bodies are also expanded insi
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/Character"
+band = 5
+reason = "#2319: the character that a menu shows. 29/38 exact; the largest function has 1562 bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Class name from the RTTI of its job functor; not polymorphic, base Job::Helper, 0x340 bytes. 0x14065ad70-0x14065e9b1. The destructor 0x14065b120 and 0x14065be10 call code that is out of scope and are only declared; the ten functions behind 0x14065e9b1 are Menu/CharacterPart."
+scope_functions = ["0x14065ad70", "0x14065ae50", "0x14065aec0", "0x14065b1f0", "0x14065b510", "0x14065b7c0", "0x14065b810", "0x14065b880", "0x14065bad0", "0x14065bae0", "0x14065bb00", "0x14065bb10", "0x14065bb30", "0x14065bb50", "0x14065bc70", "0x14065bc90", "0x14065c680", "0x14065c6c0", "0x14065cc20", "0x14065cdd0", "0x14065cf60", "0x14065d580", "0x14065d5d0", "0x14065d690", "0x14065d720", "0x14065d740", "0x14065d770", "0x14065d790", "0x14065d7b0", "0x14065da00", "0x14065dcd0", "0x14065de90", "0x14065e0d0", "0x14065e220", "0x14065e260", "0x14065e290", "0x14065e6d0", "0x14065e7b0"]
+class_recovery = "partial"
+recovery_notes = "The offsets of all members are known, the names are guesses. CharaBg, EditMenu and RecordMain still use their own views of this class."
+behavior = "Loads the files of a character, creates it, plays its motions with the face animations of a .bac and changes parts, costume accessories, colors and body shape. A change that comes while another one loads is kept and done afterwards."
+iterations = 14
+deferred_reason = "Differences that are left. SetLook: same code, the result goes through eax into esi and three registers are exchanged. Draw: only the place of three stores of 1.0. UpdateFace: a copy of the entry pointer and the order of five stores. UpdateAnimation: order of the splats in one point transform. ShowCostume: the end of the old part sets is loaded once with the size. Load expands Reload (0x14065cdd0) in the game and calls it here; in Reload the call of vector<int>::_Tidy lacks the nop of an exception state and the registers differ. Both SetColor: registers; in the one by name the offset of the color set is not folded into the null test."
+discoveries = ["The unit is built without inline_level 2: with it RegisterJob is expanded in Create.", "Create is exact only when the section is written into the call; a local or an inline helper changes the order of the arguments.", "size() != 0 gives the test of the byte difference, size() > 0 a shift first.", "Tried for the null alternative in SetColor by name: named string (gives the open null test but other cleanup), temporary in the condition, condition joined with the null test."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/CharacterPart"
 band = 3
 reason = "#2319: the parts of the body that a menu tries on a figure. 10/10 exact; the largest function has 469 bytes."
