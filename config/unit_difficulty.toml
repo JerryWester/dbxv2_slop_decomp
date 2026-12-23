@@ -13712,6 +13712,24 @@ discoveries = ["#1939: cl (/fp:fast) folds (angle + a) / b + 8 into one product 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/HudSub_09"
+band = 2
+reason = "#1940: nine functions2046B, full0xc8 numeric HUD member; five exact672B and four readable partials."
+deferred_reason = "Constructor272/313B uses an unrolled final initialization loop; Draw91.97%608/608B exchanges r12/r15 and member-load order; Show8.22%242/247B changes initialization branches/registers/spills; Update77.97%252/253B uses a counted loop rather than the static-table end address. No register or scheduling grind."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x1401d3b60", "0x1401d3c70", "0x1401d3cc0", "0x1401d3f20", "0x1401d3f90", "0x1401d3fc0", "0x1401d40d0", "0x1401d4190", "0x1401d4290"]
+scope_notes = "C723/C724/C726: nine core functions only; 0x1401d4390 and HudSub_29 helpers excluded. No RTTI/vtable in the owned constructor. Caller extent0xc8 and constructor/destructor bindings from HudCockpit; nine Sprite pointers, two nine-int arrays, flags/state/style, animation frame, two sets of three digits, comparison value and alpha. Extract only this placeholder into HudSub_09.h; preserve out-of-line lifetime boundaries and all caller matches."
+class_recovery = "partial"
+recovery_notes = "All nine behaviors implemented; five exact: destructor79B, Hide99B, Reset47B, SetCount260B, Bind187B. Two source compiles: first independent five methods with default inline level1; complete class uses inline_level2 for the observed Reset expansion, like the sibling HUD units. Complete layout known; names inferred. No existing unit flag changes. Actual owned native/source audit109886cases compares full guarded object/sprite state, traces, constructor return and FP flags; first audit fixture was corrected to retain the shared address of the static table end and adjacent69.0f operand, with no source behavior change."
+behavior = "Binds up to nine sprites. Splits the count and comparison into decimal digits with an upper clamp of999, preserving signed negative division; selects one of four styles by the original count. Draw omits zero leading digits and uses unsigned style-weighted frames. Show chooses either the first five or last four sprites; immediate Hide clears visibility, animated Hide starts at50. Update advances at60 frames per second and clamps stages at19,49 and69, marking hidden on completion while still finishing that update pass."
+elapsed_hours = 0.35
+iterations = 2
+blockers = ["Four functions retain compiler lowering/register differences; actual external Sprite/allocation/SDK/CRT/EH/error behavior is not executed or verified."]
+discoveries = ["C727-approved static node table0x140f87548,36B: nine entries. Its end0x140f8756c is also the69.0f animation operand. The owned Draw contains an eight-entry local switch table0x1401d3f00,32B. C713 direct FP operands read24B total; no original instance/global contents or external native bodies read.", "Audit109886cases: constructor3, destructor3584, Draw32256, Hide980, Reset3, SetCount400, Bind1260, Show840, Update70560. Includes all512 sprite-presence masks for cleanup, integer bounds and negative counts, nullable allocation, callbacks changing live pointers/flags/frame/digits, timing boundaries, infinities and NaNs under synthetic external contracts. All state/returns/traces/FP flags agree."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/HudSub_11"
 band = 3
 reason = "#1929: 13 functions, the largest with 1079 bytes; sprites, one table and matrix code."

@@ -123,6 +123,22 @@ complete = false
 functions = ["0x1401df590", "0x1401dfab0", "0x1401dfd60", "0x1401e05f0", "0x1401e0e90", "0x1401e2830", "0x1401e2e30"]
 
 [[unit]]
+name = "Game/Battle/HudSub_09"
+complete = false
+inline_level = 2
+functions = [
+  "0x1401d3b60",
+  "0x1401d3c70",
+  "0x1401d3cc0",
+  "0x1401d3f20",
+  "0x1401d3f90",
+  "0x1401d3fc0",
+  "0x1401d40d0",
+  "0x1401d4190",
+  "0x1401d4290",
+]
+
+[[unit]]
 name = "Game/Battle/MobStatusIcons"
 complete = false
 functions = [
