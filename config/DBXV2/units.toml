@@ -7467,3 +7467,8 @@ functions = [
   "0x1402c8680",
   "0x1402c86c0",
 ]
+
+[[unit]]
+name = "XG/VectorTransform"
+complete = true
+functions = ["0x14030b230"]

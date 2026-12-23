@@ -15583,7 +15583,7 @@
 0x14030aea0 0x81 ??0IkBoneArm@XG@@QEAA@XZ kind=func  # inferred ABI; #364
 0x14030af30 0x8f ??0IkBoneLeg@XG@@QEAA@XZ kind=func  # inferred ctor ABI from RTTI/creation/reference; #365
 0x14030afc0 0x266 XG::ikRigidBodyRayHitCollectorCCW::ikRigidBodyRayHitCollectorCCW_ctor_or_dtor_1 kind=func  # guess
-0x14030b230 0x118 sub_14030b230 kind=func
+0x14030b230 0x118 ?sub_14030b230@XG@@YAPEAUEmVector@Eva@1@AEBU231@AEAU231@AEBUEmMatrix@31@@Z kind=func  # guess
 0x14030b350 0x31 ??_GIkBoneLayoutFixer@XG@@UEAAPEAXI@Z kind=func  # medium
 0x14030b390 0x7b ??_GikRigidBodyRayHitCollectorCCW@XG@@UEAAPEAXI@Z kind=func  # medium
 0x14030b410 0xb50 sub_14030b410 kind=func

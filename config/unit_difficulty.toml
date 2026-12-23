@@ -16438,7 +16438,7 @@ deferred_reason = "SetAnimation has all operations and differs in two stores: th
 module = "DBXV2"
 name = "XG/MapShadow"
 band = 4
-reason = "Claim #1703: prospective class from RTTI vtables 0x140fd0350 and 0x140fd0340. 7/13 exact with MSVC v141."
+reason = "Claims #1703 and #1817: prospective class from RTTI vtables 0x140fd0350 and 0x140fd0340. 8/13 exact with MSVC v141."
 scope_reviewed = true
 layout_known = true
 scope_notes = "Constructor, destructor, base deleting destructor, all virtual functions that are not folded, and the hull helper 0x140340c10. Slots 4, 6 and 9 are folded short bodies (return 1, return 0, address of the view matrix). 0x14033e7b0 was in the claim but belongs to other code: it destroys callback parts of an animation event file."
@@ -16448,8 +16448,8 @@ recovery_notes = "Complete layout (0x210 bytes) and virtual interface; the class
 behavior = "Light camera of the stage shadow map. It bounds the camera frustum in light space, keeps the convex outline of its corners on the light's ground plane, rejects casters outside that outline while widening a box around the accepted ones, and then builds either a light space perspective (with a near distance that grows when the view turns towards the light) or an orthographic projection."
 elapsed_hours = 1.5
 iterations = 45
-discoveries = ["The three caster tests are separate names, not overloads: MSVC groups overloaded virtual functions in the vtable, and the game's slots 2, 3 and 5 are not grouped.", "min and max that take and return references give the game's code for the caster box; the versions by value swap the operands.", "Copying mIdentity row by row as EmVector gives the game's movdqa stores; a copy of the whole EmMatrix gives movups.", "#1812: addSkeletonCaster, addObjectCaster and addCaster are overloads of addObject, and slot 6 is isCullingShadowEnable (evidence in Game/Common/MapShadowManager). Older notes use the old names. No code changed."]
-deferred_reason = "Six bodies are written completely but not exact. addCaster differs only in the outline loop: the game keeps a pointer to the previous corner and reads it from memory again; cl keeps the loaded corner in a register for a pointer and uses index arithmetic for an index (nine forms tried). addObjectCaster and addSkeletonCaster differ in the point transform: the game multiplies with matrix elements in memory, cl loads them into registers first (scalar, shuffled, intrinsic and in-place forms tried). calcBegin and calcEnd (0xac7 and 0xbdb bytes) contain the same transform and inline matrix products; calcBegin's corner loop is unrolled four times instead of twice. calcFrustumConvex has the same difference as the sibling in CommonSceneShadow. An exact form of the point transform in another unit would justify another attempt."
+discoveries = ["The three caster tests are separate names, not overloads: MSVC groups overloaded virtual functions in the vtable, and the game's slots 2, 3 and 5 are not grouped.", "min and max that take and return references give the game's code for the caster box; the versions by value swap the operands.", "Copying mIdentity row by row as EmVector gives the game's movdqa stores; a copy of the whole EmMatrix gives movups.", "#1812: addSkeletonCaster, addObjectCaster and addCaster are overloads of addObject, and slot 6 is isCullingShadowEnable (evidence in Game/Common/MapShadowManager). Older notes use the old names. No code changed.", "#1817: addObject(EmVector&) is exact. A pointer to the previous corner is copied into a local before it is moved on, and radius * w is computed into a local before the cross product. The older note about nine failed forms is settled.", "#1817: the scalar point transform is solved in XG/VectorTransform (0x14030b230 exact): the vector is loaded unaligned into a small class, and every part is read through a function that takes that class by value. Reading m128_f32 of a local, or cvtss and shuffles, gives other code once the function is inlined twice. The two model overloads of addObject went from 28% and 33% to 94.31% and 92.54% with the exact size.", "#1817: the matrix product written as a loop over a local copy of the left matrix (form of the exact mulMatrix in render_pass CommonSceneShadow) fits calcBegin and calcEnd much better than four row calls."]
+deferred_reason = "Five bodies are written completely but not exact. The two model overloads of addObject differ only in the first of their two transforms, in which term of a sum comes first (the skeleton overload also in the register of one copy); about 100 forms tried in #1817, all with the same result or worse. calcFrustumConvex: the game keeps one loop for the two halves of the outline and carries the edge between its steps; cl writes our loop out twice (about 55 forms tried). Next idea: a loop variable whose count cl sees only late, such as the step itself. calcBegin and calcEnd (0xac7 and 0xbdb bytes) were only improved through the shared helpers in #1817; about half of their instructions line up, and they have not been compared part by part since."
 
 [[unit]]
 module = "DBXV2"
@@ -16515,6 +16515,22 @@ behavior = "Creates start-up singletons and adds them to the global list; forwar
 elapsed_hours = 1.0
 iterations = 8
 discoveries = ["A creator is exact only when the class constructor is external to the TU.", "XG_NEW matches both nested allocations.", "OggyManager slots 39 and 40 are the lost-device and reset-device events."]
+
+[[unit]]
+module = "DBXV2"
+name = "XG/VectorTransform"
+band = 2
+reason = "Claim #1817: one leaf function of 0x118 bytes without calls. 1/1 exact with MSVC v141."
+scope_reviewed = true
+layout_known = true
+scope_notes = "The vector times matrix function that the map code calls. It lies between functions of XG/IkBone; its real file is unknown."
+scope_functions = ["0x14030b230"]
+class_recovery = "unknown"
+recovery_notes = "A free function. The helper class Packed and all names are guesses."
+behavior = "Multiplies a vector by a matrix, all four parts, and returns the output."
+elapsed_hours = 0.5
+iterations = 12
+discoveries = ["The input is loaded with an unaligned load and the result is stored with an unaligned store, although EmVector is 16-byte aligned. Both the direct m128_f32 reads and the by-value accessors match here; only the accessors also fit where the function is inlined."]
 
 [[unit]]
 module = "DBXV2"
