@@ -11,6 +11,8 @@ namespace XG {
 class MapObject;
 class MapWorld;
 class MapShadow;
+class MapObjectModel;
+struct MapPhysicsWorld;
 struct MapDrawColor;
 
 namespace Eva {
@@ -20,6 +22,7 @@ class EmObject;
 class Skeleton;
 }
 namespace GE { class VertexBuffer; }
+namespace Game { namespace Common { struct CharaAttachPhysics; } }
 namespace Job { struct HandlePrefix; }
 
 // What is drawn once for all objects that share it.
@@ -31,17 +34,56 @@ struct MapModelMaterials {
     Eva::EmMaterialContainer* m_container;  // +0x18
 };
 
+// A part of a model that can be drawn or hidden by itself. GUESS: names.
+struct MapModelPart {
+    int m_flags;                             // +0x00, the low bits hold a group, 0x20000 is no group
+    unsigned char m_unknown04[0x24];
+    std::vector<std::vector<int>> m_unknown28;  // +0x28, the element type is a guess
+};
+static_assert(sizeof(MapModelPart) == 0x40, "MapModelPart");
+
+struct MapModelRecord228 {
+    unsigned char m_unknown00[0x18];
+    std::vector<void*> m_unknown18;  // the element types are guesses
+    std::vector<int> m_unknown30;
+};
+static_assert(sizeof(MapModelRecord228) == 0x48, "MapModelRecord228");
+
+// Names the parts of a group. Opaque but for the list.
+struct MapModelGroup {
+    unsigned char m_unknown00[0x30];
+    std::vector<short> m_parts;  // +0x30, part indices
+};
+
 // One model of a map object with its two animations. GUESS: names.
 class MapObjectModel {
 public:
     // The animations a channel can play.
     struct Clips {
+        ~Clips();            // 0x140327620
         int GetNum() const;  // 0x140329320
+        void Clear();        // 0x140329b00
 
         unsigned char m_unknown00[0x28];
     };
 
     struct Channel {
+        void Reset() {
+            flags = 0;
+            speed = 60.0f;
+            clip = 0;
+            frame = 0.0f;
+            base_speed = 60.0f;
+            next_clip = 0;
+        }
+        void Restart() {
+            clip = 0;
+            frame = 0.0f;
+            unknown10 = 0.0f;
+            speed = base_speed;
+            next_clip = -1;
+        }
+
         int flags;         // +0x00, 1 for whole frames only
         float speed;       // +0x04
         int clip;          // +0x08
@@ -51,6 +93,11 @@ public:
         int next_clip;     // +0x18
     };
 
+    // Opaque. GUESS: size; it is not a power of two.
+    struct Record24 {
+        unsigned char m_unknown00[0x18];
+    };
+
     // The frame to show, rounded down when the channel has whole frames only.
     float GetFrame(int channel) const {  // 0x140345af0
         const Channel& source = m_channels[channel];
@@ -58,9 +105,30 @@ public:
         if (source.flags & 1) return static_cast<float>(static_cast<int>(frame < 0.0f ? frame - 0.99999988f : frame));
         return frame;
     }
-    int IsUnknownB9a0() const;  // 0x14031b9a0, called only
-    int IsUnknownB9b0() const;  // 0x14031b9b0, called only
-    int IsUnknownB9c0() const;  // 0x14031b9c0, called only
+    int IsUnknownB9a0() const;  // 0x14031b9a0
+    int IsUnknownB9b0() const;  // 0x14031b9b0
+    int IsUnknownB9c0() const;  // 0x14031b9c0
+    void StartPhysics(int arg);                      // 0x140319420
+    void CreatePhysics(MapPhysicsWorld* physics);    // 0x140319de0
+    void ReleasePhysics(int stop);                   // 0x140319f40
+    void StopPhysics(int arg);                       // 0x14031cc70
+    // Draws the parts of a pass; the last arguments go through to the two kinds of models.
+    void DrawParts(Eva::EmDrawContext* context, int flags, void* arg3, void* arg4, int custom, void* arg6);  // 0x140319fb0
+    void Draw(Eva::EmDrawContext* context, void* arg2);        // 0x14031b190
+    void DrawCustom(Eva::EmDrawContext* context, void* arg2);  // 0x14031b1f0
+    void DrawObject(Eva::EmDrawContext* context, int textures);                    // 0x14031b260
+    void DrawSkeleton(Eva::EmDrawContext* context, int textures, void* instance);  // 0x14031b310
+    int GetNodeKind() const;   // 0x14031b460
+    int GetDrawKind() const;   // 0x14031b490
+    int HasAnimation() const;  // 0x14031b4e0
+    void ClearPass(int arg);   // 0x14031b520
+    void SetPartFlag10000();   // 0x14031b970
+    void ClearPartFlag10000();  // 0x140320c70
+    void Restart(MapObject* object);              // 0x14031cc90
+    void SetMatrix(const Eva::EmMatrix& matrix);  // 0x14031cd10
+    void SetGroup(const MapModelGroup* parts, int group);  // 0x14031ec20
+    void Release();                               // 0x14031eca0
+    ~MapObjectModel();                            // 0x140318ab0
     int AddToShadow(MapShadow* shadow, float height);  // 0x140319cf0
     Eva::EmMaterialContainer* GetMaterials(int part) const {
         if (part >= m_materials.size() || !m_materials[part]) return nullptr;
@@ -91,21 +159,26 @@ public:
     std::vector<MapModelMaterials*> m_materials;   // +0x020
     MapModelMaterials* m_unknown038;               // +0x038
     MapModelNode* m_node;  // +0x040, drawn instead of the single nodes in the second pass
-    unsigned char m_unknown048[0x10];
+    MapModelMaterials* m_motions[2];               // +0x048, by channel. GUESS: type
     std::vector<Eva::EmObject*> m_eva_objects;     // +0x058
     std::vector<Eva::Skeleton*> m_skeletons;       // +0x070
-    unsigned char m_unknown088[8];
-    void* m_unknown090;                            // +0x090
-    unsigned char m_unknown098[0x18];
+    MapModelMaterials* m_physics_data;             // +0x088. GUESS: type
+    Game::Common::CharaAttachPhysics* m_physics;   // +0x090
+    Eva::EmObject* m_draw_object;                  // +0x098, drawn as a whole
+    Eva::Skeleton* m_draw_skeleton;                // +0x0a0, drawn as a whole
     Eva::EmMatrix m_matrix;                        // +0x0b0
-    unsigned char m_unknown0f0[0x40];
+    Eva::EmMatrix m_inverse;                       // +0x0f0
     Clips m_clips[2];  // +0x130
     Channel m_channels[2];  // +0x180
     unsigned int m_unknown1b8;      // +0x1b8, flags
-    unsigned char m_unknown1bc[0x4c];
+    std::vector<std::vector<Record24>> m_unknown1c0;  // +0x1c0
+    std::vector<std::vector<int>> m_unknown1d8;       // +0x1d8, the element type is a guess
+    std::vector<Record24> m_unknown1f0;               // +0x1f0
     int m_node_index;             // +0x208
     std::vector<int> m_node_ids;  // +0x210
-    unsigned char m_unknown228[0x48];
+    std::vector<MapModelRecord228> m_unknown228;  // +0x228
+    std::vector<MapModelPart> m_model_parts;      // +0x240
+    unsigned char m_unknown258[0x18];
     float m_unknown270;           // +0x270
     unsigned char m_unknown274[0x2c];
     unsigned int m_mirror_flags;  // +0x2a0, 1 for a mirror image, 6 for the mode

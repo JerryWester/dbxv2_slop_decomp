@@ -18,8 +18,6 @@ namespace XG {
 
 // Bodies that are not part of this unit; the names carry the address.
 void* sub_1403030c0(MapPhysicsWorld* world, int kind);
-void sub_140319420(MapObjectModel* model, int deferred);
-void sub_14031cc90(MapObjectModel* model, MapObject* object);
 void sub_14031ea90(MapObjectModel* model, int channel, int arg1, int arg2);
 void sub_140c80c50(MapPhysicsWorld* physics, const MapBodyId* body, int arg3, int arg4, int arg5);
 void sub_140326690(MapWorld* world, void* arg1, int arg2, MapObject* object, void* arg3, void* arg4, int arg5, int arg6);
@@ -27,17 +25,11 @@ void sub_1403334b0(MapObject* object, MapPhysicsWorld* world, int arg);
 void sub_14033e420(void* arg1, const void* arg2);
 void sub_140303920(MapPhysicsWorld* physics, MapBodyId body);
 void sub_140308560(MapPhysicsWorld* physics, MapBodyId body, int arg3);
-void sub_140319f40(MapObjectModel* model, int deferred);
 void sub_140ab7e60(void* object);  // drops a reference
 // Moves the animations on. The result says what has ended.
 int sub_1403205e0(MapObjectModel* model, MapObject* object, float dt, int arg);
 void sub_140320c10(MapObjectModel* model, float dt, int arg3, int arg4);
 void sub_14001f580(MapObjectModel* model, Eva::EmDrawContext* context, MapObject* object);  // empty
-void sub_140319de0(MapObjectModel* model, MapPhysicsWorld* physics);
-void sub_14031b190(MapObjectModel* model, Eva::EmDrawContext* context, void* arg3);
-void sub_14031b1f0(MapObjectModel* model, Eva::EmDrawContext* context, void* arg3);
-int sub_14031b490(const MapObjectModel* model);  // how the model is drawn
-int sub_14031b4e0(const MapObjectModel* model);
 void sub_14031d100(MapObjectModel* model, MapObject* object, int arg3, int arg4);
 void sub_14032a3c0(MapNode* node, void* arg2, void* arg3, void* arg4, void* arg5);
 void sub_140331db0(MapObject* object, void* arg2, void* arg3, void* arg4, void* arg5, const Eva::EmMatrix* matrix);
@@ -89,7 +81,7 @@ void MapObject::Wake(int force, int deferred) {
     }
     if (m_unknown228) sub_140326590(m_world, m_unknown228, 4, this, nullptr, nullptr, -1);
     if (!(m_flags & 0x40)) {
-        for (int i = 0; i < m_model_num; ++i) sub_140319420(GetModel(i), deferred);
+        for (int i = 0; i < m_model_num; ++i) GetModel(i)->StartPhysics(deferred);
     }
     m_world->m_flags |= 0xc0000000;
 }
@@ -129,7 +121,7 @@ void MapObject::Reset(int deferred) {
             CreateModelPhysics(m_physics);
         }
         for (int i = 0; i < m_model_num; ++i) {
-            sub_14031cc90(GetModel(i), this);
+            GetModel(i)->Restart(this);
         }
     }
 }
@@ -344,7 +336,7 @@ void MapObject::ClearFlag10000(int with_parts) {
 
 // Takes the bodies and shapes of the object out of the Havok world.
 void MapObject::ReleasePhysics(int deferred) {
-    for (int i = 0; i < m_model_num; ++i) sub_140319f40(GetModel(i), deferred);
+    for (int i = 0; i < m_model_num; ++i) GetModel(i)->ReleasePhysics(deferred);
     if (m_physics) {
         if (m_flags & 0x40) {
             MapBodyId body = m_body;
@@ -441,14 +433,6 @@ void MapObject::OnUpdateJob(Job::HandlePrefix* job) {
     job->Detach();
 }
 
-// Adds the shown parts of the model to the shadow map.
-int MapObjectModel::AddToShadow(MapShadow* shadow, float height) {
-    m_unknown1b8 &= ~0x200;
-    if (m_nodes.size() == 0) return 0;
-    if (m_nodes[0]->m_unknown18) return shadow->addObject(m_eva_objects[0], 2.5f, height);
-    return shadow->addObject(m_skeletons[0], m_matrix, 2.5f, height);
-}
-
 // Whether two matrices are the same.
 int sub_1403311b0(const Eva::EmMatrix& a, const Eva::EmMatrix& b) {
     return a.m[0][0] == b.m[0][0] && a.m[0][1] == b.m[0][1] && a.m[0][2] == b.m[0][2] && a.m[0][3] == b.m[0][3] &&
@@ -516,11 +500,11 @@ int MapObject::AddToShadow(MapShadow* shadow, float height) {
 }
 
 void MapObject::CreateModelPhysics(MapPhysicsWorld* physics) {
-    for (int i = 0; i < m_model_num; ++i) sub_140319de0(GetModel(i), physics);
+    for (int i = 0; i < m_model_num; ++i) GetModel(i)->CreatePhysics(physics);
 }
 
 void MapObject::ReleaseModelPhysics(int deferred) {
-    for (int i = 0; i < m_model_num; ++i) sub_140319f40(GetModel(i), deferred);
+    for (int i = 0; i < m_model_num; ++i) GetModel(i)->ReleasePhysics(deferred);
 }
 
 // Collects the object for a pass. The flags of the pass choose the kinds of
@@ -606,7 +590,7 @@ void MapObject::Draw(Eva::EmDrawContext* context, int custom, void* arg3) {
         if (has_flag && !(m_flags & 0x1000)) return;
     }
     if ((m_flags & 0x20000000) || !HasShownModel() || !(m_flags & 0x40000000)) return;
-    switch (sub_14031b490(GetModel(m_shown_model))) {
+    switch (GetModel(m_shown_model)->GetDrawKind()) {
     case 0:
         DrawSingle(context, custom);
         break;
@@ -625,7 +609,7 @@ void MapObject::DrawSingle(Eva::EmDrawContext* context, int custom) {
         model = GetModel(m_shown_model);
     }
     sub_14031d100(model, this, 0x171, 0);
-    sub_14031b190(model, context, nullptr);
+    model->Draw(context, nullptr);
 }
 
 void MapObject::DrawInstanced(Eva::EmDrawContext* context, int custom, void* arg3) {
@@ -637,16 +621,16 @@ void MapObject::DrawInstanced(Eva::EmDrawContext* context, int custom, void* arg
     }
     sub_14031d100(model, this, 0x171, 0);
     if (custom) {
-        sub_14031b1f0(model, context, arg3);
+        model->DrawCustom(context, arg3);
     } else {
-        sub_14031b190(model, context, arg3);
+        model->Draw(context, arg3);
     }
 }
 
 void MapObject::DrawAlways(Eva::EmDrawContext* context) {
     context->SetFrustumCullingEnable(~(m_flags >> 2) & 1, nullptr, nullptr);
     if ((m_flags & 0x20000000) || !HasShownModel()) return;
-    switch (sub_14031b490(GetModel(m_shown_model))) {
+    switch (GetModel(m_shown_model)->GetDrawKind()) {
     case 0:
         DrawSingle(context, 0);
         break;
@@ -733,13 +717,13 @@ void* MapObject::GetUnknown7490() const { return m_unknown228; }
 
 int MapObject::HasAnimation() const {
     for (int i = 0; i < m_model_num; ++i) {
-        if (sub_14031b4e0(GetModel(i))) return 1;
+        if (GetModel(i)->HasAnimation()) return 1;
     }
     return 0;
 }
 
 int MapObject::HasUnknown7510() const {
-    return m_models ? m_models[m_shown_model].m_unknown090 != nullptr : 0;
+    return m_models ? m_models[m_shown_model].m_physics != nullptr : 0;
 }
 
 // Whether a material of the shown model has a custom flag.
