@@ -269,7 +269,7 @@ struct HitAttackVolume {
     uint16_t m_unkAC;               // +0xac
     uint16_t m_unkAE;               // +0xae
     uint16_t m_unkB0;               // +0xb0
-    uint16_t m_unkB2;               // +0xb2
+    uint16_t m_unkB2;               // +0xb2 strength against shots (action), 1 for a deflected shot
     uint32_t m_hitFlagsB4;          // +0xb4 (bit 14: special 0x2a/0x28 flag; bit 15: self-hit only; bit 18: allow self-hit)
     int m_shotOwnerB8;              // +0xb8 (-1 default; BSA shot owner slot)
     int m_shotIndexBC;              // +0xbc (-1 default; BSA shot index)
@@ -312,7 +312,7 @@ struct HitResultEntry {
     uint16_t m_unk88;               // +0x88 (HitData uint16 +0x24)
     uint16_t m_unk8a;               // +0x8a (HitData uint16 +0x26)
     uint16_t m_unk8c;               // +0x8c (HitData uint16 +0x28)
-    uint16_t m_unk8e;               // +0x8e (HitData uint16 +0x2a)
+    uint16_t m_unk8e;               // +0x8e m_unkB2 of the attacker (HitData uint16 +0x2a)
     uint32_t m_hitFlags90;          // +0x90 (HitData uint32 +0x2c)
     int m_isGuardSpecial94;         // +0x94 (1 when defenderLayer==0x2a && attackerLayer==0x28)
     int m_isGuardFlag98;            // +0x98 (1 when defender hitFlags bit 14 set)

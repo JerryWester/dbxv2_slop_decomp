@@ -76,17 +76,20 @@ static_assert(sizeof(BsaMoveItem) == 0x30, "BsaMoveItem size");
 struct BsaHitItem {
     std::uint32_t m_unk00;
     union {
-        std::uint32_t m_flags04;  // 0x04 (bit 1: hits all enemies, wherever they are)
+        std::uint32_t m_flags04;  // 0x04. Bit 1: hits every fighter of another side wherever he is, in each step
+                                  // until m_hits30 is reached (needs an attribute; only the machine of the shot does
+                                  // it, the others test the volume). Bit 17: counts as a shot of the other side.
+                                  // Bit 19: also adds a volume that pushes and breaks objects of the stage
         struct {
             std::uint16_t m_unk04;
             std::uint16_t m_hitFlags06;  // 0x06
         };
     };
     std::uint8_t m_unk08[0x28];
-    std::int8_t m_hits30;         // 0x30 (how often the attribute may hit)
+    std::int8_t m_hits30;         // 0x30 (how often the attribute may hit; a step counts once, however many it hits; 0 or less for no limit)
     std::int8_t m_attr31;         // 0x31 (index into BsaRunner::m_attrD8, -1 for none)
     std::int16_t m_power32;       // 0x32 (strength against other shots, reflecting skills and actions)
-    std::uint8_t m_flags34;       // 0x34 (bit 0: hits the target only)
+    std::uint8_t m_flags34;       // 0x34 (bit 0: hits the target only, and nobody without one)
     std::uint8_t m_unk35[0x05];
     std::int16_t m_damage3a;      // 0x3a (number of the damage in the BDM file)
     std::int16_t m_nextDamage3c;  // 0x3c (the one after the first hit of the attribute, -1 for the same)
@@ -286,7 +289,7 @@ struct BsaEntryHeader {
     std::uint16_t m_stageSoundCount06;   // 0x06
     std::uint32_t m_stageEffectsOff08;   // 0x08 -> BsaStageEffectItem[m_stageEffectCount04]
     std::uint32_t m_stageSoundsOff0c;    // 0x0c -> BsaStageSoundItem[m_stageSoundCount06]
-    std::uint32_t m_flags10;      // 0x10 (bit 8 = owner up-align, bit 10 = horizontal pitch lock)
+    std::uint32_t m_flags10;      // 0x10 (see BsaRunner::m_entryFlags1c; Actor: bit 8 = owner up-align, bit 10 = horizontal pitch lock)
     std::uint8_t m_unk14[0x02];   // 0x14
     std::int16_t m_end16;         // 0x16 (frame at which the entry ends, or begins again with bit 0 of the flags)
     std::int16_t m_loopStart18;   // 0x18 (frame at which it begins again)
@@ -472,7 +475,7 @@ public:
 
     int RunNothing(const BsaSectionHeader* section, unsigned int index, const int* time);  // items of type 5, 0x14001f590 (folded)
     void LimitLastStep();            // 0x14025b1f0, the last step is no longer than a frame
-    int CheckEnd();                  // 0x140258960, counts the hits; 1 when the shot is used up, too far away or stopped by the stage
+    int CheckEnd();                  // 0x140258960, counts the hits; 1 when the shot is used up, too far away or stopped by the stage. It waits for the end of m_wait38 when all attributes are used up, but not with entry flag 2
     int OnStageHit(Eva::EmVector* pos, const Eva::EmVector* normal, int layer, int material);  // 0x140259030, 1 when it ends the entry
     int RunItems(int types);         // 0x14025b7d0, runs the items of the types whose bits are set; 1 when the entry has changed
     int AdvanceTime(float step);     // 0x14025ba00, moves the time of the entry on; 0 when the entry is over
@@ -487,8 +490,14 @@ public:
     const BsaEntryHeader* m_entry00;          // 0x000 (+0x0d0 in Actor)
     const void* m_bdmData08;                  // 0x008
     const BcmEntry* m_bcmEntry10;             // 0x010, input that the fighter began the action with
-    std::uint32_t m_runnerFlags18;            // 0x018 (1: just started, 2: over, 4: another time scale, 0x10: has hit, 0x20: lost to another shot, 0x40: moves and tests nothing, 0x100: thrown off its way, hits no more, 0x10000: homing, 0x40000: goes to m_redirectTarget50, 0x80000: a beam from its start, 0x200000: stands and turns to the target, 0x800000: comes back)
-    // 0x01c, a copy of BsaEntryHeader::m_flags10. For FollowOwner: 0x100 moves with
+    std::uint32_t m_runnerFlags18;            // 0x018 (1: just started, 2: over, 4: another time scale, 0x10: has hit, 0x20: lost to another shot, 0x40: moves and tests nothing, 8: has been tested against the stage, 0x80: has no hits left, so nothing deflects it, 0x200: met the ground, 0x400: met the stage, 0x800: met layer 6 and has played its effect, 0x100: thrown off its way, hits no more, 0x10000: homing, 0x20000: see m_speed3c, 0x40000: goes to m_redirectTarget50, 0x80000: a beam from its start, 0x200000: stands and turns to the target, 0x800000: comes back)
+    // 0x01c, a copy of BsaEntryHeader::m_flags10. What ends the entry (GetNextEntry
+    // then picks the one that follows): 1 begins again at its last frame instead, 2
+    // ends when one attribute has no hits left (without it the shot flies on and
+    // hits no more), 4 at any contact with the stage, 8 at the ground, 0x20 when the
+    // fighter changes his state. For a hit: 0x10 stays where it is instead of going
+    // back to the contact, and the statuses 6 and 7 end it; 0x800 is not ended by
+    // an action that absorbs it. 0x200 runs at the time of the fighter. For FollowOwner: 0x100 moves with
     // the fighter, but not while he takes damage (0x1000), has 1 health or less
     // (0x2000) or Mob::vf62 holds (0x4000)
     std::uint32_t m_entryFlags1c;
@@ -505,7 +514,8 @@ public:
             std::int16_t m_unk3a;             // 0x03a, its full frames
         };
     };
-    float m_speed3c;                          // 0x03c, with bit 0x20000 (set by RunMove; nothing here reads it)
+    float m_speed3c;                          // 0x03c, with bit 0x20000. RunMove sets both, but no unit on main reads the speed.
+                                              // Only Actor::vf20 returns the bit, and no call of it is known
     float m_homingAngle40;                          // 0x040, with bit 0x10000 or 0x800000: the homing ends when the goal is further than these degrees off the way
     int m_pad44[3];
     Eva::EmVector m_redirectTarget50;         // 0x050 (+0x120 in Actor)
@@ -519,15 +529,15 @@ public:
     Actor* m_actorBackPtrF0;                  // 0x0f0 (+0x1c0 in Actor)
     ShotVfxOwner m_ownerF8;                   // 0x0f8 (+0x1c8 in Actor)
     int m_state108;                           // 0x108, state of the fighter at the start
-    float m_startRate10c;                     // 0x10c, moves the start of the shot closer to its end once (GUESS)
+    float m_contactRate10c;                   // 0x10c, how far along its last step the shot met something, 0 to 1; FollowOwner sets it back to there and clears this
     float m_radius110;                        // 0x110, of the last volume
     float m_damageRate114;                    // 0x114
     int m_skillSlot118;                       // 0x118, -1 for none
-    float m_range11c;                         // 0x11c
-    int m_clashPower120;                      // 0x120, its strength when it lost to another shot; 0 if it won or the other had 1500 or more
+    float m_range11c;                         // 0x11c, the shot ends when one coordinate is farther than this from 0
+    int m_clashPower120;                      // 0x120, its strength when it lost to another shot; 0 if it won or passed an equal one, or if the other had 1500 or more. From 100 on the end of the entry tells the battle (CheckEnd)
     int m_pad124[3];
     Eva::EmVector m_clashPos130;              // 0x130, where it met the other shot
-    Eva::EmVector m_vec140;                   // 0x140, where it last met the stage
+    Eva::EmVector m_vec140;                   // 0x140, where it last met the stage; contacts closer than the radius (at most 3) are ignored
     float m_timeScale150;                     // 0x150
     int m_pad154[3];
     Eva::EmVector m_followVelocity160;        // 0x160, of a target that flies away

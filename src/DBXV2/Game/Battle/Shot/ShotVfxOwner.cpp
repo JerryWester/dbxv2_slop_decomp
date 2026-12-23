@@ -191,7 +191,7 @@ BsaRunner::BsaRunner()
       m_motionTimeD4(0),
       m_actorBackPtrF0(nullptr),
       m_state108(-1),
-      m_startRate10c(0.0f),
+      m_contactRate10c(0.0f),
       m_radius110(0.0f),
       m_damageRate114(1.0f),
       m_skillSlot118(-1),
@@ -292,7 +292,7 @@ void BsaRunner::Deactivate() {
     m_motionD0 = 0;
     m_motionTimeD4 = 0;
     m_state108 = -1;
-    m_startRate10c = 0.0f;
+    m_contactRate10c = 0.0f;
     m_radius110 = 0.0f;
     m_damageRate114 = 1.0f;
     m_skillSlot118 = -1;
@@ -1219,7 +1219,9 @@ inline Eva::EmVector RandomUpward(const Eva::EmRandom& random) {
 
 // 0x140259d20: a volume of RunHit has met a fighter, another shot or an action
 // that works on shots. m_hits30 and the entry that follows use what it leaves in
-// m_attrD8 and in the flags of the runner.
+// m_attrD8 and in the flags of the runner. The damage is not done here (Hit
+// queues it for the fighter): a return before the hit counts means that the
+// shot flies on.
 void BsaRunner::HandleHit(void* data, const HitResultEntry* hit) {
     BsaRunner* runner = static_cast<BsaRunner*>(data);
     if (!BattleUtil::IsInBattle(hit->m_defender40) || runner == nullptr) return;
@@ -1260,8 +1262,8 @@ void BsaRunner::HandleHit(void* data, const HitResultEntry* hit) {
             runner->Cancel(1);
             return;
         }
-        // These statuses take the shot, unless bit 31 of the damage entry for the
-        // side that it comes from says that it goes through.
+        // Flies on past a fighter in one of these statuses, unless bit 31 of the
+        // damage entry for the side that it comes from says that it hits him too.
         if (mob->vf77(-1) == 0xe || mob->vf77(-1) == 0x14 || mob->vf77(-1) == 0x15 || mob->vf77(-1) == 0x19) {
             const Eva::EmVector dir = -hit->m_hitDir10;
             const int side = BattleUtil::GetHitSide(mob, reinterpret_cast<const MobHitRecord*>(hit), &dir);
@@ -1350,7 +1352,9 @@ void BsaRunner::HandleHit(void* data, const HitResultEntry* hit) {
     if (table != nullptr && !(hit->m_attacker48 != nullptr && hit->m_attacker48->m_sub11d0.m_state3f0 == MOB_STATE_JUST_GUARD)) {
         runner->m_wait38 = table->m_entries[0].m_stop30 << 16;
     }
-    // A beam ends where it hits: its start moves on to there.
+    // Without flag 0x10 the shot goes back to the contact, so that a fast one is
+    // not drawn behind what it hit. Of several contacts the farthest one counts;
+    // FollowOwner does the step.
     if (!(runner->m_entryFlags1c & 0x10)) {
         Actor* actor = runner->m_actorBackPtrF0;
         const Eva::EmVector end = *actor->vf11();
@@ -1358,14 +1362,16 @@ void BsaRunner::HandleHit(void* data, const HitResultEntry* hit) {
         const Eva::EmVector toEnd = end - actor->m_prevPos40;
         if (Dot(toHit, toEnd) > 0.0f) {
             const float rate = Saturate(1.0f / Length(toEnd) * Length(toHit));
-            if (rate > runner->m_startRate10c) runner->m_startRate10c = rate;
+            if (rate > runner->m_contactRate10c) runner->m_contactRate10c = rate;
         }
     }
     runner->m_runnerFlags18 |= 0x10;
     if (item->m_attr31 < 0) return;
-    // Two shots have met. The stronger one goes on as if nothing was there, and
-    // of two equal ones the one that was deflected does. The other one keeps the
-    // place and its strength for the end of the entry.
+    // Two shots have met. The stronger one goes on after its stop, and the contact
+    // is none of its hits. Two equal ones pass each other if one of them was
+    // deflected (m_unk8e says so for the other one). Else the shot has lost: it
+    // keeps the place, and its strength if the other one is below 1500, for the
+    // end of the entry.
     if (hit->m_attackerLayer38 == HIT_LAYER_GUARD_PLAYER || hit->m_attackerLayer38 == HIT_LAYER_GUARD_ENEMY) {
         Actor* actor = runner->m_actorBackPtrF0;
         if (actor != nullptr) {
@@ -1769,11 +1775,11 @@ void BsaRunner::Move(float step) {
 }
 
 void BsaRunner::FollowOwner() {
-    if (m_startRate10c > 0.0f) {
+    if (m_contactRate10c > 0.0f) {
         Actor* actor = m_actorBackPtrF0;
-        const Eva::EmVector way = Scale(*actor->vf11() - actor->m_prevPos40, m_startRate10c);
+        const Eva::EmVector way = Scale(*actor->vf11() - actor->m_prevPos40, m_contactRate10c);
         m_actorBackPtrF0->m_pos30 = m_actorBackPtrF0->m_prevPos40 + way;
-        m_startRate10c = 0.0f;
+        m_contactRate10c = 0.0f;
     }
     const Eva::EmVector* pos = m_actorBackPtrF0->vf11();
     m_actorBackPtrF0->m_prevPos40 = *pos;
