@@ -46,42 +46,19 @@ inline EmVector cross3(const EmVector& a, const EmVector& b) {
     return EmVector(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x, a.w);
 }
 
-__forceinline void prepareParam(PortraitRenderingSetupParam& param) {
+// GUESS: the next three helpers. Render and renderFigureNormalForPortrait only
+// match when these callbacks are called through an expanded function; retail
+// shows no called form at those places, and the names are ours.
+inline void prepareParam(PortraitRenderingSetupParam& param) {
     if (param.prepare_user) param.prepare(param.prepare_user, param);
 }
 
-__forceinline void finishParam(PortraitRenderingSetupParam& param) {
+inline void finishParam(PortraitRenderingSetupParam& param) {
     if (param.finish) param.finish(param.finish_user, param);
 }
 
-__forceinline void setLight(PortraitRenderingSetupParam& param, const EmVector& a, const EmVector& b,
-                            EmMatrix& matrix) {
-    if (param.set_light) param.set_light(param.set_light_user, a, b, matrix);
-}
-
-__forceinline void drawNormal(PortraitRenderingSetupParam& param, EmDrawContext* context) {
+inline void drawNormal(PortraitRenderingSetupParam& param, EmDrawContext* context) {
     if (param.draw_normal) param.draw_normal(param.draw_normal_user, context);
-}
-
-// The given canvas, or the unit's own when there is none.
-__forceinline unsigned int canvasOrOwn(unsigned int canvas, const PortraitUnit& unit) {
-    if (canvas != PortraitManager::PORTRAIT_UNIT_HANDLE_INVALID) return canvas;
-    return unit.canvas;
-}
-
-__forceinline void swapFloat(float& a, float& b) {
-    float t = a;
-    a = b;
-    b = t;
-}
-
-// Limits a side of the cell to a number of pixels and centers it.
-__forceinline void fitCell(float& size, float& offset, unsigned int pixels, float limit) {
-    float fit = (float)pixels * size;
-    fit = fit < limit ? fit : limit;
-    fit /= (float)pixels;
-    offset = (size - fit) * 0.5f;
-    size = fit;
 }
 
 // Push a priority with the given sub scene and pass.
@@ -349,7 +326,7 @@ int PortraitUnit::Render(EmDrawContext* context) {
     EmVector light_b;
     EmMatrix light_matrix;
     if (param.get_light) param.get_light(param.get_light_user, light_a, light_b, light_matrix);
-    setLight(param, EmMathConst::vZero, EmMathConst::vZero, light_matrix);
+    if (param.set_light) param.set_light(param.set_light_user, EmMathConst::vZero, EmMathConst::vZero, light_matrix);
     param.view = view;
     param.projection = projection;
     param.type = type;
@@ -393,7 +370,7 @@ int PortraitUnit::Render(EmDrawContext* context) {
     shader->SetWorldMatrix(world);
     shader->SetViewMatrix(view);
     shader->SetProjectionMatrix(projection);
-    setLight(param, light_a, light_b, light_matrix);
+    if (param.set_light) param.set_light(param.set_light_user, light_a, light_b, light_matrix);
     device->PopPriority();
 
     if (canvas != PortraitManager::PORTRAIT_UNIT_HANDLE_INVALID) {
@@ -563,7 +540,7 @@ int PortraitManager::renderEdgeFilterForPortrait(EmDrawContext* context, Portrai
     float w;
     float h;
     RenderPass::PostParam post;
-    unsigned int source = canvasOrOwn(color, unit);
+    unsigned int source = color != PORTRAIT_UNIT_HANDLE_INVALID ? color : unit.canvas;
     unsigned int target = unit.canvas;
     if (target == PORTRAIT_UNIT_HANDLE_INVALID) return 0;
 
@@ -828,8 +805,16 @@ void PortraitManager::setupPortraitUnitUVs(const PortraitTypeParams& params, uns
         canvas->GetPixelSizeTex(width, height);
         if (!width || !height) continue;
         if (params.fit) {
-            fitCell(w, offset_x, width, params.fit_width);
-            fitCell(h, offset_y, height, params.fit_height);
+            float fit_w = (float)width * w;
+            fit_w = fit_w < params.fit_width ? fit_w : params.fit_width;
+            fit_w /= (float)width;
+            offset_x = (w - fit_w) * 0.5f;
+            w = fit_w;
+            float fit_h = (float)height * h;
+            fit_h = fit_h < params.fit_height ? fit_h : params.fit_height;
+            fit_h /= (float)height;
+            offset_y = (h - fit_h) * 0.5f;
+            h = fit_h;
         }
         float cell_x = (float)(cell % columns) * cell_width;
         float cell_y = (float)(cell / columns) * cell_height;
@@ -851,10 +836,11 @@ void PortraitManager::setupPortraitUnitUVs(const PortraitTypeParams& params, uns
         screen[3].x = x3;
         screen[3].y = y3;
         if (params.rotate) {
-            swapFloat(x0, y0);
-            swapFloat(x1, y1);
-            swapFloat(x2, y2);
-            swapFloat(x3, y3);
+            float t;
+            t = x0; x0 = y0; y0 = t;
+            t = x1; x1 = y1; y1 = t;
+            t = x2; x2 = y2; y2 = t;
+            t = x3; x3 = y3; y3 = t;
             screen[0].x = x0;
             screen[1].x = x1;
             screen[2].x = x2;
@@ -865,16 +851,18 @@ void PortraitManager::setupPortraitUnitUVs(const PortraitTypeParams& params, uns
             screen[3].y = y3;
         }
         if (params.flip_y) {
-            swapFloat(y0, y2);
-            swapFloat(y1, y3);
+            float t;
+            t = y0; y0 = y2; y2 = t;
+            t = y1; y1 = y3; y3 = t;
             screen[0].y = y0;
             screen[1].y = y1;
             screen[2].y = y2;
             screen[3].y = y3;
         }
         if (params.flip_x) {
-            swapFloat(x0, x1);
-            swapFloat(x2, x3);
+            float t;
+            t = x0; x0 = x1; x1 = t;
+            t = x2; x2 = x3; x3 = t;
             screen[0].x = x0;
             screen[1].x = x1;
             screen[2].x = x2;

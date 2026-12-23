@@ -520,18 +520,21 @@ a set of exact functions:
   `PhysVarChar::MakeBody` and `MapNode::CreatePhysics` (retail: above the other
   large locals) is not explained by these rules.
 
-## Small expanded helpers around callbacks and choices (render_pass `PortraitManager`)
+## Optional callbacks and choices (render_pass `PortraitManager`)
 
 Found in #2082, cl 19.16 with `/Ob1`. Each step changed registers far away from it:
 
-- **Call an optional callback through a small `__forceinline` helper**
+- **Try an optional callback in a small `inline` helper**
   (`if (p.draw) p.draw(p.draw_user, context);` with `p` as the parameter).
   Written in place, cl moved the load of the pointer above the stores before it
   and gave other registers to locals of the caller. `PortraitUnit::Render` and
-  `renderFigureNormalForPortrait` became exact.
-- **A choice between two values as a helper with two returns** keeps the branch
-  (`if (canvas != INVALID) return canvas; return unit.canvas;`). A plain
-  `if (source == INVALID) source = target;` gives `cmov`
+  `renderFigureNormalForPortrait` became exact. Not every callback needs it: the
+  two calls of `set_light` in `Render` match written in place. Test each helper
+  alone, keep only those that an exact function needs, and mark them as a GUESS.
+- **A choice between two values as a conditional expression into a new local**
+  can keep the branch
+  (`unsigned int source = color != INVALID ? color : unit.canvas;`). Assigning over
+  the first value (`if (source == INVALID) source = target;`) gives `cmov`
   (`renderEdgeFilterForPortrait`, exact).
 - **A gap in the frame that nothing reads** next to a local whose address goes
   to a callback: the local is larger than its declared type. In `Render` an
