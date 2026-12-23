@@ -2400,6 +2400,20 @@ elapsed_hours = 0.1
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Common/AreaChampionInfomation"
+band = 2
+reason = "Claim #2149: a small data holder with a std::vector, the largest function 0x155 bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x1402a65a0 and 0x1402a6700..0x1402a6d81 without the folded getter 0x1402a6bb0 of another unit. 0x1402a6240, 0x1402a63d0, 0x1402a6630, 0x1402a67e0, 0x1402a6d90 and 0x1402a6e10 are members of std::vector and stay out."
+scope_functions = ["0x1402a65a0", "0x1402a6700", "0x1402a6780", "0x1402a6800", "0x1402a6830", "0x1402a6880", "0x1402a6940", "0x1402a6a20", "0x1402a6b00", "0x1402a6b50", "0x1402a6b60", "0x1402a6b70", "0x1402a6ba0", "0x1402a6bc0", "0x1402a6bd0", "0x1402a6d30"]
+class_recovery = "partial"
+recovery_notes = "The class name with its spelling is from the RTTI; all other names are guesses. The layout is complete (0x30 bytes, entries of 0x1c bytes in a long and a short form), but nobody has looked at what the numbers mean: the callers in the lobby (0x140420e50, Event::LobbyPhase) were left unread."
+behavior = "Holds the results that the area champion event shows: a list of entries, which grows one by one and keeps its contents, and four values."
+discoveries = ["#2149: all 16 functions are exact.", "Create clears the memory between the allocation and the constructor, and Destroy calls the destructor directly. Both follow when the global points to a plain struct that holds the object: new Instance() clears an object whose own constructor is not written, then runs the constructor of the member. With the object itself allocated cl does not clear; with the data in a member struct with a constructor it clears but keeps the address +8 for the cleanup. That struct is inferred from the code only.", "0x1402a65a0 frees a vector by swapping it with an empty one; it lies between the template instantiations, so it is written as a template. Other units may have the same one for their types."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Common/CharaParamFiles"
 band = 2
 reason = "Short lookups in tables of parameter files, no class and no state. Claim #2135."

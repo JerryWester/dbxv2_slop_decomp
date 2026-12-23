@@ -547,6 +547,17 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Common/AreaChampionInfomation"
+complete = false
+inline_level = 2
+functions = [
+  "0x1402a65a0", "0x1402a6700", "0x1402a6780", "0x1402a6800",
+  "0x1402a6830", "0x1402a6880", "0x1402a6940", "0x1402a6a20",
+  "0x1402a6b00", "0x1402a6b50", "0x1402a6b60", "0x1402a6b70",
+  "0x1402a6ba0", "0x1402a6bc0", "0x1402a6bd0", "0x1402a6d30",
+]
+
+[[unit]]
 name = "Game/Common/CharaParamFiles"
 complete = false
 functions = [
