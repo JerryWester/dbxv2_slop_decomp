@@ -1,16 +1,20 @@
 #pragma once
 #include "XG/Api.h"
 #include "XG/ErrorCode.h"
+#include "XG/Monitor.h"
 #include "XG/Singleton.h"
 #include <list>
 
 namespace XG {
 namespace GE {
 
+struct CmdTag;
+struct HeapBlock;
+
 struct TagSegment {
-    void* begin;
-    void* end;
-    unsigned int count;
+    CmdTag* begin;
+    CmdTag* end;         // of the memory, not of the tags in use
+    unsigned int count;  // tags in use
 };
 
 struct CmdSegment {
@@ -19,7 +23,6 @@ struct CmdSegment {
 };
 
 class StaticCmdUnit;
-struct CmdPoolMemory;
 
 class XGCORE_API CmdPool : public Singleton<CmdPool> {
 public:
@@ -40,9 +43,9 @@ public:
     void MergeTag(StaticCmdUnit& unit);
 
 private:
-    alignas(8) unsigned char m_cs[0x28];    // +0x08  CRITICAL_SECTION
+    Monitor m_monitor;                      // +0x08
     std::list<TagSegment> m_tag_segments;   // +0x30
-    CmdPoolMemory* m_memory;                // +0x40
+    HeapBlock* m_memory;                    // +0x40
     unsigned __int64 m_buffer_count;        // +0x48
     unsigned __int64 m_buffer_index;        // +0x50
     unsigned __int64 m_segments_per_buffer; // +0x58

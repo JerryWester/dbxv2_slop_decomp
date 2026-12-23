@@ -23,6 +23,7 @@ struct XGCORE_API HeapBlock {
 private:
     friend class Heap;
     friend class HeapArena;
+    friend class CmdPool;  // GUESS: reads the address; link-time inlining of GetAddress looks the same
     friend void Free(HeapBlock* block);
 
     // Both exported getter types refer to this same offset.
