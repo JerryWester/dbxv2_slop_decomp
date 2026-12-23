@@ -194,11 +194,13 @@ void Manager::Func963A60(IVfxOwner* owner) {
 }
 
 inline int Manager::ResolveId(int type, int id, int fallback) const {
-    int current = m_current_id;
     if (type == 1) id = -1;
+    int current = m_current_id;
     if (id < 0) {
         switch (type) {
         case 1:
+            id = current;
+            break;
         case 11:
             id = current;
             break;
@@ -772,14 +774,18 @@ struct CameraProviderView {
 struct CameraLinkPrefix {
     unsigned char unknown00[0x88];
     CameraProviderView* camera;  // 0x88
+
+    CameraProviderView* GetCamera() const { return camera; }
 };
 struct CameraStateView {
     unsigned char unknown00[0x18];
     CameraLinkPrefix* link;  // 0x18
 
+    CameraLinkPrefix* GetLink() const { return link; }
     int GetFlag();  // ICF 0x1400431a0, C615 +0x0c int getter
     CameraProviderView* GetProvider() {
-        return link ? link->camera : nullptr;
+        CameraLinkPrefix* p = GetLink();
+        return p ? p->GetCamera() : nullptr;
     }
 };
 static_assert(offsetof(CameraStateView, link) == 0x18, "borrowed camera link offset");
