@@ -1630,6 +1630,7 @@ private:
     friend class MobTarget;
     friend class MobVfxOwner;
     friend struct MobObj11A8;
+    friend class PhysChar;
     friend struct MobTargetEntry;
     friend class CameraDefault;
     friend struct MobShareMotion;

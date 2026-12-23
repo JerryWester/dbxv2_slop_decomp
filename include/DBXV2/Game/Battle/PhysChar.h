@@ -3,11 +3,33 @@
 
 namespace XG {
 struct MapPhysicsWorld;
+struct MapVector4;
 
 namespace Game {
 namespace Battle {
 
 class Mob;
+struct PhysCharProxy;
+struct PhysCharContext;
+struct PhysCharFilter;
+
+// GUESS: name. The ground below a body in the physics world.
+struct PhysCharGround {
+    PhysCharGround() : m_unk00(0), m_unk01(2), m_unk04(0.0f), m_normal10(0.0f, 0.0f, 1.0f, 0.0f), m_unk20(0.0f, 0.0f, 0.0f, 0.0f) {}
+    void Set(unsigned char unk00, unsigned char unk01, float unk04, __m128 normal, __m128 unk20) {
+        m_unk00 = unk00;
+        m_unk01 = unk01;
+        m_unk04 = unk04;
+        m_normal10.v = normal;
+        m_unk20.v = unk20;
+    }
+
+    unsigned char m_unk00;
+    unsigned char m_unk01;     // 0: none, 2: it stands on it
+    float m_unk04;             // +0x04
+    Eva::EmVector m_normal10;  // +0x10
+    Eva::EmVector m_unk20;     // +0x20 GUESS: the velocity
+};
 
 // RTTI: XG::Game::Battle::PhysCharLayoutFixer, vtable 0x140f73320.
 class PhysCharLayoutFixer {
@@ -42,25 +64,46 @@ public:
     void SetPos(const Eva::EmVector& pos);  // 0x140140340
     void SetRadius(float value);        // 0x1401402f0 (GUESS: name)
 
-    void* m_world08;                    // +0x08
+    // GUESS: names. Turn the first or the second part of the filter on or off.
+    void SetFirstPart(int on);          // 0x140140210
+    void SetSecondPart(int on);         // 0x140140280
+    // GUESS: whether something the character can climb blocks the move.
+    int IsBlocked(const Eva::EmVector& move);  // 0x140140360
+    void OnSnapToGround(MapPhysicsWorld* world, int arg, void* user);  // 0x140140f00
+
+    void SetPart(int index, int on);
+    int UpdateStanding();
+    void GetGravity(MapVector4& gravity);
+
+    MapPhysicsWorld* m_world08;         // +0x08
     Mob* m_owner10;                     // +0x10
-    unsigned char m_pad18[0x70];
+    unsigned char m_pad18[0x08];
+    Eva::EmVector m_step20;             // +0x20 z: seconds of the step, w: its inverse
+    PhysCharGround m_ground30;          // +0x30
+    // Counted Havok objects.
+    void* m_states60;                   // +0x60
+    PhysCharFilter* m_filter68;         // +0x68, from slot 10
+    void* m_shape70;                    // +0x70, from slot 11
+    PhysCharProxy* m_proxy78;           // +0x78
+    PhysCharContext* m_context80;       // +0x80
     float m_value88;  // +0x88
-    unsigned char m_pad8c[0x24];
+    Eva::EmVector m_pos90;  // +0x90
+    Eva::EmVector m_newPosa0;  // +0xa0, from SetPos; it counts while +0xf0 is set
     float m_groundHeightb0;  // +0xb0
     float m_ceilingHeightb4;  // +0xb4
     unsigned __int64 m_groundFlagsb8;  // +0xb8
     Eva::EmVector m_upc0;  // +0xc0
-    unsigned char m_padd0[0x04];
+    int m_standsd0;  // +0xd0 (GUESS: name)
     int m_hasFloord4;  // +0xd4
     float m_floorHeightd8;  // +0xd8
-    int m_onGrounddc;  // +0xdc
-    unsigned char m_pade0[0x04];
+    int m_onGrounddc;  // +0xdc, set while the body is in the world (GUESS)
+    int m_unke0;  // +0xe0, asks for +0xe4
     float m_stepe4;  // +0xe4
     int m_slidinge8;  // +0xe8 (GUESS: name)
     int m_wallec;  // +0xec (GUESS: name)
     int m_valueF0;  // +0xf0; vf39 toggles body slot 53 by it
-    unsigned char m_padF4[0x0c];
+    int m_stoppedf4;  // +0xf4, a wall stopped the move (GUESS: name)
+    unsigned char m_padF8[0x08];
 };
 static_assert(sizeof(PhysChar) == 0x100, "PhysChar size");
 

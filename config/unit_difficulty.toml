@@ -14540,6 +14540,21 @@ discoveries = ["Claim #691: the constructor's flag zeroing and Setup's mask copy
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/PhysChar"
+band = 4
+reason = "Issue #1916: the body of a battle character in the physics world, the base of PhysVarChar, Havok opaque. 17/22 exact at inline_level 2."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x14013e5f0 (claimed) attaches a property to a body of the physics library, so it is middleware and only declared. Also middleware and not claimed: the hkSignal2 member slots 0x14013c530 and 0x140140fe0 and hknpGroupCollisionFilterBase 0x14013e0a0 to 0x14013e4e0. 0x14013e540 is the game's own QueueHavokCallback for this class."
+class_recovery = "partial"
+recovery_notes = "Vtable 0x140f73330 with 12 slots, 0x140f73320 for the empty base PhysCharLayoutFixer, size 0x100. PhysVarChar shares slots 8, 9 and 11, so it derives from PhysChar. The constructor and slot 10, which makes the filter, belong to PhysVarChar. Not exact: Activate (order of one argument, address of the motion, load of a zero vector), vf11 (order of the constant arguments of sub_140c899e0), IsBlocked (retail assigns the vector sums with an integer move), vf07 and vf06 (retail has the locals in another order on the stack; the calls and conditions were compared by hand). Mob names the float at +0x300 a radius and the one at +0x304 a height; the capsule in slot 11 uses them the other way round."
+behavior = "Creates and releases the capsule body of a fighter, puts it into the world and takes it out, and on every frame turns the root motion and the gravity for the current action into the velocity of the body. Long moves are cut to 0.3 where they hit something. After the step it reads the position back and finds the heights of the ground, the ceiling and the water, the normal and the kind of the ground. IsBlocked tells whether a wall stops the move."
+iterations = 30
+discoveries = ["The slots 8, 9 and 11 are the same functions in both vtables, which shows the base class.", "The helper that turns a filter part on or off is expanded in both accessors; the index is an object of 16 bits.", "Returning early from a helper that writes the gravity gives a store of its own for every case; the lobby class calls a function in the same place.", "GUESS from the code: vector operators that take the left operand by value keep the first store in IsBlocked.", "Tried without effect on the stack order of vf06 and vf07: arrays in the input and output structures, a block of its own for the input, and the vectors at the scope of the function."]
+scope_functions = ["0x14013e540", "0x14013eab0", "0x14013ecf0", "0x14013ede0", "0x14013eef0", "0x14013ef30", "0x14013efe0", "0x14013eff0", "0x14013f000", "0x14013f480", "0x14013fa50", "0x140140130", "0x140140160", "0x1401401b0", "0x140140200", "0x140140210", "0x140140280", "0x1401402f0", "0x140140340", "0x140140360", "0x1401407a0", "0x140140f00"]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/QTEActionBase"
 band = 1
 reason = "Issue #727: coordinator-assigned class expansion of the QTE action root (generated deleting-destructor-only group Game/Battle/QTEActionBase), following #721/#723/#725. RTTI/vtable/xref review found QTEActionBase plus the abstract QTEActionDescBase and QTETakeOverParamBase roots in one contiguous block; 11/11 (391/391 bytes) match exact with MSVC v141."

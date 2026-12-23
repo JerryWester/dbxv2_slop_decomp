@@ -6808,6 +6808,34 @@ complete = false
 functions = ["0x1401fc9a0", "0x1401fca30", "0x1401fca70", "0x1401fcae0", "0x1401fcb80", "0x1401fcc20", "0x1401fcca0", "0x1401fcce0", "0x1401fcfd0", "0x1401fd0e0", "0x1401fd0f0"]
 
 [[unit]]
+name = "Game/Battle/PhysChar"
+inline_level = 2
+functions = [
+    "0x14013e540",
+    "0x14013eab0",
+    "0x14013ecf0",
+    "0x14013ede0",
+    "0x14013eef0",
+    "0x14013ef30",
+    "0x14013efe0",
+    "0x14013eff0",
+    "0x14013f000",
+    "0x14013f480",
+    "0x14013fa50",
+    "0x140140130",
+    "0x140140160",
+    "0x1401401b0",
+    "0x140140200",
+    "0x140140210",
+    "0x140140280",
+    "0x1401402f0",
+    "0x140140340",
+    "0x140140360",
+    "0x1401407a0",
+    "0x140140f00",
+]
+
+[[unit]]
 name = "Game/Battle/QTEActionBase"
 complete = true
 functions = [
