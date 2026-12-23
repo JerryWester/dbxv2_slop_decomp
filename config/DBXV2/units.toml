@@ -9870,7 +9870,7 @@ functions = [
 [[unit]]
 name = "Game/Menu/PopupPause"
 complete = true
-functions = ["0x140675b40", "0x140675c30", "0x140675ca0", "0x140675cd0", "0x140675cf0", "0x140676080", "0x1406760a0", "0x1406765d0", "0x140676670"]
+functions = ["0x140675b40", "0x140675c30", "0x140675ca0", "0x140675cd0", "0x140675cf0", "0x140675d00", "0x140676080", "0x1406760a0", "0x1406765d0", "0x140676670"]
 
 [[unit]]
 name = "Game/Menu/PopupPauseScroll"

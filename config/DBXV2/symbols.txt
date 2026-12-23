@@ -29796,7 +29796,7 @@
 0x140675ca0 0x2c ?vf14@PopupPause@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=leaf
 0x140675cd0 0x1b ?vf17@PopupPause@Menu@Game@XG@@UEAAXPEBUOggyEventPrefix@234@@Z kind=leaf
 0x140675cf0 0xe ?RaiseSlot13@PopupPause@Menu@Game@XG@@QEAAXXZ kind=leaf
-0x140675d00 0x378 sub_140675d00 kind=leaf
+0x140675d00 0x378 ?GetPopupPauseItem@Menu@Game@XG@@YAHHH@Z kind=leaf  # guess
 0x140676080 0x11 ?GetSelectedItem@PopupPause@Menu@Game@XG@@QEBAHXZ kind=leaf
 0x1406760a0 0x7 ?IsDecided@PopupPause@Menu@Game@XG@@QEBAHXZ kind=leaf
 0x1406760b0 0x517 sub_1406760b0 kind=func
