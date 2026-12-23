@@ -291,27 +291,13 @@ __forceinline Eva::EmMatrix Multiply(const Eva::EmMatrix& a, const Eva::EmMatrix
     return result;
 }
 
-inline Eva::EmVector Divide(Eva::EmVector a, float b) {
-    a.v = _mm_div_ps(a.v, _mm_set1_ps(b));
-    return a;
-}
-
-// Makes the length one; a zero quaternion becomes no rotation.
-inline void NormalizeRotation(Eva::EmVector& q) {
-    float square = q.y * q.y + q.x * q.x + q.z * q.z + q.w * q.w;
-    if (square == 0.0f) {
-        q.v = Eva::EmMathConst::qIdentity.v;
-    } else {
-        q = Divide(q, sqrtf(square));
-    }
-}
-
 inline Eva::EmVector DivideAll(const Eva::EmVector& q, float divisor) {
     const __m128 v = _mm_load_ps(&q.x);
     Eva::EmVector result;
     _mm_store_ps(&result.x, _mm_div_ps(v, _mm_set1_ps(divisor)));
     return result;
 }
+// Makes the length one; a zero quaternion becomes no rotation.
 inline void NormalizeTurn(Eva::EmVector& q) {
     const float square = q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w;
     if (square == 0.0f) {
@@ -463,7 +449,7 @@ void PhysVarChar::vf06(int* frames) {
                     Normalize(world.Row(2));
                     Eva::EmVector turn;
                     SetRotationFromBasis(&turn, &world);
-                    NormalizeRotation(turn);
+                    NormalizeTurn(turn);
                     rotation.v = _mm_setr_ps(turn.x, turn.y, turn.z, turn.w);
                     position.v = world.r[3];
                     sub_1403082d0(m_world08, body, position, rotation, seconds);
