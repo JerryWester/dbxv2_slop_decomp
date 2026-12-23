@@ -421,8 +421,7 @@ void OggyBase::vf10() {
     }
 }
 
-void OggyBase::vf02(void* job_arg) {
-    auto* job = static_cast<Job::HandlePrefix*>(job_arg);
+void OggyBase::vf02(Job::HandlePrefix* job) {
     OggyBase* target = static_cast<OggyBase*>(job->GetTarget());
     if (!target) {
         return;
@@ -440,6 +439,14 @@ void OggyBase::vf02(void* job_arg) {
     target->vf11(context);
     device->SetCullMode(static_cast<Eva::EmCullMode>(2));
     device->PopPriority();
+}
+
+void OggyBase::SubmitDrawJob(int queue, int priority) {
+    if (m_jobs58[1]) return;
+    m_jobs58[1] = RegisterJob(
+        reinterpret_cast<Job::QueuePrefix*>(JobManager::GetInstancePtr()->GetSection(queue)), this,
+        &OggyBase::vf02, this);
+    m_priority6c = priority;
 }
 
 void OggyBase::sub_1402c75d0(int queue) {

@@ -14081,7 +14081,7 @@
 0x1402c7535 0xa frag_1402c7535 kind=frag
 0x1402c753f 0xd frag_1402c753f kind=frag
 0x1402c754c 0x8 frag_1402c754c kind=frag
-0x1402c7560 0x6d sub_1402c7560 kind=func
+0x1402c7560 0x6d ?SubmitDrawJob@OggyBase@Common@Game@XG@@QEAAXHH@Z kind=func
 0x1402c75d0 0x5e ?sub_1402c75d0@OggyBase@Common@Game@XG@@IEAAXH@Z kind=func  # #1411 observed OggyBase ownership; helper names inferred
 0x1402c7630 0x21 ?vf08@OggyBase@Common@Game@XG@@UEAAXHII@Z kind=func  # #556 vtable slot 8
 0x1402c7651 0x10 frag_1402c7651 kind=frag
@@ -14130,7 +14130,7 @@
 0x1402c84b0 0x55 ?RequestFiles@OggyLibraryBase@Common@Game@XG@@QEAAXXZ kind=func  # #1856
 0x1402c8510 0x4a ?vf09@OggyBase@Common@Game@XG@@UEAAXM@Z kind=func  # guess
 0x1402c8560 0x2b ?vf10@OggyBase@Common@Game@XG@@UEAAXXZ kind=func   # inferred ABI/table binding; #403
-0x1402c8590 0x30 ?vf02@OggyBase@Common@Game@XG@@UEAAXPEAX@Z kind=func   # inferred ABI/table binding; #403
+0x1402c8590 0x30 ?vf02@OggyBase@Common@Game@XG@@UEAAXPEAUHandlePrefix@Job@4@@Z kind=func
 0x1402c85c0 0xa6 frag_1402c85c0 kind=frag
 0x1402c8666 0x10 frag_1402c8666 kind=frag
 0x1402c8680 0x34 ?vf01@OggyBase@Common@Game@XG@@UEAAXPEAUHandlePrefix@Job@4@@Z kind=func
@@ -27321,7 +27321,7 @@
 0x1405e47f0 0x2ac nt_battle_styles_roster_1405E47F0 kind=func  # guess
 0x1405e4aa0 0x1ca nt_battle_styles_roster_1405E4AA0 kind=func  # guess
 0x1405e4c70 0x2c3 nt_battle_styles_roster_1405E4C70 kind=func  # guess
-0x1405e4f40 0x30 ?vf02@SelectCharacter@Menu@Game@XG@@UEAAXPEAX@Z kind=func
+0x1405e4f40 0x30 ?vf02@SelectCharacter@Menu@Game@XG@@UEAAXPEAUHandlePrefix@Job@4@@Z kind=func
 0x1405e4f70 0x12e frag_1405e4f70 kind=frag
 0x1405e509e 0x10 frag_1405e509e kind=frag
 0x1405e50b0 0x149 sub_1405e50b0 kind=func
@@ -27395,7 +27395,7 @@
 0x1405e9c81 0x5 frag_1405e9c81 kind=frag
 0x1405e9c90 0x1f ?SetFlag@SelectStage@Menu@Game@XG@@QEAAXHH@Z kind=leaf  # SelectStage GUESS name; #1124
 0x1405e9cb0 0x39d ?vf09@SelectStage@Menu@Game@XG@@UEAAXM@Z kind=func  # SelectStage vtable slot 9; #1124
-0x1405ea050 0x30 ?vf02@SelectStage@Menu@Game@XG@@UEAAXPEAX@Z kind=func  # SelectStage vtable slot 2, draw job; #1124
+0x1405ea050 0x30 ?vf02@SelectStage@Menu@Game@XG@@UEAAXPEAUHandlePrefix@Job@4@@Z kind=func
 0x1405ea080 0xe4 frag_1405ea080 kind=frag
 0x1405ea164 0x10 frag_1405ea164 kind=frag
 0x1405ea180 0x479 ?UpdateStages@SelectStage@Menu@Game@XG@@AEAAXXZ kind=func  # SelectStage GUESS name; #1124
@@ -36269,7 +36269,7 @@
 0x1407b7550 0x3ed sub_1407b7550 kind=func
 0x1407b7940 0x11 sub_1407b7940 kind=leaf
 0x1407b7960 0x310 ?vf09@QuestBattleTalk@Quest@Game@XG@@UEAAXM@Z kind=func   # inferred ABI/table binding; #403
-0x1407b7c70 0x30 ?vf02@QuestBattleTalk@Quest@Game@XG@@UEAAXPEAX@Z kind=func   # inferred ABI/table binding; #403
+0x1407b7c70 0x30 ?vf02@QuestBattleTalk@Quest@Game@XG@@UEAAXPEAUHandlePrefix@Job@4@@Z kind=func
 0x1407b7ca0 0x90 frag_1407b7ca0 kind=frag
 0x1407b7d30 0x10 frag_1407b7d30 kind=frag
 0x1407b7d40 0x102 sub_1407b7d40 kind=func

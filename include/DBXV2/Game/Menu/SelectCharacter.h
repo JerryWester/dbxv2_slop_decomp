@@ -123,7 +123,7 @@ extern SelectSoundSys* g_sel_sound_81f0; // dat_1415681f0
 class SelectCharacter : public OggyBaseSe {
 public:
     ~SelectCharacter() override;
-    void vf02(void* job) override;
+    void vf02(Job::HandlePrefix* job) override;
     void vf09(float elapsed) override;
     void vf17(const OggyEventPrefix* event) override;
 

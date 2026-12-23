@@ -265,8 +265,7 @@ void SelectStage::vf09(float elapsed) {
     }
 }
 
-void SelectStage::vf02(void* job_arg) {
-    Job::HandlePrefix* job = static_cast<Job::HandlePrefix*>(job_arg);
+void SelectStage::vf02(Job::HandlePrefix* job) {
     SelectStage* target = static_cast<SelectStage*>(job->GetTarget());
     if (!target) return;
     Eva::EmDrawContext* context = Eva::EmDraw::GetInstance()->GetContext(job->GetContextId());

@@ -62,8 +62,7 @@ void QuestBattleTalk::vf11(Eva::EmDrawContext* ctx) {
     sub_140790710()->EndOverlay(ctx->GetGeDevice());
 }
 
-void QuestBattleTalk::vf02(void* job_arg) {
-    auto* job = static_cast<Job::HandlePrefix*>(job_arg);
+void QuestBattleTalk::vf02(Job::HandlePrefix* job) {
     Common::OggyBase* target = static_cast<Common::OggyBase*>(job->GetTarget());
     if (!target) {
         return;

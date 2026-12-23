@@ -33,7 +33,7 @@ class QuestBattleTalk : public Menu::OggyBaseSe {
 public:
     QuestBattleTalk();
     virtual ~QuestBattleTalk();
-    void vf02(void* job) override;
+    void vf02(Job::HandlePrefix* job) override;
     void vf03() override;
     void vf04() override;
     void vf09(float elapsed) override;

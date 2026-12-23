@@ -51,7 +51,7 @@ public:
             g_select_stage_menu_service->ReleaseBackground();
         }
     }
-    void vf02(void* job) override;                       // 0x1405ea050, draw job
+    void vf02(Job::HandlePrefix* job) override;                       // 0x1405ea050, draw job
     void vf09(float elapsed) override;                   // 0x1405e9cb0
     void vf14(const OggyEventPrefix* event) override;    // 0x1405e9b50
     void vf17(const OggyEventPrefix* event) override;    // 0x1405e9ba0

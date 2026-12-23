@@ -189,7 +189,7 @@ public:
     OggyBase(int file_count, int slot_count);
     virtual ~OggyBase();
     virtual void vf01(Job::HandlePrefix* job);  // update job, see sub_1402c75d0
-    virtual void vf02(void* job);
+    virtual void vf02(Job::HandlePrefix* job);  // draw job, see SubmitDrawJob
     virtual void vf03();
     virtual void vf04();
     virtual void vf05();
@@ -210,6 +210,10 @@ public:
     void SetRectangleEnabled(int enabled);
     void SetControlWord70(int value);
     void SetFileIndices(int first, int second);
+    // GUESS: name. Submits the draw job (m_jobs58[1], vf02) to job queue `queue`
+    // when none is pending, with the draw priority. The callers use a declaration
+    // of their own under the name sub_1402c7560.
+    void SubmitDrawJob(int queue, int priority);  // 0x1402c7560
     // Copies four representation bytes; existing caller color types stay distinct.
     void SetColorWord(const void* value);
 
