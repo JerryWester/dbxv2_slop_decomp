@@ -6951,6 +6951,11 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Lobby/CharContactListener"
+complete = false
+functions = ["0x1404b54e0", "0x1404b55d0", "0x1404b5690"]
+
+[[unit]]
 name = "Game/Lobby/CharaAi"
 complete = true
 functions = [

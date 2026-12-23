@@ -8840,6 +8840,23 @@ scope_functions = ["0x140482d40", "0x140482e90", "0x140482f00", "0x140482fe0"]
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/CharContactListener"
+band = 3
+reason = "Claim #2263: 3 functions, the largest 0x164 bytes. New unit with the two callbacks of the lobby for the physics library."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Both classes have only one override besides the destructor; the other slots are the library's (0x140abb750, 0x140ab8050, 0x1403103b0, folded empty ones) and were not read. 0x140c7d3d0 is only declared. The destructor of the listener (0x1404b34c0) is not listed."
+scope_functions = ["0x1404b54e0", "0x1404b55d0", "0x1404b5690"]
+class_recovery = "partial"
+recovery_notes = "2/3 exact. The names of the bases, of the arguments and of the two vectors at +0xd0 and +0xe0 are guesses; only what our overrides read is described."
+behavior = "0x1404b55d0 finds the character of a body: the value under key 200, for a handle that is still valid. The listener notes the place where a character touches something that is no character, while it rides or may only walk. The modifier sets a vector of the solver to zero for one of two characters that touch: the player or a led character next to one for which 0x140489100 holds, and a led character next to the player."
+elapsed_hours = 0.5
+iterations = 7
+discoveries = ["#2263: 0x1404b55d0 needs an inline lookup that takes the handle by value and holds the index in 64 bits; without the copy the world stays in rcx.", "#2263: the symbol map had cut the two overrides into fragments."]
+deferred_reason = "CustomMassModifier::vf03 (92.47%, same size): the kind of the second character is in edx and its copy for the switch in r8d, ours are exchanged. Tried: members read directly, both kinds in locals in either order, the kind as an argument of the helper."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Lobby/CharaAi"
 band = 3
 reason = "Issue #1857: how a lobby character moves without a player. All 22 listed functions exact."
