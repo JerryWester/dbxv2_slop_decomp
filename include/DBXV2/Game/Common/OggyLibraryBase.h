@@ -1,6 +1,6 @@
 #pragma once
 #include "Game/Battle/CharacterFileTable.h"
-#include <string>
+#include <stdexcept>  // std::string without <string>, see docs/matching_idioms.md
 
 namespace XG {
 class OggyLibrary;

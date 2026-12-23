@@ -9373,7 +9373,7 @@ functions = [
 
 [[unit]]
 name = "Game/Menu/RecordXvs"
-complete = false
+complete = true
 inline_level = 2
 functions = [
   "0x1405c6750", "0x1405c6910", "0x1405c6d00", "0x1405c6d20",

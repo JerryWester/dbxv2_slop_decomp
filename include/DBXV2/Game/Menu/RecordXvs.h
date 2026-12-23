@@ -1,6 +1,6 @@
 #pragma once
 #include "Game/Menu/OggyBaseSe.h"
-#include <string>
+#include <stdexcept>  // std::wstring without <string>, see docs/matching_idioms.md
 #include <vector>
 
 namespace XG {
@@ -45,7 +45,6 @@ private:
     };
 
     void sub_1405c6a10();                                           // reads the profile, not written
-    void AddStatText(int line, int value, int format);
     void MakeStatText(std::wstring& text, int value, int format);  // 0x1405c7ff0
 
     int m_stats1f0[kStatCount];

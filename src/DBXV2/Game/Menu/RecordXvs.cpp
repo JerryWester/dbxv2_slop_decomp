@@ -5,11 +5,6 @@
 #include "XG/OggyManager.h"
 #include <cstring>
 
-// Out of line in retail.
-namespace std {
-extern template basic_string<wchar_t>& basic_string<wchar_t>::assign(const wchar_t*);
-}
-
 namespace XG { namespace Game { namespace Menu {
 extern void* g_1415681d0;  // menu service
 
@@ -93,23 +88,52 @@ void RecordXvs::SetSubTitle(int id) {
     m_is_changed308 = 1;
 }
 
-__forceinline void RecordXvs::AddStatText(int line, int value, int format) {
-    m_stat_texts210.push_back(L"");
-    MakeStatText(m_stat_texts210[line], value, format);
-}
-
+// Written out line by line: with a helper for the steps cl stops expanding MakeStatText one
+// line too early.
 void RecordXvs::MakeStatTexts() {
     if (m_stat_texts210.size() > 0) return;
     m_stat_texts210.reserve(kStatCount);
     m_stat_texts210.clear();
-    AddStatText(0, m_stats1f0[0], kFormatCount);
-    AddStatText(1, m_stats1f0[1], kFormatCount);
-    AddStatText(2, m_stats1f0[2], kFormat15);
-    AddStatText(3, m_stats1f0[3], kFormatCount);
-    AddStatText(4, m_stats1f0[4], kFormat11);
-    AddStatText(5, m_stats1f0[5], kFormatCount);
-    AddStatText(6, m_stats1f0[6], kFormatCount);
-    AddStatText(7, m_stats1f0[7], kFormatCount);
+    {
+        const int value = m_stats1f0[0];
+        m_stat_texts210.push_back(L"");
+        MakeStatText(m_stat_texts210[0], value, kFormatCount);
+    }
+    {
+        const int value = m_stats1f0[1];
+        m_stat_texts210.push_back(L"");
+        MakeStatText(m_stat_texts210[1], value, kFormatCount);
+    }
+    {
+        const int value = m_stats1f0[2];
+        m_stat_texts210.push_back(L"");
+        MakeStatText(m_stat_texts210[2], value, kFormat15);
+    }
+    {
+        const int value = m_stats1f0[3];
+        m_stat_texts210.push_back(L"");
+        MakeStatText(m_stat_texts210[3], value, kFormatCount);
+    }
+    {
+        const int value = m_stats1f0[4];
+        m_stat_texts210.push_back(L"");
+        MakeStatText(m_stat_texts210[4], value, kFormat11);
+    }
+    {
+        const int value = m_stats1f0[5];
+        m_stat_texts210.push_back(L"");
+        MakeStatText(m_stat_texts210[5], value, kFormatCount);
+    }
+    {
+        const int value = m_stats1f0[6];
+        m_stat_texts210.push_back(L"");
+        MakeStatText(m_stat_texts210[6], value, kFormatCount);
+    }
+    {
+        const int value = m_stats1f0[7];
+        m_stat_texts210.push_back(L"");
+        MakeStatText(m_stat_texts210[7], value, kFormatCount);
+    }
 }
 
 void RecordXvs::MakeStatText(std::wstring& text, int value, int format) {
