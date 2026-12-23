@@ -129,7 +129,7 @@ void HudSub_07::SetSprite(int index, void* provider, void* auxiliary, int part) 
     m_parts110[index] = part;
 }
 
-void HudSub_07::Show() {
+int HudSub_07::Show() {
     for (int i = 0; i < kSprites; ++i) {
         if (kUsed[i] < 0) continue;
         Sprite::Sprite* sprite = m_sprites08[i];
@@ -140,6 +140,7 @@ void HudSub_07::Show() {
     }
     m_flags00 &= ~kFlagHidden;
     m_flags00 |= kFlagShown;
+    return m_flags00;
 }
 
 void HudSub_07::Update() {

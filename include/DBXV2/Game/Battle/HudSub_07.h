@@ -16,7 +16,7 @@ public:
     void Reset();                        // 0x1401bec30
     void Add(int damage, int hits);      // 0x1401bec80
     void SetSprite(int index, void* provider, void* auxiliary, int part);  // 0x1401bed00
-    void Show();                         // 0x1401bedc0
+    int Show();                          // 0x1401bedc0, returns the flags
     void Update();                       // 0x1401bee70
 
 private:
