@@ -1,6 +1,7 @@
 #pragma once
 #include <vector>
 #include "Eva/EmMath.h"
+#include "Game/Common/Fixed16.h"
 
 namespace XG {
 namespace Game {
@@ -22,28 +23,6 @@ struct LobbyMoveParams {
     float m_gravity;      // +0x20
     float m_jumpSpeed;    // +0x24 upward
     float m_jumpGravity;  // +0x28
-};
-
-// GUESS: name. A number of frames in 16.16 fixed point, -1: none.
-struct LobbyFrame {
-    LobbyFrame() {}
-    LobbyFrame(int raw) : m_raw(raw) {}
-    explicit LobbyFrame(float frames) : m_raw(static_cast<int>(frames * 65536.0f)) {}
-    LobbyFrame& operator+=(const LobbyFrame& other) {
-        m_raw += other.m_raw;
-        return *this;
-    }
-    LobbyFrame& operator-=(const LobbyFrame& other) {
-        m_raw -= other.m_raw;
-        return *this;
-    }
-    operator int() const { return m_raw; }
-    float ToSeconds() const {
-        return static_cast<float>(m_raw >> 16) * (1.0f / 60.0f) +
-               static_cast<float>(static_cast<unsigned short>(m_raw)) * (1.0f / (60.0f * 65536.0f));
-    }
-
-    int m_raw;
 };
 
 // GUESS: name. The action (animation) a lobby character plays, ILobbyChara
@@ -126,25 +105,25 @@ struct LobbyCharaAction {
     int m_id;                         // +0x50
     int m_previousId54;               // +0x54
     const Battle::BacEntry* m_entry58;  // +0x58
-    LobbyFrame m_previousFrame60;     // +0x60
-    LobbyFrame m_frame64;             // +0x64
+    Common::Fixed16 m_previousFrame60;     // +0x60
+    Common::Fixed16 m_frame64;             // +0x64
     int m_animationStart68;           // +0x68 whole frames
     unsigned char m_pad6c[0x4];
     const Battle::BacType00Animation* m_animation70;       // +0x70 the current one
     const Battle::BacType00Animation* m_firstAnimation78;  // +0x78
     const Battle::BacType00Animation* m_lastAnimation80;   // +0x80
-    LobbyFrame m_startFrame88;        // +0x88
-    LobbyFrame m_endFrame8c;          // +0x8c
+    Common::Fixed16 m_startFrame88;        // +0x88
+    Common::Fixed16 m_endFrame8c;          // +0x8c
     float m_speed90;                  // +0x90
     float m_riseHoldTime94;           // +0x94 seconds a jump is held before it becomes a rise, 0 = default
     int m_loopCount98;                // +0x98
     int m_unk9c;                      // +0x9c
-    LobbyFrame m_repeatStarta0;       // +0xa0
-    LobbyFrame m_repeatEnda4;         // +0xa4
+    Common::Fixed16 m_repeatStarta0;       // +0xa0
+    Common::Fixed16 m_repeatEnda4;         // +0xa4
     int m_repeatStepsa8;              // +0xa8 GUESS: the steps run for the repeated part too
     int m_unkac;                      // +0xac
-    LobbyFrame m_fixedRepeatStartb0;  // +0xb0 GUESS: replaces the loop of the animation
-    LobbyFrame m_fixedRepeatEndb4;    // +0xb4
+    Common::Fixed16 m_fixedRepeatStartb0;  // +0xb0 GUESS: replaces the loop of the animation
+    Common::Fixed16 m_fixedRepeatEndb4;    // +0xb4
     std::vector<Battle::CancelRange> m_cancelRangesb8;  // +0xb8
     std::vector<Battle::CancelRange> m_cancelRangesd0;  // +0xd0
     int m_unke8;                      // +0xe8

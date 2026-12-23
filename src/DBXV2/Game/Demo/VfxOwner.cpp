@@ -1,6 +1,7 @@
 #include "XG/Heap.h"
 #include "Game/Demo/VfxOwner.h"
 #include "Game/Common/Chara.h"
+#include "Game/Common/Fixed16.h"
 #include "Game/Common/FrameTiming.h"
 #include "Eva/Skeleton.h"
 #include <cmath>
@@ -90,21 +91,11 @@ void VfxOwner::vf11(Eva::EmVector& out) {
     }
 }
 
-namespace {
-
-// A factor in 16.16 fixed point, like Battle::MobStatusTime.
-struct Rate16 {
-    explicit Rate16(float rate) : value(static_cast<int>(rate * 65536.0f)) {}
-    int value;
-};
-
-}  // namespace
-
 Vfx::EffectSfix32 VfxOwner::GetMotionStep() {
     Vfx::EffectSfix32 step(static_cast<int>(Common::GetFrameDelta() * 3932160.0f));
     if (m_chara08 != nullptr) {
-        const Rate16 rate(m_chara08->vf84());
-        step.value = static_cast<int>((static_cast<long long>(rate.value) * step.value) >> 16);
+        const Common::Fixed16 rate(m_chara08->vf84());
+        step.value = static_cast<int>((static_cast<long long>(rate.m_raw) * step.value) >> 16);
     }
     if (sub_1403795a0(dat_1415681e0) != 0) {
         step.value = 0;

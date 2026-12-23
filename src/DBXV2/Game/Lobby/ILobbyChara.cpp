@@ -10,6 +10,7 @@
 #include "Game/Lobby/CharaRide.h"
 #include "Game/Battle/FpfMath.h"
 #include "Game/Common/CharaAnimation.h"
+#include "Game/Common/Fixed16.h"
 #include "Game/Common/FrameTiming.h"
 #include "Game/Common/System/RenderSettings.h"
 #include "Game/Lobby/CharaStateShareBase.h"
@@ -156,12 +157,6 @@ const long long GROUND_NO_LANDING = 0x10;  // in GetGroundKind
 const float NO_WATER_HEIGHT = -9999.0f;
 const float NO_LIMIT_HEIGHT = 99999.0f;
 const int NO_RESOURCE = 0x3ff;
-
-// Frames in 16.16 fixed point, like Battle::MobStatusTime.
-struct LobbyFrames {
-    explicit LobbyFrames(float frames) : value(static_cast<int>(frames * 65536.0f)) {}
-    int value;
-};
 
 enum LobbyCharaBone {
     BONE_UPPER = 4,
@@ -1732,7 +1727,7 @@ void ILobbyChara::vf32() {
 }
 
 void ILobbyChara::vf31(float elapsed) {
-    const LobbyFrames frames(Common::GetRenderFrameRate() * elapsed);
+    const Common::Fixed16 frames(Common::GetRenderFrameRate() * elapsed);
     if (m_unk5a8 != nullptr) {
         m_action630.RunStep(&LobbyCharaAction::sub_140494040);
         if ((m_flags3c8 & 0x2000000) == 0) {
@@ -1758,8 +1753,8 @@ void ILobbyChara::vf31(float elapsed) {
             }
         }
         sub_14048dbc0(elapsed);
-        LobbyFrames step = frames;
-        m_ground5b0->vf06(&step.value);
+        Common::Fixed16 step = frames;
+        m_ground5b0->vf06(&step.m_raw);
     }
 }
 

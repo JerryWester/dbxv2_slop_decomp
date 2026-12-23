@@ -424,12 +424,12 @@ int LobbyCharaAction::Update(float elapsed) {
         } else if (m_animation70 != nullptr) {
             const BacType00Animation* current = m_animation70;
             m_frame64 = current->m_hdr.m_startTime00 << 16;
-            m_frame64 -= LobbyFrame(-animation->m_frame78);
+            m_frame64 -= Common::Fixed16(-animation->m_frame78);
             if (current != m_firstAnimation78) {
                 m_frame64 -= current->m_frameStart10 << 16;
             }
         } else {
-            m_frame64 = LobbyFrame(animation->m_frame78);
+            m_frame64 = Common::Fixed16(animation->m_frame78);
         }
     }
     return isFirst;
@@ -443,7 +443,7 @@ void LobbyCharaAction::RunStep(void (LobbyCharaAction::*step)()) {
     bool isRepeat = (m_flags08 & FLAG_REPEAT) != 0;
     if (isRepeat && m_repeatStepsa8 != 0) {
         m_flags08 &= ~FLAG_REPEAT;
-        LobbyFrame saved = m_previousFrame60;
+        Common::Fixed16 saved = m_previousFrame60;
         m_previousFrame60 = m_repeatStarta0.m_raw - 1;
         (this->*step)();
         m_flags08 |= FLAG_REPEAT;
@@ -585,7 +585,7 @@ void LobbyCharaAction::Move() {
             start = m_startFrame88;
         }
         LobbyMoveStep movement(*item);
-        float time = LobbyFrame(static_cast<int>(frame - start)).ToSeconds();
+        float time = Common::Fixed16(static_cast<int>(frame - start)).ToSeconds();
         if (m_loopCount98 > 0) {
             unsigned int repeatEnd = m_repeatEnda4;
             unsigned int repeatStart = m_repeatStarta0;
@@ -594,7 +594,7 @@ void LobbyCharaAction::Move() {
                 if (count > 0) {
                     unsigned int last = end < repeatEnd ? end : repeatEnd;
                     unsigned int first = start > repeatStart ? start : repeatStart;
-                    time += LobbyFrame(static_cast<int>(last - first)).ToSeconds() * static_cast<float>(count);
+                    time += Common::Fixed16(static_cast<int>(last - first)).ToSeconds() * static_cast<float>(count);
                 }
             }
         }
