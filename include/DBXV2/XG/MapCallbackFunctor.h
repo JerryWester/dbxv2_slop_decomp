@@ -6,6 +6,11 @@ namespace XG {
 class MapObject;
 class MapNode;
 class MapWorld;
+class MapObjectModel;
+struct MapDrawColor;
+namespace Eva {
+class EmDrawContext;
+}
 
 // Callbacks of map objects. Each kind has an interface (RTTI IMap*Functor) and
 // a template around a plain function pointer (RTTI Map*Functor<void>).
@@ -51,6 +56,31 @@ public:
 
 private:
     Callback m_callback;  // +0x08
+};
+
+// Asked before a model is drawn; 0 leaves the model out. The game has it only
+// for member functions (RTTI MapDrawCallbackFunctor<Stage>).
+class IMapDrawCallbackFunctor {
+public:
+    virtual ~IMapDrawCallbackFunctor() {}
+    virtual IMapDrawCallbackFunctor* Clone() const = 0;
+    virtual int Invoke(MapObjectModel* model, Eva::EmDrawContext* context, int flags, const MapDrawColor* color) = 0;
+};
+
+template <class T>
+class MapDrawCallbackFunctor : public IMapDrawCallbackFunctor {
+public:
+    typedef int (T::*Callback)(MapObjectModel* model, Eva::EmDrawContext* context, int flags,
+                               const MapDrawColor* color);
+    MapDrawCallbackFunctor(T* receiver, Callback callback) : m_receiver(receiver), m_callback(callback) {}
+    IMapDrawCallbackFunctor* Clone() const override { return new MapDrawCallbackFunctor(m_receiver, m_callback); }
+    int Invoke(MapObjectModel* model, Eva::EmDrawContext* context, int flags, const MapDrawColor* color) override {
+        return (m_receiver->*m_callback)(model, context, flags, color);
+    }
+
+private:
+    T* m_receiver;        // +0x08
+    Callback m_callback;  // +0x10
 };
 
 // Told when a part comes off its object.

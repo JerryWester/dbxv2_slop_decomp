@@ -23,6 +23,7 @@
 #include "Game/Vfx/Manager.h"
 #include "Job/Functor.h"
 #undef GetObject
+#include "XG/MapCallbackFunctor.h"
 #include "XG/MapEvent.h"
 #include "XG/MapLight.h"
 #include "XG/MapObject.h"
@@ -63,15 +64,8 @@ extern template class RENDERPASS_API Singleton<Game::Common::Scene>;
 extern std::vector<IMapEventFunctor*> g_141587868;
 extern int g_141587860;                 // number of the next map event functor
 extern std::vector<MapWorld*> g_141587a58;
-void sub_140338ac0(MapObject* object, const Eva::EmMatrix& matrix, int arg);
-void sub_14032e880(MapNode* node, const Eva::EmMatrix* matrix, float delta, int flag);
-int sub_140346590(MapWorld* world);     // GUESS: whether its files are ready
 int sub_14033b880(const Eva::EmCamera* camera, float arg);
-void sub_140339090(MapObject* object, const Eva::EmCamera* camera, float rate, int arg3, int arg4, int arg5);
-void sub_140339550(MapObject* object, MapShadow* shadow, float rate, int arg3, int arg4, int arg5);
 void sub_14020ef00(MapPhysicsWorld* world, float delta);
-void sub_14034a750(MapWorld* world, Job::QueuePrefix* queue, float delta, int arg3, int arg4, int arg5);
-int sub_140342b10(int kind);  // the bit of a material flag
 
 // What the draw functions take as a MapDrawColor: retail sets it up as five bytes.
 struct MapDrawFlags {
@@ -80,27 +74,6 @@ struct MapDrawFlags {
     unsigned char m_unknown2;
     unsigned char m_unknown3;
     unsigned char m_unknown4;
-};
-void sub_140333db0(MapObject* object, Eva::EmDrawContext* context, int flags, const MapDrawColor* color, int count);
-void sub_140334e10(MapObject* object, Eva::EmDrawContext* context, int custom, const MapDrawColor* color, int arg);
-
-// Draws through a member function (RTTI name). GUESS: the names of the slots.
-struct IMapDrawCallbackFunctor {
-    virtual ~IMapDrawCallbackFunctor() {}
-    virtual IMapDrawCallbackFunctor* Clone() const = 0;
-    virtual void Invoke(void* arg) = 0;
-};
-template <class T>
-class MapDrawCallbackFunctor : public IMapDrawCallbackFunctor {
-public:
-    typedef void (T::*Callback)(void* arg);
-    MapDrawCallbackFunctor(T* receiver, Callback callback) : m_receiver(receiver), m_callback(callback) {}
-    virtual IMapDrawCallbackFunctor* Clone() const { return new MapDrawCallbackFunctor(m_receiver, m_callback); }
-    virtual void Invoke(void* arg);
-
-private:
-    T* m_receiver;
-    Callback m_callback;
 };
 
 // An event action of the game (RTTI name). The body of Invoke is not written.
@@ -118,10 +91,7 @@ private:
     Callback m_callback;
 };
 
-int sub_140337480(const MapObject* object);  // the index of an object in its map
 MapWorld* sub_140343dd0(const void* data, const char* directory, int index, MapFile* file);  // makes a map
-void sub_140342ea0(MapWorld* world, HavokWorld* physics);
-void sub_140342fc0(MapWorld* world, HavokWorld* physics);
 
 // Only what the physics library is asked for here; GUESS: names.
 struct StageWorldInfo {
@@ -445,9 +415,9 @@ int Stage::IsReady() {
     }
     PrepareArea(&m_main, 27);
     for (int i = 0; i < sizeof(m_areas) / sizeof(m_areas[0]); ++i) PrepareArea(&m_areas[i], i + 28);
-    if (m_main.m_world08 && !sub_140346590(m_main.m_world08)) return 0;
+    if (m_main.m_world08 && !m_main.m_world08->UpdateLoad()) return 0;
     for (int i = 0; i < sizeof(m_areas) / sizeof(m_areas[0]); ++i) {
-        if (m_areas[i].m_world08 && !sub_140346590(m_areas[i].m_world08)) return 0;
+        if (m_areas[i].m_world08 && !m_areas[i].m_world08->UpdateLoad()) return 0;
     }
     return 1;
 }
@@ -571,11 +541,11 @@ void Stage::MoveLinks(float delta) {
         model->SetMatrix(matrix);
         if (physical) {
             for (int j = 0; j < target->m_part_num; ++j) {
-                if (MapNode* node = target->sub_140337380(j)) sub_14032e880(node, &matrix, delta, 1);
+                if (MapNode* node = target->sub_140337380(j)) node->MoveBodies(&matrix, delta, 1);
             }
             continue;
         }
-        if (!IsEqual(target->m_matrix, source->m_matrix)) sub_140338ac0(target, source->m_matrix, 1);
+        if (!IsEqual(target->m_matrix, source->m_matrix)) target->SetMatrix(source->m_matrix, 1);
         Eva::Skeleton* moved = model->m_skeletons[0];
         // Battle::SetTransformFromMatrix, expanded.
         Eva::Transform& transform = moved->GetNodeLocalTransform(0);
@@ -710,8 +680,8 @@ void Stage::AnimateObject(MapObject* object) {
     Common::Scene* scene = Common::Scene::GetInstancePtr();
     const Eva::EmCamera* camera = scene ? scene->GetMainCamera() : nullptr;
     Common::MapShadowManager* shadows = g_141568248;
-    if (camera) sub_140339090(object, camera, 1.0f, -1, 1, 1);
-    if (shadows) sub_140339550(object, shadows->GetShadow(), 1.0f, -1, 1, 1);
+    if (camera) object->UpdateView(const_cast<Eva::EmCamera*>(camera), 1.0f, -1, 1, 1);
+    if (shadows) object->TestShadow(shadows->GetShadow(), 1.0f, -1, 1, 1);
 }
 
 void Stage::EnableObject(const char* name, int enable) {
@@ -763,7 +733,7 @@ void Stage::UpdatePhysics(float delta) {
 }
 
 void Stage::StepWorld(float delta) {
-    if (MapWorld* world = GetWorld()) sub_14034a750(world, GetSection(16), delta, 0, 0, 0);
+    if (MapWorld* world = GetWorld()) world->QueueObjectUpdate(reinterpret_cast<MapJobQueue*>(GetSection(16)), delta, 0, 0, 0);
 }
 
 void Stage::QueueUpdate(float delta) {
@@ -899,7 +869,7 @@ void Stage::DrawListJob(Job::HandlePrefix* job) {
                 // GUESS: the second entry holds the number, not an object.
                 node = static_cast<int>(reinterpret_cast<__int64>(list->at(1)));
             }
-            sub_140333db0(object, context, 0x71, reinterpret_cast<const MapDrawColor*>(&color), node);
+            object->DrawList(context, 0x71, reinterpret_cast<const MapDrawColor*>(&color), node);
         }
         device->PopPriority();
     }
@@ -917,7 +887,7 @@ void DrawListUnculled(Eva::EmDrawContext* context, void* arg) {
     Eva::EmCullMode mode;
     context->GetGeDeviceContext()->GetCullMode(mode);
     context->GetGeDeviceContext()->SetCullMode(static_cast<Eva::EmCullMode>(0));
-    sub_140334e10(object, context, 1, reinterpret_cast<const MapDrawColor*>(&color), 0);
+    object->DrawShadowList(context, 1, reinterpret_cast<const MapDrawColor*>(&color), 0);
     context->GetGeDeviceContext()->SetCullMode(mode);
 }
 
@@ -941,7 +911,7 @@ void DrawListMaterials(Eva::EmDrawContext* context, void* arg) {
     Eva::EmCullMode mode;
     context->GetGeDeviceContext()->GetCullMode(mode);
     context->GetGeDeviceContext()->SetCullMode(static_cast<Eva::EmCullMode>(0));
-    sub_140334e10(object, context, 1, reinterpret_cast<const MapDrawColor*>(&color), 0);
+    object->DrawShadowList(context, 1, reinterpret_cast<const MapDrawColor*>(&color), 0);
     context->GetGeDeviceContext()->SetCullMode(mode);
 }
 
@@ -950,7 +920,7 @@ void DrawList(Eva::EmDrawContext* context, void* arg) {
     MapObject* object = list->at(0);
     if (object->m_flags & 0x40) list->at(1);
     MapDrawFlags color = {0, 0};
-    sub_140334e10(object, context, 0, reinterpret_cast<const MapDrawColor*>(&color), 0);
+    object->DrawShadowList(context, 0, reinterpret_cast<const MapDrawColor*>(&color), 0);
 }
 
 void Stage::DrawModelListJob(Job::HandlePrefix* job) {
@@ -974,7 +944,7 @@ void Stage::DrawModelListJob(Job::HandlePrefix* job) {
             Remove(job);
             return;
         }
-        const unsigned int flag = sub_140342b10(1);
+        const unsigned int flag = MapWorld::GetMaterialFlag(1);
         int kind = (model->m_unknown1b8 & 1) << 1;
         kind |= object->HasMaterialFlag(flag) != 0;
         if (object->m_flags & 0x1000) kind = 4;
@@ -1039,7 +1009,7 @@ void Stage::DrawModelJob(Job::HandlePrefix* job) {
         Remove(job);
         return;
     }
-    const unsigned int flag = sub_140342b10(1);
+    const unsigned int flag = MapWorld::GetMaterialFlag(1);
     Eva::EmDraw* draw = Eva::EmDraw::GetInstance();
     Eva::EmDrawContext* context = draw->GetContext(job->GetContextId());
     int kind = (model->m_unknown1b8 & 1) << 1;
@@ -1151,13 +1121,13 @@ int OnLinkEvent(MapWorld* world, const MapProperties* action, unsigned int, MapO
     // "@self" is the object of the event.
     MapObject* source = strcmp(object_name, "@self") == 0 ? object : world->FindObject(object_name);
     if (!source) return 0;
-    const int source_index = sub_140337480(source);
+    const int source_index = source->GetIndex();
     const int node = GetMapInt(action, 1);
     const char* name = GetMapString(action, 2);
     if (!name) return 0;
     MapObject* target = world->FindObject(name);
     if (!target) return 0;
-    stage->AddLink(source_index, node, sub_140337480(target));
+    stage->AddLink(source_index, node, target->GetIndex());
     return 1;
 }
 
@@ -1223,14 +1193,11 @@ void Stage::CreateArea(Area* area) {
         auto begin = area->m_world08->m_objects.begin();
         std::for_each(begin, end, [this](MapObject* object) {
             if (!object) return;
-            // The member itself is the pointer to the callback.
-            IMapDrawCallbackFunctor*& callback =
-                reinterpret_cast<IMapDrawCallbackFunctor*&>(object->m_unknown218);
-            if (callback) {
-                delete callback;
-                callback = nullptr;
+            if (object->m_unknown218) {
+                delete object->m_unknown218;
+                object->m_unknown218 = nullptr;
             }
-            callback = new (nullptr, -1, nullptr)
+            object->m_unknown218 = new (nullptr, -1, nullptr)
                 MapDrawCallbackFunctor<Stage>(this, &Stage::DrawObjectCallback);
         });
     }
@@ -1264,8 +1231,8 @@ void Stage::CreateArea(Area* area) {
         }
         if (area->m_physics00) {
             reinterpret_cast<MapPhysicsWorld*>(area->m_physics00)->m_monitor.Lock();
-            sub_140342fc0(area->m_world08, area->m_physics00);
-            sub_140342ea0(area->m_world08, area->m_physics00);
+            area->m_world08->SetGravity(reinterpret_cast<MapPhysicsWorld*>(area->m_physics00));
+            area->m_world08->SetCollisionFilter(reinterpret_cast<MapPhysicsWorld*>(area->m_physics00));
             reinterpret_cast<MapPhysicsWorld*>(area->m_physics00)->m_monitor.Unlock();
         }
     }

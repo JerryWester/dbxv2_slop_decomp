@@ -17578,7 +17578,7 @@
 0x140385540 0x5f ?UpdatePhysics@Stage@Demo@Game@XG@@QEAAXM@Z kind=func  # #1971 guess
 0x1403855a0 0x74 ?StepWorld@Stage@Demo@Game@XG@@QEAAXM@Z kind=func  # #1971 guess
 0x140385620 0xdb ?QueueUpdate@Stage@Demo@Game@XG@@QEAAXM@Z kind=func  # #1971 guess
-0x140385700 0x5e ?Clone@?$MapDrawCallbackFunctor@VStage@Demo@Game@XG@@@XG@@UEBAPEAUIMapDrawCallbackFunctor@2@XZ kind=func  # #1971 guess
+0x140385700 0x5e ?Clone@?$MapDrawCallbackFunctor@VStage@Demo@Game@XG@@@XG@@UEBAPEAVIMapDrawCallbackFunctor@2@XZ kind=func  # #1971 guess
 0x140385760 0x251 ?PrepareArea@Stage@Demo@Game@XG@@AEAAXPEAUArea@1234@H@Z kind=func  # #1982 guess
 0x1403859c0 0x1cc ?DrawListJob@Stage@Demo@Game@XG@@QEAAXPEAUHandlePrefix@Job@4@@Z kind=func  # #1971 guess
 0x140385b90 0x21a ?DrawModelListJob@Stage@Demo@Game@XG@@QEAAXPEAUHandlePrefix@Job@4@@Z kind=func  # #1971 guess

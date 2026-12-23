@@ -28,13 +28,6 @@ extern template void _Destroy_range<allocator<vector<void*>>>(vector<void*>*, ve
 
 namespace XG {
 
-// Asked before a model is drawn; 0 leaves the model out. Demo/Stage.cpp declares it for itself.
-struct IMapDrawCallbackFunctor {
-    virtual ~IMapDrawCallbackFunctor() {}
-    virtual IMapDrawCallbackFunctor* Clone() const = 0;
-    virtual int Invoke(MapObjectModel* model, Eva::EmDrawContext* context, int flags, const MapDrawColor* color) = 0;
-};
-
 // Bodies that are not part of this unit; the names carry the address.
 void* sub_1403030c0(MapPhysicsWorld* world, int kind);
 void sub_140c80c50(MapPhysicsWorld* physics, const MapBodyId* body, int arg3, int arg4, int arg5);

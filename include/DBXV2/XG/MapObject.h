@@ -10,7 +10,7 @@
 #include "XG/MapResource.h"
 
 namespace XG {
-struct IMapDrawCallbackFunctor;
+class IMapDrawCallbackFunctor;
 
 class MapObject;
 class MapWorld;

@@ -149,7 +149,8 @@ private:
     void SetupArea(Area* area, MapWorld* world);                   // 0x140386210
     void CreateArea(Area* area);                                   // 0x1403866a0
     void PrepareArea(Area* area, int map);                        // 0x140385760
-    void DrawObjectCallback(void* arg);     // 0x14026a0a0 (folded), called only. GUESS: name
+    // 0x14026a0a0 (folded), called only. GUESS: name
+    int DrawObjectCallback(MapObjectModel* model, Eva::EmDrawContext* context, int flags, const MapDrawColor* color);
     void AnimateObject(MapObject* object);  // 0x1403850b0
     // Bodies that retail has both as a function and expanded in a caller.
     void ReleaseImpl();
