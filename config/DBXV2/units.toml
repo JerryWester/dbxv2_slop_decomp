@@ -2386,6 +2386,18 @@ name = "Game/Quest/QuestShenronObject"
 functions = ["0x1407c2c10", "0x1407c2c90", "0x1407c2d90", "0x1407c2de0", "0x1407c2ea0", "0x1407c2eb0"]
 
 [[unit]]
+name = "Game/Quest/QuestTalkManager"
+complete = true
+inline_level = 2
+functions = [
+  "0x140803860", "0x1408039e0", "0x140803b20", "0x140803b60",
+  "0x140803b70", "0x140803c30", "0x140803ca0", "0x140803db0",
+  "0x140803e40", "0x140803ec0", "0x140803f70", "0x140804040",
+  "0x1408043d0", "0x140804480", "0x140804490", "0x140804640",
+  "0x140804860",
+]
+
+[[unit]]
 name = "Game/Quest/QuestVoice"
 complete = false
 functions = [

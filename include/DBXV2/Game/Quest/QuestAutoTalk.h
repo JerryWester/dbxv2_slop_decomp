@@ -21,6 +21,11 @@ public:
     QuestAutoTalk();
     virtual ~QuestAutoTalk();
 
+    // GUESS: names.
+    void Load();    // 0x1407b4190 reads the conditions of the quest
+    void Update();  // 0x1407b44c0
+    void Clear();   // 0x1401d9360 (folded with HudMessageObserver::ClearRequests)
+
 private:
     void stateFunc0();  // 0x1407b47a0
     void stateFunc1();  // 0x1407b4bc0

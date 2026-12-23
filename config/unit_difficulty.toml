@@ -12971,6 +12971,21 @@ discoveries = ["#1708: methods of Mob that are passed as pointers carry an adjus
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/QuestTalkManager"
+band = 3
+reason = "Small state machine over a list of requests; std::list, a Monitor guard and four owned objects (#2336)."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x140803860", "0x1408039e0", "0x140803b20", "0x140803b60", "0x140803b70", "0x140803c30", "0x140803ca0", "0x140803db0", "0x140803e40", "0x140803ec0", "0x140803f70", "0x140804040", "0x1408043d0", "0x140804480", "0x140804490", "0x140804640", "0x140804860"]
+scope_notes = "Reviewed in #2336: constructor, deleting destructor and every method that the constructor, the callers and the address block 0x140803860-0x1408048ac show. 0x140803810 is the node allocation of std::list and stays out."
+class_recovery = "partial"
+recovery_notes = "Layout 0x00-0xa7 is complete and every known method is written. Names are guesses from what the bodies do, except the class name (RTTI). The members of QuestCommonTalk and QuestDialogueTalk are still opaque; TalkRequest::value is copied through without a known meaning."
+behavior = "Queue of the lines that a mission shows. An interrupting request deletes waiting remarks and dialogues, stops the current line and goes to the front; a waiting request goes to the end, or is dropped if a waiting line has a higher priority. Update starts the next line when the panel is free, keeps 1 s between remarks and deletes remarks after 3 s."
+iterations = 4
+discoveries = ["In the request path that waits its turn, the loop that deletes lines never runs: the search before it either returns or ends at the end of the list.", "inline_level = 2 because Update holds the bodies of StopAll and ClearAutoTalk, which also exist as functions."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/EventTable"
 band = 3
 reason = "Issue #410: DBXV2 prospective exploration rank 1176 (band 3, effort 13.35, low confidence; ready=0, rebuild=0; skipped Game/Menu/* and Game/Battle/TtlBtlHudResult while #403 Game/Menu/OggyBase is open). Both functions (??_GEventTable 60B, ~EventTable 415B; 475/475 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."

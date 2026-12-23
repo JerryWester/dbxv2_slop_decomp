@@ -39,6 +39,20 @@ public:
     void vf09(float elapsed) override;
     virtual void vf11(Eva::EmDrawContext* ctx) override;
 
+    // Used by QuestTalkManager. GUESS: names from what the bodies do.
+    int GetState() const { return m_state208; }
+    int IsFree();                          // 0x1407b64a0 the panel shows nothing
+    int IsChoiceMade(int talk);            // 0x1407b64c0 talk is in m_vec260
+    int IsTalkFinished(int talk);          // 0x1407b64f0 talk is in m_vec248
+    int IsStockLineFinished(int line);     // 0x1407b6520 line is in m_vec278
+    void AddFinishedTalk(int talk);        // 0x1407b6770
+    void StartNpcTalk(int talk, int line, int cast, int value);  // 0x1407b6870
+    void StartGreeting(int cast);          // 0x1407b6ae0
+    void Start(int table, int talk, int state, int line, int speaker, int costume, int face,
+               int cast, int value, int entry);  // 0x1407b7090
+    void StartStockLine(int line);         // 0x1407b7550
+    void Stop(int advance, int stop_voice) { sub_1407b5800(advance, stop_voice); }
+
 private:
     void sub_1407b5410();                 // GUESS: state handlers, external.
     void sub_1407b5800(int first, int second);
