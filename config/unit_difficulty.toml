@@ -13932,6 +13932,28 @@ discoveries = ["#1928: sprite loops of these HUD classes: a combined test (parts
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/HudSub_22"
+band = 3
+reason = "Claim #1951: 13 functions, the largest with 1012 and 923 bytes; no containers, strings only as local values."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x1401c3d90..0x1401c4d8a, member of HudCockpit at +0x1b870, size 0x1e8. 0x1401c4c10 is a string template that many modules share and is left out. 0x1401c43a0 is folded with a setter that Quest calls."
+scope_functions = ["0x1401c3d90", "0x1401c3eb0", "0x1401c3f30", "0x1401c3f80", "0x1401c4060", "0x1401c40f0", "0x1401c42b0", "0x1401c4380", "0x1401c43a0", "0x1401c43b0", "0x1401c4470", "0x1401c4810", "0x1401c4cb0"]
+class_recovery = "partial"
+recovery_notes = "Layout and all methods are written. No RTTI; all names are guesses. The member at +0x1e4 is only cleared."
+behavior = "A message of the battle display with a button next to it. It has a normal and a gray style and four phases (enter, wait, leave, close), each a range of frames of a sprite. The owner can set the place inside of the waiting phase. The texts are placed at nodes of the sprites."
+discoveries = [
+  "GetRange: a signed index compared with an unsigned count from sizeof keeps the loop, which cl then unrolls by eight with a 32-bit counter and an unsigned jump, as in retail. With an unsigned index cl expands the loop completely and copies the floats through xmm registers.",
+  "DrawSprites and Update: one local pointer for each sprite of the loop; the places are in a switch.",
+  "InitTexts: retail has basic_string::assign expanded for the first part of the gray text, down to the allocation with a constant size. cl calls assign in ours. A default string with += gave a call as well.",
+  "Update: only the registers of the phase and of the played sprite are exchanged (ebx/rsi). Locals for style and phase at the top were worse.",
+  "Constructor: only the registers of the object and of the pointer of the first loop are exchanged (rdi/rbx). memset for the nodes and a loop over references gave no better result.",
+  "IsPhaseDone: same size; retail has the block that returns 1 before the call of GetRange and returns 0 from a register. Four forms of the conditions gave the block at the end or other code.",
+]
+deferred_reason = "Update (96%), IsPhaseDone (59%), the constructor (54%) and InitTexts (8%) are partial, see the discoveries."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/HudSub_39"
 band = 3
 reason = "Claims #1946 and #1954: 8 functions, the largest with 654 and 387 bytes; a deque and an unordered_map."

@@ -14,6 +14,7 @@
 #include "Game/Battle/HudSub_14.h"
 #include "Game/Battle/HudSub_20.h"
 #include "Game/Battle/HudSub_21.h"
+#include "Game/Battle/HudSub_22.h"
 #include "Game/Battle/HudSub_39.h"
 #include "Game/Battle/HudText.h"
 #include "XG/Heap.h"
@@ -52,7 +53,6 @@ struct HudSub_18 {  // dtor sub_140041a50
     size_t m_cap;
 };
 struct HudSub_19 { HudSub_19(); ~HudSub_19(); unsigned char m_data[0x148]; };  // sub_1401ad510
-struct HudSub_22 { HudSub_22(); ~HudSub_22(); unsigned char m_data[0x1e8]; };  // sub_1401c3eb0
 struct HudSub_23 { HudSub_23(); ~HudSub_23(); unsigned char m_data[0x2ff0]; };  // sub_1401df6c0
 struct HudSub_24 { HudSub_24(); ~HudSub_24(); unsigned char m_data[0x7a0]; };  // XG::Game::Menu::Talk::Talk_ctor_or_dtor_2
 struct HudSub_25 { HudSub_25(); ~HudSub_25(); unsigned char m_data[0x4c0]; };  // XG::Game::Menu::Infomation::Infomation_ctor_or_dtor_2
