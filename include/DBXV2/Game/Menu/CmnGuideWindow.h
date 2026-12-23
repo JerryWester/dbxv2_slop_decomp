@@ -1,7 +1,7 @@
 #pragma once
 #include "Game/Menu/OggyBaseSe.h"
 #include <cstdint>
-#include <string>
+#include <stdexcept>  // std::wstring without <string>, see docs/matching_idioms.md
 
 namespace XG { namespace Game { namespace Menu {
 // Help text window (GUIDEWINDOW.iggy) shared by the menus. RTTI names
