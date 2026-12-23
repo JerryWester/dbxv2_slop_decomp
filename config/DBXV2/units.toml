@@ -7874,6 +7874,16 @@ complete = true
 functions = ["0x1407af090", "0x1407af260", "0x1407af2c0", "0x1407af380", "0x1407af3a0", "0x1407af4d0"]
 
 [[unit]]
+name = "Game/Menu/PopupRuleUI"
+complete = true
+inline_level = 2
+functions = [
+  "0x14058ddd0", "0x14058de50", "0x14058def0", "0x14058dfb0",
+  "0x14058e070", "0x14058e120", "0x14058e1d0", "0x14058e2b0",
+  "0x14058e350",
+]
+
+[[unit]]
 name = "Game/Menu/PopupSort"
 complete = true
 inline_level = 2

@@ -17069,6 +17069,22 @@ discoveries = ["The input is loaded with an unaligned load and the result is sto
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/PopupRuleUI"
+band = 2
+reason = "#1899: 9 functions, the largest with 209 bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1899: RTTI names OggyBaseSe as the only parent, vtable 0x1410c32e8. The unit has all functions from the constructor to SetTitle; vf09, vf11, IsLoaded, Start and End are folded with those of other classes. 0x14058e3f0 belongs to PopupSort."
+scope_functions = ["0x14058ddd0", "0x14058de50", "0x14058def0", "0x14058dfb0", "0x14058e070", "0x14058e120", "0x14058e1d0", "0x14058e2b0", "0x14058e350"]
+class_recovery = "partial"
+recovery_notes = "#1899: all functions are written, the methods are named after the functions of the movie. What the two texts of SetContent are is open."
+behavior = "Movie of the popup with the rules of a battle (POPUP_RULE.iggy): loads the files, looks up the seven functions of the movie and passes on title, number and texts of the entries."
+elapsed_hours = 0.03
+iterations = 2
+discoveries = ["#1899: the seven names of the movie functions are in the table at 0x1414bc8d0.", "#1899: the numbers go to SetInt64 without sign, so the arguments are unsigned."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/PopupSort"
 band = 2
 reason = "#1600: exploration queue, class expansion of the deleting-destructor-only class. 10/10 functions exact with MSVC v141 and inline_level 2."
