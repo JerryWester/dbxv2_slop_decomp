@@ -13,6 +13,7 @@
 #include "Game/Battle/MobVfxParam.h"
 #include "Game/Common/AvatarDataManager.h"
 #include "Game/Common/Chara.h"
+#include "Game/Common/CharaParamFiles.h"
 #include "Game/Common/SceneShaderParam.h"
 #include "Game/Demo/Camera.h"
 #include "Game/Demo/Caption.h"
@@ -90,7 +91,6 @@ struct GivenMob {
     Common::IChara* m_chara4d8;
 };
 const AuraRecord* sub_14085c550(const AuraFile* file, int code, int costume);
-const void* sub_1402c5560(const void* table, int code);
 int sub_1402900d0(int chara);
 
 // The commands of a cutscene file. The arguments are offsets into the text
@@ -628,11 +628,12 @@ void CommandAura(const char* texts, const CommandArg* args, int count) {
     const int flag = GetInt(texts, args, count, 2);
     Actor* actors = GetActors();
     const AuraFile* file = static_cast<const AuraFile*>(SystemResourceManager::GetInstancePtr()->GetFile1());
-    const void* charas = g_mob_files->GetFile(0);
+    const Common::CharaModelSpecFile* charas =
+        reinterpret_cast<const Common::CharaModelSpecFile*>(g_mob_files->GetFile(0));
     if (actors == nullptr) return;
-    const void* record = sub_1402c5560(charas, actors->GetCode(index));
+    const Common::CharaModelSpec* spec = Common::FindCharaModelSpec(charas, actors->GetCode(index));
     Vfx::IVfxOwner* owner = static_cast<Vfx::IVfxOwner*>(actors->GetUnknown50(index));
-    if (record == nullptr || owner == nullptr) return;
+    if (spec == nullptr || owner == nullptr) return;
 
     int type = 0;
     const int costume = actors->GetUnknown28(index);
