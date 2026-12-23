@@ -266,7 +266,7 @@ struct CharaUnk30 {
     virtual void vf01();                                           // [1]
     virtual void SetFile(int slot, const char* path, int length);  // [2] 0x140298650
     virtual void Unload();                                         // [3] 0x140299490
-    virtual void vf04();                                           // [4]
+    virtual void vf04(int index);                                  // [4] resets one of slot 2's files
     virtual void Poll();                                           // [5] 0x140297ac0
     virtual ~CharaUnk30();                                         // [6] deleting 0x140297880
 
