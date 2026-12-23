@@ -47,6 +47,8 @@ struct GlobalPause1415681E0Sub90 {
 };
 
 struct GlobalPause1415681E0Sub18 {
+    GlobalPause1415681E0Sub90* GetSub90() const { return m_unk90; }
+
     unsigned char m_pad00[0x90];
     GlobalPause1415681E0Sub90* m_unk90;  // 0x90
 };
@@ -54,10 +56,7 @@ struct GlobalPause1415681E0Sub18 {
 struct GlobalPause1415681E0 {
     int GetFlag();               // 0x1400431a0
     GlobalPause1415681E0Sub90* GetSub90() const {
-        if (m_unk18 == nullptr) {
-            return nullptr;
-        }
-        return m_unk18->m_unk90;
+        return m_unk18 != nullptr ? m_unk18->GetSub90() : nullptr;
     }
 
     unsigned char m_pad00[0x18];
@@ -203,6 +202,19 @@ ParticleContainer::ParticleContainer(ResourceContainer* resource)
     m_random.SetSeed(count);
 }
 
+// Whether an effect counts for the limit of the parameters. GUESS: the counting
+// loop calls a predicate, the removing loop has the test written out; only this
+// gives the code of both.
+static inline int IsLimited(const Effect* effect, const SpawnParams* params) {
+    if (effect->IsActive() == 0) return 0;
+    if ((effect->m_flags152 & 0x20u) == 0) return 0;
+    return effect->GetId() == static_cast<int>(params->m_unk00);
+}
+
+// GUESS: a macro as in the Windows headers; it repeats the inner maximum, which
+// an inline function would not do.
+#define VFX_MAX(a, b) (((a) > (b)) ? (a) : (b))
+
 void ParticleContainer::vf00(const SpawnEntry* entry, const SpawnParams* params, int group) {
     MonitorLock lock(m_monitor);
     if (m_used_count >= m_free_pool.size()) {
@@ -218,22 +230,14 @@ void ParticleContainer::vf00(const SpawnEntry* entry, const SpawnParams* params,
         if (params->m_unk08 != nullptr) {
             static_cast<VfxOwnerPrefix*>(params->m_unk08)->GetScale(&owner_scale);
         }
-        float max_xy = owner_scale.y > owner_scale.x ? owner_scale.y : owner_scale.x;
-        float z = owner_scale.z;
-        if (!(max_xy > z)) {
-            max_xy = z;
-        }
-        scale *= max_xy;
+        scale *= VFX_MAX(VFX_MAX(owner_scale.x, owner_scale.y), owner_scale.z);
     }
 
     if ((entry->m_flags24 & (1u << 21)) != 0) {
         Eva::EmVector bone_scale = Eva::EmMathConst::vOne;
         if (params->m_unk08 != nullptr) {
             VfxOwnerPrefix* owner = static_cast<VfxOwnerPrefix*>(params->m_unk08);
-            const char* bone_name = nullptr;
-            if (entry->m_bone_name_offset != 0) {
-                bone_name = reinterpret_cast<const char*>(entry) + entry->m_bone_name_offset;
-            }
+            const char* bone_name = entry->GetBoneName();
             int bone_idx = owner->FindBoneIndex(bone_name);
             if (entry->m_attach_type == 2) {
                 if (bone_idx > 0) {
@@ -243,12 +247,7 @@ void ParticleContainer::vf00(const SpawnEntry* entry, const SpawnParams* params,
                 static_cast<VfxOwnerPrefix*>(params->m_unk08)->GetBoneScale(&bone_scale, 0);
             }
         }
-        float max_xy = bone_scale.y > bone_scale.x ? bone_scale.y : bone_scale.x;
-        float z = bone_scale.z;
-        if (!(max_xy > z)) {
-            max_xy = z;
-        }
-        scale *= max_xy;
+        scale *= VFX_MAX(VFX_MAX(bone_scale.x, bone_scale.y), bone_scale.z);
     }
 
     if (dat_1415681c0 != nullptr && dat_1415681c0->IsBattleScaleEnabled() != 0 &&
@@ -298,11 +297,10 @@ void ParticleContainer::vf00(const SpawnEntry* entry, const SpawnParams* params,
         for (; it != end; ++it) {
             Particle* p = *it;
             if (p->IsActive() != 0 && p->vf15() != 0 && (p->m_flags152 & 4u) != 0 &&
-                p->m_id88 == static_cast<int>(params->m_unk00) && !(p->m_fade_timer > 0.0f)) {
+                p->GetId() == static_cast<int>(params->m_unk00) && !(p->GetFadeTimer() > 0.0f)) {
                 Eva::EmVector diff;
                 diff.v = _mm_sub_ps(p->vf22()->Row(3).v, params->m_vec10.v);
-                float yy = diff.y * diff.y;
-                float dist_sq = (yy + diff.x * diff.x) + diff.z * diff.z;
+                float dist_sq = diff.x * diff.x + diff.y * diff.y + diff.z * diff.z;
                 if (dist_sq < 4.0f) {
                     p->m_fade_timer = 0.5f;
                     p->m_fade_duration = 0.5f;
@@ -318,9 +316,7 @@ void ParticleContainer::vf00(const SpawnEntry* entry, const SpawnParams* params,
         std::list<Particle*>::iterator end = m_active_list.end();
         for (; it != end; ++it) {
             Particle* p = *it;
-            int match = (p->IsActive() != 0 && (p->m_flags152 & 0x20u) != 0 &&
-                         p->m_id88 == static_cast<int>(params->m_unk00));
-            if (match != 0) {
+            if (IsLimited(p, params)) {
                 ++active_count;
             }
         }
@@ -333,7 +329,7 @@ void ParticleContainer::vf00(const SpawnEntry* entry, const SpawnParams* params,
             while (erase_it != erase_end) {
                 Particle* p = *erase_it;
                 if (p->IsActive() != 0 && (p->m_flags152 & 0x20u) != 0 &&
-                    p->m_id88 == static_cast<int>(params->m_unk00)) {
+                    p->GetId() == static_cast<int>(params->m_unk00)) {
                     p->vf00();
                     erase_it = m_active_list.erase(erase_it);
                     m_free_pool[--m_used_count] = p;
@@ -509,22 +505,18 @@ void ParticleContainer::vf07(void* owner, int value) {
     }
 }
 
+// The first operand is a copy, as in the exact TraceContainer::vf18.
+static inline bool equalsVec(Eva::EmVector a, const Eva::EmVector& b) {
+    return a.x == b.x && a.y == b.y && a.z == b.z && a.w == b.w;
+}
+
 int ParticleContainer::vf18(void*) {
     MonitorLock lock(m_monitor);
-    std::list<Particle*>::iterator it = m_active_list.begin();
-    std::list<Particle*>::iterator end = m_active_list.end();
-    for (; it != end; ++it) {
+    for (std::list<Particle*>::iterator it = m_active_list.begin(); it != m_active_list.end(); ++it) {
         Particle* p = *it;
-        if (p != nullptr) {
-            Eva::EmVector v0 = p->m_vecB0;
-            const Eva::EmVector& w = Eva::EmMathConst::vW;
-            if (v0.x == w.x && v0.y == w.y && v0.z == w.z && v0.w == w.w) {
-                Eva::EmVector v1 = p->m_vec140;
-                const Eva::EmVector& y = Eva::EmMathConst::vY;
-                if (v1.x == y.x && v1.y == y.y && v1.z == y.z && v1.w == y.w) {
-                    return 1;
-                }
-            }
+        if (p && equalsVec(p->m_vecB0, Eva::EmMathConst::vW) &&
+            equalsVec(p->m_vec140, Eva::EmMathConst::vY)) {
+            return 1;
         }
     }
     return 0;

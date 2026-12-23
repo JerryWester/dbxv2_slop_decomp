@@ -2603,6 +2603,7 @@ functions = [
 
 [[unit]]
 name = "Game/Vfx/ParticleContainer"
+complete = true
 functions = [
   "0x14095dc60", "0x14095dd40", "0x14095e010", "0x14095e0a0", "0x14095e1a0",
   "0x14095e850", "0x14095e8e0", "0x14095ea20", "0x14095eb10", "0x14095ebd0",
