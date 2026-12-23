@@ -6,7 +6,7 @@
 #include "Game/Menu/OggyBaseSe.h"
 
 namespace XG { namespace Game {
-namespace Battle { struct CharacterFileHandle; }
+namespace Battle { class CharacterFileHandle; }
 namespace Menu {
 class ButtonGuide;
 class CmnDialog;
