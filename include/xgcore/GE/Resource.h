@@ -95,12 +95,17 @@ struct Texture2DDesc : TextureCreationDesc {
 
 // Subresource to map: D3D11CalcSubresource(mip, slice, mip_levels).
 struct TextureMapIndex {
+    // With a constructor, as a function with a local index has no stack check.
+    TextureMapIndex() : mip(0), slice(0), mip_levels(0) {}
+
     unsigned int mip;         // 0x00
     unsigned int slice;       // 0x04
     unsigned int mip_levels;  // 0x08
 };
 
 struct TextureMap {
+    TextureMap() : pitch(0), data(nullptr) {}
+
     unsigned int pitch;  // 0x00  row pitch
     void* data;          // 0x08
 };

@@ -7189,6 +7189,22 @@ discoveries = ["#1985: vf09 calls vf07 and vf08 of the parent directly, not thro
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Movie/MainSystem"
+band = 4
+reason = "Owner of the two movie players: a state machine over an external decoder, textures for the frames, three ways to draw them (#2267)."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x1402ff250", "0x1402ff330", "0x1402ff3d0", "0x1402ff3f0", "0x1402ff480", "0x1402ff4c0", "0x1402ff680", "0x1402ff6a0", "0x1402ff800", "0x1402ff830", "0x1402ff860", "0x1402ff890", "0x1402ff8c0", "0x1402ff8f0", "0x1402ff920", "0x1402ffb10", "0x1402ffb50", "0x1402ffba0", "0x1402ffc10", "0x1402ffc50", "0x1402ffe40", "0x1402ffe80", "0x1402ffec0", "0x1402fffa0", "0x140300020", "0x140300060", "0x140300100", "0x140300140", "0x140300160", "0x1403001a0", "0x140300250", "0x140300270", "0x140300430", "0x140300470", "0x1403004a0", "0x140300550", "0x1403007f0", "0x140300cc0", "0x140300f30", "0x1403013f0"]
+scope_notes = "0x1402ff250-0x1403013f0 without 0x1402ff400, a shared std::string assignment. 0x1403017d0 and 0x140301830 after it belong to a lookup of physics materials."
+class_recovery = "partial"
+recovery_notes = "All members of the class with their layout. The decoder is the CRI library and is declared by address only. GUESS: the names of the states and flags."
+behavior = "Plays the movie files. Each player goes through requested, header, playing and stopping; the decoder is asked for its status once per update. The header gives the size of the picture, and two sets of textures (alpha, Y, U, V; or Y and interleaved UV) are created for it and filled with black. A new frame is copied into the next set. DrawFullScreen fits the picture to 16:9 with bars above and below or at the sides, DrawRectangle draws it with one of four techniques, by the format and by whether there is alpha."
+elapsed_hours = 0.45
+iterations = 30
+discoveries = ["TextureMapIndex and TextureMap have constructors: without them a function with a local index gets a stack check that the game does not have (ClearBuffer).", "The game has the code of Finalize a second time in the destructor and that of its last part a third time in Update; with one helper for them cl keeps a call.", "The target planes of TakeFrame are a struct with an array. As a bare array they are placed behind the frame information.", "DrawFullScreen is exact with all four edges set in every branch.", "Player::Player and sub_1402ff920 differ in how the path is emptied: the game takes the text pointer before it stores the size, as assign(text, 0) does, but cl does not expand that here. clear(), erase() and assign were tried, with and without <string>.", "UpdatePlayers differs only in two exchanged registers, DrawRectangle in the choice of the technique 0xbd or 0xbb, sub_1402ffe80 in one conditional move. Ternary, if/else and a preset value were tried."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Network/CNetworkIfReward"
 band = 3
 reason = "#1204 / C-0075 / C-0087 / C-0088: actual class factory and destruction, two opaque owned storage members, private listener inheritance and exception cleanup; expanded lifetime ownership raises initial generated band2 to3."
