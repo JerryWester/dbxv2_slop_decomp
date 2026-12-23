@@ -50,8 +50,22 @@ struct BattleAIContainer2 {
 };
 struct BattleAIQueue {
     ~BattleAIQueue();  // 0x140070700
+    int Has(short number) const {
+        for (const short* it = m_begin00; it != m_end08; ++it) {
+            if (*it == number) return 1;
+        }
+        return 0;
+    }
+    int Lacks(short number) const {
+        for (const short* it = m_begin00; it != m_end08; ++it) {
+            if (*it == number) return 0;
+        }
+        return 1;
+    }
 
-    unsigned char m_unk00[0x18];
+    short* m_begin00;  // a list of numbers that conditions look for
+    short* m_end08;
+    void* m_unk10;
     int m_unk18;
     int m_unk1c;
     AiQuestObject* m_object20;  // of a quest, not to be chosen again
@@ -85,6 +99,7 @@ struct BattleAIMemory {
     int Func7CF80();                 // 0x14007cf80
     int Func7D030(int arg);          // 0x14007d030
     int Func7D040();                 // 0x14007d040
+    float Func7CEA0(int key);        // 0x14007cea0, a value by number, not reviewed
     int Func7D140();                 // 0x14007d140
     void Func7D460(int arg);         // 0x14007d460
     void FinishOrder();              // 0x14007d470
@@ -129,14 +144,21 @@ struct BattleAIMemory {
     float m_arg_float2;               // +0xf4
     unsigned char m_unkf8[0xc];
     Fix16 m_elapsed;                  // +0x104, time since the order began
-    unsigned char m_unk108[0x28];
+    unsigned char m_unk108[0x4];
+    Fix16 m_time10c;                  // +0x10c, compared by the conditions 35 and 36
+    Fix16 m_times110[4];              // +0x110, compared by the conditions 37 to 44
+    unsigned char m_unk120[0x10];
     int m_unk130[7];                  // +0x130, by dragon ball, cleared when m_free_ball14c is set
     int m_free_ball14c[7];            // +0x14c, 1 for a dragon ball that lies in the battle (GUESS)
     unsigned char m_unk168[0x8];
     Eva::EmVector m_point170;         // +0x170, the map object to go to
     int m_has_point180;               // +0x180
     int m_special184;                 // +0x184, what AIBehaviorSpecial does, see its Step
-    unsigned char m_unk188[0x18];
+    int m_unk188;                     // +0x188
+    unsigned char m_unk18c[0x4];
+    float m_unk190;                   // +0x190
+    float m_unk194;                   // +0x194
+    unsigned char m_unk198[0x8];
     int m_unk1a0;                     // +0x1a0
     int m_unk1a4;                     // +0x1a4
     int m_unk1a8;                     // +0x1a8

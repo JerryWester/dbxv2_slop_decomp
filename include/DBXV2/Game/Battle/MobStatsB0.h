@@ -42,7 +42,8 @@ struct MobStatsB0 {
         unsigned short m_id0a;  // +0x0a
         unsigned int m_flags0c;  // +0x0c, bits 8-11 hold the kind + 1
         unsigned char m_percent10;  // +0x10
-        unsigned char m_pad11[0x25];
+        unsigned char m_pad11[0x23];
+        short m_unk34;  // +0x34
         unsigned short m_kind36;  // +0x36
         short m_voice38;  // +0x38, said when the transformation of the skill starts
         short m_firstKind3a;  // +0x3a, the later kinds use the voices after it, -1 for none

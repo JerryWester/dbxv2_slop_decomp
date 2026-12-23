@@ -37,6 +37,18 @@ struct BattleAIObj2A0 {
 };
 struct BattleAIRules;  // its word +0x388 has a bit for each skill slot
 
+// A rule of the AI file: an order and the up to three conditions for it.
+struct BattleAIRule {
+    unsigned char m_unk00[0x8];
+    short m_unk08;
+    unsigned char m_unk0a[0x2];
+    int m_who[3];         // +0x0c, see BattleAI::GetWatched; 1 is the target
+    int m_conditions[3];  // +0x18, BattleAI::Condition, -1 for none
+    int m_values[3];      // +0x24
+    unsigned char m_unk30[0x8];
+    int m_order;          // +0x38, as BattleAIMemory::m_order
+};
+
 // Plays a fighter by pressing the buttons of its Command (RTTI, vtable
 // 0x140f66f48). Mob.h sees this class as MobStatusHook. GUESS: all member and
 // method names.
@@ -88,6 +100,116 @@ private:
         int m_unk0c;
         int m_state;
     };
+
+    // What a rule can ask. "Who" is the fighter that it names. GUESS: names.
+    enum Condition {
+        CONDITION_NONE = -1,
+        CONDITION_HEALTH_FROM = 0,  // percent
+        CONDITION_HEALTH_BELOW = 1,
+        CONDITION_RANGE_0 = 2,  // how far the target is
+        CONDITION_RANGE_1 = 3,
+        CONDITION_RANGE_2 = 4,
+        CONDITION_RANGE_3 = 5,
+        CONDITION_RANGE_0_VALUE = 6,  // the same with a value that is not used
+        CONDITION_RANGE_1_VALUE = 7,
+        CONDITION_RANGE_2_VALUE = 8,
+        CONDITION_RANGE_3_VALUE = 9,
+        CONDITION_DAMAGED = 10,
+        CONDITION_KI_FROM = 11,  // bars
+        CONDITION_KI_BELOW = 12,
+        CONDITION_CHANCE = 13,  // percent
+        CONDITION_ALLY_FIGHTS = 14,  // the fighter with this index
+        CONDITION_ENEMY_FIGHTS = 15,
+        CONDITION_TARGET_LOOKS_AWAY = 16,
+        CONDITION_GUARDS = 17,
+        CONDITION_18 = 18,  // keeps the result of the condition before it
+        CONDITION_19 = 19,
+        CONDITION_STAMINA_FROM = 20,  // bars
+        CONDITION_STAMINA_BELOW = 21,
+        CONDITION_STAMINA_BREAK = 22,
+        CONDITION_TARGET_SIDE = 23,
+        CONDITION_HEIGHT = 24,
+        CONDITION_GIANT_STATE_4 = 25,
+        CONDITION_GIANT_STATE_7 = 26,
+        CONDITION_AIMS_GIANT_4 = 27,
+        CONDITION_AIMS_GIANT_6 = 28,
+        CONDITION_AIMS_GIANT_7 = 29,
+        CONDITION_GIANT_GAUGE_FROM = 30,  // percent
+        CONDITION_GIANT_GAUGE_BELOW = 31,
+        CONDITION_TARGET_ABOVE_OR_BELOW = 32,
+        CONDITION_ULTIMATE = 33,
+        CONDITION_LEFT_DOWN_RECOVERY = 34,
+        CONDITION_TIME_FROM = 35,  // seconds
+        CONDITION_TIME_BELOW = 36,
+        CONDITION_TIMER_0_FROM = 37,
+        CONDITION_TIMER_0_BELOW = 38,
+        CONDITION_TIMER_1_FROM = 39,
+        CONDITION_TIMER_1_BELOW = 40,
+        CONDITION_TIMER_2_FROM = 41,
+        CONDITION_TIMER_2_BELOW = 42,
+        CONDITION_TIMER_3_FROM = 43,
+        CONDITION_TIMER_3_BELOW = 44,
+        CONDITION_45 = 45,
+        CONDITION_46 = 46,
+        CONDITION_STARTED_SKILL = 47,
+        CONDITION_VALUE_1F30_SET = 48,
+        CONDITION_BLOWN_DOWN = 49,
+        CONDITION_HIT = 50,
+        CONDITION_LIES = 51,
+        CONDITION_SUPER = 52,
+        CONDITION_ENDED_BLAST = 53,
+        CONDITION_HEIGHT_TO_ME = 54,  // 0 above, 1 level, 2 below
+        CONDITION_LEVEL_ABOVE = 55,
+        CONDITION_LEVEL_UP_TO = 56,
+        CONDITION_ACTION_0 = 57,
+        CONDITION_ACTION_1 = 58,
+        CONDITION_ACTION_2 = 59,
+        CONDITION_ACTION_3 = 60,
+        CONDITION_ACTION_4 = 61,
+        CONDITION_ACTION_5 = 62,
+        CONDITION_ACTION_6 = 63,
+        CONDITION_ULTIMATE_ID = 64,
+        CONDITION_AIMS_OTHER_GIANT_4 = 65,
+        CONDITION_AIMS_OTHER_GIANT_6 = 66,
+        CONDITION_ENEMIES_ON_GROUND = 67,
+        CONDITION_HEIGHT_68 = 68,
+        CONDITION_OTHER_GIANT_GAUGE_FROM = 69,  // percent
+        CONDITION_OTHER_GIANT_GAUGE_BELOW = 70,
+        CONDITION_SKILL_PHASE = 71,
+        CONDITION_LIST_HAS = 72,
+        CONDITION_LIST_LACKS = 73,
+        CONDITION_NEAR_GROUND = 74,
+        CONDITION_TRANSFORMATION = 75,
+        CONDITION_LIMIT_BURST = 76,
+        CONDITION_BLOCKS = 77,
+        CONDITION_SUPER_TYPE = 78,
+        CONDITION_PARTNERS_DOWN = 79,
+        CONDITION_TARGET_FACING = 80,
+        CONDITION_ACTION_7 = 81,
+        CONDITION_HOLDS = 82,
+        CONDITION_COOLDOWN_OVER = 83,
+        CONDITION_COOLDOWN_RUNS = 84,
+        CONDITION_PLAYER = 85,
+        CONDITION_COMPUTER = 86,
+    };
+
+    int CheckRule(const BattleAIRule* rule, int needs08);  // 0x1400719c0
+    int IsInAction(Mob* mob, int kind, int part);          // 0x140073330
+    int Check190(int set);                                   // 0x140073800
+    int CheckOtherGiantGauge(Mob* mob, int percent, int from);  // 0x140073840
+    int AimsAtOtherGiant(Mob* mob, int state);             // 0x1400738c0
+    int CheckTimer(int index, float seconds, int from);    // 0x140073930
+    int IsFighting(int index, int ally);                   // 0x1400739b0
+    int IsGiantState(Mob* mob, int state);                 // 0x140073a50
+    int CheckGiantGauge(Mob* mob, int percent, int from);  // 0x140073aa0
+    int AimsAtGiant(Mob* mob, int state);                  // 0x140073b20
+    int CheckLevel(Mob* mob, int level, int who, int above);  // 0x140073b90
+    int IsAtHeight(Mob* mob, int height);                  // 0x140073c90
+    int IsInRange(unsigned int range, int who, int value); // 0x140073d40
+    int CheckTargetFacing(Mob* mob, int facing);           // 0x140073dc0
+    int CanJudge(int who);                                 // 0x140074500
+    int GetLastBacId(int who) const { return who == 3 ? -1 : m_watched[who].m_bac_id; }
+    int GetLastReceiver(int who) const { return who == 3 ? -1 : m_watched[who].m_receiver; }
 
     static void ReleaseEntries(std::vector<Entry>& entries);  // 0x14006eb90
     void StopBehavior();                 // 0x140070dc0
