@@ -6990,7 +6990,7 @@ module = "DBXV2"
 name = "Game/Demo/Movie"
 band = 3
 reason = "movies of a cutscene with a string stream and a vector of names (#2086)"
-deferred_reason = "Release: retail calls the string destructor 0x140020520 in the loop over the names; ours expands it to _Tidy_deallocate. With the destructor declared extern template Release matches, but LoadPlayer, which expands it, does not. SetMode: only the null of a getter (see Game/Demo/Command) and registers. Load: retail expands the constructor of the string buffer and calls ios_base::operator bool, ours the other way round."
+deferred_reason = "Release: retail calls the string destructor 0x140020520 in the loop over the names; ours expands it to _Tidy_deallocate. With the destructor declared extern template Release matches, but LoadPlayer, which expands it, does not. Load: retail expands the constructor of the string buffer and calls ios_base::operator bool, ours the other way round."
 scope_reviewed = true
 layout_known = true
 scope_functions = ["0x140379be0", "0x140379ca0", "0x14037a040", "0x14037a070", "0x14037a0d0", "0x14037a220", "0x14037a290", "0x14037a340", "0x14037a3a0", "0x14037a450"]
@@ -7000,7 +7000,7 @@ recovery_notes = "No RTTI: names are guesses. Every member is typed, size 0x58; 
 behavior = "Loads movie/<name>.usm for the names in section 0x30 of the cutscene file, separated by spaces, starts, pauses and stops the movie, sets the small scene type while it runs and puts the old one back; for a movie over the whole screen a value of the stage is set to 0 and effects are stopped."
 elapsed_hours = 0.06
 iterations = 7
-discoveries = ["The block was listed as sound cues; the global 0x1415681c8 is the singleton Movie::MainSystem (RTTI of 0x1402ff250). UserApp.cpp and DArtMovieContinuousPlayBack.cpp still use it as g_1415681c8 with free functions.", "Update passes seconds <= 0 to the pause call of the movie system, so a cutscene that stands still pauses its movie.", "0x140385160 is the setter to the folded getter 0x1401131a0 of Demo::Stage; it is not in a unit yet."]
+discoveries = ["The block was listed as sound cues; the global 0x1415681c8 is the singleton Movie::MainSystem (RTTI of 0x1402ff250). UserApp.cpp and DArtMovieContinuousPlayBack.cpp still use it as g_1415681c8 with free functions.", "Update passes seconds <= 0 to the pause call of the movie system, so a cutscene that stands still pauses its movie.", "0x140385160 is the setter to the folded getter 0x1401131a0 of Demo::Stage; it is not in a unit yet.", "#2205: SetMode is exact with an inline getter in the ternary of GetStage; the small scene type is selected with the 0 first."]
 
 [[unit]]
 module = "DBXV2"

@@ -31,7 +31,7 @@ enum {
 
 inline Stage* GetStage() {
     Player* player = Player::GetCurrent();
-    return player != nullptr ? player->m_stage : nullptr;
+    return player != nullptr ? player->GetStage() : nullptr;
 }
 
 }  // namespace
@@ -164,7 +164,7 @@ void CutMovie::SetMode(int mode) {
     Common::Scene* scene = Common::Scene::GetInstancePtr();
     m_mode = mode;
     if (m_smallScene < 0) m_smallScene = scene->GetSmallSceneType();
-    scene->SetSmallSceneType(static_cast<Common::Scene::SmallSceneType>(m_mode == MODE_SMALL ? 2 : 0));
+    scene->SetSmallSceneType(static_cast<Common::Scene::SmallSceneType>(m_mode != MODE_SMALL ? 0 : 2));
     if (m_mode == MODE_FULL_SCREEN) {
         if (Stage* stage = GetStage()) {
             m_stageValue = stage->sub_1401131a0();
