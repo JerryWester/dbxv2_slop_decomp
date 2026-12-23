@@ -6,6 +6,12 @@ functions = ["0x1406bd1f0", "0x1406bd210"]
 complete = true
 
 [[unit]]
+name = "Game/Battle/AIBehaviorCommonCombo"
+functions = [
+  "0x1400887c0", "0x140088800", "0x140088810", "0x140088830",
+]
+
+[[unit]]
 name = "Game/Battle/AIBehaviorFootwork"
 functions = [
   "0x140088ef0", "0x140088f20", "0x140089080",
@@ -159,6 +165,18 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/HudCutinSspEnemy"
+complete = true
+inline_level = 2
+functions = [
+  "0x1401c78c0", "0x1401c7a20", "0x1401c7a80", "0x1401c7ad0",
+  "0x1401c7b60", "0x1401c7b90", "0x1401c7ba0", "0x1401c7c00",
+  "0x1401c7c20", "0x1401c7c70", "0x1401c7cb0", "0x1401c7de0",
+  "0x1401c7e30", "0x1401c7eb0", "0x1401c7fa0", "0x1401c8040",
+  "0x1401c81c0", "0x1401c8220", "0x1401c82a0",
+]
+
+[[unit]]
 name = "Game/Battle/HudSub_11"
 complete = false
 inline_level = 2
@@ -167,6 +185,16 @@ functions = [
   "0x1401de500", "0x1401de520", "0x1401de5b0", "0x1401de720",
   "0x1401de7a0", "0x1401de7d0", "0x1401dec10", "0x1401decf0",
   "0x1401ded00",
+]
+
+[[unit]]
+name = "Game/Battle/HudSub_13"
+complete = false
+functions = [
+  "0x1401d9700", "0x1401d99f0", "0x1401d9a20", "0x1401d9a50",
+  "0x1401d9ab0", "0x1401d9b00", "0x1401d9be0", "0x1401d9c80",
+  "0x1401d9e30", "0x1401da000", "0x1401da030", "0x1401da080",
+  "0x1401da450", "0x1401da780",
 ]
 
 [[unit]]

@@ -3,8 +3,10 @@
 #include "Eva/EmMath.h"
 #include "Game/Battle/CharacterFileTable.h"
 #include "Game/Battle/HudCutinKo.h"
+#include "Game/Battle/HudCutinSspEnemy.h"
 #include "Game/Battle/HudSub_07.h"
 #include "Game/Battle/HudSub_11.h"
+#include "Game/Battle/HudSub_13.h"
 #include "Game/Battle/HudSub_21.h"
 #include "Game/Battle/HudText.h"
 #include "XG/Heap.h"
@@ -29,10 +31,9 @@ struct HudSub_08 { HudSub_08(); ~HudSub_08(); unsigned char m_data[0x518]; };  /
 struct HudSub_09 { HudSub_09(); ~HudSub_09(); unsigned char m_data[0xc8]; };  // sub_1401d3c70
 struct HudSub_10 { HudSub_10(); ~HudSub_10(); unsigned char m_data[0x2a0]; };  // sub_1401ea650
 struct HudSub_12 { HudSub_12(); ~HudSub_12(); unsigned char m_data[0x1b0]; };  // sub_1401ca210
-struct HudSub_13 { HudSub_13(); ~HudSub_13(); unsigned char m_data[0x368]; };  // sub_1401d9a50
 struct HudSub_14 { HudSub_14(); ~HudSub_14(); unsigned char m_data[0x220]; };  // sub_1401cabb0
 struct HudSub_15 { HudSub_15(); ~HudSub_15(); unsigned char m_data[0x28]; };  // sub_1401b3fe0
-struct HudSub_16 { HudSub_16(); ~HudSub_16(); unsigned char m_data[0x80]; };  // XG::Game::Battle::HudCutinSspEnemyManager::HudCutinSspEnemyManager_ctor_or_dtor_1
+typedef HudCutinSspEnemyManager HudSub_16;
 typedef HudCutinKo HudSub_17;
 // A narrow string (inline default construction, out-of-line destructor).
 struct HudSub_18 {  // dtor sub_140041a50
