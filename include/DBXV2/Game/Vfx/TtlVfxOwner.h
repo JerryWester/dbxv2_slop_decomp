@@ -29,7 +29,7 @@ public:
     EffectSfix32 GetMotionStep() override;
     int vf14() override { return 0; }
     void vf15(Eva::EmVector& out) override { out = m_scale; }
-    void vf16(Eva::EmVector& out) override { out = Eva::EmMathConst::vZero; }
+    void vf16(Eva::EmVector& out, int node) override { out = Eva::EmMathConst::vZero; }
     void* vf17() override;
     int IsVisible() override;
     int IsMotionSyncEnabled() override { return m_motion_sync; }

@@ -59,7 +59,7 @@ public:
     Vfx::EffectSfix32 GetMotionStep() override;
     int vf14() override;
     void vf15(Eva::EmVector& out) override;
-    void vf16(Eva::EmVector& out) override;
+    void vf16(Eva::EmVector& out, int node) override;
     void* vf17() override;
     int IsVisible() override;
     unsigned __int64 m_word08; // raw zeroed word; original member type/meaning unknown
