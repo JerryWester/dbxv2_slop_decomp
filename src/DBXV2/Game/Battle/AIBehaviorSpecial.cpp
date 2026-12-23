@@ -36,22 +36,12 @@ inline Eva::EmVector Subtract(Eva::EmVector a, const Eva::EmVector& b) {
     a.v = _mm_sub_ps(a.v, b.v);
     return a;
 }
-inline float Length(const Eva::EmVector& v) { return sqrtf(v.y * v.y + v.x * v.x + v.z * v.z); }
+inline float Length(Eva::EmVector v) { return sqrtf(v.y * v.y + v.x * v.x + v.z * v.z); }
 inline void Normalize(Eva::EmVector* v) {
     const float length = Length(*v);
     if (length != 0.0f) {
         v->v = _mm_mul_ps(v->v, _mm_set1_ps(1.0f / length));
     }
-}
-inline float LengthOf(Eva::EmVector v) { return sqrtf(v.y * v.y + v.x * v.x + v.z * v.z); }
-inline Eva::EmVector Scaled(Eva::EmVector v, float s) {
-    v.v = _mm_mul_ps(v.v, _mm_set1_ps(s));
-    return v;
-}
-inline Eva::EmVector Normalized(const Eva::EmVector& v) {
-    const float length = LengthOf(v);
-    if (length != 0.0f) return Scaled(v, 1.0f / length);
-    return v;
 }
 inline Eva::EmVector Cross(const Eva::EmVector& a, const Eva::EmVector& b) {
     return Eva::EmVector(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x, a.w);
@@ -312,49 +302,56 @@ int AIBehaviorSpecial::Tap(int steer, Fix16 seconds, BattleAIMemory& memory) {
                         command->vf38(buttons);
                         if (tilt && early) command->vf40(m_stick20.x, m_stick20.z);
                     }
-                } else {
-                    bool found = true;
-                    if (direction == DIRECTION_TO_POSITION) {
-                        way = Normalized(Subtract(memory.m_position70, memory.m_owner->m_pos1a70));
-                    } else if (direction == DIRECTION_FROM_POSITION) {
-                        way = Normalized(Subtract(memory.m_owner->m_pos1a70, memory.m_position70));
-                    } else if (direction == DIRECTION_SIDE_8) {
-                        const Eva::EmVector move = Subtract(memory.m_owner->m_pos1a70, memory.m_position70);
-                        way.x = move.x;
-                        way.y = 0.0f;
-                        way.z = move.z;
-                        way.w = move.w;
-                        Normalize(&way);
-                        way = Cross(way, Eva::EmMathConst::vY);
-                    } else if (direction == DIRECTION_SIDE_9) {
-                        const Eva::EmVector move = Subtract(memory.m_position70, memory.m_owner->m_pos1a70);
-                        way.x = move.x;
-                        way.y = 0.0f;
-                        way.z = move.z;
-                        way.w = move.w;
-                        Normalize(&way);
-                        way = Cross(way, Eva::EmMathConst::vY);
-                    } else {
-                        found = false;
+                } else if (direction == DIRECTION_TO_POSITION) {
+                    way = Subtract(memory.m_position70, memory.m_owner->m_pos1a70);
+                    Normalize(&way);
+                    if (CanPress(memory)) {
+                        command->vf38(buttons);
+                        if (tilt && early) command->vf40(way.x, way.z);
                     }
-                    if (found) {
-                        if (CanPress(memory)) {
-                            command->vf38(buttons);
-                            if (tilt && early) command->vf40(way.x, way.z);
-                        }
-                    } else {
-                        unsigned int index = 0;
-                        if (memory.m_owner != nullptr) index = memory.m_owner->m_rand090.GetInt() & 3;
-                        if (CanPress(memory)) {
-                            if (early) {
-                                if (tilt) {
-                                    command->vf39(buttons, kDirections[index]);
-                                } else {
-                                    command->vf39(buttons, 0);
-                                }
+                } else if (direction == DIRECTION_FROM_POSITION) {
+                    way = Subtract(memory.m_owner->m_pos1a70, memory.m_position70);
+                    Normalize(&way);
+                    if (CanPress(memory)) {
+                        command->vf38(buttons);
+                        if (tilt && early) command->vf40(way.x, way.z);
+                    }
+                } else if (direction == DIRECTION_SIDE_8) {
+                    const Eva::EmVector move = Subtract(memory.m_owner->m_pos1a70, memory.m_position70);
+                    way.x = move.x;
+                    way.y = 0.0f;
+                    way.z = move.z;
+                    way.w = move.w;
+                    Normalize(&way);
+                    way = Cross(way, Eva::EmMathConst::vY);
+                    if (CanPress(memory)) {
+                        command->vf38(buttons);
+                        if (tilt && early) command->vf40(way.x, way.z);
+                    }
+                } else if (direction == DIRECTION_SIDE_9) {
+                    const Eva::EmVector move = Subtract(memory.m_position70, memory.m_owner->m_pos1a70);
+                    way.x = move.x;
+                    way.y = 0.0f;
+                    way.z = move.z;
+                    way.w = move.w;
+                    Normalize(&way);
+                    way = Cross(way, Eva::EmMathConst::vY);
+                    if (CanPress(memory)) {
+                        command->vf38(buttons);
+                        if (tilt && early) command->vf40(way.x, way.z);
+                    }
+                } else {
+                    unsigned int index = 0;
+                    if (memory.m_owner != nullptr) index = memory.m_owner->m_rand090.GetInt() & 3;
+                    if (CanPress(memory)) {
+                        if (early) {
+                            if (tilt) {
+                                command->vf39(buttons, kDirections[index]);
                             } else {
-                                command->vf38(buttons);
+                                command->vf39(buttons, 0);
                             }
+                        } else {
+                            command->vf38(buttons);
                         }
                     }
                 }
@@ -471,45 +468,52 @@ int AIBehaviorSpecial::Hold(int steer, Fix16 seconds, BattleAIMemory& memory) {
                         command->vf38(buttons);
                         if (early) command->vf40(m_stick20.x, m_stick20.z);
                     }
-                } else {
-                    bool found = true;
-                    if (direction == DIRECTION_TO_POSITION) {
-                        way = Normalized(Subtract(memory.m_position70, memory.m_owner->m_pos1a70));
-                    } else if (direction == DIRECTION_FROM_POSITION) {
-                        way = Normalized(Subtract(memory.m_owner->m_pos1a70, memory.m_position70));
-                    } else if (direction == DIRECTION_SIDE_8) {
-                        const Eva::EmVector move = Subtract(memory.m_owner->m_pos1a70, memory.m_position70);
-                        way.x = move.x;
-                        way.y = 0.0f;
-                        way.z = move.z;
-                        way.w = move.w;
-                        Normalize(&way);
-                        way = Cross(way, Eva::EmMathConst::vY);
-                    } else if (direction == DIRECTION_SIDE_9) {
-                        const Eva::EmVector move = Subtract(memory.m_position70, memory.m_owner->m_pos1a70);
-                        way.x = move.x;
-                        way.y = 0.0f;
-                        way.z = move.z;
-                        way.w = move.w;
-                        Normalize(&way);
-                        way = Cross(way, Eva::EmMathConst::vY);
-                    } else {
-                        found = false;
+                } else if (direction == DIRECTION_TO_POSITION) {
+                    way = Subtract(memory.m_position70, memory.m_owner->m_pos1a70);
+                    Normalize(&way);
+                    if (CanPress(memory)) {
+                        command->vf38(buttons);
+                        if (early) command->vf40(way.x, way.z);
                     }
-                    if (found) {
-                        if (CanPress(memory)) {
+                } else if (direction == DIRECTION_FROM_POSITION) {
+                    way = Subtract(memory.m_owner->m_pos1a70, memory.m_position70);
+                    Normalize(&way);
+                    if (CanPress(memory)) {
+                        command->vf38(buttons);
+                        if (early) command->vf40(way.x, way.z);
+                    }
+                } else if (direction == DIRECTION_SIDE_8) {
+                    const Eva::EmVector move = Subtract(memory.m_owner->m_pos1a70, memory.m_position70);
+                    way.x = move.x;
+                    way.y = 0.0f;
+                    way.z = move.z;
+                    way.w = move.w;
+                    Normalize(&way);
+                    way = Cross(way, Eva::EmMathConst::vY);
+                    if (CanPress(memory)) {
+                        command->vf38(buttons);
+                        if (early) command->vf40(way.x, way.z);
+                    }
+                } else if (direction == DIRECTION_SIDE_9) {
+                    const Eva::EmVector move = Subtract(memory.m_position70, memory.m_owner->m_pos1a70);
+                    way.x = move.x;
+                    way.y = 0.0f;
+                    way.z = move.z;
+                    way.w = move.w;
+                    Normalize(&way);
+                    way = Cross(way, Eva::EmMathConst::vY);
+                    if (CanPress(memory)) {
+                        command->vf38(buttons);
+                        if (early) command->vf40(way.x, way.z);
+                    }
+                } else {
+                    unsigned int index = 0;
+                    if (memory.m_owner != nullptr) index = memory.m_owner->m_rand090.GetInt() & 3;
+                    if (CanPress(memory)) {
+                        if (early) {
+                            command->vf39(buttons, kDirections[index]);
+                        } else {
                             command->vf38(buttons);
-                            if (early) command->vf40(way.x, way.z);
-                        }
-                    } else {
-                        unsigned int index = 0;
-                        if (memory.m_owner != nullptr) index = memory.m_owner->m_rand090.GetInt() & 3;
-                        if (CanPress(memory)) {
-                            if (early) {
-                                command->vf39(buttons, kDirections[index]);
-                            } else {
-                                command->vf38(buttons);
-                            }
                         }
                     }
                 }

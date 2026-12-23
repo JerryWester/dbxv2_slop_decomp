@@ -711,7 +711,9 @@ discoveries = [
     "#1956: CanPress is exact only with the owner test around the body and return 0 at the end.",
     "#1956: Update: if (CanStart()) { ... } break; puts the shared end where the original has it, if (!CanStart()) break; does not.",
     "#1956: Update: mode == 1 || mode == 2 in IsKind form becomes a range test. The forms that give the two compares of the original made the function 0x10 bytes or more longer, so they were not kept.",
-    "#1956: Tap and Hold: one vector for directions 6 to 9 with one common press after them is closer than a press in each branch. A helper that returns the vector is not inlined, not even with /Ob2, and __forceinline was not kept because retail shows no called form.",
+    "#2005: Tap and Hold: each of the directions 6 to 9 has its own press after the vector is normalized in place, all with one vector variable (12.3 to 14.1 % and 9.9 to 17.1 %). In retail the shared end lies inside the branch of direction 6. A shared press after the four branches, a vector for each branch and a length helper that takes the vector by value are not closer.",
+    "#2005: Tap and Hold: retail keeps the vector in memory and reads x and z from there for the stick; cl keeps them in registers.",
+    "#2005: Update: IsKind with early returns gives the same code. Mode and state in locals before the flag test, with early returns, give a range test as well and a larger frame. Retail sets steer to 0 before the switch, cl in each case.",
 ]
 
 [[unit]]
