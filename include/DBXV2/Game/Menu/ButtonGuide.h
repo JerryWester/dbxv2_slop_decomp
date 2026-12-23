@@ -1,6 +1,6 @@
 #pragma once
 #include "Game/Menu/OggyBase.h"
-#include <string>
+#include <stdexcept>  // string classes without <string>, see docs/matching_idioms.md
 
 namespace XG { namespace Game { namespace Menu {
 // Line with the usable buttons and their labels at the edge of a menu. RTTI

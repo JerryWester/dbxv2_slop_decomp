@@ -8665,7 +8665,7 @@ functions = [
 
 [[unit]]
 name = "Game/Menu/ButtonGuide"
-complete = false
+complete = true
 inline_level = 2
 functions = [
   "0x1406562d0", "0x1406563c0", "0x140656400", "0x140656460",

@@ -2,7 +2,7 @@
 #include <guiddef.h>
 #include <cstring>
 #include <map>
-#include <string>
+#include <stdexcept>  // string classes without <string>, see docs/matching_idioms.md
 #include "Drv/Drv.h"
 #include "Drv/Pad/RemapManager.h"
 #include "XG/Singleton.h"

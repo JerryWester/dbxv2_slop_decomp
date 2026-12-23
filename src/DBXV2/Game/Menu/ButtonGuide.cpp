@@ -2,9 +2,6 @@
 #include "Game/Menu/ButtonGuide.h"
 #include "Game/Common/InputMgr.h"
 
-namespace std {
-extern template basic_string<wchar_t>::~basic_string();  // 0x140049330
-}
 namespace XG { namespace Game { namespace Menu {
 extern Common::InputMgr* g_141568158;
 extern const char* g_button_guide_files[2];                    // dat_1414bf920: the movie and its textures
@@ -72,7 +69,7 @@ void ButtonGuide::vf09(float elapsed) {
         int is_shown = m_is_shown1e4;
         std::wstring& text = m_text1f0;
         std::wstring().swap(text);
-        text.clear();
+        text.assign(L"", 0);
         AddGuide(m_extra_guide1ec);
         if (!AddGuide(m_guide1e8)) is_shown = 0;
         SetIntegerSlotValue(0, is_shown);
@@ -102,7 +99,8 @@ int ButtonGuide::AddButton(int button, int label, int size) {
             Common::InputMgr::KeyConfig keys;
             input->ReadScanKeys(0, scan);
             input->ConvertScanToVirtual(scan.keys, keys.keys);
-            out += sub_1402e4870(sub_1402e40e0(keys.keys[21]), size);
+            const int icon = sub_1402e40e0(keys.keys[21]);
+            out += sub_1402e4870(icon, size);
         } else if (label == 19 && button == 31) {
             Common::InputMgr::KeyConfig keys;
             input->GetDefaultKeys(keys);

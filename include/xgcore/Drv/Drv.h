@@ -1,6 +1,6 @@
 #pragma once
 #include <list>
-#include <string>
+#include <stdexcept>  // string classes without <string>, see docs/matching_idioms.md
 #include <vector>
 #include <string.h>
 #include <windows.h>

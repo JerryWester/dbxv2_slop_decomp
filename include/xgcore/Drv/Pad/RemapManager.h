@@ -3,7 +3,7 @@
 #include "XG/ErrorCode.h"
 #include "XG/Singleton.h"
 #include <map>
-#include <string>
+#include <stdexcept>  // string classes without <string>, see docs/matching_idioms.md
 
 namespace XG {
 namespace Drv {

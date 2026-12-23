@@ -100,6 +100,19 @@ calls it, or the other way round, look at the includes first, also at those of t
 project headers. Do not put `<string>` into a widely used header when `<vector>` or
 `<stdexcept>` is enough; `Menu/OggyBase.h` has none for this reason.
 
+**Older `extern template` lines can hide a match.** Many of these lines for string
+functions were added before the effect of the include was known. Test a partial unit
+without `<string>` both with and without them, and remove only the lines that hurt:
+`ButtonGuide` (#2249) and `RecordXvs` (#2239) became fully exact and
+`RecordTop::MakeStatTexts` (#2244) exact this way, but the `vector<int>` destructor of
+`RecordTop` keeps its line. A function can also get worse, as `RecordTop::SetMark` did.
+Two related findings from these units:
+
+- An expanded helper counts against the inlining budget. `MakeStatTexts` of both
+  Record units is exact only with the steps of each line written out.
+- `text.assign(L"", 0)` takes the text pointer before it stores the size;
+  `text.clear()` stores the size first (`ButtonGuide::vf09`).
+
 Earlier versions of this page explained the same difference with
 `std::basic_string<unsigned short>` (#2136 to #2145). Nothing uses that type any more.
 
