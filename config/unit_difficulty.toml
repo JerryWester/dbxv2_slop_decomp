@@ -15031,6 +15031,22 @@ discoveries = ["Claim #1142: the DArtSearchSystem base m_data is untyped (void*)
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/DArtOptionMenu"
+band = 2
+reason = "#1837: 7 functions, the largest with 505 bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1837: RTTI names Single<DArtOptionMenu> and OggyBaseSe (+0x50) as the parents, vtables 0x1410a9230 and 0x1410a9248. The slots 9 (0x1404c8520) and 12 (0x1404c84c0) are folded with other menus, declared only and not read. The size 0x270 is the end of the members; the allocation is not checked."
+scope_functions = ["0x1404d8bb0", "0x1404d8dd0", "0x1404d8e20", "0x1404d8ed0", "0x1404d8f10", "0x1404d8fc0", "0x1404d9100"]
+class_recovery = "partial"
+recovery_notes = "#1837: 7/7 functions exact. Method and member names are guesses. The texts of the items are only known by their keys."
+behavior = "Shows the option menu of a viewer in the option panel of the art book: adds one button for each entry, moves the cursor, refuses disabled entries with another sound, and reports the chosen item."
+elapsed_hours = 0.1
+iterations = 20
+discoveries = ["#1837: 0x140462c40 and 0x140462c00 are Start and End of DArtOptionUI, folded with other menus: they are the two functions of the movie that its class did not have yet, and the callers use them next to FadeStart and FadeEnd. Their bodies were not read.", "#1837: OggyBase has 16-byte alignment in the shared header now, so the base at +0x50 behind Single<T> comes out right; this was the blocker of DArtMovieViewer in #468."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/DArtOptionUI"
 band = 2
 reason = "#1822: 81 functions, most of them 10 to 52 bytes, the largest with 269 bytes."

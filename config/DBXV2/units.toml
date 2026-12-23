@@ -6718,6 +6718,15 @@ complete = false
 functions = ["0x1404d2be0", "0x1404d2c10", "0x1404d2c20", "0x1404d2c70", "0x1404d2df0", "0x1404d2f10", "0x1404d2fb0", "0x1404d3000", "0x1404d3060", "0x1404d30c0", "0x1404d30d0", "0x1404d31a0", "0x1404d31c0", "0x1404d31f0", "0x1404d3240", "0x1404d3270", "0x1404d32b0", "0x1404d32f0", "0x1404d33a0", "0x1404d3450", "0x1404d3460", "0x1404d34b0", "0x1404d3580", "0x1404d36b0", "0x1404d3750", "0x1404d3810", "0x1404d38c0", "0x1404d38d0"]
 
 [[unit]]
+name = "Game/Menu/DArtOptionMenu"
+complete = true
+inline_level = 2
+functions = [
+  "0x1404d8bb0", "0x1404d8dd0", "0x1404d8e20", "0x1404d8ed0",
+  "0x1404d8f10", "0x1404d8fc0", "0x1404d9100",
+]
+
+[[unit]]
 name = "Game/Menu/DArtOptionUI"
 complete = true
 inline_level = 2

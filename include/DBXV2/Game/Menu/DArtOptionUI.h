@@ -24,6 +24,8 @@ public:
 
     // Whole panel.
     void Release();  // 0x1404daab0
+    void Start();  // folded: 0x140462c40
+    void End();  // folded: 0x140462c00
     int IsStarted();  // 0x1404da7c0
     int IsEnded();  // 0x1404da790
     void FadeStart();  // 0x1404da750
