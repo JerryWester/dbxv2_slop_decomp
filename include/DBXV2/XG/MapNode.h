@@ -133,6 +133,12 @@ struct MapPhysicsWorld {
         const MapPhysicsBody& entry = m_bodies[index];
         return (entry.m_flags & 3) && entry.m_id == id;
     }
+    bool HasBody(MapBodyId body) const {
+        unsigned int index = body.value & 0xffffff;
+        if (index == 0xffffff || index >= m_body_num) return false;
+        const MapPhysicsBody& entry = m_bodies[index];
+        return (entry.m_flags & 3) && entry.m_id == body.value;
+    }
     // The values that the game attaches to bodies, by key.
     const struct MapBodyProperties& GetProperties() const {
         return *reinterpret_cast<const MapBodyProperties*>(reinterpret_cast<const char*>(this) + 0x98);
@@ -322,6 +328,8 @@ public:
         const MapNodeAttachmentData* m_data;  // +0x10
         short m_index;               // +0x18, in the list of parts, 0x7fff before
     };
+
+    ~MapNode();  // 0x140329e00, called only
 
     // GUESS: names of the four calls that go to every attachment.
     void CreateAttachments(void* arg1, void* arg2, void* arg3, void* arg4);  // 0x14032a3c0

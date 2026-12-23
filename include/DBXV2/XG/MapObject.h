@@ -284,6 +284,7 @@ static_assert(sizeof(MapObjectModel) == 0x2c0, "MapObjectModel");
 
 // Index of a child shape; 0x7fff is no child.
 struct MapShapeId {
+    MapShapeId() {}
     explicit MapShapeId(unsigned int index) : value(static_cast<short>(index)) {}
     bool IsValid() const { return value != 0x7fff; }
 
@@ -339,6 +340,10 @@ static_assert(sizeof(MapObjectData) == 0x54, "MapObjectData");
 
 // The running jobs of an object, by kind. GUESS: names.
 struct MapObjectJobs {
+    MapObjectJobs() {
+        for (Job::HandlePrefix*& handle : m_handles) handle = nullptr;
+    }
+
     void Clear();                                 // 0x140331450
     void Clear(int kind);                         // 0x1403314a0
     int Has(int kind) const;                      // 0x1403314d0
@@ -353,7 +358,8 @@ struct MapObjectJobs {
 // GUESS: member names. Havok objects stay opaque.
 class MapObject {
 public:
-    ~MapObject();  // 0x140330ec0, called only
+    MapObject();   // 0x140330b00
+    ~MapObject();  // 0x140330ec0
 
     MapObjectModel* GetShownModel(int index) const;  // 0x140335a60
     MapNode* sub_1403373b0(const char* name) const;  // finds a node
@@ -455,24 +461,27 @@ public:
     short m_shown_model;          // +0x04c, index of the model that is drawn
     unsigned short m_unknown04e;
     unsigned int m_flags;  // +0x050
-    unsigned char m_unknown054[0xc];
+    short m_unknown054;     // +0x054, -1
+    unsigned char m_unknown056[0xa];
     Eva::EmMatrix m_local;  // +0x060
     Eva::EmMatrix m_matrix;  // +0x0a0
-    unsigned char m_unknown0e0[0x40];
+    Eva::EmMatrix m_unknown0e0;  // +0x0e0
     std::vector<Eva::EmMatrix> m_instances;  // +0x120, places of the same shape
     std::vector<std::vector<void*>> m_draws390;  // +0x138, by model node
     std::vector<std::vector<void*>> m_draws3a0;  // +0x150, by model node
-    unsigned char m_unknown168[0x30];
+    std::vector<int> m_unknown168;  // +0x168. GUESS: the element types of both
+    std::vector<int> m_unknown180;  // +0x180
     MapShapeId m_first_shape;         // +0x198, child of the first instance
     std::vector<void*> m_unknown1a0;  // +0x1a0, by child shape
     unsigned int m_unknown1b8;        // +0x1b8, child shapes for each instance
     int m_unknown1bc;
     MapShape* m_shape;  // +0x1c0, of an object that is one trigger volume
     MapBodyId m_body;  // +0x1c8, of an object that is one trigger volume
-    unsigned char m_unknown1cc[0x24];
+    unsigned char m_unknown1cc[4];
+    GE::VertexBuffer* m_unknown1d0[4];         // +0x1d0. GUESS: type
     GE::VertexBuffer* m_instance_buffers[4];  // +0x1f0
     IMapUpdateCallbackFunctor* m_update;  // +0x210
-    unsigned char m_unknown218[8];
+    IMapUpdateCallbackFunctor* m_unknown218;  // +0x218. GUESS: type
     int m_has_unknown228;  // +0x220
     int m_unknown224;
     void* m_unknown228;                            // +0x228

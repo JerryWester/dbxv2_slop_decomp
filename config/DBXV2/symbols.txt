@@ -15886,7 +15886,7 @@
 0x140329b80 0x7d ?RemoveSlot@XG@@YAXPEAUMapPhysicsWorld@1@HUMapBodyId@1@PEAVMapNode@1@P841@EAAXAEBUMapPhysicsInput@1@AEBUMapContactEvent@1@@Z@Z kind=func  # guess
 0x140329c00 0x8b hkSignal2<struct_hknpEventHandlerInput_const_&,_struct_hknpEvent_const_&>::MemberSlot<class_XG::MapNode,_void_(__cdecl_XG::MapNode::*)(struct_hknpEventHandlerInput_const_&,_struct_hknpEvent_const_&)>::*)(struct_hknpEventHandlerInput_const_&,_struct_hknpEvent_const_&)>_ctor_or_dtor_1 kind=func  # guess
 0x140329c90 0x28 sub_140329c90 kind=func
-0x140329e00 0x1e9 sub_140329e00 kind=func
+0x140329e00 0x1e9 ??1MapNode@XG@@QEAA@XZ kind=func  # guess
 0x140329ff0 0x35 ?Invoke@?$MapContactPointCallbackFunctor@X@XG@@UEAAXPEAX000H@Z kind=func  # guess
 0x14032a030 0x31 ??_GIMapContactPointCallbackFunctor@XG@@UEAAPEAXI@Z kind=func  # medium
 0x14032a070 0x127 ??_GhknpMaterialPalette@@UEAAPEAXI@Z kind=func  # medium
@@ -15966,10 +15966,10 @@
 0x140330620 0x99 sub_140330620 kind=func
 0x1403306c0 0x182 sub_1403306c0 kind=func
 0x140330850 0x2aa sub_140330850 kind=func
-0x140330b00 0x2fe XG::MapPhantomCallbackFunctor<void>::MapPhantomCallbackFunctor_ctor_or_dtor_1 kind=func  # guess
+0x140330b00 0x2fe ??0MapObject@XG@@QEAA@XZ kind=func  # guess
 0x140330e00 0x18 sub_140330e00 kind=func
 0x140330e20 0x91 sub_140330e20 kind=func
-0x140330ec0 0x2ea sub_140330ec0 kind=func
+0x140330ec0 0x2ea ??1MapObject@XG@@QEAA@XZ kind=func  # guess
 0x1403311b0 0xc7 ?sub_1403311b0@XG@@YAHAEBUEmMatrix@Eva@1@0@Z kind=leaf  # guess
 0x140331280 0x46 ?Invoke@?$MapBreakCheckCallbackFunctor@X@XG@@UEAAHPEAX00000@Z kind=func  # guess
 0x1403312d0 0x24 ?Invoke@?$MapPhantomCallbackFunctor@X@XG@@UEAAXPEAVMapObject@2@HPEAXH@Z kind=func  # guess

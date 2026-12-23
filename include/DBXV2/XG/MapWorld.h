@@ -346,6 +346,7 @@ public:
     void SortUpdateJobs(int reserved);  // 0x1403435c0
     void SortDrawJobs(int reserved);    // 0x140343020
     void QueueObjectUpdate(MapJobQueue* queue, float dt, int arg3, int deferred, int only_active);  // 0x14034a750
+    void AddFlags(unsigned int flags) { m_flags |= flags; }
     int Restart();             // 0x140348840
     void Sort(int pass);       // 0x1403498a0
     void DeleteRemoved(int deferred);  // 0x14034b210

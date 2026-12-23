@@ -14,6 +14,11 @@
 #include "Eva/EmMaterialContainer.h"
 #include "GE/Resource.h"
 
+namespace std {
+extern template basic_string<char>& basic_string<char>::assign(const char*);  // 0x1400bcc50
+extern template void basic_string<char>::reserve(size_t);                     // 0x1402aec60
+}  // namespace std
+
 namespace XG {
 
 // Bodies that are not part of this unit; the names carry the address.
@@ -59,6 +64,112 @@ struct MapTaggedCommand {
 
 // The contact functor is created by the node (0x14032e440), outside this unit.
 template class MapContactPointCallbackFunctor<void>;
+
+void sub_140c819c0(MapPhysicsWorld* physics, const MapBodyId* body, int arg3, int arg4);  // removes the body
+
+// What m_unknown228 points to, as far as the destructor needs it. GUESS: names.
+struct MapObjectEvents {
+    ~MapObjectEvents();       // folded with 0x14001f580, empty
+    void Release();           // 0x14033e7b0
+};
+
+static inline void SetIdentity(Eva::EmMatrix* matrix) {
+    const Eva::EmMatrix& identity = Eva::EmMathConst::mIdentity;
+    matrix->Row(0) = identity.Row(0);
+    matrix->Row(1) = identity.Row(1);
+    matrix->Row(2) = identity.Row(2);
+    matrix->Row(3) = identity.Row(3);
+}
+
+// GUESS: the copy. It leaves no exception state in the constructor, as in XG/MapEvent.
+static inline IMapPhantomCallbackFunctor* NewDefaultPhantomFunctor() {
+    MapPhantomCallbackFunctor<void> functor(DefaultPhantomCallback);
+    return new (nullptr, -1, nullptr) MapPhantomCallbackFunctor<void>(functor);
+}
+
+MapObject::MapObject() : m_body(MapBodyId::NoInit()) {
+    m_data = nullptr;
+    m_world = nullptr;
+    m_source = nullptr;
+    m_physics = nullptr;
+    m_unknown020 = 0;
+    m_name.reserve(0x20);
+    m_name.assign("");
+    m_unknown048 = 0;
+    m_unknown04a = 0;
+    m_shown_model = 0;
+    m_flags = 0;
+    m_unknown054 = -1;
+    SetIdentity(&m_local);
+    SetIdentity(&m_matrix);
+    SetIdentity(&m_unknown0e0);
+    m_shape = nullptr;
+    m_first_shape = MapShapeId(0x7fff);
+    m_unknown1b8 = 0;
+    m_body = MapBodyId();
+    m_part_num = 0;
+    m_parts = nullptr;
+    m_unknown250 = 0;
+    m_model_num = 0;
+    m_models = nullptr;
+    m_has_unknown228 = 0;
+    m_unknown228 = nullptr;
+    m_update = nullptr;
+    m_unknown218 = nullptr;
+    m_phantom_enter = nullptr;
+    m_phantom_leave = nullptr;
+    m_next_update = nullptr;
+    m_next_draw = nullptr;
+    if (m_phantom_enter) delete m_phantom_enter;
+    m_phantom_enter = NewDefaultPhantomFunctor();
+    if (m_phantom_leave) delete m_phantom_leave;
+    m_phantom_leave = NewDefaultPhantomFunctor();
+    m_in_draw_list390 = 1;
+    m_in_draw_list3a0 = 1;
+    for (int i = 0; i < 4; ++i) m_unknown1d0[i] = nullptr;
+    for (int i = 0; i < 4; ++i) m_instance_buffers[i] = nullptr;
+}
+
+MapObject::~MapObject() {
+    for (int i = 0; i < 8; ++i) {
+        if (m_jobs.m_handles[i]) {
+            m_jobs.m_handles[i]->Detach();
+            m_jobs.m_handles[i] = nullptr;
+        }
+    }
+    if (m_world) {
+        if (m_models) {
+            m_world->AddFlags(0xc0000000);
+        } else {
+            m_world->AddFlags(0x40000000);
+        }
+    }
+    if (m_physics && m_physics->HasBody(m_body)) sub_140c819c0(m_physics, &m_body, 1, 0);
+    if (m_shape) sub_140ab7e60(m_shape);
+    m_name = std::string();
+    delete[] m_parts;
+    if (m_has_unknown228 && m_unknown228) {
+        static_cast<MapObjectEvents*>(m_unknown228)->Release();
+        delete static_cast<MapObjectEvents*>(m_unknown228);
+    }
+    delete[] m_models;
+    delete m_update;
+    delete m_unknown218;
+    delete m_phantom_enter;
+    delete m_phantom_leave;
+    for (GE::VertexBuffer*& buffer : m_unknown1d0) {
+        if (buffer) {
+            buffer->Release();
+            buffer = nullptr;
+        }
+    }
+    for (GE::VertexBuffer*& buffer : m_instance_buffers) {
+        if (buffer) {
+            buffer->Release();
+            buffer = nullptr;
+        }
+    }
+}
 
 // Makes the object take part in the Havok world. Without force only an object
 // that starts awake does.
@@ -339,16 +450,11 @@ void MapObject::ReleasePhysics(int deferred) {
     for (int i = 0; i < m_model_num; ++i) GetModel(i)->ReleasePhysics(deferred);
     if (m_physics) {
         if (m_flags & 0x40) {
-            MapBodyId body = m_body;
-            unsigned int index = body.value & 0xffffff;
-            if (index != 0xffffff && index < m_physics->m_body_num) {
-                const MapPhysicsBody* record = &m_physics->m_bodies[index];
-                if ((record->m_flags & 3) && record->m_id == body.value) {
-                    if (deferred) {
-                        sub_140308560(m_physics, body, 1);
-                    } else {
-                        sub_140303920(m_physics, body);
-                    }
+            if (m_physics->HasBody(m_body)) {
+                if (deferred) {
+                    sub_140308560(m_physics, m_body, 1);
+                } else {
+                    sub_140303920(m_physics, m_body);
                 }
             }
             if (m_shape) {
