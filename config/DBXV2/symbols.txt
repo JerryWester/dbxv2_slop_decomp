@@ -15504,9 +15504,9 @@
 0x14030a180 0x2e sub_14030a180 kind=leaf
 0x14030a1b0 0xf9 sub_14030a1b0 kind=func
 0x14030a2b0 0x14c sub_14030a2b0 kind=func
-0x14030a400 0x34f hknpAllHitsCollector::hknpAllHitsCollector_ctor_or_dtor_3 kind=func  # guess
-0x14030a750 0x3eb hknpAnyHitCollector::hknpAnyHitCollector_ctor_or_dtor_1 kind=func  # guess
-0x14030ab40 0x2b7 hknpAllHitsCollector::hknpAllHitsCollector_ctor_or_dtor_4 kind=func  # guess
+0x14030a400 0x34f ?CollectHits@Battle@Game@XG@@YAHPEAUPhotoWorld@123@PEBUPhotoShape@123@PEBUEmMatrix@Eva@3@PEBUEmVector@73@HPEAUPhotoHits@123@@Z kind=func  # guess
+0x14030a750 0x3eb sub_14030a750 kind=func  # guess
+0x14030ab40 0x2b7 ?FindOverlaps@Battle@Game@XG@@YAHPEAUMapPhysicsWorld@3@PEAXPEBUEmMatrix@Eva@3@HPEAV?$vector@IV?$allocator@I@std@@@std@@@Z kind=func  # guess
 0x14030ae00 0x68 sub_14030ae00 kind=func
 0x14030aea0 0x81 ??0IkBoneArm@XG@@QEAA@XZ kind=func  # inferred ABI; #364
 0x14030af30 0x8f ??0IkBoneLeg@XG@@QEAA@XZ kind=func  # inferred ctor ABI from RTTI/creation/reference; #365

@@ -13677,6 +13677,21 @@ scope_functions = ["0x140496650", "0x1404966b0", "0x14049f980", "0x14049fcb0", "
 
 [[unit]]
 module = "DBXV2"
+name = "XG/HavokQuery"
+band = 3
+reason = "Issue #2092: three free functions around the shape queries of the physics world (0x14030a400, 0x14030a750, 0x14030ab40; 0x9f1 bytes). Each builds a query record and a collector of the library on the stack and makes one library call; most of the code is the library's own, expanded in place."
+scope_reviewed = false
+layout_known = false
+scope_functions = ["0x14030a400", "0x14030a750", "0x14030ab40"]
+scope_notes = "Read under #2092; no source is written and the unit is not in units.toml. Call lists were checked two levels deep. Seen in the wrappers themselves: the world is read at +0x468 and +0xa78, the query goes to 0x140ca65f0 with the rows of the matrix, the collector and an optional second collector. A hit is 0x70 bytes, the body that was met is at +0x48. The bodies of the library were not read. The old labels in the symbol map called the three constructors of collectors, which is wrong."
+blockers = ["The collectors of the library (all hits, any hit), the query record with its reciprocal direction and the array of hits are expanded in the three functions. Public declarations of these library types are needed, as for #360 and for CastRay of XG/IkBone (#364). Do not recreate the library code."]
+behavior = "0x14030a400 (CollectHits): moves a shape from the place of a matrix to a position and appends every hit, 0x70 bytes each, to the caller's array; returns whether there was one. 0x14030a750: the same movement, copies the one hit that was kept to the caller; the last argument asks for a second collector for the start of the movement (GUESS). 0x14030ab40 (FindOverlaps): the shape stays where the matrix puts it; at most 32 body handles are appended to a vector of 32-bit numbers. The fifth argument, for FindOverlaps the fourth, is the collision filter."
+iterations = 0
+discoveries = ["#2092: the names CollectHits and FindOverlaps come from the declarations of the callers (Game/Battle/CameraBase, CameraPhoto and Hit) and are guesses."]
+deferred_reason = "#2092 released without source: a version with the collectors only declared would call what the game expands and could not be compared."
+
+[[unit]]
+module = "DBXV2"
 name = "XG/HavokWorld"
 band = 3
 reason = "Claim #2083: eleven more members, 42 functions in all. Claim #1866: 31 functions of the game wrapper around the physics world, the largest 0x153 bytes (AllocCommand). Before: Issue #432: DBXV2 prospective exploration rank 1199 (band 3, effort 17.08, low confidence; skipping Game/Menu/* and TtlBtlHudResult pending #423, PhotoArtEvent claimed in #428). Scope triage confirms XG::HavokWorld inherits Havok hknpWorld (0xa50 bytes; total sizeof 0xb90) and uses hkReferencedObject/hkMemoryRouter TLS custom operator delete and Havok visual debugger/world shutdown APIs. Blocked on external Havok SDK declarations (same prerequisite family as #360 and #364)."
