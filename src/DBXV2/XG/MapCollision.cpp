@@ -43,7 +43,7 @@ struct MapPhysicsObject {
         MapPhysicsThreadMemory* memory = static_cast<MapPhysicsThreadMemory*>(TlsGetValue(g_1418873e4));
         return memory->m_heap->BlockAlloc(static_cast<int>(size));
     }
-    static void operator delete(void*, size_t) {}
+    static void operator delete(void* object, size_t size);  // 0x14013ec50
 };
 struct MapMemoryStream : MapPhysicsObject {
     MapMemoryStream(const void* data, int size, int mode, void* owner);  // 0x140af5920
@@ -82,8 +82,14 @@ struct MapStreamReaderPtr {
 
     MapStreamReader* object;
 };
+// The reader of a packed stream, kept while a loader works.
+struct MapStreamSource {
+    explicit MapStreamSource(MapPackedStream* stream) { m_reader.Reset(sub_140af2270(stream)); }
+
+    MapStreamReaderPtr m_reader;
+};
 struct MapStreamLoader {
-    explicit MapStreamLoader(MapStreamReaderPtr& reader);         // 0x140af2df0
+    explicit MapStreamLoader(const MapStreamSource& source);         // 0x140af2df0
     MapStreamLoader(const void* data, size_t size, void* owner);         // 0x140af2d60
     ~MapStreamLoader();                                                  // 0x140af2e70
     MapStreamObject Load(const MapStreamType* type);                     // 0x140af3700
@@ -120,7 +126,11 @@ MapCollisionNode::~MapCollisionNode() { Clear(); }
 int MapCollisionNode::Load(int index, const MapCollisionNodeData* data, int bits, const MapCollisionNodeExtra* extra) {
     Clear();
     m_index = index;
-    m_name = data->GetName();
+    if (data->name) {
+        m_name = data->GetName();
+    } else {
+        m_name = "";
+    }
     m_child = data->child;
     m_next = data->next;
     if (m_child != -1) this[m_child - m_index].m_parent = m_index;
@@ -146,11 +156,7 @@ int MapCollisionNode::Load(int index, const MapCollisionNodeData* data, int bits
             if (bits == 32) {
                 MapMemoryStream* memory = new MapMemoryStream(stream, streams->items[i].size, 2, nullptr);
                 MapPackedStream* packed = new MapPackedStream(memory);
-                {
-                    MapStreamReaderPtr reader;
-                    reader.Reset(sub_140af2270(packed));
-                    object = MapStreamLoader(reader).LoadObject();
-                }
+                object = MapStreamLoader(MapStreamSource(packed)).LoadObject();
                 sub_140ab7e60(memory);
                 sub_140ab7e60(packed);
             } else {
@@ -193,7 +199,7 @@ MapCollisionFile::MapCollisionFile(int index, const MapCollisionFileData* data, 
     Load(data, bits, extra, 0, num);
 }
 
-inline MapCollisionFile::~MapCollisionFile() {
+MapCollisionFile::~MapCollisionFile() {
     if (m_index != -1) s_files[m_index] = nullptr;
     m_name.clear();
     if (m_nodes) delete[] m_nodes;
@@ -241,7 +247,11 @@ int MapCollisionFile::Load(const MapCollisionFileData* data, int bits, const Map
             m_nodes = nullptr;
             m_node_num = 0;
         }
-        m_name = data->GetName();
+        if (data->name) {
+            m_name = data->GetName();
+        } else {
+            m_name = "";
+        }
         m_node_num = data->node_num;
         if (m_node_num > 0) {
             m_nodes = MAP_NEW MapCollisionNode[m_node_num];

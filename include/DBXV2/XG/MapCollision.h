@@ -32,7 +32,7 @@ struct MapCollisionShapeExtra {
 };
 
 struct MapCollisionNodeData {
-    const char* GetName() const { return name ? reinterpret_cast<const char*>(this) + name : ""; }
+    const char* GetName() const { return reinterpret_cast<const char*>(this) + name; }
     const MapCollisionShapeData* GetShapes() const {
         return shapes ? reinterpret_cast<const MapCollisionShapeData*>(reinterpret_cast<const char*>(this) + shapes)
                       : nullptr;
@@ -53,7 +53,7 @@ struct MapCollisionNodeData {
 static_assert(sizeof(MapCollisionNodeData) == 0x28, "MapCollisionNodeData");
 
 struct MapCollisionFileData {
-    const char* GetName() const { return name ? reinterpret_cast<const char*>(this) + name : ""; }
+    const char* GetName() const { return reinterpret_cast<const char*>(this) + name; }
     const MapCollisionNodeData* GetNodes() const {
         return nodes ? reinterpret_cast<const MapCollisionNodeData*>(reinterpret_cast<const char*>(this) + nodes)
                      : nullptr;

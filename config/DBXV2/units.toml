@@ -4628,6 +4628,7 @@ functions = [
 
 [[unit]]
 name = "XG/MapCollision"
+inline_level = 2
 complete = false
 functions = [
   "0x140310b20", "0x140310e00", "0x1403110b0", "0x140311530",

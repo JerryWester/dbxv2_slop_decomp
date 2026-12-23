@@ -715,3 +715,15 @@ Five functions became exact (#2062) when the source was written plainly:
   `or edi, 2` around string expressions). If a branch whose code comes last has the lowest
   bit, it comes first in the source: turn the condition round (`AddAttachmentAction`,
   #2243).
+
+## A string that is set from an offset or to "" (DBXV2 `XG/MapCollision`)
+
+- When the game loads the address of the string **before** it tests the offset
+  (`lea rcx,[string]; test eax,eax; lea rdx,[base+rax]; jne; lea rdx,""; call operator=`),
+  the source has an assignment in each branch:
+  `if (data->name) m_name = data->GetName(); else m_name = "";`. With a conditional
+  expression (`m_name = data->name ? ... : ""`), also inside a getter or a setter, the
+  `lea rcx` comes after the branch (`MapCollisionFile::Load`, #2246, exact).
+- **A destructor that is called in one file and expanded in its own.** Without `inline`
+  and with `inline_level = 2` cl emits the function and still expands it in the other
+  functions (`~MapCollisionFile`, #2246, exact).
