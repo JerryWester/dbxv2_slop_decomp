@@ -347,7 +347,7 @@ struct MainSystemHud {
     void sub_1401b8e10(int flags, int on);
 };
 struct MainSystemHud19C30 {
-    void sub_14020d850();
+    void sub_1401cd820();
 };
 struct MainSystemHud1BA70 {
     void sub_1401e0a00();
@@ -362,7 +362,7 @@ struct MainSystemPause {
 struct MainSystemPortraits {
     MainSystemPortraits();                     // 0x140063ac0
     void sub_140064200(int index);
-    void sub_140066e20();
+    void sub_140066ba0();
     void sub_140068160();
     void sub_140069820(int index, int skill);
     void sub_140069d00(int index, void* stats, void* avatar, int value);
@@ -1389,7 +1389,7 @@ void MainSystem::Restart(int clearStats) {
             m_portraits4ab8->sub_140064200(i);
         }
     }
-    m_portraits4ab8->sub_140066e20();
+    m_portraits4ab8->sub_140066ba0();
 }
 
 void MainSystem::EndMobs() {
@@ -1549,7 +1549,7 @@ void MainSystem::Retry() {
         m_hud4a58->sub_1401b8e10(0x400, 1);
         m_hud4a58->sub_1401b8e10(0x200, 1);
         m_hud4a58->sub_1401b8e10(0x100, 1);
-        if (m_hud4a58) reinterpret_cast<MainSystemHud19C30*>(reinterpret_cast<unsigned char*>(m_hud4a58) + 0x19c30)->sub_14020d850();
+        if (m_hud4a58) reinterpret_cast<MainSystemHud19C30*>(reinterpret_cast<unsigned char*>(m_hud4a58) + 0x19c30)->sub_1401cd820();
     }
 }
 
