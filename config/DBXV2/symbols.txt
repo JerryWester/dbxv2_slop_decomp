@@ -13028,7 +13028,7 @@
 0x140293a96 0x13 frag_140293a96 kind=frag
 0x140293aa9 0x6 frag_140293aa9 kind=frag
 0x140293ab0 0xb81 ?FindTechnique@CharaMaterialController@Common@Game@XG@@AEAAHHAEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEBUToonFlags@234@00@Z kind=func
-0x140294640 0x151 sub_140294640 kind=leaf
+0x140294640 0x151 ??0PscSpec@Common@Game@XG@@QEAA@XZ kind=leaf
 0x1402947a0 0xb9 XG::Game::Common::SpecParamSystem::SpecParamSystem_ctor_or_dtor_1 kind=func  # guess
 0x140294890 0x3c ??_G?$Singleton@VSpecParamSystem@Common@Game@XG@@@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1402948d0 0x170 XG::Game::Common::SpecParamSystem::vf00 kind=func  # guess
@@ -13048,11 +13048,11 @@
 0x1402957e0 0x9 sub_1402957e0 kind=leaf
 0x1402957f0 0x4e sub_1402957f0 kind=func
 0x140295840 0x4e sub_140295840 kind=func
-0x140295890 0xc74 sub_140295890 kind=func
+0x140295890 0xc74 ?SetupStats@SpecParamSystem@Common@Game@XG@@QEAAXPEAUMobStatsB0@Battle@34@PEBUMainSystemPlayer@Core@634@PEBUMainSystemSession@8634@H_NHH@Z kind=func
 0x140296510 0x3f7 sub_140296510 kind=func
 0x140296910 0x26a sub_140296910 kind=func
 0x140296b80 0x204 sub_140296b80 kind=func
-0x140296d90 0x160 sub_140296d90 kind=func
+0x140296d90 0x160 ?GetAttributeRates@SpecParamSystem@Common@Game@XG@@QEAA?AUAttributeRates@234@PEBUMainSystemPlayer@Core@Battle@34@@Z kind=func
 0x140296ef0 0x3e sub_140296ef0 kind=func
 0x140296f2e 0x2b2 frag_140296f2e kind=frag
 0x1402971e0 0x2 frag_1402971e0 kind=frag

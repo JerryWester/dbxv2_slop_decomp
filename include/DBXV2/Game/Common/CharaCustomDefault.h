@@ -81,30 +81,67 @@ struct PscEntry {
     unsigned int offset;        // 0x08
 };
 
+// Base values of a fighter with one costume. SpecParamSystem turns them into the
+// MobStatsB0 of a battle; the names follow the stat each one ends up in (GUESS).
 struct PscSpec {
+    PscSpec();                  // 0x140294640, in Game/Common/SpecParamSystem
+
     int costume_id;             // 0x00
     int flag_id;                // 0x04
-    unsigned char unk08[0x10];
-    // CharaCustomSpec writes these payload fields. Numeric names describe
-    // offsets; stat meanings and the types of copied raw words are unresolved.
-    float value18;
-    unsigned char unk1c[4];
-    float value20;
-    unsigned int bits24;
-    unsigned char unk28[0x0c];
-    float value34;
-    unsigned int bits38, bits3c, bits40, bits44, bits48;
-    unsigned char unk4c[4];
-    float value50, value54, value58, value5c;
-    unsigned int bits60, bits64, bits68, bits6c;
-    unsigned int bits70, bits74, bits78, bits7c;
-    unsigned char unk80[0x44];
-    unsigned int bitsc4;
+    int value08;                // 0x08
+    int value0c;                // 0x0c
+    int value10;                // 0x10
+    int value14;                // 0x14
+    // The rates below count from 0 in the file: 1 is added before they are scaled.
+    float health;               // 0x18
+    float value1c;              // 0x1c
+    float ki;                   // 0x20
+    float kiGain;               // 0x24
+    int value28;                // 0x28
+    int value2c;                // 0x2c
+    int value30;                // 0x30
+    float stamina;              // 0x34
+    float staminaRecovery;      // 0x38
+    float staminaRecovery2;     // 0x3c, which of the three applies depends on what the fighter does
+    float staminaRecovery3;     // 0x40
+    float staminaAttack;        // 0x44
+    float staminaDefence;       // 0x48
+    float value4c;              // 0x4c
+    float basicAttack;          // 0x50
+    float basicKiBlast;         // 0x54
+    float strikeAttack;         // 0x58
+    float kiBlastAttack;        // 0x5c
+    float basicDefence;         // 0x60
+    float basicKiBlastDefence;  // 0x64
+    float strikeDefence;        // 0x68
+    float kiBlastDefence;       // 0x6c
+    float speed70;              // 0x70, MobStatsB0 +0x128
+    float speed74;              // 0x74, +0x12c
+    float speed78;              // 0x78, +0x13c
+    float speed7c;              // 0x7c, +0x140
+    float formRate;             // 0x80
+    float value84;              // 0x84, +0xe0
+    float value88;              // 0x88, +0x114
+    float value8c;              // 0x8c, +0xe8
+    float reviveHealth;         // 0x90, +0xec and +0x16c
+    float reviveSpeed;          // 0x94, +0xf0 and +0x168
+    float reviveRange;          // 0x98, +0xf4
+    int value9c;                // 0x9c, +0x170
+    float shareKi;              // 0xa0, what it gives to a partner: Mob adds these three
+    float shareStamina;         // 0xa4
+    float shareHealth;          // 0xa8
+    float shareAc;              // 0xac, and puts these into the partner's boosts
+    float shareB0;              // 0xb0
+    float shareB4;              // 0xb4
+    int valueb8;                // 0xb8, +0x2f0, -1 for none
+    int valuebc;                // 0xbc
+    int valuec0;                // 0xc0
+    float valuec4;              // 0xc4, +0x2fc, seconds
 };
 
 static_assert(sizeof(PscSpec) == 0xc8, "PscSpec size");
-static_assert(offsetof(PscSpec, value18) == 0x18 && offsetof(PscSpec, value34) == 0x34, "PSC scaled fields");
-static_assert(offsetof(PscSpec, value50) == 0x50 && offsetof(PscSpec, bitsc4) == 0xc4, "PSC payload bounds");
+static_assert(offsetof(PscSpec, health) == 0x18 && offsetof(PscSpec, stamina) == 0x34, "PSC scaled fields");
+static_assert(offsetof(PscSpec, basicAttack) == 0x50 && offsetof(PscSpec, valuec4) == 0xc4, "PSC payload bounds");
 
 void FixupPsaHeader(PsaHeader* hdr);
 PsaEntry* GetPsaEntry(int index, PsaHeader* hdr);

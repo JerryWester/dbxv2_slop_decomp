@@ -404,6 +404,14 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Common/SpecParamSystem"
+complete = true
+inline_level = 2
+functions = [
+  "0x140294640", "0x140295890", "0x140296d90",
+]
+
+[[unit]]
 name = "Game/Demo/Actor"
 complete = false
 functions = [

@@ -3,22 +3,22 @@
 #include "Game/Common/CharaCustomDefault.h"
 
 namespace XG { namespace Game { namespace Common {
-// Observed 0x78-byte table row. Ranges target the matching PSC offsets;
-// numeric names avoid assigning unproved gameplay meanings to the values.
+// Observed 0x78-byte table row. Each value goes into the field of
+// PscSpec with the same name; the pairs are the values at level 1 and 99.
 struct CharaCustomSpecEntry {
     int id;
-    float range18[2], range20[2];
-    unsigned int bits24;
-    float range34[2];
-    unsigned int bits38, bits3c, bits40, bits44, bits48;
-    unsigned int bits70, bits74, bits78, bits7c;
-    float range50[2], range54[2], range58[2], range5c[2];
-    unsigned int bits60, bits64, bits68, bits6c, bitsc4;
+    float health[2], ki[2];
+    float kiGain;
+    float stamina[2];
+    float staminaRecovery, staminaRecovery2, staminaRecovery3, staminaAttack, staminaDefence;
+    float speed70, speed74, speed78, speed7c;
+    float basicAttack[2], basicKiBlast[2], strikeAttack[2], kiBlastAttack[2];
+    float basicDefence, basicKiBlastDefence, strikeDefence, kiBlastDefence, valuec4;
 };
 static_assert(sizeof(CharaCustomSpecEntry) == 0x78, "native row stride");
-static_assert(offsetof(CharaCustomSpecEntry, bits70) == 0x34 &&
-              offsetof(CharaCustomSpecEntry, range50) == 0x44 &&
-              offsetof(CharaCustomSpecEntry, bitsc4) == 0x74, "native input offsets");
+static_assert(offsetof(CharaCustomSpecEntry, speed70) == 0x34 &&
+              offsetof(CharaCustomSpecEntry, basicAttack) == 0x44 &&
+              offsetof(CharaCustomSpecEntry, valuec4) == 0x74, "native input offsets");
 
 class CharaCustomSpec : public EgcDefaultConverter {
 public:

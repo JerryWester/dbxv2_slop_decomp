@@ -114,21 +114,21 @@ struct MobStatsB0 {
     int m_base7c;  // +0x07c; Mob+0x12c; vf29 base value
     int m_awoken80;  // +0x080
     int m_awoken84;  // +0x084; Mob+0x134; awoken level1/10
-    float m_factor088;  // +0x088
-    float m_factor08c;  // +0x08c
-    float m_factor090;  // +0x090
-    float m_factor094;  // +0x094
-    float m_factor098;  // +0x098
-    float m_factor09c;  // +0x09c
-    float m_factor0a0;  // +0x0a0
-    float m_factor0a4;  // +0x0a4
+    float m_factor088;  // +0x088; basic attacks (GUESS)
+    float m_factor08c;  // +0x08c; basic ki blasts (GUESS)
+    float m_factor090;  // +0x090; strike supers (GUESS)
+    float m_factor094;  // +0x094; ki blast supers (GUESS)
+    float m_factor098;  // +0x098; damage taken from basic attacks (GUESS)
+    float m_factor09c;  // +0x09c; damage taken from basic ki blasts (GUESS)
+    float m_factor0a0;  // +0x0a0; damage taken from strike supers (GUESS)
+    float m_factor0a4;  // +0x0a4; damage taken from ki blast supers (GUESS)
     unsigned int m_unknown0a8[0x2];  // +0x0a8
     float m_factor0b0;  // +0x0b0
     float m_factor0b4;  // +0x0b4
     float m_factor0b8;  // +0x0b8
     float m_hp0bc;  // +0x0bc; Mob+0x16c; reduced by vf79 (GUESS: health)
-    float m_factor0c0;  // +0x0c0
-    float m_factor0c4;  // +0x0c4
+    float m_factor0c0;  // +0x0c0; maximum stamina
+    float m_factor0c4;  // +0x0c4; stamina recovery per frame; the next two in other situations
     float m_factor0c8;  // +0x0c8
     float m_factor0cc;  // +0x0cc
     float m_factor0d0;  // +0x0d0
@@ -172,7 +172,8 @@ struct MobStatsB0 {
     float m_centerHeight24c;  // +0x24c; Mob+0x2fc; middle of the body above the position
     float m_radius250;  // +0x250; Mob+0x300 (GUESS: names)
     float m_height254;  // +0x254; Mob+0x304
-    unsigned char m_unknown258[0xa4];  // +0x258
+    unsigned char m_unknown258[0x98];  // +0x258
+    int m_values2f0[3];  // +0x2f0; Mob+0x3a0; the first is -1 for none
     float m_factor2fc;  // +0x2fc
     int m_partner300;  // +0x300; Mob+0x3b0; partner index,-1 for none
     int m_value304;  // +0x304; Mob+0x3b4

@@ -234,7 +234,14 @@ struct MainSystemPlayer {
     unsigned char m_flags1c;   // bit 0: no file to load (GUESS)
     unsigned char m_pad1d[0x03];
     int m_level20;
-    unsigned char m_pad24[0x10];
+    // Attribute points of a created fighter (GUESS: names from the stats they raise).
+    short m_healthPoints24;
+    short m_kiPoints26;
+    short m_basicPoints28;
+    short m_strikePoints2a;
+    short m_kiBlastPoints2c;
+    short m_staminaPoints2e;
+    unsigned char m_pad30[0x04];
     union {
         short m_skills34[9];   // by skill slot
         struct {
@@ -250,7 +257,7 @@ struct MainSystemPlayer {
     int m_valueb8;
     unsigned char m_padbc[0x04];
     int m_valuec0;
-    unsigned char m_padc4[0x04];
+    int m_customSpecc4;       // row of the CharaCustomSpec, negative for none
     int m_valuec8;
     int m_skincc;
     unsigned char m_padd0[0x1c];
@@ -308,8 +315,8 @@ struct MainSystemSession {
     int m_value48;
     int m_value4c;
     int m_value50;
-    unsigned char m_pad54[0x04];
-    int m_value58;
+    int m_noPoints54;         // attribute points do not count (GUESS)
+    int m_value58;            // equipment does not count (GUESS)
     unsigned char m_pad5c[0x08];
     MainSystemPlayer m_players64[14];
     int m_local1b84;          // player of this machine (GUESS)
