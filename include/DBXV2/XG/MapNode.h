@@ -108,6 +108,7 @@ struct MapPhysicsWorld {
         if (flags & 1) return 0;
         return (flags & 4) ? 1 : 2;
     }
+    unsigned int IsFixed(MapBodyId body) const { return m_bodies[body.value & 0xffffff].m_flags & 1; }
     void* GetUserData(unsigned int id) const {
         void* result = nullptr;
         unsigned int index = id & 0xffffff;
@@ -175,6 +176,29 @@ struct MapEventData {
     unsigned int m_offset;  // +0xc, of the actions
 };
 
+struct MapNodeAttachmentData {
+    unsigned char m_unknown00[8];
+};
+// GUESS: names. A node whose type is not 0 moves (flag 0x100000).
+struct MapNodeMoveData {
+    unsigned char m_unknown00[6];
+    short m_type;  // +0x06
+};
+struct MapNodeBreakData {
+    unsigned char m_unknown00[8];
+    int m_unknown08;  // +0x08, the default of a value the attachments get
+};
+
+// What the loader makes of a node of the map file: its name and its place among
+// the nodes of the object. -1 stands for no node.
+struct MapNodeResource {
+    std::string m_name;
+    unsigned char m_unknown20[0xc];
+    int m_parent;  // +0x2c
+    int m_child;   // +0x30
+    int m_next;    // +0x34
+};
+
 // Head of a node's record in the map file.
 struct MapNodeData {
     const void* GetBreakData() const {
@@ -184,12 +208,28 @@ struct MapNodeData {
         return m_offset10 ? reinterpret_cast<const char*>(this) + m_offset10 : nullptr;
     }
 
-    unsigned char m_unknown00[0x0c];
-    unsigned int m_break_offset;  // +0x0c, from the start of the record
-    unsigned int m_offset10;      // +0x10, from the start of the record
-    unsigned char m_unknown14[8];
+    // The records of the attachments, 8 bytes each.
+    const MapNodeAttachmentData* GetAttachments() const {
+        return m_attachment_offset ? reinterpret_cast<const MapNodeAttachmentData*>(
+                                         reinterpret_cast<const char*>(this) + m_attachment_offset)
+                                   : nullptr;
+    }
+    const MapNodeMoveData* GetMove() const {
+        return m_move_offset ? reinterpret_cast<const MapNodeMoveData*>(reinterpret_cast<const char*>(this) + m_move_offset)
+                             : nullptr;
+    }
+
+    int m_attachment_num;              // +0x00
+    unsigned int m_attachment_offset;  // +0x04, from the start of the record, as the others
+    unsigned int m_move_offset;        // +0x08
+    unsigned int m_break_offset;       // +0x0c
+    unsigned int m_offset10;           // +0x10
+    unsigned char m_unknown14[4];
+    int m_unknown18;     // +0x18
     float m_break_time;  // +0x1c
+    float m_matrix[12];  // +0x20, four rows of three
 };
+static_assert(sizeof(MapNodeData) == 0x50, "MapNodeData");
 
 // What the Havok world passes to a signal slot.
 struct MapPhysicsInput {
@@ -244,11 +284,26 @@ public:
             const int* m_data;  // +0x08, a record of the map file
         };
 
+        Attachment();       // 0x14033cda0
+        ~Attachment() {}
+        void Initialize(const Resource* resource, const MapNodeAttachmentData* data, MapNode* node);  // 0x14033d820
+
         MapNode* m_node;             // +0x00
         const Resource* m_resource;  // +0x08
         unsigned char m_unknown10[0x10];
     };
 
+    // GUESS: names of the four calls that go to every attachment.
+    void CreateAttachments(void* arg1, void* arg2, void* arg3, void* arg4);  // 0x14032a3c0
+    void PlaceAttachments(void* arg1, void* arg2, const Eva::EmMatrix* matrix, void* arg4, void* arg5, void* arg6,
+                          int arg7, int arg8);           // 0x14032a430
+    void QueryAttachments(void* arg1, const Eva::EmMatrix* matrix, void* arg3, void* arg4, int arg5);  // 0x14032a5e0
+    void CreateScaledAttachments(void* arg1, void* arg2, void* arg3, const Eva::EmMatrix* matrix,
+                                 const Eva::EmVector* scale, void* arg6);  // 0x14032a990
+    void Initialize(const MapNodeResource* resource, const MapNodeData* data, MapObject* object);  // 0x14032c7a0
+    // Moves the bodies there in `time`, or at once to the place of the node without one.
+    void MoveBodies(const Eva::EmMatrix* matrix, float time, int deferred);  // 0x14032e880
+    void SetMatrix(const Eva::EmMatrix* matrix, int deferred);               // 0x14032f050
     void Wake(int notify, int deferred);                 // 0x14032a740
     void WakeAll(int notify, int deferred);              // 0x14032a8e0
     void ApplyImpulse(const Eva::EmVector* impulse, const Eva::EmVector* position, int deferred);  // 0x14032ae30
@@ -338,6 +393,9 @@ public:
     void AddFlags(unsigned int flags) { m_flags |= flags; }
     void ClearFlags(unsigned int flags) { m_flags &= ~flags; }
 
+    // The name is the first member of what the node was made from.
+    const MapNodeResource* GetResource() const { return reinterpret_cast<const MapNodeResource*>(m_name); }
+
     int IsShown() const { return ~(m_flags >> 16) & 1; }
     // Not yet removed from the map.
     int IsPresent() const { return ~(m_flags >> 18) & 1; }
@@ -364,7 +422,8 @@ public:
     MapShape* m_break_shape;    // +0x068
     MapBodyId m_break_body;     // +0x070
     float m_break_time;         // +0x074
-    unsigned char m_unknown078[8];
+    int m_unknown078;
+    unsigned char m_unknown07c[4];
     unsigned int m_limit;       // +0x080
     int m_has_event;            // +0x084
     MapEventData* m_event;      // +0x088
