@@ -13,6 +13,10 @@
 #undef interface
 #endif
 
+namespace std {
+extern template basic_string<char>& basic_string<char>::assign(const char*);  // 0x1400bcc50
+}
+
 // The original client imports this explicit render-pass specialization's data.
 namespace XG {
 extern template class RENDERPASS_API Singleton<Game::Common::GameRenderPass>;
@@ -67,6 +71,28 @@ extern "C" void sub_1402c7f60(const char* path, char* output, int capacity) {
         std::strcat(extension, "_");
         std::strcat(extension, sub_1402b9940());
         std::strcat(extension, ".iggytex");
+    }
+}
+
+// As above for a file of any kind: the suffix goes in front of the extension.
+// GUESS: the function is only known from OggyBase::SetExtraFile.
+extern "C" void sub_1402c7e50(const char* path, char* output, int capacity) {
+    const unsigned int length = static_cast<unsigned int>(std::strlen(path));
+    unsigned int dot = length;
+    for (int i = length - 1; i >= 0; --i) {
+        if (path[i] == '.') {
+            dot = i;
+            break;
+        }
+    }
+    if (dot < length) {
+        std::memset(output, 0, capacity);
+        if (dot > 0) std::memcpy(output, path, dot);
+        std::strcat(output, "_");
+        std::strcat(output, sub_1402b9940());
+        std::strcat(output, path + dot);
+    } else {
+        std::strncpy(output, path, capacity - 1);
     }
 }
 
@@ -431,6 +457,17 @@ void OggyBase::SetSourceCharacterFile(int index, const char* path, int flags, in
         path = resolved_path;
     }
     Battle::SetCharacterFile(&m_files20, index, path, flags, 0x80);
+}
+
+void OggyBase::SetExtraFile(const char* path, int flags, int resolve) {
+    char resolved_path[0x104];
+    if (resolve) {
+        sub_1402c7e50(path, resolved_path, sizeof(resolved_path));
+        path = resolved_path;
+    }
+    ClearString(m_name180);
+    m_name180 = path;
+    m_unk1a0 = flags;
 }
 
 void OggyBase::sub_1402c8200() {
