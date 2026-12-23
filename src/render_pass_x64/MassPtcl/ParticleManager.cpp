@@ -6,11 +6,6 @@
 namespace XG {
 namespace MassPtcl {
 
-static inline Vector4 makeVector4(float x, float y, float z, float w) {
-    Vector4 v = {x, y, z, w};
-    return v;
-}
-
 ParticleEmitter::ParticleEmitter(unsigned int seed)
     : m_random(seed),
       m_seed(seed),
@@ -57,16 +52,6 @@ void ParticleEmitter::Update(float elapsed) {
 
 ParticleManager::ParticleManager()
     : m_elapsed_time(0.0f),
-      m_flow_velocity(0.0f),
-      m_flow_attenuation_start(0.0f),
-      m_flow_attenuation_end(0.0f),
-      m_gravity(makeVector4(0.0f, 0.0f, 0.0f, 0.0f)),
-      m_curl_scale(makeVector4(1.0f, 1.0f, 1.0f, 0.0f)),
-      m_curl_offset(makeVector4(0.0f, 0.0f, 0.0f, 0.0f)),
-      m_curl_octaves(0),
-      m_curl_wavelength(0),
-      m_curl_persistence(0.0f),
-      m_render_param_vs{makeVector4(0.0f, 0.0f, 0.0f, 0.0f), makeVector4(0.0f, 0.0f, 0.0f, 0.0f)},
       m_free_handle_num(0),
       m_next_handle_index(0),
       m_monitor(0),
@@ -230,17 +215,17 @@ void ParticleEmitter::SetResistance(float resistance) {
 void ParticleManager::ClearParam() {
     const Vector4 zero = {0.0f, 0.0f, 0.0f, 0.0f};
     const Vector4 one = {1.0f, 1.0f, 1.0f, 0.0f};
-    m_flow_velocity = 0.0f;
-    m_flow_attenuation_start = 0.0f;
-    m_flow_attenuation_end = 0.0f;
-    _mm_storeu_ps(&m_gravity.x, _mm_loadu_ps(&zero.x));
-    _mm_storeu_ps(&m_curl_scale.x, _mm_loadu_ps(&one.x));
-    _mm_storeu_ps(&m_curl_offset.x, _mm_loadu_ps(&zero.x));
-    m_curl_octaves = 0;
-    m_curl_wavelength = 0;
-    m_curl_persistence = 0.0f;
-    _mm_storeu_ps(&m_render_param_vs[0].x, _mm_loadu_ps(&zero.x));
-    _mm_storeu_ps(&m_render_param_vs[1].x, _mm_loadu_ps(&zero.x));
+    m_param.flow_velocity = 0.0f;
+    m_param.flow_attenuation_start = 0.0f;
+    m_param.flow_attenuation_end = 0.0f;
+    _mm_storeu_ps(&m_param.gravity.x, _mm_loadu_ps(&zero.x));
+    _mm_storeu_ps(&m_param.curl_scale.x, _mm_loadu_ps(&one.x));
+    _mm_storeu_ps(&m_param.curl_offset.x, _mm_loadu_ps(&zero.x));
+    m_param.curl_octaves = 0;
+    m_param.curl_wavelength = 0;
+    m_param.curl_persistence = 0.0f;
+    _mm_storeu_ps(&m_param.render_param_vs[0].x, _mm_loadu_ps(&zero.x));
+    _mm_storeu_ps(&m_param.render_param_vs[1].x, _mm_loadu_ps(&zero.x));
 }
 
 float ParticleManager::GetElapsedTime() const {
@@ -248,61 +233,61 @@ float ParticleManager::GetElapsedTime() const {
 }
 
 float ParticleManager::GetFlowVelocity() const {
-    return m_flow_velocity;
+    return m_param.flow_velocity;
 }
 
 void ParticleManager::SetFlowVelocity(float velocity) {
-    m_flow_velocity = velocity;
+    m_param.flow_velocity = velocity;
 }
 
 float ParticleManager::GetFlowAttenuationStart() const {
-    return m_flow_attenuation_start;
+    return m_param.flow_attenuation_start;
 }
 
 float ParticleManager::GetFlowAttenuationEnd() const {
-    return m_flow_attenuation_end;
+    return m_param.flow_attenuation_end;
 }
 
 void ParticleManager::SetFlowAttenuation(float start, float end) {
-    m_flow_attenuation_start = start;
-    m_flow_attenuation_end = end;
+    m_param.flow_attenuation_start = start;
+    m_param.flow_attenuation_end = end;
 }
 
 const Vector4& ParticleManager::GetGravity() const {
-    return m_gravity;
+    return m_param.gravity;
 }
 
 void ParticleManager::SetGravity(const Vector4& gravity) {
-    m_gravity = gravity;
+    m_param.gravity = gravity;
 }
 
 const Vector4& ParticleManager::GetCurlScale() const {
-    return m_curl_scale;
+    return m_param.curl_scale;
 }
 
 const Vector4& ParticleManager::GetCurlOffset() const {
-    return m_curl_offset;
+    return m_param.curl_offset;
 }
 
 float ParticleManager::GetCurlPersistence() const {
-    return m_curl_persistence;
+    return m_param.curl_persistence;
 }
 
 void ParticleManager::SetCurlParameter(const Vector4& scale, const Vector4& offset, unsigned short octaves,
                           unsigned short wavelength, float persistence) {
-    m_curl_scale = scale;
-    m_curl_offset = offset;
-    m_curl_persistence = persistence;
-    m_curl_octaves = octaves;
-    m_curl_wavelength = wavelength;
+    m_param.curl_scale = scale;
+    m_param.curl_offset = offset;
+    m_param.curl_persistence = persistence;
+    m_param.curl_octaves = octaves;
+    m_param.curl_wavelength = wavelength;
 }
 
 const Vector4& ParticleManager::GetRenderParamVS(unsigned int index) const {
-    return m_render_param_vs[index];
+    return m_param.render_param_vs[index];
 }
 
 void ParticleManager::SetRenderParamVS(unsigned int index, const Vector4& param) {
-    m_render_param_vs[index] = param;
+    m_param.render_param_vs[index] = param;
 }
 
 unsigned int ParticleEmitter::GetEmissionNum() const {
@@ -314,11 +299,11 @@ unsigned int ParticleEmitter::GetEmissionRandomSeed() const {
 }
 
 unsigned short ParticleManager::GetCurlOctaves() const {
-    return m_curl_octaves;
+    return m_param.curl_octaves;
 }
 
 unsigned short ParticleManager::GetCurlWavelength() const {
-    return m_curl_wavelength;
+    return m_param.curl_wavelength;
 }
 
 }  // namespace MassPtcl

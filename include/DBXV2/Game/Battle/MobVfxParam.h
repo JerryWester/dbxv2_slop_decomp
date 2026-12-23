@@ -1,5 +1,6 @@
 #pragma once
 #include "Eva/EmMath.h"
+#include "Game/Vfx/Manager.h"
 
 namespace XG { namespace Game { namespace Vfx { class IVfxOwner; }}}
 
@@ -45,14 +46,5 @@ struct MobVfxParam {
     XG::Eva::EmVector m_value70;
 };
 
-struct MobVfxSystem {
-    void Play(const MobVfxParam* param, int arg3, int arg4, int arg5, int arg6, int arg7);  // nt_effects_and_vfx_140965080
-    void Stop(const MobVfxParam* param, int arg3, int arg4);  // sub_140964230
-    void Func963CF0(XG::Game::Vfx::IVfxOwner* owner);  // sub_140963cf0
-    void Func964270(XG::Game::Vfx::IVfxOwner* owner);  // sub_140964270
-    void Func963A60(XG::Game::Vfx::IVfxOwner* owner);  // sub_140963a60
-    int Func963B70(XG::Game::Vfx::IVfxOwner* owner, int effect, int arg3, int arg4, int arg5);  // sub_140963b70
-    int Func963B00(XG::Game::Vfx::IVfxOwner* owner, int arg2, int arg3, int arg4);  // sub_140963b00
-    void Func963930(XG::Game::Vfx::IVfxOwner* owner, unsigned int mask, int arg3);  // sub_140963930 (mask is a bit set)
-};
+using MobVfxSystem = XG::Game::Vfx::Manager;
 extern MobVfxSystem* g_mob_vfx_system;  // dat_141568368

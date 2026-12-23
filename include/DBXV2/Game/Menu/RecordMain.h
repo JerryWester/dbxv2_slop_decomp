@@ -198,8 +198,6 @@ private:
     int m_value3bc;
     int m_is_updated3c0;
     Battle::CharacterFileTable m_files3c8;
-    // GUESS: tail of a 16-byte aligned object (see OggyBase in EditList.h).
-    unsigned char m_unknown3e8[8];
 };
 static_assert(sizeof(RecordMain) == 0x3f0, "record screen allocation");
 }}}

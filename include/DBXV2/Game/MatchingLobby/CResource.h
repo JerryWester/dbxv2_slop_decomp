@@ -6,33 +6,12 @@
 #include "Job/Helper.h"
 #include "Game/Battle/CharacterFileTable.h"
 #include "Game/Common/Message/File.h"
+#include "Game/Lobby/CMapFile.h"
 #include "Game/MatchingLobby/CMap.h"
 
 namespace XG {
 namespace Game {
 namespace Lobby {
-
-// GUESS: view of Lobby::CMapFile (vtable 0x141089f48, 0x10 bytes, derives from
-// XG::MapFile); only the slots that the resource class uses are named.
-class CMapFile {
-public:
-    explicit CMapFile(const char* path);  // 0x1403fe700
-    virtual ~CMapFile();                  // [0]
-    virtual void vf01();
-    virtual void vf02();
-    virtual void vf03();
-    virtual void vf04();
-    virtual void vf05();
-    virtual void vf06();
-    virtual void vf07();
-    virtual void vf08();
-    virtual void vf09();
-    virtual int IsLoaded();               // [10] 0x1403fe890
-
-private:
-    void* m_unknown08;
-};
-static_assert(sizeof(CMapFile) == 0x10, "allocation in CResource");
 
 // GUESS: name. Resources of one character, by character id. Shared with
 // Lobby::CResource (folded bodies).

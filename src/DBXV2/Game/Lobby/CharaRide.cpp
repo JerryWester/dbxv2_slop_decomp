@@ -102,7 +102,7 @@ CharaRide::~CharaRide() {
     }
 }
 
-inline float GetSurfaceHeight(const LobbyGround* ground) {
+inline float GetSurfaceHeight(const PhysChar* ground) {
     float height = ground->m_height;
     if (ground->m_has_water != 0) {
         height = ground->m_water_height > height ? ground->m_water_height : height;

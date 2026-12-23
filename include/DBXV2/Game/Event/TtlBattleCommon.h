@@ -1,0 +1,306 @@
+#pragma once
+#include <deque>
+#include <vector>
+#include "Game/Battle/INetworkEvent.h"
+#include "Game/Battle/Mob.h"
+#include "Game/Common/Procedure/Single.h"
+#include "Game/Common/TtlFigureAction.h"
+#include "Game/TtlSystemLogicRandom.h"
+#include "Job/Helper.h"
+
+// Views of the figure battle ("TTL") that its phases share. The names of the
+// HUD classes and of the sync units come from the RTTI, all others are guesses.
+namespace XG {
+namespace Game {
+namespace Common {
+class CmnCharaResource;
+}
+
+namespace Battle {
+
+// Objects of the HUD, all of them inside the battle scene.
+class TtlHudTimer {
+public:
+    void Func894C60(int unk0);  // 0x140894c60
+    void Func894DA0(int unk0);  // 0x140894da0
+    void Func894F80(int unk0);  // 0x140894f80
+};
+
+class TtlHudWindow {
+public:
+    void Close(int unk0);           // 0x140896ae0
+    void Open(int text, int unk0);  // 0x140896c60
+};
+
+// What the energy gauge of one player shows.
+struct TtlGaugeParam {
+    enum { kValueCount = 5 };
+
+    TtlGaugeParam() : m_values(), m_frame(0), m_frame_count(0), m_remote(0) {}
+
+    short m_values[kValueCount];
+    int m_frame;        // +0x0c
+    int m_frame_count;  // +0x10
+    int m_remote;       // +0x14 the values come from the other player
+};
+
+class TtlBtlHudMiniGame {
+public:
+    void SetScore(int team, int score);                   // 0x140889850
+    int Func889C80(int team);                             // 0x140889c80
+    int IsBusy();                                         // 0x140889cb0
+    int IsStopping(int team);                             // 0x140889cc0
+    int IsReady();                                        // 0x140889cd0
+    int IsWinnerShown();                                  // 0x140889ce0
+    int IsStopped(int team);                              // 0x140889cf0
+    int IsFinished();                                     // 0x140889d10
+    void Start(int score0, int score1);                   // 0x140889db0
+    void Close();                                         // 0x140889de0
+    void SetGauge(int team, const TtlGaugeParam* param);  // 0x14088a340
+    void ShowWinner(int team);                            // 0x14088aa50
+};
+
+// The part of the net library that the sync units use.
+class TtlNetService {
+public:
+    static int IsCreated();               // 0x14076b3f0
+    static TtlNetService* GetInstance();  // 0x14076ac50
+
+    virtual void vf00(); virtual void vf01(); virtual void vf02(); virtual void vf03();
+    virtual void vf04(); virtual void vf05(); virtual void vf06(); virtual void vf07();
+    virtual void vf08(); virtual void vf09(); virtual void vf10(); virtual void vf11();
+    virtual void vf12(); virtual void vf13(); virtual void vf14(); virtual void vf15();
+    virtual void vf16(); virtual void vf17(); virtual void vf18(); virtual void vf19();
+    virtual void vf20(); virtual void vf21(); virtual void vf22(); virtual void vf23();
+    virtual void vf24(); virtual void vf25(); virtual void vf26(); virtual void vf27();
+    virtual void vf28(); virtual void vf29(); virtual void vf30(); virtual void vf31();
+    virtual void vf32(); virtual void vf33(); virtual void vf34(); virtual void vf35();
+    virtual void vf36(); virtual void vf37(); virtual void vf38(); virtual void vf39();
+    virtual void vf40(); virtual void vf41(); virtual void vf42(); virtual void vf43();
+    virtual void vf44(); virtual void vf45(); virtual void vf46(); virtual void vf47();
+    virtual void vf48(); virtual void vf49(); virtual void vf50(); virtual void vf51();
+    virtual void vf52(); virtual void vf53(); virtual void vf54(); virtual void vf55();
+    virtual void vf56(); virtual void vf57(); virtual void vf58(); virtual void vf59();
+    virtual void vf60(); virtual void vf61(); virtual void vf62();
+    virtual void Send(int channel, const void* data, int size, int unk3, int unk4);
+    virtual void vf64(); virtual void vf65(); virtual void vf66(); virtual void vf67();
+    virtual void vf68();
+    virtual int IsWaiting(int unk0);
+    virtual void BeginWait(int unk0, float time);
+    virtual void vf71(); virtual void vf72(); virtual void vf73();
+    virtual void SetTimeout(unsigned int frames);
+};
+
+// First bytes of the packets of the sync units.
+struct RawPacketTTL {
+    enum { TARGET_ALL = 0xff };
+
+    unsigned char m_type;
+    unsigned char m_unk1;
+    unsigned char m_target;
+    unsigned char m_unk3[5];
+    unsigned char m_session;  // +0x08
+};
+
+// Exchanges one kind of value between the two players of an online battle.
+template <class Packet>
+class INetworkDataSyncUnit : public Job::Helper {
+public:
+    virtual ~INetworkDataSyncUnit();
+    virtual void Start();
+    virtual void vf02();
+    virtual int IsFinished();
+
+    void SetTimeout(int frames) { m_timeout = frames; }
+    void Send(const Packet& packet) { m_send.push_back(packet); }
+
+    // Waits for the other side, then sends the queued packets.
+    void Update() {
+        switch (m_step) {
+            case STEP_BEGIN:
+                if (TtlNetService::IsCreated()) TtlNetService::GetInstance()->BeginWait(1, 0.0f);
+                m_step = STEP_WAIT;
+                break;
+            case STEP_WAIT:
+                if (TtlNetService::IsCreated()) {
+                    TtlNetService* service = TtlNetService::GetInstance();
+                    if (!service->IsWaiting(1)) {
+                        service->SetTimeout(m_timeout);
+                        break;
+                    }
+                }
+                m_step = STEP_SEND;
+                break;
+            case STEP_SEND:
+                if (TtlNetService::IsCreated()) {
+                    TtlNetService* service = TtlNetService::GetInstance();
+                    for (size_t i = 0, count = m_send.size(); i < count; ++i) {
+                        Packet packet = m_send[i];
+                        service->Send(m_channel, &packet, sizeof(packet), 1, 0);
+                    }
+                    m_send.clear();
+                }
+                break;
+        }
+    }
+    void Stop() {
+        Clear();
+        m_step = -1;
+    }
+
+protected:
+    enum Step { STEP_BEGIN, STEP_WAIT, STEP_SEND };
+
+    int m_channel;               // +0x20
+    int m_timeout;               // +0x24 frames
+    int m_step;                  // +0x28 Step
+    std::vector<Packet> m_send;  // +0x30
+    void* m_unk48[3];            // +0x48
+};
+
+struct RawPacketTTLEnergyCharge : RawPacketTTL {
+    enum { TYPE = 0x56 };
+
+    int m_score;  // +0x0c
+};
+static_assert(sizeof(RawPacketTTLEnergyCharge) == 0x10, "size sent");
+
+class NdSyncUnitTTLEnergyCharge : public INetworkDataSyncUnit<RawPacketTTLEnergyCharge> {
+public:
+    NdSyncUnitTTLEnergyCharge();     // 0x1408982f0
+    const int* GetScore(int session);  // 0x1408984a0
+
+private:
+    void* m_unk60[2];
+};
+static_assert(sizeof(NdSyncUnitTTLEnergyCharge) == 0x70, "unit layout");
+
+struct RawPacketTTLReady : RawPacketTTL {
+    enum { TYPE = 0x57 };
+
+    struct Data {
+        void Set(int unk0, int unk1, unsigned int seed);  // 0x14089aae0
+
+        int m_unk0[4];
+    };
+
+    Data m_data;  // +0x0c
+};
+static_assert(sizeof(RawPacketTTLReady) == 0x1c, "size sent");
+
+class NdSyncUnitTTLReady : public INetworkDataSyncUnit<RawPacketTTLReady> {
+public:
+    NdSyncUnitTTLReady();  // 0x14089a5c0
+
+private:
+    void* m_unk60[5];
+};
+static_assert(sizeof(NdSyncUnitTTLReady) == 0x88, "unit layout");
+
+}  // namespace Battle
+
+namespace Event {
+
+// An action of a figure that takes place between the parts of a turn.
+struct TtlEventAction {
+    struct Value {
+        int m_unk0[4];
+    };
+
+    int m_mob;                  // +0x00
+    int m_kind;                 // +0x04
+    std::vector<Value> m_unk08;
+    std::vector<int> m_unk20;
+};
+static_assert(sizeof(TtlEventAction) == 0x38, "element allocation");
+
+// Plays one TtlEventAction.
+class TtlEventPlayer {
+public:
+    TtlEventPlayer();   // 0x1408a2fa0
+    ~TtlEventPlayer();  // 0x1408a3030
+
+    int IsFinished();   // 0x1408a3160
+    void Func8A33D0();  // 0x1408a33d0
+    void Start(const TtlEventAction& action, int unk1, int unk2, int unk3, int last);  // 0x1408a3500
+    void Update();      // 0x1408a3800
+
+private:
+    void* m_unk00[16];
+};
+
+struct TtlLoadState {
+    int IsReady();  // folded: 0x14001fa10, returns 1
+};
+
+struct TtlTeam {
+    const std::vector<int>& GetMobs();  // folded: 0x1403d0ed0
+};
+
+struct TtlFigure {
+    int HasSkill(int skill);  // 0x14090a220
+};
+
+// Rules and state of the figure battle.
+struct TtlBattleLogic {
+    void CollectActions(int timing, std::deque<TtlEventAction>* actions);  // 0x140917bf0
+    int IsDecided();                 // 0x140917fc0
+    TtlFigure* GetFigure(int mob);     // 0x1409181d0
+    static int GetMobIndex(int team);  // 0x140918450
+    Common::CmnCharaResource* GetCharaResource();  // 0x140918480
+    float GetSyncTime();             // 0x1409184b0
+    int Func918710();                // 0x140918710
+    TtlLoadState* Func918AB0();      // 0x140918ab0
+    TtlTeam* GetTeam(int team);      // 0x140918ad0
+    int GetScore(int team);          // 0x140918bc0
+    void SetWinner(int team);        // 0x140919d60
+    void Func91A5D0();               // 0x14091a5d0
+    void Func91AD20();               // 0x14091ad20
+};
+extern TtlBattleLogic* g_141581440;
+
+struct TtlBattleScene {
+    void Func1B4240(int mode);            // 0x1401b4240
+    void Func1B8430(int unk0, int unk1);  // 0x1401b8430
+
+    unsigned char m_unk00000[0x249c0];
+    Battle::TtlHudTimer m_timer;          // +0x249c0
+    unsigned char m_unk249c1[0xdf];
+    Battle::TtlHudWindow m_window;        // +0x24aa0
+    unsigned char m_unk24aa1[0x1a9f];
+    Battle::TtlBtlHudMiniGame m_minigame;  // +0x26540
+};
+
+struct TtlFadeTimer {
+    void SetTime(float time);  // folded: 0x14017ab00
+};
+
+struct TtlBattleSystem {
+    enum { kMobCount = 14 };
+    enum Flag { FLAG_LOADED = 0x10, FLAG_20 = 0x20, FLAG_READY = 0x40, FLAG_CONNECTED = 0x400 };
+
+    void SetupMob(int index);      // 0x140169910
+    void ActivateMob(int index);   // 0x140153e60
+    int IsWaiting();               // 0x140169cd0
+
+    Battle::Mob* GetMob(int index) {
+        if (static_cast<unsigned int>(index) >= kMobCount) return nullptr;
+        return m_mobs[index];
+    }
+
+    unsigned char m_unk0000[0x24];
+    unsigned int m_flags;            // +0x0024
+    unsigned char m_unk0028[0x30];
+    TtlFadeTimer m_fade;             // +0x0058
+    unsigned char m_unk0059[0x2b];
+    float m_fade_time;               // +0x0084
+    unsigned char m_unk0088[0x39d0];
+    Battle::Mob* m_mobs[kMobCount];  // +0x3a58
+    unsigned char m_unk3ac8[0xf90];
+    TtlBattleScene* m_scene;         // +0x4a58
+};
+extern TtlBattleSystem* g_1415681c0;
+
+}  // namespace Event
+}  // namespace Game
+}  // namespace XG

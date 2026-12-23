@@ -1,6 +1,7 @@
 #pragma once
 
 #include "XG/Api.h"
+#include "XG/NonCopyable.h"
 
 namespace XG {
 namespace Eva {
@@ -9,9 +10,13 @@ class ModelGeometryCore;
 class ModelGeometryGroup;
 class ModelMeshGroup;
 
-class XGCORE_API ModelGeometry {
+class XGCORE_API ModelGeometry : public NonCopyable<ModelGeometry> {
+    ModelGeometry& operator=(const ModelGeometry&) = delete;  // not exported
+
 public:
     ~ModelGeometry();
+    int GetNodeIndex() const;
+    unsigned int GetMeshGroupNum() const;
     const ModelMeshGroup* GetMeshGroup(unsigned int index) const;
 
     ModelGeometryCore* core;

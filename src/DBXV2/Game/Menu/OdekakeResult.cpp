@@ -37,9 +37,9 @@ extern int dat_1410e0b28;
 void OdekakeResult::vf09(float elapsed) {
     if (m_ui40 == nullptr) {
         if (OggyBase::vf07() && m_obj200->IsReady() && m_obj878->IsReady() &&
-            m_obj880->IsReady()) {
+            m_obj880->vf07()) {
             OggyBase::vf08(1, -1, -1);
-            m_obj880->Func56490(0x4e, 0, 0);
+            m_obj880->SetGuide(0x4e, 0, 0);
         }
         return;
     }
@@ -53,7 +53,7 @@ void OdekakeResult::vf09(float elapsed) {
     (this->*state)();
     if (m_obj200 != nullptr) m_obj200->Update(elapsed);
     if (m_obj878 != nullptr) m_obj878->Update(elapsed);
-    if (m_obj880 != nullptr) m_obj880->Update(elapsed);
+    if (m_obj880 != nullptr) m_obj880->vf09(elapsed);
     OggyBase::vf09(elapsed);
 }
 
@@ -61,7 +61,7 @@ void OdekakeResult::vf11(Eva::EmDrawContext* ctx) {
     OggyBase::vf11(ctx);
     if (m_obj200 != nullptr) m_obj200->Draw(ctx);
     if (m_obj878 != nullptr) m_obj878->Draw(ctx);
-    if (m_obj880 != nullptr) m_obj880->Draw(ctx);
+    if (m_obj880 != nullptr) m_obj880->vf11(ctx);
 }
 
 void OdekakeResult::vf14(const OggyEventPrefix* event) {

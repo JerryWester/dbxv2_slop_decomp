@@ -45,5 +45,5 @@ private:
     int m_unknown220;       // +0x220, cleared when the dialog opens
     std::wstring m_period;  // +0x228, formatted begin and end dates
 };
-static_assert(sizeof(VoteSelectUI) == 0x248, "vote selection layout");
+static_assert(sizeof(VoteSelectUI) == 0x250, "vote selection layout");
 }}}  // namespace XG::Game::Menu

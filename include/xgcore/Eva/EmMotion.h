@@ -191,6 +191,10 @@ public:
 };
 
 class XGCORE_API EmMotion {
+    // The DLL exports no copy members.
+    EmMotion(const EmMotion&) = delete;
+    EmMotion& operator=(const EmMotion&) = delete;
+
 public:
     EmMotion(EMA_MOTIONTYPE type);
     ~EmMotion();

@@ -19,6 +19,7 @@
 #include "Game/Common/Scene.h"
 #include "Game/Common/SceneMaskStencilMCbFunctor.h"
 #include "Game/Common/System/RenderSettings.h"
+#include "MassPtcl/MassiveParticlesInterface.h"
 #include "PostFx/PostFxInterface.h"
 #include "RenderPass/RenderPass.h"
 #include <cstring>
@@ -57,6 +58,7 @@ using Eva::EmTask;
 using Eva::EmTechniqueContainer;
 using Game::Common::CharaSubBufferDrawLegacyParam;
 using Game::Common::CharaSubBufferDrawParam;
+using Game::Common::DecalManager;
 using Game::Common::GameRenderPass;
 using Game::Common::GameRenderPassState;
 using Game::Common::GameRenderPassStateMgr;
@@ -66,6 +68,9 @@ using Game::Common::MatrixProduct;
 using Game::Common::Scene;
 using Game::Common::SceneMaskStencilApplyingMCbFunctor;
 using Game::Common::SceneMaskStencilResetMCbFunctor;
+using Game::Common::SceneSSPLManager;
+using Game::Common::SSPLRenderPassDesc;
+using MassPtcl::MassiveParticlesInterface;
 using PostFx::PostFxInterface;
 
 static const CharaSubBufferDrawParam::BackType BACK_TRANSPARENT = (CharaSubBufferDrawParam::BackType)1;  // GUESS
@@ -1599,6 +1604,22 @@ void taskProcCharaEnd(EmTask& task) {
     EndRender(context, work);
 }
 
+// The same code as taskProcCharaEnd: the linker folded the two into one
+// address. MakeSceneTaskStates shows two procedures: it keeps an address it
+// uses twice in a register but loads this one again. GUESS: name.
+void taskProcStageMainOpaqueEnd(EmTask& task) {
+    RenderTaskWork* work = getWork(task);
+    EmDraw* draw = EmDraw::GetInstance();
+    EmDrawContext* context = draw->GetContext(0);
+    context->GetGeDeviceContext();
+    BeginRender(context, work);
+    {
+        SceneMaskStencilResetMCbFunctor functor;
+        callMaskFunctor(functor, context);
+    }
+    EndRender(context, work);
+}
+
 void taskProcStageMainOpaqueBegin(EmTask& task) {
     RenderTaskWork* work = getWork(task);
     EmDraw* draw = EmDraw::GetInstance();
@@ -1618,6 +1639,27 @@ void taskProcStageMainOpaqueBegin(EmTask& task) {
 }
 
 void taskProcVfxBgPost(EmTask& task) {
+    RenderTaskWork* work = getWork(task);
+    EmDraw* draw = EmDraw::GetInstance();
+    EmDrawContext* context = draw->GetContext(0);
+    EmGeDeviceContext* device = context->GetGeDeviceContext();
+    Scene* scene = Scene::GetInstancePtr();
+    BeginRender(context, work);
+    if (scene->IsFarBgEnabled()) {
+        device->SetStencilBufferState(0);
+        setStencilTest(device, 0, 8, 0xffffffff, 0xffffffff);
+        setStencilOperation(device, 1, 1, 1);
+    } else {
+        SceneMaskStencilResetMCbFunctor functor;
+        callMaskFunctor(functor, context);
+    }
+    EndRender(context, work);
+}
+
+// The same code as taskProcVfxBgPost: the linker folded the two into one
+// address. MakeSceneTaskStates shows two procedures: it keeps an address it
+// uses twice in a register but loads this one again. GUESS: name.
+void taskProcVfxBgNoEdgePost(EmTask& task) {
     RenderTaskWork* work = getWork(task);
     EmDraw* draw = EmDraw::GetInstance();
     EmDrawContext* context = draw->GetContext(0);
@@ -1890,9 +1932,9 @@ void MakeSSReflexImageTaskState(int arg, int priority, unsigned int source, unsi
         entry.unk04 = 0;
         unsigned int canvas = colorBuffer(source);
         entry.canvas = canvas;
-        entry.filter_min = 2;
-        entry.filter_mag = 2;
-        entry.filter_mip = 2;
+        entry.filter_min = TextureFilter_Linear;
+        entry.filter_mag = TextureFilter_Linear;
+        entry.filter_mip = TextureFilter_Linear;
         textures.Add(entry);
         state->SetTextures(textures);
         state->CreateSamplers();
@@ -1914,11 +1956,11 @@ void MakeMenuTaskStates(unsigned int) {
             entry.unk04 = 9;
             unsigned int canvas = colorBuffer(0xab);
             entry.canvas = canvas;
-            entry.address_u = 1;
-            entry.address_v = 1;
-            entry.filter_mag = 1;
-            entry.filter_min = 1;
-            entry.filter_mip = 1;
+            entry.address_u = TextureAddress_Wrap;
+            entry.address_v = TextureAddress_Wrap;
+            entry.filter_mag = TextureFilter_Point;
+            entry.filter_min = TextureFilter_Point;
+            entry.filter_mip = TextureFilter_Point;
             textures.Add(entry);
         }
         {
@@ -1926,11 +1968,11 @@ void MakeMenuTaskStates(unsigned int) {
             entry.unk04 = 11;
             unsigned int canvas = colorBuffer(2);
             entry.canvas = canvas;
-            entry.address_u = 1;
-            entry.address_v = 1;
-            entry.filter_mag = 1;
-            entry.filter_min = 1;
-            entry.filter_mip = 1;
+            entry.address_u = TextureAddress_Wrap;
+            entry.address_v = TextureAddress_Wrap;
+            entry.filter_mag = TextureFilter_Point;
+            entry.filter_min = TextureFilter_Point;
+            entry.filter_mip = TextureFilter_Point;
             textures.Add(entry);
         }
         state->SetTextures(textures);
@@ -1968,9 +2010,9 @@ void MakeMenuTaskStates(unsigned int) {
         entry.unk04 = 0;
         unsigned int canvas = colorBuffer(0xa);
         entry.canvas = canvas;
-        entry.filter_min = 2;
-        entry.filter_mag = 2;
-        entry.filter_mip = 2;
+        entry.filter_min = TextureFilter_Linear;
+        entry.filter_mag = TextureFilter_Linear;
+        entry.filter_mip = TextureFilter_Linear;
         textures.Add(entry);
         state->SetTextures(textures);
         state->CreateSamplers();
@@ -2200,6 +2242,2000 @@ void MakeCommonTaskStates(unsigned int flags) {
         canvas = colorBuffer(0);
         entry.canvas = canvas;
         textures.Add(entry);
+        state->SetTextures(textures);
+        state->CreateSamplers();
+    }
+    state->m_post.mode = 1;
+}
+
+// The states of the scene itself, in the order the tasks run.
+void MakeSceneTaskStates(unsigned int) {
+    GameRenderPassState render_state = GameRenderPass::GetInstancePtr()->GetInitialStateCopy();
+    Game::Common::System::RenderSettingDesc settings;
+    Game::Common::System::RenderSettings::GetDesc(settings);
+
+    State* state = GetNextTaskState();
+    state->m_task.Set(taskProcNormalDepthMap, "renderNormalDepthMap", 0x1500000, 21, 0);
+    {
+        TargetDesc target;
+        unsigned int color = colorBuffer(3);
+        target.color = color;
+        unsigned int unk10 = colorBuffer(7);
+        target.unk10 = unk10;
+        unsigned int depth = depthBuffer(0);
+        target.depth = depth;
+        state->SetTarget(target);
+    }
+    {
+        RenderStateBlock& render = *state;
+        {
+            WriteMaskDesc mask;
+            mask.unk04 = 0xf;
+            mask.unk00 = 0xf;
+            render.m_render_flags |= 0x10;
+            render.m_write_mask = mask;
+        }
+    }
+    {
+        ClearDesc clear;
+        clear.color = 0x808000;
+        state->SetClear(clear);
+    }
+
+    state = GetNextTaskState();
+    state->m_task.Set(taskProcFlatNormalDepthMap, "renderFlatNormalDepthMap", 0x1500001, 21, 2);
+
+    if (!render_state.unk34) {
+        state = GetNextTaskState();
+        state->m_task.Set(taskProcVelocityMap, "renderVelocityMap", 0x1510000, 22, 0);
+        {
+            TargetDesc target;
+            unsigned int color = colorBuffer(4);
+            target.color = color;
+            unsigned int depth = depthBuffer(1);
+            target.depth = depth;
+            state->SetTarget(target);
+        }
+        {
+            ClearDesc clear;
+            clear.color = 0x808080;
+            state->SetClear(clear);
+        }
+        {
+            RenderStateBlock& render = *state;
+            render.m_render_flags |= 8;
+            render.m_unk2e8 = 0;
+        }
+
+        state = GetNextTaskState();
+        state->m_task.Set(taskProcVelocityMapRigid, "renderVelocityMapRigid", 0x1510001, 22, 2);
+        state = GetNextTaskState();
+        state->m_task.Set(taskProcVelocityMapReset, "renderVelocityMapReset", 0x1510002, 22, 4);
+    }
+
+    state = GetNextTaskState();
+    state->m_task.Set(taskProcHUDCharaEdge, "renderHUDCharaEdge", 0x1525000, 23, 2);
+    {
+        RenderStateBlock& render = *state;
+        {
+            WriteMaskDesc mask;
+            mask.unk04 = 0xf;
+            mask.unk00 = 0xf;
+            render.m_render_flags |= 0x10;
+            render.m_write_mask = mask;
+        }
+        {
+            RasterDesc raster;
+            raster.unk00 = 0;
+            raster.unk04 = 0;
+            render.m_render_flags |= 1;
+            render.m_raster = raster;
+        }
+        render.m_render_flags |= 4;
+        render.m_blend = 0x1220122;
+    }
+    {
+        TargetDesc target;
+        unsigned int color = colorBuffer(6);
+        target.color = color;
+        state->SetTarget(target);
+    }
+    {
+        TextureDesc textures;
+        {
+            TextureDesc::Entry entry;
+            entry.unk04 = 0;
+            unsigned int canvas = colorBuffer(3);
+            entry.canvas = canvas;
+            entry.filter_mag = TextureFilter_Point;
+            entry.filter_min = TextureFilter_Point;
+            entry.address_u = TextureAddress_Clamp;
+            entry.address_v = TextureAddress_Clamp;
+            entry.filter_mip = TextureFilter_Point;
+            textures.Add(entry);
+        }
+        {
+            TextureDesc::Entry entry;
+            entry.unk04 = 1;
+            unsigned int canvas = depthBuffer(0);
+            entry.canvas = canvas;
+            entry.filter_mag = TextureFilter_Point;
+            entry.filter_min = TextureFilter_Point;
+            entry.address_u = TextureAddress_Clamp;
+            entry.address_v = TextureAddress_Clamp;
+            entry.filter_mip = TextureFilter_Point;
+            textures.Add(entry);
+        }
+        {
+            TextureDesc::Entry entry;
+            entry.unk04 = 2;
+            unsigned int canvas = colorBuffer(0xab);
+            entry.canvas = canvas;
+            entry.filter_mag = TextureFilter_Point;
+            entry.filter_min = TextureFilter_Point;
+            entry.address_u = TextureAddress_Clamp;
+            entry.address_v = TextureAddress_Clamp;
+            entry.filter_mip = TextureFilter_Point;
+            textures.Add(entry);
+        }
+        {
+            TextureDesc::Entry entry;
+            entry.unk04 = 3;
+            unsigned int canvas = colorBuffer(7);
+            entry.canvas = canvas;
+            entry.filter_mag = TextureFilter_Point;
+            entry.filter_min = TextureFilter_Point;
+            entry.address_u = TextureAddress_Clamp;
+            entry.address_v = TextureAddress_Clamp;
+            entry.filter_mip = TextureFilter_Point;
+            textures.Add(entry);
+        }
+        state->SetTextures(textures);
+        state->CreateSamplers();
+    }
+    {
+        ClearDesc clear;
+        clear.flags = 0xf;
+        state->SetClear(clear);
+    }
+    state->m_post.mode = 1;
+
+    state = GetNextTaskState();
+    state->m_task.Set(taskProcBgTransparent, "BGTransparent", 0x1550000, 25, 0);
+    {
+        TargetDesc target;
+        unsigned int color = colorBuffer(0xdd);
+        target.color = color;
+        unsigned int unk10 = colorBuffer(0xde);
+        target.unk10 = unk10;
+        unsigned int depth = depthBuffer(3);
+        target.depth = depth;
+        state->SetTarget(target);
+    }
+    {
+        RenderStateBlock& render = *state;
+        {
+            WriteMaskDesc mask;
+            mask.unk00 = 0xf;
+            mask.unk04 = 0;
+            render.m_render_flags |= 0x10;
+            render.m_write_mask = mask;
+        }
+    }
+
+    state = GetNextTaskState();
+    state->m_task.Set(taskProcClearFarBg, "Far BG Clear", 0x1550001, 26, 0);
+    {
+        TargetDesc target;
+        unsigned int color = colorBuffer(10);
+        target.color = color;
+        target.unk10 = 0xffffffff;
+        target.depth = 0;
+        state->SetTarget(target);
+    }
+    {
+        ClearDesc clear;
+        clear.flags = 0xf;
+        state->SetClear(clear);
+    }
+
+    state = GetNextTaskState();
+    state->m_task.Set(taskProcChangeRenderTarget, "ChangeMainRT", 0x15fffff, 26, 2);
+    {
+        TargetDesc target;
+        unsigned int color = render_state.unk14 ? colorBuffer(2) : colorBuffer(0);
+        target.color = color;
+        unsigned int unk10 = colorBuffer(1);
+        target.unk10 = unk10;
+        unsigned int depth = depthBuffer(0);
+        target.depth = depth;
+        state->SecondaryBlock().SetTarget(target);
+    }
+
+    state = GetNextTaskState();
+    state->m_task.Set(taskProcMenuCmnBgBegin, "MenuCmnBg Begin", 0x15ffffe, 27, 0);
+    state = GetNextTaskState();
+    state->m_task.Set(taskProcMenuCmnBgEnd, "MenuCmnBg End", 0x15ffffe, 27, 15);
+    state = GetNextTaskState();
+    state->m_task.Set(taskProcCharaBegin, "Chara Begin", 0x15ffffe, 28, 0);
+    state = GetNextTaskState();
+    state->m_task.Set(taskProcCharaEnd, "Chara End", 0x15ffffe, 28, 11);
+    state = GetNextTaskState();
+    state->m_task.Set(taskProcStageMainOpaqueBegin, "StageMainOpaqueBegin", 0x15fffff, 29, 11);
+
+    if (render_state.unk10) {
+        if (DecalManager* decals = DecalManager::GetInstancePtr()) {
+            Game::Common::DecalRenderPassDesc desc;
+            desc.arg = 0x1700000;
+            decals->MakeDecalRenderPassTaskState(desc);
+        }
+    }
+
+    state = GetNextTaskState();
+    state->m_task.Set(taskProcStageMainOpaqueEnd, "StageMainOpaqueEnd", 0x15fffff, 30, 5);
+
+    state = GetNextTaskState();
+    state->m_task.Set(taskProcEdgeLine, "EdgeLine", 0x3500000, 30, 5);
+    {
+        RenderStateBlock& render = *state;
+        {
+            RasterDesc raster;
+            raster.unk00 = 0;
+            raster.unk04 = 0;
+            render.m_render_flags |= 1;
+            render.m_raster = raster;
+        }
+        render.m_render_flags |= 4;
+        render.m_blend = 0x6250625;
+        {
+            WriteMaskDesc mask;
+            mask.unk00 = 0xf;
+            mask.unk04 = 0;
+            render.m_render_flags |= 0x10;
+            render.m_write_mask = mask;
+        }
+        {
+            DepthStencilDesc stencil;
+            stencil.unk00 = 1;
+            stencil.unk04 = 0x80;
+            stencil.unk08 = (Eva::EmCmpType)3;
+            stencil.unk0c = 0x80;
+            stencil.unk10 = 0x80;
+            stencil.unk14 = (Eva::EmStencilOp)1;
+            stencil.unk18 = (Eva::EmStencilOp)1;
+            stencil.unk1c = (Eva::EmStencilOp)1;
+            render.m_render_flags |= 2;
+            render.m_depth_stencil = stencil;
+        }
+    }
+    {
+        TextureDesc textures;
+        {
+            TextureDesc::Entry entry;
+            entry.unk04 = 0;
+            unsigned int canvas = colorBuffer(3);
+            entry.canvas = canvas;
+            textures.Add(entry);
+        }
+        state->SetTextures(textures);
+        state->CreateSamplers();
+    }
+    state->m_post.mode = 1;
+
+    state = GetNextTaskState();
+    state->m_task.Set(taskProcFarBg, "Far BG", 0x3550000, 31, 0);
+    state = GetNextTaskState();
+    state->m_task.Set(taskProcResetFarBg, "Far BG Reset", 0x3550001, 31, 15);
+    {
+        RenderStateBlock& render = *state;
+        {
+            WriteMaskDesc mask;
+            mask.unk00 = 0;
+            mask.unk04 = 0;
+            render.m_render_flags |= 0x10;
+            render.m_write_mask = mask;
+        }
+        {
+            RasterDesc raster;
+            raster.unk00 = 1;
+            raster.unk04 = 1;
+            render.m_render_flags |= 1;
+            render.m_raster = raster;
+        }
+    }
+    state->m_post.mode = 1;
+
+    state = GetNextTaskState();
+    state->m_task.Set(taskProcVfxBgNoEdgePre, "renderVfxBgPre", 0x3550002, 32, 0);
+    state = GetNextTaskState();
+    state->m_task.Set(taskProcVfxBgPost, "renderVfxBgPost", 0x3550003, 32, 15);
+
+    state = GetNextTaskState();
+    state->m_task.Set(taskProcMergeCharaSubBufferTransparent, "Merge CharaSubBuffer Transparent", 0x35fffff, 33, 0);
+    {
+        RenderStateBlock& render = *state;
+        {
+            RasterDesc raster;
+            raster.unk00 = 1;
+            raster.unk04 = 1;
+            render.m_render_flags |= 1;
+            render.m_raster = raster;
+        }
+        {
+            DepthStencilDesc stencil;
+            stencil.unk00 = 1;
+            stencil.unk04 = 0x80;
+            stencil.unk08 = (Eva::EmCmpType)8;
+            stencil.unk0c = 0x80;
+            stencil.unk10 = 0x80;
+            stencil.unk14 = (Eva::EmStencilOp)1;
+            stencil.unk18 = (Eva::EmStencilOp)1;
+            stencil.unk1c = (Eva::EmStencilOp)3;
+            render.m_render_flags |= 2;
+            render.m_depth_stencil = stencil;
+        }
+        render.m_render_flags |= 4;
+        render.m_blend = 0x6250625;
+    }
+    {
+        TextureDesc textures;
+        TextureDesc::Entry entry;
+        entry.unk04 = 0;
+        unsigned int canvas = colorBuffer(8);
+        entry.canvas = canvas;
+        entry.filter_mag = TextureFilter_Point;
+        entry.filter_min = TextureFilter_Point;
+        entry.address_u = TextureAddress_Clamp;
+        entry.address_v = TextureAddress_Clamp;
+        textures.Add(entry);
+        entry.unk04 = 1;
+        canvas = colorBuffer(9);
+        entry.canvas = canvas;
+        entry.filter_mip = TextureFilter_Point;
+        textures.Add(entry);
+        entry.unk04 = 2;
+        canvas = colorBuffer(5);
+        entry.canvas = canvas;
+        textures.Add(entry);
+        state->SetTextures(textures);
+        state->CreateSamplers();
+    }
+    state->m_post.mode = 1;
+
+    state = GetNextTaskState();
+    state->m_task.Set(taskProcBgEdgeLineMask, "BgEdgeLineMask", 0x3600000, 33, 2);
+    {
+        RenderStateBlock& render = *state;
+        {
+            RasterDesc raster;
+            raster.unk00 = 0;
+            raster.unk04 = 0;
+            render.m_render_flags |= 1;
+            render.m_raster = raster;
+        }
+        render.m_render_flags |= 4;
+        render.m_blend = 0x1220122;
+        {
+            WriteMaskDesc mask;
+            mask.unk00 = 8;
+            mask.unk04 = 0;
+            render.m_render_flags |= 0x10;
+            render.m_write_mask = mask;
+        }
+        {
+            DepthStencilDesc stencil;
+            stencil.unk00 = 1;
+            stencil.unk04 = 0x80;
+            stencil.unk08 = (Eva::EmCmpType)3;
+            stencil.unk0c = 0x80;
+            stencil.unk10 = 0x80;
+            stencil.unk14 = (Eva::EmStencilOp)1;
+            stencil.unk18 = (Eva::EmStencilOp)1;
+            stencil.unk1c = (Eva::EmStencilOp)1;
+            render.m_render_flags |= 2;
+            render.m_depth_stencil = stencil;
+        }
+    }
+    state->m_post.mode = 1;
+
+    if (render_state.unk14) {
+        state = GetNextTaskState();
+        state->m_task.Set(taskProcBgEdgeLine, "BgEdgeLine", 0x3600001, 33, 5);
+        {
+            TargetDesc target;
+            unsigned int color = colorBuffer(0);
+            target.color = color;
+            unsigned int unk10 = colorBuffer(1);
+            target.unk10 = unk10;
+            target.depth = 0;
+            state->SetTarget(target);
+        }
+        {
+            RenderStateBlock& render = *state;
+            {
+                RasterDesc raster;
+                raster.unk00 = 0;
+                raster.unk04 = 0;
+                render.m_render_flags |= 1;
+                render.m_raster = raster;
+            }
+            render.m_render_flags |= 4;
+            render.m_blend = 0x1220122;
+            {
+                WriteMaskDesc mask;
+                mask.unk00 = 0xf;
+                mask.unk04 = 0;
+                render.m_render_flags |= 0x10;
+                render.m_write_mask = mask;
+            }
+        }
+        {
+            TextureDesc textures;
+            {
+                TextureDesc::Entry entry;
+                entry.unk04 = 0;
+                unsigned int canvas = colorBuffer(2);
+                entry.canvas = canvas;
+                textures.Add(entry);
+            }
+            {
+                TextureDesc::Entry entry;
+                entry.unk04 = 1;
+                unsigned int canvas = depthBuffer(0);
+                entry.canvas = canvas;
+                textures.Add(entry);
+            }
+            state->SetTextures(textures);
+            state->CreateSamplers();
+        }
+        state->m_post.mode = 1;
+    } else {
+        state = GetNextTaskState();
+        state->m_task.Set(taskProcRefract, "renderRefract", 0x3600001, 33, 5);
+        {
+            TargetDesc target;
+            unsigned int color = colorBuffer(2);
+            target.color = color;
+            target.unk10 = 0xffffffff;
+            target.depth = 0;
+            state->SetTarget(target);
+        }
+        {
+            RenderStateBlock& render = *state;
+            {
+                RasterDesc raster;
+                raster.unk00 = 0;
+                raster.unk04 = 0;
+                render.m_render_flags |= 1;
+                render.m_raster = raster;
+            }
+            render.m_render_flags |= 4;
+            render.m_blend = 0x1220122;
+            {
+                WriteMaskDesc mask;
+                mask.unk00 = 0xf;
+                mask.unk04 = 0;
+                render.m_render_flags |= 0x10;
+                render.m_write_mask = mask;
+            }
+        }
+        {
+            TextureDesc textures;
+            {
+                TextureDesc::Entry entry;
+                entry.unk04 = 0;
+                unsigned int canvas = colorBuffer(0);
+                entry.canvas = canvas;
+                textures.Add(entry);
+            }
+            state->SetTextures(textures);
+            state->CreateSamplers();
+        }
+        state->m_post.mode = 1;
+    }
+
+    state = GetNextTaskState();
+    state->m_task.Set(taskProcChangeRenderTarget, "No Edge And No Depth Test of Water", 0x3700000, 34, 0);
+    {
+        TargetDesc target;
+        unsigned int color = colorBuffer(0);
+        target.color = color;
+        unsigned int unk10 = colorBuffer(1);
+        target.unk10 = unk10;
+        unsigned int depth = depthBuffer(0);
+        target.depth = depth;
+        state->SetTarget(target);
+    }
+    {
+        RenderStateBlock& render = *state;
+        {
+            RasterDesc raster;
+            raster.unk00 = 1;
+            raster.unk04 = 1;
+            render.m_render_flags |= 1;
+            render.m_raster = raster;
+        }
+        render.m_render_flags |= 4;
+        render.m_blend = 0x6250625;
+    }
+
+    state = GetNextTaskState();
+    state->m_task.Set(taskProcVfxBgPre, "renderVfxBgNoEdgePre", 0x3700001, 35, 0);
+    state = GetNextTaskState();
+    state->m_task.Set(taskProcVfxBgNoEdgePost, "renderVfxBgNoEdgePost", 0x3700001, 35, 15);
+
+    if (render_state.unk18) {
+        state = GetNextTaskState();
+        state->m_task.Set(taskProcResetPfxDepth, "DepthBuf To PfxDepth For Water Reset", 0x3800000, 36, 0);
+        state = GetNextTaskState();
+        state->m_task.Set(taskProcDepthBufToPfxDepth, "DepthBuf To PfxDepth For Water", 0x3800000, 36, 1);
+        {
+            TargetDesc target;
+            unsigned int color = colorBuffer(5);
+            target.color = color;
+            target.unk10 = 0xffffffff;
+            target.depth = 0;
+            state->SetTarget(target);
+        }
+        {
+            RenderStateBlock& render = *state;
+            {
+                RasterDesc raster;
+                raster.unk00 = 0;
+                raster.unk04 = 0;
+                render.m_render_flags |= 1;
+                render.m_raster = raster;
+            }
+            render.m_render_flags |= 4;
+            render.m_blend = 0x1220122;
+        }
+        {
+            TextureDesc textures;
+            {
+                TextureDesc::Entry entry;
+                entry.unk04 = 0;
+                unsigned int canvas = depthBuffer(0);
+                entry.canvas = canvas;
+                textures.Add(entry);
+            }
+            state->SetTextures(textures);
+            state->CreateSamplers();
+        }
+        state->m_post.mode = 1;
+    }
+
+    if (render_state.unk28 == 1) {
+        if (settings.unk34 == 1) {
+            state = GetNextTaskState();
+            state->m_task.Set(taskProcSSReflectionImage, "SS Reflection Image", 0x3900000, 37, 1);
+            {
+                TargetDesc target;
+                unsigned int color = colorBuffer(0xe0);
+                target.color = color;
+                target.depth = 0;
+                state->SetTarget(target);
+            }
+            {
+                TextureDesc textures;
+                TextureDesc::Entry entry;
+                entry.unk04 = 12;
+                unsigned int canvas = colorBuffer(0);
+                entry.canvas = canvas;
+                entry.address_u = TextureAddress_Clamp;
+                entry.address_v = TextureAddress_Clamp;
+                entry.filter_min = TextureFilter_Linear;
+                entry.filter_mag = TextureFilter_Linear;
+                textures.Add(entry);
+                entry.unk04 = 10;
+                canvas = colorBuffer(5);
+                entry.canvas = canvas;
+                entry.filter_min = TextureFilter_Point;
+                entry.filter_mag = TextureFilter_Point;
+                entry.filter_mip = TextureFilter_Point;
+                textures.Add(entry);
+                state->SetTextures(textures);
+                state->CreateSamplers();
+            }
+            {
+                RenderStateBlock& render = *state;
+                {
+                    RasterDesc raster;
+                    raster.unk00 = 0;
+                    raster.unk04 = 0;
+                    render.m_render_flags |= 1;
+                    render.m_raster = raster;
+                }
+                render.m_render_flags |= 4;
+                render.m_blend = 0x1220122;
+            }
+            {
+                ClearDesc clear;
+                clear.flags = 0xf;
+                state->SetClear(clear);
+            }
+            state->m_post.mode = 0;
+            state->m_post.width = 640.0f;
+            state->m_post.height = 360.0f;
+            state->m_post.target_width = 640.0f;
+            state->m_post.target_height = 360.0f;
+
+            state = GetNextTaskState();
+            state->m_task.Set(taskProcSSReflectionBlur, "SS Reflection Blur", 0x3900000, 37, 2);
+            {
+                TargetDesc target;
+                unsigned int color = colorBuffer(0xe1);
+                target.color = color;
+                target.depth = 0;
+                state->SetTarget(target);
+            }
+            {
+                TextureDesc textures;
+                TextureDesc::Entry entry;
+                entry.unk04 = 0;
+                unsigned int canvas = colorBuffer(0xe0);
+                entry.canvas = canvas;
+                entry.address_u = TextureAddress_Clamp;
+                entry.address_v = TextureAddress_Clamp;
+                entry.filter_min = TextureFilter_Linear;
+                entry.filter_mag = TextureFilter_Linear;
+                textures.Add(entry);
+                state->SetTextures(textures);
+                state->CreateSamplers();
+            }
+            {
+                RenderStateBlock& render = *state;
+                {
+                    RasterDesc raster;
+                    raster.unk00 = 0;
+                    raster.unk04 = 0;
+                    render.m_render_flags |= 1;
+                    render.m_raster = raster;
+                }
+            }
+            state->m_post.mode = 0;
+            state->m_post.width = 640.0f;
+            state->m_post.height = 360.0f;
+            state->m_post.target_width = 640.0f;
+            state->m_post.target_height = 360.0f;
+        } else {
+            MakeSSReflexImageTaskState(0x3900000, 0x25, 0, 0xdd, 1.0f, 1.0f);
+            MakeSSReflexImageTaskState(0x3900000, 0x25, 0xdd, 0xde, 1.0f, 0.5f);
+            MakeSSReflexImageTaskState(0x3900000, 0x25, 0xde, 0xdd, 1.0f, 0.5f);
+            MakeSSReflexImageTaskState(0x3900000, 0x25, 0xdd, 0xe0, 0.125f, 0.5f);
+            state = GetNextTaskState();
+            state->m_task.Set(taskProcSSReflectionImage, "SS Reflection Image", 0x3900000, 37, 1);
+            {
+                TargetDesc target;
+                unsigned int color = colorBuffer(0xe1);
+                target.color = color;
+                target.depth = 0;
+                state->SetTarget(target);
+            }
+            {
+                TextureDesc textures;
+                TextureDesc::Entry entry;
+                entry.unk04 = 12;
+                unsigned int canvas = colorBuffer(0xe0);
+                entry.canvas = canvas;
+                entry.address_u = TextureAddress_Clamp;
+                entry.address_v = TextureAddress_Clamp;
+                entry.filter_min = TextureFilter_Linear;
+                entry.filter_mag = TextureFilter_Linear;
+                textures.Add(entry);
+                entry.unk04 = 10;
+                canvas = colorBuffer(5);
+                entry.canvas = canvas;
+                entry.filter_min = TextureFilter_Point;
+                entry.filter_mag = TextureFilter_Point;
+                entry.filter_mip = TextureFilter_Point;
+                textures.Add(entry);
+                state->SetTextures(textures);
+                state->CreateSamplers();
+            }
+            {
+                RenderStateBlock& render = *state;
+                {
+                    RasterDesc raster;
+                    raster.unk00 = 0;
+                    raster.unk04 = 0;
+                    render.m_render_flags |= 1;
+                    render.m_raster = raster;
+                }
+                render.m_render_flags |= 4;
+                render.m_blend = 0x1220122;
+            }
+            {
+                ClearDesc clear;
+                clear.flags = 0xf;
+                state->SetClear(clear);
+            }
+            state->m_post.mode = 0;
+            state->m_post.width = 640.0f;
+            state->m_post.height = 45.0f;
+            state->m_post.target_width = 640.0f;
+            state->m_post.target_height = 45.0f;
+        }
+
+        state = GetNextTaskState();
+        state->m_task.Set(taskProcSSReflectionMerge, "SS Reflection Merge", 0x3900000, 37, 2);
+        {
+            TargetDesc target;
+            unsigned int color = colorBuffer(0xdc);
+            target.color = color;
+            target.depth = 0;
+            state->SetTarget(target);
+        }
+        {
+            RenderStateBlock& render = *state;
+            {
+                RasterDesc raster;
+                raster.unk00 = 0;
+                raster.unk04 = 0;
+                render.m_render_flags |= 1;
+                render.m_raster = raster;
+            }
+            render.m_render_flags |= 4;
+            render.m_blend = 0x6250625;
+            {
+                WriteMaskDesc mask;
+                mask.unk04 = 0xf;
+                mask.unk00 = 7;
+                render.m_render_flags |= 0x10;
+                render.m_write_mask = mask;
+            }
+        }
+        {
+            TextureDesc textures;
+            {
+                TextureDesc::Entry entry;
+                entry.unk04 = 0;
+                unsigned int canvas = colorBuffer(0xe1);
+                entry.canvas = canvas;
+                entry.filter_min = TextureFilter_Linear;
+                entry.filter_mag = TextureFilter_Linear;
+                textures.Add(entry);
+            }
+            state->SetTextures(textures);
+            state->CreateSamplers();
+        }
+        state->m_post.mode = 3;
+    }
+
+    state = GetNextTaskState();
+    state->m_task.Set(taskProcChangeRenderTarget, "Post SS Reflection", 0x3900000, 37, 15);
+    {
+        TargetDesc target;
+        unsigned int color = colorBuffer(0);
+        target.color = color;
+        unsigned int unk10 = colorBuffer(1);
+        target.unk10 = unk10;
+        unsigned int depth = depthBuffer(0);
+        target.depth = depth;
+        state->SecondaryBlock().SetTarget(target);
+    }
+    if (settings.unk34 == 1 && render_state.unk28 == 1) {
+        unsigned int source = 0xe6;
+        if (Scene* scene = Scene::GetInstancePtr()) source += !scene->IsLargeSceneEnabled() ? 0 : 1;
+        {
+            TextureDesc textures;
+            {
+                TextureDesc::Entry entry;
+                entry.unk04 = 12;
+                unsigned int canvas = colorBuffer(source);
+                entry.canvas = canvas;
+                entry.filter_mag = TextureFilter_Linear;
+                entry.filter_min = TextureFilter_Linear;
+                entry.address_u = TextureAddress_Wrap;
+                entry.address_v = TextureAddress_Wrap;
+                textures.Add(entry);
+            }
+            state->SecondaryBlock().SetTextures(textures);
+            state->SecondaryBlock().CreateSamplers();
+        }
+    }
+
+    if (render_state.unk18) {
+        if (render_state.unk5c) {
+            state = GetNextTaskState();
+            state->m_task.Set(taskProcGenerateNoise, "Generate Noise", 0xffffff, 1, 0);
+        }
+        state = GetNextTaskState();
+        state->m_task.Set(taskProcWater, "Water", 0x4000000, 38, 0);
+        {
+            TextureDesc textures;
+            {
+                TextureDesc::Entry entry;
+                entry.unk04 = 10;
+                unsigned int canvas = colorBuffer(5);
+                entry.canvas = canvas;
+                entry.filter_mag = TextureFilter_Point;
+                entry.filter_min = TextureFilter_Point;
+                entry.address_u = TextureAddress_Wrap;
+                entry.address_v = TextureAddress_Wrap;
+                entry.filter_mip = TextureFilter_Point;
+                textures.Add(entry);
+            }
+            if (render_state.unk5c) {
+                {
+                    TextureDesc::Entry entry;
+                    entry.unk04 = 13;
+                    unsigned int canvas = colorBuffer(0xf9);
+                    entry.canvas = canvas;
+                    entry.filter_mag = TextureFilter_Linear;
+                    entry.filter_min = TextureFilter_Linear;
+                    entry.address_u = TextureAddress_Wrap;
+                    entry.address_v = TextureAddress_Wrap;
+                    textures.Add(entry);
+                }
+            }
+            state->SetTextures(textures);
+            state->CreateSamplers();
+        }
+        {
+            RenderStateBlock& render = *state;
+            {
+                RasterDesc raster;
+                raster.unk00 = 1;
+                raster.unk04 = 1;
+                render.m_render_flags |= 1;
+                render.m_raster = raster;
+            }
+        }
+    }
+
+    state = GetNextTaskState();
+    state->m_task.Set(taskProcResetPfxDepth, "DepthBuf To PfxDepth Reset", 0x4440000, 40, 0);
+    state = GetNextTaskState();
+    state->m_task.Set(taskProcDepthBufToPfxDepth, "DepthBuf To PfxDepth", 0x4440000, 40, 1);
+    {
+        TargetDesc target;
+        unsigned int color = colorBuffer(5);
+        target.color = color;
+        target.unk10 = 0xffffffff;
+        target.depth = 0;
+        state->SetTarget(target);
+    }
+    {
+        RenderStateBlock& render = *state;
+        {
+            RasterDesc raster;
+            raster.unk00 = 0;
+            raster.unk04 = 0;
+            render.m_render_flags |= 1;
+            render.m_raster = raster;
+        }
+        render.m_render_flags |= 4;
+        render.m_blend = 0x1220122;
+    }
+    {
+        TextureDesc textures;
+        {
+            TextureDesc::Entry entry;
+            entry.unk04 = 0;
+            unsigned int canvas = depthBuffer(0);
+            entry.canvas = canvas;
+            textures.Add(entry);
+        }
+        state->SetTextures(textures);
+        state->CreateSamplers();
+    }
+    state->m_post.mode = 1;
+    {
+        TargetDesc target;
+        unsigned int color = colorBuffer(0);
+        target.color = color;
+        unsigned int unk10 = colorBuffer(1);
+        target.unk10 = unk10;
+        unsigned int depth = depthBuffer(0);
+        target.depth = depth;
+        state->SecondaryBlock().SetTarget(target);
+    }
+
+    state = GetNextTaskState();
+    state->m_task.Set(taskProcMergeBgTransparent, "Merge BGTransparent", 0x4300000, 41, 10);
+    {
+        RenderStateBlock& render = *state;
+        {
+            RasterDesc raster;
+            raster.unk00 = 1;
+            raster.unk04 = 0;
+            render.m_render_flags |= 1;
+            render.m_raster = raster;
+        }
+        render.m_render_flags |= 4;
+        render.m_blend = 0x6210625;
+        {
+            WriteMaskDesc mask;
+            mask.unk00 = 0xf;
+            mask.unk04 = 0;
+            render.m_render_flags |= 0x10;
+            render.m_write_mask = mask;
+        }
+    }
+    {
+        TextureDesc textures;
+        TextureDesc::Entry entry;
+        entry.unk04 = 0;
+        unsigned int canvas = colorBuffer(0xdd);
+        entry.canvas = canvas;
+        entry.filter_mag = TextureFilter_Linear;
+        entry.filter_min = TextureFilter_Linear;
+        entry.address_u = TextureAddress_Clamp;
+        entry.address_v = TextureAddress_Clamp;
+        textures.Add(entry);
+        entry.unk04 = 10;
+        canvas = depthBuffer(3);
+        entry.canvas = canvas;
+        entry.filter_mag = TextureFilter_Point;
+        entry.filter_min = TextureFilter_Point;
+        textures.Add(entry);
+        state->SetTextures(textures);
+        state->CreateSamplers();
+    }
+    state->m_post.mode = 2;
+
+    state = GetNextTaskState();
+    state->m_task.Set(taskProcBgFill, "BG Fill", 0x4380000, 42, 0);
+    {
+        RenderStateBlock& render = *state;
+        {
+            RasterDesc raster;
+            raster.unk00 = 0;
+            raster.unk04 = 0;
+            render.m_render_flags |= 1;
+            render.m_raster = raster;
+        }
+        {
+            WriteMaskDesc mask;
+            mask.unk00 = 0xf;
+            mask.unk04 = 0;
+            render.m_render_flags |= 0x10;
+            render.m_write_mask = mask;
+        }
+        {
+            DepthStencilDesc stencil;
+            stencil.unk00 = 1;
+            stencil.unk04 = 0x80;
+            stencil.unk08 = (Eva::EmCmpType)6;
+            stencil.unk0c = 0x80;
+            stencil.unk10 = 0x80;
+            stencil.unk14 = (Eva::EmStencilOp)1;
+            stencil.unk18 = (Eva::EmStencilOp)1;
+            stencil.unk1c = (Eva::EmStencilOp)1;
+            render.m_render_flags |= 2;
+            render.m_depth_stencil = stencil;
+        }
+    }
+    {
+        TextureDesc textures;
+        TextureDesc::Entry entry;
+        entry.unk04 = 10;
+        unsigned int canvas = colorBuffer(5);
+        entry.canvas = canvas;
+        entry.filter_mag = TextureFilter_Point;
+        entry.filter_min = TextureFilter_Point;
+        entry.address_u = TextureAddress_Wrap;
+        entry.address_v = TextureAddress_Wrap;
+        entry.filter_mip = TextureFilter_Point;
+        textures.Add(entry);
+        entry.unk04 = 11;
+        canvas = colorBuffer(2);
+        entry.canvas = canvas;
+        textures.Add(entry);
+        state->SetTextures(textures);
+        state->CreateSamplers();
+    }
+    state->m_post.mode = 1;
+
+    state = GetNextTaskState();
+    state->m_task.Set(taskProcPreVfx, "Pre VFX", 0x152ffff, 45, 0);
+    {
+        TextureDesc textures;
+        TextureDesc::Entry entry;
+        entry.unk04 = 10;
+        unsigned int canvas = colorBuffer(5);
+        entry.canvas = canvas;
+        entry.filter_mag = TextureFilter_Point;
+        entry.filter_min = TextureFilter_Point;
+        entry.address_u = TextureAddress_Wrap;
+        entry.address_v = TextureAddress_Wrap;
+        entry.filter_mip = TextureFilter_Point;
+        textures.Add(entry);
+        entry.unk04 = 11;
+        canvas = colorBuffer(2);
+        entry.canvas = canvas;
+        textures.Add(entry);
+        state->SetTextures(textures);
+        state->CreateSamplers();
+    }
+    {
+        RenderStateBlock& render = *state;
+        render.m_render_flags |= 4;
+        render.m_blend = 0x6250625;
+    }
+
+    if (render_state.unk30) {
+        MassiveParticlesInterface* particles = MassiveParticlesInterface::GetInstancePtr();
+        MassiveParticlesInterface::DrawCallback pre_render = [](EmDrawContext* context) {
+            EmShaderContext* shader = context->GetShaderContext();
+            Scene::GetInstancePtr()->SetMrtGlare(context, Scene::GLARE_TARGET_VFX);
+            shader->ApplyMrtGlare(1);
+        };
+        MassiveParticlesInterface::DrawCallback post_render = [](EmDrawContext* context) {
+            EmShaderContext* shader = context->GetShaderContext();
+            Scene::GetInstancePtr()->SetMrtGlare(context, Scene::GLARE_TARGET_NONE);
+            shader->ApplyMrtGlare(0);
+        };
+        particles->MakeMassiveParticleRenderPassTaskState(0xffffff, 0x4390000, (SubScenePriority)1,
+                                                          (SubScenePriority)0x2e, pre_render, post_render);
+    }
+
+    if (!render_state.unk38) {
+        state = GetNextTaskState();
+        state->m_task.Set(taskProcVfxTranslucentDraw, "renderVfxTranslucentDraw", 0x1530000, 47, 0);
+        {
+            TargetDesc target;
+            unsigned int color = colorBuffer(6);
+            target.color = color;
+            unsigned int unk10 = colorBuffer(1);
+            target.unk10 = unk10;
+            unsigned int depth = depthBuffer(5);
+            target.depth = depth;
+            state->SetTarget(target);
+        }
+        {
+            TextureDesc textures;
+            {
+                TextureDesc::Entry entry;
+                entry.unk04 = 10;
+                unsigned int canvas = colorBuffer(5);
+                entry.canvas = canvas;
+                entry.filter_mag = TextureFilter_Point;
+                entry.filter_min = TextureFilter_Point;
+                entry.address_u = TextureAddress_Wrap;
+                entry.address_v = TextureAddress_Wrap;
+                entry.filter_mip = TextureFilter_Point;
+                textures.Add(entry);
+            }
+            state->SetTextures(textures);
+            state->CreateSamplers();
+        }
+        {
+            RenderStateBlock& render = *state;
+            {
+                RasterDesc raster;
+                raster.unk00 = 1;
+                raster.unk04 = 1;
+                render.m_render_flags |= 1;
+                render.m_raster = raster;
+            }
+            {
+                WriteMaskDesc mask;
+                mask.unk00 = 0xf;
+                mask.unk04 = 0xf;
+                render.m_render_flags |= 0x10;
+                render.m_write_mask = mask;
+            }
+            render.m_render_flags |= 4;
+            render.m_blend = 0x1220122;
+        }
+        {
+            ClearDesc clear;
+            clear.flags = 0x30;
+            state->SetClear(clear);
+        }
+
+        state = GetNextTaskState();
+        state->m_task.Set(taskProcVfxZAssistDraw, "renderVfxZAssistDraw", 0x1535000, 48, 0);
+        {
+            TargetDesc target;
+            unsigned int color = colorBuffer(6);
+            target.color = color;
+            unsigned int unk10 = colorBuffer(1);
+            target.unk10 = unk10;
+            unsigned int depth = depthBuffer(5);
+            target.depth = depth;
+            state->SetTarget(target);
+        }
+        {
+            RenderStateBlock& render = *state;
+            {
+                RasterDesc raster;
+                raster.unk00 = 1;
+                raster.unk04 = 1;
+                render.m_render_flags |= 1;
+                render.m_raster = raster;
+            }
+            {
+                WriteMaskDesc mask;
+                mask.unk00 = 0xf;
+                mask.unk04 = 0xf;
+                render.m_render_flags |= 0x10;
+                render.m_write_mask = mask;
+            }
+            render.m_render_flags |= 4;
+            render.m_blend = 0x1220122;
+        }
+
+        state = GetNextTaskState();
+        state->m_task.Set(taskProcVfxZAssistDrawReset, "renderVfxZAssistDraw Reset", 0x1535001, 48, 15);
+
+        state = GetNextTaskState();
+        {
+            TargetDesc target;
+            unsigned int color = colorBuffer(0);
+            target.color = color;
+            target.unk10 = 0xffffffff;
+            unsigned int depth = depthBuffer(5);
+            target.depth = depth;
+            state->SetTarget(target);
+        }
+        state->m_task.Set(taskProcVfxTranslucentApply, "renderVfxTranslucentApply", 0x1537500, 49, 0);
+        {
+            RenderStateBlock& render = *state;
+            {
+                RasterDesc raster;
+                raster.unk00 = 0;
+                raster.unk04 = 0;
+                render.m_render_flags |= 1;
+                render.m_raster = raster;
+            }
+            {
+                WriteMaskDesc mask;
+                mask.unk00 = 0xf;
+                mask.unk04 = 0xf;
+                render.m_render_flags |= 0x10;
+                render.m_write_mask = mask;
+            }
+            render.m_render_flags |= 4;
+            render.m_blend = 0x6250625;
+        }
+        {
+            TextureDesc textures;
+            {
+                TextureDesc::Entry entry;
+                entry.unk04 = 0;
+                unsigned int canvas = colorBuffer(6);
+                entry.canvas = canvas;
+                entry.filter_mag = TextureFilter_Point;
+                entry.filter_min = TextureFilter_Point;
+                entry.address_u = TextureAddress_Clamp;
+                entry.address_v = TextureAddress_Clamp;
+                entry.filter_mip = TextureFilter_Point;
+                textures.Add(entry);
+            }
+            state->SetTextures(textures);
+            state->CreateSamplers();
+        }
+        {
+            RenderStateBlock& render = *state;
+            {
+                DepthStencilDesc stencil;
+                stencil.unk00 = 1;
+                stencil.unk04 = 0x20;
+                stencil.unk08 = (Eva::EmCmpType)3;
+                stencil.unk0c = 0x20;
+                stencil.unk10 = 0x20;
+                stencil.unk14 = (Eva::EmStencilOp)1;
+                stencil.unk18 = (Eva::EmStencilOp)1;
+                stencil.unk1c = (Eva::EmStencilOp)1;
+                render.m_render_flags |= 2;
+                render.m_depth_stencil = stencil;
+            }
+        }
+        state->m_post.mode = 1;
+
+        state = GetNextTaskState();
+        {
+            TargetDesc target;
+            unsigned int color = colorBuffer(6);
+            target.color = color;
+            target.unk10 = 0xffffffff;
+            target.depth = 0xffffffff;
+            state->SetTarget(target);
+        }
+        state->m_task.Set(taskProcVfxClear, "renderVfxClear", 0x1539999, 49, 15);
+        {
+            RenderStateBlock& render = *state;
+            {
+                WriteMaskDesc mask;
+                mask.unk00 = 0xf;
+                mask.unk04 = 0xf;
+                render.m_render_flags |= 0x10;
+                render.m_write_mask = mask;
+            }
+        }
+        {
+            ClearDesc clear;
+            clear.flags = 0xf;
+            state->SetClear(clear);
+        }
+    }
+
+    if (render_state.divided) {
+        state = GetNextTaskState();
+        state->m_task.Set(taskProcDrawBackDivided, "renderDrawBackDivided", 0x6900000, 62, 0);
+        {
+            TargetDesc target;
+            target.unk00 = 1;
+            state->SetTarget(target);
+        }
+        {
+            RenderStateBlock& render = *state;
+            {
+                RasterDesc raster;
+                raster.unk00 = 0;
+                raster.unk04 = 0;
+                render.m_render_flags |= 1;
+                render.m_raster = raster;
+            }
+            {
+                WriteMaskDesc mask;
+                mask.unk00 = 0xf;
+                mask.unk04 = 0xf;
+                render.m_render_flags |= 0x10;
+                render.m_write_mask = mask;
+            }
+            render.m_render_flags |= 4;
+            render.m_blend = 0x1220122;
+        }
+        state->m_post.mode = 1;
+    }
+}
+
+// The states after the scene: velocity map, low resolution effects, post
+// effects and the last merges.
+void MakePostTaskStates(unsigned int flags) {
+    GameRenderPassState render_state = GameRenderPass::GetInstancePtr()->GetInitialStateCopy();
+    State* state;
+    if (!render_state.unk34) {
+        state = GetNextTaskState();
+        state->m_task.Set(taskProcVelocityMapStencilMask, "Velocity Map Stencil Mask", 0x4420000, 51, 2);
+        {
+            TargetDesc target;
+            unsigned int color = colorBuffer(4);
+            target.color = color;
+            target.unk10 = 0xffffffff;
+            unsigned int depth = depthBuffer(1);
+            target.depth = depth;
+            state->SetTarget(target);
+        }
+        {
+            RenderStateBlock& render = *state;
+            {
+                WriteMaskDesc mask;
+                mask.unk00 = 0;
+                mask.unk04 = 0;
+                render.m_render_flags |= 0x10;
+                render.m_write_mask = mask;
+            }
+            {
+                RasterDesc raster;
+                raster.unk00 = 1;
+                raster.unk04 = 0;
+                render.m_render_flags |= 1;
+                render.m_raster = raster;
+            }
+            {
+                DepthStencilDesc stencil;
+                stencil.unk00 = 1;
+                stencil.unk04 = 0x40;
+                stencil.unk08 = (Eva::EmCmpType)3;
+                stencil.unk0c = 0x40;
+                stencil.unk10 = 0x40;
+                stencil.unk14 = (Eva::EmStencilOp)1;
+                stencil.unk18 = (Eva::EmStencilOp)1;
+                stencil.unk1c = (Eva::EmStencilOp)2;
+                render.m_render_flags |= 2;
+                render.m_depth_stencil = stencil;
+            }
+        }
+        {
+            TextureDesc textures;
+            {
+                TextureDesc::Entry entry;
+                entry.unk04 = 0;
+                unsigned int canvas = colorBuffer(2);
+                entry.canvas = canvas;
+                entry.filter_mag = TextureFilter_Point;
+                entry.filter_min = TextureFilter_Point;
+                entry.address_u = TextureAddress_Clamp;
+                entry.address_v = TextureAddress_Clamp;
+                entry.filter_mip = TextureFilter_Point;
+                textures.Add(entry);
+            }
+            state->SetTextures(textures);
+            state->CreateSamplers();
+        }
+        state->m_post.mode = 1;
+
+        state = GetNextTaskState();
+        state->m_task.Set(taskProcVelocityMapMask, "Velocity Map Mask", 0x4420000, 51, 3);
+        {
+            TargetDesc target;
+            unsigned int color = colorBuffer(4);
+            target.color = color;
+            target.unk10 = 0xffffffff;
+            unsigned int depth = depthBuffer(1);
+            target.depth = depth;
+            state->SetTarget(target);
+        }
+        {
+            RenderStateBlock& render = *state;
+            {
+                WriteMaskDesc mask;
+                mask.unk00 = 8;
+                mask.unk04 = 0;
+                render.m_render_flags |= 0x10;
+                render.m_write_mask = mask;
+            }
+            render.m_render_flags |= 4;
+            render.m_blend = 0x1220122;
+            {
+                RasterDesc raster;
+                raster.unk00 = 1;
+                raster.unk04 = 0;
+                render.m_render_flags |= 1;
+                render.m_raster = raster;
+            }
+            {
+                DepthStencilDesc stencil;
+                stencil.unk00 = 1;
+                stencil.unk04 = 0x40;
+                stencil.unk08 = (Eva::EmCmpType)3;
+                stencil.unk0c = 0x40;
+                stencil.unk10 = 0x40;
+                stencil.unk14 = (Eva::EmStencilOp)1;
+                stencil.unk18 = (Eva::EmStencilOp)1;
+                stencil.unk1c = (Eva::EmStencilOp)1;
+                render.m_render_flags |= 2;
+                render.m_depth_stencil = stencil;
+            }
+        }
+        {
+            TextureDesc textures;
+            {
+                TextureDesc::Entry entry;
+                entry.unk04 = 0;
+                unsigned int canvas = depthBuffer(0);
+                entry.canvas = canvas;
+                entry.filter_mag = TextureFilter_Point;
+                entry.filter_min = TextureFilter_Point;
+                entry.address_u = TextureAddress_Clamp;
+                entry.address_v = TextureAddress_Clamp;
+                entry.filter_mip = TextureFilter_Point;
+                textures.Add(entry);
+            }
+            state->SetTextures(textures);
+            state->CreateSamplers();
+        }
+        state->m_post.mode = 1;
+    }
+
+    state = GetNextTaskState();
+    state->m_task.Set(taskProcChangeRenderTarget, "Change RT", 0x4420001, 51, 4);
+    {
+        TargetDesc target;
+        unsigned int color = colorBuffer(0);
+        target.color = color;
+        unsigned int unk10 = colorBuffer(1);
+        target.unk10 = unk10;
+        unsigned int depth = depthBuffer(0);
+        target.depth = depth;
+        state->SetTarget(target);
+    }
+
+    if (render_state.unk08) {
+        if (SceneSSPLManager* sspl = SceneSSPLManager::GetInstancePtr()) {
+            SSPLRenderPassDesc desc;
+            desc.update_arg = 0x4480000;
+            desc.render_arg = 0x4480001;
+            desc.priority = 0x34;
+            unsigned int blend_color = colorBuffer(0);
+            desc.blend_color = blend_color;
+            unsigned int blend_depth = depthBuffer(0);
+            desc.blend_depth = blend_depth;
+            unsigned int depth_texture = colorBuffer(5);
+            desc.depth_texture = depth_texture;
+            unsigned int low_rez_color = colorBuffer(0xdd);
+            desc.low_rez_color = low_rez_color;
+            desc.low_rez_texture = low_rez_color;
+            unsigned int low_rez_depth = depthBuffer(3);
+            desc.low_rez_depth = low_rez_depth;
+            desc.extension = render_state.unk0c;
+            sspl->MakeSSPLRenderPassTaskState(desc);
+        }
+    }
+
+    if (flags & 0x100) {
+        state = GetNextTaskState();
+        state->m_post.mode = 2;
+        state->m_task.Set(taskProcCopyPfxDepth, "Copy Pfx Depth LowRez", 0x4500000, 53, 0);
+        {
+            TargetDesc target;
+            unsigned int color = colorBuffer(0xdf);
+            target.color = color;
+            target.unk10 = 0xffffffff;
+            target.depth = 0;
+            state->SetTarget(target);
+        }
+        {
+            RenderStateBlock& render = *state;
+            {
+                RasterDesc raster;
+                raster.unk00 = 0;
+                raster.unk04 = 0;
+                render.m_render_flags |= 1;
+                render.m_raster = raster;
+            }
+        }
+        {
+            TextureDesc textures;
+            {
+                TextureDesc::Entry entry;
+                entry.unk04 = 0;
+                unsigned int canvas = colorBuffer(5);
+                entry.canvas = canvas;
+                textures.Add(entry);
+            }
+            state->SetTextures(textures);
+            state->CreateSamplers();
+        }
+
+        state = GetNextTaskState();
+        state->m_post.mode = 2;
+        state->m_task.Set(taskProcDepthToDepth, "Depth To Depth", 0x4500000, 53, 0);
+        {
+            TargetDesc target;
+            unsigned int color = colorBuffer(0xdd);
+            target.color = color;
+            unsigned int unk10 = colorBuffer(0xde);
+            target.unk10 = unk10;
+            unsigned int depth = depthBuffer(3);
+            target.depth = depth;
+            state->SetTarget(target);
+        }
+        {
+            TextureDesc textures;
+            {
+                TextureDesc::Entry entry;
+                entry.unk04 = 0;
+                unsigned int canvas = depthBuffer(0);
+                entry.canvas = canvas;
+                textures.Add(entry);
+            }
+            state->SetTextures(textures);
+            state->CreateSamplers();
+        }
+    }
+
+    if (flags & 1) {
+        state = GetNextTaskState();
+        state->m_task.Set(taskProcLowRez, "Low Rez", 0x4500000, 53, 0);
+        {
+            TargetDesc target;
+            unsigned int color = colorBuffer(0xdd);
+            target.color = color;
+            unsigned int unk10 = colorBuffer(0xde);
+            target.unk10 = unk10;
+            unsigned int depth = depthBuffer(3);
+            target.depth = depth;
+            state->SetTarget(target);
+        }
+        {
+            TextureDesc textures;
+            {
+                TextureDesc::Entry entry;
+                entry.unk04 = 10;
+                unsigned int canvas = colorBuffer(0xdf);
+                entry.canvas = canvas;
+                entry.filter_mag = TextureFilter_Point;
+                entry.filter_min = TextureFilter_Point;
+                entry.address_u = TextureAddress_Wrap;
+                entry.address_v = TextureAddress_Wrap;
+                entry.filter_mip = TextureFilter_Point;
+                textures.Add(entry);
+            }
+            state->SetTextures(textures);
+            state->CreateSamplers();
+        }
+        {
+            RenderStateBlock& render = *state;
+            render.m_render_flags |= 0x40;
+        }
+    }
+
+    if (flags & 0x100) {
+        state = GetNextTaskState();
+        state->m_post.mode = 3;
+        state->m_task.Set(taskProcCopyPfxDepth, "Copy Pfx Depth Smoke", 0x4500000, 54, 0);
+        {
+            TargetDesc target;
+            unsigned int color = colorBuffer(0xe5);
+            target.color = color;
+            target.unk10 = 0xffffffff;
+            target.depth = 0;
+            state->SetTarget(target);
+        }
+        {
+            RenderStateBlock& render = *state;
+            {
+                RasterDesc raster;
+                raster.unk00 = 0;
+                raster.unk04 = 0;
+                render.m_render_flags |= 1;
+                render.m_raster = raster;
+            }
+        }
+        {
+            TextureDesc textures;
+            {
+                TextureDesc::Entry entry;
+                entry.unk04 = 0;
+                unsigned int canvas = colorBuffer(0xdf);
+                entry.canvas = canvas;
+                textures.Add(entry);
+            }
+            state->SetTextures(textures);
+            state->CreateSamplers();
+        }
+    }
+
+    if (flags & 1) {
+        state = GetNextTaskState();
+        state->m_post.mode = 3;
+        state->m_task.Set(taskProcDepthToDepth, "Detph To Depth", 0x4500000, 54, 0);
+        {
+            TargetDesc target;
+            unsigned int color = colorBuffer(0xe2);
+            target.color = color;
+            unsigned int unk10 = colorBuffer(0xe3);
+            target.unk10 = unk10;
+            unsigned int depth = depthBuffer(2);
+            target.depth = depth;
+            state->SetTarget(target);
+        }
+        {
+            TextureDesc textures;
+            {
+                TextureDesc::Entry entry;
+                entry.unk04 = 0;
+                unsigned int canvas = depthBuffer(0);
+                entry.canvas = canvas;
+                textures.Add(entry);
+            }
+            state->SetTextures(textures);
+            state->CreateSamplers();
+        }
+
+        state = GetNextTaskState();
+        state->m_task.Set(taskProcLowRez, "Low Rez Smoke", 0x4500000, 54, 0);
+        {
+            TargetDesc target;
+            unsigned int color = colorBuffer(0xe2);
+            target.color = color;
+            unsigned int unk10 = colorBuffer(0xe3);
+            target.unk10 = unk10;
+            unsigned int depth = depthBuffer(2);
+            target.depth = depth;
+            state->SetTarget(target);
+        }
+        {
+            TextureDesc textures;
+            {
+                TextureDesc::Entry entry;
+                entry.unk04 = 10;
+                unsigned int canvas = colorBuffer(0xe5);
+                entry.canvas = canvas;
+                entry.filter_mag = TextureFilter_Point;
+                entry.filter_min = TextureFilter_Point;
+                entry.address_u = TextureAddress_Wrap;
+                entry.address_v = TextureAddress_Wrap;
+                entry.filter_mip = TextureFilter_Point;
+                textures.Add(entry);
+            }
+            state->SetTextures(textures);
+            state->CreateSamplers();
+        }
+
+        state = GetNextTaskState();
+        state->m_task.func = taskProcLowRezVfxEdge;
+        state->m_task.name = "Low Rez Vfx Edge";
+        state->m_task.arg = 0x4500000;
+        state->m_task.priority = 55;
+        state->m_task.unk18 = 0;
+        state->m_render_flags |= 4;
+        state->m_blend = 0x2220222;
+        {
+            TextureDesc textures;
+            TextureDesc::Entry entry;
+            entry.unk04 = 0;
+            unsigned int canvas = colorBuffer(7);
+            entry.canvas = canvas;
+            entry.filter_mag = TextureFilter_Point;
+            entry.filter_min = TextureFilter_Point;
+            entry.address_u = TextureAddress_Clamp;
+            entry.address_v = TextureAddress_Clamp;
+            entry.filter_mip = TextureFilter_Point;
+            textures.Add(entry);
+            entry.unk04 = 1;
+            canvas = colorBuffer(0xab);
+            entry.canvas = canvas;
+            textures.Add(entry);
+            state->SetTextures(textures);
+            state->CreateSamplers();
+        }
+        state->m_post.mode = 1;
+        {
+            RenderStateBlock& render = *state;
+            render.m_render_flags |= 0x40;
+        }
+
+        state = GetNextTaskState();
+        state->m_task.Set(taskProcLowRezBlur, "LowRezBlur", 0x5100000, 56, 0);
+        {
+            TargetDesc target;
+            unsigned int color = colorBuffer(0xe4);
+            target.color = color;
+            target.depth = 0;
+            state->SetTarget(target);
+        }
+        {
+            TextureDesc textures;
+            {
+                TextureDesc::Entry entry;
+                entry.unk04 = 0;
+                unsigned int canvas = colorBuffer(0xe2);
+                entry.canvas = canvas;
+                textures.Add(entry);
+            }
+            state->SetTextures(textures);
+            state->CreateSamplers();
+        }
+        state->m_low_rez_blur.post.mode = 3;
+        state->m_low_rez_blur.offset_u = 0.5f;
+        state->m_low_rez_blur.offset_v = 0.5f;
+
+        state = GetNextTaskState();
+        state->m_task.Set(taskProcLowRezComposite, "LowRezComposite", 0x5100000, 56, 1);
+        {
+            TargetDesc target;
+            unsigned int color = colorBuffer(0);
+            target.color = color;
+            unsigned int unk10 = colorBuffer(1);
+            target.unk10 = unk10;
+            target.depth = 0;
+            state->SetTarget(target);
+        }
+        {
+            TextureDesc textures;
+            TextureDesc::Entry entry;
+            entry.unk04 = 0;
+            unsigned int canvas = colorBuffer(0xdd);
+            entry.canvas = canvas;
+            textures.Add(entry);
+            entry.unk04 = 1;
+            canvas = colorBuffer(0xe4);
+            entry.canvas = canvas;
+            textures.Add(entry);
+            entry.unk04 = 2;
+            canvas = colorBuffer(0xde);
+            entry.canvas = canvas;
+            textures.Add(entry);
+            entry.unk04 = 3;
+            canvas = colorBuffer(0xe3);
+            entry.canvas = canvas;
+            textures.Add(entry);
+            state->SetTextures(textures);
+            state->CreateSamplers();
+        }
+        {
+            RenderStateBlock& render = *state;
+            {
+                WriteMaskDesc mask;
+                mask.unk04 = 0xf;
+                mask.unk00 = 7;
+                render.m_render_flags |= 0x10;
+                render.m_write_mask = mask;
+            }
+            render.m_render_flags |= 4;
+            render.m_blend = 0x5220522;
+        }
+        state->m_post.mode = 1;
+    }
+
+    state = GetNextTaskState();
+    state->m_task.Set(taskProcMergeBgSub, "Merge BG Sub", 0x5100001, 56, 2);
+    {
+        TargetDesc target;
+        unsigned int color = colorBuffer(5);
+        target.color = color;
+        unsigned int depth = depthBuffer(0);
+        target.depth = depth;
+        state->SetTarget(target);
+    }
+    {
+        RenderStateBlock& render = *state;
+        {
+            RasterDesc raster;
+            raster.unk00 = 1;
+            raster.unk04 = 0;
+            render.m_render_flags |= 1;
+            render.m_raster = raster;
+        }
+        {
+            DepthStencilDesc stencil;
+            stencil.unk00 = 1;
+            stencil.unk04 = 0;
+            stencil.unk08 = (Eva::EmCmpType)3;
+            stencil.unk0c = 0xc0;
+            stencil.unk10 = 0;
+            stencil.unk14 = (Eva::EmStencilOp)1;
+            stencil.unk18 = (Eva::EmStencilOp)1;
+            stencil.unk1c = (Eva::EmStencilOp)1;
+            render.m_render_flags |= 2;
+            render.m_depth_stencil = stencil;
+        }
+        render.m_render_flags |= 4;
+        render.m_blend = 0x1220122;
+        {
+            WriteMaskDesc mask;
+            mask.unk00 = 0xf;
+            mask.unk04 = 0;
+            render.m_render_flags |= 0x10;
+            render.m_write_mask = mask;
+        }
+    }
+    {
+        TextureDesc textures;
+        {
+            TextureDesc::Entry entry;
+            entry.unk04 = 0;
+            unsigned int canvas = colorBuffer(10);
+            entry.canvas = canvas;
+            entry.filter_mag = TextureFilter_Linear;
+            entry.filter_min = TextureFilter_Linear;
+            entry.address_u = TextureAddress_Clamp;
+            entry.address_v = TextureAddress_Clamp;
+            textures.Add(entry);
+        }
+        state->SetTextures(textures);
+        state->CreateSamplers();
+    }
+    state->m_post.mode = 1;
+
+    state = GetNextTaskState();
+    state->m_task.Set(taskProcChangeRenderTarget, "Merge BG Sub Clear", 0x5100002, 56, 3);
+    {
+        TargetDesc target;
+        unsigned int color = colorBuffer(10);
+        target.color = color;
+        target.unk10 = 0xffffffff;
+        target.depth = 0;
+        state->SetTarget(target);
+    }
+    {
+        ClearDesc clear;
+        clear.color = 0;
+        clear.flags = 0xf;
+        state->SetClear(clear);
+    }
+
+    state = GetNextTaskState();
+    state->m_task.Set(taskProcMergeCharaSubBufferFinal, "MergeCharaSubBuffer Final", 0x5100003, 56, 4);
+    {
+        TargetDesc target;
+        unsigned int color = colorBuffer(0);
+        target.color = color;
+        unsigned int unk10 = colorBuffer(1);
+        target.unk10 = unk10;
+        target.depth = 0;
+        state->SetTarget(target);
+    }
+    {
+        RenderStateBlock& render = *state;
+        {
+            RasterDesc raster;
+            raster.unk00 = 0;
+            raster.unk04 = 1;
+            render.m_render_flags |= 1;
+            render.m_raster = raster;
+        }
+        {
+            WriteMaskDesc mask;
+            mask.unk00 = 0xf;
+            mask.unk04 = 0xf;
+            render.m_render_flags |= 0x10;
+            render.m_write_mask = mask;
+        }
+        render.m_render_flags |= 4;
+        render.m_blend = 0x6250625;
+    }
+    {
+        TextureDesc textures;
+        TextureDesc::Entry entry;
+        entry.unk04 = 0;
+        unsigned int canvas = colorBuffer(8);
+        entry.canvas = canvas;
+        entry.filter_mag = TextureFilter_Linear;
+        entry.filter_min = TextureFilter_Linear;
+        entry.address_u = TextureAddress_Clamp;
+        entry.address_v = TextureAddress_Clamp;
+        textures.Add(entry);
+        entry.unk04 = 1;
+        canvas = colorBuffer(9);
+        entry.canvas = canvas;
+        textures.Add(entry);
+        state->SetTextures(textures);
+        state->CreateSamplers();
+    }
+    state->m_post.mode = 1;
+
+    if (render_state.unk48) {
+        state = GetNextTaskState();
+        state->m_task.Set(taskProcPreDistortion, "PreDistortion", 0x54ffffe, 57, 0);
+        {
+            TargetDesc target;
+            unsigned int color = colorBuffer(2);
+            target.color = color;
+            state->SetTarget(target);
+        }
+        {
+            TextureDesc textures;
+            {
+                TextureDesc::Entry entry;
+                entry.unk04 = 0;
+                unsigned int canvas = colorBuffer(0);
+                entry.canvas = canvas;
+                textures.Add(entry);
+            }
+            state->SetTextures(textures);
+            state->CreateSamplers();
+        }
+        state->m_post.mode = 1;
+
+        state = GetNextTaskState();
+        state->m_task.Set(taskProcPreRenderPhotoMode, "Distortion", 0x54fffff, 57, 0);
+        {
+            TargetDesc target;
+            unsigned int color = colorBuffer(0);
+            target.color = color;
+            unsigned int depth = depthBuffer(0);
+            target.depth = depth;
+            state->SetTarget(target);
+        }
+        {
+            RenderStateBlock& render = *state;
+            {
+                RasterDesc raster;
+                raster.unk00 = 1;
+                raster.unk04 = 0;
+                render.m_render_flags |= 1;
+                render.m_raster = raster;
+            }
+        }
+        {
+            TextureDesc textures;
+            {
+                TextureDesc::Entry entry;
+                entry.unk04 = 0;
+                unsigned int canvas = colorBuffer(2);
+                entry.canvas = canvas;
+                textures.Add(entry);
+            }
+            state->SetTextures(textures);
+            state->CreateSamplers();
+        }
+        state->m_post.mode = 1;
+    }
+
+    if (render_state.unk00) {
+        PostFxInterface* post_fx = PostFxInterface::GetInstancePtr();
+        post_fx->SetAdditionalOutputColorBuffer(render_state.unk4c ? colorBuffer(10) : 0xffffffff);
+        post_fx->MakePostFxRenderPassTaskState(0xffffff, 0x5500001, (SubScenePriority)1,
+                                               (SubScenePriority)(render_state.unk48 ? 0x3a : 0x39),
+                                               (SubScenePriority)(render_state.unk48 ? 0x3b : 0x3a),
+                                               GameRenderPass::OnPreDistortionUserFunc);
+    } else {
+        if (!render_state.unk20) {
+            state = GetNextTaskState();
+            state->m_task.Set(taskProcPreFXAA, "PreFXAA", 0x5500000, 57, 0);
+            {
+                TargetDesc target;
+                target.color = 0xffffffff;
+                target.unk10 = 0xffffffff;
+                target.depth = 0;
+                state->SetTarget(target);
+            }
+            {
+                RenderStateBlock& render = *state;
+                {
+                    RasterDesc raster;
+                    raster.unk00 = 0;
+                    raster.unk04 = 0;
+                    render.m_render_flags |= 1;
+                    render.m_raster = raster;
+                }
+                {
+                    WriteMaskDesc mask;
+                    mask.unk04 = 0xf;
+                    mask.unk00 = 0xf;
+                    render.m_render_flags |= 0x10;
+                    render.m_write_mask = mask;
+                }
+                render.m_render_flags |= 4;
+                render.m_blend = 0x1220122;
+            }
+            {
+                TextureDesc textures;
+                {
+                    TextureDesc::Entry entry;
+                    entry.unk04 = 0;
+                    unsigned int canvas = colorBuffer(0);
+                    entry.canvas = canvas;
+                    textures.Add(entry);
+                }
+                state->SetTextures(textures);
+                state->CreateSamplers();
+            }
+            state->m_post.mode = 1;
+
+            state = GetNextTaskState();
+            state->m_task.func = taskProcFXAA;
+            state->m_task.name = "FXAA";
+            state->m_task.arg = 0x5500000;
+            state->m_task.priority = 57;
+            state->m_task.unk18 = 2;
+            {
+                RasterDesc raster;
+                raster.unk00 = 0;
+                raster.unk04 = 0;
+                state->m_render_flags |= 1;
+                state->m_raster = raster;
+            }
+            state->m_render_flags |= 4;
+            state->m_blend = 0x1220122;
+            state->m_post.mode = 1;
+        }
+        if ((flags & 1) && render_state.unk20) {
+            state = GetNextTaskState();
+            ColorFilterParam filter;
+            filter = g_color_filter;
+            filter.enable = 0;
+            g_color_filter = filter;
+            state->m_task.Set(taskProcColorFilter, "ColorFilter", 0x5500000, 57, 3);
+            state->m_post.mode = 1;
+        }
+    }
+
+    state = GetNextTaskState();
+    state->m_task.func = taskProcApplyHUDCharaEdge;
+    state->m_task.name = "Apply HUDCharaEdge";
+    state->m_task.arg = 0x6000000;
+    state->m_task.priority = 60;
+    state->m_task.unk18 = 2;
+    {
+        RasterDesc raster;
+        raster.unk00 = 0;
+        raster.unk04 = 0;
+        state->m_render_flags |= 1;
+        state->m_raster = raster;
+    }
+    state->m_render_flags |= 4;
+    state->m_blend = 0x6250625;
+    {
+        TextureDesc textures;
+        {
+            TextureDesc::Entry entry;
+            entry.unk04 = 0;
+            unsigned int canvas = colorBuffer(6);
+            entry.canvas = canvas;
+            entry.filter_mag = TextureFilter_Linear;
+            entry.filter_min = TextureFilter_Linear;
+            entry.address_u = TextureAddress_Clamp;
+            entry.address_v = TextureAddress_Clamp;
+            textures.Add(entry);
+        }
         state->SetTextures(textures);
         state->CreateSamplers();
     }

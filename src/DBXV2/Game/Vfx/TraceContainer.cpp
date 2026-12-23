@@ -289,7 +289,7 @@ static inline bool equalsVec(Eva::EmVector a, const Eva::EmVector& b) {
     return a.x == b.x && a.y == b.y && a.z == b.z && a.w == b.w;
 }
 
-int TraceContainer::vf18() {
+int TraceContainer::vf18(void*) {
     MonitorLock lock(m_monitor);
     for (std::list<Trace*>::iterator it = m_active_list.begin(); it != m_active_list.end(); ++it) {
         Trace* trace = *it;

@@ -224,26 +224,5 @@ LRESULT HookWindowMessage(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
 Gesture* CreateGesture(const GestureCreationDesc& desc) { return g_gesture_manager->Create(desc); }
 void ReleaseGesture(Gesture* gesture) { g_gesture_manager->Release(gesture); }
 
-namespace Mouse {
-
-Event::Event() {
-    x = 0;
-    y = 0;
-    z = 0;
-    button = 0;
-    type = 0;
-}
-
-Input::Input() {
-    x = 0;
-    y = 0;
-    wheel = 0;
-    buttons = 0;
-    unk10 = 0;
-    unk18 = 0;
-}
-
-}  // namespace Mouse
-
 }  // namespace Drv
 }  // namespace XG

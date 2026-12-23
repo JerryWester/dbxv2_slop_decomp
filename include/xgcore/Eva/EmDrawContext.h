@@ -75,6 +75,10 @@ union EmCommandPriority {
 };
 
 class XGCORE_API EmGeDeviceContext {
+    // The DLL exports no copy members.
+    EmGeDeviceContext(const EmGeDeviceContext&) = delete;
+    EmGeDeviceContext& operator=(const EmGeDeviceContext&) = delete;
+
 public:
     EmGeDeviceContext();
     ~EmGeDeviceContext();
@@ -263,6 +267,10 @@ struct EmDrawContextState {
 };
 
 class XGCORE_API EmDrawContext {
+    // The DLL exports no copy members.
+    EmDrawContext(const EmDrawContext&) = delete;
+    EmDrawContext& operator=(const EmDrawContext&) = delete;
+
 public:
     // Flags in m_flags.
     enum {
@@ -430,6 +438,7 @@ public:
     const EmGeDeviceContext* GetGeDeviceContext(unsigned int index) const;
 #ifndef XGCORE_EXPORTS
     EmGeDeviceContext* GetGeDeviceContext(unsigned int index);
+    EmShaderContext* GetShaderContext(unsigned int index);
 #endif
     void GetFullScreenSize(unsigned int& width, unsigned int& height) const;
 

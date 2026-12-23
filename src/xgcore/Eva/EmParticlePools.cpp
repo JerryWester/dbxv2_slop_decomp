@@ -9,7 +9,7 @@ namespace XG {
 namespace Eva {
 
 EmParticleNode::EmParticleNode()
-    : m_unk18(nullptr), m_unk20(nullptr), m_unk28(nullptr), m_unk30(nullptr), m_unk38(0), m_unk3a(1) {
+    : m_source(nullptr), m_data(nullptr), m_unk28(0), m_emit_time(0.0f), m_time(0), m_life(0), m_life_step(0x10000) {
     m_unk40.Set(0.0f, 0.0f, 0.0f, 0.0f);
     m_unk50.Set(0.0f, 0.0f, 0.0f, 1.0f);
     m_matrix = EmMathConst::mIdentity;
@@ -92,8 +92,7 @@ EmParticle* EmParticlePools::CreateParticle(const EMP_HEADER* data, unsigned int
 EmParticle* EmParticlePools::CreateInstance(EmParticle* source, float scale) {
     const unsigned int available = m_pool5.m_capacity - m_pool5.m_used;
     unsigned int needed = 0;
-    for (EmParticleEmitter* it = source->m_emitters.Begin(); it != source->m_emitters.End();
-         it = source->m_emitters.Next(it)) {
+    for (EmList<EmParticleEmitter>::Iterator it = source->m_emitters.First(); it != source->m_emitters.Last(); ++it) {
         needed += it->CountNodes();
     }
     if (needed >= available) return nullptr;
@@ -211,16 +210,16 @@ EmParticleSamplers* EmParticlePools::CreateSamplers() {
 void EmParticlePools::DeleteNode(EmParticleNode* node) {
     if (!node) return;
     EmScopedLock lock(m_samplers_cs);
-    for (EmParticleTexture* it = node->m_textures.Begin(); it != node->m_textures.End();) {
-        m_elements.Delete(it);
+    for (EmList<EmParticleTexture>::Iterator it = node->m_textures.First(); it != node->m_textures.Last();) {
+        m_elements.Delete(*it);
         it = node->m_textures.Erase(it);
     }
-    for (EmParticleAnimation* it = node->m_animations.Begin(); it != node->m_animations.End();) {
-        m_pool4.Delete(it);
+    for (EmList<EmParticleAnimation>::Iterator it = node->m_animations.First(); it != node->m_animations.Last();) {
+        m_pool4.Delete(*it);
         it = node->m_animations.Erase(it);
     }
-    for (EmParticleInstance* it = node->m_instances.Begin(); it != node->m_instances.End();) {
-        m_pool5.Delete(it);
+    for (EmList<EmParticleInstance>::Iterator it = node->m_instances.First(); it != node->m_instances.Last();) {
+        m_pool5.Delete(*it);
         it = node->m_instances.Erase(it);
     }
     node->Finalize();
@@ -241,6 +240,196 @@ void EmParticleAnimation::Initialize(const EMP_ANIMATION* data, const EmParticle
         m_values[track->parameter][component] = track->GetValues()[0];
         m_random_offsets[track->parameter][component] = context->random.source->GetFlt() * track->random_range;
     }
+}
+
+int EmParticleNode::Initialize(EmParticleCreateContext* context, EmParticleNode* source) {
+    if (!context->node) return 0;
+    m_source = source;
+    m_data = context->node;
+    m_flags = context->node->node_flags;
+    m_emit_time = 0.0f;
+    if (context->unk58 > 0) {
+        m_unk28 = 0;
+        m_time = -context->unk58;
+    } else {
+        m_time = 0;
+        m_unk28 = source != nullptr;
+    }
+    m_life = EmParticleFixed(static_cast<short>(m_data->life + context->random.GetInt(m_data->life_random)) << 16);
+    if (m_source && m_data->flags == 0x202 && m_source->m_data->flags == 0x100 && m_life.bits == 10 << 16 &&
+        m_flags == 0x3b000 && strcmp(m_data->name, "plane") == 0 &&
+        strcmp(m_source->m_data->name, "directional") == 0) {
+        m_flags = 0x3b002;
+    }
+    m_life_step.bits = m_life.bits > 0x10000 ? static_cast<int>(0x100000000ll / (m_life.bits - 0x10000)) : 0x10000;
+    m_unk40 = context->unk40;
+    return 1;
+}
+
+int EmParticleNode::Emit(const EmParticleUpdateContext* context) {
+    int count = 0;
+    if (m_data->interval <= 0) {
+        if (m_emit_time > 0.0f) {
+            const unsigned int amount = m_data->amount + context->random.GetInt(m_data->amount_random);
+            m_emit_time -= EmParticleFixed(context->speed).ToFloat() * amount;
+        }
+        while (m_emit_time <= 0.0f) {
+            m_emit_time += 1.0f;
+            ++count;
+        }
+    } else {
+        m_emit_time -= EmParticleFixed(context->speed).ToFloat();
+        if (m_emit_time <= 0.0f) {
+            count = m_data->amount + context->random.GetInt(m_data->amount_random);
+            const unsigned int interval = m_data->interval + context->random.GetInt(m_data->interval_random);
+            m_emit_time += interval;
+            if (m_emit_time < 0.0f) m_emit_time = 0.0f;
+        }
+    }
+    return count;
+}
+
+int EmParticleEmitter::Initialize(EmParticleCreateContext* context, unsigned int* samplers_index) {
+    if (!context->node) return 0;
+    if (!context->pools) return 0;
+    Finalize();
+    m_data = context->node;
+    m_pools = context->pools;
+    m_flags = 0;
+    if (m_data->node_flags & EMP_NODE::NODE_FLAG_HIDDEN) m_flags = FLAG_HIDDEN;
+    if (!(context->unk60 & 1)) m_flags |= FLAG_AUTO_FINISH;
+    const short value = m_data->unk2c + context->random.GetInt(m_data->unk2d);
+    m_unk38.bits = value << 16;
+    return 1;
+}
+
+void EmParticleEmitter::Finalize() {
+    for (EmList<EmParticleEmitter>::Iterator it = m_children.First(); it != m_children.Last();) {
+        EmParticleEmitter* child = *it;
+        it = m_children.Erase(it);
+        m_pools->DeleteEmitter(child);
+    }
+    for (EmList<EmParticleNode>::Iterator it = m_nodes.First(); it != m_nodes.Last();) {
+        EmParticleNode* node = *it;
+        it = m_nodes.Erase(it);
+        m_pools->DeleteNode(node);
+    }
+}
+
+void EmParticleEmitter::Stop() {
+    m_flags |= FLAG_STOPPED;
+    for (EmList<EmParticleEmitter>::Iterator it = m_children.First(); it != m_children.Last(); ++it) {
+        for (EmList<EmParticleNode>::Iterator node = it->m_nodes.First(); node != it->m_nodes.Last(); ++node) {
+            node->m_source = nullptr;
+        }
+        it->Stop();
+    }
+}
+
+void EmParticleEmitter::Update(const EmParticleUpdateContext* context) {
+    if (m_flags & FLAG_AUTO_FINISH) UpdateFinished();
+    for (EmList<EmParticleEmitter>::Iterator it = m_children.First(); it != m_children.Last();) {
+        if (it->m_flags & FLAG_FINISHED) {
+            EmParticleEmitter* child = *it;
+            it = m_children.Erase(it);
+            m_pools->DeleteEmitter(child);
+        } else {
+            it->Update(context);
+            ++it;
+        }
+    }
+}
+
+void EmParticleEmitter::DebugDraw(EmParticleDrawContext* context, const ParticleDebugConfig* config) {
+    for (EmList<EmParticleEmitter>::Iterator it = m_children.First(); it != m_children.Last(); ++it) {
+        it->DebugDraw(context, config);
+    }
+}
+
+int EmParticleEmitter::UpdateFinished() {
+    if (!(m_flags & (FLAG_STOPPED | FLAG_UNK10))) return 0;
+    if (static_cast<unsigned int>(m_nodes.m_count) > 0) return 0;
+    int finished = 1;
+    for (EmList<EmParticleEmitter>::Iterator it = m_children.First(); it != m_children.Last(); ++it) {
+        if (!it->UpdateFinished()) finished = 0;
+        if (!(it->m_flags & FLAG_UNK10)) it->FinishLeaves();
+    }
+    if (finished) m_flags |= FLAG_FINISHED;
+    return finished;
+}
+
+void EmParticleEmitter::FinishLeaves() {
+    if (m_children.m_count == 0) m_flags |= FLAG_FINISHED;
+    for (EmList<EmParticleEmitter>::Iterator it = m_children.First(); it != m_children.Last(); ++it) {
+        it->FinishLeaves();
+    }
+}
+
+void EmParticleEmitter::SetMatrix(const EmMatrix* matrix, int jump) {
+    for (EmList<EmParticleNode>::Iterator node = m_nodes.First(); node != m_nodes.Last(); ++node) {
+        node->m_instances.Begin()->SetMatrix(*matrix);
+    }
+    if (jump) {
+        for (EmList<EmParticleEmitter>::Iterator it = m_children.First(); it != m_children.Last(); ++it) {
+            it->SetMatrix(matrix, jump);
+        }
+    }
+}
+
+void EmParticleEmitter::SetInstanceMatrix(const EmMatrix* matrix, unsigned int instance, int jump) {
+    for (EmList<EmParticleNode>::Iterator node = m_nodes.First(); node != m_nodes.Last(); ++node) {
+        node->GetInstance(instance)->SetMatrix(*matrix);
+    }
+    if (jump) {
+        for (EmList<EmParticleEmitter>::Iterator it = m_children.First(); it != m_children.Last(); ++it) {
+            it->SetInstanceMatrix(matrix, instance, jump);
+        }
+    }
+}
+
+int EmParticleEmitter::SetVisible(const char* name, int visible) {
+    if (!name) {
+        if (visible) m_flags &= ~FLAG_HIDDEN;
+        else m_flags |= FLAG_HIDDEN;
+    } else if (strcmp(name, m_data->name) == 0) {
+        if (visible) m_flags &= ~FLAG_HIDDEN;
+        else m_flags |= FLAG_HIDDEN;
+        return 1;
+    }
+    for (EmList<EmParticleEmitter>::Iterator it = m_children.First(); it != m_children.Last(); ++it) {
+        if (it->SetVisible(name, visible)) return 1;
+    }
+    return 0;
+}
+
+int EmParticleEmitter::ResetNodes(const char* name, const EmParticleUpdateContext* context) {
+    if (!name) {
+        for (EmList<EmParticleNode>::Iterator node = m_nodes.First(); node != m_nodes.Last(); ++node) {
+            node->Reset(context);
+        }
+    } else if (strcmp(name, m_data->name) == 0) {
+        for (EmList<EmParticleNode>::Iterator node = m_nodes.First(); node != m_nodes.Last(); ++node) {
+            node->Reset(context);
+        }
+        return 1;
+    }
+    for (EmList<EmParticleEmitter>::Iterator it = m_children.First(); it != m_children.Last(); ++it) {
+        if (it->ResetNodes(name, context)) return 1;
+    }
+    return 0;
+}
+
+unsigned int EmParticleEmitter::AddInstance(EmParticle* particle) {
+    unsigned int index = 0;
+    for (EmList<EmParticleNode>::Iterator node = m_nodes.First(); node != m_nodes.Last(); ++node) {
+        EmParticleInstance* instance = m_pools->CreateInstanceItem();
+        instance->m_unk80 = particle;
+        index = node->AddInstance(instance);
+    }
+    for (EmList<EmParticleEmitter>::Iterator it = m_children.First(); it != m_children.Last(); ++it) {
+        it->AddInstance(particle);
+    }
+    return index;
 }
 
 }  // namespace Eva

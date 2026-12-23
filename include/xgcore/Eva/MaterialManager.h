@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Eva/EmMath.h"
+#include "XG/NonCopyable.h"
 
 namespace XG {
 namespace Eva {
@@ -23,7 +24,9 @@ static_assert(sizeof(Material) == 0x90, "Runtime material slot size");
 
 MaterialManager* sub_1800a90f0(EmMaterialContainer* container, int owns_container);
 
-class XGCORE_API MaterialManager {
+class XGCORE_API MaterialManager : public NonCopyable<MaterialManager> {
+    MaterialManager& operator=(const MaterialManager&) = delete;  // not exported
+
 public:
     ~MaterialManager() throw();
     const Material* GetMaterial(unsigned int index) const;

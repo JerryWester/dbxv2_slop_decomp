@@ -173,10 +173,6 @@ void GameRenderPass::Finalize() {
     releaseCanvas(1);
 
     if (SingletonObjList* singletons = m_singletons) {
-        for (int i = static_cast<int>(singletons->size()) - 1; i >= 0; --i) {
-            if (singletons->at(i)) delete singletons->at(i);
-            singletons->at(i) = nullptr;
-        }
         delete singletons;
         m_singletons = nullptr;
     }
@@ -325,10 +321,13 @@ void GameRenderPass::FinalizeDecal() {
 
 int GameRenderPass::BuildInstancedVertexDeclarations() {
     std::vector<Eva::EmInstancedVertexDeclDesign> designs;
-    Eva::EmInstancedVertexDeclDesign design = {};
-    Eva::EmInstancedVertexElement element = {0xd, 0, true};
-    design.elements.insert(design.elements.begin(), element);
-    designs.push_back(design);
+    {
+        Eva::EmInstancedVertexDeclDesign design;
+        design.unk18 = 0;
+        Eva::EmInstancedVertexElement element = {0xd, 0, true};
+        design.elements.push_back(element);
+        designs.push_back(design);
+    }
     return Eva::EmVsDeclContainer::GetInstance()->BuildInstancedVertexDeclarations(designs) >= 0;
 }
 
@@ -390,7 +389,6 @@ PostFx::PostFxStateMgrYebis* GameRenderPass::GetPostFxStateMgr() const {
     return nullptr;
 }
 
-SceneColorPaletteManager& GameRenderPass::GetColorPaletteManager() { return m_color_palette_manager; }
 
 DisposableBufferManager& GameRenderPass::GetDisposableBufferManager() { return m_disposable_buffer_manager; }
 

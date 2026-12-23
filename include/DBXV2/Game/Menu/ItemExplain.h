@@ -25,5 +25,5 @@ private:
     State m_state;        // +0x1f4
     std::wstring m_text;  // +0x1f8
 };
-static_assert(sizeof(ItemExplain) == 0x218, "observed member range");
+static_assert(sizeof(ItemExplain) == 0x220, "observed member range");
 }}}  // namespace XG::Game::Menu

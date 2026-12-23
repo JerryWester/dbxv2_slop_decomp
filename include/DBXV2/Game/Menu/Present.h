@@ -1,4 +1,5 @@
 #pragma once
+#include "Game/Menu/ButtonGuide.h"
 #include "Game/Menu/OggyBaseSe.h"
 #include "XG/Heap.h"
 #include <string>
@@ -16,7 +17,6 @@ public:
     virtual void vf07(); virtual void vf08(); virtual void vf09();
     virtual void vf10();
     virtual void Draw(Eva::EmDrawContext* ctx);  // [11]
-    void Func56490(int a, int b, int c);        // sub_140656490
 };
 
 // GUESS: a three-pointer list view (only emptiness is tested).
@@ -168,7 +168,7 @@ private:
     int m_first;                    // +0x210
     int m_unk214;                   // +0x214
     PresentPoly* m_obj218;          // +0x218
-    PresentPoly* m_obj220;          // +0x220
+    ButtonGuide* m_obj220;          // +0x220
     PresentPoly* m_obj228;          // +0x228
     PresentPoly* m_obj230;          // +0x230
     PresentSub238* m_sub238;        // +0x238

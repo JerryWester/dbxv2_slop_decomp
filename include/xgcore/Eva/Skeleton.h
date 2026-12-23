@@ -7,6 +7,7 @@
 #include <string>
 #include <unordered_map>
 #include <vector>
+#include "XG/NonCopyable.h"
 
 namespace XG {
 namespace Eva {
@@ -80,7 +81,9 @@ struct SkeletonNodeNameEqual {
     bool operator()(const std::string& a, const std::string& b) const;
 };
 
-class XGCORE_API SkeletonCore {
+class XGCORE_API SkeletonCore : public NonCopyable<SkeletonCore> {
+    SkeletonCore& operator=(const SkeletonCore&) = delete;  // not exported
+
 public:
     ~SkeletonCore();
     const Node& GetNode(unsigned int index) const;
@@ -123,7 +126,9 @@ SkeletonCore* sub_1800b1c20(SkeletonCore* core);
 class Skeleton;
 class SkeletonSocket;
 
-class XGCORE_API SkeletonSocketManager {
+class XGCORE_API SkeletonSocketManager : public NonCopyable<SkeletonSocketManager> {
+    SkeletonSocketManager& operator=(const SkeletonSocketManager&) = delete;  // not exported
+
 public:
     ~SkeletonSocketManager();
 
@@ -152,7 +157,9 @@ private:
 XGCORE_API SkeletonSocket* CreateSkeletonSocket(const char* node_name, const char* name, const Transform& bind);
 XGCORE_API SkeletonSocket* DuplicateSkeletonSocket(const SkeletonSocket* socket);
 
-class XGCORE_API SkeletonSocket {
+class XGCORE_API SkeletonSocket : public NonCopyable<SkeletonSocket> {
+    SkeletonSocket& operator=(const SkeletonSocket&) = delete;  // not exported
+
 public:
     const char* GetSocketName() const;
     int GetSocketIndex() const;
@@ -183,7 +190,9 @@ public:
     EmMatrix m_global_matrix;     // 0xb0
 };
 
-class XGCORE_API Skeleton {
+class XGCORE_API Skeleton : public NonCopyable<Skeleton> {
+    Skeleton& operator=(const Skeleton&) = delete;  // not exported
+
 public:
     ~Skeleton();
     SkeletonCore* GetCore();

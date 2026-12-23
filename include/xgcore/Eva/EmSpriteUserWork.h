@@ -12,6 +12,9 @@ struct EMS_FUNCTION {
 
 class XGCORE_API EmSpriteUserWork {
 public:
+    // Only the copies are exported, no moves.
+    EmSpriteUserWork& operator=(const EmSpriteUserWork&) = default;
+
     static const int BUFFER_SIZE = 32;
 
     EmSpriteUserWork();

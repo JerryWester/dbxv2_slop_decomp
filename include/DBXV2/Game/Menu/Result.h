@@ -1,6 +1,7 @@
 #pragma once
 #include "Game/Menu/LevelUp.h"
 #include "Game/Menu/OggyBaseSe.h"
+#include "Game/Menu/PopupEventScore.h"
 #include "XG/Heap.h"
 #include <string>
 #include <vector>
@@ -71,17 +72,7 @@ struct ResultState1A8 {
 };
 static_assert(sizeof(ResultState1A8) == 0x1a8, "required state extent");
 
-// RTTI: OggyBaseSe-derived children (allocation sizes 0x220 and 0x200).
-// LevelUp is declared in Game/Menu/LevelUp.h.
-class PopupEventScore : public OggyBaseSe {
-public:
-    PopupEventScore();  // sub_140675380
-    ~PopupEventScore() override;
-private:
-    unsigned char m_unknown1f0[0x10];
-};
-static_assert(sizeof(PopupEventScore) == 0x200, "observed score allocation");
-
+// The children have allocation sizes 0x220 (LevelUp) and 0x200 (PopupEventScore).
 class Result : public OggyBaseSe {
 public:
     explicit Result(void* owner);

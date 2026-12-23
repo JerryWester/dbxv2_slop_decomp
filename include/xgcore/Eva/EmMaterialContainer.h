@@ -43,6 +43,10 @@ public:
 };
 
 class XGCORE_API EmMaterialContainer {
+    // The DLL exports no copy members.
+    EmMaterialContainer(const EmMaterialContainer&) = delete;
+    EmMaterialContainer& operator=(const EmMaterialContainer&) = delete;
+
 public:
     class XGCORE_API IOnCreateCallback {
     public:
@@ -51,6 +55,10 @@ public:
     };
 
     class XGCORE_API Impl {
+        // The DLL exports no copy members.
+        Impl(const Impl&) = delete;
+        Impl& operator=(const Impl&) = delete;
+
     public:
         Impl();
         virtual ~Impl();

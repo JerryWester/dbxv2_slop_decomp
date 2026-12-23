@@ -29,6 +29,10 @@ public:
 };
 
 class XGCORE_API Action : public IAction {
+    // The DLL exports no copy members.
+    Action(const Action&) = delete;
+    Action& operator=(const Action&) = delete;
+
 public:
     struct State {
         State() : state(0), down(0), up(0), repeat(0), hold_time(0.0f) {}

@@ -25,7 +25,6 @@ public:
 private:
     int BeginSearch();
 
-    unsigned char m_unknown218[8];
     SearchList* m_list220;
     int m_keep_list228;  // GUESS: zero = the list is requested again after the record screen
 };

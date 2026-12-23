@@ -273,7 +273,7 @@ void MenuOption::vf18(int first, int second) {
         }
         return;
     }
-    m_unk2a8 = XG_NEW CmnList(m_unk230.size());
+    m_unk2a8 = XG_NEW CmnList(static_cast<int>(m_unk230.size()));
     if (m_mode != 2) m_unk318 = XG_NEW CmnMenuFade();
     if (m_mode == 1) {
         m_unk2c0 = XG_NEW TitleCmn(0, 1);

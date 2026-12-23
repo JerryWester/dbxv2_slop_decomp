@@ -509,7 +509,7 @@ void ParticleContainer::vf07(void* owner, int value) {
     }
 }
 
-int ParticleContainer::vf18() {
+int ParticleContainer::vf18(void*) {
     MonitorLock lock(m_monitor);
     std::list<Particle*>::iterator it = m_active_list.begin();
     std::list<Particle*>::iterator end = m_active_list.end();

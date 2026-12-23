@@ -18,6 +18,7 @@
 #include "Game/Battle/Hit.h"
 #include "Game/Battle/HitCheck.h"
 #include "Game/Battle/MobAction.h"
+#include "Game/Battle/MobSkillSeal.h"
 #include "Game/Battle/MobSound.h"
 #include "Game/Battle/MobStateShareBase.h"
 #include "Game/Battle/MobStateUtil.h"
@@ -1404,10 +1405,6 @@ struct MobNew11B8 {
     MobNew11B8();  // sub_1402a0790
     unsigned char m_data[0x10];
 };
-struct MobNew11C0 {
-    explicit MobNew11C0(Mob* mob);  // sub_140114e60
-    unsigned char m_data[0x78];
-};
 struct MobStateFinishData {
     MobStateFinishData() {
         std::memset(this, 0, sizeof(*this));
@@ -1632,8 +1629,8 @@ void Mob::vf03(Mob* mob) {
     }
     if (mob == this) {
         m_list6678.Clear();
-        if (m_bad_status.m_obj210 != nullptr) {
-            m_bad_status.m_obj210->Reset();
+        if (m_bad_status.m_seal210 != nullptr) {
+            m_bad_status.m_seal210->Reset();
         }
         m_sub6430.m_flag164 = 0;
     }
@@ -1769,8 +1766,8 @@ void Mob::vf22() {
     if ((m_flags68 & 0x20) != 0) {
         m_flags68 &= ~0x20u;
     }
-    if (m_bad_status.m_obj210 != nullptr) {
-        m_bad_status.m_obj210->Reset();
+    if (m_bad_status.m_seal210 != nullptr) {
+        m_bad_status.m_seal210->Reset();
     }
     m_sub6430.m_flag164 = 0;
     if ((m_flags60 & 4) != 0) {
@@ -1844,8 +1841,8 @@ void Mob::vf23() {
     if (m_bad_status.m_obj208 != nullptr) {
         m_bad_status.m_obj208->Func2A08C0();
     }
-    if (m_bad_status.m_obj210 != nullptr) {
-        m_bad_status.m_obj210->Reset();
+    if (m_bad_status.m_seal210 != nullptr) {
+        m_bad_status.m_seal210->Reset();
     }
 }
 
@@ -1933,8 +1930,8 @@ void Mob::vf19() {
     m_value2814 = 1.0f;
     m_value2830 = 1.0f;
     m_value2834 = 0;
-    if (m_bad_status.m_obj210 != nullptr) {
-        m_bad_status.m_obj210->Func114F70();
+    if (m_bad_status.m_seal210 != nullptr) {
+        m_bad_status.m_seal210->Pause();
     }
     if ((m_flags60 & 4) != 0) {
         g_mob_link_system->Release(m_sub6430.m_id218, m_sub6430.m_id21c, this,
@@ -1999,8 +1996,8 @@ void Mob::vf20() {
     m_flags70 &= 0xff557ff8;
     m_value273c = 0;
     m_value2834 = 0;
-    if (m_bad_status.m_obj210 != nullptr) {
-        m_bad_status.m_obj210->Func115040();
+    if (m_bad_status.m_seal210 != nullptr) {
+        m_bad_status.m_seal210->Resume();
     }
     if ((m_flags60 & 4) != 0) {
         g_mob_link_system->Release(m_sub6430.m_id218, m_sub6430.m_id21c, this,
@@ -4904,8 +4901,8 @@ void Mob::RevertForm(int hideAura, int keepStatus) {
     }
     m_sub1fd0.m_value324 = 0;
     if (keepStatus == 0 && static_cast<unsigned int>(form - 0x27) <= 1) {
-        if (m_bad_status.m_obj210 != nullptr && m_bad_status.m_obj210->Func114F30(8) != 0) {
-            m_bad_status.m_obj210->Func115010(8);
+        if (m_bad_status.m_seal210 != nullptr && m_bad_status.m_seal210->IsSealed(8) != 0) {
+            m_bad_status.m_seal210->Release(8);
         }
     }
     MobBattleSys* system = g_mob_battle_sys;
@@ -5268,7 +5265,7 @@ int Mob::CanUseSkill(int slot, int arg) {
             return 0;
         }
     }
-    if (m_bad_status.m_obj210 != nullptr && m_bad_status.m_obj210->Func114F30(slot) != 0) {
+    if (m_bad_status.m_seal210 != nullptr && m_bad_status.m_seal210->IsSealed(slot) != 0) {
         return 0;
     }
     BcmFile* file = command->m_skillBcmD58[slot];
@@ -6091,7 +6088,7 @@ int Mob::HasSkillTelemetry() const {
 
 // 0x1400cfa10
 int Mob::IsSkillSealed(int slot) {
-    if (static_cast<unsigned int>(slot) <= 8 && m_bad_status.m_obj210 != nullptr && m_bad_status.m_obj210->Func114F30(slot) != 0) {
+    if (static_cast<unsigned int>(slot) <= 8 && m_bad_status.m_seal210 != nullptr && m_bad_status.m_seal210->IsSealed(slot) != 0) {
         return 1;
     }
     return 0;
@@ -6996,8 +6993,8 @@ void Mob::ResetForStart(int inAir) {
     if (m_bad_status.m_obj1f8 != nullptr) {
         m_bad_status.m_obj1f8->Func11CCB0();
     }
-    if (m_bad_status.m_obj210 != nullptr) {
-        m_bad_status.m_obj210->Reset();
+    if (m_bad_status.m_seal210 != nullptr) {
+        m_bad_status.m_seal210->Reset();
     }
 }
 
@@ -7630,8 +7627,8 @@ void Mob::ResetForDemo(int inAir) {
     if (m_bad_status.m_obj1f8 != nullptr) {
         m_bad_status.m_obj1f8->Func11CCB0();
     }
-    if (m_bad_status.m_obj210 != nullptr) {
-        m_bad_status.m_obj210->Reset();
+    if (m_bad_status.m_seal210 != nullptr) {
+        m_bad_status.m_seal210->Reset();
     }
 }
 
@@ -9372,8 +9369,8 @@ void Mob::vf37(float seconds) {
         m_vec1f20.w = 1.0f;
     }
     m_sub_b10.Func10A1D0();
-    if (m_bad_status.m_obj210 != nullptr) {
-        m_bad_status.m_obj210->Func115080(seconds);
+    if (m_bad_status.m_seal210 != nullptr) {
+        m_bad_status.m_seal210->Update(seconds);
     }
     float rate = Func0EB1C0(frames);
     if (Common::IsRenderRate60() == 0 && rate != frames) {
@@ -11396,7 +11393,7 @@ void Mob::vf15() {
             m_portrait9c4[i] = 0xffffffff;
         }
     }
-    MobDestroy(m_bad_status.m_obj210);
+    MobDestroy(m_bad_status.m_seal210);
     MobDestroy(m_sound9d8);
     MobRelease(m_vfx9e0.m_obj18);
     MobRelease(m_vfx9e0.m_obj10);
@@ -12262,8 +12259,8 @@ void Mob::vf14() {
     if (m_bad_status.m_obj208 == nullptr) {
         m_bad_status.m_obj208 = reinterpret_cast<MobObj11B8*>(new (nullptr, -1, nullptr) MobNew11B8());
     }
-    if (m_bad_status.m_obj210 == nullptr) {
-        m_bad_status.m_obj210 = reinterpret_cast<MobObj11C0*>(new (nullptr, -1, nullptr) MobNew11C0(this));
+    if (m_bad_status.m_seal210 == nullptr) {
+        m_bad_status.m_seal210 = new (nullptr, -1, nullptr) MobSkillSeal(this);
     }
     reinterpret_cast<MobAction&>(m_sub11d0).m_mob10 = this;
     reinterpret_cast<MobAction*>(&m_sub11d0)->InitBacSlotTable();
@@ -16879,7 +16876,7 @@ Mob::Mob(const MobPlace& place, int controlKind) {
     m_bad_status.m_obj1f8 = nullptr;
     m_bad_status.m_obj200 = nullptr;
     m_bad_status.m_obj208 = nullptr;
-    m_bad_status.m_obj210 = nullptr;
+    m_bad_status.m_seal210 = nullptr;
     m_sub11d0.m_pointer6b0 = nullptr;
     m_value1a50 = 0;
     m_value1b50 = 0;

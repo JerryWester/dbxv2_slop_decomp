@@ -10,6 +10,10 @@ enum EmResult : int;
 
 // Creates objects and keeps one EmObjectShared per EMO file, reference counted.
 class XGCORE_API EmObjectManager {
+    // The DLL exports no copy members.
+    EmObjectManager(const EmObjectManager&) = delete;
+    EmObjectManager& operator=(const EmObjectManager&) = delete;
+
 public:
     EmObjectManager() {
         InitializeCriticalSectionAndSpinCount(&m_cs, 0);

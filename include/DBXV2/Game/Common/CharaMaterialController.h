@@ -6,6 +6,8 @@ namespace XG {
 namespace Game {
 namespace Common {
 
+struct ToonFlags;
+
 struct CharaMatSlot {
     ~CharaMatSlot();  // sub_1400ed9f0 (0x28B)
     void Reset();     // sub_140291b40
@@ -30,7 +32,16 @@ struct CharaMatContainer198 {
 
 class CharaMaterialController {
 public:
+    explicit CharaMaterialController(Eva::EmMaterialContainer* materials);  // 0x140291210
     virtual ~CharaMaterialController();
+
+    // GUESS: names, from the callers; the bodies are not written yet.
+    void ApplyProfile();                       // 0x140291a90
+    int SelectProfile(int profile);            // 0x140291b20, 0: no such profile
+    int AddProfile(const ToonFlags& flags);    // 0x140291bf0, -1: none free
+    void ClearProfiles();                      // 0x140291f70
+    void RemoveProfile(int profile);           // 0x140291fe0
+    void Restore();                            // 0x140292780
 
 private:
     void ResetSlot(int index);
@@ -45,6 +56,7 @@ private:
     unsigned __int64 m_unk180;                     // +0x180
     CharaMatContainer188 m_container188;           // +0x188..+0x197
     CharaMatContainer198 m_container198;           // +0x198..+0x1b7
+    unsigned __int64 m_unk1b8;                     // +0x1b8
 };
 
 }  // namespace Common

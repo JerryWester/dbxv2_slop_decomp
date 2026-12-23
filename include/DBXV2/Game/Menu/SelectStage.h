@@ -78,7 +78,7 @@ private:
     int m_guide_page;                           // +0xc90
     int m_title_value;                          // +0xc94
 };
-static_assert(sizeof(SelectStage) == 0xc98, "observed member range");
+static_assert(sizeof(SelectStage) == 0xca0, "observed member range");
 }  // namespace Menu
 }  // namespace Game
 }  // namespace XG

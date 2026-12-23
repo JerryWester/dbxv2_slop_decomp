@@ -16,7 +16,11 @@ struct Transform;
 
 class XGCORE_API SkeletonAnimator {
 public:
+#ifdef XGCORE_EXPORTS
     explicit SkeletonAnimator(const Animation* animation) : m_animation(animation) {}
+#else
+    explicit SkeletonAnimator(const Animation* animation);  // DBXV2 imports it
+#endif
     int Visit(Skeleton* skeleton);
 
 private:

@@ -1,97 +1,17 @@
 #pragma once
+#include <vector>
 #include <cstddef>
+#include <string>
 #include "Eva/EmMath.h"
 #include "XG/MapCallbackFunctor.h"
+#include "XG/MapNode.h"
 
 namespace XG {
 
-// The Havok world of a map; opaque here.
-struct MapPhysicsWorld {
-    void* AllocCommand(int kind);  // 0x1403030c0
-};
+class MapWorld;
 
-// GUESS: names. Only the world's own matrix is used here.
-class MapWorld {
-public:
-    unsigned char m_unknown000[0x1b0];
-    Eva::EmMatrix m_matrix;  // +0x1b0
-};
-
-// Head of a part's record in the map file.
-struct MapPartData {
-    const void* GetBreakData() const {
-        return m_break_offset ? reinterpret_cast<const char*>(this) + m_break_offset : nullptr;
-    }
-
-    unsigned char m_unknown00[0x0c];
-    unsigned int m_break_offset;  // +0x0c, from the start of the record
-};
-
-// One collision body of a map object. GUESS: names.
-class MapObjectPart {
-public:
-    void SetUpdateCallback(MapUpdateCallbackFunctor<void>::Callback callback) {
-        if (m_update_callback) {
-            delete m_update_callback;
-            m_update_callback = nullptr;
-        }
-        if (callback) {
-            m_update_callback = new (nullptr, -1, nullptr) MapUpdateCallbackFunctor<void>(callback);
-        }
-    }
-    void SetBreakCheckCallback(MapBreakCheckCallbackFunctor<void>::Callback callback) {
-        const void* data = m_data->GetBreakData();
-        if (data) {
-            if (m_break_check_callback) {
-                delete m_break_check_callback;
-                m_break_check_callback = nullptr;
-            }
-            if (callback) {
-                m_break_check_callback = new (nullptr, -1, nullptr) MapBreakCheckCallbackFunctor<void>(callback);
-            }
-        }
-    }
-    void SetBreakPartsCallback(MapBreakPartsCallbackFunctor<void>::Callback callback) {
-        const void* data = m_data->GetBreakData();
-        if (data) {
-            if (m_break_parts_callback) {
-                delete m_break_parts_callback;
-                m_break_parts_callback = nullptr;
-            }
-            if (callback) {
-                m_break_parts_callback = new (nullptr, -1, nullptr) MapBreakPartsCallbackFunctor<void>(callback);
-            }
-        }
-    }
-    void SetBreakOffCallback(MapBreakOffCallbackFunctor<void>::Callback callback) {
-        const void* data = m_data->GetBreakData();
-        if (data) {
-            if (m_break_off_callback) {
-                delete m_break_off_callback;
-                m_break_off_callback = nullptr;
-            }
-            if (callback) {
-                m_break_off_callback = new (nullptr, -1, nullptr) MapBreakOffCallbackFunctor<void>(callback);
-            }
-        }
-    }
-
-    void AddFlags(unsigned int flags) { m_flags |= flags; }
-    void ClearFlags(unsigned int flags) { m_flags &= ~flags; }
-
-    unsigned char m_unknown000[0x18];
-    const MapPartData* m_data;  // +0x018
-    unsigned char m_unknown020[0x3c];
-    unsigned int m_flags;  // +0x05c
-    unsigned char m_unknown060[0x30];
-    IMapUpdateCallbackFunctor* m_update_callback;  // +0x090
-    unsigned char m_unknown098[0x10];
-    IMapBreakCheckCallbackFunctor* m_break_check_callback;  // +0x0a8
-    IMapBreakPartsCallbackFunctor* m_break_parts_callback;  // +0x0b0
-    IMapBreakOffCallbackFunctor* m_break_off_callback;      // +0x0b8
-    unsigned char m_unknown0c0[0x110];
-};
-static_assert(sizeof(MapObjectPart) == 0x1d0, "MapObjectPart");
+// What is drawn once for all objects that share it.
+class MapModelNode;
 
 // One model of a map object with its two animations. GUESS: names.
 class MapObjectModel {
@@ -104,14 +24,26 @@ public:
     };
 
     struct Channel {
-        float speed;       // +0x00
-        int clip;          // +0x04
-        float frame;       // +0x08
-        float unknown0c;   // +0x0c
-        float base_speed;  // +0x10
-        int next_clip;     // +0x14
-        int unknown18;     // +0x18
+        int flags;         // +0x00, 1 for whole frames only
+        float speed;       // +0x04
+        int clip;          // +0x08
+        float frame;       // +0x0c
+        float unknown10;   // +0x10
+        float base_speed;  // +0x14
+        int next_clip;     // +0x18
     };
+
+    // The frame to show, rounded down when the channel has whole frames only.
+    float GetFrame(int channel) const {  // 0x140345af0
+        const Channel& source = m_channels[channel];
+        float frame = source.frame;
+        if (source.flags & 1) return static_cast<float>(static_cast<int>(frame < 0.0f ? frame - 0.99999988f : frame));
+        return frame;
+    }
+    int IsUnknownB9a0() const;  // 0x14031b9a0, called only
+    int IsUnknownB9b0() const;  // 0x14031b9b0, called only
+    int IsUnknownB9c0() const;  // 0x14031b9c0, called only
+    MapModelNode* GetNode(unsigned int index) const { return index < m_nodes.size() ? m_nodes[index] : nullptr; }
 
     void SetClip(int channel, int clip) {
         if (clip >= 0 && clip < m_clips[channel].GetNum()) {
@@ -123,7 +55,7 @@ public:
         Channel* target = &m_channels[channel];
         target->frame = frame;
     }
-    void SetUnknown0c(int channel, float value) { m_channels[channel].unknown0c = value; }
+    void SetUnknown0c(int channel, float value) { m_channels[channel].unknown10 = value; }
     void SetRate(int channel, float rate) { m_channels[channel].speed = m_channels[channel].base_speed * rate; }
     void SetNextClip(int channel, int clip) {
         if (clip < m_clips[channel].GetNum()) {
@@ -131,11 +63,17 @@ public:
         }
     }
 
-    unsigned char m_unknown000[0x130];
+    void* m_unknown000;
+    std::vector<MapModelNode*> m_nodes;  // +0x008
+    unsigned char m_unknown020[0x20];
+    MapModelNode* m_node;  // +0x040, drawn instead of the single nodes in the second pass
+    unsigned char m_unknown048[0xe8];
     Clips m_clips[2];  // +0x130
-    unsigned char m_unknown180[4];
-    Channel m_channels[2];  // +0x184
-    unsigned char m_unknown1bc[0x104];
+    Channel m_channels[2];  // +0x180
+    unsigned char m_unknown1b8[0x50];
+    int m_node_index;             // +0x208
+    std::vector<int> m_node_ids;  // +0x210
+    unsigned char m_unknown228[0x98];
 };
 static_assert(sizeof(MapObjectModel) == 0x2c0, "MapObjectModel");
 
@@ -149,14 +87,25 @@ struct MapObjectData {
     unsigned int m_offset10;  // +0x10, from the start of the record
 };
 
+namespace Job { struct HandlePrefix; }
+
+// The running jobs of an object, by kind. GUESS: names. Called only.
+struct MapObjectJobs {
+    unsigned char m_unknown00[8];
+};
+
 // An object placed on a map: its models, its collision bodies and the
 // callbacks of the game. The name comes from the RTTI of
 // Job::Functor<MapObject> and HavokCommandCallbackFunctor<MapObject>.
 // GUESS: member names. Havok objects stay opaque.
 class MapObject {
 public:
+    ~MapObject();  // 0x140330ec0, called only
+
+    MapObjectModel* GetShownModel(int index) const;  // 0x140335a60, called only
     void* GetUnknown7490() const;  // 0x140337490, called only
 
+    void Wake(int force, int deferred);          // 0x140331c90
     void Reset(int deferred);                    // 0x1403377c0
     void OnResetCommand(void* arg);              // 0x1403379a0
     void Notify(int arg);                        // 0x1403379b0
@@ -184,7 +133,15 @@ public:
     void SetUpdateCallback(MapUpdateCallbackFunctor<void>::Callback callback);  // 0x140338980
     void ClearFlag10000(int with_parts);      // 0x140338a60
 
-    MapObjectPart* GetPart(int index) const { return &m_parts[index]; }
+    void OnCollectJob(Job::HandlePrefix* job);      // 0x140333c60, called only
+    void OnCollectListJob(Job::HandlePrefix* job);  // 0x140334900, called only
+    void OnFirstAnimationJob(Job::HandlePrefix* job);  // 0x140339380, called only
+    void OnAnimationJob(Job::HandlePrefix* job);  // 0x1403392c0, called only
+    void OnUpdateJob(Job::HandlePrefix* job);     // 0x14033a090, called only
+    void OnFirstUpdateJob(Job::HandlePrefix* job);  // 0x14033a200, called only
+
+    MapNode* GetPart(int index) const { return &m_parts[index]; }
+    int IsShown() const { return ~(m_flags >> 16) & 1; }
     MapObjectModel* GetModel(int index) const { return &m_models[index]; }
 
     const MapObjectData* m_data;  // +0x000
@@ -192,28 +149,50 @@ public:
     unsigned char m_unknown010[8];
     MapPhysicsWorld* m_physics;  // +0x018
     int m_unknown020;            // +0x020
-    unsigned char m_unknown024[0x26];
+    int m_unknown024;
+    std::string m_name;  // +0x028
+    unsigned short m_unknown048;
     unsigned short m_unknown04a;  // +0x04a
-    unsigned short m_unknown04c;  // +0x04c
+    short m_shown_model;          // +0x04c, index of the model that is drawn
     unsigned short m_unknown04e;
     unsigned int m_flags;  // +0x050
     unsigned char m_unknown054[0xc];
     Eva::EmMatrix m_local;  // +0x060
     Eva::EmMatrix m_matrix;  // +0x0a0
-    unsigned char m_unknown0e0[0x140];
+    unsigned char m_unknown0e0[0xe8];
+    MapBodyId m_body;  // +0x1c8, of an object that is one trigger volume
+    unsigned char m_unknown1cc[0x54];
     int m_has_unknown228;  // +0x220
     int m_unknown224;
     void* m_unknown228;                            // +0x228
     IMapPhantomCallbackFunctor* m_phantom_enter;   // +0x230
     IMapPhantomCallbackFunctor* m_phantom_leave;   // +0x238
     int m_part_num;                                // +0x240
-    MapObjectPart* m_parts;                        // +0x248
+    MapNode* m_parts;                              // +0x248
     int m_unknown250;                              // +0x250
     int m_model_num;                               // +0x254
     MapObjectModel* m_models;                      // +0x258
+    unsigned char m_unknown260[0x10];
+    int m_in_draw_list390;                         // +0x270
+    int m_in_draw_list3a0;                         // +0x274
+    MapObjectJobs m_jobs;                          // +0x278
 };
 static_assert(offsetof(MapObject, m_matrix) == 0xa0, "MapObject::m_matrix");
 static_assert(offsetof(MapObject, m_has_unknown228) == 0x220, "MapObject::m_has_unknown228");
+static_assert(offsetof(MapObject, m_name) == 0x28, "MapObject::m_name");
+static_assert(offsetof(MapObject, m_jobs) == 0x278, "MapObject::m_jobs");
 static_assert(offsetof(MapObject, m_models) == 0x258, "MapObject::m_models");
+
+// Declared in MapNode.h; needs the object.
+inline void MapNode::RemoveUnbroken(int siblings) {
+    if (!m_attachments && !m_breakable) {
+        if (m_event && (m_flags & 0x80000) && IsPresent()) {
+            sub_140326590(m_object->m_world, m_event, 8, m_object, this, nullptr, -1);
+        }
+        m_flags |= 0x40000;
+        if (m_child) m_child->RemoveUnbroken(1);
+    }
+    if (m_next && siblings) m_next->RemoveUnbroken(1);
+}
 
 }  // namespace XG

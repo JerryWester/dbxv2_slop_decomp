@@ -202,7 +202,7 @@ int MassiveParticlesContainer::vf17(void* owner, int id) {
     return 0;
 }
 
-int MassiveParticlesContainer::vf18() {
+int MassiveParticlesContainer::vf18(void*) {
     MonitorLock lock(m_monitor);
     for (std::list<MassiveParticles*>::iterator it = m_active_list.begin(); it != m_active_list.end(); ++it) {
         MassiveParticles* mp = *it;

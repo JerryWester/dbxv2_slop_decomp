@@ -25,5 +25,5 @@ private:
     int m_state;                           // +0x250
     Job::HandlePrefix* m_jobs[kJobCount];  // +0x258
 };
-static_assert(sizeof(LoadQuest) == 0x278, "observed member range");
+static_assert(sizeof(LoadQuest) == 0x280, "observed member range");
 }}}  // namespace XG::Game::Menu

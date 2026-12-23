@@ -2,6 +2,7 @@
 // Fixed size block pools exported by xgcore.
 #include <stddef.h>
 #include "XG/Api.h"
+#include "XG/NonCopyable.h"
 
 namespace XG {
 
@@ -36,7 +37,9 @@ private:
     size_t m_size;   // 0x10
 };
 
-class XGCORE_API FixedSizeAllocator {
+class XGCORE_API FixedSizeAllocator : public NonCopyable<FixedSizeAllocator> {
+    FixedSizeAllocator& operator=(const FixedSizeAllocator&) = delete;  // not exported
+
 public:
     FixedSizeAllocator(const FixedSizeAllocatorDesc& desc, const FixedSizeAllocatorPoolBuf& buf);
     ~FixedSizeAllocator();

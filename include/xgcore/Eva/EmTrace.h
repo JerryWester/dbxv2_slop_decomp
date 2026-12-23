@@ -72,7 +72,7 @@ struct EMT_NODE_PARAM {
 
     float colors[2][4];       // 0x00 one per edge
     float width;              // 0x20
-    short unk24;              // 0x24 above 2 selects the subdivided strip
+    short sides;              // 0x24 of the outline; above 2 selects the curved strip
     short unk26;
     short life;               // 0x28 frames
     short element_count;      // 0x2a
@@ -122,6 +122,14 @@ struct EMT_TEXTURE {
 // One strip of a trace.
 struct EMT_EMITTER {
     enum { INVERT_X = 1, INVERT_Y = 2, INVERT_Z = 4 };
+    enum {  // shape
+        SHAPE_POSITION = 0x01,
+        SHAPE_NORMAL = 0x02,
+        SHAPE_UV0 = 0x04,
+        SHAPE_UV1 = 0x08,
+        SHAPE_COLOR = 0x40,
+        SHAPE_TANGENT = 0x80,
+    };
 
     const EMT_TEXTURE* GetTexture(int i) const {
         if (!textures || i >= texture_count) return nullptr;
@@ -129,11 +137,23 @@ struct EMT_EMITTER {
         return offset ? reinterpret_cast<const EMT_TEXTURE*>(reinterpret_cast<const char*>(this) + offset) : nullptr;
     }
 
+    // The factors of two nodes and their tangents for one of the cross sections.
+    const float* GetWeights(int i) const {
+        unsigned int offset = i * 4 * sizeof(float) + curve;
+        return offset ? reinterpret_cast<const float*>(reinterpret_cast<const char*>(this) + offset) : nullptr;
+    }
+    // A point (x, y) of the outline of a curved strip; the points follow the weights.
+    const float* GetPoint(int i) const {
+        unsigned int offset = (i + (divisions + 1) * 2) * 2 * sizeof(float) + curve;
+        return offset ? reinterpret_cast<const float*>(reinterpret_cast<const char*>(this) + offset) : nullptr;
+    }
+
     char node_name[0x20];         // 0x00
     char mirror_node_name[0x20];  // 0x20
     float position[3];            // 0x40
     float rotation[3];            // 0x4c radians
-    unsigned short inversion;     // 0x58 axes negated while the mirror node is used
+    unsigned char inversion;      // 0x58 axes negated while the mirror node is used
+    signed char divisions;        // 0x59 extra cross sections between two nodes
     short start;                  // 0x5a frames
     union {
         short interval;           // 0x5c frames between nodes; negative for a single node
@@ -146,7 +166,7 @@ struct EMT_EMITTER {
     short material_index;         // 0x6c negative for the default technique
     short texture_count;          // 0x6e
     unsigned int textures;        // 0x70 offset of a table of offsets from this
-    int unk74;
+    unsigned int curve;           // 0x74 offset of the weights and points from this
     EMT_NODE_PARAM node;          // 0x78
 };
 static_assert(sizeof(EMT_EMITTER) == 0xb0, "EMT_EMITTER size");
@@ -244,6 +264,7 @@ struct EmTraceEmitter {
         FLAG_HOLD_UV = 0x200,
         FLAG_STOP_UV = 0x10000,
         FLAG_UV_PER_NODE = 0x20000,
+        FLAG_UV_AROUND = 0x40000,  // curved strips: u runs along the outline, not across the strip
         FLAG_HIDDEN = 0x20000000,
         FLAG_MIRRORED = 0x40000000,
     };

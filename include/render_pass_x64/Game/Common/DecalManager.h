@@ -119,6 +119,10 @@ void* user0;           // 0x10
     void EndDrawCarvingDecal(Eva::EmDrawContext* context, int handle);
 
 private:
+    // Not copyable: the DLL exports neither of these two for this class.
+    DecalManager(const DecalManager&) = delete;
+    DecalManager& operator=(const DecalManager&) = delete;
+
     void setupDecalMcbfTable();
     void shutdownDecalMcbfTable();
     void setupDCUManagement();

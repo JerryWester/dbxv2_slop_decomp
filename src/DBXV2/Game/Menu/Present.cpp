@@ -55,7 +55,7 @@ void nt_save_flags_and_unlocks_140855E40(unsigned short a, unsigned short b, uns
 const wchar_t* sub_14066d170(OggyBase* self, const wchar_t* key, int first, unsigned __int64 second);
 
 void Present::vf11(Eva::EmDrawContext* ctx) {
-    if (m_obj220 != nullptr) m_obj220->Draw(ctx);
+    if (m_obj220 != nullptr) m_obj220->vf11(ctx);
     if (m_obj230 != nullptr) {
         m_obj230->Draw(ctx);
     } else {
@@ -167,7 +167,7 @@ void Present::vf17(const OggyEventPrefix* event) {
         int cur = value / 2;
         if (m_mode == 5) {
             Func593A50(m_page);
-            m_obj220->Func56490(0x4d, 0, 0);
+            m_obj220->SetGuide(0x4d, 0, 0);
             Func593A50(m_page);
             sub_1402c82a0(this, 0, 5);
             sub_1402c82a0(this, 0x5a, m_unk248);

@@ -61,9 +61,9 @@ void MainFrameCapture::MakeTask(unsigned int index) {
     state->m_task.unk18 = 1;
     RenderPass::TextureDesc textures;
     RenderPass::TextureDesc::Entry entry(index);
-    entry.address_u = 3;
-    entry.address_v = 3;
-    entry.filter_mip = 1;
+    entry.address_u = RenderPass::TextureAddress_Clamp;
+    entry.address_v = RenderPass::TextureAddress_Clamp;
+    entry.filter_mip = RenderPass::TextureFilter_Point;
     textures.Add(entry);
     state->m_flags |= 4;
     state->m_textures = textures;

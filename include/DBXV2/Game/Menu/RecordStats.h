@@ -36,5 +36,5 @@ private:
     int m_is_own200;
     std::wstring m_texts208[2][kRowCount];  // left and right column
 };
-static_assert(sizeof(RecordStats) == 0x508, "end of the texts; RecordMain allocates 0x510");
+static_assert(sizeof(RecordStats) == 0x510, "page allocation of RecordMain");
 }}}  // namespace XG::Game::Menu

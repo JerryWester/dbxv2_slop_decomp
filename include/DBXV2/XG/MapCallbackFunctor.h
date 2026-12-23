@@ -4,7 +4,8 @@
 namespace XG {
 
 class MapObject;
-class MapObjectPart;
+class MapNode;
+class MapWorld;
 
 // Callbacks of map objects. Each kind has an interface (RTTI IMap*Functor) and
 // a template around a plain function pointer (RTTI Map*Functor<void>).
@@ -37,16 +38,16 @@ class IMapBreakPartsCallbackFunctor {
 public:
     virtual ~IMapBreakPartsCallbackFunctor() {}  // 0x140331390
     virtual IMapBreakPartsCallbackFunctor* Clone() const = 0;
-    virtual void Invoke(void* arg) = 0;
+    virtual int Invoke(void* arg) = 0;
 };
 
 template <class T>
 class MapBreakPartsCallbackFunctor : public IMapBreakPartsCallbackFunctor {
 public:
-    typedef void (*Callback)(void* arg);
+    typedef int (*Callback)(void* arg);
     explicit MapBreakPartsCallbackFunctor(Callback callback) : m_callback(callback) {}
     IMapBreakPartsCallbackFunctor* Clone() const override { return new MapBreakPartsCallbackFunctor(m_callback); }
-    void Invoke(void* arg) override { m_callback(arg); }
+    int Invoke(void* arg) override { return m_callback(arg); }
 
 private:
     Callback m_callback;  // +0x08

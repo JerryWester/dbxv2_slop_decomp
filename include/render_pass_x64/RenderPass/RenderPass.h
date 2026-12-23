@@ -2,6 +2,7 @@
 // Free functions of namespace XG::RenderPass (render_pass_x64.dll exports).
 #include "XG/Api.h"
 #include "GE/Resource.h"
+#include "Eva/EmDrawContext.h"
 #include <cstring>
 
 namespace XG {
@@ -73,21 +74,29 @@ struct TargetDesc {
     unsigned int depth;                 // 0x14 canvas
 };
 
+// Sampler modes of a texture. The names are GUESSES after the Direct3D values,
+// but the types are enums for certain: the compiler merges the default values
+// of an entry into one vector store only when the members are enums.
+enum TextureAddress { TextureAddress_Wrap = 1, TextureAddress_Mirror = 2, TextureAddress_Clamp = 3 };
+enum TextureFilter { TextureFilter_None = 0, TextureFilter_Point = 1, TextureFilter_Linear = 2 };
+
 // The canvases a task reads as textures (State flag 4), with the sampler
 // state of each. GUESS: names.
 struct TextureDesc {
     struct Entry {
-        Entry() : canvas(0xffffffff), unk04(0), address_u(1), address_v(1), filter_min(2), filter_mag(2),
-                  filter_mip(2) {}
+        Entry() : canvas(0xffffffff), unk04(0), address_u(TextureAddress_Wrap), address_v(TextureAddress_Wrap),
+                  filter_min(TextureFilter_Linear), filter_mag(TextureFilter_Linear),
+                  filter_mip(TextureFilter_Linear) {}
         explicit Entry(unsigned int canvas_)
-            : canvas(canvas_), unk04(0), address_u(1), address_v(1), filter_min(2), filter_mag(2), filter_mip(2) {}
+            : canvas(canvas_), unk04(0), address_u(TextureAddress_Wrap), address_v(TextureAddress_Wrap),
+                  filter_min(TextureFilter_Linear), filter_mag(TextureFilter_Linear), filter_mip(TextureFilter_Linear) {}
         unsigned int canvas;            // 0x00
-        int unk04;                      // 0x04
-        unsigned int address_u;         // 0x08
-        unsigned int address_v;         // 0x0c
-        unsigned int filter_min;        // 0x10
-        unsigned int filter_mag;        // 0x14
-        unsigned int filter_mip;        // 0x18
+        unsigned int unk04;             // 0x04 the texture slot
+        TextureAddress address_u;       // 0x08
+        TextureAddress address_v;       // 0x0c
+        TextureFilter filter_min;       // 0x10
+        TextureFilter filter_mag;       // 0x14
+        TextureFilter filter_mip;       // 0x18
     };
 
     // MakeTask (0x180017a80) initializes the eight entries inline.
@@ -125,16 +134,20 @@ struct ClearDesc {
 // Stencil state of a task (State render flag 2). GUESS: names and meaning.
 // Callers set the enable flag, the reference, the compare function, both masks
 // and the pass operation. Only the defaults of unk14 and unk18 are confirmed.
+// The member types are those of EmGeDeviceContext::SetStencilTestFunc and
+// SetStencilOperation, which take them.
 struct DepthStencilDesc {
-    DepthStencilDesc() : unk00(0), unk04(0), unk08(8), unk0c(0xff), unk10(0xff), unk14(1), unk18(1), unk1c(1) {}
+    DepthStencilDesc()
+        : unk00(0), unk04(0), unk08((Eva::EmCmpType)8), unk0c(0xff), unk10(0xff), unk14((Eva::EmStencilOp)1),
+          unk18((Eva::EmStencilOp)1), unk1c((Eva::EmStencilOp)1) {}
     int unk00;
-    int unk04;
-    int unk08;
-    int unk0c;
-    int unk10;
-    int unk14;
-    int unk18;
-    int unk1c;
+    int unk04;                          // reference
+    Eva::EmCmpType unk08;               // compare function
+    unsigned int unk0c;                 // read mask
+    unsigned int unk10;                 // write mask
+    Eva::EmStencilOp unk14;
+    Eva::EmStencilOp unk18;
+    Eva::EmStencilOp unk1c;
 };
 
 // The state of State render flag 1. GUESS: names; only zeroes are stored so far.
@@ -183,6 +196,9 @@ public:
     unsigned int m_unk138;
     unsigned int m_samplers[8];         // 0x13c made from m_textures
 
+    // Makes the samplers of m_textures. The scene states call it on the second
+    // block of a State too, so it belongs to the block (sub_1800717f0).
+    void CreateSamplers();
     // Sets the targets, viewport and textures and clears. GUESS: name.
     void Apply(Eva::EmDrawContext* context);
 };
@@ -234,11 +250,12 @@ public:
 // Per-task render state. Only the fields used so far are named.
 class State : public StateBlock, public SecondaryStateBlock, public RenderStateBlock {
 public:
-    void CreateSamplers();              // sub_1800717f0; existing caller ABI retained
     // GUESS: names. Apply and restore this state around a task's drawing
     // (BeginRender/EndRender forward to them).
     void Begin(Eva::EmDrawContext* context);
     void End(Eva::EmDrawContext* context);
+    // The targets EndRender restores for the tasks that follow. GUESS: name.
+    StateBlock& SecondaryBlock() { return *reinterpret_cast<StateBlock*>(&m_secondary_flags); }
 
     int m_state_index;                  // 0x2f8, assigned by GetNextTaskState
     unsigned int m_unk2fc;
@@ -377,6 +394,9 @@ void MakeSSReflexImageTaskState(int arg, int priority, unsigned int source, unsi
                                 float height);
 // Applies the state's targets and clears them.
 void taskProcChangeRenderTarget(Eva::EmTask& task);
+void taskProcSSReflectionMerge(Eva::EmTask& task);
+void taskProcLowRezBlur(Eva::EmTask& task);
+void taskProcDepthToDepth(Eva::EmTask& task);
 
 // A sampler the render pass creates at Start. GUESS: names.
 struct SamplerSetting {

@@ -44,6 +44,7 @@ public:
     };
 
     DynamicResolutionMgr() throw();
+    ~DynamicResolutionMgr() {}  // exported; it also suppresses the move assignment
 
     void SetParameters(const Parameters& params);
     void GetParameters(Parameters& params) const;

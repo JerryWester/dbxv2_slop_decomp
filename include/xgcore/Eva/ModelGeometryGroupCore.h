@@ -1,6 +1,7 @@
 #pragma once
 
 #include "XG/Api.h"
+#include "XG/NonCopyable.h"
 
 namespace XG {
 namespace Eva {
@@ -14,7 +15,9 @@ struct EMD_GEOMETRY_GROUP {
 class ModelCore;
 class ModelGeometryCore;
 
-class XGCORE_API ModelGeometryGroupCore {
+class XGCORE_API ModelGeometryGroupCore : public NonCopyable<ModelGeometryGroupCore> {
+    ModelGeometryGroupCore& operator=(const ModelGeometryGroupCore&) = delete;  // not exported
+
 public:
     // The target permits child cleanup to unwind without a termination handler.
     ~ModelGeometryGroupCore() noexcept(false);

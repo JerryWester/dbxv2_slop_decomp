@@ -7,6 +7,7 @@
 #ifdef XGCORE_EXPORTS
 #include <functional>
 #include <vector>
+#include "XG/NonCopyable.h"
 #endif
 
 namespace XG {
@@ -40,7 +41,9 @@ public:
 };
 
 // One dispatch of a compute shader with its bound resources.
-class XGCORE_API EmComputeDispatcher {
+class XGCORE_API EmComputeDispatcher : public NonCopyable<EmComputeDispatcher> {
+    EmComputeDispatcher& operator=(const EmComputeDispatcher&) = delete;  // not exported
+
 public:
     explicit EmComputeDispatcher(int shader);
     ~EmComputeDispatcher();
@@ -128,7 +131,9 @@ struct EmComputeBatchEntry {
 #endif
 
 // A list of dispatches run together.
-class XGCORE_API EmComputeBatchDispatcher {
+class XGCORE_API EmComputeBatchDispatcher : public NonCopyable<EmComputeBatchDispatcher> {
+    EmComputeBatchDispatcher& operator=(const EmComputeBatchDispatcher&) = delete;  // not exported
+
 public:
     EmComputeBatchDispatcher();
     ~EmComputeBatchDispatcher();

@@ -86,7 +86,11 @@ public:
 #else
     void ReleaseUnlitLightSource();
 #endif
+#ifdef RENDERPASS_EXPORTS
     const DynToon::IDynToonLightSource* GetUnlitLightSource() { return m_unlit; }
+#else
+    const DynToon::IDynToonLightSource* GetUnlitLightSource();  // DBXV2 imports it
+#endif
 
 protected:
     int addLightSource(DynToon::IDynToonLightSource* source, IDynTCAcquirer& tc_acquirer,
@@ -118,6 +122,10 @@ private:
         DynTCInfo tc;
         DynTRUCInfo truc;
     };
+
+    // Not copyable: the DLL exports neither of these two for this class.
+    SceneDynToonLightManager(const SceneDynToonLightManager&) = delete;
+    SceneDynToonLightManager& operator=(const SceneDynToonLightManager&) = delete;
 
     int m_initialized;                           // 0x08
     SingletonObjList* m_singletons;                // 0x10

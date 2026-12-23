@@ -5,6 +5,7 @@
 #include <wchar.h>
 #include "Afx/ProfileKey.h"
 #include "Afx/ProfileStream.h"
+#include "Afx/SystemSettings.h"
 #include "Drv/Drv.h"
 #include "GE/Device.h"
 
@@ -15,8 +16,29 @@ extern ModuleInterface* g_modules[MODULE_COUNT];
 
 namespace Afx {
 
-extern std::wstring sub_1800c96c0(const std::string& text);  // GUESS: text to wide characters
-extern void sub_1800c9370();
+// GUESS: the name.
+std::wstring Utf8ToWide(const std::string& text) {
+    int length = MultiByteToWideChar(CP_UTF8, 0, text.c_str(), -1, nullptr, 0) - 1;
+    std::wstring wide(length, L'\0');
+    MultiByteToWideChar(CP_UTF8, 0, text.c_str(), -1, &wide[0], length);
+    return wide;
+}
+
+// The window procedure of all windows.
+LRESULT CALLBACK FrameworkWindows::windowProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam) {
+    IWindowHandler* handler = reinterpret_cast<IWindowHandler*>(GetWindowLongPtrW(window, GWLP_USERDATA));
+    if (!handler) {
+        switch (message) {
+        case WM_CREATE:
+        case WM_INITDIALOG:
+            handler = static_cast<IWindowHandler*>(reinterpret_cast<CREATESTRUCTW*>(lparam)->lpCreateParams);
+            if (handler) SetWindowLongPtrW(window, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(handler));
+            break;
+        }
+    }
+    if (handler) return handler->OnMessage(window, message, wparam, lparam);
+    return DefWindowProcW(window, message, wparam, lparam);
+}
 
 int FrameworkWindows::vf48() { return m_show_cursor || m_show_cursor2; }
 
@@ -77,7 +99,7 @@ void* FrameworkWindows::vf50() { return m_windows[0]; }
 // Only the thread of the window may change the title.
 void FrameworkWindows::vf51(const char* title) {
     if (GetWindowThreadProcessId(m_windows[0], nullptr) != GetCurrentThreadId()) return;
-    SetWindowTextW(m_windows[0], sub_1800c96c0(std::string(title)).c_str());
+    SetWindowTextW(m_windows[0], Utf8ToWide(std::string(title)).c_str());
     m_profile.GetImpl()->FindKey("System/Windows/TitleName").SetString(title);
 }
 
@@ -109,7 +131,7 @@ void FrameworkWindows::vf40() {
 
 void FrameworkWindows::Release() {
     destroyWindows();
-    sub_1800c9370();
+    SystemSettings::Restore();
     if (m_hook) {
         UnhookWindowsHookEx(m_hook);
         m_hook = nullptr;

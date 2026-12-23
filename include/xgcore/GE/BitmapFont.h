@@ -11,6 +11,9 @@ class Texture2D;
 // Fixed-cell ASCII font drawn as textured quads.
 class XGCORE_API BitmapFont {
 public:
+    // Only the copies are exported, no moves.
+    BitmapFont& operator=(const BitmapFont&) = default;
+
     struct FontDesc {
         int cell_width;    // 0x00
         int cell_height;   // 0x04

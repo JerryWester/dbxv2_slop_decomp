@@ -192,16 +192,6 @@ struct MobObj11B8 {
     void* m_unk00;
     MobShadowHolder* m_holder08;  // +0x08
 };
-struct MobObj11C0 {
-    ~MobObj11C0();     // folded, 0x14001f580
-    static void operator delete(void* p) { XG::HeapFree(p); }
-    void Reset();      // sub_140114f80 (GUESS: name)
-    void Func114F70();  // sub_140114f70 (sets +0x74 to 1)
-    void Func115080(float seconds);  // sub_140115080
-    int Func114F30(int kind);   // sub_140114f30
-    void Func115010(int kind);  // sub_140115010
-    void Func115040();  // sub_140115040
-};
 struct MobObj11B0 {
     void Func101A30(Mob* mob);  // sub_140101a30
 };

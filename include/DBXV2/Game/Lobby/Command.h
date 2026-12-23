@@ -43,6 +43,8 @@ public:
 struct LobbyCommandPad {
     enum { BUTTON_COUNT = 20 };
 
+    ~LobbyCommandPad();  // 0x1403c1ac0
+
     LobbyPadButton* m_buttons[BUTTON_COUNT];  // +0x00
     unsigned char m_pada0[0x30];              // +0xa0
     Eva::EmVector m_move_stick;               // +0xd0
@@ -100,6 +102,7 @@ public:
     virtual void InjectStick(float x, float y);     // 0x1403c0ce0 slot 22
     virtual void SetStickTilt(float tilt);          // 0x1403c0d70 slot 23
 
+    void SetOwner(ILobbyChara* chara) { m_chara = chara; }  // GUESS: name
     void SetEnabled(int enabled);                   // 0x1403c0140
     void sub_14001f580();                           // 0x14001f580 (folded, empty)
     Eva::EmVector GetMoveStick();                   // 0x1403c0820

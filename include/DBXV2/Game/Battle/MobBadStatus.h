@@ -13,7 +13,7 @@ class MobStatusHook;
 struct MobObj11A8;
 struct MobObj11B0;
 struct MobObj11B8;
-struct MobObj11C0;
+class MobSkillSeal;
 
 // A time in 16.16 fixed point.
 struct MobStatusTime {
@@ -150,7 +150,7 @@ public:
     MobObj11A8* m_obj1f8;        // +0x1f8 (Mob +0x11a8)
     MobObj11B0* m_obj200;        // +0x200 (Mob +0x11b0)
     MobObj11B8* m_obj208;        // +0x208 (Mob +0x11b8)
-    MobObj11C0* m_obj210;        // +0x210 (Mob +0x11c0)
+    MobSkillSeal* m_seal210;     // +0x210 (Mob +0x11c0)
     unsigned char m_pad218[0x08];
 };
 static_assert(sizeof(MobBadStatus) == 0x220, "MobBadStatus size");

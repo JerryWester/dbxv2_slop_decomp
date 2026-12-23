@@ -169,7 +169,7 @@ void EmParticleEngine::RemoveParticle(ParticleObject* object) {
     } else {
         m_cs.Enter();
         if (particle->m_instance_count > 0) {
-            for (EmParticle* it = m_instances.Begin(); it != m_instances.End(); it = m_instances.Next(it)) {
+            for (EmList<EmParticle>::Iterator it = m_instances.First(); it != m_instances.Last(); ++it) {
                 if (particle == it->m_source) it->m_source = nullptr;
             }
         }
@@ -195,25 +195,25 @@ void EmParticleEngine::forEach(Operation operation, unsigned int flags, int matc
     const unsigned int low_mask = low ? low : 0xffff;
     switch (match) {
     case 1:
-        for (EmParticle* it = m_particles.Begin(); it != m_particles.End();) {
-            EmParticle* particle = it;
-            it = m_particles.NextOrNull(it);
+        for (EmList<EmParticle>::Iterator it = m_particles.First(); it != m_particles.Last();) {
+            EmParticle* particle = *it++;
             unsigned int particle_high = particle->GetFlags() & 0xffff0000;
             unsigned int particle_low = particle->GetFlags() & 0xffff;
-            if (((particle_high ? particle_high : 0xffff0000) & high_mask) &&
-                ((particle_low ? particle_low : 0xffff) & low_mask) == low_mask) {
+            if (!particle_high) particle_high = 0xffff0000;
+            if (!particle_low) particle_low = 0xffff;
+            if ((particle_high & high_mask) && (particle_low & low_mask) == low_mask) {
                 operation(this, particle);
             }
         }
         break;
     case 0:
-        for (EmParticle* it = m_particles.Begin(); it != m_particles.End();) {
-            EmParticle* particle = it;
-            it = m_particles.NextOrNull(it);
+        for (EmList<EmParticle>::Iterator it = m_particles.First(); it != m_particles.Last();) {
+            EmParticle* particle = *it++;
             unsigned int particle_high = particle->GetFlags() & 0xffff0000;
             unsigned int particle_low = particle->GetFlags() & 0xffff;
-            if (((particle_high ? particle_high : 0xffff0000) & high_mask) &&
-                ((particle_low ? particle_low : 0xffff) & low_mask)) {
+            if (!particle_high) particle_high = 0xffff0000;
+            if (!particle_low) particle_low = 0xffff;
+            if ((particle_high & high_mask) && (particle_low & low_mask)) {
                 operation(this, particle);
             }
         }
@@ -236,9 +236,9 @@ struct EmParticleEngine::UpdateOperation {
 // Puts the batches of a particle in the draw list.
 struct EmParticleEngine::CollectOperation {
     void operator()(EmParticleEngine* engine, EmParticle* particle) const {
-        for (EmParticleBatch* it = particle->m_batches.Begin(); it != particle->m_batches.End();
-             it = particle->m_batches.Next(it)) {
-            if (it->m_element_count) particle->CollectBatch(&engine->m_draw_list, it);
+        for (EmList<EmParticleBatch>::Iterator it = particle->m_batches.First(); it != particle->m_batches.Last();
+             ++it) {
+            if (it->m_element_count) particle->CollectBatch(&engine->m_draw_list, *it);
         }
     }
 };
@@ -250,8 +250,8 @@ void EmParticleEngine::RemoveParticles(unsigned int flags, int match) {
 void EmParticleEngine::StopParticle(ParticleObject* object) {
     if (!object) return;
     EmParticle* particle = static_cast<EmParticle*>(object);
-    for (EmParticleEmitter* it = particle->m_emitters.Begin(); it != particle->m_emitters.End();
-         it = particle->m_emitters.Next(it)) {
+    for (EmList<EmParticleEmitter>::Iterator it = particle->m_emitters.First(); it != particle->m_emitters.Last();
+         ++it) {
         it->Stop();
     }
 }
@@ -288,8 +288,7 @@ void EmParticleEngine::DrawParticle(ParticleObject* object, EmDrawContext* ctx) 
     context.samplers = &m_samplers;
     if (particle->m_batches.m_count == 0) return;
     short material = -1;
-    for (EmParticleBatch* it = particle->m_batches.Begin(); it != particle->m_batches.End();
-         it = particle->m_batches.Next(it)) {
+    for (EmList<EmParticleBatch>::Iterator it = particle->m_batches.First(); it != particle->m_batches.Last(); ++it) {
         if (it->m_element_count) it->Draw(&context, &material);
     }
     endMaterial(context.context, material);
@@ -310,7 +309,7 @@ void EmParticleEngine::DrawAll(EmDrawContext* ctx, int flags, int match) {
     forEach(CollectOperation(), flags, match);
     if (m_draw_list.m_count == 0) return;
     short material = -1;
-    for (EmParticleBatch* it = m_draw_list.Begin(); it != m_draw_list.End(); it = m_draw_list.Next(it)) {
+    for (EmList<EmParticleBatch>::Iterator it = m_draw_list.First(); it != m_draw_list.Last(); ++it) {
         it->Draw(&context, &material);
     }
     endMaterial(context.context, material);
@@ -327,14 +326,15 @@ unsigned int EmParticleEngine::GetMemorySize(const ParticleCounts* counts) const
 }
 
 void EmParticleEngine::sortParticles(const EmMatrix* view) {
-    for (EmParticle* it = m_particles.Begin(); it != m_particles.End(); it = m_particles.Next(it)) {
+    for (EmList<EmParticle>::Iterator it = m_particles.First(); it != m_particles.Last(); ++it) {
         it->m_depth = transform(it->m_matrix.Row(3), *view).z;
     }
-    for (EmParticle* a = m_particles.Begin(); a != m_particles.End(); a = m_particles.NextOrNull(a)) {
-        for (EmParticle* b = m_particles.NextOrNull(a); b != m_particles.End(); b = m_particles.NextOrNull(b)) {
+    for (EmList<EmParticle>::Iterator a = m_particles.First(); a != m_particles.Last(); ++a) {
+        EmList<EmParticle>::Iterator b = a;
+        for (++b; b != m_particles.Last(); ++b) {
             if (a->m_depth < b->m_depth) {
-                m_particles.Swap(a, b);
-                EmParticle* front = a;
+                m_particles.Swap(*a, *b);
+                EmList<EmParticle>::Iterator front = a;
                 a = b;
                 b = front;
             }
@@ -410,8 +410,8 @@ void EmParticleEngine::DebugDrawParticle(ParticleObject* object, EmDrawContext* 
     context.samplers = &m_samplers;
     if (!(m_debug_config.m_flags & 1)) return;
     if (particle->m_emitters.m_count == 0) return;
-    for (EmParticleEmitter* it = particle->m_emitters.Begin(); it != particle->m_emitters.End();
-         it = particle->m_emitters.Next(it)) {
+    for (EmList<EmParticleEmitter>::Iterator it = particle->m_emitters.First(); it != particle->m_emitters.Last();
+         ++it) {
         it->DebugDraw(&context, &m_debug_config);
     }
 }

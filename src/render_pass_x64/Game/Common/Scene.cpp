@@ -2,11 +2,13 @@
 // parameter sets, including directional-light controls. Class recovery remains partial.
 #include "Game/Common/Scene.h"
 #include "Game/Common/GameRenderPass.h"
+#include "Game/Common/LightingInterface.h"
 #include "Game/Common/System/RenderSettings.h"
 #include "PostFx/PostFxInterface.h"
 #include "PostFx/PostFxState.h"
 #include "Afx/IFramework.h"
 #include "Eva/EmCamera.h"
+#include "Eva/EmCanvas.h"
 #include "Eva/EmDrawUtil.h"
 #include "Eva/EmLight.h"
 #include "Eva/EmTextureContainer.h"
@@ -518,6 +520,7 @@ int Scene::SetResrouceNoise(int& out_id, const void* data, unsigned int) {
 
 void Scene::ApplyCharaSubBufferDrawFigureDefaultParam(Eva::EmDrawContext* context) {
     CharaSubBufferDrawParam::Figure param;
+    param.SetDefault();
     applyCharaSubBufferDrawFigureParam(param, context);
 }
 
@@ -998,19 +1001,19 @@ void Scene::ApplyCharaEdgeParam(Eva::EmDrawContext* context, unsigned int a, uns
     if (!context) return;
     unsigned int edge_type = 0;
     unsigned int hud_id = 0;
-    float f0 = 10.0f;
-    float f1 = 1000.0f;
     float f2 = 1.0f;
     float f3 = 0.0f;
+    float f0 = 10.0f;
+    float f1 = 1000.0f;
     float f4 = 1.0f;
     if (a < 32 && b < 32 && c < 32) {
+        const EffectEdgeParam& edge = m_effect_edge_params[m_effect_edges[a].param];
         if (m_effect_edges[a].enabled) {
-            const EffectEdgeParam& edge = m_effect_edge_params[m_effect_edges[a].param];
             edge_type = static_cast<unsigned int>(edge.type);
-            f0 = edge.v[0];
-            f1 = edge.v[1];
             f2 = edge.v[2];
             f3 = edge.v[3];
+            f0 = edge.v[0];
+            f1 = edge.v[1];
         }
         HUDCharaEdgeParam hud;
         hud = getSceneParameter().hud_chara_edge;
@@ -1075,6 +1078,184 @@ void Scene::ClearMainScene() {
     gdc->SetZBufferState(0, 0);
 }
 
+// Binds a canvas of the render pass to a texture slot when it exists.
+static __forceinline void setCanvasTexture(Eva::EmDrawContext* context, const SamplerManager& sampler,
+                                           unsigned int handle, unsigned int slot, unsigned int mode) {
+    if (handle != 0xffffffff) {
+        Eva::EmCanvasPortfolio::GetInstance()->SetTexture(context, slot, handle);
+        sampler.SetSampler(context, slot, mode, static_cast<GE::ShaderStage>(4));
+    }
+}
+
+// Sets up the state that all passes of the frame share: the screen size, the
+// cameras, the canvases that shaders read, the shadow map, the lights and the fog.
+void Scene::PreRender() {
+    Afx::IFramework* framework = Afx::IFramework::GetInstance();
+    unsigned int width = framework->GetClientWidth();
+    unsigned int height = framework->GetClientHeight();
+    Eva::EmDraw* draw = Eva::EmDraw::GetInstance();
+    Eva::EmDrawContext* ctx = draw->GetContext(0);
+    Eva::EmShaderContext* sc = ctx->GetShaderContext();
+    Eva::EmGeDeviceContext* gdc = ctx->GetGeDeviceContext();
+    SceneParameters& sp = getSceneParameter();
+    const unsigned int id = m_scene_parameter_id;
+    draw->SetFullScreenSize(width, height);
+    Eva::EmDrawUtil::SetScreenSize(ctx, width, height);
+    unsigned int blend = 0x1220122;
+    gdc->SetBlendState(0, reinterpret_cast<const GE::Blend&>(blend));
+    gdc->SetBlendState(1, reinterpret_cast<const GE::Blend&>(blend));
+    SceneCamera& main_camera = sp.main_camera;
+    {
+        const Eva::EmFrustum& frustum = main_camera.camera->GetFrustum();
+        Eva::EmMatrix view = main_camera.camera->GetViewMatrix();
+        Eva::EmMatrix proj = main_camera.camera->GetProjectionMatrix();
+        if (m_prev_camera_managed) {
+            SceneCamera& dev_camera = sp.dev_camera;
+            // The previous cameras take the state of the last frame, or the
+            // current one after a change of the screen division.
+            if (m_scene_parameters[id].screen_division_dirty) {
+                main_camera.copy(main_camera.prev_camera, main_camera.camera);
+                dev_camera.copy(dev_camera.prev_camera, dev_camera.camera);
+            } else {
+                main_camera.copy(main_camera.prev_camera, m_scene_parameters[id].main_camera.unk10);
+                dev_camera.copy(dev_camera.prev_camera, m_scene_parameters[id].dev_camera.unk10);
+            }
+            main_camera.copy(main_camera.unk10, main_camera.camera);
+            dev_camera.copy(dev_camera.unk10, dev_camera.camera);
+            m_scene_parameters[id].screen_division_dirty = 0;
+        }
+        if (m_projection_offset_x != 0.0f || m_projection_offset_y != 0.0f) {
+            // Move the projection centre by an offset in pixels of 1280 x 720.
+            float n = frustum.near_clip;
+            float half_height = tanf(frustum.fov_y * 0.5f) * n;
+            float half_width = half_height * frustum.aspect;
+            float f = frustum.far_clip;
+            float x = m_projection_offset_x * (1.0f / 1280.0f) * half_width * 2.0f;
+            float y = m_projection_offset_y * (1.0f / 720.0f) * half_height * 2.0f;
+            float top = half_height - y;
+            float bottom = -half_height - y;
+            float right = half_width - x;
+            float left = -half_width - x;
+            const Eva::EmMatrix& identity = Eva::EmMathConst::mIdentity;
+            proj.Row(0) = identity.Row(0);
+            proj.Row(1) = identity.Row(1);
+            proj.Row(2) = identity.Row(2);
+            proj.Row(3) = identity.Row(3);
+            proj.m[0][0] = (n + n) / (right - left);
+            proj.m[1][1] = (n + n) / (top - bottom);
+            proj.m[2][0] = (left + right) / (left - right);
+            proj.m[2][1] = (top + bottom) / (bottom - top);
+            proj.m[2][2] = f / (f - n);
+            proj.m[2][3] = 1.0f;
+            proj.m[3][2] = n * f / (n - f);
+            proj.m[3][3] = 0.0f;
+        }
+        if (m_prev_camera_enabled) {
+            Eva::EmMatrix prev_view = m_scene_parameters[id].main_camera.prev_camera->GetViewMatrix();
+            Eva::EmMatrix prev_proj = m_scene_parameters[id].main_camera.prev_camera->GetProjectionMatrix();
+            sc->SetViewMatrixPrev(prev_view);
+            sc->SetProjectionMatrixPrev(prev_proj);
+        } else {
+            sc->SetViewMatrixPrev(view);
+            sc->SetProjectionMatrixPrev(proj);
+        }
+        sc->SetWorldMatrix(Eva::EmMathConst::mIdentity);
+        sc->SetViewMatrix(view);
+        sc->SetProjectionMatrix(proj);
+    }
+    gdc->SetAlphaTestState(0);
+    gdc->SetAlphaTestFunc(static_cast<Eva::EmCmpType>(8), 0);
+    gdc->SetColorBufferMask(0xf);
+    gdc->SetColorBufferMaskMrt(0xf, 1);
+    gdc->SetZBufferState(0, 0);
+    ApplySystemTimeShaderConstant(ctx);
+    {
+        float near_clip, far_clip;
+        sc->GetNearFar(near_clip, far_clip);
+        float screen[4] = { static_cast<float>(width), static_cast<float>(height), near_clip, far_clip };
+        gdc->SetVertexShaderConstantF(0x2b, screen, 1);
+    }
+
+    GameRenderPass* render_pass = GameRenderPass::GetInstancePtr();
+    if (m_cast_reflect_map == 1) {
+        setCanvasTexture(ctx, m_sampler, render_pass->GetTextureHandle(static_cast<CanvasId>(4)), 8, 0);
+    }
+    if (m_cast_refract_map == 1) {
+        setCanvasTexture(ctx, m_sampler, render_pass->GetTextureHandle(static_cast<CanvasId>(1)), 6, 1);
+    }
+    {
+        unsigned int handle = render_pass->GetTextureHandle(static_cast<CanvasId>(5));
+        if (m_large_scene_texture) handle = render_pass->GetTextureHandle(static_cast<CanvasId>(6));
+        if (handle != 0xffffffff) {
+            Eva::EmCanvasPortfolio::GetInstance()->SetTexture(ctx, 12, handle);
+            m_sampler.SetSampler(ctx, 12, 2, static_cast<GE::ShaderStage>(4));
+        }
+    }
+    {
+        unsigned int handle = render_pass->GetTextureHandle(static_cast<CanvasId>(0));
+        Eva::EmCanvasPortfolio::GetInstance()->SetTexture(ctx, 7, handle);
+        m_sampler.SetSampler(ctx, 7, 3, static_cast<GE::ShaderStage>(4));
+    }
+    {
+        // Raise the shadow bias while the camera is close to its target.
+        float bias = m_scene_parameters[id].shadow_param.unk44;
+        const Eva::EmVector& position = main_camera.camera->GetPosition();
+        Eva::EmVector d = main_camera.camera->GetInterest() - position;
+        float distance = d.x * d.x + d.y * d.y + d.z * d.z;
+        if (distance < 9.0f) {
+            m_scene_parameters[id].shadow_param.unk44 += (9.0f - distance) * 0.0004f;
+        }
+        System::RenderSettingDesc desc;
+        System::RenderSettings::GetDesc(desc);
+        float size = static_cast<float>(1024 << desc.unk0c);
+        sc->SetShadowMapParameter(size > 1.0f ? size : 1.0f, m_scene_parameters[id].shadow_param.unk44, m_scene_parameters[id].shadow_param.unk48, 1);
+        m_scene_parameters[id].shadow_param.unk44 = bias;
+    }
+    setCanvasTexture(ctx, m_sampler, render_pass->GetTextureHandle(static_cast<CanvasId>(2)), 10, 1);
+    m_sampler.SetSampler(ctx, 5, 1, static_cast<GE::ShaderStage>(4));
+    LightingInterface::GetInstancePtr()->Apply(ctx, 1, Eva::EmMathConst::vW, 0, 0);
+    ApplyEnvToonTexture(ctx);
+    m_noise.SetNoiseTexture(ctx, m_noise_texture_id);
+
+    if (m_scene_parameters[id].fog.enable && !m_not_draw_fog) {
+        sc->SetFogEnable(m_scene_parameters[id].fog.enable, &m_scene_parameters[id].fog.near_z, &m_scene_parameters[id].fog.far_z, &m_scene_parameters[id].fog.color, &m_scene_parameters[id].fog.unk20, 0);
+    } else {
+        float near_z = 1000.0f;
+        float far_z = 2000.0f;
+        sc->SetFogEnable(m_scene_parameters[id].fog.enable, &near_z, &far_z, &Eva::EmMathConst::vOne, &Eva::EmMathConst::vZero, 0);
+    }
+    if (m_scene_parameters[id].height_fog.enable && !m_not_draw_fog) {
+        float base = 0.0f;
+        if (m_scene_parameters[id].height_fog.unk04) base = m_scene_parameters[id].main_camera.camera->GetPosition().y;
+        sc->SetHeightFog(base + m_scene_parameters[id].height_fog.unk08, base + m_scene_parameters[id].height_fog.unk0c, m_scene_parameters[id].height_fog.near_z,
+                         m_scene_parameters[id].height_fog.far_z);
+        float colors[8] = { m_scene_parameters[id].height_fog.color.x, m_scene_parameters[id].height_fog.color.y, m_scene_parameters[id].height_fog.color.z, 1.0f,
+                            m_scene_parameters[id].height_fog.unk30.x, m_scene_parameters[id].height_fog.unk30.y, m_scene_parameters[id].height_fog.unk30.z, 1.0f };
+        gdc->SetPixelShaderConstantF(0x6c, colors, 2);
+    } else {
+        sc->SetHeightFog(-900.0f, -1000.0f, m_scene_parameters[id].height_fog.near_z, m_scene_parameters[id].height_fog.far_z);
+    }
+    sc->ApplyFogParameter();
+
+    if (m_frustum_culling) {
+        Eva::EmMatrix view, proj;
+        sc->GetViewMatrix(view);
+        sc->GetProjectionMatrix(proj);
+        Eva::EmFrustum frustum;
+        frustum.SetPerspectiveLH(proj);
+        ctx->SetFrustumCullingEnable(1, &frustum, &view);
+    } else {
+        ctx->SetFrustumCullingEnable(0, nullptr, nullptr);
+    }
+    ctx->GetShaderContext()->SetMrtGlareEnable(0, nullptr, nullptr, nullptr, 0);
+    sc->ApplyMrtGlare(0);
+    sc->SetMrtDepthEnable(0, nullptr, nullptr, 1);
+    if (GameRenderPass::GetInstancePtr()) {
+        GameRenderPass::GetInstancePtr()->DisposableBufferMgr().BeginRegisteringRequest();
+    }
+    GameRenderPass::GetInstancePtr()->MirrorDrawContext();
+}
+
 void Scene::PreRenderMain() {
     Eva::EmDrawContext* ctx = Eva::EmDraw::GetInstance()->GetContext(0);
     Eva::EmShaderContext* sc = ctx->GetShaderContext();
@@ -1137,10 +1318,6 @@ void Scene::Finalize() {
     m_noise.Finalize();
     m_sampler.Finalize();
     if (SingletonObjList* singletons = m_singletons) {
-        for (int i = static_cast<int>(singletons->size()) - 1; i >= 0; --i) {
-            if (singletons->at(i)) delete singletons->at(i);
-            singletons->at(i) = nullptr;
-        }
         delete singletons;
         m_singletons = nullptr;
     }

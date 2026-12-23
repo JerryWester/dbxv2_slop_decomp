@@ -83,18 +83,32 @@ struct CharaSubBufferDrawParam {
     // Offset evidence: ApplyCharaSubBufferDrawFigureDefaultParam (0x180039bc0) initializes
     // 0x20 bytes from {1.1f, 0.2f, 0.8f, 0.1f} and {8.0f, 0.4f, 1.0f, 0.6f}.
     struct Figure {
-        Figure()
-            : f0(1.1f), f1(0.2f), f2(0.8f), f3(0.1f),
-              f4(8.0f), f5(0.4f), f6(1.0f), f7(0.6f) {}
+        void SetDefault() {  // GUESS: name
+            f0 = 1.1f;
+            f1 = 0.2f;
+            f2 = 0.8f;
+            f3 = 0.1f;
+            f4 = 8.0f;
+            f5 = 0.4f;
+            f6 = 1.0f;
+            f7 = 0.6f;
+        }
         float f0, f1, f2, f3;  // 0x00
         float f4, f5, f6, f7;  // 0x10
     };
     // Offset evidence: applyCharaSubBufferDrawStatueParam (0x18003f5a0) uploads
     // +0x10 to PS const 0x63 and +0x00 to PS const 0x64.
     struct Statue {
-        Statue() : unk00(0.0f, 0.0f, 0.0f, 0.0f), unk10(0.0f, 0.0f, 0.0f, 0.0f) {}
-        SceneColor unk00;  // 0x00
-        SceneColor unk10;  // 0x10
+        // The clearing is inferred: its stores are overwritten and leave no
+        // code, but without it the functions that read a sub buffer use other
+        // registers than retail. GUESS: name.
+        void SetDefault() {
+            memset(this, 0, sizeof(*this));
+            unk00.Set(0.0f, 0.0f, 0.0f, 0.0f);
+            unk10.Set(0.0f, 0.0f, 0.0f, 0.0f);
+        }
+        Eva::EmColor unk00;  // 0x00
+        Eva::EmColor unk10;  // 0x10
     };
 
     struct __declspec(align(16)) Float3 {
@@ -103,20 +117,24 @@ struct CharaSubBufferDrawParam {
         float x, y, z;
     };
 
-    CharaSubBufferDrawParam()
-        : draw_type(0), back_type(BACK_TYPE_NONE), unk10(1.0f, 1.0f, 1.0f, 1.0f), unk20(0.0f, 0.0f, 1.0f),
-          unk30(1.0f, 1.0f, 1.0f, 1.0f), unk40(1.0f, 0.0f, 0.0f, 1.0f) {}
+    // The stores of the constructor (0x180038130) show this order.
+    CharaSubBufferDrawParam() : draw_type(0), back_type(BACK_TYPE_NONE), unk20(0.0f, 0.0f, 1.0f) {
+        unk10.Set(1.0f, 1.0f, 1.0f, 1.0f);
+        unk30.Set(1.0f, 1.0f, 1.0f, 1.0f);
+        unk40.Set(1.0f, 0.0f, 0.0f, 1.0f);
+        figure.SetDefault();
+        statue.SetDefault();
+    }
 
     // Offset evidence: Scene::m_chara_sub_buffer_params[32] at +0x820..0x1a20 (0x90 stride),
     // ApplyCharaSubBufferDrawParam (0x180039bf0), IsCharaSubBufferDrawBack (0x18003be60),
     // IsCharaSubBufferDrawType (0x18003bf40).
     unsigned int draw_type;   // 0x00
     BackType back_type;       // 0x04
-    unsigned char unk08[8];   // 0x08
-    SceneColor unk10;         // 0x10 (PS const 0x62)
+    Eva::EmColor unk10;       // 0x10 (PS const 0x62)
     Float3 unk20;             // 0x20 (PS const 0x76 xyz, w=1.0f)
-    SceneColor unk30;         // 0x30 (PS const 0x77)
-    SceneColor unk40;         // 0x40 (PS const 0x78)
+    Eva::EmColor unk30;       // 0x30 (PS const 0x77)
+    Eva::EmColor unk40;       // 0x40 (PS const 0x78)
     Figure figure;            // 0x50
     Statue statue;            // 0x70
 };
@@ -541,6 +559,10 @@ private:
     void applyBgFillParam(Eva::EmDrawContext* context, const BgFillParam& param) const;
     int getPostFxState(PostFx::PostFxState_Yebis& state, unsigned int screen) const;
     int updatePostFxState(const PostFx::PostFxState_Yebis& state, unsigned int screen);
+    // Not copyable: the DLL exports neither of these two for this class.
+    Scene(const Scene&) = delete;
+    Scene& operator=(const Scene&) = delete;
+
     SceneParameters& getSceneParameter() { return m_scene_parameters[m_scene_parameter_id]; }
     const SceneParameters& getSceneParameter() const { return m_scene_parameters[m_scene_parameter_id]; }
 

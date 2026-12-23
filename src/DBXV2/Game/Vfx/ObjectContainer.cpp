@@ -448,7 +448,7 @@ void ObjectContainer::vf07(void* owner, int value) {
     }
 }
 
-int ObjectContainer::vf18() {
+int ObjectContainer::vf18(void*) {
     MonitorLock lock(m_monitor);
     for (std::list<Object*>::iterator it = m_active_list.begin(), end = m_active_list.end(); it != end; ++it) {
         Object* obj = *it;

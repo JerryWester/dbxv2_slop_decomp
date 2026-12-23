@@ -11,6 +11,8 @@
 namespace XG {
 namespace Eva {
 
+struct EmColor32;
+
 // STL allocator over a FixedSizeAllocator that owns every node it is given.
 template <class T>
 class FixedSizeNodeAllocator {
@@ -48,6 +50,14 @@ typedef std::pair<const EMT_HEADER*, EmMaterialContainer*> EmTraceResourceKey;
 typedef std::map<EmTraceResourceKey, EmTraceResource, std::less<EmTraceResourceKey>,
                  FixedSizeNodeAllocator<std::pair<const EmTraceResourceKey, EmTraceResource> > >
     EmTraceResourceMap;
+
+// A cross section of a curved strip.
+struct EmTraceSection {
+    EmVector up;         // 0x00 up and side have the length of half the width
+    EmVector side;       // 0x10
+    EmVector direction;  // 0x20
+    EmVector position;   // 0x30
+};
 
 // Key pair around a time.
 struct EmTraceKeySpan {
@@ -124,12 +134,20 @@ private:
     void releaseSamplers(EmTraceResource* resource);
     static void releaseResource(EmTraceResource* resource);
 
-    // Vertex builders, by EMT_EMITTER::shape. The curved ones also divide the
-    // strip across its width.
+    // Vertex builders, by EMT_EMITTER::shape. The curved ones sweep an outline
+    // along the strip. Defined in Eva/EmTraceVertex.cpp.
     template <int SHAPE>
     void drawStrip(EmDrawContext* context, EmTraceEmitter* emitter);
     template <int SHAPE>
     void drawCurvedStrip(EmDrawContext* context, EmTraceEmitter* emitter);
+    template <int SHAPE>
+    void buildStrip(unsigned char* vertex, const EmTraceEmitter* emitter);
+    template <int SHAPE>
+    void buildCurvedStrip(unsigned char* vertex, const EmTraceEmitter* emitter);
+    void buildCurvedIndices(unsigned short* index, const EmTraceEmitter* emitter);
+    void blendColor(EmColor32* out, const EmVector& a, const EmVector& b, float weight_a, float weight_b);
+    void calcSection(EmTraceSection* out, const EmTraceNode* node);
+    void calcSection(EmTraceSection* out, const EmTraceNode* a, const EmTraceNode* b, const float* weights);
 
     EmTracePool<EmTrace> m_traces;              // 0x008
     EmTracePool<EmTraceEmitter> m_emitters;     // 0x0b8

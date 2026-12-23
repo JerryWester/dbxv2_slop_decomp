@@ -275,6 +275,10 @@ public:
 
 class XGCORE_API EmSpriteControl {
 public:
+    // Only the copies are exported, no moves.
+    EmSpriteControl(const EmSpriteControl&) = default;
+    EmSpriteControl& operator=(const EmSpriteControl&) = default;
+
     typedef Sfix<SfixPolicy64> Fix;
 
     EmSpriteControl();
