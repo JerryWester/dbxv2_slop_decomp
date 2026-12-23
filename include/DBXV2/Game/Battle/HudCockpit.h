@@ -6,6 +6,7 @@
 #include "Game/Battle/HudCutinSspEnemy.h"
 #include "Game/Battle/HudMessage.h"
 #include "Game/Battle/HudOverLimit.h"
+#include "Game/Battle/HudSub_02.h"
 #include "Game/Battle/HudSub_05.h"
 #include "Game/Battle/HudSub_06.h"
 #include "Game/Battle/HudSub_07.h"
@@ -59,7 +60,6 @@ struct HudSub_01 {  // dtor sub_1401b3f90
     float m_value2c;
 };
 static_assert(sizeof(HudSub_01) == 0x30, "element size");
-struct HudSub_02 { HudSub_02(); ~HudSub_02(); unsigned char m_data[0x3f0]; };  // sub_1401c51d0
 struct HudSub_03 { HudSub_03(); ~HudSub_03(); unsigned char m_data[0x920]; };  // sub_1401e3e40
 struct HudSub_04 { HudSub_04(); ~HudSub_04(); unsigned char m_data[0x110]; };  // sub_1401e3f50
 struct HudSub_08 { HudSub_08(); ~HudSub_08(); unsigned char m_data[0x518]; };  // sub_1401cd0a0

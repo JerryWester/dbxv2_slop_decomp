@@ -1072,6 +1072,29 @@ behavior = "Once a frame: grabs first (two fighters that grab each other both mi
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/HudSub_02"
+band = 3
+reason = "Claim #1960: 13 functions, the largest with 1082 bytes; loops and a sound handle, no containers."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x1401c4d90..0x1401c7292 without 0x1401c6710, member of HudCockpit at +0x4450, size 0x3f0. 0x1401c6710 (place on the screen) and 0x14080f640 are only declared and were not read."
+scope_functions = ["0x1401c4d90", "0x1401c51d0", "0x1401c51f0", "0x1401c5530", "0x1401c5890", "0x1401c5910", "0x1401c5930", "0x1401c5ac0", "0x1401c5db0", "0x1401c6180", "0x1401c63f0", "0x1401c64b0", "0x1401c6ef0"]
+class_recovery = "partial"
+recovery_notes = "Layout and all methods are written. No RTTI; all names are guesses. The member at +0x3d0 is only cleared, and the first parameter of SetLine and SetMark is not used."
+behavior = "The cursor on the target of the player: a cursor of six kinds with a two-digit count next to it, eight marks and five lines of two sprites. A new target restarts the cursor and plays a cue. The whole display fades toward a goal alpha after a wait."
+discoveries = [
+  "Sound code: SetLine, SetCursor and SetMark have the same code in retail, and nothing shows a called form. As one inline helper cl calls it, so it is written out three times. SetLine became exact this way.",
+  "Reset: exact as a normal function (the unsigned char counter keeps the loop over the marks). Retail also has it expanded in the constructor and in Stop. With __forceinline cl no longer emits the called copy from this unit, so Reset stays normal and the constructor (0.6%) and Stop (0%) stay partial.",
+  "Update: the step up has to be 'alpha <= goal ? alpha : goal' for the cmovg of retail; one pointer for each sprite of the loop.",
+  "Draw: 'i <= last' in place of 'i < end' gives the subtraction with ja of retail. Left: the registers of node and of the mark pointer are exchanged (ebp/rsi).",
+  "SetMark: retail multiplies the constant 0.5 vector by the difference and adds that to a copy of from; cl multiplies the difference by the constant. Six forms of the helpers kept that order.",
+  "SetCursor: retail keeps zero in r13d for the whole function, ours in ebp, which is then used again for the constant 1.",
+  "SetCount: retail tests the count again for each of the two calls on the tens sprite; cl computes both arguments first. A flag with one common call was worse.",
+]
+deferred_reason = "Partial: Draw (84%), SetCursor (46%), SetMark (20%), SetCount (11%), the constructor and Stop, see the discoveries."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/HudSub_06"
 band = 3
 reason = "five sprites, largest function 0x148 bytes (#1962)"

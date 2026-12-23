@@ -165,6 +165,17 @@ complete = false
 functions = ["0x1401df590", "0x1401dfab0", "0x1401dfd60", "0x1401e05f0", "0x1401e0e90", "0x1401e2830", "0x1401e2e30"]
 
 [[unit]]
+name = "Game/Battle/HudSub_02"
+complete = false
+inline_level = 2
+functions = [
+  "0x1401c4d90", "0x1401c51d0", "0x1401c51f0", "0x1401c5530",
+  "0x1401c5890", "0x1401c5910", "0x1401c5930", "0x1401c5ac0",
+  "0x1401c5db0", "0x1401c6180", "0x1401c63f0", "0x1401c64b0",
+  "0x1401c6ef0",
+]
+
+[[unit]]
 name = "Game/Battle/HudSub_05"
 complete = false
 inline_level = 2
