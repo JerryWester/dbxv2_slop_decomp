@@ -3,6 +3,7 @@
 #include <vector>
 #include "Game/Battle/INetworkEvent.h"
 #include "Game/Battle/TtlBtlHudProjection.h"
+#include "Game/Battle/TtlHudAnnounce.h"
 #include "Game/Battle/TtlHudCommandSkip.h"
 #include "Game/Battle/TtlHudDamage.h"
 #include "Game/Common/Procedure/Single.h"
@@ -83,17 +84,6 @@ public:
 
 private:
     unsigned char m_unk00[8];
-};
-
-// Text in the middle of the screen.
-class TtlHudAnnounce {
-public:
-    int IsBusy();                    // 0x140873cf0
-    void Show(int text, int unk1);  // 0x140873d60
-    void Func873F50();               // 0x140873f50
-
-private:
-    void* m_unk00[1];
 };
 
 class TtlHudTurn {
@@ -743,6 +733,7 @@ struct TtlBattleLogic {
     TtlMessageData* GetMessageData();              // 0x140918480
     float GetSyncTime();             // 0x1409184b0
     int Func918710();                // 0x140918710
+    int Func919460();                // 0x140919460
     static int GetOffset(int position);  // 0x140918720
     int GetPicked();                 // 0x1409187c0, the figure that is moved, or -1
     int Func9187B0();                // 0x1409187b0
@@ -789,7 +780,6 @@ struct TtlBattleScene {
 
     unsigned char m_unk00000[0x23a60];
     Battle::TtlHudAnnounce m_announce;              // +0x23a60
-    unsigned char m_unk23a68[0x88];
     Battle::TtlHudButtonGuide m_guide;              // +0x23af0
     unsigned char m_unk23af8[0x18];
     Battle::TtlHudCommandSkip m_skip_guide;         // +0x23b10

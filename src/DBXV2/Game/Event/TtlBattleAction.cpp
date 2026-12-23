@@ -407,11 +407,11 @@ void TtlBattleAction::Update() {
                 m_scene->Func1B90D0(1);
                 m_scene->m_turn.Func8962F0();
                 m_scene->m_damage.Clear();
-                m_scene->m_announce.Func873F50();
+                m_scene->m_announce.Clear();
                 m_scene->m_fight.Func8874F0(1);
             } else {
                 m_scene->m_damage.Clear();
-                m_scene->m_announce.Func873F50();
+                m_scene->m_announce.Clear();
             }
             m_scene->m_guide.Clear();
             m_scene->m_skip_guide.Hide();

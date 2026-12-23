@@ -2177,7 +2177,7 @@ class_recovery = "partial"
 recovery_notes = "The layout and all 13 functions are written. The names are guesses. The view TtlHudSkillInfo in TtlBattleCommon.h was this class and is replaced by it. +0x20 of a panel is only cleared here."
 behavior = "The projection behind the data of a figure in a figure battle: three panels with animations for opening (40 frames), staying open (a loop) and closing (20 frames). A value up to 2 uses the second panel, any other the third. Changing between them closes one at once and shows the other without its opening."
 iterations = 9
-discoveries = ["The class matches at the default inline level (/Ob1), not at inline_level 2: ClosePanel then stays a call in Close, as in retail.", "A small inline function with an if that returns the panel gives setcc and an index; a conditional expression or arithmetic in place is folded into the addresses with cmov."]
+discoveries = ["The class matches at the default inline level (/Ob1), not at inline_level 2: ClosePanel then stays a call in Close, as in retail.", "A small inline function with an if that returns the panel gives setcc and an index; a conditional expression or arithmetic in place is folded into the addresses with cmov.", "GUESS: the three __forceinline helpers stand for functions that retail has in both forms. ChangeState: expanded in the constructor, ClosePanel 0x14088bd60, Reset 0x14088be40, OpenPanel 0x14088bfa0, Show 0x14088c0b0 and Update 0x14088c220; the called form is SetState 0x14088c3b0, which ClosePanel and Show call.", "CloseAll: expanded in the constructor 0x14088ba00; the called form is Reset 0x14088be40, which HudCockpit::Setup 0x1401b77a0 and HudCockpit::ResetTtl call.", "Open: expanded in Show 0x14088c0b0; the called form is OpenPanel 0x14088bfa0, which 0x1401b91b0 (HudCockpit) calls."]
 deferred_reason = "10/13 exact. The deleting destructor expands the destructor in retail, which was probably defined in the class; here it stays a call, and an inline one would not be emitted by this unit. SetState (same size) has the node and the pause flag in each other's registers, OpenPanel (same size) the panel and the state; the order of the declarations and of the branches made no difference."
 
 [[unit]]
@@ -2211,6 +2211,22 @@ behavior = "The countdown of a pursuit attack: a frame that opens (frames 0 to 2
 iterations = 6
 discoveries = ["Retail expands the change of state where the new state is 1, 2 or 3 and calls 0x14088e000 where it is 0; ChangeState is therefore a __forceinline helper that SetState wraps.", "A range test of a loop index with >= and <= keeps the index in 64 bits; a switch over the same values makes cl step pointers instead.", "frames = seconds * 60 is computed once before the switch over the state."]
 deferred_reason = "11/13 exact. SetState (0x122 against 0x11f): other registers for the paused and visible flags; the expanded copies of the same helper in Hide, Show and Update are exact. SetSeconds (same size): xmm3 against xmm2 for the time and xmm1 against xmm0 for the whole seconds. Separate locals, explicit values in every case and reading the member again were tried. Retry when another HUD class shows the same state change in an exact function."
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Battle/TtlHudAnnounce"
+band = 2
+reason = "10 functions of up to 0x1e3 bytes: six sprites and a table of texts; claim #2051"
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x140873a20..0x140874183, from the vtable 0x14111c8e8, the callers and the call lists. No function reaches the save system, items or sessions within two levels. 0x140918710 and 0x140919460 are only called."
+scope_functions = ["0x140873a20", "0x140873ae0", "0x140873b50", "0x140873bf0", "0x140873cf0", "0x140873d60", "0x140873f50", "0x140873fd0", "0x140874000", "0x1408740e0"]
+class_recovery = "partial"
+recovery_notes = "The layout and all 10 functions are written. The names are guesses. The view of the class in TtlBattleCommon.h is replaced by the class."
+behavior = "The announcements in the middle of the screen in a figure battle: eleven texts of one or two sprites, each with a sound. Text 1 shows the number of the turn or, when 0x140919460 returns nonzero, a node of its own; text 3 stands at a place that depends on the team. A sprite is hidden when its animation is over."
+iterations = 6
+discoveries = ["The class is 16-byte aligned because of its position, so the first member follows the vtable pointer at +0x10.", "inline_level = 2: at /Ob1 the destructor stays a call in the deleting destructor."]
+deferred_reason = "8/10 exact. Reset: retail keeps the loop over the six nodes and numbers, cl writes all twelve values one after the other; an unsigned index, std::array and a small inline function for one entry gave the same. The constructor differs because it expands Reset."
 
 [[unit]]
 module = "DBXV2"
