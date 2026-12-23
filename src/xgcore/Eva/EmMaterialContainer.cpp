@@ -81,13 +81,6 @@ static __forceinline int findIndex(const EmMaterialContainer* container, const c
 
 int EmMaterialContainer::GetIndex(const char* name) const { return findIndex(this, name); }
 
-const EmMaterial* EmMaterialContainer::GetMaterial(int index) const {
-    if (index < 0 || index >= GetSize()) return nullptr;
-    return m_impl->m_materials[index]->m_material;
-}
-
-int EmMaterialContainer::GetSize() const { return m_impl->m_materials.m_count; }
-
 EmMaterialPriority EmMaterialContainer::GetPriorityUser(int index) const {
     EmMaterialPriority priority;
     if (index >= 0 && index < (int)m_impl->m_materials.m_count)

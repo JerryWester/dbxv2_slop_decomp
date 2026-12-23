@@ -1,7 +1,7 @@
 #include "XG/Heap.h"
 #include "Eva/IEmColorFadeEngine.h"
 #include "Eva/EmDrawContext.h"
-#include "Eva/EmMaterial.h"
+#include "Eva/EmMaterialImpl.h"
 #include "Eva/EmMaterialContainer.h"
 #include "Eva/EmParticleEngine.h"
 #include <list>

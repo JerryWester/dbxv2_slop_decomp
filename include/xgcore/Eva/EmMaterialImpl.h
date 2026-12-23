@@ -148,5 +148,17 @@ inline void EmContextParameter::SetCustomFlagEnable(unsigned int bit, int enable
 
 inline unsigned int EmContextParameter::GetSamplerEditRevision() const { return m_revision; }
 
+// Expanded in ColorFadeEngine::UnregisterMaterialCallbacks (0x1800122f0).
+inline int EmMaterial::UnregisterCallback(EmMaterialCallbackId id, IEmMaterialCallbackFunctor* functor) {
+    if ((unsigned int)id > 3 || !functor) return 0;
+    CallbackMap& callbacks = m_callbacks[id];
+    CallbackMap::iterator it;
+    for (it = callbacks.begin(); it != callbacks.end(); ++it)
+        if (functor == it->second) break;
+    if (it == callbacks.end()) return 0;
+    callbacks.erase(it);
+    return 1;
+}
+
 }  // namespace Eva
 }  // namespace XG

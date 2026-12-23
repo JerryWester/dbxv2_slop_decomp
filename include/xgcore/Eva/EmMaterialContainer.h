@@ -111,6 +111,21 @@ public:
     Impl* m_impl;  // 0x08
 };
 
+#ifdef XGCORE_EXPORTS
+// Expanded in other units (ColorFadeEngine::RegisterMaterialCallbacks, 0x180012250).
+inline int EmMaterialContainer::GetSize() const { return m_impl->m_materials.m_count; }
+
+inline const EmMaterial* EmMaterialContainer::GetMaterial(int index) const {
+    if (index < 0 || index >= GetSize()) return nullptr;
+    return m_impl->m_materials[index]->m_material;
+}
+
+inline EmMaterial* EmMaterialContainer::GetMaterial(int index) {
+    if (index < 0 || index >= GetSize()) return nullptr;
+    return m_impl->m_materials[index]->m_material;
+}
+#endif
+
 class EmTechniqueContainer;
 
 // The engine's shared material container (common materials by name).

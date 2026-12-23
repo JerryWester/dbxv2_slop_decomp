@@ -430,17 +430,6 @@ int EmMaterial::RegisterCallback(EmMaterialCallbackId id, IEmMaterialCallbackFun
     return 1;
 }
 
-int EmMaterial::UnregisterCallback(EmMaterialCallbackId id, IEmMaterialCallbackFunctor* functor) {
-    if ((unsigned int)id > 3 || !functor) return 0;
-    CallbackMap& callbacks = m_callbacks[id];
-    CallbackMap::iterator it;
-    for (it = callbacks.begin(); it != callbacks.end(); ++it)
-        if (functor == it->second) break;
-    if (it == callbacks.end()) return 0;
-    callbacks.erase(it);
-    return 1;
-}
-
 void EmMaterial::callMaterialCallback(EmDrawContext* context, EmMaterialCallbackId id) {
     if ((unsigned int)id > 3) return;
     CallbackMap& callbacks = m_callbacks[id];
