@@ -4,6 +4,7 @@
 #include <vector>
 #include "Eva/EmMath.h"
 #include "Eva/EmRandom.h"
+#include "Game/Lobby/CharaAi.h"
 
 namespace XG {
 struct MapPhysicsWorld;
@@ -209,17 +210,6 @@ struct LobbyWater {
     void sub_14037b250();        // 0x14037b250 (folded) resets it
 
     unsigned char m_data[0x10];  // GUESS: size
-};
-
-// GUESS: name. What a character follows, ILobbyChara +0x608.
-struct LobbyFollow {
-    ~LobbyFollow();                 // 0x140494750
-    Eva::EmVector sub_1401a69a0();  // 0x1401a69a0 (folded) the direction to move in
-    float sub_140494860();          // 0x140494860 a factor for the speed
-    void sub_140494900();           // 0x140494900 the AI stops moving the character
-    void sub_140494910(Eva::EmVector direction);  // 0x140494910 the AI sets the direction
-    void sub_140494950(int arg);    // 0x140494950 the AI brakes
-    void sub_140494960(float speed);  // 0x140494960 the AI sets the speed near the place
 };
 
 // GUESS: name. What ILobbyChara +0x600 points to; only this chain is known.
@@ -733,7 +723,7 @@ public:
     unsigned char m_vfxOwner5e0[0x18]; // +0x5e0 the owner given to the Vfx manager
     LobbyCharaUnk5f8* m_unk5f8;                    // +0x5f8
     LobbyCharaUnk600* m_unk600;        // +0x600
-    LobbyFollow* m_follow608;          // +0x608
+    CharaAi* m_follow608;              // +0x608 GUESS: an AI follows with it, others have none
     CharaRide* m_ride610;              // +0x610
     LobbyCharaUnk618* m_unk618;        // +0x618
     LobbyCommandPad* m_unk620;         // +0x620
