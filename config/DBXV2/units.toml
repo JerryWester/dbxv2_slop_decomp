@@ -4364,6 +4364,15 @@ complete = true
 functions = ["0x1407b3f40", "0x1407b3ff0", "0x1407b4150"]
 
 [[unit]]
+name = "Game/Menu/MenuCheFriendshipGaugeUI"
+complete = true
+inline_level = 2
+functions = [
+  "0x1404e5e30", "0x1404e6010", "0x1404e6080", "0x1404e6230",
+  "0x1404e6250", "0x1404e62c0", "0x1404e62f0", "0x1404e6340",
+]
+
+[[unit]]
 name = "Game/Menu/MenuCheLevelUpUI"
 complete = true
 functions = ["0x1404e8c30", "0x1404e8de0", "0x1404e8e60", "0x1404e8f50", "0x1404e8f80"]

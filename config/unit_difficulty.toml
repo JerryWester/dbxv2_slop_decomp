@@ -10416,6 +10416,22 @@ discoveries = ["Claim #384 matched 3/3 functions (546/546 bytes) on attempt 1 wi
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/MenuCheFriendshipGaugeUI"
+band = 2
+reason = "#1820: 8 functions, the largest with 471 bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1820: RTTI names OggyBaseSe as the direct base, vtable 0x1410abda0. All functions of the class are listed, with the event callback 0x1404e6230 that the symbol map did not have. The members end at 0x220; the allocation is not checked."
+scope_functions = ["0x1404e5e30", "0x1404e6010", "0x1404e6080", "0x1404e6230", "0x1404e6250", "0x1404e62c0", "0x1404e62f0", "0x1404e6340"]
+class_recovery = "partial"
+recovery_notes = "#1820: 8/8 functions exact. Method and member names are guesses. The meaning of the slots 5 and 6 of the movie is open."
+behavior = "Shows the friendship gauge with its level and value, sends a new level and value to the movie, and plays a sound and one of six random voices when the movie asks for them."
+elapsed_hours = 0.1
+iterations = 3
+discoveries = ["#1820: 0x1404e6230 (vf17) was missing in symbols.txt; it stores the second number of the event 0 as the busy flag.", "#1820: CLobbySound is the same view as in MenuCheLevelUpUI, with the sound bank at +0xf8 and the voice bank at +0xf0."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/MenuCheLevelUpUI"
 band = 2
 reason = "Issue #884: class expansion of a generated deleting-destructor-only group. RTTI/vtable review found an OggyBaseSe subclass with a constructor, two own virtuals and one small member. All match exactly with MSVC v141."
