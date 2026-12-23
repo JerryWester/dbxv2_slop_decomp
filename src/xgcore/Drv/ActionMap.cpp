@@ -19,8 +19,26 @@ ActionMap::~ActionMap() {
     }
 }
 
+// Returns the action of that name if there is one already.
+IAction& ActionMap::Create(const char* name) {
+    std::map<std::string, Action*>::iterator it = m_actions.find(name);
+    if (it != m_actions.end()) return *it->second;
+    Action* action = XG_NEW_ALIGNED(16) Action(name);
+    m_actions[name] = action;
+    return *action;
+}
+
 void ActionMap::Delete(const char* name) {
     m_actions.erase(std::string(name));
+}
+
+// An unknown name gives an action without keys.
+IAction& ActionMap::Get(const char* name) {
+    if (m_actions.find(name) == m_actions.end()) {
+        static Action s_empty("");
+        return s_empty;
+    }
+    return *m_actions[name];
 }
 
 void ActionMap::SetInputLevel(int level) {
