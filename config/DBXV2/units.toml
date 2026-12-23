@@ -371,6 +371,21 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Common/CmnDemoPlayer"
+complete = false
+functions = [
+  "0x1402afda0",
+  "0x1402affb0",
+  "0x1402b0060",
+  "0x1402b0130",
+  "0x1402b0440",
+  "0x1402b0fb0",
+  "0x1402b0fc0",
+  "0x1402b0fd0",
+  "0x1402b1180",
+]
+
+[[unit]]
 name = "Game/Common/CmnDemoStage"
 functions = [
   "0x1402b4870", "0x1402b4940", "0x1402b4960", "0x1402b49a0",

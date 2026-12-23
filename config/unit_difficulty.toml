@@ -5585,6 +5585,24 @@ discoveries = ["All 7 functions matched on the first compile."]
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Common/CmnDemoPlayer"
+band = 3
+reason = "Claim #1879: nine lifecycle/playback functions1786B; eight exact1187B, one clean release partial. Full0x5e8 allocation and both RTTI bases recovered; concrete owned providers remain opaque."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI/vtable140fa3f70 prove Singleton<CmnDemoPlayer>+0 and Job::Helper+8. Nine roots include full chained fragments of start141B and stop76B. Constructor495B proves32 owned actor pointers+20, CharacterFileTable+128(2), SceneResourceManager+148, state550/554, string580, job5a0 and flags5e0; sizeof0x5e8 preserved. Stop/release own pointer views are never allocated or treated as complete provider layouts. Boot2b06c0, Camera2b1b00/group, callback2b2a00 and all other methods stay unread/open. C716-C719 approve external declarations/identities only, unchanged Battle CameraManager/SceneCtrl headers, no Battle bodies or definitions."
+scope_functions = ["0x1402afda0", "0x1402affb0", "0x1402b0060", "0x1402b0130", "0x1402b0440", "0x1402b0fb0", "0x1402b0fc0", "0x1402b0fd0", "0x1402b1180"]
+class_recovery = "partial"
+recovery_notes = "Eight exact: constructor495, Singleton G60, own G161, RegisterJob230, ended12, playing12, start141, stop76. Release599native/595source remains50.68%, index/register scheduling after matching external cleanup boundary. Existing menu method names and all caller exacts preserved. Concrete actor/scene/resource types, boot/loading and remaining callbacks are not recovered. Exact bytes retain two accepted non-suspect relocation conflicts for repeated SDK string cleanup and pooled empty-string symbols; provider clone identity is unverified. Folded CAccount/CNet labels do not identify the Demo::MainSystem receiver; map entries remain unchanged. All other calls/globals declaration/use only."
+behavior = "Registers jobs through JobManager; forwards demo status, starts only when loaded and not already playing, stops only when loaded. Release stops the demo, clears jobs/files/resources, finalizes then deletes32 actors with pointer reloads, releases stage and optional subsystem flags with live flag reloads, deletes owned vector elements in reverse with bounds checks, releases scene objects and clears playback state."
+elapsed_hours = 0.254
+iterations = 3
+blockers = ["Release differs only in index/register scheduling after the natural source and two evidenced lifetime-boundary corrections; retry needs new structural evidence."]
+deferred_reason = "Release0x1402b0440 is599native/595source with agreeing owned-code behavior; retain the clean partial until new evidence explains index/register scheduling. Do not retry spelling variants."
+discoveries = ["First compile7/9 exact1026B; local inline Job::Helper::~Helper(){Clear();}, already used by16 units, makes own161B G exact without shared-header edits. Pointer-vector SDK _Tidy extern-template restores retail's out-of-line cleanup boundary (release690->595B); remaining index/register difference retained.", "Actual owned native/source code audit12505 cases:3constructor,18SingletonG,1728ownG,10240release,20queries,96start,40stop,360registration. All observed returns/state/traces agree under synthetic external contracts, including callback-driven pointer/flag/global changes and null allocation/submission. Callback function+adjustment checked; unused4B ABI padding excluded. Native external SDK/provider/CRT/EH/error/overflow behavior unverified.", "C717: Monitor::Unlock is synchronization; folded9B-or-less getters judged by actual receiver. C718 clears Singleton/owner pointer declaration/use under existing-main or RTTI identity, except guarded classes/addresses. Own globals141582c28/141568168/1415681e0/14157f588/14157f980/141580cd8/141568368/14157f168/14157fa70 and imported Scene pointer remain contents-unread. Callback2b2a00 address-only; conditional2b53f0/173910 bodies unread. Zero original data-content bytes read."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Common/CmnDemoStage"
 band = 3
 reason = "Claim #1748: 16 functions, the largest 0xf6 bytes, with a job registration through std::list and a teardown with cleanup states."
