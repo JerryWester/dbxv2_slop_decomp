@@ -11950,6 +11950,23 @@ discoveries = ["Claim #420 matched ??_GCLobbyScript (60/60 bytes) 100% exact and
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/CLobbySound"
+band = 4
+reason = "Issue #1876: the sounds, the music and the sound banks of the lobby. 32 of 34 listed functions exact; Release and Update stay open."
+scope_reviewed = false
+layout_known = true
+scope_notes = "Not listed and not read: 0x140442d90, 0x140442ff0 and 0x140443840 (reach the save), 0x1404452a0 and 0x140445210 (use 0x141568308), 0x1404419d0 (unknown callees) and 0x140443ac0, a jump to 0x1404452a0 whose arguments are not known."
+class_recovery = "partial"
+recovery_notes = "Names of methods and members are guesses from use; the class name is from RTTI. The music handles, their slot and the bank numbers are set by functions that were not read. m_unkd0, m_unk11c and part of the request (+0x30) and of the cross fade have no known meaning. 0x140992cdc fills a CRI info block; only its length at +0x18 is read."
+behavior = "Queues sounds with a delay and starts them with position, range, volume and fade; a named sound plays only once. The update stops sounds on request, moves the ones that follow the listener, removes the ones that ended and lowers or raises the level of the music in two seconds. Also fades, mutes and stops sounds by name and gives the banks of the four instructors back."
+elapsed_hours = 1.0
+iterations = 45
+discoveries = ["Release (0x140443d10) is identical when ReleaseMusic stays a call; cl inlines it with inline_level 2. With the default level Release matches, but then the destructor and AddRequest do not, because Clear, IsPlaying and IsRequested are inlined there. No noinline was added.", "Update (0x140444970) has the same blocks and calls; the zero lies in r12 for the whole function in the game and in one register per loop here, and the end of the requests is in rcx instead of rax. Tried: five shapes of the second loop, a local for the request, the pointer to the source as if or conditional, the end as local.", "The first loop of Update must be a for with its iterator inside; with the iterator outside cl leaves one of the three erase calls out of line.", "ReleaseVoiceBanks (0x140443ba0) never advances past a request of another bank: the game would not leave that loop. The source keeps this.", "GetInstructorVoiceBank takes 0x1b2 for kind 1, Release uses 0x1ee for the second round."]
+deferred_reason = "Release needs the reason why the game keeps the call of ReleaseMusic; Update needs new evidence for the register of the zero."
+scope_functions = ["0x140440ff0", "0x1404410c0", "0x140441140", "0x140441270", "0x140441300", "0x140441340", "0x1404414b0", "0x140441610", "0x140441860", "0x140441960", "0x140441990", "0x140442b20", "0x140442b60", "0x140442bb0", "0x140442c40", "0x140442c70", "0x140442ce0", "0x140442d80", "0x140443ad0", "0x140443ba0", "0x140443d10", "0x1404440a0", "0x1404441d0", "0x1404442e0", "0x1404443a0", "0x1404443b0", "0x1404443c0", "0x140444510", "0x140444660", "0x1404447b0", "0x1404447f0", "0x140444860", "0x140444970", "0x1404451b0"]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Lobby/CLobbyBGObject"
 band = 3
 reason = "Issue #1782: a background object of the lobby and its effect owner. 23/24 exact."
