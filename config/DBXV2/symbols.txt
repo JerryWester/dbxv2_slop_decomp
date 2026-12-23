@@ -16248,6 +16248,7 @@
 0x14033b3b0 0x2cb sub_14033b3b0 kind=func
 0x14033b680 0x200 sub_14033b680 kind=func
 0x14033b880 0x1520 nt_boot_and_camera_14033B880 kind=func  # guess
+0x14033cda0 0x20 ??0Attachment@MapNode@XG@@QEAA@XZ kind=leaf  # guess
 0x14033cdc0 0x2c9 sub_14033cdc0 kind=func
 0x14033d090 0x17c sub_14033d090 kind=func
 0x14033d210 0x362 sub_14033d210 kind=func
