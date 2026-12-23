@@ -316,7 +316,7 @@ void ObjectContainer::vf12(void* owner) {
     }
 }
 
-Effect* ObjectContainer::vf15(void* owner) {
+Effect* ObjectContainer::vf15(void* owner, int id) {
     MonitorLock lock(m_monitor);
     for (std::list<Object*>::iterator it = m_active_list.begin(); it != m_active_list.end(); ++it) {
         Object* obj = *it;

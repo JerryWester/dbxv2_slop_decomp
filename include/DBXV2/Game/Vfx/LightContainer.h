@@ -64,7 +64,7 @@ public:
     virtual void vf12(void* owner) = 0;                                         // [12] +0x60
     virtual EffectSfix32 vf13(void* a, int b) = 0;                              // [13] +0x68
     virtual EffectSfix32 vf14(void* a, int b) = 0;                              // [14] +0x70
-    virtual Effect* vf15(void* owner) = 0;                                      // [15] +0x78
+    virtual Effect* vf15(void* owner, int id) = 0;                                      // [15] +0x78
     virtual void vf16() {}                                                      // [16] +0x80
     virtual int vf17(void* owner, int id) = 0;                                  // [17] +0x88
     virtual int vf18(void* owner) = 0;                                                     // [18] +0x90
@@ -104,7 +104,7 @@ public:
     void vf12(void* owner) override;
     EffectSfix32 vf13(void* a, int b) override;
     EffectSfix32 vf14(void* a, int b) override;
-    Effect* vf15(void* owner) override;
+    Effect* vf15(void* owner, int id) override;
     int vf17(void* owner, int id) override;
     int vf18(void* owner) override;
     void vf19(Job::QueuePrefix* q1, Job::QueuePrefix* q2, void* arg) override;

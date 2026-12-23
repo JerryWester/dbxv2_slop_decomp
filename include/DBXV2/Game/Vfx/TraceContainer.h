@@ -36,7 +36,7 @@ public:
     void vf12(void* owner) override;
     EffectSfix32 vf13(void*, int) override { return EffectSfix32(-1); }
     EffectSfix32 vf14(void*, int) override { return EffectSfix32(-1); }
-    Effect* vf15(void*) override { return nullptr; }
+    Effect* vf15(void*, int) override { return nullptr; }
     int vf17(void* owner, int id) override;
     int vf18(void* owner) override;
     void vf19(Job::QueuePrefix* q1, Job::QueuePrefix* q2, void* arg) override;

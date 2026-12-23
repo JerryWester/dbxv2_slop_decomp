@@ -95,6 +95,7 @@ public:
     void Update();
     void Request(int type, int id, int pool_count, unsigned int load_flags);
     void Release(int force, int preserve_alternate);
+    void RequestAlternate(const void* source, int type, int id);  // 0x140966b00, GUESS: name
     const ParticlePoolConfig* GetParticlePoolConfig(bool flag);
     unsigned int GetPoolSize(unsigned char type);
     const void* GetEntry(unsigned short index);
