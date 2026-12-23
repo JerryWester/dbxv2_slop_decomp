@@ -6633,6 +6633,30 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Lobby/CLobbyCvaaVoice"
+functions = [
+    "0x1403ea890",
+    "0x1403ea8e0",
+    "0x1403eab40",
+    "0x1403eacb0",
+    "0x1403eacf0",
+    "0x1403eae00",
+    "0x1403eafc0",
+    "0x1403eb4a0",
+    "0x1403eb4f0",
+    "0x1403eb590",
+    "0x1403eb5b0",
+    "0x1403eb5e0",
+    "0x1403eb680",
+    "0x1403eb7b0",
+    "0x1403eb7c0",
+    "0x1403eb800",
+    "0x1403eb900",
+    "0x1403ebcc0",
+    "0x1403ebe60",
+]
+
+[[unit]]
 name = "Game/Lobby/CLobbyFrame"
 complete = true
 functions = [

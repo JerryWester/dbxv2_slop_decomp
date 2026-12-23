@@ -1,5 +1,7 @@
 #include "Game/Lobby/CLobbySound.h"
 
+#include <string>
+
 #include <cstring>
 
 #include "Game/Common/CSoundPlay.h"

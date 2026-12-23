@@ -10344,6 +10344,23 @@ discoveries = ["#2284: `number >= 1 && number <= 16` on an int with an unsigned 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/CLobbyCvaaVoice"
+band = 3
+reason = "Queue of voice requests with a map of the last line of each speaker, two sound handles (#2288)."
+deferred_reason = "UpdateRequests: the game loads the size of the queue again after each pop, tests the address of the queue for null in the second front() and does not test the queue before the first pass; ours has the same calls and branches. RequestMessage(const char*): the game calls string::assign(pointer, count), cl expands it in a file without <string>."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x1403ea890", "0x1403ea8e0", "0x1403eab40", "0x1403eacb0", "0x1403eacf0", "0x1403eae00", "0x1403eafc0", "0x1403eb4a0", "0x1403eb4f0", "0x1403eb590", "0x1403eb5b0", "0x1403eb5e0", "0x1403eb680", "0x1403eb7b0", "0x1403eb7c0", "0x1403eb800", "0x1403eb900", "0x1403ebcc0", "0x1403ebe60"]
+scope_notes = "The class is only CSingleton<CLobbyCvaaVoice> (RTTI, vtable 0x141088470). 0x1403eb210 and 0x1403eb300 set the class up and stay unread; 0x1403eac40 (move assignment of unique_ptr<CvaaSpeech>) is used only by them, so our object has none."
+class_recovery = "partial"
+recovery_notes = "Layout complete (0xb0 bytes). All names are guesses from use."
+behavior = "Speaks the fixed messages of the lobby: the own voice at once, those of others through a queue that drops a line repeated by the same speaker within a time limit and lines that waited too long, with at least 0.1 s between two lines; turns both volumes down while both speak."
+elapsed_hours = 0.16
+iterations = 17
+discoveries = ["RequestMessage(const wchar_t*) is exact only without <string> (assign(pointer, count) expanded with its reallocation), RequestMessage(const char*) only with it. <system_error> or <mutex> make cl call assign(pointer) for char; an extern template of assign(pointer, count) changes the destructor. A user of string::assign(pointer, count) for char that stands in the game's file or its headers is not known.", "CLobbySound.h no longer includes <string>; CLobbySound.cpp includes it itself and keeps its exact functions. CharaPet, CharaRide and VfxManager compare as before.", "IsRepeated, IsTooOld and Remember take the request by value: the game copies all 0x18 bytes for each. With references cl expands the map search instead of calling 0x1403ebe60.", "UpdateRequests: the two drop conditions in one while condition gives the nearest code (same stack frame and calls); separate if blocks with continue leave the helpers called; a reference to the queue or a std::deque member leaves front() called, and the deque loses ClearRequests."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Lobby/ICharaState"
 band = 2
 reason = "Issue #361: untouched prerequisite for #348, initial generated-only exploration rank 108/band 2/effort 8.70/low confidence. Full review establishes a coherent root interface plus actual CharaStateNull fallback, rather than a deleting-wrapper fragment. All seven listed functions match, 85/85 bytes; real null-state initialization provides the lifetime emission context. Constructor logic recovered from the factory is not counted as a separately matched function."
