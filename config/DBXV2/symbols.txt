@@ -6112,7 +6112,7 @@
 0x1401511ad 0x1a frag_1401511ad kind=frag
 0x1401511d0 0x73 sub_1401511d0 kind=func
 0x140151250 0x23 sub_140151250 kind=func
-0x140151280 0x91 sub_140151280 kind=func
+0x140151280 0x91 ??0?$vector@HV?$allocator@H@std@@@std@@QEAA@_KAEBV?$allocator@H@1@@Z kind=func
 0x140151320 0x117d sub_140151320 kind=func
 0x1401524a0 0x21e ??0PostFxState_Yebis@PostFx@XG@@QEAA@XZ kind=leaf  # guess
 0x1401526e0 0x33 sub_1401526e0 kind=func
