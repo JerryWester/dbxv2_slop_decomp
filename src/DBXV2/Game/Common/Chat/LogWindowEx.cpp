@@ -28,21 +28,54 @@ struct WindowValueABI {
 static_assert(sizeof(WindowValueABI) == 0x20, "owned tagged stride");
 static_assert(offsetof(WindowValueABI, payload) == 0x10, "owned payload");
 static_assert(offsetof(WindowValueABI, payload.text.length) == 0x18, "owned length");
-struct WindowObjectABI;
-struct WindowObjectVTableABI {
-    void* unreviewed_slots0_35[36];
-    unsigned __int64 (*slot36)(WindowObjectABI*, const void*);
-    void* unreviewed_slot37;
-    void (*slot38)(WindowObjectABI*, unsigned __int64, WindowValueABI*,
-                   int, const WindowValueABI*);
+// GUESS: interface of the provider's window, as in LogWindow.cpp. Only the slots
+// used here have a signature.
+class WindowObject {
+public:
+    virtual void vf00() = 0;
+    virtual void vf01() = 0;
+    virtual void vf02() = 0;
+    virtual void vf03() = 0;
+    virtual void vf04() = 0;
+    virtual void vf05() = 0;
+    virtual void vf06() = 0;
+    virtual void vf07() = 0;
+    virtual void vf08() = 0;
+    virtual void vf09() = 0;
+    virtual void vf10() = 0;
+    virtual void vf11() = 0;
+    virtual void vf12() = 0;
+    virtual void vf13() = 0;
+    virtual void vf14() = 0;
+    virtual void vf15() = 0;
+    virtual void vf16() = 0;
+    virtual void vf17() = 0;
+    virtual void vf18() = 0;
+    virtual void vf19() = 0;
+    virtual void vf20() = 0;
+    virtual void vf21() = 0;
+    virtual void vf22() = 0;
+    virtual void vf23() = 0;
+    virtual void vf24() = 0;
+    virtual void vf25() = 0;
+    virtual void vf26() = 0;
+    virtual void vf27() = 0;
+    virtual void vf28() = 0;
+    virtual void vf29() = 0;
+    virtual void vf30() = 0;
+    virtual void vf31() = 0;
+    virtual void vf32() = 0;
+    virtual void vf33() = 0;
+    virtual void vf34() = 0;
+    virtual void vf35() = 0;
+    virtual unsigned __int64 vf36(const void* name) = 0;
+    virtual void vf37() = 0;
+    virtual void vf38(unsigned __int64 id, WindowValueABI* result, int count, const WindowValueABI* arguments) = 0;
 };
-struct WindowObjectABI { const WindowObjectVTableABI* table; };
-static_assert(offsetof(WindowObjectVTableABI, slot36) == 0x120, "owned lookup slot");
-static_assert(offsetof(WindowObjectVTableABI, slot38) == 0x130, "owned invoke slot");
-inline void SetTextValue(WindowValueABI& value, const wchar_t* text) {
+inline void SetTextValue(WindowValueABI& value, const std::wstring& text) {
     value.type = 6;
-    value.payload.text.data = text;
-    value.payload.text.length = static_cast<unsigned int>(std::char_traits<wchar_t>::length(text));
+    value.payload.text.data = text.c_str();
+    value.payload.text.length = static_cast<unsigned int>(std::char_traits<wchar_t>::length(text.c_str()));
 }
 }
 
@@ -99,22 +132,14 @@ void LogWindowEx::sub_1402a5910() {
 void LogWindowEx::sub_1402a5980(void* context, int value, void* extra,
                               int last_value, void* more) {
     sub_1402a5670(context, value, extra, last_value);
-    auto* object = static_cast<WindowObjectABI*>(m_handle);
-    m_positive_id = object->table->slot36(object, dat_140f9f140);
-    object = static_cast<WindowObjectABI*>(m_handle);
-    m_negative_id = object->table->slot36(object, dat_140f9f158);
-    object = static_cast<WindowObjectABI*>(m_handle);
-    m_mode_text_id = object->table->slot36(object, dat_140f9f170);
-    object = static_cast<WindowObjectABI*>(m_handle);
-    m_unknown48 = object->table->slot36(object, dat_140f9f180);
-    object = static_cast<WindowObjectABI*>(m_handle);
-    m_numeric_id = object->table->slot36(object, dat_140f9ed48);
-    object = static_cast<WindowObjectABI*>(m_handle);
-    m_payload_id = object->table->slot36(object, dat_140f9f190);
-    object = static_cast<WindowObjectABI*>(m_handle);
-    m_value_id = object->table->slot36(object, dat_140f9f1a0);
-    object = static_cast<WindowObjectABI*>(m_handle);
-    m_unknown68 = object->table->slot36(object, dat_140f9f1b0);
+    m_positive_id = static_cast<WindowObject*>(m_handle)->vf36(dat_140f9f140);
+    m_negative_id = static_cast<WindowObject*>(m_handle)->vf36(dat_140f9f158);
+    m_mode_text_id = static_cast<WindowObject*>(m_handle)->vf36(dat_140f9f170);
+    m_unknown48 = static_cast<WindowObject*>(m_handle)->vf36(dat_140f9f180);
+    m_numeric_id = static_cast<WindowObject*>(m_handle)->vf36(dat_140f9ed48);
+    m_payload_id = static_cast<WindowObject*>(m_handle)->vf36(dat_140f9f190);
+    m_value_id = static_cast<WindowObject*>(m_handle)->vf36(dat_140f9f1a0);
+    m_unknown68 = static_cast<WindowObject*>(m_handle)->vf36(dat_140f9f1b0);
     m_value = 0;
     m_message_data = static_cast<const Message::MsgData*>(more);
     sub_1402a5fe0(0);
@@ -123,8 +148,7 @@ void LogWindowEx::sub_1402a5980(void* context, int value, void* extra,
     WindowValueABI argument;
     argument.type = 3;
     argument.payload.integer = m_value;
-    object = static_cast<WindowObjectABI*>(m_handle);
-    object->table->slot38(object, m_value_id, nullptr, 1, &argument);
+    static_cast<WindowObject*>(m_handle)->vf38(m_value_id, nullptr, 1, &argument);
 }
 
 void LogWindowEx::sub_1402a5ad0(int value) {
@@ -134,8 +158,7 @@ void LogWindowEx::sub_1402a5ad0(int value) {
         WindowValueABI argument;
         argument.type = 3;
         argument.payload.integer = value;
-        auto* object = static_cast<WindowObjectABI*>(m_handle);
-        object->table->slot38(object, m_value_id, nullptr, 1, &argument);
+        static_cast<WindowObject*>(m_handle)->vf38(m_value_id, nullptr, 1, &argument);
     }
 }
 
@@ -145,15 +168,14 @@ void LogWindowEx::sub_1402a5b30(const void* first, const void* second) {
         auto* second_text = static_cast<const wchar_t*>(second);
         m_first_payload = first_text;
         WindowValueABI arguments[3];
-        SetTextValue(arguments[0], m_first_payload.c_str());
+        SetTextValue(arguments[0], m_first_payload);
         m_combined_payload = first_text;
         m_combined_payload.append(dat_140f9edd0);
         m_combined_payload.append(second_text);
-        SetTextValue(arguments[1], m_combined_payload.c_str());
+        SetTextValue(arguments[1], m_combined_payload);
         arguments[2].type = 3;
         arguments[2].payload.integer = m_cached_config;
-        auto* object = static_cast<WindowObjectABI*>(m_handle);
-        object->table->slot38(object, m_payload_id, nullptr, 3, arguments);
+        static_cast<WindowObject*>(m_handle)->vf38(m_payload_id, nullptr, 3, arguments);
     }
 }
 
@@ -166,8 +188,7 @@ void LogWindowEx::sub_1402a5f30(int first, int second, int context_value) {
         arguments[1].payload.number = static_cast<double>(second);
         arguments[2].type = 4;
         arguments[2].payload.number = static_cast<double>(context_value);
-        auto* object = static_cast<WindowObjectABI*>(m_handle);
-        object->table->slot38(object, m_numeric_id, nullptr, 3, arguments);
+        static_cast<WindowObject*>(m_handle)->vf38(m_numeric_id, nullptr, 3, arguments);
     }
 }
 
@@ -177,11 +198,9 @@ int LogWindowEx::sub_1402a5fe0(int direction) {
     if (m_mode < 0) m_mode = 3;
     else if (m_mode > 3) m_mode = 0;
     if (direction < 0) {
-        auto* object = static_cast<WindowObjectABI*>(m_handle);
-        object->table->slot38(object, m_negative_id, nullptr, 0, nullptr);
+        static_cast<WindowObject*>(m_handle)->vf38(m_negative_id, nullptr, 0, nullptr);
     } else if (direction > 0) {
-        auto* object = static_cast<WindowObjectABI*>(m_handle);
-        object->table->slot38(object, m_positive_id, nullptr, 0, nullptr);
+        static_cast<WindowObject*>(m_handle)->vf38(m_positive_id, nullptr, 0, nullptr);
     }
     const wchar_t* labels[4] = {
         m_message_data ? Message::MsgData::ResolveTextW(m_message_data, dat_140f9f1c0, 0) : nullptr,
@@ -192,9 +211,8 @@ int LogWindowEx::sub_1402a5fe0(int direction) {
     int modes[4] = {0xff, 8, 2, 4};
     m_mode_text = labels[m_mode];
     WindowValueABI argument;
-    SetTextValue(argument, m_mode_text.c_str());
-    auto* object = static_cast<WindowObjectABI*>(m_handle);
-    object->table->slot38(object, m_mode_text_id, nullptr, 1, &argument);
+    SetTextValue(argument, m_mode_text);
+    static_cast<WindowObject*>(m_handle)->vf38(m_mode_text_id, nullptr, 1, &argument);
     return modes[m_mode];
 }
 
