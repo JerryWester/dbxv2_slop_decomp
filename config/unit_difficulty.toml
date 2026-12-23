@@ -15905,6 +15905,22 @@ discoveries = ["#2153: ShowView (0x140446060) differs only in its frame: retail 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/LobbyTVManager"
+band = 3
+reason = "Issue #2154: the television of the lobby: its job, its button guide and the box in front of it. 13/13 exact."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x140006220", "0x140006230", "0x140006240", "0x140446900", "0x140446b20", "0x140446b70", "0x140446bb0", "0x140446c40", "0x140446c60", "0x140446d50", "0x140446d70", "0x140446d90", "0x140446f70"]
+scope_notes = "0x140446900 to 0x140446f70 and the three initializers 0x140006220, 0x140006230, 0x140006240 of its constants. Left out by address, unread: 0x140447160 (save global 0x141568310) and 0x140446dd0 (reaches the constructor of CLobbyPlayer through the accessor 0x1402f9d10; 0x1403d5580, 0x1403d5590, 0x1403d57b0 and 0x1404b0a80 are not identified)."
+class_recovery = "partial"
+recovery_notes = "Layout complete (0xf0). Bases from RTTI: CSingleton, CProc at +0x08, Job::Helper at +0x48. The ints at +0x68 and +0x70 are only set to 0 here. Names are guesses. TvHud.cpp still has its own view of this class (LobbyTvJob)."
+behavior = "The first step makes the button guide (TvHud), waits until its movie runs and map 1 is shown, reads the place POINT_ZOOM of the map and makes a box of 90.5 x 48 x 135 in front of the television and a second one that is 1 larger on each side. The next step is 0x140447160."
+elapsed_hours = 0.18
+iterations = 6
+discoveries = ["#2154: Release is only exact as a loop over an array of one job: written without the loop, the home slots of rbx and of the job are exchanged. The constructor also sets that member as an array.", "#2154: the stores of the vectors are movups in retail; assigning EmVector gives movdqu, assigning its __m128 gives movups."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Lobby/CMain"
 band = 4
 blockers = ["Needs evidence of how the original knew LobbyCharaEntry::Clear cannot throw (#720), without a false noexcept before another attempt; see deferred_reason."]

@@ -6222,6 +6222,24 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Lobby/LobbyTVManager"
+functions = [
+    "0x140006220",
+    "0x140006230",
+    "0x140006240",
+    "0x140446900",
+    "0x140446b20",
+    "0x140446b70",
+    "0x140446bb0",
+    "0x140446c40",
+    "0x140446c60",
+    "0x140446d50",
+    "0x140446d70",
+    "0x140446d90",
+    "0x140446f70",
+]
+
+[[unit]]
 name = "XG/IkBoneLeg"
 functions = ["0x14030af30", "0x14030ce50", "0x14030cff0"]
 

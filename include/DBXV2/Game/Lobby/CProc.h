@@ -14,6 +14,7 @@ public:
 
     void sub_1404115d0();       // 0x1404115d0 counts the frame, then calls slot 1
     void Reset();               // 0x140411690
+    unsigned int GetCount() const;  // 0x140043140 (folded)
     void sub_1404116a0(int state);  // 0x1404116a0 sets +0x14 and clears its counter and time
 
 protected:

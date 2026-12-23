@@ -15,6 +15,8 @@ public:
 
     void Close();  // 0x1406155b0
     void Open();   // 0x1406155e0
+    int IsReady() const { return m_is_ready1f0; }
+    int GetShownMode() const { return m_shown_mode218; }
 
 private:
     enum State { kStateNone = -1, kStateOpening = 0, kStateOpened = 1, kStateClosing = 2, kStateClosed = 3 };
