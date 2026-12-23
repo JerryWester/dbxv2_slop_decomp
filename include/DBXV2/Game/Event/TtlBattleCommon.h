@@ -5,6 +5,7 @@
 #include "Game/Battle/TtlBtlHudProjection.h"
 #include "Game/Battle/TtlHudAnnounce.h"
 #include "Game/Battle/TtlHudCommandSkip.h"
+#include "Game/Battle/TtlHudCutIn.h"
 #include "Game/Battle/TtlHudDamage.h"
 #include "Game/Common/Procedure/Single.h"
 #include "Game/Common/TtlFigureAction.h"
@@ -783,7 +784,7 @@ struct TtlBattleScene {
     Battle::TtlHudButtonGuide m_guide;              // +0x23af0
     unsigned char m_unk23af8[0x18];
     Battle::TtlHudCommandSkip m_skip_guide;         // +0x23b10
-    unsigned char m_unk23c70[0x40];
+    Battle::TtlHudCutIn m_cut_in;                   // +0x23c70
     Battle::TtlHudDamage m_damage;                  // +0x23cb0
     unsigned char m_unk23e28[8];
     Battle::TtlHudBlocker m_blocker;                // +0x23e30

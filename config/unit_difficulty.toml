@@ -2230,6 +2230,22 @@ deferred_reason = "8/10 exact. Reset: retail keeps the loop over the six nodes a
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/TtlHudCutIn"
+band = 2
+reason = "8 functions of up to 0x12b bytes: four sprites and a small table; claim #2055"
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x140875ae0..0x140876054, from the vtable 0x14111ccf8, the callers and the call lists. No function reaches the save system, items or sessions within two levels."
+scope_functions = ["0x140875ae0", "0x140875b90", "0x140875c00", "0x140875ca0", "0x140875d90", "0x140875db0", "0x140875e80", "0x140875fb0"]
+class_recovery = "partial"
+recovery_notes = "The layout and all 8 functions are written. The names are guesses. TtlBattleCommon.h and HudCockpit.h use the class instead of their gaps."
+behavior = "The cut-in of a figure in a figure battle: Show looks up the nodes for the kind and the team of the figure and starts up to four sprites with one sound; the table has a single kind that uses the third sprite only. Update hides a sprite when its animation is over."
+iterations = 3
+discoveries = ["inline_level = 2: the deleting destructor expands the destructor and the constructor expands Reset, as in the other classes of this family."]
+deferred_reason = "7/8 exact. The constructor has the same instructions with other registers for the object, the counter and the zero, and an alignment before the loop; a loop over references in Release loses the destructor, and assignments in the body instead of the initialiser list give the same code."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/TtlHudDamage"
 band = 3
 reason = "16 functions of up to 0x39b bytes: a vector of records, digits and sprites; claim #2039"
