@@ -14871,11 +14871,11 @@
 0x1402ed250 0x15 frag_1402ed250 kind=frag
 0x1402ed270 0x1f4 ?Open@CKeyboardUI@Common@Game@XG@@UEAAXPEB_W0I@Z kind=func  # #1848
 0x1402ed470 0x31 ??_GOggyUserInput@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1402ed4b0 0xc5 XG::Game::Common::Keyboard::COggyUserInput::COggyUserInput_ctor_or_dtor_1 kind=func  # guess
-0x1402ed580 0x4d sub_1402ed580 kind=func
-0x1402ed5d0 0x8 sub_1402ed5d0 kind=leaf
-0x1402ed5e0 0xbb sub_1402ed5e0 kind=func
-0x1402ed6a0 0x37 XG::Game::Common::Keyboard::COggyUserInput::vf00 kind=func  # guess
+0x1402ed4b0 0xc5 ?CreateOggyUserInputs@Keyboard@Common@Game@XG@@YAXXZ kind=func  # #2147 guess
+0x1402ed580 0x4d ?DeleteOggyUserInputs@Keyboard@Common@Game@XG@@YAXXZ kind=func  # #2147 guess
+0x1402ed5d0 0x8 ?GetOggyUserInput@Keyboard@Common@Game@XG@@YAPEAVCOggyUserInput@1234@XZ kind=leaf  # #2147 guess
+0x1402ed5e0 0xbb ?IsPressed@COggyUserInput@Keyboard@Common@Game@XG@@AEAA_NH_N@Z kind=func  # #2147 guess
+0x1402ed6a0 0x37 ?OnTick@COggyUserInput@Keyboard@Common@Game@XG@@UEAAXPEAVOggyPlayer@5@PEAH@Z kind=func  # #2147 guess
 0x1402ed6d7 0x2a frag_1402ed6d7 kind=frag
 0x1402ed701 0xaf frag_1402ed701 kind=frag
 0x1402ed7b0 0xd7 frag_1402ed7b0 kind=frag

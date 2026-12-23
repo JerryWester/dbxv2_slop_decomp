@@ -1248,6 +1248,14 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Common/KeyboardOggyUserInput"
+complete = true
+functions = [
+  "0x1402ed470", "0x1402ed4b0", "0x1402ed580", "0x1402ed5d0",
+  "0x1402ed5e0", "0x1402ed6a0",
+]
+
+[[unit]]
 name = "Game/Common/KeyboardSystem"
 complete = true
 functions = [

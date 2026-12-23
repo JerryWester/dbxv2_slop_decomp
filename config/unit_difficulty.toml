@@ -12623,6 +12623,20 @@ deferred_reason = "#1870: ApplyTechniques (0x534 vs 0x540): same structure; regi
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Common/KeyboardOggyUserInput"
+band = 2
+reason = "One table search and one event loop, the movie library is only declared. Claim #2147."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x1402ed470..0x1402ed89d, from the deleting destructor that all OggyUserInput classes share to the constructor of Keyboard::CSystem."
+scope_functions = ["0x1402ed470", "0x1402ed4b0", "0x1402ed580", "0x1402ed5d0", "0x1402ed5e0", "0x1402ed6a0"]
+class_recovery = "reviewed"
+recovery_notes = "RTTI and vtable 0x140fca858 give the class, its base XG::OggyUserInput and two slots; the layout is complete (0x10 bytes). Method names are guesses. IOggyTickListener in COggyPlayer.h is the same interface as XG::OggyUserInput and could be replaced by it."
+behavior = "Gives the keyboard to a movie before it advances: sixteen keys with their virtual key codes, the direction keys also under the key the player has chosen, and typed characters. While left Alt is held or CSystem has 0 at +0x10 the movie gets only Escape."
+discoveries = ["#2147: all six functions are exact.", "The loop asks the same question twice, so apart from Escape a key never goes up for a movie. The table has scan code 1 for both Escape and Space, and 0xcf for both End and Y; both are kept as in the game."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Common/KeyboardSystem"
 band = 1
 reason = "Short key queries over XG::Drv and a singleton without logic of its own. Claim #2150."
