@@ -162,7 +162,7 @@ void TtlBattleTurnBeginning::StateAnnounceTurn() {
         if (scene->m_announce.IsBusy()) return;
     }
     int hint = 0;
-    if (scene != nullptr) hint = scene->m_hint.Func87FC80();
+    if (scene != nullptr) hint = scene->m_hint.Open();
     if (hint) {
         SetState(&TtlBattleTurnBeginning::StateHint);
     } else if (!g_141581440->Func918710()) {

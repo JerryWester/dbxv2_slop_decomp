@@ -2166,6 +2166,21 @@ discoveries = ["#1255 attempt1 natural defaultOb1: vf0183 exact, G60 calls auxil
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/TtlBtlHudHint"
+band = 2
+reason = "Claim #2097: 9 functions, vtable 0x14111d628; the largest has 0x116 bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x14087f9f0..0x14087fe4b, from the vtable, the callers and the call lists two levels deep. The two functions of the logic at 0x140918480 and 0x140918710 are only called."
+scope_functions = ["0x14087f9f0", "0x14087fa70", "0x14087faf0", "0x14087fb80", "0x14087fbb0", "0x14087fbf0", "0x14087fc40", "0x14087fc80", "0x14087fda0"]
+class_recovery = "partial"
+recovery_notes = "9/9 exact. Class name from the RTTI; the size 0x18 agrees with the member of HudCockpit. All other names are guesses. IsFinished is folded with 0x1403a6290 and not listed."
+behavior = "A dialog with a hint at the start of a turn. Another part of the game sets the name of the message once for the whole battle; without a name nothing opens. The dialog closes with one of two buttons or keys, and the line with the buttons shows guide 91 meanwhile."
+elapsed_hours = 0.2
+discoveries = ["std::wstring::assign(const wchar_t*) is out of line (0x140158980); extern template as in SelectStage and EventMobSpec."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/TtlBtlHudProjection"
 band = 3
 reason = "13 functions of up to 0x181 bytes: three panels with an animation table and a state machine; claim #2046"

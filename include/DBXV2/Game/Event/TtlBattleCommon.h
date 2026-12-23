@@ -2,6 +2,7 @@
 #include <deque>
 #include <vector>
 #include "Game/Battle/INetworkEvent.h"
+#include "Game/Battle/TtlBtlHudHint.h"
 #include "Game/Battle/TtlBtlHudMiniGame.h"
 #include "Game/Battle/TtlBtlHudProjection.h"
 #include "Game/Battle/TtlBtlHudPursuit.h"
@@ -68,15 +69,6 @@ public:
     void Func8961E0(int unk0);  // 0x1408961e0
     void Func8962F0();          // 0x1408962f0
     void Func8963F0();          // 0x1408963f0
-
-private:
-    void* m_unk00[1];
-};
-
-class TtlBtlHudHint {
-public:
-    int Func87FC80();  // 0x14087fc80, whether it opens
-    int IsFinished();  // folded: 0x1403a6290
 
 private:
     void* m_unk00[1];
@@ -758,7 +750,7 @@ struct TtlBattleScene {
     Battle::TtlBtlHudTeamDecision m_team_decision;  // +0x27c70
     unsigned char m_unk27c78[0x30];
     Battle::TtlBtlHudHint m_hint;                   // +0x27ca8
-    unsigned char m_unk27cb0[0x30];
+    unsigned char m_unk27cc0[0x20];
     Battle::TtlHudDialog m_dialog;                  // +0x27ce0
 };
 
