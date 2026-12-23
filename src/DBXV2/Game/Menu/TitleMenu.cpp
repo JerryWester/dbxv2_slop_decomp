@@ -135,7 +135,7 @@ void TitleMenu::vf09(float elapsed) {
     if (m_obj4a0 != nullptr) m_obj4a0->Update(elapsed);
     if (m_tutorial != nullptr) m_tutorial->Update(elapsed, 0);
     if (m_obj258 != nullptr) m_obj258->Update(elapsed);
-    if (m_obj260 != nullptr) m_obj260->Update(elapsed);
+    if (m_obj260 != nullptr) m_obj260->vf09(elapsed);
     if (m_obj680 != nullptr) m_obj680->Update(elapsed);
     if (m_obj680 == nullptr && g_title_pad_8158->m_unk8cc != 0) {
         Func602980();
@@ -158,7 +158,7 @@ void TitleMenu::vf11(Eva::EmDrawContext* ctx) {
     if (m_obj250 != nullptr) m_obj250->Draw(ctx);
     if (m_obj4a0 != nullptr) m_obj4a0->Draw(ctx);
     if (m_tutorial != nullptr) m_tutorial->Draw(ctx);
-    if (m_obj260 != nullptr) m_obj260->Draw(ctx);
+    if (m_obj260 != nullptr) m_obj260->vf11(ctx);
     if (m_obj258 != nullptr && !m_obj258->IsSuspended()) m_obj258->Draw(ctx);
     if (m_scene) m_scene->DrawFront(ctx);
     if (m_obj680 != nullptr) m_obj680->Draw(ctx);
@@ -189,19 +189,19 @@ void TitleMenu::vf14(const OggyEventPrefix* event) {
             m_sel = sel;
             m_proc = &TitleMenu::Proc6099D0;
             m_state = 7;
-            if (m_obj260 != nullptr) m_obj260->Func56490(0, 0, 0);
+            if (m_obj260 != nullptr) m_obj260->SetGuide(0, 0, 0);
             m_flags.bit3 = 1;
             return;
         }
     }
     if (sel == 1) {
-        if (m_obj260 != nullptr) m_obj260->Func56490(0, 0, 0);
+        if (m_obj260 != nullptr) m_obj260->SetGuide(0, 0, 0);
         m_proc = &TitleMenu::Proc60AA80;
     } else if (sel == 0) {
         m_sel = sel;
         m_proc = &TitleMenu::Proc6099D0;
         m_state = 7;
-        if (m_obj260 != nullptr) m_obj260->Func56490(0, 0, 0);
+        if (m_obj260 != nullptr) m_obj260->SetGuide(0, 0, 0);
         sub_14085b6e0(1);
     } else if (sel == 3) {
         if (m_dialog == nullptr) {
@@ -213,7 +213,7 @@ void TitleMenu::vf14(const OggyEventPrefix* event) {
         m_proc = &TitleMenu::Proc60AFB0;
         m_sel = 3;
     } else if (sel == 4) {
-        if (m_obj260 != nullptr) m_obj260->Func56490(0, 0, 0);
+        if (m_obj260 != nullptr) m_obj260->SetGuide(0, 0, 0);
         m_proc = &TitleMenu::Proc609760;
     } else if (sel == 5) {
         Func66D850(0);
@@ -229,10 +229,10 @@ void TitleMenu::vf14(const OggyEventPrefix* event) {
         record.unk01 = 0;
         g_title_sys_8310->Func828C00()->Add(&record);
         sub_1402d6fc0()->vf13();
-        if (m_obj260 != nullptr) m_obj260->Func56490(0, 0, 0);
+        if (m_obj260 != nullptr) m_obj260->SetGuide(0, 0, 0);
         m_proc = &TitleMenu::Proc60AF00;
     } else {
-        if (m_obj260 != nullptr) m_obj260->Func56490(0, 0, 0);
+        if (m_obj260 != nullptr) m_obj260->SetGuide(0, 0, 0);
         m_proc = &TitleMenu::Proc60B7A0;
     }
 }
@@ -245,7 +245,7 @@ void TitleMenu::vf15(const OggyEventPrefix*) {
     if (m_state == 5) {
         Func6064D0(0);
         sub_1402c82a0(this, 0, 0);
-        if (m_obj260 != nullptr) m_obj260->Func56490(0, 0, 0);
+        if (m_obj260 != nullptr) m_obj260->SetGuide(0, 0, 0);
         m_proc = &TitleMenu::Proc6095F0;
     }
 }
