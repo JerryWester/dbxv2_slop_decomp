@@ -310,18 +310,18 @@ void CharaAttach::Update(float dt, const Eva::EmMatrix& world, int arg) {
                     m_wind_rate -= frames * m_wind_attenuation;
                 }
                 if (m_flags & FLAG_PHYSICS_RATE) {
-                    m_physics->SetRate(m_physics_rate);
+                    m_physics->SetBlend(m_physics_rate);
                     m_flags &= ~FLAG_PHYSICS_RATE;
                     m_physics_rate = 0.0f;
                 }
                 Battle::SetAttachmentMatrix(reinterpret_cast<Battle::FpfAttachment*>(m_physics), &m_world);
-                m_physics->Func53C0(1.0f / dt, 1);
+                m_physics->Update(1.0f / dt, 1);
                 if (!(m_flags & FLAG_ANIMATION)) {
                     Battle::SetAttachmentMatrix(reinterpret_cast<Battle::FpfAttachment*>(m_physics), &prev_world);
-                    m_physics->Func5C80(1);
+                    m_physics->UpdateNodes(1);
                     Battle::SetAttachmentMatrix(reinterpret_cast<Battle::FpfAttachment*>(m_physics), &m_world);
                 }
-                if ((m_flags & FLAG_ANIMATION) && arg != 0) m_physics->Func7600(1);
+                if ((m_flags & FLAG_ANIMATION) && arg != 0) m_physics->MoveToNodes(1);
             }
         }
         m_skeleton->CalcNodeSkinMatrices(0);

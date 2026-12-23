@@ -33,8 +33,8 @@ struct ScdChunk {
 // "CFG0" and "CFG1": two numbers of the whole model; "CFG0" ends after the first
 // and leaves the second at 0.
 struct ScdConfig : ScdChunk {
-    float unknown08;
-    float unknown0c;
+    float max_drag_speed;  // +0x08, see CharaAttachPhysics
+    float inertia;         // +0x0c
 };
 
 // The shape of a body.

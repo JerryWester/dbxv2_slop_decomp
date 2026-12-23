@@ -51,9 +51,13 @@ struct CharaAttachPhysics : CharaPartModel {
     void ClearBodies(int deferred);                          // 0x140354860, the joints and forces as well
     void ClearConstraints(int deferred);                     // 0x140354950
     void Stop(int deferred);                                 // 0x1403549e0
-    void Func53C0(float rate, int arg);                      // 0x1403553c0
-    void Func5C80(int arg);                                  // 0x140355c80
-    void Func7600(int arg);                                  // 0x140357600
+    // Brings the bodies along with the model: `rate` is the number of updates per second.
+    void Update(float rate, int deferred);                   // 0x1403553c0
+    // Takes the nodes from the bodies.
+    void UpdateNodes(int arg);                               // 0x140355c80
+    void UpdateNodes(Eva::Skeleton* skeleton, int arg);      // 0x140355c90
+    // Puts the bodies where the nodes are.
+    void MoveToNodes(int deferred);                          // 0x140357600
 
     // The readers of one kind of chunk each, see ScdFile.h; those of version 1 have
     // a 1_ in their name. They return 0 if a node or kind does not exist.
@@ -70,14 +74,23 @@ struct CharaAttachPhysics : CharaPartModel {
     int ReadJoint2(const ScdChunk* chunk, int swap, int deferred);  // 0x140353450
     int ReadForce0(const ScdChunk* chunk, int swap, int deferred);  // 0x140350750
 
+    // Carries the bodies along with a model that jumped, without giving them speed. While a blend
+    // runs, they go on to their places by the nodes.
+    void Carry(int deferred);  // 0x140354e20
+    // Sets the matrix of a node and of the nodes below it that have no body. The bodies before
+    // `first` belong to other branches.
+    void SetNodeMatrix(Eva::Skeleton* skeleton, int node, const Eva::EmMatrix* matrix, int first);  // 0x140354bc0
+    // The index of the body of a node, or -1; not in the binary on its own.
+    int FindBodyIndex(int node, int first);
+
     // Joins the bodies of two nodes by a force; not in the binary on its own.
     SecondaryAction* AddAction(int node_a, int node_b, const SecondaryActionParam* param, int deferred);
 
     int GetBodyNum() const { return static_cast<int>(m_bodies.size()); }
-    // GUESS: name.
-    void SetRate(float rate) {
-        m_rate114 = rate;
-        m_rate110 = rate;
+    // Blends the bodies back to their places within `frames`.
+    void SetBlend(float frames) {
+        m_rate114 = frames;
+        m_rate110 = frames;
         m_rate_changed = 1;
     }
 
@@ -85,17 +98,18 @@ struct CharaAttachPhysics : CharaPartModel {
     Eva::EmMatrix m_matrix;   // +0x030, of the model in the world
     float m_scale;            // +0x070
     float m_inverse_scale;    // +0x074
-    Eva::EmVector m_unknown080;
-    Eva::EmQuat m_unknown090;
-    Eva::EmVector m_unknown0a0;
-    Eva::EmQuat m_unknown0b0;
-    Eva::EmMatrix m_unknown0c0;
-    float m_unknown100;  // +0x100, from the file
-    float m_unknown104;  // +0x104, from the file
-    int m_unknown108;    // +0x108
-    int m_rate_changed;  // +0x10c
-    float m_rate110;     // +0x110
-    float m_rate114;     // +0x114
+    // Of the model at the last update.
+    Eva::EmVector m_last_position;  // +0x080
+    Eva::EmQuat m_last_rotation;    // +0x090
+    Eva::EmVector m_last_velocity;  // +0x0a0, per second
+    Eva::EmQuat m_last_turn;        // +0x0b0, the turn of one update times the rate / 60
+    Eva::EmMatrix m_last_matrix;    // +0x0c0
+    float m_max_drag_speed;         // +0x100, from the file: a faster model gives no more drag
+    float m_inertia;                // +0x104, from the file: share of the model's change of speed for the bodies
+    int m_carry;                    // +0x108, never let the bodies feel how the model moves
+    int m_rate_changed;             // +0x10c, a blend back to the nodes runs (names used by XG/MapObjectModel)
+    float m_rate110;                // +0x110, updates of the whole blend
+    float m_rate114;                // +0x114, updates left
     std::list<SecondaryBody*> m_bodies;               // +0x118, sorted by node
     std::vector<SecondaryConstraint*> m_constraints;  // +0x128
     std::vector<SecondaryAction*> m_actions;          // +0x140

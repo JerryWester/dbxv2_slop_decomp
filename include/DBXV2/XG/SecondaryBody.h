@@ -57,7 +57,7 @@ struct SecondaryBodyParam {
     int unknown24;
     int unknown28;
     // Motion properties +0x08 and +0x0c (GUESS: factors of gravity and time), then
-    // SecondaryBody +0x260 and +0x264.
+    // the two factors of the drag (SecondaryBody +0x260 and +0x264).
     float unknown2c[4];
     float unknown3c[3];  // length, moves the center of mass
     float unknown48;     // factors of the moments of inertia about x, y and z
@@ -121,8 +121,8 @@ public:
     int m_kind;                      // +0x000
     Eva::EmMatrix m_local;           // +0x010, from the bone to the body
     Eva::EmMatrix m_local_inverse;   // +0x050
-    Eva::EmMatrix m_unknown090;      // +0x090
-    Eva::EmMatrix m_unknown0d0;      // +0x0d0
+    Eva::EmMatrix m_unknown090;      // +0x090, GetMatrix when it was last put to its node
+    Eva::EmMatrix m_unknown0d0;      // +0x0d0, GetMatrix at the last update
     Eva::EmMatrix m_center_matrix;   // +0x110
     Eva::EmVector m_moved_center;    // +0x150, m_center through m_center_matrix
     void* m_shape;                   // +0x160, a counted object of the physics library
@@ -143,8 +143,9 @@ public:
     Eva::EmVector m_side;            // +0x1d0, at right angles to m_axis
     Eva::EmMatrix m_min_matrix;      // +0x1e0, the turn by m_min
     Eva::EmMatrix m_max_matrix;      // +0x220
-    float m_unknown260;              // +0x260
-    float m_unknown264;              // +0x264
+    // Factors of the drag, see CharaAttachPhysics::Update.
+    float m_unknown260;              // +0x260, against the speed of the model while that is fast
+    float m_unknown264;              // +0x264, against the speed of this body otherwise
 };
 static_assert(sizeof(SecondaryBody) == 0x270, "SecondaryBody");
 
