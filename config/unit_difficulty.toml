@@ -12029,6 +12029,22 @@ scope_functions = ["0x1404afeb0", "0x1404afee0", "0x1404aff60", "0x1404affa0", "
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/CProcBase"
+band = 1
+reason = "Issue #1849: the base of CProc, which counts the frames of a step. All six functions exact."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Every member of the class. The map names 0x140411550 after this class too, but it frees an array of 0x158-byte elements (a std::vector body, only called while unwinding), so it is not listed."
+class_recovery = "reviewed"
+recovery_notes = "Layout, virtual interface (destructor, one pure slot) and all methods are written. What +0x10 is for is not known; the constructor only clears it."
+behavior = "Counts the frames of a step and of a state inside it up to the largest number, adds up the time of the state, then runs the step. Reset starts both counters again, a change of the state its counter and time."
+elapsed_hours = 0.1
+iterations = 2
+discoveries = ["The unit has automatic inlining (inline_level 2): the deleting destructor contains the destructor, which also stands alone.", "Slot 1 of the base is pure virtual."]
+scope_functions = ["0x1404115a0", "0x1404115c0", "0x1404115d0", "0x140411630", "0x140411690", "0x1404116a0"]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/TrainingEvent"
 band = 3
 reason = "Issue #421: DBXV2 prospective exploration rank 1192 (band 3, effort 15.01, low confidence; ready=0, rebuild=0; skipped Game/Menu/* and Game/Battle/TtlBtlHudResult while OggyBaseSe extent is being finalized alongside #417). Both functions (~TrainingEvent 557B, ??_GTrainingEvent 60B; 617/617 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."

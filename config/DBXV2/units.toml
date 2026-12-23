@@ -5210,6 +5210,19 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Lobby/CProcBase"
+complete = true
+inline_level = 2
+functions = [
+    "0x1404115a0",
+    "0x1404115c0",
+    "0x1404115d0",
+    "0x140411630",
+    "0x140411690",
+    "0x1404116a0",
+]
+
+[[unit]]
 name = "Game/Agent/Client/InformationListenerContainer"
 functions = [
   "0x1406ab850", "0x1406ab900", "0x1406abc30", "0x1406abd00",
