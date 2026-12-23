@@ -18746,6 +18746,23 @@ discoveries = ["Clear is memset of 0x20 bytes; member-wise zeros keep the zero r
 
 [[unit]]
 module = "DBXV2"
+name = "XG/OggyRotate3D"
+band = 4
+reason = "Claim #2293: 18 functions, the largest 0x4fa bytes of matrix code with SSE products."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x140790710..0x1407918d6, between the previous unit and COggyAllocator: the accessor of the movie manager, OggyRotate3D (RTTI, one slot) and four free functions that draw a movie through a canvas. 0x140791b20..0x140791eaf after COggyAllocator belong together in another file."
+scope_functions = ["0x140790710", "0x140790760", "0x140790770", "0x140790800", "0x140790810", "0x140790850", "0x140790d50", "0x140790da0", "0x140791120", "0x1407914b0", "0x1407915b0", "0x140791680", "0x1407916a0", "0x1407916c0", "0x1407916e0", "0x140791790", "0x1407917b0", "0x1407917d0"]
+class_recovery = "partial"
+recovery_notes = "Layout of 0xb0 bytes complete; no base class in the RTTI. Names of members and methods are guesses from the calculation and from the values Menu/LobbyMenu and Menu/OsqArchiveUI2 pass. Common/OggyBase still sees the object as OggyView80 and declares DrawOggyRotated by address. 16/18 exact."
+behavior = "Turns a movie of the menus around an axis: the movie is drawn into a canvas (cleared first), and the canvas is drawn as four corners with a matrix made of position, rotation around the center, perspective at the distance where the movie fills the field of view, and the half pixel offset of the screen. The matrix is made again only when a setting, the movie or the screen size has changed."
+elapsed_hours = 0.15
+iterations = 19
+discoveries = ["cl puts the first member of a polymorphic class with EmVector members at +0x10; no padding member is needed.", "An inline destructor defined in the .cpp gives the deleting destructor that expands it and still emits the function.", "Max(a, b) by value in one expression gives maxss; assigning to the same variable gives comiss with a branch.", "DrawToCanvas is expanded in DrawOggyRotated and also exists as 0x1407915b0."]
+deferred_reason = "Update (0x140790850, 86%, same size): the product of the second matrix row with the scale has its operands the other way round, and one load of the second identity comes earlier; tried a loop over reference and pointer, the four rows written out, and both operand orders. SetAxis (0x1407916e0, 74%, same size): the sum of the squares starts with y in another register; tried x and y first, the sum over the member and over the local vector, and the Normalize of XG/IkMath.h."
+
+[[unit]]
+module = "DBXV2"
 name = "XG/MapObject"
 band = 3
 reason = "Claim #1626: MapObject and its callback functors, prospective from RTTI. 43/44 exact with MSVC v141; Wake added by #1739, 44/45. #1810 adds six functions: 49/51. #1838 adds 39 members and helpers: 82/89; two functions of the claim went to their own files. #2281 (xw-5) adds 0x14033a200 and 0x14033a370, both exact."
