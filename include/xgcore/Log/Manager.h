@@ -2,6 +2,7 @@
 #include "XG/Api.h"
 #include "XG/Singleton.h"
 #include "XG/Monitor.h"
+#include "XG/TextBuffer.h"
 #include <list>
 #include <map>
 #include <string>
@@ -18,12 +19,21 @@ public:
     virtual void Output(Logger* logger, const char* str) = 0;
 };
 
-// GUESS: layout from OutputString / ClearBuffer / ClearAllBuffers.
+// A named log: where its lines go to, and the last lines of it.
 class Logger {
 public:
-    std::list<IAppender*> m_appenders;  // 0x00..0x0f
-    void* m_buffer;                     // 0x10 (cleared via sub_1800d5580)
-    Monitor m_monitor;                  // 0x18..0x3f
+    Logger() {}
+    ~Logger();
+
+    std::list<IAppender*> m_appenders;  // 0x00
+    TextBuffer m_buffer;                // 0x10
+};
+
+// The appender every new log starts with: keeps the lines in the log itself.
+// GUESS: name.
+class BufferAppender : public IAppender, public Singleton<BufferAppender> {
+public:
+    virtual void Output(Logger* logger, const char* str) { logger->m_buffer.WriteString(str); }
 };
 
 class XGCORE_API Manager : public Singleton<Manager> {
@@ -39,7 +49,7 @@ public:
 
 private:
     std::map<std::string, Logger*> m_loggers;  // 0x08..0x17
-    unsigned char m_unk18[0x10];               // 0x18..0x27 (embedded output/singleton object)
+    BufferAppender m_buffer_appender;          // 0x18..0x27
     Monitor m_monitor;                         // 0x28..0x4f
 };
 
