@@ -1072,6 +1072,21 @@ behavior = "Once a frame: grabs first (two fighters that grab each other both mi
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/HudSub_06"
+band = 3
+reason = "five sprites, largest function 0x148 bytes (#1962)"
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1962: member 06 of HudCockpit, 0x90 bytes, no RTTI. All 8 functions of 0x1401cc9e0-0x1401ccfe7. The destructor is folded with 0x1401ae080 in the block of another class and is only declared."
+scope_functions = ["0x1401cc9e0", "0x1401ccae0", "0x1401ccc30", "0x1401ccc70", "0x1401cccb0", "0x1401ccdc0", "0x1401cce80", "0x1401ccf30"]
+class_recovery = "partial"
+recovery_notes = "#1962: all members are typed; class, member and method names are guesses."
+behavior = "A gauge that plays an opening of 55 frames and then follows a value from 0 to 100 by a fifth of the difference per call. Below 30 a further sprite is shown, and the last sprite is placed at the end of the gauge."
+elapsed_hours = 0.06
+discoveries = ["#1962: Show is exact when it returns the flags: retail leaves the changed flags in eax. The caller does not use them. HudSub_07::Show has the same difference.", "#1962: constructor: the last loop has an unsigned char counter, as xw-5 found for HudSub_07 (#1954)."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/HudSub_34"
 band = 4
 reason = "#1953: 18 functions, the largest with 1840 bytes, two jump tables."

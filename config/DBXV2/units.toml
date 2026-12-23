@@ -177,6 +177,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/HudSub_06"
+complete = true
+inline_level = 2
+functions = [
+  "0x1401cc9e0", "0x1401ccae0", "0x1401ccc30", "0x1401ccc70",
+  "0x1401cccb0", "0x1401ccdc0", "0x1401cce80", "0x1401ccf30",
+]
+
+[[unit]]
 name = "Game/Battle/HudSub_09"
 complete = false
 inline_level = 2
