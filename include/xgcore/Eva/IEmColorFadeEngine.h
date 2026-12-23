@@ -5,18 +5,21 @@ namespace XG {
 namespace Eva {
 class EmDrawContext;
 class EmMaterialContainer;
+// GUESS: names. One running color fade of the engine.
 class ColorFadeEffect {
 public:
+    // Moves the fade on by the step of SetDelta and drops the finished parts.
     virtual void Update() = 0;
     virtual void Draw(EmDrawContext* context) = 0;
     virtual void Stop() = 0;
     virtual void SetDelta(float delta) = 0;
-    virtual void vf04() = 0;
-    virtual void vf05() = 0;
+    virtual void SetEnable(int enable) = 0;
+    virtual float GetDelta() const = 0;
     virtual int IsFinished() const = 0;
+    virtual int IsVisible() const = 0;
+    virtual ~ColorFadeEffect() {}
 };
 struct ColorFadeEffectDescription;
-struct ColorFadeTarget;
 
 // GUESS: type/field names. The interface passes two 32-bit pool counts.
 struct ColorFadeCounts {
@@ -26,21 +29,22 @@ struct ColorFadeCounts {
 
 // GUESS: service names, opaque pointee types and const qualifiers. The complete
 // 19-slot order/argument ABIs follow the concrete table and bodies in #397.
-// Effect, pool and material-callback implementations are still external.
 class XGCORE_API IEmColorFadeEngine {
 public:
     IEmColorFadeEngine();
     IEmColorFadeEngine(const IEmColorFadeEngine&);
     virtual void Uninstantiate();
     virtual ~IEmColorFadeEngine();
-    virtual int Initialize(const ColorFadeCounts* counts) = 0;
+    // Uses memory of GetStorageSize bytes, or takes its own from the heap without it.
+    virtual int Initialize(const ColorFadeCounts* counts, void* memory) = 0;
     virtual void Finalize() = 0;
     virtual ColorFadeEffect* CreateEffect(const ColorFadeEffectDescription* description) = 0;
     virtual void RemoveEffect(ColorFadeEffect* effect) = 0;
     virtual void ResetEffects() = 0;
+    virtual void StopEffects() = 0;
     virtual void UpdateEffects() = 0;
-    virtual void ResetActiveEffects() = 0;
-    virtual void ApplyFirstActiveEffect(ColorFadeTarget* target) = 0;
+    // Draws the visible effect of the highest priority.
+    virtual void DrawEffect(EmDrawContext* context) = 0;
     virtual void RegisterMaterialCallbacks(EmMaterialContainer* container, int flags) = 0;
     virtual void UnregisterMaterialCallbacks(EmMaterialContainer* container) = 0;
     virtual unsigned int GetStorageSize(const ColorFadeCounts* counts) const = 0;
