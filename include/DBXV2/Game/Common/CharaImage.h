@@ -76,7 +76,7 @@ private:
         }
         return 0;
     }
-    const CharaImageFile* GetFile(unsigned int index) const { return index > FILE_NUM - 1 ? nullptr : m_data[index]; }
+    const CharaImageFile* GetFile(int index) const { return index >= 0 && index < FILE_NUM ? m_data[index] : nullptr; }
 
     Battle::CharacterFileTable m_files;     // +0x08
     const CharaImageFile* m_data[FILE_NUM];  // +0x28
