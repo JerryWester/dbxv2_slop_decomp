@@ -13763,7 +13763,7 @@ module = "DBXV2"
 name = "Game/Battle/HudSub_13"
 band = 3
 reason = "#1941: 14 functions, the largest with 975 bytes; sprite tables, three texts and a small state machine."
-deferred_reason = "#1941: the constructor clears the three HudText with memset before it constructs them, which cl does for a class whose default constructor is implicit; HudText has a written one (unit HudText, #1931). UpdateCounts: retail passes vZero to HudText::PlaceHtml by address, so its position is a reference there (31.7% instead of 16.2% with that declaration), and expands wmemcmp of the string comparison. Release: the order of the two pointer steps. UpdateTimes: rax and rcx exchanged in the last part of the unrolled loop."
+deferred_reason = "#1941: the constructor clears the three HudText with memset before it constructs them, which cl does for a class whose default constructor is implicit; HudText has a written one (unit HudText, #1931). UpdateCounts (31.7% since the position of HudText::PlaceHtml is a reference, #1944): retail expands wmemcmp of the string comparison. Release: the order of the two pointer steps. UpdateTimes: rax and rcx exchanged in the last part of the unrolled loop."
 scope_reviewed = true
 layout_known = true
 scope_notes = "#1941: member of HudCockpit at +0x1a8d0, 0x368 bytes, no RTTI. The functions 0x1401d9700-0x1401daa5c; 0x1401d99f0 and 0x1401d9a20 are the array destructor calls that the compiler makes for the unwinding of the constructor."
@@ -13836,7 +13836,7 @@ recovery_notes = "#1931: 12 bodies written, 10 exact. The real class name is unk
 behavior = "A text of the battle HUD placed at a sprite node: takes position, color and scale of the node, limits the width to the polygon of the node, applies the alignment and draws it through the movie library. The text can be plain or with markup and padded with a space on both sides."
 elapsed_hours = 0.2
 iterations = 30
-discoveries = ["#1931: tried for Init without effect on the inlining: append against +=, nested conditions, a switch over the kind, a helper that returns the string, /Ob1. None is kept.", "#1931: a local copy of the vertex coordinate and an unsigned char counter give the retail loop over the four polygon vertices; with an int counter cl unrolls it.", "#1931: replaces the caller view TtlHudText; HudCockpit.h has the alias HudSub_33. EmSpritePolygon::GetVertices is an export of xgcore and is only declared."]
+discoveries = ["#1944: the position of PlaceHtml is a const reference: the callers 0x1401da780, 0x1401d8940 and HudSub_14 (two calls, read by xw-3) pass it by address. That of Place stays a value (TtlHudCommandSkip::UpdateState). Both stay exact.", "#1931: tried for Init without effect on the inlining: append against +=, nested conditions, a switch over the kind, a helper that returns the string, /Ob1. None is kept.", "#1931: a local copy of the vertex coordinate and an unsigned char counter give the retail loop over the four polygon vertices; with an int counter cl unrolls it.", "#1931: replaces the caller view TtlHudText; HudCockpit.h has the alias HudSub_33. EmSpritePolygon::GetVertices is an export of xgcore and is only declared."]
 deferred_reason = "InitHtml and Init differ only in what cl inlines: retail calls wstring::append(const wchar_t*) and the destructor there, but expands both in SetHtmlText and SetText. With extern template declarations of the two members InitHtml and Init are exact, but SetHtmlText and SetText are lost. A source form is needed that makes cl decide differently within one unit."
 
 [[unit]]
