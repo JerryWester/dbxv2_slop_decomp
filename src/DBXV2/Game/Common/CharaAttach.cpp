@@ -601,17 +601,24 @@ void CharaAttach::SetSubBuffer(int type, const int* index) {
     BuildMaterialGroups();
 }
 
+// GUESS: name. Gives the sub buffer its defaults back. A function of its own:
+// only then does the compiler expand the constructor of the parameters.
+static inline void ResetSubBufferDraw(const int* index) {
+    Scene* scene = Scene::GetInstancePtr();
+    if (scene == nullptr) return;
+    int buffer = *index;
+    if (buffer < 0) return;
+    CharaSubBufferDrawParam param;
+    scene->SetCharaSubBufferDraw(buffer, param);
+}
+
 void CharaAttach::ResetSubBuffer() {
     if (!m_toon) return;
     if (AttachResource* resource = m_resource) {
         resource->ResetToonFlags();
         SubBufferFunctor* functor = static_cast<SubBufferFunctor*>(resource->GetFunctor(1));
         if (functor != nullptr) {
-            Scene* scene = Scene::GetInstancePtr();
-            if (scene != nullptr) {
-                int index = functor->m_index;
-                if (index >= 0) scene->SetCharaSubBufferDraw(index, CharaSubBufferDrawParam());
-            }
+            ResetSubBufferDraw(&functor->m_index);
             functor->m_index = -1;
         }
     }
