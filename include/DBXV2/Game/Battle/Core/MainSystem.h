@@ -304,7 +304,8 @@ struct MainSystemSession {
     int m_kind0c;
     unsigned char m_pad10[0x04];
     int m_value14;
-    unsigned char m_pad18[0x14];
+    int m_value18;
+    unsigned char m_pad1c[0x10];
     int m_split2c;            // two players on one screen
     int m_online30;
     int m_value34;

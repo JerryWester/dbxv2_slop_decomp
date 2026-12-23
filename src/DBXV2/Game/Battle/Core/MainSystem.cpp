@@ -1,11 +1,13 @@
 #include "Game/Battle/Core/MainSystem.h"
 #include "Eva/EmMath.h"
 #include "Game/Common/Message/TextDrawManager.h"  // before windows.h, which defines "interface"
+#include "Game/Battle/BattleUtil.h"
 #include "Game/Battle/CameraManager.h"
 #include "Game/Battle/CameraSsp.h"
 #include "Game/Battle/CombinationManager.h"
 #include "Game/Common/CommonSceneShadow.h"
 #include "Game/Battle/Command.h"
+#include "Game/Battle/Core/BtlStats.h"
 #include "Game/Battle/EventFriendShipResource.h"
 #include "Game/Battle/FpfOperator.h"
 #include "Game/Battle/Hit.h"
@@ -16,7 +18,9 @@
 #include "Game/Battle/CharacterFileTable.h"
 #include "Game/Battle/MobAction.h"
 #include "Game/Battle/MobCharacterFiles.h"
+#include "Game/Battle/MobSkillSeal.h"
 #include "Game/Battle/MobSound.h"
+#include "Game/Battle/MobStateUtil.h"
 #include "Game/Battle/NeDbState.h"
 #include "Game/Battle/NeSystemCamera.h"
 #include "Game/Battle/NeSystemLock.h"
@@ -331,9 +335,16 @@ public:
     } m_flagsc8;
     unsigned char unk0d0[0x3e4 - 0xd0];
     int m_mvp3e4;
-    unsigned char unk3e8[0x908 - 0x3e8];
+    unsigned char unk3e8[0x468 - 0x3e8];
+    const short* m_stages468;       // 16 of them, -1 for none (GUESS)
+    unsigned char unk470[0x908 - 0x470];
     MainSystemQuestDemo* m_demo908;
-    unsigned char unk910[0x960 - 0x910];
+    unsigned char unk910[0x918 - 0x910];
+    struct FrameObjects* m_objects918;
+    unsigned char unk920[0x930 - 0x920];
+    struct FrameRoom* m_room930;
+    struct FrameErode* m_erode938;
+    unsigned char unk940[0x960 - 0x940];
     MainSystemQuestList* m_list960;
     unsigned char unk968[0x990 - 0x968];
     MainSystemQuestPart* m_part990;
@@ -341,6 +352,8 @@ public:
     MainSystemQuestPart* m_part9a0;
     unsigned char unk9a8[0xa00 - 0x9a8];
     MainSystemQuestPart* m_partA00;
+    struct FrameRules* m_rulesA08;
+    struct FrameBosses* m_bossesA10;
 };
 extern MainSystemQuest* g_1415681b8;
 
@@ -5779,6 +5792,1647 @@ void MainSystem::Job1685B0(Job::HandlePrefix* job) {
         }
     }
     NEXT_JOB(2, Job1689A0);
+}
+
+// What JobFrame uses of the other parts. GUESS: all names; a name with an address was not looked into.
+#define XG_FRAME_SLOTS4(n) virtual void n##0(); virtual void n##1(); virtual void n##2(); virtual void n##3();
+#define XG_FRAME_SLOTS8(n) XG_FRAME_SLOTS4(n) virtual void n##4(); virtual void n##5(); virtual void n##6(); virtual void n##7();
+#define XG_FRAME_SLOTS16(n) XG_FRAME_SLOTS8(n##a) XG_FRAME_SLOTS8(n##b)
+
+struct FrameRules {
+    XG_FRAME_SLOTS16(u0) XG_FRAME_SLOTS4(u1)
+    virtual int vf20(int fighter);
+    virtual int vf21(int fighter);
+    virtual float vf22(int fighter);
+};
+struct FrameMode {
+    XG_FRAME_SLOTS16(u0) virtual void vf16(); virtual void vf17();
+    virtual int GetRule();
+};
+struct FrameEscort {
+    XG_FRAME_SLOTS16(u0) XG_FRAME_SLOTS4(u1) virtual void vf20();
+    virtual int GetKind();
+};
+// A fighter of a quest.
+struct FrameCast {
+    XG_FRAME_SLOTS16(u0) XG_FRAME_SLOTS16(u1)
+    XG_FRAME_SLOTS4(u2) virtual void vf36();
+    virtual Mob* GetMob();
+    virtual void vf38(); virtual void vf39();
+    XG_FRAME_SLOTS16(u4) XG_FRAME_SLOTS16(u5) XG_FRAME_SLOTS8(u7) XG_FRAME_SLOTS4(u8)
+    virtual void vf84(); virtual void vf85(); virtual void vf86();
+    virtual int GetStage();
+
+    int GetPlayerIndex();                      // 0x1407de420
+    int IsLocalTurn();                         // 0x1407de9b0
+
+    unsigned char unk008[0x30];
+    const char* m_data38;                      // the name is at +8
+    unsigned char unk040[0x29c];
+    int m_changesStage2dc;
+    unsigned char unk2e0[0x18];
+    unsigned int m_flags2f8;
+    unsigned char unk2fc[0x08];
+    unsigned int m_flags304;
+    float m_health308;
+    unsigned char unk30c[0x08];
+    float m_maxHealth314;
+    unsigned char unk318[0x40];
+    int m_state358;
+};
+struct FrameQuest {
+    int GetLeader(int side);                   // 0x1401183f0
+    FrameCast* FindCast(int event);            // 0x14006a7a0
+    int sub_14080f550(int stage);
+    int sub_14080f310(int fighter);            // can be revived
+    Mob* sub_140813f80(int fighter);
+};
+#define FRAME_QUEST(quest) (reinterpret_cast<FrameQuest*>(quest))
+FrameCast* sub_1408147f0(Mob* mob);
+int sub_140816c90();                           // whether a quest runs
+int sub_140816f80();
+int sub_140817db0();
+int sub_140818a20(int player);
+int sub_140818df0(int feature);
+int sub_14080ab20(const char* code);
+int sub_14080ab50(const char* code);
+const wchar_t* sub_1408199b0(int stage, int side);
+const wchar_t* sub_140815640(wchar_t* buffer, int count);
+void sub_140618390(std::wstring* name, int chara, int costume, int fighter, int arg);
+
+struct FrameTarget {
+    XG_FRAME_SLOTS8(u0) virtual void vf08(); virtual void vf09(); virtual void vf10();
+    virtual const Eva::EmVector* GetPosition();
+    virtual void vf12();
+    virtual const Eva::EmVector* GetDirection();
+    virtual int IsActive();
+};
+struct FrameGiant {
+    int sub_1400bae70();
+    int sub_1400bae80();
+    int sub_1400baea0();
+};
+struct FrameArea {
+    int IsChanging();                          // 0x1407ca470
+};
+struct FrameRoom {
+    int sub_1408063d0(int fighter);
+};
+struct FrameErode {
+    struct Subject {
+        unsigned char unk00[0x30];
+        int m_level30;
+    };
+    Subject* GetSubject();                     // 0x1402510f0
+};
+struct FrameBosses {
+    FrameCast* sub_14081d950(int part);
+};
+struct FrameBreakables {                       // the same for two kinds of battle
+    int sub_1401a50f0(int part, std::wstring* name, float* value, float* maximum);
+    int sub_14024cca0(int part, std::wstring* name, float* value, float* maximum);
+};
+struct FrameBreakableOwner {
+    FrameBreakables* Get();                    // 0x140361260
+};
+
+// The name in a quest event of one that is met on the stage.
+struct FrameQuestChara {
+    unsigned char unk00[0xa8];
+    int m_isKeya8;
+    std::string m_nameb0;
+};
+struct FrameMobSpec {
+    int GetResult();                           // 0x140046ee0
+    FrameQuestChara* GetQuestChara();          // 0x1407e6100
+};
+// A thing that a quest puts on the stage: an item, a character or a ball.
+struct FrameObject {
+    int GetState();                            // 0x14021c260; 0 item, 1 character, 2 ball, 3 goal
+    const Eva::EmVector* GetPosition();        // 0x1403d0e40
+    int IsVisible();                           // 0x1407c1d60
+    int GetCastType();                         // 0x1407c1c30
+    struct Chara {
+        unsigned char unk00[0x18];
+        int m_chara18;
+        int m_costume1c;
+    };
+    unsigned char unk00[0x90];
+    int m_ball90;
+    unsigned char unk94[0x10];
+    int m_casta4;
+    unsigned char unka8[0x20];
+    Chara* m_charac8;
+    int m_isShownd0;
+};
+struct FrameObjects {
+    FrameObject* sub_1408015c0(int index);
+    int sub_1408010f0();
+    int sub_1408010c0(int index);
+    int GetCount() const { return static_cast<int>(m_objects08.size()); }
+    void* unk00;
+    std::vector<FrameObject*> m_objects08;
+};
+
+struct FrameTexts {
+    const wchar_t* sub_140678360(int chara, int costume);  // name of a character
+    const wchar_t* sub_1406786f0(const wchar_t* key);
+    const wchar_t* sub_140678ed0(int stage);               // name of a stage
+};
+struct FrameMenu {
+    FrameTexts* sub_140668cb0();
+};
+extern FrameMenu* g_1415681d0;
+
+// The gates between the stages.
+struct FrameGate {
+    const char* m_name00;
+};
+struct FrameGates {
+    FrameGate* sub_14014af70(int stage, int target);
+    int sub_14014b080(int stage, int target);
+};
+struct FrameMapObject {
+    unsigned char unk00[0xd0];
+    Eva::EmVector m_posd0;
+};
+struct FrameMap {
+    FrameMapObject* sub_140345d30(const char* name) const;
+};
+struct FrameStage {
+    const void* sub_140269890(int marker);
+    unsigned char unk000[0xaa0];
+    std::vector<int> m_partsaa0;               // that can be broken and are shown
+};
+int sub_140337480(const void* marker);
+
+// What the result counts.
+struct FrameResultItem {
+    int m_kind00;
+    int m_id04;
+    int m_count08;
+    int unk0c[2];
+};
+struct FrameResultEntry {
+    unsigned char unk00[0x30];
+};
+struct FrameResult {
+    unsigned char unk000[0xd0];
+    std::vector<FrameResultItem> m_itemsd0;
+    std::vector<FrameResultItem> m_itemse8;
+    unsigned char unk100[0x18];
+    std::vector<FrameResultEntry> m_entries118;
+    std::vector<FrameResultEntry> m_entries130;
+};
+struct FrameResultManager {
+    FrameResult* GetData();                    // 0x140231450
+};
+
+struct FrameTimer {
+    float sub_14017aa90();                     // the whole time
+    float sub_14017aaa0();                     // the time that went by
+};
+struct FramePoints {
+    int sub_1401a1e80(int side);
+    int sub_1401a1e30();
+    int sub_1401a1e10(int fighter);
+    int sub_1401a1530(int fighter);
+    void sub_1401a3a10();
+};
+#define FRAME_POINTS (reinterpret_cast<FramePoints*>(&m_subd5e0))
+struct FrameGrabs {
+    int sub_14014fc40(int fighter);
+};
+struct FrameTraining {
+    void sub_1401014e0(int state, int action, int receiver, unsigned int conditions, unsigned int flags, unsigned int states,
+                       unsigned int buttons, int bacId);
+};
+struct FrameCharaImage {
+    int sub_1402a13b0(int chara, int costume, int form, int arg);
+};
+struct FrameBall {
+    unsigned char unk00[8];
+    int m_owner08;
+    int m_place0c;
+    unsigned char unk10[0x10];
+    Eva::EmVector m_pos20;
+};
+struct FrameBalls {
+    FrameBall* sub_1401f3ba0(int ball);
+};
+
+// The marks of the gates, the characters and the items on the screen.
+struct FrameMarks {
+    void sub_1401e1110(int gate, int isShown);
+    void sub_1401e1130(int gate, const wchar_t* name, int state, int arg, const Eva::EmVector* position, const Eva::EmMatrix* projection,
+                       const Eva::EmMatrix* view);
+    void sub_1401e1a80(int chara, int isNear);
+    void sub_1401e1aa0(int chara, const wchar_t* name, int kind, int isFar, const Eva::EmVector* position, const Eva::EmMatrix* projection,
+                       const Eva::EmMatrix* view, int isActive);
+    void sub_1401e1710(int item, int isNear);
+    void sub_1401e1730(int item, int isFar, const Eva::EmVector* position, const Eva::EmMatrix* projection, const Eva::EmMatrix* view);
+    void sub_1401e1be0(int value, int isOff);
+    float sub_1401e0b30();
+    float sub_1401e0b20();
+};
+// Who is shown on a screen, with the buttons that can be pressed.
+struct FrameHudCast {
+    int GetValueC4();                          // 0x140155d90
+    void sub_1401c0130(int direction);
+};
+struct FrameHudLine {
+    void sub_14017ab30(int flags, int on);
+};
+struct FrameHudSwitch {
+    int sub_1401aed50(int arg);
+};
+struct FrameHud {
+    void sub_1401b8d90(float time);
+    void sub_1401b8d80(int own, int other);
+    void sub_1401b8e30(int points);
+    void sub_1401b8080(float own, float other);
+    void sub_1401b8090(float own, float other);
+    void sub_1401b81e0(int form, int state, int action, int receiver, int changes, unsigned int conditions, unsigned int flags,
+                       unsigned int states, unsigned int buttons, int isNi2, int isBusy, int isHit, unsigned __int64 code);
+    void sub_1401b81f0(int state, int combo, int action, int receiver, unsigned int conditions, unsigned int flags, unsigned int states,
+                       unsigned int buttons, int skillType, int bacId);
+    const wchar_t* sub_1401b50f0(int group, const char* key);
+    FrameHudCast* sub_1401b4e20(int screen);
+    FrameHudLine* sub_1401b5160(int index);
+
+    unsigned char unk00000[0x1ba70];
+    FrameMarks m_marks1ba70;
+    unsigned char unk1ba71[0x1ea60 - 0x1ba71];
+    Eva::EmVector m_pos1ea60;
+    unsigned char unk1ea70[0x1fd90 - 0x1ea70];
+    FrameHudSwitch m_switch1fd90;
+    unsigned char unk1fd91[0x1feb0 - 0x1fd91];
+    unsigned char m_stages1feb0[0x21c60 - 0x1feb0];
+    unsigned char m_target21c60[0x10];
+};
+#define FRAME_HUD (reinterpret_cast<FrameHud*>(m_hud4a58))
+#define FRAME_COCKPIT (reinterpret_cast<HudCockpit*>(m_hud4a58))
+
+struct FrameButton {
+    XG_FRAME_SLOTS4(u0) virtual void vf04();
+    virtual int IsHeld();
+    virtual int IsPressed();
+};
+struct FrameSystem {
+    virtual void vf00(); virtual void vf01(); virtual void vf02();
+    virtual int vf03();
+};
+struct FramePad {
+    FrameButton* m_buttons00[23];
+};
+struct FrameInput {
+    struct Device {
+        int m_kind00;
+        int unk04[4];
+    };
+    unsigned char unk000[0x8d0];
+    Device m_devices8d0[3];
+};
+#define FRAME_INPUT (reinterpret_cast<FrameInput*>(Common::InputMgr::GetInstancePtr()))
+
+void sub_1408564f0(int index, int* first, int* second);
+int sub_1408566d0(int index);
+
+// An item on the stage, the nearest one comes first.
+struct FrameItem {
+    Eva::EmVector m_pos00;
+    float m_distance10;
+    int m_isNear14;
+    int m_isFar18;
+};
+inline bool IsNearer(const FrameItem& a, const FrameItem& b) { return a.m_distance10 < b.m_distance10; }
+
+inline Eva::EmVector FrameSubtract(Eva::EmVector a, const Eva::EmVector& b) {
+    a.v = _mm_sub_ps(a.v, b.v);
+    return a;
+}
+inline float FrameDot(const Eva::EmVector& a) { return a.y * a.y + a.x * a.x + a.z * a.z; }
+// The place that a matrix moves the origin to.
+inline Eva::EmVector FrameTransform(const Eva::EmMatrix& matrix) {
+    const Eva::EmVector zero = Eva::EmMathConst::vZero;
+    const __m128* rows = reinterpret_cast<const __m128*>(&matrix);
+    Eva::EmVector out;
+    out.v = _mm_add_ps(rows[3], _mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_shuffle_ps(zero.v, zero.v, 0x00), rows[0]),
+                                                      _mm_mul_ps(_mm_shuffle_ps(zero.v, zero.v, 0x55), rows[1])),
+                                           _mm_mul_ps(_mm_shuffle_ps(zero.v, zero.v, 0xaa), rows[2])));
+    return out;
+}
+// An angle from 0 to a whole turn.
+inline float FrameTurn(float angle) {
+    float steps = angle * 10430.378f;
+    steps = steps >= 0.0f ? steps + 0.5f : steps - 0.5f;
+    steps = static_cast<float>(static_cast<int>(steps));
+    return static_cast<float>(static_cast<unsigned short>(static_cast<int>(steps))) * 9.58738019e-05f;
+}
+inline bool IsLocalKind(int kind) { return (kind & ~2) == 0; }
+inline int FindPart(int part) {
+    FrameStage* stage = reinterpret_cast<FrameStage*>(dat_1415827e8);
+    if (!stage) return -1;
+    for (unsigned int i = 0; i < static_cast<unsigned int>(stage->m_partsaa0.size()); ++i) {
+        if (stage->m_partsaa0[i] == part) return i;
+    }
+    return -1;
+}
+inline int GetEscorted(MainSystemQuest* quest, int fighter) {
+    if (!sub_140816f80()) return 0;
+    MainSystemQuestPart* part = quest->m_part990;
+    if (!part) part = quest->m_part998;
+    if (!part) part = quest->m_part9a0;
+    return part ? part->vf18(fighter) : 0;
+}
+
+// Job: gives the display over the picture what it shows in this frame. It runs in section 19, after the fighters have moved and thought,
+// and before JobHud moves the display in section 20. The order of a frame is in AddUpdateJobs, AddMobJobs and AddDrawJobs.
+void MainSystem::JobFrame(Job::HandlePrefix* job) {
+    if ((!&m_sub58 || m_sub58.Func0431E0() == -1) && !sub_140155dd0() && (m_flags24 & 1)) return;
+    if (!m_hud4a58) return;
+    CameraManager* manager = CameraManager::GetInstancePtr();
+    Eva::EmCamera* camera = manager->GetCamera();
+    if (!camera) return;
+    const int cameraIndex = manager->GetIndex(nullptr);
+    int isDivided = 0;  // two fighters are shown
+    const int local = m_session7c.GetLocalIndex();
+    if (static_cast<unsigned int>(local) >= 14) return;
+    Mob* localMob = m_players3a58[local];
+    if (!localMob) return;
+    Mob* subject = manager->GetSubject();  // the one that the camera follows
+    if (!subject) {
+        if (m_session7c.IsTimeStopMode() != 1) return;
+        subject = m_players3a58[0];
+        if (!subject) return;
+    }
+
+    // The two fighters that are shown.
+    int first = subject->m_index44;
+    int second = -1;
+    if (m_session7c.m_split2c) {
+        isDivided = 1;
+        const Mob* target = manager->GetTarget();
+        if (target) second = target->m_index44;
+    } else if (m_session7c.m_online30) {
+        MainSystemRoom* room = g_141568310->GetRoom();
+        if (first != local) {
+            // This player only watches the two that fight.
+            isDivided = 1;
+            Mob* other = nullptr;
+            for (int i = 0; i < 14; ++i) {
+                switch (room->GetMemberKind(i)) {
+                case 1:
+                    subject = GetPlayer(static_cast<unsigned int>(i));
+                    first = -1;
+                    if (subject) {
+                        Mob* partner = subject->m_stats0b0.GetPartner();
+                        if (partner) subject = partner;
+                        first = subject->m_index44;
+                    }
+                    break;
+                case 2:
+                    other = GetPlayer(static_cast<unsigned int>(i));
+                    second = -1;
+                    if (other) {
+                        Mob* partner = other->m_stats0b0.GetPartner();
+                        if (partner) other = partner;
+                        second = other->m_index44;
+                    }
+                    break;
+                }
+            }
+            if (!subject) {
+                subject = other;
+                first = second;
+                second = -1;
+            }
+        }
+    }
+    FRAME_COCKPIT->ChangeValueB74(0, first);
+    FRAME_COCKPIT->ChangeValueB74(1, second);
+
+    // The time and the points of the sides.
+    FrameTimer* timer = reinterpret_cast<FrameTimer*>(&m_sub58);
+    FRAME_COCKPIT->SetFlags23a44(4, static_cast<int>(timer->sub_14017aa90()) <= 0);
+    const float whole = timer->sub_14017aa90();
+    FRAME_HUD->sub_1401b8d90(whole - timer->sub_14017aaa0());
+    const int hasSides = m_session7c.Func0928D0();
+    FRAME_COCKPIT->SetFlags23a44(0x40, hasSides);
+    if (hasSides) {
+        const int side = m_session7c.m_players64[local].m_side18;
+        const int otherSide = (side != 2 ? 1 : 0) + 1;
+        const int own = FRAME_POINTS->sub_1401a1e80(side);
+        const int others = FRAME_POINTS->sub_1401a1e80(otherSide);
+        const int points = FRAME_POINTS->sub_1401a1e30();
+        FRAME_HUD->sub_1401b8d80(own, others);
+        FRAME_HUD->sub_1401b8e30(points);
+        float ownMax = 0.0f;
+        float otherMax = 0.0f;
+        float ownHealth = 0.0f;
+        float otherHealth = 0.0f;
+        FrameQuest* leaders = FRAME_QUEST(g_1415681b8);
+        const int ownLeader = leaders->GetLeader(side);
+        const int otherLeader = leaders->GetLeader(otherSide);
+        const FrameCast* cast = leaders->FindCast(ownLeader);
+        if (cast) {
+            ownMax = cast->m_maxHealth314;
+            ownHealth = cast->m_health308;
+        }
+        cast = leaders->FindCast(otherLeader);
+        if (cast) {
+            otherMax = cast->m_maxHealth314;
+            otherHealth = cast->m_health308;
+        }
+        FRAME_HUD->sub_1401b8080(ownMax, otherMax);
+        FRAME_HUD->sub_1401b8090(ownHealth, otherHealth);
+    }
+
+    // Where the camera looks, for the radar.
+    const Eva::EmMatrix* projection = &camera->GetProjectionMatrix();
+    const Eva::EmMatrix* view = &camera->GetViewMatrix();
+    const Eva::EmVector& position = camera->GetPosition();
+    const Eva::EmVector look = FrameSubtract(camera->GetInterest(), position);
+    FRAME_COCKPIT->SetValueB90(FrameTurn(atan2f(look.x, look.z)));
+    if (m_session7c.m_split2c) FRAME_COCKPIT->SetFlags23a40(4, 0);
+    int counts[2] = {0, 0};  // fighters of the two sides
+    const int stage = reinterpret_cast<MainSystemStageJobs*>(m_stage4a68)->m_id928;
+    if (manager->GetIndex(nullptr) == 1) {
+        const int isOff = manager->GetValue98() == 0 ? 1 : 0;
+        FRAME_HUD->m_marks1ba70.sub_1401e1be0(manager->GetValue9c(), isOff);
+    }
+
+    MainSystemQuest* quest = g_1415681b8;
+    FrameObjects* objects = nullptr;
+    int isHidden = 0;  // the display of the stages is over the controls (GUESS)
+
+    // The stages of a quest, the gates between them, and what stands on this one.
+    if (m_session7c.m_mode04 == 1) {
+        const int kind = m_session7c.m_value14;
+        const int number = m_session7c.m_value18;
+        HudSub_29* map = reinterpret_cast<HudSub_29*>(FRAME_HUD->m_stages1feb0);
+        FrameMarks* marks = &FRAME_HUD->m_marks1ba70;
+        map->SetModeText(kind, number);
+        if (kind == 16) {
+            map->ShowText9(kind, number);
+        } else {
+            map->ShowText1(kind, number);
+            map->ShowText4(kind, number);
+        }
+
+        std::vector<int> stages;
+        if (sub_140816c90()) {
+            const short* ids = quest->m_stages468;
+            if (ids) {
+                for (unsigned int i = 0; i < 16; ++i) {
+                    const int id = ids[i];
+                    if (id >= 0 && stages.size() <= 4) stages.push_back(id);
+                }
+            }
+        } else {
+            stages.push_back(stage);
+        }
+        int isSpecial = 0;  // a rule of the quest shows a stage of its own
+        if (g_14157f2b8->m_mode14 == 1) {
+            const int fighter = localMob->m_index44;
+            MainSystemQuest* rules = g_1415681b8;
+            if (rules && rules->IsPartKind3() && !rules->Func1561A0(fighter) &&
+                !(rules->m_rulesA08 && rules->m_rulesA08->vf21(fighter)) && rules->m_rulesA08) {
+                isSpecial = rules->m_rulesA08->vf20(fighter);
+            }
+        }
+        std::vector<HudSub_29::GroupInput> groups;
+        groups.reserve(4);
+        int count = 1;
+        if (isSpecial) {
+            HudSub_29::GroupInput group;
+            group.id = -1;
+            group.links.reserve(4);
+            group.id = 99;
+            groups.push_back(group);
+            stages.clear();
+            stages.push_back(99);
+        } else {
+            count = static_cast<int>(stages.size());
+            for (int i = 0; i < count; ++i) {
+                HudSub_29::GroupInput group;
+                group.id = -1;
+                group.links.reserve(4);
+                group.id = stages[i];
+                for (int j = 0; j < count; ++j) {
+                    FrameGates* gates = reinterpret_cast<FrameGates*>(&m_sub6f38);
+                    const FrameGate* gate = gates->sub_14014af70(stages[i], stages[j]);
+                    const int lock = gates->sub_14014b080(stages[i], stages[j]);
+                    if (gate && !lock) group.links.push_back(stages[j]);
+                }
+                groups.push_back(group);
+            }
+        }
+        map->SetGroups(groups);
+
+        // What was found so far. Only the counts are shown.
+        int found[4] = {0, 0, 0, 0};
+        const FrameResult* result = reinterpret_cast<FrameResultManager*>(m_result4a88)->GetData();
+        for (unsigned int i = 0; i < result->m_itemsd0.size(); ++i) {
+            const FrameResultItem& item = result->m_itemsd0[i];
+            if (item.m_kind00 < 0) continue;
+            if (item.m_kind00 <= 5) found[1] += item.m_count08;
+            else if (item.m_kind00 == 6) found[3] += item.m_count08;
+            else if (item.m_kind00 == 8) found[2] += item.m_count08;
+        }
+        for (unsigned int i = 0; i < result->m_itemse8.size(); ++i) {
+            const FrameResultItem& item = result->m_itemse8[i];
+            if (item.m_kind00 < 0) continue;
+            if (item.m_kind00 <= 5) found[1] += item.m_count08;
+            else if (item.m_kind00 == 6) found[3] += item.m_count08;
+            else if (item.m_kind00 == 8) found[2] += item.m_count08;
+        }
+        found[0] = static_cast<int>(result->m_entries118.size()) + static_cast<int>(result->m_entries130.size());
+        const wchar_t* names[4];
+        names[0] = FRAME_HUD->sub_1401b50f0(0, "BHD_STR_00_000");
+        names[1] = FRAME_HUD->sub_1401b50f0(0, "BHD_STR_00_003");
+        names[2] = FRAME_HUD->sub_1401b50f0(0, "BHD_STR_00_001");
+        names[3] = FRAME_HUD->sub_1401b50f0(0, "BHD_STR_00_002");
+        if (kind != 16) {
+            for (int i = 0; i < 4; ++i) {
+                map->SetGroupName(i, names[i]);
+                map->SetGroupNumber(i, found[i]);
+            }
+        }
+        isHidden = map->HasFlags(1) ? 0 : 1;
+
+        // The gates of this stage.
+        for (int i = 0; i < 4; ++i) marks->sub_1401e1110(i, 0);
+        for (int i = 0; i < 5; ++i) {
+            const Eva::EmVector zero = Eva::EmMathConst::vZero;
+            FRAME_COCKPIT->SetPosition42a0(i, 0, 0, &zero);
+        }
+        int gateCount = 0;
+        for (int i = 0; i < count; ++i) {
+            HudSub_29::GroupInput group;
+            group.id = -1;
+            group.links.reserve(4);
+            group.id = stages[i];
+            int shown = 0;
+            for (int j = 0; j < count; ++j) {
+                const int target = stages[j];
+                FrameGates* gates = reinterpret_cast<FrameGates*>(&m_sub6f38);
+                const FrameGate* gate = gates->sub_14014af70(group.id, target);
+                if (!gate) continue;
+                int state = 0;
+                const int lock = gates->sub_14014b080(group.id, target);
+                switch (lock) {
+                case 1:
+                    state = 1;
+                    break;
+                case 2:
+                    state = 2;
+                    break;
+                }
+                map->SetRelation(group.id, target, state);
+                if (group.id != stage || group.id == target) continue;
+                const FrameMap* world = static_cast<int>(g_141587a58.size()) > 0 ? static_cast<const FrameMap*>(g_141587a58[0]) : nullptr;
+                const FrameMapObject* object = world->sub_140345d30(gate->m_name00);
+                if (!object) continue;
+                const int mark = shown++;
+                if (shown >= 4) continue;
+                int wait = 0;
+                if (lock == 2) wait = FRAME_QUEST(quest)->sub_14080f550(target);
+                const Eva::EmVector* position = &object->m_posd0;
+                marks->sub_1401e1110(mark, 1);
+                const wchar_t* name = g_1415681d0->sub_140668cb0()->sub_140678ed0(target);
+                if (m_session7c.Func0928D0()) name = sub_1408199b0(target, m_session7c.m_players64[local].m_side18);
+                marks->sub_1401e1130(mark, name, wait, 0, position, projection, view);
+                if (lock == 2) {
+                    const Eva::EmVector pos = *position;
+                    FRAME_COCKPIT->SetPosition42a0(gateCount, 1, wait, &pos);
+                }
+                ++gateCount;
+            }
+        }
+
+        // The characters and the items of the quest.
+        for (int i = 0; i < 6; ++i) marks->sub_1401e1a80(i, 0);
+        objects = quest->m_objects918;
+        if (objects) {
+            std::vector<FrameItem> items;
+            int charaCount = 0;
+            for (int i = 0; i < objects->GetCount(); ++i) {
+                FrameObject* object = objects->sub_1408015c0(i);
+                if (!object) continue;
+                Eva::EmVector pos = *object->GetPosition();
+                const float distance = FrameDot(FrameSubtract(pos, localMob->m_pos1a70));
+                const float farRange = marks->sub_1401e0b30();
+                const int isFar = distance > farRange * farRange ? 1 : 0;
+                const float nearRange = marks->sub_1401e0b20();
+                const int isNear = distance > nearRange * nearRange ? 0 : 1;
+                switch (object->GetState()) {
+                case 1: {
+                    const int mark = charaCount++;
+                    if (charaCount >= 6 || !object->IsVisible()) break;
+                    const int costume = object->m_charac8 ? object->m_charac8->m_costume1c : 0;
+                    const int chara = object->m_charac8 ? object->m_charac8->m_chara18 : -1;
+                    const wchar_t* name = g_1415681d0->sub_140668cb0()->sub_140678360(chara, costume);
+                    wchar_t buffer[64];
+                    if (sub_1402900c0(object->m_charac8 ? object->m_charac8->m_chara18 : -1)) {
+                        // A character that a player made: the event has its name.
+                        unsigned char* cast = static_cast<unsigned char*>(g_1415681b8->GetListEntry(object->m_casta4));
+                        if (cast) {
+                            FrameMobSpec* spec = reinterpret_cast<FrameMobSpec*>(cast + 0x40);
+                            if (spec->GetResult() >= 0) {
+                                const FrameQuestChara* data = spec->GetQuestChara();
+                                if (data && !data->m_nameb0.empty()) {
+                                    const std::string text(data->m_nameb0.c_str());
+                                    mbstowcs(buffer, text.c_str(), 64);
+                                    name = data->m_isKeya8 ? g_1415681d0->sub_140668cb0()->sub_1406786f0(buffer) : buffer;
+                                }
+                            }
+                        }
+                    }
+                    pos.y += 1.0f;
+                    const int type = object->GetCastType();
+                    int isActive = 1;
+                    const FrameCast* cast = static_cast<const FrameCast*>(g_1415681b8->GetListEntry(object->m_casta4));
+                    if (cast) isActive = static_cast<unsigned int>(cast->m_state358 - 5) > 1 ? 1 : 0;
+                    marks->sub_1401e1a80(mark, isNear);
+                    marks->sub_1401e1aa0(mark, name, type, isFar, &pos, projection, view, isActive);
+                    break;
+                }
+                case 0: {
+                    pos.y += 0.5f;
+                    FrameItem item;
+                    item.m_distance10 = FrameDot(FrameSubtract(pos, FRAME_HUD->m_pos1ea60));
+                    item.m_isNear14 = isNear;
+                    item.m_isFar18 = isFar;
+                    item.m_pos00 = pos;
+                    items.push_back(item);
+                    break;
+                }
+                }
+            }
+            std::sort(items.begin(), items.end(), IsNearer);
+            int itemCount = 0;
+            for (std::vector<FrameItem>::iterator it = items.begin(); it != items.end(); ++it) {
+                const int mark = itemCount++;
+                if (itemCount >= 6) continue;
+                marks->sub_1401e1710(mark, it->m_isNear14);
+                marks->sub_1401e1730(mark, it->m_isFar18, &it->m_pos00, projection, view);
+            }
+        }
+    }
+
+    // For each screen the buttons that do something now.
+    int isShown = 0;
+    for (int i = 0; i < 3; ++i) {
+        int isOtherLocal = 0;
+        if (m_session7c.m_value40 || m_session7c.m_value44) {
+            Mob* other = GetScreenMob(1);
+            if (other && other->GetControlKind() == 0) isOtherLocal = 1;
+        }
+        Mob* mob;
+        if (i == 1) {
+            if (!m_session7c.m_split2c && !m_session7c.m_value40 && !m_session7c.m_value44) continue;
+            mob = GetScreenMob(1);
+        } else {
+            mob = localMob;
+            if (isDivided) mob = subject;
+        }
+        if (!mob) continue;
+        if (m_session7c.m_online30 && !mob->IsLocalPlayer()) {
+            // Another player is watched.
+            const int screen = manager->GetSubject() != subject ? 1 : 0;
+            FRAME_COCKPIT->Start8200(screen, 4, 0, cameraIndex == 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, -1, -1, -1, -1, -1);
+            FRAME_COCKPIT->Start8e40(screen, local, -1, nullptr, nullptr, nullptr, nullptr);
+            continue;
+        }
+        FramePad* pad = static_cast<FramePad*>(mob->GetPad());
+        if (!pad) continue;
+        FrameHudCast* cast = FRAME_HUD->sub_1401b4e20(i);
+        if (!cast) continue;
+        int isPressed1 = 0;
+        int isPressed2 = 0;
+        int isPressed5 = 0;
+        int isPressed0 = 0;
+        if (pad->m_buttons00[1]) isPressed1 = pad->m_buttons00[1]->IsPressed();
+        if (pad->m_buttons00[2]) isPressed2 = pad->m_buttons00[2]->IsPressed();
+        if (pad->m_buttons00[5]) isPressed5 = pad->m_buttons00[5]->IsPressed();
+        if (pad->m_buttons00[0]) isPressed0 = pad->m_buttons00[0]->IsPressed();
+        pad->m_buttons00[3]->IsHeld();
+        int canChoose = 1;
+        if (g_14157f2b8->m_mode14 == 1) canChoose = sub_140817db0();
+
+        const int state = cast->GetValueC4();
+        if (state == 1 || state == 2 || isHidden) {
+            isShown = 1;
+        } else if (!isDivided && !m_session7c.m_value40 && !m_session7c.m_value44 && canChoose && mob->vf62()) {
+            // It is beaten and can be helped or can choose what to do.
+            int isSameSide = 0;
+            const Mob* aimed = mob->GetAimed();
+            if (aimed) isSameSide = sub_140156480(mob->m_index44, aimed->m_index44);
+            FRAME_COCKPIT->Start8200(i, 3, 0, isDivided, isSameSide, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, -1, -1, -1, -1, -1);
+            isShown = 1;
+            if (isPressed1) cast->sub_1401c0130(0);
+            else if (isPressed2) cast->sub_1401c0130(1);
+            else if (isPressed5) cast->sub_1401c0130(2);
+            else if (isPressed0) cast->sub_1401c0130(3);
+        } else if (m_session7c.m_value40 && !isOtherLocal && i == 1) {
+            FRAME_COCKPIT->Start8200(1, -1, 0, isDivided, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, -1, -1, -1, -1, -1);
+        } else if (m_session7c.m_value44 && (isOtherLocal ? i == 0 : i == 1)) {
+            FRAME_COCKPIT->Start8200(i, -1, 0, isDivided, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, -1, -1, -1, -1, -1);
+        } else {
+            FrameButton* skills = pad->m_buttons00[3];
+            FrameButton* keys = pad->m_buttons00[22];  // the same with a keyboard (GUESS)
+            const int canAct = !((mob->m_flags78 >> 4) & 1);
+            int isKeyboard = 0;
+            if (canAct && !isDivided && !reinterpret_cast<FrameSystem*>(ao::System::GetInstance())->vf03() &&
+                ((skills && skills->IsHeld()) || (keys && keys->IsHeld() && Common::InputMgr::GetInstancePtr()->GetControlType() == 2))) {
+                if (skills && skills->IsHeld() && keys && keys->IsHeld()) {
+                    isKeyboard = Common::InputMgr::GetInstancePtr()->GetControlType() != 2 ? 1 : 0;
+                }
+                if (keys && keys->IsHeld() && Common::InputMgr::GetInstancePtr()->GetControlType() == 2) isKeyboard = 1;
+                const int hasSkill = mob->GetSkillType() != -1 ? 1 : 0;
+                int can[9] = {0, 0, 0, 0, 0, 0, 0, 0, 0};
+                if (!(mob->m_flags78 & 0x20) && FRAME_HUD->m_switch1fd90.sub_1401aed50(1)) {
+                    can[0] = mob->CanUseSkill(0, 0);
+                    can[1] = mob->CanUseSkill(1, 0);
+                    can[2] = mob->CanUseSkill(2, 0);
+                    can[3] = mob->CanUseSkill(3, 0);
+                    can[4] = mob->CanUseSkill(4, 0);
+                    can[5] = mob->CanUseSkill(5, 0);
+                    can[6] = mob->CanUseSkill(6, 0);
+                    can[7] = mob->CanUseSkill(8, 0);
+                    can[8] = mob->CanUseSkill(8, 1);
+                }
+                int uses[7] = {-1, -1, -1, -1, -1, -1, -1};
+                if (g_14157f0b8) {
+                    const BtlStatsRecord* record = reinterpret_cast<BtlStats*>(g_14157f0b8)->GetRecord(mob->m_index44);
+                    uses[0] = record->m_super908[0];
+                    uses[1] = record->m_super908[1];
+                    uses[2] = record->m_super908[2];
+                    uses[3] = record->m_super908[3];
+                    uses[4] = record->m_ultimate918[0];
+                    uses[5] = record->m_ultimate918[1];
+                    uses[6] = record->m_evasive920;
+                }
+                FRAME_COCKPIT->Start8200(i, 0, isKeyboard, isOtherLocal, hasSkill, can[0], can[1], can[2], can[3], can[4], can[5], can[6],
+                                         can[7], can[8], uses[0], uses[1], uses[2], uses[3], uses[4], uses[5], uses[6]);
+                isShown = 1;
+            } else if (canAct && isDivided &&
+                       ((skills && skills->IsHeld()) || (keys && keys->IsHeld() && FRAME_INPUT->m_devices8d0[i].m_kind00 == 8))) {
+                if (skills && skills->IsHeld() && keys && keys->IsHeld()) {
+                    isKeyboard = FRAME_INPUT->m_devices8d0[i].m_kind00 != 8 ? 1 : 0;
+                }
+                if (keys && keys->IsHeld() && FRAME_INPUT->m_devices8d0[i].m_kind00 == 8) isKeyboard = 1;
+                const int hasSkill = mob->GetSkillType() != -1 ? 1 : 0;
+                int can[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+                if (!(mob->m_flags78 & 0x20) && FRAME_HUD->m_switch1fd90.sub_1401aed50(1)) {
+                    can[0] = mob->CanUseSkill(0, 0);
+                    can[1] = mob->CanUseSkill(1, 0);
+                    can[2] = mob->CanUseSkill(2, 0);
+                    can[3] = mob->CanUseSkill(3, 0);
+                    can[4] = mob->CanUseSkill(4, 0);
+                    can[5] = mob->CanUseSkill(5, 0);
+                    can[6] = mob->CanUseSkill(6, 0);
+                    can[7] = mob->CanUseSkill(8, 0);
+                }
+                int uses[7] = {-1, -1, -1, -1, -1, -1, -1};
+                if (g_14157f0b8) {
+                    const BtlStatsRecord* record = reinterpret_cast<BtlStats*>(g_14157f0b8)->GetRecord(mob->m_index44);
+                    uses[0] = record->m_super908[0];
+                    uses[1] = record->m_super908[1];
+                    uses[2] = record->m_super908[2];
+                    uses[3] = record->m_super908[3];
+                    uses[4] = record->m_ultimate918[0];
+                    uses[5] = record->m_ultimate918[1];
+                    uses[6] = record->m_evasive920;
+                }
+                // The game leaves out CanUseSkill(8, 1) here, so that the counts are one place too early.
+                FRAME_COCKPIT->Start8200(i, 0, isKeyboard, isDivided, hasSkill, can[0], can[1], can[2], can[3], can[4], can[5], can[6],
+                                         can[7], uses[0], uses[1], uses[2], uses[3], uses[4], uses[5], uses[6], -1);
+                isShown = 1;
+            } else {
+                FRAME_COCKPIT->Start8200(i, -1, 0, isDivided, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, -1, -1, -1, -1, -1);
+            }
+        }
+
+        // The skills, how often each was used, and the form it can change into.
+        const int fighter = mob->m_index44;
+        int form = -1;
+        std::vector<int> ids(9);
+        std::vector<int> isKind2(9);
+        for (int slot = 0; slot < 9; ++slot) {
+            int id = -1;
+            const MobStatsB0::SkillData* skill = mob->m_stats0b0.GetSkills()[slot].m_data00;
+            if (skill) id = static_cast<short>(skill->m_id08);
+            ids[slot] = id;
+            isKind2[slot] = mob->GetSkillKind(slot) == 2 ? 1 : 0;
+            if (slot != 8 || !skill) continue;
+
+            // The awoken skill: the highest form that there is enough ki for.
+            bool isStepwise = false;
+            int costs[3] = {300, 400, 500};
+            switch (id) {
+            case 25005:
+                costs[1] = 300;
+                costs[0] = 100;
+                break;
+            case 25040:
+                costs[1] = -1;
+                costs[0] = 100;
+                break;
+            case 25800:
+            case 26350:
+                isStepwise = true;
+                costs[0] = 500;
+                costs[1] = 500;
+                break;
+            }
+            const int count = skill->m_count3c;
+            const int current = MobStateUtil::GetAuraKind(mob);
+            if (count > 0) {
+                if (current + 1 >= count) {
+                    form = -1;
+                } else {
+                    for (int level = count - 1; level >= 0; --level) {
+                        if (static_cast<unsigned int>(level) >= 3) {
+                            form = -1;
+                            break;
+                        }
+                        if (costs[level] != -1 && mob->HasKi(static_cast<float>(costs[level]))) {
+                            form = level;
+                            if (!isStepwise || level <= current + 1) break;
+                        }
+                    }
+                    if (form == -1 && current == -1) form = 0;
+                    if (form >= count) form = count - 1;
+                    if (form <= current) form = -1;
+                }
+            }
+            const unsigned int isAwoken = mob->m_stats0b0.m_flags00 & 0x10;
+            if (isAwoken && id == 25005 && static_cast<unsigned int>(mob->GetFormKind() - 4) > 2) form = -1;
+            if (isAwoken && id == 27260) {
+                if (current >= 0) form = -1;
+            } else if (id == 27320 || id == 27321) {
+                if (current == -1) {
+                    form = 0;
+                } else if (isAwoken) {
+                    switch (current) {
+                    case 0:
+                        form = 1;
+                        break;
+                    case 1:
+                        form = 1;
+                        break;
+                    case 2:
+                        form = 2;
+                        break;
+                    default:
+                        form = -1;
+                        break;
+                    }
+                }
+            }
+        }
+        std::vector<int> values(8);
+        for (int j = 0; j < 8; ++j) values[j] = sub_1408566d0(j);
+        std::vector<int> amounts(4);
+        for (int j = 0; j < 4; ++j) {
+            int item = -1;
+            int amount = -1;
+            if (!(m_flags24 & 0x4000)) sub_1408564f0(j, &item, &amount);
+            amounts[j] = amount;
+        }
+        FRAME_COCKPIT->Start8e40(i, fighter, form, &ids, &isKind2, &values, &amounts);
+    }
+
+    // The balls and the goals on the radar.
+    {
+        int count = 0;
+        int isBall[7] = {0, 0, 0, 0, 0, 0, 0};
+        if (objects) {
+            for (int i = 0; i < objects->GetCount(); ++i) {
+                FrameObject* object = objects->sub_1408015c0(i);
+                if (!object) continue;
+                switch (object->GetState()) {
+                case 2:
+                    if (object->m_isShownd0) {
+                        const int ball = object->m_ball90;
+                        if (ball >= 0 && ball < 7) isBall[ball] = 1;
+                        ++count;
+                    }
+                    break;
+                case 3: {
+                    const Eva::EmVector pos = *object->GetPosition();
+                    const Eva::EmVector offset = Eva::EmMathConst::vZero;
+                    FRAME_COCKPIT->SetRadarTarget(&pos, &offset);
+                    break;
+                }
+                }
+            }
+            const int marked = objects->sub_1408010f0();
+            if (marked > 0) {
+                count += marked;
+                for (int i = 0; i < marked; ++i) FRAME_COCKPIT->SetRowMark(i, objects->sub_1408010c0(i), 1);
+            }
+        }
+        int isRowShown = 0;
+        if (count > 0 && m_db4a70) {
+            isRowShown = isShown == 0 ? 1 : 0;
+            FrameBalls* balls = static_cast<FrameBalls*>(m_db4a70);
+            int owned[14] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+            for (unsigned int i = 0; i < 7; ++i) {
+                if (!isBall[i]) continue;
+                const FrameBall* ball = balls->sub_1401f3ba0(i);
+                if (ball && static_cast<unsigned int>(ball->m_owner08) <= 13) ++owned[ball->m_owner08];
+            }
+            for (unsigned int i = 0; i < 7; ++i) {
+                const Eva::EmVector* pos = nullptr;
+                Eva::EmVector offset = Eva::EmMathConst::vZero;
+                if (isBall[i]) {
+                    const FrameBall* ball = balls->sub_1401f3ba0(i);
+                    if (ball) {
+                        pos = &ball->m_pos20;
+                        // Several balls of one fighter are shown side by side.
+                        if (static_cast<unsigned int>(ball->m_owner08) <= 13 && owned[ball->m_owner08] >= 2) {
+                            offset.x += (static_cast<float>(ball->m_place0c) - 0.5f) * 8.0f;
+                        }
+                    }
+                }
+                FRAME_COCKPIT->SetRadarOther(i, pos, &offset);
+            }
+        }
+        FRAME_COCKPIT->SetRow(isRowShown, count);
+    }
+    if (m_session7c.m_online30 && !m_session7c.IsPlaying() &&
+        g_141568310->GetRoom()->GetMemberKind(m_session7c.GetLocalIndex()) == 3) {
+        GetScreenMob(0);
+        GetScreenMob(1);
+    }
+
+    // The lines of the fighters. A partner is shown in the place of its owner.
+    const int isFree = m_session7c.m_mode04 == 1 && m_session7c.m_value14 == 1 ? 1 : 0;
+    const int isStory = m_session7c.m_mode04 == 1 && m_session7c.m_value14 == 0 ? 1 : 0;
+    int isStopped = 0;  // time stands still for a fighter
+    int order[14];      // the fighter in each place
+    for (int i = 0; i < 14; ++i) order[i] = i;
+    for (int i = 0; i < 14; ++i) {
+        const Mob* mob = m_players3a58[i];
+        if (mob && static_cast<unsigned int>(mob->m_stats0b0.m_partner300) <= 13) order[i] = mob->m_stats0b0.m_partner300;
+    }
+    if (isStory && order[0] != first) {
+        order[first] = order[0];
+        order[0] = first;
+    }
+
+    // How far the fighter that has to reach something still has to go, in percent (GUESS).
+    {
+        int kind = 0;
+        if (sub_140816f80()) {
+            if (quest->m_part990) kind = reinterpret_cast<FrameEscort*>(quest->m_part990)->GetKind();
+            else if (quest->m_part998) kind = reinterpret_cast<FrameEscort*>(quest->m_part998)->GetKind();
+        }
+        int isFound = 0;
+        float rate = 0.0f;
+        if (kind) {
+            int fighter = 0;
+            for (; fighter < 14; ++fighter) {
+                if (GetEscorted(quest, fighter)) break;
+            }
+            Mob* mob = fighter < 14 ? m_players3a58[fighter] : nullptr;
+            if (mob) {
+                FrameTarget* target = fighter < 8 ? reinterpret_cast<FrameTarget*>(m_objectsd140[fighter]) : nullptr;
+                if (target && !target->IsActive()) target = nullptr;
+                isFound = 1;
+                if (target) {
+                    Eva::EmVector hit = Eva::EmMathConst::vZero;
+                    Eva::EmVector normal = Eva::EmMathConst::vZero;
+                    float fraction = 0.0f;
+                    const Eva::EmVector from = mob->m_pos1a70;
+                    const Eva::EmVector pos = *target->GetPosition();
+                    Eva::EmVector dir = FrameSubtract(*target->GetPosition(), from);
+                    const float length = sqrtf(FrameDot(dir));
+                    if (length != 0.0f) dir.v = _mm_mul_ps(dir.v, _mm_set1_ps(1.0f / length));
+                    Eva::EmVector to;
+                    to.v = _mm_add_ps(_mm_mul_ps(_mm_set1_ps(999.9f), dir.v), target->GetPosition()->v);
+                    float offset = 5.3f;
+                    CastSphere(offset, &pos, &to, 30, &hit, &normal, &fraction);
+                    if (target->GetDirection()->y <= 0.0f) offset = -5.3f;
+                    const float whole = sqrtf(FrameDot(FrameSubtract(from, hit)));
+                    rate = (sqrtf(FrameDot(FrameSubtract(pos, hit))) + offset) / whole * 100.0f;
+                }
+            }
+        }
+        FRAME_COCKPIT->SetSwitch3ae0(kind, isFound, rate);
+    }
+
+    // The action of the fighter that is looked at, and the command it came from (GUESS: for training).
+    {
+        int isOwn = 0;
+        Mob* mob = nullptr;
+        if (m_session7c.m_value40 || m_session7c.m_value44) {
+            isOwn = 1;
+            mob = GetScreenMob(0);
+        } else {
+            const int id = reinterpret_cast<HudSub_34*>(FRAME_HUD->m_target21c60)->GetId();
+            if (static_cast<unsigned int>(id) <= 13) mob = m_players3a58[id];
+        }
+        if (mob) {
+            const Mob* aimed = mob->GetAimed();
+            const BcmEntry* command = &mob->GetCommand()->m_bufferedResultEA0.m_resolvedEntry20;
+            const int skillType = mob->GetSkillType();
+            mob->GetRunningSkillIndex();
+            int isNi2 = mob->m_stats0b0.m_model0c == sub_140290000("NI2") ? 1 : 0;
+            if (mob->GetFormKind() == 0x1a) isNi2 = 1;
+            int isBusy = 0;
+            MainSystem* battle = MainSystem::GetInstancePtr();
+            if (battle && reinterpret_cast<FrameGrabs*>(&battle->m_sub4d78)->sub_14014fc40(mob->m_index44)) isBusy = 1;
+            int isHit = 0;
+            if (mob->m_flags60 & 0x20000) {
+                isHit = 1;
+                mob->m_flags60 &= ~0x20000u;
+            }
+            if (isOwn) {
+                if ((mob->m_flags5c & 0x10) && mob->HasSkillTelemetry()) {
+                    const BcmEntry* used = reinterpret_cast<const BcmEntry*>(mob->GetOverride());
+                    const int state = mob->m_sub11d0.m_state3f0;
+                    const unsigned __int64 code = mob->GetOverrideValue1f0();
+                    const int action = used->m_bacId20;
+                    FRAME_HUD->sub_1401b81e0(mob->GetFormKind(), state, action, used->m_receiverType4c, 0, used->m_activatorConditions18,
+                                             used->m_flags68, used->m_activatorState1c, used->m_buttonMask08, isNi2, isBusy, isHit, code);
+                } else {
+                    const int state = mob->m_sub11d0.m_state3f0;
+                    const unsigned __int64 code = reinterpret_cast<unsigned __int64>(mob->Action().GetActiveSkillData());
+                    const int changes = mob->Action().GetActionChangeCount();
+                    const int action = command->m_bacId20;
+                    FRAME_HUD->sub_1401b81e0(mob->GetFormKind(), state, action, command->m_receiverType4c, changes,
+                                             command->m_activatorConditions18, command->m_flags68, command->m_activatorState1c,
+                                             command->m_buttonMask08, isNi2, isBusy, isHit, code);
+                }
+            } else if (aimed) {
+                if ((mob->m_flags5c & 0x10) && mob->HasSkillTelemetry()) {
+                    const BcmEntry* used = reinterpret_cast<const BcmEntry*>(mob->GetOverride());
+                    const int combo = aimed->m_comboCount1e8c;
+                    const int state = mob->m_sub11d0.m_state3f0;
+                    const int action = used->m_bacId20;
+                    const int type = mob->GetSkillSlotType(mob->GetOverrideSlot());
+                    FRAME_HUD->sub_1401b81f0(state, combo, used->m_bacId20, used->m_receiverType4c, used->m_activatorConditions18,
+                                             used->m_flags68, used->m_activatorState1c, used->m_buttonMask08, type, action);
+                } else {
+                    FRAME_HUD->sub_1401b81f0(mob->m_sub11d0.m_state3f0, aimed->m_comboCount1e8c, command->m_bacId20,
+                                             command->m_receiverType4c, command->m_activatorConditions18, command->m_flags68,
+                                             command->m_activatorState1c, command->m_buttonMask08, skillType, mob->m_sub11d0.m_bacId0b8);
+                }
+            }
+        }
+        FRAME_COCKPIT->SetFlags23a40(0x400, m_session7c.m_value40 || m_session7c.m_value44);
+        Mob* player = GetLocalMob();
+        if (player) {
+            const BcmEntry* command = &player->GetCommand()->m_bufferedResultEA0.m_resolvedEntry20;
+            reinterpret_cast<FrameTraining*>(m_object3bb0)
+                ->sub_1401014e0(player->m_sub11d0.m_state3f0, command->m_bacId20, command->m_receiverType4c,
+                                command->m_activatorConditions18, command->m_flags68, command->m_activatorState1c,
+                                command->m_buttonMask08, player->m_sub11d0.m_bacId0b8);
+        }
+    }
+
+    // The line of a fighter: its bars, its name, what it aims at and what holds it back.
+    for (int number = 0; number < 14; ++number) {
+        int index = number;
+        for (int i = 0; i < 14; ++i) {
+            if (order[i] == number) {
+                index = i;
+                break;
+            }
+        }
+        Mob* mob = m_players3a58[index];
+        if (!mob) {
+            FRAME_COCKPIT->SetFighterValue00(index, 0);
+            continue;
+        }
+        int isLineShown = 1;
+        if (mob->vf65()) {
+            isLineShown = 0;
+            if (isFree && IsLocalKind(mob->GetControlKind())) isLineShown = 1;
+        }
+        if (g_14157f2b8->m_mode14 == 1 && quest) {
+            FrameCast* cast = sub_1408147f0(mob);
+            if (cast) {
+                if (!(cast->m_flags2f8 & 0x200000)) isLineShown = 0;
+                else if (cast->m_flags2f8 & 0x2000) isLineShown = 1;
+                else isLineShown = cast->IsLocalTurn() ? 1 : 0;
+                if (m_session7c.Func0928D0() && !cast->m_state358) isLineShown = 1;
+            }
+        }
+        FRAME_COCKPIT->SetFighterValue00(index, isLineShown);
+
+        // Where the marks of the fighter go.
+        MobStatsB0* stats = &mob->m_stats0b0;
+        MobBody* body = mob->m_body4d8;
+        Eva::EmMatrix matrix;
+        body->vf72(matrix, 1);
+        const Eva::EmVector foot = FrameTransform(matrix);
+        Eva::EmMatrix headMatrix;
+        body->vf72(headMatrix, 2);
+        Eva::EmVector head = FrameTransform(headMatrix);
+        if (mob->m_flags68 & 1) {
+            mob->m_body4d8->vf66(&head, 0);
+            head.y += 1.0f;
+        }
+        const Eva::EmVector center = mob->GetCenterPos();
+
+        // The bars.
+        float health = 0.0f;
+        float ki = 0.0f;
+        float gauge = 0.0f;
+        float gaugeMax;
+        float staminaMax = mob->GetBoostedFactor();
+        float stamina = mob->GetStaminaRate() * staminaMax;
+        const float* giant = nullptr;
+        const float* giant2 = nullptr;
+        const float* giant3 = nullptr;
+        // Of the class of the mode.
+        const float* rest = reinterpret_cast<const float*>(reinterpret_cast<const unsigned char*>(mob) + 0x66e0);
+        if (mob->m_mode40 == 1) {
+            FRAME_COCKPIT->SetFighterValueC0(index, 1);
+            giant = rest;
+            gaugeMax = giant[0x12];
+        } else if (mob->m_mode40 == 2) {
+            FRAME_COCKPIT->SetFighterValueC0(index, 1);
+            giant2 = rest;
+            gaugeMax = giant2[0x12];
+            if (mob->Func0BC3B0()) FRAME_COCKPIT->SetFighterValueF4(index, 1);
+            else FRAME_COCKPIT->SetFighterValueF4(index, 0);
+        } else if (mob->m_mode40 == 3) {
+            giant3 = rest;
+            gaugeMax = giant3[0];
+            FRAME_COCKPIT->SetFighterValueF4(index, 0);
+            const int third = reinterpret_cast<FrameGiant*>(mob)->sub_1400bae80();
+            const int second = reinterpret_cast<FrameGiant*>(mob)->sub_1400bae70();
+            FRAME_COCKPIT->SetFighterValuesF8(index, reinterpret_cast<FrameGiant*>(mob)->sub_1400baea0(), second, third);
+        } else {
+            FRAME_COCKPIT->SetFighterValueC0(index, 0);
+            gaugeMax = stats->m_factor0c0;
+        }
+
+        // The times of what makes it stronger or weaker: -1 lasts for good, 180 when no time is given.
+        float time0 = 0.0f;
+        float time1 = 0.0f;
+        float time2 = 0.0f;
+        int level2 = 0;
+        float timeA = 0.0f;
+        float timeB = 0.0f;
+        float timeC = 0.0f;
+        if (!mob->vf62()) {
+            health = stats->m_value50;
+            ki = stats->m_ki05c;
+            if (giant) gauge = giant[0x13];
+            else if (giant2) gauge = giant2[0x13];
+            else if (giant3) gauge = giant3[1];
+            else gauge = stats->m_hp0bc;
+            if (g_14157f2b8->m_mode14 == 1) {
+                FrameCast* cast = sub_1408147f0(mob);
+                if (cast && cast->m_changesStage2dc == 1 && m_stage6f20 != cast->GetStage()) health = cast->m_health308;
+            }
+            MobObj11A8* effects = mob->m_bad_status.m_obj1f8;
+            if (effects) {
+                for (int i = 0; i < 13; ++i) {
+                    int isOn = 0;
+                    int level = 0;
+                    float time = 0.0f;
+                    effects->Func11CAC0(i, &isOn, &level, &time);
+                    switch (i) {
+                    case 0:
+                        if (isOn) time0 = time;
+                        break;
+                    case 1:
+                        if (isOn) time1 = time;
+                        break;
+                    case 2:
+                        if (isOn) {
+                            time2 = time;
+                            level2 = level;
+                        }
+                        break;
+                    case 3:
+                        if (isOn) {
+                            timeA = time;
+                            if (timeA == 0.0f) timeA = 180.0f;
+                        }
+                        break;
+                    case 4:
+                        if (isOn) timeA = -1.0f;
+                        break;
+                    case 5:
+                        if (isOn) {
+                            timeB = time;
+                            if (timeB == 0.0f) timeB = 180.0f;
+                        }
+                        break;
+                    case 6:
+                        if (isOn) timeB = -1.0f;
+                        break;
+                    case 7:
+                        if (isOn) timeC = 180.0f;
+                        break;
+                    case 8:
+                        if (isOn) timeC = -1.0f;
+                        break;
+                    }
+                }
+            }
+            if (!(health > 0.0f)) health = 1.0f;
+        }
+
+        // What it aims at.
+        int targetIndex = -1;
+        int isMarker = 0;
+        int isChara = 0;
+        int isItem = 0;
+        int isObject = 0;
+        MobTarget* targeting = &mob->m_sub1fd0;
+        const Mob* aimed = mob->GetAimed();
+        const MobLockOnTarget* marker = targeting->GetMarker();
+        FrameObject* object = reinterpret_cast<FrameObject*>(targeting->GetQuestObject());
+        const void* point = targeting->GetPoint();
+        if (index == m_session7c.GetLocalIndex()) FRAME_COCKPIT->SetValueB8c(-1);
+        if (IsLocalKind(mob->GetControlKind())) {
+            // Only one of them counts for a fighter of this machine.
+            switch (targeting->GetKind()) {
+            case 0:
+            case 1:
+                marker = nullptr;
+                object = nullptr;
+                point = nullptr;
+                break;
+            case 2:
+                aimed = nullptr;
+                object = nullptr;
+                point = nullptr;
+                break;
+            case 3:
+                aimed = nullptr;
+                marker = nullptr;
+                point = nullptr;
+                break;
+            case 4:
+                aimed = nullptr;
+                marker = nullptr;
+                object = nullptr;
+                break;
+            }
+        }
+        if (aimed) {
+            targetIndex = aimed->m_index44;
+            if (mob->vf62() && sub_140156480(mob->m_index44, aimed->m_index44)) targetIndex = aimed->m_index44;
+        } else if (marker) {
+            for (unsigned int i = 0; i < 9; ++i) {
+                const void* other = reinterpret_cast<FrameStage*>(m_stage4a68)->sub_140269890(i);
+                if (other && marker == other) {
+                    targetIndex = i;
+                    break;
+                }
+            }
+            isMarker = 1;
+            if (targetIndex < 0) {
+                // A part of the stage that can be broken.
+                targetIndex = sub_140337480(marker);
+                isMarker = 0;
+                isObject = 1;
+                if (index == m_session7c.GetLocalIndex()) {
+                    std::wstring name(L"");
+                    if (quest) {
+                        FrameCast* boss = quest->m_bossesA10 ? quest->m_bossesA10->sub_14081d950(targetIndex) : nullptr;
+                        if (boss) {
+                            if (dat_1415827e8) {
+                                const int part = FindPart(targetIndex);
+                                name = g_1415681d0->sub_140668cb0()->sub_1406786f0(L"chara_event_000");
+                                if (part >= 0) {
+                                    FRAME_COCKPIT->SetValueB8c(part);
+                                    FRAME_COCKPIT->SetText3b20(part, name.c_str(), boss->m_health308, boss->m_maxHealth314);
+                                }
+                            }
+                        } else {
+                            float value = 0.0f;
+                            float maximum = 0.0f;
+                            int isNamed = 0;
+                            if (m_session7c.Func0928D0()) {
+                                FrameBreakables* parts =
+                                    reinterpret_cast<FrameBreakables*>(reinterpret_cast<unsigned char*>(this) + 0xf2b0);
+                                if (parts) isNamed = parts->sub_1401a50f0(targetIndex, &name, &value, &maximum);
+                            } else if (quest->m_partA00 && reinterpret_cast<FrameMode*>(quest->m_partA00)->GetRule() == 6) {
+                                FrameBreakables* parts =
+                                    quest->m_partA00 ? reinterpret_cast<FrameBreakableOwner*>(quest->m_partA00)->Get() : nullptr;
+                                if (parts) isNamed = parts->sub_14024cca0(targetIndex, &name, &value, &maximum);
+                            }
+                            if (isNamed) {
+                                const int part = FindPart(targetIndex);
+                                if (part >= 0) {
+                                    FRAME_COCKPIT->SetValueB8c(part);
+                                    FRAME_COCKPIT->SetText3b20(part, name.c_str(), value, maximum);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        } else if (object) {
+            if (objects) {
+                for (int i = 0; i < objects->GetCount(); ++i) {
+                    if (object == objects->sub_1408015c0(i)) {
+                        targetIndex = i;
+                        break;
+                    }
+                }
+            }
+            switch (object->GetState()) {
+            case 0:
+                isItem = 1;
+                break;
+            case 1:
+                isChara = 1;
+                break;
+            default:
+                continue;  // the rest of the line stays as it was
+            }
+        } else if (point) {
+            for (int i = 0; i < 8; ++i) {
+                const void* other = static_cast<unsigned int>(i) < 8 ? m_objectsd140[i] : nullptr;
+                if (point == other) {
+                    targetIndex = i;
+                    isObject = 1;
+                    break;
+                }
+            }
+        }
+
+        // The name. Two fighters in one body have that of their own one.
+        const int input = targeting->m_input1d4;
+        int chara = stats->m_model0c;
+        int costume = stats->m_value10;
+        int nameIndex = index;
+        std::wstring name(L"");
+        Mob* partner = stats->GetPartner();
+        Mob* owner = partner ? partner : mob;
+        const int ownerIndex = owner->m_index44;
+        if (isStory) {
+            FrameCast* own = nullptr;
+            if (quest && quest->m_list960) {
+                for (int i = 0; i < quest->m_list960->GetCount(); ++i) {
+                    FrameCast* cast = static_cast<FrameCast*>(quest->m_list960->Get(i));
+                    if (cast->GetPlayerIndex() == mob->GetEventId() &&
+                        (sub_14080ab50(cast->m_data38 + 8) || sub_14080ab20(cast->m_data38 + 8))) {
+                        own = cast;
+                    }
+                }
+            }
+            if (own && own->GetMob() == mob) {
+                wchar_t buffer[64];
+                memset(buffer, 0, sizeof(buffer));
+                name = sub_140815640(buffer, 64);
+            } else {
+                sub_140618390(&name, owner->m_stats0b0.m_model0c, owner->m_stats0b0.m_value10, ownerIndex, 0);
+            }
+        } else {
+            if (partner) {
+                chara = owner->m_stats0b0.m_model0c;
+                costume = owner->m_stats0b0.m_value10;
+                nameIndex = ownerIndex;
+            }
+            sub_140618390(&name, chara, costume, nameIndex, 1);
+        }
+        if (g_14157f2b8->m_mode14 == 1 && partner) {
+            FrameHudLine* line = FRAME_HUD->sub_1401b5160(0);
+            if (line) line->sub_14017ab30(8, 1);
+        }
+
+        // Its place in the list of its side.
+        const int side = m_session7c.m_players64[index].m_side18;
+        int who = 0;  // 1: another machine or the computer controls it, 2: the second player (GUESS)
+        if (mob->GetControlKind() == 1 || mob->GetControlKind() == 3) {
+            who = 1;
+        } else if (m_session7c.m_online30) {
+            if (g_141568310->GetRoom()->GetMemberKind(ownerIndex) == 2) who = 2;
+        } else if ((m_session7c.m_value40 || m_session7c.m_value44) && side != 1) {
+            who = 2;
+        }
+        int place = 0;
+        if (g_14157f2b8->m_mode14 == 1) {
+            if (index < 14) place = index;
+            else if (side == 1) place = counts[0]++ + 7;
+            else if (side == 2) place = counts[1]++;
+        } else if (!(m_session7c.m_online30 && mob->IsFlag78Bit18()) && !(mob->vf65() && who == 1)) {
+            if (side == 1) place = counts[0]++;
+            else if (side == 2) place = counts[1]++;
+        }
+        std::vector<int> skills(9);
+        for (int i = 0; i < 9; ++i) {
+            const MobStatsB0::SkillData* skill = stats->GetSkills()[i].m_data00;
+            skills[i] = skill ? static_cast<short>(skill->m_id08) : -1;
+        }
+        int portrait = -1;
+        int basePortrait = -1;
+        if (m_charaImage4ab0) {
+            FrameCharaImage* images = reinterpret_cast<FrameCharaImage*>(m_charaImage4ab0);
+            portrait = images->sub_1402a13b0(chara, costume, mob->GetFormKind(), 1);
+            basePortrait = images->sub_1402a13b0(chara, costume, -1, 1);
+        }
+
+        // What the rules of a quest say about it.
+        int isOut = 0;
+        int ruleValue = 0;
+        float ruleTime = 0.0f;
+        if (g_14157f2b8->m_mode14 == 1) {
+            if (quest && quest->m_partA00 && reinterpret_cast<FrameMode*>(quest->m_partA00)->GetRule() == 3) {
+                if (!GetEscorted(quest, number)) {
+                    if (quest->m_rulesA08 && quest->m_rulesA08->vf21(number)) {
+                        isOut = 1;
+                    } else {
+                        ruleValue = quest->m_rulesA08 ? quest->m_rulesA08->vf20(number) : 0;
+                        ruleTime = quest->m_rulesA08 ? quest->m_rulesA08->vf22(number) : 0.0f;
+                    }
+                }
+            } else if (sub_140818df0(12) || sub_140818df0(13)) {
+                if (mob->m_sub11d0.m_state3f0 == 0x51) isOut = 1;
+            }
+        }
+        int level = m_session7c.m_players64[index].m_level20;
+        int isBoss = 0;
+        int flag304 = 0;
+        int playerValue = 0;
+        int hasPoints = 0;
+        int isRevivable = 0;
+        int isAway = 0;
+        if (quest) {
+            if (m_session7c.m_mode04 == 1) {
+                const int kind = m_session7c.m_value14;
+                if (kind == 5) {
+                    // The level of the dragon that is fought.
+                    isBoss = GetEscorted(quest, index);
+                    if (isBoss || (index == 6 && mob->GetQuestCastValue() != 0x34)) {
+                        const FrameErode::Subject* dragon = quest->m_erode938 ? quest->m_erode938->GetSubject() : nullptr;
+                        level = dragon ? dragon->m_level30 + 1 : 0;
+                    }
+                } else if (kind == 14) {
+                    isBoss = GetEscorted(quest, index);
+                    if (isBoss || ((index == 5 || index == 6) && mob->GetQuestCastValue() != 0x34)) {
+                        const FrameErode::Subject* dragon = quest->m_erode938 ? quest->m_erode938->GetSubject() : nullptr;
+                        level = dragon ? dragon->m_level30 + 1 : 0;
+                    }
+                } else if (kind == 12 || kind == 13) {
+                    MainSystem* battle = MainSystem::GetInstancePtr();
+                    Mob* other = battle ? battle->GetPlayer(static_cast<unsigned int>(index)) : nullptr;
+                    if (other) {
+                        const FrameCast* cast = FRAME_QUEST(quest)->FindCast(other->GetEventId());
+                        if (cast) flag304 = (cast->m_flags304 >> 7) & 1;
+                    }
+                } else if (kind == 16) {
+                    MainSystem* battle = MainSystem::GetInstancePtr();
+                    Mob* other = battle ? battle->GetPlayer(static_cast<unsigned int>(index)) : nullptr;
+                    if (other) {
+                        FrameCast* cast = FRAME_QUEST(quest)->FindCast(other->GetEventId());
+                        if (cast) playerValue = sub_140818a20(cast->GetPlayerIndex());
+                    }
+                    hasPoints = 1;
+                }
+            }
+            isRevivable = FRAME_QUEST(quest)->sub_14080f310(number);
+            int isChanging = 0;
+            Mob* other = FRAME_QUEST(quest)->sub_140813f80(index);
+            if (other) {
+                if (IsLocalKind(other->GetControlKind())) isChanging = quest->m_room930->sub_1408063d0(index);
+                else isChanging = reinterpret_cast<FrameArea*>(quest->m_demo908)->IsChanging();
+            }
+            const int isDemo = quest->m_demo908 && quest->m_demo908->Func771DD0() ? 1 : 0;
+            isAway = isDemo | isChanging;
+        }
+        int isBroken;
+        if (mob->m_mode40 == 2) isBroken = mob->Func0BC3B0();
+        else if (mob->m_mode40 == 3) isBroken = mob->Func0BAE60();
+        else isBroken = mob->Func0CFFE0();
+        const int isMode3 = mob->m_mode40 == 3 ? 1 : 0;
+        int points = 0;
+        int pointRank = 0;
+        if (hasPoints) {
+            points = FRAME_POINTS->sub_1401a1e10(index);
+            pointRank = FRAME_POINTS->sub_1401a1530(index);
+        }
+        if (g_14157f2b8->m_mode14 == 1 && m_session7c.Func0928D0()) {
+            // The bar shows how long the way back to the stage takes.
+            isRevivable = 0;
+            stamina = 0.0f;
+            staminaMax = 0.0f;
+            if (mob->IsStageReturning()) {
+                isRevivable = 1;
+                stamina = mob->GetStageReturnTime();
+                staminaMax = mob->GetStageReturnTotal();
+            }
+        }
+        int isWaiting = 0;
+        if (g_14157f2b8->m_mode14 == 1) {
+            const FrameCast* cast = sub_1408147f0(mob);
+            if (cast && !cast->m_state358) isWaiting = 1;
+        }
+        const int isForm40 = MobStateUtil::IsInForm40Or41(mob);
+        float healthMax = stats->m_factor054;
+        float kiMax = stats->m_maxKi060;
+        if (BattleUtil::IsLocalRule7(mob)) {
+            healthMax += BattleUtil::GetAllstarBuff(0);
+            kiMax += BattleUtil::GetAllstarBuff(2);
+            gaugeMax = BattleUtil::GetAllstarBuff(3) + gaugeMax;
+        }
+        if (!(timeC > 0.0f)) timeC = MobStateUtil::HidesTarget(mob) ? 0.1f : 0.0f;
+        const int castValue = mob->GetQuestCastValue();
+        const Eva::EmVector& targetPos = targeting->GetPos();
+        FRAME_COCKPIT->SetFighter(index, stats->m_flags00 & 1, stats->m_model0c, portrait, basePortrait, stats->m_value10, chara,
+                                  ownerIndex, name.c_str(), &center, &head, &foot, &targetPos, mob->m_motion1cb0[0], level, health,
+                                  healthMax, ruleTime, stamina, staminaMax, ki, kiMax, gauge, gaugeMax, isAway, isBroken, isOut,
+                                  ruleValue, isRevivable, side, place, who, reinterpret_cast<const HudSub_00::List*>(&skills), isMarker,
+                                  isChara, isItem, isObject, targetIndex, -1, input, m_session7c.m_players64[index].m_flags1c & 0x20,
+                                  isBoss, flag304, playerValue, mob->m_comboCount1e8c, castValue, time0, time1, time2, level2, timeC,
+                                  timeA, timeB, mob->m_flags60 & 1, hasPoints, pointRank, points, isWaiting, isForm40, isMode3);
+        if (Func156120(mob)) isStopped = 1;
+
+        // The name of the skill it uses.
+        int isHeld = 0;
+        const char* running = static_cast<const char*>(mob->Action().GetActiveSkillData());
+        if (running) {
+            const std::string code(running);
+            const std::string hpe("HPE");
+            const std::string hpc("HPC");
+            if (code == hpe || code == hpc) isHeld = 1;
+        }
+        const int state = mob->m_sub11d0.m_state3f0;
+        if (mob->GetSkillType() == 1 && state != 0x34 && static_cast<unsigned int>(state - 0x2b) > 2) {
+            // Of a fighter of another machine only what goes on from the last state that came.
+            if (mob->IsLocal() || (mob->IsRemote() && mob->m_net2740.m_state19 == mob->m_net277c.m_state19 &&
+                                   (mob->m_net2740.m_actions1a - mob->m_net277c.m_actions1a <= 1 || isHeld))) {
+                const char* data = static_cast<const char*>(mob->Action().GetActiveSkillData());
+                const int action = mob->GetCommand()->m_bufferedResultEA0.m_resolvedEntry20.m_bacId20;
+                bool isSkillShown = true;
+                if (data) {
+                    // Some skills only count with some of their actions.
+                    const std::string ckd("CKD");
+                    const std::string ord("ORD");
+                    const std::string dds("DDS");
+                    const std::string gcc("GCC");
+                    const std::string hze("HZE");
+                    const std::string cfl("CFL");
+                    const std::string bdkk("BDKK");
+                    const std::string cxt("CXT");
+                    const std::string cxk("CXK");
+                    const std::string code(data);
+                    isSkillShown = !(ckd == code);
+                    if (ord == code) isSkillShown = false;
+                    if (dds == code) isSkillShown = action % 100 == 0 ? isSkillShown : false;
+                    if (gcc == code) isSkillShown = static_cast<unsigned int>(action % 100) <= 2 ? isSkillShown : false;
+                    if (hze == code) isSkillShown = action % 100 == 0 ? isSkillShown : false;
+                    if (cfl == code) isSkillShown = action % 100 == 0 ? isSkillShown : false;
+                    if (bdkk == code) isSkillShown = static_cast<unsigned int>(action % 100) <= 1 ? isSkillShown : false;
+                    if (cxt == code) isSkillShown = static_cast<unsigned int>(action % 100) <= 2 ? isSkillShown : false;
+                    if (cxk == code) isSkillShown = static_cast<unsigned int>(action % 100) <= 2 ? isSkillShown : false;
+                }
+                if (isSkillShown) FRAME_COCKPIT->SetFighterValues110(index, 1, MobStateUtil::IsInCombiSkill(mob));
+            }
+        }
+        const int step = MobStateUtil::GetFormStep(mob);
+        const int third = owner->GetPortraitC(step);
+        const int second = mob->GetPortraitB(step);
+        FRAME_COCKPIT->SetPortraits(index, mob->GetPortraitA(step), second, third);
+    }
+
+    FRAME_COCKPIT->SetFlags23a44(2, isStopped);
+    if (g_14157f2b8->m_mode14 == 1) FRAME_COCKPIT->SetValue23a54(sub_140817db0() == 0 ? 1 : 0);
+    MainSystemQuestDemo* demo = g_1415681b8->m_demo908;
+    FRAME_COCKPIT->SetFlags23a44(0x10, demo && demo->Func771DD0() ? 1 : 0);
+    UpdateGuide();
+
+    // The skills of the enemies that can be used again.
+    if (m_hud4a58) {
+        for (int i = 0; i < 14; ++i) {
+            Mob* mob = m_players3a58[i];
+            if (!mob || mob->vf62() || mob->GetControlKind() != 0) continue;
+            if (!m_session7c.m_split2c) {
+                const int player = m_session7c.GetLocalIndex();
+                if (static_cast<unsigned int>(player) >= 14) continue;
+                const Mob* localMob = m_players3a58[player];
+                if (!localMob) continue;
+                if (localMob != mob) {
+                    if (!m_session7c.m_value44 && !m_session7c.m_value40) continue;
+                    const Mob* aimed = localMob->GetAimed();
+                    if (!aimed || aimed != mob) continue;
+                }
+            }
+            const MobSkillSeal* seal = mob->m_bad_status.m_seal210;
+            if (!seal) break;
+            for (int slot = 0; slot < 9; ++slot) {
+                if (!seal->HasJustEnded(slot)) continue;
+                const int id = seal->GetId(slot);
+                if (id >= 0) FRAME_COCKPIT->ShowGaugeText(mob->m_index44, id);
+            }
+        }
+    }
+
+    if (m_session7c.Func0928D0()) FRAME_POINTS->sub_1401a3a10();
 }
 
 }  // namespace Core

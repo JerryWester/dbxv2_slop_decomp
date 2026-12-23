@@ -6379,7 +6379,7 @@
 0x14015daf0 0x60 ?JobThinkStart@MainSystem@Core@Battle@Game@XG@@QEAAXPEAUHandlePrefix@Job@5@@Z kind=func
 0x14015db50 0x2c5 ?UpdateMobs@MainSystem@Core@Battle@Game@XG@@QEAAXPEAUHandlePrefix@Job@5@@Z kind=func
 0x14015de20 0x4ce ?UpdateHits@MainSystem@Core@Battle@Game@XG@@QEAAXXZ kind=func
-0x14015e2f0 0x513c nt_boot_and_camera_14015E2F0 kind=func  # guess
+0x14015e2f0 0x513c ?JobFrame@MainSystem@Core@Battle@Game@XG@@QEAAXPEAUHandlePrefix@Job@5@@Z kind=func
 0x140163430 0x29 ?UpdateGuide@MainSystem@Core@Battle@Game@XG@@QEAAXXZ kind=func
 0x140163459 0xc9 frag_140163459 kind=frag
 0x140163522 0x51 frag_140163522 kind=frag
