@@ -1,0 +1,106 @@
+#pragma once
+
+#include "Game/Quest/EventRuntimeData.h"
+
+namespace XG {
+namespace Game {
+namespace Quest {
+
+// An argument of a condition or an action. The number m_param of the command
+// is the offset from the start of the .qed file to the first of them; they
+// follow each other, four bytes each.
+union QuestArg {
+    int i;
+    float f;
+};
+
+inline const QuestArg* GetArgs(const QuestScript* script, const EventContext* context) {
+    return reinterpret_cast<const QuestArg*>(reinterpret_cast<const char*>(script->m_file10) + context->m_param);
+}
+
+// The conditions of a quest script. The names are not in the game: they say
+// what the code does; GUESS marks where that is not certain.
+//
+// "cast" is a character of the quest. Where a cast is an argument it is the
+// index of its record in the quest's .qml file. "life" is in percent of the
+// maximum where nothing else is said. `below` 0 asks for "at least", any
+// other value for "at most".
+enum QuestCondition {
+    kCondNever = 0,
+    kCondAlways1 = 1,          // no arguments; 29, 31 and 39 are the same
+    kCondMobsOut = 2,          // (chara code or -1): no mob of this character is left (IsActionDone)
+    kCondCastArrived = 3,      // (cast, spawned): the cast is ready; with spawned 1 also bit 7 of its flags
+    kCondEventTime = 4,        // (float frames): time since the condition was first asked; one clock per event
+    kCondDemoReady = 5,        // no arguments: a cutscene is loaded. Tells the gates to wait ten frames
+    kCondDemoFinished = 6,     // no arguments
+    kCondFade = 7,             // (in): the screen has finished to fade out (0) or in (1)
+    kCondBattleTime = 8,       // (below, float seconds): the clock of the battle
+    kCondCastLife = 9,         // (below, cast, float percent)
+    kCondHelper10 = 10,        // helper 0x1407f4af0 (not read): a cast and its numbers in the statistics; 13 is the same
+    kCondCastIsChara = 11,     // (cast, 0 for the own one; chara code; 1 also waits for the end of a demo)
+    kCondChance = 12,          // (percent): drawn once when the script is loaded
+    kCondHelper13 = 13,
+    kCondEnemiesOut = 14,      // (count): at least so many casts of side 2 are out
+    kCondOtherEventRan = 15,   // no arguments: see EventTable::IsOtherEventRun
+    kCondOwnLife = 16,         // (below, float percent): the cast of the player
+    kCondTeamLife = 17,        // (below, team, float percent): 1 leaving casts, 2 side 1, 3 side 2; else all
+    kCondCastDefeats = 18,     // (cast, count): GUESS, the first number of the statistics of the player
+    kCondDialogClosed = 19,    // no arguments: the dialog that an action opened is closed; players may move again
+    kCondFlag = 20,            // (flag 0-63, on): one of the flags of the quest
+    kCondLocalRaceSex = 21,    // (race, 6 any; sex, 2 any): the local player. GUESS
+    kCondOnlineCount = 22,     // (below, count): 0x140805db0 of the flow. GUESS: players in the room
+    kCondCharaCount = 23,      // (chara code, side or 0, count): exactly so many appeared and are not out
+    kCondCastSkillRunning = 24,  // (cast, type 0-3 and index; type 4 is a transformation)
+    kCondCastSkillUsed = 25,   // (cast, type, index): GUESS, then forgets it
+    kCondCastUseSkill = 26,    // (cast, type, index): makes the cast use the skill and waits for the end. GUESS
+    kCondTalkFinished = 27,    // (conversation): a conversation is over
+    kCondHelper28 = 28,        // helper 0x1407f5340
+    kCondAlways29 = 29,
+    kCondPlayerTargets = 30,   // (cast): a player character is aiming at the cast. GUESS
+    kCondAlways31 = 31,
+    kCondCastPresent = 32,     // (cast): not out
+    kCondCastDown = 33,        // (cast): knocked out
+    kCondNoticeClosed = 34,    // no arguments: waits for the battle and hides the message of an action. GUESS
+    kCondCastTargetsPlayer = 35,  // (cast): the target of the cast leaves with it. GUESS
+    kCondResultCount = 36,     // (type, id, count): an entry in one of two lists of the results; -1, -1 counts all
+    kCondCastHasBall = 37,     // (cast): one of the seven dragon balls is with the team of the cast
+    kCondObjectCount = 38,     // (count): at least so many objects (quest system +0x918)
+    kCondAlways39 = 39,
+    kCondFilesReady = 40,      // no arguments: the characters of the battle are loaded
+    kCondTalkChoice = 41,      // (conversation): the choice of a conversation was made
+    kCondTimer = 42,           // (three numbers for 0x14080eec0)
+    kCondNearNpc = 43,         // (id for 0x140813f80): only for the leader. GUESS
+    // 44 and 45 are left out: save data
+    kCondDemoFrame = 46,       // (frame): the cutscene has reached this frame
+    kCondBallHolder = 47,      // (side): a player holds a dragon ball: 0 anyone, 1 or 2 same side, 3 other side
+    kCondTimeLeft = 48,        // (below, float seconds): the time that is left in the battle
+    kCondCastRevived = 49,     // (cast): it is in state 7; holds also when there is no such cast
+    kCondHelper50 = 50,        // helper 0x1407f5090. GUESS: a cast is on the screen
+    kCondHud34Done = 51,       // no arguments: the display HudSub_34 has ended
+    kCondBattlePhase = 52,     // (number of 0x140181ba0)
+    kCondPlayerInput = 53,     // (three numbers for 0x140101360, one for 0x14007d6e0)
+    kCondHudResult = 54,       // (number of 0x1401b50d0): the answer of the display, taken once
+    kCondCastStatus = 55,      // helper 0x1407f4c50: one of many questions about a cast
+    kCondVoiceFinished = 56,   // (line): a stock line of a character is over
+    kCondCastDamage = 57,      // (cast, points): lost life, by the life of the giant or erosion where there is one
+    kCondFlag23Clear = 58,     // no arguments: bit 23 of the flags of the quest is clear
+    kCondPartner = 59,         // (character): the partner of the player is this one
+    kCondOwnKind = 60,         // (0 own, 1 not own character, else both; race, 6 any; sex, 2 any)
+    // 61 is left out: save data
+    kCondCastKind = 62,        // (cast; the three of 60)
+    kCondGbbValue = 63,        // (item, not 0; below; float number): battles with crystals only
+    kCondCastBit1 = 64,        // (cast, on): bit 1 of its flags is on (1) or off (0)
+    kCondListEntry = 65,       // (0-2; list; number): GUESS
+    kCondSideState = 66,       // (0 asks for 1, else 0): GUESS
+    kCondShenronPhase = 67,    // (phase): StyleShenronBattle +0x10
+    kCondErodeState = 68,      // (below, state): only in battle style 6
+    kCondAsyncDone = 69,       // no arguments: a request of an action was answered, taken once
+    kCondShenronStep = 70,     // (step): StyleShenronBattle +0x14
+    kCondBattleValue24 = 71,   // (number): state of the battle +0x24
+    kCondHelper72 = 72,        // helper 0x1407f4770. GUESS: numbers of the statistics of several casts
+    kCondValue = 73,           // (value 0-127, number): one of the numbers of the quest is this
+};
+
+}  // namespace Quest
+}  // namespace Game
+}  // namespace XG

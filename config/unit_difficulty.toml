@@ -7763,6 +7763,19 @@ discoveries = ["2/4 exact. Store and Restore match instruction for instruction e
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/QuestCommands"
+band = 5
+reason = "#2354: the two handlers of the quest scripts, one switch of 74 and one of 154 numbers."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#2354: partial by design. Nine cases stay out and were not read: conditions 44, 45, 61 (save data) and actions 34, 78, 79, 98, 137, 142 (save data, drops). Callees that reach the save system are declared by address."
+scope_functions = ["0x1407e9af0", "0x1407edca0"]
+class_recovery = "partial"
+recovery_notes = "#2354: no names in the game; the enums, the views and all names are guesses. What the open cases do and the types of their arguments are read from the code."
+behavior = "Tests the conditions of a quest script: an enum with a name, the arguments and their types for each number."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/QuestScript"
 band = 1
 reason = "#2342: 2 functions of the quest script runner, call lists reach the two handlers, which are declared only."

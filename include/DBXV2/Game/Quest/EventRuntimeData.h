@@ -8,6 +8,9 @@
 
 namespace XG {
 namespace Game {
+namespace Menu {
+class OggyBase;
+}  // namespace Menu
 namespace Quest {
 
 // The script file of a quest (data/quest/<type>/<id>.qed). GUESS: names.
@@ -101,9 +104,12 @@ struct QuestScript {
     int m_value08;    // +0x08
     int m_pad0c;
     QedFile* m_file10;
-    unsigned char m_unknown18[0x48 - 0x18];
+    unsigned char m_unknown18[0x28 - 0x18];
+    Menu::OggyBase* m_menu28;  // the dialog that an action opened
+    unsigned char m_unknown30[0x48 - 0x30];
     EventRuntimeData* m_runtime48;
-    unsigned char m_unknown50[8];
+    int m_dialog50;  // a dialog is to be opened, with the number below
+    int m_dialog54;
 };
 static_assert(sizeof(QuestScript) == 0x58, "stride of the scripts");
 

@@ -6652,6 +6652,12 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Quest/QuestCommands"
+functions = [
+  "0x1407e9af0", "0x1407edca0",
+]
+
+[[unit]]
 name = "Game/Quest/QuestScript"
 complete = true
 functions = [
