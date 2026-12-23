@@ -12623,6 +12623,20 @@ deferred_reason = "#1870: ApplyTechniques (0x534 vs 0x540): same structure; regi
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Common/KeyboardSystem"
+band = 1
+reason = "Short key queries over XG::Drv and a singleton without logic of its own. Claim #2150."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x1402ed8a0..0x1402edddc, from the constructor of Keyboard::CSystem to Pad::COggyUserInput."
+scope_functions = ["0x1402ed8a0", "0x1402ed8d0", "0x1402ed910", "0x1402ed960", "0x1402ed9c0", "0x1402ed9e0", "0x1402ed9f0", "0x1402eda00", "0x1402eda20", "0x1402eda30", "0x1402eda50", "0x1402eda70", "0x1402edaf0", "0x1402edb00", "0x1402edb50", "0x1402edb60", "0x1402edbe0", "0x1402edc30", "0x1402edcb0", "0x1402edd00", "0x1402edd80", "0x1402edd90"]
+class_recovery = "partial"
+recovery_notes = "CSystem is known from its RTTI and its layout is complete (0x18 bytes); the use of the value at +0x10 outside of COggyUserInput is open. The queries are free functions here, whether they were static members is not known. All names except that of the class are guesses."
+behavior = "Whether a key is held, pressed or repeated, the pressed key (0x20a for the mouse wheel), and the menu queries: confirm is Return, cancel is Escape, a direction is the arrow key or the key the player has chosen. Any key or mouse input makes the keyboard the current pad (number 8)."
+discoveries = ["#2150: all 22 functions are exact.", "The repeated queries keep the key config in a function static, the pressed ones on the stack."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Common/LoadIllustManager"
 band = 1
 reason = "Claim #1685: small singleton with one array."

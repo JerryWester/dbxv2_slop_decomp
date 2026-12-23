@@ -1248,6 +1248,18 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Common/KeyboardSystem"
+complete = true
+functions = [
+  "0x1402ed8a0", "0x1402ed8d0", "0x1402ed910", "0x1402ed960",
+  "0x1402ed9c0", "0x1402ed9e0", "0x1402ed9f0", "0x1402eda00",
+  "0x1402eda20", "0x1402eda30", "0x1402eda50", "0x1402eda70",
+  "0x1402edaf0", "0x1402edb00", "0x1402edb50", "0x1402edb60",
+  "0x1402edbe0", "0x1402edc30", "0x1402edcb0", "0x1402edd00",
+  "0x1402edd80", "0x1402edd90",
+]
+
+[[unit]]
 name = "Game/Common/LoadIllustManager"
 complete = true
 inline_level = 2
