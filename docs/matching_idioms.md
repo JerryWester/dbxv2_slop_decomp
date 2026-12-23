@@ -623,3 +623,19 @@ Five functions became exact (#2062) when the source was written plainly:
   (`ReleaseSlot` = `ConfigureEntryCache(kind, slot, 0, 0, 0)` + `FreeSlot`).
 - **Tail padding:** a copy of a class leaves out padding. A copy that skips the
   last word shows that the word is no member (`TextParam`, +0x44).
+
+## Null tests, limits and maxima (DBXV2 `Vfx/ObjectContainer`, `Vfx/ParticleContainer`)
+
+- **A null value that is tested twice.** Retail has `test p; je L; p = p->member; L: test p; je`,
+  while cl jumps past the second test in our build. The ternary calls an inline getter there:
+  `player != nullptr ? player->GetStage() : nullptr`. With `player->m_stage` in its
+  place cl skips the second test (`ObjectContainer::JobDraw`, #2166).
+- **`count > 0` instead of `count != 0`** for an unsigned count in front of
+  `for (unsigned int i = 0; i < count; ++i)`: only the first removes the second
+  test before the loop (`ObjectContainer::ObjectContainer`, #2166).
+- **`maxss` followed by `comiss`, `ja`, `movaps`** is the largest of three from a
+  nested macro, `MAX(MAX(x, y), z)`. The macro writes the inner maximum twice, an
+  inline function does not (`ParticleContainer::vf00`, #2167).
+- **`mov eax, [p + 0x88]; cmp eax, [other]`** instead of the load of the other
+  side first: the member is read by an inline getter, `p->GetId() == other->id`
+  (`ParticleContainer::vf00`, #2167).
