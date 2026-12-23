@@ -13604,6 +13604,22 @@ elapsed_hours = 0.13
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/HudSub_21"
+band = 2
+reason = "#1928: 8 functions, the largest with 323 bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1928: member of HudCockpit at +0x1b840, 0x30 bytes, no RTTI. Constructor, destructor and the methods called by HudCockpit and CameraManager, all functions from 0x1401c8f40 to 0x1401c9437."
+scope_functions = ["0x1401c8f40", "0x1401c8fc0", "0x1401c9010", "0x1401c9110", "0x1401c9150", "0x1401c92a0", "0x1401c92b0", "0x1401c9370"]
+class_recovery = "partial"
+recovery_notes = "#1928: all functions of the range are written. The real class name is unknown; the unit has the name of the placeholder. CameraManager keeps its own view of Hide and Show."
+behavior = "Line between the two halves of the divided screen: two sprites, one gives the position, the other is drawn at the angle of the division, corrected for the aspect ratio of the screen."
+elapsed_hours = 0.19
+iterations = 8
+discoveries = ["#1928: sprite loops of these HUD classes: a combined test (parts[i] < 0 || sprites[i] == nullptr) before the sprite is read, with the part read again where it is used, gives the stepped pointers of retail; early reads of part and sprite do not.", "#1928: HudCockpit.h now uses HudCutinKo (0x318 bytes) and HudSub_21 instead of placeholders; two words at +0x1b478 belong to the cockpit."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/IDemo"
 band = 1
 reason = "Claim #1033: class expansion of the generated ??_GIDemo group via RTTI .?AVIDemo and vtable 0x140f81ac8; prerequisite base of DemoBegining/DemoLoading/DemoResult. 7/7 exact with MSVC v141."
