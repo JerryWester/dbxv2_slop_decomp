@@ -578,6 +578,21 @@ discoveries = ["#1004: verified purecall through the original import thunk, all9
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/AIBehaviorAttack"
+band = 4
+reason = "Claim #1957: 4 functions; Update has 0x7e8 bytes, thirteen orders and five expanded methods."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x1400873c0..0x1400882ab, from the vtable, the constructor and the calls of Update; no direct use of the save global in the range."
+scope_functions = ["0x1400873c0", "0x1400873e0", "0x140087bd0", "0x140087dc0"]
+class_recovery = "partial"
+recovery_notes = "Class name from the RTTI; the names of the methods are guesses from the buttons they press. The meaning of the bits of the virtual input and of the arguments of the orders is mostly open."
+behavior = "Presses the buttons for the attack that the AI chose: awakening, guard for a time, throw combo step by step, charged blow, step, jump with a heavy blow, the next blow of the command tree, and the limit break of a side. Longer orders count their steps in one member."
+discoveries = ["Early returns in every expanded method, the split return in the guard and `break` in the loop over the command tree decide whether cl keeps the number 1 in a register; only without it does the whole frame agree.", "The four action numbers are one condition with ||, which cl turns into a bit test on a short.", "ThrowCombo: one instruction is open, the range test 0x1aa..0x1ab (retail uses lea into ecx, ours add on eax). About 50 forms of the condition, of the variables and of the other cases give the same code."]
+deferred_reason = "ThrowCombo 0x140087dc0 differs in the instruction of one range test; look for a second use of the action number after it."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/AIBehaviorCellMax"
 band = 3
 reason = "Claim #1945: 3 functions; the largest are Update (0x280) and Combo (0x24f)."
@@ -14241,16 +14256,17 @@ deferred_reason = "Push (73%), Skip (22%) and Update (15%) are partial, see the 
 module = "DBXV2"
 name = "Game/Battle/IAiBehavior"
 band = 3
-reason = "Claim #1927: 7 functions; the largest is Create (0x228), which expands three constructors."
+reason = "Claims #1927 and #1957: 9 functions; the largest are Update (0x23e) with a jump table and Create (0x228), which expands three constructors."
 scope_reviewed = true
 layout_known = true
-scope_notes = "0x140086d80..0x140087055, from the vtables of the battle AI behaviors, the callers and the call lists; no guard hits within two levels."
-scope_functions = ["0x140086d80", "0x140086d90", "0x140086dc0", "0x140086e00", "0x140087030", "0x140087040", "0x140087050"]
+scope_notes = "0x140086d80..0x1400873bf, from the vtables of the battle AI behaviors, the callers and the call lists; no direct use of the save global in the range."
+scope_functions = ["0x140086d80", "0x140086d90", "0x140086dc0", "0x140086e00", "0x140087030", "0x140087040", "0x140087050", "0x140087060", "0x1400872a0"]
 class_recovery = "partial"
-recovery_notes = "IAiBehavior and the eight classes come from the RTTI, their sizes from the allocations. The name AiBehaviorControl is taken from the class of the lobby that does the same. Open: the arguments of Update and the members of the classes, which follow with their own units."
-behavior = "The battle AI has one behavior at a time. AiBehaviorControl creates it for a kind (attack, combo, move, footwork, great ape, quest, special, Cell Max), deletes the previous one and notes that it did so. The number that GetId returns is a different one."
+recovery_notes = "IAiBehavior and the eight classes come from the RTTI, their sizes from the allocations. The name AiBehaviorControl is taken from the class of the lobby that does the same. The names of the results come from what Run does with them."
+behavior = "The battle AI has one behavior at a time. AiBehaviorControl creates it for a kind (attack, combo, move, footwork, great ape, quest, special, Cell Max), deletes the previous one and notes that it did so. Run updates it, counts the time of the order and translates its result; Update decides by the order whether the time limit counts and deletes the behavior when it is over. The number that GetId returns is a different one."
 elapsed_hours = 0.3
-discoveries = ["The types of the members that are cleared in the expanded constructors decide the order of two argument registers in every operator new of the function: AIBehaviorCellMax has two int members, not one pointer.", "A plain int member is cleared before the vtable is stored, merged ones after it."]
+discoveries = ["elapsed_hours covers claim #1927 only.", "The types of the members that are cleared in the expanded constructors decide the order of two argument registers in every operator new of the function: AIBehaviorCellMax has two int members, not one pointer.", "A plain int member is cleared before the vtable is stored, merged ones after it.", "AiBehaviorControl::Update: retail tests the result again in the first group of cases and after order 103. With the code of Finish expanded twice (forced), all but one branch agree: in the default case retail jumps to the shared comparison with RESULT_ABORT, ours repeats it. The source keeps one Finish, because retail does not show a called copy."]
+deferred_reason = "AiBehaviorControl::Update 0x140087060 has the behavior, but another frame; the open point is how Finish is used twice."
 
 [[unit]]
 module = "DBXV2"

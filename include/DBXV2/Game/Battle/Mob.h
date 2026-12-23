@@ -1661,7 +1661,9 @@ private:
     friend struct MobWaterSplash;
     friend struct MobWaterSurface;
     friend class BattleAI;
+    friend class AIBehaviorAttack;
     friend class AIBehaviorCellMax;
+    friend class AiBehaviorControl;
     friend class AIBehaviorCommonCombo;
     friend class AIBehaviorFootwork;
     friend class AIBehaviorGrateApe;

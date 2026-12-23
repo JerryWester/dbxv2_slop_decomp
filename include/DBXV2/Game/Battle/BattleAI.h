@@ -25,6 +25,9 @@ struct BattleAIObj2A8 {
 };
 struct BattleAIObj2B0 {
     ~BattleAIObj2B0();  // 0x14007b590, an empty body that many functions share
+
+    unsigned char m_unk00[0x10];
+    void* m_unk10;  // +0x10, cleared with the behavior
 };
 struct BattleAIObj2A0 {
     unsigned char m_unk00[0x1c];
@@ -55,6 +58,9 @@ public:
     void Restart();                      // 0x140070010
     void Func070060(int arg);            // 0x140070060
     void SetMode(int mode);              // 0x140070070
+    void ClearUnk2B0() {
+        if (m_obj2b0 != nullptr) m_obj2b0->m_unk10 = nullptr;
+    }
     void SetAction(unsigned int action);  // 0x140070090
     void SetUnk328(int value);           // 0x1400700a0
     void SetUnk320(int value);           // 0x1400700b0

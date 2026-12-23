@@ -6,6 +6,13 @@ functions = ["0x1406bd1f0", "0x1406bd210"]
 complete = true
 
 [[unit]]
+name = "Game/Battle/AIBehaviorAttack"
+complete = false
+functions = [
+  "0x1400873c0", "0x1400873e0", "0x140087bd0", "0x140087dc0",
+]
+
+[[unit]]
 name = "Game/Battle/AIBehaviorCellMax"
 functions = [
   "0x1400882b0", "0x140088530", "0x140088570",
@@ -6861,9 +6868,11 @@ functions = [
 
 [[unit]]
 name = "Game/Battle/IAiBehavior"
+complete = false
 functions = [
   "0x140086d80", "0x140086d90", "0x140086dc0", "0x140086e00",
-  "0x140087030", "0x140087040", "0x140087050",
+  "0x140087030", "0x140087040", "0x140087050", "0x140087060",
+  "0x1400872a0",
 ]
 
 [[unit]]

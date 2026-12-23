@@ -138,7 +138,7 @@ struct BattleAIMemory {
     unsigned char m_unk1ac[0x14];
     int m_unk1c0;                     // +0x1c0
     int m_unk1c4;                     // +0x1c4
-    unsigned char m_unk1c8[0x4];
+    int m_unk1c8;                     // +0x1c8
     int m_unk1cc;                     // +0x1cc
     short m_unk1d0;                   // +0x1d0
     short m_unk1d2;                   // +0x1d2

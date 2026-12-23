@@ -170,6 +170,8 @@ struct MainSystemMobParam;
 struct MainSystemSub4EF0 {
     void sub_14016e320();
     void sub_14016e750(int side, float time);
+    int IsUsed(int side);                    // 0x14016e6c0
+    void sub_14016e7e0(int arg, Mob* mob);  // 0x14016e7e0
     unsigned char m_data[0x08];
 };
 
