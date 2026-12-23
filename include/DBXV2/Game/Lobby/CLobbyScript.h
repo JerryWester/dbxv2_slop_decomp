@@ -7,25 +7,21 @@
 namespace XG {
 namespace Eva { class EmDrawContext; }
 namespace Game {
+namespace Menu {
+class OggyBase;
+class TalkWin;
+}
 namespace Lobby {
 
-// GUESS: ABI views of the two drawn members; only the observed calls exist.
-struct LobbyScriptDrawableD0 {
-    struct Interface {
-        void* unknown_slots00[11];
-        void (*draw)(LobbyScriptDrawableD0* self, Eva::EmDrawContext* ctx);  // slot 11
-    };
-    const Interface* table;
-};
-struct LobbyScriptUiD8;  // drawn through sub_1405f7010 / sub_1405f6ff0
-
+// GUESS: names. How many scripts use the data with this id.
 struct LobbyScriptRefEntry {
     int ref_count;
+    int is_loaded;  // the data cannot be given back before this is set
     void* data;
 };
 
 struct LobbyScriptDataMgrRef {
-    std::unordered_map<int, LobbyScriptRefEntry>* GetRefMap();  // sub_14042dcd0
+    std::unordered_map<int, LobbyScriptRefEntry>& GetRefMap();  // sub_14042dcd0
     unsigned char m_pad00[0x200];
     XG::Monitor m_monitor;  // +0x200
 };
@@ -65,7 +61,8 @@ class CLobbyScript {
 public:
     CLobbyScript();
     virtual ~CLobbyScript();
-    virtual void vf01(Eva::EmDrawContext* ctx);  // slot 1: draws m_ui_d8 and m_drawable_d0
+    virtual void vf01(Eva::EmDrawContext* ctx);  // slot 1: draws m_talk_window_d8 and m_menu_d0
+    int ReleaseData();  // 0x14041fdf0, GUESS: name
 
 private:
     void Finalize();  // sub_140419da0
@@ -74,8 +71,8 @@ private:
     unsigned char m_pad88[0x18];                   // +0x88..+0x9f
     LobbyScriptSub3E8B0 m_suba0;                   // +0xa0..+0xb7
     LobbyScriptSub3E8B0 m_subb8;                   // +0xb8..+0xcf
-    LobbyScriptDrawableD0* m_drawable_d0;          // +0xd0
-    LobbyScriptUiD8* m_ui_d8;                      // +0xd8
+    Menu::OggyBase* m_menu_d0;                     // +0xd0
+    Menu::TalkWin* m_talk_window_d8;               // +0xd8
     unsigned char m_pade0[0x08];                   // +0xe0..+0xe7
     LobbyScriptSub3E8B0 m_sube8;                   // +0xe8..+0xff
     LobbyScriptSub3E8B0 m_sub100;                  // +0x100..+0x117
@@ -90,8 +87,8 @@ private:
     void* m_unk770[6];                             // +0x770..+0x79f
     std::unordered_map<int, int> m_map7a0;         // +0x7a0..+0x7df
     void* m_unk7e0;                                // +0x7e0
-    int m_script_id;                               // +0x7e8
-    int m_pad7ec;                                  // +0x7ec
+    int m_script_id;                               // +0x7e8, -1: none
+    int m_unk7ec;                                  // +0x7ec, -1: none
     std::string m_str7f0;                          // +0x7f0..+0x80f
 };
 

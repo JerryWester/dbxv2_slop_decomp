@@ -19945,7 +19945,7 @@
 0x14041f6d0 0x11 sub_14041f6d0 kind=leaf
 0x14041f6f0 0x54 sub_14041f6f0 kind=func
 0x14041f750 0x698 XG::Game::Lobby::CUniValue::CUniValue_ctor_or_dtor_30 kind=func  # guess
-0x14041fdf0 0x15b sub_14041fdf0 kind=func
+0x14041fdf0 0x15b ?ReleaseData@CLobbyScript@Lobby@Game@XG@@QEAAHXZ kind=func
 0x14041ff50 0x30 sub_14041ff50 kind=leaf
 0x14041ff80 0xd0 sub_14041ff80 kind=func
 0x140420050 0x5a sub_140420050 kind=func

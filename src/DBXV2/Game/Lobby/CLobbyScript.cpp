@@ -1,26 +1,11 @@
+#include "Game/Menu/OggyBase.h"
+#include "Game/Menu/TalkWin.h"
 #include "Game/Lobby/CLobbyScript.h"
 #include "Eva/EmDrawContext.h"
+#include "XG/OggyManager.h"
 
-namespace {
-// Non-owning ABI view of the lazily created resource manager: only the
-// device begin/end slots (36/37) are observed here.
-struct LobbyResManagerABI;
-struct LobbyResManagerVTableABI {
-    void* unreviewed_slots[36];
-    void (*begin)(LobbyResManagerABI* manager, XG::GE::DeviceWin32Dx11* device);
-    void (*end)(LobbyResManagerABI* manager, XG::GE::DeviceWin32Dx11* device);
-};
-struct LobbyResManagerABI {
-    const LobbyResManagerVTableABI* table;
-};
-}  // namespace
-
-extern "C" void* sub_140790710();
-
-// Strings are released through the shared out-of-line destructors
-// (sub_140041a50, sub_140049330).
+// Out of line in retail: the destructor of the wide strings (0x140049330).
 namespace std {
-extern template basic_string<char>::~basic_string();
 extern template basic_string<wchar_t>::~basic_string();
 extern template void list<pair<const string, int>>::clear() noexcept;  // sub_1402472c0
 }
@@ -31,8 +16,8 @@ namespace Lobby {
 
 CLobbyScript::CLobbyScript() {
     m_unk130 = nullptr;
-    m_drawable_d0 = nullptr;
-    m_ui_d8 = nullptr;
+    m_menu_d0 = nullptr;
+    m_talk_window_d8 = nullptr;
     m_data_mgr = nullptr;
     m_unk1c0 = nullptr;
     for (int i = 0; i < 6; ++i) {
@@ -42,18 +27,19 @@ CLobbyScript::CLobbyScript() {
     Finalize();
 }
 
+// Not exact: this and the data manager are in each other's register.
 CLobbyScript::~CLobbyScript() {
     if (m_script_id >= 0) {
         LobbyScriptDataMgrRef* mgr = m_data_mgr;
         if (mgr != nullptr) {
-            std::unordered_map<int, LobbyScriptRefEntry>* ref_map = mgr->GetRefMap();
+            std::unordered_map<int, LobbyScriptRefEntry>& ref_map = mgr->GetRefMap();
             mgr->m_monitor.Lock();
             int key = m_script_id;
-            std::unordered_map<int, LobbyScriptRefEntry>::iterator it = ref_map->find(key);
-            if (it != ref_map->end()) {
+            std::unordered_map<int, LobbyScriptRefEntry>::iterator it = ref_map.find(key);
+            if (it != ref_map.end()) {
                 --it->second.ref_count;
                 if (it->second.ref_count <= 0) {
-                    ref_map->erase(it);
+                    ref_map.erase(it);
                 }
             }
             mgr->m_monitor.Unlock();
@@ -62,28 +48,44 @@ CLobbyScript::~CLobbyScript() {
     Finalize();
 }
 
-// GUESS: names; implementations external.
-void sub_1405f7010(LobbyScriptUiD8* ui);
-void sub_1405f6ff0(LobbyScriptUiD8* ui, Eva::EmDrawContext* ctx);
-
-// NON_MATCHING: same structure and calls; retail keeps ctx in rbp and the UI
-// pointer in r14 where this build swaps them (#563).
 void CLobbyScript::vf01(Eva::EmDrawContext* ctx) {
-    if (LobbyScriptUiD8* ui = m_ui_d8) {
-        sub_1405f7010(ui);
-        auto* manager = static_cast<LobbyResManagerABI*>(sub_140790710());
-        manager->table->begin(manager, ctx->GetGeDevice());
-        sub_1405f6ff0(ui, ctx);
-        manager = static_cast<LobbyResManagerABI*>(sub_140790710());
-        manager->table->end(manager, ctx->GetGeDevice());
+    if (Menu::TalkWin* window = m_talk_window_d8) {
+        window->DrawSprites(ctx);
+        sub_140790710()->BeginDraw(ctx->GetGeDevice());
+        window->DrawMessage(ctx);
+        sub_140790710()->SetDevice(ctx->GetGeDevice());
     }
-    if (LobbyScriptDrawableD0* drawable = m_drawable_d0) {
-        auto* manager = static_cast<LobbyResManagerABI*>(sub_140790710());
-        manager->table->begin(manager, ctx->GetGeDevice());
-        drawable->table->draw(drawable, ctx);
-        manager = static_cast<LobbyResManagerABI*>(sub_140790710());
-        manager->table->end(manager, ctx->GetGeDevice());
+    if (Menu::OggyBase* menu = m_menu_d0) {
+        sub_140790710()->BeginDraw(ctx->GetGeDevice());
+        menu->vf11(ctx);
+        sub_140790710()->SetDevice(ctx->GetGeDevice());
     }
+}
+
+// Gives the data of the script back; returns 0 without a manager or as long as the data is not loaded.
+int CLobbyScript::ReleaseData() {
+    LobbyScriptDataMgrRef* mgr = m_data_mgr;
+    if (mgr != nullptr) {
+        std::unordered_map<int, LobbyScriptRefEntry>& ref_map = mgr->GetRefMap();
+        MonitorLock lock(mgr->m_monitor);
+        int key = m_script_id;
+        std::unordered_map<int, LobbyScriptRefEntry>::iterator it = ref_map.find(key);
+        if (it == ref_map.end()) {
+            m_script_id = -1;
+            m_unk7ec = -1;
+            return 1;
+        }
+        if (it->second.is_loaded != 0) {
+            --it->second.ref_count;
+            if (it->second.ref_count <= 0) {
+                ref_map.erase(it);
+            }
+            m_script_id = -1;
+            m_unk7ec = -1;
+            return 1;
+        }
+    }
+    return 0;
 }
 
 }  // namespace Lobby
