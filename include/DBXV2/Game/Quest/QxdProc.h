@@ -48,6 +48,8 @@ public:
     int TestQuestFlags(int type, int id, int flags);             // 0x1408087f0
     QxdQuest* FindQuest(int type, int id);                       // 0x140808d10
     void ResetPlayerState();                                     // 0x140809930
+    // Requests every file of a quest; returns the number of its scripts.
+    int RequestQuestFiles(int type, int index);                  // 0x140809ba0
 
 private:
     QxdPlayerState m_state08;

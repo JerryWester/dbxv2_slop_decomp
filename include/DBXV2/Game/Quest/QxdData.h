@@ -18,16 +18,18 @@ struct QxdHeader {
 // GUESS: one quest record of a QXD file (0x124 bytes). The offset fields are
 // relative to the record once the file is prepared.
 struct QxdQuest {
-    unsigned char m_unknown000[0x10];
-    int m_id10;  // +0x10
-    unsigned char m_unknown014[0x24 - 0x14];
+    char m_name00[0x10];  // the quest's code
+    int m_id10;           // +0x10
+    int m_episode14;      // +0x14: the episode; numbers from 0x13 are the extra ones
+    unsigned char m_unknown018[0x24 - 0x18];
     unsigned int m_offset24;
     unsigned char m_unknown028[0x5c - 0x28];
     unsigned int m_offset5c;
     unsigned char m_unknown060[4];
     unsigned int m_offset64;
-    unsigned char m_unknown068[0x7c - 0x68];
-    unsigned int m_offset7c;
+    unsigned char m_unknown068[0x78 - 0x68];
+    int m_scriptCount78;      // +0x78
+    unsigned int m_offset7c;  // +0x7c: m_scriptCount78 names of 0x20 bytes
     unsigned char m_unknown080[0xac - 0x80];
     unsigned int m_offsetac;
     unsigned char m_unknown0b0[4];

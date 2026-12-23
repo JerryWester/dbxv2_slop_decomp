@@ -2352,6 +2352,15 @@ functions = ["0x1407b3ab0", "0x1407b3b20", "0x1407b3ba0", "0x1407b3c00", "0x1407
 complete = true
 
 [[unit]]
+name = "Game/Quest/QuestFiles"
+complete = false
+functions = [
+  "0x1407fe990", "0x1407fea00", "0x1407fedf0", "0x1407ff280",
+  "0x1407ff8e0", "0x1407ff950", "0x1407ffaa0", "0x1407ffcd0",
+  "0x140800870", "0x140809ba0",
+]
+
+[[unit]]
 name = "Game/Quest/QuestHudObject"
 functions = ["0x1407bf710", "0x1407bf7f0", "0x1407bf8a0", "0x1407bf8f0", "0x1407bf960", "0x1407bf9f0", "0x1407bfb50", "0x1407bfbc0", "0x1407bfc00", "0x1407bfc40"]
 complete = true

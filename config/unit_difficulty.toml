@@ -13425,6 +13425,21 @@ discoveries = ["Claim #418 matched 2/2 functions (580/580 bytes) on attempt 4 wi
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/QuestFiles"
+band = 3
+reason = "Requests of the files of a quest: scripts, cast list, conversations, texts. Eight of ten match. Claim #2361."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Free functions on the file table of the quest system (0x1415681b8, +0x900). RequestQuestFiles 0x140809ba0 lies between two QxdProc methods and does not use its this pointer; that it is a QxdProc method is a guess."
+scope_functions = ["0x1407fe990", "0x1407fea00", "0x1407fedf0", "0x1407ff280", "0x1407ff8e0", "0x1407ff950", "0x1407ffaa0", "0x1407ffcd0", "0x140800870", "0x140809ba0"]
+class_recovery = "partial"
+recovery_notes = "The slots 0 to 0x13 written here are named in QuestFileSlot. The requests 0x1407fe750, 0x1407ff110 (sound), 0x1407fff30, 0x1407fda50, 0x1407ff660 (reach the save data) are called by address and were not read."
+behavior = "Builds the paths of the quest files from the folder of the quest type (table 0x1414c1ed0), the folder of the quest and the script names in the quest record (+0x78 count, +0x7c names), and picks the message files by quest type and episode."
+discoveries = ["The STL string needs extern declarations only for reserve and operator+(string&&, char). With assign and append visible in the unit, cl keeps the size of the left string in a register as the game does."]
+deferred_reason = "RequestQuestCast 0x1407fedf0: only the inlined ostringstream::str differs. The game calls the msvcp140 imports pptr, pbase, gptr, eback and egptr; the 15.9 header expands them. Same difference as SetLevelPresence in RichPresenceServer. RequestQuestFiles 0x140809ba0: only the lookup of the quest record at the start and the register choice that follows from it differ. The game tests the found record again after each failed branch; cl jumps past this test. Tried without effect: a nested lookup in the quest system, a lookup with a default of null, a lookup by a conditional expression."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/QuestGate"
 band = 3
 reason = "Four functions between the quest and its warp gates; all exact (#2345)."
