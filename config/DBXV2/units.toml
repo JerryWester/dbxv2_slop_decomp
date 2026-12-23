@@ -5023,6 +5023,22 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Lobby/LobbyButtonGuide"
+complete = true
+functions = [
+    "0x1403c3de0",
+    "0x1403c3f40",
+    "0x1403c3f80",
+    "0x1403c3fd0",
+    "0x1403c4070",
+    "0x1403c4090",
+    "0x1403c4100",
+    "0x1403c4290",
+    "0x1403c4360",
+    "0x1403c43c0",
+]
+
+[[unit]]
 name = "Game/Lobby/LobbyCharaSound"
 complete = true
 inline_level = 2
