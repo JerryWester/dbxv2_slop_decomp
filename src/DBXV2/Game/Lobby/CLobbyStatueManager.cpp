@@ -50,7 +50,7 @@ CLobbyStatueManager::CLobbyStatueManager()
 }
 
 void CLobbyStatueManager::ReleaseEntries() {
-    for (unsigned int i = 0; i < 18; ++i) {
+    for (int i = 0; i < sizeof(m_entries610) / sizeof(m_entries610[0]); ++i) {
         if (m_entries610[i].m_entry != nullptr) {
             delete m_entries610[i].m_entry;
         }
@@ -64,7 +64,13 @@ void CLobbyStatueManager::vf03() {
         DynToon::DynToonUtil::ReleasePropertyBundle(m_toon6c0);
         m_toon6c0 = nullptr;
     }
-    ReleaseEntries();
+    // GUESS: written out here; a call of ReleaseEntries expands to another loop.
+    for (unsigned int i = 0; i < 18; ++i) {
+        if (m_entries610[i].m_entry != nullptr) {
+            delete m_entries610[i].m_entry;
+        }
+        m_entries610[i].m_entry = nullptr;
+    }
     Clear();
     ILobbyCharaManager::vf03();
 }
