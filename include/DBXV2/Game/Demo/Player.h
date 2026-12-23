@@ -5,6 +5,7 @@ namespace XG {
 namespace Game {
 namespace Demo {
 
+class Caption;
 class CutTexture;
 class SceneParam;
 class Stage;
@@ -12,13 +13,6 @@ struct FileHeader;
 
 // GUESS: all names of this header besides Player, which the RTTI of its job
 // functor gives.
-
-// The texts at the bottom of the screen (0x140377f10-0x1403791a4, not written).
-class Caption {
-public:
-    void sub_140378670(const char* name, int value1, int value2, int value3);
-    void sub_1403786e0(int value1, int value2);
-};
 
 struct CutsceneFile {
     unsigned char m_unknown00[0x18];

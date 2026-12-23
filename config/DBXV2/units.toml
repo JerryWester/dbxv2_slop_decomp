@@ -583,6 +583,17 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Demo/Caption"
+inline_level = 2
+complete = false
+functions = [
+  "0x140377f10", "0x1403780c0", "0x1403780f0", "0x140378210",
+  "0x140378310", "0x1403784e0", "0x140378510", "0x140378540",
+  "0x140378670", "0x1403786e0", "0x140378730", "0x140378750",
+  "0x140378780", "0x1403787f0",
+]
+
+[[unit]]
 name = "Game/Demo/Command"
 complete = false
 functions = [

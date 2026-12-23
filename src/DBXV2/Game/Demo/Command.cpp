@@ -4,6 +4,7 @@
 #include <string>
 
 #include "Eva/EmMath.h"
+#include "Game/Demo/Caption.h"
 #include "Game/Demo/CutTexture.h"
 #include "Game/Demo/FileName.h"
 #include "Game/Demo/Player.h"
@@ -214,7 +215,7 @@ void CommandPictureScale(const char* texts, const CommandArg* args, int count) {
 void CommandCaptionOption(const char* texts, const CommandArg* args, int count) {
     const int value1 = GetInt(texts, args, count, 0);
     const int value2 = GetInt(texts, args, count, 1);
-    if (Caption* caption = GetCaption()) caption->sub_1403786e0(value1, value2 == 0);
+    if (Caption* caption = GetCaption()) caption->ShowPicture(value1, value2 == 0);
 }
 
 void CommandCaption(const char* texts, const CommandArg* args, int count) {
@@ -246,7 +247,7 @@ void CommandCaption(const char* texts, const CommandArg* args, int count) {
         if (text != nullptr) name = text;
         break;
     }
-    caption->sub_140378670(name.c_str(), value2, sub_14028ffa0(value3), value4);
+    caption->ShowText(name.c_str(), value2, sub_14028ffa0(value3), value4);
 }
 
 }  // namespace Demo
