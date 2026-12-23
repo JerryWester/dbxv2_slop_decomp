@@ -84,8 +84,8 @@ struct BcmEntry {
     unsigned char m_level13;          // +0x13 (skill level it needs)
     short m_holdFrames14;             // +0x14 (required hold duration in 60fps frames)
     short m_maxLoopFrames16;          // +0x16 (copied to Command::m_maxLoopFramesDCC on commit)
-    unsigned int m_cancelFlags18;     // +0x18 (bits 13/14/15 checked in vf33 hold-loop)
-    unsigned int m_bacEntryId1c;      // +0x1c (passed to Mob::vf58)
+    unsigned int m_activatorConditions18; // +0x18 (what the command needs: 1 ground, 2 air, ...; bits 13/14/15 end the vf33 hold loop)
+    unsigned int m_activatorState1c;      // +0x1c (mask of states it can start from, tested by Mob::vf58)
     short m_bacId20;                  // +0x20 (BAC action index; patched by skill base offset)
     short m_chargedBacId22;           // +0x22 (one after the action of a full charge, 0 without one)
     unsigned char m_pad24[0x0a];      // +0x24..+0x2d
