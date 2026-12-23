@@ -3311,6 +3311,20 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Lobby/CActionCursor"
+complete = true
+inline_level = 2
+functions = [
+    "0x1403c2c70",
+    "0x1403c2ce0",
+    "0x1403c2db0",
+    "0x1403c2e90",
+    "0x1403c2ed0",
+    "0x1403c3040",
+    "0x1403c32c0",
+]
+
+[[unit]]
 name = "Game/Lobby/CControlAdaptor"
 complete = true
 functions = [

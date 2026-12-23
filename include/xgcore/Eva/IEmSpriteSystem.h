@@ -57,6 +57,7 @@ struct EmSpriteSystemInfo {
 class XGCORE_API IEmSpriteSystem {
 public:
     IEmSpriteSystem(const IEmSpriteSystem& other);
+    static IEmSpriteSystem* GetInstance();
     static IEmSpriteSystem* Instantiate(const char* name, int line, const char* file);
 
     virtual void Uninstantiate() = 0;                                         // 0

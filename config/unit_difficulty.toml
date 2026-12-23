@@ -7648,6 +7648,22 @@ discoveries = ["The behavior changes even to its own kind once it has finished."
 scope_functions = ["0x140480610", "0x140480660", "0x140480690", "0x140480810"]
 
 [[unit]]
+module = "DBXV2"
+name = "Game/Lobby/CActionCursor"
+band = 2
+reason = "Issue #1898: the sprite and text that show a possible action in the lobby. All 7 listed functions exact."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Constructor, both classes' destructors, Draw, Release and Hide. Class names are from RTTI (vtables 0x1410844e8 and 0x1410844f8), member and method names are guesses. The function that sets the cursor up, 0x1403c30b0, is not listed: it calls 0x1403b4c70, which is not identified."
+class_recovery = "partial"
+recovery_notes = "Layout 0xa0 bytes: sprite container, sprite node, TextDraw at 0x18, a pointer of unknown type at 0x70, a wstring at 0x78 and two states."
+behavior = "Draw sets the viewport to the one of the framework, draws the sprite, puts the viewport back and draws the text between BeginDraw and SetDevice of the movie manager. Hide resets the sprite. Release hides it and gives sprite, container and text back. The destructor also sets the step scale of the sprite system to 1."
+elapsed_hours = 0.2
+iterations = 2
+discoveries = ["0x1402ca240 is the constructor of TextDraw: besides its two destructors it is the only function that refers to the TextDraw vtable."]
+scope_functions = ["0x1403c2c70", "0x1403c2ce0", "0x1403c2db0", "0x1403c2e90", "0x1403c2ed0", "0x1403c3040", "0x1403c32c0"]
+
+[[unit]]
 module = "xgcore"
 name = "GE/CmdPool"
 band = 3
