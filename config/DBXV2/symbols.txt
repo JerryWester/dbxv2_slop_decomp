@@ -22371,8 +22371,8 @@
 0x1404a76b0 0x107 sub_1404a76b0 kind=func
 0x1404a77c0 0x1d2 ?vf20@CLobbyHologramChara@Lobby@Game@XG@@UEAAXXZ kind=func
 0x1404a79a0 0x1a ?sub_1404a79a0@CLobbyHologramChara@Lobby@Game@XG@@QEAAXXZ kind=leaf
-0x1404a79c0 0x87 sub_1404a79c0 kind=func
-0x1404a7a50 0x25c sub_1404a7a50 kind=func
+0x1404a79c0 0x87 ?UpdateJob@CLobbyHologramChara@Lobby@Game@XG@@QEAAXPEAUHandlePrefix@Job@4@@Z kind=func
+0x1404a7a50 0x25c ?Update@CLobbyHologramChara@Lobby@Game@XG@@QEAAXXZ kind=func
 0x1404a7cb0 0x409 shared_vfunc_1404A7CB0 kind=func  # guess
 0x1404a80c0 0x67 ??0CLobbyHologramManager@Lobby@Game@XG@@QEAA@XZ kind=func
 0x1404a8130 0x1ce ??0LobbyHologramDraw@Lobby@Game@XG@@QEAA@XZ kind=leaf

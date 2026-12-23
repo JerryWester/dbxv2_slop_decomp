@@ -1,6 +1,10 @@
 #include "Game/Lobby/CLobbyHologramChara.h"
 
+#include <string>
+
+#include "Eva/Skeleton.h"
 #include "Game/Common/Chara.h"
+#include "Game/Lobby/CameraManager.h"
 #include "Game/Lobby/CharaStateShareBase.h"
 #include "Job/Functor.h"
 
@@ -18,6 +22,29 @@ template HandlePrefix* Helper::RegisterJob<Game::Lobby::CLobbyHologramChara>(
 
 namespace Game {
 namespace Lobby {
+
+// XG::Game::Lobby::LobbyPhotoArt.
+class LobbyPhotoArt : public CSingleton<LobbyPhotoArt> {
+public:
+    LobbyPhotoArt();       // 0x14040d0a0
+    int sub_1402b53c0();   // 0x1402b53c0 (folded) +0x20 GUESS: whether the menu is open
+
+    unsigned char m_pad08[0x180];
+};
+static_assert(sizeof(LobbyPhotoArt) == 0x188, "LobbyPhotoArt size");
+
+// The slots of Common::IChara whose arguments its header does not give.
+struct CharaModelSlots {
+    void* m_unk000[56];
+    int (*vf56)(Common::IChara* model);
+    void* m_unk1c8[76];
+    void (*vf133)(Common::IChara* model, int arg1, const int* arg2);
+    void* m_unk430[17];
+    void (*vf151)(Common::IChara* model, const char* node, const Eva::EmVector* scale);
+};
+static inline const CharaModelSlots* GetSlots(Common::IChara* model) {
+    return *reinterpret_cast<const CharaModelSlots**>(model);
+}
 
 // The motions a hologram can stand in.
 extern const int dat_1410a0a50[3];
@@ -62,6 +89,62 @@ void CLobbyHologramChara::vf20() {
 void CLobbyHologramChara::sub_1404a79a0() {
     if (m_unk5a8 != nullptr) {
         m_unk5a8->vf01(0.0f, 0);
+    }
+}
+
+void CLobbyHologramChara::UpdateJob(Job::HandlePrefix* job) {
+    if (sub_14001f590() == 0) {
+        LobbyPhotoArt* art = LobbyPhotoArt::GetInstance();
+        if (art != nullptr && art->sub_1402b53c0() != 0) {
+            return;
+        }
+        CLobbyHologramChara* chara = static_cast<CLobbyHologramChara*>(job->GetTarget());
+        if (chara != nullptr) {
+            chara->Update();
+        }
+    }
+}
+
+void CLobbyHologramChara::Update() {
+    float elapsed = sub_14004b940();
+    sub_14048fbd0(elapsed);
+    sub_14048fbb0(elapsed);
+    sub_1404908b0();
+    sub_14048fbf0();
+    Common::IChara* model = m_unk5a8;
+    if (model != nullptr) {
+        if (m_scalebe4 > 0.0f && (m_flagsbe0 & 4) == 0) {
+            m_flagsbe0 |= 4;
+            Eva::Skeleton* skeleton = model->vf166();
+            if (skeleton != nullptr) {
+                std::string name("B_C_Base");
+                int node = skeleton->FindNodeIndex(name.c_str());
+                Eva::EmVector scale;
+                model->vf70(scale, node);
+                float old = m_unkbe8;
+                m_unkbe8 = m_scalebe4;
+                scale.v = _mm_div_ps(scale.v, _mm_set1_ps(old));
+                scale.v = _mm_mul_ps(scale.v, _mm_set1_ps(m_unkbe8));
+                GetSlots(model)->vf151(model, name.c_str(), &scale);
+            }
+        }
+        if ((m_flagsbe0 & 1) == 0) {
+            m_flagsbe0 |= 1;
+            int value = 15;
+            GetSlots(m_unk5a8)->vf133(m_unk5a8, 2, &value);
+        }
+        if ((m_flagsbe0 & 0x20) == 0) {
+            Common::IChara* shown = m_unk5a8;
+            if (GetSlots(shown)->vf56(shown) != 0) {
+                shown->vf149();
+                shown->vf54(0x19, 0);
+                m_flagsbe0 |= 0x20;
+            }
+        }
+        if ((m_flagsbe0 & 0x10) == 0) {
+            m_flagsbe0 |= 0x10;
+            ILobbyChara::vf30(0.0f);
+        }
     }
 }
 

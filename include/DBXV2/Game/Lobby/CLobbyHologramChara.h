@@ -3,6 +3,10 @@
 #include "XG/Heap.h"
 
 namespace XG {
+namespace Job {
+struct HandlePrefix;
+}
+
 namespace Game {
 namespace Lobby {
 
@@ -23,11 +27,16 @@ public:
 
     static void operator delete(void* p) { XG::HeapFree(p); }
 
+    void UpdateJob(Job::HandlePrefix* job);               // 0x1404a79c0 GUESS: name, the job of the update
+    void Update();                                        // 0x1404a7a50 GUESS: name
+    int sub_14001f590();                                  // 0x14001f590 (folded: 0)
+    float sub_14004b940();                                // 0x14004b940 (folded) the seconds since the last frame
+    void sub_1404908b0();                                 // 0x1404908b0 GUESS: of ILobbyChara
     void sub_1404a79a0();                                 // 0x1404a79a0 lets the model take over a changed scale
 
-    unsigned int m_flagsbe0;        // +0xbe0 8: always plays motion 500
+    unsigned int m_flagsbe0;        // +0xbe0 1: set up, 4: scale taken over, 8: always motion 500, 0x10: updated once, 0x20: group shown
     float m_scalebe4;               // +0xbe4
-    float m_unkbe8;                 // +0xbe8 1 once the model is there
+    float m_unkbe8;                 // +0xbe8 the scale the model has
     LobbyHologramUnkbec m_unkbec;   // +0xbec
     unsigned char m_padc14[0xc];    // +0xc14
 };
