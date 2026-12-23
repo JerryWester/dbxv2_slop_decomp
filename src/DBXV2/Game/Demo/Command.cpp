@@ -1649,7 +1649,7 @@ void CommandShadow(const char* texts, const CommandArg* args, int count) {
     SceneParam* scene = GetSceneParam();
     if (scene == nullptr) return;
     if (static_cast<unsigned int>(mode) > 1) {
-        scene->m_shadow.sub_14037ff40();
+        scene->m_shadow.m_saved.Apply();
     } else {
         scene->m_shadow.SetPerspective(mode == 0);
         ShadowSetting setting;
