@@ -13819,6 +13819,22 @@ discoveries = ["#1944: the table pointer is written twice in the constructor of 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/HudOverLimit"
+band = 4
+reason = "state machine of one sprite banner with two texts; vf09 has 0x46e bytes (#1952)"
+deferred_reason = "#1952: vf09 differs only in the padding of its two loops and UpdateTexts only in the registers of the packed color."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1952: class from the RTTI, size 0x4c0. 12 functions of 0x1401db040-0x1401dc90d. 0x1401dc2e0 of the same class reaches the save system: it stays unread and undeclared."
+scope_functions = ["0x1401db040", "0x1401db520", "0x1401db5f0", "0x1401db6e0", "0x1401db780", "0x1401db8a0", "0x1401db8b0", "0x1401dbac0", "0x1401dbf10", "0x1401dbfc0", "0x1401dc430", "0x1401dc4a0"]
+class_recovery = "partial"
+recovery_notes = "#1952: all members are typed; names are guesses. 0x1401dc2e0 is missing on purpose."
+behavior = "Shows the banner with a line of text and the name of a character: opens to frame 50, loops between 50 and 109 for three seconds, then closes from frame 110. Two sets of sprite nodes. Every update places the texts on their nodes."
+elapsed_hours = 0.11
+discoveries = ["#1952: the state changes had to be four small inline functions; one inline SetState(int) with a switch stays a call in vf09.", "#1952: the clears of the parts have to stand as loops at each place; as an inline member of the class cl keeps them as a call.", "#1952: UpdateTexts: retail keeps red in r9 and green in r8, ours the other way round; operand order, reference and value parameters and EmColor32 against a plain word do not change that."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/HudSub_11"
 band = 3
 reason = "#1929: 13 functions, the largest with 1079 bytes; sprites, one table and matrix code."

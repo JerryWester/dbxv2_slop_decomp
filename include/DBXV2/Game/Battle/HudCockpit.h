@@ -5,6 +5,7 @@
 #include "Game/Battle/HudCutinKo.h"
 #include "Game/Battle/HudCutinSspEnemy.h"
 #include "Game/Battle/HudMessage.h"
+#include "Game/Battle/HudOverLimit.h"
 #include "Game/Battle/HudSub_07.h"
 #include "Game/Battle/HudSub_09.h"
 #include "Game/Battle/HudSub_11.h"
@@ -55,7 +56,7 @@ struct HudSub_22 { HudSub_22(); ~HudSub_22(); unsigned char m_data[0x1e8]; };  /
 struct HudSub_23 { HudSub_23(); ~HudSub_23(); unsigned char m_data[0x2ff0]; };  // sub_1401df6c0
 struct HudSub_24 { HudSub_24(); ~HudSub_24(); unsigned char m_data[0x7a0]; };  // XG::Game::Menu::Talk::Talk_ctor_or_dtor_2
 struct HudSub_25 { HudSub_25(); ~HudSub_25(); unsigned char m_data[0x4c0]; };  // XG::Game::Menu::Infomation::Infomation_ctor_or_dtor_2
-struct HudSub_26 { HudSub_26(); ~HudSub_26(); unsigned char m_data[0x4c0]; };  // XG::Game::Battle::HudOverLimit::HudOverLimit_ctor_or_dtor_2
+typedef HudOverLimit HudSub_26;
 struct HudSub_27 { HudSub_27(); ~HudSub_27(); unsigned char m_data[0xd0]; };  // sub_1401cbd40
 struct HudSub_28 { HudSub_28(); ~HudSub_28(); unsigned char m_data[0x120]; };  // sub_1401ae990
 struct HudSub_29 { HudSub_29(); ~HudSub_29(); unsigned char m_data[0x1a40]; };  // sub_1401d4cf0

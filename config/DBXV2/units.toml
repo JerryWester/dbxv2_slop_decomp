@@ -6596,6 +6596,16 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/HudOverLimit"
+complete = false
+inline_level = 2
+functions = [
+  "0x1401db040", "0x1401db520", "0x1401db5f0", "0x1401db6e0",
+  "0x1401db780", "0x1401db8a0", "0x1401db8b0", "0x1401dbac0",
+  "0x1401dbf10", "0x1401dbfc0", "0x1401dc430", "0x1401dc4a0",
+]
+
+[[unit]]
 name = "Game/Battle/IAiBehavior"
 functions = [
   "0x140086d80", "0x140086d90", "0x140086dc0", "0x140086e00",
