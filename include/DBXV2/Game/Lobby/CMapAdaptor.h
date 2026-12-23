@@ -3,6 +3,9 @@
 
 namespace XG {
 class MapWorld;
+namespace Eva {
+class EmDrawContext;
+}
 
 namespace Game {
 namespace MatchingLobby {
@@ -28,6 +31,7 @@ public:
     // The destructor is implicit: 0x1403b2750 (deleting) is the one of CSingleton.
 
     void sub_1403b2790(void* arg);       // 0x1403b2790 does nothing in either lobby
+    void sub_1403b2850(Eva::EmDrawContext* context);  // 0x1403b2850, not reviewed
     Eva::EmVector sub_1403b2910();       // 0x1403b2910
     Eva::EmVector sub_1403b29e0();       // 0x1403b29e0
     int sub_1403b2ab0(const char* name);  // 0x1403b2ab0

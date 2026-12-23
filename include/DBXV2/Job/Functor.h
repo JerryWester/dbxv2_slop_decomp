@@ -16,6 +16,16 @@ private:
     Callback m_callback;
 };
 
+// The form around a plain function (RTTI Functor<void>, vtable 0x14108c950).
+template <> class Functor<void> : public IFunctor {
+public:
+    typedef void (*Callback)(HandlePrefix*);
+    explicit Functor(Callback callback) : m_callback(callback) {}
+    void Invoke(HandlePrefix* job) override { m_callback(job); }
+private:
+    Callback m_callback;
+};
+
 // Borrowed queue view: only submission slot2 is reviewed. The queue accepts
 // the allocated functor and returns a separately tracked job handle. The
 // third argument is a pointer: QuestBattleTalk::vf03 passes its `this`, while

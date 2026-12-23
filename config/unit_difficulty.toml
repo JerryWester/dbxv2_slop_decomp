@@ -10310,6 +10310,23 @@ discoveries = ["#2266: `if (p == nullptr) return 0; return p->F();` gives `jne L
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/CRenderPass"
+band = 3
+reason = "#2275: exploration; new class of the lobby, approved by the coordinator from the range scan."
+deferred_reason = "#2275: only DrawReflectionJob (0x140412da0, 0xc5) differs: the game calls DrawReflection (0x140412ff0), cl expands it. Tried: the settings check written out, as an inline function returning bool and returning int, the check inside an expanded method, DrawReflection defined before its use. A new attempt needs evidence of what kept the call out of line (the same rule keeps SubmitJob out of line below two conditions)."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x140412560", "0x1404125a0", "0x1404125e0", "0x140412630", "0x1404126a0", "0x140412710", "0x140412790", "0x140412890", "0x140412900", "0x140412990", "0x140412b50", "0x140412bd0", "0x140412c50", "0x140412cd0", "0x140412da0", "0x140412e70", "0x140412ef0", "0x140412f70", "0x140412ff0", "0x140413080", "0x1404130a0", "0x1404130c0", "0x140413160", "0x140413200", "0x140413270", "0x140413290", "0x1404132b0"]
+scope_notes = "#2275: RTTI XG::Game::Lobby::CRenderPass : CSingleton<CRenderPass>, vtables 0x14108c968 and 0x14108c978; 0x290 bytes. All functions from 0x140412560 to 0x1404132c8. The accessor 0x1403bec10 comes from another object file (there the constructor is not visible), so it is not listed. 0x1403b2850 (CMapAdaptor, both lobbies) is only declared."
+class_recovery = "partial"
+recovery_notes = "#2275: 26/27 functions exact, layout complete except the meaning of the 0x280 bytes at +0x0c, which this class only clears."
+behavior = "Initialize resets the game render pass, sets up toon renderer, lights, post effects and frame rate, changes six fields of the pass state, starts the pass with flags 0x33b and sets the procedures of the sub scenes: 6 submits the map job, 0 the job of the reflection (only with the setting at +0x0c), 2, 5 and 7 draw nothing; the shadow manager gets a callback that hands it the world of the current map. SubmitDraw7, SubmitDrawMain and SubmitDraw20 submit the jobs that draw a lobby character into sub scenes 7, 1, 21, 2, 22 and 20."
+elapsed_hours = 0.11
+iterations = 11
+discoveries = ["#2275: one plain helper SubmitJob with /Ob2: cl expands it at the first level and calls it below two or more conditions; no mix of helper and written out calls is needed.", "#2275: DrawMapJob calls CRenderPass::GetInstance() without using the result: the trace of an expanded method that needs no member (DrawMap).", "#2275: CSingleton<T>::GetInstance stays out of line in the file that defines T's constructor (/Ob2 expands the constructor into it), but is expanded for classes with an external constructor.", "#2275: the user part of EmCommandPriority is incremented as a 20 bit field: GE::Priority::user."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Lobby/ICharaState"
 band = 2
 reason = "Issue #361: untouched prerequisite for #348, initial generated-only exploration rank 108/band 2/effort 8.70/low confidence. Full review establishes a coherent root interface plus actual CharaStateNull fallback, rather than a deleting-wrapper fragment. All seven listed functions match, 85/85 bytes; real null-state initialization provides the lifetime emission context. Constructor logic recovered from the factory is not counted as a separately matched function."
