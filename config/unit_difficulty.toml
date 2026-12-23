@@ -16206,6 +16206,23 @@ discoveries = ["Slot 17 (0x1404c3af0) had no symbols.txt entry.", "The class dec
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/DArtIllustSearchMenu"
+band = 4
+reason = "#1905: 41 functions, the largest with 2932 bytes; maps, vectors and a sort with a predicate."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1905: RTTI names Single<T> and OggyBaseSe (+0x50) as the parents of both classes; vtables 0x1410a79d0 and 0x1410a7aa0, DABookSortData 0x1410a7998. Sizes 0x2a0 and 0x280 come from the allocations. The template functions next to the code (tree, hash table, sort) belong to its containers and are listed."
+scope_functions = ["0x1404c6bd0", "0x1404c6c10", "0x1404c6c60", "0x1404c6ee0", "0x1404c70d0", "0x1404c72c0", "0x1404c7440", "0x1404c7520", "0x1404c78c0", "0x1404c7a00", "0x1404c7d90", "0x1404c7e60", "0x1404c7ff0", "0x1404c8020", "0x1404c8050", "0x1404c80f0", "0x1404c8250", "0x1404c82a0", "0x1404c82f0", "0x1404c8340", "0x1404c83d0", "0x1404c84c0", "0x1404c8530", "0x1404c8560", "0x1404c8590", "0x1404c8600", "0x1404c8950", "0x1404c89a0", "0x1404c8b20", "0x1404c8ca0", "0x1404c8fc0", "0x1404c9050", "0x1404c9160", "0x1404c9290", "0x1404c9dc0", "0x1404c9f60", "0x1404ca340", "0x1404ca750", "0x1404ca7d0", "0x1404ca860", "0x1404ca980"]
+class_recovery = "partial"
+recovery_notes = "#1905: all methods of both classes are written, 40 of 41 functions exact. DABookSortData has only its destructor here; its reader 0x14085ed60 is declared and unread. The meaning of vf04 of the search system (-1 or a state of the group) is open. Names are guesses."
+behavior = "Search panel for the pictures of the art book: lists the groups in the order of a table, the selected ones first, opens a second panel for a group with several entries, checks and unchecks both and tells whether the selection changed."
+elapsed_hours = 0.38
+iterations = 12
+discoveries = ["#1905: DArtIllustSearchDetailMenu::StateLoad is 80 percent. A clamp with an if gives the conditional move; tested without effect on the restore: if around the body instead of the early return, std::min in both orders, a second variable for the clamped count, a signed index, a separate text variable, access by index, iterator or data().", "#1905: in StateLoad of the search panel the row of the sort table is read through begin() + i; with operator[] cl expands the destructor of the second vector, which retail calls. The loop over the groups increments its iterator at the end of the body, before the locals are destroyed.", "#1905: the unit uses the default inline level, like DArtMovieSearchMenu. std::string(const char*) (0x14013c5c0) is not expanded in retail; declared as an extern template."]
+deferred_reason = "DArtIllustSearchDetailMenu::StateLoad: same size and instructions, only the restore of rbp and rsi comes before the change of state in retail and after it here."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/DArtIllustSlideshow"
 band = 3
 reason = "#1881: 41 functions, the largest with 858 bytes; the class is the counterpart of DArtMovieContinuousPlayBack."
