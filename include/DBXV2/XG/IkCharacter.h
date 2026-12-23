@@ -34,21 +34,29 @@ public:
     void SetTargetMode(int slot, int mode);  // 0x14030df60, not 0: the bone is moved without a mask
 
 private:
-    // Required ABI prefix of the associated record, not a recovered original
-    // class name or complete extent. The application helper indexes a signed
-    // four-byte node list at +0x08 and uses target/weight at +0x60/+0x70.
+    // Turns a chain of nodes, such as a neck and a head, so that an axis of one
+    // node points at a target. No RTTI. GUESS: all names.
     struct Auxiliary {
-        // GUESS: name and constness; declaration for original 0x14030df80.
-        // Its full application algorithm remains outside this character TU.
-        bool ApplyTarget(Eva::Skeleton* skeleton, const Eva::EmMatrix& matrix,
-                          const Eva::EmVector& target, float weight);
+        // 0 if there is nothing to do. The nodes share the turn, each one takes
+        // `weight` / number of nodes of it.
+        int ApplyTarget(Eva::Skeleton* skeleton, const Eva::EmMatrix& matrix,
+                        const Eva::EmVector& target, float weight);  // 0x14030df80
+        // Sets the global matrix of a node and brings everything below it along,
+        // but for the child `skip`; that one is only written to `skipped`.
+        void SetNodeMatrix(Eva::Skeleton* skeleton, int node, const Eva::EmMatrix& matrix, int skip,
+                           Eva::EmMatrix* skipped);  // 0x14030e920
 
-        int node;
+        int node;                      // the one that looks at the target
         unsigned char unknown04[4];
-        std::vector<int> nodes;        // +0x08, compatible SDK cleanup verified
-        unsigned char unknown20[0x40];
+        std::vector<int> nodes;        // +0x08 the chain, from the top down
+        Eva::EmVector axis;            // +0x20 of the node, points at the target
+        Eva::EmVector up;              // +0x30 the two axes the limits belong to
+        Eva::EmVector side;            // +0x40
+        float side_limit;              // +0x50 angles; below 0: no limits
+        float up_limit;                // +0x54
+        unsigned char unknown58[8];
         Eva::EmVector target;          // +0x60
-        float weight;                 // +0x70
+        float weight;                  // +0x70
     };
 
     void ClearBones();

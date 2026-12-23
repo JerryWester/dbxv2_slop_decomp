@@ -1,6 +1,7 @@
 #include "XG/Heap.h"
 #include "XG/IkCharacter.h"
 #include "XG/IkBone.h"
+#include "XG/IkMath.h"
 #include "Eva/Skeleton.h"
 #include <cstring>
 
@@ -186,6 +187,105 @@ void IkCharacter::SetTargetMode(int slot, int mode) {
     if (slot >= 0 && slot < 16) {
         IkBone* bone = m_bones[slot];
         if (bone) bone->m_target_mode = mode;
+    }
+}
+
+static inline Eva::EmVector RotateVector(const Eva::EmVector& v, const Eva::EmMatrix& m) {
+    Eva::EmVector r;
+    r.v = _mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_set1_ps(v.y), m.r[1]), _mm_mul_ps(_mm_set1_ps(v.x), m.r[0])),
+                     _mm_mul_ps(_mm_set1_ps(v.z), m.r[2]));
+    return r;
+}
+
+static inline float Dot3(const Eva::EmVector& a, const Eva::EmVector& b) {
+    return a.x * b.x + a.y * b.y + a.z * b.z;
+}
+
+static inline float Clamp(float value, float limit) {
+    if (value < -limit) return -limit;
+    return value < limit ? value : limit;
+}
+
+int IkCharacter::Auxiliary::ApplyTarget(Eva::Skeleton* skeleton, const Eva::EmMatrix& matrix,
+                                        const Eva::EmVector& target, float weight) {
+    if (node < 0 || !(weight > 0.0f)) return 0;
+    const int count = static_cast<int>(nodes.size());
+    if (count == 0) return 0;
+
+    const Eva::EmMatrix world = PostMultiplied(skeleton->GetNodeGlobalMatrix(node), matrix);
+    Eva::EmVector forward;
+    Eva::EmVector direction;
+    if (side_limit < 0.0f) {
+        forward = RotateVector(axis, world);
+        direction = target - world.Row(3);
+    } else {
+        // The direction in the space of the node: its parts along the two other
+        // axes are limited by the sines of the angles, the rest goes along the axis.
+        const Eva::EmMatrix inverse = Inverse(world);
+        forward = RotateVector(axis, world);
+        Eva::EmVector local = RotateVector(target, inverse);
+        local.v = _mm_add_ps(local.v, inverse.r[3]);
+        Normalize(local);
+        const float to_side = Clamp(Dot3(local, side), sinf(side_limit));
+        const float to_up = Clamp(Dot3(local, up), sinf(up_limit));
+        Eva::EmVector limited = Scale(side, to_side) + Scale(up, to_up);
+        const float rest = 1.0f - LengthSquared(limited);
+        limited = limited + Scale(axis, sqrtf(rest > 0.0f ? rest : 0.0f));
+        direction = RotateVector(limited, world);
+    }
+    Normalize(forward);
+    Normalize(direction);
+    Eva::EmVector half = forward + direction;
+    Normalize(half);
+    Eva::EmQuat turn = HalfWayRotation(forward, half);
+    if (count > 1 || weight != 1.0f) {
+        const Eva::EmQuat& identity = Eva::EmMathConst::qIdentity;
+        turn.v = _mm_add_ps(_mm_mul_ps(_mm_set1_ps(weight / count), _mm_sub_ps(turn.v, identity.v)), identity.v);
+        Normalize(turn);
+    }
+    Eva::EmMatrix rotation;
+    Game::Battle::MatrixFromQuat(&rotation, &turn);
+    const Eva::EmMatrix inverse = Inverse(matrix);
+
+    int index = nodes[0];
+    Eva::EmMatrix global = skeleton->GetNodeGlobalMatrix(index);
+    for (int i = 0; i < count; ++i) {
+        const int next = i < count - 1 ? nodes[i + 1] : -1;
+        // Turned around its own place.
+        Eva::EmMatrix turned = PostMultiplied(global, matrix);
+        const Eva::EmVector place = turned.Row(3);
+        turned.Row(3) = Eva::EmMathConst::vW;
+        turned = Multiply(turned, rotation);
+        turned.Row(3) = place;
+        SetNodeMatrix(skeleton, index, Multiply(turned, inverse), next, &global);
+        index = next;
+    }
+    return 1;
+}
+
+void IkCharacter::Auxiliary::SetNodeMatrix(Eva::Skeleton* skeleton, int node, const Eva::EmMatrix& matrix, int skip,
+                                           Eva::EmMatrix* skipped) {
+    const Eva::EmMatrix copy = matrix;
+    skeleton->GetNodeGlobalMatrices()[node] = copy;
+    const Eva::Node* nodes = skeleton->GetNodes();
+    // The children of a node have higher numbers; the end of the list has not.
+    for (int child = nodes[node].child; child > node; child = nodes[child].sibling) {
+        const __int64 index = child;
+        if (child != skip) {
+            const Eva::Transform& transform = skeleton->GetNodeLocalTransforms()[index];
+            Eva::EmMatrix local;
+            Game::Battle::MatrixFromQuat(&local, reinterpret_cast<const Eva::EmQuat*>(&transform.rotate));
+            ScaleAxes(local, transform.scale.x, transform.scale.y, transform.scale.z);
+            local.Row(3) = transform.translate;
+            local = PostMultiplied(local, matrix);
+            SetNodeMatrix(skeleton, child, local, skip, nullptr);
+        } else if (skipped != nullptr && child >= 0) {
+            const Eva::Transform& transform = skeleton->GetNodeLocalTransforms()[index];
+            Game::Battle::MatrixFromQuat(skipped, reinterpret_cast<const Eva::EmQuat*>(&transform.rotate));
+            ScaleAxes(*skipped, transform.scale.x, transform.scale.y, transform.scale.z);
+            skipped->Row(3) = transform.translate;
+            *skipped = PostMultiplied(*skipped, matrix);
+        }
     }
 }
 

@@ -15518,15 +15518,8 @@
 0x14030ded0 0x11 ?GetBone@IkCharacter@XG@@QEAAPEAVIkBone@2@H@Z kind=leaf  # GUESS
 0x14030def0 0x6b ?InitializeHeights@IkCharacter@XG@@QEAAXAEBUEmMatrix@Eva@2@M@Z kind=func  # GUESS
 0x14030df60 0x17 ?SetTargetMode@IkCharacter@XG@@QEAAXHH@Z kind=leaf  # GUESS
-0x14030df80 0x6c sub_14030df80 kind=func
-0x14030dfec 0x5ae frag_14030dfec kind=frag
-0x14030e59a 0x308 frag_14030e59a kind=frag
-0x14030e8a2 0x55 frag_14030e8a2 kind=frag
-0x14030e8f7 0x25 frag_14030e8f7 kind=frag
-0x14030e920 0x21 sub_14030e920 kind=func
-0x14030e941 0x8d frag_14030e941 kind=frag
-0x14030e9ce 0x203 frag_14030e9ce kind=frag
-0x14030ebd1 0xf frag_14030ebd1 kind=frag
+0x14030df80 0x99c ?ApplyTarget@Auxiliary@IkCharacter@XG@@QEAAHPEAVSkeleton@Eva@3@AEBUEmMatrix@53@AEBUEmVector@53@M@Z kind=func  # GUESS
+0x14030e920 0x2c0 ?SetNodeMatrix@Auxiliary@IkCharacter@XG@@QEAAXPEAVSkeleton@Eva@3@HAEBUEmMatrix@53@HPEAU653@@Z kind=func  # GUESS
 0x14030ebe0 0x74 sub_14030ebe0 kind=leaf
 0x14030ec60 0xd7 XG::ikRigidBodyRayHitCollectorCCW::vf03 kind=func  # guess
 0x14030ed40 0x1a7 XG::ikRigidBodyRayHitCollectorCCW::vf05 kind=leaf  # guess
