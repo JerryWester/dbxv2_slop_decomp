@@ -17101,6 +17101,22 @@ discoveries = ["The input is loaded with an unaligned load and the result is sto
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/PopupRule"
+band = 3
+reason = "#1901: 16 functions, the largest with 405 bytes; vector and string helpers."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1901: RTTI names Single<PopupRule> and Job::Helper (+0x48) as the parents, vtable 0x1410c31a8. The unit has all functions from 0x14058d230 to 0x14058ddc4 except 0x14058d6c0, the copy assignment of std::wstring, which many classes use."
+scope_functions = ["0x14058d230", "0x14058d3d0", "0x14058d460", "0x14058d4f0", "0x14058d650", "0x14058d6a0", "0x14058d820", "0x14058d870", "0x14058d930", "0x14058d950", "0x14058dae0", "0x14058db90", "0x14058dc10", "0x14058dc90", "0x14058dcd0", "0x14058dd20"]
+class_recovery = "partial"
+recovery_notes = "#1901: all functions of the class are written. What the two texts of an entry are is open. Names are guesses."
+behavior = "Popup with the rules of a battle: loads the movie, passes on title and entries, waits for decide or cancel, closes the movie and keeps the answer."
+elapsed_hours = 0.06
+iterations = 4
+discoveries = ["#1901: 0x14058d6c0 is std::wstring::operator=(const std::wstring&), not expanded in retail; declared as an extern template and not listed, because the unit does not emit it.", "#1901: the constructor assigns title and entries in the body, after the members were made empty."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/PopupRuleUI"
 band = 2
 reason = "#1899: 9 functions, the largest with 209 bytes."
