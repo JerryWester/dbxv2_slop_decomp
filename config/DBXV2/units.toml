@@ -4967,8 +4967,16 @@ complete = false
 
 [[unit]]
 name = "Game/Common/CharaMaterialController"
-complete = true
-functions = ["0x140291500", "0x1402919b0"]
+complete = false
+functions = [
+  "0x140291210", "0x140291320",
+  "0x1402914c0", "0x140291500", "0x1402916a0", "0x140291760",
+  "0x140291820", "0x1402918f0", "0x140291970", "0x1402919b0",
+  "0x1402919f0", "0x140291a90", "0x140291b20", "0x140291b40",
+  "0x140291bf0", "0x140291f70", "0x140291fe0", "0x140292050",
+  "0x1402922b0", "0x140292780", "0x140292a20", "0x140292f60", "0x140293320",
+  "0x1402936b0",
+]
 
 [[unit]]
 name = "Game/Battle/Core/MainSystem"

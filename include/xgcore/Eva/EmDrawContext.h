@@ -484,6 +484,7 @@ public:
     void ReleaseUser();
     EmResult GetTechniqueData(int& index, EmShaderDriverFlagSet& flags, const char* name) const;
     int GetIndex(const char* name) const;
+    int GetSize() const;  // from the import of DBXV2
     const char* GetName(int index) const;
     void GetShaderIndex(int& vs, int& ps, int index) const;
     void ApplyTechnique(EmDrawContext* context, int index);
