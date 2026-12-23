@@ -400,6 +400,7 @@ public:
     void SkewX(float angle);
     void SkewY(float angle);
 
+    const EmSpriteVertex* GetVertices() const;  // exported, folded getter
     void Write(EmSpriteVertex* dst) const;
     void Draw(EmDrawContext* context) const;
     void DrawFrame(EmDrawContext* context) const;

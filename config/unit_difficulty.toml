@@ -13687,6 +13687,23 @@ discoveries = ["The types of the members that are cleared in the expanded constr
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/HudText"
+band = 3
+reason = "#1931: 12 functions, the largest with 864 bytes; wide strings, loops and expanded string growth."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1931: element type of HudCockpit (+0x21b80, two), TtlHudCommandSkip and other battle HUD classes, 0x70 bytes, no RTTI. A TextDraw (0x58) and five words. The functions from 0x1406630e0 to 0x14066401f."
+scope_functions = ["0x1406630e0", "0x140663110", "0x140663150", "0x1406632c0", "0x140663420", "0x140663450", "0x1406634e0", "0x1406634f0", "0x140663540", "0x140663770", "0x1406639a0", "0x140663cc0"]
+class_recovery = "partial"
+recovery_notes = "#1931: 12 bodies written, 10 exact. The real class name is unknown. The last two arguments of Init and InitHtml are only passed on to TextDraw."
+behavior = "A text of the battle HUD placed at a sprite node: takes position, color and scale of the node, limits the width to the polygon of the node, applies the alignment and draws it through the movie library. The text can be plain or with markup and padded with a space on both sides."
+elapsed_hours = 0.2
+iterations = 30
+discoveries = ["#1931: tried for Init without effect on the inlining: append against +=, nested conditions, a switch over the kind, a helper that returns the string, /Ob1. None is kept.", "#1931: a local copy of the vertex coordinate and an unsigned char counter give the retail loop over the four polygon vertices; with an int counter cl unrolls it.", "#1931: replaces the caller view TtlHudText; HudCockpit.h has the alias HudSub_33. EmSpritePolygon::GetVertices is an export of xgcore and is only declared."]
+deferred_reason = "InitHtml and Init differ only in what cl inlines: retail calls wstring::append(const wchar_t*) and the destructor there, but expands both in SetHtmlText and SetText. With extern template declarations of the two members InitHtml and Init are exact, but SetHtmlText and SetText are lost. A source form is needed that makes cl decide differently within one unit."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/IDemo"
 band = 1
 reason = "Claim #1033: class expansion of the generated ??_GIDemo group via RTTI .?AVIDemo and vtable 0x140f81ac8; prerequisite base of DemoBegining/DemoLoading/DemoResult. 7/7 exact with MSVC v141."

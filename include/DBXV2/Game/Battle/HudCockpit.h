@@ -5,6 +5,7 @@
 #include "Game/Battle/HudCutinKo.h"
 #include "Game/Battle/HudSub_11.h"
 #include "Game/Battle/HudSub_21.h"
+#include "Game/Battle/HudText.h"
 #include "XG/Heap.h"
 
 namespace XG {
@@ -58,7 +59,7 @@ struct HudSub_29 { HudSub_29(); ~HudSub_29(); unsigned char m_data[0x1a40]; };  
 struct HudSub_30 { HudSub_30(); ~HudSub_30(); unsigned char m_data[0x100]; };  // XG::Game::Battle::HudMessage::HudMessage_ctor_or_dtor_2
 struct HudSub_31 { HudSub_31(); ~HudSub_31(); unsigned char m_data[0x158]; };  // XG::Game::Battle::HudUltMessage::HudUltMessage_ctor_or_dtor_2
 struct HudSub_32 { HudSub_32(); ~HudSub_32(); unsigned char m_data[0x38]; };  // XG::Game::Battle::HudMessageObserver::HudMessageObserver_ctor_or_dtor_1
-struct HudSub_33 { HudSub_33(); ~HudSub_33(); unsigned char m_data[0x70]; };  // sub_140663110
+typedef HudText HudSub_33;
 struct HudSub_34 { HudSub_34(); ~HudSub_34(); unsigned char m_data[0x590]; };  // sub_1401d08e0
 struct HudSub_35 { HudSub_35(); ~HudSub_35(); unsigned char m_data[0xa0]; };  // sub_1401b2680
 struct HudSub_36 { HudSub_36(); ~HudSub_36(); unsigned char m_data[0x660]; };  // sub_14019d460

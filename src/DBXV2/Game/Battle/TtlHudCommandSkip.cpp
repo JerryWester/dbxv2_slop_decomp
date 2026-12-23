@@ -31,7 +31,7 @@ TtlHudCommandSkip::~TtlHudCommandSkip() {
 
 void TtlHudCommandSkip::DrawTexts(Eva::EmDrawContext* context) {
     if (m_state == STATE_HIDDEN) return;
-    for (TtlHudText& text : m_texts) {
+    for (HudText& text : m_texts) {
         if (text.IsReady()) text.Draw(context);
     }
 }
@@ -91,7 +91,7 @@ void TtlHudCommandSkip::Release() {
             m_sprites[i] = nullptr;
         }
     }
-    for (TtlHudText& text : m_texts) {
+    for (HudText& text : m_texts) {
         if (text.IsReady()) text.Release();
     }
     m_setup = 0;
@@ -116,9 +116,9 @@ void TtlHudCommandSkip::Setup(void* provider, void* auxiliary) {
             m_sprites[i] = sprite;
         }
     }
-    for (TtlHudText& text : m_texts) {
+    for (HudText& text : m_texts) {
         text.Init(L"", 1, 0, 2, 640.0f, 100.0f, 1, 1, 0);
-        text.Func37D9D0(1);
+        text.SetVisible(1);
     }
     m_setup = 1;
     Log::OutputString("[TTL]", "TtlHudCommandSkip::Setup()\n");
@@ -149,7 +149,7 @@ void TtlHudCommandSkip::SetState(unsigned int state) {
         case STATE_OPEN: {
             if (!m_texts_set) {
                 int ready = 1;
-                for (TtlHudText& text : m_texts) {
+                for (HudText& text : m_texts) {
                     if (!text.IsReady()) {
                         ready = 0;
                         break;
