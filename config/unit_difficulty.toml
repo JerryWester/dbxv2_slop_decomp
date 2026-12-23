@@ -15913,6 +15913,22 @@ discoveries = ["Slot 17 (0x1404c3af0) had no symbols.txt entry.", "The class dec
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/DArtIllustSlideshow"
+band = 3
+reason = "#1881: 41 functions, the largest with 858 bytes; the class is the counterpart of DArtMovieContinuousPlayBack."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1881: RTTI names Single<DArtIllustSlideshow> and OggyBase (+0x50) as the parents, vtables 0x1410a7d78 and 0x1410a7d90. Listed are the functions from 0x1404caa00 to 0x1404cc650. The function at 0x1404cc660 is the range constructor of a vector, used by the viewer. StateWait is the folded empty function at 0x14001f580. The call lists show no use of the save system and no question about locks or new marks."
+scope_functions = ["0x1404caa00", "0x1404cabf0", "0x1404cace0", "0x1404cad30", "0x1404cae40", "0x1404cae50", "0x1404cae90", "0x1404caea0", "0x1404caee0", "0x1404caf60", "0x1404cafc0", "0x1404cb040", "0x1404cb070", "0x1404cb100", "0x1404cb460", "0x1404cb4c0", "0x1404cb4d0", "0x1404cb540", "0x1404cb580", "0x1404cb590", "0x1404cb5b0", "0x1404cb5f0", "0x1404cb600", "0x1404cb650", "0x1404cb700", "0x1404cb840", "0x1404cb9a0", "0x1404cbb00", "0x1404cbc00", "0x1404cbcb0", "0x1404cbd20", "0x1404cbdd0", "0x1404cbf00", "0x1404cbf70", "0x1404cc040", "0x1404cc2e0", "0x1404cc3d0", "0x1404cc470", "0x1404cc530", "0x1404cc570", "0x1404cc650"]
+class_recovery = "partial"
+recovery_notes = "#1881: 41/41 functions exact. Method, member and enum names are guesses. ChangeGuide, IsLastPicture and Close are expanded in retail and have no address of their own. vf11 asks for the active bit and drops the answer."
+behavior = "Shows pictures of the art book one after another: once through, for 5, 10 or 30 minutes or without end, in order, reversed or shuffled, each for 5, 10 or 15 seconds between two fades. Opens the panel with these settings, tells the viewer when it wants the next picture, and hides the button guide after a while."
+elapsed_hours = 0.1
+iterations = 4
+discoveries = ["#1881: DArtBookStateA of the art book menu is DArtIllustPlaySetting, the settings of the slide show; the menu keeps them, the slide show and the option panel only point to them.", "#1881: index values read from an int member and used as array index give movsxd; retail has a plain 32-bit load, so they are used as unsigned.", "#1881: several short functions are folded with functions of DArtMovieContinuousPlayBack, which declares them by address."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/DArtIllustViewer"
 band = 3
 reason = "#471 untouched prospective exploration1165/band3/effort14.96/low. Eight-function1982-byte read-only scope confirms shared secondary-base construction/ABI and embedded-controller prerequisites; no original function implemented or matching compile attempted."

@@ -2,6 +2,7 @@
 #include "Game/Menu/ArtBookBg.h"
 #include "Game/Menu/DArtBookMainUI.h"
 #include "Game/Menu/DArtBookSearchData.h"
+#include "Game/Menu/DArtIllustSlideshow.h"
 #include "Game/Menu/OggyBaseSe.h"
 #include "Game/Common/Procedure/Single.h"
 
@@ -16,11 +17,6 @@ struct DArtBookSequence {
     void* storage08;
     void* storage10;
     int value18;
-};
-struct DArtBookStateA {
-    DArtBookStateA();  // sub_1404cc650
-    ~DArtBookStateA();
-    unsigned char unknown00[12];
 };
 struct DArtBookStateB {
     DArtBookStateB();  // sub_1404d2130
@@ -58,7 +54,7 @@ private:
     DArtBookSearchData m_search270;
     DArtBookSequence m_sequence370;
     DArtBookSequence m_sequence390;
-    DArtBookStateA m_state3b0;
+    DArtIllustPlaySetting m_slideshow_setting3b0;
     DArtBookStateB m_state3bc;
 };
 }}}  // namespace XG::Game::Menu
