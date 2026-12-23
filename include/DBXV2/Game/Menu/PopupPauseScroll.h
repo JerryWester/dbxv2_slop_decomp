@@ -2,7 +2,9 @@
 #include "Game/Menu/OggyBaseSe.h"
 #include <string>
 
-namespace XG { namespace Game { namespace Menu {
+namespace XG { namespace Game {
+namespace Common { namespace Message { struct MsgData; } }
+namespace Menu {
 // Scrolling language popup (POPUP_PAUSE_CEBANK.iggy), the twin of PopupPause
 // with more rows. RTTI names Menu::OggyBaseSe as the only parent; its owner
 // allocates 0x480 bytes. Own virtuals: ??_G, vf09, vf14 and vf17 (slot 17 is
@@ -22,6 +24,10 @@ public:
         }
     }
 
+    // Fills the rows with the languages of the mode. The two pointers without a name are not used; GUESS:
+    // their type is that of PopupPause::Func6760B0.
+    void Open(int mode, const Common::Message::MsgData* messages, const void*, const void*,
+              int choice);                                 // 0x1406768d0
     int GetSelectedItem() const;                       // 0x140676870
     // Short code of a language id ("ja", "en", ...), "dummy" when out of range.
     static const char* GetLanguageCode(int language);  // 0x1406768b0

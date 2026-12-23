@@ -16659,18 +16659,18 @@ discoveries = ["Claim #793: 8/9 exact on the first compile. vf09 needs the quali
 [[unit]]
 module = "DBXV2"
 name = "Game/Menu/PopupPauseScroll"
-band = 2
-reason = "Issue #794: class expansion of the generated deleting-destructor-only group Game/Menu/PopupPauseScroll (prospective exploration rank 590, band 2), the twin of PopupPause (#793). All 6 listed functions match exactly with MSVC v141."
+band = 3
+reason = "Issue #794: class expansion of the generated deleting-destructor-only group Game/Menu/PopupPauseScroll (prospective exploration rank 590, band 2), the twin of PopupPause (#793). All 6 listed functions match exactly with MSVC v141. #2340 adds the text fill 0x1406768d0 (0x496 bytes), hence band 3."
 scope_reviewed = true
 layout_known = true
 scope_notes = "RTTI: XG::Game::Menu::PopupPauseScroll : Menu::OggyBaseSe. Vtable dat_1410e3358 (18 slots): own entries are [0] ??_G 0x1406767d0, [9] vf09 0x140676d70, [14] vf14 0x140676840 (missing from symbols.txt before) and [17], which is ICF-folded with PopupPause::vf17 0x140675cd0 and stays assigned to that unit. Constructor 0x1406766e0 (OggyBaseSe(2, 49), POPUP_PAUSE_CEBANK.iggy pair at dat_1414bfc60) has one caller, sub_140600400, which allocates 0x480 bytes and calls 0x140676870 on the object. 0x1406768b0 takes only a language id and reads the code table directly after this class's file and text tables; membership as a static function is a guess (its caller is FesReceptionState::RequestTextures). Not listed: sub_1406768d0 (0x496-byte text fill). Layout: mode +0x1f0, choice +0x1f4, 20 wstrings +0x1f8, raise flag +0x478, decided flag +0x47c."
-scope_functions = ["0x1406766e0", "0x1406767d0", "0x140676840", "0x140676870", "0x1406768b0", "0x140676d70"]
+scope_functions = ["0x1406766e0", "0x1406767d0", "0x140676840", "0x140676870", "0x1406768b0", "0x1406768d0", "0x140676d70"]
 class_recovery = "partial"
-recovery_notes = "6/6 listed functions exact (0x233 bytes). Relocations checked one-to-one, including the item tables dat_1410e3240/dat_1410e3290 and the code table dat_1414bfcf0 with its last entry at +0x80. The text fill sub_1406768d0 remains unrecovered."
+recovery_notes = "6/6 listed functions exact (0x233 bytes). Relocations checked one-to-one, including the item tables dat_1410e3240/dat_1410e3290 and the code table dat_1414bfcf0 with its last entry at +0x80. #2340: 7/7 listed functions exact; the text fill Open 0x1406768d0 is written, so nothing named here is left open. Its only caller 0x140600400 was not read."
 behavior = "Scrolling language popup. vf09 opens the movie once the files are ready, then updates it and raises UI slot 27 once after a decision. vf14 (tag 4 event) records the decided choice; vf17 (event 0) follows the cursor. GetSelectedItem maps mode 0 or 1 and the choice to a language id (the 17th entry is -2) and returns -1 for other modes. GetLanguageCode returns a short code such as ja or en, or dummy outside 0..15."
 elapsed_hours = 0.2
 iterations = 4
-discoveries = ["Claim #794: 5/6 exact on the first compile by reusing PopupPause. GetSelectedItem matches when mode and choice are read into locals and a switch assigns a result that starts at -1; returning from each case, if chains and ternaries order the blocks differently."]
+discoveries = ["Claim #794: 5/6 exact on the first compile by reusing PopupPause. GetSelectedItem matches when mode and choice are read into locals and a switch assigns a result that starts at -1; returning from each case, if chains and ternaries order the blocks differently.", "#2340: Open matches with an unsigned row counter, the first item asked for with a constant row (its table entry is known to the compiler), one case for each mode around the message lookup, and a reference to the string taken before the length."]
 
 [[unit]]
 module = "DBXV2"
