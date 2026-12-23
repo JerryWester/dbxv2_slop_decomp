@@ -29,7 +29,7 @@ public:
     EffectSfix32 GetMotionStep() override;
     int vf14() override { return 0; }
     void vf15(Eva::EmVector& out) override { out = m_scale; }
-    void vf16(Eva::EmVector& out) override { out = Eva::EmMathConst::vZero; }
+    void vf16(Eva::EmVector& out, int node) override { out = Eva::EmMathConst::vZero; }
     void* vf17() override;
     int IsVisible() override;
     int IsMotionSyncEnabled() override { return m_motion_sync; }
@@ -42,6 +42,7 @@ public:
     void SetScale(float x, float y, float z);
 
     // Out-of-line (ICF-folded) accessors called by TtlVfxUtil.
+    void SetPosition(const Eva::EmVector& position);  // folded: 0x140431bd0
     Eva::EmVector GetPosition() const;
     void SetFlag0C();
     void SetVisible(int visible);

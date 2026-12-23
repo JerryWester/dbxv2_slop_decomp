@@ -54,6 +54,7 @@ public:
     int Visit(const Model* model);
 
 private:
+    friend struct SkeletonWalk;
     int Visit(const ModelGeometryGroup* group);
     void Visit(const ModelGeometry* geometry);
     void Visit(const ModelMeshGroup* group);

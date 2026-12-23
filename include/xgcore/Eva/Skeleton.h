@@ -245,6 +245,7 @@ public:
     int UnregisterModel(unsigned int slot);
 
 private:
+    friend struct SkeletonWalk;
     friend Skeleton* DuplicateSkeleton(Skeleton* skeleton, unsigned int root);
     friend Skeleton* sub_1800af730(SkeletonCore* core);
     explicit Skeleton(SkeletonCore* core);

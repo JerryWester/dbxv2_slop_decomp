@@ -223,9 +223,11 @@ public:
     DisposableBufferManager& DisposableBufferMgr() { return m_disposable_buffer_manager; }
     DynamicResolutionMgr& GetDynamicResolutionManager();
     MainFrameCapture& GetMainFrameCapture();
+    MainFrameCapture& FrameCapture() { return m_main_frame_capture; }
     unsigned int GetTextureHandle(CanvasId id);
 
     // GUESS: names. Callers copy the whole state and then check one field of it.
+    InitConfig GetInitConfigCopy() const { return m_init_config; }
     GameRenderPassState GetInitialStateCopy() const { return m_initial_state; }
     GameRenderPassState GetCurrentStateCopy() const { return m_current_state; }
     GameRenderPassTargetState GetCurrentTargetStateCopy() const { return m_current_target_state; }

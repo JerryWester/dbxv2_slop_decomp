@@ -1,19 +1,14 @@
 #pragma once
 #include "Game/Menu/ArtBookBg.h"
 #include "Game/Menu/DArtBookMainUI.h"
+#include "Game/Menu/DArtBookSearchData.h"
+#include "Game/Menu/DArtIllustSlideshow.h"
 #include "Game/Menu/OggyBaseSe.h"
 #include "Game/Common/Procedure/Single.h"
 
 namespace XG { namespace Game { namespace Menu {
 // GUESS: nominal layout-view names. Actual out-of-line cleanup boundaries
-// remain external; complete search/sequence element types are unrecovered.
-class DArtBookSearchData {
-public:
-    DArtBookSearchData();  // sub_1404c5080
-    virtual ~DArtBookSearchData();
-private:
-    unsigned char m_unknown08[0xf8];
-};
+// remain external; complete sequence element types are unrecovered.
 struct DArtBookSequence {
     // Zeroed inline by DArtBookMenu's constructor (0x1404eac20).
     DArtBookSequence() : storage00(nullptr), storage08(nullptr), storage10(nullptr), value18(0) {}
@@ -23,17 +18,11 @@ struct DArtBookSequence {
     void* storage10;
     int value18;
 };
-struct DArtBookStateA {
-    DArtBookStateA();  // sub_1404cc650
-    ~DArtBookStateA();
-    unsigned char unknown00[12];
-};
 struct DArtBookStateB {
     DArtBookStateB();  // sub_1404d2130
     ~DArtBookStateB();
     unsigned char unknown00[8];
 };
-static_assert(sizeof(DArtBookSearchData) == 0x100, "required search-data extent");
 static_assert(sizeof(DArtBookSequence) == 0x20, "observed sequence stride");
 
 // RTTI establishes both bases and the secondary procedure prefix at +0x1f0.
@@ -46,6 +35,7 @@ public:
     int vf07() override;
     void vf09(float elapsed) override;
     void vf11(Eva::EmDrawContext* context) override;
+    void sub_1404ec410(int visible);  // GUESS: 0 while a movie covers the book
 private:
     // GUESS: name. Initial procedure state (0x1404ebb20).
     void StateStart();
@@ -64,7 +54,7 @@ private:
     DArtBookSearchData m_search270;
     DArtBookSequence m_sequence370;
     DArtBookSequence m_sequence390;
-    DArtBookStateA m_state3b0;
+    DArtIllustPlaySetting m_slideshow_setting3b0;
     DArtBookStateB m_state3bc;
 };
 }}}  // namespace XG::Game::Menu

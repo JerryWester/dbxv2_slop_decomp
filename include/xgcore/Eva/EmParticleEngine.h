@@ -149,10 +149,44 @@ struct EMP_ANIMATION {
     unsigned int tracks;         // 0x04 offset from the animation
 };
 
+struct EMP_FLOAT4 {
+    float x, y, z, w;
+};
+
+// Shape of the nodes of type 0x204. GUESS: names.
+struct EMP_MESH_PART {
+    unsigned char unk00[0x10];
+    unsigned short vertex_count;  // 0x10
+};
+struct EMP_MESH {
+    const EMP_MESH_PART* GetPart(int index) const {
+        return reinterpret_cast<const EMP_MESH_PART*>(reinterpret_cast<const char*>(this) + parts[index]);
+    }
+
+    unsigned char unk00[6];
+    unsigned short part_count;  // 0x06
+    unsigned int parts[1];      // 0x08 offsets from the mesh
+};
+
 // Node of a particle file; offsets are from the node itself.
 struct EMP_NODE {
     enum { FLAG_TEXTURE = 0x200 };
-    enum { NODE_FLAG_HIDDEN = 0x800 };
+    enum {
+        NODE_FLAG_LOOP = 2,
+        NODE_FLAG_ALONG_VELOCITY = 0x10,   // y points where the node moves
+        NODE_FLAG_HIDDEN = 0x800,
+        // For the nodes with a texture.
+        NODE_FLAG_SIZES = 0x1000,          // y and z have a size of their own
+        NODE_FLAG_SIZE_RANGES = 0x2000,    // and a random part of their own
+        NODE_FLAG_COLOR2 = 0x4000,         // the second color is not the first one
+        NODE_FLAG_SAME_X = 0x8000,         // which random sizes are equal
+        NODE_FLAG_SAME_Y = 0x10000,
+        NODE_FLAG_SAME_Z = 0x20000,
+        NODE_FLAG_SAME_MASK = 0x38000,
+        NODE_FLAG_BOTH_WAYS = 0x100000,    // turns to the left or to the right
+        NODE_FLAG_RANDOM_AXIS = 0x400000,
+        NODE_FLAG_24 = 0x1000000,          // type 0x200, not used here
+    };
 
     const EMP_NODE* GetNext() const {
         if (!next) return nullptr;
@@ -185,6 +219,12 @@ struct EMP_NODE {
         return offset ? reinterpret_cast<const EMP_ANIMATION*>(reinterpret_cast<const char*>(this) + offset) : nullptr;
     }
 
+    const EMP_MESH* GetMesh() const {
+        const EMP_MESH* result = nullptr;
+        if (mesh) result = reinterpret_cast<const EMP_MESH*>(reinterpret_cast<const char*>(this) + mesh);
+        return result;
+    }
+
     char name[0x20];           // 0x00
     union {
         unsigned int node_flags;  // 0x20
@@ -208,21 +248,52 @@ struct EMP_NODE {
     unsigned char unk30[4];
     short amount;              // 0x34 nodes of a burst or for each frame
     short amount_random;       // 0x36
-    unsigned char unk38[0x58];
+    unsigned char unk38[8];
+    EMP_FLOAT4 position;       // 0x40
+    EMP_FLOAT4 position_range; // 0x50 how much a random number may add
+    EMP_FLOAT4 rotation;       // 0x60 in degrees
+    EMP_FLOAT4 rotation_range; // 0x70
+    unsigned char unk80[8];
+    EMP_ANIMATION animation;   // 0x88 of the values of the node itself
     short animation_count;     // 0x90
     short child_count;         // 0x92
     unsigned int animations;   // 0x94
     unsigned int next;         // 0x98
     unsigned int child;        // 0x9c
-    unsigned int unka0;        // 0xa0 order of the batches
-    unsigned char unka4[0x0c];
-    short material;            // 0xb0
-    short texture_count;       // 0xb2
-    unsigned int textures;     // 0xb4 table of offsets
-    unsigned char unkb8[4];
-    float unkbc;               // 0xbc
-    unsigned char unkc0[4];
-    float unkc4;               // 0xc4
+    union {
+        // Types 0x100 to 0x104: up to three values with their random parts.
+        struct {
+            float value;
+            float range;
+        } emit[3];                 // 0xa0
+        struct {
+            unsigned int unka0;    // 0xa0 order of the batches
+            unsigned char unka4[0x0c];
+            short material;        // 0xb0
+            short texture_count;   // 0xb2
+            unsigned int textures; // 0xb4 table of offsets
+        };
+    };
+    float size_x;              // 0xb8
+    float unkbc;               // 0xbc random part of the size in x
+    float size_z;              // 0xc0
+    float unkc4;               // 0xc4 random part of the size in z
+    float size_y;              // 0xc8
+    float size_y_range;        // 0xcc
+    EMP_FLOAT4 color;          // 0xd0
+    EMP_FLOAT4 color_range;    // 0xe0
+    EMP_FLOAT4 color2;         // 0xf0
+    unsigned char unk100[0x10];
+    float angle;               // 0x110 in degrees
+    float angle_range;         // 0x114
+    float angle_speed;         // 0x118 for each frame
+    float angle_speed_range;   // 0x11c
+    union {
+        EMP_FLOAT4 axis;       // 0x120
+        short segment_count;   // 0x120 type 0x205
+    };
+    unsigned char unk130[4];
+    unsigned int mesh;         // 0x134 type 0x204
 };
 
 struct EMP_HEADER {
@@ -324,8 +395,18 @@ struct EmParticleWork {
 struct EmParticleFixed {
     EmParticleFixed() {}
     explicit EmParticleFixed(int bits_) : bits(bits_) {}
+    // Like Sfix it is passed through memory, not in a register.
+    EmParticleFixed(const EmParticleFixed& other) : bits(other.bits) {}
 
     void Set(float value) { bits = static_cast<int>(value * 65536.0f); }
+    static EmParticleFixed FromInt(int value) { return EmParticleFixed(value << 16); }
+    EmParticleFixed& operator+=(const EmParticleFixed& other) { bits += other.bits; return *this; }
+    EmParticleFixed& operator-=(const EmParticleFixed& other) { bits -= other.bits; return *this; }
+    bool operator<(const EmParticleFixed& other) const { return bits < other.bits; }
+    bool operator>=(const EmParticleFixed& other) const { return bits >= other.bits; }
+    EmParticleFixed operator*(const EmParticleFixed& other) const {
+        return EmParticleFixed(static_cast<int>((static_cast<__int64>(bits) * other.bits) >> 16));
+    }
     // Written like Sfix::ToFloat; the local copy decides the registers.
     float ToFloat() const {
         int value = bits;
@@ -342,6 +423,11 @@ struct EmParticleRandom {
     void SetSource(const EmRandom* random) { source = random ? random : &own; }
     // From 0 to range.
     unsigned int GetInt(int range) const { return source->GetInt() % (range + 1); }
+    // From 0 to count - 1.
+    unsigned int GetIndex(int count) const { return source->GetInt() % count; }
+    float GetFlt() const { return source->GetFlt(); }
+    void GetVector(EmVector* out, const EMP_FLOAT4* range) const;  // sub_1800422d0
+    void GetColor(EmColor* out, const EMP_FLOAT4* range) const;    // sub_18004aad0
 
     EmRandom own;            // 0x00
     const EmRandom* source;  // 0x10
@@ -420,24 +506,112 @@ public:
 };
 static_assert(sizeof(EmParticleBatch) == 0x50, "EmParticleBatch size");
 
-// Texture of a node with its scroll state.
-class EmParticleTexture : public EmListNode<EmParticleTexture> {
-public:
-    EmParticleTexture()
-        : m_data(nullptr), m_scroll_x(0.0f), m_scroll_y(0.0f), m_unk28(0), m_rect(0.0f, 0.0f, 1.0f, 1.0f) {
-        memset(m_unk40, 0, sizeof(m_unk40));
+// GUESS: every name of the texture data.
+struct EMP_TEXTURE_RECT {
+    float x, y, width, height;
+};
+
+struct EMP_TEXTURE_FRAME {
+    short duration;         // 0x00 in frames
+    unsigned char unk02[2];
+    EMP_TEXTURE_RECT rect;  // 0x04
+};
+
+struct EMP_TEXTURE_FRAMES {
+    const EMP_TEXTURE_FRAME* GetFrame(int index) const {
+        unsigned int offset = frames && index < count ? frames + index * sizeof(EMP_TEXTURE_FRAME) : 0;
+        return offset ? reinterpret_cast<const EMP_TEXTURE_FRAME*>(reinterpret_cast<const char*>(this) + offset) : nullptr;
     }
 
-    void Initialize(const EMP_TEXTURE* data, const EmParticleRandom* random);  // sub_18005d870
+    unsigned char unk00[0xa];
+    short count;          // 0x0a
+    unsigned int frames;  // 0x0c offset from this struct
+};
 
-    const EMP_TEXTURE* m_data;  // 0x18
-    float m_scroll_x;           // 0x20
-    float m_scroll_y;           // 0x24
-    int m_unk28;                // 0x28
-    EmVector m_rect;            // 0x30
-    unsigned char m_unk40[0x20];
+struct EMP_TEXTURE {
+    enum { MODE_FIXED = 0, MODE_SCROLL = 1, MODE_FRAMES = 2 };
+    enum { FLAG_LOOP = 1, FLAG_RANDOM_FRAME = 2, FLAG_TURNED = 0x10 };
+    enum { MIRROR_ALWAYS = 1, MIRROR_RANDOM = 2 };
+
+    unsigned char unk00[2];
+    unsigned char flags;     // 0x02
+    unsigned char unk03[5];
+    unsigned char mirror_x;  // 0x08
+    unsigned char mirror_y;  // 0x09
+    short mode;              // 0x0a
+    union {
+        EMP_TEXTURE_RECT rect;              // 0x0c a fixed part
+        struct { float scroll_x, scroll_y; };  // 0x0c a part that moves, for each frame
+        EMP_TEXTURE_FRAMES frames;          // 0x0c a flip book
+    };
+};
+
+struct EmTextureCoord {
+    float u, v;
+};
+
+// Texture of a node with the part of it that is shown.
+class EmParticleTexture : public EmListNode<EmParticleTexture> {
+public:
+    enum {
+        FLAG_LOOP = 1,
+        FLAG_MIRROR_X = 0x10,
+        FLAG_MIRROR_Y = 0x20,
+        FLAG_FINISHED = 0x100,
+    };
+
+    EmParticleTexture() : m_data(nullptr), m_flags(0), m_time(0), m_frame(0), m_rect(0.0f, 0.0f, 1.0f, 1.0f) {
+        memset(m_corners, 0, sizeof(m_corners));
+    }
+
+    void Initialize(const EMP_TEXTURE* data, const EmParticleRandom* random);          // sub_18005d870
+    void UpdateFrame(EmParticleFixed step, const EmParticleRandom* random);     // sub_18005da50
+    void UpdateScroll(EmParticleFixed step);                                    // sub_18005dc20
+
+private:
+    void setRect(const EMP_TEXTURE_RECT& rect) {
+        m_rect.Set(rect.x, rect.y, rect.x + rect.width, rect.y + rect.height);
+    }
+    void mirrorX() {
+        float left = m_rect.x;
+        m_rect.x = m_rect.z;
+        m_rect.z = left;
+    }
+    void mirrorY() {
+        float top = m_rect.y;
+        m_rect.y = m_rect.w;
+        m_rect.w = top;
+    }
+    // The DLL has this inlined in all three functions; cl /Ob2 leaves one call.
+    __forceinline void updateCorners() {
+        m_corners[0].u = m_rect.x;
+        m_corners[0].v = m_rect.y;
+        m_corners[1].u = m_rect.z;
+        m_corners[1].v = m_rect.y;
+        m_corners[2].u = m_rect.x;
+        m_corners[2].v = m_rect.w;
+        m_corners[3].u = m_rect.z;
+        m_corners[3].v = m_rect.w;
+        if (m_data->flags & EMP_TEXTURE::FLAG_TURNED) {
+            EmTextureCoord corner = m_corners[1];
+            m_corners[1] = m_corners[2];
+            m_corners[2] = corner;
+        }
+    }
+
+public:
+    const EMP_TEXTURE* m_data;    // 0x18
+    unsigned int m_flags;         // 0x20
+    EmParticleFixed m_time;       // 0x24 16.16, in the current frame
+    int m_frame;                  // 0x28
+    EmVector m_rect;              // 0x30 left, top, right, bottom
+    EmTextureCoord m_corners[4];  // 0x40
 };
 static_assert(sizeof(EmParticleTexture) == 0x60, "EmParticleTexture size");
+
+// Sets the values an animation has a track for; time is in percent. The values
+// are four floats for each parameter. sub_180042550
+void EvaluateAnimation(float* values, const EMP_ANIMATION* data, EmParticleFixed time);
 
 // Animated values of a node: the first key of every track and how far a random
 // number may move it.
@@ -448,6 +622,7 @@ public:
     }
 
     void Initialize(const EMP_ANIMATION* data, const EmParticleCreateContext* context);  // sub_180048b50
+    void Apply(EmParticleNode* node, const EmParticleUpdateContext* context);             // sub_180048c30
 
     const EMP_ANIMATION* m_data;   // 0x18
     float m_values[3][4];          // 0x20 by parameter and component
@@ -490,12 +665,52 @@ public:
     EmParticleNode();  // sub_180046200
     virtual int Initialize(EmParticleCreateContext* context, EmParticleNode* source);  // [1]
     virtual void Finalize();                                                            // [2]
-    virtual void vf03();
-    virtual void vf04();
+    virtual void Update(const EmParticleUpdateContext* context);  // [3]
+    virtual void vf04(const EmParticleUpdateContext* context);    // [4] also an update, with fewer values
     virtual void vf05();
     virtual void vf06();
     virtual unsigned int AddInstance(EmParticleInstance* instance);  // [7] returns its index
     virtual void Reset(const EmParticleUpdateContext* context);      // [8]
+
+    enum { STATE_WAITING = 0, STATE_RUNNING = 1, STATE_FINISHED = 2 };
+
+    // Moves the time on and tells whether the node runs.
+    __forceinline int Advance(const EmParticleUpdateContext* context) {
+        m_time += context->speed;
+        if (m_time.bits < 0) {
+            m_state = STATE_WAITING;
+        } else if (m_time >= m_life) {
+            if (m_flags & EMP_NODE::NODE_FLAG_LOOP) {
+                m_time -= m_life;
+                m_state = STATE_RUNNING;
+            } else {
+                m_state = STATE_FINISHED;
+            }
+        } else {
+            m_state = STATE_RUNNING;
+        }
+        if (m_source && m_source->m_state == STATE_FINISHED) m_source = nullptr;
+        return m_time >= context->speed && m_state == STATE_RUNNING;
+    }
+    // The values at the time of the node: first the ones of the engine, then the
+    // ones of the node itself, which start at values.
+    __forceinline void Animate(float* values, const EmParticleUpdateContext* context) {
+        EmParticleFixed time = m_time * m_life_step * EmParticleFixed::FromInt(100);
+        for (EmList<EmParticleAnimation>::Iterator it = m_animations.First(); it != m_animations.Last(); ++it) {
+            EvaluateAnimation(it->m_values[0], it->m_data, time);
+            it->Apply(this, context);
+        }
+        EvaluateAnimation(values, &m_data->animation, time);
+    }
+    __forceinline void UpdateTextures(const EmParticleUpdateContext* context) {
+        for (EmList<EmParticleTexture>::Iterator it = m_textures.First(); it != m_textures.Last(); ++it) {
+            const EmParticleFixed speed = context->speed;
+            switch (it->m_data->mode) {
+            case EMP_TEXTURE::MODE_FRAMES: it->UpdateFrame(speed, &context->random); break;
+            case EMP_TEXTURE::MODE_SCROLL: it->UpdateScroll(speed); break;
+            }
+        }
+    }
 
     // How many nodes start now. sub_18005cdc0
     int Emit(const EmParticleUpdateContext* context);
@@ -511,14 +726,14 @@ public:
 
     EmParticleNode* m_source;                  // 0x18
     const EMP_NODE* m_data;                    // 0x20
-    int m_unk28;                               // 0x28
+    int m_state;                               // 0x28
     float m_emit_time;                         // 0x2c time until the next one starts
-    int m_time;                                // 0x30 negative before the start
+    EmParticleFixed m_time;                    // 0x30 negative before the start
     EmParticleFixed m_life;                    // 0x34
     EmParticleFixed m_life_step;               // 0x38 1 / (life - 1)
     unsigned int m_flags;                      // 0x3c
-    EmVector m_unk40;                          // 0x40
-    EmVector m_unk50;                          // 0x50
+    EmVector m_velocity;                       // 0x40
+    EmVector m_position;                       // 0x50
     EmMatrix m_matrix;                         // 0x60
     EmList<EmParticleTexture> m_textures;      // 0x0a0
     EmList<EmParticleAnimation> m_animations;  // 0x0c8
@@ -546,23 +761,51 @@ public:
 };
 
 // Types 0x100 to 0x104.
+// Values that a random number adds to the ones of a node.
+struct EmParticleOffsets {
+    EmVector position;  // 0x00
+    EmVector rotation;  // 0x10
+    EmVector size;      // 0x20
+    EmColor color;      // 0x30
+    EmColor color2;     // 0x40
+};
+
+// Types 0x100 to 0x104: the ones that start other nodes from a shape.
 class EmParticleNode1 : public EmParticleNode {
 public:
     EmParticleNode1();  // sub_180046560
+    int Initialize(EmParticleCreateContext* context, EmParticleNode* source) override;
+    void Update(const EmParticleUpdateContext* context) override;
+    void vf04(const EmParticleUpdateContext* context) override;
+    void Reset(const EmParticleUpdateContext* context) override;
 
-    EmFloat4 m_unk120;             // 0x120
-    EmFloat4 m_unk130;             // 0x130
-    EmFloat3 m_unk140;             // 0x140
-    int m_unk14c;                  // 0x14c
-    EmFloat4 m_unk150;             // 0x150
+    // The values an animation can change, in the order of its parameters.
+    EmVector m_local_position;    // 0x120
+    EmVector m_rotation;          // 0x130 in degrees
+    EmVector m_emit;              // 0x140 what they mean depends on the type
+    EmFloat4 m_unk150;            // 0x150
     unsigned char m_unk160[0x10];
-    EmParticleWork<0x50> m_unk170;  // 0x170
+    EmParticleOffsets m_offsets;  // 0x170 size: random parts of m_emit
+
+private:
+    __forceinline void setMatrixAlongVelocity();
 };
 
 template <int Type>
 class EmParticleNode1Of : public EmParticleNode1 {
 public:
     EmParticleNode1Of() { memset(m_unk1c0, 0, sizeof(m_unk1c0)); }
+
+    unsigned char m_unk1c0[0x20];  // 0x1c0
+};
+
+// Type 0x100.
+template <>
+class EmParticleNode1Of<0x100> : public EmParticleNode1 {
+public:
+    EmParticleNode1Of() { memset(m_unk1c0, 0, sizeof(m_unk1c0)); }
+    int Initialize(EmParticleCreateContext* context, EmParticleNode* source) override;
+    void Reset(const EmParticleUpdateContext* context) override;
 
     unsigned char m_unk1c0[0x20];  // 0x1c0
 };
@@ -575,11 +818,15 @@ public:
     unsigned char m_unk1c4[0x1c];
 };
 
-// Types 0x200 to 0x205.
+// Types 0x200 to 0x205: the ones with a texture.
 class EmParticleNode2 : public EmParticleNode {
 public:
     EmParticleNode2();  // sub_180046410
-    virtual void vf09();
+    int Initialize(EmParticleCreateContext* context, EmParticleNode* source) override;
+    void Update(const EmParticleUpdateContext* context) override;
+    void vf04(const EmParticleUpdateContext* context) override;
+    void Reset(const EmParticleUpdateContext* context) override;
+    virtual unsigned int GetVertexCount() const;  // [9]
     virtual void vf10();
     virtual void vf11();
     virtual void vf12();
@@ -587,22 +834,45 @@ public:
     virtual void vf14();
     virtual void vf15();
 
-    EmFloat4 m_unk120;             // 0x120
-    EmFloat4 m_unk130;             // 0x130
-    EmFloat4 m_unk140;             // 0x140
-    EmFloat4 m_unk150;             // 0x150
-    EmFloat4 m_unk160;             // 0x160
-    EmParticleWork<0x50> m_unk170;  // 0x170
+    // The values an animation can change, in the order of its parameters.
+    EmVector m_local_position;    // 0x120
+    EmVector m_rotation;          // 0x130 in degrees; w is the speed of the angle
+    EmVector m_size;              // 0x140
+    EmColor m_color;              // 0x150
+    EmColor m_color2;             // 0x160
+    EmParticleOffsets m_offsets;  // 0x170
+};
+
+// Turn of a node around an axis.
+struct EmParticleSpin {
+    __forceinline void Initialize(const EMP_NODE* data, const EmParticleRandom& random, EmVector* rotation);
+    __forceinline void ResetSpeed(const EMP_NODE* data, const EmParticleRandom& random, EmVector* rotation);
+    __forceinline void Update(const EmParticleFixed& step, const EmVector& rotation);
+
+    float angle;         // 0x00 in degrees
+    float speed_offset;  // 0x04
+    int reverse;         // 0x08
 };
 
 class EmParticleNode200 : public EmParticleNode2 {
 public:
-    EmParticleNode200() : m_unk1c0(0), m_unk1c8(0), m_unk1d0(1.0f), m_unk1d4(0), m_unk1d8(0) {}
+    EmParticleNode200() {
+        m_spin.angle = 0.0f;
+        m_spin.speed_offset = 0.0f;
+        m_spin.reverse = 0;
+        m_sine = 0.0f;
+        m_cosine = 1.0f;
+        m_unk1d4 = 0;
+        m_unk1d8 = 0;
+    }
+    int Initialize(EmParticleCreateContext* context, EmParticleNode* source) override;
+    void Update(const EmParticleUpdateContext* context) override;
+    void Reset(const EmParticleUpdateContext* context) override;
 
-    unsigned long long m_unk1c0;  // 0x1c0
-    unsigned long long m_unk1c8;  // 0x1c8
-    float m_unk1d0;               // 0x1d0
-    int m_unk1d4;                 // 0x1d4
+    EmParticleSpin m_spin;        // 0x1c0
+    float m_sine;                 // 0x1cc
+    float m_cosine;               // 0x1d0
+    int m_unk1d4;                 // 0x1d4 bit 24 of the flags of the data
     unsigned long long m_unk1d8;  // 0x1d8
 };
 
@@ -613,16 +883,25 @@ public:
     unsigned char m_unk1c0[0x20];  // 0x1c0
 };
 
+// Turns around an axis of the data or a random one.
 template <int Type>
 class EmParticleNodeAxis : public EmParticleNode2 {
 public:
-    EmParticleNodeAxis() : m_unk1c0(0), m_unk1c4(0), m_unk1c8(0), m_unk1cc(0), m_axis(EmMathConst::vZ) {}
+    EmParticleNodeAxis() {
+        m_spin.angle = 0.0f;
+        m_spin.speed_offset = 0.0f;
+        m_spin.reverse = 0;
+        m_unk1cc = 0;
+        _mm_storeu_ps(&m_axis.x, EmMathConst::vZ.v);
+    }
+    int Initialize(EmParticleCreateContext* context, EmParticleNode* source) override;
+    void Update(const EmParticleUpdateContext* context) override;
+    void Reset(const EmParticleUpdateContext* context) override;
+    unsigned int GetVertexCount() const override;
 
-    int m_unk1c0;     // 0x1c0
-    int m_unk1c4;     // 0x1c4
-    int m_unk1c8;     // 0x1c8
-    int m_unk1cc;     // 0x1cc
-    EmFloat4 m_axis;  // 0x1d0
+    EmParticleSpin m_spin;  // 0x1c0
+    int m_unk1cc;           // 0x1cc
+    EmVector m_axis;        // 0x1d0
 };
 
 class EmParticleNode203 : public EmParticleNode2 {
@@ -637,17 +916,19 @@ public:
 
 class EmParticleNode205 : public EmParticleNode2 {
 public:
-    EmParticleNode205() : m_unk1c0(nullptr), m_unk1cc(0), m_unk1d0(0), m_unk1d4(0), m_unk1d8(0), m_unk1dc(0) {
-        m_unk1c8 = 0;
+    EmParticleNode205() {
+        m_spin.angle = 0.0f;
+        m_spin.speed_offset = 0.0f;
+        m_spin.reverse = 0;
+        memset(m_unk1cc, 0, sizeof(m_unk1cc));
     }
+    int Initialize(EmParticleCreateContext* context, EmParticleNode* source) override;
+    void Update(const EmParticleUpdateContext* context) override;
+    void Reset(const EmParticleUpdateContext* context) override;
+    unsigned int GetVertexCount() const override;
 
-    void* m_unk1c0;  // 0x1c0
-    int m_unk1c8;    // 0x1c8
-    int m_unk1cc;    // 0x1cc
-    int m_unk1d0;    // 0x1d0
-    int m_unk1d4;    // 0x1d4
-    int m_unk1d8;    // 0x1d8
-    int m_unk1dc;    // 0x1dc
+    EmParticleSpin m_spin;        // 0x1c0
+    unsigned char m_unk1cc[0x14];  // 0x1cc
 };
 
 typedef EmParticleNode1Of<0x100> EmParticleNode100;

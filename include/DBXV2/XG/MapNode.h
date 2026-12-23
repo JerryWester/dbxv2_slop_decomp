@@ -4,9 +4,11 @@
 // slot MemberSlot<MapNode, ...> and the name string "MapNode" given to that
 // slot; all member and method names are GUESSES. Havok objects stay opaque.
 #include <cstddef>
+#include <string>
 
 #include "Eva/EmMath.h"
 #include "XG/MapCallbackFunctor.h"
+#include "XG/MapProperty.h"
 #include "XG/Monitor.h"
 
 namespace XG {
@@ -18,7 +20,10 @@ struct MapVector4 {
 
 // Handle of a body in the Havok world.
 struct MapBodyId {
+    struct NoInit {};
+
     MapBodyId() : value(0xffffff) {}
+    explicit MapBodyId(NoInit) {}  // for results. GUESS: that this is a constructor
     bool IsValid() const { return (value & 0xffffff) != 0xffffff; }
 
     unsigned int value;
@@ -26,11 +31,15 @@ struct MapBodyId {
 
 // One body of the Havok world, as far as it is read here.
 struct MapPhysicsBody {
-    unsigned char m_unknown00[0x44];
+    unsigned char m_unknown00[0x30];
+    float m_position[4];  // +0x30
+    unsigned char m_unknown40[4];
     unsigned int m_flags;  // +0x44
     unsigned char m_unknown48[0x28];
     unsigned int m_id;  // +0x70
-    unsigned char m_unknown74[0x1c];
+    unsigned char m_unknown74[4];
+    int m_unknown78;  // +0x78, -1 while the body is not in the simulation (GUESS)
+    unsigned char m_unknown7c[0x14];
     void* m_user_data;  // +0x90
     unsigned char m_unknown98[0x18];
 };
@@ -39,7 +48,25 @@ static_assert(sizeof(MapPhysicsBody) == 0xb0, "MapPhysicsBody");
 struct MapBodyInfo;
 struct MapConstraintInfo;
 class MapConstraint;
-struct MapShapeTable;
+// A table of the Havok world: shape -> reference counted object.
+struct MapShapeTable {
+    struct Entry {
+        void* key;
+        void* value;
+    };
+    struct Map {
+        int FindKey(void* const* key) const;  // 0x140ad8f40
+
+        Entry* m_entries;  // +0x0
+        int m_size;        // +0x8
+        int m_last;        // +0xc
+    };
+
+    void Remove(void* shape);  // 0x140caac30
+
+    unsigned char m_unknown00[0x40];
+    Map m_map;  // +0x40
+};
 
 // Handle of a joint in the Havok world.
 struct MapConstraintId {
@@ -50,16 +77,22 @@ struct MapConstraintId {
 
 // One joint of the Havok world, as far as it is used here.
 struct MapPhysicsConstraint {
-    unsigned char m_unknown00[0x30];
+    MapBodyId m_bodies[2];  // +0x00
+    unsigned char m_unknown08[0xe];
+    unsigned short m_flags;  // +0x16
+    unsigned char m_unknown18[0x18];
     void* m_owner;  // +0x30
 };
 static_assert(sizeof(MapPhysicsConstraint) == 0x38, "MapPhysicsConstraint");
 struct MapConstraintTable {
     unsigned char m_unknown00[8];
     MapPhysicsConstraint* m_constraints;  // +0x08
+    unsigned int m_num;                   // +0x10
 };
 
 struct MapActionTable;  // opaque
+struct MapMaterialTable;
+struct MapMotionPropertiesTable;
 
 // The Havok world of a map, as far as it is used here.
 struct MapPhysicsWorld {
@@ -92,7 +125,10 @@ struct MapPhysicsWorld {
     unsigned int m_body_num;   // +0x028
     unsigned char m_unknown02c[0x40c];
     MapConstraintTable* m_constraints;  // +0x438
-    unsigned char m_unknown440[0x5d8];
+    unsigned char m_unknown440[0x548];
+    MapMaterialTable* m_materials;                  // +0x988
+    MapMotionPropertiesTable* m_motion_properties;  // +0x990
+    unsigned char m_unknown998[0x80];
     MapActionTable* m_actions;  // +0xa18
     unsigned char m_unknowna20[0x30];
     Monitor m_monitor;        // +0xa50
@@ -115,8 +151,18 @@ struct MapShape {
 
 // The event a node reports to the map, and the kinds it is reported for.
 struct MapEventData {
+    const MapProperties* GetAction(int index) const {
+        if (index >= 0 && m_num > index) {
+            return (m_offset ? reinterpret_cast<const MapProperties*>(reinterpret_cast<const char*>(this) + m_offset)
+                             : nullptr) + index;
+        }
+        return nullptr;
+    }
+
     int m_unknown0;
-    unsigned int m_flags;  // +0x4
+    unsigned int m_flags;   // +0x4
+    int m_num;              // +0x8
+    unsigned int m_offset;  // +0xc, of the actions
 };
 
 // Head of a node's record in the map file.
@@ -183,7 +229,14 @@ class MapNode {
 public:
     // Something attached to the node; found by index.
     struct Attachment {
-        unsigned char m_unknown00[0x20];
+        struct Resource {
+            void* m_unknown00;
+            const int* m_data;  // +0x08, a record of the map file
+        };
+
+        MapNode* m_node;             // +0x00
+        const Resource* m_resource;  // +0x08
+        unsigned char m_unknown10[0x10];
     };
 
     void Wake(int notify, int deferred);                 // 0x14032a740
@@ -281,7 +334,7 @@ public:
 
     MapObject* m_object;         // +0x000
     MapPhysicsWorld* m_physics;  // +0x008
-    unsigned char m_unknown010[8];
+    const std::string* m_name;  // +0x010
     const MapNodeData* m_data;  // +0x018
     MapNode* m_parent;          // +0x020, the node this is a fragment of
     MapNode* m_child;           // +0x028, the first fragment
@@ -291,6 +344,8 @@ public:
     Attachment* m_attachments;  // +0x040
     int m_awake;                // +0x048
     int m_body_awake;           // +0x04c
+    float GetBreakTime() const { return m_break_time; }
+
     MapShape* m_shape;          // +0x050
     MapBodyId m_body;           // +0x058
     unsigned int m_flags;       // +0x05c
@@ -313,7 +368,7 @@ public:
     Eva::EmMatrix m_to_parent;  // +0x0d0
     Eva::EmMatrix m_local;   // +0x110
     Eva::EmMatrix m_matrix;  // +0x150
-    unsigned char m_unknown190[0x40];
+    Eva::EmMatrix m_unknown190;  // +0x190
 };
 static_assert(sizeof(MapNode) == 0x1d0, "MapNode");
 static_assert(offsetof(MapNode, m_flags) == 0x5c, "MapNode::m_flags");

@@ -9,19 +9,30 @@ namespace XG {
 namespace Eva {
 
 EmParticleNode::EmParticleNode()
-    : m_source(nullptr), m_data(nullptr), m_unk28(0), m_emit_time(0.0f), m_time(0), m_life(0), m_life_step(0x10000) {
-    m_unk40.Set(0.0f, 0.0f, 0.0f, 0.0f);
-    m_unk50.Set(0.0f, 0.0f, 0.0f, 1.0f);
+    : m_source(nullptr), m_data(nullptr), m_state(0), m_emit_time(0.0f), m_time(0), m_life(0), m_life_step(0x10000) {
+    m_velocity.Set(0.0f, 0.0f, 0.0f, 0.0f);
+    m_position.Set(0.0f, 0.0f, 0.0f, 1.0f);
     m_matrix = EmMathConst::mIdentity;
 }
 
-EmParticleNode1::EmParticleNode1()
-    : m_unk120(EmMathConst::vW), m_unk130(EmMathConst::vZero), m_unk140(0.0f, 0.0f, 0.0f),
-      m_unk150(EmMathConst::vZero), m_unk170() {}
+EmParticleNode1::EmParticleNode1() {
+    _mm_storeu_ps(&m_local_position.x, EmMathConst::vW.v);
+    _mm_storeu_ps(&m_rotation.x, EmMathConst::vZero.v);
+    m_emit.x = 0.0f;
+    m_emit.y = 0.0f;
+    m_emit.z = 0.0f;
+    _mm_storeu_ps(&m_unk150.x, EmMathConst::vZero.v);
+    memset(&m_offsets, 0, sizeof(m_offsets));
+}
 
-EmParticleNode2::EmParticleNode2()
-    : m_unk120(EmMathConst::vW), m_unk130(EmMathConst::vZero), m_unk140(EmMathConst::vZero),
-      m_unk150(1.0f, 1.0f, 1.0f, 1.0f), m_unk160(1.0f, 1.0f, 1.0f, 1.0f), m_unk170() {}
+EmParticleNode2::EmParticleNode2() {
+    _mm_storeu_ps(&m_local_position.x, EmMathConst::vW.v);
+    _mm_storeu_ps(&m_rotation.x, EmMathConst::vZero.v);
+    _mm_storeu_ps(&m_size.x, EmMathConst::vZero.v);
+    m_color.Set(1.0f, 1.0f, 1.0f, 1.0f);
+    m_color2.Set(1.0f, 1.0f, 1.0f, 1.0f);
+    memset(&m_offsets, 0, sizeof(m_offsets));
+}
 
 // EmParticle is the user of this one.
 template EmParticleBatch* EmParticlePool<EmParticleBatch>::Create<EmParticleBatch>();
@@ -249,11 +260,11 @@ int EmParticleNode::Initialize(EmParticleCreateContext* context, EmParticleNode*
     m_flags = context->node->node_flags;
     m_emit_time = 0.0f;
     if (context->unk58 > 0) {
-        m_unk28 = 0;
-        m_time = -context->unk58;
+        m_state = STATE_WAITING;
+        m_time.bits = -context->unk58;
     } else {
-        m_time = 0;
-        m_unk28 = source != nullptr;
+        m_time.bits = 0;
+        m_state = source ? STATE_RUNNING : STATE_WAITING;
     }
     m_life = EmParticleFixed(static_cast<short>(m_data->life + context->random.GetInt(m_data->life_random)) << 16);
     if (m_source && m_data->flags == 0x202 && m_source->m_data->flags == 0x100 && m_life.bits == 10 << 16 &&
@@ -262,7 +273,7 @@ int EmParticleNode::Initialize(EmParticleCreateContext* context, EmParticleNode*
         m_flags = 0x3b002;
     }
     m_life_step.bits = m_life.bits > 0x10000 ? static_cast<int>(0x100000000ll / (m_life.bits - 0x10000)) : 0x10000;
-    m_unk40 = context->unk40;
+    m_velocity = context->unk40;
     return 1;
 }
 

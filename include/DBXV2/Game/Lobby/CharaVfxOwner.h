@@ -27,7 +27,7 @@ public:
     Vfx::EffectSfix32 GetMotionStep() override;                           // 0x1404a5fb0
     int vf14() override;                                                  // 0x1404a5d50
     void vf15(Eva::EmVector& out) override;                               // 0x1404a5f60
-    void vf16(Eva::EmVector& out) override;                               // 0x1404a5f20
+    void vf16(Eva::EmVector& out, int node) override;                               // 0x1404a5f20
     void* vf17() override;                                                // 0x1404a5ce0
     int IsVisible() override;                                             // 0x1404a6060
 

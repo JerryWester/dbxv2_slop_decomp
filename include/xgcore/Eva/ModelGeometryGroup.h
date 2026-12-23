@@ -19,10 +19,13 @@ public:
     ~ModelGeometryGroup();
     unsigned int GetGeometryNum() const;
     const ModelGeometry* GetGeometry(unsigned int index) const;
+    int GetGeometryIndex() const;
+    void SetGeometryIndex(int index);
 
 private:
     friend class Model;
     friend class Skeleton;
+    friend struct SkeletonWalk;
     friend int sub_1800aa520(ModelGeometryGroup* group, EmMaterialContainer** container);
     ModelGeometryGroup(ModelGeometryGroupCore* core, int index);
 

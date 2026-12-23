@@ -202,9 +202,17 @@ void DArtIllustSearch::vf01(int value) {
     Data()->m_value80 = value;
 }
 
-void DArtIllustSearch::SetValues84(int first, int second) {
+void DArtIllustSearch::SetCursor(int select, int start) {
     DArtSearchData* data = Data();
-    data->m_value84 = first;
-    data->m_value88 = second;
+    data->m_select_index84 = select;
+    data->m_start_index88 = start;
+}
+
+int DArtIllustSearch::GetSelectIndex() {
+    return Data()->m_select_index84;
+}
+
+int DArtIllustSearch::GetStartIndex() {
+    return Data()->m_start_index88;
 }
 }}}  // namespace XG::Game::Menu

@@ -2022,7 +2022,7 @@ void Chara::vf53(int value, int group_mask) {
         if (part != nullptr && part->m_unk12c != 0 && (mask & (1u << (static_cast<unsigned int>(i) / 3)))) {
             CharaAttachPhysics* model = static_cast<CharaAttachPhysics*>(part->GetPhysics());
             if (model != nullptr) {
-                model->m_unk108 = value != 0;
+                model->m_unknown108 = value != 0;
             }
         }
     }
@@ -2031,7 +2031,7 @@ void Chara::vf53(int value, int group_mask) {
         if (part != nullptr && part->m_unk12c != 0 && (mask & (1u << m_group_id4d0[i]))) {
             CharaAttachPhysics* model = static_cast<CharaAttachPhysics*>(part->GetPhysics());
             if (model != nullptr) {
-                model->m_unk108 = value != 0;
+                model->m_unknown108 = value != 0;
             }
         }
     }
@@ -2054,7 +2054,7 @@ int Chara::vf56() {
             if (model == nullptr) {
                 return 0;
             }
-            for (int j = 0; j < model->m_body_num; ++j) {
+            for (int j = 0; j < model->GetBodyNum(); ++j) {
                 CharaPartBody* body = model->GetBody(j);
                 if (body == nullptr || !body->m_id.IsValid()) {
                     return 0;

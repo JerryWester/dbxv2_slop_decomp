@@ -53,7 +53,7 @@ public:
 
     int PlayVfx(int id, const Eva::EmVector& position, int unused);  // 0x140483b10 GUESS: type of the last one
     BgObjVfxOwner* GetVfxOwner();              // 0x140483c80
-    void Start(const LobbyBGObjectParam* param);  // 0x140483c90
+    void Start(const LobbyBGObjectParam* param, const std::string& name);  // 0x140483c90
     int IsVisible();                           // 0x140483da0
     int IsName(const std::string& name);       // 0x140483e40
     void StopSound();                          // 0x140483ed0

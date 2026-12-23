@@ -37,6 +37,19 @@ public:
     void PrepareDrawJob(Job::HandlePrefix* job);  // 0x1403f6240
     void DrawEffectJob(Job::HandlePrefix* job);   // 0x1403f63e0
 
+    // Asked by CMapAdaptor only. GUESS: types.
+    void sub_14001f580(void* arg);             // 0x14001f580 (folded) does nothing
+    Eva::EmVector sub_1403f6cf0();             // 0x1403f6cf0
+    Eva::EmVector sub_1403f6d10();             // 0x1403f6d10
+    int sub_1403f6d20(const char* name);       // 0x1403f6d20
+    int sub_1403f72e0(int arg);                // 0x1403f72e0
+    int sub_1403f7310(void* arg1, void* arg2);  // 0x1403f7310 uses a Havok hit collector
+    int sub_1403f7690(int arg);                // 0x1403f7690
+    int sub_1403f76b0(int arg);                // 0x1403f76b0
+    int sub_1403f7820(const char* name);       // 0x1403f7820
+    int sub_1403f7a00(int arg1, int arg2);     // 0x1403f7a00 asks CResource
+    int CastRay(const Eva::EmVector* start, const Eva::EmVector* end, int layer, Eva::EmVector* normal, void* arg5, void* arg6);  // 0x1403f87d0
+
     int GetMapId() const;                      // 0x1403f6e70
     MapWorld* GetBaseMap() const;              // 0x1403f6e80
     MapWorld* GetMap() const;                  // 0x1403f6eb0

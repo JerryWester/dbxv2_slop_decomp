@@ -307,6 +307,7 @@ public:
     ErrorCode Create(GenericBuffer* generic, unsigned int stride);
     ErrorCode Map(void** data, unsigned int flags);  // folds with IndexBuffer::Map
     void Unmap();
+    const VertexBufferCreationDesc& GetCreationDesc() const;  // imported by DBXV2, not written
 
     virtual void* GetResource() override;
 

@@ -234,6 +234,8 @@ protected:
     // GUESS: name. Optionally transforms index-1 paths through the external
     // bounded helper, then sets this base's character-file entry.
     void SetSourceCharacterFile(int index, const char* path, int flags, int resolve);  // 0x1402c8040
+    // GUESS: name. Path and load flags of the extra file.
+    void SetExtraFile(const char* path, int flags, int resolve);  // 0x1402c8170
     // GUESS: names. Ignore indices outside the signed slot-count range.
     void SetIntegerSlotValue(int index, int value);             // 0x1402c82a0
     // Borrowed pointers; null normalization happens during FlushSlots().

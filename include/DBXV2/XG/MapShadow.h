@@ -2,8 +2,9 @@
 // XG::MapShadow: the light camera that draws the shadow map of a stage. It fits
 // a light-space perspective (or an orthographic projection) to the part of the
 // camera frustum that receives shadows, and rejects casters outside it.
-// Names of members and virtual functions are GUESSES, partly taken from the
-// sibling class XG::Game::Common::CommonSceneShadow of render_pass_x64.
+// Names of members are GUESSES. The virtual functions have the names of the
+// sibling class XG::Game::Common::CommonSceneShadow of render_pass_x64:
+// the template Game::Common::CustomMapShadow calls both classes in one form.
 #include "Eva/EmMath.h"
 
 namespace XG {
@@ -11,6 +12,7 @@ namespace Eva {
 class EmCamera;
 class EmObject;
 class Skeleton;
+union EMG_BOUNDING;
 }
 
 class MapShadowLayoutFixer {
@@ -23,18 +25,29 @@ public:
     MapShadow();
     virtual ~MapShadow();                                                                       // 0
     virtual void calcBegin(const Eva::EmCamera* camera, const Eva::EmVector& light_dir);        // 1
-    // Tests every part of a caster; a caster in reach widens the fitted box.
-    virtual int addSkeletonCaster(Eva::Skeleton* skeleton, const Eva::EmMatrix& world, float radius, float height);  // 2
-    virtual int addObjectCaster(const Eva::EmObject* object, float radius, float height);             // 3
-    virtual int vf04() { return 1; }                                                            // 4
-    virtual int addCaster(const Eva::EmVector& position, float radius, float height);           // 5
-    virtual int vf06() { return 0; }                                                            // 6
+    // Tests every part of a caster; a caster in reach widens the fitted box. The
+    // compiler puts overloads into the table in reverse order.
+    virtual int addObject(Eva::EmVector& position, float radius, float height);           // 5
+    virtual int addObject(Eva::EMG_BOUNDING*, float) { return 1; }  // 4
+    virtual int addObject(Eva::EmObject* object, float radius, float height);             // 3
+    virtual int addObject(Eva::Skeleton* skeleton, const Eva::EmMatrix& world, float radius, float height);  // 2
+    virtual int isCullingShadowEnable() const { return 0; }  // 6
     virtual int isCullingShadow(const Eva::EmVector& position, const float& radius) const;      // 7
     virtual void calcEnd();                                                                     // 8
     virtual const Eva::EmMatrix& getViewMatrix() const { return m_view; }                       // 9
     virtual const Eva::EmMatrix& getProjectionMatrix() const;                                   // 10
     virtual const Eva::EmVector& getFrustumCenter() const;                                      // 11
     virtual float getFrustumRadius() const;                                                     // 12
+
+    void setShadowFar(float near_, float far_) {
+        m_shadow_near = near_;
+        m_shadow_far_param = far_;
+        m_shadow_far = far_;
+    }
+    void setPerspective(int enable) { m_perspective = enable; }
+    void setOrthoProjScale(float scale) { m_ortho_proj_scale = scale; }
+    void setAdjustNearClipCoeff(float coeff) { m_adjust_near_clip_coeff = coeff; }
+    void setAdjustNearClipThreshold(float threshold) { m_adjust_near_clip_threshold = threshold; }
 
 protected:
     // The convex outline of the eight frustum corners on the xz plane of the light.

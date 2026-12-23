@@ -157,5 +157,99 @@ __declspec(noinline) const EmFileArchiveEntry* EmFileArchive::Find(const char* p
     return &*entry;
 }
 
+// Start of an archive; the entries follow it.
+struct EmFileArchiveHeader {
+    EmFileArchiveHeader() : unk04(0x92c0) {}
+
+    char magic[4];               // 0x00 "#EAF"
+    unsigned short unk04;        // 0x04 written but not read here
+    unsigned char unk06[0xa];
+    unsigned int count;          // 0x10
+    int version;                 // 0x14
+    unsigned char unk18[0x68];
+};
+static_assert(sizeof(EmFileArchiveHeader) == 0x80, "EmFileArchiveHeader size");
+
+int EmFileArchive::Open(const char* path, const char* directory) {
+    EmScopedLock lock(m_cs);
+    if (m_handle && m_handle->GetError() == 0) return 1;
+    m_handle.reset();
+
+    std::unique_ptr<IEmFileHandle, void (*)(IEmFileHandle*)> handle(
+        IEmFileHandle::Open(path, IEmFileHandle::kMode_Read, 0x4800, m_directory), closeHandle);
+    if (!handle || handle->GetError() != 0) return 0;
+
+    EmFileArchiveHeader header;
+    unsigned int size = sizeof(header);
+    handle->Read(&header, &size);
+    if (handle->GetError() != 0) return 0;
+    if (memcmp(header.magic, "#EAF", sizeof(header.magic)) != 0 || header.version != 1) return 0;
+
+    if (m_entries) {
+        delete m_entries;
+        m_entries = nullptr;
+    }
+    m_entries = XG_NEW_ALIGNED(16) std::vector<EmFileArchiveEntry>();
+    if (!m_entries) return 0;
+    m_entries->reserve(header.count);
+
+    size = header.count * sizeof(EmFileArchiveEntry);
+    std::unique_ptr<char[]> buffer(XG_NEW_ALIGNED(16) char[size]);
+    if (!buffer) return 0;
+    handle->Read(buffer.get(), &size);
+    if (handle->GetError() != 0) return 0;
+
+    for (unsigned int i = 0; i < header.count; ++i) {
+        const EmFileArchiveEntry& source = reinterpret_cast<const EmFileArchiveEntry*>(buffer.get())[i];
+        const char* name = source.name;
+        while (*name == '\\') {
+            if (++name > source.name + sizeof(source.name) - 1) return 0;
+        }
+        std::string lower;
+        {
+            std::string text(name);
+            lower = text;
+            ToLowerCase(&*text.begin(), &*text.begin() + text.size(), &*lower.begin());
+        }
+        EmFileArchiveEntry entry;
+        strncpy(entry.name, lower.c_str(), sizeof(entry.name));
+        entry.name[sizeof(entry.name) - 1] = '\0';
+        entry.size = source.size;
+        entry.offset = source.offset;
+        m_entries->push_back(entry);
+    }
+    std::sort(m_entries->begin(), m_entries->end());
+    m_handle = std::move(handle);
+    buffer.reset();
+
+    memset(m_path, 0, sizeof(m_path));
+    strncpy(m_path, path, sizeof(m_path) - 1);
+    if (directory) {
+        memset(m_directory, 0, sizeof(m_directory));
+        strncpy(m_directory, directory, sizeof(m_directory) - 2);
+        size_t length = strlen(m_directory);
+        if (m_directory[length - 1] == '\\') m_directory[length - 1] = '\0';
+    } else {
+        // The place of the archive: its path without the name.
+        for (__int64 i = static_cast<__int64>(strlen(m_directory)) - 1; i >= 0; --i) {
+            if (m_directory[i] == '\\' || i == 0) {
+                m_directory[i] = '\0';
+                break;
+            }
+        }
+    }
+    return 1;
+}
+
+void EmFileArchive::Close() {
+    EmScopedLock lock(m_cs);
+    m_handle.reset();
+    if (m_entries) {
+        delete m_entries;
+        m_entries = nullptr;
+    }
+    m_id = (m_use_count + 1) << 16 | m_index;
+}
+
 }  // namespace Eva
 }  // namespace XG

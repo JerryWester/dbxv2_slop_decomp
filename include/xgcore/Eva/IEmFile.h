@@ -13,7 +13,8 @@ public:
     IEmFileHandle();
     virtual ~IEmFileHandle();
     virtual void Close() = 0;       // [1] +0x08
-    virtual void vf10() = 0;        // [2] +0x10
+    // GUESS: name. size is the wanted size, and the read one afterwards.
+    virtual void Read(void* buffer, unsigned int* size) = 0;  // [2] +0x10
     virtual void vf18() = 0;        // [3] +0x18
     virtual void vf20() = 0;        // [4] +0x20
     virtual void vf28() = 0;        // [5] +0x28

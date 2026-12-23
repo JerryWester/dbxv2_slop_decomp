@@ -89,6 +89,14 @@ struct VfxOwnerPrefix {
     virtual void GetBoneScale(Eva::EmVector* out, int bone) = 0;   // [16] +0x80
 };
 
+// Preserve the native tie/unordered preference under /fp:fast, including
+// signed zero and NaNs: first prefer x, then prefer z. A by-reference
+// std::max form still changes unordered results with /fp:fast.
+inline float MaxScaleComponent(const Eva::EmVector& value) {
+    __m128 xy = _mm_max_ss(_mm_set_ss(value.y), _mm_set_ss(value.x));
+    return _mm_cvtss_f32(_mm_max_ss(xy, _mm_set_ss(value.z)));
+}
+
 }  // namespace
 
 ObjectContainer::ObjectContainer(ResourceContainer* resource)
@@ -168,12 +176,7 @@ void ObjectContainer::vf00(const SpawnEntry* entry, const SpawnParams* params, i
         if (params->m_unk08 != nullptr) {
             static_cast<VfxOwnerPrefix*>(params->m_unk08)->GetScale(&owner_scale);
         }
-        float max_xy = owner_scale.y > owner_scale.x ? owner_scale.y : owner_scale.x;
-        float z = owner_scale.z;
-        if (max_xy <= z) {
-            max_xy = z;
-        }
-        scale *= max_xy;
+        scale *= MaxScaleComponent(owner_scale);
     }
 
     if ((entry->m_flags24 & 0x200000u) != 0) {
@@ -190,12 +193,7 @@ void ObjectContainer::vf00(const SpawnEntry* entry, const SpawnParams* params, i
                 static_cast<VfxOwnerPrefix*>(params->m_unk08)->GetBoneScale(&bone_scale, 0);
             }
         }
-        float max_xy = bone_scale.y > bone_scale.x ? bone_scale.y : bone_scale.x;
-        float z = bone_scale.z;
-        if (max_xy <= z) {
-            max_xy = z;
-        }
-        scale *= max_xy;
+        scale *= MaxScaleComponent(bone_scale);
     }
 
     __m128 scale_splat = _mm_set1_ps(scale);

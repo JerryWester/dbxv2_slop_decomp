@@ -77,6 +77,7 @@ public:
 private:
     unsigned int FindSlot(const LoadParameter& parameter) const;
     unsigned int FindEmptySlot() const;
+    int IsState(unsigned int slot, int state) const;  // GUESS: name
     int SetUpSlot(unsigned int index, Scene* scene);
     void ReleaseFile(unsigned int slot);
     void ClearSlot(unsigned int slot);

@@ -29,6 +29,7 @@ public:
     explicit MaterialModifier(Eva::EmMaterialContainer* container);
     virtual ~MaterialModifier();
 
+    Eva::EmMaterialContainer* GetContainer();  // 0x140098f00 (folded)
     int BuildTechniqueList(std::vector<int>& out, const TechniqueTable& table);
     int Modify(const std::vector<int>& tech_list);
 

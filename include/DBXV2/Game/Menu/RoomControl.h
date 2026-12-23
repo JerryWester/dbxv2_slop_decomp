@@ -1,4 +1,5 @@
 #pragma once
+#include "Game/Menu/ButtonGuide.h"
 #include "Game/Menu/Main.h"
 #include "Game/Common/Procedure/Single.h"
 #include "XG/Heap.h"
@@ -63,12 +64,6 @@ struct RoomStr16 {
 class RoomPoly {
 public:
     virtual ~RoomPoly() {}
-};
-
-class RoomObj788 {
-public:
-    virtual ~RoomObj788() {}
-    void Func56490(int a, int b, int c);  // sub_140656490
 };
 
 struct RoomMenuMain {
@@ -241,7 +236,7 @@ private:
     int m_unk6e8;                      // +0x6e8
     wchar_t m_name6ec[0x49];           // +0x6ec
     RoomPoly* m_obj780;                // +0x780
-    RoomObj788* m_obj788;              // +0x788
+    ButtonGuide* m_obj788;             // +0x788
     RoomSlots m_slots;                 // +0x790..+0x930
     int m_unk930;                      // +0x930
     void* m_unk938[3];                 // +0x938

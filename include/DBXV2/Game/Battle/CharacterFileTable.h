@@ -38,7 +38,7 @@ public:
 CharacterFileHandle* GetCharacterFileHandle(const CharacterFileTable* table, unsigned int index);
 const void* GetLoadedCharacterFile(const CharacterFileTable* table, unsigned int index);
 const void* GetLoadedCharacterFileByPath(const CharacterFileTable* table, const char* path);
-std::size_t GetCharacterFileCount(const CharacterFileTable* table);
+unsigned int GetCharacterFileCount(const CharacterFileTable* table);
 const CharacterFileEntry* GetCharacterFileEntry(const CharacterFileTable* table, unsigned int index);
 unsigned int GetLoadedCharacterFileSize(const CharacterFileTable* table, unsigned int index);
 int FindCharacterFileIndex(const CharacterFileTable* table, const char* path);

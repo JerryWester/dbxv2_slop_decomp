@@ -98,10 +98,10 @@ void CharaVfxOwner::vf08(void* out, unsigned int node) {
     }
 }
 
-void CharaVfxOwner::vf16(Eva::EmVector& out) {
+void CharaVfxOwner::vf16(Eva::EmVector& out, int node) {
     if (m_chara != nullptr && m_chara->m_unk5a8 != nullptr) {
         Eva::EmVector scale;
-        m_chara->m_unk5a8->vf71(scale, 0);
+        m_chara->m_unk5a8->vf71(scale, node);
         _mm_storeu_ps(&out.x, _mm_mul_ps(_mm_loadu_ps(&out.x), scale.v));
     }
 }

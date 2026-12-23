@@ -36,7 +36,7 @@ ScrFade::ScrFade() {
     m_draw_color = 0;
 }
 
-unsigned char ScrFade::GetAlpha() const {
+unsigned int ScrFade::GetAlpha() const {
     return m_color.a;
 }
 

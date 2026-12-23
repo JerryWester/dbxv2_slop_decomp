@@ -28,6 +28,7 @@ public:
     const EmTextureContainer* GetTexture() const;
     int GetId() const;
     unsigned int GetGeometryGroupNum() const;
+    ModelGeometryGroup* GetGeometryGroup(unsigned int index);
     const ModelGeometryGroup* GetGeometryGroup(unsigned int index) const;
     void AssignMaterial(EmMaterialContainer* container, int owned);
     void UnassignMaterial();
@@ -36,6 +37,7 @@ public:
 
 private:
     friend class Skeleton;
+    friend struct SkeletonWalk;
     template <class Traits> friend class ModelRenderer;
     friend Model* DuplicateModel(Model* model);
     friend Model* sub_1800a99b0(ModelCore* core);

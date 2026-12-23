@@ -21,8 +21,8 @@ struct DArtSearchData {
     std::map<int, std::vector<int> > m_groups;  // +0x50, group id -> flag ids
     std::bitset<256> m_flags;                   // +0x60, selected search flags
     int m_value80;                              // +0x80
-    int m_value84;                              // +0x84
-    int m_value88;                              // +0x88
+    int m_select_index84;                       // +0x84
+    int m_start_index88;                        // +0x88
 };
 
 // Base search interface (Game/Menu/DArtSearchSystem: ctor 0x1404db060,
@@ -48,6 +48,12 @@ public:
     virtual void vf13(int group, unsigned int index) = 0;
     virtual void vf14(int group) = 0;
     virtual void vf15(int enable, int force) = 0;
+    virtual void vf16() = 0;
+    virtual void vf17() = 0;
+    // GUESS: names. The search panel keeps its cursor here while it is closed.
+    virtual void SetCursor(int select, int start) = 0;
+    virtual int GetSelectIndex() = 0;
+    virtual int GetStartIndex() = 0;
 protected:
     void* m_data;  // +0x08
 };
@@ -73,10 +79,14 @@ public:
     void vf13(int group, unsigned int index) override;           // 0x1404c63b0
     void vf14(int group) override;                               // 0x1404c6290
     void vf15(int enable, int force) override;                   // 0x1404c6120
+    void vf16() override {}                                      // folded: 0x14001f580
+    void vf17() override {}                                      // folded: 0x14001f580
+    void SetCursor(int select, int start) override;              // 0x1404c6bb0
+    int GetSelectIndex() override;                               // 0x1404c6650
+    int GetStartIndex() override;                                // 0x1404c6660
 
     // GUESS: names. Non-virtual.
     int IsRecordVisible(int category, int id, int any);          // 0x1404c6810
-    void SetValues84(int first, int second);                     // 0x1404c6bb0
 private:
     DArtSearchData* Data() const { return static_cast<DArtSearchData*>(m_data); }
 };
