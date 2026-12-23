@@ -223,6 +223,37 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/HudSub_29"
+complete = false
+functions = [
+  "0x1401d43f0",
+  "0x1401d4480",
+  "0x1401d4c80",
+  "0x1401d4cf0",
+  "0x1401d4df0",
+  "0x1401d4e60",
+  "0x1401d4f90",
+  "0x1401d5320",
+  "0x1401d5340",
+  "0x1401d5490",
+  "0x1401d54a0",
+  "0x1401d54c0",
+  "0x1401d5910",
+  "0x1401d5950",
+  "0x1401d5990",
+  "0x1401d59d0",
+  "0x1401d59f0",
+  "0x1401d5b00",
+  "0x1401d5c70",
+  "0x1401d5d00",
+  "0x1401d5db0",
+  "0x1401d5dc0",
+  "0x1401d5e10",
+  "0x1401d5f10",
+  "0x1401d60a0",
+]
+
+[[unit]]
 name = "Game/Battle/HudSub_34"
 complete = true
 inline_level = 2

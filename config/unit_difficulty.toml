@@ -1126,6 +1126,24 @@ discoveries = ["inline_level 2 is needed: without it Clear is not expanded in Re
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/HudSub_29"
+band = 3
+reason = "#1949: first25 functions7336B of the full0x1a40 HUD member;15 normalized exact1327B and10 behavior-audited partials. Nine remaining roots8117B are reserved for the second claim."
+deferred_reason = "Ctor93.08%2033/2034B; DrawTexts88.61%301/298B; DrawSprites4.68%911/1404B; Release51.39%327/252B; Reset43.95%1098/1257B; SetEntry12.12%261/279B; SetGroupNumber16.67%355/298B; SetRecord86.67%76/76B; SetModeText90.57%251/251B; SetGroups4.55%396/496B. Keep the readable loop, SDK comparison, vector-expression and register/stack lowering partials; no register/scheduling grind."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x1401d43f0", "0x1401d4480", "0x1401d4c80", "0x1401d4cf0", "0x1401d4df0", "0x1401d4e60", "0x1401d4f90", "0x1401d5320", "0x1401d5340", "0x1401d5490", "0x1401d54a0", "0x1401d54c0", "0x1401d5910", "0x1401d5950", "0x1401d5990", "0x1401d59d0", "0x1401d59f0", "0x1401d5b00", "0x1401d5c70", "0x1401d5d00", "0x1401d5db0", "0x1401d5dc0", "0x1401d5e10", "0x1401d5f10", "0x1401d60a0"]
+scope_notes = "C723/C724/C726/C729: first25 roots43f0..60a0, including Entry helpers. Shared1d4390 and remaining9 bodies6150..7790 remain unread. Full1a40 nonpolymorphic member,24sprite pointers/nodes,21transforms,4groups,8records,36HudTexts,32wide strings and owned ButtonGuide. Only this placeholder is extracted from HudCockpit.h; preserve all callers and out-of-line lifetime boundaries. HudText provider header unchanged."
+class_recovery = "partial"
+recovery_notes = "Five source compiles, default inline level1 throughout. Entry has named name/first/second HudText and saved-string members; owned constructor136 and destructor99 confirm this representation. Public std::wstring::assign(const wchar_t*) and public destructor extern templates preserve the observed SDK boundaries; Entry Release97 exact and all suspect Tidy clone-name findings removed. Actual owned-code audit33449cases passes after fixing swapped InitHtml align_x/align_y in SetGroupName and SetModeText; all previous exacts retained, final15 exact1327B. Provider-body identity and real external SDK/CRT/EH/error behavior are not claimed by the synthetic audit."
+behavior = "Owns sprites, grouped and standalone texts, six three-column entries, cached wide strings and a button guide. Releases text/cache state and sprites, resets transforms/records, selects visible text groups, draws composed positions/scales/alpha and mapped sprites, formats numbers, updates cached text, stores record relations and binds sprites. Three wrappers and mode text use only a neutral opaque provider view+928 and helper8092d0 under C729. Group input uses the original four-entry permutation with a dynamic unchecked input count."
+elapsed_hours = 0.70
+iterations = 5
+blockers = ["Nine reserved methods remain unread for the next claim;10 written methods retain compiler lowering differences.", "SetGroups assumes at most four input records; no length clamp added or extra table read. Invalid indices, large vectors, actual providers/SDK/CRT and EH/error behavior remain unverified."]
+discoveries = ["C729 reads44B total: index tablef875c0 exactly16B, empty wide literalf68388 exactly2B, numeric formatf863c0 exactly6B, and20B direct FP operands under C713 (.25,32,2048,1,-1). No original instance/global contents or external native body read.", "Owned-code audit33449cases compares full guarded owner/sprite/guide/string-pool state, API traces, observed returns and FP flags. Includes allocation failure, callback mode/flags/pointer/input changes, high64-bit argument forwarding, Unicode/long/short cached strings and empty-reset state, NaNs/infinities and vector counts0..4 under synthetic external contracts.", "A broad declaration search initially returned public-main Quest header snippets; disclosed in W1414 and accepted in C729. Subsequent searches exclude Game/Quest. The four wrappers use the explicitly approved neutral global1415681b8/view+928 and8092d0 declaration only; no Quest include/body or original contents used."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/HudSub_34"
 band = 4
 reason = "#1953: 18 functions, the largest with 1840 bytes, two jump tables."

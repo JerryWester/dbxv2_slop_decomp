@@ -20,6 +20,7 @@
 #include "Game/Battle/HudSub_20.h"
 #include "Game/Battle/HudSub_21.h"
 #include "Game/Battle/HudSub_22.h"
+#include "Game/Battle/HudSub_29.h"
 #include "Game/Battle/HudSub_34.h"
 #include "Game/Battle/HudSub_39.h"
 #include "Game/Battle/HudText.h"
@@ -157,7 +158,6 @@ struct HudSub_25 { HudSub_25(); ~HudSub_25(); unsigned char m_data[0x4c0]; };  /
 typedef HudOverLimit HudSub_26;
 struct HudSub_27 { HudSub_27(); ~HudSub_27(); unsigned char m_data[0xd0]; };  // sub_1401cbd40
 struct HudSub_28 { HudSub_28(); ~HudSub_28(); unsigned char m_data[0x120]; };  // sub_1401ae990
-struct HudSub_29 { HudSub_29(); ~HudSub_29(); unsigned char m_data[0x1a40]; };  // sub_1401d4cf0
 typedef HudMessage HudSub_30;
 struct HudSub_31 { HudSub_31(); ~HudSub_31(); unsigned char m_data[0x158]; };  // XG::Game::Battle::HudUltMessage::HudUltMessage_ctor_or_dtor_2
 typedef HudMessageObserver HudSub_32;
