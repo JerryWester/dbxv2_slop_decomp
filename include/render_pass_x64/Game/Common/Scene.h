@@ -258,14 +258,13 @@ struct FogParam {
 };
 struct HeightFogParam {
     HeightFogParam()
-        : enable(0), unk04(0), unk08(-999.0f), unk0c(-1000.0f), near_z(10.0f), far_z(1000.0f),
+        : enable(0), unk04(0), range{-999.0f, -1000.0f, 10.0f, 1000.0f},
           color(Eva::EmMathConst::vOne), unk30(Eva::EmMathConst::vZero) {}
     int enable;           // 0x00
     int unk04;
-    float unk08;
-    float unk0c;
-    float near_z;         // 0x10
-    float far_z;          // 0x14
+    // GUESS: an array, the stack frame of SceneShaderParam::Apply shows one in
+    // its scoped locals. Two unnamed heights, near, far.
+    float range[4];       // 0x08
     Eva::EmVector color;  // 0x20
     Eva::EmVector unk30;
 };
@@ -477,6 +476,7 @@ public:
     int IsCharaSubBufferDrawType(unsigned int index, CharaSubBufferDrawParam::DrawType type) const;
     int IsCharaSubBufferDrawType(CharaSubBufferDrawParam::DrawType type) const;
 
+    void SetClearColor(const Eva::EmVector& color);  // from the import of DBXV2
     void SetAmbOclColor(const Eva::EmVector& color);
     void GetBGLightRotDir(Eva::EmVector& dir) const;
     Eva::EmVector GetLightDirection(int index);

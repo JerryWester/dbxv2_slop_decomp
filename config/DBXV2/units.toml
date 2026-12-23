@@ -504,6 +504,14 @@ functions = [
   "0x1402d0c30", "0x1402d0dc0", "0x1402d0e50", "0x1402d0f50",
   "0x1402d0f70", "0x1402d0fb0", "0x1402d1040", "0x1402d10f0",
   "0x1402d1160", "0x1402d11c0", "0x1402d14a0", "0x1402d1510",
+  "0x1402d2370", "0x1402d2700", "0x1402d2fa0", "0x1402d4290",
+]
+
+[[unit]]
+name = "Game/Common/SceneShaderParamRecord"
+complete = false
+functions = [
+  "0x1402d4300", "0x1402d4a50", "0x1402d4a70",
 ]
 
 [[unit]]

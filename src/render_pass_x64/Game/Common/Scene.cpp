@@ -1227,13 +1227,13 @@ void Scene::PreRender() {
     if (m_scene_parameters[id].height_fog.enable && !m_not_draw_fog) {
         float base = 0.0f;
         if (m_scene_parameters[id].height_fog.unk04) base = m_scene_parameters[id].main_camera.camera->GetPosition().y;
-        sc->SetHeightFog(base + m_scene_parameters[id].height_fog.unk08, base + m_scene_parameters[id].height_fog.unk0c, m_scene_parameters[id].height_fog.near_z,
-                         m_scene_parameters[id].height_fog.far_z);
+        sc->SetHeightFog(base + m_scene_parameters[id].height_fog.range[0], base + m_scene_parameters[id].height_fog.range[1], m_scene_parameters[id].height_fog.range[2],
+                         m_scene_parameters[id].height_fog.range[3]);
         float colors[8] = { m_scene_parameters[id].height_fog.color.x, m_scene_parameters[id].height_fog.color.y, m_scene_parameters[id].height_fog.color.z, 1.0f,
                             m_scene_parameters[id].height_fog.unk30.x, m_scene_parameters[id].height_fog.unk30.y, m_scene_parameters[id].height_fog.unk30.z, 1.0f };
         gdc->SetPixelShaderConstantF(0x6c, colors, 2);
     } else {
-        sc->SetHeightFog(-900.0f, -1000.0f, m_scene_parameters[id].height_fog.near_z, m_scene_parameters[id].height_fog.far_z);
+        sc->SetHeightFog(-900.0f, -1000.0f, m_scene_parameters[id].height_fog.range[2], m_scene_parameters[id].height_fog.range[3]);
     }
     sc->ApplyFogParameter();
 
@@ -1417,10 +1417,10 @@ void Scene::Initialize(const InitConfig& config) {
         sp.fog.far_z = 20.0f;
         sp.height_fog.enable = 1;
         sp.height_fog.unk04 = 1;
-        sp.height_fog.unk08 = 10.0f;
-        sp.height_fog.unk0c = 0.0f;
-        sp.height_fog.near_z = 10.0f;
-        sp.height_fog.far_z = 20.0f;
+        sp.height_fog.range[0] = 10.0f;
+        sp.height_fog.range[1] = 0.0f;
+        sp.height_fog.range[2] = 10.0f;
+        sp.height_fog.range[3] = 20.0f;
         sp.shadow_param.unk44 = 0.00006f;
         sp.shadow_param.perspective = 1;
         sp.shadow_param.lispsm = 0;
