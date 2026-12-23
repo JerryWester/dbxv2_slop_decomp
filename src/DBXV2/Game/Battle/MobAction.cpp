@@ -854,9 +854,12 @@ void* MobAction::GetActiveSkillData() const {
 
 // 0x1400eeb80
 int MobAction::GetActionTableId(int baseIdx, int offset) const {
-    const int* tbl = (sub_1400c92a0(reinterpret_cast<MobView*>(m_mob10)) == 0)
-                         ? g_actionTableNormal_141487bd0
-                         : g_actionTableAlt_141487c10;
+    const int* tbl;
+    if (sub_1400c92a0(reinterpret_cast<MobView*>(m_mob10)) != 0) {
+        tbl = g_actionTableAlt_141487c10;
+    } else {
+        tbl = g_actionTableNormal_141487bd0;
+    }
     return tbl[baseIdx + offset];
 }
 
