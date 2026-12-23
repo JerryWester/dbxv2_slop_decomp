@@ -208,7 +208,7 @@ void sub_140365e20(Eva::EmVector* rectangle, const Sprite* sprite, int index, fl
 }
 Eva::EmVector* sub_140365900(Eva::EmVector* output, const Eva::EmVector* point,
                             const Eva::EmMatrix* right, const Eva::EmMatrix* left) {
-    _mm_storeu_ps(&output->x, _mm_loadu_ps(&point->x));
+    *output = *point;
     output->w = 1.0f;
     Eva::EmMatrix matrix = *left;
     const Eva::EmMatrix* combined = Battle::PostMultiplyMatrix(&matrix, right);
