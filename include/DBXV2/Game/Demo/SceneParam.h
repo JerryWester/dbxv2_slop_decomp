@@ -45,16 +45,24 @@ public:
     int m_active;          // +0x50
 };
 
+// Changes the setting of the scene.
+class ShimmerDof {
+public:
+    void SetEnable(int enable);                  // 0x140380100
+    void Set(const ShimmerDofSetting& setting);  // 0x1403802d0
+
+    ShimmerDofSetting m_saved;  // GUESS: from before the cutscene, a command applies it
+};
+
 class SceneParam {
 public:
-    void EnableShimmerDof(int enable);                    // 0x140380100
-    void SetShimmerDof(const ShimmerDofSetting& setting);  // 0x1403802d0
     void RestoreStage();                                  // 0x140380440, the settings of the stage
     void Update(float delta);                             // 0x140380460, seconds
 
     int m_changed;  // GUESS: RestoreStage does something only if it is set
     unsigned char m_unknown04[0xc];
-    ShadowFade m_shadow;  // +0x10
+    ShadowFade m_shadow;      // +0x10
+    ShimmerDof m_shimmerDof;  // +0x64
 };
 
 }  // namespace Demo

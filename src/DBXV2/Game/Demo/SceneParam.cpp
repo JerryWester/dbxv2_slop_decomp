@@ -33,7 +33,7 @@ void ShimmerDofSetting::Reset() {
     unknown04 = 0.0f;
 }
 
-void SceneParam::EnableShimmerDof(int enable) {
+void ShimmerDof::SetEnable(int enable) {
     if (Common::Scene* scene = Common::Scene::GetInstancePtr()) {
         Common::ShimmerDOFParam param;
         scene->GetShimmerDof(param);
@@ -71,7 +71,7 @@ void ShadowFade::Start(const ShadowSetting& setting, int frames) {
     }
 }
 
-void SceneParam::SetShimmerDof(const ShimmerDofSetting& setting) {
+void ShimmerDof::Set(const ShimmerDofSetting& setting) {
     if (Common::Scene* scene = Common::Scene::GetInstancePtr()) {
         Common::ShimmerDOFParam param;
         scene->GetShimmerDof(param);

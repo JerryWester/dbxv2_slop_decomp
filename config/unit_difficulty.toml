@@ -6545,6 +6545,24 @@ discoveries = ["Interpolate(out, from, to by value, ratio) with a named node giv
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Demo/Command"
+band = 4
+reason = "command handlers with up to ten arguments and strings (#2076)"
+deferred_reason = "All eight are complete and differ in registers and in the null of a getter: retail gives the null of `player ? player->member : nullptr` a move of its own (from the register that holds 0), ours reuses the tested pointer; the register of the zero and the saved registers follow from that. CommandAddPicture also stores the zero rectangle of the constructor of the draw record. CommandCaption: retail expands the string assignment outside a loop (open case in docs/matching_idioms.md)."
+blockers = ["The source form of the getter whose null is not folded with the tested pointer is unknown. A function that has the pattern and matches would show it; CmnDemoRender::Save and CutTexture::Update need the same."]
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x14036e000", "0x14036e100", "0x14036e2b0", "0x14036e490", "0x14036e750", "0x14036ea40", "0x14036ebf0", "0x14036eca0"]
+scope_notes = "The last eight handlers of the table of cutscene commands (0x14036a150-0x14036f080, table from about 0x140fd5bd0). The 37 functions of 0x14036a150-0x14036dff5 before them are not written; three of them (0x14036ae50, 0x14036b110, 0x14036b3a0) make camera effects. The bodies of the caption (0x140378670, 0x1403786e0) and of 0x14028ffa0 are unread."
+class_recovery = "unknown"
+recovery_notes = "Free functions; all names are guesses. Player.h is a partial view of Demo::Player with the four members that are used here; MainSystem still names the class MainSystemOwned18."
+behavior = "Commands of a cutscene file: depth of field of the scene, showing a picture, moving, recoloring, scaling it or shifting its texture part within a number of frames, and the captions. Arguments are offsets into the text block of the file; a missing one is 0 and the text DMY stands for none."
+elapsed_hours = 0.09
+iterations = 9
+discoveries = ["The null pattern was compared in all ten functions that have it (these eight, CmnDemoRender::Save, CutTexture::Update). In each the tested pointer is an owned object of a singleton and the result is one of its members, tested right after. No effect: local pointer, reading the pointer twice, accessor of the owner that tests this, result by reference, test through a helper that returns int; nor does /Ob2.", "The four effect commands call CutTexture::Update(0) after adding the effect, so that its first value shows at once.", "The depth of field methods 0x140380100 and 0x1403802d0 belong to a member of SceneParam at +0x64, not to SceneParam."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Demo/CutEffector"
 band = 2
 reason = "nine functions of the effects of the cutscene pictures: four attach methods of CutTexture and the four updates (#1994, #2061)"
