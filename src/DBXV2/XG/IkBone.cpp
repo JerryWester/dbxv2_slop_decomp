@@ -397,4 +397,10 @@ void IkBone::SetNodeMatrix(Eva::Skeleton* skeleton, int node, const Eva::EmMatri
     }
 }
 
+void IkBone::InitializeHeight(const Eva::Skeleton* skeleton, const Eva::EmMatrix& matrix, float weight) {
+    Eva::EmVector target = Eva::EmMathConst::vZero;
+    BuildTarget(skeleton, matrix, target, weight);
+    m_height = target.y;
+}
+
 }  // namespace XG
