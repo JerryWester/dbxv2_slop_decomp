@@ -8860,6 +8860,7 @@ functions = ["0x1407ae070", "0x1407ae160", "0x1407ae1e0", "0x1407ae1f0", "0x1407
 
 [[unit]]
 name = "Game/Battle/TtlHudCommandSkip"
+complete = true
 inline_level = 2
 functions = [
   "0x140874eb0", "0x140874f80", "0x140874fd0", "0x140875030",

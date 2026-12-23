@@ -85,7 +85,7 @@ void TtlHudCommandSkip::Draw() {
 }
 
 void TtlHudCommandSkip::Release() {
-    for (int i = 0; i < kSpriteCount; ++i) {
+    for (int i = 0; i < sizeof(m_sprites) / sizeof(m_sprites[0]); ++i) {
         if (m_sprites[i] != nullptr) {
             delete m_sprites[i];
             m_sprites[i] = nullptr;
@@ -106,7 +106,7 @@ void TtlHudCommandSkip::Reset() {
 
 void TtlHudCommandSkip::Setup(void* provider, void* auxiliary) {
     if (m_setup) return;
-    for (int i = 0; i < kSpriteCount; ++i) {
+    for (int i = 0; i < sizeof(m_sprites) / sizeof(m_sprites[0]); ++i) {
         if (m_sprites[i] == nullptr) {
             Sprite::Sprite* sprite = new (nullptr, -1, nullptr) Sprite::Sprite();
             sprite->Bind(provider, auxiliary);

@@ -13861,8 +13861,7 @@ class_recovery = "partial"
 recovery_notes = "Class name from the RTTI; the size 0x160 agrees with the member of HudCockpit. Setup, Start and Stop are the names in the log texts, the other names are guesses. Open: +0x14 and +0x1c, and the text class, which is only a view for callers (TtlHudText.h)."
 behavior = "The button that skips the fight. Six sprites and two texts open, stay, close and hide again; the frame number runs at 60 per second and decides when a state ends. The picture of the button depends on the device in use, keyboard or one of several pads. The texts follow two nodes of the sprites and are read from the message file of the figure battles when the button opens for the first time."
 elapsed_hours = 0.2
-discoveries = ["An index that is signed and compared with an unsigned count keeps the counter of a loop (inc, cmp, jb).", "The state and the kind of the pad are unsigned.", "0x140918480 returns the TtlMessageData, not the resource of the characters as TtlBattleCommon.h said."]
-deferred_reason = "12/14 exact. Release (0x85 against 0x86) and Setup (0x176 against 0x178): retail counts the loop over the six sprites up, cl turns it into a count down; the logic agrees. Signed, unsigned and byte indices, a pointer, a reference, a count function and an std::array gave the same code. Retry when another HUD class shows this loop in an exact function."
+discoveries = ["An index that is signed and compared with an unsigned count keeps the counter of a loop (inc, cmp, jb). In Release and Setup the count must be sizeof(a) / sizeof(a[0]); a constant of the class gives a count down (#2068).", "The state and the kind of the pad are unsigned.", "0x140918480 returns the TtlMessageData, not the resource of the characters as TtlBattleCommon.h said."]
 
 [[unit]]
 module = "DBXV2"
