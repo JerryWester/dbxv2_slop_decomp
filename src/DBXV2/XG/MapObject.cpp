@@ -2,6 +2,7 @@
 #define XG_HEAP_NEW_NOEXCEPT noexcept
 #include "XG/MapObject.h"
 #include "XG/MapWorld.h"
+#include "Job/Helper.h"
 
 #include "Game/Battle/FpfMath.h"
 #include "Game/Common/Chara.h"
@@ -19,6 +20,13 @@ void sub_1403334b0(MapObject* object, MapPhysicsWorld* world, int arg);
 void sub_1403338f0(MapObject* object, MapPhysicsWorld* world);
 void sub_140333ae0(MapObject* object, int arg);
 void sub_14033e420(void* arg1, const void* arg2);
+void sub_140303920(MapPhysicsWorld* physics, MapBodyId body);
+void sub_140308560(MapPhysicsWorld* physics, MapBodyId body, int arg3);
+void sub_140319f40(MapObjectModel* model, int deferred);
+void sub_140ab7e60(void* object);  // drops a reference
+// Moves the animations on. The result says what has ended.
+int sub_1403205e0(MapObjectModel* model, MapObject* object, float dt, int arg);
+void sub_140320c10(MapObjectModel* model, float dt, int arg3, int arg4);
 
 // Havok command that calls a functor back between two steps.
 struct MapCallbackCommand {
@@ -318,6 +326,105 @@ void MapObject::ClearFlag10000(int with_parts) {
             GetPart(i)->ClearFlags(0x10000);
         }
     }
+}
+
+// Takes the bodies and shapes of the object out of the Havok world.
+void MapObject::ReleasePhysics(int deferred) {
+    for (int i = 0; i < m_model_num; ++i) sub_140319f40(GetModel(i), deferred);
+    if (m_physics) {
+        if (m_flags & 0x40) {
+            MapBodyId body = m_body;
+            unsigned int index = body.value & 0xffffff;
+            if (index != 0xffffff && index < m_physics->m_body_num) {
+                const MapPhysicsBody* record = &m_physics->m_bodies[index];
+                if ((record->m_flags & 3) && record->m_id == body.value) {
+                    if (deferred) {
+                        sub_140308560(m_physics, body, 1);
+                    } else {
+                        sub_140303920(m_physics, body);
+                    }
+                }
+            }
+            if (m_shape) {
+                MapShapeTable* shapes = m_physics->m_shapes;
+                MapShape* shape = m_shape;
+                void* key = shape;
+                int entry = shapes->m_map.FindKey(&key);
+                void* value = entry <= shapes->m_map.m_last ? shapes->m_map.m_entries[entry].value : nullptr;
+                shapes->Remove(shape);
+                if (value) sub_140ab7e60(value);
+                sub_140ab7e60(m_shape);
+                m_shape = nullptr;
+            }
+            m_body = MapBodyId();
+            m_unknown1a0 = std::vector<void*>();
+            m_unknown1b8 = 0;
+        } else if (m_parts) {
+            m_parts->ReleasePhysics(deferred);
+        }
+        m_unknown020 = 0;
+        m_physics = nullptr;
+    }
+}
+
+int MapObject::GetDrawNum390(int node) const {
+    if (node >= 0 && node < static_cast<int>(m_draws390.size())) return static_cast<int>(m_draws390[node].size());
+    return 0;
+}
+
+int MapObject::GetDrawNum3a0(int node) const {
+    if (node >= 0 && node < static_cast<int>(m_draws3a0.size())) return static_cast<int>(m_draws3a0[node].size());
+    return 0;
+}
+
+MapNode* MapObject::sub_140337380(int index) const {
+    if (index >= 0 && index < m_part_num) return &m_parts[index];
+    return nullptr;
+}
+
+// Moves the animations on and reports those that have ended.
+void MapObject::Update(float dt, int arg) {
+    if (!m_unknown020) return;
+    int events = 0;
+    for (int i = 0; i < m_model_num; ++i) {
+        events |= sub_1403205e0(GetModel(i), this, dt, arg);
+        sub_140320c10(GetModel(i), dt, 1, arg);
+    }
+    if (events & 3) {
+        MapEventData* data = static_cast<MapEventData*>(m_unknown228);
+        if (data && (data->m_flags & 0x40000)) {
+            sub_140326590(m_world, data, 0x40, this, nullptr, nullptr, -1);
+        }
+        if ((m_unknown250 & 0x40) && m_parts) m_parts->SendEventAll(0x40, nullptr);
+    }
+    if (events & 4) m_flags |= 0x100000;
+    if (m_update) m_update->Invoke(this, dt);
+}
+
+// Updates the objects that share this job.
+void MapObject::OnUpdateJob(Job::HandlePrefix* job) {
+    MapObject* object = this;
+    do {
+        float dt = m_world->m_dt;
+        if (object->m_unknown020) {
+            int events = 0;
+            for (int i = 0; i < object->m_model_num; ++i) {
+                events |= sub_1403205e0(object->GetModel(i), object, dt, 1);
+                sub_140320c10(object->GetModel(i), dt, 1, 1);
+            }
+            if (events & 3) {
+                MapEventData* data = static_cast<MapEventData*>(object->m_unknown228);
+                if (data && (data->m_flags & 0x40000)) {
+                    sub_140326590(object->m_world, data, 0x40, object, nullptr, nullptr, -1);
+                }
+                if ((object->m_unknown250 & 0x40) && object->m_parts) object->m_parts->SendEventAll(0x40, nullptr);
+            }
+            if (events & 4) object->m_flags |= 0x100000;
+            if (object->m_update) object->m_update->Invoke(object, dt);
+        }
+        object = object->m_next_update;
+    } while (object);
+    job->Detach();
 }
 
 }  // namespace XG

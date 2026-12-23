@@ -113,6 +113,10 @@ public:
     void* GetUnknown7490() const;  // 0x140337490, called only
 
     void Wake(int force, int deferred);          // 0x140331c90
+    void ReleasePhysics(int deferred);           // 0x140333950
+    int GetDrawNum390(int node) const;           // 0x140336cd0
+    int GetDrawNum3a0(int node) const;           // 0x1403372a0
+    void Update(float dt, int arg);              // 0x140339f50
     void Reset(int deferred);                    // 0x1403377c0
     void OnResetCommand(void* arg);              // 0x1403379a0
     void Notify(int arg);                        // 0x1403379b0
@@ -144,7 +148,7 @@ public:
     void OnCollectListJob(Job::HandlePrefix* job);  // 0x140334900, called only
     void OnFirstAnimationJob(Job::HandlePrefix* job);  // 0x140339380, called only
     void OnAnimationJob(Job::HandlePrefix* job);  // 0x1403392c0, called only
-    void OnUpdateJob(Job::HandlePrefix* job);     // 0x14033a090, called only
+    void OnUpdateJob(Job::HandlePrefix* job);     // 0x14033a090
     void OnFirstUpdateJob(Job::HandlePrefix* job);  // 0x14033a200, called only
 
     MapNode* GetPart(int index) const { return &m_parts[index]; }
@@ -166,9 +170,18 @@ public:
     unsigned char m_unknown054[0xc];
     Eva::EmMatrix m_local;  // +0x060
     Eva::EmMatrix m_matrix;  // +0x0a0
-    unsigned char m_unknown0e0[0xe8];
+    unsigned char m_unknown0e0[0x58];
+    std::vector<std::vector<void*>> m_draws390;  // +0x138, by model node
+    std::vector<std::vector<void*>> m_draws3a0;  // +0x150, by model node
+    unsigned char m_unknown168[0x38];
+    std::vector<void*> m_unknown1a0;  // +0x1a0
+    int m_unknown1b8;                 // +0x1b8
+    int m_unknown1bc;
+    MapShape* m_shape;  // +0x1c0, of an object that is one trigger volume
     MapBodyId m_body;  // +0x1c8, of an object that is one trigger volume
-    unsigned char m_unknown1cc[0x54];
+    unsigned char m_unknown1cc[0x44];
+    IMapUpdateCallbackFunctor* m_update;  // +0x210
+    unsigned char m_unknown218[8];
     int m_has_unknown228;  // +0x220
     int m_unknown224;
     void* m_unknown228;                            // +0x228
@@ -179,7 +192,8 @@ public:
     int m_unknown250;                              // +0x250
     int m_model_num;                               // +0x254
     MapObjectModel* m_models;                      // +0x258
-    unsigned char m_unknown260[0x10];
+    MapObject* m_next_update;                      // +0x260, updated by the same job
+    unsigned char m_unknown268[8];
     int m_in_draw_list390;                         // +0x270
     int m_in_draw_list3a0;                         // +0x274
     MapObjectJobs m_jobs;                          // +0x278

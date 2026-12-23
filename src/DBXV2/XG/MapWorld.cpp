@@ -27,26 +27,6 @@ extern int g_141495200;
 extern __int64 g_141587a30;
 extern int g_141587a38;
 
-// A table of the Havok world: shape -> reference counted object.
-struct MapShapeTable {
-    struct Entry {
-        void* key;
-        void* value;
-    };
-    struct Map {
-        int FindKey(void* const* key) const;  // 0x140ad8f40
-
-        Entry* m_entries;  // +0x0
-        int m_size;        // +0x8
-        int m_last;        // +0xc
-    };
-
-    void Remove(void* shape);  // 0x140caac30
-
-    unsigned char m_unknown00[0x40];
-    Map m_map;  // +0x40
-};
-
 // Bodies that are not part of this unit; the names carry the address.
 void* sub_1403030c0(MapPhysicsWorld* world, int kind);
 void sub_14020ef00(MapPhysicsWorld* world);

@@ -41,7 +41,25 @@ static_assert(sizeof(MapPhysicsBody) == 0xb0, "MapPhysicsBody");
 struct MapBodyInfo;
 struct MapConstraintInfo;
 class MapConstraint;
-struct MapShapeTable;
+// A table of the Havok world: shape -> reference counted object.
+struct MapShapeTable {
+    struct Entry {
+        void* key;
+        void* value;
+    };
+    struct Map {
+        int FindKey(void* const* key) const;  // 0x140ad8f40
+
+        Entry* m_entries;  // +0x0
+        int m_size;        // +0x8
+        int m_last;        // +0xc
+    };
+
+    void Remove(void* shape);  // 0x140caac30
+
+    unsigned char m_unknown00[0x40];
+    Map m_map;  // +0x40
+};
 
 // Handle of a joint in the Havok world.
 struct MapConstraintId {

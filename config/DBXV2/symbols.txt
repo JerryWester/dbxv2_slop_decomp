@@ -16111,7 +16111,7 @@
 0x1403328b0 0xbf5 sub_1403328b0 kind=func
 0x1403334b0 0x436 hknpMaterialPalette::hknpMaterialPalette_ctor_or_dtor_4 kind=func  # guess
 0x1403338f0 0x53 sub_1403338f0 kind=func
-0x140333950 0x189 sub_140333950 kind=func
+0x140333950 0x189 ?ReleasePhysics@MapObject@XG@@QEAAXH@Z kind=func  # guess
 0x140333ae0 0x52 sub_140333ae0 kind=func
 0x140333b40 0x118 sub_140333b40 kind=func
 0x140333c60 0x147 sub_140333c60 kind=func
@@ -16147,7 +16147,7 @@
 0x14033682e 0x6 frag_14033682e kind=frag
 0x140336834 0x6 frag_140336834 kind=frag
 0x140336840 0x488 sub_140336840 kind=func
-0x140336cd0 0x4d sub_140336cd0 kind=leaf
+0x140336cd0 0x4d ?GetDrawNum390@MapObject@XG@@QEBAHH@Z kind=leaf  # guess
 0x140336d20 0x86 sub_140336d20 kind=leaf
 0x140336db0 0xca sub_140336db0 kind=func
 0x140336e80 0x2c sub_140336e80 kind=func
@@ -16156,10 +16156,10 @@
 0x140336f10 0x1e sub_140336f10 kind=func
 0x140336f2e 0xe2 frag_140336f2e kind=frag
 0x140337010 0x287 frag_140337010 kind=frag
-0x1403372a0 0x4d sub_1403372a0 kind=leaf
+0x1403372a0 0x4d ?GetDrawNum3a0@MapObject@XG@@QEBAHH@Z kind=leaf  # guess
 0x1403372f0 0x5a sub_1403372f0 kind=leaf
 0x140337350 0x2e sub_140337350 kind=leaf
-0x140337380 0x21 sub_140337380 kind=leaf
+0x140337380 0x21 ?sub_140337380@MapObject@XG@@QEBAPEAVMapNode@2@H@Z kind=leaf  # guess
 0x1403373b0 0x9c sub_1403373b0 kind=func
 0x140337480 0xc sub_140337480 kind=leaf
 0x140337490 0x8 sub_140337490 kind=leaf
@@ -16250,13 +16250,13 @@
 0x140339bc8 0x357 frag_140339bc8 kind=frag
 0x140339f1f 0x1d frag_140339f1f kind=frag
 0x140339f3c 0x9 frag_140339f3c kind=frag
-0x140339f50 0x23 sub_140339f50 kind=func
+0x140339f50 0x23 ?Update@MapObject@XG@@QEAAXMH@Z kind=func  # guess
 0x140339f73 0x16 frag_140339f73 kind=frag
 0x140339f89 0x55 frag_140339f89 kind=frag
 0x140339fde 0xb frag_140339fde kind=frag
 0x140339fe9 0x6d frag_140339fe9 kind=frag
 0x14033a056 0x30 frag_14033a056 kind=frag
-0x14033a090 0x16e sub_14033a090 kind=func
+0x14033a090 0x16e ?OnUpdateJob@MapObject@XG@@QEAAXPEAUHandlePrefix@Job@2@@Z kind=func  # guess
 0x14033a200 0x162 sub_14033a200 kind=func
 0x14033a370 0x2c sub_14033a370 kind=leaf
 0x14033a3a0 0x78 sub_14033a3a0 kind=leaf
