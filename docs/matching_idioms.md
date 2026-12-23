@@ -412,3 +412,19 @@ When a caller differs from its first instructions on, look at its helpers first.
   but let cl expand three helpers in `CheckRule` that retail calls. The small
   function has the statements of its helper written out, and the normal level fits
   the whole unit.
+
+## The same stores in both arms of an `if` (DBXV2 fighter stats)
+
+Found in `SpecParamSystem::SetupStats` (#2008, exact, 3188 bytes), where both arms
+set the same 36 members:
+
+- **Equal stores move behind the `if` only while their order agrees.** cl pairs
+  the stores of both arms from the end and stops at the first one whose partner
+  lies behind a pair it has already made. The stores before that stay in the
+  arms, and equal expressions are no longer moved above the `if`. If a function
+  is much shorter than retail although all values are right, look for two
+  members that one arm sets in the other order: retail's last store inside the
+  arms marks the place. Exchanging one pair changed the size from 2459 to 3188
+  bytes.
+- **A local `float[32]` lies above the other locals**, a struct of 32 floats does
+  not. The stack place shows which of the two the source has.
