@@ -455,7 +455,7 @@ functions = [
 
 [[unit]]
 name = "Game/Battle/TtlHudAnnounce"
-complete = false
+complete = true
 inline_level = 2
 functions = [
   "0x140873a20", "0x140873ae0", "0x140873b50", "0x140873bf0",

@@ -2225,8 +2225,7 @@ class_recovery = "partial"
 recovery_notes = "The layout and all 10 functions are written. The names are guesses. The view of the class in TtlBattleCommon.h is replaced by the class."
 behavior = "The announcements in the middle of the screen in a figure battle: eleven texts of one or two sprites, each with a sound. Text 1 shows the number of the turn or, when 0x140919460 returns nonzero, a node of its own; text 3 stands at a place that depends on the team. A sprite is hidden when its animation is over."
 iterations = 6
-discoveries = ["The class is 16-byte aligned because of its position, so the first member follows the vtable pointer at +0x10.", "inline_level = 2: at /Ob1 the destructor stays a call in the deleting destructor."]
-deferred_reason = "8/10 exact. Reset: retail keeps the loop over the six nodes and numbers, cl writes all twelve values one after the other; an unsigned index, std::array and a small inline function for one entry gave the same. The constructor differs because it expands Reset."
+discoveries = ["The class is 16-byte aligned because of its position, so the first member follows the vtable pointer at +0x10.", "inline_level = 2: at /Ob1 the destructor stays a call in the deleting destructor.", "Reset: an unsigned char counter keeps the loop over the six nodes and numbers; with an int, an unsigned int or the sizeof form cl writes all twelve values one after the other. This also made the constructor exact, which expands Reset."]
 
 [[unit]]
 module = "DBXV2"

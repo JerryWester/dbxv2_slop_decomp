@@ -121,7 +121,7 @@ void TtlHudAnnounce::Clear() {
 }
 
 void TtlHudAnnounce::Reset() {
-    for (int i = 0; i < SPRITE_COUNT; ++i) {
+    for (unsigned char i = 0; i < SPRITE_COUNT; ++i) {
         m_nodes48[i] = -1;
         m_numbers60[i] = -1.0f;
     }
