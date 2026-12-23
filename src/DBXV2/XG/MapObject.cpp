@@ -642,7 +642,7 @@ void MapObject::DrawAlways(Eva::EmDrawContext* context) {
 
 float MapObject::GetUnknown5950() const {
     const MapObjectModel* model = FindModel(m_shown_model);
-    return model ? model->m_unknown270 : 0.0f;
+    return model ? model->m_radius : 0.0f;
 }
 
 const char* MapObject::GetSourceText() const {

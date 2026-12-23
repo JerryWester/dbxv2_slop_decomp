@@ -853,7 +853,7 @@ void MapWorld::Sort(int pass) {
             key.frame = model->GetFrame(0);
             if (pass == 0) {
                 DrawLists::iterator last = m_draw_lists390.end();
-                int num = static_cast<int>(model->m_node_ids.size());
+                int num = static_cast<int>(model->m_lod_distances.size());
                 for (int i = 0; i < num; ++i) {
                     MapModelNode* node = model->GetNode(i);
                     if (node && sub_140336cd0(object, i) > 0) {
@@ -869,7 +869,7 @@ void MapWorld::Sort(int pass) {
                     }
                 }
             } else if (pass == 1) {
-                int num = static_cast<int>(model->m_node_ids.size());
+                int num = static_cast<int>(model->m_lod_distances.size());
                 if (model->m_node) {
                     ++model->m_node->m_draw_num3a0;
                     key.node = model->m_node;

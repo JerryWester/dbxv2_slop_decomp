@@ -16,8 +16,11 @@ struct MapPhysicsWorld;
 struct MapDrawColor;
 
 namespace Eva {
+class EmCamera;
 class EmDrawContext;
 class EmMaterialContainer;
+class EmTextureContainer;
+struct InstancedRenderingParam;
 class EmObject;
 class Skeleton;
 }
@@ -30,8 +33,13 @@ class MapModelNode;
 
 // Holds the materials of a part of a model. Opaque but for the container.
 struct MapModelMaterials {
+    Eva::EmTextureContainer* GetTextures() const { return m_textures; }
+
     unsigned char m_unknown00[0x18];
-    Eva::EmMaterialContainer* m_container;  // +0x18
+    union {
+        Eva::EmMaterialContainer* m_container;  // +0x18
+        Eva::EmTextureContainer* m_textures;    // +0x18
+    };
 };
 
 // A part of a model that can be drawn or hidden by itself. GUESS: names.
@@ -39,22 +47,78 @@ struct MapModelPart {
     int m_flags;                             // +0x00, the low bits hold a group, 0x20000 is no group
     short m_node;                            // +0x04, index of the model node
     short m_bone;                            // +0x06, index in the skeleton
-    unsigned char m_unknown08[0x20];
-    std::vector<std::vector<int>> m_unknown28;  // +0x28, the element type is a guess
+    float m_x, m_y, m_z;                     // +0x08, middle of the part
+    unsigned char m_unknown14[0xc];
+    float m_radius;                          // +0x20
+    std::vector<std::vector<short>> m_groups;  // +0x28, model groups by level of detail
 };
 static_assert(sizeof(MapModelPart) == 0x40, "MapModelPart");
 
-struct MapModelRecord228 {
-    unsigned char m_unknown00[0x18];
-    std::vector<void*> m_unknown18;  // the element types are guesses
-    std::vector<int> m_unknown30;
-};
-static_assert(sizeof(MapModelRecord228) == 0x48, "MapModelRecord228");
-
-// Names the parts of a group. Opaque but for the list.
+// Parts that change their level of detail together. GUESS: names.
 struct MapModelGroup {
-    unsigned char m_unknown00[0x30];
-    std::vector<short> m_parts;  // +0x30, part indices
+    float m_x, m_y, m_z;              // +0x00, middle of the group
+    float m_radius;                   // +0x0c
+    unsigned char m_unknown10[8];
+    std::vector<void*> m_unknown18;   // +0x18, the element type is a guess
+    std::vector<short> m_parts;       // +0x30, part indices
+};
+static_assert(sizeof(MapModelGroup) == 0x48, "MapModelGroup");
+
+// What the parts are tested against. Opaque but for one function. GUESS: names.
+class MapModelTest {
+public:
+    virtual void vf00();
+    virtual void vf01();
+    virtual void vf02();
+    virtual void vf03();
+    virtual void vf04();
+    virtual void vf05();
+    virtual void vf06();
+    virtual int IsVisible(const Eva::EmVector& center, const float& radius) = 0;  // [7]
+};
+
+// The record of a model in the map file. The indices are those of the lists of MapWorld.
+struct MapModelData {
+    __forceinline const int* GetNodes() const {
+        return m_nodes ? reinterpret_cast<const int*>(reinterpret_cast<const char*>(this) + m_nodes) : nullptr;
+    }
+    __forceinline const int* GetMaterials() const {
+        return m_materials ? reinterpret_cast<const int*>(reinterpret_cast<const char*>(this) + m_materials) : nullptr;
+    }
+    __forceinline const float* GetDistances() const {
+        return m_distances ? reinterpret_cast<const float*>(reinterpret_cast<const char*>(this) + m_distances)
+                           : nullptr;
+    }
+
+    int m_unknown00;
+    unsigned int m_flags;  // +0x04
+    int m_num;             // +0x08, levels of detail
+    unsigned int m_nodes;  // +0x0c, one index, or the offset of more than one
+    int m_textures;        // +0x10
+    unsigned int m_materials;  // +0x14, like the nodes
+    int m_draw_node;       // +0x18
+    int m_physics;         // +0x1c
+    int m_motions[2];      // +0x20
+    float m_speeds[2];     // +0x28
+    union {
+        unsigned int m_distances;  // +0x30, the offset of more than one
+        float m_distance;
+    };
+};
+
+// One entry of an instance list. GUESS: names.
+struct MapModelInstances {
+    const Eva::InstancedRenderingParam* m_param;
+    int m_node;  // +0x8, the model node, -1 for all
+};
+
+// How the materials change while a part is about to go. GUESS: names.
+struct MapMaterialState {
+    unsigned char m_sort_mask;
+    unsigned char m_blend;
+    unsigned char m_blend_type;
+    unsigned char m_z_write;
+    unsigned char m_use_identity;  // +0x4, draw without the place of the object
 };
 
 // One model of a map object with its two animations. GUESS: names.
@@ -66,6 +130,7 @@ public:
         ~Clips();            // 0x140327620
         int GetNum() const;  // 0x140329320
         void Clear();        // 0x140329b00
+        int IsUnknown9350() const;  // 0x140329350
 
         unsigned char m_unknown00[0x28];
     };
@@ -96,7 +161,7 @@ public:
             next_clip = -1;
         }
 
-        int flags;         // +0x00, 1 for whole frames only
+        int flags;         // +0x00, 1 for whole frames only, 0x30000 for the motion type of the nodes
         float speed;       // +0x04
         int clip;          // +0x08
         float frame;       // +0x0c
@@ -121,6 +186,7 @@ public:
         if (source.flags & 1) return static_cast<float>(static_cast<int>(frame < 0.0f ? frame - 0.99999988f : frame));
         return frame;
     }
+    void Setup(MapWorld* world, const MapModelData* data);  // 0x14031c730
     int IsUnknownB9a0() const;  // 0x14031b9a0
     int IsUnknownB9b0() const;  // 0x14031b9b0
     int IsUnknownB9c0() const;  // 0x14031b9c0
@@ -132,14 +198,29 @@ public:
     void StopPhysics(int arg);                       // 0x14031cc70
     // Draws the parts of a pass; the last arguments go through to the two kinds of models.
     void DrawParts(Eva::EmDrawContext* context, int flags, void* arg3, void* arg4, int custom, void* arg6);  // 0x140319fb0
+    void DrawObjects(Eva::EmDrawContext* context, int flags, const float* color, const MapMaterialState* state,
+                     int custom);  // 0x14031a070
+    void DrawSkeletons(Eva::EmDrawContext* context, int flags, const float* color, const MapMaterialState* state,
+                       int custom, const MapModelInstances* instances);  // 0x14031a890
     void Draw(Eva::EmDrawContext* context, void* arg2);        // 0x14031b190
     void DrawCustom(Eva::EmDrawContext* context, void* arg2);  // 0x14031b1f0
     void DrawObject(Eva::EmDrawContext* context, int textures);                    // 0x14031b260
     void DrawSkeleton(Eva::EmDrawContext* context, int textures, void* instance);  // 0x14031b310
+    int IsFading() const;
     int GetNodeKind() const;   // 0x14031b460
     int GetDrawKind() const;   // 0x14031b490
     int HasAnimation() const;  // 0x14031b4e0
     void ClearPass(int arg);   // 0x14031b520
+    void MoveMirrored(MapObject* object);                      // 0x14031b570
+    void TestView();                                           // 0x14031cee0
+    int TestShadow(MapModelTest* test);                        // 0x14031cfd0
+    void SelectParts(MapObject* object, int flags, int limit);  // 0x14031d100
+    int SelectGroups(Eva::EmObject* object, int node);         // 0x14031d820
+    int SelectGroups(Eva::Skeleton* skeleton, int node);       // 0x14031da00
+    void UpdateLod(Eva::EmCamera* camera, float scale);        // 0x14031dbf0
+    void UpdateLod(Eva::EmCamera* camera, float scale, int lod);  // 0x14031dfe0
+    void Update(MapObject* object);                            // 0x14031e360
+    void SetMotionType(int channel, int type, int stop);       // 0x14031ea90
     void SetPartFlag10000();   // 0x14031b970
     void ClearPartFlag10000();  // 0x140320c70
     int FindPart(int node, int bone) const {
@@ -153,6 +234,7 @@ public:
     }
     void Restart(MapObject* object);              // 0x14031cc90
     void SetMatrix(const Eva::EmMatrix& matrix);  // 0x14031cd10
+    void MoveTo(const Eva::EmMatrix& matrix);
     void SetGroup(const MapModelGroup* parts, int group);  // 0x14031ec20
     void Release();                               // 0x14031eca0
     ~MapObjectModel();                            // 0x140318ab0
@@ -201,15 +283,16 @@ public:
     std::vector<std::vector<NodeBone>> m_node_bones;  // +0x1c0, by model node
     std::vector<std::vector<int>> m_unknown1d8;       // +0x1d8, the element type is a guess
     std::vector<NodeBone> m_draw_bones;               // +0x1f0, of m_node
-    int m_node_index;             // +0x208
-    std::vector<int> m_node_ids;  // +0x210
-    std::vector<MapModelRecord228> m_unknown228;  // +0x228
+    int m_node_index;             // +0x208, level of detail; -1 for none, -2 if the parts have their own
+    std::vector<float> m_lod_distances;  // +0x210
+    std::vector<MapModelGroup> m_lod_groups;      // +0x228
     std::vector<MapModelPart> m_model_parts;      // +0x240
     unsigned char m_unknown258[8];
-    Eva::EmVector m_unknown260;   // +0x260
-    float m_unknown270;           // +0x270
+    Eva::EmVector m_center;       // +0x260
+    float m_radius;               // +0x270
     float m_unknown274;           // +0x274
-    unsigned char m_unknown278[0x18];
+    unsigned char m_unknown278[8];
+    Eva::EmVector m_unknown280;   // +0x280
     Eva::EmVector m_unknown290;   // +0x290
     unsigned int m_mirror_flags;  // +0x2a0, 1 for a mirror image, 6 for the mode
     unsigned char m_unknown2a4[0xc];

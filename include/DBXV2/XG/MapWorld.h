@@ -63,6 +63,20 @@ struct MapWorldData {
                    : nullptr;
     }
 
+    // An opaque record that a model can take in place of a resource.
+    const void* GetRecord60(int index) const {
+        if (index >= 0 && index < m_num60) {
+            unsigned int offset = GetOffsets64()[index];
+            const char* record = reinterpret_cast<const char*>(this) + offset;
+            return offset ? record : nullptr;
+        }
+        return nullptr;
+    }
+    const unsigned int* GetOffsets64() const {
+        return m_offset64 ? reinterpret_cast<const unsigned int*>(reinterpret_cast<const char*>(this) + m_offset64)
+                          : nullptr;
+    }
+
     unsigned char m_unknown00[0x18];
     int m_entry_num;              // +0x18
     unsigned int m_entry_offset;  // +0x1c, from the start of the file
@@ -70,6 +84,9 @@ struct MapWorldData {
     int m_list_num;               // +0x28
     int m_unknown2c;
     int m_object_num;             // +0x30
+    unsigned char m_unknown34[0x2c];
+    int m_num60;                  // +0x60
+    unsigned int m_offset64;      // +0x64, from the start of the file
 };
 
 // Counts up to a limit, or down past zero with a negative speed.
@@ -270,13 +287,20 @@ public:
     std::vector<MapResource2a0*> m_unknown2a0;  // +0x2a0
     std::vector<MapResource2b8*> m_unknown2b8;  // +0x2b8
     std::vector<MapResource2d0*> m_unknown2d0;  // +0x2d0
-    unsigned char m_unknown2e8[0x9c];
+    std::vector<MapResource2b8*> m_unknown2e8;  // +0x2e8, physics data of the models. GUESS: type
+    unsigned char m_unknown300[0x84];
     int m_unknown384;                        // +0x384
     int m_draw_num390;                       // +0x388
     int m_draw_num3a0;                       // +0x38c
     DrawLists m_draw_lists390;               // +0x390
     DrawLists m_draw_lists3a0;               // +0x3a0
     std::vector<std::string> m_unknown3b0;   // +0x3b0
+
+    // The item of a list, null for an index outside.
+    template <class T>
+    static T* GetItem(const std::vector<T*>& list, int index) {
+        return index >= 0 && index < static_cast<int>(list.size()) ? list[index] : nullptr;
+    }
 };
 extern std::vector<MapWorld*> g_141587a58;  // the loaded maps
 extern std::vector<void*> g_141587a40;

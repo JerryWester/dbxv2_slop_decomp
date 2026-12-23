@@ -344,6 +344,8 @@ public:
     Attachment* m_attachments;  // +0x040
     int m_awake;                // +0x048
     int m_body_awake;           // +0x04c
+    float GetBreakTime() const { return m_break_time; }
+
     MapShape* m_shape;          // +0x050
     MapBodyId m_body;           // +0x058
     unsigned int m_flags;       // +0x05c
@@ -366,7 +368,7 @@ public:
     Eva::EmMatrix m_to_parent;  // +0x0d0
     Eva::EmMatrix m_local;   // +0x110
     Eva::EmMatrix m_matrix;  // +0x150
-    unsigned char m_unknown190[0x40];
+    Eva::EmMatrix m_unknown190;  // +0x190
 };
 static_assert(sizeof(MapNode) == 0x1d0, "MapNode");
 static_assert(offsetof(MapNode, m_flags) == 0x5c, "MapNode::m_flags");
