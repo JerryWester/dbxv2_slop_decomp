@@ -11989,15 +11989,15 @@ discoveries = ["#1196: all four initial candidates belong to SessionSearchInfo. 
 [[unit]]
 module = "DBXV2"
 name = "Game/Demo/MainSystem"
-band = 1
+band = 2
 reason = "Issue #651: DBXV2 prospective exploration rank 960 (band 2, effort 9.95, low confidence), chosen by the coordinator as the smallest prospective MainSystem class (the only one the prospective queue lists). Both functions (ctor 42 B, ??_GMainSystem 156 B; 198/198 bytes) match 100% on the first build with MSVC v141 (19.16.27054, /Ob1)."
 scope_reviewed = true
 layout_known = true
-scope_notes = "Scope review #651: the vtable 0x140fd7690 has one slot (the deleting destructor 0x140379220), and its only other code reference is the constructor 0x1403791b0, called once from the game-system setup sub_140041c90. XG::Singleton<MainSystem> base (instance dat_1415681e0, vtable 0x140fd7680); fields: three ints +0x08/+0x0c/+0x10, an owned object +0x18 (destructor sub_14037cac0), two pointers +0x20/+0x28; size 0x30. No ??1 exists in the image, so the destructor is inline. 0x140378d20, previously labelled as a MainSystem constructor, is a file-request method of another class (it keeps a file handle pointer at +0x10, where MainSystem has an int) and was relabelled sub_140378d20. The Singleton<Demo::MainSystem> deleting destructor 0x1403791e0 is a template COMDAT and is left outside the TU, as with Battle/Core/MainSystem."
-scope_functions = ["0x1403791b0", "0x140379220"]
+scope_notes = "#2323: all methods from 0x1403791b0 to 0x1403795c0 but 0x140379600, which reaches the camera of the cutscene and is left out unread. Scope review #651: the vtable 0x140fd7690 has one slot (the deleting destructor 0x140379220), and its only other code reference is the constructor 0x1403791b0, called once from the game-system setup sub_140041c90. XG::Singleton<MainSystem> base (instance dat_1415681e0, vtable 0x140fd7680); fields: three ints +0x08/+0x0c/+0x10, an owned object +0x18 (destructor sub_14037cac0), two pointers +0x20/+0x28; size 0x30. No ??1 exists in the image, so the destructor is inline. 0x140378d20, previously labelled as a MainSystem constructor, is a file-request method of another class (it keeps a file handle pointer at +0x10, where MainSystem has an int) and was relabelled sub_140378d20. The Singleton<Demo::MainSystem> deleting destructor 0x1403791e0 is a template COMDAT and is left outside the TU, as with Battle/Core/MainSystem."
+scope_functions = ["0x1403791b0", "0x140379220", "0x1403792c0", "0x140379360", "0x140379370", "0x140379440", "0x1403794b0", "0x1403794f0", "0x140379540", "0x140379550", "0x1403795a0", "0x1403795b0", "0x1403795c0"]
 class_recovery = "partial"
-recovery_notes = "2/2 listed functions match exactly with verified relocations (Singleton instance and vtables, ~MainSystemOwned18 = sub_14037cac0, HeapFree) and an identical EH state map. The field meanings and the +0x18 owned object type are not recovered; the methods that use them are not identified yet."
-behavior = "Constructor registers the demo system singleton and clears its state. The destructor releases the owned +0x18 object and clears the state when the active flag at +0x08 is set, then unregisters the singleton."
+recovery_notes = "13/13 exact. The object at +0x18 is Demo::Player. +0x24 and +0x28 are only cleared here; the names of the states and methods are guesses."
+behavior = "Runs one cutscene: creates its player, then goes through request of the file, load, wait, ready, play and end, one step per frame. Tells where the cutscene plays (battle, lobby or elsewhere; outside of both it starts the scene itself), whether it is ready, finished or paused. Finalize and the destructor release the player and clear the state."
 elapsed_hours = 0.3
 iterations = 1
 discoveries = ["Claim #651: the symbols.txt constructor guess for this class was wrong; the real constructor was found through the only code reference to the vtable besides the deleting destructor. Matched on the first build: separate int field initializers reproduce the merged qword store at +0x08, and an inline destructor gives the single ??_G with the destructor body expanded."]

@@ -25,6 +25,7 @@
 #include "Game/Demo/Effects.h"
 #include "Game/Demo/FileName.h"
 #include "Game/Demo/Movie.h"
+#include "Game/Demo/MainSystem.h"
 #include "Game/Demo/Player.h"
 #include "Game/Demo/PostEffect.h"
 #include "Game/Demo/SceneParam.h"

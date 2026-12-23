@@ -1,5 +1,6 @@
 #include "XG/Heap.h"
 #include <string>
+#include "Game/Demo/MainSystem.h"
 #include "Game/Demo/Player.h"
 #include "Eva/EmDrawContext.h"
 #include "Game/Battle/CharacterFileHandle.h"

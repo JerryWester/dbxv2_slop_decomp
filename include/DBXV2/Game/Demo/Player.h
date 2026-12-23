@@ -4,7 +4,6 @@
 #include "Game/Common/JobManager.h"
 #include "Job/Helper.h"
 #include "Game/Demo/FileName.h"
-#include "Game/Demo/MainSystem.h"
 
 namespace XG {
 namespace Eva { class EmDrawContext; }
@@ -93,13 +92,15 @@ struct CutsceneFrameCount {
     float m_frames28;
 };
 
-// Plays a cutscene; the object that MainSystem owns, which calls it
-// MainSystemOwned18.
+struct PlayParam;  // GUESS: what to play; Common::CmnDemoPlayer fills it
+
+// Plays a cutscene; the object that MainSystem owns.
 class Player {
 public:
-    static Player* GetCurrent() {
-        return reinterpret_cast<Player*>(MainSystem::GetInstancePtr()->m_owned18);
-    }
+    explicit Player(const PlayParam& param);  // 0x14037c5d0
+    ~Player();                                // 0x14037cac0
+
+    static Player* GetCurrent();  // in Demo/MainSystem.h
 
     // The job of the physics.
     class CallbackUpdatePhys : public Common::IJobSectionCallback {
@@ -137,6 +138,11 @@ public:
     void MoveLight(int light, const LightMove& move);  // 0x14037e3a0
     void SetFlag2(int enable);                      // 0x14037e570
     void UpdateLights(float delta);                 // 0x14037f650
+
+    int IsStopped() const;                          // 0x1401fd680, folded with other getters
+    int IsPaused() const;                           // 0x1402df4b0, folded
+    int sub_14037d710();                            // not read; GUESS: whether all parts are loaded
+    int sub_14037d890();                            // not read; GUESS: loads the parts from the file
 
     int sub_1402b3150();  // folded with other getters
 
@@ -182,7 +188,9 @@ public:
     LightMove* m_lights[LightMove::LIGHT_NUM];  // +0xd8
     unsigned char m_unknownf0[0x58];
     int m_unknown148;
+    unsigned char m_unknown14c[0x1c];
 };
+static_assert(sizeof(Player) == 0x168, "Player size");
 
 }  // namespace Demo
 }  // namespace Game

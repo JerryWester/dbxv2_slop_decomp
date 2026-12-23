@@ -6,6 +6,7 @@
 #include "Game/Demo/Movie.h"
 
 #include "Game/Demo/FileName.h"
+#include "Game/Demo/MainSystem.h"
 #include "Game/Demo/Player.h"
 #include "Game/Demo/Stage.h"
 #include "Game/Movie/MainSystem.h"
