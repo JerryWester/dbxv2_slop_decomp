@@ -6313,6 +6313,16 @@ complete = true
 functions = ["0x14019ab00", "0x14019b400"]
 
 [[unit]]
+name = "Game/Battle/StageGateTable"
+functions = [
+  "0x14014abb0", "0x14014ad10", "0x14014ae20", "0x14014ae80",
+  "0x14014af40", "0x14014af70", "0x14014afc0", "0x14014b030",
+  "0x14014b050", "0x14014b080", "0x14014b0d0", "0x14014b150",
+  "0x14014b180", "0x14014b1b0", "0x14014b230", "0x14014b290",
+  "0x14014b330",
+]
+
+[[unit]]
 name = "Game/Battle/StageTalkEvent"
 complete = true
 functions = ["0x14018fdb0", "0x140190380", "0x140190530"]
