@@ -385,3 +385,30 @@ Each point names one unit as evidence:
   `_mm_store_ps` into a new `EmVector` that is returned gives `movdqa`; an
   assignment to its `__m128` gives `movaps`. This is not a general rule for
   matrix products: there `_mm_loadu_ps` lowered several partial functions.
+
+## Exits of expanded helpers in the battle AI (DBXV2 `AIBehavior*`, `BattleAI`)
+
+All with cl 19.16 and `/Ob1`. The exits of a helper that cl expands can change
+the registers and the frame of the whole caller, also far away from the helper.
+When a caller differs from its first instructions on, look at its helpers first.
+
+- **Return early in the helper** instead of collecting one result.
+  `if (command == nullptr) return 0;` at the top of every helper made
+  `AIBehaviorAttack::Update` exact. In `AIBehaviorFootwork::Press` the returns
+  stand inside the branches; with one result variable `Update` had other
+  registers for the fighter and the memory from the start.
+- **An inner `switch` as an inline method** with its own returns gave the
+  register of the outer switch in `AIBehaviorQuest::Update` (`Leave`, exact).
+  This does not always help: the same step in `AIBehaviorMove::DashAndOrder`
+  made it worse, and cl may call the method instead of expanding it.
+- **`if (test) { result = 1; } else { result = 0; }`** gives a branch,
+  `result = test;` gives `setcc`. `BattleAI::CheckRule` has both forms, so choose
+  by what retail shows for each condition. The function is still partial.
+- **A local variable that only shortens an expression can exchange the operands**
+  of an addition elsewhere in the function. `AIBehaviorFootwork::Walk` became
+  exact when it read `memory.m_owner` each time.
+- **Compare the calls of a partial function with retail before setting
+  `inline_level = 2`.** The setting made one small function of `BattleAI` exact,
+  but let cl expand three helpers in `CheckRule` that retail calls. The small
+  function has the statements of its helper written out, and the normal level fits
+  the whole unit.
