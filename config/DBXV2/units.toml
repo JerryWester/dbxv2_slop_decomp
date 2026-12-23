@@ -909,6 +909,11 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Lobby/LobbyWater"
+complete = false
+functions = ["0x1404a6160", "0x1404a6170", "0x1404a6180", "0x1404a6190", "0x1404a6330", "0x1404a6570"]
+
+[[unit]]
 name = "Game/LobbyPreload"
 complete = true
 functions = ["0x1404bdae0", "0x1404bdb30", "0x1404bdba0", "0x1404bdbd0", "0x1404bdbe0"]

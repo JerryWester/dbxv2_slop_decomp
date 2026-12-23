@@ -4,6 +4,7 @@
 #include <vector>
 #include "Eva/EmMath.h"
 #include "Eva/EmRandom.h"
+#include "Game/Common/Fixed16.h"
 #include "Game/Common/CharaGaze.h"
 #include "Game/Common/CharaIk.h"
 #include "Game/Lobby/CharaAi.h"
@@ -165,14 +166,34 @@ struct PhysChar : public PhysCharLayoutFixer {
 };
 static_assert(sizeof(PhysChar) == 0x130, "PhysChar size");
 
-// GUESS: name. The water a character is in, ILobbyChara +0x974.
+// GUESS: name. The water of the effects around a character, ILobbyChara +0x974. The counters are
+// frames in 16.16; the functions are in LobbyWater.cpp.
 struct LobbyWater {
-    int sub_1404a6170(int arg);  // 0x1404a6170
-    float sub_1404a6160();       // 0x1404a6160 the height of the surface
-    void sub_14037b250();        // 0x14037b250 (folded) resets it
+    enum Flags {
+        IN_WATER = 0x1,      // stands in it
+        TOP_BELOW = 0x2,     // the upper end is below the surface
+        BOTTOM_BELOW = 0x4,  // the lower end
+        CENTER_BELOW = 0x8
+    };
 
-    unsigned char m_data[0x10];  // GUESS: size
+    int sub_1404a6170(int arg);  // 0x1404a6170 whether one of the flags is set
+    float sub_1404a6160();       // 0x1404a6160 the height of the surface
+    void SetHeight(float height);  // 0x1404a6180
+    void sub_14037b250();        // 0x14037b250 (folded) resets it
+    void Update(ILobbyChara* chara, const Common::Fixed16& step);  // 0x1404a6330
+    void PlayRing(ILobbyChara* chara);                             // 0x1404a6570
+
+    static int s_interval08;  // 0x1414b938c
+    static int s_interval0c;  // 0x1414b9390 between the rings of one who stands
+    static int s_interval10;  // 0x1414b9394 between the rings of one who moves
+
+    float m_height;   // +0x00
+    int m_flags;      // +0x04
+    int m_count08;
+    int m_count0c;
+    int m_count10;
 };
+static_assert(sizeof(LobbyWater) == 0x14, "LobbyWater size");
 
 // GUESS: name. ILobbyChara +0x618.
 struct LobbyCharaUnk618 {
@@ -323,9 +344,15 @@ static_assert(sizeof(LobbyCharaUnkb30) == 0x80, "LobbyCharaUnkb30 size");
 struct LobbyCharaUnk988 {
     void sub_14010b3a0(int arg1, int arg2, int arg3);  // 0x14010b3a0
     void Reset();                                      // 0x14010b2f0 (folded)
+    // Plays the effect at node 2 of the model whenever the interval is over.
+    void Update(ILobbyChara* chara, const Common::Fixed16& step);  // 0x1404a6190
 
-    int m_data[3];  // GUESS: size
+    int m_active;
+    int m_effect;
+    short m_interval;  // +0x08 frames
+    int m_count;       // +0x0c in 16.16
 };
+static_assert(sizeof(LobbyCharaUnk988) == 0x10, "LobbyCharaUnk988 size");
 
 enum LobbyCharaFlags {
     LOBBY_CHARA_TELEPORT = 0x4,            // in m_flags3c8, set between the two teleport actions
@@ -725,9 +752,8 @@ public:
     Eva::EmVector m_unk960;            // +0x960
     int m_unk970;                      // +0x970
     LobbyWater m_water974;             // +0x974
-    unsigned char m_pad984[0x4];       // +0x984
     LobbyCharaUnk988 m_unk988;         // +0x988
-    unsigned char m_pad994[0x1c];      // +0x994
+    unsigned char m_pad998[0x18];      // +0x998
     int m_unk9b0;                      // +0x9b0
     int m_unk9b4;                      // +0x9b4
     int m_unk9b8;                      // +0x9b8 -1: none

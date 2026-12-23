@@ -8726,6 +8726,23 @@ deferred_reason = "Lifetime bodies are implemented and exact; remaining native p
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/LobbyWater"
+band = 3
+reason = "Claim #2260: 6 functions, the largest 0x233 bytes (Update). New unit."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Members of ILobbyChara without RTTI: LobbyWater (+0x974, 0x14 bytes) and the periodic effect LobbyCharaUnk988 (0x10 bytes), whose update lies between them. That the object at +0x988 is the one 0x1404a6190 works on is a GUESS from the size and the kinds of its fields; the call in 0x14048aead was not read."
+scope_functions = ["0x1404a6160", "0x1404a6170", "0x1404a6180", "0x1404a6190", "0x1404a6330", "0x1404a6570"]
+class_recovery = "partial"
+recovery_notes = "5/6 exact. Names are guesses. The constructor and the reset (0x14037b250, folded) are elsewhere."
+behavior = "Rings on the water around a lobby character: effect 900 every 20 frames for one who stands, 905 every 2 frames for one who moves. The flags say whether the character is in the water and which of its ends lie below the surface, with a margin of 0.25. The periodic effect plays at node 2 of the model."
+elapsed_hours = 0.4
+iterations = 6
+discoveries = ["#2260: the point of the ring takes x and z through inline getters with the vector by value; x is then loaded alone and z out of a copy. With direct members or one copy the loads differ.", "#2260: y * y + x * x + z * z of parts read into locals first gives the order of the loads of the speed test."]
+deferred_reason = "Update (92.81%, same size): in the product of the direction and vY the game loads the parts of the direction and multiplies with those of vY in memory, ours the other way round. Tried: both argument orders, the factors exchanged, parts read into locals. Next step: a scalar product with a returned vector in an exact lobby function."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/LobbyPreload"
 band = 2
 reason = "Claim #2257: 5 functions, the largest 0xc6 bytes. New unit from RTTI."
