@@ -20,6 +20,7 @@ public:
     // 0x1401c7610. The last health is kept to notice when it reaches zero.
     void SetPlayer(int index, int team, float health, int chara, float x, float y, int is_hidden1, int is_hidden2);
     void SetEnabled(int index, int is_enabled);  // 0x1401c7680
+    void SetFile(int index, const char* path) { SetSourceCharacterFile(index, path, 1, 0); }
 
 private:
     struct Row {

@@ -5,6 +5,7 @@
 #include "Game/Battle/HudCutinKo.h"
 #include "Game/Battle/HudCutinSspEnemy.h"
 #include "Game/Battle/HudMessage.h"
+#include "Game/Battle/HudModel.h"
 #include "Game/Battle/HudOverLimit.h"
 #include "Game/Battle/HudSub_02.h"
 #include "Game/Battle/HudSub_05.h"
@@ -26,6 +27,11 @@
 #include <string>
 
 namespace XG {
+namespace Eva {
+class EmTextureContainer;
+class IEmSpriteContainer;
+}  // namespace Eva
+
 namespace Game {
 namespace Battle {
 
@@ -39,17 +45,85 @@ public:
 struct HudSub_00 {  // dtor sub_1401b3fb0
     HudSub_00();
     ~HudSub_00();
+    struct Switch {
+        int is_active;
+        int has_started;
+        int has_ended;
+    };
+    struct List {  // a vector, the type of its elements is open
+        void* data[3];
+    };
     int m_value00;
-    unsigned char m_unk04[0xbc];
+    int m_value04;
+    int m_index08;
+    int m_value0c;
+    std::wstring m_text10;
+    int m_value30;
+    int m_value34;
+    int m_value38;
+    int m_value3c;
+    int m_value40;
+    unsigned char m_unk44[0x0c];
+    Eva::EmVector m_value50;
+    Eva::EmVector m_value60;
+    Eva::EmVector m_value70;
+    Eva::EmVector m_value80;
+    float m_value90;
+    int m_value94;
+    float m_value98;
+    float m_value9c;
+    float m_valuea0;
+    float m_valuea4;
+    float m_valuea8;
+    float m_valueac;
+    float m_valueb0;
+    float m_valueb4;
+    float m_valueb8;
+    int m_valuebc;
     int m_valuec0;
-    unsigned char m_unkc4[0x2c];
+    int m_valuec4;
+    int m_valuec8;
+    int m_valuecc;
+    int m_valued0;
+    Switch m_switchd4;
+    Switch m_switche0;
+    int m_valueec;
     int m_valuef0;
     int m_valuef4;
     int m_valuesf8[3];
-    unsigned char m_unk104[0x0c];
+    int m_team104;
+    int m_value108;
+    int m_value10c;
     int m_value110;
     int m_value114;
-    unsigned char m_unk118[0x98];
+    int m_count118;
+    float m_x11c;
+    float m_y120;
+    int m_value124;
+    int m_portrait128;
+    int m_portrait12c;
+    int m_value130;
+    List m_list138;
+    int m_value150;
+    int m_values154[5];
+    int m_value168;
+    int m_value16c;
+    int m_value170;
+    float m_value174;
+    float m_value178;
+    float m_value17c;
+    int m_value180;
+    float m_value184;
+    float m_value188;
+    float m_value18c;
+    float m_value190;
+    int m_value194;
+    int m_value198;
+    int m_value19c;
+    int m_value1a0;
+    int m_value1a4;
+    int m_value1a8;
+    int m_value1ac;
 };
 static_assert(sizeof(HudSub_00) == 0x1b0, "element size");
 struct HudSub_01 {  // dtor sub_1401b3f90
@@ -64,21 +138,18 @@ static_assert(sizeof(HudSub_01) == 0x30, "element size");
 struct HudSub_03 { HudSub_03(); ~HudSub_03(); unsigned char m_data[0x920]; };  // sub_1401e3e40
 struct HudSub_04 { HudSub_04(); ~HudSub_04(); unsigned char m_data[0x110]; };  // sub_1401e3f50
 struct HudSub_10 { HudSub_10(); ~HudSub_10(); unsigned char m_data[0x2a0]; };  // sub_1401ea650
-struct HudSub_15 { HudSub_15(); ~HudSub_15(); unsigned char m_data[0x28]; };  // sub_1401b3fe0
+// A portrait in the texture list of the movies: its name and its middle in pixels.
+struct HudSub_15 {  // dtor sub_1401b3fe0
+    HudSub_15();
+    ~HudSub_15();
+    std::wstring m_name;
+    float m_x;
+    float m_y;
+};
+static_assert(sizeof(HudSub_15) == 0x28, "element size");
 typedef HudCutinSspEnemyManager HudSub_16;
 typedef HudCutinKo HudSub_17;
-// A narrow string (inline default construction, out-of-line destructor).
-struct HudSub_18 {  // dtor sub_140041a50
-    HudSub_18() {
-        m_size = 0;
-        m_cap = 15;
-        m_buf[0] = 0;
-    }
-    ~HudSub_18();
-    char m_buf[16];
-    size_t m_size;
-    size_t m_cap;
-};
+typedef std::string HudSub_18;
 struct HudSub_19 { HudSub_19(); ~HudSub_19(); unsigned char m_data[0x148]; };  // sub_1401ad510
 struct HudSub_23 { HudSub_23(); ~HudSub_23(); unsigned char m_data[0x2ff0]; };  // sub_1401df6c0
 struct HudSub_24 { HudSub_24(); ~HudSub_24(); unsigned char m_data[0x7a0]; };  // XG::Game::Menu::Talk::Talk_ctor_or_dtor_2
@@ -128,11 +199,11 @@ struct HudSub_67 { HudSub_67(); ~HudSub_67(); unsigned char m_data[0x20]; };  //
 // inline between the out-of-line member constructors.
 struct HudGapB68 {
     HudGapB68() {
-        m_ptr00 = nullptr;
+        m_object00 = nullptr;
         m_int08 = -1;
         m_value28 = 0.0f;
     }
-    void* m_ptr00;
+    IHudCockpitBase* m_object00;  // owned, GUESS: any class with a virtual destructor
     int m_int08;
     int m_values0c[3];
     int m_previous18[3];  // the values before the last change
@@ -169,31 +240,19 @@ static_assert(sizeof(HudPtrPos) == 0x20, "element size");
 
 struct HudGap4340 {
     HudGap4340() {
-        for (int i = 0; i < 8; ++i) m_ptrs[i] = nullptr;
-        m_head[0] = -1;
-        m_head[1] = -1;
-        for (int i = 0; i < 8; ++i) {
-            m_slots[i].a = 0;
-            m_slots[i].b = -1;
-            m_slots[i].c = 0;
-            m_slots[i].d = -1;
-            m_slots[i].e = -1;
-        }
-        m_tail[0].a = 0;
-        m_tail[0].b = -1;
-        m_tail[0].c = -1;
-        m_tail[1].a = 0;
-        m_tail[1].b = -1;
-        m_tail[1].c = -1;
+        for (int i = 0; i < 3; ++i) m_switches[i].Clear();
+        for (int i = 0; i < 8; ++i) m_slots[i].Clear();
+        for (int i = 0; i < 3; ++i) m_tails[i].Clear();
         m_count = 3;
     }
-    struct Slot {
-        int a, b, c, d, e;
-    };
-    struct Tail {
-        int a, b, c;
-    };
     struct Switch {
+        void Clear() {
+            is_active = 0;
+            has_started = 0;
+            has_ended = 0;
+            value0c = 0;
+            value10 = 0;
+        }
         void Set(int is_active_) {
             has_started = !is_active && is_active_;
             has_ended = is_active && !is_active_;
@@ -205,17 +264,42 @@ struct HudGap4340 {
         int value0c;
         int value10;
     };
-    union {
-        void* m_ptrs[8];      // +0x00 as the constructor clears them
-        Switch m_switches[3];
+    struct Slot {
+        void Clear() {
+            time = 0;
+            value04 = -1;
+            value08 = -1;
+            duration = 0;
+            value10 = -1;
+        }
+        int time;
+        int value04;
+        int value08;
+        int duration;
+        int value10;
     };
-    int m_head[2];     // +0x40
-    Slot m_slots[8];   // +0x48
-    Tail m_tail[2];    // +0xe8
-    int m_count;       // +0x100
+    struct Tail {
+        void Clear() {
+            value00 = 0;
+            fighter = -1;
+            value08 = -1;
+        }
+        int value00;
+        int fighter;
+        int value08;
+    };
+    Switch m_switches[3];  // +0x00
+    Slot m_slots[8];       // +0x3c
+    Tail m_tails[3];       // +0xdc
+    int m_count;           // +0x100
     unsigned char m_pad104[0x0c];
 };
 static_assert(sizeof(HudGap4340) == 0x110, "gap size");
+
+// An object with an allocation of its own. Only its destructor is known.
+struct HudItem1ba58 {
+    ~HudItem1ba58();  // 0x1401bf510
+};
 
 struct HudGap23A40 {
     HudGap23A40() {
@@ -239,6 +323,24 @@ public:
 
     // GUESS: all names. A name with an offset or an address has an open meaning.
     // The Forward functions only jump to a member; their parameters are open.
+    void Show72b0(int index);  // 0x1401b72b0
+    void Show7360(int index, int value);  // 0x1401b7360
+    void SetTeamFighter(int index, int value);  // 0x1401b7480
+    void StartSlot(int index, int first, int second, int third);  // 0x1401b7690
+    void ResetTtl();  // 0x1401b7ed0
+        void Start8200(int index, int kind, int value, int is_shown, int a0, int a1, int a2, int a3, int a4, int
+        a5, int a6, int a7, int a8, int a9, int a10, int a11, int a12, int a13, int a14, int a15, int a16);  // 0x1401b8200
+        void SetFighter(int index, int value04, int value0c, int value30, int value34, int value38, int value3c,
+        int value40, const wchar_t* text, const Eva::EmVector* vector50, const Eva::EmVector* vector60, const
+        Eva::EmVector* vector70, const Eva::EmVector* vector80, float value90, int value94, float value98, float
+        value9c, float valuea0, float valuea4, float valuea8, float valueac, float valueb0, float valueb4, float
+        valueb8, int valuebc, int valued0, int is_on1, int is_on2, int valueec, int value104, int value108, int
+        value10c, const HudSub_00::List* list, int is_kind0, int is_kind1, int is_kind2, int is_kind3, int
+        value154, int value170, int value168, int value16c, int valuec4, int valuec8, int valuecc, int value124,
+        int value150, float value174, float value178, float value17c, int value180, float value184, float
+        value188, float value18c, int value194, int value198, int value19c, int value1a0, int value1a4, int
+        value1a8, int value1ac);  // 0x1401b8760
+    void SetPortraits(int index, int first, int second, int value);  // 0x1401b8c40
     void AddMessage(const wchar_t* text);  // 0x1401b7340
     void Forward7350();  // 0x1401b7350
     void Forward7680();  // 0x1401b7680
@@ -294,13 +396,20 @@ public:
     void UpdateQte(float delta);  // 0x1401b9fc0
 
 private:
-    void Finalize();  // sub_1401bb160
     void Setup();     // GUESS: name. sub_1401b77a0
+    void SetupCutins();  // 0x1401ba1a0
+    void SetPortraitTexture(int index, int side, int count, int portrait, bool is_set);  // 0x1401ba270
+    void CreateContainers(int index);  // 0x1401ba4c0
+    void Finalize();  // 0x1401bb160
+    HudSub_03* FindGauge(int index);  // 0x1401bb2e0
+    void LoadCutins(const std::string& directory);  // 0x1401bb350
+    void RestorePortraits();  // 0x1401bb630
 
     CharacterFileTable m_chara_files;  // +0x00008
-    unsigned char m_block028[0x180];   // +0x00028
-    unsigned char m_block1a8[0x980];   // +0x001a8
-    unsigned char m_blockb28[0x40];    // +0x00b28
+    Eva::IEmSpriteContainer* m_sprites[48];              // +0x00028
+    Eva::EmTextureContainer* m_textures[48];             // +0x001a8
+    Eva::EmTextureContainer* m_portrait_textures[256];   // +0x00328
+    HudModel* m_models[8];                               // +0x00b28
     HudGapB68 m_gapb68;                // +0x00b68
     HudSub_00 m_sub_00ba0[14];  // +0x00ba0
     HudSub_00 m_sub_02340[14];  // +0x02340
@@ -338,7 +447,7 @@ private:
     HudSub_20 m_sub_1b5f0;  // +0x1b5f0
     HudSub_21 m_sub_1b840;  // +0x1b840
     HudSub_22 m_sub_1b870;  // +0x1b870
-    void* m_unk1ba58[3];    // +0x1ba58
+    HudItem1ba58* m_unk1ba58[3];  // +0x1ba58 owned
     HudSub_23 m_sub_1ba70;  // +0x1ba70
     Eva::EmVector m_pos1ea60;     // +0x1ea60
     HudSub_24 m_sub_1ea70;  // +0x1ea70

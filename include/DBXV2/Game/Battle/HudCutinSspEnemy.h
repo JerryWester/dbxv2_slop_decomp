@@ -49,7 +49,7 @@ public:
     void SetFile(int file, const char* path);              // 0x1401c7e30
     void Load();                                           // 0x1401c81c0
     int IsLoaded();                                        // 0x1401c7de0
-    void Setup(int first, int index, int second, int third);  // 0x1401c7b60
+    void Setup(int first, int index, unsigned int second, unsigned int third);  // 0x1401c7b60
     void Update(float elapsed);                            // 0x1401c82a0
     void Draw(Eva::EmDrawContext* ctx, int page);          // 0x1401c7ba0
     void Stop(int index);                                  // 0x1401c7c00

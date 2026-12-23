@@ -72,7 +72,7 @@ HudCutinSspEnemyManager::~HudCutinSspEnemyManager() {
     Release();
 }
 
-void HudCutinSspEnemyManager::Setup(int first, int index, int second, int third) {
+void HudCutinSspEnemyManager::Setup(int first, int index, unsigned int second, unsigned int third) {
     if (static_cast<unsigned int>(index) > kCount - 1) return;
     if (m_items08[index] != nullptr) m_items08[index]->vf08(first, second, third);
 }
