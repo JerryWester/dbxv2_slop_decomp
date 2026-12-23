@@ -445,8 +445,8 @@ struct CharaSub738 {
 // Load request passed to CharaUnk30 slot 0 (QuestNpcModel builds it on the
 // stack). GUESS: names.
 struct CharaResourceParam {
-    CharaResourceParam(int chara, int costume)
-        : m_chara00(chara), m_costume04(costume), m_unk08(0), m_unk0c(0x80), m_unk28(0), m_unk2c(0), m_unk30(0), m_unk34(-1), m_unk38(0),
+    CharaResourceParam(int chara, int costume, int flags = 0)
+        : m_chara00(chara), m_costume04(costume), m_unk08(flags), m_unk0c(0x80), m_unk28(0), m_unk2c(0), m_unk30(0), m_unk34(-1), m_unk38(0),
           m_unk3c(-1) {}
     int m_chara00;
     int m_costume04;

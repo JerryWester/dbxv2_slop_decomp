@@ -36,6 +36,7 @@ struct CombiDisconnectSnapshot;
 struct CombiCombinationBody;
 struct BcmEntry;
 struct MobGrabPlan;
+class MobCharacterFiles;
 struct MobHitEntry;
 class EventFriendShipResource;
 class QTEControl;
@@ -164,6 +165,7 @@ struct MainSystemSubD548;
 struct MainSystemSubD550;
 struct MainSystemControl;
 struct MainSystemMobFiles;
+struct MainSystemMobParam;
 
 struct MainSystemSub4EF0 {
     void sub_14016e320();
@@ -230,14 +232,22 @@ struct MainSystemPlayer {
     unsigned char m_flags1c;   // bit 0: no file to load (GUESS)
     unsigned char m_pad1d[0x03];
     int m_level20;
-    unsigned char m_pad24[0x20];
-    short m_skillSet44;
+    unsigned char m_pad24[0x10];
+    union {
+        short m_skills34[9];   // by skill slot
+        struct {
+            short m_pad34[8];
+            short m_skillSet44;
+        };
+    };
     unsigned char m_pad46[0x12];
     int m_values58[9];
     int m_values7c[9];
     unsigned char m_pada0[0x18];
     int m_valueb8;
-    unsigned char m_padbc[0x3c];
+    unsigned char m_padbc[0x30];
+    int m_valueec;             // given to the files while time can stand still
+    unsigned char m_padf0[0x08];
     int m_valuesf8[2][14];
     int m_values168[2][14];
     short m_preset1d8;
@@ -246,6 +256,23 @@ struct MainSystemPlayer {
 static_assert(sizeof(MainSystemPlayer) == 0x1f0, "MainSystemPlayer size");
 
 // How the battle is set up. GUESS: names.
+struct MainSystemForm {
+    void Clear() {
+        m_chara00 = -1;
+        m_costume04 = -1;
+        m_skills08 = -1;
+        m_value0c = 0;
+        m_value10 = 0;
+        m_each14 = 0;
+    }
+
+    int m_chara00;             // -1: none
+    int m_costume04;
+    int m_skills08;            // set of skills (GUESS)
+    int m_value0c;             // the skill has flag 0x20000000
+    int m_value10;             // the skill has flag 0x40000000
+    int m_each14;              // each form has its own parts (GUESS)
+};
 struct MainSystemSession {
     void Clear();             // 0x140092370
     int GetLocalIndex();      // 0x140092050
@@ -255,7 +282,8 @@ struct MainSystemSession {
     int IsTtl();              // 0x140092940
     int IsTimeStopMode();     // 0x140092950
 
-    unsigned char m_pad00[0x08];
+    unsigned char m_pad00[0x04];
+    int m_mode04;             // 1: versus with places on the stage (GUESS)
     float m_time08;
     int m_kind0c;
     unsigned char m_pad10[0x1c];
@@ -480,10 +508,22 @@ public:
     void Job167CE0(Job::HandlePrefix* job);   // 0x140167ce0
     void Job1680F0(Job::HandlePrefix* job);   // 0x1401680f0
     void JobLoadPlayer(Job::HandlePrefix* job);  // 0x14016d900
-    void sub_14015b110();                     // 0x14015b110
-    void sub_14016be90();                     // 0x14016be90
-    void sub_14016c060(int index, const MainSystemPlayer* player);  // 0x14016c060
-    int sub_140169cf0(int index);             // 0x140169cf0
+    void StartBattle();                       // 0x14015b110
+    void OnBattleCreateChar(const MainSystemMobParam* param, int arg);  // 0x140159cf0
+    void Job1685B0(Job::HandlePrefix* job);   // 0x1401685b0
+    MobCharacterFiles* GetFiles(unsigned int index, int kind);
+    void CreateMob(const MainSystemMobParam& param);
+    void GetFightingPlayers(int& left, int& right);
+    void KeepSkins();
+    int LeaveLoading();                       // 0x14016be90
+    void LoadFiles(int index, const MainSystemPlayer* player);  // 0x14016c060
+    void ForgetFiles(int index, int kind);    // 0x14016bcf0
+    void LoadForms(int index, MainSystemPlayer* player);  // 0x14016c5f0
+    void Job167AA0(Job::HandlePrefix* job);   // 0x140167aa0
+    void Job168400(Job::HandlePrefix* job);   // 0x140168400
+    void Job1693F0(Job::HandlePrefix* job);   // 0x1401693f0
+    void Job16BEE0(Job::HandlePrefix* job);   // 0x14016bee0
+    int IsLoaded(int index);                  // 0x140169cf0
     void ShowEveryone();
     Mob* GetPauseMob();                       // 0x14015d0c0
     void EndSsp();                        // 0x140164830
@@ -551,7 +591,7 @@ public:
     MainSystemInput* m_inputs3ad0[14];  // +0x3ad0
     MainSystemControl* m_controls3b40[14];  // +0x3b40, the computer players (GUESS)
     MainSystemSub3BB0* m_object3bb0;                // +0x3bb0
-    unsigned char m_pad3bb8[0x20];     // +0x3bb8..+0x3bd7
+    const void* m_files3bb8[4];        // +0x3bb8, checked files of the table below
     MainSystemSub3BD8 m_sub3bd8;       // +0x3bd8
     unsigned char m_pad3be0[0x18];     // +0x3be0..+0x3bf7
     MainSystemJobs m_jobs3bf8;         // +0x3bf8
@@ -571,7 +611,7 @@ public:
     MainSystemCharaImage* m_charaImage4ab0;  // +0x4ab0
     MainSystemPortraits* m_portraits4ab8;  // +0x4ab8
     MainSystemSub4AC0* m_object4ac0;   // +0x4ac0
-    unsigned char m_pad4ac8[0x04];     // +0x4ac8
+    int m_camera4ac8;                  // +0x4ac8, camera the battle began with (GUESS)
     int m_pauseWanted4acc;             // +0x4acc
     int m_bgmBank4ad0;                 // +0x4ad0
     int m_bgmCue4ad4;                  // +0x4ad4
@@ -602,7 +642,7 @@ public:
     MainSystemSub4EF0 m_sub4ef0;       // +0x4ef0
     unsigned char m_pad4ef8[0x4c];     // +0x4ef8..+0x4f43
     int m_loadIndices4f44[14];         // +0x4f44, given to the jobs that load the fighters
-    unsigned char m_pad4f7c[0x3f0];    // +0x4f7c..+0x536b
+    MainSystemForm m_forms4f7c[14][3];  // +0x4f7c, what the awoken skill turns a fighter into
     int m_loadOwners536c[14];          // +0x536c (GUESS: name)
     MainSystemPlayer m_loadPlayers53a4[14];  // +0x53a4, fighters that are being loaded
     int m_loading6ec4[14];             // +0x6ec4, 1 once it began
