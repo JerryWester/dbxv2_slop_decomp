@@ -10,8 +10,14 @@ struct OggyValueABI {
     unsigned int type;
     unsigned int unknown04;
     unsigned __int64 unknown08;
-    double number;
-    unsigned __int64 unknown18;
+    union {
+        double number;
+        unsigned int word;
+        const char* string;
+        const wchar_t* wide_string;
+    };
+    int length;
+    unsigned int unknown1c;
 };
 static_assert(sizeof(OggyValueABI) == 0x20, "owned tagged stride");
 static_assert(offsetof(OggyValueABI, number) == 0x10, "owned numeric value");

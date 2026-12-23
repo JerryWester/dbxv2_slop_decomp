@@ -505,6 +505,12 @@ a set of exact functions:
   the members are.
 - Open: a buffer struct with a pointer member that is read and passed to a call
   was placed below a `std::string` with more references. The cause is unknown.
+- **A struct with a pointer member lies below a `std::wstring`, whatever the
+  counts** (`LogView::sub_1402a2ad0`, #2089). The string has 14 references, the
+  movie value two, and retail puts the value below. With `number` as a plain
+  `double` ours put it above; with the real union (`double`, `const char*`,
+  `const wchar_t*`) the function became exact. This is the open case above seen
+  from the other side: reference counts alone predicted the wrong order here.
 - Applied so far: `MapNode::PlaceBreakShape` moved closer to retail after its
   byte array became mixed members. The place of `MapBodyInfo` in
   `PhysVarChar::MakeBody` and `MapNode::CreatePhysics` (retail: above the other
