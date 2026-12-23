@@ -1,5 +1,5 @@
 #pragma once
-#include "XG/HavokCommand.h"
+#include "XG/MapNode.h"
 
 namespace XG {
 

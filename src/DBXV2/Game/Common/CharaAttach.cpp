@@ -292,7 +292,7 @@ void CharaAttach::Update(float dt, const Eva::EmMatrix& world, int arg) {
                 if (m_wind_rate > 0.0f) {
                     Eva::EmVector wind = m_wind;
                     wind.v = _mm_mul_ps(wind.v, _mm_set1_ps(m_wind_rate));
-                    for (int i = 0; i < m_physics->m_body_num; ++i) {
+                    for (int i = 0; i < m_physics->GetBodyNum(); ++i) {
                         CharaPartBody* body = m_physics->GetBody(i);
                         if (body != nullptr) {
                             CharaBodyId id = body->m_id;
@@ -359,7 +359,7 @@ void CharaAttach::UpdateLinkedNodes() {
 void CharaAttach::CreatePhysics(CharaWorld778* world) {
     if (m_physics != nullptr || m_resource == nullptr || m_skeleton == nullptr) return;
     if (m_resource->GetUnknownDFA0() > 1) return;
-    m_physics = XG_NEW CharaAttachPhysics(world, m_skeleton, nullptr, 0, 0);
+    m_physics = XG_NEW CharaAttachPhysics(world, m_skeleton, 0, 0, 0);
     if (m_physics == nullptr) return;
     m_physics_world = world;
     m_skeleton->CalcNodeGlobalTransforms();
@@ -376,7 +376,7 @@ void CharaAttach::CreatePhysics(CharaWorld778* world) {
         m_physics_started = 1;
     }
     m_bodies.clear();
-    for (int i = 0; i < m_physics->m_body_num; ++i) {
+    for (int i = 0; i < m_physics->GetBodyNum(); ++i) {
         CharaPartBody* body = m_physics->GetBody(i);
         if (body != nullptr) {
             CharaBodyId id = body->m_id;
@@ -402,9 +402,9 @@ void CharaAttach::ReleasePhysics() {
         m_physics_started = 0;
     }
     if (m_physics != nullptr) {
-        m_physics->Func47D0(1);
-        m_physics->Func4950(1);
-        m_physics->Func4860(1);
+        m_physics->ClearActions(1);
+        m_physics->ClearConstraints(1);
+        m_physics->ClearBodies(1);
         CharaAttachPhysics* physics = m_physics;
         CharaWorld778* world = m_physics_world;
         typedef HavokCommandCallbackFunctor<CharaAttach> Functor;
@@ -438,7 +438,7 @@ void CharaAttach::SetPhysicsRate(float rate) {
 void CharaAttach::SetBodyValues(unsigned int value) {
     if (value >= 32) return;
     if (m_physics != nullptr) {
-        for (int i = 0; i < m_physics->m_body_num; ++i) {
+        for (int i = 0; i < m_physics->GetBodyNum(); ++i) {
             CharaPartBody* body = m_physics->GetBody(i);
             if (body != nullptr) {
                 CharaBodyId id = body->m_id;

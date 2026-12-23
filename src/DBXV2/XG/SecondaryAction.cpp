@@ -1,6 +1,7 @@
 // The call of HeapAlloc in the constructor sits in a terminate region (#1626).
 #define XG_HEAP_NEW_NOEXCEPT noexcept
 #include "XG/SecondaryAction.h"
+#include "XG/HavokCommand.h"
 #include "XG/HeapManager.h"
 
 namespace XG {

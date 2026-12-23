@@ -15343,6 +15343,22 @@ discoveries = ["#1848: GetInstance calls Create. With the allocation written out
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Common/CharaAttachPhysics"
+band = 3
+reason = "#1878: 14 functions, the largest with 1053 bytes, a list and two vectors of owned parts, matrix code."
+deferred_reason = "AddBody has the logic of retail with another frame and other registers (the product of the matrices written as rows, as a loop and with both orders was tried); AddConstraint moves one register copy before a branch; the destructor returns after the string destructor where retail jumps to it."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1878: the owner of XG/SecondaryBody, XG/SecondaryConstraint and XG/SecondaryAction, created by CharaAttach::CreatePhysics. The twelve functions that make the parts of one kind of chunk each (0x140350750 to 0x1403540c0) are called by address and were not read, nor were the update functions from 0x140354e20 on and 0x14034fe30. Two functions are instantiations of the standard list for this class."
+scope_functions = ["0x14034fb70", "0x14034fba0", "0x14034fd30", "0x140350070", "0x140350490", "0x140350590", "0x140350670", "0x1403506b0", "0x1403544f0", "0x1403547d0", "0x140354860", "0x140354950", "0x1403549e0", "0x140354ad0"]
+class_recovery = "partial"
+recovery_notes = "#1878: size 0x160 and all containers known; +0x80 to +0x108 without meaning. inline_level 2 because retail expands ClearBodies into the destructor."
+behavior = "Reads the file of secondary motion of an attached model (\"#SCD\" with chunks up to \"END0\", either byte order), keeps its bodies sorted by node, its joints and its forces, and starts, stops and clears them at once or through the command queue of the physics world."
+elapsed_hours = 0.09
+discoveries = ["#1878: the first argument of SecondaryBody::Create after this is the matrix; the order in the header of #1875 was wrong and is corrected.", "#1878: a class with a base without constructor sets the fields of the base first with a braced base initialiser."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/EditComment"
 band = 4
 reason = "#459 implements untouched lifetime source: ordinary destructor452/deleting wrapper60 match512/512 bytes on canonical-v141 attempt2. Band4 covers newly named pending update1432 (99-byte head plus1333 chained fragments), draw74 and event23, rather than incorrectly carrying the completed lifetime band3 into expanded scope."

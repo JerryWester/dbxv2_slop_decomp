@@ -250,6 +250,17 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Common/CharaAttachPhysics"
+complete = false
+inline_level = 2
+functions = [
+  "0x14034fb70", "0x14034fba0", "0x14034fd30", "0x140350070",
+  "0x140350490", "0x140350590", "0x140350670", "0x1403506b0",
+  "0x1403544f0", "0x1403547d0", "0x140354860", "0x140354950",
+  "0x1403549e0", "0x140354ad0",
+]
+
+[[unit]]
 name = "Game/Common/CharaCustomDefault"
 functions = [
   "0x1402c5da0", "0x1402c5dd0", "0x1402c5e00", "0x1402c5e10",

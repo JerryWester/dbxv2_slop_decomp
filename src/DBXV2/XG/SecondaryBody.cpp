@@ -5,6 +5,7 @@
 #include <math.h>
 
 #include "Game/Battle/FpfMath.h"
+#include "XG/HavokCommand.h"
 #include "XG/HeapManager.h"
 
 namespace XG {
@@ -202,8 +203,8 @@ const float DEGREE = 0.0174532924f;
 
 }  // namespace
 
-SecondaryBody::SecondaryBody(MapPhysicsWorld* world, int kind, const void* shape, const void* param,
-                             const EmMatrix* matrix, int deferred) {
+SecondaryBody::SecondaryBody(MapPhysicsWorld* world, int kind, const EmMatrix* matrix, const void* shape,
+                             const void* param, int deferred) {
     m_kind = kind;
     m_local = EmMathConst::mIdentity;
     m_local_inverse = EmMathConst::mIdentity;
@@ -223,7 +224,15 @@ SecondaryBody::SecondaryBody(MapPhysicsWorld* world, int kind, const void* shape
     m_max = 180.0f;
     m_side = EmMathConst::vX;
     m_unknown260 = nullptr;
-    Create(shape, param, matrix, deferred);
+    Create(matrix, shape, param, deferred);
+}
+
+SecondaryBody::~SecondaryBody() {
+    Release(0, 0);
+    if (m_shape) {
+        sub_140ab7e60(m_shape);
+        m_shape = nullptr;
+    }
 }
 
 void SecondaryBody::Add(int deferred) {

@@ -1,6 +1,6 @@
 #pragma once
 #include "Eva/EmMath.h"
-#include "XG/HavokCommand.h"
+#include "XG/MapNode.h"
 
 namespace XG {
 
@@ -27,21 +27,15 @@ struct BodyHandle {
 // once or by the command queue of the physics world.
 class SecondaryBody {
 public:
-    // The last three arguments are only passed on to Create.
-    SecondaryBody(MapPhysicsWorld* world, int kind, const void* shape, const void* param, const Eva::EmMatrix* matrix,
+    // The last four arguments are only passed on to Create.
+    SecondaryBody(MapPhysicsWorld* world, int kind, const Eva::EmMatrix* matrix, const void* shape, const void* param,
                   int deferred);  // 0x140358480
-    ~SecondaryBody() {  // 0x140358600
-        Release(0, 0);
-        if (m_shape) {
-            sub_140ab7e60(m_shape);
-            m_shape = nullptr;
-        }
-    }
+    ~SecondaryBody();               // 0x140358600
 
     void Add(int deferred);  // 0x1403586e0
     void ApplyImpulse(const Eva::EmVector* impulse, int deferred);  // 0x140358950
     void Stop(int deferred);                                        // 0x140358b30
-    int Create(const void* shape, const void* param, const Eva::EmMatrix* matrix, int deferred);  // 0x140358cb0
+    int Create(const Eva::EmMatrix* matrix, const void* shape, const void* param, int deferred);  // 0x140358cb0
     void GetVelocities(Eva::EmVector* linear, Eva::EmVector* angular) const;                      // 0x1403599d0
     void GetLinearVelocity(Eva::EmVector* velocity) const;                                        // 0x140359a90
     void GetScale(float* scale) const;                       // 0x140359af0, the lengths of the rows of m_local
