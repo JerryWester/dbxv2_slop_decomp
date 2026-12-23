@@ -111,6 +111,11 @@ file makes no difference. `<xlocnum>` (in every stream header) has both effects 
 the second use without the first, which no tried header gives, so its file or one of its
 headers has an inline function that is not known. Do not add one to get the match.
 
+The number of uses in the file matters. Scratch forms of `LevelUp::SetLevels` (#2259), in a
+file without `<string>`: as the only user of `assign(pointer, count)` cl expands it with its
+reallocation; one more function in the file that assigns a string, and it is called.
+GUESS: `<string>` has the same effect because its inline functions, such as `to_wstring`,
+are such users.
 If the game expands a string function and ours
 calls it, or the other way round, look at the includes first, also at those of the
 project headers. Do not put `<string>` into a widely used header when `<vector>` or
