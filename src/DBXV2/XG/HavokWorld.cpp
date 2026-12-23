@@ -238,7 +238,7 @@ inline void HavokWorld::Queue(unsigned int kind, const T& body) {
     unsigned int* command = AllocCommand(sizeof(T) / 4 + 1);
     if (command) {
         *command = kind << 16 | sizeof(T) / 4;
-        *reinterpret_cast<T*>(command + 1) = body;
+        memcpy(command + 1, &body, sizeof(T));
     }
 }
 
@@ -313,12 +313,14 @@ HavokMotionPropertiesId HavokWorld::GetMotionPropertiesId(MapBodyId body) const 
 
 void HavokWorld::StartThreads() {
     if (g_1415852b8) {
-        if (g_1415852b8->IsRunning()) {
-            if (!g_1415852b0->IsEmpty()) return;
+        if (!g_1415852b8->IsRunning()) {
+            g_1415852b0->Reset();
+            g_1415852b8->Process(g_1415852b0);
+        } else if (g_1415852b0->IsEmpty()) {
             g_1415852b8->Wait();
+            g_1415852b0->Reset();
+            g_1415852b8->Process(g_1415852b0);
         }
-        g_1415852b0->Reset();
-        g_1415852b8->Process(g_1415852b0);
     } else {
         g_1415852b0->Reset();
     }

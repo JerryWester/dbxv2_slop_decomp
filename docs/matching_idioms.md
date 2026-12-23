@@ -224,6 +224,13 @@ Earlier versions of this page explained the same difference with
   `return 0` at the end only the registers differed (`Demo/Command`, #2194). When many
   callers of one helper differ in nothing but registers, look at the helper.
 
+- **A record copied with `memcpy` instead of an assignment.** Retail stores a
+  constant into the target first and the vectors of the record after it, ours
+  stores the constant last: `memcpy(target + 1, &record, sizeof(record))` keeps
+  the order, `*reinterpret_cast<T*>(target + 1) = record` does not. Both give
+  the same instructions and the same size otherwise. In a helper that many
+  functions share, this decides all of them (`XG/HavokWorld`, eight commands).
+
 ## Inheritance, Alignment & Cross-DLL Imports
 
 - **Imported `XG::Singleton<T>` from `render_pass_x64`:**
