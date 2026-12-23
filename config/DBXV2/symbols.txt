@@ -35506,10 +35506,10 @@
 0x140791ac0 0x2a ?Allocate@COggyAllocator@XG@@CAPEAXPEAX_KPEA_K@Z kind=func  # guess
 0x140791af0 0xd ?Free@COggyAllocator@XG@@CAXPEAX0@Z kind=leaf  # guess
 0x140791b00 0x17 ?Initialize@COggyAllocator@XG@@QEAAXXZ kind=leaf  # guess
-0x140791b20 0x74 XG::Job::Functor<void>::Functor_ctor_or_dtor_6 kind=func  # guess
-0x140791ba0 0x21 sub_140791ba0 kind=func
+0x140791b20 0x74 ?QueueOggySyncJob@XG@@YAXXZ kind=func
+0x140791ba0 0x21 ?SetOggyEventHook@XG@@YAXXZ kind=func
 0x140791bd0 0x216 sub_140791bd0 kind=func
-0x140791df0 0xbf sub_140791df0 kind=func
+0x140791df0 0xbf ?OggySyncJob@XG@@YAXPEAUHandlePrefix@Job@1@@Z kind=func
 0x140791ed0 0x75 ??_GCOggyGDraw@XG@@UEAAPEAXI@Z kind=func  # medium
 0x140791f50 0x31 ??_GOggyGDraw@XG@@UEAAPEAXI@Z kind=func  # medium
 0x140791f90 0x81 XG::COggyGDraw::COggyGDraw_ctor_or_dtor_1 kind=func  # guess

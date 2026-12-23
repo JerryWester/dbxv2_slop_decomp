@@ -4984,6 +4984,11 @@ functions = [
 ]
 
 [[unit]]
+name = "XG/OggySystem"
+complete = true
+functions = ["0x140791b20", "0x140791ba0", "0x140791df0"]
+
+[[unit]]
 name = "XG/SecondaryAction"
 functions = [
   "0x140357cd0", "0x140357d80", "0x140357e30", "0x140357fc0",

@@ -18762,6 +18762,22 @@ deferred_reason = "Update (0x140790850, 86%, same size): the product of the seco
 
 [[unit]]
 module = "DBXV2"
+name = "XG/OggySystem"
+band = 1
+reason = "Claim #2298: three small functions without loops, the largest 0xbf bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x140791b20, 0x140791ba0, 0x140791df0, all behind COggyAllocator. 0x140791bd0 between them is the event hook of the movies and stays out, unread, by decision of the coordinator."
+scope_functions = ["0x140791b20", "0x140791ba0", "0x140791df0"]
+class_recovery = "unknown"
+recovery_notes = "Free functions; that they form a file of their own is a guess from their neighbors and callers (XG::UserApp). 3/3 exact."
+behavior = "Puts the job that synchronizes the movies into section 23 of the job manager and sets the event hook of the movie manager. The job sets scene 3, subscene 43, pass 15 and the largest user priority, queues the synchronization in the draw context of its thread and detaches itself."
+elapsed_hours = 0.05
+iterations = 2
+discoveries = ["Job::Functor<void> (RTTI) holds a plain function; 0x1404126a0, 0x140412710, 0x140412790, 0x1404130c0 and 0x140413160 make the same object (Job/Functor.h).", "The call list calls 0x140791b20 a constructor of Functor<void>; it is the function that queues the job, with the constructor expanded."]
+
+[[unit]]
+module = "DBXV2"
 name = "XG/MapObject"
 band = 3
 reason = "Claim #1626: MapObject and its callback functors, prospective from RTTI. 43/44 exact with MSVC v141; Wake added by #1739, 44/45. #1810 adds six functions: 49/51. #1838 adds 39 members and helpers: 82/89; two functions of the claim went to their own files. #2281 (xw-5) adds 0x14033a200 and 0x14033a370, both exact."
