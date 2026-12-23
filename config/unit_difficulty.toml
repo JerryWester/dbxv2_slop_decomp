@@ -13761,6 +13761,23 @@ discoveries = ["#1941: one inline helper with the value as a parameter (SetShown
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/HudSub_12"
+band = 2
+reason = "#1943: 9 functions, the largest with 525 bytes; sprite loops, no containers."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1943: member of HudCockpit at +0x1a720, 0x1b0 bytes, no RTTI. All functions from 0x1401ca000 to 0x1401ca949."
+scope_functions = ["0x1401ca000", "0x1401ca210", "0x1401ca260", "0x1401ca3b0", "0x1401ca440", "0x1401ca4b0", "0x1401ca4c0", "0x1401ca6a0", "0x1401ca760"]
+class_recovery = "partial"
+recovery_notes = "#1943: 9 bodies written, 8 exact. The real class name is unknown; the unit has the name of the placeholder. Who sets +0x00 and +0x08 is open, they are written by the caller."
+behavior = "A row of up to seven marks of the battle display: a frame that moves in and out, one sprite for the number of places, seven marks that show a value and seven lights. A mark that is lit for the first time takes its place from a node and plays a sound."
+elapsed_hours = 0.21
+iterations = 30
+discoveries = ["#1943: Draw is exact with an __int64 loop counter and unsigned range tests; an int counter gives stepped pointers.", "#1943: seven copies of vZero in a loop need an unsigned char counter, as in HudCutinKo."]
+deferred_reason = "Update is complete in behavior: retail sets the visible flag to zero with an instruction of its own and keeps it in edi and the frame sprite in rbp; cl reuses the zero of the finished loop counter in ebp and has the sprite in rdi. Nothing else differs. Order of the declarations, scopes, types, inline helpers and the form of the loops were tried without effect; the source of the frame function needs another hint, for example a similar function that is exact."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/HudSub_21"
 band = 2
 reason = "#1928: 8 functions, the largest with 323 bytes."

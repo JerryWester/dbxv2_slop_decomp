@@ -7,6 +7,7 @@
 #include "Game/Battle/HudSub_07.h"
 #include "Game/Battle/HudSub_09.h"
 #include "Game/Battle/HudSub_11.h"
+#include "Game/Battle/HudSub_12.h"
 #include "Game/Battle/HudSub_13.h"
 #include "Game/Battle/HudSub_21.h"
 #include "Game/Battle/HudText.h"
@@ -30,7 +31,6 @@ struct HudSub_05 { HudSub_05(); ~HudSub_05(); unsigned char m_data[0x600]; };  /
 struct HudSub_06 { HudSub_06(); ~HudSub_06(); unsigned char m_data[0x90]; };  // sub_1401ae080
 struct HudSub_08 { HudSub_08(); ~HudSub_08(); unsigned char m_data[0x518]; };  // sub_1401cd0a0
 struct HudSub_10 { HudSub_10(); ~HudSub_10(); unsigned char m_data[0x2a0]; };  // sub_1401ea650
-struct HudSub_12 { HudSub_12(); ~HudSub_12(); unsigned char m_data[0x1b0]; };  // sub_1401ca210
 struct HudSub_14 { HudSub_14(); ~HudSub_14(); unsigned char m_data[0x220]; };  // sub_1401cabb0
 struct HudSub_15 { HudSub_15(); ~HudSub_15(); unsigned char m_data[0x28]; };  // sub_1401b3fe0
 typedef HudCutinSspEnemyManager HudSub_16;

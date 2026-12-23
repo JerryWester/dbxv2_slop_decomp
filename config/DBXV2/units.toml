@@ -6481,6 +6481,16 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/HudSub_12"
+complete = false
+inline_level = 2
+functions = [
+  "0x1401ca000", "0x1401ca210", "0x1401ca260", "0x1401ca3b0",
+  "0x1401ca440", "0x1401ca4b0", "0x1401ca4c0", "0x1401ca6a0",
+  "0x1401ca760",
+]
+
+[[unit]]
 name = "Game/Battle/HudSub_21"
 complete = true
 inline_level = 2
