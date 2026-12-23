@@ -22,7 +22,7 @@ void SceneShaderParamBankInfo::Clear() { memset(this, 0, sizeof(*this)); }
 
 template <class T, unsigned int NUM>
 static inline void ClearArray(T (&array)[NUM]) {
-    for (unsigned int i = 0; i < NUM; ++i) array[i] = 0;
+    for (int i = 0; i < sizeof(array) / sizeof(array[0]); ++i) array[i] = 0;
 }
 
 void SceneShaderParamRecord::Clear() {

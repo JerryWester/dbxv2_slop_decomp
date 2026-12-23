@@ -2676,7 +2676,8 @@ scope_functions = ["0x1402d4300", "0x1402d4a50", "0x1402d4a70"]
 class_recovery = "partial"
 recovery_notes = "#1891: 2/3 exact. Many fields have a name from the setter that Apply hands them to, the others only a type and an offset."
 behavior = "#1891: writes the default shader parameters of a scene."
-deferred_reason = "#1891: Clear of a record 0.84% (0x748 vs 0x6d8): a run of both versions on a filled buffer writes the same 1069 bytes, but retail keeps four loops of 1, 2, 1 and 4 steps for +0x1e, +0x188, +0x1a4 and +0x1e0, which cl unrolls in ours. An array helper by reference or with a count, sizeof, do, pointer, a shared counter, a member class and std::fill did not keep them in that form."
+deferred_reason = "Clear of a record 89.03 %, same size: the game loads eight vector constants into xmm0 to xmm7 before it stores them, cl stores each one right after its load; the registers of the values used twice agree. Evidence to look for: the real type of the vector members (EmTuple is a stand-in), or another function that fills several such members and is exact."
+discoveries = ["#2322: the four loops are kept with an int counter against sizeof(array) / sizeof(array[0]) in the helper (0.84 to 89.03 %, 0x748 bytes on both sides). Left is the block of the vector constants. Tried: the members by component (0.00 %, 0x901 bytes), a named EmVector copied in (31.93 %), the assignments in the order of the structure and named constants for the six values that are used twice (both unchanged). Set and the EmVector constructor were not tested: the members are EmTuple, which has neither."]
 
 [[unit]]
 module = "DBXV2"
