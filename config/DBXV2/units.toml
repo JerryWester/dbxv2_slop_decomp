@@ -16,6 +16,11 @@ functions = ["0x14008f280", "0x14008f450", "0x14008f4c0", "0x14008f4e0", "0x1400
 complete = false
 
 [[unit]]
+name = "Game/Battle/BcmSkillOffsets"
+complete = true
+functions = ["0x140195db0"]
+
+[[unit]]
 name = "Game/Battle/CameraBase"
 complete = false
 inline_level = 2

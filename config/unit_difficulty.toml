@@ -634,6 +634,19 @@ discoveries = ["#1121 only: source-free scope triage, no compiler attempts/new m
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/BcmSkillOffsets"
+band = 1
+reason = "#1922: one function of 101 bytes without a call or a loop."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1922: a free function that Command.cpp calls five times. GUESS: the unit; its neighbours are free helpers for the files of a skill, not in any unit yet."
+scope_functions = ["0x140195db0"]
+behavior = "#1922: moves the action indices of a command entry by the base of the skill that the entry comes from."
+iterations = 1
+discoveries = ["#1922: +0x24 to +0x2c of BcmEntry are five more action indices. The one at +0x20 always moves, the next four only when positive, the last two unless negative."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/CPacketSystemCombiDownRecovery"
 band = 2
 reason = "#1168 C-0020 authorized class-scope exploration, untouched prospective queue_rank157, printed band2/effort8.95/low confidence for generated70-byte G. Reviewed four-method scope255bytes/largest131, implementation2.52/setup8. All65 ready DBXV2 candidates were outside the assigned packet scope; first authorized candidate, no earlier eligible skip."

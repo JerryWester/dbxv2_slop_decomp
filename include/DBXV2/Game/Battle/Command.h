@@ -88,7 +88,11 @@ struct BcmEntry {
     unsigned int m_activatorState1c;      // +0x1c (mask of states it can start from, tested by Mob::vf58)
     short m_bacId20;                  // +0x20 (BAC action index; patched by skill base offset)
     short m_chargedBacId22;           // +0x22 (one after the action of a full charge, 0 without one)
-    unsigned char m_pad24[0x0a];      // +0x24..+0x2d
+    short m_bacId24;                  // +0x24 (more action indices, 0 without one)
+    short m_bacId26;                  // +0x26
+    short m_bacId28;                  // +0x28
+    short m_bacId2a;                  // +0x2a (these two are negative without one)
+    short m_bacId2c;                  // +0x2c
     unsigned short m_value2e;         // +0x2e (2: Mob::DelayState never delays the skill)
     unsigned int m_siblingOffset30;   // +0x30 (byte offset from BcmFile* to next sibling node)
     unsigned int m_childOffset34;     // +0x34 (byte offset from BcmFile* to first child node)
