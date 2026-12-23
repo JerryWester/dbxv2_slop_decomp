@@ -6423,6 +6423,13 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/IAiBehavior"
+functions = [
+  "0x140086d80", "0x140086d90", "0x140086dc0", "0x140086e00",
+  "0x140087030", "0x140087040", "0x140087050",
+]
+
+[[unit]]
 name = "Game/Battle/IDemo"
 complete = true
 functions = [

@@ -13635,6 +13635,21 @@ discoveries = ["#1928: sprite loops of these HUD classes: a combined test (parts
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/IAiBehavior"
+band = 3
+reason = "Claim #1927: 7 functions; the largest is Create (0x228), which expands three constructors."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x140086d80..0x140087055, from the vtables of the battle AI behaviors, the callers and the call lists; no guard hits within two levels."
+scope_functions = ["0x140086d80", "0x140086d90", "0x140086dc0", "0x140086e00", "0x140087030", "0x140087040", "0x140087050"]
+class_recovery = "partial"
+recovery_notes = "IAiBehavior and the eight classes come from the RTTI, their sizes from the allocations. The name AiBehaviorControl is taken from the class of the lobby that does the same. Open: the arguments of Update and the members of the classes, which follow with their own units."
+behavior = "The battle AI has one behavior at a time. AiBehaviorControl creates it for a kind (attack, combo, move, footwork, great ape, quest, special, Cell Max), deletes the previous one and notes that it did so. The number that GetId returns is a different one."
+elapsed_hours = 0.3
+discoveries = ["The types of the members that are cleared in the expanded constructors decide the order of two argument registers in every operator new of the function: AIBehaviorCellMax has two int members, not one pointer.", "A plain int member is cleared before the vtable is stored, merged ones after it."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/IDemo"
 band = 1
 reason = "Claim #1033: class expansion of the generated ??_GIDemo group via RTTI .?AVIDemo and vtable 0x140f81ac8; prerequisite base of DemoBegining/DemoLoading/DemoResult. 7/7 exact with MSVC v141."
