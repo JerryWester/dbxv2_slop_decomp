@@ -60,9 +60,9 @@ public:
     // The direction on the ground, relative to the angle of the view.
     void ShowOnGround(int index, const Eva::EmVector& offset, int kind, float angle, int value5);  // 0x1401c7fa0
 
-private:
     void Show(int index, int direction, int kind, int value5);  // 0x1401c8040
 
+private:
     HudCutinSspEnemy* m_items08[kCount];
     int m_counts48[HudCutinSspEnemy::kDirections];  // marks shown per direction
     bool m_is_used68[14];

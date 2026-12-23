@@ -26,6 +26,7 @@
 #include "Game/Battle/HudText.h"
 #include "XG/Heap.h"
 #include <string>
+#include <vector>
 
 namespace XG {
 namespace Eva {
@@ -128,8 +129,7 @@ struct HudSub_00 {  // dtor sub_1401b3fb0
 };
 static_assert(sizeof(HudSub_00) == 0x1b0, "element size");
 struct HudSub_01 {  // dtor sub_1401b3f90
-    HudSub_01();
-    ~HudSub_01();
+    HudSub_01() : m_index(-1), m_text(L""), m_value28(0.0f), m_value2c(0.0f) {}
     int m_index;
     std::wstring m_text;  // +0x08
     float m_value28;
@@ -394,6 +394,10 @@ public:
     void HideTeamGauge(int with_projection, int with_timer);  // 0x1401b91b0
     void HideTotalSpeed();  // 0x1401b9250
     void UpdateQte(float delta);  // 0x1401b9fc0
+    void AddListener(HudMessageListener* listener);  // 0x1401b7010
+    void ShowGaugeText(int index, int value);  // 0x1401b7170
+    void Start8e40(int index, int kind, int value, const void* first, const void* second, const void* third,
+                   const std::vector<int>* entries);  // 0x1401b8e40
 
 private:
     void Setup();     // GUESS: name. sub_1401b77a0
@@ -401,9 +405,18 @@ private:
     void SetPortraitTexture(int index, int side, int count, int portrait, bool is_set);  // 0x1401ba270
     void CreateContainers(int index);  // 0x1401ba4c0
     void Finalize();  // 0x1401bb160
+    // The slot that shows a fighter. GUESS: name; expanded in its callers.
+    int FindSlot(int index, int* slot) const;
     HudSub_03* FindGauge(int index);  // 0x1401bb2e0
     void LoadCutins(const std::string& directory);  // 0x1401bb350
     void RestorePortraits();  // 0x1401bb630
+    void DrawLayer(Eva::EmDrawContext* context, int layer);  // 0x1401ba5a0
+    // A curved line between two points, with a model at its end.
+    void DrawCurve(int index, const Eva::EmVector& from, const Eva::EmVector& to, unsigned int color, int count,
+                   Eva::EmDrawContext* context);  // 0x1401bacd0
+    int SetFrontGauge(const HudSub_00& line, int* slot);  // 0x1401bb8c0
+    int SetSmallGauge(const HudSub_00& line, int* slot);  // 0x1401bbc90
+    void UpdateEnemyMarks(float elapsed, const Eva::EmMatrix* view, const Eva::EmMatrix* projection);  // 0x1401bca40
 
     CharacterFileTable m_chara_files;  // +0x00008
     Eva::IEmSpriteContainer* m_sprites[48];              // +0x00028
