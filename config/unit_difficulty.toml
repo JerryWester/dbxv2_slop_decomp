@@ -13446,6 +13446,19 @@ scope_functions = ["0x14039b550", "0x14039b830", "0x14039b8b0", "0x14039b900", "
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Event/LauncherTitle"
+band = 2
+reason = "Issue #2256: state functions of a small phase, assigned by the coordinator."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Only the functions for the state, the fade and the music. Left out by address: 0x1403a2290 (Create, builds the login screen), 0x1403a2360 (GetNextPhase, asks the service of 0x1402d6fc0), and unread 0x1403a20f0, 0x1403a21c0 and 0x1403a2460 (save system). RTTI makes the menu at +0x10 an ILoginListener, so it is an opaque view here."
+class_recovery = "partial"
+recovery_notes = "7/7 listed functions exact. The layout of 0x330 bytes is known except for the inside of the menu. Names are guesses."
+behavior = "Start submits the jobs of the menu and stops a running fade. At the end the phase fades to black in 60 frames, stops its music within a second, waits until all sounds are silent and is idle again. IsFinished needs a result of the menu, the idle state and, if phase 3 is next, the finished fade."
+scope_functions = ["0x1403a2390", "0x1403a23e0", "0x1403a2450", "0x1403a24f0", "0x1403a2530", "0x1403a25c0", "0x1403a2600"]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Event/LobbyPhase"
 band = 1
 reason = "Claim #1757: five small functions of one phase; the largest is a jump table."

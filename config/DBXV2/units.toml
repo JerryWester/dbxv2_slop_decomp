@@ -6652,6 +6652,19 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Event/LauncherTitle"
+complete = true
+functions = [
+    "0x1403a2390",
+    "0x1403a23e0",
+    "0x1403a2450",
+    "0x1403a24f0",
+    "0x1403a2530",
+    "0x1403a25c0",
+    "0x1403a2600",
+]
+
+[[unit]]
 name = "Game/Event/LobbyPhase"
 complete = true
 functions = [
