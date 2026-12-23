@@ -545,6 +545,31 @@ public:
     void Job1693F0(Job::HandlePrefix* job);   // 0x1401693f0
     void Job16BEE0(Job::HandlePrefix* job);   // 0x14016bee0
     int IsLoaded(int index);                  // 0x140169cf0
+    // The jobs that change the stage, in their order (Core/StageChange.cpp).
+    void JobStageBegin(Job::HandlePrefix* job);    // 0x14016b5f0
+    void JobStageWait(Job::HandlePrefix* job);     // 0x14016b510
+    void JobStageRelease(Job::HandlePrefix* job);  // 0x14016a340
+    void JobStageSelect(Job::HandlePrefix* job);   // 0x14016a9c0
+    void JobStageRequest(Job::HandlePrefix* job);  // 0x14016b720
+    void JobStageLoad(Job::HandlePrefix* job);     // 0x14016b8c0
+    void JobStageCreate(Job::HandlePrefix* job);   // 0x14016b0f0
+    void JobStageSend(Job::HandlePrefix* job);     // 0x14016a770
+    void JobStageSync(Job::HandlePrefix* job);     // 0x14016a880
+    void JobStageQuest(Job::HandlePrefix* job);    // 0x14016abb0
+    void JobStageMobs(Job::HandlePrefix* job);     // 0x14016acd0
+    void JobStageFade(Job::HandlePrefix* job);     // 0x14016adf0
+    void JobStageSetUp(Job::HandlePrefix* job);    // 0x14016aa90
+    void JobStageEnd(Job::HandlePrefix* job);      // 0x14016af70
+    void Job16CFA0(Job::HandlePrefix* job);        // 0x14016cfa0, runs while the stage changes
+    void Job16CFD0(Job::HandlePrefix* job);        // 0x14016cfd0, runs while the stage changes
+    void sub_14016bc90();
+    int IsEveryoneLoaded() {
+        for (int i = 0; i < 14; ++i) {
+            if (GetLoading(i) != 2) return 0;
+        }
+        return 1;
+    }
+    int GetLoading(unsigned __int64 index) { return index <= 13 ? m_loading6ec4[index] : 0; }
     void ShowEveryone();
     Mob* GetPauseMob();                       // 0x14015d0c0
     void EndSsp();                        // 0x140164830
@@ -627,7 +652,8 @@ public:
     MainSystemResultManager* m_result4a88;       // +0x4a88
     MainSystemPause* m_pause4a90;      // +0x4a90
     Common::SceneResourceManager* m_resources4a98;  // +0x4a98
-    unsigned char m_pad4aa0[0x08];     // +0x4aa0
+    unsigned int m_envSlot4aa0;        // +0x4aa0
+    unsigned char m_pad4aa4[0x04];     // +0x4aa4
     Common::GrassActionResourceLoader* m_grass4aa8;  // +0x4aa8
     MainSystemCharaImage* m_charaImage4ab0;  // +0x4ab0
     MainSystemPortraits* m_portraits4ab8;  // +0x4ab8
@@ -675,11 +701,16 @@ public:
     int m_stage6f20;                  // +0x6f20, corroborated by StyleBattleSystem
     unsigned char m_pad6f24[0x04];    // +0x6f24
     int m_value6f28;                  // +0x6f28
-    unsigned char m_pad6f2c[0x0c];    // +0x6f2c..+0x6f37
+    int m_loading6f2c;                // +0x6f2c
+    int m_changeKind6f30;             // +0x6f30, why the stage changes; 4: through a gate
+    unsigned char m_pad6f34[0x04];    // +0x6f34
     MainSystemSub58 m_sub6f38;         // +0x6f38
     unsigned char m_pad6f40[0x5c60];   // +0x6f40..+0xcb9f
     MainSystemSubCBA0 m_subcba0;       // +0xcba0
-    unsigned char m_padcba8[0x28];     // +0xcba8..+0xcbcf
+    unsigned char m_padcba8[0x10];     // +0xcba8..+0xcbb7
+    unsigned __int64 m_changeTimecbb8;       // +0xcbb8, how long the stage change took
+    Job::HandlePrefix* m_changeJobcbc0;      // +0xcbc0
+    Job::HandlePrefix* m_changeJobcbc8;      // +0xcbc8
     int m_watchModecbd0;               // +0xcbd0, for someone who only watches
     unsigned int m_watchFramescbd4;    // +0xcbd4
     MainSystemSubCBD8 m_subcbd8;       // +0xcbd8

@@ -13073,6 +13073,23 @@ discoveries = ["In the request path that waits its turn, the loop that deletes l
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/Core/StageChange"
+band = 3
+reason = "Fourteen jobs in a chain; the only open one has a loop that the target does not unroll (#2350)."
+deferred_reason = "JobStageRelease: the target keeps the loop over the nine lists of a fighter with its bounds check, ours unrolls it nine times. All registers after it follow from that. Needed is the real Mob member that empties a list."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x14016a340", "0x14016a770", "0x14016a880", "0x14016a9c0", "0x14016aa90", "0x14016abb0", "0x14016acd0", "0x14016adf0", "0x14016af70", "0x14016b0f0", "0x14016b510", "0x14016b5f0", "0x14016b720", "0x14016b8c0"]
+scope_notes = "Claim #2350, found with the exploratory claim #2337. Members of MainSystem in a unit of their own; SetChangeKind 0x14016a070, which starts them, uses the save global and is not read. Session calls are external."
+class_recovery = "partial"
+recovery_notes = "Callees without a name on main keep their address as name. The two jobs that run while the stage changes (0x14016cfa0, 0x14016cfd0) are only declared."
+behavior = "Changes the stage of a running battle: releases the old stage, requests and waits for the new one, sets up collision, shots, fighters and warp gates again, waits for the quest and the fighters, fades, and clears the loading flag."
+elapsed_hours = 0.14
+iterations = 8
+discoveries = ["13/14 exact (#2350). Every step but the first of a wait ends with the same three lines: lock, add the next job, remove this one.", "The loops over the quest's stages need an int counter with the bound sizeof(a) / sizeof(a[0]). The parameter of the texture request is built member by member.", "JobStageRelease: the check of the list index inside the loop as a signed or unsigned int test, with a 64-bit index, and as a getter that returns null all let cl unroll the loop."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/EventTable"
 band = 3
 reason = "Issue #410: DBXV2 prospective exploration rank 1176 (band 3, effort 13.35, low confidence; ready=0, rebuild=0; skipped Game/Menu/* and Game/Battle/TtlBtlHudResult while #403 Game/Menu/OggyBase is open). Both functions (??_GEventTable 60B, ~EventTable 415B; 475/475 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."

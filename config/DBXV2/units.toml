@@ -6620,6 +6620,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/Core/StageChange"
+functions = [
+  "0x14016a340", "0x14016a770", "0x14016a880", "0x14016a9c0",
+  "0x14016aa90", "0x14016abb0", "0x14016acd0", "0x14016adf0",
+  "0x14016af70", "0x14016b0f0", "0x14016b510", "0x14016b5f0",
+  "0x14016b720", "0x14016b8c0",
+]
+
+[[unit]]
 name = "Game/Quest/EventTable"
 functions = [
   "0x1407f6250", "0x1407f6580", "0x1407f7950", "0x1407f79c0", "0x1407f7b60", "0x1407f7c30",
