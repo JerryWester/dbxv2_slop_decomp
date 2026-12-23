@@ -54,7 +54,10 @@ struct BattleAIQueue {
     int m_unk1c;
     unsigned char m_unk20[0x14];
     int m_unk34;  // 1 while a charged blow is held
-    unsigned char m_unk38[0x18];
+    int m_unk38;  // 1 while an attack is held to be charged (GUESS)
+    int m_unk3c;
+    int m_unk40;
+    unsigned char m_unk44[0xc];
     int m_unk50;
     unsigned char m_unk54[0x4];
 };
@@ -81,6 +84,7 @@ struct BattleAIMemory {
     void FinishOrder();              // 0x14007d470
     void Func7D580();                // 0x14007d580
     void Func7D640();                // 0x14007d640
+    void Func7D6A0(unsigned int buttons, float arg2, float arg3);  // 0x14007d6a0
     void Func7D6E0(int arg);         // 0x14007d6e0
     void Func7D6F0(const BattleAIOrder* order);  // 0x14007d6f0
     void Func7D710(int kind);        // 0x14007d710
@@ -119,12 +123,16 @@ struct BattleAIMemory {
     unsigned char m_unk108[0x68];
     Eva::EmVector m_point170;         // +0x170, the map object to go to
     int m_has_point180;               // +0x180
-    unsigned char m_unk184[0x1c];
+    int m_special184;                 // +0x184, what AIBehaviorSpecial does, see its Step
+    unsigned char m_unk188[0x18];
     int m_unk1a0;                     // +0x1a0
-    unsigned char m_unk1a4[0x1c];
+    int m_unk1a4;                     // +0x1a4
+    int m_unk1a8;                     // +0x1a8
+    unsigned char m_unk1ac[0x14];
     int m_unk1c0;                     // +0x1c0
     int m_unk1c4;                     // +0x1c4
-    unsigned char m_unk1c8[0x8];
+    unsigned char m_unk1c8[0x4];
+    int m_unk1cc;                     // +0x1cc
     short m_unk1d0;                   // +0x1d0
     short m_unk1d2;                   // +0x1d2
     unsigned char m_unk1d4[0x4];

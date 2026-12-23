@@ -39,6 +39,14 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/AIBehaviorSpecial"
+complete = false
+functions = [
+  "0x14008d6c0", "0x14008d730", "0x14008d830", "0x14008db80", "0x14008e440",
+  "0x14008ecb0", "0x14008efd0", "0x14008f0b0", "0x14008f220",
+]
+
+[[unit]]
 name = "Game/Battle/AllstarBuffSetting"
 functions = ["0x1400913b0", "0x140091520", "0x140091580", "0x140091600", "0x140091950", "0x1400919c0", "0x1400919f0", "0x140091a00", "0x140091a40"]
 complete = false

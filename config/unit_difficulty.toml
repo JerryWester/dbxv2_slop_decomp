@@ -654,6 +654,26 @@ discoveries = ["#1935: inner switch cases that break to one shared return 1 avoi
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/AIBehaviorSpecial"
+band = 4
+reason = "#1956: nine functions of the AI that uses skills; Tap and Hold have over 0x860 bytes each and build vectors with inlined helpers."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1956: RTTI and vtable 0x140f67d70 give the class, the constructor in IAiBehavior::Create its 0x40 bytes. 0x14008d100 and 0x14008d6b0, which lie before it, belong to AIBehaviorQuest."
+scope_functions = ["0x14008d6c0", "0x14008d730", "0x14008d830", "0x14008db80", "0x14008e440", "0x14008ecb0", "0x14008efd0", "0x14008f0b0", "0x14008f220"]
+class_recovery = "partial"
+recovery_notes = "#1956: 6/9 exact. All fields of the class are typed; every name but that of the class is a guess."
+behavior = "Uses the skills of a fighter for the AI: presses the buttons of a skill, holds or taps them for the time of the order, and steers it in a fixed direction, to or from a position, sideways or by chance."
+deferred_reason = "#1956: Update has the size of the original, but tests the mode as a range and sets the 0 of steer in each case. Tap and Hold differ in how the inlined vector code is laid out: retail joins the ends of directions 6 to 9 at the store of the vector and keeps the vector in memory. The next step is evidence for the vector helpers from an exact function that normalizes and crosses in the same way."
+discoveries = [
+    "#1956: CanPress is exact only with the owner test around the body and return 0 at the end.",
+    "#1956: Update: if (CanStart()) { ... } break; puts the shared end where the original has it, if (!CanStart()) break; does not.",
+    "#1956: Update: mode == 1 || mode == 2 in IsKind form becomes a range test. The forms that give the two compares of the original made the function 0x10 bytes or more longer, so they were not kept.",
+    "#1956: Tap and Hold: one vector for directions 6 to 9 with one common press after them is closer than a press in each branch. A helper that returns the vector is not inlined, not even with /Ob2, and __forceinline was not kept because retail shows no called form.",
+]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/AllstarBuff"
 band = 4
 reason = "#1143: manual shared-prerequisite exploration after untouched ready/extensions0 and827 generated-only prospective groups. Real base/derived hierarchy unblocks AllstarBuffSetting constructor#1130.13 scoped roots3092bytes/largest1875, initial reviewed-size effort36.3515625 before unresolved-callee costs."
