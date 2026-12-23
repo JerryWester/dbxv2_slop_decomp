@@ -1,5 +1,5 @@
 #pragma once
-#include <string>
+#include <stdexcept>  // std::string; <string> itself changes what cl expands in Request
 
 namespace XG {
 namespace Eva {

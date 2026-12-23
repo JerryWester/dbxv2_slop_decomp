@@ -83,9 +83,10 @@ void TextureResource::Update() {
     case 1:
         if (m_file != nullptr && callHandle<int, 1>(m_file) != 0) {
             if (m_texture == nullptr) {
-                int created = 0;
+                int created;
                 {
                     MonitorLock lock(s_manager.monitor);
+                    created = 0;
                     TextureCacheMap::iterator it = s_manager.cache.find(m_path);
                     if (it != s_manager.cache.end()) {
                         m_texture = it->second.texture;
