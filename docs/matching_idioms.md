@@ -481,6 +481,10 @@ a set of exact functions:
   the members are.
 - Open: a buffer struct with a pointer member that is read and passed to a call
   was placed below a `std::string` with more references. The cause is unknown.
+- Applied so far: `MapNode::PlaceBreakShape` moved closer to retail after its
+  byte array became mixed members. The place of `MapBodyInfo` in
+  `PhysVarChar::MakeBody` and `MapNode::CreatePhysics` (retail: above the other
+  large locals) is not explained by these rules.
 
 ## A local array that a loop passes to a call (DBXV2 `OggyBase::FlushSlots`)
 
