@@ -888,6 +888,18 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Menu/Radio"
+functions = [
+  "0x1405ab720", "0x1405ab930", "0x1405aba80", "0x1405abb70",
+  "0x1405abcf0", "0x1405abd80", "0x1405abde0",
+  "0x1405abe50", "0x1405abea0", "0x1405abfd0", "0x1405acab0",
+  "0x1405acb50", "0x1405acc10", "0x1405accb0", "0x1405acd30",
+  "0x1405acda0", "0x1405acfd0", "0x1405ad040", "0x1405ad310",
+  "0x1405ad400", "0x1405ad6d0", "0x1405ada60", "0x1405ade00",
+  "0x1405ade20", "0x1405ade70", "0x1405ae3c0",
+]
+
+[[unit]]
 name = "Game/Menu/TitlePopup"
 complete = true
 inline_level = 2

@@ -7032,6 +7032,23 @@ discoveries = ["#1987: std::wstring::assign(text, wcslen(text)) called by the fu
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/Radio"
+band = 3
+reason = "Claim #2138: 26 functions, the largest 0x38a bytes, with sorting, vectors of records and cleanup states."
+deferred_reason = "23/26 exact. The constructor of RadioUI (0x1405ad6d0) has the right size and differs only in the registers of the loop that removes doubles (two forms). The deleting destructor of RadioUI (0x1405ada60): retail expands the destructor, ours calls it, with /Ob2 too. vector::_Destroy (0x1405acd30) has one nop more after the second string. No supported idea left for these."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x1405ab720", "0x1405ab930", "0x1405aba80", "0x1405abb70", "0x1405abcf0", "0x1405abd80", "0x1405abde0", "0x1405abe50", "0x1405abea0", "0x1405abfd0", "0x1405acab0", "0x1405acb50", "0x1405acc10", "0x1405accb0", "0x1405acd30", "0x1405acda0", "0x1405acfd0", "0x1405ad040", "0x1405ad310", "0x1405ad400", "0x1405ad6d0", "0x1405ada60", "0x1405ade00", "0x1405ade20", "0x1405ade70", "0x1405ae3c0"]
+scope_notes = "RTTI names XG::Game::Menu::Radio (OggyBaseSe, Single<Radio> at +0x1f0) and RadioUI (OggyBaseSe). Range 0x1405ab720-0x1405ae57e; 0x1405a8e50-0x1405ab716 before it belongs to QuestUI. Unread because they use the save data: 0x1405ac040 (StateSelect), 0x1405ac570 (StateOpen), 0x1405ace30, 0x1405adea0 (RadioUI::vf09). Not written: 0x1405adc30 (RadioUI::vf14, asks before a broadcast is bought) and 0x1405abe00 (destructor of an entry, only called from the cleanup of StateOpen). 0x1405ade60 is folded."
+class_recovery = "partial"
+recovery_notes = "Class names and bases from the RTTI, all member and method names are guesses. RadioEntry (0x88 bytes) and RadioVoice (8 bytes) are records without a known name; the meaning of +0x04, +0x68 and +0x6c is open. m_money248 has its type from the constructors StateOpen calls. The full size of RadioUI is not proven."
+behavior = "Menu with the broadcasts of the radio: loads its texts and data/system/item/radio_item.idb, waits for the screen, sets title and button guide and updates and draws the screen, the money window, the guide and one more window. The screen collects the characters of all broadcasts, sorted and without doubles, turns those of each broadcast into indices, and fills the movie: ten rows of the list, or title, outline and up to six characters of one broadcast."
+elapsed_hours = 0.11
+iterations = 8
+discoveries = ["An explicit instantiation of vector<RadioEntry>::_Emplace_reallocate, which this file has in the game (0x1405ab720, for StateOpen), makes cl keep the copy constructor and _Destroy of the entry out of line, as retail does.", "The search for the index of a voice matches as a method with two int parameters that reads the member; with a reference to the vector cl walks a pointer.", "The strings of the entries use the shared wide string copy (0x1401cbb80) and are not assigned here, so nothing shows whether they are basic_string<unsigned short>."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/TitlePopup"
 band = 2
 reason = "#1985: 7 functions, the largest with 368 bytes; strings copied as a block."
