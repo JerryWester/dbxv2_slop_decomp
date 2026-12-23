@@ -14991,6 +14991,22 @@ discoveries = ["Highest-ranked available non-generated untouched prospective1185
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/FesTVHUD"
+band = 2
+reason = "#1804: 5 functions, the largest with 445 bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1804: RTTI class FesTVHUD without a base, vtable 0x1410b4f80 with three slots; all functions between FesTV and FlowAccountSearch are listed, and the folded Draw 0x1404102c0. Lobby::FesTVManager (0x1403eea40) makes the object. FlowAccountSearch stays unread."
+scope_functions = ["0x14052b9a0", "0x14052ba20", "0x14052ba80", "0x14052bc40", "0x1404102c0"]
+class_recovery = "partial"
+recovery_notes = "#1804: 5/5 functions exact. The views of FesTVManager, CControl and CLobbyPlayer in the .cpp hold only what is used here. Method names are guesses."
+behavior = "Shows button guide 206 while the player of the lobby stands within 30 units of POINT_ZOOM on a map with the festival screen and three more conditions hold."
+elapsed_hours = 0.2
+iterations = 5
+discoveries = ["#1804: callees identified: 0x1403ee750 (FesTVManager, map id 13 to 15), 0x1403b3140 (CMapAdaptor, forwards to GetPlace of the lobby or matching lobby map), 0x1403b0f70 (+0x48 of the CControl), 0x1402f9d10 (GetInstance of CLobbyPlayer). 0x1404b0930 is called by address; its meaning is open.", "#1804: a copy of EmVector as a struct loads with movaps, a copy of its __m128 with movups; memset of 16 bytes gives two qword stores."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/FlowAvatarSearch"
 band = 3
 reason = "#1583: exploration queue, class expansion on top of FlowBase (#1580). 14/14 listed functions exact with MSVC v141 and inline_level 2."

@@ -6570,6 +6570,15 @@ complete = false
 functions = ["0x14068c7d0", "0x14068c720", "0x14068f040"]
 
 [[unit]]
+name = "Game/Menu/FesTVHUD"
+complete = true
+inline_level = 2
+functions = [
+  "0x14052b9a0", "0x14052ba20", "0x14052ba80", "0x14052bc40",
+  "0x1404102c0",
+]
+
+[[unit]]
 name = "Game/Menu/FlowAvatarSearch"
 complete = true
 inline_level = 2
