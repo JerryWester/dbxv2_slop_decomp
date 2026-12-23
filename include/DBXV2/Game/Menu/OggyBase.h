@@ -188,7 +188,7 @@ class OggyBase : public OggyJobHelper, public OggyBaseLayoutFixer {
 public:
     OggyBase(int file_count, int slot_count);
     virtual ~OggyBase();
-    virtual void vf01(void* job);
+    virtual void vf01(Job::HandlePrefix* job);  // update job, see sub_1402c75d0
     virtual void vf02(void* job);
     virtual void vf03();
     virtual void vf04();
@@ -223,8 +223,8 @@ protected:
     void ReleaseUiMovie();                         // 0x1402c7810
     void SetUiSlot20(int first, int second);        // 0x1402c8420
     void FlushSlots();        // sub_1402c86c0: pending values and frame controls.
-    // GUESS: submits the update job (m_jobs58[0]) to job queue `queue` when
-    // none is pending; implementation external.
+    // GUESS: submits the update job (m_jobs58[0], vf01) to job queue `queue`
+    // when none is pending.
     void sub_1402c75d0(int queue);
     // Releases character files, clears the source name and releases the extra file.
     // Behavior-derived name: ReleaseSourceFiles. Keep this address-named entry

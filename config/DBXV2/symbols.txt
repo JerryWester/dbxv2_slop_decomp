@@ -14065,7 +14065,7 @@
 0x1402c6a50 0xab ?Load@GrassActionResourceLoader@Common@Game@XG@@QEAAXXZ kind=func
 0x1402c6b00 0x4a ?Release@GrassActionResourceLoader@Common@Game@XG@@QEAAXXZ kind=func
 0x1402c6b50 0xb3 ?SetResource@GrassActionResourceLoader@Common@Game@XG@@QEAAHPEAVScene@234@@Z kind=func
-0x1402c6c10 0xd7 XG::Job::Functor<class_XG::Game::Common::OggyBase>::OggyBase>_ctor_or_dtor_1 kind=func  # guess
+0x1402c6c10 0xd7 ??$RegisterJob@VOggyBase@Common@Game@XG@@@OggyJobHelper@Common@Game@XG@@QEAAPEAUHandlePrefix@Job@3@PEAUQueuePrefix@53@PEAVOggyBase@123@P87123@EAAXPEAU453@@ZPEAX@Z kind=func
 0x1402c6cf0 0x1af sub_1402c6cf0 kind=func
 0x1402c6ea0 0x95 sub_1402c6ea0 kind=func
 0x1402c6f40 0x17d ??0OggyBase@Common@Game@XG@@QEAA@HH@Z kind=func  # inferred two-int constructor contract; #400 entry consumes EDX/R8D
@@ -14133,7 +14133,7 @@
 0x1402c8590 0x30 ?vf02@OggyBase@Common@Game@XG@@UEAAXPEAX@Z kind=func   # inferred ABI/table binding; #403
 0x1402c85c0 0xa6 frag_1402c85c0 kind=frag
 0x1402c8666 0x10 frag_1402c8666 kind=frag
-0x1402c8680 0x34 ?vf01@OggyBase@Common@Game@XG@@UEAAXPEAX@Z kind=func   # inferred ABI/table binding; #403
+0x1402c8680 0x34 ?vf01@OggyBase@Common@Game@XG@@UEAAXPEAUHandlePrefix@Job@4@@Z kind=func
 0x1402c86c0 0x36 ?FlushSlots@OggyBase@Common@Game@XG@@IEAAXXZ kind=func  # #1411 observed OggyBase ownership; helper names inferred
 0x1402c86f6 0x1b frag_1402c86f6 kind=frag
 0x1402c8711 0x139 frag_1402c8711 kind=frag

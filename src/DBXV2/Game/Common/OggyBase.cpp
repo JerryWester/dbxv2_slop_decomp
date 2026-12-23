@@ -4,6 +4,8 @@
 #include "Game/Common/FileSystemAccess.h"
 #include "Game/Common/FrameTiming.h"
 #include "Game/Common/GameRenderPass.h"
+#include "Game/Common/JobManager.h"
+#include "Game/Common/OggyBaseJob.h"
 #include "Eva/EmCanvas.h"
 #include <cstring>
 #include <cwchar>
@@ -440,8 +442,14 @@ void OggyBase::vf02(void* job_arg) {
     device->PopPriority();
 }
 
-void OggyBase::vf01(void* job_arg) {
-    auto* job = static_cast<Job::HandlePrefix*>(job_arg);
+void OggyBase::sub_1402c75d0(int queue) {
+    if (m_jobs58[0]) return;
+    m_jobs58[0] = RegisterJob(
+        reinterpret_cast<Job::QueuePrefix*>(JobManager::GetInstancePtr()->GetSection(queue)), this,
+        &OggyBase::vf01, this);
+}
+
+void OggyBase::vf01(Job::HandlePrefix* job) {
     OggyBase* target = static_cast<OggyBase*>(job->GetTarget());
     if (target) {
         float delta = GetFrameDelta();

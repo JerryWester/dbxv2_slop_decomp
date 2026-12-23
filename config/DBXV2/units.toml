@@ -9598,8 +9598,9 @@ functions = [
 
 [[unit]]
 name = "Game/Common/OggyBase"
-complete = false
+complete = true
 functions = [
+  "0x1402c6c10",
   "0x1402c6f40",
   "0x1402c7120",
   "0x1402c72f0",
