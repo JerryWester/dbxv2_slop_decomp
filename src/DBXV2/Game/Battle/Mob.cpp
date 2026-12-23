@@ -952,8 +952,8 @@ void MobPortraitPrepare(void* mob, XG::Game::Common::PortraitRenderingSetupParam
 void MobPortraitFinish(void* mob, XG::Game::Common::PortraitRenderingSetupParam& param);   // sub_1400e40f0
 void MobPortraitDrawColor(void* mob, XG::Eva::EmDrawContext* context);                     // 0x1400e4010
 void MobPortraitDrawNormal(void* mob, XG::Eva::EmDrawContext* context);                    // 0x1400e4030
-void MobPortraitSetLight(void* mob, const XG::Eva::EmVector& a, const XG::Eva::EmVector& b, XG::Eva::EmVector& c);  // sub_1400e4a50
-void MobPortraitGetLight(void* mob, XG::Eva::EmVector& a, XG::Eva::EmVector& b, XG::Eva::EmVector& c);              // sub_1400e4050
+void MobPortraitSetLight(void* mob, const XG::Eva::EmVector& a, const XG::Eva::EmVector& b, XG::Eva::EmMatrix& matrix);  // sub_1400e4a50
+void MobPortraitGetLight(void* mob, XG::Eva::EmVector& a, XG::Eva::EmVector& b, XG::Eva::EmMatrix& matrix);              // sub_1400e4050
 
 // Finds the nearest fighter that aims at m_self and notes all of them in its slots.
 struct MobLockerSearch {
@@ -17423,15 +17423,15 @@ void MobPortraitDrawNormal(void* mob, XG::Eva::EmDrawContext* context) {
     }
 }
 
-// 0x1400e4050: reads the two light vectors and the world matrix of the body. c is a matrix.
-void MobPortraitGetLight(void* mob, XG::Eva::EmVector& a, XG::Eva::EmVector& b, XG::Eva::EmVector& c) {
+// 0x1400e4050: reads the two light vectors and the world matrix of the body.
+void MobPortraitGetLight(void* mob, XG::Eva::EmVector& a, XG::Eva::EmVector& b, XG::Eva::EmMatrix& matrix) {
     if (mob == nullptr) {
         return;
     }
     if (XG::Game::Battle::MobBody* body = MobPortraitAccess::GetBody(static_cast<XG::Game::Battle::Mob*>(mob))) {
         a = *body->vf76();
         b = *body->vf78();
-        reinterpret_cast<XG::Eva::EmMatrix&>(c) = *body->vf140();
+        matrix = *body->vf140();
     }
 }
 
@@ -17552,15 +17552,15 @@ __forceinline void MobPortraitAccess::Prepare(XG::Game::Battle::Mob* mob, XG::Ga
     param.view_target.Row(3) = target;
 }
 
-// 0x1400e4a50: the other way round. c is a matrix.
-void MobPortraitSetLight(void* mob, const XG::Eva::EmVector& a, const XG::Eva::EmVector& b, XG::Eva::EmVector& c) {
+// 0x1400e4a50: the other way round.
+void MobPortraitSetLight(void* mob, const XG::Eva::EmVector& a, const XG::Eva::EmVector& b, XG::Eva::EmMatrix& matrix) {
     if (mob == nullptr) {
         return;
     }
     if (XG::Game::Battle::MobBody* body = MobPortraitAccess::GetBody(static_cast<XG::Game::Battle::Mob*>(mob))) {
         body->vf75(&a);
         body->vf77(&b);
-        body->vf139(reinterpret_cast<const XG::Eva::EmMatrix*>(&c));
+        body->vf139(&matrix);
     }
 }
 

@@ -516,6 +516,23 @@ a set of exact functions:
   `PhysVarChar::MakeBody` and `MapNode::CreatePhysics` (retail: above the other
   large locals) is not explained by these rules.
 
+## Small expanded helpers around callbacks and choices (render_pass `PortraitManager`)
+
+Found in #2082, cl 19.16 with `/Ob1`. Each step changed registers far away from it:
+
+- **Call an optional callback through a small `__forceinline` helper**
+  (`if (p.draw) p.draw(p.draw_user, context);` with `p` as the parameter).
+  Written in place, cl moved the load of the pointer above the stores before it
+  and gave other registers to locals of the caller. `PortraitUnit::Render` and
+  `renderFigureNormalForPortrait` became exact.
+- **A choice between two values as a helper with two returns** keeps the branch
+  (`if (canvas != INVALID) return canvas; return unit.canvas;`). A plain
+  `if (source == INVALID) source = target;` gives `cmov`
+  (`renderEdgeFilterForPortrait`, exact).
+- **A gap in the frame that nothing reads** next to a local whose address goes
+  to a callback: the local is larger than its declared type. In `Render` an
+  `EmVector` was in truth an `EmMatrix`; the callbacks confirmed it.
+
 ## A local array that a loop passes to a call (DBXV2 `OggyBase::FlushSlots`)
 
 - **The scope of the array decides whether cl combines reads of other memory.**

@@ -46,6 +46,44 @@ inline EmVector cross3(const EmVector& a, const EmVector& b) {
     return EmVector(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x, a.w);
 }
 
+__forceinline void prepareParam(PortraitRenderingSetupParam& param) {
+    if (param.prepare_user) param.prepare(param.prepare_user, param);
+}
+
+__forceinline void finishParam(PortraitRenderingSetupParam& param) {
+    if (param.finish) param.finish(param.finish_user, param);
+}
+
+__forceinline void setLight(PortraitRenderingSetupParam& param, const EmVector& a, const EmVector& b,
+                            EmMatrix& matrix) {
+    if (param.set_light) param.set_light(param.set_light_user, a, b, matrix);
+}
+
+__forceinline void drawNormal(PortraitRenderingSetupParam& param, EmDrawContext* context) {
+    if (param.draw_normal) param.draw_normal(param.draw_normal_user, context);
+}
+
+// The given canvas, or the unit's own when there is none.
+__forceinline unsigned int canvasOrOwn(unsigned int canvas, const PortraitUnit& unit) {
+    if (canvas != PortraitManager::PORTRAIT_UNIT_HANDLE_INVALID) return canvas;
+    return unit.canvas;
+}
+
+__forceinline void swapFloat(float& a, float& b) {
+    float t = a;
+    a = b;
+    b = t;
+}
+
+// Limits a side of the cell to a number of pixels and centers it.
+__forceinline void fitCell(float& size, float& offset, unsigned int pixels, float limit) {
+    float fit = (float)pixels * size;
+    fit = fit < limit ? fit : limit;
+    fit /= (float)pixels;
+    offset = (size - fit) * 0.5f;
+    size = fit;
+}
+
 // Push a priority with the given sub scene and pass.
 __forceinline void pushPriority(EmGeDeviceContext* device, unsigned int sub, int pass) {
     device->PushPriority();
@@ -250,17 +288,19 @@ void PortraitManager::MakePortraitCanvasDesc(std::vector<std::pair<int, EmCanvas
     int n = 0;
     for (unsigned int i = 0; i < PORTRAIT_TYPE_NUM; ++i) {
         const PortraitCanvasDesc::Entry& entry = desc.entries[i];
-        for (unsigned int j = 0; j < entry.num; ++j) {
-            EmCanvasDesc canvas;
-            canvas.size_mode = entry.size_mode;
-            canvas.width = entry.width;
-            canvas.height = entry.height;
-            canvas.sample_type = (EmMultiSampleType)0;
-            canvas.sample_quality = 0;
-            canvas.usage = (EmCanvasUsageId)0;
-            canvas.format = (EmCanvasFormatId)0;
-            descs.push_back(std::make_pair(desc.base_id + n, canvas));
-            ++n;
+        if (entry.num > 0) {
+            for (unsigned int j = 0; j < entry.num; ++j) {
+                EmCanvasDesc canvas;
+                canvas.size_mode = entry.size_mode;
+                canvas.width = entry.width;
+                canvas.height = entry.height;
+                canvas.sample_type = (EmMultiSampleType)0;
+                canvas.sample_quality = 0;
+                canvas.usage = (EmCanvasUsageId)0;
+                canvas.format = (EmCanvasFormatId)0;
+                descs.push_back(std::make_pair(desc.base_id + n, canvas));
+                ++n;
+            }
         }
     }
 }
@@ -307,13 +347,13 @@ int PortraitUnit::Render(EmDrawContext* context) {
     shader->GetProjectionMatrix(projection);
     EmVector light_a;
     EmVector light_b;
-    EmVector light_c;
-    if (param.get_light) param.get_light(param.get_light_user, light_a, light_b, light_c);
-    if (param.set_light) param.set_light(param.set_light_user, EmMathConst::vZero, EmMathConst::vZero, light_c);
+    EmMatrix light_matrix;
+    if (param.get_light) param.get_light(param.get_light_user, light_a, light_b, light_matrix);
+    setLight(param, EmMathConst::vZero, EmMathConst::vZero, light_matrix);
     param.view = view;
     param.projection = projection;
     param.type = type;
-    if (param.prepare_user) param.prepare(param.prepare_user, param);
+    prepareParam(param);
 
     PortraitManager* current = PortraitManager::GetInstancePtr();
     if (current) {
@@ -349,11 +389,11 @@ int PortraitUnit::Render(EmDrawContext* context) {
     pushPriority(device, 7, 5);
     manager->renderEdgeFilterForPortrait(context, *this);
     scene->OverrideDfdAutoAdjustment(context, saved_dfd);
-    if (param.finish) param.finish(param.finish_user, param);
+    finishParam(param);
     shader->SetWorldMatrix(world);
     shader->SetViewMatrix(view);
     shader->SetProjectionMatrix(projection);
-    if (param.set_light) param.set_light(param.set_light_user, light_a, light_b, light_c);
+    setLight(param, light_a, light_b, light_matrix);
     device->PopPriority();
 
     if (canvas != PortraitManager::PORTRAIT_UNIT_HANDLE_INVALID) {
@@ -509,18 +549,22 @@ void PortraitManager::releasePortraitRenderLock(unsigned int id) {
 int PortraitManager::renderEdgeFilterForPortrait(EmDrawContext* context, PortraitUnit& unit) {
     EmGeDeviceContext* device = context->GetGeDeviceContext();
     EmCanvasPortfolio* portfolio = EmCanvasPortfolio::GetInstance();
-    const PortraitTypeParams& params = m_config.types[unit.type];
     GameRenderPassTargetState state = GameRenderPass::GetInstancePtr()->GetCurrentTargetStateCopy();
+    const PortraitTypeParams& params = m_config.types[unit.type];
     // GUESS: name. x is the edge width.
     const EmVector& edge = *reinterpret_cast<const EmVector*>(&state);
     GE::Blend blend = {0x6250625};
     device->SetBlendState(0, blend);
     device->SetZBufferState(0, 0);
     device->SetColorBufferMaskMrt(0, 1);
-    unsigned int source = params.color_canvas;
-    unsigned int target = unit.canvas;
+    unsigned int color = params.color_canvas;
+    float x;
+    float y;
+    float w;
+    float h;
     RenderPass::PostParam post;
-    if (source == PORTRAIT_UNIT_HANDLE_INVALID) source = target;
+    unsigned int source = canvasOrOwn(color, unit);
+    unsigned int target = unit.canvas;
     if (target == PORTRAIT_UNIT_HANDLE_INVALID) return 0;
 
     post.mode = portfolio->GetCanvas(source)->GetCanvasMode();
@@ -531,10 +575,6 @@ int PortraitManager::renderEdgeFilterForPortrait(EmDrawContext* context, Portrai
     post.width = (float)width;
     post.target_height = (float)height;
     post.height = (float)height;
-    float x;
-    float y;
-    float w;
-    float h;
     RenderPass::GetScreenSizeByMode(x, y, w, h, &post);
     unsigned int target_width;
     unsigned int target_height;
@@ -655,7 +695,7 @@ int PortraitManager::renderFigureNormalForPortrait(EmDrawContext* context, Portr
     context->SetCommonMaterial(RenderPass::GetTechIndex((RenderPass::RenderTechniqueId)0x3a));
     float axes[8] = {0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f};
     context->GetGeDeviceContext()->SetPixelShaderConstantF(0x70, axes, 2);
-    if (unit.param.draw_normal) unit.param.draw_normal(unit.param.draw_normal_user, context);
+    drawNormal(unit.param, context);
     return 1;
 }
 
@@ -688,42 +728,42 @@ int PortraitManager::renderUnionTextureForPortrait(EmDrawContext* context, Portr
         device->SetViewport(viewport);
     }
 
-    RenderPass::PostParam post;
-    post.mode = portfolio->GetCanvas(target)->GetCanvasMode();
-    post.target_width = (float)width;
-    post.width = (float)width;
-    post.target_height = (float)height;
-    post.height = (float)height;
-    float x;
-    float y;
-    float w;
-    float h;
-    RenderPass::GetScreenSizeByMode(x, y, w, h, &post);
-    portfolio->SetTexture(context, 0, params.union_source_canvas);
     {
+        float x;
+        float y;
+        float w;
+        float h;
+        RenderPass::PostParam post;
+        post.mode = portfolio->GetCanvas(target)->GetCanvasMode();
+        post.target_width = (float)width;
+        post.width = (float)width;
+        post.target_height = (float)height;
+        post.height = (float)height;
+        RenderPass::GetScreenSizeByMode(x, y, w, h, &post);
+        portfolio->SetTexture(context, 0, params.union_source_canvas);
         float blend_param[4] = {0.45f, 1.0f, 0.0f, 0.0f};
         device->SetPixelShaderConstantF(0x6e, blend_param, 1);
+        if (params.use_union_technique) {
+            techniques->ApplyTechnique(context, RenderPass::GetTechIndex((RenderPass::RenderTechniqueId)params.union_technique));
+            float offset[4];
+            offset[0] = params.union_offset / w;
+            offset[1] = params.union_offset / h;
+            offset[2] = params.union_unk;
+            offset[3] = 0.0f;
+            device->SetPixelShaderConstantF(4, offset, 1);
+            EmSamplerMemoryPool* samplers = EmSamplerMemoryPool::GetInstance();
+            if (samplers) samplers->SetSampler(context, (GE::ShaderStage)4, 0, m_sampler_union);
+        } else {
+            techniques->ApplyTechnique(context, RenderPass::GetTechIndex((RenderPass::RenderTechniqueId)0xb5));
+            EmSamplerMemoryPool* samplers = EmSamplerMemoryPool::GetInstance();
+            if (samplers) samplers->SetSampler(context, (GE::ShaderStage)4, 0, m_sampler);
+        }
+        RenderPass::DrawRectangleFine(context, x, y, w * unit.screen[0].x, h * unit.screen[0].y, w * unit.screen[1].x,
+                                      h * unit.screen[1].y, w * unit.screen[2].x, h * unit.screen[2].y,
+                                      w * unit.screen[3].x, h * unit.screen[3].y, unit.source[0].x, unit.source[0].y,
+                                      unit.source[1].x, unit.source[1].y, unit.source[2].x, unit.source[2].y,
+                                      unit.source[3].x, unit.source[3].y, 0.0f, 0.0f);
     }
-    if (params.use_union_technique) {
-        techniques->ApplyTechnique(context, RenderPass::GetTechIndex((RenderPass::RenderTechniqueId)params.union_technique));
-        float offset[4];
-        offset[0] = params.union_offset / w;
-        offset[1] = params.union_offset / h;
-        offset[2] = params.union_unk;
-        offset[3] = 0.0f;
-        device->SetPixelShaderConstantF(4, offset, 1);
-        EmSamplerMemoryPool* samplers = EmSamplerMemoryPool::GetInstance();
-        if (samplers) samplers->SetSampler(context, (GE::ShaderStage)4, 0, m_sampler_union);
-    } else {
-        techniques->ApplyTechnique(context, RenderPass::GetTechIndex((RenderPass::RenderTechniqueId)0xb5));
-        EmSamplerMemoryPool* samplers = EmSamplerMemoryPool::GetInstance();
-        if (samplers) samplers->SetSampler(context, (GE::ShaderStage)4, 0, m_sampler);
-    }
-    RenderPass::DrawRectangleFine(context, x, y, w * unit.screen[0].x, h * unit.screen[0].y, w * unit.screen[1].x,
-                                  h * unit.screen[1].y, w * unit.screen[2].x, h * unit.screen[2].y,
-                                  w * unit.screen[3].x, h * unit.screen[3].y, unit.source[0].x, unit.source[0].y,
-                                  unit.source[1].x, unit.source[1].y, unit.source[2].x, unit.source[2].y,
-                                  unit.source[3].x, unit.source[3].y, 0.0f, 0.0f);
     device->SetBlendState(0, opaque);
     device->SetZBufferState(1, 1);
     device->SetColorBufferMaskMrt(0xf, 1);
@@ -788,16 +828,8 @@ void PortraitManager::setupPortraitUnitUVs(const PortraitTypeParams& params, uns
         canvas->GetPixelSizeTex(width, height);
         if (!width || !height) continue;
         if (params.fit) {
-            float fit_w = (float)width * w;
-            fit_w = fit_w < params.fit_width ? fit_w : params.fit_width;
-            fit_w /= (float)width;
-            offset_x = (w - fit_w) * 0.5f;
-            w = fit_w;
-            float fit_h = (float)height * h;
-            fit_h = fit_h < params.fit_height ? fit_h : params.fit_height;
-            fit_h /= (float)height;
-            offset_y = (h - fit_h) * 0.5f;
-            h = fit_h;
+            fitCell(w, offset_x, width, params.fit_width);
+            fitCell(h, offset_y, height, params.fit_height);
         }
         float cell_x = (float)(cell % columns) * cell_width;
         float cell_y = (float)(cell / columns) * cell_height;
@@ -819,11 +851,10 @@ void PortraitManager::setupPortraitUnitUVs(const PortraitTypeParams& params, uns
         screen[3].x = x3;
         screen[3].y = y3;
         if (params.rotate) {
-            float t;
-            t = x0; x0 = y0; y0 = t;
-            t = x1; x1 = y1; y1 = t;
-            t = x2; x2 = y2; y2 = t;
-            t = x3; x3 = y3; y3 = t;
+            swapFloat(x0, y0);
+            swapFloat(x1, y1);
+            swapFloat(x2, y2);
+            swapFloat(x3, y3);
             screen[0].x = x0;
             screen[1].x = x1;
             screen[2].x = x2;
@@ -834,18 +865,16 @@ void PortraitManager::setupPortraitUnitUVs(const PortraitTypeParams& params, uns
             screen[3].y = y3;
         }
         if (params.flip_y) {
-            float t;
-            t = y0; y0 = y2; y2 = t;
-            t = y1; y1 = y3; y3 = t;
+            swapFloat(y0, y2);
+            swapFloat(y1, y3);
             screen[0].y = y0;
             screen[1].y = y1;
             screen[2].y = y2;
             screen[3].y = y3;
         }
         if (params.flip_x) {
-            float t;
-            t = x0; x0 = x1; x1 = t;
-            t = x2; x2 = x3; x3 = t;
+            swapFloat(x0, x1);
+            swapFloat(x2, x3);
             screen[0].x = x0;
             screen[1].x = x1;
             screen[2].x = x2;

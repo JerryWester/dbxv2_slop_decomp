@@ -146,13 +146,14 @@ struct PortraitCanvasDesc {
 };
 
 // How one unit is rendered. 0x1a0 bytes. GUESS: field names. The callbacks
-// take the opaque pointer stored before them.
+// take the opaque pointer stored before them. The light is two vectors and a
+// matrix; get_light saves them before the portrait and set_light puts them back.
 class PortraitRenderingSetupParam {
 public:
     typedef void (*ParamCallback)(void* user, PortraitRenderingSetupParam& param);
     typedef void (*DrawCallback)(void* user, Eva::EmDrawContext* context);
-    typedef void (*SetLightCallback)(void* user, const Eva::EmVector& a, const Eva::EmVector& b, Eva::EmVector& c);
-    typedef void (*GetLightCallback)(void* user, Eva::EmVector& a, Eva::EmVector& b, Eva::EmVector& c);
+    typedef void (*SetLightCallback)(void* user, const Eva::EmVector& a, const Eva::EmVector& b, Eva::EmMatrix& matrix);
+    typedef void (*GetLightCallback)(void* user, Eva::EmVector& a, Eva::EmVector& b, Eva::EmMatrix& matrix);
 
     PortraitRenderingSetupParam();
 
