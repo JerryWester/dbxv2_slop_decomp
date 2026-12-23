@@ -3,10 +3,19 @@
 #include "Game/Common/System/ResetManager.h"
 #include "Game/Event/IPhase.h"
 #include "XG/Singleton.h"
+#include <vector>
 
 namespace XG {
 namespace Game {
 namespace Menu {
+
+// GUESS: view of a track in the list of the art book. The meaning of the value
+// is open; tracks with 9 and 11 get another button guide.
+struct DArtSoundTrackView {
+    int unknown00;
+    int value04;
+    int IsOther() const { return !(value04 == 9 || value04 == 11); }
+};
 
 // Sounds of the art book (vtable 0x1410a9ff0). GUESS: method names.
 class MenuDArtSound : public Singleton<MenuDArtSound> {
@@ -15,6 +24,9 @@ public:
 
     void Release();            // 0x1404dbc00
     void Update(float delta);  // 0x1404dbd90
+    void sub_1404dbbf0();      // GUESS: ends the preview; the body is not read
+    // GUESS: the list of the tracks; folded with other getters of a member.
+    std::vector<DArtSoundTrackView*>& sub_1403d0e40();
 };
 
 }  // namespace Menu

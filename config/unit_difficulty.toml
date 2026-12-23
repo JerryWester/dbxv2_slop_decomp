@@ -15020,6 +15020,22 @@ discoveries = ["Claim #1144: the base constructor takes the data pointer, so ??0
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/DArtSoundMenu"
+band = 2
+reason = "#1832: 9 functions, the largest with 309 bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1832: RTTI names OggyBaseSe and Single<DArtSoundMenu> (+0x1f0) as the parents, vtables 0x1410aa0b0 and 0x1410aa148. Not in the unit and not read: the states 0x1404dc4c0 and 0x1404dc6d0 (they use the save system) and 0x1404dcb10 (it chooses between the title of a track and a replacement text, possibly for locked tracks). 0x1404dc3e0, 0x1404dca80 and 0x1404dcad0 are folded with other menus. The size 0x250 is the end of the members; the allocation is not checked."
+scope_functions = ["0x1404dc190", "0x1404dc2f0", "0x1404dc340", "0x1404dc3e0", "0x1404dc400", "0x1404dc640", "0x1404dca80", "0x1404dcad0", "0x1404dcc80"]
+class_recovery = "partial"
+recovery_notes = "#1832: 9/9 listed functions exact, 3 functions of the class are not written. Method and member names are guesses."
+behavior = "Frame of the music list in the digital art book: owns the option panel, starts the list, chooses the button guide for a track and closes the panel."
+elapsed_hours = 0.1
+iterations = 14
+discoveries = ["#1832: 0x1404dc3e0 (vf11) was missing in symbols.txt.", "#1832: SetGuide matches when the list of the tracks is a std::vector and the comparison with 9 and 11 is an inline method of the track; that the game has this method is a guess from the code.", "#1832: Single<T>::vf01 is folded over many menus; it is assigned here because the copy lies between the functions of this class."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/DBStpExpend"
 band = 3
 reason = "#697: Procedure::Single procedure with a std::vector/std::string request local, a new/delete StpDialog and member-function-pointer state transitions; largest function 0x1cb bytes."

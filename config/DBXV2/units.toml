@@ -6733,6 +6733,16 @@ complete = false
 functions = ["0x1404db060", "0x1404db080", "0x1404db090"]
 
 [[unit]]
+name = "Game/Menu/DArtSoundMenu"
+complete = true
+inline_level = 2
+functions = [
+  "0x1404dc190", "0x1404dc2f0", "0x1404dc340", "0x1404dc3e0",
+  "0x1404dc400", "0x1404dc640", "0x1404dca80", "0x1404dcad0",
+  "0x1404dcc80",
+]
+
+[[unit]]
 name = "Game/Menu/DBStpExpend"
 complete = true
 functions = ["0x1404f3cc0", "0x1404f3e60", "0x1404f3e90", "0x1404f3ee0", "0x1404f3f50", "0x1404f4120", "0x1404f4160", "0x1404f42a0"]
