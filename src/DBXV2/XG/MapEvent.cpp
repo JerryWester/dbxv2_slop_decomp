@@ -17,9 +17,10 @@
 __declspec(dllimport) void* operator new(size_t size, const char* name, int line, const char* file);
 #define MAP_NEW new (nullptr, -1, nullptr)
 
-// The names are built through the shared out-of-line std::string member.
+// The names are built through shared out-of-line std::string members.
 namespace std {
 extern template basic_string<char>& basic_string<char>::assign(const char*);  // 0x1400bcc50
+extern template void basic_string<char>::reserve(size_t);                      // 0x1402aec60
 }
 
 namespace XG {
