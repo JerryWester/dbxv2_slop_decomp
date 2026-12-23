@@ -385,6 +385,16 @@ Each point names one unit as evidence:
   `_mm_store_ps` into a new `EmVector` that is returned gives `movdqa`; an
   assignment to its `__m128` gives `movaps`. This is not a general rule for
   matrix products: there `_mm_loadu_ps` lowered several partial functions.
+- **A matrix product that multiplies a copy of the right row**: when retail
+  copies a row of the right matrix, multiplies the copy by the repeated factor
+  and adds into it, name all four products and add into them:
+  `rz = _mm_add_ps(rz, rw); rx = _mm_add_ps(rx, ry); rx = _mm_add_ps(rx, rz);`
+  with the row of the left matrix passed as an `EmVector` by value and
+  `_mm_mul_ps(right, _mm_set1_ps(row.w))`. One nested expression schedules all
+  products first. This gave the instructions of the product in
+  `PhysVarChar::MakeBody` and `Chara::OnCreateAttachBody` (both still partial).
+  When retail multiplies the repeated factor by the row instead, this form is
+  the wrong one (`CharaAttachPhysics::AddBody` fell from 88% to 6%).
 
 ## Exits of expanded helpers in the battle AI (DBXV2 `AIBehavior*`, `BattleAI`)
 
