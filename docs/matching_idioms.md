@@ -666,3 +666,26 @@ Five functions became exact (#2062) when the source was written plainly:
 - **`mov eax, [p + 0x88]; cmp eax, [other]`** instead of the load of the other
   side first: the member is read by an inline getter, `p->GetId() == other->id`
   (`ParticleContainer::vf00`, #2167).
+
+## Where a load stands, and other signs in a frame (DBXV2 `Vfx/Manager`, `Vfx/ResourceContainer`)
+
+- **A member that is read before a `switch`, though only some cases use it.** cl moves
+  the load of a local with a single use down to that use. In `Manager::ResolveId`
+  `case 1: case 11: id = current; break;` moves the load into the case. With the
+  assignment written out for each case the local has two uses, the load stays where the
+  local is declared, and cl still merges the two cases (`Manager::Func963B00` and
+  `Func963B70`, #2216, exact). The declaration has to stand where the game loads it.
+  A search through the open partials outside Battle, Quest and Camera found no other
+  function with this cause.
+- **The size of a local buffer** can be read from its place. An array of 16 bytes or
+  more is aligned to 16. In `ResourceContainer::BuildPath` (#2202, exact) a buffer that
+  shares its place with a `std::string` is 0x10 bytes long; 8, 12, 0x20 and 0x28 bytes
+  each gave another place or another frame. The size came from a second caller of the
+  same function.
+- **`std::string` through `<vector>` or through `<string>`.** Without the direct
+  `#include <string>` cl expands a constructor from a pointer that it calls with it
+  (`Vfx/VfxUtil`, `FindOwnerBone`, #2195, partial for another reason). In
+  `Vfx/ResourceContainer` and `XG/MapSoundSource` the include changes nothing.
+- **A deleting destructor that tests bit 1 of its argument** (`test dl, 2`) and calls
+  the array helper is the vector deleting destructor. cl emits it only in a file that
+  makes an array of the class (0x140266d60 of `XG/MapSoundSource`, #2230).
