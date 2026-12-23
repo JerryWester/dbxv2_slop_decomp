@@ -3,10 +3,12 @@
 #include "XG/Heap.h"
 
 namespace XG {
+class MapObject;
 namespace Game {
 namespace Battle {
 
 class Mob;
+struct AiQuestObject;
 struct BattleAIOrder;
 
 // 16.16 fixed point, passed through memory (GUESS: name).
@@ -52,7 +54,10 @@ struct BattleAIQueue {
     unsigned char m_unk00[0x18];
     int m_unk18;
     int m_unk1c;
-    unsigned char m_unk20[0x14];
+    AiQuestObject* m_object20;  // of a quest, not to be chosen again
+    float m_time28;             // for the thing that it fetches
+    short m_count2c;
+    int m_stopped30;
     int m_unk34;  // 1 while a charged blow is held
     int m_unk38;  // 1 while an attack is held to be charged (GUESS)
     int m_unk3c;
@@ -74,6 +79,7 @@ struct BattleAIMemory {
     BattleAIMemory();  // 0x14007c740
 
     BattleAIUnk7ce90* Func7CE90();   // 0x14007ce90, a shared body
+    void Func7CB50(int arg);         // 0x14007cb50
     int Func7CF40();                 // 0x14007cf40
     int Func7CF60();                 // 0x14007cf60
     int Func7CF80();                 // 0x14007cf80
@@ -111,7 +117,8 @@ struct BattleAIMemory {
     int m_unkc8;                      // +0xc8, set after a direction and a button were pressed together
     unsigned char m_unkcc[0x4];
     int m_unkd0;                      // +0xd0
-    unsigned char m_unkd4[0x10];
+    MapObject* m_gated8;              // +0xd8, the gate to go through
+    unsigned char m_unke0[0x4];
     // The arguments of the order.
     int m_arg_int0;                   // +0xe4
     int m_arg_int1;                   // +0xe8

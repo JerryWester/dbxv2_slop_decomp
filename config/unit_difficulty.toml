@@ -654,6 +654,30 @@ discoveries = ["#1935: inner switch cases that break to one shared return 1 avoi
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/AIBehaviorQuest"
+band = 4
+reason = "Claim #1968: 8 functions, the largest with 1535 bytes; state machines with vector math, loops and a std::string."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI class, vtable 0x140f68220, 0x14008bcd0..0x14008d6af. GetId (0x14008bd10) is a shared body of another unit. 0x14008bd00 is a separate function that clears a flag of the quest character; not written. 0x14006cd50, 0x140086cb0, 0x1408015c0, 0x1407bac00 and all of Game/Quest are only declared or named by address and were not read."
+scope_functions = ["0x14008bcd0", "0x14008bd20", "0x14008bf20", "0x14008c2f0", "0x14008c5e0", "0x14008cbe0", "0x14008cd90", "0x14008d100"]
+class_recovery = "partial"
+recovery_notes = "All methods and the layout (0x40 bytes) are written. Only the class name comes from RTTI. The quest system, the quest character, the gates and the path finder are local views of the members that this unit uses."
+behavior = "Carries out the orders of a quest for a fighter of the computer: follow the nearest ally, also to another stage; go to a gate, enter it and come out of it; fetch the nearest thing within a time limit; play three actions; leave."
+discoveries = [
+  "A member access through an inline method of the object takes the next register, as a named local does: ++count as a method gives rcx where the plain expression gives rax (EnterGate), and GetPos1a70().y gives xmm1 where m_pos1a70.y gives xmm0 (Fetch, GoToGate).",
+  "Fetch: with GetPos1a70(), which returns the vector by value, both subtractions read the position from memory. With the member itself cl loads it once.",
+  "Fetch and GoToGate: 'break' to one 'return 1' at the end, with 'default' in the switch, puts the shared 'return 0' behind the first exit as in retail.",
+  "Follow: the choice of the button has to be an if/else chain that sets 0 in the last branch; a conditional expression or 0 as the initial value gives cmov.",
+  "Update and Fetch: only the register of m_step08 in a switch differs (ecx for edx). A local copy did not change it.",
+  "Follow: the size is equal; the registers of command and ally are exchanged (rsi/r12).",
+  "EnterGate: when the target is cleared, retail stores mode and target first and then still tests the owner for null. AimAt of Core/MainSystem.cpp gives the test, but cl moves the stores behind it.",
+  "GoToGate: the size is equal. Retail adds the x product of the turned vector first, cl the y product, in seven forms of the helper; the frame is 0x10 bytes smaller than in retail.",
+]
+deferred_reason = "Partial: Update (98.6%), Fetch (95.9%), EnterGate (93.5%), Follow (90.8%), GoToGate (59.8%), see the discoveries. Next evidence for GoToGate: another function with the x product first and the vector passed by value."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/AIBehaviorSpecial"
 band = 4
 reason = "#1956: nine functions of the AI that uses skills; Tap and Hold have over 0x860 bytes each and build vectors with inlined helpers."
