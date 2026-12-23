@@ -49,21 +49,10 @@ void sub_140308290(MapPhysicsWorld* world);
 int sub_140309f50(int arg);
 void sub_140309230(EmMatrix* out, const EmMatrix* matrix);  // inverse of a rigid transform
 int sub_1403311b0(const EmMatrix& a, const EmMatrix& b);   // equal
-void sub_140333950(MapObject* object, int arg);
-void sub_140338ac0(MapObject* object, const EmMatrix& matrix, int arg);
-void sub_140339090(MapObject* object, void* animation, float rate, int arg3, int arg4, int arg5);
-void sub_140339550(MapObject* object, void* animation, float rate, int arg3, int arg4, int arg5);
-void sub_140339650(MapObject* object, float dt, unsigned int timer_flags, int arg3, int arg4);
-void sub_140339f50(MapObject* object, float dt, int arg);
 MapObject* sub_14033a370(MapObjectList* list, int index, MapWorld* world);
 int sub_14033b880(void* animation, float time);
 
 extern int g_1415877c8;  // set while the map files are owned by someone else
-MapObject* sub_1403322e0(MapObject* source, const char* name, int arg);      // a copy
-int sub_140336cd0(MapObject* object, int node);
-int sub_1403372a0(MapObject* object, int node);
-void sub_140337650(MapObject* object, int arg2, int arg3, int arg4);
-MapObject* sub_1403328b0(MapWorld* world, const MapData* data, int index);  // makes one from its record
 extern MapWorld* g_141587a20;  // whose textures are being loaded
 extern int g_141587a28;        // nodes of a collision file to load in one step, 0 for all
 extern int g_141587a3c;        // an option of the textures
@@ -530,7 +519,7 @@ void MapWorld::ResetMatrix() {
         if (object) {
             EmMatrix matrix;
             Multiply(matrix, object->m_matrix, inverse);
-            sub_140338ac0(object, matrix, 0);
+            object->SetMatrix(matrix, 0);
         }
     }
     m_matrix.Row(0) = EmMathConst::mIdentity.Row(0);
@@ -600,7 +589,7 @@ void MapWorld::StartAnimation(MapJobQueue* queue, void* animation, void* arg3) {
         SetAnimation(animation, 1.0f, -1, 1, 1);
         int count = static_cast<int>(m_objects.size());
         for (int i = 0; i < count; ++i) {
-            if (m_objects[i]) sub_140339550(m_objects[i], arg3, 1.0f, -1, 1, 1);
+            if (m_objects[i]) m_objects[i]->TestShadow(static_cast<MapShadow*>(arg3), 1.0f, -1, 1, 1);
         }
     }
     int count = static_cast<int>(g_141587a58.size());
@@ -639,7 +628,7 @@ void MapWorld::ReleasePhysics(int deferred) {
     m_physics->m_monitor.Lock();
     int count = static_cast<int>(m_objects.size());
     for (int i = 0; i < count; ++i) {
-        if (m_objects[i]) sub_140333950(m_objects[i], 0);
+        if (m_objects[i]) m_objects[i]->ReleasePhysics(0);
     }
     if (m_body.IsValid()) {
         sub_140303920(m_physics, m_body);
@@ -663,7 +652,7 @@ void MapWorld::OnReleasePhysics(void* arg) {
     if (!physics) return;
     int count = static_cast<int>(m_objects.size());
     for (int i = 0; i < count; ++i) {
-        if (m_objects[i]) sub_140333950(m_objects[i], 0);
+        if (m_objects[i]) m_objects[i]->ReleasePhysics(0);
     }
     if (m_body.IsValid()) {
         sub_140303920(physics, m_body);
@@ -770,7 +759,7 @@ void MapWorld::SetMatrix(const EmMatrix& matrix) {
         if (object) {
             EmMatrix moved;
             Multiply(moved, object->m_matrix, delta);
-            sub_140338ac0(object, moved, 0);
+            object->SetMatrix(moved, 0);
         }
     }
     m_matrix = matrix;
@@ -781,7 +770,7 @@ void MapWorld::SetName(const char* name) { m_name = name; }
 void MapWorld::SetAnimation(void* animation, float rate, int arg3, int arg4, int arg5) {
     int count = static_cast<int>(m_objects.size());
     for (int i = 0; i < count; ++i) {
-        if (m_objects[i]) sub_140339090(m_objects[i], animation, rate, arg3, arg4, arg5);
+        if (m_objects[i]) m_objects[i]->UpdateView(static_cast<Eva::EmCamera*>(animation), rate, arg3, arg4, arg5);
     }
 }
 
@@ -796,7 +785,7 @@ void MapWorld::Update(float dt, int arg2, int arg3) {
     DeleteRemoved(arg3);
     int count = static_cast<int>(m_objects.size());
     for (int i = 0; i < count; ++i) {
-        if (m_objects[i]) sub_140339650(m_objects[i], dt, m_timer_flags, arg2, arg3);
+        if (m_objects[i]) m_objects[i]->UpdateStep(dt, m_timer_flags, arg2, arg3);
     }
 }
 
@@ -815,7 +804,7 @@ void MapWorld::UpdateTimers(float dt, int arg) {
         int count = static_cast<int>(m_objects.size());
         for (int i = 0; i < count; ++i) {
             MapObject* object = m_objects[i];
-            if (object && (object->HasAnimation() || object->HasUnknown7510())) sub_140339f50(object, dt, arg);
+            if (object && (object->HasAnimation() || object->HasUnknown7510())) object->Update(dt, arg);
         }
     }
 }
@@ -861,7 +850,7 @@ void MapWorld::QueueUpdate(MapJobQueue* queue, float dt, int wait) {
 // Adds a copy of an object of this map under a new name.
 MapObject* MapWorld::AddObject(MapObject* source, const char* name) {
     if (!source || source->m_world != this || FindObject(name)) return nullptr;
-    MapObject* object = sub_1403322e0(source, name, 0);
+    MapObject* object = source->Clone(name, 0);
     for (unsigned int i = 0; i < m_objects.size(); ++i) {
         if (!m_objects[i]) {
             m_objects[i] = object;
@@ -1031,7 +1020,7 @@ int MapWorld::Restart() {
         int i = 0;
         for (; i < num; ++i) {
             if (m_objects[i]) {
-                sub_140337650(m_objects[i], 0, 1, 0);
+                m_objects[i]->sub_140337650(0, 1, 0);
                 m_objects[i]->Reset(0);
                 m_objects[i]->Wake(0, 0);
             }
@@ -1144,7 +1133,7 @@ void MapWorld::Sort(int pass) {
                 int num = static_cast<int>(model->m_lod_distances.size());
                 for (int i = 0; i < num; ++i) {
                     MapModelNode* node = model->GetNode(i);
-                    if (node && sub_140336cd0(object, i) > 0) {
+                    if (node && object->GetDrawNum390(i) > 0) {
                         ++node->m_draw_nums[0];
                         key.node = node;
                         DrawLists::iterator found = last;
@@ -1168,7 +1157,7 @@ void MapWorld::Sort(int pass) {
                 } else {
                     for (int i = 0; i < num; ++i) {
                         MapModelNode* node = model->GetNode(i);
-                        if (node && sub_1403372a0(object, i) > 0) {
+                        if (node && object->GetDrawNum3a0(i) > 0) {
                             DrawLists::iterator last = m_draw_lists3a0.end();
                             DrawLists::iterator found = last;
                             ++node->m_draw_nums[1];
@@ -1295,7 +1284,7 @@ void MapWorld::DeleteRemoved(int deferred) {
     for (std::vector<MapObject*>::iterator it = m_objects.begin(); it != end; ++it, ++index) {
         MapObject* object = *it;
         if (object && (object->m_flags & 0x80000000)) {
-            if (deferred) sub_140333950(object, deferred);
+            if (deferred) object->ReleasePhysics(deferred);
             delete object;
             if (static_cast<unsigned int>(index) == m_objects.size() - 1) {
                 m_objects.pop_back();
@@ -1466,7 +1455,7 @@ int MapWorld::UpdateLoad() {
             int num = m_data->m_object_num;
             if (num > 0) {
                 do {
-                    m_objects.push_back(sub_1403328b0(this, m_data, m_load_index));
+                    m_objects.push_back(MapObject::Create(this, m_data, m_load_index));
                 } while (++m_load_index < num);
                 if (m_data->m_list_num == 0 &&
                     m_data->m_objects == static_cast<unsigned __int64>(m_data->m_collision_layers) + 0xfc) {

@@ -37,14 +37,12 @@ struct IMapDrawCallbackFunctor {
 
 // Bodies that are not part of this unit; the names carry the address.
 void* sub_1403030c0(MapPhysicsWorld* world, int kind);
-void sub_14031ea90(MapObjectModel* model, int channel, int arg1, int arg2);
 void sub_140c80c50(MapPhysicsWorld* physics, const MapBodyId* body, int arg3, int arg4, int arg5);
 void sub_140326690(MapWorld* world, void* arg1, int arg2, MapObject* object, void* arg3, void* arg4, int arg5, int arg6);
 void sub_1403334b0(MapObject* object, MapPhysicsWorld* world, int arg);
 void sub_14033e420(void* arg1, const void* arg2);
 MapEventData* sub_14033d830(const void* data);  // makes one from its record or from another
 void sub_140303920(MapPhysicsWorld* physics, MapBodyId body);
-void sub_14031efd0(MapObjectModel* model);  // the model moves its bones and parts
 int sub_140346050(const MapWorld* world, const MapObject* object);
 void sub_140309230(Eva::EmMatrix* out, const Eva::EmMatrix* matrix);  // the inverse
 void sub_140308c20(MapPhysicsWorld* physics, MapBodyId body, const MapVector4* transform);
@@ -56,13 +54,9 @@ void sub_140ab7e60(void* object);  // drops a reference
 int sub_1403205e0(MapObjectModel* model, MapObject* object, float dt, int arg);
 void sub_140320c10(MapObjectModel* model, float dt, int arg3, int arg4);
 void sub_14001f580(MapObjectModel* model, Eva::EmDrawContext* context, MapObject* object);  // empty
-void sub_14031d100(MapObjectModel* model, MapObject* object, int arg3, int arg4);
-void sub_14032a3c0(MapNode* node, void* arg2, void* arg3, void* arg4, void* arg5);
 void sub_140331db0(MapObject* object, void* arg2, void* arg3, void* arg4, void* arg5, const Eva::EmMatrix* matrix);
 // Whether the camera cannot see the points or the sphere around them.
 int sub_14033b3b0(const Eva::EmVector* points, int num, const Eva::EmVector& center, float radius, float far_z);
-int sub_140342b10(int kind);  // the bit of a material flag
-void sub_140342be0(MapWorld* world, void* context, GE::VertexBuffer* buffer);  // releases it later
 
 // Havok command that calls a functor back between two steps.
 struct MapCallbackCommand {
@@ -358,7 +352,7 @@ void MapObject::SetAnimation(int clip, float frame, float rate, int next_clip, f
 void MapObject::SetAnimationArgs(int arg1, int arg2) {
     for (int i = 0; i < m_model_num; ++i) {
         for (int j = 0; j < 2; ++j) {
-            sub_14031ea90(GetModel(i), j, arg1, arg2);
+            GetModel(i)->SetMotionType(j, arg1, arg2);
         }
     }
 }
@@ -367,12 +361,12 @@ void MapObject::SetAnimationArgs(int channel, int arg1, int arg2) {
     if (channel < 0) {
         for (int i = 0; i < m_model_num; ++i) {
             for (int j = 0; j < 2; ++j) {
-                sub_14031ea90(GetModel(i), j, arg1, arg2);
+                GetModel(i)->SetMotionType(j, arg1, arg2);
             }
         }
     } else {
         for (int i = 0; i < m_model_num; ++i) {
-            sub_14031ea90(GetModel(i), channel, arg1, arg2);
+            GetModel(i)->SetMotionType(channel, arg1, arg2);
         }
     }
 }
@@ -632,7 +626,7 @@ void MapObject::AttachModels(void* arg1, void* arg2, void* arg3, void* arg4) {
     if (m_flags & 0x40) {
         sub_140331db0(this, arg1, arg2, arg3, arg4, &Eva::EmMathConst::mIdentity);
     } else {
-        for (int i = 0; i < m_part_num; ++i) sub_14032a3c0(GetPart(i), arg1, arg2, arg3, arg4);
+        for (int i = 0; i < m_part_num; ++i) GetPart(i)->CreateAttachments(arg1, arg2, arg3, arg4);
     }
 }
 
@@ -740,7 +734,7 @@ void MapObject::OnCollectListJob(Job::HandlePrefix* job) {
 __forceinline void MapObject::DrawModel(Eva::EmDrawContext* context, int custom, void* arg3) {
     if ((m_flags & 0x10000) || !(m_flags & 0x40000000) || !m_unknown020) return;
     if (!arg3) context->SetFrustumCullingEnable(0, nullptr, nullptr);
-    int has_flag = HasMaterialFlag(sub_140342b10(1));
+    int has_flag = HasMaterialFlag(MapWorld::GetMaterialFlag(1));
     if (custom) {
         if (!has_flag && !(m_flags & 0x1000)) return;
     } else {
@@ -767,7 +761,7 @@ void MapObject::DrawSingle(Eva::EmDrawContext* context, int custom) {
         if (!HasShownModel()) return;
         model = GetModel(m_shown_model);
     }
-    sub_14031d100(model, this, 0x171, 0);
+    model->SelectParts(this, 0x171, 0);
     model->Draw(context, nullptr);
 }
 
@@ -778,7 +772,7 @@ void MapObject::DrawInstanced(Eva::EmDrawContext* context, int custom, void* arg
         if (!HasShownModel()) return;
         model = GetModel(m_shown_model);
     }
-    sub_14031d100(model, this, 0x171, 0);
+    model->SelectParts(this, 0x171, 0);
     if (custom) {
         model->DrawCustom(context, arg3);
     } else {
@@ -940,7 +934,7 @@ void MapObject::UpdateInstanceBuffer(void* context, GE::VertexBuffer** result, u
     if (*slot) old_count = (*slot)->GetCreationDesc().size / sizeof(Eva::EmMatrix);
     if (old_count != count) {
         if (*slot) {
-            sub_140342be0(m_world, context, *slot);
+            m_world->ReleaseBuffer(static_cast<Eva::EmDrawContext*>(context), *slot);
             *slot = nullptr;
         }
         GE::VertexBufferCreationDesc desc;
@@ -1184,7 +1178,7 @@ void MapObject::UpdateModelMatrix() {
         matrix = Multiply(m_matrix, mirror);
     }
     model->SetMatrix(matrix);
-    sub_14031efd0(model);
+    model->CalcBounds();
 }
 
 inline void SetRotationXYZ(Eva::EmMatrix* m, float x, float y, float z) {
@@ -1587,7 +1581,7 @@ void MapObject::UpdateView(Eva::EmCamera* camera, float rate, int lod, int only_
     MapObjectModel* model = FindModel(m_shown_model);
     if (!model) return;
     model->Update(this);
-    sub_14031efd0(model);
+    model->CalcBounds();
     if (!(m_flags & 0x40)) {
         model->UpdateLod(camera, rate, lod);
         if (model->IsUnknownB9a0()) return;
@@ -1689,7 +1683,7 @@ MapObject* MapObject::Clone(const char* name, int arg) {
             model->BindNodes(object, models->m_node_num);
             model->Update(object);
             model->m_unknown1b8 |= 0x1000;
-            sub_14031efd0(model);
+            model->CalcBounds();
         }
         m_world->AddFlags(0x80000000);
     }
@@ -1823,7 +1817,7 @@ MapObject* MapObject::Create(MapWorld* world, const MapData* map, int index) {
             model->BindNodes(object, models->m_node_num);
             model->Update(object);
             model->m_unknown1b8 |= 0x1000;
-            sub_14031efd0(model);
+            model->CalcBounds();
         }
     }
     if (IsPlain(object)) object->m_flags |= 0x80000;
@@ -1960,7 +1954,7 @@ inline GE::VertexBuffer* MapObject::UpdateDrawBuffer(Eva::EmDrawContext* context
     if (*slot) old_count = (*slot)->GetCreationDesc().size / sizeof(Eva::EmMatrix);
     if (old_count != count) {
         if (*slot) {
-            sub_140342be0(m_world, context, *slot);
+            m_world->ReleaseBuffer(context, *slot);
             *slot = nullptr;
         }
         GE::VertexBufferCreationDesc desc;
@@ -2113,7 +2107,7 @@ void MapObject::DrawList(Eva::EmDrawContext* context, int flags, const MapDrawCo
                         DrawPass(context, flags, color, &instances);
                     }
                     delete[] matrices;
-                    sub_140342be0(world, context, param.buffer);
+                    world->ReleaseBuffer(context, param.buffer);
                 } else {
                     delete[] matrices;
                     matrices = nullptr;
@@ -2269,7 +2263,7 @@ void MapObject::DrawShadowList(Eva::EmDrawContext* context, int custom, const Ma
                     MapModelInstances instances = {&param, lod};
                     Draw(context, custom, &instances);
                     room.Free(matrices);
-                    sub_140342be0(world, context, param.buffer);
+                    world->ReleaseBuffer(context, param.buffer);
                 } else {
                     room.Free(matrices);
                     matrices = nullptr;

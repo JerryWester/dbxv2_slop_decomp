@@ -36,8 +36,6 @@ struct MapDrawFlags {
     unsigned char m_unknown4;
 };
 MapObject* sub_14033a370(MapObjectList* list, int index, MapWorld* world);
-void sub_140333b40(MapObject* object, void* context, int flags, void* color);
-void sub_140333db0(MapObject* object, Eva::EmDrawContext* context, int flags, const MapDrawColor* color, int count);
 
 namespace Game {
 namespace Lobby {
@@ -301,7 +299,8 @@ void CMap::DrawObjectJob(Job::HandlePrefix* job) {
     context->GetGeDeviceContext()->SetColorBufferMask(7);
     const int flags = m_draw_flags;
     MapObject* object = static_cast<MapObject*>(job->GetTarget());
-    sub_140333b40(object, context, flags | (object->m_world->m_physics ? 0x800 : 0xa00), &color);
+    object->Collect(context, flags | (object->m_world->m_physics ? 0x800 : 0xa00),
+                    reinterpret_cast<const MapDrawColor*>(&color));
     device->PopPriority();
     job->Detach();
 }
@@ -331,7 +330,7 @@ void CMap::DrawObjectListJob(Job::HandlePrefix* job) {
             // GUESS: the second entry holds the number, not an object.
             count = static_cast<int>(reinterpret_cast<__int64>(list->at(1)));
         }
-        sub_140333db0(object, context, flags, reinterpret_cast<const MapDrawColor*>(&color), count);
+        object->DrawList(context, flags, reinterpret_cast<const MapDrawColor*>(&color), count);
     }
     device->PopPriority();
     job->Detach();
