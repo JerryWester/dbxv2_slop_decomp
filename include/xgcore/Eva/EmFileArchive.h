@@ -52,7 +52,13 @@ public:
     const EmFileArchiveEntry* Find(const char* path);
 
     EmCriticalSection m_cs;                                             // 0x008
-    int m_id;                                                           // 0x030 index and use count
+    union {
+        int m_id;                                                       // 0x030
+        struct {
+            unsigned short m_index;                                     // 0x030
+            unsigned short m_use_count;                                 // 0x032
+        };
+    };
     std::unique_ptr<IEmFileHandle, void (*)(IEmFileHandle*)> m_handle;  // 0x038
     std::vector<EmFileArchiveEntry>* m_entries;                         // 0x048 sorted
     char m_path[0x100];                                                 // 0x050

@@ -30,6 +30,9 @@ protected:
     // GUESS: name. Out of line (ICF 0x140043140, returns +0x08); called by
     // DBStpExpend::StateResult to detect the first update of a state.
     int GetPrevCount() const;
+    // GUESS: name. Out of line (ICF 0x1400431a0, returns +0x0c): milliseconds
+    // since the last RestartTimer(), compared as unsigned by its callers.
+    unsigned int GetElapsed() const;
     // GUESS: names. Step inside the current state, free for the derived class.
     // Out of line, folded into 0x1400433d0 and 0x140043410 (+0x10).
     int GetStep() const;

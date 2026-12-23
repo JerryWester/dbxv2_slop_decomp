@@ -80,8 +80,8 @@ const void* GetLoadedCharacterFileByPath(const CharacterFileTable* table, const 
     return getLoadedFileProperty<const void*, 4>(table, index);
 }
 
-std::size_t GetCharacterFileCount(const CharacterFileTable* table) {
-    return table->entries.size();
+unsigned int GetCharacterFileCount(const CharacterFileTable* table) {
+    return static_cast<unsigned int>(table->entries.size());
 }
 
 const CharacterFileEntry* GetCharacterFileEntry(const CharacterFileTable* table, unsigned int index) {

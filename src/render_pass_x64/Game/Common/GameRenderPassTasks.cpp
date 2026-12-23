@@ -16,11 +16,13 @@
 #include "Game/Common/GameRenderPass.h"
 #include "Game/Common/GrassActionManager.h"
 #include "Game/Common/MatrixProduct.h"
+#include "Game/Common/PortraitManager.h"
 #include "Game/Common/Scene.h"
 #include "Game/Common/SceneMaskStencilMCbFunctor.h"
 #include "Game/Common/System/RenderSettings.h"
 #include "MassPtcl/MassiveParticlesInterface.h"
 #include "PostFx/PostFxInterface.h"
+#include "RenderPass/CanvasHelper.h"
 #include "RenderPass/RenderPass.h"
 #include <cstring>
 
@@ -65,6 +67,8 @@ using Game::Common::GameRenderPassStateMgr;
 using Game::Common::GameRenderPassTargetState;
 using Game::Common::HUDCharaEdgeParam;
 using Game::Common::MatrixProduct;
+using Game::Common::RenderColorBufferId;
+using Game::Common::RenderDepthBufferId;
 using Game::Common::Scene;
 using Game::Common::SceneMaskStencilApplyingMCbFunctor;
 using Game::Common::SceneMaskStencilResetMCbFunctor;
@@ -2018,6 +2022,265 @@ void MakeMenuTaskStates(unsigned int) {
         state->CreateSamplers();
     }
     state->m_post.mode = 1;
+}
+
+// GUESS: names. Fills in what every canvas of the render pass sets.
+static __forceinline void setCanvasDesc(Eva::EmCanvasDesc& desc, int usage, int format, int size_mode,
+                                        unsigned int width, unsigned int height) {
+    desc.sample_type = (Eva::EmMultiSampleType)0;
+    desc.sample_quality = 0;
+    desc.usage = (Eva::EmCanvasUsageId)usage;
+    desc.format = (Eva::EmCanvasFormatId)format;
+    desc.size_mode = size_mode;
+    desc.width = width;
+    desc.height = height;
+}
+
+// Creates every canvas the render pass draws into. The size only falls back to
+// the screen's; nothing uses it afterwards. GUESS: name. The do-while and the
+// range checks follow from which Add calls the compiler expands: it weighs a
+// call by the loops and conditions around it.
+void CreateCanvases(int, unsigned int width, unsigned int height) {
+    if (!width && !height) {
+        width = IFramework::GetInstance()->GetScreenWidth();
+        height = IFramework::GetInstance()->GetScreenHeight();
+    }
+
+    CanvasHelperBase* helper = GetCanvasHelper();
+    do {
+        if (helper == &g_canvas_helper) break;
+        if (helper) helper->Release(false);
+        SetCanvasHelper(&g_canvas_helper);
+        g_canvas_helper.Create((RenderColorBufferId)0xfb, (RenderDepthBufferId)6);
+
+        GameRenderPass::InitConfig config = GameRenderPass::GetInstancePtr()->GetInitConfigCopy();
+        Game::Common::System::RenderSettingDesc settings;
+        Game::Common::System::RenderSettings::GetDesc(settings);
+
+        {
+            Eva::EmCanvasDesc desc;
+            setCanvasDesc(desc, 0, 0, 1, 0, 0);
+            g_canvas_helper.Add((RenderColorBufferId)0, "Main Scene", desc);
+            setCanvasDesc(desc, 0, 0, 1, 0, 0);
+            g_canvas_helper.Add((RenderColorBufferId)1, "Mrt Scene", desc);
+            setCanvasDesc(desc, 0, 0, 1, 0, 0);
+            g_canvas_helper.Add((RenderColorBufferId)2, "Tmp Scene", desc);
+            setCanvasDesc(desc, 0, 0, 1, 0, 0);
+            g_canvas_helper.Add((RenderColorBufferId)3, "Normal Map", desc);
+            setCanvasDesc(desc, 0, 0, 1, 0, 0);
+            g_canvas_helper.Add((RenderColorBufferId)4, "Velocity Map", desc);
+            setCanvasDesc(desc, 0, 1, 1, 0, 0);
+            g_canvas_helper.Add((RenderColorBufferId)5, "Depth Map PostFx", desc);
+            setCanvasDesc(desc, 0, 0, 1, 0, 0);
+            g_canvas_helper.Add((RenderColorBufferId)6, "HUD Chara Edgeline Map", desc);
+            setCanvasDesc(desc, 0, 0, 1, 0, 0);
+            g_canvas_helper.Add((RenderColorBufferId)7, "VFX Chara Edgeline Map", desc);
+            setCanvasDesc(desc, 0, 0, 1, 0, 0);
+            g_canvas_helper.Add((RenderColorBufferId)8, "Chara Sub Color", desc);
+            setCanvasDesc(desc, 0, 0, 1, 0, 0);
+            g_canvas_helper.Add((RenderColorBufferId)9, "Chara Sub MRT Color", desc);
+            setCanvasDesc(desc, 0, 0, 1, 0, 0);
+            g_canvas_helper.Add((RenderColorBufferId)10, "Far Bg Map", desc);
+            setCanvasDesc(desc, 2, 7, 1, 0, 0);
+            g_canvas_helper.Add((RenderDepthBufferId)0, "Main Depth", desc);
+            setCanvasDesc(desc, 2, 7, 1, 0, 0);
+            g_canvas_helper.Add((RenderDepthBufferId)5, "VFX Oblect", desc);
+            setCanvasDesc(desc, 2, 7, 1, 0, 0);
+            g_canvas_helper.Add((RenderDepthBufferId)1, "Velocity Depth", desc);
+
+            desc.sample_type = (Eva::EmMultiSampleType)0;
+            desc.sample_quality = 0;
+            desc.usage = (Eva::EmCanvasUsageId)0;
+            desc.format = (Eva::EmCanvasFormatId)1;
+            desc.size_mode = 0;
+            if (settings.unk0c) {
+                desc.width = 0x400 << settings.unk0c;
+                desc.height = 0x400 << settings.unk0c;
+            } else {
+                desc.width = 1;
+                desc.height = 1;
+            }
+            g_canvas_helper.Add((RenderColorBufferId)0xf1, "Chara Shadow", desc);
+            setCanvasDesc(desc, 0, 0, 0, 0x100, 0x100);
+            g_canvas_helper.Add((RenderColorBufferId)0xf2, "Grass Action Map", desc);
+
+            desc.sample_type = (Eva::EmMultiSampleType)0;
+            desc.sample_quality = 0;
+            desc.usage = (Eva::EmCanvasUsageId)2;
+            desc.format = (Eva::EmCanvasFormatId)9;
+            desc.size_mode = 0;
+            if (settings.unk0c) {
+                desc.width = 0x400 << settings.unk0c;
+                desc.height = 0x400 << settings.unk0c;
+            } else {
+                desc.width = 1;
+                desc.height = 1;
+            }
+            g_canvas_helper.Add((RenderDepthBufferId)4, "Chara Shadow Depth", desc);
+
+            for (unsigned int i = 0; i < 6; ++i) {
+                setCanvasDesc(desc, 0, 0, 1, 0, 0);
+                g_canvas_helper.Add((RenderColorBufferId)(0xe8 + i), "Dynamic Text Buffer", desc);
+            }
+            setCanvasDesc(desc, 0, 0, 1, 0, 0);
+            g_canvas_helper.Add((RenderColorBufferId)0xee, "Static Text Buffer", desc);
+            setCanvasDesc(desc, 0, 0, 1, 0, 0);
+            g_canvas_helper.Add((RenderColorBufferId)0xef, "Common 2D Buffer", desc);
+            setCanvasDesc(desc, 0, 0, 0, 2, 2);
+            g_canvas_helper.Add((RenderColorBufferId)0xf0, "Common Dummy", desc);
+            setCanvasDesc(desc, 0, 0, 2, 0, 0);
+            g_canvas_helper.Add((RenderColorBufferId)0xdd, "LowRez", desc);
+            setCanvasDesc(desc, 0, 0, 2, 0, 0);
+            g_canvas_helper.Add((RenderColorBufferId)0xde, "LowRez Mrt", desc);
+            setCanvasDesc(desc, 0, 1, 2, 0, 0);
+            g_canvas_helper.Add((RenderColorBufferId)0xdf, "LowRez Depth Pfx", desc);
+            if (settings.unk30) {
+                setCanvasDesc(desc, 4, 0, 0, 0x200, 0x200);
+                g_canvas_helper.Add((RenderColorBufferId)0xf9, "Noise HeightMap", desc);
+            }
+            setCanvasDesc(desc, 0, 0, 0, 640, 360);
+            if (settings.unk34 != 1) desc.height /= 8;
+            g_canvas_helper.Add((RenderColorBufferId)0xe0, "LowRez SSR Src Image", desc);
+            setCanvasDesc(desc, 0, 0, 0, 640, 360);
+            if (settings.unk34 != 1) desc.height /= 8;
+            g_canvas_helper.Add((RenderColorBufferId)0xe1, "LowRez SSR Result", desc);
+        }
+
+        {
+            std::vector<std::pair<int, Eva::EmCanvasDesc> > descs;
+            Game::Common::PortraitCanvasDesc portrait;
+            portrait.base_id = 0xac;
+            portrait.unk104 = 0xdb;
+            portrait.entries[0].size_mode = 2;
+            portrait.entries[0].width = 0;
+            portrait.entries[0].height = 0;
+            portrait.entries[0].num = 32;
+            portrait.entries[1].size_mode = 2;
+            portrait.entries[1].width = 0;
+            portrait.entries[1].height = 0;
+            portrait.entries[1].num = 8;
+            portrait.entries[2].size_mode = 0;
+            portrait.entries[2].width = 0x600;
+            portrait.entries[2].height = 0x300;
+            portrait.entries[2].num = 8;
+            Game::Common::PortraitManager::GetInstancePtr()->MakePortraitCanvasDesc(descs, portrait);
+
+            // Four canvases for each of the eight AT portraits, then one for each KO
+            // and HUD portrait.
+            int index = -1;
+            for (std::vector<std::pair<int, Eva::EmCanvasDesc> >::iterator it = descs.begin(); it != descs.end(); ++it) {
+                ++index;
+                if (index < 32) {
+                    if (index < 4)
+                        g_canvas_helper.Add((RenderColorBufferId)it->first, "PortraitAT1", it->second);
+                    else if (index < 8)
+                        g_canvas_helper.Add((RenderColorBufferId)it->first, "PortraitAT2", it->second);
+                    else if (index < 12)
+                        g_canvas_helper.Add((RenderColorBufferId)it->first, "PortraitAT3", it->second);
+                    else if (index < 16)
+                        g_canvas_helper.Add((RenderColorBufferId)it->first, "PortraitAT4", it->second);
+                    else if (index < 20)
+                        g_canvas_helper.Add((RenderColorBufferId)it->first, "PortraitAT5", it->second);
+                    else if (index < 24)
+                        g_canvas_helper.Add((RenderColorBufferId)it->first, "PortraitAT6", it->second);
+                    else if (index < 28)
+                        g_canvas_helper.Add((RenderColorBufferId)it->first, "PortraitAT7", it->second);
+                    else
+                        g_canvas_helper.Add((RenderColorBufferId)it->first, "PortraitAT8", it->second);
+                } else if (index >= 32 && index < 40) {
+                    if (index == 32)
+                        g_canvas_helper.Add((RenderColorBufferId)it->first, "PortraitKO1", it->second);
+                    else if (index == 33)
+                        g_canvas_helper.Add((RenderColorBufferId)it->first, "PortraitKO2", it->second);
+                    else if (index == 34)
+                        g_canvas_helper.Add((RenderColorBufferId)it->first, "PortraitKO3", it->second);
+                    else if (index == 35)
+                        g_canvas_helper.Add((RenderColorBufferId)it->first, "PortraitKO4", it->second);
+                    else if (index == 36)
+                        g_canvas_helper.Add((RenderColorBufferId)it->first, "PortraitKO5", it->second);
+                    else if (index == 37)
+                        g_canvas_helper.Add((RenderColorBufferId)it->first, "PortraitKO6", it->second);
+                    else if (index == 38)
+                        g_canvas_helper.Add((RenderColorBufferId)it->first, "PortraitKO7", it->second);
+                    else if (index == 39)
+                        g_canvas_helper.Add((RenderColorBufferId)it->first, "PortraitKO8", it->second);
+                } else if (index >= 40 && index < 48) {
+                    if (index == 40)
+                        g_canvas_helper.Add((RenderColorBufferId)it->first, "PortraitHUD1", it->second);
+                    else if (index == 41)
+                        g_canvas_helper.Add((RenderColorBufferId)it->first, "PortraitHUD2", it->second);
+                    else if (index == 42)
+                        g_canvas_helper.Add((RenderColorBufferId)it->first, "PortraitHUD3", it->second);
+                    else if (index == 43)
+                        g_canvas_helper.Add((RenderColorBufferId)it->first, "PortraitHUD4", it->second);
+                    else if (index == 44)
+                        g_canvas_helper.Add((RenderColorBufferId)it->first, "PortraitHUD5", it->second);
+                    else if (index == 45)
+                        g_canvas_helper.Add((RenderColorBufferId)it->first, "PortraitHUD6", it->second);
+                    else if (index == 46)
+                        g_canvas_helper.Add((RenderColorBufferId)it->first, "PortraitHUD7", it->second);
+                    else if (index == 47)
+                        g_canvas_helper.Add((RenderColorBufferId)it->first, "PortraitHUD8", it->second);
+                }
+            }
+        }
+
+        {
+            Eva::EmCanvasDesc desc;
+            setCanvasDesc(desc, 2, 7, 2, 0, 0);
+            g_canvas_helper.Add((RenderDepthBufferId)3, "LowRez Depth", desc);
+            setCanvasDesc(desc, 0, 0, 3, 0, 0);
+            g_canvas_helper.Add((RenderColorBufferId)0xdc, "Reflect", desc);
+            setCanvasDesc(desc, 0, 0, 3, 0, 0);
+            g_canvas_helper.Add((RenderColorBufferId)0xe2, "LowRezSmoke", desc);
+            setCanvasDesc(desc, 0, 0, 3, 0, 0);
+            g_canvas_helper.Add((RenderColorBufferId)0xe3, "LowRezSmoke Mrt", desc);
+            setCanvasDesc(desc, 0, 0, 3, 0, 0);
+            g_canvas_helper.Add((RenderColorBufferId)0xe4, "LowRezSmoke Temp", desc);
+            setCanvasDesc(desc, 0, 1, 3, 0, 0);
+            g_canvas_helper.Add((RenderColorBufferId)0xe5, "LowRezSmoke Depth Pfx", desc);
+            setCanvasDesc(desc, 0, 0, 3, 0, 0);
+            g_canvas_helper.Add((RenderColorBufferId)0xe6, "LowRez Aux Div4", desc);
+            setCanvasDesc(desc, 0, 0, 1, 0, 0);
+            g_canvas_helper.Add((RenderColorBufferId)0xe7, "HighRez Aux Full", desc);
+            setCanvasDesc(desc, 3, 7, 3, 0, 0);
+            g_canvas_helper.Add((RenderDepthBufferId)2, "Small Depth", desc);
+        }
+
+        {
+            std::vector<std::pair<int, Eva::EmCanvasDesc> > descs;
+            int last = 0xaa;
+            if (config.unk04 >= 0) last = config.unk04 + 10 <= last ? config.unk04 + 10 : last;
+            DynToon::DynToonRendererInterface::GetInstancePtr()->MakeDynToonCanvasDesc(11, last, descs);
+            for (std::vector<std::pair<int, Eva::EmCanvasDesc> >::iterator it = descs.begin(); it != descs.end(); ++it)
+                g_canvas_helper.Add((RenderColorBufferId)it->first, "", it->second);
+        }
+
+        {
+            Game::Common::SceneColorPaletteManager& palette = GameRenderPass::GetInstancePtr()->GetColorPaletteManager();
+            Eva::EmCanvasDesc desc;
+            desc.usage = (Eva::EmCanvasUsageId)0;
+            desc.format = (Eva::EmCanvasFormatId)0;
+            desc.size_mode = 0;
+            desc.width = 0;
+            desc.height = 0;
+            desc.sample_type = (Eva::EmMultiSampleType)0;
+            desc.sample_quality = 0;
+            palette.MakeColorPaletteCanvasDesc(desc);
+            g_canvas_helper.Add((RenderColorBufferId)0xab, "Common Color Palette", desc);
+            palette.RegisterCanvas(colorBuffer(0xab));
+        }
+
+        {
+            Eva::EmCanvasDesc desc;
+            setCanvasDesc(desc, 0, 0, 1, 0, 0);
+            for (int i = 0xf3; i < 0xf6; ++i) g_canvas_helper.Add((RenderColorBufferId)i, "Main Frame", desc);
+            setCanvasDesc(desc, 0, 0, 1, 0, 0);
+            for (int i = 0xf6; i < 0xf8; ++i) g_canvas_helper.Add((RenderColorBufferId)i, "Main Frame Capture", desc);
+            for (int i = 0xf6; i < 0xf8; ++i)
+                GameRenderPass::GetInstancePtr()->FrameCapture().AddCanvasInfo(colorBuffer(i));
+        }
+    } while (0);
 }
 
 void MakeCommonTaskStates(unsigned int flags) {

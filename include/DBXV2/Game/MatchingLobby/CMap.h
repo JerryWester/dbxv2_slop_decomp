@@ -1,26 +1,15 @@
 #pragma once
 #include <vector>
+#include "Eva/EmMath.h"
+#include "Game/Lobby/CSingleton.h"
 #include "ao/SysMsg.h"
 #include "XG/Heap.h"
 #include "XG/Monitor.h"
 
 namespace XG {
+class MapWorld;
+
 namespace Game {
-
-namespace Lobby {
-template <class T>
-class CSingleton {
-public:
-    virtual ~CSingleton() {}
-
-    // Creates the object on first use (0x1402fe050 for Lobby::CMap).
-    static T* GetInstance() {
-        if (!s_instance) s_instance = new (nullptr, -1, nullptr) T;
-        return s_instance;
-    }
-    static T* s_instance;
-};
-}  // namespace Lobby
 
 namespace MatchingLobby {
 
@@ -64,7 +53,28 @@ public:
 
 class CMap : public Lobby::CSingleton<CMap> {
 public:
+    CMap();  // 0x1404575c0
     virtual ~CMap();
+
+    // The same questions as Lobby::CMap answers, behind Lobby::CMapAdaptor. GUESS: names and types.
+    void sub_14001f580(void* arg);             // 0x14001f580 (folded) does nothing
+    Eva::EmVector sub_140458a60();             // 0x140458a60
+    Eva::EmVector sub_140458a80();             // 0x140458a80
+    int sub_140458a90(const char* name);       // 0x140458a90
+    int GetMapId() const;                      // 0x140458be0
+    MapWorld* GetMap() const;                  // 0x140458bf0
+    int GetMapNumber() const;                  // 0x140458c20
+    int sub_140458c40() const;                 // 0x140458c40
+    MapWorld* GetLayer(int id) const;          // 0x140458c60
+    void* sub_140458c80() const;               // 0x140458c80
+    int GetPlace(const int& id, const char* name, Eva::EmVector* position, float* angle, int use_id) const;  // 0x140458e50
+    int sub_140458f80(int arg);                // 0x140458f80
+    int sub_140458fb0(void* arg1, void* arg2);  // 0x140458fb0 uses a Havok hit collector
+    int sub_14001fa10(int arg);                // 0x14001fa10 (folded) 1
+    int sub_140459350(const char* name);       // 0x140459350
+    int IsOutdoor(int id) const;               // 0x14001f590 (folded) 0
+    int IsReady() const;                       // 0x140459510
+    int CastRay(const Eva::EmVector* start, const Eva::EmVector* end, int layer, Eva::EmVector* normal, void* arg5, void* arg6);  // 0x14045a0e0
 
 private:
     void Finalize();  // sub_140457e60

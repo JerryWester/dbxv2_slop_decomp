@@ -575,8 +575,8 @@ int Scene::IsCharaSubBufferDrawType(CharaSubBufferDrawParam::DrawType type) cons
 
 int Scene::IsCharaSubBufferDraw() const {
     int result = 0;
+    CharaSubBufferDrawParam param;
     for (unsigned int i = 0; i < 32; ++i) {
-        CharaSubBufferDrawParam param;
         GetCharaSubBufferDraw(i, param);
         if (param.draw_type != 0 || param.back_type != CharaSubBufferDrawParam::BACK_TYPE_NONE) {
             result = 1;

@@ -6,6 +6,144 @@
 namespace XG {
 namespace Eva {
 
+namespace {
+
+inline float toFloat(float value) { return value; }
+inline float toFloat(EmHalf value) {
+    union {
+        struct {
+            unsigned int mantissa : 10;
+            unsigned int exponent : 5;
+            unsigned int sign : 1;
+        };
+        unsigned int bits;
+    } half;
+    union {
+        struct {
+            unsigned int mantissa : 23;
+            unsigned int exponent : 8;
+            unsigned int sign : 1;
+        };
+        unsigned int bits;
+        float number;
+    } result;
+    half.bits = value.bits;
+    if ((half.bits & 0x7fff) == 0) {
+        result.bits = half.bits << 16;
+    } else {
+        int exponent = half.exponent;
+        exponent -= 15;
+        exponent += 127;
+        result.bits = 0;
+        result.sign = half.sign;
+        result.exponent = exponent;
+        result.mantissa = half.mantissa << 13;
+    }
+    return result.number;
+}
+
+// A curve before anything is known about it: t runs from 0 to 65536.
+const float kInitialCurve[] = {
+    0.0f, 0.0f, 0.0f, 1.0f,  // p0
+    0.0f, 0.0f, 0.0f, 0.0f,  // m0
+    0.0f, 0.0f, 0.0f, 0.0f,  // t0
+    0.0f, 0.0f, 0.0f, 1.0f,  // p1
+    0.0f, 0.0f, 0.0f, 0.0f,  // m1
+    65536.0f, 65536.0f, 65536.0f, 65536.0f,  // t1
+    0.0f, 0.0f, 0.0f, 0.0f,
+};
+static_assert(sizeof(kInitialCurve) == sizeof(EmFunctionCurve), "EmFunctionCurve size");
+
+// Hermite interpolation of a segment at t.
+__forceinline __m128 efcHermite(const EmFunctionCurve* curve, const EmVector& t) {
+    __m128 dt = _mm_sub_ps(curve->t1.v, curve->t0.v);
+    __m128 d = _mm_sub_ps(t.v, curve->t0.v);
+    __m128 s = _mm_div_ps(d, dt);
+    __m128 dp = _mm_sub_ps(curve->p0.v, curve->p1.v);
+    __m128 s1 = _mm_sub_ps(s, EmMathConst::vOne.v);
+    __m128 ss = _mm_mul_ps(s, s);
+    __m128 sds1 = _mm_mul_ps(_mm_mul_ps(s, d), s1);
+    __m128 s1d = _mm_mul_ps(s1, d);
+    __m128 coefficient = _mm_sub_ps(_mm_add_ps(s1, s1), EmMathConst::vOne.v);
+    __m128 value = _mm_add_ps(curve->p0.v,
+                              _mm_mul_ps(_mm_mul_ps(coefficient, ss), dp));
+    value = _mm_add_ps(value, _mm_mul_ps(_mm_sub_ps(sds1, s1d), curve->m0.v));
+    return _mm_add_ps(value, _mm_mul_ps(curve->m1.v, sds1));
+}
+
+// Finds the last key that is not after the frame.
+template <class Frame>
+__forceinline void findKeys(EmMotionKeyPair* key, const EmMotionTrack* track, int frame) {
+    const Frame* frames = track->GetFrames<Frame>();
+    int begin = 0;
+    int end = track->key_count;
+    for (;;) {
+        key->index[0] = begin + ((end - begin - 1) >> 1);
+        int before = frames[key->index[0]] - frame;
+        int after = frames[key->index[0] + 1] - frame;
+        if (before * after < 0 || before == 0) break;
+        if (before < 0)
+            begin = key->index[0] + 1;
+        else
+            end = key->index[0];
+    }
+    key->index[1] = key->index[0] + 1;
+    key->frame[0] = frames[key->index[0]];
+    key->frame[1] = frames[key->index[1]];
+}
+
+}  // namespace
+
+// The place of a value and the number of tangents behind it.
+struct EmMotionWideIndex {
+    unsigned int place : 30;
+    unsigned int tangents : 2;
+};
+struct EmMotionIndex {
+    unsigned short place : 14;
+    unsigned short tangents : 2;
+};
+
+// Reads one axis of a segment.
+template <class Value, class Index>
+void readSegment(EmFunctionCurve* curve, const Value* values, const EmMotionTrack* track, const EmMotionKeyPair* key) {
+    unsigned char flags = track->flags;
+    const Index* indices = track->GetIndices<Index>();
+    int axis = flags & EmMotionTrack::FLAG_AXIS;
+    int first = key->index[0];
+    int second = key->index[1];
+    unsigned int first_place = indices[first].place;
+    unsigned int second_place = indices[second].place;
+    curve->flags |= flags;
+    (&curve->t0.x)[flags & EmMotionTrack::FLAG_AXIS] = key->frame[0];
+    (&curve->t1.x)[flags & EmMotionTrack::FLAG_AXIS] = key->frame[1];
+    (&curve->p0.x)[axis] = toFloat(values[first_place]);
+    (&curve->p1.x)[axis] = toFloat(values[second_place]);
+    (&curve->m0.x)[axis] = indices[first].tangents ? toFloat(values[first_place + indices[first].tangents]) : 0.0f;
+    (&curve->m1.x)[axis] = indices[second].tangents ? toFloat(values[second_place + 1]) : 0.0f;
+}
+
+namespace {
+
+template <class Value>
+__forceinline void readTrack(EmFunctionCurve* curve, const Value* values, const EmMotionTrack* track,
+                             const EmMotionKeyPair* key) {
+    if (track->flags & EmMotionTrack::FLAG_WIDE_INDEX)
+        readSegment<Value, EmMotionWideIndex>(curve, values, track, key);
+    else
+        readSegment<Value, EmMotionIndex>(curve, values, track, key);
+}
+
+}  // namespace
+
+// Expands half floats.
+void HalfToFloat(float* out, const unsigned short* in, unsigned int count) {
+    for (unsigned int i = 0; i < count; ++i) {
+        EmHalf half = {*in++};
+        *out++ = toFloat(half);
+    }
+}
+
 EmMotion::EmMotion(EMA_MOTIONTYPE type) {
     m_header = nullptr;
     m_motion_table = nullptr;
@@ -72,6 +210,111 @@ void EmMotion::Release() {
     m_node_names = nullptr;
 }
 
+namespace {
+
+// The first track of a node, or -1.
+inline int searchTrack(const EmMotionInfo* info, int node) {
+    for (int i = 0; i < info->track_count; ++i) {
+        if (info->GetTrack(i)->value_index == node) return i;
+    }
+    return -1;
+}
+
+__forceinline void readTrack(EmFunctionCurve* curve, const EmMotionInfo* info, const EmMotionTrack* track,
+                             const EmMotionKeyPair* key) {
+    if (track->flags & EmMotionTrack::FLAG_WIDE_INDEX) {
+        if (info->flags & 1)
+            readSegment<EmHalf, EmMotionWideIndex>(curve, info->GetValues<EmHalf>(), track, key);
+        else
+            readSegment<float, EmMotionWideIndex>(curve, info->GetValues<float>(), track, key);
+    } else {
+        if (info->flags & 1)
+            readSegment<EmHalf, EmMotionIndex>(curve, info->GetValues<EmHalf>(), track, key);
+        else
+            readSegment<float, EmMotionIndex>(curve, info->GetValues<float>(), track, key);
+    }
+}
+
+template <class Frame>
+__forceinline void lastKeys(EmMotionKeyPair* key, const EmMotionTrack* track) {
+    const Frame* frames = track->GetFrames<Frame>();
+    key->frame[0] = frames[key->index[0]];
+    key->frame[1] = frames[key->index[1]];
+}
+
+}  // namespace
+
+// The base node's translation at the last key but one.
+void EmMotion::GetTailTranslation(EmVector& out) const {
+    out = EmMathConst::vW;
+    if (!m_info) return;
+    int node = m_base_node_index;
+    if (node < 0) return;
+    int i = searchTrack(m_info, node);
+    if (i < 0) return;
+    // As in the DLL: p0 is only set for the axes that have a track.
+    EmFunctionCurve curve;
+    curve.p1 = EmMathConst::vW;
+    for (; i < m_info->track_count; ++i) {
+        const EmMotionTrack* track = m_info->GetTrack(i);
+        if (track->value_index != node) break;
+        if (track->component != 0) continue;
+        EmMotionKeyPair key;
+        key.index[0] = track->key_count - 2;
+        key.index[1] = key.index[0] + 1;
+        if (track->flags & EmMotionTrack::FLAG_WIDE_FRAME)
+            lastKeys<unsigned short>(&key, track);
+        else
+            lastKeys<unsigned char>(&key, track);
+        readTrack(&curve, m_info, track, &key);
+    }
+    out = curve.p0;
+}
+
+// A node's translation at the current frame.
+void EmMotion::GetNodeTranslation(EmVector& out, int node) const {
+    out = EmMathConst::vW;
+    if (!m_info || node < 0 || node >= m_node_count) return;
+    if (m_calculated) {
+        out = reinterpret_cast<const EmVector*>(m_values->data)[m_values->stride * node + 1];
+        return;
+    }
+    int i = searchTrack(m_info, node);
+    if (i < 0) return;
+    unsigned int fix_frame = m_fix_frame;
+    EmFunctionCurve curve;
+    memcpy(&curve, kInitialCurve, sizeof(curve));
+    float frame = (float)(fix_frame & 0xffff) / 65535.0f + (float)(fix_frame >> 16);
+    for (; i < m_info->track_count; ++i) {
+        const EmMotionTrack* track = m_info->GetTrack(i);
+        if (track->value_index != node) break;
+        if (track->component != 0) continue;
+        EmMotionKeyPair key;
+        if (track->flags & EmMotionTrack::FLAG_WIDE_FRAME)
+            findKeys<unsigned short>(&key, track, static_cast<unsigned short>(fix_frame >> 16));
+        else
+            findKeys<unsigned char>(&key, track, static_cast<unsigned short>(fix_frame >> 16));
+        readTrack(&curve, m_info, track, &key);
+    }
+    switch (m_method) {
+    case 0: {
+        EmVector t;
+        t.x = t.y = t.z = t.w = frame;
+        out.v = efcHermite(&curve, t);
+        break;
+    }
+    case 4:
+        out = curve.p0;
+        break;
+    case 8: {
+        EmVector t;
+        t.x = t.y = t.z = t.w = frame;
+        out = (curve.p1 - curve.p0) * (t - curve.t0) / (curve.t1 - curve.t0) + curve.p0;
+        break;
+    }
+    }
+}
+
 // Flips a float's sign through its bits rather than with a float negate.
 static inline void FlipSign(float& value) {
     float copy = value;
@@ -126,6 +369,149 @@ int EmMotion::Mirroring() {
         m_unk84 = 1;
     }
     return 1;
+}
+
+void QuatSlerp(EmVector* out, const EmVector* a, const EmVector* b, float t);
+void QuatToEuler(const EmQuat* q, float* x, float* y, float* z);
+// GUESS: name. Turns v by the rotation. sub_180011720
+void RotateVector(EmVector* v, const EmQuat* rotation);
+
+namespace {
+
+// An EmMotionValue of a node.
+struct EmMergeValue {
+    enum {
+        LOCAL_TRANSLATION = 1,
+        LOCAL_ROTATION = 2,
+        LOCAL_SCALE = 4,
+        BASE_TRANSLATION = 0x10000,
+        BASE_ROTATION = 0x20000,
+        BASE_SCALE = 0x40000,
+        TRANSLATION = LOCAL_TRANSLATION | BASE_TRANSLATION,
+        ROTATION = LOCAL_ROTATION | BASE_ROTATION,
+        SCALE = LOCAL_SCALE | BASE_SCALE,
+    };
+
+    unsigned int flags;    // 0x00
+    int valid;             // 0x04
+    unsigned char unk08[8];
+    EmVector translation;  // 0x10
+    EmVector rotation;     // 0x20 in degrees
+    EmVector scale;        // 0x30
+};
+
+const float kToRadians = 3.14159265f / 180.0f;
+const float kToDegrees = 180.0f / 3.14159265f;
+
+inline __m128 mergeAdd(const EmVector& a, const EmVector& b) {
+    return _mm_add_ps(_mm_load_ps(&a.x), _mm_load_ps(&b.x));
+}
+inline __m128 mergeSub(const EmVector& a, const EmVector& b) {
+    return _mm_sub_ps(_mm_load_ps(&a.x), _mm_load_ps(&b.x));
+}
+inline __m128 mergeScale(float factor, const EmVector& a) {
+    EmVector factors(factor, factor, factor, factor);
+    return _mm_mul_ps(_mm_load_ps(&factors.x), _mm_load_ps(&a.x));
+}
+// to for 0, from for 1.
+inline __m128 mergeBlend(const EmVector& to, const EmVector& from, float t) {
+    return _mm_add_ps(_mm_mul_ps(mergeSub(from, to), _mm_set1_ps(t)), _mm_load_ps(&to.x));
+}
+
+}  // namespace
+
+// Blends the values of src into the ones of dst, node by node. A value that
+// only src has is taken over if the setup allows it. The bits from 16 on mark
+// values that are relative to the base node.
+void EmMotion::merge(const EmMergeSetup* setup) {
+    EmMotionValueContainer<EmMotionValue>* dst = setup->dst;
+    EmMotionValueContainer<EmMotionValue>* src = setup->src;
+    const IEmNodeMap* map = setup->node_map;
+    const EmQuat& rotation = reinterpret_cast<const EmQuat&>(setup->v00);
+    for (int i = 0; i < setup->node_count; ++i) {
+        int node = setup->nodes ? setup->nodes[i] : i;
+        int src_node = map->Map(node);
+        if (src_node < 0) continue;
+        EmMergeValue* own = reinterpret_cast<EmMergeValue*>(reinterpret_cast<EmVector*>(dst->data) + dst->stride * node);
+        const EmMergeValue* other =
+            reinterpret_cast<const EmMergeValue*>(reinterpret_cast<EmVector*>(src->data) + src->stride * src_node);
+        if (other->valid) own->valid |= 2;
+        const unsigned int src_flags = other->flags;
+        const unsigned int own_flags = own->flags;
+        const unsigned int both = src_flags & own_flags;
+
+        if (setup->base_node == node) {
+            own->translation = setup->base;
+        } else if (src_flags & EmMergeValue::TRANSLATION) {
+            if (both & EmMergeValue::BASE_TRANSLATION) {
+                EmVector offset, own_offset;
+                offset.v = mergeSub(other->translation, setup->src_base);
+                own_offset.v = mergeSub(own->translation, setup->dst_base);
+                EmQuat vector;
+                vector.v = _mm_setr_ps(offset.x, offset.y, offset.z, 0.0f);
+                EmQuat inverse;
+                inverse.v = _mm_setr_ps(-rotation.x, -rotation.y, -rotation.z, rotation.w);
+                EmQuat turned = rotation;
+                vector = turned *= vector;
+                const EmVector& result = reinterpret_cast<const EmVector&>(vector *= inverse);
+                own->translation.v = mergeBlend(result, own_offset, setup->weight);
+                own->translation.v = mergeAdd(setup->base, own->translation);
+            } else if (both & EmMergeValue::LOCAL_TRANSLATION) {
+                own->translation.v = mergeBlend(other->translation, own->translation, setup->weight);
+            } else if (setup->unk78 && !(own_flags & EmMergeValue::TRANSLATION)) {
+                own->translation = other->translation;
+                if (src_flags & EmMergeValue::BASE_TRANSLATION) {
+                    own->translation.v = mergeSub(own->translation, setup->src_base);
+                    RotateVector(&own->translation, &rotation);
+                    own->translation.v = mergeAdd(setup->base, own->translation);
+                }
+                own->flags |= src_flags & EmMergeValue::TRANSLATION;
+            }
+            own->translation.w = 1.0f;
+        }
+
+        if (src_flags & EmMergeValue::ROTATION) {
+            EmVector angles;
+            if (both & EmMergeValue::ROTATION) {
+                EmQuat to, from;
+                angles.v = mergeScale(kToRadians, own->rotation);
+                EmVector other_angles;
+                other_angles.v = mergeScale(kToRadians, other->rotation);
+                to.FromEuler(angles.x, angles.y, angles.z);
+                from.FromEuler(other_angles.x, other_angles.y, other_angles.z);
+                if (both & EmMergeValue::BASE_ROTATION) {
+                    EmQuat base = rotation;
+                    from = base *= from;
+                }
+                QuatSlerp(reinterpret_cast<EmVector*>(&to), reinterpret_cast<const EmVector*>(&from),
+                          reinterpret_cast<const EmVector*>(&to), setup->weight);
+                QuatToEuler(&to, &angles.x, &angles.y, &angles.z);
+                own->rotation.v = mergeScale(kToDegrees, angles);
+            } else if (setup->unk78 && !(own_flags & EmMergeValue::ROTATION)) {
+                if (src_flags & EmMergeValue::BASE_ROTATION) {
+                    EmQuat from;
+                    angles.v = mergeScale(kToRadians, other->rotation);
+                    from.FromEuler(angles.x, angles.y, angles.z);
+                    EmQuat base = rotation;
+                    from = base *= from;
+                    QuatToEuler(&from, &angles.x, &angles.y, &angles.z);
+                    own->rotation.v = mergeScale(kToDegrees, angles);
+                } else {
+                    own->rotation = other->rotation;
+                }
+                own->flags |= src_flags & EmMergeValue::ROTATION;
+            }
+        }
+
+        if (src_flags & EmMergeValue::SCALE) {
+            if (both & EmMergeValue::SCALE) {
+                own->scale.v = mergeBlend(other->scale, own->scale, setup->weight);
+            } else if (setup->unk78 && !(own_flags & EmMergeValue::SCALE)) {
+                own->scale.v = mergeBlend(other->scale, EmMathConst::vOne, setup->weight);
+                own->flags |= src_flags & EmMergeValue::SCALE;
+            }
+        }
+    }
 }
 
 int EmMotion::Merge(const EmMotion* src, float weight, unsigned int flags) {
@@ -428,14 +814,41 @@ void EmMotion::Copy(const EmMotion* src) {
     m_values = m_buffers[m_buffer_index];
 }
 
+template <class Value>
+void EmMotion::efcSetup() {
+    unsigned int fix_frame = m_fix_frame;
+    int whole = fix_frame >> 16;
+    float frame = (float)(fix_frame & 0xffff) / 65535.0f + (float)(fix_frame >> 16);
+    const Value* values = m_info->GetValues<Value>();
+    for (int i = 0; i < m_info->track_count; ++i) {
+        EmFunctionCurve* curve = &m_curves[m_curve_count];
+        const EmMotionTrack* track = m_info->GetTrack(i);
+        if (m_curve_count < 0 || curve->value_index != track->value_index || curve->component != track->component) {
+            ++curve;
+            ++m_curve_count;
+            memcpy(curve, kInitialCurve, sizeof(*curve));
+            curve->frame = frame;
+            curve->value_index = track->value_index;
+            curve->component = track->component;
+        }
+        EmMotionKeyPair key;
+        if (track->flags & EmMotionTrack::FLAG_WIDE_FRAME)
+            findKeys<unsigned short>(&key, track, whole);
+        else
+            findKeys<unsigned char>(&key, track, whole);
+        readTrack(curve, values, track, &key);
+    }
+    ++m_curve_count;
+}
+
 void EmMotion::extractFunctionCurve() {
     memset(m_values->data, 0, m_values->stride * m_values->count * 16);
     m_curve_count = -1;
     if (m_info) {
         if (m_info->flags & 1)
-            efcSetupBlend();
+            efcSetup<EmHalf>();
         else
-            efcSetupDirect();
+            efcSetup<float>();
         efcCalcCurve();
     }
 }
@@ -469,19 +882,7 @@ __forceinline void EmMotion::efcCalcCurveByHermite() {
     t.x = t.y = t.z = t.w = curve->frame;
     do {
         EmVector* rec = efcValue(curve);
-        __m128 dt = _mm_sub_ps(curve->t1.v, curve->t0.v);
-        __m128 d = _mm_sub_ps(t.v, curve->t0.v);
-        __m128 s = _mm_div_ps(d, dt);
-        __m128 dp = _mm_sub_ps(curve->p0.v, curve->p1.v);
-        __m128 s1 = _mm_sub_ps(s, EmMathConst::vOne.v);
-        __m128 ss = _mm_mul_ps(s, s);
-        __m128 sds1 = _mm_mul_ps(_mm_mul_ps(s, d), s1);
-        __m128 s1d = _mm_mul_ps(s1, d);
-        __m128 coefficient = _mm_sub_ps(_mm_add_ps(s1, s1), EmMathConst::vOne.v);
-        __m128 value = _mm_add_ps(curve->p0.v,
-                                  _mm_mul_ps(_mm_mul_ps(coefficient, ss), dp));
-        value = _mm_add_ps(value, _mm_mul_ps(_mm_sub_ps(sds1, s1d), curve->m0.v));
-        rec[curve->component + 1].v = _mm_add_ps(value, _mm_mul_ps(curve->m1.v, sds1));
+        rec[curve->component + 1].v = efcHermite(curve, t);
         efcMark(rec, curve);
         ++curve;
     } while (--n > 0);
@@ -499,6 +900,29 @@ void EmMotion::efcCalcCurve() {
 void EmMotion::workAfterCalcLight() {
     EmMotionValue* value = m_values->data;
     if (value->flags & 0x20002) value->v1.v = _mm_sub_ps(value->v1.v, value->v0.v);
+}
+
+// Places the values behind the container, in the given storage or on the heap.
+template <class T>
+EmMotionValueContainer<T>* EmMotionValueContainer<T>::Instantiate(const char*, int, const char*, int count, int stride,
+                                                                  void* heap) {
+    if (heap) {
+        EmMotionValueContainer* container = static_cast<EmMotionValueContainer*>(heap);
+        container->data = reinterpret_cast<T*>((reinterpret_cast<size_t>(container + 1) + 15) & ~static_cast<size_t>(15));
+        container->count = count;
+        container->stride = stride;
+        container->use_heap = 0;
+        return container;
+    }
+    size_t size = (static_cast<size_t>(count) * stride + 2) * sizeof(EmVector);
+    EmMotionValueContainer* container = reinterpret_cast<EmMotionValueContainer*>(XG_NEW_ALIGNED(16) char[size]);
+    if (container) {
+        container->data = reinterpret_cast<T*>((reinterpret_cast<size_t>(container + 1) + 15) & ~static_cast<size_t>(15));
+        container->count = count;
+        container->stride = stride;
+        container->use_heap = 1;
+    }
+    return container;
 }
 
 }  // namespace Eva

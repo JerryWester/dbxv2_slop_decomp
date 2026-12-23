@@ -27,26 +27,6 @@ extern int g_141495200;
 extern __int64 g_141587a30;
 extern int g_141587a38;
 
-// A table of the Havok world: shape -> reference counted object.
-struct MapShapeTable {
-    struct Entry {
-        void* key;
-        void* value;
-    };
-    struct Map {
-        int FindKey(void* const* key) const;  // 0x140ad8f40
-
-        Entry* m_entries;  // +0x0
-        int m_size;        // +0x8
-        int m_last;        // +0xc
-    };
-
-    void Remove(void* shape);  // 0x140caac30
-
-    unsigned char m_unknown00[0x40];
-    Map m_map;  // +0x40
-};
-
 // Bodies that are not part of this unit; the names carry the address.
 void* sub_1403030c0(MapPhysicsWorld* world, int kind);
 void sub_14020ef00(MapPhysicsWorld* world);
@@ -56,13 +36,7 @@ void sub_140308290(MapPhysicsWorld* world);
 int sub_140309f50(int arg);
 void sub_140309230(EmMatrix* out, const EmMatrix* matrix);  // inverse of a rigid transform
 int sub_1403311b0(const EmMatrix& a, const EmMatrix& b);   // equal
-void sub_140323960(MapModelNode* node);
 void sub_140333950(MapObject* object, int arg);
-void sub_140333b40(MapObject* object, void* arg1, int arg2, void* arg3);
-void sub_140334d10(MapObject* object, void* arg1, int arg2, int arg3);
-int sub_140336d20(const MapObjectData* data, const MapShapeId& shape, int arg);
-int sub_1403374a0(MapObject* object);
-int sub_140337510(MapObject* object);
 void sub_140338ac0(MapObject* object, const EmMatrix& matrix, int arg);
 void sub_140339090(MapObject* object, void* animation, float rate, int arg3, int arg4, int arg5);
 void sub_140339550(MapObject* object, void* animation, float rate, int arg3, int arg4, int arg5);
@@ -70,16 +44,11 @@ void sub_140339650(MapObject* object, float dt, unsigned int timer_flags, int ar
 void sub_140339f50(MapObject* object, float dt, int arg);
 MapObject* sub_14033a370(MapObjectList* list, int index, MapWorld* world);
 void sub_14033b880(void* animation, float time);
-void sub_1403314a0(MapObjectJobs* jobs, int kind);
-int sub_1403314d0(MapObjectJobs* jobs, int kind);
-void sub_140331ae0(MapObjectJobs* jobs, int kind, Job::HandlePrefix* job);
 
 extern int g_1415877c8;  // set while the map files are owned by someone else
 void sub_14030fa50(MapPhysicsWorld* physics, MapBodyId body, void* user_data, int arg4, int arg5);
 void sub_14030fb20(const char* path, char** name, const char** world_name);  // splits "world/name"
 MapObject* sub_1403322e0(MapObject* source, const char* name, int arg);      // a copy
-void sub_140323360(MapModelNode* node);
-void sub_140331450(MapObjectJobs* jobs);
 int sub_140336cd0(MapObject* object, int node);
 int sub_1403372a0(MapObject* object, int node);
 void sub_140337650(MapObject* object, int arg2, int arg3, int arg4);
@@ -185,33 +154,33 @@ int MapWorld::AttachPhysics(MapPhysicsWorld* physics, int arg, unsigned __int64 
 
 void MapWorld::ForwardToObjects3b40(void* arg1, int arg2, void* arg3) {
     std::for_each(m_objects.begin(), m_objects.end(), [=](MapObject* object) {
-        if (object) sub_140333b40(object, arg1, arg2, arg3);
+        if (object) object->Collect(static_cast<Eva::EmDrawContext*>(arg1), arg2, static_cast<const MapDrawColor*>(arg3));
     });
 }
 
 void MapWorld::ForwardFlagged4d10(void* arg) {
     std::for_each(m_objects.begin(), m_objects.end(), [=](MapObject* object) {
-        if (object && (object->m_flags & 0x40000000)) sub_140334d10(object, arg, 0, 0);
+        if (object && (object->m_flags & 0x40000000)) object->Draw(static_cast<Eva::EmDrawContext*>(arg), 0, nullptr);
     });
 }
 
 void MapWorld::ForwardAll4d10(void* arg) {
     std::for_each(m_objects.begin(), m_objects.end(), [=](MapObject* object) {
-        if (object) sub_140334d10(object, arg, 1, 0);
+        if (object) object->Draw(static_cast<Eva::EmDrawContext*>(arg), 1, nullptr);
     });
 }
 
 MapBodyId MapWorld::GetBodyId() const { return m_body; }
 
-MapObject* MapWorld::FindObjectByShape(unsigned int key, int* part) const {
+MapNode* MapWorld::FindNodeByShape(unsigned int key, int* instance) const {
     if (!m_shape) return nullptr;
-    MapObject* object = nullptr;
+    MapNode* node = nullptr;
     MapShapeId shape(key >> static_cast<unsigned char>(0x20 - m_shape->m_key_bits));
-    if (shape.IsValid() && shape.value < static_cast<int>(m_shape_objects.size())) {
-        object = *m_shape_objects[shape.value];
-        if (part) *part = sub_140336d20(object->m_data, shape, 0);
+    if (shape.IsValid() && shape.value < static_cast<int>(m_shape_nodes.size())) {
+        node = *m_shape_nodes[shape.value];
+        if (instance) *instance = node->m_object->GetInstance(shape, nullptr);
     }
-    return object;
+    return node;
 }
 
 void* MapWorld::GetNode258(int index) const {
@@ -347,7 +316,7 @@ void MapWorld::StartAnimation(MapJobQueue* queue, void* animation, void* arg3) {
     for (int i = 0; i < count; ++i) {
         MapWorld* world = g_141587a58[i];
         if (world && !world->m_unknown384) {
-            std::for_each(world->m_nodes.begin(), world->m_nodes.end(), [](MapModelNode* node) { sub_140323960(node); });
+            std::for_each(world->m_nodes.begin(), world->m_nodes.end(), [](MapModelNode* node) { node->SwapDraws(); });
         }
     }
 }
@@ -395,7 +364,7 @@ void MapWorld::ReleasePhysics(int deferred) {
     m_physics->m_monitor.Unlock();
     sub_140308290(m_physics);
     m_physics = nullptr;
-    m_shape_objects.clear();
+    m_shape_nodes.clear();
 }
 
 void MapWorld::OnReleasePhysics(void* arg) {
@@ -555,7 +524,7 @@ void MapWorld::UpdateTimers(float dt, int arg) {
         int count = static_cast<int>(m_objects.size());
         for (int i = 0; i < count; ++i) {
             MapObject* object = m_objects[i];
-            if (object && (sub_1403374a0(object) || sub_140337510(object))) sub_140339f50(object, dt, arg);
+            if (object && (object->HasAnimation() || object->HasUnknown7510())) sub_140339f50(object, dt, arg);
         }
     }
 }
@@ -580,20 +549,20 @@ void MapWorld::QueueUpdate(MapJobQueue* queue, float dt, int wait) {
         });
     } else {
         std::for_each(m_objects.begin(), m_objects.end(), [queue, wait](MapObject*& entry) {
-            if (entry && (sub_1403374a0(entry) || sub_140337510(entry))) {
+            if (entry && (entry->HasAnimation() || entry->HasUnknown7510())) {
                 MapObject* object = entry;
                 if (wait) {
-                    if (!sub_1403314d0(&object->m_jobs, 1)) {
+                    if (!object->m_jobs.Has(1)) {
                         object = entry;
                         Job::HandlePrefix* job = queue->Submit(
                             new (nullptr, -1, nullptr) Job::Functor<MapObject>(object, &MapObject::OnFirstUpdateJob), nullptr);
-                        sub_140331ae0(&entry->m_jobs, 1, job);
+                        entry->m_jobs.Set(1, job);
                     }
                 } else {
                     queue->Submit(new (nullptr, -1, nullptr) Job::Functor<MapObject>(object, &MapObject::OnUpdateJob), nullptr);
                 }
             } else if (wait && entry) {
-                sub_1403314a0(&entry->m_jobs, 1);
+                entry->m_jobs.Clear(1);
             }
         });
     }
@@ -742,7 +711,7 @@ MapWorld* MapWorld::Find(const char* name, int first) {
 
 void MapWorld::ClearDrawLists() {
     std::vector<MapModelNode*>::iterator end = m_nodes.end();
-    std::for_each(m_nodes.begin(), end, [](MapModelNode* node) { sub_140323360(node); });
+    std::for_each(m_nodes.begin(), end, [](MapModelNode* node) { node->ClearDraws(); });
     m_draw_lists390 = DrawLists();
 }
 
@@ -756,7 +725,7 @@ int MapWorld::Restart() {
     m_unknown1f0 = 0;
     std::vector<MapObject*>::iterator end = m_objects.end();
     std::for_each(m_objects.begin(), end, [](MapObject* object) {
-        if (object) sub_140331450(&object->m_jobs);
+        if (object) object->m_jobs.Clear();
     });
     int num = m_data->m_object_num;
     if (m_physics) {
@@ -833,16 +802,16 @@ void MapWorld::QueueAnimation(MapJobQueue* queue, void* animation, void* arg3, f
             if (entry && entry->m_unknown020 && entry->GetShownModel(entry->m_shown_model)) {
                 MapObject* object = entry;
                 if (wait) {
-                    if (!sub_1403314d0(&object->m_jobs, 4)) {
+                    if (!object->m_jobs.Has(4)) {
                         Job::HandlePrefix* job = sub_140341690(queue, entry, &MapObject::OnFirstAnimationJob, nullptr);
-                        sub_140331ae0(&entry->m_jobs, 4, job);
+                        entry->m_jobs.Set(4, job);
                     }
                 } else {
                     queue->Submit(new (nullptr, -1, nullptr) Job::Functor<MapObject>(object, &MapObject::OnAnimationJob),
                                   nullptr);
                 }
             } else if (wait && entry) {
-                sub_1403314a0(&entry->m_jobs, 4);
+                entry->m_jobs.Clear(4);
             }
         });
     }
@@ -855,11 +824,11 @@ void MapWorld::Sort(int pass) {
         m_draw_num390 = 0;
         for (DrawLists::value_type& entry : m_draw_lists390) entry.second.clear();
         std::vector<MapModelNode*>::iterator end = m_nodes.end();
-        std::for_each(m_nodes.begin(), end, [](MapModelNode* node) { node->m_draw_num390 = 0; });
+        std::for_each(m_nodes.begin(), end, [](MapModelNode* node) { node->m_draw_nums[0] = 0; });
     } else if (pass == 1) {
         m_draw_num3a0 = 0;
         m_draw_lists3a0.clear();
-        for (MapModelNode* node : m_nodes) node->m_draw_num3a0 = 0;
+        for (MapModelNode* node : m_nodes) node->m_draw_nums[1] = 0;
     }
     std::vector<MapObject*>::iterator end = m_objects.end();
     unsigned short id = 1;
@@ -882,11 +851,11 @@ void MapWorld::Sort(int pass) {
             key.frame = model->GetFrame(0);
             if (pass == 0) {
                 DrawLists::iterator last = m_draw_lists390.end();
-                int num = static_cast<int>(model->m_node_ids.size());
+                int num = static_cast<int>(model->m_lod_distances.size());
                 for (int i = 0; i < num; ++i) {
                     MapModelNode* node = model->GetNode(i);
                     if (node && sub_140336cd0(object, i) > 0) {
-                        ++node->m_draw_num390;
+                        ++node->m_draw_nums[0];
                         key.node = node;
                         DrawLists::iterator found = last;
                         if (!key.animation) found = m_draw_lists390.find(key);
@@ -898,9 +867,9 @@ void MapWorld::Sort(int pass) {
                     }
                 }
             } else if (pass == 1) {
-                int num = static_cast<int>(model->m_node_ids.size());
+                int num = static_cast<int>(model->m_lod_distances.size());
                 if (model->m_node) {
-                    ++model->m_node->m_draw_num3a0;
+                    ++model->m_node->m_draw_nums[1];
                     key.node = model->m_node;
                     m_draw_lists3a0[key].push_back(object);
                     m_draw_lists3a0[key].push_back(nullptr);
@@ -912,7 +881,7 @@ void MapWorld::Sort(int pass) {
                         if (node && sub_1403372a0(object, i) > 0) {
                             DrawLists::iterator last = m_draw_lists3a0.end();
                             DrawLists::iterator found = last;
-                            ++node->m_draw_num3a0;
+                            ++node->m_draw_nums[1];
                             key.node = node;
                             if (!key.animation) found = m_draw_lists3a0.find(key);
                             std::vector<MapObject*>& list =
@@ -939,7 +908,7 @@ void MapWorld::Sort(int pass) {
             }
             if (node) {
                 if (pass == 0) {
-                    ++node->m_draw_num390;
+                    ++node->m_draw_nums[0];
                     float blend = model->m_channels[0].unknown10;
                     MapDrawKey key;
                     key.node = node;
@@ -951,7 +920,7 @@ void MapWorld::Sort(int pass) {
                     m_draw_num390 = 1;
                     object->m_in_draw_list390 = 1;
                 } else if (pass == 1) {
-                    ++node->m_draw_num3a0;
+                    ++node->m_draw_nums[1];
                     float blend = model->m_channels[0].unknown10;
                     MapDrawKey key;
                     key.node = node;
@@ -988,7 +957,7 @@ void MapWorld::Clear() {
     m_objects.clear();
     count = static_cast<int>(m_unknown258.size());
     for (int i = 0; i < count; ++i) {
-        MapResource258* entry = m_unknown258[i];
+        MapCollisionFile* entry = m_unknown258[i];
         if (entry) delete entry;
     }
     m_unknown258.clear();
@@ -998,24 +967,24 @@ void MapWorld::Clear() {
         if (entry) delete entry;
     }
     m_nodes.clear();
-    count = static_cast<int>(m_unknown2a0.size());
+    count = static_cast<int>(m_textures.size());
     for (int i = 0; i < count; ++i) {
-        MapResource2a0* entry = m_unknown2a0[i];
+        MapTextureResource* entry = m_textures[i];
         if (entry) delete entry;
     }
-    m_unknown2a0.clear();
-    count = static_cast<int>(m_unknown2b8.size());
+    m_textures.clear();
+    count = static_cast<int>(m_materials.size());
     for (int i = 0; i < count; ++i) {
-        MapResource2b8* entry = m_unknown2b8[i];
+        MapMaterialResource* entry = m_materials[i];
         if (entry) delete entry;
     }
-    m_unknown2b8.clear();
-    count = static_cast<int>(m_unknown2d0.size());
+    m_materials.clear();
+    count = static_cast<int>(m_motions.size());
     for (int i = 0; i < count; ++i) {
-        MapResource2d0* entry = m_unknown2d0[i];
+        MapMotionResource* entry = m_motions[i];
         if (entry) delete entry;
     }
-    m_unknown2d0.clear();
+    m_motions.clear();
     if (m_file) {
         if (!g_1415877c8) delete m_file;
         m_file = nullptr;
@@ -1045,6 +1014,15 @@ void MapWorld::DeleteRemoved(int deferred) {
             *it = nullptr;
         }
     }
+}
+
+// Adds the casters of the map to the shadow map.
+int MapWorld::AddToShadow(MapShadow* shadow) {
+    int result = 0;
+    for (MapObject* object : m_objects) {
+        if (object) result |= object->AddToShadow(shadow, m_shadow_height);
+    }
+    return result;
 }
 
 }  // namespace XG

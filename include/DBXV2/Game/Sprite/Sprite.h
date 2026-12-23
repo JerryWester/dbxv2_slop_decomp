@@ -43,6 +43,9 @@ public:
                     const Eva::EmColor32* fade, int flags);
 
 private:
+    // GUESS: name; only its expansion in Draw is known.
+    void ApplyFrames(void* node, Fix frame, Fix channel3, Fix channel1, Fix channel0);
+
     Fix m_frame_offset;        // +0x08
     void* m_provider;           // +0x10; only slots 4/7/10 are used by reviewed callers
     void* m_auxiliary;          // +0x18

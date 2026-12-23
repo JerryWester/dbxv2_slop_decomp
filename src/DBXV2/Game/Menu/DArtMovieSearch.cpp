@@ -285,9 +285,17 @@ void DArtMovieSearch::vf01(int value) {
     Data()->m_valuef0 = value;
 }
 
-void DArtMovieSearch::SetValuesF4(int first, int second) {
+void DArtMovieSearch::SetCursor(int select, int start) {
     DArtMovieSearchData* data = Data();
-    data->m_valuef4 = first;
-    data->m_valuef8 = second;
+    data->m_select_indexf4 = select;
+    data->m_start_indexf8 = start;
+}
+
+int DArtMovieSearch::GetSelectIndex() {
+    return Data()->m_select_indexf4;
+}
+
+int DArtMovieSearch::GetStartIndex() {
+    return Data()->m_start_indexf8;
 }
 }}}  // namespace XG::Game::Menu

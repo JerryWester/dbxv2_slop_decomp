@@ -461,7 +461,9 @@ unsigned int GameRenderPass::GetTextureHandle(CanvasId id) {
     return info->m_handle;
 }
 
-void GameRenderPass::createCanvas(unsigned int, unsigned int) { RenderPass::CreateCanvases(m_init_config.canvas_config); }
+void GameRenderPass::createCanvas(unsigned int width, unsigned int height) {
+    RenderPass::CreateCanvases(m_init_config.canvas_config, width, height);
+}
 
 void GameRenderPass::releaseCanvas(int) {
     RenderPass::CanvasHelperBase* helper = RenderPass::GetCanvasHelper();

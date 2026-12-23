@@ -15,6 +15,7 @@
 #include "Eva/Skeleton.h"
 #include "Game/Battle/FpfMath.h"
 #include "XG/Heap.h"
+#include "XG/VectorTransform.h"
 
 // 0x1400d9620: view matrix from `eye` towards `at`.
 extern "C" void MobMatrixLookAt(XG::Eva::EmMatrix* out, const XG::Eva::EmVector* eye, const XG::Eva::EmVector* at,
@@ -26,7 +27,6 @@ using Eva::EmMathConst;
 using Eva::EmMatrix;
 using Eva::EmVector;
 
-EmVector* sub_14030b230(const EmVector& input, EmVector& output, const EmMatrix& matrix);
 void sub_140309230(EmMatrix* out, const EmMatrix* matrix);  // inverse of a rigid transform
 void sub_140096320(EmMatrix* out, const EmMatrix* matrix);  // general inverse
 
@@ -36,9 +36,7 @@ inline const float& min(const float& a, const float& b) { return b < a ? b : a; 
 
 inline const float& max(const float& a, const float& b) { return a < b ? b : a; }
 
-inline float LengthSquared(const EmVector& v) { return v.x * v.x + v.y * v.y + v.z * v.z; }
-
-inline float Length(const EmVector& v) { return sqrtf(LengthSquared(v)); }
+inline float Length(EmVector v) { return sqrtf(v.x * v.x + v.y * v.y + v.z * v.z); }
 
 inline void Normalize(EmVector& v) {
     float length = Length(v);
@@ -52,25 +50,9 @@ inline void SetIdentity(EmMatrix& m) {
     m.Row(3) = EmMathConst::mIdentity.Row(3);
 }
 
-inline float Dot(const EmVector& a, const EmVector& b) { return a.y * b.y + a.x * b.x + a.z * b.z; }
-
-// The position without a homogeneous coordinate.
-inline EmVector TransformPoint(EmVector p, const EmMatrix& m) {
-    EmVector r;
-    r.Set(p.x * m.m[0][0] + p.y * m.m[1][0] + p.z * m.m[2][0] + m.m[3][0],
-          p.x * m.m[0][1] + p.y * m.m[1][1] + p.z * m.m[2][1] + m.m[3][1],
-          p.x * m.m[0][2] + p.y * m.m[1][2] + p.z * m.m[2][2] + m.m[3][2],
-          p.x * m.m[0][3] + p.y * m.m[1][3] + p.z * m.m[2][3] + m.m[3][3]);
-    return r;
-}
-
-inline EmVector TransformVector4(EmVector p, const EmMatrix& m) {
-    EmVector r;
-    r.Set(p.x * m.m[0][0] + p.y * m.m[1][0] + p.z * m.m[2][0] + p.w * m.m[3][0],
-          p.x * m.m[0][1] + p.y * m.m[1][1] + p.z * m.m[2][1] + p.w * m.m[3][1],
-          p.x * m.m[0][2] + p.y * m.m[1][2] + p.z * m.m[2][2] + p.w * m.m[3][2],
-          p.x * m.m[0][3] + p.y * m.m[1][3] + p.z * m.m[2][3] + p.w * m.m[3][3]);
-    return r;
+inline float Dot(const EmVector& a, const EmVector& b) {
+    Packed q(a);
+    return PartX(q) * b.x + PartY(q) * b.y + PartZ(q) * b.z;
 }
 
 inline EmVector TransformCoord(EmVector p, const EmMatrix& m) {
@@ -81,17 +63,18 @@ inline EmVector TransformCoord(EmVector p, const EmMatrix& m) {
     return r;
 }
 
-inline __m128 MultiplyRow(const EmVector& row, const EmMatrix& m) {
-    return _mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_set1_ps(row.w), m.r[3]), _mm_mul_ps(_mm_set1_ps(row.z), m.r[2])),
-                      _mm_add_ps(_mm_mul_ps(_mm_set1_ps(row.y), m.r[1]), _mm_mul_ps(_mm_set1_ps(row.x), m.r[0])));
-}
-
 __forceinline void Multiply(EmMatrix& out, const EmMatrix& a, const EmMatrix& b) {
-    EmVector r0 = a.Row(0), r1 = a.Row(1), r2 = a.Row(2), r3 = a.Row(3);
-    out.r[0] = MultiplyRow(r0, b);
-    out.r[1] = MultiplyRow(r1, b);
-    out.r[2] = MultiplyRow(r2, b);
-    out.r[3] = MultiplyRow(r3, b);
+    EmMatrix t = a;
+    __m128 b0 = b.r[0], b1 = b.r[1], b2 = b.r[2], b3 = b.r[3];
+    for (int i = 0; i < 4; ++i) {
+        __m128 x = _mm_set1_ps(t.m[i][0]);
+        __m128 y = _mm_set1_ps(t.m[i][1]);
+        __m128 z = _mm_set1_ps(t.m[i][2]);
+        __m128 w = _mm_set1_ps(t.m[i][3]);
+        t.r[i] = _mm_add_ps(_mm_add_ps(_mm_mul_ps(w, b3), _mm_mul_ps(z, b2)),
+                            _mm_add_ps(_mm_mul_ps(y, b1), _mm_mul_ps(x, b0)));
+    }
+    out = t;
 }
 
 inline EmMatrix Multiply(const EmMatrix& a, const EmMatrix& b) {
@@ -121,21 +104,22 @@ MapShadow::MapShadow() {
 
 MapShadow::~MapShadow() {}
 
-int MapShadow::addCaster(const EmVector& position, float radius, float height) {
+int MapShadow::addObject(EmVector& position, float radius, float height) {
     EmVector p;
     sub_14030b230(position, p, m_light_view);
     float top = p.y + radius + height;
     if (top < m_receiver_min.y) return 0;
     float bottom = p.y - radius;
     if (bottom > m_receiver_max.y) return 0;
-    int previous = m_convex_count - 1;
+    const EmVector* previous = &m_convex[m_convex_count - 1];
     for (int i = 0; i < m_convex_count; ++i) {
-        const EmVector& a = m_convex[previous];
-        const EmVector& b = m_convex[i];
-        previous = i;
-        EmVector edge = b - a;
-        EmVector d = p - a;
-        if (d.z * edge.x - d.x * edge.z > radius * b.w) return 0;
+        const EmVector* a = previous;
+        const EmVector* b = &m_convex[i];
+        previous = b;
+        EmVector edge = *b - *a;
+        EmVector d = p - *a;
+        float limit = radius * b->w;
+        if (edge.x * d.z - edge.z * d.x > limit) return 0;
     }
     m_caster_min.x = min(p.x - radius, m_caster_min.x);
     m_caster_min.y = min(m_caster_min.y, bottom);
@@ -146,7 +130,7 @@ int MapShadow::addCaster(const EmVector& position, float radius, float height) {
     return 1;
 }
 
-int MapShadow::addObjectCaster(const Eva::EmObject* object, float radius, float height) {
+int MapShadow::addObject(Eva::EmObject* object, float radius, float height) {
     int result = 0;
     int groupCount = object->GetModelGroupCount();
     if (groupCount) {
@@ -167,7 +151,7 @@ int MapShadow::addObjectCaster(const Eva::EmObject* object, float radius, float 
                     const EmVector* bounds = reinterpret_cast<const EmVector*>(&mesh->info);
                     EmVector center = TransformPoint(bounds[0], matrix);
                     EmVector corner = TransformPoint(bounds[2], matrix);
-                    result |= addCaster(center, Length(corner - center), height);
+                    result |= addObject(center, Length(corner - center), height);
                 }
             }
         }
@@ -176,13 +160,13 @@ int MapShadow::addObjectCaster(const Eva::EmObject* object, float radius, float 
         for (int i = 0; i < nodeCount; ++i) {
             EmVector position;
             object->GetGlobalPosition(position, i);
-            result |= addCaster(position, radius, height);
+            result |= addObject(position, radius, height);
         }
     }
     return result;
 }
 
-int MapShadow::addSkeletonCaster(Eva::Skeleton* skeleton, const EmMatrix& world, float radius, float height) {
+int MapShadow::addObject(Eva::Skeleton* skeleton, const EmMatrix& world, float radius, float height) {
     int result = 0;
     int modelCount = skeleton->GetModelNum();
     if (modelCount) {
@@ -203,7 +187,7 @@ int MapShadow::addSkeletonCaster(Eva::Skeleton* skeleton, const EmMatrix& world,
                         const Eva::ModelMeshGroupCore* core = geometry->GetMeshGroup(m)->GetCore();
                         EmVector center = TransformPoint(core->vectors[0], matrix);
                         EmVector corner = TransformPoint(core->vectors[2], matrix);
-                        result |= addCaster(center, Length(corner - center), height);
+                        result |= addObject(center, Length(corner - center), height);
                     }
                 }
             }
@@ -212,7 +196,7 @@ int MapShadow::addSkeletonCaster(Eva::Skeleton* skeleton, const EmMatrix& world,
         int nodeCount = skeleton->GetNodeNum();
         for (int i = 0; i < nodeCount; ++i) {
             EmVector position = skeleton->GetNodeGlobalMatrix(i).Row(3);
-            result |= addCaster(position, radius, height);
+            result |= addObject(position, radius, height);
         }
     }
     return result;
@@ -409,7 +393,7 @@ void MapShadow::calcFrustumConvex(const EmVector* points, EmVector* convex, int&
     for (int i = 0; i < 8; ++i) {
         int rank = 0;
         for (int j = 0; j < 8; ++j) {
-            if (points[i].z > points[j].z || (points[i].z == points[j].z && points[j].x > points[i].x)) ++rank;
+            if (points[i].z > points[j].z || (points[i].z == points[j].z && points[i].x < points[j].x)) ++rank;
         }
         if (rank >= 8) return;
         sorted[rank] = i;

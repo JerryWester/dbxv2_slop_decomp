@@ -15,6 +15,7 @@ class XGCORE_API ModelGeometry : public NonCopyable<ModelGeometry> {
 
 public:
     ~ModelGeometry();
+    const ModelGeometryCore* GetCore() const;
     int GetNodeIndex() const;
     unsigned int GetMeshGroupNum() const;
     const ModelMeshGroup* GetMeshGroup(unsigned int index) const;

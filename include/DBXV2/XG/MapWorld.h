@@ -10,7 +10,9 @@
 #include <vector>
 
 #include "Eva/EmMath.h"
+#include "XG/MapCollision.h"
 #include "XG/MapObject.h"
+#include "XG/MapResource.h"
 
 namespace XG {
 
@@ -19,30 +21,6 @@ namespace Job { class IFunctor; }
 
 class MapFile;
 class MapLight;
-
-// What is drawn once for all objects that share it. Opaque but for the counts.
-class MapModelNode {
-public:
-    ~MapModelNode();  // 0x140321830, called only
-
-    unsigned char m_unknown00[0x48];
-    int m_draw_num390;  // +0x48
-    int m_draw_num3a0;  // +0x4c
-};
-
-// Resources of the map, held by the map in lists. Opaque.
-struct MapResource258 { ~MapResource258(); };  // 0x1403116e0
-struct MapResource2a0 { ~MapResource2a0(); };  // 0x1403219f0
-struct MapResource2b8 { ~MapResource2b8(); };  // 0x1403217d0
-struct MapResource2d0 { ~MapResource2d0(); };  // 0x140321950
-
-// Index of a child shape; 0x7fff is no child.
-struct MapShapeId {
-    explicit MapShapeId(unsigned int index) : value(static_cast<short>(index)) {}
-    bool IsValid() const { return value != 0x7fff; }
-
-    short value;
-};
 
 // A named list of objects in the map file.
 struct MapObjectList {
@@ -69,6 +47,20 @@ struct MapWorldData {
                    : nullptr;
     }
 
+    // An opaque record that a model can take in place of a resource.
+    const void* GetRecord60(int index) const {
+        if (index >= 0 && index < m_num60) {
+            unsigned int offset = GetOffsets64()[index];
+            const char* record = reinterpret_cast<const char*>(this) + offset;
+            return offset ? record : nullptr;
+        }
+        return nullptr;
+    }
+    const unsigned int* GetOffsets64() const {
+        return m_offset64 ? reinterpret_cast<const unsigned int*>(reinterpret_cast<const char*>(this) + m_offset64)
+                          : nullptr;
+    }
+
     unsigned char m_unknown00[0x18];
     int m_entry_num;              // +0x18
     unsigned int m_entry_offset;  // +0x1c, from the start of the file
@@ -76,6 +68,9 @@ struct MapWorldData {
     int m_list_num;               // +0x28
     int m_unknown2c;
     int m_object_num;             // +0x30
+    unsigned char m_unknown34[0x2c];
+    int m_num60;                  // +0x60
+    unsigned int m_offset64;      // +0x64, from the start of the file
 };
 
 // Counts up to a limit, or down past zero with a negative speed.
@@ -177,6 +172,7 @@ public:
     void ReleaseShapes();                 // 0x140344e00, called only
     void ReleaseBodies();                 // 0x140344c00, called only
 
+    int AddToShadow(MapShadow* shadow);  // 0x140343b40
     void ForwardToObjects3b40(void* arg1, int arg2, void* arg3);  // 0x140345000
     void Collect5090(MapJobQueue* queue, Eva::EmDrawContext* context, int flags, const MapDrawColor* color);  // 0x140345090
     void Collect(void* arg1, void* arg2, int arg3, void* arg4);  // 0x140347a00
@@ -184,7 +180,8 @@ public:
     void ForwardAll4d10(void* arg);       // 0x1403454e0
 
     MapBodyId GetBodyId() const;                              // 0x140345610
-    MapObject* FindObjectByShape(unsigned int key, int* part) const;  // 0x140345620
+    // 0x140345620. That the owner is a node is a GUESS: a model starts with its object, too.
+    MapNode* FindNodeByShape(unsigned int key, int* instance) const;
     void* GetNode258(int index) const;                        // 0x1403456b0
     const MapWorldEntry* GetEntry(int index) const;           // 0x140345700
     MapObjectList* FindList(const char* name) const;          // 0x140345790
@@ -257,7 +254,9 @@ public:
     std::vector<ObjectSlot> m_update_slots;  // +0x0e0
     std::vector<ObjectSlot> m_animation_slots;  // +0x0f8
     unsigned int m_flags;                    // +0x110
-    unsigned char m_unknown114[0x9c];
+    unsigned char m_unknown114[0x78];
+    float m_shadow_height;                   // +0x18c, added to the casters
+    unsigned char m_unknown190[0x20];
     Eva::EmMatrix m_matrix;                  // +0x1b0
     int m_unknown1f0;                        // +0x1f0
     int m_unknown1f4;
@@ -265,20 +264,27 @@ public:
     MapTimer m_timers[4];                    // +0x200
     MapBodyId m_body;                        // +0x230
     MapShape* m_shape;                       // +0x238, the compound shape of all fixed objects
-    std::vector<MapObject**> m_shape_objects;  // +0x240, by child of the compound shape
-    std::vector<MapResource258*> m_unknown258;       // +0x258
+    std::vector<MapNode**> m_shape_nodes;    // +0x240, by child of the compound shape
+    std::vector<MapCollisionFile*> m_unknown258;       // +0x258
     std::vector<MapObject*> m_objects;       // +0x270
     std::vector<MapModelNode*> m_nodes;           // +0x288
-    std::vector<MapResource2a0*> m_unknown2a0;  // +0x2a0
-    std::vector<MapResource2b8*> m_unknown2b8;  // +0x2b8
-    std::vector<MapResource2d0*> m_unknown2d0;  // +0x2d0
-    unsigned char m_unknown2e8[0x9c];
+    std::vector<MapTextureResource*> m_textures;  // +0x2a0
+    std::vector<MapMaterialResource*> m_materials;  // +0x2b8
+    std::vector<MapMotionResource*> m_motions;  // +0x2d0
+    std::vector<MapDataResource*> m_physics_data;  // +0x2e8, of the models. GUESS: type
+    unsigned char m_unknown300[0x84];
     int m_unknown384;                        // +0x384
     int m_draw_num390;                       // +0x388
     int m_draw_num3a0;                       // +0x38c
     DrawLists m_draw_lists390;               // +0x390
     DrawLists m_draw_lists3a0;               // +0x3a0
     std::vector<std::string> m_unknown3b0;   // +0x3b0
+
+    // The item of a list, null for an index outside.
+    template <class T>
+    static T* GetItem(const std::vector<T*>& list, int index) {
+        return index >= 0 && index < static_cast<int>(list.size()) ? list[index] : nullptr;
+    }
 };
 extern std::vector<MapWorld*> g_141587a58;  // the loaded maps
 extern std::vector<void*> g_141587a40;

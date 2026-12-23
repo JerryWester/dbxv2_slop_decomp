@@ -86,7 +86,7 @@ RoomControl::~RoomControl() {
         m_unk9c4[1] = 0;
         m_unk9c4[2] = 0;
         if (m_obj788 != nullptr) {
-            m_obj788->Func56490(0, 0, 0);
+            m_obj788->SetGuide(0, 0, 0);
         }
         m_flag9c0 = 0;
     }

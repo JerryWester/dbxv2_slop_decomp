@@ -113,7 +113,7 @@ public:
 
 private:
     friend class SkeletonCoreStore;
-    friend Skeleton* DuplicateSkeleton(Skeleton*, unsigned int);
+    friend XGCORE_API Skeleton* DuplicateSkeleton(Skeleton*, unsigned int);
     SkeletonCore(const ESK_HEADER* header, unsigned int key);
     SkeletonCore(const SkeletonCore* core, const SkeletonNodeMap& map);
     std::unordered_map<std::string, int, std::hash<std::string>, SkeletonNodeNameEqual> m_name_indices;
@@ -245,7 +245,8 @@ public:
     int UnregisterModel(unsigned int slot);
 
 private:
-    friend Skeleton* DuplicateSkeleton(Skeleton* skeleton, unsigned int root);
+    friend struct SkeletonWalk;
+    friend XGCORE_API Skeleton* DuplicateSkeleton(Skeleton* skeleton, unsigned int root);
     friend Skeleton* sub_1800af730(SkeletonCore* core);
     explicit Skeleton(SkeletonCore* core);
     void SolveMerges();

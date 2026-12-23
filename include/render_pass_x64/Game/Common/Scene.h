@@ -82,7 +82,10 @@ struct CharaSubBufferDrawParam {
     };
     // Offset evidence: ApplyCharaSubBufferDrawFigureDefaultParam (0x180039bc0) initializes
     // 0x20 bytes from {1.1f, 0.2f, 0.8f, 0.1f} and {8.0f, 0.4f, 1.0f, 0.6f}.
+    // The empty constructors show in DBXV2: a local parameter block has no stack
+    // cookie there, which the compiler adds for plain structs without pointers.
     struct Figure {
+        Figure() {}
         void SetDefault() {  // GUESS: name
             f0 = 1.1f;
             f1 = 0.2f;
@@ -99,6 +102,7 @@ struct CharaSubBufferDrawParam {
     // Offset evidence: applyCharaSubBufferDrawStatueParam (0x18003f5a0) uploads
     // +0x10 to PS const 0x63 and +0x00 to PS const 0x64.
     struct Statue {
+        Statue() {}
         // The clearing is inferred: its stores are overwritten and leave no
         // code, but without it the functions that read a sub buffer use other
         // registers than retail. GUESS: name.
@@ -528,6 +532,7 @@ public:
     void SetBGLightRotDir(float pitch, float yaw);
     Eva::EmLight* GetLight(int index);
     Eva::EmLight* GetBGLight();
+    CommonSceneShadow& GetSceneShadow();
     const Eva::EmCamera* GetMainCamera() const;
     const Eva::EmCamera* GetMainPrevCamera() const;
     const Eva::EmCamera* GetDevCamera() const;

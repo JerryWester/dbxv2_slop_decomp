@@ -22,6 +22,15 @@ struct EMO_NODE_HEAD {
     short base_node_index;       // 0x36
     unsigned int crc32;          // 0x38
     unsigned int crc32_2;        // 0x3c
+
+    // GUESS: like EMO_MODEL_GROUP_HEAD::GetName, takes the table the caller looked up.
+    const unsigned int* GetNodeNameTable() const {
+        return reinterpret_cast<const unsigned int*>(reinterpret_cast<const char*>(this) + node_name_table_offset);
+    }
+    const char* GetNodeName(int index, const unsigned int* table) const {
+        if (!table) table = GetNodeNameTable();
+        return reinterpret_cast<const char*>(this) + table[index];
+    }
 };
 
 // EMA file header. All names are GUESSES.
@@ -50,10 +59,36 @@ struct EmMotionName {
     char str[1];           // 0x0b
 };
 
-// One animated property of a motion.
+// One animated property of a motion: the frames of its keys follow the header.
+// GUESS: names.
 struct EmMotionTrack {
-    unsigned char unk00[3];
-    unsigned char flags;  // 0x03  bits 2-3: interpolation method
+    enum {
+        FLAG_AXIS = 0x03,         // which of x, y, z and w
+        FLAG_RELATIVE = 0x10,
+        FLAG_WIDE_FRAME = 0x20,   // frames are shorts, not bytes
+        FLAG_WIDE_INDEX = 0x40,   // the value indices are ints, not shorts
+    };
+
+    template <class Frame>
+    const Frame* GetFrames() const { return reinterpret_cast<const Frame*>(this + 1); }
+    // For every key the index of its value; the top two bits are the number of
+    // tangents behind it.
+    template <class Index>
+    const Index* GetIndices() const {
+        return reinterpret_cast<const Index*>(reinterpret_cast<const char*>(this) + index_offset);
+    }
+
+    short value_index;            // 0x00  node, or 0
+    unsigned char component;      // 0x02
+    unsigned char flags;          // 0x03  bits 2-3: interpolation method
+    unsigned short key_count;     // 0x04
+    unsigned short index_offset;  // 0x06  from this struct
+};
+
+// The two keys around a frame. GUESS: names.
+struct EmMotionKeyPair {
+    int index[2];             // 0x00
+    unsigned short frame[2];  // 0x08
 };
 
 // One motion in an EMA file.
@@ -63,14 +98,18 @@ struct EmMotionInfo {
     unsigned char unk04[4];
     unsigned char kind;          // 0x08  1: camera, 2: light
     unsigned char param;         // 0x09  light type for kind 2
-    unsigned char flags;         // 0x0a
+    unsigned char flags;         // 0x0a  1: the values are half floats
     unsigned char unk0b;
     unsigned int name_offset;    // 0x0c  EmMotionName, from this struct
-    unsigned char unk10[4];
+    int value_offset;            // 0x10  the values of all tracks, from this struct
     unsigned int track_offsets[1];  // 0x14  EmMotionTrack, from this struct
 
     const EmMotionName* GetName() const {
         return reinterpret_cast<const EmMotionName*>(reinterpret_cast<const char*>(this) + name_offset);
+    }
+    template <class Value>
+    const Value* GetValues() const {
+        return reinterpret_cast<const Value*>(reinterpret_cast<const char*>(this) + value_offset);
     }
     const EmMotionTrack* GetTrack(int index) const {
         return reinterpret_cast<const EmMotionTrack*>(reinterpret_cast<const char*>(this) + track_offsets[index]);
@@ -107,6 +146,11 @@ struct EmFunctionCurve {
     unsigned char component;   // 0x66
     unsigned char flags;       // 0x67  0x10: relative
     unsigned char unk68[8];
+};
+
+// GUESS: name. A 16 bit float.
+struct EmHalf {
+    unsigned short bits;
 };
 
 template <class T>
@@ -250,8 +294,10 @@ protected:
     void merge(const EmMergeSetup* setup);
     void setResource(const EMA_HEADER* header);
     void extractFunctionCurve();
-    void efcSetupDirect();   // GUESS: sub_180037730
-    void efcSetupBlend();    // GUESS: sub_180037450, motions with info flag 0x0a & 1
+    // GUESS: name. Fills the curves with the segments around the current
+    // frame. Value is EmHalf or float.
+    template <class Value>
+    void efcSetup();
     void efcCalcCurve();
     void efcCalcCurveByConstant();
     void efcCalcCurveByLinear();

@@ -15,6 +15,7 @@ public:
     void Initialize(BindPathInfoList* list);
     void Start(int bindOptional);
     void Update();
+    int IsRunning() const;  // folded: 0x1400431e0
 
 private:
     BindPathInfoList* m_list;

@@ -4,8 +4,11 @@
 #include <vector>
 #include "Eva/EmMath.h"
 #include "Eva/EmRandom.h"
+#include "Game/Lobby/CharaAi.h"
 
 namespace XG {
+struct MapPhysicsWorld;
+
 namespace Eva {
 class EmDrawContext;
 }
@@ -13,6 +16,10 @@ class EmDrawContext;
 namespace Game {
 namespace Common {
 class IChara;
+}
+
+namespace Sound {
+class Handle;
 }
 
 namespace Lobby {
@@ -80,36 +87,68 @@ struct LobbyCharaAction {
 // argument is a cue number.
 class LobbyCharaSound {
 public:
+    explicit LobbyCharaSound(ILobbyChara* chara);             // 0x1404a16d0
     int sub_1404a1810(int arg1, int cue);                     // 0x1404a1810 whether it plays
     void sub_1404a1870(int arg1, int cue, int arg3);          // 0x1404a1870 plays
     void sub_1404a1d70(int arg1, int cue, int releaseMs);     // 0x1404a1d70 stops
-    void sub_1404a1cd0(int muted);                            // 0x1404a1cd0 GUESS: the argument
-    void sub_1404a1df0();                                     // 0x1404a1df0
-    void sub_1404a1e30();                                     // 0x1404a1e30
+    void sub_1404a1cd0(int muted);                            // 0x1404a1cd0
+    void sub_1404a1df0();                                     // 0x1404a1df0 stops the sounds at +0x10
+    void sub_1404a1e30();                                     // 0x1404a1e30 stops the sounds at +0x50
     void sub_1404a1900(int arg1, int cue, Eva::EmVector position, Eva::EmVector direction, int arg5);  // 0x1404a1900 plays at a place
     ~LobbyCharaSound();                                       // 0x1404a1760
 
-    unsigned char m_pad00[0xc];
-    int m_unk0c;  // +0x0c -1: none
+    // One sound that plays.
+    struct Entry {
+        Entry() : m_handle(nullptr), m_unk08(0), m_cue(-1) {}
+        void Release();
+
+        Sound::Handle* m_handle;
+        int m_unk08;  // +0x08 the first argument of the methods above
+        int m_cue;    // +0x0c
+    };
+
+    ILobbyChara* m_chara00;
+    int m_unk08;            // +0x08
+    int m_unk0c;            // +0x0c -1: none
+    Entry m_sounds10[4];    // +0x10
+    Entry m_sounds50[4];    // +0x50
+    int m_muted90;          // +0x90
 };
+static_assert(sizeof(LobbyCharaSound) == 0x98, "LobbyCharaSound size");
 
 class PhysCharLayoutFixer {
 public:
-    virtual ~PhysCharLayoutFixer();
-    virtual void vf01();
-    virtual void vf02();
-    virtual void vf03();
-    virtual void vf04();
-    virtual void vf05();
-    virtual void vf06(int* frameTime);     // 16.16 frames
-    virtual void vf07();
+    virtual ~PhysCharLayoutFixer() {}  // 0x1404b36b0
+};
+
+struct LobbyPhysProxy;
+struct LobbyPhysContext;
+
+// GUESS: name. The ground below a body in the physics world.
+struct LobbyPhysGround {
+    LobbyPhysGround() : m_unk00(0), m_unk01(2), m_unk04(0.0f), m_unk10(0.0f, 0.0f, 1.0f, 0.0f), m_unk20(0.0f, 0.0f, 0.0f, 0.0f) {}
+
+    unsigned char m_unk00;
+    unsigned char m_unk01;
+    float m_unk04;          // +0x04
+    Eva::EmVector m_unk10;  // +0x10 GUESS: the normal
+    Eva::EmVector m_unk20;  // +0x20 GUESS: the velocity
 };
 
 // XG::Game::Lobby::PhysChar, vtable set by 0x1404b33c0. The body of the
 // character in the physics world of the map, ILobbyChara +0x5b0.
 struct PhysChar : public PhysCharLayoutFixer {
     PhysChar(void* world, ILobbyChara* chara, int arg3);  // 0x1404b33c0
-    virtual ~PhysChar();
+    virtual ~PhysChar();                   // 0x1404b3560
+    virtual void vf01();
+    virtual void vf02();                   // 0x1404b3950 makes the Havok objects
+    virtual void vf03();                   // 0x1404b3830 releases them
+    virtual void vf04();
+    virtual void vf05();
+    virtual void vf06(int* frameTime);     // 0x1404b4590 moves the body, 16.16 frames
+    virtual void vf07();                   // 0x1404b3fb0
+    virtual void vf08();                   // 0x1404b5120
+    virtual void vf09();                   // 0x1404b5020
 
     float GetFloorHeight() const {
         float height = m_height;
@@ -128,25 +167,39 @@ struct PhysChar : public PhysCharLayoutFixer {
     void sub_1404b4a00(float value);       // 0x1404b4a00
     void sub_1404b4a50(Eva::EmVector position);  // 0x1404b4a50 GUESS: sets the position
     int sub_1400443b0();                   // 0x1400443b0 (folded)
+    int sub_1404b4a90(Eva::EmVector velocity);  // 0x1404b4a90
+    void sub_1404b5800(Eva::EmVector* gravity);    // 0x1404b5800
 
-    unsigned char m_pad08[0x88];
+    MapPhysicsWorld* m_world08;    // +0x08
+    ILobbyChara* m_chara10;        // +0x10
+    Eva::EmVector m_step20;        // +0x20 z: seconds of the step, w: its inverse
+    LobbyPhysGround m_ground30;    // +0x30
+    void* m_unk60;                 // +0x60 counted Havok objects up to +0x88
+    void* m_unk68;                 // +0x68
+    void* m_unk70;                 // +0x70
+    void* m_unk78;                 // +0x78
+    LobbyPhysProxy* m_proxy80;     // +0x80
+    LobbyPhysContext* m_context88; // +0x88
     float m_unk90;        // +0x90
-    unsigned char m_pad94[0x2c];
+    Eva::EmVector m_position;      // +0xa0
+    Eva::EmVector m_positionb0;    // +0xb0 set while the body is in the world
     float m_height;       // +0xc0
     long long m_kind;     // +0xc8 bits, 0x10: no landing
     Eva::EmVector m_unkd0; // +0xd0 GUESS: the normal of the ground
     int m_unke0;          // +0xe0
     int m_has_water;      // +0xe4
     float m_water_height; // +0xe8
-    unsigned char m_padec[0x8];
+    int m_unkec;          // +0xec whether the body is in the world
+    int m_unkf0;          // +0xf0 whether the character is on the ground
     float m_unkf4;        // +0xf4 GUESS: height of the reference point
     int m_unkf8;          // +0xf8
     int m_unkfc;          // +0xfc
     Eva::EmVector m_unk100;  // +0x100 GUESS: the normal of a wall
     int m_unk110;         // +0x110 whether +0x100 is valid
-    unsigned char m_pad114[0x4];
-    int m_unk118;         // +0x118
-    unsigned char m_pad11c[0x14];
+    int m_unk114;         // +0x114
+    int m_unk118;         // +0x118 whether +0xb0 is new
+    int m_unk11c;         // +0x11c
+    int m_unk120;         // +0x120
 };
 static_assert(sizeof(PhysChar) == 0x130, "PhysChar size");
 
@@ -157,17 +210,6 @@ struct LobbyWater {
     void sub_14037b250();        // 0x14037b250 (folded) resets it
 
     unsigned char m_data[0x10];  // GUESS: size
-};
-
-// GUESS: name. What a character follows, ILobbyChara +0x608.
-struct LobbyFollow {
-    ~LobbyFollow();                 // 0x140494750
-    Eva::EmVector sub_1401a69a0();  // 0x1401a69a0 (folded) the direction to move in
-    float sub_140494860();          // 0x140494860 a factor for the speed
-    void sub_140494900();           // 0x140494900 the AI stops moving the character
-    void sub_140494910(Eva::EmVector direction);  // 0x140494910 the AI sets the direction
-    void sub_140494950(int arg);    // 0x140494950 the AI brakes
-    void sub_140494960(float speed);  // 0x140494960 the AI sets the speed near the place
 };
 
 // GUESS: name. What ILobbyChara +0x600 points to; only this chain is known.
@@ -681,7 +723,7 @@ public:
     unsigned char m_vfxOwner5e0[0x18]; // +0x5e0 the owner given to the Vfx manager
     LobbyCharaUnk5f8* m_unk5f8;                    // +0x5f8
     LobbyCharaUnk600* m_unk600;        // +0x600
-    LobbyFollow* m_follow608;          // +0x608
+    CharaAi* m_follow608;              // +0x608 GUESS: an AI follows with it, others have none
     CharaRide* m_ride610;              // +0x610
     LobbyCharaUnk618* m_unk618;        // +0x618
     LobbyCommandPad* m_unk620;         // +0x620
