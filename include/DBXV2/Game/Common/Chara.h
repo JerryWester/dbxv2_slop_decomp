@@ -82,7 +82,7 @@ struct CharaPartModel;
 struct CharaDataAttach;
 struct CharaColor;
 struct CharaUnk30;
-struct CharaPartSet;
+class ModelPartSet;
 struct ToonFlags;
 class AttachResource;
 class CharaSub370;
@@ -300,13 +300,13 @@ struct CharaUnk30 {
     void Release();                             // sub_140299840
     void* Func8090(int kind);                   // sub_140298090
     void* Func8140();                           // sub_140298140 (GUESS: the shared animations of the characters)
-    CharaPartSet* Func8150(int index);          // sub_140298150
+    ModelPartSet* Func8150(int index);          // sub_140298150
     void Func7910(int index, CharaSub370** models);  // sub_140297910 (vf26)
     void Func79E0(int index, CharaSub370** models, int a, int b);  // sub_1402979e0 (vf27)
 
     const CharaDataFile* m_data;                // +0x008
     unsigned char m_pad010[0x20];
-    std::unordered_map<int, CharaPartSet*> m_part_sets;  // +0x030
+    std::unordered_map<int, ModelPartSet*> m_part_sets;  // +0x030
     unsigned char m_pad070[0x10];
     XG::Eva::Skeleton* m_skeletons[5];          // +0x080
     XG::Eva::Skeleton* m_unka8[4];              // +0x0a8
@@ -644,15 +644,6 @@ struct CharaBodyId {
 struct CharaPartModel {
     void* m_unk0;
     XG::Eva::Skeleton* m_skeleton;  // +0x08
-};
-
-// The part set of a character resource: its models by body part.
-struct CharaPartSet {
-    void FuncD1F0(std::list<CharaSub370*>* out);  // sub_14029d1f0 the models without a body part
-    CharaSub370* FuncD2A0(int part);              // sub_14029d2a0
-
-    ModelPartResource* m_parts[10];           // +0x00
-    std::list<AttachResource*> m_attachments;  // +0x50
 };
 
 // 12 bytes a model hands to its slot 7 (vf133).

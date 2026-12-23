@@ -58,6 +58,8 @@ public:
     void Clear();                                  // 0x14029d850
 
 private:
+    friend struct CharaUnk30;  // the materials of all parts, 0x14027abd0 and 0x14027ad60
+
     ModelPartResource* m_parts[PART_NUM];      // +0x00 owned
     std::list<AttachResource*> m_attachments;  // +0x50 owned
 };

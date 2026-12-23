@@ -11,6 +11,7 @@
 #include "Game/Common/Chara.h"
 #include "Game/Common/ModelPartResource.h"
 #include "Game/Common/ModelRenderer.h"
+#include "Game/Common/ModelPartSet.h"
 
 namespace XG {
 namespace Game {
@@ -24,8 +25,8 @@ int DrawModel(Eva::Skeleton* skeleton, const ModelDrawParam& param) {
 }
 
 int CharaUnk30::AddColorFade(Eva::IEmColorFadeEngine* const& engine) {
-    for (std::pair<const int, CharaPartSet*> entry : m_part_sets) {
-        CharaPartSet* set = entry.second;
+    for (std::pair<const int, ModelPartSet*> entry : m_part_sets) {
+        ModelPartSet* set = entry.second;
         if (set == nullptr) continue;
         for (int i = 0; i < 10; ++i) {
             if (set->m_parts[i] == nullptr) continue;
@@ -61,8 +62,8 @@ int CharaUnk30::AddColorFade(Eva::IEmColorFadeEngine* const& engine) {
 }
 
 int CharaUnk30::RemoveColorFade(Eva::IEmColorFadeEngine* const& engine) {
-    for (std::pair<const int, CharaPartSet*> entry : m_part_sets) {
-        CharaPartSet* set = entry.second;
+    for (std::pair<const int, ModelPartSet*> entry : m_part_sets) {
+        ModelPartSet* set = entry.second;
         if (set == nullptr) continue;
         for (int i = 0; i < 10; ++i) {
             if (set->m_parts[i] == nullptr) continue;

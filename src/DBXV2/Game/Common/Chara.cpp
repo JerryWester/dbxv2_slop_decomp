@@ -18,6 +18,7 @@
 #include "Game/Common/CharaAttachPhysics.h"
 #include "Game/Common/LightingInterface.h"
 #include "Game/Common/ModelDraw.h"
+#include "Game/Common/ModelPartSet.h"
 #include "Game/Common/ModelResourceBase.h"
 #include "Game/Common/Scene.h"
 #include "Game/Common/SceneDynToonLightManager.h"
@@ -2395,10 +2396,10 @@ void Chara::vf26(int value) {
     }
     m_unk5a4 = value;
     m_unk30->Func7910(value, m_arr370);
-    CharaPartSet* set = m_unk30->Func8150(value);
+    ModelPartSet* set = m_unk30->Func8150(value);
     if (set != nullptr) {
         std::list<CharaSub370*> models;
-        set->FuncD1F0(&models);
+        set->GetAttachments(reinterpret_cast<std::list<AttachResource*>*>(&models));
         int count = 0;
         for (CharaSub370* model : models) {
             CharaPolyObj* part = m_arr3c0[30 + count];
@@ -2510,7 +2511,7 @@ void Chara::vf109(unsigned int index, CharaSub370* model) {
 void Chara::vf47(void* arg) {
     const CharaDataFile* data = m_unk30->m_data;
     for (unsigned short i = 0; i < data->part_set_count; ++i) {
-        CharaPartSet* set = m_unk30->Func8150(i);
+        ModelPartSet* set = m_unk30->Func8150(i);
         if (set == nullptr) {
             continue;
         }
@@ -2519,7 +2520,7 @@ void Chara::vf47(void* arg) {
             continue;
         }
         for (unsigned short j = 0; j < parts->part_count; ++j) {
-            CharaSub370* body = set->FuncD2A0(j);
+            CharaSub370* body = reinterpret_cast<CharaSub370*>(set->GetPart(j));
             if (body == nullptr) {
                 continue;
             }
@@ -2548,7 +2549,7 @@ void Chara::vf47(void* arg) {
             }
         }
         std::list<CharaSub370*> models;
-        set->FuncD1F0(&models);
+        set->GetAttachments(reinterpret_cast<std::list<AttachResource*>*>(&models));
         if (models.empty()) {
             continue;
         }
