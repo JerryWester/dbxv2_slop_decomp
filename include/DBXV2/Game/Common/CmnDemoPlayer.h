@@ -7,7 +7,7 @@
 #include "XG/Singleton.h"
 
 namespace XG { namespace Game { namespace Common {
-struct DemoActorView;
+class CmnDemoActor;
 struct DemoOwnedView;
 struct DemoSceneView;
 struct DemoReleaseView;
@@ -24,6 +24,7 @@ public:
     int sub_1402b0fb0();                                          // demo-ended query
     int sub_1402b0fc0();                                          // demo-playing query
     void sub_1402b0fd0();                                         // start
+    void sub_1402b1060(unsigned int slot, int entry, float value);  // factory; forwarded return contract unrecovered
     void sub_1402b1180();                                         // stop
     int sub_1401d0e60();                                          // loaded; folded, unread
 
@@ -32,7 +33,7 @@ private:
     Job::HandlePrefix* RegisterJob(int section, JobCallback callback, void* owner); // 0x1402b0130
     void sub_1402b2a00(Job::HandlePrefix* job);                     // callback identity only; unread
 
-    DemoActorView* m_actors20[32];             // owned, concrete type not recovered here
+    CmnDemoActor* m_actors20[32];             // owned; factory proves the concrete Actor allocation
     DemoOwnedView* m_owned120;
     Battle::CharacterFileTable m_files128;    // constructed for two files
     SceneResourceManager m_resources148;

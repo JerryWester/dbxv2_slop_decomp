@@ -1182,7 +1182,7 @@ void MapObjectModel::UpdateLod(Eva::EmCamera* camera, float scale, int lod) {
 void MapObjectModel::SetMotionType(int channel, int type, int stop) {
     int old = m_channels[channel].flags & 0x30000;
     m_channels[channel].flags = (m_channels[channel].flags & ~0x30000) | ((type << 16) & 0x30000);
-    if (m_clips[channel].IsUnknown9350()) return;
+    if (m_clips[channel].GetKind()) return;
     if (old == 0x20000) {
         if (type < 2) {
             const std::vector<NodeBone>& bones = m_node_bones[0];

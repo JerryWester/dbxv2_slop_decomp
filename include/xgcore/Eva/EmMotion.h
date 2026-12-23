@@ -245,6 +245,10 @@ public:
     static EmMotion* Instantiate(const char* name, int line, const char* file, EMA_MOTIONTYPE type);
     static EmMotion* Instantiate(const char* name, int line, const char* file, const EmMotion* src);
     void Uninstantiate();
+#ifndef XGCORE_EXPORTS
+    const EMA_HEADER* GetResource() const;  // DBXV2 imports these two
+    int GetId() const;
+#endif
     EmResult Create(const EMA_HEADER* header);
     void Release();
     void GetTailTranslation(EmVector& out) const;

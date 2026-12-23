@@ -31,7 +31,7 @@ public:
 
 private:
     enum { PROFILE_NUM = 8, EXTRA_NUM = 1 };
-    enum { FLAG_TRANSLUCENT = 3 };  // bit of ToonFlags
+    enum { FLAG_TRANSLUCENT = 3, FLAG_STATUE = 13 };  // bits of ToonFlags
 
     struct Profile {
         Profile() {}
@@ -70,6 +70,7 @@ private:
         std::unique_ptr<PostProfileSettingMaterialCallback> m_post;
     };
 
+    typedef std::bitset<20> VariantFlags;  // four digits in base 32
     typedef int (CharaMaterialController::*TechniqueConverter)(int technique, const ToonFlags& flags);
 
     static bool IsProfile(int index) { return index >= 0 && static_cast<unsigned int>(index) < PROFILE_NUM; }
@@ -82,7 +83,7 @@ private:
     int ApplyTechniques(const Profile* profile);       // 0x140292a20
     int ApplyExtraTechniques(const Profile* profile);  // 0x140292f60
     int GetUnchangedTechnique(int technique, const ToonFlags& flags);  // 0x14001f590 (folded), returns 0
-    static void MakeVariant(std::string& variant, const std::bitset<32>& flags);  // 0x140293320
+    static void MakeVariant(std::string& variant, const VariantFlags& flags);  // 0x140293320
     int FindTechnique(int technique, const std::string& name, const ToonFlags& flags, const std::string& from,
                       const std::string& to);  // 0x140293ab0
 

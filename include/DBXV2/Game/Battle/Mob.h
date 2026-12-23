@@ -1564,7 +1564,7 @@ public:
     virtual void vf55();
     virtual void vf56();
     virtual int vf57(struct BcmFile* file, struct BcmEntry* entry, int slot, int arg4, int arg5);
-    virtual int vf58(unsigned int bacEntryId, struct BcmEntry* entry);
+    virtual int vf58(unsigned int activatorState, struct BcmEntry* entry);
     virtual void vf59();
     virtual void vf60();
     virtual void vf61();  // 0x1400c7000
