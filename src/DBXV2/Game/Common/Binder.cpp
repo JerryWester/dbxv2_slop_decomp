@@ -2,28 +2,11 @@
 #include "Game/Common/Binder.h"
 #include "Game/Common/BindPathInfoList.h"
 #include "Game/Common/FileSystemAccess.h"
+#include "Game/Common/IFileSystem.h"
 
 namespace XG {
 namespace Game {
 namespace Common {
-
-class IFileSystem {
-public:
-    virtual ~IFileSystem() = 0;
-    virtual void vf01() = 0;
-    virtual void vf02() = 0;
-    virtual void vf03() = 0;
-    virtual void vf04() = 0;
-    virtual void vf05() = 0;
-    virtual void vf06() = 0;
-    virtual void vf07() = 0;
-    virtual void vf08() = 0;
-    virtual void vf09() = 0;
-    virtual void vf10() = 0;
-    virtual void BindCpk(int bindId, const char* path, int priority, int flag) = 0;
-    virtual void vf12() = 0;
-    virtual int IsBound(int bindId) = 0;
-};
 
 Binder::Binder() {
     m_list = nullptr;
@@ -84,7 +67,7 @@ void Binder::Update() {
             m_success = 0;
         }
         if (shouldBind != 0) {
-            fs->BindCpk(info->bindId, info->path, info->priority, info->flag);
+            fs->Bind(info->bindId, info->path, info->priority, info->flag);
             ++m_step;
         } else {
             m_step += 2;

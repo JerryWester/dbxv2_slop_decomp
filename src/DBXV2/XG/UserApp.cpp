@@ -3,6 +3,7 @@
 #undef interface  // a member name in the menu headers
 #include "Game/Common/CSoundPlay.h"
 #include "Game/Common/FileSystemAccess.h"
+#include "Game/Common/IFileSystem.h"
 #include "Game/Common/FrameTiming.h"
 #include "Game/Common/JobManager.h"
 #include "Game/Common/Message/TextDrawManager.h"
@@ -217,33 +218,7 @@ public:
 
 namespace Game {
 namespace Common {
-// GUESS: names. The slots the application calls.
-class IFileSystem {
-public:
-    virtual void vf00() = 0;
-    virtual void vf01() = 0;
-    virtual void vf02() = 0;
-    virtual void AttachThread(unsigned int thread_id) = 0;
-    virtual void DetachThread(unsigned int thread_id) = 0;
-    virtual void vf05() = 0;
-    virtual void vf06() = 0;
-    virtual void vf07() = 0;
-    virtual void vf08() = 0;
-    virtual void vf09() = 0;
-    virtual void vf10() = 0;
-    virtual void vf11() = 0;
-    virtual void vf12() = 0;
-    virtual void vf13() = 0;
-    virtual void vf14() = 0;
-    virtual void vf15() = 0;
-    virtual void vf16() = 0;
-    virtual void vf17() = 0;
-    virtual void vf18() = 0;
-    virtual void vf19() = 0;
-    virtual void vf20() = 0;
-    virtual void vf21() = 0;
-    virtual void Update() = 0;
-};
+
 namespace Message { int HasSharedTextDrawManager(); }
 }
 
@@ -357,11 +332,11 @@ void UserApp::OnWorkerThread(int event) {
     switch (event) {
     case 0:
         Game::sub_14030a2b0();
-        if (Game::Common::HasFileSystem()) Game::Common::GetFileSystem()->AttachThread(ThreadGetID());
+        if (Game::Common::HasFileSystem()) Game::Common::GetFileSystem()->RegisterThread(ThreadGetID());
         break;
     case 1:
         Game::sub_140309e80();
-        if (Game::Common::HasFileSystem()) Game::Common::GetFileSystem()->DetachThread(ThreadGetID());
+        if (Game::Common::HasFileSystem()) Game::Common::GetFileSystem()->UnregisterThread(ThreadGetID());
         break;
     }
 }
@@ -384,7 +359,7 @@ void UserApp::OnPostRender() {
 
 void UserApp::OnSync() {
     if (Game::Common::IsLastFrameworkFrame()) {
-        Game::Common::GetFileSystem()->Update();
+        Game::Common::GetFileSystem()->Flush();
         if (Game::Common::GameRenderPass* render_pass = Game::Common::GameRenderPass::GetInstancePtr()) {
             render_pass->OnSync();
         }

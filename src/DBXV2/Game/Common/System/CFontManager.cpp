@@ -1,6 +1,7 @@
 #include "Game/Common/System/CFontManager.h"
 #include "Game/Battle/CharacterFileHandle.h"
 #include "Game/Common/FileSystemAccess.h"
+#include "Game/Common/IFileSystem.h"
 #include "XG/Heap.h"
 
 #include <cstring>
@@ -16,37 +17,16 @@ namespace Game {
 
 namespace Common {
 
-typedef void (*FileRequestCallback)();
-
-class IFileSystem {
-public:
-    virtual void vf00() = 0;
-    virtual void vf01() = 0;
-    virtual void vf02() = 0;
-    virtual void vf03() = 0;
-    virtual void vf04() = 0;
-    virtual void vf05() = 0;
-    virtual void vf06() = 0;
-    virtual void vf07() = 0;
-    virtual void vf08() = 0;
-    virtual void vf09() = 0;
-    virtual void vf0a() = 0;
-    virtual void vf0b() = 0;
-    virtual void vf0c() = 0;
-    virtual void vf0d() = 0;
-    virtual void vf0e() = 0;
-    virtual void vf0f() = 0;
-    virtual void vf10() = 0;
-    virtual Battle::CharacterFileHandle* Request(const char* path, unsigned int load_flags,
-                                                 unsigned int request_flags, FileRequestCallback callback,
-                                                 void* context) = 0;  // +0x88
-};
-
 void sub_1402afbb0();
 
 namespace System {
 
 using Battle::CharacterFileHandle;
+
+// The users of a request know it by the class that has the same table. GUESS: that both are one class.
+static inline CharacterFileHandle* RequestWith(const char* path, void* callback) {
+    return reinterpret_cast<CharacterFileHandle*>(GetFileSystem()->Request(path, 0, 0x80, callback, nullptr));
+}
 
 class IggyFontResource {
 public:
@@ -258,12 +238,12 @@ void CFontManager::LoadFont(unsigned int index) {
             tex = s_font_files[index].tex;
             ted = s_font_files[index].ted;
         }
-        m_files[index].p0 = GetFileSystem()->Request(iggy, 0, 0x80, sub_1402afbb0, nullptr);
+        m_files[index].p0 = RequestWith(iggy, reinterpret_cast<void*>(sub_1402afbb0));
         if (tex != nullptr) {
-            m_files[index].p1 = GetFileSystem()->Request(tex, 0, 0x80, nullptr, nullptr);
+            m_files[index].p1 = RequestWith(tex, nullptr);
         }
         if (ted != nullptr) {
-            m_files[index].p2 = GetFileSystem()->Request(ted, 0, 0x80, nullptr, nullptr);
+            m_files[index].p2 = RequestWith(ted, nullptr);
         }
     }
     if (index == 0 && iggy != nullptr && !m_common_loaded) {
@@ -285,7 +265,7 @@ void CFontManager::LoadFont(unsigned int index) {
         m_use_common = path != nullptr && name != nullptr;
         CharacterFileHandle* file = nullptr;
         if (m_use_common) {
-            file = GetFileSystem()->Request(path, 0, 0x80, sub_1402afbb0, nullptr);
+            file = RequestWith(path, reinterpret_cast<void*>(sub_1402afbb0));
         }
         m_common_file = file;
         m_fallback_name = name;
