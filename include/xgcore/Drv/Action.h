@@ -6,10 +6,24 @@
 namespace XG {
 namespace Drv {
 
-enum ActionType : int {};
+// Where an action reads its value from. GUESS: the names. Any action can have
+// several keys; the axes add up.
+enum ActionType : int {
+    ACTION_PAD_ANY_BUTTON,   // one of the buttons in code
+    ACTION_PAD_ALL_BUTTONS,  // all of them together
+    ACTION_PAD_LEFT_X,
+    ACTION_PAD_LEFT_Y,
+    ACTION_PAD_LEFT_TRIGGER,
+    ACTION_PAD_RIGHT_X,
+    ACTION_PAD_RIGHT_Y,
+    ACTION_PAD_RIGHT_TRIGGER,
+    ACTION_KEY,           // scan code
+    ACTION_MOUSE_BUTTON,  // Mouse::Button bits
+    ACTION_MOUSE_WHEEL,
+};
 
 struct ActionKey {
-    unsigned int device;  // +0x00
+    unsigned int device;  // +0x00 pad number, or -1 for all pads together
     ActionType type;      // +0x04
     int code;             // +0x08
 };
@@ -40,7 +54,7 @@ public:
         unsigned char down;    // +0x01
         unsigned char up;      // +0x02
         unsigned char repeat;  // +0x03
-        float hold_time;       // +0x04
+        float hold_time;       // +0x04 negative until the next repeat
     };
 
     explicit Action(const char* name);
@@ -58,6 +72,7 @@ public:
 
     const char* GetName() const;
     int Count() const;
+    // GUESS: input_level selects the pad input, 1 remapped and 2 raw.
     void Update(int input_level, float delta, float repeat_delay, float repeat_interval);
     void Collect(std::vector<ActionKey*>& out);
 
@@ -66,8 +81,8 @@ private:
     std::string m_name;             // +0x20
     int m_digital;                  // +0x40
     float m_analog;                 // +0x44
-    State m_states[2];              // +0x48
-    unsigned char m_unk58;          // +0x58
+    State m_states[2];              // +0x48 this update and the one before
+    bool m_clicked;                 // +0x58 GUESS: pressed with a mouse button as key
 };
 
 }  // namespace Drv
