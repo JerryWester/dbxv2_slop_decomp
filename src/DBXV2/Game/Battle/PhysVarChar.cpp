@@ -7,11 +7,18 @@
 #include "Game/Common/FrameTiming.h"
 #include "Game/SystemResourceManager.h"
 #include "XG/HavokCommand.h"
+#include "XG/MapBodyInfo.h"
 
 namespace XG {
 
 void sub_1403082d0(MapPhysicsWorld* physics, MapBodyId body, const MapVector4& position, const MapVector4& rotation,
                    float seconds);  // queues a move of a body
+
+// The materials of the world.
+struct PhysMaterials : MapPhysicsWorld {
+    MapMaterialId sub_140305320(int kind) const;
+};
+void* sub_140c84270(MapPhysicsWorld* physics, int event, MapBodyId body);  // the signal of a body
 
 namespace Game {
 
@@ -45,6 +52,10 @@ struct PhysBodyParam {
     float m_angles18[3];
     float m_size24[3];
     unsigned int m_name30;  // offset of the name of the node
+
+    const char* GetName() const {
+        return m_name30 != 0 ? reinterpret_cast<const char*>(this) + m_name30 : nullptr;
+    }
 };
 static_assert(sizeof(PhysBodyParam) == 0x34, "PhysBodyParam size");
 struct PhysBodyGroup {
@@ -80,6 +91,9 @@ struct PhysBodyFile {
         return nullptr;
     }
 };
+
+typedef void (PhysChar::*PhysContactSlot)(const PhysCharInputEvent& input, const PhysCharContactEvent& event);
+void sub_140140fe0(void* signal, PhysChar* character, PhysContactSlot slot, const char* name);
 
 struct PhysListAllocator {
     virtual void vf00();
@@ -227,12 +241,38 @@ inline PhysCapsuleShape* MakeCapsule(const PhysPoint& top, const PhysPoint& bott
     return shape;
 }
 
+struct PhysSphereShape {
+    static void* operator new(size_t, void* memory) { return memory; }
+    static void operator delete(void*, void*) {}
+    PhysSphereShape(const PhysPoint& center, float radius);  // 0x140c7de00
+
+    unsigned char m_unknown00[8];
+    unsigned short m_size08;
+    unsigned char m_unknown0a[0x46];
+};
+static_assert(sizeof(PhysSphereShape) == 0x50, "allocation size");
+inline Eva::EmVector MakePoint(float x, float y, float z) {
+    Eva::EmVector p;
+    p.v = _mm_setr_ps(x, y, z, 0.0f);
+    return p;
+}
+inline PhysSphereShape* MakeSphere(const PhysPoint& center, float radius) {
+    const int size = sizeof(PhysSphereShape);
+    void* memory = AllocPhysics(size);
+    PhysSphereShape* shape = new (memory) PhysSphereShape(center, radius);
+    shape->m_size08 = static_cast<unsigned short>(size);
+    return shape;
+}
+
 __forceinline __m128 MultiplyRow(Eva::EmVector row, __m128 x, __m128 y, __m128 z, __m128 w) {
-    const __m128 rw = _mm_mul_ps(_mm_set1_ps(row.w), w);
-    const __m128 rz = _mm_mul_ps(_mm_set1_ps(row.z), z);
-    const __m128 ry = _mm_mul_ps(_mm_set1_ps(row.y), y);
-    const __m128 rx = _mm_mul_ps(_mm_set1_ps(row.x), x);
-    return _mm_add_ps(_mm_add_ps(rz, rw), _mm_add_ps(ry, rx));
+    __m128 rw = _mm_mul_ps(w, _mm_set1_ps(row.w));
+    __m128 rz = _mm_mul_ps(z, _mm_set1_ps(row.z));
+    rz = _mm_add_ps(rz, rw);
+    __m128 ry = _mm_mul_ps(y, _mm_set1_ps(row.y));
+    __m128 rx = _mm_mul_ps(x, _mm_set1_ps(row.x));
+    rx = _mm_add_ps(rx, ry);
+    rx = _mm_add_ps(rx, rz);
+    return rx;
 }
 __forceinline Eva::EmMatrix Multiply(const Eva::EmMatrix& a, const Eva::EmMatrix& b) {
     const __m128 x = b.r[0];
@@ -264,6 +304,52 @@ inline void NormalizeRotation(Eva::EmVector& q) {
     } else {
         q = Divide(q, sqrtf(square));
     }
+}
+
+inline Eva::EmVector DivideAll(const Eva::EmVector& q, float divisor) {
+    const __m128 v = _mm_load_ps(&q.x);
+    Eva::EmVector result;
+    _mm_store_ps(&result.x, _mm_div_ps(v, _mm_set1_ps(divisor)));
+    return result;
+}
+inline void NormalizeTurn(Eva::EmVector& q) {
+    const float square = q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w;
+    if (square == 0.0f) {
+        q.v = Eva::EmMathConst::qIdentity.v;
+    } else {
+        q = DivideAll(q, sqrtf(square));
+    }
+}
+
+// Listens to the contacts of a body.
+inline void AddContactSlot(MapPhysicsWorld* world, MapBodyId body, PhysChar* character, PhysContactSlot slot,
+                           const char* name) {
+    MonitorLock lock(world->m_monitor);
+    sub_140140fe0(sub_140c84270(world, 0, body), character, slot, name);
+}
+
+// Turns around x, then y, then z. The same formula as in Game/Battle/CameraEvent.
+inline void SetRotationXYZ(Eva::EmMatrix* m, float x, float y, float z) {
+    const Eva::EmMatrix& identity = Eva::EmMathConst::mIdentity;
+    m->Row(0) = identity.Row(0);
+    m->Row(1) = identity.Row(1);
+    m->Row(2) = identity.Row(2);
+    m->Row(3) = identity.Row(3);
+    const float sx = sinf(x);
+    const float cx = cosf(x);
+    const float sy = sinf(y);
+    const float cy = cosf(y);
+    const float sz = sinf(z);
+    const float cz = cosf(z);
+    m->m[0][0] = cz * cy;
+    m->m[0][1] = sz * cy;
+    m->m[0][2] = -sy;
+    m->m[1][0] = sy * sx * cz - sz * cx;
+    m->m[1][1] = sy * sx * sz + cz * cx;
+    m->m[1][2] = cy * sx;
+    m->m[2][0] = sy * cx * cz + sz * sx;
+    m->m[2][1] = sz * sy * cx - cz * sx;
+    m->m[2][2] = cy * cx;
 }
 
 }  // namespace
@@ -386,6 +472,95 @@ void PhysVarChar::vf06(int* frames) {
         }
     }
     m_world08->m_monitor.Unlock();
+}
+
+// Makes one body at its node, with the shape from the file.
+void PhysVarChar::MakeBody(const void* data) {
+    const PhysBodyParam* param = static_cast<const PhysBodyParam*>(data);
+    if (m_world08 == nullptr || param == nullptr) {
+        return;
+    }
+    MobBody* model = m_owner10->m_body4d8;
+    if (model == nullptr) {
+        return;
+    }
+    Eva::Skeleton* skeleton = model->GetSkeleton();
+    if (skeleton == nullptr) {
+        return;
+    }
+    const char* name = param->GetName();
+    if (name == nullptr) {
+        return;
+    }
+    const int node = skeleton->FindNodeIndex(name);
+    MapBodyInfo info;
+    const Eva::EmMatrix identity = Eva::EmMathConst::mIdentity;
+    {
+        Eva::EmMatrix place = identity;
+        model->vf74(&place);
+        const Eva::EmMatrix& global = skeleton->GetNodeGlobalMatrix(node);
+        Eva::EmMatrix local = identity;
+        local = Multiply(*PostMultiplyMatrix(&local, &global), place);
+        NormalizeVector(&local.Row(0));
+        NormalizeVector(&local.Row(1));
+        NormalizeVector(&local.Row(2));
+        Eva::EmVector turn;
+        SetRotationFromBasis(&turn, &local);
+        NormalizeTurn(turn);
+        info.m_position.v = _mm_setr_ps(local.m[3][0], local.m[3][1], local.m[3][2], 0.0f);
+        info.m_rotation.v = _mm_setr_ps(turn.x, turn.y, turn.z, turn.w);
+    }
+    Eva::EmMatrix local;
+    SetRotationXYZ(&local, param->m_angles18[0], param->m_angles18[1], param->m_angles18[2]);
+    local.r[3] = _mm_setr_ps(param->m_position0c[0], param->m_position0c[1], param->m_position0c[2], 1.0f);
+
+    const Eva::EmVector& scale = skeleton->GetNodeGlobalTransform(node).scale;
+    const float average = (scale.x + scale.y + scale.z) * (1.0f / 3.0f);
+    switch (param->m_kind04) {
+        case 0: {
+            Eva::EmVector half = MakePoint(param->m_size24[0] * 0.5f * scale.x, param->m_size24[1] * 0.5f * scale.y,
+                                           param->m_size24[2] * 0.5f * scale.z);
+            info.m_shape = sub_140ca06d0(half, 0.01f, MapShapeConfig());
+            break;
+        }
+        case 1: {
+            PhysPoint center;
+            center.v = _mm_setzero_ps();
+            info.m_shape = MakeSphere(center, average * param->m_size24[0]);
+            break;
+        }
+        case 2: {
+            Eva::EmVector point;
+            const float radius = average * param->m_size24[0];
+            point.v = _mm_setr_ps(radius, param->m_size24[1] * 0.5f * average, radius, 0.0f);
+            info.m_shape = sub_140ca0b10(point, 8, 0.01f, MapShapeConfig());
+            break;
+        }
+        case 3: {
+            PhysPoint top = OnAxis(param->m_size24[1] * 0.5f * average);
+            PhysPoint bottom = OnAxis(param->m_size24[1] * -0.5f * average);
+            info.m_shape = MakeCapsule(bottom, top, average * param->m_size24[0]);
+            break;
+        }
+    }
+    info.m_unknown10 = GetLayers(0xe);
+    info.m_motion_type = 1;
+    info.m_unknown16 = 5;
+    info.m_mass = 10.0f;
+    *reinterpret_cast<unsigned int*>(info.m_unknown08) |= 0x10;
+    info.m_material = static_cast<PhysMaterials*>(m_world08)->sub_140305320(1).value;
+
+    MapBodyId body = GetHavok(m_world08)->AddBody(info, 0, 0);
+    AddContactSlot(m_world08, body, this, &PhysChar::OnContact, "VariableCharInit");
+    sub_140c80c50(m_world08, &body, 1, 2, 0);
+    sub_14013e5f0(reinterpret_cast<char*>(m_world08) + 0x10, body, 100, &m_owner10);
+
+    PhysVarCharBody entry;
+    entry.m_node00 = node;
+    entry.m_body04 = body.value;
+    entry.m_local10 = local;
+    m_bodies100.push_back(entry);
+    XG::sub_140ab7e60(info.m_shape);
 }
 
 // Makes the bodies of the group the fighter has now.
