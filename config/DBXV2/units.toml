@@ -193,6 +193,31 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/HudSub_34"
+complete = true
+inline_level = 2
+functions = [
+    "0x1401d07b0",
+    "0x1401d07f0",
+    "0x1401d08e0",
+    "0x1401d09d0",
+    "0x1401d0ad0",
+    "0x1401d0b90",
+    "0x1401d0da0",
+    "0x1401d0e60",
+    "0x1401d0e70",
+    "0x1401d1070",
+    "0x1401d1080",
+    "0x1401d1090",
+    "0x1401d10a0",
+    "0x1401d10f0",
+    "0x1401d1820",
+    "0x1401d1900",
+    "0x1401d1ad0",
+    "0x1401d2080",
+]
+
+[[unit]]
 name = "Game/Battle/MobStatusIcons"
 complete = false
 functions = [
@@ -8668,6 +8693,7 @@ functions = [
 name = "XG/VectorTransform"
 complete = true
 functions = ["0x14030b230"]
+
 [[unit]]
 name = "Game/Common/OggyLibraryBase"
 complete = true
@@ -8676,6 +8702,7 @@ functions = [
   "0x1402c7d90", "0x1402c7de0", "0x1402c80d0", "0x1402c8250",
   "0x1402c84b0",
 ]
+
 [[unit]]
 name = "Game/TtlTdbData"
 complete = true

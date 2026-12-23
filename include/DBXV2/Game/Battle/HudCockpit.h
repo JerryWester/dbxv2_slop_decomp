@@ -16,6 +16,7 @@
 #include "Game/Battle/HudSub_20.h"
 #include "Game/Battle/HudSub_21.h"
 #include "Game/Battle/HudSub_22.h"
+#include "Game/Battle/HudSub_34.h"
 #include "Game/Battle/HudSub_39.h"
 #include "Game/Battle/HudText.h"
 #include "XG/Heap.h"
@@ -64,7 +65,6 @@ typedef HudMessage HudSub_30;
 struct HudSub_31 { HudSub_31(); ~HudSub_31(); unsigned char m_data[0x158]; };  // XG::Game::Battle::HudUltMessage::HudUltMessage_ctor_or_dtor_2
 typedef HudMessageObserver HudSub_32;
 typedef HudText HudSub_33;
-struct HudSub_34 { HudSub_34(); ~HudSub_34(); unsigned char m_data[0x590]; };  // sub_1401d08e0
 struct HudSub_35 { HudSub_35(); ~HudSub_35(); unsigned char m_data[0xa0]; };  // sub_1401b2680
 struct HudSub_36 { HudSub_36(); ~HudSub_36(); unsigned char m_data[0x660]; };  // sub_14019d460
 struct HudSub_37 { HudSub_37(); ~HudSub_37(); unsigned char m_data[0x4d0]; };  // sub_1402480e0
