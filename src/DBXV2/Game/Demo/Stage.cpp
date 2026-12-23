@@ -1212,7 +1212,7 @@ void Stage::SetupArea(Area* area, MapWorld* world) {
 
 namespace {
 inline void SetUnknown58(MapWorld* world, void* value) {
-    if (value) *reinterpret_cast<void**>(world->m_unknown050 + 8) = value;
+    if (value) world->m_unknown058 = static_cast<const char*>(value);
 }
 }
 

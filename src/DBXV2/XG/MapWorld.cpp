@@ -9,7 +9,7 @@
 #include "Game/Common/Chara.h"
 #include "Job/Functor.h"
 #include "XG/Heap.h"
-#include "XG/MapFile.h"
+#include "XG/MapFileEva.h"
 #include "XG/MapHelper.h"
 #include "XG/Monitor.h"
 
@@ -17,6 +17,10 @@
 #include "Eva/EmDrawContext.h"
 #include "Game/Common/GameRenderPass.h"
 #undef GetObject
+
+namespace std {
+extern template void basic_string<char>::reserve(size_t);  // 0x1402aec60
+}
 
 namespace XG {
 
@@ -53,6 +57,11 @@ int sub_1403372a0(MapObject* object, int node);
 void sub_140337650(MapObject* object, int arg2, int arg3, int arg4);
 void sub_140343c60(std::vector<std::string>* list);  // clears it
 void sub_140343020(MapWorld* world, int arg);
+MapObject* sub_1403328b0(MapWorld* world, const MapWorldData* data, int index);  // makes one from its record
+void sub_14030f080(const MapWorldData* data);  // prepares the file; GUESS: from its caller
+extern MapWorld* g_141587a20;  // whose textures are being loaded
+extern int g_141587a28;        // nodes of a collision file to load in one step, 0 for all
+extern int g_141587a3c;        // an option of the textures
 Job::HandlePrefix* sub_140341690(MapJobQueue* queue, MapObject* object, void (MapObject::*callback)(Job::HandlePrefix*),
                                  void* owner);
 void sub_140341710(MapJobQueue* queue, MapObject* object, void (MapObject::*callback)(Job::HandlePrefix*), void* owner);
@@ -1039,6 +1048,353 @@ int MapWorld::AddToShadow(MapShadow* shadow) {
         if (object) result |= object->AddToShadow(shadow, m_shadow_height);
     }
     return result;
+}
+
+// "map:name", with the number of the map when it has no name.
+void MapWorld::GetMaterialName(int index, std::string* name) const {
+    if (index >= 0 && index < m_data->m_entry_num) {
+        if (m_name.size() == 0) {
+            *name = static_cast<char>('0' + m_index / 10);
+            *name += static_cast<char>('0' + m_index % 10);
+            *name += ':';
+        } else {
+            *name = m_name + ":";
+        }
+        const char* text = m_data->GetEntry(index)->GetName();
+        *name += text;
+    } else {
+        *name = "";
+    }
+}
+
+void MapWorld::GetMotionName(int index, std::string* name) const {
+    if (index < 0 || index >= m_data->m_motion_num) {
+        *name = "";
+    } else {
+        if (m_name.size() == 0) {
+            *name = static_cast<char>('0' + m_index / 10);
+            *name += static_cast<char>('0' + m_index % 10);
+            *name += ':';
+        } else {
+            *name = m_name + ":";
+        }
+        *name += m_data->GetMotions()[index].GetName();
+    }
+}
+
+// Goes on with loading. The steps: 0 nothing to wait for, 1 resources, 2 collision files, 3 objects.
+int MapWorld::UpdateLoad() {
+    if (!m_data) return 1;
+    switch (m_load_step) {
+        case 1:
+            if (!(m_data->m_flags & 4)) {
+                if (m_nodes.size() > 0) {
+                    int count = static_cast<int>(m_nodes.size());
+                    for (int i = 0; i < count; ++i) {
+                        if (m_nodes[i] && !m_nodes[i]->Update()) return 0;
+                    }
+                }
+                if (m_textures.size() > 0) {
+                    int count = static_cast<int>(m_textures.size());
+                    for (int i = 0; i < count; ++i) {
+                        g_141587a20 = this;
+                        if (m_textures[i] && !m_textures[i]->Update()) return 0;
+                    }
+                }
+                if (m_materials.size() > 0) {
+                    int count = static_cast<int>(m_materials.size());
+                    for (int i = 0; i < count; ++i) {
+                        if (m_materials[i] && !m_materials[i]->Update()) return 0;
+                    }
+                }
+                if (m_motions.size() > 0) {
+                    int count = static_cast<int>(m_motions.size());
+                    for (int i = 0; i < count; ++i) {
+                        if (m_motions[i] && !m_motions[i]->Update()) return 0;
+                    }
+                }
+            }
+            if (m_physics_data.size() > 0) {
+                int count = static_cast<int>(m_physics_data.size());
+                for (int i = 0; i < count; ++i) {
+                    if (m_physics_data[i] && !m_physics_data[i]->Update()) return 0;
+                }
+            }
+        case 0: {
+            m_settings = m_data->GetSettings();
+            m_unknown058 = m_data->GetUnknown14();
+            m_unknown060 = m_unknown058 + 0xfc;
+            const MapWorldSettings* settings = m_settings;
+            if (settings) {
+                m_flags = settings->m_flags | 0xc0000000;
+                m_direction.Set(settings->m_direction[0], settings->m_direction[1],
+                                            settings->m_direction[2], 0.0f);
+                m_color130.Set(settings->m_color2c[0], settings->m_color2c[1], settings->m_color2c[2], 1.0f);
+                m_color140.Set(settings->m_color38[0], settings->m_color38[1], settings->m_color38[2], 1.0f);
+                m_value150 = settings->m_value44;
+                m_value154 = settings->m_value48;
+                m_color160.Set(settings->m_color4c[0], settings->m_color4c[1], settings->m_color4c[2], 1.0f);
+                m_color170.Set(settings->m_color58[0], settings->m_color58[1], settings->m_color58[2], 1.0f);
+                m_value180 = settings->m_value64;
+                m_value184 = settings->m_value68;
+                m_value188 = settings->m_value6c;
+                m_shadow_height = settings->m_shadow_height;
+                m_color190.Set(settings->m_color74[0], settings->m_color74[1], settings->m_color74[2], 1.0f);
+                m_value1a0 = settings->m_value80;
+                m_value1a4 = settings->m_value84;
+                m_value1a8 = settings->m_value88;
+            }
+            m_load_step = 2;
+            m_load_index = 0;
+            m_load_node = 0;
+            int num = m_data->m_collision_num;
+            if (num > 0) {
+                m_unknown258.reserve(num);
+                break;
+            }
+        }
+        case 2: {
+            int num = m_data->m_collision_num;
+            if (num > 0) {
+                int bits = m_data->m_flags & 0x30;
+                const MapCollisionFileData* data = &m_data->GetCollisions()[m_load_index];
+                for (;;) {
+                    // The record of the object has the offset of the second file where that file has it.
+                    const MapCollisionFileExtra* extra =
+                        reinterpret_cast<const MapCollisionFileExtra*>(FindBreakable(m_load_index));
+                    MapCollisionFile* file;
+                    if (m_load_node == 0) {
+                        file = MapCollisionFile::Create(data, extra, bits, -1, g_141587a28);
+                        m_unknown258.push_back(file);
+                    } else {
+                        file = m_unknown258[m_unknown258.size() - 1];
+                        file->Load(data, bits, extra, m_load_node, g_141587a28);
+                    }
+                    if (g_141587a28 > 0) {
+                        m_load_node += g_141587a28;
+                        if (m_load_node >= file->m_node_num) {
+                            m_load_node = 0;
+                            ++m_load_index;
+                            if (m_load_index >= num) break;
+                        }
+                        return 0;
+                    }
+                    ++m_load_index;
+                    if (m_load_index >= num) break;
+                    ++data;
+                }
+            }
+            if (m_data->m_list_num > 0) {
+                m_lists = m_data->GetLists();
+                if (reinterpret_cast<const char*>(m_lists) == m_unknown060) m_unknown060 = nullptr;
+            }
+            ++m_load_step;
+            m_load_index = 0;
+            m_load_node = 0;
+            int object_num = m_data->m_object_num;
+            if (object_num > 0) {
+                m_objects.reserve(object_num);
+                break;
+            }
+        }
+        case 3: {
+            int num = m_data->m_object_num;
+            if (num > 0) {
+                do {
+                    m_objects.push_back(sub_1403328b0(this, m_data, m_load_index));
+                } while (++m_load_index < num);
+                if (m_data->m_list_num == 0 &&
+                    m_data->m_object_offset == static_cast<unsigned __int64>(m_data->m_offset14) + 0xfc) {
+                    m_unknown060 = nullptr;
+                }
+            }
+            for (int i = 0; i < 5; ++i) m_paths[i] = std::vector<const char*>();
+            ++m_load_step;
+            m_load_index = 0;
+            m_load_node = 0;
+            return 1;
+        }
+        default:
+            return 1;
+    }
+    return 0;
+}
+
+// The path of a file in the directory, if there is one.
+#define MAP_FILE_PATH(LIST)        \
+    std::string path("");          \
+    if (directory) path = directory; \
+    path += m_paths[LIST][i];
+
+void MapWorld::Load(const char* directory, MapFile* file) {
+    if (!file) file = m_file;
+    int nodes_num = m_data->m_nodes.num;
+    if (nodes_num > 0) {
+        m_nodes.reserve(nodes_num);
+        if (m_data->m_flags & 4) {
+            const unsigned int* offsets = m_data->Get<unsigned int>(m_data->m_nodes.offset);
+            for (int i = 0; i < nodes_num; ++i) {
+                MapModelNode* resource;
+                if (offsets[i]) {
+                    const void* data = reinterpret_cast<const char*>(m_data) + offsets[i];
+                    resource = new (nullptr, -1, nullptr) MapModelNode(data);
+                    m_nodes.push_back(resource);
+                } else {
+                    resource = nullptr;
+                    m_nodes.push_back(resource);
+                }
+            }
+        } else {
+            for (int i = 0; i < nodes_num; ++i) {
+                MAP_FILE_PATH(0)
+                MapFile* source = file ? file->vf01(path.c_str()) : new (nullptr, -1, nullptr) MapFileEva(path.c_str(), 0);
+                MapModelNode* resource = new (nullptr, -1, nullptr) MapModelNode(source);
+                m_nodes.push_back(resource);
+            }
+        }
+    }
+    int textures_num = m_data->m_textures.num;
+    if (textures_num > 0) {
+        m_textures.reserve(textures_num);
+        if (m_data->m_flags & 4) {
+            const unsigned int* offsets = m_data->Get<unsigned int>(m_data->m_textures.offset);
+            for (int i = 0; i < textures_num; ++i) {
+                MapTextureResource* resource;
+                if (offsets[i]) {
+                    const void* data = reinterpret_cast<const char*>(m_data) + offsets[i];
+                    resource = new (nullptr, -1, nullptr) MapTextureResource(data, 0);
+                    m_textures.push_back(resource);
+                } else {
+                    resource = nullptr;
+                    m_textures.push_back(resource);
+                }
+            }
+        } else {
+            for (int i = 0; i < textures_num; ++i) {
+                MAP_FILE_PATH(1)
+                MapTextureResource* resource = new (nullptr, -1, nullptr) MapTextureResource(path.c_str(), g_141587a3c);
+                m_textures.push_back(resource);
+            }
+        }
+    }
+    int materials_num = m_data->m_materials.num;
+    if (materials_num > 0) {
+        m_materials.reserve(materials_num);
+        if (m_data->m_flags & 4) {
+            const unsigned int* offsets = m_data->Get<unsigned int>(m_data->m_materials.offset);
+            for (int i = 0; i < materials_num; ++i) {
+                MapMaterialResource* resource;
+                if (offsets[i]) {
+                    const void* data = reinterpret_cast<const char*>(m_data) + offsets[i];
+                    resource = new (nullptr, -1, nullptr) MapMaterialResource(data);
+                    m_materials.push_back(resource);
+                } else {
+                    resource = nullptr;
+                    m_materials.push_back(resource);
+                }
+            }
+        } else {
+            for (int i = 0; i < materials_num; ++i) {
+                MAP_FILE_PATH(2)
+                MapFile* source = file ? file->vf01(path.c_str()) : new (nullptr, -1, nullptr) MapFileEva(path.c_str(), 0);
+                MapMaterialResource* resource = new (nullptr, -1, nullptr) MapMaterialResource(source);
+                m_materials.push_back(resource);
+            }
+        }
+    }
+    int motions_num = m_data->m_motions.num;
+    if (motions_num > 0) {
+        m_motions.reserve(motions_num);
+        if (m_data->m_flags & 4) {
+            const unsigned int* offsets = m_data->Get<unsigned int>(m_data->m_motions.offset);
+            for (int i = 0; i < motions_num; ++i) {
+                MapMotionResource* resource;
+                if (offsets[i]) {
+                    const void* data = reinterpret_cast<const char*>(m_data) + offsets[i];
+                    resource = new (nullptr, -1, nullptr) MapMotionResource(data);
+                    m_motions.push_back(resource);
+                } else {
+                    resource = nullptr;
+                    m_motions.push_back(resource);
+                }
+            }
+        } else {
+            for (int i = 0; i < motions_num; ++i) {
+                MAP_FILE_PATH(3)
+                MapFile* source = file ? file->vf01(path.c_str()) : new (nullptr, -1, nullptr) MapFileEva(path.c_str(), 0);
+                MapMotionResource* resource = new (nullptr, -1, nullptr) MapMotionResource(source);
+                m_motions.push_back(resource);
+            }
+        }
+    }
+    int data_num = m_data->m_models_data.num;
+    if (data_num > 0) {
+        m_physics_data.reserve(data_num);
+        for (int i = 0; i < data_num; ++i) {
+            MAP_FILE_PATH(4)
+            MapFile* source = file ? file->vf01(path.c_str()) : new (nullptr, -1, nullptr) MapFileEva(path.c_str(), 0);
+            MapDataResource* resource = new (nullptr, -1, nullptr) MapDataResource(source);
+            m_physics_data.push_back(resource);
+        }
+    }
+    m_load_step = 1;
+    m_load_index = 0;
+    m_load_node = 0;
+    UpdateLoad();
+}
+
+// Takes a map file and lists the files it needs.
+void MapWorld::SetData(const MapWorldData* data) {
+    Clear();
+    sub_14030f080(data);
+    m_data = data;
+    for (int i = 0; i < 5; ++i) m_paths[i].clear();
+    if (data->m_flags & 4) return;
+    int nodes_num = data->m_nodes.num;
+    if (nodes_num > 0) {
+        m_paths[0].reserve(nodes_num);
+        const unsigned int* offsets = data->Get<unsigned int>(data->m_nodes.offset);
+        for (int i = 0; i < nodes_num; ++i) {
+            const char* path = data->Get<char>(offsets[i]);
+            m_paths[0].push_back(path);
+        }
+    }
+    int textures_num = data->m_textures.num;
+    if (textures_num > 0) {
+        m_paths[1].reserve(textures_num);
+        const unsigned int* offsets = data->Get<unsigned int>(data->m_textures.offset);
+        for (int i = 0; i < textures_num; ++i) {
+            const char* path = data->Get<char>(offsets[i]);
+            m_paths[1].push_back(path);
+        }
+    }
+    int materials_num = data->m_materials.num;
+    if (materials_num > 0) {
+        m_paths[2].reserve(materials_num);
+        const unsigned int* offsets = data->Get<unsigned int>(data->m_materials.offset);
+        for (int i = 0; i < materials_num; ++i) {
+            const char* path = data->Get<char>(offsets[i]);
+            m_paths[2].push_back(path);
+        }
+    }
+    int motions_num = data->m_motions.num;
+    if (motions_num > 0) {
+        m_paths[3].reserve(motions_num);
+        const unsigned int* offsets = data->Get<unsigned int>(data->m_motions.offset);
+        for (int i = 0; i < motions_num; ++i) {
+            const char* path = data->Get<char>(offsets[i]);
+            m_paths[3].push_back(path);
+        }
+    }
+    int models_data_num = data->m_models_data.num;
+    if (models_data_num > 0) {
+        m_paths[4].reserve(models_data_num);
+        const unsigned int* offsets = data->Get<unsigned int>(data->m_models_data.offset);
+        for (int i = 0; i < models_data_num; ++i) {
+            const char* path = data->Get<char>(offsets[i]);
+            m_paths[4].push_back(path);
+        }
+    }
 }
 
 }  // namespace XG

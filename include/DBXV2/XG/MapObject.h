@@ -323,9 +323,14 @@ struct MapObjectData {
         return m_offset10 ? reinterpret_cast<const char*>(this) + m_offset10 : nullptr;
     }
 
-    unsigned char m_unknown00[0x10];
+    unsigned char m_unknown00[8];
+    short m_collision;        // +0x08, index of its collision file
+    unsigned char m_flags;    // +0x0a, 0x10: the record is also the second file of its collision file
+    unsigned char m_unknown0b[5];
     unsigned int m_offset10;  // +0x10, from the start of the record
+    unsigned char m_unknown14[0x40];
 };
+static_assert(sizeof(MapObjectData) == 0x54, "MapObjectData");
 
 // The running jobs of an object, by kind. GUESS: names.
 struct MapObjectJobs {

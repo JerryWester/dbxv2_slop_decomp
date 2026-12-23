@@ -35,7 +35,51 @@ struct MapObjectList {
 static_assert(sizeof(MapObjectList) == 0xc, "MapObjectList");
 
 struct MapWorldEntry {
-    unsigned char m_unknown00[0x18];
+    const char* GetName() const {
+        return m_name_offset ? reinterpret_cast<const char*>(this) + m_name_offset : nullptr;
+    }
+
+    unsigned int m_name_offset;  // +0x00, of the material; from the start of the entry
+    unsigned char m_unknown04[0x14];
+};
+static_assert(sizeof(MapWorldEntry) == 0x18, "MapWorldEntry");
+
+// How bodies of a map move. GUESS: only the name is known.
+struct MapWorldMotion {
+    const char* GetName() const {
+        return m_name_offset ? reinterpret_cast<const char*>(this) + m_name_offset : nullptr;
+    }
+
+    unsigned int m_name_offset;  // +0x00, from the start of the record
+    unsigned char m_unknown04[0x18];
+};
+static_assert(sizeof(MapWorldMotion) == 0x1c, "MapWorldMotion");
+
+// The light and the fog of a map. GUESS: the names, from the place of the values.
+struct MapWorldSettings {
+    unsigned char m_unknown00[0x1c];
+    unsigned int m_flags;     // +0x1c
+    float m_direction[3];     // +0x20
+    float m_color2c[3];
+    float m_color38[3];
+    float m_value44;
+    float m_value48;
+    float m_color4c[3];
+    float m_color58[3];
+    float m_value64;
+    float m_value68;
+    float m_value6c;
+    float m_shadow_height;    // +0x70
+    float m_color74[3];
+    float m_value80;
+    float m_value84;
+    float m_value88;
+};
+
+// The resources of one kind in the map file: their data, or the names of their files.
+struct MapFileTable {
+    int num;
+    unsigned int offset;  // of a list of offsets, all from the start of the file
 };
 
 // Head of the map file.
@@ -47,6 +91,38 @@ struct MapWorldData {
                    : nullptr;
     }
 
+    template <class T>
+    const T* Get(unsigned int offset) const {
+        return offset ? reinterpret_cast<const T*>(reinterpret_cast<const char*>(this) + offset) : nullptr;
+    }
+    const MapWorldMotion* GetMotions() const {
+        return m_motion_offset
+                   ? reinterpret_cast<const MapWorldMotion*>(reinterpret_cast<const char*>(this) + m_motion_offset)
+                   : nullptr;
+    }
+    const MapWorldSettings* GetSettings() const {
+        return m_settings_offset ? reinterpret_cast<const MapWorldSettings*>(reinterpret_cast<const char*>(this) +
+                                                                             m_settings_offset)
+                                 : nullptr;
+    }
+    const char* GetUnknown14() const {
+        return m_offset14 ? reinterpret_cast<const char*>(this) + m_offset14 : nullptr;
+    }
+    MapObjectList* GetLists() const {
+        return m_list_offset ? reinterpret_cast<MapObjectList*>(
+                                   const_cast<char*>(reinterpret_cast<const char*>(this) + m_list_offset))
+                             : nullptr;
+    }
+    const MapObjectData* GetObjects() const {
+        return m_object_offset
+                   ? reinterpret_cast<const MapObjectData*>(reinterpret_cast<const char*>(this) + m_object_offset)
+                   : nullptr;
+    }
+    const MapCollisionFileData* GetCollisions() const {
+        return m_collision_offset ? reinterpret_cast<const MapCollisionFileData*>(
+                                        reinterpret_cast<const char*>(this) + m_collision_offset)
+                                  : nullptr;
+    }
     // An opaque record that a model can take in place of a resource.
     const void* GetRecord60(int index) const {
         if (index >= 0 && index < m_num60) {
@@ -61,16 +137,28 @@ struct MapWorldData {
                           : nullptr;
     }
 
-    unsigned char m_unknown00[0x18];
+    unsigned char m_unknown00[8];
+    int m_flags;                  // +0x08, 4: the resources lie in this file
+    int m_unknown0c;
+    unsigned int m_settings_offset;  // +0x10, all offsets are from the start of the file
+    unsigned int m_offset14;         // +0x14, a block of 0xfc bytes, which newer files continue
     int m_entry_num;              // +0x18
-    unsigned int m_entry_offset;  // +0x1c, from the start of the file
-    unsigned char m_unknown20[8];
+    unsigned int m_entry_offset;  // +0x1c
+    int m_motion_num;             // +0x20
+    unsigned int m_motion_offset;  // +0x24
     int m_list_num;               // +0x28
-    int m_unknown2c;
+    unsigned int m_list_offset;   // +0x2c
     int m_object_num;             // +0x30
-    unsigned char m_unknown34[0x2c];
+    unsigned int m_object_offset;  // +0x34
+    int m_collision_num;          // +0x38
+    unsigned int m_collision_offset;  // +0x3c
+    MapFileTable m_nodes;         // +0x40
+    MapFileTable m_textures;      // +0x48
+    MapFileTable m_materials;     // +0x50
+    MapFileTable m_motions;       // +0x58
     int m_num60;                  // +0x60
-    unsigned int m_offset64;      // +0x64, from the start of the file
+    unsigned int m_offset64;      // +0x64
+    MapFileTable m_models_data;   // +0x68, always files of their own
 };
 
 // Counts up to a limit, or down past zero with a negative speed.
@@ -193,6 +281,15 @@ public:
     MapObject* FindObjectOrList(const char* name, MapObjectList** list);  // 0x140345dc0
     MapTimer* GetTimer(int index);                            // 0x1403460d0
 
+    // "map:material" and "map:motion", with the number of a map without a name.
+    void GetMaterialName(int index, std::string* name) const;  // 0x140345910
+    void GetMotionName(int index, std::string* name) const;    // 0x140345b30
+
+    void SetData(const MapWorldData* data);       // 0x140347cc0
+    // Starts to load the files in `directory`; `file` makes more of its kind.
+    void Load(const char* directory, MapFile* file);  // 0x140346c70
+    int UpdateLoad();                             // 0x140346590, whether everything is there
+
     void ResetMatrix();                          // 0x1403460f0
     void SetMatrix(const Eva::EmMatrix& matrix);  // 0x140349150
     void SetName(const char* name);              // 0x140349430
@@ -233,11 +330,15 @@ public:
         MapObject* m_object;  // +0x8
     };
 
-    unsigned char m_unknown000[0x20];
+    unsigned char m_unknown000[0x18];
+    int m_index;                             // +0x018, among the loaded maps
+    int m_unknown01c;
     std::string m_name;                      // +0x020
     MapFile* m_file;                         // +0x040
     const MapWorldData* m_data;              // +0x048
-    unsigned char m_unknown050[0x18];
+    const MapWorldSettings* m_settings;      // +0x050
+    const char* m_unknown058;                // +0x058
+    const char* m_unknown060;                // +0x060, what follows it in newer files
     MapObjectList* m_lists;                  // +0x068
     MapPhysicsWorld* m_physics;              // +0x070
     float m_dt;                              // +0x078
@@ -255,9 +356,24 @@ public:
     std::vector<ObjectSlot> m_update_slots;  // +0x0e0
     std::vector<ObjectSlot> m_animation_slots;  // +0x0f8
     unsigned int m_flags;                    // +0x110
-    unsigned char m_unknown114[0x78];
+    unsigned char m_unknown114[0xc];
+    Eva::EmVector m_direction;               // +0x120, this and the next ones from the settings
+    Eva::EmVector m_color130;                // +0x130
+    Eva::EmVector m_color140;                // +0x140
+    float m_value150;
+    float m_value154;
+    unsigned char m_unknown158[8];
+    Eva::EmVector m_color160;                // +0x160
+    Eva::EmVector m_color170;                // +0x170
+    float m_value180;
+    float m_value184;
+    float m_value188;
     float m_shadow_height;                   // +0x18c, added to the casters
-    unsigned char m_unknown190[0x20];
+    Eva::EmVector m_color190;                // +0x190
+    float m_value1a0;
+    float m_value1a4;
+    float m_value1a8;
+    int m_unknown1ac;
     Eva::EmMatrix m_matrix;                  // +0x1b0
     int m_unknown1f0;                        // +0x1f0
     int m_unknown1f4;
@@ -272,14 +388,31 @@ public:
     std::vector<MapTextureResource*> m_textures;  // +0x2a0
     std::vector<MapMaterialResource*> m_materials;  // +0x2b8
     std::vector<MapMotionResource*> m_motions;  // +0x2d0
-    std::vector<MapDataResource*> m_physics_data;  // +0x2e8, of the models. GUESS: type
-    unsigned char m_unknown300[0x84];
+    std::vector<MapDataResource*> m_physics_data;  // +0x2e8, of the models
+    std::vector<const char*> m_paths[5];     // +0x300, of the files for nodes, textures, materials, motions and data
+    int m_load_step;                         // +0x378, see UpdateLoad
+    int m_load_index;                        // +0x37c
+    int m_load_node;                         // +0x380
     int m_unknown384;                        // +0x384
     int m_draw_num390;                       // +0x388
     int m_draw_num3a0;                       // +0x38c
     DrawLists m_draw_lists390;               // +0x390
     DrawLists m_draw_lists3a0;               // +0x3a0
     std::vector<std::string> m_unknown3b0;   // +0x3b0
+
+    // The record of the object that breaks into pieces of a collision file.
+    const MapObjectData* FindBreakable(int collision) const {
+        const MapObjectData* result = nullptr;
+        const MapObjectData* object = m_data->GetObjects();
+        int num = m_data->m_object_num;
+        for (int i = 0; i < num; ++i, ++object) {
+            if (object->m_collision == collision && (object->m_flags & 0x10)) {
+                result = object;
+                break;
+            }
+        }
+        return result;
+    }
 
     // The item of a list, null for an index outside.
     template <class T>

@@ -2,7 +2,9 @@
 // XG::MapFileEva: a map file read through the Eva file system.
 #include <string>
 
+#include "XG/Heap.h"
 #include "Eva/IEmFile.h"
+#include "Eva/IEmFileSystem.h"
 #include "XG/MapFile.h"
 
 namespace XG {
@@ -11,9 +13,15 @@ namespace XG {
 class MapFileEva : public MapFile {
 public:
     // A nonzero `flag` adds 0x1000 to the load flags.
-    MapFileEva(const char* path, int flag);
+    MapFileEva(const char* path, int flag) {
+        unsigned int flags = flag ? 0x5001 : 0x4001;
+        m_file = Eva::IEmFileSystem::GetInstance()->Load(path, flags);
+        if (m_file) m_path = path;
+    }
     virtual ~MapFileEva() { MapFileEva::vf02(); }
-    virtual MapFile* vf01(const char* path) override;
+    virtual MapFile* vf01(const char* path) override {
+        return new (nullptr, -1, nullptr) MapFileEva(path, 0);
+    }
     virtual void vf02() override {
         MapFileEva::vf03();
         m_path = std::string();
@@ -26,11 +34,31 @@ public:
     }
     virtual const void* vf04() override;  // 0x14019b350, folded; not read
     virtual const void* vf05() override;  // 0x14019b350
-    virtual int vf06() override;
-    virtual const char* vf07() override;
-    virtual int vf08() override;
-    virtual int vf09() override;
-    virtual int vf10() override;
+    virtual int vf06() override {
+        if (!m_file) return 0;
+        return m_file->vf30();
+    }
+    virtual const char* vf07() override {
+        if (!m_file) return m_path.c_str();
+        return m_file->vf38();
+    }
+    virtual int vf08() override {
+        if (!m_file) return 0;
+        return m_file->GetStatus();
+    }
+    virtual int vf09() override {
+        if (!m_file) return 0;
+        return m_file->GetError();
+    }
+    virtual int vf10() override {
+        if (!m_file) {
+            const char* path = m_path.c_str();
+            m_file = Eva::IEmFileSystem::GetInstance()->Load(path, 0x4001);
+            if (m_file) m_path = std::string();
+            return 0;
+        }
+        return m_file->IsComplete() ? 1 : 0;
+    }
 
 private:
     Eva::IEmFile* m_file;  // +0x08
