@@ -8177,3 +8177,12 @@ functions = [
   "0x1402c7d90", "0x1402c7de0", "0x1402c80d0", "0x1402c8250",
   "0x1402c84b0",
 ]
+[[unit]]
+name = "Game/TtlTdbData"
+complete = true
+functions = [
+  "0x14090ccb0", "0x14090ccc0", "0x14090ccd0", "0x14090cd10",
+  "0x14090cd30", "0x14090cd50", "0x14090cd60", "0x14090cd80",
+  "0x14090cda0",
+]
+

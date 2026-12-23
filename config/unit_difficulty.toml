@@ -17874,6 +17874,19 @@ discoveries = ["#1859: one checked getter in the header explains all others. It 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/TtlTdbData"
+band = 1
+reason = "Claim #1903: nine small functions, one vtable (0x14112ac50)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x14090ccb0..0x14090cdb1, from the vtable, the symbols and the call lists. The generated map gave 0x14090cda0 0x7f bytes; it has 0x11, and 0x14090cdc0 is a constructor of the next class, which is not part of this unit."
+scope_functions = ["0x14090ccb0", "0x14090ccc0", "0x14090ccd0", "0x14090cd10", "0x14090cd30", "0x14090cd50", "0x14090cd60", "0x14090cd80", "0x14090cda0"]
+class_recovery = "partial"
+recovery_notes = "Class name from the RTTI, the method names are guesses. Open: what each of the six files holds, and whether the readers are static in the game; none of them uses the object."
+behavior = "Gives access to the six table files of the figure battles that the system resources keep loaded. The object has no data of its own."
+
+[[unit]]
+module = "DBXV2"
 name = "XG/SecondaryAction"
 band = 3
 reason = "#1869: 13 functions, the largest with 391 bytes, ownership through a command queue."
