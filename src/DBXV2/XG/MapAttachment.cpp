@@ -182,7 +182,8 @@ struct MapShapePartList : MapShapeParts {
         }
         sub_140af5dc0(m_parts + 1, m_parts, static_cast<__int64>(old_num) * sizeof(MapShapePart));
         MapShapePart* parts = m_parts;
-        for (int i = 0; i < 1; ++i) new (&parts[i]) MapShapePart(part);
+        const MapShapePart* source = &part;
+        for (int i = 0; i < 1; ++i) new (&parts[i]) MapShapePart(source[i]);
         m_num = num;
     }
     // Retail expands this cleanup in eleven functions of several units. GUESS: forced, as Add is.

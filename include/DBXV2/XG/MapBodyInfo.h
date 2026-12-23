@@ -85,7 +85,13 @@ int sub_140c899e0(int arg1, int arg2, int arg3, int arg4);  // the size of a sha
 struct MapShapeConfig {
     MapShapeConfig();  // 0x140c9ff20
 
-    unsigned char m_unknown00[0x20];  // GUESS: size
+    // GUESS: the members, only that they are not all of one type (see the stack order in docs/matching_idioms.md).
+    int m_unknown00;
+    float m_unknown04;
+    int m_unknown08;
+    float m_unknown0c;
+    void* m_unknown10;
+    void* m_unknown18;
 };
 void* sub_140ca06d0(const Eva::EmVector& half_edges, float radius, const MapShapeConfig& config);
 void* sub_140ca0b10(const Eva::EmVector& point, int arg2, float radius, const MapShapeConfig& config);
