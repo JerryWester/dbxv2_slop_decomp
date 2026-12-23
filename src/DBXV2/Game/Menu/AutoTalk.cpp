@@ -4,20 +4,15 @@
 #include "Eva/EmTextureContainer.h"
 #include "Eva/IEmSpriteContainer.h"
 #include "Game/Battle/CharacterFileHandle.h"
+#include "Game/Common/CharaParamFiles.h"
 #include "Game/Common/FileSystemAccess.h"
 #include "Game/Common/FrameTiming.h"
 
 namespace XG { namespace Game { namespace Menu {
-// Views of the character table; the same data as Quest/Cast/CastViews.h.
-struct TalkCharaRecord {
-    int id;
-    char name[1];  // three letters
-};
 struct TalkFiles {
     const void* GetData(int index);  // 0x140113d60
 };
 extern TalkFiles* g_141568238;
-const TalkCharaRecord* sub_1402c5560(const void* table, int chara);
 
 enum { kSpriteCount = 19 };
 
@@ -65,9 +60,10 @@ void AutoTalk::Load(int chara, int unknown, int with_face) {
     if (with_face) {
         std::string path("data/ui/texture/", 16);
         if (chara >= 0) {
-            const void* table = g_141568238->GetData(0);
-            const TalkCharaRecord* record = sub_1402c5560(table, chara);
-            path += record->name;
+            const Common::CharaModelSpecFile* specs =
+                static_cast<const Common::CharaModelSpecFile*>(g_141568238->GetData(0));
+            const Common::CharaModelSpec* spec = Common::FindCharaModelSpec(specs, chara);
+            path += spec->m_code;
             path += ".emb";
             m_face_file70 = Common::RequestFile(path.c_str(), 0, 0x80);
             m_has_facebc = 1;
