@@ -12,9 +12,8 @@
 #include "Game/Demo/CutEffector.h"
 #include "Game/Demo/FileName.h"
 
-// The game calls these two; other files hold their bodies.
+// The game calls this one; another file holds its body.
 extern template std::string& std::string::assign(const char*);  // 0x1400bcc50
-extern template std::string::~basic_string();                   // 0x140020520
 
 namespace XG {
 namespace Game {
@@ -154,7 +153,7 @@ void CutTexture::Add(const char* name, const CutTextureDraw& draw) {
 
 void CutTexture::Draw(Eva::EmDrawContext* context) {
     for (auto& item : m_items) {
-        if (m_resource.Has(item.m_draw.m_index)) {
+        if (m_resource.Has(item.m_draw)) {
             switch (item.m_draw.m_type) {
             case CutTextureDraw::TYPE_FULL_SCREEN:
                 DrawFullScreen(context, item.m_draw);
@@ -174,7 +173,7 @@ void CutTexture::Create() {
 
 void CutTexture::Update(float seconds) {
     for (auto& item : m_items) {
-        if (m_resource.Has(item.m_draw.m_index)) {
+        if (m_resource.Has(item.m_draw)) {
             switch (item.m_draw.m_mode) {
             case CutTextureDraw::MODE_TIME:
                 if (item.m_draw.m_restFrames > 0.0f) {

@@ -231,6 +231,12 @@ Earlier versions of this page explained the same difference with
   the same instructions and the same size otherwise. In a helper that many
   functions share, this decides all of them (`XG/HavokWorld`, eight commands).
 
+- **A value that retail loads after a null test although it is an argument.** An
+  expanded helper `Has(int index)` gets its index loaded before its first test. When
+  retail loads it after the test, the helper takes the record and reads the member
+  itself: `if (m_textures == nullptr) return false; const int index = draw.m_index;`
+  (`Demo/CutTexture`, both callers).
+
 ## Inheritance, Alignment & Cross-DLL Imports
 
 - **Imported `XG::Singleton<T>` from `render_pass_x64`:**

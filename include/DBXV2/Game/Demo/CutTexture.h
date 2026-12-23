@@ -81,8 +81,12 @@ struct CutTextureResource {
     ~CutTextureResource() { Release(); }
     void Release();
     void Create();
-    bool Has(int index) const {
-        return m_textures != nullptr && index >= 0 && index < m_textures->GetSize();
+    bool Has(const CutTextureDraw& draw) const {
+        if (m_textures == nullptr) {
+            return false;
+        }
+        const int index = draw.m_index;
+        return index >= 0 && index < m_textures->GetSize();
     }
 
     Battle::CharacterFileHandle* m_file;   // +0x00
