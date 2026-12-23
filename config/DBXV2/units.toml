@@ -411,6 +411,17 @@ inline_level = 2
 functions = ["0x140873040", "0x140873090", "0x140873170"]
 
 [[unit]]
+name = "Game/Battle/TtlBtlHudPursuitTimer"
+complete = false
+inline_level = 2
+functions = [
+  "0x14088d870", "0x14088d970", "0x14088d9e0", "0x14088da80",
+  "0x14088dbd0", "0x14088dbf0", "0x14088dcc0", "0x14088dce0",
+  "0x14088dde0", "0x14088de90", "0x14088dea0", "0x14088e000",
+  "0x14088e130",
+]
+
+[[unit]]
 name = "Game/Common/Message/CTextDrawResource"
 complete = true
 functions = [

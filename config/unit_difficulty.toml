@@ -2150,6 +2150,22 @@ discoveries = ["#1255 attempt1 natural defaultOb1: vf0183 exact, G60 calls auxil
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/TtlBtlHudPursuitTimer"
+band = 2
+reason = "13 functions of up to 0x15e bytes: a countdown of five sprites; claim #2024"
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x14088d870..0x14088e26b, from the vtable 0x14111e430, the callers and the call lists. No function reaches the save system, items or sessions within two levels. 0x14088e270 makes a record with two strings and is not part of the class."
+scope_functions = ["0x14088d870", "0x14088d970", "0x14088d9e0", "0x14088da80", "0x14088dbd0", "0x14088dbf0", "0x14088dcc0", "0x14088dce0", "0x14088dde0", "0x14088de90", "0x14088dea0", "0x14088e000", "0x14088e130"]
+class_recovery = "partial"
+recovery_notes = "The layout and all 13 functions are written. The names of the members and methods are guesses."
+behavior = "The countdown of a pursuit attack: a frame that opens (frames 0 to 20), holds and closes (100 to 110), and the seconds left, up to 9.99, as three digits and a point. A fader blends the digits."
+iterations = 6
+discoveries = ["Retail expands the change of state where the new state is 1, 2 or 3 and calls 0x14088e000 where it is 0; ChangeState is therefore a __forceinline helper that SetState wraps.", "A range test of a loop index with >= and <= keeps the index in 64 bits; a switch over the same values makes cl step pointers instead.", "frames = seconds * 60 is computed once before the switch over the state."]
+deferred_reason = "11/13 exact. SetState (0x122 against 0x11f): other registers for the paused and visible flags; the expanded copies of the same helper in Hide, Show and Update are exact. SetSeconds (same size): xmm3 against xmm2 for the time and xmm1 against xmm0 for the whole seconds. Separate locals, explicit values in every case and reading the member again were tried. Retry when another HUD class shows the same state change in an exact function."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Common/FileRequestList"
 band = 2
 reason = "#542 historical per-class evidence; functions now compile under Game/Common/FileRequestManager. Previous class-scope measurements/claims retained below."

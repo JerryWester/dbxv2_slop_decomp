@@ -24,6 +24,7 @@
 #include "Game/Battle/HudSub_34.h"
 #include "Game/Battle/HudSub_39.h"
 #include "Game/Battle/HudText.h"
+#include "Game/Battle/TtlBtlHudPursuitTimer.h"
 #include "XG/Heap.h"
 #include <string>
 #include <vector>
@@ -188,7 +189,8 @@ struct HudSub_58 { HudSub_58(); ~HudSub_58(); unsigned char m_data[0x530]; };  /
 struct HudSub_59 { HudSub_59(); ~HudSub_59(); unsigned char m_data[0x10]; };  // XG::Game::Battle::TtlBtlHudLoadVs::TtlBtlHudLoadVs_ctor_or_dtor_1
 struct HudSub_60 { HudSub_60(); ~HudSub_60(); unsigned char m_data[0x260]; };  // XG::Game::Battle::TtlBtlHudPursuit::TtlBtlHudPursuit_ctor_or_dtor_2
 struct HudSub_61 { HudSub_61(); ~HudSub_61(); unsigned char m_data[0x58]; };  // XG::Game::Battle::TtlBtlHudSkill::TtlBtlHudSkill_ctor_or_dtor_2
-struct HudSub_62 { HudSub_62(); ~HudSub_62(); unsigned char m_data[0x88]; };  // XG::Game::Battle::TtlBtlHudPursuitTimer::TtlBtlHudPursuitTimer_ctor_or_dtor_2
+typedef TtlBtlHudPursuitTimer HudSub_62;
+static_assert(sizeof(HudSub_62) == 0x88, "member size");
 struct HudSub_63 { HudSub_63(); ~HudSub_63(); unsigned char m_data[0x1c0]; };  // XG::Game::Battle::TtlBtlHudImage::TtlBtlHudImage_ctor_or_dtor_2
 struct HudSub_64 { HudSub_64(); ~HudSub_64(); unsigned char m_data[0x38]; };  // XG::Game::Battle::TtlBtlHudTeamDecision::TtlBtlHudTeamDecision_ctor_or_dtor_2
 struct HudSub_65 { HudSub_65(); ~HudSub_65(); unsigned char m_data[0x18]; };  // XG::Game::Battle::TtlBtlHudHint::TtlBtlHudHint_ctor_or_dtor_2
