@@ -304,7 +304,8 @@ struct MapObjectSource {
         unsigned int m_offset;  // +0x4, from the start of the record
     };
     struct Resource {
-        const Entry* GetEntry() const { return m_num == 1 ? m_entries[1] : nullptr; }
+        const Entry* GetEntryAt(int index) const { return m_entries[index]; }
+        const Entry* GetEntry() const { return m_num == 1 ? GetEntryAt(1) : nullptr; }
 
         unsigned char m_unknown00[0x38];
         int m_num;                // +0x38
@@ -423,11 +424,10 @@ public:
     int HasShownModel() const { return m_shown_model >= 0 && m_shown_model < m_model_num; }
     // The bodies of 0x140335a60 and 0x1403359e0; the game also has them written into other members.
     MapObjectModel* FindModel(int index) const {
-        return index >= 0 && index < m_model_num ? &m_models[index] : nullptr;
+        return index >= 0 && index < m_model_num ? GetModel(index) : nullptr;
     }
     Eva::EmMaterialContainer* FindMaterials(int index) const {
-        if (index < 0 || index >= m_model_num) return nullptr;
-        return m_models[index].GetMaterials(0);
+        return index >= 0 && index < m_model_num ? GetModel(index)->GetMaterials(0) : nullptr;
     }
     MapObjectModel* GetModel(int index) const { return &m_models[index]; }
 
