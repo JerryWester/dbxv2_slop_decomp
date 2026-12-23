@@ -12197,6 +12197,20 @@ scope_functions = ["0x1404831c0", "0x140483200", "0x1404832d0", "0x1404833c0", "
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/LobbyCharaTranslucence"
+band = 2
+reason = "Issue #1896: a fade of up to 32 lobby characters. All 7 listed functions exact."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Constructor, destructor, deleting destructor and the four methods. The class name is from RTTI (vtable 0x14109fe10), member and method names are guesses. 0x1404a4bc0 behind them has callers in other classes and is left out."
+class_recovery = "partial"
+recovery_notes = "Layout 0x40 bytes, the size that CheFriendshipMain already used. m_unk2c is only cleared."
+behavior = "SetChara puts a character into one of 32 places. Start gives every character the sub buffer of its place with draw type 1 and a white colour, and starts a change of the blend value of the scene over some frames; with keep set, a running fade goes on from its present value. Update moves the value, limits it to the end value and to 0 to 1, and ends the change when it is there. Reset gives the characters and the scene their normal draw state back; the destructor calls it."
+discoveries = ["Update has two separate ifs for a rising and a falling value, no else.", "Slot 133 of IChara takes a pointer to the index of the sub buffer; slot 134 takes it back."]
+scope_functions = ["0x1404a4520", "0x1404a46d0", "0x1404a4780", "0x1404a4850", "0x1404a4870", "0x1404a4900", "0x1404a4ab0"]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Lobby/LobbyCharaSound"
 band = 2
 reason = "Issue #1854: the sounds of a lobby character. All eight listed functions exact."

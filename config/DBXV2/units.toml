@@ -3944,6 +3944,20 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Lobby/LobbyCharaTranslucence"
+complete = true
+inline_level = 2
+functions = [
+    "0x1404a4520",
+    "0x1404a46d0",
+    "0x1404a4780",
+    "0x1404a4850",
+    "0x1404a4870",
+    "0x1404a4900",
+    "0x1404a4ab0",
+]
+
+[[unit]]
 name = "Game/Lobby/PetEffectVfxOwner"
 functions = [
     "0x1404ae040",
