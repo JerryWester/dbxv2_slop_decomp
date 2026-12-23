@@ -27,6 +27,20 @@ IEmTraceEngine* IEmTraceEngine::GetInstance() {
     return &s_instance;
 }
 
+// Does not set the resource map and its allocators: the only instance is a
+// static, which starts as zero, and Initialize makes them.
+EmTraceEngine::EmTraceEngine() throw()
+    : m_frame_step(1.0f / 60.0f), m_unk37c(1), m_initialized(0), m_cs(0) {
+    m_debug_flags = 0;
+    // In the order of the element types 2 to 7.
+    m_element_functions[0] = &EmTraceEngine::applyVelocity;
+    m_element_functions[1] = &EmTraceEngine::applyAcceleration;
+    m_element_functions[2] = &EmTraceEngine::applyPointVelocity;
+    m_element_functions[3] = &EmTraceEngine::applyPointAcceleration;
+    m_element_functions[4] = &EmTraceEngine::applyWave;
+    m_element_functions[5] = &EmTraceEngine::applyVortex;
+}
+
 EmTraceEngine::~EmTraceEngine() {
     Finalize();
 }
