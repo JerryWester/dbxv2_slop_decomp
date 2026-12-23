@@ -13648,24 +13648,6 @@ discoveries = ["The destructor is implicit: ??_G has no vtable store, which a us
 
 [[unit]]
 module = "DBXV2"
-name = "Game/Menu/OptionForStandAlone"
-band = 3
-reason = "#957: exploration rank 383, band 2; class expansion of the deleting-destructor-only group, sibling of OptionForGallery (#952). #1991: the constructor is exact now, 7/8; only AddItem is left."
-scope_reviewed = true
-layout_known = true
-scope_notes = "Menu::OggyBaseSe subclass. Vtable dat_1410c1cc8: own slots are [0] ??_G 0x140588ca0 and [9] vf09 0x140589200. The run goes from the constructor 0x140588a50 to the PartyDialog constructor 0x140589360. The constructor is called from 0x1405560d0, the members from 0x1405561e0. Layout: nine movie function handles +0x1f0..+0x237 in the order vf09 looks them up, selected index +0x238, vector of wstring +0x240."
-scope_functions = ["0x140588a50", "0x140588ca0", "0x140588cf0", "0x140588e90", "0x140589030", "0x1405890a0", "0x140589110", "0x140589200"]
-class_recovery = "partial"
-recovery_notes = "7/8 listed functions exact, relocations checked. SelectItem is named after the movie function it calls; AddItem, SetTexts, SelectNext and SelectPrev are inferred. The start, wait and end handles are looked up but not used inside this run; folded or inlined wrappers were not searched for."
-behavior = "Single-row spin control with a title: loads OPTION_FOR_STANDALONE and option_text, sets the title, the row name and two texts from message keys, shows the selected text, and steps forward and back with wrap-around."
-elapsed_hours = 0.04
-iterations = 3
-discoveries = ["The source of OptionForGallery carries over unchanged; the title text uses a 0x100 character buffer, the other texts 0x20.", "#1991: earlier claim: 0.1 h, 2 iterations; the numbers above are those of #1991.", "#1991: cl 19.16 expands basic_string::assign(pointer, count) with its reallocation when the function itself calls it inside a loop, at /Ob1 and /Ob2; outside a loop, or through operator= or a constructor, it stays a call (scratch tests). A default constructed path, the file name in a local before it, and path.assign(file, strlen(file)) in the loop make the constructor exact.", "#1991: AddItem has no loop. A local string with a direct assign, the constructor with a length or two pointers, emplace_back and a hand-written length loop do not expand the assign there."]
-blockers = ["Shared STL inlining question (#882, #952): needs evidence of what makes the original expand basic_string::assign outside a loop; see deferred_reason."]
-deferred_reason = "AddItem differs only in the inline expansion of basic_string::assign(pointer, count) outside a loop, shared with MenuTrainingHud::MakeTextKey (#882). The form in a loop is solved (#1987, #1991). Next step: find what makes v141 expand the assign without a loop."
-
-[[unit]]
-module = "DBXV2"
 name = "Game/Menu/OsqArchiveUI3"
 band = 2
 reason = "Issue #855: class expansion of a generated deleting-destructor-only group. RTTI/vtable review found an OggyBaseSe subclass with three lifetime functions and three members, built like OsqArchiveUI1 (#851). All match exactly with MSVC v141."
@@ -17621,6 +17603,22 @@ behavior = "Logout/disconnect confirmation popup. The constructor builds a Menu:
 elapsed_hours = 0.4
 iterations = 3
 discoveries = ["Claim #739: the symbol sub_14057f740 (0x34) actually covered two functions: CallQuitMenu (0x11) and the slot-11 vf11 at 0x14057f760; symbols.txt is split accordingly. PrivateSpaceDialog (#742) has an identical slot-11 body that ICF folded into this copy; it lies inside LogoutDialog's contiguous block (between CallQuitMenu and vf09), so it is assigned here.", "The destructor must be header-inline so ??_G inlines it (as in CmnMenuFade). vf09 needs the resolved text in a local before CmnDialog::Open; passing the call directly as an argument reorders the mode-table load (rax vs rcx index)."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Menu/OptionForStandAlone"
+band = 3
+reason = "#957: exploration rank 383, band 2; class expansion of the deleting-destructor-only group, sibling of OptionForGallery (#952). #1991: the constructor is exact now, 7/8; only AddItem is left."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Menu::OggyBaseSe subclass. Vtable dat_1410c1cc8: own slots are [0] ??_G 0x140588ca0 and [9] vf09 0x140589200. The run goes from the constructor 0x140588a50 to the PartyDialog constructor 0x140589360. The constructor is called from 0x1405560d0, the members from 0x1405561e0. Layout: nine movie function handles +0x1f0..+0x237 in the order vf09 looks them up, selected index +0x238, vector of wstring +0x240."
+scope_functions = ["0x140588a50", "0x140588ca0", "0x140588cf0", "0x140588e90", "0x140589030", "0x1405890a0", "0x140589110", "0x140589200"]
+class_recovery = "partial"
+recovery_notes = "8/8 listed functions exact, relocations checked. SelectItem is named after the movie function it calls; AddItem, SetTexts, SelectNext and SelectPrev are inferred. The start, wait and end handles are looked up but not used inside this run; folded or inlined wrappers were not searched for."
+behavior = "Single-row spin control with a title: loads OPTION_FOR_STANDALONE and option_text, sets the title, the row name and two texts from message keys, shows the selected text, and steps forward and back with wrap-around."
+elapsed_hours = 0.05
+iterations = 2
+discoveries = ["The source of OptionForGallery carries over unchanged; the title text uses a 0x100 character buffer, the other texts 0x20.", "#1991: earlier claim: 0.1 h, 2 iterations; the numbers above are those of #1991.", "#1991: cl 19.16 expands basic_string::assign(pointer, count) with its reallocation when the function itself calls it inside a loop, at /Ob1 and /Ob2; outside a loop, or through operator= or a constructor, it stays a call (scratch tests). A default constructed path, the file name in a local before it, and path.assign(file, strlen(file)) in the loop make the constructor exact.", "#1991: AddItem has no loop. A local string with a direct assign, the constructor with a length or two pointers, emplace_back and a hand-written length loop do not expand the assign there.", "Before claim #2145: elapsed_hours 0.04, iterations 3.", "Claim #2145: AddItem is exact with std::basic_string<unsigned short> (Game/Common/Message/Utf16String.h) as the type of the text; for it cl 19.16 expands assign(pointer, count) without a loop (#2136). elapsed_hours and iterations are those of this claim."]
 
 [[unit]]
 module = "DBXV2"

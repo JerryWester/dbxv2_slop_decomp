@@ -34,11 +34,8 @@ OptionForStandAlone::OptionForStandAlone()
     OggyBase::vf05();
 }
 
-// Not matching: retail expands basic_string::assign(const wchar_t*, size_t) and
-// its reallocation here. cl does that for a direct call in a loop, as in the
-// constructor, but not here.
 void OptionForStandAlone::AddItem(const wchar_t* text) {
-    m_items.push_back(std::wstring(text));
+    m_items.push_back(Common::Message::Utf16String(reinterpret_cast<const unsigned short*>(text)));
 }
 
 // Retail expands the same body in SelectItem and twice in SetTexts.
@@ -79,7 +76,7 @@ void OptionForStandAlone::SelectPrev() {
 
 void OptionForStandAlone::SelectItem(int index) {
     if (index >= 0 && static_cast<std::size_t>(index) < m_items.size()) {
-        CallText<0x20>(m_select_item218, m_items[index].c_str());
+        CallText<0x20>(m_select_item218, reinterpret_cast<const wchar_t*>(m_items[index].c_str()));
         m_index = index;
     }
 }

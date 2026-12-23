@@ -1,4 +1,5 @@
 #pragma once
+#include "Game/Common/Message/Utf16String.h"
 #include "Game/Menu/OggyBaseSe.h"
 #include <cstdint>
 #include <string>
@@ -37,6 +38,6 @@ private:
     std::uintptr_t m_select_item_next228;
     std::uintptr_t m_set_title_name230;
     int m_index;                        // +0x238
-    std::vector<std::wstring> m_items;  // +0x240
+    std::vector<Common::Message::Utf16String> m_items;  // +0x240
 };
 }}}  // namespace XG::Game::Menu
