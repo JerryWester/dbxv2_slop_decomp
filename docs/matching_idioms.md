@@ -144,6 +144,19 @@ Earlier versions of this page explained the same difference with
   - `i < m_vec.size()` emits `cmp rdx, rax; jb`
   - `for (int i = 0; i < 32u; ++i)` emits `movsxd rcx, edi` for array indexing
     and unsigned `cmp edi, 0x20; jb` for the loop bound (seen in `TtlDeckSelect`).
+- **A loop over an array of known size that counts up beside its pointer:** if retail
+  keeps `inc ebx; add rdi, 4; cmp ebx, 4; jb` for a small array and cl counts down
+  (`sub edi, 1; jne`), uses a 64-bit index or unrolls the loop, write an `int` counter
+  against a bound of type `size_t`:
+  `for (int i = 0; i < sizeof(array) / sizeof(array[0]); ++i)`.
+  It also works for one element, where cl otherwise drops the loop, and in a template with
+  the array as a reference. An unsigned counter or an `int` against a literal gives the
+  other forms; so does a bound of type `unsigned int` (`NUM` of a template). Exact with it:
+  the constructor, `Load` and `Release` of `Demo/Effects`, `Stage::Release`,
+  `CharaAttach::BeginToon`, `CLobbyStatueManager::ReleaseEntries`,
+  `TtlBattleAction::StateOpenCommand` and the destructor of `TtlBattleFinish` (#2295).
+  Not every loop has this form: `CLobbyStatueManager::vf03` counts down over the same array.
+  To find candidates, look for `cmp reg32, N; jb` backwards in the target only.
 - **Range-based `for` vs. a loop with iterators over the value of a map:**
   `for (T*& x : found->second)` keeps the found node in `rax` and swaps the registers of
   the end and of a parameter. If retail loads the first element into the register that
