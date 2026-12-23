@@ -7,6 +7,7 @@
 #include "XG/Monitor.h"
 
 namespace XG {
+class MapLightUpdate;
 class MapObject;
 
 namespace Game {
@@ -34,6 +35,15 @@ public:
     void* GetUnknown4030();                  // 0x140384030
     static MapWorld* GetActiveWorld();       // 0x1403840a0, the map outside of the cutscene
     static MapPhysicsWorld* GetPhysics();    // 0x140384150, of that map
+    // Starts an effect at a place; `object` becomes its owner.
+    void PlayEffect(int type, int id, const Eva::EmVector* position, const Eva::EmVector* direction, MapObject* object,
+                    int arg);  // 0x140386ee0
+    void AddLink(int source, int node, int target) {
+        if (m_links.size() < 16) {
+            Link link = {source, node, target};
+            m_links.push_back(link);
+        }
+    }
     void SetupLobby(MapWorld* world);        // 0x140385250
 
     void SelectArea(int index, int force);  // 0x140382ab0, -1 for the map outside
@@ -78,7 +88,7 @@ private:
         HavokWorld* m_physics00;
         MapWorld* m_world08;
         MapFile* m_file10;
-        MapFile* m_file18;  // GUESS: type, only its first two slots are used
+        MapLightUpdate* m_light18;  // changes the lights of the map
         Battle::CharacterFileHandle* m_shader20;
         int m_stage28;
         void* m_unknown30;
@@ -98,15 +108,24 @@ private:
         int m_node;
         int m_target;
     };
+    // Lends a map object to an effect as its owner (an IVfxOwner, by its use).
     // Built and destroyed by functions of the battle's stage.
     struct Slot {
         Slot();   // 0x140273fe0, called only
         ~Slot();  // 0x140274000, called only
+        void* GetObject() const;           // 0x140098f00 (folded)
+        void SetObject(MapObject* object);  // 0x140274490
         unsigned char m_unknown00[0x10];
     };
 
     static const unsigned int kAreas = 4;
 
+    Slot* FindFreeSlot() {
+        for (int i = 0; i < 128; ++i) {
+            if (!m_slots[i].GetObject()) return &m_slots[i];
+        }
+        return nullptr;
+    }
     MapWorld* GetWorld() {
         if (m_area2c < 0) return GetActiveWorld();
         if (static_cast<unsigned int>(m_area2c) < kAreas) return m_areas[m_area2c].m_world08;
@@ -122,9 +141,10 @@ private:
     Job::HandlePrefix* RegisterJob(Job::QueuePrefix* queue, Stage* receiver, JobCallback callback,
                                    void* owner);  // 0x140382500
     void LoadArea(Area* area, const char* name, int with_shader);  // 0x140386b20, not written
-    void SetupArea(Area* area, MapWorld* world);                   // 0x140386210, not written
-    void CreateArea(Area* area);                                   // 0x1403866a0, not written
-    void PrepareArea(Area* area, int channel);                        // 0x140385760, not written
+    void SetupArea(Area* area, MapWorld* world);                   // 0x140386210
+    void CreateArea(Area* area);                                   // 0x1403866a0
+    void PrepareArea(Area* area, int map);                        // 0x140385760
+    void DrawObjectCallback(void* arg);     // 0x14026a0a0 (folded), called only. GUESS: name
     void AnimateObject(MapObject* object);  // 0x1403850b0
     // Bodies that retail has both as a function and expanded in a caller.
     void ReleaseImpl();

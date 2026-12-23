@@ -1,7 +1,10 @@
 // The game marks its operator new noexcept here (#1626).
 #define XG_HEAP_NEW_NOEXCEPT noexcept
 #include "XG/Heap.h"
+#include <algorithm>
 #include <math.h>
+#include <string.h>
+#include <string>
 #include "Game/Demo/Stage.h"
 #include "Game/Battle/CharacterFileHandle.h"
 #include "Eva/EmDrawContext.h"
@@ -9,6 +12,7 @@
 #include "Eva/EmMaterialContainer.h"
 #include "Eva/Skeleton.h"
 #include "Game/Battle/FpfMath.h"
+#include "Game/Battle/MobVfxParam.h"
 #include "Game/Common/FileSystemAccess.h"
 #include "Game/Common/FrameTiming.h"
 #include "Game/Common/JobManager.h"
@@ -20,12 +24,37 @@
 #include "Job/Functor.h"
 #undef GetObject
 #include "XG/MapEvent.h"
+#include "XG/MapLight.h"
 #include "XG/MapObject.h"
 #include "XG/MapWorld.h"
 #include "render_pass_x64/Game/Common/GameRenderPass.h"
 #include "render_pass_x64/Game/Common/LightingInterface.h"
 #include "render_pass_x64/Game/Common/Scene.h"
 #undef GetObject
+
+// The material of the physics library, as in Battle/Core/MainSystem.cpp.
+struct hkBaseObject {
+    virtual ~hkBaseObject();  // 0x140ab7dd0
+};
+struct hkReferencedObject : hkBaseObject {
+    virtual ~hkReferencedObject() {}
+    unsigned __int64 m_memSizeAndFlags08;
+};
+struct hkStringPtr {
+    ~hkStringPtr();  // 0x140ab94f0
+    const char* m_text;
+};
+struct hknpMaterial : hkReferencedObject {
+    hknpMaterial();  // 0x140ca6ec0
+    hkStringPtr m_name10;
+    unsigned __int64 m_flags18;
+    unsigned char m_type20;
+    unsigned char unk21;
+    unsigned short m_dynamicFriction22;  // half of a float
+    unsigned short m_staticFriction24;
+    unsigned short m_restitution26;
+    unsigned __int64 unk28[7];
+};
 
 namespace XG {
 extern template class RENDERPASS_API Singleton<Game::Common::GameRenderPass>;
@@ -89,6 +118,26 @@ private:
     Callback m_callback;
 };
 
+int sub_140337480(const MapObject* object);  // the index of an object in its map
+MapWorld* sub_140343dd0(const void* data, const char* directory, int index, MapFile* file);  // makes a map
+void sub_140342ea0(MapWorld* world, HavokWorld* physics);
+void sub_140342fc0(MapWorld* world, HavokWorld* physics);
+
+// Only what the physics library is asked for here; GUESS: names.
+struct StageWorldInfo {
+    StageWorldInfo();   // 0x140ca9150
+    ~StageWorldInfo();  // 0x140ca93a0
+
+    unsigned char unknown00[0xb8];
+    float m_unknownb8;
+    unsigned char unknownbc[0x44];
+};
+HavokWorld* sub_140303820(StageWorldInfo* info, float size, int arg3, int arg4, int arg5, int arg6);
+struct StagePhysics {
+    HavokMaterialId AddMaterial(const char* name, const hknpMaterial& material);  // 0x140302c80
+};
+void DefaultPhantomCallback(MapObject* object, int arg2, void* arg3, int arg4);
+
 namespace Job {
 inline Helper::~Helper() { Clear(); }
 }
@@ -96,11 +145,23 @@ inline Helper::~Helper() { Clear(); }
 namespace Game { namespace Demo {
 
 // Views of other systems, only what is used here. GUESS: names.
+// The player of the cutscene at +0x18 of the system, as far as it is used here.
+struct StageDemoPlayer {
+    unsigned char unknown00[0x90];
+    Stage* m_stage90;
+};
 struct StageDemoSystem {
     int IsActive() const;  // 0x140043140 (folded)
     int GetPlace() const;  // 0x1403794b0
 
-    unsigned char unknown00[0x28];
+    Stage* GetStage() const {
+        if (!m_player18) return nullptr;
+        return m_player18->m_stage90;
+    }
+
+    unsigned char unknown00[0x18];
+    StageDemoPlayer* m_player18;
+    unsigned char unknown20[8];
     int m_unknown28;
 };
 enum { PLACE_BATTLE = 0, PLACE_LOBBY = 1, PLACE_DEMO_STAGE = 3 };
@@ -124,7 +185,8 @@ struct StageBattleObjects {
     void sub_140269910(void* links);
 };
 struct StageBattle {
-    unsigned char unknown0000[0x4a68];
+    unsigned char unknown0000[0x37d8];
+    unsigned char m_unknown37d8[0x1290];
     StageBattleObjects* m_objects4a68;
     unsigned char unknown4a70[0x28];
     Common::SceneResourceManager* m_resources4a98;
@@ -134,6 +196,7 @@ extern StageBattle* g_1415681c0;
 struct StageDemoStage {
     int GetStage() const;       // 0x1402a6bb0 (folded)
     MapWorld* GetWorld();       // 0x1402b4d10
+    void* sub_140251ed0();      // folded
 };
 extern StageDemoStage* g_14157f588;
 
@@ -145,6 +208,19 @@ extern void* g_141585268;  // the lobby, null outside of it
 extern Common::MapShadowManager* g_141568248;
 
 void sub_1403f53d0(MapWorld* world);
+int sub_1403f7800();  // called only, its body is not read
+int sub_14026fc70(int arg);
+
+// Changes the lights of a map; the class of the battle's stage. GUESS: name.
+struct StageLightUpdate : public MapLightUpdate {
+    StageLightUpdate();  // 0x140273710
+    virtual void Invoke(MapLight* owner, MapLightEntry* entry, float dt);
+
+    void* m_unknown08;
+    void* m_unknown10;
+};
+void sub_14001f580(void*, void*, void*, void*, int);  // empty (folded)
+void sub_14001f580(void*, float);
 
 // The map event handlers of the battle, the lobby and the cutscene.
 int sub_1402708a0(MapWorld*, const MapProperties*, unsigned int, MapObject*, void*, void*, int);
@@ -154,7 +230,7 @@ void sub_140387100(Eva::EmDrawContext* context, void* object);
 void sub_1403873f0(Eva::EmDrawContext* context, void* object);
 void sub_14026dc00(Eva::EmDrawContext* context, void* object);
 void sub_14026dc20(Eva::EmDrawContext* context, void* object);
-int sub_140383b70(MapWorld*, const MapProperties*, unsigned int, MapObject*, void*, void*, int);
+int OnMapEvent(MapWorld*, const MapProperties*, unsigned int, MapObject*, void*, void*, int);
 
 namespace {
 enum { kStageLobby = 42 };  // "NLBY"
@@ -231,7 +307,7 @@ inline Stage::Area::Area()
     : m_physics00(nullptr),
       m_world08(nullptr),
       m_file10(nullptr),
-      m_file18(nullptr),
+      m_light18(nullptr),
       m_shader20(nullptr),
       m_stage28(-1),
       m_unknown30(nullptr),
@@ -335,7 +411,7 @@ MapPhysicsWorld* Stage::GetPhysics() {
 void Stage::Setup() {
     m_unknown1c = 1;
     if (m_ready18) return;
-    SetMapEventCallback(sub_140383b70);
+    SetMapEventCallback(OnMapEvent);
     if (m_main.m_file10) CreateArea(&m_main);
     for (int i = 0; i < kAreas; ++i) {
         Area& area = m_areas[i];
@@ -429,9 +505,9 @@ void Stage::Area::Release() {
         delete m_file10;
         m_file10 = nullptr;
     }
-    if (m_file18) {
-        delete m_file18;
-        m_file18 = nullptr;
+    if (m_light18) {
+        delete m_light18;
+        m_light18 = nullptr;
     }
     Common::ReleaseFile(m_shader20);
     m_shader20 = nullptr;
@@ -991,6 +1067,229 @@ void Stage::DrawSubScene18Job(Job::HandlePrefix* job) {
     m_monitor.Lock();
     Remove(job);
     m_monitor.Unlock();
+}
+
+void Stage::PlayEffect(int type, int id, const Eva::EmVector* position, const Eva::EmVector* direction,
+                       MapObject* object, int arg) {
+    Vfx::Manager* manager = Singleton<Vfx::Manager>::GetInstancePtr();
+    type = static_cast<unsigned int>(type) > 12 ? 11 : type;
+    MobVfxParam param;
+    param.m_effectId00 = id;
+    if (object) {
+        if (Slot* slot = FindFreeSlot()) {
+            slot->SetObject(object);
+            param.m_owner08 = reinterpret_cast<Vfx::IVfxOwner*>(slot);
+        }
+    }
+    if (position) param.m_pos10 = *position;
+    if (direction) param.m_dir20 = *direction;
+    int bank = -1;
+    if (arg != -1) {
+        param.m_value58 |= 2;
+        bank = sub_14026fc70(arg);
+    }
+    const int stage = GetStageImpl();
+    if (sub_1403f7800()) {
+        // Vfx::Manager keeps its current stage at +0x58.
+        int current = stage;
+        if (current < 0) current = *reinterpret_cast<const int*>(reinterpret_cast<const char*>(manager) + 0x58);
+        if (current == kStageLobby && type == 0) bank = 5;
+    }
+    manager->Play(&param, type, bank, 0, -1, stage);
+}
+
+// Kind 4: puts the light shafts at the place of an object.
+int OnLightShaftEvent(MapWorld* world, const MapProperties* action, unsigned int, MapObject* object, void*, void*,
+                      int) {  // 0x140383f20
+    const char* object_name = GetMapString(action, 0);
+    if (!object_name) return 0;
+    // "@self" is the object of the event.
+    MapObject* target = strcmp(object_name, "@self") == 0 ? object : world->FindObject(object_name);
+    if (!target) return 0;
+    Common::Scene::GetInstancePtr()->SetLightShaftSourcePosition(
+        *reinterpret_cast<const Eva::EmVector*>(target->m_matrix.m[3]));
+    return 1;
+}
+
+// Kind 16: starts an effect.
+int OnEffectEvent(MapWorld*, const MapProperties* action, unsigned int event, MapObject* object, void*, void* other,
+                  int) {  // 0x140383ba0
+    if (!g_1415681e0) return 0;
+    Stage* stage = g_1415681e0->GetStage();
+    if (!stage || event == 8 || event == 32) return 0;
+    Eva::EmMatrix matrix;
+    if (other) {
+        // The game sets only the place; the direction below comes from rows that were never set.
+        matrix.Row(3).v = _mm_loadu_ps(reinterpret_cast<const float*>(static_cast<const char*>(other) + 0x180));
+    } else {
+        matrix = object->m_matrix;
+    }
+    const Eva::EmVector position = matrix.Row(3);
+    const __m128 axis = _mm_loadu_ps(&Eva::EmMathConst::vZ.x);
+    Eva::EmVector direction;
+    direction.v = _mm_add_ps(
+        _mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_shuffle_ps(axis, axis, 0), matrix.Row(0).v),
+                              _mm_mul_ps(_mm_shuffle_ps(axis, axis, 0x55), matrix.Row(1).v)),
+                   _mm_mul_ps(_mm_shuffle_ps(axis, axis, 0xaa), matrix.Row(2).v)),
+        Eva::EmMathConst::vW.v);
+    const int id = GetMapInt(action, 0);
+    const int type = GetMapInt(action, 1);
+    const int follow = GetMapInt(action, 4);
+    stage->PlayEffect(type, id, &position, &direction, follow ? object : nullptr, -1);
+    return 1;
+}
+
+// Kind 102: lets an object follow a node of another one.
+int OnLinkEvent(MapWorld* world, const MapProperties* action, unsigned int, MapObject* object, void*, void*,
+                int) {  // 0x140383d60
+    if (!g_1415681e0) return 0;
+    Stage* stage = g_1415681e0->GetStage();
+    if (!stage) return 0;
+    const char* object_name = GetMapString(action, 0);
+    if (!object_name) return 0;
+    // "@self" is the object of the event.
+    MapObject* source = strcmp(object_name, "@self") == 0 ? object : world->FindObject(object_name);
+    if (!source) return 0;
+    const int source_index = sub_140337480(source);
+    const int node = GetMapInt(action, 1);
+    const char* name = GetMapString(action, 2);
+    if (!name) return 0;
+    MapObject* target = world->FindObject(name);
+    if (!target) return 0;
+    stage->AddLink(source_index, node, sub_140337480(target));
+    return 1;
+}
+
+int OnMapEvent(MapWorld* world, const MapProperties* action, unsigned int event, MapObject* object, void* node,
+               void* other, int index) {  // 0x140383b70
+    const int kind = static_cast<int>(action->m_kind) >> 16;
+    switch (kind) {
+    case 4: return OnLightShaftEvent(world, action, event, object, node, other, index);
+    case 16: return OnEffectEvent(world, action, event, object, node, other, index);
+    case 102: return OnLinkEvent(world, action, event, object, node, other, index);
+    }
+    return 1;
+}
+
+// Makes the map of an area once its file is there.
+void Stage::PrepareArea(Area* area, int map) {
+    if (!area->m_file10 || area->m_world08) return;
+    std::string directory;
+    std::string path(area->m_file10->vf07());
+    directory = path;
+    directory = directory.substr(0, directory.rfind('\\') + 1);
+    if (map < 0 || map >= static_cast<int>(g_141587a58.size()) || !g_141587a58[map]) {
+        const char* text = directory.c_str();
+        const void* data = area->m_file10->vf05();
+        area->m_world08 = sub_140343dd0(data, text, map, area->m_file10);
+    }
+    if (area->m_world08) area->m_world08->SetName("stage");
+}
+
+// Sorts the objects of a map into the lists of its area, by their names.
+void Stage::SetupArea(Area* area, MapWorld* world) {
+    if (!world) return;
+    const int num = static_cast<int>(world->m_objects.size());
+    for (int i = 0; i < num; ++i) {
+        MapObject* object = world->GetObject(i);
+        if (!object) continue;
+        if (strncmp(object->m_name.c_str(), "ENVTEX", 6) == 0) {
+            area->m_unknown30 = object->GetTextures(0);
+        } else if (strncmp(object->m_name.c_str(), "REF", 3) == 0) {
+            area->m_objects50.push_back(reinterpret_cast<void*&>(object));
+        } else if (strncmp(object->m_name.c_str(), "WATER", 5) == 0) {
+            area->m_objects68.push_back(reinterpret_cast<void*&>(object));
+        } else {
+            std::string name(object->m_name.c_str());
+            if (name.find("GATE_") != std::string::npos) continue;
+            if (name.find("hRISAN_Worm_Hole_") != std::string::npos) continue;
+            if (name.find("NLBYpointMini_") != std::string::npos) continue;
+            area->m_objects38.push_back(reinterpret_cast<void*&>(object));
+        }
+    }
+}
+
+namespace {
+inline void SetUnknown58(MapWorld* world, void* value) {
+    if (value) *reinterpret_cast<void**>(world->m_unknown050 + 8) = value;
+}
+}
+
+// Gives a loaded map its callbacks, its lights and its physics.
+void Stage::CreateArea(Area* area) {
+    if (area->m_world08) {
+        std::for_each(area->m_world08->m_objects.begin(), area->m_world08->m_objects.end(), [this](MapObject* object) {
+            if (!object) return;
+            IMapDrawCallbackFunctor*& callback =
+                *reinterpret_cast<IMapDrawCallbackFunctor**>(object->m_unknown218);
+            if (callback) {
+                delete callback;
+                callback = nullptr;
+            }
+            callback = new (nullptr, -1, nullptr)
+                MapDrawCallbackFunctor<Stage>(this, &Stage::DrawObjectCallback);
+        });
+    }
+    if (area->m_world08) {
+        area->m_world08->m_light->Reset();  // the game passes 0x100, which is not used
+        if (area->m_light18) {
+            delete area->m_light18;
+            area->m_light18 = nullptr;
+        }
+        area->m_light18 = new (nullptr, -1, nullptr) StageLightUpdate;
+        area->m_world08->m_light->SetUpdate(area->m_light18);
+    }
+    if (area->m_world08) {
+        if (g_14157f588) SetUnknown58(area->m_world08, g_14157f588->sub_140251ed0());
+        if (g_1415681c0) SetUnknown58(area->m_world08, g_1415681c0->m_unknown37d8);
+    }
+    if (area->m_world08) {
+        if (!area->m_physics00) {
+            StageWorldInfo info;
+            info.m_unknownb8 = 0.1f;
+            area->m_physics00 = sub_140303820(&info, 10000.0f, 1, 1, 1, 0);
+            if (area->m_physics00) {
+                hknpMaterial material;
+                material.m_flags18 = 1;
+                material.m_type20 = 0;
+                material.m_dynamicFriction22 = 0x3f00;
+                material.m_staticFriction24 = 0x3f00;
+                material.m_restitution26 = 0;
+                reinterpret_cast<StagePhysics*>(area->m_physics00)->AddMaterial("CommonChara", material);
+            }
+        }
+        if (area->m_physics00) {
+            reinterpret_cast<MapPhysicsWorld*>(area->m_physics00)->m_monitor.Lock();
+            sub_140342fc0(area->m_world08, area->m_physics00);
+            sub_140342ea0(area->m_world08, area->m_physics00);
+            reinterpret_cast<MapPhysicsWorld*>(area->m_physics00)->m_monitor.Unlock();
+        }
+    }
+    if (area->m_world08 && !area->m_world08->m_physics) {
+        area->m_world08->AttachPhysics(reinterpret_cast<MapPhysicsWorld*>(area->m_physics00), 1, 1, 0u, 0);
+    }
+    if (area->m_world08) {
+        area->m_world08->m_physics->m_monitor.Lock();
+        for (int i = 0; i < static_cast<int>(area->m_world08->m_objects.size()); ++i) {
+            MapObject* object = area->m_world08->GetObject(i);
+            if (!object) continue;
+            if (object->m_name.c_str()[0] == 'H' || strncmp(object->m_name.c_str(), "BFsinh", 6) == 0) {
+                object->SetContactPointCallback(sub_14001f580);
+                object->SetUpdateCallback(sub_14001f580);
+            }
+        }
+        area->m_world08->m_physics->m_monitor.Unlock();
+    }
+    if (area->m_world08) {
+        const char* name = "Initialize";
+        MapObject* object = area->m_world08->FindObject(name);
+        const int mode = strcmp(name, "Initialize") == 0 ? 5 : 1;
+        if (object) DefaultPhantomCallback(object, mode, this, -1);
+    }
+    if (Common::SceneResourceManager* resources = g_1415681c0 ? g_1415681c0->m_resources4a98 : m_resources) {
+        resources->SetUp(Common::Scene::GetInstancePtr());
+        resources->ReleaseFiles();
+    }
 }
 }}
 template class MapDrawCallbackFunctor<Game::Demo::Stage>;

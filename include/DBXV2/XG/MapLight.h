@@ -84,6 +84,7 @@ public:
     int Release();                                                          // 0x140326d70, 1 when deleted
     int Find(const char* name);                                             // 0x140326dc0, -1 if unknown
     void Update(float dt);                                                  // 0x140326e60
+    void SetUpdate(MapLightUpdate* update);                                 // 0x140046f40 (folded), sets +0x20
 
     int m_used_num;                      // +0x08
     std::list<MapLightEntry> m_entries;  // +0x10
