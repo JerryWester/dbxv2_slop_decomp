@@ -69,8 +69,8 @@ inline unsigned int OffsetFrom(const void* record, const void* target) {
 
 }  // namespace
 
-// Every type has its own case. GUESS: each made its own class of the record.
-const MapProperty* sub_14033e1c0(const MapProperties* properties, int index) {
+// Every type has its own case, all with the same result. GUESS: each made its own class of the record.
+inline const MapProperty* GetProperty(const MapProperties* properties, int index) {
     if (index >= 0 && index < properties->m_num) {
         const MapProperty* property = GetProperties(properties) + index;
         switch (static_cast<int>(property->m_type & 0x1ff)) {
@@ -89,6 +89,8 @@ const MapProperty* sub_14033e1c0(const MapProperties* properties, int index) {
     }
     return nullptr;
 }
+
+const MapProperty* sub_14033e1c0(const MapProperties* properties, int index) { return GetProperty(properties, index); }
 
 const MapProperties* sub_14033e340(const MapEventData* data, int index) {
     if (index >= 0 && data->m_num > index) return GetSets(data) + index;
@@ -110,9 +112,9 @@ MapEventData* sub_14033d830(const void* file) {
         const int property_num = action->m_num;
         text_size += static_cast<int>(strlen(GetName(action))) + 1;
         for (int j = 0; j < property_num; ++j) {
-            if (sub_14033e1c0(action, j)->m_type & kChangeable) changeable = 1;
-            text_size += static_cast<int>(strlen(sub_14033e1c0(action, j)->GetName())) + 1;
-            switch (static_cast<int>(sub_14033e1c0(action, j)->m_type & 0x1ff)) {
+            if (GetProperty(action, j)->m_type & kChangeable) changeable = 1;
+            text_size += static_cast<int>(strlen(GetProperty(action, j)->GetName())) + 1;
+            switch (static_cast<int>(GetProperty(action, j)->m_type & 0x1ff)) {
                 case 0:
                 case 1:
                 case 2:
@@ -127,7 +129,7 @@ MapEventData* sub_14033d830(const void* file) {
                     values_size += 0x10;
                     break;
                 case 6: {
-                    const char* text = static_cast<const char*>(sub_14033e1c0(action, j)->GetData());
+                    const char* text = static_cast<const char*>(GetProperty(action, j)->GetData());
                     if (!text) text = g_14148a240;
                     values_size += AlignText(static_cast<int>(strlen(text)) + 1);
                     break;
@@ -163,12 +165,12 @@ MapEventData* sub_14033d830(const void* file) {
             text += strlen(GetName(action)) + 1;
             if (property_num > 0) to->m_offset = OffsetFrom(to, property);
             for (int j = 0; j < property_num; ++j, ++property) {
-                *property = *sub_14033e1c0(action, j);
+                *property = *GetProperty(action, j);
                 property->m_name_offset = OffsetFrom(property, text);
-                strcpy(text, sub_14033e1c0(action, j)->GetName());
-                text += strlen(sub_14033e1c0(action, j)->GetName()) + 1;
-                const void* value = sub_14033e1c0(action, j)->GetData();
-                switch (static_cast<int>(sub_14033e1c0(action, j)->m_type & 0x1ff)) {
+                strcpy(text, GetProperty(action, j)->GetName());
+                text += strlen(GetProperty(action, j)->GetName()) + 1;
+                const void* value = GetProperty(action, j)->GetData();
+                switch (static_cast<int>(GetProperty(action, j)->m_type & 0x1ff)) {
                     case 0:
                     case 1:
                     case 2:
@@ -249,12 +251,12 @@ void sub_14033e420(void* event, const void* file) {
         const MapProperties* action = sub_14033e340(copy, i);
         const int property_num = action->m_num;
         for (int j = 0; j < property_num; ++j) {
-            if (sub_14033e1c0(action, j)->m_type & kChangeable) {
-                const MapProperty* property = sub_14033e1c0(action, j);
-                const MapProperty* source = sub_14033e1c0(sub_14033e340(data, i), j);
+            if (GetProperty(action, j)->m_type & kChangeable) {
+                const MapProperty* property = GetProperty(action, j);
+                const MapProperty* source = GetProperty(sub_14033e340(data, i), j);
                 void* to = const_cast<void*>(property->GetData());
                 const void* from = source->GetData();
-                switch (static_cast<int>(sub_14033e1c0(action, j)->m_type & 0x1ff)) {
+                switch (static_cast<int>(GetProperty(action, j)->m_type & 0x1ff)) {
                     case 0:
                     case 1:
                     case 2:
