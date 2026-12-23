@@ -22,6 +22,9 @@ public:
     explicit SkeletonAnimator(const Animation* animation);  // DBXV2 imports it
 #endif
     int Visit(Skeleton* skeleton);
+#ifndef XGCORE_EXPORTS
+    int Visit(void* part);  // DBXV2 imports it, for everything below the skeleton
+#endif
 
 private:
     const Animation* m_animation;

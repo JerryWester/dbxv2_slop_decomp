@@ -11,11 +11,13 @@
 #include "Game/Battle/FpfMath.h"
 #include "Game/Common/System/RenderSettings.h"
 #include "Eva/SkeletonMotioner.h"
+#include "Eva/SkeletonWalk.h"
 #include "DynToon/DynToonMaterialBlockMapper.h"
 #include "Game/Common/FrameTiming.h"
 #include "DynToon/DynToonMCbFunctors.h"
 #include "Game/Common/CharaAttachPhysics.h"
 #include "Game/Common/LightingInterface.h"
+#include "Game/Common/ModelDraw.h"
 #include "Game/Common/ModelResourceBase.h"
 #include "Game/Common/Scene.h"
 #include "Game/Common/SceneDynToonLightManager.h"
@@ -240,7 +242,7 @@ Chara::Chara(CharaUnk30* owner, const XG::Eva::EmMatrix& world, int attach, int 
     CharaColorFadeDesc desc = {0x10, 0x20};
     m_color_fade_engine = holder->CreateEngine(XG::Game::GetCharacterCode(owner->m_chara_code), &desc, nullptr);
     if (m_color_fade_engine != nullptr) {
-        void* engine = m_color_fade_engine;
+        XG::Eva::IEmColorFadeEngine* engine = static_cast<XG::Eva::IEmColorFadeEngine*>(m_color_fade_engine);
         m_unk30->AddColorFade(engine);
     }
 
@@ -250,7 +252,7 @@ Chara::Chara(CharaUnk30* owner, const XG::Eva::EmMatrix& world, int attach, int 
 
 Chara::~Chara() {
     if (m_color_fade_engine != nullptr) {
-        void* engine = m_color_fade_engine;
+        XG::Eva::IEmColorFadeEngine* engine = static_cast<XG::Eva::IEmColorFadeEngine*>(m_color_fade_engine);
         m_unk30->RemoveColorFade(engine);
         XG::Eva::IEmColorFadeEngineHolder::GetInstance()->DestroyEngine(m_color_fade_engine);
         m_color_fade_engine = nullptr;
@@ -1414,40 +1416,6 @@ Eva::EmQuat* MultiplyQuat(Eva::EmQuat* a, const Eva::EmQuat* b);  // 0x140098350
 
 namespace Common {
 
-// What sub_14027a830 draws a skeleton with. GUESS: names.
-struct CharaDrawParam {
-    // Where the model was in the previous frame.
-    struct Previous {
-        XG::Eva::EmMatrix world;  // +0x00
-        const void* globals;      // +0x40 a matrix per node, null: the current ones
-        const void* skins;        // +0x48
-    };
-
-    CharaDrawParam(XG::Eva::EmDrawContext* ctx_, const XG::Eva::EmMatrix& world_, const XG::Eva::EmMatrix& previous_,
-                   const void* globals, const void* skins, const CharaSub758* list_, int pass_)
-        : ctx(ctx_), world(world_) {
-        previous.world = previous_;
-        previous.globals = globals;
-        previous.skins = skins;
-        list = list_;
-        pass = pass_;
-    }
-    XG::Eva::EmDrawContext* ctx;  // +0x00
-    XG::Eva::EmMatrix world;      // +0x10
-    Previous previous;            // +0x50
-    const CharaSub758* list;      // +0xa0
-    int pass;                     // +0xa8 bit of the pass that is drawn
-};
-
-struct CharaSimpleDrawParam {
-    CharaSimpleDrawParam(XG::Eva::EmDrawContext* ctx_, const XG::Eva::EmMatrix& world_) : ctx(ctx_), world(world_) {}
-    XG::Eva::EmDrawContext* ctx;  // +0x00
-    XG::Eva::EmMatrix world;      // +0x10
-};
-
-void DrawSkeleton(XG::Eva::Skeleton* skeleton, const CharaDrawParam& param);              // sub_14027a830
-void DrawSkeletonSimple(XG::Eva::Skeleton* skeleton, const CharaSimpleDrawParam& param);  // sub_14027b100
-
 // ---- drawing ----
 
 // [9] 0x14027f880
@@ -1463,9 +1431,9 @@ void Chara::vf09(XG::Eva::EmDrawContext* ctx) {
         ctx->SetTextureEnable(1);
         ctx->SetStencilObjectModeEnable(0);
         ApplyLight(ctx, world);
-        CharaDrawParam param(ctx, world, world, nullptr, nullptr, &m_sub758, 4);
+        ModelDrawParam param(ctx, world, world, nullptr, nullptr, &m_sub758.m_groups, 4);
         if (m_skeleton != nullptr) {
-            DrawSkeleton(m_skeleton, param);
+            DrawModel(m_skeleton, param);
         }
     }
     for (int i = 0; i < 0x22; ++i) {
@@ -1491,9 +1459,9 @@ void Chara::vf14(XG::Eva::EmDrawContext* ctx) {
         device->SetCullMode(static_cast<XG::Eva::EmCullMode>(0));
         XG::Eva::EmMatrix world;
         vf74(world);
-        CharaDrawParam param(ctx, world, world, nullptr, nullptr, &m_sub758, 2);
+        ModelDrawParam param(ctx, world, world, nullptr, nullptr, &m_sub758.m_groups, 2);
         if (m_skeleton != nullptr) {
-            DrawSkeleton(m_skeleton, param);
+            DrawModel(m_skeleton, param);
         }
         ctx->SetMaterialEnable(1);
         ctx->SetTextureEnable(1);
@@ -1519,9 +1487,9 @@ void Chara::vf13(XG::Eva::EmDrawContext* ctx) {
         shader->SetSkinningEnable(1, 0);
         XG::Eva::EmMatrix world;
         vf74(world);
-        CharaDrawParam param(ctx, world, world, nullptr, nullptr, &m_sub758, 1);
+        ModelDrawParam param(ctx, world, world, nullptr, nullptr, &m_sub758.m_groups, 1);
         if (m_skeleton != nullptr) {
-            DrawSkeleton(m_skeleton, param);
+            DrawModel(m_skeleton, param);
         }
         ctx->SetMaterialEnable(1);
         ctx->SetTextureEnable(1);
@@ -1542,9 +1510,9 @@ void Chara::vf11(XG::Eva::EmDrawContext* ctx) {
     shader->SetSkinningEnable(1, 0);
     XG::Eva::EmMatrix world;
     vf74(world);
-    CharaSimpleDrawParam param(ctx, world);
+    ModelShadowParam param(ctx, world);
     if (m_skeleton != nullptr) {
-        DrawSkeletonSimple(m_skeleton, param);
+        DrawModelShadow(m_skeleton, param);
     }
     for (int i = 0; i < 0x22; ++i) {
         if (m_arr3c0[i] != nullptr && m_arr3c0[i]->m_unk12c != 0) {
@@ -1571,9 +1539,9 @@ void Chara::vf10(XG::Eva::EmDrawContext* ctx) {
         ctx->SetMaterialEnable(1);
         ctx->SetTextureEnable(1);
         ctx->SetStencilObjectModeEnable(0);
-        CharaSimpleDrawParam param(ctx, world);
+        ModelShadowParam param(ctx, world);
         if (m_unk40 != nullptr) {
-            DrawSkeletonSimple(m_unk40, param);
+            DrawModelShadow(m_unk40, param);
         }
     }
     for (int i = 0; i < 0x22; ++i) {
@@ -1592,9 +1560,9 @@ void Chara::vf12(XG::Eva::EmDrawContext* ctx) {
     shader->SetSkinningEnable(1, 0);
     XG::Eva::EmMatrix world;
     vf74(world);
-    CharaSimpleDrawParam param(ctx, world);
+    ModelShadowParam param(ctx, world);
     if (m_unk40 != nullptr) {
-        DrawSkeletonSimple(m_unk40, param);
+        DrawModelShadow(m_unk40, param);
     }
     for (int i = 0; i < 0x22; ++i) {
         if (m_arr3c0[i] != nullptr && m_arr3c0[i]->m_unk12c != 0) {
@@ -1619,9 +1587,9 @@ void Chara::vf16(XG::Eva::EmDrawContext* ctx) {
         ctx->SetMaterialEnable(1);
         ctx->SetTextureEnable(1);
         ApplyLight(ctx, world);
-        CharaDrawParam param(ctx, world, world, nullptr, nullptr, &m_sub758, 8);
+        ModelDrawParam param(ctx, world, world, nullptr, nullptr, &m_sub758.m_groups, 8);
         if (m_skeleton != nullptr) {
-            DrawSkeleton(m_skeleton, param);
+            DrawModel(m_skeleton, param);
         }
     }
     for (int i = 0; i < 0x22; ++i) {
@@ -1647,9 +1615,9 @@ void Chara::vf18(XG::Eva::EmDrawContext* ctx) {
         device->SetCullMode(static_cast<XG::Eva::EmCullMode>(0));
         XG::Eva::EmMatrix world;
         vf74(world);
-        CharaDrawParam param(ctx, world, world, nullptr, nullptr, &m_sub758, 0x20);
+        ModelDrawParam param(ctx, world, world, nullptr, nullptr, &m_sub758.m_groups, 0x20);
         if (m_skeleton != nullptr) {
-            DrawSkeleton(m_skeleton, param);
+            DrawModel(m_skeleton, param);
         }
         ctx->SetMaterialEnable(1);
         ctx->SetTextureEnable(1);
@@ -1675,9 +1643,9 @@ void Chara::vf17(XG::Eva::EmDrawContext* ctx) {
         shader->SetSkinningEnable(1, 0);
         XG::Eva::EmMatrix world;
         vf74(world);
-        CharaDrawParam param(ctx, world, world, nullptr, nullptr, &m_sub758, 0x10);
+        ModelDrawParam param(ctx, world, world, nullptr, nullptr, &m_sub758.m_groups, 0x10);
         if (m_skeleton != nullptr) {
-            DrawSkeleton(m_skeleton, param);
+            DrawModel(m_skeleton, param);
         }
         ctx->SetMaterialEnable(1);
         ctx->SetTextureEnable(1);
@@ -1702,8 +1670,8 @@ void Chara::vf15(XG::Eva::EmDrawContext* ctx) {
     XG::Eva::EmMatrix world;
     vf74(world);
     const XG::Eva::EmMatrix* previous = &m_matrix610;
-    const void* globals = m_buf658;
-    const void* skins = m_buf660;
+    const XG::Eva::EmMatrix* globals = reinterpret_cast<const XG::Eva::EmMatrix*>(m_buf658);
+    const XG::Eva::EmMatrix* skins = reinterpret_cast<const XG::Eva::EmMatrix*>(m_buf660);
     if (m_unk650 != 0) {
         previous = &world;
         if (m_skeleton != nullptr) {
@@ -1712,9 +1680,9 @@ void Chara::vf15(XG::Eva::EmDrawContext* ctx) {
         }
         m_unk650 = 0;
     }
-    CharaDrawParam param(ctx, world, *previous, globals, skins, nullptr, 0);
+    ModelDrawParam param(ctx, world, *previous, globals, skins, nullptr, 0);
     if (m_skeleton != nullptr) {
-        DrawSkeleton(m_skeleton, param);
+        DrawModel(m_skeleton, param);
         if (ctx->GetPrevPaletteMatrixEnable()) {
             m_matrix610 = world;
             std::memcpy(m_buf658, m_skeleton->GetNodeGlobalMatrices(), m_skeleton->GetNodeNum() * sizeof(XG::Eva::EmMatrix));
@@ -2385,7 +2353,6 @@ void GetEulerAngles(const Eva::EmQuat* q, float* x, float* y, float* z);       /
 
 namespace Common {
 
-int AcceptAnimator(XG::Eva::Skeleton* skeleton, XG::Eva::SkeletonAnimator& animator);  // sub_14027aee0
 void QuatFromEulerAngles(XG::Eva::EmQuat* out, const XG::Eva::EmVector* angles);       // sub_1402843a0
 
 static __forceinline const XG::Eva::EmVector& AsVector(const XG::Eva::EmQuat& q) {
@@ -3243,7 +3210,7 @@ void Chara::vf02(float dt) {
         m_obj48->Lerp(spec);
     }
     XG::Eva::SkeletonAnimator animator(m_obj48);
-    AcceptAnimator(m_skeleton, animator);
+    XG::Eva::SkeletonWalk::WalkAll(m_skeleton, animator);
     for (int i = 0; i < 0x22; ++i) {
         CharaPolyObj* part = m_arr3c0[i];
         if (part != nullptr && part->m_unk12c != 0) {
@@ -3353,7 +3320,7 @@ extern float g_chara_body_step_scale;  // dat_14148a290 0.5 (GUESS: name)
 // [0] 0x14027d1d0 Gives the character another resource and builds everything again.
 void Chara::vf00(CharaUnk30* owner) {
     if (m_color_fade_engine != nullptr) {
-        void* engine = m_color_fade_engine;
+        XG::Eva::IEmColorFadeEngine* engine = static_cast<XG::Eva::IEmColorFadeEngine*>(m_color_fade_engine);
         m_unk30->RemoveColorFade(engine);
         XG::Eva::IEmColorFadeEngineHolder::GetInstance()->DestroyEngine(m_color_fade_engine);
         m_color_fade_engine = nullptr;
@@ -3503,7 +3470,7 @@ void Chara::vf00(CharaUnk30* owner) {
         CharaColorFadeDesc desc = {0x10, 0x20};
         m_color_fade_engine = holder->CreateEngine(XG::Game::GetCharacterCode(owner->m_chara_code), &desc, nullptr);
         if (m_color_fade_engine != nullptr) {
-            void* engine = m_color_fade_engine;
+            XG::Eva::IEmColorFadeEngine* engine = static_cast<XG::Eva::IEmColorFadeEngine*>(m_color_fade_engine);
             m_unk30->AddColorFade(engine);
         }
     }

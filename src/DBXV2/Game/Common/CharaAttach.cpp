@@ -14,10 +14,12 @@
 #include "Eva/Model.h"
 #include "Eva/Skeleton.h"
 #include "Eva/SkeletonMotioner.h"
+#include "Eva/SkeletonWalk.h"
 #include "Game/Battle/FpfMath.h"
 #include "Game/Common/AttachResource.h"
 #include "Game/Common/Chara.h"
 #include "Game/Common/CharaAttachPhysics.h"
+#include "Game/Common/ModelDraw.h"
 #include "Game/Common/Scene.h"
 #include "Game/Common/SceneDynToonLightManager.h"
 #include "RenderPass/RenderPass.h"
@@ -32,31 +34,6 @@ void SetAttachmentMatrix(FpfAttachment* attachment, const Eva::EmMatrix* matrix)
 
 namespace Common {
 
-// What the model draw functions take. GUESS: names.
-struct ModelDrawParam {
-    ModelDrawParam(Eva::EmDrawContext* context_, const Eva::EmMatrix& world_, const Eva::EmMatrix& prev_world_,
-                   const Eva::EmMatrix* prev_global_, const Eva::EmMatrix* prev_skin_,
-                   const std::vector<CharaAttach::MaterialGroups>* groups_, int group_mask_)
-        : context(context_), world(world_), prev_world(prev_world_), prev_global(prev_global_), prev_skin(prev_skin_),
-          groups(groups_), group_mask(group_mask_) {}
-
-    Eva::EmDrawContext* context;
-    Eva::EmMatrix world;                                    // +0x10
-    Eva::EmMatrix prev_world;                               // +0x50
-    const Eva::EmMatrix* prev_global;                       // +0x90
-    const Eva::EmMatrix* prev_skin;                         // +0x98
-    const std::vector<CharaAttach::MaterialGroups>* groups;  // +0xa0
-    int group_mask;                                         // +0xa8, 0: everything
-};
-struct ModelShadowParam {
-    ModelShadowParam(Eva::EmDrawContext* context_, const Eva::EmMatrix& world_) : context(context_), world(world_) {}
-
-    Eva::EmDrawContext* context;
-    Eva::EmMatrix world;  // +0x10
-};
-void DrawModel(Eva::Skeleton* skeleton, const ModelDrawParam& param);          // 0x14027a830
-void DrawModelShadow(Eva::Skeleton* skeleton, const ModelShadowParam& param);  // 0x14027b100
-void ApplyAnimator(Eva::Skeleton* skeleton, Eva::SkeletonAnimator* animator);  // 0x14027aee0
 void InvertMatrix(Eva::EmMatrix* out, const Eva::EmMatrix* matrix);            // 0x140096320
 
 namespace {
@@ -260,7 +237,7 @@ void CharaAttach::Animate(float dt) {
     m_sequencer->SetFrame(m_frame);
     m_sequencer->Calculate();
     Eva::SkeletonAnimator animator(m_sequencer);
-    ApplyAnimator(m_skeleton, &animator);
+    Eva::SkeletonWalk::WalkAll(m_skeleton, animator);
 }
 
 // Moves the model to its node, copies the pose of the nodes it shares with the

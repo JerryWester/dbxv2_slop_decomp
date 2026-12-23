@@ -580,6 +580,13 @@ Five functions became exact (#2062) when the source was written plainly:
 - **Three floats whose addresses go to one call** lie in the home slots of the
   parameters when they are separate locals. If retail has them next to each other
   in the frame, they are the members of one vector (same unit).
+- **The order of the stores of index and count** in front of a loop whose values
+  live on the stack: `for (size_t i = 0, n = x->count; i < n; ++i)` stores the
+  index first, a count declared before the loop is stored first
+  (`SkeletonWalk::WalkAll`, #2115: from 97% to exact in two units).
+- **A pointer that walks up beside a counter that runs down** came from an index
+  loop that reads the element twice, once for the null test and once for the
+  local (`CharaUnk30::AddColorFade`, #2115). With a single read cl keeps the index.
 
 ## Locals in blocks, rectangles and colors (DBXV2 `Message/TextDrawMulti`)
 

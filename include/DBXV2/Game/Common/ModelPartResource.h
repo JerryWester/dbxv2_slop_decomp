@@ -6,6 +6,8 @@ namespace XG {
 namespace Game {
 namespace Common {
 
+struct CharaUnk30;
+
 // The entry of a costume file that describes one body part and the models
 // attached to it. The paths are offsets from the entry, 0 for none. Files
 // without a path are found by their number. GUESS: names.
@@ -84,6 +86,8 @@ public:
     void ChangeQuality(int chara, const ModelPartData* data, int quality, int request_flags);  // 0x14029c8a0
 
 private:
+    friend struct CharaUnk30;  // GUESS: it reads m_attachments directly
+
     enum FileIndex { FILE_MODEL, FILE_MATERIAL, FILE_ANIMATION, FILE_NUM };
     enum {
         QUALITY_NO_MODEL = 1 << 6,  // GUESS: the model file is not requested

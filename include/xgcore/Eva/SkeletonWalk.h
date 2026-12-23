@@ -39,6 +39,31 @@ struct SkeletonWalk {
         }
         return 1;
     }
+    // For a renderer that is told the slot of each model (Game/Common/ModelDraw).
+    template <class Renderer>
+    static int WalkSlots(const Skeleton* skeleton, Renderer& renderer) {
+        const auto end = skeleton->m_models.end();
+        for (auto it = skeleton->m_models.begin(); end != it; ++it) {
+            const Model* model = it->second.model;
+            renderer.Begin(it->first);
+            if (!renderer.Visit(model)) return 0;
+            for (size_t i = 0, group_num = model->m_group_count; i < group_num; ++i) {
+                const ModelGeometryGroup* group = model->m_groups[i];
+                if (!group) continue;
+                int index = renderer.Visit(group);
+                if (index < 0) continue;
+                const ModelGeometry* geometry = group->m_geometries[index];
+                if (!geometry) continue;
+                renderer.Visit(geometry);
+                for (size_t k = 0, mesh_num = geometry->mesh_group_count; k < mesh_num; ++k) {
+                    const ModelMeshGroup* mesh = geometry->mesh_groups[k];
+                    if (mesh) renderer.Visit(mesh);
+                }
+            }
+            renderer.End();
+        }
+        return 1;
+    }
     // For visitors that change the parts: all geometries, not one of each group.
     template <class Visitor>
     static int WalkAll(Skeleton* skeleton, Visitor& visitor) {
@@ -47,13 +72,11 @@ struct SkeletonWalk {
         for (auto it = skeleton->m_models.begin(); end != it; ++it) {
             Model* model = it->second.model;
             if (!visitor.Visit(model)) return 0;
-            size_t group_num = model->m_group_count;
-            for (size_t i = 0; i < group_num; ++i) {
+            for (size_t i = 0, group_num = model->m_group_count; i < group_num; ++i) {
                 ModelGeometryGroup* group = model->m_groups[i];
                 if (!group) continue;
                 if (!visitor.Visit(group)) return 0;
-                size_t geometry_num = group->m_geometry_count;
-                for (size_t j = 0; j < geometry_num; ++j) {
+                for (size_t j = 0, geometry_num = group->m_geometry_count; j < geometry_num; ++j) {
                     ModelGeometry* geometry = group->m_geometries[j];
                     if (!geometry) continue;
                     if (!visitor.Visit(geometry)) return 0;
