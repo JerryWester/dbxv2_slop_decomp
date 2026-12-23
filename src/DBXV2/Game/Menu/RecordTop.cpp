@@ -13,7 +13,6 @@
 
 // Out of line in retail.
 namespace std {
-extern template basic_string<wchar_t>& basic_string<wchar_t>::assign(const wchar_t*);
 extern template vector<int>::~vector();
 }
 
@@ -237,40 +236,67 @@ void RecordTop::SetStats(const RecordStatsData* stats) {
     values[kValue8] = stats->count420;
 }
 
-__forceinline void RecordTop::AddStatText(int line, const wchar_t* key, unsigned int value) {
-    m_stats288.push_back(L"");
-    std::wstring& text = m_stats288[line];
-    wchar_t buffer[0x40] = {};
-    const wchar_t* format = sub_14066d170(this, key, 0, 0);
-    sub_1402ab5d0(buffer, 0x40, format, value);
-    text = buffer;
-}
-
-__forceinline void RecordTop::AddStatText(int line, const wchar_t* key, unsigned int first, unsigned int second) {
-    m_stats288.push_back(L"");
-    std::wstring& text = m_stats288[line];
-    wchar_t buffer[0x40] = {};
-    const wchar_t* format = sub_14066d170(this, key, 0, 0);
-    sub_1402ab5d0(buffer, 0x40, format, first, second);
-    text = buffer;
-}
-
 inline unsigned int LimitPercent(unsigned int value) { return value > 100 ? 100 : value; }
 
 void RecordTop::MakeStatTexts() {
     if (m_stats288.size() > 0) return;
     m_stats288.reserve(kLineCount);
     m_stats288.clear();
-    AddStatText(0, L"TRD_STR_02_001", m_values200[kValueCount]);
     {
-        const int first = m_values200[kValueFirst];
-        const int second = m_values200[kValueSecond];
-        AddStatText(1, L"TRD_STR_02_008", first, second);
+        const unsigned int value = m_values200[kValueCount];
+        m_stats288.push_back(L"");
+        std::wstring& text = m_stats288[0];
+        wchar_t buffer[0x40] = {};
+        const wchar_t* format = sub_14066d170(this, L"TRD_STR_02_001", 0, 0);
+        sub_1402ab5d0(buffer, 0x40, format, value);
+        text = buffer;
     }
-    AddStatText(2, L"TRD_STR_02_000", LimitPercent(m_values200[kValuePercent5]));
-    AddStatText(3, L"TRD_STR_02_000", LimitPercent(m_values200[kValuePercent6]));
-    AddStatText(4, L"TRD_STR_02_000", LimitPercent(m_values200[kValuePercent7]));
-    AddStatText(5, L"TRD_STR_02_001", m_values200[kValue8]);
+    {
+        const unsigned int first = m_values200[kValueFirst];
+        const unsigned int second = m_values200[kValueSecond];
+        m_stats288.push_back(L"");
+        std::wstring& text = m_stats288[1];
+        wchar_t buffer[0x40] = {};
+        const wchar_t* format = sub_14066d170(this, L"TRD_STR_02_008", 0, 0);
+        sub_1402ab5d0(buffer, 0x40, format, first, second);
+        text = buffer;
+    }
+    {
+        const unsigned int value = LimitPercent(m_values200[kValuePercent5]);
+        m_stats288.push_back(L"");
+        std::wstring& text = m_stats288[2];
+        wchar_t buffer[0x40] = {};
+        const wchar_t* format = sub_14066d170(this, L"TRD_STR_02_000", 0, 0);
+        sub_1402ab5d0(buffer, 0x40, format, value);
+        text = buffer;
+    }
+    {
+        const unsigned int value = LimitPercent(m_values200[kValuePercent6]);
+        m_stats288.push_back(L"");
+        std::wstring& text = m_stats288[3];
+        wchar_t buffer[0x40] = {};
+        const wchar_t* format = sub_14066d170(this, L"TRD_STR_02_000", 0, 0);
+        sub_1402ab5d0(buffer, 0x40, format, value);
+        text = buffer;
+    }
+    {
+        const unsigned int value = LimitPercent(m_values200[kValuePercent7]);
+        m_stats288.push_back(L"");
+        std::wstring& text = m_stats288[4];
+        wchar_t buffer[0x40] = {};
+        const wchar_t* format = sub_14066d170(this, L"TRD_STR_02_000", 0, 0);
+        sub_1402ab5d0(buffer, 0x40, format, value);
+        text = buffer;
+    }
+    {
+        const unsigned int value = m_values200[kValue8];
+        m_stats288.push_back(L"");
+        std::wstring& text = m_stats288[5];
+        wchar_t buffer[0x40] = {};
+        const wchar_t* format = sub_14066d170(this, L"TRD_STR_02_001", 0, 0);
+        sub_1402ab5d0(buffer, 0x40, format, value);
+        text = buffer;
+    }
 }
 
 void RecordTop::SetSkills(const RecordSkills* skills) {

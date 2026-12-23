@@ -1,7 +1,7 @@
 #pragma once
 #include "Game/Menu/OggyBaseSe.h"
 #include <cstdint>
-#include <string>
+#include <stdexcept>  // std::wstring without <string>, see docs/matching_idioms.md
 #include <vector>
 
 namespace XG {
@@ -63,8 +63,6 @@ private:
     void SetStats(const RecordStatsData* stats);         // 0x1405c5880
     void MakeStatTexts();                                // 0x1405c5a40
     void SetSkills(const RecordSkills* skills);          // 0x1405c60d0
-    void AddStatText(int line, const wchar_t* key, unsigned int value);
-    void AddStatText(int line, const wchar_t* key, unsigned int first, unsigned int second);
     void SendLines(const std::vector<std::wstring>& lines);
 
     int m_page1f0;                             // Page
