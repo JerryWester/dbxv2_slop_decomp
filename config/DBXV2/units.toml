@@ -431,6 +431,21 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Demo/CutEffector"
+complete = false
+functions = [
+  "0x140387d00",
+  "0x140387e40",
+  "0x140388600",
+  "0x1403887c0",
+  "0x140388970",
+  "0x140388ad0",
+  "0x140388b50",
+  "0x140388bc0",
+  "0x140388c50",
+]
+
+[[unit]]
 name = "Game/Demo/Effects"
 complete = false
 functions = [
