@@ -2429,6 +2429,20 @@ deferred_reason = "FindCustomSkillSet (0x1402c5870, 16 percent) differs in the m
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Common/CharaImage"
+band = 3
+reason = "Claim #2139: 7 functions, the largest 0x3cc bytes, most of it an unrolled loop."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All members of the class except 0x1402a19a0, which requests the files and is only declared. Its neighbours are other classes: 0x1402a0790 to 0x1402a08f5 and 0x1402a1fe0 to 0x1402a22fb."
+scope_functions = ["0x1402a0bd0", "0x1402a0c20", "0x1402a0c80", "0x1402a0fe0", "0x1402a13b0", "0x1402a1590", "0x1402a1940"]
+class_recovery = "partial"
+recovery_notes = "Named by the RTTI (vtable 0x140f9e5a0). 0x630 bytes: 28 files, a cache of 64 entries and a Monitor that no listed function uses. The start of the files is open."
+behavior = "Finds the number of the picture of a character from its number, costume and form. It asks 28 files from the last to the first, where a row may leave costume and form open, and keeps up to 64 answers; the entry that was used least makes room for a new one."
+deferred_reason = "Clear 0x1402a1590 (16.26 %) and Release 0x1402a0fe0 (25.19 %) have every store of the original, but the unrolled loop over the cache starts one entry later. The rolled loop over the files needs a pointer that counts along. Tried without gain: memset, range loops, nested loops, inline helpers with and without __forceinline, a counting pointer for the cache too. GetImage 0x1402a13b0 (5.93 %) has all steps and constants; the compiler keeps the offset of the least used entry in one more register."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Common/CharaResourceBase"
 band = 4
 reason = "Claim #2128: 30 functions, the largest 0x65c bytes, with a hash table, strings, exception cleanup and a loading state machine."
