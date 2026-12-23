@@ -11,6 +11,10 @@
 __declspec(dllimport) void* operator new[](size_t size, const char* name, int line, const char* file);
 #define HAVOK_NEW new (nullptr, -1, nullptr)
 
+// Called, not expanded, in the game.
+extern template std::string& std::string::assign(const char* const text);
+extern template void std::deque<unsigned int*>::clear() noexcept;
+
 namespace XG {
 
 // Bodies of the physics library; the names carry the address.
@@ -21,19 +25,70 @@ void sub_140ab9540(const char** string, const char* const* source);
 struct HavokLibraryWorld {
     MapBodyId CreateBody(const MapBodyInfo& info, int arg2, int arg3);      // 0x140c808d0
     MapConstraintId CreateConstraint(const MapConstraintInfo& info, int arg2);  // 0x140c82e80
+    void RemoveBodies(const MapBodyId* bodies, int num, int arg3);              // 0x140c815a0
+    void RemoveConstraints(const unsigned int* ids, int num, int arg3);         // 0x140c830e0
 };
 void sub_140ca9570(void* object);
 void sub_140303690(void* object, int arg2, int arg3, int arg4, int arg5);
 void sub_140c80680(HavokWorld* world, void* tasks);
+int sub_140ad0440(const MapVector4& quaternion, float limit);  // whether it is a rotation
+bool sub_140ad18d0(const MapVector4* rotation);                // whether the three rows are good
+bool sub_140ace750(const MapVector4* transform);               // whether the four rows are good
+// Carries out one command and gives the number of its words. `released` counts the references to give back.
+int sub_140303e00(HavokWorld* world, const unsigned int* command, int* released);
 
 struct HavokMaterialTable {
     HavokMaterialId Add(const void* material);  // 0x140ca83d0
+    void Remove(unsigned short id);             // 0x140ca8710
 };
 struct HavokMotionPropertiesTable {
     HavokMotionPropertiesId Add(const void* properties);  // 0x140caa070
+    void Remove(unsigned short id);                       // 0x140caa2b0
 
     unsigned char m_unknown00[0x28];
     unsigned char* m_entries;  // +0x28, 0x40 bytes each
+};
+
+// The first joint of each body, 0x7fffffff for none.
+struct HavokBodyJoints {
+    unsigned int GetFirst(MapBodyId body) const {
+        if ((body.value & 0xffffff) >= m_num) return 0x7fffffff;
+        return m_first[body.value & 0xffffff];
+    }
+
+    unsigned char m_unknown00[0x50];
+    unsigned int* m_first;  // +0x50
+    unsigned int m_num;     // +0x58
+};
+class HavokOwnedObject {
+public:
+    virtual ~HavokOwnedObject();
+};
+struct HavokObjectList {
+    void Remove(HavokOwnedObject* object);                      // 0x140caa9c0
+    void Add(int arg1, HavokOwnedObject* object, int arg3);  // 0x140caa880
+};
+struct HavokJointCommand {
+    HavokJointCommand(unsigned int id) : size(0x10), unknown02(0), unknown03(4), kind(0x14), id(id) {}
+
+    unsigned short size;
+    unsigned char unknown02;
+    unsigned char unknown03;
+    unsigned short kind;
+    unsigned int id;  // +0x08
+};
+// What the listener gets beside the command. Only the world is set here.
+// GUESS: the size, from the stack frame of RemoveBody.
+struct HavokListenerInput {
+    HavokWorld* world;
+    void* m_unknown08;
+    void* m_unknown10;
+    void* m_unknown18;
+};
+class HavokCommandListener {
+public:
+    virtual void vf00();
+    virtual void OnCommand(const HavokListenerInput& input, const HavokJointCommand& command);  // +0x08
 };
 
 // A counted reference and a string of the library.
@@ -147,13 +202,39 @@ struct HavokConstraintCommand {
     unsigned int* id;
     void* owner;
 };
+struct HavokBodyMoveCommand {
+    HavokWorld* world;
+    MapBodyId body;
+    __m128 position;
+    __m128 rotation;
+    float seconds;
+};
+template <int kRows>
+struct HavokBodyRowsCommand {
+    HavokWorld* world;
+    MapBodyId body;
+    __m128 rows[kRows];
+};
+struct HavokBodyTwoVectorsCommand {
+    HavokWorld* world;
+    MapBodyId body;
+    __m128 first;
+    __m128 second;
+};
+struct HavokBodyTransformCommand {
+    HavokWorld* world;
+    MapBodyId body;
+    __m128 rows[4];
+    __m128 linear;
+    __m128 angular;
+};
 struct HavokShapeCommand {
     HavokWorld* world;
     void* shape;
 };
 
 template <class T>
-__forceinline void HavokWorld::Queue(unsigned int kind, const T& body) {
+inline void HavokWorld::Queue(unsigned int kind, const T& body) {
     unsigned int* command = AllocCommand(sizeof(T) / 4 + 1);
     if (command) {
         *command = kind << 16 | sizeof(T) / 4;
@@ -163,6 +244,8 @@ __forceinline void HavokWorld::Queue(unsigned int kind, const T& body) {
 
 // Whether x, y and z are numbers.
 static inline bool IsNumber(const __m128& v) { return (_mm_movemask_ps(_mm_cmpord_ps(v, v)) & 7) == 7; }
+
+static inline __m128 Load(const MapVector4& v) { return _mm_loadu_ps(reinterpret_cast<const float*>(&v)); }
 
 unsigned int* HavokWorld::AllocCommand(unsigned int count) {
     unsigned int start = _InterlockedExchangeAdd(&m_command_words, count);
@@ -241,6 +324,52 @@ void HavokWorld::StartThreads() {
     }
 }
 
+// Whether the handle still belongs to a body of the world.
+static inline bool IsBodyOf(const MapPhysicsBody* bodies, unsigned int num, MapBodyId body) {
+    const unsigned int index = body.value & 0xffffff;
+    if (index == 0xffffff || index >= num) return false;
+    const MapPhysicsBody& entry = bodies[index];
+    return (entry.m_flags & 3) && entry.m_id == body.value;
+}
+
+void HavokWorld::RemoveBody(MapBodyId body) {
+    if (!IsBodyOf(m_bodies, m_body_num, body)) return;
+    MonitorLock lock(m_monitor);
+    if (IsBodyOf(m_bodies, m_body_num, body) && m_bodies[body.value & 0xffffff].m_unknown78 + 1 != 0) {
+        reinterpret_cast<HavokLibraryWorld*>(this)->RemoveBodies(&body, 1, 0);
+    }
+    for (;;) {
+        const unsigned int id = m_body_joints->GetFirst(body);
+        if (id == 0x7fffffff) break;
+        const HavokJointCommand command(id);
+        HavokListenerInput input;
+        input.world = this;
+        if (m_listener) {
+            m_listener->OnCommand(input, command);
+        } else {
+            reinterpret_cast<HavokLibraryWorld*>(this)->RemoveConstraints(&command.id, 1, 0);
+        }
+    }
+}
+
+void HavokWorld::RemoveMaterial(const char* name) {
+    std::unordered_map<std::string, unsigned short>::iterator it = m_material_names.find(name);
+    if (it != m_material_names.end()) {
+        MonitorLock lock(m_monitor);
+        m_materials->Remove(it->second);
+        m_material_names.erase(it);
+    }
+}
+
+void HavokWorld::RemoveMotionProperties(const char* name) {
+    std::unordered_map<std::string, unsigned short>::iterator it = m_motion_properties_names.find(name);
+    if (it != m_motion_properties_names.end()) {
+        MonitorLock lock(m_monitor);
+        m_motion_properties->Remove(it->second);
+        m_motion_properties_names.erase(it);
+    }
+}
+
 void HavokWorld::RemoveReference() { sub_140ab7e60(this); }
 
 void HavokWorld::QueueRemoveBody(MapBodyId body) {
@@ -248,6 +377,28 @@ void HavokWorld::QueueRemoveBody(MapBodyId body) {
     command.world = this;
     command.body = body;
     Queue(7, command);
+}
+
+void HavokWorld::QueueMove(MapBodyId body, const MapVector4& position, const MapVector4& rotation, float seconds) {
+    if (!body.IsValid() || !IsNumber(Load(position)) || !sub_140ad0440(rotation, 0.001f)) return;
+    HavokBodyMoveCommand command;
+    command.position = Load(position);
+    command.rotation = Load(rotation);
+    command.seconds = seconds;
+    command.world = this;
+    command.body = body;
+    Queue(0x24, command);
+}
+
+void HavokWorld::QueueImpulse(MapBodyId body, const MapVector4& impulse, const MapVector4& position) {
+    HavokBodyTwoVectorsCommand command;
+    command.first = Load(impulse);
+    if (!IsNumber(command.first)) return;
+    command.second = Load(position);
+    if (!IsNumber(command.second)) return;
+    command.world = this;
+    command.body = body;
+    Queue(0x15, command);
 }
 
 // The copy in the list has its own references, taken by hand after the plain copy.
@@ -268,6 +419,30 @@ void HavokWorld::QueueAddConstraint(const HavokConstraintInfo& info, void* owner
 void HavokWorld::QueueUnknown8560(MapBodyId body, int arg) {
     HavokBodyArgCommand command(this, body, arg);
     Queue(9, command);
+}
+
+// Works off the list, then the commands that did not fit, and gives the references back that they held.
+void HavokWorld::ProcessCommands() {
+    unsigned int i = 0;
+    int released = 0;
+    const unsigned int max = COMMAND_WORDS;
+    const unsigned int num = m_command_words > max ? max : m_command_words;
+    while (i < num) {
+        const unsigned int* command = m_commands + i;
+        if (*command == 0) break;
+        i += sub_140303e00(this, command, &released);
+    }
+    m_command_words = 0;
+    {
+        MonitorLock lock(m_late_monitor);
+        for (std::deque<unsigned int*>::iterator it = m_late_commands.begin(); it < m_late_commands.end(); ++it) {
+            unsigned int* command = *it;
+            sub_140303e00(this, command, &released);
+            delete[] command;
+        }
+        m_late_commands.clear();
+    }
+    for (int num_released = released; num_released > 0; --num_released) sub_140ab7e60(this);
 }
 
 void HavokWorld::QueueUnknown86f0(MapBodyId body, int arg) {
@@ -309,6 +484,17 @@ void HavokWorld::QueueUnknown8870(MapBodyId body, int value) {
     command.body = body;
     command.unknown0c = value;
     Queue(0x16, command);
+}
+
+void HavokWorld::QueueVelocities(MapBodyId body, const MapVector4& linear, const MapVector4& angular) {
+    HavokBodyTwoVectorsCommand command;
+    command.first = Load(linear);
+    if (!IsNumber(command.first)) return;
+    command.second = Load(angular);
+    if (!IsNumber(command.second)) return;
+    command.world = this;
+    command.body = body;
+    Queue(0x11, command);
 }
 
 void HavokWorld::QueueProxyMove(void* proxy, const MapVector4& target, float seconds) {
@@ -370,6 +556,46 @@ void HavokWorld::QueueUnknown8b30(MapBodyId body, unsigned char value) {
     Queue(0x18, command);
 }
 
+void HavokWorld::QueueRotation(MapBodyId body, const MapVector4* rotation) {
+    if (!sub_140ad18d0(rotation)) return;
+    HavokBodyRowsCommand<3> command;
+    command.rows[0] = Load(rotation[0]);
+    command.rows[1] = Load(rotation[1]);
+    command.rows[2] = Load(rotation[2]);
+    command.world = this;
+    command.body = body;
+    Queue(0xc, command);
+}
+
+void HavokWorld::QueueTransform(MapBodyId body, const MapVector4* transform) {
+    if (!sub_140ace750(transform)) return;
+    HavokBodyRowsCommand<4> command;
+    command.rows[0] = Load(transform[0]);
+    command.rows[1] = Load(transform[1]);
+    command.rows[2] = Load(transform[2]);
+    command.rows[3] = Load(transform[3]);
+    command.world = this;
+    command.body = body;
+    Queue(0xe, command);
+}
+
+void HavokWorld::QueueTransformAndVelocities(MapBodyId body, const MapVector4* transform, const MapVector4& linear,
+                                             const MapVector4& angular) {
+    if (!sub_140ace750(transform)) return;
+    HavokBodyTransformCommand command;
+    command.linear = Load(linear);
+    if (!IsNumber(command.linear)) return;
+    command.angular = Load(angular);
+    if (!IsNumber(command.angular)) return;
+    command.rows[0] = Load(transform[0]);
+    command.rows[1] = Load(transform[1]);
+    command.rows[2] = Load(transform[2]);
+    command.rows[3] = Load(transform[3]);
+    command.world = this;
+    command.body = body;
+    Queue(0x12, command);
+}
+
 // Keeps the shape alive until the command has run.
 void HavokWorld::QueueReleaseShape(void* shape) {
     HavokShapeCommand command;
@@ -380,6 +606,20 @@ void HavokWorld::QueueReleaseShape(void* shape) {
         *target = 0x29 << 16 | sizeof(command) / 4;
         *reinterpret_cast<HavokShapeCommand*>(target + 1) = command;
         sub_140ab7df0(shape);
+    }
+}
+
+void HavokWorld::SetOwnedObject(int arg, HavokOwnedObject* object) {
+    if (m_owned_object != object) {
+        if (m_owned_object) {
+            m_objects->Remove(m_owned_object);
+            delete m_owned_object;
+            m_owned_object = nullptr;
+        }
+        if (object) {
+            m_objects->Add(arg, object, 1);
+            m_owned_object = object;
+        }
     }
 }
 

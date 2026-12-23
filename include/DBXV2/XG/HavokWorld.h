@@ -1,6 +1,8 @@
 #pragma once
 
 #include <deque>
+#include <string>
+#include <unordered_map>
 
 #include <xmmintrin.h>
 
@@ -12,6 +14,10 @@ namespace XG {
 struct HavokConstraintInfo;
 struct HavokMaterialTable;
 struct HavokMotionPropertiesTable;
+struct HavokBodyJoints;
+struct HavokObjectList;
+class HavokCommandListener;
+class HavokOwnedObject;
 
 // Index of the motion properties of a body; 0xffff is none.
 struct HavokMotionPropertiesId {
@@ -57,7 +63,12 @@ public:
     HavokMotionPropertiesId GetMotionPropertiesId(MapBodyId body) const;  // 0x1403052c0
     void* GetMotionProperties(HavokMotionPropertiesId id) const;          // 0x1403051d0
 
-    void ProcessCommands();   // 0x1403085b0, not written
+    void RemoveBody(MapBodyId body);                // 0x140307ef0, its joints go with it
+    void RemoveMaterial(const char* name);          // 0x140308070
+    void RemoveMotionProperties(const char* name);  // 0x140308180
+    void ProcessCommands();                         // 0x1403085b0
+    // Takes the object over; the one before is deleted. GUESS: arg is a place or a set of events.
+    void SetOwnedObject(int arg, HavokOwnedObject* object);  // 0x140308e90
     void RemoveReference();   // 0x140308290
 
     // These wait for the next step. The names follow the callers; Unknown.. where they tell nothing.
@@ -77,27 +88,41 @@ public:
     void QueueProxyPosition(void* proxy, const MapVector4& position);       // 0x140308a80
     void QueueUnknown8ad0(MapBodyId body, const MapVector4& value);         // 0x140308ad0
     void QueueUnknown8b30(MapBodyId body, unsigned char value);             // 0x140308b30
+    void QueueMove(MapBodyId body, const MapVector4& position, const MapVector4& rotation, float seconds);  // 0x1403082d0
+    void QueueImpulse(MapBodyId body, const MapVector4& impulse, const MapVector4& position);  // 0x1403083b0
+    void QueueVelocities(MapBodyId body, const MapVector4& linear, const MapVector4& angular);  // 0x1403088b0
+    void QueueRotation(MapBodyId body, const MapVector4* rotation);    // 0x140308b70, three rows
+    void QueueTransform(MapBodyId body, const MapVector4* transform);  // 0x140308c20, four rows
+    void QueueTransformAndVelocities(MapBodyId body, const MapVector4* transform, const MapVector4& linear,
+                                     const MapVector4& angular);  // 0x140308cf0
     void QueueReleaseShape(void* shape);                                    // 0x140308e40
 
 private:
     enum { COMMAND_WORDS = 0x44000 };
 
-    // The library forces its helpers inline; the game has this one written into every caller.
+    // Written into every caller in the game.
     template <class T>
-    __forceinline void Queue(unsigned int kind, const T& body);
+    void Queue(unsigned int kind, const T& body);
 
     unsigned char m_unknown008[0x18];
     MapPhysicsBody* m_bodies;  // +0x020
-    unsigned char m_unknown028[0xf0];
+    unsigned int m_body_num;   // +0x028
+    unsigned char m_unknown02c[0xec];
     unsigned char* m_motions;  // +0x118, 0x80 bytes each
-    unsigned char m_unknown120[0x868];
+    unsigned char m_unknown120[0x318];
+    HavokBodyJoints* m_body_joints;  // +0x438
+    HavokObjectList* m_objects;      // +0x440
+    unsigned char m_unknown448[0x540];
     HavokMaterialTable* m_materials;                  // +0x988
     HavokMotionPropertiesTable* m_motion_properties;  // +0x990
     unsigned char m_unknown998[0xb8];
     Monitor m_monitor;  // +0xa50
-    unsigned char m_unknowna78[0x30];
+    unsigned char m_unknowna78[0x20];
+    HavokCommandListener* m_listener;  // +0xa98, gets some commands in place of the world
+    HavokOwnedObject* m_owned_object;  // +0xaa0
     int m_steps;  // +0xaa8, nothing is simulated while it is 0. GUESS: name
-    unsigned char m_unknownaac[0x84];
+    std::unordered_map<std::string, unsigned short> m_material_names;           // +0xab0
+    std::unordered_map<std::string, unsigned short> m_motion_properties_names;  // +0xaf0
     unsigned int* m_commands;           // +0xb30
     volatile long m_command_words;      // +0xb38
     Monitor m_late_monitor;             // +0xb40
