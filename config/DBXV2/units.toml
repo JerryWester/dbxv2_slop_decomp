@@ -4877,6 +4877,24 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Lobby/CLobbyBgObjManager"
+functions = [
+    "0x140484e50",
+    "0x140484e80",
+    "0x140484f00",
+    "0x140484f40",
+    "0x140485000",
+    "0x1404850f0",
+    "0x1404851e0",
+    "0x140485270",
+    "0x140485340",
+    "0x140485410",
+    "0x140485490",
+    "0x140485520",
+    "0x1404855a0",
+]
+
+[[unit]]
 name = "Game/Lobby/CLobbyHologramChara"
 functions = [
     "0x1404a7110",

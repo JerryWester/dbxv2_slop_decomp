@@ -71,10 +71,28 @@ public:
     }
 
     T* Get(unsigned int id) const {
-        if (id != -1 && m_items != nullptr && id < m_capacity && m_items[id] != nullptr) {
+        if (id != -1 && IsExist(id)) {
             return m_items[id];
         }
         return nullptr;
+    }
+
+    // The id of the new object, -1 without room.
+    int Add(T* item) {
+        unsigned int id = -1;
+        for (unsigned int i = 0; i < m_capacity; ++i) {
+            if (m_items[i] == nullptr) {
+                id = i;
+                break;
+            }
+        }
+        if (id < m_capacity) {
+            m_items[id] = item;
+            m_ids[m_count] = id;
+            ++m_count;
+            return id;
+        }
+        return -1;
     }
 
     void Remove(unsigned int id) {

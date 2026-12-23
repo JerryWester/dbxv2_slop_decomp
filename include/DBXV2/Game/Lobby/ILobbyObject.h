@@ -59,6 +59,7 @@ public:
     void sub_14001f580();                    // 0x14001f580 (folded, empty)
     void SetState(int state);                // 0x140043410 (folded)
     int sub_1400431a0();                     // 0x1400431a0 (folded)
+    int sub_1400431e0() const;               // 0x1400431e0 (folded) the state
     void sub_14004b940();                    // 0x14004b940 (folded)
     void sub_14017ab80(int value);           // 0x14017ab80 (folded)
     void sub_140385160(int id);              // 0x140385160 (folded)

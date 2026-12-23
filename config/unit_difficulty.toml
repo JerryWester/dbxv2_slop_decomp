@@ -11915,6 +11915,22 @@ scope_functions = ["0x140483870", "0x140483970", "0x1404839c0", "0x140483a30", "
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/CLobbyBgObjManager"
+band = 3
+reason = "Issue #1834: the manager that owns the background objects of the lobby. All but Find and RemoveFinished exact."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Every member of the class. 0x1404856a0 follows in the map but is the growth of the vector at ILobbyChara +0x8e0 (its only caller is 0x140485ee0), so it is not listed here. 0x140484030 and 0x140484a80 (camera) belong to CLobbyBGObject and stay unread."
+class_recovery = "partial"
+recovery_notes = "The whole layout is typed. Of the entry that Add takes, +0x04 to +0x27 are not known. Find (0xcd against 0xcc bytes) and RemoveFinished (same size) have the instructions and branches of retail; the registers of the index and of the object or its id are exchanged."
+behavior = "Makes background objects from entries and gives them numbers, finds one by name and map, shows or hides all that are not finished, passes their effect owners to the effect manager, and deletes the finished ones that are ready."
+elapsed_hours = 0.4
+iterations = 26
+discoveries = ["CDataManager::Get asks IsExist after the test for -1: this makes Remove and the two loops over the effect owners exact.", "CLobbyBGObject::Start receives the name as a further argument; only its caller shows it. GUESS: it goes on untouched to ILobbyObject::Create.", "RemoveFinished: a loop that steps back after a removal has the registers of retail but one instruction more; the form without it was kept."]
+scope_functions = ["0x140484e50", "0x140484e80", "0x140484f00", "0x140484f40", "0x140485000", "0x1404850f0", "0x1404851e0", "0x140485270", "0x140485340", "0x140485410", "0x140485490", "0x140485520", "0x1404855a0"]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Lobby/CLobbyHologramChara"
 band = 3
 reason = "Issue #1805: the character shown as a hologram in the lobby. All but the job registration exact."
