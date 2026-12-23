@@ -12,8 +12,9 @@ class TextParam {
 public:
     TextParam();
     virtual ~TextParam();
-    // Behavior-derived name; the original method/operator name is unknown.
-    TextParam& CopyChangedFrom(const TextParam& other);
+    // Marks only the groups that differ as changed. The rows of the subtitles
+    // are moved with it (deque::erase, 0x140690a40), so it is the assignment.
+    TextParam& operator=(const TextParam& other);  // 0x1402ca6a0
 
     // Declarations only; the linker folded these getters with those of other classes.
     float GetFloat08() const;  // 0x14017aa80

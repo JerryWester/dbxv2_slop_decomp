@@ -239,7 +239,7 @@ TextParam::TextParam()
 
 TextParam::~TextParam() {}
 
-TextParam& TextParam::CopyChangedFrom(const TextParam& other) {
+TextParam& TextParam::operator=(const TextParam& other) {
     SetFloat08(other.m_unknown08);
     SetFloat0c(other.m_unknown0c);
     SetWidth(other.m_width10);
@@ -418,7 +418,7 @@ void TextDraw::RefreshParameters() {
         float rounded = static_cast<float>(
             std::floor(static_cast<double>(m_param.m_unknown24 * 10.0f + 0.5f)) * 0.1);
         m_param.SetFloat24(rounded);
-        manager->m_multi.m_params[m_kind][m_slot].param.CopyChangedFrom(m_param);
+        manager->m_multi.m_params[m_kind][m_slot].param = m_param;
         manager->m_multi.RefreshEntry(m_kind, m_slot);
     }
 }
@@ -433,7 +433,7 @@ void TextDraw::ConfigureSlot(unsigned int kind, unsigned int selector,
     TextDrawManager* manager = g_141582dc8;
     m_slot = manager->UseSlot(kind);
     manager = g_141582dc8;
-    manager->m_multi.m_params[m_kind][m_slot].param.CopyChangedFrom(m_param);
+    manager->m_multi.m_params[m_kind][m_slot].param = m_param;
     manager->m_multi.ConfigureEntryCache(m_kind, m_slot, requested,
                                           cache_value, fallback_value);
     manager->m_multi.SetWord74(m_kind, m_slot, word74);
@@ -1045,7 +1045,7 @@ int TextDrawMulti::ApplyEntryParameters(unsigned int kind, unsigned int slot) {
 
         if (m_movie && m_params[kind][slot].m_index64 >= 0) {
             UpdateEntryBounds(kind, slot);
-            param.CopyChangedFrom(saved);
+            param = saved;
             int left, top;
             unsigned int width, height;
             const int index = m_params[kind][slot].m_index64;
@@ -1069,7 +1069,7 @@ int TextDrawMulti::ApplyEntryParameters(unsigned int kind, unsigned int slot) {
             if (entry->m_rect54.value8 > right) entry->m_rect54.value8 = right;
             if (entry->m_rect54.valuec > bottom) entry->m_rect54.valuec = bottom;
         } else {
-            param.CopyChangedFrom(saved);
+            param = saved;
             UpdateEntryBounds(kind, slot);
         }
         entry->m_unknown70 = 0;

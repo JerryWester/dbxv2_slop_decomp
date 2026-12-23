@@ -14183,7 +14183,7 @@
 0x1402ca5a0 0x97 ??1TextDrawCache@Message@Common@Game@XG@@UEAA@XZ kind=func  # medium
 0x1402ca640 0x3d ??1TextDrawMulti@Message@Common@Game@XG@@UEAA@XZ kind=func  # #1327: owned scope; behaviour-derived method names where original exports are absent
 0x1402ca690 0xb ??1Entry@TextDrawMulti@Message@Common@Game@XG@@QEAA@XZ kind=leaf  # #1327: owned scope; behaviour-derived method names where original exports are absent
-0x1402ca6a0 0x106 ?CopyChangedFrom@TextParam@Message@Common@Game@XG@@QEAAAEAV12345@AEBV12345@@Z kind=leaf  # behavior-derived allocation/cache/parameter contract; #1357
+0x1402ca6a0 0x106 ??4TextParam@Message@Common@Game@XG@@QEAAAEAV01234@AEBV01234@@Z kind=leaf  # behavior-derived allocation/cache/parameter contract; #1357
 0x1402ca7b0 0x70 ??_GCTextDrawResource@Message@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1402ca820 0x51 ??_GTextDraw@Message@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x1402ca880 0x3c ??_GTextDrawCache@Message@Common@Game@XG@@UEAAPEAXI@Z kind=func  # medium
