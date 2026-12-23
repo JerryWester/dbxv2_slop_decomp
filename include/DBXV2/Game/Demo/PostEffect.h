@@ -136,6 +136,7 @@ public:
 private:
     void CreateManager();
 
+public:  // the commands use the three effects
     SingletonObjList* m_singletons;                // +0x00 the manager if it was created here
     PostFx::PostFxState_Yebis m_state;             // +0x10 from before the scene
     PostFx::PostFxColorFilterState_Yebis m_filter; // +0x180

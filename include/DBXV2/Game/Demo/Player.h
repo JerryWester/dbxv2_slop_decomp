@@ -5,9 +5,14 @@ namespace XG {
 namespace Game {
 namespace Demo {
 
+class Actor;
+class Camera;
 class Caption;
 class CutTexture;
+class Effects;
+class PostEffect;
 class SceneParam;
+class SoundPlayer;
 class Stage;
 struct FileHeader;
 
@@ -29,9 +34,12 @@ public:
 
     unsigned char m_unknown00[0x80];
     CutsceneFile* m_file;      // +0x80
-    unsigned char m_unknown88[8];
+    Camera* m_camera;          // +0x88
     Stage* m_stage;            // +0x90
-    unsigned char m_unknown98[0x20];
+    Actor* m_actor;            // +0x98
+    Effects* m_effects;        // +0xa0
+    PostEffect* m_postEffect;  // +0xa8
+    SoundPlayer* m_sound;      // +0xb0
     SceneParam* m_sceneParam;  // +0xb8
     CutTexture* m_cutTexture;  // +0xc0
     Caption* m_caption;        // +0xc8

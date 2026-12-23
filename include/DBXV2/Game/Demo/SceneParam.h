@@ -36,6 +36,7 @@ public:
     // Takes the setting at once if `frames` is not above 0.
     void Start(const ShadowSetting& setting, int frames);  // 0x140380160
     void Update(float delta);                             // 0x1403804b0, seconds
+    void sub_14037ff40();  // not read; GUESS: puts m_unknown00 back
 
     ShadowSetting m_unknown00;
     ShadowSetting m_from;  // +0x18

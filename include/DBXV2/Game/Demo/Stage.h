@@ -33,6 +33,8 @@ public:
 
     int sub_1401131a0() const;                // (folded) the counterpart of the next
     void sub_140385160(int value);            // not written, 0 for a movie over the whole screen
+    void sub_140365150(int value);            // (folded) a setter
+    void sub_14017d4c0(int value);            // (folded) a setter
     int GetStage();                          // 0x140383fc0, -1 for none
     void* GetUnknown4030();                  // 0x140384030
     static MapWorld* GetActiveWorld();       // 0x1403840a0, the map outside of the cutscene
