@@ -49,4 +49,18 @@ public:
     int GetMovies(std::vector<Menu::DArtMovieRecord>* movies) const;  // 0x14085eaf0
 };
 
+// One row of a sort table. Only the number is used here.
+struct DABookSortRecord {
+    int unknown00;
+    int id;  // +0x04, a group or an entry of a group
+};
+
+// The order in which the search panel shows its groups and their entries.
+class DABookSortData : public Common::EgcDefaultConverter {
+public:
+    ~DABookSortData() override {}  // ??_G 0x1404c82f0
+    // GUESS: name. The records stay in the table.
+    int GetOrder(std::vector<const DABookSortRecord*>* rows) const;  // 0x14085ed60
+};
+
 }}  // namespace XG::Game

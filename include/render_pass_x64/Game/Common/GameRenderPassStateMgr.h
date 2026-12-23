@@ -45,7 +45,7 @@ struct GameRenderPassState {
 
 struct GameRenderPassTargetState {
     GameRenderPassTargetState()
-        : unk00(0.5f), unk04(9.0f), unk08(3.0f), unk0c(0.6f), unk10(0), unk14(0), unk18(0), unk1c(1.0f),
+        : unk00(0.5f), unk04(9.0f), unk08(3.0f), unk0c(0.6f), unk10(0), unk14(0), unk18(0.0f), unk1c(1.0f),
           unk20(1.0f), unk24(0), unk28(0), unk2c(0), unk40(0), unk44(0), unk48(1.0f), unk4c(1.0f), unk50(0),
           unk54(3.0f), unk58(0), unk5c(1.0f), unk60(0), unk64(0), unk68(1.0f), unk6c(0), unk70(0) {
         color.r = 1.0f;
@@ -60,7 +60,7 @@ struct GameRenderPassTargetState {
     float unk0c;
     int unk10;
     int unk14;
-    int unk18;
+    float unk18;
     float unk1c;
     float unk20;
     int unk24;

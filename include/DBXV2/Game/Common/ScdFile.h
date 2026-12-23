@@ -12,6 +12,18 @@ namespace Common {
 // set, everything but the tags is big-endian. Lengths are multiplied by the scale
 // of the model. Read by CharaAttachPhysics::Setup.
 //
+// What the numbers do, proven by the code that uses them:
+// - CFG, first number: the drag does not grow above this speed of the model
+//   (10 without the chunk). Second number: the share of the model's change of
+//   speed and turn that is given to every free body.
+// - Drag: from 3 length units per second on it works against the speed of the
+//   model, with one factor of the body; below that against the body's own speed
+//   if this is 3 or more, with the other factor. impulse = factor x mass x speed
+//   x 30 / rate, where rate is the number of updates per second.
+// - Distance joint and spring: a length below 0 means the present distance.
+// - Spring: for the present distance the game passes the two points in the space
+//   of the world, otherwise in the space of each body. GUESS: a mistake of the game.
+//
 // GUESS: names. unknownNN has the offset in the chunk.
 struct ScdHeader {
     char magic[4];  // "#SCD"
@@ -60,8 +72,8 @@ struct ScdShapeRadius {
 
 // Flags of a body.
 enum {
-    SCD_BODY_UNKNOWN3 = 3,  // to SecondaryBody +0x1a0
-    SCD_BODY_UNKNOWN4 = 4,  // to SecondaryBody +0x184
+    SCD_BODY_UNKNOWN3 = 3,  // 0 turns freely, 1 not about its axis, 2 and 3 only about it, within its angles
+    SCD_BODY_UNKNOWN4 = 4,  // the center stays at its place under the parent node
 };
 
 // What SecondaryBody::Create does with the numbers of a body:

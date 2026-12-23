@@ -10,6 +10,7 @@ class Object;
 }
 namespace Lobby {
 
+class CharaPet;
 class ILobbyChara;
 
 // GUESS: name. One effect of the owner.
@@ -63,6 +64,8 @@ public:
     void UpdateNodes(const Vfx::Object* object);                  // 0x1404af7b0
 
 private:
+    friend class CharaPet;
+
     ILobbyChara* m_chara;              // +0x08
     unsigned char m_pad10[0x10];       // +0x10
     Eva::EmMatrix m_base;              // +0x20
