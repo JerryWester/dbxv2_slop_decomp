@@ -19158,6 +19158,35 @@ deferred_reason = "OnEvent (0x1405aef20) and UpdateRanking (0x1405af3d0) differ.
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/RecordChart"
+band = 2
+reason = "#2315: 15 functions of the chart movie, the largest 0x18c bytes; loops over six values, two vectors, one library."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#2315: RTTI names Menu::OggyBase as the parent, not OggyBaseSe as the header said before. The members from +0x1e0 follow the constructor. Not claimed and not read: 0x1405b2d00 and 0x1405b3230 (they use the save data) and the callers of the second, 0x1405b26f0, 0x1405b2b30, 0x1405b2c90, 0x1405b2de0. The vector at +0x230 is only made and freed in the functions read."
+scope_functions = [
+    "0x1405b2430",
+    "0x1405b25c0",
+    "0x1405b2670",
+    "0x1405b2690",
+    "0x1405b2850",
+    "0x1405b2930",
+    "0x1405b29b0",
+    "0x1405b2a10",
+    "0x1405b2a70",
+    "0x1405b2ad0",
+    "0x1405b2e70",
+    "0x1405b3000",
+    "0x1405b30e0",
+    "0x1405b3150",
+    "0x1405b31b0",
+]
+class_recovery = "partial"
+recovery_notes = "#2315: 15/15 exact at the default inline level (level 2 also expands SendMarks and the senders and loses them). Open: six members of the class, see scope_notes. GUESS: all names except those of the virtual functions of OggyBase."
+behavior = "Loads the chart movie and the library it imports, sends the six attribute values, the marks and the changes to it, draws it through a callback once the movie is ready, and copies the attribute points, clothes and level of a created fighter into the player record that the stats are worked out from."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/RecordEmblem"
 band = 3
 reason = "Issue #489: DBXV2 prospective exploration rank 1166 (band 3, effort 18.25, low confidence). Both listed destructor functions match 100% exact (2/2, 893/893 bytes, 36/36 relocations verified) in 3 compiles."

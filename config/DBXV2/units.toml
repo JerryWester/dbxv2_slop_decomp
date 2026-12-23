@@ -9623,6 +9623,15 @@ complete = false
 functions = ["0x140596550", "0x140596690", "0x140596730", "0x1405967a0", "0x1405967b0", "0x1405967c0", "0x140596850"]
 
 [[unit]]
+name = "Game/Menu/RecordChart"
+complete = true
+functions = [
+  "0x1405b2430", "0x1405b25c0", "0x1405b2670", "0x1405b2690", "0x1405b2850",
+  "0x1405b2930", "0x1405b29b0", "0x1405b2a10", "0x1405b2a70", "0x1405b2ad0",
+  "0x1405b2e70", "0x1405b3000", "0x1405b30e0", "0x1405b3150", "0x1405b31b0",
+]
+
+[[unit]]
 name = "Game/Menu/RecordEmotion"
 complete = false
 functions = ["0x1405b8dd0", "0x1405b90a0", "0x1405b90e0", "0x1405b9170", "0x1405b9270"]
