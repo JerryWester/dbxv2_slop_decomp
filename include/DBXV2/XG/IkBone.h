@@ -4,6 +4,8 @@
 namespace XG {
 namespace Eva { class Skeleton; }
 
+namespace Game { namespace Common { class CharaIkBody; } }
+
 class IkBoneLayoutFixer {
 public:
     virtual ~IkBoneLayoutFixer() {}
@@ -35,6 +37,12 @@ public:
                       unsigned int upper, const Eva::Skeleton* skeleton,
                       const Eva::EmMatrix& matrix, Eva::EmVector& target,
                       unsigned int* hit, float weight);
+
+    // GUESS: how far the ray of the end goes up and down; expanded.
+    void SetCast(float up, float down) {
+        m_cast_up = up;
+        m_cast_down = down;
+    }
 
 private:
     void BuildTarget(const Eva::Skeleton* skeleton, const Eva::EmMatrix& matrix,
@@ -81,6 +89,7 @@ private:
     // The character's observed construction/update/query paths directly use
     // this prefix. Original source access declarations are not recovered.
     friend class IkCharacter;
+    friend class Game::Common::CharaIkBody;
 };
 
 class IkBoneArm : public IkBone {
@@ -104,5 +113,6 @@ private:
     int m_auxiliary_node;             // +0x80
     float m_auxiliary_offset;         // +0x84, captured before callbacks
     friend class IkCharacter;
+    friend class Game::Common::CharaIkBody;
 };
 }  // namespace XG

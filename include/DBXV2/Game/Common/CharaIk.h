@@ -1,5 +1,6 @@
 #pragma once
 #include "Game/Common/CharaIkBody.h"
+#include "Game/Common/CharaIkHolder.h"
 #include "XG/Heap.h"
 
 namespace XG {

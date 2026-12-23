@@ -110,12 +110,25 @@ struct CustomSkillFile : CharaParamHeader {
     unsigned int m_skills[SKILL_CATEGORY_NUM];   // +0x28
 };
 
-// A file with one row for a costume of a character. GUESS: the inverse
-// kinematics, from its only caller.
+// A file with one row for a costume of a character: how CharaIkBody puts its
+// feet on the ground.
 struct CharaCostumeRow {
     short m_chara;
-    short m_costume;  // +0x02
-    unsigned char m_unk04[0x38];
+    short m_costume;      // +0x02
+    float m_unk04;
+    float m_max_offset;   // +0x08 of the body
+    float m_cast_up;      // +0x0c way of the ray above and below the foot
+    float m_cast_down;    // +0x10
+    float m_step_limit;   // +0x14
+    float m_end_offset;   // +0x18 height of the ankle over the ground
+    float m_toe_offset;   // +0x1c and of the toes
+    float m_unk20;
+    float m_unk24;
+    float m_unk28;        // a foot is only put down below this value of its node
+    float m_unk2c;
+    float m_unk30;
+    float m_height;       // +0x34 moves the whole character
+    unsigned int m_flags;  // +0x38 1: has toes, 2: leaves the feet as they are
 };
 
 struct CharaCostumeFile : CharaParamHeader {

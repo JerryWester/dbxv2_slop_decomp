@@ -2464,8 +2464,35 @@ layout_known = true
 scope_notes = "The functions right before CharaImage. 0x1402a0900, which also takes this object, is left out and not read."
 scope_functions = ["0x1402a0790", "0x1402a07b0", "0x1402a0800", "0x1402a08c0", "0x1402a08e0"]
 class_recovery = "partial"
-recovery_notes = "No RTTI, so all names are guesses. 0x10 bytes. That the owned object holds an XG::IkCharacter follows from the call lists only. Its functions 0x14029f090, 0x14029f0a0, 0x14029f0f0 and 0x1402a0280 are declared and not read. MobObj11B8 and MobNew11B8 (Mob.h, Mob.cpp) are views of the same object."
+recovery_notes = "No RTTI, so all names are guesses. 0x10 bytes. That the owned object holds an XG::IkCharacter follows from the call lists only. The owned object is a CharaIkHolder and holds a CharaIkBody, both are units now (#2173, #2174). MobObj11B8 and MobNew11B8 (Mob.h, Mob.cpp) are views of the same object."
 behavior = "Owns the inverse kinematics of a character: creates it for a model, switches it on and off, and starts it again after the character was placed somewhere."
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Common/CharaIkBody"
+band = 4
+reason = "Claim #2173: 0x8ee bytes of vector arithmetic with three loops over the feet."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All functions between CharaIkHolder and CharaIk, without 0x14029f530 and 0x14029f610, which are in XG/IkCharacter. The functions of IkCharacter 0x14030ded0, 0x14030def0 and 0x14030df60 are only declared."
+scope_functions = ["0x14029f1f0", "0x14029f5d0", "0x14029f650", "0x14029f690", "0x14029f990", "0x1402a0280", "0x1402a02a0", "0x1402a0300", "0x1402a05f0"]
+class_recovery = "partial"
+recovery_notes = "No RTTI, so all names are guesses. 0x260 bytes, every place known; +0x1b0, +0x1cc and +0x238 to +0x244 are only set or have no known meaning. MobShadowState (Battle/Mob) is a view of the same object."
+behavior = "Keeps the feet of a character on the ground: reads the limits of its costume from a file, finds the feet that stand (less than 0.1 above the base, or up to 0.15 for one more frame), lets IkCharacter cast the rays and bend the legs, and moves the height of the body smoothly, faster the larger the step."
+discoveries = ["6/9 exact. CreateBones and MeasureFeet: retail loads the two ways of the ray as floats before it stores them and keeps two copies of the lines for a leg and for another bone; a plain store, an inline setter, getters and locals give an integer copy and joined lines. Apply: same steps and constants, another frame (0x10 smaller in retail) and other registers. Next: find the setter of IkBone+0x1c/+0x20 in xgcore's or another caller's code.", "An array cleared with {0, 0} gives the xorps and movdqu of retail, {} gives single stores."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Common/CharaIkHolder"
+band = 2
+reason = "Claim #2174: four small functions with an owned object."
+scope_reviewed = true
+layout_known = true
+scope_notes = "The four functions before CharaIkBody."
+scope_functions = ["0x14029f090", "0x14029f0a0", "0x14029f0f0", "0x14029f1a0"]
+class_recovery = "partial"
+recovery_notes = "No RTTI, so all names are guesses. One pointer. The argument of Update is handed on to CharaIkBody::Apply, which does not use it."
+behavior = "Owns a CharaIkBody: makes a new one for a character that has a skeleton and runs it once per frame unless the file of the costume switches it off."
 
 [[unit]]
 module = "DBXV2"

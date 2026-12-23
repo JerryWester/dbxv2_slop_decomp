@@ -6236,6 +6236,31 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Common/CharaIkBody"
+functions = [
+    "0x14029f1f0",
+    "0x14029f5d0",
+    "0x14029f650",
+    "0x14029f690",
+    "0x14029f990",
+    "0x1402a0280",
+    "0x1402a02a0",
+    "0x1402a0300",
+    "0x1402a05f0",
+]
+complete = false
+
+[[unit]]
+name = "Game/Common/CharaIkHolder"
+functions = [
+    "0x14029f090",
+    "0x14029f0a0",
+    "0x14029f0f0",
+    "0x14029f1a0",
+]
+complete = true
+
+[[unit]]
 name = "Game/Common/CharaGaze"
 functions = [
     "0x1402a1fe0",

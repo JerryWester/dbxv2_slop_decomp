@@ -5,6 +5,7 @@
 namespace XG {
 namespace Eva { class Skeleton; }
 class IkBone;
+namespace Game { namespace Common { class CharaIkBody; } }
 
 // GUESS: names and the opaque context type. RTTI identifies this as a root
 // class with five virtual slots. The required prefix is observed through +0xaf;
@@ -45,11 +46,17 @@ private:
         float weight;                 // +0x70
     };
 
+    IkBone* GetBone(int slot);                  // 0x14030ded0, only declared (GUESS: name)
+    void sub_14030def0(const Eva::EmMatrix& matrix, float elapsed);  // only declared
+    void sub_14030df60(int slot, int value);                         // only declared
+
     void ClearBones();
     void ClearAuxiliary();
     Eva::Skeleton* m_skeleton;          // +0x08
     float m_max_offset;                // +0x10, initialized to 1.0
     IkBone* m_bones[16];               // +0x18, owned
     std::vector<Auxiliary*> m_auxiliary; // +0x98, owns records and their node lists
+
+    friend class Game::Common::CharaIkBody;
 };
 }  // namespace XG
