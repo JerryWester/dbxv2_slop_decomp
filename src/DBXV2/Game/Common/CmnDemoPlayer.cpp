@@ -1,4 +1,5 @@
 #include "Game/Common/CmnDemoPlayer.h"
+#include "Game/Common/CmnDemoActor.h"
 #include "XG/Heap.h"
 #include "Game/Battle/CameraManager.h"
 #include "Game/Battle/SceneCtrl.h"
@@ -33,7 +34,6 @@ extern DemoSystemView* dat_1415681e0;         // 0x1415681e0; use only
 
 // Pointer-only views: no sizeof, construction or nonvirtual provider bodies.
 struct DemoOwnedView { virtual ~DemoOwnedView(); };
-struct DemoActorView : DemoOwnedView { void sub_1402b3170(); };
 struct DemoSceneView {
     struct Dispatch {
         void* (*destroy)(DemoSceneView*, unsigned int);
@@ -141,6 +141,16 @@ void CmnDemoPlayer::sub_1402b0fd0() {
 
 int CmnDemoPlayer::sub_1402b0fb0() { return dat_1415681e0->sub_140379540(); }
 int CmnDemoPlayer::sub_1402b0fc0() { return dat_1415681e0->sub_1400431a0(); }
+
+// C721: the helper body stays external; the factory forwards int/float.
+void CmnDemoPlayer::sub_1402b1060(unsigned int slot, int entry, float value) {
+    if (m_actors20[slot]) {
+        delete m_actors20[slot];
+        m_actors20[slot] = nullptr;
+    }
+    m_actors20[slot] = XG_NEW CmnDemoActor(static_cast<int>(slot));
+    m_actors20[slot]->sub_1402b2f10(entry, value);
+}
 
 void CmnDemoPlayer::sub_1402b1180() {
     if (m_loaded550) {

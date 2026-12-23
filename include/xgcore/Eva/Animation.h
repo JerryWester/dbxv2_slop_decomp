@@ -45,11 +45,19 @@ class XGCORE_API Animation : public NonCopyable<Animation> {
 
 public:
     struct XGCORE_API MergeSpec {
+#ifdef XGCORE_EXPORTS
         static const unsigned int PRESERVE_NODE_FLAG = 1;
 
         MergeSpec() : a(nullptr), b(nullptr), weight(0.0f), param(0) {}
         MergeSpec(const Animation* a_, const Animation* b_, float weight_, unsigned int param_)
             : param(param_), weight(weight_), a(a_), b(b_) {}
+#else
+        // DBXV2.exe imports all three.
+        static const unsigned int PRESERVE_NODE_FLAG;
+
+        MergeSpec();
+        MergeSpec(const Animation* a_, const Animation* b_, float weight_, unsigned int param_);
+#endif
 
         const Animation* a;    // 0x00
         const Animation* b;    // 0x08
@@ -66,6 +74,8 @@ public:
     int GetBaseNodeIndex() const;
     void SetBaseNodeIndex(int index);
     const unsigned int& GetNodeFlag(unsigned int index) const;
+
+    void* GetNodeValues();
 
     int Copy(const Animation* src);
     int Lerp(const MergeSpec& spec);
@@ -100,6 +110,8 @@ public:
     void AddFrame(float delta);
     float GetFrame() const;
     float GetFrameNum() const;
+    const EAN_HEADER* GetResource() const;
+    unsigned int GetId() const;
     int IsLooped() const;
     void IsLooped(int loop);
     int IsMirrored() const;

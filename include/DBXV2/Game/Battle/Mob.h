@@ -90,6 +90,10 @@ struct MobVfxA00 {
 class MobVfxOwner : public Vfx::IVfxOwner {
 public:
     virtual ~MobVfxOwner() {}
+    virtual void vf10(Eva::EmVector& out);      // 0x1401213f0
+    virtual void vf11(Eva::EmVector& out);      // 0x140121540
+    virtual Vfx::EffectSfix32 GetMotionStep();  // 0x1401214b0
+    virtual int IsVisible();                    // 0x140121580
     unsigned char m_pad08[0x08];
     void Func121360();  // sub_140121360
     MobCharge* m_obj10;  // +0x10 (Mob +0x9f0)
@@ -735,7 +739,7 @@ public:
     virtual void vf82();
     virtual void vf83(float arg);
     virtual void vf84();
-    virtual void vf85();
+    virtual float vf85();  // the speed of the motion (GUESS)
     virtual void vf86(int index);  // the fighter whose animations it plays, -1 for its own (GUESS)
     virtual void vf87();
     virtual void vf88();
@@ -1551,7 +1555,7 @@ public:
     virtual void vf41();
     virtual void vf42();
     virtual int vf43(int check_view);  // 0x1400cfbd0
-    virtual void vf44();
+    virtual int vf44();  // 0 hides the effects of the fighter
     virtual void vf45(void* arg);  // 0x1400c7600
     virtual void vf46(void* arg);  // 0x1400c7900
     virtual void vf47(void* arg);  // 0x1400c7740
@@ -1565,7 +1569,7 @@ public:
     virtual void vf55();
     virtual void vf56();
     virtual int vf57(struct BcmFile* file, struct BcmEntry* entry, int slot, int arg4, int arg5);
-    virtual int vf58(unsigned int bacEntryId, struct BcmEntry* entry);
+    virtual int vf58(unsigned int activatorState, struct BcmEntry* entry);
     virtual void vf59();
     virtual void vf60();
     virtual void vf61();  // 0x1400c7000
@@ -1599,9 +1603,11 @@ private:
     friend int IsIdleAction(int bacId, const Mob* mob);
     friend class Core::BtlStats;
     friend class Core::MainSystem;
+    friend class Hit;
     friend class HitCheck;
     friend class MobGrab;
     friend class MobTarget;
+    friend class MobVfxOwner;
     friend struct MobTargetEntry;
     friend class CameraDefault;
     friend struct MobShareMotion;
@@ -1624,6 +1630,7 @@ private:
     friend struct MobStateUtil;
     friend struct MobWaterSplash;
     friend struct MobWaterSurface;
+    friend class BattleAI;
     int IsNtgInline() const;
 
     class Command* GetCommand() const { return reinterpret_cast<class Command*>(m_state4e8); }

@@ -55,6 +55,10 @@ private:
 
 class XGCORE_API MaterialMotioner {
 public:
+#ifndef XGCORE_EXPORTS
+    explicit MaterialMotioner(const EmMotion* motion);  // DBXV2 imports these two
+    int Visit(void* material);
+#endif
     int Visit(MaterialManager* manager);
 
 private:

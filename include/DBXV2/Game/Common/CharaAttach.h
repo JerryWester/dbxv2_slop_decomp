@@ -21,6 +21,7 @@ namespace Game {
 namespace Common {
 
 class AttachResource;
+class CharaSub370;
 struct CharaAttachPhysics;
 struct CharaPartModel;
 struct CharaWorld778;
@@ -138,6 +139,11 @@ public:
     void FuncDF60(float ratio) { SetBlendRatio(ratio); }
     void FuncDBD0() { ResetClusters(); }
     void FuncE780() { RefreshMaterialGroups(); }
+    CharaSub370* GetModel();                                          // 0x140098f00 (folded), m_resource
+    Eva::EmMaterialContainer* GetMaterials() { return m_materials; }
+    Eva::Skeleton* GetSkeleton() { return m_skeleton; }
+    int GetNode() const { return m_node; }
+    CharaSub370* GetResource() const { return reinterpret_cast<CharaSub370*>(m_resource); }
 
 private:
     void RegisterBallCallbacks(Eva::EmMaterial* material, int index);   // 0x14028ee00
