@@ -15063,6 +15063,22 @@ discoveries = ["#1837: 0x140462c40 and 0x140462c00 are Start and End of DArtOpti
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/DArtOptionPlaySetting"
+band = 3
+reason = "#1843: 14 functions, the largest with 547 bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1843: RTTI names Single<DArtOptionPlaySetting> and OggyBaseSe (+0x50) as the parents, vtables 0x1410a9410 and 0x1410a9428. The slots 9 (0x1404c8520) and 12 (0x1404c84c0) are folded with other menus, declared only and not read. The size 0x270 is the end of the members; the allocation is not checked."
+scope_functions = ["0x1404d91b0", "0x1404d92d0", "0x1404d9320", "0x1404d93d0", "0x1404d93e0", "0x1404d9610", "0x1404d96c0", "0x1404d97a0", "0x1404d9840", "0x1404d9850", "0x1404d9860", "0x1404d9870", "0x1404d9880", "0x1404d98f0"]
+class_recovery = "partial"
+recovery_notes = "#1843: 14/14 functions exact. Method and member names are guesses; the directions of the input functions come from the methods called after them."
+behavior = "Shows the playback settings of the art book in the option panel: adds settings with their choices, writes a changed choice straight to the value of the caller, switches the button guide between the settings and the button, and can be suspended and resumed."
+elapsed_hours = 0.1
+iterations = 18
+discoveries = ["#1843: the last state is folded with DArtOptionMenu::StateEnd (0x1404d8f10); it is written out here and not listed.", "#1843: StateSelect needs a close flag apart from the decided flag. Returning early after the decision lost the second test of the flag."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/DArtOptionUI"
 band = 2
 reason = "#1822: 81 functions, most of them 10 to 52 bytes, the largest with 269 bytes."

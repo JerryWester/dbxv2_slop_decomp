@@ -6754,6 +6754,17 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Menu/DArtOptionPlaySetting"
+complete = true
+inline_level = 2
+functions = [
+  "0x1404d91b0", "0x1404d92d0", "0x1404d9320", "0x1404d93d0",
+  "0x1404d93e0", "0x1404d9610", "0x1404d96c0", "0x1404d97a0",
+  "0x1404d9840", "0x1404d9850", "0x1404d9860", "0x1404d9870",
+  "0x1404d9880", "0x1404d98f0",
+]
+
+[[unit]]
 name = "Game/Menu/DArtOptionUI"
 complete = true
 inline_level = 2
