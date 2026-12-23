@@ -248,6 +248,25 @@ struct BacType07BcmCallback {
 };
 static_assert(sizeof(BacType07BcmCallback) == 0x0c, "BacType07BcmCallback size");
 
+// BAC Type 0x08: Effect (0x30 bytes)
+struct BacType08Effect {
+    BacItemHeader m_hdr;            // +0x00..+0x07
+    std::int16_t m_bank08;          // +0x08 (1 = character, 3 = running skill, 0xa = common)
+    std::uint16_t m_bone0a;         // +0x0a
+    int m_skillId0c;                // +0x0c (used when the bank is no running skill)
+    int m_effectId10;               // +0x10
+    float m_posX14;                 // +0x14 (relative to the bone)
+    float m_posY18;                 // +0x18
+    float m_posZ1c;                 // +0x1c
+    float m_rotX20;                 // +0x20
+    float m_rotY24;                 // +0x24
+    float m_rotZ28;                 // +0x28
+    std::uint32_t m_flags2c;        // +0x2c (0x1 = off, 0x2 = tilted, 0x4 = at the target, 0x8 = allow on replay,
+                                    //        0x10 = only when shown, 0x20 = one side of a versus picture,
+                                    //        0x40 = only for the camera subject or its partner, 0x80 = only local)
+};
+static_assert(sizeof(BacType08Effect) == 0x30, "BacType08Effect size");
+
 // BAC Type 0x09: Projectile / BSA Shot spawn (0x40 bytes)
 struct BacType09Projectile {
     BacItemHeader m_hdr;            // +0x00..+0x07
@@ -262,6 +281,15 @@ struct BacType09Projectile {
     unsigned char m_pad35[0x0b];    // +0x35..+0x3f
 };
 static_assert(sizeof(BacType09Projectile) == 0x40, "BacType09Projectile size");
+
+// BAC Type 0x0a: Camera (0x4c bytes)
+struct BacType0ACamera {
+    BacItemHeader m_hdr;            // +0x00..+0x07
+    std::uint16_t m_cameraType08;   // +0x08
+    unsigned char m_pad0a[0x40];    // +0x0a..+0x49 (read by the camera manager)
+    std::uint16_t m_flags4a;        // +0x4a (0x1 = also for other fighters, 0x4 = pass the target, 0x1000 = has a type 0x1a item)
+};
+static_assert(sizeof(BacType0ACamera) == 0x4c, "BacType0ACamera size");
 
 // BAC Type 0x0c: Targeting / Collision Flags (0x0c bytes)
 struct BacType0CTargetColFlags {
@@ -374,6 +402,77 @@ struct BacType15EyeMovement {
     float m_arg1c;                  // +0x1c
 };
 static_assert(sizeof(BacType15EyeMovement) == 0x20, "BacType15EyeMovement size");
+
+// BAC Type 0x16: moves the fighter to a point of the stage or to the target (0x30 bytes)
+struct BacType16MoveTo {
+    BacItemHeader m_hdr;            // +0x00..+0x07
+    std::int16_t m_target08;        // +0x08 (0 = named point in the GBB mode, 1 = target, 2 = nearest object with a matching name)
+    std::int16_t m_mode0a;          // +0x0a (0 = by steps, 1 = arrive at the end of the item)
+    float m_step0c;                 // +0x0c (mode 0)
+    char m_name10[0x20];            // +0x10
+};
+static_assert(sizeof(BacType16MoveTo) == 0x30, "BacType16MoveTo size");
+
+// BAC Type 0x18: hands of two fighters in a combination skill (0x38 bytes)
+struct BacType18DualSkill {
+    struct Side {
+        std::uint16_t m_bone00;
+        std::int16_t m_kind02;      // 0 = off, 1..3
+        std::uint16_t m_unk04;
+        std::uint16_t m_pad06;
+        float m_offsetX08;
+        float m_offsetY0c;
+        float m_offsetZ10;
+    };
+    BacItemHeader m_hdr;            // +0x00..+0x07
+    std::uint32_t m_flags08;        // +0x08 (0x1/0x2 = side, 0x4, 0x8, 0x200, 0x400, 0x30000)
+    Side m_sides0c[2];              // +0x0c
+    std::int16_t m_unk34;           // +0x34
+    std::int16_t m_unk36;           // +0x36
+};
+static_assert(sizeof(BacType18DualSkill) == 0x38, "BacType18DualSkill size");
+
+// BAC Type 0x1a: goes with a camera item of the same start time (0x50 bytes)
+struct BacType1ACameraExtra {
+    BacItemHeader m_hdr;            // +0x00..+0x07
+    unsigned char m_pad08[0x48];    // +0x08..+0x4f
+};
+static_assert(sizeof(BacType1ACameraExtra) == 0x50, "BacType1ACameraExtra size");
+
+// BAC Type 0x1b: stops the effect and the shots of a skill (0x18 bytes)
+struct BacType1BStopEffect {
+    BacItemHeader m_hdr;            // +0x00..+0x07
+    std::int16_t m_id08;            // +0x08
+    std::int16_t m_bank0a;          // +0x0a
+    std::int16_t m_effectId0c;      // +0x0c
+    std::uint16_t m_frames0e;       // +0x0e
+    std::uint32_t m_flags10;        // +0x10 (0x1 = with the options 0x4, 0x8, 0x10)
+    std::uint32_t m_unk14;          // +0x14
+};
+static_assert(sizeof(BacType1BStopEffect) == 0x18, "BacType1BStopEffect size");
+
+// BAC Type 0x1d: four numbers of a material of the body (0x3c bytes)
+struct BacType1DMaterial {
+    struct Value {
+        float m_values[4];
+    };
+    BacItemHeader m_hdr;            // +0x00..+0x07
+    std::int16_t m_unk08;           // +0x08 (-1 = nothing)
+    std::int16_t m_unk0a;           // +0x0a (-1 = nothing)
+    std::int16_t m_unk0c;           // +0x0c (-1 = nothing)
+    std::int16_t m_pad0e;           // +0x0e
+    Value m_from10;                 // +0x10
+    Value m_to20;                   // +0x20
+    unsigned char m_pad30[0x0c];    // +0x30..+0x3b
+};
+static_assert(sizeof(BacType1DMaterial) == 0x3c, "BacType1DMaterial size");
+
+// BAC Type 0x1f: registered with the fighter while it runs (0x40 bytes)
+struct BacType1F {
+    BacItemHeader m_hdr;            // +0x00..+0x07
+    unsigned char m_pad08[0x38];    // +0x08..+0x3f
+};
+static_assert(sizeof(BacType1F) == 0x40, "BacType1F size");
 
 // BAC Type 0x1e: MobParam (0x30 bytes)
 struct BacType1EMobParam {

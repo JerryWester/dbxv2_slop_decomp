@@ -1017,7 +1017,7 @@ layout_known = true
 scope_notes = "Vtables 0x140f6db80 and 0x140f6dba0 name both classes; MobCancelCharge derives from MobCharge, because its deleting destructor leaves the vtable of MobCharge and is folded with it."
 scope_functions = ["0x140105760", "0x1401057a0", "0x1401057e0", "0x140105820", "0x140105840", "0x140105950", "0x140105a40", "0x140105bf0", "0x140105d30", "0x140105eb0"]
 class_recovery = "partial"
-recovery_notes = "All methods are written. m_rate14 is set to 1 and never read here. GetFrameAfter (0x1400eea90) belongs to MobAction and is only declared."
+recovery_notes = "All methods are written. m_rate14 is set to 1 and never read here. GetFrameAfter (0x1400eea90) belongs to MobAction (written in #1925)."
 behavior = "Repeats a part of an action while its button is held: slows the animation down to last for the whole charge, shows an effect after six frames, and goes on with an action that is further from the current one the longer the charge was, or with another command for the cancelling kind."
 
 [[unit]]
@@ -8400,41 +8400,47 @@ discoveries = ["Claim #356 matched 4/6 functions (192/362 bytes) on attempt 1 wi
 module = "DBXV2"
 name = "Game/Battle/MobAction"
 band = 4
-reason = "Claim #1275 (Core Combat Vertical Slice Pillar #2): BAC timeline engine, cancel-window table, and 19 BAC type-flag dispatchers for XG::Game::Battle::MobAction (0x1400ed660..0x140100b70). 40/72 exact (9,151/23,312 bytes, 72/72 implemented, 0 flagged in reloc_targets.py) with MSVC v141 (/Ob2)."
+reason = "Claim #1275 (Core Combat Vertical Slice Pillar #2): BAC timeline engine, cancel-window table, and 19 BAC type-flag dispatchers for XG::Game::Battle::MobAction (0x1400ed660..0x140100b70). 40/72 exact (9,151/23,312 bytes, 72/72 implemented, 0 flagged in reloc_targets.py) with MSVC v141 (/Ob2). Claim #1925 added the last eight members (GetFrameAfter and the handlers vf13, vf16, vf32, vf34, vf36, vf38, vf40): 43/80 exact."
 scope_reviewed = true
 layout_known = true
-scope_notes = "72 cohesive non-STL functions from MobAction (0x1400ed660..0x140100880), excluding interleaved std::regex/std::exception/std::collate middleware and FpfMath::VectorsDiffer (0x1400ee060). Covers MobAction ctor/dtor, 15-slot BAC resolution, CheckBacEntryCondition (0x1400ee660), StartAction (0x1400f3da0), Reset (0x1400f5c00), AdvanceFrame/vf00/vf02/vf03, 20-slot cancel-window API (GetCancelWindowList/GetCancelWindowCount/IsInCancelWindow), and 19 BAC Type-Flag virtual handlers (vf04 Type 0x00 Anim, vf06 Type 0x02 Movement, vf08 Type 0x03 Invuln, vf09 Type 0x04 TimeScale, vf10 Type 0x05 Tracking, vf11 Type 0x06 ChargeA, vf12 Type 0x07 BcmCallback/CancelFlags, vf15 Type 0x09 Projectile/BSA, vf18 Type 0x0e MobStatusFlags, vf19 Type 0x0c TargetColFlags, vf20 Type 0x0d PartInvis, vf23/vf24/vf26 Type 0x0f passes, vf29 Type 0x13 Aura, vf30 Type 0x14 Homing, vf31 Type 0x15 EyeAnim, vf35 Type 0x19 ChargeB, vf39 Type 0x1e MobParam). Relabeled mislabeled 0x1400fb990 (was ??_GMobAction, actually vtable slot [18] BAC Type 0x0e handler). Remaining functions in 0x1400ed660..0x140101133 (notably vf13 Type 0x08 VFX, vf16 Type 0x0a Camera, vf17 Type 0x0b Sound, vf21 Type 0x0f 14.8KB switch, UpdateTracking 0x1400f6c90, ComputeTimeScale 0x1400f5110) are documented in MobAction.h and left for follow-up extension claims."
+scope_notes = "#1925 added GetFrameAfter (0x1400eea90) and the handlers of the BAC types 0x08, 0x0a, 0x16, 0x18, 0x1b, 0x1d and 0x1f, whose bodies and call lists were reviewed under the claim. Before that: 72 cohesive non-STL functions from MobAction (0x1400ed660..0x140100880), excluding interleaved std::regex/std::exception/std::collate middleware and FpfMath::VectorsDiffer (0x1400ee060). Covers MobAction ctor/dtor, 15-slot BAC resolution, CheckBacEntryCondition (0x1400ee660), StartAction (0x1400f3da0), Reset (0x1400f5c00), AdvanceFrame/vf00/vf02/vf03, 20-slot cancel-window API (GetCancelWindowList/GetCancelWindowCount/IsInCancelWindow), and 19 BAC Type-Flag virtual handlers (vf04 Type 0x00 Anim, vf06 Type 0x02 Movement, vf08 Type 0x03 Invuln, vf09 Type 0x04 TimeScale, vf10 Type 0x05 Tracking, vf11 Type 0x06 ChargeA, vf12 Type 0x07 BcmCallback/CancelFlags, vf15 Type 0x09 Projectile/BSA, vf18 Type 0x0e MobStatusFlags, vf19 Type 0x0c TargetColFlags, vf20 Type 0x0d PartInvis, vf23/vf24/vf26 Type 0x0f passes, vf29 Type 0x13 Aura, vf30 Type 0x14 Homing, vf31 Type 0x15 EyeAnim, vf35 Type 0x19 ChargeB, vf39 Type 0x1e MobParam). Relabeled mislabeled 0x1400fb990 (was ??_GMobAction, actually vtable slot [18] BAC Type 0x0e handler). Remaining functions in 0x1400ed660..0x140101133 (notably vf13 Type 0x08 VFX, vf16 Type 0x0a Camera, vf17 Type 0x0b Sound, vf21 Type 0x0f 14.8KB switch, UpdateTracking 0x1400f6c90, ComputeTimeScale 0x1400f5110) are documented in MobAction.h and left for follow-up extension claims."
 scope_functions = [
   "0x1400ed660", "0x1400edbe0", "0x1400ee4c0", "0x1400ee500",
   "0x1400ee540", "0x1400ee620", "0x1400ee660", "0x1400ee830",
   "0x1400ee930", "0x1400ee980", "0x1400ee9b0", "0x1400eea10",
-  "0x1400eeb80", "0x1400eebc0", "0x1400eeca0", "0x1400eecb0",
-  "0x1400eecd0", "0x1400eeff0", "0x1400ef0f0", "0x1400ef1f0",
-  "0x1400ef230", "0x1400ef2a0", "0x1400ef2c0", "0x1400ef3b0",
-  "0x1400ef470", "0x1400ef7e0", "0x1400ef7f0", "0x1400ef800",
-  "0x1400ef900", "0x1400f3da0", "0x1400f41c0", "0x1400f4ad0",
-  "0x1400f4ba0", "0x1400f4c90", "0x1400f4db0", "0x1400f4de0",
-  "0x1400f4df0", "0x1400f55d0", "0x1400f5600", "0x1400f5730",
-  "0x1400f59f0", "0x1400f5a20", "0x1400f5be0", "0x1400f5c00",
-  "0x1400f64d0", "0x1400f6510", "0x1400f6b10", "0x1400f6c20",
-  "0x1400f7110", "0x1400f7b40", "0x1400f7c40", "0x1400f8130",
-  "0x1400f8820", "0x1400f8930", "0x1400f8a40", "0x1400f9920",
-  "0x1400f9d30", "0x1400f9ed0", "0x1400fa070", "0x1400fa170",
-  "0x1400fa6d0", "0x1400faa30", "0x1400faad0", "0x1400fb990",
+  "0x1400eea90", "0x1400eeb80", "0x1400eebc0", "0x1400eeca0",
+  "0x1400eecb0", "0x1400eecd0", "0x1400eeff0", "0x1400ef0f0",
+  "0x1400ef1f0", "0x1400ef230", "0x1400ef2a0", "0x1400ef2c0",
+  "0x1400ef3b0", "0x1400ef470", "0x1400ef7e0", "0x1400ef7f0",
+  "0x1400ef800", "0x1400ef900", "0x1400f3da0", "0x1400f41c0",
+  "0x1400f4ad0", "0x1400f4ba0", "0x1400f4c90", "0x1400f4db0",
+  "0x1400f4de0", "0x1400f4df0", "0x1400f55d0", "0x1400f5600",
+  "0x1400f5730", "0x1400f59f0", "0x1400f5a20", "0x1400f5be0",
+  "0x1400f5c00", "0x1400f64d0", "0x1400f6510", "0x1400f6b10",
+  "0x1400f6c20", "0x1400f7110", "0x1400f7b40", "0x1400f7c40",
+  "0x1400f7d50", "0x1400f8130", "0x1400f8820", "0x1400f8930",
+  "0x1400f8a40", "0x1400f8c10", "0x1400f8f40", "0x1400f9110",
+  "0x1400f9920", "0x1400f9a60", "0x1400f9d30", "0x1400f9ed0",
+  "0x1400fa070", "0x1400fa170", "0x1400fa420", "0x1400fa6d0",
+  "0x1400faa30", "0x1400faad0", "0x1400fae20", "0x1400fb990",
   "0x1400fbb30", "0x1400fbfd0", "0x1400fc290", "0x140100260",
   "0x1401003d0", "0x1401005a0", "0x1401007a0", "0x140100880",
 ]
 class_recovery = "partial"
-recovery_notes = "40/72 exact (9,151/23,312 bytes, 72/72 implemented, 0 flagged in reloc_targets.py). #1329 added the hitbox (vf05), throw (vf27, exact), physics (vf28), animation loop (vf22, vf25 exact) handlers and BuildHitShape (exact). Full 0x3f0-byte MobAction layout (alignof == 16 from EmVector at +0x160/+0x170; integrated cleanly into ShenronAction.h with zero regressions on ShenronAction 9/12), complete 43-slot vtable mapping (0x140f6d148), BAC binary header/entry/typelist structs, BacConditionFlag/BacTriggerState/BacCancelFlag bitmasks, and BAC Type 0x00..0x1f item layouts recovered in include/DBXV2/Game/Battle/MobAction.h. Exact matches include CheckBacEntryCondition (449B), vf18 (416B), vf19 (415B), vf31 (315B), GetCancelWindowList (276B), vf11 (265B), vf35 (265B), vf39 (259B), vf29 (251B), vf24 (242B), HasActiveAnimEntry (233B), vf23 (221B), GetActionGroupOffset (219B), vf00 (216B), IsCurrentAnimFinished (100B), IsInCancelWindow (96B). vf12 (1,762B) is exact since the maps and cancel windows are real std containers. vf05, vf22 and vf28 keep only instruction order and register differences. The other partials have near-exact control flow (ResolveEanBank @ 95.9%, ~MobAction @ 95.0%, vf02 @ 94.1%, vf10 @ 91.4%, vf26 @ 91.0%, AdvanceFrameVoid @ 90.3%) with minor register-coloring or inlining-order diffs."
+recovery_notes = "#1925: 43/80 exact, 80/80 written; GetFrameAfter, vf16 (camera) and vf40 are exact. The item structs of the types 0x08, 0x0a, 0x16, 0x18, 0x1a, 0x1b, 0x1d and 0x1f are new, with GUESSED field names. Earlier: 40/72 exact (9,151/23,312 bytes, 72/72 implemented, 0 flagged in reloc_targets.py). #1329 added the hitbox (vf05), throw (vf27, exact), physics (vf28), animation loop (vf22, vf25 exact) handlers and BuildHitShape (exact). Full 0x3f0-byte MobAction layout (alignof == 16 from EmVector at +0x160/+0x170; integrated cleanly into ShenronAction.h with zero regressions on ShenronAction 9/12), complete 43-slot vtable mapping (0x140f6d148), BAC binary header/entry/typelist structs, BacConditionFlag/BacTriggerState/BacCancelFlag bitmasks, and BAC Type 0x00..0x1f item layouts recovered in include/DBXV2/Game/Battle/MobAction.h. Exact matches include CheckBacEntryCondition (449B), vf18 (416B), vf19 (415B), vf31 (315B), GetCancelWindowList (276B), vf11 (265B), vf35 (265B), vf39 (259B), vf29 (251B), vf24 (242B), HasActiveAnimEntry (233B), vf23 (221B), GetActionGroupOffset (219B), vf00 (216B), IsCurrentAnimFinished (100B), IsInCancelWindow (96B). vf12 (1,762B) is exact since the maps and cancel windows are real std containers. vf05, vf22 and vf28 keep only instruction order and register differences. The other partials have near-exact control flow (ResolveEanBank @ 95.9%, ~MobAction @ 95.0%, vf02 @ 94.1%, vf10 @ 91.4%, vf26 @ 91.0%, AdvanceFrameVoid @ 90.3%) with minor register-coloring or inlining-order diffs."
 behavior = "Executes Xenoverse 2 BAC (Battle Action) timelines for fighters: resolves action IDs across 15 BAC slots (CMN, char, char2, and 9 skill slots with base IDs 0/1000/1100/1500..2400), tracks 16.16 fixed-point animation frames and replay/substep passes, evaluates 5-bit BAC condition flags and Enter/Stay/Exit/EnterAndExit window transitions, populates 20 cancel-category frame-range vectors from BAC Type 0x07 for BCM cancel evaluation, and dispatches BAC Type 0x00..0x1f handlers for animations, hitboxes, movement, invulnerability, timescale, tracking, charge loops, projectiles (BSA Shot), status flags, part invisibility, aura, homing, and Type 0x0f script functions."
 elapsed_hours = 0.55
 iterations = 4
-deferred_reason = "Clean core combat vertical slice partial (40/72 exact, 72/72 implemented) with full BAC structs, 43-slot vtable map, and MobAction 0x3f0B layout documented; remaining register-coloring/inline-order diffs and larger BAC handlers (vf13 VFX, vf16 Camera, vf17 Sound, vf21 Type 0x0f switch) left for follow-up."
+deferred_reason = "Clean core combat vertical slice partial (40/72 exact, 72/72 implemented) with full BAC structs, 43-slot vtable map, and MobAction 0x3f0B layout documented; remaining register-coloring/inline-order diffs left for follow-up. #1925: vf34 (55%) differs in which registers hold the side, its bit and the flags; vf36 (55%) keeps a second 16-bit copy of the frame count for the first call; vf38 has the same arithmetic but no frame pointer; vf13 (31%) has the owner and the body in exchanged registers and loads the bone matrix before each product; vf32 (8%) calls the std::regex constructor for a C string where our build expands it, and keeps copies of its vectors on the stack."
 discoveries = [
   "MobAction (0x3f0 bytes, 43 virtual slots [0]..[42] at 0x140f6d148) has NO virtual destructor (~MobAction at 0x1400edbe0 is non-virtual); 0x1400fb990 was mislabeled ??_GMobAction and is actually vtable slot [18] (BAC Type 0x0e MobStatusFlags).",
   "MobAction has alignof == 16 due to EmVector members at +0x160/+0x170, placing m_mob10 at +0x10 right after vptr without explicit padding and rounding derived ShenronAction size to 0x410 (preserving 9/12 exact on ShenronAction).",
   "Hidden leaf slots in vtable 0x140f6d148: vf01 (0x1400f4ba0, GetStartFrame, merged into 0x1400f4b80 in symbols.txt), vf07 (0x1400f5a20, ApplyMovementToMob, merged into 0x1400f5a00), and vf41/vf42 (0x1400f4de0, GetMobBody returning Mob+0x4d8).",
   "Hoisting `int frame = m_frameD0;` into an if/else without early return in GetEffectiveFrameInline and using pointer-incremented BAC item loops (`++item`) snapped 9 BAC type handlers (vf11, vf18, vf19, vf23, vf24, vf29, vf31, vf35, vf39) + HasActiveAnimEntry directly to 100% exact.",
+  "#1925: handlers that index the list (`const T* item = &items[i];`) and handlers that step a pointer (`++item`) both occur. Indexing keeps the item pointer beside the strength-reduced one in vf34 and gives the 64-bit counter of the inner search in vf16; vf16 itself steps a pointer.",
+  "#1925: vf38 copies both material values in one `for (j < 4)` loop. cl joins the first group into one unaligned move and leaves the second as four floats, which is what retail has; struct copies become two moves.",
+  "#1925: vf32 builds a pattern string (name + .*) and never uses it: the std::regex is made from the name of the item alone.",
+  "#1925: the last eight bytes of MobVfxParam (+0x78) are a pointer to a 0x18-byte list that vf13 allocates while the object at BattleManager+0x4a80 collects effects.",
   "MSVC /Ob2 (inline_level = 2) is required so MobAction::MobAction inlines InitBacSlotTable, vf00 inlines GetCurrentLocalAnimFrame, and vf10 inlines SaveMobPosAndDir.",
 ]
 
