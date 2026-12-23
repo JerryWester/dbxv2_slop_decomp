@@ -1,5 +1,6 @@
 #include "XG/Heap.h"
 #include "Game/Menu/FesReceptionState.h"
+#include <cstring>
 
 // Original out-of-line public vector destructor visits 0x28-byte records
 // through their shared leading-string cleanup provider.
@@ -36,8 +37,7 @@ int sub_1402b9920();
 FesReceptionState::FesReceptionState()
     : m_files00(2), m_registered20(0), m_service_id24(35), m_kind28(35),
       m_value58(0) {
-    m_handles30[0] = nullptr;
-    m_handles30[1] = nullptr;
+    std::memset(m_handles30, 0, sizeof(m_handles30));
 }
 
 FesReceptionState::~FesReceptionState() {
