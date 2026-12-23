@@ -196,7 +196,7 @@ void FileRequestList::MoveFrontTo(unsigned int count, FileRequestList* destinati
 
     auto* first = head;
     auto* last = first;
-    for (std::size_t remaining = count - 1; remaining != 0; --remaining)
+    for (unsigned int i = 1; i < count; ++i)
         last = last->next;
 
     head = last->next;
@@ -215,7 +215,7 @@ void FileRequestList::MoveBackTo(unsigned int count, FileRequestList* destinatio
 
     auto* last = tail;
     auto* first = last;
-    for (std::size_t remaining = count - 1; remaining != 0; --remaining)
+    for (unsigned int i = 1; i < count; ++i)
         first = first->previous;
 
     tail = first->previous;
@@ -667,8 +667,7 @@ void sub_1402deb50(FileRequestManager* manager, unsigned int count, FileRequest*
                 detachRequest(*lists[i], request);
                 if (request->delegate || request->unknown124 > 0)
                     sub_1402deaa0(request);
-                const unsigned int references = request->unknown124;
-                if ((request->delegate || references) && references) {
+                if ((request->delegate || request->unknown124 > 0) && request->unknown124 > 0) {
                     if (lists[i] == &manager->listC0)
                         prependRequest(manager->list120, request);
                     else
