@@ -3,6 +3,12 @@
 #include "Eva/EmVertexDeclaration.h"
 #include "Eva/EmDrawContext.h"
 
+// Called in retail, not expanded.
+extern template std::vector<XG::Eva::EmInstancedVertexElement>::vector(
+    const std::vector<XG::Eva::EmInstancedVertexElement>&);
+extern template void std::vector<XG::Eva::EmVertexElement>::_Reserve(std::size_t);
+extern template void std::vector<int>::_Reallocate(std::size_t);
+
 namespace XG {
 namespace GE {
 // Builds the platform input layout from the element list (sub_180101990).
@@ -82,13 +88,13 @@ __declspec(noinline) void expandInstancedElements(const EmInstancedVertexDeclDes
     element.index = 0;
     unsigned int offset = 0;
     std::vector<EmInstancedVertexElement> elements = design.elements;
-    for (std::vector<EmInstancedVertexElement>::iterator it = elements.begin(); it != elements.end(); ++it) {
-        const EmInstancedFormat& format = g_instanced_formats[(int)it->usage];
-        element.slot = it->instanced;
+    for (const EmInstancedVertexElement& instanced : elements) {
+        const EmInstancedFormat& format = g_instanced_formats[(int)instanced.usage];
+        element.slot = instanced.instanced;
         element.format = format.format;
         for (unsigned int i = 0; i < format.count; ++i) {
-            element.offset = (unsigned short)offset;
-            out.push_back(element);
+            element.offset = offset;
+            out.emplace_back(element);
             offset += format.size;
         }
     }
@@ -112,13 +118,13 @@ __declspec(noinline) EmResult buildInstancedLayout(const EmVsDeclId& type, const
         usages.reserve(total);
         for (unsigned int i = 0; i < list.count; ++i) {
             elements[i] = list.elements[i];
-            usages.push_back(list.elements[i].usage);
+            usages.emplace_back(list.elements[i].usage);
         }
         for (unsigned int i = 0; i < instanced_count; ++i) {
             EmVertexElement& element = elements[list.count + i];
             element = instanced[i];
             element.index = (unsigned int)std::count(usages.begin(), usages.end(), element.usage);
-            usages.push_back(element.usage);
+            usages.emplace_back(element.usage);
         }
         createInputLayout(elements, (unsigned int)total, out);
         delete[] elements;

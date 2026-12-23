@@ -21,8 +21,7 @@ struct EmVertexElement {
     unsigned int index;       // 0x04  semantic index
     unsigned int slot;        // 0x08  input slot; non-zero slots are per instance
     int format;               // 0x0c  index into the DXGI formats
-    unsigned short offset;    // 0x10  0xffff: unused
-    unsigned char unk12[2];
+    unsigned int offset;      // 0x10  0xffff: unused
 };
 
 struct EmVertexElementList {
