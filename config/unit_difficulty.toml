@@ -6179,6 +6179,22 @@ discoveries = ["Claim #318 covers all four exported static methods of XG::Eva::E
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Common/BindPathInfoList"
+band = 2
+reason = "Claim #856: recovered full XG::Game::Common::BindPathInfoList TU (0x1402daaf0..0x1402db16a, 9 functions, zero gaps). 8/9 match 100.00% exact (39/39 relocations audited 1-to-1); remaining 1 (0x1402dab70 path-builder lambda) differs due to v141 15.9 STL keeping basic_string::assign out of line."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All 9 functions from 0x1402daaf0 to 0x1402db16a (zero gaps): ctor, dtor, Setup() path-builder lambda 0x1402dab70, deleting dtor, Clear, GetInfo, GetCount, Setup, and Add."
+scope_functions = ["0x1402daaf0", "0x1402dab30", "0x1402dab70", "0x1402dad10", "0x1402dad70", "0x1402dada0", "0x1402dadc0", "0x1402dadd0", "0x1402db0c0"]
+class_recovery = "reviewed"
+recovery_notes = "9/9 exact since #2215. Earlier state: 8/9 exact (39/39 relocations audited 1-to-1). Full 0x114-byte BindPathInfo and 0x1f50-byte BindPathInfoList (29 entries + count) layouts recovered, plus the 11-entry CPK filename table at 0x14148e470."
+behavior = "Stores up to 29 CPK archive bind descriptors (path, priority, bind ID, flag, optional bit) and populates the base and DLC movie CPK entries in Setup()."
+elapsed_hours = 0.02
+iterations = 1
+discoveries = ["Marking local MakePath::operator() __declspec(noinline) matched Setup() (0x2e1 bytes, 31 relocations) 100.00% byte-for-byte.", "Former blocker, resolved in #2215: Shared STL inlining question (#882, #952): needs evidence of what makes the original inline or out-of-line these basic_string members (e.g. a matched function showing the retail form); see deferred_reason. 0x1402dab70 (local path-builder lambda inside Setup()) has internal linkage and inlines retail basic_string::assign + member allocator::allocate(this, count), whereas v141 15.9 /Ob1 keeps assign out of line (same STL minor-version diff as CmnGuideWindow).", "Before claim #2215: elapsed_hours 0.05, iterations 2. The present values are those of #2215.", "Claim #2215: 0x1402dab70 is a plain lambda in Setup. The file must not include <string> itself: <stdexcept> brings std::string without the inline functions of <string>, and cl then expands assign in the lambda as the game does (found by xw-6). The lambda is then too large to be inlined, so the noinline of the earlier version is gone. Which header the game includes is a GUESS."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Common/Binder"
 band = 2
 reason = "Claim #857: recovered full XG::Game::Common::Binder TU (0x1402db170..0x1402db35c, 7 functions, zero gaps). 7/7 match 100.00% exact (8/8 relocations audited 1-to-1)."
@@ -6239,24 +6255,6 @@ recovery_notes = "10/13 exact. The contents of the 0xe0-byte entries stay opaque
 behavior = "Keeps the avatars of up to 1024 players by id (entry 0 is made at set-up, -1 marks a free entry) behind a monitor, with add, remove, find, copy in and copy out, and loads the .bcs files of the eight avatar races (HUM, HUF, HUM, HUF, NMC, FRI, MAM, MAF), which callers pick by race numbers from 100."
 discoveries = ["Clear stores +0x74 as a dword first, then +0x78, +0x80 and +0x88 as qwords. About 3500 orders of seven int or float stores in a scratch file never give that; cl always joins +0x74 with +0x78 or stores +0x74 last. Three 8-byte values do give it, but the constructor (zeroes +0x7c..+0x88) and the copy (0x18 bytes from +0x74) contradict that layout.", "GetEntry is exact only with an early return for id -1 and one result variable or two returns; the condition around the loop adds an alignment nop."]
 deferred_reason = "The entry constructor 0x140279ca0 and both RemoveEntry (0x140279f00, 0x14027a070) need the body of Clear in view: retail inlines it into RemoveEntry(int) and knows elsewhere that it cannot throw. With Clear inline in the header the constructor and RemoveEntry(entry) are exact, but cl then also inlines it into NeAvater::vf06, which is exact today with a call. So the header is unchanged."
-
-[[unit]]
-module = "DBXV2"
-name = "Game/Common/BindPathInfoList"
-band = 2
-blockers = ["Shared STL inlining question (#882, #952): needs evidence of what makes the original inline or out-of-line these basic_string members (e.g. a matched function showing the retail form); see deferred_reason."]
-reason = "Claim #856: recovered full XG::Game::Common::BindPathInfoList TU (0x1402daaf0..0x1402db16a, 9 functions, zero gaps). 8/9 match 100.00% exact (39/39 relocations audited 1-to-1); remaining 1 (0x1402dab70 path-builder lambda) differs due to v141 15.9 STL keeping basic_string::assign out of line."
-scope_reviewed = true
-layout_known = true
-scope_functions = ["0x1402daaf0", "0x1402dab30", "0x1402dab70", "0x1402dad10", "0x1402dad70", "0x1402dada0", "0x1402dadc0", "0x1402dadd0", "0x1402db0c0"]
-scope_notes = "All 9 functions from 0x1402daaf0 to 0x1402db16a (zero gaps): ctor, dtor, Setup() path-builder lambda 0x1402dab70, deleting dtor, Clear, GetInfo, GetCount, Setup, and Add."
-class_recovery = "reviewed"
-recovery_notes = "8/9 exact (39/39 relocations audited 1-to-1). Full 0x114-byte BindPathInfo and 0x1f50-byte BindPathInfoList (29 entries + count) layouts recovered, plus the 11-entry CPK filename table at 0x14148e470."
-behavior = "Stores up to 29 CPK archive bind descriptors (path, priority, bind ID, flag, optional bit) and populates the base and DLC movie CPK entries in Setup()."
-elapsed_hours = 0.05
-iterations = 2
-deferred_reason = "0x1402dab70 (local path-builder lambda inside Setup()) has internal linkage and inlines retail basic_string::assign + member allocator::allocate(this, count), whereas v141 15.9 /Ob1 keeps assign out of line (same STL minor-version diff as CmnGuideWindow)."
-discoveries = ["Marking local MakePath::operator() __declspec(noinline) matched Setup() (0x2e1 bytes, 31 relocations) 100.00% byte-for-byte."]
 
 [[unit]]
 module = "DBXV2"

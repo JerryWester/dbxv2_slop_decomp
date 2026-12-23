@@ -1050,6 +1050,7 @@ functions = [
 
 [[unit]]
 name = "Game/Common/BindPathInfoList"
+complete = true
 functions = [
   "0x1402daaf0", "0x1402dab30", "0x1402dab70", "0x1402dad10",
   "0x1402dad70", "0x1402dada0", "0x1402dadc0", "0x1402dadd0",

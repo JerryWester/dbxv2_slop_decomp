@@ -2,7 +2,7 @@
 #include "Game/Common/BindPathInfoList.h"
 
 #include <cstring>
-#include <string>
+#include <stdexcept>  // std::string without <string>, which changes what cl expands in Setup
 
 extern "C" {
 int sub_1402b9970();
@@ -62,20 +62,12 @@ void BindPathInfoList::Setup() {
     const char* prefix = "cpk/";
     std::string buf;
 
-    // Retail builds the CPK path via a local lambda (0x1402dab70) that inlines
-    // basic_string::assign (calling allocator::allocate(this, count)). v141 15.9
-    // /Ob1 keeps assign out of line, so we mark operator() noinline here to match
-    // Setup() (0x1402dadd0) byte-for-byte.
-    struct MakePath {
-        std::string& buf;
-        const char*& prefix;
-        __declspec(noinline) const char* operator()(unsigned int idx) const {
-            buf = sub_1402b9b10();
-            buf += prefix;
-            buf += s_cpkNames[idx];
-            return buf.c_str();
-        }
-    } makePath = {buf, prefix};
+    auto makePath = [&](unsigned int index) {
+        buf = sub_1402b9b10();
+        buf += prefix;
+        buf += s_cpkNames[index];
+        return buf.c_str();
+    };
 
     Add(makePath(0), 0, 0, 0, 0);
     Add(makePath(5), 0, 6, 1, 0);
