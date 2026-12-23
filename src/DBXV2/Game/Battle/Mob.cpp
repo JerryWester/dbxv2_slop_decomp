@@ -2547,10 +2547,10 @@ int Mob::Func0DF7B0(MobHitEntry* entry, MobHitList* list, MobHitRecord* record, 
             isShot = 1;
         }
         if (next != nullptr) {
-            if ((next->m_cancelFlags18 & 0x10000) != 0 && isShot != 0) {
+            if ((next->m_activatorConditions18 & 0x10000) != 0 && isShot != 0) {
                 return 0;
             }
-            if ((next->m_cancelFlags18 & 0x20000) != 0 && isStrike != 0) {
+            if ((next->m_activatorConditions18 & 0x20000) != 0 && isStrike != 0) {
                 return 0;
             }
         }
@@ -5275,7 +5275,7 @@ int Mob::CanUseSkill(int slot, int arg) {
     }
     for (BcmEntry* entry = file->ResolveOffset(root->m_childOffset34); entry != nullptr;
          entry = file->ResolveOffset(entry->m_siblingOffset30)) {
-        if (entry->m_bacId20 >= 0 && vf58(entry->m_bacEntryId1c, entry) != 0 && vf57(file, entry, slot, 0, 1) != 0) {
+        if (entry->m_bacId20 >= 0 && vf58(entry->m_activatorState1c, entry) != 0 && vf57(file, entry, slot, 0, 1) != 0) {
             return 1;
         }
     }
@@ -7973,7 +7973,7 @@ void Mob::UpdateDelayedState() {
         if (m_sub11d0.m_bacId0b8 == 0xcc) {
             if (reinterpret_cast<MobAction&>(m_sub11d0).IsCurrentAnimFinished()) {
                 int state = 0;
-                if ((m_flags54 & 4) != 0) {
+                if ((m_flags54 & 4) == 0) {
                     state = m_forcedState287c;
                 }
                 m_value2880 = 0;
@@ -8365,9 +8365,9 @@ void Mob::vf59() {
             } else {
                 SetAirborne();
             }
-        } else if ((entry->m_cancelFlags18 & 1) != 0) {
+        } else if ((entry->m_activatorConditions18 & 1) != 0) {
             SetGrounded();
-        } else if ((entry->m_cancelFlags18 & 2) != 0) {
+        } else if ((entry->m_activatorConditions18 & 2) != 0) {
             SetAirborne();
         }
         int action = GetCommandAction(entry);
@@ -13897,7 +13897,7 @@ int Mob::vf57(BcmFile* file, BcmEntry* entry, int slot, int arg4, int arg5) {
     if ((m_flags54 & 0x2000) != 0 && arg5 != 0 && entry->m_buttonMask08 != 0x8000 && arg4 == 0) {
         return 0;
     }
-    unsigned int flags = entry->m_cancelFlags18;
+    unsigned int flags = entry->m_activatorConditions18;
     unsigned int more = entry->m_flags68;
 
     // Only on the ground or only in the air, unless more of the entry follows.
@@ -14867,7 +14867,7 @@ MobHitReaction Mob::vf70(MobHitList* list, MobHitReport* report) {
         m_flags60 &= ~8u;
         if (vf77(-1) == 6 || vf77(-1) == 7) {
             const BcmEntry* next = MobGetNextEntry(GetCommand());
-            if (next != nullptr && Hit::GetHitLayerCategory(record->m_attackerLayer38) == 1 && (next->m_cancelFlags18 & 0x10000) != 0 &&
+            if (next != nullptr && Hit::GetHitLayerCategory(record->m_attackerLayer38) == 1 && (next->m_activatorConditions18 & 0x10000) != 0 &&
                 (m_flags60 & 4) != 0) {
                 m_flags60 |= 8;
             }

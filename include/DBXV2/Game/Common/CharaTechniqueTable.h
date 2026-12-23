@@ -17,6 +17,7 @@ public:
 
     int Build();                                                         // 0x1402922b0, 0: no techniques
     int Find(const std::string& name, const std::string& variant) const;  // 0x140292050, -1: unknown
+    int IsBuilt() const { return m_built; }
 
 private:
     typedef std::unordered_map<std::string, int> TechniqueMap;

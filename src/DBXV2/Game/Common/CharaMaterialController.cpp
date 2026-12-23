@@ -228,12 +228,13 @@ int CharaTechniqueTable::GetVariant(std::string& variant, const std::string& nam
     const size_t prefix_position = name.find(prefix);
     if (prefix_position != std::string::npos) {
         const size_t begin = prefix_position + prefix.size();
-        const size_t end = name.find(separator);
+        const size_t end = name.find(separator, prefix_position);
         if (end != std::string::npos) {
             if (end == begin) {
                 variant = "0000";
             } else {
-                variant = name.substr(begin, end - begin);
+                std::string part = name.substr(begin, end - begin);
+                variant = std::move(part);
             }
             return 1;
         }
@@ -281,7 +282,7 @@ int CharaTechniqueTable::Find(const std::string& name, const std::string& varian
 }
 
 // The lowest 20 bits in base 32, the notation of the variants.
-void CharaMaterialController::MakeVariant(std::string& variant, const std::bitset<32>& flags) {
+void CharaMaterialController::MakeVariant(std::string& variant, const VariantFlags& flags) {
     const std::string digits("0123456789abcdefghijklmnopqrstuv");
     variant = "";
     unsigned int value = flags.to_ulong();
@@ -289,6 +290,88 @@ void CharaMaterialController::MakeVariant(std::string& variant, const std::bitse
         variant.insert(0, digits.substr(value % 32, 1));
         value /= 32;
     }
+}
+
+static inline bool EndsWith(const std::string& text, const std::string& end) {
+    return text.size() >= end.size() && text.compare(text.size() - end.size(), end.size(), end) == 0;
+}
+
+static inline bool StartsWith(const std::string& text, const std::string& start) {
+    return text.compare(0, start.size(), start) == 0;
+}
+
+static inline bool IsUniformVariant(const std::string& variant) {
+    const char* const variants[] = {"0038", "003b", "4038", "403b"};
+    for (const char* known : variants) {
+        if (variant.compare(known) == 0) return true;
+    }
+    return false;
+}
+
+// The technique with the name of the given one, but with the part before the
+// variant exchanged, and with the variant for the flags. Returns the given
+// technique if the engine has none with the new name.
+int CharaMaterialController::FindTechnique(int technique, const std::string& name, const ToonFlags& flags,
+                                           const std::string& from, const std::string& to) {
+    Eva::EmTechniqueContainer* techniques = Eva::EmTechniqueContainer::GetInstance();
+    std::string result(name);
+    if (flags.bits.to_ulong() & (1 << FLAG_STATUE)) {
+        if (EndsWith(result, "STN") || EndsWith(result, "STN_MUD")) {
+            technique = techniques->GetIndex("TOON_UNIF_STATUE_STN");
+        } else {
+            technique = techniques->GetIndex("TOON_UNIF_STATUE");
+        }
+        return technique;
+    }
+
+    std::string prefix(from);
+    std::string part(to);
+    size_t position = result.find(prefix);
+    const size_t uniform = result.find("TNUF");
+    const size_t mud = result.find("MUD");
+    if (uniform != std::string::npos && mud != std::string::npos && uniform < mud) {
+        prefix = "TNUF";
+        part = "MUD";
+        position = result.find(prefix);
+    }
+    if (!part.empty() && result.find(part) == std::string::npos) return technique;
+    if (position != std::string::npos) {
+        const size_t begin = position + prefix.size();
+        size_t end = result.find("_", position);
+        if (end == std::string::npos) end = begin;
+
+        std::string variant("");
+        VariantFlags bits;
+        for (int i = 0; i < 14; ++i) {
+            if (flags.bits.test(i)) bits.set(i);
+        }
+        if (flags.bits.to_ulong() & (1 << 0)) bits |= VariantFlags(flags.m_unk04 & 7) << 17;
+        MakeVariant(variant, bits);
+        if (bits.none()) variant = "";
+        if (!variant.empty() && (EndsWith(result, "OWR") || EndsWith(result, "NRP"))) result.replace(0, 9, "TNUF");
+        if (!IsUniformVariant(variant)) variant = "";
+        result.replace(begin, end - begin, variant);
+
+        const char* const tests[] = {"AGE_TEST_", "AGE_"};
+        for (unsigned int i = 0; i < 2; ++i) {
+            const std::string test(tests[i]);
+            if (StartsWith(result, test)) result.erase(0, test.size());
+        }
+
+        const CharaTechniqueTable* table = CharaTechniqueTable::GetInstancePtr();
+        if (table != nullptr && table->IsBuilt()) {
+            int found;
+            if (variant.empty()) {
+                found = table->Find(result, "0000");
+            } else {
+                found = table->Find(result, variant);
+            }
+            if (found >= 0) return found;
+        }
+        const int index = techniques->GetIndex(result.c_str());
+        if (index >= 0) return index;
+    }
+    return technique;
 }
 
 }  // namespace Common

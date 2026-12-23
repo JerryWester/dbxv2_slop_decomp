@@ -127,7 +127,7 @@ public:
     CMD_MOB_PAD(55)
     virtual int CheckBcmMobCond(unsigned char cond);       // [56] +0x1c0
     virtual int CheckBcmResources(BcmFile* file, BcmEntry* resolved, int arg3, int arg4, int arg5);  // [57] +0x1c8
-    virtual int CheckBcmBacEntry(unsigned int bacEntryId, BcmEntry* entry);  // [58] +0x1d0
+    virtual int CheckBcmActivatorState(unsigned int activatorState, BcmEntry* entry);  // [58] +0x1d0
 #undef CMD_MOB_PAD
 
     int GetSkillType();           // 0x1400c87a0
@@ -591,7 +591,7 @@ int Command::vf33(int minFrame) {
         m_holdLoopEndedDC4 = 1;
     } else {
         BcmEntry* node = m_curBcmNodeDA8;
-        unsigned int flags = node->m_cancelFlags18;
+        unsigned int flags = node->m_activatorConditions18;
         if ((flags & (1u << 13)) != 0u) {
             if (AsMob(m_mob08)->vf32(-1)) {
                 m_holdLoopEndedDC4 = 1;
@@ -1385,7 +1385,7 @@ int Command::CanExecuteBcmEntry(BcmFile* file, BcmEntry* entry, BcmEntry* resolv
     if ((mask & BCM_BTN_JUMP) != 0u) {
         mask = (mask & ~BCM_BTN_JUMP) | BCM_BTN_ASCEND;
     }
-    unsigned int bacEntryId = entry->m_bacEntryId1c;
+    unsigned int activatorState = entry->m_activatorState1c;
     if (isChain != 0) {
         if (m_curBcmNodeDA8 == entry) {
             return 0;
@@ -1522,7 +1522,7 @@ int Command::CanExecuteBcmEntry(BcmFile* file, BcmEntry* entry, BcmEntry* resolv
     if (!AsMob(m_mob08)->CheckBcmResources(file, resolved, -1, holdFlag, 1)) {
         return 0;
     }
-    if (!AsMob(m_mob08)->CheckBcmBacEntry(bacEntryId, entry)) {
+    if (!AsMob(m_mob08)->CheckBcmActivatorState(activatorState, entry)) {
         return 0;
     }
     return 1;

@@ -32,7 +32,7 @@ struct ToonFlags {
     ToonFlags() : bits(), m_unk04(0), m_unk08(0) {}
     void Set(int bit) { bits.set(bit); }
 
-    std::bitset<32> bits;
+    std::bitset<14> bits;
     int m_unk04;
     int m_unk08;
 };

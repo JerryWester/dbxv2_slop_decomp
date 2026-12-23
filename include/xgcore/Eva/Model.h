@@ -26,6 +26,7 @@ public:
     EmMaterialContainer* GetMaterial();
     const EmMaterialContainer* GetMaterial() const;
     const EmTextureContainer* GetTexture() const;
+    int GetId() const;
     unsigned int GetGeometryGroupNum() const;
     ModelGeometryGroup* GetGeometryGroup(unsigned int index);
     const ModelGeometryGroup* GetGeometryGroup(unsigned int index) const;
@@ -33,6 +34,9 @@ public:
     void UnassignMaterial();
     void AssignTexture(EmTextureContainer* container, int owned);
     void UnassignTexture();
+#ifndef XGCORE_EXPORTS
+    MaterialManager* GetMaterialManager();  // DBXV2 imports it
+#endif
 
 private:
     friend class Skeleton;

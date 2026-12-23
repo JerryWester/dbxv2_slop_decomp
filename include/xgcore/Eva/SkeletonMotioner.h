@@ -33,6 +33,9 @@ public:
     SkeletonMotioner& operator=(const SkeletonMotioner&) = default;
     SkeletonMotioner& operator=(SkeletonMotioner&& other);
     int Visit(Skeleton* skeleton);
+#ifndef XGCORE_EXPORTS
+    int Visit(void* part);  // DBXV2 imports it, for everything below the skeleton
+#endif
 
 private:
     void CalcNodeTransform(int index);

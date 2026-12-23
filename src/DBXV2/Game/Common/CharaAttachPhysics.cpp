@@ -68,13 +68,22 @@ inline __m128 MultiplyRow(__m128 row, const EmMatrix& m) {
                       _mm_add_ps(_mm_mul_ps(_mm_set1_ps(row.m128_f32[2]), m.r[2]),
                                  _mm_mul_ps(_mm_set1_ps(row.m128_f32[3]), m.r[3])));
 }
-// The same as Multiply with the product written out.
-inline EmMatrix MultiplyRows(const EmMatrix& a, const EmMatrix& b) {
-    EmMatrix result;
-    result.r[0] = MultiplyRow(a.r[0], b);
-    result.r[1] = MultiplyRow(a.r[1], b);
-    result.r[2] = MultiplyRow(a.r[2], b);
-    result.r[3] = MultiplyRow(a.r[3], b);
+// The same product written out: the body of the exact mulMatrix of render_pass
+// CommonSceneShadow on a copy of the left matrix. The game has both forms.
+__forceinline EmMatrix MultiplyRows(const EmMatrix& a, const EmMatrix& b) {
+    EmMatrix result = a;
+    const __m128 r0 = b.r[0];
+    const __m128 r1 = b.r[1];
+    const __m128 r2 = b.r[2];
+    const __m128 r3 = b.r[3];
+    for (int i = 0; i < 4; ++i) {
+        const __m128 x = _mm_set1_ps(result.m[i][0]);
+        const __m128 y = _mm_set1_ps(result.m[i][1]);
+        const __m128 z = _mm_set1_ps(result.m[i][2]);
+        const __m128 w = _mm_set1_ps(result.m[i][3]);
+        result.r[i] = _mm_add_ps(_mm_add_ps(_mm_mul_ps(w, r3), _mm_mul_ps(z, r2)),
+                                 _mm_add_ps(_mm_mul_ps(y, r1), _mm_mul_ps(x, r0)));
+    }
     return result;
 }
 
@@ -137,20 +146,36 @@ inline EmVector TransformDirection(const EmVector& v, const EmMatrix& m) {
                           _mm_mul_ps(_mm_set1_ps(v.z), m.r[2]));
     return result;
 }
-// The inverse of a matrix without scale.
-inline EmMatrix InvertRigid(const EmMatrix& m) {
+// The inverse of a matrix without scale, in the form of InverseRigid of Eva/EmMatrixMath.h.
+__forceinline EmMatrix InvertRigid(const EmMatrix& m) {
     EmMatrix result;
-    for (int i = 0; i < 3; ++i) {
-        result.m[i][0] = m.m[0][i];
-        result.m[i][1] = m.m[1][i];
-        result.m[i][2] = m.m[2][i];
-        result.m[i][3] = m.m[i][3];
-    }
-    result.Row(3) = m.Row(3);
-    const EmVector position = result.Row(3);
-    result.m[3][0] = -Dot(position, m.Row(0));
-    result.m[3][1] = -Dot(position, m.Row(1));
-    result.m[3][2] = -Dot(position, m.Row(2));
+    const float m00 = m.m[0][0], m01 = m.m[1][0], m02 = m.m[2][0], m03 = m.m[0][3];
+    const float m10 = m.m[0][1], m11 = m.m[1][1], m12 = m.m[2][1], m13 = m.m[1][3];
+    const float m20 = m.m[0][2], m21 = m.m[1][2], m22 = m.m[2][2], m23 = m.m[2][3];
+    const float m30 = m.m[3][0], m31 = m.m[3][1], m32 = m.m[3][2], m33 = m.m[3][3];
+    result.m[0][0] = m00;
+    result.m[0][1] = m01;
+    result.m[0][2] = m02;
+    result.m[0][3] = m03;
+    result.m[1][0] = m10;
+    result.m[1][1] = m11;
+    result.m[1][2] = m12;
+    result.m[1][3] = m13;
+    result.m[2][0] = m20;
+    result.m[2][1] = m21;
+    result.m[2][2] = m22;
+    result.m[2][3] = m23;
+    result.m[3][0] = m30;
+    result.m[3][1] = m31;
+    result.m[3][2] = m32;
+    result.m[3][3] = m33;
+    const EmVector t = result.Row(3);
+    const float x = -(t.x * result.m[0][0] + t.y * result.m[1][0] + t.z * result.m[2][0]);
+    const float y = -(t.x * result.m[0][1] + t.y * result.m[1][1] + t.z * result.m[2][1]);
+    const float z = -(t.x * result.m[0][2] + t.y * result.m[1][2] + t.z * result.m[2][2]);
+    result.m[3][0] = x;
+    result.m[3][1] = y;
+    result.m[3][2] = z;
     return result;
 }
 // Places a turned body so that its center comes to `place`.
@@ -392,13 +417,12 @@ void CharaAttachPhysics::SetNodeMatrix(Eva::Skeleton* skeleton, int node, const 
 
 void CharaAttachPhysics::Carry(int deferred) {
     for (SecondaryBody* body : m_bodies) {
-        const float inverse_scale = m_inverse_scale;
         EmMatrix last = m_last_matrix;
+        const float inverse_scale = m_inverse_scale;
         Scale(&last, inverse_scale);
         Battle::InvertMatrix(&last, &last);
         const EmMatrix body_matrix = body->m_unknown0d0;
-        EmMatrix relative = MultiplyRows(body_matrix, last);
-        EmMatrix carried = *Battle::PostMultiplyMatrix(&relative, &m_matrix);
+        EmMatrix carried = Multiply(MultiplyRows(body_matrix, last), m_matrix);
         Scale(&carried, inverse_scale);
 
         EmMatrix matrix = EmMathConst::mIdentity;
@@ -525,13 +549,14 @@ int CharaAttachPhysics::UpdateNodes(int follow) {
 
 int CharaAttachPhysics::UpdateNodes(Eva::Skeleton* skeleton, int follow) {
     int result = 0;
-    int next = 0;  // the bodies after this one
+    int next = 1;  // the bodies after this one
     EmMatrix* nodes = skeleton->GetNodeGlobalMatrices();
     const EmMatrix to_model = InvertRigid(m_matrix);
-    for (SecondaryBody* body : m_bodies) {
-        ++next;
+    for (BodyList::iterator it = m_bodies.begin(); it != m_bodies.end(); ++it, ++next) {
+        SecondaryBody* body = *it;
         if (!body->m_id.IsValid() || !body->IsFree()) continue;
-        const int parent = skeleton->GetNodes()[body->m_kind].parent;
+        const int node = body->m_kind;
+        const int parent = skeleton->GetNodes()[node].parent;
         EmMatrix local = EmMathConst::mZero;
         EmMatrix global;
         if (m_carry) {
