@@ -13,6 +13,8 @@ namespace Game {
 namespace Battle {
 
 struct BcmEntry;
+struct HitResultEntry;
+struct HitShape;
 
 namespace Shot {
 
@@ -24,22 +26,146 @@ class Actor;
 struct BsaConditionItem {
     std::uint16_t m_condType00;   // 0x00 (5 = speed/metric trigger)
     std::uint16_t m_condFlags02;  // 0x02 (bit 3 = match float +0x08, bit 4 = enabled)
-    std::uint32_t m_unk04;        // 0x04
+    std::int16_t m_next04;        // 0x04 (entry to start when the condition holds)
+    std::int16_t m_frame06;       // 0x06 (frame to go to)
     float m_matchValue08;         // 0x08
     float m_metricValue0c;        // 0x0c
 };
 static_assert(sizeof(BsaConditionItem) == 0x10, "BsaConditionItem size");
 
-// Item of a section of type 3 (GUESS: field names).
+// Items of the other sections. Every one starts at a frame of the entry and
+// some have a last frame too. GUESS: names of the structures and fields.
+struct BsaFrames {
+    std::int16_t m_first00;
+    std::int16_t m_last02;
+};
+
+// Moves the shot, 0x140257960.
+struct BsaMoveItem {
+    std::uint8_t m_mode00;        // 0x00 (0 sets the velocity, 1 adds to it, 2 and 3 do so with the acceleration, 4 stops)
+    std::int8_t m_node01;         // 0x01 (1 for the first one)
+    std::uint16_t m_flags02;      // 0x02
+    float m_speed04;              // 0x04
+    float m_dir08[3];             // 0x08
+    float m_offset14[3];          // 0x14
+    float m_near20;               // 0x20 (distance of the full angle)
+    float m_far24;                // 0x24 (distance without one)
+    float m_maxAngle28;           // 0x28 (degrees)
+    float m_minAngle2c;           // 0x2c
+};
+static_assert(sizeof(BsaMoveItem) == 0x30, "BsaMoveItem size");
+
+// A volume that hits, 0x140256410.
 struct BsaHitItem {
-    std::uint8_t m_unk00[0x30];
-    signed char m_hits30;         // 0x30 (how often the attribute may hit)
-    signed char m_attr31;         // 0x31 (index into BsaRunner::m_attrD8, -1 for none)
-    std::uint8_t m_unk32[0x0e];
+    std::uint32_t m_unk00;
+    union {
+        std::uint32_t m_flags04;  // 0x04 (bit 1: hits all enemies, wherever they are)
+        struct {
+            std::uint16_t m_unk04;
+            std::uint16_t m_hitFlags06;  // 0x06
+        };
+    };
+    std::uint8_t m_unk08[0x28];
+    std::int8_t m_hits30;         // 0x30 (how often the attribute may hit)
+    std::int8_t m_attr31;         // 0x31 (index into BsaRunner::m_attrD8, -1 for none)
+    std::uint8_t m_unk32[0x02];
+    std::uint8_t m_flags34;       // 0x34 (bit 0: hits the target only)
+    std::uint8_t m_unk35[0x0b];
 };
 static_assert(sizeof(BsaHitItem) == 0x40, "BsaHitItem size");
 
-// Item that shows an effect (GUESS: field names).
+// A volume that meets other shots, 0x140257220.
+struct BsaClashItem {
+    std::uint8_t m_unk00[0x38];
+};
+
+// A volume of its own layer, 0x1402587b0.
+struct BsaSpecialItem {
+    std::uint8_t m_unk00[0x58];
+};
+
+// Changes the strength of the shot, 0x140257400.
+struct BsaHpItem {
+    float m_value00;
+    std::uint32_t m_flags04;      // 0x04 (1 adds to the value, 2 is for the limit, 4 takes percent)
+};
+
+// Plays a part of an animation, 0x140257520.
+struct BsaMotionItem {
+    std::int16_t m_id00;
+    std::int16_t m_start02;
+    std::int16_t m_end04;
+    std::int16_t m_unk06;
+};
+
+// Sends an effect of the shot into its end, 0x1402570d0.
+struct BsaEffectEndItem {
+    std::int16_t m_id00;
+    std::int16_t m_type02;
+    std::int16_t m_effect04;
+    std::int16_t m_node06;
+    std::uint32_t m_flags08;
+    std::uint32_t m_unk0c;
+};
+static_assert(sizeof(BsaEffectEndItem) == 0x10, "BsaEffectEndItem size");
+
+// Starts an effect, 0x1402585e0.
+struct BsaEffectStartItem {
+    std::int16_t m_type00;
+    std::int16_t m_id02;
+    std::int16_t m_effect04;
+    std::int16_t m_node06;
+    std::uint32_t m_flags08;      // 0x08 (bit 8: belongs to the fighter)
+    float m_offset0c[3];
+};
+
+// Starts an effect of the screen, 0x1402575e0.
+struct BsaScreenItem {
+    std::int16_t m_id00;
+    std::int16_t m_node02;
+    std::uint32_t m_unk04[2];
+    float m_offset0c[3];
+};
+
+// Plays or stops a sound, 0x140257750.
+struct BsaSoundItem {
+    std::uint16_t m_bank00;
+    std::uint16_t m_flags02;
+    int m_cue04;
+};
+
+// Lets the fighter reflect shots, 0x140258360.
+struct BsaReflectItem {
+    std::uint16_t m_mode00;       // 0x00 (0 starts, 1 stops)
+    std::uint16_t m_unk02;
+    float m_level04;
+    float m_super08;
+    float m_kind0c;               // 0x0c (1 ultimate, 2 awoken, 3 both)
+    float m_scale10;
+    float m_value14;
+    float m_unk18[2];
+};
+static_assert(sizeof(BsaReflectItem) == 0x20, "BsaReflectItem size");
+
+// Slows other shots of the fighter down, 0x1402584d0.
+struct BsaTimeItem {
+    float m_scale00;
+    int m_category04;
+    int m_id08;
+    int m_mode0c;
+    float m_duration10;
+};
+
+// Raises the level of a skill, 0x140258560.
+struct BsaLevelItem {
+    std::int16_t m_id00;
+    std::int16_t m_kind02;
+    std::int16_t m_amount04;
+    std::uint8_t m_clear06;
+    std::uint8_t m_unk07;
+};
+
+// An effect that waits for its end.
 struct BsaEffectItem {
     std::uint8_t m_unk00[0x30];
     std::int16_t m_type30;        // 0x30
@@ -52,7 +178,7 @@ struct BsaSectionHeader {
     std::uint8_t m_sectionType00; // 0x00 (0 = conditions/expiration, 3 = hitbox, etc.)
     std::uint8_t m_unk01[5];      // 0x01
     std::uint16_t m_itemCount06;  // 0x06
-    std::uint32_t m_unk08;        // 0x08
+    std::uint32_t m_framesOff08;  // 0x08 -> BsaFrames[m_itemCount06]
     std::uint32_t m_itemsOff0c;   // 0x0c (relative to this BsaSectionHeader)
 
     const BsaConditionItem* GetConditionItem(std::uint32_t index) const {
@@ -65,11 +191,22 @@ struct BsaSectionHeader {
         }
         return reinterpret_cast<const BsaConditionItem*>(base) + index;
     }
-    const BsaHitItem* GetHitItem(std::uint32_t index) const {
-        if (index >= m_itemCount06 || m_itemsOff0c == 0) return nullptr;
-        const char* base = reinterpret_cast<const char*>(this) + m_itemsOff0c;
-        if (base == nullptr) return nullptr;
-        return reinterpret_cast<const BsaHitItem*>(base) + index;
+    const void* GetItems() const {
+        return m_itemsOff0c != 0 ? reinterpret_cast<const char*>(this) + m_itemsOff0c : nullptr;
+    }
+    const BsaFrames* GetFrames() const {
+        return m_framesOff08 != 0 ? reinterpret_cast<const BsaFrames*>(reinterpret_cast<const char*>(this) + m_framesOff08) : nullptr;
+    }
+    template <class T>
+    const T* GetItem(std::uint32_t index) const {
+        if (index >= m_itemCount06) return nullptr;
+        const T* items = static_cast<const T*>(GetItems());
+        return items != nullptr ? &items[index] : nullptr;
+    }
+    const BsaFrames* GetFrames(std::uint32_t index) const {
+        if (index >= m_itemCount06) return nullptr;
+        const BsaFrames* frames = GetFrames();
+        return frames != nullptr ? &frames[index] : nullptr;
     }
 };
 static_assert(sizeof(BsaSectionHeader) == 0x10, "BsaSectionHeader size");
@@ -204,6 +341,32 @@ public:
     void StopEffect(const BsaEffectItem* item, Vfx::IVfxOwner* owner);              // 0x140256250
     void OnForceDeactivate();                                                       // 0x1402563a0
 
+    // One function per type of item. They run the item of a number at a time of
+    // the entry; the result is 1 when the entry has changed, else 0.
+    int RunHit(const BsaSectionHeader* section, unsigned int index, const int* time);          // 0x140256410
+    int RunCondition(const BsaSectionHeader* section, unsigned int index, const int* time);    // 0x140256ab0
+    int RunEffectEnd(const BsaSectionHeader* section, unsigned int index, const int* time);    // 0x1402570d0
+    int RunClash(const BsaSectionHeader* section, unsigned int index, const int* time);        // 0x140257220
+    int RunHp(const BsaSectionHeader* section, unsigned int index, const int* time);           // 0x140257400
+    int RunMotion(const BsaSectionHeader* section, unsigned int index, const int* time);       // 0x140257520
+    int RunScreen(const BsaSectionHeader* section, unsigned int index, const int* time);       // 0x1402575e0
+    int RunSound(const BsaSectionHeader* section, unsigned int index, const int* time);        // 0x140257750
+    int RunMove(const BsaSectionHeader* section, unsigned int index, const int* time);         // 0x140257960
+    int RunReflect(const BsaSectionHeader* section, unsigned int index, const int* time);      // 0x140258360
+    int RunTime(const BsaSectionHeader* section, unsigned int index, const int* time);         // 0x1402584d0
+    int RunLevel(const BsaSectionHeader* section, unsigned int index, const int* time);        // 0x140258560
+    int RunEffectStart(const BsaSectionHeader* section, unsigned int index, const int* time);  // 0x1402585e0
+    int RunSpecial(const BsaSectionHeader* section, unsigned int index, const int* time);      // 0x1402587b0
+
+    typedef std::unordered_map<unsigned int, unsigned int> HitIds;
+    static int sub_140259be0(HitIds* ids, unsigned int index);    // number of the hit of an item
+    void sub_14025b230(HitShape* shape, const void* item);        // where the volume of an item is
+    int sub_140259b00();                                          // number of the input in its file, or -1
+    short sub_140259b70(const BsaHitItem* item);                  // number of the damage
+    static void sub_140259d20(void* runner, const HitResultEntry* hit);  // a hit of RunHit
+    static void sub_14025a420(void* runner, const HitResultEntry* hit);  // of RunClash
+    static void sub_14025aaf0(void* runner, const HitResultEntry* hit);  // of RunSpecial
+
     int sub_140258960();             // whether the entry is over (GUESS)
     int sub_14025b7d0(int types);    // runs the items of some types; whether the entry began again (GUESS)
     int sub_14025ba00(float step);   // moves the shot; 0 ends the entry (GUESS)
@@ -226,15 +389,16 @@ public:
     unsigned int m_loops34;                   // 0x034 (GUESS)
     std::int16_t m_unk38;                     // 0x038
     std::int16_t m_unk3a;                     // 0x03a
-    int m_unk3c;                              // 0x03c
-    int m_unk40;                              // 0x040
+    float m_speed3c;                          // 0x03c, with bit 0x20000
+    float m_speed40;                          // 0x040, with bit 0x10000 or 0x800000
     int m_pad44[3];
     Eva::EmVector m_redirectTarget50;         // 0x050 (+0x120 in Actor)
     Eva::EmVector m_velocity60;               // 0x060 (+0x130 in Actor)
     Eva::EmVector m_vec70;                    // 0x070
     Eva::EmVector m_vec80;                    // 0x080
     Eva::EmMatrix m_matrix90;                 // 0x090
-    std::uint64_t m_unkd0;                    // 0x0d0
+    int m_motionD0;                           // 0x0d0
+    int m_motionTimeD4;                       // 0x0d4
     std::vector<ShotAttrEntry> m_attrD8;      // 0x0d8 (+0x1a8 in Actor)
     Actor* m_actorBackPtrF0;                  // 0x0f0 (+0x1c0 in Actor)
     ShotVfxOwner m_ownerF8;                   // 0x0f8 (+0x1c8 in Actor)
@@ -252,16 +416,16 @@ public:
     int m_pad154[3];
     Eva::EmVector m_followVelocity160;        // 0x160, of a target that flies away
     Eva::EmRandom m_random170;                // 0x170
-    int m_unk180;                             // 0x180
+    float m_speed180;                         // 0x180, with bit 0x200000
     int m_pad184;
-    std::unordered_map<unsigned int, unsigned int> m_hits188;     // 0x188, cleared with the hits of an entry
-    std::unordered_map<unsigned int, unsigned int> m_hits1c8;     // 0x1c8
-    std::unordered_map<unsigned int, unsigned int> m_hits208;     // 0x208, for the items of type 4
-    std::unordered_map<unsigned int, unsigned int> m_hits248;     // 0x248, cleared by StartEntry only
+    HitIds m_hits188;     // 0x188, cleared with the hits of an entry
+    HitIds m_hits1c8;     // 0x1c8
+    HitIds m_hits208;     // 0x208, for the items of type 4
+    HitIds m_hits248;     // 0x248, cleared by StartEntry only
     std::int16_t m_unk288;                    // 0x288, Mob +0x6674
     std::int16_t m_nextEntry28a;              // 0x28a, -1 for none
     int m_unk28c;                             // 0x28c
-    signed char m_unk290;                     // 0x290
+    signed char m_node290;                    // 0x290
     int m_fromNet294;                         // 0x294, the values came from another machine
     std::int16_t m_netFlags298;               // 0x298
     Effects m_effects2a0;                     // 0x2a0
@@ -279,6 +443,7 @@ private:
         return -1;
     }
     void ResetTime();
+    void MarkOwner(const BsaConditionItem* item, int met);
     void StopItem(const BsaEffectItem* item);
     void Finish();
 };

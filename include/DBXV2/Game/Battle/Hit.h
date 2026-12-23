@@ -196,6 +196,8 @@ struct HitSensorVolume {
         m_unk90 = 0;
         m_hitId70 = -1;
     }
+    explicit HitSensorVolume(const HitShape& shape)
+        : m_shape00(shape), m_hitId70(-1), m_mob78(nullptr), m_callback80(nullptr), m_callbackUserData88(nullptr), m_unk90(0) {}
     ~HitSensorVolume() {}
 
     HitShape m_shape00;             // +0x00..+0x6f
@@ -233,6 +235,13 @@ struct HitAttackVolume {
         m_shotOwnerB8 = -1;
         m_shotIndexBC = -1;
     }
+    explicit HitAttackVolume(const HitShape& shape)
+        : m_shape00(shape), m_priority70(-1), m_hitId74(-1), m_layer78(HIT_LAYER_NONE), m_ownerMobSlot7c(0),
+          m_onHitCallback80(nullptr), m_callbackUserData88(nullptr), m_userPtr90(nullptr), m_bdmBank98(0),
+          m_bdmEntryId9c(-1), m_bcmEntryIndexA0(-1), m_skillSlotA4(-1), m_damageScaleA8(0.0f), m_unkAC(0), m_unkAE(0),
+          m_unkB0(0), m_unkB2(0), m_hitFlagsB4(0), m_shotOwnerB8(-1), m_shotIndexBC(-1), m_bsaEntryIndexC0(0),
+          m_bsaHitboxIndexC4(0), m_unkC8(0), m_unkCC(0), m_unkCE(0), m_unkD0(0xffff), m_padD2(0), m_padD4(0),
+          m_padD6(0), m_unkD8(-1), m_targetMobSlotDA(-1), m_isShotDC(0) {}
     ~HitAttackVolume() {}
     uint32_t GetUpdates() const { return reinterpret_cast<const uint32_t&>(m_padD4); }
 

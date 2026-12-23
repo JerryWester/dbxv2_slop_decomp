@@ -1,23 +1,40 @@
 #include "Game/Battle/Shot/ShotVfxOwner.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstring>
 
 #include "Game/Battle/BattleUtil.h"
 #include "Game/Battle/Command.h"
 #include "Game/Battle/Core/MainSystem.h"
+#include "Game/Battle/FpfMath.h"
+#include "Game/Battle/Hit.h"
 #include "Game/Battle/Mob.h"
 #include "Game/Battle/MobSound.h"
+#include "Game/Battle/MobStateUtil.h"
 #include "Game/Battle/MobVfxParam.h"
 #include "Game/Battle/Shot/Actor.h"
+#include "Game/Battle/Shot/Manager.h"
 #include "Game/Common/FrameTiming.h"
+#include "Game/Common/GameRenderPass.h"
+#include "Game/Pe/Manager.h"
 #include "Game/Vfx/Manager.h"
 
+const XG::Game::Battle::MobHitTable* MobFindHitTable(const void* file, int id);  // 0x1400c82a0
+void sub_140079ff0(XG::Eva::EmMatrix* matrix, const XG::Eva::EmVector* offset);  // moves along the rows
+int sub_1401441c0(const XG::Eva::EmVector* from, const XG::Eva::EmVector* to, int mask, XG::Eva::EmVector* hit, void* normal);
+// Plays an effect of the quest about the wishes, if that one runs.
+void sub_1402553d0(void* quest, int type, int id, const XG::Eva::EmVector* pos, const XG::Eva::EmVector* dir, int arg, int flags);
+extern void* g_1415681b8;  // the quest
+extern XG::Game::Battle::Shot::Manager* dat_14157f960;
 extern const float g_shotRanges140fa80c0[];  // by MainSystemSession::m_kind0c
 
 namespace XG {
 namespace Game {
 namespace Battle {
+
+void SetRotationXYZ(Eva::EmMatrix* matrix, float x, float y, float z);  // 0x1400a85b0
+
 namespace Shot {
 
 namespace {
@@ -39,6 +56,35 @@ inline Eva::EmVector Scale(const Eva::EmVector& v, float scale) {
 inline Eva::EmVector Divide(const Eva::EmVector& v, float divisor) {
     Eva::EmVector r;
     r.v = _mm_div_ps(v.v, _mm_set1_ps(divisor));
+    return r;
+}
+
+// All four floats from one of a vector.
+template <int index>
+inline __m128 Splat(__m128 v) {
+    return _mm_set1_ps(_mm_cvtss_f32(_mm_shuffle_ps(v, v, _MM_SHUFFLE(index, index, index, index))));
+}
+
+inline Eva::EmVector Transform(const Eva::EmVector& v, const Eva::EmMatrix& m) {
+    const __m128 value = v.v;
+    Eva::EmVector r;
+    r.v = _mm_add_ps(_mm_add_ps(_mm_add_ps(_mm_mul_ps(Splat<0>(value), m.r[0]), _mm_mul_ps(Splat<1>(value), m.r[1])),
+                                _mm_mul_ps(Splat<2>(value), m.r[2])),
+                     m.r[3]);
+    return r;
+}
+
+inline __m128 TransformRow(__m128 v, const Eva::EmMatrix& m) {
+    return _mm_add_ps(_mm_add_ps(_mm_mul_ps(Splat<3>(v), m.r[3]), _mm_mul_ps(Splat<2>(v), m.r[2])),
+                      _mm_add_ps(_mm_mul_ps(Splat<1>(v), m.r[1]), _mm_mul_ps(Splat<0>(v), m.r[0])));
+}
+
+inline Eva::EmMatrix Multiply(const Eva::EmMatrix& a, const Eva::EmMatrix& b) {
+    Eva::EmMatrix r;
+    r.r[0] = TransformRow(a.r[0], b);
+    r.r[1] = TransformRow(a.r[1], b);
+    r.r[2] = TransformRow(a.r[2], b);
+    r.r[3] = TransformRow(a.r[3], b);
     return r;
 }
 
@@ -69,14 +115,15 @@ BsaRunner::BsaRunner()
       m_loops34(0),
       m_unk38(0),
       m_unk3a(-1),
-      m_unk3c(0),
-      m_unk40(0),
+      m_speed3c(0.0f),
+      m_speed40(0.0f),
       m_redirectTarget50(Eva::EmMathConst::vZero),
       m_velocity60(Eva::EmMathConst::vZero),
       m_vec70(Eva::EmMathConst::vZero),
       m_vec80(Eva::EmMathConst::vZero),
       m_matrix90(Eva::EmMathConst::mIdentity),
-      m_unkd0(0),
+      m_motionD0(0),
+      m_motionTimeD4(0),
       m_actorBackPtrF0(nullptr),
       m_state108(-1),
       m_unk10c(0),
@@ -89,11 +136,11 @@ BsaRunner::BsaRunner()
       m_vec140(Eva::EmMathConst::vW),
       m_timeScale150(0.0f),
       m_followVelocity160(Eva::EmMathConst::vZero),
-      m_unk180(0),
+      m_speed180(0.0f),
       m_unk288(0),
       m_nextEntry28a(-1),
       m_unk28c(0),
-      m_unk290(-1),
+      m_node290(-1),
       m_fromNet294(0),
       m_netFlags298(-1),
       m_unk2e0(0) {
@@ -170,14 +217,15 @@ void BsaRunner::Deactivate() {
     ResetTime();
     m_unk38 = 0;
     m_unk3a = -1;
-    m_unk3c = 0;
-    m_unk40 = 0;
+    m_speed3c = 0.0f;
+    m_speed40 = 0.0f;
     m_redirectTarget50 = Eva::EmMathConst::vZero;
     m_velocity60 = Eva::EmMathConst::vZero;
     m_vec70 = Eva::EmMathConst::vZero;
     m_vec80 = Eva::EmMathConst::vZero;
     m_matrix90 = Eva::EmMathConst::mIdentity;
-    m_unkd0 = 0;
+    m_motionD0 = 0;
+    m_motionTimeD4 = 0;
     m_state108 = -1;
     m_unk10c = 0;
     m_unk110 = 0;
@@ -189,7 +237,7 @@ void BsaRunner::Deactivate() {
     m_vec140.y = -m_range11c;
     m_timeScale150 = 0.0f;
     m_followVelocity160 = Eva::EmMathConst::vZero;
-    m_unk180 = 0;
+    m_speed180 = 0.0f;
     m_fromNet294 = 0;
     m_netFlags298 = -1;
     Vfx::Manager::GetInstancePtr()->Func963930(&m_ownerF8, 0xffffffff, -1);
@@ -235,13 +283,14 @@ void BsaRunner::StartEntry(const BsaEntryHeader* entry, const void* bdmData, int
     ResetTime();
     m_unk38 = 0;
     m_unk3a = -1;
-    m_unk3c = 0;
-    m_unk40 = 0;
+    m_speed3c = 0.0f;
+    m_speed40 = 0.0f;
     m_redirectTarget50 = Eva::EmMathConst::vZero;
     m_velocity60 = Eva::EmMathConst::vZero;
     m_vec70 = Eva::EmMathConst::vZero;
     m_vec80 = Eva::EmMathConst::vZero;
-    m_unkd0 = 0;
+    m_motionD0 = 0;
+    m_motionTimeD4 = 0;
     m_unk288 = 0;
     m_nextEntry28a = -1;
     m_fromNet294 = 0;
@@ -300,7 +349,7 @@ void BsaRunner::ResetHits() {
             if (code != nullptr && strncmp(code, "SFA", 3) == 0 && m_actorBackPtrF0->vf32() == 1) more = 2;
         }
         for (unsigned int i = 0; i < section->m_itemCount06; i++) {
-            const BsaHitItem* item = section->GetHitItem(i);
+            const BsaHitItem* item = section->GetItem<BsaHitItem>(i);
             if (item->m_attr31 < 0) continue;
             if (item->m_attr31 >= static_cast<signed char>(m_attrD8.size())) {
                 const int times = static_cast<int>(std::ceil(static_cast<float>(item->m_attr31) / static_cast<float>(m_attrD8.size())));
@@ -437,6 +486,720 @@ void BsaRunner::StopEffect(const BsaEffectItem* item, Vfx::IVfxOwner* owner) {
 
 void BsaRunner::OnForceDeactivate() {
     Vfx::Manager::GetInstancePtr()->Func964270(&m_ownerF8);
+}
+
+int BsaRunner::RunHit(const BsaSectionHeader* section, unsigned int index, const int* time) {
+    const BsaHitItem* item = section->GetItem<BsaHitItem>(index);
+    Mob* owner = m_actorBackPtrF0->GetOwner();
+    if (m_runnerFlags18 & 0x100) return 0;
+    if (item->m_attr31 >= 0 && item->m_hits30 > 0 && item->m_hits30 <= m_attrD8[item->m_attr31].m_current00) return 0;
+    Core::MainSystem* system = nullptr;
+    if ((item->m_flags04 & 2) && (system = Core::MainSystem::GetInstancePtr()) != nullptr && m_actorBackPtrF0->IsLocalControlled()) {
+        for (int i = 0; i < 14; i++) {
+            Mob* mob = system->GetPlayer(static_cast<unsigned int>(i));
+            if (mob == nullptr || owner == mob) continue;
+            if (system->sub_140156480(owner->m_index44, mob->m_index44)) continue;
+            HitResultEntry hit = {};
+            Eva::EmVector dir = mob->m_pos1a70 - owner->m_pos1a70;
+            const float length = Length(dir);
+            if (length != 0.0f) dir = Scale(dir, 1.0f / length);
+            hit.m_hitPos00 = mob->m_pos1a70;
+            hit.m_hitDir10 = dir;
+            hit.m_attackPos20 = Eva::EmMathConst::vW;
+            hit.m_priority30 = -1;
+            hit.m_defenderLayer34 = Hit::GetShotAttackLayer(mob);
+            hit.m_attackerLayer38 = Hit::GetGuardAttackLayer(owner);
+            hit.m_defender40 = mob;
+            hit.m_attacker48 = owner;
+            hit.m_hitId50 = Hit::AllocHitId();
+            hit.m_defenderUserPtr58 = nullptr;
+            hit.m_attackerUserPtr60 = const_cast<BsaHitItem*>(item);
+            hit.m_bdmFile68 = static_cast<const BdmFile*>(m_bdmData08);
+            hit.m_bdmEntry70 = reinterpret_cast<const BdmEntry*>(MobFindHitTable(m_bdmData08, sub_140259b70(item)));
+            hit.m_bcmEntry78 = m_bcmEntry10;
+            hit.m_skillSlot80 = m_skillSlot118;
+            hit.m_damageScale84 = m_damageRate114;
+            hit.m_unk88 = 0;
+            hit.m_unk8a = 0;
+            hit.m_unk8c = 0;
+            hit.m_unk8e = 0;
+            hit.m_hitFlags90 = item->m_hitFlags06 | 0x10000;
+            m_attrD8[item->m_attr31].m_unk04 = 1;
+            const int input = sub_140259b00();
+            hit.m_bdmBank9c = 3;
+            hit.m_bcmEntryIndexA4 = input < 0 ? 0 : input;
+            hit.m_bdmEntryIdA0 = sub_140259b70(item);
+            hit.m_shotOwnerA8 = m_category20;
+            hit.m_shotIndexAC = m_id24;
+            hit.m_bsaEntryIndexB0 = m_actorBackPtrF0->vf32();
+            hit.m_bsaHitboxIndexB4 = index;
+            hit.m_unkB8 = m_actorBackPtrF0->vf33();
+            hit.m_unkBC = m_actorBackPtrF0->vf18() != 0;
+            hit.m_unkBE = m_unk288;
+            Hit::GetInstancePtr()->QueueHitResult(Hit::GetHitLayerCategory(hit.m_defenderLayer34), hit);
+        }
+        return 0;
+    }
+    HitShape shape;
+    std::memset(&shape, 0, sizeof(shape));
+    sub_14025b230(&shape, item);
+    HitAttackVolume attack(shape);
+    const short damage = sub_140259b70(item);
+    attack.m_hitId74 = sub_140259be0(&m_hits188, index);
+    int layer = Hit::GetGuardAttackLayer(m_actorBackPtrF0->GetOwner());
+    if (m_fromNet294 != 0) layer = 0x28;
+    attack.m_layer78 = layer;
+    attack.m_ownerMobSlot7c = m_actorBackPtrF0->GetOwner()->m_index44;
+    attack.m_onHitCallback80 = sub_140259d20;
+    attack.m_callbackUserData88 = this;
+    attack.m_userPtr90 = const_cast<BsaHitItem*>(item);
+    attack.m_bdmBank98 = 3;
+    attack.m_bdmEntryId9c = damage;
+    attack.m_bcmEntryIndexA0 = sub_140259b00();
+    attack.m_skillSlotA4 = m_skillSlot118;
+    attack.m_damageScaleA8 = m_damageRate114;
+    attack.m_unkB2 = m_actorBackPtrF0->vf23() != 0;
+    attack.m_hitFlagsB4 = item->m_hitFlags06;
+    if (m_fromNet294 != 0) {
+        attack.m_hitFlagsB4 |= 0x40000;
+        attack.m_unkD0 = m_netFlags298;
+    }
+    attack.m_shotOwnerB8 = m_category20;
+    attack.m_shotIndexBC = m_id24;
+    attack.m_bsaEntryIndexC0 = m_actorBackPtrF0->vf32();
+    attack.m_bsaHitboxIndexC4 = index;
+    attack.m_unkC8 = m_actorBackPtrF0->vf33();
+    attack.m_unkCC = m_actorBackPtrF0->vf18() != 0;
+    attack.m_unkCE = m_unk288;
+    if ((item->m_flags34 & 1) && m_actorBackPtrF0->GetOwner() != nullptr) {
+        attack.m_targetMobSlotDA = 14;
+        if (m_actorBackPtrF0->m_target3d0 != nullptr) attack.m_targetMobSlotDA = m_actorBackPtrF0->m_target3d0->m_index44;
+    }
+    if ((m_runnerFlags18 & 0x80000) || attack.m_shape00.m_type00 == 1) reinterpret_cast<unsigned int&>(attack.m_padD4) |= 1;
+    if (item->m_flags04 & 0x20000) attack.m_layer78 = Hit::GetGuardDefendLayer(m_actorBackPtrF0->GetOwner());
+    if (m_fromNet294 != 0) attack.m_isShotDC = 1;
+    Hit::GetInstancePtr()->AddAttack(attack, 0);
+    if (item->m_flags04 & 0x80000) {
+        HitSensorVolume sensor(shape);
+        sensor.m_hitId70 = sub_140259be0(&m_hits1c8, index);
+        sensor.m_mob78 = m_actorBackPtrF0->GetOwner();
+        if ((m_runnerFlags18 & 0x80000) || shape.m_type00 == 1) sensor.m_unk90 |= 1;
+        Hit::GetInstancePtr()->AddSensor(sensor);
+    }
+    return 0;
+}
+
+// The owner of a shot that is close enough gets a mark (GUESS: what for).
+inline void BsaRunner::MarkOwner(const BsaConditionItem* item, int met) {
+    if (met && (item->m_condFlags02 & 4) && m_actorBackPtrF0->GetOwner() != nullptr) {
+        m_actorBackPtrF0->GetOwner()->m_flags54 |= 0x80000000;
+    }
+}
+
+int BsaRunner::RunCondition(const BsaSectionHeader* section, unsigned int index, const int* time) {
+    const BsaConditionItem* item = section->GetItem<BsaConditionItem>(index);
+    int met = 0;
+    switch (static_cast<std::int16_t>(item->m_condType00)) {
+    case 0:
+        met = 1;
+        break;
+    case 1:
+    case 2:
+        met = (m_runnerFlags18 >> 4) & 1;
+        break;
+    case 6:
+        met = ~(m_runnerFlags18 >> 4) & 1;
+        break;
+    case 3:  // meets the stage
+        if (!(m_runnerFlags18 & 0x40)) {
+            Eva::EmVector normal;
+            Eva::EmVector hit;
+            Actor* actor = m_actorBackPtrF0;
+            met = sub_1401441c0(&actor->m_prevPos40, actor->vf11(), 0x1f, &hit, &normal);
+        }
+        break;
+    case 4:  // near the target
+        if (!(m_runnerFlags18 & 0x40)) {
+            Mob* owner = m_actorBackPtrF0->GetOwner();
+            if (owner == nullptr) break;
+            Eva::EmVector pos = Eva::EmMathConst::vZero;
+            if (!MobStateUtil::GetTargetPos(owner, &pos)) break;
+            Mob* target = m_actorBackPtrF0->m_target3d0;
+            if (BattleUtil::IsInBattle(target)) {
+                pos = target->m_pos1a70;
+                if (static_cast<unsigned int>(target->m_mode40 - 1) <= 1 || target->GetFormKind() == 12) {
+                    if (static_cast<unsigned int>(owner->m_sub1fd0.m_target_mode164) <= 1 && owner->m_sub1fd0.m_target050 != nullptr) {
+                        pos = owner->m_sub1fd0.GetPos();
+                    }
+                }
+            }
+            met = Length(pos - *m_actorBackPtrF0->vf11()) <= item->m_matchValue08;
+            MarkOwner(item, met);
+        }
+        break;
+    case 5:  // its time runs at another speed
+        if (m_runnerFlags18 & 4) {
+            if ((item->m_condFlags02 & 8) && !(item->m_matchValue08 == m_timeScale150)) break;
+            m_runnerFlags18 &= ~4u;
+            met = 1;
+        }
+        break;
+    case 7:
+        m_nextEntry28a = item->m_next04;
+        break;
+    case 8: {  // the state of the fighter
+        Mob* owner = m_actorBackPtrF0->GetOwner();
+        if (owner == nullptr) break;
+        if ((item->m_condFlags02 & 0x40) && MobStateUtil::IsDamageState(owner->m_sub11d0.m_state3f0)) met = 1;
+        if ((item->m_condFlags02 & 0x80) && static_cast<unsigned int>(owner->m_sub11d0.m_state3f0 - 0x15) <= 1) met = 1;
+        if ((item->m_condFlags02 & 0x100) && owner->Func0CFFE0()) {
+            MobStatsB0 stats = owner->m_stats0b0;
+            if (stats.m_hp0bc <= 1.0f) met = 1;
+        }
+        if ((item->m_condFlags02 & 0x200) && owner->vf62()) met = 1;
+        if (item->m_condFlags02 & 0x400) {
+            if (static_cast<unsigned int>(m_skillSlot118) > 8) {
+                met = 1;
+            } else {
+                const std::vector<Actor*>& shots = reinterpret_cast<const std::vector<Actor*>&>(owner->m_vec18a0[m_skillSlot118]);
+                if (shots.size() < 1 || shots[0] == nullptr) met = 1;
+            }
+        }
+        if ((item->m_condFlags02 & 0x800) && (m_runnerFlags18 & 0x1000000)) {
+            m_runnerFlags18 &= ~0x1000000u;
+            met = 1;
+        }
+        break;
+    }
+    case 9:  // near the fighter
+        if (!(m_runnerFlags18 & 0x40)) {
+            Mob* owner = m_actorBackPtrF0->GetOwner();
+            if (owner == nullptr) break;
+            const Eva::EmVector pos = owner->m_pos1a70;
+            met = Length(pos - *m_actorBackPtrF0->vf11()) <= item->m_matchValue08;
+            MarkOwner(item, met);
+        }
+        break;
+    case 10:
+        met = (m_runnerFlags18 >> 25) & 1;
+        break;
+    case 11:
+        if (m_runnerFlags18 & 0x4000000) met = 1;
+        break;
+    }
+    Core::MainSystem* system = Core::MainSystem::GetInstancePtr();
+    if (system != nullptr) {
+        Core::MainSystemSub58* online = &system->m_sub58;
+        if (online != nullptr && online->Func0431E0() == -1 && !m_actorBackPtrF0->IsLocalControlled()) met = 0;
+    }
+    if (met) {
+        if (!(item->m_condFlags02 & 1)) m_actorBackPtrF0->vf06(item->m_next04);
+        if (!(item->m_condFlags02 & 2)) {
+            const int step = m_currentTime28 == m_previousTime2c ? 0x10000 : m_currentTime28 - m_previousTime2c;
+            m_previousTime2c = (item->m_frame06 << 16) - step;
+            m_currentTime28 = item->m_frame06 << 16;
+            const int first = m_currentTime28 - static_cast<int>(1.0f / Common::GetNominalFrameRate() * 60.0f * 65536.0f);
+            if (m_previousTime2c < first) m_previousTime2c = first;
+            m_loops34 = 0;
+            m_unk30 = m_currentTime28;
+        }
+        if (item->m_condFlags02 & 0x20) {
+            // The shot moves to the second list of the fighter.
+            Actor* actor = m_actorBackPtrF0;
+            Mob* owner = actor->GetOwner();
+            if (owner != nullptr && static_cast<unsigned int>(m_skillSlot118) <= 8) {
+                const int slot = m_skillSlot118;
+                std::vector<Actor*>* shots = reinterpret_cast<std::vector<Actor*>*>(owner->m_vec18a0);
+                for (std::vector<Actor*>::iterator it = shots[slot].begin(); it != shots[slot].end(); ++it) {
+                    Actor* shot = *it;
+                    if (shot == actor) {
+                        reinterpret_cast<std::vector<Actor*>&>(owner->m_vec1978[slot]).push_back(shot);
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    return met != 0;
+}
+
+int BsaRunner::RunEffectEnd(const BsaSectionHeader* section, unsigned int index, const int* time) {
+    int mode = 0;
+    short node = 0;
+    const BsaEffectEndItem* item = section->GetItem<BsaEffectEndItem>(index);
+    if (item != nullptr) {
+    MobVfxParam param;
+    param.m_effectId00 = item->m_effect04;
+    param.m_owner08 = &m_ownerF8;
+    if (item->m_flags08 & 1) {
+        node = item->m_node06;
+        mode = (item->m_flags08 >> 2) & 1;
+        if (item->m_flags08 & 8) mode |= 2;
+        if (item->m_flags08 & 0x10) mode |= 4;
+    }
+    Vfx::Manager::GetInstancePtr()->Func963C00(&param, item->m_type02, item->m_id00, mode, node);
+    }
+    return 0;
+}
+
+int BsaRunner::RunClash(const BsaSectionHeader* section, unsigned int index, const int* time) {
+    const BsaClashItem* item = section->GetItem<BsaClashItem>(index);
+    Mob* owner = m_actorBackPtrF0->GetOwner();
+    if (m_runnerFlags18 & 0x80) return 0;
+    if (!(m_runnerFlags18 & 0x100)) {
+        HitAttackVolume attack;
+        attack.m_isShotDC = 0;
+        sub_14025b230(&attack.m_shape00, item);
+        attack.m_priority70 = -1;
+        attack.m_hitId74 = sub_140259be0(&m_hits208, index);
+        attack.m_layer78 = Hit::GetGuardShotLayer(owner);
+        attack.m_ownerMobSlot7c = m_actorBackPtrF0->GetOwner()->m_index44;
+        attack.m_onHitCallback80 = sub_14025a420;
+        attack.m_callbackUserData88 = this;
+        attack.m_userPtr90 = const_cast<BsaClashItem*>(item);
+        attack.m_bdmBank98 = 3;
+        attack.m_bdmEntryId9c = -1;
+        attack.m_bcmEntryIndexA0 = sub_140259b00();
+        attack.m_damageScaleA8 = 0.0f;
+        attack.m_hitFlagsB4 = 0;
+        attack.m_shotOwnerB8 = m_category20;
+        attack.m_shotIndexBC = m_id24;
+        attack.m_bsaEntryIndexC0 = m_actorBackPtrF0->vf32();
+        attack.m_bsaHitboxIndexC4 = index;
+        attack.m_unkC8 = m_actorBackPtrF0->vf33();
+        attack.m_unkCC = m_actorBackPtrF0->vf18() != 0;
+        attack.m_unkCE = m_unk288;
+        if (m_runnerFlags18 & 0x80000) reinterpret_cast<unsigned int&>(attack.m_padD4) |= 1;
+        Hit::GetInstancePtr()->AddAttack(attack, 0);
+    }
+    return 0;
+}
+
+int BsaRunner::RunHp(const BsaSectionHeader* section, unsigned int index, const int* time) {
+    const BsaHpItem* item = section->GetItem<BsaHpItem>(index);
+    if (item == nullptr) return 0;
+    float value = item->m_value00;
+    if (item->m_flags04 & 2) {
+        if (item->m_flags04 & 4) value *= m_actorBackPtrF0->vf29() * 0.01f;
+        if (item->m_flags04 & 1) value += m_actorBackPtrF0->vf29();
+        m_actorBackPtrF0->vf27(value);
+    } else {
+        if (item->m_flags04 & 4) value *= m_actorBackPtrF0->vf29() * 0.01f;
+        if (item->m_flags04 & 1) value += m_actorBackPtrF0->vf28();
+        m_actorBackPtrF0->vf26(value);
+    }
+    return 0;
+}
+
+int BsaRunner::RunMotion(const BsaSectionHeader* section, unsigned int index, const int* time) {
+    const BsaFrames* frames = section->GetFrames(index);
+    const BsaMotionItem* item = section->GetItem<BsaMotionItem>(index);
+    const short length = item->m_end04 - item->m_start02;
+    const short duration = frames->m_last02 - frames->m_first00;
+    m_motionD0 = item->m_id00;
+    const int rate = static_cast<int>((static_cast<__int64>(length << 16) << 16) / (duration << 16));
+    m_motionTimeD4 = static_cast<int>((static_cast<__int64>(rate) * (*time - (frames->m_first00 << 16))) >> 16) +
+                     (item->m_start02 << 16);
+    return 0;
+}
+
+int BsaRunner::RunScreen(const BsaSectionHeader* section, unsigned int index, const int* time) {
+    Pe::Manager* manager = Pe::Manager::GetInstancePtr();
+    const BsaScreenItem* item = section->GetItem<BsaScreenItem>(index);
+    Eva::EmVector pos = m_actorBackPtrF0->m_prevPos40;
+    if (item->m_node02 >= 0) m_ownerF8.vf03(&pos, m_actorBackPtrF0->GetBoneNodeIndex(item->m_node02));
+    Eva::EmVector position = pos;
+    position = position + Eva::EmVector(item->m_offset0c[0], item->m_offset0c[1], item->m_offset0c[2], 1.0f);
+    Pe::EffectParam param;
+    param.screen = 0;
+    param.value3c = -1;
+    param.id = item->m_id00;
+    param.owner = &m_ownerF8;
+    param.bone = item->m_node02;
+    param.position = position;
+    param.file = nullptr;
+    Mob* owner = m_actorBackPtrF0->GetOwner();
+    if (owner != nullptr) {
+        Core::MainSystem* system = Core::MainSystem::GetInstancePtr();
+        if (system != nullptr && system->IsSplitScreen()) {
+            unsigned int screens = 1;
+            Common::GameRenderPass* pass = Common::GameRenderPass::GetInstancePtr();
+            if (pass != nullptr) {
+                Common::GameRenderPassStateMgr* state = pass->GetGRPStateMgr();
+                if (state != nullptr) screens = state->GetRenderingScreenNum();
+            }
+            param.screen = static_cast<unsigned int>(owner->m_index44) % screens;
+        }
+    }
+    manager->Play(param);
+    return 0;
+}
+
+int BsaRunner::RunSound(const BsaSectionHeader* section, unsigned int index, const int* time) {
+    const BsaSoundItem* item = section->GetItem<BsaSoundItem>(index);
+    int kind = 0;
+    if (item->m_cue04 >= 0) {
+        switch (item->m_bank00) {
+        case 0:
+            kind = 0;
+            break;
+        case 1:
+            kind = 2;
+            break;
+        case 2:
+            kind = 4;
+            break;
+        case 3:
+            kind = 10;
+            break;
+        }
+    }
+    if (m_fromNet294 != 0) {
+        void* quest = g_1415681b8;
+        if (quest != nullptr) {
+            if (item->m_flags02 & 0x1000) {
+                sub_1402553d0(quest, kind, item->m_cue04, m_actorBackPtrF0->vf11(), m_actorBackPtrF0->vf12(), item->m_flags02, m_netFlags298);
+            } else {
+                sub_1402553d0(quest, kind, item->m_cue04, m_actorBackPtrF0->vf11(), m_actorBackPtrF0->vf12(), 0, m_netFlags298);
+            }
+        }
+        return 0;
+    }
+    Mob* owner = m_actorBackPtrF0->GetOwner();
+    if (owner != nullptr) {
+        MobSound* sound = owner->GetSound();
+        if (sound != nullptr) {
+            sound->m_skillSlot178 = m_skillSlot118;
+            if (item->m_flags02 & 0x1000) {
+                sound->Play(kind, item->m_cue04, item->m_flags02);
+            } else if (item->m_flags02 & 0x2000) {
+                sound->StopSkill(kind, item->m_cue04, m_skillSlot118);
+            } else {
+                sound->Play(kind, item->m_cue04, 0);
+            }
+            sound->m_skillSlot178 = -1;
+        }
+    }
+    return 0;
+}
+
+int BsaRunner::RunMove(const BsaSectionHeader* section, unsigned int index, const int* time) {
+    const BsaMoveItem* item = section->GetItem<BsaMoveItem>(index);
+    if (item->m_flags02 & 0x1000) {
+        m_speed40 = item->m_speed04;
+        m_vec80.x = item->m_offset14[0];
+        m_vec80.y = item->m_offset14[1];
+        m_vec80.z = item->m_offset14[2];
+        m_unk28c = 1;
+        m_runnerFlags18 |= 0x800000;
+        m_node290 = item->m_node01 - 1;
+        return 0;
+    }
+    if (item->m_flags02 & 0x800) m_actorBackPtrF0->RefreshTarget();
+    if (item->m_flags02 & 2) {
+        m_speed40 = item->m_speed04;
+        m_vec80.x = item->m_offset14[0];
+        m_vec80.y = item->m_offset14[1];
+        m_vec80.z = item->m_offset14[2];
+        m_runnerFlags18 |= 0x10000;
+        m_node290 = item->m_node01 - 1;
+        return 0;
+    }
+    if (item->m_flags02 & 4) {
+        m_vec80 = Eva::EmMathConst::vZero;
+        m_runnerFlags18 &= ~0x10000u;
+        return 0;
+    }
+    if (item->m_flags02 & 8) {
+        m_speed3c = item->m_speed04;
+        m_runnerFlags18 |= 0x20000;
+        return 0;
+    }
+    if (item->m_flags02 & 0x10) {
+        m_runnerFlags18 &= ~0x20000u;
+        m_speed3c = 0.0f;
+        return 0;
+    }
+    if (!m_actorBackPtrF0->IsLocalControlled()) return 0;
+    Eva::EmVector dir = *m_actorBackPtrF0->vf12();
+    if (item->m_flags02 & 1) dir = Eva::EmVector(item->m_dir08[0], item->m_dir08[1], item->m_dir08[2], 0.0f);
+    if (item->m_flags02 & 0x20) {
+        // To a point as the shot sees it.
+        Eva::EmMatrix world = m_actorBackPtrF0->m_worldMat80;
+        const Eva::EmVector base = world.Row(3);
+        world.Row(3) = Eva::EmMathConst::vW;
+        Eva::EmMatrix matrix = Eva::EmMathConst::mIdentity;
+        Eva::EmVector offset;
+        offset.x = item->m_dir08[0];
+        offset.y = item->m_dir08[1];
+        offset.z = item->m_dir08[2];
+        offset.w = 1.0f;
+        Eva::EmMatrix turn = Eva::EmMathConst::mIdentity;
+        turn.m[0][0] = -1.0f;
+        turn.m[0][2] = -2.4335927e-08f;
+        turn.m[2][0] = 2.4335927e-08f;
+        turn.m[2][2] = -1.0f;
+        turn.Row(3) = Eva::EmMathConst::vW;
+        sub_140079ff0(&matrix, &offset);
+        PostMultiplyMatrix(&matrix, &turn);
+        PostMultiplyMatrix(&matrix, &world);
+        sub_140079ff0(&matrix, &base);
+        dir = Transform(Eva::EmMathConst::vW, matrix) - base;
+    }
+    if (item->m_flags02 & 0x400) {
+        // To where the fighter looks.
+        Eva::EmMatrix matrix = Eva::EmMathConst::mIdentity;
+        const Eva::EmVector base = m_actorBackPtrF0->m_worldMat80.Row(3);
+        const Eva::EmVector look = m_actorBackPtrF0->GetOwner()->GetDir();
+        sub_140079ff0(&matrix, &look);
+        sub_140079ff0(&matrix, &base);
+        dir = Transform(Eva::EmMathConst::vW, matrix) - base;
+    }
+    if (item->m_flags02 & 0xc0) {
+        // Away from the direction by an angle that chance picks.
+        Mob* owner = m_actorBackPtrF0->GetOwner();
+        if (owner != nullptr) {
+            float rate = 1.0f;
+            if (item->m_flags02 & 0x40) {
+                Eva::EmVector pos = Eva::EmMathConst::vZero;
+                rate = 0.0f;
+                if (MobStateUtil::GetTargetPos(owner, &pos)) {
+                    Mob* target = m_actorBackPtrF0->m_target3d0;
+                    if (target != nullptr && BattleUtil::IsInBattle(target) &&
+                        (static_cast<unsigned int>(target->m_mode40 - 1) <= 1 || target->GetFormKind() == 12)) {
+                        pos = owner->m_sub1fd0.GetPos();
+                    }
+                    const float nearest = item->m_near20;
+                    const float farthest = item->m_far24;
+                    float distance = Length(pos - *m_actorBackPtrF0->vf11());
+                    distance = distance < farthest ? farthest : (std::min)(distance, nearest);
+                    if (nearest > farthest) rate = (distance - farthest) / (nearest - farthest);
+                }
+            }
+            Eva::EmMatrix matrix = Eva::EmMathConst::mIdentity;
+            Eva::EmRandom& random = owner->m_rand0a0;
+            const float most = item->m_maxAngle28 * 0.017453292f * rate;
+            const float least = item->m_minAngle2c * 0.017453292f * rate;
+            Eva::EmVector angles = Eva::EmMathConst::vZero;
+            float angle = static_cast<float>(random.GetInt() % 100) * 0.01f * (most - least) + least;
+            const float share = static_cast<float>(random.GetInt() % 100) * 0.01f;
+            angles.x = share * angle;
+            if (!(random.GetInt() & 1)) angle = -angle;
+            angles.y = (1.0f - share) * angle;
+            if ((item->m_flags02 & 0x80) && rand() % 2 == 0) angles.x = -angles.x;
+            SetRotationXYZ(&matrix, angles.x, angles.y, angles.z);
+            Eva::EmMatrix world;
+            world.Row(0) = m_actorBackPtrF0->m_worldMat80.Row(0);
+            world.Row(1) = m_actorBackPtrF0->m_worldMat80.Row(1);
+            world.Row(2) = m_actorBackPtrF0->m_worldMat80.Row(2);
+            world.Row(3) = Eva::EmMathConst::vZero;
+            dir = Transform(-Eva::EmMathConst::vZ, Multiply(matrix, world));
+        }
+    }
+    if ((item->m_flags02 & 0x100) && m_actorBackPtrF0->GetOwner() != nullptr) {
+        m_speed180 = item->m_speed04;
+        m_runnerFlags18 |= 0x200000;
+        m_node290 = item->m_node01 - 1;
+    }
+    if (item->m_flags02 & 0x200) m_runnerFlags18 &= ~0x200000u;
+    dir = Scale(dir, item->m_speed04);
+    switch (item->m_mode00) {
+    case 0:
+        m_velocity60 = dir;
+        break;
+    case 1:
+        m_velocity60 = dir + m_velocity60;
+        break;
+    case 2:
+        m_vec70 = dir;
+        break;
+    case 3:
+        m_vec70 = m_vec70 + dir;
+        break;
+    case 4:
+        m_velocity60 = Eva::EmMathConst::vZero;
+        m_vec70 = Eva::EmMathConst::vZero;
+        break;
+    }
+    return 0;
+}
+
+int BsaRunner::RunReflect(const BsaSectionHeader* section, unsigned int index, const int* time) {
+    const BsaReflectItem* item = section->GetItem<BsaReflectItem>(index);
+    if (item != nullptr) {
+    Mob* owner = m_actorBackPtrF0->GetOwner();
+    if (item->m_mode00 == 0) {
+        const int id = m_actorBackPtrF0->vf30();
+        const int id2 = m_actorBackPtrF0->vf31();
+        const short level = static_cast<short>(item->m_level04);
+        const int super = static_cast<unsigned char>(item->m_super08) != 0;
+        int ultimate = 0;
+        int awoken = 0;
+        switch (static_cast<unsigned char>(item->m_kind0c)) {
+        case 0:
+            ultimate = 0;
+            awoken = 0;
+            break;
+        case 1:
+            ultimate = 1;
+            break;
+        case 2:
+            awoken = 1;
+            break;
+        case 3:
+            awoken = 1;
+            ultimate = 1;
+            break;
+        }
+        owner->StartReflect(id, id2, item->m_scale10, level, super, ultimate, awoken, static_cast<unsigned char>(item->m_value14) != 0);
+    } else if (item->m_mode00 == 1) {
+        owner->StopReflect(1);
+    }
+    }
+    return 0;
+}
+
+int BsaRunner::RunTime(const BsaSectionHeader* section, unsigned int index, const int* time) {
+    const BsaTimeItem* item = section->GetItem<BsaTimeItem>(index);
+    if (item == nullptr) return 0;
+    if (item->m_mode0c >= 1) {
+        dat_14157f960->SetSpeedScale(item->m_category04, item->m_id08, m_actorBackPtrF0->GetOwner(), item->m_scale00, item->m_duration10);
+    } else {
+        dat_14157f960->SetTimeScale(item->m_category04, item->m_id08, m_actorBackPtrF0->GetOwner(), item->m_scale00, item->m_duration10);
+    }
+    return 0;
+}
+
+int BsaRunner::RunLevel(const BsaSectionHeader* section, unsigned int index, const int* time) {
+    const BsaLevelItem* item = section->GetItem<BsaLevelItem>(index);
+    if (item == nullptr) return 0;
+    if (item->m_clear06 == 0) {
+        m_actorBackPtrF0->GetOwner()->AddSkillLevel(item->m_id00, item->m_kind02, item->m_amount04);
+    } else {
+        m_actorBackPtrF0->GetOwner()->ClearList6678(item->m_id00, item->m_kind02);
+    }
+    return 0;
+}
+
+int BsaRunner::RunEffectStart(const BsaSectionHeader* section, unsigned int index, const int* time) {
+    Vfx::Manager* manager = Vfx::Manager::GetInstancePtr();
+    const BsaEffectStartItem* item = section->GetItem<BsaEffectStartItem>(index);
+    MobVfxParam param;
+    Eva::EmVector pos = m_actorBackPtrF0->m_prevPos40;
+    pos.w = 1.0f;
+    if (item->m_node06 >= 0) m_ownerF8.vf03(&pos, m_actorBackPtrF0->GetBoneNodeIndex(item->m_node06));
+    Eva::EmVector position = pos;
+    position = position + Eva::EmVector(item->m_offset0c[0], item->m_offset0c[1], item->m_offset0c[2], 1.0f);
+    param.m_effectId00 = item->m_effect04;
+    param.m_owner08 = &m_ownerF8;
+    param.m_pos10 = position;
+    param.m_dir20 = m_actorBackPtrF0->m_prevDir60;
+    if ((item->m_flags08 & 0x100) && m_actorBackPtrF0->GetOwner() != nullptr) param.m_owner08 = &m_actorBackPtrF0->GetOwner()->m_vfx9e0;
+    manager->Play(&param, item->m_type00, item->m_id02, item->m_flags08, -1, -1);
+    return 0;
+}
+
+int BsaRunner::RunSpecial(const BsaSectionHeader* section, unsigned int index, const int* time) {
+    const BsaSpecialItem* item = section->GetItem<BsaSpecialItem>(index);
+    HitShape shape;
+    std::memset(&shape, 0, sizeof(shape));
+    sub_14025b230(&shape, item);
+    HitAttackVolume attack(shape);
+    attack.m_hitId74 = sub_140259be0(&m_hits248, index);
+    int layer = Hit::GetSpecialLayer36_37(m_actorBackPtrF0->GetOwner());
+    if (m_fromNet294 != 0) layer = 0x37;
+    attack.m_layer78 = layer;
+    attack.m_ownerMobSlot7c = m_actorBackPtrF0->GetOwner()->m_index44;
+    attack.m_onHitCallback80 = sub_14025aaf0;
+    attack.m_callbackUserData88 = this;
+    attack.m_userPtr90 = const_cast<BsaSpecialItem*>(item);
+    attack.m_bdmEntryId9c = -1;
+    if (m_fromNet294 != 0) attack.m_hitFlagsB4 |= 0x40000;
+    if ((m_runnerFlags18 & 0x80000) || attack.m_shape00.m_type00 == 1) reinterpret_cast<unsigned int&>(attack.m_padD4) |= 1;
+    Hit::GetInstancePtr()->AddAttack(attack, 0);
+    return 0;
+}
+
+void ShotVfxOwner::GetMatrix(Eva::EmMatrix& out) const {
+    if (m_actor08 != nullptr) {
+        out = m_actor08->m_worldMat80;
+        out.Row(3) = m_actor08->m_basePos20;
+    }
+}
+
+void ShotVfxOwner::vf10(Eva::EmVector& out) {
+    out = m_actor08 != nullptr ? m_actor08->m_prevDir60 : -Eva::EmMathConst::vZ;
+}
+
+// The model of the fighter.
+int ShotVfxOwner::vf14() {
+    if (m_actor08 != nullptr && m_actor08->GetOwner() != nullptr) return m_actor08->GetOwner()->m_stats0b0.m_model0c;
+    return -1;
+}
+
+int ShotVfxOwner::vf06(void* arg) {
+    if (m_actor08 != nullptr) return m_actor08->GetBoneNodeIndex(static_cast<int>(reinterpret_cast<std::intptr_t>(arg)));
+    return -1;
+}
+
+void ShotVfxOwner::GetNodeLocalPosition(Eva::EmVector& out, unsigned int node) {
+    if (m_actor08 != nullptr && static_cast<int>(node) >= 0) {
+        Eva::EmMatrix matrix = m_actor08->m_worldMat80;
+        out = matrix.Row(3);
+    }
+}
+
+void ShotVfxOwner::vf09(void* out, unsigned int node) {
+    if (m_actor08 != nullptr && static_cast<int>(node) >= 0) {
+        const Eva::EmMatrix matrix(m_actor08->m_worldMat80);
+        Eva::EmVector* rotation = static_cast<Eva::EmVector*>(out);
+        SetRotationFromBasis(rotation, &matrix);
+    }
+}
+
+void ShotVfxOwner::vf02(void* out, unsigned int node) {
+    if (m_actor08 != nullptr && static_cast<int>(node) >= 0) *static_cast<Eva::EmMatrix*>(out) = m_actor08->m_worldMat80;
+}
+
+// How far the effect reaches: from where the shot began to where it is.
+void ShotVfxOwner::vf15(Eva::EmVector& out) {
+    out = Eva::EmMathConst::vOne;
+    if (m_actor08 != nullptr) out.z *= Length(m_actor08->m_prevPos40 - m_actor08->m_basePos20);
+}
+
+Vfx::EffectSfix32 ShotVfxOwner::GetMotionStep() {
+    Vfx::EffectSfix32 step;
+    step.value = static_cast<int>(Common::GetFrameDelta() * (60.0f * 65536.0f));
+    if (m_actor08 != nullptr) step.value = m_actor08->m_vfxOwnerD0.m_currentTime28 - m_actor08->m_vfxOwnerD0.m_previousTime2c;
+    return step;
+}
+
+void ShotVfxOwner::vf11(Eva::EmVector& out) {
+    out = -Eva::EmMathConst::vY;
+}
+
+int ShotVfxOwner::IsVisible() {
+    Mob* owner = m_actor08->GetOwner();
+    if (owner != nullptr) {
+        if (!BattleUtil::IsInBattle(owner)) return 0;
+        if (owner->vf65()) return 0;
+        if (!owner->IsOnScreen()) return 0;
+        if (!owner->vf44()) return 0;
+    }
+    return 1;
+}
+
+int ShotVfxOwner::vf04() const {
+    return m_actor08 != nullptr ? m_actor08->vf14() : 0;
+}
+
+// The node of a name.
+int ShotVfxOwner::vf00(void* arg) {
+    if (m_actor08 != nullptr) {
+        const int bone = FindBoneIndex(static_cast<const char*>(arg));
+        if (bone != -1) return m_actor08->GetBoneNodeIndex(bone);
+    }
+    return -1;
 }
 
 }  // namespace Shot
