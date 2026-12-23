@@ -57,6 +57,8 @@ public:
     Sound::Handle*& FindHandle(int type, int cue);      // 0x1403823c0
 
 private:
+    int CheckPrepared(int type);
+    void PlayHandle(int type, int cue);
     typedef std::vector<Sound::Handle*> HandleList;
 
     typedef std::unordered_map<int, HandleList> HandleMap;

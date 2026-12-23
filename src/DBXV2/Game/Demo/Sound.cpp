@@ -56,8 +56,9 @@ SoundPlayer::~SoundPlayer() {
     Release();
 }
 
-const SoundEventFile::Event* SoundEventFile::GetEvents() const {
-    if (num <= 0 || offset < sizeof(SoundEventFile)) return nullptr;
+inline const SoundEventFile::Event* SoundEventFile::GetEvents() const {
+    if (num <= 0) return nullptr;
+    if (offset < sizeof(SoundEventFile)) return nullptr;
     return reinterpret_cast<const Event*>(reinterpret_cast<const char*>(this) + offset);
 }
 
@@ -66,8 +67,8 @@ int SoundPlayer::IsLoaded() const {
     return g_1415681f0->ArePendingBanksEmpty();
 }
 
-int SoundPlayer::IsPrepared(int type) {
-    if (static_cast<unsigned int>(type) >= NUM_TYPES) return 0;
+// GUESS: a body of its own, because the game has IsPrepared as a function and expands it in Play.
+__forceinline int SoundPlayer::CheckPrepared(int type) {
     auto found = m_handles.find(type);
     if (found != m_handles.end()) {
         for (auto it = found->second.begin(), end = found->second.end(); it != end; ++it) {
@@ -76,6 +77,11 @@ int SoundPlayer::IsPrepared(int type) {
         }
     }
     return 1;
+}
+
+int SoundPlayer::IsPrepared(int type) {
+    if (static_cast<unsigned int>(type) < NUM_TYPES && CheckPrepared(type)) return 1;
+    return 0;
 }
 
 void SoundPlayer::SetPaused(int type, int paused, int fade_ms) {
@@ -89,16 +95,21 @@ void SoundPlayer::SetPaused(int type, int paused, int fade_ms) {
     }
 }
 
-void SoundPlayer::Play(int type, int cue) {
+// GUESS: likewise, expanded in Update.
+__forceinline void SoundPlayer::PlayHandle(int type, int cue) {
     if (static_cast<unsigned int>(type) >= NUM_TYPES) return;
     Sound::Handle*& handle = FindHandle(type, m_prepared[type]);
     if (!handle) return;
-    if (m_prepared[type] >= 0 && IsPrepared(type)) {
+    if (m_prepared[type] >= 0 && CheckPrepared(type)) {
         SetPaused(type, 0, 0);
         m_prepared[type] = -1;
     } else {
         handle->PlayCue(cue, 0, 0, 0, 0);
     }
+}
+
+void SoundPlayer::Play(int type, int cue) {
+    PlayHandle(type, cue);
 }
 
 void SoundPlayer::Release() {
@@ -169,7 +180,7 @@ void SoundPlayer::Update(float delta) {
     const SoundEventFile::Event* event = &file->GetEvents()[m_next];
     while (event->frame <= frame) {
         // Leaves out what is late by more than five frames.
-        if (frame - event->frame <= 5 && event->cue >= 0) Play(0, event->cue);
+        if (frame - event->frame <= 5 && event->cue >= 0) PlayHandle(0, event->cue);
         ++m_next;
         if (m_next >= file->num) break;
         event = &file->GetEvents()[m_next];
