@@ -1110,6 +1110,22 @@ discoveries = ["#1962: Show is exact when it returns the flags: retail leaves th
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/HudSub_08"
+band = 4
+reason = "AddAttack is 0xa27 bytes with four jump tables and six string comparisons; AddLine has a list, strings and texts (#1963)"
+deferred_reason = "GetArrow: retail expands string append(const string&) into append(pointer, count), ours calls it; += and append give the same code. AddLine: exact size, registers of the list size and one lea. AddAttack: same branches, tables and strings, other registers from the prologue on."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Block 0x1401ccff0-0x1401d07a4, member of HudCockpit with 0x518 bytes; constructor and destructor calls in HudCockpit give the class and its size. 0x1401cd0f0, 0x1401ce470 and 0x1401cffa0 in the block are std::wstring members. 0x1401ce4f0 uses the global 0x141568310, is unread and only declared. 0x1401d07b0 belongs to HudSub_34."
+scope_functions = ["0x1401ccff0", "0x1401cd0a0", "0x1401cd150", "0x1401cd420", "0x1401cd4e0", "0x1401cd560", "0x1401cd5e0", "0x1401cd820", "0x1401cd8f0", "0x1401ce320", "0x1401ce3e0", "0x1401d0150"]
+class_recovery = "partial"
+recovery_notes = "All members have an offset; +0x20 is only set by the constructor. No RTTI, all names are guesses. 0x1401ce4f0, which writes the icon text of a line, stays unread."
+behavior = "Log of the last 14 attacks: finds the icon for the input of an attack, with other icons for some skills and characters, adds a line for it and places the texts from the newest line down."
+elapsed_hours = 0.1
+discoveries = ["inline_level 2 is needed: without it Clear is not expanded in Reset (100% to 5%)", "AddAttack: unsigned buttons and case 9 before case 7 give the retail comparisons and block order; an extra split of the hidden check moved the string code away from retail and was not kept", "AddLine: a conditional expression for the dropped count gives the retail cmov; a local for the list size lowered the score to 15% and was not kept"]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/HudSub_34"
 band = 4
 reason = "#1953: 18 functions, the largest with 1840 bytes, two jump tables."

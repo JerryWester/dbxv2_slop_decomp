@@ -10,6 +10,7 @@
 #include "Game/Battle/HudSub_05.h"
 #include "Game/Battle/HudSub_06.h"
 #include "Game/Battle/HudSub_07.h"
+#include "Game/Battle/HudSub_08.h"
 #include "Game/Battle/HudSub_09.h"
 #include "Game/Battle/HudSub_11.h"
 #include "Game/Battle/HudSub_12.h"
@@ -62,7 +63,6 @@ struct HudSub_01 {  // dtor sub_1401b3f90
 static_assert(sizeof(HudSub_01) == 0x30, "element size");
 struct HudSub_03 { HudSub_03(); ~HudSub_03(); unsigned char m_data[0x920]; };  // sub_1401e3e40
 struct HudSub_04 { HudSub_04(); ~HudSub_04(); unsigned char m_data[0x110]; };  // sub_1401e3f50
-struct HudSub_08 { HudSub_08(); ~HudSub_08(); unsigned char m_data[0x518]; };  // sub_1401cd0a0
 struct HudSub_10 { HudSub_10(); ~HudSub_10(); unsigned char m_data[0x2a0]; };  // sub_1401ea650
 struct HudSub_15 { HudSub_15(); ~HudSub_15(); unsigned char m_data[0x28]; };  // sub_1401b3fe0
 typedef HudCutinSspEnemyManager HudSub_16;
