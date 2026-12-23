@@ -324,3 +324,23 @@ Found while finishing the state units (#1429 to #1444), all with cl 19.16:
   in the function body differs from the same expression in an inline helper.
 - `float ticks = 1.0f / rate * 60.0f;` used as `ticks * 2.0f` in two branches:
   cl folds one branch to `* 120.0f` and keeps an `addss` in the other.
+
+## Small loops and limits in the battle display (DBXV2 `HudSub_*`)
+
+Found in the members of `HudCockpit` (#1936, #1954, #1960), all with cl 19.16.
+Each point names one unit as evidence:
+
+- **`for (int i = 0; i < sizeof(a) / sizeof(a[0]); ++i)`**, a signed index and an
+  unsigned count, keeps a copy loop: cl unrolls it by eight with a 32-bit counter
+  and closes it with `jb`. With an unsigned index cl expands the loop completely
+  (`HudSub_22::GetRange`, exact).
+- **An `unsigned char` counter** keeps a small loop that clears arrays at one
+  element per step. With an `int` counter cl unrolls it completely into larger
+  stores (constructor of `HudSub_07`, exact).
+- **`x <= limit ? x : limit` gives `cmovg`**, `x < limit ? x : limit` gives
+  `cmovge`. The values are the same, so the instruction shows which comparison
+  the source has (`HudSub_02::Update`, exact).
+- **`i >= first && i <= last`** becomes one subtraction, an unsigned compare and
+  `ja`. With `i < end` the compare uses the count instead of the last index
+  (`HudSub_02::Draw`; the range test is as in retail, but the function is still
+  partial because two registers are exchanged).
