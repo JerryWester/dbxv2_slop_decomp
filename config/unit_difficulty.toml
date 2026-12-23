@@ -2429,6 +2429,22 @@ deferred_reason = "FindCustomSkillSet (0x1402c5870, 16 percent) differs in the m
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Common/CharaResourceBase"
+band = 4
+reason = "Claim #2128: 30 functions, the largest 0x65c bytes, with a hash table, strings, exception cleanup and a loading state machine."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All members between CharaSub798 and CmnCharaResource except LoadVoiceBank 0x140298f90 (left out, only declared), 0x140296f2e to 0x140297323 (chained parts of 0x140296ef0 by the unwind table, not read) and 0x140297330 and 0x140297780 (container code shared with other classes). 0x14029d910 is ModelPartSet::ReleaseLod: it follows the methods of that class and Poll calls it, although this unit expands its own small functions."
+scope_functions = ["0x1402975b0", "0x140297810", "0x140297880", "0x140297910", "0x1402979e0", "0x140297ac0", "0x140298090", "0x1402980b0", "0x1402980f0", "0x140298140", "0x140298150", "0x140298200", "0x140298240", "0x1402982a0", "0x140298300", "0x140298650", "0x1402986b0", "0x1402988b0", "0x140298b20", "0x140298d30", "0x140299490", "0x140299750", "0x140299770", "0x140299840", "0x140299860", "0x1402999b0", "0x140299ac0", "0x14029a120", "0x14029a4d0", "0x14029a700"]
+class_recovery = "partial"
+recovery_notes = "Named CharaUnk30 in the source, CharaResourceBase in the RTTI. The layout of 0x1a0 bytes is complete; +0xd0 is a CharaResourceParam, which an exact Setup proves. Its members +0x30 and +0x34 are only copied. LoadVoiceBank is missing."
+behavior = "Loads the files a character is built from: the .bcs, the skeleton of the wanted level of detail (<name>_000<level>.esk), motions, the .amk, the lip animation and two sound banks. An avatar takes each body part from the part set its look names; a part of the accessory set with flag 4 goes before it, and accessories with that flag stay on the other parts. A change of the level loads the new skeleton and models first and releases the old level afterwards. With quality flag 0x400 several characters share the resource and Unload waits for the last one."
+elapsed_hours = 0.4
+deferred_reason = "CreateParts 0x14029a120 (94.42 %) differs in one place: retail hashes the first byte of the number of a part set in another register, so four instructions stand in another order. Tried without gain: a reference as loop variable, an iterator loop, the lookup of the avatar written out, early exits."
+discoveries = ["The loop over the 32 colors is unrolled completely by v141; in the constructor the loop instead of memset also makes the other -1 members use a register.", "The search for the dot in the path is rfind with a string, not find_last_of.", "Sound banks: fighter * 2 + 3 for sounds and + 4 for the voice; with +0x108 set they start at 0x22d, 0x249 or 0x265 by +0x10c."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Common/CharaSub798"
 band = 3
 reason = "Claim #2120: the lip movements of a character, 12/14 exact. Found while sorting the functions between CharaAttach and CharaMaterialController."
@@ -19139,11 +19155,11 @@ band = 2
 reason = "Loops over ten part resources and a list of attached models. Claim #2132."
 scope_reviewed = true
 layout_known = true
-scope_notes = "0x14029cf00..0x14029d90f, all methods of the class between ModelPartResource and MaterialCallbackCaller. 0x14029d910 works on another type and belongs to CharaResourceBase."
-scope_functions = ["0x14029cf00", "0x14029cf50", "0x14029cfc0", "0x14029d020", "0x14029d0c0", "0x14029d180", "0x14029d1f0", "0x14029d2a0", "0x14029d2b0", "0x14029d350", "0x14029d470", "0x14029d580", "0x14029d6e0", "0x14029d790", "0x14029d850"]
+scope_notes = "0x14029cf00..0x14029d90f, all methods of the class between ModelPartResource and MaterialCallbackCaller. 0x14029d910 works on another type and belongs to CharaResourceBase. #2128: 0x14029d910 is a method of this class after all (ReleaseLod): it goes over the same ten parts and the same list."
+scope_functions = ["0x14029cf00", "0x14029cf50", "0x14029cfc0", "0x14029d020", "0x14029d0c0", "0x14029d180", "0x14029d1f0", "0x14029d2a0", "0x14029d2b0", "0x14029d350", "0x14029d470", "0x14029d580", "0x14029d6e0", "0x14029d790", "0x14029d850", "0x14029d910"]
 class_recovery = "partial"
-recovery_notes = "The class has no RTTI, so its name and all member names are guesses. The layout is complete: ten owned ModelPartResource and one owned list of AttachResource, 0x60 bytes. The first 0x14 bytes of the costume entry are open. ModelPartResource::GetModel is folded with AttachResource::GetSkeleton at 0x14029aee0."
-behavior = "The models of one costume: loads the ten body parts and the attached models, changes their level of detail, updates them, and puts its parts in the place of the ones the character shows. A part can take over the model of the part it replaces."
+recovery_notes = "The class has no RTTI, so its name and all member names are guesses. The layout is complete: ten owned ModelPartResource and one owned list of AttachResource, 0x60 bytes. The first 0x14 bytes of the costume entry are open. ModelPartResource::GetModel is folded with AttachResource::GetSkeleton at 0x14029aee0. #2128: CharaPartSet in Chara.h was the same class and is replaced by it."
+behavior = "The models of one costume: loads the ten body parts and the attached models, changes their level of detail, updates them, and puts its parts in the place of the ones the character shows. A part can take over the model of the part it replaces. #2128: Releases one level of detail of all models."
 discoveries = ["#2132: all 15 functions are exact.", "IsReady asks for the id of the model that is not loaded and drops it, probably what is left of a debug message."]
 
 [[unit]]

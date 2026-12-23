@@ -4,6 +4,7 @@
 #include <string>
 #include <unordered_map>
 #include <vector>
+#include "Game/Battle/CharacterFileTable.h"
 #include "Game/Common/CharaAnimation.h"
 #include "Game/Common/CharaAttach.h"
 #include "XG/Api.h"
@@ -80,6 +81,9 @@ struct CharaSub798;
 struct CharaRange7a8;
 struct CharaPartModel;
 struct CharaDataAttach;
+struct CharaDataPart;
+struct CharaDataPartSet;
+struct CharaDataPartVariant;
 struct CharaColor;
 struct CharaUnk30;
 class ModelPartSet;
@@ -282,6 +286,25 @@ public:
 // Character resource (the constructor's owner argument).
 struct CharaResourceParam;
 
+// Load request passed to CharaUnk30 slot 0 (QuestNpcModel builds it on the
+// stack). GUESS: names.
+struct CharaResourceParam {
+    CharaResourceParam(int chara = -1, int costume = 0, int flags = 0)
+        : m_chara00(chara), m_costume04(costume), m_unk08(flags), m_unk0c(0x80), m_unk28(0), m_unk2c(0), m_unk30(0), m_unk34(-1), m_unk38(0),
+          m_unk3c(-1) {}
+    int m_chara00;
+    int m_costume04;
+    int m_unk08;                // quality of the models; 0x400: several Chara share the resource
+    int m_unk0c;                // request flags of the files
+    std::vector<int> m_list10;  // part sets to load
+    int m_unk28;                // not 0: an avatar wears all parts of m_costume04
+    int m_unk2c;                // not 0: loads part set 0x122 too
+    int m_unk30;
+    int m_unk34;
+    int m_unk38;                // not 0: takes the sound banks of m_unk3c
+    int m_unk3c;
+};
+
 // RTTI CharaResourceBase (vtable dat_140f9da88, 0x1a0 bytes): the character
 // files a Chara is built from. GUESS: slot names.
 struct CharaUnk30 {
@@ -299,31 +322,77 @@ struct CharaUnk30 {
     int RemoveColorFade(XG::Eva::IEmColorFadeEngine* const& engine);  // 0x14027ad60
     void Release();                             // sub_140299840
     void* Func8090(int kind);                   // sub_140298090
-    void* Func8140();                           // sub_140298140 (GUESS: the shared animations of the characters)
+    void* Func8140();                           // 0x140298140 the animations of the lips
     ModelPartSet* Func8150(int index);          // sub_140298150
-    void Func7910(int index, CharaSub370** models);  // sub_140297910 (vf26)
-    void Func79E0(int index, CharaSub370** models, int a, int b);  // sub_1402979e0 (vf27)
+    int Func7910(int index, CharaSub370** models);  // sub_140297910 (vf26)
+    int Func79E0(int index, CharaSub370** models, int a, int b);  // sub_1402979e0 (vf27)
+    const void* FindModelSpec();                // 0x1402980b0 the row of the character in char_model_spec.cms
+    const void* GetAmkFile();                   // 0x1402980f0
+    int GetSoundBank(int plain);                // 0x140298240
+    int GetVoiceBank(int plain);                // 0x1402982a0
+    void LoadLipAnimation(int chara);           // 0x1402986b0
+    void LoadAmkFile();                         // 0x140298b20
+    void LoadSoundBank(int bank);               // 0x140298d30, below 0: the one of the fighter
+    void LoadVoiceBank(int bank);               // 0x140298f90, only declared
+    void ReleaseSoundBanks();                   // 0x140299770
 
+    enum State {
+        STATE_EMPTY = 0,
+        STATE_LOAD = 1,           // the first files
+        STATE_CHANGE_LOD = 2,     // the skeleton of another level of detail
+        STATE_WAIT = 3,           // the models, motions and sounds
+        STATE_CHANGE_WAIT = 4,
+        STATE_SKELETON = 5,
+        STATE_CHANGE_SKELETON = 6,
+        STATE_CHANGE_FINISH = 7,  // releases the models of the old level
+        STATE_LOADED = 8,
+        STATE_UNLOAD_LATER = 9,   // once the last Chara is gone
+    };
+
+private:
+    struct PartLoad;
+    struct AttachLoad;
+
+    void ChangePartQuality();        // both expanded in Poll
+    void ChangeAvatarPartQuality();
+    int IsLoaded();                  // 0x140299860
+    int CreateSkeletons();           // 0x1402999b0
+    int CreateAvatarParts();         // 0x140299ac0
+    int CreateParts();               // 0x14029a120
+    void FindAttachments(std::vector<AttachLoad>* out, ModelPartSet* set, int quality, int request);  // 0x14029a4d0
+    void GetAvatarPart(PartLoad* out, unsigned int part, int quality, int request);                   // 0x14029a700
+
+public:
     const CharaDataFile* m_data;                // +0x008
-    unsigned char m_pad010[0x20];
-    std::unordered_map<int, ModelPartSet*> m_part_sets;  // +0x030
-    unsigned char m_pad070[0x10];
-    XG::Eva::Skeleton* m_skeletons[5];          // +0x080
+    Battle::CharacterFileTable m_files;         // +0x010
+    std::unordered_map<int, ModelPartSet*> m_part_sets;  // +0x030 by number, owned
+    ModelPartSet* m_extra_parts;                // +0x070 part set 0x122, GUESS: what m_unk40 of Chara moves
+    XG::Eva::Skeleton* m_default_skeleton;      // +0x078 when no level is wanted
+    XG::Eva::Skeleton* m_skeletons[4];          // +0x080 one per level of detail
+    XG::Eva::Skeleton* m_default_unka0;         // +0x0a0
     XG::Eva::Skeleton* m_unka8[4];              // +0x0a8
-    int m_unkc8;                                // +0x0c8
+    int m_unkc8;                                // +0x0c8 number of the fighter, -1: none; avatars: the entry
     unsigned char m_pad0cc[0x04];
-    int m_chara_code;                           // +0x0d0
-    int m_unkd4;                                // +0x0d4 (vf28 passes it to slot 26)
-    unsigned char m_pad0d8[0x24];
-    int m_has_unka8;                            // +0x0fc
-    unsigned char m_pad100[0x1c];
-    int m_index;                                // +0x11c
+    CharaResourceParam m_param;                 // +0x0d0 of Setup
+    // Older names of three members of m_param that Chara.cpp and
+    // MainSystem.cpp still use.
+    __declspec(property(get = GetCharaCode)) int m_chara_code;
+    __declspec(property(get = GetCostume)) int m_unkd4;
+    __declspec(property(get = GetHasExtraParts)) int m_has_unka8;
+    int GetCharaCode() const { return m_param.m_chara00; }
+    int GetCostume() const { return m_param.m_costume04; }
+    int GetHasExtraParts() const { return m_param.m_unk2c; }
+    int m_quality;                              // +0x110 flags of the models
+    int m_request;                              // +0x114
+    int m_wanted_lod;                           // +0x118
+    int m_index;                                // +0x11c level of detail of the models
     short m_colors120[0x20];                    // +0x120 color of each set (vf131), -1: none
     int m_costume;                              // +0x160
-    unsigned char m_pad164[0x08];
-    int m_state16c;                             // +0x16c, 8 once loaded
+    int m_sound_bank;                           // +0x164 -1: none
+    int m_voice_bank;                           // +0x168 -1: none
+    int m_state16c;                             // +0x16c State, 8 once loaded
     int m_instance_count;                       // +0x170
-    unsigned char m_pad174[0x2c];
+    XG::Monitor m_monitor;                      // +0x178
 };
 
 // Offset-addressed character data (owner +0x08). Zero offsets mean "absent".
@@ -408,7 +477,13 @@ struct CharaDataPartLink {
 
 // An accessory of a part (0x48 bytes).
 struct CharaDataPartVariant {
-    unsigned char m_pad00[0x42];
+    enum {
+        FLAG_ALWAYS = 1 << 2,  // GUESS: an avatar shows it on parts of other sets too
+    };
+
+    unsigned char m_pad00[0x18];
+    unsigned int flags;         // +0x18
+    unsigned char m_pad1c[0x26];
     unsigned short link_count;  // +0x42
     unsigned int links_offset;  // +0x44
 
@@ -473,9 +548,18 @@ private:
 
 struct CharaDataPartSet {
     unsigned char m_pad00[0x14];
-    unsigned short part_count;  // +0x14
-    unsigned char m_pad16[0x02];
-    unsigned int part_offset;   // +0x18
+    unsigned short part_count;       // +0x14
+    unsigned short variant_count;    // +0x16
+    unsigned int part_offset;        // +0x18
+    unsigned int variants_offset;    // +0x1c accessories of no part
+
+    const CharaDataPartVariant* GetVariant(unsigned int i) const {
+        if (i >= variant_count) {
+            return nullptr;
+        }
+        unsigned int offset = i * 0x48 + variants_offset;
+        return offset ? reinterpret_cast<const CharaDataPartVariant*>(reinterpret_cast<const char*>(this) + offset) : nullptr;
+    }
 
     const CharaDataPart* GetPart(unsigned int i) const {
         if (i >= part_count) {
@@ -768,25 +852,6 @@ struct CharaSub738 {
     std::vector<int> m_list;
     int m_unk18;
     int m_unk1c;
-};
-
-// Load request passed to CharaUnk30 slot 0 (QuestNpcModel builds it on the
-// stack). GUESS: names.
-struct CharaResourceParam {
-    CharaResourceParam(int chara, int costume, int flags = 0)
-        : m_chara00(chara), m_costume04(costume), m_unk08(flags), m_unk0c(0x80), m_unk28(0), m_unk2c(0), m_unk30(0), m_unk34(-1), m_unk38(0),
-          m_unk3c(-1) {}
-    int m_chara00;
-    int m_costume04;
-    int m_unk08;
-    int m_unk0c;
-    std::vector<int> m_list10;
-    int m_unk28;
-    int m_unk2c;
-    int m_unk30;
-    int m_unk34;
-    int m_unk38;
-    int m_unk3c;
 };
 
 // How the materials of the models are drawn, and two values of the root.

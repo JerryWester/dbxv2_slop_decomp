@@ -174,6 +174,15 @@ void ModelPartSet::Clear() {
     m_attachments.clear();
 }
 
+void ModelPartSet::ReleaseLod(int lod) {
+    for (int i = 0; i < PART_NUM; ++i) {
+        if (m_parts[i] != nullptr) m_parts[i]->ReleaseLod(lod);
+    }
+    for (std::list<AttachResource*>::iterator it = m_attachments.begin(), end = m_attachments.end(); it != end; ++it) {
+        if (*it != nullptr) (*it)->ReleaseLod(lod);
+    }
+}
+
 }  // namespace Common
 }  // namespace Game
 }  // namespace XG

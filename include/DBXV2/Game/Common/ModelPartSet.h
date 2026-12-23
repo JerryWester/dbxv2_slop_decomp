@@ -56,6 +56,7 @@ public:
     void LoadPart(int part, const ModelPartData* data, int quality, int request_flags);           // 0x14029d6e0
     void ChangePartQuality(int part, const ModelPartData* data, int quality, int request_flags);  // 0x14029d790
     void Clear();                                  // 0x14029d850
+    void ReleaseLod(int lod);                      // 0x14029d910
 
 private:
     friend struct CharaUnk30;  // the materials of all parts, 0x14027abd0 and 0x14027ad60
