@@ -1185,10 +1185,7 @@ private:
     // What an animation shows now. GUESS: name.
     XG::Eva::AnimationSequencer* GetSequencer(short index) {
         CharaAnimation* anim = vf104(index);
-        if (anim != nullptr) {
-            return anim->m_current;
-        }
-        return nullptr;
+        return anim != nullptr ? anim->GetCurrent() : nullptr;
     }
     void SyncAnimation(int body, int index);
     void SyncAnimations();

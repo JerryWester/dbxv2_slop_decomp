@@ -55,6 +55,7 @@ public:
     void SetLoop(int enable, float start, float end);
     int Calculate(float rate);
     void Update(float rate);
+    Eva::AnimationSequencer* GetCurrent() const { return m_current; }
 
     Eva::AnimationSequencer* m_current;       // +0x08
     void* m_unknown10;
