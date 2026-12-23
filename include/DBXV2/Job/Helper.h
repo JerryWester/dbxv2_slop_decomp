@@ -1,6 +1,10 @@
 #pragma once
 #include <list>
 
+// The Windows headers define interface as struct; HandlePrefix has a member with that name.
+#pragma push_macro("interface")
+#undef interface
+
 namespace XG {
 namespace Job {
 struct QueuePrefix;
@@ -50,3 +54,5 @@ protected:
 };
 }  // namespace Job
 }  // namespace XG
+
+#pragma pop_macro("interface")

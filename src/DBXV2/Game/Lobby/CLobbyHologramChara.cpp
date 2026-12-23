@@ -12,9 +12,7 @@
 namespace XG {
 namespace Job {
 
-// 0x1404a7110. In the game a pointer to a member of this class has 16 bytes,
-// because Job::Helper is a second base (+0x360); ILobbyChara.h does not show
-// that base yet, so here the pointer has 8 bytes and the body differs.
+// 0x1404a7110. Job::Helper is the second base of the characters, so the pointer has 16 bytes.
 template HandlePrefix* Helper::RegisterJob<Game::Lobby::CLobbyHologramChara>(
     QueuePrefix* queue, Game::Lobby::CLobbyHologramChara* receiver,
     void (Game::Lobby::CLobbyHologramChara::*callback)(HandlePrefix*), void* owner);

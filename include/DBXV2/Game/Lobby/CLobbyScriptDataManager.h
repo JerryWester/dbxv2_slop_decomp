@@ -14,6 +14,9 @@ public:
     CLobbyScriptDataManager();
     virtual ~CLobbyScriptDataManager();
 
+    const void* sub_14042d170(int id);  // 0x14042d170, not reviewed; for the script of a character
+    const void* sub_14041a4f0();        // 0x14041a4f0 (folded), not reviewed
+
 private:
     struct MapVal1 { std::string s; };
     struct MapVal2 { std::string s; int x; };

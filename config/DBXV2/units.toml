@@ -4922,7 +4922,31 @@ complete = true
 [[unit]]
 name = "Game/Lobby/ILobbyNpc"
 complete = true
-functions = ["0x1404a8e90", "0x1404a8f40", "0x1404a9020", "0x1404a9060"]
+inline_level = 2
+functions = [
+    "0x1404a8d10",
+    "0x1404a8df0",
+    "0x1404a8e90",
+    "0x1404a8f40",
+    "0x1404a8fd0",
+    "0x1404a9020",
+    "0x1404a9060",
+    "0x1404a90c0",
+    "0x1404a90d0",
+    "0x1404a90e0",
+    "0x1404a90f0",
+    "0x1404a9100",
+    "0x1404a9110",
+    "0x1404a9230",
+    "0x1404a9420",
+    "0x1404a9430",
+    "0x1404a9440",
+    "0x1404a9770",
+    "0x1404a9780",
+    "0x1404a9790",
+    "0x1404a97a0",
+    "0x1404a97d0",
+]
 
 [[unit]]
 name = "Game/Lobby/ILobbyObject"
@@ -6166,6 +6190,7 @@ functions = [
 
 [[unit]]
 name = "Game/Lobby/CLobbyStatueChara"
+complete = true
 functions = [
     "0x1404b0e10",
     "0x1404b0ef0",
@@ -6223,6 +6248,7 @@ functions = [
 
 [[unit]]
 name = "Game/Lobby/LobbyTVManager"
+complete = true
 functions = [
     "0x140006220",
     "0x140006230",
@@ -6464,6 +6490,7 @@ functions = [
 
 [[unit]]
 name = "Game/Lobby/CLobbyHologramChara"
+complete = true
 functions = [
     "0x1404a7110",
     "0x1404a71f0",

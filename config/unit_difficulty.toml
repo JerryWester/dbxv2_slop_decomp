@@ -10778,18 +10778,18 @@ discoveries = ["Claim #379 matched 2/4 functions (25/1593 bytes) on attempt 1 wi
 [[unit]]
 module = "DBXV2"
 name = "Game/Lobby/ILobbyNpc"
-band = 2
-reason = "Issue #380: DBXV2 prospective exploration rank 1 (non-generated; ready=0; band 2, effort 10.17). All 4 functions (ctor, dtor, deleting-dtor, vf02; 455/455 bytes) match 100% exact across 2 attempts with MSVC v141 (19.16.27054, /Ob1)."
+band = 3
+reason = "Issues #380 and #2171: the characters that stand in the lobby, ILobbyNpc and CLobbyNpc. 22/22 exact."
 scope_reviewed = true
 layout_known = true
-scope_notes = "All 4 listed XG::Game::Lobby::ILobbyNpc functions reviewed (0x1404a8e90 ctor, 0x1404a8f40 dtor, 0x1404a9020 deleting-dtor, 0x1404a9060 vf02). ILobbyNpc inherits ILobbyChara (0xbe0 bytes) and adds 0x60 bytes (total 0xc40): int m_unkbe0=6 (+0xbe0), int m_unkbe4=10 (+0xbe4), two owned polymorphic pointers m_unkbe8/m_unkbf0 (+0xbe8/+0xbf0), int m_unkbf8=-1 (+0xbf8), and two std::string members m_unkc00 (+0xc00) and m_unkc20 (+0xc20). Additional ILobbyNpc virtual methods (e.g. vf03 at 0x1404a9800) remain outside this TU."
-scope_functions = ["0x1404a8e90", "0x1404a8f40", "0x1404a9020", "0x1404a9060"]
+scope_functions = ["0x1404a8d10", "0x1404a8df0", "0x1404a8e90", "0x1404a8f40", "0x1404a8fd0", "0x1404a9020", "0x1404a9060", "0x1404a90c0", "0x1404a90d0", "0x1404a90e0", "0x1404a90f0", "0x1404a9100", "0x1404a9110", "0x1404a9230", "0x1404a9420", "0x1404a9430", "0x1404a9440", "0x1404a9770", "0x1404a9780", "0x1404a9790", "0x1404a97a0", "0x1404a97d0"]
+scope_notes = "0x1404a8d10 to 0x1404a97f5 without three functions, unread: 0x1404a9800 (slot 3, uses CUniValue), 0x1404a9f50 (the job that calls it) and 0x1404a9480 (calls the closed 0x140494940). CLobbyNpc is in this unit because its constructor expands the one of ILobbyNpc."
 class_recovery = "partial"
-recovery_notes = "4/4 listed functions (455/455 bytes) match 100% exact with verified 1-to-1 relocation identities (sub_140485800=ILobbyChara::ILobbyChara, dat_1410a1050=??_7ILobbyNpc, XG::Game::Lobby::ILobbyChara::vf19, sub_140041a50=std::string::_Tidy_deallocate, sub_140485cf0=ILobbyChara::~ILobbyChara, __imp_?HeapFree@XG@@YAXPEAX@Z). Base ILobbyChara layout (0xbe0 bytes), owned pointer concrete types at +0xbe8/+0xbf0, and additional virtual methods remain unrecovered."
-behavior = "Lobby NPC base class: ctor constructs ILobbyChara, initializes state integers (6, 10, -1), nulls two owned polymorphic pointers, and clears m_unkc00; vf02 and ~ILobbyNpc delete and null m_unkbf0 then m_unkbe8 and call ILobbyChara::vf19(); deleting destructor frees via XG::HeapFree."
-elapsed_hours = 0.05
-iterations = 2
-discoveries = ["Claim #380 matched 4/4 functions (455/455 bytes) across 2 attempts with v141: ILobbyNpc() (163), ~ILobbyNpc() (144), ??_GILobbyNpc (60), and vf02() (88). Attempt 2 wrote cleanup inline in ~ILobbyNpc() since /Ob1 does not inline non-inline vf02(). Elapsed is claim-to-verification wall time, not active labor."]
+recovery_notes = "Sizes 0xc40 and 0xc70. +0xbe8 is a CLobbyScriptFileLoader (its constructor 0x14042c950 sets that vtable). Which of the two classes a method belongs to follows from the member it uses and is a guess, as are the names. The type at +0xbf0, the numbers of the state at +0xbe0 and +0xc40 to +0xc60 are open."
+behavior = "LoadScript takes the script of a number from CLobbyScriptDataManager, starts a loader for it, drops the script that ran and sets the state to 0. Create makes the character through slot 18 of ILobbyChara, then registers its jobs in the sections 7, 9, 11, 12 and, if it has an AI, 2. StopAi stops the AI and resets its speed factor."
+elapsed_hours = 0.14
+iterations = 9
+discoveries = ["Claim #380 matched 4/4 functions (455/455 bytes) across 2 attempts with v141: ILobbyNpc() (163), ~ILobbyNpc() (144), ??_GILobbyNpc (60), and vf02() (88). Attempt 2 wrote cleanup inline in ~ILobbyNpc() since /Ob1 does not inline non-inline vf02(). Elapsed is claim-to-verification wall time, not active labor.", "#2171: ILobbyChara.h now has Job::Helper as a base at +0x360, as in RTTI. Pointers to members of the characters have 16 bytes with it, which makes RegisterJob of CLobbyNpc, CLobbyStatueChara and CLobbyHologramChara exact.", "#2171: a local struct of ints gets the stack cookie, the same struct with a constructor does not (Create, 0x1404a9230). The order of its stores comes from a default constructor followed by single assignments, the id last."]
 
 [[unit]]
 module = "DBXV2"
@@ -13183,17 +13183,16 @@ scope_functions = ["0x140484e50", "0x140484e80", "0x140484f00", "0x140484f40", "
 module = "DBXV2"
 name = "Game/Lobby/CLobbyHologramChara"
 band = 3
-reason = "Issue #1805: the character shown as a hologram in the lobby. All but the job registration exact."
+reason = "Issue #1805: the character shown as a hologram in the lobby. 8/8 exact."
 scope_reviewed = false
 layout_known = true
 scope_notes = "0x1404a7310 (avatar entries) and 0x1404a74d0, 0x1404a76b0, 0x1404a7cb0 (lobby camera) are left out and were not read."
-blockers = ["RegisterJob (0x1404a7110) needs the base Job::Helper at +0x360 in ILobbyChara.h, which waits for #1710: with a second base a member pointer has 16 bytes, as in retail; with the present single base it has 8."]
 class_recovery = "partial"
 recovery_notes = "Size and members +0xbe0..+0xc14 are typed; the block at +0xbec is only known to be cleared. Slots 10, 34, 35 and 52 of the vtable are shared with CLobbyStatueChara. sub_1404908b0 is declared here but belongs to ILobbyChara."
 behavior = "Starts at scale 1; once the model is there it plays one of three standing motions (or motion 500), enters the scripted state and sets its bounds from radius, height and scale. Its job updates it each frame unless the photo menu is open: loading steps, a changed scale put on the node B_C_Base, and the first set-up of the model. Draws the model when it is visible."
 elapsed_hours = 0.6
 iterations = 9
-discoveries = ["Unlike ILobbyChara the unit matches with the default /Ob1.", "The scaled radius has to be assigned to m_center.w as a member: a helper with shuffles turns every vector copy of the function into movups/movdqu.", "IChara slots with placeholder signatures can be called through a struct of function pointers; an array of slots loads the pointer into a register first."]
+discoveries = ["Unlike ILobbyChara the unit matches with the default /Ob1.", "The scaled radius has to be assigned to m_center.w as a member: a helper with shuffles turns every vector copy of the function into movups/movdqu.", "IChara slots with placeholder signatures can be called through a struct of function pointers; an array of slots loads the pointer into a register first.", "#2181: RegisterJob (0x1404a7110) is exact since ILobbyChara.h has Job::Helper as a base at +0x360 (#2171)."]
 scope_functions = ["0x1404a7110", "0x1404a71f0", "0x1404a7260", "0x1404a72b0", "0x1404a77c0", "0x1404a79a0", "0x1404a79c0", "0x1404a7a50"]
 
 [[unit]]
@@ -13232,17 +13231,16 @@ scope_functions = ["0x1404abdc0", "0x1404abe70", "0x1404abee0", "0x1404abf60", "
 module = "DBXV2"
 name = "Game/Lobby/CLobbyStatueChara"
 band = 3
-reason = "Issue #1815: the character shown as a statue in the lobby, sibling of CLobbyHologramChara. All but the job registration exact."
+reason = "Issue #1815: the character shown as a statue in the lobby, sibling of CLobbyHologramChara. 8/8 exact."
 scope_reviewed = false
 layout_known = true
 scope_notes = "0x1404b0fb0 is excluded, 0x1404b1170 reaches the lobby camera, 0x1404b0c30 and 0x1404b0cd0 before the class use the save system: not claimed, not read. The slots 10, 34, 35 and 52 are shared with CLobbyHologramChara."
-blockers = ["RegisterJob (0x1404b0e10) needs the base Job::Helper at +0x360 in ILobbyChara.h, which waits for #1710: with a second base a member pointer has 16 bytes, as in retail; with the present single base it has 8."]
 class_recovery = "partial"
 recovery_notes = "Size and members +0xbe0..+0xc20 are typed; the block at +0xbec is only known to be cleared and +0xc18 is a pointer handed to slot 47 of the model once."
 behavior = "Like the hologram: once the model is there it plays its standing motion (0x74 for the character TOK, otherwise 0), enters the scripted state and sets its scaled bounds; its job updates it unless the photo menu is open, puts a changed scale on the node B_C_Base and does the first set-up of the model."
 elapsed_hours = 0.3
 iterations = 2
-discoveries = ["The random number is still drawn although there is one motion: a constant table with one entry leaves the call and folds the index.", "The three map entries at 0x1404b1250 were one function."]
+discoveries = ["The random number is still drawn although there is one motion: a constant table with one entry leaves the call and folds the index.", "The three map entries at 0x1404b1250 were one function.", "#2179: RegisterJob (0x1404b0e10) is exact since ILobbyChara.h has Job::Helper as a base at +0x360 (#2171)."]
 scope_functions = ["0x1404b0e10", "0x1404b0ef0", "0x1404b0f60", "0x1404b1250", "0x1404b1440", "0x1404b1450", "0x1404b1460", "0x1404b14f0"]
 
 [[unit]]

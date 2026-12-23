@@ -8,6 +8,7 @@
 #include "Game/Common/CharaIk.h"
 #include "Game/Lobby/CharaAi.h"
 #include "Game/Lobby/LobbyCharaAction.h"
+#include "Job/Helper.h"
 
 namespace XG {
 struct MapPhysicsWorld;
@@ -356,13 +357,36 @@ struct LobbyCharaResource {
     void sub_140416cc0();  // 0x140416cc0
 };
 
+// GUESS: the names. What a character is made from (slot 18).
+struct LobbyCharaCreateParam {
+    LobbyCharaCreateParam()
+        : m_kind00(0), m_id04(-1), m_unk08(0), m_mapId0c(-1), m_isCurrentMap10(0), m_unk14(0), m_unk18(-1),
+          m_unk1c(-1) {}
+
+    int m_kind00;
+    int m_id04;
+    int m_unk08;
+    int m_mapId0c;
+    int m_isCurrentMap10;
+    int m_unk14;
+    int m_unk18;  // -1: none
+    int m_unk1c;
+};
+
 class ILobbyObjectLayoutFixer {
 public:
     virtual ~ILobbyObjectLayoutFixer() {}
 };
 
-// Retail puts Job::Helper and ILobbyObject between these two classes.
-class ILobbyChara : public ILobbyObjectLayoutFixer {
+// The place of ILobbyObject, the first base of ILobbyChara in RTTI: its own header still has other
+// names for the slots and members that ILobbyChara shares with it.
+class ILobbyCharaObjectPart : public ILobbyObjectLayoutFixer {
+public:
+    unsigned char m_pad008[0x358];     // +0x008
+};
+static_assert(sizeof(ILobbyCharaObjectPart) == 0x360, "Job::Helper is at +0x360");
+
+class ILobbyChara : public ILobbyCharaObjectPart, public Job::Helper {
 public:
     ILobbyChara();
     virtual ~ILobbyChara();
@@ -384,7 +408,7 @@ public:
     virtual void vf15();
     virtual void vf16();                                      // 0x140491140
     virtual int vf17();                                       // 0x14048f500 whether it is ready on the current map
-    virtual void vf18();                                      // 0x140488530
+    virtual void vf18(const LobbyCharaCreateParam& param);    // 0x140488530, not reviewed
     virtual void vf19();                                      // 0x140487ac0
     virtual void vf20();                                      // 0x14048a620 called when the model is there
     virtual void vf21();                                      // 0x14048b290 resets the character
@@ -595,7 +619,7 @@ public:
     bool IsFlag1() const { return (m_flags3c8 & 1) != 0; }  // GUESS: the position is not taken from the ground object
     int IsAirborne() const { return (m_flags3b4 & LOBBY_CHARA_AIRBORNE) != 0; }
 
-    unsigned char m_pad008[0x378];     // +0x008
+    unsigned char m_pad378[0x8];       // +0x378
     int m_unk380;                      // +0x380 the id of the character
     unsigned char m_pad384[0x14];      // +0x384
     int m_unk398;                      // +0x398
