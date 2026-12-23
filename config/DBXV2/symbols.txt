@@ -11933,7 +11933,7 @@
 0x140266e70 0x50 ??_G?$MapSound@UStageSoundHandle@Battle@Game@XG@@VMapSoundSource@4@@XG@@UEAAPEAXI@Z kind=func  # medium
 0x140266ec0 0x31 ??_GMapSoundLayoutFixer@XG@@UEAAPEAXI@Z kind=func  # medium
 0x140266f00 0x32 sub_140266f00 kind=leaf
-0x140266f40 0x2d sub_140266f40 kind=func
+0x140266f40 0x2d ?SetGate@StageGateMarks@Battle@Game@XG@@QEAAXHHH@Z kind=func
 0x140266f6d 0x80 frag_140266f6d kind=frag
 0x140266fed 0x13 frag_140266fed kind=frag
 0x140267000 0x11 sub_140267000 kind=leaf
@@ -12076,7 +12076,7 @@
 0x14026ceb0 0x155 sub_14026ceb0 kind=func
 0x14026d005 0x5c frag_14026d005 kind=frag
 0x14026d061 0x12 frag_14026d061 kind=frag
-0x14026d080 0x6e sub_14026d080 kind=func
+0x14026d080 0x6e ?SetState@StageGateMarks@Battle@Game@XG@@QEAAXPEBVMapObject@4@H@Z kind=func
 0x14026d100 0x5e XG::MapDrawCallbackFunctor<class_XG::Game::Battle::Stage>::vf01 kind=func  # guess
 0x14026d160 0x44 sub_14026d160 kind=func
 0x14026d1b0 0x58 sub_14026d1b0 kind=func

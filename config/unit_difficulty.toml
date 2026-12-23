@@ -12357,6 +12357,23 @@ elapsed_hours = 0.5401654469444445
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/StageGate"
+band = 2
+reason = "Two members of the battle's stage that keep the state of a warp gate (#2341)."
+deferred_reason = "SetGate has the size and calls of the target. The end and the beginning of the stage list are in the other registers, and the gate is in r14 instead of r15 while the target saves r14 without using it. Needed is evidence for the variable behind r14."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x140266f40", "0x14026d080"]
+scope_notes = "Claim #2341. 0x140266f40 and 0x14026d080 only; the other members of the stage are not reviewed."
+class_recovery = "partial"
+recovery_notes = "Only the nine gate records at +0x930 are laid out; class name is a guess."
+behavior = "Sets a warp gate closed or open in the gate table and, if it is in the loaded stage, on its map object."
+elapsed_hours = 0.17
+iterations = 5
+discoveries = ["1/2 exact (#2341). The search takes the record's address first and asks a checked getter for the object; a checked getter for the record loses the running pointer.", "SetGate: nested conditions, early returns, a helper for the stage list and an object variable set to null first all give the same 84.91 %."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/StageGateTable"
 band = 3
 reason = "17 small table functions over two fixed arrays; the open ones differ in registers and unrolling (#2334)."

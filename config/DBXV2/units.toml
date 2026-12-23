@@ -6325,6 +6325,10 @@ complete = true
 functions = ["0x14019ab00", "0x14019b400"]
 
 [[unit]]
+name = "Game/Battle/StageGate"
+functions = ["0x140266f40", "0x14026d080"]
+
+[[unit]]
 name = "Game/Battle/StageGateTable"
 functions = [
   "0x14014abb0", "0x14014ad10", "0x14014ae20", "0x14014ae80",
