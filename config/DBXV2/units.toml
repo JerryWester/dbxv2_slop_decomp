@@ -6414,6 +6414,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/HudModel"
+complete = false
+functions = [
+  "0x1401daa60", "0x1401daa70", "0x1401daa80", "0x1401dadc0",
+  "0x1401dadd0", "0x1401dadf0", "0x1401dae20", "0x1401dae90",
+  "0x1401dafc0",
+]
+
+[[unit]]
 name = "Game/Battle/IDemo"
 complete = true
 functions = [

@@ -13555,6 +13555,21 @@ discoveries = ["Claim #437 matched 2/2 functions (1220/1220 bytes) on attempt 1 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/HudModel"
+band = 2
+reason = "#1930: 9 functions, the largest with 821 bytes, a matrix from rotation, scale and place written out."
+deferred_reason = "#1930: HudModel::Draw has the calculation and calls of retail with other registers and another order of the products of the rotation; the form of the exact QuatToMatrix of xgcore is closer than one with sums."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1930: two classes without RTTI between HudSub_13 and HudOverLimit: the model of three files and a derived class that places it; the derived functions that only forward are jumps. Called by functions of the battle display only; which object holds it is not proven, so the names are guesses. Folded with functions of other classes and therefore not listed: 0x1401db030 (the test of the files, also called by many menus), 0x1401dae00 (sets the scale), 0x1401dae10 (empty update) and 0x140022660 (getter of the object)."
+scope_functions = ["0x1401daa60", "0x1401daa70", "0x1401daa80", "0x1401dadc0", "0x1401dadd0", "0x1401dadf0", "0x1401dae20", "0x1401dae90", "0x1401dafc0"]
+class_recovery = "partial"
+recovery_notes = "#1930: sizes 0x38 and 0x70 follow from the fields used, not from an allocation. No constructor is known."
+behavior = "Makes a model from an object, a texture and a material file as they are loaded, and draws it with a rotation, scale and place when its flag is set."
+elapsed_hours = 0.04
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/HudScouter/ObjectInfo"
 band = 3
 reason = "Claim #1224, C143/C147/C149: actual ObjectInfo family construction and ordinary/scalar-deleting lifetime; shared opaque HUD member plus real SDK vector/wstring ownership and EH raise band3. Clean3/4 normal219/468B partial accepted by coordinator; no provider bodies or global naming fixes."
