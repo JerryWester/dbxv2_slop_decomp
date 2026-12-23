@@ -10,6 +10,10 @@ class LogOggy {
 public:
     virtual ~LogOggy();
 
+    // GUESS: names. Expanded in LogView, defined there.
+    unsigned int GetLineNum();
+    void SetLines(unsigned int first, unsigned int last);
+    void SetAlpha(float alpha);
 private:
     friend class LogScrollView;  // C677: owned caller's inlined reset/handle access
     friend class LogView;

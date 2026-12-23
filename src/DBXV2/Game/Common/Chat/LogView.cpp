@@ -6,13 +6,6 @@ namespace std {
 extern template basic_string<wchar_t>& basic_string<wchar_t>::assign(const wchar_t*);
 }
 
-namespace {
-struct OggyManagerABI;
-struct OggyManagerVTableABI {
-    void* unreviewed_slots0_24[25];
-    void (*slot25)(OggyManagerABI*, void*);
-};
-struct OggyManagerABI { const OggyManagerVTableABI* table; };
 struct OggyValueABI {
     unsigned int type;
     unsigned int unknown04;
@@ -22,25 +15,81 @@ struct OggyValueABI {
 };
 static_assert(sizeof(OggyValueABI) == 0x20, "owned tagged stride");
 static_assert(offsetof(OggyValueABI, number) == 0x10, "owned numeric value");
-struct OggyObjectABI;
-struct OggyObjectVTableABI {
-    void* unreviewed_slot0;
-    void (*slot1)(OggyObjectABI*);
-    void* unreviewed_slots2_5[4];
-    void (*slot6)(OggyObjectABI*);
-    void (*slot7)(OggyObjectABI*);
-    void* unreviewed_slots8_37[30];
-    void (*slot38)(OggyObjectABI*, unsigned __int64, OggyValueABI*,
-                   int, const OggyValueABI*);
+// GUESS: interfaces of the provider, as in LogWindow.cpp. Only the slots used
+// here have a signature.
+class WindowObject {
+public:
+    virtual void vf00() = 0;
+    virtual void vf01() = 0;  // one step
+    virtual void vf02() = 0;
+    virtual void vf03() = 0;
+    virtual void vf04() = 0;
+    virtual void vf05() = 0;
+    virtual void vf06() = 0;  // begin
+    virtual void vf07() = 0;  // end
+    virtual void vf08() = 0;
+    virtual void vf09() = 0;
+    virtual void vf10() = 0;
+    virtual void vf11() = 0;
+    virtual void vf12() = 0;
+    virtual void vf13() = 0;
+    virtual void vf14() = 0;
+    virtual void vf15() = 0;
+    virtual void vf16() = 0;
+    virtual void vf17() = 0;
+    virtual void vf18() = 0;
+    virtual void vf19() = 0;
+    virtual void vf20() = 0;
+    virtual void vf21() = 0;
+    virtual void vf22() = 0;
+    virtual void vf23() = 0;
+    virtual void vf24() = 0;
+    virtual void vf25() = 0;
+    virtual void vf26() = 0;
+    virtual void vf27() = 0;
+    virtual void vf28() = 0;
+    virtual void vf29() = 0;
+    virtual void vf30() = 0;
+    virtual void vf31() = 0;
+    virtual void vf32() = 0;
+    virtual void vf33() = 0;
+    virtual void vf34() = 0;
+    virtual void vf35() = 0;
+    virtual void vf36() = 0;
+    virtual void vf37() = 0;
+    virtual void vf38(unsigned __int64 id, OggyValueABI* result, int count, const OggyValueABI* arguments) = 0;
 };
-struct OggyObjectABI { const OggyObjectVTableABI* table; };
-static_assert(offsetof(OggyManagerVTableABI, slot25) == 0xc8, "owned release slot");
-static_assert(offsetof(OggyObjectVTableABI, slot6) == 0x30, "owned begin slot");
-static_assert(offsetof(OggyObjectVTableABI, slot7) == 0x38, "owned end slot");
-static_assert(offsetof(OggyObjectVTableABI, slot38) == 0x130, "owned invoke slot");
-}
+class WindowManager {
+public:
+    virtual void vf00() = 0;
+    virtual void vf01() = 0;
+    virtual void vf02() = 0;
+    virtual void vf03() = 0;
+    virtual void vf04() = 0;
+    virtual void vf05() = 0;
+    virtual void vf06() = 0;
+    virtual void vf07() = 0;
+    virtual void vf08() = 0;
+    virtual void vf09() = 0;
+    virtual void vf10() = 0;
+    virtual void vf11() = 0;
+    virtual void vf12() = 0;
+    virtual void vf13() = 0;
+    virtual void vf14() = 0;
+    virtual void vf15() = 0;
+    virtual void vf16() = 0;
+    virtual void vf17() = 0;
+    virtual void vf18() = 0;
+    virtual void vf19() = 0;
+    virtual void vf20() = 0;
+    virtual void vf21() = 0;
+    virtual void vf22() = 0;
+    virtual void vf23() = 0;
+    virtual void vf24() = 0;
+    virtual void vf25(WindowObject* window) = 0;
+};
 
-extern "C" void* sub_140790710();
+WindowManager* sub_140790710();
 
 namespace XG { namespace Game { namespace Sound {
 // Established game-owned contract, as in the verified ScrollView/TtlSoundUtil.
@@ -64,6 +113,30 @@ void sub_1402a25b0(LogOggy* object, const wchar_t* text);
 void sub_1401be840(wchar_t* output, std::size_t count, const wchar_t* format, ...);
 const wchar_t* sub_1402e5260(const wchar_t* text, int first, int second,
                             int third, int fourth);
+
+// GUESS: small operations of LogOggy that are expanded here; their values are
+// locals of their own, as the stack of the two functions below shows.
+inline unsigned int LogOggy::GetLineNum() {
+    OggyValueABI result;
+    static_cast<WindowObject*>(m_handle)->vf38(m_unknown30, &result, 0, nullptr);
+    return static_cast<unsigned int>(result.number);
+}
+
+inline void LogOggy::SetLines(unsigned int first, unsigned int last) {
+    OggyValueABI values[2];
+    values[0].type = 4;
+    values[0].number = static_cast<double>(first);
+    values[1].type = 4;
+    values[1].number = static_cast<double>(last);
+    static_cast<WindowObject*>(m_handle)->vf38(m_unknown28, nullptr, 2, values);
+}
+
+inline void LogOggy::SetAlpha(float alpha) {
+    OggyValueABI argument;
+    argument.type = 4;
+    argument.number = static_cast<double>(alpha);
+    static_cast<WindowObject*>(m_handle)->vf38(m_unknown48, nullptr, 1, &argument);
+}
 
 LogView::LogView() {
     m_log_oggy.m_handle = nullptr;
@@ -91,8 +164,7 @@ void LogView::sub_1402a27b0() {
     m_capacity = 0;
     m_revision = 0;
     if (m_log_oggy.m_handle) {
-        auto* manager = static_cast<OggyManagerABI*>(sub_140790710());
-        manager->table->slot25(manager, m_log_oggy.m_handle);
+        sub_140790710()->vf25(static_cast<WindowObject*>(m_log_oggy.m_handle));
         m_log_oggy.m_handle = nullptr;
     }
     m_log_oggy.m_unknown10 = 0;
@@ -111,24 +183,17 @@ void LogView::sub_1402a2ad0(void* context, int value, void* extra) {
     m_logger = static_cast<Logger*>(extra);
     m_capacity = 0;
     m_revision = m_logger->sub_1402a44e0() - 1U;
-    auto* object = static_cast<OggyObjectABI*>(m_log_oggy.m_handle);
-    object->table->slot6(object);
-    std::wstring text;
-    text = dat_140f9ed78;
+    static_cast<WindowObject*>(m_log_oggy.m_handle)->vf06();
+    std::wstring text(dat_140f9ed78);
     m_capacity = 0;
     for (;;) {
         sub_1402a25b0(&m_log_oggy, text.c_str());
-        OggyValueABI result;
-        object = static_cast<OggyObjectABI*>(m_log_oggy.m_handle);
-        object->table->slot38(object, m_log_oggy.m_unknown30, &result, 0, nullptr);
-        if (static_cast<unsigned int>(result.number) > 1U) break;
+        if (m_log_oggy.GetLineNum() > 1U) break;
         ++m_capacity;
         text.append(dat_140f9ed88, 8);
     }
-    object = static_cast<OggyObjectABI*>(m_log_oggy.m_handle);
-    object->table->slot38(object, m_log_oggy.m_unknown10, nullptr, 0, nullptr);
-    object = static_cast<OggyObjectABI*>(m_log_oggy.m_handle);
-    object->table->slot7(object);
+    static_cast<WindowObject*>(m_log_oggy.m_handle)->vf38(m_log_oggy.m_unknown10, nullptr, 0, nullptr);
+    static_cast<WindowObject*>(m_log_oggy.m_handle)->vf07();
 }
 
 void LogView::sub_1402a3790(float transition) {
@@ -143,19 +208,17 @@ void LogView::sub_1402a3790(float transition) {
                 }
                 unsigned int start;
                 unsigned int lines;
-                // The getter may reenter the view: observe capacity after it returns.
-                unsigned int available = m_logger->sub_1402a4550();
-                if (available >= m_capacity) {
+                if (m_logger->sub_1402a4550() >= m_capacity) {
+                    start = m_logger->sub_1402a4550() - m_capacity;
                     lines = m_capacity;
-                    start = m_logger->sub_1402a4550() - lines;
                 } else {
                     start = 0;
                     lines = m_logger->sub_1402a4550();
                 }
-                for (std::size_t i = 0; i < blank_lines; ++i) {
+                for (unsigned int i = 0; i < blank_lines; ++i) {
                     text.append(dat_140f9eda0, 4);
                 }
-                for (std::size_t i = 0; i < lines; ++i, ++start) {
+                for (unsigned int i = 0; i < lines; ++i, ++start) {
                     unsigned char color[4];
                     m_logger->sub_1402a44f0(color, static_cast<int>(start));
                     wchar_t formatted[8];
@@ -171,32 +234,16 @@ void LogView::sub_1402a3790(float transition) {
                 }
                 text = sub_1402e5260(text.c_str(), 28, 1, -1, -1);
                 sub_1402a25b0(&m_log_oggy, text.c_str());
-                OggyValueABI values[2];
-                auto* object = static_cast<OggyObjectABI*>(m_log_oggy.m_handle);
-                object->table->slot38(object, m_log_oggy.m_unknown30, values, 0, nullptr);
-                unsigned int count = static_cast<unsigned int>(values[0].number);
-                if (count > 2U) {
-                    values[0].type = 4;
-                    values[0].number = 0.0;
-                    values[1].type = 4;
-                    values[1].number = static_cast<double>(count - 2U);
-                    object = static_cast<OggyObjectABI*>(m_log_oggy.m_handle);
-                    object->table->slot38(object, m_log_oggy.m_unknown28, nullptr, 2, values);
-                }
-                object = static_cast<OggyObjectABI*>(m_log_oggy.m_handle);
-                object->table->slot38(object, m_log_oggy.m_unknown40, nullptr, 0, nullptr);
+                unsigned int count = m_log_oggy.GetLineNum();
+                if (count > 2U) m_log_oggy.SetLines(0, count - 2U);
+                static_cast<WindowObject*>(m_log_oggy.m_handle)->vf38(m_log_oggy.m_unknown40, nullptr, 0, nullptr);
                 Sound::CreateAndPlayCue(0, 9, -1, nullptr, nullptr, nullptr,
                                         nullptr, -1.0f, 0, 0, 0);
             }
         }
-        OggyValueABI argument;
-        argument.type = 4;
-        argument.number = static_cast<double>(transition);
-        auto* object = static_cast<OggyObjectABI*>(m_log_oggy.m_handle);
-        object->table->slot38(object, m_log_oggy.m_unknown48, nullptr, 1, &argument);
+        m_log_oggy.SetAlpha(transition);
         if (m_log_oggy.m_handle) {
-            object = static_cast<OggyObjectABI*>(m_log_oggy.m_handle);
-            object->table->slot1(object);
+            static_cast<WindowObject*>(m_log_oggy.m_handle)->vf01();
         }
     }
 }
