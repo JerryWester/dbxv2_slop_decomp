@@ -18236,6 +18236,39 @@ discoveries = ["#1788: the table 0x1414bf2c8 has two cue names, ..._30_tokipedia
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/OsqViewParam"
+band = 4
+reason = "#2321: 19 functions; Copy has 0xb56 bytes with six expanded string assignments."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#2321: RTTI gives the class without a parent, vtable 0x1410db9b0 with the destructor only; size 0x1328. 0x14063bae0 is left open: it destroys a range of entries for the vector (library code). 0x14063d9d0 and 0x14063b170 are not read; by their call lists down to the leaves they have no indirect calls, no use of the guarded globals and only string, heap and vector code, so they count as the destructor and the assignment of the vector at +0x198 of a chapter."
+scope_functions = [
+    "0x14063b830",
+    "0x14063ba50",
+    "0x14063bb20",
+    "0x14063bc30",
+    "0x14063bc90",
+    "0x14063c7f0",
+    "0x14063c920",
+    "0x14063cb40",
+    "0x14063cf60",
+    "0x14063cf70",
+    "0x14063cf80",
+    "0x14063cf90",
+    "0x14063cfa0",
+    "0x14063cfb0",
+    "0x14063cfd0",
+    "0x14063cfe0",
+    "0x14063d050",
+    "0x14063d070",
+    "0x14063d090",
+]
+class_recovery = "partial"
+recovery_notes = "#2321: 16/19 exact. Copy 7.76% (0.62 aligned, 5 bytes longer: other registers and an induction variable at the start of the string instead of +0x10), GetProgress 88.43% (one register pair and the order of the two divisions), GetTotalProgress 17.49% (0.5 aligned: retail does two chapters a step; a written pair loop was worse). The entry loops need an iterator beside a counted index; an index alone is vectorized, a range loop compares pointers. GUESS: all names. The meaning of the flags at +0x74 of a chapter and +0 of items and entries is not known beyond that they count as done."
+behavior = "Holds the texts and the progress of ten chapters of the offline story quests for their screens, copies them, and works out the progress of one chapter or of all in thousandths: 700 for the chapter and its items, 300 for its entries, or all thousand for one kind if the other is missing."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/PartnerCustomize"
 band = 3
 reason = "Issue #476: DBXV2 prospective exploration rank 1165 (band 3, effort 16.57, low confidence). Both listed destructor functions match 100% exact (2/2, 731/731 bytes, 20/20 relocations verified) in 4 compiles."

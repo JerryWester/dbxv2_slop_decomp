@@ -9540,6 +9540,16 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Menu/OsqViewParam"
+complete = false
+functions = [
+  "0x14063b830", "0x14063ba50", "0x14063bb20", "0x14063bc30", "0x14063bc90",
+  "0x14063c7f0", "0x14063c920", "0x14063cb40", "0x14063cf60", "0x14063cf70",
+  "0x14063cf80", "0x14063cf90", "0x14063cfa0", "0x14063cfb0", "0x14063cfd0",
+  "0x14063cfe0", "0x14063d050", "0x14063d070", "0x14063d090",
+]
+
+[[unit]]
 name = "Game/Menu/PartnerCustomize"
 complete = true
 functions = ["0x140646b90", "0x140646e90", "0x14064aba0"]
