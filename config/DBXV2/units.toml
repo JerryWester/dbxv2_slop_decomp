@@ -909,6 +909,11 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/LobbyPreload"
+complete = true
+functions = ["0x1404bdae0", "0x1404bdb30", "0x1404bdba0", "0x1404bdbd0", "0x1404bdbe0"]
+
+[[unit]]
 name = "Game/Menu/CharaBg"
 complete = true
 inline_level = 2

@@ -8726,6 +8726,22 @@ deferred_reason = "Lifetime bodies are implemented and exact; remaining native p
 
 [[unit]]
 module = "DBXV2"
+name = "Game/LobbyPreload"
+band = 2
+reason = "Claim #2257: 5 functions, the largest 0xc6 bytes. New unit from RTTI."
+scope_reviewed = true
+layout_known = true
+scope_notes = "RTTI XG::Game::LobbyPreload, vtable 0x1410a3388 with the deleting destructor only. The object is 0x20 bytes: the vtable and a vector of file handles. The instance pointer is 0x14158ba00. 0x1404bdcb0, which fills the vector, is not part of the unit and was not read."
+scope_functions = ["0x1404bdae0", "0x1404bdb30", "0x1404bdba0", "0x1404bdbd0", "0x1404bdbe0"]
+class_recovery = "partial"
+recovery_notes = "5/5 exact. The names of the members are guesses. Open: 0x1404bdcb0."
+behavior = "Holds the handles of files that stay loaded for the lobby. UserApp makes a new object (an old one is deleted first) and removes it; the lobby phases fetch it. The destructor gives every file back."
+elapsed_hours = 0.1
+iterations = 1
+discoveries = ["#2257: all five exact in the first build."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Lobby/AIBehaviorAction"
 band = 2
 reason = "Issue #1761: the lobby AI behaviour that plays one action, with its base IAiBehavior. 7/8 exact."

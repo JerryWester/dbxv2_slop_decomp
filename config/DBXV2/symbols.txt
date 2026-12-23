@@ -22645,10 +22645,10 @@
 0x1404bd680 0x268 ?PlayAtPlace@VfxManager@Lobby@Game@XG@@SAXHPEBD@Z kind=func
 0x1404bd8f0 0x1eb sub_1404bd8f0 kind=func
 0x1404bdae0 0x50 ??_GLobbyPreload@Game@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1404bdb30 0x6f XG::Game::LobbyPreload::LobbyPreload_ctor_or_dtor_1 kind=func  # guess
-0x1404bdba0 0x2a sub_1404bdba0 kind=func
-0x1404bdbd0 0x8 sub_1404bdbd0 kind=leaf
-0x1404bdbe0 0xc6 sub_1404bdbe0 kind=func
+0x1404bdb30 0x6f ?Create@LobbyPreload@Game@XG@@SAXXZ kind=func  # guess
+0x1404bdba0 0x2a ?Destroy@LobbyPreload@Game@XG@@SAXXZ kind=func
+0x1404bdbd0 0x8 ?GetInstance@LobbyPreload@Game@XG@@SAPEAV123@XZ kind=leaf
+0x1404bdbe0 0xc6 ?ReleaseFiles@LobbyPreload@Game@XG@@QEAAXXZ kind=func
 0x1404bdcb0 0x3f sub_1404bdcb0 kind=func
 0x1404bdcef 0x1688 frag_1404bdcef kind=frag
 0x1404bf377 0x20 frag_1404bf377 kind=frag
