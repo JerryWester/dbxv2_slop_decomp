@@ -13866,6 +13866,23 @@ deferred_reason = "Update is complete in behavior: retail sets the visible flag 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/HudSub_14"
+band = 3
+reason = "#1947: 13 functions, the largest with 1668 bytes of expanded string code."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1947: member of HudCockpit at +0x1ac38, 0x220 bytes, no RTTI. All functions from 0x1401caad0 to 0x1401cbb73; the callers are HudCockpit and DemoResult."
+scope_functions = ["0x1401caad0", "0x1401cabb0", "0x1401cac00", "0x1401cac80", "0x1401cad60", "0x1401cae00", "0x1401cae30", "0x1401cae40", "0x1401caef0", "0x1401cafa0", "0x1401cb220", "0x1401cb2d0", "0x1401cb4f0"]
+class_recovery = "partial"
+recovery_notes = "#1947: 13 bodies written, 12 exact. The real class name is unknown; the unit has the name of the placeholder. The three last entries of the part table are never used here; who sets +0x00 is open."
+behavior = "A title (message RES_STR_29_000, colored) with up to three lines that DemoResult fills, shows and hides. The texts follow the nodes of the sprites; the sprites repeat from frame 50 at frame 99 until the end is requested and are finished at frame 149."
+elapsed_hours = 0.25
+iterations = 16
+discoveries = ["#1947: PlaceHtml takes the position by address at both calls (with #1944).", "#1947: SetLine was tried with a named string, an assignment, an explicit length and a helper that returns the text; none expands assign."]
+deferred_reason = "SetLine: retail expands std::string::assign(const char*, size_t) in the conversion of the message name, cl 19.16 calls it; the frame and the registers follow from that, the calls and branches are the same. It is the known open question of the other units that expand assign."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/HudSub_21"
 band = 2
 reason = "#1928: 8 functions, the largest with 323 bytes."
