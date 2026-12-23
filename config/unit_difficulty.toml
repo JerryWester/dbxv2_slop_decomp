@@ -16064,6 +16064,22 @@ discoveries = ["#2169: Create (0x1404aa1a0) differs in one register: retail load
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/CLobbyTutorial"
+band = 3
+reason = "#2271: 11 functions, the largest 356 bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#2271: 0x140446450-0x1404468ff, RTTI vtable 0x141097620, base CSingleton<CLobbyTutorial>. The function in front, 0x140446120, has the name of this class only as a guess of the symbol map; it was left out unread."
+scope_functions = ["0x140446450", "0x140446480", "0x1404464c0", "0x140446560", "0x1404465e0", "0x140446640", "0x1404466e0", "0x140446710", "0x140446740", "0x140446770", "0x1404468e0"]
+class_recovery = "partial"
+recovery_notes = "#2271: 11/11 exact. The object is 0x30 bytes. The menus Tutorial, CSTutorialList and CSLobbyHudAnnounce are declared in the source with their sizes and only the members used here. All names below the classes are guesses."
+behavior = "Help of the lobby: opens one page, the list of pages or an announcement, draws and updates it, and notes when it is done. An announcement closes after a button was held for a given time and released."
+elapsed_hours = 0.08
+iterations = 8
+discoveries = ["#2271: two pointers side by side that are cleared in a constructor become one 16-byte store; two ints and a pointer give the two 8-byte stores of the game. That is evidence for the store pattern only: the types in TutorialParam stay a guess."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Lobby/CMain"
 band = 4
 reason = "Issue #441: DBXV2 prospective exploration rank 1219 (band 4, effort 31.64, low confidence; skipping Game/Menu/*, TtlBtlHudResult, TtlLoadVsCore, and Game/Common/OggyBase pending #423). Both functions (~CMain 1976B, ??_GCMain 60B; 2036/2036 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."

@@ -8274,6 +8274,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Lobby/CLobbyTutorial"
+complete = true
+functions = [
+  "0x140446450", "0x140446480", "0x1404464c0", "0x140446560",
+  "0x1404465e0", "0x140446640", "0x1404466e0", "0x140446710",
+  "0x140446740", "0x140446770", "0x1404468e0",
+]
+
+[[unit]]
 name = "Game/Lobby/CMain"
 complete = true
 functions = [
