@@ -2,6 +2,7 @@
 #include "Eva/EmCamera.h"
 #include "Eva/EmMath.h"
 #include "Eva/EmModel.h"
+#include "Game/Battle/BattleUtil.h"
 #include "Game/Battle/CameraManager.h"
 #include "Game/Battle/Command.h"
 #include "Game/Battle/Mob.h"
@@ -9,6 +10,7 @@
 #include "Game/Battle/Shot/Manager.h"
 #include <cmath>
 #include <cstring>
+#include <vector>
 #include <xmmintrin.h>
 
 // Views of what this unit reads.
@@ -58,7 +60,10 @@ struct MobUtilCombi {
 };
 XG::Eva::EmVector sub_140278eb0(const XG::Eva::EmCamera* camera, float x, float y);
 void sub_1402792a0(const XG::Eva::EmVector* dir, float* yaw, float* pitch, float* roll);
-void sub_14011e370(XG::Game::Battle::Mob* mob, XG::Eva::EmVector* velocity, XG::Eva::EmVector* accel);
+// Ends early where a ray hits something (0x1401441f0).
+struct MobUtilRayHit;
+int sub_1401441f0(const XG::Eva::EmVector* from, const XG::Eva::EmVector* to, int layers, XG::Eva::EmVector* pos,
+                  XG::Eva::EmVector* normal, MobUtilRayHit* hit);
 int sub_1401441a0(const XG::Eva::EmVector* from, XG::Eva::EmVector* to, int layers);
 void sub_140140210(void* physics, int collides);
 int sub_140290000(const char* code);
@@ -71,15 +76,51 @@ struct MobMovePair {
 extern MobMovePair g_mob_linked_moves[4];         // dat_14157fd20, filled when the game starts
 extern const MobMovePair g_mob_turned_moves[5];   // dat_140f6c658
 extern const XG::Game::Battle::MobHitEntry g_mob_guarded_hit;  // dat_140f71310
+extern float g_mob_throw_steer_cos;               // dat_141487cd4, 100 degrees
 extern float g_mob_front_cos;                     // dat_14148a268, 45 degrees
 extern float g_mob_back_cos;                      // dat_14148a26c, 105 degrees
 extern const float g_mob_ki_per_frame;            // dat_140f6889c, 10, as the next two
 extern const float g_mob_stamina_per_frame;       // dat_140f68898
 extern const float g_mob_health_per_frame;        // dat_140f68894
 
+// What a ray hit, filled by the physics library.
+struct MobUtilRayBody {
+    void Reset() {
+        m_body00 = 0xffffff;
+        m_key04 = 0xffff;
+        m_unk08 = -1;
+        m_surface0c = 0;
+        m_unk10 = -1;
+        m_unk18 = nullptr;
+    }
+    unsigned int m_body00;
+    unsigned short m_key04;
+    int m_unk08;
+    int m_surface0c;  // kind of ground
+    int m_unk10;
+    void* m_unk18;
+};
+struct MobUtilRayHit {
+    MobUtilRayHit() : m_unk68(nullptr) { Reset(); }
+    void Reset() {
+        m_pos00.v = _mm_setzero_ps();
+        m_normal10.v = _mm_setzero_ps();
+        m_fraction20 = 3.40282e+38f;
+        m_bodies28[0].Reset();
+        m_bodies28[1].Reset();
+    }
+    XG::Eva::EmVector m_pos00;
+    XG::Eva::EmVector m_normal10;
+    float m_fraction20;
+    MobUtilRayBody m_bodies28[2];  // the ray's own and the one that was hit
+    void* m_unk68;
+};
+
 namespace XG {
 namespace Game {
 namespace Battle {
+
+void MatrixFromQuat(Eva::EmMatrix* out, const Eva::EmQuat* quat);  // 0x140096e50
 
 namespace {
 
@@ -179,6 +220,290 @@ __forceinline int SideOf(const Mob* mob, const Eva::EmVector* dir, Eva::EmVector
 __forceinline Eva::EmVector MobStateUtil::StickDirInline(Mob* mob) {
     const MobUtilPad* pad = static_cast<const MobUtilPad*>(mob->GetPad());
     return UnitOf(sub_140278eb0(mob->vf54(), pad->m_x100, pad->m_y104));
+}
+
+namespace {
+
+// Bits of Mob::m_hitFlags1df8 (GUESS: names).
+enum {
+    THROW_TO_ALLY_OF_BASE = 0x1000,
+    THROW_TO_ALLY = 0x2000,
+    THROW_TO_POINT = 0x4000,
+    THROW_IGNORE_WALLS = 0x8000,
+    THROW_STEERED = 0x200000,
+};
+
+struct MobUtilActionInfo {
+    unsigned char m_pad00[0x20];
+    float m_gravity20;
+};
+
+namespace Throw {
+
+inline const float& Min(const float& a, const float& b) { return b < a ? b : a; }
+inline float Abs(float v) {
+    *reinterpret_cast<unsigned int*>(&v) &= 0x7fffffff;
+    return v;
+}
+inline float LengthSq(const Eva::EmVector& v) { return v.y * v.y + v.x * v.x + v.z * v.z; }
+inline float Dot(const Eva::EmVector& a, const Eva::EmVector& b) { return a.y * b.y + a.x * b.x + a.z * b.z; }
+inline Eva::EmVector Scale(float s, Eva::EmVector v) {
+    Eva::EmVector r;
+    _mm_store_ps(&r.x, _mm_mul_ps(_mm_set1_ps(s), v.v));
+    return r;
+}
+inline void AddTo(Eva::EmVector& a, const Eva::EmVector& b) { a.v = _mm_add_ps(a.v, b.v); }
+inline Eva::EmVector Add(Eva::EmVector a, Eva::EmVector b) {
+    Eva::EmVector r;
+    _mm_store_ps(&r.x, _mm_add_ps(a.v, b.v));
+    return r;
+}
+inline Eva::EmVector Splat(float s) {
+    Eva::EmVector r;
+    r.v = _mm_set1_ps(s);
+    return r;
+}
+inline void MulTo(Eva::EmVector& a, const Eva::EmVector& b) { a.v = _mm_mul_ps(a.v, b.v); }
+inline Eva::EmVector Mul(Eva::EmVector v, float s) {
+    Eva::EmVector r;
+    _mm_store_ps(&r.x, _mm_mul_ps(v.v, _mm_set1_ps(s)));
+    return r;
+}
+inline Eva::EmVector Cross(Eva::EmVector a, const Eva::EmVector& b) {
+    return Eva::EmVector(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x, a.w);
+}
+inline void Normalize(Eva::EmVector& v) {
+    float length = std::sqrt(LengthSq(v));
+    if (length != 0.0f) {
+        MulTo(v, Splat(1.0f / length));
+    }
+}
+inline Eva::EmVector Direction(Eva::EmVector v) {
+    Normalize(v);
+    return v;
+}
+inline void NormalizeXZ(Eva::EmVector& v) {
+    v.y = 0.0f;
+    float length = std::sqrt(LengthSq(v));
+    if (length != 0.0f) {
+        MulTo(v, Splat(1.0f / length));
+    }
+}
+inline Eva::EmVector Transform(const Eva::EmVector& v, const Eva::EmMatrix& m) {
+    Eva::EmVector r;
+    r.v = _mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_set1_ps(v.x), m.r[0]), _mm_mul_ps(_mm_set1_ps(v.y), m.r[1])),
+                     _mm_mul_ps(_mm_set1_ps(v.z), m.r[2]));
+    return Add(m.Row(3), r);
+}
+inline Eva::EmVector RotateY(Eva::EmVector v, float angle) {
+    float s = std::sin(angle);
+    float c = std::cos(angle);
+    const Eva::EmMatrix& identity = Eva::EmMathConst::mIdentity;
+    Eva::EmMatrix m;
+    m.Row(0) = identity.Row(0);
+    m.Row(1) = identity.Row(1);
+    m.Row(2) = identity.Row(2);
+    m.Row(3) = identity.Row(3);
+    m.m[0][0] = c;
+    m.m[0][2] = -s;
+    m.m[2][0] = s;
+    m.m[2][2] = c;
+    return Transform(v, m);
+}
+
+// A direction the fighter may be thrown in and how far it can fly that way.
+struct ThrowCandidate {
+    float m_distanceSq00;
+    Eva::EmVector m_dir10;
+};
+
+}  // namespace Throw
+
+const float THROW_ANGLES[] = {0.0f, -30.0f, 30.0f, -60.0f, 60.0f, -90.0f, 90.0f, -120.0f, 120.0f, -135.0f, 135.0f};
+const int THROW_ANGLE_COUNT = sizeof(THROW_ANGLES) / sizeof(THROW_ANGLES[0]);
+
+}  // namespace
+
+// The same steps as MobShareStateCombiStarterDamage::CalcLaunch, with the values
+// that the hit left in the fighter.
+void MobStateUtil::CalcThrow(Mob* mob, Eva::EmVector* velocity, Eva::EmVector* accel) {
+    if (mob == nullptr) return;
+    unsigned int flags = mob->m_hitFlags1df8;
+    Eva::EmVector speed;
+    speed.x = mob->m_hitTarget1dd0[0];
+    speed.y = mob->m_hitTarget1dd0[1];
+    speed.z = mob->m_hitTarget1dd0[2];
+    speed.w = 0.0f;
+
+    if ((flags & THROW_TO_POINT) != 0) {
+        int state = mob->m_sub11d0.m_state3f0;
+        if (state == MOB_STATE_DAMAGE_AIR || state == MOB_STATE_FLOAT_DOWN || state == MOB_STATE_BLOW_DOWN ||
+            state == MOB_STATE_SPIN_DOWN) {
+            if ((mob->m_flags54 & 0x30) == 0) {
+                speed = speed - mob->m_pos1a70;
+                Throw::Normalize(speed);
+                Throw::MulTo(speed, Throw::Splat(mob->m_hitSpeed1dbc));
+                speed.y = 0.0f;
+            } else {
+                speed = speed - mob->GetCenterPos();
+                Throw::Normalize(speed);
+                Throw::MulTo(speed, Throw::Splat(mob->m_hitSpeed1dbc));
+            }
+        }
+    }
+
+    if ((flags & (THROW_TO_ALLY | THROW_TO_ALLY_OF_BASE)) != 0) {
+        Mob* ally = nullptr;
+        if ((flags & THROW_TO_ALLY) != 0) {
+            ally = FindNearestAlly(mob, 1);
+        } else if ((flags & THROW_TO_ALLY_OF_BASE) != 0 && mob->m_link1e20[1] != nullptr) {
+            ally = FindNearestAlly(mob->m_link1e20[1], 1);
+        }
+        if (ally != nullptr) {
+            // Thrown in an arc that ends three units short of the ally.
+            *accel = Eva::EmVector(0.0f, 0.0f, 0.0f, 1.0f);
+            velocity->v = (ally->m_snapshot400.m_pos00 - mob->m_snapshot400.m_pos00).v;
+            if (Throw::LengthSq(*velocity) > 16.0f) {
+                velocity->v = (*velocity - Throw::Scale(3.0f, Throw::Direction(*velocity))).v;
+            }
+            float rate = Throw::LengthSq(*velocity) * (1.0f / 900.0f);
+            rate = rate < 0.0f ? 0.0f : Throw::Min(rate, 1.0f);
+            accel->y = -0.0045f - (1.0f - rate) * 0.003f;
+            float frames = (rate + 1.0f) * 60.0f;
+            float step = 1.0f / frames;
+            velocity->x = step * velocity->x;
+            velocity->z = step * velocity->z;
+            velocity->y = step * velocity->y - accel->y * 0.5f * frames;
+            return;
+        }
+    }
+
+    *velocity = mob->m_hitDir1d70;
+    Throw::NormalizeXZ(*velocity);
+    Mob* attacker = mob->m_link1e20[0];
+    if (attacker != nullptr) {
+        unsigned int moving = attacker->m_flags54 & 0x400;
+        if (moving != 0 || (flags & THROW_STEERED) != 0) {
+            // Bend the throw towards where the attacker faces or moves.
+            float weight = mob->m_hitSteer1dce * 0.01f;
+            Eva::EmVector aim = reinterpret_cast<const Eva::EmVector&>(attacker->m_dir1cd0);
+            if (moving != 0) {
+                aim = attacker->m_velocity1a90;
+                Throw::NormalizeXZ(aim);
+                weight = 0.9f;
+            }
+            if (aim.x * velocity->x + aim.y * velocity->y + aim.z * velocity->z >= g_mob_throw_steer_cos) {
+                const __m128 identity = Eva::EmMathConst::qIdentity.v;
+                aim.v = Throw::Add(*velocity, aim).v;
+                Throw::Normalize(aim);
+                Eva::EmVector turn(velocity->y * aim.z - velocity->z * aim.y,
+                                   velocity->z * aim.x - velocity->x * aim.z,
+                                   velocity->x * aim.y - velocity->y * aim.x, Throw::Dot(aim, *velocity));
+                Eva::EmQuat rotation;
+                rotation.v = _mm_add_ps(identity, _mm_mul_ps(_mm_sub_ps(turn.v, identity), _mm_set1_ps(weight)));
+                Eva::EmMatrix matrix;
+                MatrixFromQuat(&matrix, &rotation);
+                velocity->v = Throw::Transform(*velocity, matrix).v;
+            }
+        }
+    }
+    Eva::EmVector side = Throw::Cross(Eva::EmMathConst::vUp, *velocity);
+    velocity->v = Throw::Add(Throw::Mul(*velocity, speed.z), Throw::Mul(side, speed.x)).v;
+    velocity->y = speed.y + velocity->y;
+    if (speed.y > 0.0f && velocity->y <= 0.0f) {
+        velocity->y = speed.y;
+    }
+
+    if ((flags & THROW_IGNORE_WALLS) == 0 && std::fabs(Throw::Direction(*velocity).y) <= 0.5f && mob->m_hitTime1de2 > 0) {
+        // Take the direction with the longest free path.
+        std::vector<Throw::ThrowCandidate> candidates;
+        candidates.reserve(THROW_ANGLE_COUNT);
+        for (int i = 0; i < THROW_ANGLE_COUNT; ++i) {
+            Eva::EmVector turned = Throw::RotateY(*velocity, THROW_ANGLES[i] * 0.0174532924f);
+            Eva::EmVector path = Throw::Scale(static_cast<float>(mob->m_hitTime1de2), turned);
+            if (BattleUtil::IsEvent24()) {
+                path = Throw::Scale(1.3f, path);
+            }
+            int blocked = 0;
+            Eva::EmVector from = Throw::Add(mob->m_snapshot400.m_pos00, Throw::Scale(0.25f, Eva::EmMathConst::vY));
+            Eva::EmVector to = Throw::Add(from, path);
+            Eva::EmVector hitPos;
+            Eva::EmVector normal;
+            MobUtilRayHit hit;
+            if (sub_1401441f0(&from, &to, 0x1f, &hitPos, &normal, &hit) != 0) {
+                if (normal.y <= -0.9f && Throw::Abs(Throw::Direction(*velocity).y) < 0.5f) {
+                    velocity->y = Throw::Abs(velocity->y) * -1.0f;
+                    turned.y = velocity->y;
+                }
+                blocked = 1;
+            } else {
+                hitPos = to;
+            }
+            Throw::ThrowCandidate candidate;
+            candidate.m_distanceSq00 = Throw::LengthSq(hitPos - from);
+            candidate.m_dir10 = turned;
+            candidates.push_back(candidate);
+            if (blocked == 0) {
+                break;
+            }
+        }
+        float best = -1.0f;
+        for (std::vector<Throw::ThrowCandidate>::iterator it = candidates.begin(); it != candidates.end(); ++it) {
+            float distance = it->m_distanceSq00;
+            if (distance > best) {
+                *velocity = it->m_dir10;
+                best = distance;
+            }
+        }
+    }
+
+    if (Throw::Direction(*velocity).y < 0.1f) {
+        // Change the climb when the flight ends in water or close to it (surfaces 1 to 3 and 12, GUESS).
+        MobUtilRayHit hit;
+        Eva::EmVector end = Throw::Add(mob->m_snapshot400.m_pos00, Throw::Scale(static_cast<float>(mob->m_hitTime1de2), *velocity));
+        Eva::EmVector from = end;
+        Eva::EmVector down = end;
+        Eva::EmVector start = mob->m_snapshot400.m_pos00;
+        Eva::EmVector to = end;
+        Eva::EmVector hitPos;
+        Eva::EmVector normal;
+        if (sub_1401441f0(&start, &to, 0x1f, &hitPos, &normal, &hit) != 0) {
+            int surface = hit.m_bodies28[1].m_surface0c;
+            if (surface == 1 || surface == 2 || surface == 3 || surface == 0xc) {
+                from = Throw::Add(Throw::Scale(0.1f, Throw::Direction(start - hitPos)), hitPos);
+                down = start;
+            }
+        }
+        // The flight does not end below the ground.
+        down.y -= 200.0f;
+        if (sub_1401441f0(&from, &down, 0x1f, &to, &normal, &hit) != 0 && end.y <= to.y) {
+            end.x = to.x;
+            end.z = to.z;
+            end.w = to.w;
+            end.y = to.y + 0.1f;
+        }
+        Eva::EmVector above;
+        above.x = end.x;
+        above.z = end.z;
+        above.w = end.w;
+        above.y = end.y + 4.0f;
+        Eva::EmVector surfacePos;
+        Eva::EmVector surfaceNormal;
+        if (sub_1401441f0(&end, &above, 0x1f, &surfacePos, &surfaceNormal, &hit) != 0) {
+            int surface = hit.m_bodies28[1].m_surface0c;
+            if (surface == 2 || surface == 3 || surface == 0xc) {
+                if (velocity->y < 0.02f) {
+                    velocity->y = -0.03f;
+                } else if (velocity->y > 0.0f) {
+                    velocity->y *= -1.5f;
+                }
+            }
+        }
+    }
+    *accel = Eva::EmVector(0.0f, mob->m_hitGravity1ddc, 0.0f, 1.0f);
+    if (accel->y == 0.0f) {
+        accel->y = (*reinterpret_cast<MobUtilActionInfo**>(reinterpret_cast<unsigned char*>(&mob->m_sub11d0) + 0x48))->m_gravity20;
+    }
 }
 
 float MobStateUtil::CalcDamage(float attack, float amount, float defense) {
@@ -1098,7 +1423,7 @@ void MobStateUtil::ReadVelocity(Mob* mob) {
     const Eva::EmVector zero = Eva::EmMathConst::vZero;
     Eva::EmVector velocity = zero;
     Eva::EmVector accel = zero;
-    sub_14011e370(mob, &velocity, &accel);
+    CalcThrow(mob, &velocity, &accel);
     mob->m_velocity1a90 = velocity;
     mob->m_vec1aa0 = accel;
 }

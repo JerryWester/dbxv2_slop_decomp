@@ -2260,9 +2260,11 @@ private:
     unsigned char m_pad1d96[0x26];      // +0x1d96
     float m_hitSpeed1dbc;               // +0x1dbc
     float m_hitDecay1dc0;               // +0x1dc0
-    unsigned char m_pad1dc4[0x0c];      // +0x1dc4
+    unsigned char m_pad1dc4[0x0a];      // +0x1dc4
+    unsigned short m_hitSteer1dce;      // +0x1dce, percent the attacker bends the throw by
     float m_hitTarget1dd0[3];           // +0x1dd0, point the hit pulls the fighter to
-    unsigned char m_pad1ddc[0x06];      // +0x1ddc
+    float m_hitGravity1ddc;             // +0x1ddc, 0 for the one of the action
+    unsigned char m_pad1de0[0x02];      // +0x1de0
     unsigned short m_hitTime1de2;       // +0x1de2
     unsigned char m_pad1de4[0x0c];      // +0x1de4
     float m_stunFrames1df0;             // +0x1df0, length of a stamina break

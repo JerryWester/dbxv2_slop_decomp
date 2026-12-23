@@ -3332,6 +3332,7 @@ functions = [
 name = "Game/Battle/MobStateUtil"
 complete = false
 functions = [
+    "0x14011e370",
     "0x14011f1f0",
     "0x14011f210",
     "0x14011f340",

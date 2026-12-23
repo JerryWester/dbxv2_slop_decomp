@@ -23,6 +23,8 @@ struct MobPartRow {
 // Small questions about a fighter, its state or its action that the battle code shares. In the game they
 // are likely free functions; every one but those that say otherwise takes a null fighter (GUESS: names).
 struct MobStateUtil {
+    // The velocity and acceleration that the last hit throws the fighter with.
+    static void CalcThrow(Mob* mob, Eva::EmVector* velocity, Eva::EmVector* accel);  // 0x14011e370
     static float CalcDamage(float attack, float amount, float defense);  // 0x14011f1f0, percent of the attack
     // `local` gets the direction as the fighter sees it, or is null.
     static int GetSide(const Mob* mob, const Eva::EmVector* dir, Eva::EmVector* local);  // 0x14011f210

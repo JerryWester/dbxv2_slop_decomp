@@ -701,7 +701,6 @@ void MobActionFunc0F41D0(XG::Game::Battle::MobAction* action);  // sub_1400f41d0
 int MobFunc06D1B0(int id);                               // sub_14006d1b0, returns its argument
 int MobFunc279600(XG::Game::Battle::Mob* mob);           // sub_140279600
 extern const int g_mob_no_skill;                         // dat_140f6dcf8, -1
-void MobGetVelocity(XG::Game::Battle::Mob* mob, XG::Eva::EmVector* velocity, XG::Eva::EmVector* accel);  // sub_14011e370 (GUESS: name)
 int MobSweepPoint(const XG::Eva::EmVector* from, XG::Eva::EmVector* to, int layers);  // sub_1401441a0 (GUESS: name)
 int MobSkillFunc262CA0(int slot, int id, int chara);     // sub_140262ca0
 int MobSkillFunc262930(int slot, int id, int chara);     // sub_140262930
@@ -17096,7 +17095,7 @@ void Mob::StartPath(const MobPathParam* param) {
         const Eva::EmVector& zero = Eva::EmMathConst::vZero;
         if (still.x == zero.x && still.y == zero.y && still.z == zero.z && still.w == zero.w) {
             still = zero;
-            MobGetVelocity(target, &m_sub1bf0.m_velocity90, &still);
+            MobStateUtil::CalcThrow(target, &m_sub1bf0.m_velocity90, &still);
         }
         m_sub1bf0.m_ceilingb0 = target->m_owned4e0 != nullptr ? target->m_owned4e0->m_ceilingHeightb4 : 0.0f;
     }
