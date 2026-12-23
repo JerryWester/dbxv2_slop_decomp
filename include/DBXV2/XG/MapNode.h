@@ -4,9 +4,11 @@
 // slot MemberSlot<MapNode, ...> and the name string "MapNode" given to that
 // slot; all member and method names are GUESSES. Havok objects stay opaque.
 #include <cstddef>
+#include <string>
 
 #include "Eva/EmMath.h"
 #include "XG/MapCallbackFunctor.h"
+#include "XG/MapProperty.h"
 #include "XG/Monitor.h"
 
 namespace XG {
@@ -115,8 +117,18 @@ struct MapShape {
 
 // The event a node reports to the map, and the kinds it is reported for.
 struct MapEventData {
+    const MapProperties* GetAction(int index) const {
+        if (index >= 0 && m_num > index) {
+            return (m_offset ? reinterpret_cast<const MapProperties*>(reinterpret_cast<const char*>(this) + m_offset)
+                             : nullptr) + index;
+        }
+        return nullptr;
+    }
+
     int m_unknown0;
-    unsigned int m_flags;  // +0x4
+    unsigned int m_flags;   // +0x4
+    int m_num;              // +0x8
+    unsigned int m_offset;  // +0xc, of the actions
 };
 
 // Head of a node's record in the map file.
@@ -183,7 +195,14 @@ class MapNode {
 public:
     // Something attached to the node; found by index.
     struct Attachment {
-        unsigned char m_unknown00[0x20];
+        struct Resource {
+            void* m_unknown00;
+            const int* m_data;  // +0x08, a record of the map file
+        };
+
+        MapNode* m_node;             // +0x00
+        const Resource* m_resource;  // +0x08
+        unsigned char m_unknown10[0x10];
     };
 
     void Wake(int notify, int deferred);                 // 0x14032a740
@@ -281,7 +300,7 @@ public:
 
     MapObject* m_object;         // +0x000
     MapPhysicsWorld* m_physics;  // +0x008
-    unsigned char m_unknown010[8];
+    const std::string* m_name;  // +0x010
     const MapNodeData* m_data;  // +0x018
     MapNode* m_parent;          // +0x020, the node this is a fragment of
     MapNode* m_child;           // +0x028, the first fragment

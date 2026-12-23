@@ -73,7 +73,10 @@ public:
     unsigned char m_unknown1b8[0x50];
     int m_node_index;             // +0x208
     std::vector<int> m_node_ids;  // +0x210
-    unsigned char m_unknown228[0x98];
+    unsigned char m_unknown228[0x78];
+    unsigned int m_mirror_flags;  // +0x2a0, 1 for a mirror image, 6 for the mode
+    unsigned char m_unknown2a4[0xc];
+    Eva::EmVector m_mirror_plane;  // +0x2b0
 };
 static_assert(sizeof(MapObjectModel) == 0x2c0, "MapObjectModel");
 
@@ -103,6 +106,10 @@ public:
     ~MapObject();  // 0x140330ec0, called only
 
     MapObjectModel* GetShownModel(int index) const;  // 0x140335a60, called only
+    MapNode* sub_1403373b0(const char* name) const;  // finds a node
+    MapNode* sub_140337380(int index) const;         // a node by its place
+    void sub_140337650(int arg1, int force, int deferred);
+    void sub_140337fd0(int motion, int arg2, float frame, float arg4, int arg5, float lerp_time);
     void* GetUnknown7490() const;  // 0x140337490, called only
 
     void Wake(int force, int deferred);          // 0x140331c90

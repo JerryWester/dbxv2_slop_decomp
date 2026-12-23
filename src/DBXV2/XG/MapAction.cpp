@@ -41,7 +41,6 @@ struct MapActionTable {
     MapActionId Add(MapSpring* spring);  // 0x140cab080
 };
 
-MapNode* sub_1403373b0(MapObject* object, const char* name);  // finds a node
 
 MapAction::MapAction(MapNode* node, const MapProperties* properties)
     : m_node(node), m_properties(properties), m_spring(nullptr) {
@@ -102,7 +101,7 @@ MapSpring* MapAction::Create() {
         return nullptr;
     }
     const char* node_name = GetMapString(m_properties, "Node", nullptr);
-    MapNode* node_b = strcmp(node_name, "@parent") == 0 ? node_a->m_parent : sub_1403373b0(object, node_name);
+    MapNode* node_b = strcmp(node_name, "@parent") == 0 ? node_a->m_parent : object->sub_1403373b0(node_name);
     if (!node_b) {
         m_spring = nullptr;
         return nullptr;

@@ -8927,6 +8927,23 @@ deferred_reason = "GetBodies: three registers are exchanged and x and y are load
 
 [[unit]]
 module = "DBXV2"
+name = "XG/MapEvent"
+band = 4
+reason = "Claim #1785: 23 functions, the largest 0xb5c bytes (AddAttachmentAction)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "The event actions of a stage map: the handlers in the table at 0x141495008 to 0x1414951e0, their dispatch and two helpers. There is no RTTI class; the table and the shared handler signature give the ownership. Call lists of all 23 functions were checked two levels deep, split-off fragments included. 0x140326520 (DefaultPhantomCallback) lies between them and belongs to another unit."
+scope_functions = ["0x140323990", "0x140323a50", "0x140323b10", "0x140323bd0", "0x140323ca0", "0x140323ec0", "0x1403240d0", "0x140324280", "0x140324550", "0x140324650", "0x1403247e0", "0x1403249a0", "0x140324f40", "0x140325130", "0x140325c90", "0x140325dd0", "0x140325ee0", "0x140325ff0", "0x140326190", "0x140326340", "0x1403263f0", "0x140326590", "0x140326690"]
+class_recovery = "partial"
+recovery_notes = "No class. Action record (0x10 bytes), event record and handler signature are known. All names are guesses except PointerDeleteFunctor and IPointerDeleteFunctor (RTTI)."
+behavior = "What a map does on an event: wakes, stops, pauses and resumes objects, passes events on to other objects and nodes, chooses motions, frames and models, sets timers, makes joints and springs, shows mirror images, removes nodes, lends out lights and attachments by name. Game code can add functors for kinds above 0."
+elapsed_hours = 2.0
+iterations = 50
+discoveries = ["The high half of the second dword of an action is its kind: below 0 a handler of the table (61 entries), above 0 the registered functors. The low half says which events it listens to.", "PointerDeleteFunctor: the inlined constructor leaves no exception state in the three callers. new with a copy of a local functor (the implicit copy constructor does not throw) gives this code; a noexcept constructor gives it too but is not declared.", "0x1400bcc50 is the shared std::string::assign(const char*); declaring it extern template, as QSTResourceManager does, gives the calls.", "A frame of -100 and below in PlayAction stands for the value of timer -100 - frame.", "AddAttachmentAction resets the node number at 9 (== '9') but the attachment number after 9 (> '9')."]
+deferred_reason = "11 functions are written and not exact. RemoveNodeAction: cl expands MapNode::RemoveUnbroken and SetFlag10000Unbroken, which the game calls here and expands in MapNode.cpp (an observation only). RemoveLightAction and AddLightAction: the game sets size and capacity of the first string with one load and has an rbp frame; four forms of the string gave no change. sub_140326590 and sub_140326690: register of the array base, five forms. PlayAction: the argument counter is raised in other steps, three forms. MirrorAction: the flags are read before the plane is stored and written after it, seven forms. ForwardAction, RedirectAction, sub_140326190: order of instructions and registers at the same size. AddAttachmentAction: written once, no variants tried. Next step: a small exact function with the same string start would help the three string functions."
+
+[[unit]]
+module = "DBXV2"
 name = "XG/MapAction"
 band = 4
 reason = "Claim #1779: 4 functions, the largest 0x659 bytes (Create)."

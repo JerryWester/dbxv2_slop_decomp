@@ -82,7 +82,6 @@ struct MapConstraintInfo {
 };
 static_assert(sizeof(MapConstraintInfo) == 0x28, "MapConstraintInfo");
 
-MapNode* sub_1403373b0(MapObject* object, const char* name);  // finds a node
 
 // Joints to delete at the next update.
 extern std::vector<MapConstraint*> g_1415877f8;
@@ -176,7 +175,7 @@ int MapConstraint::GetBodies(MapNode** node_a, MapNode** node_b, MapBodyId* body
     if (strcmp(object_name, "@self") != 0) object = world->FindObject(object_name);
     if (!object || object->m_unknown048 != 1) return 0;
     const char* node_name = GetMapString(m_properties, "Node", "");
-    *node_b = strcmp(node_name, "@parent") == 0 ? (*node_a)->m_parent : sub_1403373b0(object, node_name);
+    *node_b = strcmp(node_name, "@parent") == 0 ? (*node_a)->m_parent : object->sub_1403373b0(node_name);
     if (!*node_b) return 0;
 
     *position_b = GetMapVector(m_properties, "PositionB", EmMathConst::vZero);
