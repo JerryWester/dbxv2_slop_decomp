@@ -14876,6 +14876,22 @@ discoveries = ["Claim #1142: the DArtSearchSystem base m_data is untyped (void*)
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/DArtOptionUI"
+band = 2
+reason = "#1822: 81 functions, most of them 10 to 52 bytes, the largest with 269 bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1822: RTTI names OggyBaseSe as the direct base, vtable 0x1410a9c80 with 19 slots. All functions between the constructor 0x1404d9970 and vf09 0x1404daf80 are listed. The slots 12 and 18 are folded with AllstarHUD::vf13 and DArtBookMainUI::SetValue66D850 and are not listed. The size 0x640 is the end of the members; the allocation by the owners is not checked."
+scope_functions = ["0x1404d9970", "0x1404d9a50", "0x1404d9ac0", "0x1404d9b50", "0x1404d9b60", "0x1404d9ba0", "0x1404d9bb0", "0x1404d9c20", "0x1404d9c80", "0x1404d9cb0", "0x1404d9ce0", "0x1404d9d10", "0x1404d9d40", "0x1404d9d50", "0x1404d9d60", "0x1404d9e10", "0x1404d9e20", "0x1404d9e30", "0x1404d9ef0", "0x1404d9fa0", "0x1404da050", "0x1404da100", "0x1404da1b0", "0x1404da270", "0x1404da350", "0x1404da410", "0x1404da4f0", "0x1404da530", "0x1404da540", "0x1404da550", "0x1404da560", "0x1404da570", "0x1404da580", "0x1404da5c0", "0x1404da5d0", "0x1404da5e0", "0x1404da620", "0x1404da630", "0x1404da670", "0x1404da690", "0x1404da6b0", "0x1404da710", "0x1404da750", "0x1404da790", "0x1404da7a0", "0x1404da7c0", "0x1404da7d0", "0x1404da7f0", "0x1404da830", "0x1404da840", "0x1404da850", "0x1404da890", "0x1404da8d0", "0x1404da9e0", "0x1404daa00", "0x1404daa40", "0x1404daa50", "0x1404daa60", "0x1404daa70", "0x1404daa80", "0x1404daab0", "0x1404daaf0", "0x1404dab00", "0x1404dab10", "0x1404dab20", "0x1404dab60", "0x1404dab70", "0x1404dabb0", "0x1404dabf0", "0x1404dac30", "0x1404dac70", "0x1404dac80", "0x1404dac90", "0x1404dad80", "0x1404dad90", "0x1404dada0", "0x1404dae90", "0x1404daea0", "0x1404daf80", "0x1404daa90", "0x1404daaa0"]
+class_recovery = "partial"
+recovery_notes = "#1822: 81/81 functions exact. The names of the movie functions come from the string table at 0x1414ba7a0, the names of the arguments and of the call helpers are guesses."
+behavior = "Panel of the digital art book for the menu, the play settings, the music list and the search. Looks up 69 functions of the movie by name and offers them as methods; it also owns a button guide and a dialog."
+elapsed_hours = 0.1
+iterations = 14
+discoveries = ["#1822: the string table at 0x1414ba7a0 names the movie functions; m_members1f0 holds their handles in the same order.", "#1822: 0x1404daa90 and 0x1404daaa0 were hidden in the size of 0x1404daa80; they are separate functions in symbols.txt now.", "#1822: the lookup loop in vf09 matches with an int counter and *member++ = lookup(*name++); the form of LimitedLoginBonusUI with a separate countdown does not match here. StoreTitle::Open has the same kind of loop.", "#1822: in PlaySettingAddSettingContent the failure leaves the block with break; an early return 0 there gives another stack layout."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/DArtSearchSystem"
 band = 1
 reason = "#1144: abstract base lifetime only (ctor 0x12, dtor 0xb, deleting dtor 0x31)."
