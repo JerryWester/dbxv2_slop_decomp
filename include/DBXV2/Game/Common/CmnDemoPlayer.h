@@ -13,6 +13,7 @@ public:
     void sub_1402b0440();                                         // after the end, before the object is deleted
     void sub_1402b06c0(const char* name, int arg2, int arg3);     // first call, with the name of the demo
     int sub_1402b0fb0();                                          // GUESS: whether the demo has ended
+    int sub_1402b0fc0();                                          // GUESS: whether the demo is playing
     void sub_1402b0fd0();                                         // GUESS: starts to play
     int sub_1401d0e60();                                          // GUESS: whether the demo is loaded; folded
 

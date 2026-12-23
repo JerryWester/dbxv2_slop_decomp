@@ -5712,7 +5712,7 @@ behavior = "Singleton screen fade overlay (dat_141568230) polled by ResetManager
 elapsed_hours = 0.418
 iterations = 8
 deferred_reason = "SetAlphaFloat remains a local cap/register-scheduling partial. Update needs evidence for the flag accessor or proxy/copy boundary shared with BattleNormal::vf32: see #915. Existing BattleNormal source models the same +0xc8 field as 64-bit, but its original contract is not established by this claim. Do not repeat min/bitfield/predicate variants or invent a wrapper solely to force the load width."
-discoveries = ["Copying Afx::ScreenInfo by value from IFramework::DoGetScreenInfo(0) matched the entire 0x1c5-byte ScrFade::Render() 100.00% exact (20/20 relocations).", "Added non-const EmDraw::GetGeDeviceContext(unsigned int) under #ifndef XGCORE_EXPORTS in include/xgcore/Eva/EmDrawContext.h with zero xgcore regressions.", "Claim #914: 0.418 hours claim-to-restoration-verification wall time, eight compile/compare iterations (seven probes plus restoration). Prior #849 measured 0.1 hours/3 iterations. Tested reference-result and value-result integer caps, explicit mask lifetime, bitfield access, inverse/positive int predicates, indexed bit query, named cap lifetime, the existing BattleNormal 64-bit word view with byte/bool results, and the matching Light float-conversion helper idiom. No exact functions gained; all source probes restored. All 5,533 prior exact bodies/full relocation identities, all 17 unit function bodies including partials, and all code/data/exception sections equal baseline. 451 other compiled objects are byte-identical; own object differs only in compiler timestamp/debug/checksum metadata. The historical fp-mode-only explanation was incomplete. Investigation #915 records concrete next evidence and the shared BattleNormal case."]
+discoveries = ["Copying Afx::ScreenInfo by value from IFramework::DoGetScreenInfo(0) matched the entire 0x1c5-byte ScrFade::Render() 100.00% exact (20/20 relocations).", "Added non-const EmDraw::GetGeDeviceContext(unsigned int) under #ifndef XGCORE_EXPORTS in include/xgcore/Eva/EmDrawContext.h with zero xgcore regressions.", "Claim #914: 0.418 hours claim-to-restoration-verification wall time, eight compile/compare iterations (seven probes plus restoration). Prior #849 measured 0.1 hours/3 iterations. Tested reference-result and value-result integer caps, explicit mask lifetime, bitfield access, inverse/positive int predicates, indexed bit query, named cap lifetime, the existing BattleNormal 64-bit word view with byte/bool results, and the matching Light float-conversion helper idiom. No exact functions gained; all source probes restored. All 5,533 prior exact bodies/full relocation identities, all 17 unit function bodies including partials, and all code/data/exception sections equal baseline. 451 other compiled objects are byte-identical; own object differs only in compiler timestamp/debug/checksum metadata. The historical fp-mode-only explanation was incomplete. Investigation #915 records concrete next evidence and the shared BattleNormal case.", "#1814: GetAlpha returns unsigned int: DArtMoviePlayer compares the whole register with 0xff."]
 
 [[unit]]
 module = "DBXV2"
@@ -14532,7 +14532,7 @@ scope_functions = ["0x14060c2e0", "0x14060c3d0", "0x14060c500", "0x14060c550", "
 class_recovery = "partial"
 recovery_notes = "#1807: 11/12 functions exact. Method and member names are guesses. CmnDemoPlayer.h is a new view with only the calls used here, by address."
 behavior = "Loads a demo scene for the title screen, plays it until it ends or a pad presses the confirm button or button 0x800000, and releases it."
-elapsed_hours = 0.5
+elapsed_hours = 0.2
 iterations = 20
 discoveries = ["#1807: whether cl expands the copy constructor of std::string for the argument of the inlined Load depends on Load being outside of an else branch.", "#1807: without an extern template for std::string both early returns of Load keep their own destructor call, as in retail.", "#1807: the update callback is SingleBase::Update alone and shares 0x1404d2510 with DArtMoviePlayer; Play is called from 0x14060a5e0, the constructor and Load from 0x14060ad10 of the title menu."]
 deferred_reason = "Play differs in one place: retail destroys its argument on its own path after Release() and joins the path after SetState with the end; here both paths join. An early return after Release alone also splits the SetState path, and Load in an else branch makes cl call the copy constructor of std::string instead of expanding it. What is missing is a control flow in which Load is not in an else branch and only the Release path returns."
@@ -14742,6 +14742,22 @@ elapsed_hours = 0.15
 iterations = 11
 discoveries = ["#1733: two int members set to zero one after the other through a reference become one 8-byte store; assigning Cursor() goes through a stack copy.", "#1733: ResetCursors contains the two movie calls of SendCursor inline while the other callers call SendCursor; no inline keyword reproduces both, so the calls are written out there.", "#1733: in MoveCursor an inlined scroll helper that returns 1 early when nothing scrolls gives the retail order of the wrap branches, but the function still differs and no such helper is known, so it was left out. The row count is computed inside the loop, after the reference to the cursor."]
 deferred_reason = "MoveCursor 0x1404c2a20: retail puts the full step before the single step after the wrap test, loads the cursor array before the row count is computed and holds index and filter in other registers."
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Menu/DArtMoviePlayer"
+band = 3
+reason = "#1814: 19 functions, the largest with 523 bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1814: RTTI names Single<DArtMoviePlayer> and Job::Helper (+0x48) as the parents, vtable 0x1410a8b10. All functions of the class are listed. The members end at 0xa0; the allocation is not checked. CmnDemoPlayer and the object behind dat_1415681e0 (0x14037e570, 0x14037e590, 0x140109d60, 0x140381f70) are only called by address, their meaning is open."
+scope_functions = ["0x1404d2140", "0x1404d2270", "0x1404d22e0", "0x1404d2330", "0x1404d23c0", "0x1404d23f0", "0x1404d2450", "0x1404d2470", "0x1404d24a0", "0x1404d24b0", "0x1404d2510", "0x1404d2520", "0x1404d2730", "0x1404d2780", "0x1404d2810", "0x1404d2870", "0x1404d28d0", "0x1404d2aa0", "0x1404d2b40"]
+class_recovery = "partial"
+recovery_notes = "#1814: 19/19 functions exact. Method and member names are guesses."
+behavior = "Loads a movie of the digital art book as the demo scene NAME/NAME, starts it on request, and ends it either by itself or after Stop with a black fade of half a second, which also stops the sounds."
+elapsed_hours = 0.05
+iterations = 5
+discoveries = ["#1814: StatePlay and StateEnd contain the same loop that stops three sounds and the sound bank; it is written as one helper with __forceinline, because cl does not expand it with inline. That the game has it as a helper is a guess.", "#1814: the callers compare the result of ScrFade::GetAlpha as a 32-bit value, so it returns unsigned int instead of unsigned char; its own body is the same.", "#1814: the update callback 0x1404d2510 is SingleBase::Update alone and is shared with TitlePV."]
 
 [[unit]]
 module = "DBXV2"
@@ -15050,7 +15066,7 @@ scope_functions = ["0x14052b9a0", "0x14052ba20", "0x14052ba80", "0x14052bc40", "
 class_recovery = "partial"
 recovery_notes = "#1804: 5/5 functions exact. The views of FesTVManager, CControl and CLobbyPlayer in the .cpp hold only what is used here. Method names are guesses."
 behavior = "Shows button guide 206 while the player of the lobby stands within 30 units of POINT_ZOOM on a map with the festival screen and three more conditions hold."
-elapsed_hours = 0.2
+elapsed_hours = 0.1
 iterations = 5
 discoveries = ["#1804: callees identified: 0x1403ee750 (FesTVManager, map id 13 to 15), 0x1403b3140 (CMapAdaptor, forwards to GetPlace of the lobby or matching lobby map), 0x1403b0f70 (+0x48 of the CControl), 0x1402f9d10 (GetInstance of CLobbyPlayer). 0x1404b0930 is called by address; its meaning is open.", "#1804: a copy of EmVector as a struct loads with movaps, a copy of its __m128 with movups; memset of 16 bytes gives two qword stores."]
 
