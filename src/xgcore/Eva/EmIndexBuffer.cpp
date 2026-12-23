@@ -1,4 +1,5 @@
 #include "Eva/EmIndexBuffer.h"
+#include "Eva/EmDrawImpl.h"
 #include <d3d11.h>
 #include <string.h>
 
@@ -100,15 +101,6 @@ void EmIndexBuffer::ResetDevice() {
     if (m_flags & EM_INDEX_BUFFER_DYNAMIC) Create(m_data, m_size, m_flags);
 }
 
-void EmIndexBuffer::SetIndexBuffer(EmDrawContext* context) {
-    GE::IndexBuffer* buffer = m_buffer;
-    if (!buffer) return;
-    buffer->AddRef();
-    unsigned long long* cmd = context->m_ge_device_context.m_device.m_command_list->Allocate(2, 8);
-    cmd[0] = (CMD_SET_INDEX_BUFFER << 16) | 2;
-    cmd[1] = reinterpret_cast<unsigned long long>(buffer);
-}
-
 EmResult EmIndexBuffer::WriteBuffer(const void* data, unsigned int size) {
     if (m_size < size) return (EmResult)-1;
     m_data = data;
@@ -208,11 +200,6 @@ void EmIndexBufferMemoryPool::ResetDevice() {
 void EmIndexBufferMemoryPool::LostDevice() {
     for (EmIndexBuffer* buffer = m_pool.GetFirst(); buffer; buffer = m_pool.GetNext()) {
     }
-}
-
-void EmIndexBufferMemoryPool::SetIndexBuffer(EmDrawContext* context, unsigned int handle) {
-    if (!handle) return;
-    m_pool.Find(handle)->SetIndexBuffer(context);
 }
 
 EmIndexBuffer* EmIndexBufferMemoryPool::GetIndexBuffer(unsigned int handle) {

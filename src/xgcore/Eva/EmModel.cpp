@@ -13,6 +13,7 @@
 #include "Eva/EmSampler.h"
 #include "Eva/EmTexture.h"
 #include "Eva/EmTextureContainer.h"
+#include "Eva/EmDrawImpl.h"
 
 namespace XG {
 namespace Eva {
@@ -260,29 +261,32 @@ void EmMeshGroup::DrawMesh(EmDrawContext* context, const EmObjectCompiledPair* p
     if (current->GetPaletteMatrixEnable()) {
         const unsigned short* bones = mesh->GetBones();
         const EmMatrix* palette = current->GetPaletteMatrixList();
-        unsigned int bone_count = mesh->bone_count;
+        int bone_count = mesh->bone_count;
         if (bone_count > 24) return;
-        GE::DeviceBase& device = context->m_ge_device_context.m_device;
-        unsigned int i;
+        int i;
         if (context->m_state.m_flags & EmDrawContext::FLAG_PREV_PALETTE_MATRIX) {
             const EmMatrix* palette_prev = previous->GetPaletteMatrixList();
             if (EmDraw::GetInstance()->m_flags & 2) {
                 for (i = 0; i < bone_count; ++i) {
-                    device.SetVertexShaderConstantFloatPointer(0x63 + i * 3, palette[bones[i]].m[0], 3);
-                    device.SetVertexShaderConstantFloatPointer(0xab + i * 3, palette_prev[bones[i]].m[0], 3);
+                    int bone = bones[i];
+                    context->m_ge_device_context.m_device.SetVertexShaderConstantFloatPointer(0x63 + i * 3, palette[bone].m[0], 3);
+                    context->m_ge_device_context.m_device.SetVertexShaderConstantFloatPointer(0xab + i * 3,
+                                                                                      palette_prev[bone].m[0], 3);
                 }
             } else {
                 for (i = 0; i < bone_count; ++i) {
-                    device.SetVertexShaderConstantFloat(0x63 + i * 3, palette[bones[i]].m[0], 3);
-                    device.SetVertexShaderConstantFloat(0xab + i * 3, palette_prev[bones[i]].m[0], 3);
+                    int bone = bones[i];
+                    context->m_ge_device_context.m_device.SetVertexShaderConstantFloat(0x63 + i * 3, palette[bone].m[0], 3);
+                    context->m_ge_device_context.m_device.SetVertexShaderConstantFloat(0xab + i * 3,
+                                                                                      palette_prev[bone].m[0], 3);
                 }
             }
         } else if (EmDraw::GetInstance()->m_flags & 2) {
             for (i = 0; i < bone_count; ++i)
-                device.SetVertexShaderConstantFloatPointer(0x63 + i * 3, palette[bones[i]].m[0], 3);
+                context->m_ge_device_context.m_device.SetVertexShaderConstantFloatPointer(0x63 + i * 3, palette[bones[i]].m[0], 3);
         } else {
             for (i = 0; i < bone_count; ++i)
-                device.SetVertexShaderConstantFloat(0x63 + i * 3, palette[bones[i]].m[0], 3);
+                context->m_ge_device_context.m_device.SetVertexShaderConstantFloat(0x63 + i * 3, palette[bones[i]].m[0], 3);
         }
     }
 
@@ -296,9 +300,8 @@ void EmMeshGroup::DrawMesh(EmDrawContext* context, const EmObjectCompiledPair* p
             gdc.SetCullMode((EmCullMode)1);
             gdc.DrawIndexedPrimitive((EmPrimitiveType)4, header->vertex_count, mesh->index_count / 3, 0, 0);
             gdc.SetCullMode(cull);
-        } else {
-            gdc.DrawIndexedPrimitive((EmPrimitiveType)4, header->vertex_count, mesh->index_count / 3, 0, 0);
         }
+        gdc.DrawIndexedPrimitive((EmPrimitiveType)4, header->vertex_count, mesh->index_count / 3, 0, 0);
         break;
     case 1:  // triangle strip
         if (result & 1) {
@@ -307,9 +310,8 @@ void EmMeshGroup::DrawMesh(EmDrawContext* context, const EmObjectCompiledPair* p
             gdc.SetCullMode((EmCullMode)1);
             gdc.DrawIndexedPrimitive((EmPrimitiveType)5, header->vertex_count, mesh->index_count - 2, 0, 0);
             gdc.SetCullMode(cull);
-        } else {
-            gdc.DrawIndexedPrimitive((EmPrimitiveType)5, header->vertex_count, mesh->index_count - 2, 0, 0);
         }
+        gdc.DrawIndexedPrimitive((EmPrimitiveType)5, header->vertex_count, mesh->index_count - 2, 0, 0);
         break;
     }
     if ((context->m_state.m_flags & EmDrawContext::FLAG_MATERIAL) && material) material->EndContext(context);

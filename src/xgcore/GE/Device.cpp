@@ -1,5 +1,6 @@
 #include "GE/Device.h"
 #include "XG/Heap.h"
+#include "GE/DeviceImpl.h"
 #include <string.h>
 #include <xmmintrin.h>
 
@@ -555,13 +556,6 @@ void DeviceBase::SetPixelShaderConstantBool(unsigned int reg, const int* data, u
     cmd[0] = (CMD_PS_CONSTANT_BOOL << 16) | qwords;
     cmd[1] = (reg << 16) | static_cast<unsigned long long>(count);
     memcpy(&cmd[3], data, size);
-}
-
-void DeviceBase::SetVertexShaderConstantFloatPointer(unsigned int reg, const float* data, unsigned int count) {
-    unsigned long long* cmd = m_command_list->Allocate(3, 8);
-    cmd[0] = (CMD_VS_CONSTANT_FLOAT_POINTER << 16) | 3;
-    cmd[1] = (reg << 16) | static_cast<unsigned long long>(count);
-    cmd[2] = reinterpret_cast<unsigned long long>(data);
 }
 
 void DeviceBase::SetPixelShaderConstantFloatPointer(unsigned int reg, const float* data, unsigned int count) {

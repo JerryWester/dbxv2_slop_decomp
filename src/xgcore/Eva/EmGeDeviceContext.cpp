@@ -1,6 +1,7 @@
 #include "Eva/EmDrawContext.h"
 #include <string.h>
 #include "XG/Heap.h"
+#include "Eva/EmDrawImpl.h"
 
 namespace XG {
 namespace Eva {
@@ -16,14 +17,6 @@ enum {
     CMD_SET_DEPTH_STENCIL = 0x42,
     CMD_SET_VERTEX_DECLARATION = 0x46,
 };
-
-// One-argument device command: a header qword (id << 16 | qwords) and the value.
-static inline void pushCommand(GE::DeviceBase& device, unsigned int id, unsigned long long value) {
-    unsigned long long* cmd = device.m_command_list->Allocate(2, 8);
-    cmd[0] = (id << 16) | 2;
-    cmd[1] = value;
-}
-
 
 // GE::DeviceBase setters, inlined here by LTCG (bodies as in GE/Device.cpp).
 namespace {
@@ -132,14 +125,6 @@ inline void devSetPixelShaderConstant(GE::DeviceBase& d, unsigned int reg, const
     memcpy(&cmd[4], &value, sizeof(value));
 }
 
-inline void devSetResource(GE::DeviceBase& d, unsigned int id, GE::Resource* resource) {
-    if (!resource) return;
-    resource->AddRef();
-    unsigned long long* cmd = d.m_command_list->Allocate(2, 8);
-    cmd[0] = (id << 16) | 2;
-    cmd[1] = reinterpret_cast<unsigned long long>(resource);
-}
-
 inline void devApplyPriority(GE::DeviceBase& d) {
     d.m_command_list->Allocate(1, 8)[0] = CMD_END << 16;
     d.m_command_list->SetPriority(d.m_priority->value);
@@ -240,8 +225,6 @@ void EmGeDeviceContext::SetAlphaToCoverage(int enable) { pushCommand(m_device, C
 void EmGeDeviceContext::GetColorBufferMask(unsigned int& mask) const { mask = m_color_mask[0]; }
 
 void EmGeDeviceContext::GetColorBufferMaskMrt(unsigned int& mask, unsigned int index) const { mask = m_color_mask[index]; }
-
-void EmGeDeviceContext::GetCullMode(EmCullMode& mode) const { mode = (EmCullMode)m_cull_mode; }
 
 void EmGeDeviceContext::ApplyCullMode() { pushCommand(m_device, CMD_SET_CULL_MODE, m_cull_mode); }
 
@@ -431,11 +414,6 @@ void EmGeDeviceContext::ApplyColorBufferMaskMrt(unsigned int index) {
     devSetColorWrite(m_device, m_color_mask[index], index);
 }
 
-void EmGeDeviceContext::SetCullMode(EmCullMode mode) {
-    pushCommand(m_device, CMD_SET_CULL_MODE, static_cast<unsigned int>(mode));
-    m_cull_mode = mode;
-}
-
 void EmGeDeviceContext::SetViewport(const EmViewportRange& range) {
     m_device.SetViewport(range.x, range.y, range.width, range.height, range.min_z, range.max_z);
     m_viewport = range;
@@ -460,8 +438,6 @@ void EmGeDeviceContext::SetDepthBias(float bias, float slope_bias) {
 }
 
 // Shaders and resources ----------------------------------------------------------
-
-void EmGeDeviceContext::SetInputLayout(GE::InputLayout* layout) { devSetResource(m_device, CMD_INPUT_LAYOUT, layout); }
 
 void EmGeDeviceContext::SetVertexShader(const void* shader) {
     devSetResource(m_device, CMD_VERTEX_SHADER, static_cast<GE::Resource*>(const_cast<void*>(shader)));
@@ -811,18 +787,6 @@ void EmGeDeviceContext::DrawPrimitiveUP(EmPrimitiveType type, unsigned int count
     void* copy = reinterpret_cast<GE::SharedCmdUnit*>(m_cmd_unit)->AllocateBuffer(size, 16);
     memcpy(copy, data, size);
     DrawPrimitiveDirect(type, count, copy, stride);
-}
-
-void EmGeDeviceContext::DrawIndexedPrimitive(EmPrimitiveType type, unsigned int a, unsigned int b,
-                                             unsigned int base_vertex, unsigned int d) {
-    unsigned long long* cmd = m_device.m_command_list->Allocate(7, 8);
-    cmd[0] = (CMD_DRAW_INDEXED << 16) | 7;
-    cmd[1] = type;
-    cmd[2] = b;
-    cmd[3] = 0;
-    cmd[4] = static_cast<int>(base_vertex);
-    cmd[5] = a;
-    cmd[6] = d;
 }
 
 void EmGeDeviceContext::DrawIndexedInstancedPrimitive(EmPrimitiveType type, unsigned int a, unsigned int b,
