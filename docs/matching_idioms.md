@@ -94,8 +94,24 @@ The effect goes by file, not by class or header. `CmnDemoPlayer`, `Menu/Result`,
 `LoadVs` and `EditMenu` also lose exact functions without `<string>`. Our sources get it
 there through a header; if that header drops it, include it in the `.cpp` of the unit.
 
-GUESS on the cause: `<string>` holds inline functions such as `to_wstring`, which use the
-members of the string before the file does. If the game expands a string function and ours
+The cause is an earlier use of the same member, for the same character type (#2247,
+compile-only probes with `Common/StringUtil`). An inline function that stands before the
+code and is never called is enough, and `<string>` has many of them:
+
+| Inline function before the code | Effect on the code behind it |
+|---|---|
+| `wstring(pointer, count)`, as in `operator""s` of `<string>` | `assign(pointer, count)` of `wstring` is called, not expanded |
+| `a += b` with two `wstring`, or `a + b` | the first three `append(pointer)` of `EscapeMarkup` are expanded, not only two |
+| constructor from a pointer, copy, `push_back`, `append(pointer)` | none seen |
+
+Uses with `char` do not change the code for `wchar_t`. The order of the functions in the
+file makes no difference. `<xlocnum>` (in every stream header) has both effects for `wchar_t`;
+`<streambuf>`, `<system_error>`, `<mutex>` and `<future>` only change the code for `char`;
+`<memory>`, `<functional>`, `<thread>` and `<chrono>` change neither. `StringUtil` needs
+the second use without the first, which no tried header gives, so its file or one of its
+headers has an inline function that is not known. Do not add one to get the match.
+
+If the game expands a string function and ours
 calls it, or the other way round, look at the includes first, also at those of the
 project headers. Do not put `<string>` into a widely used header when `<vector>` or
 `<stdexcept>` is enough; `Menu/OggyBase.h` has none for this reason.
