@@ -9099,6 +9099,22 @@ deferred_reason = "The entry constructor needs string::assign(\"\", 0) inlined a
 
 [[unit]]
 module = "DBXV2"
+name = "XG/MapResource"
+band = 2
+reason = "Claim #1889: 10 constructors, the largest 0xd5 bytes; ownership of a file and creation of Eva objects."
+scope_reviewed = true
+layout_known = true
+scope_notes = "The constructors of the shared resources of a map, called only by the map loader 0x140346c70. Not part of the unit: the destructors 0x1403217d0, 0x140321830, 0x140321950 and 0x1403219f0, which MapWorld.h still knows by the offset of their list, and the members of the model node (0x140322a10, 0x140321db0 and others)."
+scope_functions = ["0x140321130", "0x1403211d0", "0x140321240", "0x1403212d0", "0x1403213b0", "0x140321430", "0x140321490", "0x140321540", "0x1403215e0", "0x140321660"]
+class_recovery = "partial"
+recovery_notes = "Common base of 0x18 bytes: owned file, data, an unknown int. Materials, motions and plain data 0x20 bytes, textures 0x70, model node 0xc0. No RTTI: that they share a base class is inferred from the constructor 0x140321490 and the same first members; all names are guesses. The element types of the vectors of the model node are unknown. The lists +0x2a0 (textures), +0x2b8 (materials) and +0x2d0 (motions) of MapWorld are assigned by the order and size of the destructors only."
+behavior = "Creates materials, a motion, an EmObject or textures from data in memory, or from a file of its own as soon as that has loaded; textures from a path go through Game::Common::TextureResource. A model node made from a file starts empty."
+elapsed_hours = 0.1
+iterations = 3
+discoveries = ["MapFile slots 5, 7 and 10 (data, path, loaded) are used as MapFile.h describes them.", "SetFile with a branch of its own for a file that has not loaded gives the two ends of the function that the game has.", "The destructor of the base must not be trivial: the constructors keep an unwind state. That it deletes the file is a guess from the member."]
+
+[[unit]]
+module = "DBXV2"
 name = "XG/MapFile"
 band = 2
 reason = "Claim #1249/C240: necessary shared abstract-interface/lifetime prerequisite for released StageFile #1247, following #1235. Fresh exploration/prospective queue_rank103, band2/effort8.70/low/generated-only. Ready75 candidates include excluded Quest ranks1/2 and separately assigned StoreTitle rank3 (#1248). Header-only contribution; no arbitrary deleting-destructor-only TU, listed source match or matching-byte credit."

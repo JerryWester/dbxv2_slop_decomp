@@ -12,6 +12,7 @@
 #include "Eva/EmMath.h"
 #include "XG/MapCollision.h"
 #include "XG/MapObject.h"
+#include "XG/MapResource.h"
 
 namespace XG {
 
@@ -20,18 +21,6 @@ namespace Job { class IFunctor; }
 
 class MapFile;
 class MapLight;
-
-// What is drawn once for all objects that share it. Opaque but for the counts.
-class MapModelNode {
-public:
-    ~MapModelNode();  // 0x140321830, called only
-
-    unsigned char m_unknown00[0x18];
-    void* m_unknown18;  // +0x18, set when the model is an EmObject, not a skeleton
-    unsigned char m_unknown20[0x28];
-    int m_draw_num390;  // +0x48
-    int m_draw_num3a0;  // +0x4c
-};
 
 // Resources of the map, held by the map in lists. Opaque.
 struct MapResource2a0 { ~MapResource2a0(); };  // 0x1403219f0

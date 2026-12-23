@@ -3701,6 +3701,15 @@ functions = [
 ]
 
 [[unit]]
+name = "XG/MapResource"
+complete = true
+functions = [
+  "0x140321130", "0x1403211d0", "0x140321240", "0x1403212d0",
+  "0x1403213b0", "0x140321430", "0x140321490", "0x140321540",
+  "0x1403215e0", "0x140321660",
+]
+
+[[unit]]
 name = "XG/MapShadow"
 complete = false
 functions = [
