@@ -9165,6 +9165,7 @@ functions = [
 
 [[unit]]
 name = "Game/Menu/MenuPhotoSettingsHud"
+complete = true
 functions = ["0x1407ae070", "0x1407ae160", "0x1407ae1e0", "0x1407ae1f0", "0x1407ae210", "0x1407ae240", "0x1407ae2b0", "0x1407ae2f0", "0x1407ae300", "0x1407ae480", "0x1407ae670"]
 
 [[unit]]
