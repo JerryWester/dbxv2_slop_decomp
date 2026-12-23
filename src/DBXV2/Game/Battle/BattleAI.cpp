@@ -164,11 +164,11 @@ void BattleAI::Func0700D0(int arg) {
 void BattleAI::SetGoal(int kind, int unk0, int unk1, float x, float y, float z) {
     m_memory.Func7D730(4, 1);
     m_memory.Func7D710(kind);
-    m_memory.m_goal_unke4 = unk0;
-    m_memory.m_goal_unke8 = unk1;
-    m_memory.m_goal_x = x;
-    m_memory.m_goal_y = y;
-    m_memory.m_goal_z = z;
+    m_memory.m_arg_int0 = unk0;
+    m_memory.m_arg_int1 = unk1;
+    m_memory.m_arg_float0 = x;
+    m_memory.m_arg_float1 = y;
+    m_memory.m_arg_float2 = z;
     m_memory.m_time60 = Fix16::FromInt(0);
     m_memory.m_time64 = Fix16::FromInt(500);
     m_memory.m_action = -1;

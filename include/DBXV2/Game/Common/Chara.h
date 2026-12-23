@@ -53,6 +53,8 @@ public:
 template <class T>
 class HavokCommandCallbackFunctor : public IHavokCommandCallbackFunctor {
 public:
+    // Really (world, argument, data) as in XG/HavokCommand.h; the map files that
+    // use this template still give callbacks of the older reading.
     typedef void (T::*Callback)(void* arg);
     HavokCommandCallbackFunctor(T* object, Callback callback)
         : m_object(object), m_callback(callback), m_user(nullptr) {}
@@ -325,8 +327,16 @@ struct CharaDataNodeOffset {
     const char* GetName() const { return name_offset ? reinterpret_cast<const char*>(this) + name_offset : nullptr; }
 };
 
+// A body of the physics world that hangs on a node.
 struct CharaDataAttach {
-    unsigned char m_data[0x30];
+    enum Shape { SHAPE_BOX = 0, SHAPE_SPHERE = 1, SHAPE_CYLINDER = 2, SHAPE_CAPSULE = 3 };
+
+    int unk00;            // to the body info, +0x10; GUESS: collision filter
+    short shape;          // +0x04
+    unsigned char m_pad06[0x06];
+    float offset[3];      // +0x0c from the node
+    float rotation[3];    // +0x18 radians; turns about x first, then y, then z
+    float size[3];        // +0x24 the edges of a box; else the radius and the height
     unsigned int name_offset;  // +0x30
     const char* GetName() const { return name_offset ? reinterpret_cast<const char*>(this) + name_offset : nullptr; }
 };
@@ -428,8 +438,8 @@ struct CharaDataPart {
     unsigned char m_pad02[0x10];
     unsigned short color_count;  // +0x12
     unsigned int colors_offset;  // +0x14 pairs of color set and color
-    unsigned char flags;         // +0x18
-    unsigned char m_pad19[0x31];
+    unsigned int flags;          // +0x18
+    unsigned char m_pad1c[0x2e];
     unsigned short variant_count;  // +0x4a
     unsigned int variants_offset;  // +0x4c
     unsigned char m_pad50[0x02];
@@ -482,7 +492,10 @@ struct CharaDataFile {
         if (part_set_offset == 0 || i >= part_set_count) {
             return nullptr;
         }
-        return At<CharaDataPartSet>(At<unsigned int>(part_set_offset)[i]);
+        const unsigned int* table =
+            part_set_offset ? reinterpret_cast<const unsigned int*>(reinterpret_cast<const char*>(this) + part_set_offset) : nullptr;
+        unsigned int offset = table[i];
+        return offset ? reinterpret_cast<const CharaDataPartSet*>(reinterpret_cast<const char*>(this) + offset) : nullptr;
     }
     const CharaColorSet* GetColorSet(unsigned int i) const {
         if (i >= color_set_count) {
@@ -643,6 +656,14 @@ struct CharaWorld778 {
 
 // 0x60 bytes (the list head allocator asks for 0x70-byte nodes).
 struct CharaListEntry570 {
+    CharaListEntry570(int node_, CharaBodyId id_, const __m128 (&rows)[4], int index_, int unk54_) : node(node_), id(id_) {
+        for (int i = 0; i < 4; ++i) {
+            offset.r[i] = rows[i];
+        }
+        index = index_;
+        m_unk54 = unk54_;
+    }
+
     int node;                  // node of the skeleton it hangs on
     CharaBodyId id;            // at node +0x14
     unsigned char m_pad08[0x08];
@@ -1009,7 +1030,7 @@ private:
         return !(anim->m_flagsa4 & CharaAnimation::FLAG_STARTED) && (anim->m_flagsa4 & CharaAnimation::FLAG_PLAYING);
     }
 
-    void FuncHavok8A40(void* arg);  // sub_140288a40
+    void OnCreateAttachBody(CharaWorld778* world, int index, const CharaDataAttach* data);  // 0x140288a40 (GUESS: name)
     void CalcNodeMatrices();                // sub_140288230 (vf03)
     void CalcPelvisOffset();                // sub_140288340 (vf03)
     void ApplyLight(XG::Eva::EmDrawContext* ctx, const XG::Eva::EmMatrix& world);  // sub_140289850 (vf09)

@@ -1,6 +1,6 @@
 #pragma once
 #include "Eva/EmMath.h"
-#include "Game/Battle/TtlHudText.h"
+#include "Game/Battle/HudText.h"
 #include "Game/Sprite/Sprite.h"
 
 namespace XG {
@@ -43,7 +43,7 @@ private:
     Sprite::Sprite* m_sprites[kSpriteCount];  // +0x20
     Position m_positions[kTextCount];        // +0x50 of the texts
     float m_frame;                           // +0x70
-    TtlHudText m_texts[kTextCount];          // +0x78
+    HudText m_texts[kTextCount];             // +0x78
     int m_texts_set;                         // +0x158
 };
 static_assert(sizeof(TtlHudCommandSkip) == 0x160, "element size");
