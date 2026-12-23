@@ -3,10 +3,11 @@
 #include "Job/Helper.h"
 #include "XG/HavokWorld.h"
 #include "XG/MapFile.h"
+#include "XG/MapWorld.h"
 #include "XG/Monitor.h"
 
 namespace XG {
-class MapWorld;
+class MapObject;
 
 namespace Game {
 namespace Battle { class CharacterFileHandle; }
@@ -35,6 +36,24 @@ public:
     static MapPhysicsWorld* GetPhysics();    // 0x140384150, of that map
     void SetupLobby(MapWorld* world);        // 0x140385250
 
+    void SelectArea(int index, int force);  // 0x140382ab0, -1 for the map outside
+    void UpdateGlare();                     // 0x140385450. GUESS: name
+    void EnableObject(const char* name, int enable);  // 0x140385170, its collision
+    void EnableShip(int enable);                      // 0x140385280, the same for one object
+
+    // The steps of a frame. They fill the sections of the job manager.
+    void QueueUpdateWorld(int section);  // 0x140384ca0
+    void QueueAreaJobs(int section);     // 0x1403846d0
+    void UpdateAreaObjects();            // 0x140384eb0
+    void UpdateWorld(float delta);       // 0x140385390
+    void UpdatePhysics(float delta);     // 0x140385540
+    void StepWorld(float delta);         // 0x1403855a0
+    void QueueUpdate(float delta);       // 0x140385620
+    void QueueDraw();                    // 0x140382df0
+    void QueueDraw16();                  // 0x140383290, sub scene 16
+    void QueueDrawModels();              // 0x140383500
+    void QueueDraw18();                  // 0x140383900, sub scene 18
+
     void SetupShadow();            // 0x140382a40
     void CollectShadow(void* arg);  // 0x140383220
     void SortAll();                // 0x140385340
@@ -43,6 +62,12 @@ public:
     void RunArea(Job::HandlePrefix* job);      // 0x140384460
     void UpdateWorld(Job::HandlePrefix* job);  // 0x140384490
     void UpdateLinks(Job::HandlePrefix* job);  // 0x140384550
+    void DrawListJob(Job::HandlePrefix* job);        // 0x1403859c0
+    void DrawModelListJob(Job::HandlePrefix* job);   // 0x140385b90
+    void DrawObjectJob(Job::HandlePrefix* job);      // 0x140385db0
+    void DrawSubScene16Job(Job::HandlePrefix* job);  // 0x140385ef0
+    void DrawModelJob(Job::HandlePrefix* job);       // 0x140385fa0
+    void DrawSubScene18Job(Job::HandlePrefix* job);  // 0x140386160
 
 private:
     // One map with what belongs to it.
@@ -57,10 +82,12 @@ private:
         Battle::CharacterFileHandle* m_shader20;
         int m_stage28;
         void* m_unknown30;
-        std::vector<void*> m_unknown38;
-        std::vector<void*> m_unknown50;
-        std::vector<void*> m_unknown68;
-        std::vector<void*> m_unknown80;
+        // The entries are used as MapObject*. The destructor of these lists (0x14003e8b0) is not
+        // the one of MapWorld::DrawLists (0x140070770), so the element type differs and stays open.
+        std::vector<void*> m_objects38;
+        std::vector<void*> m_objects50;
+        std::vector<void*> m_objects68;
+        std::vector<void*> m_objects80;
         unsigned int m_lighting98;  // slot of the resource manager
     };
     static_assert(sizeof(Area) == 0xa0, "stride of the areas");
@@ -86,15 +113,24 @@ private:
         return nullptr;
     }
 
+    MapPhysicsWorld* GetCurrentPhysics() {
+        MapWorld* world = GetWorld();
+        return world ? world->m_physics : nullptr;
+    }
+    Area& GetCurrentArea() { return m_area2c < 0 ? m_main : m_areas[m_area2c]; }
+
     Job::HandlePrefix* RegisterJob(Job::QueuePrefix* queue, Stage* receiver, JobCallback callback,
                                    void* owner);  // 0x140382500
     void LoadArea(Area* area, const char* name, int with_shader);  // 0x140386b20, not written
     void SetupArea(Area* area, MapWorld* world);                   // 0x140386210, not written
     void CreateArea(Area* area);                                   // 0x1403866a0, not written
-    void StepArea(Area* area, int channel);                        // 0x140385760, not written
-    void RunAreaImpl(void* target);                                // 0x1403850b0, not written
+    void PrepareArea(Area* area, int channel);                        // 0x140385760, not written
+    void AnimateObject(MapObject* object);  // 0x1403850b0
     // Bodies that retail has both as a function and expanded in a caller.
     void ReleaseImpl();
+    Job::HandlePrefix* RegisterJobImpl(Job::QueuePrefix* queue, Stage* receiver, JobCallback callback, void* owner);
+    void UpdateGlareImpl();
+    void UpdateWorldImpl(float delta);
     int GetStageImpl();
     void MoveLinks(float delta);                                   // 0x1403874a0
 

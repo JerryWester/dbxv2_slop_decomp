@@ -1,22 +1,35 @@
+// The game marks its operator new noexcept here (#1626).
+#define XG_HEAP_NEW_NOEXCEPT noexcept
 #include "XG/Heap.h"
 #include <math.h>
 #include "Game/Demo/Stage.h"
 #include "Game/Battle/CharacterFileHandle.h"
+#include "Eva/EmDrawContext.h"
+#include "Eva/EmMaterial.h"
+#include "Eva/EmMaterialContainer.h"
 #include "Eva/Skeleton.h"
 #include "Game/Battle/FpfMath.h"
 #include "Game/Common/FileSystemAccess.h"
 #include "Game/Common/FrameTiming.h"
+#include "Game/Common/JobManager.h"
 #include "Game/Common/MapShadowManager.h"
 #include "Game/Common/SceneResourceManager.h"
+#include "Game/Common/SceneShaderParam.h"
 #include "Game/Demo/FileName.h"
+#include "Game/Vfx/Manager.h"
 #include "Job/Functor.h"
+#undef GetObject
 #include "XG/MapEvent.h"
 #include "XG/MapObject.h"
 #include "XG/MapWorld.h"
+#include "render_pass_x64/Game/Common/GameRenderPass.h"
+#include "render_pass_x64/Game/Common/LightingInterface.h"
 #include "render_pass_x64/Game/Common/Scene.h"
 #undef GetObject
 
 namespace XG {
+extern template class RENDERPASS_API Singleton<Game::Common::GameRenderPass>;
+extern template class RENDERPASS_API Singleton<Game::Common::LightingInterface>;
 extern template class RENDERPASS_API Singleton<Game::Common::Scene>;
 extern std::vector<IMapEventFunctor*> g_141587868;
 extern int g_141587860;                 // number of the next map event functor
@@ -25,6 +38,41 @@ void sub_140338ac0(MapObject* object, const Eva::EmMatrix& matrix, int arg);
 void sub_14032e880(MapNode* node, const Eva::EmMatrix* matrix, float delta, int flag);
 int sub_140346590(MapWorld* world);     // GUESS: whether its files are ready
 void sub_14033b880(const Eva::EmCamera* camera, float arg);
+void sub_140339090(MapObject* object, const Eva::EmCamera* camera, float rate, int arg3, int arg4, int arg5);
+void sub_140339550(MapObject* object, MapShadow* shadow, float rate, int arg3, int arg4, int arg5);
+void sub_14020ef00(MapPhysicsWorld* world, float delta);
+void sub_14034a750(MapWorld* world, Job::QueuePrefix* queue, float delta, int arg3, int arg4, int arg5);
+int sub_140342b10(int kind);  // the bit of a material flag
+
+// What the draw functions take as a MapDrawColor: retail sets it up as five bytes.
+struct MapDrawFlags {
+    unsigned char m_unknown0;
+    unsigned char m_unknown1;
+    unsigned char m_unknown2;
+    unsigned char m_unknown3;
+    unsigned char m_unknown4;
+};
+void sub_140333db0(MapObject* object, Eva::EmDrawContext* context, int flags, const MapDrawColor* color, int count);
+void sub_140334e10(MapObject* object, Eva::EmDrawContext* context, int custom, const MapDrawColor* color, int arg);
+
+// Draws through a member function (RTTI name). GUESS: the names of the slots.
+struct IMapDrawCallbackFunctor {
+    virtual ~IMapDrawCallbackFunctor() {}
+    virtual IMapDrawCallbackFunctor* Clone() const = 0;
+    virtual void Invoke(void* arg) = 0;
+};
+template <class T>
+class MapDrawCallbackFunctor : public IMapDrawCallbackFunctor {
+public:
+    typedef void (T::*Callback)(void* arg);
+    MapDrawCallbackFunctor(T* receiver, Callback callback) : m_receiver(receiver), m_callback(callback) {}
+    virtual IMapDrawCallbackFunctor* Clone() const { return new MapDrawCallbackFunctor(m_receiver, m_callback); }
+    virtual void Invoke(void* arg);
+
+private:
+    T* m_receiver;
+    Callback m_callback;
+};
 
 // An event action of the game (RTTI name). The body of Invoke is not written.
 template <class T>
@@ -51,13 +99,24 @@ namespace Game { namespace Demo {
 struct StageDemoSystem {
     int IsActive() const;  // 0x140043140 (folded)
     int GetPlace() const;  // 0x1403794b0
+
+    unsigned char unknown00[0x28];
+    int m_unknown28;
 };
 enum { PLACE_BATTLE = 0, PLACE_LOBBY = 1, PLACE_DEMO_STAGE = 3 };
 extern StageDemoSystem* g_1415681e0;
 
+struct StageBattleMapPart {
+    void sub_140276cd0();
+};
 struct StageBattleMap {
+    void sub_140267020();
+    void sub_14026ad00();
+
     unsigned char unknown000[0x928];
     int m_stage928;
+    unsigned char unknown92c[0x224];
+    StageBattleMapPart m_partb50;
 };
 extern StageBattleMap* g_1415827e8;
 
@@ -90,10 +149,20 @@ void sub_1403f53d0(MapWorld* world);
 // The map event handlers of the battle, the lobby and the cutscene.
 int sub_1402708a0(MapWorld*, const MapProperties*, unsigned int, MapObject*, void*, void*, int);
 int sub_1403f6480(MapWorld*, const MapProperties*, unsigned int, MapObject*, void*, void*, int);
+// Two more draw procedures and those of the battle's stage, called only.
+void sub_140387100(Eva::EmDrawContext* context, void* object);
+void sub_1403873f0(Eva::EmDrawContext* context, void* object);
+void sub_14026dc00(Eva::EmDrawContext* context, void* object);
+void sub_14026dc20(Eva::EmDrawContext* context, void* object);
 int sub_140383b70(MapWorld*, const MapProperties*, unsigned int, MapObject*, void*, void*, int);
 
 namespace {
 enum { kStageLobby = 42 };  // "NLBY"
+
+inline Job::QueuePrefix* GetSection(int section) {
+    return reinterpret_cast<Job::QueuePrefix*>(Common::JobManager::GetInstancePtr()->GetSection(section));
+}
+inline Common::RenderPassSubSceneId SubScene(int id) { return static_cast<Common::RenderPassSubSceneId>(id); }
 
 // Members that the headers of the map do not name yet.
 struct WorldIndexView {
@@ -145,6 +214,15 @@ static Job::HandlePrefix* SubmitJob(Job::QueuePrefix* queue, Stage* receiver, St
 
 Job::HandlePrefix* Stage::RegisterJob(Job::QueuePrefix* queue, Stage* receiver, JobCallback callback, void* owner) {
     Job::HandlePrefix* job = SubmitJob(queue, receiver, callback, owner);
+    if (job) m_jobs.push_back(job);
+    return job;
+}
+
+// The same with SubmitJob expanded, too, as in the loops that queue the objects.
+__forceinline Job::HandlePrefix* Stage::RegisterJobImpl(Job::QueuePrefix* queue, Stage* receiver,
+                                                        JobCallback callback, void* owner) {
+    Job::HandlePrefix* job =
+        queue->Submit(new (nullptr, -1, nullptr) Job::Functor<Stage>(receiver, callback), owner);
     if (job) m_jobs.push_back(job);
     return job;
 }
@@ -287,8 +365,8 @@ int Stage::IsReady() {
         resources->Update();
         return 0;
     }
-    StepArea(&m_main, 27);
-    for (int i = 0; i < kAreas; ++i) StepArea(&m_areas[i], i + 28);
+    PrepareArea(&m_main, 27);
+    for (int i = 0; i < kAreas; ++i) PrepareArea(&m_areas[i], i + 28);
     if (m_main.m_world08 && !sub_140346590(m_main.m_world08)) return 0;
     for (int i = 0; i < kAreas; ++i) {
         if (m_areas[i].m_world08 && !sub_140346590(m_areas[i].m_world08)) return 0;
@@ -297,17 +375,20 @@ int Stage::IsReady() {
 }
 
 void Stage::RunArea(Job::HandlePrefix* job) {
-    RunAreaImpl(job->GetTarget());
+    AnimateObject(static_cast<MapObject*>(job->GetTarget()));
 }
 
-void Stage::UpdateWorld(Job::HandlePrefix*) {
-    const float delta = Common::GetFrameDelta();
+__forceinline void Stage::UpdateWorldImpl(float delta) {
     Common::Scene* scene = Common::Scene::GetInstancePtr();
     const Eva::EmCamera* camera = scene ? scene->GetMainCamera() : nullptr;
     MapWorld* world = GetWorld();
     if (camera) sub_14033b880(camera, 0.0f);
     if (world) world->Update1f8(delta);
     if (scene) scene->SetBgTransparent(0);
+}
+
+void Stage::UpdateWorld(Job::HandlePrefix*) {
+    UpdateWorldImpl(Common::GetFrameDelta());
 }
 
 void Stage::UpdateLinks(Job::HandlePrefix* job) {
@@ -356,10 +437,10 @@ void Stage::Area::Release() {
     m_shader20 = nullptr;
     m_stage28 = -1;
     m_unknown30 = nullptr;
-    m_unknown38.clear();
-    m_unknown50.clear();
-    m_unknown68.clear();
-    m_unknown80.clear();
+    m_objects38.clear();
+    m_objects50.clear();
+    m_objects68.clear();
+    m_objects80.clear();
     m_lighting98 = -1;
 }
 
@@ -433,4 +514,484 @@ void Stage::MoveLinks(float delta) {
         moved->CalcNodeSkinMatrices(0);
     }
 }
-}}}
+
+// Switches to one of the maps; `force` restarts the cutscene's view of it even without a change.
+void Stage::SelectArea(int index, int force) {
+    if (index < -1 || index > 3) return;
+    StageDemoSystem* system = g_1415681e0;
+    Common::SceneShaderParam* param = Common::SceneShaderParam::GetInstancePtr();
+    const int bank = index >= 0;
+    int map = 0;
+    if (index >= 0) map = index + 28;
+    const int changed = force ? 1 : m_area2c != index;
+    m_area2c = index;
+    if (bank) {
+        const int area = index < 0 ? 0 : static_cast<unsigned int>(index) >= kAreas ? 3 : index;
+        if (Battle::CharacterFileHandle* file = m_areas[area].m_shader20) {
+            if (const void* data = file->GetData()) {
+                param->ClearBank(bank);
+                param->Load(static_cast<const Common::SceneShaderParamFile*>(data), bank);
+            }
+        }
+    }
+    param->ApplyToAll(0, 0xfffdffff, bank);
+    if (GetWorld()) {
+        Singleton<Vfx::Manager>::GetInstancePtr()->Func39D0(0x802);
+        if (StageBattleMap* battle = g_1415827e8) {
+            StageBattleMapPart* part = &battle->m_partb50;
+            if (part) part->sub_140276cd0();
+            battle->sub_140267020();
+            battle->sub_14026ad00();
+        }
+        MapWorld::RestartAt(map);
+        if (changed) system->m_unknown28 = 1;
+    }
+    UpdateGlareImpl();
+
+    Common::SceneResourceManager* resources = g_1415681c0 ? g_1415681c0->m_resources4a98 : m_resources;
+    int texture = -1;
+    if (m_area2c < 0) {
+        texture = m_env_texture;
+    } else if (static_cast<unsigned int>(m_area2c) < kAreas && resources) {
+        Common::SceneResourceManager::TextureIds ids;
+        resources->GetTextureIds(ids, m_areas[m_area2c].m_lighting98);
+        texture = ids.env_toon;
+    }
+    if (texture != -1) Common::Scene::GetInstancePtr()->SetEnvToonTextureId(texture);
+    Clear();
+    {
+        MonitorLock lock(m_monitor);
+        RegisterJob(GetSection(19), this, &Stage::UpdateWorld, nullptr);
+    }
+    QueueAreaJobs(20);
+}
+
+// Tells the render pass whether the map has something in sub scene 18.
+__forceinline void Stage::UpdateGlareImpl() {
+    Common::GameRenderPassStateMgr* manager = Common::GameRenderPass::GetInstancePtr()->GetGRPStateMgr();
+    if (!manager) return;
+    int used = 0;
+    if (m_area2c < 0) used = m_main.m_objects68.size() ? 1 : 0;
+    if (static_cast<unsigned int>(m_area2c) < kAreas) used = m_areas[m_area2c].m_objects68.size() ? 1 : 0;
+    Common::GameRenderPassState state;
+    manager->GetCurrentState(state);
+    state.unk18 = used;
+    manager->UpdateState(state);
+}
+
+void Stage::UpdateGlare() {
+    UpdateGlareImpl();
+}
+
+void Stage::QueueUpdateWorld(int section) {
+    MonitorLock lock(m_monitor);
+    RegisterJob(GetSection(section), this, &Stage::UpdateWorld, nullptr);
+}
+
+void Stage::QueueAreaJobs(int section) {
+    Area& area = GetCurrentArea();
+    std::vector<void*>& objects80 = area.m_objects80;
+    std::vector<void*>& objects50 = area.m_objects50;
+    std::vector<void*>& objects68 = area.m_objects68;
+    std::vector<void*>& objects38 = area.m_objects38;
+    for (int i = 0; i < static_cast<int>(objects38.size()); ++i) {
+        void* object = objects38.at(i);
+        MonitorLock lock(m_monitor);
+        RegisterJobImpl(GetSection(section), this, &Stage::RunArea, object);
+    }
+    for (int i = 0; i < static_cast<int>(objects68.size()); ++i) {
+        void* object = objects68.at(i);
+        MonitorLock lock(m_monitor);
+        RegisterJobImpl(GetSection(section), this, &Stage::RunArea, object);
+    }
+    for (int i = 0; i < static_cast<int>(objects50.size()); ++i) {
+        void* object = objects50.at(i);
+        MonitorLock lock(m_monitor);
+        RegisterJobImpl(GetSection(section), this, &Stage::RunArea, object);
+    }
+    for (int i = 0; i < static_cast<int>(objects80.size()); ++i) {
+        void* object = objects80.at(i);
+        MonitorLock lock(m_monitor);
+        RegisterJobImpl(GetSection(section), this, &Stage::RunArea, object);
+    }
+}
+
+void Stage::UpdateAreaObjects() {
+    Area& area = GetCurrentArea();
+    std::vector<void*>& objects80 = area.m_objects80;
+    std::vector<void*>& objects50 = area.m_objects50;
+    std::vector<void*>& objects68 = area.m_objects68;
+    std::vector<void*>& objects38 = area.m_objects38;
+    for (int i = 0; i < static_cast<int>(objects38.size()); ++i) AnimateObject(static_cast<MapObject*>(objects38.at(i)));
+    for (int i = 0; i < static_cast<int>(objects68.size()); ++i) AnimateObject(static_cast<MapObject*>(objects68.at(i)));
+    for (int i = 0; i < static_cast<int>(objects50.size()); ++i) AnimateObject(static_cast<MapObject*>(objects50.at(i)));
+    for (int i = 0; i < static_cast<int>(objects80.size()); ++i) AnimateObject(static_cast<MapObject*>(objects80.at(i)));
+}
+
+void Stage::AnimateObject(MapObject* object) {
+    if (!object) return;
+    Common::Scene* scene = Common::Scene::GetInstancePtr();
+    const Eva::EmCamera* camera = scene ? scene->GetMainCamera() : nullptr;
+    Common::MapShadowManager* shadows = g_141568248;
+    if (camera) sub_140339090(object, camera, 1.0f, -1, 1, 1);
+    if (shadows) sub_140339550(object, shadows->GetShadow(), 1.0f, -1, 1, 1);
+}
+
+void Stage::EnableObject(const char* name, int enable) {
+    if (!name) return;
+    MapWorld* world = GetWorld();
+    if (!world) return;
+    MapObjectList* list = nullptr;
+    MapObject* object = world->FindObjectOrList(name, &list);
+    MapPhysicsWorld* physics = world->m_physics;
+    physics->m_monitor.Lock();
+    if (object) {
+        if (enable) {
+            object->Wake(1, 1);
+            object->ClearFlag10000(1);
+        } else {
+            object->sub_140337650(0, 0, 1);
+            object->SetFlag10000(0);
+        }
+    }
+    physics->m_monitor.Unlock();
+}
+
+void Stage::EnableShip(int enable) {
+    MapWorld* world = GetWorld();
+    if (!world) return;
+    MapObjectList* list = nullptr;
+    MapObject* object = world->FindObjectOrList("NLBY20_FreezaShip", &list);
+    MapPhysicsWorld* physics = world->m_physics;
+    physics->m_monitor.Lock();
+    if (object) {
+        if (enable) {
+            object->Wake(1, 1);
+        } else {
+            object->sub_140337650(0, 1, 0);
+        }
+    }
+    physics->m_monitor.Unlock();
+}
+
+void Stage::UpdateWorld(float delta) {
+    UpdateWorldImpl(delta);
+}
+
+void Stage::UpdatePhysics(float delta) {
+    if (delta > 0.0f) {
+        MapPhysicsWorld* physics = GetCurrentPhysics();
+        if (physics) sub_14020ef00(physics, delta);
+    }
+}
+
+void Stage::StepWorld(float delta) {
+    if (MapWorld* world = GetWorld()) sub_14034a750(world, GetSection(16), delta, 0, 0, 0);
+}
+
+void Stage::QueueUpdate(float delta) {
+    MapWorld* world = GetWorld();
+    if (!world) return;
+    world->SetObjectsEnabled(0);
+    world->QueueUpdate(reinterpret_cast<MapJobQueue*>(GetSection(8)), delta, 0);
+    MonitorLock lock(m_monitor);
+    RegisterJob(GetSection(8), this, &Stage::UpdateLinks, nullptr);
+}
+
+void Stage::QueueDraw() {
+    if (!m_unknown20 || !m_unknown1c) return;
+    MapWorld* world = GetWorld();
+    if (!world) return;
+    if (world->m_draw_num390) {
+        const MapWorld::DrawLists::iterator end = world->m_draw_lists390.end();
+        for (MapWorld::DrawLists::iterator it = world->m_draw_lists390.begin(); it != end; ++it) {
+            std::vector<MapObject*>& list = it->second;
+            if (list.size()) {
+                MonitorLock lock(m_monitor);
+                RegisterJob(GetSection(23), this, &Stage::DrawListJob, &list);
+            }
+        }
+    }
+    std::vector<void*>& objects = GetCurrentArea().m_objects38;
+    for (int i = 0; i < static_cast<int>(objects.size()); ++i) {
+        if (!m_unknown24) {
+            std::string name(static_cast<MapObject*>(objects.at(i))->m_name.c_str());
+            if (name.find("_meteo") != std::string::npos) continue;
+        }
+        MapObject* object = static_cast<MapObject*>(objects.at(i));
+        if (!object || object->m_world != world || !object->m_unknown020) continue;
+        MapObjectModel* model = object->GetShownModel(object->m_shown_model);
+        if (model && model->IsUnknownB9a0()) continue;
+        if (object->m_in_draw_list390 || (object->m_flags & 0x48)) continue;
+        MonitorLock lock(m_monitor);
+        RegisterJob(GetSection(23), this, &Stage::DrawObjectJob, object);
+    }
+}
+
+void Stage::QueueDrawModels() {
+    Job::QueuePrefix* queue = GetSection(22);
+    MapWorld* world = GetWorld();
+    if (!world) return;
+    if (world->m_draw_num3a0) {
+        const MapWorld::DrawLists::iterator end = world->m_draw_lists3a0.end();
+        for (MapWorld::DrawLists::iterator it = world->m_draw_lists3a0.begin(); it != end; ++it) {
+            queue->Submit(new (nullptr, -1, nullptr) Job::Functor<Stage>(this, &Stage::DrawModelListJob), &it->second);
+        }
+    }
+    std::vector<void*>& objects = GetCurrentArea().m_objects38;
+    for (int i = 0; i < static_cast<int>(objects.size()); ++i) {
+        if (!m_unknown24) {
+            std::string name(static_cast<MapObject*>(objects.at(i))->m_name.c_str());
+            if (name.find("_meteo") != std::string::npos) continue;
+        }
+        MapObject* object = static_cast<MapObject*>(objects.at(i));
+        if (!object || object->m_world != world || !object->m_unknown020) continue;
+        MapObjectModel* model = object->GetShownModel(object->m_shown_model);
+        if (model && model->IsUnknownB9b0()) continue;
+        if (object->m_in_draw_list390) continue;
+        const unsigned int flags = object->m_flags;
+        if ((flags & 0x48) || !(flags & 2)) continue;
+        SubmitJob(queue, this, &Stage::DrawModelJob, object);
+    }
+}
+
+void Stage::QueueDraw16() {
+    if (!m_unknown20 || !m_unknown1c) return;
+    if (m_area2c < 0) {
+        for (std::vector<void*>::iterator it = m_main.m_objects50.begin(); it != m_main.m_objects50.end();) {
+            MonitorLock lock(m_monitor);
+            void* object = *it;
+            RegisterJobImpl(GetSection(23), this, &Stage::DrawSubScene16Job, object);
+            ++it;
+        }
+    }
+    if (static_cast<unsigned int>(m_area2c) < kAreas) {
+        for (std::vector<void*>::iterator it = m_areas[m_area2c].m_objects50.begin();
+             it != m_areas[m_area2c].m_objects50.end();) {
+            MonitorLock lock(m_monitor);
+            void* object = *it;
+            RegisterJobImpl(GetSection(23), this, &Stage::DrawSubScene16Job, object);
+            ++it;
+        }
+    }
+}
+
+void Stage::QueueDraw18() {
+    if (!m_unknown20 || !m_unknown1c) return;
+    if (m_area2c < 0) {
+        for (std::vector<void*>::iterator it = m_main.m_objects68.begin(); it != m_main.m_objects68.end();) {
+            MonitorLock lock(m_monitor);
+            void* object = *it;
+            RegisterJobImpl(GetSection(23), this, &Stage::DrawSubScene18Job, object);
+            ++it;
+        }
+    }
+    if (static_cast<unsigned int>(m_area2c) < kAreas) {
+        for (std::vector<void*>::iterator it = m_areas[m_area2c].m_objects68.begin();
+             it != m_areas[m_area2c].m_objects68.end();) {
+            MonitorLock lock(m_monitor);
+            void* object = *it;
+            RegisterJobImpl(GetSection(23), this, &Stage::DrawSubScene18Job, object);
+            ++it;
+        }
+    }
+}
+
+void Stage::DrawListJob(Job::HandlePrefix* job) {
+    if (GetWorld()) {
+        std::vector<MapObject*>* list = static_cast<std::vector<MapObject*>*>(job->GetTarget());
+        if (!list) {
+            job->Detach();
+            return;
+        }
+        MapObject* object = list->at(0);
+        Eva::EmDraw* draw = Eva::EmDraw::GetInstance();
+        Eva::EmDrawContext* context = draw->GetContext(job->GetContextId());
+        Eva::EmGeDeviceContext* device = context->GetGeDeviceContext();
+        MapDrawFlags color = {1, 1};
+        device->PushPriority();
+        device->SetPrioritySubScene(30);
+        device->SetPriorityPass(static_cast<Eva::EmPriorityPass>(0));
+        device->ApplyPriority();
+        Common::LightingInterface::GetInstancePtr()->Apply(context, 1, Eva::EmMathConst::vW, 0, 0);
+        context->GetGeDeviceContext()->SetColorBufferMask(7);
+        MapObjectModel* model = object->GetShownModel(object->m_shown_model);
+        if (model) {
+            int node = model->m_node_index;
+            if (object->m_flags & 0x40) {
+                // GUESS: the second entry holds the number, not an object.
+                node = static_cast<int>(reinterpret_cast<__int64>(list->at(1)));
+            }
+            sub_140333db0(object, context, 0x71, reinterpret_cast<const MapDrawColor*>(&color), node);
+        }
+        device->PopPriority();
+    }
+    m_monitor.Lock();
+    Remove(job);
+    m_monitor.Unlock();
+}
+
+// Draws the entry of a draw list; both sides of its faces.
+void DrawListUnculled(Eva::EmDrawContext* context, void* arg) {
+    std::vector<MapObject*>* list = static_cast<std::vector<MapObject*>*>(arg);
+    MapObject* object = list->at(0);
+    if (object->m_flags & 0x40) list->at(1);
+    MapDrawFlags color = {0, 0};
+    Eva::EmCullMode mode;
+    context->GetGeDeviceContext()->GetCullMode(mode);
+    context->GetGeDeviceContext()->SetCullMode(static_cast<Eva::EmCullMode>(0));
+    sub_140334e10(object, context, 1, reinterpret_cast<const MapDrawColor*>(&color), 0);
+    context->GetGeDeviceContext()->SetCullMode(mode);
+}
+
+// The same after setting two parameters of the materials as a vertex shader constant.
+void DrawListMaterials(Eva::EmDrawContext* context, void* arg) {
+    std::vector<MapObject*>* list = static_cast<std::vector<MapObject*>*>(arg);
+    MapObject* object = list->at(0);
+    if (object->m_flags & 0x40) list->at(1);
+    MapObjectModel* model = object->GetShownModel(0);
+    MapMaterialResource* resource = model->m_materials.size() > 0 ? model->m_materials[0] : nullptr;
+    Eva::EmMaterialContainer* materials = resource->m_materials;
+    const int num = materials->GetSize();
+    for (int i = 0; i < num; ++i) {
+        Eva::EmMaterial* material = materials->GetMaterial(i);
+        float values[4] = {1.0f, 1.0f, 1.0f, 1.0f};
+        material->GetParameter(static_cast<Eva::EmShaderParamId>(27), &values[0], 1);
+        material->GetParameter(static_cast<Eva::EmShaderParamId>(28), &values[1], 1);
+        context->GetGDC()->SetVertexShaderConstantF(245, values, 1);
+    }
+    MapDrawFlags color = {0, 0};
+    Eva::EmCullMode mode;
+    context->GetGeDeviceContext()->GetCullMode(mode);
+    context->GetGeDeviceContext()->SetCullMode(static_cast<Eva::EmCullMode>(0));
+    sub_140334e10(object, context, 1, reinterpret_cast<const MapDrawColor*>(&color), 0);
+    context->GetGeDeviceContext()->SetCullMode(mode);
+}
+
+void DrawList(Eva::EmDrawContext* context, void* arg) {
+    std::vector<MapObject*>* list = static_cast<std::vector<MapObject*>*>(arg);
+    MapObject* object = list->at(0);
+    if (object->m_flags & 0x40) list->at(1);
+    MapDrawFlags color = {0, 0};
+    sub_140334e10(object, context, 0, reinterpret_cast<const MapDrawColor*>(&color), 0);
+}
+
+void Stage::DrawModelListJob(Job::HandlePrefix* job) {
+    if (GetWorld()) {
+        Eva::EmDraw* draw = Eva::EmDraw::GetInstance();
+        Eva::EmDrawContext* context = draw->GetContext(job->GetContextId());
+        std::vector<MapObject*>* list = static_cast<std::vector<MapObject*>*>(job->GetTarget());
+        if (!list) {
+            job->Detach();
+            return;
+        }
+        MapObject* object = list->at(0);
+        if (!object) {
+            MonitorLock lock(m_monitor);
+            Remove(job);
+            return;
+        }
+        MapObjectModel* model = object->GetShownModel(object->m_shown_model);
+        if (!model) {
+            MonitorLock lock(m_monitor);
+            Remove(job);
+            return;
+        }
+        const unsigned int flag = sub_140342b10(1);
+        int kind = (model->m_unknown1b8 & 1) << 1;
+        kind |= object->HasMaterialFlag(flag) != 0;
+        if (object->m_flags & 0x1000) kind = 4;
+        Common::GameRenderPass* pass = Common::GameRenderPass::GetInstancePtr();
+        switch (kind) {
+        case 0: pass->CallRenderPassSubSceneProcedure(context, SubScene(11), DrawList, list); break;
+        case 1: pass->CallRenderPassSubSceneProcedure(context, SubScene(9), DrawListUnculled, list); break;
+        case 2: pass->CallRenderPassSubSceneProcedure(context, SubScene(12), DrawList, list); break;
+        case 3: pass->CallRenderPassSubSceneProcedure(context, SubScene(10), DrawListUnculled, list); break;
+        case 4: pass->CallRenderPassSubSceneProcedure(context, SubScene(13), DrawListMaterials, list); break;
+        }
+    }
+    m_monitor.Lock();
+    Remove(job);
+    m_monitor.Unlock();
+}
+
+void Stage::DrawObjectJob(Job::HandlePrefix* job) {
+    Eva::EmDraw* draw = Eva::EmDraw::GetInstance();
+    Eva::EmDrawContext* context = draw->GetContext(job->GetContextId());
+    Eva::EmGeDeviceContext* device = context->GetGeDeviceContext();
+    MapDrawFlags color = {1, 1};
+    device->PushPriority();
+    device->SetPrioritySubScene(30);
+    device->SetPriorityPass(static_cast<Eva::EmPriorityPass>(0));
+    device->ApplyPriority();
+    Common::LightingInterface::GetInstancePtr()->Apply(context, 1, Eva::EmMathConst::vW, 0, 0);
+    context->GetGeDeviceContext()->SetColorBufferMask(7);
+    if (MapObject* object = static_cast<MapObject*>(job->GetTarget())) {
+        object->Collect(context, object->m_world->m_physics ? 0x871 : 0xa71,
+                        reinterpret_cast<const MapDrawColor*>(&color));
+    }
+    device->PopPriority();
+    m_monitor.Lock();
+    Remove(job);
+    m_monitor.Unlock();
+}
+
+void Stage::DrawSubScene16Job(Job::HandlePrefix* job) {
+    Eva::EmDraw* draw = Eva::EmDraw::GetInstance();
+    Eva::EmDrawContext* context = draw->GetContext(job->GetContextId());
+    Common::GameRenderPass* pass = Common::GameRenderPass::GetInstancePtr();
+    if (void* object = job->GetTarget()) {
+        pass->CallRenderPassSubSceneProcedure(context, SubScene(16), sub_140387100, object);
+    }
+    m_monitor.Lock();
+    Remove(job);
+    m_monitor.Unlock();
+}
+
+void Stage::DrawModelJob(Job::HandlePrefix* job) {
+    GetWorld();  // the result is not used
+    MapObject* object = static_cast<MapObject*>(job->GetTarget());
+    if (!object) {
+        MonitorLock lock(m_monitor);
+        Remove(job);
+        return;
+    }
+    MapObjectModel* model = object->GetShownModel(object->m_shown_model);
+    if (!model) {
+        MonitorLock lock(m_monitor);
+        Remove(job);
+        return;
+    }
+    const unsigned int flag = sub_140342b10(1);
+    Eva::EmDraw* draw = Eva::EmDraw::GetInstance();
+    Eva::EmDrawContext* context = draw->GetContext(job->GetContextId());
+    int kind = (model->m_unknown1b8 & 1) << 1;
+    kind |= object->HasMaterialFlag(flag) != 0;
+    if (object->m_flags & 0x1000) kind = 4;
+    Common::GameRenderPass* pass = Common::GameRenderPass::GetInstancePtr();
+    switch (kind) {
+    case 0: pass->CallRenderPassSubSceneProcedure(context, SubScene(6), sub_14026dc00, object); break;
+    case 1: pass->CallRenderPassSubSceneProcedure(context, SubScene(4), sub_14026dc20, object); break;
+    case 2: pass->CallRenderPassSubSceneProcedure(context, SubScene(7), sub_14026dc00, object); break;
+    case 3: pass->CallRenderPassSubSceneProcedure(context, SubScene(5), sub_14026dc20, object); break;
+    case 4: pass->CallRenderPassSubSceneProcedure(context, SubScene(8), sub_14026dc20, object); break;
+    }
+    m_monitor.Lock();
+    Remove(job);
+    m_monitor.Unlock();
+}
+
+void Stage::DrawSubScene18Job(Job::HandlePrefix* job) {
+    Eva::EmDraw* draw = Eva::EmDraw::GetInstance();
+    Eva::EmDrawContext* context = draw->GetContext(job->GetContextId());
+    Common::GameRenderPass* pass = Common::GameRenderPass::GetInstancePtr();
+    if (void* object = job->GetTarget()) {
+        pass->CallRenderPassSubSceneProcedure(context, SubScene(18), sub_1403873f0, object);
+    }
+    m_monitor.Lock();
+    Remove(job);
+    m_monitor.Unlock();
+}
+}}
+template class MapDrawCallbackFunctor<Game::Demo::Stage>;
+}
