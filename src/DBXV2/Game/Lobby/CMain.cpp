@@ -4,12 +4,6 @@
 
 #include <string>
 
-// The local LobbyCharaEntry releases its name through the shared out-of-line
-// std::string destructor (sub_140041a50).
-namespace std {
-extern template basic_string<char>::~basic_string();
-}
-
 namespace XG {
 extern template class RENDERPASS_API Singleton<Game::Common::Scene>;
 }
@@ -371,7 +365,8 @@ void CMain::Initialize() {
 
     {
         LobbyCharaEntry entry;
-        g_lb_141568310->GetAccessory(-1)->Get()->Apply(&entry, -1);
+        LobbyAccessory* accessory = g_lb_141568310->GetAccessory(-1)->Get();
+        accessory->Apply(&entry, -1);
         entry.m_id = 0;
         g_lb_141568240->Set(&entry, 0);
     }

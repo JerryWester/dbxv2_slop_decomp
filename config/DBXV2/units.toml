@@ -8194,7 +8194,7 @@ functions = [
 
 [[unit]]
 name = "Game/Lobby/CMain"
-complete = false
+complete = true
 functions = [
   "0x1403f29b0", "0x1403f31d0", "0x1403f3300", "0x1403f33d0",
   "0x1403f34a0", "0x1403f34f0", "0x1403f3560", "0x1403f3e90",
