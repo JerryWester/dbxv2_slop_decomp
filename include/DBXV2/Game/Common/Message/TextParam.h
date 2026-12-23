@@ -15,6 +15,13 @@ public:
     // Behavior-derived name; the original method/operator name is unknown.
     TextParam& CopyChangedFrom(const TextParam& other);
 
+    // Declarations only; the linker folded these getters with those of other classes.
+    float GetFloat08() const;  // 0x14017aa80
+    float GetFloat0c() const;  // 0x14017aa90
+    float GetWidth() const;    // 0x14017aad0
+    float GetHeight() const;   // 0x1402cc1c0
+    float GetFloat18() const;  // 0x1402cc3b0
+    float GetFloat1c() const;  // 0x14017c470
     void SetFloat08(float value);
     void SetFloat0c(float value);
     void SetWidth(float value);

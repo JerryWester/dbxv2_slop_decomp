@@ -22,6 +22,15 @@ struct EMO_NODE_HEAD {
     short base_node_index;       // 0x36
     unsigned int crc32;          // 0x38
     unsigned int crc32_2;        // 0x3c
+
+    // GUESS: like EMO_MODEL_GROUP_HEAD::GetName, takes the table the caller looked up.
+    const unsigned int* GetNodeNameTable() const {
+        return reinterpret_cast<const unsigned int*>(reinterpret_cast<const char*>(this) + node_name_table_offset);
+    }
+    const char* GetNodeName(int index, const unsigned int* table) const {
+        if (!table) table = GetNodeNameTable();
+        return reinterpret_cast<const char*>(this) + table[index];
+    }
 };
 
 // EMA file header. All names are GUESSES.

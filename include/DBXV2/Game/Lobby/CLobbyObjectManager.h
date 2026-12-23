@@ -20,6 +20,7 @@ public:
     void Release();                             // 0x1404ac190
     void Initialize(unsigned int capacity);     // 0x1404ac220
     void sub_140499720(unsigned int id);        // 0x140499720 (folded) removes an object
+    ILobbyObject* Get(unsigned int id) const;   // 0x140498bf0 (folded)
     int sub_140497950(ILobbyObject* object);    // 0x140497950 (folded) adds an object
 
 private:
