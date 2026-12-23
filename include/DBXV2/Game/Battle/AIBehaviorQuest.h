@@ -9,7 +9,7 @@ namespace Battle {
 class AIBehaviorQuest : public IAiBehavior {
 public:
     AIBehaviorQuest();  // 0x14008bcd0
-    virtual int Update() override;       // 0x14008bd20
+    virtual int Update(Fix16 seconds, BattleAIMemory& memory) override;  // 0x14008bd20
     virtual int GetId() const override;  // 0x14008bd10, a shared body
 
 private:

@@ -9,7 +9,7 @@ namespace Battle {
 class AIBehaviorCommonCombo : public IAiBehavior {
 public:
     explicit AIBehaviorCommonCombo(int combo);  // 0x1400887c0
-    virtual int Update() override;       // 0x140088810
+    virtual int Update(Fix16 seconds, BattleAIMemory& memory) override;  // 0x140088810
     virtual int GetId() const override;  // 0x140088800, a shared body
     virtual int vf03();                  // 0x140088830
 
