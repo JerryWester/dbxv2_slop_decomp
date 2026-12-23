@@ -454,6 +454,16 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/TtlBtlHudSkill"
+complete = false
+inline_level = 2
+functions = [
+  "0x140890d80", "0x140890f10", "0x140890f70", "0x140891010",
+  "0x140891160", "0x140891170", "0x140891250", "0x140891320",
+  "0x140891400", "0x140891490", "0x1408915d0",
+]
+
+[[unit]]
 name = "Game/Battle/TtlHudAnnounce"
 complete = true
 inline_level = 2

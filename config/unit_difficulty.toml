@@ -2214,6 +2214,22 @@ deferred_reason = "11/13 exact. SetState (0x122 against 0x11f): other registers 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/TtlBtlHudSkill"
+band = 3
+reason = "Claim #2085: 11 functions, vtable 0x14111e958; the largest have 0x370, 0x18d and 0x143 bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x140890d80..0x14089193f, from the vtable, the callers and the call lists two levels deep. The class only shows a sign; it does not look up skills or items."
+scope_functions = ["0x140890d80", "0x140890f10", "0x140890f70", "0x140891010", "0x140891160", "0x140891170", "0x140891250", "0x140891320", "0x140891400", "0x140891490", "0x1408915d0"]
+class_recovery = "partial"
+recovery_notes = "9/11 exact. Class name from the RTTI; the size 0x58 agrees with the member of HudCockpit. All other names are guesses. Open: +0x0c, which is only cleared, and the end frame of a record, which no function here reads."
+behavior = "The sign that shows the skill of a figure while it takes effect: a back and a moving sign. A table of four records (team and type) gives the nodes, the icon and the frames. States: open, stay, close. The sign stays for the given time, or four seconds, and repeats its animation until then. After half a second a button or key ends it at once; in a network game the logic is told how much time is left. When the sign goes, the detail window closes too."
+elapsed_hours = 0.2
+discoveries = ["__forceinline, GUESS: ShowState is expanded in the constructor 0x140890d80, Close 0x140891170, Start 0x140891320 and UpdateState 0x1408915d0; the called form is ChangeState 0x140891490, which UpdateState calls where the sign ends."]
+deferred_reason = "Start (0xdb, ours 0xd1): retail reads the record and the state again before ShowState, cl keeps both. Tried: the test through IsFinished, the input values as one structure, two orders of the assignments. UpdateState (0x370, ours 0x369): 218 of 223 instructions agree; cl joins one more of the equal calls ChangeState(STATE_OFF). Tried: both branches of the network test, early returns, one call after the test."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/TtlHudAnnounce"
 band = 2
 reason = "10 functions of up to 0x1e3 bytes: six sprites and a table of texts; claim #2051"

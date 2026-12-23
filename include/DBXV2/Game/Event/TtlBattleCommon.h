@@ -4,6 +4,7 @@
 #include "Game/Battle/INetworkEvent.h"
 #include "Game/Battle/TtlBtlHudMiniGame.h"
 #include "Game/Battle/TtlBtlHudProjection.h"
+#include "Game/Battle/TtlBtlHudSkill.h"
 #include "Game/Battle/TtlHudAnnounce.h"
 #include "Game/Battle/TtlHudCommandSkip.h"
 #include "Game/Battle/TtlHudCutIn.h"
@@ -143,25 +144,17 @@ private:
 };
 static_assert(sizeof(TtlHudTeamBoard) == 0x98, "element size");
 
-// The list of the actions that take place, and the card of the current one.
+// The list of the actions that take place.
 class TtlHudActionList {
 public:
-    void Close();  // 0x1408773d0
+    void Close();       // 0x1408773d0
+    void Func877840();  // 0x140877840
     int IsBusy() const { return m_busy; }
 
 private:
     void* m_unk00[2];
     int m_unk10;
     int m_busy;  // +0x14
-};
-
-class TtlHudActionCard {
-public:
-    int IsFinished();  // folded: 0x140891160
-    void Close();      // 0x140891170
-
-private:
-    void* m_unk00[1];
 };
 
 // The figures that fight and their values.
@@ -785,8 +778,7 @@ struct TtlBattleScene {
     unsigned char m_unk27768[0x8];
     Battle::TtlHudCommand m_command;                // +0x27770
     unsigned char m_unk27778[0x258];
-    Battle::TtlHudActionCard m_action_card;         // +0x279d0
-    unsigned char m_unk279d8[0x50];
+    Battle::TtlBtlHudSkill m_action_card;           // +0x279d0
     Battle::TtlHudCommandTimer m_command_timer;     // +0x27a28
     unsigned char m_unk27a30[0x80];
     Battle::TtlBtlHudImage m_image;                 // +0x27ab0
