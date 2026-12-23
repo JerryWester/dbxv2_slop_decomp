@@ -565,7 +565,7 @@ functions = [
 
 [[unit]]
 name = "Game/Demo/CutEffector"
-complete = false
+complete = true
 functions = [
   "0x140387d00",
   "0x140387e40",

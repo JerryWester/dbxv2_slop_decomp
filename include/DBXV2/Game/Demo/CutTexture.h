@@ -86,6 +86,12 @@ public:
     void Update(float seconds);                              // 0x140388d10 removes the pictures whose time is over
     void Clear();                                            // 0x140388f50 removes all pictures
 
+    // Give an effect to every picture of the name; defined in CutEffector.cpp.
+    void AddColorEffect(const char* name, const unsigned int& from, const unsigned int& to, int frames);  // 0x140387e40
+    void AddMoveEffect(const char* name, const Eva::EmVector& from, const Eva::EmVector& to, int frames);  // 0x140388600
+    void AddScaleEffect(const char* name, float fromX, float fromY, float toX, float toY, int frames);  // 0x1403887c0
+    void AddUVEffect(const char* name, const Eva::EmRectFloat& from, const Eva::EmRectFloat& to, int frames);  // 0x140388970
+
 private:
     void DrawPicture(Eva::EmDrawContext* context, const CutTextureDraw& draw);     // 0x140389000
     void DrawFullScreen(Eva::EmDrawContext* context, const CutTextureDraw& draw);  // expanded in Draw
