@@ -141,8 +141,9 @@ struct ActorChara {
     void AddCodeSuffix(int kind, std::string& name);   // 0x14036ff70
     void Move(float delta);                            // 0x140372040
     void sub_140371040(const FileHeader* file, int index);  // 0x140371040, called only
-    void MoveTo(Eva::EmVector from, Eva::EmVector to, int frames);  // 0x140371f80
+    void MoveTo(const Eva::EmVector& from, const Eva::EmVector& to, int frames);  // 0x140371f80
     void Release();                                    // 0x140372950
+    void StopEyeColor();                               // 0x140372bc0
     void TurnTo(float from, float to, int frames);     // 0x140372bd0, degrees
     void SetLook(int mode, Common::IChara* target, int node, const Eva::EmVector& place, float speed,
                  unsigned int flags);                  // 0x140372d30

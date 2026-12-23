@@ -535,7 +535,7 @@ void Actor::Update(float delta) {
     UpdateSubBuffer(delta);
 }
 
-void ActorChara::MoveTo(Eva::EmVector from, Eva::EmVector to, int frames) {
+void ActorChara::MoveTo(const Eva::EmVector& from, const Eva::EmVector& to, int frames) {
     m_move_from540 = Eva::EmMathConst::vW;
     m_move_to550 = Eva::EmMathConst::vW;
     m_move_time560 = -1.0f;

@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <ctype.h>
+#include <math.h>
 #include <string.h>
 #include <string>
 
@@ -14,12 +15,16 @@
 #include "Game/Common/AvatarDataManager.h"
 #include "Game/Common/Chara.h"
 #include "Game/Common/CharaParamFiles.h"
+#include "Game/Common/Fixed16.h"
+#include "Game/Common/Message/TextDrawManager.h"
 #include "Game/Common/SceneShaderParam.h"
+#include "Game/Common/ScrFade.h"
 #include "Game/Demo/Camera.h"
 #include "Game/Demo/Caption.h"
 #include "Game/Demo/CutTexture.h"
 #include "Game/Demo/Effects.h"
 #include "Game/Demo/FileName.h"
+#include "Game/Demo/Movie.h"
 #include "Game/Demo/Player.h"
 #include "Game/Demo/PostEffect.h"
 #include "Game/Demo/SceneParam.h"
@@ -45,12 +50,15 @@ extern template class RENDERPASS_API Singleton<Game::Common::Scene>;
 namespace Game {
 namespace Battle {
 void SetRotationXYZ(Eva::EmMatrix* matrix, float x, float y, float z);  // 0x1400a85b0
+void SetRotationFromBasis(Eva::EmVector* rotation, const Eva::EmMatrix* basis);  // 0x1400d99d0
+void GetEulerAngles(const Eva::EmQuat* q, float* x, float* y, float* z);          // 0x1400afb10
 }
 namespace Sound {
 int CreateAndPlayCue(int bank, int cue, int tag, void* source, void* velocity, void* listener, void* forward,
                      float volume, int arg8, int arg9, int arg10);  // 0x1403638f0
 void StopBankType(int bank_type, int release_ms);                   // 0x140364060
 }
+int CharCodeToId(const char* code);  // 0x140290000
 namespace Demo {
 
 // The file of the auras: types, each with a list of effects.
@@ -98,6 +106,35 @@ int sub_1402900d0(int chara);
 // GUESS: names; the table with the addresses is at 0x140fd5bd0 and on.
 typedef unsigned __int64 CommandArg;
 
+void CommandMorph(const char* texts, const CommandArg* args, int count);  // 0x1403673a0
+void CommandFade(const char* texts, const CommandArg* args, int count);  // 0x140367540
+void CommandPlayer37e3a0(const char* texts, const CommandArg* args, int count);  // 0x140367740
+void CommandPlayMovie(const char* texts, const CommandArg* args, int count);  // 0x1403679a0
+void CommandJump(const char* texts, const CommandArg* args, int count);  // 0x140367a30
+void CommandPauseMovie(const char* texts, const CommandArg* args, int count);  // 0x140367a80
+void CommandLoadMoviePlayer(const char* texts, const CommandArg* args, int count);  // 0x140367af0
+void CommandPlayMoviePlayer(const char* texts, const CommandArg* args, int count);  // 0x140367b90
+void CommandAnimation(const char* texts, const CommandArg* args, int count);  // 0x140367c30
+void CommandPosition(const char* texts, const CommandArg* args, int count);  // 0x1403682d0
+void CommandRotation(const char* texts, const CommandArg* args, int count);  // 0x140368550
+void CommandVisible(const char* texts, const CommandArg* args, int count);  // 0x140368810
+void CommandCluster(const char* texts, const CommandArg* args, int count);  // 0x1403688f0
+void CommandBlink(const char* texts, const CommandArg* args, int count);  // 0x1403689b0
+void CommandStartSubBuffer(const char* texts, const CommandArg* args, int count);  // 0x140368a70
+void CommandStopSubBuffer(const char* texts, const CommandArg* args, int count);  // 0x140368b80
+void CommandGaze(const char* texts, const CommandArg* args, int count);  // 0x140368be0
+void CommandActorFade(const char* texts, const CommandArg* args, int count);  // 0x140368d40
+void CommandParent(const char* texts, const CommandArg* args, int count);  // 0x140368e80
+void CommandActor30(const char* texts, const CommandArg* args, int count);  // 0x140369070
+void CommandStopAnimation(const char* texts, const CommandArg* args, int count);  // 0x140369120
+void CommandEyeColor(const char* texts, const CommandArg* args, int count);  // 0x140369270
+void CommandStopEyeColor(const char* texts, const CommandArg* args, int count);  // 0x140369510
+void CommandChara51(const char* texts, const CommandArg* args, int count);  // 0x140369580
+void CommandChara50(const char* texts, const CommandArg* args, int count);  // 0x140369650
+void CommandChara48(const char* texts, const CommandArg* args, int count);  // 0x140369860
+void CommandChara52(const char* texts, const CommandArg* args, int count);  // 0x140369a60
+void CommandShake(const char* texts, const CommandArg* args, int count);  // 0x140369b60
+void CommandLook(const char* texts, const CommandArg* args, int count);  // 0x140369e80
 void CommandEyes(const char* texts, const CommandArg* args, int count);  // 0x14036a150
 void CommandBaseHeight(const char* texts, const CommandArg* args, int count);  // 0x14036a630
 void CommandSubBuffer(const char* texts, const CommandArg* args, int count);  // 0x14036a800
@@ -210,6 +247,111 @@ inline SoundPlayer* GetSoundPlayer() {
     return player != nullptr ? player->GetSound() : nullptr;
 }
 
+inline CutMovie* GetMovie() {
+    Player* player = Player::GetCurrent();
+    return player != nullptr ? player->GetMovie() : nullptr;
+}
+
+// GUESS: names of the records.
+struct CharacterRecord {
+    std::uint64_t m_name00;
+    int m_unknown08;
+    unsigned char m_unknown0c[0x34];
+};
+
+inline const CharacterRecord* GetCharacterRecord(const FileHeader* file, int index) {
+    if (file == nullptr) return nullptr;
+    const FileRecord* scene = static_cast<const FileRecord*>(file->GetSection30());
+    if (scene == nullptr) return nullptr;
+    const CharacterRecord* records =
+        reinterpret_cast<const CharacterRecord*>(GetName78(scene, reinterpret_cast<const char*>(file)));
+    if (records == nullptr) return nullptr;
+    return index < reinterpret_cast<const int*>(scene)[0x1d] ? &records[index] : nullptr;
+}
+
+inline bool IsZero(float x, float y, float z) {
+    Eva::EmVector value;
+    value.x = x;
+    value.y = y;
+    value.z = z;
+    value.w = 0.0f;
+    const Eva::EmVector& zero = Eva::EmMathConst::vZero;
+    return value.x == zero.x && value.y == zero.y && value.z == zero.z && value.w == zero.w;
+}
+
+// Slots 23 and 24 move the whole body.
+inline bool IsBody(int slot) { return slot == 23 || slot == 24; }
+
+inline bool IsFace(int slot) { return slot == 10 || slot == 11; }
+
+// The bit of a cluster group.
+inline int GetGroupMask(int group) {
+    int mask;
+    switch (group) {
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+    case 9:
+        mask = 1 << group;
+        break;
+    default:
+        mask = 0;
+        break;
+    }
+    return mask;
+}
+
+// The same for a command that stops the group too. A number above 9 stands for all of them.
+inline int GetGroupMaskOrAll(int& group) {
+    int mask = 0;
+    if (group >= 10) {
+        group = -1;
+    } else if (group >= 0) {
+        mask = 1 << group;
+    }
+    return mask;
+}
+
+// GUESS: names, from the order of the arguments.
+struct ClusterPlay {
+    ClusterPlay() {}
+    int id;
+    float start;
+    float loop_start;
+    float loop_end;
+    int loop;
+};
+
+inline void SetRotationY(Eva::EmMatrix* matrix, float angle) {
+    const float c = cosf(angle);
+    const float s = sinf(angle);
+    const Eva::EmMatrix& identity = Eva::EmMathConst::mIdentity;
+    matrix->Row(0) = identity.Row(0);
+    matrix->Row(1) = identity.Row(1);
+    matrix->Row(2) = identity.Row(2);
+    matrix->Row(3) = identity.Row(3);
+    matrix->m[0][0] = c;
+    matrix->m[0][2] = -s;
+    matrix->m[2][0] = s;
+    matrix->m[2][2] = c;
+}
+
+inline void SetRotation(ActorChara* actor, const Eva::EmMatrix& matrix) {
+    Eva::EmQuat turn;
+    Battle::SetRotationFromBasis(reinterpret_cast<Eva::EmVector*>(&turn), &matrix);
+    Eva::EmVector angles;
+    Battle::GetEulerAngles(&turn, &angles.x, &angles.y, &angles.z);
+    actor->m_rotation_x40 = angles.x;
+    actor->m_rotation_y44 = angles.y;
+    actor->m_rotation_z48 = angles.z;
+}
+
 inline CutsceneFile* GetFile() {
     Player* player = Player::GetCurrent();
     return player != nullptr ? player->GetFile() : nullptr;
@@ -288,6 +430,670 @@ inline void SetSubBufferDrawType(Common::CharaSubBufferDrawParam& param) {
 }
 
 }  // namespace
+
+void CutsceneFile::SkipEmptyScenes() {
+    if (m_scene20 < 0 || m_scene20 >= m_header->m_count0c) return;
+    const CutsceneScene* scenes = static_cast<const CutsceneScene*>(m_header->GetSection28());
+    if (scenes == nullptr) return;
+    int scene = m_scene20;
+    if (scenes[scene].m_unknown04 >= 0) return;
+    do {
+        const int jump = m_jump3c;
+        if (jump < 0) {
+            Finish(static_cast<float>(m_header->m_unknown08));
+            return;
+        }
+        if (jump > 0) {
+            m_jump3c = 0;
+            scene = jump - 1;
+        } else {
+            ++scene;
+        }
+        m_scene20 = scene;
+        m_unknown24 = 0;
+        m_next30 = scene + 1 < m_header->m_count0c ? &scenes[scene + 1] : nullptr;
+        if (scene >= m_header->m_count0c) {
+            Finish(static_cast<float>(m_header->m_unknown08));
+            return;
+        }
+        m_time14 = static_cast<float>(scenes[scene].m_frame00);
+    } while (scenes[scene].m_unknown04 < 0);
+    sub_140366fb0();
+}
+
+void CutsceneFile::StartNextScene() {
+    if (static_cast<unsigned int>(m_scene20) >= static_cast<unsigned int>(m_header->m_count0c)) return;
+    const CutsceneScene* scenes = static_cast<const CutsceneScene*>(m_header->GetSection28());
+    if (scenes == nullptr) return;
+    int scene = m_scene20;
+    if (scenes[scene].m_unknown04 < 0) {
+        const int jump = m_jump3c;
+        if (jump < 0) {
+            Finish(static_cast<float>(m_header->m_unknown08));
+            return;
+        }
+        if (jump > 0) {
+            m_jump3c = 0;
+            m_scene20 = jump - 1;
+        } else {
+            ++m_scene20;
+        }
+        scene = m_scene20;
+        m_unknown24 = 0;
+        m_unknown28 = 0;
+        m_time14 = static_cast<float>(scenes[scene].m_frame00);
+    }
+    m_next30 = scene + 1 < m_header->m_count0c ? &scenes[scene + 1] : nullptr;
+    sub_140366fb0();
+}
+
+void CommandMorph(const char* texts, const CommandArg* args, int count) {
+    const int index = GetInt(texts, args, count, 0);
+    const int from = GetInt(texts, args, count, 1);
+    const int to = GetInt(texts, args, count, 2);
+    const float start = GetFloat(texts, args, count, 3);
+    const float end = GetFloat(texts, args, count, 4);
+    const int frames = GetInt(texts, args, count, 5);
+    Actor* actors = GetActors();
+    if (actors == nullptr) return;
+    Actor::Morph morph;
+    morph.m_from00 = from;
+    morph.m_to04 = to;
+    morph.m_start08 = start;
+    morph.m_end0c = end;
+    morph.m_frames10 = static_cast<float>(frames);
+    morph.m_time14 = 0.0f;
+    actors->StartMorph(index, morph);
+    actors->UpdateMorph(index, 0.0f);
+}
+
+// Of the whole screen.
+void CommandFade(const char* texts, const CommandArg* args, int count) {
+    const int mode = GetInt(texts, args, count, 0);
+    const int red = GetInt(texts, args, count, 1);
+    const int green = GetInt(texts, args, count, 2);
+    const int blue = GetInt(texts, args, count, 3);
+    const int alpha = GetInt(texts, args, count, 4);
+    const int keep_color = GetInt(texts, args, count, 5);
+    const int frames = GetInt(texts, args, count, 6);
+    Player* player = Player::GetCurrent();
+    if (player != nullptr && player->sub_1402b3150()) return;
+    Common::ScrFade* fade = Common::ScrFade::GetInstancePtr();
+    if (keep_color == 0) {
+        Common::ScrFade::Color color;
+        color.rgba = PackColor(red, green, blue, alpha);
+        fade->SetColor(color);
+    }
+    fade->SetDuration(static_cast<float>(frames));
+    fade->SetEnable(1);
+    switch (mode) {
+    case 0:
+        fade->StartFadeIn();
+        Common::Message::GetSharedTextDrawManager()->UpdateSettings(1, 1);
+        break;
+    case 1:
+        fade->StartFadeOut();
+        break;
+    case 2:
+        fade->Stop();
+        break;
+    }
+}
+
+void CommandPlayer37e3a0(const char* texts, const CommandArg* args, int count) {
+    const int index = GetInt(texts, args, count, 0);
+    const float x = GetFloat(texts, args, count, 1);
+    const float y = GetFloat(texts, args, count, 2);
+    const float z = GetFloat(texts, args, count, 3);
+    const float end_x = GetFloat(texts, args, count, 4);
+    const float end_y = GetFloat(texts, args, count, 5);
+    const float end_z = GetFloat(texts, args, count, 6);
+    const int frames = GetInt(texts, args, count, 7);
+    const Eva::EmVector from = MakePoint(x, y, z);
+    const Eva::EmVector to = MakePoint(end_x, end_y, end_z);
+    Player::Unknown14037e3a0 move;
+    move.m_index00 = index;
+    move.m_from10 = from;
+    move.m_to20 = to;
+    move.m_frames30 = static_cast<float>(frames);
+    if (IsZero(x, y, z) || IsZero(end_x, end_y, end_z)) return;
+    Player* player = Player::GetCurrent();
+    if (player != nullptr) player->sub_14037e3a0(index, move);
+}
+
+void CommandPlayMovie(const char* texts, const CommandArg* args, int count) {
+    const int mode = GetInt(texts, args, count, 0);
+    if (CutMovie* movie = GetMovie()) movie->Play(mode);
+}
+
+void CommandJump(const char* texts, const CommandArg* args, int count) {
+    const int scene = GetInt(texts, args, count, 0);
+    if (CutsceneFile* file = GetFile()) file->m_jump3c = scene;
+}
+
+void CommandPauseMovie(const char* texts, const CommandArg* args, int count) {
+    const int play = GetInt(texts, args, count, 0);
+    if (CutMovie* movie = GetMovie()) movie->Pause(play == 0);
+}
+
+void CommandLoadMoviePlayer(const char* texts, const CommandArg* args, int count) {
+    const int player = GetInt(texts, args, count, 0);
+    const int file = GetInt(texts, args, count, 1);
+    if (CutMovie* movie = GetMovie()) movie->LoadPlayer(player, file);
+}
+
+void CommandPlayMoviePlayer(const char* texts, const CommandArg* args, int count) {
+    const int player = GetInt(texts, args, count, 0);
+    const int mode = GetInt(texts, args, count, 1);
+    if (CutMovie* movie = GetMovie()) movie->PlayPlayer(player, mode);
+}
+
+// Starts an animation of a character by name.
+void CommandAnimation(const char* texts, const CommandArg* args, int count) {
+    const int index = GetInt(texts, args, count, 0);
+    const int part = GetInt(texts, args, count, 1);
+    const char* name = GetText(texts, args, count, 2);
+    const int start = GetInt(texts, args, count, 3);
+    const float speed = GetFloat(texts, args, count, 4);
+    const int loop = GetInt(texts, args, count, 5);
+    const int keep_place = GetInt(texts, args, count, 6);
+    const float blend = GetFloat(texts, args, count, 7);
+    const float blend_rate = GetFloat(texts, args, count, 8);
+    const int unknown9 = GetInt(texts, args, count, 9);
+    const FileHeader* file = reinterpret_cast<const FileHeader*>(texts);
+    Actor* actors = GetActors();
+    ActorChara* actor;
+    Common::IChara* chara;
+    int created;
+    if (actors != nullptr) {
+        actor = actors->GetActor(index);
+        chara = actors->sub_140370680(index);
+        created = actors->IsCreated(index);
+    } else {
+        actor = nullptr;
+        chara = nullptr;
+        created = 0;
+    }
+    // Only the created character of the player has the second animation.
+    int is_player = created;
+    if (created) {
+        if (index == 0) {
+            const CharacterRecord* record = GetCharacterRecord(file, index);
+            if (record != nullptr) {
+                const char* code = GetName00(reinterpret_cast<const FileRecord*>(record), texts);
+                if (code == nullptr || CharCodeToId(code) != 100) is_player = 0;
+            }
+        } else if (actor->m_second38 == 0 && actor->m_third3c == 0 && index >= 2) {
+            is_player = 0;
+        }
+    }
+    if (chara == nullptr || name == nullptr) return;
+    if (keep_place != 0 && actor != nullptr) {
+        Eva::EmVector position;
+        chara->vf66(position, 0);
+        position.y -= actor->m_height520;
+        actor->m_position50 = position;
+        Eva::EmMatrix matrix;
+        chara->vf72(matrix, 0);
+        SetRotation(actor, matrix);
+    }
+    std::string animation(name);
+    int slot = 23;
+    switch (part) {
+    case 0:
+        slot = 23;
+        break;
+    case 1:
+        slot = 24;
+        break;
+    case 2:
+        slot = 10;
+        break;
+    case 3:
+        slot = 11;
+        break;
+    case 4:
+        slot = 9;
+        break;
+    case 5:
+        slot = 5;
+        break;
+    }
+    if (IsBody(slot) && actor != nullptr) actor->AddCodeSuffix(slot, animation);
+    const int id = FindAnimation(animation.c_str(), chara, slot, created);
+    if (slot == 10) actors->StopBlink(index);
+    if (actor != nullptr) actor->m_unknown528 = unknown9 == 1;
+    {
+        Common::CharaAnimation::PlayParameter play;
+        play.id = id;
+        const Common::Fixed16 frame(static_cast<short>(start) << 16);
+        play.start = static_cast<float>(frame.m_raw >> 16);
+        play.speed = speed;
+        play.blend = blend;
+        play.blend_rate = blend_rate;
+        if (loop == 1 || slot == 9) play.loop_start = play.start;
+        if (!(blend > 0.0f)) play.blend = 0.00001f;
+        chara->vf20(slot, play, 0);
+        if (IsBody(slot)) {
+            chara->vf01(0.0f, 0);
+            chara->vf20(slot, play, 0);
+        }
+    }
+    if (is_player) {
+        if (IsBody(slot)) {
+            Common::CharaAnimation::PlayParameter hold;
+            hold.id = 0;
+            hold.start = 0.0f;
+            hold.speed = 1.0f;
+            hold.blend = 1.0f;
+            hold.blend_rate = 1.0f;
+            hold.loop_start = 0.0f;
+            chara->vf20(9, hold, 0);
+        }
+        if (actor != nullptr) {
+            if (!IsBody(slot)) {
+                if (slot == 5) actor->m_unknown524 = 0;
+            } else {
+                actor->m_unknown524 = 1;
+            }
+        }
+    }
+    if (IsBody(slot)) {
+        chara->vf01(0.0f, 0);
+        chara->vf51(0, 0.0f);
+        chara->vf04(0.0f, 0);
+    }
+    if (IsFace(slot)) {
+        chara->vf02(0.0f);
+        chara->vf03(0.0f);
+    }
+    if (slot == 5 && keep_place != 0) {
+        chara->vf02(0.0f);
+        chara->vf03(0.0f);
+    }
+    if (speed == 0.0f) chara->vf22(slot);
+}
+
+void CommandPosition(const char* texts, const CommandArg* args, int count) {
+    const int index = GetInt(texts, args, count, 0);
+    const float x = GetFloat(texts, args, count, 1);
+    const float y = GetFloat(texts, args, count, 2);
+    const float z = GetFloat(texts, args, count, 3);
+    const int mode = GetInt(texts, args, count, 4);
+    const float end_x = GetFloat(texts, args, count, 5);
+    const float end_y = GetFloat(texts, args, count, 6);
+    const float end_z = GetFloat(texts, args, count, 7);
+    const int frames = GetInt(texts, args, count, 8);
+    Actor* actors = GetActors();
+    ActorChara* actor;
+    Common::IChara* chara;
+    if (actors != nullptr) {
+        actor = actors->GetActor(index);
+        chara = actors->sub_140370680(index);
+    } else {
+        actor = nullptr;
+        chara = nullptr;
+    }
+    const Eva::EmVector place = MakePoint(x, y, z);
+    const Eva::EmVector end = MakePoint(end_x, end_y, end_z);
+    if (actor != nullptr) {
+        switch (mode) {
+        case 0:
+            actor->m_position50 = place;
+            break;
+        case 1:
+            actor->m_position50.v = _mm_add_ps(actor->m_position50.v, place.v);
+            break;
+        case 2:
+            actor->MoveTo(place, end, frames);
+            break;
+        }
+    }
+    if (chara != nullptr) chara->vf59(actor->m_position50);
+}
+
+void CommandRotation(const char* texts, const CommandArg* args, int count) {
+    const int index = GetInt(texts, args, count, 0);
+    const float angle = GetFloat(texts, args, count, 1);
+    const int mode = GetInt(texts, args, count, 2);
+    const float end = GetFloat(texts, args, count, 3);
+    const int frames = GetInt(texts, args, count, 4);
+    Actor* actors = GetActors();
+    ActorChara* actor;
+    Common::IChara* chara;
+    if (actors != nullptr) {
+        actor = actors->GetActor(index);
+        chara = actors->sub_140370680(index);
+    } else {
+        actor = nullptr;
+        chara = nullptr;
+    }
+    const float radians = angle * 0.0174532924f;
+    if (chara == nullptr) return;
+    Eva::EmMatrix matrix;
+    Eva::EmQuat turn;
+    Eva::EmVector angles;
+    float y;
+    switch (mode) {
+    case 0:
+        chara->vf62(matrix);
+        SetRotationY(&matrix, radians);
+        Battle::SetRotationFromBasis(reinterpret_cast<Eva::EmVector*>(&turn), &matrix);
+        Battle::GetEulerAngles(&turn, &angles.x, &angles.y, &angles.z);
+        y = angles.y;
+        actor->m_rotation_x40 = angles.x;
+        actor->m_rotation_z48 = angles.z;
+        actor->m_rotation_y44 = y;
+        break;
+    case 1:
+        chara->vf62(matrix);
+        Battle::SetRotationFromBasis(reinterpret_cast<Eva::EmVector*>(&turn), &matrix);
+        Battle::GetEulerAngles(&turn, &angles.x, &angles.y, &angles.z);
+        y = angles.y;
+        y += radians;
+        actor->m_rotation_x40 = angles.x;
+        actor->m_rotation_y44 = y;
+        actor->m_rotation_z48 = angles.z;
+        break;
+    case 2:
+        actor->TurnTo(angle, end, frames);
+        break;
+    }
+    Battle::SetRotationXYZ(&matrix, actor->m_rotation_x40, actor->m_rotation_y44, actor->m_rotation_z48);
+    chara->vf60(matrix);
+}
+
+void CommandVisible(const char* texts, const CommandArg* args, int count) {
+    const int index = GetInt(texts, args, count, 0);
+    const int visible = GetInt(texts, args, count, 1);
+    Actor* actors = GetActors();
+    if (actors == nullptr) return;
+    actors->SetDraws(index, visible != 0);
+    Common::IChara* chara = actors->sub_140370680(index);
+    if (chara == nullptr) return;
+    if (visible) {
+        chara->vf55(0);
+    } else {
+        chara->vf54(25, 0);
+    }
+}
+
+void CommandCluster(const char* texts, const CommandArg* args, int count) {
+    const int index = GetInt(texts, args, count, 0);
+    const int cluster = GetInt(texts, args, count, 1);
+    Actor* actors = GetActors();
+    if (actors == nullptr) return;
+    if (Common::IChara* chara = actors->sub_140370680(index)) chara->vf26(cluster);
+    actors->UpdateMorph(index, 0.0f);
+}
+
+void CommandBlink(const char* texts, const CommandArg* args, int count) {
+    const int index = GetInt(texts, args, count, 0);
+    const int num = GetInt(texts, args, count, 1);
+    const float speed = GetFloat(texts, args, count, 2);
+    Actor* actors = GetActors();
+    if (actors == nullptr) return;
+    actors->StartBlink(index, num, speed);
+}
+
+void CommandStartSubBuffer(const char* texts, const CommandArg* args, int count) {
+    const int index = GetInt(texts, args, count, 0);
+    const int mode = GetInt(texts, args, count, 1);
+    const float blend = GetFloat(texts, args, count, 2);
+    const float step = GetFloat(texts, args, count, 3);
+    Actor* actors = GetActors();
+    if (actors == nullptr) return;
+    actors->StartSubBuffer(index, mode, blend, step);
+}
+
+void CommandStopSubBuffer(const char* texts, const CommandArg* args, int count) {
+    const int index = GetInt(texts, args, count, 0);
+    Actor* actors = GetActors();
+    if (actors == nullptr) return;
+    actors->StopSubBuffer(index);
+}
+
+void CommandGaze(const char* texts, const CommandArg* args, int count) {
+    const int index = GetInt(texts, args, count, 0);
+    const int a = GetInt(texts, args, count, 1);
+    const int from = GetInt(texts, args, count, 2);
+    const int to = GetInt(texts, args, count, 3);
+    const int frames = GetInt(texts, args, count, 4);
+    const int fade = GetInt(texts, args, count, 5);
+    Actor* actors = GetActors();
+    if (actors == nullptr) return;
+    ActorChara* actor = actors->GetActor(index);
+    if (actor == nullptr) return;
+    actor->StartGaze(a, from, to, frames, fade);
+}
+
+void CommandActorFade(const char* texts, const CommandArg* args, int count) {
+    const int index = GetInt(texts, args, count, 0);
+    const int part = GetInt(texts, args, count, 1);
+    const float from = GetFloat(texts, args, count, 2);
+    const float to = GetFloat(texts, args, count, 3);
+    const int frames = GetInt(texts, args, count, 4);
+    Actor* actors = GetActors();
+    if (actors == nullptr) return;
+    ActorChara* actor = actors->GetActor(index);
+    if (actor == nullptr) return;
+    int num = 0;
+    switch (part) {
+    case 0:
+        num = 1;
+        break;
+    case 1:
+        num = 0;
+        break;
+    }
+    actor->StartFade(num, from, to, frames);
+}
+
+void CommandParent(const char* texts, const CommandArg* args, int count) {
+    const int index = GetInt(texts, args, count, 0);
+    const int node = GetInt(texts, args, count, 1);
+    const int parent = GetInt(texts, args, count, 2);
+    const int parent_node = GetInt(texts, args, count, 3);
+    const float x = GetFloat(texts, args, count, 4);
+    const float y = GetFloat(texts, args, count, 5);
+    const float z = GetFloat(texts, args, count, 6);
+    const int frames = GetInt(texts, args, count, 7);
+    Actor* actors = GetActors();
+    if (actors == nullptr) return;
+    actors->SetParent(index, node, parent, parent_node, MakePoint(x, y, z), frames);
+}
+
+void CommandActor30(const char* texts, const CommandArg* args, int count) {
+    const int index = GetInt(texts, args, count, 0);
+    const int value = GetInt(texts, args, count, 1);
+    Actor* actors = GetActors();
+    if (actors == nullptr) return;
+    actors->SetUnknown30(index, value != 0);
+}
+
+void CommandStopAnimation(const char* texts, const CommandArg* args, int count) {
+    const int index = GetInt(texts, args, count, 0);
+    const int part = GetInt(texts, args, count, 1);
+    Actor* actors = GetActors();
+    if (actors == nullptr) return;
+    Common::IChara* chara = actors->sub_140370680(index);
+    if (chara == nullptr) return;
+    int slot = 23;
+    switch (part) {
+    case 0:
+        slot = 23;
+        break;
+    case 1:
+        slot = 24;
+        break;
+    case 2:
+        slot = 10;
+        break;
+    case 3:
+        slot = 11;
+        break;
+    case 4:
+        slot = 9;
+        break;
+    case 5:
+        slot = 5;
+        break;
+    }
+    chara->vf22(slot);
+    chara->vf01(0.0f, 0);
+    chara->vf51(0, 0.0f);
+    chara->vf04(0.0f, 0);
+}
+
+void CommandEyeColor(const char* texts, const CommandArg* args, int count) {
+    const int index = GetInt(texts, args, count, 0);
+    const int red = GetInt(texts, args, count, 1);
+    const int green = GetInt(texts, args, count, 2);
+    const int blue = GetInt(texts, args, count, 3);
+    const int alpha = GetInt(texts, args, count, 4);
+    const int end_red = GetInt(texts, args, count, 5);
+    const int end_green = GetInt(texts, args, count, 6);
+    const int end_blue = GetInt(texts, args, count, 7);
+    const int end_alpha = GetInt(texts, args, count, 8);
+    const int frames = GetInt(texts, args, count, 9);
+    Actor* actors = GetActors();
+    if (actors == nullptr) return;
+    ActorChara* actor = actors->GetActor(index);
+    if (actor == nullptr) return;
+    actor->StartEyeColor(Eva::EmColor32(PackColor(red, green, blue, alpha)),
+                         Eva::EmColor32(PackColor(end_red, end_green, end_blue, end_alpha)), frames);
+}
+
+void CommandStopEyeColor(const char* texts, const CommandArg* args, int count) {
+    const int index = GetInt(texts, args, count, 0);
+    Actor* actors = GetActors();
+    if (actors == nullptr) return;
+    ActorChara* actor = actors->GetActor(index);
+    if (actor == nullptr) return;
+    actor->StopEyeColor();
+}
+
+void CommandChara51(const char* texts, const CommandArg* args, int count) {
+    const int index = GetInt(texts, args, count, 0);
+    int group = GetInt(texts, args, count, 1);
+    Actor* actors = GetActors();
+    Common::IChara* chara = actors != nullptr ? actors->sub_140370680(index) : nullptr;
+    const int mask = GetGroupMask(group);
+    if (chara != nullptr) chara->vf51(mask, 0.0f);
+}
+
+// A direction in the space of the character.
+void CommandChara50(const char* texts, const CommandArg* args, int count) {
+    const int index = GetInt(texts, args, count, 0);
+    int group = GetInt(texts, args, count, 1);
+    const float x = GetFloat(texts, args, count, 2);
+    const float y = GetFloat(texts, args, count, 3);
+    const float z = GetFloat(texts, args, count, 4);
+    const float value = GetFloat(texts, args, count, 5);
+    Actor* actors = GetActors();
+    Common::IChara* chara = actors != nullptr ? actors->sub_140370680(index) : nullptr;
+    const int mask = GetGroupMask(group);
+    if (chara == nullptr) return;
+    Eva::EmVector direction(x, y, z, 1.0f);
+    Eva::EmMatrix matrix;
+    chara->vf62(matrix);
+    direction = TransformDirection(direction, matrix);
+    chara->vf50(&direction, value, mask);
+}
+
+void CommandChara48(const char* texts, const CommandArg* args, int count) {
+    const int index = GetInt(texts, args, count, 0);
+    int group = GetInt(texts, args, count, 1);
+    const int id = GetInt(texts, args, count, 2);
+    const int start = GetInt(texts, args, count, 3);
+    const int loop_start = GetInt(texts, args, count, 4);
+    const int loop_end = GetInt(texts, args, count, 5);
+    const int mode = GetInt(texts, args, count, 6);
+    Actor* actors = GetActors();
+    Common::IChara* chara = actors != nullptr ? actors->sub_140370680(index) : nullptr;
+    const int mask = GetGroupMaskOrAll(group);
+    if (chara == nullptr) return;
+    if (mode == 2) {
+        chara->vf49(group);
+    } else {
+        ClusterPlay play;
+        play.id = static_cast<short>(id);
+        play.start = static_cast<float>(static_cast<short>(start));
+        play.loop_start = static_cast<float>(static_cast<short>(loop_start));
+        play.loop_end = static_cast<float>(static_cast<short>(loop_end));
+        play.loop = mode == 1;
+        chara->vf48(&play, mask);
+    }
+}
+
+void CommandChara52(const char* texts, const CommandArg* args, int count) {
+    const int index = GetInt(texts, args, count, 0);
+    int group = GetInt(texts, args, count, 1);
+    const int value = GetInt(texts, args, count, 2);
+    Actor* actors = GetActors();
+    Common::IChara* chara = actors != nullptr ? actors->sub_140370680(index) : nullptr;
+    const int mask = GetGroupMask(group);
+    if (chara != nullptr) chara->vf52(value == 0, mask);
+}
+
+void CommandShake(const char* texts, const CommandArg* args, int count) {
+    const int index = GetInt(texts, args, count, 0);
+    const int part = GetInt(texts, args, count, 1);
+    const float x = GetFloat(texts, args, count, 2);
+    const float y = GetFloat(texts, args, count, 3);
+    const float z = GetFloat(texts, args, count, 4);
+    const float random_x = GetFloat(texts, args, count, 5);
+    const float random_y = GetFloat(texts, args, count, 6);
+    const float random_z = GetFloat(texts, args, count, 7);
+    const float value = GetFloat(texts, args, count, 8);
+    const float random = GetFloat(texts, args, count, 9);
+    const float interval = GetFloat(texts, args, count, 10);
+    const float random_interval = GetFloat(texts, args, count, 11);
+    Actor* actors = GetActors();
+    if (actors == nullptr) return;
+    ActorChara* actor = actors->GetActor(index);
+    if (actor == nullptr) return;
+    ActorChara::Unknown200 shake;
+    shake.m_base10 = Eva::EmVector(x, y, z, 0.0f);
+    shake.m_random20 = Eva::EmVector(random_x, random_y, random_z, 0.0f);
+    shake.m_value30 = value;
+    shake.m_random34 = random;
+    shake.m_interval38 = interval;
+    shake.m_random3c = random_interval;
+    shake.m_time40 = 0.0f;
+    shake.m_active00 = 1;
+    actor->SetShake(part, shake);
+}
+
+void CommandLook(const char* texts, const CommandArg* args, int count) {
+    const int index = GetInt(texts, args, count, 0);
+    const int mode = GetInt(texts, args, count, 1);
+    const int target = GetInt(texts, args, count, 2);
+    const int node = GetInt(texts, args, count, 3);
+    const float x = GetFloat(texts, args, count, 4);
+    const float y = GetFloat(texts, args, count, 5);
+    const float z = GetFloat(texts, args, count, 6);
+    const float speed = GetFloat(texts, args, count, 7);
+    const int flag0 = GetInt(texts, args, count, 8);
+    const int flag1 = GetInt(texts, args, count, 9);
+    const int flag2 = GetInt(texts, args, count, 10);
+    Actor* actors = GetActors();
+    if (actors == nullptr) return;
+    ActorChara* actor = actors->GetActor(index);
+    Common::IChara* chara = actors->sub_140370680(target);
+    if (actor == nullptr || chara == nullptr) return;
+    Eva::EmVector place = Eva::EmMathConst::vW;
+    const int parent = node - 1;
+    unsigned int flags = 0;
+    if (flag0 == 1) flags |= 1;
+    if (flag1 == 1) flags |= 2;
+    if (flag2 == 1) flags |= 4;
+    if (mode == 2) {
+        flags |= 0x10000;
+        place = Eva::EmVector(x, y, z, 1.0f);
+    }
+    actor->SetLook(mode, chara, parent, place, speed, flags);
+}
 
 void CommandEyes(const char* texts, const CommandArg* args, int count) {
     ActorChara::Unknown190Base eyes;
