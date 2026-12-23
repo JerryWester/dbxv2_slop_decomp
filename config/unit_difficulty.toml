@@ -15061,6 +15061,23 @@ deferred_reason = "MoveCursor 0x1404c2a20: retail puts the full step before the 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/DArtMovieContinuousPlayBack"
+band = 4
+reason = "#1850: 35 functions, the largest with 634 bytes; vf09 differs in the registers."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1850: RTTI names Single<DArtMovieContinuousPlayBack> and OggyBase (+0x50) as the parents, vtables 0x1410a87f8 and 0x1410a8810. All functions from 0x1404d07f0 to 0x1404d1ee0 are listed. 0x1404cc470, which changes a state bit, is folded with the slide show, declared only and not read. The size 0x280 is the end of the members; the allocation is not checked."
+scope_functions = ["0x1404d07f0", "0x1404d0970", "0x1404d0a60", "0x1404d0ab0", "0x1404d0bc0", "0x1404d0cc0", "0x1404d0d00", "0x1404d0d90", "0x1404d0e00", "0x1404d0e60", "0x1404d0ed0", "0x1404d0f00", "0x1404d0f90", "0x1404d1210", "0x1404d1290", "0x1404d12a0", "0x1404d1340", "0x1404d1380", "0x1404d13f0", "0x1404d1400", "0x1404d14d0", "0x1404d1540", "0x1404d15e0", "0x1404d1680", "0x1404d1710", "0x1404d1770", "0x1404d1850", "0x1404d18f0", "0x1404d1990", "0x1404d19d0", "0x1404d1b00", "0x1404d1b60", "0x1404d1db0", "0x1404d1ea0", "0x1404d1ee0"]
+class_recovery = "partial"
+recovery_notes = "#1850: 34/35 functions exact, vf09 is partial. Method and member names are guesses. The state bits 0x40 and 0x80 are only set in Start; the 8 bytes at +0x228 are not set by the constructor. What 0x1415681c8 is and what its two getters count stays open."
+behavior = "Plays the chosen movies of the art book one after another: in order, reversed or shuffled, once or in a loop. Opens the playback settings, fades the screen and the music, blocks screen capture while it plays, and hides the button guide after 4 or 6 seconds."
+elapsed_hours = 0.25
+iterations = 40
+discoveries = ["#1850: StateWaitLoad goes on to StatePlay, not to StateEnd, when the end is already reached at the first check. The instructions alone looked the same with the wrong state; only the jump target showed it.", "#1850: IsLastMovie returns 0 while the playback is not active.", "#1850: windows.h, which comes in through ao/System.h, turns GetMessage into GetMessageA. The function still scores 100%; the list of the relocations shows it.", "#1850: 0x140ab5ab4 is __std_reverse_trivially_swappable_4 of the CRT, called by std::reverse."]
+deferred_reason = "#1850: more than ten forms of the condition for the start of a fade in vf09 (nested, conditional operator, stored result, one or two tests of the fading bit) did not give the extra register. Try again when it is known which inline function of ScrFade or OggyBase leaves an unused register."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/DArtMoviePlayer"
 band = 3
 reason = "#1814: 19 functions, the largest with 523 bytes."

@@ -27,6 +27,8 @@ public:
     void sub_1404dbbf0();      // GUESS: ends the preview; the body is not read
     // GUESS: the list of the tracks; folded with other getters of a member.
     std::vector<DArtSoundTrackView*>& sub_1403d0e40();
+    // GUESS: stops the music of the book, fading for this many milliseconds.
+    void sub_1404dbd50(int milliseconds);
 };
 
 }  // namespace Menu
