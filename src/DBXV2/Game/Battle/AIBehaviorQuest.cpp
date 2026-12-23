@@ -166,6 +166,26 @@ inline AiGates& GetGates(Core::MainSystem* system) {
 AIBehaviorQuest::AIBehaviorQuest()
     : m_step08(0), m_ally0c(0), m_heightTime10(0.0f), m_goal20(Eva::EmMathConst::vZero), m_object30(nullptr) {}
 
+// Leaves the battle, in the great battle mode with an action of its own.
+inline int AIBehaviorQuest::Leave(BattleAIMemory& memory) {
+    switch (m_step08) {
+        case 0:
+            if (g_1415681c0->IsGbbMode()) {
+                if (!MobStateUtil::IsIdle(memory.m_owner) || memory.m_owner == nullptr) return 1;
+                memory.m_owner->ChangeState(0x42);
+                memory.FinishOrder();
+            }
+            ++m_step08;
+            return 1;
+        case 1:
+            if (!Func867C0(memory.m_owner)) return 1;
+            if (memory.m_owner != nullptr) sub_14006cd50(memory.m_arg_int0, memory.m_owner->GetEventId());
+            memory.Func7CB50(1);
+            return 0;
+    }
+    return 0;
+}
+
 int AIBehaviorQuest::Update(Fix16 seconds, BattleAIMemory& memory) {
     if (memory.m_owner == nullptr) return 0;
     switch (memory.m_order) {
@@ -182,22 +202,7 @@ int AIBehaviorQuest::Update(Fix16 seconds, BattleAIMemory& memory) {
         case ORDER_FETCH:
             return Fetch(seconds, memory);
         case ORDER_LEAVE:
-            switch (m_step08) {
-                case 0:
-                    if (g_1415681c0->IsGbbMode()) {
-                        if (!MobStateUtil::IsIdle(memory.m_owner) || memory.m_owner == nullptr) return 1;
-                        memory.m_owner->ChangeState(0x42);
-                        memory.FinishOrder();
-                    }
-                    ++m_step08;
-                    return 1;
-                case 1:
-                    if (!Func867C0(memory.m_owner)) return 1;
-                    if (memory.m_owner != nullptr) sub_14006cd50(memory.m_arg_int0, memory.m_owner->GetEventId());
-                    memory.Func7CB50(1);
-                    return 0;
-            }
-            break;
+            return Leave(memory);
     }
     return 0;
 }
@@ -207,14 +212,8 @@ inline AiMovePath* AIBehaviorQuest::GetPath(Mob* mob) {
     return ai != nullptr ? reinterpret_cast<AiMovePath*>(ai->m_obj2b0) : nullptr;
 }
 
+// All callers here pass no target; retail still compares it with the fighter.
 inline void AIBehaviorQuest::Aim(MobTarget& aim, Mob* mob, Mob* target) {
-    if (target == mob) {
-        aim.m_target_mode164 = -1;
-        aim.m_target050 = nullptr;
-        aim.m_part058 = -1;
-        aim.m_value170 = 0;
-        return;
-    }
     if (target != nullptr) {
         aim.m_target_mode164 = 0;
         aim.m_value170 = 1;
@@ -223,6 +222,11 @@ inline void AIBehaviorQuest::Aim(MobTarget& aim, Mob* mob, Mob* target) {
         aim.m_target_mode164 = -1;
     }
     aim.m_target050 = target;
+    if (target == mob) {
+        aim.m_part058 = -1;
+        aim.m_value170 = 0;
+        return;
+    }
     aim.m_part058 = 0;
 }
 

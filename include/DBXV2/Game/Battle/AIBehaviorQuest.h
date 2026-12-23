@@ -37,6 +37,7 @@ private:
     int Fetch(Fix16 seconds, BattleAIMemory& memory);   // 0x14008cd90
     int GoToGate(BattleAIMemory& memory);               // 0x14008d100
 
+    int Leave(BattleAIMemory& memory);     // inlined
     static AiMovePath* GetPath(Mob* mob);  // inlined
     static void Aim(MobTarget& aim, Mob* mob, Mob* target);  // inlined
 

@@ -687,12 +687,12 @@ discoveries = [
   "Fetch: with GetPos1a70(), which returns the vector by value, both subtractions read the position from memory. With the member itself cl loads it once.",
   "Fetch and GoToGate: 'break' to one 'return 1' at the end, with 'default' in the switch, puts the shared 'return 0' behind the first exit as in retail.",
   "Follow: the choice of the button has to be an if/else chain that sets 0 in the last branch; a conditional expression or 0 as the initial value gives cmov.",
-  "Update and Fetch: only the register of m_step08 in a switch differs (ecx for edx). A local copy did not change it.",
-  "Follow: the size is equal; the registers of command and ally are exchanged (rsi/r12).",
-  "EnterGate: when the target is cleared, retail stores mode and target first and then still tests the owner for null. AimAt of Core/MainSystem.cpp gives the test, but cl moves the stores behind it.",
-  "GoToGate: the size is equal. Retail adds the x product of the turned vector first, cl the y product, in seven forms of the helper; the frame is 0x10 bytes smaller than in retail.",
+  "Update: with the last order as an inline method (Leave) its switch takes ecx and the function is exact; written in place it took edx. Fetch: retail holds m_step08 in edx, ours in ecx. The time check and the search as expanded methods change nothing; the whole switch as a method is not expanded.",
+  "Follow: the size is equal; the registers of command and ally are exchanged (rsi/r12). The search for the ally as an expanded method changes nothing; the comparison of the stages as a function changes the order of the two calls; the choice of the button as a method is not expanded.",
+  "EnterGate: when the target is cleared, retail stores mode and target first and then still tests the owner for null. With these stores written before the comparison they stay in front as in retail. Left: cl sets m_part058 once behind the branch, retail once in each branch.",
+  "GoToGate: the size is equal. Retail adds the x product of the turned vector first, cl the y product, in nine forms of the helper; the frame is 0x10 bytes smaller than in retail. Starting the place as a copy of the row stores that copy, which retail does not.",
 ]
-deferred_reason = "Partial: Update (98.6%), Fetch (95.9%), EnterGate (93.5%), Follow (90.8%), GoToGate (59.8%), see the discoveries. Next evidence for GoToGate: another function with the x product first and the vector passed by value."
+deferred_reason = "Partial: Fetch (95.9%), EnterGate (95.2%), Follow (90.8%), GoToGate (59.8%), see the discoveries. Next evidence for GoToGate: another function with the x product first and the vector passed by value."
 
 [[unit]]
 module = "DBXV2"
