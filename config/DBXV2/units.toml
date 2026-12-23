@@ -6203,6 +6203,25 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Lobby/CLobbyTextLogView"
+inline_level = 2
+functions = [
+    "0x140445550",
+    "0x140445570",
+    "0x1404455b0",
+    "0x140445f50",
+    "0x140446010",
+    "0x140446020",
+    "0x140446040",
+    "0x140446060",
+    "0x1404460d0",
+    "0x1404460e0",
+    "0x1404460f0",
+    "0x140446100",
+    "0x140446110",
+]
+
+[[unit]]
 name = "XG/IkBoneLeg"
 functions = ["0x14030af30", "0x14030ce50", "0x14030cff0"]
 

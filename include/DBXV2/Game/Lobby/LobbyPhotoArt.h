@@ -10,6 +10,7 @@ class LobbyPhotoArt : public CSingleton<LobbyPhotoArt> {
 public:
     LobbyPhotoArt();       // 0x14040d0a0
     int sub_1402b53c0();   // 0x1402b53c0 (folded) +0x20 GUESS: whether the menu is open
+    int sub_14040da40();   // 0x14040da40, not reviewed
 
     unsigned char m_pad08[0x180];
 };

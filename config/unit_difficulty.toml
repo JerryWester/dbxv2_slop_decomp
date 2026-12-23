@@ -15889,6 +15889,22 @@ discoveries = ["Claim #440 matched 2/2 functions (1747/1747 bytes) in 2 compiles
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/CLobbyTextLogView"
+band = 2
+reason = "Issue #2153: the open and close functions, the draw function and the lifetime of the two text log windows of the lobby. The functions that write lines use the save global and are not in the unit."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x140445550", "0x140445570", "0x1404455b0", "0x140445f50", "0x140446010", "0x140446020", "0x140446040", "0x140446060", "0x1404460d0", "0x1404460e0", "0x1404460f0", "0x140446100", "0x140446110"]
+scope_notes = "13 of the functions between 0x140445550 and 0x140446110. Left out by address, unread: 0x140445640, 0x140445710, 0x1404459d0, 0x140445c30, 0x140445d80, 0x140445e80 (save global 0x141568310) and 0x140445d50 (calls 0x140445e80). 0x1404454d0 has the name of this class in the map, but its only caller is a list of another class and it does not set the vtable."
+class_recovery = "partial"
+recovery_notes = "Layout complete (0x28): Common::Chat::View at +0x08, Common::Chat::ScrollView at +0x10, one visibility flag for each and an int at +0x20 that ShowView sets to 0. Names are guesses."
+behavior = "Draw hands the device to the movie manager and updates the scroll window if it is visible and not closed, else the short window. ShowView opens the short window after a new line, except in the main lobby while the photo menu is missing or its question 0x14040da40 says yes."
+elapsed_hours = 0.14
+iterations = 7
+discoveries = ["#2153: ShowView (0x140446060) differs only in its frame: retail stores -2 at rsp+0x20, and its unwind info has no handler, so cl removed all states of an expanded function there. Tried: CSingleton::GetInstance at the first use, at both inline levels; the accessor declared out of line; the accessor split into GetInstance and Create. The accessor of the game (0x1403d50e0) calls a separate creation function (0x1403d2cd0, unread), as the one of LobbyPhotoArt (0x1403d5200, 0x1403d2e20) does.", "#2153: the constructor sets +0x18 in its body; as the first initializer it is stored together with +0x1c."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Lobby/CMain"
 band = 4
 blockers = ["Needs evidence of how the original knew LobbyCharaEntry::Clear cannot throw (#720), without a false noexcept before another attempt; see deferred_reason."]
