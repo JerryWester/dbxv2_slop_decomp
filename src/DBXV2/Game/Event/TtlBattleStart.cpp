@@ -55,7 +55,7 @@ void TtlBattleStart::Start() {
         GetVfxCallback() = callback;
         SetState(&TtlBattleStart::StateBegin);
     }
-    Func8A2B10(1.0f, 0.6f, 0.8f);
+    ScaleLeaders(1.0f, 0.6f, 0.8f);
 }
 
 void TtlBattleStart::Finish() {
@@ -126,7 +126,7 @@ void TtlBattleStart::StateBegin() {
     for (int i = 1; i <= VFX_LAST; ++i) {
         if (i < VFX_FIGURE_FIRST || i > VFX_FIGURE_LAST) vfx->Stop(i, 1);
     }
-    Func8A4340(6);
+    ChangeBattleMusic(6);
     SetState(&TtlBattleStart::StateOpening);
 }
 
@@ -206,7 +206,7 @@ void TtlBattleStart::StateEnd() {
         mob->PlayAction(0);
         mob->ChangeState(0);
     }
-    Func8A2B10(1.0f, 1.0f, 1.0f);
+    ScaleLeaders(1.0f, 1.0f, 1.0f);
     if (g_141581440 != nullptr) g_141581440->Func91B1C0();
     m_finished = 1;
     SetState(nullptr);

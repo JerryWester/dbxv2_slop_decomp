@@ -152,7 +152,7 @@ void TtlBattleIntroduction::Start() {
                               (sizeof(s_voices) / sizeof(s_voices[0]));
         m_voices[team] = created ? s_voices[index] : s_created_voices[index];
     }
-    Func8A2B10(1.0f, 0.8f, 1.0f);
+    ScaleLeaders(1.0f, 0.8f, 1.0f);
     Common::System::ResetManager::GetInstance()->SetPermission(0);
     SetState(&TtlBattleIntroduction::StateSetup);
 }

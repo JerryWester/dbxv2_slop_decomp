@@ -205,26 +205,67 @@ public:
         int m_unk32c = 9;
     };
 
+    // What a figure does.
+    enum Kind { KIND_HOP = 1, KIND_LAND = 2, KIND_SHAKE = 3 };
+
+    struct Param {
+        Param() : m_kind(0), m_frames(0) {}
+
+        int m_kind;             // Kind, any other value ends the action
+        unsigned int m_frames;  // 0: the usual time of the kind
+    };
+
     class SingleProc : public Procedure::Single<SingleProc> {
     public:
+        // Curves of Ease.
+        enum Curve {
+            CURVE_IN_BACK = 1,
+            CURVE_OUT_BACK = 2,
+            CURVE_IN_OUT_BACK = 3,
+            CURVE_IN_BOUNCE = 4,
+            CURVE_OUT_BOUNCE = 5,
+            CURVE_IN_OUT_BOUNCE = 6,
+            CURVE_IN_EXPO = 7,
+            CURVE_OUT_EXPO = 8,
+            CURVE_IN_OUT_EXPO = 9,
+            CURVE_IN_QUINT = 10,
+            CURVE_OUT_QUINT = 11,
+            CURVE_IN_OUT_QUINT = 12
+        };
+
         SingleProc()
-            : m_unk48(0),
+            : m_active(0),
               m_figure(-1),
-              m_unk50(nullptr),
               m_position(Eva::EmMathConst::vZero),
               m_rotation(Eva::EmMathConst::vZero),
-              m_unk80(0) {}
+              m_landed(0) {}
+
+        void Start(const Param& param);
+        int IsActive() const { return m_active; }
 
         // Easing that bounces three times before it rests at 1.
         float EaseOutBounce(float t);  // 0x1408a1330
         static const Table& GetTable();  // 0x1408a13c0
 
-        int m_unk48;               // +0x48
+        int m_active;              // +0x48
         int m_figure;              // +0x4c index of the battle character, -1: none
-        void* m_unk50;             // +0x50
+        Param m_param;             // +0x50
         Eva::EmVector m_position;  // +0x60 added to the position of the action
         Eva::EmVector m_rotation;  // +0x70 added to its rotation
-        int m_unk80;               // +0x80
+        int m_landed;              // +0x80 the update in which it touched the ground
+
+    private:
+        // Puts the figure at an offset from its place, with a rotation.
+        void Apply(const Eva::EmVector& position, const Eva::EmVector& rotation);  // 0x1408a1000
+        // How far a movement is after some of its updates.
+        float Ease(unsigned int frame, unsigned int frames, int curve);  // 0x1408a21d0
+
+        void StateLand();     // 0x1408a1570
+        void StateEnd();      // 0x1408a17d0
+        void StateHopUp();    // 0x1408a1820
+        void StateHopDown();  // 0x1408a1960
+        void StateShake();    // 0x1408a1bd0
+        void StateReset();    // 0x1408a1ce0
     };
 
     TtlFigureAction() {}
@@ -234,8 +275,9 @@ public:
     static void Destroy();                   // 0x1408a1300
     static TtlFigureAction* GetInstance();   // 0x1408a1430
     void Setup();                            // 0x1408a1490
-    void Func8A21B0(int mob, int unk1);      // 0x1408a21b0
-    void Func8A2560();                       // 0x1408a2560
+    void Play(int figure, const Param& param);  // 0x1408a1fb0
+    void Play(int figure, int kind);         // 0x1408a21b0
+    void Update();                           // 0x1408a2560
 
 private:
     static TtlFigureAction* s_instance;  // 0x14158f430

@@ -898,7 +898,7 @@ void TtlBattleAction::StateFadeOut() {
         m_scene->m_turn.Func8962F0();
         m_scene->m_fight.Func8874F0(1);
     }
-    Func8A4340(7);
+    ChangeBattleMusic(7);
     Next(&TtlBattleAction::StateReset);
 }
 

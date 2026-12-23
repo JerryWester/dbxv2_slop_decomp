@@ -26,6 +26,10 @@
 // Views of the figure battle ("TTL") that its phases share. The names of the
 // HUD classes and of the sync units come from the RTTI, all others are guesses.
 namespace XG {
+namespace Eva {
+class Skeleton;
+}
+
 namespace Game {
 class TtlMessageData;
 namespace Common {
@@ -377,7 +381,8 @@ public:
     virtual void vf59(); virtual void vf60(); virtual void vf61(); virtual void vf62();
     virtual void vf63(); virtual void vf64(); virtual void vf65(); virtual void vf66();
     virtual void vf67(); virtual void vf68(); virtual void vf69(); virtual void vf70();
-    virtual void vf71(); virtual void vf72(); virtual void vf73(); virtual void vf74();
+    virtual void GetNodeScale(Eva::EmVector* scale, int node);
+    virtual void vf72(); virtual void vf73(); virtual void vf74();
     virtual void vf75(); virtual void vf76(); virtual void vf77(); virtual void vf78();
     virtual void vf79();
     virtual void vf80(int unk0);
@@ -390,16 +395,37 @@ public:
     virtual void vf102(int unk0);
     virtual void vf103();
     virtual Common::CharaAnimation* GetAnimation(int index);
+    virtual void vf105(); virtual void vf106(); virtual void vf107(); virtual void vf108();
+    virtual void vf109(); virtual void vf110(); virtual void vf111(); virtual void vf112();
+    virtual int vf113();
+    virtual void vf114(); virtual void vf115(); virtual void vf116(); virtual void vf117();
+    virtual void vf118(); virtual void vf119(); virtual void vf120(); virtual void vf121();
+    virtual void vf122(); virtual void vf123(); virtual void vf124(); virtual void vf125();
+    virtual void vf126(); virtual void vf127(); virtual void vf128(); virtual void vf129();
+    virtual void vf130(); virtual void vf131(); virtual void vf132(); virtual void vf133();
+    virtual void vf134(); virtual void vf135(); virtual void vf136(); virtual void vf137();
+    virtual void vf138(); virtual void vf139(); virtual void vf140(); virtual void vf141();
+    virtual void vf142(); virtual void vf143(); virtual void vf144(); virtual void vf145();
+    virtual void vf146(); virtual void vf147(); virtual void vf148(); virtual void vf149();
+    virtual void vf150();
+    virtual void SetNodeScale(const char* node, const Eva::EmVector* scale);
+    virtual void vf152(); virtual void vf153(); virtual void vf154(); virtual void vf155();
+    virtual void vf156(); virtual void vf157(); virtual void vf158(); virtual void vf159();
+    virtual void vf160(); virtual void vf161(); virtual void vf162(); virtual void vf163();
+    virtual void vf164(); virtual void vf165(); virtual void vf166();
+    virtual Eva::Skeleton* GetSkeleton();
 };
 
 int Func2900C0(int kind);                        // 0x1402900c0
 // Private functions of Mob.
 void MobSetFpfValue(Mob* mob, int value);        // 0x1400d8e30
 void MobSetValue6560(Mob* mob, int value);       // 0x1400d8e80
+void MobSetValue6570(Mob* mob, float value);     // 0x1400d8e70
+void MobSetVec6580(Mob* mob, const Eva::EmVector* value);  // 0x1400d8e60
 void MobFunc0D9280(Mob* mob, int value);         // 0x1400d9280
 
 void PlayFigureAction(Mob* mob, int action);     // 0x1408a25e0
-int IsFigureActionFinished(Mob* mob, int unk1);  // 0x1408a2600
+int IsFigureActionFinished(Mob* mob, int early);  // 0x1408a2600, some frames before its end
 
 }  // namespace Battle
 
@@ -412,8 +438,15 @@ void PlaceMob(int mob, int place, int unk2, const Eva::EmVector* position, int u
 int IsSkipRequested(int unk0);                   // 0x14089e900
 void ShowActions(int show, int unk1);            // 0x14089fd30
 int IsWaitOver(unsigned int updates, int unk1);  // 0x14089fd90
-void Func8A2B10(float unk0, float unk1, float unk2);  // 0x1408a2b10
-void Func8A4340(int unk0);                       // 0x1408a4340
+// Figures of a very large and of a large character are shown smaller.
+int IsLargeCharacter(int character);             // 0x1408a2630
+int IsHugeCharacter(int character);              // 0x1408a2750
+void ResetFigureScales();                        // 0x1408a27a0
+void SetFigureValue6570(int mob, float value);   // 0x1408a2810
+void ScaleFigure(int mob, float scale, float huge, float large);  // 0x1408a2870
+void ScaleLeaders(float scale, float huge, float large);          // 0x1408a2b10
+void KeepFigureScale(int mob);                   // 0x1408a2b70
+void ChangeBattleMusic(int part);                // 0x1408a4340
 void Func89F110(Battle::Mob* mob, int unk1);     // 0x14089f110
 void Func89F560(int mob);                        // 0x14089f560
 void Func89D5C0(int unk0, int unk1);             // 0x14089d5c0
@@ -422,19 +455,22 @@ void Func89F810(int unk0);                       // 0x14089f810
 
 // An action of a figure that takes place between the parts of a turn.
 struct TtlEventAction {
-    // GUESS: the element sizes, only the copy constructors were seen.
-    struct Value {
-        int m_unk0[4];
-    };
-    struct Item {
-        int m_unk0;
+    // What one of its skills does.
+    struct Effect {
+        unsigned int m_skill;     // +0x00 index in the list of skills
+        int m_kind;               // +0x04 even ones raise a value, odd ones lower it (GUESS)
+        __int64 m_unk08;
+        std::vector<int> m_unk10;
     };
 
-    int m_mob;                  // +0x00
-    int m_kind;                 // +0x04
-    std::vector<Value> m_unk08;
-    std::vector<Item> m_unk20;
+    TtlEventAction() : m_mob(-1), m_kind(0) {}
+
+    int m_mob;                      // +0x00
+    int m_kind;                     // +0x04
+    std::vector<Effect> m_effects;  // +0x08
+    std::vector<int> m_targets;     // +0x20 the figures that it changes
 };
+static_assert(sizeof(TtlEventAction::Effect) == 0x28, "element size");
 static_assert(sizeof(TtlEventAction) == 0x38, "element allocation");
 
 // Plays one TtlEventAction.
@@ -445,12 +481,32 @@ public:
 
     int IsFinished();   // 0x1408a3160
     void Func8A33D0();  // 0x1408a33d0
-    void Start(const TtlEventAction& action, int unk1, int unk2, int unk3, int last);  // 0x1408a3500
+    void Start(const TtlEventAction& action, int timing, int unk2, int unk3, int last);  // 0x1408a3500
     void Update();      // 0x1408a3800
 
 private:
-    void* m_unk00[16];
+    enum State { STATE_NONE, STATE_READY, STATE_RUN, STATE_DONE };
+    enum { PART_COUNT = 6 };
+
+    struct Part {
+        Part() : m_state(STATE_NONE), m_frame(0) {}
+
+        int m_state;  // State
+        int m_frame;
+    };
+
+    void PlayEffects();                         // 0x1408a3190
+    void SetState(unsigned int part, int state);  // 0x1408a33e0
+
+    TtlEventAction m_action;  // +0x00
+    int m_timing;             // +0x38
+    int m_unk3c;
+    int m_unk40;              // the third part runs also if m_unk3c is 0
+    int m_unk44;
+    int m_last;               // +0x48
+    Part m_parts[PART_COUNT];  // +0x4c
 };
+static_assert(sizeof(TtlEventPlayer) == 0x80, "member size");
 
 // A figure of a team that takes damage.
 struct TtlDamage {
@@ -461,12 +517,24 @@ struct TtlDamage {
 
 // The skills of a figure.
 struct TtlSkillId {
+    TtlSkillId() : m_id(-1), m_unk04(-1), m_unk08(-1), m_unk0c(-1), m_unk10(0) {}
+
     int m_id;
-    int m_unk04[4];
+    int m_unk04;
+    int m_unk08;
+    int m_unk0c;
+    int m_unk10;
 };
 static_assert(sizeof(TtlSkillId) == 0x14, "element size");
 
 struct TtlSkillList {
+    // The skill at an index, or one that is no skill.
+    const TtlSkillId& Get(unsigned int index) const {
+        if (index < m_ids.size()) return m_ids[index];
+        static const TtlSkillId s_none;  // 0x14158f9b0
+        return s_none;
+    }
+
     void* m_unk00;
     std::vector<TtlSkillId> m_ids;  // +0x08
 };
@@ -609,6 +677,7 @@ struct TtlBattleLogic {
     int Func9195B0(int team);        // 0x1409195b0
     int Func9196C0(int team);        // 0x1409196c0
     int Func9196E0(int team);        // 0x1409196e0
+    int Func919790(int mob, const TtlSkillId& skill, int timing);  // 0x140919790
     int HasSpecialAttack(int mob);   // 0x1409198d0
     void SetSkipRequest(int unk0, int unk1);  // 0x140919d30
     void SetSkippable(int skippable);         // 0x140919d40

@@ -286,7 +286,7 @@ void TtlBattleSetFigure::CheckTeam(int team) {
             TtlFigure* figure = logic->GetFigure(mob);
             if (figure->Func90A360() && figure->Func90A1F0() && !figure->HasSkill(SKILL_FIXED)) {
                 PlaceFigure(mob, mob, Eva::EmMathConst::vZero);
-                Common::TtlFigureAction::GetInstance()->Func8A21B0(mob, 2);
+                Common::TtlFigureAction::GetInstance()->Play(mob, 2);
             }
         }
     } else if (team == 1) {
@@ -295,7 +295,7 @@ void TtlBattleSetFigure::CheckTeam(int team) {
             TtlFigure* figure = logic->GetFigure(mob);
             if (figure->Func90A360() && figure->Func90A1F0() && !figure->HasSkill(SKILL_FIXED)) {
                 PlaceFigure(mob, mob + 6, Eva::EmMathConst::vZero);
-                Common::TtlFigureAction::GetInstance()->Func8A21B0(mob, 2);
+                Common::TtlFigureAction::GetInstance()->Play(mob, 2);
             }
         }
     }
@@ -479,7 +479,7 @@ void TtlBattleSetFigure::StateShowCombos() {
         Func89FB50(s_combo_time, s_combo_camera);
         if (m_first_actions.empty() && !m_second_actions.empty()) m_player.Func8A33D0();
     } else if (GetPrevCount() == s_combo_light_time) {
-        Func8A2B10(1.0f, 0.8f, 1.0f);
+        ScaleLeaders(1.0f, 0.8f, 1.0f);
     } else if (GetPrevCount() == s_combo_time) {
         ShowCombo(0, 0);
         ShowCombo(0, 1);
@@ -491,7 +491,7 @@ void TtlBattleSetFigure::StateShowCombos() {
     } else if (GetPrevCount() > end) {
         for (int i = VFX_COMBO; i <= VFX_COMBO_LAST; ++i) Vfx::g_14158f3a8->Stop(i, 0);
         TtlBattleLogic* logic = g_141581440;
-        if (!m_first_actions.empty() || !m_second_actions.empty()) Func8A4340(4);
+        if (!m_first_actions.empty() || !m_second_actions.empty()) ChangeBattleMusic(4);
         if (!logic->Func918710()) {
             SetState(&TtlBattleSetFigure::StateWaitCombos);
         } else {
@@ -513,7 +513,7 @@ void TtlBattleSetFigure::StatePutDown() {
     static int s_end_time = s_place_time + 3;
     if (GetPrevCount() == 0) {
         int mob = g_141581440->GetPicked();
-        Common::TtlFigureAction::GetInstance()->Func8A21B0(mob, 2);
+        Common::TtlFigureAction::GetInstance()->Play(mob, 2);
     } else if (GetPrevCount() == s_place_time) {
         TtlBattleLogic* logic = g_141581440;
         int place = logic->GetTeam(m_team)->GetPlace();
@@ -942,7 +942,7 @@ void TtlBattleSetFigure::PickUp() {
         return;
     }
     int picked = figure->GetMob();
-    Common::TtlFigureAction::GetInstance()->Func8A21B0(picked, 0);
+    Common::TtlFigureAction::GetInstance()->Play(picked, 0);
     m_from_place = place;
     TtlBattleLogic* logic = g_141581440;
     logic->SetPicked(figure->GetMob());
@@ -987,7 +987,7 @@ void TtlBattleSetFigure::PlaceOtherTeam(int announce) {
         int place = GetPlaceAt(1, placement.m_position);
         int mob = placement.m_mob;
         PlaceFigureAt(mob, place, Eva::EmMathConst::vZero);
-        if (announce) Common::TtlFigureAction::GetInstance()->Func8A21B0(mob, 2);
+        if (announce) Common::TtlFigureAction::GetInstance()->Play(mob, 2);
     }
     if (TtlBattleScene* scene = g_1415681c0->m_scene) {
         scene->m_boards[1].Func895950();

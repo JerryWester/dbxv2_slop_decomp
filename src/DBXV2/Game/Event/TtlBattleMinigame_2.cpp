@@ -64,7 +64,7 @@ IPhase* TtlBattleMinigame_2::Create(int mode) {
 }
 
 void TtlBattleMinigame_2::Start() {
-    Func8A4340(5);
+    ChangeBattleMusic(5);
     TtlBattleLogic* logic = g_141581440;
     TtlBattleSystem* system = g_1415681c0;
     if ((logic->Func918FC0(0) || logic->Func918FC0(1)) && system != nullptr) {
@@ -107,7 +107,7 @@ void TtlBattleMinigame_2::Update() {
     Single::Update();
     Common::TtlCommonTimer* timer = Singleton<Common::TtlCommonTimer>::GetInstancePtr();
     if (timer->IsStarted()) timer->Update();
-    Common::TtlFigureAction::GetInstance()->Func8A2560();
+    Common::TtlFigureAction::GetInstance()->Update();
 }
 
 void TtlBattleMinigame_2::Finish() {
@@ -537,9 +537,9 @@ void TtlBattleMinigame_2::StateAttack() {
         int other = GetOtherTeam(m_team);
         int index = TtlBattleLogic::GetMobIndex(other);
         const std::vector<int>& targets = logic->GetTeam(other)->GetTargets();
-        Common::TtlFigureAction::GetInstance()->Func8A21B0(index, 1);
+        Common::TtlFigureAction::GetInstance()->Play(index, 1);
         for (int target : targets) {
-            Common::TtlFigureAction::GetInstance()->Func8A21B0(target, s_hit_action);
+            Common::TtlFigureAction::GetInstance()->Play(target, s_hit_action);
         }
     }
 
@@ -562,7 +562,7 @@ void TtlBattleMinigame_2::StateAttack() {
             }
         }
         for (const TtlDamage& damage : damages) {
-            if (Func90A4F0(damage.m_mob)) Common::TtlFigureAction::GetInstance()->Func8A21B0(damage.m_mob, 1);
+            if (Func90A4F0(damage.m_mob)) Common::TtlFigureAction::GetInstance()->Play(damage.m_mob, 1);
         }
     } else if (GetPrevCount() == s_end_time) {
         if (TtlBattleScene* scene = g_1415681c0->m_scene) scene->m_genki.SetState(6, 1);

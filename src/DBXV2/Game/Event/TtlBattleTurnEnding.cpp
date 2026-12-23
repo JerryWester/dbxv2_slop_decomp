@@ -26,8 +26,6 @@ extern TtlVfxUtil* g_14158f3a8;
 namespace Event {
 
 void Func89E520(int mob);         // 0x14089e520
-int Func8A2630(int model);        // 0x1408a2630
-int Func8A2750(int model);        // 0x1408a2750
 
 enum { SKILL_NO_SECOND_ACTION = 26 };
 enum { VFX_REMOVE = 47 };
@@ -59,7 +57,7 @@ void TtlBattleTurnEnding::Start() {
     Func89F2B0(0, 1);
     Func89F2B0(6, 1);
     float light = Common::TtlFigureAction::Table::Get().m_unk2f0;
-    Func8A2B10(light, light * 0.6f, light * 0.8f);
+    ScaleLeaders(light, light * 0.6f, light * 0.8f);
     TtlBattleSystem* system = g_1415681c0;
     int mobs[] = {0, 6};
     for (int i = 0; i < 2; ++i) {
@@ -201,7 +199,7 @@ void TtlBattleTurnEnding::StateActionsEnd() {
     TtlBattleLogic* logic = g_141581440;
     if (GetPrevCount() == 0) {
         int model = g_1415681c0->GetMob(6)->GetStats().m_model0c;
-        int moved = Func8A2750(model) || Func8A2630(model);
+        int moved = IsHugeCharacter(model) || IsLargeCharacter(model);
         if (m_acted && moved && Singleton<Battle::CameraManager>::GetInstancePtr() != nullptr) {
             Battle::Func873350(2, Battle::CameraFixed(0));
             Battle::Func873640(&Eva::EmMathConst::vW);

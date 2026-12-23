@@ -90,7 +90,7 @@ void TtlBattleTurnBeginning::Start() {
         Func89F2B0(0, 1);
         Func89F2B0(6, 1);
         float light = Common::TtlFigureAction::SingleProc::GetTable().m_unk2f0;
-        Func8A2B10(light, light * 0.6f, light * 0.8f);
+        ScaleLeaders(light, light * 0.6f, light * 0.8f);
         TtlBattleSystem* system = g_1415681c0;
         int mobs[] = {0, 6};
         for (int i = 0; i < 2; ++i) {
