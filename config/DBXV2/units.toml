@@ -5743,8 +5743,34 @@ functions = ["0x14027bd40", "0x14027ca50", "0x14027cd30", "0x14027cdb0", "0x1402
 
 [[unit]]
 name = "Game/Lobby/CharaPet"
-complete = true
-functions = ["0x14049a5b0", "0x14049a930"]
+functions = [
+    "0x14049a5b0",
+    "0x14049a930",
+    "0x14049ad40",
+    "0x14049ad50",
+    "0x14049ad60",
+    "0x14049aea0",
+    "0x14049aec0",
+    "0x14049aed0",
+    "0x14049af40",
+    "0x14049afb0",
+    "0x14049bcf0",
+    "0x14049be30",
+    "0x14049bf60",
+    "0x14049c0a0",
+    "0x14049c8b0",
+    "0x14049ce40",
+    "0x14049cfc0",
+    "0x14049d0d0",
+    "0x14049d130",
+    "0x14049d1a0",
+    "0x14049d6e0",
+    "0x14049d770",
+    "0x14049d7f0",
+    "0x14049f580",
+    "0x14049f5e0",
+    "0x14049f6f0",
+]
 
 [[unit]]
 name = "Game/Lobby/CharaRide"
