@@ -44320,13 +44320,13 @@
 0x14096985b 0x10 frag_14096985b kind=frag
 0x14096986b 0x17 frag_14096986b kind=frag
 0x140969890 0x56 ?Forward01@ManagerEntry@Vfx@Game@XG@@QEAAXXZ kind=func  # #2099 guess
-0x1409698f0 0x212 sub_1409698f0 kind=func
-0x140969b10 0x27d sub_140969b10 kind=func
-0x140969d90 0x2e sub_140969d90 kind=func
+0x1409698f0 0x212 ?GetStartPosition@ManagerEntry@Vfx@Game@XG@@QEAA?AUEmVector@Eva@4@PEBUSpawnEntry@234@PEAVIVfxOwner@234@MAEBU564@@Z kind=func  # #2125 guess
+0x140969b10 0x27d ?FindOwnerBone@Vfx@Game@XG@@YAHPEAVIVfxOwner@123@PEBDPEAH22@Z kind=func  # #2125 guess
+0x140969d90 0x2e ?PlaceBeforeCamera@Vfx@Game@XG@@YAHPEAUEmVector@Eva@3@@Z kind=func  # #2125 guess
 0x140969dbe 0x5e frag_140969dbe kind=frag
 0x140969e1c 0x3a frag_140969e1c kind=frag
 0x140969e56 0xd frag_140969e56 kind=frag
-0x140969e70 0x13e sub_140969e70 kind=func
+0x140969e70 0x13e ?GetOwnerBonePosition@Vfx@Game@XG@@YAHPEAUEmVector@Eva@3@PEAVIVfxOwner@123@HHHH@Z kind=func  # #2125 guess
 0x140969fb0 0xa sub_140969fb0 kind=func
 0x140969fba 0x4e frag_140969fba kind=frag
 0x14096a008 0x1 frag_14096a008 kind=frag

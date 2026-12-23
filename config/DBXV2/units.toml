@@ -846,6 +846,13 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Vfx/VfxUtil"
+complete = false
+functions = [
+  "0x140969b10", "0x140969d90", "0x140969e70",
+]
+
+[[unit]]
 name = "Job/Helper"
 complete = true
 functions = ["0x140153b80", "0x140153c00"]
@@ -2368,7 +2375,7 @@ functions = [
   "0x140969280",
   "0x1409692f0",
   "0x140969350",
-  "0x140969890",
+  "0x140969890", "0x1409698f0",
 ]
 
 [[unit]]

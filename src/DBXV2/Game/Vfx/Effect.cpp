@@ -2,6 +2,7 @@
 #include "XG/Heap.h"
 #include "Game/Vfx/Effect.h"
 #include "Game/Vfx/IVfxOwner.h"
+#include "Game/Vfx/VfxUtil.h"
 #include "Game/Common/FrameTiming.h"
 #include "Game/Battle/FpfMath.h"
 #include "Eva/EmCamera.h"
@@ -84,68 +85,16 @@ void EffectQuatToMatrix(Eva::EmMatrix* out, const Eva::EmQuat* value);  // 0x140
 // Builds a rotation quaternion from euler angles.
 void EffectQuatFromEuler(Eva::EmQuat* out, float x, float y, float z);  // sub_140252400
 
-// GUESS: resolves a bone of the owner by name into three indices; returns
-// nonzero when the bone was found.
-int FindOwnerBone(void* owner, const char* name, int* a, int* b, int* c);  // sub_140969b10
-
 // 0x140096fa0, the turn from one direction to another
 void EffectQuatFromTwoVectors(Eva::EmQuat* out, const Eva::EmVector* from, const Eva::EmVector* to);
 void EffectNormalize(Eva::EmVector* v);                                      // 0x140077b10
 void EffectInvertMatrix(Eva::EmMatrix* out, const Eva::EmMatrix* matrix);    // 0x140096320
 void EffectRotateVector(Eva::EmVector* v, const Eva::EmQuat* rotation);      // 0x140420cf0
 
-void PlaceBeforeCamera(Eva::EmVector* position);  // 0x140969d90, GUESS: name
-// 0x140969e70, GUESS: name; the place of one bone, or of the middle of two.
-void GetOwnerBonePosition(Eva::EmVector* position, void* owner, int bone, int bone_a, int bone_b, int between);
-
-// What a ray meets; see Battle/PhysChar.
-struct EffectRayBody {
-    EffectRayBody() : m_unk18(nullptr) { Reset(); }
-    void Reset() {
-        m_body00 = 0xffffff;
-        m_unk04 = 0xffff;
-        m_unk08 = 0xffffffff;
-        m_surface0c = 0;
-        m_unk18 = nullptr;
-        m_unk10 = -1;
-    }
-
-    unsigned int m_body00;
-    unsigned short m_unk04;
-    unsigned int m_unk08;
-    int m_surface0c;
-    int m_unk10;
-    void* m_unk18;
-};
-struct EffectRayHit {
-    EffectRayHit() : m_unk68(nullptr) { Reset(); }
-    void Reset() {
-        m_pos00.v = _mm_setzero_ps();
-        m_normal10.v = _mm_setzero_ps();
-        m_fraction20 = 3.40282e+38f;
-        m_bodies28[0].Reset();
-        m_bodies28[1].Reset();
-    }
-
-    Eva::EmVector m_pos00;
-    Eva::EmVector m_normal10;
-    float m_fraction20;
-    EffectRayBody m_bodies28[2];
-    void* m_unk68;
-};
-int EffectCastRay(const Eva::EmVector* from, const Eva::EmVector* to, int layers, Eva::EmVector* position,
-                  Eva::EmVector* normal, EffectRayHit* hit);  // 0x1401441f0
-
 namespace {
-
-// Where the effect sits (SpawnEntry::m_attach_type).
-enum { kAttachBone = 2, kAttachCamera = 3 };
 
 // Which way it looks (SpawnEntry::m_pad04).
 enum { kTurnDirection = 1, kTurnBone = 2, kTurnCamera = 3, kTurnMovement = 4 };
-
-// SpawnEntry::m_flags20, copied to Effect::m_flagsA4.
-enum { kFollowPosition = 1, kFollowRotation = 2, kOnGround = 8, kUseOffset = 0x20 };
 
 // SpawnEntry::m_flags24, copied to Effect::m_flags.
 enum {
@@ -234,7 +183,7 @@ void Effect::InitFromDesc(const LightDesc* desc) {
                            ? nullptr
                            : reinterpret_cast<const char*>(desc->m_entry) + desc->m_entry->m_bone_name_offset;
     if (desc->m_unk10 != nullptr && bone != nullptr) {
-        if (FindOwnerBone(desc->m_unk10, bone, &m_bone98, &m_bone9c, &m_boneA0) != 0) {
+        if (FindOwnerBone(static_cast<IVfxOwner*>(desc->m_unk10), bone, &m_bone98, &m_bone9c, &m_boneA0) != 0) {
             m_flags150 |= 0x20;
         }
         m_bone_name = *reinterpret_cast<const EffectBoneName*>(bone);
@@ -408,7 +357,7 @@ void Effect::Update() {
     }
     if (dat_141585208 != nullptr && m_owner != nullptr) {
         if ((m_flags150 & 0x20) != 0 || m_bone98 >= 0) {
-            FindOwnerBone(m_owner, m_bone_name.name, &m_bone98, &m_bone9c, &m_boneA0);
+            FindOwnerBone(static_cast<IVfxOwner*>(m_owner), m_bone_name.name, &m_bone98, &m_bone9c, &m_boneA0);
         }
     }
     UpdateFrame();
@@ -683,7 +632,7 @@ void Effect::UpdateChild1() {
                     m_owner = nullptr;
                 }
             } else {
-                GetOwnerBonePosition(&m_vecB0, m_owner, m_bone98, m_bone9c, m_boneA0, (m_flags150 >> 5) & 1);
+                GetOwnerBonePosition(&m_vecB0, static_cast<IVfxOwner*>(m_owner), m_bone98, m_bone9c, m_boneA0, (m_flags150 >> 5) & 1);
             }
         }
         break;

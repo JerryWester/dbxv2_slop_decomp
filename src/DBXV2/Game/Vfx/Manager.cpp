@@ -12,6 +12,7 @@
 #include "Game/Vfx/TraceContainer.h"
 #include "Game/Battle/CharacterFileHandle.h"
 #include "Game/Vfx/IVfxOwner.h"
+#include "Game/Vfx/VfxUtil.h"
 #include "Game/Battle/MobVfxParam.h"
 #include "Game/Common/GameRenderPass.h"
 #include <algorithm>
@@ -118,6 +119,8 @@ struct ManagerEntry {
     void SetQueues(Job::QueuePrefix* update, Job::QueuePrefix* draw, void* context);
     void ReloadPools(ResourceContainer* source);
     void SetValue20(int value);
+    Eva::EmVector GetStartPosition(const SpawnEntry* entry, IVfxOwner* owner, float ground,
+                                   const Eva::EmVector& place);
     int GetType() const { return resource ? resource->m_type : -1; }
     // C689: body deferred until the outside callee 0x140384060 is identified.
     void Dispatch(const MobVfxParam* param, int type);
@@ -711,6 +714,49 @@ void ManagerEntry::Pause(void* owner, int id) {
 
 void ManagerEntry::Forward01() {
     std::for_each(containers.begin(), containers.end(), [](IContainer* container) { container->vf01(); });
+}
+
+// Where an effect of this entry starts: at the given place, at a bone of the
+// owner or before the camera, and on the ground if the entry asks for it.
+Eva::EmVector ManagerEntry::GetStartPosition(const SpawnEntry* entry, IVfxOwner* owner, float ground,
+                                             const Eva::EmVector& place) {
+    Eva::EmVector position = place;
+    float height = ground;
+    int bone = -1;
+    int a = -1;
+    int b = -1;
+    int between = 0;
+    const char* name = nullptr;
+    if (entry->m_bone_name_offset) name = reinterpret_cast<const char*>(entry) + entry->m_bone_name_offset;
+    if (owner && name) {
+        if (FindOwnerBone(owner, name, &bone, &a, &b)) between = 1;
+    }
+    switch (entry->m_attach_type) {
+    case kAttachBone:
+        if (owner) GetOwnerBonePosition(&position, owner, bone, a, b, between);
+        break;
+    case kAttachCamera:
+        PlaceBeforeCamera(&position);
+        break;
+    }
+    position.w = 1.0f;
+    if (entry->m_flags20 & kOnGround) {
+        if (entry->m_flags20 & kFollowPosition) {
+            EffectRayHit hit;
+            const Eva::EmVector reach(2.0f, 2.0f, 2.0f, 2.0f);
+            Eva::EmVector to = position - reach * Eva::EmMathConst::vY;
+            Eva::EmVector from = position + reach * Eva::EmMathConst::vY;
+            Eva::EmVector stop;
+            Eva::EmVector normal;
+            if (EffectCastRay(&from, &to, 0x1e, &stop, &normal, &hit)) {
+                height = stop.y;
+            } else {
+                height = position.y - 3.0f;
+            }
+        }
+        position.y = height;
+    }
+    return position;
 }
 
 // GUESS names: borrowed caller-only views for the existing query boundaries.
