@@ -18219,7 +18219,7 @@ deferred_reason = "The constructor (0x140341100) and SetParam (0x140341430) diff
 class_recovery = "reviewed"
 recovery_notes = "Complete layout (0xd0 bytes), virtual interface and ownership; the followed owner and node are borrowed and only their positions are declared. All names are guesses."
 behavior = "A sound placed in a map: follows its owner or node, remembers the direction of the last movement and gets louder with the square of the nearness between a far and a near distance, measured from a point or a plane."
-discoveries = ["The volume is negative beyond the far distance (far squared minus distance squared); UpdateVolume clamps it to 0..1.", "A flag set through a reference to the member compiles to one or-instruction on memory."]
+discoveries = ["The volume is negative beyond the far distance (far squared minus distance squared); UpdateVolume clamps it to 0..1.", "A flag set through a reference to the member compiles to one or-instruction on memory.", "#2047 (no source change): a byte scan of the game code for a string that is emptied with length and capacity addressed from its owner finds 4 functions, the two partials here among them, and none that is exact, so there is no precedent to copy. Next step: one of the other two becoming exact."]
 elapsed_hours = 0.4
 
 [[unit]]
