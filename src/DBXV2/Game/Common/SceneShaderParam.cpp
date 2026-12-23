@@ -147,7 +147,7 @@ static inline PostFx::PostFxStateMgrYebis* GetPostFxStates() {
     return states;
 }
 
-void SceneShaderParam::ApplyToAll(int id, unsigned int parts, unsigned int bank) {
+void SceneShaderParam::ApplyToAll(int id, int parts, unsigned int bank) {
     if (m_banks != nullptr && parts != 0) {
         const SceneShaderParamRecord* record = FindRecord(id, bank);
         if (record != nullptr) {

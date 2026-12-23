@@ -610,7 +610,7 @@ void Stage::SelectArea(int index, int force) {
             }
         }
     }
-    param->ApplyToAll(0, 0xfffdffff, bank);
+    param->ApplyToAll(0, ~Common::SceneShaderParam::PART_MOTION_BLUR, bank);
     if (GetWorld()) {
         Singleton<Vfx::Manager>::GetInstancePtr()->Func39D0(0x802);
         if (StageBattleMap* battle = g_1415827e8) {

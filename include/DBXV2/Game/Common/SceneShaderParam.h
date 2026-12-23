@@ -311,7 +311,7 @@ public:
     void ClearBank(unsigned int bank);                                                      // 0x1402d0f50
     void ClearBanks();                                                                      // 0x1402d0f70
     void StartSet(int id, int flags, unsigned int bank, unsigned int screen);                 // 0x1402d0fb0
-    void ApplyToAll(int id, unsigned int parts, unsigned int bank);                         // 0x1402d1040
+    void ApplyToAll(int id, int parts, unsigned int bank);                                  // 0x1402d1040
     void ApplyToCurrent(int id, unsigned int parts, unsigned int bank);                     // 0x1402d10f0
     void ApplyToScreen(int id, unsigned int screen, unsigned int parts, unsigned int bank);  // 0x1402d1160
     void Update();                                                                          // 0x1402d11c0
