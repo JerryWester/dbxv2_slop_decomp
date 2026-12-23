@@ -2,6 +2,7 @@
 #include "Afx/IFramework.h"
 #include "Eva/EmMath.h"
 #include "Game/Battle/CharacterFileTable.h"
+#include "Game/Battle/HudSub_11.h"
 #include "XG/Heap.h"
 
 namespace XG {
@@ -24,7 +25,6 @@ struct HudSub_07 { HudSub_07(); ~HudSub_07(); unsigned char m_data[0x1a0]; };  /
 struct HudSub_08 { HudSub_08(); ~HudSub_08(); unsigned char m_data[0x518]; };  // sub_1401cd0a0
 struct HudSub_09 { HudSub_09(); ~HudSub_09(); unsigned char m_data[0xc8]; };  // sub_1401d3c70
 struct HudSub_10 { HudSub_10(); ~HudSub_10(); unsigned char m_data[0x2a0]; };  // sub_1401ea650
-struct HudSub_11 { HudSub_11(); ~HudSub_11(); unsigned char m_data[0x270]; };  // sub_1401de1d0
 struct HudSub_12 { HudSub_12(); ~HudSub_12(); unsigned char m_data[0x1b0]; };  // sub_1401ca210
 struct HudSub_13 { HudSub_13(); ~HudSub_13(); unsigned char m_data[0x368]; };  // sub_1401d9a50
 struct HudSub_14 { HudSub_14(); ~HudSub_14(); unsigned char m_data[0x220]; };  // sub_1401cabb0

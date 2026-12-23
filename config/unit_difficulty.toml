@@ -13589,6 +13589,21 @@ discoveries = ["#1918: the reset loop of vf03 is not unrolled in retail. An int,
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/HudSub_11"
+band = 3
+reason = "#1929: 13 functions, the largest with 1079 bytes; sprites, one table and matrix code."
+deferred_reason = "#1929: SetMark is complete with the calls of retail; retail loads the origin of the view a second time for a mark at the edge and keeps the flat way in memory, here cl keeps both in registers, which changes the frame. Update has all instructions of retail with r12 and r15 exchanged. SetOther adds the offset 0x10 of the table to its address, retail to the load. Hide uses r8 for r9."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1929: a member of HudCockpit without RTTI, bounded by its constructor and destructor calls there; the functions are adjacent and use the same fields. Neighbours: HudSub_05 before, HudScouter/GateInfo after."
+scope_functions = ["0x1401de010", "0x1401de1d0", "0x1401de220", "0x1401de2d0", "0x1401de500", "0x1401de520", "0x1401de5b0", "0x1401de720", "0x1401de7a0", "0x1401de7d0", "0x1401dec10", "0x1401decf0", "0x1401ded00"]
+class_recovery = "partial"
+recovery_notes = "#1929: size 0x270 and all fields known, 9/13 functions exact, all written. All names are guesses; the mode at +0x1b8 is only stored here. inline_level 2 because retail expands Reset, which also exists for the calls, into the constructor."
+behavior = "A round radar of the battle display: up to seven marks of others and one of the target around a point of the world, turned with the view. It switches between a near and a wide range over seven frames, holds the target at the edge when it is outside, leaves out others that are outside, and plays a sound with the beat of the marks."
+elapsed_hours = 0.13
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/IDemo"
 band = 1
 reason = "Claim #1033: class expansion of the generated ??_GIDemo group via RTTI .?AVIDemo and vtable 0x140f81ac8; prerequisite base of DemoBegining/DemoLoading/DemoResult. 7/7 exact with MSVC v141."
