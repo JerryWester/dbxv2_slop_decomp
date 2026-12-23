@@ -8378,6 +8378,14 @@ complete = true
 functions = ["0x1402ef3c0", "0x1402ef640", "0x1402ef680", "0x1402ef730", "0x1402ef790", "0x1402ef7b0", "0x1402ef7e0", "0x1402ef7f0", "0x1402ef810", "0x1402ef840", "0x1402ef860", "0x1402ef890", "0x1402ef8b0", "0x1402ef8d0", "0x1402ef920", "0x1402ef970"]
 
 [[unit]]
+name = "Game/Common/PadOggyUserInput"
+complete = true
+functions = [
+  "0x1402edde0", "0x1402edf00", "0x1402edf70", "0x1402edf90",
+  "0x1402ee140",
+]
+
+[[unit]]
 name = "Game/Common/Procedure/SingleBase"
 complete = false
 functions = ["0x1402a8f30", "0x1402a8f90", "0x1402a9030", "0x1402a90c0", "0x1402a91b0", "0x1402a91c0"]

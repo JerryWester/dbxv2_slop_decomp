@@ -16602,6 +16602,20 @@ deferred_reason = "Originalallocation/API, active-state andtimer advancement, op
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Common/PadOggyUserInput"
+band = 1
+reason = "Creation, deletion and access of three objects. Claim #2148."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x1402edde0..0x1402ee146. OnTick at 0x1402edfa0 is left out on purpose: it reaches the pad code that this project does not read."
+scope_functions = ["0x1402edde0", "0x1402edf00", "0x1402edf70", "0x1402edf90", "0x1402ee140"]
+class_recovery = "partial"
+recovery_notes = "RTTI and vtable 0x140fca8b8 give the class, its base XG::OggyUserInput and two slots; the layout is complete (0x10 bytes), the use of both members is open because OnTick was not read. All other names are guesses."
+behavior = "Keeps the three objects that give the pads to the movies; the first one is the usual one, the menus pick another by number."
+discoveries = ["#2148: all five functions are exact. The constructor sets two ints, one 64-bit member gives another instruction order."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Common/Procedure/SingleBase"
 band = 2
 reason = "#686 shared-root extension after #596 commit54889c3 recovers actual constructor/field/template context: blocked-extension queue_rank1/band2/effort11.12 (2.12+6+3), medium confidence, compared with ready EmRandom5.57/CThreadBase2.03/LightContainer5.64 prior residuals. Constructor31 and setters8+8 newly exact47 bytes;4/6 exact58/243. Full counter/timer behavior implemented as clean partial Update136/134. Root wrapper remains49/60, with15 exact destruction callers confirming the existing external destructor boundary."
