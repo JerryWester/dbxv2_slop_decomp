@@ -16754,19 +16754,24 @@ discoveries = ["Claim #873: retail calls vector::_Tidy from an inlined destructo
 [[unit]]
 module = "DBXV2"
 name = "Game/Menu/StaffRoll"
-band = 3
+band = 4
 reason = "#1346/C436: real TextDrawMulti/Manager integration after the verified #1345 definition/inlining prerequisite. First typed build preserves3/3 exact1050B and all18 instruction bodies; seven relocation spellings now use six actual text APIs. Band3 ownership/containers unchanged, no new matching credit."
 scope_reviewed = true
 layout_known = true
-scope_notes = "Current C443 declaration model, after original typed conversion: reviewed roots6866e0/686920/686b10(501/489/60B), all3 remain exact. Helper base/list stand-in and item array layout unchanged. Actual Multi at1960 now uses modeled108B prefix; explicitly unknownf0B reservation1a68..1b58 preserves next object1b58 and sampler1b88. All established offset assertions, text API targets and cleanup calls remain unchanged. Shrinking the modeled prefix follows Manager-relative bitmap accesses, not native constructor/final extent proof. No credits body edits in#1348."
+scope_notes = "Current C443 declaration model, after original typed conversion: reviewed roots6866e0/686920/686b10(501/489/60B), all3 remain exact. Helper base/list stand-in and item array layout unchanged. Actual Multi at1960 now uses modeled108B prefix; explicitly unknownf0B reservation1a68..1b58 preserves next object1b58 and sampler1b88. All established offset assertions, text API targets and cleanup calls remain unchanged. Shrinking the modeled prefix follows Manager-relative bitmap accesses, not native constructor/final extent proof. No credits body edits in#1348. #2301 adds Draw 0x140687860, Update 0x140687c30, DrawBackground 0x140687ec0, UpdateLoad 0x140688850 and DrawItems 0x140689090, all read under the claim. Not read, only declared: 0x140688110 (rolls the lines; it calls 0x1406760b0, which uses the save global) and 0x140686b50 (reads the text table)."
 scope_functions = [
     "0x1406866e0",
     "0x140686920",
     "0x140686b10",
+    "0x140687860",
+    "0x140687c30",
+    "0x140687ec0",
+    "0x140688850",
+    "0x140689090",
 ]
 class_recovery = "partial"
-recovery_notes = "3/3 listed functions remain exact (1050B) after the C443 declaration-only change. All18 emitted instruction/relocation maps and42 ordered source EH records equal the prior typed baseline. Multi prefix108 plus unknownf0B reservation keeps known offsets. Original native tail ownership/full class boundary, helper stand-in/item fields and remaining credits methods stay unresolved; class recovery remains partial. Prior typed API physical-target audits/calibration in#1346 remain applicable."
-behavior = "Construct the job-helper/base, character-file table(7),30 credits items, actual TextDrawMulti and sampler manager; preserve timings30/10/20/-1 and copy screen info for640-by-viewport height. Destruction notifies room system0x281, finalizes sampler, clears job list/releases character files and eight owned/ref-counted pointers, calls public text-buffer reset and Multi reset, sets shared Manager controls1/1 and invokes staff cleanup, then destroys sampler/Multi/items/table/base. Text field ownership beyond the reviewed prefix remains unknown."
+recovery_notes = "3/3 listed functions remain exact (1050B) after the C443 declaration-only change. All18 emitted instruction/relocation maps and42 ordered source EH records equal the prior typed baseline. Multi prefix108 plus unknownf0B reservation keeps known offsets. Original native tail ownership/full class boundary, helper stand-in/item fields and remaining credits methods stay unresolved; class recovery remains partial. Prior typed API physical-target audits/calibration in#1346 remain applicable. #2301: 4/8 exact. Update is exact. Partials: UpdateLoad 98.99 (exact size; the operand order of one maxss), DrawBackground 94.29 (two registers exchanged), Draw 39.57 positional, 0.91 aligned (retail clears the alpha with a dword and, we get a byte store), DrawItems 35.63 positional, about 0.77 aligned (registers of the row height and position). Tried for the maximum: by value and by reference, both comparisons, both argument orders, a running maximum. Tried for the alpha: float setter, bit field, byte view. Field names are guesses from use."
+behavior = "Construct the job-helper/base, character-file table(7),30 credits items, actual TextDrawMulti and sampler manager; preserve timings30/10/20/-1 and copy screen info for640-by-viewport height. Destruction notifies room system0x281, finalizes sampler, clears job list/releases character files and eight owned/ref-counted pointers, calls public text-buffer reset and Multi reset, sets shared Manager controls1/1 and invokes staff cleanup, then destroys sampler/Multi/items/table/base. Text field ownership beyond the reviewed prefix remains unknown. #2301: the credits load a sound bank and files, place the first 30 lines, roll, and end with a fade to black, on their own or when a button skips them. A line is two texts, a picture, or a logo that depends on the language."
 elapsed_hours = 0.2173
 iterations = 1
 discoveries = [

@@ -8779,8 +8779,11 @@ functions = ["0x1405ea600", "0x1405ea740", "0x1405ea7e0", "0x1405ea910", "0x1405
 
 [[unit]]
 name = "Game/Menu/StaffRoll"
-complete = true
-functions = ["0x1406866e0", "0x140686920", "0x140686b10"]
+complete = false
+functions = [
+  "0x1406866e0", "0x140686920", "0x140686b10", "0x140687860",
+  "0x140687c30", "0x140687ec0", "0x140688850", "0x140689090",
+]
 
 [[unit]]
 name = "Game/Menu/StaffRoll_FS"

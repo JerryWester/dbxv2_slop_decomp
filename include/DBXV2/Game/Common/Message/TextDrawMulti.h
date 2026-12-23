@@ -39,6 +39,10 @@ public:
                               unsigned int requested, unsigned int cache_value,
                               unsigned int fallback_value);
     void RefreshEntry(unsigned int kind, unsigned int slot);
+    // GUESS: name. Takes the changed parameters of one entry.
+    void SetEntryParam(unsigned int kind, unsigned int slot, const TextParam& param) {
+        GetEntry(kind, slot)->param = param;
+    }
     // Nonzero after submitting parameters and measuring; cache-only work returns zero.
     int ApplyEntryParameters(unsigned int kind, unsigned int slot);
     // Rotated measured text bounds, expanded four pixels and clamped to the canvas.
