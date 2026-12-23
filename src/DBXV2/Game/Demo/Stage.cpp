@@ -1219,10 +1219,13 @@ inline void SetUnknown58(MapWorld* world, void* value) {
 // Gives a loaded map its callbacks, its lights and its physics.
 void Stage::CreateArea(Area* area) {
     if (area->m_world08) {
-        std::for_each(area->m_world08->m_objects.begin(), area->m_world08->m_objects.end(), [this](MapObject* object) {
+        auto end = area->m_world08->m_objects.end();
+        auto begin = area->m_world08->m_objects.begin();
+        std::for_each(begin, end, [this](MapObject* object) {
             if (!object) return;
+            // The member itself is the pointer to the callback.
             IMapDrawCallbackFunctor*& callback =
-                *reinterpret_cast<IMapDrawCallbackFunctor**>(object->m_unknown218);
+                reinterpret_cast<IMapDrawCallbackFunctor*&>(object->m_unknown218);
             if (callback) {
                 delete callback;
                 callback = nullptr;
@@ -1284,7 +1287,7 @@ void Stage::CreateArea(Area* area) {
     if (area->m_world08) {
         const char* name = "Initialize";
         MapObject* object = area->m_world08->FindObject(name);
-        const int mode = strcmp(name, "Initialize") == 0 ? 5 : 1;
+        const int mode = strcmp(name, "Initialize") != 0 ? 1 : 5;
         if (object) DefaultPhantomCallback(object, mode, this, -1);
     }
     if (Common::SceneResourceManager* resources = g_1415681c0 ? g_1415681c0->m_resources4a98 : m_resources) {
