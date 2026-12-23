@@ -6,6 +6,7 @@ namespace Lobby {
 
 class CProcBase {
 public:
+    CProcBase();           // 0x1404115a0
     virtual ~CProcBase();  // 0x1404115c0
     void sub_1404115d0();  // GUESS: implementation external; advances counters/timer, then calls slot 1
     void Reset();          // 0x140411690: zeroes the counters at +0x0c and +0x1c
@@ -17,6 +18,7 @@ class CProc : public CProcBase {
 public:
     typedef void (T::*ProcFunc)();
 
+    CProc() { SetProc(nullptr); }
     virtual ~CProc() {}
     // 0x1403bc430: calls the member function pointer stored at +0x28/+0x30.
     virtual void vf01();

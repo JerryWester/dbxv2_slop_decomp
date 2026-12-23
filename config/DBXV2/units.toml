@@ -4701,6 +4701,31 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Lobby/CLobbyStatueManager"
+inline_level = 2
+functions = [
+    "0x1404b17a0",
+    "0x1404b1b60",
+    "0x1404b1bb0",
+    "0x1404b2230",
+    "0x1404b22b0",
+    "0x1404b2370",
+    "0x1404b23a0",
+    "0x1404b2570",
+    "0x1404b2620",
+    "0x1404b26e0",
+    "0x1404b2760",
+    "0x1404b2790",
+    "0x1404b27c0",
+    "0x1404b2840",
+    "0x1404b28b0",
+    "0x1404b2970",
+    "0x1404b2b00",
+    "0x1404b2bd0",
+    "0x1404b2c40",
+]
+
+[[unit]]
 name = "XG/IkBoneLeg"
 functions = ["0x14030af30", "0x14030ce50", "0x14030cff0"]
 

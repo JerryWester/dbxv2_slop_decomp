@@ -11898,6 +11898,22 @@ scope_functions = ["0x1404b0e10", "0x1404b0ef0", "0x1404b0f60", "0x1404b1250", "
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/CLobbyStatueManager"
+band = 4
+reason = "Issue #1816: the manager of the four lobby statues and the steps that load its files. All but ReleaseEntries, Initialize and ProcLoadParams exact."
+scope_reviewed = false
+layout_known = true
+scope_notes = "Left out and not read: 0x1404b1bf0 (destructor), 0x1404b2e80 with its callers 0x1404b3150 and 0x1404b2f80, 0x1404b1d40 and 0x1404b1f50 (reach 0x1404b0fb0) and 0x1404b1fc0 (fills an avatar entry)."
+class_recovery = "partial"
+recovery_notes = "The whole layout to 0x740 is typed. ReleaseEntries (0x72 against 0x71 bytes): retail counts up to 18, our compiler down to 0; an index, a reference, a running pointer and a bounds test inside the loop do not give it, while the same loop inlined into vf03 is exact. Initialize: the body is the same, but our compiler adds a stack cookie for the local CharaSubBufferDrawParam. ProcLoadParams (93%, same size): only the place of the store to +0x6f0 and of the first m_changed0c differs."
+behavior = "Keeps four places for statues (TOP_PLAYER and three SUPERIOR_PLAYER places) with eighteen owned entries. While one of the maps 13 to 15 is shown, its steps load the toon texture and the parameter file of the statues, take over scales from them, and release both when the map is left. Shows and removes the effects at the places."
+elapsed_hours = 0.6
+iterations = 12
+discoveries = ["The unit has automatic inlining (inline_level 2): vf03 contains ReleaseEntries and Clear contains ReleaseStatue; the hologram manager next to it is /Ob1.", "CProc<T> is instantiated while T is incomplete, so its member pointer has 24 bytes; its constructor sets the step to null through SetProc.", "Copying two floats in a loop goes through an integer register, as in retail; single assignments forward the constants.", "The stack cookie also appears in render_pass_x64 IsCharaSubBufferDraw and in CharaAttach::ApplySubBufferDrawType, wherever the constructor of CharaSubBufferDrawParam is inlined for a local; retail has none. Dropping the memset, writing the statue colours as vectors or an unaligned Float3 do not remove it: the cause is still open and lies in Scene.h."]
+scope_functions = ["0x1404b17a0", "0x1404b1b60", "0x1404b1bb0", "0x1404b2230", "0x1404b22b0", "0x1404b2370", "0x1404b23a0", "0x1404b2570", "0x1404b2620", "0x1404b26e0", "0x1404b2760", "0x1404b2790", "0x1404b27c0", "0x1404b2840", "0x1404b28b0", "0x1404b2970", "0x1404b2b00", "0x1404b2bd0", "0x1404b2c40"]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/TrainingEvent"
 band = 3
 reason = "Issue #421: DBXV2 prospective exploration rank 1192 (band 3, effort 15.01, low confidence; ready=0, rebuild=0; skipped Game/Menu/* and Game/Battle/TtlBtlHudResult while OggyBaseSe extent is being finalized alongside #417). Both functions (~TrainingEvent 557B, ??_GTrainingEvent 60B; 617/617 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."
