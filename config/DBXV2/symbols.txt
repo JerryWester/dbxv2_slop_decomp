@@ -15010,7 +15010,7 @@
 0x1402f4bd0 0x6c sub_1402f4bd0 kind=func
 0x1402f4c40 0x46 sub_1402f4c40 kind=func
 0x1402f4c90 0x195 sub_1402f4c90 kind=func
-0x1402f4e30 0xe1 sub_1402f4e30 kind=func
+0x1402f4e30 0xe1 ?HasKeyboard@InputMgr@Common@Game@XG@@QEAAHXZ kind=func
 0x1402f4f20 0x58 XG::Game::Common::System::RemotePlay::RemotePlay_ctor_or_dtor_1 kind=func  # guess
 0x1402f4f80 0x1c sub_1402f4f80 kind=leaf
 0x1402f4fa0 0x3c ??_G?$Singleton@VRemotePlay@System@Common@Game@XG@@@XG@@UEAAPEAXI@Z kind=func  # medium

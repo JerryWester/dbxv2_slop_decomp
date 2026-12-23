@@ -1,6 +1,8 @@
 #include <windows.h>
+#include <algorithm>
 #include <cstdlib>
 #include <cstring>
+#include <vector>
 #include "Afx/IFramework.h"
 #include "Drv/Pad/Capabilities.h"
 #include "XG/Heap.h"
@@ -656,6 +658,16 @@ void InputMgr::SetXInputConfig(int player, const PadConfig& config, bool without
         Drv::Pad::RegisterRemap(name, remap);
         Drv::Pad::ApplyRemap();
     }
+}
+
+int InputMgr::HasKeyboard() {
+    UINT count = 0;
+    if (GetRawInputDeviceList(nullptr, &count, sizeof(RAWINPUTDEVICELIST)) != 0) return 0;
+    std::vector<RAWINPUTDEVICELIST> devices(count);
+    if (GetRawInputDeviceList(devices.data(), &count, sizeof(RAWINPUTDEVICELIST)) == static_cast<UINT>(-1)) return 0;
+    return std::find_if(devices.begin(), devices.end(),
+                        [](const RAWINPUTDEVICELIST& device) { return device.dwType == RIM_TYPEKEYBOARD; }) !=
+           devices.end();
 }
 
 }  // namespace Common

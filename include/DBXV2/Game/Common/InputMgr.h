@@ -94,6 +94,7 @@ public:
     void SetPadConfig(int player, int pad, const PadConfig& config, bool without_saving);
     void SetPlayerPad(int player, int pad);
     void SetXInputConfig(int player, const PadConfig& config, bool without_saving);
+    int HasKeyboard();  // whether Windows lists a keyboard among its raw input devices
 
 private:
     KeyConfig m_keys[PLAYER_NUM];                            // +0x08, virtual keys
