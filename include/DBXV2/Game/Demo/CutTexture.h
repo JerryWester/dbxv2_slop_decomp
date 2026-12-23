@@ -1,6 +1,6 @@
 #pragma once
 #include <list>
-#include <string>
+#include <stdexcept>  // std::string; <string> itself changes what cl expands in the list of items
 #include "Eva/EmDrawUtil.h"
 #include "Eva/EmTextureContainer.h"
 #include "Eva/EmMath.h"
