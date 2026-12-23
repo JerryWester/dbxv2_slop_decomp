@@ -371,6 +371,149 @@ int EmMotion::Mirroring() {
     return 1;
 }
 
+void QuatSlerp(EmVector* out, const EmVector* a, const EmVector* b, float t);
+void QuatToEuler(const EmQuat* q, float* x, float* y, float* z);
+// GUESS: name. Turns v by the rotation. sub_180011720
+void RotateVector(EmVector* v, const EmQuat* rotation);
+
+namespace {
+
+// An EmMotionValue of a node.
+struct EmMergeValue {
+    enum {
+        LOCAL_TRANSLATION = 1,
+        LOCAL_ROTATION = 2,
+        LOCAL_SCALE = 4,
+        BASE_TRANSLATION = 0x10000,
+        BASE_ROTATION = 0x20000,
+        BASE_SCALE = 0x40000,
+        TRANSLATION = LOCAL_TRANSLATION | BASE_TRANSLATION,
+        ROTATION = LOCAL_ROTATION | BASE_ROTATION,
+        SCALE = LOCAL_SCALE | BASE_SCALE,
+    };
+
+    unsigned int flags;    // 0x00
+    int valid;             // 0x04
+    unsigned char unk08[8];
+    EmVector translation;  // 0x10
+    EmVector rotation;     // 0x20 in degrees
+    EmVector scale;        // 0x30
+};
+
+const float kToRadians = 3.14159265f / 180.0f;
+const float kToDegrees = 180.0f / 3.14159265f;
+
+inline __m128 mergeAdd(const EmVector& a, const EmVector& b) {
+    return _mm_add_ps(_mm_load_ps(&a.x), _mm_load_ps(&b.x));
+}
+inline __m128 mergeSub(const EmVector& a, const EmVector& b) {
+    return _mm_sub_ps(_mm_load_ps(&a.x), _mm_load_ps(&b.x));
+}
+inline __m128 mergeScale(float factor, const EmVector& a) {
+    EmVector factors(factor, factor, factor, factor);
+    return _mm_mul_ps(_mm_load_ps(&factors.x), _mm_load_ps(&a.x));
+}
+// to for 0, from for 1.
+inline __m128 mergeBlend(const EmVector& to, const EmVector& from, float t) {
+    return _mm_add_ps(_mm_mul_ps(mergeSub(from, to), _mm_set1_ps(t)), _mm_load_ps(&to.x));
+}
+
+}  // namespace
+
+// Blends the values of src into the ones of dst, node by node. A value that
+// only src has is taken over if the setup allows it. The bits from 16 on mark
+// values that are relative to the base node.
+void EmMotion::merge(const EmMergeSetup* setup) {
+    EmMotionValueContainer<EmMotionValue>* dst = setup->dst;
+    EmMotionValueContainer<EmMotionValue>* src = setup->src;
+    const IEmNodeMap* map = setup->node_map;
+    const EmQuat& rotation = reinterpret_cast<const EmQuat&>(setup->v00);
+    for (int i = 0; i < setup->node_count; ++i) {
+        int node = setup->nodes ? setup->nodes[i] : i;
+        int src_node = map->Map(node);
+        if (src_node < 0) continue;
+        EmMergeValue* own = reinterpret_cast<EmMergeValue*>(reinterpret_cast<EmVector*>(dst->data) + dst->stride * node);
+        const EmMergeValue* other =
+            reinterpret_cast<const EmMergeValue*>(reinterpret_cast<EmVector*>(src->data) + src->stride * src_node);
+        if (other->valid) own->valid |= 2;
+        const unsigned int src_flags = other->flags;
+        const unsigned int own_flags = own->flags;
+        const unsigned int both = src_flags & own_flags;
+
+        if (setup->base_node == node) {
+            own->translation = setup->base;
+        } else if (src_flags & EmMergeValue::TRANSLATION) {
+            if (both & EmMergeValue::BASE_TRANSLATION) {
+                EmVector offset, own_offset;
+                offset.v = mergeSub(other->translation, setup->src_base);
+                own_offset.v = mergeSub(own->translation, setup->dst_base);
+                EmQuat vector;
+                vector.v = _mm_setr_ps(offset.x, offset.y, offset.z, 0.0f);
+                EmQuat inverse;
+                inverse.v = _mm_setr_ps(-rotation.x, -rotation.y, -rotation.z, rotation.w);
+                EmQuat turned = rotation;
+                vector = turned *= vector;
+                const EmVector& result = reinterpret_cast<const EmVector&>(vector *= inverse);
+                own->translation.v = mergeBlend(result, own_offset, setup->weight);
+                own->translation.v = mergeAdd(setup->base, own->translation);
+            } else if (both & EmMergeValue::LOCAL_TRANSLATION) {
+                own->translation.v = mergeBlend(other->translation, own->translation, setup->weight);
+            } else if (setup->unk78 && !(own_flags & EmMergeValue::TRANSLATION)) {
+                own->translation = other->translation;
+                if (src_flags & EmMergeValue::BASE_TRANSLATION) {
+                    own->translation.v = mergeSub(own->translation, setup->src_base);
+                    RotateVector(&own->translation, &rotation);
+                    own->translation.v = mergeAdd(setup->base, own->translation);
+                }
+                own->flags |= src_flags & EmMergeValue::TRANSLATION;
+            }
+            own->translation.w = 1.0f;
+        }
+
+        if (src_flags & EmMergeValue::ROTATION) {
+            EmVector angles;
+            if (both & EmMergeValue::ROTATION) {
+                EmQuat to, from;
+                angles.v = mergeScale(kToRadians, own->rotation);
+                EmVector other_angles;
+                other_angles.v = mergeScale(kToRadians, other->rotation);
+                to.FromEuler(angles.x, angles.y, angles.z);
+                from.FromEuler(other_angles.x, other_angles.y, other_angles.z);
+                if (both & EmMergeValue::BASE_ROTATION) {
+                    EmQuat base = rotation;
+                    from = base *= from;
+                }
+                QuatSlerp(reinterpret_cast<EmVector*>(&to), reinterpret_cast<const EmVector*>(&from),
+                          reinterpret_cast<const EmVector*>(&to), setup->weight);
+                QuatToEuler(&to, &angles.x, &angles.y, &angles.z);
+                own->rotation.v = mergeScale(kToDegrees, angles);
+            } else if (setup->unk78 && !(own_flags & EmMergeValue::ROTATION)) {
+                if (src_flags & EmMergeValue::BASE_ROTATION) {
+                    EmQuat from;
+                    angles.v = mergeScale(kToRadians, other->rotation);
+                    from.FromEuler(angles.x, angles.y, angles.z);
+                    EmQuat base = rotation;
+                    from = base *= from;
+                    QuatToEuler(&from, &angles.x, &angles.y, &angles.z);
+                    own->rotation.v = mergeScale(kToDegrees, angles);
+                } else {
+                    own->rotation = other->rotation;
+                }
+                own->flags |= src_flags & EmMergeValue::ROTATION;
+            }
+        }
+
+        if (src_flags & EmMergeValue::SCALE) {
+            if (both & EmMergeValue::SCALE) {
+                own->scale.v = mergeBlend(other->scale, own->scale, setup->weight);
+            } else if (setup->unk78 && !(own_flags & EmMergeValue::SCALE)) {
+                own->scale.v = mergeBlend(other->scale, EmMathConst::vOne, setup->weight);
+                own->flags |= src_flags & EmMergeValue::SCALE;
+            }
+        }
+    }
+}
+
 int EmMotion::Merge(const EmMotion* src, float weight, unsigned int flags) {
     EmMergeDesc desc;
     desc.offset = EmMathConst::vW;
