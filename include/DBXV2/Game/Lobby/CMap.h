@@ -3,6 +3,7 @@
 #include <unordered_map>
 #include <vector>
 #include "Eva/EmMath.h"
+#include "Game/Lobby/CUniValue.h"
 #include "Game/MatchingLobby/CMap.h"
 #include "Job/Helper.h"
 
@@ -13,14 +14,6 @@ class MapWorld;
 
 namespace Game {
 namespace Lobby {
-
-// Hash-map value (0x30 bytes): vtable dat_1410837e0, one word, a string.
-class CUniValue {
-public:
-    virtual ~CUniValue();
-    void* m_unk08;      // +0x08
-    std::string m_str;  // +0x10
-};
 
 // GUESS: element types. Only the 8-byte element size is known.
 struct CMapEntry140;

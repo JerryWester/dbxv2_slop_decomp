@@ -12255,24 +12255,6 @@ discoveries = [
 ]
 
 [[unit]]
-module = "DBXV2"
-name = "Game/Lobby/CLobbyScriptDataManager"
-band = 3
-blockers = ["Needs the key/value types of the 10 associative containers, from constructor 0x14042c790 before another attempt; see deferred_reason."]
-reason = "Issue #389: DBXV2 prospective exploration rank 1 (non-generated; ready=0; band 3, effort 13.10). 2/3 functions (109/503 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1): ??_G?$CSingleton<CLobbyScriptDataManager> (49) and ??_GCLobbyScriptDataManager (60). ~CLobbyScriptDataManager (394B) container layout is fully identified (3 std::map + 7 std::unordered_map + XG::Monitor), but exact inner value types are needed so /Ob1 emits each map/list _Clear out-of-line."
-scope_reviewed = false
-layout_known = false
-scope_notes = "All 3 listed functions reviewed (0x14042ccd0 dtor, 0x14042cea0 CSingleton deleting-dtor, 0x14042cee0 deleting-dtor). CLobbyScriptDataManager inherits CSingleton<CLobbyScriptDataManager> (+0x00) and holds 3 std::maps (+0x10, +0x20, +0x30), 7 std::unordered_maps (+0x40, +0x80, +0xc0, +0x100, +0x140, +0x180, +0x1c0; +0xc0/+0x100 hold CUniValue), and XG::Monitor (+0x200). Constructor (0x14042c790) and map value types remain outside this TU. #599 added the constructor 0x14042c790 (RTTI confirms vtable 0x1410943a8 is CLobbyScriptDataManager). It constructs the three maps inline (head nodes via 0x14042e450 x2 and 0x140342c20), the four +0x40..+0x100 unordered_maps through out-of-line constructors (0x14042c5d0 x2, 0x14042c650 x2), the +0x140/+0x180/+0x1c0 unordered_maps inline (list node, empty bucket vector, max load factor 1.0, _Init(8)), the Monitor, then stores 0 at +0x08 and calls sub_14042cf90. +0x08 is now a pointer field."
-scope_functions = ["0x14042c790", "0x14042ccd0", "0x14042cea0", "0x14042cee0"]
-class_recovery = "partial"
-recovery_notes = "2/3 listed functions (109/503 bytes) match 100% exact with verified 1-to-1 relocation identities (dat_141094398=??_7?$CSingleton<CLobbyScriptDataManager>, ??1CLobbyScriptDataManager, __imp_?HeapFree@XG@@YAXPEAX@Z). ~CLobbyScriptDataManager awaits recovery of the exact key/value types of its 3 std::maps and 7 std::unordered_maps from constructor 0x14042c790 and accessors. #599: constructor exact (444/444 bytes) with corresponding relocations and an 18-state EH table matching retail; the container template identities are consistent with the current value-type guesses but do not prove them. 3/4 listed functions exact; the destructor still differs (8.41%) for the documented value-type reason."
-behavior = "Lobby script data singleton manager: destructor calls sub_14042cf90(this), then destroys XG::Monitor, 7 std::unordered_maps, 3 std::maps, and CSingleton base. Constructor (#599): builds every container and the Monitor, clears +0x08, then runs the same reset routine (sub_14042cf90) the destructor uses."
-elapsed_hours = 0.04
-iterations = 1
-deferred_reason = "Land 2/3 exact (109/503 bytes) and release #389. Revisit ~CLobbyScriptDataManager once exact key/value types of the 10 associative containers are recovered from constructor 0x14042c790."
-discoveries = ["Claim #389 matched 2/3 functions (109/503 bytes) on attempt 1 with v141: ??_G?$CSingleton<CLobbyScriptDataManager> (49) and ??_GCLobbyScriptDataManager (60). Identified all 10 associative containers (3 std::map at +0x10/+0x20/+0x30, 7 std::unordered_map at +0x40..+0x1c0) and XG::Monitor at +0x200. Elapsed is claim-to-verification wall time, not active labor.", "Claim #599 (about 0.25 h, 1 compile/compare iteration): 0x14042c790, guessed as a CLobbyScriptDataManager ctor/dtor, is CLobbyScriptDataManager::CLobbyScriptDataManager(); exact on the first build with the existing container declarations. The destructor was not reattempted (same blocker as #389)."]
-
-[[unit]]
 module = "xgcore"
 name = "Eva/IEmSpriteBatch"
 band = 3
@@ -13129,6 +13111,22 @@ elapsed_hours = 0.15
 iterations = 4
 deferred_reason = "Land 1/2 exact (60/612 bytes) plus functionally complete ~CLobbyScript and release #420. Revisit ~CLobbyScript once additional CLobbyScript TU methods or exact LobbyScriptRefEntry type prevent /Ob1 from inlining std::unordered_map::erase."
 discoveries = ["Claim #420 matched ??_GCLobbyScript (60/60 bytes) 100% exact and recovered the complete ~CLobbyScript body and layout across 4 attempts with v141. Confirmed CLobbyScript accesses CLobbyScriptDataManager's XG::Monitor at +0x200 (#389) and decrements an 8-byte-aligned entry's ref_count at node+0x18 before calling out-of-line _Hash::erase (sub_140090680). Elapsed is claim-to-verification wall time, not active labor.", "#563 (repeat claim; #420 measurements unchanged): class expansion of slot 1. Three variants (declaration-in-if, plain locals, inline begin/end helpers) gave identical code with the same rbp/r14 swap; landed as a clean partial. About 0.3 h claim-to-verification, 3 iterations.", "Claim #598 (class expansion, 0.15 h claim-to-verification wall time, 4 iterations): constructor exact. The opaque string, list and vector placeholders were replaced by std::string, std::wstring[3] and two real std::unordered_maps. Grouping +0x08..+0x87 into one embedded object reproduced the retail spill of its address. The destructor and vf01 statuses are unchanged; earlier #420/#563 measurements are preserved above."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Lobby/CLobbyScriptDataManager"
+band = 3
+reason = "#2241: 7 functions, the largest with 470 bytes; the work is in the value types of ten containers."
+scope_reviewed = true
+layout_known = true
+scope_notes = "All 3 listed functions reviewed (0x14042ccd0 dtor, 0x14042cea0 CSingleton deleting-dtor, 0x14042cee0 deleting-dtor). CLobbyScriptDataManager inherits CSingleton<CLobbyScriptDataManager> (+0x00) and holds 3 std::maps (+0x10, +0x20, +0x30), 7 std::unordered_maps (+0x40, +0x80, +0xc0, +0x100, +0x140, +0x180, +0x1c0; +0xc0/+0x100 hold CUniValue), and XG::Monitor (+0x200). Constructor (0x14042c790) and map value types remain outside this TU. #599 added the constructor 0x14042c790 (RTTI confirms vtable 0x1410943a8 is CLobbyScriptDataManager). It constructs the three maps inline (head nodes via 0x14042e450 x2 and 0x140342c20), the four +0x40..+0x100 unordered_maps through out-of-line constructors (0x14042c5d0 x2, 0x14042c650 x2), the +0x140/+0x180/+0x1c0 unordered_maps inline (list node, empty bucket vector, max load factor 1.0, _Init(8)), the Monitor, then stores 0 at +0x08 and calls sub_14042cf90. +0x08 is now a pointer field. #2241 added 0x14042cf90 (Clear) and the lookups 0x14042d170 (+0x80) and 0x14042d240 (+0x40). The element destructor 0x140408f20 and the list clear with CUniValue 0x1403fa270 are only called, their bodies were not read. Correction of #389: +0xc0/+0x100 are keyed by string."
+scope_functions = ["0x14042c790", "0x14042ccd0", "0x14042cea0", "0x14042cee0", "0x14042cf90", "0x14042d170", "0x14042d240"]
+class_recovery = "partial"
+recovery_notes = "#2241: 7/7 listed functions exact, among them the destructor that #389 and #599 left open. Container kinds, key types and node sizes (0x70, 0x70, 0x48, 0xf8 twice, 0x60 twice, 0x38, 0x90, 0x20) follow from the allocations and the destruction of the nodes. Open: the plain fields of the values, the 0xe0 bytes of a script entry and the object at +0x08. The loaders that fill the containers are not in the unit."
+behavior = "Script data of the lobby: looks up the script entry of a character or an object by its id, and clears or destroys all containers."
+elapsed_hours = 0.1
+iterations = 2
+discoveries = ["Claim #389 matched 2/3 functions (109/503 bytes) on attempt 1 with v141: ??_G?$CSingleton<CLobbyScriptDataManager> (49) and ??_GCLobbyScriptDataManager (60). Identified all 10 associative containers (3 std::map at +0x10/+0x20/+0x30, 7 std::unordered_map at +0x40..+0x1c0) and XG::Monitor at +0x200. Elapsed is claim-to-verification wall time, not active labor.", "Claim #599 (about 0.25 h, 1 compile/compare iteration): 0x14042c790, guessed as a CLobbyScriptDataManager ctor/dtor, is CLobbyScriptDataManager::CLobbyScriptDataManager(); exact on the first build with the existing container declarations. The destructor was not reattempted (same blocker as #389).", "#2241: exact on the first build with the node sizes as evidence: head node allocation minus the node header gives the size of the pair, the clear functions give the offsets of strings and vectors. A wrong value type shows as an expanded clear in the destructor. The earlier int, int pair of +0x1c0 has an 8-byte value."]
 
 [[unit]]
 module = "DBXV2"

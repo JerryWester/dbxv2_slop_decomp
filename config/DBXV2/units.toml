@@ -6146,7 +6146,11 @@ functions = [
 
 [[unit]]
 name = "Game/Lobby/CLobbyScriptDataManager"
-functions = ["0x14042c790", "0x14042ccd0", "0x14042cea0", "0x14042cee0"]
+complete = true
+functions = [
+  "0x14042c790", "0x14042ccd0", "0x14042cea0", "0x14042cee0",
+  "0x14042cf90", "0x14042d170", "0x14042d240",
+]
 
 [[unit]]
 name = "Game/Lobby/CLobbySound"
