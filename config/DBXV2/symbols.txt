@@ -11732,7 +11732,7 @@
 0x14025a420 0x6d0 ?HandleClash@BsaRunner@Shot@Battle@Game@XG@@SAXPEAXPEBUHitResultEntry@345@@Z kind=func
 0x14025aaf0 0x700 ?HandleSpecial@BsaRunner@Shot@Battle@Game@XG@@SAXPEAXPEBUHitResultEntry@345@@Z kind=func
 0x14025b1f0 0x39 ?LimitLastStep@BsaRunner@Shot@Battle@Game@XG@@QEAAXXZ kind=func  # #2037 guess
-0x14025b230 0x41 ?sub_14025b230@BsaRunner@Shot@Battle@Game@XG@@QEAAXPEAUHitShape@345@PEBX@Z kind=func  # #2014 guess
+0x14025b230 0x41 ?GetItemShape@BsaRunner@Shot@Battle@Game@XG@@QEAAXPEAUHitShape@345@PEBX@Z kind=func  # #2014 guess
 0x14025b271 0x11a frag_14025b271 kind=frag
 0x14025b38b 0x181 frag_14025b38b kind=frag
 0x14025b50c 0x10 frag_14025b50c kind=frag
@@ -11743,7 +11743,7 @@
 0x14025b787 0x41 frag_14025b787 kind=frag
 0x14025b7d0 0x22c ?RunItems@BsaRunner@Shot@Battle@Game@XG@@QEAAHH@Z kind=func  # #2009 guess
 0x14025ba00 0x148 ?AdvanceTime@BsaRunner@Shot@Battle@Game@XG@@QEAAHM@Z kind=leaf  # #2009 guess
-0x14025bb50 0x1a ?sub_14025bb50@BsaRunner@Shot@Battle@Game@XG@@QEAAXM@Z kind=func  # #2009 guess
+0x14025bb50 0x1a ?Move@BsaRunner@Shot@Battle@Game@XG@@QEAAXM@Z kind=func  # #2009 guess
 0x14025bb6a 0x48 frag_14025bb6a kind=frag
 0x14025bbb2 0x631 frag_14025bbb2 kind=frag
 0x14025c1e3 0x1c1 frag_14025c1e3 kind=frag
@@ -11752,7 +11752,7 @@
 0x14025c737 0x4a frag_14025c737 kind=frag
 0x14025c781 0x39 frag_14025c781 kind=frag
 0x14025c7ba 0x17 frag_14025c7ba kind=frag
-0x14025c7e0 0xd1 ?sub_14025c7e0@BsaRunner@Shot@Battle@Game@XG@@QEAAXXZ kind=func  # #2009 guess
+0x14025c7e0 0xd1 ?FollowOwner@BsaRunner@Shot@Battle@Game@XG@@QEAAXXZ kind=func  # #2009 guess
 0x14025c8b1 0x22 frag_14025c8b1 kind=frag
 0x14025c8d3 0x100 frag_14025c8d3 kind=frag
 0x14025c9d3 0x5b frag_14025c9d3 kind=frag

@@ -88,11 +88,11 @@ inline Eva::EmVector TransformNormal(const Eva::EmVector& v, const Eva::EmMatrix
 }
 
 inline __m128 TransformRow(__m128 v, const Eva::EmMatrix& m) {
-    return _mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_set1_ps(v.m128_f32[3]), m.r[3]), _mm_mul_ps(_mm_set1_ps(v.m128_f32[2]), m.r[2])),
-                      _mm_add_ps(_mm_mul_ps(_mm_set1_ps(v.m128_f32[1]), m.r[1]), _mm_mul_ps(_mm_set1_ps(v.m128_f32[0]), m.r[0])));
+    return _mm_add_ps(_mm_add_ps(_mm_mul_ps(Splat<3>(v), m.r[3]), _mm_mul_ps(Splat<2>(v), m.r[2])),
+                      _mm_add_ps(_mm_mul_ps(Splat<1>(v), m.r[1]), _mm_mul_ps(Splat<0>(v), m.r[0])));
 }
 
-inline Eva::EmMatrix Multiply(Eva::EmMatrix a, const Eva::EmMatrix& b) {
+inline Eva::EmMatrix Multiply(const Eva::EmMatrix& a, const Eva::EmMatrix& b) {
     Eva::EmMatrix r;
     r.r[0] = TransformRow(a.r[0], b);
     r.r[1] = TransformRow(a.r[1], b);
@@ -181,11 +181,11 @@ BsaRunner::BsaRunner()
       m_unk38(0),
       m_unk3a(-1),
       m_speed3c(0.0f),
-      m_speed40(0.0f),
+      m_homingAngle40(0.0f),
       m_redirectTarget50(Eva::EmMathConst::vZero),
       m_velocity60(Eva::EmMathConst::vZero),
-      m_vec70(Eva::EmMathConst::vZero),
-      m_vec80(Eva::EmMathConst::vZero),
+      m_acceleration70(Eva::EmMathConst::vZero),
+      m_turnRate80(Eva::EmMathConst::vZero),
       m_matrix90(Eva::EmMathConst::mIdentity),
       m_motionD0(0),
       m_motionTimeD4(0),
@@ -201,7 +201,7 @@ BsaRunner::BsaRunner()
       m_vec140(Eva::EmMathConst::vW),
       m_timeScale150(0.0f),
       m_followVelocity160(Eva::EmMathConst::vZero),
-      m_speed180(0.0f),
+      m_lookRate180(0.0f),
       m_unk288(0),
       m_nextEntry28a(-1),
       m_turnAtOnce28c(0),
@@ -283,11 +283,11 @@ void BsaRunner::Deactivate() {
     m_unk38 = 0;
     m_unk3a = -1;
     m_speed3c = 0.0f;
-    m_speed40 = 0.0f;
+    m_homingAngle40 = 0.0f;
     m_redirectTarget50 = Eva::EmMathConst::vZero;
     m_velocity60 = Eva::EmMathConst::vZero;
-    m_vec70 = Eva::EmMathConst::vZero;
-    m_vec80 = Eva::EmMathConst::vZero;
+    m_acceleration70 = Eva::EmMathConst::vZero;
+    m_turnRate80 = Eva::EmMathConst::vZero;
     m_matrix90 = Eva::EmMathConst::mIdentity;
     m_motionD0 = 0;
     m_motionTimeD4 = 0;
@@ -302,7 +302,7 @@ void BsaRunner::Deactivate() {
     m_vec140.y = -m_range11c;
     m_timeScale150 = 0.0f;
     m_followVelocity160 = Eva::EmMathConst::vZero;
-    m_speed180 = 0.0f;
+    m_lookRate180 = 0.0f;
     m_fromNet294 = 0;
     m_netFlags298 = -1;
     Vfx::Manager::GetInstancePtr()->Func963930(&m_ownerF8, 0xffffffff, -1);
@@ -349,11 +349,11 @@ void BsaRunner::StartEntry(const BsaEntryHeader* entry, const void* bdmData, int
     m_unk38 = 0;
     m_unk3a = -1;
     m_speed3c = 0.0f;
-    m_speed40 = 0.0f;
+    m_homingAngle40 = 0.0f;
     m_redirectTarget50 = Eva::EmMathConst::vZero;
     m_velocity60 = Eva::EmMathConst::vZero;
-    m_vec70 = Eva::EmMathConst::vZero;
-    m_vec80 = Eva::EmMathConst::vZero;
+    m_acceleration70 = Eva::EmMathConst::vZero;
+    m_turnRate80 = Eva::EmMathConst::vZero;
     m_motionD0 = 0;
     m_motionTimeD4 = 0;
     m_unk288 = 0;
@@ -511,7 +511,7 @@ void BsaRunner::Update() {
     } else {
         m_runnerFlags18 &= ~0x100000u;
     }
-    sub_14025c7e0();
+    FollowOwner();
     m_nextEntry28a = -1;
     Mob* owner = m_actorBackPtrF0->m_owner3c8;
     if (owner != nullptr && static_cast<unsigned int>(owner->m_sub1fd0.m_target_mode164) <= 1) {
@@ -521,7 +521,7 @@ void BsaRunner::Update() {
     if (!(m_runnerFlags18 & 0x40)) {
         while (RunItems(m_loops34 <= 0 ? 7 : 5)) {
         }
-        sub_14025bb50(step);
+        Move(step);
     }
     for (Effects::iterator it = m_effects2a0.begin(); it != m_effects2a0.end(); ++it) {
         Effects::value_type& effect = *it;
@@ -607,7 +607,7 @@ int BsaRunner::RunHit(const BsaSectionHeader* section, unsigned int index, const
     }
     HitShape shape;
     std::memset(&shape, 0, sizeof(shape));
-    sub_14025b230(&shape, item);
+    GetItemShape(&shape, item);
     HitAttackVolume attack(shape);
     const short damage = GetDamageId(item);
     attack.m_hitId74 = GetHitId(&m_hits188, index);
@@ -814,7 +814,7 @@ int BsaRunner::RunClash(const BsaSectionHeader* section, unsigned int index, con
     if (!(m_runnerFlags18 & 0x100)) {
         HitAttackVolume attack;
         attack.m_isShotDC = 0;
-        sub_14025b230(&attack.m_shape00, item);
+        GetItemShape(&attack.m_shape00, item);
         attack.m_priority70 = -1;
         attack.m_hitId74 = GetHitId(&m_hits208, index);
         attack.m_layer78 = Hit::GetGuardShotLayer(owner);
@@ -951,10 +951,10 @@ int BsaRunner::RunSound(const BsaSectionHeader* section, unsigned int index, con
 int BsaRunner::RunMove(const BsaSectionHeader* section, unsigned int index, const int* time) {
     const BsaMoveItem* item = section->GetItem<BsaMoveItem>(index);
     if (item->m_flags02 & 0x1000) {
-        m_speed40 = item->m_speed04;
-        m_vec80.x = item->m_offset14[0];
-        m_vec80.y = item->m_offset14[1];
-        m_vec80.z = item->m_offset14[2];
+        m_homingAngle40 = item->m_speed04;
+        m_turnRate80.x = item->m_turnRate14[0];
+        m_turnRate80.y = item->m_turnRate14[1];
+        m_turnRate80.z = item->m_turnRate14[2];
         m_turnAtOnce28c = 1;
         m_runnerFlags18 |= 0x800000;
         m_node290 = item->m_node01 - 1;
@@ -962,16 +962,16 @@ int BsaRunner::RunMove(const BsaSectionHeader* section, unsigned int index, cons
     }
     if (item->m_flags02 & 0x800) m_actorBackPtrF0->RefreshTarget();
     if (item->m_flags02 & 2) {
-        m_speed40 = item->m_speed04;
-        m_vec80.x = item->m_offset14[0];
-        m_vec80.y = item->m_offset14[1];
-        m_vec80.z = item->m_offset14[2];
+        m_homingAngle40 = item->m_speed04;
+        m_turnRate80.x = item->m_turnRate14[0];
+        m_turnRate80.y = item->m_turnRate14[1];
+        m_turnRate80.z = item->m_turnRate14[2];
         m_runnerFlags18 |= 0x10000;
         m_node290 = item->m_node01 - 1;
         return 0;
     }
     if (item->m_flags02 & 4) {
-        m_vec80 = Eva::EmMathConst::vZero;
+        m_turnRate80 = Eva::EmMathConst::vZero;
         m_runnerFlags18 &= ~0x10000u;
         return 0;
     }
@@ -1034,8 +1034,8 @@ int BsaRunner::RunMove(const BsaSectionHeader* section, unsigned int index, cons
                         (static_cast<unsigned int>(target->m_mode40 - 1) <= 1 || target->GetFormKind() == 12)) {
                         pos = owner->m_sub1fd0.GetPos();
                     }
-                    const float nearest = item->m_near20;
-                    const float farthest = item->m_far24;
+                    const float nearest = item->m_farDistance20;
+                    const float farthest = item->m_nearDistance24;
                     float distance = Length(pos - *m_actorBackPtrF0->vf11());
                     distance = distance < farthest ? farthest : (std::min)(distance, nearest);
                     if (nearest > farthest) rate = (distance - farthest) / (nearest - farthest);
@@ -1062,7 +1062,7 @@ int BsaRunner::RunMove(const BsaSectionHeader* section, unsigned int index, cons
         }
     }
     if ((item->m_flags02 & 0x100) && m_actorBackPtrF0->GetOwner() != nullptr) {
-        m_speed180 = item->m_speed04;
+        m_lookRate180 = item->m_speed04;
         m_runnerFlags18 |= 0x200000;
         m_node290 = item->m_node01 - 1;
     }
@@ -1076,14 +1076,14 @@ int BsaRunner::RunMove(const BsaSectionHeader* section, unsigned int index, cons
         m_velocity60 = dir + m_velocity60;
         break;
     case 2:
-        m_vec70 = dir;
+        m_acceleration70 = dir;
         break;
     case 3:
-        m_vec70 = m_vec70 + dir;
+        m_acceleration70 = m_acceleration70 + dir;
         break;
     case 4:
         m_velocity60 = Eva::EmMathConst::vZero;
-        m_vec70 = Eva::EmMathConst::vZero;
+        m_acceleration70 = Eva::EmMathConst::vZero;
         break;
     }
     return 0;
@@ -1168,7 +1168,7 @@ int BsaRunner::RunSpecial(const BsaSectionHeader* section, unsigned int index, c
     const BsaSpecialItem* item = section->GetItem<BsaSpecialItem>(index);
     HitShape shape;
     std::memset(&shape, 0, sizeof(shape));
-    sub_14025b230(&shape, item);
+    GetItemShape(&shape, item);
     HitAttackVolume attack(shape);
     attack.m_hitId74 = GetHitId(&m_hits248, index);
     int layer = Hit::GetSpecialLayer36_37(m_actorBackPtrF0->GetOwner());
@@ -1465,7 +1465,7 @@ void BsaRunner::HandleClash(void* data, const HitResultEntry* hit) {
                 Eva::EmMatrix matrix;
                 MatrixFromQuat(&matrix, &turn);
                 const Eva::EmVector dir = Rotate(up, matrix);
-                runner->m_vec70 = Scale(runner->m_velocity60, 2.0f);
+                runner->m_acceleration70 = Scale(runner->m_velocity60, 2.0f);
                 runner->m_runnerFlags18 |= 0x100;
                 runner->m_velocity60 = Scale(Scale(dir, Length(runner->m_velocity60)), 0.5f);
             }
@@ -1567,7 +1567,7 @@ void BsaRunner::HandleSpecial(void* data, const HitResultEntry* hit) {
     manager->Play(&param, item->m_type30, item->m_id34, item->m_flags54, -1, -1);
 }
 
-void BsaRunner::sub_14025b230(HitShape* shape, const void* data) {
+void BsaRunner::GetItemShape(HitShape* shape, const void* data) {
     const BsaVolumeItem* item = static_cast<const BsaVolumeItem*>(data);
     if (m_actorBackPtrF0 == nullptr || item == nullptr) return;
     m_runnerFlags18 &= ~0x80000u;
@@ -1646,7 +1646,7 @@ void BsaRunner::sub_14025b230(HitShape* shape, const void* data) {
     }
 }
 
-void BsaRunner::sub_14025bb50(float step) {
+void BsaRunner::Move(float step) {
     if (m_runnerFlags18 & 0x40000) {
         m_actorBackPtrF0->m_pos30 = m_redirectTarget50;
         m_redirectTarget50 = Eva::EmMathConst::vZero;
@@ -1674,7 +1674,7 @@ void BsaRunner::sub_14025bb50(float step) {
                 Eva::EmVector dir = goal - *m_actorBackPtrF0->vf11();
                 Normalize(dir);
                 const float angle = acosf(Clamp(Dot(dir, *m_actorBackPtrF0->vf12()), -1.0f, 1.0f));
-                if (Abs(angle) > m_speed40 * 0.017453292f) m_runnerFlags18 &= ~0x10000u;
+                if (Abs(angle) > m_homingAngle40 * 0.017453292f) m_runnerFlags18 &= ~0x10000u;
                 if (m_runnerFlags18 & 0x10000) {
                     Eva::EmVector way = m_velocity60;
                     Eva::EmVector to = goal - *m_actorBackPtrF0->vf11();
@@ -1683,7 +1683,7 @@ void BsaRunner::sub_14025bb50(float step) {
                     if (LengthSquared(way) > 0.1f && LengthSquared(to) > 0.1f) {
                         Normalize(way);
                         Normalize(to);
-                        Eva::EmVector turn = m_vec80 * to;
+                        Eva::EmVector turn = m_turnRate80 * to;
                         if (step > 1.1920929e-07f) turn = Scale(Scale(turn, step), 60.0f);
                         way = way + turn;
                         Normalize(way);
@@ -1695,7 +1695,7 @@ void BsaRunner::sub_14025bb50(float step) {
         if (m_runnerFlags18 & 0x200000) {
             // Stands still and looks at the target.
             m_velocity60 = Eva::EmMathConst::vZero;
-            m_vec70 = Eva::EmMathConst::vZero;
+            m_acceleration70 = Eva::EmMathConst::vZero;
             m_followVelocity160 = Eva::EmMathConst::vZero;
             Mob* owner = m_actorBackPtrF0->GetOwner();
             if (owner != nullptr && MobStateUtil::GetTargetPos(owner, &goal)) {
@@ -1718,7 +1718,7 @@ void BsaRunner::sub_14025bb50(float step) {
                 Eva::EmQuat turnTo;
                 sub_140096fa0(&turn, &front, &dir);
                 sub_140096fa0(&turnTo, &front, &to);
-                Slerp(turn, turnTo, m_speed180);
+                Slerp(turn, turnTo, m_lookRate180);
                 Eva::EmMatrix matrix;
                 MatrixFromQuat(&matrix, &turn);
                 const Eva::EmVector look = Rotate(front, matrix);
@@ -1739,7 +1739,7 @@ void BsaRunner::sub_14025bb50(float step) {
                     Eva::EmVector dir = goal - *m_actorBackPtrF0->vf11();
                     Normalize(dir);
                     const float angle = acosf(Clamp(Dot(dir, *m_actorBackPtrF0->vf12()), -1.0f, 1.0f));
-                    if (Abs(angle) > m_speed40 * 0.017453292f) m_runnerFlags18 &= ~0x800000u;
+                    if (Abs(angle) > m_homingAngle40 * 0.017453292f) m_runnerFlags18 &= ~0x800000u;
                 }
                 if (m_runnerFlags18 & 0x800000) {
                     Eva::EmVector way = m_velocity60;
@@ -1750,7 +1750,7 @@ void BsaRunner::sub_14025bb50(float step) {
                         Normalize(way);
                         Normalize(to);
                         if (m_turnAtOnce28c == 0) {
-                            to = way + m_vec80 * to;
+                            to = way + m_turnRate80 * to;
                             Normalize(to);
                         } else {
                             m_turnAtOnce28c = 0;
@@ -1760,7 +1760,7 @@ void BsaRunner::sub_14025bb50(float step) {
                 }
             }
         }
-        m_velocity60 = m_velocity60 + Scale(m_vec70, step);
+        m_velocity60 = m_velocity60 + Scale(m_acceleration70, step);
         if ((m_runnerFlags18 & 0x80000) && !m_actorBackPtrF0->IsLocalControlled()) step = 0.0f;
         const Eva::EmVector move = Scale(m_followVelocity160 + m_velocity60, step);
         m_actorBackPtrF0->vf07(&move);
@@ -1768,7 +1768,7 @@ void BsaRunner::sub_14025bb50(float step) {
     if (LengthSquared(m_velocity60) > 0.001f) m_actorBackPtrF0->vf09(&m_velocity60);
 }
 
-void BsaRunner::sub_14025c7e0() {
+void BsaRunner::FollowOwner() {
     if (m_startRate10c > 0.0f) {
         Actor* actor = m_actorBackPtrF0;
         const Eva::EmVector way = Scale(*actor->vf11() - actor->m_prevPos40, m_startRate10c);
@@ -1798,9 +1798,9 @@ void BsaRunner::sub_14025c7e0() {
             Actor* actor = m_actorBackPtrF0;
             const unsigned int flags = actor->m_actorFlags3e0;
             Eva::EmVector look;
-            Eva::EmMatrix inverse;
             if (flags & SHOT_FLAG_SPAWN_FLAG_BIT7) {
                 // Keeps its place in front of the fighter.
+                Eva::EmMatrix inverse;
                 InvertMatrix(&inverse, &m_matrix90);
                 const Eva::EmMatrix change = Multiply(inverse, world);
                 const Eva::EmVector offset = actor->m_spawnOffsetC0;
@@ -1821,6 +1821,7 @@ void BsaRunner::sub_14025c7e0() {
                 actor->m_basePos20 = place;
                 m_actorBackPtrF0->m_pos30 = place;
             } else {
+                Eva::EmMatrix inverse;
                 InvertMatrix(&inverse, &m_matrix90);
                 const Eva::EmMatrix change = Multiply(inverse, world);
                 const Eva::EmVector base = actor->m_basePos20 + (world.Row(3) - m_matrix90.Row(3));

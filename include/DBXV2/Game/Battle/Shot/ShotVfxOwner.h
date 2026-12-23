@@ -24,8 +24,17 @@ class Actor;
 // Binary BSA (Battle Shot Action) structures parsed by Shot::Actor and BsaRunner.
 // -----------------------------------------------------------------------------
 struct BsaConditionItem {
-    std::uint16_t m_condType00;   // 0x00 (5 = speed/metric trigger)
-    std::uint16_t m_condFlags02;  // 0x02 (bit 3 = match float +0x08, bit 4 = enabled)
+    // 0x00: 0 always, 1 and 2 the shot has hit, 3 the stage is in its way, 4 the
+    // target is within m_matchValue08, 5 its time runs at another speed, 6 it has
+    // not hit, 7 only names the next entry, 8 the state of the fighter (flags),
+    // 9 the fighter is within m_matchValue08, 10 and 11 bits 25 and 26 of the runner
+    std::uint16_t m_condType00;
+    // 0x02: 1 starts no entry, 2 stays at its frame, 4 marks the fighter (types 4
+    // and 9), 8 only at the speed m_matchValue08 (type 5), 0x20 moves the shot to
+    // the second list of the fighter. For type 8 one of these: 0x40 takes damage,
+    // 0x80 state 0x15 or 0x16, 0x100 1 health or less, 0x200 Mob::vf62, 0x400 has no
+    // shot of the skill, 0x800 bit 24 of the runner
+    std::uint16_t m_condFlags02;
     std::int16_t m_next04;        // 0x04 (entry to start when the condition holds)
     std::int16_t m_frame06;       // 0x06 (frame to go to)
     float m_matchValue08;         // 0x08
@@ -44,12 +53,20 @@ struct BsaFrames {
 struct BsaMoveItem {
     std::uint8_t m_mode00;        // 0x00 (0 sets the velocity, 1 adds to it, 2 and 3 do so with the acceleration, 4 stops)
     std::int8_t m_node01;         // 0x01 (1 for the first one)
-    std::uint16_t m_flags02;      // 0x02
-    float m_speed04;              // 0x04
+    // 0x02. These do only this and end the item: 0x1000 comes back to the
+    // fighter, 2 starts the homing, 4 ends it, 8 and 0x10 set and clear m_speed3c.
+    // The others change the direction in this order, at first it is the present
+    // one: 1 takes m_dir08 as a direction of the stage, 0x20 as one of the shot,
+    // 0x400 the way the fighter faces; 0x40 and 0x80 spread it by an angle between
+    // m_minAngle2c and m_maxAngle28 (0x40 less for a near target, 0x80 also down).
+    // 0x100 stops the shot and turns it to the target, 0x200 ends that, 0x800 looks
+    // for the target again first
+    std::uint16_t m_flags02;
+    float m_speed04;              // 0x04 (units per second, for flags 2 and 0x1000 the largest angle of the homing in degrees, for 0x100 the share of a turn per frame)
     float m_dir08[3];             // 0x08
-    float m_offset14[3];          // 0x14
-    float m_near20;               // 0x20 (distance of the full angle)
-    float m_far24;                // 0x24 (distance without one)
+    float m_turnRate14[3];        // 0x14 (of the homing, per axis and 1/60 second)
+    float m_farDistance20;        // 0x20 (from here on the full angle)
+    float m_nearDistance24;       // 0x24 (up to here none)
     float m_maxAngle28;           // 0x28 (degrees)
     float m_minAngle2c;           // 0x2c
 };
@@ -438,7 +455,7 @@ public:
 
     typedef std::unordered_map<unsigned int, unsigned int> HitIds;
     static int GetHitId(HitIds* ids, unsigned int index);    // 0x140259be0, number of the hit of an item
-    void sub_14025b230(HitShape* shape, const void* item);        // where the volume of an item is
+    void GetItemShape(HitShape* shape, const void* item);         // where the volume of an item is and how large, angles in radians
     int GetInputIndex();                                          // 0x140259b00, number of the input in its file, or -1
     short GetDamageId(const BsaHitItem* item);                  // 0x140259b70, number of the damage
     // What a volume calls when it meets something. m_defender40 of the hit is
@@ -459,8 +476,10 @@ public:
     int OnStageHit(Eva::EmVector* pos, const Eva::EmVector* normal, int layer, int material);  // 0x140259030, 1 when it ends the entry
     int RunItems(int types);         // 0x14025b7d0, runs the items of the types whose bits are set; 1 when the entry has changed
     int AdvanceTime(float step);     // 0x14025ba00, moves the time of the entry on; 0 when the entry is over
-    void sub_14025bb50(float step);  // speed and direction for a frame, then the step
-    void sub_14025c7e0();            // the shot moves with its fighter
+    // Homing, turning, acceleration and then the step; step in seconds. A goal
+    // without a bone is taken one unit higher. A beam of another machine stands.
+    void Move(float step);           // 0x14025bb50
+    void FollowOwner();              // 0x14025c7e0, notes where the shot was and moves it with its fighter
 
     typedef std::unordered_map<Vfx::IVfxOwner*, float> EffectTimes;  // seconds left
     typedef std::unordered_map<const BsaEffectItem*, EffectTimes> Effects;
@@ -468,8 +487,11 @@ public:
     const BsaEntryHeader* m_entry00;          // 0x000 (+0x0d0 in Actor)
     const void* m_bdmData08;                  // 0x008
     const BcmEntry* m_bcmEntry10;             // 0x010, input that the fighter began the action with
-    std::uint32_t m_runnerFlags18;            // 0x018 (1: just started, 2: over, 0x10: has hit, 0x20: lost to another shot, 0x100: thrown off its way, hits no more)
-    std::uint32_t m_entryFlags1c;             // 0x01c, a copy of BsaEntryHeader::m_flags10
+    std::uint32_t m_runnerFlags18;            // 0x018 (1: just started, 2: over, 4: another time scale, 0x10: has hit, 0x20: lost to another shot, 0x40: moves and tests nothing, 0x100: thrown off its way, hits no more, 0x10000: homing, 0x40000: goes to m_redirectTarget50, 0x80000: a beam from its start, 0x200000: stands and turns to the target, 0x800000: comes back)
+    // 0x01c, a copy of BsaEntryHeader::m_flags10. For FollowOwner: 0x100 moves with
+    // the fighter, but not while he takes damage (0x1000), has 1 health or less
+    // (0x2000) or Mob::vf62 holds (0x4000)
+    std::uint32_t m_entryFlags1c;
     int m_category20;                         // 0x020
     int m_id24;                               // 0x024
     int m_currentTime28;                      // 0x028 (+0x0f8 in Actor)
@@ -483,13 +505,13 @@ public:
             std::int16_t m_unk3a;             // 0x03a, its full frames
         };
     };
-    float m_speed3c;                          // 0x03c, with bit 0x20000
-    float m_speed40;                          // 0x040, with bit 0x10000 or 0x800000
+    float m_speed3c;                          // 0x03c, with bit 0x20000 (set by RunMove; nothing here reads it)
+    float m_homingAngle40;                          // 0x040, with bit 0x10000 or 0x800000: the homing ends when the goal is further than these degrees off the way
     int m_pad44[3];
     Eva::EmVector m_redirectTarget50;         // 0x050 (+0x120 in Actor)
-    Eva::EmVector m_velocity60;               // 0x060 (+0x130 in Actor)
-    Eva::EmVector m_vec70;                    // 0x070
-    Eva::EmVector m_vec80;                    // 0x080
+    Eva::EmVector m_velocity60;               // 0x060 (+0x130 in Actor), units per second
+    Eva::EmVector m_acceleration70;           // 0x070, added to the velocity, per second
+    Eva::EmVector m_turnRate80;               // 0x080, how much of the way to the goal is added to the direction, per axis
     Eva::EmMatrix m_matrix90;                 // 0x090
     int m_motionD0;                           // 0x0d0
     int m_motionTimeD4;                       // 0x0d4
@@ -510,7 +532,7 @@ public:
     int m_pad154[3];
     Eva::EmVector m_followVelocity160;        // 0x160, of a target that flies away
     Eva::EmRandom m_random170;                // 0x170
-    float m_speed180;                         // 0x180, with bit 0x200000
+    float m_lookRate180;                         // 0x180, with bit 0x200000: share of the turn to the target per frame, 1 for all of it
     int m_pad184;
     HitIds m_hits188;     // 0x188, cleared with the hits of an entry
     HitIds m_hits1c8;     // 0x1c8
