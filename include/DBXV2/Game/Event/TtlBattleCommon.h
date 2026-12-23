@@ -2,7 +2,6 @@
 #include <deque>
 #include <vector>
 #include "Game/Battle/INetworkEvent.h"
-#include "Game/Battle/Mob.h"
 #include "Game/Common/Procedure/Single.h"
 #include "Game/Common/TtlFigureAction.h"
 #include "Game/TtlSystemLogicRandom.h"
@@ -17,6 +16,7 @@ class CmnCharaResource;
 }
 
 namespace Battle {
+class Mob;
 
 // Objects of the HUD, all of them inside the battle scene.
 class TtlHudTimer {
@@ -58,6 +58,27 @@ public:
     void Close();                                         // 0x140889de0
     void SetGauge(int team, const TtlGaugeParam* param);  // 0x14088a340
     void ShowWinner(int team);                            // 0x14088aa50
+};
+
+// The energy ball of each team.
+class TtlBtlHudGenkiAtk {
+public:
+    unsigned char Func87E490(int team);  // 0x14087e490
+    int IsReady();                       // 0x14087e510
+    void SetSize(int team, float size);  // 0x14087f110
+    void SetState(int state, int unk0);  // 0x14087f410
+    void SetVisible(int visible);        // folded: 0x140365150
+
+private:
+    unsigned char m_unk00[8];
+};
+
+class TtlHudDamage {
+public:
+    void SetVisible(int visible);  // folded: 0x140684770
+    void Show(int mob, int damage, int unk2, int unk3, int unk4, int unk5);  // 0x140876430
+    int IsBusy();                  // 0x140876970
+    void Clear();                  // folded: 0x140706c30
 };
 
 // The part of the net library that the sync units use.
@@ -191,26 +212,55 @@ static_assert(sizeof(RawPacketTTLReady) == 0x1c, "size sent");
 class NdSyncUnitTTLReady : public INetworkDataSyncUnit<RawPacketTTLReady> {
 public:
     NdSyncUnitTTLReady();  // 0x14089a5c0
+    void Func89A910();     // 0x14089a910
 
 private:
     void* m_unk60[5];
 };
 static_assert(sizeof(NdSyncUnitTTLReady) == 0x88, "unit layout");
 
+struct RawPacketTTLGenkiDama : RawPacketTTL {
+    enum { TYPE = 0x58 };
+
+    int m_value;  // +0x0c
+};
+static_assert(sizeof(RawPacketTTLGenkiDama) == 0x10, "size sent");
+
+class NdSyncUnitTTLGenkiDama : public INetworkDataSyncUnit<RawPacketTTLGenkiDama> {
+public:
+    NdSyncUnitTTLGenkiDama();          // 0x1408993c0
+    const int* GetValue(int session);  // folded: 0x1408984a0
+
+private:
+    void* m_unk60[2];
+};
+static_assert(sizeof(NdSyncUnitTTLGenkiDama) == 0x70, "unit layout");
+
+void PlayFigureAction(Mob* mob, int action);     // 0x1408a25e0
+int IsFigureActionFinished(Mob* mob, int unk1);  // 0x1408a2600
+
 }  // namespace Battle
 
 namespace Event {
 
+Eva::EmVector GetTeamPosition(int team);         // 0x14089db20
+void ShowActions(int show, int unk1);            // 0x14089fd30
+int IsWaitOver(unsigned int updates, int unk1);  // 0x14089fd90
+
 // An action of a figure that takes place between the parts of a turn.
 struct TtlEventAction {
+    // GUESS: the element sizes, only the copy constructors were seen.
     struct Value {
         int m_unk0[4];
+    };
+    struct Item {
+        int m_unk0;
     };
 
     int m_mob;                  // +0x00
     int m_kind;                 // +0x04
     std::vector<Value> m_unk08;
-    std::vector<int> m_unk20;
+    std::vector<Item> m_unk20;
 };
 static_assert(sizeof(TtlEventAction) == 0x38, "element allocation");
 
@@ -233,11 +283,25 @@ struct TtlLoadState {
     int IsReady();  // folded: 0x14001fa10, returns 1
 };
 
+// A figure of a team that takes damage.
+struct TtlDamage {
+    int m_mob;
+    int m_damage;
+    int m_unk8;
+};
+
 struct TtlTeam {
-    const std::vector<int>& GetMobs();  // folded: 0x1403d0ed0
+    const std::vector<int>& GetMobs();     // folded: 0x1403d0ed0
+    const std::vector<int>& GetTargets();  // folded: 0x14034e670
+    float GetStartSize();                  // folded: 0x1402a6b50
+    float GetSize();                       // folded: 0x14017c470
+    int Func90CFE0();                      // 0x14090cfe0
+    void Func90D020();                     // 0x14090d020
 };
 
 struct TtlFigure {
+    float Func909D00();        // 0x140909d00, percent
+    int GetTeam();             // folded: 0x140043140
     int HasSkill(int skill);  // 0x14090a220
 };
 
@@ -246,16 +310,22 @@ struct TtlBattleLogic {
     void CollectActions(int timing, std::deque<TtlEventAction>* actions);  // 0x140917bf0
     int IsDecided();                 // 0x140917fc0
     TtlFigure* GetFigure(int mob);     // 0x1409181d0
+    int Func9183F0();                // 0x1409183f0
+    int Func918420();                // 0x140918420
     static int GetMobIndex(int team);  // 0x140918450
     Common::CmnCharaResource* GetCharaResource();  // 0x140918480
     float GetSyncTime();             // 0x1409184b0
     int Func918710();                // 0x140918710
+    int Func9187B0();                // 0x1409187b0
     TtlLoadState* Func918AB0();      // 0x140918ab0
     TtlTeam* GetTeam(int team);      // 0x140918ad0
     int GetScore(int team);          // 0x140918bc0
+    int Func918FC0(int team);        // 0x140918fc0
     void SetWinner(int team);        // 0x140919d60
     void Func91A5D0();               // 0x14091a5d0
     void Func91AD20();               // 0x14091ad20
+    void CollectDamages(int team, std::vector<TtlDamage>* damages);  // 0x14091bcf0
+    int GetSide();                   // folded: 0x140043140
 };
 extern TtlBattleLogic* g_141581440;
 
@@ -263,12 +333,16 @@ struct TtlBattleScene {
     void Func1B4240(int mode);            // 0x1401b4240
     void Func1B8430(int unk0, int unk1);  // 0x1401b8430
 
-    unsigned char m_unk00000[0x249c0];
+    unsigned char m_unk00000[0x23cb0];
+    Battle::TtlHudDamage m_damage;        // +0x23cb0
+    unsigned char m_unk23cb1[0xd0f];
     Battle::TtlHudTimer m_timer;          // +0x249c0
     unsigned char m_unk249c1[0xdf];
     Battle::TtlHudWindow m_window;        // +0x24aa0
     unsigned char m_unk24aa1[0x1a9f];
     Battle::TtlBtlHudMiniGame m_minigame;  // +0x26540
+    unsigned char m_unk26541[0xcef];
+    Battle::TtlBtlHudGenkiAtk m_genki;     // +0x27230
 };
 
 struct TtlFadeTimer {

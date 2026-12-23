@@ -2,6 +2,7 @@
 #include <cstring>
 #include "Game/Battle/CameraManager.h"
 #include "Game/Battle/CameraMotion.h"
+#include "Game/Battle/Mob.h"
 #include "Game/Common/FrameTiming.h"
 #include "Game/Common/TtlCommonTimer.h"
 #include "XG/Heap.h"
@@ -52,8 +53,6 @@ void Func8734E0(unsigned int camera, const CameraFixed& blend);  // 0x1408734e0
 void Func873550(Mob* mob);                                      // 0x140873550
 void Func873640(const Eva::EmVector* position);                 // 0x140873640
 
-void PlayFigureAction(Mob* mob, int action);  // 0x1408a25e0
-int IsFigureActionFinished(Mob* mob, int unk1);  // 0x1408a2600
 
 }  // namespace Battle
 
@@ -61,12 +60,9 @@ namespace Event {
 
 int Func6195D0();                                   // 0x1406195d0
 void ResetSyncUnits();                              // 0x14089b100
-Eva::EmVector GetTeamPosition(int team);            // 0x14089db20
 int IsTimingReached(int unk0);                      // 0x14089e5e0
 void PlaceMob(int mob, int unk1, int unk2, const Eva::EmVector* position, int unk4);  // 0x14089eea0
 void Func89FBB0(TtlFigure* figure);                 // 0x14089fbb0
-void ShowActions(int show, int unk1);               // 0x14089fd30
-int IsWaitOver(unsigned int updates, int unk1);     // 0x14089fd90
 
 IPhase* TtlBattleMinigame_1::Create(int mode) {
     return XG_NEW TtlBattleMinigame_1();

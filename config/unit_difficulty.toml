@@ -11954,7 +11954,22 @@ class_recovery = "partial"
 recovery_notes = "Class names, bases and the sync units and HUD classes from the RTTI, all other names are guesses. Open: the types of the two vectors in TtlEventAction, the player object at +0x230 and the arguments of several helpers."
 behavior = "Both players stop a moving energy gauge. The score is the team's score times the rate of the hit; online it is sent to the other player and its gauge is moved locally until the answer comes. The better score wins, the host wins a draw. Then the actions that follow are collected in two queues and played one by one."
 discoveries = ["The sync units are used in three steps in the source: Update, IsFinished, Stop. Written as one method cl keeps the unit's address in a register.", "The loop over the local deque is a range-for.", "StateStartCharge and Create are called directly, the other states only through SetState.", "TtlBattleCommon.h has the shared views for the next TtlBattle phases."]
-deferred_reason = "StateBegin (0x1408f0c70): the target keeps the choice of the winning team and of its action (31 or 32) as branches, cl turns both into setle and lea. The same helper matches in StateDecide. Seven ways to write the comparison and the choice gave the same code. Retry with the first state of TtlBattleMinigame_2 or another phase with the same comparison."
+deferred_reason = "StateBegin (0x1408f0c70): the target keeps the choice of the winning team and of its action (31 or 32) as branches, cl turns both into setle and lea. The same helper matches in StateDecide. Seven ways to write the comparison and the choice gave the same code. The states of TtlBattleMinigame_2 have no such comparison. Retry when another phase shows it."
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Event/TtlBattleMinigame_2"
+band = 4
+reason = "Claim #1789: 36 functions, a state machine with two vtables (0x141128530, 0x141128568); the largest have 0x605, 0x454 and 0x3c0 bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x1408f2ac0..0x1408f56cb and the dynamic initializer 0x140009870. No call reaches the save system, items or sessions within two levels. The bodies of the sync units and of the net service were not read; only their code that is expanded here is written, in TtlBattleCommon.h."
+scope_functions = ["0x140009870", "0x1408f2ac0", "0x1408f2b10", "0x1408f2bb0", "0x1408f2d30", "0x1408f2db0", "0x1408f2dd0", "0x1408f2e80", "0x1408f3040", "0x1408f31c0", "0x1408f3620", "0x1408f36c0", "0x1408f37c0", "0x1408f3880", "0x1408f3910", "0x1408f3a20", "0x1408f3a80", "0x1408f3b40", "0x1408f3be0", "0x1408f3cf0", "0x1408f3d90", "0x1408f3e00", "0x1408f3e80", "0x1408f3f00", "0x1408f3fa0", "0x1408f4080", "0x1408f40e0", "0x1408f46f0", "0x1408f4760", "0x1408f48b0", "0x1408f4a50", "0x1408f4c90", "0x1408f5050", "0x1408f5150", "0x1408f5320", "0x1408f5690"]
+class_recovery = "partial"
+recovery_notes = "Class names, bases, sync units and HUD classes from the RTTI, all other names are guesses. Open: what the values of TtlFigureAction::Table stand for and the arguments of several helpers."
+behavior = "The teams that may attack grow an energy ball, which a button press speeds up. One team can be drawn by chance (from the table, by the round and the state of its figure) for a special attack; its player has to press a button before the timer runs out. Online, the result goes to the other player; offline, the attack of the other team always goes off. Then the damage is shown per figure and the phase ends."
+discoveries = ["The easing function takes the time already divided by the duration and subtracts 1 itself; any other split moves the division or the cube out of the branches.", "if/else with SetState in both arms gives the target code, a conditional expression as the argument does not.", "The packet of StateSendReady shares its stack slot with the state pointer, so it lives in a block of its own.", "0x1408a13c0 is called without an object, so TtlFigureAction::SingleProc::GetTable is static.", "0x14158ff54 is initialized at startup from 0x1414c4998, so the times are plain static variables, not constants."]
+deferred_reason = "32/36 exact. StateBegin and StateGrow: the target multiplies the size by 0x1414c49a0 in its own register and copies it, cl loads the factor first; StateGrow also swaps r12 and r13 in the last loop. Nine ways to write the product gave the same code. StateAttack: the choice between 0 and 6 for the attacker is a cmove in the target, a neg/sbb here (nine forms tried). Start: rax and rcx are swapped in the index of the first deque loop. Retry when another TtlBattle phase shows one of these forms in an exact function."
 
 [[unit]]
 module = "DBXV2"

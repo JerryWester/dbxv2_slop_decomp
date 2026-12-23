@@ -16,6 +16,7 @@ public:
     void Start();
     void Update();
     float GetElapsed() const;
+    void SetPaused(int paused);              // folded: 0x14017ab20
     void SetDuration(unsigned int seconds);  // 0x140684770 (GUESS: name)
 
     int m_started;            // 0x08
