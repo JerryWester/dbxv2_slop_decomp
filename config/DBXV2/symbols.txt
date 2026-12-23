@@ -13568,11 +13568,11 @@
 0x1402ab680 0x1cb sub_1402ab680 kind=func
 0x1402ab850 0xc9 sub_1402ab850 kind=func
 0x1402ab920 0x173 XG::Game::Common::SubSceneProcedureManager::SubSceneProcedureManager_ctor_or_dtor_1 kind=func  # guess
-0x1402abaa0 0xee sub_1402abaa0 kind=leaf
+0x1402abaa0 0xee ??0SubSceneProcedureManager@Common@Game@XG@@QEAA@XZ kind=leaf
 0x1402abb90 0x3c ??_G?$Singleton@VSubSceneProcedureManager@Common@Game@XG@@@XG@@UEAAPEAXI@Z kind=func  # medium
-0x1402abc10 0xc sub_1402abc10 kind=leaf
-0x1402abc20 0xda sub_1402abc20 kind=leaf
-0x1402abd00 0x10 sub_1402abd00 kind=leaf
+0x1402abc10 0xc ?Get@SubSceneProcedureManager@Common@Game@XG@@QEBAP6AXPEAVEmDrawContext@Eva@4@@ZH@Z kind=leaf
+0x1402abc20 0xda ?Clear@SubSceneProcedureManager@Common@Game@XG@@QEAAXXZ kind=leaf
+0x1402abd00 0x10 ?Set@SubSceneProcedureManager@Common@Game@XG@@QEAAXHP6AXPEAVEmDrawContext@Eva@4@@Z@Z kind=leaf
 0x1402abd10 0x260 sub_1402abd10 kind=func
 0x1402abf70 0x281 sub_1402abf70 kind=func
 0x1402ac200 0x27b sub_1402ac200 kind=func

@@ -2505,6 +2505,20 @@ deferred_reason = "GetStatSheet 0x140295180: the products of a rate and a level 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Common/SubSceneProcedureManager"
+band = 1
+reason = "Claim #2122: five small methods of a table with 20 entries."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x1402abaa0-0x1402abd0f without gaps. Singleton (instance 0x1415681d8), vtables 0x140fa3690 and 0x140fa3680, size 0x148: vtable and 20 entries of a function pointer and an int from +0x08. The string helpers in front (0x1402aad60-0x1402ab920) and the container templates behind (0x1402abd10) are not part of the class; its SingletonObj destructor 0x14003fb00 is listed with XG/UserApp."
+scope_functions = ["0x1402abaa0", "0x1402abb90", "0x1402abc10", "0x1402abc20", "0x1402abd00"]
+class_recovery = "partial"
+recovery_notes = "5/5 exact, layout and all methods in the address range recovered. Only the class name comes from RTTI. The meaning of the numbers is known from the callers alone (MainSystem, CmnDemoRender)."
+behavior = "Keeps for each of 20 parts of a scene the function that draws it: Get returns it, Set stores it with its number, Clear and the constructor empty the table."
+discoveries = ["CmnDemoRender and MainSystem set the entries under declarations of their own in the source file; the header has the real layout."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Common/System/SaveIcon"
 band = 3
 reason = "Claim #1001: exploration/prospective queue_rank486, initial band2/effort9.29/low generated-wrapper estimate. Fresh Ninja passed; untouched ready and nongenerated prospective exhausted. Earlier generated interfaces/listeners lacked useful concrete class boundaries; #1000 resolved ownership of the SAVE procedures and made this initially untouched class productive. Ready EmRandom/LobbyHudChapter retain documented differences without new evidence; LoadVs needs unanswered #624 extent/lifetime evidence. Expanded ownership/EH scope raises band3; 15/20 exact1513/2673bytes."
