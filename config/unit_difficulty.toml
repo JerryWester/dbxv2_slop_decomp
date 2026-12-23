@@ -11881,6 +11881,23 @@ scope_functions = ["0x1404a6fd0", "0x1404a7000", "0x1404a80c0", "0x1404a8130", "
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/CLobbyStatueChara"
+band = 3
+reason = "Issue #1815: the character shown as a statue in the lobby, sibling of CLobbyHologramChara. All but the job registration exact."
+scope_reviewed = false
+layout_known = true
+scope_notes = "0x1404b0fb0 is excluded, 0x1404b1170 reaches the lobby camera, 0x1404b0c30 and 0x1404b0cd0 before the class use the save system: not claimed, not read. The slots 10, 34, 35 and 52 are shared with CLobbyHologramChara."
+blockers = ["RegisterJob (0x1404b0e10) needs the base Job::Helper at +0x360 in ILobbyChara.h, which waits for #1710: with a second base a member pointer has 16 bytes, as in retail; with the present single base it has 8."]
+class_recovery = "partial"
+recovery_notes = "Size and members +0xbe0..+0xc20 are typed; the block at +0xbec is only known to be cleared and +0xc18 is a pointer handed to slot 47 of the model once."
+behavior = "Like the hologram: once the model is there it plays its standing motion (0x74 for the character TOK, otherwise 0), enters the scripted state and sets its scaled bounds; its job updates it unless the photo menu is open, puts a changed scale on the node B_C_Base and does the first set-up of the model."
+elapsed_hours = 0.3
+iterations = 2
+discoveries = ["The random number is still drawn although there is one motion: a constant table with one entry leaves the call and folds the index.", "The three map entries at 0x1404b1250 were one function."]
+scope_functions = ["0x1404b0e10", "0x1404b0ef0", "0x1404b0f60", "0x1404b1250", "0x1404b1440", "0x1404b1450", "0x1404b1460", "0x1404b14f0"]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/TrainingEvent"
 band = 3
 reason = "Issue #421: DBXV2 prospective exploration rank 1192 (band 3, effort 15.01, low confidence; ready=0, rebuild=0; skipped Game/Menu/* and Game/Battle/TtlBtlHudResult while OggyBaseSe extent is being finalized alongside #417). Both functions (~TrainingEvent 557B, ??_GTrainingEvent 60B; 617/617 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."

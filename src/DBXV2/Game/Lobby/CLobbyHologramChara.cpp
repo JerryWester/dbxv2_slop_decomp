@@ -4,8 +4,9 @@
 
 #include "Eva/Skeleton.h"
 #include "Game/Common/Chara.h"
-#include "Game/Lobby/CameraManager.h"
+#include "Game/Lobby/CharaModelSlots.h"
 #include "Game/Lobby/CharaStateShareBase.h"
+#include "Game/Lobby/LobbyPhotoArt.h"
 #include "Job/Functor.h"
 
 namespace XG {
@@ -22,29 +23,6 @@ template HandlePrefix* Helper::RegisterJob<Game::Lobby::CLobbyHologramChara>(
 
 namespace Game {
 namespace Lobby {
-
-// XG::Game::Lobby::LobbyPhotoArt.
-class LobbyPhotoArt : public CSingleton<LobbyPhotoArt> {
-public:
-    LobbyPhotoArt();       // 0x14040d0a0
-    int sub_1402b53c0();   // 0x1402b53c0 (folded) +0x20 GUESS: whether the menu is open
-
-    unsigned char m_pad08[0x180];
-};
-static_assert(sizeof(LobbyPhotoArt) == 0x188, "LobbyPhotoArt size");
-
-// The slots of Common::IChara whose arguments its header does not give.
-struct CharaModelSlots {
-    void* m_unk000[56];
-    int (*vf56)(Common::IChara* model);
-    void* m_unk1c8[76];
-    void (*vf133)(Common::IChara* model, int arg1, const int* arg2);
-    void* m_unk430[17];
-    void (*vf151)(Common::IChara* model, const char* node, const Eva::EmVector* scale);
-};
-static inline const CharaModelSlots* GetSlots(Common::IChara* model) {
-    return *reinterpret_cast<const CharaModelSlots**>(model);
-}
 
 // The motions a hologram can stand in.
 extern const int dat_1410a0a50[3];
