@@ -5,6 +5,7 @@
 #include "Game/Common/Procedure/Single.h"
 #include "Game/Common/TtlFigureAction.h"
 #include "Game/TtlSystemLogicRandom.h"
+#include "Game/Vfx/Manager.h"
 #include "Job/Helper.h"
 
 // Views of the figure battle ("TTL") that its phases share. The names of the
@@ -80,6 +81,36 @@ public:
     void Show(int mob, int damage, int unk2, int unk3, int unk4, int unk5);  // 0x140876430
     int IsBusy();                  // 0x140876970
     void Clear();                  // folded: 0x140706c30
+};
+
+// The movie while the battle loads.
+class TtlBtlHudLoadVs {
+public:
+    int IsReady();  // 0x140880850
+    void Finish();  // folded: 0x14007b590
+
+private:
+    void* m_unk00[1];
+};
+
+class TtlBtlHudImage {
+public:
+    int IsLoaded();      // folded: 0x14029ab30
+    void Func880180();   // 0x140880180
+    void Func880290();   // 0x140880290
+
+private:
+    void* m_unk00[1];
+};
+
+class TtlBtlHudTeamDecision {
+public:
+    int Func891160();     // 0x140891160
+    void Close();         // 0x140891c60
+    void Show(int unk0);  // 0x140891e60
+
+private:
+    void* m_unk00[1];
 };
 
 // The part of the net library that the sync units use.
@@ -275,6 +306,11 @@ public:
 };
 
 int Func2900C0(int kind);                        // 0x1402900c0
+// Private functions of Mob.
+void MobSetFpfValue(Mob* mob, int value);        // 0x1400d8e30
+void MobSetValue6560(Mob* mob, int value);       // 0x1400d8e80
+void MobFunc0D9280(Mob* mob, int value);         // 0x1400d9280
+
 void PlayFigureAction(Mob* mob, int action);     // 0x1408a25e0
 int IsFigureActionFinished(Mob* mob, int unk1);  // 0x1408a2600
 
@@ -291,6 +327,9 @@ void ShowActions(int show, int unk1);            // 0x14089fd30
 int IsWaitOver(unsigned int updates, int unk1);  // 0x14089fd90
 void Func8A2B10(float unk0, float unk1, float unk2);  // 0x1408a2b10
 void Func8A4340(int unk0);                       // 0x1408a4340
+void Func89F110(Battle::Mob* mob, int unk1);     // 0x14089f110
+void Func89F560(int mob);                        // 0x14089f560
+void Func89F810(int unk0);                       // 0x14089f810
 
 // An action of a figure that takes place between the parts of a turn.
 struct TtlEventAction {
@@ -340,11 +379,22 @@ struct TtlTeam {
     const std::vector<int>& GetTargets();  // folded: 0x14034e670
     float GetStartSize();                  // folded: 0x1402a6b50
     float GetSize();                       // folded: 0x14017c470
+    int IsFirst();                         // folded: 0x14007ce70
     int Func90CFE0();                      // 0x14090cfe0
     void Func90D020();                     // 0x14090d020
 };
 
+struct TtlFigureRecord {
+    int m_unk00[2];
+    int m_character;  // +0x08
+};
+
 struct TtlFigure {
+    int GetMob();                  // folded: 0x1400ba720
+    int GetCharacter();            // folded: 0x1400431e0
+    int GetStartForm();                 // folded: 0x1401131a0, -1 for none
+    TtlFigureRecord* GetRecord();  // folded: 0x1401074d0
+    int Func90A3D0();              // 0x14090a3d0
     float Func909D00();        // 0x140909d00, percent
     int GetVfx();              // 0x140909ac0, the index of its effect less 1
     int GetPlace();            // folded: 0x140043140
@@ -382,6 +432,10 @@ extern TtlBattleLogic* g_141581440;
 struct TtlBattleScene {
     void Func1B4240(int mode);            // 0x1401b4240
     void Func1B8430(int unk0, int unk1);  // 0x1401b8430
+    int Func1B8FB0();                     // 0x1401b8fb0
+    void Func1B8FC0();                    // 0x1401b8fc0
+    void Func1B8FE0();                    // 0x1401b8fe0
+    void Func1B9170();                    // 0x1401b9170
 
     unsigned char m_unk00000[0x23cb0];
     Battle::TtlHudDamage m_damage;        // +0x23cb0
@@ -393,6 +447,12 @@ struct TtlBattleScene {
     Battle::TtlBtlHudMiniGame m_minigame;  // +0x26540
     unsigned char m_unk26541[0xcef];
     Battle::TtlBtlHudGenkiAtk m_genki;     // +0x27230
+    unsigned char m_unk27238[0x528];
+    Battle::TtlBtlHudLoadVs m_load;        // +0x27760
+    unsigned char m_unk27768[0x348];
+    Battle::TtlBtlHudImage m_image;        // +0x27ab0
+    unsigned char m_unk27ab8[0x1b8];
+    Battle::TtlBtlHudTeamDecision m_team_decision;  // +0x27c70
 };
 
 struct TtlFadeTimer {
@@ -425,6 +485,20 @@ struct TtlBattleSystem {
     TtlBattleScene* m_scene;         // +0x4a58
 };
 extern TtlBattleSystem* g_1415681c0;
+
+// The callback of the effect manager (+0x90, private there): called for every
+// effect that is about to start.
+struct VfxCallbackEntry {
+    typedef void (*Function)(MobVfxParam*, int, int, int*, int, int, void*);
+
+    Function m_function;
+    void* m_context;
+};
+
+static inline VfxCallbackEntry& GetVfxCallback() {
+    unsigned char* manager = reinterpret_cast<unsigned char*>(Singleton<Vfx::Manager>::GetInstancePtr());
+    return *reinterpret_cast<VfxCallbackEntry*>(manager + 0x90);
+}
 
 // Calls function(position in the team, system, index of the fighter, figure) for
 // the figures of a team. GUESS: the helper itself; every place where retail

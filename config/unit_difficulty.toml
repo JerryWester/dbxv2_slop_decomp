@@ -12090,6 +12090,21 @@ iterations = 1
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Event/TtlBattleIntroduction"
+band = 4
+reason = "Claim #1821: 23 functions, a state machine with two vtables (0x141128240, 0x141128278); the largest have 0x413, 0x344 and 0x2c7 bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x1408ee4d0..0x1408f039e. The claim also lists 0x1408f03a0, which is an instance of std::_Move_backward for a deque and not part of the class; it was left out. No call reaches the save system, items, sessions or the net service within two levels."
+scope_functions = ["0x1408ee4d0", "0x1408ee520", "0x1408ee580", "0x1408ee6b0", "0x1408ee7f0", "0x1408ee810", "0x1408ee840", "0x1408eeaf0", "0x1408eecb0", "0x1408eed90", "0x1408eeef0", "0x1408ef310", "0x1408ef440", "0x1408ef790", "0x1408ef8d0", "0x1408efa40", "0x1408efbf0", "0x1408efd70", "0x1408f0040", "0x1408f0150", "0x1408f0230", "0x1408f02e0", "0x1408f0360"]
+class_recovery = "partial"
+recovery_notes = "Class name, bases and the HUD classes from the RTTI, all other names are guesses. The HUD classes TtlBtlHudImage and TtlBtlHudTeamDecision are assigned by the position of their code. Open: the arguments of the action callback (MobAction +0x3b0) and the meaning of several helpers."
+behavior = "Waits for the loading movie, puts all figures in their places and gives the first figures of the two teams the form that was picked. Then the camera shows the pose of the first team and that of the second one, each with a voice line that is picked at random and the sign that names the team; meanwhile the files of the battle load. A button skips it. At the end the screen fades to white and the phase waits for the files."
+discoveries = ["A signed loop index compared with sizeof(array) / sizeof(array[0]) keeps the count upwards; an unsigned index or a plain constant lets cl count down.", "case 2 and case 3 (and 0/17, 1/18) have bodies of their own that cl merges, which gives the one-level jump table.", "The rotation of the camera is a helper that copies the identity matrix row by row (EmVector) and then sets four elements from sinf and cosf.", "The comparison with a character code is an inline helper that reads the model before it calls the lookup."]
+deferred_reason = "22/23 exact. Start: the choice between fighter 0 and 6 for a team is a cmove in the target and a neg/sbb here, the rest are registers that follow from it. This is the same form as in TtlBattleMinigame_2::StateAttack; about twenty ways to write it were tried in the two units (conditional expressions, if, switch, helpers, two calls, other types). Retry when an exact function shows a cmove between two constants."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Event/TtlBattleMinigame_1"
 band = 3
 reason = "Claim #1772: 28 functions, a state machine with two vtables; the largest have 0x2a1 and 0x28d bytes."

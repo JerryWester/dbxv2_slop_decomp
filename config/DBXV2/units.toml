@@ -5019,6 +5019,17 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Event/TtlBattleIntroduction"
+functions = [
+  "0x1408ee4d0", "0x1408ee520", "0x1408ee580", "0x1408ee6b0",
+  "0x1408ee7f0", "0x1408ee810", "0x1408ee840", "0x1408eeaf0",
+  "0x1408eecb0", "0x1408eed90", "0x1408eeef0", "0x1408ef310",
+  "0x1408ef440", "0x1408ef790", "0x1408ef8d0", "0x1408efa40",
+  "0x1408efbf0", "0x1408efd70", "0x1408f0040", "0x1408f0150",
+  "0x1408f0230", "0x1408f02e0", "0x1408f0360",
+]
+
+[[unit]]
 name = "Game/Event/TtlBattleMinigame_1"
 functions = [
   "0x1408f0560", "0x1408f0720", "0x1408f0770", "0x1408f0870",

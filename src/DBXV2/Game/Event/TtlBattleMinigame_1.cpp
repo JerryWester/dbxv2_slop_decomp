@@ -17,7 +17,6 @@ void Func8734E0(unsigned int camera, const CameraFixed& blend);  // 0x1408734e0
 void Func873550(Mob* mob);                                      // 0x140873550
 void Func873640(const Eva::EmVector* position);                 // 0x140873640
 
-
 }  // namespace Battle
 
 namespace Event {

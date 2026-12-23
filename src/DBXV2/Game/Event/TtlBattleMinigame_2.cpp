@@ -33,7 +33,6 @@ int Func2EF180();                       // 0x1402ef180
 void Func89B180();                      // 0x14089b180
 void Func89B1A0();                      // 0x14089b1a0
 void Func89E520(int mob);               // 0x14089e520
-void Func89F560(int mob);               // 0x14089f560
 int GetOtherTeam(int team);             // 0x14090a450
 int Func90A4F0(int mob);                // 0x14090a4f0
 void Func926AC0(int mob);               // 0x140926ac0

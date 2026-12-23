@@ -9,7 +9,6 @@
 #include "Game/Common/CharaAnimation.h"
 #include "Game/Common/ScrFade.h"
 #include "Game/Common/TtlSoundUtil.h"
-#include "Game/Vfx/Manager.h"
 #include "Game/Vfx/TtlVfxUtil.h"
 #include "XG/Heap.h"
 
@@ -22,10 +21,6 @@ namespace Battle {
 
 extern NeNetworkManager* g_14157f0b0;
 
-// Private functions of Mob.
-void MobSetFpfValue(Mob* mob, int value);   // 0x1400d8e30
-void MobSetValue6560(Mob* mob, int value);  // 0x1400d8e80
-
 }  // namespace Battle
 
 namespace Vfx {
@@ -37,21 +32,6 @@ extern TtlVfxUtil* g_14158f3a8;
 namespace Event {
 
 void Func89D470(int unk0);                      // 0x14089d470
-void Func89F110(Battle::Mob* mob, int unk1);    // 0x14089f110
-void Func89F810(int unk0);                      // 0x14089f810
-
-// The callback of the effect manager (+0x90), private there.
-struct VfxCallbackEntry {
-    typedef void (*Function)(MobVfxParam*, int, int, int*, int, int, void*);
-
-    Function m_function;
-    void* m_context;
-};
-
-static inline VfxCallbackEntry& GetVfxCallback() {
-    unsigned char* manager = reinterpret_cast<unsigned char*>(Singleton<Vfx::Manager>::GetInstancePtr());
-    return *reinterpret_cast<VfxCallbackEntry*>(manager + 0x90);
-}
 
 enum { VFX_FIGURE_FIRST = 1, VFX_FIGURE_LAST = 12, VFX_LAST = 29 };
 
