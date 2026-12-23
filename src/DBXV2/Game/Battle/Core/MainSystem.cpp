@@ -15,6 +15,7 @@
 #include "Game/Battle/Mob.h"
 #include "Game/Battle/MobAction.h"
 #include "Game/Battle/NeSystemCamera.h"
+#include "Game/Battle/NeSystemLock.h"
 #include "Game/Battle/NetworkErrorManager.h"
 #include "Game/Battle/QTEControl.h"
 #include "Game/Battle/SceneCtrl.h"
@@ -1171,7 +1172,14 @@ __forceinline int MainSystem::IsSameSide(int index, int other) {
     return 0;
 }
 
-int MainSystem::sub_140156480(int index, int other) { return IsSameSide(index, other); }
+int MainSystem::sub_140156480(int index, int other) {
+    if (static_cast<unsigned int>(index) > 13 || static_cast<unsigned int>(other) > 13) return 0;
+    if (index == other) return 1;
+    if (!m_players3a58[index] || !m_players3a58[other]) return 0;
+    if (m_session7c.m_players64[index].m_chara00 < 0 || m_session7c.m_players64[other].m_chara00 < 0) return 0;
+    if (m_session7c.m_players64[index].m_side18 && m_session7c.m_players64[index].m_side18 == m_session7c.m_players64[other].m_side18) return 1;
+    return 0;
+}
 
 int MainSystem::GetValueB4() { return m_session7c.m_value38; }
 
@@ -2035,7 +2043,7 @@ struct MainSystemEventJobs {
     void sub_140180770();
     int sub_140182680();
     int sub_140182870();
-    void sub_14018a170(float dt);
+    void sub_14018a130(float dt);
     unsigned char unk00[0x34];
     int m_kind34;
 };
@@ -2174,7 +2182,7 @@ struct MainSystemPortraitJobs {
 };
 struct MainSystemSubD550 {
     virtual ~MainSystemSubD550();
-    void sub_14003c900(int arg);
+    void sub_140190700(int arg);
     void sub_140190980();
     void sub_1401909d0();
 };
@@ -2389,7 +2397,7 @@ void MainSystem::CloseMenus() {
     m_flags24 |= 0x8000;
     if (m_objectd540) m_objectd540->sub_1401929f0(0);
     if (m_objectd548) m_objectd548->sub_14018d850(0);
-    if (m_objectd550) m_objectd550->sub_14003c900(0);
+    if (m_objectd550) m_objectd550->sub_140190700(0);
 }
 
 // A fighter leaves; it is deleted at the end of the frame.
@@ -3540,7 +3548,7 @@ void MainSystem::UpdateWatching() {
 }
 
 void MainSystem::JobEvent(Job::HandlePrefix* job) {
-    if (m_state4a80) EVENT->sub_14018a170(Common::GetFrameDelta());
+    if (m_state4a80) EVENT->sub_14018a130(Common::GetFrameDelta());
 }
 
 // What a player who only watches looks at next.
@@ -4232,7 +4240,7 @@ void MainSystem::JobInit(Job::HandlePrefix* job) {
     }
     if (!(m_flags24 & 2) && m_grass4aa8) m_grass4aa8->Load();
     if (!(m_flags24 & 2)) {
-        for (int i = 0; i < 14; ++i) sub_140169d10(i, &m_session7c.m_players64[i]);
+        for (int i = 0; i < 14; ++i) LoadPlayer(i, &m_session7c.m_players64[i]);
     }
     reinterpret_cast<MainSystemFileTableJobs*>(g_141568318)->sub_140294a80();
     MainSystemPairs* pairs = reinterpret_cast<MainSystemFileTableView*>(g_141568318)->m_pairs48;
@@ -4269,6 +4277,421 @@ void MainSystem::JobSyncWait(Job::HandlePrefix* job) {
         NETWORK->sub_1401fe390();
         NEXT_JOB(2, JobSyncEnd);
     }
+}
+
+// Views for swapping two fighters and for loading over the network. GUESS: all names.
+struct MainSystemHudSwitch {
+    int sub_1401e0b10();
+    void sub_1401e0fd0(int kind);
+};
+struct MainSystemHudSwap {
+    void sub_1401b4160();
+    void sub_1401b4240(int arg);
+    int sub_1401b5d10();                       // loads the next part, whether all is there (GUESS)
+    void sub_1401b84a0(int index, int on);
+    void sub_1401b8db0(int index);
+    unsigned char unk00000[0x1ba70];
+    MainSystemHudSwitch m_part1ba70;
+};
+#define HUD_SWAP (reinterpret_cast<MainSystemHudSwap*>(m_hud4a58))
+struct MainSystemTraining {
+    int sub_140278550(int index);
+};
+extern MainSystemTraining* g_141568188;
+struct MainSystemHypno {
+    int sub_14007cf60();
+};
+struct MainSystemHookView {
+    void sub_140070010();
+    void sub_140070070(int skin);
+    int sub_14006f880();                       // skin
+    unsigned char unk00[0x20];
+    MainSystemHypno m_part20;
+};
+static inline MainSystemHookView* GetHook(Mob* mob) { return reinterpret_cast<MainSystemHookView*>(mob->GetStatusHook()); }
+struct MainSystemMobB10Swap {
+    void sub_140106860();
+};
+struct MainSystemStatsSwap {
+    void sub_1401777d0(int from, int to);
+};
+struct MainSystemSubD540Swap {
+    void sub_140191e80();
+};
+struct MainSystemSubD548Swap {
+    void sub_14018c410();
+    void sub_14018e330(int from, int to);
+    unsigned char unk00[0x178];
+    int m_value178;
+};
+struct MainSystemPortraitsSwap {
+    void sub_1400685f0(int index);
+};
+struct MainSystemNetworkLoad {
+    static int sub_1401fdb60();                // folded
+    int sub_1401fd680();                       // folded
+    int sub_1401fe3d0();
+    void sub_1401fe440();
+    void sub_1401fe470();
+    unsigned char unk00[0x50];
+    int m_local50;
+};
+#define NETWORK_LOAD (reinterpret_cast<MainSystemNetworkLoad*>(g_14157f0b0))
+struct MainSystemSubD5E0Load {
+    void sub_1401a29d0();
+    void sub_1401a2d20();
+};
+#define EFFECT_LOAD (reinterpret_cast<MainSystemSubD5E0Load*>(&m_subd5e0))
+struct MainSystemPauseLoad {
+    int sub_14016f0a0();                       // folded
+};
+struct MainSystemSub4AC0Load {
+    int sub_140534df0();
+};
+struct MainSystemQuestSides {
+    int sub_14080dba0(int cast);               // machine that controls a character (GUESS)
+};
+class MainSystemSwapCast {
+public:
+#define V(n) virtual void vf##n();
+    V(00) V(01) V(02) V(03) V(04) V(05) V(06) V(07) V(08) V(09) V(10) V(11) V(12) V(13) V(14) V(15) V(16) V(17) V(18) V(19)
+    V(20) V(21) V(22) V(23) V(24) V(25) V(26) V(27) V(28) V(29) V(30) V(31) V(32) V(33) V(34) V(35) V(36) V(37) V(38) V(39)
+    V(40) V(41) V(42) V(43) V(44) V(45) V(46) V(47) V(48) V(49) V(50) V(51) V(52) V(53) V(54) V(55) V(56) V(57)
+#undef V
+    virtual void vf58(int cast, float health, float maxHealth, float ki, float maxKi, float stamina, float maxStamina);
+};
+void* QmlIdToEventCast(int id);
+
+static __forceinline void ForgetTarget(MobTarget& target) {
+    target.m_target_mode164 = -1;
+    target.m_target050 = nullptr;
+    target.m_part058 = 0;
+}
+
+__forceinline void MainSystem::ShowEveryone() {
+    for (int i = 0; i < 14; ++i) {
+        Mob* mob = GetMob(i);
+        if (mob) mob->m_flags74 &= ~0x10u;
+    }
+}
+
+// Two fighters change bodies: everything that belongs to the one who plays goes over to the other body.
+void MainSystem::ChangeBody(int from, int to) {
+    Mob* mob = m_players3a58[from];
+    Mob* other = m_players3a58[to];
+    if (!mob || !other) return;
+    if (m_session7c.m_value44) {
+        if (m_objectd548) reinterpret_cast<MainSystemSubD548Swap*>(m_objectd548)->sub_14018e330(from, to);
+        return;
+    }
+    int keeps = 0;
+    int otherKeeps = 0;
+    if (m_session7c.m_value40) {
+        MainSystemTraining* training = g_141568188;
+        if (training) {
+            if (mob->m_stats0b0.m_flags00 & 0x10) keeps = training->sub_140278550(mob->m_index44);
+            if (other->m_stats0b0.m_flags00 & 0x10) otherKeeps = training->sub_140278550(other->m_index44);
+        }
+    }
+    if (sub_1402900c0(mob->m_stats0b0.m_model0c) && (mob->m_stats0b0.m_flags00 & 0x10) && !keeps) mob->RevertForm(1, 0);
+    if (sub_1402900c0(other->m_stats0b0.m_model0c) && (other->m_stats0b0.m_flags00 & 0x10) && !otherKeeps) other->RevertForm(1, 0);
+    reinterpret_cast<MainSystemMobB10Swap&>(mob->m_sub_b10).sub_140106860();
+    reinterpret_cast<MainSystemMobB10Swap&>(other->m_sub_b10).sub_140106860();
+    if (m_hud4a58) {
+        MainSystemHudSwitch* part = &HUD_SWAP->m_part1ba70;
+        const int local = m_session7c.GetLocalIndex();
+        if (local == from) {
+            const int kind = m_kindsd5a4[to];
+            if (part->sub_1401e0b10() != kind) part->sub_1401e0fd0(kind);
+        } else if (local == to) {
+            const int kind = m_kindsd5a4[from];
+            if (part->sub_1401e0b10() != kind) part->sub_1401e0fd0(kind);
+        }
+    }
+
+    const int local = m_session7c.GetLocalIndex();
+    int shown = -1;
+    std::swap(m_session7c.m_players64[from], m_session7c.m_players64[to]);
+    if (local == from) {
+        m_session7c.m_local1b84 = to;
+        shown = from;
+    } else if (local == to) {
+        m_session7c.m_local1b84 = from;
+        shown = to;
+    }
+
+    MobStatsB0 stats = mob->m_stats0b0;
+    MobStatsB0 otherStats = other->m_stats0b0;
+    std::swap(reinterpret_cast<int&>(stats.m_unknown178[0]), reinterpret_cast<int&>(otherStats.m_unknown178[0]));
+    int partner = stats.m_partner300;
+    if (static_cast<unsigned int>(partner) > 13) partner = mob->m_index44;
+    int otherPartner = otherStats.m_partner300;
+    if (static_cast<unsigned int>(otherPartner) > 13) otherPartner = other->m_index44;
+    otherStats.m_partner300 = partner;
+    stats.m_partner300 = otherPartner;
+    mob->m_body4d8->Func173(otherPartner);
+    other->m_body4d8->Func173(partner);
+    reinterpret_cast<MainSystemStatsSwap*>(g_14157f0b8)->sub_1401777d0(partner, otherPartner);
+    mob->m_stats0b0 = stats;
+    other->m_stats0b0 = otherStats;
+
+    if (g_14157f2b8->m_mode14 == 1) {
+        int id = -1;
+        int otherId = -1;
+        void* record = GetEventMob(mob);
+        if (record) id = CallEvent(record, 0x420 / 8);
+        record = GetEventMob(other);
+        if (record) otherId = CallEvent(record, 0x420 / 8);
+        if (GetEventMob(mob)) {
+            MainSystemSwapCast* cast = static_cast<MainSystemSwapCast*>(QmlIdToEventCast(id));
+            if (cast) {
+                cast->vf58(other->m_sub1fd0.m_event_id330, otherStats.m_value50, otherStats.m_factor054, otherStats.m_ki05c, otherStats.m_maxKi060,
+                           otherStats.m_hp0bc, otherStats.m_factor0c0);
+            }
+        }
+        if (GetEventMob(other)) {
+            MainSystemSwapCast* cast = static_cast<MainSystemSwapCast*>(QmlIdToEventCast(otherId));
+            if (cast) {
+                cast->vf58(mob->m_sub1fd0.m_event_id330, stats.m_value50, stats.m_factor054, stats.m_ki05c, stats.m_maxKi060, stats.m_hp0bc,
+                           stats.m_factor0c0);
+            }
+        }
+    }
+    std::swap(mob->m_sub1fd0.m_event_id330, other->m_sub1fd0.m_event_id330);
+
+    Mob* first = m_players3a58[from];
+    if (first) {
+        Mob* second = m_players3a58[to];
+        if (second) {
+            void* pad = first->GetPad();
+            void* otherPad = second->GetPad();
+            first->m_state4e8->m_padd48 = otherPad;
+            second->m_state4e8->m_padd48 = pad;
+            m_inputs3ad0[from] = static_cast<MainSystemInput*>(otherPad);
+            m_inputs3ad0[to] = static_cast<MainSystemInput*>(pad);
+        }
+    }
+    if (g_14157f2b8->m_mode14 == 1 && m_hud4a58) {
+        HUD_SWAP->sub_1401b4160();
+        HUD_SWAP->sub_1401b84a0(to, 1);
+    }
+
+    CameraManager* camera = CameraManager::GetInstancePtr();
+    if (camera) {
+        if (NETWORK->sub_1401fda40()) {
+            if (camera->GetSubject() == mob) {
+                camera->SetSubject(other);
+            } else if (camera->GetSubject() == other) {
+                camera->SetSubject(mob);
+            }
+        } else if (m_objectd548 && reinterpret_cast<MainSystemSubD548Swap*>(m_objectd548)->m_value178) {
+            if (camera->GetSubject() == mob) {
+                camera->SetSubject(other);
+            } else if (camera->GetSubject() == other) {
+                camera->SetSubject(mob);
+            }
+        } else if (camera->GetSubject() != reinterpret_cast<CombinationBattle*>(this)->GetLocalMob()) {
+            camera->SetSubject(reinterpret_cast<CombinationBattle*>(this)->GetLocalMob());
+        }
+    }
+
+    if (m_session7c.m_online30 && !m_watchModecbd0) {
+        int left = -1;
+        int right = -1;
+        MainSystemRoom* room = g_141568310->GetRoom();
+        for (unsigned int i = 0; i < 14; ++i) {
+            switch (room->GetMemberKind(i)) {
+                case 1: left = i; break;
+                case 2: right = i; break;
+            }
+        }
+        MainSystem* battle = MainSystem::GetInstancePtr();
+        Mob* leftMob = battle->GetMob(left);
+        Mob* rightMob = battle->GetMob(right);
+        CameraManager::GetInstancePtr()->SetSubject(leftMob);
+        CameraManager::GetInstancePtr()->SetLocalTarget(rightMob);
+        battle = MainSystem::GetInstancePtr();
+        if (battle) {
+            Mob* mobs[2] = {mob, other};
+            for (int i = 0; i < 2; ++i) {
+                if (mobs[i]->m_flags5c & 0x20000) battle->ShowEveryone();
+            }
+        }
+    }
+
+    if (!NETWORK->sub_1401fda40() || g_14157f2b8->m_mode14 == 1 || NETWORK->m_host54) {
+        const int control = mob->GetControlKind();
+        mob->SetControlKind(other->GetControlKind());
+        other->SetControlKind(control);
+    }
+    NeSystemLock* lock = NeSystemLock::GetInstancePtr();
+    if (lock) lock->SwapRequests(from, to);
+
+    const int skin = GetHook(mob) ? GetHook(mob)->sub_14006f880() : 0;
+    const int otherSkin = GetHook(other) ? GetHook(other)->sub_14006f880() : 0;
+    if (GetHook(mob)) {
+        if (GetHook(other)->m_part20.sub_14007cf60()) {
+            GetHook(mob)->sub_140070070(otherSkin);
+        } else {
+            GetHook(mob)->sub_140070070(0);
+        }
+    }
+    if (GetHook(other)) {
+        if (GetHook(mob)->m_part20.sub_14007cf60()) {
+            GetHook(other)->sub_140070070(skin);
+        } else {
+            GetHook(other)->sub_140070070(0);
+        }
+    }
+    std::swap(mob->m_slot27cc, other->m_slot27cc);
+    if (NETWORK->sub_1401fda40() && NETWORK->m_host54 && g_14157f2b8->m_mode14 != 1) {
+        g_14157f968->sub_140201e40(static_cast<unsigned short>(mob->m_slot27cc), static_cast<unsigned short>(mob->GetQuestCastValue()),
+                                   static_cast<unsigned short>(mob->m_index44), static_cast<unsigned short>(mob->GetControlKind()), 0);
+        g_14157f968->sub_140201e40(static_cast<unsigned short>(other->m_slot27cc), static_cast<unsigned short>(other->GetQuestCastValue()),
+                                   static_cast<unsigned short>(other->m_index44), static_cast<unsigned short>(other->GetControlKind()), 0);
+    }
+    const int knockOuts = mob->GetKnockOutCount();
+    mob->SetKnockOutCount(other->GetKnockOutCount());
+    other->SetKnockOutCount(knockOuts);
+    if (m_hud4a58) {
+        if (m_objectd540) {
+            reinterpret_cast<MainSystemSubD540Swap*>(m_objectd540)->sub_140191e80();
+            HUD_SWAP->sub_1401b8db0(shown);
+        }
+        if (m_objectd548) {
+            reinterpret_cast<MainSystemSubD548Swap*>(m_objectd548)->sub_14018c410();
+            HUD_SWAP->sub_1401b8db0(shown);
+        }
+    }
+
+    const Eva::EmVector& facing = reinterpret_cast<const Eva::EmVector&>(mob->m_dir1cd0);
+    const Eva::EmVector dir(-facing.x, -facing.y, -facing.z, -facing.w);
+    mob->SetDir(&dir, 1);
+    ForgetTarget(mob->m_sub1fd0);
+    ForgetTarget(other->m_sub1fd0);
+    for (int i = 0; i < 14; ++i) {
+        Mob* watcher = GetMob(i);
+        if (!watcher) continue;
+        watcher->ClearPair2850(from, to);
+        Mob* target = watcher->m_sub1fd0.GetTarget();
+        if (mob == watcher || other == watcher) continue;
+        if (mob != target && other != target) continue;
+        if (!watcher->IsLocal()) continue;
+        ForgetTarget(watcher->m_sub1fd0);
+        switch (watcher->GetControlKind()) {
+            case 1:
+            case 3:
+                if (GetHook(watcher)) GetHook(watcher)->sub_140070010();
+                break;
+        }
+    }
+    reinterpret_cast<MainSystemPortraitsSwap*>(m_portraits4ab8)->sub_1400685f0(mob->m_index44);
+    reinterpret_cast<MainSystemPortraitsSwap*>(m_portraits4ab8)->sub_1400685f0(other->m_index44);
+}
+
+// Job: goes on once the other machines are ready (GUESS).
+void MainSystem::JobSyncEnd(Job::HandlePrefix* job) {
+    if (MainSystemNetworkLoad::sub_1401fdb60()) {
+        NETWORK_LOAD->sub_1401fe470();
+        NETWORK_LOAD->sub_1401fe440();
+    }
+    EFFECT_JOBS->sub_1401a3780(Common::GetFrameDelta());
+    if (!NETWORK_LOAD->sub_1401fe3d0()) {
+        NETWORK->sub_1401fe410(3600);
+    } else {
+        EFFECT_LOAD->sub_1401a29d0();
+        NEXT_JOB(2, Job167990);
+    }
+}
+
+// Job: the connection broke while the battle was starting (GUESS).
+void MainSystem::JobSyncFail(Job::HandlePrefix* job) {
+    if (MainSystemNetworkLoad::sub_1401fdb60()) {
+        NETWORK_LOAD->sub_1401fe470();
+        NETWORK_LOAD->sub_1401fe440();
+    }
+    if (!NETWORK_LOAD->sub_1401fe3d0()) {
+        NETWORK->sub_1401fe410(3600);
+        return;
+    }
+    m_flags24 |= 0x400;
+    if (!(m_flags24 & 2)) {
+        if (!(m_flags24 & 0x820)) return;
+        sub_14016be90();
+    }
+    sub_14015b110();
+    AddDrawJobs();
+    Common::JobManager::GetInstancePtr()->SetCallback(2, nullptr);
+    AddUpdateJobs();
+    if (m_session7c.Func0928D0()) EFFECT_LOAD->sub_1401a2d20();
+    HUD_SWAP->sub_1401b4240(3);
+    NEXT_JOB(2, Job167CE0);
+}
+
+// Job: waits until everything the battle needs is loaded.
+void MainSystem::JobInitWait(Job::HandlePrefix* job) {
+    if (m_pause4a90 && !reinterpret_cast<MainSystemPauseLoad*>(m_pause4a90)->sub_14016f0a0()) return;
+    if (m_hud4a58 && !HUD_SWAP->sub_1401b5d10()) return;
+    if (m_resources4a98) {
+        m_resources4a98->Update();
+        if (!m_resources4a98->IsLoadCompleted()) return;
+    }
+    if (m_grass4aa8 && !m_grass4aa8->IsLoaded()) return;
+    if (!(m_flags24 & 2)) {
+        for (int i = 0; i < 14; ++i) {
+            if (!sub_140169cf0(i)) return;
+        }
+    }
+    if (m_object4ac0 && !reinterpret_cast<MainSystemSub4AC0Load*>(m_object4ac0)->sub_140534df0()) return;
+    if (!(m_flags24 & 2)) {
+        m_resources4a98->SetUp(Common::Scene::GetInstancePtr());
+        m_resources4a98->ReleaseFiles();
+    }
+    if (!(m_flags24 & 2)) {
+        m_grass4aa8->SetResource(Common::Scene::GetInstancePtr());
+        m_grass4aa8->Release();
+    }
+    NEXT_JOB(2, Job1680F0);
+}
+
+// Puts a fighter into a slot and starts to load it. Returns who controls it.
+int MainSystem::LoadPlayer(int index, const MainSystemPlayer* player) {
+    if (static_cast<unsigned int>(index) <= 13) {
+        if (m_loading6ec4[index] == 1) return m_loadPlayers53a4[index].m_control14;
+        m_loading6ec4[index] = 1;
+        if (player) m_loadPlayers53a4[index] = *player;
+        int* slot = &m_loadIndices4f44[index];
+        *slot = index;
+        int control = 1;
+        if (player) control = player->m_control14;
+        if (!m_session7c.IsPlaying()) {
+            const int local = NETWORK_LOAD->m_local50;
+            int owner = -1;
+            if (IsGbbMode()) {
+                MainSystemQuestSides* sides = reinterpret_cast<MainSystemQuestSides*>(g_1415681b8);
+                if (sides) {
+                    Mob* mob = GetMob(local);
+                    if (mob) {
+                        owner = sides->sub_14080dba0(mob->GetQuestCastValue());
+                        if (owner < 0) owner = NETWORK_LOAD->sub_1401fd680();
+                    }
+                }
+            }
+            control = owner != local ? 3 : 1;
+            if (Func156360()) control = 0;
+            m_loadOwners536c[index] = owner;
+        }
+        m_loadPlayers53a4[index].m_control14 = control;
+        MainSystemPlayer* to = &m_session7c.m_players64[index];
+        *to = m_loadPlayers53a4[index];
+        sub_14016c060(index, to);
+        {
+            MonitorLock lock(m_monitor);
+            ADD_JOB(0, JobLoadPlayer, slot);
+        }
+        return control;
+    }
+    return 1;
 }
 
 }  // namespace Core

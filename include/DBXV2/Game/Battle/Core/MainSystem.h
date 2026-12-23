@@ -225,7 +225,7 @@ struct MainSystemPlayer {
     int m_costume04;
     unsigned char m_pad08[0x08];
     int m_partSet10;           // -1: none
-    unsigned char m_pad14[0x04];
+    int m_control14;           // who controls it: 1 this machine, 3 another one (GUESS)
     int m_side18;
     unsigned char m_flags1c;   // bit 0: no file to load (GUESS)
     unsigned char m_pad1d[0x03];
@@ -271,7 +271,8 @@ struct MainSystemSession {
     int m_value50;
     unsigned char m_pad54[0x10];
     MainSystemPlayer m_players64[14];
-    unsigned char m_pad1b84[0x18];
+    int m_local1b84;          // player of this machine (GUESS)
+    unsigned char m_pad1b88[0x14];
 };
 static_assert(sizeof(MainSystemSession) == 0x1b9c, "MainSystemSession size");
 
@@ -473,7 +474,17 @@ public:
     void JobSyncEnd(Job::HandlePrefix* job);  // 0x140167870
     void JobSyncFail(Job::HandlePrefix* job); // 0x140167b70
     void JobInitWait(Job::HandlePrefix* job); // 0x140167f40
-    void sub_140169d10(int index, MainSystemPlayer* player);// 0x140169d10
+    int LoadPlayer(int index, const MainSystemPlayer* player);  // 0x140169d10
+    void ChangeBody(int from, int to);        // 0x140158de0
+    void Job167990(Job::HandlePrefix* job);   // 0x140167990
+    void Job167CE0(Job::HandlePrefix* job);   // 0x140167ce0
+    void Job1680F0(Job::HandlePrefix* job);   // 0x1401680f0
+    void JobLoadPlayer(Job::HandlePrefix* job);  // 0x14016d900
+    void sub_14015b110();                     // 0x14015b110
+    void sub_14016be90();                     // 0x14016be90
+    void sub_14016c060(int index, const MainSystemPlayer* player);  // 0x14016c060
+    int sub_140169cf0(int index);             // 0x140169cf0
+    void ShowEveryone();
     Mob* GetPauseMob();                       // 0x14015d0c0
     void EndSsp();                        // 0x140164830
     int IsPauseBlocked();                     // 0x1401650a0
@@ -589,7 +600,13 @@ public:
     MainSystemSub4DC8 m_sub4dc8;       // +0x4dc8
     unsigned char m_pad4dd0[0x120];    // +0x4dd0..+0x4eef
     MainSystemSub4EF0 m_sub4ef0;       // +0x4ef0
-    unsigned char m_pad4ef8[0x2008];   // +0x4ef8..+0x6eff
+    unsigned char m_pad4ef8[0x4c];     // +0x4ef8..+0x4f43
+    int m_loadIndices4f44[14];         // +0x4f44, given to the jobs that load the fighters
+    unsigned char m_pad4f7c[0x3f0];    // +0x4f7c..+0x536b
+    int m_loadOwners536c[14];          // +0x536c (GUESS: name)
+    MainSystemPlayer m_loadPlayers53a4[14];  // +0x53a4, fighters that are being loaded
+    int m_loading6ec4[14];             // +0x6ec4, 1 once it began
+    unsigned char m_pad6efc[0x04];     // +0x6efc
     void* m_world6f00;                 // +0x6f00
     void* m_arg6f08;                   // +0x6f08
     Common::IJobSectionCallback* m_callback6f10;  // +0x6f10
@@ -632,7 +649,8 @@ public:
     int m_valued564;                   // +0xd564
     int m_drawJobsd568;                // +0xd568
     int m_readyd56c[14];               // +0xd56c
-    unsigned char m_padd5a4[0x3c];     // +0xd5a4..+0xd5df
+    int m_kindsd5a4[14];               // +0xd5a4, shown by the HUD part at 0x1ba70 (GUESS)
+    unsigned char m_padd5dc[0x04];     // +0xd5dc
     MainSystemSubD5E0 m_subd5e0;       // +0xd5e0
     unsigned char m_padd5e8[0x1dd0];   // +0xd5e8..+0xf3b7
     MainSystemSubF3B8 m_subf3b8;       // +0xf3b8

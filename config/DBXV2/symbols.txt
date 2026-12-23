@@ -6376,7 +6376,7 @@
 0x140158920 0x53 ?OnReset@MainSystem@Core@Battle@Game@XG@@SAXXZ kind=func
 0x140158980 0x14d sub_140158980 kind=func
 0x140158ad0 0x30c ?JobLoadReplace@MainSystem@Core@Battle@Game@XG@@QEAAXPEAUHandlePrefix@Job@5@@Z kind=func
-0x140158de0 0x8b ChangeBody kind=func  # medium
+0x140158de0 0x8b ?ChangeBody@MainSystem@Core@Battle@Game@XG@@QEAAXHH@Z kind=func
 0x140158e6b 0xe62 frag_140158e6b kind=frag
 0x140159ccd 0x20 frag_140159ccd kind=frag
 0x140159cf0 0xdc3 OnBattleCreateChar kind=func  # medium
@@ -6556,12 +6556,12 @@
 0x140166fd0 0x651 ?JobInit@MainSystem@Core@Battle@Game@XG@@QEAAXPEAUHandlePrefix@Job@5@@Z kind=func
 0x140167630 0xc4 ?JobSync@MainSystem@Core@Battle@Game@XG@@QEAAXPEAUHandlePrefix@Job@5@@Z kind=func
 0x140167700 0x168 ?JobSyncWait@MainSystem@Core@Battle@Game@XG@@QEAAXPEAUHandlePrefix@Job@5@@Z kind=func
-0x140167870 0x117 sub_140167870 kind=func
+0x140167870 0x117 ?JobSyncEnd@MainSystem@Core@Battle@Game@XG@@QEAAXPEAUHandlePrefix@Job@5@@Z kind=func
 0x140167990 0x107 sub_140167990 kind=func
 0x140167aa0 0xd0 sub_140167aa0 kind=func
-0x140167b70 0x16d sub_140167b70 kind=func
+0x140167b70 0x16d ?JobSyncFail@MainSystem@Core@Battle@Game@XG@@QEAAXPEAUHandlePrefix@Job@5@@Z kind=func
 0x140167ce0 0x25a sub_140167ce0 kind=func
-0x140167f40 0x1b0 sub_140167f40 kind=func
+0x140167f40 0x1b0 ?JobInitWait@MainSystem@Core@Battle@Game@XG@@QEAAXPEAUHandlePrefix@Job@5@@Z kind=func
 0x1401680f0 0x303 sub_1401680f0 kind=func
 0x140168400 0x1b0 sub_140168400 kind=func
 0x1401685b0 0x3e5 sub_1401685b0 kind=func
@@ -6580,7 +6580,7 @@
 0x140169cb0 0x16 sub_140169cb0 kind=leaf
 0x140169cd0 0x1b sub_140169cd0 kind=leaf
 0x140169cf0 0x16 sub_140169cf0 kind=leaf
-0x140169d10 0x31e nt_ki_blast_type_140169D10 kind=func  # guess
+0x140169d10 0x31e ?LoadPlayer@MainSystem@Core@Battle@Game@XG@@QEAAHHPEBUMainSystemPlayer@2345@@Z kind=func
 0x14016a030 0x3f sub_14016a030 kind=func
 0x14016a070 0x2c1 sub_14016a070 kind=func
 0x14016a340 0x424 sub_14016a340 kind=func
