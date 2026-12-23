@@ -1,6 +1,12 @@
 #include "Drv/ActionMap.h"
 #include "XG/Heap.h"
 
+// Called in retail, not expanded.
+extern template int std::string::compare(const std::string&) const noexcept;
+extern template std::pair<std::map<std::string, XG::Drv::Action*>::iterator, bool>
+std::map<std::string, XG::Drv::Action*>::_Try_emplace<std::string>(std::string&&);
+extern template void std::vector<XG::Drv::IAction*>::push_back(XG::Drv::IAction* const&);
+
 namespace XG {
 namespace Drv {
 
@@ -63,8 +69,8 @@ void ActionMap::Update(float delta) {
 
 void ActionMap::Collect(std::vector<IAction*>& out) {
     out.clear();
-    for (std::map<std::string, Action*>::iterator it = m_actions.begin(); it != m_actions.end(); ++it) {
-        out.push_back(it->second);
+    for (const auto& entry : m_actions) {
+        out.push_back(entry.second);
     }
 }
 
