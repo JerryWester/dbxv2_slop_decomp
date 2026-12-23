@@ -11,10 +11,13 @@ namespace XG {
 class SecondaryAction;
 class SecondaryBody;
 class SecondaryConstraint;
+struct SecondaryActionParam;
 struct SecondaryConstraintParam;
 
 namespace Game {
 namespace Common {
+
+struct ScdChunk;
 
 // The same object as SecondaryBody, for units that include Chara.h only.
 struct CharaPartBody {
@@ -51,6 +54,24 @@ struct CharaAttachPhysics : CharaPartModel {
     void Func53C0(float rate, int arg);                      // 0x1403553c0
     void Func5C80(int arg);                                  // 0x140355c80
     void Func7600(int arg);                                  // 0x140357600
+
+    // The readers of one kind of chunk each, see ScdFile.h; those of version 1 have
+    // a 1_ in their name. They return 0 if a node or kind does not exist.
+    int ReadBody0(const ScdChunk* chunk, int swap, int deferred);  // 0x140353c90
+    int ReadBody1(const ScdChunk* chunk, int swap, int deferred);  // 0x1403540c0
+    int ReadBody1_0(const ScdChunk* chunk, int swap, int deferred);  // 0x140350a70
+    int ReadBody1_1(const ScdChunk* chunk, int swap, int deferred);  // 0x140350ec0
+    int ReadBody1_2(const ScdChunk* chunk, int swap, int deferred);  // 0x1403512b0
+    int ReadBody1_3(const ScdChunk* chunk, int swap, int deferred);  // 0x1403516f0
+    int ReadBody1_4(const ScdChunk* chunk, int swap, int deferred);  // 0x140351b30
+    int ReadBody1_5(const ScdChunk* chunk, int swap, int deferred);  // 0x140351f90
+    int ReadJoint0(const ScdChunk* chunk, int swap, int deferred);  // 0x1403523a0
+    int ReadJoint1(const ScdChunk* chunk, int swap, int deferred);  // 0x140352c30
+    int ReadJoint2(const ScdChunk* chunk, int swap, int deferred);  // 0x140353450
+    int ReadForce0(const ScdChunk* chunk, int swap, int deferred);  // 0x140350750
+
+    // Joins the bodies of two nodes by a force; not in the binary on its own.
+    SecondaryAction* AddAction(int node_a, int node_b, const SecondaryActionParam* param, int deferred);
 
     int GetBodyNum() const { return static_cast<int>(m_bodies.size()); }
     // GUESS: name.

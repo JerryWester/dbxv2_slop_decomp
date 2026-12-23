@@ -25,12 +25,37 @@ public:
     virtual void OnConstraintRemoved(unsigned int id) {}
 };
 
-// What a SecondaryConstraint is made from, as far as it is used here.
+// What a SecondaryConstraint is made from. The numbers after `limit` depend on
+// the kind; see Game/Common/ScdFile.h.
 struct SecondaryConstraintParam {
-    int kind;  // 0 to 13
-    unsigned char unknown04[0x1c];
+    int kind;           // 0 to 13; files make 0, 1, 2, 3 and 6
+    float pivot[2][3];  // +0x04, in the space of each body
+    float unknown1c;
     float limit;  // +0x20, the joint breaks above it; 0 for never
+    union {
+        float numbers[6];  // +0x24, kind 1 uses one, kind 2 all
+        struct {           // kind 3 and 6
+            float axis[2][3];         // +0x24
+            float second_axis[2][3];  // +0x3c, at right angles to `axis`
+            float unknown54[4];
+            union {
+                struct {
+                    int unknown64;
+                    float unknown68[4];
+                } kind3;
+                struct {
+                    float unknown64[3];
+                    int unknown70;
+                    int unknown74;
+                    float unknown78[4];
+                    float unknown88;
+                    float unknown8c;
+                } kind6;
+            };
+        };
+    };
 };
+static_assert(sizeof(SecondaryConstraintParam) == 0x90, "SecondaryConstraintParam");
 
 // A joint between two bodies of the secondary motion of a model (RTTI, vtable
 // 0x140fd1780). Like SecondaryAction it works at once or by the command queue

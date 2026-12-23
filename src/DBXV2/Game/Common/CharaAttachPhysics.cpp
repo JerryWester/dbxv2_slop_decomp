@@ -7,6 +7,7 @@
 
 #include "Eva/Skeleton.h"
 #include "Game/Battle/FpfMath.h"
+#include "Game/Common/ScdFile.h"
 #include "XG/HeapManager.h"
 #include "XG/SecondaryAction.h"
 #include "XG/SecondaryBody.h"
@@ -23,36 +24,6 @@ void InvertMatrix(EmMatrix* out, const EmMatrix* matrix);  // 0x140096320
 }
 
 namespace Common {
-
-// A file of secondary motion: chunks that follow each other up to "END0".
-// With `m_swap` all numbers are big-endian.
-struct ScdHeader {
-    char m_magic[4];
-    unsigned char m_unknown4[2];
-    unsigned char m_version;  // +0x6
-    unsigned char m_unknown7;
-    unsigned char m_swap;  // +0x8, bit 0
-    unsigned char m_unknown9[7];
-};
-struct ScdChunk {
-    unsigned int m_tag;
-    unsigned int m_size;  // to the next chunk
-    unsigned char m_data[8];
-};
-
-// Each makes the parts of one kind of chunk.
-void sub_140350750(CharaAttachPhysics* self, const ScdChunk* chunk, int swap, int deferred);
-void sub_140350a70(CharaAttachPhysics* self, const ScdChunk* chunk, int swap, int deferred);
-void sub_140350ec0(CharaAttachPhysics* self, const ScdChunk* chunk, int swap, int deferred);
-void sub_1403512b0(CharaAttachPhysics* self, const ScdChunk* chunk, int swap, int deferred);
-void sub_1403516f0(CharaAttachPhysics* self, const ScdChunk* chunk, int swap, int deferred);
-void sub_140351b30(CharaAttachPhysics* self, const ScdChunk* chunk, int swap, int deferred);
-void sub_140351f90(CharaAttachPhysics* self, const ScdChunk* chunk, int swap, int deferred);
-void sub_1403523a0(CharaAttachPhysics* self, const ScdChunk* chunk, int swap, int deferred);
-void sub_140352c30(CharaAttachPhysics* self, const ScdChunk* chunk, int swap, int deferred);
-void sub_140353450(CharaAttachPhysics* self, const ScdChunk* chunk, int swap, int deferred);
-void sub_140353c90(CharaAttachPhysics* self, const ScdChunk* chunk, int swap, int deferred);
-void sub_1403540c0(CharaAttachPhysics* self, const ScdChunk* chunk, int swap, int deferred);
 
 namespace {
 
@@ -198,65 +169,65 @@ void CharaAttachPhysics::GetWorldMatrix(EmMatrix* out, const EmMatrix* node) con
 
 int CharaAttachPhysics::Setup(const void* data, float scale, int deferred) {
     const ScdHeader* header = static_cast<const ScdHeader*>(data);
-    if (strncmp(header->m_magic, "#SCD", 4) != 0) return 0;
-    const int swap = header->m_swap & 1;
-    const int version = header->m_version;
+    if (strncmp(header->magic, "#SCD", 4) != 0) return 0;
+    const int swap = header->swap & 1;
+    const int version = header->version;
     m_unknown100 = 10.0f;
     m_scale = scale;
     m_inverse_scale = 1.0f / scale;
     const ScdChunk* chunk = reinterpret_cast<const ScdChunk*>(header + 1);
     for (;;) {
-        switch (chunk->m_tag) {
+        switch (chunk->tag) {
             case '0DNE':
                 return 1;
             case '0GFC':
-                m_unknown100 = ReadFloat(chunk->m_data, swap);
+                m_unknown100 = ReadFloat(&static_cast<const ScdConfig*>(chunk)->unknown08, swap);
                 m_unknown104 = 0.0f;
                 break;
             case '1GFC':
-                m_unknown100 = ReadFloat(chunk->m_data, swap);
-                m_unknown104 = ReadFloat(chunk->m_data + 4, swap);
+                m_unknown100 = ReadFloat(&static_cast<const ScdConfig*>(chunk)->unknown08, swap);
+                m_unknown104 = ReadFloat(&static_cast<const ScdConfig*>(chunk)->unknown0c, swap);
                 break;
             case '0YDB':
                 if (version != 1) {
-                    sub_140353c90(this, chunk, swap, deferred);
+                    ReadBody0(chunk, swap, deferred);
                 } else {
-                    sub_140350a70(this, chunk, swap, deferred);
+                    ReadBody1_0(chunk, swap, deferred);
                 }
                 break;
             case '1YDB':
                 if (version != 1) {
-                    sub_1403540c0(this, chunk, swap, deferred);
+                    ReadBody1(chunk, swap, deferred);
                 } else {
-                    sub_140350ec0(this, chunk, swap, deferred);
+                    ReadBody1_1(chunk, swap, deferred);
                 }
                 break;
             case '2YDB':
-                if (version == 1) sub_1403512b0(this, chunk, swap, deferred);
+                if (version == 1) ReadBody1_2(chunk, swap, deferred);
                 break;
             case '3YDB':
-                if (version == 1) sub_1403516f0(this, chunk, swap, deferred);
+                if (version == 1) ReadBody1_3(chunk, swap, deferred);
                 break;
             case '4YDB':
-                if (version == 1) sub_140351b30(this, chunk, swap, deferred);
+                if (version == 1) ReadBody1_4(chunk, swap, deferred);
                 break;
             case '5YDB':
-                if (version == 1) sub_140351f90(this, chunk, swap, deferred);
+                if (version == 1) ReadBody1_5(chunk, swap, deferred);
                 break;
             case '0RSC':
-                sub_1403523a0(this, chunk, swap, deferred);
+                ReadJoint0(chunk, swap, deferred);
                 break;
             case '1RSC':
-                sub_140352c30(this, chunk, swap, deferred);
+                ReadJoint1(chunk, swap, deferred);
                 break;
             case '2RSC':
-                sub_140353450(this, chunk, swap, deferred);
+                ReadJoint2(chunk, swap, deferred);
                 break;
             case '0TCA':
-                sub_140350750(this, chunk, swap, deferred);
+                ReadForce0(chunk, swap, deferred);
                 break;
         }
-        chunk = reinterpret_cast<const ScdChunk*>(reinterpret_cast<const char*>(chunk) + ReadSize(chunk->m_size, swap));
+        chunk = reinterpret_cast<const ScdChunk*>(reinterpret_cast<const char*>(chunk) + ReadSize(chunk->size, swap));
     }
 }
 

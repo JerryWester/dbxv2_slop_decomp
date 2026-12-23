@@ -15430,6 +15430,22 @@ discoveries = ["#1878: the first argument of SecondaryBody::Create after this is
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Common/CharaAttachPhysicsFile"
+band = 3
+reason = "Twelve readers of file chunks with loops, unrolled byte swaps and vector arithmetic (#1880)"
+deferred_reason = "The bodies and joints differ in the operand order of the multiplications with the scale, the register of a zero and the order of the parts of a cross product; the first force reader in the place of one register copy before the growth of a vector. Four forms of the multiplication gave no change."
+scope_reviewed = true
+layout_known = true
+scope_notes = "Found by the calls of CharaAttachPhysics::Setup, one for each tag of the file; 0x1403093f0 maps the kind of motion for these readers only, but lies in another source file (#1880)."
+scope_functions = ["0x140350750", "0x140350a70", "0x140350ec0", "0x1403512b0", "0x1403516f0", "0x140351b30", "0x140351f90", "0x1403523a0", "0x140352c30", "0x140353450", "0x140353c90", "0x1403540c0"]
+class_recovery = "partial"
+recovery_notes = "The layouts of all chunks are read off the readers; most numbers have no proven meaning yet (#1880)."
+behavior = "Reads the body, joint and force chunks of a secondary motion file (#SCD) and makes the parts; Game/Common/ScdFile.h describes the format."
+elapsed_hours = 0.22
+discoveries = ["The byte swap is written with shifts and masks: cl 19.16 folds it to bswap after unrolling, so long loops are unrolled in part (by a divisor of the count) as in the game; _byteswap_ulong unrolls them completely.", "The seven sizes of a shape are cleared as integers (movdqu).", "Version 1 has body chunks BDY0 to BDY5, any other version BDY0 and BDY1 with one common layout."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/EditComment"
 band = 4
 reason = "#459 implements untouched lifetime source: ordinary destructor452/deleting wrapper60 match512/512 bytes on canonical-v141 attempt2. Band4 covers newly named pending update1432 (99-byte head plus1333 chained fragments), draw74 and event23, rather than incorrectly carrying the completed lifetime band3 into expanded scope."

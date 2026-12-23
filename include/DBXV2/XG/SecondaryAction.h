@@ -19,10 +19,14 @@ struct MapActionTable {
     MapActionId Remove(SecondaryHavokAction* action);  // 0x140cab3c0
 };
 
-// What a SecondaryAction is made from. Only the kind is known here.
+// What a SecondaryAction is made from. See Game/Common/ScdFile.h.
 struct SecondaryActionParam {
-    int kind;  // only 0 exists
-    float unknown04[11];
+    int kind;            // only 0 exists
+    float unknown04[7];  // length
+    float unknown20;
+    float unknown24;
+    int unknown28;
+    int unknown2c;
 };
 static_assert(sizeof(SecondaryActionParam) == 0x30, "copied extent");
 

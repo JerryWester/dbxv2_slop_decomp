@@ -261,6 +261,16 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Common/CharaAttachPhysicsFile"
+complete = false
+functions = [
+  "0x140350750", "0x140350a70", "0x140350ec0",
+  "0x1403512b0", "0x1403516f0", "0x140351b30", "0x140351f90",
+  "0x1403523a0", "0x140352c30", "0x140353450", "0x140353c90",
+  "0x1403540c0",
+]
+
+[[unit]]
 name = "Game/Common/CharaCustomDefault"
 functions = [
   "0x1402c5da0", "0x1402c5dd0", "0x1402c5e00", "0x1402c5e10",

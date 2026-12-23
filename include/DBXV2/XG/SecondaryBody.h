@@ -21,6 +21,42 @@ struct BodyHandle {
     unsigned int value;
 };
 
+// What a SecondaryBody is made from: its shape and its other properties, both
+// with the lengths of the world. GUESS: names; see Game/Common/ScdFile.h.
+struct SecondaryBodyShape {
+    SecondaryBodyShape() {
+        for (int i = 0; i < 7; ++i) words[i] = 0;
+    }
+
+    int kind;  // 1 to 4
+    float offset[3];
+    float rotation[3];
+    float radius;   // +0x1c
+    union {         // +0x20
+        float size[7];
+        int words[7];
+    };
+};
+static_assert(sizeof(SecondaryBodyShape) == 0x3c, "SecondaryBodyShape");
+struct SecondaryBodyParam {
+    SecondaryBodyParam() : motion(0), unknown24(0), unknown28(0) {}
+
+    int motion;  // see MapPhysicsWorld::GetMotionType
+    int unknown04;
+    int unknown08;
+    float mass;  // +0x0c
+    float unknown10[4];
+    float unknown20;
+    int unknown24;
+    int unknown28;
+    float unknown2c[4];
+    float unknown3c[3];  // length
+    float unknown48;
+    float unknown4c;
+    float unknown50;
+};
+static_assert(sizeof(SecondaryBodyParam) == 0x54, "SecondaryBodyParam");
+
 // One part of the secondary motion of a model, moved by a body of the physics
 // world. The class name comes from the RTTI of its command functor (vtable
 // 0x140fd15f8); all other names are GUESSES. Functions with `deferred` act at
