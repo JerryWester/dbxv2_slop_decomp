@@ -36,7 +36,7 @@ struct Dm2LocalView {
 struct Dm2BattleMgr {
     void ResetArea();                          // sub_140153ae0
     void SetAreaShot(int index, void* shot);   // sub_140157fc0
-    int AreHostile(int a, int b);              // sub_140156480
+    int IsSameSide(int a, int b);              // sub_140156480, 1 for the same side or the same fighter
     int CheckPair(int a, int b);               // sub_140156210
     Mob* GetMob(int index) { return static_cast<unsigned int>(index) < 14 ? m_mobs3a58[index] : nullptr; }
 

@@ -14,7 +14,7 @@ namespace Battle {
 // fields). Size: 0x28 bytes.
 //
 // - OnEnter notifies boss-wakeup events (0x1401793e0 / 0x1401794a0) to nearby
-//   locked-on hostile Mobs (0..13 within Mob+0x1a4 distSq) when boss guard-
+//   Mobs of its own side that aim at it (0..13 within Mob+0x1a4 distSq) when boss guard-
 //   broken, then plays wakeup BAC:
 //     face-up (Mob+0x8c == 1): 0x53 (ground) / 0xca (forced hover)
 //     face-down (otherwise):   0x54 (ground) / 0xcb (forced hover)

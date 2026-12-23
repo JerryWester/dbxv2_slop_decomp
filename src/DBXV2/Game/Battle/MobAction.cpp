@@ -4628,7 +4628,7 @@ void MobAction::vf21() {
                 sub_1400c9a20(ViewOf(this), 1, 0);
             }
         } else if (type == 0x0f) {
-            // Damage that the fighters of the other side take when the others move again.
+            // Damage that this fighter and the others of its side take when the fighters next move on (UpdateMobs).
             if (IsStarting(trig)) {
                 const float damage = item->m_param0c;
                 if (damage > 0.0f) {

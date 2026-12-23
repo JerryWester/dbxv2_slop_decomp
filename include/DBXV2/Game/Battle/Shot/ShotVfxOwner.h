@@ -411,9 +411,10 @@ public:
     BsaRunner();                                                                    // 0x140254550
     ~BsaRunner();                                                                   // 0x140254820
 
-    // Ends the entry and starts the one that follows it, if there is one. Bit
-    // 0 of the argument stops the shot, bit 1 too if the entry allows it, bit
-    // 2 takes the entry that a hit has asked for.
+    // Ends the entry and starts the one that follows it, if there is one, else
+    // the shot is over. Bit 0 of the argument stops the shot at once, bit 1 too
+    // if it is a beam from its start (runner flag 0x80000), bit 2 takes
+    // m_nextEntry28a first. The shot of another machine waits for that one.
     void Cancel(int arg);                                                           // 0x140254c80
     void Deactivate();                                                              // 0x140254ee0
     void OnEvent03(int type, short node, int effect);                               // 0x1402550d0

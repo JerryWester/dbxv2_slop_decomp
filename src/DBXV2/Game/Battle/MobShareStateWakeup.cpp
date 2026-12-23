@@ -42,7 +42,7 @@ extern void* g_battleMgr1415681c0;                                  // 0x1415681
 
 void NotifyBossWakeup(void* mgr, int mobIdx);                       // 0x1401793e0
 Mob* GetBattleMobBySlot(int slot);                                  // 0x1402799e0
-int BattleMgrAreHostile(void* mgr, int idxA, int idxB);             // 0x140156480
+int BattleMgrIsSameSide(void* mgr, int idxA, int idxB);             // 0x140156480, 1 for the same side
 void NotifyPlayerBossWakeup(void* mgr, int mobIdx);                 // 0x1401794a0
 int IsMobRemote(Mob* mob);                                          // 0x1400d02d0
 uint64_t MobGetStatusFlags(Mob* mob);                               // 0x1400c8b00
@@ -117,7 +117,7 @@ void MobShareStateWakeup::OnEnter() {
             void* battleMgr = g_battleMgr1415681c0;
             Mob* other = GetBattleMobBySlot(i);
             if (m_mob08 != other && other != nullptr &&
-                BattleMgrAreHostile(battleMgr, MobIndex44(m_mob08), MobIndex44(other)) != 0) {
+                BattleMgrIsSameSide(battleMgr, MobIndex44(m_mob08), MobIndex44(other)) != 0) {
                 Mob* self = m_mob08;
                 Eva::EmVector diff;
                 diff.v = _mm_sub_ps(self->GetPos1a70().v, other->GetPos1a70().v);

@@ -124,7 +124,7 @@ int MobShareStateExSkillDm2Brg::CollectSpawnPoints() {
     if (mgr != nullptr && target == nullptr) {
         for (int i = 0; i < 14; ++i) {
             Mob* mob = mgr->GetMob(i);
-            if (mob != nullptr && mgr->AreHostile(m_mob08->GetIndex(), mob->GetIndex()) == 0) {
+            if (mob != nullptr && mgr->IsSameSide(m_mob08->GetIndex(), mob->GetIndex()) == 0) {
                 if (mgr->CheckPair(m_mob08->GetIndex(), mgr->m_mobs3a58[i]->GetIndex()) != 0) {
                     target = mgr->m_mobs3a58[i];
                 }
