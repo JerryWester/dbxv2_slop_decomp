@@ -8724,6 +8724,7 @@ module = "DBXV2"
 name = "Game/Lobby/AIBehaviorAction"
 band = 2
 reason = "Issue #1761: the lobby AI behaviour that plays one action, with its base IAiBehavior. 7/8 exact."
+deferred_reason = "#2235: Teleport has every instruction of retail in the right order and size; only the registers of the sum of the rows (xmm3), the third row (xmm5) and the cosine (xmm4) are exchanged. Try again when another function that turns a constant direction by a yaw becomes exact."
 scope_reviewed = true
 layout_known = true
 scope_notes = "Constructor, both deleting destructors, slot 1 of vtable 0x14109cb00 and the four steps 0x140480ba0, 0x140480d90, 0x140480de0 and 0x140480f10. Slot 2 is the folded 0x140088800. The functions of std::function around them (0x140480830, 0x140480b30..0x140480b90) are STL instances and not listed. 0x140480f10 had the name of a constructor of AIBehaviorFw in the symbol map; it is the last step of this class."
@@ -8732,7 +8733,7 @@ recovery_notes = "Layout: a word at +0x08 that these functions only clear, the c
 behavior = "Lets an AI character of the lobby play an action: releases its stick and buttons, turns it to the ordered angle, plays the action and changes its state; action 0x15 first sends the character to the ordered place (state 0x12). Actions 0x1c, 0x1d, 0x1f, 0x20, 0x5d and 0x61 are waited for, after the last two the character goes to state 1."
 elapsed_hours = 0.5
 iterations = 9
-discoveries = ["ILobbyChara 0x14048c470 gets a place and a direction here, so its parameters, called forward and up, are most likely the target of the teleport.", "The destructor of the class is implicit: the deleting destructor does not store the vtable of the class."]
+discoveries = ["ILobbyChara 0x14048c470 gets a place and a direction here, so its parameters, called forward and up, are most likely the target of the teleport.", "The destructor of the class is implicit: the deleting destructor does not store the vtable of the class.", "#2235 (0.1 h, 4 compiles): Teleport with the helpers of functions that are exact elsewhere got worse, 60% instead of 80%: RotateY(vector by value, angle) as in Battle/MobStateUtil with the sine or the cosine first, a RotationY matrix with the vector transformed in place, and the sum of the rows built step by step."]
 scope_functions = ["0x140480950", "0x1404809c0", "0x140480a30", "0x140480a70", "0x140480ba0", "0x140480d90", "0x140480de0", "0x140480f10"]
 
 [[unit]]
