@@ -27,6 +27,7 @@ public:
     void sub_1402b1060(unsigned int slot, int entry, float value);  // factory; forwarded return contract unrecovered
     void sub_1402b1180();                                         // stop
     int sub_1401d0e60();                                          // loaded; folded, unread
+    int GetState() const { return m_state554; }
 
 private:
     typedef void (CmnDemoPlayer::*JobCallback)(Job::HandlePrefix*);

@@ -2246,6 +2246,23 @@ deferred_reason = "12/16 exact. Release and Setup: retail keeps a counter that g
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Common/CmnDemoRender"
+band = 4
+reason = "constructor of 0x55b bytes with the whole post effect state, four jobs and the render pass (#2049)"
+deferred_reason = "Save: same operations, 88 % of the instructions agree without registers and offsets. Retail gives the null of the getter for the player's member a move of its own and tests again, ours goes straight to the exit; four forms of the getter give the same code. CutTexture::Update (#2035) has the same difference."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x1402b3800", "0x1402b3d70", "0x1402b3f10", "0x1402b3f50", "0x1402b4030", "0x1402b40a0", "0x1402b4190", "0x1402b4360", "0x1402b44e0", "0x1402b4540", "0x1402b4720", "0x1402b4770"]
+scope_notes = "All functions between 0x1402b3800 and CmnDemoStage. CmnDemoRenderLayoutFixer has only its deleting destructor, so it has no unit of its own. The callers in CmnDemoPlayer (0x1402b06c0, 0x1402b2490) were not read, only the places of their calls."
+class_recovery = "partial"
+recovery_notes = "RTTI names and bases, Job::Helper first. Size 0x380 from the last member. Unknown: the 32 pointers at +0x20, which are only cleared here, and what the numbers of the scene's procedures stand for. m_isEnabled is set elsewhere. Method names are guesses."
+behavior = "Keeps the eight draw procedures of the scene and the shadow callback and puts them back when it is destroyed. Start sets up the render pass; a job waits until the scene is ready and then registers the jobs that update, draw and finish it. Save keeps the post effect state, the color filter and the three light directions, Restore writes them back."
+elapsed_hours = 0.4
+iterations = 6
+discoveries = ["The name GetPadIndex@CAccount in the call list is a folded 4 byte getter, called on the cutscene system; no account code is involved.", "GameRenderPass::FinalizeSSPL and FinalizeDynToonLight are called as exports at all five places in DBXV2, so their bodies are now visible only inside the render pass.", "PostFxState_Yebis sets the flag at 0x00 before the one at 0x0a; the constructor here shows the order."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Common/FileRequestList"
 band = 2
 reason = "#542 historical per-class evidence; functions now compile under Game/Common/FileRequestManager. Previous class-scope measurements/claims retained below."

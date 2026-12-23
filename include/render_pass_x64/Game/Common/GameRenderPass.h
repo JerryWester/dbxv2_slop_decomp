@@ -165,17 +165,9 @@ public:
     void InitializeDynToonRenderer();
     void FinalizeDynToonRenderer();
     void InitializeDynToonLight();
-    void FinalizeDynToonLight() {
-        m_dyntoon_light_initialized = 0;
-        SceneDynToonLightManager* manager = SceneDynToonLightManager::GetInstancePtr();
-        if (manager && manager->IsInitialized()) manager->Finalize();
-    }
+    void FinalizeDynToonLight();
     void InitializeSSPL();
-    void FinalizeSSPL() {
-        m_sspl_initialized = 0;
-        SceneSSPLManager* manager = SceneSSPLManager::GetInstancePtr();
-        if (manager && manager->IsInitialized()) manager->Finalize();
-    }
+    void FinalizeSSPL();
     void InitializePostFx(float frame_rate, unsigned int flags);
     void FinalizePostFx();
     void InitializePortrait();
@@ -291,6 +283,21 @@ private:
     DynamicResolutionMgr m_dynamic_resolution_mgr;                   // 0x1550
     NGGDesc m_ngg_desc;                                              // 0x18e8
 };
+
+// Expanded in the render pass itself. DBXV2 calls the exports at all five sites.
+#ifdef RENDERPASS_EXPORTS
+inline void GameRenderPass::FinalizeDynToonLight() {
+    m_dyntoon_light_initialized = 0;
+    SceneDynToonLightManager* manager = SceneDynToonLightManager::GetInstancePtr();
+    if (manager && manager->IsInitialized()) manager->Finalize();
+}
+
+inline void GameRenderPass::FinalizeSSPL() {
+    m_sspl_initialized = 0;
+    SceneSSPLManager* manager = SceneSSPLManager::GetInstancePtr();
+    if (manager && manager->IsInitialized()) manager->Finalize();
+}
+#endif
 
 }  // namespace Common
 }  // namespace Game

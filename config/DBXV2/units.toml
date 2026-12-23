@@ -476,6 +476,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Common/CmnDemoRender"
+complete = false
+functions = [
+  "0x1402b3800", "0x1402b3d70", "0x1402b3f10", "0x1402b3f50",
+  "0x1402b4030", "0x1402b40a0", "0x1402b4190", "0x1402b4360",
+  "0x1402b44e0", "0x1402b4540", "0x1402b4720", "0x1402b4770",
+]
+
+[[unit]]
 name = "Game/Common/Message/CTextDrawResource"
 complete = true
 functions = [

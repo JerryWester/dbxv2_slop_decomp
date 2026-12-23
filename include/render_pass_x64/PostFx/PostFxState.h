@@ -126,8 +126,8 @@ struct PostFxState_Yebis {
           u120(1.0f), u124(1.0f), u128(0.0f), u12c(0.0f), u140(0), u144(1.0f), u148(1.0f), u14c(1.0f), u150(0.0f),
           u154(0.5f), u158(0.5f), u15c(0.0f), full_screen_blur_strength(0.0f), unk164(1.0f) {
         std::memset(enables, 0, sizeof(enables));
-        u0a = 1;
         u00 = 1;
+        u0a = 1;
         _mm_storeu_ps(&u50.x, _mm_setr_ps(0.0f, 0.0f, 0.0f, 1.0f));
         ub0.Set(1.0f, 1.0f, 1.0f, 0.0f);
         _mm_storeu_ps(&light_shaft_source_pos.x, _mm_setr_ps(0.0f, 0.0f, 0.0f, 1.0f));
