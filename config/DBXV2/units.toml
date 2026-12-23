@@ -493,6 +493,18 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Common/SceneShaderParam"
+complete = false
+functions = [
+  "0x1402d0320", "0x1402d03b0", "0x1402d03f0", "0x1402d0610",
+  "0x1402d0650", "0x1402d0740", "0x1402d0780", "0x1402d09b0",
+  "0x1402d0a10", "0x1402d0a30", "0x1402d0b20", "0x1402d0b90",
+  "0x1402d0c30", "0x1402d0dc0", "0x1402d0e50", "0x1402d0f50",
+  "0x1402d0f70", "0x1402d0fb0", "0x1402d1040", "0x1402d10f0",
+  "0x1402d1160", "0x1402d11c0", "0x1402d14a0", "0x1402d1510",
+]
+
+[[unit]]
 name = "Game/Common/ScrFade"
 functions = [
   "0x1402c4ff0", "0x1402c5000", "0x1402c5040", "0x1402c5080",

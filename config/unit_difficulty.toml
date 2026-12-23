@@ -1887,6 +1887,21 @@ iterations = 1
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Common/SceneShaderParam"
+band = 4
+reason = "#1884: new unit of 24 functions; the largest (Blend, 0xe5a bytes) is long but plain, the rest are loops over fixed arrays."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1884: the block 0x1402d0320-0x1402d1510. The class goes on after it (LoadSets 0x1402d2370, StartSet of a set 0x1402d2700, Apply 0x1402d2fa0, Clear of a record 0x1402d4300 and of the two info blocks 0x1402d4a50 and 0x1402d4a70); these are declared from their calls and were not read."
+scope_functions = ["0x1402d0320", "0x1402d03b0", "0x1402d03f0", "0x1402d0610", "0x1402d0650", "0x1402d0740", "0x1402d0780", "0x1402d09b0", "0x1402d0a10", "0x1402d0a30", "0x1402d0b20", "0x1402d0b90", "0x1402d0c30", "0x1402d0dc0", "0x1402d0e50", "0x1402d0f50", "0x1402d0f70", "0x1402d0fb0", "0x1402d1040", "0x1402d10f0", "0x1402d1160", "0x1402d11c0", "0x1402d14a0", "0x1402d1510"]
+class_recovery = "partial"
+recovery_notes = "#1884: 18/24 exact. Sizes and offsets of the class, bank, set, layer and record are known; many fields of the record have only their type and offset. Names other than the classes from the RTTI are guesses."
+behavior = "#1884: holds two banks of up to 64 shader parameter records and 32 sets. A set stacks up to ten layers; each layer moves its rate toward a limit, and Update blends the records of the enabled layers into one and applies it to a screen."
+deferred_reason = "#1884: Load (0x22e vs 0x246): the third comparison of the magic checks the size again and reloads the string in ours. GetLayerRates (0xed vs 0xb9): retail reloads m_set in each step and unrolls by four; an out reference gave 0xf1, 0xd0 and 0xdc. MixColor of packed colors (0x185 vs 0x157): retail scales by 255 after the sum, in the order a, r, g, b; going through EmColor or an array gave 0x15b. MixColor of EmColor (same size): registers of the two products exchanged. Update (0x2d2 vs 0x2bf): 1 held in a register, the second loop indexed in retail and by pointer in ours. Blend (0xe5a vs 0xe7e, 651 instructions in both): register of the broadcast rate and the form of the sums at +0xf0 and +0x100. Next step: read the functions after 0x1402d2370 under a claim; they use the same helpers."
+discoveries = ["#1884: Clear of a bank matches when the reset of a set is a forced inline helper that the Clear of the set uses too; a plain inline helper left Clear of the set as a jump.", "#1884: the constructor matches with the same helper; a vector constructor call for the 64 records was the result before.", "#1884: ApplyToAll needs its counter declared before the state manager is fetched; StartSet needs the number of sets in a local before the loop.", "#1884: FindLayerRecord loses its match (0x69 vs 0x67) if it only calls the forced inline search that Update uses, so it keeps its own body."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Common/System/SaveIcon"
 band = 3
 blockers = ["Needs the event comparison helper declaration, state-branch/PMF boundary and job registration context before another attempt; see deferred_reason."]
