@@ -6465,6 +6465,23 @@ discoveries = ["#1988: Job::Helper::Remove is expanded in RemoveJob: the search 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Demo/CamEffect"
+band = 3
+reason = "three small classes with SIMD vectors, the largest update has 0x30d bytes (#2042)"
+deferred_reason = "RotXY Update: same frame size, 82 % of the instructions agree without registers and offsets; retail keeps interest at 0x40 and node and quaternion at 0x30, ours the other way round, and it loads the distance before the angles. MoveP2P Update: same operations; retail stores the position before it loads the target interest, ours loads both targets before the branch."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x140377910", "0x140377930", "0x140377960", "0x140377980", "0x1403779c0", "0x140377b00", "0x140377e10"]
+scope_notes = "ICamEffect and its three derived classes, all their methods. The camera code before 0x140377910 was not read, nor were the callers of the constructors (0x14036ae50, 0x14036b110, 0x14036b3a0)."
+class_recovery = "partial"
+recovery_notes = "RTTI names and vtables of all four classes. Every member is typed by its use; the member names are guesses, and the sizes are those of the last member, the callers that allocate were not read. inline_level 2: the turn around the node is expanded twice."
+behavior = "Camera movements of a cutscene over a number of frames: from point to point while looking at a node of an actor, turning around a node by two angles in degrees at a distance of 0.001 to 65535, or moving position and interest. Each can start at given values or at a saved position and interest. Time runs at 60 frames a second; Update returns 0 once the end is shown."
+elapsed_hours = 0.4
+iterations = 6
+discoveries = ["Interpolate(out, from, to by value, ratio) with a named node gives the exact code of LookP2P: retail works on the returned vector in place."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Demo/CutEffector"
 band = 2
 reason = "#1994: all nine first-slice effect-family functions2028B written, seven normalized exact1804B. Base plus Color/Move/Scale/UV classes, four named-target attachment factories and four virtual updates. CutTexture is a separate later claim."

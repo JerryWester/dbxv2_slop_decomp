@@ -516,6 +516,15 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Demo/CamEffect"
+complete = false
+inline_level = 2
+functions = [
+  "0x140377910", "0x140377930", "0x140377960", "0x140377980",
+  "0x1403779c0", "0x140377b00", "0x140377e10",
+]
+
+[[unit]]
 name = "Game/Demo/CutEffector"
 complete = false
 functions = [
