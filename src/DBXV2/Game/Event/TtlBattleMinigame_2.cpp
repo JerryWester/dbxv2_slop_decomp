@@ -68,7 +68,7 @@ void TtlBattleMinigame_2::Start() {
     TtlBattleLogic* logic = g_141581440;
     TtlBattleSystem* system = g_1415681c0;
     if ((logic->Func918FC0(0) || logic->Func918FC0(1)) && system != nullptr) {
-        if (TtlBattleScene* scene = g_1415681c0->m_scene) scene->m_damage.SetVisible(1);
+        if (TtlBattleScene* scene = g_1415681c0->m_scene) scene->m_damage.SetView(Battle::TtlHudDamage::VIEW_BOARD);
         if (TtlBattleScene* scene = g_1415681c0->m_scene) scene->m_genki.SetVisible(logic->GetSide() == 0);
         CollectTeams();
         TtlBattleLogic* rules = g_141581440;
@@ -112,7 +112,7 @@ void TtlBattleMinigame_2::Update() {
 
 void TtlBattleMinigame_2::Finish() {
     Menu::sub_1408a4a70(0x6a);
-    if (TtlBattleScene* scene = g_1415681c0->m_scene) scene->m_damage.SetVisible(0);
+    if (TtlBattleScene* scene = g_1415681c0->m_scene) scene->m_damage.SetView(Battle::TtlHudDamage::VIEW_TEAMS);
     SetState(nullptr);
 }
 

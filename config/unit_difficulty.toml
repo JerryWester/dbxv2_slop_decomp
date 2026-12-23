@@ -2198,6 +2198,22 @@ deferred_reason = "11/13 exact. SetState (0x122 against 0x11f): other registers 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/TtlHudDamage"
+band = 3
+reason = "16 functions of up to 0x39b bytes: a vector of records, digits and sprites; claim #2039"
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x1408762b0..0x1408771a3, the growth of its vector at 0x140876060 and Clear at 0x140706c30 (folded; symbols.txt had it joined with the next function), from the vtable 0x14111cea0, the callers and the call lists. No function reaches the save system, items or sessions within two levels."
+scope_functions = ["0x140706c30", "0x140876060", "0x1408762b0", "0x1408763b0", "0x1408763e0", "0x140876430", "0x1408767d0", "0x140876900", "0x140876970", "0x1408769a0", "0x1408769b0", "0x140876a80", "0x140876d20", "0x140876e00", "0x140876ef0", "0x140877080"]
+class_recovery = "partial"
+recovery_notes = "The layout and all 16 functions are written. The names are guesses. The view of the class in TtlBattleCommon.h is replaced by the class; its element size is 0x178, HudCockpit.h had 0x180 with the gap before the next member."
+behavior = "The damage numbers of a figure battle: up to six records, each with a figure, the damage up to 99999 as centred digits and a sprite behind them. A record closes after 100 frames and is removed after 110. Its node depends on the team, or in the second view on the place on the board."
+iterations = 8
+discoveries = ["cl at inline_level 2 expands a call with a constant argument sooner: with the part in a variable, GetNode(mob, part) stays a call as in retail, while the calls with a constant are expanded.", "The five digits come from a loop that cl unrolls; written out five times one subtraction moves.", "remove_if with a lambda that takes the record by value, its result in a local, then erase."]
+deferred_reason = "15/16 exact. Show (0x39b against 0x39a): the start value and the start percentage are in each other's registers; values read back from the record and new locals for the limited values gave the same code."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/TtlHudEmotion"
 band = 3
 reason = "16 functions of up to 0x32a bytes: sprites, texts and input; claim #2036"

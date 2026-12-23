@@ -3,6 +3,7 @@
 #include <vector>
 #include "Game/Battle/INetworkEvent.h"
 #include "Game/Battle/TtlHudCommandSkip.h"
+#include "Game/Battle/TtlHudDamage.h"
 #include "Game/Common/Procedure/Single.h"
 #include "Game/Common/TtlFigureAction.h"
 #include "Game/TtlSystemLogicRandom.h"
@@ -81,14 +82,6 @@ public:
 
 private:
     unsigned char m_unk00[8];
-};
-
-class TtlHudDamage {
-public:
-    void SetVisible(int visible);  // folded: 0x140684770
-    void Show(int mob, int damage, int unk2, int unk3, int unk4, int unk5);  // 0x140876430
-    int IsBusy();                  // 0x140876970
-    void Clear();                  // folded: 0x140706c30
 };
 
 // Text in the middle of the screen.
@@ -810,7 +803,7 @@ struct TtlBattleScene {
     Battle::TtlHudCommandSkip m_skip_guide;         // +0x23b10
     unsigned char m_unk23c70[0x40];
     Battle::TtlHudDamage m_damage;                  // +0x23cb0
-    unsigned char m_unk23cb1[0x17f];
+    unsigned char m_unk23e28[8];
     Battle::TtlHudBlocker m_blocker;                // +0x23e30
     unsigned char m_unk23e38[0xb88];
     Battle::TtlHudTimer m_timer;                    // +0x249c0

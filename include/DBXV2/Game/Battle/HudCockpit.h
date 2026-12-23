@@ -26,6 +26,7 @@
 #include "Game/Battle/HudText.h"
 #include "Game/Battle/TtlBtlHudPursuit.h"
 #include "Game/Battle/TtlBtlHudPursuitTimer.h"
+#include "Game/Battle/TtlHudDamage.h"
 #include "Game/Battle/TtlHudEmotion.h"
 #include "XG/Heap.h"
 #include <string>
@@ -173,7 +174,8 @@ struct HudSub_40 { HudSub_40(); ~HudSub_40(); unsigned char m_data[0x90]; };  //
 struct HudSub_41 { HudSub_41(); ~HudSub_41(); unsigned char m_data[0x20]; };  // XG::Game::Battle::TtlHudCommand::TtlHudCommand_ctor_or_dtor_2
 struct HudSub_42 { HudSub_42(); ~HudSub_42(); unsigned char m_data[0x160]; };  // XG::Game::Battle::TtlHudCommandSkip::TtlHudCommandSkip_ctor_or_dtor_2
 struct HudSub_43 { HudSub_43(); ~HudSub_43(); unsigned char m_data[0x40]; };  // XG::Game::Battle::TtlHudCutIn::TtlHudCutIn_ctor_or_dtor_2
-struct HudSub_44 { HudSub_44(); ~HudSub_44(); unsigned char m_data[0x180]; };  // XG::Game::Battle::TtlHudDamage::TtlHudDamage_ctor_or_dtor_2
+typedef TtlHudDamage HudSub_44;
+static_assert(sizeof(HudSub_44) == 0x178, "member size");
 typedef TtlHudEmotion HudSub_45;
 static_assert(sizeof(HudSub_45) == 0x290, "member size");
 struct HudSub_46 { HudSub_46(); ~HudSub_46(); unsigned char m_data[0x480]; };  // XG::Game::Battle::TtlHudTeamGauge::TtlHudTeamGauge_ctor_or_dtor_2
