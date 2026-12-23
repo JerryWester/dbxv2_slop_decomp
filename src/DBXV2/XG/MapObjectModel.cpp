@@ -9,6 +9,8 @@
 #include "XG/VectorTransform.h"
 #include "Game/Battle/FpfMath.h"
 #include "Game/Common/CharaAttachPhysics.h"
+#include "Game/Common/ModelDraw.h"
+#include "Game/Common/ModelRenderer.h"
 
 // Last: a Windows macro in it breaks Job/Helper.h.
 #include "Eva/EmCamera.h"
@@ -49,50 +51,6 @@ struct MapSkeletonMaterialDraw : MapSkeletonDraw {
     Eva::EmMaterialContainer* materials;  // +0x50, drawn instead of those of the models
 };
 
-// The game's own renderer: ModelRenderer with other materials. GUESS: names.
-struct MapMaterialRenderer {
-    struct Source {
-        Eva::EmMaterialContainer* materials;
-    };
-
-    MapMaterialRenderer(Eva::EmDrawContext& context, const EmMatrix& world, int node_num,
-                        const EmMatrix* node_matrices, const EmMatrix* palette, const Source& source)
-        : m_context(context), m_shader_context(*context.GetShaderContext()),
-          m_ge_device_context(*context.GetGeDeviceContext()), m_world(world), m_node_num(node_num),
-          m_node_matrices(node_matrices), m_palette(palette), m_local_world(Eva::EmMathConst::mIdentity),
-          m_culling_view(Eva::EmMathConst::mIdentity), m_culling_frustum(), m_culling_enable(0),
-          m_palette_enable(0) {
-        m_material_enable = m_context.GetMaterialEnable();
-        m_texture_enable = m_context.GetTextureEnable();
-        m_source = &source;
-        m_materials = nullptr;
-        m_instancing = nullptr;
-        memset(&m_culling_frustum, 0, sizeof(m_culling_frustum));
-    }
-    int Visit(const Eva::Model* model);
-    int Visit(const Eva::ModelGeometryGroup* group);
-    void Visit(const Eva::ModelGeometry* geometry);
-    void Visit(const Eva::ModelMeshGroup* group);
-
-    Eva::EmDrawContext& m_context;               // +0x000
-    Eva::EmShaderContext& m_shader_context;      // +0x008
-    Eva::EmGeDeviceContext& m_ge_device_context;  // +0x010
-    EmMatrix m_world;                            // +0x020
-    int m_node_num;                              // +0x060
-    const EmMatrix* m_node_matrices;             // +0x068
-    const EmMatrix* m_palette;                   // +0x070
-    EmMatrix m_local_world;                      // +0x080
-    EmMatrix m_culling_view;                     // +0x0c0
-    Eva::EmFrustum m_culling_frustum;            // +0x100
-    int m_culling_enable;                        // +0x128
-    int m_palette_enable;                        // +0x12c
-    int m_material_enable;                       // +0x130
-    int m_texture_enable;                        // +0x134
-    const Eva::MaterialManager* m_materials;     // +0x138
-    const Eva::InstancedRenderingParam* m_instancing;  // +0x140
-    const Source* m_source;                      // +0x148
-};
-
 // The settings of a material before a pass changed them.
 struct SavedMaterial {
     unsigned char sort_mask;
@@ -104,18 +62,8 @@ struct SavedMaterial {
     int custom;
 };
 
-int sub_1402a8620(MapMaterialRenderer* renderer, const Eva::Model* model);
-int sub_1402a80c0(MapMaterialRenderer* renderer, const Eva::ModelGeometryGroup* group);
-void sub_1402a8a30(MapMaterialRenderer* renderer, const Eva::ModelGeometry* geometry);
-void sub_1402a8710(MapMaterialRenderer* renderer, const Eva::ModelMeshGroup* group);
-inline int MapMaterialRenderer::Visit(const Eva::Model* model) { return sub_1402a8620(this, model); }
-inline int MapMaterialRenderer::Visit(const Eva::ModelGeometryGroup* group) { return sub_1402a80c0(this, group); }
-inline void MapMaterialRenderer::Visit(const Eva::ModelGeometry* geometry) { sub_1402a8a30(this, geometry); }
-inline void MapMaterialRenderer::Visit(const Eva::ModelMeshGroup* group) { sub_1402a8710(this, group); }
-
 // Bodies that are not part of this unit; the names carry the address.
 void sub_140096320(EmMatrix* out, const EmMatrix* matrix);  // general inverse
-void sub_14027b100(Eva::Skeleton* skeleton, const MapSkeletonDraw* draw);
 int sub_140342b10(int kind);  // the bit of a material flag
 int sub_140342b30(Eva::EmDrawContext* context, Eva::EmMaterialContainer* container, int arg3);
 void sub_14031b9d0(MapObjectModel* model, const std::vector<MapModelNode*>& nodes, MapTextureResource* textures,
@@ -173,9 +121,10 @@ inline EmMatrix Multiply(const EmMatrix& a, const EmMatrix& b) {
 
 // The three ways to draw a skeleton.
 int DrawWithMaterials(Eva::Skeleton* skeleton, const MapSkeletonMaterialDraw* draw) {
-    MapMaterialRenderer::Source source = {draw->materials};
-    MapMaterialRenderer renderer(*draw->context, draw->matrix, skeleton->m_node_count, skeleton->m_global_matrices,
-                                 skeleton->m_skin_matrices, source);
+    Game::Common::RendererMaterialSource source = {draw->materials};
+    Game::Common::ModelRenderer<Game::Common::RendererMaterialTraits> renderer(
+        *draw->context, draw->matrix, skeleton->m_node_count, skeleton->m_global_matrices, skeleton->m_skin_matrices,
+        source);
     return Eva::SkeletonWalk::Walk(skeleton, renderer);
 }
 inline int DrawInstances(Eva::Skeleton* skeleton, const MapSkeletonDraw* draw) {
@@ -706,10 +655,7 @@ void MapObjectModel::DrawSkeleton(Eva::EmDrawContext* context, int textures, voi
         draw.matrix = Eva::EmMathConst::mIdentity;
         DrawInstances(skeleton, &draw);
     } else {
-        MapSkeletonDraw draw;
-        draw.context = context;
-        draw.matrix = m_matrix;
-        sub_14027b100(skeleton, &draw);
+        Game::Common::DrawModelShadow(skeleton, Game::Common::ModelShadowParam(context, m_matrix));
     }
     context->GetGeDeviceContext()->SetCullMode(static_cast<Eva::EmCullMode>(2));
 }

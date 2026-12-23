@@ -1,10 +1,12 @@
 #pragma once
 
+#include <cstring>
 #include <unordered_map>
 #include <vector>
 
 #include "Eva/EmDrawContext.h"
 #include "Eva/EmModel.h"
+#include "Game/Common/ModelDraw.h"
 
 namespace XG {
 namespace Eva {
@@ -38,15 +40,21 @@ struct RendererMaterialTraits {
 struct RendererMotionParam {
     typedef std::unordered_map<int, int> MaterialGroups;  // material -> group bits
 
+    RendererMotionParam(const ModelDrawParam::Previous& previous, const std::vector<MaterialGroups>* groups_,
+                        int group_mask_)
+        : prev_world(previous.world), prev_global(previous.global), prev_skin(previous.skin), groups(groups_),
+          part_groups(nullptr), group_mask(group_mask_), unk70(Eva::EmMathConst::mIdentity),
+          prev_local_world(Eva::EmMathConst::mIdentity), unkf0(nullptr) {}
+
     Eva::EmMatrix prev_world;                   // +0x00
     const Eva::EmMatrix* prev_global;           // +0x40
     const Eva::EmMatrix* prev_skin;             // +0x48
     const std::vector<MaterialGroups>* groups;  // +0x50  one per body part
     const MaterialGroups* part_groups;          // +0x58  of the part that is drawn
     int group_mask;                             // +0x60
-    int unk64[3];
-    Eva::EmMatrix unk70;                        // no function of this unit uses it
+    Eva::EmMatrix unk70;                        // the renderer does not use it
     Eva::EmMatrix prev_local_world;             // +0xb0
+    const void* unkf0;                          // the renderer does not use it
 };
 static_assert(offsetof(RendererMotionParam, prev_local_world) == 0xb0, "RendererMotionParam layout");
 
@@ -58,6 +66,37 @@ template <class Traits>
 class ModelRenderer {
 public:
     typedef typename Traits::Tag Tag;
+
+    // For the first kind.
+    ModelRenderer(Eva::EmDrawContext& context, const Eva::EmMatrix& world, int node_count,
+                  const Eva::EmMatrix* node_matrices, const Eva::EmMatrix* palette, RendererMotionParam& motion)
+        : m_context(context), m_shader_context(*context.GetShaderContext()),
+          m_ge_device_context(*context.GetGeDeviceContext()), m_world(world), m_node_count(node_count),
+          m_node_matrices(node_matrices), m_palette(palette), m_local_world(Eva::EmMathConst::mIdentity),
+          m_culling_view(Eva::EmMathConst::mIdentity), m_culling_frustum(), m_culling_enable(0),
+          m_palette_enable(0) {
+        m_material_enable = m_context.GetMaterialEnable();
+        m_texture_enable = m_context.GetTextureEnable();
+        m_motion = &motion;
+        m_materials = nullptr;
+        m_source = nullptr;
+        memset(&m_culling_frustum, 0, sizeof(m_culling_frustum));
+    }
+    // For the second kind.
+    ModelRenderer(Eva::EmDrawContext& context, const Eva::EmMatrix& world, int node_count,
+                  const Eva::EmMatrix* node_matrices, const Eva::EmMatrix* palette, const RendererMaterialSource& source)
+        : m_context(context), m_shader_context(*context.GetShaderContext()),
+          m_ge_device_context(*context.GetGeDeviceContext()), m_world(world), m_node_count(node_count),
+          m_node_matrices(node_matrices), m_palette(palette), m_local_world(Eva::EmMathConst::mIdentity),
+          m_culling_view(Eva::EmMathConst::mIdentity), m_culling_frustum(), m_culling_enable(0),
+          m_palette_enable(0) {
+        m_material_enable = m_context.GetMaterialEnable();
+        m_texture_enable = m_context.GetTextureEnable();
+        m_source = &source;
+        m_materials = nullptr;
+        m_motion = nullptr;
+        memset(&m_culling_frustum, 0, sizeof(m_culling_frustum));
+    }
 
     // The part whose material groups count from here on.
     void ClearPart();

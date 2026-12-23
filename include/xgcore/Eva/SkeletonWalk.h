@@ -45,7 +45,7 @@ struct SkeletonWalk {
         const auto end = skeleton->m_models.end();
         for (auto it = skeleton->m_models.begin(); end != it; ++it) {
             const Model* model = it->second.model;
-            renderer.Begin(it->first);
+            renderer.SetPart(it->first);
             if (!renderer.Visit(model)) return 0;
             for (size_t i = 0, group_num = model->m_group_count; i < group_num; ++i) {
                 const ModelGeometryGroup* group = model->m_groups[i];
@@ -60,7 +60,7 @@ struct SkeletonWalk {
                     if (mesh) renderer.Visit(mesh);
                 }
             }
-            renderer.End();
+            renderer.ClearPart();
         }
         return 1;
     }
