@@ -557,7 +557,7 @@ void SpecParamSystem::SetupStats(Battle::MobStatsB0* stats, const Battle::Core::
 void SpecParamSystem::FinishFiles() {
     m_baseSpecs10 = static_cast<PscHeader*>(GetFile(FILE_BASE_SPECS));
     FixupPscHeader(m_baseSpecs10);
-    sub_140296b80();
+    MakePartSets();
     m_levels18 = static_cast<PsaHeader*>(GetFile(FILE_LEVELS));
     sub_1402c5cd0(m_levels18, 0);
     m_levels20 = static_cast<PsaHeader*>(GetFile(FILE_LEVELS_SPECIAL));
@@ -610,6 +610,77 @@ void SpecParamSystem::FinishFiles() {
     }
     if (sub_1402b9ac0() >= 17) {
         m_defaultsEx70.SetData(GetFile(FILE_DEFAULTS_EX), "ODF");
+    }
+}
+
+void SpecParamSystem::RequestFiles() {
+    if (m_files08) {
+        ReleaseCharacterFiles(m_files08);
+        delete m_files08;
+        m_files08 = nullptr;
+    }
+    m_files08 = XG_NEW Battle::CharacterFileTable(14);
+    SetCharacterFile(m_files08, FILE_BASE_SPECS, "data/system/parameter_spec_char.psc", 1, 0x80);
+    SetCharacterFile(m_files08, FILE_LEVELS, "data/system/level_character_parameter.lcp", 1, 0x80);
+    SetCharacterFile(m_files08, FILE_LEVELS_SPECIAL, "data/system/quest_level_parameter.lcp", 1, 0x80);
+    SetCharacterFile(m_files08, FILE_ATTRIBUTES, "data/system/parameter_spec_avater.psa", 1, 0x80);
+    SetCharacterFile(m_files08, FILE_POWER_UPS, "data/system/powerup_parameter.pup", 1, 0x80);
+    SetCharacterFile(m_files08, FILE_CODES, "data/event/lobby/wish_script.dbw", 1, 0x80);
+    // The game sets this one twice.
+    SetCharacterFile(m_files08, FILE_VALUES300, "data/system/item/detail_arrow.vbg", 1, 0x80);
+    SetCharacterFile(m_files08, FILE_VALUES300, "data/system/item/detail_arrow.vbg", 1, 0x80);
+    if (sub_1402b9ac0() >= 9) {
+        SetCharacterFile(m_files08, FILE_CUSTOM_SPEC, "data/system/chara_custom/OriginalCharacterParamaterSpec.pso", 1,
+                         0x80);
+        SetCharacterFile(m_files08, FILE_DEFAULTS, "data/system/chara_custom/OriginalCharacterDefaultTable.odf", 1,
+                         0x80);
+        SetCharacterFile(m_files08, FILE_LEVELS_CUSTOM,
+                         "data/system/chara_custom/OriginalCharacterLevelParameter.lcp", 1, 0x80);
+    }
+    if (sub_1402b9ac0() >= 17) {
+        SetCharacterFile(m_files08, FILE_DEFAULTS_EX, "data/system/chara_custom/occ/OCCDefaultTable.odf", 1, 0x80);
+    }
+    if (sub_1402b9ac0() >= 31) {
+        SetCharacterFile(m_files08, FILE_LEVELS_OTHER, "data/system/gbb_level_character_parameter.lcp", 1, 0x80);
+    }
+    RequestCharacterFiles(m_files08);
+}
+
+inline void PartSetTable::Release() {
+    count = 0;
+    if (entries) {
+        delete[] entries;
+        entries = nullptr;
+    }
+}
+
+inline void PartSetTable::Create(int num) {
+    if (num <= 0) return;
+    Release();
+    count = num;
+    entries = XG_NEW Entry[num];
+}
+
+// The costumes of each character with the value +0xb8 of each, which GetParts returns.
+void SpecParamSystem::MakePartSets() {
+    const PscEntry* entries =
+        reinterpret_cast<const PscEntry*>(reinterpret_cast<const char*>(m_baseSpecs10) + m_baseSpecs10->header_size);
+    if (m_partSets318 == nullptr) {
+        int last = 0;
+        for (unsigned int i = 0; i < m_baseSpecs10->count; ++i) {
+            last = last >= entries[i].chara_id ? last : entries[i].chara_id;
+        }
+        m_partSetNum320 = last + 1;
+        m_partSets318 = XG_NEW PartSetTable[m_partSetNum320];
+    }
+    for (unsigned int i = 0; i < m_baseSpecs10->count; ++i) {
+        m_partSets318[entries[i].chara_id].Create(entries[i].sub_count);
+        const PscSpec* specs =
+            reinterpret_cast<const PscSpec*>(reinterpret_cast<const char*>(&entries[i]) + entries[i].offset);
+        for (unsigned int j = 0; j < entries[i].sub_count; ++j) {
+            m_partSets318[entries[i].chara_id].entries[j].costume = specs[j].costume_id;
+            m_partSets318[entries[i].chara_id].entries[j].parts = specs[j].valueb8;
+        }
     }
 }
 

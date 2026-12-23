@@ -178,9 +178,16 @@ static_assert(sizeof(PowerUpEntry) == 0x98, "row stride");
 // Values of a part set, two words each.
 struct PartSetTable {
     struct Entry {
+        Entry() : costume(-1), parts(-1) {}
+
         int costume;
         int parts;
     };
+
+    PartSetTable() : count(0), entries(nullptr) {}
+    void Release();         // inlined
+    void Create(int num);   // inlined
+
     int count;          // 0x00
     Entry* entries;     // 0x08
 };
@@ -223,7 +230,8 @@ public:
                     const Battle::Core::MainSystemSession* session, int isSpecial, bool online,
                     int useOtherLevel, int index);                  // 0x140295890
     void FinishFiles();                                             // 0x140296510
-    void sub_140296b80();                                           // 0x140296b80, after the base values are there
+    void RequestFiles();                                            // 0x140296910
+    void MakePartSets();                                            // 0x140296b80, from the base values
     AttributeRates GetAttributeRates(const Battle::Core::MainSystemPlayer* setup);  // 0x140296d90
     EquipmentRates sub_140296ef0(const Battle::Core::MainSystemPlayer* setup);      // looks up items, not read
 
