@@ -2418,12 +2418,12 @@
 0x18005d98c 0x3f frag_18005d98c kind=frag
 0x18005d9cb 0x65 frag_18005d9cb kind=frag
 0x18005da30 0x1a frag_18005da30 kind=frag
-0x18005da50 0x60 sub_18005da50 kind=func
+0x18005da50 0x60 ?UpdateFrame@EmParticleTexture@Eva@XG@@QEAAXAEBUEmParticleFixed@23@PEBUEmParticleRandom@23@@Z kind=func  # guess: texture of a particle node (#1811)
 0x18005dab0 0x14 frag_18005dab0 kind=frag
 0x18005dac4 0xcc frag_18005dac4 kind=frag
 0x18005db90 0x78 frag_18005db90 kind=frag
 0x18005dc08 0xb frag_18005dc08 kind=frag
-0x18005dc20 0x169 sub_18005dc20 kind=leaf
+0x18005dc20 0x169 ?UpdateScroll@EmParticleTexture@Eva@XG@@QEAAXAEBUEmParticleFixed@23@@Z kind=leaf  # guess: texture of a particle node (#1811)
 0x18005dd90 0x72 sub_18005dd90 kind=func
 0x18005de10 0x15 sub_18005de10 kind=func
 0x18005de25 0x39 frag_18005de25 kind=frag

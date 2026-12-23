@@ -273,6 +273,11 @@ functions = [
 ]
 
 [[unit]]
+name = "Eva/EmParticleTexture"
+complete = false
+functions = ["0x18005d870", "0x18005da50", "0x18005dc20"]
+
+[[unit]]
 name = "Eva/EmRandom"
 functions = ["0x180010790", "0x18003e6c0", "0x18003e710", "0x18003e720", "0x18003e7a0", "0x18003e7c0", "0x18003e7f0", "0x1800422b0", "0x180045ef0"]
 

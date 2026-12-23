@@ -9483,6 +9483,22 @@ discoveries = ["Claim #1652: compile rounds were not counted.", "The constructor
 
 [[unit]]
 module = "xgcore"
+name = "Eva/EmParticleTexture"
+band = 3
+reason = "#1811: 2/3 exact, 835 of 1286 bytes. Prospective entry of the untouched list, with its two neighbours added."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x18005d870", "0x18005da50", "0x18005dc20"]
+scope_notes = "#1811: Initialize was named in #1664 as a callee of CreateNode. The two functions behind it work on the same 0x60 byte object and are called next to each other from four places of the particle engine; their names are guesses. The class is declared in Eva/EmParticleEngine.h."
+behavior = "A particle node shows a part of a texture: a fixed one, one that scrolls, or the frames of a flip book. The part can be mirrored in x and y, always or at random, and turned by exchanging two corners. The flip book runs in 16.16 time, loops or stops at the last frame, or takes frames at random. The four corners are written after every change."
+class_recovery = "partial"
+recovery_notes = "#1811: all fields of EmParticleTexture and the used fields of EMP_TEXTURE are identified from use. The callers that choose between UpdateFrame and UpdateScroll are not written."
+deferred_reason = "#1811: UpdateFrame (58%) has the retail size and the same instructions, with three saved registers exchanged (this, the duration and the count)."
+elapsed_hours = 0.12
+discoveries = ["#1811 (compile rounds not counted): the time in a frame is a fixed point object with its own operators, not an int. With an int cl keeps m_data and m_frame in registers over the write to the time, retail loads them again.", "#1811: updateCorners is inlined in all three functions of the DLL. cl /Ob2 leaves a call in UpdateFrame, so the helper is __forceinline here as a stand-in for LTCG.", "#1811: eight more forms of UpdateFrame (the duration by constructor, by a setter and as an int, do-while, one guard around the loop, the range as unsigned and as short, a local for the data) give the same registers or worse.", "#1811: when a flip book has the flags for a loop and for random frames, Initialize marks it as finished, so the frame that was drawn stays."]
+
+[[unit]]
+module = "xgcore"
 name = "Eva/EmTrace"
 band = 3
 reason = "Claim #1589: the live trace instance behind XG::Eva::TraceObject (vtable 0x18034fa80, EmTrace object 0xc0) with its emitters, nodes and shared samplers. 10/19 exact."

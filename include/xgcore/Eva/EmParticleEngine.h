@@ -326,6 +326,11 @@ struct EmParticleFixed {
     explicit EmParticleFixed(int bits_) : bits(bits_) {}
 
     void Set(float value) { bits = static_cast<int>(value * 65536.0f); }
+    static EmParticleFixed FromInt(int value) { return EmParticleFixed(value << 16); }
+    EmParticleFixed& operator+=(const EmParticleFixed& other) { bits += other.bits; return *this; }
+    EmParticleFixed& operator-=(const EmParticleFixed& other) { bits -= other.bits; return *this; }
+    bool operator<(const EmParticleFixed& other) const { return bits < other.bits; }
+    bool operator>=(const EmParticleFixed& other) const { return bits >= other.bits; }
     // Written like Sfix::ToFloat; the local copy decides the registers.
     float ToFloat() const {
         int value = bits;
@@ -342,6 +347,8 @@ struct EmParticleRandom {
     void SetSource(const EmRandom* random) { source = random ? random : &own; }
     // From 0 to range.
     unsigned int GetInt(int range) const { return source->GetInt() % (range + 1); }
+    // From 0 to count - 1.
+    unsigned int GetIndex(int count) const { return source->GetInt() % count; }
 
     EmRandom own;            // 0x00
     const EmRandom* source;  // 0x10
@@ -420,22 +427,106 @@ public:
 };
 static_assert(sizeof(EmParticleBatch) == 0x50, "EmParticleBatch size");
 
-// Texture of a node with its scroll state.
-class EmParticleTexture : public EmListNode<EmParticleTexture> {
-public:
-    EmParticleTexture()
-        : m_data(nullptr), m_scroll_x(0.0f), m_scroll_y(0.0f), m_unk28(0), m_rect(0.0f, 0.0f, 1.0f, 1.0f) {
-        memset(m_unk40, 0, sizeof(m_unk40));
+// GUESS: every name of the texture data.
+struct EMP_TEXTURE_RECT {
+    float x, y, width, height;
+};
+
+struct EMP_TEXTURE_FRAME {
+    short duration;         // 0x00 in frames
+    unsigned char unk02[2];
+    EMP_TEXTURE_RECT rect;  // 0x04
+};
+
+struct EMP_TEXTURE_FRAMES {
+    const EMP_TEXTURE_FRAME* GetFrame(int index) const {
+        unsigned int offset = frames && index < count ? frames + index * sizeof(EMP_TEXTURE_FRAME) : 0;
+        return offset ? reinterpret_cast<const EMP_TEXTURE_FRAME*>(reinterpret_cast<const char*>(this) + offset) : nullptr;
     }
 
-    void Initialize(const EMP_TEXTURE* data, const EmParticleRandom* random);  // sub_18005d870
+    unsigned char unk00[0xa];
+    short count;          // 0x0a
+    unsigned int frames;  // 0x0c offset from this struct
+};
 
-    const EMP_TEXTURE* m_data;  // 0x18
-    float m_scroll_x;           // 0x20
-    float m_scroll_y;           // 0x24
-    int m_unk28;                // 0x28
-    EmVector m_rect;            // 0x30
-    unsigned char m_unk40[0x20];
+struct EMP_TEXTURE {
+    enum { MODE_FIXED = 0, MODE_FRAMES = 2 };
+    enum { FLAG_LOOP = 1, FLAG_RANDOM_FRAME = 2, FLAG_TURNED = 0x10 };
+    enum { MIRROR_ALWAYS = 1, MIRROR_RANDOM = 2 };
+
+    unsigned char unk00[2];
+    unsigned char flags;     // 0x02
+    unsigned char unk03[5];
+    unsigned char mirror_x;  // 0x08
+    unsigned char mirror_y;  // 0x09
+    short mode;              // 0x0a
+    union {
+        EMP_TEXTURE_RECT rect;              // 0x0c a fixed part
+        struct { float scroll_x, scroll_y; };  // 0x0c a part that moves, for each frame
+        EMP_TEXTURE_FRAMES frames;          // 0x0c a flip book
+    };
+};
+
+struct EmTextureCoord {
+    float u, v;
+};
+
+// Texture of a node with the part of it that is shown.
+class EmParticleTexture : public EmListNode<EmParticleTexture> {
+public:
+    enum {
+        FLAG_LOOP = 1,
+        FLAG_MIRROR_X = 0x10,
+        FLAG_MIRROR_Y = 0x20,
+        FLAG_FINISHED = 0x100,
+    };
+
+    EmParticleTexture() : m_data(nullptr), m_flags(0), m_time(0), m_frame(0), m_rect(0.0f, 0.0f, 1.0f, 1.0f) {
+        memset(m_corners, 0, sizeof(m_corners));
+    }
+
+    void Initialize(const EMP_TEXTURE* data, const EmParticleRandom* random);          // sub_18005d870
+    void UpdateFrame(const EmParticleFixed& step, const EmParticleRandom* random);     // sub_18005da50
+    void UpdateScroll(const EmParticleFixed& step);                                    // sub_18005dc20
+
+private:
+    void setRect(const EMP_TEXTURE_RECT& rect) {
+        m_rect.Set(rect.x, rect.y, rect.x + rect.width, rect.y + rect.height);
+    }
+    void mirrorX() {
+        float left = m_rect.x;
+        m_rect.x = m_rect.z;
+        m_rect.z = left;
+    }
+    void mirrorY() {
+        float top = m_rect.y;
+        m_rect.y = m_rect.w;
+        m_rect.w = top;
+    }
+    // The DLL has this inlined in all three functions; cl /Ob2 leaves one call.
+    __forceinline void updateCorners() {
+        m_corners[0].u = m_rect.x;
+        m_corners[0].v = m_rect.y;
+        m_corners[1].u = m_rect.z;
+        m_corners[1].v = m_rect.y;
+        m_corners[2].u = m_rect.x;
+        m_corners[2].v = m_rect.w;
+        m_corners[3].u = m_rect.z;
+        m_corners[3].v = m_rect.w;
+        if (m_data->flags & EMP_TEXTURE::FLAG_TURNED) {
+            EmTextureCoord corner = m_corners[1];
+            m_corners[1] = m_corners[2];
+            m_corners[2] = corner;
+        }
+    }
+
+public:
+    const EMP_TEXTURE* m_data;    // 0x18
+    unsigned int m_flags;         // 0x20
+    EmParticleFixed m_time;       // 0x24 16.16, in the current frame
+    int m_frame;                  // 0x28
+    EmVector m_rect;              // 0x30 left, top, right, bottom
+    EmTextureCoord m_corners[4];  // 0x40
 };
 static_assert(sizeof(EmParticleTexture) == 0x60, "EmParticleTexture size");
 
