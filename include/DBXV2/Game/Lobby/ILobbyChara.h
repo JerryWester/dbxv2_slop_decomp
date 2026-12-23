@@ -65,6 +65,14 @@ struct LobbyCharaAction {
     void sub_1404916b0(int arg);      // 0x1404916b0
     void sub_140491f90(void (LobbyCharaAction::*step)());  // 0x140491f90 GUESS: runs a step for each entry
 
+    // The steps that ILobbyChara::vf31 runs.
+    void sub_140492ce0();             // 0x140492ce0
+    void sub_140492e10();             // 0x140492e10
+    void sub_140493300();             // 0x140493300
+    void sub_140493590();             // 0x140493590
+    void sub_140493ac0();             // 0x140493ac0
+    void sub_140494040();             // 0x140494040
+
     // The steps that ILobbyChara 0x14048f8c0 runs.
     void sub_140492000();             // 0x140492000
     void sub_1404920f0();             // 0x1404920f0
@@ -480,15 +488,15 @@ public:
     virtual void vf33();                                      // 0x14048d670
     virtual int vf34(int arg);                                // 0x140488c50
     virtual void vf35(Eva::EmDrawContext* context);                               // 0x1404876d0
-    virtual void vf36();                                      // 0x1404877f0
-    virtual void vf37();                                      // 0x140487850
-    virtual void vf38();                                      // 0x1404878e0
+    virtual void vf36(Eva::EmDrawContext* context);          // 0x1404877f0
+    virtual void vf37(Eva::EmDrawContext* context);          // 0x140487850
+    virtual void vf38(Eva::EmDrawContext* context);          // 0x1404878e0
     virtual void vf39(Eva::EmDrawContext* context);                               // 0x140487790
-    virtual void vf40();                                      // 0x140487730
-    virtual void vf41();                                      // 0x140487a60
-    virtual void vf42();                                      // 0x140487940
-    virtual void vf43();                                      // 0x140487a00
-    virtual void vf44();                                      // 0x1404879a0
+    virtual void vf40(Eva::EmDrawContext* context);          // 0x140487730
+    virtual void vf41(Eva::EmDrawContext* context);          // 0x140487a60
+    virtual void vf42(Eva::EmDrawContext* context);          // 0x140487940
+    virtual void vf43(Eva::EmDrawContext* context);          // 0x140487a00
+    virtual void vf44(Eva::EmDrawContext* context);          // 0x1404879a0
     virtual void vf45();                                      // 0x14048ca50 records position and rotation
     virtual void vf46();                                      // 0x1404884c0 takes the input away
     virtual void vf47(int noInput);                               // 0x140486100
@@ -526,6 +534,7 @@ public:
     int sub_140487e30(Eva::EmVector* out);                    // 0x140487e30 a place at the head
     void sub_140485ee0(const Eva::EmVector& place);           // 0x140485ee0 adds to +0x8e0
     void sub_140485f10(const Eva::EmVector* offset);          // 0x140485f10 moves along its own axes
+    void sub_14048a5e0(int id);                               // 0x14048a5e0
     int sub_140486690();                                      // 0x140486690
     void sub_14048b580();                                     // 0x14048b580 the values it starts with
     void sub_14048c4c0(const float& elapsed, const int& arg);  // 0x14048c4c0 looks at a near character

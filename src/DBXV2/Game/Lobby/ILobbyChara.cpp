@@ -10,6 +10,7 @@
 #include "Game/Lobby/CharaRide.h"
 #include "Game/Battle/FpfMath.h"
 #include "Game/Common/CharaAnimation.h"
+#include "Game/Common/FrameTiming.h"
 #include "Game/Common/System/RenderSettings.h"
 #include "Game/Lobby/CharaStateShareBase.h"
 #include "Game/Lobby/CharaStateUtil.h"
@@ -145,6 +146,12 @@ const long long GROUND_NO_LANDING = 0x10;  // in GetGroundKind
 const float NO_WATER_HEIGHT = -9999.0f;
 const float NO_LIMIT_HEIGHT = 99999.0f;
 const int NO_RESOURCE = 0x3ff;
+
+// Frames in 16.16 fixed point, like Battle::MobStatusTime.
+struct LobbyFrames {
+    explicit LobbyFrames(float frames) : value(static_cast<int>(frames * 65536.0f)) {}
+    int value;
+};
 
 enum LobbyCharaBone {
     BONE_UPPER = 4,
@@ -793,10 +800,70 @@ void ILobbyChara::vf35(Eva::EmDrawContext* context) {
     }
 }
 
+void ILobbyChara::vf40(Eva::EmDrawContext* context) {
+    Common::IChara* model = m_unk5a8;
+    if (model != nullptr && vf34(1) != 0 && sub_140488d90() == 0) {
+        model->vf14(context);
+    }
+}
+
 void ILobbyChara::vf39(Eva::EmDrawContext* context) {
     Common::IChara* model = m_unk5a8;
     if (model != nullptr && vf34(1) != 0 && sub_140488d90() == 0) {
         model->vf13(context);
+    }
+}
+
+void ILobbyChara::vf36(Eva::EmDrawContext* context) {
+    Common::IChara* model = m_unk5a8;
+    if (model != nullptr && vf34(0) != 0 && sub_140488d90() == 0) {
+        model->vf11(context);
+    }
+}
+
+void ILobbyChara::vf37(Eva::EmDrawContext* context) {
+    Common::System::RenderSettingDesc desc;
+    Common::System::RenderSettings::GetDesc(desc);
+    if (desc.unk0c > 0) {
+        Common::IChara* model = m_unk5a8;
+        if (model != nullptr && vf34(0) != 0 && sub_140488d90() == 0) {
+            model->vf10(context);
+        }
+    }
+}
+
+void ILobbyChara::vf38(Eva::EmDrawContext* context) {
+    Common::IChara* model = m_unk5a8;
+    if (model != nullptr && vf34(0) != 0 && sub_140488d90() == 0) {
+        model->vf12(context);
+    }
+}
+
+void ILobbyChara::vf42(Eva::EmDrawContext* context) {
+    Common::IChara* model = m_unk5a8;
+    if (model != nullptr && vf34(1) != 0 && sub_140488d90() == 0) {
+        model->vf16(context);
+    }
+}
+
+void ILobbyChara::vf44(Eva::EmDrawContext* context) {
+    Common::IChara* model = m_unk5a8;
+    if (model != nullptr && vf34(1) != 0 && sub_140488d90() == 0) {
+        model->vf18(context);
+    }
+}
+
+void ILobbyChara::vf43(Eva::EmDrawContext* context) {
+    Common::IChara* model = m_unk5a8;
+    if (model != nullptr && vf34(1) != 0 && sub_140488d90() == 0) {
+        model->vf17(context);
+    }
+}
+
+void ILobbyChara::vf41(Eva::EmDrawContext* context) {
+    Common::IChara* model = m_unk5a8;
+    if (model != nullptr && vf34(1) != 0 && sub_140488d90() == 0) {
+        model->vf15(context);
     }
 }
 
@@ -1478,6 +1545,8 @@ void ILobbyChara::sub_14048a490(const LobbyMoveStep* step, float elapsed) {
     sub_140489ad0(step->m_unk08, &velocity, &turn, elapsed);
 }
 
+void ILobbyChara::sub_14048a5e0(int id) { m_unk5a8->vf124(0, id, 0.0f, 0, 0.0f, 0, 0.0f); }
+
 void ILobbyChara::vf20() {
     sub_14048f1f0();
     m_params3f0 = dat_1414b8f30;
@@ -1608,6 +1677,38 @@ void ILobbyChara::vf32() {
     sub_140486170();
     sub_14048ed60();
     sub_1404ab0b0(&m_position7f0);
+}
+
+void ILobbyChara::vf31(float elapsed) {
+    const LobbyFrames frames(Common::GetRenderFrameRate() * elapsed);
+    if (m_unk5a8 != nullptr) {
+        m_action630.sub_140491f90(&LobbyCharaAction::sub_140494040);
+        if ((m_flags3c8 & 0x2000000) == 0) {
+            m_action630.sub_140491f90(&LobbyCharaAction::sub_140493300);
+        }
+        m_action630.sub_140491f90(&LobbyCharaAction::sub_140493590);
+        m_action630.sub_140491f90(&LobbyCharaAction::sub_140492e10);
+        m_action630.sub_140491f90(&LobbyCharaAction::sub_140493ac0);
+        m_action630.sub_140491f90(&LobbyCharaAction::sub_140492ce0);
+    }
+    if (m_ground5b0 != nullptr) {
+        if (m_unk5a8 != nullptr) {
+            if (m_ground5b0->m_unk118 != 0) {
+                if ((m_flags3b4 & 0x10000) == 0) {
+                    m_unk5a8->vf53(1, 0);
+                    m_flags3b4 |= 0x10000;
+                }
+            } else {
+                if ((m_flags3b4 & 0x10000) != 0) {
+                    m_unk5a8->vf53(0, 0);
+                    m_flags3b4 &= ~0x10000;
+                }
+            }
+        }
+        sub_14048dbc0(elapsed);
+        LobbyFrames step = frames;
+        m_ground5b0->vf06(&step.value);
+    }
 }
 
 void ILobbyChara::sub_14048b1d0(const LobbyCharaUnkb30& place, int arg2, int arg3, int arg4) {
