@@ -13570,6 +13570,22 @@ deferred_reason = "Ctor counted array initialization versus compiler-unrolled co
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/HudCutinKo"
+band = 2
+reason = "#1918: 10 functions, the largest with 554 bytes; no containers of its own."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1918: RTTI names OggyBase as the parent, vtable 0x140f86a58. Size 0x318; the member of HudCockpit at +0x1b160. The unit has all functions from 0x1401c72a0 to 0x1401c78ba."
+scope_functions = ["0x1401c72a0", "0x1401c74a0", "0x1401c74d0", "0x1401c7560", "0x1401c75c0", "0x1401c75e0", "0x1401c7600", "0x1401c7610", "0x1401c7680", "0x1401c7690"]
+class_recovery = "partial"
+recovery_notes = "#1918: all functions of the class are written. HudCockpit still uses its own opaque HudSub_17, MobTarget and EventCastMob use views of their own for IsWaiting and IsShown. Which values hide a row (+0x24, +0x28) is open. Names are guesses."
+behavior = "Knock-out cut-in of the battle: keeps the health of eight players and hands name, position and side to the movie once when the health of an enabled player reaches zero, except for the last fighter of a team."
+elapsed_hours = 0.2
+iterations = 10
+discoveries = ["#1918: the reset loop of vf03 is not unrolled in retail. An int, unsigned int or size_t counter is unrolled by cl, an unsigned char counter gives the retail loop. The rows are first set by default member initializers, which cl unrolls in the constructor."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/IDemo"
 band = 1
 reason = "Claim #1033: class expansion of the generated ??_GIDemo group via RTTI .?AVIDemo and vtable 0x140f81ac8; prerequisite base of DemoBegining/DemoLoading/DemoResult. 7/7 exact with MSVC v141."
