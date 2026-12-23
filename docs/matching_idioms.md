@@ -327,6 +327,9 @@ Seen in `NeSystemUlt` (#975) and `NeSystemTag` (#976); payloads are 12 bytes.
 - **`/GS` cookie with a constructor:** writing the tail of the payload out as a
   byte array (`unsigned char m_unknown09[3];`) gives a local payload the cookie.
   Try this before replacing the constructor with a member function.
+- **`/GS` cookie, arrays in an anonymous union:** a local struct with a constructor
+  whose arrays lie in an anonymous union or struct gets no cookie; with the same
+  arrays as direct members it does (`InputMgr::PadConfig`, #2273).
 - **Two rows of seven:** a loop over the 14 battle slots that runs twice over
   seven unrolled elements is a nested loop over a `[2][7]` array.
 - **Loads hoisted above a branch:** an inline helper that takes the value by const
