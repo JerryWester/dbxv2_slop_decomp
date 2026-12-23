@@ -16397,6 +16397,22 @@ discoveries = ["Claim #1124 (about 0.2 h claim-to-verification, 7 compile/compar
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/Kame"
+band = 2
+reason = "#1813: 11 functions, the largest with 835 bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1813: RTTI names OggyBaseSe and Single<Kame> (+0x1f0) as the parents; vtables 0x1410b8df0 and 0x1410b8e88. All functions of the class are listed; vf09 and vf11 are folded with IfChallenge. The functions from 0x14054a110 on belong to other code. The caller 0x140434a50 uses the save system and stays unread, so the meaning of the two entries is open."
+scope_functions = ["0x140549990", "0x140549ad0", "0x140549b20", "0x140549bb0", "0x140549c60", "0x140549c70", "0x140549c80", "0x140549d00", "0x140549dc0", "0x140536980", "0x140536240"]
+class_recovery = "partial"
+recovery_notes = "#1813: 11/11 functions exact. Method and member names are guesses. The members end at 0x250; the allocation is not checked."
+behavior = "Shows a list with two entries of the message file private_space_text, with the title bar and a button guide, and keeps which one was chosen."
+elapsed_hours = 0.1
+iterations = 2
+discoveries = ["#1813: std::wstring is built from the message text with the out-of-line constructor 0x1401ca950, while its destructor is expanded."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/Kokuzouko"
 band = 4
 reason = "Issue #492: DBXV2 prospective exploration rank 1165 (band 4, effort 20.79, low confidence). Both listed destructor functions match 100% exact (2/2, 1110/1110 bytes, 42/42 relocations verified) on attempt 1."
