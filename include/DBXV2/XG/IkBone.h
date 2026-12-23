@@ -54,8 +54,9 @@ private:
     int Solve(const Eva::EmMatrix& root, const Eva::EmMatrix& middle, const Eva::EmMatrix& end,
               const Eva::EmVector& target, Eva::EmMatrix* new_root, Eva::EmMatrix* new_middle,
               Eva::EmMatrix* new_end);  // 0x14030b410
-    // GUESS: name. Turns the nodes from `node` on; `child` is the next node of the bone or -1.
-    void SetNodeMatrix(Eva::Skeleton* skeleton, int node, const Eva::EmMatrix& matrix, int child);  // 0x14030d520
+    // GUESS: name. Sets the global matrix of a node and brings everything below it along,
+    // but for the child `skip` and what is below that; -1 skips nothing.
+    void SetNodeMatrix(Eva::Skeleton* skeleton, int node, const Eva::EmMatrix& matrix, int skip);  // 0x14030d520
     // GUESS: name. 1 if the nodes were moved.
     int ApplyTarget(Eva::Skeleton* skeleton, const Eva::EmMatrix& matrix, const Eva::EmVector& target);  // 0x14030bf60
 

@@ -248,6 +248,12 @@ static inline Eva::EmMatrix Multiply(const Eva::EmMatrix& a, const Eva::EmMatrix
     return out;
 }
 
+static inline void ScaleAxes(Eva::EmMatrix& m, float x, float y, float z) {
+    m.r[0] = _mm_mul_ps(m.r[0], _mm_set1_ps(x));
+    m.r[1] = _mm_mul_ps(m.r[1], _mm_set1_ps(y));
+    m.r[2] = _mm_mul_ps(m.r[2], _mm_set1_ps(z));
+}
+
 static inline Eva::EmMatrix PostMultiplied(Eva::EmMatrix a, const Eva::EmMatrix& b) {
     return *Game::Battle::PostMultiplyMatrix(&a, &b);
 }
@@ -372,6 +378,23 @@ int IkBone::ApplyTarget(Eva::Skeleton* skeleton, const Eva::EmMatrix& matrix, co
     }
     m_cached = 0;
     return result;
+}
+
+void IkBone::SetNodeMatrix(Eva::Skeleton* skeleton, int node, const Eva::EmMatrix& matrix, int skip) {
+    const Eva::EmMatrix copy = matrix;
+    skeleton->GetNodeGlobalMatrices()[node] = copy;
+    const Eva::Node* nodes = skeleton->GetNodes();
+    // The children of a node have higher numbers; the end of the list has not.
+    for (int child = nodes[node].child; child > node; child = nodes[child].sibling) {
+        if (child == skip) continue;
+        const Eva::Transform& transform = skeleton->GetNodeLocalTransforms()[child];
+        Eva::EmMatrix local;
+        Game::Battle::MatrixFromQuat(&local, reinterpret_cast<const Eva::EmQuat*>(&transform.rotate));
+        ScaleAxes(local, transform.scale.x, transform.scale.y, transform.scale.z);
+        local.Row(3) = transform.translate;
+        local = PostMultiplied(local, matrix);
+        SetNodeMatrix(skeleton, child, local, skip);
+    }
 }
 
 }  // namespace XG

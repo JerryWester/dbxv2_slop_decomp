@@ -4362,7 +4362,7 @@ functions = ["0x14029f530", "0x14029f610", "0x14030d700", "0x14030d750", "0x1403
 name = "XG/IkBone"
 inline_level = 2
 complete = false
-functions = ["0x14030b350", "0x14030aea0", "0x14030cce0", "0x14030cd90", "0x14030c750", "0x14030ca20", "0x14030c580", "0x14030d190", "0x14030b410", "0x14030bf60"]
+functions = ["0x14030b350", "0x14030aea0", "0x14030cce0", "0x14030cd90", "0x14030c750", "0x14030ca20", "0x14030c580", "0x14030d190", "0x14030b410", "0x14030bf60", "0x14030d520"]
 
 [[unit]]
 name = "XG/MapAction"
