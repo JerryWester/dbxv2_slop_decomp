@@ -16291,8 +16291,8 @@
 0x140345740 0x23 ?vf07@MapFileEva@XG@@UEAAPEBDXZ kind=leaf  # guess
 0x140345770 0x13 ?vf06@MapFileEva@XG@@UEAAHXZ kind=leaf  # guess
 0x140345790 0x74 ?FindList@MapWorld@XG@@QEBAPEAUMapObjectList@2@PEBD@Z kind=func  # guess
-0x140345810 0x7b ?FindDrawList390@MapWorld@XG@@QEAAPEAV?$vector@PEAVMapObject@XG@@V?$allocator@PEAVMapObject@XG@@@std@@@std@@PEAVMapModelNode@2@GMG@Z kind=func  # guess
-0x140345890 0x7b ?FindDrawList3a0@MapWorld@XG@@QEAAPEAV?$vector@PEAVMapObject@XG@@V?$allocator@PEAVMapObject@XG@@@std@@@std@@PEAVMapModelNode@2@GMG@Z kind=func  # guess
+0x140345810 0x7b ?FindDrawList390@MapWorld@XG@@QEAAPEAV?$vector@PEAVMapObject@XG@@V?$allocator@PEAVMapObject@XG@@@std@@@std@@PEAVMapModelNode@2@HMH@Z kind=func  # guess
+0x140345890 0x7b ?FindDrawList3a0@MapWorld@XG@@QEAAPEAV?$vector@PEAVMapObject@XG@@V?$allocator@PEAVMapObject@XG@@@std@@@std@@PEAVMapModelNode@2@HMH@Z kind=func  # guess
 0x140345910 0x1d1 ?GetMaterialName@MapWorld@XG@@QEBAXHPEAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z kind=func  # guess
 0x140345af0 0x3a ?GetFrame@MapObjectModel@XG@@QEBAMH@Z kind=leaf  # guess
 0x140345b30 0x1c7 ?GetMotionName@MapWorld@XG@@QEBAXHPEAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z kind=func  # guess

@@ -158,8 +158,8 @@ public:
     void* GetNode258(int index) const;                        // 0x1403456b0
     const MapDataMaterial* GetEntry(int index) const;           // 0x140345700
     MapObjectList* FindList(const char* name) const;          // 0x140345790
-    std::vector<MapObject*>* FindDrawList390(MapModelNode* node, unsigned short animation, float frame, unsigned short clip);  // 0x140345810
-    std::vector<MapObject*>* FindDrawList3a0(MapModelNode* node, unsigned short animation, float frame, unsigned short clip);  // 0x140345890
+    std::vector<MapObject*>* FindDrawList390(MapModelNode* node, int animation, float frame, int clip);  // 0x140345810
+    std::vector<MapObject*>* FindDrawList3a0(MapModelNode* node, int animation, float frame, int clip);  // 0x140345890
     MapObject* GetObject(int index) const;                    // 0x140345d00
     MapObject* FindObject(const char* name) const;            // 0x140345d30
     MapObject* FindObjectOrList(const char* name, MapObjectList** list);  // 0x140345dc0

@@ -470,14 +470,12 @@ MapObjectList* MapWorld::FindList(const char* name) const {
     return nullptr;
 }
 
-std::vector<MapObject*>* MapWorld::FindDrawList390(MapModelNode* node, unsigned short animation, float frame,
-                                              unsigned short clip) {
+std::vector<MapObject*>* MapWorld::FindDrawList390(MapModelNode* node, int animation, float frame, int clip) {
     DrawLists::iterator it = m_draw_lists390.find(MapDrawKey(node, clip, animation, frame));
     return it != m_draw_lists390.end() ? &it->second : nullptr;
 }
 
-std::vector<MapObject*>* MapWorld::FindDrawList3a0(MapModelNode* node, unsigned short animation, float frame,
-                                              unsigned short clip) {
+std::vector<MapObject*>* MapWorld::FindDrawList3a0(MapModelNode* node, int animation, float frame, int clip) {
     DrawLists::iterator it = m_draw_lists3a0.find(MapDrawKey(node, clip, animation, frame));
     return it != m_draw_lists3a0.end() ? &it->second : nullptr;
 }
