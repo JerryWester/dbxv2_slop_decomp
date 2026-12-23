@@ -561,11 +561,17 @@ Five functions became exact (#2062) when the source was written plainly:
   parameter itself, the source copies the parameter: `HandlePrefix* handle = job;`.
 - **Two branches that end in the same setter.** Write the call in each branch.
   cl merges the common end itself; filling locals and calling once after the `if`
-  builds a member pointer before the test.
+  builds a member pointer before the test. The same with a constant argument:
+  `f(p, near ? 1 : 4)` gives `cmov`, two calls in `if`/`else` give a branch
+  around the second `mov` and one call (`Common/Chara::vf108`, #2098, exact).
 - **A byte loop against a literal** (`inc rdx; cmp cl, [r10+rdx-1]; cmp rdx, 7`)
   is `std::strcmp(text, "Opened") == 0`, not a loop of the source.
 - **A member pointer that is built before another argument is computed:** put the
   call that computes it into the argument list, not into a local before it.
+- **A test that retail repeats although its result is known** (after an inline
+  helper returned null, or on the next round of a loop): read a member into a
+  local before the test. That raised `Common/Chara::RegisterModels` from 57% to
+  81%; it is not a rule yet.
 
 ## Locals in blocks, rectangles and colors (DBXV2 `Message/TextDrawMulti`)
 

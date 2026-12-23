@@ -1115,11 +1115,11 @@ void Chara::vf55(int group_mask) {
 // [63] 0x14027cf60 Transforms a local point by the world matrix (slot 59).
 void Chara::vf63(const XG::Eva::EmVector& local) {
     XG::Eva::EmVector l = local;
+    __m128 rotated = _mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_set1_ps(l.x), m_world_matrix.r[0]),
+                                      _mm_mul_ps(_mm_set1_ps(l.y), m_world_matrix.r[1])),
+                           _mm_mul_ps(_mm_set1_ps(l.z), m_world_matrix.r[2]));
     XG::Eva::EmVector pos;
-    pos.v = _mm_add_ps(m_world_matrix.r[3],
-                       _mm_add_ps(_mm_add_ps(_mm_mul_ps(_mm_set1_ps(l.x), m_world_matrix.r[0]),
-                                             _mm_mul_ps(_mm_set1_ps(l.y), m_world_matrix.r[1])),
-                                  _mm_mul_ps(_mm_set1_ps(l.z), m_world_matrix.r[2])));
+    pos.v = _mm_add_ps(_mm_loadu_ps(m_world_matrix.m[3]), rotated);
     vf59(pos);
 }
 
@@ -1826,10 +1826,17 @@ int Chara::vf108(const XG::Eva::EmCamera* camera, float scale, int fixed, int ne
     }
     XG::Eva::EmVector position;
     scale *= scale;
-    vf66(position, near_slot != 0 ? 1 : 4);
+    if (near_slot != 0) {
+        vf66(position, 1);
+    } else {
+        vf66(position, 4);
+    }
     XG::Eva::EmVector delta;
     delta.v = _mm_sub_ps(camera->GetPosition().v, position.v);
-    return delta.x * delta.x + delta.y * delta.y + delta.z * delta.z < scale ? 1 : 0;
+    if (delta.x * delta.x + delta.y * delta.y + delta.z * delta.z < scale) {
+        return 1;
+    }
+    return 0;
 }
 
 
@@ -2879,8 +2886,8 @@ void Chara::vf134() {
 
 // [92] 0x14027e0e0 Turns the body and the head to a target.
 void Chara::vf92(float a, float b, int enable, IChara* target, int bone, XG::Eva::EmVector offset) {
-    int turned = 0;
     int fixed = enable & 0x10000;
+    int turned = 0;
     XG::Eva::EmVector position;
     vf61(position);
     XG::Eva::EmVector goal = offset;
@@ -2897,32 +2904,38 @@ void Chara::vf92(float a, float b, int enable, IChara* target, int bone, XG::Eva
         }
         target->vf61(goal);
     }
-    XG::Eva::EmVector delta = goal - position;
+    XG::Eva::EmVector delta = goal;
+    delta.v = _mm_sub_ps(delta.v, position.v);
     if (delta.x * delta.x + delta.y * delta.y + delta.z * delta.z < 6.25f) {
         a *= 0.75f;
         b *= 0.25f;
     }
     float body = a * 0.75f;
-    XG::Eva::EmVector aim;
-    if (fixed != 0) {
-        aim = goal;
-    } else {
-        target->vf67(aim, bone >= 0 ? bone : target->vf65(1));
-    }
-    if (LookWithBody(body, b, enable, &aim)) {
-        turned = 1;
-    }
-    CalcNodeMatrices();
-    if (fixed != 0) {
-        aim = goal;
-    } else {
-        target->vf67(aim, bone >= 0 ? bone : target->vf65(2));
-        if (bone < 0) {
-            aim = XG::Eva::EmVector(goal.x, aim.y, goal.z, 1.0f);
+    {
+        XG::Eva::EmVector aim;
+        if (fixed != 0) {
+            aim = goal;
+        } else {
+            target->vf67(aim, bone >= 0 ? bone : target->vf65(1));
+        }
+        if (LookWithBody(body, b, enable, &aim)) {
+            turned = 1;
         }
     }
-    if (LookWithHead(a, b, enable, &aim) || turned) {
-        CalcNodeMatrices();
+    CalcNodeMatrices();
+    {
+        XG::Eva::EmVector aim;
+        if (fixed != 0) {
+            aim = goal;
+        } else {
+            target->vf67(aim, bone >= 0 ? bone : target->vf65(2));
+            if (bone < 0) {
+                aim = XG::Eva::EmVector(goal.x, aim.y, goal.z, 1.0f);
+            }
+        }
+        if (LookWithHead(a, b, enable, &aim) || turned) {
+            CalcNodeMatrices();
+        }
     }
 }
 
@@ -3553,9 +3566,8 @@ static __forceinline bool Differs(const XG::Eva::EmVector& b, const XG::Eva::EmV
 
 // [141] 0x14027f0a0 Computes the listed nodes again without the scale of their parents.
 void Chara::vf141() {
-    for (std::vector<int>::iterator it = m_sub7d8.m_list.begin(); it != m_sub7d8.m_list.end(); ++it) {
-        unsigned int node = *it;
-        short parent = m_skeleton->GetNode(node).parent;
+    for (int node : m_sub7d8.m_list) {
+        int parent = m_skeleton->GetNode(node).parent;
         if (parent < 0 || static_cast<unsigned int>(parent) >= m_skeleton->GetNodeNum()) {
             continue;
         }
@@ -3564,10 +3576,7 @@ void Chara::vf141() {
         XG::Eva::Transform& global = m_skeleton->GetNodeGlobalTransform(node);
         const XG::Eva::Transform& local = m_skeleton->GetNodeLocalTransform(node);
         const XG::Eva::Transform& base = m_skeleton->GetNodeGlobalTransform(parent);
-        XG::Eva::Transform result;
-        result.translate = base.translate;
-        result.rotate = base.rotate;
-        result.scale = XG::Eva::EmMathConst::vOne;
+        XG::Eva::Transform result = { base.translate, base.rotate, XG::Eva::EmMathConst::vOne };
         if (Differs(XG::Eva::EmMathConst::vZero, local.translate)) {
             XG::Eva::EmVector scaled = result.scale * local.translate;
             XG::Eva::EmVector point(scaled.x, scaled.y, scaled.z, 0.0f);
@@ -3580,7 +3589,9 @@ void Chara::vf141() {
             MultiplyRotation(&result.rotate, &local.rotate);
         }
         result.scale = result.scale * local.scale;
-        global = result;
+        global.translate = result.translate;
+        global.rotate = result.rotate;
+        global.scale = result.scale;
     }
 }
 
@@ -4207,7 +4218,7 @@ void Chara::CalcRootOffset() {
             if (anim->m_play.flags & 0x40) {
                 offset.Set(0.0f, -pelvis.translate.y, 0.0f, 0.0f);
             } else {
-                offset.v = Negate(pelvis.translate).v;
+                offset = Negate(pelvis.translate);
             }
         }
         offset.v = Rotate(offset, m_world_matrix).v;
@@ -4538,10 +4549,11 @@ void Chara::RegisterModels() {
                 }
             }
         }
+        XG::Eva::Skeleton* skeleton = m_skeleton;
         if (hidden == 0) {
-            m_skeleton->RegisterModel(model, i, 0);
+            skeleton->RegisterModel(model, i, 0);
         } else {
-            m_skeleton->UnregisterModel(i);
+            skeleton->UnregisterModel(i);
         }
     }
 }
