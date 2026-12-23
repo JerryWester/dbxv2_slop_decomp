@@ -1,6 +1,7 @@
 // XG::Game::Common::CharaCustomDefault
 #include "XG/Heap.h"
 #include "Game/Common/CharaCustomDefault.h"
+#include "Game/Common/CharaParamFiles.h"
 #include <cstring>
 
 namespace XG {
@@ -8,7 +9,6 @@ namespace Game {
 namespace Common {
 
 int sub_1404c1840(int chara_id);
-int sub_1402c5b70(int category);
 int sub_1402900c0(int chara_id);
 
 CharaCustomDefault::CharaCustomDefault() {}
@@ -70,17 +70,17 @@ int CharaCustomDefaultEntry::GetSkillId(int slot) const {
         case 1:
         case 2:
         case 3:
-            id += sub_1402c5b70(0);
+            id += GetFirstSkillId(SKILL_SUPER);
             return id;
         case 4:
         case 5:
-            id += sub_1402c5b70(1);
+            id += GetFirstSkillId(SKILL_ULTIMATE);
             return id;
         case 6:
-            id += sub_1402c5b70(2);
+            id += GetFirstSkillId(SKILL_EVASIVE);
             return id;
         case 8:
-            id += sub_1402c5b70(5);
+            id += GetFirstSkillId(SKILL_AWAKEN);
             return id;
         default:
             return -1;
