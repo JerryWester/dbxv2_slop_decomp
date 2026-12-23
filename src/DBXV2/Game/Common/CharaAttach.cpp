@@ -62,8 +62,8 @@ protected:
 class DBLMaterialCallbackBegin : public DBLMaterialCallbackEnd {
 public:
     DBLMaterialCallbackBegin(const Eva::EmVector& color, const Eva::EmVector& position,
-                             const std::function<void(Eva::EmVector&)>& get_scale)
-        : DBLMaterialCallbackEnd(color), m_position(position), m_get_scale(get_scale) {}
+                             std::function<void(Eva::EmVector&)> get_scale)
+        : DBLMaterialCallbackEnd(color), m_position(position), m_get_scale(std::move(get_scale)) {}
 
     void Call(Eva::EmDrawContext* context, Eva::EmMaterial* material, Eva::EmMaterialCallbackId id) override {
         Eva::EmShaderDriverFlagSet flags;
@@ -85,11 +85,14 @@ private:
     std::function<void(Eva::EmVector&)> m_get_scale;  // +0x30
 };
 
+static const char* const s_ball_prefix = "ballon_";
+static const char* const s_ball_node_prefix = "SCD_DBall_";
+
 // Whether the node is one of the model's own (it must not follow the parent).
 inline bool IsOwnNode(const char* node_name) {
     const char* names[] = {GetCharaNodeSlotName(0), "x_x_"};
     std::string name(node_name);
-    for (unsigned int i = 0; i < 2; ++i) {
+    for (int i = 0; i < sizeof(names) / sizeof(names[0]); ++i) {
         if (name.find(names[i]) != std::string::npos) return true;
     }
     return false;
@@ -160,13 +163,12 @@ void CharaAttach::Create(AttachResource* resource, CharaWorld778* world) {
             m_node = m_parent->FindNodeIndex(resource->GetNodeName());
             for (unsigned int i = 0; i < m_skeleton->GetNodeNum(); ++i) {
                 std::string name = m_skeleton->GetNodeName(i);
-                if (name.find("SCD_DBall_") != std::string::npos) m_has_dragon_ball = 1;
+                if (name.find(s_ball_node_prefix) != std::string::npos) m_has_dragon_ball = 1;
                 if (IsOwnNode(m_skeleton->GetNodeName(i))) continue;
                 int parent_node = m_parent->FindNodeIndex(m_skeleton->GetNodeName(i));
-                if (parent_node >= 0) {
-                    NodeLink link = {static_cast<int>(i), parent_node};
-                    m_node_links.push_back(link);
-                }
+                if (parent_node < 0) continue;
+                NodeLink link = {static_cast<int>(i), parent_node};
+                m_node_links.push_back(link);
             }
         }
         Eva::Skeleton* skeleton = m_skeleton;
@@ -549,7 +551,7 @@ void CharaAttach::BeginToon() {
         static_cast<RenderPass::RenderTechniqueId>(0xb9),
         static_cast<RenderPass::RenderTechniqueId>(0xba),
     };
-    for (unsigned int i = 0; i < 3; ++i) {
+    for (int i = 0; i < sizeof(techniques) / sizeof(techniques[0]); ++i) {
         int index = RenderPass::GetTechIndex(techniques[i]);
         m_cluster_techniques.push_back(index);
     }
@@ -703,14 +705,14 @@ void CharaAttach::BuildMaterialGroups() {
         int group = GROUP_DEPTH | GROUP_COLOR;
         unsigned int resource_flags = m_resource != nullptr ? m_resource->GetFlags() : 0;
         if (resource_flags & 0x100) {
-            for (unsigned int j = 0; j < 1; ++j) {
+            for (int j = 0; j < sizeof(afro_names) / sizeof(afro_names[0]); ++j) {
                 if (name == afro_names[j]) {
                     group = (group & ~GROUP_DEPTH) | GROUP_DEPTH_AFRO;
                     m_has_afro = 1;
                 }
             }
         }
-        if (flags.bits.test(3)) {
+        if (flags.bits[3]) {
             group = (group & ~GROUP_COLOR) | GROUP_SUB_COLOR;
             if (group & GROUP_DEPTH_AFRO) {
                 group = (group & ~GROUP_DEPTH_AFRO) | GROUP_SUB_DEPTH_AFRO;
@@ -873,37 +875,36 @@ void CharaAttach::ResetVelocity() {
 // The "ballon_" materials of a worn dragon ball take their glow from the node
 // SCD_DBall_n of the model, n being the last but one letter of the name.
 void CharaAttach::RegisterBallCallbacks(Eva::EmMaterial* material, int index) {
-    if (std::strcmp(material->GetTechName(), "TOON_DBL_ACS") != 0) return;
+    if (std::strcmp("TOON_DBL_ACS", material->GetTechName()) != 0) return;
     std::string name = material->GetMaterialName();
-    if (name.find("ballon_") != std::string::npos) {
-        std::string node_name = "SCD_DBall_" + name.substr(name.size() - 2, 1);
-        int node = m_skeleton->FindNodeIndex(node_name.c_str());
-        if (node != -1) {
-            const Eva::Transform& transform = m_skeleton->GetNodeLocalTransform(node);
-            Eva::EmVector color;
-            color.Set(0.0f, 0.0f, 0.0f, 0.0f);
-            material->GetParameter(PARAM_COLOR, &color.x, 4);
-            DBLMaterialCallbackBegin* begin =
-                XG_NEW DBLMaterialCallbackBegin(color, transform.translate, [this](Eva::EmVector& scale) {
-                    scale = m_parent->GetNodeGlobalTransform(m_node).scale;
-                    if (m_sub_buffer_type == 2) {
-                        scale.w = 1.0f;
-                        scale.z = 1.0f;
-                    }
-                });
-            if (material->RegisterCallback(static_cast<Eva::EmMaterialCallbackId>(1), begin)) {
-                MaterialCallback callback = {index, 1, begin};
-                m_callbacks.push_back(callback);
-            } else {
-                delete begin;
-            }
-            DBLMaterialCallbackEnd* end = XG_NEW DBLMaterialCallbackEnd(color);
-            if (material->RegisterCallback(static_cast<Eva::EmMaterialCallbackId>(3), end)) {
-                MaterialCallback callback = {index, 3, end};
-                m_callbacks.push_back(callback);
-            } else {
-                delete end;
-            }
+    if (name.find(s_ball_prefix) == std::string::npos) return;
+    std::string node_name = s_ball_node_prefix + name.substr(name.size() - 2, 1);
+    int node = m_skeleton->FindNodeIndex(node_name.c_str());
+    if (node != -1) {
+        const Eva::Transform& transform = m_skeleton->GetNodeLocalTransform(node);
+        Eva::EmVector color;
+        std::memset(&color, 0, sizeof(color));
+        material->GetParameter(PARAM_COLOR, &color.x, 4);
+        DBLMaterialCallbackBegin* begin =
+            XG_NEW DBLMaterialCallbackBegin(color, transform.translate, [this](Eva::EmVector& scale) {
+                scale = m_parent->GetNodeGlobalTransform(m_node).scale;
+                if (m_sub_buffer_type == 2) {
+                    scale.w = 1.0f;
+                    scale.z = 1.0f;
+                }
+            });
+        if (material->RegisterCallback(static_cast<Eva::EmMaterialCallbackId>(1), begin)) {
+            MaterialCallback callback = {index, 1, begin};
+            m_callbacks.push_back(callback);
+        } else {
+            delete begin;
+        }
+        DBLMaterialCallbackEnd* end = XG_NEW DBLMaterialCallbackEnd(color);
+        if (material->RegisterCallback(static_cast<Eva::EmMaterialCallbackId>(3), end)) {
+            MaterialCallback callback = {index, 3, end};
+            m_callbacks.push_back(callback);
+        } else {
+            delete end;
         }
     }
 }
