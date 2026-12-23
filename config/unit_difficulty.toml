@@ -12111,6 +12111,22 @@ scope_functions = ["0x1404afeb0", "0x1404afee0", "0x1404aff60", "0x1404affa0", "
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/CMapAdaptor"
+band = 2
+reason = "Issue #1872: hands questions about the map on to the lobby that runs. All 24 listed functions exact."
+scope_reviewed = false
+layout_known = true
+scope_notes = "Not listed and not read: 0x1403b2850 (reaches CameraManager) and 0x1403b3040 (the camera objects of the map). The callees in MatchingLobby::CMap are declared by their place next to the same question of Lobby::CMap; their bodies were not read."
+class_recovery = "partial"
+recovery_notes = "The class has no members. The types of the two vectors (0x1403b2910, 0x1403b29e0) are guesses: only the hidden return pointer is known. 0x1403b2ab0, 0x1403b3240, 0x1403b33e0, 0x1403b34a0, 0x1403b3560 and 0x1403b36e0 have no known meaning."
+behavior = "Decides which lobby runs: the main one while its control exists, else the matching lobby if that has a control. Creates the CMap of that lobby on first use and asks it for the map, its id and number, a named place, a ray against the map or whether the map is ready. Some questions have a fixed answer in the matching lobby."
+elapsed_hours = 0.2
+iterations = 5
+discoveries = ["Each method is a switch over the kind of lobby with the matching lobby as its case; an if folds the test of the two controls into the branches.", "0x1403b2f30 is static: its temporary lies in the first home slot.", "The three copies of the CSingleton template are now one, in CSingleton.h."]
+scope_functions = ["0x1403b2740", "0x1403b2750", "0x1403b2790", "0x1403b2910", "0x1403b29e0", "0x1403b2ab0", "0x1403b2b70", "0x1403b2c30", "0x1403b2cf0", "0x1403b2db0", "0x1403b2e70", "0x1403b2f30", "0x1403b2f80", "0x1403b3140", "0x1403b3240", "0x1403b3300", "0x1403b33e0", "0x1403b34a0", "0x1403b3560", "0x1403b3620", "0x1403b36e0", "0x1403b37d0", "0x1403b3890", "0x1403b3990"]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Lobby/CProcBase"
 band = 1
 reason = "Issue #1849: the base of CProc, which counts the frames of a step. All six functions exact."

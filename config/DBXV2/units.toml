@@ -6480,6 +6480,36 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Lobby/CMapAdaptor"
+complete = true
+functions = [
+    "0x1403b2740",
+    "0x1403b2750",
+    "0x1403b2790",
+    "0x1403b2910",
+    "0x1403b29e0",
+    "0x1403b2ab0",
+    "0x1403b2b70",
+    "0x1403b2c30",
+    "0x1403b2cf0",
+    "0x1403b2db0",
+    "0x1403b2e70",
+    "0x1403b2f30",
+    "0x1403b2f80",
+    "0x1403b3140",
+    "0x1403b3240",
+    "0x1403b3300",
+    "0x1403b33e0",
+    "0x1403b34a0",
+    "0x1403b3560",
+    "0x1403b3620",
+    "0x1403b36e0",
+    "0x1403b37d0",
+    "0x1403b3890",
+    "0x1403b3990",
+]
+
+[[unit]]
 name = "Game/MatchingLobby/CPacketMobPos"
 inline_level = 2
 complete = true

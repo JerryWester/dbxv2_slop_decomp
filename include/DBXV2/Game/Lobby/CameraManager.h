@@ -1,28 +1,11 @@
 #pragma once
 #include "Eva/EmCamera.h"
+#include "Game/Lobby/CSingleton.h"
 #include "XG/Heap.h"
 
 namespace XG {
 namespace Game {
 namespace Lobby {
-
-// The base in RTTI; the first user makes the object.
-template <class T>
-class CSingleton {
-public:
-    virtual ~CSingleton() {}
-    static T* GetInstance() {
-        if (s_instance == nullptr) {
-            s_instance = XG_NEW T();
-        }
-        return s_instance;
-    }
-
-    static bool HasInstance() { return s_instance != nullptr; }  // GUESS: name
-
-private:
-    static T* s_instance;
-};
 
 // XG::Game::Lobby::CameraManager, vtable 0x141083000. Only what the character
 // states use is declared here. GUESS: method name.
