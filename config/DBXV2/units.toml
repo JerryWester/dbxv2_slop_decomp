@@ -6,6 +6,12 @@ functions = ["0x1406bd1f0", "0x1406bd210"]
 complete = true
 
 [[unit]]
+name = "Game/Battle/AIBehaviorCommonCombo"
+functions = [
+  "0x1400887c0", "0x140088800", "0x140088810", "0x140088830",
+]
+
+[[unit]]
 name = "Game/Battle/AIBehaviorFootwork"
 functions = [
   "0x140088ef0", "0x140088f20", "0x140089080",

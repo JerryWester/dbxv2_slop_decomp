@@ -578,6 +578,21 @@ discoveries = ["#1004: verified purecall through the original import thunk, all9
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/AIBehaviorCommonCombo"
+band = 4
+reason = "Claim #1938: 4 functions, the largest is vf03 (0x6b5)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x1400887c0..0x140088ee4, from the vtable 0x140f67e00; no guard hits within two levels. 0x140088530 and 0x140088570 before them belong to AIBehaviorCellMax."
+scope_functions = ["0x1400887c0", "0x140088800", "0x140088810", "0x140088830"]
+class_recovery = "partial"
+recovery_notes = "Class name from the RTTI, member names from their use. Open: the actions 0x1b3 and 0x14a, and the members +0x18, +0x34 and +0x50 of BattleAIQueue."
+behavior = "Plays one of nine fixed combos of at most nine blows. A table gives light or heavy for every blow, another one the blow that can be charged. The next button is pressed when the last blow hit and the command tree has a blow after it; the order can limit the number of blows, set the time between two presses and the time of a charge. The combo ends when the target answers, the fighter is hit or the last blow is done."
+elapsed_hours = 0.2
+discoveries = ["Two early returns in a small helper keep the comparisons with 0 and 2 apart; written as one condition cl merges them into an unsigned one.", "The order of the branches at the end of the function decides the registers of a comparison in the middle."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/AIBehaviorFootwork"
 band = 3
 reason = "Claim #1933: 3 functions; the largest are Walk (0x4a0) and Update (0x159)."

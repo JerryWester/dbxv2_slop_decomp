@@ -1654,6 +1654,7 @@ private:
     friend struct MobWaterSplash;
     friend struct MobWaterSurface;
     friend class BattleAI;
+    friend class AIBehaviorCommonCombo;
     friend class AIBehaviorFootwork;
     friend class AIBehaviorGrateApe;
     int IsNtgInline() const;
