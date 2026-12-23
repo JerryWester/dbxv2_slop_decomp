@@ -967,6 +967,7 @@ functions = [
 
 [[unit]]
 name = "Drv/Pad/RemapManager"
+inline_level = 1
 functions = [
     "0x1800befd0", "0x1800bf030", "0x1800bf0a0", "0x1800dfe50",
     "0x1800dffb0", "0x1800e0000", "0x1800e0090", "0x1800e0150",

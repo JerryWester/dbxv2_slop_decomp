@@ -2,6 +2,11 @@
 #include "XG/Heap.h"
 #include <cstring>
 
+// Called in retail, not expanded.
+extern template int std::string::compare(const std::string&) const noexcept;
+extern template std::pair<std::map<std::string, XG::Drv::Pad::Remap>::iterator, bool>
+std::map<std::string, XG::Drv::Pad::Remap>::_Try_emplace<const std::string&>(const std::string&);
+
 namespace XG {
 namespace Drv {
 namespace Pad {
