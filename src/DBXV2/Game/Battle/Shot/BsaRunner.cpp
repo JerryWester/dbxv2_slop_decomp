@@ -116,8 +116,8 @@ int BsaRunner::CheckEnd() {
         m_runnerFlags18 = (m_runnerFlags18 & ~0x10000u) | 0x80;
         if ((m_runnerFlags18 & 0x20) || (m_entryFlags1c & 2)) {
             Core::MainSystem* battle = Core::MainSystem::GetInstancePtr();
-            if (battle != nullptr && m_unk120 >= 100 && (m_runnerFlags18 & 0x20)) {
-                sub_140171480(&battle->m_subcbd8, m_actorBackPtrF0->m_owner3c8, &m_vec130);
+            if (battle != nullptr && m_clashPower120 >= 100 && (m_runnerFlags18 & 0x20)) {
+                sub_140171480(&battle->m_subcbd8, m_actorBackPtrF0->m_owner3c8, &m_clashPos130);
             }
             m_runnerFlags18 &= ~0x200000u;
             return 1;

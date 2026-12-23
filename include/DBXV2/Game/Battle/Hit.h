@@ -121,6 +121,13 @@ struct BsaFile {
 //     0x27 / 0x29 : guard/counter shot pair
 //   Category 2 (special / friendly / grab / environmental):
 //     0x2a/0x2b, 0x2c/0x2d, 0x2e/0x2f, 0x30/0x31, 0x32/0x33, 0x36/0x37
+//
+// What a shot sees (BsaRunner::HandleHit and HandleClash; the flag is the one of
+// the hitbox of the action, see MobAction): 0x21/0x23 the body of a fighter,
+// 0x26/0x28 the volume of another shot, 0x27/0x29 its own body,
+// 0x2a/0x2b (0x100) ends it, 0x2c/0x2d (0x10) absorbs it for ki, 0x2e/0x2f (0x20)
+// throws it off its way, 0x30/0x31 (0x800) sends it back, 0x32/0x33 (0x1000)
+// catches it.
 // ---------------------------------------------------------------------------
 enum HitLayer {
     HIT_LAYER_ATTACK_PLAYER       = 0x20,

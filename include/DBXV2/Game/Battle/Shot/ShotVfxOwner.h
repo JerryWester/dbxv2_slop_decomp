@@ -68,19 +68,23 @@ struct BsaHitItem {
     std::uint8_t m_unk08[0x28];
     std::int8_t m_hits30;         // 0x30 (how often the attribute may hit)
     std::int8_t m_attr31;         // 0x31 (index into BsaRunner::m_attrD8, -1 for none)
-    std::uint8_t m_unk32[0x02];
+    std::int16_t m_power32;       // 0x32 (strength against other shots, reflecting skills and actions)
     std::uint8_t m_flags34;       // 0x34 (bit 0: hits the target only)
     std::uint8_t m_unk35[0x05];
     std::int16_t m_damage3a;      // 0x3a (number of the damage in the BDM file)
     std::int16_t m_nextDamage3c;  // 0x3c (the one after the first hit of the attribute, -1 for the same)
-    std::int16_t m_lastDamage3e;  // 0x3e (the one of its last hit, -1 for the same)
+    std::int16_t m_lastDamage3e;  // 0x3e (the one of its last hit, -1 for the same; an absorbed shot gives the ki of its second record)
 };
 static_assert(sizeof(BsaHitItem) == 0x40, "BsaHitItem size");
 
 // A volume that meets other shots, 0x140257220.
 struct BsaClashItem {
-    std::uint8_t m_unk00[0x38];
+    std::uint8_t m_unk00[0x32];
+    std::int16_t m_power32;       // 0x32 (from 100 on nothing deflects or stops the shot)
+    std::int16_t m_hitTable34;    // 0x34 (damage entry with the effects of the clash)
+    std::uint16_t m_unk36;
 };
+static_assert(sizeof(BsaClashItem) == 0x38, "BsaClashItem size");
 
 // A volume of its own layer, 0x1402587b0.
 struct BsaSpecialItem {
@@ -290,7 +294,8 @@ struct BsaFileHeader {
     }
 };
 
-// How often an attribute has hit, and how often it may (8 bytes).
+// How often an attribute has hit, and how often it may (8 bytes). m_unk04 is set
+// by the first contact, a hit or a reflection.
 struct ShotAttrEntry {
     ShotAttrEntry() : m_current00(0), m_max02(-1), m_unk04(0) {}
     void Reset() {
@@ -390,8 +395,14 @@ public:
     void sub_14025b230(HitShape* shape, const void* item);        // where the volume of an item is
     int GetInputIndex();                                          // 0x140259b00, number of the input in its file, or -1
     short GetDamageId(const BsaHitItem* item);                  // 0x140259b70, number of the damage
-    static void sub_140259d20(void* runner, const HitResultEntry* hit);  // a hit of RunHit
-    static void sub_14025a420(void* runner, const HitResultEntry* hit);  // of RunClash
+    // What a volume calls when it meets something. m_defender40 of the hit is
+    // the fighter of the shot, m_attacker48 the one that it met.
+    // Hit of RunHit: the other one may reflect, absorb or ignore the shot, or
+    // have one of its own in the way; else it counts.
+    static void HandleHit(void* runner, const HitResultEntry* hit);      // 0x140259d20
+    // Contact of RunClash: the shot loses health to a melee attack, or an action
+    // sends it back, throws it off its way or catches it.
+    static void HandleClash(void* runner, const HitResultEntry* hit);    // 0x14025a420
     static void sub_14025aaf0(void* runner, const HitResultEntry* hit);  // of RunSpecial
 
     int RunNothing(const BsaSectionHeader* section, unsigned int index, const int* time);  // items of type 5, 0x14001f590 (folded)
@@ -409,7 +420,7 @@ public:
     const BsaEntryHeader* m_entry00;          // 0x000 (+0x0d0 in Actor)
     const void* m_bdmData08;                  // 0x008
     const BcmEntry* m_bcmEntry10;             // 0x010, input that the fighter began the action with
-    std::uint32_t m_runnerFlags18;            // 0x018 (1: just started, 2: over, 0x10: has hit)
+    std::uint32_t m_runnerFlags18;            // 0x018 (1: just started, 2: over, 0x10: has hit, 0x20: lost to another shot, 0x100: thrown off its way, hits no more)
     std::uint32_t m_entryFlags1c;             // 0x01c, a copy of BsaEntryHeader::m_flags10
     int m_category20;                         // 0x020
     int m_id24;                               // 0x024
@@ -443,9 +454,9 @@ public:
     float m_damageRate114;                    // 0x114
     int m_skillSlot118;                       // 0x118, -1 for none
     float m_range11c;                         // 0x11c
-    int m_unk120;                             // 0x120, set with the next one by a hit (GUESS)
+    int m_clashPower120;                      // 0x120, its strength when it lost to another shot; 0 if it won or the other had 1500 or more
     int m_pad124[3];
-    Eva::EmVector m_vec130;                   // 0x130
+    Eva::EmVector m_clashPos130;              // 0x130, where it met the other shot
     Eva::EmVector m_vec140;                   // 0x140, where it last met the stage
     float m_timeScale150;                     // 0x150
     int m_pad154[3];

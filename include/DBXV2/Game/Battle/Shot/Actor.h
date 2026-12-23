@@ -88,6 +88,7 @@ enum ShotActorFlags : std::uint32_t {
     SHOT_FLAG_SPAWN_FLAG_BIT7      = 1u << 10,  // 0x0400 (from packet +0x2e bit 7)
     SHOT_FLAG_NORMALIZE_BASIS      = 1u << 11,  // 0x0800 (from packet +0x2e bit 6)
     SHOT_FLAG_OWNER_SPECIAL_STATE  = 1u << 12,  // 0x1000 (from sub_140120580(owner))
+    SHOT_FLAG_ABSORBED             = 1u << 13,  // 0x2000 (a fighter has got ki for it)
 };
 
 // Helper: builds quaternion from XYZ Euler angles (0x140252400).

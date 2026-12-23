@@ -6,11 +6,13 @@
 
 #include "Game/Battle/BattleUtil.h"
 #include "Game/Battle/Command.h"
+#include "Game/Battle/Core/BtlStats.h"
 #include "Game/Battle/Core/MainSystem.h"
 #include "Game/Battle/FpfMath.h"
 #include "Game/Battle/Hit.h"
 #include "Game/Battle/Mob.h"
 #include "Game/Battle/MobSound.h"
+#include "Game/Battle/MobStateShareBase.h"
 #include "Game/Battle/MobStateUtil.h"
 #include "Game/Battle/MobVfxParam.h"
 #include "Game/Battle/Shot/Actor.h"
@@ -186,8 +188,8 @@ BsaRunner::BsaRunner()
       m_damageRate114(1.0f),
       m_skillSlot118(-1),
       m_range11c(200.0f),
-      m_unk120(0),
-      m_vec130(Eva::EmMathConst::vW),
+      m_clashPower120(0),
+      m_clashPos130(Eva::EmMathConst::vW),
       m_vec140(Eva::EmMathConst::vW),
       m_timeScale150(0.0f),
       m_followVelocity160(Eva::EmMathConst::vZero),
@@ -286,8 +288,8 @@ void BsaRunner::Deactivate() {
     m_radius110 = 0.0f;
     m_damageRate114 = 1.0f;
     m_skillSlot118 = -1;
-    m_unk120 = 0;
-    m_vec130 = Eva::EmMathConst::vW;
+    m_clashPower120 = 0;
+    m_clashPos130 = Eva::EmMathConst::vW;
     m_vec140 = Eva::EmMathConst::vW;
     m_vec140.y = -m_range11c;
     m_timeScale150 = 0.0f;
@@ -605,7 +607,7 @@ int BsaRunner::RunHit(const BsaSectionHeader* section, unsigned int index, const
     if (m_fromNet294 != 0) layer = 0x28;
     attack.m_layer78 = layer;
     attack.m_ownerMobSlot7c = m_actorBackPtrF0->GetOwner()->m_index44;
-    attack.m_onHitCallback80 = sub_140259d20;
+    attack.m_onHitCallback80 = HandleHit;
     attack.m_callbackUserData88 = this;
     attack.m_userPtr90 = const_cast<BsaHitItem*>(item);
     attack.m_bdmBank98 = 3;
@@ -809,7 +811,7 @@ int BsaRunner::RunClash(const BsaSectionHeader* section, unsigned int index, con
         attack.m_hitId74 = GetHitId(&m_hits208, index);
         attack.m_layer78 = Hit::GetGuardShotLayer(owner);
         attack.m_ownerMobSlot7c = m_actorBackPtrF0->GetOwner()->m_index44;
-        attack.m_onHitCallback80 = sub_14025a420;
+        attack.m_onHitCallback80 = HandleClash;
         attack.m_callbackUserData88 = this;
         attack.m_userPtr90 = const_cast<BsaClashItem*>(item);
         attack.m_bdmBank98 = 3;
@@ -1173,6 +1175,313 @@ int BsaRunner::RunSpecial(const BsaSectionHeader* section, unsigned int index, c
     if ((m_runnerFlags18 & 0x80000) || attack.m_shape00.m_type00 == 1) reinterpret_cast<unsigned int&>(attack.m_padD4) |= 1;
     Hit::GetInstancePtr()->AddAttack(attack, 0);
     return 0;
+}
+
+// An effect in the damage entry of a clash.
+struct ClashEffect {
+    std::int16_t m_effect00;  // -1 for none
+    std::int16_t m_id02;
+    std::int8_t m_type04;
+    std::uint8_t m_pad05[3];
+};
+static_assert(sizeof(ClashEffect) == 0x08, "ClashEffect size");
+
+inline float Saturate(float value) {
+    if (value < 0.0f) return 0.0f;
+    if (value > 1.0f) return 1.0f;
+    return value;
+}
+
+inline int HasKey(const std::vector<int>& keys, int key) {
+    for (std::vector<int>::const_iterator it = keys.begin(); keys.end() != it; ++it) {
+        if (*it == key) return 1;
+    }
+    return 0;
+}
+
+// A direction of any heading, from 30 degrees down to straight up.
+inline Eva::EmVector RandomUpward(const Eva::EmRandom& random) {
+    const float up = random.GetFlt() * 1.5f - 0.5f;
+    const float side = sqrtf(1.0f - up * up);
+    const float angle = random.GetFlt() * 6.28318548f;
+    Eva::EmVector dir(cosf(angle) * side, up, sinf(angle) * side, 0.0f);
+    Normalize(dir);
+    return Eva::EmVector(dir);
+}
+
+// 0x140259d20: a volume of RunHit has met a fighter, another shot or an action
+// that works on shots. m_hits30 and the entry that follows use what it leaves in
+// m_attrD8 and in the flags of the runner.
+void BsaRunner::HandleHit(void* data, const HitResultEntry* hit) {
+    BsaRunner* runner = static_cast<BsaRunner*>(data);
+    if (!BattleUtil::IsInBattle(hit->m_defender40) || runner == nullptr) return;
+    switch (hit->m_attackerLayer38) {
+    case HIT_LAYER_SHOT_PLAYER:
+    case HIT_LAYER_SHOT_ENEMY:
+    case 0x25:
+    case HIT_LAYER_AUX_34:
+    case HIT_LAYER_AUX_35:
+        if (hit->m_attacker48 != nullptr && hit->m_attacker48->IsUntouchable()) return;
+        break;
+    }
+    const BsaHitItem* item = static_cast<const BsaHitItem*>(hit->m_defenderUserPtr58);
+    if (item == nullptr) return;
+    // A volume of an action (flag 0x100) whose strength is not less ends the shot.
+    if (hit->m_attackerLayer38 == HIT_LAYER_SPECIAL_2A || hit->m_attackerLayer38 == HIT_LAYER_SPECIAL_2B) {
+        if (hit->m_unk8e >= item->m_power32) runner->Cancel(0);
+        return;
+    }
+    // One that takes shots in (flag 0x10) gives its fighter ki, once per shot.
+    if (hit->m_attackerLayer38 == HIT_LAYER_SPECIAL_2C || hit->m_attackerLayer38 == HIT_LAYER_SPECIAL_2D) {
+        if (hit->m_unk8e < item->m_power32) return;
+        if (!(runner->m_entryFlags1c & 0x800)) runner->Cancel(0);
+        Actor* actor = runner->m_actorBackPtrF0;
+        if (actor->m_actorFlags3e0 & SHOT_FLAG_ABSORBED) return;
+        actor->m_actorFlags3e0 |= SHOT_FLAG_ABSORBED;
+        Mob* absorber = hit->m_attacker48;
+        if (absorber == nullptr || runner->m_bdmData08 == nullptr) return;
+        const MobHitTable* table = MobFindHitTable(runner->m_bdmData08, item->m_lastDamage3e);
+        if (table != nullptr) absorber->AddKi(static_cast<float>(table->m_entries[1].m_damage04), 0);
+        return;
+    }
+    if ((hit->m_attackerLayer38 == HIT_LAYER_SHOT_PLAYER || hit->m_attackerLayer38 == HIT_LAYER_SHOT_ENEMY ||
+         hit->m_attackerLayer38 == HIT_LAYER_AUX_34 || hit->m_attackerLayer38 == HIT_LAYER_AUX_35) && hit->m_attacker48 != nullptr) {
+        Mob* mob = hit->m_attacker48;
+        // The statuses 6 and 7 end a beam at once.
+        if ((runner->m_entryFlags1c & 0x10) && (mob->vf77(-1) == 6 || mob->vf77(-1) == 7)) {
+            runner->Cancel(1);
+            return;
+        }
+        // These statuses take the shot, unless bit 31 of the damage entry for the
+        // side that it comes from says that it goes through.
+        if (mob->vf77(-1) == 0xe || mob->vf77(-1) == 0x14 || mob->vf77(-1) == 0x15 || mob->vf77(-1) == 0x19) {
+            const Eva::EmVector dir = -hit->m_hitDir10;
+            const int side = BattleUtil::GetHitSide(mob, reinterpret_cast<const MobHitRecord*>(hit), &dir);
+            if (static_cast<unsigned int>(side) > 9) return;
+            const MobHitTable* table = MobFindHitTable(runner->m_bdmData08, runner->GetDamageId(item));
+            if (table == nullptr) return;
+            if (static_cast<int>(table->m_entries[side].m_flags64) >= 0) return;
+        }
+        if ((mob->m_flags58 & 0x100) && mob->GetFormKind() == 0xe) return;
+        if (item->m_power32 <= 95) {
+            if (mob->m_flags58 & 0x2000000) return;
+            if ((mob->m_flags5c & 0x100) || mob->IsLowHealthFlag10() || mob->IsLowHealthFlag200()) {
+                if (!mob->Func0CFFE0()) return;
+            }
+        }
+        if (mob->m_flags5c & 0x1000) return;
+        // Skills that reflect or counter shots up to a strength, each for some
+        // kinds of skills (slots 0 to 3 super, 4 and 5 ultimate, 7 evasive).
+        int reflected = 0;
+        if ((mob->m_flags5c & 0x1000000) && item->m_power32 <= mob->GetCounter16Level()) {
+            switch (runner->m_skillSlot118) {
+            case 0:
+            case 1:
+            case 2:
+            case 3:
+                reflected = mob->Counter16Super();
+                break;
+            case 4:
+            case 5:
+                reflected = mob->Counter16Ultimate();
+                break;
+            case 7:
+                reflected = 1;
+                break;
+            }
+        }
+        if (!reflected && (mob->m_flags60 & 4) && item->m_power32 <= mob->GetReflectLevel()) {
+            switch (runner->m_skillSlot118) {
+            case 0:
+            case 1:
+            case 2:
+            case 3:
+                reflected = mob->ReflectsSuper();
+                break;
+            case 4:
+            case 5:
+                reflected = mob->ReflectsUltimate();
+                break;
+            case 6:
+            case 8:
+                break;
+            case 7:
+            default:
+                reflected = 1;
+                break;
+            }
+        }
+        if (!reflected && (mob->m_flags60 & 0x100) && item->m_power32 <= mob->GetCounter18Level()) {
+            switch (runner->m_skillSlot118) {
+            case 0:
+            case 1:
+            case 2:
+            case 3:
+                reflected = mob->Counter18Super();
+                break;
+            case 4:
+            case 5:
+                reflected = mob->Counter18Ultimate();
+                break;
+            case 7:
+                reflected = 1;
+                break;
+            }
+        }
+        if (reflected) {
+            if (runner->m_attrD8[item->m_attr31].m_unk04 == 0) runner->Cancel(0);
+            runner->m_attrD8[item->m_attr31].m_unk04 = 1;
+            return;
+        }
+    }
+    // The hit counts. The shot stops for the frames of the damage entry, but
+    // not against a perfect guard.
+    const void* file = runner->m_bdmData08;
+    if (file == nullptr) return;
+    const MobHitTable* table = MobFindHitTable(file, runner->GetDamageId(item));
+    if (table != nullptr && !(hit->m_attacker48 != nullptr && hit->m_attacker48->m_sub11d0.m_state3f0 == MOB_STATE_JUST_GUARD)) {
+        runner->m_wait38 = table->m_entries[0].m_stop30 << 16;
+    }
+    // A beam ends where it hits: its start moves on to there.
+    if (!(runner->m_entryFlags1c & 0x10)) {
+        Actor* actor = runner->m_actorBackPtrF0;
+        const Eva::EmVector end = *actor->vf11();
+        const Eva::EmVector toHit = hit->m_hitPos00 - actor->m_prevPos40;
+        const Eva::EmVector toEnd = end - actor->m_prevPos40;
+        if (Dot(toHit, toEnd) > 0.0f) {
+            const float rate = Saturate(1.0f / Length(toEnd) * Length(toHit));
+            if (rate > runner->m_startRate10c) runner->m_startRate10c = rate;
+        }
+    }
+    runner->m_runnerFlags18 |= 0x10;
+    if (item->m_attr31 < 0) return;
+    // Two shots have met. The stronger one goes on as if nothing was there, and
+    // of two equal ones the one that was deflected does. The other one keeps the
+    // place and its strength for the end of the entry.
+    if (hit->m_attackerLayer38 == HIT_LAYER_GUARD_PLAYER || hit->m_attackerLayer38 == HIT_LAYER_GUARD_ENEMY) {
+        Actor* actor = runner->m_actorBackPtrF0;
+        if (actor != nullptr) {
+            if (actor->vf16()) actor->vf25(hit);
+            runner->m_clashPower120 = item->m_power32;
+            const BsaHitItem* other = static_cast<const BsaHitItem*>(hit->m_attackerUserPtr60);
+            if (other != nullptr) {
+                if (item->m_power32 > other->m_power32) {
+                    runner->m_clashPower120 = 0;
+                    return;
+                }
+                if (item->m_power32 == other->m_power32 && (actor->vf23() || hit->m_unk8e > 0)) {
+                    runner->m_clashPower120 = 0;
+                    return;
+                }
+                if (item->m_power32 < other->m_power32 && other->m_power32 >= 1500) runner->m_clashPower120 = 0;
+            }
+            runner->m_clashPos130 = hit->m_hitPos00;
+            runner->m_runnerFlags18 |= 0x20;
+        }
+    }
+    const int hadContact = runner->m_attrD8[item->m_attr31].m_unk04;
+    runner->m_attrD8[item->m_attr31].m_unk04 = 1;
+    if (!(runner->m_runnerFlags18 & 0x20) && !hadContact && item->m_power32 == 95 && hit->m_defender40 != nullptr) {
+        Core::BtlStats::GetInstancePtr()->Add8B8(hit->m_defender40->m_index44);
+    }
+}
+
+// 0x14025a420: the body of the shot (RunClash) has met a melee attack or an
+// action that deflects shots. From a strength of 100 on it can not be deflected.
+void BsaRunner::HandleClash(void* data, const HitResultEntry* hit) {
+    BsaRunner* runner = static_cast<BsaRunner*>(data);
+    if (!BattleUtil::IsInBattle(hit->m_defender40) || runner == nullptr) return;
+    Actor* actor = runner->m_actorBackPtrF0;
+    if (actor == nullptr) return;
+    const BsaClashItem* item = static_cast<const BsaClashItem*>(hit->m_defenderUserPtr58);
+    if (item == nullptr) return;
+    const MobHitTable* table = MobFindHitTable(runner->m_bdmData08, item->m_hitTable34);
+    if (table != nullptr) {
+        Vfx::Manager* manager = Vfx::Manager::GetInstancePtr();
+        const ClashEffect* effects = reinterpret_cast<const ClashEffect*>(&table->m_entries[5].m_value10);
+        for (int i = 0; i < 3; i++) {
+            const ClashEffect& effect = effects[i];
+            if (effect.m_effect00 < 0) continue;
+            MobVfxParam param;
+            param.m_effectId00 = effect.m_effect00;
+            param.m_owner08 = &runner->m_ownerF8;
+            param.m_pos10 = hit->m_hitPos00;
+            param.m_dir20 = hit->m_hitDir10;
+            manager->Play(&param, effect.m_type04, effect.m_id02, 0, -1, -1);
+        }
+    }
+    // A melee attack takes from the strength of a shot that has one.
+    switch (hit->m_attackerLayer38) {
+    case HIT_LAYER_ATTACK_PLAYER:
+    case HIT_LAYER_ATTACK_ENEMY:
+        if (actor->vf16()) actor->vf25(hit);
+        break;
+    }
+    Mob* mob = hit->m_attacker48;
+    if (mob != nullptr && item->m_power32 < 100) {
+        int sendsBack = 0;
+        int throwsOff = 0;
+        if (hit->m_attackerLayer38 == HIT_LAYER_SPECIAL_30 || hit->m_attackerLayer38 == HIT_LAYER_SPECIAL_31) {
+            // The deflecting move of the guard (action 0x102) does not send the same shot back twice.
+            if (actor->vf23() && mob->m_sub11d0.m_bacId0b8 == 0x102) {
+                throwsOff = 1;
+            } else {
+                sendsBack = 1;
+            }
+        }
+        if (hit->m_attackerLayer38 == HIT_LAYER_SPECIAL_2E || hit->m_attackerLayer38 == HIT_LAYER_SPECIAL_2F) throwsOff = 1;
+        if (sendsBack || throwsOff) {
+            if (sendsBack) {
+                // Ends this shot and starts a new one of the other fighter, straight
+                // to the fighter who fired; one per key of a net shot.
+                runner->m_runnerFlags18 |= 2;
+                actor->vf24();
+                Manager* manager = dat_14157f960;
+                Eva::EmVector dir = hit->m_defender40->m_pos1a70 - hit->m_hitPos00;
+                Normalize(dir);
+                const int key = actor->vf33();
+                if (key == -1 || !HasKey(reinterpret_cast<const std::vector<int>&>(mob->m_sub1888), key)) {
+                    Actor* shot = manager->SpawnShot(0, -1, actor->vf32(), &hit->m_hitPos00, &dir, mob, nullptr, nullptr, 0, -1);
+                    if (shot != nullptr) {
+                        const int newKey = actor->vf33();
+                        if (newKey != -1) reinterpret_cast<std::vector<int>&>(mob->m_sub1888).push_back(newKey);
+                        shot->vf24();
+                    }
+                }
+            } else {
+                // Flies off in a random direction around the one of the contact, at
+                // half speed. The old velocity, doubled, becomes the acceleration.
+                const Eva::EmVector up = RandomUpward(runner->m_random170);
+                Eva::EmQuat turn;
+                sub_140096fa0(&turn, &Eva::EmMathConst::vY, &hit->m_hitDir10);
+                Eva::EmMatrix matrix;
+                MatrixFromQuat(&matrix, &turn);
+                const Eva::EmVector dir = Rotate(up, matrix);
+                runner->m_vec70 = Scale(runner->m_velocity60, 2.0f);
+                runner->m_runnerFlags18 |= 0x100;
+                runner->m_velocity60 = Scale(Scale(dir, Length(runner->m_velocity60)), 0.5f);
+            }
+            ++mob->m_sub11d0.m_deflections6ac;
+            mob->m_sub11d0.m_absorbs6a8 = 1;
+            {
+                MobVfxParam param;
+                param.m_effectId00 = 11;
+                param.m_owner08 = &runner->m_ownerF8;
+                param.m_dir20 = hit->m_hitDir10;
+                param.m_pos10 = hit->m_hitPos00;
+                Vfx::Manager::GetInstancePtr()->Play(&param, 0, 2, 0, -1, -1);
+            }
+            Core::BtlStats::GetInstancePtr()->Add8BC(mob->m_index44);
+        }
+    }
+    // Ends in a move that swallows it.
+    if (hit->m_attackerLayer38 == HIT_LAYER_SPECIAL_32 || hit->m_attackerLayer38 == HIT_LAYER_SPECIAL_33) {
+        Mob* catcher = hit->m_attacker48;
+        if (catcher != nullptr && item->m_power32 < 100) {
+            runner->m_runnerFlags18 |= 2;
+            catcher->m_flags54 |= 0x40000000;
+        }
+    }
 }
 
 void BsaRunner::sub_14025b230(HitShape* shape, const void* data) {

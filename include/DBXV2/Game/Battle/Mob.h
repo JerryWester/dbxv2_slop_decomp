@@ -346,7 +346,10 @@ public:
     class IMobState* m_states3f8[0x56];  // +0x3f8 (Mob +0x15c8), by MobStateId
     union {
         void* m_value6a8;  // +0x6a8 (Mob +0x1878), cleared by SetupState
-        int m_absorbs6a8;  // GUESS: name
+        struct {
+            int m_absorbs6a8;       // GUESS: name; 1 when the fighter has deflected a shot
+            int m_deflections6ac;   // +0x6ac (Mob +0x187c), how many (GUESS: name)
+        };
     };
     union {
         void* m_pointer6b0;
