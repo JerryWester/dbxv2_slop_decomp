@@ -5,7 +5,7 @@
 // can be edited and written back (to the same container or to another one).
 // DBXV2 calls the constructor, the destructor and GetBlockIndex(int) through
 // their imports, so clients see plain declarations.
-#include <string>
+#include <stdexcept>  // std::string without <string>, see docs/matching_idioms.md
 #include <unordered_map>
 #include <vector>
 #include "XG/Api.h"
@@ -58,7 +58,7 @@ public:
         float value;
         if (!material->GetParameter(BLOCK_INDEX_PARAM, &value, 1)) return 0;
         if (value < 0.0f) value = 0.0f;
-        *block = (unsigned int)(float)(int)(value >= 0.0f ? value + 0.5f : value - 0.49999997f);
+        *block = (unsigned int)(float)(int)(value >= 0.0f ? value + 0.5f : value - 0.49999994f);
         return 1;
     }
 #ifdef RENDERPASS_EXPORTS

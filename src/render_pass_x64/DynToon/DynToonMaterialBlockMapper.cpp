@@ -12,13 +12,13 @@ using Eva::EmMaterialContainer;
 
 namespace {
 
-bool startsWith(const std::string& str, const std::string& prefix) {
-    if (str.size() < prefix.size()) return false;
+inline int startsWith(const std::string& str, const std::string& prefix) {
+    if (str.size() < prefix.size()) return 0;
     return str.compare(0, prefix.size(), prefix) == 0;
 }
 
-bool endsWith(const std::string& str, const std::string& suffix) {
-    if (str.size() < suffix.size()) return false;
+inline int endsWith(const std::string& str, const std::string& suffix) {
+    if (str.size() < suffix.size()) return 0;
     return str.compare(str.size() - suffix.size(), suffix.size(), suffix) == 0;
 }
 
@@ -37,7 +37,7 @@ void DynToonMaterialBlockMapper::Destroy() {
 }
 
 int DynToonMaterialBlockMapper::CheckValidity(const EmMaterialContainer* container) const {
-    if (container->GetSize() != m_container->GetSize()) return 0;
+    if (m_container->GetSize() != container->GetSize()) return 0;
     int num = m_container->GetSize();
     for (int i = 0; i < num; ++i) {
         const EmMaterial* material = m_container->GetMaterial(i);
@@ -52,9 +52,10 @@ unsigned int DynToonMaterialBlockMapper::FindBlockIndexByPrefix(const char* pref
     if (!m_built) return INVALID_BLOCK_INDEX;
     for (int i = start; i < m_container->GetSize(); ++i) {
         unsigned int block = GetBlockIndex(i);
-        if (block == INVALID_BLOCK_INDEX) continue;
-        std::string name(m_container->GetMaterial(i)->GetMaterialName());
-        if (startsWith(name, std::string(prefix))) return block;
+        if (block != INVALID_BLOCK_INDEX) {
+            std::string name(m_container->GetMaterial(i)->GetMaterialName());
+            if (startsWith(name, std::string(prefix))) return block;
+        }
     }
     return INVALID_BLOCK_INDEX;
 }
@@ -63,9 +64,10 @@ unsigned int DynToonMaterialBlockMapper::FindBlockIndexBySuffix(const char* suff
     if (!m_built) return INVALID_BLOCK_INDEX;
     for (int i = start; i < m_container->GetSize(); ++i) {
         unsigned int block = GetBlockIndex(i);
-        if (block == INVALID_BLOCK_INDEX) continue;
-        std::string name(m_container->GetMaterial(i)->GetMaterialName());
-        if (endsWith(name, std::string(suffix))) return block;
+        if (block != INVALID_BLOCK_INDEX) {
+            std::string name(m_container->GetMaterial(i)->GetMaterialName());
+            if (endsWith(name, std::string(suffix))) return block;
+        }
     }
     return INVALID_BLOCK_INDEX;
 }
@@ -74,9 +76,10 @@ void DynToonMaterialBlockMapper::FindBlockIndicesByPrefix(std::vector<unsigned i
     if (!m_built) return;
     for (int i = 0; i < m_container->GetSize(); ++i) {
         unsigned int block = GetBlockIndex(i);
-        if (block == INVALID_BLOCK_INDEX) continue;
-        std::string name(m_container->GetMaterial(i)->GetMaterialName());
-        if (startsWith(name, std::string(prefix))) blocks->push_back(block);
+        if (block != INVALID_BLOCK_INDEX) {
+            std::string name(m_container->GetMaterial(i)->GetMaterialName());
+            if (startsWith(name, std::string(prefix))) blocks->push_back(block);
+        }
     }
 }
 
@@ -84,9 +87,10 @@ void DynToonMaterialBlockMapper::FindBlockIndicesBySuffix(std::vector<unsigned i
     if (!m_built) return;
     for (int i = 0; i < m_container->GetSize(); ++i) {
         unsigned int block = GetBlockIndex(i);
-        if (block == INVALID_BLOCK_INDEX) continue;
-        std::string name(m_container->GetMaterial(i)->GetMaterialName());
-        if (endsWith(name, std::string(suffix))) blocks->push_back(block);
+        if (block != INVALID_BLOCK_INDEX) {
+            std::string name(m_container->GetMaterial(i)->GetMaterialName());
+            if (endsWith(name, std::string(suffix))) blocks->push_back(block);
+        }
     }
 }
 
