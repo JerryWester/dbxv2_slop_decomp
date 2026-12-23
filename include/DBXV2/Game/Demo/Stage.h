@@ -138,7 +138,7 @@ private:
 
     MapPhysicsWorld* GetCurrentPhysics() {
         MapWorld* world = GetWorld();
-        return world ? world->m_physics : nullptr;
+        return world ? world->GetPhysics() : nullptr;
     }
     Area& GetCurrentArea() { return m_area2c < 0 ? m_main : m_areas[m_area2c]; }
 

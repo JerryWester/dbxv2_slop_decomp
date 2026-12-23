@@ -179,6 +179,7 @@ public:
     void ForwardFlagged4d10(void* arg);   // 0x140345450
     void ForwardAll4d10(void* arg);       // 0x1403454e0
 
+    MapPhysicsWorld* GetPhysics() const { return m_physics; }  // GUESS: from the null tests in Demo/Stage
     MapBodyId GetBodyId() const;                              // 0x140345610
     // 0x140345620. That the owner is a node is a GUESS: a model starts with its object, too.
     MapNode* FindNodeByShape(unsigned int key, int* instance) const;

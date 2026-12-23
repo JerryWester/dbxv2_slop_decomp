@@ -147,6 +147,8 @@ namespace Game { namespace Demo {
 // Views of other systems, only what is used here. GUESS: names.
 // The player of the cutscene at +0x18 of the system, as far as it is used here.
 struct StageDemoPlayer {
+    Stage* GetStage() const { return m_stage90; }
+
     unsigned char unknown00[0x90];
     Stage* m_stage90;
 };
@@ -155,8 +157,7 @@ struct StageDemoSystem {
     int GetPlace() const;  // 0x1403794b0
 
     Stage* GetStage() const {
-        if (!m_player18) return nullptr;
-        return m_player18->m_stage90;
+        return m_player18 ? m_player18->GetStage() : nullptr;
     }
 
     unsigned char unknown00[0x18];
