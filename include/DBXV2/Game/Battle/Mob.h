@@ -487,7 +487,10 @@ struct MobSub1FD0 : MobTarget {
     float m_breakTotal2fc;  // +0x2fc (Mob +0x22cc) its whole length
     int m_track300;     // +0x300 (Mob +0x22d0); 1 accumulates damage into +0x304
     float m_damage304;  // +0x304 (Mob +0x22d4)
-    int m_value308;     // +0x308 (Mob +0x22d8)
+    union {
+        int m_value308;     // +0x308 (Mob +0x22d8)
+        float m_slope308;   // raises the direction of effects on the fighter (GUESS: name)
+    };
     int m_id30c;        // +0x30c (Mob +0x22dc)
     unsigned char m_pad310[0x04];
     int m_count314;     // +0x314 (Mob +0x22e4); vf21 clears it and calls body slot 43

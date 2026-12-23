@@ -5,6 +5,7 @@
 #include <cstring>
 
 #include "Game/Battle/BattleUtil.h"
+#include "Game/Battle/CameraManager.h"
 #include "Game/Battle/Command.h"
 #include "Game/Battle/Core/BtlStats.h"
 #include "Game/Battle/Core/MainSystem.h"
@@ -76,6 +77,13 @@ inline Eva::EmVector Transform(const Eva::EmVector& v, const Eva::EmMatrix& m) {
     r.v = _mm_add_ps(_mm_add_ps(_mm_add_ps(_mm_mul_ps(Splat<0>(value), m.r[0]), _mm_mul_ps(Splat<1>(value), m.r[1])),
                                 _mm_mul_ps(Splat<2>(value), m.r[2])),
                      m.r[3]);
+    return r;
+}
+
+inline Eva::EmVector TransformNormal(const Eva::EmVector& v, const Eva::EmMatrix& m) {
+    const __m128 value = v.v;
+    Eva::EmVector r;
+    r.v = _mm_add_ps(_mm_add_ps(_mm_mul_ps(Splat<0>(value), m.r[0]), _mm_mul_ps(Splat<1>(value), m.r[1])), _mm_mul_ps(Splat<2>(value), m.r[2]));
     return r;
 }
 
@@ -1167,7 +1175,7 @@ int BsaRunner::RunSpecial(const BsaSectionHeader* section, unsigned int index, c
     if (m_fromNet294 != 0) layer = 0x37;
     attack.m_layer78 = layer;
     attack.m_ownerMobSlot7c = m_actorBackPtrF0->GetOwner()->m_index44;
-    attack.m_onHitCallback80 = sub_14025aaf0;
+    attack.m_onHitCallback80 = HandleSpecial;
     attack.m_callbackUserData88 = this;
     attack.m_userPtr90 = const_cast<BsaSpecialItem*>(item);
     attack.m_bdmEntryId9c = -1;
@@ -1482,6 +1490,81 @@ void BsaRunner::HandleClash(void* data, const HitResultEntry* hit) {
             catcher->m_flags54 |= 0x40000000;
         }
     }
+}
+
+// The way a fighter faces.
+inline Eva::EmMatrix RotationFromAngles(float pitch, float yaw, float roll) {
+    Eva::EmMatrix out;
+    const Eva::EmMatrix& identity = Eva::EmMathConst::mIdentity;
+    out.Row(0) = identity.Row(0);
+    out.Row(1) = identity.Row(1);
+    out.Row(2) = identity.Row(2);
+    out.Row(3) = identity.Row(3);
+    const float sp = sinf(pitch);
+    const float cp = cosf(pitch);
+    const float sy = sinf(yaw);
+    const float cy = cosf(yaw);
+    const float sr = sinf(roll);
+    const float cr = cosf(roll);
+    out.m[0][0] = sy * sp * sr + cr * cy;
+    out.m[0][1] = sr * cp;
+    out.m[0][2] = sr * sp * cy - cr * sy;
+    out.m[1][0] = cr * sp * sy - sr * cy;
+    out.m[1][1] = cr * cp;
+    out.m[1][2] = cy * sp * cr + sr * sy;
+    out.m[2][0] = sy * cp;
+    out.m[2][1] = -sp;
+    out.m[2][2] = cy * cp;
+    return out;
+}
+
+// 0x14025aaf0: a fighter stands in a volume of RunSpecial.
+void BsaRunner::HandleSpecial(void* data, const HitResultEntry* hit) {
+    if (hit == nullptr) return;
+    BsaRunner* runner = static_cast<BsaRunner*>(data);
+    if (!BattleUtil::IsInBattle(hit->m_defender40) || runner == nullptr) return;
+    const BsaSpecialItem* item = static_cast<const BsaSpecialItem*>(hit->m_defenderUserPtr58);
+    if (item == nullptr) return;
+    Mob* mob = hit->m_attacker48;
+    if (mob == nullptr) return;
+    Vfx::Manager* manager = Vfx::Manager::GetInstancePtr();
+    Vfx::IVfxOwner* owner = &mob->m_vfx9e0;
+    const int plays = manager->Func963B70(owner, item->m_effect38, item->m_type30, item->m_id34, -1);
+    const std::uint32_t flags = item->m_flags54;
+    if (!plays) {
+        runner->RemoveEffect(item, owner);
+    } else if ((flags & 0x40) || ((~flags & 1) && Contains(runner->m_effects2a0, item) && Contains(runner->m_effects2a0[item], owner))) {
+        runner->SetEffectTime(item, owner, 1);
+        return;
+    }
+    if (item->m_type30 == 1 && !(flags & 1) && BattleUtil::IsOverVoid(mob)) return;
+    if ((flags & 4) && !CameraManager::GetInstancePtr()->IsShown(mob)) return;
+    if ((flags & 8) && !mob->IsLocalPlayer()) return;
+    MobVfxParam param;
+    if (flags & 0x10) {
+        param.m_pos10 = Eva::EmVector(item->m_offset3c[0], item->m_offset3c[1], item->m_offset3c[2], 1.0f);
+    } else {
+        Eva::EmMatrix bone = Eva::EmMathConst::mIdentity;
+        mob->m_body4d8->vf72(bone, item->m_node32);
+        param.m_pos10 = Transform(Eva::EmVector(item->m_offset3c[0], item->m_offset3c[1], item->m_offset3c[2], 1.0f), bone);
+    }
+    param.m_effectId00 = item->m_effect38;
+    param.m_owner08 = owner;
+    if (flags & 0x20) {
+        param.m_dir20 = Eva::EmVector(item->m_direction48[0], item->m_direction48[1], item->m_direction48[2], 1.0f);
+    } else {
+        param.m_dir20 = g_mob_forwardv;
+        const Eva::EmMatrix facing = RotationFromAngles(mob->m_motion1cb0[2], mob->m_motion1cb0[0], mob->m_motion1cb0[4]);
+        Eva::EmMatrix turn;
+        SetRotationXYZ(&turn, item->m_direction48[0], item->m_direction48[1], item->m_direction48[2]);
+        param.m_dir20 = TransformNormal(g_mob_forwardv, Multiply(facing, turn));
+    }
+    if (flags & 2) {
+        param.m_dir20.y += mob->m_sub1fd0.m_slope308;
+        Normalize(param.m_dir20);
+    }
+    runner->AddEffect(item, owner, 1);
+    manager->Play(&param, item->m_type30, item->m_id34, item->m_flags54, -1, -1);
 }
 
 void BsaRunner::sub_14025b230(HitShape* shape, const void* data) {

@@ -86,11 +86,6 @@ struct BsaClashItem {
 };
 static_assert(sizeof(BsaClashItem) == 0x38, "BsaClashItem size");
 
-// A volume of its own layer, 0x1402587b0.
-struct BsaSpecialItem {
-    std::uint8_t m_unk00[0x58];
-};
-
 // What the items with a volume have in common, 0x14025b230.
 struct BsaVolumeItem {
     std::int16_t m_shape00;       // 0x00 (0 sphere, 1 capsule, 2 box)
@@ -193,14 +188,25 @@ struct BsaLevelItem {
     std::uint8_t m_unk07;
 };
 
-// An effect that waits for its end.
+// An effect that waits for its end. The volume comes first.
 struct BsaEffectItem {
     std::uint8_t m_unk00[0x30];
     std::int16_t m_type30;        // 0x30
-    std::int16_t m_unk32;
+    std::int16_t m_node32;        // 0x32 (bone that the effect sits at)
     int m_id34;                   // 0x34
     int m_effect38;               // 0x38
 };
+
+// A volume of its own layer, 0x1402587b0. It plays an effect on every fighter
+// who stands in it, as long as he does.
+struct BsaSpecialItem : BsaEffectItem {
+    float m_offset3c[3];          // 0x3c (from the bone, or a place in the stage)
+    float m_direction48[3];       // 0x48 (angles from the way the fighter faces, or a direction in the stage)
+    std::uint32_t m_flags54;      // 0x54 (1: plays again before it ends, 2: adds the slope of the fighter,
+                                  // 4: only if a camera shows him, 8: only the player's own, 0x10: the offset is a place,
+                                  // 0x20: the direction is one of the stage, 0x40: never a second one while it plays)
+};
+static_assert(sizeof(BsaSpecialItem) == 0x58, "BsaSpecialItem size");
 
 struct BsaSectionHeader {
     std::int8_t m_sectionType00;  // 0x00 (0 = conditions/expiration, 3 = hitbox, etc.)
@@ -403,7 +409,9 @@ public:
     // Contact of RunClash: the shot loses health to a melee attack, or an action
     // sends it back, throws it off its way or catches it.
     static void HandleClash(void* runner, const HitResultEntry* hit);    // 0x14025a420
-    static void sub_14025aaf0(void* runner, const HitResultEntry* hit);  // of RunSpecial
+    // Contact of RunSpecial: plays the effect of the item on the other fighter
+    // and keeps it for a frame more.
+    static void HandleSpecial(void* runner, const HitResultEntry* hit);  // 0x14025aaf0
 
     int RunNothing(const BsaSectionHeader* section, unsigned int index, const int* time);  // items of type 5, 0x14001f590 (folded)
     void LimitLastStep();            // 0x14025b1f0, the last step is no longer than a frame
