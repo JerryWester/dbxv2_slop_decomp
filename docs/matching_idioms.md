@@ -397,6 +397,12 @@ Each point names one unit as evidence:
   `_mm_store_ps` into a new `EmVector` that is returned gives `movdqa`; an
   assignment to its `__m128` gives `movaps`. This is not a general rule for
   matrix products: there `_mm_loadu_ps` lowered several partial functions.
+- **Virtual calls through a member**: `m_window->GetId(name)` on a class with
+  virtual methods copies the pointer once more (`mov rax, [member]`, `mov rcx, rax`,
+  `mov r8, [rax]`) than a call through a hand-written function table or a local
+  pointer. If only these few instructions differ, declare the interface and write
+  each call through the member (`Menu/Logo::StateNotice`, #2032, and
+  `Chat/LogWindow::sub_1402a5670`, #2043, both exact).
 - **A matrix product that multiplies a copy of the right row**: when retail
   copies a row of the right matrix, multiplies the copy by the repeated factor
   and adds into it, name all four products and add into them:

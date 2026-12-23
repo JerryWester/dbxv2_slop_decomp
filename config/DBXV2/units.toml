@@ -838,7 +838,7 @@ functions = [
 
 [[unit]]
 name = "Game/Common/Chat/LogWindow"
-complete = false
+complete = true
 functions = [
   "0x1402a53f0",
   "0x1402a5410",
