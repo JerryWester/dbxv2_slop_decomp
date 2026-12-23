@@ -3263,6 +3263,28 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Lobby/CControlAdaptor"
+complete = true
+functions = [
+    "0x1403b0ae0",
+    "0x1403b0af0",
+    "0x1403b0c40",
+    "0x1403b0cc0",
+    "0x1403b0ed0",
+    "0x1403b0f20",
+    "0x1403b0f70",
+    "0x1403b1030",
+    "0x1403b1270",
+    "0x1403b1400",
+    "0x1403b14c0",
+    "0x1403b1b30",
+    "0x1403b1cc0",
+    "0x1403b20c0",
+    "0x1403b2190",
+    "0x1403b24d0",
+]
+
+[[unit]]
 name = "Game/Lobby/ICharaState"
 complete = true
 functions = ["0x1400bd300", "0x1400bd2c0", "0x14001f580", "0x1400bd2f0", "0x1400ba9f0", "0x14001f590"]

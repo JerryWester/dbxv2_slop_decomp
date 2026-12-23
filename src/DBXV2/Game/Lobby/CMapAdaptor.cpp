@@ -1,29 +1,11 @@
 #include "XG/Heap.h"
-#include "Game/Lobby/CControl.h"
 #include "Game/Lobby/CMap.h"
 #include "Game/Lobby/CMapAdaptor.h"
-#include "Game/MatchingLobby/CControl.h"
+#include "Game/Lobby/LobbyKind.h"
 
 namespace XG {
 namespace Game {
 namespace Lobby {
-
-namespace {
-
-enum LobbyKind {
-    LOBBY_MAIN = 0,
-    LOBBY_MATCHING = 1,
-};
-
-// The lobby that runs; the matching lobby only counts while the main one has no control.
-inline int GetLobbyKind() {
-    if (CControl::HasInstance()) {
-        return LOBBY_MAIN;
-    }
-    return MatchingLobby::CControl::HasInstance();
-}
-
-}  // namespace
 
 CMapAdaptor::CMapAdaptor() {}
 

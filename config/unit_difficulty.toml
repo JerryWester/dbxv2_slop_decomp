@@ -12127,6 +12127,22 @@ scope_functions = ["0x1403b2740", "0x1403b2750", "0x1403b2790", "0x1403b2910", "
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Lobby/CControlAdaptor"
+band = 2
+reason = "Issue #1874: hands questions on to the control of the lobby that runs. All 16 listed functions exact."
+scope_reviewed = false
+layout_known = true
+scope_notes = "Not listed and not read, because they or their callees reach the save, the online session, accessories, the script triggers or CLobbyOpcManager, or because a callee is not identified: 0x1403b0ac0, 0x1403b0b30, 0x1403b0c30, 0x1403b0d40, 0x1403b0e10, 0x1403b10f0, 0x1403b11b0, 0x1403b1330, 0x1403b1580 to 0x1403b1a20, 0x1403b1c00, 0x1403b1d90 to 0x1403b1ff0, 0x1403b2260 to 0x1403b2400, 0x1403b25a0 and 0x1403b2670."
+class_recovery = "partial"
+recovery_notes = "The class has no members. The callees in the two CControl classes are named by address; of Lobby::CControl only +0x48, +0x65c and +0x660 are known."
+behavior = "Creates, replaces and gives the control of the lobby and of the matching lobby, and hands questions on to the one that runs: state values, a sound, whether the map is ready, and the search for an object of the map."
+elapsed_hours = 0.15
+iterations = 2
+discoveries = ["The four functions that create or give a control are static. The test for the running lobby is shared with CMapAdaptor and lies in LobbyKind.h."]
+scope_functions = ["0x1403b0ae0", "0x1403b0af0", "0x1403b0c40", "0x1403b0cc0", "0x1403b0ed0", "0x1403b0f20", "0x1403b0f70", "0x1403b1030", "0x1403b1270", "0x1403b1400", "0x1403b14c0", "0x1403b1b30", "0x1403b1cc0", "0x1403b20c0", "0x1403b2190", "0x1403b24d0"]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Lobby/CProcBase"
 band = 1
 reason = "Issue #1849: the base of CProc, which counts the frames of a step. All six functions exact."
