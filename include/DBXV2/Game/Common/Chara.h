@@ -547,19 +547,21 @@ struct CharaLipKey {
 struct CharaLipFile;
 
 struct CharaLipLine {
-    const CharaLipKey* sub_1402c5490(const CharaLipFile* file) const;  // the keys of the line, only declared
+    const CharaLipKey* sub_1402c5490(const CharaLipFile* file) const;  // the keys of the line
 
     int frame_num;  // +0x00
     int key_num;    // +0x04
-    unsigned char m_unk08[0x08];
+    unsigned char m_unk08[0x04];
+    unsigned int keys;  // +0x0c offset in the file, 0 for none
 };
 static_assert(sizeof(CharaLipLine) == 0x10, "0x1402903b0 indexes them");
 
 struct CharaLipFile {
-    const CharaLipLine* sub_1402c5470() const;  // the lines, only declared
+    const CharaLipLine* sub_1402c5470() const;  // the lines
 
     unsigned char m_unk00[0x14];
     int line_num;  // +0x14
+    unsigned int lines;  // +0x18 offset
 };
 
 // Moves the lips of a character: plays one line of a CharaLipFile and blends

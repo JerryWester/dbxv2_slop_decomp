@@ -2400,6 +2400,21 @@ elapsed_hours = 0.1
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Common/CharaParamFiles"
+band = 2
+reason = "Short lookups in tables of parameter files, no class and no state. Claim #2135."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x1402c5460..0x1402c5d96, the functions between ScrFade and the power-ups (0x1402c6860), which belong to the same kind of file."
+scope_functions = ["0x1402c5460", "0x1402c5470", "0x1402c5490", "0x1402c54b0", "0x1402c54f0", "0x1402c5520", "0x1402c5560", "0x1402c55b0", "0x1402c5610", "0x1402c57b0", "0x1402c57f0", "0x1402c5830", "0x1402c5870", "0x1402c5930", "0x1402c5a10", "0x1402c5a30", "0x1402c5ad0", "0x1402c5b70", "0x1402c5b90", "0x1402c5bb0", "0x1402c5c10", "0x1402c5cd0", "0x1402c5d70", "0x1402c5d90"]
+class_recovery = "partial"
+recovery_notes = "Free functions, all names are guesses; the tags and file names come from the game. Known are the headers, the row sizes and the members that the functions read, most of CharaModelSpec and CustomSkill is open. The unit may be several files of the original. Other units still have their own views of these files under the address names."
+behavior = "Finds the model spec of a character and the path of each of its files (with _PLAYER for actions, commands and hits, and ../ for the files of another character), the forms, the skill sets and the skills by id, slot and code, the lip lines, and the values of a level."
+discoveries = ["#2135: 22 of 24 functions are exact. Skill ids start at 0, 5000, 10000, 15000, 20000 and 25000 for the categories super, ultimate, evasive, unknown, ki blast and awaken; the nine slots of a character are four super, two ultimate, evasive, ki blast and awaken.", "The searches match with their body written out inside if (file != nullptr); the same body in an inline helper changes the registers."]
+deferred_reason = "FindCustomSkillSet (0x1402c5870, 16 percent) differs in the member the loop pointer starts at, 0x04 in the target and 0x1a here, and keeps the result in another register. FindCustomSkill by id (0x1402c5930, 11 percent) has the search by category inlined and the target leaves the first loop straight into it. Five forms of each were compared; both do the same as the target."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Common/CharaSub798"
 band = 3
 reason = "Claim #2120: the lip movements of a character, 12/14 exact. Found while sorting the functions between CharaAttach and CharaMaterialController."

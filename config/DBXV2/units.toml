@@ -547,6 +547,18 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Common/CharaParamFiles"
+complete = false
+functions = [
+  "0x1402c5460", "0x1402c5470", "0x1402c5490", "0x1402c54b0",
+  "0x1402c54f0", "0x1402c5520", "0x1402c5560", "0x1402c55b0",
+  "0x1402c5610", "0x1402c57b0", "0x1402c57f0", "0x1402c5830",
+  "0x1402c5870", "0x1402c5930", "0x1402c5a10", "0x1402c5a30",
+  "0x1402c5ad0", "0x1402c5b70", "0x1402c5b90", "0x1402c5bb0",
+  "0x1402c5c10", "0x1402c5cd0", "0x1402c5d70", "0x1402c5d90",
+]
+
+[[unit]]
 name = "Game/Common/CharaSub798"
 inline_level = 2
 functions = [
