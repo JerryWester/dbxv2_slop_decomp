@@ -5,9 +5,12 @@
 #include "Game/Battle/HudCutinKo.h"
 #include "Game/Battle/HudCutinSspEnemy.h"
 #include "Game/Battle/HudSub_07.h"
+#include "Game/Battle/HudSub_09.h"
 #include "Game/Battle/HudSub_11.h"
+#include "Game/Battle/HudSub_12.h"
 #include "Game/Battle/HudSub_13.h"
 #include "Game/Battle/HudSub_21.h"
+#include "Game/Battle/HudSub_39.h"
 #include "Game/Battle/HudText.h"
 #include "XG/Heap.h"
 
@@ -28,9 +31,7 @@ struct HudSub_04 { HudSub_04(); ~HudSub_04(); unsigned char m_data[0x110]; };  /
 struct HudSub_05 { HudSub_05(); ~HudSub_05(); unsigned char m_data[0x600]; };  // sub_1401dd3c0
 struct HudSub_06 { HudSub_06(); ~HudSub_06(); unsigned char m_data[0x90]; };  // sub_1401ae080
 struct HudSub_08 { HudSub_08(); ~HudSub_08(); unsigned char m_data[0x518]; };  // sub_1401cd0a0
-struct HudSub_09 { HudSub_09(); ~HudSub_09(); unsigned char m_data[0xc8]; };  // sub_1401d3c70
 struct HudSub_10 { HudSub_10(); ~HudSub_10(); unsigned char m_data[0x2a0]; };  // sub_1401ea650
-struct HudSub_12 { HudSub_12(); ~HudSub_12(); unsigned char m_data[0x1b0]; };  // sub_1401ca210
 struct HudSub_14 { HudSub_14(); ~HudSub_14(); unsigned char m_data[0x220]; };  // sub_1401cabb0
 struct HudSub_15 { HudSub_15(); ~HudSub_15(); unsigned char m_data[0x28]; };  // sub_1401b3fe0
 typedef HudCutinSspEnemyManager HudSub_16;
@@ -66,7 +67,6 @@ struct HudSub_35 { HudSub_35(); ~HudSub_35(); unsigned char m_data[0xa0]; };  //
 struct HudSub_36 { HudSub_36(); ~HudSub_36(); unsigned char m_data[0x660]; };  // sub_14019d460
 struct HudSub_37 { HudSub_37(); ~HudSub_37(); unsigned char m_data[0x4d0]; };  // sub_1402480e0
 struct HudSub_38 { HudSub_38(); ~HudSub_38(); unsigned char m_data[0x7f0]; };  // XG::Game::Battle::QTEBtlHud::QTEBtlHud_ctor_or_dtor_2
-struct HudSub_39 { HudSub_39(); ~HudSub_39(); unsigned char m_data[0x90]; };  // sub_1401c8600
 struct HudSub_40 { HudSub_40(); ~HudSub_40(); unsigned char m_data[0x90]; };  // XG::Game::Battle::TtlHudAnnounce::TtlHudAnnounce_ctor_or_dtor_2
 struct HudSub_41 { HudSub_41(); ~HudSub_41(); unsigned char m_data[0x20]; };  // XG::Game::Battle::TtlHudCommand::TtlHudCommand_ctor_or_dtor_2
 struct HudSub_42 { HudSub_42(); ~HudSub_42(); unsigned char m_data[0x160]; };  // XG::Game::Battle::TtlHudCommandSkip::TtlHudCommandSkip_ctor_or_dtor_2

@@ -34,7 +34,7 @@ public:
     void SetText(const wchar_t* text, int is_padded);           // 0x140663770
     // Move the text to a node of the sprite and make it no wider than the
     // polygon of the node. Place also takes in the scale of the entry.
-    void PlaceHtml(const Sprite::Sprite* sprite, int index, Eva::EmVector position, float alpha,
+    void PlaceHtml(const Sprite::Sprite* sprite, int index, const Eva::EmVector& position, float alpha,
                    const Eva::EmVector& scale, int is_animated);  // 0x1406639a0
     void Place(const Sprite::Sprite* sprite, int index, Eva::EmVector position, float alpha,
                const Eva::EmVector& scale, int is_animated);  // 0x140663cc0

@@ -6,6 +6,12 @@ functions = ["0x1406bd1f0", "0x1406bd210"]
 complete = true
 
 [[unit]]
+name = "Game/Battle/AIBehaviorCellMax"
+functions = [
+  "0x1400882b0", "0x140088530", "0x140088570",
+]
+
+[[unit]]
 name = "Game/Battle/AIBehaviorCommonCombo"
 functions = [
   "0x1400887c0", "0x140088800", "0x140088810", "0x140088830",
@@ -21,6 +27,15 @@ functions = [
 name = "Game/Battle/AIBehaviorGrateApe"
 functions = [
   "0x140089520",
+]
+
+[[unit]]
+name = "Game/Battle/AIBehaviorMove"
+complete = false
+functions = [
+  "0x140089860", "0x1400898f0", "0x140089900", "0x140089dd0", "0x140089e40",
+  "0x140089ef0", "0x140089f20", "0x140089fa0", "0x14008a3a0", "0x14008a8b0",
+  "0x14008aee0", "0x14008b160", "0x14008b5c0", "0x14008ba30",
 ]
 
 [[unit]]
@@ -148,6 +163,22 @@ functions = ["0x1401df490", "0x1401df670", "0x1401df7d0", "0x1401df840"]
 name = "Game/Battle/HudScouter/PlayerInfo"
 complete = false
 functions = ["0x1401df590", "0x1401dfab0", "0x1401dfd60", "0x1401e05f0", "0x1401e0e90", "0x1401e2830", "0x1401e2e30"]
+
+[[unit]]
+name = "Game/Battle/HudSub_09"
+complete = false
+inline_level = 2
+functions = [
+  "0x1401d3b60",
+  "0x1401d3c70",
+  "0x1401d3cc0",
+  "0x1401d3f20",
+  "0x1401d3f90",
+  "0x1401d3fc0",
+  "0x1401d40d0",
+  "0x1401d4190",
+  "0x1401d4290",
+]
 
 [[unit]]
 name = "Game/Battle/MobStatusIcons"
@@ -6497,12 +6528,30 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Battle/HudSub_12"
+complete = false
+inline_level = 2
+functions = [
+  "0x1401ca000", "0x1401ca210", "0x1401ca260", "0x1401ca3b0",
+  "0x1401ca440", "0x1401ca4b0", "0x1401ca4c0", "0x1401ca6a0",
+  "0x1401ca760",
+]
+
+[[unit]]
 name = "Game/Battle/HudSub_21"
 complete = true
 inline_level = 2
 functions = [
   "0x1401c8f40", "0x1401c8fc0", "0x1401c9010", "0x1401c9110",
   "0x1401c9150", "0x1401c92a0", "0x1401c92b0", "0x1401c9370",
+]
+
+[[unit]]
+name = "Game/Battle/HudSub_39"
+complete = false
+functions = [
+  "0x1401c8600", "0x1401c8690", "0x1401c8760", "0x1401c87d0",
+  "0x1401c8820", "0x1401c89b0", "0x1401c8a00",
 ]
 
 [[unit]]
