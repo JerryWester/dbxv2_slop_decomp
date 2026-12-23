@@ -13135,6 +13135,21 @@ discoveries = ["The name table of Open matches in its jumps only as a function o
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Quest/QuestCommonTalk"
+band = 5
+reason = "#2364: the short remarks of the fighters in a mission, written for a request of Jerry (dialogue in the middle of a mission). SayLine has 0x5a0 bytes with exception cleanup."
+scope_reviewed = true
+layout_known = true
+scope_functions = ["0x1407b8040", "0x1407b8940", "0x1407b89a0", "0x1407b8a10", "0x1407b8a90", "0x1407b9010", "0x1407b90a0", "0x1407b98d0", "0x1407b98e0", "0x1407ba470", "0x1407ba490", "0x1407ba660", "0x1407bac00", "0x1407bad30"]
+scope_notes = "All functions from the constructor to InitMembers, apart from 0x1407ba130, the test of an extra condition of a line, which was not read and is only declared."
+class_recovery = "partial"
+recovery_notes = "RTTI names the class; its vtable has three slots. Every member is typed, size 0x21d0 from the allocation. Names of members, methods and of the records of the common talk file are guesses. The types CommonTalkCast, CommonTalkMob, CommonTalkBattle, CommonTalkQuest and CommonTalkFiles in the source are views of EventCast, Mob, MainSystem, the quest object and its files, only as far as this unit uses them."
+behavior = "Update looks at every member once a frame and asks for a remark when an opponent or the player has little life, takes much damage in a row, goes down or is attacked, and when less than 60 seconds are left. Say finds the cast member of the fighter. SayLine lets each character make a remark for a situation once, takes a line of the quest itself if there is one, or else picks one of the fitting entries of the common talk file at random and hands its messages to QuestTalkManager."
+deferred_reason = "11/14 exact. Update: same size, only the subtraction in the branch without new damage works on the register that was read instead of a copy. SayByAny: only the registers of the fighter and its slot are exchanged; a local, an accessor and a helper on the battle view gave the same. SayLine: the block for the character that was found stands inside the first loop in retail and behind the next loop here, which moves the registers of the rest; a search with a flag, a continue and an early return gave the same."
+discoveries = ["The unrolled loops over the 100 records match only with inline methods on the record (Clear, Fits); indexed member access in the loop body gives another base address and another unroll count.", "Relocations: the deleting destructor calls 0x1400577f0, named vector<int>::_Tidy, where the source gives ~vector<int> (0x1400602e0 in the map). Both bodies have the same bytes, so the behavior is the same; the element type of the list at 0x20f0 may be another 4-byte type.", "Which member the walking pointer of Update points at depends on where the running damage is stored: a store in each branch gives the address of retail."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Quest/EventTable"
 band = 3
 reason = "Issue #410: DBXV2 prospective exploration rank 1176 (band 3, effort 13.35, low confidence; ready=0, rebuild=0; skipped Game/Menu/* and Game/Battle/TtlBtlHudResult while #403 Game/Menu/OggyBase is open). Both functions (??_GEventTable 60B, ~EventTable 415B; 475/475 bytes) match 100% exact on attempt 1 with MSVC v141 (19.16.27054, /Ob1)."

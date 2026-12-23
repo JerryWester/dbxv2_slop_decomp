@@ -2342,6 +2342,17 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Quest/QuestCommonTalk"
+complete = false
+inline_level = 2
+functions = [
+  "0x1407b8040", "0x1407b8940", "0x1407b89a0", "0x1407b8a10",
+  "0x1407b8a90", "0x1407b9010", "0x1407b90a0", "0x1407b98d0",
+  "0x1407b98e0", "0x1407ba470", "0x1407ba490", "0x1407ba660",
+  "0x1407bac00", "0x1407bad30",
+]
+
+[[unit]]
 name = "Game/Quest/QuestDBCollectObject"
 functions = ["0x1407b3690", "0x1407b37a0", "0x1407b37f0", "0x1407b3800", "0x1407b38e0", "0x1407b3b00"]
 complete = true
