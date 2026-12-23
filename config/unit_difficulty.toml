@@ -2166,6 +2166,22 @@ discoveries = ["#1255 attempt1 natural defaultOb1: vf0183 exact, G60 calls auxil
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/TtlBtlHudCharaTexture"
+band = 3
+reason = "Claim #2111: 10 functions, vtable 0x14111c998; the largest has 0x33c bytes and searches an .emb archive by name."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x140874190..0x1408749db, from the vtable, the callers and the call lists two levels deep. 0x140874690 was missing in the symbol map. Functions of the battle logic (0x140918000 and up) are only called."
+scope_functions = ["0x140874190", "0x140874260", "0x140874290", "0x1408742e0", "0x1408743b0", "0x1408743c0", "0x140874400", "0x140874420", "0x140874690", "0x1408746a0"]
+class_recovery = "partial"
+recovery_notes = "9/10 exact. Class name from the RTTI; the size 0x118 agrees with the member of HudCockpit. All other names are guesses. The object that 0x140918ab0 returns is TtlTdbData, since GetTable1 is called on it; its getters are therefore no longer declared static."
+behavior = "The pictures of the figures in a figure battle. Each figure has a large picture in its own archive figure_%04d_m.emb and a small one in the common archive figure_s.emb, found by its name (number, code of the race for a created character, HUM for the first figure or SYM for the others). The first figure of each team (0 and 6) also gets the archive of its character, unless that is a created one."
+elapsed_hours = 0.4
+discoveries = ["With inline_level = 1 and an inline destructor the constructor calls Release and the deleting destructor expands ~, as in retail; with inline_level = 2 cl expands Release in the constructor.", "The two loops that create containers match only with one common helper function."]
+deferred_reason = "CreateTextures: all 212 instructions are the same, but the entry table and the entry of the archive are in ecx and edx instead of edx and ecx; a local for the offset and the accessors of EMB_HEADER are worse."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/TtlBtlHudCmnDialog"
 band = 2
 reason = "Claim #2100: 7 functions, vtable 0x14111ca88; the largest has 0xd9 bytes."

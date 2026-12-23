@@ -421,6 +421,15 @@ inline_level = 2
 functions = ["0x140873040", "0x140873090", "0x140873170"]
 
 [[unit]]
+name = "Game/Battle/TtlBtlHudCharaTexture"
+complete = false
+functions = [
+  "0x140874190", "0x140874260", "0x140874290", "0x1408742e0",
+  "0x1408743b0", "0x1408743c0", "0x140874400", "0x140874420",
+  "0x140874690", "0x1408746a0",
+]
+
+[[unit]]
 name = "Game/Battle/TtlBtlHudProjection"
 complete = false
 functions = [

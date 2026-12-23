@@ -17,6 +17,7 @@
 #include "Game/Common/Procedure/Single.h"
 #include "Game/Common/TtlFigureAction.h"
 #include "Game/TtlSystemLogicRandom.h"
+#include "Game/TtlTdbData.h"
 #include "Game/Vfx/Manager.h"
 #include "Job/Helper.h"
 
@@ -472,10 +473,6 @@ private:
     void* m_unk00[16];
 };
 
-struct TtlLoadState {
-    int IsReady();  // folded: 0x14001fa10, returns 1
-};
-
 // A figure of a team that takes damage.
 struct TtlDamage {
     int m_mob;
@@ -551,8 +548,16 @@ struct TtlTeam {
     void Func90D020();                     // 0x14090d020
 };
 
+// An entry of the table of all figures (TtlTdbData::GetTable1).
+struct TtlFigureMaster {
+    short m_id;
+    short m_picture;  // +0x02 number of its pictures
+};
+
 struct TtlFigureRecord {
-    int m_unk00[2];
+    unsigned short m_id;
+    unsigned short m_unk02;
+    char m_code[4];   // +0x04 GUESS: code of the race, for a created character
     int m_character;  // +0x08
 };
 
@@ -633,6 +638,7 @@ struct TtlBattleLogic {
     std::deque<int>* GetFigures(int team);  // 0x1409181b0
     TtlFigure (&GetAllFigures())[14];  // 0x140918210
     TtlFigure* GetFigure(int mob);     // 0x1409181d0
+    const TtlFigureMaster* Func918250(int mob);  // 0x140918250
     int Func9183F0();                // 0x1409183f0
     int Func918420();                // 0x140918420
     TtlBoard* GetBoard();            // 0x140918400
@@ -647,7 +653,7 @@ struct TtlBattleLogic {
     static int GetOffset(int position);  // 0x140918720
     int GetPicked();                 // 0x1409187c0, the figure that is moved, or -1
     int Func9187B0();                // 0x1409187b0
-    TtlLoadState* Func918AB0();      // 0x140918ab0
+    TtlTdbData* Func918AB0();        // 0x140918ab0
     TtlTeam* GetTeam(int team);      // 0x140918ad0
     int GetScore(int team);          // 0x140918bc0
     int Func918F00(int unk0);        // 0x140918f00

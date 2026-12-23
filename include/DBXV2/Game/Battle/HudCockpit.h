@@ -24,6 +24,7 @@
 #include "Game/Battle/HudSub_34.h"
 #include "Game/Battle/HudSub_39.h"
 #include "Game/Battle/HudText.h"
+#include "Game/Battle/TtlBtlHudCharaTexture.h"
 #include "Game/Battle/TtlBtlHudCmnDialog.h"
 #include "Game/Battle/TtlBtlHudHint.h"
 #include "Game/Battle/TtlBtlHudMiniGame.h"
@@ -200,7 +201,8 @@ struct HudSub_51 { HudSub_51(); ~HudSub_51(); unsigned char m_data[0xdf0]; };  /
 typedef TtlBtlHudProjection HudSub_52;
 static_assert(sizeof(HudSub_52) == 0x90, "member size");
 struct HudSub_53 { HudSub_53(); ~HudSub_53(); unsigned char m_data[0x740]; };  // XG::Game::Battle::TtlBtlHudMatching::TtlBtlHudMatching_ctor_or_dtor_2
-struct HudSub_54 { HudSub_54(); ~HudSub_54(); unsigned char m_data[0x118]; };  // XG::Game::Battle::TtlBtlHudCharaTexture::TtlBtlHudCharaTexture_ctor_or_dtor_2
+typedef TtlBtlHudCharaTexture HudSub_54;
+static_assert(sizeof(HudSub_54) == 0x118, "member size");
 struct HudSub_55 { HudSub_55(); ~HudSub_55(); unsigned char m_data[0x28]; };  // XG::Game::Battle::TtlBtlHudFigureDetail::TtlBtlHudFigureDetail_ctor_or_dtor_1
 typedef TtlBtlHudMiniGame HudSub_56;
 static_assert(sizeof(HudSub_56) == 0xbc0, "member size");
