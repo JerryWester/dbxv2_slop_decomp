@@ -175,7 +175,7 @@ void CmnDemoPlayer::JobDrawCharas(Job::HandlePrefix* job) {
     device->PushPriority();
     SetPriority(device, 28);
     for (int i = 0; i < ACTOR_NUM; ++i) {
-        if (m_actors20[i]) m_actors20[i]->sub_1402b3140()->vf09(context);
+        if (m_actors20[i]) m_actors20[i]->GetChara()->vf09(context);
     }
     device->PopPriority();
 }
@@ -408,7 +408,7 @@ void CmnDemoPlayer::DrawSubScene2(Eva::EmDrawContext* context) {
 void CmnDemoPlayer::DrawSubScene7(Eva::EmDrawContext* context) {
     CmnDemoPlayer* player = g_141582c28;
     for (int i = 0; i < ACTOR_NUM; ++i) {
-        if (player->m_actors20[i]) player->m_actors20[i]->sub_1402b3140()->vf14(context);
+        if (player->m_actors20[i]) player->m_actors20[i]->GetChara()->vf14(context);
     }
 }
 
@@ -418,7 +418,7 @@ void CmnDemoPlayer::DrawSubScene5(Eva::EmDrawContext* context) {
     for (unsigned int i = 0; i < ACTOR_NUM; ++i) {
         if (player->m_actors20[i]) {
             if (scene) scene->ApplyCharaEdgeParam(context, i, i, i);
-            player->m_actors20[i]->sub_1402b3140()->vf13(context);
+            player->m_actors20[i]->GetChara()->vf13(context);
         }
     }
 }
@@ -431,7 +431,7 @@ void CmnDemoPlayer::DrawSubScene0(Eva::EmDrawContext* context) {
     CmnDemoStage* stage = dat_14157f588;
     CmnDemoPlayer* player = g_141582c28;
     for (int i = 0; i < ACTOR_NUM; ++i) {
-        if (player->m_actors20[i]) player->m_actors20[i]->sub_1402b3140()->vf11(context);
+        if (player->m_actors20[i]) player->m_actors20[i]->GetChara()->vf11(context);
     }
     if (stage) stage->Func4B90(context);
 }
@@ -443,7 +443,7 @@ void CmnDemoPlayer::DrawSubScene10(Eva::EmDrawContext* context) {
 void CmnDemoPlayer::DrawSubScene8(Eva::EmDrawContext* context) {
     CmnDemoPlayer* player = g_141582c28;
     for (int i = 0; i < ACTOR_NUM; ++i) {
-        if (player->m_actors20[i]) player->m_actors20[i]->sub_1402b3140()->vf15(context);
+        if (player->m_actors20[i]) player->m_actors20[i]->GetChara()->vf15(context);
     }
 }
 
@@ -470,7 +470,7 @@ void CmnDemoPlayer::JobUpdateAfter(Job::HandlePrefix* job) {
     shadows->UpdateLight();
     effects->sub_14079c5f0();
     for (int i = 0; i < ACTOR_NUM; ++i) {
-        if (m_actors20[i]) m_actors20[i]->sub_1402b3280(GetFrameDelta());
+        if (m_actors20[i]) m_actors20[i]->Update(GetFrameDelta());
     }
 }
 
@@ -604,7 +604,7 @@ void CmnDemoPlayer::JobLoadCharas(Job::HandlePrefix* job) {
         for (int i = 0; i < ACTOR_NUM; ++i) {
             if (m_actors20[i]) {
                 m_actors20[i]->sub_1401c0c00(m_file5c0);
-                m_actors20[i]->sub_1402b3160();
+                m_actors20[i]->SetUnknown64();
             }
         }
     }
@@ -623,7 +623,7 @@ void CmnDemoPlayer::JobSetup(Job::HandlePrefix* job) {
     vfx->Update();
     if (!HasOwnScene()) {
         for (unsigned int i = 0; i < ACTOR_NUM; ++i) {
-            if (m_actors20[i] && !m_actors20[i]->sub_1402b3150()) return;
+            if (m_actors20[i] && !m_actors20[i]->IsLoaded()) return;
         }
         if (!vfx->IsReady(2, 0, 0)) return;
     }
@@ -638,7 +638,7 @@ void CmnDemoPlayer::JobSetup(Job::HandlePrefix* job) {
     for (unsigned int i = 0; i < ACTOR_NUM; ++i) {
         if (m_actors20[i] &&
             (m_player560 == i || m_player564 == i || m_partner568 == i || m_partner56c == i)) {
-            IChara* chara = m_actors20[i]->sub_1402b3140();
+            IChara* chara = m_actors20[i]->GetChara();
             system->sub_1402b06a0()->sub_1403722c0(i, chara);
         }
     }
@@ -666,13 +666,13 @@ void CmnDemoPlayer::JobWaitMovie(Job::HandlePrefix* job) {
 
 void CmnDemoPlayer::DrawCharas(Eva::EmDrawContext* context) {
     for (int i = 0; i < ACTOR_NUM; ++i) {
-        if (m_actors20[i]) m_actors20[i]->sub_1402b3140()->vf11(context);
+        if (m_actors20[i]) m_actors20[i]->GetChara()->vf11(context);
     }
 }
 
 int CmnDemoPlayer::IsActorsReady() {
     for (unsigned int i = 0; i < ACTOR_NUM; ++i) {
-        if (m_actors20[i] && !m_actors20[i]->sub_1402b3150()) return 0;
+        if (m_actors20[i] && !m_actors20[i]->IsLoaded()) return 0;
     }
     return 1;
 }
@@ -704,8 +704,8 @@ void CmnDemoPlayer::TakeOverDrawing() {
         if (m_actors20[i] == nullptr) continue;
         system->sub_1402b06a0()->FinishMorphs();
         if (m_player560 == i) {
-            m_actors20[i]->sub_1402b3140()->vf21(5, 0, 0.0f, 0);
-            IChara* chara = m_actors20[i]->sub_1402b3140();
+            m_actors20[i]->GetChara()->vf21(5, 0, 0.0f, 0);
+            IChara* chara = m_actors20[i]->GetChara();
             CopyPose(system->sub_1402b06a0()->sub_140370680(i), chara);
         } else if (system->sub_140043140()) {
             IChara* chara = system->sub_1402b06a0()->sub_140370680(i);
@@ -713,8 +713,8 @@ void CmnDemoPlayer::TakeOverDrawing() {
                 const short motion = chara->vf162();
                 CharaAnimation* animation = chara->vf104(-1);
                 if (animation) {
-                    m_actors20[i]->sub_1402b3250(motion, animation->m_play.id, animation->m_frame78);
-                    CopyPose(chara, m_actors20[i]->sub_1402b3140());
+                    m_actors20[i]->PlayMotion(motion, animation->m_play.id, animation->m_frame78);
+                    CopyPose(chara, m_actors20[i]->GetChara());
                 }
             }
         }
