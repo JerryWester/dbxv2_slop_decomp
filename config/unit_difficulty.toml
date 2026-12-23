@@ -19578,6 +19578,30 @@ deferred_reason = "vf18 needs evidence of how the original TU got basic_string::
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Menu/TextUtil"
+band = 3
+reason = "#2332: 10 functions; the largest has 0x385 bytes with two expanded binary searches and five string comparisons."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#2332: ten methods of the message tables of the menus, the member of 0x670 bytes at +0x5e0 of Menu::Main (MenuSub5E0). Its constructor 0x140677ca0, destructor 0x140677d20 and the functions 0x140677640, 0x1406777b0, 0x140677890 and 0x140677d80 are closed (off-limits list) and not read, so the members from +0x608 on are not known."
+scope_functions = [
+    "0x140677ed0",
+    "0x140677f50",
+    "0x140677f70",
+    "0x140677fc0",
+    "0x140678010",
+    "0x140678060",
+    "0x140678270",
+    "0x140678360",
+    "0x1406786f0",
+    "0x140678760",
+]
+class_recovery = "partial"
+recovery_notes = "#2332: 4/10 exact. Find37 75.00% (0.94 aligned) and FindNearest37 0.68% (0.43 aligned, exact size): retail works the id out after the test for an empty table. A search that takes the three numbers would give that, but cl calls it unless all numbers are constants, also at inline level 2. GetCharaName 23.17% (0.87 aligned, exact size: two registers exchanged). Find60, Find61 and Find62 60 to 64% (0.7 aligned): the iterator is in another register; a range loop, an iterator loop, a shared helper and std::pair entries were tried. GUESS: all names; the tables 37, 42, 60, 61 and 62 are only known by their number."
+behavior = "Finds the texts of the menus: character names by character and costume (falling back to the first costume, with fixed names for the five time patrol members), names by message key, and texts by id in sorted tables with fallbacks to general entries."
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Menu/TtlTrendGauge"
 band = 2
 reason = "Issue #752: class expansion of the generated deleting-destructor-only group Game/Menu/TtlTrendGauge (DBXV2 non-generated prospective/extension queues exhausted). RTTI/vtable/ctor review found a 0x200-byte Menu::OggyBase subclass with 6 own functions; 5/6 (1241/1301 bytes) match exact with MSVC v141. Issue #771 (after shared prerequisite #761 gave Menu::OggyBase slot 13 its event parameter): vf13 now matches, 6/6 (1301/1301 bytes)."
