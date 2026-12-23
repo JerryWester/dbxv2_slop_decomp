@@ -1,6 +1,5 @@
 #pragma once
-#include <string>
-#include <vector>
+#include <vector>  // also std::wstring, without <string>: docs/matching_idioms.md
 #include "Game/Battle/HudText.h"
 #include "Game/Sprite/Sprite.h"
 

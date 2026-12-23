@@ -4,10 +4,6 @@
 #include "Eva/EmSprite.h"
 #include "Game/Common/TtlSoundUtil.h"
 
-namespace std {
-extern template basic_string<wchar_t>::~basic_string();  // 0x140049330
-}
-
 namespace XG {
 namespace Game {
 namespace Battle {
@@ -232,10 +228,13 @@ void TtlHudDetailWindow::Split(std::vector<std::wstring>* lines, const std::wstr
     do {
         const size_t end = text.find(separator, start);
         if (end == std::wstring::npos) {
-            lines->push_back(text.substr(start));
+            const std::wstring line = text.substr(start);
+            lines->push_back(line);
             return;
         }
-        lines->push_back(text.substr(start, end - start));
+        const size_t length = end - start;
+        const std::wstring line = text.substr(start, length);
+        lines->push_back(line);
         start = end + separator.size();
     } while (start < std::wstring::npos);
 }
