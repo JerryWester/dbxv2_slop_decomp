@@ -12212,6 +12212,20 @@ discoveries = ["TtlFigure* in a local before HasSkill, and the logic object in a
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Event/TtlBattleTurnEnding"
+band = 4
+reason = "Claim #1835: 14 functions, a state machine with two vtables (0x141128d88, 0x141128dc0); the largest have 0x281, 0x280 and 0x1f2 bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x1408feef0..0x1408fffe2. Finish and End are folded into TtlBattleTurnBeginning (0x1408fdd50, 0x1408fdcf0) and listed there. No call reaches the save system, items, sessions or the net service within two levels."
+scope_functions = ["0x1408feef0", "0x1408fef40", "0x1408ff020", "0x1408ff2b0", "0x1408ff450", "0x1408ff480", "0x1408ff570", "0x1408ff7f0", "0x1408ff920", "0x1408ffa70", "0x1408ffab0", "0x1408ffbc0", "0x1408ffc00", "0x1408ffdf0"]
+class_recovery = "partial"
+recovery_notes = "Class name and bases from the RTTI, all other names are guesses. Open: what the checks of a figure (0x14090a1f0, 0x14090a360, 0x14090a410) and of the logic (0x140919490) stand for, and which models 0x1408a2630 and 0x1408a2750 pick."
+behavior = "Last part of a turn: puts the camera, the light and the first figure of both teams back and fades in, then takes figures off the field in three steps (an effect at their place, 30 updates later the figure itself, 30 more until it goes on). After that it plays the first and second actions of the end of the turn. The next phase is 11, or 19 if the logic reports 0x140919490, in which case an announcement comes first."
+discoveries = ["The times of the later steps are static locals that build on a file static, each with its own guard.", "A counter from 0 added to the first effect, not a running effect number, gives the registers of StateRemoveFigures.", "0x140918210 returns all 14 figures of 0x1d8 bytes as an array."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Event/TtlPhaseMain"
 band = 2
 reason = "Claim #1768: four methods of the main phase of the figure battles, the largest 0x1c1 bytes."

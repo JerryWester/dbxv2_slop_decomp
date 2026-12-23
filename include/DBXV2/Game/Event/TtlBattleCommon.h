@@ -430,16 +430,22 @@ struct TtlFigure {
     float Func909D00();        // 0x140909d00, percent
     int GetVfx();              // 0x140909ac0, the index of its effect less 1
     int GetPlace();            // folded: 0x140043140
+    int Func90A1F0();          // 0x14090a1f0
     int Func90A360();          // 0x14090a360
     int Func90A410();          // 0x14090a410
     int HasSkill(int skill);  // 0x14090a220
+
+private:
+    void* m_unk000[59];
 };
+static_assert(sizeof(TtlFigure) == 0x1d8, "element size");
 
 // Rules and state of the figure battle.
 struct TtlBattleLogic {
     void CollectActions(int timing, std::deque<TtlEventAction>* actions);  // 0x140917bf0
     int IsFirstTurn();               // 0x140917fc0
     std::deque<int>* GetFigures(int team);  // 0x1409181b0
+    TtlFigure (&GetAllFigures())[14];  // 0x140918210
     TtlFigure* GetFigure(int mob);     // 0x1409181d0
     int Func9183F0();                // 0x1409183f0
     int Func918420();                // 0x140918420
@@ -453,12 +459,14 @@ struct TtlBattleLogic {
     int GetScore(int team);          // 0x140918bc0
     int Func918F00(int unk0);        // 0x140918f00
     int Func918FC0(int team);        // 0x140918fc0
+    int Func919490();                // 0x140919490
     void SetWinner(int team);        // 0x140919d60
     void Func91A5D0();               // 0x14091a5d0
     void Func91A710();               // 0x14091a710
     void Func91AD20();               // 0x14091ad20
     void Func91B1C0();               // 0x14091b1c0
     std::deque<TtlEventAction> TakeActions();  // 0x14091b1e0
+    void Func91B380();               // 0x14091b380
     void Func91B3D0();               // 0x14091b3d0
     void CollectDamages(int team, std::vector<TtlDamage>* damages);  // 0x14091bcf0
     int GetSide();                   // folded: 0x140043140

@@ -5090,6 +5090,16 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/Event/TtlBattleTurnEnding"
+complete = true
+functions = [
+  "0x1408feef0", "0x1408fef40", "0x1408ff020", "0x1408ff2b0",
+  "0x1408ff450", "0x1408ff480", "0x1408ff570", "0x1408ff7f0",
+  "0x1408ff920", "0x1408ffa70", "0x1408ffab0", "0x1408ffbc0",
+  "0x1408ffc00", "0x1408ffdf0",
+]
+
+[[unit]]
 name = "Game/Event/TtlPhaseMain"
 complete = true
 functions = [
