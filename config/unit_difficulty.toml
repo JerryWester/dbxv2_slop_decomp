@@ -17547,3 +17547,20 @@ behavior = "Keeps the files that are needed for the whole run and returns the da
 elapsed_hours = 0.03
 iterations = 2
 discoveries = ["#1859: one checked getter in the header explains all others. It is expanded at its first use in each function and called for the further cases of the two switches.", "#1859: Release leaves out files 27 to 32 when 0x1402b9ac0 returns less than 8."]
+
+[[unit]]
+module = "DBXV2"
+name = "XG/SecondaryAction"
+band = 3
+reason = "#1869: 13 functions, the largest with 391 bytes, ownership through a command queue."
+deferred_reason = "The deleting destructor has the logic of retail with the action in another register; helper functions, a local, a call of Remove and inline_level 2 (loses Destroy) were tried."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1869: RTTI class without a parent, vtable 0x140fd1368. The function that builds the action of kind 0 (0x1403577b0, by the table 0x141495220) belongs to the code that sets the motion up and is not listed. The physics library stays opaque."
+scope_functions = ["0x140357cd0", "0x140357d80", "0x140357e30", "0x140357fc0", "0x140358050", "0x140358060", "0x1403580d0", "0x140358100", "0x1403581a0", "0x1403581c0", "0x140358230", "0x140358280", "0x1403582f0"]
+class_recovery = "partial"
+recovery_notes = "#1869: 12/13 listed functions exact. Layout complete (0x20 bytes); the two pointers of the constructor and the values of the parameter block are only passed on. HavokCommandCallbackFunctor is declared in XG/HavokCommand.h with both of its callbacks; Game/Common/Chara.h has an older declaration with one."
+behavior = "One force of the secondary motion of a model. Creates, adds, removes and releases its physics action at once or through the command queue of the physics world, which then calls it back."
+elapsed_hours = 0.07
+iterations = 7
+discoveries = ["#1869: the last member of the functor (+0x18) is a second callback, called for the cleanup.", "#1869: the kind is checked as a signed range; a comparison with 0 folds the table access."]

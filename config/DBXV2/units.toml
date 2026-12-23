@@ -3691,6 +3691,15 @@ functions = [
 complete = true
 
 [[unit]]
+name = "XG/SecondaryAction"
+functions = [
+  "0x140357cd0", "0x140357d80", "0x140357e30", "0x140357fc0",
+  "0x140358050", "0x140358060", "0x1403580d0", "0x140358100",
+  "0x1403581a0", "0x1403581c0", "0x140358230", "0x140358280",
+  "0x1403582f0",
+]
+
+[[unit]]
 name = "XG/UserApp"
 functions = [
   "0x14003e010", "0x14003e0c0", "0x14003e220", "0x14003e2d0",
