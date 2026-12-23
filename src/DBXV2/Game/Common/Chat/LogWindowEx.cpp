@@ -202,18 +202,26 @@ int LogWindowEx::sub_1402a5fe0(int direction) {
     } else if (direction > 0) {
         static_cast<WindowObject*>(m_handle)->vf38(m_positive_id, nullptr, 0, nullptr);
     }
-    const wchar_t* labels[4] = {
-        m_message_data ? Message::MsgData::ResolveTextW(m_message_data, dat_140f9f1c0, 0) : nullptr,
-        m_message_data ? Message::MsgData::ResolveTextW(m_message_data, dat_140f9f1e0, 0) : nullptr,
-        m_message_data ? Message::MsgData::ResolveTextW(m_message_data, dat_140f9f200, 0) : nullptr,
-        m_message_data ? Message::MsgData::ResolveTextW(m_message_data, dat_140f9f220, 0) : nullptr
-    };
-    int modes[4] = {0xff, 8, 2, 4};
-    m_mode_text = labels[m_mode];
+    struct {
+        int modes[4];
+        const wchar_t* labels[4];
+    } table;
+    if (!m_message_data) table.labels[0] = nullptr;
+    else table.labels[0] = Message::MsgData::ResolveTextW(m_message_data, dat_140f9f1c0, 0);
+    if (!m_message_data) table.labels[1] = nullptr;
+    else table.labels[1] = Message::MsgData::ResolveTextW(m_message_data, dat_140f9f1e0, 0);
+    if (!m_message_data) table.labels[2] = nullptr;
+    else table.labels[2] = Message::MsgData::ResolveTextW(m_message_data, dat_140f9f200, 0);
+    table.labels[3] = m_message_data ? Message::MsgData::ResolveTextW(m_message_data, dat_140f9f220, 0) : nullptr;
+    table.modes[0] = 0xff;
+    table.modes[1] = 8;
+    table.modes[2] = 2;
+    table.modes[3] = 4;
+    m_mode_text = table.labels[m_mode];
     WindowValueABI argument;
     SetTextValue(argument, m_mode_text);
     static_cast<WindowObject*>(m_handle)->vf38(m_mode_text_id, nullptr, 1, &argument);
-    return modes[m_mode];
+    return table.modes[m_mode];
 }
 
 void LogWindowEx::sub_1402a6200() {

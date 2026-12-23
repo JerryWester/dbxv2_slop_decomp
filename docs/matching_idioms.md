@@ -511,6 +511,10 @@ a set of exact functions:
   `double` ours put it above; with the real union (`double`, `const char*`,
   `const wchar_t*`) the function became exact. This is the open case above seen
   from the other side: reference counts alone predicted the wrong order here.
+- **Two arrays that seem to lie in the wrong order can be one struct.**
+  `LogWindowEx::sub_1402a5fe0` (#2093) has `int modes[4]` directly below
+  `const wchar_t* labels[4]`. As separate arrays the pointers lie lower, whatever
+  the counts; as members of one local struct the order is that of the members.
 - Applied so far: `MapNode::PlaceBreakShape` moved closer to retail after its
   byte array became mixed members. The place of `MapBodyInfo` in
   `PhysVarChar::MakeBody` and `MapNode::CreatePhysics` (retail: above the other
