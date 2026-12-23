@@ -8605,6 +8605,9 @@ discoveries = [
   "#1942: left in vf13: cl loads the battle manager once before the test of the slot, retail loads it separately for the search and for the object at +0x4a80; owner and body stay in exchanged registers and the effect manager is spilled. The matrix products read rows and vector with _mm_load_ps.",
   "#1942: the call and data relocations of the eight functions of #1925 were compared by hand with the symbol map; all of them agree, 0x14006f480 and 0x1400f3920 are folded std::vector cleanups.",
   "MSVC /Ob2 (inline_level = 2) is required so MobAction::MobAction inlines InitBacSlotTable, vf00 inlines GetCurrentLocalAnimFrame, and vf10 inlines SaveMobPosAndDir.",
+  "vf34 (#1964): retail reads the flags twice, for the first test and again for each side. Reading them inside the loop gives this, but then the registers of this and of the item are exchanged (rdi/rsi) and the score falls from 55% to 51%, so it is not in the source. Retail also has the index in edx, the register of the argument; declaring it first did not change that.",
+  "vf36 (#1964): a 16-bit frame count is slightly closer (55.3%). Retail has the 16-bit copy for the first call in both branches of the flag test; cl widens it once before the test. An int parameter of the call to the shot gave a larger function.",
+  "vf38 (#1964): two separate loops, first from and then to, give the stack store and reload of from and the order of the loads as in retail; one loop or struct copies do not. But then cl bases the item pointer 12 bytes lower. Retail also has a frame pointer in rbp and the type list on the stack, which no form gave, so the source is unchanged. The vector helpers of vf32 do not apply here: the values are four unaligned floats.",
 ]
 
 [[unit]]

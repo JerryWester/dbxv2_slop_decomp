@@ -3488,7 +3488,7 @@ void MobAction::vf36() {
         if (trig != BAC_TRIGGER_ENTER && trig != BAC_TRIGGER_ENTER_AND_EXIT) {
             continue;
         }
-        int frames = 0;
+        std::uint16_t frames = 0;
         const std::uint32_t flags = item->m_flags10;
         std::uint32_t options = 0;
         MobVfxParam param;
@@ -3504,12 +3504,12 @@ void MobAction::vf36() {
             }
             frames = item->m_frames0e;
         }
-        sub_140963c00(Vfx::Manager::GetInstancePtr(), &param, item->m_bank0a, item->m_id08, options, static_cast<std::uint16_t>(frames));
+        sub_140963c00(Vfx::Manager::GetInstancePtr(), &param, item->m_bank0a, item->m_id08, options, frames);
         ShotManagerView* shots = g_shotManager_14157f960;
         int count = sub_14025d620(shots, item->m_bank0a, item->m_id08, reinterpret_cast<MobView*>(m_mob10));
         for (int j = 0; j < count; ++j) {
             sub_14025d5c0(shots, item->m_bank0a, item->m_id08, reinterpret_cast<MobView*>(m_mob10), j)
-                ->vf03(options, static_cast<std::uint16_t>(frames), item->m_effectId0c);
+                ->vf03(options, frames, item->m_effectId0c);
         }
     }
 }
