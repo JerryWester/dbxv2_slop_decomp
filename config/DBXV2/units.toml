@@ -4518,6 +4518,20 @@ complete = false
 functions = ["0x1407512d0", "0x140751330", "0x140751370", "0x1407513e0"]
 
 [[unit]]
+name = "Game/DABookData"
+complete = true
+functions = [
+  "0x14085d9b0", "0x14085e610", "0x14085eaf0",
+]
+
+[[unit]]
+name = "Game/DABookIllustGroupData"
+complete = true
+functions = [
+  "0x14085e370",
+]
+
+[[unit]]
 name = "Game/Demo/MainSystem"
 complete = true
 functions = ["0x1403791b0", "0x140379220"]
@@ -6840,6 +6854,16 @@ functions = [
   "0x1404c1980", "0x1404c1aa0", "0x1404c1ae0", "0x1404c1b70",
   "0x1404c1b90", "0x1404c1bd0", "0x1404c1c10", "0x1404c1dc0",
   "0x1404c1e70",
+]
+
+[[unit]]
+name = "Game/Menu/DArtBookSearchData"
+inline_level = 2
+complete = false
+functions = [
+  "0x1404c5250", "0x1404c52d0", "0x1404c5320", "0x1404c5370",
+  "0x1404c53c0", "0x1404c5410", "0x1404c54b0", "0x1404c5510",
+  "0x1404c5730",
 ]
 
 [[unit]]

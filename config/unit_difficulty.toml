@@ -17403,6 +17403,56 @@ discoveries = ["#1844: inline_level = 2 is needed for the deleting destructor (c
 
 [[unit]]
 module = "DBXV2"
+name = "Game/DABookData"
+band = 2
+reason = "#1864: 3 table readers, the largest with 430 bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1864: the readers of DABookNameDefine, DABookIllustSettingData and DABookMovieSettingData. The two BGM classes and DABookSortData have readers of their own elsewhere, not claimed. The std::vector growth next to the functions is not listed."
+scope_functions = ["0x14085d9b0", "0x14085e610", "0x14085eaf0"]
+class_recovery = "partial"
+recovery_notes = "#1864: 3/3 listed functions exact. The classes have no members beyond the converter. Record and column names are guesses; the condition columns of the movie table are copied without being interpreted."
+behavior = "Copies the tables of the art book into vectors: names with their numbers, the illustrations as pointers into the table and the movies, each with its running number within its kind."
+elapsed_hours = 0.11
+iterations = 5
+discoveries = ["#1864: the movie counter is a vector<int> that is default constructed, resized and cleared at the end; a sized constructor changes the frame."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/DABookIllustGroupData"
+band = 2
+reason = "#1864: 1 function with 494 bytes."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1864: the reader of DABookIllustGroupData, also used for the movie groups. Own unit because retail calls std::vector<int>::_Tidy here and expands it in the movie reader (Game/DABookData)."
+scope_functions = ["0x14085e370"]
+class_recovery = "partial"
+recovery_notes = "#1864: 1/1 exact. The first column of the table is unknown."
+behavior = "Sorts the rows of a group table by group and number and collects the numbers of each group."
+elapsed_hours = 0.11
+iterations = 3
+discoveries = ["#1864: the order was read from the std::sort instantiation 0x14085e090, which is not listed."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/Menu/DArtBookSearchData"
+band = 3
+reason = "#1864: 9 functions, the loader has 1177 bytes with maps and vectors."
+blockers = ["#1864: the constructor 0x1404c5080 uses the save data (0x141568310) and stays unwritten; 0x1404c5590 is called by IsUnlocked and was not read."]
+deferred_reason = "FindMovie has the size and the logic of retail and differs in registers only; four forms of the search were tried."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1864: RTTI class without a parent, vtable 0x1410a7548. The four deleting destructors of the DABook* classes are emitted with the loader. inline_level = 2: the deleting destructor contains the destructor that also exists on its own."
+scope_functions = ["0x1404c5250", "0x1404c52d0", "0x1404c5320", "0x1404c5370", "0x1404c53c0", "0x1404c5410", "0x1404c54b0", "0x1404c5510", "0x1404c5730"]
+class_recovery = "partial"
+recovery_notes = "#1864: 8/9 listed functions exact. The members before +0x30 and the meaning of the values at +0x80 and +0xf0 are unknown. DArtSearchData and DArtMovieSearchData are still separate views of this class in the headers of the two searches."
+behavior = "Loads the tables of the art book, sorts illustrations and movies by number, keeps the search groups by group number and finds a record by its number."
+elapsed_hours = 0.11
+iterations = 8
+discoveries = ["#1864: FindIllust needs the end iterator in a variable; asking twice changes the registers.", "#1864: with extern template destructors of the three vectors the last call of the destructor becomes a tail jump as in retail; an extern _Tidy does not give that."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/SystemResourceManager"
 band = 2
 reason = "#1859: 20 functions, mostly small getters, the largest with 488 bytes (vector assignment)."
