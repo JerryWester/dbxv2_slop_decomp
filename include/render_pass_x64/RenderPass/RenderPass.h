@@ -384,7 +384,7 @@ void DestroySamplers();
 CanvasHelperBase* GetCanvasHelper();
 void SetCanvasHelper(CanvasHelperBase* helper);
 void SetLodViewportTextureEnable(int enable);
-void CreateCanvases(int config);
+void CreateCanvases(int config, unsigned int width, unsigned int height);
 void MakeCommonTaskStates(unsigned int screen_num);
 void MakeSceneTaskStates(unsigned int screen_num);
 void MakePostTaskStates(unsigned int screen_num);

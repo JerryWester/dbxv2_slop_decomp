@@ -1,5 +1,4 @@
-#include "RenderPass/RenderPass.h"
-#include "Eva/EmCanvas.h"
+#include "RenderPass/CanvasHelper.h"
 #include "XG/Heap.h"
 
 namespace XG {
@@ -13,43 +12,6 @@ CanvasHelper<ColorBufferId, DepthBufferId>::CanvasHelper(const CanvasHelper& oth
 
 template <class ColorBufferId, class DepthBufferId>
 CanvasHelper<ColorBufferId, DepthBufferId>::~CanvasHelper() = default;
-
-template <class ColorBufferId, class DepthBufferId>
-void CanvasHelper<ColorBufferId, DepthBufferId>::Create(ColorBufferId color_count, DepthBufferId depth_count) {
-    m_list.Create(color_count, depth_count);
-}
-
-template <class ColorBufferId, class DepthBufferId>
-Eva::EmResult CanvasHelper<ColorBufferId, DepthBufferId>::Add(
-    ColorBufferId id, const char* name, const Eva::EmCanvasDesc& desc) {
-    CanvasInfo info;
-    info.SetName(name);
-    Eva::EmCanvasPortfolio* portfolio = Eva::EmCanvasPortfolio::GetInstance();
-    Eva::EmResult result{};
-    unsigned int handle = portfolio->CreateAddCanvas(&desc, result);
-    if (!result) {
-        info.m_handle = handle;
-        m_list.SetColorBufferInfo(id, info);
-        return Eva::EmResult{};
-    }
-    return result;
-}
-
-template <class ColorBufferId, class DepthBufferId>
-Eva::EmResult CanvasHelper<ColorBufferId, DepthBufferId>::Add(
-    DepthBufferId id, const char* name, const Eva::EmCanvasDesc& desc) {
-    CanvasInfo info;
-    info.SetName(name);
-    Eva::EmCanvasPortfolio* portfolio = Eva::EmCanvasPortfolio::GetInstance();
-    Eva::EmResult result{};
-    unsigned int handle = portfolio->CreateAddCanvas(&desc, result);
-    if (!result) {
-        info.m_handle = handle;
-        m_list.SetDepthBufferInfo(id, info);
-        return Eva::EmResult{};
-    }
-    return result;
-}
 
 template <class ColorBufferId, class DepthBufferId>
 unsigned int CanvasHelper<ColorBufferId, DepthBufferId>::GetHandleCB(ColorBufferId id) {
