@@ -176,7 +176,7 @@ void MenuTrainingHud::vf09(float elapsed) {
 
 const wchar_t* MenuTrainingHud::MakeTextKey(unsigned int kind, int page, int row) {
     wchar_t digits[5];
-    m_key220 = reinterpret_cast<const unsigned short*>(g_training_key_templates[kind]);
+    m_key220 = g_training_key_templates[kind];
     sub_1402ab5d0(digits, 5, L"%02d", page);
     m_key220[8] = digits[0];
     m_key220[9] = digits[1];
