@@ -455,6 +455,15 @@ functions = ["0x1402a53c0", "0x1402d9740", "0x1402d9790", "0x1402d9800", "0x1402
 complete = false
 
 [[unit]]
+name = "Game/Common/Textfield/InputTextFieldWindow"
+complete = false
+inline_level = 2
+functions = [
+  "0x1402f54d0", "0x1402f5740", "0x1402f5790", "0x1402f5810",
+  "0x1402f58b0", "0x1402f58e0", "0x1402f5940", "0x1402f5990",
+]
+
+[[unit]]
 name = "Game/Common/TextureResource"
 functions = [
   "0x14025e8c0",
