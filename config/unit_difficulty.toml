@@ -17318,6 +17318,20 @@ discoveries = ["Claim #503 (1 compile): 15/15 exact on attempt 1 (+3 functions, 
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Common/ModelPartResource"
+band = 4
+reason = "Claim #1867: 19 functions, the largest 0x76f bytes (Load) with inlined std::string copies and cleanup states."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x14029ba20..0x14029cef0 is the whole class, vtable 0x140f9dff8 (slot 6 is the one of ModelResourceBase), base ModelResourceBase. 0x14029bae0 is the lambda of Load. 0x14029cf00, which follows, builds another object (0x50 cleared bytes and a list) and is not part of it."
+scope_functions = ["0x14029ba20", "0x14029bae0", "0x14029bc30", "0x14029bd80", "0x14029bea0", "0x14029bee0", "0x14029bf50", "0x14029bf70", "0x14029c000", "0x14029c0c0", "0x14029c0d0", "0x14029c0e0", "0x14029c130", "0x14029c8a0", "0x14029cbd0", "0x14029cc50", "0x14029cd70", "0x14029ce10", "0x14029ce70"]
+class_recovery = "partial"
+recovery_notes = "Class name and vtable from the RTTI; member, method and struct names are guesses. All members have an offset; the meaning of the four floats at +0x204 and of +0x214 is unknown. ModelPartData is the entry of a costume file, its attachments are AttachModelData entries of 0x48 bytes."
+behavior = "Requests the model, materials, animation and textures of one body part and creates the resources of the models attached to it; keeps one model per level of detail; forwards toon, quality and release calls to the attachments; can show the model of another part for a while."
+discoveries = ["17 of 19 functions matched in the first build with the forms of AttachResource (#1738): a lambda for the optional files, textures requested through a helper that takes the path by value.", "+0x1e8 is the colour method that AttachToon gives to the TRUColorCustomizer of the controller (slot 5); it comes from +0x10 of the data."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Common/ModelResourceBase"
 band = 4
 reason = "Claim #1729: 30 functions, the largest 0x3f9 bytes (SetupModel), with std::list, std::vector, exception cleanup and SSE code."
@@ -17329,7 +17343,7 @@ class_recovery = "partial"
 recovery_notes = "Class names come from the RTTI, member and method names are guesses. The meaning of +0xe8, +0x108, +0x10c and of the three pointers at +0x1a0 is open; they are set by the derived classes. The profile methods of CharaMaterialController are declared from their callers only."
 behavior = "Loads the files, textures, materials and animations of a model, polls them until ready, registers one callback per material that runs three functors (toon texture, toon light, sub buffer parameters), and switches between the default and a temporary set of toon flags."
 discoveries = ["SetupModel (0x14029e630) has the exact size and the same calls; the target spills animation_file to its home slot and saves all eight registers, the rebuild keeps it in r13. Tried without effect: a local copy of the index, a named header pointer, a path local, a named result, a list reference, emplace_back, insert(end()). A local pointer to the caller changes the allocation but does not match either.", "_mm_load_ps of the matrix rows gives mulps with a memory operand; reading the __m128 members loads the row first.", "A loop with begin and end declared together in the for statement matches Clear; range-for reads end first.", "#1855, SetupModel, no source change kept: lanes read by functions that take the vector, the __m128 or a small class by value (loaded aligned and unaligned), by m128_f32, by float locals and by a transform function do not give the extra copy. A temporary of the small class per lane and _mm_cvtss_f32 of a shuffle change the order of the products instead; the higher score of the temporary (58%) is only an effect of equal offsets. The material setup or the callbacks as an expanded helper make the frame smaller (0x50) and lose a function; the sequencer part as a helper changes nothing."]
-deferred_reason = "SetupModel: only register allocation differs. Retry if AttachResource or ModelPartResource show how the callers pass the two file indices. #1855: not only the registers differ. In the constructor of DynToonLightApplyingMCbFunctor retail copies the y and z lanes of the position once more before it spreads them (movaps, shufps with itself, movaps), the rebuild does not. A form of the matrix product that shows this copy is the next evidence."
+deferred_reason = "SetupModel: only register allocation differs. Retry if AttachResource or ModelPartResource show how the callers pass the two file indices. #1855: not only the registers differ. In the constructor of DynToonLightApplyingMCbFunctor retail copies the y and z lanes of the position once more before it spreads them (movaps, shufps with itself, movaps), the rebuild does not. A form of the matrix product that shows this copy is the next evidence. #1867: ModelPartResource is written now; it passes the constants 1 and 2 to SetupModel and AttachResource 2 and 3, so the callers give no further evidence."
 
 [[unit]]
 module = "DBXV2"

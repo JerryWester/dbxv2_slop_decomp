@@ -7654,6 +7654,17 @@ complete = true
 functions = ["0x1408bfa00", "0x1408bfaf0", "0x1408bfb60", "0x1408bfba0", "0x1408bfcb0", "0x1408bff30"]
 
 [[unit]]
+name = "Game/Common/ModelPartResource"
+functions = [
+  "0x14029ba20", "0x14029bae0", "0x14029bc30", "0x14029bd80",
+  "0x14029bea0", "0x14029bee0", "0x14029bf50", "0x14029bf70",
+  "0x14029c000", "0x14029c0c0", "0x14029c0d0", "0x14029c0e0",
+  "0x14029c130", "0x14029c8a0", "0x14029cbd0", "0x14029cc50",
+  "0x14029cd70", "0x14029ce10", "0x14029ce70",
+]
+complete = true
+
+[[unit]]
 name = "Game/Common/ModelResourceBase"
 functions = [
   "0x14029d990", "0x14029d9b0", "0x14029dad0", "0x14029db00",
