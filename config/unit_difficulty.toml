@@ -17352,3 +17352,19 @@ behavior = "Text entry in a window of the game: opens the window, reports when i
 elapsed_hours = 0.05
 iterations = 6
 discoveries = ["#1844: inline_level = 2 is needed for the deleting destructor (cl expands the destructor at /Ob2 only). At /Ob1 it is 12.90%, and no function is better there.", "#1844: the constructor builds the string from an empty literal: its frame needs a member that may throw, and with a length of 0 the expanded assign folds to the stores that retail has. clear() gives 0x38 bytes without a frame.", "#1844: the empty virtual functions of the base are folded with others, so their arguments are unknown."]
+
+[[unit]]
+module = "DBXV2"
+name = "Game/SystemResourceManager"
+band = 2
+reason = "#1859: 20 functions, mostly small getters, the largest with 488 bytes (vector assignment)."
+scope_reviewed = true
+layout_known = true
+scope_notes = "#1859: RTTI class on Singleton<SystemResourceManager>, vtable 0x1411196b0, instance pointer 0x141568308. 0x14086a740 (0x3c) is left out and unread: an unlock routine calls it. Who fills the vector was not looked for."
+scope_functions = ["0x14086a3d0", "0x14086a450", "0x14086a490", "0x14086a500", "0x14086a6f0", "0x14086a780", "0x14086a7d0", "0x14086a820", "0x14086a870", "0x14086a8c0", "0x14086a920", "0x14086a970", "0x14086a9c0", "0x14086aa10", "0x14086aa60", "0x14086ac30", "0x14086ac80", "0x14086acd0", "0x14086ad20", "0x14086ad70"]
+class_recovery = "partial"
+recovery_notes = "#1859: 20/20 listed functions exact. Layout complete (0x20 bytes): one vector of 36 file handles. Names are guesses; the camera, costume, body action and large character tables are named after what their landed callers do with them, the others only by file number. XG/UserApp.cpp still has its own opaque declaration of the class with the same size."
+behavior = "Keeps the files that are needed for the whole run and returns the data of each once it is loaded; releases them at the end."
+elapsed_hours = 0.03
+iterations = 2
+discoveries = ["#1859: one checked getter in the header explains all others. It is expanded at its first use in each function and called for the further cases of the two switches.", "#1859: Release leaves out files 27 to 32 when 0x1402b9ac0 returns less than 8."]

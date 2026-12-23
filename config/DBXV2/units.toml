@@ -1402,6 +1402,17 @@ functions = [
 ]
 
 [[unit]]
+name = "Game/SystemResourceManager"
+complete = true
+functions = [
+  "0x14086a3d0", "0x14086a450", "0x14086a490", "0x14086a500",
+  "0x14086a6f0", "0x14086a780", "0x14086a7d0", "0x14086a820",
+  "0x14086a870", "0x14086a8c0", "0x14086a920", "0x14086a970",
+  "0x14086a9c0", "0x14086aa10", "0x14086aa60", "0x14086ac30",
+  "0x14086ac80", "0x14086acd0", "0x14086ad20", "0x14086ad70",
+]
+
+[[unit]]
 name = "Game/TtlSystemLogicRandom"
 complete = true
 functions = [
