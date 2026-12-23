@@ -292,6 +292,30 @@ made these functions exact (#987):
 - An inline helper evaluated twice (a test, then its use) loads its pointers
   before the branch. Storing the result first does not.
 
+## Testing a noexcept question with the exception data (v140, xgcore)
+
+A function with a C++ exception handler carries a flags word that says whether
+it was compiled as noexcept, so it can test an exception declaration without
+looking at the code (#2053, #2072):
+
+1. Find the function in `.pdata` and follow it to its unwind info. The upper
+   five bits of the first byte are the handler flags. If they are 0, there is
+   no handler and the test says nothing.
+2. After the unwind codes (rounded up to an even count) come the handler and
+   the address of its `FuncInfo`, which starts with the magic `0x19930522`.
+   The last field, at offset 36, is `EHFlags`.
+3. Bit 4 (`FI_EHNOEXCEPT_FLAG` in `ehdata.h`) marks a noexcept function. A
+   destructor without an exception declaration has 5, one with
+   `noexcept(false)` has 1. Read our object the same way (`$cppxdata$` symbol).
+
+- 5 in retail refutes `noexcept(false)`. `~ColorFadeNode` was such a case,
+  although the declaration raised two partial scores.
+- A deleting destructor that expands the destructor answers for it.
+- No handler does not prove `noexcept(false)`. `throw()` gives none either, and
+  retail has none in `~EmSpriteContext`, which calls the same function as the
+  flagged deleting destructor of `EmTraceSamplers`. Record such a declaration
+  as a guess.
+
 ## Repeated guards before a run of calls (DBXV2 quest categories)
 
 The quest categories that scale casts by level (`QuestStoryCategory`,
