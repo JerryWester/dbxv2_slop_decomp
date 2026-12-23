@@ -9,7 +9,9 @@ namespace XG { namespace Game { namespace Menu {
 struct OptionListItem {
     std::wstring text;
     int is_enabled;  // rows with 0 cannot be selected
-    unsigned char unknown24[0xc];
+    int value;       // what the row stands for, the number of a sample here
+    int is_playable;  // the row has a sample
+    unsigned char unknown2c[4];
 };
 static_assert(sizeof(OptionListItem) == 0x30, "observed row stride");
 
@@ -33,6 +35,7 @@ public:
 
     void Open(const OptionListContents& contents);
     void SetTextureIndex(unsigned int index);
+    int GetSelected() const;  // folded: 0x140504420, -1 = none
 
 private:
     enum { kRowNum = 8 };

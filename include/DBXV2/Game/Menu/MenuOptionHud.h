@@ -1,24 +1,20 @@
 #pragma once
 #include "Game/Menu/OggyBaseSe.h"
+#include "Game/Menu/OptionList.h"
 #include "XG/Heap.h"
 #include <map>
 
 namespace XG {
 namespace Game {
+namespace Sound {
+class Handle;
+}
 namespace Menu {
-
-class OptionHudPoly {
-public:
-    virtual ~OptionHudPoly() {}
-};
+class ButtonGuide;
+class CmnDialog;
 
 struct OptionHudStr {
     ~OptionHudStr();  // sub_140049330
-    unsigned char m_data[0x20];
-};
-
-struct OptionHudSub20 {
-    ~OptionHudSub20();  // sub_1401b9fe0
     unsigned char m_data[0x20];
 };
 
@@ -26,17 +22,55 @@ struct OptionHudSub458 {
     ~OptionHudSub458();  // sub_1406a0400
     std::wstring GetText() const;  // observed callback0x1406a0ea0
     void Reset();                 // observed callback0x1406a1230
+    void sub_1406a0ed0(Common::OggyUiPrefix* ui);  // finds the functions of the movie
+    void sub_1406a18f0(bool is_changed);
+    void sub_1406a1920(int first, int second);
+    void sub_1406a1dd0();         // shows the page of the controller
+    void sub_1406a2eb0(int first, int second, int third, int fourth, int fifth);
+    void sub_1406a3090(int first, int second, int third, int fourth);
     unsigned char m_data[0x08];
 };
 
+// The option values as the pages use them; MenuOptionValues of MenuOption is
+// the same block. GUESS: names, from the pages that show them.
+struct OptionValues {
+    short values00[4];   // +0x00, copied for the page of the controller
+    short values08[4];
+    short unknown10[2];
+    short unknown14[2];
+    short width18;       // +0x18, both for the settings file
+    short height1a;
+    short unknown1c[3];
+    short value22;       // +0x22
+    short unknown24;
+    short samples26[4];  // +0x26, chosen row of the pages 8 to 11
+    short unknown2e[7];
+};
+static_assert(sizeof(OptionValues) == 0x3c, "copied as one block");
+
 struct OptionHudSub460 {
     ~OptionHudSub460();  // sub_14069c160
-    unsigned char m_data[0x14];
+    bool sub_14069c610();
+    void sub_14069cb20();
+    // GUESS: name.
+    void SetValues(const OptionValues& values) {
+        m_values0c[0] = values.values00[0];
+        m_values0c[1] = values.values00[1];
+        m_values0c[2] = values.values00[2];
+        m_values0c[3] = values.values00[3];
+        m_value08 = values.value22;
+    }
+    int m_unknown00[2];
+    int m_value08;
+    short m_values0c[4];
 };
 
+// The rows of an OptionListContents, a std::vector<OptionListItem>.
 struct OptionHudSub708 {
     ~OptionHudSub708();  // sub_14066fec0, external container cleanup ABI only
-    unsigned char m_data[0x18];
+    OptionListItem* m_first;
+    OptionListItem* m_last;
+    OptionListItem* m_end;
 };
 
 struct OptionHudSub740 {
@@ -71,6 +105,10 @@ struct OptionSys8160 {
     void Func2EE750(int arg1, int arg2);  // sub_1402ee750
 };
 
+struct OptionHudSub850 {
+    void sub_1406998a0(Eva::EmDrawContext* context);  // draws it
+};
+
 extern int g_menu_opt_state_cf0c;          // dat_14158cf0c
 extern int g_menu_opt_state_cf08;          // dat_14158cf08
 extern OptionSaveSys* g_option_sys_8310;   // dat_141568310
@@ -80,7 +118,6 @@ extern OptionSys8150* g_option_sys_8150;   // dat_141568150
 extern OptionSys8160* g_option_sys_8160;   // dat_141568160
 extern const float g_option_vol_table[];   // dat_1410e1c38
 
-void sub_140361d00(void* handle, int fade_ms);
 void sub_140363bf0(void* handle);
 void OptionFunc2EE140(int arg);  // sub_1402ee140
 
@@ -92,11 +129,35 @@ public:
     explicit MenuOptionHud(MenuOption* owner);  // 0x14066e630
     virtual ~MenuOptionHud();
     void vf04() override;
+    void vf11(Eva::EmDrawContext* context) override;
     void vf12() override;
     void vf13(const OggyEventPrefix* event) override;
     void vf14(const OggyEventPrefix* event) override;
     void vf15(const OggyEventPrefix* event) override;
     void vf17(const OggyEventPrefix* event) override;
+
+    // GUESS: names. MenuOption calls the first group.
+    static int IsVoiceEnglish();                  // 0x140670f00
+    static void OnChangeInputDevice();            // 0x140670f50
+    void SetPage(int page);                       // 0x140670510, 0 = none
+    void RequestData();                           // 0x140670870, ends the page and asks for its values
+    void FadeEnd();                               // 0x1406708e0
+    int GetGuide() const;                         // 0x140670ab0, number for the ButtonGuide
+    void GetValues(OptionValues* values) const;   // 0x140670af0
+    const wchar_t* GetText(const wchar_t* key);   // 0x140670b30
+    int IsDecided() const;                        // 0x140670e30
+    int IsCanceled() const;                       // 0x140670e40
+    int IsControllerChanged();                    // 0x140670e50
+    int IsWaiting() const;                        // 0x140670ec0
+    void UpdatePlay();                            // 0x140670f20
+    void ResetController();                       // 0x140670f70
+    void ResetState();                            // 0x140670f80
+    void ApplySettings();                         // 0x140670f90
+    void SetValues(const OptionValues& values);   // 0x140671020
+    void SetButtonGuide(ButtonGuide* guide);      // 0x140671090
+    void SetBgmHandle(Sound::Handle* handle);     // 0x1406710a0
+    void UpdateStop();                            // 0x140671120
+    MenuOption* GetOwner() const;                 // 0x140672020
 
 private:
     void Func66D830(int arg1, int arg2);  // sub_14066d830
@@ -104,36 +165,86 @@ private:
     // Observed string key at node+0x20 and 16-byte adjusted callback at +0x40.
     typedef void (MenuOptionHud::*EventCallback)(const OggyEventPrefix*);
     static_assert(sizeof(EventCallback) == 16, "observed callback ABI");
+
+    // Callbacks of the movie, entered in m_map1f0 by the constructor.
+    void OnControllerSet(const OggyEventPrefix* event);     // 0x140671900
+    void OnControllerCheck(const OggyEventPrefix* event);   // 0x1406719b0
+    void OnControllerSelect(const OggyEventPrefix* event);  // 0x140671a00
+    void OnVolumeSample(const OggyEventPrefix* event);      // 0x140671a40
+
+    // Fills in the name of a message: a page and two numbers.
+    const wchar_t* MakeTextKey(unsigned int kind, int first, int second);  // 0x140671f20
+    void FindFunctions();                                                  // 0x140672030
+    void ShowStickPage();                                                  // 0x1406725d0
+    void ShowControllerPage();                                             // 0x140672870
+    int PlaySample(int index);                                             // 0x1406734e0
+    void RegistDefaultButton(int button, int maximum, int value, int unknown);  // 0x140673760
+    // Without a text of its own the button gets the one of `name`, or of `button`.
+    void RegistButton(int button, int kind, int count, int maximum, int value, int is_enabled,
+                      const wchar_t* text, int name);  // 0x140673820
+    void UpdateList(float elapsed);                    // 0x140674770
     std::map<std::string, EventCallback> m_map1f0; // +0x1f0
     OptionHudStr m_arr200[15];      // +0x200
-    unsigned char m_pad3e0[0x78];   // +0x3e0
+    OptionValues m_values;          // +0x3e0
+    OptionValues m_defaults41c;     // +0x41c
     OptionHudSub458 m_sub458;       // +0x458
     OptionHudSub460 m_sub460;       // +0x460
-    int m_unk474;                   // +0x474
+    int m_unk474;                   // +0x474, where the menu runs: 0 in the lobby, 1 in a battle
     unsigned char m_pad478[0x118];  // +0x478
-    OptionHudSub20 m_sub590;        // +0x590
-    unsigned char m_pad5b0[0x20];   // +0x5b0
+    std::wstring m_text_key590;     // +0x590, see MakeTextKey
+    int m_controller5b0;            // +0x5b0, second number of the last selection
+    int m_unknown5b4;               // +0x5b4
+    int m_first_row5b8;             // +0x5b8, -1 = none
+    int m_pad5bc;                   // +0x5bc
+    int m_unknown5c0;
+    int m_is_list_closed5c4;        // +0x5c4
+    int m_is_sample_played5c8;      // +0x5c8
+    int m_unknown5cc;
     OptionHudStr m_arr5d0[2];       // +0x5d0
-    void* m_unk610;                 // +0x610
-    void* m_snd618;                 // +0x618
-    unsigned char m_pad620[0xa0];   // +0x620
-    std::uintptr_t m_ui_member6c0;  // +0x6c0, borrowed UI lookup handle
-    unsigned char m_pad6c8[0x10];   // +0x6c8
-    std::uintptr_t m_ui_member6d8;  // +0x6d8, borrowed UI lookup handle
-    unsigned char m_pad6e0[0x08];   // +0x6e0
-    OptionHudPoly* m_obj6e8;        // +0x6e8
-    OptionHudPoly* m_obj6f0;        // +0x6f0
-    unsigned char m_pad6f8[0x10];   // +0x6f8
-    OptionHudSub708 m_sub708;       // +0x708
-    OptionHudPoly* m_obj720;        // +0x720
-    OptionHudPoly* m_obj728;        // +0x728
+    Sound::Handle* m_bgm610;        // +0x610, belongs to the caller
+    Sound::Handle* m_sample618;     // +0x618
+    // Functions of the movie, see FindFunctions.
+    std::uintptr_t m_initialize620;
+    std::uintptr_t m_regist_button628;
+    std::uintptr_t m_regist_item630;
+    std::uintptr_t m_regist_item_value638;
+    std::uintptr_t m_regist_default_item_value640;
+    std::uintptr_t m_regist_default_item_value_additional648;
+    std::uintptr_t m_init_controllers_count650;
+    std::uintptr_t m_init_controller658;
+    std::uintptr_t m_regist_default_button660;
+    std::uintptr_t m_add_spin_text668;
+    std::uintptr_t m_set_button_text670;
+    std::uintptr_t m_change_spin_text678;
+    std::uintptr_t m_data_sync680;
+    std::uintptr_t m_regist_controller688;
+    std::uintptr_t m_regist_icon690;
+    std::uintptr_t m_regist_controller_text698;
+    std::uintptr_t m_start6a0;
+    std::uintptr_t m_update_stop6a8;
+    std::uintptr_t m_update_play6b0;
+    std::uintptr_t m_end6b8;
+    std::uintptr_t m_exit6c0;
+    std::uintptr_t m_fade_start6c8;
+    std::uintptr_t m_fade_end6d0;
+    std::uintptr_t m_request_data6d8;
+    std::uintptr_t m_button_visible6e0;
+    CmnDialog* m_dialog6e8;         // +0x6e8
+    OptionList* m_list6f0;          // +0x6f0
+    ButtonGuide* m_guide6f8;        // +0x6f8, belongs to MenuOption
+    int m_current700;               // +0x700, with the rows an OptionListContents
+    OptionHudSub708 m_rows708;      // +0x708
+    OggyBase* m_obj720;             // +0x720, drawn with the page
+    OggyBase* m_obj728;             // +0x728
     MenuOption* m_owner730;         // +0x730, constructor stores its second argument
     int m_unknown738;              // +0x738, initialized to -1
     int m_unknown73c;              // +0x73c, initialized to 0
     OptionHudSub740 m_sub740;       // +0x740
     // Complete allocation view only. This may continue the preceding subobject;
     // original member boundaries, ownership and alignment remain unrecovered.
-    unsigned char m_unrecovered750[0x110];
+    unsigned char m_unrecovered750[0x100];
+    OptionHudSub850* m_sub850;      // +0x850
+    unsigned char m_unrecovered858[8];
 };
 static_assert(sizeof(MenuOptionHud) == 0x860, "observed HUD allocation");
 
