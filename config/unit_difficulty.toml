@@ -1954,13 +1954,14 @@ layout_known = true
 scope_notes = "#1970: RTTI and vtable 0x140f6bfc0. The constructor 0x1400bfbf0, the destructor 0x1400c0050 and the deleting destructor 0x1400c0b90 are generated in Mob.cpp, where a fighter holds the objects, and belong to Game/Battle/Mob. The remaining slots are folded default bodies."
 scope_functions = ["0x14011dc50", "0x14011dc90", "0x14011ddb0", "0x14011dde0", "0x14011de10", "0x14011de60", "0x14011dec0", "0x14011df00", "0x14011df40", "0x14011df60", "0x14011dfa0", "0x14011dff0", "0x14011e090", "0x14011e0b0", "0x14011e0f0", "0x14011e110", "0x14011e130"]
 class_recovery = "partial"
-recovery_notes = "#1970: 15/17 exact. The class has 0x20 bytes: three fighters behind the vtable. It is what Mob.h called MobSubC0050; a fighter has two arrays of 14 of them, at +0x2358 and +0x2518. Every name but that of the class is a guess."
+recovery_notes = "#1970: 16/17 exact. The class has 0x20 bytes: three fighters behind the vtable. It is what Mob.h called MobSubC0050; a fighter has two arrays of 14 of them, at +0x2358 and +0x2518. Every name but that of the class is a guess."
 behavior = "Tells the effects between two fighters where they are: matrix, position and node names of the target or else of the fighter, the direction between them, the scale of the fighter and how many frames to move on (none while time stands still for the fighter)."
-deferred_reason = "#1970: vf10 has the size of the original; left are the place of the load of m_target18 and the source operand of two shufps. GetMotionStep has the size of the original; left is which of the two factors the product is kept in."
+deferred_reason = "#1970: vf10 has the size of the original; left are the place of the load of m_target18 and the source operand of two shufps."
 discoveries = [
     "#1970: vf10 and vf15 are plain copies and _mm_set1_ps; the function then copies vectors with movups and movdqu. A type that is read unaligned gives movups for the store as well.",
     "#1970: vf10: reading the parts as members of a const EmVector& gives the shufps of a register with itself as in the original, but adds the squares in another order; _mm_shuffle_ps gives the order but not the operand.",
     "#1970: slots 4, 6, 7, 8, 9, 15 and 16 are shared with the vtable of MobVfxOwner, which therefore overrides them with the same bodies; Mob.h does not declare them there yet.",
+    "#1970: GetMotionStep is exact with a 16.16 type for the factor whose constructor takes a float (Rate16, found by xw-4 for Lobby/CharaVfxOwner); a plain int or __int64 local swaps the factors of the product.",
 ]
 
 [[unit]]

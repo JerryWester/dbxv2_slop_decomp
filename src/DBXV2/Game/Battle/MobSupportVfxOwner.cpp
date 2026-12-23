@@ -29,6 +29,12 @@ inline void NormalizeInline(Eva::EmVector* out) {
     if (length != 0.0f) out->v = _mm_mul_ps(_mm_set1_ps(1.0f / length), out->v);
 }
 
+// A factor with 16 bits behind the point.
+struct Rate16 {
+    explicit Rate16(float rate) : value(static_cast<int>(rate * 65536.0f)) {}
+    int value;
+};
+
 }  // namespace
 
 void MobSupportVfxOwner::GetMatrix(Eva::EmMatrix& out) const {
@@ -130,9 +136,8 @@ Vfx::EffectSfix32 MobSupportVfxOwner::GetMotionStep() {
         if (Core::MainSystem::GetInstancePtr()->Func156120(m_mob08) || (m_mob08->m_flags54 & 0x2000)) {
             step.value = 0;
         } else if (m_mob08->m_body4d8 != nullptr) {
-            // 16 bits behind the point.
-            const __int64 speed = static_cast<int>(m_mob08->m_body4d8->vf84() * 65536.0f);
-            step.value = static_cast<int>((speed * step.value) >> 16);
+            const Rate16 rate(m_mob08->m_body4d8->vf84());
+            step.value = static_cast<int>((static_cast<long long>(rate.value) * step.value) >> 16);
         }
     }
     return step;
