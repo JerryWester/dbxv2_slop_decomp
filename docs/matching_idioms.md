@@ -727,3 +727,18 @@ Five functions became exact (#2062) when the source was written plainly:
 - **A destructor that is called in one file and expanded in its own.** Without `inline`
   and with `inline_level = 2` cl emits the function and still expands it in the other
   functions (`~MapCollisionFile`, #2246, exact).
+
+## Counters, tables and prefixes (DBXV2 `XG/MapMotion`, #2253)
+
+- **A 64-bit counter and limit in the game do not mean `__int64` in the source.** cl
+  widens `int num; for (int i = 0; i < num; ++i)` itself when `i` indexes a table. With
+  `__int64` written out the registers of the whole function moved (`BindNodes`, 27 to
+  77% by this change alone).
+- **A value loaded through a register into the same register**
+  (`movzx ecx,[rax+6]; mov ecx,[rcx+rax]; movzx eax,[rcx+rax+8]`) came from a getter
+  with an optional table: `if (!table) table = At(base, base->table_offset); return
+  At(base, table[index]);`, called with `nullptr`. Without the parameter cl takes a new
+  register (`GetKind`, `ApplyMaterial`, exact).
+- **The branch with the assignment first.** `if (!*p) p = name; else ++p;` gave the
+  exact code of a name without its prefix; `*p ? p + 1 : name` gives a `cmov` or the
+  branches the other way round (`BindNodes`, both forms exact).

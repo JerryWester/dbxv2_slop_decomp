@@ -97,18 +97,21 @@ struct SkeletonWalk {
         return 1;
     }
     template <class Visitor>
-    static int WalkMaterials(MaterialManager* manager, Visitor& visitor) {
-        if (!visitor.Visit(manager)) return 0;
-        unsigned int num = manager->material_count;
-        for (unsigned int i = 0; i < num; ++i) {
-            if (!visitor.Visit(&manager->materials[i])) return 0;
-        }
-        return 1;
-    }
+    static int WalkMaterials(MaterialManager* manager, Visitor& visitor);
     static void Finish(Skeleton* skeleton, EmDrawContext& context, const EmMatrix& matrix) {
         skeleton->renderPost(context, matrix);
     }
 };
+
+template <class Visitor>
+int SkeletonWalk::WalkMaterials(MaterialManager* manager, Visitor& visitor) {
+    if (!visitor.Visit(manager)) return 0;
+    unsigned int num = manager->material_count;
+    for (unsigned int i = 0; i < num; ++i) {
+        if (!visitor.Visit(&manager->materials[i])) return 0;
+    }
+    return 1;
+}
 
 }  // namespace Eva
 }  // namespace XG

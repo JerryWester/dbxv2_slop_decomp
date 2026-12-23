@@ -37,10 +37,14 @@ static inline const T* GetAt(const void* base, size_t offset) {
     return reinterpret_cast<const T*>(static_cast<const char*>(base) + offset);
 }
 
+// The record of a motion, as EMO_NODE_HEAD::GetNodeName finds a name.
+static inline const Eva::EmMotionInfo* GetMotionInfo(const Eva::EMA_HEADER* header, int index, const unsigned int* table) {
+    if (!table) table = GetAt<unsigned int>(header, header->motion_table_offset);
+    return GetAt<Eva::EmMotionInfo>(header, table[index]);
+}
+
 static inline unsigned char GetMotionKind(const EmMotion* motion) {
-    const Eva::EMA_HEADER* header = motion->GetResource();
-    const Eva::EmMotionInfo* info = GetAt<Eva::EmMotionInfo>(header, GetAt<unsigned int>(header, header->motion_table_offset)[0]);
-    return info->kind;
+    return GetMotionInfo(motion->GetResource(), 0, nullptr)->kind;
 }
 
 static inline EmMatrix Multiply(const EmMatrix& a, const EmMatrix& b) {
@@ -74,8 +78,12 @@ static inline EmMatrix Invert(EmMatrix matrix) {
 static inline const char* SkipPrefix(const char* name) {
     const char* p = name;
     while (*p && *p != '_') ++p;
-    if (*p) name = p + 1;
-    return name;
+    if (!*p) {
+        p = name;
+    } else {
+        ++p;
+    }
+    return p;
 }
 
 MapMotion::MapMotion() : m_motion(nullptr), m_last_motion(nullptr), m_data(nullptr), m_id(0), m_frame(0.0f), m_weight(0.0f) {}
@@ -199,10 +207,10 @@ void MapMotion::BindNodes(EmObject* object, std::vector<short>& nodes) const {
     if (!object) return;
     const MapMotionData::Node* entry = m_data->GetNodes();
     const Eva::EMO_NODE_HEAD* head = object->GetNodeHead();
-    __int64 num = m_data->m_node_num;
     int node = 0;
+    int num = m_data->m_node_num;
     int node_num = object->GetNodeCount();
-    for (__int64 i = 0; i < num; ++i, ++entry) {
+    for (int i = 0; i < num; ++i, ++entry) {
         const char* name = entry->GetName();
         for (; node < node_num; ++node) {
             if (strcmp(SkipPrefix(head->GetNodeName(node, nullptr)), name) == 0) {
@@ -219,10 +227,10 @@ void MapMotion::BindNodes(Skeleton* skeleton, std::vector<short>& nodes) const {
     nodes.resize(m_data->m_node_num, -1);
     if (!skeleton) return;
     const MapMotionData::Node* entry = m_data->GetNodes();
-    __int64 num = m_data->m_node_num;
     int node = 0;
+    int num = m_data->m_node_num;
     int node_num = skeleton->GetNodeNum();
-    for (__int64 i = 0; i < num; ++i, ++entry) {
+    for (int i = 0; i < num; ++i, ++entry) {
         const char* name = entry->GetName();
         for (; node < node_num; ++node) {
             if (strcmp(SkipPrefix(skeleton->GetNodeName(node)), name) == 0) {
@@ -440,8 +448,8 @@ int MapMotion::Apply(std::vector<EmObject*> objects, const std::vector<std::vect
         const MapMotionData::Track* track = m_data->GetMotions()[m_id].GetTracks();
         if (!track) return 0;
         const MapMotionData::Node* node = m_data->GetNodes();
-        __int64 num = m_data->m_node_num;
-        for (__int64 i = 0; i < num; ++i, ++track, ++node) {
+        int num = m_data->m_node_num;
+        for (int i = 0; i < num; ++i, ++track, ++node) {
             EmMatrix matrix;
             if (!CalcMatrix(track, m_frame, matrix)) continue;
             std::vector<std::vector<short>>::const_iterator list = nodes.begin();
@@ -512,8 +520,8 @@ int MapMotion::Apply(std::vector<Skeleton*> skeletons, const std::vector<std::ve
         const MapMotionData::Track* track = m_data->GetMotions()[m_id].GetTracks();
         if (!track) return 0;
         const MapMotionData::Node* node = m_data->GetNodes();
-        __int64 num = m_data->m_node_num;
-        for (__int64 i = 0; i < num; ++i, ++track, ++node) {
+        int num = m_data->m_node_num;
+        for (int i = 0; i < num; ++i, ++track, ++node) {
             EmMatrix matrix;
             if (!CalcMatrix(track, m_frame, matrix)) continue;
             std::vector<std::vector<short>>::const_iterator list = nodes.begin();
