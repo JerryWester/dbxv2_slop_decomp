@@ -40,7 +40,7 @@ OptionForGallery::OptionForGallery()
 }
 
 void OptionForGallery::AddItem(const wchar_t* text) {
-    m_items.push_back(Common::Message::Utf16String(reinterpret_cast<const unsigned short*>(text)));
+    m_items.push_back(text);
 }
 
 void OptionForGallery::End() {
