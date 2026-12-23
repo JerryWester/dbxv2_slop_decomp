@@ -2272,8 +2272,8 @@ class_recovery = "partial"
 recovery_notes = "The layout and all 16 functions are written. The names of the members and most methods are guesses; Setup, Start and Stop come from the log."
 behavior = "The menu of four emotions in a figure battle: a held button opens it, a direction chooses an emotion, which is played here and sent to the other machine. The other three disappear and the menu closes after 15 frames of the chosen one."
 iterations = 7
-discoveries = ["HudText::Place takes the position by const reference: UpdateState passes the address of its local, and TtlHudCommandSkip::UpdateState makes its own copy.", "An array of four unsigned constants is stored one by one, the same array of int from one 16-byte constant.", "A local for the message data and one for its text give the order of the argument registers; this also made TtlHudCommandSkip::SetState exact."]
-deferred_reason = "12/16 exact. Release and Setup: retail keeps a counter that goes up beside the pointer to the sprite, cl counts down (as in TtlHudCommandSkip); signed and unsigned indices, a checked index and a reference were tried. The constructor differs only because cl expands Release in it. UpdateInput (same size): one jump comes two loads earlier."
+discoveries = ["HudText::Place takes the position by const reference: UpdateState passes the address of its local, and TtlHudCommandSkip::UpdateState makes its own copy.", "An array of four unsigned constants is stored one by one, the same array of int from one 16-byte constant.", "A local for the message data and one for its text give the order of the argument registers; this also made TtlHudCommandSkip::SetState exact.", "Release and Setup: an int index compared with sizeof(a) / sizeof(a[0]) keeps the counter that goes up; a constant of the class gives a count down (#2069)."]
+deferred_reason = "14/16 exact. The constructor differs only because cl expands Release in it; without inline_level 2 it keeps the call, but then the deleting destructor is lost and Reset is not expanded. UpdateInput (same size): one jump comes two loads earlier."
 
 [[unit]]
 module = "DBXV2"

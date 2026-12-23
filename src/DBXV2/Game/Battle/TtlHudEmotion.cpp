@@ -139,7 +139,7 @@ void TtlHudEmotion::Draw() {
 }
 
 void TtlHudEmotion::Release() {
-    for (unsigned int i = 0; i < kSpriteCount; ++i) {
+    for (int i = 0; i < sizeof(m_sprites20) / sizeof(m_sprites20[0]); ++i) {
         if (m_sprites20[i] != nullptr) {
             delete m_sprites20[i];
             m_sprites20[i] = nullptr;
@@ -179,7 +179,7 @@ void TtlHudEmotion::SetEnabled(int enabled) {
 
 void TtlHudEmotion::Setup(void* provider, void* auxiliary) {
     if (m_setup10) return;
-    for (unsigned int i = 0; i < kSpriteCount; ++i) {
+    for (int i = 0; i < sizeof(m_sprites20) / sizeof(m_sprites20[0]); ++i) {
         if (m_sprites20[i] == nullptr) {
             Sprite::Sprite* sprite = new (nullptr, -1, nullptr) Sprite::Sprite();
             sprite->Bind(provider, auxiliary);
