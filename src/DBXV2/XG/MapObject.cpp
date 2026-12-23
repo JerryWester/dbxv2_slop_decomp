@@ -219,7 +219,7 @@ void MapObject::Reset(int deferred) {
         Eva::EmMatrix matrix = m_local;
         m_matrix = *Game::Battle::PostMultiplyMatrix(&matrix, &m_world->m_matrix);
         if (m_has_unknown228) {
-            sub_14033e420(m_unknown228, m_data->GetUnknown10());
+            sub_14033e420(m_unknown228, m_data->GetProperties());
         }
         if (m_flags & 0x40) {
             if (!(m_flags & 0x10)) {
@@ -565,15 +565,9 @@ void MapObject::OnFirstUpdateJob(Job::HandlePrefix*) {
     } while (object);
 }
 
-// Object numbers of a list, by an offset from its start.
-static inline const short* GetObjectNumbers(const MapObjectList* list) {
-    const unsigned int offset = list->m_unknown08;
-    return offset ? reinterpret_cast<const short*>(reinterpret_cast<const char*>(list) + offset) : nullptr;
-}
-
 MapObject* sub_14033a370(MapObjectList* list, int index, MapWorld* world) {
     if (index < 0 || index >= list->m_count) return nullptr;
-    return world->GetObject(GetObjectNumbers(list)[index]);
+    return world->GetObject(list->GetObjectNumbers()[index]);
 }
 
 // Whether two matrices are the same.

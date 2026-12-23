@@ -4,6 +4,7 @@
 #include <stdexcept>
 #include "Eva/EmMath.h"
 #include "XG/MapCallbackFunctor.h"
+#include "XG/MapData.h"
 #include "XG/MapMotion.h"
 #include "XG/MapNode.h"
 #include "XG/MapResource.h"
@@ -323,21 +324,6 @@ struct MapObjectSource {
     const Resource* m_resource;  // +0x30
 };
 
-// Head of an object's record in the map file.
-struct MapObjectData {
-    const void* GetUnknown10() const {
-        return m_offset10 ? reinterpret_cast<const char*>(this) + m_offset10 : nullptr;
-    }
-
-    unsigned char m_unknown00[8];
-    short m_collision;        // +0x08, index of its collision file
-    unsigned char m_flags;    // +0x0a, 0x10: the record is also the second file of its collision file
-    unsigned char m_unknown0b[5];
-    unsigned int m_offset10;  // +0x10, from the start of the record
-    unsigned char m_unknown14[0x40];
-};
-static_assert(sizeof(MapObjectData) == 0x54, "MapObjectData");
-
 // The running jobs of an object, by kind. GUESS: names.
 struct MapObjectJobs {
     MapObjectJobs() {
@@ -449,7 +435,7 @@ public:
     }
     MapObjectModel* GetModel(int index) const { return &m_models[index]; }
 
-    const MapObjectData* m_data;  // +0x000
+    const MapDataObject* m_data;  // +0x000
     MapWorld* m_world;            // +0x008
     const MapObjectSource* m_source;  // +0x010
     MapPhysicsWorld* m_physics;  // +0x018

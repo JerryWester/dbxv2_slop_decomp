@@ -46,22 +46,22 @@ void MapData::Resolve() {
     if (m_magic != kMagic.value) return;
     if (m_flags & kFlag_08) return;
     if ((m_version & 0xffff00) != 0x20900) return;
-    const int num18 = m_num18;
-    if (num18 > 0) {
-        Entry18* entry = Get<Entry18>(m_offset1c);
-        for (int i = 0; i < num18; ++i, ++entry) entry->Relocate(entry->m_name, this);
+    const int material_num = m_material_num;
+    if (material_num > 0) {
+        MapDataMaterial* material = Get<MapDataMaterial>(m_materials);
+        for (int i = 0; i < material_num; ++i, ++material) material->Relocate(material->m_name, this);
     }
-    const int num20 = m_num20;
-    if (num20 > 0) {
-        Entry20* entry = Get<Entry20>(m_offset24);
-        for (int i = 0; i < num20; ++i, ++entry) entry->Relocate(entry->m_name, this);
+    const int properties_num = m_motion_properties_num;
+    if (properties_num > 0) {
+        MapDataMotionProperties* properties = Get<MapDataMotionProperties>(m_motion_properties);
+        for (int i = 0; i < properties_num; ++i, ++properties) properties->Relocate(properties->m_name, this);
     }
-    const int value_num = m_value_num;
-    if (value_num > 0) {
-        MapDataValue* value = Get<MapDataValue>(m_values);
-        for (int i = 0; i < value_num; ++i, ++value) {
-            value->Relocate(value->m_name, this);
-            value->Relocate(value->m_text, this);
+    const int list_num = m_list_num;
+    if (list_num > 0) {
+        MapObjectList* list = Get<MapObjectList>(m_lists);
+        for (int i = 0; i < list_num; ++i, ++list) {
+            list->Relocate(list->m_name, this);
+            list->Relocate(list->m_objects, this);
         }
     }
     const int shape_group_num = m_shape_group_num;

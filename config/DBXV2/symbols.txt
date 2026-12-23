@@ -16239,7 +16239,7 @@
 0x140341e40 0x1af sub_140341e40 kind=func
 0x140341ff0 0xac ??$QueueHavokCallback@VMapWorld@XG@@@XG@@YAXPEAUMapPhysicsWorld@0@HPEAVMapWorld@0@P820@EAAXPEAX@Z2@Z kind=func  # guess
 0x1403420a0 0xb0 ??0MapFileEva@XG@@QEAA@PEBDH@Z kind=func  # guess
-0x140342150 0x455 ??0MapWorld@XG@@QEAA@HPEBUMapWorldData@1@PEBDPEAVMapFile@1@@Z kind=func  # guess
+0x140342150 0x455 ??0MapWorld@XG@@QEAA@HPEBUMapData@1@PEBDPEAVMapFile@1@@Z kind=func  # guess
 0x1403425b0 0x10 ??0MapTimer@XG@@QEAA@XZ kind=leaf  # guess
 0x1403425c0 0x28 sub_1403425c0 kind=func
 0x1403425f0 0xd7 ??1MapAllHitCollector@XG@@UEAA@XZ kind=func  # medium
@@ -16287,7 +16287,7 @@
 0x140345620 0x8f ?FindNodeByShape@MapWorld@XG@@QEBAPEAVMapNode@2@IPEAH@Z kind=func  # guess
 0x1403456b0 0x28 ?GetNode258@MapWorld@XG@@QEBAPEAXH@Z kind=leaf  # guess
 0x1403456e0 0x13 ?vf09@MapFileEva@XG@@UEAAHXZ kind=leaf  # guess
-0x140345700 0x36 ?GetEntry@MapWorld@XG@@QEBAPEBUMapWorldEntry@2@H@Z kind=leaf  # guess
+0x140345700 0x36 ?GetEntry@MapWorld@XG@@QEBAPEBUMapDataMaterial@2@H@Z kind=leaf  # guess
 0x140345740 0x23 ?vf07@MapFileEva@XG@@UEAAPEBDXZ kind=leaf  # guess
 0x140345770 0x13 ?vf06@MapFileEva@XG@@UEAAHXZ kind=leaf  # guess
 0x140345790 0x74 ?FindList@MapWorld@XG@@QEBAPEAUMapObjectList@2@PEBD@Z kind=func  # guess
@@ -16321,7 +16321,7 @@
 0x140347b91 0x8d frag_140347b91 kind=frag
 0x140347c1e 0x21 frag_140347c1e kind=frag
 0x140347c3f 0x78 frag_140347c3f kind=frag
-0x140347cc0 0x8c ?SetData@MapWorld@XG@@QEAAXPEBUMapWorldData@2@@Z kind=func  # guess
+0x140347cc0 0x8c ?SetData@MapWorld@XG@@QEAAXPEBUMapData@2@@Z kind=func  # guess
 0x140347d4c 0x2c9 frag_140347d4c kind=frag
 0x140348015 0xf frag_140348015 kind=frag
 0x140348024 0x6 frag_140348024 kind=frag

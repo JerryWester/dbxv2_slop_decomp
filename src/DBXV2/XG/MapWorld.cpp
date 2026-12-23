@@ -56,15 +56,14 @@ void sub_140339550(MapObject* object, void* animation, float rate, int arg3, int
 void sub_140339650(MapObject* object, float dt, unsigned int timer_flags, int arg3, int arg4);
 void sub_140339f50(MapObject* object, float dt, int arg);
 MapObject* sub_14033a370(MapObjectList* list, int index, MapWorld* world);
-void sub_14033b880(void* animation, float time);
+int sub_14033b880(void* animation, float time);
 
 extern int g_1415877c8;  // set while the map files are owned by someone else
 MapObject* sub_1403322e0(MapObject* source, const char* name, int arg);      // a copy
 int sub_140336cd0(MapObject* object, int node);
 int sub_1403372a0(MapObject* object, int node);
 void sub_140337650(MapObject* object, int arg2, int arg3, int arg4);
-MapObject* sub_1403328b0(MapWorld* world, const MapWorldData* data, int index);  // makes one from its record
-void sub_14030f080(const MapWorldData* data);  // prepares the file; GUESS: from its caller
+MapObject* sub_1403328b0(MapWorld* world, const MapData* data, int index);  // makes one from its record
 extern MapWorld* g_141587a20;  // whose textures are being loaded
 extern int g_141587a28;        // nodes of a collision file to load in one step, 0 for all
 extern int g_141587a3c;        // an option of the textures
@@ -263,12 +262,6 @@ HavokWorld* sub_140303690(MapPhysicsWorldInfo* info, int arg2, int arg3, int arg
 void sub_1403334b0(MapObject* object, MapPhysicsWorld* physics, int arg);  // GUESS: makes the bodies of its nodes
 
 inline MapShapeTags* GetShapes(const MapPhysicsWorld* physics) { return static_cast<MapShapeTags*>(physics->m_shapes); }
-inline bool HasBody(const MapPhysicsWorld* physics, MapBodyId id) {
-    const unsigned int index = id.value & 0xffffff;
-    if (index == 0xffffff || index >= physics->m_body_num) return false;
-    const MapPhysicsBody& body = physics->m_bodies[index];
-    return (body.m_flags & 3) != 0 && body.m_id == id.value;
-}
 inline bool IsSimulated(const MapPhysicsWorld* physics, MapBodyId id) {
     const unsigned int index = id.value & 0xffffff;
     if (index >= physics->m_body_num) return false;
@@ -470,10 +463,10 @@ void* MapWorld::GetNode258(int index) const {
     return m_unknown258[index];
 }
 
-const MapWorldEntry* MapWorld::GetEntry(int index) const {
-    const MapWorldData* data = m_data;
-    if (index < 0 || index >= data->m_entry_num) return nullptr;
-    const MapWorldEntry* entries = data->GetEntries();
+const MapDataMaterial* MapWorld::GetEntry(int index) const {
+    const MapData* data = m_data;
+    if (index < 0 || index >= data->m_material_num) return nullptr;
+    const MapDataMaterial* entries = data->GetMaterials();
     return &entries[static_cast<size_t>(index)];
 }
 
@@ -1288,7 +1281,7 @@ void MapWorld::Clear() {
     }
     m_unknown1f0 = 0;
     if (m_data && (m_flags & 0x4000000)) {
-        operator delete(const_cast<MapWorldData*>(m_data));
+        operator delete(const_cast<MapData*>(m_data));
         m_data = nullptr;
     }
     m_unknown3b0.clear();
@@ -1324,7 +1317,7 @@ int MapWorld::AddToShadow(MapShadow* shadow) {
 
 // "map:name", with the number of the map when it has no name.
 void MapWorld::GetMaterialName(int index, std::string* name) const {
-    if (index >= 0 && index < m_data->m_entry_num) {
+    if (index >= 0 && index < m_data->m_material_num) {
         if (m_name.size() == 0) {
             *name = static_cast<char>('0' + m_index / 10);
             *name += static_cast<char>('0' + m_index % 10);
@@ -1332,7 +1325,7 @@ void MapWorld::GetMaterialName(int index, std::string* name) const {
         } else {
             *name = m_name + ":";
         }
-        const char* text = m_data->GetEntry(index)->GetName();
+        const char* text = m_data->GetMaterials()[index].GetName();
         *name += text;
     } else {
         *name = "";
@@ -1340,7 +1333,7 @@ void MapWorld::GetMaterialName(int index, std::string* name) const {
 }
 
 void MapWorld::GetMotionName(int index, std::string* name) const {
-    if (index < 0 || index >= m_data->m_motion_num) {
+    if (index < 0 || index >= m_data->m_motion_properties_num) {
         *name = "";
     } else {
         if (m_name.size() == 0) {
@@ -1350,7 +1343,7 @@ void MapWorld::GetMotionName(int index, std::string* name) const {
         } else {
             *name = m_name + ":";
         }
-        *name += m_data->GetMotions()[index].GetName();
+        *name += m_data->GetMotionProperties()[index].GetName();
     }
 }
 
@@ -1359,7 +1352,7 @@ int MapWorld::UpdateLoad() {
     if (!m_data) return 1;
     switch (m_load_step) {
         case 1:
-            if (!(m_data->m_flags & 4)) {
+            if (!(m_data->m_flags & MapData::kFlag_Resources)) {
                 if (m_nodes.size() > 0) {
                     int count = static_cast<int>(m_nodes.size());
                     for (int i = 0; i < count; ++i) {
@@ -1394,9 +1387,9 @@ int MapWorld::UpdateLoad() {
             }
         case 0: {
             m_settings = m_data->GetSettings();
-            m_unknown058 = m_data->GetUnknown14();
+            m_unknown058 = m_data->GetCollisionLayers();
             m_unknown060 = m_unknown058 + 0xfc;
-            const MapWorldSettings* settings = m_settings;
+            const MapDataSettings* settings = m_settings;
             if (settings) {
                 m_flags = settings->m_flags | 0xc0000000;
                 m_direction.Set(settings->m_direction[0], settings->m_direction[1],
@@ -1419,17 +1412,17 @@ int MapWorld::UpdateLoad() {
             m_load_step = 2;
             m_load_index = 0;
             m_load_node = 0;
-            int num = m_data->m_collision_num;
+            int num = m_data->m_shape_group_num;
             if (num > 0) {
                 m_unknown258.reserve(num);
                 break;
             }
         }
         case 2: {
-            int num = m_data->m_collision_num;
+            int num = m_data->m_shape_group_num;
             if (num > 0) {
                 int bits = m_data->m_flags & 0x30;
-                const MapCollisionFileData* data = &m_data->GetCollisions()[m_load_index];
+                const MapCollisionFileData* data = &m_data->Get<MapCollisionFileData>(m_data->m_shape_groups)[m_load_index];
                 for (;;) {
                     // The record of the object has the offset of the second file where that file has it.
                     const MapCollisionFileExtra* extra =
@@ -1476,7 +1469,7 @@ int MapWorld::UpdateLoad() {
                     m_objects.push_back(sub_1403328b0(this, m_data, m_load_index));
                 } while (++m_load_index < num);
                 if (m_data->m_list_num == 0 &&
-                    m_data->m_object_offset == static_cast<unsigned __int64>(m_data->m_offset14) + 0xfc) {
+                    m_data->m_objects == static_cast<unsigned __int64>(m_data->m_collision_layers) + 0xfc) {
                     m_unknown060 = nullptr;
                 }
             }
@@ -1500,11 +1493,11 @@ int MapWorld::UpdateLoad() {
 
 void MapWorld::Load(const char* directory, MapFile* file) {
     if (!file) file = m_file;
-    int nodes_num = m_data->m_nodes.num;
+    int nodes_num = m_data->m_node_files.m_num;
     if (nodes_num > 0) {
         m_nodes.reserve(nodes_num);
-        if (m_data->m_flags & 4) {
-            const unsigned int* offsets = m_data->Get<unsigned int>(m_data->m_nodes.offset);
+        if (m_data->m_flags & MapData::kFlag_Resources) {
+            const unsigned int* offsets = m_data->Get<unsigned int>(m_data->m_node_files.m_offsets);
             for (int i = 0; i < nodes_num; ++i) {
                 MapModelNode* resource;
                 if (offsets[i]) {
@@ -1525,11 +1518,11 @@ void MapWorld::Load(const char* directory, MapFile* file) {
             }
         }
     }
-    int textures_num = m_data->m_textures.num;
+    int textures_num = m_data->m_texture_files.m_num;
     if (textures_num > 0) {
         m_textures.reserve(textures_num);
-        if (m_data->m_flags & 4) {
-            const unsigned int* offsets = m_data->Get<unsigned int>(m_data->m_textures.offset);
+        if (m_data->m_flags & MapData::kFlag_Resources) {
+            const unsigned int* offsets = m_data->Get<unsigned int>(m_data->m_texture_files.m_offsets);
             for (int i = 0; i < textures_num; ++i) {
                 MapTextureResource* resource;
                 if (offsets[i]) {
@@ -1549,11 +1542,11 @@ void MapWorld::Load(const char* directory, MapFile* file) {
             }
         }
     }
-    int materials_num = m_data->m_materials.num;
+    int materials_num = m_data->m_material_files.m_num;
     if (materials_num > 0) {
         m_materials.reserve(materials_num);
-        if (m_data->m_flags & 4) {
-            const unsigned int* offsets = m_data->Get<unsigned int>(m_data->m_materials.offset);
+        if (m_data->m_flags & MapData::kFlag_Resources) {
+            const unsigned int* offsets = m_data->Get<unsigned int>(m_data->m_material_files.m_offsets);
             for (int i = 0; i < materials_num; ++i) {
                 MapMaterialResource* resource;
                 if (offsets[i]) {
@@ -1574,11 +1567,11 @@ void MapWorld::Load(const char* directory, MapFile* file) {
             }
         }
     }
-    int motions_num = m_data->m_motions.num;
+    int motions_num = m_data->m_motion_files.m_num;
     if (motions_num > 0) {
         m_motions.reserve(motions_num);
-        if (m_data->m_flags & 4) {
-            const unsigned int* offsets = m_data->Get<unsigned int>(m_data->m_motions.offset);
+        if (m_data->m_flags & MapData::kFlag_Resources) {
+            const unsigned int* offsets = m_data->Get<unsigned int>(m_data->m_motion_files.m_offsets);
             for (int i = 0; i < motions_num; ++i) {
                 MapMotionResource* resource;
                 if (offsets[i]) {
@@ -1599,7 +1592,7 @@ void MapWorld::Load(const char* directory, MapFile* file) {
             }
         }
     }
-    int data_num = m_data->m_models_data.num;
+    int data_num = m_data->m_model_files.m_num;
     if (data_num > 0) {
         m_physics_data.reserve(data_num);
         for (int i = 0; i < data_num; ++i) {
@@ -1616,52 +1609,52 @@ void MapWorld::Load(const char* directory, MapFile* file) {
 }
 
 // Takes a map file and lists the files it needs.
-void MapWorld::SetData(const MapWorldData* data) {
+void MapWorld::SetData(const MapData* data) {
     Clear();
-    sub_14030f080(data);
+    const_cast<MapData*>(data)->Resolve();
     m_data = data;
     for (int i = 0; i < 5; ++i) m_paths[i].clear();
-    if (data->m_flags & 4) return;
-    int nodes_num = data->m_nodes.num;
+    if (data->m_flags & MapData::kFlag_Resources) return;
+    int nodes_num = data->m_node_files.m_num;
     if (nodes_num > 0) {
         m_paths[0].reserve(nodes_num);
-        const unsigned int* offsets = data->Get<unsigned int>(data->m_nodes.offset);
+        const unsigned int* offsets = data->Get<unsigned int>(data->m_node_files.m_offsets);
         for (int i = 0; i < nodes_num; ++i) {
             const char* path = data->Get<char>(offsets[i]);
             m_paths[0].push_back(path);
         }
     }
-    int textures_num = data->m_textures.num;
+    int textures_num = data->m_texture_files.m_num;
     if (textures_num > 0) {
         m_paths[1].reserve(textures_num);
-        const unsigned int* offsets = data->Get<unsigned int>(data->m_textures.offset);
+        const unsigned int* offsets = data->Get<unsigned int>(data->m_texture_files.m_offsets);
         for (int i = 0; i < textures_num; ++i) {
             const char* path = data->Get<char>(offsets[i]);
             m_paths[1].push_back(path);
         }
     }
-    int materials_num = data->m_materials.num;
+    int materials_num = data->m_material_files.m_num;
     if (materials_num > 0) {
         m_paths[2].reserve(materials_num);
-        const unsigned int* offsets = data->Get<unsigned int>(data->m_materials.offset);
+        const unsigned int* offsets = data->Get<unsigned int>(data->m_material_files.m_offsets);
         for (int i = 0; i < materials_num; ++i) {
             const char* path = data->Get<char>(offsets[i]);
             m_paths[2].push_back(path);
         }
     }
-    int motions_num = data->m_motions.num;
+    int motions_num = data->m_motion_files.m_num;
     if (motions_num > 0) {
         m_paths[3].reserve(motions_num);
-        const unsigned int* offsets = data->Get<unsigned int>(data->m_motions.offset);
+        const unsigned int* offsets = data->Get<unsigned int>(data->m_motion_files.m_offsets);
         for (int i = 0; i < motions_num; ++i) {
             const char* path = data->Get<char>(offsets[i]);
             m_paths[3].push_back(path);
         }
     }
-    int models_data_num = data->m_models_data.num;
+    int models_data_num = data->m_model_files.m_num;
     if (models_data_num > 0) {
         m_paths[4].reserve(models_data_num);
-        const unsigned int* offsets = data->Get<unsigned int>(data->m_models_data.offset);
+        const unsigned int* offsets = data->Get<unsigned int>(data->m_model_files.m_offsets);
         for (int i = 0; i < models_data_num; ++i) {
             const char* path = data->Get<char>(offsets[i]);
             m_paths[4].push_back(path);
@@ -1678,7 +1671,7 @@ void PostObjectJob(MapJobQueue* queue, MapObject* object, void (MapObject::*call
     queue->Post(new (nullptr, -1, nullptr) Job::Functor<MapObject>(object, callback), owner);
 }
 
-MapWorld::MapWorld(int index, const MapWorldData* data, const char* directory, MapFile* file)
+MapWorld::MapWorld(int index, const MapData* data, const char* directory, MapFile* file)
     : m_body(MapBodyId::NoInit()) {
     m_index = -1;
     m_file = nullptr;
@@ -1783,8 +1776,8 @@ void MapWorld::ReleaseBuffer(Eva::EmDrawContext* context, GE::VertexBuffer* buff
 }
 
 void MapWorld::AddMaterials() {
-    const MapWorldEntry* entry = m_data->GetEntries();
-    int num = m_data->m_entry_num;
+    const MapDataMaterial* entry = m_data->GetMaterials();
+    int num = m_data->m_material_num;
     for (int i = 0; i < num; ++i, ++entry) {
         std::string name = m_name + ":" + entry->GetName();
         MapMaterial material;
@@ -1799,8 +1792,8 @@ void MapWorld::AddMaterials() {
 }
 
 void MapWorld::AddMotionProperties() {
-    const MapWorldMotion* motion = m_data->GetMotions();
-    int num = m_data->m_motion_num;
+    const MapDataMotionProperties* motion = m_data->GetMotionProperties();
+    int num = m_data->m_motion_properties_num;
     for (int i = 0; i < num; ++i, ++motion) {
         std::string name = m_name + ":" + motion->GetName();
         MapMotionProperties properties;
@@ -1817,8 +1810,8 @@ void MapWorld::AddMotionProperties() {
 }
 
 void MapWorld::RemoveMaterials() {
-    const MapWorldEntry* entry = m_data->GetEntries();
-    int num = m_data->m_entry_num;
+    const MapDataMaterial* entry = m_data->GetMaterials();
+    int num = m_data->m_material_num;
     for (int i = 0; i < num; ++i, ++entry) {
         std::string name = m_name + ":" + entry->GetName();
         static_cast<MapNamedPhysics*>(m_physics)->sub_140308070(name.c_str());
@@ -1826,8 +1819,8 @@ void MapWorld::RemoveMaterials() {
 }
 
 void MapWorld::RemoveMotionProperties() {
-    const MapWorldMotion* motion = m_data->GetMotions();
-    int num = m_data->m_motion_num;
+    const MapDataMotionProperties* motion = m_data->GetMotionProperties();
+    int num = m_data->m_motion_properties_num;
     for (int i = 0; i < num; ++i, ++motion) {
         std::string name = m_name + ":" + motion->GetName();
         static_cast<MapNamedPhysics*>(m_physics)->sub_140308180(name.c_str());
@@ -2027,7 +2020,7 @@ void MapWorld::AttachPhysics(MapPhysicsWorld* physics, int start, int arg3, unsi
         MapPhysicsWorldInfo info;
         info.m_body_capacity = 0x4000;
         info.m_motion_capacity = 0x4000;
-        const MapWorldSettings* settings = m_settings;
+        const MapDataSettings* settings = m_settings;
         info.m_gravity = _mm_setr_ps(0.0f, settings->m_gravity, 0.0f, 0.0f);
         const __m128 half = _mm_setr_ps(settings->m_half_size[0], settings->m_half_size[1], settings->m_half_size[2], 0.0f);
         const __m128 center = _mm_setr_ps(settings->m_center[0], settings->m_center[1], settings->m_center[2], 0.0f);
@@ -2082,7 +2075,7 @@ void MapWorld::AttachPhysics(MapPhysicsWorld* physics, int start, int arg3, unsi
             if (m_objects[i]) sub_1403334b0(m_objects[i], m_physics, 0);
         }
         if (start) {
-            if (HasBody(m_physics, m_body) && !IsSimulated(m_physics, m_body)) {
+            if (m_physics->HasBody(m_body) && !IsSimulated(m_physics, m_body)) {
                 sub_140c80c50(m_physics, &m_body, 1, 2, 0);
             }
             int count = static_cast<int>(m_objects.size());

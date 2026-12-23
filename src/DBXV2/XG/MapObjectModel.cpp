@@ -555,7 +555,7 @@ void MapObjectModel::Setup(MapWorld* world, const MapModelData* data) {
     }
     const MapMotionData* record = nullptr;
     if (data->m_flags & 0x40) {
-        record = static_cast<const MapMotionData*>(world->m_data->GetRecord60(data->m_motions[0]));
+        record = static_cast<const MapMotionData*>(world->m_data->GetMotion(data->m_motions[0]));
     }
     MapMotionResource* motion = record ? nullptr : MapWorld::GetItem(world->m_motions, data->m_motions[0]);
     Load(nodes, MapWorld::GetItem(world->m_textures, data->m_textures), materials,

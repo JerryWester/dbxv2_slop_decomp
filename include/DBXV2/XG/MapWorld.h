@@ -11,6 +11,7 @@
 
 #include "Eva/EmMath.h"
 #include "XG/MapCollision.h"
+#include "XG/MapData.h"
 #include "XG/MapObject.h"
 #include "XG/MapResource.h"
 
@@ -21,156 +22,6 @@ namespace Job { class IFunctor; }
 
 class MapFile;
 class MapLight;
-
-// A named list of objects in the map file.
-struct MapObjectList {
-    const char* GetName() const {
-        return m_name_offset ? reinterpret_cast<const char*>(this) + m_name_offset : nullptr;
-    }
-
-    unsigned int m_name_offset;  // +0x00, from the start of the entry
-    int m_count;                 // +0x04
-    int m_unknown08;
-};
-static_assert(sizeof(MapObjectList) == 0xc, "MapObjectList");
-
-struct MapWorldEntry {
-    const char* GetName() const {
-        return m_name_offset ? reinterpret_cast<const char*>(this) + m_name_offset : nullptr;
-    }
-
-    unsigned int m_name_offset;  // +0x00, of the material; from the start of the entry
-    int m_type;                  // +0x04
-    float m_dynamic_friction;    // +0x08
-    float m_static_friction;     // +0x0c
-    float m_restitution;         // +0x10
-    float m_unknown14;           // +0x14
-};
-static_assert(sizeof(MapWorldEntry) == 0x18, "MapWorldEntry");
-
-// How bodies of a map move. GUESS: only the name is known.
-struct MapWorldMotion {
-    const char* GetName() const {
-        return m_name_offset ? reinterpret_cast<const char*>(this) + m_name_offset : nullptr;
-    }
-
-    unsigned int m_name_offset;  // +0x00, from the start of the record
-    float m_unknown04;           // GUESS: factor of gravity
-    float m_unknown08;           // GUESS: factor of time
-    float m_unknown0c;
-    float m_unknown10;
-    float m_unknown14;           // GUESS: damping
-    float m_unknown18;           // GUESS: damping of turns
-};
-static_assert(sizeof(MapWorldMotion) == 0x1c, "MapWorldMotion");
-
-// The light and the fog of a map. GUESS: the names, from the place of the values.
-struct MapWorldSettings {
-    float m_half_size[3];     // +0x00, half the size and the center of the physics world
-    float m_center[3];        // +0x0c
-    float m_gravity;          // +0x18
-    unsigned int m_flags;     // +0x1c
-    float m_direction[3];     // +0x20
-    float m_color2c[3];
-    float m_color38[3];
-    float m_value44;
-    float m_value48;
-    float m_color4c[3];
-    float m_color58[3];
-    float m_value64;
-    float m_value68;
-    float m_value6c;
-    float m_shadow_height;    // +0x70
-    float m_color74[3];
-    float m_value80;
-    float m_value84;
-    float m_value88;
-};
-
-// The resources of one kind in the map file: their data, or the names of their files.
-struct MapFileTable {
-    int num;
-    unsigned int offset;  // of a list of offsets, all from the start of the file
-};
-
-// Head of the map file.
-struct MapWorldData {
-    const MapWorldEntry* GetEntry(int index) const { return GetEntries() + index; }
-    const MapWorldEntry* GetEntries() const {
-        return m_entry_offset
-                   ? reinterpret_cast<const MapWorldEntry*>(reinterpret_cast<const char*>(this) + m_entry_offset)
-                   : nullptr;
-    }
-
-    template <class T>
-    const T* Get(unsigned int offset) const {
-        return offset ? reinterpret_cast<const T*>(reinterpret_cast<const char*>(this) + offset) : nullptr;
-    }
-    const MapWorldMotion* GetMotions() const {
-        return m_motion_offset
-                   ? reinterpret_cast<const MapWorldMotion*>(reinterpret_cast<const char*>(this) + m_motion_offset)
-                   : nullptr;
-    }
-    const MapWorldSettings* GetSettings() const {
-        return m_settings_offset ? reinterpret_cast<const MapWorldSettings*>(reinterpret_cast<const char*>(this) +
-                                                                             m_settings_offset)
-                                 : nullptr;
-    }
-    const char* GetUnknown14() const {
-        return m_offset14 ? reinterpret_cast<const char*>(this) + m_offset14 : nullptr;
-    }
-    MapObjectList* GetLists() const {
-        return m_list_offset ? reinterpret_cast<MapObjectList*>(
-                                   const_cast<char*>(reinterpret_cast<const char*>(this) + m_list_offset))
-                             : nullptr;
-    }
-    const MapObjectData* GetObjects() const {
-        return m_object_offset
-                   ? reinterpret_cast<const MapObjectData*>(reinterpret_cast<const char*>(this) + m_object_offset)
-                   : nullptr;
-    }
-    const MapCollisionFileData* GetCollisions() const {
-        return m_collision_offset ? reinterpret_cast<const MapCollisionFileData*>(
-                                        reinterpret_cast<const char*>(this) + m_collision_offset)
-                                  : nullptr;
-    }
-    // An opaque record that a model can take in place of a resource.
-    const void* GetRecord60(int index) const {
-        if (index >= 0 && index < m_num60) {
-            unsigned int offset = GetOffsets64()[index];
-            const char* record = reinterpret_cast<const char*>(this) + offset;
-            return offset ? record : nullptr;
-        }
-        return nullptr;
-    }
-    const unsigned int* GetOffsets64() const {
-        return m_offset64 ? reinterpret_cast<const unsigned int*>(reinterpret_cast<const char*>(this) + m_offset64)
-                          : nullptr;
-    }
-
-    unsigned char m_unknown00[8];
-    int m_flags;                  // +0x08, 4: the resources lie in this file
-    int m_unknown0c;
-    unsigned int m_settings_offset;  // +0x10, all offsets are from the start of the file
-    unsigned int m_offset14;         // +0x14, a block of 0xfc bytes, which newer files continue
-    int m_entry_num;              // +0x18
-    unsigned int m_entry_offset;  // +0x1c
-    int m_motion_num;             // +0x20
-    unsigned int m_motion_offset;  // +0x24
-    int m_list_num;               // +0x28
-    unsigned int m_list_offset;   // +0x2c
-    int m_object_num;             // +0x30
-    unsigned int m_object_offset;  // +0x34
-    int m_collision_num;          // +0x38
-    unsigned int m_collision_offset;  // +0x3c
-    MapFileTable m_nodes;         // +0x40
-    MapFileTable m_textures;      // +0x48
-    MapFileTable m_materials;     // +0x50
-    MapFileTable m_motions;       // +0x58
-    int m_num60;                  // +0x60
-    unsigned int m_offset64;      // +0x64
-    MapFileTable m_models_data;   // +0x68, always files of their own
-};
 
 // Counts up to a limit, or down past zero with a negative speed.
 struct MapTimer {
@@ -258,7 +109,7 @@ struct MapDrawPass {
 
 class MapWorld {
 public:
-    MapWorld(int index, const MapWorldData* data, const char* directory, MapFile* file);  // 0x140342150
+    MapWorld(int index, const MapData* data, const char* directory, MapFile* file);  // 0x140342150
     ~MapWorld();  // 0x1403426d0
 
     static void Initialize(int count);           // 0x140346390
@@ -305,7 +156,7 @@ public:
     // 0x140345620. That the owner is a node is a GUESS: a model starts with its object, too.
     MapNode* FindNodeByShape(unsigned int key, int* instance) const;
     void* GetNode258(int index) const;                        // 0x1403456b0
-    const MapWorldEntry* GetEntry(int index) const;           // 0x140345700
+    const MapDataMaterial* GetEntry(int index) const;           // 0x140345700
     MapObjectList* FindList(const char* name) const;          // 0x140345790
     std::vector<MapObject*>* FindDrawList390(MapModelNode* node, unsigned short animation, float frame, unsigned short clip);  // 0x140345810
     std::vector<MapObject*>* FindDrawList3a0(MapModelNode* node, unsigned short animation, float frame, unsigned short clip);  // 0x140345890
@@ -318,7 +169,7 @@ public:
     void GetMaterialName(int index, std::string* name) const;  // 0x140345910
     void GetMotionName(int index, std::string* name) const;    // 0x140345b30
 
-    void SetData(const MapWorldData* data);       // 0x140347cc0
+    void SetData(const MapData* data);       // 0x140347cc0
     // Starts to load the files in `directory`; `file` makes more of its kind.
     void Load(const char* directory, MapFile* file);  // 0x140346c70
     int UpdateLoad();                             // 0x140346590, whether everything is there
@@ -372,8 +223,8 @@ public:
     int m_unknown01c;
     std::string m_name;                      // +0x020
     MapFile* m_file;                         // +0x040
-    const MapWorldData* m_data;              // +0x048
-    const MapWorldSettings* m_settings;      // +0x050
+    const MapData* m_data;              // +0x048
+    const MapDataSettings* m_settings;      // +0x050
     const char* m_unknown058;                // +0x058, a bit for each pair of the 64 collision layers
     const char* m_unknown060;                // +0x060, what follows it in newer files
     MapObjectList* m_lists;                  // +0x068
@@ -443,12 +294,12 @@ public:
     std::vector<std::string> m_unknown3b0;   // +0x3b0
 
     // The record of the object that breaks into pieces of a collision file.
-    const MapObjectData* FindBreakable(int collision) const {
-        const MapObjectData* result = nullptr;
-        const MapObjectData* object = m_data->GetObjects();
+    const MapDataObject* FindBreakable(int collision) const {
+        const MapDataObject* result = nullptr;
+        const MapDataObject* object = m_data->GetObjects();
         int num = m_data->m_object_num;
         for (int i = 0; i < num; ++i, ++object) {
-            if (object->m_collision == collision && (object->m_flags & 0x10)) {
+            if (object->m_shape_group == collision && (object->m_flags & MapDataObject::kFlag_Breakable)) {
                 result = object;
                 break;
             }
