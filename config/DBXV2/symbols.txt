@@ -5234,11 +5234,11 @@
 0x1401211c0 0x4c ?GetPart@MobStateUtil@Battle@Game@XG@@SAHPEBUMobPartRow@234@HPEAH1@Z kind=leaf
 0x140121210 0x95 sub_140121210 kind=func
 0x1401212b0 0xa1 sub_1401212b0 kind=func
-0x140121360 0x3b sub_140121360 kind=func
-0x1401213f0 0x40 XG::Game::Battle::MobVfxOwner::vf10 kind=func  # guess
-0x1401214b0 0x8e XG::Game::Battle::MobVfxOwner::vf13 kind=func  # guess
-0x140121540 0x40 XG::Game::Battle::MobVfxOwner::vf11 kind=func  # guess
-0x140121580 0x6a XG::Game::Battle::MobVfxOwner::vf18 kind=func  # guess
+0x140121360 0x3b ?Func121360@MobVfxOwner@Battle@Game@XG@@QEAAXXZ kind=func
+0x1401213f0 0x40 ?vf10@MobVfxOwner@Battle@Game@XG@@UEAAXAEAUEmVector@Eva@4@@Z kind=func  # guess
+0x1401214b0 0x8e ?GetMotionStep@MobVfxOwner@Battle@Game@XG@@UEAA?AUEffectSfix32@Vfx@34@XZ kind=func  # guess
+0x140121540 0x40 ?vf11@MobVfxOwner@Battle@Game@XG@@UEAAXAEAUEmVector@Eva@4@@Z kind=func  # guess
+0x140121580 0x6a ?IsVisible@MobVfxOwner@Battle@Game@XG@@UEAAHXZ kind=func  # guess
 0x140121620 0xe sub_140121620 kind=leaf
 0x140121630 0x31 ??_GIMobMission@Battle@Game@XG@@UEAAPEAXI@Z kind=func  # medium
 0x140121670 0x45 sub_140121670 kind=func
