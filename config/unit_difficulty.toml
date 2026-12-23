@@ -594,6 +594,21 @@ deferred_reason = "1/3 exact. Walk has the size of retail (0x4a0) and differs in
 
 [[unit]]
 module = "DBXV2"
+name = "Game/Battle/AIBehaviorGrateApe"
+band = 3
+reason = "Claim #1937: Update (0x338); the constructor is only expanded and GetId is in Game/Battle/IAiBehavior."
+scope_reviewed = true
+layout_known = true
+scope_notes = "0x140089520..0x140089857, slot 1 of the vtable 0x140f67d50; no guard hits within two levels."
+scope_functions = ["0x140089520"]
+class_recovery = "partial"
+recovery_notes = "Class name from the RTTI. Open: the meaning of the single orders and of BattleAIMemory +0xc8."
+behavior = "Carries out the orders 35 to 48 of a great ape: each gives one input to its Command, the stick to a side or back, one of three buttons or a button with a direction. It then stays active while the fighter is in the states 2 (actions 0x108 to 0x10a), 8 (action 0x10) or 18, and ends the order afterwards."
+elapsed_hours = 0.0
+discoveries = ["The three action ids are case labels: add eax, -0x108 instead of sub."]
+
+[[unit]]
+module = "DBXV2"
 name = "Game/Battle/AllstarBuff"
 band = 4
 reason = "#1143: manual shared-prerequisite exploration after untouched ready/extensions0 and827 generated-only prospective groups. Real base/derived hierarchy unblocks AllstarBuffSetting constructor#1130.13 scoped roots3092bytes/largest1875, initial reviewed-size effort36.3515625 before unresolved-callee costs."

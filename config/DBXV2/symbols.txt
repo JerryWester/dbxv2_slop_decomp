@@ -2237,10 +2237,7 @@
 0x140088f10 0x6 ?GetNextPhase@WaitInstall@Event@Game@XG@@UEAAHXZ kind=func
 0x140088f20 0x159 ?Update@AIBehaviorFootwork@Battle@Game@XG@@UEAAHUFix16@234@AEAUBattleAIMemory@234@@Z kind=func
 0x140089080 0x4a0 ?Walk@AIBehaviorFootwork@Battle@Game@XG@@AEAAHUFix16@234@AEAUBattleAIMemory@234@@Z kind=func
-0x140089520 0x98 XG::Game::Battle::AIBehaviorGrateApe::vf01 kind=func  # guess
-0x1400895b8 0x9b frag_1400895b8 kind=frag
-0x140089653 0x1bc frag_140089653 kind=frag
-0x14008980f 0x49 XG::Game::Battle::AIBehaviorMove::AIBehaviorMove_ctor_or_dtor_1 kind=frag  # guess
+0x140089520 0x338 ?Update@AIBehaviorGrateApe@Battle@Game@XG@@UEAAHUFix16@234@AEAUBattleAIMemory@234@@Z kind=func
 0x140089860 0x83 sub_140089860 kind=leaf
 0x1400898f0 0x6 shared_vfunc_1400898F0 kind=leaf  # guess
 0x140089900 0x4cc XG::Game::Battle::AIBehaviorMove::vf01 kind=func  # guess

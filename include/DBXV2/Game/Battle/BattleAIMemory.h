@@ -78,7 +78,9 @@ struct BattleAIMemory {
     Fix16 m_time64;                   // +0x64
     unsigned char m_unk68[0x18];
     Eva::EmVector m_target_way;       // +0x80, from the fighter to its target
-    unsigned char m_unk90[0x54];
+    unsigned char m_unk90[0x38];
+    int m_unkc8;                      // +0xc8, set after a direction and a button were pressed together
+    unsigned char m_unkcc[0x18];
     // The arguments of the order.
     int m_arg_int0;                   // +0xe4
     int m_arg_int1;                   // +0xe8
