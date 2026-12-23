@@ -1101,12 +1101,12 @@ void MapObjectModel::UpdateLod(Eva::EmCamera* camera, float scale, int lod) {
             m_unknown1b8 |= 0x500;
             m_node_index = -1;
             for (auto last = m_lod_groups.end(), it_group = m_lod_groups.begin(); it_group != last; ++it_group) {
-            const MapModelGroup& group = *it_group;
+                const MapModelGroup& group = *it_group;
                 float depth = Dot(Sub(Eva::EmVector(group.m_x, group.m_y, group.m_z, 0.0f), position), direction);
                 if (depth + group.m_radius < 0.0f) {
                     for (auto end = group.m_parts.end(), it = group.m_parts.begin(); it != end; ++it) {
-                    m_model_parts[*it].m_flags = (m_model_parts[*it].m_flags & 0xfffffff0) | 0x20000;
-                }
+                        m_model_parts[*it].m_flags = (m_model_parts[*it].m_flags & 0xfffffff0) | 0x20000;
+                    }
                 } else {
                     SetGroup(&group, lod);
                     m_unknown1b8 &= ~0x500;

@@ -66,7 +66,7 @@ extern std::vector<MapWorld*> g_141587a58;
 void sub_140338ac0(MapObject* object, const Eva::EmMatrix& matrix, int arg);
 void sub_14032e880(MapNode* node, const Eva::EmMatrix* matrix, float delta, int flag);
 int sub_140346590(MapWorld* world);     // GUESS: whether its files are ready
-void sub_14033b880(const Eva::EmCamera* camera, float arg);
+int sub_14033b880(const Eva::EmCamera* camera, float arg);
 void sub_140339090(MapObject* object, const Eva::EmCamera* camera, float rate, int arg3, int arg4, int arg5);
 void sub_140339550(MapObject* object, MapShadow* shadow, float rate, int arg3, int arg4, int arg5);
 void sub_14020ef00(MapPhysicsWorld* world, float delta);
