@@ -115,6 +115,7 @@ public:
     int IsLooped() const;
     void IsLooped(int loop);
     int IsMirrored() const;
+    unsigned int GetAnimationNum() const;
     const char* GetAnimationName(unsigned int index) const;
     unsigned int GetAnimationFrameNum(unsigned int index) const;
     int Calculate();
