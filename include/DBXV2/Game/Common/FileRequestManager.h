@@ -45,6 +45,15 @@ unsigned long long sub_1402de080(const FileRequest* request);
 void sub_1402ddcd0(FileRequestManager* manager, FileRequest** output);
 void sub_1402de570(FileRequestManager* manager);
 void sub_1402de660(FileRequest* request, const void* data, unsigned int size);
+FileRequest* sub_1402de090(FileRequestManager* manager);
+void sub_1402ddd90(FileRequestManager* manager, FileRequest* request);
+void sub_1402ddb20(FileRequestManager* manager, FileRequest* request);
+void sub_1402deb50(FileRequestManager* manager, unsigned int count, FileRequest** input);
+void sub_1402dede0(FileRequestManager* manager, FileRequest* request);
+void sub_1402de580(FileRequestManager* manager);
+int sub_1402de350(const FileRequest* request);
+unsigned int sub_1402de360(const FileRequest* request);
+void sub_1402de630(FileRequest* request);
 
 }  // namespace Common
 }  // namespace Game

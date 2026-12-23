@@ -616,6 +616,98 @@ void sub_1402de660(FileRequest* request, const void* data, unsigned int size) {
     request->size = size;
 }
 
+namespace {
+// The place from the back, -1 when the request is in another list.
+inline int findRequest(const FileRequestList& list, const FileRequest* request) {
+    FileRequest* current = list.tail;
+    int index = 0;
+    while (current) {
+        if (current == request)
+            return index;
+        current = current->previous;
+        ++index;
+    }
+    return -1;
+}
+}  // namespace
+
+// The last request of the list that waits for a reader. It stays there.
+FileRequest* sub_1402de090(FileRequestManager* manager) {
+    MonitorLock lock(manager->monitor140);
+    return manager->list80.tail;
+}
+
+// Reading begins.
+void sub_1402ddd90(FileRequestManager* manager, FileRequest* request) {
+    MonitorLock lock(manager->monitor140);
+    detachRequest(manager->list80, request);
+    prependRequest(manager->listA0, request);
+}
+
+// Reading is over, with or without data.
+void sub_1402ddb20(FileRequestManager* manager, FileRequest* request) {
+    MonitorLock lock(manager->monitor140);
+    detachRequest(manager->listA0, request);
+    prependRequest(manager->listC0, request);
+}
+
+// Gives back one reference each. A request that others still use stays active; one that the game threads have
+// not seen as complete goes through list120, as in sub_1402ddc10.
+void sub_1402deb50(FileRequestManager* manager, unsigned int count, FileRequest** input) {
+    FileRequestList* lists[] = {&manager->listE0, &manager->listC0, &manager->list60,
+                                &manager->list80, &manager->listA0, &manager->list40};
+    MonitorLock lock(manager->monitor140);
+    if (count) {
+        std::size_t remaining = count;
+        do {
+            FileRequest* request = *input;
+            for (unsigned int i = 0; i < 6; ++i) {
+                if (findRequest(*lists[i], request) < 0)
+                    continue;
+                detachRequest(*lists[i], request);
+                if (request->delegate || request->unknown124 > 0)
+                    sub_1402deaa0(request);
+                const unsigned int references = request->unknown124;
+                if ((request->delegate || references) && references) {
+                    if (lists[i] == &manager->listC0)
+                        prependRequest(manager->list120, request);
+                    else
+                        prependRequest(manager->list100, request);
+                } else {
+                    prependRequest(manager->list20, request);
+                }
+                break;
+            }
+            ++input;
+        } while (--remaining);
+    }
+}
+
+void sub_1402dede0(FileRequestManager* manager, FileRequest* request) {
+    sub_1402deb50(manager, 1, &request);
+}
+
+// Ends what sub_1402de570 begins.
+void sub_1402de580(FileRequestManager* manager) {
+    manager->monitor178.Unlock();
+}
+
+int sub_1402de350(const FileRequest* request) {
+    return request->unknown148 != 0;
+}
+
+unsigned int sub_1402de360(const FileRequest* request) {
+    return request->unknown110;
+}
+
+// Ends a request without data.
+void sub_1402de630(FileRequest* request) {
+    request->result = 1;
+    request->data = nullptr;
+    request->size = 0;
+    request->delegate = nullptr;
+}
+
 }  // namespace Common
 }  // namespace Game
 }  // namespace XG

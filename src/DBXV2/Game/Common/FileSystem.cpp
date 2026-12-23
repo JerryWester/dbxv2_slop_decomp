@@ -57,24 +57,13 @@ long long sub_140a149c4(void* file, long long size, void* buffer, long long buff
 void sub_140a14690(void* file);
 }
 
-// The integrity check of the game data. Not part of this unit and not read: is the file on the list, and are
-// its contents the shipped ones.
+// Declared only; not part of this project.
 bool sub_1402e23a0(const char* path);
 bool sub_1402e27b0(const char* path, const void* data, unsigned int size);
 
 namespace XG {
 namespace Game {
 namespace Common {
-
-// Members of FileRequestManager and FileRequest that are not written yet.
-void sub_1402dede0(FileRequestManager* manager, FileRequest* request);
-void sub_1402de580(FileRequestManager* manager);
-void sub_1402ddb20(FileRequestManager* manager, FileRequest* request);
-void sub_1402ddd90(FileRequestManager* manager, FileRequest* request);
-FileRequest* sub_1402de090(FileRequestManager* manager);
-int sub_1402de350(const FileRequest* request);
-int sub_1402de360(const FileRequest* request);
-void sub_1402de630(FileRequest* request);
 
 namespace {
 
