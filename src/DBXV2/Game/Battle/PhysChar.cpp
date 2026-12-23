@@ -3,39 +3,29 @@
 #include <math.h>
 
 #include "Game/Battle/Mob.h"
+#include "Game/Battle/PhysCharHavok.h"
 #include "Game/Common/FrameTiming.h"
 #include "XG/HavokCommand.h"
-#include "XG/HavokWorld.h"
-
-extern "C" __declspec(dllimport) void* __stdcall TlsGetValue(unsigned long index);
+#include "XG/MapHelper.h"
 
 namespace XG {
 
-int sub_140c899e0(int arg1, int arg2, int arg3, int arg4);  // the size of a shape
 void sub_140c9e0c0(MapPhysicsWorld* physics, MapBodyId body, float value, int arg4);  // acts at once
 void sub_140c9ec20(MapPhysicsWorld* physics, MapBodyId body);
 
 namespace Game {
 namespace Battle {
 
-// The physics library as far as it is used here; all names are guesses.
-struct PhysAllocator {
-    virtual void vf00();
-    virtual void* BlockAlloc(int size);
-};
-struct PhysThreadMemory {
-    unsigned char m_unknown00[0x58];
-    PhysAllocator* m_heap58;
-};
-extern unsigned long g_1418873e4;  // TLS index
-
-static inline void* AllocPhysics(int size) {
-    return static_cast<PhysThreadMemory*>(TlsGetValue(g_1418873e4))->m_heap58->BlockAlloc(size);
-}
-
 struct PhysObject {
     static void* operator new(size_t size) { return AllocPhysics(static_cast<int>(size)); }
     static void operator delete(void*, size_t) {}
+};
+
+struct PhysCharContactEvent {
+    unsigned char m_unknown00[8];
+    MapBodyId m_bodies08[2];
+    unsigned char m_unknown10;
+    unsigned char m_kind11;  // 0: they touch, 1: no longer
 };
 
 struct PhysStateGround : PhysObject {
@@ -139,38 +129,6 @@ struct PhysCharProxy : PhysObject {
 };
 static_assert(sizeof(PhysCharProxy) == 0x90, "allocation size");
 
-struct PhysPartIndex {
-    explicit PhysPartIndex(int index) : value(static_cast<unsigned short>(index)) {}
-
-    unsigned short value;
-};
-struct PhysCharFilter {
-    struct Part {
-        unsigned char m_unknown00[0xc];
-        unsigned int m_flags0c;
-        unsigned char m_unknown10[0x70];
-    };
-
-    void sub_140c8d3c0(PhysPartIndex index, bool on);
-
-    unsigned char m_unknown00[0x70];
-    Part* m_parts70;
-    int m_count78;
-};
-
-union PhysPoint {
-    __m128 v;
-    float f[4];
-};
-struct PhysCapsuleShape {
-    static void* operator new(size_t, void* memory) { return memory; }
-    static void operator delete(void*, void*) {}
-    PhysCapsuleShape(const PhysPoint& a, const PhysPoint& b, float radius);  // 0x140c8cca0
-
-    unsigned char m_unknown00[8];
-    unsigned short m_size08;
-};
-
 struct PhysRayBody {
     void Reset() {
         m_body00 = 0xffffff;
@@ -218,9 +176,6 @@ struct PhysMotionProperties {
     float m_maxSpeed10;
 };
 
-void sub_140ab7e60(void* object);  // gives a counted object back
-// Attaches a value to a body under a key.
-void sub_14013e5f0(void* bodies, MapBodyId body, unsigned short key, Mob* const* value);
 int sub_1401441a0(const Eva::EmVector* from, Eva::EmVector* to, int layers);
 int sub_1401441f0(const Eva::EmVector* from, const Eva::EmVector* to, int layers, Eva::EmVector* pos,
                   Eva::EmVector* normal, PhysRayHit* hit);
@@ -229,6 +184,9 @@ int sub_140143d10(void* shape, const Eva::EmVector* from, const Eva::EmVector* t
 int sub_140143eb0(void* shape, const Eva::EmVector* from, const Eva::EmVector* to, int layers, Eva::EmVector* pos,
                   Eva::EmVector* normal, float* fraction, PhysRayHit* hit, int* kind, void* arg10);
 int sub_1402793e0(Mob* mob);
+int IsTargetMobAlive(Mob* mob);           // 0x1402798f0
+int sub_140092950(const void* session);
+extern unsigned char* g_1415681c0;        // the battle
 
 extern float dat_141488824;       // 0.09, a long move, squared
 extern float dat_141488828;       // 0.01, a short one
@@ -240,65 +198,16 @@ extern MapVector4 dat_141580ae0;
 
 namespace {
 
-// Mob names +0x300 a radius and +0x304 a height; the capsule in slot 11 uses them the other way round.
-inline float GetHeight(const MobStatsB0& stats) { return stats.m_radius250; }
-inline float GetRadius(const MobStatsB0& stats) { return stats.m_height254; }
-
-template <class T>
-inline void Release(T*& object) {
-    if (object != nullptr) {
-        sub_140ab7e60(object);
-        object = nullptr;
-    }
-}
-
-inline HavokWorld* GetHavok(MapPhysicsWorld* world) { return reinterpret_cast<HavokWorld*>(world); }
-
-inline MapPhysicsBody& GetWorldBody(MapPhysicsWorld* world, MapBodyId id) {
-    MapPhysicsBody* bodies = world->m_bodies;
-    return bodies[id.value & 0xffffff];
-}
-inline bool HasBody(const MapPhysicsWorld* world, MapBodyId id) {
-    const unsigned int index = id.value & 0xffffff;
-    if (index >= world->m_body_num) {
-        return false;
-    }
-    const MapPhysicsBody& body = world->m_bodies[index];
-    return (body.m_flags & 3) != 0 && body.m_id == id.value;
-}
-inline bool IsSimulated(const MapPhysicsWorld* world, MapBodyId id) {
-    return HasBody(world, id) && world->m_bodies[id.value & 0xffffff].m_unknown78 + 1 != 0;
-}
 inline __m128 ToPoint(const Eva::EmVector& v) { return _mm_setr_ps(v.x, v.y, v.z, 0.0f); }
 
-inline float LengthSq(const Eva::EmVector& v) { return v.x * v.x + v.y * v.y + v.z * v.z; }
-inline float Length(const Eva::EmVector& v) { return sqrtf(v.y * v.y + v.x * v.x + v.z * v.z); }
-
-inline void Normalize(Eva::EmVector& v) {
-    float length = Length(v);
-    if (length != 0.0f) {
-        v.v = _mm_mul_ps(v.v, _mm_set1_ps(1.0f / length));
-    }
-}
-
-inline Eva::EmVector Plus(Eva::EmVector a, Eva::EmVector b) {
-    a.v = _mm_add_ps(a.v, b.v);
-    return a;
-}
-inline Eva::EmVector Minus(Eva::EmVector a, const Eva::EmVector& b) {
-    a.v = _mm_sub_ps(a.v, b.v);
-    return a;
-}
-inline Eva::EmVector Times(Eva::EmVector a, const Eva::EmVector& b) {
-    a.v = _mm_mul_ps(a.v, b.v);
-    return a;
-}
-inline Eva::EmVector Scale(Eva::EmVector a, float scale) {
-    a.v = _mm_mul_ps(a.v, _mm_set1_ps(scale));
-    return a;
-}
-
 }  // namespace
+
+PhysChar::PhysChar(void* world, Mob* owner)
+    : m_world08(static_cast<MapPhysicsWorld*>(world)), m_owner10(owner), m_states60(nullptr), m_filter68(nullptr),
+      m_shape70(nullptr), m_proxy78(nullptr), m_context80(nullptr), m_value88(70.0f), m_groundHeightb0(0.0f),
+      m_ceilingHeightb4(0.0f), m_groundFlagsb8(0), m_upc0(Eva::EmMathConst::vUp), m_standsd0(1), m_hasFloord4(0),
+      m_floorHeightd8(0.0f), m_onGrounddc(0), m_unke0(0), m_stepe4(0.0f), m_slidinge8(0), m_wallec(0), m_valueF0(0),
+      m_stoppedf4(0) {}
 
 PhysChar::~PhysChar() { PhysChar::vf03(); }
 
@@ -827,6 +736,82 @@ void* PhysChar::vf11() {
     PhysCapsuleShape* shape = new (memory) PhysCapsuleShape(top, bottom, radius);
     shape->m_size08 = static_cast<unsigned short>(size);
     return shape;
+}
+
+int PhysChar::GetLayers(int layers) { return layers | 0x10880; }
+
+int PhysChar::IsPartOn(int index) {
+    if (m_filter68 != nullptr && index < m_filter68->m_count78) {
+        return (m_filter68->m_parts70[static_cast<short>(index)].m_flags0c >> 6) & 1;
+    }
+    return 0;
+}
+
+void PhysChar::OnContact(const PhysCharInputEvent& input, const PhysCharContactEvent& event) {
+    MapBodyId own = event.m_bodies08[input.m_index20];
+    MapBodyId other = event.m_bodies08[1 - input.m_index20];
+    switch (event.m_kind11) {
+        case 0:
+            StartContact(own, other);
+            break;
+        case 1:
+            EndContact(own, other);
+            break;
+    }
+}
+
+inline bool TestBit(const unsigned int* words, int index) { return ((words[index >> 5] >> (index & 31)) & 1) != 0; }
+
+// The fighter that a body belongs to.
+__forceinline void GetBodyOwner(MapPhysicsWorld* world, const MapBodyId& body, Mob*& owner) {
+    owner = nullptr;
+    const unsigned __int64 index = body.value & 0xffffff;
+    const MapPropertyTable* table = *sub_140c7d3d0(&world->GetProperties(), 100, nullptr);
+    if (table != nullptr && table->m_num > static_cast<unsigned int>(index) &&
+        TestBit(table->m_bits, static_cast<unsigned int>(index))) {
+        void* const* value = &table->m_values[index];
+        if (value != nullptr) {
+            owner = static_cast<Mob*>(*value);
+        }
+    }
+}
+
+void PhysChar::StartContact(const MapBodyId& own, const MapBodyId& other) {
+    Mob* pusher;
+    GetBodyOwner(m_world08, own, pusher);
+    Mob* pushed;
+    GetBodyOwner(m_world08, other, pushed);
+    if (pusher != nullptr && pushed != nullptr && pusher != pushed &&
+        (g_1415681c0 == nullptr || !sub_140092950(g_1415681c0 + 0x7c))) {
+        const Eva::EmVector offset = pushed->m_pos1a70 - pusher->m_pos1a70;
+        Eva::EmVector direction;
+        direction.x = offset.x;
+        direction.y = 0.0f;
+        direction.z = offset.z;
+        direction.w = offset.w;
+        Normalize(direction);
+        direction.v = _mm_mul_ps(direction.v, _mm_set1_ps(0.5f));
+        pushed->m_vec1b20 = direction;
+        int index = pusher->m_index44;
+        if (index < 8) {
+            if (index < 0) {
+                index = pushed->m_index44;
+            }
+            ++pushed->m_contacts1b30[index];
+            pushed->m_value1b50 = 0x5a0000;
+        }
+    }
+}
+
+void PhysChar::EndContact(const MapBodyId& own, const MapBodyId& other) {
+    Mob* pusher;
+    GetBodyOwner(m_world08, own, pusher);
+    Mob* pushed;
+    GetBodyOwner(m_world08, other, pushed);
+    if (pusher != nullptr && pushed != nullptr && pusher != pushed && IsTargetMobAlive(pushed) &&
+        (g_1415681c0 == nullptr || !sub_140092950(g_1415681c0 + 0x7c))) {
+        pushed->RemoveContact(pusher->m_index44, 1);
+    }
 }
 
 void PhysChar::OnSnapToGround(MapPhysicsWorld* world, int arg, void* user) {

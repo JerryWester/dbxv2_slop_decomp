@@ -1,7 +1,10 @@
 #pragma once
+#include <list>
+
 #include "Eva/EmMath.h"
 
 namespace XG {
+struct MapBodyId;
 struct MapPhysicsWorld;
 struct MapVector4;
 
@@ -31,6 +34,20 @@ struct PhysCharGround {
     Eva::EmVector m_unk20;     // +0x20 GUESS: the velocity
 };
 
+// What the physics world passes when two bodies start or stop to touch.
+struct PhysCharInputEvent {
+    unsigned char m_pad00[0x20];
+    unsigned int m_index20;  // which of the two bodies is the own one
+};
+struct PhysCharContactEvent;
+
+// One body of a PhysVarChar, tied to a node of the skeleton.
+struct PhysVarCharBody {
+    int m_node00;
+    unsigned int m_body04;     // handle in the physics world
+    Eva::EmMatrix m_local10;   // place relative to the node
+};
+
 // RTTI: XG::Game::Battle::PhysCharLayoutFixer, vtable 0x140f73320.
 class PhysCharLayoutFixer {
 public:
@@ -46,6 +63,7 @@ public:
 // (0x14013efe0 to 0x140140340); SnapToGround is also called by its slot 6.
 class PhysChar : public PhysCharLayoutFixer {
 public:
+    PhysChar(void* world, Mob* owner);  // 0x14013e9a0
     virtual ~PhysChar();         // 0x14013eab0
     virtual int vf01();          // 0x14001f590 (folded, 0); PhysVarChar: 1 keeps a list of bodies, 2 is asked for them
     virtual void Activate();     // slot 2, 0x14013f000 (GUESS: name)
@@ -70,6 +88,14 @@ public:
     // GUESS: whether something the character can climb blocks the move.
     int IsBlocked(const Eva::EmVector& move);  // 0x140140360
     void OnSnapToGround(MapPhysicsWorld* world, int arg, void* user);  // 0x140140f00
+
+    // PhysBoneChar calls these too.
+    int GetLayers(int layers);          // 0x140140ad0
+    int IsPartOn(int index);            // 0x140140ae0 (GUESS: name)
+    void OnContact(const PhysCharInputEvent& input, const PhysCharContactEvent& event);  // 0x140140b10
+    void StartContact(const MapBodyId& own, const MapBodyId& other);  // 0x140140b70
+    void EndContact(const MapBodyId& own, const MapBodyId& other);    // 0x140140d40
+    void* MakeCylinder(float height, float radius, float base, float value4, float value5);  // 0x140140890 (GUESS)
 
     void SetPart(int index, int on);
     int UpdateStanding();

@@ -774,7 +774,7 @@ public:
     virtual void vf71();
     virtual void vf72(Eva::EmMatrix& out, unsigned int arg2);  // CameraScouter caller-ABI view; original types/names unproved
     virtual void vf73();
-    virtual void vf74();
+    virtual void vf74(Eva::EmMatrix* world);
     virtual void vf75(const Eva::EmVector* value);
     virtual const Eva::EmVector* vf76();
     virtual void vf77(const Eva::EmVector* value);
@@ -900,9 +900,18 @@ public:
     void GetBodyIds(std::vector<unsigned int>* out);  // sub_140141440 (GUESS: name)
     struct Shape { unsigned char m_pad00[0x50]; int m_priority50; unsigned char m_pad54[0x04]; };
     struct Shapes { Shape* m_entries00; };
-    const Shapes* GetShapes() const { return *reinterpret_cast<Shapes* const*>(m_pad100); }
-    const std::vector<unsigned int>& BodyIds() const { return *reinterpret_cast<const std::vector<unsigned int>*>(m_pad100 + 0x08); }
-    unsigned char m_pad100[0x10];
+    const Shapes* GetShapes() const { return *reinterpret_cast<Shapes* const*>(&m_bodies100); }
+    const std::vector<unsigned int>& BodyIds() const { return *reinterpret_cast<const std::vector<unsigned int>*>(reinterpret_cast<const unsigned char*>(&m_bodies100) + 0x08); }
+    // GUESS: names.
+    void SetFilterPart(int on, int index);  // 0x140140f20
+    void SetBodyGroup(int group);           // 0x140142470
+    void MakeBodies(MapPhysicsWorld* world, int arg, void* user);  // 0x140142390
+    void MakeBody(const void* param);       // 0x140141ae0
+    void AddBodyShapes(void* shapes);       // 0x140142880
+    void AddShape(int layer, void* shape, void* shapes);  // 0x140142b10
+    void AddFormShape(void* shapes);        // 0x140142cc0
+    void RemoveBodies();
+    std::list<PhysVarCharBody> m_bodies100;
     int m_value110;  // +0x110, read by the quest mob cast (vf51)
     unsigned char m_pad114[0x0c];
 };
@@ -1635,6 +1644,7 @@ private:
     friend class MobVfxOwner;
     friend struct MobObj11A8;
     friend class PhysChar;
+    friend class PhysVarChar;
     friend struct MobTargetEntry;
     friend class CameraDefault;
     friend struct MobShareMotion;
