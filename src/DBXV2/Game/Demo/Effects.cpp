@@ -75,7 +75,7 @@ Effects::Effects() : m_loaded(0), m_singletons(nullptr) {
 
 inline void Effects::Clear() {
     m_stage = -1;
-    for (int i = 0; i < kExtras; ++i) m_extras[i] = -1;
+    for (int i = 0; i < sizeof(m_extras) / sizeof(m_extras[0]); ++i) m_extras[i] = -1;
 }
 
 inline void Effects::CreateManager() {
@@ -144,7 +144,7 @@ void Effects::Load(const FileHeader* file) {
                 }
             }
         }
-        for (int i = 0; i < kExtras; ++i) {
+        for (int i = 0; i < sizeof(m_extras) / sizeof(m_extras[0]); ++i) {
             const char* stage = GetName48(record, texts, i);
             if (stage == nullptr) continue;
             for (int j = 0; j < kStageNum; ++j) {
@@ -165,7 +165,7 @@ void Effects::Load(const FileHeader* file) {
             manager->Request(kKindStage, m_stage, 0, 0, 1);
             manager->Request(kKindStage2, m_stage, 0, 1, 1);
         }
-        for (int i = 0; i < kExtras; ++i) {
+        for (int i = 0; i < sizeof(m_extras) / sizeof(m_extras[0]); ++i) {
             const int stage = m_extras[i];
             if (stage >= 0) {
                 manager->Request(kKindStage, stage, 0, 0, 1);
@@ -205,7 +205,7 @@ void Effects::Release() {
             manager->Unload(kKindStage, m_stage, true);
             manager->Unload(kKindStage2, m_stage, true);
         }
-        for (int i = 0; i < kExtras; ++i) {
+        for (int i = 0; i < sizeof(m_extras) / sizeof(m_extras[0]); ++i) {
             const int stage = m_extras[i];
             if (stage >= 0) {
                 manager->Unload(kKindStage, stage, true);
