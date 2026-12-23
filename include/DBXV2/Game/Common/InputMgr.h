@@ -69,6 +69,7 @@ public:
     int GetControlType();  // 0x1402f2460, 2: keyboard
     int GetCurrentPad() const { return m_current_pad; }
     int IsChanged() const { return m_is_changed; }
+    void ClearChanged() { m_is_changed = 0; }
     const char* const* GetPadNames(int index);
     PadConfig& GetPadConfig(int player, int pad);
     int GetPadNum();  // pads of the second kind
