@@ -73,4 +73,13 @@ void QueueHavokCallback(MapPhysicsWorld* world, int arg, T* object,
     }
 }
 
+// Hands a command to the world; expanded into its callers.
+inline void SendHavokCommand(const HavokCallbackCommand& command) {
+    HavokTaggedCommand* slot = static_cast<HavokTaggedCommand*>(command.world->AllocCommand(9));
+    if (slot) {
+        slot->tag = 0x80000008;
+        slot->body = command;
+    }
+}
+
 }  // namespace XG

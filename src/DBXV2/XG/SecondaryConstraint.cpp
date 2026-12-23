@@ -2,16 +2,11 @@
 #define XG_HEAP_NEW_NOEXCEPT noexcept
 #include "XG/SecondaryConstraint.h"
 #include "XG/HeapManager.h"
+#include "XG/SecondaryBody.h"
 
 extern "C" __declspec(dllimport) void* __stdcall TlsGetValue(unsigned long index);
 
 namespace XG {
-
-// A body of the secondary motion, as far as it is used here.
-struct SecondaryBody {
-    unsigned char m_unknown000[0x168];
-    MapBodyId m_id;  // +0x168
-};
 
 // What the physics library gives; the same as in MapConstraint.cpp.
 struct MapPhysicsAllocator {

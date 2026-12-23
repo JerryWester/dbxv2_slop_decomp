@@ -3,7 +3,7 @@
 
 namespace XG {
 
-struct SecondaryBody;
+class SecondaryBody;
 
 // What the physics world reports about a joint.
 struct HavokConstraintEvent {
