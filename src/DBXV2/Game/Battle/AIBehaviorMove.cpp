@@ -82,9 +82,9 @@ struct AiMoveHit {
         m_position00.v = _mm_setzero_ps();
         m_normal10.v = _mm_setzero_ps();
         m_fraction20 = 3.40282e+38f;
+        m_unk68 = 0;
         m_query28.Clear();
         m_hit48.Clear();
-        m_unk68 = 0;
     }
 
     Eva::EmVector m_position00;
@@ -104,8 +104,9 @@ float sub_14004deb0(Fix16 seconds);
 namespace {
 
 inline Eva::EmVector Subtract(Eva::EmVector a, const Eva::EmVector& b) {
-    a.v = _mm_sub_ps(a.v, b.v);
-    return a;
+    Eva::EmVector r;
+    _mm_store_ps(&r.x, _mm_sub_ps(a.v, b.v));
+    return r;
 }
 inline float Length(const Eva::EmVector& v) { return sqrtf(v.y * v.y + v.x * v.x + v.z * v.z); }
 inline void Normalize(Eva::EmVector* v) {
@@ -114,9 +115,9 @@ inline void Normalize(Eva::EmVector* v) {
         v->v = _mm_mul_ps(v->v, _mm_set1_ps(1.0f / length));
     }
 }
-inline Eva::EmVector Scale(const Eva::EmVector& v, float scale) {
-    Eva::EmVector r = v;
-    r.v = _mm_mul_ps(r.v, _mm_set1_ps(scale));
+inline Eva::EmVector Scale(Eva::EmVector v, float scale) {
+    Eva::EmVector r;
+    _mm_store_ps(&r.x, _mm_mul_ps(_mm_set1_ps(scale), _mm_load_ps(&v.x)));
     return r;
 }
 inline void NormalizeWay(Eva::EmVector* v) {
@@ -339,8 +340,9 @@ int AIBehaviorMove::MoveToPoint(Fix16 seconds, BattleAIMemory& memory, int farth
     }
     if (!memory.m_has_point180) {
         memory.m_has_point180 = 1;
+        AiMoveSystem* system = g_1415681c0;
         memory.m_point170 = Eva::EmMathConst::vW;
-        if (MapWorld* map = g_1415681c0->m_map3960) {
+        if (MapWorld* map = system->m_map3960) {
             float best = 0.0f;
             if (!farthest) {
                 best = 9999.0f;
@@ -350,10 +352,13 @@ int AIBehaviorMove::MoveToPoint(Fix16 seconds, BattleAIMemory& memory, int farth
                 if (object != nullptr && strncmp(object->m_name.c_str(), "AI_MOVE_", 8) == 0) {
                     const Eva::EmVector& position = object->m_matrix.Row(3);
                     const float distance = Length(Subtract(memory.m_owner->m_pos1a70, position));
-                    if ((farthest && best < distance) || (!farthest && best > distance)) {
-                        best = distance;
-                        memory.m_point170 = position;
+                    if (farthest) {
+                        if (best >= distance) continue;
+                    } else if (best <= distance) {
+                        continue;
                     }
+                    best = distance;
+                    memory.m_point170 = position;
                 }
             }
         }

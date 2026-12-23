@@ -649,8 +649,12 @@ scope_functions = ["0x140089860", "0x1400898f0", "0x140089900", "0x140089dd0", "
 class_recovery = "partial"
 recovery_notes = "#1935: 9/14 exact. All fields of the 0xa0 bytes have a place and a use; +0x70 is only known by its offset. All names but that of the class are guesses, and the callees in BattleAIMemory are only declared by address."
 behavior = "#1935: carries out the movement orders of the battle AI: walk to a target, a place or the nearest or farthest map object AI_MOVE_*, dash aside, circle the target, change the height, dash and then attack or give the next order. It presses the buttons and tilts the stick of the fighter's Command."
-deferred_reason = "#1935: DashAside 91.63%, MoveToPoint 89.71%, DashAndAttack 97.82% (all of the size of retail), Approach 17.93% (0x629 vs 0x62b, mostly registers), DashAndOrder 31.25% (0x456 vs 0x479). Common difference: for the end of a ray, from + way * reach, retail multiplies in the register of the reach and adds into the loaded start; about eight forms of the source did not give that. In DashAndOrder the order record and the start of the ray also share one stack slot in retail (frame 0x90 vs 0xb0). Next step: find an exact function elsewhere that computes such an end point and take over its operator form."
-discoveries = ["#1935: inner switch cases that break to one shared return 1 avoid the merged call tails of cl (DashAndAttack 60 to 97.8%).", "#1935: writing the height before the check of the ring index keeps the first store of the index (ChangeHeight exact).", "#1935: a record without constructor and pointers gets the /GS cookie, one with a constructor does not.", "#1935: a helper with two normalizations is too big to be expanded at /Ob1; the side computation is written out four times.", "#1935: Round subtracts 0x3efffffe (0.49999994f) for negative values, not one half."]
+deferred_reason = "#1981: MoveToPoint 94.21% (retail stores the way and reads its y from memory), Approach 24.30% (0x629 vs 0x628, the frame is 0x10 bytes larger than in retail), DashAndOrder 31.25% (0x456 vs 0x479). In DashAndOrder the order record and the start of the ray share one stack slot in retail (frame 0x90 vs 0xb0). DashAside and DashAndAttack are exact since #1981."
+discoveries = ["#1935: inner switch cases that break to one shared return 1 avoid the merged call tails of cl (DashAndAttack 60 to 97.8%).", "#1935: writing the height before the check of the ring index keeps the first store of the index (ChangeHeight exact).", "#1935: a record without constructor and pointers gets the /GS cookie, one with a constructor does not.", "#1935: a helper with two normalizations is too big to be expanded at /Ob1; the side computation is written out four times.", "#1935: Round subtracts 0x3efffffe (0.49999994f) for negative values, not one half.",
+  "#1981: the end of a ray: Scale(EmVector v, float scale) takes the vector by value, multiplies _mm_set1_ps(scale) by _mm_load_ps(&v.x) and stores the result with _mm_store_ps; the addition copies the start first. This gives the registers of retail in all users and makes DashAndAttack exact.",
+  "#1981: DashAside: the pointer after the two bodies of the hit record is cleared before the bodies. MoveToPoint: the battle system is read before the point is set, and the two searches are if/else with continue.",
+  "#1981: Approach is at 78.8% when the normalization also uses this Scale, but MoveToPoint then falls from 94.2% to 61.5%. In both, retail keeps the way in memory next to its register.",
+]
 
 [[unit]]
 module = "DBXV2"
@@ -1134,6 +1138,7 @@ discoveries = [
   "SetMark: retail multiplies the constant 0.5 vector by the difference and adds that to a copy of from; cl multiplies the difference by the constant. Six forms of the helpers kept that order.",
   "SetCursor: retail keeps zero in r13d for the whole function, ours in ebp, which is then used again for the constant 1.",
   "SetCount: retail tests the count again for each of the two calls on the tens sprite; cl computes both arguments first. A flag with one common call was worse.",
+  "#1980: Draw: accessors for the mark and for the node change nothing.",
 ]
 deferred_reason = "Partial: Draw (84%), SetCursor (46%), SetMark (20%), SetCount (11%), the constructor and Stop, see the discoveries."
 
@@ -13972,6 +13977,7 @@ discoveries = [
   "Show: retail loads the flags into a register for both changes, cl changes ours twice in memory, and this and the array offset have their registers exchanged. One expression, a local value and a bit field gave the same.",
   "Claim #1954: an unsigned char counter keeps the last loop of the constructor as retail has it. With m_restart168 set directly after the flags in Reset the constructor is exact, and Reset stays exact.",
   "#1973: Show is exact when it returns the changed flags, as #1962 found for HudSub_06. The caller does not use them.",
+  "#1973: Draw: accessors for the digit and for the position (by value) change nothing.",
 ]
 deferred_reason = "Draw is partial; see the discoveries. The constructor is exact since #1954, Show since #1973."
 
@@ -14189,6 +14195,7 @@ discoveries = [
   "Update: only the registers of the phase and of the played sprite are exchanged (ebx/rsi). Locals for style and phase at the top were worse.",
   "Constructor: only the registers of the object and of the pointer of the first loop are exchanged (rdi/rbx). memset for the nodes and a loop over references gave no better result.",
   "IsPhaseDone: same size; retail has the block that returns 1 before the call of GetRange and returns 0 from a register. Four forms of the conditions gave the block at the end or other code.",
+  "#1979: Update: an accessor for the sprite, and the phase read once before the search, change nothing. With the style in a local value too, cl adds the index as retail does ([rdi+rax]), but this then moves to another register.",
 ]
 deferred_reason = "Update (96%), IsPhaseDone (59%), the constructor (54%) and InitTexts (8%) are partial, see the discoveries."
 
