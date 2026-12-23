@@ -59,7 +59,8 @@ struct MapNamedBox {
     EmMatrix local;      // +0x50
     EmMatrix world;      // +0x90
 };
-MapNamedBox* sub_14033a940(const char* name, const EmVector& position);  // finds or adds one
+// Finds or adds one. `half` is half the size of the box.
+MapNamedBox* sub_14033a940(const char* name, const EmVector& half, const EmMatrix& local);
 
 // Frees what an action made, together with the map file. RTTI names.
 class IPointerDeleteFunctor {
@@ -662,7 +663,7 @@ void sub_140326190(const char* name, const MapNode::Attachment* attachment, int 
     if (data->kind == 1) {
         const MapAttachmentBox* box = data->GetPart()->GetBox();
         if (box && box->kind == 1) {
-            MapNamedBox* named = sub_14033a940(name, EmVector(box->x, box->y, box->z, 1.0f));
+            MapNamedBox* named = sub_14033a940(name, EmVector(box->x, box->y, box->z, 1.0f), Eva::EmMathConst::mIdentity);
             if (named) {
                 named->local = local;
                 named->world = world;
